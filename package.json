@@ -8,6 +8,7 @@
     "render": "node tools/render.mjs"
   },
   "dependencies": {
+    "astronomy-engine": "^2.1.19",
     "pngjs": "^7.0.0",
     "puppeteer-core": "^25.14.0",
     "three": "^0.186.1"

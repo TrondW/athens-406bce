@@ -1,0 +1,49 @@
+{
+  "project": "athens-406bce",
+  "historical_snapshot": {
+    "label": "Summer 406 BCE (Greater Panathenaea, Olympiad 93.3)",
+    "historical_year_bce": 406,
+    "astronomical_year": -405,
+    "default_month": 8,
+    "default_day": 12,
+    "default_local_hour": 9.5,
+    "notes": "Erechtheion newly complete; Parthenon, Propylaea, Athena Nike + Parapet, Hephaisteion, Stoa of Zeus, South Stoa I, New Bouleuterion, Asclepieion all standing; Long Walls & Pnyx Phase I intact; Socrates age ~63-64."
+  },
+  "coordinate_system": {
+    "type": "Local Tangent Plane (ENU)",
+    "origin_name": "Parthenon Stylobate Center (Acropolis Datum)",
+    "origin_lat_deg": 37.9715,
+    "origin_lon_deg": 23.7267,
+    "origin_elev_m_asl": 0.0,
+    "source_crs_greece": "EPSG:2100",
+    "source_crs_global": "EPSG:4326",
+    "three_axes": {
+      "+X": "East (meters)",
+      "+Y": "Up (meters above 406 BCE mean sea level)",
+      "-Z": "North (meters)"
+    },
+    "floating_origin_snap_m": 512,
+    "relative_sea_level_offset_m": -1.5
+  },
+  "extents_enu_m": {
+    "macro_attica_basin": {
+      "min_x": -15000,
+      "max_x": 15000,
+      "min_z": -15000,
+      "max_z": 15000,
+      "description": "30x30 km basin: Parnitha, Penteli, Hymettus, Aegaleo, Saronic Gulf, Salamis, Piraeus"
+    },
+    "vertical_slice_1_core": {
+      "min_x": -1200,
+      "max_x": 1200,
+      "min_z": -1200,
+      "max_z": 1200,
+      "description": "Acropolis, Acropolis Slopes, Classical Agora, Areopagus, Pnyx Phase I, Mouseion, Hill of the Nymphs, Industrial District, Unfinished Olympieion"
+    }
+  },
+  "license_profile": {
+    "repo_code_license": "MIT",
+    "allow_noncommercial_external_assets": true,
+    "external_assets_dir": "external_assets"
+  }
+}

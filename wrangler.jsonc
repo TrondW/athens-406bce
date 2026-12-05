@@ -1,0 +1,12 @@
+{
+  "name": "athens-406bce",
+  "compatibility_date": "2026-11-27",
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "single-page-application"
+  }
+  // Phase 6: attach custom domain + R2 bucket binding for multi-GB PMTiles, GLB scans, navmeshes & audio:
+  // "r2_buckets": [{ "binding": "ATHENS_ASSETS", "bucket_name": "athens-406bce-assets" }]
+}

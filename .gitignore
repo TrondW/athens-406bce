@@ -10,3 +10,22 @@ Thumbs.db
 # eroded mountain grid so the mountains look exactly like the renders without a rebake
 generated/*
 !generated/terrain-far-v11.bin
+
+# Athens 406 BCE external datasets, offline pipeline caches, and heavy binary streams
+# Kept out of git to preserve 100% MIT repo purity and stay under Cloudflare 25 MiB asset limits
+external_assets/
+data_cache/
+pipeline/.venv/
+pipeline/__pycache__/
+dist/
+.wrangler/
+*.pmtiles
+*.tif
+*.tiff
+*.laz
+*.las
+*.vgm
+*.vmesh2
+*.glb
+*.gltf
+*.ktx2

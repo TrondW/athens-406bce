@@ -1,0 +1,116 @@
+{
+  "target_year": "Summer 406 BCE",
+  "purpose": "Strict historical guardrail. No monument listed here may be placed in the 406 BCE scene.",
+  "excluded_monuments": [
+    {
+      "name": "Stoa of Attalos",
+      "actual_date": "159-138 BCE",
+      "what_stood_in_406bce": "Open eastern Agora edge with modest Classical shops, craft stalls, and early lawcourt spaces"
+    },
+    {
+      "name": "Middle Stoa & South Stoa II",
+      "actual_date": "180-150 BCE",
+      "what_stood_in_406bce": "Uninterrupted open Agora civic square shaded by Cimon's plane trees"
+    },
+    {
+      "name": "Odeon of Agrippa & Transplanted Temple of Ares",
+      "actual_date": "c. 15 BCE",
+      "what_stood_in_406bce": "Open central Agora orchestra/market plaza (Temple of Ares still stood in rural Pallene)"
+    },
+    {
+      "name": "Lycurgan Stone Theatre of Dionysus",
+      "actual_date": "c. 330 BCE",
+      "what_stood_in_406bce": "5th-c. Periclean timber-and-earth theatre: rectilinear/trapezoidal wooden ikria (~5k-7k seats), ~24-26m earth orchestra, temporary wooden skene on breccia foundations"
+    },
+    {
+      "name": "Pnyx Phase II & Phase III (south-facing bowl)",
+      "actual_date": "404/403 BCE (II); 330 BCE (III)",
+      "what_stood_in_406bce": "Pnyx Phase I: citizens sit on bare bedrock facing NNE downhill toward Agora; orator at lower north retaining wall facing SSW uphill"
+    },
+    {
+      "name": "Completed Temple of Olympian Zeus (Olympieion)",
+      "actual_date": "174 BCE / 131 CE",
+      "what_stood_in_406bce": "Colossal unfinished Peisistratid poros foundation platform (~108x41m) strewn with unfluted drums"
+    },
+    {
+      "name": "Tower of the Winds",
+      "actual_date": "c. 50 BCE",
+      "what_stood_in_406bce": "Dense Classical urban housing and commercial lanes east of the Agora"
+    },
+    {
+      "name": "Roman Agora & Gate of Athena Archegetis",
+      "actual_date": "19-11 BCE",
+      "what_stood_in_406bce": "Dense Classical residential and commercial blocks"
+    },
+    {
+      "name": "Library of Hadrian",
+      "actual_date": "132 CE",
+      "what_stood_in_406bce": "Dense Classical urban blocks north of the Acropolis"
+    },
+    {
+      "name": "Odeon of Herodes Atticus",
+      "actual_date": "161 CE",
+      "what_stood_in_406bce": "Natural rocky SW Acropolis slope, small shrines, and access roads"
+    },
+    {
+      "name": "Stoa of Eumenes",
+      "actual_date": "197-159 BCE",
+      "what_stood_in_406bce": "Unterraced natural south Acropolis slope"
+    },
+    {
+      "name": "Hadrian's Arch & Hadrian's Aqueduct",
+      "actual_date": "125-140 CE",
+      "what_stood_in_406bce": "Extramural road; underground Peisistratid terracotta water pipes"
+    },
+    {
+      "name": "Choragic Monument of Lysicrates",
+      "actual_date": "335/334 BCE",
+      "what_stood_in_406bce": "Street of the Tripods lined with simpler 5th-c. bronze tripods on plain stone bases"
+    },
+    {
+      "name": "Marble Panathenaic Stadium",
+      "actual_date": "c. 330 BCE (earth) / 140 CE (marble)",
+      "what_stood_in_406bce": "Unmodified natural ravine south of the Ilissos River"
+    },
+    {
+      "name": "Philopappos Monument",
+      "actual_date": "114-116 CE",
+      "what_stood_in_406bce": "Bare rocky crest of Mouseion Hill inside the Themistoclean Wall"
+    },
+    {
+      "name": "Southwest Fountain House (Agora)",
+      "actual_date": "350-325 BCE",
+      "what_stood_in_406bce": "Open road junction southwest of the Aiakeion"
+    },
+    {
+      "name": "4th-c. Temple of Apollo Patroos",
+      "actual_date": "340-325 BCE",
+      "what_stood_in_406bce": "Open sacred precinct and altar over 480 BCE Persian-destroyed Archaic ruins"
+    },
+    {
+      "name": "Hellenistic Metroon & Relocated Eponymous Heroes (opp. Metroon)",
+      "actual_date": "330 BCE / mid-2nd c. BCE",
+      "what_stood_in_406bce": "Square Old Bouleuterion serves as Metroon/archives; 5th-c. Eponymous Heroes stands further south near Tholos"
+    },
+    {
+      "name": "Pompeion (Kerameikos)",
+      "actual_date": "c. 400 BCE",
+      "what_stood_in_406bce": "Open marshaling ground with temporary wooden sheds between Dipylon and Sacred Gates"
+    },
+    {
+      "name": "Chalkotheke Northern Doric Portico",
+      "actual_date": "Early 4th c. BCE",
+      "what_stood_in_406bce": "Plain rectangular Chalkotheke hall (~43x16m) without northern colonnade"
+    },
+    {
+      "name": "Skeuotheke (Arsenal) of Philo (Piraeus)",
+      "actual_date": "347-330 BCE",
+      "what_stood_in_406bce": "Timber/stone storage sheds and open naval yards around Zea Harbor"
+    },
+    {
+      "name": "Beule Gate, Pedestal of Agrippa, Temple of Roma & Augustus",
+      "actual_date": "178 BCE - 3rd c. CE",
+      "what_stood_in_406bce": "Steep Panathenaic ramp into Propylaea; open votive court east of Parthenon"
+    }
+  ]
+}
