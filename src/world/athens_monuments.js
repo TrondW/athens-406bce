@@ -9,6 +9,7 @@ import { columnGeometry } from '../arch/orders.js';
 import { marbleMaterial } from '../materials/marble.js';
 import { bronzeMaterial, goldMaterial, patinaBronzeMaterial } from '../materials/metal.js';
 import { heightAt, slopeAt, isWater } from './athens_heightfield.js';
+import { buildAtticaFlora } from './athens_flora.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 import { bearingToRotY } from '../geo/enu.js';
 import { mulberry32 } from '../core/rng.js';
@@ -249,19 +250,10 @@ function buildErechtheion() {
   rMesh.castShadow = true;
   g.add(rMesh);
 
-  // Pandroseion walled court (-Z west of Erechtheion) with Sacred Olive Tree of Athena
+  // Pandroseion walled court (-Z west of Erechtheion); Sacred Olive Tree of Athena placed by athens_flora.js
   addBox(g, 11.0, 1.8, 0.45, 0, 0.9, -L / 2 - 12.0, pentelic);
   addBox(g, 0.45, 1.8, 12.0, -5.5, 0.9, -L / 2 - 6.0, pentelic);
   addBox(g, 0.45, 1.8, 12.0, 5.5, 0.9, -L / 2 - 6.0, pentelic);
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 3.2, 8), marbleMaterial({ variant: 'timber' }));
-  trunk.position.set(-0.5, 1.6, -L / 2 - 5.5);
-  g.add(trunk);
-  const crownMat = new THREE.MeshStandardNodeMaterial({ color: 0x566b47, roughness: 0.82 });
-  const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(2.6, 1), crownMat);
-  crown.scale.set(1.2, 0.85, 1.1);
-  crown.position.set(-0.5, 4.1, -L / 2 - 5.5);
-  crown.castShadow = true;
-  g.add(crown);
   // Gilded acroterion finial
   const fin = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.1, 6), gold);
   fin.position.set(0, H + 3.85, L / 2);
@@ -654,159 +646,7 @@ function buildCivicHall({ name, enu, bearingDeg, W, L, H = 5.8, variant = 'poros
   return g;
 }
 
-/** Build an organic multi-cluster foliage geometry so olive, cypress & plane trees read as real botanicals. */
-function makeMultiPuffGeo(puffs) {
-  const parts = puffs.map(([x, y, z, rx, ry, rz]) => {
-    const g = new THREE.IcosahedronGeometry(1.0, 1);
-    g.scale(rx, ry, rz);
-    g.translate(x, y, z);
-    return g.index ? g.toNonIndexed() : g;
-  });
-  return mergeGeometries(parts, false);
-}
-
-/** Scatter instanced Mediterranean Attica flora (organic olive trees, tiered cypresses & Agora/Ilissos plane trees). */
-function buildAtticaFlora() {
-  const group = new THREE.Group();
-  group.name = 'attica-mediterranean-flora';
-  const rnd = mulberry32(4060812);
-
-  const exclusions = [
-    [-35, -10, 165],
-    [-350, -400, 125],
-    [95, 115, 70],
-    [178, 121, 55],
-    [579, 241, 72],
-    [-639, -7, 45],
-  ];
-  const isExcluded = (x, z) => exclusions.some(([ex, ez, r]) => Math.hypot(x - ex, z - ez) < r);
-
-  // 1. Organic Multi-Cluster Mediterranean Olive Trees (forked gnarled trunk + 5 silvery-green canopy puffs)
-  const oliveCount = 1500;
-  const tMain = new THREE.CylinderGeometry(0.20, 0.38, 2.5, 6); tMain.translate(0, 1.25, 0);
-  const tB1 = new THREE.CylinderGeometry(0.11, 0.18, 1.6, 5); tB1.rotateZ(0.45); tB1.translate(-0.45, 2.5, 0.2);
-  const tB2 = new THREE.CylinderGeometry(0.11, 0.18, 1.6, 5); tB2.rotateZ(-0.42); tB2.translate(0.45, 2.45, -0.2);
-  const oliveTrunkGeo = mergeGeometries([tMain.toNonIndexed(), tB1.toNonIndexed(), tB2.toNonIndexed()], false);
-  const oliveCrownGeo = makeMultiPuffGeo([
-    [0.0, 4.1, 0.0, 2.1, 1.35, 2.0],
-    [-1.4, 3.6, 0.6, 1.55, 1.05, 1.45],
-    [1.35, 3.7, -0.5, 1.6, 1.1, 1.5],
-    [0.3, 3.5, 1.35, 1.4, 0.95, 1.35],
-    [-0.4, 3.6, -1.3, 1.45, 1.0, 1.4],
-  ]);
-
-  const trunkMat = marbleMaterial({ variant: 'timber' });
-  const oliveMat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.85 });
-  const cypressMat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.84 });
-  const planeMat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.82 });
-
-  const oliveTrunks = new THREE.InstancedMesh(oliveTrunkGeo, trunkMat, oliveCount);
-  const oliveCrowns = new THREE.InstancedMesh(oliveCrownGeo, oliveMat, oliveCount);
-  oliveCrowns.castShadow = true;
-  oliveCrowns.receiveShadow = true;
-
-  const olivePalette = [0x67794f, 0x5c6f46, 0x748559, 0x556640, 0x6e7c52];
-  const col = new THREE.Color();
-  const dummy = new THREE.Object3D();
-  let placed = 0, tries = 0;
-  while (placed < oliveCount && tries < oliveCount * 10) {
-    tries++;
-    const x = (rnd() - 0.5) * 2350;
-    const z = (rnd() - 0.5) * 2350;
-    if (isWater(x, z) || isExcluded(x, z) || slopeAt(x, z) > 0.24) continue;
-    if (isInsideThemistocleanWall(x, z) && slopeAt(x, z) < 0.14) continue;
-    const y = heightAt(x, z);
-    const s = 0.72 + rnd() * 0.78;
-    dummy.position.set(x, y - 0.25, z);
-    dummy.rotation.set(0, rnd() * Math.PI * 2, 0);
-    dummy.scale.set(s, s * (0.85 + rnd() * 0.3), s);
-    dummy.updateMatrix();
-    oliveTrunks.setMatrixAt(placed, dummy.matrix);
-    oliveCrowns.setMatrixAt(placed, dummy.matrix);
-    col.setHex(olivePalette[Math.floor(rnd() * olivePalette.length)]);
-    oliveCrowns.setColorAt(placed, col);
-    placed++;
-  }
-  oliveTrunks.count = placed;
-  oliveCrowns.count = placed;
-  oliveCrowns.instanceColor.needsUpdate = true;
-  group.add(oliveTrunks, oliveCrowns);
-
-  // 2. Sculpted Multi-Tier Mediterranean Cypress Spires
-  const cypCount = 520;
-  const cypGeo = makeMultiPuffGeo([
-    [0, 2.8, 0, 1.05, 2.2, 1.05],
-    [0.12, 5.2, -0.08, 0.95, 2.3, 0.95],
-    [-0.1, 7.6, 0.08, 0.78, 2.2, 0.78],
-    [0, 10.0, 0, 0.48, 2.1, 0.48],
-    [0, 11.8, 0, 0.22, 1.1, 0.22],
-  ]);
-  const cypMesh = new THREE.InstancedMesh(cypGeo, cypressMat, cypCount);
-  cypMesh.castShadow = true;
-  const cypPalette = [0x2c4427, 0x344e2d, 0x263b22, 0x395331];
-  let cp = 0; tries = 0;
-  while (cp < cypCount && tries < cypCount * 10) {
-    tries++;
-    const x = (rnd() - 0.5) * 2350;
-    const z = (rnd() - 0.5) * 2350;
-    if (isWater(x, z) || isExcluded(x, z) || slopeAt(x, z) > 0.32) continue;
-    if (isInsideThemistocleanWall(x, z) && slopeAt(x, z) < 0.16 && rnd() < 0.82) continue;
-    const y = heightAt(x, z);
-    const s = 0.72 + rnd() * 0.72;
-    dummy.position.set(x, y - 0.3, z);
-    dummy.rotation.set(0, rnd() * Math.PI * 2, 0);
-    dummy.scale.set(s, s * (0.85 + rnd() * 0.4), s);
-    dummy.updateMatrix();
-    cypMesh.setMatrixAt(cp, dummy.matrix);
-    col.setHex(cypPalette[Math.floor(rnd() * cypPalette.length)]);
-    cypMesh.setColorAt(cp, col);
-    cp++;
-  }
-  cypMesh.count = cp;
-  cypMesh.instanceColor.needsUpdate = true;
-  group.add(cypMesh);
-
-  // 3. Broad Multi-Canopy Plane Trees (Cimon's Agora Shade Trees, Acropolis Sanctuary Trees & Ilissos Phaedrus Grove!)
-  const planeSpots = [
-    [-335, -420], [-365, -395], [-315, -365], [-290, -405], [-345, -345],
-    [-265, -335], [-380, -430], [-310, -455], // Open Agora shade trees
-    [-76, -54], [-102, -46], [56, -24], [64, 18], // Lush Acropolis terrace olive/plane accents (per AC Odyssey!)
-    [710, 415], [640, 445], [560, 470], [470, 520], [795, 385], // Ilissos riverside plane trees (Phaedrus!)
-  ];
-  const pt1 = new THREE.CylinderGeometry(0.42, 0.72, 6.2, 8); pt1.translate(0, 3.1, 0);
-  const pt2 = new THREE.CylinderGeometry(0.22, 0.35, 3.2, 6); pt2.rotateZ(0.48); pt2.translate(-1.1, 5.8, 0.4);
-  const pt3 = new THREE.CylinderGeometry(0.22, 0.35, 3.2, 6); pt3.rotateZ(-0.45); pt3.translate(1.1, 5.7, -0.4);
-  const planeTrunkGeo = mergeGeometries([pt1.toNonIndexed(), pt2.toNonIndexed(), pt3.toNonIndexed()], false);
-  const planeCrownGeo = makeMultiPuffGeo([
-    [0.0, 9.2, 0.0, 4.2, 2.7, 4.0],
-    [-3.1, 8.1, 1.4, 3.2, 2.2, 3.0],
-    [3.0, 8.3, -1.2, 3.3, 2.3, 3.1],
-    [1.1, 7.9, 2.8, 2.9, 2.0, 2.8],
-    [-1.4, 8.2, -2.7, 3.0, 2.1, 2.9],
-    [0.4, 10.6, 0.2, 2.8, 1.8, 2.7],
-  ]);
-  const pTrunks = new THREE.InstancedMesh(planeTrunkGeo, trunkMat, planeSpots.length);
-  const pCrowns = new THREE.InstancedMesh(planeCrownGeo, planeMat, planeSpots.length);
-  pCrowns.castShadow = true;
-  pCrowns.receiveShadow = true;
-  const planePalette = [0x587a38, 0x678942, 0x4e6f33, 0x739148];
-  planeSpots.forEach(([px, pz], idx) => {
-    const isAcro = idx >= 8 && idx < 12;
-    const s = isAcro ? 0.58 + (idx % 2) * 0.14 : 0.85 + (idx % 3) * 0.16;
-    dummy.position.set(px, heightAt(px, pz) - 0.2, pz);
-    dummy.rotation.set(0, idx * 1.1, 0);
-    dummy.scale.set(s, s, s);
-    dummy.updateMatrix();
-    pTrunks.setMatrixAt(idx, dummy.matrix);
-    pCrowns.setMatrixAt(idx, dummy.matrix);
-    col.setHex(planePalette[idx % planePalette.length]);
-    pCrowns.setColorAt(idx, col);
-  });
-  pCrowns.instanceColor.needsUpdate = true;
-  group.add(pTrunks, pCrowns);
-
-  return group;
-}
+// Flora moved to src/world/athens_flora.js (owned by flora-botanical)
 
 /** Master builder placing all Vertical Slice 1 Summer 406 BCE monuments at exact ENU coordinates. */
 export function buildAthens406BCEMonuments() {
@@ -879,7 +719,7 @@ export function buildAthens406BCEMonuments() {
     root.add(grp);
   }
 
-  root.add(buildAthenaPromachos());
+  // Athena Promachos sculpted version moved to src/world/athens_acropolis_detail.js (owned by acropolis-sculpt)
 
   // Brauroneion Pi-Stoa, Chalkotheke (hall only!), Arrephorion, Great Altar of Athena, Zeus Polieus
   root.add(buildClassicalStoa({ ...MONUMENTS_406BCE.brauroneion, colH: 4.5, wings: true, variant: 'pentelic' }));

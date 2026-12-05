@@ -8,14 +8,14 @@ import puppeteer from 'puppeteer-core';
 import { startServer } from './serve.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT_DIR = path.join(ROOT, 'out');
-fs.mkdirSync(OUT_DIR, { recursive: true });
-
 const args = process.argv.slice(2);
 const getArg = (k, def) => {
   const i = args.indexOf(k);
   return i >= 0 && args[i + 1] ? args[i + 1] : def;
 };
+const OUT_DIR = path.resolve(getArg('--out-dir', path.join(ROOT, 'out')));
+fs.mkdirSync(OUT_DIR, { recursive: true });
+const prefix = getArg('--prefix', 'athens');
 const views = getArg('--views', '1,2,3,6,7').split(',').map(Number).filter(Boolean);
 const width = Number(getArg('--w', 1600));
 const height = Number(getArg('--h', 900));
@@ -71,7 +71,7 @@ try {
   for (const v of views) {
     await page.evaluate((id) => window.__setBookmark(id), v);
     await new Promise((r) => setTimeout(r, 450));
-    const outPath = path.join(OUT_DIR, `athens_v${v}.png`);
+    const outPath = path.join(OUT_DIR, `${prefix}_v${v}.png`);
     await page.screenshot({ path: outPath });
     console.log(`[render] saved ${outPath}`);
   }

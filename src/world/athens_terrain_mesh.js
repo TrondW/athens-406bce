@@ -1,8 +1,12 @@
-// WebGPU + TSL Georeferenced Attica Terrain (Core 2.4km + Macro 30km) & Saronic Gulf Sea.
+// WebGPU + TSL Georeferenced Attica Terrain (Core 2.4km + Macro 30km) & Saronic Gulf Aegean Sea.
+// Features ridged-multifractal normal-mapped karst limestone cliffs (sharp angular crags, zero zebra stripes),
+// sun-baked Attic terra-rossa + dark-olive Mediterranean maquis/garrigue biomes, fine stony urban ground,
+// and animated normal-mapped Aegean Sea waves with Fresnel sky glints.
 import * as THREE from 'three/webgpu';
 import {
-  color, vec2, vec3, float, positionWorld, normalWorld, cameraPosition,
-  mix, smoothstep, clamp, abs, dot, normalize, pow, time,
+  color, vec3, float, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix,
+  transformNormalByViewMatrix,
+  mix, smoothstep, clamp, abs, dot, normalize, pow, sin, min, max, reflect, time,
   mx_noise_float, mx_fractal_noise_float,
 } from 'three/tsl';
 import { heightAt, SEA_LEVEL } from './athens_heightfield.js';
@@ -53,7 +57,7 @@ function buildTerrainGridGeometry({ halfExtent, segments, cutoutHalf = 0 }) {
   return geo;
 }
 
-/** WebGPU/TSL Attica Biome & Karst Limestone Material. */
+/** WebGPU/TSL Attica Biome & Ridged-Karst Normal-Mapped Limestone Terrain Material. */
 function createAtticaTerrainMaterial() {
   const mat = new THREE.MeshStandardNodeMaterial({
     roughness: 0.90,
@@ -62,91 +66,237 @@ function createAtticaTerrainMaterial() {
   mat.name = 'attica-terrain-tsl';
 
   const wp = positionWorld;
-  const wn = normalWorld;
-  const up = clamp(wn.y, 0.0, 1.0);
+  const nW = normalWorldGeometry;
+  const up = clamp(nW.y, 0.0, 1.0);
   const slope = float(1.0).sub(up);
 
-  // Multi-scale procedural Attic geology & vegetation variation
-  const nMacro = mx_fractal_noise_float(wp.mul(0.0022), 3, 2.0, 0.5).mul(0.5).add(0.5);
-  const nMid = mx_fractal_noise_float(wp.mul(0.018), 3, 2.0, 0.5).mul(0.5).add(0.5);
-  const nDetail = mx_noise_float(wp.mul(0.16)).mul(0.5).add(0.5);
+  const dist = cameraPosition.sub(wp).length();
+  const fNear = float(1.0).sub(smoothstep(float(45.0), float(380.0), dist));
+  const fDetail = float(1.0).sub(smoothstep(float(160.0), float(1600.0), dist));
+  const fMacroBump = float(1.0).sub(smoothstep(float(1600.0), float(14000.0), dist));
 
-  // Limestone horizontal strata for steep cliffs (Acropolis, Areopagus, Pnyx, Lycabettus, Hymettus)
-  const strata = mx_noise_float(vec3(wp.x.mul(0.03), wp.y.mul(0.28), wp.z.mul(0.03))).mul(0.5).add(0.5);
+  // Multi-scale procedural Attic geology, terra-rossa patches & maquis ecology
+  const nRegional = mx_fractal_noise_float(wp.mul(0.0012), 3, 2.05, 0.52).mul(0.5).add(0.5);
+  const nMacro = mx_fractal_noise_float(wp.mul(0.0065), 3, 2.05, 0.52).mul(0.5).add(0.5);
+  const nMid = mx_fractal_noise_float(wp.mul(0.036), 3, 2.05, 0.50).mul(0.5).add(0.5);
+  const nDetail = mx_fractal_noise_float(wp.mul(0.24), 2, 2.1, 0.50).mul(0.5).add(0.5);
+  const nGrit = mx_noise_float(wp.mul(1.85)).mul(0.5).add(0.5);
 
-  // Authentic Mediterranean summer Attic palette (linear-friendly values)
-  const sandCol = color(0xc9b48a);        // Phaleron / Piraeus coastal sand & pebble
-  const earthCol = color(0x9b805e);       // Sun-baked Attic terra rossa / compacted Agora/road clay
-  const garrigueCol = color(0x5f6b41);    // Dry thyme, olive scrub & Mediterranean maquis
-  const oliveCol = color(0x495736);       // Deeper olive & plane grove valleys
-  const karstLight = color(0xbfb39d);     // Exposed pale Acropolis / Hymettus limestone
-  const karstDark = color(0x7c7263);      // Weathered cliff crevices & karst ledges
-  const mountainCol = color(0xa59a8a);    // High dry Penteli / Hymettus mountain stone (>420m)
+  // Ridged-multifractal karst limestone geology (angular fractured crags & broken ledges, zero cellular blobs)
+  const rockWarp = mx_fractal_noise_float(wp.mul(0.020), 2, 2.0, 0.5);
+  const wpRock = wp.add(vec3(rockWarp.mul(7.0), rockWarp.mul(2.8), rockWarp.mul(-6.2)));
+  const rBig = float(1.0).sub(abs(mx_noise_float(vec3(wpRock.x.mul(0.042), wpRock.y.mul(0.085), wpRock.z.mul(0.042)))));
+  const rMid = float(1.0).sub(abs(mx_noise_float(vec3(wpRock.x.mul(0.115), wpRock.y.mul(0.21), wpRock.z.mul(0.115)))));
+  const rFine = float(1.0).sub(abs(mx_noise_float(wpRock.mul(0.36))));
+  // Sharp angular limestone cracks where ridge troughs pinch
+  const karstRidge = rBig.mul(0.55).add(rMid.mul(0.30)).add(rFine.mul(0.15));
+  const karstFissure = clamp(
+    float(1.0).sub(smoothstep(0.18, 0.52, rBig)).mul(0.75)
+      .add(float(1.0).sub(smoothstep(0.20, 0.50, rMid)).mul(0.45)),
+    0.0,
+    1.0
+  );
+  // Subtle broken geological strata interrupted by vertical rock faces
+  const brokenBed = mix(
+    float(0.5),
+    sin(wp.y.mul(0.42).add(rockWarp.mul(6.2))).mul(0.5).add(0.5),
+    smoothstep(0.32, 0.72, rBig)
+  );
 
-  // Valley earth vs olive/garrigue scrub
-  const vegMask = smoothstep(0.32, 0.72, nMacro.mul(0.65).add(nMid.mul(0.35)));
-  let ground = mix(earthCol, garrigueCol, vegMask);
-  ground = mix(ground, oliveCol, smoothstep(0.62, 0.88, nMacro).mul(0.55));
+  // Rich, photographic Mediterranean summer Attic linear-calibrated palette
+  const wetSandCol = color(0x6b5840);       // Wet shoreline pebbles near sea level
+  const sandCol = color(0xb69c72);          // Phaleron / Piraeus warm sandy shore
+  const terraRossa = color(0x7c5436);       // Sun-baked iron-rich Attic terra-rossa earth
+  const dryClay = color(0x947652);          // Warm ochre compacted clay & dry hillsides
+  const umberSoil = color(0x5a432c);        // Deep fertile soil hollows & shaded earth
+  const garrigueCol = color(0x313e1e);      // Deep dark-olive Mediterranean maquis / kermes oak
+  const oliveScrub = color(0x222f15);       // Rich dark cypress & olive-grove foliage floor
+  const dryPhrygana = color(0x625b35);      // Sun-parched golden summer thyme / phrygana
+  const urbanEarth = color(0x8e795b);       // Compacted Agora / Athenian urban earth
+  const urbanDust = color(0xa99678);        // Pale limestone dust & trodden gravel paths
+  const karstPale = color(0xb9a78c);        // Sun-bleached pale Acropolis / Hymettus limestone crags
+  const karstWarm = color(0x937e61);        // Warm weathered buff-ochre karst face
+  const karstOchre = color(0x8a643f);       // Iron-oxide stained karst ledges
+  const karstCrevice = color(0x362e24);     // Deep shadowed fracture crevices & overhangs
+  const mountainPale = color(0xa69b8a);     // High dry Penteli / Hymettus / Parnitha pale limestone
+  const mountainDark = color(0x4c463b);     // High mountain fractured crag gullies
 
-  // Subtle dusty pale trail/urban floor inside the central Athens bowl (within ~650m of Acropolis/Agora)
+  // 1. Valley earth: mottled terra-rossa + dry clay + deeper umber hollows
+  let ground = mix(terraRossa, dryClay, smoothstep(0.30, 0.72, nMacro));
+  ground = mix(ground, umberSoil, smoothstep(0.58, 0.86, float(1.0).sub(nMid)).mul(0.42));
+
+  // 2. Crisp patchy Mediterranean garrigue / maquis / dark-olive scrubland across Attica plain & hills
+  const scrubField = nRegional.mul(0.42).add(nMacro.mul(0.36)).add(nMid.mul(0.22));
+  const phryganaMask = smoothstep(0.34, 0.58, scrubField);
+  const garrigueMask = smoothstep(0.42, 0.64, scrubField);
+  const deepOliveMask = smoothstep(0.56, 0.78, nRegional.mul(0.50).add(nMacro.mul(0.50)));
+  ground = mix(ground, dryPhrygana, phryganaMask.mul(0.58));
+  ground = mix(ground, garrigueCol, garrigueMask.mul(0.88));
+  ground = mix(ground, oliveScrub, deepOliveMask.mul(0.66));
+
+  // 3. Classical Athens urban basin, Acropolis summit & Agora floor (fine compacted stony soil, zero spotty blobs)
   const distCore = wp.xz.length();
-  const urbanDust = float(1.0).sub(smoothstep(220.0, 780.0, distCore));
-  ground = mix(ground, color(0xb79f7d), urbanDust.mul(0.52));
+  const urbanZone = float(1.0).sub(smoothstep(float(280.0), float(880.0), distCore));
+  let urbanFloor = mix(umberSoil, urbanEarth, smoothstep(0.24, 0.74, nMid.mul(0.65).add(nDetail.mul(0.35))));
+  urbanFloor = mix(urbanFloor, urbanDust, smoothstep(0.46, 0.80, nDetail.mul(0.60).add(nGrit.mul(0.40))).mul(0.56));
+  // Subtle dry grass/thyme tufts around edges of unpaved urban earth
+  const urbanTuft = smoothstep(0.66, 0.84, nMid).mul(smoothstep(0.45, 0.78, nDetail)).mul(0.24);
+  urbanFloor = mix(urbanFloor, dryPhrygana, urbanTuft);
+  ground = mix(ground, urbanFloor, urbanZone.mul(0.80));
 
-  // Coastal sand near sea level (<5.5m ASL)
-  const beachMask = float(1.0).sub(smoothstep(0.5, 6.5, wp.y));
-  ground = mix(ground, sandCol, beachMask);
+  // 4. Coastal Phaleron / Piraeus sand & dark wet waterline near sea level
+  const beachMask = float(1.0).sub(smoothstep(float(0.6), float(6.0), wp.y));
+  const wetMask = float(1.0).sub(smoothstep(float(0.0), float(1.3), wp.y));
+  const shoreCol = mix(sandCol, wetSandCol, wetMask.mul(0.82));
+  ground = mix(ground, shoreCol, beachMask);
 
-  // High mountain bare limestone (>340m on Hymettus, Penteli, Parnitha)
-  const hiMask = smoothstep(280.0, 620.0, wp.y);
-  ground = mix(ground, mountainCol, hiMask.mul(0.78));
+  // 5. High-altitude Penteli / Hymettus / Parnitha pale dry limestone crags (>200m ASL)
+  const hiMask = smoothstep(float(200.0), float(520.0), wp.y);
+  const hiCrags = mix(mountainDark, mountainPale, clamp(karstRidge.mul(0.65).add(nMid.mul(0.35)), 0.0, 1.0));
+  const hiGully = mix(hiCrags, oliveScrub, smoothstep(0.50, 0.76, nMacro).mul(float(1.0).sub(smoothstep(0.14, 0.34, slope))).mul(0.58));
+  ground = mix(ground, hiGully, hiMask.mul(0.86));
 
-  // Steep limestone cliffs (Acropolis karst faces, Pnyx rock, Lycabettus)
-  const cliffMask = smoothstep(0.11, 0.30, slope);
-  const cliffCol = mix(karstDark, karstLight, clamp(strata.mul(0.7).add(nDetail.mul(0.3)), 0.0, 1.0));
+  // 6. Steep fractured karst limestone cliffs (slope > 0.14: Acropolis, Areopagus, Pnyx, Lycabettus)
+  const organicSlope = slope.add(karstRidge.sub(0.5).mul(0.14));
+  const cliffMask = smoothstep(float(0.12), float(0.28), organicSlope);
+
+  let cliffCol = mix(karstWarm, karstPale, clamp(karstRidge.mul(0.75).add(brokenBed.mul(0.25)), 0.0, 1.0));
+  cliffCol = mix(cliffCol, karstOchre, smoothstep(0.46, 0.78, nMacro.mul(0.60).add(nMid.mul(0.40))).mul(0.46));
+  // Deep angular fracture crevices & recessed shadows
+  cliffCol = mix(cliffCol, karstCrevice, karstFissure.mul(0.78));
+  // Sparse dry olive scrub tucked onto flatter cliff shelves
+  const shelfScrub = smoothstep(0.16, 0.32, up).mul(smoothstep(0.54, 0.78, nMid)).mul(0.42);
+  cliffCol = mix(cliffCol, garrigueCol, shelfScrub);
+
   let finalCol = mix(ground, cliffCol, cliffMask);
 
-  // Subtle micro-detail modulation
-  finalCol = finalCol.mul(float(0.88).add(nDetail.mul(0.22)));
+  // Fine tactile limestone grit & soil texture modulation
+  const gritMod = mix(
+    float(1.0),
+    float(0.86).add(nDetail.mul(0.16)).add(nGrit.mul(0.12).mul(fNear)),
+    fDetail
+  );
+  finalCol = finalCol.mul(gritMod);
 
+  // 7. Fast ridged-multifractal world-space normalNode (high FPS + crisp jagged karst rock & stony earth)
+  const epsCliff = float(0.35);
+  const cliffHeight = (p) => {
+    const b1 = float(1.0).sub(abs(mx_noise_float(vec3(p.x.mul(0.045), p.y.mul(0.095), p.z.mul(0.045))))).mul(0.85);
+    const b2 = float(1.0).sub(abs(mx_noise_float(vec3(p.x.mul(0.13), p.y.mul(0.24), p.z.mul(0.13))))).mul(0.36).mul(fDetail);
+    const b3 = mx_noise_float(p.mul(0.42)).mul(0.14).mul(fNear);
+    return b1.add(b2).add(b3);
+  };
+  const hc0 = cliffHeight(wpRock);
+  const gradCliff = vec3(
+    cliffHeight(wpRock.add(vec3(epsCliff, 0.0, 0.0))).sub(hc0),
+    cliffHeight(wpRock.add(vec3(0.0, epsCliff, 0.0))).sub(hc0),
+    cliffHeight(wpRock.add(vec3(0.0, 0.0, epsCliff))).sub(hc0)
+  ).div(epsCliff).mul(cliffMask.mul(0.78).add(hiMask.mul(0.28))).mul(fMacroBump);
+
+  // Fine gravelly soil & stone micro-relief on valley & urban ground (zero spotty artifacts)
+  const epsGround = float(0.12);
+  const groundHeight = (p) =>
+    mx_noise_float(p.mul(0.55)).mul(0.036)
+      .add(mx_noise_float(p.mul(2.4)).mul(0.015).mul(fNear));
+  const hg0 = groundHeight(wp);
+  const gradGround = vec3(
+    groundHeight(wp.add(vec3(epsGround, 0.0, 0.0))).sub(hg0),
+    float(0.0),
+    groundHeight(wp.add(vec3(0.0, 0.0, epsGround))).sub(hg0)
+  ).div(epsGround).mul(float(1.0).sub(cliffMask)).mul(0.48).mul(fDetail);
+
+  const totalGrad = gradCliff.add(gradGround);
+  const gTan = totalGrad.sub(nW.mul(dot(totalGrad, nW)));
+  const gLen = gTan.length();
+  const gScale = min(gLen, float(0.78)).div(max(gLen, float(1e-5)));
+  const nPertW = normalize(nW.sub(gTan.mul(gScale)));
+
+  mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
   mat.colorNode = finalCol;
-  mat.roughnessNode = clamp(mix(float(0.92), float(0.76), cliffMask).add(nDetail.sub(0.5).mul(0.12)), 0.55, 0.98);
+  mat.roughnessNode = clamp(
+    mix(float(0.93), float(0.78), cliffMask)
+      .add(nDetail.sub(0.5).mul(0.12))
+      .sub(wetMask.mul(beachMask).mul(0.42)),
+    0.35,
+    0.98
+  );
+  mat.aoNode = clamp(float(1.0).sub(cliffMask.mul(karstFissure).mul(0.48)), 0.45, 1.0);
+
   return mat;
 }
 
-/** WebGPU/TSL Saronic Gulf / Phaleron Bay Aegean Sea Material. */
+/** WebGPU/TSL Saronic Gulf / Phaleron Bay Aegean Sea Material with animated normal-mapped waves. */
 function createAegeanSeaMaterial() {
   const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: 0.14,
-    metalness: 0.08,
+    roughness: 0.12,
+    metalness: 0.05,
   });
   mat.name = 'aegean-sea-tsl';
 
   const wp = positionWorld;
-  const viewDir = normalize(cameraPosition.sub(wp));
-  const fresnel = pow(clamp(float(1.0).sub(abs(viewDir.y)), 0.0, 1.0), float(4.2));
+  const toCam = cameraPosition.sub(wp);
+  const dist = toCam.length();
+  const viewDir = normalize(toCam);
 
-  // Multi-scale animated wave shimmer
-  const t = time.mul(0.25);
-  const w1 = mx_noise_float(vec3(wp.x.mul(0.015).add(t), wp.z.mul(0.015).sub(t.mul(0.7)), t.mul(0.3)));
-  const w2 = mx_noise_float(vec3(wp.x.mul(0.06).sub(t.mul(1.4)), wp.z.mul(0.055).add(t), t.mul(0.5)));
-  const ripple = w1.mul(0.6).add(w2.mul(0.4)).mul(0.5).add(0.5);
+  // Smooth distance attenuation so far horizon waves don't alias into moire
+  const fWaveMid = float(1.0).sub(smoothstep(float(1200.0), float(12000.0), dist));
+  const fWaveFine = float(1.0).sub(smoothstep(float(300.0), float(3800.0), dist));
 
-  // Deep Aegean sapphire-cobalt -> reflective Mediterranean sky toward horizon
-  const deepAegean = color(0x0b2d4f);
-  const turquoise = color(0x165b73);
-  const baseWater = mix(deepAegean, turquoise, ripple.mul(0.38));
+  const t = time.mul(0.32);
 
-  // Specular sun glitter path
+  // 3-octave animated Aegean wave heightfield (Etesian swell + cross wind chop + sparkling capillaries)
+  const waveH = (x, z) => {
+    const p1 = vec3(x.mul(0.011).add(t.mul(0.45)), z.mul(0.013).sub(t.mul(0.32)), t.mul(0.18));
+    const p2 = vec3(x.mul(0.042).sub(t.mul(0.95)), z.mul(0.036).add(t.mul(0.75)), t.mul(0.34));
+    const p3 = vec3(x.mul(0.15).add(t.mul(1.6)), z.mul(0.14).sub(t.mul(1.3)), t.mul(0.52));
+    const h1 = mx_noise_float(p1).mul(0.52);
+    const h2 = mx_noise_float(p2).mul(0.22).mul(fWaveMid);
+    const h3 = mx_noise_float(p3).mul(0.065).mul(fWaveFine);
+    return h1.add(h2).add(h3);
+  };
+
+  // World-space finite-difference wave slope -> exact wave normal
+  const eps = float(0.45);
+  const h0 = waveH(wp.x, wp.z);
+  const dhx = waveH(wp.x.add(eps), wp.z).sub(h0).div(eps);
+  const dhz = waveH(wp.x, wp.z.add(eps)).sub(h0).div(eps);
+  const waveAmp = float(0.54);
+  const nW = normalize(vec3(dhx.mul(waveAmp).negate(), float(1.0), dhz.mul(waveAmp).negate()));
+
+  mat.normalNode = transformNormalByViewMatrix(nW, cameraViewMatrix);
+
+  // True Schlick Fresnel (water n = 1.33 -> F0 = 0.02)
+  const ndotv = clamp(dot(nW, viewDir), 0.0, 1.0);
+  const fresnel = float(0.02).add(float(0.98).mul(pow(float(1.0).sub(ndotv), float(5.0))));
+
+  // Deep sapphire-cobalt Saronic Gulf + luminous Aegean turquoise-teal crests & nearshore glow
+  const crestMask = clamp(h0.mul(0.9).add(0.5), 0.0, 1.0);
+  const deepAegean = color(0x061f3f);
+  const midAegean = color(0x0b3c5e);
+  const turquoise = color(0x13697a);
+  const shoreGlow = float(1.0).sub(smoothstep(float(4500.0), float(9500.0), wp.xz.length()));
+  let waterBody = mix(deepAegean, midAegean, crestMask.mul(0.65));
+  waterBody = mix(waterBody, turquoise, clamp(crestMask.mul(0.42).add(shoreGlow.mul(0.32)), 0.0, 0.72));
+
+  // Sky reflection along rippled reflection vector
+  const refl = reflect(viewDir.negate(), nW);
+  const reflSky = mix(
+    SKY_UNIFORMS.horizonColor.mul(0.92),
+    SKY_UNIFORMS.zenithColor.mul(1.08),
+    pow(clamp(refl.y, 0.0, 1.0), float(0.55))
+  );
+
+  // Crisp GGX-like dual-lobe solar glints dancing across wave facets
   const halfVec = normalize(SKY_UNIFORMS.sunDir.add(viewDir));
-  const nPerturb = normalize(vec3(w1.mul(0.06), float(1.0), w2.mul(0.06)));
-  const glint = pow(clamp(dot(nPerturb, halfVec), 0.0, 1.0), float(180.0)).mul(2.2);
+  const ndoth = clamp(dot(nW, halfVec), 0.0, 1.0);
+  const tightGlint = pow(ndoth, float(320.0)).mul(3.4);
+  const broadSheen = pow(ndoth, float(44.0)).mul(0.38);
+  const sunGlint = SKY_UNIFORMS.sunColor.mul(tightGlint.add(broadSheen));
 
-  const seaCol = mix(baseWater, SKY_UNIFORMS.horizonColor.mul(0.85), clamp(fresnel.mul(0.72), 0.0, 0.78))
-    .add(SKY_UNIFORMS.sunColor.mul(glint));
-
+  const seaCol = mix(waterBody, reflSky, clamp(fresnel.mul(0.88), 0.0, 0.86));
   mat.colorNode = seaCol;
-  mat.roughnessNode = clamp(float(0.11).add(ripple.mul(0.09)), 0.06, 0.28);
+  mat.emissiveNode = sunGlint.add(reflSky.mul(fresnel).mul(0.18));
+  mat.roughnessNode = clamp(float(0.08).add(float(1.0).sub(fWaveMid).mul(0.10)).add(crestMask.mul(0.05)), 0.05, 0.24);
   return mat;
 }
 
@@ -164,7 +314,7 @@ export function buildAtticaTerrainGroup() {
   coreMesh.receiveShadow = true;
   group.add(coreMesh);
 
-  // Macro 30 x 30 km Attica Basin skirt (cuts out inner 1160m so overlap seam is clean with zero z-fight)
+  // Macro 30 x 30 km Attica Basin skirt (cuts out inner 1140m so overlap seam is clean with zero z-fight)
   const macroGeo = buildTerrainGridGeometry({ halfExtent: 15000, segments: 384, cutoutHalf: 1140 });
   const macroMesh = new THREE.Mesh(macroGeo, terrainMat);
   macroMesh.name = 'terrain-macro-30km';
