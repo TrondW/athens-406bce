@@ -5,6 +5,12 @@ import { AthensWebGPUEngine } from './core/webgpu_engine.js';
 import { loadAthensTerrain, heightAt } from './world/athens_heightfield.js';
 import { buildAtticaTerrainGroup } from './world/athens_terrain_mesh.js';
 import { buildAthens406BCEMonuments } from './world/athens_monuments.js';
+import { buildAcropolisLookDev } from './world/athens_acropolis_detail.js';
+import { buildAthensFortifications } from './city/themistoclean_wall.js';
+import { buildAthensRoadsAndWaterworks } from './city/athens_roads.js';
+import { buildAthensNeighborhoods } from './city/athens_neighborhoods.js';
+import { buildAthensLivingProps } from './city/athens_living_props.js';
+import { buildAthensCrowds } from './living/crowds.js';
 import { CAMERA_BOOKMARKS } from './data/monuments_406bce.js';
 import { POLYCHROMY_LEVEL } from './materials/marble.js';
 import { enuToWGS84 } from './geo/enu.js';
@@ -33,9 +39,18 @@ async function boot() {
     await engine.init();
     await loadAthensTerrain();
 
-    loadingEl.textContent = 'Building 30×30 km Attica terrain & Summer 406 BCE monuments…';
+    loadingEl.textContent = 'Building 30×30 km Attica terrain, Themistoclean Wall, neighborhoods & living citizens…';
     engine.addWorld(buildAtticaTerrainGroup());
     engine.addWorld(buildAthens406BCEMonuments());
+    engine.addWorld(buildAcropolisLookDev());
+    engine.addWorld(buildAthensFortifications());
+    engine.addWorld(buildAthensRoadsAndWaterworks());
+    const { group: cityGroup, houseCount } = buildAthensNeighborhoods();
+    engine.addWorld(cityGroup);
+    engine.addWorld(buildAthensLivingProps());
+    const { group: crowdGroup, citizenCount } = buildAthensCrowds(engine);
+    engine.addWorld(crowdGroup);
+    engine.cityStats = { houseCount, citizenCount };
 
     const controls = new OrbitControls(engine.camera, engine.renderer.domElement);
     controls.enableDamping = true;
@@ -104,10 +119,10 @@ async function boot() {
       if (timeLabel) timeLabel.textContent = formatHour(h);
     }
 
-    // Keyboard navigation (WASD + Q/E fly, 1-8 bookmarks, P polychromy)
+    // Keyboard navigation (WASD + Q/E fly, 1-9 bookmarks, P polychromy)
     const keys = new Set();
     window.addEventListener('keydown', (e) => {
-      if (e.key >= '1' && e.key <= '8') applyBookmark(Number(e.key));
+      if (e.key >= '1' && e.key <= '9') applyBookmark(Number(e.key));
       else if (e.key === 'p' || e.key === 'P') setPolychromy(!polyOn);
       else keys.add(e.code);
     });
@@ -166,10 +181,10 @@ async function boot() {
         const { lat, lon } = enuToWGS84(wx, wz);
         const sun = engine.skyState?.sun;
         hudEl.textContent =
-          `ATHENS · SUMMER 406 BCE (Ol. 93.3)  [${engine.backendName}]  ${fpsSmooth.toFixed(0)} FPS\n` +
+          `ATHENS · SUMMER 406 BCE (Ol. 93.3)  [${engine.backendName}]  ${fpsSmooth.toFixed(0)} FPS  |  ${houseCount} Oikiai · ${citizenCount} Citizens\n` +
           `View: ${activeBookmark.name}\n` +
           `ENU: (${wx.toFixed(0)}E, ${engine.camera.position.y.toFixed(0)}m, ${(-wz).toFixed(0)}N)  WGS84: ${lat.toFixed(5)}°N, ${lon.toFixed(5)}°E\n` +
-          `Sun 406 BCE: az ${sun?.azimuthDeg.toFixed(1)}°  alt ${sun?.altitudeDeg.toFixed(1)}°  |  Keys: 1-8 Views · WASD/QE Fly · P Polychromy`;
+          `Sun 406 BCE: az ${sun?.azimuthDeg.toFixed(1)}°  alt ${sun?.altitudeDeg.toFixed(1)}°  |  Keys: 1-9 Views · WASD/QE Fly · P Polychromy`;
       }
     };
     loop();

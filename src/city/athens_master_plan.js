@@ -1,0 +1,322 @@
+// Master Urban Plan for Golden Age Athens (Summer 406 BCE)
+// Single source of truth for the ~6.5 km Themistoclean City Wall circuit, 9 historic gates,
+// Long Walls corridor to Piraeus, archaeological road network, deme zoning, and protected civic zones.
+// All coordinates in Local Acropolis ENU meters (+X East, -Z North; origin = Parthenon).
+
+/**
+ * Themistoclean Wall (~6.5 km perimeter enclosing ~215 hectares) in clockwise ENU order.
+ * Anchored to verified OSM Dipylon Gate [-678, -781], Pnyx/Mouseion western ridge,
+ * Itonian Gate (S), Olympieion/Diomeian flank (SE), Diochares Gate (E), Acharnian Gate (N).
+ */
+export const THEMISTOCLEAN_WALL_RING = [
+  [-678, -781], // 0: Dipylon (Thriasian) Gate (verified OSM node/6222942407)
+  [-510, -845], // 1: Eriai Gate (NW)
+  [-330, -875], // 2: North curve
+  [-155, -865], // 3: Acharnian Gate (N)
+  [90, -825],   // 4: NE curve toward Lycabettus foothills
+  [335, -735],  // 5: NE wall
+  [540, -565],  // 6: E-NE curve
+  [670, -355],  // 7: East wall
+  [700, -145],  // 8: Diochares Gate (E — road to Lyceum)
+  [685, 95],    // 9: SE wall (passing just E/N of Olympieion)
+  [545, 295],   // 10: Diomeian / Olympieion Gate (SE)
+  [345, 485],   // 11: South wall overlooking Ilissos
+  [125, 615],   // 12: Itonian Gate (S — road to Phaleron & Cynosarges)
+  [-145, 665],  // 13: SW curve
+  [-425, 650],  // 14: South flank of Mouseion Hill
+  [-665, 535],  // 15: Mouseion Hill crest fortification
+  [-835, 310],  // 16: Koile / Melite Gate (SW)
+  [-895, 75],   // 17: West flank of Pnyx Hill
+  [-935, -175], // 18: West wall (Hill of the Nymphs)
+  [-945, -355], // 19: Piraeus Gate (W — road between Long Walls to Piraeus)
+  [-855, -575], // 20: NW Kerameikos wall
+  [-725, -732], // 21: Sacred Gate (NW — Eridanos exit & Sacred Way to Eleusis)
+];
+
+export const HISTORIC_GATES = [
+  { id: 'dipylon', name: 'Dipylon (Thriasian) Gate', idx: 0, width: 12.0, major: true },
+  { id: 'eriai', name: 'Eriai Gate', idx: 1, width: 6.5, major: false },
+  { id: 'acharnian', name: 'Acharnian Gate', idx: 3, width: 8.5, major: true },
+  { id: 'diochares', name: 'Diochares Gate (to Lyceum)', idx: 8, width: 8.0, major: true },
+  { id: 'diomeian', name: 'Diomeian Gate (Olympieion)', idx: 10, width: 7.5, major: false },
+  { id: 'itonian', name: 'Itonian Gate (to Phaleron)', idx: 12, width: 8.0, major: true },
+  { id: 'koile', name: 'Koile / Melite Gate', idx: 16, width: 7.0, major: false },
+  { id: 'piraeus', name: 'Piraeus Gate (Long Walls)', idx: 19, width: 10.0, major: true },
+  { id: 'sacred', name: 'Sacred Gate (Eridanos & Eleusis)', idx: 21, width: 9.0, major: true },
+];
+
+/**
+ * The Long Walls (461-442 BCE, completely intact in Summer 406 BCE; demolished 404 BCE).
+ * North Wall & Middle/South Wall run strictly parallel ~170m apart ~6 km SW to Piraeus!
+ */
+export const LONG_WALLS = {
+  north: [
+    [-940, -290], [-1450, 95], [-2100, 620], [-2900, 1290],
+    [-3800, 2050], [-4650, 2790], [-5450, 3490],
+  ],
+  south: [
+    [-820, 240], [-1310, 220], [-1960, 745], [-2760, 1415],
+    [-3660, 2175], [-4510, 2915], [-5310, 3615],
+  ],
+  phaleric: [
+    [-665, 535], [-1050, 1250], [-1480, 2120], [-1920, 3050], [-2320, 3920],
+  ],
+};
+
+/** Archaeologically anchored arterial & secondary street network of Classical Athens. */
+export const ANCIENT_ROADS = [
+  {
+    id: 'panathenaic_way',
+    name: 'Panathenaic Way',
+    width: 11.0,
+    style: 'ceremonial',
+    pts: [
+      [-678, -781], [-575, -670], [-465, -565], [-368, -482],
+      [-310, -405], [-255, -320], [-210, -220], [-215, -120],
+      [-235, -45], [-185, -18],
+    ],
+  },
+  {
+    id: 'demosion_sema',
+    name: 'Demosion Sema (Road to the Academy)',
+    width: 16.0,
+    style: 'ceremonial',
+    pts: [[-678, -781], [-830, -935], [-1020, -1120], [-1280, -1380]],
+  },
+  {
+    id: 'sacred_way',
+    name: 'Sacred Way (to Eleusis)',
+    width: 7.5,
+    style: 'arterial',
+    pts: [[-415, -515], [-580, -610], [-725, -732], [-960, -835], [-1350, -980]],
+  },
+  {
+    id: 'peripatos',
+    name: 'Peripatos (Acropolis Slope Ring Road)',
+    width: 4.5,
+    style: 'arterial',
+    pts: [
+      [-195, -50], [-145, -115], [-40, -135], [85, -115], [185, -55],
+      [215, 45], [175, 165], [60, 195], [-75, 165], [-175, 105], [-225, 25], [-195, -50],
+    ],
+  },
+  {
+    id: 'street_of_marble_workers',
+    name: 'Street of the Marble Workers (Industrial District)',
+    width: 4.8,
+    style: 'arterial',
+    pts: [
+      [-418, -365], [-445, -315], [-462, -245], [-495, -170],
+      [-555, -105], [-645, -80], [-765, -170], [-945, -355],
+    ],
+  },
+  {
+    id: 'koile_road',
+    name: 'Koile Valley Road (Melite to Koile Gate)',
+    width: 4.6,
+    style: 'arterial',
+    pts: [[-495, -170], [-525, -35], [-565, 120], [-695, 230], [-835, 310], [-1050, 410]],
+  },
+  {
+    id: 'piraeus_highway',
+    name: 'Piraeus Highway (Inside Long Walls)',
+    width: 9.0,
+    style: 'arterial',
+    pts: [
+      [-945, -355], [-1380, 160], [-2030, 680], [-2830, 1350],
+      [-3730, 2110], [-4580, 2850], [-5380, 3550],
+    ],
+  },
+  {
+    id: 'street_of_tripods',
+    name: 'Street of the Tripods',
+    width: 5.5,
+    style: 'ceremonial',
+    pts: [[140, 145], [225, 55], [245, -85], [165, -215], [20, -295], [-185, -335]],
+  },
+  {
+    id: 'acharnian_road',
+    name: 'Acharnian Road',
+    width: 6.0,
+    style: 'arterial',
+    pts: [[-345, -530], [-265, -665], [-155, -865], [-75, -1180]],
+  },
+  {
+    id: 'lyceum_road',
+    name: 'Road to the Lyceum',
+    width: 6.0,
+    style: 'arterial',
+    pts: [[245, -85], [445, -125], [700, -145], [1120, -175]],
+  },
+  {
+    id: 'olympieion_road',
+    name: 'Southern Sanctuary Road (Olympieion & Ilissos)',
+    width: 6.0,
+    style: 'arterial',
+    pts: [[175, 165], [355, 215], [545, 295], [735, 415], [980, 560]],
+  },
+  {
+    id: 'itonian_road',
+    name: 'Road to Itonian Gate & Phaleron',
+    width: 6.0,
+    style: 'arterial',
+    pts: [[-75, 165], [25, 365], [125, 615], [220, 960]],
+  },
+  // Secondary urban collector streets giving realistic neighborhood blocks
+  {
+    id: 'north_ring_street',
+    name: 'Skambonidai Collector Street',
+    width: 3.8,
+    style: 'lane',
+    pts: [[-610, -540], [-360, -610], [-60, -580], [240, -520], [490, -340], [540, -135]],
+  },
+  {
+    id: 'east_kydathenaion_street',
+    name: 'Kydathenaion Street',
+    width: 3.6,
+    style: 'lane',
+    pts: [[20, -295], [240, -340], [450, -240], [495, 20], [360, 215]],
+  },
+  {
+    id: 'south_kollytos_street',
+    name: 'Kollytos Street',
+    width: 3.6,
+    style: 'lane',
+    pts: [[-465, 210], [-235, 315], [25, 365], [255, 390], [440, 290]],
+  },
+  {
+    id: 'west_melite_street',
+    name: 'Melite Terrace Street',
+    width: 3.6,
+    style: 'lane',
+    pts: [[-760, -455], [-660, -295], [-555, -105], [-365, -220], [-210, -220]],
+  },
+];
+
+/** Ancient open water channels in Summer 406 BCE (unculverted Eridanos & Ilissos). */
+export const ANCIENT_STREAMS = {
+  eridanos: {
+    width: 5.0,
+    pts: [
+      [1180, -920], [780, -760], [420, -640], [140, -565],
+      [-68, -523], [-290, -535], [-490, -560], [-690, -670], [-890, -760], [-1180, -860],
+    ],
+  },
+  ilissos: {
+    width: 8.5,
+    pts: [
+      [1180, 140], [960, 290], [740, 395], [540, 480],
+      [310, 595], [60, 730], [-240, 900], [-640, 1180],
+    ],
+  },
+  greatDrain: {
+    width: 1.8,
+    pts: [[-395, -260], [-405, -345], [-400, -430], [-380, -520]],
+  },
+};
+
+/** Protected civic/monument exclusion zones where residential houses MUST NOT spawn. */
+export const CIVIC_EXCLUSIONS = [
+  // Acropolis plateau & steep rock flanks
+  { cx: -35, cz: -15, rx: 195, rz: 108, label: 'Acropolis' },
+  // Classical Agora open civic square + flanking monuments
+  { cx: -348, cz: -405, rx: 148, rz: 155, label: 'Classical Agora' },
+  // Hephaisteion hill
+  { cx: -465, cz: -456, rx: 42, rz: 36, label: 'Hephaisteion' },
+  // Areopagus rocky summit
+  { cx: -310, cz: -108, rx: 68, rz: 52, label: 'Areopagus' },
+  // Pnyx Phase I democratic auditorium
+  { cx: -639, cz: -7, rx: 72, rz: 62, label: 'Pnyx Phase I' },
+  // Theatre of Dionysus & Sanctuary
+  { cx: 98, cz: 125, rx: 52, rz: 66, label: 'Theatre of Dionysus' },
+  // Odeion of Pericles
+  { cx: 178, cz: 121, rx: 48, rz: 50, label: 'Odeion of Pericles' },
+  // Asclepieion
+  { cx: -31, cz: 71, rx: 28, rz: 22, label: 'Asclepieion' },
+  // State Prison & Simon's shop
+  { cx: -477, cz: -247, rx: 28, rz: 26, label: 'State Prison' },
+  { cx: -436, cz: -335, rx: 15, rz: 15, label: 'Simon Shop' },
+  // Unfinished Peisistratid Olympieion & Delphinion
+  { cx: 579, cz: 242, rx: 76, rz: 46, label: 'Unfinished Olympieion' },
+  { cx: 552, cz: 325, rx: 32, rz: 26, label: 'Delphinion' },
+  { cx: 768, cz: 436, rx: 26, rz: 26, label: 'Artemis Agrotera' },
+  // Mouseion Hill bare summit
+  { cx: -610, cz: 480, rx: 75, rz: 70, label: 'Mouseion Summit' },
+];
+
+/** Ray-casting point-in-polygon test against the ~6.5 km Themistoclean Wall circuit. */
+export function isInsideThemistocleanWall(x, z) {
+  let inside = false;
+  const poly = THEMISTOCLEAN_WALL_RING;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], zi = poly[i][1];
+    const xj = poly[j][0], zj = poly[j][1];
+    const intersect = (zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi + 1e-9) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+/** Distance from (x, z) to a polyline plus unit tangent vector of the closest segment. */
+export function distToPolylineWithTangent(x, z, pts, closed = false) {
+  let bestD = Infinity;
+  let tx = 1, tz = 0;
+  const n = closed ? pts.length : pts.length - 1;
+  for (let i = 0; i < n; i++) {
+    const [x0, z0] = pts[i];
+    const [x1, z1] = pts[(i + 1) % pts.length];
+    const dx = x1 - x0, dz = z1 - z0;
+    const len2 = dx * dx + dz * dz;
+    if (len2 < 1e-6) continue;
+    const t = Math.max(0, Math.min(1, ((x - x0) * dx + (z - z0) * dz) / len2));
+    const px = x0 + t * dx, pz = z0 + t * dz;
+    const d = Math.hypot(x - px, z - pz);
+    if (d < bestD) {
+      bestD = d;
+      const inv = 1 / Math.sqrt(len2);
+      tx = dx * inv;
+      tz = dz * inv;
+    }
+  }
+  return { dist: bestD, tx, tz };
+}
+
+/** Query nearest ancient road distance, clearance, and tangent angle (for organic house orientation!). */
+export function queryNearestRoad(x, z) {
+  let best = { dist: Infinity, clearance: Infinity, tx: 1, tz: 0, road: null };
+  for (const road of ANCIENT_ROADS) {
+    const r = distToPolylineWithTangent(x, z, road.pts, false);
+    const clearance = r.dist - road.width * 0.5;
+    if (r.dist < best.dist) {
+      best = { dist: r.dist, clearance, tx: r.tx, tz: r.tz, road };
+    }
+  }
+  return best;
+}
+
+/** Check if (x, z) falls inside any protected monument/civic exclusion zone or stream bed. */
+export function isCivicOrWaterExcluded(x, z, pad = 0) {
+  for (const e of CIVIC_EXCLUSIONS) {
+    const dx = (x - e.cx) / (e.rx + pad);
+    const dz = (z - e.cz) / (e.rz + pad);
+    if (dx * dx + dz * dz < 1.0) return true;
+  }
+  if (distToPolylineWithTangent(x, z, ANCIENT_STREAMS.eridanos.pts).dist < 14 + pad) return true;
+  if (distToPolylineWithTangent(x, z, ANCIENT_STREAMS.ilissos.pts).dist < 22 + pad) return true;
+  return false;
+}
+
+/** Classify an ENU coordinate into its authentic 406 BCE Athenian Deme / Urban Zone. */
+export function classifyDeme(x, z) {
+  if (!isInsideThemistocleanWall(x, z)) {
+    if (x < -580 && z < -620) return 'outer_kerameikos'; // Demosion Sema & Street of the Tombs
+    if (x > 650 && z > -350 && z < 150) return 'lyceum_suburb';
+    return 'attica_suburb';
+  }
+  if (x < -380 && z > -360 && z < -40) return 'industrial_district'; // Marble workers, bronzesmiths, Simon's shop
+  if (x < -420 && z >= -40) return 'melite_koile';                   // Terraced hillside & aristocratic houses
+  if (x < -420 && z <= -360) return 'inner_kerameikos';              // Potters, kilns, gate yards
+  if (z < -420) return 'skambonidai';                                // Bustling northern residential/trade deme
+  if (x > 160 && z < 260) return 'kydathenaion';                     // Dense central-east deme
+  return 'kollytos';                                                 // Dense inner-south residential lanes
+}

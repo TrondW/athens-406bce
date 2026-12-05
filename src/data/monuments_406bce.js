@@ -398,4 +398,12 @@ export const CAMERA_BOOKMARKS = [
     fov: 46,
     solarHour: 17.2,
   },
+  {
+    id: 9,
+    name: 'Dipylon Gate, Themistoclean Wall & Kerameikos Tombs',
+    pos: [-820, 108, -935],
+    target: [-560, 62, -660],
+    fov: 48,
+    solarHour: 9.8,
+  },
 ];

@@ -16,8 +16,8 @@ export class AthensWebGPUEngine {
     this.dateSpec = { ...DEFAULT_DATE_406BCE };
 
     this.scene = new THREE.Scene();
-    // Atmospheric blue haze calibrated for 30 km Attica mountain vistas (Hymettus/Penteli/Salamis)
-    this.scene.fog = new THREE.FogExp2(0xa8c3dc, 0.000042);
+    // Luminous Mediterranean coastal blue-gold aerial haze across the 30 km Attica basin
+    this.scene.fog = new THREE.FogExp2(0x9ec0e0, 0.000032);
 
     this.worldRoot = new THREE.Group();
     this.worldRoot.name = 'athens-world-root';
@@ -47,7 +47,7 @@ export class AthensWebGPUEngine {
     this.scene.add(this.skyMesh);
 
     // Primary Sun directional light + 4-cascade WebGPU CSMShadowNode
-    this.sunLight = new THREE.DirectionalLight(0xfff1dc, 4.4);
+    this.sunLight = new THREE.DirectionalLight(0xfff0d4, 5.2);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(2048, 2048);
     this.sunLight.shadow.bias = -0.00012;
@@ -64,8 +64,8 @@ export class AthensWebGPUEngine {
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
 
-    // Mediterranean sky/earth hemisphere bounce (warm limestone bounce from below, crisp Aegean blue from above)
-    this.hemiLight = new THREE.HemisphereLight(0x88b8ea, 0x9b8667, 0.88);
+    // Mediterranean sky/earth hemisphere bounce (rich Aegean blue zenith + warm honey limestone bounce)
+    this.hemiLight = new THREE.HemisphereLight(0x7cb6f0, 0xb59a72, 1.02);
     this.scene.add(this.hemiLight);
 
     this.skyState = null;
