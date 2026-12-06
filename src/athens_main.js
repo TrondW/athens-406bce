@@ -5,13 +5,14 @@ import { AthensWebGPUEngine } from './core/webgpu_engine.js';
 import { loadAthensTerrain, heightAt } from './world/athens_heightfield.js';
 import { buildAtticaTerrainGroup } from './world/athens_terrain_mesh.js';
 import { buildAthens406BCEMonuments } from './world/athens_monuments.js';
-import { buildAcropolisLookDev } from './world/athens_acropolis_detail.js';
+import { buildAcropolisLookDev, waitForAcropolisAssets } from './world/athens_acropolis_detail.js';
 import { waitForMuseumScans } from './world/athens_sculptures.js';
+import { waitForFloraModels } from './world/athens_flora.js';
 import { buildAthensFortifications } from './city/themistoclean_wall.js';
 import { buildAthensRoadsAndWaterworks } from './city/athens_roads.js';
 import { buildAthensNeighborhoods } from './city/athens_neighborhoods.js';
-import { buildAthensLivingProps } from './city/athens_living_props.js';
-import { buildAthensCrowds } from './living/crowds.js';
+import { buildAthensLivingProps, waitForPropModels } from './city/athens_living_props.js';
+import { buildAthensCrowds, waitForCitizenScans } from './living/crowds.js';
 import { CAMERA_BOOKMARKS } from './data/monuments_406bce.js';
 import { POLYCHROMY_LEVEL } from './materials/marble.js';
 import { loadAllPbrSets } from './materials/pbr_textures.js';
@@ -43,14 +44,23 @@ async function boot() {
 
     loadingEl.textContent = 'Building 30×30 km Attica terrain, Themistoclean Wall, neighborhoods & living citizens…';
     engine.addWorld(buildAtticaTerrainGroup());
-    engine.addWorld(buildAthens406BCEMonuments());
-    engine.addWorld(buildAcropolisLookDev());
+    const monumentsGroup = buildAthens406BCEMonuments();
+    engine.addWorld(monumentsGroup);
+    const acropolisGroup = buildAcropolisLookDev();
+    engine.addWorld(acropolisGroup);
     engine.addWorld(buildAthensFortifications());
-    engine.addWorld(buildAthensRoadsAndWaterworks());
+    const roadsGroup = buildAthensRoadsAndWaterworks();
+    engine.addWorld(roadsGroup);
     const { group: cityGroup, houseCount } = buildAthensNeighborhoods();
     engine.addWorld(cityGroup);
-    engine.addWorld(buildAthensLivingProps());
-    const { group: crowdGroup, citizenCount } = buildAthensCrowds(engine);
+    const livingPropsGroup = buildAthensLivingProps();
+    engine.addWorld(livingPropsGroup);
+    const { group: crowdGroup, citizenCount } = buildAthensCrowds(engine, {
+      roads: roadsGroup,
+      acropolis: acropolisGroup,
+      livingProps: livingPropsGroup,
+      monuments: monumentsGroup,
+    });
     engine.addWorld(crowdGroup);
     engine.cityStats = { houseCount, citizenCount };
 
@@ -142,8 +152,14 @@ async function boot() {
     window.__setHour = (h) => { engine.setSolarHour(h); engine.renderFrame(0, controls); };
     window.__setPolychromy = (on) => { setPolychromy(on); engine.renderFrame(0, controls); };
 
-    // Ensure async Public Domain museum GLB scans (Athena, Caryatids, Zeus of Artemision) finish swapping before ready
-    await waitForMuseumScans();
+    // Ensure all async Public Domain museum scans, Poly Haven photogrammetry cliffs, citizens & props finish before ready
+    await Promise.all([
+      waitForMuseumScans(),
+      waitForAcropolisAssets(),
+      waitForCitizenScans(),
+      waitForPropModels(),
+      waitForFloraModels(),
+    ]);
 
     // Warm up 2 frames before signaling ready
     engine.renderFrame(0, controls);

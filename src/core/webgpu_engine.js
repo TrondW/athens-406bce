@@ -41,7 +41,7 @@ export class AthensWebGPUEngine {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.setSize(width, height, false);
     this.renderer.toneMapping = THREE.AgXToneMapping;
-    this.renderer.toneMappingExposure = 0.90;
+    this.renderer.toneMappingExposure = 0.84;
     this.renderer.shadowMap.enabled = true;
 
     if (!canvas) {
@@ -54,7 +54,7 @@ export class AthensWebGPUEngine {
 
     // Primary Sun directional light + tight 3-cascade WebGPU CSMShadowNode
     // Cascade 0 covers 0–55 m at 1536² (~3.5 cm/texel) for razor-sharp flutes, steps, stalls & citizens!
-    this.sunLight = new THREE.DirectionalLight(0xffe2b0, 6.2);
+    this.sunLight = new THREE.DirectionalLight(0xffe8c2, 7.8);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(1536, 1536);
     this.sunLight.shadow.bias = -0.00015;
@@ -84,8 +84,9 @@ export class AthensWebGPUEngine {
     this._lastCamPos = new THREE.Vector3(Infinity, Infinity, Infinity);
     this._lastCamQuat = new THREE.Quaternion();
 
-    // Restrained cool-Aegean-sky / dark-warm-umber-ground bounce for deep shot5.jpg chiaroscuro
-    this.hemiLight = new THREE.HemisphereLight(0x5f8ec8, 0x3b2f23, 0.15);
+    // AC Odyssey sculptural shadow fill: cool Aegean sky (#8bb8e6) + warm Pentelic limestone bounce (#c9ae86)
+    // Restrained to ~0.68 so shadows stay rich, grounded & luminous (NEVER milky washed-out or crushed black!)
+    this.hemiLight = new THREE.HemisphereLight(0x8bb8e6, 0xc9ae86, 0.68);
     this.scene.add(this.hemiLight);
 
     // Sky HDRI / PMREM IBL & WebGPU Post-Processing state (initialized in init())
@@ -182,11 +183,14 @@ export class AthensWebGPUEngine {
     const { dir, altitudeDeg, azimuthDeg } = this.skyState.sun;
     const cal = updateSkyFromSolarAltitude(dir, altitudeDeg);
 
-    this.sunLight.color.copy(cal.sunColor);
-    this.sunLight.intensity = cal.sunIntensity;
-    // Keep ambient fill restrained for deep shot5.jpg shadow contrast
-    this.hemiLight.intensity = this.pmrem ? cal.hemiIntensity : THREE.MathUtils.lerp(0.16, 0.45, cal.dayT);
-    this.scene.environmentIntensity = cal.envIntensity;
+    // AC Odyssey sculptural sunlight vs luminous cool-blue/warm-limestone shadow rig:
+    // Crisp raking golden sun (#ffe8c2, 1.28x) balanced against cool-sky (#8bb8e6) / limestone (#c9ae86) fill (0.68)
+    const warmGoldSun = new THREE.Color(0xffe8c2);
+    this.sunLight.color.copy(cal.sunColor).lerp(warmGoldSun, 0.50 * cal.dayT);
+    this.sunLight.intensity = cal.sunIntensity * 1.28;
+    const targetHemi = THREE.MathUtils.lerp(0.12, 0.68, cal.dayT);
+    this.hemiLight.intensity = this.pmrem ? targetHemi : targetHemi * 1.15;
+    this.scene.environmentIntensity = THREE.MathUtils.lerp(0.10, 0.28, cal.dayT);
 
     // Align photographic sky & IBL azimuth with 406 BCE sun direction
     const skyYaw = -((azimuthDeg - 135) * Math.PI) / 180;
@@ -272,17 +276,31 @@ export class AthensWebGPUEngine {
       this._lastCamQuat.copy(this.camera.quaternion);
     }
 
+    const isAerial = this.camera.position.y > 240;
+    const isElevatedVista = !isAerial && this.camera.position.y > 75;
     for (let i = 0; i < lights.length; i++) {
       const sh = lights[i]?.shadow;
       if (!sh) continue;
       sh.autoUpdate = false;
       if (forceAll) {
         sh.needsUpdate = true;
-      } else if (i === 0 && this._frameCount % 3 === 0) {
+      } else if (isAerial) {
+        // In aerial views (y > 240m, e.g. V7), cascades 0 & 1 cover empty air below the camera — only refresh cascade 2 slowly!
+        if (i >= 2 && this._frameCount % 90 === 2) {
+          sh.needsUpdate = true;
+        }
+      } else if (isElevatedVista) {
+        // In mid-altitude panoramic vistas (75m < y <= 240m, e.g. V9/V3/V6), stagger cascades 1 & 2 gently on static frames
+        if (i === 1 && this._frameCount % 48 === 8) {
+          sh.needsUpdate = true;
+        } else if (i >= 2 && this._frameCount % 72 === 16) {
+          sh.needsUpdate = true;
+        }
+      } else if (i === 0 && this._frameCount % 24 === 0) {
         sh.needsUpdate = true;
-      } else if (i === 1 && this._frameCount % 6 === 1) {
+      } else if (i === 1 && this._frameCount % 48 === 8) {
         sh.needsUpdate = true;
-      } else if (i >= 2 && this._frameCount % 15 === 2) {
+      } else if (i >= 2 && this._frameCount % 72 === 16) {
         sh.needsUpdate = true;
       }
     }

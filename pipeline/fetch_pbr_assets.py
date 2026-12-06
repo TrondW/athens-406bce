@@ -24,19 +24,38 @@ OUT_DIR = ROOT / "external_assets" / "pbr"
 HEADERS = {"User-Agent": "Athens406BCE-PBRFetcher/1.0 (+https://polyhaven.com)"}
 TIMEOUT = 45
 
-# 2K photographic CC0 PBR texture sets for Athens 406 BCE
-PBR_SETS: list[tuple[str, str]] = [
-    ("marble_01", "2k"),             # Pentelic / Parian classical marble
-    ("marble_cliff_01", "2k"),       # Acropolis karst limestone cliffs
-    ("rock_boulder_dry", "2k"),      # Dry fractured limestone / poros stone
-    ("clay_roof_tiles_02", "2k"),    # Mediterranean terracotta barrel roof tiles
-    ("clay_plaster", "2k"),          # Weathered Attic lime plaster / mudbrick
-    ("damaged_plaster", "2k"),       # Aged chipped plaster / ancient stucco
-    ("cobblestone_floor_02", "2k"),  # Ancient stone flagstone paving
-    ("aerial_ground_rock", "2k"),    # Dry rocky Mediterranean earth & gravel
-    ("coast_sand_rocks_02", "2k"),   # Attic rocky soil, shoreline & gravel
-    ("rough_wood", "2k"),            # Weathered classical timber
-    ("metal_plate", "2k"),           # Hammered / weathered classical bronze & gold micro-detail
+# 4K Hero + 2K Photographic CC0 PBR texture sets for Athens 406 BCE
+# Format: (asset_id, default_res) or (asset_id, {"diff": "4k", "nor_gl": "4k", "rough": "2k", "arm": "2k"})
+PBR_SETS: list[tuple[str, str | dict[str, str]]] = [
+    # 6 Hero sets upgraded to 4K diffuse + 4K normal (2K arm/rough for smart GPU VRAM)
+    ("marble_01", {"diff": "4k", "nor_gl": "4k", "rough": "2k", "arm": "2k"}),             # Pentelic / Parian classical marble
+    ("clay_roof_tiles_03", {"diff": "4k", "nor_gl": "4k", "rough": "2k", "arm": "2k"}),    # Crisp overlapping Mediterranean barrel roof tiles (primary)
+    ("old_stone_wall_02", {"diff": "4k", "nor_gl": "4k", "rough": "2k", "arm": "2k"}),     # Deeply shadowed dressed & rubble stone masonry
+    ("plastered_stone_wall", {"diff": "4k", "nor_gl": "4k", "rough": "2k", "arm": "2k"}),  # Weathered Mediterranean plaster spalling to reveal stone blocks
+    ("cobblestone_floor_03", {"diff": "4k", "nor_gl": "4k", "rough": "2k", "arm": "2k"}),  # High-contrast weathered ancient stone paving (primary)
+    ("stony_dirt_path", {"diff": "4k", "nor_gl": "4k", "rough": "2k", "arm": "2k"}),       # Rocky Attic earth, pebbles, compacted ruts
+    # 5 NEW specialized CC0 Poly Haven sets
+    ("mossy_stone_wall", "2k"),        # Shaded damp & moss-patinated ancient stone walls
+    ("plaster_brick_01", "2k"),        # Spalling ancient plaster exposing fired brick & rubble
+    ("cobblestone_floor_04", "2k"),    # Worn monumental flagstone & Agora paving variation
+    ("flower_scattered_dirt", "2k"),   # Attic wildflower / dry thyme scattered stony earth
+    ("gravel_floor", "2k"),            # Compacted Agora / Kerameikos stony gravel
+    # Existing 2K supporting sets
+    ("marble_cliff_01", "2k"),         # Acropolis karst limestone cliffs
+    ("rock_boulder_dry", "2k"),        # Dry fractured limestone / poros stone
+    ("clay_roof_tiles_02", "2k"),      # Mediterranean terracotta barrel roof tiles (secondary)
+    ("ceramic_roof_01", "2k"),         # Weathered ceramic roof tiles (variation)
+    ("rustic_stone_wall_02", "2k"),    # Rustic stone retaining walls & socles
+    ("plaster_stone_wall_01", "2k"),   # Aged spalling Attic plaster & masonry
+    ("clay_plaster", "2k"),            # Weathered Attic lime plaster / mudbrick
+    ("damaged_plaster", "2k"),         # Aged chipped plaster / ancient stucco
+    ("cobblestone_floor_02", "2k"),    # Ancient stone flagstone paving (secondary)
+    ("aerial_ground_rock", "2k"),      # Dry rocky Mediterranean earth & gravel
+    ("coast_sand_rocks_02", "2k"),     # Attic rocky soil, shoreline & gravel
+    ("bark_platanus", "2k"),           # Mediterranean plane / olive tree bark
+    ("bark_brown_02", "2k"),           # Mediterranean cypress / oak bark
+    ("rough_wood", "2k"),              # Weathered classical timber
+    ("metal_plate", "2k"),             # Hammered / weathered classical bronze & gold micro-detail
 ]
 
 # PureSky CC0 Mediterranean HDRIs (2K .hdr for PMREM/IBL + 4K tonemapped .jpg for crisp sky dome)
@@ -53,8 +72,21 @@ def fetch_json(asset_id: str) -> dict[str, Any]:
     return r.json()
 
 
-def download_file(url: str, dest: Path) -> int:
-    if dest.exists() and dest.stat().st_size > 1024:
+def needs_download(dest: Path, target_res: str) -> bool:
+    if not dest.exists() or dest.stat().st_size <= 1024:
+        return True
+    if target_res == "4k" and dest.suffix.lower() in (".jpg", ".jpeg", ".png"):
+        try:
+            with Image.open(dest) as img:
+                if img.width < 3000:
+                    return True
+        except Exception:
+            return True
+    return False
+
+
+def download_file(url: str, dest: Path, target_res: str = "2k") -> int:
+    if not needs_download(dest, target_res):
         return dest.stat().st_size
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
@@ -97,7 +129,7 @@ def pick_map_url(data: dict[str, Any], map_key: str, res: str) -> str | None:
     return None
 
 
-def fetch_pbr_set(asset_id: str, res: str) -> dict[str, Any]:
+def fetch_pbr_set(asset_id: str, res_spec: str | dict[str, str]) -> dict[str, Any]:
     data = fetch_json(asset_id)
     set_dir = OUT_DIR / asset_id
     set_dir.mkdir(parents=True, exist_ok=True)
@@ -111,15 +143,17 @@ def fetch_pbr_set(asset_id: str, res: str) -> dict[str, Any]:
     downloaded: dict[str, str] = {}
     total_bytes = 0
     for short_key, (api_key, fname) in maps.items():
-        url = pick_map_url(data, api_key, res)
+        map_res = res_spec.get(short_key, "2k") if isinstance(res_spec, dict) else res_spec
+        url = pick_map_url(data, api_key, map_res)
         if not url:
             continue
         dest = set_dir / fname
-        size = download_file(url, dest)
+        size = download_file(url, dest, target_res=map_res)
         total_bytes += size
         downloaded[short_key] = f"/external_assets/pbr/{asset_id}/{fname}"
-    print(f"[PBR] {asset_id} ({res}): {list(downloaded.keys())} ({total_bytes / 1e6:.2f} MB)")
-    return {"id": asset_id, "res": res, "maps": downloaded}
+    res_label = "4k/2k" if isinstance(res_spec, dict) else res_spec
+    print(f"[PBR] {asset_id} ({res_label}): {list(downloaded.keys())} ({total_bytes / 1e6:.2f} MB)")
+    return {"id": asset_id, "res": res_label, "maps": downloaded}
 
 
 def fetch_sky_hdri(asset_id: str, hdr_name: str, jpg_name: str) -> dict[str, Any]:

@@ -1,26 +1,41 @@
-# Athens 406 BCE — Ruthless Visual Quality Gate
+# Athens 406 BCE — V6 Visual Quality Gate (Rich Color, Zero Checkerboards & Monumental Athens)
 
-Every visual iteration is audited by `@visual-critic` against primary reference benchmarks on disk. **No build is accepted until ALL 11 categories score ≥ 8.5 / 10 with ZERO showstopper defects.**
+**Hard Owner Directive:**
+> "why is everything so bland looking? why are there checkerboard patterns for textures so plainly visible. Why does it feel like we're still so very far off. I also think we have a lot of missing monuments that we could add to the city that we may not have factual evidence of, but would improve our city"
 
-## Mandatory Side-by-Side Reference Benchmarks
-1. `/Volumes/Loadstar/Code/athens/media/shot5.jpg` — Original `athenaion` Parthenon / Athena close-up (chiaroscuro, marble weathering, pediments, ivy, cypresses)
-2. `/Volumes/Loadstar/Code/athens/media/shot2.jpg` — Original `athenaion` Acropolis panorama (cliffs, sky clouds, shadows, foreground foliage framing)
-3. `/Users/trond/.gemini/antigravity/brain/344e96d5-2162-4070-8bbc-d5537f435f5f/scratch/ac_odyssey/thumb_449m6yXWwR8.jpg` — AC Odyssey Parthenon close-up vs real Parthenon
-4. `/Users/trond/.gemini/antigravity/brain/344e96d5-2162-4070-8bbc-d5537f435f5f/scratch/ac_odyssey/thumb_VooYYEeFKEo.jpg` — AC Odyssey Acropolis summit overview
-5. `/Users/trond/.gemini/antigravity/brain/344e96d5-2162-4070-8bbc-d5537f435f5f/scratch/ac_odyssey/sb_YgPPP807Pwg_2.jpg` — AC Odyssey ground-level golden-hour streets, paving, shadows, ivy
+---
 
-## 10-Point Scoring Rubric (Target: ≥ 8.5 / 10 in EVERY Category)
+## 1. Zero-Tolerance Hard Fail Caps (Automatic Rejection!)
+1. **ANY Visible Checkerboard or Voronoi Polygon-Grid Floor Pattern:**
+   - Check `crop7_dionysus_v6.png` (Sanctuary courtyard — MUST NOT have alternating light/dark chess tiles!).
+   - Check `crop3_cobble_repetition_v4.png` (V4 Agora street — MUST NOT have giant dark-outlined Voronoi turtle-shell polygons!).
+   - Check `crop2_edge_weathering_v3.png` (Ashlar walls & roofs — MUST NOT have alternating dark/light brick checkerboards or rigid parallel stripe carpets!).
+   - **Any checkerboard/grid artifact at 1:1 → CAP `<= 5.0 / 10`!**
+2. **Bland Monochrome Sand-Beige Soup:**
+   - The city MUST have rich Mediterranean visual contrast matching AC Odyssey (`ac_landmarks_01.jpg`, `ac_rebuilt_02.jpg`, `ac_tour_04.jpg`) & `media/shot1–5`:
+     - **Crisp sun-struck warm cream-ivory walls** contrasting sharply against **rich warm Mediterranean terracotta roofs** (`#b86a43`–`#cf8b5e`),
+     - **Deep lush dark-emerald cypresses** (`#1f3b1b`–`#3d6131`) & **rich sunlit olive/plane groves**,
+     - **Gleaming turquoise-azure reflecting pools & aqueduct channels**,
+     - **Vibrant Aegean royal-blue, crimson, saffron & gold banners, shade sails, and Classical polychromy**!
+   - **Bland washed-out monochrome beige → CAP `<= 5.5 / 10`!**
+3. **Missing Epic Monumental City Landmarks:**
+   - Every major vista (`V1, V3, V4, V6, V7, V9`) MUST feature dramatic Classical monumental architecture breaking up the residential fabric:
+     - **Gilded-Dome Classical Marble Rotundas** (Areopagus, Hill of the Nymphs, Kydathenaion, Kerameikos, Ilissos),
+     - **Grand Arched Stone Aqueducts** carrying turquoise water across valleys (visible in V9, V6, V7),
+     - **Colonnaded Nymphaeum Reflecting-Pool Plazas** with marble lions & turquoise basins (visible in V3 & V6),
+     - **Academy Peristyle Gymnasium** outside Dipylon Gate (V9) & **Tall Fluted Votive Columns** with gilded statues (V1, V3, V4, V6, V9)!
+   - **Flat uniform house sea lacking epic landmarks → CAP `<= 6.0 / 10`!**
+4. **Performance & Technical Hygiene:**
+   - **0 console errors, 0 page errors, 0 HTTP 404s**, AND **`>= 30 FPS` true 1-second `rAF`** across ALL 7 views (`1,2,3,4,6,7,9`) at `1440×810` → **any violation CAP `<= 5.5 / 10`!**
 
-| # | Category | Owner | Instant-Fail Showstoppers | Passing Standard (≥ 8.5/10) |
-| :-: | :--- | :--- | :--- | :--- |
-| 1 | **Sky, Clouds & Atmosphere** | `@hero-lighting` | Flat pancake-striped clouds; overcast grey sky; horizon seam | Photographic 4K Mediterranean sunlit sky HDRI + natural coastal aerial perspective |
-| 2 | **Lighting, Chiaroscuro & Shadows** | `@hero-lighting` | Flat washed-out shadows; high-noon blast; blurry/missing contact shadows | Raking golden sunlight (22°–34°), deep charcoal-umber colonnade shadows (`p10≈25`), crisp near CSM contact shadows |
-| 3 | **Photographic PBR Materials** | `@pbr-pipeline` | Smooth beige Play-Doh ground; flat untextured polygons; Perlin-only mush | Real 2K Poly Haven CC0 photographic diffuse+normal+roughness maps across marble, cliffs, earth, paving, clay tiles & plaster |
-| 4 | **Acropolis Cliffs & Retaining Walls** | `@acropolis-architect` | Faceted potato icosahedron rocks; flat untextured box walls; clipping | High-res displaced stratified karst cliff faces + chamfered ashlar walls, buttresses, capstones & steps |
-| 5 | **Hero Monuments Architecture** | `@acropolis-architect` | Raw `BoxGeometry` / flat-pyramid buildings (Chalkotheke, Erechtheion, Odeion, Bouleuteria, Propylaea) | Every hero monument has real cornices, entablatures, capitals, mouldings, steps & tiled roofs |
-| 6 | **Sculpture, Polychromy & Scans** | `@acropolis-architect` | Cylinder/sphere statues; garish neon paint; missing pediments | Sculpted Athena Promachos, 51-figure Parthenon pediments, sculpted Caryatids/votives (or real CC0 museum scans), refined Verri 2023 polychromy |
-| 7 | **Ground-Level Dressing & Clutter** | `@living-dressing` | Vast empty flat beige Acropolis/Agora dirt planes | Cracked stone paving, wall-base grass tufts & weeds, cascading cliff/wall ivy, benches, barrels, amphorae, carts, rugs |
-| 8 | **Botanical Realism** | `@living-dressing` | Green spheres/cones; sparse floating twigs | Dense, shadowed olive, cypress, plane trees, flowering oleanders & foreground framing branches |
-| 9 | **Living Citizens & Scale** | `@living-dressing` | Stiff bowling-pin chess pawns floating without shadows | Articulated Classical figures with natural proportions, draped cloaks, props, grounded contact shadows |
-| 10 | **Composition, Framing & Performance** | `@hero-lighting` + all | High GIS drone angles exposing sparse terrain; console errors; <25 FPS | Heroic human/architectural framing on Views 1–4 rivaling `shot5.jpg` & AC Odyssey; 0 WebGPU errors; ≥30 FPS |
-| 11 | **Dense Classical Urban Fabric** | `@agora-world` | Sparse suburban houses with wide empty dirt gaps; oversized empty buffer rings around roads/Agora/walls | Tight party-wall contiguous insula blocks hugging narrow 3–5m streets (Travlos / ASCSA Industrial District / Thucydides 406 BCE crowding), interlocking terraced terracotta roofs climbing Melite/Koile/Acropolis skirts up to the Themistoclean Wall & Long Walls |
+---
+
+## 2. The 8 V6 Audit Categories (ALL 8 MUST HIT `>= 9.0 / 10` — Minimum 2 Full Rounds!)
+1. **Zero Checkerboards & Natural Multi-Scale PBR Surfaces** (V4 cobbles, V6 sanctuary, walls, roofs)
+2. **Rich Mediterranean Color Harmony, Contrast & Polychromy** (ivory walls, warm terracotta roofs, crimson/indigo/gold accents — ZERO beige soup!)
+3. **Epic Monumental Landmarks Across Every District** (Golden Rotundas, Arched Aqueducts, Nymphaea Reflecting Pools, Academy Gymnasium, Votive Columns)
+4. **Lush Deep-Emerald Cypresses, Sunlit Groves & Terraced Gardens**
+5. **Terrain-Integrated Hillside Architecture & Zero Buried Doors** (`maxDoorBurial = 0.00m`, stepped limestone terraces)
+6. **Cinematic Golden-Hour Lighting, Turquoise Water & Atmospheric Depth**
+7. **Living Agora, Vibrant Draped Sails, Props & Vivid Crowds**
+8. **Performance & Technical Hygiene** (`>= 30 FPS` true 1s `rAF` ALL 7 views, 0 errors / 0 404s)

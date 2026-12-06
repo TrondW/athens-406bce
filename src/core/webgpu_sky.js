@@ -14,12 +14,12 @@ export const SKY_UNIFORMS = {
   zenithColor: uniform(new THREE.Color(0.048, 0.20, 0.66)),
   midSkyColor: uniform(new THREE.Color(0.22, 0.48, 0.85)),
   horizonColor: uniform(new THREE.Color(0.54, 0.73, 0.92)),
-  groundColor: uniform(new THREE.Color(0.24, 0.19, 0.14)),
-  hazeStrength: uniform(0.24),
+  groundColor: uniform(new THREE.Color(0.30, 0.24, 0.17)),
+  hazeStrength: uniform(0.26),
   cloudCover: uniform(0.32),
   dayFactor: uniform(1.0),
-  envScale: uniform(0.42),
-  envSaturation: uniform(0.75),
+  envScale: uniform(0.50),
+  envSaturation: uniform(0.78),
 };
 
 // ── Deterministic tileable 2D Perlin-Worley soft cloud atlas (fallback only when HDRI unavailable) ──
@@ -271,31 +271,31 @@ export function updateSkyFromSolarAltitude(dirArr, altDeg) {
     THREE.MathUtils.lerp(0.090, 0.85, dayT) - goldenT * 0.12,
   );
 
-  // Dark warm umber Attic earth bounce below horizon (keeps under-cornice shadows rich & grounded)
+  // Warm Attic limestone & earth bounce below horizon (luminous ochre under-cornice bounce like ac_landmarks_01.jpg)
   SKY_UNIFORMS.groundColor.value.setRGB(
-    THREE.MathUtils.lerp(0.015, 0.22, dayT) + goldenT * 0.04,
-    THREE.MathUtils.lerp(0.015, 0.17, dayT) + goldenT * 0.015,
-    THREE.MathUtils.lerp(0.020, 0.12, dayT) - goldenT * 0.01,
+    THREE.MathUtils.lerp(0.020, 0.30, dayT) + goldenT * 0.05,
+    THREE.MathUtils.lerp(0.018, 0.24, dayT) + goldenT * 0.025,
+    THREE.MathUtils.lerp(0.022, 0.17, dayT) - goldenT * 0.01,
   );
 
-  SKY_UNIFORMS.hazeStrength.value = 0.16 + goldenT * 0.20 + nightT * 0.08;
+  SKY_UNIFORMS.hazeStrength.value = 0.20 + goldenT * 0.22 + nightT * 0.08;
 
-  // Natural Mediterranean coastal aerial perspective for distant Penteli, Hymettus & Parnitha ridges
+  // Soft Mediterranean coastal azure-ivory aerial perspective for distant Attica mountains & valleys
   const fogColor = SKY_UNIFORMS.horizonColor.value
     .clone()
-    .lerp(SKY_UNIFORMS.midSkyColor.value, 0.46)
-    .multiplyScalar(0.86);
+    .lerp(SKY_UNIFORMS.midSkyColor.value, 0.52)
+    .multiplyScalar(0.95);
 
-  // Dramatic shot5.jpg chiaroscuro ratio (prevents chalk-white marble blowout, drops colonnades into charcoal-umber):
-  // Direct golden sun: 5.8–6.6 | Hemisphere bounce: 0.12–0.15 | IBL environment: 0.21–0.25
+  // Dramatic AC Odyssey Mediterranean chiaroscuro balance (radiant sunlit marble vs rich cool-blue/warm-ochre shadow fill):
+  // Direct golden sun: 6.2–7.0 | Hemisphere bounce: 0.13–0.17 | IBL environment: 0.24–0.30
   const sunIntensity = THREE.MathUtils.lerp(
     0.0,
-    THREE.MathUtils.lerp(5.8, 6.6, highT),
+    THREE.MathUtils.lerp(6.2, 7.0, highT),
     THREE.MathUtils.smoothstep(altDeg, -0.5, 14),
   );
-  const hemiIntensity = THREE.MathUtils.lerp(0.04, THREE.MathUtils.lerp(0.12, 0.15, highT), dayT);
-  const envIntensity = THREE.MathUtils.lerp(0.08, THREE.MathUtils.lerp(0.21, 0.25, highT), dayT);
-  const backgroundIntensity = THREE.MathUtils.lerp(0.12, THREE.MathUtils.lerp(0.90, 1.02, highT), dayT);
+  const hemiIntensity = THREE.MathUtils.lerp(0.04, THREE.MathUtils.lerp(0.13, 0.17, highT), dayT);
+  const envIntensity = THREE.MathUtils.lerp(0.08, THREE.MathUtils.lerp(0.24, 0.30, highT), dayT);
+  const backgroundIntensity = THREE.MathUtils.lerp(0.13, THREE.MathUtils.lerp(0.92, 1.04, highT), dayT);
 
   return {
     sunColor: sunCol,
@@ -342,10 +342,10 @@ export function createAtticaSkyMesh({ radius = 28000, isEnv = false } = {}) {
     const rayleighAz = float(0.88).add(muPos.mul(muPos).mul(0.16));
     skyCol = skyCol.mul(rayleighAz);
 
-    // Mie solar scattering
-    const mieBroad = pow(muPos, float(5.5)).mul(0.20);
-    const mieMid = pow(muPos, float(36.0)).mul(0.48);
-    const mieTight = pow(muPos, float(260.0)).mul(isEnv ? 0.0 : 1.35);
+    // Mie golden-hour solar forward scattering
+    const mieBroad = pow(muPos, float(4.8)).mul(0.24);
+    const mieMid = pow(muPos, float(32.0)).mul(0.54);
+    const mieTight = pow(muPos, float(240.0)).mul(isEnv ? 0.0 : 1.45);
     const solarDisk = isEnv ? float(0.0) : smoothstep(0.99976, 0.99993, muPos).mul(16.0);
 
     const horizonBand = exp(abs(dir.y).mul(-11.0)).mul(SKY_UNIFORMS.hazeStrength);
