@@ -20,9 +20,12 @@ To keep this repository **100% MIT-licensed** while supporting the highest possi
 
 ### Tier A — Public Domain, CC0 & Permissive (Commercial-Safe)
 - **Curtius & Kaupert — *Karten von Attika* (1875–1894):** Public Domain (scans via Heidelberg University Library).
-- **SMK – National Gallery of Denmark (Royal Cast Collection):** CC0 / Public Domain (`open.smk.dk`, `sketchfab.com/smkmuseum`).
+- **SMK – National Gallery of Denmark (Royal Cast Collection):** Public Domain Mark 1.0 (`api.smk.dk`, `open.smk.dk`). Active scans ingested via `pipeline/fetch_museum_scans.py` into gitignored `external_assets/scans/`:
+  - `KAS255` — *Athena Pallas Giustiniani* (`athena_promachos.glb`)
+  - `KAS838` — *Erechtheion Caryatid C* (`caryatid.glb`)
+  - `KAS2100` — *Poseidon / Zeus of Artemision* (`zeus_artemision.glb`)
 - **ThreeDScans.com:** Public Domain / CC0 museum laser scans (`threedscans.com`).
-- **Poly Haven:** CC0 PBR textures & photogrammetry (`polyhaven.com`).
+- **Poly Haven:** CC0 PBR textures, 4K PureSky HDRIs & photogrammetry (`polyhaven.com`). Active 2K PBR sets & PureSky HDRIs ingested via `pipeline/fetch_pbr_assets.py` into gitignored `external_assets/pbr/`: `kloofendal_48d_partly_cloudy_puresky`, `citrus_orchard_puresky`, `marble_01`, `marble_cliff_01`, `rock_boulder_dry`, `clay_roof_tiles_02`, `clay_plaster`, `damaged_plaster`, `cobblestone_floor_02`, `aerial_ground_rock`, `coast_sand_rocks_02`, `rough_wood`, `metal_plate`.
 - **Metropolitan Museum of Art Open Access & Getty Open Content:** CC0 2D vase-painting & artifact imagery.
 - **Copernicus DEM (GLO-30):** Copernicus DEM License (ESA / DLR / Airbus attribution).
 - **Pleiades Gazetteer:** CC BY 3.0 (`pleiades.stoa.org`).

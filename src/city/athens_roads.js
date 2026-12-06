@@ -2,13 +2,15 @@
 // Stone-Lined Embankments, Bridges, Great Drain, and the 5th-Century Street of the Tripods.
 import * as THREE from 'three/webgpu';
 import {
-  color, vec3, float, uv, positionWorld, cameraPosition, time,
+  color, vec2, vec3, float, uv, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix,
+  transformNormalByViewMatrix, texture, time,
   mix, smoothstep, clamp, abs, fract, floor, sin, cos, exp, pow, dot, normalize, bumpMap,
   mx_noise_float, mx_fractal_noise_float,
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { marbleMaterial } from '../materials/marble.js';
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
+import { getPbrSet, sampleTriplanarPbr, sampleAntiTileGroundPbr, perturbWorldNormal } from '../materials/pbr_textures.js';
 import { heightAt } from '../world/athens_heightfield.js';
 import { ANCIENT_ROADS, ANCIENT_STREAMS } from './athens_master_plan.js';
 
@@ -147,104 +149,133 @@ function buildCurbWallRibbonGeometry(pts, { lateralOffset = 0, curbWidth = 0.58,
 }
 
 /**
- * WebGPU TSL Ancient Athenian Road Material:
- * - Ceremonial (Panathenaic Way, Demosion Sema, Street of Tripods): warm Pentelic/limestone
- *   flagstone paving with staggered ashlar joints, worn cart-wheel ruts & pale shoulder bands.
- * - Arterial & Lane: compacted Attic gravel & cobblestones with longitudinal cart-wheel ruts.
+ * Photographic 2K Poly Haven PBR Ancient Athenian Road Material (`cobblestone_floor_02` + `aerial_ground_rock`):
+ * - Ceremonial (Panathenaic Way, Demosion Sema, Street of Tripods): sun-warmed photographic limestone
+ *   cobblestone/flagstone paving with anti-tiling dual-scale blending, worn cart-wheel ruts, and
+ *   dusty shoulder transitions.
+ * - Arterial & Lane: weathered cobblestones blended with compacted Attic gravel & worn dust patches.
  */
 function createRoadMaterial(style) {
   const isCeremonial = style === 'ceremonial';
   const isArterial = style === 'arterial';
+  const cobblePbr = getPbrSet('cobblestone_floor_02');
+  const dustPbr = getPbrSet('aerial_ground_rock');
+
   const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: isCeremonial ? 0.78 : 0.88,
+    roughness: isCeremonial ? 0.76 : 0.88,
     metalness: 0.0,
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -2,
   });
-  mat.name = `athens-road-${style}-tsl`;
+  mat.name = `athens-road-${style}-pbr`;
 
   const wp = positionWorld;
+  const nW = normalWorldGeometry;
   const u = uv().x; // 0..1 across road width
   const v = uv().y; // 0.1 * meters along road length
 
-  // Multi-scale Attic dust & gravel noise
-  const nMacro = mx_fractal_noise_float(wp.mul(0.08), 3, 2.0, 0.5).mul(0.5).add(0.5);
-  const nMid = mx_noise_float(wp.mul(0.42)).mul(0.5).add(0.5);
-  const nFine = mx_noise_float(wp.mul(2.8)).mul(0.5).add(0.5);
+  // Multi-scale anti-tiling blend mask & worn Attic dust patches
+  const nMacro = mx_fractal_noise_float(wp.mul(0.06), 3, 2.0, 0.5).mul(0.5).add(0.5);
+  const nMid = mx_fractal_noise_float(wp.mul(0.28), 2, 2.0, 0.5).mul(0.5).add(0.5);
+  const antiTileBlend = smoothstep(0.30, 0.72, nMacro);
 
-  // Subtle organic coordinate warp so stone paving joints read ancient & hand-fitted
-  const warpU = mx_noise_float(wp.mul(0.32)).mul(0.022);
-  const warpV = mx_noise_float(wp.mul(0.32).add(vec3(17.3, 0.0, 9.1))).mul(0.025);
+  // Sample real 2K photographic cobblestone paving & dusty Attic gravel with anti-tiling
+  const cobbleScaleNear = isCeremonial ? 0.28 : 0.36;
+  const cobbleScaleFar = isCeremonial ? 0.19 : 0.24;
+  const cobble = sampleAntiTileGroundPbr(cobblePbr, wp, cobbleScaleNear, cobbleScaleFar, antiTileBlend, isCeremonial ? 1.18 : 0.96);
+  const dust = sampleAntiTileGroundPbr(dustPbr, wp, 0.22, 0.13, antiTileBlend, 0.65);
 
-  // Flagstone (ceremonial) or irregular cobble (arterial/lane) running-bond grid
-  const colsAcross = isCeremonial ? float(7.0) : isArterial ? float(10.0) : float(7.5);
-  const rowsPer10m = isCeremonial ? float(7.5) : float(14.0);
-
-  const vg = v.add(warpV).mul(rowsPer10m);
-  const rowIdx = floor(vg);
-  const vFrac = fract(vg);
-  // Stagger alternate courses by 0.5 stone width
-  const rowShift = fract(rowIdx.mul(0.5));
-  const ug = u.add(warpU).mul(colsAcross).add(rowShift);
-  const colIdx = floor(ug);
-  const uFrac = fract(ug);
-
-  // Per-stone tonal & color variation
-  const stoneSeed = mx_noise_float(vec3(colIdx.mul(2.17), rowIdx.mul(3.41), float(1.7))).mul(0.5).add(0.5);
-
-  // Crisp recessed mortar / sand-filled joints between flagstones or cobbles
-  const jointW = isCeremonial ? float(0.072) : float(0.095);
-  const jU = smoothstep(0.0, jointW, uFrac).mul(smoothstep(0.0, jointW, float(1.0).sub(uFrac)));
-  const jV = smoothstep(0.0, jointW, vFrac).mul(smoothstep(0.0, jointW, float(1.0).sub(vFrac)));
-  const stoneMask = jU.mul(jV); // 1 on stone face, 0 inside mortar/dirt joint
-  const jointMask = float(1.0).sub(stoneMask);
-
-  // Worn cart-wheel ruts: parallel longitudinal tracks at u = 0.29 & u = 0.71 (+ subtle inner pair on ceremonial)
+  // Worn cart-wheel ruts: parallel longitudinal tracks at u = 0.29 & u = 0.71
   const rutWobble = mx_noise_float(vec3(v.mul(0.6), float(0.0), float(4.2))).mul(0.018);
   const dLeft = u.sub(float(0.29).add(rutWobble)).abs();
   const dRight = u.sub(float(0.71).add(rutWobble)).abs();
-  const rutWidth = isCeremonial ? float(0.062) : float(0.080);
+  const rutWidth = isCeremonial ? float(0.060) : float(0.080);
   const rutL = exp(dLeft.div(rutWidth).mul(dLeft.div(rutWidth)).negate());
   const rutR = exp(dRight.div(rutWidth).mul(dRight.div(rutWidth)).negate());
   const wheelRut = clamp(rutL.add(rutR), 0.0, 1.0).mul(float(0.76).add(nMid.mul(0.24)));
 
   // Edge dust & kerb shoulder shading near u = 0 and u = 1
   const edgeDist = u.min(float(1.0).sub(u));
-  const shoulderDust = float(1.0).sub(smoothstep(0.0, 0.11, edgeDist));
+  const shoulderDust = float(1.0).sub(smoothstep(0.0, 0.14, edgeDist));
 
-  // Authentic sun-baked Attic palettes (warm limestone flagstones so joints & wheel ruts read crisply even at noon!)
-  const stoneLight = isCeremonial ? color(0xd5c4a6) : isArterial ? color(0xc4af8d) : color(0xb49976);
-  const stoneDark = isCeremonial ? color(0xb29d7d) : isArterial ? color(0x9b8464) : color(0x8c7455);
-  const mortarCol = isCeremonial ? color(0x736148) : color(0x6b5840);
-  const rutCol = isCeremonial ? color(0x887559) : color(0x776349);
-  const dustEdgeCol = color(0xc2af8f);
+  // Worn dust patches scattered organically over the cobblestones (crisp flagstones on Panathenaic Way)
+  const dustBase = isCeremonial ? float(0.08) : isArterial ? float(0.28) : float(0.50);
+  const dustPatch = clamp(
+    smoothstep(0.48, 0.82, nMid).mul(dustBase).add(shoulderDust.mul(isCeremonial ? 0.30 : 0.48)),
+    0.0,
+    0.82,
+  );
 
-  let col = mix(stoneDark, stoneLight, clamp(stoneSeed.mul(0.66).add(nMacro.mul(0.34)), 0.0, 1.0));
-  // Darken joints with packed earth & lime sand
-  col = mix(col, mortarCol, jointMask.mul(isCeremonial ? float(0.86) : float(0.58)));
-  // Darken & smooth worn cart-wheel ruts
-  col = mix(col, rutCol, wheelRut.mul(isCeremonial ? float(0.48) : float(0.54)));
-  // Light warm Attic dust along road shoulders
-  col = mix(col, dustEdgeCol, shoulderDust.mul(0.35));
-  // Fine gravel/limestone grain modulation
-  col = col.mul(float(0.90).add(nFine.mul(0.18)));
+  // Warm sun-baked Attic stone tint with crisp photographic mortar-joint AO contrast
+  const cobbleTint = isCeremonial
+    ? vec3(1.24, 1.15, 0.99)
+    : isArterial
+      ? vec3(1.12, 1.03, 0.88)
+      : vec3(0.98, 0.90, 0.78);
+  const dustTint = vec3(1.12, 1.02, 0.86);
 
-  // Height field for normal bumpMap: raised stones, recessed joints, recessed wheel ruts
-  const roadH = stoneMask.mul(isCeremonial ? float(0.62) : float(0.42))
-    .sub(wheelRut.mul(0.34))
-    .add(nFine.mul(0.14));
+  const jointContrastAO = pow(clamp(cobble.ao, 0.05, 1.0), float(isCeremonial ? 1.65 : 1.35));
+  const cobbleCol = cobble.diff.mul(cobbleTint).mul(float(0.52).add(jointContrastAO.mul(0.56)));
+  let col = mix(cobbleCol, dust.diff.mul(dustTint).mul(float(0.76).add(dust.ao.mul(0.28))), dustPatch);
+
+  // Darken & polish worn cart-wheel ruts where iron rims grind the flagstones
+  col = mix(col, col.mul(vec3(0.72, 0.68, 0.62)), wheelRut.mul(isCeremonial ? float(0.46) : float(0.52)));
+
+  // Combine photographic cobblestone & dust tangent-space normal perturbations
+  const combinedDelta = mix(cobble.normalDelta, dust.normalDelta, dustPatch).mul(float(1.0).sub(wheelRut.mul(0.38)));
+  const nPertW = perturbWorldNormal(nW, combinedDelta, 0.76);
 
   mat.colorNode = col;
-  mat.normalNode = bumpMap(roadH, isCeremonial ? float(1.25) : float(0.88));
+  mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
   mat.roughnessNode = clamp(
-    float(isCeremonial ? 0.74 : 0.86)
-      .add(jointMask.mul(0.16))
-      .sub(wheelRut.mul(0.14))
-      .add(nFine.sub(0.5).mul(0.10)),
-    0.50,
+    mix(cobble.rough, dust.rough, dustPatch)
+      .sub(wheelRut.mul(0.16))
+      .add(float(isCeremonial ? 0.04 : 0.10)),
+    0.46,
     0.97,
   );
+  return mat;
+}
+
+/**
+ * Photographic 2K Poly Haven PBR Weathered Limestone Edge Kerb & Stair Material
+ * (`rock_boulder_dry` + `marble_cliff_01` triplanar blend with dressed kerb-block joints).
+ */
+function createWeatheredKerbMaterial() {
+  const rockPbr = getPbrSet('rock_boulder_dry');
+  const cliffPbr = getPbrSet('marble_cliff_01');
+  const mat = new THREE.MeshStandardNodeMaterial({
+    color: 0xffffff,
+    roughness: 0.82,
+    metalness: 0.0,
+  });
+  mat.name = 'athens-road-kerb-pbr';
+
+  const wp = positionWorld;
+  const nW = normalWorldGeometry;
+  const vAlong = uv().y; // 0.5 * meters along curb
+
+  const rock = sampleTriplanarPbr(rockPbr, wp, nW, 0.28, 0.78);
+  const cliff = sampleTriplanarPbr(cliffPbr, wp, nW, 0.22, 0.70);
+  const nMacro = mx_fractal_noise_float(wp.mul(0.14), 2, 2.0, 0.5).mul(0.5).add(0.5);
+
+  // Periodic dressed kerb-block mortar joints every ~1.4m along curb length
+  const blockFrac = fract(vAlong.mul(1.4));
+  const blockJoint = smoothstep(0.0, 0.06, blockFrac).mul(smoothstep(0.0, 0.06, float(1.0).sub(blockFrac)));
+  const blockTone = float(0.88).add(mx_noise_float(vec3(floor(vAlong.mul(1.4)).mul(2.3), float(1.1), float(3.7))).mul(0.5).add(0.5).mul(0.22));
+
+  let col = mix(cliff.diff, rock.diff, nMacro.mul(0.42))
+    .mul(vec3(1.24, 1.18, 1.06))
+    .mul(blockTone)
+    .mul(float(0.68).add(blockJoint.mul(0.32)));
+  const ao = mix(cliff.ao, rock.ao, nMacro.mul(0.42));
+  col = col.mul(float(0.74).add(ao.mul(0.30)));
+
+  const nPertW = perturbWorldNormal(nW, mix(cliff.normalDelta, rock.normalDelta, nMacro.mul(0.42)), 0.72);
+  mat.colorNode = col;
+  mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
+  mat.roughnessNode = clamp(mix(cliff.rough, rock.rough, nMacro.mul(0.42)).add(0.06), 0.58, 0.96);
   return mat;
 }
 
@@ -300,31 +331,31 @@ function createStreamMaterial() {
   return mat;
 }
 
-/** Build raised pale limestone curb edges along Panathenaic Way, ceremonial roads & Agora perimeter! */
-function buildRoadCurbs() {
+/** Build raised weathered stone curb edges along Panathenaic Way, ceremonial/arterial roads & Agora perimeter! */
+function buildRoadCurbs(kerbMat) {
   const g = new THREE.Group();
   g.name = 'athens-stone-road-curbs';
-  const curbMat = marbleMaterial({ variant: 'pentelic' });
   const parts = [];
 
-  // 1. Raised pale stone curbs flanking both sides of Panathenaic Way, Demosion Sema & Street of Tripods
-  const curbedRoadIds = ['panathenaic_way', 'demosion_sema', 'street_of_tripods'];
+  // 1. Raised weathered stone kerbs flanking Panathenaic Way, Demosion Sema, Street of Tripods & Sacred/Marble Workers roads
+  const curbedRoadIds = ['panathenaic_way', 'demosion_sema', 'street_of_tripods', 'sacred_way', 'street_of_marble_workers'];
   for (const id of curbedRoadIds) {
     const road = ANCIENT_ROADS.find((r) => r.id === id);
     if (!road) continue;
-    const hw = road.width * 0.5 + 0.28;
+    const isMajor = road.style === 'ceremonial';
+    const hw = road.width * 0.5 + (isMajor ? 0.28 : 0.22);
     for (const side of [-1, 1]) {
       parts.push(buildCurbWallRibbonGeometry(road.pts, {
         lateralOffset: side * hw,
-        curbWidth: 0.62,
-        heightAbove: 0.38,
+        curbWidth: isMajor ? 0.62 : 0.44,
+        heightAbove: isMajor ? 0.38 : 0.28,
         buryDepth: 0.65,
         stepM: 7.0,
       }));
     }
   }
 
-  // 2. Pale stone Agora perimeter curb framing the open Classical Agora square
+  // 2. Weathered stone Agora perimeter curb framing the open Classical Agora square
   //    (segments placed cleanly around west, south, east & north borders without crossing Panathenaic Way!)
   const agoraPerimeterSegments = [
     // West border (in front of Stoa of Zeus, Bouleuterion & Tholos)
@@ -347,10 +378,96 @@ function buildRoadCurbs() {
   }
 
   const merged = mergeGeometries(parts, false);
-  const mesh = new THREE.Mesh(merged, curbMat);
+  const mesh = new THREE.Mesh(merged, kerbMat);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   g.add(mesh);
+  return g;
+}
+
+/** Build paved cobblestone/flagstone promenade aprons framing the Classical Agora perimeter walkways. */
+function buildAgoraPerimeterPaving(ceremonialMat) {
+  const g = new THREE.Group();
+  g.name = 'agora-perimeter-paving';
+  const walkways = [
+    // West Agora civic promenade (in front of Stoa of Zeus, Bouleuterion & Tholos)
+    { pts: [[-396, -502], [-402, -450], [-408, -402], [-408, -354], [-402, -318]], width: 9.5 },
+    // South Agora stoa promenade (along Aiakeion & South Stoa I)
+    { pts: [[-396, -312], [-348, -301], [-295, -295], [-254, -292]], width: 8.5 },
+    // North Agora promenade (below Stoa Poikile)
+    { pts: [[-356, -528], [-318, -520], [-286, -494]], width: 8.0 },
+  ];
+  for (const w of walkways) {
+    const geo = buildDrapedRibbonGeometry(w.pts, w.width, 0.21, 6.0);
+    const mesh = new THREE.Mesh(geo, ceremonialMat);
+    mesh.castShadow = false;
+    mesh.userData.castShadow = false;
+    mesh.receiveShadow = true;
+    g.add(mesh);
+  }
+  return g;
+}
+
+/**
+ * Build real stepped stone stair flights wherever ancient roads climb steep slopes
+ * (e.g., Panathenaic Way ascent to Acropolis Propylaea, Peripatos, Koile & Melite hillside lanes).
+ */
+function buildSteepRoadStairs(kerbMat) {
+  const g = new THREE.Group();
+  g.name = 'athens-steep-road-stairs';
+  const stepTransforms = [];
+
+  for (const road of ANCIENT_ROADS) {
+    const dense = densifyPolyline(road.pts, 3.6);
+    for (let i = 0; i < dense.length - 1; i++) {
+      const [x0, z0] = dense[i];
+      const [x1, z1] = dense[i + 1];
+      const segLen = Math.hypot(x1 - x0, z1 - z0);
+      if (segLen < 0.5) continue;
+      const y0 = heightAt(x0, z0);
+      const y1 = heightAt(x1, z1);
+      const slope = Math.abs(y1 - y0) / segLen;
+      if (slope < 0.115) continue;
+
+      const dx = (x1 - x0) / segLen;
+      const dz = (z1 - z0) / segLen;
+      const rotY = -Math.atan2(dz, dx);
+      // Emit individual stone step treads spaced ~0.85m apart along the steep segment
+      const treadSpacing = 0.85;
+      const nSteps = Math.max(1, Math.round(segLen / treadSpacing));
+      const stairW = Math.min(road.width * 0.88, 9.6);
+      for (let k = 0; k < nSteps; k++) {
+        const t = (k + 0.5) / nSteps;
+        const sx = x0 + (x1 - x0) * t;
+        const sz = z0 + (z1 - z0) * t;
+        const sy = heightAt(sx, sz);
+        stepTransforms.push({ x: sx, y: sy, z: sz, rotY, w: stairW });
+      }
+    }
+  }
+
+  if (!stepTransforms.length) return g;
+
+  // Unit stone step tread + buried riser + flanking stepped stone cheek kerbs
+  const stepParts = [
+    new THREE.BoxGeometry(0.92, 0.72, 1.0).translate(0, -0.02, 0),
+    new THREE.BoxGeometry(0.96, 0.96, 0.08).translate(0, 0.14, 0.52),
+    new THREE.BoxGeometry(0.96, 0.96, 0.08).translate(0, 0.14, -0.52),
+  ].map((geo) => (geo.index ? geo.toNonIndexed() : geo));
+  const stepGeo = mergeGeometries(stepParts, false);
+
+  const im = new THREE.InstancedMesh(stepGeo, kerbMat, stepTransforms.length);
+  im.castShadow = true;
+  im.receiveShadow = true;
+  const dummy = new THREE.Object3D();
+  stepTransforms.forEach((s, idx) => {
+    dummy.position.set(s.x, s.y + 0.14, s.z);
+    dummy.rotation.set(0, s.rotY, 0);
+    dummy.scale.set(1.0, 1.0, s.w);
+    dummy.updateMatrix();
+    im.setMatrixAt(idx, dummy.matrix);
+  });
+  g.add(im);
   return g;
 }
 
@@ -524,12 +641,16 @@ export function buildAthensRoadsAndWaterworks() {
     const mesh = new THREE.Mesh(geo, mats[road.style] || mats.arterial);
     mesh.name = `road-${road.id}`;
     mesh.castShadow = false;
+    mesh.userData.castShadow = false;
     mesh.receiveShadow = true;
     root.add(mesh);
   }
 
-  // Raised pale stone curb edges along Panathenaic Way, ceremonial avenues & Agora perimeter
-  root.add(buildRoadCurbs());
+  // Raised weathered stone curb edges along Panathenaic Way, ceremonial avenues & Agora perimeter
+  const kerbMat = createWeatheredKerbMaterial();
+  root.add(buildRoadCurbs(kerbMat));
+  root.add(buildAgoraPerimeterPaving(mats.ceremonial));
+  root.add(buildSteepRoadStairs(kerbMat));
 
   // Open Classical Eridanos & Ilissos Streams + Agora Great Drain + stone-lined embankments
   const streamMat = createStreamMaterial();
@@ -538,12 +659,16 @@ export function buildAthensRoadsAndWaterworks() {
     const geo = buildDrapedRibbonGeometry(s.pts, s.width, 0.34, 10.0);
     const mesh = new THREE.Mesh(geo, streamMat);
     mesh.name = `stream-${key}`;
+    mesh.castShadow = false;
+    mesh.userData.castShadow = false;
     mesh.receiveShadow = true;
     root.add(mesh);
   }
   const drainGeo = buildDrapedRibbonGeometry(ANCIENT_STREAMS.greatDrain.pts, 2.2, 0.22, 6.0);
   const drainMesh = new THREE.Mesh(drainGeo, streamMat);
   drainMesh.name = 'agora-great-drain';
+  drainMesh.castShadow = false;
+  drainMesh.userData.castShadow = false;
   root.add(drainMesh);
 
   root.add(buildStreamEmbankments());

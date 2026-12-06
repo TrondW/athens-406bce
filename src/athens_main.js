@@ -6,6 +6,7 @@ import { loadAthensTerrain, heightAt } from './world/athens_heightfield.js';
 import { buildAtticaTerrainGroup } from './world/athens_terrain_mesh.js';
 import { buildAthens406BCEMonuments } from './world/athens_monuments.js';
 import { buildAcropolisLookDev } from './world/athens_acropolis_detail.js';
+import { waitForMuseumScans } from './world/athens_sculptures.js';
 import { buildAthensFortifications } from './city/themistoclean_wall.js';
 import { buildAthensRoadsAndWaterworks } from './city/athens_roads.js';
 import { buildAthensNeighborhoods } from './city/athens_neighborhoods.js';
@@ -13,6 +14,7 @@ import { buildAthensLivingProps } from './city/athens_living_props.js';
 import { buildAthensCrowds } from './living/crowds.js';
 import { CAMERA_BOOKMARKS } from './data/monuments_406bce.js';
 import { POLYCHROMY_LEVEL } from './materials/marble.js';
+import { loadAllPbrSets } from './materials/pbr_textures.js';
 import { enuToWGS84 } from './geo/enu.js';
 
 const P = new URLSearchParams(location.search);
@@ -37,7 +39,7 @@ async function boot() {
       height: window.innerHeight,
     });
     await engine.init();
-    await loadAthensTerrain();
+    await Promise.all([loadAthensTerrain(), loadAllPbrSets()]);
 
     loadingEl.textContent = 'Building 30×30 km Attica terrain, Themistoclean Wall, neighborhoods & living citizens…';
     engine.addWorld(buildAtticaTerrainGroup());
@@ -139,6 +141,9 @@ async function boot() {
     window.__setBookmark = (id) => { applyBookmark(id); engine.renderFrame(0, controls); };
     window.__setHour = (h) => { engine.setSolarHour(h); engine.renderFrame(0, controls); };
     window.__setPolychromy = (on) => { setPolychromy(on); engine.renderFrame(0, controls); };
+
+    // Ensure async Public Domain museum GLB scans (Athena, Caryatids, Zeus of Artemision) finish swapping before ready
+    await waitForMuseumScans();
 
     // Warm up 2 frames before signaling ready
     engine.renderFrame(0, controls);

@@ -1,10 +1,15 @@
 // Core WebGPU Engine for Living Golden Age Athens (Summer 406 BCE)
-// Built on Three.js r186.1 WebGPURenderer + TSL + CSMShadowNode + Live Sky PMREM IBL + GTAO/Bloom/AgX Post + astronomy-engine.
+// Built on Three.js r186.1 WebGPURenderer + TSL + Tight 4-Cascade CSMShadowNode +
+// 4K Photographic Mediterranean PureSky HDRI/IBL + GTAO/Bloom/AgX Post + astronomy-engine.
 import * as THREE from 'three/webgpu';
 import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
 import { FloatingOrigin } from '../geo/enu.js';
 import { computeAthensSkyState, DEFAULT_DATE_406BCE } from '../geo/ephemeris.js';
-import { createAtticaSkyMesh, updateSkyFromSolarAltitude } from './webgpu_sky.js';
+import {
+  createAtticaSkyMesh,
+  loadPhotographicSkyAssets,
+  updateSkyFromSolarAltitude,
+} from './webgpu_sky.js';
 import { createAthensPostProcessing } from './webgpu_post.js';
 
 export class AthensWebGPUEngine {
@@ -17,15 +22,15 @@ export class AthensWebGPUEngine {
     this.dateSpec = { ...DEFAULT_DATE_406BCE };
 
     this.scene = new THREE.Scene();
-    // Luminous Mediterranean coastal blue aerial perspective across the 30 km Attica basin
-    this.scene.fog = new THREE.FogExp2(0x88b0d8, 0.000028);
+    // Luminous Mediterranean coastal blue-grey aerial perspective across the 30 km Attica basin
+    this.scene.fog = new THREE.FogExp2(0x82a8ce, 0.000090);
 
     this.worldRoot = new THREE.Group();
     this.worldRoot.name = 'athens-world-root';
     this.scene.add(this.worldRoot);
 
-    this.camera = new THREE.PerspectiveCamera(46, width / height, 0.8, 36000);
-    this.camera.position.set(-220, 178, 125);
+    this.camera = new THREE.PerspectiveCamera(44, width / height, 0.5, 36000);
+    this.camera.position.set(-218, 128, 38);
     this.scene.add(this.camera);
 
     this.renderer = new THREE.WebGPURenderer({
@@ -33,48 +38,64 @@ export class AthensWebGPUEngine {
       antialias: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.setSize(width, height, false);
     this.renderer.toneMapping = THREE.AgXToneMapping;
-    this.renderer.toneMappingExposure = 1.04;
+    this.renderer.toneMappingExposure = 0.90;
     this.renderer.shadowMap.enabled = true;
 
     if (!canvas) {
       document.body.appendChild(this.renderer.domElement);
     }
 
-    // Visible Attica sky dome (follows camera)
+    // Fallback procedural Attica sky dome (hidden automatically once 4K photographic sky loads)
     this.skyMesh = createAtticaSkyMesh();
     this.scene.add(this.skyMesh);
 
-    // Primary Sun directional light + 4-cascade WebGPU CSMShadowNode
-    this.sunLight = new THREE.DirectionalLight(0xffe8c4, 6.4);
+    // Primary Sun directional light + tight 3-cascade WebGPU CSMShadowNode
+    // Cascade 0 covers 0–55 m at 1536² (~3.5 cm/texel) for razor-sharp flutes, steps, stalls & citizens!
+    this.sunLight = new THREE.DirectionalLight(0xffe2b0, 6.2);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.set(2048, 2048);
-    this.sunLight.shadow.bias = -0.00012;
-    this.sunLight.shadow.normalBias = 0.045;
+    this.sunLight.shadow.mapSize.set(1536, 1536);
+    this.sunLight.shadow.bias = -0.00015;
+    this.sunLight.shadow.normalBias = 0.025;
 
     this.csm = new CSMShadowNode(this.sunLight, {
-      cascades: 4,
-      maxFar: 2000,
-      mode: 'practical',
-      lightMargin: 320,
+      cascades: 3,
+      maxFar: 680,
+      mode: 'custom',
+      customSplitsCallback: (_cascades, _near, far, target) => {
+        target.push(
+          Math.min(55 / far, 0.25),
+          Math.min(210 / far, 0.60),
+          1.0,
+        );
+      },
+      lightMargin: 120,
     });
     this.csm.fade = true;
     this.sunLight.shadow.shadowNode = this.csm;
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
 
-    // Subtle hemisphere bounce companion (PMREM sky IBL provides primary ambient sky + ground reflection)
-    this.hemiLight = new THREE.HemisphereLight(0x78b0ec, 0x9e825e, 0.22);
+    // Smart shadow-map refresh state (immediate on camera/sun/bookmark change, staggered when idle)
+    this._frameCount = 0;
+    this._shadowsDirty = true;
+    this._lastCamPos = new THREE.Vector3(Infinity, Infinity, Infinity);
+    this._lastCamQuat = new THREE.Quaternion();
+
+    // Restrained cool-Aegean-sky / dark-warm-umber-ground bounce for deep shot5.jpg chiaroscuro
+    this.hemiLight = new THREE.HemisphereLight(0x5f8ec8, 0x3b2f23, 0.15);
     this.scene.add(this.hemiLight);
 
-    // Live Sky PMREM IBL & WebGPU Post-Processing state (initialized in init() after renderer.init())
+    // Sky HDRI / PMREM IBL & WebGPU Post-Processing state (initialized in init())
     this.pmrem = null;
     this.envScene = null;
     this.envSkyMesh = null;
     this._envRT = null;
     this._lastEnvHour = null;
+    this._hasPhotographicEnv = false;
+    this._hasPhotographicBg = false;
     this._initialized = false;
     this.post = null;
 
@@ -88,19 +109,46 @@ export class AthensWebGPUEngine {
     this._initialized = true;
     this.backendName = this.renderer.backend?.isWebGPUBackend ? 'WebGPU' : 'WebGL 2 (fallback)';
 
-    // Prepare dedicated compact sky scene for live PMREM IBL capture (radius 40 inside near=0.1..far=100)
+    // Prepare PMREMGenerator (used for photographic HDRI IBL, or procedural sky fallback)
     try {
       this.pmrem = new THREE.PMREMGenerator(this.renderer);
-      this.envScene = new THREE.Scene();
-      this.envSkyMesh = createAtticaSkyMesh({ radius: 40, isEnv: true });
-      this.envScene.add(this.envSkyMesh);
     } catch (err) {
       console.warn('[webgpu_engine] PMREMGenerator setup failed; using HemisphereLight fallback:', err);
       this.pmrem = null;
-      this.envScene = null;
     }
 
-    // Initialize WebGPU post-processing (GTAO + Bloom + Punchy AgX & split-tone grading, with direct-render fallback)
+    // Attempt to load real 4K photographic Mediterranean PureSky HDRI + JPG
+    try {
+      const { hdrTexture, bgTexture } = await loadPhotographicSkyAssets();
+      const visibleSky = bgTexture || hdrTexture;
+      const envSource = hdrTexture || bgTexture;
+
+      if (visibleSky) {
+        this.scene.background = visibleSky;
+        this.skyMesh.visible = false;
+        this._hasPhotographicBg = true;
+      }
+
+      if (envSource && this.pmrem) {
+        this._envRT = this.pmrem.fromEquirectangular(envSource);
+        this.scene.environment = this._envRT.texture;
+        this._hasPhotographicEnv = true;
+        if (hdrTexture && hdrTexture !== visibleSky) {
+          hdrTexture.dispose();
+        }
+      }
+    } catch (err) {
+      console.warn('[webgpu_engine] photographic sky load failed; using procedural sky fallback:', err);
+    }
+
+    // Only build procedural envScene fallback if photographic HDRI environment did not load
+    if (!this._hasPhotographicEnv && this.pmrem) {
+      this.envScene = new THREE.Scene();
+      this.envSkyMesh = createAtticaSkyMesh({ radius: 40, isEnv: true });
+      this.envScene.add(this.envSkyMesh);
+    }
+
+    // Initialize WebGPU post-processing (GTAO + Bloom + Punchy AgX & split-tone grading + crispness)
     this.post = createAthensPostProcessing(this.renderer, this.scene, this.camera);
 
     this.setSolarHour(this.dateSpec.localSolarHour);
@@ -108,6 +156,7 @@ export class AthensWebGPUEngine {
   }
 
   _rebuildSkyEnvironment(force = false) {
+    if (this._hasPhotographicEnv) return;
     if (!this._initialized || !this.pmrem || !this.envScene) return;
     const h = this.dateSpec.localSolarHour;
     if (!force && this._lastEnvHour !== null && Math.abs(h - this._lastEnvHour) < 0.025) return;
@@ -123,24 +172,41 @@ export class AthensWebGPUEngine {
     } catch (err) {
       console.warn('[webgpu_engine] sky PMREM update failed; raising HemisphereLight fill:', err);
       this.pmrem = null;
-      this.hemiLight.intensity = Math.max(this.hemiLight.intensity, 0.95);
+      this.hemiLight.intensity = Math.max(this.hemiLight.intensity, 0.55);
     }
   }
 
   setSolarHour(localSolarHour) {
     this.dateSpec.localSolarHour = localSolarHour;
     this.skyState = computeAthensSkyState(this.dateSpec);
-    const { dir, altitudeDeg } = this.skyState.sun;
+    const { dir, altitudeDeg, azimuthDeg } = this.skyState.sun;
     const cal = updateSkyFromSolarAltitude(dir, altitudeDeg);
 
     this.sunLight.color.copy(cal.sunColor);
     this.sunLight.intensity = cal.sunIntensity;
-    // If PMREM is active, keep hemisphere fill subtle; if PMREM failed, boost hemiLight so scene stays well-lit
-    this.hemiLight.intensity = this.pmrem ? cal.hemiIntensity : THREE.MathUtils.lerp(0.20, 1.0, cal.dayT);
+    // Keep ambient fill restrained for deep shot5.jpg shadow contrast
+    this.hemiLight.intensity = this.pmrem ? cal.hemiIntensity : THREE.MathUtils.lerp(0.16, 0.45, cal.dayT);
     this.scene.environmentIntensity = cal.envIntensity;
+
+    // Align photographic sky & IBL azimuth with 406 BCE sun direction
+    const skyYaw = -((azimuthDeg - 135) * Math.PI) / 180;
+    if (this._hasPhotographicBg) {
+      this.scene.backgroundIntensity = cal.backgroundIntensity;
+      if (this.scene.backgroundRotation) {
+        this.scene.backgroundRotation.y = skyYaw;
+      }
+    }
+    if (this._hasPhotographicEnv && this.scene.environmentRotation) {
+      this.scene.environmentRotation.y = skyYaw;
+    }
+
     if (this.scene.fog) {
       this.scene.fog.color.copy(cal.fogColor);
     }
+    if (this.post?.uniforms?.aerialColor) {
+      this.post.uniforms.aerialColor.value.copy(cal.fogColor);
+    }
+    this._shadowsDirty = true;
     this._syncSunPosition();
     this._rebuildSkyEnvironment(this._envRT === null);
     return this.skyState;
@@ -160,8 +226,20 @@ export class AthensWebGPUEngine {
   addWorld(obj, { castShadow = true, receiveShadow = true } = {}) {
     obj.traverse((o) => {
       if (o.isMesh || o.isInstancedMesh || o.isBatchedMesh) {
-        if (o.userData.castShadow === undefined) o.castShadow = castShadow;
-        if (o.userData.receiveShadow === undefined) o.receiveShadow = receiveShadow;
+        const isTerrain = o.name === 'terrain-core-2400m' || o.name === 'terrain-macro-30km';
+        if (isTerrain) {
+          o.castShadow = false;
+          o.userData.castShadow = false;
+        } else if (o.userData.castShadow !== undefined) {
+          o.castShadow = Boolean(o.userData.castShadow);
+        } else {
+          o.castShadow = castShadow;
+        }
+        if (o.userData.receiveShadow !== undefined) {
+          o.receiveShadow = Boolean(o.userData.receiveShadow);
+        } else {
+          o.receiveShadow = receiveShadow;
+        }
       }
     });
     this.worldRoot.add(obj);
@@ -178,14 +256,47 @@ export class AthensWebGPUEngine {
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
+    this._shadowsDirty = true;
+  }
+
+  _updateShadowCadence() {
+    const lights = this.csm?.lights;
+    if (!lights || lights.length === 0) return;
+
+    const posMoved = this.camera.position.distanceToSquared(this._lastCamPos) > 0.0025;
+    const rotMoved = Math.abs(this.camera.quaternion.dot(this._lastCamQuat)) < 0.999998;
+    const forceAll = this._shadowsDirty || this._frameCount < 3 || posMoved || rotMoved;
+
+    if (posMoved || rotMoved) {
+      this._lastCamPos.copy(this.camera.position);
+      this._lastCamQuat.copy(this.camera.quaternion);
+    }
+
+    for (let i = 0; i < lights.length; i++) {
+      const sh = lights[i]?.shadow;
+      if (!sh) continue;
+      sh.autoUpdate = false;
+      if (forceAll) {
+        sh.needsUpdate = true;
+      } else if (i === 0 && this._frameCount % 3 === 0) {
+        sh.needsUpdate = true;
+      } else if (i === 1 && this._frameCount % 6 === 1) {
+        sh.needsUpdate = true;
+      } else if (i >= 2 && this._frameCount % 15 === 2) {
+        sh.needsUpdate = true;
+      }
+    }
+    this._shadowsDirty = false;
   }
 
   renderFrame(dt = 0, controls = null) {
     this.time += dt;
+    this._frameCount++;
     this.floatingOrigin.update(this.camera, this.worldRoot, controls);
     this.skyMesh.position.copy(this.camera.position);
     this._syncSunPosition();
     for (const fn of this.updates) fn(this.time, dt);
+    this._updateShadowCadence();
     if (this.post) {
       this.post.render();
     } else {

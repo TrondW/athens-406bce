@@ -20,18 +20,94 @@ import { bearingToRotY } from '../geo/enu.js';
 import { mulberry32 } from '../core/rng.js';
 
 // ---------------------------------------------------------------------------
-// 1. REFINED STRATIFIED ATTIC KARST CLIFF OUTCROPS (ZERO MONUMENT CLIPPING!)
+// 1. HIGH-RES SCULPTED ATTIC KARST CLIFF BUTTRESSES & STEPPED BEDROCK LEDGES
+// Replaces low-poly icosahedron rocks with >=18-subdivision stratified limestone
+// cliff faces with real horizontal strata shelves, vertical clefts & clean UVs.
 // ---------------------------------------------------------------------------
-function makeStratifiedKarstGeo(seed, strataFreq, tallY) {
-  const geo = new THREE.IcosahedronGeometry(1.0, 2);
+function karstNoise3(x, y, z, seed) {
+  const n1 = Math.sin(x * 2.13 + z * 1.79 + seed) * Math.cos(y * 2.41 - x * 1.17 + seed * 0.7);
+  const n2 = Math.sin(x * 4.61 - y * 3.17 + z * 3.83 + seed * 1.9) * 0.5;
+  const n3 = Math.cos(x * 8.93 + y * 6.47 - z * 7.21 + seed * 3.1) * 0.25;
+  return n1 + n2 + n3;
+}
+
+function makeStratifiedKarstButtressGeo(seed, strataFreq, tallY, widthBias = 1.0) {
+  const segR = 18;
+  const segY = 10;
+  const geo = new THREE.CylinderGeometry(0.68, 1.22, 2.0, segR, segY, false);
   const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+
   for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-    // Steeply fractured Attic limestone cliff buttress: wider talus base, faceted vertical ribs, subtle strata
-    const rib = 0.86 + 0.24 * Math.abs(Math.sin(Math.atan2(z, x) * 3.5 + seed + y * 1.3));
-    const strata = 1.0 + 0.08 * Math.sin(y * strataFreq + x * 1.9 + seed);
-    const taper = y > 0 ? (1.0 - 0.34 * y) : (1.0 - 0.18 * y); // wider anchored base, tapered crest (zero mushroom cap!)
-    pos.setXYZ(i, x * rib * strata * taper, y * tallY, z * rib * strata * taper);
+    const x0 = pos.getX(i);
+    const y0 = pos.getY(i); // -1 .. +1
+    const z0 = pos.getZ(i);
+    const r0 = Math.hypot(x0, z0);
+    const theta = Math.atan2(z0, x0);
+
+    // Multi-frequency vertical karst fissures & cleavage planes (smoothly carved, never faceted)
+    const fissure1 = Math.sin(theta * 3.0 + seed + y0 * 0.45);
+    const fissure2 = Math.sin(theta * 6.0 - seed * 1.7 - y0 * 0.9) * 0.42;
+    const fissure3 = Math.cos(theta * 11.0 + seed * 2.3 + y0 * 1.6) * 0.16;
+    const cleavage = 0.88 + 0.22 * Math.tanh((fissure1 + fissure2 + fissure3) * 1.25);
+
+    // Stepped sedimentary limestone strata ledges (real geological bedding planes)
+    const bedPhase = y0 * strataFreq + 0.45 * Math.sin(theta * 2.0 + seed * 0.8) + 0.18 * x0;
+    const strataStep = 0.085 * Math.sin(bedPhase) + 0.042 * Math.sin(bedPhase * 2.0 + 0.65);
+
+    // Organic 3D micro-relief so cliff surfaces look naturally fractured
+    const crag = 0.09 * karstNoise3(x0 * 1.2, y0 * 1.4, z0 * 1.2, seed);
+
+    // Broad anchored talus skirt at bottom, gently stepped crest at top
+    const talus = y0 < -0.35 ? 1.0 + 0.26 * Math.pow((-0.35 - y0) / 0.65, 1.4) : 1.0;
+    const crownTaper = y0 > 0.65 ? 1.0 - 0.22 * Math.pow((y0 - 0.65) / 0.35, 1.3) : 1.0;
+
+    const rScale = (cleavage + strataStep + crag) * talus * crownTaper;
+
+    // Subtle undulating fractured top shelf on cap vertices
+    let yNew = y0 * tallY;
+    if (y0 > 0.85) {
+      yNew += (0.06 * karstNoise3(x0 * 2.2, 0.5, z0 * 2.2, seed + 5.0) - 0.08 * (1.0 - r0)) * tallY;
+    }
+
+    pos.setXYZ(i, x0 * rScale * widthBias, yNew, z0 * rScale);
+    if (uv) {
+      uv.setXY(i, uv.getX(i) * 2.6, uv.getY(i) * 1.8);
+    }
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function makeSteppedBedrockLedgeGeo(seed) {
+  // Broad horizontal stepped limestone shelf for upper/mid Acropolis cliff strata
+  const segR = 20;
+  const segY = 10;
+  const geo = new THREE.CylinderGeometry(0.92, 1.30, 1.45, segR, segY, false);
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+
+  for (let i = 0; i < pos.count; i++) {
+    const x0 = pos.getX(i);
+    const y0 = pos.getY(i);
+    const z0 = pos.getZ(i);
+    const theta = Math.atan2(z0, x0);
+
+    // Horizontal bedding shelves with sharp-ish overhangs and recessed joints
+    const strata = Math.sin(y0 * 10.5 + 0.35 * Math.cos(theta * 2.0 + seed));
+    const shelf = 1.0 + 0.11 * Math.tanh(strata * 1.8) + 0.05 * Math.sin(y0 * 21.0 + seed);
+    const cleft = 0.90 + 0.16 * Math.sin(theta * 4.0 + seed * 1.3) + 0.08 * Math.cos(theta * 9.0 - y0 * 1.2);
+    const rough = 0.07 * karstNoise3(x0 * 1.5, y0 * 2.0, z0 * 1.5, seed + 2.1);
+
+    const scale = shelf * cleft + rough;
+    let yNew = y0;
+    if (y0 > 0.62) {
+      yNew += 0.05 * karstNoise3(x0 * 2.5, 1.0, z0 * 2.5, seed + 9.0);
+    }
+    pos.setXYZ(i, x0 * scale * 1.35, yNew, z0 * scale * 0.85);
+    if (uv) {
+      uv.setXY(i, uv.getX(i) * 3.0, uv.getY(i) * 1.4);
+    }
   }
   geo.computeVertexNormals();
   return geo;
@@ -42,67 +118,123 @@ function buildAcropolisKarstCrags() {
   g.name = 'acropolis-karst-crags';
   const rnd = mulberry32(4060156);
 
-  const geoUpper = makeStratifiedKarstGeo(1.1, 8.5, 1.05);
-  const geoLower = makeStratifiedKarstGeo(3.7, 6.5, 1.18);
-  // Earthy weathered Attic cliff limestone tones matching the bedrock slope cleanly
-  const rockLight = marbleMaterial({ variant: 'limestone', tint: 0xa18e73, roughness: 0.86 });
-  const rockDark = marbleMaterial({ variant: 'limestone', tint: 0x897860, roughness: 0.90 });
+  const geoUpperLedge = makeSteppedBedrockLedgeGeo(1.4);
+  const geoButtressA = makeStratifiedKarstButtressGeo(2.3, 9.5, 1.12, 1.15);
+  const geoButtressB = makeStratifiedKarstButtressGeo(5.1, 7.5, 1.02, 0.95);
+
+  // Earthy weathered Attic karst limestone tones (matched to terrain bedrock + Poly Haven PBR rock)
+  const rockUpper = marbleMaterial({ variant: 'limestone', tint: 0xa6957c, roughness: 0.86 });
+  const rockMid = marbleMaterial({ variant: 'limestone', tint: 0x91816a, roughness: 0.89 });
+  const rockDark = marbleMaterial({ variant: 'limestone', tint: 0x7e705c, roughness: 0.92 });
 
   const upperSpots = [];
+  const midSpots = [];
   const lowerSpots = [];
 
   const angRot = (-8.0 * Math.PI) / 180;
   const ca = Math.cos(angRot), sa = Math.sin(angRot);
 
-  for (let i = 0; i < 340; i++) {
-    const theta = (i / 340) * Math.PI * 2 + (rnd() - 0.5) * 0.025;
-    // Leave West Panathenaic approach ramp & Propylaea approach wide open
+  // Dense interlocking stratified cliff bands around the Acropolis rim
+  for (let i = 0; i < 420; i++) {
+    const theta = (i / 420) * Math.PI * 2 + (rnd() - 0.5) * 0.018;
+    // Leave West Panathenaic approach ramp & Propylaea approach open (tighter 0.28 rad so SW cliff below Nike is covered!)
     const diffW = Math.abs(Math.atan2(Math.sin(theta - Math.PI), Math.cos(theta - Math.PI)));
-    if (diffW < 0.40) continue;
+    if (diffW < 0.28) continue;
 
     const tier = i % 3;
-    // Seat cliff buttresses snugly INTO the steep dropoff just outside the retaining walls
-    const rx = 149 + tier * 11 + (rnd() - 0.5) * 6;
-    const rz = (66 + 10 * Math.max(0, Math.cos(theta))) + tier * 9 + (rnd() - 0.5) * 5;
+    const rx = 147 + tier * 10.5 + (rnd() - 0.5) * 4.5;
+    const rz = (65 + 10 * Math.max(0, Math.cos(theta))) + tier * 8.5 + (rnd() - 0.5) * 4.0;
     const ax = Math.cos(theta) * rx;
     const az = Math.sin(theta) * rz;
     const wx = ax * ca + az * sa - 38.0;
     const wz = -ax * sa + az * ca - 4.0;
 
-    // Strict exclusions: Theatre of Dionysus, Odeion, Nike Bastion, Asclepieion, Erechtheion, Propylaea
-    if (Math.hypot(wx - 92, wz - 101) < 62) continue;
-    if (Math.hypot(wx - 178, wz - 121) < 55) continue;
-    if (Math.hypot(wx + 167, wz - 1.5) < 32) continue;
-    if (Math.hypot(wx + 144, wz + 24) < 36) continue;
-    if (Math.hypot(wx + 31, wz - 71) < 30) continue;
-    if (Math.hypot(wx + 23, wz + 65) < 34) continue;
+    // Precise exclusions: only clear actual Theatre ikria/orchestra (wz > 66), Odeion, Nike temple top, Propylaea, Erechtheion
+    if (wz > 66 && Math.hypot(wx - 92, wz - 101) < 44) continue;
+    if (Math.hypot(wx - 178, wz - 121) < 52) continue;
+    if (Math.hypot(wx + 167, wz - 1.5) < 20) continue;
+    if (Math.hypot(wx + 144, wz + 24) < 30) continue;
+    if (Math.hypot(wx + 31, wz - 71) < 26) continue;
+    if (Math.hypot(wx + 23, wz + 65) < 32) continue;
 
     const wy = heightAt(wx, wz);
-    const sy = 6.2 + rnd() * 6.5;
+    const sy = tier === 0 ? (6.2 + rnd() * 4.6) : (7.2 + rnd() * 5.8);
     // Anchor deep into the slope while capping crowns strictly below fortification wall parapet
-    const maxCenterY = 135.0 - tier * 8.5 - sy * 0.65;
-    const y = Math.min(wy - sy * 0.42 - tier * 1.2, maxCenterY);
+    const maxCenterY = 138.0 - tier * 7.8 - sy * 0.62;
+    const y = Math.min(wy - sy * 0.34 - tier * 1.0, maxCenterY);
 
     const spot = {
       x: wx,
       y,
       z: wz,
-      sx: 5.5 + rnd() * 5.8,
+      sx: tier === 0 ? (6.8 + rnd() * 5.2) : (6.2 + rnd() * 5.4),
       sy,
-      sz: 5.2 + rnd() * 5.5,
-      ry: theta + Math.PI * 0.5 + (rnd() - 0.5) * 0.5,
-      rx: (rnd() - 0.5) * 0.14,
-      rz: (rnd() - 0.5) * 0.14,
+      sz: tier === 0 ? (5.6 + rnd() * 4.4) : (5.2 + rnd() * 4.8),
+      ry: theta + Math.PI * 0.5 + (rnd() - 0.5) * 0.35,
+      rx: (rnd() - 0.5) * 0.10,
+      rz: (rnd() - 0.5) * 0.10,
     };
     if (tier === 0) upperSpots.push(spot);
+    else if (tier === 1) midSpots.push(spot);
     else lowerSpots.push(spot);
   }
 
-  const addRockMesh = (geo, mat, list, name) => {
+  // Curated South Cliff face directly behind & above Theatre of Dionysus (eliminates bare streaked terrain wall in View 6!)
+  for (let i = 0; i < 34; i++) {
+    const t = i / 33;
+    const wx = 26 + t * 116 + (rnd() - 0.5) * 2.5;
+    for (let tier = 0; tier < 2; tier++) {
+      const wz = 48 + tier * 9.5 + Math.sin(t * Math.PI) * 5.0 + (rnd() - 0.5) * 2.2;
+      const wy = heightAt(wx, wz);
+      const sy = tier === 0 ? (7.8 + rnd() * 3.5) : (8.5 + rnd() * 4.2);
+      const y = Math.min(wy - sy * 0.25, 141.0 - tier * 10.5 - sy * 0.55);
+      const spot = {
+        x: wx,
+        y,
+        z: wz,
+        sx: 7.4 + rnd() * 4.2,
+        sy,
+        sz: 6.2 + rnd() * 3.5,
+        ry: (rnd() - 0.5) * 0.45,
+        rx: (rnd() - 0.5) * 0.08,
+        rz: (rnd() - 0.5) * 0.08,
+      };
+      if (tier === 0) upperSpots.push(spot);
+      else midSpots.push(spot);
+    }
+  }
+
+  // Curated SW Cliff buttress run below Nike Bastion & SW Kimonian Retaining Wall (eliminates bare mud chute in View 1!)
+  for (let i = 0; i < 26; i++) {
+    const t = i / 25;
+    const wx = -168 + t * 88 + (rnd() - 0.5) * 2.5;
+    for (let tier = 0; tier < 2; tier++) {
+      const wz = 22 + t * 30 + tier * 11.0 + (rnd() - 0.5) * 2.5;
+      const wy = heightAt(wx, wz);
+      const sy = 6.5 + rnd() * 4.5;
+      const y = Math.min(wy - sy * 0.28, 134.5 - tier * 8.5 - sy * 0.55);
+      const spot = {
+        x: wx,
+        y,
+        z: wz,
+        sx: 6.8 + rnd() * 4.0,
+        sy,
+        sz: 5.8 + rnd() * 3.6,
+        ry: -0.45 + (rnd() - 0.5) * 0.4,
+        rx: (rnd() - 0.5) * 0.08,
+        rz: (rnd() - 0.5) * 0.08,
+      };
+      if (tier === 0) upperSpots.push(spot);
+      else lowerSpots.push(spot);
+    }
+  }
+
+  const addRockMesh = (geo, mat, list, name, cast = true) => {
     if (!list.length) return;
     const im = new THREE.InstancedMesh(geo, mat, list.length);
     im.name = name;
-    im.castShadow = true;
+    im.castShadow = cast;
+    if (!cast) im.userData.castShadow = false;
     im.receiveShadow = true;
     const dummy = new THREE.Object3D();
     for (let i = 0; i < list.length; i++) {
@@ -118,8 +250,9 @@ function buildAcropolisKarstCrags() {
     g.add(im);
   };
 
-  addRockMesh(geoUpper, rockLight, upperSpots, 'acropolis:karst-upper-ledges');
-  addRockMesh(geoLower, rockDark, lowerSpots, 'acropolis:karst-lower-crags');
+  addRockMesh(geoUpperLedge, rockUpper, upperSpots, 'acropolis:karst-upper-ledges', true);
+  addRockMesh(geoButtressA, rockMid, midSpots, 'acropolis:karst-mid-buttresses', true);
+  addRockMesh(geoButtressB, rockDark, lowerSpots, 'acropolis:karst-lower-talus', false);
   return g;
 }
 
@@ -130,8 +263,8 @@ function buildAcropolisPavingTerraces() {
   const g = new THREE.Group();
   g.name = 'acropolis-paving-terraces';
 
-  const pentelic = marbleMaterial({ variant: 'pentelic', tint: 0xdccfb9 });
-  const limestone = marbleMaterial({ variant: 'poros', tint: 0xcab99e });
+  const pentelic = marbleMaterial({ variant: 'weathered', tint: 0xcabaa0, roughness: 0.64 });
+  const limestone = marbleMaterial({ variant: 'poros', tint: 0xb5a287, roughness: 0.78 });
   const rnd = mulberry32(4060211);
 
   // Align a flagstone slab cleanly to local terrain normal with deep skirt so corners never float on slopes
@@ -241,19 +374,62 @@ function buildAcropolisPavingTerraces() {
     }
   }
 
-  // Flush West Forecourt paving nestled snugly against the Parthenon West crepidoma
+  // Flush West Forecourt paving + monumental stepped marble approach stair leading up to Parthenon West crepidoma
   const p = MONUMENTS_406BCE.parthenon;
   const pYaw = bearingToRotY(p.bearingDeg);
   const pCos = Math.cos(pYaw), pSin = Math.sin(pYaw);
   for (let gx = -3; gx <= 3; gx++) {
     for (let gz = 0; gz < 2; gz++) {
       const lx = gx * 3.8;
-      const lz = -(p.L * 0.5 + 3.6 + gz * 3.4);
+      const lz = -(p.L * 0.5 + 4.8 + gz * 3.4);
       const wx = p.enu[0] + lx * pCos + lz * pSin;
       const wz = p.enu[1] - lx * pSin + lz * pCos;
-      pushSlab(wx, wz, 3.92, 3.52, pYaw, 0.36);
+      pushSlab(wx, wz, 3.84, 3.44, pYaw, 0.36);
     }
   }
+
+  // Sculpted marble approach stairs with worn risers & low moulded cheek walls at Parthenon West & East fronts
+  const stairGrp = new THREE.Group();
+  stairGrp.name = 'parthenon-approach-stairs';
+  const pY = heightAt(p.enu[0], p.enu[1]) + 1.55;
+  stairGrp.position.set(p.enu[0], pY, p.enu[1]);
+  stairGrp.rotation.y = pYaw;
+  const stairMat = marbleMaterial({ variant: 'pentelic', tint: 0xd9cbb4 });
+  const cheekMat = marbleMaterial({ variant: 'pentelic' });
+
+  for (const endSign of [-1, 1]) {
+    const stairW = 14.2;
+    const nSteps = 6;
+    const stepRise = 0.24;
+    const stepTread = 0.56;
+    const baseZ = endSign * (p.L * 0.5 + 1.95);
+    for (let s = 0; s < nSteps; s++) {
+      const d = (nSteps - s) * stepTread + 0.55;
+      const y = -1.52 + s * stepRise;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(stairW, stepRise + 0.14, d), stairMat);
+      m.position.set(0, y - 0.05, baseZ + endSign * (d * 0.5 - 0.35));
+      m.castShadow = true;
+      m.receiveShadow = true;
+      stairGrp.add(m);
+    }
+    // Flanking stepped marble cheek walls with overhanging capstones
+    const cheekLen = nSteps * stepTread + 0.9;
+    for (const side of [-1, 1]) {
+      const cx = side * (stairW * 0.5 + 0.52);
+      const cz = baseZ + endSign * (cheekLen * 0.5 - 0.35);
+      const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.95, cheekLen), cheekMat);
+      cheek.position.set(cx, -0.78, cz);
+      cheek.castShadow = true;
+      cheek.receiveShadow = true;
+      stairGrp.add(cheek);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.22, cheekLen + 0.2), cheekMat);
+      cap.position.set(cx, 0.26, cz);
+      cap.castShadow = true;
+      cap.receiveShadow = true;
+      stairGrp.add(cap);
+    }
+  }
+  g.add(stairGrp);
 
   const addInst = (geo, mat, list, name) => {
     if (!list.length) return;
@@ -263,6 +439,7 @@ function buildAcropolisPavingTerraces() {
     im.computeBoundingSphere();
     im.receiveShadow = true;
     im.castShadow = false;
+    im.userData.castShadow = false;
     im.name = name;
     g.add(im);
   };

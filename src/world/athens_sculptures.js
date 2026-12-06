@@ -3,6 +3,7 @@
 // and Canvas2D emblem artwork (src/props/bannerArt.js) with 100% WebGPU TSL NodeMaterials
 // (zero legacy GLSL ShaderMaterial / onBeforeCompile).
 import * as THREE from 'three/webgpu';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
   color, vec3, float, attribute, positionWorld, normalWorld, uv, texture, time,
   mix, smoothstep, clamp, abs, sin, select, mx_noise_float, mx_fractal_noise_float,
@@ -74,8 +75,8 @@ function bakeAttributesFast(geo, sdf, goldFn, { aoDist = 0.09, cavDist = 0.012, 
 // ---------------------------------------------------------------------------
 function makeAthenaColossusMaterial() {
   const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: 0.44,
-    metalness: 0.78,
+    roughness: 0.34,
+    metalness: 0.84,
     vertexColors: false,
   });
   mat.name = 'athena-promachos-bronze-gilt';
@@ -83,45 +84,119 @@ function makeAthenaColossusMaterial() {
   const vc = attribute('color', 'vec3');
   const ao = vc.x;
   const cav = vc.y;
-  const goldMask = smoothstep(0.32, 0.72, vc.z);
+  const goldMask = smoothstep(0.30, 0.70, vc.z);
 
   const wp = positionWorld;
   const wn = normalWorld;
   const nMacro = mx_fractal_noise_float(wp.mul(0.55), 3, 2.0, 0.5).mul(0.5).add(0.5);
-  const nFine = mx_noise_float(wp.mul(3.2)).mul(0.5).add(0.5);
+  const nFine = mx_noise_float(wp.mul(3.8)).mul(0.5).add(0.5);
   const upMask = clamp(wn.y, 0.0, 1.0);
 
-  // Antique patinated bronze body: warm sunlit Corinthian bronze with Aegean verdigris patina
-  const bronzeDark = color(0x4b3620);
-  const bronzeWarm = color(0x946e3f);
-  const verdigris = color(0x527d6b);
-  let bodyCol = mix(bronzeDark, bronzeWarm, clamp(nMacro.mul(0.72).add(0.28), 0.0, 1.0));
-  const patinaAmt = clamp(upMask.mul(0.50).add(nFine.mul(0.45)).mul(0.48).add(cav.mul(0.28)), 0.0, 0.66);
+  // Warm sunlit antique gold-bronze patina (lifted midtones so face, helmet & drapery folds gleam clearly in V2!)
+  const bronzeDeep = color(0x3b2814);
+  const bronzeMid = color(0x8d6735);
+  const bronzeHighlight = color(0xc69852);
+  const verdigris = color(0x45705e);
+  let bodyCol = mix(bronzeDeep, bronzeMid, clamp(nMacro.mul(0.55).add(0.45), 0.0, 1.0));
+  bodyCol = mix(bodyCol, bronzeHighlight, smoothstep(0.42, 0.90, ao).mul(0.52));
+  const patinaAmt = clamp(cav.mul(0.34).add(upMask.mul(0.18)).add(nFine.mul(0.14)).mul(0.46), 0.0, 0.36);
   bodyCol = mix(bodyCol, verdigris, patinaAmt);
 
-  // Gleaming burnished gold for Attic helmet crest, embossed trim, gorgoneion & bracelets
-  const goldDark = color(0xbc8c2e);
-  const goldBright = color(0xf6cf68);
-  let goldCol = mix(goldDark, goldBright, clamp(nFine.mul(0.45).add(0.55), 0.0, 1.0));
+  // Gleaming burnished gold for Attic helmet crest, embossed trim, gorgoneion aegis & bracelets
+  const goldDark = color(0xc2902d);
+  const goldBright = color(0xfadb78);
+  let goldCol = mix(goldDark, goldBright, clamp(nFine.mul(0.40).add(0.60), 0.0, 1.0));
 
-  // Sculptural AO + crevice contrast so every drapery fold & facial plane pops
-  const shadeAO = mix(float(0.38), float(1.0), smoothstep(0.14, 0.92, ao));
-  const creviceDark = float(1.0).sub(cav.mul(0.28));
+  const shadeAO = mix(float(0.44), float(1.06), smoothstep(0.12, 0.90, ao));
+  const creviceDark = float(1.0).sub(cav.mul(0.26));
   bodyCol = bodyCol.mul(shadeAO).mul(creviceDark);
-  goldCol = goldCol.mul(mix(float(0.58), float(1.0), smoothstep(0.15, 0.9, ao)));
+  goldCol = goldCol.mul(mix(float(0.58), float(1.04), smoothstep(0.14, 0.9, ao)));
 
   mat.colorNode = mix(bodyCol, goldCol, goldMask);
-  mat.metalnessNode = mix(float(0.66).sub(patinaAmt.mul(0.24)), float(0.95), goldMask);
+  mat.metalnessNode = mix(float(0.84).sub(patinaAmt.mul(0.28)), float(0.95), goldMask);
   mat.roughnessNode = clamp(
-    mix(float(0.44).add(patinaAmt.mul(0.24)).add(cav.mul(0.12)), float(0.22).add(nFine.mul(0.12)), goldMask),
-    0.16,
-    0.88,
+    mix(float(0.34).add(patinaAmt.mul(0.24)).add(cav.mul(0.14)), float(0.20).add(nFine.mul(0.10)), goldMask),
+    0.18,
+    0.72,
   );
-  // Subtle sky-bounce on bronze + sunlit warm bounce on gold so backlit face & gilded crest read heroically
   const bronzeFill = bodyCol.mul(float(0.09)).mul(shadeAO);
-  const goldFill = goldCol.mul(float(0.17)).mul(shadeAO);
+  const goldFill = goldCol.mul(float(0.16)).mul(shadeAO);
   mat.emissiveNode = mix(bronzeFill, goldFill, goldMask);
   return mat;
+}
+
+/** Warm antique classical gold-bronze TSL material for real SMK museum 3D scans (no vertex-color dependency). */
+function makeMuseumBronzeMaterial(name = 'smk-museum-bronze', { patina = 0.22 } = {}) {
+  const mat = new THREE.MeshStandardNodeMaterial({
+    roughness: 0.34,
+    metalness: 0.84,
+    vertexColors: false,
+  });
+  mat.name = name;
+  const wp = positionWorld;
+  const wn = normalWorld;
+  const nMacro = mx_fractal_noise_float(wp.mul(0.65), 3, 2.0, 0.5).mul(0.5).add(0.5);
+  const nFine = mx_noise_float(wp.mul(4.5)).mul(0.5).add(0.5);
+  const upMask = clamp(wn.y, 0.0, 1.0);
+  const rimLift = clamp(float(1.0).sub(abs(wn.y)).mul(0.55).add(upMask.mul(0.45)), 0.0, 1.0);
+
+  const bronzeDeep = color(0x3f2b16);
+  const bronzeMid = color(0x946d39);
+  const bronzeGold = color(0xd2a358);
+  const verdigris = color(0x4a7865);
+
+  let col = mix(bronzeDeep, bronzeMid, clamp(nMacro.mul(0.50).add(0.46), 0.0, 1.0));
+  col = mix(col, bronzeGold, rimLift.mul(0.45));
+  const patAmt = clamp(upMask.mul(0.35).add(nFine.mul(0.30)).mul(float(patina)), 0.0, 0.34);
+  col = mix(col, verdigris, patAmt);
+
+  mat.colorNode = col;
+  mat.metalnessNode = float(0.84).sub(patAmt.mul(0.28));
+  mat.roughnessNode = clamp(float(0.32).add(patAmt.mul(0.28)).add(nFine.sub(0.5).mul(0.08)), 0.22, 0.68);
+  mat.emissiveNode = col.mul(float(0.08));
+  return mat;
+}
+
+// ---------------------------------------------------------------------------
+// Real Public Domain SMK Royal Cast Collection 3D Museum Scans (GLTFLoader)
+// ---------------------------------------------------------------------------
+const _gltfLoader = new GLTFLoader();
+const _scanGeoCache = new Map();
+const _caryatidMeshes = [];
+
+export function registerCaryatidMesh(mesh) {
+  _caryatidMeshes.push(mesh);
+}
+
+export function waitForMuseumScans() {
+  return Promise.all([..._scanGeoCache.values()]);
+}
+
+function loadMuseumScanGeometry(url) {
+  if (_scanGeoCache.has(url)) return _scanGeoCache.get(url);
+  const p = new Promise((resolve) => {
+    _gltfLoader.load(
+      url,
+      (gltf) => {
+        let found = null;
+        gltf.scene.traverse((obj) => {
+          if (!found && obj.isMesh && obj.geometry) {
+            found = obj.geometry;
+          }
+        });
+        if (found) {
+          if (!found.attributes.normal) found.computeVertexNormals();
+          found.computeBoundingSphere();
+          console.log(`[museum-scans] loaded ${url} (${found.attributes.position.count} verts)`);
+        }
+        resolve(found);
+      },
+      undefined,
+      () => resolve(null), // Keep procedural SDF fallback silently if scan file absent
+    );
+  });
+  _scanGeoCache.set(url, p);
+  return p;
 }
 
 function makeAthenaShieldMaterial(emblemTex) {
@@ -300,6 +375,57 @@ export function getSculptedFigureGeometry(typeId) {
   return buildCachedStatueGeo(TYPE_ALIAS[typeId] || 'koreStraps');
 }
 
+export function getSculptedCaryatidMaterial() {
+  return makeSculptedMarbleMaterial('caryatid-parian', { baseHex: 0xf2eadc });
+}
+
+/** Generate a crisp carved Pentelic marble Greek inscription plaque texture ("ΑΘΗΝΑ ΠΡΟΜΑΧΟΣ"). */
+function makeGreekInscriptionPlaqueMaterial(text = 'ΑΘΗΝΑ  ΠΡΟΜΑΧΟΣ') {
+  const W = 1024, H = 256;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+
+  // Warm veined Pentelic marble tablet background
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, '#dfd4c0');
+  grad.addColorStop(0.5, '#d7cab3');
+  grad.addColorStop(1, '#cfc0a6');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle recessed moulded border frame
+  ctx.strokeStyle = 'rgba(72, 58, 42, 0.55)';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(18, 18, W - 36, H - 36);
+  ctx.strokeStyle = 'rgba(255, 248, 232, 0.45)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(26, 26, W - 52, H - 52);
+
+  // Classical Attic lapidary engraved lettering (chiseled shadow + highlight bevel)
+  ctx.font = '600 72px Georgia, "Times New Roman", serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  // Bottom-right sunlight bevel highlight
+  ctx.fillStyle = 'rgba(255, 250, 238, 0.65)';
+  ctx.fillText(text, W * 0.5 + 2.5, H * 0.52 + 2.5);
+  // Deep chiseled shadow groove
+  ctx.fillStyle = '#47392a';
+  ctx.fillText(text, W * 0.5, H * 0.52);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  const mat = new THREE.MeshStandardNodeMaterial({
+    map: tex,
+    roughness: 0.52,
+    metalness: 0.0,
+  });
+  mat.name = 'athena-promachos-inscription';
+  return mat;
+}
+
 // ---------------------------------------------------------------------------
 // 1. COLOSSAL BRONZE ATHENA PROMACHOS (Pheidias, ~9m tall on stepped pedestal)
 // ---------------------------------------------------------------------------
@@ -351,9 +477,9 @@ function buildColossalAthenaPromachos() {
   g.add(pedMesh);
 
   // Carved marble Owl-in-Laurel-Wreath Relief Medallions on front (+Z) & back (-Z) pedestal faces
-  const medGeo = reliefMedallion(0.62, 'wreath', 52);
+  const medGeo = reliefMedallion(0.50, 'wreath', 52);
   const medMat = makeSculptedMarbleMaterial('athena-medallion', { baseHex: 0xf7f1e5 });
-  const medY = crepTop + pedH * 0.50;
+  const medY = crepTop + pedH * 0.36;
   for (const side of [1, -1]) {
     const med = new THREE.Mesh(medGeo, medMat);
     med.position.set(0, medY, side * (pedW * 0.5 + 0.03));
@@ -363,9 +489,61 @@ function buildColossalAthenaPromachos() {
     g.add(med);
   }
 
+  // Carved Greek inscription plaques ("ΑΘΗΝΑ ΠΡΟΜΑΧΟΣ") on front (+Z) & back (-Z) faces — cleanly framed above medallion!
+  const inscMat = makeGreekInscriptionPlaqueMaterial('ΑΘΗΝΑ  ΠΡΟΜΑΧΟΣ');
+  const inscGeo = new THREE.PlaneGeometry(pedW * 0.84, 0.42);
+  for (const side of [1, -1]) {
+    const pl = new THREE.Mesh(inscGeo, inscMat);
+    pl.position.set(0, crepTop + pedH * 0.64, side * (pedW * 0.5 + 0.015));
+    if (side < 0) pl.rotation.y = Math.PI;
+    pl.receiveShadow = true;
+    g.add(pl);
+  }
+
+  // Carved marble festoon garlands & rosettes draping the side (±X) faces + crisp dentils on all 4 sides
+  const garlandY = crepTop + pedH - 0.54;
+  const swagCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-pedW * 0.42, 0.0, 0.0),
+    new THREE.Vector3(-pedW * 0.22, -0.22, 0.06),
+    new THREE.Vector3(0.0, -0.28, 0.08),
+    new THREE.Vector3(pedW * 0.22, -0.22, 0.06),
+    new THREE.Vector3(pedW * 0.42, 0.0, 0.0),
+  ]);
+  const swagGeo = new THREE.TubeGeometry(swagCurve, 18, 0.072, 8, false);
+  const rosetteGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.07, 10);
+  rosetteGeo.rotateX(Math.PI / 2);
+  const dentilGeo = new THREE.BoxGeometry(0.11, 0.13, 0.12);
+  for (let sideIdx = 0; sideIdx < 4; sideIdx++) {
+    const faceGrp = new THREE.Group();
+    faceGrp.rotation.y = sideIdx * (Math.PI * 0.5);
+
+    // Garlands on the two side faces (±X, sideIdx 1 & 3) so front/back inscriptions stay 100% unobstructed!
+    if (sideIdx % 2 === 1) {
+      const swag = new THREE.Mesh(swagGeo, parian);
+      swag.position.set(0, garlandY, pedW * 0.5 + 0.02);
+      swag.castShadow = true;
+      faceGrp.add(swag);
+
+      for (const rx of [-pedW * 0.42, pedW * 0.42]) {
+        const ros = new THREE.Mesh(rosetteGeo, parian);
+        ros.position.set(rx, garlandY, pedW * 0.5 + 0.04);
+        faceGrp.add(ros);
+      }
+    }
+
+    // Crisp carved dentil blocks tucked beneath overhanging cyma cornice
+    for (let d = -6; d <= 6; d++) {
+      const den = new THREE.Mesh(dentilGeo, pentelic);
+      den.position.set(d * 0.23, crepTop + pedH - 0.30, pedW * 0.5 + 0.12);
+      den.castShadow = true;
+      faceGrp.add(den);
+    }
+    g.add(faceGrp);
+  }
+
   // Gilded bronze fillet moulding under pedestal cornice
-  const fillet = new THREE.Mesh(new THREE.BoxGeometry(pedW + 0.16, 0.07, pedW + 0.16), goldMat);
-  fillet.position.set(0, crepTop + pedH - 0.46, 0);
+  const fillet = new THREE.Mesh(new THREE.BoxGeometry(pedW + 0.18, 0.07, pedW + 0.18), goldMat);
+  fillet.position.set(0, crepTop + pedH - 0.40, 0);
   g.add(fillet);
 
   // Subtle plinth slab directly beneath Athena's sandals
@@ -402,7 +580,14 @@ function buildColossalAthenaPromachos() {
   bakeAttributesFast(bodyGeo, fig.sdf, bodyGold, { aoDist: 0.09, cavDist: 0.011, extraOcc: groundOcc });
   bakeAttributesFast(headGeo, fig.sdf, headGold, { aoDist: 0.06, cavDist: 0.007 });
 
-  const figureGeo = mergeGeos([bodyGeo, headGeo]);
+  // Mesh BOTH sculpted hands (fig.hands is populated when handRegion: true — restores right spear grip & left shield hand!)
+  const handGeos = (fig.hands || []).map((H) => {
+    const hg = meshRegion(H.sdf, H.bounds, 0.012, { smooth: 1, project: 1 });
+    bakeAttributesFast(hg, fig.sdf, bodyGold, { aoDist: 0.06, cavDist: 0.008 });
+    return hg;
+  });
+
+  const figureGeo = mergeGeos([bodyGeo, headGeo, ...handGeos]);
   const figureMat = makeAthenaColossusMaterial();
 
   const S = (spec.height || 9.0) / 2.0; // 4.5 -> 9.0m figure, spear reaches ~11.1m above pedestal!
@@ -415,6 +600,15 @@ function buildColossalAthenaPromachos() {
   figMesh.castShadow = true;
   figMesh.receiveShadow = true;
   statueGrp.add(figMesh);
+
+  // Async upgrade to real Public Domain SMK Royal Cast Collection Athena Pallas Giustiniani (KAS255) scan!
+  const museumBronzeMat = makeMuseumBronzeMaterial('athena-promachos-smk-bronze', { patina: 0.20 });
+  loadMuseumScanGeometry('/external_assets/scans/athena_promachos.glb').then((scanGeo) => {
+    if (!scanGeo) return;
+    figMesh.geometry = scanGeo;
+    figMesh.material = museumBronzeMat;
+    figMesh.scale.set(1.05, 1.05, 1.05);
+  });
 
   // Embossed Bronze & Gold Athenian Owl Shield (with crisp 512x512 owl + laurel + sunburst emblem!)
   const shGeo = shieldGeometry({ R: A.shield.R, N: 84, style: 'all' });
@@ -475,9 +669,8 @@ function buildParthenonPediments() {
     depth: (fA - zT) + ov - 0.05,
   };
 
-  // Authentic Egyptian-blue tympanum backing triangle (Verri/Brinkmann 406 BCE polychromy!)
-  // Makes the white & subtly polychromed Parian marble pediment statues pop brilliantly!
-  const tympBlue = marbleMaterial({ variant: 'egyptian_blue' });
+  // Authentic Verri/Brinkmann 406 BCE deep aged mineral Egyptian-blue tympanum backing
+  const tympBlue = marbleMaterial({ variant: 'egyptian_blue', tint: 0x163657 });
   const triW = pedSpec.baseWidth * 0.49;
   const triH = pedSpec.height * 0.96;
   const tympShape = new THREE.Shape();
@@ -1041,6 +1234,7 @@ function buildAcropolisBraziers() {
     im.instanceMatrix.needsUpdate = true;
     im.computeBoundingSphere();
     im.castShadow = cast;
+    if (!cast) im.userData.castShadow = false;
     im.receiveShadow = cast;
     im.name = name;
     g.add(im);
@@ -1303,22 +1497,70 @@ function buildAcropolisPlanterUrns() {
     M.compose(P, Q, S); plantMats.push(M.clone());
   }
 
-  const addInst = (geo, mat, list, name) => {
+  const addInst = (geo, mat, list, name, cast = true) => {
     if (!list.length) return;
     const im = new THREE.InstancedMesh(geo, mat, list.length);
     for (let i = 0; i < list.length; i++) im.setMatrixAt(i, list[i]);
     im.instanceMatrix.needsUpdate = true;
     im.computeBoundingSphere();
-    im.castShadow = true;
+    im.castShadow = cast;
+    if (!cast) im.userData.castShadow = false;
     im.receiveShadow = true;
     im.name = name;
     g.add(im);
   };
 
-  addInst(pedGeo, marble, pedMats, 'acropolis:urn-pedestals');
-  addInst(urnGeo, giltBronze, urnMats, 'acropolis:gilt-urns');
-  addInst(kraterGeo, marble, kraterMats, 'acropolis:marble-kraters');
-  addInst(plantGeo, plantMat, plantMats, 'acropolis:urn-plants');
+  addInst(pedGeo, marble, pedMats, 'acropolis:urn-pedestals', true);
+  addInst(urnGeo, giltBronze, urnMats, 'acropolis:gilt-urns', false);
+  addInst(kraterGeo, marble, kraterMats, 'acropolis:marble-kraters', false);
+  addInst(plantGeo, plantMat, plantMats, 'acropolis:urn-plants', false);
+
+  return g;
+}
+
+/** Build Hero Bronze Zeus of Artemision (SMK KAS2100) on a carved marble pedestal in front of Stoa of Zeus (View 4). */
+function buildAgoraHeroZeusStatue() {
+  const g = new THREE.Group();
+  g.name = 'agora-zeus-eleutherios-statue';
+  // Positioned prominently on the plaza forecourt in front of the Stoa of Zeus Eleutherios (clear of camera & steps!)
+  const wx = -384.0, wz = -484.0;
+  const wy = heightAt(wx, wz) - 0.10;
+  g.position.set(wx, wy, wz);
+  g.rotation.y = Math.PI * 0.48; // Facing East across the Classical Agora & Panathenaic Way!
+
+  const pentelic = marbleMaterial({ variant: 'pentelic' });
+  const poros = marbleMaterial({ variant: 'poros' });
+  const fnd = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.6, 2.6), poros);
+  fnd.position.set(0, -0.75, 0);
+  fnd.receiveShadow = true;
+  fnd.userData.castShadow = false;
+  g.add(fnd);
+
+  const step1 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.26, 2.2), pentelic);
+  step1.position.set(0, 0.13, 0);
+  step1.castShadow = true; step1.receiveShadow = true;
+  g.add(step1);
+
+  const pedGeo = pedestalGeometry({ w: 1.55, d: 1.55, h: 1.65 });
+  const ped = new THREE.Mesh(pedGeo, pentelic);
+  ped.position.set(0, 0.26, 0);
+  ped.castShadow = true; ped.receiveShadow = true;
+  g.add(ped);
+
+  // Instant SDF heroic warrior fallback -> upgraded asynchronously to real SMK Zeus of Artemision (KAS2100)!
+  const fallbackGeo = getSculptedFigureGeometry('warrior');
+  const bronzeMat = makeMuseumBronzeMaterial('zeus-artemision-bronze', { patina: 0.24 });
+  const statue = new THREE.Mesh(fallbackGeo, bronzeMat);
+  statue.position.set(0, 1.91, 0);
+  statue.scale.setScalar(1.38); // Heroic ~2.75m bronze statue!
+  statue.castShadow = true;
+  statue.receiveShadow = true;
+  g.add(statue);
+
+  loadMuseumScanGeometry('/external_assets/scans/zeus_artemision.glb').then((scanGeo) => {
+    if (!scanGeo) return;
+    statue.geometry = scanGeo;
+  });
 
   return g;
 }
@@ -1334,5 +1576,17 @@ export function buildAcropolisSculptures() {
   root.add(buildAcropolisStatuaryAndHonorifics());
   root.add(buildAcropolisBraziers());
   root.add(buildAcropolisPlanterUrns());
+  root.add(buildAgoraHeroZeusStatue());
+
+  // Async upgrade all 6 Erechtheion Caryatids to real SMK Royal Cast Collection Caryatid C (KAS838) scan!
+  loadMuseumScanGeometry('/external_assets/scans/caryatid.glb').then((scanGeo) => {
+    if (!scanGeo || !_caryatidMeshes.length) return;
+    const carMat = marbleMaterial({ variant: 'parian', tint: 0xe2d5bf });
+    for (const m of _caryatidMeshes) {
+      m.geometry = scanGeo;
+      m.material = carMat;
+    }
+  });
+
   return root;
 }

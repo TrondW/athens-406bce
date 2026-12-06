@@ -1,17 +1,17 @@
-// WebGPU + TSL Classical Attic Metal Materials (Gilded Gold, Burnished Bronze, Verdigris Patina Bronze).
+// WebGPU + TSL Photographic 2K PBR Classical Attic Metal Materials (Gilded Gold, Burnished Bronze, Verdigris Patina).
 // Keeps full API compatibility (`goldMaterial`, `bronzeMaterial`, `patinaBronzeMaterial`).
-// Features world-space hammered/micro-scratched normalNode, safe `aux` cavity tarnish & edge gleam,
-// and an analytical Mediterranean sky/sun/limestone environment reflection so metals gleam richly
-// even when no scene.environment cubemap is bound.
+// Samples real 2K Poly Haven `metal_plate` normal/roughness/AO + diffuse micro-grain in world-space triplanar,
+// layered with `aux` cavity tarnish, burnished edge gleam, and Aegean verdigris patina.
 import * as THREE from 'three/webgpu';
 import {
   Fn, color, vec3, vec4, float, attribute,
-  positionWorld, normalWorldGeometry, normalView, cameraPosition, cameraViewMatrix,
+  positionWorld, normalWorld, normalView, cameraPosition, cameraViewMatrix,
   transformNormalByViewMatrix,
-  mix, smoothstep, clamp, pow, min, max, dot, normalize, reflect,
-  mx_noise_float, mx_fractal_noise_float,
+  mix, smoothstep, clamp, pow, max, dot, normalize, reflect,
+  mx_fractal_noise_float,
 } from 'three/tsl';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
+import { getPbrSet, sampleTriplanarPbr, perturbWorldNormal } from './pbr_textures.js';
 
 const _cache = new Map();
 
@@ -38,8 +38,8 @@ function makeMetal(key, {
   metalness = 0.88,
   wear = 0.30,
   patina = 0.0,
-  bump = 0.22,
-  iblGain = 0.65,
+  bump = 0.45,
+  iblGain = 0.32,
   side = THREE.FrontSide,
   vertexColors = false,
 }) {
@@ -56,47 +56,34 @@ function makeMetal(key, {
   const wp = positionWorld;
   const nW = side === THREE.DoubleSide
     ? normalize(normalView.transformNormalByInverseViewMatrix(cameraViewMatrix))
-    : normalWorldGeometry;
+    : normalize(normalWorld);
   const aux = readSafeAux();
   const cav = clamp(aux.x, 0.0, 1.0);
   const edge = clamp(aux.y, 0.0, 1.0);
   const upMask = clamp(nW.y, 0.0, 1.0);
 
   const dist = cameraPosition.sub(wp).length();
-  const fHi = float(1.0).sub(smoothstep(float(14.0), float(130.0), dist));
+  const fHi = float(1.0).sub(smoothstep(float(18.0), float(150.0), dist));
 
-  // Multi-scale hammered metal & fine scratch micro-variation
-  const nHammer = mx_fractal_noise_float(wp.mul(3.4), 2, 2.1, 0.5).mul(0.5).add(0.5);
-  const nScratch = mx_noise_float(vec3(wp.x.mul(22.0), wp.y.mul(7.0), wp.z.mul(22.0))).mul(0.5).add(0.5);
+  // Real 2K Poly Haven photographic metal micro-grain, scratches & hammered normal map
+  const metalPbr = getPbrSet('metal_plate');
+  const tri = sampleTriplanarPbr(metalPbr, wp, nW, 0.95, bump);
   const nPat = mx_fractal_noise_float(wp.mul(1.8).add(vec3(4.1, 1.7, 2.9)), 3, 2.0, 0.5).mul(0.5).add(0.5);
 
   const baseCol = color(baseHex);
   const darkCol = color(darkHex);
   const patCol = color(patinaHex);
 
-  // World-space finite-difference hammered / micro-scratched normal perturbation
-  const eps = float(0.018);
-  const metalH = (p) => {
-    const dimple = mx_noise_float(p.mul(11.0)).mul(0.017);
-    const scratch = mx_noise_float(vec3(p.x.mul(26.0), p.y.mul(8.0), p.z.mul(26.0))).mul(0.009);
-    return dimple.add(scratch);
-  };
-  const h0 = metalH(wp);
-  const gradW = vec3(
-    metalH(wp.add(vec3(eps, 0.0, 0.0))).sub(h0),
-    metalH(wp.add(vec3(0.0, eps, 0.0))).sub(h0),
-    metalH(wp.add(vec3(0.0, 0.0, eps))).sub(h0)
-  ).div(eps).mul(float(bump)).mul(fHi);
-
-  const gTan = gradW.sub(nW.mul(dot(gradW, nW)));
-  const gLen = gTan.length();
-  const gScale = min(gLen, float(0.56)).div(max(gLen, float(1e-5)));
-  const nPertW = normalize(nW.sub(gTan.mul(gScale)));
+  const nPertW = perturbWorldNormal(nW, tri.normalDelta.mul(fHi), 0.62);
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
+
+  // Normalize photographic metal diffuse luminance (~0.032 linear mean) for crisp hammered/scratched modulation
+  const metalLum = tri.diff.r.mul(0.30).add(tri.diff.g.mul(0.59)).add(tri.diff.b.mul(0.11));
+  const microVar = clamp(metalLum.div(float(0.032)), 0.72, 1.28);
 
   // Tarnish in crevices & hollows, bright burnished highlights on exposed edges
   const tarnishMask = clamp(
-    cav.mul(0.82).add(smoothstep(0.54, 0.84, nPat).mul(wear * 0.56)),
+    cav.mul(0.82).add(smoothstep(0.52, 0.84, nPat).mul(wear * 0.56)),
     0.0,
     1.0
   );
@@ -105,14 +92,13 @@ function makeMetal(key, {
     ? clamp(smoothstep(0.44, 0.74, nPat.add(cav.mul(0.45)).add(upMask.mul(0.18))).mul(patina), 0.0, 0.90)
     : float(0.0);
 
-  let col = mix(baseCol.mul(0.84), baseCol.mul(1.08), nHammer.mul(0.65).add(nScratch.mul(0.35)));
+  let col = baseCol.mul(mix(float(1.0), microVar, float(0.65)));
   col = mix(col, darkCol, tarnishMask);
   col = mix(col, baseCol.mul(1.18), edge.mul(0.55));
   col = mix(col, patCol, patinaMask);
 
   const finalRough = clamp(
-    float(roughness)
-      .add(nScratch.sub(0.5).mul(0.14))
+    mix(float(roughness), tri.rough, float(0.45))
       .add(tarnishMask.mul(0.24))
       .add(patinaMask.mul(0.42))
       .sub(edge.mul(0.08)),
@@ -125,31 +111,22 @@ function makeMetal(key, {
     0.96
   );
 
-  // Analytical Mediterranean IBL reflection so gold acroteria, shields & bronze statues gleam
-  // against the Aegean sky & warm sunlit limestone even without a dedicated envMap cubemap.
+  // Subtle solar specular glint boost complementing the scene's Sky PMREM environment map
   const viewDir = normalize(cameraPosition.sub(wp));
   const refl = reflect(viewDir.negate(), nPertW);
   const ndotv = clamp(dot(nPertW, viewDir), 0.0, 1.0);
   const fresnel = pow(float(1.0).sub(ndotv), float(4.0));
-
-  const skyUp = pow(clamp(refl.y, 0.0, 1.0), float(0.55));
-  const envSky = mix(SKY_UNIFORMS.horizonColor, SKY_UNIFORMS.zenithColor, skyUp);
-  const envGround = mix(color(0x755e42), color(0xc5a87a), clamp(refl.y.add(1.0), 0.0, 1.0));
-  const horizBlend = smoothstep(finalRough.mul(-0.45).sub(0.06), finalRough.mul(0.45).add(0.08), refl.y);
-  const envDome = mix(envGround, envSky, horizBlend);
-
   const sunAlign = max(dot(refl, SKY_UNIFORMS.sunDir), float(0.0));
-  const shininess = mix(float(110.0), float(14.0), finalRough);
-  const sunGlint = pow(sunAlign, shininess).mul(float(1.45).sub(finalRough.mul(0.95)));
-  const envRadiance = envDome.mul(0.72).add(SKY_UNIFORMS.sunColor.mul(sunGlint));
+  const shininess = mix(float(120.0), float(18.0), finalRough);
+  const sunGlint = pow(sunAlign, shininess).mul(float(1.35).sub(finalRough.mul(0.90)));
 
-  const cavityOcc = float(1.0).sub(cav.mul(0.60));
-  const iblSpec = col.mul(envRadiance).mul(finalMetal).mul(float(0.54).add(fresnel.mul(0.46))).mul(cavityOcc);
+  const cavityOcc = clamp(float(1.0).sub(cav.mul(0.62)).mul(mix(float(0.62), float(1.0), tri.ao)), 0.28, 1.0);
+  const iblSpec = col.mul(SKY_UNIFORMS.sunColor.mul(sunGlint)).mul(finalMetal).mul(float(0.55).add(fresnel.mul(0.45))).mul(cavityOcc);
 
   mat.colorNode = col;
   mat.roughnessNode = finalRough;
   mat.metalnessNode = finalMetal;
-  mat.aoNode = clamp(cavityOcc, 0.30, 1.0);
+  mat.aoNode = cavityOcc;
   mat.emissiveNode = iblSpec.mul(float(iblGain));
 
   _cache.set(key, mat);
@@ -169,8 +146,8 @@ export function goldMaterial(o = {}) {
     metalness: 0.90,
     wear,
     patina: 0.0,
-    bump: 0.17,
-    iblGain: 0.66,
+    bump: 0.34,
+    iblGain: 0.36,
     side: o.side ?? THREE.FrontSide,
     vertexColors: !!o.vertexColors,
   });
@@ -178,20 +155,20 @@ export function goldMaterial(o = {}) {
 
 /** Burnished & lightly aged Classical Corinthian bronze (statues, shields, braziers, doors). */
 export function bronzeMaterial(o = {}) {
-  const hex = toHex(o.color, 0xb07d42);
-  const dark = toHex(o.dark, 0x492f15);
-  const rough = o.roughness ?? 0.32;
-  const wear = o.wear ?? 0.34;
-  const patina = o.patina ?? 0.08;
+  const hex = toHex(o.color, 0xb88642);
+  const dark = toHex(o.dark, 0x322210);
+  const rough = o.roughness ?? 0.29;
+  const wear = o.wear ?? 0.36;
+  const patina = o.patina ?? 0.12;
   return makeMetal(`bronze:${hex}:${dark}:${rough}:${wear}:${patina}:${o.side ?? 0}`, {
     baseHex: hex,
     darkHex: dark,
     roughness: rough,
-    metalness: 0.85,
+    metalness: 0.90,
     wear,
     patina,
-    bump: 0.24,
-    iblGain: 0.68,
+    bump: 0.44,
+    iblGain: 0.42,
     side: o.side ?? THREE.FrontSide,
     vertexColors: !!o.vertexColors,
   });
@@ -199,22 +176,22 @@ export function bronzeMaterial(o = {}) {
 
 /** Weathered outdoor bronze with authentic Aegean verdigris patina (Athena Promachos, monuments). */
 export function patinaBronzeMaterial(o = {}) {
-  const hex = toHex(o.color, 0x946a3b);
-  const dark = toHex(o.dark, 0x3d2b18);
-  const patHex = toHex(o.patinaColor, 0x457c67);
-  const rough = o.roughness ?? 0.42;
-  const wear = o.wear ?? 0.46;
-  const patina = o.patina ?? 0.54;
+  const hex = toHex(o.color, 0x8b6738);
+  const dark = toHex(o.dark, 0x261d11);
+  const patHex = toHex(o.patinaColor, 0x3b6c58);
+  const rough = o.roughness ?? 0.34;
+  const wear = o.wear ?? 0.48;
+  const patina = o.patina ?? 0.44;
   return makeMetal(`patina:${hex}:${dark}:${patHex}:${rough}:${wear}:${patina}:${o.side ?? 0}`, {
     baseHex: hex,
     darkHex: dark,
     patinaHex: patHex,
     roughness: rough,
-    metalness: 0.78,
+    metalness: 0.88,
     wear,
     patina,
-    bump: 0.26,
-    iblGain: 0.62,
+    bump: 0.46,
+    iblGain: 0.38,
     side: o.side ?? THREE.FrontSide,
     vertexColors: !!o.vertexColors,
   });

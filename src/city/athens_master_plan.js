@@ -217,31 +217,33 @@ export const ANCIENT_STREAMS = {
 
 /** Protected civic/monument exclusion zones where residential houses MUST NOT spawn. */
 export const CIVIC_EXCLUSIONS = [
-  // Acropolis plateau & steep rock flanks
-  { cx: -35, cz: -15, rx: 195, rz: 108, label: 'Acropolis' },
-  // Classical Agora open civic square + flanking monuments
-  { cx: -348, cz: -405, rx: 148, rz: 155, label: 'Classical Agora' },
+  // Acropolis plateau & steep rock flanks (tightened so terraced houses press right up to Pelargikon/Peripatos skirts)
+  { cx: -35, cz: -15, rx: 182, rz: 102, label: 'Acropolis' },
+  // Classical Agora open civic square + flanking monuments (tightened so dense urban blocks press right up to Panathenaic Way & NW/NE borders)
+  { cx: -356, cz: -386, rx: 86, rz: 94, label: 'Classical Agora' },
+  { cx: -402, cz: -488, rx: 34, rz: 38, label: 'Stoa of Zeus & Royal Stoa' },
+  { cx: -346, cz: -522, rx: 28, rz: 18, label: 'Stoa Poikile' },
   // Hephaisteion hill
-  { cx: -465, cz: -456, rx: 42, rz: 36, label: 'Hephaisteion' },
+  { cx: -465, cz: -456, rx: 34, rz: 30, label: 'Hephaisteion' },
   // Areopagus rocky summit
-  { cx: -310, cz: -108, rx: 68, rz: 52, label: 'Areopagus' },
+  { cx: -310, cz: -108, rx: 52, rz: 40, label: 'Areopagus' },
   // Pnyx Phase I democratic auditorium
-  { cx: -639, cz: -7, rx: 72, rz: 62, label: 'Pnyx Phase I' },
+  { cx: -639, cz: -7, rx: 58, rz: 50, label: 'Pnyx Phase I' },
   // Theatre of Dionysus & Sanctuary
-  { cx: 98, cz: 125, rx: 52, rz: 66, label: 'Theatre of Dionysus' },
+  { cx: 98, cz: 125, rx: 46, rz: 58, label: 'Theatre of Dionysus' },
   // Odeion of Pericles
-  { cx: 178, cz: 121, rx: 48, rz: 50, label: 'Odeion of Pericles' },
+  { cx: 178, cz: 121, rx: 42, rz: 44, label: 'Odeion of Pericles' },
   // Asclepieion
-  { cx: -31, cz: 71, rx: 28, rz: 22, label: 'Asclepieion' },
+  { cx: -31, cz: 71, rx: 24, rz: 20, label: 'Asclepieion' },
   // State Prison & Simon's shop
-  { cx: -477, cz: -247, rx: 28, rz: 26, label: 'State Prison' },
-  { cx: -436, cz: -335, rx: 15, rz: 15, label: 'Simon Shop' },
+  { cx: -477, cz: -247, rx: 22, rz: 20, label: 'State Prison' },
+  { cx: -436, cz: -335, rx: 12, rz: 12, label: 'Simon Shop' },
   // Unfinished Peisistratid Olympieion & Delphinion
-  { cx: 579, cz: 242, rx: 76, rz: 46, label: 'Unfinished Olympieion' },
-  { cx: 552, cz: 325, rx: 32, rz: 26, label: 'Delphinion' },
-  { cx: 768, cz: 436, rx: 26, rz: 26, label: 'Artemis Agrotera' },
+  { cx: 579, cz: 242, rx: 72, rz: 44, label: 'Unfinished Olympieion' },
+  { cx: 552, cz: 325, rx: 28, rz: 22, label: 'Delphinion' },
+  { cx: 768, cz: 436, rx: 24, rz: 24, label: 'Artemis Agrotera' },
   // Mouseion Hill bare summit
-  { cx: -610, cz: 480, rx: 75, rz: 70, label: 'Mouseion Summit' },
+  { cx: -610, cz: 480, rx: 55, rz: 50, label: 'Mouseion Summit' },
 ];
 
 /** Ray-casting point-in-polygon test against the ~6.5 km Themistoclean Wall circuit. */
