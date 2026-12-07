@@ -157,6 +157,7 @@ function spawnPolyHavenProp(parent, url, name, instances, { castShadow = false, 
 }
 
 function nonIdx(g) {
+  if (!g.getAttribute('normal')) g.computeVertexNormals();
   const out = g.index ? g.toNonIndexed() : g;
   if (!out.getAttribute('normal')) out.computeVertexNormals();
   return out;
@@ -1431,7 +1432,7 @@ function buildGateStablesAndCarts(propPools) {
     { x: 64, z: 142, rotY: 0.35 },     // Theatre of Dionysus prop cart west (View 6!)
     { x: 132, z: 158, rotY: -0.68 },   // Theatre of Dionysus festival cart east (View 6!)
     // Street of the Tripods, Panathenaic Way & Industrial District loaded Attic ox-carts!
-    { x: 226, z: 48, rotY: -0.35 },    // Street of the Tripods entry near Odeion
+    { x: 215.2, z: 49.5, rotY: -0.25 }, // Street of the Tripods west curb (shifted cleanly off Nikias steps & G01!)
     { x: 238, z: -72, rotY: 0.12 },    // Street of the Tripods mid-avenue
     { x: -452, z: -268, rotY: 0.65 },  // Street of the Marble Workers workshop cart
     { x: -530, z: -135, rotY: -0.42 }, // Industrial District / Melite lane
@@ -1450,12 +1451,18 @@ function buildGateStablesAndCarts(propPools) {
   cartIM.castShadow = false;
   cartIM.userData.castShadow = false;
   cartIM.receiveShadow = true;
-  // Burlap grain sacks & stacked timber planks piled into supply carts!
-  const sackMat = new THREE.MeshStandardNodeMaterial({ color: 0xb8a382, roughness: 0.92, metalness: 0.0 });
+  // Burlap grain sacks & stacked timber planks piled into supply carts (smooth 14x10 sacks w/ woven burlap grain!)
+  const sackMat = new THREE.MeshStandardNodeMaterial({ color: 0xb69e7a, roughness: 0.94, metalness: 0.0 });
+  sackMat.name = 'athens-cart-burlap-sacks-tsl';
+  const skLp = positionGeometry;
+  const skWeave = sin(skLp.x.mul(95.0)).mul(sin(skLp.z.mul(95.0))).mul(0.5).add(0.5);
+  const skFold = mx_noise_float(skLp.mul(14.0)).mul(0.5).add(0.5);
+  sackMat.colorNode = color(0xb69e7a).mul(float(0.86).add(skFold.mul(0.18)).add(skWeave.mul(0.06)));
+  sackMat.normalNode = bumpMap(skFold.mul(0.65).add(skWeave.mul(0.35)), float(0.45));
   const sackGeo = mergeGeometries([
-    nonIdx(new THREE.SphereGeometry(0.32, 8, 6).scale(1.25, 0.72, 0.92).translate(-0.26, 1.12, 0.56)),
-    nonIdx(new THREE.SphereGeometry(0.30, 8, 6).scale(1.18, 0.70, 0.88).translate(0.28, 1.10, -0.52)),
-    nonIdx(new THREE.SphereGeometry(0.26, 8, 6).scale(1.15, 0.68, 0.85).translate(-0.02, 1.38, 0.12)),
+    nonIdx(new THREE.SphereGeometry(0.32, 14, 10).scale(1.25, 0.72, 0.92).translate(-0.26, 1.12, 0.56)),
+    nonIdx(new THREE.SphereGeometry(0.30, 14, 10).scale(1.18, 0.70, 0.88).translate(0.28, 1.10, -0.52)),
+    nonIdx(new THREE.SphereGeometry(0.26, 14, 10).scale(1.15, 0.68, 0.85).translate(-0.02, 1.38, 0.12)),
   ], false);
   const plankCargoGeo = mergeGeometries([
     boxG(0.24, 0.07, 2.35, 0.48, 0.94, 0.0, 0, 0.04),
@@ -2337,14 +2344,21 @@ function buildUrbanCivicProps() {
   g.add(crateIM);
 
   // ---- 6. TIGHT STREET-FRONT SHOP AWNINGS ALONG DENSE 406 BCE AVENUES ----
-  // Full 4-post timber stall frame + draped catenary scalloped linen canopy (ZERO bare two-pole skeletons in crop_02!)
+  // Full 4-post timber stall frame rooted -0.75m on slopes + grounded timber merchant counter & draped catenary scalloped linen canopy!
   const awningFrameGeo = mergeGeometries([
-    boxG(0.10, 3.15, 0.10, -1.65, 1.12,  1.10),
-    boxG(0.10, 3.15, 0.10,  1.65, 1.12,  1.10),
-    boxG(0.10, 3.45, 0.10, -1.65, 1.28, -1.05),
-    boxG(0.10, 3.45, 0.10,  1.65, 1.28, -1.05),
-    boxG(3.45, 0.08, 0.08,  0.00, 2.66,  1.10),
-    boxG(3.45, 0.08, 0.08,  0.00, 2.94, -1.05),
+    boxG(0.11, 3.45, 0.11, -1.65, 0.98,  1.10),
+    boxG(0.11, 3.45, 0.11,  1.65, 0.98,  1.10),
+    boxG(0.11, 3.75, 0.11, -1.65, 1.12, -1.05),
+    boxG(0.11, 3.75, 0.11,  1.65, 1.12, -1.05),
+    boxG(3.45, 0.09, 0.09,  0.00, 2.66,  1.10),
+    boxG(3.45, 0.09, 0.09,  0.00, 2.94, -1.05),
+    boxG(0.08, 0.08, 2.25, -1.65, 2.80,  0.02, 0.13),
+    boxG(0.08, 0.08, 2.25,  1.65, 2.80,  0.02, 0.13),
+    // Grounded timber shop counter & plank apron (so NO streetfront awning ever reads as a bare empty 4-stick frame!)
+    boxG(2.75, 0.10, 0.86,  0.00, 0.88,  0.18),
+    boxG(2.58, 0.72, 0.08,  0.00, 0.46,  0.56),
+    boxG(0.12, 1.48, 0.78, -1.24, 0.12,  0.18),
+    boxG(0.12, 1.48, 0.78,  1.24, 0.12,  0.18),
   ], false);
   const awningCanopyGeo = buildDrapedCanopyGeo(3.65, 2.40, 2.98, 2.68);
   const awningMat = createWovenCanvasMaterial({ animateBreeze: true });
@@ -2365,9 +2379,10 @@ function buildUrbanCivicProps() {
         const side = (s + k) % 2 === 0 ? 1 : -1;
         const wx = x0 + dx * t + nx * side * (rd.width * 0.5 + 2.6);
         const wz = z0 + dz * t + nz * side * (rd.width * 0.5 + 2.6);
-        // Keep Acropolis summit, Peripatos/Tripods junction, Eridanos/Ilissos streams, Shot 05/06/07 sightlines & monuments clear!
+        // Keep Acropolis summit, Peripatos/Tripods hero doorways & stairs, Melite G03 lane, Eridanos/Ilissos streams, Shot 05/06/07 sightlines & monuments clear!
         if (Math.hypot(wx + 26, wz + 18) < 150) continue;
-        if (wx > 160 && wx < 245 && wz > 15 && wz < 98) continue;
+        if (wx > 160 && wx < 248 && wz > -36 && wz < 98) continue; // Keep all 8 Tripods hero doorways & stairs 100% clear!
+        if (Math.hypot(wx + 546, wz + 112) < 32) continue; // Keep G03 Melite steep lane & stairs 100% clear of bare awnings!
         if (Math.hypot(wx - 158, wz + 222) < 18) continue; // Keep Shot 05 Kydathenaion foreground clear!
         if (Math.hypot(wx + 455, wz + 558) < 28) continue; // Keep Shot 07 Panathenaic/Eridanos crossing clear!
         if (distToPolylineWithTangent(wx, wz, ANCIENT_STREAMS.eridanos.pts).dist < 9.5) continue;
@@ -5142,14 +5157,18 @@ function buildStreetOfTheTripodsHeroDressing(propPools) {
   const dummy = new THREE.Object3D();
   const col = new THREE.Color();
 
-  // Exact open doorway positions of the 8 hero enterable houses along Street of the Tripods — NEVER block!
+  // Exact open doorway & exterior stair corridors of the 8 hero enterable houses along Street of the Tripods — NEVER block!
   const heroDoorways = [
-    [226.76, 43.30], [230.85, 22.71], [234.07, 1.26], [216.25, 25.29],
-    [218.55, 3.82], [236.39, -21.11], [222.13, -19.29], [223.80, 62.61],
+    [226.76, 43.30, -1], [230.85, 22.71, -1], [234.07, 1.26, -1], [216.25, 25.29, 1],
+    [218.55, 3.82, 1], [236.39, -21.11, -1], [222.13, -19.29, 1], [223.80, 62.61, -1],
   ];
-  const isClearOfDoors = (x, z, pad = 2.15) => {
+  const isClearOfDoors = (x, z, pad = 2.45) => {
     for (let i = 0; i < heroDoorways.length; i++) {
-      if (Math.hypot(x - heroDoorways[i][0], z - heroDoorways[i][1]) < pad) return false;
+      const [dx, dz, sideDir] = heroDoorways[i];
+      if (Math.hypot(x - dx, z - dz) < pad) return false;
+      // Keep a clean >= 1.8m approach corridor in front of every East & West exterior staircase!
+      const stairPad = sideDir > 0 ? Math.max(pad, 2.85) : Math.max(pad * 0.88, 2.05);
+      if (Math.hypot(x - (dx + sideDir * 1.65), z - dz) < stairPad) return false;
     }
     return true;
   };
@@ -5318,12 +5337,12 @@ function buildStreetOfTheTripodsHeroDressing(propPools) {
   const brazierSmokeGeo = mergeGeometries(brazierSmokeParts, false);
 
   const brazierSpots = [
-    [225.4, 46.8], [227.6, 39.6], // Flanking House of Nikias (cleanly outside open door!)
-    [229.8, 26.2], [231.6, 19.2], // Flanking Euphronios Pottery Studio
-    [233.2,  4.8], [219.2,  7.4], // Flanking Kriton Bakery & Kapeleion Tavern
-    [217.2, 21.8], [221.4, 51.4], // By Lysistrata & Lysikrates Choregic Shrine
-    [235.6, -17.6], [222.8, -15.6], // By Olive Press & Sculptor Atelier
-  ].filter(([x, z]) => isClearOfDoors(x, z, 2.2));
+    [227.6, 48.2], [227.6, 39.2], // Flanking House of Nikias (cleanly clear of G01 camera & new steps!)
+    [229.8, 26.8], [231.6, 18.8], // Flanking Euphronios Pottery Studio
+    [233.2,  5.2], [218.6,  9.4], // Flanking Kriton Bakery & Kapeleion Tavern (clear of West stairs!)
+    [216.6, 19.4], [221.4, 51.4], // By Lysistrata (clear of West stairs!) & Lysikrates Choregic Shrine
+    [235.6, -17.4], [222.2, -13.6], // By Olive Press & Sculptor Atelier (clear of West stairs!)
+  ].filter(([x, z]) => isClearOfDoors(x, z, 2.35));
 
   if (brazierSpots.length) {
     const brIM = new THREE.InstancedMesh(brazierGeo, bronze, brazierSpots.length);
@@ -5351,27 +5370,27 @@ function buildStreetOfTheTripodsHeroDressing(propPools) {
   // Every cluster is tucked beside house walls & STRICTLY >= 2.2m clear of every hero building doorway!
   if (propPools) {
     const shopClusters = [
-      // Choragos House corner & House of Nikias south flank (visible immediately in 01_tripods_street_eye!)
+      // Choragos House corner & House of Nikias flanks (100% clear of G01 camera & Nikias steps!)
       { x: 224.8, z: 59.0, ry: -1.5, kind: 'wine' },
-      { x: 226.0, z: 47.4, ry: -1.4, kind: 'amphora' },
-      { x: 227.6, z: 38.6, ry: -1.4, kind: 'basket' },
+      { x: 227.4, z: 49.0, ry: -1.4, kind: 'amphora' },
+      { x: 227.6, z: 38.4, ry: -1.4, kind: 'basket' },
       // Pottery Studio of Euphronios exterior display cluster
-      { x: 229.8, z: 27.2, ry: -1.4, kind: 'pottery' },
-      { x: 231.5, z: 18.4, ry: -1.4, kind: 'pottery' },
+      { x: 229.8, z: 27.6, ry: -1.4, kind: 'pottery' },
+      { x: 231.5, z: 18.2, ry: -1.4, kind: 'pottery' },
       // Bakery of Kriton exterior flour barrels & bread baskets
-      { x: 233.2, z:  5.4, ry: -1.4, kind: 'bakery' },
-      { x: 234.8, z: -2.8, ry: -1.4, kind: 'bakery' },
-      // Household of Lysistrata (west side)
-      { x: 217.0, z: 29.4, ry:  1.7, kind: 'basket' },
-      { x: 216.8, z: 21.0, ry:  1.7, kind: 'amphora' },
-      // Kapeleion Wine Tavern exterior barrels, stools & wine jugs
-      { x: 218.8, z:  8.4, ry:  1.7, kind: 'wine' },
-      { x: 219.2, z: -0.4, ry:  1.7, kind: 'wine' },
+      { x: 233.2, z:  5.8, ry: -1.4, kind: 'bakery' },
+      { x: 234.8, z: -3.2, ry: -1.4, kind: 'bakery' },
+      // Household of Lysistrata (west side — cleanly outside 2.5m exterior stairs!)
+      { x: 217.0, z: 30.5, ry:  1.7, kind: 'basket' },
+      { x: 216.6, z: 18.6, ry:  1.7, kind: 'amphora' },
+      // Kapeleion Wine Tavern exterior barrels, stools & wine jugs (cleanly outside West stairs!)
+      { x: 218.6, z:  9.8, ry:  1.7, kind: 'wine' },
+      { x: 219.0, z: -2.4, ry:  1.7, kind: 'wine' },
       // Attic Olive-Oil Press & Marble Sculptor Atelier
-      { x: 235.6, z: -16.8, ry: -1.38, kind: 'amphora' },
-      { x: 237.2, z: -25.2, ry: -1.38, kind: 'wine' },
-      { x: 222.6, z: -14.8, ry:  1.74, kind: 'pottery' },
-      { x: 223.2, z: -23.2, ry:  1.74, kind: 'basket' },
+      { x: 235.6, z: -16.4, ry: -1.38, kind: 'amphora' },
+      { x: 237.2, z: -25.4, ry: -1.38, kind: 'wine' },
+      { x: 222.4, z: -13.4, ry:  1.74, kind: 'pottery' },
+      { x: 223.0, z: -25.0, ry:  1.74, kind: 'basket' },
     ];
     for (const cl of shopClusters) {
       if (!isClearOfDoors(cl.x, cl.z, 2.25)) continue;
@@ -5466,23 +5485,25 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
           hVal = scallop * 0.55 + barb * 0.25 + fine * 0.20;
           shade = 0.90 + scallop * 0.08 + barb * 0.04;
         } else {
-          // Ultra-fine silky directional short-hair Mediterranean fur grain (strictly ±5% luminance — ZERO spotted poodle noise!)
-          const strand1 = vNoise(u * 180.0, v * 52.0);
-          const strand2 = vNoise(u * 320.0 + 7.3, v * 96.0 + 3.1);
-          hVal = strand1 * 0.58 + strand2 * 0.42;
-          shade = 0.93 + strand1 * 0.055 + strand2 * 0.035;
+          // Multi-scale tactile Mediterranean goat/sheep/hound coat: directional combed hair locks + subtle clumped wool tuft depth!
+          const tuftMacro = vNoise(u * 34.0, v * 22.0);
+          const lockMid = vNoise(u * 92.0 + tuftMacro * 1.4, v * 32.0 + tuftMacro * 0.9);
+          const strand1 = vNoise(u * 185.0, v * 48.0);
+          const strand2 = vNoise(u * 310.0 + 7.3, v * 88.0 + 3.1);
+          hVal = tuftMacro * 0.30 + lockMid * 0.32 + strand1 * 0.24 + strand2 * 0.14;
+          shade = 0.85 + tuftMacro * 0.065 + lockMid * 0.065 + strand1 * 0.045 + strand2 * 0.025;
         }
         height[y * sz + x] = hVal;
-        const minLum = isFeather ? 214 : 228;
-        const lum = Math.max(minLum, Math.min(253, Math.round(shade * 246)));
+        const minLum = isFeather ? 214 : 206;
+        const lum = Math.max(minLum, Math.min(252, Math.round(shade * 244)));
         const idx = (y * sz + x) * 4;
         colData[idx]     = lum;
-        colData[idx + 1] = Math.max(minLum - 2, Math.round(lum * 0.995));
-        colData[idx + 2] = Math.max(minLum - 4, Math.round(lum * 0.988));
+        colData[idx + 1] = Math.max(minLum - 3, Math.round(lum * 0.986));
+        colData[idx + 2] = Math.max(minLum - 6, Math.round(lum * 0.964));
         colData[idx + 3] = 255;
       }
     }
-    const strength = isFeather ? 1.25 : 0.85;
+    const strength = isFeather ? 1.25 : 1.65;
     for (let y = 0; y < sz; y++) {
       const ym = (y - 1 + sz) & (sz - 1);
       const yp = (y + 1) & (sz - 1);
@@ -5522,8 +5543,8 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
       vertexColors: true,
       map: tex.map,
       normalMap: tex.normalMap,
-      normalScale: new THREE.Vector2(isBird ? 0.34 : 0.20, isBird ? 0.34 : 0.20),
-      roughness: isBird ? 0.84 : 0.86,
+      normalScale: new THREE.Vector2(isBird ? 0.36 : 0.44, isBird ? 0.36 : 0.44),
+      roughness: isBird ? 0.85 : 0.92,
       metalness: 0.0,
     });
     mat.name = isBird ? 'animals-shared-feather-pbr-tsl' : 'animals-shared-fur-pbr-tsl';
@@ -5537,14 +5558,24 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
     const headBobY = sin(time.mul(isBird ? 4.4 : 1.9).add(phase.mul(1.8))).mul(isBird ? 0.016 : 0.018).mul(frontMask);
     mat.positionNode = positionLocal.add(vec3(float(0.0), breathY.add(headBobY), float(0.0)));
 
-    const coatNoise = mx_noise_float(gp.mul(isBird ? 56.0 : 34.0)).mul(0.5).add(0.5);
-    mat.roughnessNode = clamp(float(isBird ? 0.83 : 0.89).add(coatNoise.sub(0.5).mul(0.14)), 0.66, 0.97);
+    // Tactile organic fur/wool clump breakup + subtle dapple/underbelly AO (kills smooth plastic sheen on G11 goats/sheep!)
+    const coatNoise = mx_noise_float(gp.mul(isBird ? 56.0 : 28.0)).mul(0.5).add(0.5);
+    const dappleNoise = mx_noise_float(gp.mul(isBird ? 18.0 : 7.5).add(vec3(phase, float(0.0), phase.mul(0.7)))).mul(0.5).add(0.5);
+    const bellyShade = smoothstep(0.08, isBird ? 0.22 : 0.56, gp.y);
+    mat.roughnessNode = clamp(float(isBird ? 0.84 : 0.92).add(coatNoise.sub(0.5).mul(0.14)).add(dappleNoise.sub(0.5).mul(0.08)), 0.74, 0.98);
+    mat.aoNode = clamp(
+      mix(float(isBird ? 0.78 : 0.68), float(1.0), bellyShade)
+        .mul(float(0.84).add(coatNoise.mul(0.16)))
+        .mul(float(0.86).add(dappleNoise.mul(0.14))),
+      0.56,
+      1.0,
+    );
 
     const wn = normalize(normalWorldGeometry);
     const viewDir = normalize(cameraPosition.sub(wp));
-    const fresnel = pow(clamp(float(1.0).sub(abs(dot(wn, viewDir))), 0.0, 1.0), float(3.2));
+    const fresnel = pow(clamp(float(1.0).sub(abs(dot(wn, viewDir))), 0.0, 1.0), float(3.4));
     const sunUp = clamp(dot(wn, SKY_UNIFORMS.sunDir).mul(0.5).add(0.5), 0.15, 1.0);
-    mat.emissiveNode = vec3(0.12, 0.10, 0.075).mul(SKY_UNIFORMS.sunColor).mul(fresnel).mul(sunUp).mul(groundPin).mul(0.18);
+    mat.emissiveNode = vec3(0.11, 0.09, 0.068).mul(SKY_UNIFORMS.sunColor).mul(fresnel).mul(sunUp).mul(groundPin).mul(0.13);
     return mat;
   };
 
@@ -5704,53 +5735,53 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
     ],
   );
 
-  // --- 6. Mediterranean Goats (ZERO Melite citizen overlap!) ---
+  // --- 6. Mediterranean Goats (warm dappled cream-ochre, chestnut-piebald & dark Attic mountain coats — ZERO plastic white!) ---
   spawnAnimalSpecies(
     { id: 'goat_standing', isBird: false, castShadow: false },
     [
-      { x: -294.2, z: -381.8, yaw:  1.15, sc: 0.96, tint: 0xffffff },
-      { x: -523.5, z: -131.5, yaw: -0.95, sc: 0.96, tint: 0xf4e8d8 }, // 06 Melite rocky grass verge
-      { x: -531.5, z: -121.2, yaw:  1.65, sc: 0.94, tint: 0xe6d4be },
-      { x: -700.5, z: -803.8, yaw:  0.55, sc: 0.98, tint: 0xffffff },
-      { x: -620.5, z:  -44.0, yaw:  1.25, sc: 1.00, tint: 0xffffff },
-      { x: -612.0, z:  -48.5, yaw: -2.10, sc: 0.96, tint: 0xe2ceb8 },
-      { x: -292.0, z: -124.0, yaw:  0.75, sc: 0.98, tint: 0xffffff },
-      { x:  326.0, z:  248.5, yaw: -0.85, sc: 0.98, tint: 0xf4e8da },
-      { x:   28.5, z:  168.0, yaw:  1.45, sc: 0.96, tint: 0xffffff },
+      { x: -294.2, z: -381.8, yaw:  1.15, sc: 0.96, tint: 0xcab090 },
+      { x: -523.5, z: -131.5, yaw: -0.95, sc: 0.96, tint: 0xb9946e }, // 06 Melite rocky grass verge (chestnut-fawn)
+      { x: -531.5, z: -121.2, yaw:  1.65, sc: 0.94, tint: 0x8f7256 }, // dark-horned Attic mountain goat
+      { x: -700.5, z: -803.8, yaw:  0.55, sc: 0.98, tint: 0xd2bc9c },
+      { x: -620.5, z:  -44.0, yaw:  1.25, sc: 1.00, tint: 0xa6825e },
+      { x: -612.0, z:  -48.5, yaw: -2.10, sc: 0.96, tint: 0xc8ae8c },
+      { x: -292.0, z: -124.0, yaw:  0.75, sc: 0.98, tint: 0x8c7058 },
+      { x:  326.0, z:  248.5, yaw: -0.85, sc: 0.98, tint: 0xb28a64 }, // G11 Ilissos Rotunda foreground (warm chestnut-piebald!)
+      { x:   28.5, z:  168.0, yaw:  1.45, sc: 0.96, tint: 0xd4be9e },
     ],
   );
   spawnAnimalSpecies(
     { id: 'goat_grazing', isBird: false, castShadow: false },
     [
-      { x: -525.0, z: -130.6, yaw:  2.25, sc: 0.95, tint: 0xffffff },
-      { x: -702.0, z: -802.5, yaw: -0.85, sc: 0.98, tint: 0xf2e4d4 },
-      { x: -624.0, z:  -45.2, yaw: -1.15, sc: 1.00, tint: 0xffffff },
-      { x: -616.5, z:  -47.8, yaw:  0.45, sc: 0.96, tint: 0xf0e2d0 },
-      { x: -608.8, z:  -51.0, yaw:  2.55, sc: 0.98, tint: 0xe8d6c0 },
-      { x: -286.5, z: -126.5, yaw: -1.80, sc: 0.96, tint: 0xffffff },
-      { x: -281.0, z: -121.0, yaw:  0.95, sc: 0.95, tint: 0xf2e4d4 },
-      { x:  322.5, z:  252.0, yaw:  1.15, sc: 0.98, tint: 0xffffff },
-      { x:  331.0, z:  244.5, yaw: -2.05, sc: 0.96, tint: 0xe6d6c2 },
-      { x:   24.2, z:  171.5, yaw: -0.65, sc: 0.95, tint: 0xffffff },
-      { x:   31.5, z:  165.2, yaw:  2.15, sc: 0.94, tint: 0xf0e2d0 },
+      { x: -525.0, z: -130.6, yaw:  2.25, sc: 0.95, tint: 0xd6c09e },
+      { x: -702.0, z: -802.5, yaw: -0.85, sc: 0.98, tint: 0xb48e6a },
+      { x: -624.0, z:  -45.2, yaw: -1.15, sc: 1.00, tint: 0x94765a },
+      { x: -616.5, z:  -47.8, yaw:  0.45, sc: 0.96, tint: 0xd0b896 },
+      { x: -608.8, z:  -51.0, yaw:  2.55, sc: 0.98, tint: 0xab8662 },
+      { x: -286.5, z: -126.5, yaw: -1.80, sc: 0.96, tint: 0xcab292 },
+      { x: -281.0, z: -121.0, yaw:  0.95, sc: 0.95, tint: 0x8b6e56 },
+      { x:  322.5, z:  252.0, yaw:  1.15, sc: 0.98, tint: 0xd4be9c }, // G11 Ilissos foreground (dappled cream-ochre!)
+      { x:  331.0, z:  244.5, yaw: -2.05, sc: 0.96, tint: 0x7e644c }, // G11 Ilissos foreground (dark Attic mountain goat!)
+      { x:   24.2, z:  171.5, yaw: -0.65, sc: 0.95, tint: 0xbe9a74 },
+      { x:   31.5, z:  165.2, yaw:  2.15, sc: 0.94, tint: 0xd8c4a6 },
     ],
   );
 
-  // --- 7. Woolly Attic Grazing Sheep Herds ---
+  // --- 7. Woolly Attic Grazing Sheep Herds (unbleached lanolin cream, warm ochre-fleece & dappled dun — clear of Rotunda steps!) ---
   spawnAnimalSpecies(
     { id: 'sheep_grazing', isBird: false, castShadow: false },
     [
-      { x: -698.2, z: -805.6, yaw:  0.65, sc: 0.98, tint: 0xffffff },
-      { x: -695.8, z: -806.4, yaw: -1.25, sc: 0.96, tint: 0xf6f0e6 },
-      { x: -628.0, z:  -48.0, yaw:  0.85, sc: 1.00, tint: 0xffffff },
-      { x: -622.5, z:  -52.5, yaw: -1.95, sc: 0.96, tint: 0xf5eee4 },
-      { x: -614.0, z:  -54.0, yaw:  1.35, sc: 0.98, tint: 0xffffff },
-      { x: -296.5, z: -129.0, yaw: -0.75, sc: 0.96, tint: 0xf8f2e8 },
-      { x: -290.0, z: -132.5, yaw:  2.35, sc: 0.95, tint: 0xffffff },
-      { x:  328.5, z:  255.0, yaw: -1.45, sc: 0.98, tint: 0xffffff },
-      { x:  334.0, z:  250.5, yaw:  0.95, sc: 0.96, tint: 0xf4ece2 },
-      { x:  338.5, z:  256.5, yaw:  2.65, sc: 0.95, tint: 0xffffff },
-      { x:   21.5, z:  167.0, yaw:  1.15, sc: 0.95, tint: 0xf6f0e6 },
+      { x: -698.2, z: -805.6, yaw:  0.65, sc: 0.98, tint: 0xdfd0b6 },
+      { x: -695.8, z: -806.4, yaw: -1.25, sc: 0.96, tint: 0xd0bc9e },
+      { x: -628.0, z:  -48.0, yaw:  0.85, sc: 1.00, tint: 0xdac9ae },
+      { x: -622.5, z:  -52.5, yaw: -1.95, sc: 0.96, tint: 0xc4ae8e },
+      { x: -614.0, z:  -54.0, yaw:  1.35, sc: 0.98, tint: 0xe2d4bc },
+      { x: -296.5, z: -129.0, yaw: -0.75, sc: 0.96, tint: 0xd5c2a4 },
+      { x: -290.0, z: -132.5, yaw:  2.35, sc: 0.95, tint: 0xc2ab8c },
+      { x:  327.0, z:  253.2, yaw: -1.45, sc: 0.98, tint: 0xd8c6a8 }, // G11 Ilissos plaza (R=17.5m, clear of new Rotunda steps!)
+      { x:  334.2, z:  249.6, yaw:  0.95, sc: 0.96, tint: 0xc4ae8c }, // G11 Ilissos plaza (warm ochre-dun fleece, R=16.5m!)
+      { x:  337.2, z:  247.4, yaw:  2.65, sc: 0.95, tint: 0xb09676 }, // G11 Ilissos plaza (shifted cleanly off Rotunda steps, R=17.8m!)
+      { x:   21.5, z:  167.0, yaw:  1.15, sc: 0.95, tint: 0xdccbb0 },
     ],
   );
 
@@ -7026,17 +7057,20 @@ function buildCitywideDistrictStreetDressing(propPools) {
     return im;
   };
 
-  // 1. Shaded Linen Street Stalls / Sun-Awnings (frame + draped catenary woven canopy)
+  // 1. Shaded Linen Street Stalls / Sun-Awnings (grounded 4-post timber stall rooted -0.85m on slopes + solid counter & draped canopy!)
   const stallFrameGeo = mergeGeometries([
-    nonIdx(new THREE.CylinderGeometry(0.055, 0.068, 2.95, 6).translate(-1.55, 1.32, -1.05)),
-    nonIdx(new THREE.CylinderGeometry(0.055, 0.068, 2.95, 6).translate( 1.55, 1.32, -1.05)),
-    nonIdx(new THREE.CylinderGeometry(0.055, 0.068, 2.55, 6).translate(-1.55, 1.12,  1.05)),
-    nonIdx(new THREE.CylinderGeometry(0.055, 0.068, 2.55, 6).translate( 1.55, 1.12,  1.05)),
-    boxG(3.30, 0.08, 0.08, 0, 2.68, -1.05),
-    boxG(3.30, 0.08, 0.08, 0, 2.28,  1.05),
-    boxG(2.65, 0.10, 0.92, 0, 0.86,  0.22),
-    boxG(0.11, 0.84, 0.82, -1.16, 0.42, 0.22),
-    boxG(0.11, 0.84, 0.82,  1.16, 0.42, 0.22),
+    nonIdx(new THREE.CylinderGeometry(0.060, 0.075, 3.65, 8).translate(-1.55, 0.98, -1.05)),
+    nonIdx(new THREE.CylinderGeometry(0.060, 0.075, 3.65, 8).translate( 1.55, 0.98, -1.05)),
+    nonIdx(new THREE.CylinderGeometry(0.060, 0.075, 3.25, 8).translate(-1.55, 0.78,  1.05)),
+    nonIdx(new THREE.CylinderGeometry(0.060, 0.075, 3.25, 8).translate( 1.55, 0.78,  1.05)),
+    boxG(3.30, 0.09, 0.09, 0, 2.68, -1.05),
+    boxG(3.30, 0.09, 0.09, 0, 2.28,  1.05),
+    boxG(0.08, 0.08, 2.24, -1.55, 2.48, 0.0, 0.19),
+    boxG(0.08, 0.08, 2.24,  1.55, 2.48, 0.0, 0.19),
+    boxG(2.75, 0.10, 0.96, 0, 0.86,  0.22),
+    boxG(2.58, 0.78, 0.09, 0, 0.44,  0.64),
+    boxG(0.12, 1.40, 0.84, -1.18, 0.14, 0.22),
+    boxG(0.12, 1.40, 0.84,  1.18, 0.14, 0.22),
   ], false);
   const stallCanopyGeo = buildDrapedCanopyGeo(3.65, 2.55, 2.74, 2.32);
   const districtStalls = [
@@ -7047,9 +7081,9 @@ function buildCitywideDistrictStreetDressing(propPools) {
     { x: -299.2, z: -380.8, ry:  0.65, sc: 0.96, tint: 0xd8cab2 },
     // 08 Classical Agora Market foreground flank
     { x: -343.5, z: -432.0, ry:  0.48, sc: 0.98, tint: 0x9b5446 },
-    // 06 Melite Hillside neighborhood stalls
+    // 06 Melite Hillside neighborhood stalls (shifted cleanly OFF G03 lane center & house stairs!)
     { x: -528.8, z: -127.5, ry: -0.78, sc: 0.92, tint: 0xd4c5aa },
-    { x: -543.5, z: -111.5, ry: -0.65, sc: 0.92, tint: 0xc09b62 },
+    { x: -552.5, z: -123.5, ry: -0.72, sc: 0.90, tint: 0xc09b62 },
     // 05 Kydathenaion residential street awnings (framed cleanly down-street!)
     { x:  139.0, z: -236.0, ry:  2.35, sc: 0.92, tint: 0xdacbb2 },
     { x:  203.0, z: -286.5, ry: -1.15, sc: 0.92, tint: 0xa45c4c },

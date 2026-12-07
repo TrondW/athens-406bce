@@ -251,6 +251,7 @@ function createAtticaTerrainMaterial() {
 
   // Near-field (< 25m POM, < 92m fEye) photographic soil/pebble relief on `stony_dirt_path` (0.66 repeats/m)
   // + 2nd high-frequency `2.35/m` crusty dirt/grit micro-normal octave (0 extra bindings! extends out to 165m for 06/08/10/11/12!)
+  const fCloseGrit = float(1.0).sub(smoothstep(float(4.0), float(28.0), dist));
   const fMicroDirt = float(1.0).sub(smoothstep(float(48.0), float(165.0), dist));
   const uvEyeRaw = vec2(wp.x.mul(0.88).add(wp.z.mul(0.47)), wp.z.mul(0.88).sub(wp.x.mul(0.47))).mul(0.66);
   const uvEyeStone = applyHorizontalPomUv(groundRockPbr, uvEyeRaw, positionWorld, cameraPosition, 0.028);
@@ -259,19 +260,19 @@ function createAtticaTerrainMaterial() {
   const eyeStoneTn = texture(groundRockPbr.normalMap, uvEyeStone).xy.mul(2.0).sub(1.0);
   const uvMicroDirt = vec2(wp.x.mul(0.74).sub(wp.z.mul(0.67)), wp.x.mul(0.67).add(wp.z.mul(0.74))).mul(2.35);
   const microDirtTn = texture(groundRockPbr.normalMap, uvMicroDirt).xy.mul(2.0).sub(1.0);
-  const microDirtAo = clamp(texture(groundRockPbr.armMap, uvMicroDirt).r, 0.30, 1.0);
-  const eyeStoneDet = pow(clamp(eyeStoneDiff.div(vec3(0.082, 0.050, 0.028)), 0.22, 2.35), vec3(1.42));
-  const eyeStoneAo = clamp(eyeStoneArm.r.mul(mix(float(1.0), microDirtAo, fMicroDirt.mul(0.55))), 0.18, 1.0);
+  const microDirtAo = clamp(texture(groundRockPbr.armMap, uvMicroDirt).r, 0.28, 1.0);
+  const eyeStoneDet = pow(clamp(eyeStoneDiff.div(vec3(0.082, 0.050, 0.028)), 0.22, 2.35), vec3(1.44));
+  const eyeStoneAo = clamp(eyeStoneArm.r.mul(mix(float(1.0), microDirtAo, fMicroDirt.mul(0.60))), 0.16, 1.0);
   const eyeNormDelta = vec3(
     eyeStoneTn.x.mul(0.88).sub(eyeStoneTn.y.mul(0.47)),
     float(0.0),
     eyeStoneTn.x.mul(0.47).add(eyeStoneTn.y.mul(0.88))
-  ).mul(1.88).add(
+  ).mul(1.94).add(
     vec3(
       microDirtTn.x.mul(0.74).add(microDirtTn.y.mul(0.67)),
       float(0.0),
       microDirtTn.y.mul(0.74).sub(microDirtTn.x.mul(0.67))
-    ).mul(1.25).mul(fMicroDirt)
+    ).mul(float(1.28).add(fCloseGrit.mul(0.44))).mul(fMicroDirt)
   );
   const eyePebblePatch = smoothstep(0.24, 0.76, sin(wp.x.mul(0.74).add(nMid.mul(3.4))).mul(cos(wp.z.mul(0.68).sub(nCloud35.mul(2.9)))).mul(0.5).add(0.5));
   const eyeGravelWeight = heightBlendWeight(eyeStoneAo, gravelHeight, eyePebblePatch.mul(0.72), 0.13);
@@ -530,9 +531,12 @@ function createAtticaTerrainMaterial() {
   const vergeDirtPatch = smoothstep(0.24, 0.72, eyePebblePatch.mul(0.52).add(nMid.mul(0.48)));
   const vergeTerraPatch = smoothstep(0.52, 0.82, nMacro.mul(0.55).add(float(1.0).sub(nMid).mul(0.45)));
   const residentialVergeBase = mix(color(0x7d684c), color(0xa99270), smoothstep(0.20, 0.78, smoothOrganicA.mul(0.50).add(nMacro.mul(0.50))))
-    .mul(mix(earthDetail, gravelDetail, clamp(eyeGravelWeight.add(0.22), 0.0, 1.0)))
-    .mul(mix(float(0.46), float(1.18), groundPbrAo));
-  let residentialVergeCol = mix(residentialVergeBase, eyePhotoEarth.mul(mix(float(0.56), float(1.18), groundPbrAo)), fEye.mul(0.78));
+    .mul(mix(earthDetail, gravelDetail, clamp(eyeGravelWeight.add(0.26), 0.0, 1.0)))
+    .mul(mix(float(0.42), float(1.18), groundPbrAo));
+  let residentialVergeCol = mix(residentialVergeBase, eyePhotoEarth.mul(mix(float(0.54), float(1.18), groundPbrAo)), fEye.mul(0.80));
+  // Subtle close-range crushed limestone & mineral pebble grain breaking flat bare earth around hillside stairs (G03/G04/G08/G10!)
+  const gritSpeck = sin(wp.x.mul(18.5).add(nMid.mul(6.0))).mul(cos(wp.z.mul(17.3).sub(nMacro.mul(5.2)))).mul(0.5).add(0.5);
+  residentialVergeCol = residentialVergeCol.mul(mix(float(1.0), float(0.92).add(gritSpeck.mul(0.16)), fCloseGrit));
   residentialVergeCol = mix(residentialVergeCol, color(0x6e563c).mul(eyeStoneDet).mul(mix(float(0.42), float(1.14), eyeStoneAo)), vergeDirtPatch.mul(fEye).mul(0.58));
   residentialVergeCol = mix(residentialVergeCol, color(0x885738).mul(earthDetail), vergeTerraPatch.mul(0.36));
   residentialVergeCol = mix(residentialVergeCol, residentialVergeCol.mul(vec3(0.58, 0.52, 0.44)), cartRut.mul(0.68));

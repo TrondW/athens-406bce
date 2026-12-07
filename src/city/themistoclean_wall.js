@@ -376,16 +376,28 @@ function createWallMudbrickMaterial() {
 
   // Visible weathered seasoned-cedar horizontal timber lacing courses (`emplekton` bracing)
   col = mix(col, color(0x6b4b32), tieCourse.mul(0.68));
-  // Natural rainwater weathering streaks descending from beneath overhanging merlons & parapet cornice
+
+  // Round 51: Authentic stone-socle-to-mudbrick weathering transition right above the water-table stringcourse!
+  //   - Thin crushed-limestone leveling mortar seam directly on top of stone socle (vAlongH -> 0)
+  //   - Organic wavy capillary-damp & rain-splash erosion band exposing darker weathered mudbrick joints
+  const baseWave = nDetail.mul(0.14).add(streak.mul(0.10));
+  const baseSplash = float(1.0).sub(smoothstep(float(0.0), float(0.28).add(baseWave), vAlongH));
+  const beddingSeam = float(1.0).sub(smoothstep(float(0.0), float(0.055), vAlongH));
+  const dampMudbrick = mix(color(0x6e5138), adobeBody.mul(vec3(0.76, 0.72, 0.66)), float(0.55));
+  col = mix(col, dampMudbrick, baseSplash.mul(0.64));
+  col = mix(col, color(0xa6987e), beddingSeam.mul(0.72));
+
+  // Natural rainwater weathering streaks & crisp under-cornice overhang shadow descending from battlements
   const topDripZone = smoothstep(0.60, 1.65, vAlongH);
+  const topOverhangShadow = smoothstep(1.62, 2.22, vAlongH);
   const rainDrip = smoothstep(0.34, 0.78, streak.mul(0.58).add(fineStreak.mul(0.42)));
-  col = col.mul(float(1.0).sub(topDripZone.mul(rainDrip).mul(0.24)));
+  col = col.mul(float(1.0).sub(topDripZone.mul(rainDrip).mul(0.26)).sub(topOverhangShadow.mul(0.22)));
   col = col.mul(float(0.84).add(rainDrip.mul(0.16))).mul(float(0.76).add(base.ao.mul(0.28)));
 
-  const nPertW = perturbWorldNormal(nW, base.normalDelta, 1.28);
+  const nPertW = perturbWorldNormal(nW, base.normalDelta, 1.32);
   mat.colorNode = col;
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
-  mat.roughnessNode = clamp(base.rough.add(0.10), 0.78, 0.97);
+  mat.roughnessNode = clamp(base.rough.add(0.10).add(baseSplash.mul(0.05)), 0.78, 0.98);
   return mat;
 }
 
@@ -583,7 +595,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
   const group = new THREE.Group();
   group.name = name;
 
-  const { socleMat, mudbrickMat, porosMat, roofMat, timberMat, bronzeMat, darkSlitMat, bannerMat, flameMat } = sharedMats;
+  const { socleMat, mudbrickMat, porosMat, roofMat, timberMat, bronzeMat, darkSlitMat, bannerMat, flameMat, thresholdMat } = sharedMats;
 
   const isLongWall = name.startsWith('long-wall-');
   const socleGeos = [];
@@ -594,10 +606,10 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
   const gateSpecs = [];
 
   const socleH = 3.75;         // Bold 3.75m battered coursed limestone ashlar socle (~44% of wall height!)
-  const stringH = 0.42;        // Prominent projecting stone water-table stringcourse casting a crisp horizontal shadow band
-  const corniceH = 0.38;       // Deep overhanging stone parapet drip cornice under battlements
+  const stringH = 0.44;        // Prominent projecting stone water-table stringcourse casting a crisp horizontal shadow band
+  const corniceH = 0.42;       // Deep overhanging stone parapet drip cornice under battlements
   const breastH = 0.88;        // Continuous mudbrick/stucco breastwork wall
-  const merlonH = 1.42;        // Bold stepped Classical battlements (epalxeis)
+  const merlonH = 1.48;        // Bold stepped Classical battlements (epalxeis) with crisp shadow relief
   const yStringBot = socleH;
   const yStringTop = socleH + stringH;
   const yRampartTop = yStringTop + (wallH - 0.95);
@@ -702,15 +714,16 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       includeTop: true,
     });
 
-    // 4. Deep overhanging stone parapet drip-course / cornice under the battlements
+    // 4. Deep overhanging stone parapet drip-course / cornice under the battlements (with underside soffit for crisp shadow!)
     pushContinuousRibbon(socleGeos, stations, nx, nz, {
-      y0Offset: yRampartTop - 0.06,
+      y0Offset: yRampartTop - 0.08,
       y1Offset: yCorniceTop,
-      halfBotOut: halfT + 0.16,
+      halfBotOut: halfT + 0.18,
       halfBotIn: halfT + 0.04,
-      halfTopOut: halfT + 0.36,
-      halfTopIn: halfT + 0.08,
+      halfTopOut: halfT + 0.46,
+      halfTopIn: halfT + 0.10,
       includeTop: true,
+      includeBottom: true,
     });
 
     // 5. Continuous parapet walkway (parodos) breastwork + stepped merlons (epalxeis) + continuous terracotta saddle coping
@@ -767,12 +780,12 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
         const mz = p0[1] + tz * md + nz * bCenterN;
 
         // Merlon body (extends slightly into breastwork so sloped walls have zero gaps)
-        rampartGeos.push(makeSlopedWallBox(merlonW, merlonH + 0.24, 0.72, mx, yMid + yBreastTop + merlonH * 0.5 - 0.08, mz, slopePitch));
+        rampartGeos.push(makeSlopedWallBox(merlonW, merlonH + 0.24, 0.74, mx, yMid + yBreastTop + merlonH * 0.5 - 0.08, mz, slopePitch));
 
-        // Three-tier pitched terracotta saddle coping tiles crowning each merlon (sheds rain off mudbrick!)
-        copingGeos.push(makeSlopedWallBox(merlonW + 0.24, 0.14, 1.02, mx, yMid + yBreastTop + merlonH + 0.06, mz, slopePitch));
-        copingGeos.push(makeSlopedWallBox(merlonW + 0.18, 0.12, 0.68, mx, yMid + yBreastTop + merlonH + 0.18, mz, slopePitch));
-        copingGeos.push(makeSlopedWallBox(merlonW + 0.14, 0.11, 0.32, mx, yMid + yBreastTop + merlonH + 0.28, mz, slopePitch));
+        // Three-tier pitched terracotta saddle coping tiles with bold overhang crowning each merlon (crisp battlement shadow!)
+        copingGeos.push(makeSlopedWallBox(merlonW + 0.30, 0.15, 1.12, mx, yMid + yBreastTop + merlonH + 0.06, mz, slopePitch));
+        copingGeos.push(makeSlopedWallBox(merlonW + 0.22, 0.13, 0.74, mx, yMid + yBreastTop + merlonH + 0.19, mz, slopePitch));
+        copingGeos.push(makeSlopedWallBox(merlonW + 0.16, 0.11, 0.34, mx, yMid + yBreastTop + merlonH + 0.30, mz, slopePitch));
       }
 
       // Round 46 [crop_16 / 21 V8]: Authentic spaced battered fieldstone socle counterforts (every 26m along lower stone base ONLY!)
@@ -955,8 +968,11 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
   }
 
   // Monumental Double-Tower Gatehouses (Dipylon, Sacred Gate, Piraeus Gate, etc.)
-  // with projecting corner quoins, crenellated gallery parapets, archer slits & tall fluttering royal-blue & gold Athena Owl banners!
+  // with deep sloped-terrain plinths, dressed Pentelic stone threshold paving slabs, sunk bronze
+  // gate-pivot sockets (`strophinges`), carved stone wheel-guard bollards (`proboloi`),
+  // projecting corner quoins, crenellated gallery parapets & crisp battlement shadow corbels!
   const bannerGeo = buildBannerGeo(2.55, 7.6);
+  const gateAudit = [];
   for (const gs of gateSpecs) {
     const g = new THREE.Group();
     g.name = `gate-${gs.gate.id}`;
@@ -964,40 +980,72 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     g.position.set(gs.x, y, gs.z);
     g.rotation.y = gs.rotY;
 
+    const cosR = Math.cos(gs.rotY);
+    const sinR = Math.sin(gs.rotY);
+    const toWorldXZ = (lx, lz) => [gs.x + lx * cosR + lz * sinR, gs.z - lx * sinR + lz * cosR];
+    const relGroundAt = (lx, lz) => {
+      const [wx, wz] = toWorldXZ(lx, lz);
+      return heightAt(wx, wz) - y;
+    };
+
     const gw = gs.gate.width;
     const isMajor = !!gs.gate.major;
     const tw = isMajor ? 8.2 : 6.2;
     const td = isMajor ? 9.6 : 7.5;
     const th = isMajor ? 15.0 : 12.2;
+    let worstCornerGap = 0;
 
-    // Flanking twin stone gate towers with 2-tier stepped stone plinths, ashlar courses, quoins & archer galleries
+    // Flanking twin stone gate towers with per-corner terrain-seated 2-tier stepped stone plinths, ashlar courses & quoins
     for (const side of [-1, 1]) {
       const tx = side * (gw * 0.5 + tw * 0.45);
-      // 2-tier stepped ashlar stone plinth base grounding tower cleanly into sloped terrain
-      const plinthLower = new THREE.Mesh(new THREE.BoxGeometry(tw + 1.45, 5.2, td + 1.45), socleMat);
-      plinthLower.position.set(tx, -1.6, 0);
+      // Sample ALL 4 outer plinth corners + tower center to guarantee ZERO floating corners & ZERO buried plinths on sloped hills!
+      const pHalfW = tw * 0.5 + 0.82;
+      const pHalfD = td * 0.5 + 0.82;
+      let minCornerRel = relGroundAt(tx, 0);
+      let maxCornerRel = minCornerRel;
+      for (const sx of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          const hRel = relGroundAt(tx + sx * pHalfW, sz * pHalfD);
+          if (hRel < minCornerRel) minCornerRel = hRel;
+          if (hRel > maxCornerRel) maxCornerRel = hRel;
+        }
+      }
+      const lowerBot = Math.min(-3.8, minCornerRel - 2.6);
+      const lowerTop = Math.max(1.08, maxCornerRel + 0.42);
+      const lowerH = lowerTop - lowerBot;
+      const upperH = 1.48;
+      const upperTop = lowerTop + upperH;
+      if (lowerBot > minCornerRel) worstCornerGap = Math.max(worstCornerGap, lowerBot - minCornerRel);
+
+      // 2-tier stepped ashlar stone plinth base seating tower deeply into sloped terrain (0 floating corners!)
+      const plinthLower = new THREE.Mesh(new THREE.BoxGeometry(tw + 1.62, lowerH, td + 1.62), socleMat);
+      plinthLower.position.set(tx, (lowerBot + lowerTop) * 0.5, 0);
       plinthLower.receiveShadow = true;
       g.add(plinthLower);
 
-      const plinthUpper = new THREE.Mesh(new THREE.BoxGeometry(tw + 0.78, 1.55, td + 0.78), socleMat);
-      plinthUpper.position.set(tx, 1.45, 0);
+      const plinthUpper = new THREE.Mesh(new THREE.BoxGeometry(tw + 0.84, upperH, td + 0.84), socleMat);
+      plinthUpper.position.set(tx, lowerTop + upperH * 0.5, 0);
       plinthUpper.castShadow = true;
       plinthUpper.receiveShadow = true;
       g.add(plinthUpper);
 
-      const plinthCap = new THREE.Mesh(new THREE.BoxGeometry(tw + 0.94, 0.24, td + 0.94), porosMat);
-      plinthCap.position.set(tx, 2.28, 0);
+      const plinthCap = new THREE.Mesh(new THREE.BoxGeometry(tw + 1.02, 0.26, td + 1.02), porosMat);
+      plinthCap.position.set(tx, upperTop + 0.10, 0);
+      plinthCap.castShadow = true;
       g.add(plinthCap);
 
-      // Main dressed ashlar tower shaft
-      const tower = new THREE.Mesh(new THREE.BoxGeometry(tw, th + 2.5, td), porosMat);
-      tower.position.set(tx, th * 0.5 - 1.25, 0);
+      // Main dressed ashlar tower shaft extending cleanly down into foundation plinth
+      const towerBot = Math.min(-2.5, lowerBot + 0.5);
+      const towerH = th - towerBot;
+      const tower = new THREE.Mesh(new THREE.BoxGeometry(tw, towerH, td), porosMat);
+      tower.position.set(tx, towerBot + towerH * 0.5, 0);
       tower.castShadow = true;
       tower.receiveShadow = true;
       g.add(tower);
 
-      // Projecting alternating long/short stone corner quoins + stringcourses
-      addTowerQuoins(g, socleMat, tw, th, td, tx, 0, 0);
+      // Projecting alternating long/short stone corner quoins + stringcourses (clamped to exact tower roof height `th`)
+      const quoinBase = Math.max(0, lowerTop - 0.25);
+      addTowerQuoins(g, socleMat, tw, th - quoinBase, td, tx, quoinBase, 0);
 
       // Recessed 3D wooden shuttered tower windows (stone lintel & sill, cedar casing, paired open wooden shutters & bronze straps!)
       for (const fz of [-1, 1]) {
@@ -1093,57 +1141,79 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     lintel.receiveShadow = true;
     g.add(lintel);
 
-    // Deeply recessed arched gate portal with 3D radiating stone voussoir arch, keystone & shadowed barrel-vault soffit
+    // Deeply recessed Classical trabeated gate portal: flat shadowed soffit, drafted horizontal ashlar flat-arch
+    // lintel course (ZERO crooked diagonal blocks jutting below the soffit in G12!) & stepped stone impost corbels!
     const vaultSoffit = new THREE.Mesh(new THREE.BoxGeometry(gw + 0.2, 0.42, 6.2), darkSlitMat);
     vaultSoffit.position.set(0, 6.68, 0);
     g.add(vaultSoffit);
     for (const fz of [-1, 1]) {
-      // Deeply recessed dark portal shadow frame
-      const archShadow = new THREE.Mesh(new THREE.BoxGeometry(gw + 0.4, 0.65, 0.38), darkSlitMat);
-      archShadow.position.set(0, 6.76, fz * 3.16);
+      // Deeply recessed dark portal shadow frame cleanly tucked behind lintel face
+      const archShadow = new THREE.Mesh(new THREE.BoxGeometry(gw + 0.2, 0.48, 0.34), darkSlitMat);
+      archShadow.position.set(0, 6.82, fz * 3.12);
       g.add(archShadow);
-      // 3D segmented stone voussoir arch ring (7 radiating dressed ashlar arch stones!)
-      const archR = gw * 0.52;
-      const archCenterY = 5.45;
-      const nVoussoirs = 7;
-      for (let v = 0; v < nVoussoirs; v++) {
-        const ang = Math.PI * (0.14 + (v / (nVoussoirs - 1)) * 0.72);
-        const vx = Math.cos(ang) * archR;
-        const vy = archCenterY + Math.sin(ang) * (archR * 0.42);
-        const isKey = v === Math.floor(nVoussoirs / 2);
-        const vw = isKey ? 0.96 : 0.82;
-        const vh = isKey ? 1.05 : 0.78;
-        const vd = isKey ? 0.68 : 0.54;
-        const vStone = new THREE.Mesh(new THREE.BoxGeometry(vw, vh, vd), socleMat);
-        vStone.position.set(vx, vy, fz * (isKey ? 3.48 : 3.38));
-        vStone.rotation.z = ang - Math.PI * 0.5;
-        vStone.castShadow = true;
-        g.add(vStone);
+      // Crisp Classical Greek horizontal drafted flat-arch ashlar lintel blocks seated FLUSH at soffit y = 6.72..7.58m!
+      const nBlocks = 7;
+      const spanW = gw + 0.4;
+      const blkW = spanW / nBlocks;
+      for (let v = 0; v < nBlocks; v++) {
+        const isKey = v === Math.floor(nBlocks / 2);
+        const bx = -spanW * 0.5 + (v + 0.5) * blkW;
+        const bh = isKey ? 1.02 : 0.84;
+        const bd = isKey ? 0.56 : 0.44;
+        // Seat bottom strictly at y = 6.72m (flush with lintel soffit — ZERO dangling tilted blocks below lintel!)
+        const bStone = new THREE.Mesh(new THREE.BoxGeometry(blkW - 0.05, bh, bd), socleMat);
+        bStone.position.set(bx, 6.72 + bh * 0.5, fz * (isKey ? 3.38 : 3.32));
+        bStone.castShadow = true;
+        bStone.receiveShadow = true;
+        g.add(bStone);
       }
-      // Flanking stepped stone impost corbel jambs
+      // Crisp moulded horizontal architrave taenia crowning the drafted lintel blocks
+      const taenia = new THREE.Mesh(new THREE.BoxGeometry(gw + 1.4, 0.22, 0.52), socleMat);
+      taenia.position.set(0, 7.66, fz * 3.36);
+      taenia.castShadow = true;
+      g.add(taenia);
+      // Flanking stepped stone impost corbel jambs supporting the horizontal lintel cleanly
       for (const sx of [-1, 1]) {
-        const corbel = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.05, 0.72), socleMat);
-        corbel.position.set(sx * (gw * 0.48 - 0.22), 6.25, fz * 3.18);
+        const corbel = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.92, 0.68), socleMat);
+        corbel.position.set(sx * (gw * 0.48 - 0.22), 6.26, fz * 3.18);
+        corbel.castShadow = true;
         g.add(corbel);
       }
     }
 
-    const galleryCornice = new THREE.Mesh(new THREE.BoxGeometry(gw + 2.4, 0.34, 7.1), socleMat);
-    galleryCornice.position.set(0, 10.65, 0);
+    const galleryCornice = new THREE.Mesh(new THREE.BoxGeometry(gw + 2.5, 0.36, 7.35), socleMat);
+    galleryCornice.position.set(0, 10.66, 0);
+    galleryCornice.castShadow = true;
     g.add(galleryCornice);
 
-    // Crenellated merlons crowning the overhead gate bridge on both outer & inner edges
+    // Projecting carved stone cornice corbels beneath overhead gate gallery (crisp battlement shadow band in G12!)
+    const nCorbels = Math.max(5, Math.round(gw / 1.15));
+    for (const fz of [-1, 1]) {
+      for (let ci = 0; ci < nCorbels; ci++) {
+        const cx = -gw * 0.46 + (ci / Math.max(1, nCorbels - 1)) * gw * 0.92;
+        const corb = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 0.42), socleMat);
+        corb.position.set(cx, 10.34, fz * 3.44);
+        corb.castShadow = true;
+        g.add(corb);
+      }
+    }
+
+    // Crenellated merlons crowning the overhead gate bridge on both outer & inner edges with 2-tier pitched terracotta coping
     const nGateMerlons = Math.max(3, Math.round(gw / 2.2));
     for (const fz of [-1, 1]) {
       for (let m = 0; m < nGateMerlons; m++) {
         const mx = -gw * 0.44 + (m / Math.max(1, nGateMerlons - 1)) * gw * 0.88;
-        const merlon = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.25, 0.62), porosMat);
-        merlon.position.set(mx, 11.42, fz * 3.05);
+        const merlon = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.32, 0.64), porosMat);
+        merlon.position.set(mx, 11.46, fz * 3.05);
         merlon.castShadow = true;
         g.add(merlon);
-        const cap = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.16, 0.78), roofMat);
-        cap.position.set(mx, 12.12, fz * 3.05);
-        g.add(cap);
+        const capLower = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.16, 0.88), roofMat);
+        capLower.position.set(mx, 12.18, fz * 3.05);
+        capLower.castShadow = true;
+        g.add(capLower);
+        const capRidge = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.13, 0.46), roofMat);
+        capRidge.position.set(mx, 12.31, fz * 3.05);
+        g.add(capRidge);
       }
     }
 
@@ -1227,47 +1297,171 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       g.add(hoistMesh);
     }
 
-    // Open bronze-studded heavy planked timber gate doors swung inward inside passage
+    // -------------------------------------------------------------------------
+    // Round 51: Authentic Dressed Pentelic Stone Gate Threshold Paving Slabs,
+    // Sunk Bronze Pivot Sockets (`strophinges`), Central Locking-Bolt Plate &
+    // Carved Stone Wheel-Guard Bollards (`proboloi`) across ALL 9 Historic Gates!
+    // -------------------------------------------------------------------------
+    const paveMat = thresholdMat || porosMat;
+    const zRows = [
+      { z: -4.45, len: 1.35, yLift: 0.135, isApron: true },
+      { z: -2.85, len: 1.75, yLift: 0.195, isApron: false },
+      { z: -1.15, len: 1.55, yLift: 0.215, isApron: false },
+      { z:  0.00, len: 0.88, yLift: 0.238, isSill: true }, // Monumental central threshold sill (`oudos`)!
+      { z:  1.15, len: 1.55, yLift: 0.215, isApron: false },
+      { z:  2.85, len: 1.75, yLift: 0.195, isApron: false },
+      { z:  4.45, len: 1.35, yLift: 0.135, isApron: true },
+    ];
+    const nCols = Math.max(4, Math.round(gw / 1.85));
+    const slabSpanW = (gw + 0.36) / nCols;
+    for (let ri = 0; ri < zRows.length; ri++) {
+      const row = zRows[ri];
+      const stagger = (!row.isSill && ri % 2 === 1) ? slabSpanW * 0.25 : 0;
+      for (let ci = 0; ci < nCols; ci++) {
+        const sx = -((gw + 0.36) * 0.5) + (ci + 0.5) * slabSpanW + (ci > 0 && ci < nCols - 1 ? stagger * 0.35 : 0);
+        const hC = relGroundAt(sx, row.z);
+        const hF = relGroundAt(sx, row.z + row.len * 0.45);
+        const hB = relGroundAt(sx, row.z - row.len * 0.45);
+        const hL = relGroundAt(sx - slabSpanW * 0.45, row.z);
+        const hR = relGroundAt(sx + slabSpanW * 0.45, row.z);
+        const pitchX = -Math.atan2(hF - hB, row.len * 0.90);
+        const pitchZ = Math.atan2(hR - hL, slabSpanW * 0.90);
+        const slabH = 0.86; // solid ashlar depth rooted -0.65m into terrain (0 floating corners!)
+        const slab = new THREE.Mesh(
+          new THREE.BoxGeometry(slabSpanW - 0.045, slabH, row.len - 0.04),
+          paveMat,
+        );
+        slab.position.set(sx, hC + row.yLift - slabH * 0.5, row.z);
+        slab.rotation.set(pitchX, 0, pitchZ);
+        slab.castShadow = false;
+        slab.userData.castShadow = false;
+        slab.receiveShadow = true;
+        g.add(slab);
+      }
+    }
+
+    // Central forged-bronze gate-bar locking-bolt socket plate sunk flush into the central threshold sill
+    {
+      const boltY = relGroundAt(0, 0) + 0.245;
+      const boltPlate = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.045, 0.46), bronzeMat);
+      boltPlate.position.set(0, boltY, 0);
+      boltPlate.castShadow = false; boltPlate.userData.castShadow = false;
+      g.add(boltPlate);
+      const boltHole = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.055, 0.16), darkSlitMat);
+      boltHole.position.set(0, boltY + 0.004, 0);
+      boltHole.castShadow = false; boltHole.userData.castShadow = false;
+      g.add(boltHole);
+    }
+
+    // Sunk circular forged-bronze gate-pivot sockets (`strophinges`) directly beneath both heavy timber gate leaves!
+    for (const side of [-1, 1]) {
+      const pivX = side * (gw * 0.48 - 0.14);
+      const pivZ = -0.34;
+      const pivY = relGroundAt(pivX, pivZ) + 0.24;
+      // Dressed Pentelic corner pivot-socket stone block
+      const pivBlock = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.88, 0.76), paveMat);
+      pivBlock.position.set(pivX, pivY - 0.43, pivZ);
+      pivBlock.castShadow = false; pivBlock.userData.castShadow = false;
+      pivBlock.receiveShadow = true;
+      g.add(pivBlock);
+      // Sunk forged-bronze outer pivot collar ring, inner bearing cup & radial anchor straps
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.036, 7, 16).rotateX(Math.PI * 0.5), bronzeMat);
+      collar.position.set(pivX, pivY + 0.02, pivZ);
+      collar.castShadow = false; collar.userData.castShadow = false;
+      g.add(collar);
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.045, 14), bronzeMat);
+      cup.position.set(pivX, pivY + 0.015, pivZ);
+      cup.castShadow = false; cup.userData.castShadow = false;
+      g.add(cup);
+      const bore = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.052, 12), darkSlitMat);
+      bore.position.set(pivX, pivY + 0.018, pivZ);
+      bore.castShadow = false; bore.userData.castShadow = false;
+      g.add(bore);
+      const strapA = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.026, 0.07), bronzeMat);
+      strapA.position.set(pivX, pivY + 0.014, pivZ);
+      strapA.castShadow = false; strapA.userData.castShadow = false;
+      g.add(strapA);
+      const strapB = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.026, 0.56), bronzeMat);
+      strapB.position.set(pivX, pivY + 0.014, pivZ);
+      strapB.castShadow = false; strapB.userData.castShadow = false;
+      g.add(strapB);
+    }
+
+    // Carved Stone Wheel-Guard Bollards (`proboloi`) flanking ALL 4 inner & outer gate passage jamb corners!
+    for (const side of [-1, 1]) {
+      for (const fz of [-1, 1]) {
+        const bx = side * (gw * 0.48 - 0.34);
+        const bz = fz * 3.55;
+        const by = relGroundAt(bx, bz) + 0.20;
+        // Grounded dressed stone plinth deeply buried -0.78m into passage edge
+        const bPlinth = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.02, 0.76), socleMat);
+        bPlinth.position.set(bx, by - 0.36, bz);
+        bPlinth.castShadow = true;
+        bPlinth.receiveShadow = true;
+        g.add(bPlinth);
+        // Tapered monolithic carved Attic stone wheel-deflector post (octagonal shaft tilted gently away from road!)
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.31, 1.04, 8), paveMat);
+        shaft.position.set(bx + side * 0.03, by + 0.62, bz);
+        shaft.rotation.z = -side * 0.08;
+        shaft.castShadow = true;
+        shaft.receiveShadow = true;
+        g.add(shaft);
+        // Carved stone collar molding + domed bollard finial cap
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.24, 0.10, 10), socleMat);
+        neck.position.set(bx + side * 0.07, by + 1.12, bz);
+        neck.castShadow = false; neck.userData.castShadow = false;
+        g.add(neck);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 7).scale(1.0, 0.72, 1.0), paveMat);
+        dome.position.set(bx + side * 0.08, by + 1.20, bz);
+        dome.castShadow = false; dome.userData.castShadow = false;
+        g.add(dome);
+      }
+    }
+
+    // Open bronze-studded heavy planked timber gate doors swung inward inside passage (seated on local passage terrain!)
     const doorLen = gw * 0.42;
     const bossGeo = new THREE.SphereGeometry(0.11, 7, 5);
     bossGeo.scale(0.55, 1.0, 1.0);
     for (const side of [-1, 1]) {
       const doorX = side * (gw * 0.48);
       const doorZ = -gw * 0.22;
+      const doorBaseY = relGroundAt(doorX, doorZ) + 0.22;
       const door = new THREE.Mesh(new THREE.BoxGeometry(0.46, 6.4, doorLen), timberMat);
-      door.position.set(doorX, 3.2, doorZ);
+      door.position.set(doorX, doorBaseY + 3.2, doorZ);
       door.castShadow = true;
       g.add(door);
       // Heavy vertical oak framing stiles & cross-rail ledges on gate leaf
       for (const szOff of [-doorLen * 0.44, 0, doorLen * 0.44]) {
         const stile = new THREE.Mesh(new THREE.BoxGeometry(0.54, 6.32, 0.24), timberMat);
-        stile.position.set(doorX, 3.2, doorZ + szOff);
+        stile.position.set(doorX, doorBaseY + 3.2, doorZ + szOff);
         g.add(stile);
       }
       // Heavy bronze reinforcement hinge bands + raised hemispherical domed bronze bosses/studs across timber leaves
       for (const by of [1.1, 2.4, 3.8, 5.2]) {
         const band = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.22, doorLen - 0.10), bronzeMat);
-        band.position.set(doorX, by, doorZ);
+        band.position.set(doorX, doorBaseY + by, doorZ);
         g.add(band);
         // 5 raised hemispherical bronze rivet studs along each bronze band on both faces
         for (let st = 0; st < 5; st++) {
           const sz = doorZ - doorLen * 0.38 + (st / 4) * (doorLen * 0.76);
           const stud = new THREE.Mesh(bossGeo, bronzeMat);
-          stud.position.set(doorX - side * 0.29, by, sz);
+          stud.position.set(doorX - side * 0.29, doorBaseY + by, sz);
           g.add(stud);
         }
       }
       // Heavy bronze gate-pull ring knocker & escutcheon boss
       const escutcheon = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.08, 10).rotateZ(Math.PI * 0.5), bronzeMat);
-      escutcheon.position.set(doorX - side * 0.28, 2.55, doorZ - doorLen * 0.28);
+      escutcheon.position.set(doorX - side * 0.28, doorBaseY + 2.55, doorZ - doorLen * 0.28);
       g.add(escutcheon);
       const ringBoss = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.048, 7, 12), bronzeMat);
       ringBoss.rotation.y = Math.PI / 2;
-      ringBoss.position.set(doorX - side * 0.32, 2.34, doorZ - doorLen * 0.28);
+      ringBoss.position.set(doorX - side * 0.32, doorBaseY + 2.34, doorZ - doorLen * 0.28);
       g.add(ringBoss);
     }
+    gateAudit.push({ id: gs.gate.id, worstCornerGap: Number(worstCornerGap.toFixed(3)), hasThreshold: true, bollards: 4, pivotSockets: 2 });
     group.add(g);
   }
+  group.userData.gateAudit = gateAudit;
 
   // Batch-merge all static non-banner Mesh children by (material, castShadow) so 1,400+ wall/tower/gate/stud
   // meshes collapse into ~8 batched WebGPU draw calls with ZERO visual change!
@@ -1603,6 +1797,7 @@ export function buildAthensFortifications() {
     socleMat: createWallStoneSocleMaterial(),
     mudbrickMat: createWallMudbrickMaterial(),
     porosMat: createGateAshlarMaterial(),
+    thresholdMat: marbleMaterial({ variant: 'pentelic', tint: 0xcfc2ab, roughness: 0.84 }),
     roofMat: createWallRoofTileMaterial(),
     timberMat: createWallTimberMaterial(),
     bronzeMat: bronzeMaterial(),

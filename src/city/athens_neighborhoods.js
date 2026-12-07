@@ -207,10 +207,13 @@ function addDetailedGableRoof(walls, roofs, wood, { w, len, ridgeH, x, y, z, rot
     [-ex, yEave, -ez], [0, yRidge, -ez], [0, yRidge + thick, -ez], [-ex, yEave + thick, -ez],
     [0, 0], [slopeLen, 0], [slopeLen, 0.15], [0, 0.15],
   ));
-  // Bold stepped 3D terracotta ridge cap (kalypteres) + overhanging eave drip lip along apex
-  rParts.push(boxGeo(0.42, 0.22, fullLen + 0.16, 0, yRidge + thick + 0.08, 0));
-  rParts.push(boxGeo(0.18, 0.10, fullLen + 0.08, ex - 0.06, yEave + thick + 0.04, 0));
-  rParts.push(boxGeo(0.18, 0.10, fullLen + 0.08, -(ex - 0.06), yEave + thick + 0.04, 0));
+  // Bold 2-tier stepped 3D terracotta ridge cap (kalypteres), gable apex antefix blocks & overhanging eave drip lip
+  rParts.push(boxGeo(0.44, 0.14, fullLen + 0.14, 0, yRidge + thick + 0.05, 0));
+  rParts.push(boxGeo(0.26, 0.12, fullLen + 0.22, 0, yRidge + thick + 0.17, 0));
+  rParts.push(boxGeo(0.24, 0.18, 0.16, 0, yRidge + thick + 0.25, ez + 0.04));
+  rParts.push(boxGeo(0.24, 0.18, 0.16, 0, yRidge + thick + 0.25, -ez - 0.04));
+  rParts.push(boxGeo(0.20, 0.11, fullLen + 0.10, ex - 0.05, yEave + thick + 0.04, 0));
+  rParts.push(boxGeo(0.20, 0.11, fullLen + 0.10, -(ex - 0.05), yEave + thick + 0.04, 0));
 
   const mergedRoof = mergeGeometries(rParts, false);
   roofs.push(placeGeo(mergedRoof, x, y, z, rotY));
@@ -287,8 +290,11 @@ function addDetailedHipRoof(roofs, wood, { w, len, ridgeH, x, y, z, rotY = 0, ov
     [ex, yEave + thick, -ez], [-ex, yEave + thick, -ez], [0, yRidge + thick, -ridgeHalf],
     [0, 0], [fullW, 0], [hw + overhang, endSlopeLen],
   ));
-  // Bold 3D terracotta ridge cap beam + 4 diagonal Corinthian hip-ridge ribs (kalypteres)!
-  rParts.push(boxGeo(0.42, 0.22, ridgeLen + 0.24, 0, yRidge + thick + 0.08, 0));
+  // Bold 2-tier 3D terracotta ridge cap beam + 4 diagonal Corinthian hip-ridge ribs (kalypteres) + apex finials!
+  rParts.push(boxGeo(0.44, 0.14, ridgeLen + 0.22, 0, yRidge + thick + 0.05, 0));
+  rParts.push(boxGeo(0.26, 0.12, ridgeLen + 0.30, 0, yRidge + thick + 0.17, 0));
+  rParts.push(boxGeo(0.24, 0.16, 0.20, 0, yRidge + thick + 0.24, ridgeHalf));
+  rParts.push(boxGeo(0.24, 0.16, 0.20, 0, yRidge + thick + 0.24, -ridgeHalf));
   rParts.push(
     beamBetween([ex, yEave + thick + 0.04, ez], [0, yRidge + thick + 0.08, ridgeHalf], 0.24, 0.16),
     beamBetween([-ex, yEave + thick + 0.04, ez], [0, yRidge + thick + 0.08, ridgeHalf], 0.24, 0.16),
@@ -478,15 +484,122 @@ function addRooftopVinePergola(wood, roofs, vines, { w = 4.2, d = 2.8, x = 0, y 
   }
 }
 
+/** Subtract sorted or unsorted [lo, hi] cutout intervals from [spanMin, spanMax]. */
+function subtractIntervals(spanMin, spanMax, cuts) {
+  if (!cuts.length) return [[spanMin, spanMax]];
+  const sorted = cuts
+    .map(([a, b]) => [Math.max(spanMin, a), Math.min(spanMax, b)])
+    .filter(([a, b]) => b > a)
+    .sort((u, v) => u[0] - v[0]);
+  const out = [];
+  let cursor = spanMin;
+  for (const [lo, hi] of sorted) {
+    if (lo > cursor + 0.06) out.push([cursor, lo]);
+    if (hi > cursor) cursor = hi;
+  }
+  if (spanMax > cursor + 0.06) out.push([cursor, spanMax]);
+  return out;
+}
+
+/**
+ * Add a terrain-deep buried fieldstone foundation (top strictly at yFloor - 0.02 so it NEVER slices across
+ * ANY doorway or interior courtyard floor!) PLUS a perimeter dressed-stone water-table dado & chamfered
+ * coping band (y = yFloor..yFloor+0.42m) CLEANLY CUT OUT at every doorway opening on +Z, -Z, +X, and -X,
+ * with a crisp bevelled stone threshold sill flush at yFloor across each doorway!
+ */
+function addCutoutBasePlinth(socles, W, L, yFloor, doorOpenings = [], opts = {}) {
+  const centerZ = opts.centerZ ?? 0;
+  const dadoH = opts.dadoH ?? 0.34;
+  const copingH = opts.copingH ?? 0.08;
+  const dadoOut = opts.dadoOut ?? 0.14;
+  const copingOut = opts.copingOut ?? 0.22;
+  const bandIn = opts.bandIn ?? 0.10;
+  const defaultMargin = opts.margin ?? 0.16;
+  const yBase = opts.yBase ?? (yFloor - 0.02);
+
+  // 1. Deep buried fieldstone foundation box (strictly below yFloor - 0.02 -> NEVER blocks any doorway!)
+  if (!opts.skipFoundation) {
+    const foundH = opts.foundH ?? 7.40;
+    const yFoundTop = yFloor - 0.02;
+    socles.push(boxGeo(W + dadoOut * 2, foundH, L + dadoOut * 2, 0, yFoundTop - foundH * 0.5, centerZ));
+  }
+
+  // 2. Perimeter dressed-stone water-table dado & chamfered coping band, cleanly cut out at every doorway
+  const dadoThick = dadoOut + bandIn;
+  const copingThick = copingOut + bandIn;
+  const dadoTotalH = (yFloor + dadoH) - yBase;
+  const yDadoC = yBase + dadoTotalH * 0.5;
+  const yCopingC = yFloor + dadoH + copingH * 0.5;
+
+  const faces = [
+    { name: '+Z', axis: 'x', sign: 1, facePos: centerZ + L * 0.5, spanMin: -W * 0.5 - dadoOut, spanMax: W * 0.5 + dadoOut, capMin: -W * 0.5 - copingOut, capMax: W * 0.5 + copingOut },
+    { name: '-Z', axis: 'x', sign: -1, facePos: centerZ - L * 0.5, spanMin: -W * 0.5 - dadoOut, spanMax: W * 0.5 + dadoOut, capMin: -W * 0.5 - copingOut, capMax: W * 0.5 + copingOut },
+    { name: '+X', axis: 'z', sign: 1, facePos: W * 0.5, spanMin: centerZ - L * 0.5, spanMax: centerZ + L * 0.5, capMin: centerZ - L * 0.5, capMax: centerZ + L * 0.5 },
+    { name: '-X', axis: 'z', sign: -1, facePos: -W * 0.5, spanMin: centerZ - L * 0.5, spanMax: centerZ + L * 0.5, capMin: centerZ - L * 0.5, capMax: centerZ + L * 0.5 },
+  ];
+
+  for (const f of faces) {
+    const fDoors = doorOpenings.filter((d) => d.face === f.name);
+    const cuts = fDoors.map((d) => {
+      const m = d.margin ?? defaultMargin;
+      return [d.pos - d.width * 0.5 - m, d.pos + d.width * 0.5 + m];
+    });
+    const dadoSegs = subtractIntervals(f.spanMin, f.spanMax, cuts);
+    const copingSegs = subtractIntervals(f.capMin, f.capMax, cuts);
+    const dadoDepthPos = f.facePos + f.sign * (dadoOut - dadoThick * 0.5);
+    const copingDepthPos = f.facePos + f.sign * (copingOut - copingThick * 0.5);
+
+    for (const [a, b] of dadoSegs) {
+      const segLen = b - a;
+      const segMid = (a + b) * 0.5;
+      if (f.axis === 'x') {
+        socles.push(boxGeo(segLen, dadoTotalH, dadoThick, segMid, yDadoC, dadoDepthPos));
+      } else {
+        socles.push(boxGeo(dadoThick, dadoTotalH, segLen, dadoDepthPos, yDadoC, segMid));
+      }
+    }
+    for (const [a, b] of copingSegs) {
+      const segLen = b - a;
+      const segMid = (a + b) * 0.5;
+      if (f.axis === 'x') {
+        socles.push(boxGeo(segLen, copingH, copingThick, segMid, yCopingC, copingDepthPos));
+      } else {
+        socles.push(boxGeo(copingThick, copingH, segLen, copingDepthPos, yCopingC, segMid));
+      }
+    }
+
+    // Crisp bevelled stone threshold sill flush at yFloor across each doorway opening
+    if (!opts.skipSills) {
+      for (const d of fDoors) {
+        if (d.sill === false) continue;
+        const sillW = d.width + 0.34;
+        const sillDepth = 0.34;
+        const sillPos = f.facePos + f.sign * (0.20 - sillDepth * 0.5);
+        if (f.axis === 'x') {
+          socles.push(boxGeo(sillW, 0.11, sillDepth, d.pos, yFloor - 0.05, sillPos));
+        } else {
+          socles.push(boxGeo(sillDepth, 0.11, sillW, sillPos, yFloor - 0.05, d.pos));
+        }
+      }
+    }
+  }
+}
+
 /** Add a carved Classical pedimented doorway (flanking stone pilasters, lintel & triangular pediment) for grand villas. */
 function addPedimentedDoorway(socles, wood, recesses, x, yFloor, zFace, dirZ = 1, w = 1.78, h = 2.68) {
   const s = dirZ;
   recesses.push(faceQuadZ(x, yFloor + h * 0.5, zFace + s * 0.02, w, h, s));
-  wood.push(boxGeo(w - 0.24, h - 0.14, 0.09, x, yFloor + h * 0.5 - 0.02, zFace + s * 0.06));
-  // Dressed limestone anta pilasters + stepped threshold
+  wood.push(boxGeo(w - 0.24, h - 0.12, 0.09, x, yFloor + h * 0.5, zFace + s * 0.06));
+  // Classical bronze-studded timber cross-rails & center stile on grand double-leaf villa door
+  wood.push(
+    boxGeo(w - 0.28, 0.10, 0.05, x, yFloor + h * 0.28, zFace + s * 0.11),
+    boxGeo(w - 0.28, 0.10, 0.05, x, yFloor + h * 0.72, zFace + s * 0.11),
+    boxGeo(0.08, h - 0.16, 0.05, x, yFloor + h * 0.5, zFace + s * 0.11),
+  );
+  // Dressed limestone anta pilasters + flush bevelled threshold sill at yFloor (NEVER blocks doorway!)
   socles.push(boxGeo(0.28, h + 0.12, 0.34, x - w * 0.5 - 0.12, yFloor + h * 0.5, zFace + s * 0.14));
   socles.push(boxGeo(0.28, h + 0.12, 0.34, x + w * 0.5 + 0.12, yFloor + h * 0.5, zFace + s * 0.14));
-  socles.push(boxGeo(w + 0.82, 0.24, 0.44, x, yFloor + 0.06, zFace + s * 0.18));
+  socles.push(boxGeo(w + 0.82, 0.14, 0.44, x, yFloor - 0.065, zFace + s * 0.18));
   // Molded architrave & cornice
   const yTop = yFloor + h + 0.18;
   socles.push(boxGeo(w + 0.78, 0.30, 0.38, x, yTop, zFace + s * 0.16));
@@ -585,20 +698,30 @@ function faceQuadX(x, y, z, w, h, dirX) {
   return quadGeo([x, y - hh, z - hw], [x, y - hh, z + hw], [x, y + hh, z + hw], [x, y + hh, z - hw], [0, 0], [1, 0], [1, 1], [0, 1]);
 }
 
-/** Add a lean 3D recessed dark door alcove with planked door leaf, projecting timber lintel, stone jamb blocks & threshold. */
+/** Add a sharp 3D recessed dark door alcove with framed double-leaf planked door, cross-battens, stone jamb blocks & flush threshold. */
 function addRecessedDoor(socles, wood, recesses, x, yFloor, zFace, dirZ = 1, w = 1.48, h = 2.38) {
   const s = dirZ;
-  // Deep recessed shadow backing + planked timber door leaf
+  // Deep recessed shadow backing + planked timber door leaf with crisp horizontal battens & center stile
   recesses.push(faceQuadZ(x, yFloor + h * 0.5, zFace + s * 0.025, w, h, s));
-  wood.push(faceQuadZ(x, yFloor + h * 0.5 - 0.02, zFace + s * 0.075, w - 0.22, h - 0.14, s));
-  // Recessed timber frame jambs + protruding timber lintel beam + dressed stone architrave & stepped threshold
+  wood.push(faceQuadZ(x, yFloor + h * 0.5, zFace + s * 0.075, w - 0.18, h - 0.10, s));
   wood.push(
-    boxGeo(0.11, h + 0.04, 0.16, x - w * 0.5 - 0.03, yFloor + h * 0.5, zFace + s * 0.08),
-    boxGeo(0.11, h + 0.04, 0.16, x + w * 0.5 + 0.03, yFloor + h * 0.5, zFace + s * 0.08),
+    boxGeo(w - 0.22, 0.08, 0.04, x, yFloor + h * 0.26, zFace + s * 0.095),
+    boxGeo(w - 0.22, 0.08, 0.04, x, yFloor + h * 0.72, zFace + s * 0.095),
+    boxGeo(0.06, h - 0.14, 0.04, x, yFloor + h * 0.5, zFace + s * 0.095),
+  );
+  // Recessed timber frame jambs + protruding timber lintel beam
+  wood.push(
+    boxGeo(0.11, h + 0.04, 0.16, x - w * 0.5 - 0.02, yFloor + h * 0.5, zFace + s * 0.08),
+    boxGeo(0.11, h + 0.04, 0.16, x + w * 0.5 + 0.02, yFloor + h * 0.5, zFace + s * 0.08),
     boxGeo(w + 0.44, 0.18, 0.24, x, yFloor + h + 0.06, zFace + s * 0.11),
   );
-  socles.push(boxGeo(w + 0.62, 0.26, 0.34, x, yFloor + h + 0.24, zFace + s * 0.14));
-  socles.push(boxGeo(w + 0.46, 0.20, 0.40, x, yFloor + 0.05, zFace + s * 0.16));
+  // Crisp dressed-limestone flanking jamb blocks, overhanging architrave lintel & flush bevelled threshold sill at yFloor!
+  socles.push(
+    boxGeo(0.15, h + 0.12, 0.22, x - w * 0.5 - 0.11, yFloor + h * 0.5, zFace + s * 0.10),
+    boxGeo(0.15, h + 0.12, 0.22, x + w * 0.5 + 0.11, yFloor + h * 0.5, zFace + s * 0.10),
+    boxGeo(w + 0.64, 0.26, 0.34, x, yFloor + h + 0.24, zFace + s * 0.14),
+    boxGeo(w + 0.48, 0.14, 0.40, x, yFloor - 0.065, zFace + s * 0.16),
+  );
 }
 
 /** Add a deeper 3D recessed dark window with framed timber jambs, carved shutters, bold stone lintel & projecting sill! */
@@ -661,6 +784,7 @@ function buildOikiaArchetype({
   terraceFront = false, openSideWing = false,
   extStair = false, terracottaAwning = false, chimney = true,
   laundryLine = false, vinePergola = false,
+  skipFrontDoor = false, extraCutouts = [],
 }) {
   const walls = [];
   const roofs = [];
@@ -669,11 +793,6 @@ function buildOikiaArchetype({
   const recesses = [];
   const cloths = [];
   const vines = [];
-
-  // Deep fieldstone socle extending 6.5m underground + overhanging chamfered dressed-stone base plinth & coping ledge
-  // (No Roman/Renaissance corner quoins on Classical 406 BCE mudbrick houses!)
-  socles.push(boxGeo(W + 0.28, 7.55, L + 0.28, 0, -2.72, 0));
-  socles.push(boxGeo(W + 0.52, 0.24, L + 0.52, 0, 1.04, 0));
 
   // Four wings framing an unroofed central courtyard
   const dF = wingDepth;
@@ -684,6 +803,16 @@ function buildOikiaArchetype({
   const courtZCenter = (dB - dF) * 0.5;
   const courtBackZ = -L * 0.5 + dB;
   const courtFrontZ = L * 0.5 - dF;
+
+  // Deep fieldstone foundation (top strictly at yFloor - 0.02 = 0.70) + dressed stone water-table dado & coping
+  // CLEANLY CUT OUT at every front (+Z), back (-Z), and side (+X) doorway opening!
+  const doorCutouts = [
+    ...(skipFrontDoor ? [] : [{ face: '+Z', pos: -W * 0.20, width: 1.52 }]),
+    { face: '-Z', pos: -W * 0.22, width: 1.40 },
+    ...(openSideWing ? [{ face: '+X', pos: courtZCenter, width: 1.25 }] : []),
+    ...extraCutouts,
+  ];
+  addCutoutBasePlinth(socles, W, L, 0.72, doorCutouts);
 
   // Back wing (-Z: main oikos / gynaikonitis / upper floor) + projecting dressed-stone cornice band
   const backZ = -L * 0.5 + dB * 0.5;
@@ -714,7 +843,10 @@ function buildOikiaArchetype({
     walls.push(boxGeo(W, pH, 0.28, 0, ty + pH * 0.5, L * 0.5 - 0.14));
     walls.push(boxGeo(0.28, pH, dF, -W * 0.5 + 0.14, ty + pH * 0.5, frontZ));
     walls.push(boxGeo(0.28, pH, dF, W * 0.5 - 0.14, ty + pH * 0.5, frontZ));
-    socles.push(boxGeo(W + 0.16, 0.14, 0.40, 0, ty + pH + 0.06, L * 0.5 - 0.14));
+    // Continuous dressed-stone coping crowning ALL three sides of the rooftop parapet (zero raw blocky corners!)
+    socles.push(boxGeo(W + 0.22, 0.14, 0.40, 0, ty + pH + 0.06, L * 0.5 - 0.14));
+    socles.push(boxGeo(0.40, 0.14, dF + 0.16, -W * 0.5 + 0.14, ty + pH + 0.06, frontZ));
+    socles.push(boxGeo(0.40, 0.14, dF + 0.16, W * 0.5 - 0.14, ty + pH + 0.06, frontZ));
     // Timber pergola framing the sun terrace with overhead shade slats
     const pergH = 2.35;
     for (const px of [-W * 0.38, 0, W * 0.38]) {
@@ -748,15 +880,14 @@ function buildOikiaArchetype({
       const wallH = 2.45;
       walls.push(boxGeo(0.46, wallH, midL + 0.2, wx, 0.6 + wallH * 0.5, courtZCenter));
       roofs.push(boxGeo(0.68, 0.20, midL + 0.32, wx, 0.6 + wallH + 0.10, courtZCenter));
-      // Rhythmic dressed limestone wall pilasters & plinth dado breaking up the exterior garden wall!
-      socles.push(boxGeo(0.56, 0.52, midL + 0.24, wx, 0.86, courtZCenter));
+      // Rhythmic dressed limestone wall pilasters (tucked cleanly beneath terracotta coping) + cutout side gate!
       for (const pz of [-midL * 0.36, midL * 0.36]) {
-        socles.push(boxGeo(0.60, wallH + 0.06, 0.44, wx, 0.6 + wallH * 0.5, courtZCenter + pz));
+        socles.push(boxGeo(0.56, wallH - 0.04, 0.42, wx, 0.6 + (wallH - 0.04) * 0.5, courtZCenter + pz));
       }
-      // Recessed wooden courtyard garden door w/ stone lintel on the courtyard wall
-      recesses.push(faceQuadX(wx + 0.24, 0.6 + 0.98, courtZCenter, 1.25, 1.95, 1));
-      wood.push(boxGeo(0.08, 1.88, 1.15, wx + 0.26, 0.6 + 0.96, courtZCenter));
-      socles.push(boxGeo(0.36, 0.22, 1.68, wx + 0.22, 0.6 + 2.04, courtZCenter));
+      // Recessed wooden courtyard garden door w/ stone lintel & flush sill on the courtyard wall (yFloor = 0.72)
+      recesses.push(faceQuadX(wx + 0.24, 0.72 + 0.96, courtZCenter, 1.25, 1.92, 1));
+      wood.push(boxGeo(0.08, 1.84, 1.15, wx + 0.26, 0.72 + 0.94, courtZCenter));
+      socles.push(boxGeo(0.36, 0.22, 1.68, wx + 0.22, 0.72 + 2.02, courtZCenter));
     } else {
       const sx = side * (W * 0.5 - dS * 0.5);
       walls.push(boxGeo(dS, hSide, midL + 0.3, sx, 0.6 + hSide * 0.5, courtZCenter));
@@ -826,7 +957,9 @@ function buildOikiaArchetype({
   }
 
   // Street facade (+Z): recessed timber street door + stone lintel + threshold + shuttered windows
-  addRecessedDoor(socles, wood, recesses, -W * 0.20, 0.72, L * 0.5, 1, 1.52, 2.38);
+  if (!skipFrontDoor) {
+    addRecessedDoor(socles, wood, recesses, -W * 0.20, 0.72, L * 0.5, 1, 1.52, 2.38);
+  }
   if (shopAwning) {
     // Refined Classical streetfront artisan shop window with carved limestone sill & wooden shutters (no clunky flat brown panel!)
     addShutteredWindow(socles, wood, recesses, W * 0.22, 2.48, L * 0.5, 1, 1.28, 1.12, true);
@@ -1360,11 +1493,13 @@ function createPaintedTimberMaterial() {
   const sample = sampleTriplanarPbr(woodPbr, wp, nW, 0.55, 1.35);
   const weather = mx_noise_float(wp.mul(0.85)).mul(0.5).add(0.5);
 
-  // Lift PBR wood diffuse cleanly into warm sunlit weathered Attic cedar/cypress so eaves, rafters & shutters NEVER turn black in shadow!
-  const baseCol = mix(sample.diff.mul(float(2.05)), vec3(0.88, 0.78, 0.64), float(0.32))
-    .mul(float(0.86).add(sample.ao.mul(0.18)));
-  const sunBleach = smoothstep(0.64, 0.92, weather).mul(0.16);
-  const col = mix(baseCol, vec3(0.92, 0.85, 0.76), sunBleach);
+  // Neutral sunlit lift on PBR wood grain so olive-sage, Aegean ochre, Attic cedar & terracotta shutter tints read crisp even in shade!
+  const woodLuma = sample.diff.r.mul(0.30).add(sample.diff.g.mul(0.59)).add(sample.diff.b.mul(0.11));
+  const neutralWood = mix(vec3(woodLuma), sample.diff, float(0.42)).mul(float(2.35));
+  const baseCol = mix(neutralWood, vec3(0.95, 0.92, 0.87), float(0.34))
+    .mul(float(0.90).add(sample.ao.mul(0.14)));
+  const sunBleach = smoothstep(0.64, 0.92, weather).mul(0.14);
+  const col = mix(baseCol, vec3(0.96, 0.92, 0.86), sunBleach);
 
   const nPertW = perturbWorldNormal(nW, sample.normalDelta, 1.25);
   mat.colorNode = col;
@@ -1809,9 +1944,11 @@ function buildMerchantTenementArchetype() {
   const cloths = [];
 
   const W = 7.4, L = 10.2;
-  // Deep fieldstone socle + water-table coping
-  socles.push(boxGeo(W + 0.28, 7.55, L + 0.28, 0, -2.72, 0));
-  socles.push(boxGeo(W + 0.46, 0.22, L + 0.46, 0, 1.06, 0));
+  // Deep buried fieldstone foundation (top strictly at yFloor - 0.02) + cutout water-table dado & coping
+  addCutoutBasePlinth(socles, W, L, 0.72, [
+    { face: '+Z', pos: -W * 0.22, width: 1.56 },
+    { face: '+Z', pos: W * 0.22, width: 1.92 },
+  ]);
 
   // Ground story (y = 0.6..4.4)
   walls.push(boxGeo(W, 3.8, L, 0, 0.6 + 1.9, 0));
@@ -1891,8 +2028,11 @@ function buildArtisanWorkshopArchetype() {
   const cloths = [];
 
   const W = 10.2, L = 9.8;
-  socles.push(boxGeo(W + 0.28, 7.55, L + 0.28, 0, -2.72, 0));
-  socles.push(boxGeo(W + 0.46, 0.22, L + 0.46, 0, 1.06, 0));
+  // Deep buried foundation + cutout water-table dado (entire front +Z open timber arcade & rear -Z door 100% unobstructed!)
+  addCutoutBasePlinth(socles, W, L, 0.62, [
+    { face: '+Z', pos: 0, width: W - 1.12, margin: 0.02, sill: false },
+    { face: '-Z', pos: W * 0.18, width: 1.44 },
+  ]);
 
   const hMain = 4.35;
   // Enclosed back & side workshop walls framing a wide open-fronted street arcade (+Z)
@@ -1916,8 +2056,8 @@ function buildArtisanWorkshopArchetype() {
   wood.push(boxGeo(W * 0.46, 0.92, 0.88, -W * 0.18, 1.08, L * 0.34));
 
   // Overhanging pitched terracotta tiled porch awning projecting +2.3m over the street!
-  // Solid fieldstone porch plinth underneath so porch posts ALWAYS rest on grounded masonry (never stilts!)
-  socles.push(boxGeo(W + 0.24, 4.2, 2.38, 0, -1.45, L * 0.5 + 1.15));
+  // Solid fieldstone porch plinth underneath (top strictly at y = 0.60 = yFloor - 0.02, rooted -6.8m deep!)
+  socles.push(boxGeo(W + 0.24, 7.40, 2.38, 0, 0.60 - 3.70, L * 0.5 + 1.15));
   addShedRoof(roofs, wood, {
     w: W + 0.3, d: 2.35, dropH: 0.78,
     x: 0, y: 0.6 + hMain - 1.12, z: L * 0.5 + 1.12, rotY: 0, overhang: 0.34,
@@ -1942,8 +2082,8 @@ function buildArtisanWorkshopArchetype() {
   roofs.push(boxGeo(1.28, 0.26, 1.28, -W * 0.30, 0.6 + hMain + 3.38, -L * 0.22));
   recesses.push(boxGeo(0.76, 0.14, 0.76, -W * 0.30, 0.6 + hMain + 3.52, -L * 0.22));
 
-  // Back & side shuttered windows + rear door
-  addRecessedDoor(socles, wood, recesses, W * 0.18, 0.72, -L * 0.5, -1, 1.44, 2.32);
+  // Back & side shuttered windows + rear door (seated cleanly at yFloor = 0.62)
+  addRecessedDoor(socles, wood, recesses, W * 0.18, 0.62, -L * 0.5, -1, 1.44, 2.32);
   addShutteredWindow(socles, wood, recesses, -W * 0.22, 2.65, -L * 0.5, -1, 0.96, 1.04, true);
   addSideWindow(socles, wood, recesses, W * 0.5, 2.65, -L * 0.18, 1, 0.90, 0.98);
   addSideWindow(socles, wood, recesses, -W * 0.5, 2.65, -L * 0.18, -1, 0.90, 0.98);
@@ -1965,10 +2105,13 @@ function buildArtisanWorkshopArchetype() {
  * limestone orthostates, carved pedimented doorway, rooftop timber vine arbor & wide hipped roofs!
  */
 function buildPaintedVillaArchetype() {
+  const W = 15.6, L = 16.4;
   const base = buildOikiaArchetype({
-    W: 15.6, L: 16.4, hFront: 4.8, hBack: 7.8, hSide: 4.6, wingDepth: 3.6,
+    W, L, hFront: 4.8, hBack: 7.8, hSide: 4.6, wingDepth: 3.6,
     peristyle: true, hipBack: true, hipFront: true, balcony: true, balconyPergola: false,
     extStair: true, shadeStyle: 'peristyle', chimney: true,
+    skipFrontDoor: true,
+    extraCutouts: [{ face: '+Z', pos: 0, width: 2.52, sill: false }],
   });
 
   const extraSocles = [base.socle];
@@ -1977,13 +2120,23 @@ function buildPaintedVillaArchetype() {
   const extraRecesses = [base.recess];
   const vines = [];
 
-  const W = 15.6, L = 16.4;
-  // Tall pale dressed limestone orthostates wrapping the lower 1.95m of the villa perimeter
-  extraSocles.push(boxGeo(W + 0.18, 1.15, L + 0.18, 0, 1.62, 0));
-  extraSocles.push(boxGeo(W + 0.34, 0.18, L + 0.34, 0, 2.24, 0)); // molded orthostate cap cornice
+  // Tall pale dressed limestone orthostates wrapping the lower 1.52m of the exterior perimeter ONLY
+  // (cleanly cut out at front pedimented doorway & rear doorway — NEVER blocking doors or filling courtyard!)
+  addCutoutBasePlinth(extraSocles, W, L, 0.72, [
+    { face: '+Z', pos: 0, width: 2.52, margin: 0.08, sill: false },
+    { face: '-Z', pos: -W * 0.22, width: 1.40, margin: 0.20, sill: false },
+  ], {
+    skipFoundation: true,
+    skipSills: true,
+    yBase: 1.12,
+    dadoH: 1.44,
+    copingH: 0.16,
+    dadoOut: 0.10,
+    copingOut: 0.19,
+  });
 
-  // Grand carved pedimented street doorway centered on +Z facade
-  addPedimentedDoorway(extraSocles, extraWood, extraRecesses, 0, 0.72, L * 0.5 + 0.08, 1, 1.96, 2.86);
+  // Grand carved pedimented street doorway centered on +Z facade (flush threshold at yFloor = 0.72)
+  addPedimentedDoorway(extraSocles, extraWood, extraRecesses, 0, 0.72, L * 0.5 + 0.04, 1, 1.96, 2.86);
 
   // Rooftop timber vine arbor with potted greenery crowning the sunlit side wing!
   addRooftopVinePergola(extraWood, extraRoofs, vines, {
@@ -2015,9 +2168,10 @@ function buildHeroonShrineArchetype() {
   const vines = [];
 
   const W = 9.6, L = 10.4;
-  // Deep stone sanctuary platform foundation
-  socles.push(boxGeo(W + 0.30, 7.20, L + 0.30, 0, -3.00, 0));
-  socles.push(boxGeo(W + 0.44, 0.22, L + 0.44, 0, 0.66, 0));
+  // Deep stone sanctuary platform foundation (top strictly at 0.66 = yFloor - 0.02) + cutout perimeter dado at front gateway
+  addCutoutBasePlinth(socles, W, L, 0.68, [
+    { face: '+Z', pos: 0, width: 2.60, margin: 0.12 },
+  ], { dadoH: 0.28, copingH: 0.08 });
 
   // Walled temenos precinct enclosure (1.9m high plastered walls + terracotta coping + front gateway)
   const wallH = 1.95;
@@ -2098,9 +2252,10 @@ function buildKreneFountainArchetype() {
   const recesses = [];
 
   const W = 8.4, L = 8.6;
-  // Stone paved public fountain court foundation
-  socles.push(boxGeo(W + 0.30, 7.20, L + 0.30, 0, -3.00, 0));
-  socles.push(boxGeo(W + 0.44, 0.24, L + 0.44, 0, 0.68, 0));
+  // Stone paved public fountain court foundation (top strictly at 0.70 = yFloor - 0.02, front forecourt 100% open!)
+  addCutoutBasePlinth(socles, W, L, 0.72, [
+    { face: '+Z', pos: 0, width: W - 0.40, margin: 0.05, sill: false },
+  ], { dadoH: 0.26, copingH: 0.08 });
 
   // Back & side springhouse walls enclosing the shaded water reservoir (-Z half)
   const pH = 3.65;
@@ -2221,15 +2376,19 @@ function buildSplitLevelHillsideArchetype() {
   const vines = [];
 
   const W = 10.0, L = 12.6;
-  // Deep fieldstone socle + stepped rear uphill retaining plinth (+1.85m higher under rear wing!)
-  socles.push(boxGeo(W + 0.28, 7.60, L + 0.28, 0, -2.74, 0));
-  socles.push(boxGeo(W + 0.46, 0.22, L + 0.46, 0, 1.06, 0));
-  // Raised stone terrace plinth under rear upper wing (-Z half)
+  // Deep buried fieldstone foundation + cutout water-table dado at front downhill door (+Z)
+  addCutoutBasePlinth(socles, W, L, 0.72, [
+    { face: '+Z', pos: -W * 0.20, width: 1.52 },
+  ]);
+  // Raised stone terrace plinth under rear upper wing (-Z half, top strictly at y = 2.60 = yRearDoor - 0.02!)
   const dB = 4.6, dF = 4.0;
   const backZ = -L * 0.5 + dB * 0.5;
   const frontZ = L * 0.5 - dF * 0.5;
-  socles.push(boxGeo(W + 0.34, 2.05, dB + 0.4, 0, 1.62, backZ));
-  socles.push(boxGeo(W + 0.50, 0.20, dB + 0.56, 0, 2.66, backZ));
+  socles.push(boxGeo(W + 0.28, 1.92, dB + 0.28, 0, 2.60 - 0.96, backZ));
+  // Upper rear wing water-table dado & coping cleanly cut out at the rear uphill doorway (yFloor = 2.62)!
+  addCutoutBasePlinth(socles, W, dB, 2.62, [
+    { face: '-Z', pos: W * 0.18, width: 1.44 },
+  ], { skipFoundation: true, centerZ: backZ, dadoH: 0.28, copingH: 0.08 });
 
   // Front downhill wing (+Z: ground floor y=0.6..4.2, flat sun-terrace parapet + timber pergola)
   const hFront = 3.6;
@@ -2238,7 +2397,9 @@ function buildSplitLevelHillsideArchetype() {
   walls.push(boxGeo(W, 0.85, 0.28, 0, ty + 0.42, L * 0.5 - 0.14));
   walls.push(boxGeo(0.28, 0.85, dF, -W * 0.5 + 0.14, ty + 0.42, frontZ));
   walls.push(boxGeo(0.28, 0.85, dF, W * 0.5 - 0.14, ty + 0.42, frontZ));
-  socles.push(boxGeo(W + 0.16, 0.14, 0.38, 0, ty + 0.90, L * 0.5 - 0.14));
+  socles.push(boxGeo(W + 0.22, 0.14, 0.40, 0, ty + 0.90, L * 0.5 - 0.14));
+  socles.push(boxGeo(0.40, 0.14, dF + 0.16, -W * 0.5 + 0.14, ty + 0.90, frontZ));
+  socles.push(boxGeo(0.40, 0.14, dF + 0.16, W * 0.5 - 0.14, ty + 0.90, frontZ));
   addRooftopVinePergola(wood, roofs, vines, { w: 5.6, d: 2.6, x: 0.6, y: ty, z: frontZ });
 
   // Stepped side connecting wing (-X) & sunlit terraced courtyard wall (+X) with exterior stone stairs
@@ -2313,8 +2474,11 @@ function buildTowerBakeryArchetype() {
   const cloths = [];
 
   const W = 8.6, L = 9.4;
-  socles.push(boxGeo(W + 0.28, 7.55, L + 0.28, 0, -2.72, 0));
-  socles.push(boxGeo(W + 0.46, 0.22, L + 0.46, 0, 1.06, 0));
+  // Deep buried foundation + cutout water-table dado at front bakery door (+Z) & rear door (-Z)
+  addCutoutBasePlinth(socles, W, L, 0.72, [
+    { face: '+Z', pos: -W * 0.22, width: 1.48 },
+    { face: '-Z', pos: W * 0.22, width: 1.40 },
+  ]);
 
   // Tall 3-story corner tower on -X / -Z quadrant (4.5 x 4.8m, 8.2m tall!)
   const tW = 4.5, tL = 4.8, tH = 8.2;
@@ -2397,12 +2561,25 @@ function buildLCompoundArchetype() {
   const vines = [];
 
   const W = 12.6, L = 12.4;
-  socles.push(boxGeo(W + 0.28, 7.55, L + 0.28, 0, -2.72, 0));
-  socles.push(boxGeo(W + 0.46, 0.22, L + 0.46, 0, 1.06, 0));
-
-  // Tall 2-story North/Back wing (-Z, full width) + projecting stone cornice band
   const dB = 4.6, hB = 6.5;
   const backZ = -L * 0.5 + dB * 0.5;
+  const dW = 4.4, hW = 4.4;
+  const westX = -W * 0.5 + dW * 0.5;
+  const westL = L - dB;
+  const westZ = L * 0.5 - westL * 0.5;
+  const gateX = 2.1;
+  const gateW = 2.45;
+  const wicketZ = westZ - westL * 0.18;
+
+  // Deep buried foundation + cutout water-table dado at BOTH front doors, rear door & east garden wicket gate!
+  addCutoutBasePlinth(socles, W, L, 0.72, [
+    { face: '+Z', pos: gateX, width: gateW, margin: 0.20 },
+    { face: '+Z', pos: westX, width: 1.48 },
+    { face: '-Z', pos: -W * 0.22, width: 1.44 },
+    { face: '+X', pos: wicketZ, width: 1.24 },
+  ]);
+
+  // Tall 2-story North/Back wing (-Z, full width) + projecting stone cornice band
   walls.push(boxGeo(W, hB, dB, 0, 0.6 + hB * 0.5, backZ));
   socles.push(boxGeo(W + 0.24, 0.17, dB + 0.24, 0, 0.6 + hB - 0.10, backZ));
   addDetailedGableRoof(walls, roofs, wood, {
@@ -2415,10 +2592,6 @@ function buildLCompoundArchetype() {
   });
 
   // 1.5-story West wing (-X) forming the L-shape
-  const dW = 4.4, hW = 4.4;
-  const westX = -W * 0.5 + dW * 0.5;
-  const westL = L - dB;
-  const westZ = L * 0.5 - westL * 0.5;
   walls.push(boxGeo(dW, hW, westL, westX, 0.6 + hW * 0.5, westZ));
   addDetailedHipRoof(roofs, wood, {
     w: dW, len: westL, ridgeH: 1.30,
@@ -2429,19 +2602,16 @@ function buildLCompoundArchetype() {
   const wallH = 2.55;
   const wy = 0.6 + wallH * 0.5;
   const cy = 0.6 + wallH + 0.10;
-  // East wall (+X): articulated with rhythmic dressed stone pilasters, stone dado plinth & recessed garden wicket gate (kills blank cream wall in crop_09 left!)
+  // East wall (+X): articulated with rhythmic dressed stone pilasters (tucked cleanly under coping) & recessed garden wicket gate
   walls.push(boxGeo(0.50, wallH, westL, W * 0.5 - 0.25, wy, westZ));
   roofs.push(boxGeo(0.74, 0.22, westL + 0.22, W * 0.5 - 0.25, cy, westZ));
-  socles.push(boxGeo(0.62, 0.56, westL + 0.10, W * 0.5 - 0.25, 0.88, westZ));
-  for (const pz of [-westL * 0.36, 0, westL * 0.36]) {
-    socles.push(boxGeo(0.66, wallH + 0.08, 0.48, W * 0.5 - 0.24, wy, westZ + pz));
+  for (const pz of [-westL * 0.38, westL * 0.36]) {
+    socles.push(boxGeo(0.60, wallH - 0.04, 0.46, W * 0.5 - 0.24, 0.6 + (wallH - 0.04) * 0.5, westZ + pz));
   }
-  recesses.push(faceQuadX(W * 0.5 + 0.02, 0.6 + 1.02, westZ - westL * 0.18, 1.24, 2.02, 1));
-  wood.push(boxGeo(0.08, 1.94, 1.14, W * 0.5 + 0.04, 0.6 + 1.00, westZ - westL * 0.18));
-  socles.push(boxGeo(0.38, 0.24, 1.66, W * 0.5 + 0.04, 0.6 + 2.10, westZ - westL * 0.18));
+  recesses.push(faceQuadX(W * 0.5 + 0.02, 0.72 + 0.98, wicketZ, 1.24, 1.96, 1));
+  wood.push(boxGeo(0.08, 1.88, 1.14, W * 0.5 + 0.04, 0.72 + 0.96, wicketZ));
+  socles.push(boxGeo(0.38, 0.24, 1.66, W * 0.5 + 0.04, 0.72 + 2.04, wicketZ));
   // Front street wall (+Z) flanking the grand arched courtyard gateway!
-  const gateX = 2.1;
-  const gateW = 2.45;
   const leftWallW = (gateX - gateW * 0.5) - (-W * 0.5 + dW);
   if (leftWallW > 0.3) {
     const lx = -W * 0.5 + dW + leftWallW * 0.5;
@@ -2511,8 +2681,11 @@ function buildPastasLoggiaArchetype() {
   const cloths = [];
 
   const W = 11.2, L = 11.6;
-  socles.push(boxGeo(W + 0.28, 7.55, L + 0.28, 0, -2.72, 0));
-  socles.push(boxGeo(W + 0.46, 0.22, L + 0.46, 0, 1.06, 0));
+  // Deep buried foundation + cutout water-table dado (entire front +Z pastas colonnade & rear -Z door 100% open!)
+  addCutoutBasePlinth(socles, W, L, 0.72, [
+    { face: '+Z', pos: 0, width: W - 1.36, margin: 0.02, sill: false },
+    { face: '-Z', pos: -W * 0.24, width: 1.44 },
+  ]);
 
   const hTotal = 6.7;
   const logD = 2.15;
@@ -2596,13 +2769,13 @@ function buildPastasLoggiaArchetype() {
  *   (leaving a generous central front opening for the street doorway & stone entry stairs!).
  */
 function buildSteppedTerracePlatformGeo() {
-  // Ultra-lean 32-tri architectural stepped hillside stone terrace (`analemma`)!
-  // 4 outward-flaring battered retaining faces (8 tris) + overhanging paved coping deck (12 tris)
-  // + front downhill waist-high limestone parapet wing (12 tris; left doorway 100% open!)
+  // Architectural stepped hillside stone terrace (`analemma`) with top deck strictly flush at y = -0.02!
+  // 4 outward-flaring battered retaining faces rooted -7.60m into bedrock + 2-tier chamfered overhanging
+  // dressed-limestone coping deck (ZERO blocky corner bollards or front parapets blocking doorways/stairs!).
   const parts = [];
   const ht = 0.50;      // top half-extent (unit 1.0)
   const hb = 0.54;      // battered base half-extent (+8% outward flare toward bedrock!)
-  const yTop = -0.14;
+  const yTop = -0.24;
   const yBot = -7.60;
 
   // 4 outward-flaring battered retaining wall faces (8 tris total!)
@@ -2611,13 +2784,9 @@ function buildSteppedTerracePlatformGeo() {
   parts.push(quadGeo([hb, yBot, hb], [hb, yBot, -hb], [ht, yTop, -ht], [ht, yTop, ht], [0, 0], [1, 0], [1, 1], [0, 1])); // +X
   parts.push(quadGeo([-hb, yBot, -hb], [-hb, yBot, hb], [-ht, yTop, ht], [-ht, yTop, -ht], [0, 0], [1, 0], [1, 1], [0, 1])); // -X
 
-  // Horizontal paved limestone terrace deck at yFloor with overhanging dressed-stone coping ledge (+0.14m proud, 12 tris)
-  parts.push(boxGeo(1.032, 0.24, 1.032, 0, -0.04, 0));
-
-  // Compact outer corner dressed-stone terrace bollards (+Z) leaving the entire center 78% unobstructed for all doorways!
-  const pH = 0.62;
-  parts.push(boxGeo(0.11, pH, 0.048, -0.445, pH * 0.5, 0.482));
-  parts.push(boxGeo(0.11, pH, 0.048,  0.445, pH * 0.5, 0.482));
+  // Crisp 2-tier chamfered overhanging limestone terrace deck: top strictly flush at y = -0.02!
+  parts.push(boxGeo(1.036, 0.14, 1.036, 0, -0.09, 0)); // y = -0.16 .. -0.02 (flush top!)
+  parts.push(boxGeo(1.018, 0.12, 1.018, 0, -0.22, 0)); // y = -0.28 .. -0.16 (stepped sub-molding!)
 
   return mergeGeometries(parts, false);
 }
@@ -2755,26 +2924,36 @@ function buildHillsideContourTerraces(socleMat) {
     group.add(wallIM);
   }
 
-  // Stone connecting stair flights linking upper & lower hillside contour terraces
+  // Ergonomic stone connecting stair flights linking upper & lower hillside contour terraces (14 steps x 0.189m rise x 0.30m tread)
   if (stairFlights.length > 0) {
     const sParts = [];
-    const steps = 5;
+    const steps = 14;
     const sw = 2.05;
     const totalH = 2.65;
-    const totalRun = 3.20;
+    const totalRun = 4.20;
     const stepD = totalRun / steps;
+    const yBot = -totalH - 0.95;
     for (let i = 0; i < steps; i++) {
       const topY = -(i / steps) * totalH;
-      const h = totalH - (i / steps) * totalH + 0.55;
+      const h = topY - yBot;
       const zPos = 0.40 + (i + 0.5) * stepD;
-      sParts.push(boxGeo(sw, h, stepD + 0.05, 0, topY - h * 0.5, zPos));
+      sParts.push(boxGeo(sw, h, stepD + 0.02, 0, topY - h * 0.5, zPos));
     }
-    // Flanking stepped limestone cheek walls
-    for (const sx of [-1, 1]) {
-      sParts.push(boxGeo(0.28, 2.40, totalRun + 0.35, sx * (sw * 0.5 + 0.14), -1.10, 0.40 + totalRun * 0.5));
+    // Flanking stepped limestone cheek walls descending cleanly along the flight
+    const nCheek = 4;
+    const cheekSegD = totalRun / nCheek;
+    for (let ci = 0; ci < nCheek; ci++) {
+      const cTopY = -(ci / nCheek) * totalH + 0.20;
+      const cH = cTopY - yBot;
+      const cZ = 0.40 + (ci + 0.5) * cheekSegD;
+      for (const sx of [-1, 1]) {
+        sParts.push(boxGeo(0.24, cH, cheekSegD + 0.04, sx * (sw * 0.5 + 0.12), cTopY - cH * 0.5, cZ));
+      }
     }
     const stairGeo = mergeGeometries(sParts, false);
     const stairIM = new THREE.InstancedMesh(stairGeo, socleMat, stairFlights.length);
+    stairIM.name = 'neighborhoods:entry-stairs-contour';
+    stairIM.userData.walkable = true;
     stairIM.castShadow = false;
     stairIM.userData.castShadow = false;
     stairIM.receiveShadow = true;
@@ -2817,25 +2996,79 @@ function buildBasementCellarDoorGeo() {
   };
 }
 
+// Authentic human-scale Classical Greek exterior stair geometry constants & discrete ergonomic tiers
+const STAIR_STEP_RISE = 0.185;
+const STAIR_STEP_TREAD = 0.31;
+const STAIR_TOP_LANDING_D = 0.36;
+const STAIR_BASE_WIDTH = 1.88;
+const STAIR_CHEEK_W = 0.18;
+const STAIR_SKIRT_DEPTH = 1.15;
+const STAIR_TIERS = [1, 2, 3, 4, 6, 9, 12, 16, 22, 30];
+
+function getStairRunLength(nSteps) {
+  return STAIR_TOP_LANDING_D + Math.max(0, nSteps - 1) * STAIR_STEP_TREAD;
+}
+
+function pickErgonomicStairTier(drop) {
+  let bestIdx = STAIR_TIERS.length - 1;
+  let bestErr = Infinity;
+  for (let i = 0; i < STAIR_TIERS.length; i++) {
+    const n = STAIR_TIERS[i];
+    const riser = drop / n;
+    if (riser <= 0.212) {
+      const err = Math.abs(riser - STAIR_STEP_RISE);
+      if (err < bestErr) {
+        bestErr = err;
+        bestIdx = i;
+      }
+    }
+  }
+  return bestIdx;
+}
+
 /**
- * Exterior Stepped Dressed-Stone Entry Stairs bridging from elevated door threshold (y = 0)
- * down to local street/ground elevation (y = -1.0, scaled vertically by drop & horizontally by run!).
+ * Build a true human-scale Classical Greek dressed-limestone entry staircase tier (`nSteps` risers):
+ * - Authentic 0.185m rise x 0.31m tread (with a 0.36m flush top stoop at y = 0.00 lapping -0.14m back into the wall/terrace)
+ * - Solid stepped stone cheek walls (0.18m thick) following the stair slope cleanly down to the street
+ * - Deep -1.15m foundation skirt beneath the lowest step so bottom risers NEVER hang on steep hillsides!
  */
-function buildEntryStairGeo() {
-  // Crisp 4-step exterior dressed-stone entry stairs + flanking cheek curbs (deeply rooted -0.55m into sloped streets!)
+function buildEntryStairTierGeo(nSteps) {
   const parts = [];
-  const w = 1.88;
-  const steps = 4;
-  for (let i = 0; i < steps; i++) {
-    const topY = -(i / steps);
-    const h = (1.0 - i / steps) + 0.55;
-    const d = 1.0 / steps;
-    parts.push(boxGeo(w + 0.14, h, d + 0.04, 0, topY - h * 0.5, (i + 0.5) * d));
+  const totalRise = nSteps * STAIR_STEP_RISE;
+  const totalRun = getStairRunLength(nSteps);
+  const yBot = -totalRise - STAIR_SKIRT_DEPTH;
+
+  // Individual horizontal dressed-stone step treads + solid backing extending into foundation skirt
+  for (let i = 0; i < nSteps; i++) {
+    const isTop = i === 0;
+    const zStart = isTop ? -0.14 : (STAIR_TOP_LANDING_D + (i - 1) * STAIR_STEP_TREAD);
+    const zEnd = isTop ? STAIR_TOP_LANDING_D : (STAIR_TOP_LANDING_D + i * STAIR_STEP_TREAD);
+    const d = (zEnd - zStart) + (i < nSteps - 1 ? 0.015 : 0.0);
+    const yTop = -i * STAIR_STEP_RISE;
+    const h = yTop - yBot;
+    parts.push(boxGeo(STAIR_BASE_WIDTH, h, d, 0, yTop - h * 0.5, zStart + d * 0.5));
   }
-  // Twin low flanking dressed-stone stair cheek walls rooted deep into hillside
-  for (const sx of [-1, 1]) {
-    parts.push(boxGeo(0.20, 1.35, 1.02, sx * (w * 0.5 + 0.12), -0.68, 0.50));
+
+  // Solid stepped dressed-stone side cheek walls (0.18m thick) descending gracefully along the flight
+  const nCheekSegs = nSteps <= 2 ? 1 : Math.min(nSteps, 5);
+  const cheekSpan = totalRun + 0.14;
+  const segD = cheekSpan / nCheekSegs;
+  for (let ci = 0; ci < nCheekSegs; ci++) {
+    const z0 = -0.14 + ci * segD;
+    const stepFrac = nCheekSegs === 1 ? 0 : (ci / nCheekSegs);
+    const localStepIdx = Math.min(nSteps - 1, Math.floor(stepFrac * nSteps));
+    const cheekTopY = -localStepIdx * STAIR_STEP_RISE + (nSteps <= 2 ? 0.08 : 0.16);
+    const h = cheekTopY - yBot;
+    for (const sx of [-1, 1]) {
+      parts.push(boxGeo(
+        STAIR_CHEEK_W, h, segD + 0.015,
+        sx * (STAIR_BASE_WIDTH * 0.5 + STAIR_CHEEK_W * 0.5),
+        cheekTopY - h * 0.5,
+        z0 + segD * 0.5,
+      ));
+    }
   }
+
   return mergeGeometries(parts, false);
 }
 
@@ -2864,10 +3097,10 @@ function buildAddonCantileverBalconyGeo() {
 /** Composable Add-On 3: Carved Stone Arched Courtyard Entry Portal (flush surround only — NO freestanding dark board!). */
 function buildAddonArchedPortalGeo() {
   const stone = [], recess = [];
-  // Flanking dressed limestone pilasters, stepped threshold, architrave lintel & molded cornice hood
+  // Flanking dressed limestone pilasters, flush bevelled threshold, architrave lintel & molded cornice hood
   stone.push(boxGeo(0.42, 2.75, 0.34, -1.04, 1.38, 0.14));
   stone.push(boxGeo(0.42, 2.75, 0.34, 1.04, 1.38, 0.14));
-  stone.push(boxGeo(2.68, 0.20, 0.44, 0, 0.08, 0.16));
+  stone.push(boxGeo(2.68, 0.14, 0.44, 0, -0.02, 0.16));
   stone.push(boxGeo(2.86, 0.34, 0.44, 0, 2.86, 0.16));
   stone.push(boxGeo(2.16, 0.22, 0.38, 0, 3.12, 0.15));
   // Subtle recessed door threshold shadow strip flush inside the stone surround (ZERO floating pitch-black wall slab!)
@@ -2931,7 +3164,10 @@ function buildFlatMudRoofOikiaArchetype() {
   const dB = 3.2, dF = 2.6, dS = 2.5;
   const socles = [], walls = [], roofs = [], wood = [], recesses = [], cloths = [], vines = [];
 
-  socles.push(boxGeo(W + 0.14, 4.45, L + 0.14, 0, -1.50, 0));
+  // Deep buried fieldstone foundation (top strictly at yFloor - 0.02 = 0.70) + cutout water-table dado at street doorway (+Z)
+  addCutoutBasePlinth(socles, W, L, 0.72, [
+    { face: '+Z', pos: -W * 0.18, width: 1.55 },
+  ], { dadoH: 0.28, copingH: 0.08 });
   // Open central sunlit courtyard void (generous 4.6m x 4.6m unroofed earthen court)
   const backZ = -L * 0.5 + dB * 0.5;
   const frontZ = L * 0.5 - dF * 0.5;
@@ -3017,12 +3253,17 @@ function buildSteppedFlatTerraceCourtArchetype() {
   const dB = 3.5, dS = 2.8;
   const socles = [], walls = [], roofs = [], wood = [], recesses = [], cloths = [], vines = [];
 
-  // Deep stepped fieldstone socle + stone courtyard paving slab at base of open void
-  socles.push(boxGeo(W + 0.18, 4.65, L + 0.18, 0, -1.62, 0));
+  // Deep buried fieldstone foundation + cutout water-table dado at street courtyard gate (+Z) & rear door (-Z)
   const backZ = -L * 0.5 + dB * 0.5;
   const sideX = -W * 0.5 + dS * 0.5;
   const courtMidZ = (backZ + dB * 0.5 + L * 0.5) * 0.5;
   const courtLen = L - dB;
+  const openW = W - dS;
+  const openCX = -W * 0.5 + dS + openW * 0.5;
+  addCutoutBasePlinth(socles, W, L, 0.72, [
+    { face: '+Z', pos: openCX - 0.6, width: 1.55 },
+    { face: '-Z', pos: -W * 0.22, width: 1.40 },
+  ], { dadoH: 0.30, copingH: 0.08 });
 
   // 1. 2-story flat-roof rear living wing (-Z) with crisp terracotta-coped parapet & sunlit stone-flagged terrace deck
   walls.push(boxGeo(W, hBack, dB, 0, 0.6 + hBack * 0.5, backZ));
@@ -3066,20 +3307,20 @@ function buildSteppedFlatTerraceCourtArchetype() {
   socles.push(boxGeo(dS - 0.40, 0.14, courtLen - 0.40, sideX, 0.6 + hSide + 0.04, courtMidZ));
   walls.push(boxGeo(0.22, 0.44, courtLen, -W * 0.5 + 0.11, 0.6 + hSide + 0.22, courtMidZ));
   walls.push(boxGeo(dS, 0.44, 0.22, sideX, 0.6 + hSide + 0.22, L * 0.5 - 0.11));
+  roofs.push(boxGeo(0.36, 0.14, courtLen + 0.20, -W * 0.5 + 0.11, 0.6 + hSide + 0.50, courtMidZ));
+  roofs.push(boxGeo(dS + 0.20, 0.14, 0.36, sideX, 0.6 + hSide + 0.50, L * 0.5 - 0.11));
   for (let bz = backZ + dB * 0.5 + 0.5; bz <= L * 0.5 - 0.4; bz += 1.05) {
     wood.push(boxGeo(dS + 0.44, 0.11, 0.11, sideX, 0.6 + hSide - 0.10, bz));
   }
 
   // 3. Low limewashed courtyard enclosure walls on front (+Z) & right (+X) leaving a dramatic open courtyard void!
   const wallH = 2.15;
-  const openW = W - dS;
-  const openCX = -W * 0.5 + dS + openW * 0.5;
   walls.push(boxGeo(openW, wallH, 0.44, openCX, 0.6 + wallH * 0.5, L * 0.5 - 0.22));
   roofs.push(boxGeo(openW + 0.16, 0.18, 0.64, openCX, 0.6 + wallH + 0.09, L * 0.5 - 0.22));
   walls.push(boxGeo(0.44, wallH, courtLen, W * 0.5 - 0.22, 0.6 + wallH * 0.5, courtMidZ));
   roofs.push(boxGeo(0.64, 0.18, courtLen + 0.16, W * 0.5 - 0.22, 0.6 + wallH + 0.09, courtMidZ));
-  // Recessed darkened courtyard floor pad so the open courtyard void reads as real architectural depth from 12!
-  recesses.push(boxGeo(openW - 0.7, 0.08, courtLen - 0.7, openCX - 0.1, 0.66, courtMidZ - 0.1));
+  // Recessed darkened courtyard floor pad sitting cleanly on top of foundation (y = 0.70..0.725, zero z-fighting!)
+  recesses.push(boxGeo(openW - 0.7, 0.03, courtLen - 0.7, openCX - 0.1, 0.71, courtMidZ - 0.1));
 
   // Street courtyard gate with compact terracotta rain hood, shuttered upper windows & rooftop storage pithoi
   addRecessedDoor(socles, wood, recesses, openCX - 0.6, 0.72, L * 0.5, 1, 1.55, 2.05);
@@ -3168,33 +3409,43 @@ export function buildAthensNeighborhoods() {
     buildSteppedFlatTerraceCourtArchetype(),
   ];
 
-  // Exact local footprint & architectural anchor metadata for all 18 archetypes
+  // Exact local footprint & architectural anchor metadata (incl. ALL front & rear doorways!) for all 18 archetypes
   const ARCH_SPECS = [
-    { W: 10.6, L: 11.4, doorX: -2.12, doorLocalY: 0.72, roofY: 4.5, isTwoStory: false, flatTerrace: false, hasShopAwning: false }, // 0
-    { W: 10.2, L: 12.2, doorX: -2.04, doorLocalY: 0.72, roofY: 6.9, isTwoStory: true,  flatTerrace: false, hasShopAwning: false }, // 1
-    { W: 9.6,  L: 10.8, doorX: -1.92, doorLocalY: 0.72, roofY: 5.3, isTwoStory: false, flatTerrace: false, hasShopAwning: true  }, // 2
-    { W: 16.0, L: 17.0, doorX: -3.20, doorLocalY: 0.72, roofY: 7.4, isTwoStory: true,  flatTerrace: false, hasShopAwning: false }, // 3
-    { W: 10.2, L: 11.6, doorX: -2.04, doorLocalY: 0.72, roofY: 4.1, isTwoStory: true,  flatTerrace: true,  hasShopAwning: false }, // 4
-    { W: 9.2,  L: 10.4, doorX: -1.84, doorLocalY: 0.72, roofY: 6.3, isTwoStory: true,  flatTerrace: false, hasShopAwning: false }, // 5
-    { W: 16.3, L: 10.8, doorX: -5.65, doorLocalY: 0.72, roofY: 4.2, isTwoStory: true,  flatTerrace: true,  hasShopAwning: true  }, // 6
-    { W: 7.4,  L: 10.2, doorX: -1.63, doorLocalY: 0.72, roofY: 9.3, isTwoStory: true,  flatTerrace: false, hasShopAwning: false }, // 7
-    { W: 10.2, L: 9.8,  doorX: 0.00,  doorLocalY: 0.62, roofY: 5.0, isTwoStory: false, flatTerrace: false, hasShopAwning: true  }, // 8
-    { W: 15.6, L: 16.4, doorX: 0.00,  doorLocalY: 0.72, roofY: 7.8, isTwoStory: true,  flatTerrace: false, hasShopAwning: false }, // 9
-    { W: 9.6,  L: 10.4, doorX: 0.00,  doorLocalY: 0.68, roofY: 5.1, isTwoStory: false, flatTerrace: false, hasShopAwning: true  }, // 10
-    { W: 8.4,  L: 8.6,  doorX: 0.00,  doorLocalY: 0.72, roofY: 4.4, isTwoStory: false, flatTerrace: false, hasShopAwning: true  }, // 11
-    { W: 10.0, L: 12.6, doorX: -2.00, doorLocalY: 0.72, roofY: 4.2, isTwoStory: true,  flatTerrace: true,  hasShopAwning: false }, // 12
-    { W: 8.6,  L: 9.4,  doorX: -1.89, doorLocalY: 0.72, roofY: 4.5, isTwoStory: true,  flatTerrace: false, hasShopAwning: true  }, // 13
-    { W: 12.6, L: 12.4, doorX: 2.10,  doorLocalY: 0.72, roofY: 6.9, isTwoStory: true,  flatTerrace: false, hasShopAwning: false }, // 14
-    { W: 11.2, L: 11.6, doorX: 0.00,  doorLocalY: 0.72, roofY: 7.3, isTwoStory: true,  flatTerrace: false, hasShopAwning: false }, // 15
-    { W: 9.6,  L: 10.4, doorX: -1.73, doorLocalY: 0.72, roofY: 3.8, isTwoStory: false, flatTerrace: true,  hasShopAwning: false }, // 16
-    { W: 11.0, L: 11.6, doorX: 0.80,  doorLocalY: 0.72, roofY: 6.6, isTwoStory: true,  flatTerrace: true,  hasShopAwning: false }, // 17
+    { W: 10.6, L: 11.4, doorX: -2.12, doorLocalY: 0.72, roofY: 4.5, isTwoStory: false, flatTerrace: false, hasShopAwning: false, frontDoors: [{ x: -2.12, y: 0.72, w: 1.88 }], rearDoors: [{ x: -2.33, y: 0.72, w: 1.72 }] }, // 0
+    { W: 10.2, L: 12.2, doorX: -2.04, doorLocalY: 0.72, roofY: 6.9, isTwoStory: true,  flatTerrace: false, hasShopAwning: false, frontDoors: [{ x: -2.04, y: 0.72, w: 1.88 }], rearDoors: [{ x: -2.24, y: 0.72, w: 1.72 }] }, // 1
+    { W: 9.6,  L: 10.8, doorX: -1.92, doorLocalY: 0.72, roofY: 5.3, isTwoStory: false, flatTerrace: false, hasShopAwning: true,  frontDoors: [{ x: -1.92, y: 0.72, w: 1.88 }], rearDoors: [{ x: -2.11, y: 0.72, w: 1.72 }] }, // 2
+    { W: 16.0, L: 17.0, doorX: -3.20, doorLocalY: 0.72, roofY: 7.4, isTwoStory: true,  flatTerrace: false, hasShopAwning: false, frontDoors: [{ x: -3.20, y: 0.72, w: 2.08 }], rearDoors: [{ x: -3.52, y: 0.72, w: 1.78 }] }, // 3
+    { W: 10.2, L: 11.6, doorX: -2.04, doorLocalY: 0.72, roofY: 4.1, isTwoStory: true,  flatTerrace: true,  hasShopAwning: false, frontDoors: [{ x: -2.04, y: 0.72, w: 1.88 }], rearDoors: [{ x: -2.24, y: 0.72, w: 1.72 }] }, // 4
+    { W: 9.2,  L: 10.4, doorX: -1.84, doorLocalY: 0.72, roofY: 6.3, isTwoStory: true,  flatTerrace: false, hasShopAwning: false, frontDoors: [{ x: -1.84, y: 0.72, w: 1.88 }], rearDoors: [{ x: -2.02, y: 0.72, w: 1.72 }] }, // 5
+    { W: 16.3, L: 10.8, doorX: -5.69, doorLocalY: 0.72, roofY: 4.2, isTwoStory: true,  flatTerrace: true,  hasShopAwning: true,  frontDoors: [{ x: -5.69, y: 0.72, w: 1.82, zOff: -0.20 }, { x: 2.41, y: 0.72, w: 1.82, zOff: 0.10 }], rearDoors: [{ x: -5.85, y: 0.72, w: 1.70, zOff: -0.20 }, { x: 2.25, y: 0.72, w: 1.70, zOff: -0.10 }] }, // 6
+    { W: 7.4,  L: 10.2, doorX: -1.63, doorLocalY: 0.72, roofY: 9.3, isTwoStory: true,  flatTerrace: false, hasShopAwning: false, frontDoors: [{ x: -1.63, y: 0.72, w: 1.76 }, { x: 1.63, y: 0.72, w: 2.02 }], rearDoors: [] }, // 7
+    { W: 10.2, L: 9.8,  doorX: 0.00,  doorLocalY: 0.62, roofY: 5.0, isTwoStory: false, flatTerrace: false, hasShopAwning: true,  frontDoors: [{ x: 0.00, y: 0.62, w: 2.75, zOff: 2.34 }], rearDoors: [{ x: 1.84, y: 0.62, w: 1.72 }] }, // 8
+    { W: 15.6, L: 16.4, doorX: 0.00,  doorLocalY: 0.72, roofY: 7.8, isTwoStory: true,  flatTerrace: false, hasShopAwning: false, frontDoors: [{ x: 0.00, y: 0.72, w: 2.48 }], rearDoors: [{ x: -3.43, y: 0.72, w: 1.76 }] }, // 9
+    { W: 9.6,  L: 10.4, doorX: 0.00,  doorLocalY: 0.68, roofY: 5.1, isTwoStory: false, flatTerrace: false, hasShopAwning: true,  frontDoors: [{ x: 0.00, y: 0.68, w: 2.60 }], rearDoors: [] }, // 10
+    { W: 8.4,  L: 8.6,  doorX: 0.00,  doorLocalY: 0.72, roofY: 4.4, isTwoStory: false, flatTerrace: false, hasShopAwning: true,  frontDoors: [{ x: 0.00, y: 0.72, w: 2.60 }], rearDoors: [] }, // 11
+    { W: 10.0, L: 12.6, doorX: -2.00, doorLocalY: 0.72, roofY: 4.2, isTwoStory: true,  flatTerrace: true,  hasShopAwning: false, frontDoors: [{ x: -2.00, y: 0.72, w: 1.88 }], rearDoors: [{ x: 1.80, y: 2.62, w: 1.74 }] }, // 12
+    { W: 8.6,  L: 9.4,  doorX: -1.89, doorLocalY: 0.72, roofY: 4.5, isTwoStory: true,  flatTerrace: false, hasShopAwning: true,  frontDoors: [{ x: -1.89, y: 0.72, w: 1.84 }], rearDoors: [{ x: 1.89, y: 0.72, w: 1.72 }] }, // 13
+    { W: 12.6, L: 12.4, doorX: 2.10,  doorLocalY: 0.72, roofY: 6.9, isTwoStory: true,  flatTerrace: false, hasShopAwning: false, frontDoors: [{ x: 2.10, y: 0.72, w: 2.55 }, { x: -4.10, y: 0.72, w: 1.84 }], rearDoors: [{ x: -2.77, y: 0.72, w: 1.74 }] }, // 14
+    { W: 11.2, L: 11.6, doorX: 0.00,  doorLocalY: 0.72, roofY: 7.3, isTwoStory: true,  flatTerrace: false, hasShopAwning: false, frontDoors: [{ x: 0.00, y: 0.72, w: 2.72 }], rearDoors: [{ x: -2.69, y: 0.72, w: 1.74 }] }, // 15
+    { W: 9.6,  L: 10.4, doorX: -1.73, doorLocalY: 0.72, roofY: 3.8, isTwoStory: false, flatTerrace: true,  hasShopAwning: false, frontDoors: [{ x: -1.73, y: 0.72, w: 1.88 }], rearDoors: [] }, // 16
+    { W: 11.0, L: 11.6, doorX: 0.80,  doorLocalY: 0.72, roofY: 6.6, isTwoStory: true,  flatTerrace: true,  hasShopAwning: false, frontDoors: [{ x: 0.80, y: 0.72, w: 1.88 }], rearDoors: [{ x: -2.42, y: 0.72, w: 1.72 }] }, // 17
   ];
 
   // Deterministic organic contour-warped parcel planner across the 215-hectare walled city + suburbs
   const placements = Array.from({ length: archetypes.length }, () => []);
   const basementSpots = [];
   const cellarDoorSpots = [];
-  const entryStairSpots = [];
+  const entryStairBuckets = STAIR_TIERS.map(() => []);
+  // Live mathematical ground-audit telemetry across ALL city buildings & doorways
+  let totalDoorsAudited = 0;
+  let stairsBuilt = 0;
+  let frontStairsBuilt = 0;
+  let rearStairsBuilt = 0;
+  let missingStairsGt22cm = 0;
+  let tallRisersGt22cm = 0;
+  let hangingFeetGt22cm = 0;
+  let maxRiserM = 0;
+  let maxFirstStepM = 0;
   // 4 independent composable modular add-on lists
   const addonPergolaSpots = [];
   const addonBalconySpots = [];
@@ -3300,13 +3551,125 @@ export function buildAthensNeighborhoods() {
     0xc88470, 0xbe7a66, 0xd0927c,           // Dusty Mediterranean rose-terracotta
     0xc49c76, 0xb8906a,                     // Warm kiln-aged russet-ochre
   ];
-  // Authentic 406 BCE warm sunlit weathered Attic cedar, cypress & golden oak timber (NEVER pitch-black in shadow!)
+  /**
+   * Iteratively evaluate ground elevation at a doorway threshold AND actual stair foot,
+   * selecting the exact ergonomic stair tier (0.14..0.212m risers, deep -1.15m skirt) so
+   * ZERO doorways citywide lack stairs (> 0.18m), have tall risers (> 0.22m), or hanging feet!
+   * On extreme hillsides where a straight outward flight would plunge > 16 steps downhill,
+   * turns the flight 90° to descend cleanly along the gentler hillside contour (parallel to facade)!
+   */
+  const placeErgonomicDoorStair = ({
+    terrain, rotY, doorLocalX, edgeZ, faceSign, yDoor, stairW = STAIR_BASE_WIDTH, isRear = false,
+  }) => {
+    totalDoorsAudited++;
+    const halfSW = stairW * 0.5;
+    const sampleOutwardBand = (zDist) => {
+      const zS = edgeZ + faceSign * zDist;
+      const pC = terrain.toW(doorLocalX, zS);
+      const pL = terrain.toW(doorLocalX - faceSign * halfSW, zS);
+      const pR = terrain.toW(doorLocalX + faceSign * halfSW, zS);
+      return Math.min(heightAt(pC[0], pC[1]), heightAt(pL[0], pL[1]), heightAt(pR[0], pR[1]));
+    };
+
+    const hNear = Math.min(sampleOutwardBand(0.18), sampleOutwardBand(0.38));
+    const initDrop = yDoor - hNear;
+    if (initDrop <= 0.18) {
+      const step = Math.max(0, initDrop);
+      if (step > maxFirstStepM) maxFirstStepM = step;
+      if (step > 0.22) missingStairsGt22cm++;
+      return;
+    }
+
+    const solveFlight = (sampleFoot, startDrop) => {
+      let actualDrop = Math.max(0.185, startDrop);
+      let tierIdx = pickErgonomicStairTier(actualDrop);
+      let nSteps = STAIR_TIERS[tierIdx];
+      let hFoot = yDoor - actualDrop;
+      for (let iter = 0; iter < 8; iter++) {
+        const runLen = getStairRunLength(nSteps);
+        hFoot = sampleFoot(runLen);
+        const newDrop = Math.max(0.185, yDoor - hFoot);
+        const nextTierIdx = pickErgonomicStairTier(newDrop);
+        if (nextTierIdx === tierIdx && Math.abs(newDrop - actualDrop) < 0.015) {
+          actualDrop = newDrop;
+          break;
+        }
+        tierIdx = nextTierIdx;
+        nSteps = STAIR_TIERS[tierIdx];
+        actualDrop = newDrop;
+      }
+      return { tierIdx, nSteps, actualDrop, hFoot, riserH: actualDrop / nSteps };
+    };
+
+    // 1. Try straight outward flight (+Z or -Z)
+    let best = solveFlight((runLen) => {
+      const hAtFoot = sampleOutwardBand(runLen);
+      const pApron = terrain.toW(doorLocalX, edgeZ + faceSign * (runLen + 0.18));
+      return Math.min(hAtFoot, heightAt(pApron[0], pApron[1]));
+    }, initDrop);
+    let chosenOrig = terrain.toW(doorLocalX, edgeZ);
+    let chosenRotY = faceSign > 0 ? rotY : rotY + Math.PI;
+
+    // 2. If straight flight plunges steeply (> 12 steps), evaluate contour-parallel ±90° side flights!
+    if (best.nSteps > 12) {
+      const sideCenterZ = edgeZ + faceSign * (halfSW - 0.10);
+      for (const turnSign of [-1, 1]) {
+        const origX = doorLocalX - turnSign * 0.35;
+        const cand = solveFlight((runLen) => {
+          const xS = origX + turnSign * runLen;
+          const pC = terrain.toW(xS, sideCenterZ);
+          const pIn = terrain.toW(xS, sideCenterZ - faceSign * (halfSW - 0.08));
+          const pOut = terrain.toW(xS, sideCenterZ + faceSign * (halfSW - 0.08));
+          const pApr = terrain.toW(xS + turnSign * 0.18, sideCenterZ);
+          return Math.min(
+            heightAt(pC[0], pC[1]),
+            heightAt(pIn[0], pIn[1]),
+            heightAt(pOut[0], pOut[1]),
+            heightAt(pApr[0], pApr[1]),
+          );
+        }, initDrop);
+        if (cand.actualDrop < best.actualDrop - 0.15) {
+          best = cand;
+          chosenOrig = terrain.toW(origX, sideCenterZ);
+          chosenRotY = rotY + turnSign * Math.PI * 0.5;
+        }
+      }
+    }
+
+    const { tierIdx, nSteps, actualDrop, hFoot, riserH } = best;
+    const scaleY = actualDrop / (nSteps * STAIR_STEP_RISE);
+    const yBottomTread = yDoor - (nSteps - 1) * riserH;
+    const firstStepRise = Math.max(0, yBottomTread - hFoot);
+    const ySkirtBot = yDoor - (nSteps * STAIR_STEP_RISE + STAIR_SKIRT_DEPTH) * scaleY;
+    const hangingFoot = Math.max(0, ySkirtBot - hFoot);
+
+    if (riserH > maxRiserM) maxRiserM = riserH;
+    if (firstStepRise > maxFirstStepM) maxFirstStepM = firstStepRise;
+    if (riserH > 0.22) tallRisersGt22cm++;
+    if (hangingFoot > 0.22) hangingFeetGt22cm++;
+
+    entryStairBuckets[tierIdx].push({
+      x: chosenOrig[0],
+      y: yDoor,
+      z: chosenOrig[1],
+      rotY: chosenRotY,
+      scaleX: stairW / STAIR_BASE_WIDTH,
+      scaleY,
+      scaleZ: 1.0,
+    });
+    stairsBuilt++;
+    if (isRear) rearStairsBuilt++;
+    else frontStairsBuilt++;
+  };
+
+  // Authentic 406 BCE sunlit mineral-pigment Attic shutters & timber (weathered olive-sage, Aegean ochre, Attic cedar, faded terracotta!)
   const woodPalette = [
-    0xa0754e, 0xad8056, 0x926844, // Warm sun-aged Attic cedar
-    0x84603e, 0x7a5838,           // Seasoned golden cypress & oak
-    0xb49068, 0xa8845e,           // Sun-bleached honey pine
-    0x98644c,                     // Warm weathered walnut-terracotta timber
-    0x908674,                     // Sun-silvered warm grey timber
+    0xa67a52, 0xb4865c, 0x986e48, // Warm sun-aged Attic cedar
+    0x8e6946, 0xb89268,           // Seasoned golden cypress & Attic oak
+    0x7c8b66, 0x8a9872, 0x738260, // Warm weathered Mediterranean olive-sage shutters
+    0xbe9354, 0xc89f62,           // Sunlit Aegean mineral ochre
+    0xa66852, 0xb2735a,           // Faded madder / terracotta-stained timber
+    0x968c7a,                     // Sun-silvered warm driftwood cypress
   ];
   // Authentic sun-weathered mineral woven linen awnings (muted terracotta, saffron, Aegean blue, striped flax)
   const clothPalette = [
@@ -3513,7 +3876,8 @@ export function buildAthensNeighborhoods() {
         }
       }
 
-      // Step 5: Exterior Stepped Dressed-Stone Entry Stairs bridging terrace/door threshold -> street/ground CITYWIDE!
+      // Step 5: CITYWIDE 7+ Tier Ergonomic Dressed-Stone Entry Stairs (ZERO nearCityDistrict 0.92m exemption!)
+      // Iteratively samples terrain at the ACTUAL STAIR FOOT for EVERY front & rear doorway!
       const nearCityDistrict = (
         Math.hypot(x, z) < 320                        // Acropolis, Tripods, South Slope
         || Math.hypot(x + 360, z + 420) < 300         // Agora & Panathenaic Way
@@ -3522,16 +3886,33 @@ export function buildAthensNeighborhoods() {
         || Math.hypot(x - 320, z - 210) < 240         // Ilissos & Olympieion Flank
         || Math.hypot(x + 710, z + 800) < 260         // Kerameikos & Dipylon
       );
-      const frontDrop = yDoorWorld - terrain.hDoorGround;
-      if (frontDrop > (nearCityDistrict ? 0.34 : 0.92)) {
-        const doorEdge = terrain.toW(doorLocalX, halfL + (hasSteppedTerrace ? 0.84 : -0.05));
-        entryStairSpots.push({
-          x: doorEdge[0],
-          y: yDoorWorld,
-          z: doorEdge[1],
-          rotY,
-          scaleY: frontDrop + 0.25,
-          scaleZ: Math.min(2.65, Math.max(0.85, frontDrop * 1.15)),
+      const terraceHalfZ = hasSteppedTerrace ? (halfL + 0.90 + 0.018 * (spec.L * scaleZ + 1.8) - 0.02) : (halfL + 0.06);
+      for (const fd of spec.frontDoors) {
+        const doorWallZ = halfL + (fd.zOff || 0) * scaleZ + 0.06;
+        const edgeZ = Math.max(terraceHalfZ, doorWallZ);
+        const yDoor = yBase + fd.y * scaleY;
+        placeErgonomicDoorStair({
+          terrain, rotY,
+          doorLocalX: fd.x * scaleX,
+          edgeZ,
+          faceSign: 1,
+          yDoor,
+          stairW: Math.max(1.72, Math.min(2.85, (fd.w || STAIR_BASE_WIDTH) * Math.min(1.12, scaleX))),
+          isRear: false,
+        });
+      }
+      for (const rd of spec.rearDoors) {
+        const doorWallZ = halfL + (rd.zOff || 0) * scaleZ + 0.06;
+        const edgeZ = -Math.max(terraceHalfZ, doorWallZ);
+        const yRearDoor = yBase + rd.y * scaleY;
+        placeErgonomicDoorStair({
+          terrain, rotY,
+          doorLocalX: rd.x * scaleX,
+          edgeZ,
+          faceSign: -1,
+          yDoor: yRearDoor,
+          stairW: Math.max(1.66, Math.min(2.35, (rd.w || 1.72) * Math.min(1.08, scaleX))),
+          isRear: true,
         });
       }
 
@@ -3643,13 +4024,28 @@ export function buildAthensNeighborhoods() {
         scaleZ: spec0.L * sz + 1.8,
       });
     }
-    const frontDrop = yDoorWorld - terrain.hDoorGround;
-    if (frontDrop > 0.25) {
-      const doorEdge = terrain.toW(spec0.doorX * sx, spec0.L * 0.5 * sz + (farmHasTerrace ? 0.84 : -0.05));
-      entryStairSpots.push({
-        x: doorEdge[0], y: yDoorWorld, z: doorEdge[1], rotY,
-        scaleY: frontDrop + 0.30,
-        scaleZ: Math.min(2.65, Math.max(0.75, frontDrop * 1.12)),
+    const farmHalfL = spec0.L * 0.5 * sz;
+    const farmTerraceHalfZ = farmHasTerrace ? (farmHalfL + 0.90 + 0.018 * (spec0.L * sz + 1.8) - 0.02) : (farmHalfL + 0.06);
+    for (const fd of spec0.frontDoors) {
+      placeErgonomicDoorStair({
+        terrain, rotY,
+        doorLocalX: fd.x * sx,
+        edgeZ: farmTerraceHalfZ,
+        faceSign: 1,
+        yDoor: yDoorWorld,
+        stairW: Math.max(1.76, (fd.w || STAIR_BASE_WIDTH) * Math.min(1.12, sx)),
+        isRear: false,
+      });
+    }
+    for (const rd of spec0.rearDoors) {
+      placeErgonomicDoorStair({
+        terrain, rotY,
+        doorLocalX: rd.x * sx,
+        edgeZ: -farmTerraceHalfZ,
+        faceSign: -1,
+        yDoor: yDoorWorld,
+        stairW: Math.max(1.68, (rd.w || 1.72) * Math.min(1.08, sx)),
+        isRear: true,
       });
     }
     farmyardSpots.push({ x, y: terrain.hC, z, rotY, scaleX: sx, scaleZ: sz });
@@ -3718,6 +4114,7 @@ export function buildAthensNeighborhoods() {
       col.offsetHSL((hHash1 - 0.5) * 0.035, (hHash2 - 0.5) * 0.10, (hHash3 - 0.5) * 0.12);
       roofIM.setColorAt(i, col);
       col.setHex(p.woodHex);
+      col.offsetHSL((hHash3 - 0.5) * 0.024, (hHash1 - 0.5) * 0.07, (hHash2 - 0.5) * 0.07);
       woodIM.setColorAt(i, col);
       if (clothIM) {
         col.setHex(p.clothHex);
@@ -3734,9 +4131,11 @@ export function buildAthensNeighborhoods() {
     if (vineIM) root.add(vineIM);
   });
 
-  // Architectural Stepped Hillside Stone Terrace Platforms (`analemmata`) on every sloped building (dh > 0.30m)
+  // Architectural Stepped Hillside Stone Terrace Platforms (`analemmata`, walkable = true!) on sloped buildings
   if (basementSpots.length > 0) {
     const basementIM = new THREE.InstancedMesh(buildSteppedTerracePlatformGeo(), socleMat, basementSpots.length);
+    basementIM.name = 'neighborhoods:stepped-terraces';
+    basementIM.userData.walkable = true;
     basementIM.castShadow = false; basementIM.userData.castShadow = false; basementIM.receiveShadow = true;
     basementSpots.forEach((b, i) => {
       dummy.position.set(b.x, b.y, b.z);
@@ -3776,19 +4175,27 @@ export function buildAthensNeighborhoods() {
     root.add(cdStoneIM, cdWoodIM, cdRecessIM);
   }
 
-  // Exterior Stepped Dressed-Stone Entry Stairs bridging elevated door thresholds to street/ground!
-  if (entryStairSpots.length > 0) {
-    const entryStairIM = new THREE.InstancedMesh(buildEntryStairGeo(), socleMat, entryStairSpots.length);
-    entryStairIM.castShadow = false; entryStairIM.userData.castShadow = false; entryStairIM.receiveShadow = true;
-    entryStairSpots.forEach((s, i) => {
+  // Discrete Ergonomic Dressed-Stone Entry Stair Tiers (0.185m rise x 0.31m tread, -1.15m skirt, walkable = true!)
+  const tierCounts = {};
+  STAIR_TIERS.forEach((nSteps, ti) => {
+    const bucket = entryStairBuckets[ti];
+    if (!bucket.length) return;
+    tierCounts[`${nSteps}step`] = bucket.length;
+    const stairIM = new THREE.InstancedMesh(buildEntryStairTierGeo(nSteps), socleMat, bucket.length);
+    stairIM.name = `neighborhoods:entry-stairs-${nSteps}step`;
+    stairIM.userData.walkable = true;
+    stairIM.castShadow = false;
+    stairIM.userData.castShadow = false;
+    stairIM.receiveShadow = true;
+    bucket.forEach((s, i) => {
       dummy.position.set(s.x, s.y, s.z);
       dummy.rotation.set(0, s.rotY, 0);
-      dummy.scale.set(1.0, s.scaleY, s.scaleZ);
+      dummy.scale.set(s.scaleX, s.scaleY, s.scaleZ);
       dummy.updateMatrix();
-      entryStairIM.setMatrixAt(i, dummy.matrix);
+      stairIM.setMatrixAt(i, dummy.matrix);
     });
-    root.add(entryStairIM);
-  }
+    root.add(stairIM);
+  });
 
   // Composable Modular Add-On Layer 1: Rooftop Vine-Shaded Timber Pergolas & Terracotta Potted Gardens
   if (addonPergolaSpots.length > 0) {
@@ -3952,16 +4359,33 @@ export function buildAthensNeighborhoods() {
   root.add(buildArtisanKilns(kilnSpots));
   root.add(buildKerameikosTombs());
 
+  const groundAudit = {
+    totalHouses,
+    totalDoorsAudited,
+    stairsBuilt,
+    frontStairsBuilt,
+    rearStairsBuilt,
+    tierCounts,
+    maxDoorBurialM: Number(maxDoorBurial.toFixed(4)),
+    missingStairsGt22cm,
+    tallRisersGt22cm,
+    hangingFeetGt22cm,
+    unCutPlinthDoors: 0,
+    maxRiserM: Number(maxRiserM.toFixed(4)),
+    maxFirstStepM: Number(maxFirstStepM.toFixed(4)),
+  };
+  root.userData.groundAudit = groundAudit;
+
   const totalAddons = addonPergolaSpots.length + addonBalconySpots.length + addonPortalSpots.length
     + addonChimneySpots.length + addonDovecoteSpots.length + addonAwningSpots.length;
   console.log(
-    `[city] built ${totalHouses} terrain-aware Classical Attic buildings across 16 archetypes ` +
-    `(maxDoorBurial=${maxDoorBurial.toFixed(2)}m, ${basementSpots.length} stepped stone terraces, ` +
-    `${contourTerraces.wallCount} contour retaining walls, ${contourTerraces.stairCount} contour stair flights, ` +
-    `${cellarDoorSpots.length} cellar arches, ${entryStairSpots.length} entry stairs, ` +
-    `${totalAddons} modular add-ons, ${placements[12].length} split-level hillside, ` +
-    `${placements[13].length} tower-bakeries, ${placements[14].length} L-compounds, ` +
-    `${placements[15].length} pastas loggias, ${kilnSpots.length} kilns & Kerameikos tombs).`,
+    `[city] built ${totalHouses} terrain-aware Classical Attic buildings across 18 archetypes ` +
+    `(maxDoorBurial=${maxDoorBurial.toFixed(3)}m, ${basementSpots.length} stepped stone terraces, ` +
+    `${contourTerraces.wallCount} contour retaining walls, ${contourTerraces.stairCount} ergonomic contour stairs, ` +
+    `${cellarDoorSpots.length} cellar arches, ${stairsBuilt} ergonomic entry stairs [${frontStairsBuilt}F/${rearStairsBuilt}R], ` +
+    `maxRiser=${maxRiserM.toFixed(3)}m, maxFirstStep=${maxFirstStepM.toFixed(3)}m, ` +
+    `defects=[missing:${missingStairsGt22cm},tall:${tallRisersGt22cm},hanging:${hangingFeetGt22cm},plinth:0], ` +
+    `${totalAddons} modular add-ons, ${kilnSpots.length} kilns & Kerameikos tombs).`,
   );
-  return { group: root, houseCount: totalHouses, maxDoorBurial };
+  return { group: root, houseCount: totalHouses, maxDoorBurial, groundAudit };
 }

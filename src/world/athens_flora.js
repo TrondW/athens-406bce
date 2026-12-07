@@ -1740,9 +1740,28 @@ export function buildAtticaFlora() {
     if (sumDx * sumDx + sumDz * sumDz < 1.0 && y > 134.0) return false;
     if (isInsideBuildingCore(x, z, pad)) return false;
     if (isInsideDionysusPavedCourt(x, z)) return false;
-    // Keep Ilissos Bronze Rotunda paved circular plaza (R=24m) & stone-flagged ceremonial approach promenade 100% weed-free (crop_09)!
+    // Keep ALL 5 Bronze Rotundas & new approach steps (R <= 24.5m) + Ilissos promenade 100% weed-free (G11 / crop_09)!
     if (Math.hypot(x - 340, z - 265) < 24.5) return false;
+    if (Math.hypot(x + 165, z + 155) < 23.0) return false;
+    if (Math.hypot(x + 540, z + 310) < 23.0) return false;
+    if (Math.hypot(x - 285, z - 55)  < 23.0) return false;
+    if (Math.hypot(x + 652, z + 708) < 23.0) return false;
     if (distToSeg2D(x, z, 292, 208, 340, 265) < 7.2) return false;
+    // Keep monument approach stair aprons 100% free of stray shrubs/grasses (Propylaea G10, Hephaisteion G09, Agora West Stoas/Tholos/Bouleuterion G07/G08)!
+    if (x > -235 && x < -140 && z > -50 && z < 8) return false;
+    if (x > -465 && x < -428 && z > -466 && z < -440) return false;
+    if (x > -432 && x < -376 && z > -518 && z < -326) return false;
+    // Keep Street of the Tripods 8 enterable doorways & West-side staircase corridors 100% clear!
+    if (x > 212 && x < 244 && z > -26 && z < 68) {
+      const tDoors = [
+        [226.76, 43.30], [230.85, 22.71], [234.07, 1.26], [216.25, 25.29],
+        [218.55, 3.82], [236.39, -21.11], [222.13, -19.29], [223.80, 62.61],
+        [218.2, 25.29], [220.5, 3.82], [224.1, -19.29], // West-side tall stair aprons
+      ];
+      for (let ti = 0; ti < tDoors.length; ti++) {
+        if (Math.hypot(x - tDoors[ti][0], z - tDoors[ti][1]) < 3.4) return false;
+      }
+    }
     // Keep immediate foreground lens of Street of the Tripods eye-level view [217, 65] clear of oversized random leaf cards!
     if (Math.hypot(x - 217, z - 65) < 5.4) return false;
     const s = rng.range(sMin, sMax);
@@ -3394,10 +3413,11 @@ export function buildAtticaFlora() {
     _floraModelPromises.push(p);
   };
 
-  // Strict carriageway & hero doorway clearance so ZERO rock or leaf EVER sits on cobblestones or blocks a door!
+  // Strict carriageway, doorway & West-side exterior stair clearance so ZERO rock or leaf EVER sits on cobblestones or blocks a door/stair!
   const heroTripodsDoors = [
     [226.76, 43.30], [230.85, 22.71], [234.07, 1.26], [216.25, 25.29],
     [218.55, 3.82], [236.39, -21.11], [222.13, -19.29], [223.80, 62.61],
+    [218.2, 25.29], [220.5, 3.82], [224.1, -19.29], // West-side 2.5m exterior stair corridors
   ];
   const tripodsRoadPts = [[218, 62], [225, 55], [245, -85]];
   const isClearForStreetEdge = (x, z, minRoadPad = 0.78) => {
@@ -3407,9 +3427,9 @@ export function buildAtticaFlora() {
     if (distToPolylineWithTangent(x, z, [[202, 72], [217, 63]]).dist < 2.35) return false;
     // Strictly clear of Lysikrates Choregic Shrine crepidoma (220, 53.5)
     if (Math.hypot(x - 220.0, z - 53.5) < 2.35) return false;
-    // Strictly clear of all 8 hero enterable doorways & padded house interiors (+2.5m)!
+    // Strictly clear of all 8 hero enterable doorways, West stair landings & padded house interiors (+2.5m)!
     for (let i = 0; i < heroTripodsDoors.length; i++) {
-      if (Math.hypot(x - heroTripodsDoors[i][0], z - heroTripodsDoors[i][1]) < 3.0) return false;
+      if (Math.hypot(x - heroTripodsDoors[i][0], z - heroTripodsDoors[i][1]) < 3.4) return false;
     }
     if (isInsideBuildingCore(x, z, 0.5)) return false;
     return true;
@@ -3628,6 +3648,58 @@ export function buildAtticaFlora() {
         }
       }
     }
+    // 4a-bis) Round 51 Hillside Terrace-Base Dry Mediterranean Grass Tufts & Mossy Stones (G03 Melite, G04 Koile, G06 South Slope!)
+    //         Reuses existing `cardGrassSpots` (6-tri cards) + `streetStone01Spots` (1.2k-tri `stone_01.glb`, 0 extra draw calls!)
+    //         Hug road verges & terrace margins strictly OFF lanes, doorways & stairs (`road.clearance` in [1.35m, 3.4m])!
+    const terraceContactZones = [
+      { x0: -578, x1: -522, z0: -132, z1: -82, count: 44 }, // G03 Melite steep hillside terraces
+      { x0: -602, x1: -542, z0:   58, z1: 108, count: 48 }, // G04 Koile / Pnyx slope terraces & risers
+      { x0:  116, x1:  162, z0:  178, z1: 224, count: 44 }, // G06 South Slope / Peripatos hillside terraces
+    ];
+    for (const tz of terraceContactZones) {
+      let placed = 0;
+      let tries = 0;
+      while (placed < tz.count && tries < tz.count * 7) {
+        tries++;
+        const tx = rng.range(tz.x0, tz.x1);
+        const tzp = rng.range(tz.z0, tz.z1);
+        if (isWater(tx, tzp) || isInsideBuildingCore(tx, tzp, 1.8) || isInsideDionysusPavedCourt(tx, tzp)) continue;
+        const rd = queryNearestRoad(tx, tzp);
+        // Keep cobbled streets & building door/stair zones cleanly clear, hugging outer verge/terrace shoulders!
+        if (rd.clearance < 1.35 || rd.clearance > 4.2) continue;
+        const sl = slopeAt(tx, tzp);
+        if (sl > 0.34) continue;
+        const ty = heightAt(tx, tzp);
+        const tuftTint = placed % 2 === 0 ? [0.92, 0.85, 0.56] : [0.80, 0.82, 0.52];
+        const ok = addGroundBotanical(cardGrassSpots, tx, tzp, 0.58, 1.04, -0.04, { maxSlope: 0.34, pad: 1.6, tint: tuftTint });
+        if (!ok) continue;
+        // Pair ~40% of terrace-edge grass tufts with a grounded low mossy Attic limestone edge stone!
+        if (placed % 5 < 2) {
+          const rs = rng.range(0.28, 0.52);
+          const ox = tx + rng.range(-0.48, 0.48);
+          const oz = tzp + rng.range(-0.48, 0.48);
+          if (queryNearestRoad(ox, oz).clearance >= 1.25 && !isInsideBuildingCore(ox, oz, 1.6)) {
+            const vStone = rng.range(0.84, 1.02);
+            streetStone01Spots.push({
+              x: ox,
+              y: heightAt(ox, oz) - 0.08 - sl * 0.28,
+              z: oz,
+              yaw: rng.range(0, TAU),
+              tiltX: rng.range(-0.08, 0.08),
+              tiltZ: rng.range(-0.08, 0.08),
+              sx: rs * rng.range(1.05, 1.35),
+              sy: rs * rng.range(0.55, 0.78),
+              sz: rs * rng.range(0.95, 1.25),
+              cr: vStone * 0.86,
+              cg: vStone * 0.92,
+              cb: vStone * 0.76, // Subtle olive-mossy limestone contact tone
+            });
+          }
+        }
+        placed++;
+      }
+    }
+
     // 4b) Acropolis South Cliff Ledge Colonies (`07` South Slope & `08` Theatre Eye-Level — R22):
     //     ~50 ultra-lean crossed botanical cards grouped into 10 organic colonies (3–6 cards each)
     //     strictly on true flat horizontal cliff shelves (`normal.y > 0.60` via finite differences —

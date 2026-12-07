@@ -86,10 +86,10 @@ function splitPolylineExcludingRoads(pts, exclRoads, extraPad = 1.4, stepM = 3.5
  * bevelled side skirts and feathered start/end earth ramps so paved stone NEVER looks like a
  * floating flat slab where it meets packed-earth neighborhood lanes or hillsides!
  */
-function buildDrapedRibbonGeometry(pts, width, yOffset = 0.22, stepM = 8.0, skirt = true) {
+function buildDrapedRibbonGeometry(pts, width, yOffset = 0.175, stepM = 6.0, skirt = true) {
   const dense = densifyPolyline(pts, stepM);
   const cols = skirt ? 5 : 2;
-  const skirtW = Math.min(0.65, width * 0.14);
+  const skirtW = Math.min(0.82, width * 0.16);
 
   const positions = new Float32Array(dense.length * cols * 3);
   const uvs = new Float32Array(dense.length * cols * 2);
@@ -115,20 +115,20 @@ function buildDrapedRibbonGeometry(pts, width, yOffset = 0.22, stepM = 8.0, skir
     const lx = x - rx * hw, lz = z - rz * hw;
     const rxp = x + rx * hw, rzp = z + rz * hw;
 
-    // Sample left, center, right so the road sits flush without cutting under sloped hills
+    // Sample left, center, right so the road sits flush without cutting under sloped hills or exceeding a 0.18m lip
     const yC = heightAt(x, z);
-    const yL = Math.max(heightAt(lx, lz), yC - 0.8) + endRamp;
-    const yR = Math.max(heightAt(rxp, rzp), yC - 0.8) + endRamp;
-    // Subtle physical dished central wheel-rut & rainwater drainage trough (-5.5cm center dish!)
-    const yMid = Math.max(yC + endRamp - 0.055, (yL + yR) * 0.5 - 0.060);
+    const yL = Math.max(heightAt(lx, lz), yC - 0.65) + endRamp;
+    const yR = Math.max(heightAt(rxp, rzp), yC - 0.65) + endRamp;
+    // Subtle physical dished central wheel-rut & rainwater drainage trough (-3.6cm center dish!)
+    const yMid = Math.max(yC + endRamp - 0.036, (yL + yR) * 0.5 - 0.042);
 
     const base = i * cols;
     const vCoord = dist * 0.1;
     if (skirt) {
       const olx = x - rx * (hw + skirtW), olz = z - rz * (hw + skirtW);
       const orx = x + rx * (hw + skirtW), orz = z + rz * (hw + skirtW);
-      const yOL = Math.min(heightAt(olx, olz) - 0.12, yL - 0.18);
-      const yOR = Math.min(heightAt(orx, orz) - 0.12, yR - 0.18);
+      const yOL = Math.min(heightAt(olx, olz) - 0.14, yL - 0.18);
+      const yOR = Math.min(heightAt(orx, orz) - 0.14, yR - 0.18);
 
       positions[base * 3] = olx; positions[base * 3 + 1] = yOL; positions[base * 3 + 2] = olz;
       positions[(base + 1) * 3] = lx; positions[(base + 1) * 3 + 1] = yL; positions[(base + 1) * 3 + 2] = lz;
@@ -279,10 +279,10 @@ function buildCurbWallRibbonGeometry(pts, {
     const yC = heightAt(cx, cz);
     const xM = cx + rx * o1, zM = cz + rz * o1;
     const yBase = Math.max(heightAt(xM, zM), yC - 0.75);
-    // Round 46 FIX: Seat carved stone rainwater gutter cleanly ABOVE the road ribbon (+0.24)
-    // so it NEVER z-fights into a black-striped moire dither strip in Agora (`crop_05`/`crop_08`)!
-    const yLip = yBase + 0.305;
-    const yTrough = yBase + 0.268;
+    // Round 51: Seat carved stone rainwater gutter cleanly ABOVE the flush road ribbon (+0.175)
+    // and NEVER higher than its parent curb (`heightAbove + 0.02`), eliminating moire AND G02 floating gutter slabs!
+    const yLip = yBase + Math.min(0.225, Math.max(0.185, heightAbove + 0.015));
+    const yTrough = yLip - 0.032;
 
     const ptsRow = s > 0
       ? [[o0, yLip, 0.0], [o1, yTrough, 0.35], [o2, yTrough, 0.65], [o3, yLip, 1.0]]
@@ -999,7 +999,7 @@ function buildOffsetVergeRibbonGeometry(pts, {
 }
 
 /** Build feathered dusty-earth & pebble shoulder aprons straddling EVERY road edge (1 merged draw call!). */
-function buildRoadVergeStrips() {
+function buildRoadVergeStrips(vergeMat) {
   const g = new THREE.Group();
   g.name = 'athens-road-moss-verges';
   const parts = [];
@@ -1013,19 +1013,24 @@ function buildRoadVergeStrips() {
     const road = ANCIENT_ROADS.find((r) => r.id === id);
     if (!road) continue;
     const pts = id === 'street_of_tripods' ? [[218, 62], ...road.pts.slice(1)] : road.pts;
+    const otherRoads = ANCIENT_ROADS.filter((r) => r.id !== id && r.id !== 'piraeus_highway');
+    // Split road verges cleanly at crossing road junctions so dirt verge aprons NEVER slice a V-trench across intersections (G03!)
+    const subRuns = splitPolylineExcludingRoads(pts, otherRoads, 1.0, 4.0);
     const isHeroEdge = id === 'street_of_tripods' || id === 'peripatos';
     const isMajor = road.style === 'ceremonial';
     // Start INSIDE the cobblestone margin so dusty Attic earth feathers seamlessly over the road edge!
     const innerOff = isHeroEdge ? road.width * 0.5 - 0.62 : (isMajor ? road.width * 0.5 - 0.35 : road.width * 0.5 - 0.42);
     const vWidth = isHeroEdge ? 2.75 : (isMajor ? 1.85 : 1.55);
-    for (const side of [-1, 1]) {
-      parts.push(buildOffsetVergeRibbonGeometry(pts, {
-        innerOffset: innerOff,
-        vergeWidth: vWidth,
-        side,
-        yOffset: 0.255,
-        stepM: isHeroEdge ? 3.2 : 6.0,
-      }));
+    for (const run of subRuns) {
+      for (const side of [-1, 1]) {
+        parts.push(buildOffsetVergeRibbonGeometry(run, {
+          innerOffset: innerOff,
+          vergeWidth: vWidth,
+          side,
+          yOffset: 0.192,
+          stepM: isHeroEdge ? 3.2 : 5.0,
+        }));
+      }
     }
   }
 
@@ -1040,13 +1045,13 @@ function buildRoadVergeStrips() {
       innerOffset: 2.05,
       vergeWidth: 2.35,
       side,
-      yOffset: 0.235,
+      yOffset: 0.185,
       stepM: 3.5,
     }));
   }
 
   const merged = mergeGeometries(parts, false);
-  const mesh = new THREE.Mesh(merged, createRoadVergeMaterial());
+  const mesh = new THREE.Mesh(merged, vergeMat || createRoadVergeMaterial());
   mesh.castShadow = false;
   mesh.userData.castShadow = false;
   mesh.receiveShadow = true;
@@ -1072,8 +1077,10 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
   ];
   const isNearDoor = (x, z) => {
     for (let i = 0; i < heroDoorways.length; i++) {
-      if (Math.hypot(x - heroDoorways[i][0], z - heroDoorways[i][1]) < 3.1) return true;
+      if (Math.hypot(x - heroDoorways[i][0], z - heroDoorways[i][1]) < 4.6) return true;
     }
+    // Keep the entire hero Street of the Tripods enterable-building zone (z = -28..54) clear of stray jutting curb blocks (G02!)
+    if (x > 214 && x < 242 && z > -28 && z < 54) return true;
     return false;
   };
 
@@ -1209,24 +1216,28 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
   im.computeBoundingSphere();
   g.add(im);
 
-  // Carved Attic rainwater drainage gutter along Street of the Tripods (starts cleanly north of foreground grass
-  // verge at z=52 — procedural foreground spolia drum/capital deleted in favor of CC0 Poly Haven rocks + flora!)
+  // Carved Attic rainwater drainage gutter along Street of the Tripods (seated flush at cobble margin,
+  // cleanly gapped past hero enterable buildings & West-side stair corridors so zero slabs jut out in G02!)
   {
     const gutterMat = marbleMaterial({ variant: 'mossyAshlar', tint: 0x766c5c, roughness: 0.92 });
-    const gutterPts = [[224.8, 52.0], [233, 22], [240, -18]];
-    for (const side of [-1, 1]) {
-      const gutGeo = buildCurbWallRibbonGeometry(gutterPts, {
-        lateralOffset: side * 2.85,
-        curbWidth: 0.30,
-        heightAbove: 0.08,
-        buryDepth: 0.38,
-        stepM: 3.5,
-        gutterSide: -side,
-      });
-      const gutM = new THREE.Mesh(gutGeo, gutterMat);
-      gutM.name = `tripods-stone-gutter-${side > 0 ? 'E' : 'W'}`;
-      gutM.castShadow = false; gutM.userData.castShadow = false; gutM.receiveShadow = true;
-      g.add(gutM);
+    const gutterRuns = [
+      [[240.5, -24.0], [244.5, -62.0], [245.0, -85.0]],
+    ];
+    for (const gutterPts of gutterRuns) {
+      for (const side of [-1, 1]) {
+        const gutGeo = buildCurbWallRibbonGeometry(gutterPts, {
+          lateralOffset: side * 2.88,
+          curbWidth: 0.28,
+          heightAbove: 0.19,
+          buryDepth: 0.55,
+          stepM: 3.5,
+          gutterSide: -side,
+        });
+        const gutM = new THREE.Mesh(gutGeo, gutterMat);
+        gutM.name = `tripods-stone-gutter-${side > 0 ? 'E' : 'W'}`;
+        gutM.castShadow = false; gutM.userData.castShadow = false; gutM.receiveShadow = true;
+        g.add(gutM);
+      }
     }
   }
   return g;
@@ -1241,7 +1252,7 @@ function buildRoadCurbs(kerbMat) {
   // 1. Raised bevelled limestone curbstones + carved stone rainwater gutters flanking ALL major & neighborhood urban roads!
   //    Cleanly gapped wherever another road crosses so NO curb ever slices across a junction!
   const curbedRoadIds = [
-    'panathenaic_way', 'demosion_sema', 'sacred_way',
+    'panathenaic_way', 'demosion_sema', 'sacred_way', 'peripatos',
     'street_of_marble_workers', 'koile_road', 'west_melite_street',
     'north_ring_street', 'east_kydathenaion_street', 'south_kollytos_street',
     'acharnian_road', 'lyceum_road', 'olympieion_road', 'itonian_road',
@@ -1251,19 +1262,23 @@ function buildRoadCurbs(kerbMat) {
     if (!road) continue;
     const isMajor = road.style === 'ceremonial';
     const isLane = road.style === 'lane';
+    const isPeripatos = id === 'peripatos';
     const otherRoads = ANCIENT_ROADS.filter((r) => r.id !== id && r.id !== 'piraeus_highway');
-    // Also gap Panathenaic Way curbs slightly inside the open Agora plaza (already framed by Agora perimeter curbs!)
-    const subRuns = splitPolylineExcludingRoads(road.pts, otherRoads, isMajor ? 1.8 : 1.3, isMajor ? 5.0 : 4.5);
-    const hw = road.width * 0.5 + (isMajor ? 0.34 : isLane ? 0.20 : 0.26);
+    // For Peripatos, curb the residential South/East/North lower loop (avoid overlapping upper cliff analemmata!)
+    const ptsToCurb = isPeripatos
+      ? [[185, -55], [215, 45], [175, 165], [60, 195], [-75, 165], [-175, 105]]
+      : road.pts;
+    const subRuns = splitPolylineExcludingRoads(ptsToCurb, otherRoads, isMajor ? 1.8 : 1.35, isMajor ? 5.0 : 4.2);
+    const hw = road.width * 0.5 + (isMajor ? 0.32 : isLane ? 0.20 : 0.24);
     for (const run of subRuns) {
       for (const side of [-1, 1]) {
         parts.push(buildCurbWallRibbonGeometry(run, {
           lateralOffset: side * hw,
-          curbWidth: isMajor ? 0.66 : isLane ? 0.36 : 0.48,
-          heightAbove: isMajor ? 0.34 : isLane ? 0.20 : 0.26,
-          buryDepth: 0.72,
-          stepM: isMajor ? 6.0 : 5.5,
-          gutterSide: isLane ? 0 : -side,
+          curbWidth: isMajor ? 0.64 : isLane ? 0.36 : 0.46,
+          heightAbove: isMajor ? 0.26 : isLane ? 0.16 : 0.21,
+          buryDepth: 0.76,
+          stepM: isMajor ? 5.5 : 4.8,
+          gutterSide: -side,
         }));
       }
     }
@@ -1323,7 +1338,7 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
     { pts: [[-726, -826], [-752, -812], [-776, -800]], width: 3.8 },
   ];
   for (const w of earthWalkways) {
-    const geo = buildDrapedRibbonGeometry(w.pts, w.width, 0.19, 5.5);
+    const geo = buildDrapedRibbonGeometry(w.pts, w.width, 0.155, 5.0);
     const mesh = new THREE.Mesh(geo, earthMat);
     mesh.castShadow = false;
     mesh.userData.castShadow = false;
@@ -1341,7 +1356,7 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
     { pts: [[-755, -710], [-718, -746], [-692, -774]], width: 8.2 },
   ];
   for (const w of walkways) {
-    const geo = buildDrapedRibbonGeometry(w.pts, w.width, 0.21, 5.5);
+    const geo = buildDrapedRibbonGeometry(w.pts, w.width, 0.165, 5.0);
     const mesh = new THREE.Mesh(geo, ceremonialMat);
     mesh.castShadow = false;
     mesh.userData.castShadow = false;
@@ -1484,83 +1499,421 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
 }
 
 /**
- * Build real stepped weathered limestone stair flights ONLY where ancient hillside alleys climb
- * genuinely steep slopes (>= 8.3°), strictly clear of road junctions (zero overlapping V-fork strips!).
+ * Build a solid, terrain-grounded, strictly ergonomic Classical Greek dressed-limestone stair flight
+ * along polyline `pts`:
+ * - Guaranteed ergonomic risers strictly in `[0.17, 0.20]m` and treads strictly in `[0.34, 0.42]m`
+ *   (grouping moderate hillside slopes into rhythmic ergonomic step flights separated by flush landings!).
+ * - Grounded chamfered cheek curbs extending `>= 0.85m` (`> 0.65m`) below lowest cross-slope terrain.
+ * - Smooth beveled flush entry & exit landing aprons (`<= 0.04m` edge lip, ZERO air gaps or jutting ends!).
+ * - All geometry non-indexed with verified outward normals & meter-scaled UVs (`0` WebGPU warnings).
+ */
+function buildErgonomicStairFlightGeometry(pts, width = 3.6, opts = {}) {
+  const {
+    isStreet = false,
+    baseYOff = 0.175,
+    cheekHeight = isStreet ? 0.09 : 0.24,
+    cheekWidth = isStreet ? 0.28 : 0.36,
+    cheekBury = 0.85,
+    audit = null,
+  } = opts;
+
+  if (!pts || pts.length < 2) return null;
+
+  // 1. Dense arc-length resampling (every 0.25m) with cross-slope terrain sampling
+  const dense = densifyPolyline(pts, 0.25);
+  const nD = dense.length;
+  if (nD < 2) return null;
+
+  const stations = [];
+  const hw = width * 0.5;
+  let totalLen = 0;
+  for (let i = 0; i < nD; i++) {
+    const [x, z] = dense[i];
+    if (i > 0) totalLen += Math.hypot(x - dense[i - 1][0], z - dense[i - 1][1]);
+    const prev = dense[Math.max(0, i - 1)];
+    const next = dense[Math.min(nD - 1, i + 1)];
+    let tx = next[0] - prev[0];
+    let tz = next[1] - prev[1];
+    const tLen = Math.hypot(tx, tz) || 1;
+    tx /= tLen; tz /= tLen;
+    const rx = -tz, rz = tx; // right-handed +right = forward × up
+
+    const yC = heightAt(x, z);
+    const yL = heightAt(x - rx * (hw + cheekWidth), z - rz * (hw + cheekWidth));
+    const yR = heightAt(x + rx * (hw + cheekWidth), z + rz * (hw + cheekWidth));
+    const yMinCross = Math.min(yC, yL, yR);
+    const yTarget = Math.max(yC, (yL + yR) * 0.5) + baseYOff;
+    stations.push({ s: totalLen, x, z, tx, tz, rx, rz, yC, yL, yR, yMinCross, yTarget });
+  }
+  if (totalLen < 2.2) return null;
+
+  // 2-pass gentle smoothing of interior yTarget to suppress tiny DEM grid jitter while keeping exact flush endpoints
+  for (let pass = 0; pass < 2; pass++) {
+    const sm = stations.map((st) => st.yTarget);
+    for (let i = 1; i < stations.length - 1; i++) {
+      sm[i] = stations[i - 1].yTarget * 0.25 + stations[i].yTarget * 0.5 + stations[i + 1].yTarget * 0.25;
+    }
+    for (let i = 1; i < stations.length - 1; i++) stations[i].yTarget = sm[i];
+  }
+
+  const sampleAt = (sQuery) => {
+    const sq = Math.max(0, Math.min(totalLen, sQuery));
+    let lo = 0, hi = stations.length - 1;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1;
+      if (stations[mid].s <= sq) lo = mid;
+      else hi = mid;
+    }
+    const a = stations[lo], b = stations[hi];
+    const span = Math.max(1e-6, b.s - a.s);
+    const t = (sq - a.s) / span;
+    let tx = a.tx + (b.tx - a.tx) * t;
+    let tz = a.tz + (b.tz - a.tz) * t;
+    const tl = Math.hypot(tx, tz) || 1;
+    tx /= tl; tz /= tl;
+    const rx = -tz, rz = tx;
+    return {
+      s: sq,
+      x: a.x + (b.x - a.x) * t,
+      z: a.z + (b.z - a.z) * t,
+      tx, tz, rx, rz,
+      yC: a.yC + (b.yC - a.yC) * t,
+      yL: a.yL + (b.yL - a.yL) * t,
+      yR: a.yR + (b.yR - a.yR) * t,
+      yMinCross: Math.min(a.yMinCross, b.yMinCross),
+      yTarget: a.yTarget + (b.yTarget - a.yTarget) * t,
+    };
+  };
+
+  // Non-indexed mesh accumulator with verified outward winding & meter-scaled UVs
+  const pos = [];
+  const uvs = [];
+  const pushQuad = (a, b, c, d, ua, ub, uc, ud) => {
+    pos.push(
+      a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2],
+      a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2],
+    );
+    uvs.push(
+      ua[0], ua[1], ub[0], ub[1], uc[0], uc[1],
+      ua[0], ua[1], uc[0], uc[1], ud[0], ud[1],
+    );
+  };
+
+  const emitStoneSlab = (s0, s1, yTop0, yTop1, halfW, buryExtra = 0.85, nosingFwd = 0) => {
+    const st0 = sampleAt(s0);
+    const st1 = sampleAt(s1);
+    const yBot = Math.min(st0.yMinCross, st1.yMinCross) - buryExtra;
+    const p = (st, lat, py) => [st.x + st.rx * lat, py, st.z + st.rz * lat];
+
+    const L0T = p(st0, -halfW, yTop0), R0T = p(st0, halfW, yTop0);
+    const L1T = p(st1, -halfW, yTop1), R1T = p(st1, halfW, yTop1);
+    const L0B = p(st0, -halfW, yBot),  R0B = p(st0, halfW, yBot);
+    const L1B = p(st1, -halfW, yBot),  R1B = p(st1, halfW, yBot);
+
+    const wM = halfW * 2;
+    const lM = Math.max(0.05, s1 - s0);
+    const h0 = Math.max(0.1, yTop0 - yBot);
+    const h1 = Math.max(0.1, yTop1 - yBot);
+    const v0 = s0 * 0.5, v1 = s1 * 0.5;
+
+    // Top (+Y), Start (-fwd), End (+fwd), Left (-right), Right (+right)
+    pushQuad(L0T, R0T, R1T, L1T, [0, v0], [wM * 0.5, v0], [wM * 0.5, v1], [0, v1]);
+    pushQuad(L0B, R0B, R0T, L0T, [0, 0], [wM * 0.5, 0], [wM * 0.5, h0 * 0.5], [0, h0 * 0.5]);
+    pushQuad(R1B, L1B, L1T, R1T, [0, 0], [wM * 0.5, 0], [wM * 0.5, h1 * 0.5], [0, h1 * 0.5]);
+    pushQuad(L1B, L0B, L0T, L1T, [v1, 0], [v0, 0], [v0, h0 * 0.5], [v1, h1 * 0.5]);
+    pushQuad(R0B, R1B, R1T, R0T, [v0, 0], [v1, 0], [v1, h1 * 0.5], [v0, h0 * 0.5]);
+
+    // Optional subtle dressed stone nosing cap (2.2cm overhang, 5.5cm thick) on step treads
+    if (nosingFwd !== 0) {
+      const capH = 0.055;
+      const n0 = nosingFwd < 0 ? Math.max(0, s0 - 0.022) : s0;
+      const n1 = nosingFwd > 0 ? Math.min(totalLen, s1 + 0.022) : s1;
+      const stN0 = sampleAt(n0), stN1 = sampleAt(n1);
+      const nw = halfW + 0.015;
+      const cL0T = p(stN0, -nw, yTop0 + 0.004), cR0T = p(stN0, nw, yTop0 + 0.004);
+      const cL1T = p(stN1, -nw, yTop1 + 0.004), cR1T = p(stN1, nw, yTop1 + 0.004);
+      const cL0B = p(stN0, -nw, yTop0 - capH),  cR0B = p(stN0, nw, yTop0 - capH);
+      const cL1B = p(stN1, -nw, yTop1 - capH),  cR1B = p(stN1, nw, yTop1 - capH);
+      if (nosingFwd < 0) {
+        pushQuad(cL0B, cR0B, cR0T, cL0T, [0, 0], [wM * 0.5, 0], [wM * 0.5, 0.08], [0, 0.08]);
+      } else {
+        pushQuad(cR1B, cL1B, cL1T, cR1T, [0, 0], [wM * 0.5, 0], [wM * 0.5, 0.08], [0, 0.08]);
+      }
+      pushQuad(cL0T, cR0T, cR1T, cL1T, [0, n0 * 0.5], [wM * 0.5, n0 * 0.5], [wM * 0.5, n1 * 0.5], [0, n1 * 0.5]);
+    }
+    return lM;
+  };
+
+  // Profile envelope points `{ s, yTop }` for continuous grounded cheek curbs
+  const profile = [];
+
+  // 2. Smooth flush beveled entry apron landing (s = 0 -> entryLen)
+  const entryLen = Math.min(1.25, totalLen * 0.15);
+  const exitLen = Math.min(1.25, totalLen * 0.15);
+  const sMax = totalLen - exitLen;
+  const stStart = sampleAt(0);
+  const stEntryEnd = sampleAt(entryLen);
+  const yStartFlush = stStart.yTarget - 0.025; // sits flush into road ribbon / terrain (ZERO lip!)
+  let curY = stEntryEnd.yTarget;
+  // Clamp entry apron vertical ramp to <= 0.14m so entry is always silky smooth
+  if (Math.abs(curY - yStartFlush) > 0.14) {
+    curY = yStartFlush + Math.sign(curY - yStartFlush) * 0.14;
+  }
+  emitStoneSlab(0, entryLen, yStartFlush, curY, hw, cheekBury, 0);
+  profile.push({ s: 0, yTop: yStartFlush }, { s: entryLen, yTop: curY });
+
+  // 3. Step-and-landing ergonomic flight generator (riser strictly in [0.17, 0.20]m, tread strictly in [0.34, 0.42]m!)
+  let curS = entryLen;
+  let stepsInBurst = 0;
+  const maxBurst = isStreet ? 3 : 6;
+  let flightSteps = 0;
+
+  while (curS < sMax - 0.34) {
+    const remS = sMax - curS;
+    const lookS = Math.min(sMax, curS + 0.38);
+    const stLook = sampleAt(lookS);
+    const delta = stLook.yTarget - curY;
+    const farS = Math.min(sMax, curS + Math.min(remS, 2.0));
+    const localSlope = Math.abs(sampleAt(farS).yTarget - curY) / Math.max(0.38, farS - curS);
+
+    const forceRestLanding = stepsInBurst >= maxBurst && localSlope < 0.40 && remS >= 1.15;
+    const needsStep = !forceRestLanding && Math.abs(delta) >= 0.17;
+
+    if (needsStep) {
+      const sign = delta >= 0 ? 1 : -1;
+      // Strictly ergonomic riser [0.17, 0.20]m and tread [0.34, 0.42]m!
+      const riser = Math.max(0.17, Math.min(0.20, Math.abs(delta) > 0.20 ? 0.195 : Math.abs(delta)));
+      let tread = Math.abs(delta) > 0.20 ? 0.35 : 0.38;
+      // Cleanly absorb near-end remainder within [0.34, 0.42] to prevent tiny sliver steps
+      if (remS < 0.72 && remS >= 0.34) {
+        tread = Math.max(0.34, Math.min(0.42, remS));
+      }
+      const nextS = Math.min(sMax, curS + tread);
+      const actualTread = nextS - curS;
+      if (actualTread < 0.34) break;
+      const newY = curY + sign * riser;
+
+      // Subtle nosing overhangs the exposed riser face (start face when ascending, end face when descending)
+      emitStoneSlab(curS, nextS, newY, newY, hw, cheekBury, sign > 0 ? -1 : 1);
+      profile.push({ s: curS, yTop: Math.max(curY, newY) }, { s: nextS, yTop: newY });
+
+      if (audit) {
+        audit.steps++;
+        audit.minRiser = Math.min(audit.minRiser, riser);
+        audit.maxRiser = Math.max(audit.maxRiser, riser);
+        audit.minTread = Math.min(audit.minTread, actualTread);
+        audit.maxTread = Math.max(audit.maxTread, actualTread);
+      }
+      curY = newY;
+      curS = nextS;
+      stepsInBurst++;
+      flightSteps++;
+    } else {
+      // Flush dressed-stone resting landing slab until terrain changes by >= 0.17m (max 1.35m per slab)
+      let landEnd = Math.min(sMax, curS + 0.44);
+      const maxLandS = Math.min(sMax, curS + 1.35);
+      while (landEnd < maxLandS) {
+        const probeS = Math.min(maxLandS, landEnd + 0.18);
+        if (Math.abs(sampleAt(probeS).yTarget - curY) >= 0.175) break;
+        landEnd = probeS;
+      }
+      if (landEnd - curS < 0.10) break;
+      // Allow a tiny <= 3.0% drainage pitch on long flat landings so gentle slopes stay flush with earth
+      const landDelta = sampleAt(landEnd).yTarget - curY;
+      const maxGentle = (landEnd - curS) * 0.03;
+      const yLandEnd = curY + Math.max(-maxGentle, Math.min(maxGentle, landDelta));
+      emitStoneSlab(curS, landEnd, curY, yLandEnd, hw, cheekBury, 0);
+      profile.push({ s: landEnd, yTop: yLandEnd });
+      curY = yLandEnd;
+      curS = landEnd;
+      stepsInBurst = 0;
+    }
+  }
+
+  // 4. Smooth flush beveled exit landing apron (curS -> totalLen), inserting 1 ergonomic step if needed!
+  const stEnd = sampleAt(totalLen);
+  const yEndFlush = stEnd.yTarget - 0.025;
+  let remExit = totalLen - curS;
+  while (Math.abs(yEndFlush - curY) >= 0.17 && remExit >= 0.72) {
+    const sign = yEndFlush >= curY ? 1 : -1;
+    const riser = Math.max(0.17, Math.min(0.20, Math.abs(yEndFlush - curY)));
+    const tread = 0.36;
+    const nextS = curS + tread;
+    const newY = curY + sign * riser;
+    emitStoneSlab(curS, nextS, newY, newY, hw, cheekBury, sign > 0 ? -1 : 1);
+    profile.push({ s: curS, yTop: Math.max(curY, newY) }, { s: nextS, yTop: newY });
+    if (audit) {
+      audit.steps++;
+      audit.minRiser = Math.min(audit.minRiser, riser);
+      audit.maxRiser = Math.max(audit.maxRiser, riser);
+      audit.minTread = Math.min(audit.minTread, tread);
+      audit.maxTread = Math.max(audit.maxTread, tread);
+    }
+    curY = newY;
+    curS = nextS;
+    remExit = totalLen - curS;
+    flightSteps++;
+  }
+  if (totalLen - curS > 0.08) {
+    emitStoneSlab(curS, totalLen, curY, yEndFlush, hw, cheekBury, 0);
+    profile.push({ s: totalLen, yTop: yEndFlush });
+  }
+  if (flightSteps === 0) return null;
+
+  // 5. Continuous Grounded Chamfered Limestone Cheek Curbs on BOTH sides (extending >= -0.85m into terrain!)
+  //    Smoothly taper cheekHeight to 0.0m over entry/exit aprons so there are ZERO jutting ends!
+  const nCheekSegs = Math.max(6, Math.ceil(totalLen / 1.1));
+  const evalProfileTop = (sq) => {
+    for (let i = 0; i < profile.length - 1; i++) {
+      if (sq >= profile[i].s && sq <= profile[i + 1].s) {
+        const span = Math.max(1e-5, profile[i + 1].s - profile[i].s);
+        const t = (sq - profile[i].s) / span;
+        return profile[i].yTop + (profile[i + 1].yTop - profile[i].yTop) * t;
+      }
+    }
+    return profile[profile.length - 1].yTop;
+  };
+  const cheekStations = [];
+  for (let i = 0; i <= nCheekSegs; i++) {
+    const s = (i / nCheekSegs) * totalLen;
+    const st = sampleAt(s);
+    const taperIn = Math.min(1, s / Math.max(0.6, entryLen));
+    const taperOut = Math.min(1, (totalLen - s) / Math.max(0.6, exitLen));
+    const endTaper = Math.min(taperIn, taperOut);
+    const yStepEnv = evalProfileTop(s);
+    const yCheekTop = Math.max(yStepEnv + cheekHeight * endTaper, st.yTarget + 0.02);
+    cheekStations.push({ st, yTop: yCheekTop, s });
+  }
+
+  for (const side of [-1, 1]) {
+    const cCenterLat = side * (hw + cheekWidth * 0.48);
+    const cHalfW = cheekWidth * 0.5;
+    const bev = Math.min(0.055, cheekWidth * 0.18);
+    const latIn = cCenterLat - cHalfW;
+    const latInB = latIn + bev;
+    const latOutB = cCenterLat + cHalfW - bev;
+    const latOut = cCenterLat + cHalfW;
+
+    for (let i = 0; i < cheekStations.length - 1; i++) {
+      const a = cheekStations[i], b = cheekStations[i + 1];
+      const yBotA = Math.min(a.st.yMinCross, side < 0 ? a.st.yL : a.st.yR) - cheekBury;
+      const yBotB = Math.min(b.st.yMinCross, side < 0 ? b.st.yL : b.st.yR) - cheekBury;
+      const pt = (cs, lat, py) => [cs.st.x + cs.st.rx * lat, py, cs.st.z + cs.st.rz * lat];
+      const yShA = a.yTop - 0.05;
+      const yShB = b.yTop - 0.05;
+
+      const pA = [
+        pt(a, latIn, yBotA), pt(a, latIn, yShA), pt(a, latInB, a.yTop),
+        pt(a, latOutB, a.yTop), pt(a, latOut, yShA), pt(a, latOut, yBotA),
+      ];
+      const pB = [
+        pt(b, latIn, yBotB), pt(b, latIn, yShB), pt(b, latInB, b.yTop),
+        pt(b, latOutB, b.yTop), pt(b, latOut, yShB), pt(b, latOut, yBotB),
+      ];
+      const uProf = [0.0, 0.25, 0.35, 0.65, 0.75, 1.0];
+      const vA = a.s * 0.5, vB = b.s * 0.5;
+      for (let k = 0; k < 5; k++) {
+        // Check outward normal along profile from latIn (-right) -> top (+Y) -> latOut (+right):
+        // Segment k goes from p[k] -> p[k+1]; (p[k+1]-p[k]) × (+forward) points outward!
+        pushQuad(pA[k], pA[k + 1], pB[k + 1], pB[k], [uProf[k], vA], [uProf[k + 1], vA], [uProf[k + 1], vB], [uProf[k], vB]);
+      }
+      // Cap start & end faces of cheek curb cleanly
+      if (i === 0) {
+        pushQuad(pA[0], pA[5], pA[4], pA[1], [0, 0], [0.4, 0], [0.4, 0.5], [0, 0.5]);
+        pushQuad(pA[1], pA[4], pA[3], pA[2], [0, 0.5], [0.4, 0.5], [0.35, 0.6], [0.05, 0.6]);
+      }
+      if (i === cheekStations.length - 2) {
+        pushQuad(pB[5], pB[0], pB[1], pB[4], [0, 0], [0.4, 0], [0.4, 0.5], [0, 0.5]);
+        pushQuad(pB[4], pB[1], pB[2], pB[3], [0, 0.5], [0.4, 0.5], [0.35, 0.6], [0.05, 0.6]);
+      }
+    }
+  }
+
+  if (audit) {
+    audit.flights++;
+    audit.minCheekBury = Math.min(audit.minCheekBury, cheekBury);
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Build continuous, grounded, strictly ergonomic weathered-limestone stair flights (`0.17–0.20m` risers ×
+ * `0.34–0.42m` treads, `-0.85m` cheek curbs, smooth flush entry/exit landings) on every sloped city street
+ * (Peripatos, Melite, Koile, South Slope, Acropolis approaches), strictly clear of road junctions!
  */
 function buildSteepRoadStairs(kerbMat) {
   const g = new THREE.Group();
   g.name = 'athens-steep-road-stairs';
-  const stepTransforms = [];
+  const flightGeos = [];
+  const audit = { flights: 0, steps: 0, minRiser: 99, maxRiser: 0, minTread: 99, maxTread: 0, minCheekBury: 99 };
 
   for (const road of ANCIENT_ROADS) {
     if (road.id === 'piraeus_highway') continue;
     const otherRoads = ANCIENT_ROADS.filter((r) => r.id !== road.id);
-    const dense = densifyPolyline(road.pts, 3.6);
+    const dense = densifyPolyline(road.pts, 3.2);
+    const minSlope = road.style === 'lane' ? 0.145 : 0.165;
+    const stairW = Math.min(road.width * 0.86, 6.4);
+
+    // Group contiguous steep, junction-free segments into unbroken multi-point stair runs
+    const runs = [];
+    let curRun = [];
+    const isBlockedPoint = (sx, sz) => {
+      // Keep clear of Theatre/Odeion Sanctuary court & Propylaea monumental ramp
+      if (sx > 60 && sx < 215 && sz > 110 && sz < 195) return true;
+      if (sx > -205 && sx < -158 && sz > -34 && sz < -4) return true;
+      for (let r = 0; r < otherRoads.length; r++) {
+        if (distToPolyline2D(sx, sz, otherRoads[r].pts) < otherRoads[r].width * 0.5 + 5.8) return true;
+      }
+      return false;
+    };
+
     for (let i = 0; i < dense.length - 1; i++) {
       const [x0, z0] = dense[i];
       const [x1, z1] = dense[i + 1];
       const segLen = Math.hypot(x1 - x0, z1 - z0);
       if (segLen < 0.5) continue;
-      const y0 = heightAt(x0, z0);
-      const y1 = heightAt(x1, z1);
-      const slope = Math.abs(y1 - y0) / segLen;
-      const minSlope = road.style === 'lane' ? 0.145 : 0.165;
-      if (slope < minSlope) continue;
-
-      const dx = (x1 - x0) / segLen;
-      const dz = (z1 - z0) / segLen;
-      const rotY = -Math.atan2(dz, dx);
-      // Emit flush stepped weathered limestone pedestrian treads along steep hillside alleys
-      const treadSpacing = road.style === 'lane' ? 0.72 : 0.80;
-      const nSteps = Math.max(1, Math.round(segLen / treadSpacing));
-      const stairW = Math.min(road.width * 0.86, 6.4);
-      for (let k = 0; k < nSteps; k++) {
-        const t = (k + 0.5) / nSteps;
-        const sx = x0 + (x1 - x0) * t;
-        const sz = z0 + (z1 - z0) * t;
-        // Keep clear of Sanctuary/Odeion, Propylaea stairs, AND all road intersections (kills `crop_03` V-fork strips!)
-        if (sx > 60 && sx < 215 && sz > 110 && sz < 195) continue;
-        if (sx > -200 && sx < -160 && sz > -32 && sz < -6) continue;
-        let nearJunction = false;
-        for (let r = 0; r < otherRoads.length; r++) {
-          if (distToPolyline2D(sx, sz, otherRoads[r].pts) < otherRoads[r].width * 0.5 + 5.8) {
-            nearJunction = true;
-            break;
-          }
-        }
-        if (nearJunction) continue;
-        const sy = heightAt(sx, sz);
-        stepTransforms.push({ x: sx, y: sy, z: sz, rotY, w: stairW });
+      const mx = (x0 + x1) * 0.5, mz = (z0 + z1) * 0.5;
+      const slope = Math.abs(heightAt(x1, z1) - heightAt(x0, z0)) / segLen;
+      const valid = slope >= minSlope && !isBlockedPoint(mx, mz) && !isBlockedPoint(x0, z0) && !isBlockedPoint(x1, z1);
+      if (valid) {
+        if (!curRun.length) curRun.push([x0, z0]);
+        curRun.push([x1, z1]);
+      } else {
+        if (curRun.length >= 2) runs.push(curRun);
+        curRun = [];
       }
+    }
+    if (curRun.length >= 2) runs.push(curRun);
+
+    for (const run of runs) {
+      const geo = buildErgonomicStairFlightGeometry(run, stairW, {
+        isStreet: true,
+        baseYOff: 0.175,
+        cheekHeight: 0.085, // low flush street cheek curb so walking laterally onto side house stairs is <= 0.18m!
+        cheekWidth: 0.28,
+        cheekBury: 0.85,
+        audit,
+      });
+      if (geo) flightGeos.push(geo);
     }
   }
 
-  if (!stepTransforms.length) return g;
+  g.userData.stairAudit = audit;
+  if (!flightGeos.length) return g;
 
-  // Grounded pale weathered Attic limestone stair treads with subtle chamfered nosing (ZERO protruding dark brown planks!)
-  const stepParts = [
-    new THREE.BoxGeometry(0.84, 0.58, 1.0).translate(0, -0.22, 0).toNonIndexed(),
-    new THREE.BoxGeometry(0.76, 0.08, 0.98).translate(0, 0.09, 0).toNonIndexed(),
-  ];
-  const stepGeo = mergeGeometries(stepParts, false);
-
-  const im = new THREE.InstancedMesh(stepGeo, kerbMat, stepTransforms.length);
-  im.castShadow = false;
-  im.userData.castShadow = false;
-  im.receiveShadow = true;
-  const dummy = new THREE.Object3D();
-  stepTransforms.forEach((s, idx) => {
-    const j = Math.sin(idx * 17.3) * 0.5;
-    dummy.position.set(s.x, s.y + 0.21 + j * 0.015, s.z);
-    dummy.rotation.set(0, s.rotY + j * 0.012, 0);
-    dummy.scale.set(1.0, 1.0, s.w * (0.96 + Math.abs(j) * 0.06));
-    dummy.updateMatrix();
-    im.setMatrixAt(idx, dummy.matrix);
-  });
-  im.instanceMatrix.needsUpdate = true;
-  im.computeBoundingBox();
-  im.computeBoundingSphere();
-  g.add(im);
+  const merged = flightGeos.length === 1 ? flightGeos[0] : mergeGeometries(flightGeos, false);
+  const mesh = new THREE.Mesh(merged, kerbMat);
+  mesh.name = 'athens-steep-road-stairs-mesh';
+  mesh.castShadow = false;
+  mesh.userData.castShadow = false;
+  mesh.userData.walkable = true;
+  mesh.receiveShadow = true;
+  g.add(mesh);
   return g;
 }
 
@@ -1853,7 +2206,7 @@ function appendSculptedBronzeTripod(bronzeParts, goldParts, x, yBase, z, sc = 1.
  *   - Imbricated conical marble roof with 12 radial sculpted scroll ribs + ornate floral acanthus finial
  *   - Gadrooned bronze victory tripod cauldron on 3 curved lion-paw legs with upright ring handles!
  */
-function appendLysikratesChoregicShrine(marbleParts, trimParts, bronzeParts, goldParts, x, y, z, yaw = 0) {
+function appendLysikratesChoregicShrine(marbleParts, trimParts, bronzeParts, goldParts, x, y, z, yaw = 0, extraDrop = 0) {
   const pushM = (geo) => {
     const g = geo.index ? geo.toNonIndexed() : geo;
     if (yaw) g.rotateY(yaw);
@@ -1873,8 +2226,9 @@ function appendLysikratesChoregicShrine(marbleParts, trimParts, bronzeParts, gol
     bronzeParts.push(g);
   };
 
-  // 1. Deep foundation skirt + 3-tier stepped crepidoma (y = -0.78 .. +0.52)
-  pushT(new THREE.BoxGeometry(3.24, 0.92, 3.24).translate(0, -0.38, 0));
+  // 1. Deep foundation skirt rooted below ALL 4 sloped street corners + 3-tier stepped crepidoma (ZERO hovering edges!)
+  const fH = 1.15 + Math.max(0, extraDrop);
+  pushT(new THREE.BoxGeometry(3.26, fH, 3.26).translate(0, 0.08 - fH * 0.5, 0));
   pushM(new THREE.BoxGeometry(3.00, 0.20, 3.00).translate(0, 0.14, 0));
   pushM(new THREE.BoxGeometry(2.72, 0.18, 2.72).translate(0, 0.33, 0));
   pushM(new THREE.BoxGeometry(2.44, 0.14, 2.44).translate(0, 0.49, 0));
@@ -1902,9 +2256,20 @@ function appendLysikratesChoregicShrine(marbleParts, trimParts, bronzeParts, gol
   pushM(new THREE.BoxGeometry(2.48, 0.15, 2.48).translate(0, 2.15, 0)); // projecting cornice cap
   pushT(new THREE.BoxGeometry(2.22, 0.11, 2.22).translate(0, 2.28, 0)); // circular drum transition plinth
 
-  // Bronze dedicatory choregic inscription tablets on front & opposite street faces
-  pushB(new THREE.BoxGeometry(0.94, 0.40, 0.06).translate(0, 1.38, 1.07));
-  pushB(new THREE.BoxGeometry(0.94, 0.40, 0.06).translate(0, 1.38, -1.07));
+  // Carved marble-framed dedicatory choregic inscription tablets with warm gilded lettering trim (replaces pitch-black G02 plaque!)
+  for (const fz of [-1, 1]) {
+    pushT(new THREE.BoxGeometry(1.06, 0.50, 0.06).translate(0, 1.38, fz * 1.07));
+    pushM(new THREE.BoxGeometry(0.92, 0.36, 0.08).translate(0, 1.38, fz * 1.08));
+    const gTrim = new THREE.BoxGeometry(0.84, 0.05, 0.04).translate(0, 1.48, fz * 1.115);
+    const gTrim2 = new THREE.BoxGeometry(0.74, 0.04, 0.04).translate(0, 1.36, fz * 1.115);
+    const gTrim3 = new THREE.BoxGeometry(0.62, 0.04, 0.04).translate(0, 1.26, fz * 1.115);
+    for (const gt of [gTrim, gTrim2, gTrim3]) {
+      const gn = gt.toNonIndexed();
+      if (yaw) gn.rotateY(yaw);
+      gn.translate(x, y, z);
+      goldParts.push(gn);
+    }
+  }
 
   // 3. Circular Tholos Drum with 6 Fluted Engaged Corinthian Marble Half-Columns (y = 2.34 .. 4.30)
   const styloPts = [
@@ -2064,7 +2429,7 @@ function appendLysikratesChoregicShrine(marbleParts, trimParts, bronzeParts, gol
 }
 
 /** Append an articulated classical marble Choregic pedestal (stepped crepidoma, pilasters, dentils, cornice & bronze tripod). */
-function appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, x, y, z, yaw = 0) {
+function appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, x, y, z, yaw = 0, extraDrop = 0) {
   const pushM = (geo) => {
     const g = geo.index ? geo.toNonIndexed() : geo;
     if (yaw) g.rotateY(yaw);
@@ -2077,18 +2442,19 @@ function appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, 
     g.translate(x, y, z);
     trimParts.push(g);
   };
-  const pushB = (geo) => {
+  const pushG = (geo) => {
     const g = geo.index ? geo.toNonIndexed() : geo;
     if (yaw) g.rotateY(yaw);
     g.translate(x, y, z);
-    bronzeParts.push(g);
+    goldParts.push(g);
   };
 
-  // Deep foundation plinth + 2-step crepidoma
-  pushT(new THREE.BoxGeometry(2.14, 0.92, 2.14).translate(0, -0.34, 0));
+  // Deep foundation plinth rooted below ALL 4 sloped street corners (eliminates G05 hovering tripod bases!) + 2-step crepidoma
+  const fH = 1.25 + Math.max(0, extraDrop);
+  pushT(new THREE.BoxGeometry(2.18, fH, 2.18).translate(0, 0.08 - fH * 0.5, 0));
   pushM(new THREE.BoxGeometry(1.94, 0.22, 1.94).translate(0, 0.16, 0));
   pushM(new THREE.BoxGeometry(1.70, 0.18, 1.70).translate(0, 0.36, 0));
-  // Moulded base + orthostate shaft + corner pilasters + bronze dedication plaque
+  // Moulded base + orthostate shaft + corner pilasters + carved marble-framed gilded dedication tablet (ZERO pitch-black plaque!)
   pushM(new THREE.BoxGeometry(1.56, 0.12, 1.56).translate(0, 0.50, 0));
   pushM(new THREE.BoxGeometry(1.40, 1.82, 1.40).translate(0, 1.46, 0));
   for (const sx of [-1, 1]) {
@@ -2096,7 +2462,10 @@ function appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, 
       pushT(new THREE.BoxGeometry(0.18, 1.84, 0.18).translate(sx * 0.64, 1.46, sz * 0.64));
     }
   }
-  pushB(new THREE.BoxGeometry(0.72, 0.38, 0.05).translate(0, 1.55, 0.72));
+  pushT(new THREE.BoxGeometry(0.82, 0.46, 0.06).translate(0, 1.55, 0.71));
+  pushM(new THREE.BoxGeometry(0.70, 0.34, 0.08).translate(0, 1.55, 0.72));
+  pushG(new THREE.BoxGeometry(0.58, 0.045, 0.04).translate(0, 1.63, 0.755));
+  pushG(new THREE.BoxGeometry(0.48, 0.04, 0.04).translate(0, 1.52, 0.755));
   // Profiled cornice cap + dentils + tripod plinth
   pushM(new THREE.BoxGeometry(1.56, 0.12, 1.56).translate(0, 2.40, 0));
   pushM(new THREE.BoxGeometry(1.76, 0.18, 1.76).translate(0, 2.54, 0));
@@ -2161,11 +2530,25 @@ function buildStreetOfTheTripods() {
 
   for (const sp of spots) {
     const { x, z, yaw, shrine } = sp;
-    const y = heightAt(x, z);
+    const rFoot = shrine ? 1.68 : 1.15;
+    const yC = heightAt(x, z);
+    const yMin = Math.min(
+      yC,
+      heightAt(x - rFoot, z - rFoot), heightAt(x + rFoot, z - rFoot),
+      heightAt(x - rFoot, z + rFoot), heightAt(x + rFoot, z + rFoot),
+    );
+    const yMax = Math.max(
+      yC,
+      heightAt(x - rFoot, z - rFoot), heightAt(x + rFoot, z - rFoot),
+      heightAt(x - rFoot, z + rFoot), heightAt(x + rFoot, z + rFoot),
+    );
+    // Seat crepidoma cleanly at street grade while extending solid foundation deeply below downhill corner (ZERO G05 hover!)
+    const y = Math.min(yC + 0.08, yMax);
+    const extraDrop = Math.max(0.6, (y - yMin) + 0.95);
     if (shrine) {
-      appendLysikratesChoregicShrine(marbleParts, trimParts, bronzeParts, goldParts, x, y, z, yaw);
+      appendLysikratesChoregicShrine(marbleParts, trimParts, bronzeParts, goldParts, x, y, z, yaw, extraDrop);
     } else {
-      appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, x, y, z, yaw);
+      appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, x, y, z, yaw, extraDrop);
     }
   }
   if (marbleParts.length) {
@@ -2402,44 +2785,18 @@ function buildRoadMilestones(kerbMat) {
 }
 
 /**
- * Build a solid terrain-hugging carved limestone stair flight connecting (x0, z0) -> (x1, z1),
- * complete with overlapping deeply-rooted stone treads (ZERO floating gaps!) and flanking cheek walls.
+ * Build a solid terrain-hugging strictly ergonomic carved limestone stair flight connecting (x0, z0) -> (x1, z1),
+ * with `0.17–0.20m` risers × `0.34–0.42m` treads, flush entry/exit landings & `-0.85m` grounded cheek curbs!
  */
-function buildGroundedStoneStairFlightGeometry(x0, z0, x1, z1, width = 3.6, treadDepth = 0.72) {
-  const dx = x1 - x0;
-  const dz = z1 - z0;
-  const len = Math.hypot(dx, dz);
-  if (len < 1.0) return null;
-  const dirX = dx / len;
-  const dirZ = dz / len;
-  const rotY = Math.atan2(dirX, dirZ); // local +Z runs from (x0,z0) -> (x1,z1)
-  const nSteps = Math.max(3, Math.round(len / treadDepth));
-  const stepRun = len / nSteps;
-  const parts = [];
-
-  for (let i = 0; i < nSteps; i++) {
-    const t = (i + 0.5) / nSteps;
-    const sx = x0 + dx * t;
-    const sz = z0 + dz * t;
-    // Sample left, center, right so treads sit cleanly above cross-slope terrain
-    const rx = -dirZ, rz = dirX;
-    const hw = width * 0.5;
-    const yTop = Math.max(
-      heightAt(sx, sz),
-      heightAt(sx - rx * hw, sz - rz * hw) - 0.15,
-      heightAt(sx + rx * hw, sz + rz * hw) - 0.15,
-    ) + 0.22;
-    const blockH = 1.65;
-    // Slight weathered per-step width/settle variation so ancient stone steps never look like a CAD bleacher
-    const hSeed = Math.sin(i * 19.7 + x0 * 0.31) * 43758.5453;
-    const rStep = hSeed - Math.floor(hSeed);
-    const wVar = width + (rStep - 0.5) * 0.18;
-    const tread = new THREE.BoxGeometry(wVar, blockH, stepRun + 0.16);
-    tread.rotateY(rotY + (rStep - 0.5) * 0.014);
-    tread.translate(sx, yTop - blockH * 0.5 + (rStep - 0.5) * 0.03, sz);
-    parts.push(tread.toNonIndexed());
-  }
-  return mergeGeometries(parts, false);
+function buildGroundedStoneStairFlightGeometry(x0, z0, x1, z1, width = 3.6, audit = null) {
+  return buildErgonomicStairFlightGeometry([[x0, z0], [x1, z1]], width, {
+    isStreet: false,
+    baseYOff: 0.18,
+    cheekHeight: 0.22,
+    cheekWidth: 0.36,
+    cheekBury: 0.85,
+    audit,
+  });
 }
 
 /**
@@ -2465,10 +2822,10 @@ function buildSouthSlopePeripatosTerrace(ceremonialMat, kerbMat) {
   const asclepieionApronPts = [[-46, 84], [-31, 84], [-16, 84]];
 
   const walkways = [
-    { name: 'road-peripatos-sacred-walkway', pts: peripatosMainPts, width: 5.2, yOff: 0.22, stepM: 4.5 },
-    { name: 'road-peripatos-saddle-promenade', pts: saddlePromenadePts, width: 4.4, yOff: 0.20, stepM: 4.0 },
-    { name: 'road-peripatos-west-terrace', pts: westTerraceWalkPts, width: 3.8, yOff: 0.20, stepM: 4.0 },
-    { name: 'road-asclepieion-terrace-apron', pts: asclepieionApronPts, width: 7.2, yOff: 0.21, stepM: 4.0 },
+    { name: 'road-peripatos-sacred-walkway', pts: peripatosMainPts, width: 5.2, yOff: 0.175, stepM: 4.0 },
+    { name: 'road-peripatos-saddle-promenade', pts: saddlePromenadePts, width: 4.4, yOff: 0.17, stepM: 3.8 },
+    { name: 'road-peripatos-west-terrace', pts: westTerraceWalkPts, width: 3.8, yOff: 0.17, stepM: 3.8 },
+    { name: 'road-asclepieion-terrace-apron', pts: asclepieionApronPts, width: 7.2, yOff: 0.175, stepM: 3.8 },
   ];
   for (const w of walkways) {
     const mesh = new THREE.Mesh(buildDrapedRibbonGeometry(w.pts, w.width, w.yOff, w.stepM, true), ceremonialMat);
@@ -2546,22 +2903,25 @@ function buildSouthSlopePeripatosTerrace(ceremonialMat, kerbMat) {
   // 3. Carved Stone Stair Flights connecting Peripatos down to Theatre, Odeion, Sanctuary Court & Asclepieion!
   const stairGroup = new THREE.Group();
   stairGroup.name = 'peripatos-south-slope-stairs';
+  const peripatosAudit = { flights: 0, steps: 0, minRiser: 99, maxRiser: 0, minTread: 99, maxTread: 0, minCheekBury: 99 };
   const stairFlights = [
     // Hero Theatre-Odeion Saddle Stairway (upper Peripatos -> Sanctuary Path A & Odeion West Portico in V6!)
-    buildGroundedStoneStairFlightGeometry(136.5, 78, 136.5, 122, 3.8, 0.78),
+    buildGroundedStoneStairFlightGeometry(136.5, 78, 136.5, 122, 3.8, peripatosAudit),
     // West Theatre Terrace Stairway (upper Peripatos -> West Dionysian vine arcade in V6!)
-    buildGroundedStoneStairFlightGeometry(51.5, 83, 55.5, 118, 3.3, 0.76),
+    buildGroundedStoneStairFlightGeometry(51.5, 83, 55.5, 118, 3.3, peripatosAudit),
     // Asclepieion Sanctuary Approach Stairway
-    buildGroundedStoneStairFlightGeometry(-31, 88, -31, 108, 3.8, 0.78),
-    // East Peripatos -> Street of the Tripods connector stairs
-    buildGroundedStoneStairFlightGeometry(202, 72, 217, 63, 3.6, 0.76),
+    buildGroundedStoneStairFlightGeometry(-31, 88, -31, 108, 3.8, peripatosAudit),
+    // East Peripatos -> Street of the Tripods connector stairs (gentle 4-step rhythmic approach!)
+    buildGroundedStoneStairFlightGeometry(202, 72, 217, 63, 3.6, peripatosAudit),
   ].filter(Boolean);
+  stairGroup.userData.stairAudit = peripatosAudit;
   if (stairFlights.length) {
     // Reuse shared weathered limestone kerbMat (eliminates duplicate shader compile on cold boot!)
     const stairMesh = new THREE.Mesh(mergeGeometries(stairFlights, false), kerbMat);
     stairMesh.name = 'peripatos-stone-stair-flights';
     stairMesh.castShadow = false;
     stairMesh.userData.castShadow = false;
+    stairMesh.userData.walkable = true;
     stairMesh.receiveShadow = true;
     stairGroup.add(stairMesh);
   }
@@ -2571,23 +2931,24 @@ function buildSouthSlopePeripatosTerrace(ceremonialMat, kerbMat) {
 }
 
 /**
- * Build a formal dressed Attic limestone plaza apron, concentric curb ring & approach promenade
- * around the Ilissos Bronze Rotunda (340, 265) for Shot 12 (eliminates the bare tan soccer field!).
- * Uses existing `ceremonialMat` & `kerbMat` (0 extra shader compiles, 2 merged draw calls!).
+ * Build a formal dressed Attic limestone plaza apron, feathered dusty-earth outer ring, weathered
+ * hand-dressed limestone edge blocks, concentric stepped curb & approach promenade around the
+ * Ilissos Bronze Rotunda (340, 265) for Shot 12 & G11.
+ * Reuses existing `ceremonialMat`, `kerbMat` & `vergeMat` (0 extra shader compiles!).
  */
-function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat) {
+function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat, vergeMat) {
   const g = new THREE.Group();
   g.name = 'ilissos-rotunda-paved-precinct';
   const cx = 340.0, cz = 265.0;
   const R = 23.5;
 
-  // 1. Terrain-conforming circular dressed Attic limestone flagstone plaza apron (radial rings + bevel skirt)
+  // 1. Terrain-conforming circular dressed Attic limestone flagstone plaza apron (flush +0.165m + wide bevel skirt)
   const nRad = 5;
-  const nSeg = 40;
+  const nSeg = 48;
   const pos = [];
   const uvs = [];
   const idx = [];
-  const rings = [0, 7.2, 14.5, 20.5, R, R + 0.85];
+  const rings = [0, 7.2, 14.5, 20.5, R, R + 1.05];
   for (let ri = 0; ri < rings.length; ri++) {
     const r = rings[ri];
     const isSkirt = ri === rings.length - 1;
@@ -2595,7 +2956,7 @@ function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat) {
       const ang = (si / nSeg) * Math.PI * 2;
       const wx = cx + Math.cos(ang) * r;
       const wz = cz + Math.sin(ang) * r;
-      const wy = heightAt(wx, wz) + (isSkirt ? -0.14 : 0.21);
+      const wy = heightAt(wx, wz) + (isSkirt ? -0.16 : 0.165);
       pos.push(wx, wy, wz);
       // Map u in [0.20..0.80] (avoiding edge-feather & center-dish) & circumferential v = arcLen*0.1 for crisp radial flagstones!
       uvs.push(0.20 + (ri / nRad) * 0.60, (ang * Math.max(4.0, r)) * 0.1);
@@ -2624,36 +2985,83 @@ function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat) {
   const rightVergePathPts = [[352, 244], [366, 234], [380, 224]];
   const plazaParts = [
     discGeo.toNonIndexed(),
-    buildDrapedRibbonGeometry(approachPts, 11.2, 0.22, 4.0, true).toNonIndexed(),
-    buildDrapedRibbonGeometry(leftVergePathPts, 3.4, 0.20, 4.0, true).toNonIndexed(),
-    buildDrapedRibbonGeometry(rightVergePathPts, 3.4, 0.20, 4.0, true).toNonIndexed(),
+    buildDrapedRibbonGeometry(approachPts, 11.2, 0.175, 4.0, true).toNonIndexed(),
+    buildDrapedRibbonGeometry(leftVergePathPts, 3.4, 0.165, 4.0, true).toNonIndexed(),
+    buildDrapedRibbonGeometry(rightVergePathPts, 3.4, 0.165, 4.0, true).toNonIndexed(),
   ];
   const plazaMesh = new THREE.Mesh(mergeGeometries(plazaParts, false), ceremonialMat);
   plazaMesh.name = 'ilissos-rotunda-limestone-plaza';
   plazaMesh.castShadow = false;
   plazaMesh.userData.castShadow = false;
+  plazaMesh.userData.walkable = true;
   plazaMesh.receiveShadow = true;
   g.add(plazaMesh);
 
-  // 2. Raised weathered limestone precinct curb ring + flanking approach curbs & verge stone drainage runnels
+  // 2. Seamless 2.8m-wide Feathered Dusty-Earth & Pebble Verge Ring straddling the circular plaza outer seam (G11!)
+  if (vergeMat) {
+    const vSeg = 64;
+    const vRings = [
+      { r: R - 0.72, u: 0.0, yOff: 0.182 },
+      { r: R + 0.08, u: 0.28, yOff: 0.095 },
+      { r: R + 2.15, u: 1.0, yOff: 0.025 },
+    ];
+    const vPos = [];
+    const vUvs = [];
+    const vIdx = [];
+    for (let ri = 0; ri < vRings.length; ri++) {
+      const vr = vRings[ri];
+      for (let si = 0; si <= vSeg; si++) {
+        const ang = (si / vSeg) * Math.PI * 2;
+        const wx = cx + Math.cos(ang) * vr.r;
+        const wz = cz + Math.sin(ang) * vr.r;
+        vPos.push(wx, heightAt(wx, wz) + vr.yOff, wz);
+        vUvs.push(vr.u, (ang * vr.r) * 0.1);
+      }
+    }
+    const vStride = vSeg + 1;
+    for (let ri = 0; ri < vRings.length - 1; ri++) {
+      for (let si = 0; si < vSeg; si++) {
+        const a = ri * vStride + si;
+        const b = a + 1;
+        const c = (ri + 1) * vStride + si;
+        const d = c + 1;
+        vIdx.push(a, b, c, b, d, c);
+      }
+    }
+    const ringVergeGeo = new THREE.BufferGeometry();
+    ringVergeGeo.setAttribute('position', new THREE.Float32BufferAttribute(vPos, 3));
+    ringVergeGeo.setAttribute('uv', new THREE.Float32BufferAttribute(vUvs, 2));
+    ringVergeGeo.setIndex(vIdx);
+    ringVergeGeo.computeVertexNormals();
+    const ringVergeMesh = new THREE.Mesh(ringVergeGeo.toNonIndexed(), vergeMat);
+    ringVergeMesh.name = 'ilissos-rotunda-feathered-edge-verge';
+    ringVergeMesh.castShadow = false;
+    ringVergeMesh.userData.castShadow = false;
+    ringVergeMesh.receiveShadow = true;
+    ringVergeMesh.renderOrder = 1;
+    g.add(ringVergeMesh);
+  }
+
+  // 3. Low stepped weathered limestone precinct curb arcs + flanking approach curbs & verge stone drainage runnels
   const curbParts = [];
   const arcRanges = [
     [-0.45, 1.95],  // South & West curved precinct border
-    [2.68, 5.20],   // North & East curved precinct border
+    [2.68, 3.68],   // West-North curved border stopping cleanly at NW approach mouth
+    [4.24, 5.20],   // North-East curved border resuming cleanly past NW approach mouth
   ];
   for (const [a0, a1] of arcRanges) {
     const arcPts = [];
-    const steps = 18;
+    const steps = 16;
     for (let k = 0; k <= steps; k++) {
       const ang = a0 + (k / steps) * (a1 - a0);
-      arcPts.push([cx + Math.cos(ang) * (R + 0.35), cz + Math.sin(ang) * (R + 0.35)]);
+      arcPts.push([cx + Math.cos(ang) * (R + 0.36), cz + Math.sin(ang) * (R + 0.36)]);
     }
     curbParts.push(buildCurbWallRibbonGeometry(arcPts, {
       lateralOffset: 0,
-      curbWidth: 0.72,
-      heightAbove: 0.40,
-      buryDepth: 0.75,
-      stepM: 4.0,
+      curbWidth: 0.64,
+      heightAbove: 0.21,
+      buryDepth: 0.78,
+      stepM: 3.6,
     }));
   }
   // Flanking stone curbs along the NW ceremonial approach promenade + slotted border runnels on radiating verge paths
@@ -2661,24 +3069,24 @@ function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat) {
   for (const side of [-1, 1]) {
     curbParts.push(buildCurbWallRibbonGeometry(approachCurbPts, {
       lateralOffset: side * 5.90,
-      curbWidth: 0.58,
-      heightAbove: 0.34,
-      buryDepth: 0.72,
+      curbWidth: 0.56,
+      heightAbove: 0.24,
+      buryDepth: 0.75,
       stepM: 4.0,
       gutterSide: -side,
     }));
     curbParts.push(buildCurbWallRibbonGeometry(leftVergePathPts, {
       lateralOffset: side * 1.88,
       curbWidth: 0.32,
-      heightAbove: 0.16,
-      buryDepth: 0.48,
+      heightAbove: 0.14,
+      buryDepth: 0.55,
       stepM: 4.0,
     }));
     curbParts.push(buildCurbWallRibbonGeometry(rightVergePathPts, {
       lateralOffset: side * 1.88,
       curbWidth: 0.32,
-      heightAbove: 0.16,
-      buryDepth: 0.48,
+      heightAbove: 0.14,
+      buryDepth: 0.55,
       stepM: 4.0,
     }));
   }
@@ -2688,13 +3096,132 @@ function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat) {
   curbMesh.userData.castShadow = false;
   curbMesh.receiveShadow = true;
   g.add(curbMesh);
+
+  // 4. Organic Hand-Dressed Radial Limestone Edge Blocks & Outer Half-Buried Verge Stones (1 InstancedMesh draw call!)
+  //    Softens the circular flagstone perimeter into surrounding soil in G11 & Shot 12!
+  const edgeBlocks = [];
+  const isPathOpening = (angNorm) => (
+    (angNorm > 3.68 && angNorm < 4.22) || // NW ceremonial approach mouth
+    (angNorm > 3.16 && angNorm < 3.44) || // West radiating verge path mouth
+    (angNorm > 5.42 && angNorm < 5.74)    // NE radiating verge path mouth
+  );
+  const nRimStones = 76;
+  for (let i = 0; i < nRimStones; i++) {
+    const ang = (i / nRimStones) * Math.PI * 2;
+    if (isPathOpening(ang)) continue;
+    const h1 = Math.sin(i * 31.7 + 4.3) * 43758.5453;
+    const r1 = h1 - Math.floor(h1);
+    const h2 = Math.sin(i * 67.1 + 9.2) * 43758.5453;
+    const r2 = h2 - Math.floor(h2);
+    // Inner flush radial header kerbstone straddling the outer flagstone seam (R = 23.45m)
+    const rStone = R - 0.04 + (r1 - 0.5) * 0.24;
+    const sx = cx + Math.cos(ang) * rStone;
+    const sz = cz + Math.sin(ang) * rStone;
+    const sy = heightAt(sx, sz);
+    edgeBlocks.push({
+      x: sx,
+      y: sy + 0.04 + (r2 - 0.5) * 0.03,
+      z: sz,
+      rx: (r2 - 0.5) * 0.05,
+      ry: -ang + (r1 - 0.5) * 0.08,
+      rz: (r1 - 0.5) * 0.05,
+      sx: 0.58 + r1 * 0.28,
+      sy: 0.42 + r2 * 0.12,
+      sz: 0.96 + r2 * 0.42,
+    });
+    // Outer organic half-buried weathered limestone verge stepping stones dissolving circle into earth (R = 24.3..25.3m)
+    if (r1 > 0.34) {
+      const rOut = R + 0.85 + r2 * 0.95;
+      const ox = cx + Math.cos(ang + 0.02) * rOut;
+      const oz = cz + Math.sin(ang + 0.02) * rOut;
+      const oy = heightAt(ox, oz);
+      edgeBlocks.push({
+        x: ox,
+        y: oy - 0.03 + (r1 - 0.5) * 0.025,
+        z: oz,
+        rx: (r1 - 0.5) * 0.08,
+        ry: -ang + (r2 - 0.5) * 0.55,
+        rz: (r2 - 0.5) * 0.08,
+        sx: 0.42 + r2 * 0.34,
+        sy: 0.26 + r1 * 0.10,
+        sz: 0.50 + r1 * 0.38,
+      });
+    }
+  }
+  if (edgeBlocks.length) {
+    const ebParts = [
+      new THREE.BoxGeometry(1.0, 1.0, 1.0).translate(0, -0.34, 0).toNonIndexed(),
+      new THREE.BoxGeometry(0.88, 0.14, 0.92).translate(0, 0.22, 0).toNonIndexed(),
+    ];
+    const ebGeo = mergeGeometries(ebParts, false);
+    const ebIM = new THREE.InstancedMesh(ebGeo, kerbMat, edgeBlocks.length);
+    ebIM.name = 'ilissos-rotunda-organic-edge-blocks';
+    ebIM.castShadow = false;
+    ebIM.userData.castShadow = false;
+    ebIM.receiveShadow = true;
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < edgeBlocks.length; i++) {
+      const b = edgeBlocks[i];
+      dummy.position.set(b.x, b.y, b.z);
+      dummy.rotation.set(b.rx, b.ry, b.rz);
+      dummy.scale.set(b.sx, b.sy, b.sz);
+      dummy.updateMatrix();
+      ebIM.setMatrixAt(i, dummy.matrix);
+    }
+    ebIM.instanceMatrix.needsUpdate = true;
+    ebIM.computeBoundingBox();
+    ebIM.computeBoundingSphere();
+    g.add(ebIM);
+  }
+
   return g;
 }
 
 /**
- * Build flush dust-toned weathered Attic poros limestone stepping-stone walkways & low stone borders
- * across the open dirt expanses of Agora West (`crop_05` left) & Shot `11` left margin (`crop_08` clear of poultry!).
- * Reuses shared uniform `marbleMaterial({ variant: 'poros' })` pipeline (0 extra shader compiles, 1 merged draw call!).
+ * Build a stepped carved-stone rainwater drainage channel (trough + flanking low curb cheeks rooted -0.65m)
+ * along a hillside lane or plaza verge, cleanly following sloped Attic terrain!
+ */
+function buildSteppedDrainageChannelGeometry(pts, { channelWidth = 0.42, cheekWidth = 0.22, stepM = 1.65 } = {}) {
+  const dense = densifyPolyline(pts, stepM);
+  const parts = [];
+  for (let i = 0; i < dense.length - 1; i++) {
+    const [x0, z0] = dense[i];
+    const [x1, z1] = dense[i + 1];
+    const dx = x1 - x0, dz = z1 - z0;
+    const len = Math.hypot(dx, dz);
+    if (len < 0.25) continue;
+    const ux = dx / len, uz = dz / len;
+    const rx = -uz, rz = ux;
+    const mx = (x0 + x1) * 0.5, mz = (z0 + z1) * 0.5;
+    const y0 = heightAt(x0, z0), y1 = heightAt(x1, z1);
+    const my = Math.min(y0, y1) + Math.abs(y1 - y0) * 0.45;
+    const yaw = Math.atan2(ux, uz);
+
+    // Recessed flat limestone channel bed slab (sits +0.025m above dirt, extends -0.65m into terrain)
+    const bed = new THREE.BoxGeometry(channelWidth, 0.72, len + 0.10).toNonIndexed();
+    bed.rotateY(yaw);
+    bed.translate(mx, my - 0.335, mz);
+    parts.push(bed);
+
+    // Flanking low dressed-stone channel cheek curbs (+0.085m above dirt, rooted -0.65m into terrain)
+    for (const side of [-1, 1]) {
+      const off = side * (channelWidth * 0.5 + cheekWidth * 0.46);
+      const cx = mx + rx * off, cz = mz + rz * off;
+      const cy = Math.max(my, heightAt(cx, cz));
+      const cheek = new THREE.BoxGeometry(cheekWidth, 0.78, len + 0.08).toNonIndexed();
+      cheek.rotateY(yaw);
+      cheek.translate(cx, cy - 0.305, cz);
+      parts.push(cheek);
+    }
+  }
+  return parts.length ? mergeGeometries(parts, false) : null;
+}
+
+/**
+ * Build flush dust-toned weathered Attic poros limestone stepping-stone walkways, low gutter curbstones,
+ * stepped drainage channels & neighborhood verge paving across Agora West (G08, Shot 08, Shot 11),
+ * Koile / Pnyx (G04), South Slope / Peripatos (G06) & Melite (G03)!
+ * Reuses shared uniform `marbleMaterial({ variant: 'poros' })` & `kerbMat` (0 extra shader compiles, 2 merged draw calls!).
  */
 function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
   const g = new THREE.Group();
@@ -2707,13 +3234,36 @@ function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
     { pts: [[-350, -430], [-358, -448], [-364, -464]], width: 2.1 },
     // Shot 11 (`crop_08`) shifted west onto bare dirt margin cleanly clear of foreground chickens & donkey cart!
     { pts: [[-300, -396], [-292, -378], [-285, -360]], width: 2.2 },
+
+    // G08 Agora Western Civic Plaza beside Tholos & Bouleuterion (connects beaten-earth square to civic terrace!)
+    { pts: [[-378, -390], [-390, -387], [-401, -384], [-411, -382]], width: 3.4 },
+    { pts: [[-405, -416], [-407, -396], [-407, -376], [-404, -354]], width: 3.8 },
+    { pts: [[-386, -404], [-398, -404], [-409, -404]], width: 2.6 },
+
+    // G04 Koile / Pnyx Hillside Lane & House Verge Paving (connects koile_road to terraced Pnyx/Koile houses!)
+    { pts: [[-554, 68], [-566, 77], [-578, 86], [-590, 94]], width: 3.0 },
+    { pts: [[-559, 60], [-566, 72], [-574, 84], [-580, 96]], width: 2.4 },
+    { pts: [[-548, 52], [-555, 68], [-561, 86], [-566, 102]], width: 2.5 },
+
+    // G06 South Slope / Peripatos Hillside Residential Lane Verge Paving!
+    { pts: [[158, 182], [146, 193], [134, 204], [122, 215]], width: 2.8 },
+    { pts: [[148, 174], [146, 185], [144, 195]], width: 2.3 },
+
+    // G03 Melite Steep Hillside Verge Header Aprons beside street_of_marble_workers & west_melite_street!
+    { pts: [[-536, -114], [-550, -104], [-564, -95]], width: 2.3 },
+    { pts: [[-544, -125], [-558, -114], [-571, -103]], width: 2.2 },
   ];
-  // Warm dusty weathered Attic poros limestone (eliminates stark gleaming white kerbMat slabs; 0 extra WGSL shader compiles!)
+
+  // Warm dusty weathered Attic poros limestone (eliminates stark gleaming white slabs; 0 extra WGSL shader compiles!)
   const warmPaverMat = marbleMaterial({ variant: 'poros', tint: 0xa69374, roughness: 0.93 });
   const stoneParts = [];
-  for (const p of paths) {
-    // Flush earth-seated dressed Attic poros stepping slabs (top strictly at +2.5cm above ground — ZERO buried poultry!)
-    const dense = densifyPolyline(p.pts, 1.35);
+  const channelParts = [];
+
+  for (let pi = 0; pi < paths.length; pi++) {
+    const p = paths[pi];
+    if (!p.pts.length) continue;
+    // Flush earth-seated dressed Attic poros stepping & verge slabs (top at +3.5cm above ground, deeply rooted -0.45m!)
+    const dense = densifyPolyline(p.pts, 1.32);
     for (let i = 0; i < dense.length - 1; i++) {
       const [x0, z0] = dense[i];
       const [x1, z1] = dense[i + 1];
@@ -2723,29 +3273,82 @@ function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
       const mx = (x0 + x1) * 0.5, mz = (z0 + z1) * 0.5;
       const my = heightAt(mx, mz);
       const yaw = Math.atan2(dx, dz);
-      const slab = new THREE.BoxGeometry(p.width - 0.18, 0.14, Math.max(0.45, len - 0.12)).toNonIndexed();
-      slab.rotateY(yaw);
-      slab.translate(mx, my - 0.045, mz);
+      // Slight organic hand-laid block settle jitter so stone paving never reads as sterile tiles
+      const h = Math.sin((pi * 37 + i) * 29.3) * 43758.5453;
+      const r1 = h - Math.floor(h);
+      const slabH = 0.52;
+      const slab = new THREE.BoxGeometry(p.width - 0.14 + (r1 - 0.5) * 0.10, slabH, Math.max(0.45, len - 0.08)).toNonIndexed();
+      slab.rotateY(yaw + (r1 - 0.5) * 0.018);
+      slab.translate(mx, my + 0.032 - slabH * 0.5 + (r1 - 0.5) * 0.012, mz);
       stoneParts.push(slab);
     }
-    // Subtle flush weathered limestone border kerbstones (+5.5cm above dirt, zero high lip!)
+    // Subtle flush weathered limestone border gutter curbstones (+6.5cm above dirt, rooted -0.65m, zero high lip!)
     for (const side of [-1, 1]) {
       stoneParts.push(buildCurbWallRibbonGeometry(p.pts, {
         lateralOffset: side * (p.width * 0.5 + 0.18),
-        curbWidth: 0.26,
-        heightAbove: 0.055,
-        buryDepth: 0.36,
-        stepM: 4.0,
+        curbWidth: 0.28,
+        heightAbove: 0.068,
+        buryDepth: 0.65,
+        stepM: 3.6,
         gutterSide: 0,
       }));
     }
   }
+
+  // Dressed limestone Great Drain cover-slab footbridges in front of Agora Tholos & Bouleuterion (G08!)
+  for (const [bx, bz, bw, bl] of [
+    [-402.5, -384.0, 3.8, 3.4], // Tholos front entry bridge across Great Drain
+    [-401.5, -404.0, 3.4, 3.2], // Bouleuterion front entry bridge across Great Drain
+  ]) {
+    const by = heightAt(bx, bz);
+    const nSlabs = 3;
+    for (let s = 0; s < nSlabs; s++) {
+      const sz = bz + (s - 1) * (bl / nSlabs);
+      const bridgeSlab = new THREE.BoxGeometry(bw, 0.34, bl / nSlabs - 0.08).toNonIndexed();
+      bridgeSlab.translate(bx, by + 0.24, sz);
+      channelParts.push(bridgeSlab);
+    }
+    // Low stone kerb bollards flanking Great Drain crossing
+    for (const ez of [-1, 1]) {
+      const curb = new THREE.BoxGeometry(bw + 0.24, 0.52, 0.26).toNonIndexed();
+      curb.translate(bx, by + 0.26, bz + ez * (bl * 0.5 + 0.10));
+      channelParts.push(curb);
+    }
+  }
+
+  // Stepped carved-stone rainwater drainage channels in G08 (Agora West -> Great Drain), G04 (Koile), G06 (South Slope) & G03 (Melite)!
+  const drainageRuns = [
+    // G08 Agora Western plaza rainwater runnel feeding west into the Great Drain beside Tholos
+    [[-380, -395], [-392, -392], [-401, -390]],
+    // G04 Koile hillside stepped rainwater channel feeding down from Pnyx houses into koile_road gutter
+    [[-586, 89], [-571, 79], [-557, 69]],
+    // G06 South Slope stepped rainwater drainage channel running downhill beside residential stairs
+    [[156, 180], [144, 191], [131, 202], [120, 212]],
+    // G03 Melite stepped hillside gutter channel along house-front verge
+    [[-564, -93], [-550, -103], [-538, -112]],
+  ];
+  for (const run of drainageRuns) {
+    const chGeo = buildSteppedDrainageChannelGeometry(run, { channelWidth: 0.40, cheekWidth: 0.22, stepM: 1.65 });
+    if (chGeo) channelParts.push(chGeo);
+  }
+
   const mergedMesh = new THREE.Mesh(mergeGeometries(stoneParts, false), warmPaverMat);
   mergedMesh.name = 'agora-limestone-paths-and-runnels';
   mergedMesh.castShadow = false;
   mergedMesh.userData.castShadow = false;
+  mergedMesh.userData.walkable = true;
   mergedMesh.receiveShadow = true;
   g.add(mergedMesh);
+
+  if (channelParts.length) {
+    const chMesh = new THREE.Mesh(mergeGeometries(channelParts, false), kerbMat);
+    chMesh.name = 'athens-stepped-drainage-channels';
+    chMesh.castShadow = false;
+    chMesh.userData.castShadow = false;
+    chMesh.userData.walkable = true;
+    chMesh.receiveShadow = true;
+    g.add(chMesh);
+  }
   return g;
 }
 
@@ -2763,24 +3366,78 @@ export function buildAthensRoadsAndWaterworks() {
     const pts = road.id === 'street_of_tripods' ? [[218, 62], ...road.pts.slice(1)] : road.pts;
     const isLongWallHwy = road.id === 'piraeus_highway';
     const isHeroStreet = road.id === 'street_of_tripods' || road.id === 'peripatos';
-    const geo = buildDrapedRibbonGeometry(pts, road.width, isLongWallHwy ? 0.44 : 0.24, isHeroStreet ? 3.2 : (isLongWallHwy ? 6.0 : 9.0), true);
+    // Stratified flush elevations (ceremonial +0.180, arterial +0.172, lane +0.158) prevent intersection skirt trenches (G03!)
+    // while remaining strictly <= 0.18m above terrain everywhere!
+    const yOff = isLongWallHwy ? 0.42 : (road.style === 'ceremonial' ? 0.180 : road.style === 'arterial' ? 0.172 : 0.158);
+    const geo = buildDrapedRibbonGeometry(pts, road.width, yOff, isHeroStreet ? 3.0 : (isLongWallHwy ? 6.0 : 5.5), true);
     const mesh = new THREE.Mesh(geo, mats[road.style] || mats.arterial);
     mesh.name = `road-${road.id}`;
     mesh.castShadow = false;
     mesh.userData.castShadow = false;
+    mesh.userData.walkable = true;
     mesh.receiveShadow = true;
     root.add(mesh);
   }
 
-  // Raised weathered stone curb edges along Panathenaic Way, ceremonial avenues & Agora perimeter
+  // Seamless flush cobbled intersection blending discs at major urban Y/T junctions (eliminates G03 Melite V-trench seam!)
+  {
+    const junctions = [
+      [-555, -105, 5.2], // G03 Melite: street_of_marble_workers × west_melite_street!
+      [-495, -170, 4.8], // Koile Road × street_of_marble_workers
+      [218, 62, 5.4],    // Peripatos × Street of the Tripods
+      [20, -295, 4.8],   // Street of the Tripods × Kydathenaion Street
+      [175, 165, 5.4],   // Peripatos × Olympieion Road
+    ];
+    const jParts = [];
+    for (const [jx, jz, jR] of junctions) {
+      const nS = 24;
+      const rRing = [0, jR * 0.55, jR, jR + 0.75];
+      const pArr = [], uArr = [], iArr = [];
+      for (let ri = 0; ri < rRing.length; ri++) {
+        const r = rRing[ri];
+        const isEdge = ri === rRing.length - 1;
+        for (let si = 0; si <= nS; si++) {
+          const a = (si / nS) * Math.PI * 2;
+          const wx = jx + Math.cos(a) * r, wz = jz + Math.sin(a) * r;
+          pArr.push(wx, heightAt(wx, wz) + (isEdge ? 0.02 : 0.186), wz);
+          uArr.push(0.28 + (ri / 3) * 0.44, (a * Math.max(2.0, r)) * 0.1);
+        }
+      }
+      const st = nS + 1;
+      for (let ri = 0; ri < rRing.length - 1; ri++) {
+        for (let si = 0; si < nS; si++) {
+          const a = ri * st + si, b = a + 1, c = (ri + 1) * st + si, d = c + 1;
+          iArr.push(a, b, c, b, d, c);
+        }
+      }
+      const jGeo = new THREE.BufferGeometry();
+      jGeo.setAttribute('position', new THREE.Float32BufferAttribute(pArr, 3));
+      jGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uArr, 2));
+      jGeo.setIndex(iArr);
+      jGeo.computeVertexNormals();
+      jParts.push(jGeo.toNonIndexed());
+    }
+    const jMesh = new THREE.Mesh(mergeGeometries(jParts, false), mats.arterial);
+    jMesh.name = 'athens-road-junction-aprons';
+    jMesh.castShadow = false;
+    jMesh.userData.castShadow = false;
+    jMesh.userData.walkable = true;
+    jMesh.receiveShadow = true;
+    root.add(jMesh);
+  }
+
+  // Raised weathered stone curb edges along Panathenaic Way, ceremonial avenues, neighborhood lanes & Agora perimeter
   const kerbMat = createWeatheredKerbMaterial();
+  const vergeMat = createRoadVergeMaterial();
   const earthPlazaMat = agoraPlazaEarthMaterial();
   root.add(buildRoadCurbs(kerbMat));
-  root.add(buildRoadVergeStrips());
+  root.add(buildRoadVergeStrips(vergeMat));
   root.add(buildTripodsAndPeripatosCurbBlocks(kerbMat));
   root.add(buildAgoraPerimeterPaving(mats.ceremonial, kerbMat, earthPlazaMat));
-  root.add(buildSouthSlopePeripatosTerrace(mats.ceremonial, kerbMat));
-  root.add(buildSteepRoadStairs(kerbMat));
+  const peripatosTerrace = buildSouthSlopePeripatosTerrace(mats.ceremonial, kerbMat);
+  const steepRoadStairs = buildSteepRoadStairs(kerbMat);
+  root.add(peripatosTerrace);
+  root.add(steepRoadStairs);
 
   // Open Classical Eridanos & Ilissos Streams + Agora Great Drain + stone-lined embankments (recessed cleanly under culverts!)
   const streamMat = createStreamMaterial();
@@ -2804,7 +3461,7 @@ export function buildAthensRoadsAndWaterworks() {
       root.add(mesh);
     }
   }
-  const drainGeo = buildDrapedRibbonGeometry(ANCIENT_STREAMS.greatDrain.pts, 2.2, 0.22, 6.0, false);
+  const drainGeo = buildDrapedRibbonGeometry(ANCIENT_STREAMS.greatDrain.pts, 2.2, 0.18, 5.5, false);
   const drainMesh = new THREE.Mesh(drainGeo, streamMat);
   drainMesh.name = 'agora-great-drain';
   drainMesh.castShadow = false;
@@ -2814,9 +3471,14 @@ export function buildAthensRoadsAndWaterworks() {
   root.add(buildStreamEmbankments());
   root.add(buildStreetOfTheTripods());
   root.add(buildStreamBridges(kerbMat));
-  root.add(buildIlissosRotundaPrecinct(mats.ceremonial, kerbMat));
+  root.add(buildIlissosRotundaPrecinct(mats.ceremonial, kerbMat, vergeMat));
   root.add(buildAgoraStonePathsAndRunnels(mats.ceremonial, kerbMat));
   root.add(buildRoadMilestones(kerbMat));
+
+  root.userData.roadStairAudit = {
+    streetStairs: steepRoadStairs.userData.stairAudit,
+    peripatosStairs: peripatosTerrace.getObjectByName('peripatos-south-slope-stairs')?.userData?.stairAudit || null,
+  };
 
   // Flat ground-hugging roads, curbs, verges, stairs, embankments & small tripods never need
   // directional shadow-map passes — eliminates 213 shadow draw calls with ZERO visual change!

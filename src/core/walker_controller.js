@@ -198,22 +198,62 @@ export class StreetWalkerController {
       mx = (mx / mLen) * speed;
       mz = (mz / mLen) * speed;
       this.velocity.set(mx, 0, mz);
-      const nextX = this.worldPos.x + mx * clampedDt;
-      const nextZ = this.worldPos.z + mz * clampedDt;
-      const nextGroundY = this._groundYAt(nextX, nextZ);
-      const curGroundY = this.worldPos.y - this.eyeHeight;
-      // Smooth stair/slope climb limit (blocks walking straight up vertical Acropolis cliffs > 1.8m/step!)
-      if (nextGroundY - curGroundY < 1.85) {
-        this.worldPos.x = nextX;
-        this.worldPos.z = nextZ;
-        const targetY = nextGroundY + this.eyeHeight;
-        this.worldPos.y = THREE.MathUtils.lerp(this.worldPos.y, targetY, Math.min(1, clampedDt * 14));
+      const curX = this.worldPos.x;
+      const curZ = this.worldPos.z;
+      const curGroundY = Math.max(
+        this.worldPos.y - this.eyeHeight,
+        this._groundYAt(curX, curZ)
+      );
+
+      // 2-probe midpoint step-climb verifier: allows smooth ergonomic stairs/slopes
+      // (<= 0.52m per half-step, <= 0.68m per tick) while blocking sheer retaining walls & cliffs!
+      const canStepTo = (tx, tz) => {
+        const midY = this._groundYAt((curX + tx) * 0.5, (curZ + tz) * 0.5);
+        const endY = this._groundYAt(tx, tz);
+        const rise1 = midY - curGroundY;
+        const rise2 = endY - midY;
+        const totalRise = endY - curGroundY;
+        if (rise1 <= 0.52 && rise2 <= 0.52 && totalRise <= 0.68) {
+          return endY;
+        }
+        return null;
+      };
+
+      const nextX = curX + mx * clampedDt;
+      const nextZ = curZ + mz * clampedDt;
+      let acceptedX = curX;
+      let acceptedZ = curZ;
+      let acceptedGroundY = canStepTo(nextX, nextZ);
+
+      if (acceptedGroundY !== null) {
+        acceptedX = nextX;
+        acceptedZ = nextZ;
+      } else {
+        // Smooth wall-slide fallback along stair parapets & retaining walls
+        const slideX = canStepTo(nextX, curZ);
+        const slideZ = canStepTo(curX, nextZ);
+        if (slideX !== null && (slideZ === null || Math.abs(mx) >= Math.abs(mz))) {
+          acceptedX = nextX;
+          acceptedGroundY = slideX;
+        } else if (slideZ !== null) {
+          acceptedZ = nextZ;
+          acceptedGroundY = slideZ;
+        }
+      }
+
+      if (acceptedGroundY !== null) {
+        this.worldPos.x = acceptedX;
+        this.worldPos.z = acceptedZ;
+        const targetY = acceptedGroundY + this.eyeHeight;
+        this.worldPos.y = THREE.MathUtils.lerp(this.worldPos.y, targetY, Math.min(1, clampedDt * 18));
+      } else {
+        this.velocity.set(0, 0, 0);
       }
       this.bobPhase += clampedDt * (this.keys.has('shift') ? 11.5 : 8.2);
     } else {
       this.velocity.multiplyScalar(0.8);
       const targetY = this._groundYAt(this.worldPos.x, this.worldPos.z) + this.eyeHeight;
-      this.worldPos.y = THREE.MathUtils.lerp(this.worldPos.y, targetY, Math.min(1, clampedDt * 12));
+      this.worldPos.y = THREE.MathUtils.lerp(this.worldPos.y, targetY, Math.min(1, clampedDt * 14));
     }
 
     const bob = mLen > 1e-4 ? Math.sin(this.bobPhase) * 0.024 : 0;

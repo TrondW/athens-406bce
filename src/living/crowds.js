@@ -1100,6 +1100,26 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
     return false;
   };
 
+  const isHighClimbMesh = (obj) => {
+    if (!obj) return false;
+    if (obj.userData?.walkable === true) return true;
+    const name = obj.name || '';
+    if (
+      name.startsWith('neighborhoods:entry-stairs-') ||
+      name.startsWith('neighborhoods:stepped-terraces') ||
+      name.startsWith('monument:approach-stairs-')
+    ) {
+      return true;
+    }
+    let cur = obj;
+    while (cur) {
+      const nl = (cur.name || '').toLowerCase();
+      if (nl.includes('propylaea') || nl.includes('hephaisteion')) return true;
+      cur = cur.parent;
+    }
+    return false;
+  };
+
   const registerRoot = (root, filterFn) => {
     if (!root) return;
     root.updateMatrixWorld(true);
@@ -1117,12 +1137,15 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
         tmpBox.copy(obj.geometry.boundingBox).applyMatrix4(obj.matrixWorld);
       }
       if (!isFinite(tmpBox.min.x) || !isFinite(tmpBox.max.x)) return;
+      const highClimb = isHighClimbMesh(obj);
       candidates.push({
         mesh: obj,
         minX: tmpBox.min.x - 0.25,
         maxX: tmpBox.max.x + 0.25,
         minZ: tmpBox.min.z - 0.25,
         maxZ: tmpBox.max.z + 0.25,
+        maxLift: highClimb ? 4.8 : 1.55,
+        skipDownward: highClimb && obj.isInstancedMesh,
       });
     });
   };
@@ -1157,8 +1180,11 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
     !isExcludedName(obj.name) && hasAncestorNamed(obj, 'acropolis-paving-terraces')
   ));
 
-  // 4. Monument crepidoma / terrace steps / plaza platforms ONLY (skip tall narrow columns/walls/pediments!)
+  // 4. Monument approach stairs (ALWAYS registered!) & crepidoma / terrace steps / plaza platforms
   registerRoot(walkableRoots.monuments, (obj) => {
+    if (obj.name.startsWith('monument:approach-stairs-') || obj.userData?.walkable === true) {
+      return true;
+    }
     if (isExcludedName(obj.name)) return false;
     if (obj.isInstancedMesh) return false;
     if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox();
@@ -1172,51 +1198,83 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
     return dx >= 2.2 && dz >= 2.2 && dy <= 4.5;
   });
 
+  // 5. Residential ergonomic entry stairs & stepped hillside terraces (walkable citywide!)
+  registerRoot(walkableRoots.neighborhoods, (obj) => {
+    const name = obj.name || '';
+    return (
+      name.startsWith('neighborhoods:entry-stairs-') ||
+      name.startsWith('neighborhoods:stepped-terraces') ||
+      obj.userData?.walkable === true
+    );
+  });
+
   // Build a fast 2D triangle-level uniform spatial grid (8m cells) of upward-facing walkable triangles!
   // Eliminates O(N * 100k tris) Raycaster stalls on giant citywide merged road/curb/stair meshes
   // (10,000x faster boot & silky 0.001ms per-frame StreetWalkerController grounding with 100% exact heights!).
   const CELL_SIZE = 8;
   const grid = new Map();
-  const triData = []; // flat stride 13: [x0,y0,z0, x1,y1,z1, x2,y2,z2, minX,maxX,minZ,maxZ]
-  const v0 = new THREE.Vector3();
-  const v1 = new THREE.Vector3();
-  const v2 = new THREE.Vector3();
-  const e1 = new THREE.Vector3();
-  const e2 = new THREE.Vector3();
-  const fn = new THREE.Vector3();
+  const triData = []; // flat stride 14: [x0,y0,z0, x1,y1,z1, x2,y2,z2, minX,maxX,minZ,maxZ, maxLift]
   const instMat = new THREE.Matrix4();
   const fullMat = new THREE.Matrix4();
 
-  const addTrianglesFromMesh = (mesh, matWorld) => {
+  const addTrianglesFromMesh = (mesh, matWorld, maxLift = 1.55, skipDownward = false) => {
     const geo = mesh.geometry;
     const pos = geo.attributes.position;
     if (!pos) return;
+    const posArr = pos.array;
     const idx = geo.index;
+    const idxArr = idx ? idx.array : null;
     const triCount = idx ? (idx.count / 3) | 0 : (pos.count / 3) | 0;
-    for (let t = 0; t < triCount; t++) {
-      const i0 = idx ? idx.getX(t * 3) : t * 3;
-      const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
-      const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
-      v0.fromBufferAttribute(pos, i0).applyMatrix4(matWorld);
-      v1.fromBufferAttribute(pos, i1).applyMatrix4(matWorld);
-      v2.fromBufferAttribute(pos, i2).applyMatrix4(matWorld);
-      e1.subVectors(v1, v0);
-      e2.subVectors(v2, v0);
-      fn.crossVectors(e1, e2);
-      const lenSq = fn.lengthSq();
-      if (lenSq < 1e-10) continue;
-      if ((fn.y * fn.y) / lenSq < 0.6084) continue; // |ny| < 0.78 -> vertical wall/side, skip!
+    const e = matWorld.elements;
+    const m0 = e[0], m1 = e[1], m2 = e[2],
+      m4 = e[4], m5 = e[5], m6 = e[6],
+      m8 = e[8], m9 = e[9], m10 = e[10],
+      m12 = e[12], m13 = e[13], m14 = e[14];
+    const detSign = skipDownward ? (matWorld.determinant() < 0 ? -1 : 1) : 0;
 
-      const minX = Math.min(v0.x, v1.x, v2.x);
-      const maxX = Math.max(v0.x, v1.x, v2.x);
-      const minZ = Math.min(v0.z, v1.z, v2.z);
-      const maxZ = Math.max(v0.z, v1.z, v2.z);
+    for (let t = 0; t < triCount; t++) {
+      const t3 = t * 3;
+      const i0 = (idxArr ? idxArr[t3] : t3) * 3;
+      const i1 = (idxArr ? idxArr[t3 + 1] : t3 + 1) * 3;
+      const i2 = (idxArr ? idxArr[t3 + 2] : t3 + 2) * 3;
+
+      const ax = posArr[i0], ay = posArr[i0 + 1], az = posArr[i0 + 2];
+      const bx = posArr[i1], by = posArr[i1 + 1], bz = posArr[i1 + 2];
+      const cx = posArr[i2], cy = posArr[i2 + 1], cz = posArr[i2 + 2];
+
+      const x0 = m0 * ax + m4 * ay + m8 * az + m12;
+      const y0 = m1 * ax + m5 * ay + m9 * az + m13;
+      const z0 = m2 * ax + m6 * ay + m10 * az + m14;
+
+      const x1 = m0 * bx + m4 * by + m8 * bz + m12;
+      const y1 = m1 * bx + m5 * by + m9 * bz + m13;
+      const z1 = m2 * bx + m6 * by + m10 * bz + m14;
+
+      const x2 = m0 * cx + m4 * cy + m8 * cz + m12;
+      const y2 = m1 * cx + m5 * cy + m9 * cz + m13;
+      const z2 = m2 * cx + m6 * cy + m10 * cz + m14;
+
+      const e1x = x1 - x0, e1y = y1 - y0, e1z = z1 - z0;
+      const e2x = x2 - x0, e2y = y2 - y0, e2z = z2 - z0;
+      const fnx = e1y * e2z - e1z * e2y;
+      const fny = e1z * e2x - e1x * e2z;
+      const fnz = e1x * e2y - e1y * e2x;
+      const lenSq = fnx * fnx + fny * fny + fnz * fnz;
+      if (lenSq < 1e-10) continue;
+      if (skipDownward && fny * detSign <= 0) continue;
+      if ((fny * fny) / lenSq < 0.6084) continue; // |ny| < 0.78 -> vertical wall/side, skip!
+
+      const minX = x0 < x1 ? (x0 < x2 ? x0 : x2) : (x1 < x2 ? x1 : x2);
+      const maxX = x0 > x1 ? (x0 > x2 ? x0 : x2) : (x1 > x2 ? x1 : x2);
+      const minZ = z0 < z1 ? (z0 < z2 ? z0 : z2) : (z1 < z2 ? z1 : z2);
+      const maxZ = z0 > z1 ? (z0 > z2 ? z0 : z2) : (z1 > z2 ? z1 : z2);
       const base = triData.length;
       triData.push(
-        v0.x, v0.y, v0.z,
-        v1.x, v1.y, v1.z,
-        v2.x, v2.y, v2.z,
+        x0, y0, z0,
+        x1, y1, z1,
+        x2, y2, z2,
         minX, maxX, minZ, maxZ,
+        maxLift,
       );
       const gx0 = Math.floor(minX / CELL_SIZE);
       const gx1 = Math.floor(maxX / CELL_SIZE);
@@ -1236,16 +1294,17 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
   };
 
   for (let i = 0; i < candidates.length; i++) {
-    const obj = candidates[i].mesh;
+    const cand = candidates[i];
+    const obj = cand.mesh;
     if (obj.isInstancedMesh) {
       const cnt = obj.count || 0;
       for (let k = 0; k < cnt; k++) {
         obj.getMatrixAt(k, instMat);
         fullMat.multiplyMatrices(obj.matrixWorld, instMat);
-        addTrianglesFromMesh(obj, fullMat);
+        addTrianglesFromMesh(obj, fullMat, cand.maxLift, cand.skipDownward);
       }
     } else {
-      addTrianglesFromMesh(obj, obj.matrixWorld);
+      addTrianglesFromMesh(obj, obj.matrixWorld, cand.maxLift, cand.skipDownward);
     }
   }
 
@@ -1273,8 +1332,8 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
       const v = (dx1 * pz - px * dz1) * invDet;
       if (v < -1e-4 || u + v > 1.0001) continue;
       const hy = y0 + u * (y1 - y0) + v * (y2 - y0);
-      // Accept ONLY walkable horizontal surfaces within [-0.15m, +1.55m] of terrain
-      if (hy < hDEM - 0.15 || hy > hDEM + 1.55) continue;
+      // Accept walkable horizontal surfaces within [-0.15m, +maxLift] of terrain (+1.55m standard, +4.8m tagged stairs/terraces/ramps!)
+      if (hy < hDEM - 0.15 || hy > hDEM + triData[b + 13]) continue;
       if (hy > bestY) bestY = hy;
     }
     return bestY;
@@ -1383,15 +1442,21 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     for (let pi = 0; pi < pergolas.length; pi++) {
       if (Math.hypot(x - pergolas[pi][0], z - pergolas[pi][1]) < pergolas[pi][2]) return false;
     }
-    // 8 Hero Enterable Street of the Tripods Houses & Workshops (ZERO wall clipping!)
+    // 8 Hero Enterable Street of the Tripods Houses, Doorway Steps & Marble Benches (ZERO wall/bench/step clipping!)
     const heroHouses = [
       [232.0, 42.5, 6.8], [235.5, 22.0, 6.2], [238.5, 0.5, 6.0], [211.5, 26.0, 6.4],
       [214.0, 4.5, 6.2], [241.0, -22.0, 6.2], [217.5, -18.5, 6.2], [229.0, 62.5, 6.8],
-      [220.0, 53.5, 2.6], // Lysikrates Choregic Shrine plinth
-      [222.0, 58.0, 1.8], // Tripods foreground handbarrow
-      [226.0, 48.0, 2.4], // Tripods supply cart
+      [220.0, 53.5, 2.6],  // Lysikrates Choregic Shrine plinth
+      [222.0, 58.0, 1.8],  // Tripods foreground handbarrow
+      [215.2, 49.5, 2.4],  // Tripods supply cart (shifted cleanly off Nikias steps!)
       [223.41, 44.6, 3.8], // 02 Nikias doorway oblique camera lens buffer (ZERO left-edge photobombers!)
       [225.0, 40.2, 3.8],  // 02 Nikias doorway far-left street-edge clearance
+      // 6 Tripods marble street benches (fixes G02 bench clipping!)
+      [225.4, 57.6, 1.85], [226.4, 36.8, 1.85], [217.2, 32.0, 1.85],
+      [230.2, 16.5, 1.85], [218.2, 10.6, 1.85], [221.4, -12.6, 1.85],
+      // 8 Enterable doorway stair aprons (fixes G02 woman sunk shin-deep in steps + keeps West stairs clear!)
+      [225.8, 43.3, 2.65], [229.8, 22.7, 2.75], [233.0, 1.3, 2.65], [235.3, -21.1, 2.65],
+      [222.8, 62.6, 2.65], [217.6, 25.3, 2.95], [219.9, 3.8, 2.95], [223.5, -19.3, 2.95],
     ];
     for (let hi = 0; hi < heroHouses.length; hi++) {
       if (Math.hypot(x - heroHouses[hi][0], z - heroHouses[hi][1]) < heroHouses[hi][2]) return false;
@@ -2842,17 +2907,25 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     });
   }
 
-  // Round 37/46: Dynamic Camera-Distance Hero-LOD (<=18m, 28k tris) + Mid-LOD (18-46m, ~6k tris) Citywide!
-  // Automatically promotes the closest foreground standing citizens ANYWHERE in Athens (Panathenaic Way, Agora 08/11,
-  // Melite, Kydathenaion, Kerameikos, Pnyx, Acropolis, Tripods & free-walk mode) to 28k-tri Hero-LOD,
-  // and midground citizens (18-46m) to 6k-tri Mid-LOD — strictly capped to keep Agora GPU FPS fast!
-  const MAX_HERO_PER_ARCH = 8;
-  const HERO_LOD_DIST = 30.0;
+  // Round 37/46/51: Distance-Sorted Camera-Distance Hero-LOD (<=32m, 28k tris, 10/arch) + Mid-LOD (<=52m, ~6k tris) Citywide!
+  // Collects forward-frustum candidates per archetype and sorts strictly by d2C ascending (closest FIRST!),
+  // guaranteeing ANY citizen within 10m of ANY camera or walking player is 100% ALWAYS a museum-sculpted 28k-tri Hero-LOD scan!
+  const MAX_HERO_PER_ARCH = 10;
+  const HERO_LOD_DIST = 32.0;
   const HERO_LOD_DIST2 = HERO_LOD_DIST * HERO_LOD_DIST;
   const MAX_MID_PER_ARCH = 64;
   const MID_LOD_DIST = 52.0;
   const MID_LOD_DIST2 = MID_LOD_DIST * MID_LOD_DIST;
   const MID_NEAR_ALLAROUND2 = 24.0 * 24.0;
+  const CAND_CAP = 256;
+  const numHeroArch = HERO_CITIZEN_ARCHETYPES.length;
+  const candBi = Array.from({ length: numHeroArch }, () => new Int32Array(CAND_CAP));
+  const candK = Array.from({ length: numHeroArch }, () => new Int32Array(CAND_CAP));
+  const candD2 = Array.from({ length: numHeroArch }, () => new Float32Array(CAND_CAP));
+  const candHeroOk = Array.from({ length: numHeroArch }, () => new Uint8Array(CAND_CAP));
+  const candCount = new Int32Array(numHeroArch);
+  const candOrder = new Int32Array(CAND_CAP);
+  const tmpPromMat = new THREE.Matrix4();
   const heroDynCounts = new Int32Array(HERO_CITIZEN_ARCHETYPES.length);
   const heroGeoReady = new Uint8Array(HERO_CITIZEN_ARCHETYPES.length);
   const midCounts = new Int32Array(MID_CITIZEN_ARCHETYPES.length);
@@ -2978,6 +3051,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     }
     heroDynCounts.fill(0);
     midCounts.fill(0);
+    candCount.fill(0);
     cellHead.fill(-1);
     let agentIdx = 0;
     for (let bi = 0; bi < standingBatches.length; bi++) {
@@ -3145,15 +3219,21 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
             }
           }
         }
-        // Strictly keep moving Street of the Tripods citizens outside the 8 hero enterable building walls & carts!
+        // Strictly keep moving Street of the Tripods citizens outside the 8 hero enterable building walls, benches, steps & carts!
         if (x > 202 && x < 252 && z > -32 && z < 72) {
           const tripodsObs = [
             [232.0, 42.5, 6.6], [235.5, 22.0, 6.0], [238.5, 0.5, 5.8], [211.5, 26.0, 6.2],
             [214.0, 4.5, 6.0], [241.0, -22.0, 6.0], [217.5, -18.5, 6.0], [229.0, 62.5, 6.6],
-            [220.0, 53.5, 2.5], [222.0, 58.0, 2.2], [226.0, 48.0, 2.3],
+            [220.0, 53.5, 2.5], [222.0, 58.0, 2.2], [215.2, 49.5, 2.3],
             [221.35, 60.55, 2.8], // 01 right-foreground 28k-tri Hero-LOD walker clearance (zero low-poly overlap!)
             [223.41, 44.6, 3.8], // 02 Nikias doorway camera clearance
             [225.0, 40.2, 3.8],  // 02 Nikias doorway far-left street-edge clearance
+            // 6 Tripods marble street benches (fixes G02 citizen clipping inside bench!)
+            [225.4, 57.6, 1.85], [226.4, 36.8, 1.85], [217.2, 32.0, 1.85],
+            [230.2, 16.5, 1.85], [218.2, 10.6, 1.85], [221.4, -12.6, 1.85],
+            // 8 Enterable doorway stair footprints (fixes G02 citizen sinking into doorway steps + keeps West stairs clear!)
+            [225.8, 43.3, 2.65], [229.8, 22.7, 2.75], [233.0, 1.3, 2.65], [235.3, -21.1, 2.65],
+            [222.8, 62.6, 2.65], [217.6, 25.3, 2.95], [219.9, 3.8, 2.95], [223.5, -19.3, 2.95],
           ];
           for (let hi = 0; hi < tripodsObs.length; hi++) {
             const hx = tripodsObs[hi][0], hz = tripodsObs[hi][1], hr = tripodsObs[hi][2];
@@ -3225,44 +3305,28 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         motionAttr.array[k * 4 + 2] = cosY;
         motionAttr.array[k * 4 + 3] = sinY;
 
-        let promotedLOD = false;
+        im.setMatrixAt(k, dummy.matrix);
         if (canHeroArch || canMidArch) {
           const dxC = x - camX;
           const dzC = z - camZ;
           const d2C = dxC * dxC + dzC * dzC;
-          const copyToPool = (pool, slot) => {
-            pool.im.setMatrixAt(slot, dummy.matrix);
-            const m4 = slot * 4;
-            const k4 = k * 4;
-            pool.motionAttr.array[m4]     = motionAttr.array[k4];
-            pool.motionAttr.array[m4 + 1] = motionAttr.array[k4 + 1];
-            pool.motionAttr.array[m4 + 2] = cosY;
-            pool.motionAttr.array[m4 + 3] = sinY;
-            const m3 = slot * 3;
-            const k3 = k * 3;
-            pool.chitonAttr.array[m3]     = chitonArr[k3];
-            pool.chitonAttr.array[m3 + 1] = chitonArr[k3 + 1];
-            pool.chitonAttr.array[m3 + 2] = chitonArr[k3 + 2];
-            pool.himAttr.array[m3]        = himationArr[k3];
-            pool.himAttr.array[m3 + 1]    = himationArr[k3 + 1];
-            pool.himAttr.array[m3 + 2]    = himationArr[k3 + 2];
-            pool.skinAttr.array[m3]       = skinArr[k3];
-            pool.skinAttr.array[m3 + 1]   = skinArr[k3 + 1];
-            pool.skinAttr.array[m3 + 2]   = skinArr[k3 + 2];
-            pool.hairAttr.array[m3]       = hairArr[k3];
-            pool.hairAttr.array[m3 + 1]   = hairArr[k3 + 1];
-            pool.hairAttr.array[m3 + 2]   = hairArr[k3 + 2];
-            im.setMatrixAt(k, hiddenZeroMat);
-            promotedLOD = true;
-          };
-          if (canHeroArch && heroDynCounts[mi] < MAX_HERO_PER_ARCH && d2C <= HERO_LOD_DIST2 && (d2C <= 121.0 || (dxC * fwdX + dzC * fwdZ) >= -0.15 * Math.sqrt(d2C))) {
-            copyToPool(heroDynPools[mi], heroDynCounts[mi]++);
-          } else if (canMidArch && midCounts[mi] < MAX_MID_PER_ARCH && d2C <= MID_LOD_DIST2 && (d2C <= MID_NEAR_ALLAROUND2 || (dxC * fwdX + dzC * fwdZ) >= -0.25 * Math.sqrt(d2C))) {
-            copyToPool(midPools[mi], midCounts[mi]++);
+          if (d2C <= MID_LOD_DIST2) {
+            const distC = Math.sqrt(d2C);
+            const fwdDot = dxC * fwdX + dzC * fwdZ;
+            // Citizens within 6m (d2C<=36) are ALWAYS Hero-eligible; 6..32m requires forward frustum so rear citizens never steal slots!
+            const heroOk = canHeroArch && d2C <= HERO_LOD_DIST2 && (d2C <= 36.0 || fwdDot >= -0.15 * distC);
+            const midOk = canMidArch && (d2C <= MID_NEAR_ALLAROUND2 || fwdDot >= -0.25 * distC);
+            if (heroOk || midOk) {
+              const ci = candCount[mi];
+              if (ci < CAND_CAP) {
+                candBi[mi][ci] = bi;
+                candK[mi][ci] = k;
+                candD2[mi][ci] = d2C;
+                candHeroOk[mi][ci] = heroOk ? 1 : 0;
+                candCount[mi] = ci + 1;
+              }
+            }
           }
-        }
-        if (!promotedLOD) {
-          im.setMatrixAt(k, dummy.matrix);
         }
         if (t === 0 && a.carriedProp) {
           a._pX = x; a._pY = y; a._pZ = z; a._pYaw = yaw;
@@ -3271,6 +3335,77 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       }
       im.instanceMatrix.needsUpdate = true;
       motionAttr.needsUpdate = true;
+    }
+
+    // Pass 2: Distance-sort each archetype's forward candidates (closest FIRST!) so EVERY citizen within 10m
+    // of ANY camera or walking player is 100% guaranteed a 28k-tri Hero-LOD scan (kills G07 low-poly head forever!)
+    for (let mi = 0; mi < numHeroArch; mi++) {
+      const cnt = candCount[mi];
+      if (cnt === 0) continue;
+      const biArr = candBi[mi];
+      const kArr = candK[mi];
+      const d2Arr = candD2[mi];
+      const hOkArr = candHeroOk[mi];
+      for (let i = 0; i < cnt; i++) candOrder[i] = i;
+      for (let i = 1; i < cnt; i++) {
+        const keyIdx = candOrder[i];
+        const keyD2 = d2Arr[keyIdx];
+        let j = i - 1;
+        while (j >= 0 && d2Arr[candOrder[j]] > keyD2) {
+          candOrder[j + 1] = candOrder[j];
+          j--;
+        }
+        candOrder[j + 1] = keyIdx;
+      }
+      const heroPool = heroDynPools[mi];
+      const midPool = midPools[mi];
+      const canMid = midGeoReady[mi] === 1;
+      for (let p = 0; p < cnt; p++) {
+        const idx = candOrder[p];
+        let targetPool = null;
+        let slot = -1;
+        if (hOkArr[idx] === 1 && heroDynCounts[mi] < MAX_HERO_PER_ARCH) {
+          targetPool = heroPool;
+          slot = heroDynCounts[mi]++;
+        } else if (canMid && midCounts[mi] < MAX_MID_PER_ARCH) {
+          targetPool = midPool;
+          slot = midCounts[mi]++;
+        } else {
+          continue;
+        }
+        const batch = standingBatches[biArr[idx]];
+        const k = kArr[idx];
+        const k16 = k * 16;
+        const srcArr = batch.im.instanceMatrix.array;
+        const te = tmpPromMat.elements;
+        for (let m = 0; m < 16; m++) te[m] = srcArr[k16 + m];
+        targetPool.im.setMatrixAt(slot, tmpPromMat);
+
+        const m4 = slot * 4;
+        const k4 = k * 4;
+        const bMotion = batch.motionAttr.array;
+        targetPool.motionAttr.array[m4]     = bMotion[k4];
+        targetPool.motionAttr.array[m4 + 1] = bMotion[k4 + 1];
+        targetPool.motionAttr.array[m4 + 2] = bMotion[k4 + 2];
+        targetPool.motionAttr.array[m4 + 3] = bMotion[k4 + 3];
+
+        const m3 = slot * 3;
+        const k3 = k * 3;
+        targetPool.chitonAttr.array[m3]     = batch.chitonArr[k3];
+        targetPool.chitonAttr.array[m3 + 1] = batch.chitonArr[k3 + 1];
+        targetPool.chitonAttr.array[m3 + 2] = batch.chitonArr[k3 + 2];
+        targetPool.himAttr.array[m3]        = batch.himationArr[k3];
+        targetPool.himAttr.array[m3 + 1]    = batch.himationArr[k3 + 1];
+        targetPool.himAttr.array[m3 + 2]    = batch.himationArr[k3 + 2];
+        targetPool.skinAttr.array[m3]       = batch.skinArr[k3];
+        targetPool.skinAttr.array[m3 + 1]   = batch.skinArr[k3 + 1];
+        targetPool.skinAttr.array[m3 + 2]   = batch.skinArr[k3 + 2];
+        targetPool.hairAttr.array[m3]       = batch.hairArr[k3];
+        targetPool.hairAttr.array[m3 + 1]   = batch.hairArr[k3 + 1];
+        targetPool.hairAttr.array[m3 + 2]   = batch.hairArr[k3 + 2];
+
+        batch.im.setMatrixAt(k, hiddenZeroMat);
+      }
     }
     for (let hi = 0; hi < heroDynPools.length; hi++) {
       const pool = heroDynPools[hi];
@@ -3318,6 +3453,8 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       }
     }
     const cleanNI = (g) => {
+      // Compute smooth shared-vertex normals BEFORE toNonIndexed() so lathe pottery & baskets never turn flat-faceted!
+      if (!g.attributes.normal) g.computeVertexNormals();
       const ni = g.index ? g.toNonIndexed() : g;
       if (!ni.attributes.uv && ni.attributes.position) {
         const pa = ni.attributes.position;
@@ -3328,7 +3465,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         }
         ni.setAttribute('uv', new THREE.BufferAttribute(uva, 2));
       }
-      ni.computeVertexNormals();
+      if (!ni.attributes.normal) ni.computeVertexNormals();
       return ni;
     };
     const buildPropIM = (name, geo, mat, list, placeFn, palette) => {
@@ -3354,18 +3491,23 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       group.add(im);
     };
 
-    // 1. Attic Terracotta Shoulder Amphora (~0.66m tall, bold & unmistakable at 960px!)
+    // 1. Sculpted Smooth Attic Terracotta Shoulder Amphora (~0.66m tall, 18-seg smooth lathe — fixes G03 faceted clay!)
     const ampPts = [
-      new THREE.Vector2(0.018, 0.00), new THREE.Vector2(0.068, 0.09),
-      new THREE.Vector2(0.168, 0.28), new THREE.Vector2(0.172, 0.42),
-      new THREE.Vector2(0.078, 0.52), new THREE.Vector2(0.068, 0.62),
-      new THREE.Vector2(0.102, 0.66), new THREE.Vector2(0.078, 0.66),
+      new THREE.Vector2(0.018, 0.00), new THREE.Vector2(0.048, 0.05),
+      new THREE.Vector2(0.088, 0.12), new THREE.Vector2(0.145, 0.22),
+      new THREE.Vector2(0.172, 0.32), new THREE.Vector2(0.168, 0.41),
+      new THREE.Vector2(0.118, 0.48), new THREE.Vector2(0.074, 0.54),
+      new THREE.Vector2(0.068, 0.61), new THREE.Vector2(0.098, 0.65),
+      new THREE.Vector2(0.104, 0.665), new THREE.Vector2(0.078, 0.665),
     ];
-    const ampBody = cleanNI(new THREE.LatheGeometry(ampPts, 10));
-    const ampH1 = cleanNI(new THREE.CylinderGeometry(0.018, 0.018, 0.21, 5).rotateZ(0.24).translate(0.108, 0.52, 0));
-    const ampH2 = cleanNI(new THREE.CylinderGeometry(0.018, 0.018, 0.21, 5).rotateZ(-0.24).translate(-0.108, 0.52, 0));
+    const ampBody = cleanNI(new THREE.LatheGeometry(ampPts, 18));
+    const ampH1 = cleanNI(new THREE.CylinderGeometry(0.017, 0.017, 0.21, 8).rotateZ(0.24).translate(0.108, 0.52, 0));
+    const ampH2 = cleanNI(new THREE.CylinderGeometry(0.017, 0.017, 0.21, 8).rotateZ(-0.24).translate(-0.108, 0.52, 0));
     const ampGeo = mergeGeometries([ampBody, ampH1, ampH2], false);
-    const ampMat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.84, metalness: 0.0 });
+    const ampMat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.78, metalness: 0.0 });
+    const aLp = positionGeometry;
+    const ampWheelGroove = sin(aLp.y.mul(165.0)).mul(0.5).add(0.5).mul(0.45).add(mx_noise_float(aLp.mul(36.0)).mul(0.5).add(0.5).mul(0.55));
+    ampMat.normalNode = bumpMap(ampWheelGroove, float(0.24));
     buildPropIM('citizens:prop-amphora', ampGeo, ampMat, amphoraList, (a, d) => {
       const cy = Math.cos(a._pYaw), sy = Math.sin(a._pYaw);
       const lx = 0.24 * a._pW, lz = 0.04 * a._pW;

@@ -64,9 +64,12 @@ async function boot() {
       acropolis: acropolisGroup,
       livingProps: livingPropsGroup,
       monuments: monumentsGroup,
+      neighborhoods: cityGroup,
     });
     engine.addWorld(crowdGroup);
     engine.cityStats = { houseCount, citizenCount };
+    engine.groundAudit = cityGroup.userData?.groundAudit || null;
+    engine.monumentGroundAudit = monumentsGroup.userData?.monumentGroundAudit || null;
 
     // Scalable Predictive Interior Streamer (LRU-cached enterable Classical Attic houses & workshops!)
     const interiorStreamer = new AthensInteriorStreamer(engine.worldRoot, { maxCached: 8 });

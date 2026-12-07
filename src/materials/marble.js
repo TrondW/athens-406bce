@@ -609,6 +609,7 @@ export function marbleMaterial(o = {}) {
   const auxW = aux.w;
 
   const dist = cameraPosition.sub(positionWorld).length();
+  const fClose = float(1.0).sub(smoothstep(float(4.0), float(22.0), dist));
   const fHi = float(1.0).sub(smoothstep(float(22.0), float(130.0), dist));
   const fMid = float(1.0).sub(smoothstep(float(110.0), float(640.0), dist));
   // Attenuate vertex-baked flute cavity (`aux.x`) smoothly from 8m -> 30m so slender Doric columns
@@ -1243,12 +1244,18 @@ export function marbleMaterial(o = {}) {
       const underPlasterCol = mix(col.mul(vec3(0.48, 0.42, 0.34)), color(0x755e44), float(0.32));
       col = mix(col, underPlasterCol, clamp(cornerWear.mul(0.86).mul(houseWearScale), 0.0, 0.88));
 
-      // Subtle hand-brushed limewash stroke grain + broad trowel undulation normals (kills sterile flat stucco!)
+      // Subtle hand-brushed limewash stroke grain + broad trowel undulation + crisp close-up lime-sand micro-grit (<22m!)
       const brushStroke = fastWave3D(vec3(wallHoriz.mul(7.4).add(housePhase), wp.y.mul(2.2), wp.z.mul(7.4)));
       const trowelWaveX = fastWave3D(vec3(wallHoriz.mul(1.35).add(nMacro.mul(1.2)).add(housePhase), wp.y.mul(1.15), wp.z.mul(1.35))).sub(0.5);
       const trowelWaveY = fastWave3D(vec3(wallHoriz.mul(1.85).add(5.3).add(housePhase), wp.y.mul(1.55).add(2.1), wp.z.mul(1.85))).sub(0.5);
+      const plasterGritA = fastWave3D(wp.mul(26.0).add(vec3(housePhase, float(1.7), housePhase.mul(0.6))));
+      const plasterGritB = fastWave3D(wp.mul(54.0).add(vec3(3.7, 1.9, 5.1)));
+      const plasterGrit = plasterGritA.mul(0.58).add(plasterGritB.mul(0.42));
+      const gritNormalW = wallTanW.mul(plasterGritA.sub(0.5).mul(0.28))
+        .add(vec3(float(0.0), plasterGritB.sub(0.5).mul(0.24), float(0.0)))
+        .mul(vertMask).mul(fClose);
       const trowelNormalW = wallTanW.mul(trowelWaveX.mul(0.46)).add(vec3(float(0.0), trowelWaveY.mul(0.36), float(0.0))).mul(vertMask);
-      col = col.mul(float(0.96).add(brushStroke.mul(0.08)));
+      col = col.mul(float(0.96).add(brushStroke.mul(0.08))).mul(mix(float(1.0), float(0.94).add(plasterGrit.mul(0.12)), fClose));
 
       const pbrRough = triLime.rough;
       const pbrAo = triLime.ao;
@@ -1259,6 +1266,7 @@ export function marbleMaterial(o = {}) {
         mix(uBaseRough, pbrRough.mul(0.36).add(0.56), float(0.68))
           .sub(mottle13m.mul(0.08))
           .add(brushStroke.sub(0.5).mul(0.10))
+          .add(plasterGrit.sub(0.5).mul(0.06).mul(fClose))
           .add(risingDamp.mul(0.12))
           .add(rainTail.mul(0.10))
           .add(cornerWear.mul(0.08)),
@@ -1268,7 +1276,7 @@ export function marbleMaterial(o = {}) {
       aoFactor = clamp(aoFactor.mul(mix(float(0.76), float(1.0), pbrAo)), 0.34, 1.0);
       sssStrength = float(0.03).mul(fHi);
 
-      normalDeltaW = triLime.normalDelta.add(trowelNormalW).mul(fMid);
+      normalDeltaW = triLime.normalDelta.add(trowelNormalW).mul(fMid).add(gritNormalW);
     } else {
       // EXPLICIT SPALLING PLASTER / PLASTER-OVER-BRICK VARIANTS (100% C1-continuous organic peel edges — ZERO Voronoi polygons!)
       const underPbr = isBrick ? getPbrSet('damaged_plaster') : getPbrSet('plastered_stone_wall');
@@ -1519,8 +1527,17 @@ export function marbleMaterial(o = {}) {
       0.98
     );
     grazingStrength = stoneCrown.mul(0.18).mul(fHi);
+    const ashlarGritA = fastWave3D(wp.mul(22.0));
+    const ashlarGritB = fastWave3D(wp.mul(46.0).add(vec3(4.3, 7.1, 2.9)));
+    const ashlarGrit = ashlarGritA.mul(0.56).add(ashlarGritB.mul(0.44));
+    col = col.mul(mix(float(1.0), float(0.93).add(ashlarGrit.mul(0.14)), fClose));
+    const ashlarGritNorm = vec3(
+      ashlarGritA.sub(0.5),
+      ashlarGritB.sub(0.5),
+      ashlarGritA.sub(ashlarGritB).mul(0.72)
+    ).mul(0.34).mul(fClose);
     aoFactor = clamp(aoFactor.mul(mix(float(0.32), float(1.0), pbrAo)), 0.24, 1.0);
-    normalDeltaW = mix(triA.normalDelta, triB.normalDelta, blendB).mul(fMid);
+    normalDeltaW = mix(triA.normalDelta, triB.normalDelta, blendB).mul(fMid).add(ashlarGritNorm);
   }
 
   // =========================================================================
@@ -2052,7 +2069,17 @@ export function marbleMaterial(o = {}) {
       ).mul(masonry.seam).mul(isHorizSlab);
       grooveDelta = vec3(float(0.0), grooveSlope, float(0.0)).add(slabEdgeBevel);
     }
-    normalDeltaW = triStone.normalDelta.mul(fHi).add(grooveDelta.mul(fMid));
+    // Crisp close-up chisel-tooth & porous travertine/Pentelic micro-grain (<22m, 0 extra fetches/compiles!)
+    const stoneGritA = fastWave3D(wp.mul(28.0));
+    const stoneGritB = fastWave3D(wp.mul(56.0).add(vec3(6.1, 2.3, 9.7)));
+    const stoneGrit = stoneGritA.mul(0.55).add(stoneGritB.mul(0.45));
+    col = col.mul(mix(float(1.0), float(0.94).add(stoneGrit.mul(0.12)), fClose.mul(isPoros ? 0.92 : 0.56)));
+    const stoneGritNorm = vec3(
+      stoneGritA.sub(0.5),
+      stoneGritB.sub(0.5),
+      stoneGritA.sub(stoneGritB).mul(0.72)
+    ).mul(isPoros ? 0.36 : 0.20).mul(fClose);
+    normalDeltaW = triStone.normalDelta.mul(fHi).add(grooveDelta.mul(fMid)).add(stoneGritNorm);
   }
 
   // Apply universal real-time world-space box-edge wear (rounded bevel normals, localized corner chipping,

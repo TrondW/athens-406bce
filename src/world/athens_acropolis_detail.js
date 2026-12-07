@@ -113,8 +113,16 @@ function isExcludedFromCliffs(wx, wz) {
   if (Math.hypot(wx - 178, wz - 121) < 58) return true;
   // Temple of Athena Nike temple top only (allow cliff crags to hug the steep slope BELOW the bastion!)
   if (Math.hypot(wx + 167, wz - 1.5) < 14 && heightAt(wx, wz) > 136) return true;
-  // Propylaea & West Panathenaic entrance ramp
+  // Propylaea & full West Panathenaic Sacred Ramp corridor (keep limestone crags cleanly tucked to the sides!)
   if (Math.hypot(wx + 144, wz + 24) < 28) return true;
+  {
+    const pdx = wx + 144.0, pdz = wz + 24.0;
+    const pRot = bearingToRotY(MONUMENTS_406BCE.propylaea.bearingDeg);
+    const pc = Math.cos(pRot), ps = Math.sin(pRot);
+    const plx = pdx * pc - pdz * ps;
+    const plz = pdx * ps + pdz * pc;
+    if (plz >= 0 && plz <= 74 && Math.abs(plx) < 10.5) return true;
+  }
   // Sanctuary of Asclepius (South slope terrace & cliff foot)
   if (Math.hypot(wx + 31, wz - 71) < 27 || Math.hypot(wx + 31.5, wz - 86) < 22) return true;
   // Erechtheion & Pandroseion precinct (North summit)
@@ -995,8 +1003,8 @@ function buildAcropolisPavingTerraces() {
     vg.position.set(vp.x, wy, vp.z);
     vg.rotation.y = vp.yaw;
 
-    const base = new THREE.Mesh(new THREE.BoxGeometry(vp.w, 1.0, vp.d), limestone);
-    base.position.set(0, -0.32, 0);
+    const base = new THREE.Mesh(new THREE.BoxGeometry(vp.w + 0.24, 1.8, vp.d + 0.24), limestone);
+    base.position.set(0, -0.78, 0);
     base.receiveShadow = true;
     base.userData.castShadow = false;
     vg.add(base);
@@ -1037,48 +1045,67 @@ function buildAcropolisPavingTerraces() {
 
   for (const endSign of [-1, 1]) {
     const stairW = 14.2;
-    const nSteps = 6;
-    const stepRise = 0.24;
-    const stepTread = 0.56;
-    const baseZ = endSign * (p.L * 0.5 + 1.95);
+    const stepRise = 0.19;
+    const stepTread = 0.40;
+    const baseZ = endSign * (p.L * 0.5 + 1.85);
+    const localGnd = (lx, lz) => heightAt(p.enu[0] + lx * pCos + lz * pSin, p.enu[1] - lx * pSin + lz * pCos) - pY;
+
+    // March outward from Parthenon crepidoma top step (-0.15m) down at strict 0.19m risers UNTIL
+    // left, center, AND right cleanly penetrate `heightAt(wx, wz) - 0.12m` (firstStep <= 0.19m guaranteed!)
+    const startTopY = -0.18;
+    let nSteps = 0;
+    let lowestGnd = -1.6;
+    for (let s = 0; s < 24; s++) {
+      const sz = baseZ + endSign * ((s + 0.5) * stepTread);
+      const curTopY = startTopY - s * stepRise;
+      const gMin = Math.min(localGnd(-stairW * 0.5, sz), localGnd(0, sz), localGnd(stairW * 0.5, sz));
+      if (gMin < lowestGnd) lowestGnd = gMin;
+      nSteps = s + 1;
+      if (curTopY <= gMin - 0.12 && nSteps >= 6) break;
+    }
     const totalRun = nSteps * stepTread + 0.65;
-    // Round 46 [crop_10]: Solid dressed poros ashlar foundation substructure extending deeply (-5.5m) beneath EVERY
-    // Parthenon approach step & cheek wall so ZERO steps ever cantilever/float over the podium drop!
-    const subPier = new THREE.Mesh(new THREE.BoxGeometry(stairW + 2.35, 5.6, totalRun + 0.65), subFoundationMat);
-    subPier.position.set(0, -1.56 - 2.8, baseZ + endSign * (totalRun * 0.5 - 0.35));
+    const subBotY = lowestGnd - 2.6;
+    const subTopY = startTopY - nSteps * stepRise + 0.15;
+    const subH = Math.max(2.4, subTopY - subBotY);
+    const subPier = new THREE.Mesh(new THREE.BoxGeometry(stairW + 2.35, subH, totalRun + 0.65), subFoundationMat);
+    subPier.position.set(0, subTopY - subH * 0.5, baseZ + endSign * (totalRun * 0.5 - 0.25));
     subPier.castShadow = false;
     subPier.userData.castShadow = false;
     subPier.receiveShadow = true;
     stairGrp.add(subPier);
-    // Moulded Pentelic euthynteria plinth ledge capping the stair substructure
-    const subCap = new THREE.Mesh(new THREE.BoxGeometry(stairW + 2.55, 0.24, totalRun + 0.85), cheekMat);
-    subCap.position.set(0, -1.66, baseZ + endSign * (totalRun * 0.5 - 0.35));
-    subCap.castShadow = false;
-    subCap.userData.castShadow = false;
-    subCap.receiveShadow = true;
-    stairGrp.add(subCap);
 
     for (let s = 0; s < nSteps; s++) {
-      const d = (nSteps - s) * stepTread + 0.55;
-      const y = -1.52 + s * stepRise;
-      const m = new THREE.Mesh(new THREE.BoxGeometry(stairW, stepRise + 0.14, d), stairMat);
-      m.position.set(0, y - 0.05, baseZ + endSign * (d * 0.5 - 0.35));
+      const topY = startTopY - s * stepRise;
+      const d = (s + 1) * stepTread + 0.45;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(stairW, stepRise + 0.08, stepTread + 0.08), stairMat);
+      m.position.set(0, topY - (stepRise + 0.08) * 0.5, baseZ + endSign * ((s + 0.5) * stepTread));
       m.castShadow = true;
       m.receiveShadow = true;
+      m.name = `monument:approach-stairs-parthenon-${endSign < 0 ? 'west' : 'east'}-${s}`;
+      m.userData.walkable = true;
       stairGrp.add(m);
     }
-    const cheekLen = nSteps * stepTread + 0.9;
+    const cheekLen = nSteps * stepTread + 0.85;
+    const runDrop = nSteps * stepRise;
+    const rakeAngle = Math.atan2(runDrop, Math.max(0.2, nSteps * stepTread));
+    const rakeLen = Math.hypot(nSteps * stepTread, runDrop) + 0.45;
     for (const side of [-1, 1]) {
       const cx = side * (stairW * 0.5 + 0.52);
-      const cz = baseZ + endSign * (cheekLen * 0.5 - 0.35);
-      // Full-height dressed cheek wall reaching solidly down into the foundation pier (no hanging gap!)
-      const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.95, 4.45, cheekLen), cheekMat);
-      cheek.position.set(cx, -2.02, cz);
-      cheek.castShadow = true;
-      cheek.receiveShadow = true;
-      stairGrp.add(cheek);
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.22, cheekLen + 0.2), cheekMat);
-      cap.position.set(cx, 0.26, cz);
+      // Stepped solid cheek blocks directly beneath the smooth raked coping rail (rooted to subBotY, ZERO poking above rail!)
+      for (let s = 0; s < nSteps; s++) {
+        const sTopY = startTopY - s * stepRise + 0.46;
+        const sH = Math.max(1.2, sTopY - subBotY);
+        const ck = new THREE.Mesh(new THREE.BoxGeometry(0.95, sH, stepTread + 0.12), cheekMat);
+        ck.position.set(cx, sTopY - sH * 0.5, baseZ + endSign * ((s + 0.5) * stepTread));
+        ck.castShadow = false;
+        ck.userData.castShadow = false;
+        ck.receiveShadow = true;
+        stairGrp.add(ck);
+      }
+      // Smooth raked Pentelic cheek coping rail sloping cleanly along the stair flight!
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.22, rakeLen), cheekMat);
+      cap.position.set(cx, startTopY - runDrop * 0.5 + 0.56, baseZ + endSign * (nSteps * stepTread * 0.5));
+      cap.rotation.x = endSign > 0 ? rakeAngle : -rakeAngle;
       cap.castShadow = true;
       cap.receiveShadow = true;
       stairGrp.add(cap);
