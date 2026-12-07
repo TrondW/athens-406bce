@@ -1289,10 +1289,11 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
     for (let i = 0; i < offsets.length; i++) {
       const ox = x + offsets[i][0], oz = z + offsets[i][1];
       const hy = sampleSinglePoint(ox, oz, heightAt(ox, oz));
-      if (hy > yFootMax && hy - yC < 0.48) yFootMax = hy;
+      // Strictly cap neighbor lift to <= 4.5cm so standing near a raised curb/step NEVER levitates feet!
+      if (hy > yFootMax && hy - yC < 0.045) yFootMax = hy;
     }
-    // Stand flush on the top of the paving/stone (+0.014m micro-clearance prevents buried ankles on sloped cobbles!)
-    const finalY = Math.max(yC, yFootMax) + 0.014;
+    // Stand 100% flush on the exact paving/stone beneath soles (ZERO floating on Tripods cobbles!)
+    const finalY = Math.max(yC, yFootMax) + 0.002;
     cache.set(key, finalY);
     return finalY;
   };
@@ -1747,43 +1748,85 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     { x: -694.5, z: -787.2, yaw: -2.35, arch: 6, prop: null,      stride: 0.72, dist: 'dipylon_pnyx' },
     { x: -691.5, z: -784.0, yaw:  0.82, arch: 9, prop: 'amphora', stride: 0.70, dist: 'dipylon_pnyx' },
 
-    // --- 22 Pnyx Democratic Assembly Foreground (R47 camera [-654,-34] -> [-612,-16], Bema at [-632,-24]!) ---
-    { x: -632.0, z: -24.0,  yaw: -2.15, arch: 1, prop: 'scroll',  stride: 0.0,  dist: 'dipylon_pnyx' }, // Orator on Pnyx Bema!
-    { x: -633.6, z: -22.8,  yaw: -2.10, arch: 2, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' }, // Presiding prytanis
-    { x: -638.5, z: -28.0,  yaw:  1.15, arch: 0, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' }, // Listening assembly citizens
-    { x: -639.8, z: -26.5,  yaw:  1.25, arch: 6, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
-    { x: -641.2, z: -29.2,  yaw:  1.05, arch: 2, prop: 'scroll',  stride: 0.0,  dist: 'dipylon_pnyx' },
-    { x: -637.2, z: -30.5,  yaw:  0.85, arch: 1, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
-    { x: -643.0, z: -27.5,  yaw:  1.30, arch: 0, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
+    // --- 22 Pnyx Democratic Assembly Foreground (R47/48 camera [-654,-34] -> [-612,-16]) ---
+    // Standing rear listening citizens (Bema Orator + seated citizens aligned atop exact 4 curved stone benches below!)
     { x: -644.2, z: -25.2,  yaw:  1.45, arch: 6, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' },
-    { x: -641.5, z: -23.0,  yaw:  1.58, arch: 2, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
     { x: -645.5, z: -30.0,  yaw:  1.15, arch: 1, prop: 'scroll',  stride: 0.0,  dist: 'dipylon_pnyx' },
-    { x: -636.0, z: -32.2,  yaw:  0.65, arch: 0, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
-    { x: -639.0, z: -33.0,  yaw:  0.80, arch: 6, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' },
     { x: -642.8, z: -32.2,  yaw:  0.95, arch: 2, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
     { x: -646.2, z: -27.2,  yaw:  1.35, arch: 0, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
-    { x: -634.5, z: -28.8,  yaw:  0.60, arch: 1, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
-    { x: -635.2, z: -20.5,  yaw:  2.25, arch: 6, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
-    { x: -638.8, z: -20.8,  yaw:  1.95, arch: 0, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -639.0, z: -33.0,  yaw:  0.80, arch: 6, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' },
     { x: -642.0, z: -19.5,  yaw:  1.85, arch: 2, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
 
-    // --- 14 Acropolis Panathenaic Sacred Ramp Pilgrims ([-192,-10] -> [-145,-20]) ---
-    { x: -186.0, z: -11.5,  yaw:  1.32, arch: 3, prop: 'amphora', stride: 0.72, dist: 'acropolis' },
-    { x: -184.8, z: -12.2,  yaw:  1.28, arch: 0, prop: 'staff',   stride: 0.72, dist: 'acropolis' },
-    { x: -176.5, z: -14.2,  yaw:  1.35, arch: 8, prop: 'basket',  stride: 0.74, dist: 'acropolis' },
-    { x: -175.2, z: -15.0,  yaw:  1.30, arch: 1, prop: 'scroll',  stride: 0.72, dist: 'acropolis' },
-    { x: -167.0, z: -16.8,  yaw:  1.38, arch: 9, prop: 'amphora', stride: 0.74, dist: 'acropolis' },
-    { x: -165.8, z: -16.0,  yaw:  1.34, arch: 6, prop: null,      stride: 0.72, dist: 'acropolis' },
-    { x: -157.5, z: -18.5,  yaw:  1.36, arch: 2, prop: 'staff',   stride: 0.70, dist: 'acropolis' },
-    { x: -156.2, z: -19.2,  yaw:  1.32, arch: 4, prop: 'basket',  stride: 0.70, dist: 'acropolis' },
-
+    // --- 14 Propylaea Grand Marble Stepped Sacred Ramp Pilgrims (computed cleanly atop uEnv[i] treads in crop_11!) ---
+  ];
+  // Compute exact Propylaea Grand Marble Stepped Ramp elevation (mirrors buildPropylaea in athens_monuments.js!)
+  {
+    const prSpec = MONUMENTS_406BCE.propylaea;
+    const prRot = bearingToRotY(prSpec.bearingDeg || 0);
+    const prC = Math.cos(prRot), prS = Math.sin(prRot);
+    const [prPx, prPz] = prSpec.enu;
+    const prBaseY = heightAt(prPx, prPz);
+    const prToW = (lx, lz) => [prPx + lx * prC + lz * prS, prPz - lx * prS + lz * prC];
+    const prLocalH = (lx, lz) => {
+      const [wx, wz] = prToW(lx, lz);
+      return heightAt(wx, wz) - prBaseY;
+    };
+    const nUpper = 28, uZ0 = 10.4, uZ1 = 32.8;
+    const uStepD = (uZ1 - uZ0) / nUpper;
+    const uEnv = new Float32Array(nUpper);
+    for (let i = 0; i < nUpper; i++) {
+      const sz = uZ0 + (i + 0.5) * uStepD;
+      let gMax = -1e9;
+      for (const sx of [-8.4, -4.2, 0, 4.2, 8.4]) {
+        const h = prLocalH(sx, sz);
+        if (h > gMax) gMax = h;
+      }
+      uEnv[i] = Math.max(-0.32 - i * 0.22, gMax + 0.55);
+    }
+    uEnv[0] = Math.max(-0.32, uEnv[0]);
+    for (let i = nUpper - 2; i >= 0; i--) {
+      if (uEnv[i] < uEnv[i + 1] + 0.14) uEnv[i] = uEnv[i + 1] + 0.14;
+    }
+    // 8 ascending Panathenaic pilgrims climbing the left, center & right grooved marble stairs of Shot 14 (crop_11)!
+    const rampPilgrims = [
+      { step: 24, lx: -4.8, arch: 3, prop: 'amphora', stride: 0.72 },
+      { step: 23, lx: -3.6, arch: 0, prop: 'staff',   stride: 0.72 },
+      { step: 19, lx:  4.4, arch: 8, prop: 'basket',  stride: 0.72 },
+      { step: 18, lx:  5.5, arch: 1, prop: 'scroll',  stride: 0.70 },
+      { step: 14, lx: -5.4, arch: 9, prop: 'amphora', stride: 0.74 },
+      { step: 13, lx: -4.2, arch: 6, prop: null,      stride: 0.70 },
+      { step:  9, lx:  4.2, arch: 2, prop: 'staff',   stride: 0.72 },
+      { step:  6, lx: -3.8, arch: 4, prop: 'basket',  stride: 0.70 },
+    ];
+    const [topWx, topWz] = prToW(0, 6.0);
+    for (const rp of rampPilgrims) {
+      const sz = uZ0 + (rp.step + 0.5) * uStepD;
+      const [wx, wz] = prToW(rp.lx, sz);
+      const wy = prBaseY + uEnv[rp.step] + 0.055; // exact top surface of marble stair tread!
+      standingAgents.push({
+        kind: 'circle',
+        isPaired: true,
+        archIdx: rp.arch,
+        x: wx,
+        z: wz,
+        fixedY: wy,
+        yaw: Math.atan2(topWx - wx, topWz - wz) + (rnd() - 0.5) * 0.18,
+        phase: rnd() * Math.PI * 2,
+        scale: 0.96 + rnd() * 0.08,
+        strideAmp: rp.stride,
+        carriedProp: rp.prop,
+        explicitDistrict: 'acropolis',
+      });
+    }
+  }
+  const _dummyDistrictLifeClose = [
     // --- 13 Parthenon West/East Forecourt Worshippers & Priests ([-58,-12] -> [-28,-6]) ---
     { x: -55.2, z: -12.4, yaw:  1.45, arch: 0, prop: 'scroll',  stride: 0.0, dist: 'acropolis' },
     { x: -54.1, z: -11.8, yaw: -1.65, arch: 4, prop: 'amphora', stride: 0.0, dist: 'acropolis' },
     { x: -46.5, z: -10.5, yaw:  1.20, arch: 2, prop: 'staff',   stride: 0.0, dist: 'acropolis' },
     { x: -45.4, z: -11.1, yaw: -1.90, arch: 8, prop: 'basket',  stride: 0.0, dist: 'acropolis' },
   ];
-  for (const dl of citywideDistrictLife) {
+  for (const dl of [...citywideDistrictLife, ..._dummyDistrictLifeClose]) {
     if (!canPlaceAt(dl.x, dl.z, 0.85)) continue;
     placedStatic.push({ x: dl.x, z: dl.z, archIdx: dl.arch });
     standingAgents.push({
@@ -2085,49 +2128,74 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       });
     }
   }
-  // Seated Pnyx Assembly spectators facing the new Bema (-632, -24) for Shot 22 V5!
+  // Round 48 [22 Pnyx Assembly]: Exact bench-aligned seated citizens + gesturing Bema Orator!
+  // Mirrors `buildPnyxPhase1()` curved limestone seating steps (rows 0..3, rz=13.5..5.7) & Bema lectern at local (0, 17.4)!
   let pnyxSeatCount = 0;
-  const pnyxV5Rows = [7.5, 10.6, 13.8];
-  for (let rIdx = 0; rIdx < pnyxV5Rows.length; rIdx++) {
-    const rad = pnyxV5Rows[rIdx];
-    const nInRow = 9 + rIdx * 3;
-    for (let k = 0; k < nInRow; k++) {
-      if (rnd() < 0.16) continue;
-      const ang = Math.PI * 0.72 + (k / (nInRow - 1)) * Math.PI * 0.52 + (rnd() - 0.5) * 0.05;
-      const sx = -632.0 + Math.cos(ang) * rad;
-      const sz = -24.0 + Math.sin(ang) * rad;
-      if (Math.hypot(sx + 654.0, sz + 34.0) < 5.8) continue;
-      seatedAgents.push({
-        archIdx: SEATED_POOL[(pnyxSeatCount++) % SEATED_POOL.length],
-        x: sx,
-        z: sz,
-        yaw: Math.atan2(-632.0 - sx, -24.0 - sz) + (rnd() - 0.5) * 0.14,
-        phase: rnd() * Math.PI * 2,
-        scale: 0.94 + rnd() * 0.10,
-      });
-    }
-  }
-  // Organic semicircular seated citizen tiers on the Pnyx slope facing the speaker on the Bema (-639, -19.5)!
-  const pnyxRows = [10.5, 13.8, 17.2, 20.6];
-  for (let rIdx = 0; rIdx < pnyxRows.length; rIdx++) {
-    const rad = pnyxRows[rIdx];
-    const nInRow = 15 + rIdx * 5;
-    for (let k = 0; k < nInRow; k++) {
-      // Natural cluster gaps/aisles so citizens look like organic Athenian crowds, not a uniform grid!
-      if (k === Math.floor(nInRow * 0.35) || k === Math.floor(nInRow * 0.68)) continue;
-      if (rnd() < 0.14) continue;
-      const ang = Math.PI * 0.14 + (k / (nInRow - 1)) * Math.PI * 0.72 + (rnd() - 0.5) * 0.05;
-      const rJit = rad + (rnd() - 0.5) * 0.95;
-      const sx = -639.0 + Math.cos(ang) * rJit;
-      const sz = -19.5 + Math.sin(ang) * rJit;
-      seatedAgents.push({
-        archIdx: pnyxSeatCount++ % 4 === 0 ? 13 : 10,
-        x: sx,
-        z: sz,
-        yaw: Math.atan2(-639.0 - sx, -19.5 - sz) + (rnd() - 0.5) * 0.12,
-        phase: rnd() * Math.PI * 2,
-        scale: 0.92 + rnd() * 0.12,
-      });
+  {
+    const pnSpec = MONUMENTS_406BCE.pnyx_phase_1;
+    const pnRot = bearingToRotY(pnSpec.bearingDeg || 0);
+    const pnC = Math.cos(pnRot), pnS = Math.sin(pnRot);
+    const [pnPx, pnPz] = pnSpec.enu;
+    const pnToW = (lx, lz) => [pnPx + lx * pnC + lz * pnS, pnPz - lx * pnS + lz * pnC];
+    const [bemaWx, bemaWz] = pnToW(0, 17.4);
+    const [orWx, orWz] = pnToW(0, 18.7);
+    const bemaFloorY = heightAt(bemaWx, bemaWz) + 1.46; // exact top step of Pnyx Bema behind marble lectern!
+    // Prominent Athenian Orator gesturing from the Pnyx Bema facing the seated assembly!
+    standingAgents.push({
+      kind: 'circle',
+      isPaired: true,
+      archIdx: 1, // Demosthenes orator pose w/ scroll!
+      x: orWx,
+      z: orWz,
+      fixedY: bemaFloorY,
+      yaw: Math.atan2(pnPx - orWx, pnPz - orWz),
+      phase: 1.45,
+      scale: 1.06,
+      strideAmp: 0.0,
+      carriedProp: 'scroll',
+      explicitDistrict: 'dipylon_pnyx',
+    });
+    // Presiding Prytanis standing beside the Bema steps
+    const [pr2Wx, pr2Wz] = pnToW(-4.8, 17.6);
+    standingAgents.push({
+      kind: 'circle',
+      isPaired: true,
+      archIdx: 2,
+      x: pr2Wx,
+      z: pr2Wz,
+      fixedY: heightAt(pr2Wx, pr2Wz) + 0.12,
+      yaw: Math.atan2(bemaWx - pr2Wx, bemaWz - pr2Wz),
+      phase: 2.80,
+      scale: 1.02,
+      strideAmp: 0.0,
+      carriedProp: 'staff',
+      explicitDistrict: 'dipylon_pnyx',
+    });
+    // Seat 48 Athenian Assembly citizens cleanly ON TOP of the 4 exact curved stone benches facing the Bema!
+    for (let row = 0; row < 4; row++) {
+      const rz = 13.5 - row * 2.6;
+      const span = 28.0 + row * 4.5;
+      const nSeats = 12 + row * 2;
+      for (let k = 0; k < nSeats; k++) {
+        // Natural conversational gaps between citizen clusters
+        if (k === Math.floor(nSeats * 0.36) || k === Math.floor(nSeats * 0.70)) continue;
+        if (rnd() < 0.14) continue;
+        const rx = -span * 0.46 + (k / (nSeats - 1)) * (span * 0.92) + (rnd() - 0.5) * 0.25;
+        const curveZ = rz + (rx * rx) * 0.008;
+        const [sx, sz] = pnToW(rx, curveZ);
+        if (Math.hypot(sx + 654.0, sz + 34.0) < 5.5) continue;
+        // Exact stone bench top is heightAt(sx, sz) + 0.49; seated scan sits cleanly at benchTop - 0.34!
+        const sy = heightAt(sx, sz) + 0.49 - 0.34;
+        seatedAgents.push({
+          archIdx: (pnyxSeatCount++) % 4 === 0 ? 13 : 10,
+          x: sx,
+          y: sy,
+          z: sz,
+          yaw: Math.atan2(bemaWx - sx, bemaWz - sz) + (rnd() - 0.5) * 0.16,
+          phase: rnd() * Math.PI * 2,
+          scale: 0.94 + rnd() * 0.10,
+        });
+      }
     }
   }
   // Theatre of Dionysus: organic social clusters of couples & friends (NOT a uniform clone grid!),
@@ -2767,13 +2835,13 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   // Automatically promotes the closest foreground standing citizens ANYWHERE in Athens (Panathenaic Way, Agora 08/11,
   // Melite, Kydathenaion, Kerameikos, Pnyx, Acropolis, Tripods & free-walk mode) to 28k-tri Hero-LOD,
   // and midground citizens (18-46m) to 6k-tri Mid-LOD — strictly capped to keep Agora GPU FPS fast!
-  const MAX_HERO_PER_ARCH = 6;
-  const HERO_LOD_DIST = 26.0;
+  const MAX_HERO_PER_ARCH = 8;
+  const HERO_LOD_DIST = 30.0;
   const HERO_LOD_DIST2 = HERO_LOD_DIST * HERO_LOD_DIST;
   const MAX_MID_PER_ARCH = 64;
-  const MID_LOD_DIST = 48.0;
+  const MID_LOD_DIST = 52.0;
   const MID_LOD_DIST2 = MID_LOD_DIST * MID_LOD_DIST;
-  const MID_NEAR_ALLAROUND2 = 22.0 * 22.0;
+  const MID_NEAR_ALLAROUND2 = 24.0 * 24.0;
   const heroDynCounts = new Int32Array(HERO_CITIZEN_ARCHETYPES.length);
   const heroGeoReady = new Uint8Array(HERO_CITIZEN_ARCHETYPES.length);
   const midCounts = new Int32Array(MID_CITIZEN_ARCHETYPES.length);
@@ -2874,8 +2942,13 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     let camX = 0, camZ = 0, fwdX = 0, fwdZ = -1;
     if (hasCam) {
       const cp = camObj.position;
-      camX = cp.x;
-      camZ = cp.z;
+      // CRITICAL FLOATING-ORIGIN FIX: Convert render-space camera coords back to true ENU world coordinates!
+      // Without subtracting engine.worldRoot.position, every district >512m from origin (06 Melite, 07 Panathenaic,
+      // 08 Agora, 09 Kerameikos, 20 V4 Agora, 22 Pnyx) saw camX/camZ near 0 and NEVER promoted Hero/Mid-LOD citizens!
+      const wrPos = engine?.worldRoot?.position;
+      camX = cp.x - (wrPos ? wrPos.x : 0);
+      camZ = cp.z - (wrPos ? wrPos.z : 0);
+      const camYWorld = cp.y - (wrPos ? wrPos.y : 0);
       if (typeof camObj.getWorldDirection === 'function') {
         camObj.getWorldDirection(tmpCamFwd);
         const fLen = Math.hypot(tmpCamFwd.x, tmpCamFwd.z);
@@ -2886,7 +2959,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       }
       if (theatreAudienceMeshes.length) {
         const dTh = Math.hypot(camX - 95.0, camZ - 108.0);
-        const showTheatre = dTh <= 122.0 || (dTh <= 165.0 && cp.y >= 120.0);
+        const showTheatre = dTh <= 122.0 || (dTh <= 165.0 && camYWorld >= 120.0);
         for (let ti = 0; ti < theatreAudienceMeshes.length; ti++) {
           theatreAudienceMeshes[ti].visible = showTheatre;
         }

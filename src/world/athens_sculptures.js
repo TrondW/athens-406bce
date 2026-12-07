@@ -3318,25 +3318,25 @@ function buildKerameikosHeroFuneraryMonuments() {
   const g = new THREE.Group();
   g.name = 'kerameikos-hero-funerary-monuments';
 
-  // Custom weathered Pentelic funerary marble TSL material with warm golden-ochre iron patina & lichen crevices!
-  const makeWeatheredFuneraryMarble = (name, baseHex = 0xd7c5a3) => {
-    const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.76, metalness: 0.0 });
+  // Custom weathered Pentelic funerary marble TSL material with rich warm golden-ochre ferric patina & dark weathered crevices (cached!)
+  const makeWeatheredFuneraryMarble = (name, baseHex = 0xd4be98) => {
+    const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.78, metalness: 0.0 });
     mat.name = name;
     const wp = positionWorld;
     const wn = normalize(normalWorld);
-    const nMacro = mx_fractal_noise_float(wp.mul(0.48), 3, 2.0, 0.5).mul(0.5).add(0.5);
-    const nFine = mx_noise_float(wp.mul(4.6)).mul(0.5).add(0.5);
-    const nLichen = mx_noise_float(wp.mul(2.4).add(vec3(7.1, 3.3, 12.4))).mul(0.5).add(0.5);
+    const nMacro = mx_fractal_noise_float(wp.mul(0.55), 3, 2.0, 0.5).mul(0.5).add(0.5);
+    const nFine = mx_noise_float(wp.mul(5.2)).mul(0.5).add(0.5);
+    const nLichen = mx_noise_float(wp.mul(2.8).add(vec3(7.1, 3.3, 12.4))).mul(0.5).add(0.5);
     const upFacing = clamp(wn.y, 0.0, 1.0);
     const baseCol = color(baseHex);
-    const ochrePatina = color(0xb99156); // Warm Attic ferric golden-ochre iron staining
-    const lichenCrevice = color(0x6c6b51); // Subtle olive-grey Mediterranean limestone lichen in weathered pockets
-    let col = mix(baseCol, ochrePatina, clamp(nMacro.mul(0.55).sub(0.08), 0.0, 0.48));
-    const lichenMask = smoothstep(0.58, 0.84, nLichen).mul(upFacing.mul(0.65).add(0.35)).mul(0.45);
+    const ochrePatina = color(0xad8044); // Rich Attic ferric golden-ochre iron staining
+    const lichenCrevice = color(0x5b5842); // Weathered olive-brown limestone lichen & shadow crevice patina
+    let col = mix(baseCol, ochrePatina, clamp(nMacro.mul(0.62).sub(0.06), 0.0, 0.54));
+    const lichenMask = smoothstep(0.54, 0.82, nLichen).mul(upFacing.mul(0.55).add(0.45)).mul(0.48);
     col = mix(col, lichenCrevice, lichenMask);
-    col = col.mul(float(0.90).add(nFine.mul(0.18)));
+    col = col.mul(float(0.86).add(nFine.mul(0.22)));
     mat.colorNode = col;
-    mat.roughnessNode = clamp(float(0.66).add(lichenMask.mul(0.24)).add(nFine.mul(0.10)), 0.54, 0.94);
+    mat.roughnessNode = clamp(float(0.68).add(lichenMask.mul(0.22)).add(nFine.mul(0.10)), 0.56, 0.95);
     return mat;
   };
 
@@ -3430,8 +3430,8 @@ function buildKerameikosHeroFuneraryMonuments() {
   steleParts.push(relFig1, relFig2);
   const carvedNaiskosGeo = mergeSimpleGeos(steleParts);
   // Deep shadow-stone recessed naiskos background slab so the white carved relief figures pop with dramatic museum contrast!
-  const nicheBackMat = marbleMaterial({ variant: 'poros', tint: 0x6b5f4d, roughness: 0.92 });
-  const nicheBackGeo = new THREE.BoxGeometry(1.02, 2.08, 0.05).translate(0, 1.56, 0.005);
+  const nicheBackMat = marbleMaterial({ variant: 'poros', tint: 0x43392c, roughness: 0.94 });
+  const nicheBackGeo = new THREE.BoxGeometry(1.04, 2.10, 0.05).translate(0, 1.56, 0.005);
 
   // 3) Round 47 [crop_06]: ANATOMICALLY LOFTED CLASSICAL BRONZE CHARGING BULL (Tomb of Dionysios of Kollytos!)
   //    Continuous multi-station muscular cross-section loft (haunches -> narrow waist -> broad ribcage -> muscular withers hump
@@ -3577,20 +3577,20 @@ function buildKerameikosHeroFuneraryMonuments() {
   const sphinxGeo = mergeSimpleGeos(sphinxParts);
 
   // Curated Hero Kerameikos Family Periboloi flanking Shot 09 (`[-738,-818]` -> `[-678,-772]`) & Shot 23!
-  // Oriented cleanly toward BOTH the Demosion Sema Sacred Way AND Camera 09 so carved dexiosis reliefs,
-  // rosettes, fluted lekythoi & anatomically lofted Charging Bronze Bull face the viewer directly in crop_06!
+  // Round 48 [crop_06]: Shifted heroPlots[0] cleanly north-west (`-715.8, -818.8`) + taller 2.55m Bull Doric pier so the
+  // bronze Charging Bull rises majestically 100% ABOVE & CLEAR of the green roadside festoon garland!
   const heroPlots = [
     // Left-foreground Hero Peribolos (Tomb of Dionysios of Kollytos — Lofted Charging Bronze Bull + Relief Naiskos + Fluted Lekythos!)
-    { x: -718.5, z: -815.0, rotY: -0.82, hero: 'bull' },
+    { x: -715.8, z: -818.8, rotY: -0.82, hero: 'bull', bullLift: 0.65 },
     // Right-foreground Hero Peribolos (Tomb of Hegeso — Carved Relief Naiskos + Fluted Lekythos + Winged Sphinx!)
-    { x: -725.5, z: -796.5, rotY: -2.72, hero: 'sphinx' },
+    { x: -725.5, z: -796.5, rotY: -2.72, hero: 'sphinx', bullLift: 0.0 },
     // Left-midground Hero Peribolos (Family Precinct w/ Relief Naiskos + Fluted Lekythos + Winged Sphinx!)
-    { x: -700.5, z: -801.5, rotY: -0.82, hero: 'sphinx' },
+    { x: -700.5, z: -801.5, rotY: -0.82, hero: 'sphinx', bullLift: 0.0 },
     // Right-midground Hero Peribolos (Charging Bull Pillar + Relief Stele + Fluted Lekythos approaching Dipylon Gate!)
-    { x: -707.0, z: -781.5, rotY: -2.72, hero: 'bull' },
+    { x: -707.0, z: -781.5, rotY: -2.72, hero: 'bull', bullLift: 0.45 },
     // Additional V9 Demosion Sema Hero Precincts visible in Shot 23!
-    { x: -746.0, z: -838.0, rotY: -0.82, hero: 'bull' },
-    { x: -754.0, z: -816.0, rotY: -2.72, hero: 'sphinx' },
+    { x: -746.0, z: -838.0, rotY: -0.82, hero: 'bull', bullLift: 0.35 },
+    { x: -754.0, z: -816.0, rotY: -2.72, hero: 'sphinx', bullLift: 0.0 },
   ];
 
   for (const hp of heroPlots) {
@@ -3640,28 +3640,30 @@ function buildKerameikosHeroFuneraryMonuments() {
     pg.add(lek, lw, lr);
 
     // Hero Right Monument on Stepped Moulded Ashlar Pillar: Charging Bronze Bull OR Carved Marble Winged Sphinx!
+    const pilH = 1.95 + (hp.bullLift || 0);
     const pilParts = [
       new THREE.BoxGeometry(1.78, 0.24, 1.48).translate(1.85, deckY + 0.12, 0.10),
-      new THREE.BoxGeometry(1.42, 1.95, 1.12).translate(1.85, deckY + 1.22, 0.10),
-      new THREE.BoxGeometry(1.74, 0.24, 1.42).translate(1.85, deckY + 2.30, 0.10),
+      new THREE.BoxGeometry(1.42, pilH, 1.12).translate(1.85, deckY + 0.24 + pilH * 0.5, 0.10),
+      new THREE.BoxGeometry(1.74, 0.24, 1.42).translate(1.85, deckY + 0.36 + pilH, 0.10),
     ];
     const pilM = new THREE.Mesh(mergeSimpleGeos(pilParts), funeraryMarble);
     pilM.castShadow = true; pilM.receiveShadow = true;
     pg.add(pilM);
 
+    const monTopY = deckY + 0.48 + pilH;
     if (hp.hero === 'bull') {
       const bullM = new THREE.Mesh(bullGeo, darkBronze);
-      bullM.position.set(1.85, deckY + 2.42, 0.10);
+      bullM.position.set(1.85, monTopY, 0.10);
       bullM.rotation.y = -0.35;
       bullM.scale.setScalar(0.92);
       bullM.castShadow = true; bullM.receiveShadow = true;
       pg.add(bullM);
       const bp = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 0.24), bullPlaqueMat);
-      bp.position.set(1.85, deckY + 1.45, 0.67);
+      bp.position.set(1.85, deckY + 0.24 + pilH * 0.62, 0.67);
       pg.add(bp);
     } else {
       const spM = new THREE.Mesh(sphinxGeo, funeraryMarble);
-      spM.position.set(1.85, deckY + 2.42, 0.10);
+      spM.position.set(1.85, monTopY, 0.10);
       spM.rotation.y = -0.55;
       spM.scale.setScalar(1.08);
       spM.castShadow = true; spM.receiveShadow = true;

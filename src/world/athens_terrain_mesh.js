@@ -417,10 +417,12 @@ function createAtticaTerrainMaterial() {
   const cypressHedgeCol = color(0x1b2e13);
 
   // Smooth parcel-to-parcel Attic countryside mosaic (blended organically with nBasin so parcel borders feel natural!)
-  const parcelBiome = clamp(pHash1.mul(0.62).add(nBasin.mul(0.38)), 0.0, 1.0);
-  let plotCol = mix(oliveOrchardDeep, sageMaquisCol, smoothstep(0.24, 0.44, parcelBiome));
-  plotCol = mix(plotCol, vineyardTerraCol, smoothstep(0.44, 0.64, parcelBiome).mul(0.88));
-  plotCol = mix(plotCol, barleyGoldField, smoothstep(0.66, 0.84, parcelBiome).mul(0.84));
+  // Bias western Phaleron/Kephissos lowland (`x < -750`) slightly greener/terracotta so `24` V7 left plain matches east Attica!
+  const westPlainBias = smoothstep(float(-650.0), float(-1800.0), wp.x).mul(0.18);
+  const parcelBiome = clamp(pHash1.mul(0.68).add(nBasin.mul(0.32)).sub(westPlainBias), 0.0, 1.0);
+  let plotCol = mix(oliveOrchardDeep, sageMaquisCol, smoothstep(0.22, 0.42, parcelBiome));
+  plotCol = mix(plotCol, vineyardTerraCol, smoothstep(0.42, 0.64, parcelBiome).mul(0.88));
+  plotCol = mix(plotCol, barleyGoldField, smoothstep(0.70, 0.88, parcelBiome).mul(0.80));
   // Terracotta-ochre Attic `terra rossa` in dry drainage gullies & foothill washes
   const gullyTerraMask = smoothstep(0.54, 0.82, float(1.0).sub(nRegional).mul(0.55).add(nMacro.mul(0.45)))
     .mul(smoothstep(0.03, 0.14, slope));
@@ -428,16 +430,17 @@ function createAtticaTerrainMaterial() {
   // Exposed pale Attic limestone karst patches on gentle rocky rises
   plotCol = mix(plotCol, karstRidgeField, smoothstep(0.07, 0.18, slope).mul(smoothstep(0.38, 0.76, fieldA)).mul(0.74));
   // Deep olive/cypress orchard clumps & estate windbreak hedgerows breaking up the plain
-  const deepGroveBlotch = smoothstep(0.50, 0.80, nBasin.mul(0.52).add(pHash2.mul(0.48)));
-  plotCol = mix(plotCol, oliveOrchardDeep.mul(0.88), deepGroveBlotch.mul(0.48));
-  plotCol = mix(plotCol, cypressHedgeCol, hedgeBorder.mul(0.72));
+  const deepGroveBlotch = smoothstep(0.46, 0.78, nBasin.mul(0.52).add(pHash2.mul(0.48)));
+  plotCol = mix(plotCol, oliveOrchardDeep.mul(0.88), deepGroveBlotch.mul(0.52));
+  plotCol = mix(plotCol, cypressHedgeCol, hedgeBorder.mul(0.74));
   // Verdant olive/cypress/willow belts along Kephissos, Ilissos & Eridanos across the outer Attica basin!
   const outerRiparianCol = mix(color(0x1e3f15), color(0x3a5d22), orchardDapple).mul(texModFar);
-  plotCol = mix(plotCol, outerRiparianCol, riparianMask.mul(0.84));
+  plotCol = mix(plotCol, outerRiparianCol, riparianMask.mul(0.86));
 
-  // Apply lush Attic countryside outside the Themistoclean Wall at ALL distances (fixes barren tan foreground in 21 V8 & V7!)
+  // Apply lush Attic countryside outside the Themistoclean Wall down to coastal elevation `1.4..6.2m`
+  // (extends full olive/vineyard/maquis patchwork smoothly west of the Long Walls to Phaleron coves in `24` V7!)
   const lowlandAgrMask = outsideWall
-    .mul(smoothstep(float(3.5), float(16.0), wp.y))
+    .mul(smoothstep(float(1.4), float(6.2), wp.y))
     .mul(float(1.0).sub(smoothstep(float(155.0), float(235.0), wp.y)))
     .mul(smoothstep(0.68, 0.88, up));
   ground = mix(ground, plotCol, lowlandAgrMask.mul(0.92));
@@ -584,27 +587,38 @@ function createAtticaTerrainMaterial() {
   ground = mix(ground, riparianGrassCol, riparianMask.mul(0.84));
   ground = mix(ground, riparianDampCol, riparianCore.mul(0.78));
 
-  // 2b2. Dedicated R47 SE Olympieion / Ilissos Valley Parkland (`21` V8) & Pnyx/Melite Rugged Limestone Hillside (`22` V5, `06`):
-  //      Breaks up the bare flat tan valley floor outside the SE wall in `21` V8 & Pnyx slope in `22` V5 with stony soil,
-  //      warm terracotta `terra rossa` gullies, olive-thyme maquis scrub clumps, pale limestone bedrock outcrops & footpaths!
-  const distIlissosPark = vec2(wp.x.sub(620.0).div(360.0), wp.z.sub(330.0).div(290.0)).length();
-  const ilissosParkZone = float(1.0).sub(smoothstep(float(0.68), float(1.18), distIlissosPark))
+  // 2b2. Dedicated R48 SE Olympieion / Ilissos Valley Parkland & Shimmering Spring Meadow (`21` V8!) + Pnyx Slope (`22` V5):
+  //      Centered right across `21` V8's visible foreground (`x in 280..860, z in 110..520`) with a winding verdant
+  //      emerald-olive Ilissos spring corridor, damp cobblestone streambed, olive-thyme maquis, terra-rossa & limestone outcrops!
+  const distIlissosPark = vec2(wp.x.sub(560.0).div(320.0), wp.z.sub(285.0).div(225.0)).length();
+  const ilissosParkZone = float(1.0).sub(smoothstep(float(0.62), float(1.12), distIlissosPark))
     .mul(smoothstep(float(0.62), float(0.86), up));
+  const dIlissosCreek = min(
+    segDist2D(wp.x, wp.z, 820, 260, 560, 325),
+    segDist2D(wp.x, wp.z, 560, 325, 360, 415)
+  ).add(nMid.sub(0.5).mul(16.0)).add(nMacro.sub(0.5).mul(26.0));
+  const ilissosMeadowBand = float(1.0).sub(smoothstep(float(18.0), float(95.0), dIlissosCreek)).mul(ilissosParkZone);
+  const ilissosWetChannel = float(1.0).sub(smoothstep(float(4.5), float(15.5), dIlissosCreek)).mul(ilissosParkZone);
+
   const distPnyxSlope = vec2(wp.x.add(620.0).div(220.0), wp.z.add(40.0).div(185.0)).length();
   const pnyxSlopeZone = float(1.0).sub(smoothstep(float(0.65), float(1.15), distPnyxSlope))
     .mul(smoothstep(float(0.58), float(0.86), up));
   const ruggedZone = clamp(max(ilissosParkZone, pnyxSlopeZone), 0.0, 1.0);
-  const rugScrub = smoothstep(0.36, 0.72, nMacro.mul(0.55).add(nMid.mul(0.45))).mul(float(1.0).sub(cartRut.mul(0.80)));
-  const rugBedrock = smoothstep(0.52, 0.78, nCloud35.mul(0.55).add(vorEdgeFast.mul(0.45))).mul(float(1.0).sub(riparianCore));
-  const rugTerra = smoothstep(0.48, 0.80, float(1.0).sub(nMacro).mul(0.58).add(nBasin.mul(0.42)));
-  const rugScrubCol = mix(color(0x2d441d), color(0x52612d), nMid).mul(mix(vec3(1.0), valleyTex, float(0.76)));
-  const rugBedrockCol = mix(color(0x9a8f7b), color(0xbab09b), nMid).mul(mix(cliffNormModEarly, gravelDetail, float(0.50)));
-  const rugTerraCol = mix(color(0x7c5033), color(0x966844), nMid).mul(earthDetail);
-  let ruggedCol = mix(ground, rugTerraCol, rugTerra.mul(0.64));
-  ruggedCol = mix(ruggedCol, rugScrubCol, rugScrub.mul(0.72));
-  ruggedCol = mix(ruggedCol, rugBedrockCol, rugBedrock.mul(0.76));
-  ruggedCol = mix(ruggedCol, color(0xb6a27e).mul(gravelDetail), cartRut.mul(0.75));
-  ground = mix(ground, ruggedCol, ruggedZone.mul(0.86));
+  const rugScrub = smoothstep(0.32, 0.70, nMacro.mul(0.52).add(nMid.mul(0.48))).mul(float(1.0).sub(cartRut.mul(0.75)));
+  const rugBedrock = smoothstep(0.54, 0.78, nCloud35.mul(0.55).add(vorEdgeFast.mul(0.45))).mul(float(1.0).sub(ilissosWetChannel));
+  const rugTerra = smoothstep(0.46, 0.78, float(1.0).sub(nMacro).mul(0.55).add(nBasin.mul(0.45)));
+  const rugScrubCol = mix(color(0x284319), color(0x4b5e2a), nMid).mul(mix(vec3(1.0), valleyTex, float(0.78)));
+  const rugBedrockCol = mix(color(0x918672), color(0xb0a590), nMid).mul(mix(cliffNormModEarly, gravelDetail, float(0.50)));
+  const rugTerraCol = mix(color(0x784c30), color(0x926442), nMid).mul(earthDetail);
+  const ilissosLushCol = mix(color(0x244a1a), color(0x446628), nMid.mul(0.55).add(nMacro.mul(0.45))).mul(mix(vec3(1.0), valleyTex, float(0.76)));
+  const ilissosStreamBedCol = mix(color(0x1b372d), color(0x4c5842), smoothstep(0.35, 0.80, gravelHeight));
+  let ruggedCol = mix(ground, rugTerraCol, rugTerra.mul(0.68));
+  ruggedCol = mix(ruggedCol, rugScrubCol, rugScrub.mul(0.80));
+  ruggedCol = mix(ruggedCol, rugBedrockCol, rugBedrock.mul(0.74));
+  ruggedCol = mix(ruggedCol, ilissosLushCol, ilissosMeadowBand.mul(0.88));
+  ruggedCol = mix(ruggedCol, ilissosStreamBedCol, ilissosWetChannel.mul(0.92));
+  ruggedCol = mix(ruggedCol, color(0xb4a07c).mul(gravelDetail), cartRut.mul(0.72).mul(float(1.0).sub(ilissosWetChannel)));
+  ground = mix(ground, ruggedCol, ruggedZone.mul(0.92));
 
   // 2c. Keep terrain ground pure organic Attic limestone earth, dry grass & olive-moss (ZERO smeared confetti blobs!)
 
@@ -743,59 +757,56 @@ function createAtticaTerrainMaterial() {
   const shoreCol = mix(sandCol.mul(earthDetail), wetSandCol.mul(earthDetail), wetMask.mul(0.82));
   ground = mix(ground, shoreCol, beachMask);
 
-  // 5. Distant Penteli / Hymettus / Parnitha / Aegaleo / Lycabettus mountains & rocky Attic foothills (`22` V5, `19` V6, `24` V7!):
-  //    R47: Crisp multi-scale exposed limestone karst strata ledges + rocky crag normals + speckled dark Mediterranean
-  //    Aleppo pine / kermes-oak maquis mottling (kills smooth airbrushed tan sand-dune look in `22` V5!)
-  const hiMask = smoothstep(float(82.0), float(215.0), wp.y).mul(smoothstep(float(320.0), float(640.0), distCore));
+  // 5. Distant Penteli / Hymettus / Parnitha / Aegaleo / Lycabettus mountains (`22` V5, `16` V2, `19` V6, `23` V9, `24` V7!):
+  //    R48: Authentic warm sun-baked August Attic dusty-ochre/taupe limestone + muted olive-pine maquis slopes
+  //    (STRICT linear albedo ceiling <= 0.24 & isotropic non-striped crag relief -> ZERO snow-white Swiss-Alps zebra stripes!)
+  const hiMask = smoothstep(float(86.0), float(225.0), wp.y).mul(smoothstep(float(320.0), float(650.0), distCore));
   const farRangeMask = smoothstep(float(1100.0), float(2800.0), dist).mul(hiMask);
   const farNormFade = float(1.0).sub(smoothstep(float(450.0), float(1800.0), dist));
 
-  // Procedural multi-scale mountain karst strata & rocky crag relief normal (active across 450m..15km on `hiMask`!)
-  const mtnStrataH = (p) => {
-    const sWarp = mx_noise_float(vec3(p.x.mul(0.0022), p.y.mul(0.0035), p.z.mul(0.0022))).mul(26.0);
-    const yBed = p.y.add(sWarp);
-    const bed = float(1.0).sub(abs(mx_noise_float(vec3(p.x.mul(0.0045), yBed.mul(0.042), p.z.mul(0.0045)))));
-    const crag = float(1.0).sub(abs(mx_noise_float(vec3(p.x.mul(0.011), p.y.mul(0.018), p.z.mul(0.011)).add(vec3(5.3, 1.9, 8.7)))));
-    return bed.mul(bed).mul(0.58).add(crag.mul(0.42));
+  // Soft isotropic 3D geological ridge/gully relief (NO horizontal `yBed * 0.042` zebra stripes!)
+  const mtnCragH = (p) => {
+    const r1 = float(1.0).sub(abs(mx_noise_float(p.mul(0.0028).add(vec3(2.1, 1.3, 4.9)))));
+    const r2 = mx_noise_float(p.mul(0.0075).add(vec3(8.7, 3.1, 6.2))).mul(0.5).add(0.5);
+    return r1.mul(0.58).add(r2.mul(0.42));
   };
-  const mStep = float(14.0);
-  const mH0 = mtnStrataH(wp);
-  const mHx = mtnStrataH(wp.add(vec3(mStep, float(0.0), float(0.0))));
-  const mHy = mtnStrataH(wp.add(vec3(float(0.0), mStep.mul(0.65), float(0.0))));
-  const mHz = mtnStrataH(wp.add(vec3(float(0.0), float(0.0), mStep)));
-  const mtnKarstNorm = vec3(mH0.sub(mHx), mH0.sub(mHy).mul(1.45), mH0.sub(mHz)).mul(2.15).mul(hiMask).mul(fMacroBump);
+  const mStep = float(24.0);
+  const mH0 = mtnCragH(wp);
+  const mHx = mtnCragH(wp.add(vec3(mStep, float(0.0), float(0.0))));
+  const mHy = mtnCragH(wp.add(vec3(float(0.0), mStep, float(0.0))));
+  const mHz = mtnCragH(wp.add(vec3(float(0.0), float(0.0), mStep)));
+  const mtnKarstNorm = vec3(mH0.sub(mHx), mH0.sub(mHy).mul(0.85), mH0.sub(mHz)).mul(0.58).mul(hiMask).mul(fMacroBump);
 
-  const mtnSunFace = clamp(dot(nW, SKY_UNIFORMS.sunDir).mul(0.95).add(0.18), 0.0, 1.0);
-  const mtnScrubDeep = color(0x162412);     // Deep Mediterranean Aleppo pine & cypress woodland
-  const mtnScrubDark = color(0x23351a);     // Kermes-oak & lentisk dark olive maquis
-  const mtnScrubMid = color(0x3f4f2a);      // Sunlit silver-olive garrigue & phrygana
-  const mtnTerraWash = color(0x764c30);     // Warm iron-rich Attic terra-rossa erosion gullies
-  const mtnRidgeRock = color(0x9a9384);     // Sunlit weathered Attic grey-buff limestone karst strata
-  const mtnCrestPale = color(0xbfb8a8);     // Exposed Pentelic / Hymettus marble & karst crests
-  const mtnGullyShade = color(0x17201b);    // Deep shadowed mountain folds & crag clefts
+  const mtnSunFace = clamp(dot(nW, SKY_UNIFORMS.sunDir).mul(0.85).add(0.24), 0.0, 1.0);
+  // Strictly grounded August Attica mountain palette (all sRGB <= 0x847a69 -> linear <= 0.22, ZERO snow-white!)
+  const mtnScrubDeep = color(0x212d1a);     // Shaded Aleppo pine & cypress woodland folds
+  const mtnScrubDark = color(0x313e23);     // Mediterranean kermes-oak & lentisk olive maquis
+  const mtnScrubMid = color(0x4b5332);      // Sun-baked late-summer silver-olive garrigue
+  const mtnTerraWash = color(0x694c34);     // Warm Attic dry terra-rossa erosion chutes
+  const mtnRidgeRock = color(0x746a5a);     // Sun-baked August Attic dusty ochre-taupe limestone
+  const mtnCrestTaupe = color(0x847a69);    // Warm weathered upper grey-taupe limestone crest (NEVER white!)
+  const mtnGullyShade = color(0x222922);    // Cool shadowed mountain valleys
 
-  // High-contrast non-periodic pine/maquis scrub clump speckling vs bright exposed karst strata bands!
-  const mtnElevVar = smoothstep(float(125.0), float(380.0), wp.y);
-  const mtnScrubClump = smoothstep(0.28, 0.76, nMacro.mul(0.58).add(nMid.mul(0.42)));
-  const mtnForestPatch = smoothstep(0.24, 0.78, nBasin.mul(0.55).add(nRegional.mul(0.45)));
-  const mtnStrataBand = smoothstep(0.46, 0.80, mH0);
+  const mtnElevVar = smoothstep(float(160.0), float(460.0), wp.y);
+  const mtnScrubClump = smoothstep(0.22, 0.78, nMacro.mul(0.54).add(nMid.mul(0.46)));
+  const mtnForestPatch = smoothstep(0.20, 0.80, nBasin.mul(0.56).add(nRegional.mul(0.44)));
+  const mtnRockPocket = smoothstep(0.38, 0.78, mH0.mul(0.55).add(nBasin.mul(0.45)));
   const mtnSlopeRock = clamp(
-    smoothstep(0.05, 0.22, slope).mul(float(0.52).add(mtnStrataBand.mul(0.48)))
-      .add(mtnStrataBand.mul(mtnElevVar).mul(0.62)),
+    smoothstep(0.09, 0.28, slope).mul(float(0.48).add(mtnRockPocket.mul(0.52)))
+      .add(mtnRockPocket.mul(mtnElevVar).mul(0.38)),
     0.0,
-    1.0
+    0.85
   );
-  const mtnGullyMask = smoothstep(0.52, 0.80, float(1.0).sub(nBasin).mul(0.55).add(nMacro.mul(0.45)))
-    .mul(smoothstep(0.03, 0.14, slope))
-    .mul(float(1.0).sub(mtnStrataBand.mul(0.65)));
+  const mtnGullyMask = smoothstep(0.50, 0.82, float(1.0).sub(nBasin).mul(0.55).add(nMacro.mul(0.45)))
+    .mul(smoothstep(0.04, 0.16, slope));
 
   let hiMountain = mix(mtnScrubDeep, mtnScrubDark, mtnForestPatch);
-  hiMountain = mix(hiMountain, mtnScrubMid, mtnScrubClump.mul(0.68));
-  hiMountain = mix(hiMountain, mtnTerraWash, mtnGullyMask.mul(0.56));
-  hiMountain = mix(hiMountain, mix(mtnRidgeRock, mtnCrestPale, smoothstep(0.55, 0.88, mH0).mul(0.75)), mtnSlopeRock.mul(0.90));
-  hiMountain = mix(hiMountain, mtnScrubDeep, float(1.0).sub(mtnScrubClump).mul(float(1.0).sub(mtnSlopeRock)).mul(0.48));
-  hiMountain = mix(hiMountain, mtnGullyShade, float(1.0).sub(mtnSunFace).mul(0.58));
-  hiMountain = hiMountain.mul(float(0.58).add(mtnSunFace.mul(0.60)).mul(float(0.84).add(mH0.mul(0.32))));
+  hiMountain = mix(hiMountain, mtnScrubMid, mtnScrubClump.mul(0.62));
+  hiMountain = mix(hiMountain, mtnTerraWash, mtnGullyMask.mul(0.44));
+  hiMountain = mix(hiMountain, mix(mtnRidgeRock, mtnCrestTaupe, mtnElevVar.mul(0.65)), mtnSlopeRock.mul(0.80));
+  hiMountain = mix(hiMountain, mtnGullyShade, float(1.0).sub(mtnSunFace).mul(0.45));
+  // Restrained grounded solar tone (0.68..1.02 — ZERO blown-out white mountain highlights!)
+  hiMountain = hiMountain.mul(float(0.68).add(mtnSunFace.mul(0.34)));
   ground = mix(ground, hiMountain, hiMask);
 
   // 6. Real-Geometry Pale Grey Acropolis Karst Limestone Cliffs:
@@ -994,14 +1005,14 @@ function createAtticaTerrainMaterial() {
 
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
   mat.colorNode = finalCol;
-  // Strictly matte dry limestone cliffs (`0.84 - 0.96`) & matte distant mountains (`0.94`, zero far roughness tiling!)
+  // Strictly matte dry limestone cliffs (`0.84 - 0.96`), matte distant mountains (`0.94`), and shimmering wet Ilissos creek bed (`0.26`)!
   mat.roughnessNode = clamp(
     mix(
       mix(groundPbrRough.mul(0.55).add(0.42), float(0.94), hiMask),
       cliffPbrRough.mul(0.24).add(0.74).add(angularFissure.mul(0.08)).add(rockFracCrack.mul(0.05)),
       cliffMask
-    ).sub(wetMask.mul(beachMask).mul(0.45)),
-    0.40,
+    ).sub(wetMask.mul(beachMask).mul(0.45)).sub(ilissosWetChannel.mul(0.58)),
+    0.26,
     0.98
   );
   const pbrAo = mix(

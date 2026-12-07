@@ -257,13 +257,16 @@ function buildPhotogrammetryAcropolisCliffs() {
     [-172, 32, 9.5], [-160, 38, 9.8], [-148, 42, 9.4], [-176, 16, 8.6],
     [-164, 24, 8.8], [-150, 30, 8.8], [-138, 36, 9.0], [-188, 38, 8.8],
     [-178, 38, 9.2], [-166, 48, 9.2], [-152, 52, 9.0], [-134, 48, 9.2],
-    // Round 46 [Shot 14]: Stepped rocky Acropolis limestone shoulder crags framing BOTH flanks of the Propylaea Sacred Ramp!
-    [-198, -28, 7.6], [-188, -32, 7.8], [-176, -34, 8.0], [-164, -36, 7.6],
-    [-204, -22, 7.2], [-194, -36, 8.2], [-182, -40, 8.0],
+    // Round 46/48 [Shot 14 / crop_11]: Stepped rocky Acropolis limestone shoulder crags clothing BOTH flanks of the Propylaea Sacred Ramp
+    // (kills the bare smooth curved tan dirt hump below the left votive column in crop_11!)
+    [-198, -28, 7.6], [-188, -32, 8.2], [-176, -34, 8.4], [-164, -36, 7.8],
+    [-204, -22, 7.8], [-194, -36, 8.4], [-182, -40, 8.2], [-192, -22, 8.0],
+    [-184, -26, 8.2], [-174, -29, 7.8], [-200, -16, 7.6], [-196, -20, 7.8],
+    [-190, -28, 8.4], [-180, -36, 8.2], [-170, -40, 8.0], [-206, -28, 8.2],
     [-196,   8, 7.8], [-186,   6, 7.6], [-178,   5, 7.4], [-188,  10, 8.0],
   ];
   for (const [nx, nz, nsc] of nikeSlopeCrags) {
-    placeMonolithCrag(nx, nz, nsc, { maxTop: 136.5, cast: false, shade: 0.99, outPull: 0.45, sinkFactor: 0.46 });
+    placeMonolithCrag(nx, nz, nsc, { maxTop: 141.0, cast: false, shade: 0.99, outPull: 0.45, sinkFactor: 0.44 });
   }
 
   // ---- C. HERO VIEW 6: South Cliff left completely clean for geometric heightfield limestone terracing (ZERO pasted chips!) ----

@@ -2212,68 +2212,52 @@ function buildStreamBridges(kerbMat) {
     arr.push(gOut);
   };
 
-  // 1a. Hero Classical Arched Stone Culvert Crossing where Eridanos passes under Panathenaic Way (-453.9, -555.5)
-  //     Strictly flanks road edges (±5.85m from road centerline) so Panathenaic Way paving stays 100% flush & unobstructed!
+  // 1a. Clean square dressed-limestone roadside culvert parapets where Eridanos passes under Panathenaic Way (-453.9, -555.5)
+  //     Strictly square & horizontal along road edges (±5.85m) — ZERO tilted loose blocks dipping into water!
   {
     const cx = -453.9, cz = -555.5;
     const cy = heightAt(cx, cz);
     const yaw = Math.atan2(97, 83);
     const roadHalfW = 5.85;
-    const spanZ = 6.8;
+    const spanZ = 7.2;
     for (const side of [-1, 1]) {
       const fx = side * roadHalfW;
-      pushPart(stoneParts, new THREE.BoxGeometry(0.76, 1.35, spanZ + 2.4).translate(fx, -0.02, 0), cx, cy, cz, yaw);
-      pushPart(capParts, new THREE.BoxGeometry(0.94, 0.16, spanZ + 2.6).translate(fx, 0.72, 0), cx, cy, cz, yaw);
+      pushPart(stoneParts, new THREE.BoxGeometry(0.74, 1.45, spanZ + 2.0).translate(fx, -0.08, 0), cx, cy, cz, yaw);
+      pushPart(capParts, new THREE.BoxGeometry(0.92, 0.16, spanZ + 2.2).translate(fx, 0.68, 0), cx, cy, cz, yaw);
       for (const ez of [-1, 1]) {
-        pushPart(stoneParts, new THREE.BoxGeometry(1.45, 1.65, 1.25).translate(fx + side * 0.55, -0.22, ez * (spanZ * 0.5 + 0.85)), cx, cy, cz, yaw);
-        pushPart(capParts, new THREE.BoxGeometry(1.62, 0.16, 1.40).translate(fx + side * 0.55, 0.66, ez * (spanZ * 0.5 + 0.85)), cx, cy, cz, yaw);
+        pushPart(stoneParts, new THREE.BoxGeometry(1.10, 1.65, 1.05).translate(fx + side * 0.20, -0.14, ez * (spanZ * 0.5 + 0.85)), cx, cy, cz, yaw);
+        pushPart(capParts, new THREE.BoxGeometry(1.26, 0.18, 1.20).translate(fx + side * 0.20, 0.72, ez * (spanZ * 0.5 + 0.85)), cx, cy, cz, yaw);
       }
-      const nV = 7;
-      for (let v = 0; v < nV; v++) {
-        const ang = Math.PI * (0.12 + (v / (nV - 1)) * 0.76);
-        const vz = Math.cos(ang) * 2.55;
-        const vy = -0.35 + Math.sin(ang) * 0.72;
-        const vStone = new THREE.BoxGeometry(0.62, 0.42, 0.56);
-        vStone.rotateX(ang - Math.PI * 0.5);
-        vStone.translate(fx + side * 0.34, vy, vz);
-        pushPart(capParts, vStone, cx, cy, cz, yaw);
-      }
-      pushPart(vaultParts, new THREE.BoxGeometry(0.32, 0.88, 4.4).translate(fx + side * 0.24, -0.34, 0), cx, cy, cz, yaw);
     }
   }
 
-  // 1b. Sculpted Classical Arched Stone Footbridge spanning the Eridanos canal just NE of Panathenaic Way (-434, -552)
-  //     Clearly frames the left canal vista in Shot 07 with stepped stone abutments, 9-stone voussoir arch & coped parapets!
+  // 1b. Clean Square Classical Dressed-Limestone Footbridge spanning squarely across Eridanos (-434.0, -553.0)
+  //     Open elevated central water passage (+1.28m clear above water!), square corbelled haunches & grounded bank abutments!
   {
-    const bx = -434.0, bz = -552.5;
+    const bx = -434.0, bz = -553.0;
     const by = heightAt(bx, bz);
-    // Eridanos runs roughly E-W ([-290,-535]->[-490,-560], tangent ~ (-0.992, -0.124)); bridge spans N-S across it!
+    // Eridanos runs E-W ([-290,-535]->[-490,-560]); local +Z spans strictly perpendicular (N-S) across the 5.0m canal!
     const bYaw = Math.atan2(-0.124, 0.992);
-    const bw = 3.6, bl = 8.4;
-    // Heavy dressed stone abutments rooted deeply into both Eridanos embankments
+    const bw = 3.4, bl = 9.6;
+    // Square dressed stone abutments rooted deeply into BOTH Eridanos banks (clear 5.2m central water opening!)
     for (const end of [-1, 1]) {
-      pushPart(stoneParts, new THREE.BoxGeometry(bw + 0.7, 2.2, 2.0).translate(0, -0.15, end * (bl * 0.5 - 0.8)), bx, by, bz, bYaw);
-      pushPart(capParts, new THREE.BoxGeometry(bw + 0.9, 0.18, 2.2).translate(0, 1.00, end * (bl * 0.5 - 0.8)), bx, by, bz, bYaw);
+      const az = end * 3.70;
+      pushPart(stoneParts, new THREE.BoxGeometry(bw + 0.65, 2.75, 2.20).translate(0, 0.08, az), bx, by, bz, bYaw);
+      pushPart(capParts, new THREE.BoxGeometry(bw + 0.86, 0.18, 2.40).translate(0, 1.50, az), bx, by, bz, bYaw);
+      // Clean horizontal stepped Classical stone corbel imposts supporting the open bridge span (ZERO tilted blocks!)
+      pushPart(stoneParts, new THREE.BoxGeometry(bw + 0.24, 0.36, 0.75).translate(0, 1.18, end * 2.35), bx, by, bz, bYaw);
+      pushPart(capParts, new THREE.BoxGeometry(bw + 0.34, 0.26, 1.15).translate(0, 1.44, end * 2.05), bx, by, bz, bYaw);
     }
-    // Gently arched bridge deck + radiating 9-stone Pentelic voussoir arch rings on both upstream & downstream faces
-    pushPart(stoneParts, new THREE.BoxGeometry(bw, 0.65, bl - 1.4).translate(0, 0.88, 0), bx, by, bz, bYaw);
-    const nArch = 9;
-    for (let v = 0; v < nArch; v++) {
-      const ang = Math.PI * (0.14 + (v / (nArch - 1)) * 0.72);
-      const az = Math.cos(ang) * 2.85;
-      const ay = -0.12 + Math.sin(ang) * 1.12;
-      const vGeo = new THREE.BoxGeometry(bw + 0.24, 0.44, 0.58);
-      vGeo.rotateX(ang - Math.PI * 0.5);
-      vGeo.translate(0, ay, az);
-      pushPart(capParts, vGeo, bx, by, bz, bYaw);
-    }
-    // Low dressed-stone bridge parapets with chamfered Pentelic coping & corner bollards
+    // Clean horizontal dressed-limestone bridge deck & molded cornice beam spanning high & dry above water (+1.48..+1.94m)
+    pushPart(stoneParts, new THREE.BoxGeometry(bw, 0.44, bl - 1.2).translate(0, 1.72, 0), bx, by, bz, bYaw);
+    pushPart(capParts, new THREE.BoxGeometry(bw + 0.36, 0.16, bl - 0.8).translate(0, 1.98, 0), bx, by, bz, bYaw);
+    // Low classical dressed-stone parapets w/ chamfered Pentelic coping & square end bollards
     for (const side of [-1, 1]) {
       const rx = side * (bw * 0.44);
-      pushPart(stoneParts, new THREE.BoxGeometry(0.46, 0.78, bl + 0.2).translate(rx, 1.54, 0), bx, by, bz, bYaw);
-      pushPart(capParts, new THREE.BoxGeometry(0.62, 0.16, bl + 0.36).translate(rx, 2.00, 0), bx, by, bz, bYaw);
+      pushPart(stoneParts, new THREE.BoxGeometry(0.42, 0.62, bl).translate(rx, 2.34, 0), bx, by, bz, bYaw);
+      pushPart(capParts, new THREE.BoxGeometry(0.58, 0.15, bl + 0.18).translate(rx, 2.70, 0), bx, by, bz, bYaw);
       for (const ez of [-1, 1]) {
-        pushPart(capParts, new THREE.BoxGeometry(0.72, 1.05, 0.72).translate(rx, 1.66, ez * (bl * 0.5 + 0.1)), bx, by, bz, bYaw);
+        pushPart(capParts, new THREE.BoxGeometry(0.68, 0.92, 0.68).translate(rx, 2.44, ez * (bl * 0.5 + 0.06)), bx, by, bz, bYaw);
       }
     }
   }
@@ -2572,8 +2556,8 @@ function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat) {
       const wz = cz + Math.sin(ang) * r;
       const wy = heightAt(wx, wz) + (isSkirt ? -0.14 : 0.21);
       pos.push(wx, wy, wz);
-      // Map u in [0.15..0.85] so ceremonial road material renders crisp flagstones without edge-feather washout!
-      uvs.push(0.5 + (Math.cos(ang) * r / (R * 2.6)), (Math.sin(ang) * r) * 0.1 + 10.0);
+      // Map u in [0.20..0.80] (avoiding edge-feather & center-dish) & circumferential v = arcLen*0.1 for crisp radial flagstones!
+      uvs.push(0.20 + (ri / nRad) * 0.60, (ang * Math.max(4.0, r)) * 0.1);
     }
   }
   const stride = nSeg + 1;
@@ -2593,18 +2577,24 @@ function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat) {
   discGeo.setIndex(idx);
   discGeo.computeVertexNormals();
 
-  // Ceremonial limestone approach promenade connecting olympieion_road [292, 208] -> camera [305, 226] -> Rotunda [340, 265]!
+  // Ceremonial limestone approach promenade + radiating verge stepping walkways (breaks up bare outer verges in crop_09!)
   const approachPts = [[292, 208], [305, 226], [322, 245], [336, 260]];
-  const approachGeo = buildDrapedRibbonGeometry(approachPts, 11.2, 0.22, 4.0, true);
-  const plazaMerged = mergeGeometries([discGeo.toNonIndexed(), approachGeo.toNonIndexed()], false);
-  const plazaMesh = new THREE.Mesh(plazaMerged, ceremonialMat);
+  const leftVergePathPts = [[320, 254], [304, 260], [288, 266]];
+  const rightVergePathPts = [[352, 244], [366, 234], [380, 224]];
+  const plazaParts = [
+    discGeo.toNonIndexed(),
+    buildDrapedRibbonGeometry(approachPts, 11.2, 0.22, 4.0, true).toNonIndexed(),
+    buildDrapedRibbonGeometry(leftVergePathPts, 3.4, 0.20, 4.0, true).toNonIndexed(),
+    buildDrapedRibbonGeometry(rightVergePathPts, 3.4, 0.20, 4.0, true).toNonIndexed(),
+  ];
+  const plazaMesh = new THREE.Mesh(mergeGeometries(plazaParts, false), ceremonialMat);
   plazaMesh.name = 'ilissos-rotunda-limestone-plaza';
   plazaMesh.castShadow = false;
   plazaMesh.userData.castShadow = false;
   plazaMesh.receiveShadow = true;
   g.add(plazaMesh);
 
-  // 2. Raised weathered limestone precinct curb ring (gapped cleanly at NW approach & SE aqueduct axis!) + approach curbs
+  // 2. Raised weathered limestone precinct curb ring + flanking approach curbs & verge stone drainage runnels
   const curbParts = [];
   const arcRanges = [
     [-0.45, 1.95],  // South & West curved precinct border
@@ -2625,7 +2615,7 @@ function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat) {
       stepM: 4.0,
     }));
   }
-  // Flanking stone curbs along the NW ceremonial approach promenade leading into the Rotunda plaza
+  // Flanking stone curbs along the NW ceremonial approach promenade + slotted border runnels on radiating verge paths
   const approachCurbPts = [[294, 211], [305, 226], [318, 241]];
   for (const side of [-1, 1]) {
     curbParts.push(buildCurbWallRibbonGeometry(approachCurbPts, {
@@ -2636,6 +2626,20 @@ function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat) {
       stepM: 4.0,
       gutterSide: -side,
     }));
+    curbParts.push(buildCurbWallRibbonGeometry(leftVergePathPts, {
+      lateralOffset: side * 1.88,
+      curbWidth: 0.32,
+      heightAbove: 0.16,
+      buryDepth: 0.48,
+      stepM: 4.0,
+    }));
+    curbParts.push(buildCurbWallRibbonGeometry(rightVergePathPts, {
+      lateralOffset: side * 1.88,
+      curbWidth: 0.32,
+      heightAbove: 0.16,
+      buryDepth: 0.48,
+      stepM: 4.0,
+    }));
   }
   const curbMesh = new THREE.Mesh(mergeGeometries(curbParts, false), kerbMat);
   curbMesh.name = 'ilissos-rotunda-precinct-curbs';
@@ -2643,6 +2647,63 @@ function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat) {
   curbMesh.userData.castShadow = false;
   curbMesh.receiveShadow = true;
   g.add(curbMesh);
+  return g;
+}
+
+/**
+ * Build dressed Attic limestone stepping-stone walkways, threshold aprons & slotted rainwater drainage runnels
+ * across the open dirt expanses of Agora West (`crop_05` left) & Shot `11` foreground (`crop_08` left)!
+ * Reuses existing `ceremonialMat` & `kerbMat` (0 extra shader compiles, 2 merged draw calls!).
+ */
+function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
+  const g = new THREE.Group();
+  g.name = 'agora-stone-paths-and-runnels';
+
+  const paths = [
+    // Agora West market flagstone stepping path crossing bare left plaza in Shot 08 (`crop_05` left) -> stalls & Stoa of Zeus!
+    { pts: [[-334, -418], [-352, -432], [-370, -448], [-388, -464]], width: 2.9 },
+    // North market spur linking stepping path to the flower/pottery stall row
+    { pts: [[-350, -430], [-358, -448], [-364, -464]], width: 2.3 },
+    // Shot 11 foreground (`crop_08` left) limestone threshold path leading from Panathenaic curb up to stepped house terrace!
+    { pts: [[-294, -396], [-286, -378], [-279, -360]], width: 2.8 },
+  ];
+  // Use shared weathered Attic limestone `kerbMat` (avoids ceremonialMat's Agora dirt-blend override AND 0 extra shader compiles!)
+  const stoneParts = [];
+  for (const p of paths) {
+    // Stepped dressed Attic limestone paving slabs laid cleanly along the walkway (visible flagstone joints!)
+    const dense = densifyPolyline(p.pts, 1.35);
+    for (let i = 0; i < dense.length - 1; i++) {
+      const [x0, z0] = dense[i];
+      const [x1, z1] = dense[i + 1];
+      const dx = x1 - x0, dz = z1 - z0;
+      const len = Math.hypot(dx, dz);
+      if (len < 0.25) continue;
+      const mx = (x0 + x1) * 0.5, mz = (z0 + z1) * 0.5;
+      const my = heightAt(mx, mz);
+      const yaw = Math.atan2(dx, dz);
+      const slab = new THREE.BoxGeometry(p.width - 0.14, 0.34, Math.max(0.45, len - 0.10)).toNonIndexed();
+      slab.rotateY(yaw);
+      slab.translate(mx, my + 0.08, mz);
+      stoneParts.push(slab);
+    }
+    // Flush limestone border curbs & slotted rainwater drainage runnels flanking each stepping walkway!
+    for (const side of [-1, 1]) {
+      stoneParts.push(buildCurbWallRibbonGeometry(p.pts, {
+        lateralOffset: side * (p.width * 0.5 + 0.22),
+        curbWidth: 0.34,
+        heightAbove: 0.28,
+        buryDepth: 0.48,
+        stepM: 4.0,
+        gutterSide: side === 1 ? -1 : 0,
+      }));
+    }
+  }
+  const mergedMesh = new THREE.Mesh(mergeGeometries(stoneParts, false), kerbMat);
+  mergedMesh.name = 'agora-limestone-paths-and-runnels';
+  mergedMesh.castShadow = false;
+  mergedMesh.userData.castShadow = false;
+  mergedMesh.receiveShadow = true;
+  g.add(mergedMesh);
   return g;
 }
 
@@ -2712,6 +2773,7 @@ export function buildAthensRoadsAndWaterworks() {
   root.add(buildStreetOfTheTripods());
   root.add(buildStreamBridges(kerbMat));
   root.add(buildIlissosRotundaPrecinct(mats.ceremonial, kerbMat));
+  root.add(buildAgoraStonePathsAndRunnels(mats.ceremonial, kerbMat));
   root.add(buildRoadMilestones(kerbMat));
 
   // Flat ground-hugging roads, curbs, verges, stairs, embankments & small tripods never need

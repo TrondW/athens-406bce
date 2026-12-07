@@ -3345,7 +3345,9 @@ function buildPropylaea() {
   add3DTiledRoof(g, 22.0, 20.6, 10.63, 2.85, pentelic, pentelic, {
     axis: 'Z', overhang: 0.60, antefixes: true, acroteria: true, darkRoofMat: propRoofRibMat, timberMat: wood, polychrome: true,
   });
-  // Recessed deep weathered Egyptian-blue pediment tympanum & carved Pentelic + antique bronze victory shield/scroll relief!
+  // Round 48 [crop_11]: Historically authentic unadorned luminous warm Pentelic marble Propylaea pediment tympanum
+  // (Mnesikles' real Propylaea had an austere marble tympanum — ZERO stick bars!), framed by deep recessed shadow
+  // raking geison, subtle weathered madder-red raking sima & sculpted Parian marble palmette akroteria!
   {
     const pTympShape = new THREE.Shape();
     pTympShape.moveTo(-10.1, 0);
@@ -3353,56 +3355,37 @@ function buildPropylaea() {
     pTympShape.lineTo(10.1, 0);
     pTympShape.closePath();
     const pTympGeo = new THREE.ShapeGeometry(pTympShape);
-    const medRimGeo = new THREE.TorusGeometry(0.84, 0.11, 8, 22);
-    const medBossGeo = new THREE.CylinderGeometry(0.76, 0.80, 0.12, 22);
-    medBossGeo.rotateX(Math.PI * 0.5);
-    const parianPed = marbleMaterial({ variant: 'parian', tint: 0xe9ddc6 });
-    const darkBronze = patinaBronzeMaterial({ color: new THREE.Color(0x433422), roughness: 0.42 });
-    const pedScrollGeos = [];
+    const tympPentelic = marbleMaterial({ variant: 'pentelic', tint: 0xdccbb0, roughness: 0.78 });
+    const parianPed = marbleMaterial({ variant: 'parian', tint: 0xeae0cc });
+    const pedTrimGeos = [];
+    const rakeLen = Math.hypot(10.4, 2.52);
+    const rakeAng = Math.atan2(2.52, 10.4);
     for (const sgn of [-1, 1]) {
       const tz = sgn * (20.6 * 0.5 + 0.60 + 0.04);
-      const tymp = new THREE.Mesh(pTympGeo, propPoly.pedimentBlue);
-      tymp.position.set(0, 10.66, tz);
+      const tymp = new THREE.Mesh(pTympGeo, tympPentelic);
+      tymp.position.set(0, 10.66, tz - sgn * 0.14);
       if (sgn < 0) tymp.rotation.y = Math.PI;
       tymp.castShadow = false; tymp.userData.castShadow = false;
+      tymp.receiveShadow = true;
       g.add(tymp);
-      // Central embossed patinated bronze Aegis victory shield with weathered antique-gilt wreath rim
-      const rim = new THREE.Mesh(medRimGeo, propPoly.weatheredGilt);
-      rim.position.set(0, 11.72, tz + sgn * 0.08);
-      rim.castShadow = false; rim.userData.castShadow = false;
-      g.add(rim);
-      const boss = new THREE.Mesh(medBossGeo, darkBronze);
-      boss.position.set(0, 11.72, tz + sgn * 0.04);
-      boss.castShadow = false; boss.userData.castShadow = false;
-      g.add(boss);
-      // Sculpted Parian marble flanking scroll tendrils, stepped plinth ledge & heroic relief accents inside the pediment!
-      pedScrollGeos.push(makeBoxGeo(19.6, 0.16, 0.24, 0, 10.74, tz + sgn * 0.05));
+      // Crisp recessed horizontal geison bed + projecting sculpted raking cornice framing the warm marble tympanum
+      pedTrimGeos.push(makeBoxGeo(20.6, 0.20, 0.36, 0, 10.72, tz + sgn * 0.02));
       for (const side of [-1, 1]) {
-        for (let k = 0; k < 4; k++) {
-          const sx = side * (1.8 + k * 1.45);
-          const sh = Math.max(0.42, 1.48 - k * 0.28);
-          // Stepped carved sculptural relief silhouettes (victory figures / acanthus scrolls catching raking sunlight!)
-          pedScrollGeos.push(makeBoxGeo(0.56, sh, 0.26, sx, 10.82 + sh * 0.5, tz + sgn * 0.08));
-          const cap = new THREE.SphereGeometry(0.24 - k * 0.025, 10, 8);
-          cap.translate(sx, 10.82 + sh + 0.12, tz + sgn * 0.08);
-          pedScrollGeos.push(cap);
-        }
-        // Flanking sculpted bronze victory wreaths
-        const sub = new THREE.Mesh(new THREE.TorusGeometry(0.40, 0.07, 6, 16), propPoly.weatheredGilt);
-        sub.position.set(side * 3.8, 11.35, tz + sgn * 0.07);
-        sub.castShadow = false; sub.userData.castShadow = false;
-        g.add(sub);
+        pedTrimGeos.push(makeBoxGeo(rakeLen, 0.24, 0.42, side * 5.2, 10.66 + 1.32, tz + sgn * 0.06, 0, 0, -side * rakeAng));
+        // Carved corner palmette akroteria framing both gable eaves
+        const cAc = makeAcroterionGeos(side * 10.35, 10.78, tz + sgn * 0.02, 1.05, sgn < 0 ? Math.PI : 0);
+        if (cAc[0]) pedTrimGeos.push(cAc[0]);
       }
-      // Sculpted carved Pentelic marble palmette apex acroterion (replaces plain cone!)
-      const acPair = makeAcroterionGeos(0, 13.52, sgn * 10.65, 1.55, sgn < 0 ? Math.PI : 0);
-      if (acPair[0]) pedScrollGeos.push(acPair[0]);
+      // Sculpted Parian marble central palmette apex acroterion
+      const acPair = makeAcroterionGeos(0, 13.48, sgn * 10.65, 1.55, sgn < 0 ? Math.PI : 0);
+      if (acPair[0]) pedTrimGeos.push(acPair[0]);
       if (acPair[1]) {
         const acG = new THREE.Mesh(acPair[1], propPoly.weatheredGilt);
         acG.castShadow = false; acG.userData.castShadow = false;
         g.add(acG);
       }
     }
-    const pSculptM = mergeToMesh(pedScrollGeos, parianPed, { castShadow: false, receiveShadow: true, name: 'propylaea:pediment-reliefs' });
+    const pSculptM = mergeToMesh(pedTrimGeos, parianPed, { castShadow: false, receiveShadow: true, name: 'propylaea:pediment-cornices-akroteria' });
     if (pSculptM) g.add(pSculptM);
   }
 
@@ -3748,6 +3731,42 @@ function buildPropylaea() {
       // Low carved bastion parapet along +Z edge of each terrace step
       wallGeos.push(tintGeoVerticalAO(makeBoxGeo(tw - 0.3, 0.78, 0.62, cx, topY + 0.62, tr.z1 - 0.36), 0.95, 0.93, 0.89, 0.84, 1.0, 0.96));
       stepGeos.push(tintGeo(makeBoxGeo(tw - 0.1, 0.14, 0.78, cx, topY + 1.06, tr.z1 - 0.36), 1.02, 1.0, 0.96));
+    }
+
+    // ---- ZONE 4b [Round 48 crop_11]: STEPPED NORTHERN/LEFT PINAKOTHEKE RETAINING TERRACES (lx = -24.0 .. -8.6, lz = 11.0 .. 44.0) ----
+    // Clothes the bare smooth curved tan dirt hump below the left votive column in crop_11 with authentic stepped ashlar retaining walls!
+    const northTerraces = [
+      { z0: 10.8, z1: 21.5, x0: -23.5, x1: -8.6, lift: 0.72 },
+      { z0: 21.0, z1: 32.5, x0: -22.5, x1: -8.6, lift: 0.65 },
+      { z0: 32.0, z1: 43.5, x0: -20.5, x1: -9.5, lift: 0.58 },
+    ];
+    for (const tr of northTerraces) {
+      let tMax = -1e9, tMin = 1e9;
+      for (const sx of [tr.x0, (tr.x0 + tr.x1) * 0.5, tr.x1]) {
+        for (const sz of [tr.z0, (tr.z0 + tr.z1) * 0.5, tr.z1]) {
+          const h = localH(sx, sz);
+          if (h > tMax) tMax = h;
+          if (h < tMin) tMin = h;
+        }
+      }
+      const topY = tMax + tr.lift;
+      const botY = tMin - 6.0;
+      const th = Math.max(4.0, topY - botY);
+      const tw = tr.x1 - tr.x0;
+      const td = tr.z1 - tr.z0;
+      const cx = (tr.x0 + tr.x1) * 0.5;
+      const cz = (tr.z0 + tr.z1) * 0.5;
+      wallGeos.push(tintGeoVerticalAO(makeBoxGeo(tw, th, td, cx, topY - th * 0.5, cz), 0.91, 0.89, 0.84, 0.72, 0.96, 0.93));
+      // Projecting horizontal drafted ashlar ledges, rhythmic buttresses & Pentelic cornice coping
+      stepGeos.push(tintGeo(makeBoxGeo(tw + 0.34, 0.24, td + 0.34, cx, topY + 0.12, cz), 0.98, 0.96, 0.91));
+      wallGeos.push(tintGeo(makeBoxGeo(tw + 0.22, 0.18, td + 0.22, cx, topY - 1.55, cz), 0.95, 0.93, 0.88));
+      wallGeos.push(tintGeo(makeBoxGeo(tw + 0.22, 0.18, td + 0.22, cx, topY - 3.20, cz), 0.93, 0.91, 0.86));
+      for (let bx = tr.x0 + 1.8; bx <= tr.x1 - 1.4; bx += 4.2) {
+        wallGeos.push(tintGeoVerticalAO(makeBoxGeo(0.95, th - 0.3, 0.62, bx, topY - th * 0.5, tr.z1 + 0.26), 0.89, 0.87, 0.82, 0.70, 0.95, 0.91));
+      }
+      // Low carved marble terrace parapet along the front (+Z) brow
+      wallGeos.push(tintGeoVerticalAO(makeBoxGeo(tw - 0.3, 0.74, 0.58, cx, topY + 0.58, tr.z1 - 0.34), 0.94, 0.92, 0.88, 0.82, 1.0, 0.95));
+      stepGeos.push(tintGeo(makeBoxGeo(tw - 0.1, 0.14, 0.74, cx, topY + 1.00, tr.z1 - 0.34), 1.0, 0.98, 0.94));
     }
 
     // ---- ZONE 5: VOTIVE BRONZE STATUE PEDESTALS & PATINATED BRONZE TRIPODS FLANKING THE ASCENT ----
@@ -5301,14 +5320,14 @@ function buildAgoraTholos() {
   return g;
 }
 
-/** Build Pnyx Phase I (strictly North-Northeast facing natural rock slope + weathered battered polygonal/pelasgic limestone retaining wall + rock-cut stepped bema + inscribed Horos boundary stone). */
+/** Build Pnyx Phase I (strictly North-Northeast facing natural rock slope + rough-hewn weathered Pelasgic limestone retaining wall + rock-cut stepped bema + inscribed Horos boundary stone). */
 function buildPnyxPhase1() {
   const spec = MONUMENTS_406BCE.pnyx_phase_1;
   const g = makeSiteGroup('PnyxPhase1', spec.enu, spec.bearingDeg, 0.0);
-  // Warm dressed Attic poros/stone (ZERO mottled dark-brown cow-spot noise!)
-  const limestone = marbleMaterial({ variant: 'poros', tint: 0xb9aa90, roughness: 0.88, vertexColors: true });
-  const weatheredCap = marbleMaterial({ variant: 'pentelic', tint: 0xcfc0a4, roughness: 0.80, vertexColors: true });
-  const marble = marbleMaterial({ variant: 'pentelic', tint: 0xd8c9ae, roughness: 0.72 });
+  // Round 48 [22 V5]: Matte rough-hewn weathered Attic dry-laid limestone (roughness 0.95-0.97 — ZERO glossy specular slab sheen!)
+  const limestone = marbleMaterial({ variant: 'poros', tint: 0xb0a188, roughness: 0.96, vertexColors: true });
+  const weatheredCap = marbleMaterial({ variant: 'poros', tint: 0xbba98e, roughness: 0.96, vertexColors: true });
+  const marble = marbleMaterial({ variant: 'pentelic', tint: 0xd0c1a6, roughness: 0.84 });
   const bronze = patinaBronzeMaterial({ color: new THREE.Color(0x3b2f21), roughness: 0.44 });
   const pnyxRnd = mulberry32(4062205);
 
@@ -5324,42 +5343,48 @@ function buildPnyxPhase1() {
   const wallTopY = hWallMax + 1.05;
   const wallH = Math.max(6.8, (wallTopY - hWallMin) + 3.2);
 
-  // 1) Massive weathered curved Pelasgic/polygonal limestone analemma retaining wall along NNE edge (+Z = 22..24)
-  //    Directly framing the left side of R47 Shot 22 (`posXZ=[-654,-34]` -> `[-612,-16]` looks right down local -X across (0,18)!)
+  // 1) Massive rough-hewn cyclopean/polygonal Pelasgic limestone analemma retaining wall along NNE edge (+Z = 22..24)
+  //    Staggered multi-row dry-laid rough stone blocks w/ irregular weathered tops & recessed stone joints (ZERO glossy tiled slabs!)
   const wallDetailGeos = [];
   const capBlockGeos = [];
   const bronzeGeos = [];
   const flameGeos = [];
-  wallDetailGeos.push(tintGeoVerticalAO(makeBoxGeo(68.0, wallH, 2.9, 0, wallTopY - wallH * 0.5, 22.4), 0.92, 0.90, 0.85, 0.72, 0.98, 0.94));
-  // Bold stepped polygonal Pelasgic cyclopean masonry courses & rhythmic buttress piers along BOTH faces of the retaining wall
+  wallDetailGeos.push(tintGeoVerticalAO(makeBoxGeo(68.0, wallH, 2.85, 0, wallTopY - wallH * 0.5, 22.4), 0.90, 0.88, 0.83, 0.70, 0.96, 0.92));
   for (let i = -3; i <= 3; i++) {
-    wallDetailGeos.push(tintGeoVerticalAO(makeBoxGeo(1.55, wallH - 0.3, 1.25, i * 9.5, wallTopY - wallH * 0.5 - 0.1, 24.0), 0.90, 0.88, 0.83, 0.72, 0.96, 0.92));
-    // Inner assembly-facing dressed pilaster piers (visible on left edge of Shot 22!)
-    wallDetailGeos.push(tintGeoVerticalAO(makeBoxGeo(1.25, 2.6, 0.72, i * 9.5, wallTopY - 1.3, 20.85), 0.93, 0.91, 0.86, 0.76, 0.98, 0.94));
+    wallDetailGeos.push(tintGeoVerticalAO(makeBoxGeo(1.55, wallH - 0.3, 1.25, i * 9.5, wallTopY - wallH * 0.5 - 0.1, 24.0), 0.88, 0.86, 0.81, 0.70, 0.94, 0.90));
+    wallDetailGeos.push(tintGeoVerticalAO(makeBoxGeo(1.25, 2.6, 0.72, i * 9.5, wallTopY - 1.3, 20.85), 0.91, 0.89, 0.84, 0.74, 0.96, 0.92));
   }
-  const nBlocks = 28;
+  // Double-row staggered rough-hewn cyclopean coping stones atop the Pelasgic wall (organic height & hue jitter, deep stone joints!)
+  const nBlocks = 38;
   for (let i = 0; i < nBlocks; i++) {
     const bx = -33.0 + ((i + 0.5) / nBlocks) * 66.0;
-    const bw = (66.0 / nBlocks) - 0.04;
-    const [r, gr, bl] = jitterColorRgb(pnyxRnd, 0.10, 3);
-    capBlockGeos.push(tintGeo(makeBoxGeo(bw, 0.32, 3.25, bx, wallTopY + 0.16, 22.4), r, gr, bl));
-    // Lower inner Pelasgic stone bench curb hugging the retaining wall foot
-    wallDetailGeos.push(tintGeoVerticalAO(makeBoxGeo(bw, 0.58, 0.92, bx, localH(bx, 20.2) + 0.24, 20.2), r * 0.95, gr * 0.93, bl * 0.88, 0.78, 0.98, 0.94));
+    const bw = (66.0 / nBlocks) - 0.08;
+    for (const [zOff, bd] of [[-0.78, 1.48], [0.76, 1.46]]) {
+      const [r, gr, bl] = jitterColorRgb(pnyxRnd, 0.13, 3);
+      const yJit = (pnyxRnd() - 0.5) * 0.075;
+      const bH = 0.34 + (pnyxRnd() - 0.5) * 0.08;
+      capBlockGeos.push(tintGeoVerticalAO(
+        makeBoxGeo(bw, bH, bd, bx + (zOff > 0 ? 0.32 : 0), wallTopY + bH * 0.45 + yJit, 22.4 + zOff),
+        r * 0.95, gr * 0.93, bl * 0.88, 0.76, 0.98, 0.92,
+      ));
+    }
+    // Lower inner Pelasgic rough-stone bench curb hugging the retaining wall foot
+    const [br, bg, bb] = jitterColorRgb(pnyxRnd, 0.11, 2);
+    wallDetailGeos.push(tintGeoVerticalAO(makeBoxGeo(bw, 0.56, 0.90, bx, localH(bx, 20.2) + 0.22, 20.2), br * 0.92, bg * 0.90, bb * 0.85, 0.76, 0.96, 0.92));
   }
 
-  // 2) HERO ROCK-CUT STEPPED SPEAKER'S BEMA CENTERPIECE at (0, 18) — DEAD CENTER IN R47 SHOT 22!
-  //    Wide 4-step monumental limestone/marble platform, sculpted orator's pulpit balustrade, carved magistrate proedria benches & twin bronze tripods!
+  // 2) HERO ROCK-CUT STEPPED SPEAKER'S BEMA CENTERPIECE at (0, 18) — DEAD CENTER IN R48 SHOT 22!
   const bemaGeos = [
-    tintGeoVerticalAO(makeBoxGeo(11.2, 4.8, 7.6, 0, hBema - 2.3, 18.0), 0.90, 0.88, 0.83, 0.74, 0.98, 0.94),
-    tintGeo(makeBoxGeo(10.6, 0.36, 7.0, 0, hBema + 0.18, 18.0), 0.97, 0.95, 0.90),
-    tintGeo(makeBoxGeo(9.4,  0.36, 6.0, 0, hBema + 0.54, 18.0), 0.99, 0.97, 0.92),
-    tintGeo(makeBoxGeo(8.2,  0.36, 5.0, 0, hBema + 0.90, 18.0), 1.01, 0.99, 0.94),
-    tintGeo(makeBoxGeo(6.8,  0.38, 4.0, 0, hBema + 1.27, 18.0), 1.03, 1.01, 0.96),
-    // Flanking curved/stepped stone magistrate seating (`proedria`) for the 50 Prytaneis
-    tintGeo(makeBoxGeo(5.2, 0.58, 1.05, -8.8, hBema + 0.29, 19.2), 0.96, 0.94, 0.89),
-    tintGeo(makeBoxGeo(5.2, 0.58, 1.05,  8.8, hBema + 0.29, 19.2), 0.96, 0.94, 0.89),
-    tintGeo(makeBoxGeo(5.2, 0.42, 0.32, -8.8, hBema + 0.78, 19.6), 0.98, 0.96, 0.91),
-    tintGeo(makeBoxGeo(5.2, 0.42, 0.32,  8.8, hBema + 0.78, 19.6), 0.98, 0.96, 0.91),
+    tintGeoVerticalAO(makeBoxGeo(11.2, 4.8, 7.6, 0, hBema - 2.3, 18.0), 0.88, 0.86, 0.81, 0.72, 0.96, 0.92),
+    tintGeo(makeBoxGeo(10.6, 0.36, 7.0, 0, hBema + 0.18, 18.0), 0.94, 0.92, 0.87),
+    tintGeo(makeBoxGeo(9.4,  0.36, 6.0, 0, hBema + 0.54, 18.0), 0.96, 0.94, 0.89),
+    tintGeo(makeBoxGeo(8.2,  0.36, 5.0, 0, hBema + 0.90, 18.0), 0.98, 0.96, 0.91),
+    tintGeo(makeBoxGeo(6.8,  0.38, 4.0, 0, hBema + 1.27, 18.0), 1.00, 0.98, 0.93),
+    // Flanking carved stone magistrate seating (`proedria`) for the 50 Prytaneis
+    tintGeo(makeBoxGeo(5.2, 0.58, 1.05, -8.8, hBema + 0.29, 19.2), 0.93, 0.91, 0.86),
+    tintGeo(makeBoxGeo(5.2, 0.58, 1.05,  8.8, hBema + 0.29, 19.2), 0.93, 0.91, 0.86),
+    tintGeo(makeBoxGeo(5.2, 0.42, 0.32, -8.8, hBema + 0.78, 19.6), 0.95, 0.93, 0.88),
+    tintGeo(makeBoxGeo(5.2, 0.42, 0.32,  8.8, hBema + 0.78, 19.6), 0.95, 0.93, 0.88),
   ];
   // Moulded Pentelic marble speaker's pulpit / lectern balustrade crowning the top Bema platform
   addBox(g, 2.8, 1.08, 1.55, 0, hBema + 1.98, 17.4, marble);
@@ -5371,22 +5396,25 @@ function buildPnyxPhase1() {
     pushTripodBrazierGeos(bronzeGeos, flameGeos, sgn * 3.85, hBema + 2.20, 17.8, 0.95);
   }
 
-  // 3) Curved rock-cut limestone seating steps / assembly terrace curbs sweeping up the natural Pnyx slope (+Z = 4..14)
-  //    Clearly visible across the right/foreground of R47 Shot 22!
+  // 3) Rough-hewn rock-cut Attic limestone seating blocks sweeping up the natural Pnyx slope (+Z = 4..14)
+  //    Individual irregular hand-chiseled dry-laid blocks w/ weathered stone joints & zero smooth plastic bevels!
   for (let row = 0; row < 4; row++) {
     const rz = 13.5 - row * 2.6;
     const span = 28.0 + row * 4.5;
-    const segs = 9;
+    const segs = 18;
     for (let k = 0; k < segs; k++) {
       const rx = -span * 0.5 + ((k + 0.5) / segs) * span;
       const curveZ = rz + (rx * rx) * 0.008;
       const ry = localH(rx, curveZ);
-      const yawSeg = Math.atan2(rx * 0.016, 1.0);
-      const [r, gr, bl] = jitterColorRgb(pnyxRnd, 0.08, 2);
-      const bench = makeBoxGeo((span / segs) - 0.08, 0.62, 0.95, 0, 0, 0);
+      const yawSeg = Math.atan2(rx * 0.016, 1.0) + (pnyxRnd() - 0.5) * 0.035;
+      const [r, gr, bl] = jitterColorRgb(pnyxRnd, 0.13, 3);
+      const bW = (span / segs) - (0.07 + pnyxRnd() * 0.06);
+      const bH = 0.56 + (pnyxRnd() - 0.5) * 0.09;
+      const bD = 0.88 + (pnyxRnd() - 0.5) * 0.12;
+      const bench = makeBoxGeo(bW, bH, bD, 0, 0, 0);
       bench.rotateY(-yawSeg);
-      bench.translate(rx, ry + 0.18, curveZ);
-      capBlockGeos.push(tintGeoVerticalAO(bench, r * 0.97, gr * 0.95, bl * 0.90, 0.78, 0.98, 0.95));
+      bench.translate(rx, ry + bH * 0.34, curveZ);
+      capBlockGeos.push(tintGeoVerticalAO(bench, r * 0.94, gr * 0.92, bl * 0.86, 0.74, 0.96, 0.92));
     }
   }
 
@@ -5842,20 +5870,20 @@ function buildCarvedMonumentPlanterBoxes() {
   // 3. Soil bed inside planter rim
   const soilGeo = makeBoxGeo(W - 0.12, 0.08, D - 0.12, 0, H + 0.05, 0);
 
-  // 4. Feathery olive/rosemary foliage sprays + trailing ivy tendrils draping over the carved stone rim
+  // 4. Dense olive/rosemary foliage mound & grounded lavender blooms seated cleanly INTO the planter soil (kills floating blue bush in crop_10!)
   const rnd = mulberry32(406881);
   const leafGeos = [];
   const bloomGeos = [];
-  for (let i = 0; i < 42; i++) {
-    const lx = (rnd() - 0.5) * (W - 0.24);
-    const lz = (rnd() - 0.5) * (D - 0.20);
-    const lh = 0.22 + rnd() * 0.36;
-    const leaf = new THREE.TetrahedronGeometry(0.13 + rnd() * 0.06, 0);
-    leaf.scale(1.55, 0.38, 0.82);
-    leaf.rotateX((rnd() - 0.5) * 0.85);
+  for (let i = 0; i < 48; i++) {
+    const lx = (rnd() - 0.5) * (W - 0.22);
+    const lz = (rnd() - 0.5) * (D - 0.18);
+    const lh = 0.06 + rnd() * 0.22;
+    const leaf = new THREE.TetrahedronGeometry(0.14 + rnd() * 0.06, 0);
+    leaf.scale(1.55, 0.44, 0.86);
+    leaf.rotateX((rnd() - 0.5) * 0.75);
     leaf.rotateY(rnd() * Math.PI * 2);
-    leaf.rotateZ((rnd() - 0.5) * 0.75);
-    leaf.translate(lx, H + 0.10 + lh * 0.65, lz);
+    leaf.rotateZ((rnd() - 0.5) * 0.65);
+    leaf.translate(lx, H + 0.05 + lh, lz);
     leafGeos.push(leaf);
   }
   // Trailing ivy garlands cascading down front & back stone sides
@@ -5872,13 +5900,13 @@ function buildCarvedMonumentPlanterBoxes() {
       leafGeos.push(iv);
     }
   }
-  // Blue-purple Mediterranean flower spikes (lavender/agapanthus/rosemary blooms matching ac_landmarks_01.jpg!)
-  for (let b = 0; b < 34; b++) {
-    const bx = (rnd() - 0.5) * (W - 0.26);
-    const bz = (rnd() - 0.5) * (D - 0.22);
-    const bh = H + 0.28 + rnd() * 0.34;
-    const fl = new THREE.DodecahedronGeometry(0.068 + rnd() * 0.035, 0);
-    fl.scale(1.15, 0.85, 1.15);
+  // Subtle muted Mediterranean lavender/rosemary blossoms nestled directly ON TOP of the foliage mound (ZERO floating gap or neon blue!)
+  for (let b = 0; b < 24; b++) {
+    const bx = (rnd() - 0.5) * (W - 0.30);
+    const bz = (rnd() - 0.5) * (D - 0.24);
+    const bh = H + 0.12 + rnd() * 0.14;
+    const fl = new THREE.DodecahedronGeometry(0.048 + rnd() * 0.022, 0);
+    fl.scale(1.05, 0.85, 1.05);
     fl.translate(bx, bh, bz);
     bloomGeos.push(fl);
   }
@@ -5914,7 +5942,7 @@ function buildCarvedMonumentPlanterBoxes() {
 
   const dummy = new THREE.Object3D();
   const col = new THREE.Color();
-  const bloomTints = [0x6d7ec4, 0x8476bf, 0x5c6eb8, 0x9487cc, 0x7668b4];
+  const bloomTints = [0x6f738f, 0x7e728b, 0x656c84, 0x867b92, 0x736b84];
 
   const addInst = (geo, mat, name, tintBlooms = false) => {
     if (!geo) return;

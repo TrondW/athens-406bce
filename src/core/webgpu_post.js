@@ -627,10 +627,10 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       hdr = mix(hdr, vec3(hdrMidLum), clamp(midHazeT.mul(0.42), 0.0, 0.14));
       hdr = mix(hdr, midHazeCol.mul(cloudHazeAtten), clamp(midHazeT, 0.0, 0.18));
 
-      // Layer B: Rich Azure-Blue Far Mountain Atmospheric Scatter (`950m -> 12.5km` in `21`/`22`/`23`/`24`!)
-      // Crisp Aegean Rayleigh blue-cobalt on far Hymettus/Penteli/Parnitha peaks instead of chalky gray-beige soup!
-      const farCoolRidge = vec3(0.26, 0.48, 0.78);
-      const farWarmValley = mix(vec3(0.52, 0.66, 0.84), POST_UNIFORMS.aerialGoldColor.mul(0.90), sunAzim.mul(0.55).add(0.15));
+      // Layer B: Warm Aegean Violet-Blue Far Mountain Atmospheric Scatter (`950m -> 12.5km` in `21`/`22`/`23`/`24`!)
+      // Hymettus, Penteli & Parnitha fade gracefully into soft sunlit Mediterranean violet-azure!
+      const farCoolRidge = vec3(0.32, 0.45, 0.72);
+      const farWarmValley = mix(vec3(0.54, 0.64, 0.80), POST_UNIFORMS.aerialGoldColor.mul(0.88), sunAzim.mul(0.50).add(0.15));
       const farLayerCol = mix(
         farCoolRidge,
         farWarmValley,

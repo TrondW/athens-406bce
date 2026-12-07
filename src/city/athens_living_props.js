@@ -5454,32 +5454,34 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
         const u = x / sz, v = y / sz;
         let hVal, shade;
         if (isFeather) {
-          const row = v * 22.0;
+          // Soft overlapping heritage feather rows + delicate barb striations (ZERO dark leopard spots!)
+          const row = v * 26.0;
           const colShift = (Math.floor(row) % 2) * 0.5;
-          const cellU = ((u * 14.0 + colShift) % 1.0) - 0.5;
+          const cellU = ((u * 16.0 + colShift) % 1.0) - 0.5;
           const cellV = row % 1.0;
-          const scallop = Math.max(0, 1.0 - (cellU * cellU * 3.4 + cellV * 0.72));
-          const barb = 0.5 + 0.5 * Math.sin((Math.abs(cellU) * 48.0 + cellV * 32.0));
-          const fine = vNoise(u * 64.0, v * 64.0);
-          hVal = scallop * 0.62 + barb * 0.24 + fine * 0.14;
-          shade = 0.76 + scallop * 0.26 + barb * 0.08 - (1.0 - cellV) * 0.06;
+          const scallop = Math.max(0, 1.0 - (cellU * cellU * 3.0 + cellV * 0.65));
+          const barb = 0.5 + 0.5 * Math.sin((Math.abs(cellU) * 44.0 + cellV * 28.0));
+          const fine = vNoise(u * 80.0, v * 80.0);
+          hVal = scallop * 0.55 + barb * 0.25 + fine * 0.20;
+          shade = 0.90 + scallop * 0.08 + barb * 0.04;
         } else {
-          const strand1 = vNoise(u * 110.0, v * 24.0);
-          const strand2 = vNoise(u * 210.0 + 7.3, v * 46.0 + 3.1);
-          const clump = vNoise(u * 22.0, v * 16.0);
-          hVal = strand1 * 0.45 + strand2 * 0.35 + clump * 0.20;
-          shade = 0.75 + strand1 * 0.18 + strand2 * 0.14 + clump * 0.12;
+          // Ultra-fine silky directional short-hair Mediterranean fur grain (strictly ±5% luminance — ZERO spotted poodle noise!)
+          const strand1 = vNoise(u * 180.0, v * 52.0);
+          const strand2 = vNoise(u * 320.0 + 7.3, v * 96.0 + 3.1);
+          hVal = strand1 * 0.58 + strand2 * 0.42;
+          shade = 0.93 + strand1 * 0.055 + strand2 * 0.035;
         }
         height[y * sz + x] = hVal;
-        const lum = Math.max(150, Math.min(255, Math.round(shade * 238)));
+        const minLum = isFeather ? 214 : 228;
+        const lum = Math.max(minLum, Math.min(253, Math.round(shade * 246)));
         const idx = (y * sz + x) * 4;
         colData[idx]     = lum;
-        colData[idx + 1] = Math.max(145, Math.round(lum * 0.99));
-        colData[idx + 2] = Math.max(140, Math.round(lum * 0.97));
+        colData[idx + 1] = Math.max(minLum - 2, Math.round(lum * 0.995));
+        colData[idx + 2] = Math.max(minLum - 4, Math.round(lum * 0.988));
         colData[idx + 3] = 255;
       }
     }
-    const strength = isFeather ? 2.8 : 3.2;
+    const strength = isFeather ? 1.25 : 0.85;
     for (let y = 0; y < sz; y++) {
       const ym = (y - 1 + sz) & (sz - 1);
       const yp = (y + 1) & (sz - 1);
@@ -5498,13 +5500,13 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
     }
     const map = new THREE.DataTexture(colData, sz, sz, THREE.RGBAFormat);
     map.wrapS = map.wrapT = THREE.RepeatWrapping;
-    map.repeat.set(isFeather ? 2.5 : 3.5, isFeather ? 2.5 : 3.5);
+    map.repeat.set(isFeather ? 3.5 : 6.0, isFeather ? 3.5 : 6.0);
     map.colorSpace = THREE.SRGBColorSpace;
     map.needsUpdate = true;
 
     const normalMap = new THREE.DataTexture(nrmData, sz, sz, THREE.RGBAFormat);
     normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;
-    normalMap.repeat.set(isFeather ? 2.5 : 3.5, isFeather ? 2.5 : 3.5);
+    normalMap.repeat.set(isFeather ? 3.5 : 6.0, isFeather ? 3.5 : 6.0);
     normalMap.needsUpdate = true;
     return { map, normalMap };
   };
@@ -5519,8 +5521,8 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
       vertexColors: true,
       map: tex.map,
       normalMap: tex.normalMap,
-      normalScale: new THREE.Vector2(isBird ? 0.85 : 1.05, isBird ? 0.85 : 1.05),
-      roughness: isBird ? 0.84 : 0.88,
+      normalScale: new THREE.Vector2(isBird ? 0.34 : 0.20, isBird ? 0.34 : 0.20),
+      roughness: isBird ? 0.84 : 0.86,
       metalness: 0.0,
     });
     mat.name = isBird ? 'animals-shared-feather-pbr-tsl' : 'animals-shared-fur-pbr-tsl';
@@ -7197,10 +7199,10 @@ function buildCitywideDistrictStreetDressing(propPools) {
     addPool(propPools.ceramicVase2,  -524.8, -126.2, 1.9, 0.92);
     addPool(propPools.wickerBasket2, -526.8, -124.2, 0.4, 0.94);
     addPool(propPools.woodenCrate1,  -529.4, -125.6, 1.3, 0.90);
-    // 05 Kydathenaion doorsteps
-    addPool(propPools.ceramicPot,     157.2, -221.8, 0.5, 0.95);
-    addPool(propPools.ceramicVase2,   152.8, -224.2, 1.7, 0.94);
-    addPool(propPools.wickerBasket1,  150.2, -227.0, 1.0, 0.96);
+    // 05 Kydathenaion doorsteps (curb-aligned for R48 [154,-220]->[110,-256]!)
+    addPool(propPools.ceramicPot,     145.2, -231.0, 0.5, 0.95);
+    addPool(propPools.ceramicVase2,   140.4, -234.8, 1.7, 0.94);
+    addPool(propPools.wickerBasket1,  141.2, -234.2, 1.0, 0.96);
     addPool(propPools.ceramicPot,     202.2, -288.4, 2.1, 0.94);
     // 09 Kerameikos
     addPool(propPools.ceramicVase2,  -708.5, -792.8, 0.7, 0.98);
@@ -7270,8 +7272,9 @@ export function buildAthensLivingProps() {
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/folding_wooden_stool.glb', 'polyhaven-diphros-stools', propPools.chairs, { castShadow: false, roughness: 0.85 });
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wooden_crate_01.glb', 'polyhaven-wooden-crates-all', [...propPools.cheeseBoxes, ...propPools.woodenCrate1, ...propPools.woodenCrate2], { castShadow: false, roughness: 0.86 });
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wine_barrel_01.glb', 'polyhaven-oak-wine-barrels', [...propPools.barrels, ...propPools.barrels2], { castShadow: false, roughness: 0.84 });
-  spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wicker_basket_01.glb', 'polyhaven-wicker-baskets-01', propPools.wickerBasket1, { castShadow: false, roughness: 0.90 });
-  spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wicker_basket_02.glb', 'polyhaven-wicker-baskets-02', propPools.wickerBasket2, { castShadow: false, roughness: 0.90 });
+  const sharedWickerMat = createWickerMaterial();
+  spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wicker_basket_01.glb', 'polyhaven-wicker-baskets-01', propPools.wickerBasket1, { castShadow: false, overrideMaterial: sharedWickerMat });
+  spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wicker_basket_02.glb', 'polyhaven-wicker-baskets-02', propPools.wickerBasket2, { castShadow: false, overrideMaterial: sharedWickerMat });
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wooden_bucket_01.glb', 'polyhaven-wooden-buckets-01', propPools.woodenBucket1, { castShadow: false, roughness: 0.84 });
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wooden_stool_01.glb', 'polyhaven-wooden-stools-01', propPools.woodenStool1, { castShadow: false, roughness: 0.84 });
 

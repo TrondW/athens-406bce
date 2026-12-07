@@ -634,11 +634,14 @@ export function marbleMaterial(o = {}) {
   const nMacro = mx_noise_float(wp.mul(0.075)).mul(0.5).add(0.5);
   const nMid = fastWave3D(wp.mul(0.36).add(vec3(7.3, 2.1, 11.7))).mul(0.65).add(nMacro.mul(0.35));
 
-  // Uniform-driven base color, roughness & tint/dark knobs -> identical WGSL across all tints of each mode (instant Metal pipeline reuse!)
+  // Uniform-driven base color, roughness & per-variant weathering/ochre/seam knobs -> maximal WGSL/MSL pipeline sharing across all modes!
   const baseCol = uniform(new THREE.Color(tintHex ?? v.base));
   const uBaseRough = uniform(baseRough);
   const uTerracottaTintMix = uniform(tintHex != null && tintHex !== v.base ? 0.26 : 0.0);
   const uDarkMul = uniform(1.0 - (darkOverride ?? v.dark ?? 0.0) * 0.66);
+  const uWeather = uniform(v.weather);
+  const uOchre = uniform(v.ochre);
+  const uSeamDark = uniform(v.seamDark);
   const ochreTint = color(0xbc9159);
   const dustCol = color(0xc2aa84);
   const sageLichenCol = color(0x7c8464);
@@ -1779,7 +1782,7 @@ export function marbleMaterial(o = {}) {
     // Warm sun-baked Pentelic/Poros iron-oxide veining & honey-ochre patina clouds
     const veinMask = smoothstep(0.42, 0.78, fastWave3D(wp.mul(vec3(0.85, 0.42, 0.85))).mul(0.55).add(nMid.mul(0.45)));
     const patMask = smoothstep(0.26, 0.72, geoMottle.mul(0.75).add(strk.mul(0.25)));
-    col = mix(col, col.mul(vec3(1.07, 0.88, 0.64)), clamp(patMask.mul(upMask.mul(0.50).add(0.50)).add(veinMask.mul(0.28)), 0.0, 1.0).mul(v.ochre * (isPoros ? 1.28 : 1.05)));
+    col = mix(col, col.mul(vec3(1.07, 0.88, 0.64)), clamp(patMask.mul(upMask.mul(0.50).add(0.50)).add(veinMask.mul(0.28)), 0.0, 1.0).mul(uOchre.mul(isPoros ? 1.28 : 1.05)));
 
     // Authentic Pentelic Iron-Oxidation Honey-Ochre Patina (`10` Parthenon & `11` Stoa — ~2x stronger in R25!):
     // 1) Concentrated rich golden-honey Fe2O3 patina on sunlit weather faces & lower column drums (0..4.8m)
@@ -1821,7 +1824,7 @@ export function marbleMaterial(o = {}) {
 
     // Upward-facing warm dusty-ochre, pale sage-lichen crusts & dusty crevice fill on risers, treads & ledges
     const upDustAmt = isFineMarble ? 0.16 : (isPoros ? 0.40 : 0.28);
-    const upLichenMask = upMask.mul(smoothstep(0.36, 0.78, nMacro.mul(0.55).add(nMid.mul(0.45)))).mul(v.weather);
+    const upLichenMask = upMask.mul(smoothstep(0.36, 0.78, nMacro.mul(0.55).add(nMid.mul(0.45)))).mul(uWeather);
     col = mix(col, mix(dustCol, sageLichenCol, smoothstep(0.46, 0.82, nMid).mul(isFineMarble ? 0.30 : 0.64)), upLichenMask.mul(upDustAmt));
     if (isPoros && plazaSoilPbr) {
       // R42 `[10]` Richer Acropolis Sacred Way Flagstone Weathering:
@@ -1864,7 +1867,7 @@ export function marbleMaterial(o = {}) {
     const streakMask = smoothstep(0.44, 0.80, streakNoise.mul(0.60).add(fineStreak.mul(0.40)))
       .mul(vertMask)
       .mul(float(0.48).add(strk.mul(0.52)))
-      .mul(v.weather)
+      .mul(uWeather)
       .mul(fMid);
     col = mix(col, col.mul(vec3(0.52, 0.47, 0.41)), clamp(streakMask.mul(isPoros ? 0.56 : 0.46), 0.0, 0.48));
 
@@ -1873,7 +1876,7 @@ export function marbleMaterial(o = {}) {
     const dampNoise = fastWave3D(vec3(wp.x.mul(0.8), wp.y.mul(0.45), wp.z.mul(0.8)));
     const dampMask = clamp(localBaseDamp.mul(0.86).add(cavEff.mul(0.44)).add(float(1.0).sub(pbrAo).mul(0.36)), 0.0, 1.0)
       .mul(smoothstep(0.22, 0.72, dampNoise))
-      .mul(v.weather * (isFineMarble ? 0.30 : (isPoros ? 0.34 : 0.62)));
+      .mul(uWeather.mul(isFineMarble ? 0.30 : (isPoros ? 0.34 : 0.62)));
     col = mix(col, col.mul(isPoros ? vec3(0.76, 0.70, 0.61) : vec3(0.58, 0.53, 0.45)), dampMask);
 
     const shadeCreviceMoss = clamp(
@@ -1896,7 +1899,7 @@ export function marbleMaterial(o = {}) {
     const fluteLowBoost = isFineMarble
       ? float(1.0).add(smoothstep(float(3.40), float(0.0), max(positionLocal.y, float(0.0))).mul(step(float(-0.15), positionLocal.y)).mul(0.32))
       : float(1.0);
-    col = mix(col, col.mul(isFineMarble ? vec3(0.48, 0.43, 0.36) : vec3(0.54, 0.50, 0.44)), clamp(cavEff.mul((isFineMarble ? 0.48 : 0.38) + 0.14 * v.weather).mul(fluteLowBoost), 0.0, 0.72));
+    col = mix(col, col.mul(isFineMarble ? vec3(0.48, 0.43, 0.36) : vec3(0.54, 0.50, 0.44)), clamp(cavEff.mul(float(isFineMarble ? 0.48 : 0.38).add(uWeather.mul(0.14))).mul(fluteLowBoost), 0.0, 0.72));
     if (!isFineMarble) {
       col = mix(col, col.mul(1.05), edge.mul(0.38));
     }
@@ -2020,7 +2023,7 @@ export function marbleMaterial(o = {}) {
     aoFactor = clamp(
       float(1.0).sub(cavEff.mul(0.44))
         .mul(mix(float(isPoros ? 0.58 : 0.66), float(1.0), pbrAo))
-        .mul(float(1.0).sub(masonry.seam.mul(v.seamDark * 0.85)))
+        .mul(float(1.0).sub(masonry.seam.mul(uSeamDark.mul(0.85))))
         .mul(float(1.0).sub(fineWallCurv.mul(0.26)))
         .mul(float(1.0).sub(nosingChip.mul(0.28)))
         .mul(float(1.0).sub(stepCornerGrime.mul(0.24))),
@@ -2074,7 +2077,7 @@ export function marbleMaterial(o = {}) {
     fMid,
     nMacro,
     nMid,
-    weatherAmt: v.weather,
+    weatherAmt: uWeather,
     edgeStrength: v.mode === 'timber' ? 0.10 : (v.mode === 'plaster' ? 0.0 : (v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.24 : (isFineMarbleMat ? 0.0 : 0.42))),
     streakStrength: v.mode === 'flagstone' || v.mode === 'terracottaFloor' ? 0.08 : (v.mode === 'plaster' ? 0.0 : (v.mode === 'terracotta' ? 0.38 : (v.mode === 'ashlar' || v.mode === 'poros' || v.mode === 'mossyAshlar' ? 0.38 : 0.42))),
     groundStrength: v.mode === 'flagstone' || v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.14 : (isFineMarbleMat ? 0.24 : (v.mode === 'plaster' ? 0.22 : (v.mode === 'poros' ? 0.26 : 0.38))),

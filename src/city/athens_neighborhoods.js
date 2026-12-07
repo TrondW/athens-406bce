@@ -743,17 +743,25 @@ function buildOikiaArchetype({
   // Left & right side wings enclosing courtyard (or L-shaped enclosed plastered courtyard wall on one side!)
   for (const side of [-1, 1]) {
     if (openSideWing && side === 1) {
-      // Enclosed plastered inner courtyard garden wall with terracotta coping ridge & wooden side gate
+      // Enclosed plastered inner courtyard garden wall with dressed stone pilasters, terracotta coping & wooden side gate
       const wx = W * 0.5 - 0.24;
       const wallH = 2.45;
       walls.push(boxGeo(0.46, wallH, midL + 0.2, wx, 0.6 + wallH * 0.5, courtZCenter));
       roofs.push(boxGeo(0.68, 0.20, midL + 0.32, wx, 0.6 + wallH + 0.10, courtZCenter));
-      // Recessed wooden courtyard garden door on the courtyard wall
-      recesses.push(boxGeo(0.10, 1.95, 1.25, wx + 0.22, 0.6 + 0.98, courtZCenter));
-      wood.push(boxGeo(0.08, 1.88, 1.15, wx + 0.25, 0.6 + 0.96, courtZCenter));
+      // Rhythmic dressed limestone wall pilasters & plinth dado breaking up the exterior garden wall!
+      socles.push(boxGeo(0.56, 0.52, midL + 0.24, wx, 0.86, courtZCenter));
+      for (const pz of [-midL * 0.36, midL * 0.36]) {
+        socles.push(boxGeo(0.60, wallH + 0.06, 0.44, wx, 0.6 + wallH * 0.5, courtZCenter + pz));
+      }
+      // Recessed wooden courtyard garden door w/ stone lintel on the courtyard wall
+      recesses.push(faceQuadX(wx + 0.24, 0.6 + 0.98, courtZCenter, 1.25, 1.95, 1));
+      wood.push(boxGeo(0.08, 1.88, 1.15, wx + 0.26, 0.6 + 0.96, courtZCenter));
+      socles.push(boxGeo(0.36, 0.22, 1.68, wx + 0.22, 0.6 + 2.04, courtZCenter));
     } else {
       const sx = side * (W * 0.5 - dS * 0.5);
       walls.push(boxGeo(dS, hSide, midL + 0.3, sx, 0.6 + hSide * 0.5, courtZCenter));
+      // Shuttered window & stone dado trim on side wing exterior wall (eliminates blank ochre/cream side walls in crop_08!)
+      addSideWindow(socles, wood, recesses, side * W * 0.5, 2.48, courtZCenter, side, 0.92, 0.98);
       // Use lean-to shed roof sloping into courtyard on one side for organic Mediterranean roofline variation
       if (!peristyle && side === -1 && hSide < 4.2) {
         addShedRoof(roofs, wood, {
@@ -847,9 +855,18 @@ function buildOikiaArchetype({
   // Ground-level courtyard oikos doorway
   addRecessedDoor(socles, wood, recesses, 0, 0.72, courtBackZ, 1, 1.55, 2.35);
 
+  // Corner dressed-limestone pilasters & horizontal timber floor stringcourses breaking up tall side facades!
+  if (hBack > 4.9) {
+    wood.push(boxGeo(W + 0.28, 0.18, dB + 0.24, 0, 0.6 + hBack * 0.52, backZ));
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        socles.push(boxGeo(0.36, hBack + 0.04, 0.36, sx * (W * 0.5 - 0.12), 0.6 + hBack * 0.5, backZ + sz * (dB * 0.5 - 0.12)));
+      }
+    }
+  }
   // Additional lower side exterior shuttered windows along front wing on all larger/freestanding houses
-  addSideWindow(socles, wood, recesses, W * 0.5, 2.52, frontZ, 1, 0.88, 0.96);
-  addSideWindow(socles, wood, recesses, -W * 0.5, 2.52, frontZ, -1, 0.88, 0.96);
+  addSideWindow(socles, wood, recesses, W * 0.5, 2.52, frontZ, 1, 0.90, 0.98);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 2.52, frontZ, -1, 0.90, 0.98);
 
   // Street-front artisan workshop draped linen awning (+Z) with deep-rooted hillside timber posts
   if (shopAwning) {
@@ -1453,12 +1470,12 @@ function buildMarbleLekythosGeo() {
     [0.14, 1.91], [0.23, 2.01], [0.20, 2.07], [0.11, 2.04], [0.00, 1.94],
   ];
   const parts = [
-    buildFlutedVesselBodyGeo(profile, 16, 7, 11, 0.024),
+    buildFlutedVesselBodyGeo(profile, 16, 7, 11, 0.034),
     // Molded stepped square Pentelic plinth grounding the lekythos cleanly onto its peribolos slab
     boxGeo(0.76, 0.14, 0.76, 0, 0.07, 0),
     // Carved raised belly & shoulder frieze fillet rings
-    ensureNonIndexed(new THREE.TorusGeometry(0.345, 0.022, 7, 20).rotateX(Math.PI * 0.5).translate(0, 1.30, 0)),
-    ensureNonIndexed(new THREE.TorusGeometry(0.325, 0.018, 7, 20).rotateX(Math.PI * 0.5).translate(0, 0.78, 0)),
+    ensureNonIndexed(new THREE.TorusGeometry(0.352, 0.024, 7, 20).rotateX(Math.PI * 0.5).translate(0, 1.30, 0)),
+    ensureNonIndexed(new THREE.TorusGeometry(0.332, 0.020, 7, 20).rotateX(Math.PI * 0.5).translate(0, 0.78, 0)),
     // Sculpted single Classical S-curved marble strap handle linking neck to shoulder!
     beamBetween([0.11, 1.84, 0], [0.28, 1.82, 0], 0.06, 0.07),
     beamBetween([0.28, 1.82, 0], [0.35, 1.58, 0], 0.06, 0.07),
@@ -2210,15 +2227,23 @@ function buildSplitLevelHillsideArchetype() {
     w: 4.8, d: 1.25, x: 0.4, y: 2.55 + 2.85, z: backZ + dB * 0.5, dirZ: 1, pergola: false,
   });
 
-  // Front street facade (+Z), rear uphill facade (-Z) & side windows
+  // Front street facade (+Z), rear uphill facade (-Z) & full side articulation (kills bare side walls in crop_08/09!)
   addRecessedDoor(socles, wood, recesses, -W * 0.20, 0.72, L * 0.5, 1, 1.52, 2.38);
   addTerracottaAwning(roofs, wood, { w: 2.6, d: 1.15, x: -W * 0.20, y: 3.38, z: L * 0.5, dirZ: 1 });
   addShutteredWindow(socles, wood, recesses, W * 0.22, 2.52, L * 0.5, 1, 0.98, 1.06, true);
-  // Rear uphill door sits cleanly on the stepped upper plinth (+2.62m!)
+  // Lower side windows & stone courtyard pilasters on both ±X flanks
+  addSideWindow(socles, wood, recesses, -W * 0.5, 2.50, frontZ, -1, 0.92, 1.00);
+  addSideWindow(socles, wood, recesses, W * 0.5, 2.50, frontZ, 1, 0.92, 1.00);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 2.55, courtZ, -1, 0.90, 0.98);
+  socles.push(boxGeo(0.60, 2.55, 0.44, W * 0.5 - 0.22, 0.6 + 1.28, courtZ));
+  // Rear uphill door sits cleanly on the stepped upper plinth (+2.62m!) + timber stringcourse wrapping upper wing
+  wood.push(boxGeo(W + 0.26, 0.18, dB + 0.24, 0, 2.55 + 2.85, backZ));
   addRecessedDoor(socles, wood, recesses, W * 0.18, 2.62, -L * 0.5, -1, 1.44, 2.30);
   addShutteredWindow(socles, wood, recesses, -W * 0.22, 4.45, -L * 0.5, -1, 0.96, 1.04, true);
   addShutteredWindow(socles, wood, recesses, -W * 0.24, 6.45, -L * 0.5, -1, 0.98, 1.06, true);
   addShutteredWindow(socles, wood, recesses, W * 0.24, 6.45, -L * 0.5, -1, 0.98, 1.06, true);
+  addSideWindow(socles, wood, recesses, W * 0.5, 4.25, backZ, 1, 0.90, 1.00);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 4.25, backZ, -1, 0.90, 1.00);
   addSideWindow(socles, wood, recesses, W * 0.5, 6.25, backZ, 1, 0.90, 1.02);
   addSideWindow(socles, wood, recesses, -W * 0.5, 6.25, backZ, -1, 0.90, 1.02);
 
@@ -2363,9 +2388,16 @@ function buildLCompoundArchetype() {
   const wallH = 2.55;
   const wy = 0.6 + wallH * 0.5;
   const cy = 0.6 + wallH + 0.10;
-  // East wall (+X)
+  // East wall (+X): articulated with rhythmic dressed stone pilasters, stone dado plinth & recessed garden wicket gate (kills blank cream wall in crop_09 left!)
   walls.push(boxGeo(0.50, wallH, westL, W * 0.5 - 0.25, wy, westZ));
-  roofs.push(boxGeo(0.72, 0.20, westL + 0.2, W * 0.5 - 0.25, cy, westZ));
+  roofs.push(boxGeo(0.74, 0.22, westL + 0.22, W * 0.5 - 0.25, cy, westZ));
+  socles.push(boxGeo(0.62, 0.56, westL + 0.10, W * 0.5 - 0.25, 0.88, westZ));
+  for (const pz of [-westL * 0.36, 0, westL * 0.36]) {
+    socles.push(boxGeo(0.66, wallH + 0.08, 0.48, W * 0.5 - 0.24, wy, westZ + pz));
+  }
+  recesses.push(faceQuadX(W * 0.5 + 0.02, 0.6 + 1.02, westZ - westL * 0.18, 1.24, 2.02, 1));
+  wood.push(boxGeo(0.08, 1.94, 1.14, W * 0.5 + 0.04, 0.6 + 1.00, westZ - westL * 0.18));
+  socles.push(boxGeo(0.38, 0.24, 1.66, W * 0.5 + 0.04, 0.6 + 2.10, westZ - westL * 0.18));
   // Front street wall (+Z) flanking the grand arched courtyard gateway!
   const gateX = 2.1;
   const gateW = 2.45;
@@ -2398,14 +2430,19 @@ function buildLCompoundArchetype() {
     x: -W * 0.5 + dW + 0.65, y0: 0.68, y1: 3.85, zStart: L * 0.5 - 1.2, dirZ: -1, w: 1.05,
   });
 
-  // Facade windows & doors
+  // Facade windows, doors, timber stringcourse & full side articulation (zero blank walls on any rotation!)
+  wood.push(boxGeo(W + 0.26, 0.18, dB + 0.24, 0, 0.6 + 3.45, backZ));
   addRecessedDoor(socles, wood, recesses, westX, 0.72, L * 0.5, 1, 1.48, 2.34);
   addShutteredWindow(socles, wood, recesses, westX, 3.45, L * 0.5, 1, 0.96, 1.04, true);
   addRecessedDoor(socles, wood, recesses, -W * 0.22, 0.72, -L * 0.5, -1, 1.44, 2.30);
   addShutteredWindow(socles, wood, recesses, W * 0.24, 2.55, -L * 0.5, -1, 0.96, 1.04, true);
   addShutteredWindow(socles, wood, recesses, -W * 0.26, 5.25, -L * 0.5, -1, 0.98, 1.06, true);
   addShutteredWindow(socles, wood, recesses, W * 0.26, 5.25, -L * 0.5, -1, 0.98, 1.06, true);
-  addSideWindow(socles, wood, recesses, -W * 0.5, 2.65, westZ, -1, 0.92, 1.00);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 2.65, westZ - 1.2, -1, 0.92, 1.00);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 2.65, westZ + 1.6, -1, 0.92, 1.00);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 2.65, backZ, -1, 0.92, 1.00);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 5.25, backZ, -1, 0.92, 1.02);
+  addSideWindow(socles, wood, recesses, W * 0.5, 2.65, backZ, 1, 0.92, 1.00);
   addSideWindow(socles, wood, recesses, W * 0.5, 5.25, backZ, 1, 0.92, 1.02);
 
   return {
@@ -2783,15 +2820,17 @@ function buildAddonCantileverBalconyGeo() {
   };
 }
 
-/** Composable Add-On 3: Carved Stone Arched Courtyard Entry Portal & Side Stair Landing. */
+/** Composable Add-On 3: Carved Stone Arched Courtyard Entry Portal (flush surround only — NO freestanding dark board!). */
 function buildAddonArchedPortalGeo() {
   const stone = [], recess = [];
-  // Flanking stone piers + stepped arch lintel + coping hood
-  stone.push(boxGeo(0.46, 2.75, 0.62, -1.12, 1.38, 0.18));
-  stone.push(boxGeo(0.46, 2.75, 0.62, 1.12, 1.38, 0.18));
-  stone.push(boxGeo(2.96, 0.36, 0.72, 0, 2.88, 0.20));
-  stone.push(boxGeo(2.20, 0.24, 0.66, 0, 3.16, 0.18));
-  recess.push(faceQuadZ(0, 1.35, 0.24, 1.78, 2.60, 1));
+  // Flanking dressed limestone pilasters, stepped threshold, architrave lintel & molded cornice hood
+  stone.push(boxGeo(0.42, 2.75, 0.34, -1.04, 1.38, 0.14));
+  stone.push(boxGeo(0.42, 2.75, 0.34, 1.04, 1.38, 0.14));
+  stone.push(boxGeo(2.68, 0.20, 0.44, 0, 0.08, 0.16));
+  stone.push(boxGeo(2.86, 0.34, 0.44, 0, 2.86, 0.16));
+  stone.push(boxGeo(2.16, 0.22, 0.38, 0, 3.12, 0.15));
+  // Subtle recessed door threshold shadow strip flush inside the stone surround (ZERO floating pitch-black wall slab!)
+  recess.push(faceQuadZ(0, 1.35, 0.04, 1.56, 2.52, 1));
   return {
     stone: mergeGeometries(stone, false),
     recess: mergeGeometries(recess, false),
@@ -3480,12 +3519,13 @@ export function buildAthensNeighborhoods() {
             woodHex, clothHex,
           });
         }
-        // Add-On 3: Carved Stone Arched Courtyard Entry Portal on street/side facade (~15% across districts)
-        if (nearHeroView && archIdx !== 14 && archIdx !== 8 && rnd() < 0.15) {
+        // Add-On 3: Carved Stone Courtyard Entry Portal ONLY on archetypes with a true flush front wall at +halfL!
+        // (Excludes Pastas Loggia 15 & open-court 17 so portals NEVER float 2m in front of recessed walls like 06 bottom-right!)
+        if (nearHeroView && (archIdx === 0 || archIdx === 1 || archIdx === 2 || archIdx === 4 || archIdx === 5) && rnd() < 0.14) {
           const pp = terrain.toW(doorLocalX, halfL - 0.02);
           addonPortalSpots.push({
             x: pp[0], y: yDoorWorld - 0.05, z: pp[1], rotY,
-            scale: 0.90 + rnd() * 0.18,
+            scale: 0.90 + rnd() * 0.16,
           });
         }
         // Add-On 4a: Extra Clay Chimney Stack (~16% across districts)
