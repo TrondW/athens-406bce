@@ -5683,7 +5683,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
     { id: 'dog_standing', isBird: false, castShadow: true },
     [
       { x:  216.9, z:   57.7, yaw:  0.65, sc: 0.96, tint: 0xffffff }, // 01 Tripods verge (strictly clear of terracotta pot!)
-      { x: -293.8, z: -388.6, yaw:  0.85, sc: 1.00, tint: 0xffffff, yOff: 0.02 }, // 11 flat sunlit cobbles cleanly right of gutter!
+      { x: -291.4, z: -388.2, yaw:  0.95, sc: 1.00, tint: 0xffffff, yOff: 0.015 }, // 11 golden right third of crop_08 (100% uncropped!)
       { x: -306.5, z: -388.2, yaw: -1.15, sc: 0.98, tint: 0xf2e4d4 },
       { x: -332.8, z: -427.6, yaw: -2.05, sc: 0.98, tint: 0xffffff },
       { x: -363.8, z: -478.2, yaw:  0.85, sc: 0.96, tint: 0xebd8c4 },
@@ -5696,7 +5696,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
   spawnAnimalSpecies(
     { id: 'dog_resting', isBird: false, castShadow: false },
     [
-      { x:  215.55, z:  56.45, yaw:  0.28, sc: 0.96, tint: 0xf4e6d6, yOff: 0.055 }, // 01 Tripods contour-aligned verge (ZERO haunch burial!)
+      { x:  215.45, z:  56.45, yaw:  0.72, sc: 0.96, tint: 0xf4e6d6, yOff: 0.052 }, // 01 Tripods 3/4 profile on verge (ZERO haunch burial!)
       { x: -287.2,  z: -388.2, yaw: -2.15, sc: 1.00, tint: 0xffffff, yOff: 0.025 }, // 11 sunny earthen verge beside cart
       { x: -343.2,  z: -436.0, yaw:  1.45, sc: 0.98, tint: 0xebd8c4, yOff: 0.025 },
       { x: -522.4,  z: -132.2, yaw:  0.42, sc: 0.96, tint: 0xffffff, yOff: 0.025 },
@@ -5760,9 +5760,9 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
     { x:  215.9, z:   57.9, yaw: -1.65, peck: false, tint: 0xf4eadc, sc: 0.98 },
     { x:  216.6, z:   58.4, yaw:  1.95, peck: true,  tint: 0xc29068, sc: 0.92 },
     { x:  216.0, z:   57.1, yaw: -0.55, peck: false, tint: 0xe6c094, sc: 0.95 },
-    { x: -286.6, z: -389.6, yaw:  1.25, peck: true,  tint: 0xe6b688, sc: 0.98, yOff: 0.015 }, // 11 open sunny verge beside resting dog & cart (100% off stone path!)
-    { x: -287.2, z: -390.4, yaw: -1.45, peck: false, tint: 0xf6eee2, sc: 0.96, yOff: 0.015 },
-    { x: -285.8, z: -389.0, yaw:  2.35, peck: true,  tint: 0xc89268, sc: 0.94, yOff: 0.015 },
+    { x: -286.3, z: -390.5, yaw:  1.15, peck: true,  tint: 0xe6b688, sc: 0.98, yOff: 0.015 }, // 11 open sunny verge spaced >=1.5m perpendicular to camera!
+    { x: -287.8, z: -389.8, yaw: -1.35, peck: false, tint: 0xf6eee2, sc: 0.96, yOff: 0.015 },
+    { x: -289.2, z: -389.1, yaw:  2.25, peck: true,  tint: 0xc89268, sc: 0.94, yOff: 0.015 },
     { x: -304.2, z: -389.6, yaw:  0.65, peck: true,  tint: 0xdca478, sc: 0.96 },
     { x: -305.0, z: -390.2, yaw: -2.15, peck: false, tint: 0xf2e6d6, sc: 0.95 },
     { x: -331.4, z: -426.2, yaw:  0.95, peck: true,  tint: 0xd8a274, sc: 0.96, yOff: 0.015 },
@@ -5783,9 +5783,9 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
     { x:  218.1, z:   56.9, yaw:  0.75, peck: true,  tint: 0xffffff, sc: 1.05 }, // 01 Tripods gravel verge cleanly clear of terracotta pot (218.55, 55.35)!
     { x:  219.0, z:   55.9, yaw: -1.55, peck: false, tint: 0xf0ece6, sc: 1.00 },
     { x:  218.2, z:   56.3, yaw:  2.25, peck: true,  tint: 0xe2e4e8, sc: 1.02 },
-    { x: -294.0, z: -389.6, yaw:  0.95, peck: true,  tint: 0xffffff, sc: 1.08, yOff: 0.015 }, // 11 flat cobbles right of gutter (ZERO curb-seam clip!)
-    { x: -294.6, z: -390.1, yaw: -1.25, peck: false, tint: 0xf2eee8, sc: 1.04, yOff: 0.015 },
-    { x: -293.8, z: -390.4, yaw:  2.45, peck: true,  tint: 0xe6e8ec, sc: 1.02, yOff: 0.015 },
+    { x: -292.2, z: -389.2, yaw:  0.95, peck: true,  tint: 0xffffff, sc: 1.08, yOff: 0.015 }, // 11 cleanly inside crop_08 right third!
+    { x: -292.7, z: -389.8, yaw: -1.25, peck: false, tint: 0xf2eee8, sc: 1.04, yOff: 0.015 },
+    { x: -291.6, z: -389.6, yaw:  2.45, peck: true,  tint: 0xe6e8ec, sc: 1.02, yOff: 0.015 },
     { x: -334.5, z: -428.5, yaw: -0.65, peck: true,  tint: 0xffffff, sc: 1.06 },
     { x: -335.2, z: -429.0, yaw:  1.85, peck: false, tint: 0xeeeae4, sc: 1.04 },
     { x: -365.4, z: -483.8, yaw:  0.55, peck: true,  tint: 0xffffff, sc: 1.05 },
@@ -5807,7 +5807,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
     { id: 'cat_resting', isBird: false, castShadow: false },
     [
       { x:  223.4, z:   59.6, yaw: -1.85, sc: 1.04, tint: 0xffffff, yOff: 0.02 },
-      { x: -294.2, z: -391.4, yaw:  0.95, sc: 1.06, tint: 0xffffff, yOff: 0.025 }, // 11 flat sunlit cobbles right of gutter (ZERO gutter clip!)
+      { x: -291.8, z: -390.6, yaw:  1.15, sc: 1.06, tint: 0xffffff, yOff: 0.02 }, // 11 golden lower-right foreground cleanly inside crop_08!
       { x: -331.8, z: -426.0, yaw: -2.25, sc: 1.04, tint: 0xead8c4, yOff: 0.025 }, // 08 open cobbles east of path curb (ZERO curb clip!)
       { x: -517.4, z: -129.6, yaw:  1.15, sc: 1.05, tint: 0xffffff, yOff: 0.02 },
       { x:  149.8, z: -225.8, yaw: -0.95, sc: 1.05, tint: 0xf4e4d0, yOff: 0.02 },

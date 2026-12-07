@@ -874,19 +874,23 @@ def build_dog(resting=False):
         # Rich brindle-fawn Mediterranean Laconian hound coat with subtle brindle striping, warm chest & crisp facial mask!
         brindle = 0.5 + 0.5 * math.sin((p.y * 28.0 + p.z * 14.0) + ns * 4.5)
         coat = mix3((0.72, 0.52, 0.31), (0.46, 0.29, 0.16), brindle * 0.45 + ns * 0.35)
-        # Richer darker dorsal saddle along back & haunches
-        saddle = smoothstep(0.11, 0.02, abs(p.x)) * smoothstep(0.32, 0.65, n.z)
-        coat = mix3(coat, (0.28, 0.17, 0.10), saddle * 0.60)
+        # Richer darker dorsal saddle along back & haunches ONLY (strictly excludes head/forehead!)
+        back_y_gate = smoothstep(-0.22, -0.04, p.y) if resting else smoothstep(-0.28, -0.10, p.y)
+        saddle = smoothstep(0.11, 0.02, abs(p.x)) * smoothstep(0.32, 0.65, n.z) * back_y_gate
+        coat = mix3(coat, (0.28, 0.17, 0.10), saddle * 0.56)
         # Cream chest & belly underside
         pale = smoothstep(-0.08, -0.60, n.z)
         coat = mix3(coat, (0.86, 0.79, 0.67), pale * 0.72)
-        # Expressive dark Laconian hound muzzle mask + charcoal wet nose leather!
-        nose_y = -0.49 if resting else -0.56
+        # Expressive soft dark Laconian hound muzzle mask (strictly forward of eyes!) + charcoal wet nose leather
         head_z_lo = 0.27 if resting else 0.66
-        mask = smoothstep(nose_y + 0.13, nose_y - 0.02, p.y) * smoothstep(head_z_lo, head_z_lo + 0.05, p.z)
-        coat = mix3(coat, (0.15, 0.11, 0.09), mask * 0.84)
-        nose_tip = smoothstep(nose_y - 0.02, nose_y - 0.075, p.y) * smoothstep(head_z_lo, head_z_lo + 0.05, p.z)
-        coat = mix3(coat, (0.06, 0.045, 0.04), nose_tip * 0.92)
+        if resting:
+            mask = smoothstep(-0.46, -0.54, p.y) * smoothstep(head_z_lo, head_z_lo + 0.05, p.z)
+            nose_tip = smoothstep(-0.525, -0.565, p.y) * smoothstep(head_z_lo, head_z_lo + 0.05, p.z)
+        else:
+            mask = smoothstep(-0.52, -0.62, p.y) * smoothstep(head_z_lo, head_z_lo + 0.05, p.z)
+            nose_tip = smoothstep(-0.61, -0.655, p.y) * smoothstep(head_z_lo, head_z_lo + 0.05, p.z)
+        coat = mix3(coat, (0.20, 0.14, 0.11), mask * 0.72)
+        coat = mix3(coat, (0.06, 0.045, 0.04), nose_tip * 0.90)
         # Dark-tipped semi-pricked hound ears + soft shadowed ear interior
         ear_z_lo = 0.415 if resting else 0.795
         ear_z_hi = 0.465 if resting else 0.860

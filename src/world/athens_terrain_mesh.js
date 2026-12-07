@@ -398,10 +398,11 @@ function createAtticaTerrainMaterial() {
     .mul(smoothstep(0.24, 0.72, nBasin.mul(0.55).add(pHash3.mul(0.45))))
     .mul(float(1.0).sub(smoothstep(0.08, 0.20, slope)));
 
-  // Aerial olive-grove canopy dapple & tilled vineyard furrow micro-pattern (reads cleanly from V7 500m & V8!)
+  // Aerial olive-grove canopy dapple & tilled vineyard furrow micro-pattern (outer plains only, >1.05km from city center!)
   const orchardDapple = smoothstep(0.34, 0.72, nMacro.mul(0.52).add(nMid.mul(0.48)));
   const furrowCoord = select(pHash2.greaterThan(0.5), rotU1, rotV1);
-  const furrowWave = sin(furrowCoord.mul(0.28)).mul(0.5).add(0.5);
+  const furrowFade = smoothstep(float(1050.0), float(1500.0), distCore);
+  const furrowWave = mix(float(0.5), sin(furrowCoord.mul(0.28)).mul(0.5).add(0.5), furrowFade);
   const texModFar = mix(vec3(1.0), groundTexDetail, float(0.42).mul(fDetail).add(0.16));
 
   // Rich linear-calibrated Attica biome colors (lush olive greens + warm terracotta terra-rossa + golden harvest!)
@@ -466,14 +467,24 @@ function createAtticaTerrainMaterial() {
   // Crisp micro-AO shadow contrast on stony pebbles & compacted earth crevices
   urbanFloor = urbanFloor.mul(mix(float(0.50), float(1.12), groundPbrAo));
 
-  // Crisp worn chariot-track & footpath darkening (reuses nMacro for zero extra noise ALU)
+  // Sanctuary/parkland masks needed early so urban cart-rut stripes NEVER paint across Ilissos Valley (`21` V8) or Pnyx (`22` V5)!
+  const distIlissosPark = vec2(wp.x.sub(605.0).div(295.0), wp.z.sub(315.0).div(210.0)).length();
+  const ilissosParkZone = float(1.0).sub(smoothstep(float(0.62), float(1.12), distIlissosPark))
+    .mul(smoothstep(float(0.62), float(0.86), up));
+  const distPnyxSlope = vec2(wp.x.add(620.0).div(220.0), wp.z.add(40.0).div(185.0)).length();
+  const pnyxSlopeZone = float(1.0).sub(smoothstep(float(0.65), float(1.15), distPnyxSlope))
+    .mul(smoothstep(float(0.58), float(0.86), up));
+
+  // Crisp worn chariot-track & footpath darkening (strictly inside walled urban lanes; zero stripes in Ilissos/Pnyx/outer fields!)
   const trackWarp = nMacro.sub(0.5).mul(22.0);
   const trackCoord = wp.x.mul(0.64).add(wp.z.mul(0.77)).add(trackWarp);
   const trackBand = abs(sin(trackCoord.mul(0.28)));
+  const noRutMask = clamp(float(1.0).sub(max(max(ilissosParkZone, pnyxSlopeZone), outsideWall)), 0.0, 1.0);
   const cartRut = float(1.0).sub(smoothstep(float(0.03), float(0.18), abs(trackBand.sub(0.32))))
     .mul(smoothstep(0.24, 0.66, nMacro))
     .mul(up)
-    .mul(fDetail);
+    .mul(fDetail)
+    .mul(noRutMask);
   urbanFloor = mix(urbanFloor, urbanFloor.mul(vec3(0.52, 0.45, 0.36)), cartRut.mul(0.66));
 
   // Keep the entire Classical Agora civic plaza (`x in [-428..-278], z in [-526..-304]`) & Theatre of Dionysus
@@ -589,12 +600,8 @@ function createAtticaTerrainMaterial() {
   ground = mix(ground, riparianGrassCol, riparianMask.mul(0.84));
   ground = mix(ground, riparianDampCol, riparianCore.mul(0.78));
 
-  // 2b2. Dedicated R49 SE Olympieion / Ilissos Valley Parkland & Shimmering Spring Meadow (`21` V8: `x=570..735, z=270..395`!)
-  //      Now 100% FloatingOrigin-exact via `wp = positionLocal`: drapes lush olive-green Phaedrus meadow, meandering
-  //      damp limestone-pebble spring channel, olive-thyme maquis, warm terra-rossa & pale bedrock across V8 foreground!
-  const distIlissosPark = vec2(wp.x.sub(605.0).div(295.0), wp.z.sub(315.0).div(210.0)).length();
-  const ilissosParkZone = float(1.0).sub(smoothstep(float(0.62), float(1.12), distIlissosPark))
-    .mul(smoothstep(float(0.62), float(0.86), up));
+  // 2b2. Dedicated R50 SE Olympieion / Ilissos Valley Parkland & Matte Damp Pebble Spring Meadow (`21` V8: `x=570..735, z=270..395`!)
+  //      100% FloatingOrigin-exact via `wp = positionLocal`, zero plow/rut stripes & strictly matte damp streambed!
   const dIlissosCreek = min(
     segDist2D(wp.x, wp.z, 795, 290, 625, 340),
     segDist2D(wp.x, wp.z, 625, 340, 445, 410)
@@ -602,24 +609,21 @@ function createAtticaTerrainMaterial() {
   const ilissosMeadowBand = float(1.0).sub(smoothstep(float(16.0), float(88.0), dIlissosCreek)).mul(ilissosParkZone);
   const ilissosWetChannel = float(1.0).sub(smoothstep(float(3.5), float(13.5), dIlissosCreek)).mul(ilissosParkZone);
 
-  const distPnyxSlope = vec2(wp.x.add(620.0).div(220.0), wp.z.add(40.0).div(185.0)).length();
-  const pnyxSlopeZone = float(1.0).sub(smoothstep(float(0.65), float(1.15), distPnyxSlope))
-    .mul(smoothstep(float(0.58), float(0.86), up));
   const ruggedZone = clamp(max(ilissosParkZone, pnyxSlopeZone), 0.0, 1.0);
-  const rugScrub = smoothstep(0.32, 0.70, nMacro.mul(0.52).add(nMid.mul(0.48))).mul(float(1.0).sub(cartRut.mul(0.75)));
+  const rugScrub = smoothstep(0.32, 0.70, nMacro.mul(0.52).add(nMid.mul(0.48)));
   const rugBedrock = smoothstep(0.54, 0.78, nCloud35.mul(0.55).add(vorEdgeFast.mul(0.45))).mul(float(1.0).sub(ilissosWetChannel));
   const rugTerra = smoothstep(0.46, 0.78, float(1.0).sub(nMacro).mul(0.55).add(nBasin.mul(0.45)));
   const rugScrubCol = mix(color(0x2d481d), color(0x4f622c), nMid).mul(mix(vec3(1.0), valleyTex, float(0.78)));
   const rugBedrockCol = mix(color(0x948976), color(0xb2a792), nMid).mul(mix(cliffNormModEarly, gravelDetail, float(0.50)));
   const rugTerraCol = mix(color(0x7a4e32), color(0x946644), nMid).mul(earthDetail);
   const ilissosLushCol = mix(color(0x2a4f1e), color(0x4b6a2c), nMid.mul(0.55).add(nMacro.mul(0.45))).mul(mix(vec3(1.0), valleyTex, float(0.76)));
-  const ilissosStreamBedCol = mix(color(0x1b372d), color(0x4f5a44), smoothstep(0.35, 0.80, gravelHeight));
+  const ilissosStreamBedCol = mix(color(0x1f362b), color(0x4b5542), smoothstep(0.35, 0.80, gravelHeight))
+    .mul(mix(vec3(1.0), gravelDetail, float(0.68)));
   let ruggedCol = mix(ground, rugTerraCol, rugTerra.mul(0.64));
   ruggedCol = mix(ruggedCol, rugScrubCol, rugScrub.mul(0.76));
   ruggedCol = mix(ruggedCol, rugBedrockCol, rugBedrock.mul(0.70));
   ruggedCol = mix(ruggedCol, ilissosLushCol, ilissosMeadowBand.mul(0.84));
   ruggedCol = mix(ruggedCol, ilissosStreamBedCol, ilissosWetChannel.mul(0.88));
-  ruggedCol = mix(ruggedCol, color(0xb4a07c).mul(gravelDetail), cartRut.mul(0.70).mul(float(1.0).sub(ilissosWetChannel)));
   ground = mix(ground, ruggedCol, ruggedZone.mul(0.90));
 
   // 2c. Keep terrain ground pure organic Attic limestone earth, dry grass & olive-moss (ZERO smeared confetti blobs!)
@@ -1007,16 +1011,17 @@ function createAtticaTerrainMaterial() {
 
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
   mat.colorNode = finalCol;
-  // Strictly matte dry limestone cliffs (`0.84 - 0.96`), matte distant mountains (`0.94`), and shimmering wet Ilissos creek bed (`0.26`)!
-  mat.roughnessNode = clamp(
+  // Strictly matte dry limestone cliffs (`0.84 - 0.96`), matte distant mountains (`0.94`), and matte damp Ilissos pebble bed (`0.85` — zero sunset glare!)
+  const baseTerrainRough = clamp(
     mix(
       mix(groundPbrRough.mul(0.55).add(0.42), float(0.94), hiMask),
       cliffPbrRough.mul(0.24).add(0.74).add(angularFissure.mul(0.08)).add(rockFracCrack.mul(0.05)),
       cliffMask
-    ).sub(wetMask.mul(beachMask).mul(0.45)).sub(ilissosWetChannel.mul(0.58)),
-    0.26,
+    ).sub(wetMask.mul(beachMask).mul(0.45)),
+    0.40,
     0.98
   );
+  mat.roughnessNode = mix(baseTerrainRough, float(0.85), ilissosWetChannel.mul(0.90));
   const pbrAo = mix(
     float(1.0),
     mix(groundPbrAo, cliffPbrAo.mul(float(1.0).sub(angularFissure.mul(0.54))).mul(float(1.0).sub(rockFracCrack.mul(0.34))), cliffMask),
