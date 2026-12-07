@@ -359,16 +359,20 @@ function createWallMudbrickMaterial() {
   const brickMask = bHJoint.mul(bVJoint);
   const tieCourse = float(1.0).sub(smoothstep(0.0, 0.085, abs(fract(wp.y.div(1.45)).sub(0.5))));
 
-  // Round 44 [12]: Crisp sunlit weathered pale lime-plaster peel islands vs dark-jointed adobe brick courses
-  // + horizontal timber-tie lacing courses so bays right of Dipylon Gate read razor-detailed under direct 16.1h sun!
-  const adobeExpose = smoothstep(0.32, 0.62, nMacro.mul(0.68).add(nDetail.mul(0.32)));
-  const plasterWarm = base.diff.mul(vec3(2.35, 2.18, 1.86));
-  const adobeWarm = base.diff.mul(vec3(1.18, 0.92, 0.66)).mul(float(0.60).add(brickMask.mul(0.40)));
-  let col = mix(plasterWarm, adobeWarm, adobeExpose.mul(0.78));
-  // Crisp recessed dark-cedar horizontal timber tie-beam courses & weathered vertical rain-drip streaks
-  col = mix(col, vec3(0.18, 0.13, 0.09), tieCourse.mul(0.62));
-  const rainDrip = smoothstep(0.28, 0.74, streak.mul(0.60).add(fineStreak.mul(0.40)));
-  col = col.mul(float(0.72).add(rainDrip.mul(0.32))).mul(float(0.74).add(base.ao.mul(0.30)));
+  // Round 46: Warm sunlit weathered Attic lime-plaster peel islands over sun-baked ochre-terracotta mudbrick courses!
+  // Eliminates dark muddy-brown corrugated slab look (`crop_16`, `21 V8`) while preserving crisp adobe masonry relief!
+  const rawLuma = base.diff.r.mul(0.30).add(base.diff.g.mul(0.59)).add(base.diff.b.mul(0.11));
+  const normBase = clamp(mix(vec3(rawLuma), base.diff, float(0.55)).div(vec3(0.34, 0.31, 0.27)), 0.68, 1.24);
+  const brickTone = float(0.90).add(mx_noise_float(vec3(floor(wp.x.add(wp.z).div(0.60)).mul(2.1), bRow.mul(3.7), float(1.1))).mul(0.5).add(0.5).mul(0.20));
+
+  const adobeExpose = smoothstep(0.30, 0.66, nMacro.mul(0.66).add(nDetail.mul(0.34)));
+  const plasterWarm = normBase.mul(vec3(0.92, 0.87, 0.77));
+  const adobeWarm = normBase.mul(vec3(0.84, 0.69, 0.51)).mul(brickTone).mul(float(0.74).add(brickMask.mul(0.26)));
+  let col = mix(plasterWarm, adobeWarm, adobeExpose.mul(0.72));
+  // Subtle warm seasoned-cedar timber tie-beam lacing courses & gentle natural rainwater weathering
+  col = mix(col, vec3(0.48, 0.36, 0.25), tieCourse.mul(0.32));
+  const rainDrip = smoothstep(0.32, 0.78, streak.mul(0.60).add(fineStreak.mul(0.40)));
+  col = col.mul(float(0.84).add(rainDrip.mul(0.18))).mul(float(0.82).add(base.ao.mul(0.22)));
 
   const nPertW = perturbWorldNormal(nW, base.normalDelta, 1.12);
   mat.colorNode = col;
@@ -428,16 +432,16 @@ function createWallRoofTileMaterial() {
   const diff = texture(tilePbr.map, tileUV).rgb;
   const arm = texture(tilePbr.armMap, tileUV).rgb;
 
-  // Desaturated sun-aged weathered dusty Attic clay tiles (ZERO bright orange medieval roofs!)
+  // Sunlit weathered dusty Attic terracotta clay tiles (warm baked clay & sienna, crisp barrel-tile corrugation!)
   const cell = vec2(floor(uv().x.mul(1.85)), floor(uv().y.mul(1.65)));
   const h1 = fract(sin(cell.x.mul(127.1).add(cell.y.mul(311.7)).add(floor(wp.x.mul(0.1)).mul(19.3))).mul(43758.5453));
-  const tileTint = mix(vec3(0.74, 0.56, 0.44), vec3(0.92, 0.74, 0.58), h1);
+  const tileTint = mix(vec3(0.90, 0.68, 0.52), vec3(1.10, 0.86, 0.66), h1);
   const barrelWave = cos(uv().x.mul(11.42)).mul(0.5).add(0.5);
-  const deepAO = pow(clamp(arm.r, 0.06, 1.0), float(1.50));
+  const deepAO = pow(clamp(arm.r, 0.14, 1.0), float(1.32));
 
   let col = diff.mul(tileTint)
-    .mul(float(0.58).add(deepAO.mul(0.50)))
-    .mul(float(0.76).add(barrelWave.mul(0.28)));
+    .mul(float(0.68).add(deepAO.mul(0.42)))
+    .mul(float(0.80).add(barrelWave.mul(0.24)));
   mat.colorNode = col;
   mat.normalNode = normalMap(texture(tilePbr.normalMap, tileUV), vec2(1.75, 1.75));
   mat.roughnessNode = clamp(arm.g.mul(0.90).add(0.06), 0.48, 0.95);
@@ -454,7 +458,8 @@ function createWallTimberMaterial() {
   const nW = normalWorldGeometry;
   const s = sampleTriplanarPbr(woodPbr, wp, nW, 0.42, 0.82);
   const nPertW = perturbWorldNormal(nW, s.normalDelta, 0.74);
-  mat.colorNode = s.diff.mul(vec3(0.84, 0.74, 0.62)).mul(float(0.76).add(s.ao.mul(0.28)));
+  const warmWood = mix(s.diff.mul(vec3(1.48, 1.28, 1.04)), vec3(0.62, 0.48, 0.35), float(0.24));
+  mat.colorNode = warmWood.mul(float(0.84).add(s.ao.mul(0.20)));
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
   mat.roughnessNode = clamp(s.rough.add(0.08), 0.62, 0.96);
   return mat;
@@ -756,55 +761,33 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
         // Merlon body (extends slightly into breastwork so sloped walls have zero gaps)
         rampartGeos.push(makeSlopedWallBox(merlonW, merlonH + 0.24, 0.72, mx, yMid + yBreastTop + merlonH * 0.5 - 0.08, mz, slopePitch));
 
-        // Two-tier pitched terracotta saddle coping crowning each merlon (sheds rain off mudbrick!)
-        copingGeos.push(makeSlopedWallBox(merlonW + 0.16, 0.15, 0.94, mx, yMid + yBreastTop + merlonH + 0.06, mz, slopePitch));
-        copingGeos.push(makeSlopedWallBox(merlonW + 0.10, 0.13, 0.52, mx, yMid + yBreastTop + merlonH + 0.20, mz, slopePitch));
+        // Three-tier pitched terracotta saddle coping tiles crowning each merlon (sheds rain off mudbrick!)
+        copingGeos.push(makeSlopedWallBox(merlonW + 0.24, 0.14, 1.02, mx, yMid + yBreastTop + merlonH + 0.06, mz, slopePitch));
+        copingGeos.push(makeSlopedWallBox(merlonW + 0.18, 0.12, 0.68, mx, yMid + yBreastTop + merlonH + 0.18, mz, slopePitch));
+        copingGeos.push(makeSlopedWallBox(merlonW + 0.14, 0.11, 0.32, mx, yMid + yBreastTop + merlonH + 0.28, mz, slopePitch));
       }
 
-      // Round 42 [12 Themistoclean Wall Relief]: Add structural outer vertical buttress/pilaster bays every 8.8m
-      // + weathered overhanging timber wall-walk corbel brackets under the parapet cornice every 2.2m!
+      // Round 46 [crop_16 / 21 V8]: Authentic spaced battered fieldstone socle counterforts (every 26m along lower stone base ONLY!)
+      // — eliminates the modern segmented concrete-fence vertical pilaster stripes & dark corrugated horizontal bars while preserving ancient relief!
       if (!isLongWall && bSide === -1) {
-        const buttressPitch = 8.8;
-        const bStart = dStart + 4.4;
-        const bEnd = dEnd - 4.4;
-        for (let bd = bStart; bd <= bEnd; bd += buttressPitch) {
+        const counterfortPitch = 26.0;
+        const bStart = dStart + 13.0;
+        const bEnd = dEnd - 13.0;
+        for (let bd = bStart; bd <= bEnd; bd += counterfortPitch) {
           const by = sampleStationY(bd);
-          const bxBase = p0[0] + tx * bd - nx * (halfT + 0.44);
-          const bzBase = p0[1] + tz * bd - nz * (halfT + 0.44);
-          // Stepped lower stone buttress pier (rises through socle + stringcourse)
-          socleGeos.push(makeSlopedWallBox(1.24, socleH + 1.8, 0.86, bxBase, by + (socleH - 1.8) * 0.5, bzBase, 0));
-          // Projecting stone cap over socle buttress
-          socleGeos.push(makeSlopedWallBox(1.38, 0.36, 0.96, bxBase, by + yStringTop - 0.04, bzBase, 0));
-          // Upper plastered-mudbrick pilaster bay rising to the parapet cornice (casts crisp vertical raking shadow ribs!)
-          const bxUp = p0[0] + tx * bd - nx * (halfT + 0.24);
-          const bzUp = p0[1] + tz * bd - nz * (halfT + 0.24);
-          const upH = yRampartTop - yStringTop;
-          rampartGeos.push(makeSlopedWallBox(0.96, upH + 0.12, 0.56, bxUp, by + yStringTop + upH * 0.5, bzUp, 0));
-          // Stone corbel crown tying pilaster into parapet cornice
-          socleGeos.push(makeSlopedWallBox(1.12, 0.42, 0.72, bxUp, by + yRampartTop + 0.08, bzUp, 0));
+          const bxBase = p0[0] + tx * bd - nx * (halfT + 0.40);
+          const bzBase = p0[1] + tz * bd - nz * (halfT + 0.40);
+          // Stepped lower battered stone counterfort pier rising cleanly through ashlar socle to stringcourse
+          socleGeos.push(makeSlopedWallBox(1.52, socleH + 1.8, 0.78, bxBase, by + (socleH - 1.8) * 0.5, bzBase, 0));
+          socleGeos.push(makeSlopedWallBox(1.66, 0.34, 0.90, bxBase, by + yStringTop - 0.04, bzBase, 0));
         }
 
-        // Weathered timber wall-walk beam brackets & drainage corbels tucked beneath the overhanging cornice
-        for (let cd = dStart + 2.2; cd <= dEnd - 2.2; cd += 2.2) {
+        // Weathered timber wall-walk beam brackets & drainage corbels tucked gracefully beneath the overhanging cornice
+        for (let cd = dStart + 2.6; cd <= dEnd - 2.6; cd += 2.6) {
           const cy = sampleStationY(cd);
-          const cx = p0[0] + tx * cd - nx * (halfT + 0.26);
-          const cz = p0[1] + tz * cd - nz * (halfT + 0.26);
-          walkGeos.push(makeSlopedWallBox(0.24, 0.28, 0.62, cx, cy + yRampartTop - 0.20, cz, 0));
-        }
-
-        // Round 44 [12]: Two continuous 3D horizontal dark-cedar timber tie-beam lacing courses (`emplekton` reinforcement)
-        // embedded flush along the outer mudbrick curtain face between buttresses — catches crisp 16.1h raking sun!
-        for (const tieOff of [1.45, 3.15]) {
-          pushContinuousRibbon(walkGeos, stations, nx, nz, {
-            y0Offset: yStringTop + tieOff - 0.11,
-            y1Offset: yStringTop + tieOff + 0.11,
-            halfBotOut: halfT + 0.08,
-            halfBotIn: -(halfT - 0.18),
-            halfTopOut: halfT + 0.08,
-            halfTopIn: -(halfT - 0.18),
-            includeTop: true,
-            includeBottom: true,
-          });
+          const cx = p0[0] + tx * cd - nx * (halfT + 0.24);
+          const cz = p0[1] + tz * cd - nz * (halfT + 0.24);
+          walkGeos.push(makeSlopedWallBox(0.24, 0.26, 0.58, cx, cy + yRampartTop - 0.20, cz, 0));
         }
       }
     }
@@ -893,18 +876,35 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     }
     const tBodyGeo = mergeGeometries(tBodyParts, false);
 
-    // Recessed archer window slits & projecting timber eaves + arrow-slit shutters
+    // Recessed archer window slits & projecting timber eaves + 3D framed wooden shuttered tower windows!
     const slitParts = [];
     const tTimberParts = [
       boxG(tW + 1.05, 0.26, tW + 1.05, 0, tH - 2.12, 0), // overhanging timber eave plate
     ];
     for (const side of [-1, 1]) {
-      slitParts.push(boxG(0.62, 1.35, 0.12, -1.45, tH - 3.9, side * (tW * 0.5 + 0.02)));
-      slitParts.push(boxG(0.62, 1.35, 0.12, 1.45, tH - 3.9, side * (tW * 0.5 + 0.02)));
-      slitParts.push(boxG(0.12, 1.35, 0.62, side * (tW * 0.5 + 0.02), tH - 3.9, 0));
-      // Angled wooden defensive arrow-slit shutters propped above embrasures
-      tTimberParts.push(boxG(0.76, 0.95, 0.10, -1.45, tH - 3.65, side * (tW * 0.5 + 0.22), side * 0.34));
-      tTimberParts.push(boxG(0.76, 0.95, 0.10, 1.45, tH - 3.65, side * (tW * 0.5 + 0.22), side * 0.34));
+      for (const wx of [-1.45, 1.45]) {
+        const wz = side * (tW * 0.5 + 0.03);
+        const wy = tH - 3.9;
+        slitParts.push(boxG(0.76, 1.38, 0.14, wx, wy, wz));
+        // Framed cedar window casing + lintel/sill + paired side-hinged wooden defensive shutters swung open!
+        tTimberParts.push(
+          boxG(0.96, 0.14, 0.22, wx, wy + 0.74, side * (tW * 0.5 + 0.08)),
+          boxG(0.96, 0.14, 0.24, wx, wy - 0.74, side * (tW * 0.5 + 0.09)),
+          boxG(0.11, 1.44, 0.20, wx - 0.42, wy, side * (tW * 0.5 + 0.07)),
+          boxG(0.11, 1.44, 0.20, wx + 0.42, wy, side * (tW * 0.5 + 0.07)),
+          // Left & right open wooden shutter leaves framing the tower embrasure
+          boxG(0.38, 1.32, 0.09, wx - 0.62, wy, side * (tW * 0.5 + 0.15), 0, side * 0.28),
+          boxG(0.38, 1.32, 0.09, wx + 0.62, wy, side * (tW * 0.5 + 0.15), 0, -side * 0.28),
+        );
+      }
+      // Side face shuttered archer window
+      slitParts.push(boxG(0.14, 1.38, 0.76, side * (tW * 0.5 + 0.03), tH - 3.9, 0));
+      tTimberParts.push(
+        boxG(0.22, 0.14, 0.96, side * (tW * 0.5 + 0.08), tH - 3.16, 0),
+        boxG(0.24, 0.14, 0.96, side * (tW * 0.5 + 0.09), tH - 4.64, 0),
+        boxG(0.09, 1.32, 0.38, side * (tW * 0.5 + 0.15), tH - 3.9, -0.62, 0, -side * 0.28),
+        boxG(0.09, 1.32, 0.38, side * (tW * 0.5 + 0.15), tH - 3.9, 0.62, 0, side * 0.28),
+      );
       // Projecting timber rafter tails under pyramid roof eaves
       for (const rx of [-2.2, 0, 2.2]) {
         tTimberParts.push(boxG(0.18, 0.18, tW + 1.45, rx, tH - 2.26, 0));
@@ -991,15 +991,35 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       // Projecting alternating long/short stone corner quoins + stringcourses
       addTowerQuoins(g, socleMat, tw, th, td, tx, 0, 0);
 
-      // Recessed dark archer embrasures & stone lintels on outer (-Z) & inner (+Z) tower faces
+      // Recessed 3D wooden shuttered tower windows (stone lintel & sill, cedar casing, paired open wooden shutters & bronze straps!)
       for (const fz of [-1, 1]) {
         for (const sx of [-1.8, 1.8]) {
-          const slit = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.65, 0.16), darkSlitMat);
-          slit.position.set(tx + sx, th - 3.6, fz * (td * 0.5 + 0.03));
+          const wy = th - 3.6;
+          const wz = fz * (td * 0.5 + 0.03);
+          const slit = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.65, 0.16), darkSlitMat);
+          slit.position.set(tx + sx, wy, wz);
           g.add(slit);
-          const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.24, 0.30), socleMat);
-          lintel.position.set(tx + sx, th - 2.68, fz * (td * 0.5 + 0.09));
+          const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.26, 0.34), socleMat);
+          lintel.position.set(tx + sx, wy + 0.94, fz * (td * 0.5 + 0.10));
           g.add(lintel);
+          const sill = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.22, 0.36), socleMat);
+          sill.position.set(tx + sx, wy - 0.92, fz * (td * 0.5 + 0.12));
+          g.add(sill);
+          // Cedar timber window jambs & paired open defensive wooden shutters
+          for (const jx of [-0.46, 0.46]) {
+            const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.64, 0.20), timberMat);
+            jamb.position.set(tx + sx + jx, wy, fz * (td * 0.5 + 0.08));
+            g.add(jamb);
+            const shut = new THREE.Mesh(new THREE.BoxGeometry(0.44, 1.56, 0.09), timberMat);
+            shut.position.set(tx + sx + (jx < 0 ? -0.68 : 0.68), wy, fz * (td * 0.5 + 0.16));
+            shut.rotation.y = (jx < 0 ? 1 : -1) * fz * 0.30;
+            g.add(shut);
+            // Forged bronze shutter hinge strap
+            const strap = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.11), bronzeMat);
+            strap.position.set(tx + sx + (jx < 0 ? -0.64 : 0.64), wy + 0.42, fz * (td * 0.5 + 0.17));
+            strap.rotation.y = (jx < 0 ? 1 : -1) * fz * 0.30;
+            g.add(strap);
+          }
         }
       }
 
@@ -1199,8 +1219,10 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       g.add(hoistMesh);
     }
 
-    // Open bronze-studded heavy timber gate doors swung inward inside passage
+    // Open bronze-studded heavy planked timber gate doors swung inward inside passage
     const doorLen = gw * 0.42;
+    const bossGeo = new THREE.SphereGeometry(0.11, 7, 5);
+    bossGeo.scale(0.55, 1.0, 1.0);
     for (const side of [-1, 1]) {
       const doorX = side * (gw * 0.48);
       const doorZ = -gw * 0.22;
@@ -1208,23 +1230,32 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       door.position.set(doorX, 3.2, doorZ);
       door.castShadow = true;
       g.add(door);
-      // Heavy bronze reinforcement bands + raised hemispherical bronze bosses/studs across timber leaves
-      for (const by of [1.2, 3.2, 5.2]) {
-        const band = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.22, doorLen - 0.12), bronzeMat);
+      // Heavy vertical oak framing stiles & cross-rail ledges on gate leaf
+      for (const szOff of [-doorLen * 0.44, 0, doorLen * 0.44]) {
+        const stile = new THREE.Mesh(new THREE.BoxGeometry(0.54, 6.32, 0.24), timberMat);
+        stile.position.set(doorX, 3.2, doorZ + szOff);
+        g.add(stile);
+      }
+      // Heavy bronze reinforcement hinge bands + raised hemispherical domed bronze bosses/studs across timber leaves
+      for (const by of [1.1, 2.4, 3.8, 5.2]) {
+        const band = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.22, doorLen - 0.10), bronzeMat);
         band.position.set(doorX, by, doorZ);
         g.add(band);
-        // 4 raised bronze studs along each band on the passage-facing side
-        for (let st = 0; st < 4; st++) {
-          const sz = doorZ - doorLen * 0.36 + (st / 3) * (doorLen * 0.72);
-          const stud = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), bronzeMat);
-          stud.position.set(doorX - side * 0.28, by, sz);
+        // 5 raised hemispherical bronze rivet studs along each bronze band on both faces
+        for (let st = 0; st < 5; st++) {
+          const sz = doorZ - doorLen * 0.38 + (st / 4) * (doorLen * 0.76);
+          const stud = new THREE.Mesh(bossGeo, bronzeMat);
+          stud.position.set(doorX - side * 0.29, by, sz);
           g.add(stud);
         }
       }
-      // Heavy bronze gate-pull ring boss
-      const ringBoss = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.045, 6, 10), bronzeMat);
+      // Heavy bronze gate-pull ring knocker & escutcheon boss
+      const escutcheon = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.08, 10).rotateZ(Math.PI * 0.5), bronzeMat);
+      escutcheon.position.set(doorX - side * 0.28, 2.55, doorZ - doorLen * 0.28);
+      g.add(escutcheon);
+      const ringBoss = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.048, 7, 12), bronzeMat);
       ringBoss.rotation.y = Math.PI / 2;
-      ringBoss.position.set(doorX - side * 0.30, 2.35, doorZ - doorLen * 0.28);
+      ringBoss.position.set(doorX - side * 0.32, 2.34, doorZ - doorLen * 0.28);
       g.add(ringBoss);
     }
     group.add(g);

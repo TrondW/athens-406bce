@@ -35,11 +35,11 @@ export const POST_UNIFORMS = {
   vibrance: uniform(0.06),
   sharpness: uniform(0.0),
   skyDesat: uniform(0.16),
-  aerialColor: uniform(new THREE.Color(0x6b88a4)),
-  aerialGoldColor: uniform(new THREE.Color(0xdcc7a4)),
-  aerialStrength: uniform(0.42),
-  midHazeStrength: uniform(0.22),
-  sunScatterStrength: uniform(0.19),
+  aerialColor: uniform(new THREE.Color(0x5a86bc)),
+  aerialGoldColor: uniform(new THREE.Color(0xd8c39e)),
+  aerialStrength: uniform(0.34),
+  midHazeStrength: uniform(0.11),
+  sunScatterStrength: uniform(0.085),
   camForward: uniform(new THREE.Vector3(0, 0, -1)),
   camRight: uniform(new THREE.Vector3(1, 0, 0)),
   camUp: uniform(new THREE.Vector3(0, 1, 0)),
@@ -122,27 +122,27 @@ export function createAthensPostProcessing(renderer, scene, camera) {
     // Perform exact AgX tone mapping + perceptual sRGB grade + sRGB OETF inside our final node
     pipeline.outputColorTransform = false;
 
-    // 1. Supersampled 1.25x HDR scene pass (1.56x pixel-area SSAA -> deterministic sub-pixel AA on colonnades,
-    //    foliage & bronze tripods with ZERO temporal ghosting; non-multisampled depth for WebGPU GTAONode!)
+    // 1. Native 1.0x HDR scene pass paired with SMAA 1x Medium below (eliminates 1.56x pixel-area fragment
+    //    overhead across Agora foliage/crowds/architecture while preserving razor-sharp edges and zero ghosting!)
     const scenePass = pass(scene, camera, { samples: 0 });
-    scenePass.setResolutionScale(1.25);
+    scenePass.setResolutionScale(1.0);
     const sceneColorTex = scenePass.getTextureNode('output');
     const sceneDepthTex = scenePass.getTextureNode('depth');
 
-    // 2. High-precision real-time contact GTAO (0.55x res + 6 samples + silky 5-tap depth-bilateral denoise!)
+    // 2. High-precision real-time contact GTAO (0.50x res + 5 samples + silky 5-tap depth-bilateral denoise!)
     const aoPass = ao(sceneDepthTex, null, camera);
-    aoPass.resolutionScale = 0.55;
-    aoPass.radius.value = 1.18;
-    aoPass.thickness.value = 0.95;
-    aoPass.scale.value = 2.38;
-    aoPass.samples.value = 6;
+    aoPass.resolutionScale = 0.50;
+    aoPass.radius.value = 1.16;
+    aoPass.thickness.value = 0.92;
+    aoPass.scale.value = 2.28;
+    aoPass.samples.value = 5;
     const aoRawTex = aoPass.getTextureNode();
 
-    // 2b. Second Large-Radius Architectural GTAO (`4.8m` world radius, lean 0.28x res + 4 samples ~4ms GPU!)
-    // Carves a deep, dark architectural shadow band across `11`'s Stoa colonnade floor, deep roof overhangs,
-    // eave undersides & `09` Caryatid porch while disabled inside closed interiors!
+    // 2b. Second Large-Radius Architectural GTAO (`4.8m` world radius, lean 0.25x res + 4 samples!)
+    // Carves a deep, dark architectural shadow band across `20` Stoa colonnade floor, deep roof overhangs,
+    // eave undersides & `15` Caryatid porch while disabled inside closed interiors!
     const aoLargePass = ao(sceneDepthTex, null, camera);
-    aoLargePass.resolutionScale = 0.28;
+    aoLargePass.resolutionScale = 0.25;
     aoLargePass.radius.value = 4.80;
     aoLargePass.thickness.value = 3.80;
     aoLargePass.scale.value = 2.25;
@@ -368,16 +368,10 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       return xc.lessThan(m).select(low, high);
     };
 
-    // 4. Composite (4-tap RGSS downsample from 1.25x HDR) + 6-step SSCS + 0.55x GTAO + AgX + Chiaroscuro Grade
+    // 4. Composite (crisp native-res HDR -> SMAA 1x) + Smooth SSCS + 0.50x GTAO + AgX + Chiaroscuro Grade
     const finalNode = Fn(() => {
       const uvNode = uv();
-      // 4-tap Rotated-Grid Supersampling (RGSS) downsample of 1.25x HDR scene pass (zero shimmer, razor-crisp edges!)
-      const invVp = vec2(float(1.0).div(max(viewportSize.x, float(1.0))), float(1.0).div(max(viewportSize.y, float(1.0))));
-      const cA = sceneColorTex.sample(uvNode.add(vec2(invVp.x.mul(0.28), invVp.y.mul(-0.10)))).rgb;
-      const cB = sceneColorTex.sample(uvNode.add(vec2(invVp.x.mul(-0.28), invVp.y.mul(0.10)))).rgb;
-      const cC = sceneColorTex.sample(uvNode.add(vec2(invVp.x.mul(0.10), invVp.y.mul(0.28)))).rgb;
-      const cD = sceneColorTex.sample(uvNode.add(vec2(invVp.x.mul(-0.10), invVp.y.mul(-0.28)))).rgb;
-      const baseColor = cA.add(cB).add(cC).add(cD).mul(0.25);
+      const baseColor = sceneColorTex.sample(uvNode).rgb;
       const depth = sceneDepthTex.sample(uvNode).r;
 
       // Sky mask (sky / background leaves depth == 1.0) & smooth distance fade so distant mountains stay pristine
@@ -442,10 +436,11 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const jitter = interleavedGradientNoise(screenCoordinate);
 
       let contactOcc = float(0.0);
-      const maxRayLen = clamp(distM.mul(0.044), float(0.26), float(0.96));
+      let contactSum = float(0.0);
+      const maxRayLen = clamp(distM.mul(0.036), float(0.22), float(0.78));
       for (let s = 1; s <= 6; s++) {
-        const uStep = float(s - 0.5).add(jitter.mul(0.60)).div(float(6.0));
-        const rayT = uStep.mul(uStep).mul(0.70).add(uStep.mul(0.30)).mul(maxRayLen);
+        const uStep = float(s - 0.5).add(jitter.mul(0.45)).div(float(6.0));
+        const rayT = uStep.mul(uStep).mul(0.65).add(uStep.mul(0.35)).mul(maxRayLen);
         const sx = viewX0.add(sunViewX.mul(rayT));
         const sy = viewY0.add(sunViewY.mul(rayT));
         const sz = distM.add(sunViewZ.mul(rayT));
@@ -455,23 +450,25 @@ export function createAthensPostProcessing(renderer, scene, camera) {
         const inBounds = su.greaterThan(0.002).and(su.lessThan(0.998)).and(sv.greaterThan(0.002)).and(sv.lessThan(0.998)).and(sz.greaterThan(0.30));
         const sampleD = perspectiveDepthToViewZ(sceneDepthTex.sample(vec2(clamp(su, 0.0, 1.0), clamp(sv, 0.0, 1.0))).r, cameraNear, cameraFar).negate();
         const delta = sz.sub(sampleD);
-        // Tight millimeter bias near camera + finite thickness + soft distance feather along the ray
-        const minBias = max(float(0.015), distM.mul(0.0020));
-        const maxThick = max(float(0.28), distM.mul(0.018));
-        const hit = smoothstep(minBias, minBias.mul(2.1), delta)
-          .mul(float(1.0).sub(smoothstep(maxThick.mul(0.50), maxThick, delta)))
-          .mul(float(1.0).sub(uStep.mul(0.30)))
+        // Generous depth bias + smooth thickness falloff eliminates IGN cornice/moulding stipple in crop_10/12/14!
+        const minBias = max(float(0.036), distM.mul(0.0042));
+        const maxThick = max(float(0.32), distM.mul(0.020));
+        const hit = smoothstep(minBias, minBias.mul(2.6), delta)
+          .mul(float(1.0).sub(smoothstep(maxThick.mul(0.45), maxThick, delta)))
+          .mul(float(1.0).sub(uStep.mul(0.35)))
           .mul(inBounds.select(float(1.0), float(0.0)));
         contactOcc = max(contactOcc, hit);
+        contactSum = contactSum.add(hit);
       }
-      // Luminance-aware near-field SSCS: deeper crisp millimeter grounding under cart wheels, chickens, statue bases & sandals (`0..18m`)!
+      // Smooth blended occlusion (average + soft peak) eliminates 1px IGN checkerboard fringes under temple cornices & steps!
+      const smoothContactOcc = clamp(contactSum.mul(0.28).add(contactOcc.mul(0.42)), 0.0, 1.0);
       const nearContactDeep = mix(
-        float(0.28),
-        mix(float(0.18), float(0.13), POST_UNIFORMS.exteriorGiStrength),
+        float(0.48),
+        mix(float(0.38), float(0.34), POST_UNIFORMS.exteriorGiStrength),
         float(1.0).sub(smoothstep(float(3.0), float(18.0), distM))
       );
-      const sscsLitBoost = mix(float(0.72), float(0.96), smoothstep(0.10, 0.80, sceneLum));
-      const sscsFactor = mix(float(1.0), nearContactDeep, contactOcc.mul(sscsFade).mul(sscsLitBoost));
+      const sscsLitBoost = mix(float(0.68), float(0.92), smoothstep(0.12, 0.80, sceneLum));
+      const sscsFactor = mix(float(1.0), nearContactDeep, smoothContactOcc.mul(sscsFade).mul(sscsLitBoost));
 
       // Reconstruct world-space pixel position + smooth view-depth surface normal (sign-invariant outward facing!)
       const rayDist = distM.div(max(dot(rayDir, POST_UNIFORMS.camForward), float(0.15)));
@@ -544,26 +541,29 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const cW3 = sin(qx.mul(0.0195).sub(qz.mul(0.0165)).add(4.3));
       const cloudVal = cW1.mul(0.48).add(cW2.mul(0.34)).add(cW3.mul(0.18));
       const cloudCovBase = smoothstep(float(0.10), float(0.52), cloudVal);
-      // Soft sunlit opening over `07` foreground Sanctuary plaza, Theatre bowl & Odeion front (`116, 146`)
-      // AND over `12` foreground Kerameikos tomb periboloi, vineyard, dusty footpaths & Dipylon/Themistoclean Wall (`-630, -755`)
-      // so dramatic `16.1h` golden afternoon sunlight rakes across `12`'s foreground while preserving dramatic cloud shadows
-      // across the mid-city & distant Attica mountains (and leaving `01`–`11` 100% bit-identical)!
+      // Keep hero focal points (Acropolis/Parthenon, South Slope Theatre, Kerameikos, Tripods, Olympieion) cleanly sunlit,
+      // and gently attenuate cloud-shadow contrast at high aerial altitudes (`24` V7 y=480m) so ZERO murky dark smudges
+      // sit across Golden Age Athens while keeping subtle sunlit cumulus drama across distant hillsides!
       const v6PlazaOpen = smoothstep(float(74.0), float(136.0), length(vec2(pixWorld.x.sub(116.0).div(1.15), pixWorld.z.sub(146.0).div(0.85))));
       const kerameikosSunlit = smoothstep(float(165.0), float(290.0), length(vec2(pixWorld.x.add(630.0).div(1.25), pixWorld.z.add(755.0).div(1.0))));
-      const cloudCov = cloudCovBase.mul(v6PlazaOpen).mul(kerameikosSunlit);
+      const acropolisSunlit = smoothstep(float(190.0), float(340.0), length(vec2(pixWorld.x.add(25.0).div(1.35), pixWorld.z.div(1.0))));
+      const olympieionSunlit = smoothstep(float(160.0), float(310.0), length(vec2(pixWorld.x.sub(440.0), pixWorld.z.sub(220.0))));
+      const cloudCov = cloudCovBase.mul(v6PlazaOpen).mul(kerameikosSunlit).mul(acropolisSunlit).mul(olympieionSunlit);
       // Keep `01`/`02` Street of the Tripods hero area (`224, 48`) 100% sunlit!
       const streetSunlit = smoothstep(float(38.0), float(74.0), length(vec2(pixWorld.x.sub(224.0), pixWorld.z.sub(48.0))));
-      // Protect already-dark cast shadows from double-darkening while attenuating sunlit city/slopes cleanly!
+      const aerialCloudCalm = float(1.0).sub(smoothstep(float(175.0), float(380.0), POST_UNIFORMS.camPos.y).mul(0.78));
+      // Protect already-dark cast shadows from double-darkening while softly sculpting sunlit slopes!
       const cloudLitGate = smoothstep(float(0.05), float(0.26), sceneLum);
       const cloudShadowAmt = cloudCov
         .mul(streetSunlit)
+        .mul(aerialCloudCalm)
         .mul(cloudLitGate)
         .mul(isGeo)
         .mul(SKY_UNIFORMS.dayFactor)
         .mul(POST_UNIFORMS.cloudShadowStrength);
-      // Stage A (pre-haze, pre-AgX): attenuate direct sunlit HDR + scale down sunlit haze in-scatter inside cloud shadows!
-      hdr = hdr.mul(mix(vec3(1.0), vec3(0.42, 0.49, 0.62), cloudShadowAmt));
-      const cloudHazeAtten = float(1.0).sub(cloudShadowAmt.mul(0.55));
+      // Stage A (pre-haze, pre-AgX): gentle passing-cumulus shade (NEVER dark brown smudge stains!)
+      hdr = hdr.mul(mix(vec3(1.0), vec3(0.68, 0.74, 0.84), cloudShadowAmt));
+      const cloudHazeAtten = float(1.0).sub(cloudShadowAmt.mul(0.32));
 
       // Stage 1 Sky Zenith Lift & Gentle Desaturation (pre-AgX):
       // Keeps skies CLEAN luminous pale-cerulean Mediterranean blue (NEVER overcast slate-grey AND never deep navy in `08`!)
@@ -594,73 +594,70 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const upperRidgeFactor = float(1.0).sub(altValleyMist);
       const horizonViewMask = smoothstep(float(-0.34), float(0.08), rayDir.y);
 
-      // R43 Layer A0: Subtle Warm Mediterranean Near-Mid Aerial Perspective (`62m -> 340m`, strictly exterior `exteriorGiStrength`!):
-      // Gently separates the Parthenon behind Athena Promachos (`10`), the Acropolis behind Dipylon (`12`), and cliff/stoa
-      // depth planes (`08`/`11`) with warm sun-kissed Aegean air while keeping foregrounds `< 62m` & all interiors 100% untouched!
+      // R46 Layer A0: Whisper-subtle crisp Aegean air separation (`120m -> 480m`, zero milky washout in 21/22!)
       const nearAirCol = mix(
-        vec3(0.68, 0.72, 0.78),
-        vec3(0.88, 0.80, 0.66),
-        clamp(float(0.56).add(sunAzim.mul(0.28)).add(altValleyMist.mul(0.18)), 0.0, 0.92)
+        vec3(0.52, 0.68, 0.88),
+        vec3(0.86, 0.80, 0.68),
+        clamp(float(0.28).add(sunAzim.mul(0.32)).add(altValleyMist.mul(0.16)), 0.0, 0.72)
       );
-      const nearAirT = smoothstep(62.0, 340.0, distM)
-        .mul(float(0.135))
+      const nearAirT = smoothstep(120.0, 480.0, distM)
+        .mul(float(0.048))
         .mul(isGeo)
         .mul(SKY_UNIFORMS.dayFactor)
         .mul(POST_UNIFORMS.exteriorGiStrength)
         .mul(cloudHazeAtten);
-      hdr = mix(hdr, nearAirCol.mul(cloudHazeAtten), clamp(nearAirT, 0.0, 0.14));
+      hdr = mix(hdr, nearAirCol.mul(cloudHazeAtten), clamp(nearAirT, 0.0, 0.055));
 
-      // Layer A: Stratified Midground Basin & Valley-Floor Mist (`200m -> 2200m`, keeps `01`-`08` `<180m` razor-crisp!)
-      const midCoolBase = vec3(0.46, 0.59, 0.76);
-      const midWarmMist = mix(POST_UNIFORMS.aerialGoldColor, SKY_UNIFORMS.sunColor.mul(vec3(1.12, 0.94, 0.68)), float(0.52));
+      // Layer A: Crisp Mediterranean Azure-Clear Midground Perspective (`420m -> 2800m`, keeps 200-900m city & Acropolis razor-crisp in 21/22!)
+      const midCoolBase = vec3(0.34, 0.56, 0.84);
+      const midWarmMist = mix(POST_UNIFORMS.aerialGoldColor, SKY_UNIFORMS.sunColor.mul(vec3(1.08, 0.92, 0.70)), float(0.44));
       const midHazeCol = mix(
-        mix(midCoolBase, POST_UNIFORMS.aerialColor, float(0.45)),
+        mix(midCoolBase, POST_UNIFORMS.aerialColor, float(0.42)),
         midWarmMist,
-        clamp(altValleyMist.mul(0.58).add(sunAzim.mul(0.32)).add(mieBroad.mul(0.28)), 0.0, 0.88)
+        clamp(altValleyMist.mul(0.30).add(sunAzim.mul(0.28)).add(mieBroad.mul(0.24)), 0.0, 0.62)
       );
-      const midHazeT = smoothstep(200.0, 2100.0, distM)
+      const midHazeT = smoothstep(420.0, 2800.0, distM)
         .mul(POST_UNIFORMS.midHazeStrength)
-        .mul(mix(float(0.58), float(1.22), altValleyMist))
+        .mul(mix(float(0.60), float(1.10), altValleyMist))
         .mul(horizonViewMask)
         .mul(isGeo)
         .mul(SKY_UNIFORMS.dayFactor)
         .mul(cloudHazeAtten);
       const hdrMidLum = luminance(max(hdr, vec3(0.0)));
-      hdr = mix(hdr, vec3(hdrMidLum), clamp(midHazeT.mul(0.72), 0.0, 0.28));
-      hdr = mix(hdr, midHazeCol.mul(cloudHazeAtten), clamp(midHazeT, 0.0, 0.34));
+      hdr = mix(hdr, vec3(hdrMidLum), clamp(midHazeT.mul(0.42), 0.0, 0.14));
+      hdr = mix(hdr, midHazeCol.mul(cloudHazeAtten), clamp(midHazeT, 0.0, 0.18));
 
-      // Layer B: Multi-Range Cool-Ridge / Warm-Valley Far Mountain Depth Layering (`700m -> 10.5km` in `12`/`07`/`10`!)
-      // Upper mountain crests shift toward deeper cool Aegean slate-indigo while sun-side valleys glow warm amber-gold!
-      const farCoolRidge = vec3(0.36, 0.50, 0.72);
-      const farWarmValley = mix(POST_UNIFORMS.aerialGoldColor.mul(0.92), SKY_UNIFORMS.sunColor.mul(vec3(1.10, 0.90, 0.64)), sunAzim.mul(0.65).add(0.20));
+      // Layer B: Rich Azure-Blue Far Mountain Atmospheric Scatter (`950m -> 12.5km` in `21`/`22`/`23`/`24`!)
+      // Crisp Aegean Rayleigh blue-cobalt on far Hymettus/Penteli/Parnitha peaks instead of chalky gray-beige soup!
+      const farCoolRidge = vec3(0.26, 0.48, 0.78);
+      const farWarmValley = mix(vec3(0.52, 0.66, 0.84), POST_UNIFORMS.aerialGoldColor.mul(0.90), sunAzim.mul(0.55).add(0.15));
       const farLayerCol = mix(
         farCoolRidge,
         farWarmValley,
-        clamp(altValleyMist.mul(0.76).add(sunAzim.mul(0.28).mul(float(1.0).sub(upperRidgeFactor.mul(0.45)))), 0.0, 0.90)
+        clamp(altValleyMist.mul(0.52).add(sunAzim.mul(0.24).mul(float(1.0).sub(upperRidgeFactor.mul(0.55)))), 0.0, 0.68)
       );
-      const aerialT = smoothstep(680.0, 10400.0, distM)
+      const aerialT = smoothstep(950.0, 12500.0, distM)
         .mul(POST_UNIFORMS.aerialStrength)
-        .mul(mix(float(0.78), float(1.18), altValleyMist))
+        .mul(mix(float(0.80), float(1.12), altValleyMist))
         .mul(isGeo);
       const hdrFarLum = luminance(max(hdr, vec3(0.0)));
-      hdr = mix(hdr, vec3(hdrFarLum), clamp(aerialT.mul(0.68), 0.0, 0.32));
-      hdr = mix(hdr, farLayerCol.mul(mix(float(1.0), cloudHazeAtten, float(0.68))), clamp(aerialT, 0.0, 0.48));
+      hdr = mix(hdr, vec3(hdrFarLum), clamp(aerialT.mul(0.42), 0.0, 0.20));
+      hdr = mix(hdr, farLayerCol.mul(mix(float(1.0), cloudHazeAtten, float(0.55))), clamp(aerialT, 0.0, 0.42));
 
-      // Layer C: Sun-Direction Mie Forward-Scatter Bloom strictly on distant hills/horizon geometry (`isGeo`, >= 180m!)
-      // Preserves exact sky colour & `12` cloud shadows while giving distant sun-side ridges a luminous golden bloom!
-      const horizonBand = exp(abs(rayDir.y).mul(-5.2));
-      const farGeoDepth = smoothstep(180.0, 1500.0, distM).mul(isGeo);
-      const skyOrigScatter = mieBroad.mul(0.30).add(mieShaft.mul(0.72)).mul(float(0.24)).mul(isSky);
-      const geoMieGlow = miePhase.mul(0.36)
-        .add(mieBroad.mul(0.34))
-        .add(mieShaft.mul(0.68))
-        .add(horizonBand.mul(float(0.22).add(sunAzim.mul(0.58))).mul(mix(float(0.55), float(1.15), altValleyMist)))
+      // Layer C: Restrained Sun-Direction Mie Forward-Scatter strictly on FAR mountain ridges (`>= 650m` so 21/22 stay razor-crisp!)
+      const horizonBand = exp(abs(rayDir.y).mul(-5.8));
+      const farGeoDepth = smoothstep(650.0, 3200.0, distM).mul(isGeo);
+      const skyOrigScatter = mieBroad.mul(0.28).add(mieShaft.mul(0.68)).mul(float(0.22)).mul(isSky);
+      const geoMieGlow = miePhase.mul(0.28)
+        .add(mieBroad.mul(0.26))
+        .add(mieShaft.mul(0.54))
+        .add(horizonBand.mul(float(0.14).add(sunAzim.mul(0.42))).mul(mix(float(0.55), float(1.05), altValleyMist)))
         .mul(farGeoDepth);
       const shaftIntensity = skyOrigScatter.add(geoMieGlow)
         .mul(POST_UNIFORMS.sunScatterStrength)
         .mul(SKY_UNIFORMS.dayFactor)
         .mul(cloudHazeAtten);
-      hdr = hdr.add(SKY_UNIFORMS.sunColor.mul(vec3(1.22, 0.93, 0.56)).mul(shaftIntensity));
+      hdr = hdr.add(SKY_UNIFORMS.sunColor.mul(vec3(1.18, 0.92, 0.60)).mul(shaftIntensity));
 
       // Subtle optical lens vignette in scene-linear space
       const vigDist = length(vec2(q.x.mul(aspect), q.y));
@@ -744,9 +741,8 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const lSkyOut = luminance(o);
       o = mix(o, vec3(lSkyOut), skyStage2Factor);
 
-      // Stage B Post-AgX Cloud-Shadow Depth Multiplier (guarantees unmistakable 22-30% final-image luminance drop
-      // inside exterior cloud-shadow patches w/ cool Aegean skylight shadow residual; strictly 0 on sky & interiors!)
-      o = o.mul(mix(vec3(1.0), vec3(0.71, 0.75, 0.82), cloudPost));
+      // Stage B Post-AgX Cloud-Shadow Depth Multiplier (subtle crisp Mediterranean passing-cloud shade, ZERO dark brown mud stains!)
+      o = o.mul(mix(vec3(1.0), vec3(0.86, 0.89, 0.94), cloudPost));
 
       // Interleaved-gradient 8-bit dither to prevent sky gradient banding
       const dither = interleavedGradientNoise(screenCoordinate).sub(0.5).div(255.0);

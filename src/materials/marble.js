@@ -960,14 +960,14 @@ export function marbleMaterial(o = {}) {
     const blob12 = fastWave3D(wp.mul(0.16).add(vec3(13.7, 5.2, 3.1))).mul(0.50).add(nMid.mul(0.50));
     const broadBlob = smoothstep(0.16, 0.84, blob30.mul(0.58).add(blob12.mul(0.42)));
 
-    // R41/R44 `[08/07]` Sub-Metre Angular Rock Fracture Network & Faceted Block Relief (pure 3D Simplex — ZERO straight lines!):
-    // Matches terrain cliff shader identically (`175..360m`) so Acropolis outcrops & shadow chutes stay richly fractured!
-    const fracFade08 = float(1.0).sub(smoothstep(float(175.0), float(360.0), dist)).mul(cliffMacroFade);
+    // R46 `[19/18]` Sub-Metre Angular Rock Fracture Network strictly on steep cliff faces (ZERO UV swirl on rolled-over cliff rim!)
+    const steepKarstMask = smoothstep(float(0.24), float(0.46), float(1.0).sub(upMask));
+    const fracFade08 = float(1.0).sub(smoothstep(float(175.0), float(360.0), dist)).mul(cliffMacroFade).mul(steepKarstMask);
     const fracWarp = vec3(
       mx_noise_float(wp.mul(0.24).add(vec3(3.1, 7.4, 1.9))),
       mx_noise_float(wp.mul(0.24).add(vec3(11.7, 2.3, 8.6))),
       mx_noise_float(wp.mul(0.24).add(vec3(6.3, 14.1, 4.2)))
-    ).mul(1.35);
+    ).mul(0.58);
     const wpFrac = wp.add(fracWarp);
     const fracFieldA = mx_noise_float(wpFrac.mul(vec3(0.54, 0.36, 0.54)).add(vec3(2.9, 5.1, 13.7)));
     const fracFieldB = mx_noise_float(wpFrac.mul(vec3(0.32, 0.96, 0.32)).add(vec3(19.3, 4.2, 7.8)));
@@ -1226,23 +1226,26 @@ export function marbleMaterial(o = {}) {
       const underPlasterCol = mix(col.mul(vec3(0.48, 0.42, 0.34)), color(0x755e44), float(0.32));
       col = mix(col, underPlasterCol, clamp(cornerWear.mul(0.86).mul(houseWearScale), 0.0, 0.88));
 
-      // Gentle hand-trowel plaster undulation normals (broad 0.55..1.4m limewash trowel waves + clay_plaster micro-texture)
+      // Subtle hand-brushed limewash stroke grain + broad trowel undulation normals (kills sterile flat stucco!)
+      const brushStroke = fastWave3D(vec3(wallHoriz.mul(7.4).add(housePhase), wp.y.mul(2.2), wp.z.mul(7.4)));
       const trowelWaveX = fastWave3D(vec3(wallHoriz.mul(1.35).add(nMacro.mul(1.2)).add(housePhase), wp.y.mul(1.15), wp.z.mul(1.35))).sub(0.5);
       const trowelWaveY = fastWave3D(vec3(wallHoriz.mul(1.85).add(5.3).add(housePhase), wp.y.mul(1.55).add(2.1), wp.z.mul(1.85))).sub(0.5);
-      const trowelNormalW = wallTanW.mul(trowelWaveX.mul(0.40)).add(vec3(float(0.0), trowelWaveY.mul(0.32), float(0.0))).mul(vertMask);
+      const trowelNormalW = wallTanW.mul(trowelWaveX.mul(0.46)).add(vec3(float(0.0), trowelWaveY.mul(0.36), float(0.0))).mul(vertMask);
+      col = col.mul(float(0.96).add(brushStroke.mul(0.08)));
 
       const pbrRough = triLime.rough;
       const pbrAo = triLime.ao;
-      col = col.mul(mix(float(0.85), float(1.03), pbrAo));
+      col = col.mul(mix(float(0.84), float(1.04), pbrAo));
       col = col.mul(float(1.0).sub(cav.mul(0.34)));
 
       roughNode = clamp(
-        mix(float(baseRough), pbrRough.mul(0.34).add(0.60), float(0.65))
-          .sub(mottle13m.mul(0.06))
-          .add(risingDamp.mul(0.10))
+        mix(float(baseRough), pbrRough.mul(0.36).add(0.56), float(0.68))
+          .sub(mottle13m.mul(0.08))
+          .add(brushStroke.sub(0.5).mul(0.10))
+          .add(risingDamp.mul(0.12))
           .add(rainTail.mul(0.10))
           .add(cornerWear.mul(0.08)),
-        0.74,
+        0.70,
         0.98
       );
       aoFactor = clamp(aoFactor.mul(mix(float(0.76), float(1.0), pbrAo)), 0.34, 1.0);
@@ -1702,25 +1705,27 @@ export function marbleMaterial(o = {}) {
     const pbrAo = triStone.ao;
     const detailWeight = isPoros ? 0.86 : (v.pigment ? 0.54 : (isFineMarble ? 0.78 : 0.80));
 
-    // Restrained ±4% per-block tone jitter on fine marble (carved stone identity comes from unique per-block marble
-    // veining, crystal pitting & mineral foliation rather than flat tile color-blocks!)
-    const fineBlockSpan = isFineMarble ? float(0.085) : (isPoros ? float(0.22) : float(0.16));
+    // Enhanced ±6.5% block-to-block quarry tonal variance on Pentelic/Parian marble + crisp micro-pitting & joint contrast!
+    const fineBlockSpan = isFineMarble ? float(0.13) : (isPoros ? float(0.24) : float(0.18));
     const blockVar = masonry.blockId.sub(0.5).mul(fineBlockSpan);
     const stoneHueShift = mix(
-      isPoros ? vec3(0.94, 0.98, 1.03) : vec3(0.976, 0.992, 1.012),
-      isPoros ? vec3(1.06, 0.99, 0.92) : vec3(1.024, 0.996, 0.972),
+      isPoros ? vec3(0.93, 0.98, 1.04) : vec3(0.968, 0.990, 1.016),
+      isPoros ? vec3(1.07, 0.99, 0.91) : vec3(1.036, 0.995, 0.958),
       masonry.blockId
     );
     // Broad multi-scale geological mottling clouds breaking any uniform stone run
     const geoMottle = nMacro.mul(0.50).add(nMid.mul(0.32)).add(fastWave3D(wp.mul(0.22).add(vec3(3.1, 7.4, 5.2))).mul(0.18));
     col = baseCol.mul(stoneHueShift).mul(mix(vec3(1.0), texDetail, float(detailWeight)));
-    col = col.mul(float(0.87).add(geoMottle.mul(0.24)).add(blockVar));
+    col = col.mul(float(0.86).add(geoMottle.mul(0.25)).add(blockVar));
     if (isFineMarble && !v.pigment) {
-      // Per-block Pentelic mineral foliation veins & subtle carved chisel micro-pitting (stops cleanly at block seams!)
-      const mineralVein = smoothstep(float(0.62), float(0.86), fastWave3D(stoneSamplePos.mul(vec3(2.4, 5.2, 2.4))));
-      const stonePitting = float(1.0).sub(smoothstep(float(0.36), float(0.72), pbrAo));
-      col = mix(col, col.mul(vec3(0.88, 0.84, 0.77)), mineralVein.mul(0.36));
-      col = mix(col, col.mul(vec3(0.78, 0.74, 0.68)), stonePitting.mul(0.34));
+      // Per-block Pentelic mineral foliation veins, crystalline honey-gold ferric patina & crisp micro-pitting!
+      const mineralVein = smoothstep(float(0.60), float(0.85), fastWave3D(stoneSamplePos.mul(vec3(2.4, 5.2, 2.4))));
+      const stonePitting = float(1.0).sub(smoothstep(float(0.34), float(0.74), pbrAo));
+      const shelteredUnder = clamp(nW.y.negate().mul(0.68).add(float(1.0).sub(smoothstep(float(-0.15), float(0.45), dot(nW, sunDir))).mul(0.42)), 0.0, 1.0);
+      col = mix(col, col.mul(vec3(0.87, 0.83, 0.76)), mineralVein.mul(0.40));
+      col = mix(col, col.mul(vec3(0.74, 0.70, 0.64)), stonePitting.mul(0.42));
+      // Warm crystalline honey-gold ferric oxidation in sheltered undersides & recessed entablatures
+      col = mix(col, col.mul(vec3(1.06, 0.93, 0.74)), shelteredUnder.mul(geoMottle.mul(0.55).add(0.45)).mul(0.34));
     }
 
     // Soft dark rainwater streaks under cornice & podium moulding + drafted margin on fine Pentelic/Parian walls (`09`!)
@@ -1881,8 +1886,8 @@ export function marbleMaterial(o = {}) {
     if (!isFineMarble) {
       col = mix(col, col.mul(1.05), edge.mul(0.38));
     }
-    const mortarTint = isFineMarble ? col.mul(vec3(0.54, 0.50, 0.44)) : mix(col.mul(vec3(0.72, 0.68, 0.61)), color(0x8c806c), float(0.32));
-    col = mix(col, mortarTint, masonry.seam.mul(isFineMarble ? 0.66 : 0.60));
+    const mortarTint = isFineMarble ? col.mul(vec3(0.48, 0.44, 0.38)) : mix(col.mul(vec3(0.66, 0.62, 0.54)), color(0x887a64), float(0.38));
+    col = mix(col, mortarTint, masonry.seam.mul(isFineMarble ? 0.74 : 0.68));
 
     // Vibrant Classical Polychromy: rich jewel-like mineral tempera over real marble micro-grain
     if (v.pigment) {
@@ -1965,8 +1970,10 @@ export function marbleMaterial(o = {}) {
       // Dusty earth grime tucked into outer step corners against jambs & cheek walls!
       col = mix(col, mix(col.mul(vec3(0.46, 0.41, 0.34)), color(0x756752), float(0.32)), stepCornerGrime.mul(0.88));
     }
+    const microRoughBreakup = float(1.0).sub(smoothstep(float(0.30), float(0.78), pbrAo)).mul(0.14);
     roughNode = clamp(
-      mix(float(baseRough), pbrRough, float(isPoros ? 0.66 : 0.48))
+      mix(float(baseRough), pbrRough, float(isPoros ? 0.72 : 0.56))
+        .add(microRoughBreakup)
         .sub(stepWear)
         .sub(treadPolish.mul(0.22))
         .sub(drumPolish.mul(0.18))
@@ -1976,7 +1983,7 @@ export function marbleMaterial(o = {}) {
         .add(stepCornerGrime.mul(0.32))
         .sub(isFineMarble ? float(0.0) : edge.mul(0.16))
         .add(cavEff.mul(0.24))
-        .add(masonry.seam.mul(0.48))
+        .add(masonry.seam.mul(0.50))
         .add(fineWallCurv.mul(0.28)),
       isFineMarble ? 0.14 : 0.18,
       0.98
@@ -2153,10 +2160,10 @@ export function marbleMaterial(o = {}) {
       normalize(vec3(sunDir.x, float(0.0), sunDir.z).add(vec3(1e-4, 0.0, 0.0)))
     );
     const groundSunVis = mix(float(0.68), float(1.0), smoothstep(float(-0.85), float(0.30), horizSunDot));
-    const bounceGain = isArchStone ? 0.28 : (v.mode === 'plaster' ? 0.24 : 0.17);
-    const plazaWarmBounce = col.mul(vec3(1.44, 1.08, 0.60))
+    const bounceGain = isArchStone ? 0.32 : (v.mode === 'plaster' ? 0.34 : 0.20);
+    const plazaWarmBounce = col.mul(vec3(1.46, 1.12, 0.66))
       .mul(groundProx.mul(groundSunVis).mul(bounceGain).mul(vertMask))
-      .mul(inShadowSide.mul(0.84).add(0.16));
+      .mul(inShadowSide.mul(0.86).add(0.14));
     // Subtle cool upper-sky gradient strictly high up (>3.8m) on fine stone temples only
     const upperCoolGrad = isArchStone && v.mode !== 'poros'
       ? smoothstep(float(3.80), float(8.20), hLocal)

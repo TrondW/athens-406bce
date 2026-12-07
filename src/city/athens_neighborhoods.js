@@ -32,7 +32,9 @@ const V6_MONUMENT_EXCLUSIONS = [
   { x: -540, z: -310, r: 24 }, // Pnyx / Hill of the Nymphs Golden Tholos
   { x: 285,  z: 55,   r: 24 }, // Kydathenaion Golden Rotunda
   { x: -652, z: -708, r: 24 }, // Kerameikos Sacred Rotunda (raised V9 terrace)
-  { x: 340,  z: 265,  r: 24 }, // Ilissos Golden Rotunda
+  { x: 340,  z: 265,  r: 26 }, // Ilissos Golden Rotunda
+  { x: 315,  z: 238,  r: 22 }, // Ilissos Rotunda & Aqueduct camera sightline clearing (Shot 12)
+  { x: -639, z: -7,   r: 64 }, // Pnyx Assembly (V5) democratic auditorium & sightline protection
   { x: -596, z: -844, r: 34 }, // Academy Peristyle Gymnasium (18m NW of wall)
   { x: -355, z: -408, r: 22 }, // Agora SW Nymphaeum
   { x: 66,   z: 160,  r: 20 }, // Sanctuary of Dionysus Reflecting Court
@@ -170,6 +172,15 @@ function addDetailedGableRoof(walls, roofs, wood, { w, len, ridgeH, x, y, z, rot
     [-ex, yEave + thick, -ez], [-ex, yEave + thick, ez], [0, yRidge + thick, ez], [0, yRidge + thick, -ez],
     [0, 0], [fullLen, 0], [fullLen, slopeLen], [0, slopeLen],
   ));
+  // Solid underside soffit planes (outward normal downward) so overhanging roofs NEVER backface-cull from eye level!
+  rParts.push(quadGeo(
+    [ex, yEave, -ez], [ex, yEave, ez], [0, yRidge, ez], [0, yRidge, -ez],
+    [0, 0], [fullLen, 0], [fullLen, slopeLen], [0, slopeLen],
+  ));
+  rParts.push(quadGeo(
+    [-ex, yEave, ez], [-ex, yEave, -ez], [0, yRidge, -ez], [0, yRidge, ez],
+    [0, 0], [fullLen, 0], [fullLen, slopeLen], [0, slopeLen],
+  ));
   // Eave fascia edges (+X outward and -X outward)
   rParts.push(quadGeo(
     [ex, yEave, ez], [ex, yEave, -ez], [ex, yEave + thick, -ez], [ex, yEave + thick, ez],
@@ -179,8 +190,27 @@ function addDetailedGableRoof(walls, roofs, wood, { w, len, ridgeH, x, y, z, rot
     [-ex, yEave, -ez], [-ex, yEave, ez], [-ex, yEave + thick, ez], [-ex, yEave + thick, -ez],
     [0, 0], [fullLen, 0], [fullLen, 0.15], [0, 0.15],
   ));
-  // Bold stepped 3D terracotta ridge cap (kalypteres) along apex
-  rParts.push(boxGeo(0.40, 0.20, fullLen + 0.14, 0, yRidge + thick + 0.08, 0));
+  // Gable rake end fascia thickness caps (+Z and -Z) sealing the roof slab cleanly from side views
+  rParts.push(quadGeo(
+    [ex, yEave, ez], [0, yRidge, ez], [0, yRidge + thick, ez], [ex, yEave + thick, ez],
+    [0, 0], [slopeLen, 0], [slopeLen, 0.15], [0, 0.15],
+  ));
+  rParts.push(quadGeo(
+    [0, yRidge, ez], [-ex, yEave, ez], [-ex, yEave + thick, ez], [0, yRidge + thick, ez],
+    [0, 0], [slopeLen, 0], [slopeLen, 0.15], [0, 0.15],
+  ));
+  rParts.push(quadGeo(
+    [0, yRidge, -ez], [ex, yEave, -ez], [ex, yEave + thick, -ez], [0, yRidge + thick, -ez],
+    [0, 0], [slopeLen, 0], [slopeLen, 0.15], [0, 0.15],
+  ));
+  rParts.push(quadGeo(
+    [-ex, yEave, -ez], [0, yRidge, -ez], [0, yRidge + thick, -ez], [-ex, yEave + thick, -ez],
+    [0, 0], [slopeLen, 0], [slopeLen, 0.15], [0, 0.15],
+  ));
+  // Bold stepped 3D terracotta ridge cap (kalypteres) + overhanging eave drip lip along apex
+  rParts.push(boxGeo(0.42, 0.22, fullLen + 0.16, 0, yRidge + thick + 0.08, 0));
+  rParts.push(boxGeo(0.18, 0.10, fullLen + 0.08, ex - 0.06, yEave + thick + 0.04, 0));
+  rParts.push(boxGeo(0.18, 0.10, fullLen + 0.08, -(ex - 0.06), yEave + thick + 0.04, 0));
 
   const mergedRoof = mergeGeometries(rParts, false);
   roofs.push(placeGeo(mergedRoof, x, y, z, rotY));
@@ -192,18 +222,25 @@ function addDetailedGableRoof(walls, roofs, wood, { w, len, ridgeH, x, y, z, rot
   ];
   walls.push(placeGeo(mergeGeometries(gParts, false), x, y, z, rotY));
 
-  // Richer weathered cedar eave purlins + projecting spaced rafter tails beneath overhanging eaves!
+  // Richer weathered cedar eave purlins, gable bargeboards, ridge-beam corbels & projecting spaced rafter tails!
   const wParts = [
     boxGeo(0.16, 0.16, fullLen - 0.08, hw + overhang * 0.45, yEave - 0.06, 0),
     boxGeo(0.16, 0.16, fullLen - 0.08, -(hw + overhang * 0.45), yEave - 0.06, 0),
+    // Projecting timber ridge-beam corbel ends (`epistylion`) at both gable peaks
+    boxGeo(0.18, 0.20, fullLen + 0.18, 0, yRidge - 0.04, 0),
+    // Gable rake bargeboards framing +Z and -Z triangular gables
+    beamBetween([ex, yEave + 0.04, ez - 0.04], [0, yRidge + 0.06, ez - 0.04], 0.12, 0.16),
+    beamBetween([-ex, yEave + 0.04, ez - 0.04], [0, yRidge + 0.06, ez - 0.04], 0.12, 0.16),
+    beamBetween([ex, yEave + 0.04, -ez + 0.04], [0, yRidge + 0.06, -ez + 0.04], 0.12, 0.16),
+    beamBetween([-ex, yEave + 0.04, -ez + 0.04], [0, yRidge + 0.06, -ez + 0.04], 0.12, 0.16),
   ];
-  const nRafters = Math.max(3, Math.min(5, Math.round(len / 2.2)));
-  const rafterLen = overhang + 0.34;
+  const nRafters = Math.max(4, Math.min(6, Math.round(len / 1.85)));
+  const rafterLen = overhang + 0.36;
   for (let ri = 0; ri < nRafters; ri++) {
-    const rz = -hl + 0.42 + (ri / Math.max(1, nRafters - 1)) * Math.max(0.2, len - 0.84);
+    const rz = -hl + 0.38 + (ri / Math.max(1, nRafters - 1)) * Math.max(0.2, len - 0.76);
     wParts.push(
-      boxGeo(rafterLen, 0.13, 0.11, hw + overhang * 0.48, yEave - 0.11, rz),
-      boxGeo(rafterLen, 0.13, 0.11, -(hw + overhang * 0.48), yEave - 0.11, rz),
+      boxGeo(rafterLen, 0.14, 0.12, hw + overhang * 0.50, yEave - 0.11, rz),
+      boxGeo(rafterLen, 0.14, 0.12, -(hw + overhang * 0.50), yEave - 0.11, rz),
     );
   }
   wood.push(placeGeo(mergeGeometries(wParts, false), x, y, z, rotY));
@@ -250,18 +287,35 @@ function addDetailedHipRoof(roofs, wood, { w, len, ridgeH, x, y, z, rotY = 0, ov
     [ex, yEave + thick, -ez], [-ex, yEave + thick, -ez], [0, yRidge + thick, -ridgeHalf],
     [0, 0], [fullW, 0], [hw + overhang, endSlopeLen],
   ));
-  // Bold 3D terracotta ridge cap beam (kalypteres)
-  rParts.push(boxGeo(0.40, 0.20, ridgeLen + 0.22, 0, yRidge + thick + 0.08, 0));
+  // Bold 3D terracotta ridge cap beam + 4 diagonal Corinthian hip-ridge ribs (kalypteres)!
+  rParts.push(boxGeo(0.42, 0.22, ridgeLen + 0.24, 0, yRidge + thick + 0.08, 0));
+  rParts.push(
+    beamBetween([ex, yEave + thick + 0.04, ez], [0, yRidge + thick + 0.08, ridgeHalf], 0.24, 0.16),
+    beamBetween([-ex, yEave + thick + 0.04, ez], [0, yRidge + thick + 0.08, ridgeHalf], 0.24, 0.16),
+    beamBetween([ex, yEave + thick + 0.04, -ez], [0, yRidge + thick + 0.08, -ridgeHalf], 0.24, 0.16),
+    beamBetween([-ex, yEave + thick + 0.04, -ez], [0, yRidge + thick + 0.08, -ridgeHalf], 0.24, 0.16),
+  );
   // Solid perimeter eave fascia rim & soffit skirt sealing the roof cleanly onto top of walls (ZERO sky air-gap from street level!)
-  rParts.push(boxGeo(w + overhang * 1.4, 0.28, len + overhang * 1.4, 0, yEave + 0.04, 0));
+  rParts.push(boxGeo(w + overhang * 1.45, 0.28, len + overhang * 1.45, 0, yEave + 0.04, 0));
 
   roofs.push(placeGeo(mergeGeometries(rParts, false), x, y, z, rotY));
 
-  // Lean timber eave purlins on main sides (24 tris vs 48)
+  // Projecting weathered cedar eave purlins + visible spaced rafter tails under overhanging hip eaves!
   const wParts = [
-    boxGeo(0.14, 0.14, fullLen - 0.12, hw + overhang * 0.5, yEave - 0.04, 0),
-    boxGeo(0.14, 0.14, fullLen - 0.12, -(hw + overhang * 0.5), yEave - 0.04, 0),
+    boxGeo(0.16, 0.16, fullLen - 0.12, hw + overhang * 0.50, yEave - 0.05, 0),
+    boxGeo(0.16, 0.16, fullLen - 0.12, -(hw + overhang * 0.50), yEave - 0.05, 0),
+    boxGeo(fullW - 0.12, 0.16, 0.16, 0, yEave - 0.05, hl + overhang * 0.50),
+    boxGeo(fullW - 0.12, 0.16, 0.16, 0, yEave - 0.05, -(hl + overhang * 0.50)),
   ];
+  const nHipRafters = Math.max(3, Math.min(5, Math.round(len / 2.2)));
+  const rLen = overhang + 0.34;
+  for (let ri = 0; ri < nHipRafters; ri++) {
+    const rz = -hl + 0.45 + (ri / Math.max(1, nHipRafters - 1)) * Math.max(0.2, len - 0.90);
+    wParts.push(
+      boxGeo(rLen, 0.13, 0.11, hw + overhang * 0.52, yEave - 0.11, rz),
+      boxGeo(rLen, 0.13, 0.11, -(hw + overhang * 0.52), yEave - 0.11, rz),
+    );
+  }
   wood.push(placeGeo(mergeGeometries(wParts, false), x, y, z, rotY));
 }
 
@@ -283,6 +337,11 @@ function addShedRoof(roofs, wood, { w, d, dropH = 0.72, x, y, z, rotY = 0, overh
   const rParts = [
     quadGeo(
       [-hw, yFront + thick, zFront], [hw, yFront + thick, zFront], [hw, yBack + thick, zBack], [-hw, yBack + thick, zBack],
+      [0, 0], [fullW, 0], [fullW, slopeLen], [0, slopeLen],
+    ),
+    // Solid underside soffit plane so shed roofs & awnings NEVER turn invisible when seen from below!
+    quadGeo(
+      [hw, yFront, zFront], [-hw, yFront, zFront], [-hw, yBack, zBack], [hw, yBack, zBack],
       [0, 0], [fullW, 0], [fullW, slopeLen], [0, slopeLen],
     ),
     quadGeo(
@@ -526,15 +585,20 @@ function faceQuadX(x, y, z, w, h, dirX) {
   return quadGeo([x, y - hh, z - hw], [x, y - hh, z + hw], [x, y + hh, z + hw], [x, y + hh, z - hw], [0, 0], [1, 0], [1, 1], [0, 1]);
 }
 
-/** Add a lean 3D recessed dark door alcove with planked door leaf, bold stone lintel & threshold (28 tris vs 62!). */
+/** Add a lean 3D recessed dark door alcove with planked door leaf, projecting timber lintel, stone jamb blocks & threshold. */
 function addRecessedDoor(socles, wood, recesses, x, yFloor, zFace, dirZ = 1, w = 1.48, h = 2.38) {
   const s = dirZ;
-  // Deep recessed shadow backing + planked timber door leaf (4 tris total)
-  recesses.push(faceQuadZ(x, yFloor + h * 0.5, zFace + s * 0.02, w, h, s));
-  wood.push(faceQuadZ(x, yFloor + h * 0.5 - 0.02, zFace + s * 0.07, w - 0.22, h - 0.14, s));
-  // Protruding dressed stone lintel + stepped stone threshold step (24 tris)
-  socles.push(boxGeo(w + 0.54, 0.28, 0.30, x, yFloor + h + 0.16, zFace + s * 0.13));
-  socles.push(boxGeo(w + 0.40, 0.18, 0.36, x, yFloor + 0.04, zFace + s * 0.15));
+  // Deep recessed shadow backing + planked timber door leaf
+  recesses.push(faceQuadZ(x, yFloor + h * 0.5, zFace + s * 0.025, w, h, s));
+  wood.push(faceQuadZ(x, yFloor + h * 0.5 - 0.02, zFace + s * 0.075, w - 0.22, h - 0.14, s));
+  // Recessed timber frame jambs + protruding timber lintel beam + dressed stone architrave & stepped threshold
+  wood.push(
+    boxGeo(0.11, h + 0.04, 0.16, x - w * 0.5 - 0.03, yFloor + h * 0.5, zFace + s * 0.08),
+    boxGeo(0.11, h + 0.04, 0.16, x + w * 0.5 + 0.03, yFloor + h * 0.5, zFace + s * 0.08),
+    boxGeo(w + 0.44, 0.18, 0.24, x, yFloor + h + 0.06, zFace + s * 0.11),
+  );
+  socles.push(boxGeo(w + 0.62, 0.26, 0.34, x, yFloor + h + 0.24, zFace + s * 0.14));
+  socles.push(boxGeo(w + 0.46, 0.20, 0.40, x, yFloor + 0.05, zFace + s * 0.16));
 }
 
 /** Add a deeper 3D recessed dark window with framed timber jambs, carved shutters, bold stone lintel & projecting sill! */
@@ -976,17 +1040,17 @@ function createTerracottaRoofMaterial() {
   const shadeLuma = shade.r.mul(0.30).add(shade.g.mul(0.59)).add(shade.b.mul(0.11));
   shade = mix(vec3(shadeLuma), shade, float(0.86));
 
-  // Ridge/chimney soot, trough dirt, visible pale sage-ochre lichen & weathered moss on older roofs
-  shade = mix(shade, vec3(0.28, 0.25, 0.23), clamp(ridgeSoot.mul(0.52), 0.0, 0.48));
-  shade = mix(shade, vec3(0.46, 0.52, 0.36), mossMask.mul(0.38));
-  shade = mix(shade, vec3(0.68, 0.67, 0.48), lichenMask);
-  shade = mix(shade, vec3(0.42, 0.36, 0.31), troughDirt);
+  // Ridge/chimney soot, trough dirt, visible pale sage-ochre lichen & weathered moss on older roofs (restrained so roofs stay sunlit Mediterranean terracotta!)
+  shade = mix(shade, vec3(0.46, 0.38, 0.32), clamp(ridgeSoot.mul(0.28), 0.0, 0.28));
+  shade = mix(shade, vec3(0.56, 0.58, 0.40), mossMask.mul(0.24));
+  shade = mix(shade, vec3(0.76, 0.72, 0.54), lichenMask.mul(0.65));
+  shade = mix(shade, vec3(0.54, 0.44, 0.36), troughDirt.mul(0.72));
   // Crisp sunlit clay highlight along ridge & eave edges
-  shade = mix(shade, vec3(0.98, 0.93, 0.87), edgeBleach.mul(0.24));
+  shade = mix(shade, vec3(1.00, 0.94, 0.86), edgeBleach.mul(0.28));
 
-  const edgeCol = liftedPbr.mul(vec3(1.00, 0.95, 0.90)).mul(float(0.90).add(macroWeather.mul(0.12)));
+  const edgeCol = liftedPbr.mul(vec3(1.02, 0.96, 0.89)).mul(float(0.92).add(macroWeather.mul(0.12)));
   let finalCol = mix(edgeCol, shade, isTopSlope);
-  finalCol = mix(finalCol, vec3(0.44, 0.36, 0.30), isSoffit.mul(0.72));
+  finalCol = mix(finalCol, vec3(0.58, 0.48, 0.39), isSoffit.mul(0.58));
 
   mat.colorNode = finalCol;
   mat.normalNode = normalMap(texture(roofPbr.normalMap, tileUV), vec2(2.45, 2.45));
@@ -1031,9 +1095,9 @@ function createAtticPlasterMaterial() {
   const nMid = mx_noise_float(wp.mul(0.62)).mul(0.5).add(0.5);
   const streak = mx_noise_float(vec3(wp.x.mul(2.4), wp.y.mul(0.12), wp.z.mul(2.4))).mul(0.5).add(0.5);
 
-  // Per-house wall masonry variety: plastered stone, plaster-over-brick, and exposed damaged plaster/rubble
-  const brickMix = smoothstep(0.32, 0.68, vHouse.cellId);
-  const weatheredExpose = smoothstep(0.64, 0.90, vHouse.cellHash2).mul(0.45);
+  // Per-house wall masonry variety: predominantly smooth Classical limewash stucco with restrained subtle rubble/brick texture (ZERO modern grey brick look!)
+  const brickMix = smoothstep(0.62, 0.92, vHouse.cellId).mul(0.24);
+  const weatheredExpose = smoothstep(0.68, 0.92, vHouse.cellHash2).mul(0.28);
 
   // Height-driven crumbling lower plaster exposing underlying stone masonry (0..1.35m above floor) + spall patches
   const lowerStoneHeight = float(1.32).add(nMid.mul(0.52));
@@ -1049,43 +1113,54 @@ function createAtticPlasterMaterial() {
   const primaryRough = mix(baseSample.rough, brickSample.rough, brickMix);
   const primaryNormal = mix(baseSample.normalDelta, brickSample.normalDelta, brickMix);
 
-  // Crisp, luminous Cycladic/Attic limewash base (high neutral value so crisp ivory walls gleam & Mediterranean
-  // architectural pigments — rose-terracotta, honey-ochre, Aegean slate-blue, apricot, olive-sage — stay rich & pure!)
-  const limeCol = mix(vec3(1.02, 1.00, 0.97), primaryDiff.mul(float(1.66)), float(0.54));
-  const spalledUnder = mix(dmgSample.diff.mul(vec3(1.16, 1.11, 1.03)), brickSample.diff.mul(vec3(1.08, 1.02, 0.94)), weatheredExpose);
-  let col = mix(limeCol, spalledUnder, spallMask.mul(0.78));
-  const ao = pow(clamp(mix(primaryAo, dmgSample.ao, spallMask), 0.14, 1.0), float(1.28));
-  col = col.mul(float(0.78).add(ao.mul(0.28))).mul(float(0.94).add(nMacro.mul(0.12)));
+  // Round 46: Normalize raw dark Poly Haven plaster/brick maps into luminous sunlit Mediterranean limewash
+  // so shaded facades in Melite (06), South Slope (10), Ilissos (12) & Pnyx (22) NEVER turn dull charcoal-gray!
+  const primLuma = primaryDiff.r.mul(0.30).add(primaryDiff.g.mul(0.59)).add(primaryDiff.b.mul(0.11));
+  const primNorm = clamp(mix(vec3(primLuma), primaryDiff, float(0.45)).div(vec3(0.34, 0.32, 0.29)), 0.72, 1.18);
+  const dmgLuma = dmgSample.diff.r.mul(0.30).add(dmgSample.diff.g.mul(0.59)).add(dmgSample.diff.b.mul(0.11));
+  const dmgNorm = clamp(mix(vec3(dmgLuma), dmgSample.diff, float(0.55)).div(vec3(0.30, 0.27, 0.23)), 0.68, 1.18);
 
-  // Subtle sun-faded Classical Attic dado band (warm limestone-ochre / pale rose lower register at y = 1.10..1.92m)
+  // Subtle horizontal limewash trowel-brushwork & warm Aegean bounce-light floor
+  const brushStroke = sin(wp.y.mul(18.0).add(nMid.mul(5.2))).mul(0.025);
+  const limeCol = mix(vec3(1.04, 1.01, 0.96), primNorm.mul(vec3(1.02, 0.99, 0.93)), float(0.62)).add(vec3(brushStroke));
+  const spalledUnder = mix(
+    dmgNorm.mul(vec3(0.94, 0.84, 0.72)),
+    primNorm.mul(vec3(0.92, 0.82, 0.69)),
+    weatheredExpose,
+  );
+  let col = mix(limeCol, spalledUnder, spallMask.mul(0.52));
+  const ao = pow(clamp(mix(primaryAo, dmgSample.ao, spallMask), 0.32, 1.0), float(1.05));
+  col = col.mul(float(0.86).add(ao.mul(0.18))).mul(float(0.95).add(nMacro.mul(0.10)));
+
+  // Warm Classical Attic painted dado band (sunlit ochre / Pompeian terracotta lower register at y = 1.08..1.92m)
   const isVertical = float(1.0).sub(smoothstep(0.45, 0.75, abs(nl.y)));
   const dadoBand = smoothstep(1.06, 1.14, lp.y).mul(float(1.0).sub(smoothstep(1.84, 1.96, lp.y))).mul(isVertical);
-  const dadoWear = smoothstep(0.28, 0.74, nMid).mul(float(1.0).sub(spallMask.mul(0.48)));
-  const dadoTint = mix(vec3(0.92, 0.82, 0.72), vec3(0.88, 0.78, 0.70), vHouse.cellHash2);
-  col = mix(col, col.mul(dadoTint), dadoBand.mul(dadoWear).mul(0.42));
+  const dadoWear = smoothstep(0.24, 0.72, nMid).mul(float(1.0).sub(spallMask.mul(0.38)));
+  const dadoTint = mix(vec3(0.96, 0.84, 0.70), vec3(0.92, 0.77, 0.66), vHouse.cellHash2);
+  col = mix(col, col.mul(dadoTint), dadoBand.mul(dadoWear).mul(0.46));
 
-  // Per-building two-tone upper/lower story register variation (sun-bleached limewash upper over warm travertine lower)
+  // Per-building two-tone upper/lower story register variation (sun-bleached limewash upper over warm ochre/travertine lower)
   const upperStoryMask = smoothstep(3.55, 4.05, lp.y).mul(isVertical);
-  const hasTwoTone = smoothstep(0.42, 0.65, vHouse.cellId);
-  const upperLimeShift = mix(vec3(1.08, 1.07, 1.04), vec3(0.95, 0.93, 0.89), smoothstep(0.55, 0.85, vHouse.cellHash2));
-  col = mix(col, col.mul(upperLimeShift), upperStoryMask.mul(hasTwoTone).mul(0.50));
+  const hasTwoTone = smoothstep(0.36, 0.62, vHouse.cellId);
+  const upperLimeShift = mix(vec3(1.07, 1.05, 1.01), vec3(0.98, 0.94, 0.88), smoothstep(0.55, 0.85, vHouse.cellHash2));
+  col = mix(col, col.mul(upperLimeShift), upperStoryMask.mul(hasTwoTone).mul(0.52));
 
   // Real-time dFdx/dFdy curvature edge-bleaching & subtle normal chipping (reusing nMid — 0 extra noise!)
   const dn = length(dFdx(nW)).add(length(dFdy(nW)));
   const edgeCurv = clamp(dn.mul(3.4), 0.0, 1.0);
   const chipNoise = nMid;
   const edgeBleach = edgeCurv.mul(float(0.52).add(chipNoise.mul(0.48)));
-  col = mix(col, vec3(0.97, 0.94, 0.88), edgeBleach.mul(0.32));
+  col = mix(col, vec3(1.00, 0.96, 0.90), edgeBleach.mul(0.34));
 
-  // Warm dusty ground-contact AO at wall base (sunlit Attic dust, NOT muddy brown!)
-  col = mix(col, col.mul(vec3(0.78, 0.73, 0.64)), dampMask.mul(0.48));
+  // Warm sunlit Attic dust splash at wall base (warm honey-ochre dust — ZERO murky dark charcoal!)
+  col = mix(col, col.mul(vec3(0.90, 0.83, 0.72)), dampMask.mul(0.30));
 
-  // Vertical rain-drip grime streaks below roof eaves & window sills
-  const eaveAO = smoothstep(0.72, 1.0, vUv).mul(isVertical);
-  const eaveStreak = smoothstep(0.42, 0.96, vUv).mul(smoothstep(0.38, 0.84, streak)).mul(isVertical);
+  // Restrained warm rainwater weathering streaks below roof eaves & window sills
+  const eaveAO = smoothstep(0.76, 1.0, vUv).mul(isVertical);
+  const eaveStreak = smoothstep(0.48, 0.96, vUv).mul(smoothstep(0.42, 0.86, streak)).mul(isVertical);
   const sillBand = smoothstep(1.6, 2.3, lp.y).mul(float(1.0).sub(smoothstep(2.5, 3.4, lp.y))).mul(isVertical);
-  const windowDrip = sillBand.mul(smoothstep(0.52, 0.88, streak)).mul(0.18);
-  col = col.mul(float(1.0).sub(eaveAO.mul(0.30)).sub(eaveStreak.mul(0.20)).sub(windowDrip));
+  const windowDrip = sillBand.mul(smoothstep(0.54, 0.88, streak)).mul(0.12);
+  col = col.mul(float(1.0).sub(eaveAO.mul(0.16)).sub(eaveStreak.mul(0.11)).sub(windowDrip));
 
   const edgeChipDelta = vec3(chipNoise.sub(0.5), chipNoise.sub(0.5), chipNoise.sub(0.5)).mul(edgeCurv.mul(0.38));
   const normalDelta = mix(primaryNormal, dmgSample.normalDelta, spallMask).add(edgeChipDelta);
@@ -1120,9 +1195,9 @@ function createWarmRecessMaterial() {
   const mullH = float(1.0).sub(smoothstep(0.035, 0.065, abs(v.sub(0.54))));
   const mullion = clamp(mullV.add(mullH), 0.0, 1.0);
   const grain = mx_noise_float(wp.mul(3.5)).mul(0.5).add(0.5);
-  let baseUmber = mix(vec3(0.14, 0.10, 0.075), vec3(0.28, 0.20, 0.14), frameAO.mul(0.65).add(slat.mul(0.22)));
-  baseUmber = mix(baseUmber, vec3(0.42, 0.30, 0.20), mullion.mul(0.85));
-  mat.colorNode = baseUmber.mul(float(0.86).add(grain.mul(0.24)));
+  let baseUmber = mix(vec3(0.22, 0.16, 0.11), vec3(0.40, 0.29, 0.20), frameAO.mul(0.65).add(slat.mul(0.24)));
+  baseUmber = mix(baseUmber, vec3(0.60, 0.44, 0.30), mullion.mul(0.88));
+  mat.colorNode = baseUmber.mul(float(0.88).add(grain.mul(0.22)));
   mat.normalNode = bumpMap(slat.mul(0.5).add(mullion.mul(0.5)).add(grain.mul(0.3)), float(0.38));
   return mat;
 }
@@ -1164,28 +1239,39 @@ function createStoneSocleMaterial() {
   const rusticSample = sampleTriplanarPbr(rusticPbr, wp, nW, 0.32, 1.35);
   const blend = mx_noise_float(wp.mul(0.18)).mul(0.5).add(0.5);
 
-  // Warm sun-bleached Attic dressed-limestone & fieldstone (matches AC Odyssey & shot1 terraces, NOT dark mud!)
-  let col = mix(oldSample.diff, rusticSample.diff, blend.mul(0.50)).mul(vec3(0.98, 0.94, 0.86));
-  const ao = pow(clamp(mix(oldSample.ao, rusticSample.ao, blend.mul(0.50)), 0.08, 1.0), float(1.52));
-  col = col.mul(float(0.54).add(ao.mul(0.50)));
+  // Round 46 FIX: Normalize dark raw Poly Haven stone maps (`old_stone_wall_02` + `rustic_stone_wall_02`)
+  // into luminous sunlit warm Attic limestone & fieldstone ashlar (#c8b99e) — eliminates pitch-black Melite socles!
+  const rawStone = mix(oldSample.diff, rusticSample.diff, blend.mul(0.50));
+  const rawLuma = rawStone.r.mul(0.30).add(rawStone.g.mul(0.59)).add(rawStone.b.mul(0.11));
+  const normStone = clamp(mix(vec3(rawLuma), rawStone, float(0.55)).div(vec3(0.22, 0.19, 0.16)), 0.56, 1.38);
+
+  // Subtle individual limestone/fieldstone block tonal variation along coursed retaining walls
+  const rowIdx = floor(wp.y.div(0.48));
+  const blockIdx = floor(wp.x.add(wp.z).div(0.95).add(fract(rowIdx.mul(0.5))));
+  const blockVar = mx_noise_float(vec3(blockIdx.mul(2.1), rowIdx.mul(3.7), float(1.3))).mul(0.5).add(0.5);
+  const blockTint = mix(vec3(0.90, 0.87, 0.82), vec3(1.12, 1.07, 0.98), blockVar);
+
+  let col = color(0xcabca0).mul(normStone).mul(blockTint);
+  const ao = pow(clamp(mix(oldSample.ao, rusticSample.ao, blend.mul(0.50)), 0.20, 1.0), float(1.18));
+  col = col.mul(float(0.74).add(ao.mul(0.28)));
 
   // Crisp horizontal rubble/ashlar coursing shadow lines every 0.48m on vertical retaining faces
   const isTopFace = smoothstep(0.55, 0.85, nW.y);
   const courseFrac = fract(wp.y.div(0.48));
   const courseJoint = smoothstep(0.0, 0.085, courseFrac).mul(smoothstep(0.0, 0.085, float(1.0).sub(courseFrac)));
-  col = col.mul(mix(float(0.74).add(courseJoint.mul(0.26)), float(1.0), isTopFace));
+  col = col.mul(mix(float(0.76).add(courseJoint.mul(0.24)), float(1.0), isTopFace));
 
   // Sun-bleached warm limestone terrace paving slabs on horizontal top surfaces (terrace pads, copings, stair treads)
   const slabU = fract(wp.x.mul(0.75));
   const slabV = fract(wp.z.mul(0.75));
   const slabSeam = smoothstep(0.0, 0.06, slabU).mul(smoothstep(0.0, 0.06, float(1.0).sub(slabU)))
     .mul(smoothstep(0.0, 0.06, slabV)).mul(smoothstep(0.0, 0.06, float(1.0).sub(slabV)));
-  const topLimestone = col.mul(vec3(1.14, 1.11, 1.04)).mul(float(0.84).add(slabSeam.mul(0.16)));
-  col = mix(col, topLimestone, isTopFace.mul(0.72));
+  const topLimestone = col.mul(vec3(1.12, 1.09, 1.03)).mul(float(0.86).add(slabSeam.mul(0.14)));
+  col = mix(col, topLimestone, isTopFace.mul(0.74));
 
-  // Vertical rain-drip weathering streaks on battered retaining walls
+  // Subtle vertical weathering streaks on battered retaining walls
   const drip = mx_noise_float(vec3(wp.x.mul(1.8), wp.y.mul(0.16), wp.z.mul(1.8))).mul(0.5).add(0.5);
-  col = col.mul(float(1.0).sub(smoothstep(0.55, 0.90, drip).mul(float(1.0).sub(isTopFace)).mul(0.16)));
+  col = col.mul(float(1.0).sub(smoothstep(0.58, 0.92, drip).mul(float(1.0).sub(isTopFace)).mul(0.12)));
 
   // Real-time dFdx/dFdy curvature edge-bleaching & subtle normal chipping (reusing drip — 0 extra noise!)
   const dn = length(dFdx(nW)).add(length(dFdy(nW)));
@@ -1221,16 +1307,18 @@ function createCourtyardLinenMaterial() {
   const weave = sin(u.mul(140.0)).mul(sin(v.mul(110.0))).mul(0.035);
   const slub = mx_noise_float(wp.mul(2.4)).mul(0.5).add(0.5);
 
-  // Subtle decorative woven Attic stripe border along front & side hems
+  // Decorative woven Attic stripe pattern & hem border along shop/courtyard awnings
   const borderV = smoothstep(0.82, 0.85, v).mul(float(1.0).sub(smoothstep(0.90, 0.93, v)));
   const borderU = smoothstep(0.04, 0.07, u).mul(float(1.0).sub(smoothstep(0.10, 0.13, u)))
     .add(smoothstep(0.87, 0.90, u).mul(float(1.0).sub(smoothstep(0.93, 0.96, u))));
+  const wovenStripes = smoothstep(0.45, 0.55, sin(u.mul(25.13)).mul(0.5).add(0.5));
   const stripe = clamp(borderV.add(borderU), 0.0, 1.0);
 
-  // Clean neutral-luminous linen base so vivid Aegean blue, madder-crimson, saffron-gold & striped linen pop cleanly
-  let col = vec3(1.02, 1.00, 0.97).mul(float(0.92).add(slub.mul(0.12)).add(weave));
+  // Clean neutral-luminous linen base with woven cream/pigment Attic awning stripes
+  let col = mix(vec3(1.06, 1.04, 0.99), vec3(0.88, 0.85, 0.80), wovenStripes.mul(0.42))
+    .mul(float(0.93).add(slub.mul(0.11)).add(weave));
   // Crisp woven Attic contrast stripe border along hem
-  col = mix(col, vec3(0.72, 0.56, 0.42), stripe.mul(0.45));
+  col = mix(col, vec3(0.76, 0.60, 0.45), stripe.mul(0.45));
 
   mat.colorNode = col;
   mat.normalNode = bumpMap(slub.mul(0.5).add(weave.mul(6.0)), float(0.22));
@@ -1256,11 +1344,11 @@ function createPaintedTimberMaterial() {
   const sample = sampleTriplanarPbr(woodPbr, wp, nW, 0.55, 1.35);
   const weather = mx_noise_float(wp.mul(0.85)).mul(0.5).add(0.5);
 
-  // Lift PBR wood diffuse slightly into warm weathered timber range so instanceColor tints cleanly & richly
-  const baseCol = mix(sample.diff.mul(float(1.48)), vec3(0.76, 0.68, 0.58), float(0.18))
-    .mul(float(0.82).add(sample.ao.mul(0.24)));
-  const sunBleach = smoothstep(0.68, 0.94, weather).mul(0.14);
-  const col = mix(baseCol, vec3(0.84, 0.78, 0.70), sunBleach);
+  // Lift PBR wood diffuse cleanly into warm sunlit weathered Attic cedar/cypress so eaves, rafters & shutters NEVER turn black in shadow!
+  const baseCol = mix(sample.diff.mul(float(2.05)), vec3(0.88, 0.78, 0.64), float(0.32))
+    .mul(float(0.86).add(sample.ao.mul(0.18)));
+  const sunBleach = smoothstep(0.64, 0.92, weather).mul(0.16);
+  const col = mix(baseCol, vec3(0.92, 0.85, 0.76), sunBleach);
 
   const nPertW = perturbWorldNormal(nW, sample.normalDelta, 1.25);
   mat.colorNode = col;
@@ -1271,80 +1359,126 @@ function createPaintedTimberMaterial() {
 
 /**
  * Build sculpted Classical Attic pediment-capped Kerameikos grave stele geometry (naiskos type)
- * with stepped plinth, flanking anta pilasters, architrave, triangular pediment & 3 acroteria.
+ * with stepped plinth, recessed carved figurative relief tablet, rosette medallions, flanking
+ * molded anta pilasters, dentil architrave, triangular pediment & sculpted palmette acroteria.
  */
 function buildPedimentSteleGeo() {
   const parts = [];
-  // 2-stepped marble base plinth
-  parts.push(boxGeo(1.36, 0.24, 0.62, 0, 0.12, 0));
-  parts.push(boxGeo(1.16, 0.22, 0.50, 0, 0.35, 0));
-  // Recessed central relief shaft
-  parts.push(boxGeo(0.92, 1.72, 0.24, 0, 1.32, -0.02));
-  // Flanking naiskos anta pilasters framing the relief niche
-  parts.push(boxGeo(0.16, 1.74, 0.34, -0.44, 1.33, 0.02));
-  parts.push(boxGeo(0.16, 1.74, 0.34, 0.44, 1.33, 0.02));
-  // Projecting architrave & cornice molding
-  parts.push(boxGeo(1.18, 0.16, 0.40, 0, 2.26, 0.02));
-  parts.push(boxGeo(1.28, 0.10, 0.46, 0, 2.38, 0.02));
+  // 2-stepped Pentelic marble base plinth with chamfered base molding
+  parts.push(boxGeo(1.42, 0.24, 0.68, 0, 0.12, 0));
+  parts.push(boxGeo(1.22, 0.22, 0.56, 0, 0.35, 0));
+  parts.push(boxGeo(1.06, 0.10, 0.44, 0, 0.50, 0));
+  // Recessed central relief shaft + carved stele relief frame
+  parts.push(boxGeo(0.94, 1.72, 0.24, 0, 1.38, -0.02));
+  // Subtle sculpted classical relief silhouette (seated figure + standing attendant in shallow high-relief!)
+  parts.push(boxGeo(0.28, 0.72, 0.07, -0.18, 1.24, 0.11));
+  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.11, 8, 6).scale(0.9, 1.15, 0.55).translate(-0.18, 1.68, 0.11)));
+  parts.push(boxGeo(0.24, 0.88, 0.07, 0.18, 1.32, 0.11));
+  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.10, 8, 6).scale(0.9, 1.15, 0.55).translate(0.18, 1.84, 0.11)));
+  // Flanking molded naiskos anta pilasters with base & capital moldings
+  for (const sx of [-1, 1]) {
+    parts.push(boxGeo(0.17, 1.72, 0.34, sx * 0.46, 1.38, 0.02));
+    parts.push(boxGeo(0.22, 0.10, 0.40, sx * 0.46, 2.22, 0.02));
+  }
+  // Twin carved Classical rosette medallions on the upper frieze band + molded architrave & cornice
+  parts.push(boxGeo(1.22, 0.16, 0.42, 0, 2.34, 0.02));
+  for (const rx of [-0.26, 0.26]) {
+    parts.push(ensureNonIndexed(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 10).rotateX(Math.PI * 0.5).translate(rx, 2.34, 0.24)));
+  }
+  parts.push(boxGeo(1.34, 0.11, 0.48, 0, 2.46, 0.02));
 
-  // Triangular pediment cap (width 1.24, height 0.42, depth 0.42)
-  const pw = 0.62, ph = 0.42, pd = 0.21, py = 2.43;
-  // Front & back tympanum triangles
+  // Triangular pediment cap with recessed tympanum & projecting raking geison slopes
+  const pw = 0.66, ph = 0.44, pd = 0.22, py = 2.52;
   parts.push(triGeo([-pw, py, pd], [pw, py, pd], [0, py + ph, pd], [0, 0], [1, 0], [0.5, 1]));
   parts.push(triGeo([pw, py, -pd], [-pw, py, -pd], [0, py + ph, -pd], [0, 0], [1, 0], [0.5, 1]));
-  // Left & right raking geison slopes
   parts.push(quadGeo([-pw, py, -pd], [-pw, py, pd], [0, py + ph, pd], [0, py + ph, -pd], [0, 0], [1, 0], [1, 1], [0, 1]));
   parts.push(quadGeo([pw, py, pd], [pw, py, -pd], [0, py + ph, -pd], [0, py + ph, pd], [0, 0], [1, 0], [1, 1], [0, 1]));
-  // Central apex & twin corner palmette acroteria
-  parts.push(boxGeo(0.18, 0.26, 0.14, 0, py + ph + 0.10, 0.02));
-  parts.push(boxGeo(0.14, 0.18, 0.14, -pw + 0.06, py + 0.08, 0.02));
-  parts.push(boxGeo(0.14, 0.18, 0.14, pw - 0.06, py + 0.08, 0.02));
+  // Sculpted palmette apex & twin corner acroteria (curved lotus/palmette silhouettes, not bare cubes!)
+  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.13, 8, 6).scale(0.85, 1.45, 0.45).translate(0, py + ph + 0.14, 0.02)));
+  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.09, 7, 5).scale(0.85, 1.35, 0.45).translate(-pw + 0.06, py + 0.10, 0.02)));
+  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.09, 7, 5).scale(0.85, 1.35, 0.45).translate(pw - 0.06, py + 0.10, 0.02)));
 
   return mergeGeometries(parts, false);
 }
 
-/** Build a sculpted marble funerary lekythos (tall Classical Attic grave oil vessel). */
+/** Build a smoothly turned & fluted sculpted Pentelic marble funerary lekythos with curved strap handle & shoulder collar. */
 function buildMarbleLekythosGeo() {
   const pts = [
     new THREE.Vector2(0.00, 0.00),
-    new THREE.Vector2(0.28, 0.00),
-    new THREE.Vector2(0.26, 0.14),
-    new THREE.Vector2(0.13, 0.26),
-    new THREE.Vector2(0.28, 0.58),
-    new THREE.Vector2(0.32, 1.12),
-    new THREE.Vector2(0.26, 1.38),
-    new THREE.Vector2(0.11, 1.52),
-    new THREE.Vector2(0.10, 1.82),
-    new THREE.Vector2(0.20, 1.96),
-    new THREE.Vector2(0.14, 2.02),
-    new THREE.Vector2(0.00, 1.98),
+    new THREE.Vector2(0.32, 0.00),
+    new THREE.Vector2(0.32, 0.08),
+    new THREE.Vector2(0.28, 0.14), // molded torus foot
+    new THREE.Vector2(0.22, 0.18),
+    new THREE.Vector2(0.14, 0.28), // slender stem
+    new THREE.Vector2(0.18, 0.36), // stem fillet collar
+    new THREE.Vector2(0.25, 0.56),
+    new THREE.Vector2(0.33, 0.92), // full ovoid body
+    new THREE.Vector2(0.34, 1.18),
+    new THREE.Vector2(0.31, 1.34), // shoulder relief torus ring
+    new THREE.Vector2(0.33, 1.37),
+    new THREE.Vector2(0.27, 1.44),
+    new THREE.Vector2(0.13, 1.54), // neck collar
+    new THREE.Vector2(0.10, 1.62),
+    new THREE.Vector2(0.10, 1.84),
+    new THREE.Vector2(0.14, 1.90),
+    new THREE.Vector2(0.22, 2.00), // calyx flared mouth
+    new THREE.Vector2(0.19, 2.06),
+    new THREE.Vector2(0.11, 2.04),
+    new THREE.Vector2(0.00, 1.94),
   ];
-  const g = new THREE.LatheGeometry(pts, 10);
-  return ensureNonIndexed(g);
+  // 20 radial segments rotated Math.PI so lathe UV seam faces away from street viewer!
+  const body = new THREE.LatheGeometry(pts, 20);
+  body.rotateY(Math.PI);
+  const parts = [
+    ensureNonIndexed(body),
+    // Molded square Pentelic plinth grounding the lekythos cleanly onto its peribolos slab
+    boxGeo(0.74, 0.14, 0.74, 0, 0.07, 0),
+    // Carved raised belly frieze fillet rings
+    ensureNonIndexed(new THREE.TorusGeometry(0.335, 0.018, 6, 20).rotateX(Math.PI * 0.5).translate(0, 1.14, 0)),
+    ensureNonIndexed(new THREE.TorusGeometry(0.315, 0.016, 6, 20).rotateX(Math.PI * 0.5).translate(0, 0.80, 0)),
+    // Sculpted single Classical S-curved marble strap handle linking neck to shoulder!
+    beamBetween([0.11, 1.84, 0], [0.27, 1.82, 0], 0.055, 0.065),
+    beamBetween([0.27, 1.82, 0], [0.33, 1.58, 0], 0.055, 0.065),
+    beamBetween([0.33, 1.58, 0], [0.29, 1.36, 0], 0.055, 0.065),
+  ];
+  return mergeGeometries(parts, false);
 }
 
-/** Build a sculpted marble funerary loutrophoros (tall slender twin-handled Classical Attic grave amphora). */
+/** Build a smoothly turned sculpted marble funerary loutrophoros (tall slender twin-handled Classical Attic grave amphora). */
 function buildMarbleLoutrophorosGeo() {
   const pts = [
     new THREE.Vector2(0.00, 0.00),
-    new THREE.Vector2(0.26, 0.00),
-    new THREE.Vector2(0.24, 0.16),
+    new THREE.Vector2(0.30, 0.00),
+    new THREE.Vector2(0.29, 0.10),
+    new THREE.Vector2(0.24, 0.18),
     new THREE.Vector2(0.11, 0.34),
-    new THREE.Vector2(0.24, 0.82),
-    new THREE.Vector2(0.30, 1.32),
-    new THREE.Vector2(0.22, 1.56),
-    new THREE.Vector2(0.09, 1.72),
-    new THREE.Vector2(0.08, 2.22),
-    new THREE.Vector2(0.24, 2.42),
-    new THREE.Vector2(0.18, 2.46),
-    new THREE.Vector2(0.00, 2.40),
+    new THREE.Vector2(0.14, 0.42),
+    new THREE.Vector2(0.25, 0.84),
+    new THREE.Vector2(0.31, 1.24),
+    new THREE.Vector2(0.32, 1.38),
+    new THREE.Vector2(0.23, 1.56),
+    new THREE.Vector2(0.11, 1.70),
+    new THREE.Vector2(0.09, 1.82),
+    new THREE.Vector2(0.09, 2.22),
+    new THREE.Vector2(0.15, 2.32),
+    new THREE.Vector2(0.26, 2.44),
+    new THREE.Vector2(0.22, 2.50),
+    new THREE.Vector2(0.12, 2.46),
+    new THREE.Vector2(0.00, 2.38),
   ];
+  const body = new THREE.LatheGeometry(pts, 18);
+  body.rotateY(Math.PI);
   const parts = [
-    ensureNonIndexed(new THREE.LatheGeometry(pts, 8)),
-    boxGeo(0.07, 0.72, 0.07, -0.22, 1.78, 0),
-    boxGeo(0.07, 0.72, 0.07, 0.22, 1.78, 0),
-    boxGeo(0.22, 0.07, 0.07, -0.14, 2.12, 0),
-    boxGeo(0.22, 0.07, 0.07, 0.14, 2.12, 0),
+    ensureNonIndexed(body),
+    boxGeo(0.68, 0.14, 0.68, 0, 0.07, 0),
+    ensureNonIndexed(new THREE.TorusGeometry(0.318, 0.016, 6, 18).rotateX(Math.PI * 0.5).translate(0, 1.32, 0)),
+    // Graceful twin curved volute handles flanking the slender neck
+    beamBetween([-0.10, 2.24, 0], [-0.26, 2.20, 0], 0.055, 0.065),
+    beamBetween([-0.26, 2.20, 0], [-0.30, 1.82, 0], 0.055, 0.065),
+    beamBetween([-0.30, 1.82, 0], [-0.25, 1.48, 0], 0.055, 0.065),
+    beamBetween([0.10, 2.24, 0], [0.26, 2.20, 0], 0.055, 0.065),
+    beamBetween([0.26, 2.20, 0], [0.30, 1.82, 0], 0.055, 0.065),
+    beamBetween([0.30, 1.82, 0], [0.25, 1.48, 0], 0.055, 0.065),
   ];
   return mergeGeometries(parts, false);
 }
@@ -2240,10 +2374,10 @@ function buildLCompoundArchetype() {
   // Bold carved stone courtyard propylon gateway with flanking piers, lintel, pitched terracotta hood & double gates!
   socles.push(boxGeo(0.54, 3.15, 0.72, gateX - gateW * 0.5 - 0.18, 0.6 + 1.58, L * 0.5 - 0.20));
   socles.push(boxGeo(0.54, 3.15, 0.72, gateX + gateW * 0.5 + 0.18, 0.6 + 1.58, L * 0.5 - 0.20));
-  socles.push(boxGeo(gateW + 1.05, 0.36, 0.78, gateX, 0.6 + 3.22, L * 0.5 - 0.20));
+  socles.push(boxGeo(gateW + 1.05, 0.40, 0.84, gateX, 0.6 + 3.22, L * 0.5 - 0.20));
   addDetailedGableRoof(walls, roofs, wood, {
-    w: 1.55, len: gateW + 1.25, ridgeH: 0.68,
-    x: gateX, y: 0.6 + 3.40, z: L * 0.5 - 0.20, rotY: Math.PI / 2, overhang: 0.28,
+    w: 1.55, len: gateW + 1.18, ridgeH: 0.66,
+    x: gateX, y: 0.6 + 3.36, z: L * 0.5 - 0.20, rotY: Math.PI / 2, overhang: 0.26,
   });
   recesses.push(faceQuadZ(gateX, 0.72 + 1.32, L * 0.5 - 0.16, gateW - 0.15, 2.64, 1));
   wood.push(boxGeo(gateW - 0.26, 2.52, 0.10, gateX, 0.72 + 1.28, L * 0.5 - 0.12));
@@ -2377,10 +2511,10 @@ function buildSteppedTerracePlatformGeo() {
   // Horizontal paved limestone terrace deck at yFloor with overhanging dressed-stone coping ledge (+0.14m proud, 12 tris)
   parts.push(boxGeo(1.032, 0.24, 1.032, 0, -0.04, 0));
 
-  // Symmetric outer corner terrace parapet wings (+Z) leaving the entire center 62% open for left, center, OR right doorways!
-  const pH = 0.84;
-  parts.push(boxGeo(0.19, pH, 0.048, -0.405, pH * 0.5, 0.482));
-  parts.push(boxGeo(0.19, pH, 0.048,  0.405, pH * 0.5, 0.482));
+  // Compact outer corner dressed-stone terrace bollards (+Z) leaving the entire center 78% unobstructed for all doorways!
+  const pH = 0.62;
+  parts.push(boxGeo(0.11, pH, 0.048, -0.445, pH * 0.5, 0.482));
+  parts.push(boxGeo(0.11, pH, 0.048,  0.445, pH * 0.5, 0.482));
 
   return mergeGeometries(parts, false);
 }
@@ -2647,12 +2781,14 @@ function buildAddonChimneyGeo() {
   return mergeGeometries(roofs, false);
 }
 
-/** Composable Add-On 4b: Rooftop Attic Dovecote Loft (Peristerion). */
+/** Composable Add-On 4b: Rooftop Attic Dovecote Loft (Peristerion) with pitched terracotta cap & pigeon-hole eaves. */
 function buildAddonDovecoteGeo() {
   const walls = [], roofs = [];
-  walls.push(boxGeo(1.75, 1.55, 1.65, 0, 0.78, 0));
-  roofs.push(boxGeo(2.05, 0.22, 1.95, 0, 1.64, 0));
-  roofs.push(boxGeo(1.45, 0.24, 1.35, 0, 1.84, 0));
+  walls.push(boxGeo(1.75, 1.62, 1.65, 0, 0.81, 0));
+  // Molded cornice ledge + tiered pitched terracotta roof cap crowning the dovecote
+  roofs.push(boxGeo(2.14, 0.16, 2.04, 0, 1.66, 0));
+  roofs.push(boxGeo(1.64, 0.24, 1.54, 0, 1.84, 0));
+  roofs.push(boxGeo(1.06, 0.20, 0.96, 0, 2.02, 0));
   return {
     wall: mergeGeometries(walls, false),
     roof: mergeGeometries(roofs, false),
@@ -2693,41 +2829,54 @@ function buildFlatMudRoofOikiaArchetype() {
   const courtZ = (backZ + dB * 0.5 + frontZ - dF * 0.5) * 0.5;
   const sideX = W * 0.5 - dS * 0.5;
 
-  // Rear living wing (-Z): plastered mudbrick box + flat tamped-earth terrace slab + low parapet rim
+  // Rear living wing (-Z): plastered mudbrick box + flat tamped-earth terrace slab + tiled parapet coping + rooftop vine pergola
   walls.push(boxGeo(W, hBack, dB, 0, 0.6 + hBack * 0.5, backZ));
   socles.push(boxGeo(W - 0.42, 0.14, dB - 0.42, 0, 0.6 + hBack + 0.05, backZ));
-  walls.push(boxGeo(W, 0.34, 0.22, 0, 0.6 + hBack + 0.17, backZ - dB * 0.5 + 0.11));
-  walls.push(boxGeo(W, 0.34, 0.22, 0, 0.6 + hBack + 0.17, backZ + dB * 0.5 - 0.11));
-  walls.push(boxGeo(0.22, 0.34, dB, -W * 0.5 + 0.11, 0.6 + hBack + 0.17, backZ));
-  walls.push(boxGeo(0.22, 0.34, dB, W * 0.5 - 0.11, 0.6 + hBack + 0.17, backZ));
+  walls.push(boxGeo(W, 0.36, 0.24, 0, 0.6 + hBack + 0.18, backZ - dB * 0.5 + 0.12));
+  walls.push(boxGeo(W, 0.36, 0.24, 0, 0.6 + hBack + 0.18, backZ + dB * 0.5 - 0.12));
+  walls.push(boxGeo(0.24, 0.36, dB, -W * 0.5 + 0.12, 0.6 + hBack + 0.18, backZ));
+  walls.push(boxGeo(0.24, 0.36, dB, W * 0.5 - 0.12, 0.6 + hBack + 0.18, backZ));
+  // Warm overhanging terracotta parapet coping tiles crowning flat-roof edges (eliminates brutalist raw-box rim!)
+  roofs.push(boxGeo(W + 0.28, 0.14, 0.38, 0, 0.6 + hBack + 0.40, backZ - dB * 0.5 + 0.12));
+  roofs.push(boxGeo(W + 0.28, 0.14, 0.38, 0, 0.6 + hBack + 0.40, backZ + dB * 0.5 - 0.12));
+  roofs.push(boxGeo(0.38, 0.14, dB + 0.28, -W * 0.5 + 0.12, 0.6 + hBack + 0.40, backZ));
+  roofs.push(boxGeo(0.38, 0.14, dB + 0.28, W * 0.5 - 0.12, 0.6 + hBack + 0.40, backZ));
 
   // Exposed protruding cedar roof-beam ends along front & rear flat eaves
   for (let bx = -W * 0.42; bx <= W * 0.43; bx += 0.95) {
-    wood.push(boxGeo(0.11, 0.12, dB + 0.52, bx, 0.6 + hBack - 0.10, backZ));
+    wood.push(boxGeo(0.12, 0.13, dB + 0.56, bx, 0.6 + hBack - 0.10, backZ));
   }
 
   // Left & partial-right side wings around the open courtyard
   walls.push(boxGeo(dS, hSide, midL + 0.1, -sideX, 0.6 + hSide * 0.5, courtZ));
   socles.push(boxGeo(dS - 0.36, 0.12, midL - 0.28, -sideX, 0.6 + hSide + 0.04, courtZ));
-  walls.push(boxGeo(0.20, 0.28, midL, -W * 0.5 + 0.10, 0.6 + hSide + 0.14, courtZ));
-  // Low stone courtyard garden wall on right side (+X) leaving the courtyard open to afternoon light!
-  walls.push(boxGeo(0.38, 2.25, midL + 0.1, W * 0.5 - 0.19, 0.6 + 1.12, courtZ));
+  walls.push(boxGeo(0.22, 0.30, midL, -W * 0.5 + 0.11, 0.6 + hSide + 0.15, courtZ));
+  roofs.push(boxGeo(0.38, 0.14, midL + 0.22, -W * 0.5 + 0.11, 0.6 + hSide + 0.34, courtZ));
+  // Low plastered courtyard garden wall on right side (+X) with terracotta saddle coping!
+  walls.push(boxGeo(0.40, 2.25, midL + 0.1, W * 0.5 - 0.20, 0.6 + 1.12, courtZ));
+  roofs.push(boxGeo(0.62, 0.18, midL + 0.24, W * 0.5 - 0.20, 0.6 + 2.34, courtZ));
 
-  // Front street wing (+Z) with flat tamped-earth sun terrace & parapet
+  // Front street wing (+Z) with flat tamped-earth sun terrace, tiled parapet coping & vine pergola
   walls.push(boxGeo(W, hFront, dF, 0, 0.6 + hFront * 0.5, frontZ));
   socles.push(boxGeo(W - 0.40, 0.14, dF - 0.40, 0, 0.6 + hFront + 0.05, frontZ));
-  walls.push(boxGeo(W, 0.30, 0.20, 0, 0.6 + hFront + 0.15, frontZ + dF * 0.5 - 0.10));
-  walls.push(boxGeo(0.20, 0.30, dF, -W * 0.5 + 0.10, 0.6 + hFront + 0.15, frontZ));
-  walls.push(boxGeo(0.20, 0.30, dF, W * 0.5 - 0.10, 0.6 + hFront + 0.15, frontZ));
+  walls.push(boxGeo(W, 0.32, 0.22, 0, 0.6 + hFront + 0.16, frontZ + dF * 0.5 - 0.11));
+  walls.push(boxGeo(0.22, 0.32, dF, -W * 0.5 + 0.11, 0.6 + hFront + 0.16, frontZ));
+  walls.push(boxGeo(0.22, 0.32, dF, W * 0.5 - 0.11, 0.6 + hFront + 0.16, frontZ));
+  roofs.push(boxGeo(W + 0.26, 0.14, 0.38, 0, 0.6 + hFront + 0.36, frontZ + dF * 0.5 - 0.11));
+  roofs.push(boxGeo(0.38, 0.14, dF + 0.26, -W * 0.5 + 0.11, 0.6 + hFront + 0.36, frontZ));
+  roofs.push(boxGeo(0.38, 0.14, dF + 0.26, W * 0.5 - 0.11, 0.6 + hFront + 0.36, frontZ));
   for (let bx = -W * 0.40; bx <= W * 0.41; bx += 1.05) {
-    wood.push(boxGeo(0.10, 0.11, dF + 0.42, bx, 0.6 + hFront - 0.10, frontZ));
+    wood.push(boxGeo(0.11, 0.12, dF + 0.46, bx, 0.6 + hFront - 0.10, frontZ));
   }
 
-  // Street doorway, shuttered windows, rooftop clay storage vessels, chimney pot & compact tiled rain-hood
+  // Street doorway, shuttered windows on front, side & rear walls (zero blank boxy street facades!), vine pergola & vessels
   addRecessedDoor(socles, wood, recesses, -W * 0.18, 0.72, L * 0.5, 1, 1.55, 2.25);
-  addShutteredWindow(socles, wood, recesses, W * 0.22, 2.35, L * 0.5, 1, 0.92, 0.98, true);
+  addShutteredWindow(socles, wood, recesses, W * 0.22, 2.35, L * 0.5, 1, 0.96, 1.02, true);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 2.38, courtZ, -1, 0.90, 0.96);
+  addShutteredWindow(socles, wood, recesses, 0, 2.65, -L * 0.5, -1, 0.96, 1.02, true);
   addRecessedDoor(socles, wood, recesses, 0, 0.72, backZ + dB * 0.5, 1, 1.45, 2.20);
-  addTerracottaAwning(roofs, wood, { w: 2.1, d: 0.95, x: -W * 0.18, y: 3.15, z: L * 0.5, dirZ: 1 });
+  addTerracottaAwning(roofs, wood, { w: 2.35, d: 1.02, x: -W * 0.18, y: 3.18, z: L * 0.5, dirZ: 1 });
+  addRooftopVinePergola(wood, roofs, vines, { w: 4.2, d: 2.2, x: 1.1, y: 0.6 + hBack, z: backZ });
   addClayChimneyPot(roofs, -W * 0.32, 0.6 + hBack + 0.18, backZ);
   addClayVessel(roofs, W * 0.34, 0.6 + hFront + 0.12, frontZ - 0.4, 0.90);
   addClayVessel(roofs, -W * 0.36, 0.6 + hSide + 0.10, courtZ, 0.84);
@@ -2740,7 +2889,7 @@ function buildFlatMudRoofOikiaArchetype() {
     wood: mergeGeometries(wood, false),
     recess: mergeGeometries(recesses, false),
     cloth: cloths.length ? mergeGeometries(cloths, false) : null,
-    vine: null,
+    vine: vines.length ? mergeGeometries(vines, false) : null,
   };
 }
 
@@ -2765,7 +2914,7 @@ function buildSteppedFlatTerraceCourtArchetype() {
   const courtMidZ = (backZ + dB * 0.5 + L * 0.5) * 0.5;
   const courtLen = L - dB;
 
-  // 1. 2-story flat-roof rear living wing (-Z) with crisp plastered parapet & sunlit stone-flagged terrace deck
+  // 1. 2-story flat-roof rear living wing (-Z) with crisp terracotta-coped parapet & sunlit stone-flagged terrace deck
   walls.push(boxGeo(W, hBack, dB, 0, 0.6 + hBack * 0.5, backZ));
   socles.push(boxGeo(W - 0.44, 0.16, dB - 0.44, 0, 0.6 + hBack + 0.05, backZ));
   const pH1 = 0.52;
@@ -2773,9 +2922,19 @@ function buildSteppedFlatTerraceCourtArchetype() {
   walls.push(boxGeo(W, pH1, 0.24, 0, 0.6 + hBack + pH1 * 0.5, backZ + dB * 0.5 - 0.12));
   walls.push(boxGeo(0.24, pH1, dB, -W * 0.5 + 0.12, 0.6 + hBack + pH1 * 0.5, backZ));
   walls.push(boxGeo(0.24, pH1, dB, W * 0.5 - 0.12, 0.6 + hBack + pH1 * 0.5, backZ));
+  // Terracotta saddle coping tiles crowning the upper terrace parapet!
+  roofs.push(boxGeo(W + 0.26, 0.15, 0.38, 0, 0.6 + hBack + pH1 + 0.07, backZ - dB * 0.5 + 0.12));
+  roofs.push(boxGeo(W + 0.26, 0.15, 0.38, 0, 0.6 + hBack + pH1 + 0.07, backZ + dB * 0.5 - 0.12));
+  roofs.push(boxGeo(0.38, 0.15, dB + 0.26, -W * 0.5 + 0.12, 0.6 + hBack + pH1 + 0.07, backZ));
+  roofs.push(boxGeo(0.38, 0.15, dB + 0.26, W * 0.5 - 0.12, 0.6 + hBack + pH1 + 0.07, backZ));
   for (let bx = -W * 0.44; bx <= W * 0.45; bx += 0.92) {
     wood.push(boxGeo(0.11, 0.12, dB + 0.58, bx, 0.6 + hBack - 0.12, backZ));
   }
+  // Rear & side shuttered windows so no blank street walls appear from Melite/Pnyx slopes!
+  addShutteredWindow(socles, wood, recesses, -W * 0.24, 4.85, -L * 0.5, -1, 0.98, 1.06, true);
+  addShutteredWindow(socles, wood, recesses, W * 0.24, 4.85, -L * 0.5, -1, 0.98, 1.06, true);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 4.85, backZ, -1, 0.90, 1.00);
+  addSideWindow(socles, wood, recesses, W * 0.5, 4.85, backZ, 1, 0.90, 1.00);
   // Open timber shade pergola on the right half of the upper flat roof terrace
   const pTopY = 0.6 + hBack;
   const pX0 = W * 0.18;
@@ -2998,58 +3157,50 @@ export function buildAthensNeighborhoods() {
 
   const kilnSpots = [];
 
-  // 24-color Crisp Classical Mediterranean Wall Palette (V6 Round 2 Photoreal Polish):
-  // ~67% (16/24) crisp, luminous Cycladic/Attic cream-white & warm ivory so sunlit facades gleam cleanly;
-  // ~33% (8/24) refined Mediterranean lime-pigments: dusty fresco ochre, muted Pompeian rose,
-  // warm weathered apricot-sandstone, subtle weathered slate-limewash & muted olive-limestone!
+  // Round 46: Warm Sunlit Mediterranean Limewash, Ochre, Terracotta, Sienna & Limestone Plaster Diversity!
+  // Zero murky dark-charcoal or cold gray walls — every facade glows warmly in Aegean sunlight & shadow bounce!
   const wallPalette = [
-    0xf4ede0, 0xeee4d2, 0xf7f2e8, 0xeae0ce, 0xf6f0e4, 0xf1e8d8, 0xf8f4ec, 0xf3ecde, // Crisp luminous Cycladic/Attic cream-white
-    0xede3d0, 0xf5efe3, 0xe9ddc8, 0xf2eadb, 0xefe5d4, 0xf7f1e6, 0xf0e7d6, 0xf6f1e6, // Sunlit warm ivory & bright Pentelic limewash
-    0xcfa870, 0xc79e68,                                                             // Dusty fresco ochre
-    0xbc7c66, 0xb0715c,                                                             // Muted Pompeian rose
-    0xc89a78, 0xc29372,                                                             // Warm weathered apricot-sandstone
-    0xe2d9c8,                                                                       // Sun-weathered warm Attic travertine-limewash
-    0xcac5b0,                                                                       // Muted dusty olive-limestone
+    0xf7f0e2, 0xf2e7d3, 0xf9f4ea, 0xeee1cc, 0xf6efe0, 0xf3e9d6, 0xfaf5ec, 0xf4ebd9, // Sunlit Cycladic/Attic limewash & ivory
+    0xf0e4cf, 0xf7f0e4, 0xebdcca, 0xf4ead8, 0xefe3ce, 0xf8f1e4,                     // Warm Pentelic limestone cream
+    0xe4bf84, 0xdcb274, 0xe8c892, 0xd8a86a,                                         // Sunlit Attic honey-ochre & golden plaster
+    0xdba07e, 0xd29172, 0xe0ac86, 0xcc886c,                                         // Warm Mediterranean terracotta & dusty rose
+    0xe2d2b8, 0xdac6a8,                                                             // Warm sienna-travertine limewash
   ];
   // Refined Mediterranean fresco pigments & crisp ivory for Grand Aristocratic Peristyle Villas (Arch 9)
   const villaWallPalette = [
-    0xbc7c66, 0xb0715c, // Muted Pompeian rose
-    0xcfa870, 0xc79e68, // Dusty fresco ochre
-    0xc89a78,           // Warm weathered apricot-sandstone
-    0x9ea9b0,           // Weathered slate-limewash
-    0xa9ae98,           // Muted olive-limestone
-    0xf4ede0, 0xf7f2e8, // Crisp sunlit Pentelic ivory
+    0xd69476, 0xce886c, // Sunlit Pompeian terracotta-rose
+    0xe4bf84, 0xdcb274, // Warm fresco honey-ochre
+    0xdfa982,           // Sun-baked apricot-sandstone
+    0xe8dcc6,           // Warm travertine-limewash
+    0xd8d0b6,           // Pale olive-limestone
+    0xf7f0e2, 0xf9f4ea, // Crisp sunlit Pentelic ivory
   ];
   // Crisp luminous marble-ivory stucco for Heroon shrines & Krene fountain houses
-  const civicWallPalette = [0xf7f2e8, 0xf4ede0, 0xf1e9da, 0xeee4d2];
+  const civicWallPalette = [0xf9f4ea, 0xf6efe2, 0xf3ead9, 0xf0e4d0];
 
-  // 14-color Earthy Weathered Attic Baked-Clay Terracotta Roof Palette (V6 Round 2):
-  // Toned down ~18% from bright pumpkin-orange into authentic weathered Attic baked-clay sienna,
-  // dusty rose-terracotta, deep aged kiln clay, earthy russet-ochre & sun-faded buff-terracotta!
-  // Round 44 [07/12]: 5 distinct weathered Attic roof tile families calibrated for linear PBR multiply
-  // against `clay_roof_tiles_03` (lighter warm buff-clay instead of dark red so linear R*R NEVER squares into crimson!)
+  // Round 46: Sunlit Corinthian Terracotta, Sienna & Ochre-Buff Attic Roof Palette (ZERO charcoal/tar/drab-olive roofs!)
   const roofPalette = [
-    0xbda286, 0xb5997d, 0xae9175,                     // Sun-baked warm clay-terracotta (ZERO hyper-red crimson!)
-    0x9b7960, 0x927058, 0xa48268, 0x96755d,           // Classic weathered Attic sienna
-    0xd6c29c, 0xcbb38b, 0xdecca8, 0xc2a680,           // Sun-bleached pale ochre-buff Corinthian clay tiles
-    0x564840, 0x4c4039, 0x625347,                     // Deeply aged soot-patinated dark umber roofs
-    0x888d6a, 0x7c8260, 0x989876, 0x72795e,           // Lichen & moss-mottled olive-taupe / dusty sage aged roofs
+    0xd09470, 0xc88a68, 0xc0805e, 0xd49a74, // Classic sunlit Attic terracotta clay tiles
+    0xb87a5a, 0xc28464, 0xae7254, 0xc68b6a, // Warm weathered Attic sienna
+    0xdcb88c, 0xd4ac7e, 0xe2c49c, 0xcaa47c, // Sun-bleached pale ochre-buff Corinthian clay tiles
+    0xc88470, 0xbe7a66, 0xd0927c,           // Dusty Mediterranean rose-terracotta
+    0xc49c76, 0xb8906a,                     // Warm kiln-aged russet-ochre
   ];
-  // Authentic 406 BCE weathered natural cedar, cypress, aged oak & subtle muted timber tones (ZERO neon blue or lime green!):
+  // Authentic 406 BCE warm sunlit weathered Attic cedar, cypress & golden oak timber (NEVER pitch-black in shadow!)
   const woodPalette = [
-    0x7e5a3b, 0x8b6442, 0x705034, // Warm sun-aged Attic cedar
-    0x61462e, 0x563f2b,           // Seasoned dark cypress & oak
-    0x947353, 0x86674a,           // Sun-bleached driftwood pine
-    0x734435,                     // Muted weathered iron-oxide walnut
-    0x646258,                     // Sun-silvered weathered grey timber
+    0xa0754e, 0xad8056, 0x926844, // Warm sun-aged Attic cedar
+    0x84603e, 0x7a5838,           // Seasoned golden cypress & oak
+    0xb49068, 0xa8845e,           // Sun-bleached honey pine
+    0x98644c,                     // Warm weathered walnut-terracotta timber
+    0x908674,                     // Sun-silvered warm grey timber
   ];
-  // Authentic sun-weathered mineral woven linen awnings (muted terracotta, saffron, indigo-slate, natural flax — ZERO vinyl neon!)
+  // Authentic sun-weathered mineral woven linen awnings (muted terracotta, saffron, Aegean blue, striped flax)
   const clothPalette = [
-    0x3b5872, 0x48657d, // Sun-faded Aegean indigo-slate
-    0x944038, 0xa44d42, // Muted madder terracotta
-    0xc69644, 0xd0a656, // Warm saffron ochre
-    0xb26646,           // Earthy sienna rust
-    0xeadfc8, 0xe0d3b8, // Unbleached Attic flax linen
+    0x486b8a, 0x567a96, // Sunlit Aegean indigo-blue
+    0xb25444, 0xc06250, // Warm madder terracotta
+    0xd8a852, 0xe2b662, // Sunlit saffron ochre
+    0xc47652,           // Earthy sienna rust
+    0xf0e6d0, 0xe6dac0, // Unbleached Attic flax linen
   ];
 
   let maxDoorBurial = 0;
@@ -3112,18 +3263,18 @@ export function buildAthensNeighborhoods() {
           reserveParcel(x, z, 4.2);
           continue;
         }
-        // ~32% pure flat-roof terrace + wide open courtyard houses (16 & 17) right behind Dipylon Gate in 12!
-        archIdx = rPick < 0.17 ? 16 : rPick < 0.32 ? 17 : rPick < 0.44 ? 8 : rPick < 0.54 ? 13 : rPick < 0.63 ? 2
-          : rPick < 0.73 ? 7 : rPick < 0.81 ? 6 : rPick < 0.88 ? 14 : rPick < 0.94 ? 4 : 5;
+        // Rich Classical variety: ~18% tiled-coping flat-terrace houses (16 & 17) + ~82% gabled/hipped/courtyard terracotta roofs!
+        archIdx = rPick < 0.09 ? 16 : rPick < 0.18 ? 17 : rPick < 0.34 ? 8 : rPick < 0.46 ? 13 : rPick < 0.58 ? 2
+          : rPick < 0.70 ? 7 : rPick < 0.79 ? 6 : rPick < 0.87 ? 14 : rPick < 0.94 ? 4 : 5;
       } else if (deme === 'melite_koile') {
-        archIdx = rPick < 0.14 ? 16 : rPick < 0.27 ? 17 : rPick < 0.33 ? 9 : rPick < 0.39 ? 3 : rPick < 0.49 ? 12
-          : rPick < 0.59 ? 15 : rPick < 0.69 ? 14 : rPick < 0.78 ? 7 : rPick < 0.87 ? 4 : rPick < 0.94 ? 13 : 1;
+        archIdx = rPick < 0.08 ? 16 : rPick < 0.16 ? 17 : rPick < 0.24 ? 9 : rPick < 0.31 ? 3 : rPick < 0.44 ? 12
+          : rPick < 0.56 ? 15 : rPick < 0.68 ? 14 : rPick < 0.78 ? 7 : rPick < 0.87 ? 4 : rPick < 0.94 ? 13 : 1;
       } else if (deme === 'kydathenaion' || deme === 'kollytos') {
-        archIdx = rPick < 0.13 ? 16 : rPick < 0.25 ? 17 : rPick < 0.31 ? 9 : rPick < 0.37 ? 3 : rPick < 0.47 ? 15
-          : rPick < 0.57 ? 14 : rPick < 0.67 ? 7 : rPick < 0.76 ? 13 : rPick < 0.84 ? 8 : rPick < 0.92 ? 6 : 12;
+        archIdx = rPick < 0.08 ? 16 : rPick < 0.16 ? 17 : rPick < 0.24 ? 9 : rPick < 0.32 ? 3 : rPick < 0.44 ? 15
+          : rPick < 0.56 ? 14 : rPick < 0.67 ? 7 : rPick < 0.76 ? 13 : rPick < 0.84 ? 8 : rPick < 0.92 ? 6 : 12;
       } else {
-        archIdx = rPick < 0.15 ? 16 : rPick < 0.29 ? 17 : rPick < 0.34 ? 9 : rPick < 0.44 ? 15 : rPick < 0.54 ? 14
-          : rPick < 0.63 ? 13 : rPick < 0.72 ? 7 : rPick < 0.80 ? 8 : rPick < 0.87 ? 6 : rPick < 0.94 ? 12 : 4;
+        archIdx = rPick < 0.09 ? 16 : rPick < 0.18 ? 17 : rPick < 0.25 ? 9 : rPick < 0.38 ? 15 : rPick < 0.50 ? 14
+          : rPick < 0.61 ? 13 : rPick < 0.72 ? 7 : rPick < 0.81 ? 8 : rPick < 0.88 ? 6 : rPick < 0.94 ? 12 : 4;
       }
 
       // On sloped hills (sl > 0.09), avoid open-porch shop archetypes (2, 8) in favor of solid hillside forms (12, 14, 17)
@@ -3228,9 +3379,8 @@ export function buildAthensNeighborhoods() {
         wallHex, roofHex, woodHex, clothHex,
       });
 
-      // Step 4: Architectural Stepped Stone Terrace Platform (`analemma`) on sloped hillside buildings (dh >= 0.90m)!
-      // Skips near-flat plain lots to boost V7/V9 >= 34 FPS while keeping crisp stepped stone terraces on all visible hillsides!
-      const hasSteppedTerrace = terrain.dh >= 0.90;
+      // Step 4: Architectural Stepped Stone Terrace Platform (`analemma`) on sloped hillside buildings (dh >= 0.65m)!
+      const hasSteppedTerrace = terrain.dh >= 0.65;
       if (hasSteppedTerrace) {
         basementSpots.push({
           x, y: yDoorWorld, z, rotY,
@@ -3249,15 +3399,17 @@ export function buildAthensNeighborhoods() {
         }
       }
 
-      // Step 5: Exterior Stepped Dressed-Stone Entry Stairs bridging terrace/door threshold -> street/ground!
-      const nearHeroStair = (
-        Math.hypot(x, z) < 280
-        || Math.hypot(x + 360, z + 400) < 280
-        || Math.hypot(x - 110, z - 120) < 240
-        || Math.hypot(x + 720, z + 820) < 260
+      // Step 5: Exterior Stepped Dressed-Stone Entry Stairs bridging terrace/door threshold -> street/ground CITYWIDE!
+      const nearCityDistrict = (
+        Math.hypot(x, z) < 320                        // Acropolis, Tripods, South Slope
+        || Math.hypot(x + 360, z + 420) < 300         // Agora & Panathenaic Way
+        || Math.hypot(x + 520, z + 130) < 260         // Melite, Koile & Pnyx Hillsides
+        || Math.hypot(x - 190, z + 260) < 240         // Kydathenaion Residential Streets
+        || Math.hypot(x - 320, z - 210) < 240         // Ilissos & Olympieion Flank
+        || Math.hypot(x + 710, z + 800) < 260         // Kerameikos & Dipylon
       );
       const frontDrop = yDoorWorld - terrain.hDoorGround;
-      if (frontDrop > (nearHeroStair ? 0.38 : 1.05)) {
+      if (frontDrop > (nearCityDistrict ? 0.34 : 0.92)) {
         const doorEdge = terrain.toW(doorLocalX, halfL + (hasSteppedTerrace ? 0.84 : -0.05));
         entryStairSpots.push({
           x: doorEdge[0],
@@ -3269,18 +3421,12 @@ export function buildAthensNeighborhoods() {
         });
       }
 
-      // Step 6: Independently Rolled Composable Modular Architectural Add-On Layers!
-      // Keep 100% rich modular add-ons within 280m of hero views (Acropolis, Agora, Dionysus, Dipylon);
-      // cull minor micro add-ons on distant outer lots beyond 280m to keep total scene tris <= 33.5M!
+      // Step 6: Independently Rolled Composable Modular Architectural Add-On Layers across ALL city districts!
       if (!isLandmark) {
-        const nearHeroView = (
-          Math.hypot(x, z) < 280
-          || Math.hypot(x + 360, z + 400) < 280
-          || Math.hypot(x - 110, z - 120) < 240
-          || Math.hypot(x + 720, z + 820) < 260
-        );
-        // Add-On 1: Rooftop Vine-Shaded Timber Pergola & Terracotta Potted Garden (~20% of terrace/low-front buildings)
-        if ((spec.flatTerrace || archIdx === 0 || archIdx === 14) && (nearHeroView || sl > 0.025) && rnd() < 0.20) {
+        const nearHeroView = nearCityDistrict;
+        const isArterialFront = roadInfo.clearance < 12.5 && roadInfo.road?.style !== 'lane';
+        // Add-On 1: Rooftop Vine-Shaded Timber Pergola & Terracotta Potted Garden (~22% of terrace/low-front buildings)
+        if ((spec.flatTerrace || archIdx === 0 || archIdx === 14) && (nearHeroView || sl > 0.025) && rnd() < 0.22) {
           const rp = terrain.toW((rnd() - 0.5) * halfW * 0.35, -halfL * 0.18);
           addonPergolaSpots.push({
             x: rp[0], y: yBase + (spec.flatTerrace ? 4.15 : spec.roofY) * scaleY, z: rp[1],
@@ -3289,8 +3435,8 @@ export function buildAthensNeighborhoods() {
             woodHex,
           });
         }
-        // Add-On 2: Cantilevered Upper Wooden Balcony (probole) anchored strictly to solid back wing wall!
-        if (nearHeroView && spec.isTwoStory && archIdx !== 7 && archIdx !== 14 && rnd() < 0.22) {
+        // Add-On 2: Cantilevered Upper Wooden Balcony (exostes / probole) anchored strictly to solid back wing wall!
+        if (nearHeroView && spec.isTwoStory && archIdx !== 7 && archIdx !== 14 && rnd() < 0.26) {
           const sideSign = rnd() < 0.5 ? 1 : -1;
           const bp = terrain.toW(sideSign * (halfW - 0.04), -halfL + 1.95);
           addonBalconySpots.push({
@@ -3300,7 +3446,7 @@ export function buildAthensNeighborhoods() {
             woodHex, clothHex,
           });
         }
-        // Add-On 3: Carved Stone Arched Courtyard Entry Portal on street/side facade (~15% near hero views)
+        // Add-On 3: Carved Stone Arched Courtyard Entry Portal on street/side facade (~15% across districts)
         if (nearHeroView && archIdx !== 14 && archIdx !== 8 && rnd() < 0.15) {
           const pp = terrain.toW(doorLocalX, halfL - 0.02);
           addonPortalSpots.push({
@@ -3308,8 +3454,8 @@ export function buildAthensNeighborhoods() {
             scale: 0.90 + rnd() * 0.18,
           });
         }
-        // Add-On 4a: Extra Clay Chimney Stack (~14% near hero views)
-        if (nearHeroView && rnd() < 0.14) {
+        // Add-On 4a: Extra Clay Chimney Stack (~16% across districts)
+        if (nearHeroView && rnd() < 0.16) {
           const cp = terrain.toW((rnd() - 0.5) * halfW * 0.85, (rnd() - 0.5) * halfL * 0.70);
           addonChimneySpots.push({
             x: cp[0], y: yBase + (spec.roofY + 0.35) * scaleY, z: cp[1],
@@ -3318,8 +3464,8 @@ export function buildAthensNeighborhoods() {
             roofHex,
           });
         }
-        // Add-On 4b: Rooftop Attic Dovecote Loft (~8% near hero views)
-        if (nearHeroView && rnd() < 0.08) {
+        // Add-On 4b: Rooftop Attic Dovecote Loft (~11% across districts)
+        if (nearHeroView && rnd() < 0.11) {
           const dp = terrain.toW((rnd() - 0.5) * halfW * 0.65, -halfL * 0.32);
           addonDovecoteSpots.push({
             x: dp[0], y: yBase + (spec.roofY + 0.10) * scaleY, z: dp[1],
@@ -3328,8 +3474,8 @@ export function buildAthensNeighborhoods() {
             wallHex, roofHex,
           });
         }
-        // Add-On 4c: Streetfront Striped Linen Shop Awning (~18% near hero views)
-        if (nearHeroView && !spec.hasShopAwning && terrain.dh < 0.85 && rnd() < 0.18) {
+        // Add-On 4c: Streetfront Striped Woven Linen Shop Awning (boosted along arterial roads!)
+        if (nearHeroView && !spec.hasShopAwning && terrain.dh < 0.95 && rnd() < (isArterialFront ? 0.38 : 0.18)) {
           const awLocalX = (spec.doorX < 0 ? 1 : -1) * halfW * 0.32;
           const ap = terrain.toW(awLocalX, halfL + 0.02);
           addonAwningSpots.push({

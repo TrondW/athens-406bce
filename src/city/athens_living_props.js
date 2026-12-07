@@ -7,7 +7,7 @@
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
-  color, vec2, vec3, float, uv, attribute, positionLocal, positionWorld, cameraPosition, time,
+  color, vec2, vec3, float, uv, attribute, positionLocal, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, time,
   mix, smoothstep, clamp, abs, fract, floor, exp, sin, cos, pow, dot, normalize, length,
   bumpMap, mx_noise_float, mx_fractal_noise_float,
 } from 'three/tsl';
@@ -143,6 +143,8 @@ function spawnPolyHavenProp(parent, url, name, instances, { castShadow = false, 
           im.setMatrixAt(i, d.matrix);
         }
         im.instanceMatrix.needsUpdate = true;
+        im.computeBoundingSphere();
+        im.frustumCulled = true;
         parent.add(im);
         console.log(`[props] instanced Poly Haven 3D ${name}: ${instances.length} instances`);
         resolve(im);
@@ -1433,6 +1435,13 @@ function buildGateStablesAndCarts(propPools) {
     { x: -452, z: -268, rotY: 0.65 },  // Street of the Marble Workers workshop cart
     { x: -530, z: -135, rotY: -0.42 }, // Industrial District / Melite lane
     { x: -512, z: -612, rotY: 0.78 },  // Panathenaic Way Kerameikos trade wagon
+    // Round 46 Citywide Living Carts: Shot 11 closeup, Shot 08 Agora, Shot 07 Panathenaic, Shot 06 Melite, Shot 09 Kerameikos!
+    { x: -285.5, z: -382.5, rotY: -0.58 }, // Shot 11 Living Closeup supply cart
+    { x: -302.5, z: -385.5, rotY:  0.65 }, // Shot 11 Agora east-lane handcart/wagon
+    { x: -339.5, z: -435.5, rotY:  0.38 }, // Shot 08 Agora Market supply cart
+    { x: -432.5, z: -538.0, rotY:  0.82 }, // Shot 07 Panathenaic Way merchant cart
+    { x: -526.0, z: -122.0, rotY: -0.68 }, // Shot 06 Melite hillside trade cart
+    { x: -714.5, z: -801.5, rotY:  0.76 }, // Shot 09 Kerameikos heavy timber/marble ox-cart
   ];
   carts.push(...extraCarts);
 
@@ -5392,127 +5401,369 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
   g.name = 'tripods-agora-animals-and-clutter';
   const rnd = mulberry32(4062424);
 
-  const colorGeo = (raw, hex, varBot = 0.80, varTop = 1.04) => {
-    // Compute smooth normals BEFORE toNonIndexed() so feathered chicken bodies stay smooth, not flat-faceted!
-    raw.computeVertexNormals();
-    const geo = raw.index ? raw.toNonIndexed() : raw.clone();
-    if (geo.attributes.uv) geo.deleteAttribute('uv');
-    const pos = geo.attributes.position;
-    let minY = Infinity, maxY = -Infinity;
-    for (let i = 0; i < pos.count; i++) {
-      const y = pos.getY(i);
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
+  // =========================================================================
+  // ROUND 46 MUSEUM-GRADE ANATOMICAL MEDITERRANEAN ANIMALS (14 BLENDER PBR GLBs!)
+  //   - Replaces R24/R45 primitive sphere/cone chickens citywide!
+  //   - Grounded 100% via propSurfaceY() (min.y === 0.000m in every GLB, valid UVs!).
+  //   - Subtle WebGPU-safe yaw-invariant TSL animation (breathing, head graze/peck, tail/wing bob)
+  //     with ZERO extra per-instance vertex buffer attributes (strictly <= 8 WebGPU buffers!).
+  //   - All animal GLB loader promises pushed into _propModelPromises so waitForPropModels() awaits them!
+  // =========================================================================
+  const createLivingAnimalMaterial = (spec) => {
+    const mat = new THREE.MeshStandardNodeMaterial({
+      color: 0xffffff,
+      vertexColors: true,
+      roughness: spec.roughness ?? 0.86,
+      metalness: 0.0,
+    });
+    mat.name = `animal-pbr-tsl:${spec.id}`;
+
+    const gp = positionGeometry;
+    const wp = positionWorld;
+    // Per-instance deterministic phase derived from quantized world origin (0 extra vertex buffers!)
+    const phase = wp.x.mul(0.43).add(wp.z.mul(0.67));
+    // Strictly pin hooves/paws/claws solidly on ground (gp.y < 0.06 -> 0 displacement!)
+    const groundPin = smoothstep(0.06, spec.height * 0.28, gp.y);
+    const breathAmp = float(spec.breathAmp ?? 0.006);
+    const breathY = sin(time.mul(spec.breathFreq ?? 2.0).add(phase)).mul(breathAmp).mul(groundPin);
+
+    let headY = float(0.0);
+    if (spec.motion === 'peck') {
+      // Rhythmic bird pecking / bobbing motion biased toward front head (+Z in glTF!)
+      const frontMask = smoothstep(0.02, spec.len * 0.42, gp.z).mul(groundPin);
+      headY = sin(time.mul(4.8).add(phase.mul(2.1))).mul(0.022).mul(frontMask);
+    } else if (spec.motion === 'graze') {
+      // Gentle sheep/goat grazing head-nod toward grass
+      const frontMask = smoothstep(0.08, spec.len * 0.42, gp.z).mul(groundPin);
+      headY = sin(time.mul(2.4).add(phase.mul(1.7))).mul(0.028).mul(frontMask);
+    } else if (spec.motion === 'head_nod') {
+      // Subtle donkey/horse/ox/dog alert head & ear sway
+      const headMask = smoothstep(spec.height * 0.55, spec.height * 0.88, gp.y)
+        .mul(smoothstep(0.05, spec.len * 0.35, gp.z));
+      headY = sin(time.mul(1.65).add(phase)).mul(0.018).mul(headMask);
     }
-    const span = Math.max(0.01, maxY - minY);
-    const c = new THREE.Color(hex);
-    const col = new Float32Array(pos.count * 3);
-    for (let i = 0; i < pos.count; i++) {
-      const t = (pos.getY(i) - minY) / span;
-      const m = varBot + t * (varTop - varBot);
-      col[i * 3] = Math.min(1, c.r * m);
-      col[i * 3 + 1] = Math.min(1, c.g * m);
-      col[i * 3 + 2] = Math.min(1, c.b * m);
-    }
-    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    return geo;
+    const tailMask = smoothstep(-0.08, -spec.len * 0.42, gp.z).mul(groundPin);
+    const tailY = sin(time.mul(3.8).add(phase.mul(2.7))).mul(spec.tailAmp ?? 0.008).mul(tailMask);
+
+    mat.positionNode = positionLocal.add(vec3(float(0.0), breathY.add(headY).add(tailY), float(0.0)));
+
+    // Tactile fur/wool/feather micro-grain bump + sunlit Mediterranean rim fuzz
+    const coatGrain = mx_noise_float(gp.mul(spec.grainFreq ?? 38.0)).mul(0.5).add(0.5);
+    const coatMacro = mx_noise_float(gp.mul(9.0).add(wp.mul(0.25))).mul(0.5).add(0.5);
+    mat.normalNode = bumpMap(coatGrain.mul(0.65).add(coatMacro.mul(0.35)), float(spec.bumpScale ?? 0.42));
+    mat.roughnessNode = clamp(float(spec.roughness ?? 0.86).add(coatGrain.sub(0.5).mul(0.10)), 0.62, 0.96);
+
+    const wn = normalize(normalWorldGeometry);
+    const viewDir = normalize(cameraPosition.sub(wp));
+    const fresnel = pow(clamp(float(1.0).sub(abs(dot(wn, viewDir))), 0.0, 1.0), float(3.4));
+    const sunUp = clamp(dot(wn, SKY_UNIFORMS.sunDir).mul(0.5).add(0.5), 0.15, 1.0);
+    mat.emissiveNode = vec3(0.14, 0.12, 0.09).mul(SKY_UNIFORMS.sunColor).mul(fresnel).mul(sunUp).mul(groundPin).mul(0.22);
+    return mat;
   };
 
-  const animalMat = new THREE.MeshStandardNodeMaterial({
-    color: 0xffffff,
-    vertexColors: true,
-    roughness: 0.86,
-    metalness: 0.0,
-  });
+  const spawnAnimalSpecies = (spec, instances) => {
+    if (!instances || instances.length === 0) return;
+    const url = `/external_assets/pbr/models/animals/${spec.id}.glb`;
+    const p = new Promise((resolve) => {
+      _propGltfLoader.load(
+        url,
+        (gltf) => {
+          gltf.scene.updateMatrixWorld(true);
+          let srcMesh = null;
+          gltf.scene.traverse((o) => {
+            if (!srcMesh && o.isMesh && o.geometry) srcMesh = o;
+          });
+          if (!srcMesh) { resolve(null); return; }
+          const geo = srcMesh.geometry.clone();
+          if (srcMesh.matrixWorld && !srcMesh.matrixWorld.equals(new THREE.Matrix4())) {
+            geo.applyMatrix4(srcMesh.matrixWorld);
+          }
+          if (!geo.attributes.normal) geo.computeVertexNormals();
+          // Guarantee exact min.y === 0.000m (zero floating hooves or buried paws!)
+          geo.computeBoundingBox();
+          if (geo.boundingBox && Math.abs(geo.boundingBox.min.y) > 0.0005) {
+            geo.translate(0, -geo.boundingBox.min.y, 0);
+            geo.computeBoundingBox();
+          }
+          // Guarantee valid uv attribute (0 "uv not found" warnings!)
+          if (!geo.attributes.uv && geo.attributes.position) {
+            const pa = geo.attributes.position;
+            const uva = new Float32Array(pa.count * 2);
+            for (let i = 0; i < pa.count; i++) {
+              uva[i * 2] = (pa.getX(i) + pa.getZ(i)) * 0.5;
+              uva[i * 2 + 1] = pa.getY(i) * 0.5;
+            }
+            geo.setAttribute('uv', new THREE.BufferAttribute(uva, 2));
+          }
+          geo.computeBoundingSphere();
 
-  // 1. Smooth-shaded Mediterranean Chicken geometry (~240 tris, grounded y=0, standing or head-down pecking)
-  const buildChickenGeo = (pecking = false) => {
-    const parts = [];
-    const body = new THREE.SphereGeometry(0.115, 10, 7);
-    body.scale(0.86, 0.92, 1.38);
-    body.rotateX(pecking ? 0.42 : -0.06);
-    body.translate(0, pecking ? 0.21 : 0.24, 0);
-    parts.push(colorGeo(body, 0xcab89d, 0.78, 1.06));
-    for (const sgn of [-1, 1]) {
-      const wing = new THREE.SphereGeometry(0.085, 8, 6);
-      wing.scale(0.32, 0.72, 1.25);
-      wing.rotateX(pecking ? 0.36 : -0.08);
-      wing.translate(sgn * 0.095, pecking ? 0.21 : 0.24, -0.01);
-      parts.push(colorGeo(wing, 0xaa9274, 0.74, 1.02));
-    }
-    const tail = new THREE.ConeGeometry(0.065, 0.17, 6);
-    tail.scale(0.45, 1.0, 1.2);
-    tail.rotateX(pecking ? -0.45 : -0.78);
-    tail.translate(0, pecking ? 0.30 : 0.31, -0.15);
-    parts.push(colorGeo(tail, 0x7c634a, 0.72, 1.0));
-    const neck = new THREE.CylinderGeometry(0.032, 0.052, 0.13, 7);
-    neck.rotateX(pecking ? 1.15 : 0.26);
-    neck.translate(0, pecking ? 0.16 : 0.34, pecking ? 0.15 : 0.12);
-    parts.push(colorGeo(neck, 0xd4c3a8, 0.86, 1.04));
-    const head = new THREE.SphereGeometry(0.045, 8, 6);
-    head.translate(0, pecking ? 0.10 : 0.41, pecking ? 0.21 : 0.15);
-    parts.push(colorGeo(head, 0xd8c8ae, 0.90, 1.06));
-    const comb = new THREE.BoxGeometry(0.016, 0.038, 0.058);
-    comb.translate(0, pecking ? 0.135 : 0.455, pecking ? 0.205 : 0.15);
-    parts.push(colorGeo(comb, 0xb82e24, 0.85, 1.05));
-    const beak = new THREE.ConeGeometry(0.016, 0.048, 5);
-    beak.rotateX(pecking ? 2.25 : 1.55);
-    beak.translate(0, pecking ? 0.078 : 0.402, pecking ? 0.245 : 0.195);
-    parts.push(colorGeo(beak, 0xd8a836, 0.88, 1.05));
-    for (const sgn of [-1, 1]) {
-      const leg = new THREE.CylinderGeometry(0.010, 0.008, 0.16, 5);
-      leg.translate(sgn * 0.042, 0.08, -0.01);
-      parts.push(colorGeo(leg, 0xc89a42, 0.80, 1.0));
-      const foot = new THREE.BoxGeometry(0.038, 0.012, 0.068);
-      foot.translate(sgn * 0.042, 0.006, 0.012);
-      parts.push(colorGeo(foot, 0xb88c38, 0.82, 1.0));
-    }
-    return mergeGeometries(parts, false);
+          const mat = createLivingAnimalMaterial(spec);
+          const im = new THREE.InstancedMesh(geo, mat, instances.length);
+          im.name = `animals:${spec.id}`;
+          im.castShadow = Boolean(spec.castShadow);
+          im.userData.castShadow = Boolean(spec.castShadow);
+          im.receiveShadow = true;
+          im.frustumCulled = true;
+
+          const d = new THREE.Object3D();
+          const col = new THREE.Color();
+          for (let i = 0; i < instances.length; i++) {
+            const it = instances[i];
+            const y = it.y !== undefined ? it.y : propSurfaceY(it.x, it.z, it.yOff || 0.0);
+            d.position.set(it.x, y, it.z);
+            d.rotation.set(it.rx || 0, it.yaw || 0, it.rz || 0);
+            d.scale.setScalar(it.sc || 1.0);
+            d.updateMatrix();
+            im.setMatrixAt(i, d.matrix);
+            col.setHex(it.tint || 0xffffff);
+            im.setColorAt(i, col);
+          }
+          im.instanceMatrix.needsUpdate = true;
+          if (im.instanceColor) im.instanceColor.needsUpdate = true;
+          im.computeBoundingSphere();
+          g.add(im);
+          console.log(`[animals] instanced ${spec.id}.glb: ${instances.length} instances`);
+          resolve(im);
+        },
+        undefined,
+        () => resolve(null),
+      );
+    });
+    _propModelPromises.push(p);
   };
-  const chickenStandGeo = buildChickenGeo(false);
-  const chickenPeckGeo = buildChickenGeo(true);
+
+  // --- 1. Laden Attic Pack Donkeys (wooden sawbuck saddle, wicker panniers, amphorae & grain sacks!) ---
+  spawnAnimalSpecies(
+    { id: 'donkey_laden', height: 1.54, len: 1.45, motion: 'head_nod', breathAmp: 0.008, grainFreq: 36, roughness: 0.87, castShadow: true },
+    [
+      // 01 Street of the Tripods (tucked along right verge, strictly clear of 02 Nikias doorway!)
+      { x: 223.8, z: 53.5, yaw: -2.42, sc: 0.96, tint: 0xffffff },
+      // 11 Living Characters, Animals & Carts Closeup (BOTH camera corridors!)
+      { x: -288.2, z: -384.6, yaw: -0.78, sc: 1.02, tint: 0xffffff },
+      { x: -301.8, z: -387.8, yaw:  0.92, sc: 1.00, tint: 0xf6efe6 },
+      // 08 Classical Agora Market & 20 V4 Agora
+      { x: -336.8, z: -432.5, yaw: -2.15, sc: 1.00, tint: 0xffffff },
+      { x: -346.5, z: -446.8, yaw:  1.15, sc: 0.98, tint: 0xf4eadf },
+      { x: -366.8, z: -468.8, yaw:  0.48, sc: 0.98, tint: 0xffffff },
+      // 07 Panathenaic Way (Processional Avenue!)
+      { x: -443.8, z: -548.5, yaw:  0.82, sc: 1.02, tint: 0xffffff },
+      { x: -421.5, z: -528.0, yaw: -2.28, sc: 0.98, tint: 0xf2e8dc },
+      // 06 Melite Hillside & 05 Kydathenaion Residential Street
+      { x: -523.8, z: -124.2, yaw: -0.72, sc: 0.96, tint: 0xffffff },
+      { x:  153.5, z: -222.8, yaw: -2.20, sc: 0.96, tint: 0xf8f1e8 },
+      { x:  201.5, z: -289.0, yaw:  0.85, sc: 0.96, tint: 0xffffff },
+      // 09 Kerameikos & Dipylon Gate approach
+      { x: -704.0, z: -795.5, yaw:  0.76, sc: 1.00, tint: 0xffffff },
+    ],
+  );
+
+  // --- 2. Unladen Attic Donkeys / Mules ---
+  spawnAnimalSpecies(
+    { id: 'donkey_standing', height: 1.54, len: 1.45, motion: 'head_nod', breathAmp: 0.008, grainFreq: 38, roughness: 0.88, castShadow: true },
+    [
+      { x: -284.2, z: -379.5, yaw:  2.35, sc: 0.98, tint: 0xffffff }, // 11 Closeup
+      { x: -430.2, z: -534.8, yaw:  0.75, sc: 1.00, tint: 0xefe5d8 }, // 07 Panathenaic Way
+      { x: -342.4, z: -439.2, yaw: -1.45, sc: 0.96, tint: 0xffffff }, // 08 Agora Market
+      { x: -533.5, z: -116.5, yaw:  1.15, sc: 0.95, tint: 0xf4ece2 }, // 06 Melite
+      { x:  144.0, z: -230.5, yaw:  0.95, sc: 0.96, tint: 0xffffff }, // 05 Kydathenaion
+      { x: -726.5, z: -809.5, yaw:  1.20, sc: 0.98, tint: 0xede2d4 }, // 09 Kerameikos
+    ],
+  );
+
+  // --- 3. Classical Greek Cavalry / Processional Horses (Parthenon Frieze Proportions!) ---
+  spawnAnimalSpecies(
+    { id: 'horse_standing', height: 2.03, len: 2.05, motion: 'head_nod', breathAmp: 0.009, grainFreq: 32, roughness: 0.74, castShadow: true },
+    [
+      // 07 Panathenaic Way Processional Avenue (unmistakable noble Classical steed!)
+      { x: -438.2, z: -542.2, yaw:  0.84, sc: 1.00, tint: 0xffffff },
+      // 11 Living Closeup / Central Agora Panathenaic border
+      { x: -290.5, z: -375.5, yaw: -2.42, sc: 0.98, tint: 0xf4e4d6 },
+      // 08 Classical Agora near Stoa of Zeus / Panathenaic corner
+      { x: -351.8, z: -458.5, yaw:  1.25, sc: 0.98, tint: 0xe6d8c8 },
+      // 09 Kerameikos / 23 Dipylon Gate Cavalry Patrol!
+      { x: -698.5, z: -790.2, yaw: -2.30, sc: 1.02, tint: 0xffffff },
+      { x: -689.0, z: -799.5, yaw: -2.35, sc: 1.00, tint: 0xdccbb8 },
+      // Acropolis Panathenaic Ramp lower approach (14)
+      { x: -188.5, z: -12.5,  yaw:  1.25, sc: 0.98, tint: 0xffffff },
+    ],
+  );
+
+  // --- 4. Heavy Yoked Attic Draft Oxen (paired in front of trade wagons!) ---
+  spawnAnimalSpecies(
+    { id: 'ox_draft', height: 1.84, len: 2.24, motion: 'head_nod', breathAmp: 0.010, grainFreq: 30, roughness: 0.85, castShadow: true },
+    [
+      // 09 Kerameikos Sacred Way ox-team hitched ahead of timber/marble cart (-714.5, -801.5)
+      { x: -712.2, z: -799.2, yaw:  0.76, sc: 0.98, tint: 0xffffff },
+      { x: -710.8, z: -800.6, yaw:  0.78, sc: 0.96, tint: 0xf0e0d0 },
+      // Dipylon Gate outer trade ox (-680, -784 cart)
+      { x: -677.6, z: -781.6, yaw:  0.78, sc: 0.98, tint: 0xffffff },
+      // Panathenaic Way Kerameikos heavy wagon (-512, -612)
+      { x: -509.6, z: -609.6, yaw:  0.78, sc: 0.98, tint: 0xf2e4d6 },
+      // Lower Acropolis marble-hauling draft ox near Panathenaic bend
+      { x: -214.5, z: -32.0,  yaw:  1.10, sc: 0.98, tint: 0xffffff },
+    ],
+  );
+
+  // --- 5. Classical Laconian Hounds / Athenian Street Dogs (Standing & Resting!) ---
+  spawnAnimalSpecies(
+    { id: 'dog_standing', height: 0.87, len: 1.05, motion: 'head_nod', breathAmp: 0.006, grainFreq: 42, roughness: 0.84, castShadow: true },
+    [
+      { x:  217.7, z:   57.3, yaw:  1.25, sc: 0.96, tint: 0xffffff }, // 01 Street of the Tripods
+      { x: -292.2, z: -389.0, yaw:  0.65, sc: 1.00, tint: 0xffffff }, // 11 Closeup foreground
+      { x: -306.5, z: -388.2, yaw: -1.15, sc: 0.98, tint: 0xf2e4d4 }, // 11 R45 closeup lane
+      { x: -332.8, z: -427.6, yaw: -2.05, sc: 0.98, tint: 0xffffff }, // 08 Classical Agora
+      { x: -363.8, z: -478.2, yaw:  0.85, sc: 0.96, tint: 0xebd8c4 }, // 20 V4 Agora foreground
+      { x: -441.5, z: -545.2, yaw:  0.78, sc: 1.00, tint: 0xffffff }, // 07 Panathenaic Way
+      { x: -724.2, z: -808.2, yaw:  0.95, sc: 0.98, tint: 0xf4e8da }, // 09 Kerameikos
+      { x:  157.8, z: -220.4, yaw: -2.10, sc: 0.96, tint: 0xffffff }, // 05 Kydathenaion
+      { x: -518.2, z: -129.8, yaw: -0.65, sc: 0.96, tint: 0xeddcc8 }, // 06 Melite
+    ],
+  );
+  spawnAnimalSpecies(
+    { id: 'dog_resting', height: 0.46, len: 1.05, motion: 'head_nod', breathAmp: 0.005, grainFreq: 42, roughness: 0.85, castShadow: false },
+    [
+      { x:  214.6, z:   55.4, yaw:  0.95, sc: 0.96, tint: 0xf4e6d6 }, // 01 Tripods warm stoop
+      { x: -287.4, z: -388.2, yaw: -2.15, sc: 1.00, tint: 0xffffff }, // 11 Closeup sunlit cobble
+      { x: -343.2, z: -436.0, yaw:  1.45, sc: 0.98, tint: 0xebd8c4 }, // 08 Agora stall shade
+      { x: -517.2, z: -130.6, yaw:  0.42, sc: 0.96, tint: 0xffffff }, // 06 Melite doorway
+      { x:  204.5, z: -290.5, yaw: -1.65, sc: 0.96, tint: 0xf2e4d4 }, // 05 Kydathenaion
+    ],
+  );
+
+  // --- 6. Mediterranean Goats (Standing & Grazing Herds on Pnyx, Areopagus, Kerameikos, Melite, Ilissos & South Slope!) ---
+  spawnAnimalSpecies(
+    { id: 'goat_standing', height: 1.09, len: 0.96, motion: 'head_nod', breathAmp: 0.006, grainFreq: 40, roughness: 0.88, castShadow: false },
+    [
+      { x: -294.2, z: -381.8, yaw:  1.15, sc: 0.96, tint: 0xffffff }, // 11 Closeup livestock merchant
+      { x: -519.6, z: -128.4, yaw: -0.95, sc: 0.96, tint: 0xf4e8d8 }, // 06 Melite rocky terrace
+      { x: -531.5, z: -119.2, yaw:  1.65, sc: 0.94, tint: 0xe6d4be }, // 06 Melite hillside
+      { x: -727.5, z: -811.8, yaw:  0.55, sc: 0.98, tint: 0xffffff }, // 09 Kerameikos verge
+      { x: -719.2, z: -808.5, yaw: -1.45, sc: 0.96, tint: 0xead8c4 }, // 09 Kerameikos tombs
+      { x: -620.5, z:  -42.0, yaw:  1.25, sc: 1.00, tint: 0xffffff }, // 22 Pnyx slope herd
+      { x: -612.0, z:  -48.5, yaw: -2.10, sc: 0.96, tint: 0xe2ceb8 }, // 22 Pnyx slope
+      { x: -292.0, z: -124.0, yaw:  0.75, sc: 0.98, tint: 0xffffff }, // Areopagus slope
+      { x:  326.0, z:  248.5, yaw: -0.85, sc: 0.98, tint: 0xf4e8da }, // 12 Ilissos banks
+      { x:   28.5, z:  168.0, yaw:  1.45, sc: 0.96, tint: 0xffffff }, // 10/19 South Slope grove
+    ],
+  );
+  spawnAnimalSpecies(
+    { id: 'goat_grazing', height: 0.80, len: 0.96, motion: 'graze', breathAmp: 0.006, grainFreq: 40, roughness: 0.88, castShadow: false },
+    [
+      { x: -520.9, z: -127.4, yaw:  2.25, sc: 0.95, tint: 0xffffff }, // 06 Melite verge
+      { x: -729.0, z: -810.5, yaw: -0.85, sc: 0.98, tint: 0xf2e4d4 }, // 09 Kerameikos
+      { x: -721.4, z: -807.2, yaw:  1.85, sc: 0.94, tint: 0xe4d2bc }, // 09 Kerameikos
+      { x: -624.0, z:  -44.2, yaw: -1.15, sc: 1.00, tint: 0xffffff }, // 22 Pnyx herd
+      { x: -616.5, z:  -46.8, yaw:  0.45, sc: 0.96, tint: 0xf0e2d0 }, // 22 Pnyx herd
+      { x: -608.8, z:  -51.0, yaw:  2.55, sc: 0.98, tint: 0xe8d6c0 }, // 22 Pnyx herd
+      { x: -286.5, z: -126.5, yaw: -1.80, sc: 0.96, tint: 0xffffff }, // Areopagus
+      { x: -281.0, z: -121.0, yaw:  0.95, sc: 0.95, tint: 0xf2e4d4 }, // Areopagus
+      { x:  322.5, z:  252.0, yaw:  1.15, sc: 0.98, tint: 0xffffff }, // 12 Ilissos banks
+      { x:  331.0, z:  244.5, yaw: -2.05, sc: 0.96, tint: 0xe6d6c2 }, // 12 Ilissos banks
+      { x:   24.2, z:  171.5, yaw: -0.65, sc: 0.95, tint: 0xffffff }, // 10/19 South Slope
+      { x:   31.5, z:  165.2, yaw:  2.15, sc: 0.94, tint: 0xf0e2d0 }, // 10/19 South Slope
+    ],
+  );
+
+  // --- 7. Woolly Attic Grazing Sheep Herds (Kerameikos, Pnyx, Areopagus, Ilissos & South Slope!) ---
+  spawnAnimalSpecies(
+    { id: 'sheep_grazing', height: 0.91, len: 0.98, motion: 'graze', breathAmp: 0.007, grainFreq: 48, roughness: 0.94, castShadow: false },
+    [
+      { x: -731.2, z: -812.6, yaw:  0.65, sc: 0.98, tint: 0xffffff }, // 09 Kerameikos
+      { x: -725.8, z: -813.4, yaw: -1.25, sc: 0.96, tint: 0xf6f0e6 }, // 09 Kerameikos
+      { x: -717.5, z: -810.0, yaw:  2.10, sc: 0.95, tint: 0xfaf5ec }, // 09 Kerameikos
+      { x: -628.0, z:  -48.0, yaw:  0.85, sc: 1.00, tint: 0xffffff }, // 22 Pnyx slopes
+      { x: -622.5, z:  -52.5, yaw: -1.95, sc: 0.96, tint: 0xf5eee4 }, // 22 Pnyx slopes
+      { x: -614.0, z:  -54.0, yaw:  1.35, sc: 0.98, tint: 0xffffff }, // 22 Pnyx slopes
+      { x: -296.5, z: -129.0, yaw: -0.75, sc: 0.96, tint: 0xf8f2e8 }, // Areopagus
+      { x: -290.0, z: -132.5, yaw:  2.35, sc: 0.95, tint: 0xffffff }, // Areopagus
+      { x:  328.5, z:  255.0, yaw: -1.45, sc: 0.98, tint: 0xffffff }, // 12 Ilissos banks
+      { x:  334.0, z:  250.5, yaw:  0.95, sc: 0.96, tint: 0xf4ece2 }, // 12 Ilissos banks
+      { x:  338.5, z:  256.5, yaw:  2.65, sc: 0.95, tint: 0xffffff }, // 12 Ilissos banks
+      { x:   21.5, z:  167.0, yaw:  1.15, sc: 0.95, tint: 0xf6f0e6 }, // 10/19 South Slope
+    ],
+  );
+
+  // --- 8. Sculpted Mediterranean Chickens & Roosters (Replaces R45 blobby primitive spheres!) ---
   const chickenSpots = [
-    // 01 Street of the Tripods (3 natural side-profile verge hens grazing by boulder — removed round orange cobble-center toy blob!)
-    { x: 215.2, z: 58.6, yaw:  0.85, peck: true,  tint: 0xb88b62, sc: 0.92 },
-    { x: 215.9, z: 57.9, yaw: -1.65, peck: false, tint: 0xd8ccb6, sc: 0.90 },
-    { x: 216.6, z: 58.3, yaw:  1.95, peck: true,  tint: 0x8e6648, sc: 0.88 },
-    // 11 Classical Agora (3 beside foreground flower stall + 2 near fountain/wellhead cobbles!)
-    { x: -363.6, z: -475.8, yaw:  1.15, peck: true,  tint: 0xc28c5c, sc: 0.94 },
-    { x: -364.2, z: -476.4, yaw: -1.45, peck: false, tint: 0xdcd0ba, sc: 0.92 },
-    { x: -363.1, z: -476.8, yaw:  2.45, peck: true,  tint: 0x8a6244, sc: 0.90 },
-    { x: -365.4, z: -483.8, yaw:  0.55, peck: true,  tint: 0xb87e52, sc: 0.92 },
-    { x: -366.1, z: -484.4, yaw: -2.05, peck: false, tint: 0xd4c7b0, sc: 0.90 },
+    // 01 Street of the Tripods left verge
+    { x:  215.2, z:   58.6, yaw:  0.85, peck: true,  tint: 0xdca87c, sc: 0.96 },
+    { x:  215.9, z:   57.9, yaw: -1.65, peck: false, tint: 0xf4eadc, sc: 0.98 },
+    { x:  216.6, z:   58.3, yaw:  1.95, peck: true,  tint: 0xb68664, sc: 0.92 },
+    { x:  216.1, z:   56.9, yaw: -0.55, peck: false, tint: 0xe2bc8e, sc: 0.95 },
+    // 11 Living Characters, Animals & Carts Closeup
+    { x: -289.8, z: -387.6, yaw:  1.25, peck: true,  tint: 0xe6b688, sc: 0.98 },
+    { x: -290.6, z: -388.2, yaw: -1.45, peck: false, tint: 0xf6eee2, sc: 0.96 },
+    { x: -291.2, z: -387.2, yaw:  2.35, peck: true,  tint: 0xc28a62, sc: 0.94 },
+    { x: -304.2, z: -389.6, yaw:  0.65, peck: true,  tint: 0xdca478, sc: 0.96 },
+    { x: -305.0, z: -390.2, yaw: -2.15, peck: false, tint: 0xf2e6d6, sc: 0.95 },
+    // 08 Classical Agora & 20 V4 Agora foreground
+    { x: -331.4, z: -426.2, yaw:  0.95, peck: true,  tint: 0xd8a274, sc: 0.96 },
+    { x: -332.0, z: -426.8, yaw: -1.85, peck: false, tint: 0xf4eadc, sc: 0.94 },
+    { x: -363.6, z: -475.8, yaw:  1.15, peck: true,  tint: 0xe0aa7c, sc: 0.96 },
+    { x: -364.2, z: -476.4, yaw: -1.45, peck: false, tint: 0xf6eee0, sc: 0.94 },
+    { x: -363.1, z: -476.8, yaw:  2.45, peck: true,  tint: 0xb88462, sc: 0.92 },
+    // 06 Melite & 05 Kydathenaion residential alleys
+    { x: -521.4, z: -126.5, yaw:  0.45, peck: true,  tint: 0xdca87c, sc: 0.94 },
+    { x: -522.2, z: -126.0, yaw: -2.10, peck: false, tint: 0xf4eadc, sc: 0.94 },
+    { x:  155.4, z: -221.2, yaw:  1.35, peck: true,  tint: 0xc48e66, sc: 0.94 },
+    { x:  156.2, z: -220.6, yaw: -1.15, peck: false, tint: 0xf2e8da, sc: 0.94 },
   ];
-  const standChicks = chickenSpots.filter((c) => !c.peck);
-  const peckChicks = chickenSpots.filter((c) => c.peck);
-  const addAnimalBatch = (name, geo, list, castShadow = false) => {
-    if (!list.length) return;
-    const im = new THREE.InstancedMesh(geo, animalMat, list.length);
-    im.name = name;
-    im.castShadow = castShadow;
-    im.userData.castShadow = castShadow;
-    im.receiveShadow = true;
-    const d = new THREE.Object3D();
-    const col = new THREE.Color();
-    for (let i = 0; i < list.length; i++) {
-      const it = list[i];
-      const y = propSurfaceY(it.x, it.z, 0.0);
-      d.position.set(it.x, y, it.z);
-      d.rotation.set(0, it.yaw, 0);
-      d.scale.setScalar(it.sc || 1.0);
-      d.updateMatrix();
-      im.setMatrixAt(i, d.matrix);
-      col.setHex(it.tint || 0xffffff);
-      im.setColorAt(i, col);
-    }
-    im.instanceMatrix.needsUpdate = true;
-    if (im.instanceColor) im.instanceColor.needsUpdate = true;
-    im.computeBoundingSphere();
-    im.frustumCulled = true;
-    g.add(im);
-  };
-  addAnimalBatch('animals:chickens-standing', chickenStandGeo, standChicks, false);
-  addAnimalBatch('animals:chickens-pecking', chickenPeckGeo, peckChicks, false);
+  spawnAnimalSpecies(
+    { id: 'chicken_stand', height: 0.46, len: 0.38, motion: 'head_nod', breathAmp: 0.004, grainFreq: 55, roughness: 0.86, castShadow: false },
+    chickenSpots.filter((c) => !c.peck),
+  );
+  spawnAnimalSpecies(
+    { id: 'chicken_peck', height: 0.44, len: 0.38, motion: 'peck', breathAmp: 0.004, grainFreq: 55, roughness: 0.86, castShadow: false },
+    chickenSpots.filter((c) => c.peck),
+  );
+
+  // --- 9. Mediterranean Rock Doves / City Pigeons (Fountain rims, Agora stalls, Tripods, Panathenaic Way & Acropolis!) ---
+  const pigeonSpots = [
+    // 01 Street of the Tripods near Lysikrates steps
+    { x:  218.5, z:   55.4, yaw:  0.75, peck: true,  tint: 0xffffff, sc: 1.05 },
+    { x:  219.0, z:   55.9, yaw: -1.55, peck: false, tint: 0xf0ece6, sc: 1.00 },
+    { x:  218.2, z:   56.3, yaw:  2.25, peck: true,  tint: 0xe2e4e8, sc: 1.02 },
+    // 11 Living Closeup & 08 Agora plaza
+    { x: -293.0, z: -390.2, yaw:  0.95, peck: true,  tint: 0xffffff, sc: 1.08 },
+    { x: -292.4, z: -390.8, yaw: -1.25, peck: false, tint: 0xf2eee8, sc: 1.04 },
+    { x: -293.6, z: -389.5, yaw:  2.45, peck: true,  tint: 0xe6e8ec, sc: 1.02 },
+    { x: -334.5, z: -428.5, yaw: -0.65, peck: true,  tint: 0xffffff, sc: 1.06 },
+    { x: -335.2, z: -429.0, yaw:  1.85, peck: false, tint: 0xeeeae4, sc: 1.04 },
+    { x: -365.4, z: -483.8, yaw:  0.55, peck: true,  tint: 0xffffff, sc: 1.05 },
+    { x: -366.1, z: -484.4, yaw: -2.05, peck: false, tint: 0xf2eee8, sc: 1.02 },
+    // 07 Panathenaic Way
+    { x: -447.6, z: -551.2, yaw:  0.95, peck: true,  tint: 0xffffff, sc: 1.06 },
+    { x: -446.8, z: -550.4, yaw: -1.65, peck: false, tint: 0xece8e2, sc: 1.02 },
+    // 13 Parthenon Forecourt & 16 Acropolis Summit
+    { x:  -54.5, z:  -16.5, yaw:  1.15, peck: true,  tint: 0xffffff, sc: 1.08 },
+    { x:  -53.8, z:  -15.8, yaw: -1.45, peck: false, tint: 0xf6f4f0, sc: 1.05 },
+    { x:  -89.5, z:  -35.2, yaw:  2.05, peck: false, tint: 0xffffff, sc: 1.05 },
+    { x:  -90.2, z:  -34.6, yaw: -0.85, peck: true,  tint: 0xeeece8, sc: 1.02 },
+    // 09 Kerameikos & 05 Kydathenaion
+    { x: -722.0, z: -805.2, yaw:  1.45, peck: true,  tint: 0xffffff, sc: 1.04 },
+    { x:  158.6, z: -219.8, yaw: -1.95, peck: false, tint: 0xf0ece6, sc: 1.04 },
+  ];
+  spawnAnimalSpecies(
+    { id: 'pigeon_perched', height: 0.21, len: 0.28, motion: 'head_nod', breathAmp: 0.003, grainFreq: 65, roughness: 0.80, castShadow: false },
+    pigeonSpots.filter((c) => !c.peck),
+  );
+  spawnAnimalSpecies(
+    { id: 'pigeon_pecking', height: 0.16, len: 0.28, motion: 'peck', breathAmp: 0.003, grainFreq: 65, roughness: 0.80, castShadow: false },
+    pigeonSpots.filter((c) => c.peck),
+  );
+
+  // --- 10. Sunbathing Mediterranean Street Cats (Doorsteps, warm stone curbs & ledges!) ---
+  spawnAnimalSpecies(
+    { id: 'cat_resting', height: 0.31, len: 0.46, motion: 'head_nod', breathAmp: 0.004, grainFreq: 52, roughness: 0.85, castShadow: false },
+    [
+      { x:  223.4, z:   59.6, yaw: -1.85, sc: 1.04, tint: 0xffffff }, // 01 Street of the Tripods right verge
+      { x: -293.6, z: -391.4, yaw:  0.85, sc: 1.06, tint: 0xffffff }, // 11 Living Closeup sunlit edge
+      { x: -333.2, z: -425.2, yaw: -2.25, sc: 1.04, tint: 0xead8c4 }, // 08 Agora market edge
+      { x: -518.6, z: -129.0, yaw:  1.15, sc: 1.05, tint: 0xffffff }, // 06 Melite warm stoop
+      { x:  159.2, z: -219.0, yaw: -0.95, sc: 1.05, tint: 0xf4e4d0 }, // 05 Kydathenaion doorway
+      { x: -725.4, z: -807.4, yaw:  0.55, sc: 1.04, tint: 0xffffff }, // 09 Kerameikos tomb plinth edge
+    ],
+  );
 
   // 2. `01` Street of the Tripods Non-Uniform Wall-Base & Cobble-Edge Clutter (clear of 02 Nikias doorway!)
   //    - 2 CC0 photogrammetry stools tucked near right house walls (0 extra draw calls!)
@@ -6673,6 +6924,235 @@ function buildR38TripodsAndAgoraLife(propPools) {
   return g;
 }
 
+/**
+ * Round 46 Citywide Living Street Dressing (`05` Kydathenaion, `06` Melite, `07` Panathenaic Way,
+ * `08` Agora Market, `09` Kerameikos & `11` Living Closeup):
+ *   - Extends Street of the Tripods storytelling density citywide in 6 lean InstancedMesh draw calls
+ *     (shaded linen street awnings, stone animal water troughs w/ calm water, roadside marble herms w/ wreaths,
+ *     wooden amphora racks, heaped produce baskets & hanging bronze street lanterns) + existing CC0 propPools!
+ *   - Strictly castShadow = false & frustumCulled = true so Agora GPU FPS stays lean!
+ */
+function buildCitywideDistrictStreetDressing(propPools) {
+  const g = new THREE.Group();
+  g.name = 'r46-citywide-living-street-dressing';
+
+  const timberMat = new THREE.MeshStandardNodeMaterial({ color: 0x6f5136, roughness: 0.88, metalness: 0.0 });
+  const limestoneMat = marbleMaterial({ variant: 'poros', tint: 0xd4c6ac, roughness: 0.88 });
+  const pentelicMat = marbleMaterial({ variant: 'pentelic', tint: 0xe2d8c5, roughness: 0.72 });
+  const canopyMat = createWovenCanvasMaterial({ animateBreeze: true, sssGain: 0.65 });
+  const troughWaterMat = createCalmWaterMaterial(0x2d4a4c, 0x182b2e, 0.16);
+  const bronzeMat = bronzeMaterial();
+  const wreathMat = new THREE.MeshStandardNodeMaterial({ color: 0x4b6334, roughness: 0.84, metalness: 0.0 });
+  const clayMat = marbleMaterial({ variant: 'terracotta', tint: 0xc27048, roughness: 0.82 });
+  const wickerMat = createWickerMaterial();
+
+  const makeIM = (name, geo, mat, list, colors = null) => {
+    if (!list.length) return null;
+    const im = new THREE.InstancedMesh(geo, mat, list.length);
+    im.name = name;
+    im.castShadow = false;
+    im.userData.castShadow = false;
+    im.receiveShadow = true;
+    const d = new THREE.Object3D();
+    const c = new THREE.Color();
+    for (let i = 0; i < list.length; i++) {
+      const it = list[i];
+      const y = it.y !== undefined ? it.y : propSurfaceY(it.x, it.z, it.yOff || 0);
+      d.position.set(it.x, y, it.z);
+      d.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0);
+      d.scale.setScalar(it.sc || 1.0);
+      d.updateMatrix();
+      im.setMatrixAt(i, d.matrix);
+      if (colors) {
+        c.setHex(it.tint ?? colors[i % colors.length]);
+        im.setColorAt(i, c);
+      }
+    }
+    im.instanceMatrix.needsUpdate = true;
+    if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    im.computeBoundingSphere();
+    im.frustumCulled = true;
+    g.add(im);
+    return im;
+  };
+
+  // 1. Shaded Linen Street Stalls / Sun-Awnings (frame + draped catenary woven canopy)
+  const stallFrameGeo = mergeGeometries([
+    nonIdx(new THREE.CylinderGeometry(0.055, 0.068, 2.95, 6).translate(-1.55, 1.32, -1.05)),
+    nonIdx(new THREE.CylinderGeometry(0.055, 0.068, 2.95, 6).translate( 1.55, 1.32, -1.05)),
+    nonIdx(new THREE.CylinderGeometry(0.055, 0.068, 2.55, 6).translate(-1.55, 1.12,  1.05)),
+    nonIdx(new THREE.CylinderGeometry(0.055, 0.068, 2.55, 6).translate( 1.55, 1.12,  1.05)),
+    boxG(3.30, 0.08, 0.08, 0, 2.68, -1.05),
+    boxG(3.30, 0.08, 0.08, 0, 2.28,  1.05),
+    boxG(2.65, 0.10, 0.92, 0, 0.86,  0.22),
+    boxG(0.11, 0.84, 0.82, -1.16, 0.42, 0.22),
+    boxG(0.11, 0.84, 0.82,  1.16, 0.42, 0.22),
+  ], false);
+  const stallCanopyGeo = buildDrapedCanopyGeo(3.65, 2.55, 2.74, 2.32);
+  const districtStalls = [
+    // 07 Panathenaic Way roadside merchants
+    { x: -437.5, z: -551.2, ry:  0.82, sc: 0.96, tint: 0xd9cbb2 },
+    { x: -412.0, z: -527.5, ry:  0.82, sc: 0.98, tint: 0xb6694a },
+    // 11 Living Closeup / SE Agora market edge
+    { x: -282.5, z: -377.5, ry: -2.25, sc: 1.00, tint: 0xcba96e },
+    { x: -299.2, z: -380.8, ry:  0.65, sc: 0.96, tint: 0xd8cab2 },
+    // 08 Classical Agora Market foreground flank
+    { x: -343.5, z: -432.0, ry:  0.48, sc: 0.98, tint: 0x9b5446 },
+    // 06 Melite Hillside neighborhood stalls
+    { x: -528.8, z: -127.5, ry: -0.78, sc: 0.92, tint: 0xd4c5aa },
+    { x: -543.5, z: -111.5, ry: -0.65, sc: 0.92, tint: 0xc09b62 },
+    // 05 Kydathenaion residential street awnings
+    { x:  149.0, z: -229.0, ry:  2.35, sc: 0.92, tint: 0xdacbb2 },
+    { x:  203.0, z: -286.5, ry: -1.15, sc: 0.92, tint: 0xa45c4c },
+    // 09 Kerameikos votive flower & pottery stall
+    { x: -707.5, z: -791.5, ry:  2.38, sc: 0.96, tint: 0xd6c7ad },
+  ];
+  makeIM('r46:district-stall-frames', stallFrameGeo, timberMat, districtStalls);
+  makeIM('r46:district-stall-canopies', stallCanopyGeo, canopyMat, districtStalls, [0xd9cbb2, 0xb6694a, 0xcba96e]);
+
+  // 2. Carved Stone Water Troughs for Donkeys, Horses & Draft Oxen (stone basin + calm reflective water!)
+  const troughStoneGeo = mergeGeometries([
+    boxG(1.72, 0.24, 0.78, 0, 0.12, 0),
+    boxG(1.72, 0.44, 0.12, 0, 0.46, -0.33),
+    boxG(1.72, 0.44, 0.12, 0, 0.46,  0.33),
+    boxG(0.12, 0.44, 0.56, -0.80, 0.46, 0),
+    boxG(0.12, 0.44, 0.56,  0.80, 0.46, 0),
+    boxG(1.80, 0.08, 0.86, 0, 0.69, 0), // carved lip rim (hollowed feel via water recessed inside)
+  ], false);
+  const troughWaterGeo = boxG(1.48, 0.04, 0.54, 0, 0.62, 0);
+  const troughSpots = [
+    { x: -439.8, z: -545.8, ry:  0.82, sc: 1.00 }, // 07 Panathenaic Way
+    { x: -289.5, z: -381.2, ry: -0.58, sc: 1.00 }, // 11 Living Closeup
+    { x: -337.2, z: -430.2, ry:  0.42, sc: 1.00 }, // 08 Agora Market
+    { x: -525.2, z: -125.4, ry: -0.72, sc: 0.94 }, // 06 Melite Hillside
+    { x:  151.8, z: -225.4, ry: -2.20, sc: 0.94 }, // 05 Kydathenaion
+    { x: -717.8, z: -804.6, ry:  0.76, sc: 1.02 }, // 09 Kerameikos Ox-Station
+  ];
+  makeIM('r46:district-stone-troughs', troughStoneGeo, limestoneMat, troughSpots);
+  makeIM('r46:district-trough-water', troughWaterGeo, troughWaterMat, troughSpots);
+
+  // 3. Roadside Carved Pentelic Marble Herms + Hanging Olive-Leaf Votive Wreaths!
+  const hermGeo = mergeGeometries([
+    boxG(0.56, 0.18, 0.56, 0, 0.09, 0),       // stepped plinth
+    boxG(0.32, 1.38, 0.28, 0, 0.87, 0),       // tapered marble shaft
+    boxG(0.46, 0.12, 0.14, 0, 1.34, 0),       // classical side shoulder bosses
+    nonIdx(new THREE.SphereGeometry(0.145, 10, 8).scale(0.92, 1.20, 0.96).translate(0, 1.72, 0.01)), // bearded Hermes head
+    nonIdx(new THREE.CylinderGeometry(0.08, 0.11, 0.14, 8).translate(0, 1.56, 0)), // neck
+  ], false);
+  const wreathGeo = nonIdx(new THREE.TorusGeometry(0.17, 0.036, 6, 12).translate(0, 1.18, 0.16));
+  const hermSpots = [
+    { x: -446.5, z: -551.8, ry: -0.75, sc: 1.00 }, // 07 Panathenaic Way
+    { x: -424.0, z: -531.5, ry:  2.35, sc: 1.00 }, // 07 Panathenaic Way east
+    { x: -294.5, z: -386.5, ry:  0.95, sc: 0.98 }, // 11 Living Closeup
+    { x: -330.2, z: -425.0, ry: -1.45, sc: 1.00 }, // 08 Agora Market corner
+    { x: -518.0, z: -127.8, ry:  0.62, sc: 0.96 }, // 06 Melite crossroads
+    { x:  158.0, z: -222.5, ry: -1.85, sc: 0.96 }, // 05 Kydathenaion crossroads
+    { x: -724.8, z: -806.5, ry:  0.82, sc: 1.00 }, // 09 Kerameikos Sacred Way
+  ];
+  makeIM('r46:district-roadside-herms', hermGeo, pentelicMat, hermSpots);
+  makeIM('r46:district-herm-wreaths', wreathGeo, wreathMat, hermSpots);
+
+  // 4. Wooden Amphora Display Racks (3 cradled Attic terracotta amphorae in slatted timber stand!)
+  const rackWoodGeo = mergeGeometries([
+    boxG(1.38, 0.07, 0.42, 0, 0.46, 0),
+    boxG(0.08, 0.56, 0.42, -0.64, 0.28, 0),
+    boxG(0.08, 0.56, 0.42,  0.64, 0.28, 0),
+    boxG(1.36, 0.06, 0.06, 0, 0.18, -0.18),
+    boxG(1.36, 0.06, 0.06, 0, 0.18,  0.18),
+  ], false);
+  const ampOne = buildAmphoraGeo();
+  const rackAmpGeo = mergeGeometries([
+    ampOne.clone().scale(0.82, 0.84, 0.82).translate(-0.42, 0.08, 0),
+    ampOne.clone().scale(0.88, 0.90, 0.88).translate( 0.00, 0.08, 0),
+    ampOne.clone().scale(0.80, 0.82, 0.80).translate( 0.42, 0.08, 0),
+  ], false);
+  const rackSpots = [
+    { x: -436.2, z: -549.5, ry:  0.82, sc: 1.00 }, // 07 Panathenaic Way
+    { x: -286.8, z: -380.2, ry: -0.60, sc: 1.00 }, // 11 Living Closeup
+    { x: -301.2, z: -383.2, ry:  0.65, sc: 0.98 }, // 11 Agora east lane
+    { x: -335.0, z: -431.2, ry:  0.42, sc: 1.00 }, // 08 Agora Market
+    { x: -527.2, z: -125.8, ry: -0.78, sc: 0.95 }, // 06 Melite
+    { x:  150.5, z: -227.5, ry:  2.35, sc: 0.95 }, // 05 Kydathenaion
+    { x: -709.0, z: -793.0, ry:  2.38, sc: 0.98 }, // 09 Kerameikos
+  ];
+  makeIM('r46:district-amphora-racks', rackWoodGeo, timberMat, rackSpots);
+  makeIM('r46:district-racked-amphorae', rackAmpGeo, clayMat, rackSpots);
+
+  // 5. Heaped Woven Produce Baskets (figs, olives, saffron bread, pomegranates!) + Bronze Lantern Stands
+  const prodBaskGeo = buildWickerBasketGeo();
+  const prodMoundGeo = nonIdx(new THREE.SphereGeometry(0.28, 9, 6).scale(1.0, 0.56, 1.0).translate(0, 0.52, 0));
+  const prodMoundMat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.86, metalness: 0.0 });
+  const prodSpots = [
+    { x: -435.5, z: -548.4, ry: 0.4, sc: 0.92, tint: 0x5c6e32 }, // olives
+    { x: -436.4, z: -548.8, ry: 1.2, sc: 0.88, tint: 0xb64a30 }, // pomegranates
+    { x: -284.2, z: -378.8, ry: 0.7, sc: 0.96, tint: 0xc99c52 }, // flatbread
+    { x: -285.1, z: -379.5, ry: 2.1, sc: 0.92, tint: 0x623f58 }, // figs
+    { x: -298.4, z: -382.2, ry: 1.1, sc: 0.94, tint: 0x5c6e32 }, // olives
+    { x: -334.2, z: -429.8, ry: 0.9, sc: 0.96, tint: 0xb64a30 }, // pomegranates
+    { x: -341.8, z: -433.6, ry: 1.8, sc: 0.94, tint: 0xc99c52 }, // bread
+    { x: -527.8, z: -126.8, ry: 0.5, sc: 0.90, tint: 0x623f58 }, // Melite figs
+    { x:  149.8, z: -228.2, ry: 1.5, sc: 0.90, tint: 0xc99c52 }, // Kydathenaion bread
+    { x: -708.2, z: -792.4, ry: 0.8, sc: 0.92, tint: 0xb64a30 }, // Kerameikos votive fruit
+  ];
+  makeIM('r46:district-produce-baskets', prodBaskGeo, wickerMat, prodSpots);
+  makeIM('r46:district-produce-mounds', prodMoundGeo, prodMoundMat, prodSpots, [0x5c6e32, 0xb64a30, 0xc99c52, 0x623f58]);
+
+  // Tall tripod bronze street lamp / lantern posts flanking district avenues
+  const lampPostGeo = mergeGeometries([
+    nonIdx(new THREE.CylinderGeometry(0.032, 0.048, 2.35, 6).translate(0, 1.18, 0)),
+    boxG(0.46, 0.06, 0.06, 0.20, 2.28, 0),
+    nonIdx(new THREE.CylinderGeometry(0.09, 0.07, 0.22, 8).translate(0.38, 2.08, 0)),
+    nonIdx(new THREE.ConeGeometry(0.11, 0.09, 8).translate(0.38, 2.22, 0)),
+  ], false);
+  const lampSpots = [
+    { x: -442.0, z: -553.0, ry:  0.82, sc: 1.0 },
+    { x: -291.5, z: -385.0, ry: -0.65, sc: 1.0 },
+    { x: -522.0, z: -129.0, ry: -0.70, sc: 0.96 },
+    { x:  154.5, z: -224.0, ry:  2.30, sc: 0.96 },
+    { x: -719.5, z: -803.0, ry:  0.78, sc: 1.0 },
+  ];
+  makeIM('r46:district-bronze-lanterns', lampPostGeo, bronzeMat, lampSpots);
+
+  // 6. Populate ZERO-extra-draw-call CC0 Poly Haven doorstep pots, baskets, barrels & crates citywide!
+  if (propPools) {
+    const addPool = (pool, x, z, ry, sc = 0.95) => {
+      if (pool) pool.push({ x, y: propSurfaceY(x, z), z, ry, sc });
+    };
+    // 11 Living Closeup
+    addPool(propPools.wickerBasket1, -287.2, -383.8, 0.4, 1.00);
+    addPool(propPools.wickerBasket2, -288.0, -385.5, 1.8, 0.96);
+    addPool(propPools.woodenCrate1,  -284.8, -381.4, 0.9, 0.92);
+    addPool(propPools.ceramicVase2,  -286.0, -384.2, 2.2, 0.96);
+    addPool(propPools.barrels,       -284.4, -383.4, 0.5, 0.94);
+    addPool(propPools.wickerBasket1, -301.0, -386.8, 1.1, 0.98);
+    addPool(propPools.ceramicPot,    -303.6, -387.2, 0.6, 0.96);
+    // 08 Classical Agora foreground
+    addPool(propPools.wickerBasket1, -335.8, -430.8, 0.6, 1.00);
+    addPool(propPools.wickerBasket2, -338.2, -433.8, 2.0, 0.96);
+    addPool(propPools.ceramicVase2,  -340.5, -434.2, 1.4, 0.95);
+    addPool(propPools.barrels,       -341.2, -436.4, 0.2, 0.92);
+    // 07 Panathenaic Way
+    addPool(propPools.ceramicVase2,  -438.4, -550.2, 1.2, 0.96);
+    addPool(propPools.wickerBasket1, -435.0, -547.8, 0.5, 0.96);
+    addPool(propPools.barrels,       -433.8, -539.5, 0.8, 0.92);
+    // 06 Melite Hillside doorsteps
+    addPool(propPools.ceramicPot,    -519.2, -129.4, 0.8, 0.95);
+    addPool(propPools.ceramicVase2,  -524.8, -126.2, 1.9, 0.92);
+    addPool(propPools.wickerBasket2, -526.8, -124.2, 0.4, 0.94);
+    addPool(propPools.woodenCrate1,  -529.4, -125.6, 1.3, 0.90);
+    // 05 Kydathenaion doorsteps
+    addPool(propPools.ceramicPot,     157.2, -221.8, 0.5, 0.95);
+    addPool(propPools.ceramicVase2,   152.8, -224.2, 1.7, 0.94);
+    addPool(propPools.wickerBasket1,  150.2, -227.0, 1.0, 0.96);
+    addPool(propPools.ceramicPot,     202.2, -288.4, 2.1, 0.94);
+    // 09 Kerameikos
+    addPool(propPools.ceramicVase2,  -708.5, -792.8, 0.7, 0.98);
+    addPool(propPools.wickerBasket2, -715.8, -802.8, 1.6, 0.94);
+  }
+
+  return g;
+}
+
 export function buildAthensLivingProps() {
   const root = new THREE.Group();
   root.name = 'athens-406bce-living-props';
@@ -6719,6 +7199,7 @@ export function buildAthensLivingProps() {
   root.add(buildHearthAndKilnSmokeWisps());
   root.add(buildR33LaundryLinesAndHangingLamps());
   root.add(buildR38TripodsAndAgoraLife(propPools));
+  root.add(buildCitywideDistrictStreetDressing(propPools));
 
   // Spawn 100% AUTHENTIC 406 BCE CC0 Poly Haven 3D Props (ZERO modern hazmat drums, ZERO Victorian porcelain, ZERO stenciled boxes!)
   const atticRedFigureMat = createAtticPaintedPotteryMaterial({ style: 'red-figure', height: 0.82 });

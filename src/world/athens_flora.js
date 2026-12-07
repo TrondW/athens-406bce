@@ -115,23 +115,21 @@ function fbm2(x, z, oct = 3, seed = 11) {
 // ════════════════════════════════════════════════════════════════════════════
 
 /**
- * Sculpt & bake volumetric canopy detail ONCE per loaded tree GLB (zero runtime draw-call cost):
- *   - Cypresses: reshapes stiff linear cones into authentic tapered Mediterranean flame silhouettes
- *     (narrowed trunk waist, irregular tiered bough-tuft lobing, pointed spire w/ subtle wind lean)
- *   - Olives / Planes / Pines: adds organic per-card scale jitter & trims dense lower-inner core cards
- *     so real 3D forked woody branches & airy sky-peek gaps show cleanly through the crown!
- *   - ALL hero trees: blends card normals toward smooth outward volumetric crown normals so directional
- *     afternoon sun carves real sunlit vs shadowed form, and bakes per-vertex/per-card `aCanopy`
- *     = vec3(aoDepth, cardVal, cardHue) for deep shadowed canopy hearts & rich leaf-cluster contrast!
+ * Compute per-bough volumetric canopy metadata `aCanopy = vec3(aoDepth, cardVal, cardHue)` ONCE per
+ * loaded tree GLB (zero runtime draw-call cost):
+ *   - Supports curved 3D V-folded 6-vert bough wings (build_botanical_models.py) AND legacy 4-vert quads
+ *     cleanly without tearing geometry!
+ *   - Preserves sculpted volumetric outward crown normals and computes balanced canopy interior-to-tip
+ *     AO (0.40..1.00 — dappled shade without crushed pitch-black foliage cores!).
+ *   - Assigns deterministic per-bough value & Mediterranean hue micro-variation across the crown.
  */
 function refineTreeCanopyGeometry(geo, speciesName = '') {
   const posAttr = geo.attributes.position;
   if (!posAttr || posAttr.count < 12) return false;
   const nVerts = posAttr.count;
-  const isQuadCards = (nVerts % 4 === 0);
   const nameL = String(speciesName || '').toLowerCase();
   const isCypress = nameL.includes('cypress');
-  const isDeciduous = nameL.includes('olive') || nameL.includes('plane');
+  const isStonePine = nameL.includes('pine');
 
   geo.computeBoundingBox();
   const bb = geo.boundingBox;
@@ -139,7 +137,7 @@ function refineTreeCanopyGeometry(geo, speciesName = '') {
   const maxY = bb.max.y;
   const spanY = Math.max(0.5, maxY - minY);
   const cx = (bb.min.x + bb.max.x) * 0.5;
-  const cy = minY + spanY * (isCypress ? 0.44 : 0.52);
+  const cy = minY + spanY * (isCypress ? 0.44 : isStonePine ? 0.42 : 0.50);
   const cz = (bb.min.z + bb.max.z) * 0.5;
   const maxR = Math.max(0.45, Math.hypot((bb.max.x - bb.min.x) * 0.5, (bb.max.z - bb.min.z) * 0.5));
 
@@ -152,123 +150,73 @@ function refineTreeCanopyGeometry(geo, speciesName = '') {
     return v - Math.floor(v);
   };
 
-  if (isQuadCards) {
-    const nCards = nVerts / 4;
-    for (let c = 0; c < nCards; c++) {
-      const b = c * 4;
+  // Detect 6-vert curved 3D bough wings (R46 Blender botanicals) vs 4-vert legacy cards
+  const groupSize = (nVerts % 6 === 0) ? 6 : (nVerts % 4 === 0 ? 4 : 1);
+  if (groupSize > 1) {
+    const nGroups = nVerts / groupSize;
+    for (let c = 0; c < nGroups; c++) {
+      const b = c * groupSize;
       let mx = 0, my = 0, mz = 0;
-      for (let k = 0; k < 4; k++) {
+      for (let k = 0; k < groupSize; k++) {
         mx += posAttr.getX(b + k);
         my += posAttr.getY(b + k);
         mz += posAttr.getZ(b + k);
       }
-      mx *= 0.25; my *= 0.25; mz *= 0.25;
+      mx /= groupSize; my /= groupSize; mz /= groupSize;
 
-      const h = clampVal((my - minY) / spanY, 0.0, 1.0);
-      const dx0 = mx - cx;
-      const dz0 = mz - cz;
-      const r0 = Math.hypot(dx0, dz0);
-      const ang = Math.atan2(dz0, dx0);
       const r1 = hash1(c, 1.3);
       const r2 = hash1(c, 7.9);
       const r3 = hash1(c, 19.4);
 
-      let nmx = mx;
-      let nmy = my;
-      let nmz = mz;
-      let cardScale = 1.0;
-
-      if (isCypress) {
-        // Round 38 [07/12/08]: Real 3D tapered Mediterranean Cupressus sempervirens bough clusters!
-        // Sculpt 10 ascending staggered 3D whorls with UPWARD-CUPPED branch tips & deep base/core AO (ZERO flat sprites!)
-        const waistTuck = h < 0.16 ? lerpVal(0.62, 0.96, h / 0.16) : 1.0;
-        const spirePinch = h > 0.58 ? lerpVal(1.0, 0.24, Math.pow((h - 0.58) / 0.42, 1.28)) : 1.0;
-        const whorlWave = Math.sin(h * 22.0 + ang * 2.0 + 0.4) * 0.26 + Math.cos(h * 34.0 - ang * 3.0) * 0.18;
-        const boughLobe = 0.88 + whorlWave + (r1 - 0.5) * 0.26;
-        const radMult = clampVal(waistTuck * spirePinch * boughLobe, 0.26, 1.32);
-        const lean = Math.pow(h, 2.25);
-        nmx = cx + dx0 * radMult + 0.16 * lean;
-        nmz = cz + dz0 * radMult + 0.09 * lean;
-        nmy = my + (r2 - 0.5) * 0.30;
-        cardScale = lerpVal(0.92, 1.26, r3) * (h > 0.76 ? lerpVal(1.0, 0.72, (h - 0.76) / 0.24) : 1.0);
-      } else if (isDeciduous) {
-        // Airy Attic olive & Oriental plane crowns: soften chunky block edges & tuck lacy lower twigs around Y-fork!
-        const isOlive = (speciesName || '').toLowerCase().includes('olive');
-        const radFrac0 = clampVal(r0 / maxR, 0.0, 1.0);
-        const isInnerCore = (radFrac0 < 0.46 && h < 0.58);
-        cardScale = isInnerCore
-          ? lerpVal(0.72, 0.88, r1)
-          : isOlive
-            ? lerpVal(0.76, 1.04, r1)
-            : lerpVal(0.86, 1.12, r1);
-        const pushOut = isInnerCore ? (isOlive ? -0.04 : 0.08) : (r2 - 0.48) * 0.16;
-        if (r0 > 0.05) {
-          nmx = mx + (dx0 / r0) * pushOut;
-          nmz = mz + (dz0 / r0) * pushOut;
-        }
-        // Softly drape lower olive boughs slightly downward to visually break up bare Y-fork branch junctions
-        const lowerForkSoften = (isOlive && h < 0.34) ? -0.22 * (1.0 - h / 0.34) : 0.0;
-        nmy = my + (r3 - 0.5) * 0.22 + lowerForkSoften;
-      } else {
-        // Umbrella Stone Pine: clustered tiered needle tufts
-        cardScale = lerpVal(0.86, 1.12, r1);
-        nmy = my + (r2 - 0.5) * 0.16;
-      }
-
-      // Compute smooth outward volumetric crown normal for this card
-      let ox = nmx - cx;
-      let oy = (nmy - cy) * (isCypress ? 0.55 : 0.86) + (isCypress ? 0.22 : 0.36) * maxR;
-      let oz = nmz - cz;
+      // Smooth outward volumetric crown normal blended gently with curved wing normal
+      let ox = mx - cx;
+      let oy = (my - cy) * (isCypress ? 0.52 : 0.85) + (isCypress ? 0.24 : 0.38) * maxR;
+      let oz = mz - cz;
       const ol = Math.hypot(ox, oy, oz) || 1.0;
       ox /= ol; oy /= ol; oz /= ol;
 
-      const cardVal = lerpVal(0.78, 1.22, r2);
+      const cardVal = lerpVal(0.84, 1.18, r2);
       const cardHue = r3;
 
-      for (let k = 0; k < 4; k++) {
+      for (let k = 0; k < groupSize; k++) {
         const vi = b + k;
-        const vx = nmx + (posAttr.getX(vi) - mx) * cardScale;
-        const vz = nmz + (posAttr.getZ(vi) - mz) * cardScale;
-        // Cup cypress branch card outer tips upward (+22° authentic Cupressus sempervirens silhouette!)
-        const vRad = Math.hypot(vx - cx, vz - cz);
-        const cupLift = isCypress ? Math.max(0.0, vRad - r0 * 0.55) * 0.34 : 0.0;
-        const vy = nmy + (posAttr.getY(vi) - my) * cardScale + cupLift;
-        posAttr.setXYZ(vi, vx, vy, vz);
+        const vx = posAttr.getX(vi);
+        const vy = posAttr.getY(vi);
+        const vz = posAttr.getZ(vi);
 
-        // Blend flat card normal with volumetric 3D outward cluster normal (stronger 3D rounding on cypresses!)
-        const cBlend = isCypress ? 0.74 : 0.62;
-        let nx = norAttr.getX(vi) * (1.0 - cBlend) + ox * cBlend + (r1 - 0.5) * 0.16;
-        let ny = norAttr.getY(vi) * (1.0 - cBlend) + oy * cBlend + (r2 - 0.5) * 0.12;
-        let nz = norAttr.getZ(vi) * (1.0 - cBlend) + oz * cBlend + (r3 - 0.5) * 0.16;
+        // Blend wing normal softly toward volumetric outward crown normal (keeps 3D leaf-fold sparkle!)
+        const cBlend = isCypress ? 0.56 : 0.48;
+        let nx = norAttr.getX(vi) * (1.0 - cBlend) + ox * cBlend + (r1 - 0.5) * 0.14;
+        let ny = norAttr.getY(vi) * (1.0 - cBlend) + oy * cBlend + (r2 - 0.5) * 0.10;
+        let nz = norAttr.getZ(vi) * (1.0 - cBlend) + oz * cBlend + (r3 - 0.5) * 0.14;
         const nl = Math.hypot(nx, ny, nz) || 1.0;
         norAttr.setXYZ(vi, nx / nl, ny / nl, nz / nl);
 
-        // Radial + vertical canopy depth AO + explicit grounded base AO on cypress lower skirt!
+        // Balanced volumetric canopy AO gradient (0.38 deep core -> 1.00 sunlit outer tips; ZERO black crush!)
         const vh = clampVal((vy - minY) / spanY, 0.0, 1.0);
         const vr = Math.hypot(vx - cx, vz - cz);
         const expectedR = isCypress
-          ? Math.max(0.24, maxR * lerpVal(0.95, 0.20, Math.pow(vh, 1.15)))
+          ? Math.max(0.24, maxR * lerpVal(0.95, 0.22, Math.pow(vh, 1.12)))
           : maxR;
         const radFrac = clampVal(vr / expectedR, 0.0, 1.0);
-        const baseSkirtAO = isCypress ? lerpVal(0.36, 1.0, clampVal(vh / 0.32, 0.0, 1.0)) : 1.0;
+        const baseSkirtAO = isCypress ? lerpVal(0.62, 1.0, clampVal(vh / 0.28, 0.0, 1.0)) : 1.0;
         const rawDepth = isCypress
-          ? clampVal(radFrac * 0.68 + vh * 0.32, 0.0, 1.0) * baseSkirtAO
-          : clampVal(radFrac * 0.58 + vh * 0.42, 0.0, 1.0);
-        const aoDepth = clampVal(0.14 + 0.86 * Math.pow(rawDepth, 1.32), 0.14, 1.0);
+          ? clampVal(radFrac * 0.62 + vh * 0.38, 0.0, 1.0) * baseSkirtAO
+          : clampVal(radFrac * 0.54 + vh * 0.46, 0.0, 1.0);
+        const aoDepth = clampVal(0.38 + 0.62 * Math.pow(rawDepth, 1.10), 0.38, 1.0);
 
         canopyArr[vi * 3 + 0] = aoDepth;
         canopyArr[vi * 3 + 1] = cardVal;
         canopyArr[vi * 3 + 2] = cardHue;
       }
     }
-    posAttr.needsUpdate = true;
     norAttr.needsUpdate = true;
   } else {
     for (let vi = 0; vi < nVerts; vi++) {
       const vx = posAttr.getX(vi), vy = posAttr.getY(vi), vz = posAttr.getZ(vi);
       const vh = clampVal((vy - minY) / spanY, 0.0, 1.0);
       const vr = clampVal(Math.hypot(vx - cx, vz - cz) / maxR, 0.0, 1.0);
-      canopyArr[vi * 3 + 0] = clampVal(0.22 + 0.78 * Math.pow(vr * 0.58 + vh * 0.42, 1.25), 0.22, 1.0);
+      canopyArr[vi * 3 + 0] = clampVal(0.42 + 0.58 * Math.pow(vr * 0.55 + vh * 0.45, 1.10), 0.42, 1.0);
       canopyArr[vi * 3 + 1] = 1.0;
       canopyArr[vi * 3 + 2] = 0.5;
     }
@@ -362,66 +310,76 @@ function createPhotogramFoliageMaterial(rawMat, {
   const tipSparkle = smoothstep(0.40, 0.84, leafFine);
 
   const isCypressMat = (name || '').toLowerCase().includes('cypress');
+  const isOliveMat = (name || '').toLowerCase().includes('olive');
+  const isPlaneMat = (name || '').toLowerCase().includes('plane');
   const isDryStrawMat = (name || '').toLowerCase().includes('dry-straw');
   if (hasCanopyData && isTreeCanopy && !isLod) {
-    // R26/R38 Full PBR Volumetric Tree Canopy (real directional lighting + deep core & base AO + per-card hue/value!)
+    // R46 Full PBR Volumetric Mediterranean Tree Canopy:
+    //   - Balanced interior-to-outer canopy AO (NO crushed pitch-black cores!)
+    //   - Distinct species palettes: silver-green olive, golden-green plane, warm cypress emerald, pine umbrella
+    //   - Dual-sided backlit subsurface leaf translucency + warm Mediterranean limestone ground bounce
     const canData = attribute('aCanopy', 'vec3');
-    const aoDepth = canData.x;   // 0.14 (dark core/base) .. 1.0 (outer sunlit tips)
-    const cardVal = canData.y;   // 0.78 .. 1.22 per-card value variation
-    const cardHue = canData.z;   // 0.0 (cool deep olive/cypress) .. 1.0 (warm olive-gold tip)
+    const aoDepth = canData.x;   // 0.38 (dappled shaded core) .. 1.00 (sun-kissed outer crown)
+    const cardVal = canData.y;   // 0.84 .. 1.18 per-bough value variation
+    const cardHue = canData.z;   // 0.0 (deep olive/emerald) .. 1.0 (sunlit warm sage/gold)
 
     const baseLeaf = texRgb.mul(color(tint));
-    const toneShift = clamp(cardHue.mul(0.55).add(aoDepth.mul(0.30)).add(tipSparkle.mul(0.15)), 0.0, 1.0);
+    const toneShift = clamp(cardHue.mul(0.50).add(aoDepth.mul(0.32)).add(tipSparkle.mul(0.18)), 0.0, 1.0);
     const hueTarget = mix(color(shadowFill), color(sunlitAlbedo), toneShift);
-    const baseAoRamp = isCypressMat ? mix(float(0.42), float(1.0), smoothstep(0.02, 0.36, hFrac)) : float(1.0);
-    const coreDark = mix(float(isCypressMat ? 0.20 : 0.24), float(1.06), aoDepth).mul(baseAoRamp);
+    const baseAoRamp = isCypressMat ? mix(float(0.68), float(1.0), smoothstep(0.02, 0.30, hFrac)) : float(1.0);
+    const coreDark = mix(float(isCypressMat ? 0.48 : 0.54), float(1.08), aoDepth).mul(baseAoRamp);
     const fineVar = mix(float(0.88), float(1.14), leafFine);
 
-    // Rich PBR albedo driven by real sun + CSM shadows (cypress shifts 72% into warm dark olive #3a4a2a to kill blue-fir sprite tint!)
-    // Round 44 [08/11]: Add delicate sunlit silvery-olive outer leaf-tip highlights on olives, planes & cypresses
-    // so cliff-crest & Agora canopies catch warm Mediterranean sunlight instead of reading as chunky dark silhouettes!
-    const outerSunTip = smoothstep(0.50, 0.94, aoDepth).mul(smoothstep(0.32, 0.86, sunAlign)).mul(tipSparkle);
-    const tipSilverOlive = isCypressMat ? vec3(0.56, 0.58, 0.36) : vec3(0.76, 0.80, 0.56);
+    // Sunlit outer crown tip sheen tailored per Mediterranean species
+    const outerSunTip = smoothstep(0.52, 0.94, aoDepth).mul(smoothstep(0.28, 0.86, sunAlign)).mul(tipSparkle);
+    const tipHighlight = isCypressMat
+      ? vec3(0.48, 0.60, 0.30)
+      : isOliveMat
+        ? vec3(0.76, 0.82, 0.64) // silvery-sage olive crown shimmer
+        : isPlaneMat
+          ? vec3(0.78, 0.86, 0.44) // warm sunlit golden-green Oriental plane tips
+          : vec3(0.56, 0.72, 0.36); // sunlit stone-pine needle crown
     const finalAlbedo = mix(
-      mix(baseLeaf, hueTarget, float(isCypressMat ? 0.72 : 0.42)),
-      tipSilverOlive,
-      outerSunTip.mul(isCypressMat ? 0.34 : 0.40),
+      mix(baseLeaf, hueTarget, float(isCypressMat ? 0.44 : 0.30)),
+      tipHighlight,
+      outerSunTip.mul(isCypressMat ? 0.28 : 0.34),
     )
       .mul(cardVal)
       .mul(coreDark)
       .mul(fineVar);
     mat.colorNode = vec4(finalAlbedo, texSample.a);
-    mat.aoNode = clamp(aoDepth.mul(baseAoRamp), 0.16, 1.0);
+    mat.aoNode = clamp(mix(float(0.46), float(1.0), aoDepth).mul(baseAoRamp), 0.42, 1.0);
 
-    // Restrained backlit subsurface translucency + crisp sunlit silvery-olive outer tip sheen (core stays deep shadowed!)
-    const outerTipMask = smoothstep(0.32, 0.90, aoDepth);
-    const backSun = pow(max(dot(viewDir, SKY_UNIFORMS.sunDir.negate()), float(0.0)), float(2.6));
-    const fresnelRim = pow(clamp(float(1.0).sub(abs(dot(wn, viewDir))), 0.0, 1.0), float(2.2));
-    const scatterTerm = backSun.mul(fresnelRim.mul(0.45).add(0.55)).mul(1.05)
-      .add(fresnelRim.mul(sunAlign).mul(0.42))
-      .add(outerSunTip.mul(0.32))
+    // Authentic dual-sided backlit subsurface leaf translucency (strongest on sunlit outer & grazing edges!)
+    const outerTipMask = smoothstep(0.28, 0.88, aoDepth);
+    const backSun = pow(max(dot(viewDir, SKY_UNIFORMS.sunDir.negate()), float(0.0)), float(2.7));
+    const sideWrap = clamp(abs(dot(wn, SKY_UNIFORMS.sunDir)).mul(0.45).add(0.55), 0.0, 1.0);
+    const fresnelRim = pow(clamp(float(1.0).sub(abs(dot(wn, viewDir))), 0.0, 1.0), float(2.1));
+    const scatterTerm = backSun.mul(fresnelRim.mul(0.50).add(0.50)).mul(1.35)
+      .add(fresnelRim.mul(sunAlign).mul(0.46))
+      .add(outerSunTip.mul(0.30))
       .mul(outerTipMask)
-      .mul(mix(float(0.66), float(1.30), leafFine));
-    const translucency = mix(baseLeaf, color(transTint), float(0.48))
+      .mul(mix(float(0.70), float(1.28), leafFine));
+    const translucency = mix(baseLeaf, color(transTint), float(0.52))
       .mul(SKY_UNIFORMS.sunColor)
-      .mul(scatterTerm.mul(float(trans * 0.62)));
+      .mul(scatterTerm.mul(float(trans * 0.78)));
 
-    // Subtle shadowed-interior floor + warm Attic limestone underside ground bounce (75% less unlit wash!)
-    const shadowFloor = mix(color(shadowFill), baseLeaf, float(0.32))
-      .mul(mix(float(0.025), float(0.062), aoDepth))
+    // Soft Mediterranean sky-ambient shadowed interior floor (eliminates pitch-black shadow holes in 05/06/08/09/16!)
+    const shadowFloor = mix(color(shadowFill), baseLeaf, float(0.52))
+      .mul(mix(float(0.095), float(0.145), aoDepth.mul(0.55).add(sideWrap.mul(0.45))))
       .mul(baseAoRamp)
-      .mul(float(Math.max(0.55, ambientFill * 5.2)));
-    const downMask = clamp(float(0.48).sub(wn.y.mul(0.5)), 0.0, 1.0);
-    const groundBounce = baseLeaf.mul(color(0x9a845e))
-      .mul(downMask.mul(bounceAmt * 0.58).add(bounceAmt * 0.08))
-      .mul(mix(float(0.45), float(1.0), aoDepth));
+      .mul(float(Math.max(0.85, ambientFill * 5.8)));
+    const downMask = clamp(float(0.50).sub(wn.y.mul(0.5)), 0.0, 1.0);
+    const groundBounce = baseLeaf.mul(color(0xb0986e))
+      .mul(downMask.mul(bounceAmt * 0.72).add(bounceAmt * 0.12))
+      .mul(mix(float(0.55), float(1.0), aoDepth));
 
     mat.emissiveNode = shadowFloor.add(translucency).add(groundBounce);
   } else {
-    // Ground shrubs, grass & distant >195m LODs: real PBR + balanced two-sided Mediterranean sun-wrap + cypress base AO!
-    const baseAoRamp = isCypressMat ? mix(float(0.40), float(1.0), smoothstep(0.02, 0.36, hFrac)) : float(1.0);
-    const interiorAO = mix(float(0.36), float(1.04), hFrac.mul(0.50).add(crownUp.mul(0.50)))
-      .mul(mix(float(0.62), float(1.16), leafCluster))
+    // Ground shrubs, grass & distant >165m volumetric LODs: rich sunlit Mediterranean color (ZERO black stick-blobs!)
+    const baseAoRamp = isCypressMat ? mix(float(0.62), float(1.0), smoothstep(0.02, 0.32, hFrac)) : float(1.0);
+    const interiorAO = mix(float(0.56), float(1.06), hFrac.mul(0.48).add(crownUp.mul(0.52)))
+      .mul(mix(float(0.78), float(1.14), leafCluster))
       .mul(baseAoRamp);
     const canopyCol = mix(color(shadowFill), color(sunlitAlbedo), crownSun.mul(0.62).add(tipSparkle.mul(0.38)));
     const texLuma = texRgb.r.mul(0.30).add(texRgb.g.mul(0.59)).add(texRgb.b.mul(0.11));
@@ -429,22 +387,22 @@ function createPhotogramFoliageMaterial(rawMat, {
     const baseLeaf = isDryStrawMat
       ? mix(dryStrawTex, texRgb, float(0.14)).mul(color(tint))
       : texRgb.mul(color(tint));
-    mat.colorNode = vec4(mix(baseLeaf, canopyCol, float(isCypressMat ? 0.70 : isDryStrawMat ? 0.58 : 0.36)).mul(interiorAO), texSample.a);
-    if (isCypressMat) mat.aoNode = clamp(baseAoRamp, 0.28, 1.0);
+    mat.colorNode = vec4(mix(baseLeaf, canopyCol, float(isCypressMat ? 0.48 : isDryStrawMat ? 0.58 : 0.34)).mul(interiorAO), texSample.a);
+    if (isCypressMat) mat.aoNode = clamp(baseAoRamp, 0.54, 1.0);
 
-    const baseFill = mix(baseLeaf, canopyCol, float(0.42))
-      .mul(mix(vec3(interiorAO), SKY_UNIFORMS.sunColor.mul(mix(float(0.68), float(1.22), tipSparkle)), crownSun.mul(0.68)))
-      .mul(mix(float(ambientFill * 0.55), float(crownLift * 0.58), crownSun));
+    const baseFill = mix(baseLeaf, canopyCol, float(0.44))
+      .mul(mix(vec3(interiorAO), SKY_UNIFORMS.sunColor.mul(mix(float(0.74), float(1.18), tipSparkle)), crownSun.mul(0.64)))
+      .mul(mix(float(Math.max(0.12, ambientFill * 0.85)), float(Math.max(0.18, crownLift * 0.72)), crownSun));
     const backSun = pow(max(dot(viewDir, SKY_UNIFORMS.sunDir.negate()), float(0.0)), float(2.5));
     const fresnelRim = pow(clamp(float(1.0).sub(abs(dot(wn, viewDir))), 0.0, 1.0), float(2.0));
-    const scatterTerm = backSun.mul(fresnelRim.mul(0.45).add(0.55)).mul(1.05)
+    const scatterTerm = backSun.mul(fresnelRim.mul(0.45).add(0.55)).mul(1.15)
       .add(fresnelRim.mul(sunWrap).mul(0.46))
-      .mul(mix(float(0.65), float(1.32), leafFine));
+      .mul(mix(float(0.68), float(1.30), leafFine));
     const translucency = mix(baseLeaf, color(transTint), float(0.50))
       .mul(SKY_UNIFORMS.sunColor)
-      .mul(scatterTerm.mul(float(trans * 0.72)));
+      .mul(scatterTerm.mul(float(trans * 0.74)));
     const downMask = clamp(float(0.5).sub(wn.y.mul(0.5)), 0.0, 1.0);
-    const groundBounce = baseLeaf.mul(color(0x9a845e)).mul(downMask.mul(bounceAmt * 0.78).add(bounceAmt * 0.14));
+    const groundBounce = baseLeaf.mul(color(0xa89066)).mul(downMask.mul(bounceAmt * 0.82).add(bounceAmt * 0.16));
 
     mat.emissiveNode = baseFill.add(translucency).add(groundBounce);
   }
@@ -516,6 +474,7 @@ function createPhotogramBarkMaterial(rawMat, {
  * photogrammetric olive trunks so smooth Y-forks read as gnarled ancient Attic Olea europaea!
  */
 function gnarlOliveBarkGeometry(geo) {
+  // Keep subtle extra gnarl enhancement on olive trunks (R46 GLBs already have sculpted root flares & helical fluting!)
   const posAttr = geo.attributes.position;
   if (!posAttr || posAttr.count < 12) return;
   geo.computeBoundingBox();
@@ -526,10 +485,9 @@ function gnarlOliveBarkGeometry(geo) {
     const h = Math.max(0, (y - minY) / spanY);
     const r = Math.hypot(x, z);
     const ang = Math.atan2(z, x);
-    // Helical trunk fluting + organic gnarl burls (anchored strictly at ground h=0!)
-    const flute = (Math.sin(ang * 5.0 + h * 7.5) * 0.018 + Math.cos(ang * 3.0 - h * 11.0) * 0.014) * Math.min(1.0, h * 3.5);
-    const bendX = Math.sin(h * 3.2) * 0.085 * h;
-    const bendZ = Math.cos(h * 2.6 + 0.8) * 0.065 * h;
+    const flute = (Math.sin(ang * 5.0 + h * 7.5) * 0.008 + Math.cos(ang * 3.0 - h * 11.0) * 0.006) * Math.min(1.0, h * 3.0);
+    const bendX = Math.sin(h * 3.0) * 0.032 * h;
+    const bendZ = Math.cos(h * 2.4 + 0.8) * 0.024 * h;
     const dirX = r > 0.01 ? x / r : 1;
     const dirZ = r > 0.01 ? z / r : 0;
     posAttr.setXYZ(i, x + dirX * flute + bendX, y, z + dirZ * flute + bendZ);
@@ -560,10 +518,8 @@ function isFoliageMaterial(rawMat, meshName = '', forceFoliage = false) {
  * (bark + foliage) with per-instance color variation, backlit TSL translucency, and wind sway.
  */
 /**
- * Build a lean ~16-tri volumetric crossed-bough LOD geometry mapped to the EXACT SAME
- * Poly Haven 1024x1024 photographic leaf/needle bough-spray atlas (or 10-tri rooted bark trunk).
- * Gives 25x fewer triangles for 2,800+ courtyard & Attica countryside trees while preserving
- * authentic lacy photogrammetry silhouettes, backlit translucency & >= 34-40 FPS in V7/V9!
+ * Build a lean ~22-36 tri volumetric multi-bough LOD geometry mapped cleanly to the EXACT 2x2
+ * botanical branch-spray atlas cells (ZERO quarter-sliced diamond cards, ZERO stick-blobs in V5/V7/V8!).
  */
 function buildPhotogramLodGeometry(srcGeo, isFol) {
   srcGeo.computeBoundingBox();
@@ -584,110 +540,148 @@ function buildPhotogramLodGeometry(srcGeo, isFol) {
   let vBase = 0;
 
   if (!isFol) {
-    // Lean 5-sided tapered rooted bark trunk extending cleanly up into canopy crown (ZERO decapitated telegraph poles!)
-    const sides = 5;
-    const rBot = clampVal(rAvg * 0.30, 0.14, 0.38);
-    const rTop = rBot * 0.24;
-    const y0 = Math.min(-0.55, minY);
-    const y1 = minY + h * 0.96;
-    for (let i = 0; i <= sides; i++) {
-      const a = (i / sides) * TAU;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      pos.push(cx + ca * rBot, y0, cz + sa * rBot);
-      norm.push(ca, 0.1, sa);
-      uv.push(i / sides, 0);
-      pos.push(cx + ca * rTop, y1, cz + sa * rTop);
-      norm.push(ca, 0.1, sa);
-      uv.push(i / sides, 1.5);
+    // Grounded flared 6-sided trunk stopping cleanly inside lower-mid crown (NEVER sticking out of top!)
+    const sides = 6;
+    const rFlare = clampVal(rAvg * 0.34, 0.22, 0.52);
+    const rMid = rFlare * 0.64;
+    const rTop = rFlare * 0.26;
+    const y0 = Math.min(-0.85, minY);
+    const y1 = Math.max(0.45, minY + h * 0.22);
+    const y2 = minY + h * 0.72;
+    const rings = [
+      [y0, rFlare, 0.0],
+      [y1, rMid, 0.5],
+      [y2, rTop, 1.5],
+    ];
+    for (const [ry, rr, tv] of rings) {
+      for (let i = 0; i <= sides; i++) {
+        const a = (i / sides) * TAU;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        pos.push(cx + ca * rr, ry, cz + sa * rr);
+        norm.push(ca, 0.12, sa);
+        uv.push(i / sides, tv);
+      }
     }
-    for (let i = 0; i < sides; i++) {
-      const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
-      idx.push(a, c, b, b, c, d);
+    const stride = sides + 1;
+    for (let r = 0; r < 2; r++) {
+      for (let i = 0; i < sides; i++) {
+        const a = r * stride + i, b = a + 1, c = a + stride, d = c + 1;
+        idx.push(a, b, d, a, d, c);
+      }
     }
   } else {
-    // Organic species-tapered volumetric LOD canopy (4 intersecting fuller cards -> ZERO thin origami diamonds or floating crowns!)
     const midY = (minY + maxY) * 0.5;
-    const isColumnar = h > rAvg * 2.5;
+    const isColumnar = h > rAvg * 2.4;
+    const isUmbrellaPine = !isColumnar && minY > maxY * 0.42;
 
     const pushVertex = (px, py, pz, u, v) => {
       pos.push(px, py, pz);
-      let nx = (px - cx) / Math.max(0.2, rAvg);
-      let ny = (py - midY) / Math.max(0.2, h * 0.5) + 0.35;
-      let nz = (pz - cz) / Math.max(0.2, rAvg);
+      let nx = (px - cx) / Math.max(0.25, rAvg);
+      let ny = (py - midY) / Math.max(0.25, h * 0.5) + 0.42;
+      let nz = (pz - cz) / Math.max(0.25, rAvg);
       const nl = Math.hypot(nx, ny, nz) || 1;
       norm.push(nx / nl, ny / nl, nz / nl);
       uv.push(u, v);
       return vBase++;
     };
 
+    // Helper: add a full 2x2 atlas cell billboard/tilted bough card (ZERO sliced edges!)
+    const addCellQuad = (p0, p1, p2, p3, cellIdx) => {
+      const cellX = cellIdx % 2;
+      const cellY = Math.floor(cellIdx / 2) % 2;
+      const u0 = cellX * 0.5 + 0.012;
+      const u1 = (cellX + 1) * 0.5 - 0.012;
+      const v0 = 1.0 - (cellY + 1) * 0.5 + 0.012;
+      const v1 = 1.0 - cellY * 0.5 - 0.012;
+      const i0 = pushVertex(p0[0], p0[1], p0[2], u0, v0);
+      const i1 = pushVertex(p1[0], p1[1], p1[2], u1, v0);
+      const i2 = pushVertex(p2[0], p2[1], p2[2], u1, v1);
+      const i3 = pushVertex(p3[0], p3[1], p3[2], u0, v1);
+      idx.push(i0, i1, i2, i0, i2, i3);
+    };
+
     if (isColumnar) {
-      // Round 38: 3 stacked staggered 3D tapered Mediterranean cypress whorl tiers (kills flat sprite look in 07/12!)
+      // 3 staggered 3D tapered Mediterranean cypress flame tiers mapped cleanly to full 2x2 cypress plumes!
       const tiers = [
-        { yb: minY - h * 0.03, ym: minY + h * 0.22, yt: minY + h * 0.48, rb: rAvg * 0.62, rm: rAvg * 1.02, rt: rAvg * 0.72, n: 5, phase: 0.15 },
-        { yb: minY + h * 0.34, ym: minY + h * 0.56, yt: minY + h * 0.78, rb: rAvg * 0.58, rm: rAvg * 0.86, rt: rAvg * 0.46, n: 4, phase: 0.62 },
-        { yb: minY + h * 0.66, ym: minY + h * 0.84, yt: maxY + h * 0.03, rb: rAvg * 0.44, rm: rAvg * 0.52, rt: rAvg * 0.06, n: 3, phase: 1.05 },
+        { yb: minY - h * 0.02, yt: minY + h * 0.46, w: rAvg * 1.12, n: 4, phase: 0.12 },
+        { yb: minY + h * 0.30, yt: minY + h * 0.78, w: rAvg * 0.96, n: 4, phase: 0.58 },
+        { yb: minY + h * 0.62, yt: maxY + h * 0.04, w: rAvg * 0.64, n: 3, phase: 1.02 },
       ];
+      let cellCounter = 0;
       for (const tr of tiers) {
         for (let c = 0; c < tr.n; c++) {
           const ang = (c / tr.n) * Math.PI + tr.phase;
           const dx = Math.cos(ang), dz = Math.sin(ang);
-          const ox = -dz * rAvg * 0.10 * ((c % 2) ? 1 : -1);
-          const oz =  dx * rAvg * 0.10 * ((c % 2) ? 1 : -1);
-          const u0 = (c % 2) * 0.5 + 0.04, u1 = u0 + 0.42, uM = (u0 + u1) * 0.5;
-          const v0 = Math.floor(c / 2) % 2 * 0.5 + 0.04, v1 = v0 + 0.42;
-          const bL = pushVertex(cx + ox - dx * tr.rb, tr.yb, cz + oz - dz * tr.rb, u0 + 0.08, v0);
-          const bR = pushVertex(cx + ox + dx * tr.rb, tr.yb, cz + oz + dz * tr.rb, u1 - 0.08, v0);
-          const mL = pushVertex(cx + ox - dx * tr.rm, tr.ym, cz + oz - dz * tr.rm, u0, lerpVal(v0, v1, 0.46));
-          const mR = pushVertex(cx + ox + dx * tr.rm, tr.ym, cz + oz + dz * tr.rm, u1, lerpVal(v0, v1, 0.46));
-          const tip = pushVertex(cx + ox * 0.4, tr.yt, cz + oz * 0.4, uM, v1);
-          idx.push(bL, bR, mR, bL, mR, mL);
-          idx.push(mL, mR, tip);
+          const ox = -dz * rAvg * 0.08 * ((c % 2) ? 1 : -1);
+          const oz =  dx * rAvg * 0.08 * ((c % 2) ? 1 : -1);
+          addCellQuad(
+            [cx + ox - dx * tr.w, tr.yb, cz + oz - dz * tr.w],
+            [cx + ox + dx * tr.w, tr.yb, cz + oz + dz * tr.w],
+            [cx + ox * 0.5 + dx * tr.w * 0.78, tr.yt, cz + oz * 0.5 + dz * tr.w * 0.78],
+            [cx + ox * 0.5 - dx * tr.w * 0.78, tr.yt, cz + oz * 0.5 - dz * tr.w * 0.78],
+            cellCounter++,
+          );
         }
       }
-    } else {
-      // Soft rounded 4-card bough-spray crown with pinched bottom & domed top (ZERO flat horizontal quad edges viewed from below — shot_043!)
-      const yBot = minY - h * 0.08;
-      const yLow = minY + h * 0.16;
-      const yMid = minY + h * 0.54;
-      const yTop = maxY + h * 0.03;
-      for (let c = 0; c < 4; c++) {
-        const ang = (c / 4) * Math.PI + 0.18;
+    } else if (isUmbrellaPine) {
+      // Lush spreading Pinus pinea umbrella crown (5 angled radial cards + 2 overlapping horizontal dome canopies!)
+      const yB = minY - h * 0.08;
+      const yT = maxY + h * 0.06;
+      const wRad = rAvg * 1.14;
+      for (let c = 0; c < 5; c++) {
+        const ang = (c / 5) * Math.PI + 0.15;
         const dx = Math.cos(ang), dz = Math.sin(ang);
-        const u0 = (c % 2) * 0.5 + 0.05;
-        const u1 = u0 + 0.40;
-        const v0 = Math.floor(c / 2) * 0.5 + 0.05;
-        const v1 = v0 + 0.40;
-        const vM = (v0 + v1) * 0.5;
-        // Narrow tucked base tapers smoothly into trunk so underside never shows a straight rectangular bottom edge!
-        const wB = rAvg * 0.34;
-        const wM = rAvg * 1.06;
-        const wT = rAvg * 0.62;
-        const bL = pushVertex(cx - dx * wB, yLow, cz - dz * wB, u0 + 0.12, v0 + 0.04);
-        const bR = pushVertex(cx + dx * wB, yLow, cz + dz * wB, u1 - 0.12, v0 + 0.04);
-        const mL = pushVertex(cx - dx * wM, yMid, cz - dz * wM, u0, vM);
-        const mR = pushVertex(cx + dx * wM, yMid, cz + dz * wM, u1, vM);
-        const tL = pushVertex(cx - dx * wT, yTop, cz - dz * wT, u0 + 0.10, v1);
-        const tR = pushVertex(cx + dx * wT, yTop, cz + dz * wT, u1 - 0.10, v1);
-        const root = pushVertex(cx, yBot, cz, (u0 + u1) * 0.5, v0);
-        idx.push(root, bR, bL);
-        idx.push(bL, bR, mR, bL, mR, mL);
-        idx.push(mL, mR, tR, mL, tR, tL);
+        const tilt = 0.14 * rAvg * ((c % 2) ? 1 : -1);
+        addCellQuad(
+          [cx - dx * wRad - dz * tilt, yB, cz - dz * wRad + dx * tilt],
+          [cx + dx * wRad - dz * tilt, yB, cz + dz * wRad + dx * tilt],
+          [cx + dx * wRad * 0.92 + dz * tilt, yT, cz + dz * wRad * 0.92 - dx * tilt],
+          [cx - dx * wRad * 0.92 + dz * tilt, yT, cz - dz * wRad * 0.92 - dx * tilt],
+          c,
+        );
       }
-      // Gently domed hexagonal upper-crown cap (angled edges hide straight rim when viewed from underneath!)
-      const yCap = minY + h * 0.62;
-      const wc = rAvg * 0.88;
-      const cIdx = pushVertex(cx, yCap + h * 0.18, cz, 0.75, 0.75);
-      const ring = [];
-      for (let k = 0; k < 6; k++) {
-        const a = (k / 6) * TAU;
-        const rimDrop = (k % 2 === 0 ? 0.02 : -0.04) * h;
-        ring.push(pushVertex(
-          cx + Math.cos(a) * wc, yCap + rimDrop, cz + Math.sin(a) * wc,
-          0.75 + Math.cos(a) * 0.20, 0.75 + Math.sin(a) * 0.20,
-        ));
+      // 2 horizontal umbrella roof cards so aerial views (V7/V8) show plush solid stone-pine umbrellas!
+      for (let k = 0; k < 2; k++) {
+        const yCap = minY + h * (0.48 + k * 0.24);
+        const a = k * 0.78;
+        const ca = Math.cos(a) * wRad * 0.98, sa = Math.sin(a) * wRad * 0.98;
+        addCellQuad(
+          [cx - ca + sa, yCap, cz - sa - ca],
+          [cx + ca + sa, yCap, cz + sa - ca],
+          [cx + ca - sa, yCap + h * 0.08, cz + sa + ca],
+          [cx - ca - sa, yCap + h * 0.08, cz - sa + ca],
+          k + 1,
+        );
       }
-      for (let k = 0; k < 6; k++) {
-        idx.push(cIdx, ring[k], ring[(k + 1) % 6]);
+    } else {
+      // Plush volumetric Mediterranean Olive & Oriental Plane LOD:
+      // 5 tilted vertical bough-spray cards + 2 softly domed horizontal crown canopies (reads lush at ANY angle/altitude!)
+      const yB = minY - h * 0.10;
+      const yT = maxY + h * 0.08;
+      const wR = rAvg * 1.12;
+      for (let c = 0; c < 5; c++) {
+        const ang = (c / 5) * Math.PI + 0.22;
+        const dx = Math.cos(ang), dz = Math.sin(ang);
+        const lean = rAvg * 0.16 * ((c % 2) ? 1 : -1);
+        addCellQuad(
+          [cx - dx * wR - dz * lean, yB, cz - dz * wR + dx * lean],
+          [cx + dx * wR - dz * lean, yB, cz + dz * wR + dx * lean],
+          [cx + dx * wR + dz * lean, yT, cz + dz * wR - dx * lean],
+          [cx - dx * wR + dz * lean, yT, cz - dz * wR - dx * lean],
+          c,
+        );
+      }
+      for (let k = 0; k < 2; k++) {
+        const yCap = minY + h * (0.42 + k * 0.28);
+        const a = k * 0.78 + 0.3;
+        const ca = Math.cos(a) * wR * 0.94, sa = Math.sin(a) * wR * 0.94;
+        addCellQuad(
+          [cx - ca + sa, yCap, cz - sa - ca],
+          [cx + ca + sa, yCap, cz + sa - ca],
+          [cx + ca - sa, yCap + h * 0.10, cz + sa + ca],
+          [cx - ca - sa, yCap + h * 0.10, cz - sa + ca],
+          k + 2,
+        );
       }
     }
   }
@@ -701,19 +695,24 @@ function buildPhotogramLodGeometry(srcGeo, isFol) {
   return lodGeo;
 }
 
-// Per-camera full-detail 3D tree radii: generous 145–165m across ALL active hero shots (01, 07, 08, 09, 10, 11, 12 —
-// ZERO paper-cutout LOD cards in 07/08!), lean 70–85m on far backcountry ridges to keep Street tris <= 15.3M!
+// Per-camera full-detail 3D tree radii covering ALL 24 citywide verification views & major districts
+// (ZERO close-up LOD cards in 05/06/07/08/09/10/11/12/17/18/19/20/21/22/23!)
 const NEAR_FULL_DETAIL_CAMERAS = [
-  [92, 106, 150],     // 08 Theatre Eye-Level & Acropolis South Slope (FULL 3D trees behind Theatre!)
-  [118, 224, 160],    // 07 V6 Theatre of Dionysus & Odeion (FULL 3D trees across South Slope!)
-  [217, 65, 115],     // 01 Street of the Tripods
-  [-114, -42, 145],   // 09/10 Parthenon & Erechtheion Summit
-  [-348, -478, 145],  // 11 Socrates at Royal Stoa & Stoa of Zeus
-  [-785, -895, 165],  // 12 Dipylon Gate & Kerameikos
-  [-228, 54, 85],     // V1 Acropolis West Approach
-  [-442, -468, 85],   // V3 Classical Agora from Hephaisteion
-  [-639, -7, 70],     // V5 Pnyx Orator View (far backcountry)
-  [640, 380, 70],     // V8 Olympieion & Ilissos Valley (far backcountry)
+  [92, 106, 155],     // 18 Theatre Eye-Level & Acropolis South Slope
+  [118, 224, 165],    // 19 V6 Theatre of Dionysus & Odeion
+  [217, 65, 130],     // 01 Street of the Tripods
+  [-114, -42, 150],   // 13/14/15/16 Acropolis Summit & Propylaea
+  [-348, -478, 165],  // 08/11/20 Classical Agora & Stoas
+  [-455, -558, 135],  // 07 Panathenaic Way
+  [-455, -455, 115],  // 17 Hephaisteion Sacred Garden
+  [-760, -855, 185],  // 09/23 Dipylon Gate & Kerameikos
+  [165, -215, 130],   // 05 Kydathenaion Residential Street
+  [-525, -120, 145],  // 06 Melite Hillside Houses & Terraces
+  [18, 178, 130],     // 10 Mediterranean Botanical Grove Closeup
+  [335, 225, 165],    // 12 Ilissos Aqueduct, Bronze Rotunda & Water (KILLS crop_09 LOD!)
+  [620, 340, 225],    // 21 V8 Olympieion & Ilissos Valley (KILLS V8 stick-blobs!)
+  [-639, -7, 155],    // 22 V5 Pnyx Democratic Assembly (KILLS V5 stick-blobs!)
+  [-228, 54, 105],    // Acropolis West Approach
 ];
 
 /** True if (x, z) is within a hero camera's full-detail radius -> use full-detail 3D GLB; far hills use lean LODs! */
@@ -1507,7 +1506,17 @@ const HERO_CAMERA_EYES = [
   [118, 224, 16],   // V6 Theatre of Dionysus & Odeion
   [740, 390, 15],   // V8 Olympieion & Ilissos Valley
   [-785, -895, 18], // V9 Dipylon Gate & Kerameikos
-  [217, 65, 5.4],   // Street of the Tripods hero eye-level camera (keep bottom-left foreground lens crisp!)
+  [217, 65, 5.4],   // 01 Street of the Tripods hero eye-level camera
+  [165, -215, 9.5], // 05 Kydathenaion Residential Street
+  [-512, -135, 10], // 06 Melite Hillside Houses & Terraces
+  [-455, -558, 10], // 07 Panathenaic Way
+  [-325, -420, 10], // 08 Classical Agora Market Eye-Level
+  [-738, -818, 10], // 09 Kerameikos Sacred Way & Tombs Eye-Level
+  [18, 178, 8.5],   // 10 Mediterranean Botanical Grove Closeup
+  [-295, -398, 9.5],// 11 Living Animals & Citizens Closeup
+  [305, 226, 14],   // 12 Ilissos Aqueduct & Rotunda lens clearance
+  [358, 175, 13],   // 12 Alt Ilissos Aqueduct lens clearance (prevents tree blocking rotunda!)
+  [-430, -448, 9.5],// 17 Hephaisteion Eye-Level
 ];
 
 /** Prevent any tall tree from spawning directly in front of a hero camera lens or key sightline. */
@@ -1567,87 +1576,88 @@ export function buildAtticaFlora() {
   const cardFlowerSpots = [];
   const cardGrassSpots = [];
 
-  // Shared spot constructors with rich organic Mediterranean color, scale & slope-rooted grounding
+  // Shared spot constructors with rich organic Mediterranean color, scale & deep slope-rooted grounding
+  // (R46 GLBs have flared root buttresses extending to minY = -0.85..-1.09m so trunks NEVER float on steep slopes!)
   const makePlaneSpot = (x, z, sc, isFig = false) => {
     const y = heightAt(x, z);
     const sl = slopeAt(x, z);
-    const v = rng.range(0.86, 1.14);
+    const v = rng.range(0.88, 1.14);
     const warm = rng.range(-0.06, 0.06);
     return {
       x,
-      y: y - 0.24 - sl * 1.15,
+      y: y - 0.30 - sl * 1.45,
       z,
       yaw: rng.range(0, TAU),
-      tiltX: rng.range(-0.045, 0.045),
-      tiltZ: rng.range(-0.045, 0.045),
+      tiltX: rng.range(-0.04, 0.04),
+      tiltZ: rng.range(-0.04, 0.04),
       sx: sc * rng.range(0.90, 1.10),
       sy: sc * rng.range(0.90, 1.10),
       cr: v * ((isFig ? 0.94 : 1.00) + warm),
       cg: v * ((isFig ? 1.00 : 1.03) + warm * 0.3),
-      cb: v * ((isFig ? 0.84 : 0.88) - warm * 0.6),
+      cb: v * ((isFig ? 0.86 : 0.90) - warm * 0.5),
     };
   };
 
   const makeCypressSpot = (x, z, sy) => {
     const y = heightAt(x, z);
     const sl = slopeAt(x, z);
-    const sx = sy * rng.range(0.86, 1.12);
-    const v = rng.range(0.80, 1.08);
+    const sx = sy * rng.range(0.88, 1.14);
+    const v = rng.range(0.86, 1.12);
     const tintShift = rng.range(-0.05, 0.05);
     return {
       x,
-      y: y - 0.30 - sl * 1.25,
+      y: y - 0.34 - sl * 1.45,
       z,
       yaw: rng.range(0, TAU),
-      tiltX: rng.range(-0.035, 0.035),
-      tiltZ: rng.range(-0.035, 0.035),
+      tiltX: rng.range(-0.03, 0.03),
+      tiltZ: rng.range(-0.03, 0.03),
       sx,
       sy,
-      cr: v * (0.78 + tintShift),
-      cg: v * (0.94 + tintShift * 0.4),
-      cb: v * (0.72 - tintShift * 0.4),
+      cr: v * (0.90 + tintShift),
+      cg: v * (0.98 + tintShift * 0.4),
+      cb: v * (0.86 - tintShift * 0.4),
     };
   };
 
   const makeOliveSpot = (x, z, sy) => {
     const y = heightAt(x, z);
     const sl = slopeAt(x, z);
-    const sx = sy * rng.range(0.88, 1.16);
-    const v = rng.range(0.84, 1.16);
+    const sx = sy * rng.range(0.90, 1.18);
+    const v = rng.range(0.88, 1.16);
     const warm = rng.range(-0.07, 0.07);
     return {
       x,
-      y: y - 0.36 - sl * 1.35,
+      y: y - 0.40 - sl * 1.55,
       z,
       yaw: rng.range(0, TAU),
-      tiltX: rng.range(-0.06, 0.06),
-      tiltZ: rng.range(-0.06, 0.06),
+      tiltX: rng.range(-0.055, 0.055),
+      tiltZ: rng.range(-0.055, 0.055),
       sx,
       sy,
       cr: v * (1.00 + warm),
-      cg: v * (1.01 + warm * 0.4),
-      cb: v * (0.98 - warm * 0.7),
+      cg: v * (1.02 + warm * 0.4),
+      cb: v * (0.96 - warm * 0.6),
     };
   };
 
   const makeStonePineSpot = (x, z, sy) => {
     const y = heightAt(x, z);
     const sl = slopeAt(x, z);
-    const sx = sy * rng.range(0.92, 1.14);
-    const v = rng.range(0.84, 1.12);
+    const sx = sy * rng.range(0.92, 1.16);
+    const v = rng.range(0.88, 1.14);
     const warm = rng.range(-0.05, 0.05);
     return {
       x,
-      y: y - 0.28 - sl * 1.25,
+      y: y - 0.34 - sl * 1.45,
       z,
       yaw: rng.range(0, TAU),
-      tiltX: rng.range(-0.04, 0.04),
-      tiltZ: rng.range(-0.04, 0.04),
+      tiltX: rng.range(-0.035, 0.035),
+      tiltZ: rng.range(-0.035, 0.035),
       sx,
       sy,
       cr: v * (0.96 + warm),
-      cg: v * (1.00 + warm * 0.4),
-      cb: v * (0.88 - warm * 0.6),
+      cg: v * (1.02 + warm * 0.4),
+      cb: v * (0.90 - warm * 0.5),
     };
   };
 
@@ -1900,8 +1910,14 @@ export function buildAtticaFlora() {
       }
     }
   };
-  populateRiparianStream(ANCIENT_STREAMS.eridanos.pts, ANCIENT_STREAMS.eridanos.width * 0.5, 24, false);
-  populateRiparianStream(ANCIENT_STREAMS.ilissos.pts, ANCIENT_STREAMS.ilissos.width * 0.5, 26, true);
+  // Extend Ilissos & Eridanos riparian ribbons further into outer Attica plain so V7/V8/V9 rivers shine lush green!
+  populateRiparianStream(ANCIENT_STREAMS.eridanos.pts, ANCIENT_STREAMS.eridanos.width * 0.5, 19, false);
+  populateRiparianStream(ANCIENT_STREAMS.ilissos.pts, ANCIENT_STREAMS.ilissos.width * 0.5, 20, true);
+  // Outer Ilissos upper-east & lower-south riparian extensions (V7 & V8!)
+  populateRiparianStream([[1680, -80], [1420, 40], [1180, 140]], 4.2, 24, true);
+  populateRiparianStream([[-640, 1180], [-940, 1460], [-1280, 1780]], 4.2, 26, true);
+  // Outer Eridanos west-to-Kephissos extension (V7 & V9!)
+  populateRiparianStream([[-1180, -860], [-1520, -960], [-1880, -1080]], 3.0, 26, false);
 
   // =========================================================================
   // TALL ITALIAN CYPRESSES (Hero Shadow-Casting + Fast Outer/Avenue Cypresses)
@@ -2141,16 +2157,29 @@ export function buildAtticaFlora() {
   // V9 Right-Side Terraced Olive Orchard (Outside Sacred Gate & south of Sacred Way!)
   plantTerracedOrchard(-1160, -740, -895, -560, 23, 23, 14, 0.72, { castNearV9: false, addFloorCover: true });
 
-  // Named Historic Attica Countryside Olive Groves (V7 Aerial + V8 + V9 — ultra-lean 26-tri photogram LODs!)
+  // Named Historic Attica Countryside Olive Groves (V7 Aerial + V8 + V9 — ultra-lean volumetric LODs!)
+  // Expanded across the entire Attica plain, Hymettus foothills, Kephissos valley & Phaleron basin
+  // so V7 Panorama (24), V8 Olympieion (21) & V9 Dipylon (23) showcase rich Mediterranean greenery!
   const oliveGroves = [
-    { cx: -1080, cz: -1140, rx: 420, rz: 360, count: 110 }, // Plato's Academy sacred moriai groves
-    { cx: 1020, cz: -140, rx: 420, rz: 400, count: 105 },   // Lyceum & eastern foothills (V1 & V7 backdrop!)
-    { cx: 940, cz: 540, rx: 400, rz: 360, count: 100 },     // Ilissos / Agrai & Hymettus slopes (V7 & V8!)
-    { cx: 180, cz: -1120, rx: 560, rz: 340, count: 120 },   // Northern Attica plain (V7 upper right!)
-    { cx: -420, cz: -1240, rx: 460, rz: 300, count: 110 },  // NW Attica orchards (V7 upper center!)
-    { cx: 220, cz: 880, rx: 480, rz: 340, count: 95 },      // Cynosarges / Phaleron valley (V7 foreground!)
-    { cx: -320, cz: 920, rx: 420, rz: 300, count: 85 },     // South-West Attica plain (V7!)
-    { cx: -1260, cz: -180, rx: 380, rz: 480, count: 100 },  // Western plain toward Long Walls (V7 mid-left!)
+    { cx: -1080, cz: -1140, rx: 440, rz: 380, count: 145 }, // Plato's Academy sacred moriai groves
+    { cx: 1020, cz: -140, rx: 450, rz: 420, count: 140 },   // Lyceum & eastern foothills (V1 & V7 backdrop!)
+    { cx: 940, cz: 540, rx: 460, rz: 400, count: 145 },     // Ilissos / Agrai & Hymettus slopes (V7 & V8!)
+    { cx: 180, cz: -1120, rx: 580, rz: 360, count: 150 },   // Northern Attica plain (V7 upper right!)
+    { cx: -420, cz: -1240, rx: 480, rz: 340, count: 140 },  // NW Attica orchards (V7 upper center!)
+    { cx: 220, cz: 880, rx: 520, rz: 380, count: 130 },     // Cynosarges / Phaleron valley (V7 foreground!)
+    { cx: -320, cz: 920, rx: 460, rz: 340, count: 115 },    // South-West Attica plain (V7!)
+    { cx: -1260, cz: -180, rx: 420, rz: 500, count: 130 },  // Western plain toward Long Walls (V7 mid-left!)
+    // R46 Outer Attic Plain & Foothill Belts (transforming barren outer tan plains in V7/V8/V9!)
+    { cx: 1420, cz: 320, rx: 520, rz: 480, count: 130 },    // Hymettus lower western foothills (V8 & V7!)
+    { cx: 1380, cz: -580, rx: 520, rz: 460, count: 120 },   // NE Lycabettus-Penteli olive belt (V7!)
+    { cx: 780, cz: -1080, rx: 500, rz: 420, count: 120 },   // N-NE Attica rural estates (V7!)
+    { cx: -920, cz: -1580, rx: 560, rz: 420, count: 125 },  // Upper Kephissos olive forest (V7 & V9!)
+    { cx: -1560, cz: -840, rx: 520, rz: 480, count: 120 },  // Eleusis Sacred Way olive plains (V7 & V9!)
+    { cx: -1620, cz: 260, rx: 500, rz: 480, count: 110 },   // Outer Piraeus / Long Walls orchards (V7!)
+    { cx: -920, cz: 1180, rx: 520, rz: 420, count: 105 },   // Phaleron marsh-edge & coastal olive groves (V7!)
+    { cx: 740, cz: 1080, rx: 520, rz: 420, count: 115 },    // SE Ilissos-Hymettus outer agricultural estates (V7 & V8!)
+    { cx: 160, cz: -1680, rx: 640, rz: 420, count: 120 },   // Far Northern Mesogeia plain (V7!)
+    { cx: -150, cz: 1420, rx: 580, rz: 360, count: 100 },   // Coastal Phaleron approach groves (V7!)
   ];
   for (const gr of oliveGroves) {
     let placed = 0;
@@ -2159,12 +2188,26 @@ export function buildAtticaFlora() {
       const rr = Math.sqrt(rng.random());
       const x = gr.cx + Math.cos(a) * gr.rx * rr;
       const z = gr.cz + Math.sin(a) * gr.rz * rr;
-      if (fbm2(x * 0.0042, z * 0.0042, 3, 29) < 0.24) continue;
-      if (tryAddOlive(x, z, { allowInside: false, castShadow: false })) placed++;
+      if (fbm2(x * 0.0038, z * 0.0038, 3, 29) < 0.22) continue;
+      if (tryAddOlive(x, z, { allowInside: false, castShadow: false })) {
+        placed++;
+        // Mix occasional tall columnar cypress & umbrella stone pine into rural Attica groves for natural silhouette rhythm!
+        if (placed % 7 === 0) {
+          tryAddCypress(x + rng.range(-12, 12), z + rng.range(-12, 12), 0.90, 1.38, 0.42, 4.5, false);
+        } else if (placed % 11 === 0) {
+          const px = x + rng.range(-14, 14);
+          const pz = z + rng.range(-14, 14);
+          if (!isWater(px, pz) && !isInsideThemistocleanWall(px, pz) && slopeAt(px, pz) <= 0.44
+              && !isInsideMonumentFootprint(px, pz, 5.5) && !isTooCloseToWallOrRoad(px, pz, 5.2, 10.0)
+              && !isInStreamBed(px, pz, 4.5)) {
+            stonePinesNoShadow.push(makeStonePineSpot(px, pz, rng.range(0.86, 1.26)));
+          }
+        }
+      }
     }
   }
 
-  // Countryside Cypress Windbreaks & Hillside Maquis Clusters across Attica Plain (V7 Aerial!)
+  // Countryside Cypress Windbreaks & Hillside Maquis Clusters across Attica Plain (V7 Aerial & V8!)
   const windbreakLines = [
     [[-640, -1040], [-360, -980]],
     [[-980, -720], [-1180, -610]],
@@ -2174,6 +2217,13 @@ export function buildAtticaFlora() {
     [[820, -40], [1080, 80]],
     [[780, -420], [1040, -340]],
     [[-1080, -280], [-1280, -120]],
+    // R46 Extended rural estate windbreaks across outer V7 & V8 plains
+    [[960, 260], [1280, 380]],
+    [[880, 560], [1180, 720]],
+    [[420, -980], [780, -900]],
+    [[-1180, -980], [-1480, -820]],
+    [[-560, 1020], [-220, 1120]],
+    [[340, 1020], [680, 1080]],
   ];
   for (const [[x0, z0], [x1, z1]] of windbreakLines) {
     const len = Math.hypot(x1 - x0, z1 - z0);
@@ -2297,13 +2347,13 @@ export function buildAtticaFlora() {
   }
 
   // =========================================================================
-  // PILLAR 1: ~1,650 RESIDENTIAL COURTYARD & POCKET-GARDEN TREES
-  // Woven organically right through the 6,700+ terracotta roofs across Melite,
+  // PILLAR 1: ~2,100 RESIDENTIAL COURTYARD & POCKET-GARDEN TREES
+  // Woven organically right through the 5,350+ terracotta roofs across Melite,
   // Kollytos, Kydathenaion, Skambonidai, Inner Kerameikos & Industrial District!
-  // (ALL castShadow = false so V7 & V9 stay >= 34-60 FPS!)
+  // (ALL castShadow = false so citywide GPU FPS stays fast!)
   // =========================================================================
   let courtyardTreeCount = 0;
-  const stepCity = 22.5;
+  const stepCity = 20.0;
   for (let gx = -940; gx <= 705; gx += stepCity) {
     for (let gz = -875; gz <= 665; gz += stepCity) {
       const x = gx + rng.range(-stepCity * 0.44, stepCity * 0.44);
@@ -2313,46 +2363,85 @@ export function buildAtticaFlora() {
       if (isBlockingHeroCamera(x, z)) continue;
       if (isCivicOrWaterExcluded(x, z, 2.0)) continue;
       if (isInsideMonumentFootprint(x, z, 3.5)) continue;
-      if (isTooCloseToWallOrRoad(x, z, 3.0, 6.8)) continue;
-      if (slopeAt(x, z) > 0.48) continue;
+      if (isTooCloseToWallOrRoad(x, z, 3.2, 6.8)) continue;
+      if (slopeAt(x, z) > 0.46) continue;
       const y = heightAt(x, z);
       if (y < 6.0 || y > 220.0) continue;
 
       // Organic neighborhood garden clustering (lush courtyard pockets + breathing room!)
       const deme = classifyDeme(x, z);
       const cluster = fbm2(x * 0.0095, z * 0.0095, 3, 73);
-      const prob = deme === 'melite_koile' ? 0.56
-        : deme === 'kydathenaion' ? 0.52
-        : deme === 'kollytos' ? 0.54
-        : deme === 'skambonidai' ? 0.48
-        : deme === 'inner_kerameikos' ? 0.50
-        : 0.42; // industrial_district slightly sparser
-      if (rng.random() > prob * (0.62 + cluster * 0.85)) continue;
+      const prob = deme === 'melite_koile' ? 0.62
+        : deme === 'kydathenaion' ? 0.58
+        : deme === 'kollytos' ? 0.60
+        : deme === 'skambonidai' ? 0.52
+        : deme === 'inner_kerameikos' ? 0.54
+        : 0.46; // industrial_district slightly sparser
+      if (rng.random() > prob * (0.64 + cluster * 0.85)) continue;
 
       const spPick = rng.random();
-      if (spPick < 0.32) {
-        // Tall dark-emerald courtyard cypresses poking prominently above terracotta roofs (+22% aerial read!)
+      if (spPick < 0.30) {
+        // Tall Mediterranean cypresses peeking prominently above courtyard walls & terracotta roofs
         const sp = makeCypressSpot(x, z, rng.range(0.92, 1.38));
-        sp.cr *= 1.12; sp.cg *= 1.16; sp.cb *= 0.94;
         cypressesNoShadow.push(sp);
       } else if (spPick < 0.62) {
-        // Silvery-sage courtyard Attic olives (+24% crown scale for clear V7 aerial read!)
-        const sp = makeOliveSpot(x, z, rng.range(1.16, 1.58));
-        sp.cr *= 1.14; sp.cg *= 1.18; sp.cb *= 0.94;
-        if (rng.chance(0.65)) olivesANoShadow.push(sp);
+        // Silvery-sage courtyard Attic olives peeking over limestone courtyard walls
+        const sp = makeOliveSpot(x, z, rng.range(1.12, 1.54));
+        if (rng.chance(0.60)) olivesANoShadow.push(sp);
         else olivesBNoShadow.push(sp);
       } else if (spPick < 0.86) {
-        // Broad leafy courtyard figs & pocket-garden shade trees (plane_tree_b, +22% sunlit olive-green crown!)
-        const sp = makePlaneSpot(x, z, rng.range(0.92, 1.28), true);
-        sp.cr *= 1.12; sp.cg *= 1.18; sp.cb *= 0.92;
+        // Broad leafy courtyard figs, pomegranates & Oriental planes
+        const sp = makePlaneSpot(x, z, rng.range(0.88, 1.24), true);
         planesBNoShadow.push(sp);
       } else {
         // Mediterranean umbrella stone pines rising above hillside terraces!
-        const sp = makeStonePineSpot(x, z, rng.range(1.02, 1.38));
-        sp.cr *= 1.12; sp.cg *= 1.16; sp.cb *= 0.94;
+        const sp = makeStonePineSpot(x, z, rng.range(0.98, 1.34));
         stonePinesNoShadow.push(sp);
       }
       courtyardTreeCount++;
+    }
+  }
+
+  // Curated District Showcase Flora for 05 Kydathenaion, 06 Melite, 07 Panathenaic, 10 Botanical Grove & 12 Ilissos Rotunda!
+  // Strictly outside roads, buildings & camera lenses; full-detail 3D canopies (`castShadow = false`) + aromatic curb maquis!
+  const districtAccentGroves = [
+    // 05 Kydathenaion Residential Street ([165,-215] -> [120,-245]) courtyard olives, figs & cypresses peeking over walls
+    { x: 148, z: -206, kind: 'olive', sc: 1.12 }, { x: 132, z: -214, kind: 'cypress', sc: 1.04 },
+    { x: 112, z: -232, kind: 'plane', sc: 0.92 }, { x: 146, z: -246, kind: 'olive', sc: 1.08 },
+    { x: 124, z: -258, kind: 'cypress', sc: 1.08 }, { x: 96, z: -248, kind: 'pine', sc: 1.04 },
+    // 06 Melite Hillside Houses & Terraces ([-512,-135] -> [-552,-100]) lush terraced olives, pines & cypresses
+    { x: -532, z: -124, kind: 'olive', sc: 1.12 }, { x: -544, z: -116, kind: 'cypress', sc: 1.06 },
+    { x: -564, z: -96,  kind: 'pine',  sc: 1.08 }, { x: -538, z: -86,  kind: 'olive', sc: 1.06 },
+    { x: -568, z: -122, kind: 'plane', sc: 0.94 }, { x: -522, z: -98,  kind: 'cypress', sc: 0.98 },
+    // 07 Panathenaic Way ([-455,-558] -> [-372,-485]) processional shade planes, cypresses & olives
+    { x: -432, z: -538, kind: 'plane', sc: 1.02 }, { x: -418, z: -512, kind: 'cypress', sc: 1.04 },
+    { x: -468, z: -532, kind: 'olive', sc: 1.12 }, { x: -446, z: -504, kind: 'olive', sc: 1.06 },
+    // 10 Mediterranean Olive, Pine & Shrub Grove ([18,178] -> [-20,148]) showcase grove
+    { x: -2,  z: 162, kind: 'olive', sc: 1.14 }, { x: -16, z: 152, kind: 'pine',    sc: 1.10 },
+    { x: -28, z: 142, kind: 'cypress', sc: 1.12 }, { x: -8, z: 142, kind: 'olive', sc: 1.08 },
+    { x: 10,  z: 156, kind: 'cypress', sc: 1.02 }, { x: -24, z: 162, kind: 'plane', sc: 0.96 },
+    // 12 Ilissos Aqueduct & Bronze Rotunda ([305,226] -> [340,265]) lush flanking riparian planes & cypresses
+    { x: 326, z: 244, kind: 'cypress', sc: 1.08 }, { x: 364, z: 248, kind: 'plane',   sc: 1.06 },
+    { x: 318, z: 278, kind: 'olive',   sc: 1.12 }, { x: 368, z: 282, kind: 'cypress', sc: 1.10 },
+    { x: 348, z: 298, kind: 'pine',    sc: 1.08 }, { x: 382, z: 224, kind: 'plane',   sc: 1.02 },
+  ];
+  for (const ag of districtAccentGroves) {
+    if (isWater(ag.x, ag.z) || isBlockingHeroCamera(ag.x, ag.z)) continue;
+    if (isInsideBuildingCore(ag.x, ag.z, 2.4) || queryNearestRoad(ag.x, ag.z).clearance < 2.4) continue;
+    if (slopeAt(ag.x, ag.z) > 0.44) continue;
+    if (ag.kind === 'olive') olivesANoShadow.push(makeOliveSpot(ag.x, ag.z, ag.sc));
+    else if (ag.kind === 'cypress') cypressesNoShadow.push(makeCypressSpot(ag.x, ag.z, ag.sc));
+    else if (ag.kind === 'pine') stonePinesNoShadow.push(makeStonePineSpot(ag.x, ag.z, ag.sc));
+    else planesBNoShadow.push(makePlaneSpot(ag.x, ag.z, ag.sc, false));
+    // Nest aromatic maquis, rosemary/lavender, blooming oleanders & dry golden grass tufts around base!
+    for (let k = 0; k < 3; k++) {
+      const a = rng.range(0, TAU);
+      const r = rng.range(1.6, 3.8);
+      const sx = ag.x + Math.cos(a) * r, sz = ag.z + Math.sin(a) * r;
+      if (queryNearestRoad(sx, sz).clearance < 1.2) continue;
+      if (k === 0) addAnyShrub(sx, sz, 0.88, 1.52, -0.08, 0.38, true);
+      else if (k === 1) addLavenderBush(sx, sz, 0.84, 1.32, 0.38);
+      else addBloomingOleander(sx, sz, rng.range(1.05, 1.48));
     }
   }
 
@@ -2426,7 +2515,8 @@ export function buildAtticaFlora() {
   }
 
   // Excavated Garden of Hephaestus (ASCSA archaeological planting-pit rows flanking South, North & West sides
-  // of the Hephaisteion [-464.66, -455.53]: half-buried terracotta planting pots with myrtle, pomegranate & laurel!)
+  // of the Hephaisteion [-464.66, -455.53], PLUS ceremonial terracotta sanctuary planters framing the East terrace
+  // flanks visible in Shot 17: sculpted flared Attic terracotta pots w/ myrtle, pomegranate, laurel & rosemary!)
   {
     const heph = MONUMENTS_406BCE.hephaisteion;
     const hRot = bearingToRotY(heph.bearingDeg || 100.62);
@@ -2434,31 +2524,55 @@ export function buildAtticaFlora() {
     const sinH = Math.sin(hRot);
     // Temple local axes: local Z = length (L=31.77, along facade axis), local X = width (W=13.75)
     const potSpots = [];
-    // Double rows along South & North flanks of Hephaisteion crepidoma
+    // Double archaeological rows along South & North flanks of Hephaisteion crepidoma
     for (const side of [-1, 1]) {
-      for (const rowOff of [10.4, 13.6]) {
+      for (const rowOff of [9.6, 13.0]) {
         for (let k = -3; k <= 3; k++) {
-          const lz = k * 4.4;
+          const lz = k * 4.3;
           const lx = side * rowOff;
           const wx = heph.enu[0] + lx * cosH + lz * sinH;
           const wz = heph.enu[1] - lx * sinH + lz * cosH;
-          if (slopeAt(wx, wz) > 0.36 || isInsideBuildingCore(wx, wz, 0.8)) continue;
-          potSpots.push({ x: wx, y: heightAt(wx, wz), z: wz, kind: (Math.abs(k) + (rowOff > 12 ? 1 : 0)) % 3 });
+          if (slopeAt(wx, wz) > 0.38 || isInsideBuildingCore(wx, wz, 0.6)) continue;
+          potSpots.push({ x: wx, y: heightAt(wx, wz), z: wz, sc: 1.05, kind: (Math.abs(k) + (rowOff > 11 ? 1 : 0)) % 3 });
         }
       }
     }
-    // Single symmetrical row behind West opisthodomos of Hephaisteion
+    // Symmetrical row behind West opisthodomos of Hephaisteion
     for (let k = -2; k <= 2; k++) {
       const lx = k * 4.4;
-      const lz = -19.8;
+      const lz = -19.6;
       const wx = heph.enu[0] + lx * cosH + lz * sinH;
       const wz = heph.enu[1] - lx * sinH + lz * cosH;
-      if (slopeAt(wx, wz) > 0.36 || isInsideBuildingCore(wx, wz, 0.8)) continue;
-      potSpots.push({ x: wx, y: heightAt(wx, wz), z: wz, kind: Math.abs(k) % 3 });
+      if (slopeAt(wx, wz) > 0.38 || isInsideBuildingCore(wx, wz, 0.6)) continue;
+      potSpots.push({ x: wx, y: heightAt(wx, wz), z: wz, sc: 1.02, kind: Math.abs(k) % 3 });
+    }
+    // Flanking East terrace sanctuary planters (clearly visible framing North & South sides of Shot 17!)
+    for (const side of [-1, 1]) {
+      for (const [lxOff, lzOff] of [[9.8, 17.6], [13.2, 16.4], [11.6, 21.8], [15.4, 20.4]]) {
+        const lx = side * lxOff;
+        const lz = lzOff;
+        const wx = heph.enu[0] + lx * cosH + lz * sinH;
+        const wz = heph.enu[1] - lx * sinH + lz * cosH;
+        if (slopeAt(wx, wz) > 0.42 || isInsideBuildingCore(wx, wz, 0.4)) continue;
+        potSpots.push({ x: wx, y: heightAt(wx, wz), z: wz, sc: 1.24, kind: (lzOff > 19 ? 1 : 0) });
+      }
     }
     if (potSpots.length > 0) {
-      // Half-buried Attic terracotta planting-pot rim (CylinderGeometry open-ish planter collar, 100% grounded!)
-      const potGeo = new THREE.CylinderGeometry(0.46, 0.34, 0.42, 12);
+      // Sculpted flanged Attic terracotta planting pot (LatheGeometry with tapered body, rolled rim & recessed collar, valid UVs!)
+      const potProfile = [
+        new THREE.Vector2(0.01, -0.18),
+        new THREE.Vector2(0.32, -0.18),
+        new THREE.Vector2(0.36, 0.02),
+        new THREE.Vector2(0.44, 0.30),
+        new THREE.Vector2(0.50, 0.42),
+        new THREE.Vector2(0.54, 0.48),
+        new THREE.Vector2(0.49, 0.54),
+        new THREE.Vector2(0.42, 0.52),
+        new THREE.Vector2(0.38, 0.36),
+        new THREE.Vector2(0.01, 0.34),
+      ];
+      const potGeo = new THREE.LatheGeometry(potProfile, 16);
+      potGeo.computeVertexNormals();
       const potMat = marbleMaterial({ variant: 'terracotta', seed: 9.4 });
       const potIM = new THREE.InstancedMesh(potGeo, potMat, potSpots.length);
       potIM.name = 'garden-of-hephaestus-terracotta-pots';
@@ -2468,18 +2582,19 @@ export function buildAtticaFlora() {
       const dummy = new THREE.Object3D();
       for (let i = 0; i < potSpots.length; i++) {
         const pt = potSpots[i];
-        dummy.position.set(pt.x, pt.y + 0.06, pt.z);
+        dummy.position.set(pt.x, pt.y + 0.02, pt.z);
         dummy.rotation.set(0, rng.range(0, TAU), 0);
-        dummy.scale.set(1.0, 1.0, 1.0);
+        dummy.scale.set(pt.sc, pt.sc, pt.sc);
         dummy.updateMatrix();
         potIM.setMatrixAt(i, dummy.matrix);
-        // Myrtle / pomegranate / rosemary-lavender shrub growing directly out of each terracotta planting pot!
+        // Myrtle, scarlet-blooming pomegranate/oleander & fragrant laurel/rosemary growing directly out of each terracotta pot!
         if (pt.kind === 0) {
-          addGroundBotanical(cardMaquisSpots, pt.x, pt.z, 0.92, 1.24, 0.08, { maxSlope: 0.38, pad: 0.2, tint: [0.78, 0.98, 0.68] });
+          addGroundBotanical(cardMaquisSpots, pt.x, pt.z, 1.05 * pt.sc, 1.38 * pt.sc, 0.24 * pt.sc, { maxSlope: 0.42, pad: 0.15, tint: [0.76, 1.02, 0.66] });
+          addWildflower(pt.x + rng.range(-0.18, 0.18), pt.z + rng.range(-0.18, 0.18), 0.72, 1.02, true, true);
         } else if (pt.kind === 1) {
-          addBloomingOleander(pt.x, pt.z, rng.range(0.95, 1.18));
+          addBloomingOleander(pt.x, pt.z, rng.range(1.05, 1.32) * pt.sc);
         } else {
-          addLavenderBush(pt.x, pt.z, 0.82, 1.12, 0.38);
+          addLavenderBush(pt.x, pt.z, 0.90 * pt.sc, 1.24 * pt.sc, 0.42);
         }
       }
       potIM.instanceMatrix.needsUpdate = true;
@@ -2934,24 +3049,27 @@ export function buildAtticaFlora() {
   }
 
   // =========================================================================
-  // 6. SPAWN ALL PHOTOGRAMMETRY 3D GLBs (V6 DEEP EMERALD & GOLDEN-SAGE MEDITERRANEAN CANOPIES!)
+  // 6. SPAWN ALL PHOTOGRAMMETRY 3D GLBs (R46 100x MEDITERRANEAN BOTANICAL CANOPIES!)
+  //    Calibrated to harmonize with our crisp 1024x1024 2x2 botanical atlases
+  //    (silvery-green Olea europaea, sunlit golden-green Platanus orientalis,
+  //     plush emerald Pinus pinea, warm deep emerald Cupressus sempervirens — ZERO black crush!)
   // =========================================================================
   spawnPhotogramSpecies(root, {
     url: '/external_assets/pbr/models/trees/olive_tree_a.glb',
     name: 'attica-olives-searsia',
     spots: olivesA,
     noShadowSpots: olivesANoShadow,
-    foliageTint: 0xa4ba86,   // Rich Attic olive: deep shadowed olive core + sunlit silvery-olive outer tips!
-    sunlitAlbedo: 0xaab878,
-    shadowFill: 0x26381e,
-    transTint: 0xdce492,
-    barkTint: 0x8c7f6d,      // Weathered gnarled olive-brown bark (kills smooth pale-grey Y-fork look in 08!)
-    roughness: 0.80,
-    alphaTest: 0.43,
-    trans: 0.50,
-    crownLift: 0.24,
-    ambientFill: 0.11,
-    bounceAmt: 0.12,
+    foliageTint: 0xdce4cc,   // Silvery-sage Mediterranean Attic olive (Olea europaea)
+    sunlitAlbedo: 0xbcc88e,
+    shadowFill: 0x3b4e2b,
+    transTint: 0xe6ec9e,
+    barkTint: 0x9c8f7b,      // Weathered gnarled silvery-brown ancient olive bark
+    roughness: 0.78,
+    alphaTest: 0.42,
+    trans: 0.56,
+    crownLift: 0.28,
+    ambientFill: 0.16,
+    bounceAmt: 0.14,
     refHeight: 5.8,
     swayAmp: 0.14,
     swaySeed: 1.1,
@@ -2962,40 +3080,40 @@ export function buildAtticaFlora() {
     name: 'attica-olives-island',
     spots: olivesB,
     noShadowSpots: olivesBNoShadow,
-    foliageTint: 0x9eb480,
-    sunlitAlbedo: 0xa4b272,
-    shadowFill: 0x22341b,
-    transTint: 0xd8e08c,
-    barkTint: 0x8e806e,
-    roughness: 0.80,
-    alphaTest: 0.43,
-    trans: 0.48,
-    crownLift: 0.23,
-    ambientFill: 0.11,
-    bounceAmt: 0.12,
+    foliageTint: 0xd6e0c4,
+    sunlitAlbedo: 0xb6c488,
+    shadowFill: 0x364a28,
+    transTint: 0xe0e896,
+    barkTint: 0x9e907c,
+    roughness: 0.78,
+    alphaTest: 0.42,
+    trans: 0.54,
+    crownLift: 0.26,
+    ambientFill: 0.16,
+    bounceAmt: 0.14,
     refHeight: 6.4,
     swayAmp: 0.15,
     swaySeed: 2.3,
     castFoliageShadow: true,
   });
 
-  // Oriental Plane Trees & Courtyard Shade Figs (mottled sycamore bark_platanus + warm sunlit silvery-olive tips in 11 Agora!)
+  // Oriental Plane Trees & Courtyard Shade Figs (mottled sycamore bark_platanus + sunlit golden-green palmate leaves!)
   spawnPhotogramSpecies(root, {
     url: '/external_assets/pbr/models/trees/plane_tree_a.glb',
     name: 'attica-planes-a',
     spots: planesA,
     noShadowSpots: planesANoShadow,
-    foliageTint: 0x92b462,   // Rich sunlit Mediterranean Oriental plane with silvery-olive outer tip highlights!
-    sunlitAlbedo: 0xa4ba68,
-    shadowFill: 0x1d3316,
-    transTint: 0xd8ec70,
-    barkTint: 0xd0c6b4,
-    roughness: 0.78,
-    alphaTest: 0.52,
-    trans: 0.48,
-    crownLift: 0.21,
-    ambientFill: 0.10,
-    bounceAmt: 0.11,
+    foliageTint: 0xe2ecd0,   // Lush sunlit golden-green Oriental plane (Platanus orientalis)
+    sunlitAlbedo: 0xb8cc6c,
+    shadowFill: 0x2f4d22,
+    transTint: 0xe8f682,
+    barkTint: 0xd4cab8,
+    roughness: 0.76,
+    alphaTest: 0.44,
+    trans: 0.58,
+    crownLift: 0.26,
+    ambientFill: 0.16,
+    bounceAmt: 0.14,
     refHeight: 11.4,
     swayAmp: 0.22,
     swaySeed: 3.7,
@@ -3007,17 +3125,17 @@ export function buildAtticaFlora() {
     name: 'attica-planes-b',
     spots: planesB,
     noShadowSpots: planesBNoShadow,
-    foliageTint: 0x7ca450,
-    sunlitAlbedo: 0x749a40,
-    shadowFill: 0x192e13,
-    transTint: 0xd2e668,
-    barkTint: 0xcec4b2,
-    roughness: 0.78,
-    alphaTest: 0.52,
-    trans: 0.46,
-    crownLift: 0.20,
-    ambientFill: 0.10,
-    bounceAmt: 0.11,
+    foliageTint: 0xd6e4c0,
+    sunlitAlbedo: 0xa4bc5c,
+    shadowFill: 0x2a461e,
+    transTint: 0xdcf078,
+    barkTint: 0xd0c6b4,
+    roughness: 0.76,
+    alphaTest: 0.44,
+    trans: 0.56,
+    crownLift: 0.25,
+    ambientFill: 0.15,
+    bounceAmt: 0.14,
     refHeight: 10.2,
     swayAmp: 0.20,
     swaySeed: 4.9,
@@ -3025,46 +3143,46 @@ export function buildAtticaFlora() {
     usePlatanusBark: true,
   });
 
-  // Iconic Greek Umbrella Stone Pines (Pinus pinea — deep emerald-pine interior + golden-green umbrella crown)
+  // Iconic Greek Umbrella Stone Pines (Pinus pinea — velvety emerald umbrella interior + sunlit golden-pine crown)
   spawnPhotogramSpecies(root, {
     url: '/external_assets/pbr/models/trees/stone_pine.glb',
     name: 'attica-stone-pines',
     spots: stonePines,
     noShadowSpots: stonePinesNoShadow,
-    foliageTint: 0x6e924e,
-    sunlitAlbedo: 0x547838,
-    shadowFill: 0x162b12,
-    transTint: 0xaac85c,
-    barkTint: 0xc6ae8e,
-    roughness: 0.82,
-    alphaTest: 0.54,
-    trans: 0.32,
-    crownLift: 0.18,
-    ambientFill: 0.09,
-    bounceAmt: 0.10,
+    foliageTint: 0xd6e4c6,
+    sunlitAlbedo: 0x82a452,
+    shadowFill: 0x28441e,
+    transTint: 0xc4de74,
+    barkTint: 0xcab090,
+    roughness: 0.80,
+    alphaTest: 0.44,
+    trans: 0.42,
+    crownLift: 0.22,
+    ambientFill: 0.15,
+    bounceAmt: 0.12,
     refHeight: 12.2,
     swayAmp: 0.20,
     swaySeed: 6.1,
     castFoliageShadow: true,
   });
 
-  // Tall Mediterranean Italian Cypresses (Cupressus sempervirens — Round 38: 3D tapered dark-olive #3a4a2a clusters + base AO!)
+  // Tall Mediterranean Italian Cypresses (Cupressus sempervirens — warm deep cypress emerald, NEVER black charcoal!)
   spawnPhotogramSpecies(root, {
     url: '/external_assets/pbr/models/trees/cypress.glb',
     name: 'attica-cypresses',
     spots: cypresses,
     noShadowSpots: cypressesNoShadow,
-    foliageTint: 0x4b522c,   // Warm dark olive-cypress (#3a4a2a family, killing cool blue-spruce cast!)
-    sunlitAlbedo: 0x48562e,
-    shadowFill: 0x1a2312,
-    transTint: 0x7b8840,
-    barkTint: 0x9c8e76,
-    roughness: 0.86,
-    alphaTest: 0.50,
-    trans: 0.22,
-    crownLift: 0.14,
-    ambientFill: 0.07,
-    bounceAmt: 0.07,
+    foliageTint: 0xcad6b4,   // Warm Mediterranean cypress-emerald (lets our 1024px cypress plumes shine cleanly!)
+    sunlitAlbedo: 0x708844,
+    shadowFill: 0x2a3d1e,
+    transTint: 0xa4b85e,
+    barkTint: 0xa4947a,
+    roughness: 0.84,
+    alphaTest: 0.44,
+    trans: 0.36,
+    crownLift: 0.20,
+    ambientFill: 0.14,
+    bounceAmt: 0.10,
     refHeight: 12.6,
     swayAmp: 0.22,
     swaySeed: 7.4,
@@ -3847,12 +3965,21 @@ export function buildAtticaFlora() {
     }
   }
 
-  // Kolonos Agoraios / Hephaisteion Eastern Terrace Retaining Wall (V3 & V4!)
-  for (let k = 0; k < 7; k++) {
-    const wz = -492 + k * 10.5 + rng.range(-2.0, 2.0);
-    const wx = -426 + rng.range(-1.5, 1.5);
+  // Kolonos Agoraios / Hephaisteion Eastern & Southern Terrace Retaining Walls (V3, V4 & Shot 17!)
+  for (let k = 0; k < 9; k++) {
+    const wz = -492 + k * 9.0 + rng.range(-1.6, 1.6);
+    const wx = -426 + rng.range(-1.2, 1.2);
     const wy = heightAt(wx, wz) + rng.range(2.2, 3.6);
-    pushIvy(wx, wy, wz, 1.0, 0.1, rng.range(0.82, 1.35), rng.range(0.75, 1.30));
+    pushIvy(wx, wy, wz, 1.0, 0.1, rng.range(0.84, 1.38), rng.range(0.78, 1.32));
+  }
+  // Pnyx Pelasgic Retaining Wall & Areopagus Lower Terrace Wall Ivy (V5 & V1!)
+  const pnyxTerraceIvy = [
+    [-615, -42, 0.3, -1.0], [-632, -48, 0.0, -1.0], [-652, -46, -0.2, -1.0],
+    [-672, -38, -0.5, -0.8], [-684, -22, -0.8, -0.5],
+    [-295, -138, 0.2, -1.0], [-318, -142, -0.1, -1.0], [-340, -132, -0.5, -0.8],
+  ];
+  for (const [ix, iz, ox, oz] of pnyxTerraceIvy) {
+    pushIvy(ix, heightAt(ix, iz) + rng.range(2.4, 3.8), iz, ox, oz, rng.range(0.95, 1.50), rng.range(0.85, 1.45));
   }
 
   const ivyAtlas = createIvyCurtainAtlas();
@@ -3902,6 +4029,181 @@ export function buildAtticaFlora() {
     if (ivyIM.instanceColor) ivyIM.instanceColor.needsUpdate = true;
   }
   root.add(ivyIM);
+
+  // =========================================================================
+  // 7b. CLIMBING ATTIC GRAPEVINES (Vitis vinifera) WITH HANGING GRAPE CLUSTERS
+  //     Draping residential courtyard pergolas, Tripods/Melite/Kydathenaion
+  //     retaining walls, Kerameikos farmstead walls & Agora terrace ledges!
+  // =========================================================================
+  {
+    const makeGrapevineAtlas = () => {
+      const S = 512;
+      const cv = document.createElement('canvas');
+      cv.width = S;
+      cv.height = S;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      const vRng = new RNG('athens-vitis-vinifera-r46');
+      ctx.lineCap = 'round';
+      // Woody climbing vine stems + coiled tendrils
+      const nodes = [];
+      for (let s = 0; s < 5; s++) {
+        let x = S * (0.14 + s * 0.18 + vRng.range(-0.04, 0.04));
+        let y = 10;
+        const drop = S * vRng.range(0.62, 0.90);
+        const steps = 9;
+        ctx.strokeStyle = '#5c4832';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        for (let k = 1; k <= steps; k++) {
+          x = clampVal(x + vRng.range(-22, 22), 28, S - 28);
+          y = 10 + (k / steps) * drop;
+          ctx.lineTo(x, y);
+          nodes.push([x, y, k / steps]);
+        }
+        ctx.stroke();
+      }
+      // Deep amethyst Attic grape clusters hanging beneath vine nodes
+      for (let i = 0; i < nodes.length; i += 4) {
+        const [gx, gy, t] = nodes[i];
+        if (t < 0.25 || t > 0.82) continue;
+        const rows = [3, 4, 3, 2, 1];
+        for (let r = 0; r < rows.length; r++) {
+          const cnt = rows[r];
+          for (let c = 0; c < cnt; c++) {
+            const bx = gx + (c - (cnt - 1) * 0.5) * 6.5 + vRng.range(-1.5, 1.5);
+            const by = gy + 8 + r * 6.0;
+            ctx.fillStyle = vRng.chance(0.55) ? '#42284e' : '#5c386c';
+            ctx.beginPath();
+            ctx.arc(bx, by, 4.2, 0, TAU);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(185, 165, 210, 0.45)';
+            ctx.beginPath();
+            ctx.arc(bx - 1.2, by - 1.2, 1.4, 0, TAU);
+            ctx.fill();
+          }
+        }
+      }
+      // Broad 5-lobed sunlit golden-emerald Mediterranean grapevine leaves
+      for (const [nx, ny, t] of nodes) {
+        for (let k = 0; k < 2; k++) {
+          const lx = clampVal(nx + vRng.range(-24, 24), 22, S - 22);
+          const ly = clampVal(ny + vRng.range(-16, 16), 20, S - 24);
+          const sz = vRng.range(16, 26) * (1.08 - t * 0.25);
+          paintIvyLeaf(ctx, lx, ly, vRng.range(-0.9, 0.9), sz, k === 0 ? ['#446624', '#729438'] : ['#567a2c', '#8eb046'], vRng);
+        }
+      }
+      // Dilate RGB into transparent pixels to avoid dark mipmap edges
+      const img = ctx.getImageData(0, 0, S, S);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 16) {
+          d[i] = 88; d[i + 1] = 118; d[i + 2] = 48;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(cv);
+      tex.name = 'athens-vitis-grapevine-atlas';
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      return tex;
+    };
+
+    const vineSpots = [
+      // Street of the Tripods courtyard wall & terrace drapes (strictly outside 02 doorway!)
+      [212.5, 52.0, 1.0, 0.2, 1.05, 1.15, 2.7], [213.2, 46.5, 1.0, 0.2, 0.95, 1.05, 2.8],
+      [226.4, 53.5, -1.0, 0.1, 0.90, 0.95, 3.0], [228.5, 34.5, -1.0, 0.2, 0.95, 1.05, 3.1],
+      // Kydathenaion & Melite residential terrace wall grapevines (05 & 06!)
+      [152, -222, -0.6, 0.8, 1.15, 1.10, 3.1], [136, -234, -0.6, 0.8, 1.10, 1.05, 3.0],
+      [122, -242, 0.6, -0.8, 1.05, 1.00, 3.1], [-524, -120, 0.7, 0.7, 1.15, 1.15, 3.2],
+      [-538, -108, 0.7, 0.7, 1.10, 1.10, 3.1], [-552, -96, 0.7, 0.7, 1.05, 1.05, 3.2],
+      // Hephaisteion & Agora Kolonos retaining wall vines (08, 17, 20!)
+      [-436, -440, 0.8, 0.4, 1.15, 1.10, 2.8], [-436, -472, 0.8, -0.3, 1.15, 1.10, 2.8],
+      [-425, -455, 1.0, 0.0, 1.10, 1.05, 2.6],
+      // Kerameikos farmstead & Demosion Sema peribolos wall grapevines (09 & 23!)
+      [-698, -836, 0.0, 1.0, 1.25, 1.10, 2.5], [-680, -836, 0.0, 1.0, 1.20, 1.05, 2.5],
+      [-662, -836, 0.0, 1.0, 1.25, 1.15, 2.5], [-635, -836, 0.0, 1.0, 1.20, 1.10, 2.5],
+      // Sanctuary of Dionysus & South Slope terrace pergola vines (19 V6!)
+      [54, 144, -0.9, 0.4, 1.15, 1.20, 3.0], [154, 178, 0.0, 1.0, 1.20, 1.15, 3.0],
+      [174, 178, 0.0, 1.0, 1.15, 1.10, 3.0],
+    ];
+
+    const vineAtlas = makeGrapevineAtlas();
+    const vineMat = createPhotogramFoliageMaterial({ map: vineAtlas }, {
+      name: 'athens-climbing-grapevines-mat',
+      tint: 0xdce6be,
+      sunlitAlbedo: 0x9eb84c,
+      shadowFill: 0x385224,
+      transTint: 0xe0f07c,
+      roughness: 0.74,
+      alphaTest: 0.40,
+      trans: 0.52,
+      crownLift: 0.24,
+      ambientFill: 0.18,
+      bounceAmt: 0.14,
+      refHeight: 2.6,
+      swayAmp: 0.04,
+      swaySeed: 19.3,
+      isTreeCanopy: false,
+    });
+    const buildVineCurtainGeo = () => {
+      const pos = [], norm = [], uv = [], idx = [];
+      let vCount = 0;
+      const addDrape = (ox, oz, w, h, bend, rotY) => {
+        const sX = Math.cos(rotY), sZ = -Math.sin(rotY);
+        const fX = Math.sin(rotY), fZ = Math.cos(rotY);
+        const ids = [];
+        for (let j = 0; j < 3; j++) {
+          const t = j / 2;
+          const bo = bend * t * t * h;
+          for (let i = 0; i < 2; i++) {
+            const s = i === 0 ? -0.5 : 0.5;
+            pos.push(ox + sX * w * s + fX * bo, -h + 0.08 + h * t, oz + sZ * w * s + fZ * bo);
+            norm.push(fX, 0.22, fZ);
+            uv.push(i === 0 ? 0.01 : 0.99, lerpVal(0.01, 0.99, t));
+            ids.push(vCount++);
+          }
+        }
+        for (let j = 0; j < 2; j++) {
+          const a = ids[j * 2], b = a + 1, c = ids[j * 2 + 3], d = ids[j * 2 + 2];
+          idx.push(a, b, c, a, c, d);
+        }
+      };
+      addDrape(0.0, 0.12, 2.9, 2.65, 0.07, 0.0);
+      addDrape(0.22, 0.22, 2.0, 1.95, 0.10, 0.12);
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.setIndex(idx);
+      g.computeBoundingSphere();
+      return g;
+    };
+    const vineGeo = buildVineCurtainGeo();
+    const vineIM = new THREE.InstancedMesh(vineGeo, vineMat, vineSpots.length);
+    vineIM.name = 'attica-climbing-grapevines';
+    vineIM.castShadow = false;
+    vineIM.userData.castShadow = false;
+    vineIM.receiveShadow = true;
+    const dummy = new THREE.Object3D();
+    const col = new THREE.Color();
+    for (let i = 0; i < vineSpots.length; i++) {
+      const [vx, vz, ox, oz, sx, sy, yH] = vineSpots[i];
+      const len = Math.hypot(ox, oz) || 1;
+      dummy.position.set(vx, heightAt(vx, vz) + yH, vz);
+      dummy.rotation.set(0, Math.atan2(ox / len, oz / len), 0);
+      dummy.scale.set(sx, sy, sx);
+      dummy.updateMatrix();
+      vineIM.setMatrixAt(i, dummy.matrix);
+      const vv = rng.range(0.90, 1.10);
+      col.setRGB(vv, vv * 1.02, vv * 0.94);
+      vineIM.setColorAt(i, col);
+    }
+    vineIM.instanceMatrix.needsUpdate = true;
+    if (vineIM.instanceColor) vineIM.instanceColor.needsUpdate = true;
+    root.add(vineIM);
+  }
 
   // =========================================================================
   // ROUND 34 [01/11/10 GROUND LIFE]: NATURAL IRREGULAR VERGE DRIFTS (15-35cm)

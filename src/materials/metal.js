@@ -103,47 +103,58 @@ function makeMetal(key, {
   const metalLum = tri.diff.r.mul(0.30).add(tri.diff.g.mul(0.59)).add(tri.diff.b.mul(0.11));
   const microVar = clamp(metalLum.div(float(0.032)), 0.68, 1.32);
 
-  // Authentic dark oxidized patina in broad body & crevices, with warm antique gilt ONLY on raised drapery folds & rims!
-  const curvRaised = smoothstep(float(0.06), float(0.42), dFdx(nW).length().add(dFdy(nW).length())).mul(fHi);
+  // Authentic dark Corinthian bronze patina in body & crevices, subtle turquoise-green Aegean verdigris in rain-exposed
+  // hollows & sheltered recesses, and warm sunlit burnished bronze-gold ONLY on raised drapery folds, shields & rims!
+  const curvRaised = smoothstep(float(0.06), float(0.40), dFdx(nW).length().add(dFdy(nW).length())).mul(fHi);
   const raisedEdge = clamp(max(edge, curvRaised), 0.0, 1.0);
   const tarnishMask = clamp(
-    cav.mul(0.86).add(smoothstep(0.34, 0.76, nPat).mul(wear * 0.74)).mul(float(1.0).sub(raisedEdge.mul(0.65))),
+    cav.mul(0.88).add(smoothstep(0.32, 0.76, nPat).mul(wear * 0.76)).mul(float(1.0).sub(raisedEdge.mul(0.68))),
     0.0,
     1.0
   );
   const patCloud = sin(wp.x.mul(2.3).add(wp.z.mul(2.1))).mul(cos(wp.y.mul(2.7).sub(wp.x.mul(1.8)))).mul(0.5).add(0.5);
+  const rainExposed = clamp(upMask.mul(0.52).add(cav.mul(0.64)), 0.0, 1.0);
   const creviceVerdigris = clamp(
-    smoothstep(0.28, 0.70, nPat.mul(0.55).add(patCloud.mul(0.45)).add(cav.mul(0.58)).add(upMask.mul(0.22)))
-      .mul(float(1.0).sub(raisedEdge.mul(0.75)))
+    smoothstep(0.28, 0.68, nPat.mul(0.50).add(patCloud.mul(0.40)).add(rainExposed.mul(0.52)))
+      .mul(float(1.0).sub(raisedEdge.mul(0.80)))
       .mul(patina > 0.001 ? float(patina) : float(0.0)),
     0.0,
     0.88
   );
+  const turquoisePocket = clamp(
+    smoothstep(0.42, 0.78, cav.mul(0.65).add(upMask.mul(0.45)).add(patCloud.mul(0.35)))
+      .mul(creviceVerdigris),
+    0.0,
+    0.72
+  );
 
-  let col = baseCol.mul(mix(float(1.0), microVar, float(0.72)));
-  col = col.mul(float(0.92).add(hammerHash.mul(0.16)));
+  let col = baseCol.mul(mix(float(1.0), microVar, float(0.74)));
+  col = col.mul(float(0.90).add(hammerHash.mul(0.20)));
   col = mix(col, darkCol, tarnishMask);
-  const olivePatina = mix(color(0x324231), patCol, patCloud.mul(0.58));
+  const olivePatina = mix(color(0x2d4234), patCol, patCloud.mul(0.62));
+  const aegeanVerdigris = color(0x3f7a6c); // Authentic copper-carbonate turquoise-green rain crevice patina
   col = mix(col, olivePatina, creviceVerdigris);
-  // Warm rubbed bronze-gilt sheen strictly on raised edges, helmet crests & drapery folds (ZERO flat chrome-gold!)
-  col = mix(col, giltEdgeCol, raisedEdge.mul(0.64));
+  col = mix(col, aegeanVerdigris, turquoisePocket.mul(0.65));
+  // Sunlit burnished Corinthian bronze-gilt sheen strictly on raised edges, helmet crests & drapery folds!
+  col = mix(col, giltEdgeCol, raisedEdge.mul(0.72));
   if (vertexColors) {
     col = col.mul(readSafeVertexColor());
   }
 
-  // Authentic museum-grade bronze roughness (0.38..0.64 on body/edges, up to 0.92 in matte verdigris crevices)
+  // Authentic museum-grade bronze roughness (0.32..0.58 on burnished edges/body, up to 0.94 in matte verdigris crevices)
   const finalRough = clamp(
-    mix(float(roughness), tri.rough.mul(0.42).add(0.38), float(0.52))
-      .add(tarnishMask.mul(0.18))
-      .add(creviceVerdigris.mul(0.34))
-      .sub(raisedEdge.mul(0.08)),
-    0.38,
-    0.92
+    mix(float(roughness), tri.rough.mul(0.40).add(0.34), float(0.54))
+      .add(tarnishMask.mul(0.20))
+      .add(creviceVerdigris.mul(0.36))
+      .add(turquoisePocket.mul(0.14))
+      .sub(raisedEdge.mul(0.12)),
+    0.32,
+    0.94
   );
   const finalMetal = clamp(
-    float(metalness).sub(creviceVerdigris.mul(0.68)).sub(cav.mul(0.24)).add(raisedEdge.mul(0.10)),
+    float(metalness).sub(creviceVerdigris.mul(0.70)).sub(cav.mul(0.22)).add(raisedEdge.mul(0.12)),
     0.10,
-    0.86
+    0.88
   );
 
   // Restrained hammered + anisotropic bronze glint (NEVER blinding plastic chrome!)
@@ -168,8 +179,8 @@ function makeMetal(key, {
     .mul(finalMetal)
     .mul(float(0.45).add(fresnel.mul(0.55)))
     .mul(cavityOcc);
-  // Subtle warm ground-reflected fill so dark patinated bronze keeps sculptural form in shadow
-  const warmBronzeBounce = col.mul(vec3(1.18, 0.96, 0.68)).mul(0.055).mul(cavityOcc);
+  // Subtle warm Mediterranean sunlit-ground bounce so dark patinated bronze keeps rich sculptural form in shadow
+  const warmBronzeBounce = col.mul(vec3(1.22, 0.98, 0.68)).mul(0.082).mul(cavityOcc);
 
   mat.colorNode = col;
   mat.roughnessNode = finalRough;
@@ -216,14 +227,14 @@ export function bronzeMaterial(o = {}) {
   return makeMetal(`bronze:${hex}:${dark}:${patHex}:${rough}:${wear}:${patina}:${o.side ?? 0}:${o.vertexColors ? 1 : 0}`, {
     baseHex: hex,
     darkHex: dark,
-    edgeGiltHex: 0xb0863e,
-    patinaHex: patHex,
+    edgeGiltHex: 0xc29542,
+    patinaHex: 0x3a6456,
     roughness: rough,
-    metalness: 0.76,
+    metalness: 0.78,
     wear,
     patina,
-    bump: 0.58,
-    iblGain: 0.15,
+    bump: 0.62,
+    iblGain: 0.18,
     side: o.side ?? THREE.FrontSide,
     vertexColors: !!o.vertexColors,
   });

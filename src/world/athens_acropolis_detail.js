@@ -257,9 +257,13 @@ function buildPhotogrammetryAcropolisCliffs() {
     [-172, 32, 9.5], [-160, 38, 9.8], [-148, 42, 9.4], [-176, 16, 8.6],
     [-164, 24, 8.8], [-150, 30, 8.8], [-138, 36, 9.0], [-188, 38, 8.8],
     [-178, 38, 9.2], [-166, 48, 9.2], [-152, 52, 9.0], [-134, 48, 9.2],
+    // Round 46 [Shot 14]: Stepped rocky Acropolis limestone shoulder crags framing BOTH flanks of the Propylaea Sacred Ramp!
+    [-198, -28, 7.6], [-188, -32, 7.8], [-176, -34, 8.0], [-164, -36, 7.6],
+    [-204, -22, 7.2], [-194, -36, 8.2], [-182, -40, 8.0],
+    [-196,   8, 7.8], [-186,   6, 7.6], [-178,   5, 7.4], [-188,  10, 8.0],
   ];
   for (const [nx, nz, nsc] of nikeSlopeCrags) {
-    placeMonolithCrag(nx, nz, nsc, { maxTop: 135.5, cast: false, shade: 0.99, outPull: 0.45, sinkFactor: 0.46 });
+    placeMonolithCrag(nx, nz, nsc, { maxTop: 136.5, cast: false, shade: 0.99, outPull: 0.45, sinkFactor: 0.46 });
   }
 
   // ---- C. HERO VIEW 6: South Cliff left completely clean for geometric heightfield limestone terracing (ZERO pasted chips!) ----
@@ -1020,6 +1024,7 @@ function buildAcropolisPavingTerraces() {
   stairGrp.rotation.y = pYaw;
   const stairMat = marbleMaterial({ variant: 'pentelic', tint: 0xd9cbb4 });
   const cheekMat = marbleMaterial({ variant: 'pentelic' });
+  const subFoundationMat = marbleMaterial({ variant: 'poros', tint: 0xb9aa90 });
 
   for (const endSign of [-1, 1]) {
     const stairW = 14.2;
@@ -1027,6 +1032,23 @@ function buildAcropolisPavingTerraces() {
     const stepRise = 0.24;
     const stepTread = 0.56;
     const baseZ = endSign * (p.L * 0.5 + 1.95);
+    const totalRun = nSteps * stepTread + 0.65;
+    // Round 46 [crop_10]: Solid dressed poros ashlar foundation substructure extending deeply (-5.5m) beneath EVERY
+    // Parthenon approach step & cheek wall so ZERO steps ever cantilever/float over the podium drop!
+    const subPier = new THREE.Mesh(new THREE.BoxGeometry(stairW + 2.35, 5.6, totalRun + 0.65), subFoundationMat);
+    subPier.position.set(0, -1.56 - 2.8, baseZ + endSign * (totalRun * 0.5 - 0.35));
+    subPier.castShadow = false;
+    subPier.userData.castShadow = false;
+    subPier.receiveShadow = true;
+    stairGrp.add(subPier);
+    // Moulded Pentelic euthynteria plinth ledge capping the stair substructure
+    const subCap = new THREE.Mesh(new THREE.BoxGeometry(stairW + 2.55, 0.24, totalRun + 0.85), cheekMat);
+    subCap.position.set(0, -1.66, baseZ + endSign * (totalRun * 0.5 - 0.35));
+    subCap.castShadow = false;
+    subCap.userData.castShadow = false;
+    subCap.receiveShadow = true;
+    stairGrp.add(subCap);
+
     for (let s = 0; s < nSteps; s++) {
       const d = (nSteps - s) * stepTread + 0.55;
       const y = -1.52 + s * stepRise;
@@ -1040,8 +1062,9 @@ function buildAcropolisPavingTerraces() {
     for (const side of [-1, 1]) {
       const cx = side * (stairW * 0.5 + 0.52);
       const cz = baseZ + endSign * (cheekLen * 0.5 - 0.35);
-      const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.95, cheekLen), cheekMat);
-      cheek.position.set(cx, -0.78, cz);
+      // Full-height dressed cheek wall reaching solidly down into the foundation pier (no hanging gap!)
+      const cheek = new THREE.Mesh(new THREE.BoxGeometry(0.95, 4.45, cheekLen), cheekMat);
+      cheek.position.set(cx, -2.02, cz);
       cheek.castShadow = true;
       cheek.receiveShadow = true;
       stairGrp.add(cheek);
@@ -1075,16 +1098,14 @@ function buildAcropolisPavingTerraces() {
     g.add(im);
   };
 
-  // ---- V4 ROUND 2: STRICTLY LEVEL DEEPLY-EMBEDDED RETAINING TERRACES & CLEAN MARBLE APPROACH STAIRS (VIEW 1!) ----
-  // Zero tilted/floating slabs! Every terrace wall is strictly horizontal, 5.5m deep into bedrock, and warm sunlit ashlar.
+  // ---- V4 ROUND 2 / ROUND 46: STRICTLY LEVEL DEEPLY-EMBEDDED RETAINING TERRACES BELOW NIKE BASTION (VIEW 1 & SHOT 14!) ----
+  // Note: Main monumental stepped zigzag Panathenaic Sacred Ramp is now unified in buildPropylaea() (athens_monuments.js)
+  // with zero overlap/z-fighting; here we keep the lower SW dressed ashlar retaining terrace walls below Athena Nike Bastion!
   {
     const approachSpine = [
-      [-212, 18],
-      [-200, 10],
-      [-188,  1],
-      [-178, -9],
-      [-170, -18],
-      [-160, -22],
+      [-216, 21],
+      [-204, 14],
+      [-194,  9],
     ];
     for (let s = 0; s < approachSpine.length - 1; s++) {
       const [x0, z0] = approachSpine[s];
