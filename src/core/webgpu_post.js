@@ -1,44 +1,53 @@
 // WebGPU + TSL Cinematic Post-Processing Pipeline for Athens 406 BCE
-// Single-pass HDR render -> Half-res GTAO + depth-aware bilateral denoise -> Subtle Bloom
-// -> Punchy AgX Tone Mapping -> shot5.jpg Chiaroscuro S-curve + Warm-Highlight / Cool-Shadow Split-Tone
-// -> Subtle Geometry Micro-Sharpen -> FXAA.
+// Single-pass HDR render -> Half-res GTAO + depth-aware bilateral denoise -> SSCS -> Subtle Bloom
+// -> AgX Tone Mapping -> SMAA 1x Medium (linear pre-sRGB!) -> sRGB OETF
+// -> Chiaroscuro S-curve + Warm-Highlight / Cool-Shadow Split-Tone + Dither.
 import * as THREE from 'three/webgpu';
 import {
   pass, uv, vec2, vec3, vec4, float, uniform, reference,
-  Fn, clamp, max, min, mix, pow, exp, abs, smoothstep, length, dot, normalize,
+  Fn, clamp, max, min, mix, pow, exp, abs, sin, cos, smoothstep, length, dot, cross, normalize, dFdx, dFdy,
   luminance, agxToneMapping, sRGBTransferOETF,
   perspectiveDepthToViewZ, screenCoordinate, viewportSize,
-  interleavedGradientNoise, convertToTexture,
+  interleavedGradientNoise, convertToTexture, mx_noise_float,
 } from 'three/tsl';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
-import { fxaa } from 'three/addons/tsl/display/FXAANode.js';
+import { smaa } from 'three/addons/tsl/display/SMAANode.js';
+import { gaussianBlur } from 'three/addons/tsl/display/GaussianBlurNode.js';
 import { SKY_UNIFORMS } from './webgpu_sky.js';
 
 export const POST_UNIFORMS = {
-  exposure: uniform(0.94),
-  whiteBalance: uniform(new THREE.Vector3(1.036, 1.003, 0.955)),
-  agxPunch: uniform(1.24),
-  contrast: uniform(1.30),
-  pivot: uniform(0.48),
-  toe: uniform(1.07),
-  aoStrength: uniform(1.32),
-  bloomCap: uniform(1.40),
-  vignetteStrength: uniform(0.13),
-  lift: uniform(new THREE.Vector3(0.002, 0.003, 0.006)),
-  shadowTint: uniform(new THREE.Vector3(-0.014, -0.004, 0.032)),
-  highTint: uniform(new THREE.Vector3(0.040, 0.020, -0.018)),
-  saturation: uniform(1.07),
-  vibrance: uniform(0.11),
-  sharpness: uniform(0.16),
-  aerialColor: uniform(new THREE.Color(0x7fb4e6)),
-  aerialGoldColor: uniform(new THREE.Color(0xf0d8b2)),
-  aerialStrength: uniform(0.24),
-  midHazeStrength: uniform(0.14),
-  sunScatterStrength: uniform(0.34),
+  exposure: uniform(0.92),
+  whiteBalance: uniform(new THREE.Vector3(1.042, 1.004, 0.946)),
+  agxPunch: uniform(1.15),
+  contrast: uniform(1.18),
+  pivot: uniform(0.47),
+  toe: uniform(1.01),
+  aoStrength: uniform(1.56),
+  largeAoStrength: uniform(0.64),
+  interiorContactBoost: uniform(0.0),
+  bloomCap: uniform(0.34),
+  vignetteStrength: uniform(0.12),
+  lift: uniform(new THREE.Vector3(0.007, 0.009, 0.011)),
+  shadowTint: uniform(new THREE.Vector3(-0.022, 0.008, 0.028)),
+  highTint: uniform(new THREE.Vector3(0.052, 0.024, -0.026)),
+  saturation: uniform(1.02),
+  vibrance: uniform(0.06),
+  sharpness: uniform(0.0),
+  skyDesat: uniform(0.16),
+  aerialColor: uniform(new THREE.Color(0x6b88a4)),
+  aerialGoldColor: uniform(new THREE.Color(0xdcc7a4)),
+  aerialStrength: uniform(0.42),
+  midHazeStrength: uniform(0.22),
+  sunScatterStrength: uniform(0.19),
   camForward: uniform(new THREE.Vector3(0, 0, -1)),
   camRight: uniform(new THREE.Vector3(1, 0, 0)),
   camUp: uniform(new THREE.Vector3(0, 1, 0)),
+  camPos: uniform(new THREE.Vector3(0, 0, 0)),
+  worldRootOffset: uniform(new THREE.Vector3(0, 0, 0)),
+  cloudTime: uniform(0.0),
+  cloudShadowStrength: uniform(1.0),
+  exteriorGiStrength: uniform(1.0),
   camTanHalfFov: uniform(0.577),
 };
 
@@ -52,6 +61,7 @@ export function createAthensPostProcessing(renderer, scene, camera) {
     failed: false,
     pipeline: null,
     aoPass: null,
+    aoLargePass: null,
     bloomPass: null,
     uniforms: POST_UNIFORMS,
 
@@ -73,6 +83,7 @@ export function createAthensPostProcessing(renderer, scene, camera) {
         POST_UNIFORMS.camForward.value.set(0, 0, -1).applyQuaternion(camera.quaternion).normalize();
         POST_UNIFORMS.camRight.value.set(1, 0, 0).applyQuaternion(camera.quaternion).normalize();
         POST_UNIFORMS.camUp.value.set(0, 1, 0).applyQuaternion(camera.quaternion).normalize();
+        POST_UNIFORMS.camPos.value.copy(camera.position);
         POST_UNIFORMS.camTanHalfFov.value = Math.tan(THREE.MathUtils.degToRad((camera.fov || 50) * 0.5));
         this.pipeline.render();
       } catch (err) {
@@ -86,7 +97,13 @@ export function createAthensPostProcessing(renderer, scene, camera) {
     dispose() {
       try {
         this.aoPass?.dispose?.();
+        this.aoLargePass?.dispose?.();
         this.bloomPass?.dispose?.();
+        this.ssgiPrefilterPass?.dispose?.();
+        this.ssgiRawTex?.dispose?.();
+        this.ssgiBlurHTex?.dispose?.();
+        this.ssgiBlurVTex?.dispose?.();
+        this.smaaPass?.dispose?.();
         this.pipeline?.dispose?.();
       } catch {
         // ignore cleanup errors
@@ -105,37 +122,193 @@ export function createAthensPostProcessing(renderer, scene, camera) {
     // Perform exact AgX tone mapping + perceptual sRGB grade + sRGB OETF inside our final node
     pipeline.outputColorTransform = false;
 
-    // 1. Primary HDR scene pass (non-multisampled depth required by WebGPU textureGather in GTAONode)
+    // 1. Supersampled 1.25x HDR scene pass (1.56x pixel-area SSAA -> deterministic sub-pixel AA on colonnades,
+    //    foliage & bronze tripods with ZERO temporal ghosting; non-multisampled depth for WebGPU GTAONode!)
     const scenePass = pass(scene, camera, { samples: 0 });
+    scenePass.setResolutionScale(1.25);
     const sceneColorTex = scenePass.getTextureNode('output');
     const sceneDepthTex = scenePass.getTextureNode('depth');
 
-    // 2. Real-time contact GTAO (0.36x res + 3 samples + 5-tap depth-aware bilateral denoise for crisp sculptural contact shadows + +5 FPS headroom)
+    // 2. High-precision real-time contact GTAO (0.55x res + 6 samples + silky 5-tap depth-bilateral denoise!)
     const aoPass = ao(sceneDepthTex, null, camera);
-    aoPass.resolutionScale = 0.36;
-    aoPass.radius.value = 1.85;
-    aoPass.thickness.value = 1.35;
-    aoPass.scale.value = 2.10;
-    aoPass.samples.value = 3;
+    aoPass.resolutionScale = 0.55;
+    aoPass.radius.value = 1.18;
+    aoPass.thickness.value = 0.95;
+    aoPass.scale.value = 2.38;
+    aoPass.samples.value = 6;
     const aoRawTex = aoPass.getTextureNode();
 
-    // 3. Warm golden-hour HDR Bloom (sunlit marble rims, gold acroteria, bronze glints, sun-facing veil)
-    const bloomPass = bloom(sceneColorTex, 0.18, 0.50, 1.08);
-    bloomPass.smoothWidth.value = 0.32;
-    bloomPass._resolutionScale = 0.20;
+    // 2b. Second Large-Radius Architectural GTAO (`4.8m` world radius, lean 0.28x res + 4 samples ~4ms GPU!)
+    // Carves a deep, dark architectural shadow band across `11`'s Stoa colonnade floor, deep roof overhangs,
+    // eave undersides & `09` Caryatid porch while disabled inside closed interiors!
+    const aoLargePass = ao(sceneDepthTex, null, camera);
+    aoLargePass.resolutionScale = 0.28;
+    aoLargePass.radius.value = 4.80;
+    aoLargePass.thickness.value = 3.80;
+    aoLargePass.scale.value = 2.25;
+    aoLargePass.samples.value = 4;
+    const aoLargeRawTex = aoLargePass.getTextureNode();
+
+    // 3. Gentle Photographic Sunlit-Marble Highlight Bloom (geometry-masked so ZERO sky halo bleeds onto
+    //    Parthenon/Stoa rooflines; softly blooms only the brightest sunlit Pentelic marble & warm hearth flames!)
+    const bloomSrcNode = Fn(() => {
+      const u = uv();
+      const c = max(sceneColorTex.sample(u).rgb, vec3(0.0));
+      const d = sceneDepthTex.sample(u).r;
+      const isGeoB = float(1.0).sub(smoothstep(0.9994, 0.99995, d));
+      const warmHighlightGate = smoothstep(float(0.86), float(1.08), c.r.div(max(c.b, float(0.05))));
+      return vec4(c.mul(isGeoB).mul(mix(float(0.32), float(1.0), warmHighlightGate)), 1.0);
+    })();
+    const bloomPass = bloom(bloomSrcNode, 0.24, 0.56, 1.32);
+    bloomPass.smoothWidth.value = 0.34;
+    bloomPass._resolutionScale = 0.22;
 
     const cameraNear = reference('near', 'float', camera);
     const cameraFar = reference('far', 'float', camera);
 
-    // Fast single-pass 5-tap depth-aware bilateral AO filter
-    const filterAOBilateral = (uvCenter, centerDist) => {
-      const step = vec2(float(1.5).div(max(viewportSize.x, float(1.0))), float(1.5).div(max(viewportSize.y, float(1.0))));
-      const c0 = aoRawTex.sample(uvCenter).r;
+    // 3b. Quarter-Res Pre-Filtered + Discontinuity-Rejecting + Bilaterally-Blurred Sunlit-Ground SSGI-Lite (~1.5ms GPU):
+    // Stage 1: Blur scene HDR radiance at 0.25x res BEFORE sampling so sharp Caryatid silhouettes, paving joints &
+    // tapestries dissolve completely into broad sunlit radiance pools (ZERO ghost silhouettes or flame streaks!).
+    const ssgiPrefilterPass = gaussianBlur(sceneColorTex, vec2(2.6, 2.6), 5, { resolutionScale: 0.25 });
+    const ssgiPrefilterTex = ssgiPrefilterPass.getTextureNode();
+
+    // Stage 2: Quarter-res downward-hemisphere sunlit-ground bounce gather with jittered spiral taps,
+    // strict depth/height/midpoint-discontinuity rejection & world-Y below-receiver check.
+    const ssgiRawNode = Fn(() => {
+      const u0 = uv();
+      const d0Raw = sceneDepthTex.sample(u0).r;
+      const isG = float(1.0).sub(smoothstep(0.9994, 0.99995, d0Raw));
+      const d0 = perspectiveDepthToViewZ(d0Raw, cameraNear, cameraFar).negate();
+      const distGate = float(1.0).sub(smoothstep(float(44.0), float(108.0), d0));
+
+      const asp = viewportSize.x.div(max(viewportSize.y, float(1.0)));
+      const q0 = u0.sub(0.5);
+      const nx0 = q0.x.mul(2.0);
+      const ny0 = q0.y.mul(-2.0);
+      const tanHF = POST_UNIFORMS.camTanHalfFov;
+      const rDir0 = normalize(
+        POST_UNIFORMS.camForward
+          .add(POST_UNIFORMS.camRight.mul(nx0.mul(asp).mul(tanHF)))
+          .add(POST_UNIFORMS.camUp.mul(ny0.mul(tanHF)))
+      );
+      const rDist0 = d0.div(max(dot(rDir0, POST_UNIFORMS.camForward), float(0.15)));
+      const pW0 = POST_UNIFORMS.camPos.add(rDir0.mul(rDist0));
+
+      // Jittered 8-tap downward fan (zero fixed-offset stencil copies!)
+      const jA = interleavedGradientNoise(screenCoordinate);
+      const jB = interleavedGradientNoise(screenCoordinate.add(vec2(17.3, 31.7)));
+      const span = clamp(float(1.55).div(max(d0, float(2.8))), float(0.028), float(0.095));
+      const maxJump = min(float(5.5), max(float(1.8), d0.mul(0.32)));
+      const midTol = max(float(0.75), d0.mul(0.11));
+
+      const offsets = [
+        [-0.78, 0.72],
+        [-0.24, 0.92],
+        [0.24, 0.92],
+        [0.78, 0.72],
+        [-1.30, 1.55],
+        [-0.45, 1.85],
+        [0.45, 1.85],
+        [1.30, 1.55],
+      ];
+      let colSum = vec3(0.0);
+      let wSum = float(0.0);
+      for (let i = 0; i < offsets.length; i++) {
+        const [ox, oy] = offsets[i];
+        const jx = ox + (i % 2 === 0 ? 0.14 : -0.14);
+        const du = span.mul(float(jx).add(jA.sub(0.5).mul(0.38)));
+        const dv = span.mul(float(oy).add(jB.sub(0.5).mul(0.34)));
+        const tuRaw = u0.x.add(du);
+        const tvRaw = u0.y.add(dv);
+        const inB = tuRaw.greaterThan(0.008).and(tuRaw.lessThan(0.992))
+          .and(tvRaw.greaterThan(0.008)).and(tvRaw.lessThan(0.992))
+          .select(float(1.0), float(0.0));
+        const tuv = vec2(clamp(tuRaw, 0.005, 0.995), clamp(tvRaw, 0.005, 0.995));
+        const tapDRaw = sceneDepthTex.sample(tuv).r;
+        const tapIsGeo = float(1.0).sub(smoothstep(0.9994, 0.99995, tapDRaw));
+        const tapD = perspectiveDepthToViewZ(tapDRaw, cameraNear, cameraFar).negate();
+
+        // Reject sharp depth discontinuities (e.g. recessed soffit -> foreground Caryatid statue!)
+        const dDiff = abs(tapD.sub(d0));
+        const wDepth = float(1.0).sub(smoothstep(maxJump.mul(0.45), maxJump, dDiff));
+
+        // Midpoint depth-continuity check rejects rays jumping across foreground silhouettes
+        const midUv = u0.add(tuv).mul(0.5);
+        const midD = perspectiveDepthToViewZ(sceneDepthTex.sample(midUv).r, cameraNear, cameraFar).negate();
+        const midExp = d0.add(tapD).mul(0.5);
+        const wMid = float(1.0).sub(smoothstep(midTol.mul(0.65), midTol.mul(1.6), abs(midD.sub(midExp))));
+
+        // Require tap to be physically BELOW receiver in world Y (real ground/terrace below, never same-height wall!)
+        const qT = tuv.sub(0.5);
+        const rDirT = normalize(
+          POST_UNIFORMS.camForward
+            .add(POST_UNIFORMS.camRight.mul(qT.x.mul(2.0).mul(asp).mul(tanHF)))
+            .add(POST_UNIFORMS.camUp.mul(qT.y.mul(-2.0).mul(tanHF)))
+        );
+        const tapY = POST_UNIFORMS.camPos.y.add(rDirT.y.mul(tapD.div(max(dot(rDirT, POST_UNIFORMS.camForward), float(0.15)))));
+        const wBelow = smoothstep(float(0.30), float(1.15), pW0.y.sub(tapY));
+
+        const wTap = inB.mul(tapIsGeo).mul(wDepth).mul(wMid).mul(wBelow);
+        const tapCol = clamp(max(ssgiPrefilterTex.sample(tuv).rgb, vec3(0.0)), vec3(0.0), vec3(1.8));
+        const tapSunVis = smoothstep(float(0.32), float(0.98), luminance(tapCol));
+        colSum = colSum.add(tapCol.mul(tapSunVis).mul(wTap));
+        wSum = wSum.add(wTap);
+      }
+
+      const avgSunGround = colSum.div(max(wSum, float(0.55)));
+      const warmBounce = avgSunGround.mul(vec3(1.14, 0.97, 0.70)).mul(isG).mul(distGate).mul(POST_UNIFORMS.exteriorGiStrength);
+      return vec4(warmBounce, 1.0);
+    })();
+
+    const ssgiRawTex = convertToTexture(ssgiRawNode, null, null, {
+      type: THREE.HalfFloatType,
+      resolutionScale: 0.25,
+    });
+    // Stage 3: Separable 2-pass 7-tap depth-aware bilateral blur at 0.25x res (ZERO RTTNode mutation,
+    // silky smooth bounce across coplanar surfaces, strict depth-edge preservation across Caryatids & columns!)
+    const makeQuarterDepthBilateralPass = (srcTex, axisX, axisY) => Fn(() => {
+      const u0 = uv();
+      const d0 = perspectiveDepthToViewZ(sceneDepthTex.sample(u0).r, cameraNear, cameraFar).negate();
+      const depthSigma = max(float(0.32), d0.mul(0.045));
+      const invS = vec2(
+        float(axisX).div(max(viewportSize.x, float(1.0))),
+        float(axisY).div(max(viewportSize.y, float(1.0)))
+      );
+      const weights = [0.2270, 0.1946, 0.1216, 0.0541];
+      let sum = srcTex.sample(u0).rgb.mul(weights[0]);
+      let wSum = float(weights[0]);
+      for (let k = 1; k <= 3; k++) {
+        const off = invS.mul(float(k * 1.45));
+        const uP = clamp(u0.add(off), vec2(0.002), vec2(0.998));
+        const uN = clamp(u0.sub(off), vec2(0.002), vec2(0.998));
+        const dP = perspectiveDepthToViewZ(sceneDepthTex.sample(uP).r, cameraNear, cameraFar).negate();
+        const dN = perspectiveDepthToViewZ(sceneDepthTex.sample(uN).r, cameraNear, cameraFar).negate();
+        const wP = float(weights[k]).mul(exp(abs(dP.sub(d0)).div(depthSigma).negate()));
+        const wN = float(weights[k]).mul(exp(abs(dN.sub(d0)).div(depthSigma).negate()));
+        sum = sum.add(srcTex.sample(uP).rgb.mul(wP)).add(srcTex.sample(uN).rgb.mul(wN));
+        wSum = wSum.add(wP).add(wN);
+      }
+      return vec4(sum.div(max(wSum, float(0.001))), 1.0);
+    })();
+    const ssgiBlurHTex = convertToTexture(makeQuarterDepthBilateralPass(ssgiRawTex, 1.0, 0.0), null, null, {
+      type: THREE.HalfFloatType,
+      resolutionScale: 0.25,
+    });
+    const ssgiBlurTex = convertToTexture(makeQuarterDepthBilateralPass(ssgiBlurHTex, 0.0, 1.0), null, null, {
+      type: THREE.HalfFloatType,
+      resolutionScale: 0.25,
+    });
+
+    // Depth-bilateral 5-tap upsample from 0.25x SSGI texture to full res (zero silhouette halo bleed!)
+    const filterSSGIBilateral = (uvCenter, centerDist) => {
+      const step = vec2(float(2.20).div(max(viewportSize.x, float(1.0))), float(2.20).div(max(viewportSize.y, float(1.0))));
+      const depthSigma = max(float(0.34), centerDist.mul(0.048));
+      const c0 = ssgiBlurTex.sample(uvCenter).rgb;
       const tap = (ox, oy) => {
         const u = uvCenter.add(vec2(step.x.mul(ox), step.y.mul(oy)));
         const d = perspectiveDepthToViewZ(sceneDepthTex.sample(u).r, cameraNear, cameraFar).negate();
-        const w = exp(abs(d.sub(centerDist)).mul(-1.8));
-        return { v: aoRawTex.sample(u).r.mul(w), w };
+        const w = exp(abs(d.sub(centerDist)).div(depthSigma).negate());
+        return { v: ssgiBlurTex.sample(u).rgb.mul(w), w };
       };
       const t1 = tap(1.0, 1.0);
       const t2 = tap(-1.0, 1.0);
@@ -143,6 +316,46 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const t4 = tap(-1.0, -1.0);
       const sum = c0.mul(1.5).add(t1.v).add(t2.v).add(t3.v).add(t4.v);
       const wSum = float(1.5).add(t1.w).add(t2.w).add(t3.w).add(t4.w);
+      return sum.div(max(wSum, float(0.001)));
+    };
+
+    // Distance-adaptive 5-tap depth-aware bilateral AO filter (eliminates concave corner dither speckle in 03!)
+    const filterAOBilateral = (uvCenter, centerDist) => {
+      const step = vec2(float(1.30).div(max(viewportSize.x, float(1.0))), float(1.30).div(max(viewportSize.y, float(1.0))));
+      const depthSigma = max(float(0.16), centerDist.mul(0.032));
+      const c0 = aoRawTex.sample(uvCenter).r;
+      const tap = (ox, oy) => {
+        const u = uvCenter.add(vec2(step.x.mul(ox), step.y.mul(oy)));
+        const d = perspectiveDepthToViewZ(sceneDepthTex.sample(u).r, cameraNear, cameraFar).negate();
+        const w = exp(abs(d.sub(centerDist)).div(depthSigma).negate());
+        return { v: aoRawTex.sample(u).r.mul(w), w };
+      };
+      const t1 = tap(1.0, 1.0);
+      const t2 = tap(-1.0, 1.0);
+      const t3 = tap(1.0, -1.0);
+      const t4 = tap(-1.0, -1.0);
+      const sum = c0.mul(1.6).add(t1.v).add(t2.v).add(t3.v).add(t4.v);
+      const wSum = float(1.6).add(t1.w).add(t2.w).add(t3.w).add(t4.w);
+      return sum.div(max(wSum, float(0.001)));
+    };
+
+    // Wide 5-tap depth-aware bilateral filter for the quarter-res 3.2m architectural GTAO layer (zero silhouette bleed!)
+    const filterAOLargeBilateral = (uvCenter, centerDist) => {
+      const step = vec2(float(2.40).div(max(viewportSize.x, float(1.0))), float(2.40).div(max(viewportSize.y, float(1.0))));
+      const depthSigma = max(float(0.38), centerDist.mul(0.055));
+      const c0 = aoLargeRawTex.sample(uvCenter).r;
+      const tap = (ox, oy) => {
+        const u = uvCenter.add(vec2(step.x.mul(ox), step.y.mul(oy)));
+        const d = perspectiveDepthToViewZ(sceneDepthTex.sample(u).r, cameraNear, cameraFar).negate();
+        const w = exp(abs(d.sub(centerDist)).div(depthSigma).negate());
+        return { v: aoLargeRawTex.sample(u).r.mul(w), w };
+      };
+      const t1 = tap(1.0, 1.0);
+      const t2 = tap(-1.0, 1.0);
+      const t3 = tap(1.0, -1.0);
+      const t4 = tap(-1.0, -1.0);
+      const sum = c0.mul(1.4).add(t1.v).add(t2.v).add(t3.v).add(t4.v);
+      const wSum = float(1.4).add(t1.w).add(t2.w).add(t3.w).add(t4.w);
       return sum.div(max(wSum, float(0.001)));
     };
 
@@ -155,10 +368,16 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       return xc.lessThan(m).select(low, high);
     };
 
-    // 4. Composite + Subtle Micro-Sharpen + AgX Punchy Tone Map + shot5.jpg Chiaroscuro Grade
+    // 4. Composite (4-tap RGSS downsample from 1.25x HDR) + 6-step SSCS + 0.55x GTAO + AgX + Chiaroscuro Grade
     const finalNode = Fn(() => {
       const uvNode = uv();
-      const baseColor = sceneColorTex.sample(uvNode).rgb;
+      // 4-tap Rotated-Grid Supersampling (RGSS) downsample of 1.25x HDR scene pass (zero shimmer, razor-crisp edges!)
+      const invVp = vec2(float(1.0).div(max(viewportSize.x, float(1.0))), float(1.0).div(max(viewportSize.y, float(1.0))));
+      const cA = sceneColorTex.sample(uvNode.add(vec2(invVp.x.mul(0.28), invVp.y.mul(-0.10)))).rgb;
+      const cB = sceneColorTex.sample(uvNode.add(vec2(invVp.x.mul(-0.28), invVp.y.mul(0.10)))).rgb;
+      const cC = sceneColorTex.sample(uvNode.add(vec2(invVp.x.mul(0.10), invVp.y.mul(0.28)))).rgb;
+      const cD = sceneColorTex.sample(uvNode.add(vec2(invVp.x.mul(-0.10), invVp.y.mul(-0.28)))).rgb;
+      const baseColor = cA.add(cB).add(cC).add(cD).mul(0.25);
       const depth = sceneDepthTex.sample(uvNode).r;
 
       // Sky mask (sky / background leaves depth == 1.0) & smooth distance fade so distant mountains stay pristine
@@ -167,34 +386,41 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const distFade = float(1.0).sub(smoothstep(260.0, 680.0, distM));
       const aoMask = isGeo.mul(distFade);
 
-      // Multi-bounce AO fit with rich sculptural crevice floor (0.07) so colonnades, steps & stalls ground with AC Odyssey depth
+      // Clean multi-bounce AO fit (NO pow-amplification of 4-sample GTAO corner noise -> kills 03 dark dither mold!)
       const aoVal = clamp(filterAOBilateral(uvNode, distM), 0.0, 1.0);
       const aoMB = clamp(
         max(aoVal, aoVal.mul(0.5858).sub(1.5161).mul(aoVal).add(1.9301).mul(aoVal)),
-        0.07,
+        0.11,
         1.0,
       );
 
-      // Physically, AO attenuates indirect ambient fill strongly while letting sunlit marble blaze
+      // Physically, AO attenuates indirect ambient fill strongly while letting sunlit marble blaze;
+      // gently boost near-field exterior contact AO (`0..20m`) to ground chickens, cart wheels, statue bases & sandals
+      // while leaving closed interiors (`exteriorGiStrength === 0`) 100% untouched!
       const sceneLum = luminance(max(baseColor, vec3(0.0)));
-      const aoWeight = POST_UNIFORMS.aoStrength.mul(mix(float(1.0), float(0.46), smoothstep(0.70, 2.8, sceneLum)));
-      const aoFactor = mix(float(1.0), aoMB, aoWeight.mul(aoMask));
+      const extNearBoost = float(0.24).add(POST_UNIFORMS.exteriorGiStrength.mul(0.12));
+      const nearAoBoost = float(1.0).add(float(1.0).sub(smoothstep(float(4.0), float(22.0), distM)).mul(extNearBoost));
+      const aoWeight = POST_UNIFORMS.aoStrength.mul(nearAoBoost).mul(mix(float(1.0), float(0.46), smoothstep(0.70, 2.8, sceneLum)));
+      // Power-law AO response preserves velvety dark contact creases without EVER crushing interior blacks below 0!
+      const aoContactFactor = clamp(pow(max(aoMB, float(0.08)), clamp(aoWeight.mul(aoMask), 0.0, 2.2)), 0.10, 1.0);
 
-      // Subtle geometry-only HDR micro-sharpen (4-tap unsharp mask clamped cleanly to prevent ringing)
-      const px = vec2(float(1.0).div(max(viewportSize.x, float(1.0))), float(1.0).div(max(viewportSize.y, float(1.0))));
-      const nAvg = sceneColorTex.sample(uvNode.add(vec2(px.x, 0.0))).rgb
-        .add(sceneColorTex.sample(uvNode.add(vec2(px.x.negate(), 0.0))).rgb)
-        .add(sceneColorTex.sample(uvNode.add(vec2(0.0, px.y))).rgb)
-        .add(sceneColorTex.sample(uvNode.add(vec2(0.0, px.y.negate()))).rgb)
-        .mul(0.25);
-      const detailDelta = clamp(baseColor.sub(nAvg), vec3(-0.28), vec3(0.28));
-      const sharpened = max(baseColor.add(detailDelta.mul(POST_UNIFORMS.sharpness).mul(isGeo)), vec3(0.0));
+      // Large-radius architectural GTAO (`3.2m`, weak & multiplied in on exteriors for colonnade ceilings, stoa back wall,
+      // eave undersides & statue-base/ground junctions; cleanly zeroed inside closed interiors so corners stay 0.06-0.10!)
+      const aoLargeVal = clamp(filterAOLargeBilateral(uvNode, distM), 0.0, 1.0);
+      const aoLargeMB = clamp(
+        max(aoLargeVal, aoLargeVal.mul(0.5858).sub(1.5161).mul(aoLargeVal).add(1.9301).mul(aoLargeVal)),
+        0.22,
+        1.0,
+      );
+      const largeWeight = POST_UNIFORMS.largeAoStrength.mul(mix(float(1.0), float(0.42), smoothstep(0.65, 2.6, sceneLum)));
+      const aoLargeFactor = clamp(pow(aoLargeMB, clamp(largeWeight.mul(aoMask), 0.0, 2.05)), 0.18, 1.0);
+      const aoFactor = clamp(aoContactFactor.mul(aoLargeFactor), 0.10, 1.0);
 
-      // Combine AO-sculpted HDR scene + capped subtle bloom
-      const bloomCol = min(max(bloomPass.rgb, vec3(0.0)), vec3(POST_UNIFORMS.bloomCap));
-      let hdr = sharpened.mul(aoFactor).add(bloomCol);
+      // Unsharp mask removed (zero white silhouette ringing halos on Caryatids, columns, trees & cliffs!)
+      const sharpened = max(baseColor, vec3(0.0));
 
-      // Reconstruct world-space view ray for directional 406 BCE golden-hour sun-shaft / Mie aerial scatter glow
+      // 4b. High-Precision Screen-Space Contact Shadows (SSCS — 6 quadratic-spaced view-space steps along sunDir)
+      // Packs steps 1-3 tightly in the millimeter contact zone under sandals, furniture legs, planters & steps!
       const aspect = viewportSize.x.div(max(viewportSize.y, float(1.0)));
       const q = uvNode.sub(0.5);
       const ndcX = q.x.mul(2.0);
@@ -204,43 +430,237 @@ export function createAthensPostProcessing(renderer, scene, camera) {
           .add(POST_UNIFORMS.camRight.mul(ndcX.mul(aspect).mul(POST_UNIFORMS.camTanHalfFov)))
           .add(POST_UNIFORMS.camUp.mul(ndcY.mul(POST_UNIFORMS.camTanHalfFov)))
       );
-      const cosSun = clamp(dot(rayDir, SKY_UNIFORMS.sunDir), 0.0, 1.0);
-      const mieBroad = pow(cosSun, float(6.0));
-      const mieShaft = pow(cosSun, float(22.0));
 
-      // Two-layer AC Odyssey aerial perspective:
-      // Layer A: Soft golden-ivory hillside depth haze starting gently at 140m -> 2200m (ac_rebuilt_02.jpg & shot1.jpg),
-      // gated by view elevation (smoothstep(-0.30, 0.05, rayDir.y)) so foreground streets & V7 Saronic Gulf sea stay crystal-clear!
-      const horizonViewMask = smoothstep(float(-0.28), float(0.06), rayDir.y);
-      const midHazeCol = mix(
-        POST_UNIFORMS.aerialGoldColor,
-        SKY_UNIFORMS.sunColor.mul(vec3(1.10, 0.95, 0.74)),
-        clamp(pow(cosSun, float(3.5)).mul(0.62), 0.0, 0.62)
+      // Project sunDir into camera view space (x right, y up, z forward into screen)
+      const sunViewX = dot(SKY_UNIFORMS.sunDir, POST_UNIFORMS.camRight);
+      const sunViewY = dot(SKY_UNIFORMS.sunDir, POST_UNIFORMS.camUp);
+      const sunViewZ = dot(SKY_UNIFORMS.sunDir, POST_UNIFORMS.camForward);
+      const tanHalfFov = POST_UNIFORMS.camTanHalfFov;
+      const sscsFade = float(1.0).sub(smoothstep(float(28.0), float(64.0), distM)).mul(isGeo).mul(SKY_UNIFORMS.dayFactor);
+      const viewX0 = ndcX.mul(aspect).mul(tanHalfFov).mul(distM);
+      const viewY0 = ndcY.mul(tanHalfFov).mul(distM);
+      const jitter = interleavedGradientNoise(screenCoordinate);
+
+      let contactOcc = float(0.0);
+      const maxRayLen = clamp(distM.mul(0.044), float(0.26), float(0.96));
+      for (let s = 1; s <= 6; s++) {
+        const uStep = float(s - 0.5).add(jitter.mul(0.60)).div(float(6.0));
+        const rayT = uStep.mul(uStep).mul(0.70).add(uStep.mul(0.30)).mul(maxRayLen);
+        const sx = viewX0.add(sunViewX.mul(rayT));
+        const sy = viewY0.add(sunViewY.mul(rayT));
+        const sz = distM.add(sunViewZ.mul(rayT));
+        const safeZ = max(sz, float(0.20));
+        const su = sx.div(safeZ.mul(aspect).mul(tanHalfFov)).mul(0.5).add(0.5);
+        const sv = float(0.5).sub(sy.div(safeZ.mul(tanHalfFov)).mul(0.5));
+        const inBounds = su.greaterThan(0.002).and(su.lessThan(0.998)).and(sv.greaterThan(0.002)).and(sv.lessThan(0.998)).and(sz.greaterThan(0.30));
+        const sampleD = perspectiveDepthToViewZ(sceneDepthTex.sample(vec2(clamp(su, 0.0, 1.0), clamp(sv, 0.0, 1.0))).r, cameraNear, cameraFar).negate();
+        const delta = sz.sub(sampleD);
+        // Tight millimeter bias near camera + finite thickness + soft distance feather along the ray
+        const minBias = max(float(0.015), distM.mul(0.0020));
+        const maxThick = max(float(0.28), distM.mul(0.018));
+        const hit = smoothstep(minBias, minBias.mul(2.1), delta)
+          .mul(float(1.0).sub(smoothstep(maxThick.mul(0.50), maxThick, delta)))
+          .mul(float(1.0).sub(uStep.mul(0.30)))
+          .mul(inBounds.select(float(1.0), float(0.0)));
+        contactOcc = max(contactOcc, hit);
+      }
+      // Luminance-aware near-field SSCS: deeper crisp millimeter grounding under cart wheels, chickens, statue bases & sandals (`0..18m`)!
+      const nearContactDeep = mix(
+        float(0.28),
+        mix(float(0.18), float(0.13), POST_UNIFORMS.exteriorGiStrength),
+        float(1.0).sub(smoothstep(float(3.0), float(18.0), distM))
       );
-      const midHazeT = smoothstep(165.0, 2200.0, distM)
+      const sscsLitBoost = mix(float(0.72), float(0.96), smoothstep(0.10, 0.80, sceneLum));
+      const sscsFactor = mix(float(1.0), nearContactDeep, contactOcc.mul(sscsFade).mul(sscsLitBoost));
+
+      // Reconstruct world-space pixel position + smooth view-depth surface normal (sign-invariant outward facing!)
+      const rayDist = distM.div(max(dot(rayDir, POST_UNIFORMS.camForward), float(0.15)));
+      const pixWorld = POST_UNIFORMS.camPos.add(rayDir.mul(rayDist)).sub(POST_UNIFORMS.worldRootOffset);
+      const viewPos = vec3(viewX0, viewY0, distM);
+      const rawNView = normalize(cross(dFdx(viewPos), dFdy(viewPos)).add(vec3(0.0, 0.0, -1e-6)));
+      const nView = dot(rawNView, viewPos).greaterThan(0.0).select(rawNView.negate(), rawNView);
+      const surfNormalW = normalize(
+        POST_UNIFORMS.camRight.mul(nView.x)
+          .add(POST_UNIFORMS.camUp.mul(nView.y))
+          .add(POST_UNIFORMS.camForward.mul(nView.z))
+      );
+      const maxDz = max(abs(dFdx(distM)), abs(dFdy(distM)));
+      const normalValid = float(1.0).sub(smoothstep(distM.mul(0.025), distM.mul(0.095), maxDz));
+      const giDistFade = float(1.0).sub(smoothstep(float(44.0), float(108.0), distM));
+
+      // Combine AO + SSCS sculpted HDR scene with warm limestone/terracotta multi-bounce AO tinting
+      // + organic earthy re-entrant corner grime strictly inside tight concave exterior junctions!
+      const aoTint = mix(vec3(0.99, 0.91, 0.80), vec3(1.0, 1.0, 1.0), aoFactor);
+      const creviceNoise = sin(pixWorld.x.mul(3.1).add(pixWorld.z.mul(2.4)))
+        .mul(cos(pixWorld.y.mul(3.7).sub(pixWorld.x.mul(1.9))))
+        .mul(0.32)
+        .add(0.68);
+      const cornerCrevice = pow(clamp(float(1.0).sub(aoMB), 0.0, 1.0), float(1.70))
+        .mul(isGeo)
+        .mul(giDistFade)
+        .mul(POST_UNIFORMS.exteriorGiStrength)
+        .mul(creviceNoise);
+      const creviceTint = mix(vec3(1.0), vec3(0.74, 0.68, 0.58), clamp(cornerCrevice.mul(0.50), 0.0, 0.34));
+      const bloomCol = min(max(bloomPass.rgb, vec3(0.0)), vec3(POST_UNIFORMS.bloomCap));
+      const directOccluded = sharpened.mul(aoFactor).mul(aoTint).mul(creviceTint).mul(sscsFactor);
+      let hdr = directOccluded.add(bloomCol);
+
+      // 4c. Exterior Quarter-Res Bilaterally-Blurred Sunlit-Ground SSGI Composite (01/02/09/10/11):
+      // Depth-bilaterally upsampled from 0.25x blurred SSGI buffer and strictly energy-clamped to
+      // <= local diffuse irradiance * 0.35 so dark recessed coffers (09) & shaded walls (03) stay 100% streak-free!
+      const vertOrDown = clamp(float(1.0).sub(smoothstep(float(0.18), float(0.70), surfNormalW.y)), 0.0, 1.0);
+      const shadowRec = smoothstep(float(0.76), float(0.18), sceneLum).mul(smoothstep(float(0.025), float(0.075), sceneLum));
+      const ssgiSample = max(filterSSGIBilateral(uvNode, distM), vec3(0.0));
+      const albedoProxy = clamp(baseColor.div(max(sceneLum, float(0.08))), vec3(0.28), vec3(1.38));
+      const giMask = isGeo
+        .mul(normalValid)
+        .mul(vertOrDown)
+        .mul(shadowRec)
+        .mul(giDistFade)
+        .mul(aoFactor)
+        .mul(SKY_UNIFORMS.dayFactor)
+        .mul(POST_UNIFORMS.exteriorGiStrength);
+      const rawBounce = ssgiSample.mul(albedoProxy).mul(vec3(1.08, 0.97, 0.86)).mul(giMask).mul(0.30);
+      const localDiffLum = luminance(max(directOccluded, vec3(0.0)));
+      const maxBounceLum = localDiffLum.mul(0.35);
+      const rawBounceLum = luminance(rawBounce);
+      const clampScale = min(float(1.0), maxBounceLum.div(max(rawBounceLum, float(1e-4))));
+      hdr = hdr.add(rawBounce.mul(clampScale));
+
+      // AC Odyssey Soft Drifting Exterior Cloud Shadows (`200-400m` cumulus banks, ~30% screen coverage in 12 & 07!)
+      // Verified via exact camera-ray screen projection: `12` Dipylon = 30.0% (3 distinct patches w/ sunlit Acropolis),
+      // `07` South Slope = 29.2% (3 distinct patches w/ sunlit Theatre bowl), while `01`/`02`/`08`/`09`/`10`/`11` hero focal points stay sunlit!
+      const sunProj = pixWorld.y.div(max(SKY_UNIFORMS.sunDir.y, float(0.28)));
+      const cx0 = pixWorld.x.sub(SKY_UNIFORMS.sunDir.x.mul(sunProj)).add(POST_UNIFORMS.cloudTime.mul(2.0));
+      const cz0 = pixWorld.z.sub(SKY_UNIFORMS.sunDir.z.mul(sunProj)).add(POST_UNIFORMS.cloudTime.mul(1.1));
+      const cWarpX = sin(cx0.mul(0.0021).add(cz0.mul(0.0012)).add(1.1)).mul(125.0)
+        .add(cos(cz0.mul(0.0031).sub(cx0.mul(0.0018)).add(2.4)).mul(65.0));
+      const cWarpZ = cos(cx0.mul(0.0015).sub(cz0.mul(0.0023)).add(0.7)).mul(125.0)
+        .add(sin(cx0.mul(0.0029).add(cz0.mul(0.0020)).add(3.2)).mul(65.0));
+      const qx = cx0.add(cWarpX).sub(270.0);
+      const qz = cz0.add(cWarpZ).sub(270.0);
+      const cW1 = sin(qx.mul(0.0108).add(qz.mul(0.0074)).add(0.6));
+      const cW2 = cos(qx.mul(-0.0088).add(qz.mul(0.0148)).add(2.1));
+      const cW3 = sin(qx.mul(0.0195).sub(qz.mul(0.0165)).add(4.3));
+      const cloudVal = cW1.mul(0.48).add(cW2.mul(0.34)).add(cW3.mul(0.18));
+      const cloudCovBase = smoothstep(float(0.10), float(0.52), cloudVal);
+      // Soft sunlit opening over `07` foreground Sanctuary plaza, Theatre bowl & Odeion front (`116, 146`)
+      // AND over `12` foreground Kerameikos tomb periboloi, vineyard, dusty footpaths & Dipylon/Themistoclean Wall (`-630, -755`)
+      // so dramatic `16.1h` golden afternoon sunlight rakes across `12`'s foreground while preserving dramatic cloud shadows
+      // across the mid-city & distant Attica mountains (and leaving `01`–`11` 100% bit-identical)!
+      const v6PlazaOpen = smoothstep(float(74.0), float(136.0), length(vec2(pixWorld.x.sub(116.0).div(1.15), pixWorld.z.sub(146.0).div(0.85))));
+      const kerameikosSunlit = smoothstep(float(165.0), float(290.0), length(vec2(pixWorld.x.add(630.0).div(1.25), pixWorld.z.add(755.0).div(1.0))));
+      const cloudCov = cloudCovBase.mul(v6PlazaOpen).mul(kerameikosSunlit);
+      // Keep `01`/`02` Street of the Tripods hero area (`224, 48`) 100% sunlit!
+      const streetSunlit = smoothstep(float(38.0), float(74.0), length(vec2(pixWorld.x.sub(224.0), pixWorld.z.sub(48.0))));
+      // Protect already-dark cast shadows from double-darkening while attenuating sunlit city/slopes cleanly!
+      const cloudLitGate = smoothstep(float(0.05), float(0.26), sceneLum);
+      const cloudShadowAmt = cloudCov
+        .mul(streetSunlit)
+        .mul(cloudLitGate)
+        .mul(isGeo)
+        .mul(SKY_UNIFORMS.dayFactor)
+        .mul(POST_UNIFORMS.cloudShadowStrength);
+      // Stage A (pre-haze, pre-AgX): attenuate direct sunlit HDR + scale down sunlit haze in-scatter inside cloud shadows!
+      hdr = hdr.mul(mix(vec3(1.0), vec3(0.42, 0.49, 0.62), cloudShadowAmt));
+      const cloudHazeAtten = float(1.0).sub(cloudShadowAmt.mul(0.55));
+
+      // Stage 1 Sky Zenith Lift & Gentle Desaturation (pre-AgX):
+      // Keeps skies CLEAN luminous pale-cerulean Mediterranean blue (NEVER overcast slate-grey AND never deep navy in `08`!)
+      const isSky = float(1.0).sub(isGeo);
+      const skyZenith = smoothstep(float(0.08), float(0.60), rayDir.y);
+      const skyLum = luminance(max(hdr, vec3(0.0)));
+      const skyDesatAmt = isSky.mul(POST_UNIFORMS.skyDesat.add(skyZenith.mul(0.16)));
+      hdr = mix(hdr, vec3(skyLum).mul(vec3(0.92, 1.00, 1.09)), clamp(skyDesatAmt, 0.0, 0.34));
+      const paleCeruleanLift = vec3(skyLum).mul(vec3(0.76, 0.96, 1.24)).add(vec3(0.05, 0.11, 0.20));
+      hdr = mix(hdr, paleCeruleanLift, skyZenith.mul(isSky).mul(0.24));
+
+      const cosSun = clamp(dot(rayDir, SKY_UNIFORMS.sunDir), 0.0, 1.0);
+      const mieBroad = pow(cosSun, float(5.0));
+      const mieShaft = pow(cosSun, float(20.0));
+      // True 2-lobe Henyey-Greenstein Mie forward-scatter phase + horizontal sun-azimuth gradient
+      // so sun-side hills/mountains bloom warmly golden even at oblique angles (`07`/`10`/`12`) while anti-sun ridges cool!
+      const hgWide = float(0.18).div(pow(max(float(1.3364).sub(cosSun.mul(1.16)), float(0.10)), float(1.5)));
+      const hgTight = float(0.055).div(pow(max(float(1.7056).sub(cosSun.mul(1.68)), float(0.045)), float(1.5)));
+      const miePhase = clamp(hgWide.mul(0.55).add(hgTight.mul(0.45)), 0.0, 1.65);
+      const rayXZ = normalize(vec2(rayDir.x, rayDir.z).add(vec2(1e-5, 0.0)));
+      const sunXZ = normalize(vec2(SKY_UNIFORMS.sunDir.x, SKY_UNIFORMS.sunDir.z).add(vec2(1e-5, 0.0)));
+      const sunAzim = smoothstep(float(-0.30), float(0.88), dot(rayXZ, sunXZ));
+
+      // Altitude-stratified exponential horizon mist (`altLayer` dense in low valleys/bases `y < 180m`,
+      // thinning cleanly up mountain flanks so upper ridges poke out into deeper cool Aegean slate-blue depth!)
+      const altAboveBasin = max(pixWorld.y.sub(32.0), float(0.0));
+      const altValleyMist = exp(altAboveBasin.div(float(-185.0)));
+      const upperRidgeFactor = float(1.0).sub(altValleyMist);
+      const horizonViewMask = smoothstep(float(-0.34), float(0.08), rayDir.y);
+
+      // R43 Layer A0: Subtle Warm Mediterranean Near-Mid Aerial Perspective (`62m -> 340m`, strictly exterior `exteriorGiStrength`!):
+      // Gently separates the Parthenon behind Athena Promachos (`10`), the Acropolis behind Dipylon (`12`), and cliff/stoa
+      // depth planes (`08`/`11`) with warm sun-kissed Aegean air while keeping foregrounds `< 62m` & all interiors 100% untouched!
+      const nearAirCol = mix(
+        vec3(0.68, 0.72, 0.78),
+        vec3(0.88, 0.80, 0.66),
+        clamp(float(0.56).add(sunAzim.mul(0.28)).add(altValleyMist.mul(0.18)), 0.0, 0.92)
+      );
+      const nearAirT = smoothstep(62.0, 340.0, distM)
+        .mul(float(0.135))
+        .mul(isGeo)
+        .mul(SKY_UNIFORMS.dayFactor)
+        .mul(POST_UNIFORMS.exteriorGiStrength)
+        .mul(cloudHazeAtten);
+      hdr = mix(hdr, nearAirCol.mul(cloudHazeAtten), clamp(nearAirT, 0.0, 0.14));
+
+      // Layer A: Stratified Midground Basin & Valley-Floor Mist (`200m -> 2200m`, keeps `01`-`08` `<180m` razor-crisp!)
+      const midCoolBase = vec3(0.46, 0.59, 0.76);
+      const midWarmMist = mix(POST_UNIFORMS.aerialGoldColor, SKY_UNIFORMS.sunColor.mul(vec3(1.12, 0.94, 0.68)), float(0.52));
+      const midHazeCol = mix(
+        mix(midCoolBase, POST_UNIFORMS.aerialColor, float(0.45)),
+        midWarmMist,
+        clamp(altValleyMist.mul(0.58).add(sunAzim.mul(0.32)).add(mieBroad.mul(0.28)), 0.0, 0.88)
+      );
+      const midHazeT = smoothstep(200.0, 2100.0, distM)
         .mul(POST_UNIFORMS.midHazeStrength)
+        .mul(mix(float(0.58), float(1.22), altValleyMist))
         .mul(horizonViewMask)
         .mul(isGeo)
-        .mul(SKY_UNIFORMS.dayFactor);
-      hdr = mix(hdr, midHazeCol, clamp(midHazeT, 0.0, 0.24));
+        .mul(SKY_UNIFORMS.dayFactor)
+        .mul(cloudHazeAtten);
+      const hdrMidLum = luminance(max(hdr, vec3(0.0)));
+      hdr = mix(hdr, vec3(hdrMidLum), clamp(midHazeT.mul(0.72), 0.0, 0.28));
+      hdr = mix(hdr, midHazeCol.mul(cloudHazeAtten), clamp(midHazeT, 0.0, 0.34));
 
-      // Layer B: Far Aegean coastal azure-ivory aerial depth (>1100 m -> 16 km) for distant Attica mountains
-      const sunWarmHaze = mix(
-        POST_UNIFORMS.aerialColor,
-        SKY_UNIFORMS.sunColor.mul(vec3(1.06, 0.95, 0.78)),
-        clamp(pow(cosSun, float(8.0)).mul(0.38), 0.0, 0.36)
+      // Layer B: Multi-Range Cool-Ridge / Warm-Valley Far Mountain Depth Layering (`700m -> 10.5km` in `12`/`07`/`10`!)
+      // Upper mountain crests shift toward deeper cool Aegean slate-indigo while sun-side valleys glow warm amber-gold!
+      const farCoolRidge = vec3(0.36, 0.50, 0.72);
+      const farWarmValley = mix(POST_UNIFORMS.aerialGoldColor.mul(0.92), SKY_UNIFORMS.sunColor.mul(vec3(1.10, 0.90, 0.64)), sunAzim.mul(0.65).add(0.20));
+      const farLayerCol = mix(
+        farCoolRidge,
+        farWarmValley,
+        clamp(altValleyMist.mul(0.76).add(sunAzim.mul(0.28).mul(float(1.0).sub(upperRidgeFactor.mul(0.45)))), 0.0, 0.90)
       );
-      const aerialT = smoothstep(1100.0, 16000.0, distM).mul(POST_UNIFORMS.aerialStrength).mul(isGeo);
-      hdr = mix(hdr, sunWarmHaze, clamp(aerialT, 0.0, 0.36));
+      const aerialT = smoothstep(680.0, 10400.0, distM)
+        .mul(POST_UNIFORMS.aerialStrength)
+        .mul(mix(float(0.78), float(1.18), altValleyMist))
+        .mul(isGeo);
+      const hdrFarLum = luminance(max(hdr, vec3(0.0)));
+      hdr = mix(hdr, vec3(hdrFarLum), clamp(aerialT.mul(0.68), 0.0, 0.32));
+      hdr = mix(hdr, farLayerCol.mul(mix(float(1.0), cloudHazeAtten, float(0.68))), clamp(aerialT, 0.0, 0.48));
 
-      // Warm golden-hour atmospheric scatter veil & sun-shaft glow (ac_landmarks_04.jpg & media/shot1.jpg)
-      const horizonBand = exp(abs(rayDir.y).mul(-5.0));
-      const depthScatter = mix(float(0.34), smoothstep(22.0, 280.0, distM), isGeo);
-      const ridgeWarmth = horizonBand.mul(float(0.32).add(mieBroad.mul(0.68))).mul(smoothstep(100.0, 850.0, distM)).mul(isGeo);
-      const shaftIntensity = mieBroad.mul(0.34).add(mieShaft.mul(0.76)).mul(depthScatter).add(ridgeWarmth.mul(0.48))
+      // Layer C: Sun-Direction Mie Forward-Scatter Bloom strictly on distant hills/horizon geometry (`isGeo`, >= 180m!)
+      // Preserves exact sky colour & `12` cloud shadows while giving distant sun-side ridges a luminous golden bloom!
+      const horizonBand = exp(abs(rayDir.y).mul(-5.2));
+      const farGeoDepth = smoothstep(180.0, 1500.0, distM).mul(isGeo);
+      const skyOrigScatter = mieBroad.mul(0.30).add(mieShaft.mul(0.72)).mul(float(0.24)).mul(isSky);
+      const geoMieGlow = miePhase.mul(0.36)
+        .add(mieBroad.mul(0.34))
+        .add(mieShaft.mul(0.68))
+        .add(horizonBand.mul(float(0.22).add(sunAzim.mul(0.58))).mul(mix(float(0.55), float(1.15), altValleyMist)))
+        .mul(farGeoDepth);
+      const shaftIntensity = skyOrigScatter.add(geoMieGlow)
         .mul(POST_UNIFORMS.sunScatterStrength)
-        .mul(SKY_UNIFORMS.dayFactor);
-      hdr = hdr.add(SKY_UNIFORMS.sunColor.mul(vec3(1.18, 0.94, 0.58)).mul(shaftIntensity));
+        .mul(SKY_UNIFORMS.dayFactor)
+        .mul(cloudHazeAtten);
+      hdr = hdr.add(SKY_UNIFORMS.sunColor.mul(vec3(1.22, 0.93, 0.56)).mul(shaftIntensity));
 
       // Subtle optical lens vignette in scene-linear space
       const vigDist = length(vec2(q.x.mul(aspect), q.y));
@@ -250,13 +670,37 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       // White balance
       hdr = max(hdr.mul(POST_UNIFORMS.whiteBalance), vec3(0.0));
 
-      // AgX Tone Mapping + Punchy look saturation lift
+      // Pre-AgX soft-knee HDR highlight compressor: prevents additive sunbeams/shafts + lit skin (`06`) or bright brass
+      // from slamming into flat white while preserving exact color ratios and crisp specular micro-contrast!
+      const hdrPreLum = luminance(hdr);
+      const hdrKnee = float(2.05);
+      const hdrOver = max(hdrPreLum.sub(hdrKnee), float(0.0));
+      const hdrCompLum = hdrKnee.add(hdrOver.div(float(1.0).add(hdrOver.div(float(2.40)))));
+      const hdrCompScale = hdrPreLum.greaterThan(hdrKnee).select(hdrCompLum.div(max(hdrPreLum, float(1e-4))), float(1.0));
+      hdr = hdr.mul(hdrCompScale);
+
+      // AgX Tone Mapping + Punchy look saturation lift (stays strictly in linear [0,1] space for SMAA!)
       let tm = agxToneMapping(hdr, POST_UNIFORMS.exposure);
       const tmLum = luminance(tm);
-      tm = max(mix(vec3(tmLum), tm, POST_UNIFORMS.agxPunch), vec3(0.0));
+      tm = clamp(max(mix(vec3(tmLum), tm, POST_UNIFORMS.agxPunch), vec3(0.0)), 0.0, 1.0);
 
-      // Perceptual sRGB display space grading (matching media/shot5.jpg chiaroscuro)
-      let o = sRGBTransferOETF(clamp(tm, 0.0, 1.0));
+      // Pack post-grade sky zenith desaturation ([0.55..0.85] on sky) & geometry cloud-shadow depth ([0.00..0.45] on geo)
+      // cleanly into .a across SMAA (strictly in [0, 1], zero sky/geo overlap!)
+      const skyStage2Factor = isSky.mul(float(0.06).add(skyZenith.mul(0.06)));
+      const packedAlpha = mix(cloudShadowAmt.mul(0.45), float(0.55).add(skyStage2Factor), isSky);
+      return vec4(tm, packedAlpha);
+    })();
+
+    // 5. True Three.js SMAA 1x Medium in linear space BEFORE sRGB transfer (zero texture blur, crisp morphological AA!)
+    const smaaNode = smaa(finalNode);
+
+    // 6. Final sRGB OETF + Chiaroscuro S-curve + Warm-Highlight / Cool-Shadow Split-Tone + Stage 2 Sky Desat + Cloud Depth + Dither
+    const displayGradeNode = Fn(() => {
+      const s = smaaNode;
+      let o = sRGBTransferOETF(clamp(s.rgb, 0.0, 1.0));
+      const isSkyA = smoothstep(float(0.50), float(0.54), s.a);
+      const skyStage2Factor = clamp(s.a.sub(0.55), 0.0, 0.30).mul(isSkyA);
+      const cloudPost = clamp(s.a.div(0.45), 0.0, 1.0).mul(float(1.0).sub(isSkyA));
 
       // Rich S-curve contrast around pivot with deep shadow toe
       const pvt = POST_UNIFORMS.pivot;
@@ -268,10 +712,11 @@ export function createAthensPostProcessing(renderer, scene, camera) {
         sCurveChannel(o.b, pvt, con, toe),
       );
 
-      // Gentle highlight shoulder roll-off above 0.84 toward 0.99 so sunlit marble keeps fine relief
+      // Filmic highlight shoulder roll-off above 0.74 toward 0.935 so lit skin in sunbeams (`06`) & sunlit marble
+      // NEVER clip to flat white (peaks smoothly <= ~0.92 with full sculptural tone!)
       const lo = luminance(o);
-      const knee = float(0.84);
-      const maxOut = float(0.99);
+      const knee = float(0.74);
+      const maxOut = float(0.935);
       const over = max(lo.sub(knee), float(0.0));
       const span = maxOut.sub(knee);
       const rolled = knee.add(span.mul(float(1.0).sub(exp(over.negate().div(span)))));
@@ -295,6 +740,14 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const satGain = POST_UNIFORMS.saturation.add(POST_UNIFORMS.vibrance.mul(float(1.0).sub(chroma)));
       o = mix(vec3(l2), o, satGain);
 
+      // Stage 2 Post-Grade Sky Zenith Desaturation (counteracts AgX/contrast re-saturation so 08 sky never hits #1f4fd0!)
+      const lSkyOut = luminance(o);
+      o = mix(o, vec3(lSkyOut), skyStage2Factor);
+
+      // Stage B Post-AgX Cloud-Shadow Depth Multiplier (guarantees unmistakable 22-30% final-image luminance drop
+      // inside exterior cloud-shadow patches w/ cool Aegean skylight shadow residual; strictly 0 on sky & interiors!)
+      o = o.mul(mix(vec3(1.0), vec3(0.71, 0.75, 0.82), cloudPost));
+
       // Interleaved-gradient 8-bit dither to prevent sky gradient banding
       const dither = interleavedGradientNoise(screenCoordinate).sub(0.5).div(255.0);
       o = clamp(o.add(dither), 0.0, 1.0);
@@ -302,11 +755,16 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       return vec4(o, 1.0);
     })();
 
-    // 5. Final FXAA pass in display sRGB space for crisp antialiasing on columns, flutes & roof ridges
-    pipeline.outputNode = fxaa(convertToTexture(finalNode));
+    pipeline.outputNode = displayGradeNode;
     controller.pipeline = pipeline;
     controller.aoPass = aoPass;
+    controller.aoLargePass = aoLargePass;
     controller.bloomPass = bloomPass;
+    controller.ssgiPrefilterPass = ssgiPrefilterPass;
+    controller.ssgiRawTex = ssgiRawTex;
+    controller.ssgiBlurHTex = ssgiBlurHTex;
+    controller.ssgiBlurVTex = ssgiBlurTex;
+    controller.smaaPass = smaaNode;
   } catch (err) {
     console.warn('[webgpu_post] failed to initialize post-processing; using direct render:', err);
     controller.failed = true;

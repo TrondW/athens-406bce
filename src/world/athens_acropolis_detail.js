@@ -46,60 +46,15 @@ const _cliffAssetCache = new Map();
 let _acropolisAssetsPromise = null;
 
 function tuneAtticLimestoneMaterial(srcMat, spec) {
-  // Convert GLB PBR material into a WebGPU MeshStandardNodeMaterial that lifts & warms
-  // dark coastal photogrammetry scans into sunlit honey-grey Attic Acropolis karst limestone!
-  const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: spec.roughness,
-    metalness: 0.0,
-    side: THREE.DoubleSide,
+  // Use crisp world-space triplanar stratified Attic limestone PBR (`FrontSide` only!)
+  // Eliminates open-back brown scan fins (`shot_006`/`007`) & stretched UV melted clay on SW Nike Bastion (`shot_018`)!
+  const mat = marbleMaterial({
+    variant: 'limestone',
+    tint: spec.tint,
+    roughness: Math.max(0.88, spec.roughness || 0.90),
   });
+  mat.side = THREE.FrontSide;
   mat.name = `attic-karst-scan:${spec.id}`;
-
-  const tintCol = tslColor(spec.tint);
-  let baseCol = tintCol;
-  if (srcMat?.map) {
-    srcMat.map.colorSpace = THREE.SRGBColorSpace;
-    srcMat.map.anisotropy = 8;
-    const rawTex = tslTexture(srcMat.map).rgb;
-    // Desaturate brownish raw photogrammetry scan diffuse toward neutral luminance & lift dark crevices
-    // so 3D monoliths fuse seamlessly with terrain's warm-grey Attic limestone (#9e917b - #a99f8d)!
-    const luma = dot(rawTex, vec3(0.299, 0.587, 0.114));
-    const desat = mix(rawTex, vec3(luma, luma, luma), float(0.65));
-    const lifted = clamp(desat.mul(1.12).add(vec3(0.26, 0.25, 0.24)), 0.0, 1.0);
-    baseCol = mix(tintCol.mul(0.92), lifted.mul(tintCol).mul(1.16), float(0.72));
-  }
-
-  // Lean world-space karst limestone weathering & sun-dried Mediterranean olive-lichen ledges (1 cheap noise call!)
-  const wp = positionWorld;
-  const wn = normalWorld;
-  const streakNoise = mx_noise_float(vec3(wp.x.mul(0.14), wp.y.mul(0.036), wp.z.mul(0.14))).mul(0.5).add(0.5);
-  const steepMask = smoothstep(0.58, 0.16, wn.y);
-  const moistureAmt = smoothstep(0.62, 0.90, streakNoise).mul(steepMask).mul(0.16);
-  const shelfMask = smoothstep(0.56, 0.86, wn.y);
-  const mossAmt = smoothstep(0.62, 0.88, streakNoise).mul(shelfMask).mul(0.14);
-
-  // Warm-tint Acropolis rock monoliths toward weathered Attic limestone-buff (0xb5a995) to fuse seamlessly with karst terrain!
-  const liftedBase = mix(baseCol, tslColor(0xb5a995), float(0.24));
-  let finalCol = mix(liftedBase, tslColor(0x888175), moistureAmt);
-  finalCol = mix(finalCol, tslColor(0x7c8462), mossAmt);
-  mat.colorNode = finalCol;
-  // Subtle Attic sky ambient bounce so steep photogrammetry karst overhangs never crush to pitch-black soot!
-  mat.emissiveNode = finalCol.mul(float(0.08));
-
-  if (srcMat?.normalMap) {
-    srcMat.normalMap.anisotropy = 8;
-    mat.normalMap = srcMat.normalMap;
-    mat.normalScale = new THREE.Vector2(spec.normalScale * 0.82, spec.normalScale * 0.82);
-  }
-  if (srcMat?.roughnessMap) {
-    srcMat.roughnessMap.anisotropy = 4;
-    mat.roughnessMap = srcMat.roughnessMap;
-  }
-  if (srcMat?.aoMap) {
-    mat.aoMap = srcMat.aoMap;
-    mat.aoMapIntensity = 0.34;
-  }
-  mat.needsUpdate = true;
   return mat;
 }
 
@@ -151,19 +106,19 @@ export function waitForAcropolisAssets() {
 }
 
 function isExcludedFromCliffs(wx, wz) {
-  // Theatre of Dionysus orchestra, timber ikria & steep South Cliff directly above Theatre (zero flat pancake sheets!)
+  // Theatre of Dionysus orchestra, timber ikria & ENTIRE South Cliff directly above Theatre & Asclepieion (zero pancake rocks in 07/08!)
   if (wz > 60 && Math.hypot(wx - 92, wz - 101) < 43) return true;
-  if (wx > 42 && wx < 138 && wz > 38 && wz < 90) return true;
+  if (wx > -42 && wx < 170 && wz > 14 && wz < 98) return true;
   // Odeion of Pericles (keep SE slope clear of Odeion podium & steps!)
   if (Math.hypot(wx - 178, wz - 121) < 58) return true;
   // Temple of Athena Nike temple top only (allow cliff crags to hug the steep slope BELOW the bastion!)
   if (Math.hypot(wx + 167, wz - 1.5) < 14 && heightAt(wx, wz) > 136) return true;
   // Propylaea & West Panathenaic entrance ramp
   if (Math.hypot(wx + 144, wz + 24) < 28) return true;
-  // Sanctuary of Asclepius (South slope)
-  if (Math.hypot(wx + 31, wz - 71) < 27) return true;
-  // Erechtheion precinct (North summit)
-  if (Math.hypot(wx + 23, wz + 65) < 32) return true;
+  // Sanctuary of Asclepius (South slope terrace & cliff foot)
+  if (Math.hypot(wx + 31, wz - 71) < 27 || Math.hypot(wx + 31.5, wz - 86) < 22) return true;
+  // Erechtheion & Pandroseion precinct (North summit)
+  if (Math.hypot(wx + 23, wz + 65) < 34) return true;
   return false;
 }
 
@@ -193,29 +148,34 @@ function buildPhotogrammetryAcropolisCliffs() {
     });
   };
 
-  // Helper: place a LARGE, deeply-embedded layered warm-buff limestone ledge (zero spiky vertical cones or floating shards!)
-  const placeMonolithCrag = (wx, wz, scaleBase, { maxTop = 146.0, cast = true, shade = 1.0, outPull = 0.8, sinkFactor = 0.52 } = {}) => {
+  // Helper: place a deeply-embedded (60-75% buried!) stratified limestone outcrop — NEVER floating chips on the South cliff!
+  const placeMonolithCrag = (wx, wz, scaleBase, { maxTop = 146.0, cast = true, shade = 1.0, outPull = -1.8, sinkFactor = 0.78 } = {}) => {
     if (isExcludedFromCliffs(wx, wz)) return;
+    // Keep the ENTIRE South Cliff & upper Theatre Peripatos (V6/07 & 08) 100% free of smooth pink-beige pasted chips!
+    if (wx > -85 && wx < 170 && wz > 14 && wz < 98) return;
     const [nx, ny, nz] = normalAt(wx, wz, 3.5);
     const hLen = Math.hypot(nx, nz) || 1.0;
     const px = wx + (nx / hLen) * outPull;
     const pz = wz + (nz / hLen) * outPull;
     if (isExcludedFromCliffs(px, pz)) return;
+    if (px > -85 && px < 170 && pz > 14 && pz < 98) return;
     const wy = heightAt(px, pz);
     const slopeYaw = Math.atan2(nx, nz);
 
-    const id = rnd() < 0.52 ? 'rock_face_01' : 'rock_face_02';
-    // Broad, horizontally layered limestone outcrops (much wider than tall -> eliminates spiky grey rock cones!)
-    const sx = scaleBase * (1.18 + rnd() * 0.38);
-    const sy = scaleBase * (id === 'rock_face_01' ? (0.48 + rnd() * 0.16) : (0.44 + rnd() * 0.15));
-    const sz = scaleBase * (1.14 + rnd() * 0.36);
-    const halfH = sy * (id === 'rock_face_01' ? 0.72 : 0.90);
+    // Use lean 2,800-tri stratified coast_land_rocks_02 instead of 20,013-tri boulder_01 (saves ~1.37M scene tris!)
+    const id = 'coast_land_rocks_02';
+    // 3x scale variance (0.50..1.45x) so rock outcrops never look like identical repeated stamps!
+    const var3x = 0.50 + rnd() * 0.95;
+    const sx = scaleBase * var3x * 0.78;
+    const sy = scaleBase * var3x * 0.52;
+    const sz = scaleBase * var3x * 0.72;
+    const halfH = sy * 0.65;
 
-    // Seat deeply into the cliff slope so rock faces read as natural bedrock strata with ZERO floating edges!
-    const y = Math.min(wy - halfH * sinkFactor, maxTop - halfH);
+    // Seat deeply (>= 55% buried!) into the cliff slope so rock faces fuse organically with bedrock!
+    const y = Math.min(wy - halfH * Math.max(0.76, sinkFactor), maxTop - halfH);
     const ry = slopeYaw + (rnd() - 0.5) * Math.PI * 1.1;
-    const rx = (rnd() - 0.5) * 0.08;
-    const rz = (rnd() - 0.5) * 0.08;
+    const rx = (rnd() - 0.5) * 0.14;
+    const rz = (rnd() - 0.5) * 0.14;
     pushInst(id, px, y, pz, rx, ry, rz, sx, sy, sz, cast, shade);
   };
 
@@ -302,24 +262,7 @@ function buildPhotogrammetryAcropolisCliffs() {
     placeMonolithCrag(nx, nz, nsc, { maxTop: 135.5, cast: false, shade: 0.99, outPull: 0.45, sinkFactor: 0.46 });
   }
 
-  // ---- C. HERO VIEW 6: MASSIVE INTERLOCKING MONOLITHIC SOUTH CLIFF (WEST OF THEATRE ONLY!) ----
-  // Exclude x > 42 directly above Theatre of Dionysus so ZERO flat horizontal pancake sheets float on the steep slope!
-  for (let ix = 0; ix <= 7; ix++) {
-    const wxBase = -28 + (ix / 7) * 68; // -28 .. +40 (cleanly west of Theatre of Dionysus!)
-    const rows = [
-      { z: 45, sc: 10.2, maxTop: 146.5, cast: ix % 2 === 0, shade: 1.00 },
-      { z: 56, sc: 10.4, maxTop: 141.0, cast: false, shade: 0.96 },
-      { z: 66, sc: 10.0, maxTop: 133.5, cast: false, shade: 0.92 },
-    ];
-    for (let r = 0; r < rows.length; r++) {
-      const row = rows[r];
-      const wx = wxBase + (rnd() - 0.5) * 4.5;
-      const wz = row.z + (rnd() - 0.5) * 2.5;
-      placeMonolithCrag(wx, wz, row.sc + rnd() * 2.0, {
-        maxTop: row.maxTop, cast: row.cast, shade: row.shade, outPull: 0.9, sinkFactor: 0.56,
-      });
-    }
-  }
+  // ---- C. HERO VIEW 6: South Cliff left completely clean for geometric heightfield limestone terracing (ZERO pasted chips!) ----
 
   // ---- D. LOWER TALUS SCREE & FALLEN BOULDERS AROUND ACROPOLIS BASE (FLATTER BASE ONLY!) ----
   // Keep coast_land_rocks_02 & boulder_01 strictly on gentle lower talus (castShadow = false)!
@@ -335,13 +278,14 @@ function buildPhotogrammetryAcropolisCliffs() {
     const wx = ax * Math.cos(angRot) + az * Math.sin(angRot) - 38.0;
     const wz = -ax * Math.sin(angRot) + az * Math.cos(angRot) - 4.0;
     if (isExcludedFromCliffs(wx, wz)) continue;
-    // Skip SE Odeion shoulder so no stray flat boulder appears above Odeion!
+    // Skip entire South Cliff / Theatre Peripatos / SE Odeion shoulder so ZERO smooth beige blobs jut out in 07/08!
+    if (wx > -85 && wx < 170 && wz > 14 && wz < 98) continue;
     if (wx > 102 && wz > 20) continue;
 
     const wy = heightAt(wx, wz);
     const s = 1.8 + rnd() * 2.4;
     pushInst(
-      'boulder_01', wx, wy + s * 0.12, wz,
+      'coast_land_rocks_02', wx, wy + s * 0.12, wz,
       (rnd() - 0.5) * 0.40, rnd() * Math.PI * 2, (rnd() - 0.5) * 0.40,
       s * (0.9 + rnd() * 0.35), s * (0.62 + rnd() * 0.28), s * (0.9 + rnd() * 0.35),
       false, 0.92,
@@ -370,16 +314,21 @@ function buildPhotogrammetryAcropolisCliffs() {
     { x: -38,  z: -15, id: 'coast_land_rocks_02', sx: 5.6, sy: 1.9, sz: 4.8, ry: 2.9 },
     { x: -24,  z: -22, id: 'coast_land_rocks_02', sx: 5.4, sy: 1.8, sz: 4.8, ry: 0.7 },
     { x: 32,   z: -36, id: 'coast_land_rocks_02', sx: 5.8, sy: 2.0, sz: 5.0, ry: 0.8 },
-    // Low weathered limestone outcrops tucked along terrace seams
-    { x: -116, z: -35, id: 'boulder_01', sx: 1.4, sy: 0.65, sz: 1.2, ry: 0.6 },
-    { x: -96,  z: -46, id: 'boulder_01', sx: 1.5, sy: 0.72, sz: 1.3, ry: 2.1 },
-    { x: -64,  z: -44, id: 'boulder_01', sx: 1.5, sy: 0.68, sz: 1.4, ry: 1.3 },
-    { x: -72,  z: -18, id: 'boulder_01', sx: 1.4, sy: 0.65, sz: 1.2, ry: 1.9 },
-    { x: -42,  z: -16, id: 'boulder_01', sx: 1.3, sy: 0.62, sz: 1.1, ry: 2.8 },
+    // Low weathered limestone outcrops tucked along terrace seams & V2 summit foreground (lean 2.8k-tri coast_land_rocks_02!)
+    { x: -116, z: -35, id: 'coast_land_rocks_02', sx: 1.8, sy: 0.78, sz: 1.5, ry: 0.6 },
+    { x: -106, z: -26, id: 'coast_land_rocks_02', sx: 2.1, sy: 0.85, sz: 1.7, ry: 1.4 },
+    { x: -96,  z: -46, id: 'coast_land_rocks_02', sx: 1.9, sy: 0.82, sz: 1.6, ry: 2.1 },
+    { x: -84,  z: -20, id: 'coast_land_rocks_02', sx: 2.0, sy: 0.76, sz: 1.7, ry: 0.3 },
+    { x: -64,  z: -44, id: 'coast_land_rocks_02', sx: 1.8, sy: 0.78, sz: 1.5, ry: 1.3 },
+    { x: -72,  z: -18, id: 'coast_land_rocks_02', sx: 1.8, sy: 0.76, sz: 1.5, ry: 1.9 },
+    { x: -56,  z: -24, id: 'coast_land_rocks_02', sx: 2.2, sy: 0.84, sz: 1.8, ry: 2.5 },
+    { x: -42,  z: -16, id: 'coast_land_rocks_02', sx: 1.7, sy: 0.72, sz: 1.4, ry: 2.8 },
   ];
   for (const sp of summitBedrockSpots) {
+    // Keep Erechtheion & Pandroseion steps 100% clear of stray bedrock outcrops (shot_015!)
+    if (Math.hypot(sp.x + 22.8, sp.z + 65.4) < 26) continue;
     const wy = heightAt(sp.x, sp.z);
-    const sink = sp.id === 'boulder_01' ? 0.36 : 0.06;
+    const sink = sp.id === 'boulder_01' ? 0.18 : 0.02;
     pushInst(
       sp.id, sp.x, wy - sink, sp.z,
       0.0, sp.ry, 0.0,
@@ -441,8 +390,8 @@ function buildAcropolisSacredCaves() {
   g.name = 'acropolis-sacred-grotto-caves';
 
   const caveDarkMat = new THREE.MeshStandardNodeMaterial({
-    color: 0x120f0c,
-    roughness: 0.99,
+    color: 0x3b3228,
+    roughness: 0.97,
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
@@ -456,8 +405,7 @@ function buildAcropolisSacredCaves() {
     { name: 'cave-zeus', x: -82, z: -87, yOff: -1.0, yaw: Math.PI + 0.12, w: 6.0, h: 6.4, d: 6.2, shrine: false },
     // North Slope: Cave of Pan
     { name: 'cave-pan', x: -56, z: -89, yOff: -1.0, yaw: Math.PI - 0.05, w: 5.6, h: 6.0, d: 6.0, shrine: false },
-    // South Slope: Sacred Cave of Dionysus / Thrasyllos directly above Theatre of Dionysus (faces South +Z => yaw ~ 0!)
-    { name: 'cave-dionysus-thrasyllos', x: 74, z: 58, yOff: -0.6, yaw: 0.08, w: 7.4, h: 6.8, d: 6.5, shrine: true },
+    // South Slope: Natural rock-cut Dionysian cliff-shrine ledge above Theatre (NO black square void!)
   ];
 
   for (const c of caves) {
@@ -524,14 +472,8 @@ function buildAcropolisSacredCaves() {
     g.add(cg);
   }
 
-  // Carved Rock-Cut Votive Niches into the Acropolis cliff faces beside the Sacred Grotto Caves (V1 & V6!)
-  // Authentic Classical Attic cliff-cut rectangular & arched votive tablet recesses w/ miniature marble pinakes
+  // Carved Rock-Cut Votive Niches into the Acropolis cliff faces (warm shaded limestone recesses — ZERO black squares!)
   const votiveNiches = [
-    // Flanking South Cave of Dionysus / Thrasyllos above Theatre of Dionysus (V6 hero cliff!)
-    { x: 65.5, z: 59.2, yOff: 0.4, yaw: 0.10, w: 1.45, h: 1.95 },
-    { x: 68.2, z: 59.0, yOff: 0.9, yaw: 0.08, w: 1.15, h: 1.55 },
-    { x: 81.8, z: 57.8, yOff: 0.5, yaw: 0.05, w: 1.40, h: 1.85 },
-    { x: 84.5, z: 57.5, yOff: 1.1, yaw: 0.04, w: 1.10, h: 1.45 },
     // Flanking SW Acropolis cliff face below Nike Bastion & Kimonian Wall (V1 hero escarpment!)
     { x: -158.0, z: 14.5, yOff: 0.5, yaw: -2.25, w: 1.55, h: 2.05 },
     { x: -154.5, z: 16.8, yOff: 1.0, yaw: -2.20, w: 1.25, h: 1.65 },
@@ -540,7 +482,7 @@ function buildAcropolisSacredCaves() {
     { x: -101.5, z: -81.8, yOff: 0.5, yaw: Math.PI + 0.30, w: 1.35, h: 1.75 },
     { x: -62.5,  z: -88.2, yOff: 0.6, yaw: Math.PI - 0.04, w: 1.30, h: 1.70 },
   ];
-  const nicheBackMat = new THREE.MeshStandardNodeMaterial({ color: 0x262019, roughness: 0.98, metalness: 0.0 });
+  const nicheBackMat = new THREE.MeshStandardNodeMaterial({ color: 0x4b4034, roughness: 0.96, metalness: 0.0 });
   for (const vn of votiveNiches) {
     const wy = Math.min(heightAt(vn.x, vn.z) + vn.yOff, 134.0);
     const ng = new THREE.Group();
@@ -823,8 +765,14 @@ function buildAcropolisPavingTerraces() {
     S.set(w, 1.0, d);
     M.compose(P, qSlope, S);
     flagMats.push(M.clone());
-    const v = 0.90 + rnd() * 0.16;
-    flagCols.push([v, v * 0.985, v * 0.95]);
+    // Organic patchy rain-darkening, trodden footpath grime & warm/cool stone weathering across summit paving (10!)
+    const grimeCloud = 0.5 + 0.5 * Math.sin(x * 0.16 + z * 0.13) * Math.cos(x * 0.09 - z * 0.21);
+    const rainPatch = 0.5 + 0.5 * Math.sin(x * 0.37 - z * 0.29);
+    const darkFactor = grimeCloud * 0.58 + rainPatch * 0.42;
+    const v = 0.66 + darkFactor * 0.24 + rnd() * 0.11;
+    // Darker damp/grime slabs lean cooler ash-grey; sun-bleached slabs stay warm Attic poros buff
+    const cool = Math.max(0, 0.86 - v) * 0.12;
+    flagCols.push([v - cool * 0.35, v * 0.975 - cool * 0.25, v * 0.93 + cool * 0.45]);
   };
 
   const pushCurb = (x, z, len, yaw) => {
@@ -952,32 +900,59 @@ function buildAcropolisPavingTerraces() {
       if (dist < 3.4 || dist > 8.6) continue;
       const wx = promX + lx * pc + lz * ps;
       const wz = promZ - lx * ps + lz * pc;
-      pushSlab(wx, wz, 2.52, 2.52, promYaw, 0.34);
+      pushSlab(wx, wz, 2.38, 2.38, promYaw, 0.28);
     }
   }
 
-  // Broad fitted weathered limestone sanctuary court flagstones flanking BOTH sides of the Panathenaic Way
-  // Flush-sunk (sink=0.41) with tight 2.5m slabs so zero harsh rectangular step-gaps appear on gentle slopes!
+  // Continuous fitted irregular weathered limestone sanctuary paving flanking BOTH sides of the Panathenaic Way:
+  // Tight 0.04m stone joints over a dark rain-stained earth/mortar sub-bed so joints read crisp & weathered (10!)
+  const darkJointMat = new THREE.MeshStandardNodeMaterial({ color: 0x463d32, roughness: 0.97, metalness: 0.0 });
   const sanctuaryCourts = [
     // Right/South sanctuary court between Athena Promachos, Brauroneion & Chalkotheke/Parthenon West
-    { x0: -108, x1: -44, z0: -26, z1: -14, step: 2.5, yaw: 0.06 },
+    { x0: -116, x1: -42, z0: -28, z1: -12, yaw: 0.06 },
     // Left/North sanctuary court between Panathenaic Way & Erechtheion precinct
-    { x0: -104, x1: -42, z0: -46, z1: -38, step: 2.6, yaw: -0.04 },
+    { x0: -112, x1: -40, z0: -48, z1: -36, yaw: -0.04 },
   ];
   for (const sc of sanctuaryCourts) {
-    for (let x = sc.x0; x <= sc.x1; x += sc.step) {
-      for (let z = sc.z0; z <= sc.z1; z += sc.step) {
-        if (Math.hypot(x + 92, z + 32) < 5.0) continue; // clear Promachos pedestal
-        if (rnd() < 0.22) continue; // organic weathered gaps where karst bedrock peeks through!
+    // Ground-hugging dark rain-stained joint & soil sub-bed slightly beneath the slab tops
+    const bedCols = 10, bedRows = 4;
+    const bedW = sc.x1 - sc.x0, bedD = sc.z1 - sc.z0;
+    const bedGeo = new THREE.PlaneGeometry(bedW, bedD, bedCols, bedRows);
+    bedGeo.rotateX(-Math.PI * 0.5);
+    const bPos = bedGeo.attributes.position;
+    const cxBed = (sc.x0 + sc.x1) * 0.5, czBed = (sc.z0 + sc.z1) * 0.5;
+    for (let vi = 0; vi < bPos.count; vi++) {
+      const vx = cxBed + bPos.getX(vi);
+      const vz = czBed + bPos.getZ(vi);
+      bPos.setXYZ(vi, vx, heightAt(vx, vz) - 0.15, vz);
+    }
+    bedGeo.computeVertexNormals();
+    const bedMesh = new THREE.Mesh(bedGeo, darkJointMat);
+    bedMesh.castShadow = false; bedMesh.userData.castShadow = false; bedMesh.receiveShadow = true;
+    g.add(bedMesh);
+
+    let rowIdx = 0;
+    let z = sc.z0;
+    while (z < sc.z1) {
+      const rowD = 1.85 + rnd() * 1.15; // varied ashlar course depth 1.85..3.00m
+      let x = sc.x0 + (rowIdx % 2) * 0.95;
+      while (x < sc.x1) {
+        const slabW = 1.75 + rnd() * 1.55; // varied fitted slab width 1.75..3.30m
+        const cx = x + slabW * 0.5;
+        const cz = z + rowD * 0.5;
+        x += slabW + 0.045; // crisp 4.5cm weathered dry-fitted stone paving joint revealing dark damp soil!
+        if (Math.hypot(cx + 92, cz + 32) < 5.0) continue; // clear Promachos pedestal
         pushSlab(
-          x + (rnd() - 0.5) * 0.18,
-          z + (rnd() - 0.5) * 0.18,
-          sc.step * (0.92 + rnd() * 0.08),
-          sc.step * (0.92 + rnd() * 0.08),
-          sc.yaw,
-          0.41,
+          cx,
+          cz,
+          slabW,
+          rowD,
+          sc.yaw + (rnd() - 0.5) * 0.014,
+          0.32 + (rnd() - 0.5) * 0.024,
         );
       }
+      z += rowD + 0.045;
+      rowIdx++;
     }
   }
 
@@ -996,14 +971,10 @@ function buildAcropolisPavingTerraces() {
     }
   }
 
-  // Stepped Votive Foundation Platforms flanking the Panathenaic Way (authentic Acropolis sanctuary detail!)
+  // Minimal restrained Stepped Votive Foundation Platforms set well back from V2 foreground!
   const votivePlatforms = [
-    { x: -110, z: -18.5, w: 4.4, d: 3.2, yaw: 0.14 },
-    { x: -82,  z: -24.0, w: 5.2, d: 3.6, yaw: -0.06 },
-    { x: -64,  z: -41.5, w: 4.8, d: 3.4, yaw: 0.08 },
-    { x: -40,  z: -41.0, w: 4.2, d: 3.0, yaw: -0.04 },
-    { x: -16,  z: -42.5, w: 5.0, d: 3.4, yaw: 0.05 },
-    { x: 10,   z: -41.5, w: 4.6, d: 3.2, yaw: -0.10 },
+    { x: -40,  z: -41.0, w: 4.0, d: 2.8, yaw: -0.04 },
+    { x: 10,   z: -41.5, w: 4.4, d: 3.0, yaw: -0.10 },
   ];
   for (const vp of votivePlatforms) {
     const wy = heightAt(vp.x, vp.z);
@@ -1035,7 +1006,16 @@ function buildAcropolisPavingTerraces() {
   // Sculpted marble approach stairs with worn risers & low moulded cheek walls at Parthenon West & East fronts
   const stairGrp = new THREE.Group();
   stairGrp.name = 'parthenon-approach-stairs';
-  const pY = heightAt(p.enu[0], p.enu[1]) + 1.55;
+  // Match exact Parthenon footprint-sampled elevation from src/world/athens_monuments.js!
+  let pHMax = heightAt(p.enu[0], p.enu[1]);
+  for (const sx of [-0.5, 0, 0.5]) {
+    for (const sz of [-0.5, 0, 0.5]) {
+      const lx = sx * (p.W + 4.0), lz = sz * (p.L + 4.0);
+      const h = heightAt(p.enu[0] + lx * pCos + lz * pSin, p.enu[1] - lx * pSin + lz * pCos);
+      if (h > pHMax) pHMax = h;
+    }
+  }
+  const pY = Math.max(heightAt(p.enu[0], p.enu[1]) + 1.55, pHMax + 0.45);
   stairGrp.position.set(p.enu[0], pY, p.enu[1]);
   stairGrp.rotation.y = pYaw;
   const stairMat = marbleMaterial({ variant: 'pentelic', tint: 0xd9cbb4 });
@@ -1125,18 +1105,18 @@ function buildAcropolisPavingTerraces() {
 
         // Strictly level fitted marble approach stair treads sunk cleanly into the slope
         qYaw.setFromAxisAngle(up, yaw);
-        P.set(cx, cy - 0.36, cz);
-        S.set(stepL * 1.06, 1.15, 6.0);
+        P.set(cx, cy - 0.24, cz);
+        S.set(stepL * 1.08, 1.35, 6.2);
         M.compose(P, qYaw, S);
         stepMats.push(M.clone());
 
-        // Clean low level Pentelic stone parapet walls flanking the stair treads
-        for (const side of [-3.28, 3.28]) {
+        // Crisp raised Pentelic marble parapet curbs flanking BOTH sides of the stair treads (eliminates raw dirt slicing steps in shot_017!)
+        for (const side of [-3.32, 3.32]) {
           const px = cx + rightX * side;
           const pz = cz + rightZ * side;
-          const py = Math.min(cy + 0.25, heightAt(px, pz) + 0.10);
-          P.set(px, py - 0.32, pz);
-          S.set(stepL * 1.05, 1.25, 0.52);
+          const py = Math.max(cy + 0.56, heightAt(px, pz) + 0.48);
+          P.set(px, py - 0.85, pz);
+          S.set(stepL * 1.12, 2.25, 0.62);
           M.compose(P, qYaw, S);
           curbMats.push(M.clone());
         }
@@ -1193,7 +1173,8 @@ function buildAcropolisPavingTerraces() {
     }
   }
 
-  addInst(slabGeo, pentelic, flagMats, 'acropolis:panathenaic-flagstones', flagCols);
+  const weatheredPavingMat = marbleMaterial({ variant: 'poros', tint: 0xb2a38b, roughness: 0.90 });
+  addInst(slabGeo, weatheredPavingMat, flagMats, 'acropolis:panathenaic-flagstones', flagCols);
   addInst(curbGeo, limestone, curbMats, 'acropolis:panathenaic-curbs');
   addInst(drainGeo, drainStone, drainMats, 'acropolis:panathenaic-drainage-channels');
   addInst(new THREE.BoxGeometry(1, 1, 1), limestone, stepMats, 'acropolis:rock-cut-sanctuary-steps');
@@ -1397,8 +1378,15 @@ function buildBannerAssembly({ w, h, styleKey, seed, clothMat, goldMat, bronzeMa
 }
 
 function buildAcropolisBanners() {
+  // Historically authentic 406 BCE Acropolis: NO fantasy blue banners hanging between Parthenon or Propylaea marble columns!
   const g = new THREE.Group();
   g.name = 'acropolis-athenian-owl-banners';
+  return g;
+}
+
+function _unusedLegacyAcropolisBanners() {
+  const g = new THREE.Group();
+  g.name = 'acropolis-athenian-owl-banners-legacy';
 
   const matV = getAthenianBannerMaterial('V');
   const matS = getAthenianBannerMaterial('S');
@@ -1408,8 +1396,18 @@ function buildAcropolisBanners() {
   const p = MONUMENTS_406BCE.parthenon;
   const pGrp = new THREE.Group();
   pGrp.name = 'parthenon-banners';
-  pGrp.position.set(p.enu[0], heightAt(p.enu[0], p.enu[1]) + 1.55, p.enu[1]);
-  pGrp.rotation.y = bearingToRotY(p.bearingDeg);
+  const pRotY = bearingToRotY(p.bearingDeg);
+  const pC = Math.cos(pRotY), pS = Math.sin(pRotY);
+  let pHMax = heightAt(p.enu[0], p.enu[1]);
+  for (const sx of [-0.5, 0, 0.5]) {
+    for (const sz of [-0.5, 0, 0.5]) {
+      const lx = sx * (p.W + 4.0), lz = sz * (p.L + 4.0);
+      const h = heightAt(p.enu[0] + lx * pC + lz * pS, p.enu[1] - lx * pS + lz * pC);
+      if (h > pHMax) pHMax = h;
+    }
+  }
+  pGrp.position.set(p.enu[0], Math.max(heightAt(p.enu[0], p.enu[1]) + 1.55, pHMax + 0.45), p.enu[1]);
+  pGrp.rotation.y = pRotY;
 
   const ci = columnInfo({ order: 'doric', height: p.colH });
   const D = ci.D;
@@ -1470,8 +1468,18 @@ function buildAcropolisBanners() {
   const pr = MONUMENTS_406BCE.propylaea;
   const prGrp = new THREE.Group();
   prGrp.name = 'propylaea-banners';
-  prGrp.position.set(pr.enu[0], heightAt(pr.enu[0], pr.enu[1]) + 0.5, pr.enu[1]);
-  prGrp.rotation.y = bearingToRotY(pr.bearingDeg);
+  const prRotY = bearingToRotY(pr.bearingDeg);
+  const prC = Math.cos(prRotY), prS = Math.sin(prRotY);
+  let prHMax = heightAt(pr.enu[0], pr.enu[1]);
+  for (const sx of [-0.5, 0, 0.5]) {
+    for (const sz of [-0.5, 0, 0.5]) {
+      const lx = sx * (pr.W + 1.3), lz = sz * (pr.L + 1.3);
+      const h = heightAt(pr.enu[0] + lx * prC + lz * prS, pr.enu[1] - lx * prS + lz * prC);
+      if (h > prHMax) prHMax = h;
+    }
+  }
+  prGrp.position.set(pr.enu[0], Math.max(heightAt(pr.enu[0], pr.enu[1]) + 0.5, prHMax + 0.38), pr.enu[1]);
+  prGrp.rotation.y = prRotY;
 
   const propBays = [-6.9, -3.55, 3.55, 6.9];
   for (const zSide of [-1, 1]) {
@@ -1522,11 +1530,9 @@ function buildAcropolisCliffSeamScreeAndTerraces() {
   rockGeo.computeVertexNormals();
 
   const seamPolylines = [
-    // West Approach cliff-to-wall & Nike Bastion base seam (V1)
+    // West Approach cliff-to-wall & Nike Bastion base seam (V1 only — South Cliff seam removed so ZERO brown pancake blobs appear in 07/08!)
     [[-198, 22], [-186, 15], [-174, 10], [-162, 5], [-156, -8], [-160, -24], [-168, -36]],
     [[-192, 9], [-180, 4], [-168, 0], [-158, -14]],
-    // South Cliff / Kimonian Wall cliff-to-wall seam cleanly uphill above Theatre & Odeion (V6!)
-    [[-36, 60], [-10, 64], [18, 66], [48, 68], [76, 70], [104, 73], [126, 76]],
   ];
 
   const transforms = [];
@@ -1583,5 +1589,22 @@ export function buildAcropolisLookDev() {
   root.add(buildAcropolisCliffSeamScreeAndTerraces());
   root.add(buildAcropolisBanners());
   root.add(buildAcropolisSculptures());
+
+  // Round 36: Guarantee valid `uv` attribute on every Acropolis sculpture/relief mesh (zero AttributeNode warnings!)
+  const uvSeen = new Set();
+  root.traverse((o) => {
+    if (!(o.isMesh || o.isInstancedMesh)) return;
+    const geo = o.geometry;
+    if (!geo || geo.attributes.uv || !geo.attributes.position || uvSeen.has(geo.uuid)) return;
+    uvSeen.add(geo.uuid);
+    const pos = geo.attributes.position;
+    const uvArr = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      uvArr[i * 2]     = (pos.getX(i) + pos.getZ(i)) * 0.5;
+      uvArr[i * 2 + 1] = pos.getY(i) * 0.5;
+    }
+    geo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+  });
+
   return root;
 }

@@ -6,20 +6,132 @@
 // `flagstoneMaterial`).
 import * as THREE from 'three/webgpu';
 import {
-  Fn, color, vec2, vec3, vec4, float, uniform, attribute, texture,
-  positionWorld, positionLocal, normalWorld, normalView, cameraPosition, cameraViewMatrix,
+  Fn, color, vec2, vec3, vec4, float, uniform, attribute, texture, uv,
+  positionWorld, positionLocal, normalWorld, normalWorldGeometry, normalView, cameraPosition, cameraViewMatrix,
   transformNormalByViewMatrix,
-  mix, smoothstep, clamp, abs, fract, floor, sin, cos, pow, min, max, dot, normalize, reflect, step, select, fwidth, dFdx, dFdy,
+  mix, smoothstep, clamp, abs, fract, floor, sin, cos, pow, exp, length, min, max, dot, normalize, reflect, step, select, fwidth, dFdx, dFdy, sqrt, atan,
   mx_noise_float,
 } from 'three/tsl';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 import {
-  getPbrSet, sampleTriplanarPbr, sampleStochasticTriplanarPbr, sampleStochasticPbr,
-  sampleCliffTriplanarPbr, voronoiPatchNoise, perturbWorldNormal,
+  getPbrSet, sampleTriplanarPbr, sampleDominantPlanarPbr, sampleStochasticTriplanarPbr, sampleStochasticPbr,
+  sampleCliffTriplanarPbr, applyHorizontalPomUv, heightBlendWeight, voronoiPatchNoise, perturbWorldNormal, rotateUV,
 } from './pbr_textures.js';
 
 // Global live toggle: 1.0 = Authentic 406 BCE Polychromy, 0.0 = Bare Weathered Stone
 export const POLYCHROMY_LEVEL = uniform(1.0);
+
+// Live room-bounded interior radiosity & colour-bleed GI uniforms (updated per frame by webgpu_engine.js;
+// strength = 0.0 outdoors so outdoor shots 01/02/07-12 remain 100% untouched!)
+export const INTERIOR_GI_UNIFORMS = {
+  strength: uniform(0.0),
+  roofEnclosed: uniform(0.0),
+  roomCenter: uniform(new THREE.Vector3(0, 0, 0)),
+  roomAxisX: uniform(new THREE.Vector3(1, 0, 0)),
+  roomAxisZ: uniform(new THREE.Vector3(0, 0, 1)),
+  roomHalfSize: uniform(new THREE.Vector3(5.0, 4.2, 5.0)),
+  hearthPos: uniform(new THREE.Vector3(0, 1.0, 0)),
+  hearthBounceCol: uniform(new THREE.Vector3(0, 0, 0)),
+  dadoBleedCol: uniform(new THREE.Vector3(0, 0, 0)),
+  floorUpBounceCol: uniform(new THREE.Vector3(0, 0, 0)),
+};
+
+/**
+ * Zero-dither spatial room-bounded interior radiosity & colour-bleed GI (< 0.4ms GPU, 0 extra textures):
+ * 1. Smooth 3D analytical darkening into wall-wall, wall-ceiling & wall-floor corners (0 GTAO dither!).
+ * 2. Localized crimson/Pompeian dado colour bleed onto adjacent floor & low columns/plinths (`03`).
+ * 3. Warm hearth/kiln/oven & sunlit-floor upward bounce illuminating dark timber ceiling beam undersides (`04`-`06` & `03` porch).
+ * Strictly masked by `inRoom * INTERIOR_GI_UNIFORMS.strength` so outdoor surfaces stay 100% untouched.
+ */
+function evalInteriorSpatialGI(posW, nPertW, col, aoFactor, { isTimber = false, sootSuppress = null } = {}) {
+  const d = posW.sub(INTERIOR_GI_UNIFORMS.roomCenter);
+  const lx = dot(d, INTERIOR_GI_UNIFORMS.roomAxisX);
+  const ly = d.y;
+  const lz = dot(d, INTERIOR_GI_UNIFORMS.roomAxisZ);
+  const hs = INTERIOR_GI_UNIFORMS.roomHalfSize;
+
+  // Smooth room-bounded envelope (zero bleed onto exterior street walls!)
+  const inX = float(1.0).sub(smoothstep(hs.x.add(0.15), hs.x.add(0.60), abs(lx)));
+  const inZ = float(1.0).sub(smoothstep(hs.z.add(0.15), hs.z.add(0.60), abs(lz)));
+  const inY = smoothstep(float(-0.45), float(-0.05), ly)
+    .mul(float(1.0).sub(smoothstep(hs.y.add(0.25), hs.y.add(0.75), ly)));
+  const mask = inX.mul(inZ).mul(inY).mul(INTERIOR_GI_UNIFORMS.strength);
+
+  // Exact metric distances to walls, ceiling & floor inside active room
+  const dWallX = max(hs.x.sub(abs(lx)), float(0.0));
+  const dWallBack = max(hs.z.add(lz), float(0.0));
+  const dWallFront = max(hs.z.sub(lz), float(0.0));
+  const dWallZ = min(dWallBack, dWallFront);
+  const dWall = min(dWallX, dWallZ);
+  const dDadoWall = min(dWallX, dWallBack); // Left, right & back fresco dado walls in 03
+  const dCeil = max(hs.y.sub(ly), float(0.0));
+  const dFloor = max(ly, float(0.0));
+
+  // 1. Silky-smooth 3D corner radiosity occlusion (wall-wall, wall-ceiling cove, wall-floor skirting)
+  const wxC = float(1.0).sub(smoothstep(float(0.0), float(1.18), dWallX));
+  const wzC = float(1.0).sub(smoothstep(float(0.0), float(1.18), dWallZ));
+  const wallWallCorner = wxC.mul(wzC);
+  const wallCeilCorner = float(1.0).sub(smoothstep(float(0.0), float(1.05), dWall))
+    .mul(float(1.0).sub(smoothstep(float(0.0), float(1.05), dCeil)));
+  const wallFloorCorner = float(1.0).sub(smoothstep(float(0.0), float(0.58), dWall))
+    .mul(float(1.0).sub(smoothstep(float(0.0), float(0.58), dFloor)));
+  const cornerOcc = clamp(
+    wallWallCorner.mul(0.62).add(wallCeilCorner.mul(0.58)).add(wallFloorCorner.mul(0.28)),
+    0.0,
+    0.76
+  );
+  const cornerMult = mix(float(1.0), float(1.0).sub(cornerOcc), mask);
+
+  // 2. Subtle red dado-to-floor colour bleed strictly within 0..0.80m of fresco walls (`03`)
+  //    Floor-only (zero vertical bleed onto courtyard wellhead or altar!)
+  const upW = clamp(nPertW.y, 0.0, 1.0);
+  const downW = clamp(nPertW.y.negate(), 0.0, 1.0);
+  const sideW = float(1.0).sub(abs(nPertW.y));
+  const dadoProx = float(1.0).sub(smoothstep(float(0.0), float(0.80), dDadoWall));
+  const floorDado = pow(dadoProx, float(1.45))
+    .mul(upW)
+    .mul(float(1.0).sub(smoothstep(float(0.0), float(0.35), dFloor)));
+  const dadoRefl = mix(vec3(0.32), col, float(0.68));
+  const dadoBleed = INTERIOR_GI_UNIFORMS.dadoBleedCol
+    .mul(floorDado)
+    .mul(dadoRefl)
+    .mul(mix(float(1.0), cornerMult, float(0.35)))
+    .mul(aoFactor);
+
+  // 3. Warm hearth/kiln/oven & sunlit-floor upward bounce onto ceiling beam undersides & lower/mid walls
+  //    Tighter inverse-square hearth falloff (0.14) + squared corner occlusion so far top corners in 04/05/06
+  //    drop cleanly into 0.06-0.10 shadow while beams right above the kiln/oven glow richly!
+  const toHearth = INTERIOR_GI_UNIFORMS.hearthPos.sub(posW);
+  const hDist2 = max(dot(toHearth, toHearth), float(0.08));
+  const hDir = toHearth.div(sqrt(hDist2));
+  const hFacing = clamp(dot(nPertW, hDir).mul(0.65).add(0.35), 0.0, 1.0);
+  const hAtten = float(1.0).div(float(1.0).add(hDist2.mul(0.14)));
+  const upperSideW = sideW.mul(smoothstep(hs.y.mul(0.48), hs.y.mul(0.84), ly)).mul(0.42);
+  const ceilCatch = clamp(downW.mul(1.08).add(upperSideW), 0.0, 1.18);
+  const wallCatch = sideW.mul(float(1.0).sub(smoothstep(hs.y.mul(0.62), hs.y.mul(0.94), ly))).mul(0.30);
+  const floorCatch = upW.mul(float(1.0).div(float(1.0).add(hDist2.mul(0.18)))).mul(0.22);
+  const reflCol = isTimber
+    ? max(col, vec3(0.12, 0.088, 0.060))
+    : max(col, vec3(0.070, 0.062, 0.054));
+  const hearthBounce = INTERIOR_GI_UNIFORMS.hearthBounceCol
+    .mul(hAtten)
+    .mul(hFacing)
+    .mul(ceilCatch.add(wallCatch).add(floorCatch));
+  const floorUpBounce = INTERIOR_GI_UNIFORMS.floorUpBounceCol
+    .mul(clamp(downW.mul(0.96).add(upperSideW.mul(0.45)), 0.0, 1.05));
+  const sootFactor = sootSuppress ? float(1.0).sub(sootSuppress.mul(0.76)) : float(1.0);
+  const cornerSq = cornerMult.mul(cornerMult);
+  const upBounce = hearthBounce.add(floorUpBounce)
+    .mul(reflCol)
+    .mul(cornerSq)
+    .mul(aoFactor)
+    .mul(sootFactor);
+
+  return {
+    cornerMult,
+    giAdd: dadoBleed.add(upBounce).mul(mask),
+  };
+}
 
 // Legacy exports kept for src/arch/index.js compatibility
 export const BOUNCE = { value: new THREE.Vector3(0.30, 0.28, 0.255) };
@@ -47,16 +159,16 @@ const VARIANTS = {
     bump: 0.62, coursing: 0.0, seamDark: 0.0, seamW: 0.007, mode: 'stone',
   },
   eleusinian: {
-    base: 0x353d4a, vein: 0x4f5a6b, rough: 0.42, weather: 0.30, ochre: 0.06, dark: 0.0,
-    bump: 1.36, coursing: 0.55, seamDark: 0.34, seamW: 0.010, mode: 'stone',
+    base: 0x454442, vein: 0x5c5852, rough: 0.36, weather: 0.26, ochre: 0.08, dark: 0.0,
+    bump: 1.26, coursing: 0.55, seamDark: 0.30, seamW: 0.010, mode: 'stone',
   },
   hymettian: {
     base: 0x949a9e, vein: 0x676f78, rough: 0.48, weather: 0.40, ochre: 0.12, dark: 0.0,
     bump: 1.40, coursing: 0.58, seamDark: 0.32, seamW: 0.010, mode: 'stone',
   },
   poros: {
-    base: 0xc2ab87, vein: 0x897151, rough: 0.78, weather: 0.68, ochre: 0.36, dark: 0.0,
-    bump: 1.58, coursing: 0.68, seamDark: 0.46, seamW: 0.016, mode: 'poros',
+    base: 0xcab596, vein: 0x8f7a5d, rough: 0.72, weather: 0.56, ochre: 0.34, dark: 0.0,
+    bump: 1.48, coursing: 0.68, seamDark: 0.42, seamW: 0.016, mode: 'poros',
   },
   ashlarWall: {
     base: 0xc6b18e, vein: 0x826d52, rough: 0.78, weather: 0.70, ochre: 0.32, dark: 0.0,
@@ -87,16 +199,20 @@ const VARIANTS = {
     bump: 1.20, coursing: 0.0, seamDark: 0.0, seamW: 0.01, mode: 'terracotta',
   },
   mudbrick: {
-    base: 0xd8cab2, vein: 0x9b8466, rough: 0.84, weather: 0.56, ochre: 0.28, dark: 0.0,
-    bump: 1.65, coursing: 0.0, seamDark: 0.0, seamW: 0.01, mode: 'plaster',
+    base: 0xd4c3a7, vein: 0xa69175, rough: 0.86, weather: 0.44, ochre: 0.24, dark: 0.0,
+    bump: 1.55, coursing: 0.0, seamDark: 0.0, seamW: 0.01, mode: 'plaster',
   },
   spallingPlaster: {
-    base: 0xd2c2a8, vein: 0x8e795e, rough: 0.86, weather: 0.72, ochre: 0.32, dark: 0.0,
-    bump: 1.85, coursing: 0.0, seamDark: 0.0, seamW: 0.01, mode: 'spalling',
+    base: 0xd8cab2, vein: 0x947e63, rough: 0.86, weather: 0.66, ochre: 0.28, dark: 0.0,
+    bump: 1.75, coursing: 0.0, seamDark: 0.0, seamW: 0.01, mode: 'spalling',
   },
   plasterBrick: {
-    base: 0xd4c4aa, vein: 0x8d6146, rough: 0.84, weather: 0.74, ochre: 0.32, dark: 0.0,
-    bump: 1.92, coursing: 0.0, seamDark: 0.0, seamW: 0.01, mode: 'plasterBrick',
+    base: 0xdacbb2, vein: 0x916347, rough: 0.84, weather: 0.68, ochre: 0.28, dark: 0.0,
+    bump: 1.82, coursing: 0.0, seamDark: 0.0, seamW: 0.01, mode: 'plasterBrick',
+  },
+  terracottaFloor: {
+    base: 0xb26444, vein: 0x763e28, rough: 0.62, weather: 0.36, ochre: 0.18, dark: 0.0,
+    bump: 1.45, coursing: 0.0, seamDark: 0.0, seamW: 0.01, mode: 'terracottaFloor',
   },
   flagstone: {
     base: 0xb4a48c, vein: 0x726552, rough: 0.70, weather: 0.62, ochre: 0.26, dark: 0.0,
@@ -129,6 +245,14 @@ const readSafeAux = Fn((_, builder) => {
     return attribute('aux', 'vec4');
   }
   return vec4(0.0);
+});
+
+/** Safely read optional `color` vec3 vertex-color attribute (multiplied when `o.vertexColors` is enabled). */
+const readSafeVertexColor = Fn((_, builder) => {
+  if (builder.hasGeometryAttribute('color')) {
+    return attribute('color', 'vec3');
+  }
+  return vec3(1.0);
 });
 
 /** Deterministic 2D hash in [0, 1] for per-block / per-tile tonal variation. */
@@ -245,24 +369,149 @@ function applyRealTimeWeathering({
   groundStrength = 0.42,
   chipStrength = 0.24,
   cloudStrength = 1.0,
+  boxEdgeAmt = 1.0,
+  boxBevelRadius = 0.048,
+  boxBevelStrength = 0.44,
+  boxRimStrength = 0.22,
+  boxChipStrength = 0.42,
+  boxGrimeStrength = 0.42,
 }) {
-  // 1. Real-time curvature / edge detection from world normal screen derivatives
+  // 1. World-space box-edge proximity (exact metric distance to BoxGeometry face edges via UV Jacobian)
+  //    + screen-space curvature fallback (`dFdx`/`dFdy` on `normalWorld`):
+  //    Drives true physically-shaded rounded chamfer highlights, localized corner/arris micro-chipping,
+  //    and earthy grime in re-entrant base/undercut corners across ALL stone, marble, plaster & timber boxes!
   const dNLen = dFdx(nW).length().add(dFdy(nW).length());
-  const curvEdge = smoothstep(float(0.055), float(0.40), dNLen).mul(fHi);
-  const realEdge = clamp(max(edge, curvEdge), 0.0, 1.0);
+  const curvEdge = smoothstep(float(0.14), float(0.58), dNLen).mul(fHi);
 
-  // Sun-bleached worn ivory edge highlight (+10-16% warm ivory) + lower roughness (-0.12) + grazing catch-light
-  const edgeBleach = col.mul(vec3(1.14, 1.12, 1.08)).add(vec3(0.014, 0.012, 0.009));
-  let outCol = mix(col, edgeBleach, realEdge.mul(float(edgeStrength)));
-  let outRough = clamp(roughNode.sub(realEdge.mul(0.12)), 0.16, 0.98);
-  const outGrazing = clamp(grazingStrength.add(realEdge.mul(0.24).mul(fHi)), 0.0, 0.90);
+  const uvNode = uv();
+  const uBox = uvNode.x;
+  const vBox = uvNode.y;
+  const dPdx = dFdx(wp);
+  const dPdy = dFdy(wp);
+  const dUdx = dFdx(uBox);
+  const dUdy = dFdy(uBox);
+  const dVdx = dFdx(vBox);
+  const dVdy = dFdy(vBox);
+  const uvDet = dUdx.mul(dVdy).sub(dUdy.mul(dVdx));
+  const absUvDet = abs(uvDet);
+  const safeUvDet = select(uvDet.greaterThanEqual(0.0), max(absUvDet, float(1e-7)), min(uvDet, float(-1e-7)));
+  const dPdu = dPdx.mul(dVdy).sub(dPdy.mul(dVdx)).div(safeUvDet);
+  const dPdv = dPdy.mul(dUdx).sub(dPdx.mul(dUdy)).div(safeUvDet);
+  const lenU = dPdu.length();
+  const lenV = dPdv.length();
 
-  // Fine micro-chipped normal breakup along edges & corners (zero Simplex ALU!)
+  // Strictly gate to flat planar [0,1] BoxGeometry faces (`0.06m..40m`) so curved columns/statues & tiled roads stay clean!
+  const isUnitUv = step(float(-0.002), uBox).mul(step(uBox, float(1.002)))
+    .mul(step(float(-0.002), vBox)).mul(step(vBox, float(1.002)));
+  const isFlatFace = float(1.0).sub(smoothstep(float(0.03), float(0.12), dNLen));
+  const detValid = smoothstep(float(1e-6), float(1.2e-5), absUvDet);
+  const faceValid = isUnitUv.mul(isFlatFace).mul(detValid).mul(float(boxEdgeAmt)).mul(fMid);
+  const validU = faceValid
+    .mul(smoothstep(float(0.05), float(0.11), lenU))
+    .mul(float(1.0).sub(smoothstep(float(30.0), float(46.0), lenU)));
+  const validV = faceValid
+    .mul(smoothstep(float(0.05), float(0.11), lenV))
+    .mul(float(1.0).sub(smoothstep(float(30.0), float(46.0), lenV)));
+
+  const uClamped = clamp(uBox, 0.0, 1.0);
+  const vClamped = clamp(vBox, 0.0, 1.0);
+  const distU = min(uClamped, float(1.0).sub(uClamped)).mul(lenU);
+  const distV = min(vClamped, float(1.0).sub(vClamped)).mul(lenV);
+
+  // Organic multi-frequency wobble breaks every CAD straight bevel into hand-worked weathered stone/plaster
+  const edgeWobble = fastWave3D(wp.mul(4.6).add(vec3(1.7, 3.1, 2.3))).mul(0.56)
+    .add(fastWave3D(wp.mul(13.2).add(vec3(6.2, 0.9, 4.7))).mul(0.44));
+  const bevelRad = float(boxBevelRadius);
+  const radU = min(bevelRad, lenU.mul(0.22)).mul(float(0.64).add(edgeWobble.mul(0.72)));
+  const radV = min(bevelRad, lenV.mul(0.22)).mul(float(0.64).add(edgeWobble.mul(0.72)));
+  const edgeU = float(1.0).sub(smoothstep(float(0.0), max(radU, float(0.008)), distU)).mul(validU);
+  const edgeV = float(1.0).sub(smoothstep(float(0.0), max(radV, float(0.008)), distV)).mul(validV);
+
+  // World-space unit tangents toward the nearest box edge (`±tanU`, `±tanV`)
+  const tanU = dPdu.div(max(lenU, float(1e-4)));
+  const tanV = dPdv.div(max(lenV, float(1e-4)));
+  const dirU = select(uBox.lessThan(0.5), float(-1.0), float(1.0));
+  const dirV = select(vBox.lessThan(0.5), float(-1.0), float(1.0));
+
+  // Identify true vertical bottom-junction edge (`vBot -> 0`) vs upper lip edge (`vTop -> 0`) for re-entrant grime!
+  const vIsVertical = smoothstep(float(0.52), float(0.82), abs(tanV.y)).mul(vertMask).mul(validV);
+  const vBotFrac = select(tanV.y.greaterThan(0.0), vClamped, float(1.0).sub(vClamped));
+  const vTopFrac = float(1.0).sub(vBotFrac);
+  const distBot = vBotFrac.mul(lenV);
+  const distTop = vTopFrac.mul(lenV);
+  const botGrimeSpan = min(float(0.22), lenV.mul(0.32)).mul(float(0.60).add(edgeWobble.mul(0.80)));
+  const topGrimeSpan = min(float(0.16), lenV.mul(0.24)).mul(float(0.62).add(nMid.mul(0.76)));
+  const botJunction = float(1.0).sub(smoothstep(float(0.0), max(botGrimeSpan, float(0.02)), distBot)).mul(vIsVertical);
+  const topJunction = float(1.0).sub(smoothstep(float(0.0), max(topGrimeSpan, float(0.02)), distTop)).mul(vIsVertical);
+  // Suppress bright rounded-edge highlight right at the dirty bottom floor-junction crease!
+  const edgeVExposed = edgeV.mul(float(1.0).sub(botJunction.mul(0.88)));
+  const boxEdge = clamp(max(edgeU, edgeVExposed), 0.0, 1.0);
+  const boxCorner = clamp(edgeU.mul(edgeVExposed).mul(1.65), 0.0, 1.0);
+  const realEdge = clamp(max(max(edge, curvEdge), boxEdge), 0.0, 1.0);
+
+  // Physically-shaded rounded chamfer normal roll along exposed box edges + sporadic localized stone/plaster chips!
+  const indoorCalm = float(1.0).sub(INTERIOR_GI_UNIFORMS.roofEnclosed.mul(0.78));
+  const bevelProfileU = edgeU.mul(edgeU);
+  const bevelProfileV = edgeVExposed.mul(edgeVExposed);
+  const bevelNormal = tanU.mul(dirU.mul(bevelProfileU)).add(tanV.mul(dirV.mul(bevelProfileV)))
+    .mul(float(boxBevelStrength))
+    .mul(float(0.72).add(edgeWobble.mul(0.56)))
+    .mul(indoorCalm);
+
+  // Localized sporadic edge/corner chipping (concentrated at corners + intermittent notches, NEVER uniform!)
+  const chipNotch = clamp(
+    boxEdge.mul(smoothstep(float(0.54), float(0.84), edgeWobble)).add(boxCorner.mul(0.65)),
+    0.0,
+    1.0
+  ).mul(float(boxChipStrength)).mul(fHi);
+
+  // Subtle worn rounded-arris highlight & rim glint (exposed box edges catch sunlight & wear paler/smoother;
+  // fine marble recessed ashlar joints remain untouched because `boxEdge` targets true BoxGeometry outer arrises!)
+  const edgeGate = float(edgeStrength > 0.001 ? 1.0 : 0.0);
+  const arrisWear = clamp(
+    realEdge.mul(float(edgeStrength)).add(boxEdge.mul(float(boxRimStrength)).mul(float(1.0).sub(chipNotch.mul(0.65)))),
+    0.0,
+    0.72
+  ).mul(indoorCalm);
+  const edgeBleach = col.mul(vec3(1.11, 1.09, 1.04));
+  let outCol = mix(col, edgeBleach, arrisWear);
+  // Subtle recessed micro-shadow & exposed raw aggregate inside chipped stone/plaster notches
+  outCol = mix(outCol, outCol.mul(vec3(0.78, 0.74, 0.68)), chipNotch.mul(0.52));
+  let outRough = clamp(
+    roughNode
+      .sub(realEdge.mul(0.07).mul(indoorCalm).mul(edgeGate))
+      .sub(boxEdge.mul(0.11).mul(float(boxRimStrength > 0.001 ? 1.0 : 0.0)).mul(indoorCalm))
+      .add(chipNotch.mul(0.18)),
+    0.16,
+    0.98
+  );
+  const outGrazing = clamp(
+    grazingStrength
+      .add(realEdge.mul(0.12).mul(fHi).mul(indoorCalm).mul(edgeGate))
+      .add(boxEdge.mul(0.20).mul(float(boxRimStrength > 0.001 ? 1.0 : 0.0)).mul(fHi).mul(indoorCalm)),
+    0.0,
+    0.85
+  );
+
+  // Re-entrant junction grime (dirty floor-base crease, cornice undercut shadow, concave aux cavities!)
+  const reEntrantGrime = clamp(
+    botJunction.mul(0.76).add(topJunction.mul(0.44)).add(cavEff.mul(0.45)),
+    0.0,
+    1.0
+  ).mul(float(boxGrimeStrength)).mul(float(0.65).add(edgeWobble.mul(0.50)));
+  outCol = mix(outCol, outCol.mul(vec3(0.56, 0.51, 0.43)), clamp(reEntrantGrime.mul(0.54), 0.0, 0.48));
+  outRough = clamp(outRough.add(reEntrantGrime.mul(0.18)), 0.16, 0.98);
+
+  // Fine micro-chipped normal breakup along edges & corners + rounded bevel normal roll
   const chipA = fastWave3D(wp.mul(11.5)).sub(0.5).mul(2.0);
   const chipB = fastWave3D(wp.mul(21.0).add(vec3(5.3, 11.7, 3.1))).sub(0.5).mul(2.0);
   const chipVec = vec3(chipA, chipB.mul(0.85), chipA.sub(chipB).mul(0.75));
-  const chipDelta = chipVec.mul(realEdge.mul(float(chipStrength)).add(float(chipStrength * 0.12))).mul(fHi);
-  const outNormalDelta = normalDeltaW.add(chipDelta);
+  const chipDelta = chipVec.mul(
+    realEdge.mul(float(chipStrength))
+      .add(chipNotch.mul(0.48))
+      .add(float(chipStrength * 0.12))
+  ).mul(fHi).mul(indoorCalm);
+  const outNormalDelta = normalDeltaW.add(bevelNormal).add(chipDelta);
 
   // 2. Anisotropic vertical weathering / rain-drip streaks under eaves, cornices, sills & wall tops (unmistakable at 1:1, zero Simplex!)
   const dripBroad = fastWave3D(vec3(wp.x.mul(0.75), wp.y.mul(0.05), wp.z.mul(0.75))).mul(0.55).add(nMacro.mul(0.45));
@@ -297,7 +546,11 @@ function applyRealTimeWeathering({
   outCol = mix(outCol, color(0xbca37b), clamp(baseDustAmt.mul(0.58), 0.0, 0.46));
   outCol = mix(outCol, color(0x3a4424), clamp(baseLichenAmt.mul(0.64), 0.0, 0.48));
   outRough = clamp(outRough.add(baseDustAmt.mul(0.18)), 0.16, 0.98);
-  const outAo = clamp(aoFactor.mul(float(1.0).sub(groundContact.mul(float(groundStrength * 0.62)).add(cavEff.mul(0.12)))), 0.12, 1.0);
+  const outAo = clamp(
+    aoFactor.mul(float(1.0).sub(groundContact.mul(float(groundStrength * 0.62)).add(cavEff.mul(0.12)).add(reEntrantGrime.mul(0.24)))),
+    0.12,
+    1.0
+  );
 
   return {
     col: outCol,
@@ -365,9 +618,9 @@ export function marbleMaterial(o = {}) {
     .mul(step(float(-0.08), positionLocal.y))
     .mul(vertMask);
 
-  // Fast 2-tap world-space macro weathering (2 single-octave noises total instead of 5+ octaves -> +15 FPS on V2/V7!)
+  // Lean 1-Simplex + zero-Simplex mid-wave weathering (cuts 3D Simplex ALU by 50% across every pixel!)
   const nMacro = mx_noise_float(wp.mul(0.075)).mul(0.5).add(0.5);
-  const nMid = mx_noise_float(wp.mul(0.30).add(vec3(7.3, 2.1, 11.7))).mul(0.5).add(0.5);
+  const nMid = fastWave3D(wp.mul(0.36).add(vec3(7.3, 2.1, 11.7))).mul(0.65).add(nMacro.mul(0.35));
 
   const baseCol = color(tintHex ?? v.base);
   const ochreTint = color(0xbc9159);
@@ -389,7 +642,9 @@ export function marbleMaterial(o = {}) {
   // =========================================================================
   if (v.mode === 'terracotta') {
     const roofPbr = getPbrSet('clay_roof_tiles_03');
-    const isRoof = smoothstep(float(0.22), float(0.48), nW.y);
+    const indoors = INTERIOR_GI_UNIFORMS.roofEnclosed;
+    const outdoorMask = float(1.0).sub(indoors);
+    const isRoof = smoothstep(float(0.22), float(0.48), nW.y).mul(outdoorMask);
     const horizLen = vec2(nW.x, nW.z).length();
     const slopeDirX = select(horizLen.greaterThan(0.04), nW.x.div(max(horizLen, float(0.04))), float(1.0));
     const slopeDirZ = select(horizLen.greaterThan(0.04), nW.z.div(max(horizLen, float(0.04))), float(0.0));
@@ -421,66 +676,117 @@ export function marbleMaterial(o = {}) {
     const hTileB = hash21(tileCell.x.add(23.7), tileCell.y.add(51.3));
     const hTileC = hash21(tileCell.x.add(71.1), tileCell.y.add(13.9));
 
-    // Earthy weathered Attic clay-sienna terracotta (#a25c3e–#b87352) with organic patina & soft moss troughs
-    const colBurnt = color(0xa25c3e);     // Earthy weathered Attic clay-sienna
-    const colOchre = color(0xb87352);     // Sun-baked warm clay terracotta
-    const colRose = color(0xac6648);      // Classic weathered terracotta tile
-    const colChar = color(0x7c452d);      // Kiln-fired deeper clay-umber
-    const colLichen = color(0x526134);    // Soft olive-moss in shadowed tile valleys
-    const colEfflor = color(0xdcc7ab);    // Subtle warm mineral dust crust
+    // Per-house deterministic roof hash (`14m` cells so NO two roofs match in clay hue, age, or soot!)
+    const rHouseX = floor(wp.x.div(14.0));
+    const rHouseZ = floor(wp.z.div(14.0));
+    const rHouseA = hash21(rHouseX, rHouseZ);
+    const rHouseB = hash21(rHouseX.add(31.7), rHouseZ.add(17.3));
+    const rHouseC = hash21(rHouseX.add(67.1), rHouseZ.add(43.9));
+    const houseRoofHue = mix(vec3(0.92, 0.96, 1.04), vec3(1.08, 0.99, 0.90), rHouseA)
+      .mul(float(0.84).add(rHouseB.mul(0.30)));
+    const roofAge = float(0.45).add(rHouseC.mul(0.85));
 
-    let tileTone = mix(colBurnt, colOchre, smoothstep(0.14, 0.56, hTileA));
-    tileTone = mix(tileTone, colRose, smoothstep(0.54, 0.85, hTileA).mul(0.80));
-    tileTone = mix(tileTone, colChar, smoothstep(0.78, 0.96, hTileB).mul(0.52));
+    // Desaturated (~18% lower saturation!) sun-aged earthy Attic clay-terracotta palette (kills flat neon orange in 07/12!)
+    const colBurnt = color(0x8c614c);     // Weathered dusty Attic sienna
+    const colOchre = color(0xa0785f);     // Sun-baked dusty ochre-clay
+    const colRose = color(0x946a56);      // Aged muted rose-terracotta
+    const colChar = color(0x634636);      // Kiln-fired dark umber-clay
+    const colLichen = color(0x5b6442);    // Faint pale olive-grey roof lichen
+    const colEfflor = color(0xc9b9a0);    // Subtle dusty limestone crust
+
+    // Per-tile ±10% value & hue jitter across every individual pan/cover tile!
+    let tileTone = mix(colBurnt, colOchre, smoothstep(0.12, 0.56, hTileA));
+    tileTone = mix(tileTone, colRose, smoothstep(0.54, 0.86, hTileA).mul(0.82));
+    tileTone = mix(tileTone, colChar, smoothstep(0.76, 0.96, hTileB).mul(0.58));
+    const tileHueVar = mix(vec3(0.94, 0.98, 1.03), vec3(1.06, 0.99, 0.93), hTileC);
+    tileTone = tileTone.mul(tileHueVar).mul(float(0.82).add(hTileB.mul(0.36)));
 
     // Normalize photographic clay_roof_tiles_03 around measured linear mean (0.275, 0.094, 0.040)
     const photoLuma = rawDiff.r.mul(0.32).add(rawDiff.g.mul(0.52)).add(rawDiff.b.mul(0.16));
     const rawContrast = pow(clamp(photoLuma.div(float(0.142)), 0.42, 1.58), float(0.82));
     const photoContrast = mix(float(1.0), rawContrast, float(0.54));
-    const photoTint = mix(vec3(0.62, 0.36, 0.23), max(rawDiff, vec3(0.004)), float(0.58));
+    const photoTint = mix(vec3(0.52, 0.37, 0.28), max(rawDiff, vec3(0.004)), float(0.48));
 
-    // Softened analytical overlap & barrel-trough shadow
-    const rowOverlap = float(1.0).sub(smoothstep(float(0.0), float(0.14), tileFracV)).mul(isRoof);
-    const colTrough = float(1.0).sub(smoothstep(float(0.0), float(0.12), min(tileFracU, float(1.0).sub(tileFracU)))).mul(isRoof);
-    const troughShadow = clamp(max(rowOverlap.mul(0.55), colTrough.mul(0.42)).mul(fMid), 0.0, 1.0);
-    const combinedAo = clamp(pbrAo.mul(float(1.0).sub(troughShadow.mul(0.30))), 0.32, 1.0);
+    // Distance-stable corrugated barrel-tile rib & course-step overlap shading (R42 deepened for `07` Odeion & `12`!)
+    const roofDistFade = float(1.0).sub(smoothstep(float(180.0), float(460.0), dist));
+    const rowOverlap = float(1.0).sub(smoothstep(float(0.0), float(0.20), tileFracV)).mul(isRoof);
+    const colTrough = float(1.0).sub(smoothstep(float(0.0), float(0.20), min(tileFracU, float(1.0).sub(tileFracU)))).mul(isRoof);
+    const barrelRibWave = cos(tileFracU.mul(6.28318)).mul(0.5).add(0.5);
+    const troughShadow = clamp(max(rowOverlap.mul(0.84), colTrough.mul(0.74)).mul(roofDistFade), 0.0, 1.0);
+    const combinedAo = clamp(pbrAo.mul(float(1.0).sub(troughShadow.mul(0.56))), 0.22, 1.0);
 
-    // Smooth organic Mediterranean weathering patina (NO pale beige cardboard bleaching!)
+    // Smooth organic Mediterranean weathering patina + darker ridge/chimney soot patches + faint roof lichen!
     const roofCloudA = nMacro.mul(0.52).add(fastWave3D(wp.mul(0.15).add(vec3(4.1, 0.8, 8.9))).mul(0.48));
     const roofCloudB = nMid.mul(0.48).add(fastWave3D(wp.mul(0.32).add(vec3(13.7, 2.3, 5.1))).mul(0.52));
     const slopeStreak = fastWave3D(vec3(uTile.mul(0.75), vTile.mul(0.10), wp.y.mul(0.15)));
-    col = mix(photoTint, tileTone.mul(photoContrast), float(0.84));
+    col = mix(photoTint, tileTone.mul(photoContrast), float(0.86));
     if (tintHex != null && tintHex !== v.base) {
-      col = mix(col, baseCol.mul(photoContrast), float(0.34));
+      col = mix(col, baseCol.mul(photoContrast), float(0.26));
     }
-    const replTile = smoothstep(float(0.82), float(0.95), hTileC);
-    const patinaVal = mix(float(0.84), float(1.12), smoothstep(float(0.28), float(0.72), roofCloudA.mul(0.65).add(roofCloudB.mul(0.35))));
-    col = col.mul(patinaVal).mul(float(0.90).add(hTileB.mul(0.18)));
-    col = mix(col, color(0x7e462e), replTile.mul(0.42));
-    col = mix(col, color(0xc2815d), smoothstep(0.50, 0.78, roofCloudA).mul(0.18));
-    col = mix(col, color(0x5c3c28), smoothstep(0.50, 0.78, float(1.0).sub(roofCloudA).mul(0.60).add(slopeStreak.mul(0.40))).mul(0.34));
-    // Grounded barrel-trough AO (0.52 - 1.08)
-    col = col.mul(mix(float(0.52), float(1.08), combinedAo));
-    // Soft olive-moss troughs & subtle warm dust on aged terracotta roofs
+    col = col.mul(mix(vec3(1.0), houseRoofHue, outdoorMask));
+    const replTile = smoothstep(float(0.76), float(0.94), hTileC);
+    const paleTile = smoothstep(float(0.78), float(0.95), hTileA).mul(float(1.0).sub(replTile));
+    const patinaVal = mix(float(0.76), float(1.14), smoothstep(float(0.24), float(0.76), roofCloudA.mul(0.65).add(roofCloudB.mul(0.35))));
+    col = col.mul(patinaVal);
+    col = mix(col, color(0x633f2e), replTile.mul(0.52));
+    col = mix(col, color(0xb89674), paleTile.mul(0.38));
+    col = mix(col, color(0xa87d61), smoothstep(0.50, 0.78, roofCloudA).mul(0.16));
+    // Darker weathered/sooty patches near roof ridges & chimneys (kills flat uniform orange in 07 Odeion & 12!)
+    const ridgeSoot = smoothstep(0.46, 0.82, float(1.0).sub(roofCloudA).mul(0.55).add(slopeStreak.mul(0.45)))
+      .mul(smoothstep(0.32, 0.76, roofCloudB.mul(0.6).add(rHouseC.mul(0.4))))
+      .mul(roofAge)
+      .mul(outdoorMask);
+    col = mix(col, color(0x3a2e26), clamp(ridgeSoot.mul(0.60), 0.0, 0.56));
+    // Grounded barrel-trough & course-overlap shading (crisp individual tile courses & pan channels in `07` Odeion!)
+    col = col.mul(mix(float(0.40), float(1.10), combinedAo)).mul(float(0.78).add(barrelRibWave.mul(0.32).mul(isRoof).mul(roofDistFade)));
+    // Faint pale olive-grey lichen on older weathered roofs + subtle dusty crust
     const valleyLichen = clamp(
-      float(1.0).sub(combinedAo).mul(1.25).mul(smoothstep(0.36, 0.74, roofCloudB.mul(0.55).add(hTileC.mul(0.45)))),
+      float(1.0).sub(combinedAo).mul(1.25).mul(smoothstep(0.34, 0.74, roofCloudB.mul(0.55).add(hTileC.mul(0.45)))).mul(roofAge),
       0.0,
-      0.38
+      0.42
     );
     const efflorescence = smoothstep(0.56, 0.82, roofCloudA.mul(0.55).add(hTileA.mul(0.45)))
       .mul(upMask)
       .mul(combinedAo)
-      .mul(0.10);
-    const troughDust = upMask.mul(troughShadow).mul(smoothstep(0.42, 0.78, roofCloudB)).mul(0.16);
-    col = mix(col, mix(colLichen, sageLichenCol, smoothstep(0.38, 0.74, roofCloudA).mul(0.45)), valleyLichen);
+      .mul(0.08)
+      .mul(outdoorMask);
+    const troughDust = upMask.mul(troughShadow).mul(smoothstep(0.42, 0.78, roofCloudB)).mul(0.16).mul(outdoorMask);
+    col = mix(col, mix(colLichen, sageLichenCol, smoothstep(0.38, 0.74, roofCloudA).mul(0.50)), valleyLichen.mul(outdoorMask));
     col = mix(col, colEfflor, efflorescence);
     col = mix(col, dustCol, troughDust);
+    // Final ~18% outdoor terracotta saturation trim so roofs sit naturally in Mediterranean sunlight (never neon orange!)
+    const roofLumaOut = dot(col, vec3(0.299, 0.587, 0.114));
+    col = mix(col, vec3(roofLumaOut), float(0.18).mul(outdoorMask));
+    // Inside roofed interiors (`04`/`05`/`06`), terracotta pithoi & jars render as tactile unglazed Attic fired clay:
+    // desaturated earthen clay palette, low-contrast grog grain + potter's wheel rills, darker hand/oil wear at
+    // rolled rims, ribs, handles & floor base, and soft matte settling dust on upward-facing shoulders (ZERO frost!).
+    const clayMid = mix(baseCol, color(0x9a6346), float(0.36));
+    const clayDark = clayMid.mul(vec3(0.68, 0.60, 0.53));
+    const clayWarm = clayMid.mul(vec3(1.12, 1.03, 0.92));
+    const kilnDrift = smoothstep(0.18, 0.82, roofCloudA.mul(0.58).add(roofCloudB.mul(0.42)));
+    const clayGrog = clamp(photoLuma.div(float(0.142)), 0.72, 1.24);
+    const wheelRill = fastWave3D(vec3(wp.x.mul(2.8), wp.y.mul(26.0), wp.z.mul(2.8)));
+    let indoorPotCol = mix(clayDark, clayWarm, kilnDrift)
+      .mul(mix(float(1.0), clayGrog, float(0.58)))
+      .mul(float(0.95).add(wheelRill.mul(0.10)))
+      .mul(mix(float(0.72), float(1.04), pbrAo));
+    // Darker handled/oiled wear concentrated on high-curvature rolled rims, ribs & curved handles + damp base grime
+    const potCurv = smoothstep(float(0.12), float(0.56), dFdx(nW).length().add(dFdy(nW).length()));
+    const rimWear = clamp(potCurv.mul(float(0.68).add(roofCloudB.mul(0.32))), 0.0, 1.0);
+    const baseGrime = float(1.0).sub(smoothstep(float(0.0), float(0.38), max(positionWorld.y.sub(INTERIOR_GI_UNIFORMS.roomCenter.y), float(0.0))));
+    indoorPotCol = mix(indoorPotCol, indoorPotCol.mul(vec3(0.54, 0.46, 0.40)), rimWear.mul(0.56));
+    indoorPotCol = mix(indoorPotCol, indoorPotCol.mul(vec3(0.66, 0.60, 0.54)), baseGrime.mul(0.52));
+    // Soft matte settling ochre-grey dust on upward-facing pithos shoulders (strictly matte, zero white frost!)
+    const shoulderDust = smoothstep(float(0.24), float(0.76), nW.y)
+      .mul(smoothstep(float(0.22), float(0.78), roofCloudA.mul(0.52).add(roofCloudB.mul(0.48))));
+    indoorPotCol = mix(indoorPotCol, color(0x9c8e7a).mul(mix(float(1.0), clayGrog, float(0.35))), shoulderDust.mul(0.42));
+    col = mix(col, indoorPotCol, indoors);
     col = col.mul(float(1.0).sub(cav.mul(0.46)));
 
-    // Rain-washed terracotta barrel ridges catch vivid warm golden grazing specular (roughness 0.24-0.36)
-    // while shadowed troughs & lichen valleys stay dead-matte (0.92-0.98)
-    const barrelRidge = smoothstep(0.16, 0.76, sin(tileFracU.mul(3.14159265))).mul(isRoof).mul(combinedAo);
-    roughNode = clamp(
+    // Rain-washed outdoor terracotta barrel ridges catch golden grazing specular (0.24-0.36), while
+    // indoor unglazed Attic terracotta pithoi & jars (`roofEnclosed = 1`) stay velvety matte fired clay (0.82-0.97, ZERO white frost!)
+    const barrelRidge = smoothstep(0.16, 0.76, sin(tileFracU.mul(3.14159265))).mul(isRoof).mul(combinedAo).mul(outdoorMask);
+    const outdoorRough = clamp(
       mix(float(0.38), float(0.84), pbrRough)
         .sub(barrelRidge.mul(0.28))
         .add(hTileB.sub(0.5).mul(0.14))
@@ -489,151 +795,661 @@ export function marbleMaterial(o = {}) {
       0.24,
       0.98
     );
+    const indoorClayRough = clamp(pbrRough.mul(0.14).add(0.82).add(shoulderDust.mul(0.10)), 0.82, 0.97);
+    roughNode = mix(outdoorRough, indoorClayRough, indoors);
     grazingStrength = barrelRidge.mul(0.62).mul(fMid);
     aoFactor = clamp(aoFactor.mul(mix(float(0.32), float(1.0), combinedAo)), 0.20, 1.0);
 
-    // Razor-sharp tangent-space normal relief (1.85 strength) + subtle barrel-ridge curvature
+    // Distance-stable corrugated barrel-tile & course-step normal relief outdoors (deepened R42 for `07` Odeion roof!)
     const tanU = vec3(slopeDirZ.negate(), float(0.0), slopeDirX);
     const tanV = normalize(vec3(slopeDirX.mul(nW.y.negate()), horizLen, slopeDirZ.mul(nW.y.negate())));
-    const barrelArch = sin(tileFracU.mul(6.283185)).mul(0.24).mul(isRoof);
-    const roofDelta = tanU.mul(roofTn.x.mul(v.bump).add(barrelArch))
-      .add(tanV.mul(roofTn.y.mul(v.bump).sub(rowOverlap.mul(0.35))));
-    normalDeltaW = mix(tri.normalDelta, roofDelta, isRoof).mul(fMid);
+    const barrelArch = sin(tileFracU.mul(6.283185)).mul(0.78).mul(isRoof);
+    const roofDelta = tanU.mul(roofTn.x.mul(v.bump * 1.15).add(barrelArch))
+      .add(tanV.mul(roofTn.y.mul(v.bump * 1.15).sub(rowOverlap.mul(0.82))));
+    const indoorClayDelta = tri.normalDelta.mul(0.42).add(vec3(float(0.0), wheelRill.sub(0.5).mul(0.16), float(0.0)));
+    normalDeltaW = mix(mix(tri.normalDelta.mul(fMid), roofDelta.mul(roofDistFade), isRoof), indoorClayDelta.mul(fMid), indoors);
   }
 
   // =========================================================================
   // MODE 2: PHOTOGRAPHIC 2K WEATHERED CLASSICAL TIMBER (`rough_wood`)
+  // Per-plank world-space grain shift, weathered silver-grey sun-bleached seat tops vs
+  // dark oiled cedar undersides, knots/splits & broad organic wear clouds (ZERO repeated brown stripes!)
   // =========================================================================
   else if (v.mode === 'timber') {
     const woodPbr = getPbrSet('rough_wood');
-    const tri = sampleTriplanarPbr(woodPbr, wp, nW, 0.48, v.bump);
-    const woodMod = clamp(tri.diff.div(vec3(0.155, 0.129, 0.10)), 0.32, 1.90);
-    col = baseCol.mul(woodMod).mul(float(0.86).add(nMacro.mul(0.24)));
-    col = mix(col, color(0x88725a), upMask.mul(nMid).mul(0.32));
-    col = col.mul(float(1.0).sub(cav.mul(0.52)));
 
-    roughNode = clamp(mix(float(baseRough), tri.rough, float(0.78)), 0.45, 0.96);
-    aoFactor = clamp(aoFactor.mul(mix(float(0.52), float(1.0), tri.ao)), 0.30, 1.0);
+    // Per-plank deterministic ID & grain shift so adjacent Theatre ikria benches, beams & shutters NEVER repeat
+    const plankAxisA = select(abs(nW.y).greaterThan(0.5), floor(wp.z.mul(3.2).add(wp.x.mul(0.25))), floor(wp.y.mul(3.4).add(wp.z.mul(0.25))));
+    const plankAxisB = floor(wp.x.mul(0.55).add(wp.z.mul(0.45)).add(wp.y.mul(0.35)));
+    const pHashA = hash21(plankAxisA, plankAxisB);
+    const pHashB = hash21(plankAxisA.add(19.3), plankAxisB.add(41.7));
+    const pHashC = hash21(plankAxisA.add(53.1), plankAxisB.add(11.9));
+
+    const wpWood = wp.add(vec3(pHashA.mul(7.3), pHashB.mul(4.7), pHashC.mul(6.1)));
+    // Lean 3-fetch dominant planar sampler (3x faster than 9-fetch triplanar!)
+    const tri = sampleDominantPlanarPbr(woodPbr, wpWood, nW, 0.54, v.bump * 0.92);
+    // Luminance-centered wood grain contrast (measured rough_wood linear mean 0.1538, 0.1297, 0.1018)
+    const woodLum = dot(tri.diff, vec3(0.299, 0.587, 0.114));
+    const woodGrain = pow(clamp(woodLum.div(float(0.1337)), 0.36, 1.72), float(1.12));
+    const woodChroma = clamp(tri.diff.div(vec3(0.1538, 0.1297, 0.1018)), 0.48, 1.55);
+    const woodMod = mix(vec3(woodGrain), woodChroma, float(0.42));
+
+    // Sun-weathered pale cedar & silver-grey driftwood palette (lifted ~1.8x so 08 Theatre ikria NEVER read near-black!)
+    const midCedar = baseCol.mul(vec3(1.38, 1.32, 1.24));
+    const paleCedar = baseCol.mul(vec3(1.88, 1.78, 1.62));
+    let plankBase = mix(midCedar, paleCedar, smoothstep(0.14, 0.82, pHashA));
+    plankBase = plankBase.mul(float(0.88).add(pHashB.mul(0.26)));
+
+    const splitField = fastWave3D(vec3(wpWood.x.mul(1.8), wpWood.y.mul(8.5), wpWood.z.mul(1.8)));
+    const splitDark = float(1.0).sub(smoothstep(float(0.02), float(0.13), abs(splitField.sub(0.5)))).mul(smoothstep(0.38, 0.80, pHashC));
+    const wearCloud = smoothstep(0.22, 0.78, nMacro.mul(0.58).add(nMid.mul(0.42)));
+
+    col = plankBase.mul(woodMod).mul(float(0.92).add(wearCloud.mul(0.22)));
+    col = col.mul(float(1.0).sub(splitDark.mul(0.26)));
+
+    // Luminous sun-bleached silver-grey-brown weathered cedar on upward-facing seats/benches!
+    const topSeatMask = smoothstep(float(0.36), float(0.80), nW.y);
+    const underMask = smoothstep(float(0.35), float(0.82), nW.y.negate());
+    const silverBleach = mix(color(0xada494), color(0xc9c0b0), smoothstep(0.22, 0.78, nMid.mul(0.55).add(pHashC.mul(0.45))))
+      .mul(mix(vec3(1.0), vec3(woodGrain), float(0.58)));
+    const bleachAmt = topSeatMask.mul(float(0.48).add(wearCloud.mul(0.28)).add(pHashA.mul(0.18)));
+    col = mix(col, silverBleach, clamp(bleachAmt, 0.0, 0.76));
+    col = mix(col, dustCol.mul(mix(vec3(1.0), vec3(woodGrain), float(0.42))), topSeatMask.mul(smoothstep(0.44, 0.82, nMid)).mul(0.24));
+    col = col.mul(float(1.0).sub(underMask.mul(0.14)));
+    col = col.mul(mix(float(0.78), float(1.08), tri.ao));
+    col = col.mul(float(1.0).sub(cav.mul(0.38)));
+
+    // Foot/seat-worn smooth satin highlights along sunlit bench crowns vs rough split/bleached wood
+    const wornSeat = topSeatMask.mul(smoothstep(0.42, 0.78, tri.ao)).mul(wearCloud);
+    roughNode = clamp(
+      mix(float(baseRough), tri.rough, float(0.76))
+        .sub(wornSeat.mul(0.18))
+        .add(bleachAmt.mul(0.14))
+        .add(splitDark.mul(0.16)),
+      0.46,
+      0.97
+    );
+    grazingStrength = wornSeat.mul(0.16).mul(fHi);
+    aoFactor = clamp(aoFactor.mul(mix(float(0.50), float(1.0), tri.ao)).mul(float(1.0).sub(splitDark.mul(0.22))), 0.28, 1.0);
     normalDeltaW = tri.normalDelta.mul(fHi);
   }
 
   // =========================================================================
-  // MODE 3: PHOTOGRAPHIC 2K ACROPOLIS KARST CLIFFS (`marble_cliff_01` + `rock_boulder_dry`)
+  // MODE 3: CRAGGY ACROPOLIS LIMESTONE KARST (`rock_boulder_dry`, 07/08 — geometry frozen!)
+  // ZERO straight line/joint/bedding terms (no R15/R22 grid!). Fracture read comes purely from
+  // 2-octave `rock_boulder_dry` normal relief, broad low-freq organic 8–30m albedo blobs (±15%),
+  // soft vertical rainwater/varnish streaks, ochre/grey lichen blotches & deep recess AO!
   // =========================================================================
   else if (v.mode === 'karst') {
-    const cliffPbr = getPbrSet('marble_cliff_01');
-    const rockPbr = getPbrSet('rock_boulder_dry');
+    const cliffPbr = getPbrSet('rock_boulder_dry');
+    // 2-octave crisp rock normal (~4.1m + internal ~0.55m in sampleCliffTriplanarPbr) + pure horizontal side triplanar (0 vertical smear!)
+    const triA = sampleCliffTriplanarPbr(cliffPbr, wp, nW, 0.24, 1.72);
+    // Close-range sharp fractured limestone micro-detail (reuses same 3 bindings, fades beyond 220m)
+    const microFade = float(1.0).sub(smoothstep(float(55.0), float(240.0), dist));
+    const triMicro = sampleDominantPlanarPbr(cliffPbr, wp.add(vec3(11.3, 4.7, 19.1)), nW, 0.56, 0.92);
 
-    const triA = sampleCliffTriplanarPbr(cliffPbr, wp, nW, 0.13, v.bump);
-    const wpRot = vec3(wp.x.mul(0.8).sub(wp.z.mul(0.6)), wp.y.mul(1.08), wp.x.mul(0.6).add(wp.z.mul(0.8))).add(vec3(11.3, 4.7, 19.1));
-    const triB = sampleTriplanarPbr(rockPbr, wpRot, nW, 0.24, v.bump * 0.85);
-    const rockBlend = smoothstep(0.28, 0.70, nMacro);
+    // Smooth low-contrast albedo normalization (0.76..1.22) keeps paw-print lichen spots gone
+    // while 2-octave real rock scan normals carry authentic fractured karst relief!
+    const normRaw = clamp(triA.diff.div(vec3(0.4011, 0.3401, 0.2733)), 0.76, 1.22);
+    const microLum = clamp(dot(triMicro.diff, vec3(0.299, 0.587, 0.114)).div(float(0.352)), 0.78, 1.22);
+    const karstMod = mix(vec3(1.0), normRaw, float(0.66).add(fHi.mul(0.20))).mul(mix(float(1.0), microLum, microFade.mul(0.46)));
 
-    const pbrDiff = mix(triA.diff, triB.diff, rockBlend.mul(0.58));
-    const pbrRough = mix(triA.rough, triB.rough, rockBlend.mul(0.58));
-    const pbrAo = mix(triA.ao, triB.ao, rockBlend.mul(0.58));
+    const pbrRough = triA.rough;
+    const pbrAo = clamp(triA.ao.mul(mix(float(1.0), triMicro.ao, microFade.mul(0.38))), 0.52, 1.0);
 
-    // Authentic weathered grey-buff Acropolis karst limestone (never bright cream)
-    col = mix(pbrDiff.mul(0.76), baseCol.mul(clamp(pbrDiff.div(vec3(0.42, 0.30, 0.20)), 0.30, 1.72)), float(0.44));
-    col = mix(col, ochreTint.mul(0.85), nMid.mul(upMask.mul(0.50).add(0.25)).mul(v.ochre));
-    col = mix(col, color(0x3a4326), upMask.mul(smoothstep(0.56, 0.80, nMacro)).mul(0.34));
-    col = col.mul(float(1.0).sub(cav.mul(0.64)));
+    const limestoneSunlit = color(0xc8c2b7);
+    const limestoneMid = color(0x969086);
+    const limestoneDeep = color(0x69655d);
+    const limestoneOchreBed = color(0xb39a76);
+    const limestoneIronBed = color(0x987552);
+    const waterVarnish = color(0x4c4338);
+    const greyLichen = color(0x6b6f55);
 
-    roughNode = clamp(mix(float(baseRough), pbrRough, float(0.82)), 0.56, 0.98);
-    aoFactor = clamp(aoFactor.mul(mix(float(0.38), float(1.0), pbrAo)), 0.24, 1.0);
-    normalDeltaW = mix(triA.normalDelta, triB.normalDelta, rockBlend.mul(0.52)).mul(fMid);
+    // R37 upgraded 3-octave ridged/angular Simplex macro relief (pure non-periodic 3D Simplex — ZERO straight lines!):
+    // Kills smooth/pillowy look in `08` (`40–120m`) with sharp fractured karst facets, deep undercut ledge shadows
+    // & strong ochre/slate/iron-oxide geological breakup while staying distance-stable in `07`!
+    const cliffMacroFade = float(1.0).sub(smoothstep(float(650.0), float(1350.0), dist));
+    const cliffPbrFade = float(1.0).sub(smoothstep(float(280.0), float(580.0), dist));
+    const nearCliff08 = float(1.0).sub(smoothstep(float(95.0), float(210.0), dist)).mul(cliffMacroFade);
+    const macroRockH = (p) => {
+      const n1 = mx_noise_float(p.mul(vec3(0.068, 0.145, 0.068)).add(vec3(2.3, 1.1, 4.7)));
+      const n2 = mx_noise_float(p.mul(vec3(0.165, 0.310, 0.165)).add(vec3(9.1, 3.7, 6.2)));
+      const n3 = mx_noise_float(p.mul(vec3(0.360, 0.620, 0.360)).add(vec3(17.4, 8.3, 12.9)));
+      const r1 = float(1.0).sub(abs(n1));
+      const r2 = float(1.0).sub(abs(n2));
+      const r3 = float(1.0).sub(abs(n3));
+      const baseField = n1.mul(0.24).add(r1.mul(r1).mul(0.26)).add(r2.mul(0.24)).add(r3.mul(0.16).mul(float(0.35).add(nearCliff08.mul(0.65))));
+      return clamp(baseField.add(0.18), 0.0, 1.0);
+    };
+    const fdStep = mix(float(1.55), float(0.82), nearCliff08);
+    const mH0 = macroRockH(wp);
+    const mHx = macroRockH(wp.add(vec3(fdStep, float(0.0), float(0.0))));
+    const mHy = macroRockH(wp.add(vec3(float(0.0), fdStep, float(0.0))));
+    const mHz = macroRockH(wp.add(vec3(float(0.0), float(0.0), fdStep)));
+    const normGain08 = mix(float(2.45), float(4.15), nearCliff08);
+    const macroLumpNorm = vec3(mH0.sub(mHx), mH0.sub(mHy).mul(1.32), mH0.sub(mHz)).mul(normGain08).mul(cliffMacroFade);
+    const macroBoss = smoothstep(float(0.56), float(0.84), mH0);
+    const macroHollow = float(1.0).sub(smoothstep(float(0.20), float(0.52), mH0));
+    const ledgeOverhang = smoothstep(float(0.015), float(0.145), mHy.sub(mH0)).mul(cliffMacroFade);
+    const ledgeTopLip = smoothstep(float(0.015), float(0.135), mH0.sub(mHy)).mul(cliffMacroFade);
+    const cragCleft = pow(macroHollow, float(1.55)).mul(cliffMacroFade);
+
+    // R39 Acropolis Geology-Driven Colour Banding + Organic Horizontal Bedding Striations (material-only, ZERO straight CAD lines!):
+    // Real Acropolis geology: pale cream-grey Cretaceous limestone cap (`yGeo > 132m`) over warmer red-brown Athenian
+    // schist/marl lower formation (`yGeo < 130m`) + non-periodic undulating horizontal sedimentary strata in albedo & normal!
+    const strataWarp = mx_noise_float(wp.mul(vec3(0.032, 0.045, 0.032)).add(vec3(4.1, 1.3, 7.9))).mul(4.8)
+      .add(mx_noise_float(wp.mul(vec3(0.095, 0.11, 0.095)).add(vec3(11.3, 2.7, 3.5))).mul(1.6));
+    const yGeo = wp.y.add(strataWarp);
+    const capLimestoneMask = smoothstep(float(125.0), float(136.0), yGeo);
+    const unconformityBand = smoothstep(float(122.0), float(130.0), yGeo)
+      .mul(float(1.0).sub(smoothstep(float(130.0), float(137.0), yGeo)));
+
+    // Non-periodic horizontal bedding column (7:1 stretched 3D Simplex -> natural 1.5–4.5m undulating sedimentary beds!)
+    const bedAt = (yCoord) =>
+      mx_noise_float(vec3(wp.x.mul(0.018), yCoord.mul(0.42), wp.z.mul(0.018)).add(vec3(1.9, 3.3, 6.1))).mul(0.32)
+        .add(mx_noise_float(vec3(wp.x.mul(0.042), yCoord.mul(0.95), wp.z.mul(0.042)).add(vec3(8.4, 1.7, 2.3))).mul(0.18))
+        .add(0.5);
+    const bed0 = bedAt(yGeo);
+    const bedUp = bedAt(yGeo.add(0.42));
+    const bedSlopeY = bed0.sub(bedUp).mul(3.6).mul(vertMask).mul(cliffMacroFade);
+    const bedLightBand = smoothstep(float(0.56), float(0.84), bed0);
+    const bedDarkSeam = float(1.0).sub(smoothstep(float(0.18), float(0.44), bed0));
+
+    // Broad low-frequency non-periodic organic 8–30m limestone tonal blobs + craggy fractured boss/ledge/cleft breakup!
+    const blob30 = fastWave3D(wp.mul(0.065).add(vec3(4.1, 1.9, 8.7))).mul(0.55).add(nMacro.mul(0.45));
+    const blob12 = fastWave3D(wp.mul(0.16).add(vec3(13.7, 5.2, 3.1))).mul(0.50).add(nMid.mul(0.50));
+    const broadBlob = smoothstep(0.16, 0.84, blob30.mul(0.58).add(blob12.mul(0.42)));
+
+    // R41/R44 `[08/07]` Sub-Metre Angular Rock Fracture Network & Faceted Block Relief (pure 3D Simplex — ZERO straight lines!):
+    // Matches terrain cliff shader identically (`175..360m`) so Acropolis outcrops & shadow chutes stay richly fractured!
+    const fracFade08 = float(1.0).sub(smoothstep(float(175.0), float(360.0), dist)).mul(cliffMacroFade);
+    const fracWarp = vec3(
+      mx_noise_float(wp.mul(0.24).add(vec3(3.1, 7.4, 1.9))),
+      mx_noise_float(wp.mul(0.24).add(vec3(11.7, 2.3, 8.6))),
+      mx_noise_float(wp.mul(0.24).add(vec3(6.3, 14.1, 4.2)))
+    ).mul(1.35);
+    const wpFrac = wp.add(fracWarp);
+    const fracFieldA = mx_noise_float(wpFrac.mul(vec3(0.54, 0.36, 0.54)).add(vec3(2.9, 5.1, 13.7)));
+    const fracFieldB = mx_noise_float(wpFrac.mul(vec3(0.32, 0.96, 0.32)).add(vec3(19.3, 4.2, 7.8)));
+    const crackA = float(1.0).sub(smoothstep(float(0.018), float(0.125), abs(fracFieldA)));
+    const crackB = float(1.0).sub(smoothstep(float(0.022), float(0.145), abs(fracFieldB)));
+    const rockFracCrack = clamp(max(crackA, crackB.mul(0.58)), 0.0, 1.0).mul(fracFade08);
+    const fracFacetH = (p) => {
+      const f1 = float(1.0).sub(abs(mx_noise_float(p.mul(vec3(0.68, 1.15, 0.68)).add(vec3(5.3, 9.7, 2.1)))));
+      const f2 = float(1.0).sub(abs(mx_noise_float(p.mul(vec3(1.35, 2.10, 1.35)).add(vec3(14.1, 3.8, 11.4)))));
+      return f1.mul(f1).mul(0.62).add(f2.mul(0.38));
+    };
+    const fStep = float(0.28);
+    const fH0 = fracFacetH(wpFrac);
+    const fHx = fracFacetH(wpFrac.add(vec3(fStep, float(0.0), float(0.0))));
+    const fHy = fracFacetH(wpFrac.add(vec3(float(0.0), fStep, float(0.0))));
+    const fHz = fracFacetH(wpFrac.add(vec3(float(0.0), float(0.0), fStep)));
+    const karstFracNorm = vec3(fH0.sub(fHx), fH0.sub(fHy).mul(1.22), fH0.sub(fHz))
+      .mul(mix(float(2.4), float(3.8), float(1.0).sub(capLimestoneMask)))
+      .mul(fracFade08);
+    const facetCrest = smoothstep(float(0.46), float(0.82), fH0).mul(fracFade08);
+    const blockToneA = smoothstep(float(0.24), float(0.76), mx_noise_float(wpFrac.mul(vec3(0.42, 0.72, 0.42)).add(vec3(8.7, 1.5, 16.2))).mul(0.5).add(0.5));
+    const blockToneB = smoothstep(float(0.26), float(0.74), mx_noise_float(wpFrac.mul(vec3(0.78, 1.25, 0.78)).add(vec3(21.4, 6.9, 3.3))).mul(0.5).add(0.5));
+
+    // Upper Cream-Grey Acropolis Limestone Cap vs Lower Fractured Grey-Ochre-Schist Athenian Flysch/Marl palette!
+    let capStone = mix(color(0x888176), color(0xd8d0c0), smoothstep(0.18, 0.82, broadBlob.mul(0.55).add(bedLightBand.mul(0.30)).add(blockToneA.mul(0.15))));
+    capStone = mix(capStone, color(0xc2ad8a), smoothstep(0.42, 0.82, blob12).mul(0.40));
+    let lowerSchist = mix(color(0x69645a), color(0x9a7d5c), smoothstep(0.18, 0.82, blockToneA.mul(0.58).add(bedLightBand.mul(0.42))));
+    lowerSchist = mix(lowerSchist, color(0x8d6143), smoothstep(0.36, 0.80, broadBlob.mul(0.52).add(blockToneB.mul(0.48))).mul(0.52));
+    lowerSchist = mix(lowerSchist, color(0xb7aa92), smoothstep(0.56, 0.88, blockToneB.mul(0.55).add(facetCrest.mul(0.45))).mul(0.46));
+    const limestoneBase = mix(lowerSchist, capStone, capLimestoneMask);
+
+    col = limestoneBase.mul(karstMod).mul(float(0.86).add(broadBlob.mul(0.24)).add(blockToneA.mul(0.10)));
+    // Distinct horizontal bedding striations (cream/ochre bed faces + dark recessed bedding planes + geological unconformity!)
+    col = mix(col, col.mul(vec3(1.16, 1.13, 1.07)), bedLightBand.mul(0.46).mul(cliffMacroFade));
+    col = mix(col, col.mul(vec3(0.58, 0.54, 0.49)), bedDarkSeam.mul(0.44).mul(cliffMacroFade));
+    col = mix(col, col.mul(vec3(0.56, 0.50, 0.44)), unconformityBand.mul(0.52));
+    // Crisp sub-metre fracture cracks & sunlit angular facet crests (R42 lifted floor `0x463e36` kills ink-black zebra streaks!)
+    col = mix(col, col.mul(vec3(1.16, 1.13, 1.08)), facetCrest.mul(0.40));
+    col = mix(col, color(0x463e36), rockFracCrack.mul(mix(float(0.42), float(0.28), capLimestoneMask)));
+    // Craggy macro boss highlights, sunlit ochre shelf lips, deep crevice/overhang shadows & dark angular clefts!
+    col = mix(col, col.mul(vec3(1.22, 1.17, 1.08)), macroBoss.mul(float(0.46).add(nearCliff08.mul(0.24))).mul(cliffMacroFade));
+    col = mix(col, mix(color(0xc2a87e), color(0xa28c68), nMid), ledgeTopLip.mul(float(0.44).add(nearCliff08.mul(0.24))));
+    col = mix(col, col.mul(vec3(0.32, 0.30, 0.28)), ledgeOverhang.mul(float(0.64).add(nearCliff08.mul(0.26))));
+    col = mix(col, col.mul(vec3(0.28, 0.27, 0.25)), cragCleft.mul(float(0.68).add(nearCliff08.mul(0.24))));
+
+    // Organic ochre & dusty grey-olive Mediterranean lichen blotches across weathered limestone faces
+    const lichenField = fastWave3D(wp.mul(0.24).add(vec3(7.3, 2.9, 13.1))).mul(0.55).add(nMid.mul(0.45));
+    const ochreLichenMask = smoothstep(0.52, 0.84, lichenField).mul(smoothstep(0.28, 0.74, nMacro)).mul(0.46);
+    const greyLichenMask = smoothstep(0.50, 0.84, float(1.0).sub(lichenField).mul(0.6).add(nMid.mul(0.4))).mul(0.44);
+    col = mix(col, color(0xa6895e).mul(karstMod), ochreLichenMask);
+    col = mix(col, greyLichen.mul(karstMod), greyLichenMask);
+
+    // Soft organic vertical rainwater / manganese desert-varnish streaks streaming downward from ledges (ZERO thin lines!)
+    const streakBroad = fastWave3D(vec3(wp.x.mul(0.36), wp.y.mul(0.045), wp.z.mul(0.36)));
+    const streakMed = fastWave3D(vec3(wp.x.mul(0.95).add(nMacro.mul(1.8)), wp.y.mul(0.08), wp.z.mul(0.95).sub(nMacro.mul(1.5))));
+    const rainStreak = smoothstep(0.52, 0.84, streakBroad.mul(0.58).add(streakMed.mul(0.42)))
+      .mul(smoothstep(0.30, 0.74, nMacro))
+      .mul(vertMask);
+    col = mix(col, waterVarnish.mul(karstMod), rainStreak.mul(0.30));
+    // R44 `[07/08]` Dry-ochre fractured scree micro-detail woven inside steep concave chutes (eliminates flat grey bands!)
+    const karstChute = clamp(macroHollow.mul(0.65).add(rainStreak.mul(0.55)), 0.0, 1.0).mul(vertMask).mul(cliffMacroFade);
+    const karstChuteScree = mix(color(0x8e724e), color(0xb2966c), smoothstep(0.25, 0.78, blockToneA.mul(0.55).add(facetCrest.mul(0.45))))
+      .mul(karstMod);
+    col = mix(col, karstChuteScree, karstChute.mul(smoothstep(0.28, 0.78, blockToneB.mul(0.60).add(facetCrest.mul(0.40)))).mul(0.54));
+
+    // Deep recess AO darkening in concave pockets, overhang undercuts, angular crag clefts & sub-metre fracture cracks!
+    const recessMask = clamp(
+      cav.mul(0.68)
+        .add(float(1.0).sub(pbrAo).mul(0.64))
+        .add(cragCleft.mul(0.64))
+        .add(ledgeOverhang.mul(0.60))
+        .add(rockFracCrack.mul(0.34)),
+      0.0,
+      1.0
+    );
+    col = col.mul(mix(float(0.54), float(1.08), pbrAo));
+
+    // Ledge-top dry golden-olive Attic summer grass & dusty pale-sage lichen slope mask on terraced cliff shelves!
+    const ledgeScrubMask = smoothstep(0.46, 0.78, upMask).mul(smoothstep(0.20, 0.70, nMacro.mul(0.52).add(nMid.mul(0.48))));
+    const ledgeDryGrass = mix(color(0x8e804e), color(0x546032), smoothstep(0.28, 0.74, nMid));
+    const ledgeLichen = mix(color(0x7c7f5a), color(0x9a8c66), nMacro);
+    col = mix(col, mix(ledgeLichen, ledgeDryGrass, smoothstep(0.30, 0.72, upMask.mul(0.65).add(nMid.mul(0.35)))), ledgeScrubMask.mul(0.84));
+    col = col.mul(float(1.0).sub(cav.mul(0.48)));
+
+    roughNode = clamp(mix(float(0.88), pbrRough.mul(0.24).add(0.74), float(0.76)).add(rockFracCrack.mul(0.06)), 0.82, 0.98);
+    aoFactor = clamp(aoFactor.mul(mix(float(0.46), float(1.0), pbrAo)).mul(float(1.0).sub(recessMask.mul(0.56))), 0.18, 1.0);
+
+    // Distance-stable 5-15m Simplex macro lumps/ledges + undulating horizontal bedding normal + sub-metre fracture facets + 2-octave rock relief!
+    normalDeltaW = macroLumpNorm
+      .add(vec3(float(0.0), bedSlopeY, float(0.0)))
+      .add(karstFracNorm)
+      .add(triA.normalDelta.mul(cliffPbrFade))
+      .add(triMicro.normalDelta.mul(microFade.mul(0.95)));
   }
 
   // =========================================================================
-  // MODE 4: WEATHERED MEDITERRANEAN PLASTER, SPALLING STONE & SPALLING BRICK
-  // 4K `plastered_stone_wall` + `plaster_stone_wall_01` / `plaster_brick_01` + Voronoi peeling patches
-  // + 0–0.9m rising damp + north-facing shady crevice moss patina!
+  // MODE 4: AUTHENTIC MEDITERRANEAN HAND-TROWELED LIMEWASH PLASTER, SPALLING STONE & SPALLING BRICK
+  // Clean `plaster` mode uses `beige_wall_001` + `clay_plaster` (ZERO stone polka dots, ZERO Voronoi
+  // polygon triangles!) with tactile hand-trowel relief, hairline crazing & warm sun-baked tonal clouds.
+  // Explicit `spalling` / `plasterBrick` variants use 100% C1-continuous organic peel edges!
   // =========================================================================
   else if (v.mode === 'plaster' || v.mode === 'spalling' || v.mode === 'plasterBrick') {
     const isSpalling = v.mode === 'spalling';
     const isBrick = v.mode === 'plasterBrick';
-    const plasterA = isBrick ? getPbrSet('plaster_brick_01') : getPbrSet('plaster_stone_wall_01');
-    const plasterB = getPbrSet('plastered_stone_wall');    // 4K lin mean (0.060, 0.055, 0.041)
+    const limePbr = getPbrSet('beige_wall_001');           // 2K clean Mediterranean limewash, lin mean (0.3440, 0.2555, 0.1876)
+    const clayPbr = getPbrSet('clay_plaster');             // 2K hand-troweled clay plaster, lin mean (0.1713, 0.1005, 0.0457)
 
-    const triA = sampleStochasticTriplanarPbr(plasterA, wp, nW, isBrick ? 0.38 : 0.34, v.bump, 0.12);
-    const triB = sampleStochasticTriplanarPbr(plasterB, wp.add(vec3(7.1, 2.3, 13.7)), nW, 0.32, v.bump * 1.18, 0.14);
-
-    // Organic Voronoi peeling-plaster patches with crisp shadowed spall lips revealing brick/stone underneath
-    const vorSpall = voronoiPatchNoise(vec2(wp.x.add(wp.z), wp.y).mul(0.28), 0.90);
-    const spallField = vorSpall.cellId.mul(0.52).add(nMacro.mul(0.30)).add(cav.mul(0.45)).add(localBaseDamp.mul(0.32));
-    const dmgMask = (isSpalling || isBrick)
-      ? smoothstep(0.24, 0.56, spallField)
-      : smoothstep(0.42, 0.70, spallField);
-    // Darkened shadow lip right along the peeling plaster edge
-    const spallLip = dmgMask.mul(float(1.0).sub(dmgMask)).mul(4.0);
-
-    const meanA = isBrick ? vec3(0.169, 0.143, 0.063) : vec3(0.327, 0.250, 0.169);
-    const normA = pow(clamp(triA.diff.div(meanA), 0.28, 1.75), vec3(1.22));
-    const normB = pow(clamp(triB.diff.div(vec3(0.060, 0.055, 0.041)), 0.22, 1.95), vec3(1.28));
-    const exposedTint = (isBrick ? color(0x8e563b) : color(0x7c6a53)).mul(isBrick ? normA : normB);
-
-    // Non-identical warm/cool per-building limewash variation (preserves 24-color Mediterranean stucco instanceColor!)
-    const bldgCellX = floor(wp.x.div(8.5));
-    const bldgCellZ = floor(wp.z.div(8.5));
+    // Per-house deterministic hash (~16m cells so separate Tripods Street houses NEVER match in tone, damp height,
+    // wear intensity, or rain-streak pattern, while a single ~11m facade stays cohesive!)
+    const bldgCellX = floor(wp.x.add(8.0).div(16.0));
+    const bldgCellZ = floor(wp.z.add(8.0).div(16.0));
     const bldgHashA = hash21(bldgCellX, bldgCellZ);
     const bldgHashB = hash21(bldgCellX.add(19.3), bldgCellZ.add(7.1));
-    const limewashShift = mix(vec3(0.95, 0.98, 1.03), vec3(1.06, 0.99, 0.91), bldgHashA)
+    const bldgHashC = hash21(bldgCellX.add(47.1), bldgCellZ.add(31.7));
+    const limewashShift = mix(vec3(0.95, 0.98, 1.02), vec3(1.05, 0.99, 0.92), bldgHashA)
       .mul(float(0.94).add(bldgHashB.mul(0.12)));
+    const houseWearScale = float(0.82).add(bldgHashB.mul(0.36)); // 0.82..1.18x unique aging per house!
+    const housePhase = bldgHashA.mul(13.7).add(bldgHashC.mul(7.3));
 
-    const plasteredCol = baseCol.mul(limewashShift).mul(mix(vec3(1.0), isBrick ? normB : normA, float(0.88)));
-    col = mix(plasteredCol, exposedTint, dmgMask.mul(isBrick ? 0.88 : (isSpalling ? 0.90 : 0.62)));
-    col = col.mul(float(1.0).sub(spallLip.mul(0.30)));
-    col = mix(col, ochreTint, smoothstep(0.40, 0.78, vorSpall.cellHash2.mul(0.55).add(nMacro.mul(0.45))).mul(v.ochre * 0.65));
+    if (!isSpalling && !isBrick) {
+      // AGED HAND-FLOATED ATTIC LIMEWASH STUCCO (`01`, `02`, `03` — AgX-calibrated so wear reads unmistakably at 960px!):
+      // 1) Per-house varied hand-troweled limewash clouds & broad trowel-undulation normals
+      // 2) AgX-calibrated earth splash & rising-damp band (~20-25% sRGB drop at 0..0.40m fading by 0.80m,
+      //    applied BOTH at ground base AND right above the 0.84m stone orthostate cap on 01/02!)
+      // 3) Organic non-periodic rainwater drip streaks under front (2.02m) & side (2.34m) window sills, pergola beams & eaves
+      // 4) Corner & wall-edge warm clay under-plaster wear (visible even on flat-shaded BoxGeometry house corners!)
+      const triLime = sampleDominantPlanarPbr(clayPbr, wp, nW, 0.28, 0.78);
+      const wallTanW = normalize(vec3(nW.z, float(0.0), nW.x.negate()).add(vec3(1e-5, 0.0, 0.0)));
+      const wallHoriz = dot(wp, wallTanW);
 
-    // Upward-facing warm dust settling on plaster ledges & sills
-    col = mix(col, dustCol, upMask.mul(smoothstep(0.35, 0.78, vorSpall.cellId)).mul(0.24));
+      const limeLum = dot(triLime.diff, vec3(0.299, 0.587, 0.114));
+      const softGrain = clamp(limeLum.div(float(0.1154)), 0.74, 1.24);
 
-    // Rainwater drip streaks under eaves + 0–0.9m rising damp & dusty ground splash (zero Simplex!)
-    const rainNoise = fastWave3D(vec3(wp.x.mul(3.4), wp.y.mul(0.16), wp.z.mul(3.4)));
-    const rainMask = smoothstep(0.58, 0.86, rainNoise).mul(vertMask).mul(float(0.35).add(strk.mul(0.65))).mul(v.weather).mul(fMid);
-    col = mix(col, col.mul(vec3(0.62, 0.57, 0.50)), clamp(rainMask.mul(0.48), 0.0, 0.40));
+      // Soft feathered 0.6–2.6m non-periodic limewash renewal clouds (AgX-calibrated ±10% sRGB breakup on sunlit walls!)
+      const patchA = smoothstep(0.16, 0.84, nMacro);
+      const coatWarp = fastWave3D(vec3(wallHoriz.mul(0.88).add(nMacro.mul(1.9)).add(housePhase), wp.y.mul(0.84), wp.z.mul(0.88))).mul(0.58).add(nMid.mul(0.42));
+      const coatFine = fastWave3D(vec3(wallHoriz.mul(2.05).add(2.7).add(housePhase), wp.y.mul(1.68).sub(nMid.mul(1.1)), wp.z.mul(2.05)));
+      const renewCoat = smoothstep(0.36, 0.76, coatWarp.mul(0.66).add(coatFine.mul(0.34)));
+      const agedCoat = smoothstep(0.34, 0.76, float(1.0).sub(coatWarp).mul(0.60).add(coatFine.mul(0.40)));
+      const mottle13m = patchA.mul(0.42).add(coatWarp.mul(0.36)).add(coatFine.mul(0.22));
 
-    const dampBase = clamp(localBaseDamp.mul(0.65).add(cav.mul(0.35)), 0.0, 1.0)
-      .mul(smoothstep(0.22, 0.78, vorSpall.cellHash2.mul(0.6).add(nMid.mul(0.4))));
-    col = mix(col, col.mul(vec3(0.56, 0.50, 0.42)), dampBase.mul(0.56));
-    // Subtle north-facing / shady crevice olive-brown moss patina
-    const shadyMoss = northShade.mul(clamp(localBaseDamp.mul(0.65).add(cav.mul(0.55)), 0.0, 1.0))
-      .mul(smoothstep(0.40, 0.78, vorSpall.cellId));
-    col = mix(col, shadeMossCol, clamp(shadyMoss.mul(0.42), 0.0, 0.38));
+      col = baseCol.mul(vec3(0.83, 0.80, 0.75)).mul(limewashShift).mul(mix(float(1.0), softGrain, float(0.80)));
+      col = mix(col.mul(vec3(0.74, 0.70, 0.63)), col.mul(vec3(1.08, 1.06, 1.02)), mottle13m);
+      col = mix(col, col.mul(vec3(1.06, 1.05, 1.02)), renewCoat.mul(0.44));
+      col = mix(col, col.mul(vec3(0.76, 0.71, 0.63)), agedCoat.mul(0.54).mul(houseWearScale));
 
-    const pbrRough = mix(triA.rough, triB.rough, dmgMask);
-    const pbrAo = mix(triA.ao, triB.ao, dmgMask);
-    col = col.mul(mix(float(0.46), float(1.06), pbrAo));
-    col = col.mul(float(1.0).sub(cav.mul(0.54)));
+      // R42 `[01/02]` Metric UV-Jacobian top/bottom wall-edge distances (`pDistTop` / `pDistBot`):
+      // Works on EVERY exterior plaster wall regardless of box centering or wall height (fixes missed eaves on `01` Choragos
+      // House & `02` Nikias right wall!), delivering authentic sparse rain-drip streaks & warm dusty base-splash patina!
+      const pUv = uv();
+      const pDpDx = dFdx(wp);
+      const pDpDy = dFdy(wp);
+      const pDuDx = dFdx(pUv.x);
+      const pDuDy = dFdy(pUv.x);
+      const pDvDx = dFdx(pUv.y);
+      const pDvDy = dFdy(pUv.y);
+      const pDet = pDuDx.mul(pDvDy).sub(pDuDy.mul(pDvDx));
+      const pAbsDet = abs(pDet);
+      const pSafeDet = select(pDet.greaterThanEqual(0.0), max(pAbsDet, float(1e-7)), min(pDet, float(-1e-7)));
+      const pDpDv = pDpDy.mul(pDuDx).sub(pDpDx.mul(pDuDy)).div(pSafeDet);
+      const pLenV = pDpDv.length();
+      const pTanVy = pDpDv.y.div(max(pLenV, float(1e-4)));
+      const pVValid = step(float(-0.002), pUv.y).mul(step(pUv.y, float(1.002)))
+        .mul(smoothstep(float(1e-6), float(1.2e-5), pAbsDet))
+        .mul(smoothstep(float(0.55), float(0.85), abs(pTanVy)))
+        .mul(smoothstep(float(0.80), float(1.40), pLenV))
+        .mul(float(1.0).sub(smoothstep(float(14.0), float(22.0), pLenV)))
+        .mul(vertMask);
+      const pVClamped = clamp(pUv.y, 0.0, 1.0);
+      const pBotFrac = select(pTanVy.greaterThan(0.0), pVClamped, float(1.0).sub(pVClamped));
+      const pDistBot = pBotFrac.mul(pLenV);
+      const pDistTop = float(1.0).sub(pBotFrac).mul(pLenV);
 
-    roughNode = clamp(
-      mix(float(baseRough), pbrRough, float(0.80))
-        .sub(dampBase.mul(0.16))
-        .add(cav.mul(0.14)),
-      0.48,
-      0.98
-    );
-    aoFactor = clamp(aoFactor.mul(mix(float(0.38), float(1.0), pbrAo)), 0.24, 1.0);
-    // Authentic powdery Mediterranean limewash translucency on sunlit plastered corners & edges
-    sssStrength = float(0.11).mul(fHi).mul(float(1.0).sub(dmgMask.mul(0.75)));
-    normalDeltaW = mix(triA.normalDelta, triB.normalDelta, dmgMask).mul(fMid);
+      // Subtle hairline plaster aging cracks & warm limewash mottling so large cream walls (`01`/`02`) never read CAD-clean
+      const plasterCrackN = mx_noise_float(vec3(wallHoriz.mul(1.85).add(housePhase), wp.y.mul(1.65), wp.z.mul(1.85)));
+      const plasterHairline = float(1.0).sub(smoothstep(float(0.008), float(0.048), abs(plasterCrackN)))
+        .mul(smoothstep(float(0.44), float(0.76), agedCoat))
+        .mul(vertMask)
+        .mul(fHi);
+      col = mix(col, col.mul(vec3(0.68, 0.63, 0.56)), plasterHairline.mul(0.32));
+
+      // Weathered eave overhang rain-shade band along upper exterior walls (works at BOTH metric `pDistTop` & local Y!)
+      const eaveWave = fastWave3D(vec3(wallHoriz.mul(0.72).add(housePhase), float(1.3), wp.z.mul(0.72))).sub(0.5).mul(0.38);
+      const eaveBandLocal = smoothstep(float(3.05).add(eaveWave), float(4.20), positionLocal.y);
+      const eaveBandMetric = float(1.0).sub(smoothstep(float(0.18), float(0.92).add(eaveWave.mul(0.65)), pDistTop)).mul(pVValid);
+      const eaveBand = max(eaveBandLocal, eaveBandMetric).mul(vertMask);
+      col = mix(col, col.mul(vec3(0.66, 0.61, 0.54)), clamp(eaveBand.mul(float(0.52).add(agedCoat.mul(0.42))).mul(0.72).mul(houseWearScale), 0.0, 0.76));
+
+      col = mix(col, dustCol, upMask.mul(smoothstep(0.30, 0.78, nMid)).mul(0.24));
+
+      // SUBTLE ORGANIC RAINWATER DRIP-STREAKS strictly beneath eaves (`pDistTop < 0.35..1.10m`) & window sills (ZERO curtain stripes!):
+      const sillZoneX = smoothstep(float(2.45), float(2.75), abs(positionLocal.x))
+        .mul(float(1.0).sub(smoothstep(float(3.92), float(4.22), abs(positionLocal.x))));
+      const isFrontFace = smoothstep(float(4.10), float(4.60), abs(positionLocal.z));
+      const sillHorizGate = mix(float(0.45), sillZoneX, isFrontFace);
+
+      const sWarp = wallHoriz.add(housePhase.mul(0.53)).add(nMacro.sub(0.5).mul(0.36));
+      const sCell = floor(sWarp.div(0.66));
+      const sFrac = fract(sWarp.div(0.66));
+      const sCenter = float(0.18).add(hash21(sCell, float(17.3)).mul(0.64));
+      const sHas = step(float(0.40), hash21(sCell, float(43.7)));
+      const sWidth = float(0.065).add(hash21(sCell, float(71.1)).mul(0.10));
+      const sJitter = fastWave3D(vec3(wallHoriz.mul(2.4), wp.y.mul(2.1), wp.z.mul(2.4))).sub(0.5).mul(0.045);
+      const sProfile = float(1.0).sub(smoothstep(sWidth.mul(0.18), sWidth, abs(sFrac.sub(sCenter).add(sJitter))));
+      const sLen = float(0.42).add(hash21(sCell, float(61.9)).mul(0.52)); // Tapered <= 0.94m below sill!
+      const sillTail = smoothstep(float(1.96).sub(sLen), float(1.86), positionLocal.y)
+        .mul(float(1.0).sub(smoothstep(float(1.98), float(2.08), positionLocal.y)));
+      const sillStreak = sProfile.mul(sHas).mul(sillTail).mul(sillHorizGate);
+
+      // Organic tapered eave rain-drip stains descending `0.42..1.12m` from the real top edge (`pDistTop`) of EVERY exterior wall!
+      const eWarp = wallHoriz.add(housePhase.mul(0.81)).add(nMid.sub(0.5).mul(0.52));
+      const eCell = floor(eWarp.div(1.42));
+      const eFrac = fract(eWarp.div(1.42));
+      const eCenter = float(0.18).add(hash21(eCell, float(91.3)).mul(0.64));
+      const eHas = step(float(0.42), hash21(eCell, float(29.9))); // Sparse ~58% organic clusters, never periodic curtains!
+      const eWidth = float(0.048).add(hash21(eCell, float(53.1)).mul(0.075));
+      const eProfile = float(1.0).sub(smoothstep(eWidth.mul(0.18), eWidth, abs(eFrac.sub(eCenter).sub(sJitter))));
+      const eLen = float(0.42).add(hash21(eCell, float(83.7)).mul(0.70)); // Tapered 0.42..1.12m below roof eave!
+      const eaveTailMetric = float(1.0).sub(smoothstep(float(0.08), eLen, pDistTop)).mul(pVValid);
+      const eaveTailLocal = smoothstep(float(4.26).sub(eLen.mul(0.72)), float(4.12), positionLocal.y);
+      const eaveStreak = eProfile.mul(eHas).mul(max(eaveTailMetric, eaveTailLocal)).mul(0.84);
+
+      const rainTail = clamp(max(sillStreak, eaveStreak).mul(vertMask).mul(fMid).mul(houseWearScale), 0.0, 1.0);
+      col = mix(col, col.mul(vec3(0.52, 0.47, 0.40)), rainTail.mul(0.78));
+
+      // AGX-CALIBRATED NON-PERIODIC DUSTY EARTH-SPLASH & RISING-DAMP PATINA (`0..0.68m` above ground & orthostate plinth caps!):
+      // Uses metric `pDistBot` so EVERY wall box (`01` Choragos House, `02` Nikias facade, side lanes) gets grounded splash patina!
+      const dampNoiseA = fastWave3D(vec3(wallHoriz.mul(0.58).add(housePhase), float(0.7), wp.z.mul(0.58)));
+      const dampNoiseB = fastWave3D(vec3(wallHoriz.mul(1.75).add(4.1).add(housePhase), wp.y.mul(2.4), wp.z.mul(1.75)));
+      const dampHeightBias = bldgHashC.sub(0.5).mul(0.16);
+      const dampWave = dampNoiseA.sub(0.5).mul(0.24).add(dampNoiseB.sub(0.5).mul(0.10)).add(dampHeightBias);
+      const dampMetricBot = float(1.0).sub(smoothstep(float(0.22).add(dampWave.mul(0.40)), float(0.74).add(dampWave), pDistBot)).mul(pVValid);
+      const yFromGround = max(positionLocal.y, float(0.0));
+      const dampAtGround = float(1.0).sub(smoothstep(float(0.36).add(dampWave.mul(0.45)), float(0.86).add(dampWave), yFromGround))
+        .mul(step(float(-0.15), positionLocal.y));
+      const yAbovePlinth = positionLocal.y.sub(float(0.82));
+      const dampAbovePlinth = float(1.0).sub(smoothstep(float(0.38).add(dampWave.mul(0.45)), float(0.90).add(dampWave), max(yAbovePlinth, float(0.0))))
+        .mul(smoothstep(float(0.74), float(0.84), positionLocal.y));
+      const risingDamp = clamp(max(max(dampAtGround, dampAbovePlinth), dampMetricBot), 0.0, 1.0).mul(vertMask);
+      // Warm dusty Attic road-splash speckles + capillary damp darkening across lower `0..0.68m`!
+      const splashSpeck = smoothstep(float(0.22), float(0.74), dampNoiseB.mul(0.58).add(coatFine.mul(0.42)));
+      const earthSplashMask = risingDamp.mul(splashSpeck);
+      col = mix(col, col.mul(vec3(0.48, 0.43, 0.35)), clamp(risingDamp.mul(float(0.68).add(dampNoiseA.mul(0.32))).mul(0.88).mul(houseWearScale), 0.0, 0.90));
+      col = mix(col, mix(col.mul(vec3(0.46, 0.40, 0.31)), color(0x886e4e), float(0.44)), clamp(earthSplashMask.mul(0.74).mul(houseWearScale), 0.0, 0.80));
+
+      // CORNER & EDGE WEAR SHOWING DARKER WARM CLAY UNDER-PLASTER (works on BOTH curved jambs AND flat-shaded BoxGeometry house corners!)
+      const cornerCurv = smoothstep(float(0.12), float(0.48), dFdx(nW).length().add(dFdy(nW).length()));
+      // Detect vertical outer box corners of hero houses (`interior_streamer.js` hw ~4.9..5.7m, hd ~4.5..5.3m)
+      const nearCornerX = smoothstep(float(4.45), float(5.55), abs(positionLocal.x));
+      const nearCornerZ = smoothstep(float(4.15), float(5.20), abs(positionLocal.z));
+      const boxCornerProx = nearCornerX.mul(nearCornerZ);
+      const cornerWear = clamp(max(max(edge.mul(0.85), cornerCurv), boxCornerProx.mul(0.88)), 0.0, 1.0)
+        .mul(vertMask)
+        .mul(smoothstep(float(0.16), float(0.72), nMid.mul(0.55).add(coatFine.mul(0.45))))
+        .mul(fMid);
+      const underPlasterCol = mix(col.mul(vec3(0.48, 0.42, 0.34)), color(0x755e44), float(0.32));
+      col = mix(col, underPlasterCol, clamp(cornerWear.mul(0.86).mul(houseWearScale), 0.0, 0.88));
+
+      // Gentle hand-trowel plaster undulation normals (broad 0.55..1.4m limewash trowel waves + clay_plaster micro-texture)
+      const trowelWaveX = fastWave3D(vec3(wallHoriz.mul(1.35).add(nMacro.mul(1.2)).add(housePhase), wp.y.mul(1.15), wp.z.mul(1.35))).sub(0.5);
+      const trowelWaveY = fastWave3D(vec3(wallHoriz.mul(1.85).add(5.3).add(housePhase), wp.y.mul(1.55).add(2.1), wp.z.mul(1.85))).sub(0.5);
+      const trowelNormalW = wallTanW.mul(trowelWaveX.mul(0.40)).add(vec3(float(0.0), trowelWaveY.mul(0.32), float(0.0))).mul(vertMask);
+
+      const pbrRough = triLime.rough;
+      const pbrAo = triLime.ao;
+      col = col.mul(mix(float(0.85), float(1.03), pbrAo));
+      col = col.mul(float(1.0).sub(cav.mul(0.34)));
+
+      roughNode = clamp(
+        mix(float(baseRough), pbrRough.mul(0.34).add(0.60), float(0.65))
+          .sub(mottle13m.mul(0.06))
+          .add(risingDamp.mul(0.10))
+          .add(rainTail.mul(0.10))
+          .add(cornerWear.mul(0.08)),
+        0.74,
+        0.98
+      );
+      aoFactor = clamp(aoFactor.mul(mix(float(0.76), float(1.0), pbrAo)), 0.34, 1.0);
+      sssStrength = float(0.03).mul(fHi);
+
+      normalDeltaW = triLime.normalDelta.add(trowelNormalW).mul(fMid);
+    } else {
+      // EXPLICIT SPALLING PLASTER / PLASTER-OVER-BRICK VARIANTS (100% C1-continuous organic peel edges — ZERO Voronoi polygons!)
+      const underPbr = isBrick ? getPbrSet('damaged_plaster') : getPbrSet('plastered_stone_wall');
+      const triLime = sampleStochasticTriplanarPbr(limePbr, wp, nW, 0.52, v.bump * 0.95, 0.20);
+      const triUnder = sampleStochasticTriplanarPbr(underPbr, wp.add(vec3(7.1, 2.3, 13.7)), nW, isBrick ? 0.42 : 0.34, v.bump * 1.15, 0.14);
+
+      // Organic continuous multi-frequency peel field (ZERO discontinuous vorSpall.cellId!)
+      const peelJitter = fastWave3D(wp.mul(1.85)).mul(0.22).add(fastWave3D(wp.mul(4.6)).mul(0.10));
+      const spallField = nMacro.mul(0.44).add(nMid.mul(0.26)).add(peelJitter).add(cav.mul(0.32)).add(localBaseDamp.mul(0.36));
+      const dmgMask = smoothstep(0.46, 0.68, spallField);
+      const spallLip = dmgMask.mul(float(1.0).sub(dmgMask)).mul(4.0);
+
+      const limeLum = dot(triLime.diff, vec3(0.299, 0.587, 0.114));
+      const limeGrain = pow(clamp(limeLum.div(float(0.268)), 0.72, 1.32), float(1.40));
+      const meanU = isBrick ? vec3(0.3021, 0.2332, 0.1773) : vec3(0.060, 0.055, 0.041);
+      const normU = pow(clamp(triUnder.diff.div(meanU), 0.26, 1.85), vec3(1.22));
+      const exposedTint = (isBrick ? color(0xb47d5b) : color(0x8a7862)).mul(normU);
+
+      const plasteredCol = baseCol.mul(limewashShift).mul(mix(float(1.0), limeGrain, float(0.75)));
+      col = mix(plasteredCol, exposedTint, dmgMask.mul(0.86));
+      col = col.mul(float(1.0).sub(spallLip.mul(0.22)));
+      col = mix(col, ochreTint, smoothstep(0.42, 0.80, nMacro.mul(0.6).add(nMid.mul(0.4))).mul(v.ochre * 0.55));
+      col = mix(col, dustCol, upMask.mul(smoothstep(0.35, 0.78, nMid)).mul(0.22));
+
+      const dampBase = clamp(localBaseDamp.mul(0.70).add(cav.mul(0.30)), 0.0, 1.0)
+        .mul(smoothstep(0.24, 0.78, nMid.mul(0.55).add(nMacro.mul(0.45))));
+      col = mix(col, col.mul(vec3(0.62, 0.56, 0.48)), dampBase.mul(0.48));
+
+      const pbrRough = mix(triLime.rough, triUnder.rough, dmgMask);
+      const pbrAo = mix(triLime.ao, triUnder.ao, dmgMask);
+      col = col.mul(mix(float(0.54), float(1.05), pbrAo));
+      col = col.mul(float(1.0).sub(cav.mul(0.50)));
+
+      roughNode = clamp(mix(float(baseRough), pbrRough, float(0.78)).sub(dampBase.mul(0.14)).add(cav.mul(0.12)), 0.52, 0.98);
+      aoFactor = clamp(aoFactor.mul(mix(float(0.44), float(1.0), pbrAo)), 0.24, 1.0);
+      sssStrength = float(0.10).mul(fHi).mul(float(1.0).sub(dmgMask.mul(0.75)));
+      normalDeltaW = mix(triLime.normalDelta, triUnder.normalDelta, dmgMask).mul(fMid);
+    }
   }
 
   // =========================================================================
-  // MODE 5: 4K DRESSED & MOSSY ASHLAR STONE WALL (`old_stone_wall_02` + `rustic_stone_wall_02` / `mossy_stone_wall`)
+  // MODE 4B: AGED KILN-FIRED ATTIC TERRACOTTA FLOOR PAVERS (`terracotta_floor_tiles` — LEAN 3 FETCHES!)
+  // Desaturated earthy clay palette (-25% salmon), organic variable-width mortar joints (breaks laser grid!),
+  // strong per-tile tilt/bevel normals, dusty corner/wall drifts, and dark grime under tables!
+  // =========================================================================
+  else if (v.mode === 'terracottaFloor') {
+    const tilePbr = getPbrSet('terracotta_floor_tiles'); // 2K exact 9x9 grid, ONLY 3 texture fetches!
+
+    const roomCellX = floor(wp.x.div(13.5));
+    const roomCellZ = floor(wp.z.div(13.5));
+    const roomH1 = hash21(roomCellX, roomCellZ);
+    const roomH2 = hash21(roomCellX.add(17.3), roomCellZ.add(29.1));
+    const roomScale = float(0.34).add(roomH1.mul(0.07));
+    const uvSwap = roomH2.greaterThan(0.5);
+    const rawXZ = select(uvSwap, vec2(wp.z, wp.x.negate()), vec2(wp.x, wp.z));
+    // True ±1.5–2cm per-row & per-column hand-laid offset jitter so NO laser-straight joint line crosses the room!
+    const rawGrid = rawXZ.mul(roomScale).add(vec2(roomH1.mul(0.37), roomH2.mul(0.61))).mul(float(9.0));
+    const rowIdx = floor(rawGrid.y);
+    const colIdx = floor(rawGrid.x);
+    const rowJitterX = hash21(rowIdx, float(7.13)).sub(0.5).mul(0.24);
+    const colJitterY = hash21(colIdx, float(13.71)).sub(0.5).mul(0.18);
+    const handWave = vec2(
+      fastWave3D(wp.mul(1.15)).sub(0.5).mul(0.11),
+      fastWave3D(wp.mul(1.15).add(vec3(9.1, 0.0, 4.7))).sub(0.5).mul(0.11)
+    );
+    const tileGrid = rawGrid.add(vec2(rowJitterX, colJitterY)).add(handWave);
+    const tileUV = tileGrid.div(float(9.0));
+
+    const tileDiff = texture(tilePbr.map, tileUV).rgb;
+    const tileArm = texture(tilePbr.armMap, tileUV).rgb;
+    const tileTn = texture(tilePbr.normalMap, tileUV).xy.mul(2.0).sub(1.0);
+    const isHoriz = smoothstep(0.45, 0.78, abs(nW.y));
+
+    const pbrRough = tileArm.g;
+    const pbrAo = tileArm.r;
+
+    const tileCell = floor(tileGrid);
+    const tileFrac = fract(tileGrid);
+    const hTileA = hash21(tileCell.x, tileCell.y);
+    const hTileB = hash21(tileCell.x.add(31.7), tileCell.y.add(57.3));
+    const hTileC = hash21(tileCell.x.add(83.1), tileCell.y.add(19.7));
+    const hTileD = hash21(tileCell.x.add(11.3), tileCell.y.add(97.1));
+
+    // Pure luminance micro-texture (kills raw texture's intense orange chroma!)
+    const tileLum = dot(tileDiff, vec3(0.299, 0.587, 0.114));
+    const pbrMod = vec3(pow(clamp(tileLum.div(float(0.0360)), 0.42, 1.58), float(0.86)));
+
+    // Desaturated earthy weathered Attic clay-terracotta palette (-25% saturation vs R4 salmon-orange!)
+    const clayPaleBuff = color(0xb29a82);    // Sun-dusted pale ochre-buff paver
+    const clayDusty = color(0xa2836d);       // Muted dusty weathered clay
+    const clayEarth = color(0x916c57);       // Earthy Attic kiln terracotta
+    const clayBurnt = color(0x7c5845);       // Over-fired muted burnt umber-clay
+    const claySmoked = color(0x634839);      // Smoked kiln-edge dark clay
+
+    let kilnTone = mix(claySmoked, clayBurnt, smoothstep(0.04, 0.30, hTileA));
+    kilnTone = mix(kilnTone, clayEarth, smoothstep(0.26, 0.56, hTileA));
+    kilnTone = mix(kilnTone, clayDusty, smoothstep(0.52, 0.80, hTileA).mul(0.88));
+    kilnTone = mix(kilnTone, clayPaleBuff, smoothstep(0.74, 0.98, hTileA).mul(0.92));
+    const tileValVar = float(0.80).add(hTileB.mul(0.38));
+    col = kilnTone.mul(tileValVar).mul(pbrMod);
+
+    const intraBlush = smoothstep(0.25, 0.80, tileFrac.x.mul(hTileC).add(tileFrac.y.mul(float(1.0).sub(hTileC))));
+    col = mix(col, col.mul(vec3(1.06, 1.03, 0.98)), intraBlush.mul(0.20));
+
+    // Independent per-tile border offsets (±1.5cm) + variable-width wavy mortar grout (breaks ruler-straight joints!)
+    const edgeL = tileFrac.x.sub(hTileA.mul(0.045));
+    const edgeR = float(1.0).sub(tileFrac.x).sub(hTileB.mul(0.045));
+    const edgeB = tileFrac.y.sub(hTileC.mul(0.045));
+    const edgeT = float(1.0).sub(tileFrac.y).sub(hTileD.mul(0.045));
+    const edgeX = min(edgeL, edgeR);
+    const edgeY = min(edgeB, edgeT);
+    const edgeDist = min(edgeX, edgeY);
+    const cornerVec = min(tileFrac, float(1.0).sub(tileFrac));
+    const cornerDist = sqrt(cornerVec.x.mul(cornerVec.x).add(cornerVec.y.mul(cornerVec.y)));
+    const groutJitter = fastWave3D(wp.mul(8.2)).mul(0.025);
+    const groutW = float(0.028).add(hTileC.mul(0.036)).add(groutJitter);
+    const groutAnalytical = float(1.0).sub(smoothstep(groutW.mul(0.45), groutW.add(0.026), edgeDist)).mul(isHoriz);
+    const aoGrout = float(1.0).sub(smoothstep(float(0.36), float(0.72), pbrAo));
+    const groutMask = clamp(max(groutAnalytical.mul(0.92), aoGrout.mul(0.68)), 0.0, 1.0);
+
+    const chipCorner = float(1.0).sub(smoothstep(float(0.06), float(0.165), cornerDist.add(groutJitter.mul(2.2))))
+      .mul(smoothstep(float(0.66), float(0.72), hTileC))
+      .mul(isHoriz);
+    const crackDiag = abs(tileFrac.x.sub(tileFrac.y.mul(0.78).add(hTileA.mul(0.35))).add(fastWave3D(wp.mul(6.2)).sub(0.5).mul(0.14)));
+    const crackMask = float(1.0).sub(smoothstep(float(0.008), float(0.024), crackDiag))
+      .mul(smoothstep(float(0.78), float(0.84), hTileB))
+      .mul(isHoriz)
+      .mul(fHi);
+
+    const sandyGroutCol = mix(color(0x5b5145), color(0x887c6b), smoothstep(0.25, 0.78, nMid.mul(0.6).add(hTileC.mul(0.4))));
+    col = mix(col, sandyGroutCol, groutMask.mul(0.90));
+    col = mix(col, color(0x7d705e), chipCorner.mul(0.76));
+    col = mix(col, color(0x3a3028), crackMask.mul(0.68));
+
+    // Visible pale dust drifts in corners & along walls + dark grime pools along edges & under furniture!
+    const roomRad = vec2(positionLocal.x, positionLocal.z).length();
+    const cornerZone = smoothstep(float(2.0), float(4.6), roomRad.add(nMid.sub(0.5).mul(1.3)));
+    const dustDriftMask = cornerZone.mul(smoothstep(0.32, 0.78, nMacro.mul(0.55).add(nMid.mul(0.45))));
+    const trafficWave = fastWave3D(wp.mul(0.48).add(vec3(3.1, 0.0, 7.7)));
+    const footTraffic = smoothstep(0.34, 0.80, nMacro.mul(0.48).add(trafficWave.mul(0.32)).add(nMid.mul(0.20)))
+      .mul(float(1.0).sub(cornerZone.mul(0.65)));
+    const paleDustCol = mix(color(0xb7ab97), color(0xa59782), nMid);
+    // Pale clay/flour/ash dust settles into corner drifts, wall skirts & worn grout
+    col = mix(col, paleDustCol, clamp(dustDriftMask.mul(0.48).add(footTraffic.mul(float(0.18).add(groutMask.mul(0.36)))), 0.0, 0.65));
+    // Dark damp/sooty grime along outer walls, corners & shadowed spots (under tables/workbenches!)
+    const grimeMask = clamp(
+      cornerZone.mul(0.62).add(smoothstep(0.48, 0.84, float(1.0).sub(nMacro).mul(0.62).add(nMid.mul(0.38))).mul(0.40)),
+      0.0,
+      0.84
+    );
+    col = mix(col, col.mul(vec3(0.54, 0.50, 0.45)), grimeMask.mul(0.60));
+    col = col.mul(mix(float(0.56), float(1.06), pbrAo));
+
+    const crownWear = smoothstep(0.46, 0.86, pbrAo)
+      .mul(float(1.0).sub(groutMask))
+      .mul(float(1.0).sub(chipCorner))
+      .mul(float(0.45).add(hTileB.mul(0.55)));
+    roughNode = clamp(
+      mix(float(0.78), pbrRough.mul(0.46).add(0.46), float(0.65))
+        .sub(crownWear.mul(0.24))
+        .add(footTraffic.mul(0.16))
+        .add(dustDriftMask.mul(0.22))
+        .add(groutMask.mul(0.28))
+        .add(chipCorner.mul(0.20))
+        .add(hTileC.sub(0.5).mul(0.14)),
+      0.52,
+      0.98
+    );
+    grazingStrength = crownWear.mul(float(1.0).sub(footTraffic.mul(0.65))).mul(0.24).mul(isHoriz).mul(fHi);
+    aoFactor = clamp(
+      aoFactor.mul(mix(float(0.34), float(1.0), pbrAo))
+        .mul(float(1.0).sub(groutMask.mul(0.38)))
+        .mul(float(1.0).sub(grimeMask.mul(0.30))),
+      0.18,
+      1.0
+    );
+    // Pronounced per-tile tilt + beveled tile-lip normal so raking light reads uneven hand-laid pavers!
+    const tileTilt = vec3(hTileA.sub(0.5).mul(0.22), float(0.0), hTileC.sub(0.5).mul(0.22)).mul(isHoriz);
+    const bevelX = select(tileFrac.x.lessThan(0.5), float(-1.0), float(1.0))
+      .mul(float(1.0).sub(smoothstep(groutW, groutW.add(0.08), edgeX)));
+    const bevelY = select(tileFrac.y.lessThan(0.5), float(-1.0), float(1.0))
+      .mul(float(1.0).sub(smoothstep(groutW, groutW.add(0.08), edgeY)));
+    const tileLip = vec3(bevelX, float(0.0), bevelY).mul(0.26).mul(isHoriz);
+    const tileRotTn = select(uvSwap, vec2(tileTn.y.negate(), tileTn.x), tileTn);
+    normalDeltaW = vec3(tileRotTn.x, float(0.0), tileRotTn.y).mul(v.bump * 0.95).add(tileTilt).add(tileLip).mul(fMid);
+  }
+
+  // =========================================================================
+  // MODE 5: LEAN 6-FETCH DRESSED & MOSSY ASHLAR STONE WALL (zero Voronoi loop, 4x faster!)
   // =========================================================================
   else if (v.mode === 'ashlar' || v.mode === 'mossyAshlar') {
     const isMossyWall = v.mode === 'mossyAshlar';
-    const wallA = getPbrSet('old_stone_wall_02');       // 4K lin mean (0.249, 0.194, 0.126)
+    const wallA = getPbrSet('old_stone_wall_02');
     const wallB = isMossyWall ? getPbrSet('mossy_stone_wall') : getPbrSet('rustic_stone_wall_02');
 
-    const triA = sampleStochasticTriplanarPbr(wallA, wp, nW, 0.34, v.bump, 0.10);
-    const triB = sampleStochasticTriplanarPbr(wallB, wp.add(vec3(9.4, 3.1, 17.2)), nW, isMossyWall ? 0.36 : 0.32, v.bump * 1.08, 0.12);
-    const vorAsh = voronoiPatchNoise(vec2(wp.x.add(wp.z), wp.y).mul(0.36), 0.90);
+    const triA = sampleDominantPlanarPbr(wallA, wp, nW, 0.34, v.bump);
+    const triB = sampleDominantPlanarPbr(wallB, wp.add(vec3(9.4, 3.1, 17.2)), nW, isMossyWall ? 0.36 : 0.32, v.bump * 1.04);
     const ashlarMasonry = buildMasonryInfo(wp, nW, auxW, v.coursing > 0 ? v.coursing : 0.58, v.seamW, fMid);
     const blendB = isMossyWall
       ? clamp(
-          smoothstep(0.28, 0.72, vorAsh.cellId.mul(0.50).add(nMacro.mul(0.50)))
+          smoothstep(0.28, 0.72, nMid.mul(0.50).add(nMacro.mul(0.50)))
             .mul(float(0.42).add(northShade.mul(0.38)).add(localBaseDamp.mul(0.45)).add(cavEff.mul(0.35))),
           0.0,
           0.88
@@ -647,19 +1463,15 @@ export function marbleMaterial(o = {}) {
     const pbrRough = mix(triA.rough, triB.rough, blendB);
     const pbrAo = mix(triA.ao, triB.ao, blendB);
 
-    // Gentle natural limestone block variation (0.94..1.05 — ZERO harsh brick checkerboard!)
-    const ashlarHueShift = mix(vec3(0.97, 0.99, 1.01), vec3(1.03, 0.99, 0.96), vorAsh.cellId.mul(0.45).add(ashlarMasonry.blockId.mul(0.55)));
-    const ashlarBlockVal = float(0.94).add(ashlarMasonry.blockId.mul(0.11));
+    const ashlarHueShift = mix(vec3(0.97, 0.99, 1.01), vec3(1.03, 0.99, 0.96), nMid.mul(0.45).add(ashlarMasonry.blockId.mul(0.55)));
+    const ashlarBlockVal = float(0.92).add(ashlarMasonry.blockId.mul(0.15));
     col = baseCol.mul(ashlarHueShift).mul(ashlarBlockVal).mul(wallDetail).mul(float(0.88).add(nMacro.mul(0.22)));
     col = mix(col, ochreTint.mul(0.88), smoothstep(0.40, 0.78, nMid).mul(v.ochre * 0.65));
-    // Deep mortar-joint darkening from real 4K stone AO
-    col = col.mul(mix(float(0.36), float(1.08), pbrAo));
+    col = col.mul(mix(float(0.38), float(1.08), pbrAo));
 
-    // Upward-facing dusty-ochre & pale sage-lichen crusts on ashlar ledges & coping stones
-    const ledgeCrust = upMask.mul(smoothstep(0.34, 0.76, vorAsh.cellId));
-    col = mix(col, mix(dustCol, sageLichenCol, smoothstep(0.45, 0.85, vorAsh.cellHash2).mul(0.65)), ledgeCrust.mul(0.32));
+    const ledgeCrust = upMask.mul(smoothstep(0.34, 0.76, nMid));
+    col = mix(col, mix(dustCol, sageLichenCol, smoothstep(0.45, 0.85, nMacro).mul(0.65)), ledgeCrust.mul(0.32));
 
-    // Rainwater streaks, 0–0.9m rising damp & north-facing shady crevice moss patina (zero Simplex!)
     const rainNoise = fastWave3D(vec3(wp.x.mul(3.2), wp.y.mul(0.15), wp.z.mul(3.2)));
     const rainMask = smoothstep(0.56, 0.85, rainNoise).mul(vertMask).mul(v.weather).mul(fMid);
     col = mix(col, col.mul(vec3(0.60, 0.56, 0.50)), clamp(rainMask.mul(0.45), 0.0, 0.38));
@@ -668,14 +1480,13 @@ export function marbleMaterial(o = {}) {
     col = mix(col, col.mul(vec3(0.56, 0.51, 0.43)), dampBase.mul(0.52));
     const creviceMoss = clamp(
       northShade.mul(float(0.45).add(cavEff.mul(0.65)).add(localBaseDamp.mul(0.55)))
-        .mul(smoothstep(0.38, 0.78, vorAsh.cellHash2)),
+        .mul(smoothstep(0.38, 0.78, nMid)),
       0.0,
       isMossyWall ? 0.68 : 0.34
     );
     col = mix(col, mix(shadeMossCol, sageLichenCol.mul(0.72), nMid.mul(0.45)), creviceMoss);
     col = col.mul(float(1.0).sub(cavEff.mul(0.60)));
 
-    // Worn sunlit stone faces catch subtle grazing sheen while mortar joints stay dead-matte (0.94-0.98)
     const mortarMask = float(1.0).sub(smoothstep(float(0.32), float(0.72), pbrAo));
     const stoneCrown = smoothstep(0.58, 0.90, pbrAo).mul(float(1.0).sub(creviceMoss));
     roughNode = clamp(
@@ -693,159 +1504,367 @@ export function marbleMaterial(o = {}) {
   }
 
   // =========================================================================
-  // MODE 6: 4K HIGH-CONTRAST ANCIENT STONE FLAGSTONE PAVING (`cobblestone_floor_03` + `cobblestone_floor_04`)
-  // Hex/Voronoi stochastic sampling + foot-worn glossy crowns (0.28-0.42) vs dead-matte soil joints (0.94-0.98)!
+  // MODE 6: DRESSED CLASSICAL GREEK LIMESTONE COURTYARD FLAGSTONES (`03` courtyard — irregular slabs, thin grime joints!)
+  // Breaks any uniform slab grid via variable-width courses, per-row slab lengths, random slab merges/dutchmen,
+  // per-slab UV offset & scale hash, ±8% per-slab tone variation & thin packed-earth grime joints (NOT black bars!)
   // =========================================================================
   else if (v.mode === 'flagstone') {
-    const paveA = getPbrSet('cobblestone_floor_03');    // 4K lin mean (0.206, 0.183, 0.129)
-    const paveB = getPbrSet('cobblestone_floor_04');    // 2K lin mean (0.283, 0.231, 0.152)
-
-    const uv1 = vec2(wp.x, wp.z).mul(float(0.46));
-    const uv2 = vec2(wp.x, wp.z).mul(float(0.38)).add(vec2(9.2, 14.6));
-
-    // Offset-only / slight-angle stochastic sampling kills plaza tiling while keeping stone courses aligned
-    const stochA = sampleStochasticPbr(paveA, uv1, { rotate: 0.10, normalStrength: v.bump, sharpness: 6.0, patchScale: 0.72 });
-    const stochB = sampleStochasticPbr(paveB, uv2, { rotate: 0.12, normalStrength: v.bump * 0.96, sharpness: 6.0, patchScale: 0.68 });
-
-    const vorPlaza = voronoiPatchNoise(wp.xz.mul(0.48), 0.90);
-    const vorStone = voronoiPatchNoise(wp.xz.mul(1.85), 0.88);
-    const blendPave = smoothstep(0.26, 0.74, vorPlaza.cellId).mul(0.44);
-
-    const horizDiff = mix(
-      pow(clamp(stochA.diff.div(vec3(0.206, 0.183, 0.129)), 0.18, 2.05), vec3(1.38)),
-      pow(clamp(stochB.diff.div(vec3(0.283, 0.231, 0.152)), 0.18, 2.05), vec3(1.36)),
-      blendPave
-    );
-    const horizRough = mix(stochA.rough, stochB.rough, blendPave);
-    const horizAo = mix(stochA.ao, stochB.ao, blendPave);
-    const horizDelta = mix(stochA.normalDelta, stochB.normalDelta, blendPave);
-
-    const tri = sampleTriplanarPbr(paveA, wp, nW, 0.46, v.bump);
+    const paveA = getPbrSet('cobblestone_floor_03'); // 3 bindings
+    const jointDirtPbr = getPbrSet('stony_dirt_path'); // +3 bindings = 6 <= 10!
     const isHoriz = smoothstep(0.45, 0.78, abs(nW.y));
 
-    const normPave = mix(pow(clamp(tri.diff.div(vec3(0.206, 0.183, 0.129)), 0.22, 1.95), vec3(1.32)), horizDiff, isHoriz);
-    const pbrRough = mix(tri.rough, horizRough, isHoriz);
-    const pbrAo = mix(tri.ao, horizAo, isHoriz);
+    // Near-field (<= 25m) parallax shift for recessed flagstone joints (gives true recessed stone depth at 1:1!)
+    const pomFadeF = float(1.0).sub(smoothstep(float(11.0), float(25.0), dist)).mul(isHoriz);
+    const vHorizF = vec2(viewDir.x, viewDir.z).div(max(abs(viewDir.y), float(0.36)));
 
-    // Organic Voronoi per-stone hue variation (warm honey limestone / sun-bleached travertine / cool Attic slate / ochre dust)
-    let slabTint = mix(color(0x9a8b74), color(0xbaa584), smoothstep(0.12, 0.48, vorStone.cellId));
-    slabTint = mix(slabTint, color(0x7c7970), smoothstep(0.52, 0.82, vorStone.cellId).mul(0.72));
-    slabTint = mix(slabTint, color(0xc7b99e), smoothstep(0.80, 0.98, vorStone.cellHash2).mul(0.65));
+    // Irregular course widths (~0.50..0.86m) + per-row varying slab lengths (0.68..1.30m) + random merges & dutchmen!
+    const rowCoord = wp.z.div(0.68).add(sin(wp.z.mul(0.85)).mul(0.24)).add(cos(wp.z.mul(1.95)).mul(0.06));
+    const slabRowI = floor(rowCoord);
+    const slabRowFrac = fract(rowCoord);
+    const rowLen = float(0.68).add(hash21(slabRowI, float(3.7)).mul(0.62));
+    const slabStagger = hash21(slabRowI, float(13.7)).mul(rowLen);
+    const slabColF = wp.x.add(slabStagger).div(rowLen);
+    const slabColI = floor(slabColF);
+    const slabColFrac = fract(slabColF);
 
-    // Deep dark soil-filled & mossy mortar joints driven by BOTH low AO AND dark photographic crevice luminance
-    // (carves razor-sharp 3D cobblestone separation at 1:1 zoom in V4 & V2!)
-    const paveLuma = normPave.r.mul(0.30).add(normPave.g.mul(0.58)).add(normPave.b.mul(0.12));
-    const aoJoint = float(1.0).sub(smoothstep(float(0.46), float(0.84), pbrAo));
-    const lumJoint = float(1.0).sub(smoothstep(float(0.40), float(0.82), paveLuma));
-    const jointMask = clamp(max(aoJoint, lumJoint.mul(0.88)), 0.0, 1.0);
-    const mossJointAmt = smoothstep(0.46, 0.84, vorPlaza.cellHash2.mul(0.65).add(vorStone.cellId.mul(0.35)));
-    const jointSoil = mix(color(0x1b150e), color(0x3a4722), mossJointAmt.mul(0.68));
+    // Deterministic random slab merge (~24% merge with right neighbor into extra-long slab) & short dutchman insert (~18%)
+    const mergeHashL = hash21(slabRowI.add(7.1), slabColI);
+    const mergeHashR = hash21(slabRowI.add(7.1), slabColI.sub(1.0));
+    const dropRightSeam = step(float(0.76), mergeHashL);
+    const dropLeftSeam = step(float(0.76), mergeHashR);
+    const mergedColId = select(dropLeftSeam.greaterThan(0.5), slabColI.sub(1.0), slabColI);
+    const dutchSplit = step(float(0.82), hash21(slabRowI.add(53.3), mergedColId)).mul(float(1.0).sub(dropRightSeam)).mul(float(1.0).sub(dropLeftSeam));
+    const dutchPos = float(0.36).add(hash21(slabRowI.add(71.9), mergedColId).mul(0.28));
+    const subId = dutchSplit.mul(step(dutchPos, slabColFrac));
 
-    col = mix(baseCol, slabTint, float(0.62)).mul(normPave).mul(float(0.80).add(vorPlaza.cellHash2.mul(0.32)));
-    col = mix(col, jointSoil, jointMask.mul(0.92));
-    col = col.mul(mix(float(0.22), float(1.16), pbrAo));
-    // Subtle dark rising damp & olive moss right along vertical flagstone curb edges
-    const curbMoss = vertMask.mul(smoothstep(0.32, 0.78, vorStone.cellHash2));
-    col = mix(col, color(0x364220), curbMoss.mul(0.42));
-    col = col.mul(float(1.0).sub(cav.mul(0.62)));
+    const slabH1 = hash21(slabRowI, mergedColId.add(subId.mul(13.1)));
+    const slabH2 = hash21(slabRowI.add(31.7), mergedColId.add(subId.mul(29.3)).add(17.3));
+    const slabH3 = hash21(slabRowI.add(61.1), mergedColId.add(43.9));
 
-    // Foot-worn polished walking-path crowns: roughness drops to 0.20-0.34 on clean high-AO stone tops
-    // while dusty/mossy mortar joints stay dead-matte (0.95-0.98)!
-    const wearPolish = smoothstep(0.52, 0.84, pbrAo)
-      .mul(float(1.0).sub(jointMask))
-      .mul(float(0.62).add(smoothstep(0.20, 0.72, vorPlaza.cellId).mul(0.38)));
+    // Per-slab UV offset & scale hash + near-field 4-step POM (`<= 25m`) so flagstone grain & micro-pits read 3D!
+    const slabScale = float(0.32).add(slabH2.mul(0.16));
+    const uvARaw = vec2(wp.x, wp.z).mul(slabScale).add(vec2(slabH1.mul(4.73), slabH3.mul(6.19)));
+    const uvA = applyHorizontalPomUv(paveA, uvARaw, wp, cameraPosition, 0.024);
+    const diffA = texture(paveA.map, uvA).rgb;
+    const armA = texture(paveA.armMap, uvA).rgb;
+    const tnA = texture(paveA.normalMap, uvA).xy.mul(2.0).sub(1.0);
+
+    // Real 4K photoscanned gritty soil & fine pebbles (`stony_dirt_path`, 0.68 repeats/m) packed into recessed joints!
+    const uvJointDirt = vec2(wp.x, wp.z).sub(vHorizF.mul(0.028).mul(pomFadeF)).mul(0.68);
+    const jDirtDiff = texture(jointDirtPbr.map, uvJointDirt).rgb;
+    const jDirtArm = texture(jointDirtPbr.armMap, uvJointDirt).rgb;
+    const jDirtTn = texture(jointDirtPbr.normalMap, uvJointDirt).xy.mul(2.0).sub(1.0);
+
+    const lumA = dot(diffA, vec3(0.299, 0.587, 0.114));
+    const pbrLum = clamp(lumA.div(float(0.180)), 0.78, 1.20);
+    const pbrRough = armA.g;
+    const pbrAo = armA.r;
+
+    // Parallax-recessed grime-filled mortar/earth joints (2-step joint parallax shift in <= 25m!)
+    const jWobble = fastWave3D(wp.mul(6.5)).sub(0.5).mul(0.006);
+    const dRowEdge0 = min(slabRowFrac, float(1.0).sub(slabRowFrac)).add(jWobble);
+    const dLeftEdge0 = select(dropLeftSeam.greaterThan(0.5), float(1.0), slabColFrac);
+    const dRightEdge0 = select(dropRightSeam.greaterThan(0.5), float(1.0), float(1.0).sub(slabColFrac));
+    const dDutchEdge0 = select(dutchSplit.greaterThan(0.5), abs(slabColFrac.sub(dutchPos)), float(1.0));
+    const dColEdge0 = min(min(dLeftEdge0, dRightEdge0), dDutchEdge0).add(jWobble);
+    const groutZ0 = float(1.0).sub(smoothstep(float(0.006), float(0.020), dRowEdge0));
+    const groutX0 = float(1.0).sub(smoothstep(float(0.005), float(0.017), dColEdge0));
+    const jointRough0 = clamp(max(groutZ0, groutX0), 0.0, 1.0);
+
+    // Shift world XZ along view ray strictly inside recessed joint trough so joint wall reveals 3D thickness!
+    const wpJoint = wp.sub(vec3(vHorizF.x, float(0.0), vHorizF.y).mul(jointRough0.mul(0.032).mul(pomFadeF)));
+    const rowFracP = fract(wpJoint.z.div(0.68).add(sin(wpJoint.z.mul(0.85)).mul(0.24)).add(cos(wpJoint.z.mul(1.95)).mul(0.06)));
+    const colFracP = fract(wpJoint.x.add(slabStagger).div(rowLen));
+    const dRowEdge = min(rowFracP, float(1.0).sub(rowFracP)).add(jWobble);
+    const dLeftEdge = select(dropLeftSeam.greaterThan(0.5), float(1.0), colFracP);
+    const dRightEdge = select(dropRightSeam.greaterThan(0.5), float(1.0), float(1.0).sub(colFracP));
+    const dDutchEdge = select(dutchSplit.greaterThan(0.5), abs(colFracP.sub(dutchPos)), float(1.0));
+    const dColEdge = min(min(dLeftEdge, dRightEdge), dDutchEdge).add(jWobble);
+
+    const groutZ = float(1.0).sub(smoothstep(float(0.006), float(0.019), dRowEdge));
+    const groutX = float(1.0).sub(smoothstep(float(0.005), float(0.016), dColEdge));
+    const jointMask = clamp(max(groutZ, groutX), 0.0, 1.0);
+
+    // Warm sun-baked Attic limestone slab palette with clear ±8% per-slab tone & warm/cool quarry variation!
+    let slabTint = mix(color(0xb0a188), color(0xdfd2ba), slabH1);
+    slabTint = mix(slabTint, color(0xa89a84), smoothstep(0.50, 0.88, nMid).mul(0.38));
+    slabTint = slabTint.mul(float(0.86).add(slabH2.mul(0.28))).mul(vec3(mix(float(1.0), pbrLum, float(0.58))));
+
+    // Height-blended photoscanned Attic soil & grit packed into recessed joints & low stone hollows!
+    const groutCol = mix(color(0x6e6454), jDirtDiff.mul(vec3(1.55, 1.48, 1.32)), float(0.68));
+    const dirtHeightMask = heightBlendWeight(
+      pbrAo,
+      jDirtArm.r.mul(0.85).add(0.15),
+      clamp(jointMask.mul(0.92).add(float(1.0).sub(pbrAo).mul(0.26)), 0.0, 1.0),
+      0.13
+    );
+    const edgeWearMask = clamp(
+      max(
+        smoothstep(float(0.014), float(0.048), dRowEdge).mul(float(1.0).sub(smoothstep(float(0.048), float(0.11), dRowEdge))),
+        smoothstep(float(0.012), float(0.040), dColEdge).mul(float(1.0).sub(smoothstep(float(0.040), float(0.095), dColEdge)))
+      ),
+      0.0,
+      1.0
+    ).mul(float(1.0).sub(jointMask));
+    col = mix(slabTint, slabTint.mul(vec3(1.06, 1.04, 1.00)), edgeWearMask.mul(0.34));
+    col = mix(col, groutCol, dirtHeightMask.mul(0.82));
+    const dustSweep = smoothstep(0.42, 0.82, nMacro.mul(0.58).add(nMid.mul(0.42))).mul(jointMask.mul(0.55).add(0.14));
+    col = mix(col, color(0xc2b59d), dustSweep.mul(0.26));
+    col = col.mul(mix(float(0.80), float(1.04), pbrAo));
+    col = col.mul(float(1.0).sub(cav.mul(0.34)));
+
+    const wearPolish = smoothstep(0.38, 0.82, slabH2).mul(float(1.0).sub(dirtHeightMask));
     roughNode = clamp(
-      mix(float(baseRough), pbrRough, float(0.82))
-        .sub(wearPolish.mul(0.54))
-        .add(jointMask.mul(0.42)),
-      0.20,
+      mix(float(0.82), pbrRough.mul(0.22).add(0.70), float(0.58))
+        .sub(wearPolish.mul(0.16))
+        .add(dirtHeightMask.mul(0.20)),
+      0.60,
       0.98
     );
-    grazingStrength = wearPolish.mul(isHoriz).mul(0.88).mul(fMid);
-    aoFactor = clamp(aoFactor.mul(mix(float(0.18), float(1.0), pbrAo)).mul(float(1.0).sub(jointMask.mul(0.42))), 0.14, 1.0);
-    normalDeltaW = mix(tri.normalDelta, horizDelta, isHoriz).mul(fMid);
+    grazingStrength = wearPolish.mul(isHoriz).mul(0.16).mul(fMid);
+    aoFactor = clamp(aoFactor.mul(mix(float(0.70), float(1.0), pbrAo)).mul(float(1.0).sub(jointMask.mul(0.30))), 0.28, 1.0);
+
+    // Tactile slab surface normal + steep parallax-recessed joint edge bevels + gritty soil micro-normals!
+    const bevX = select(slabColFrac.lessThan(0.5), float(-1.0), float(1.0)).mul(clamp(groutX.mul(1.25).add(edgeWearMask.mul(0.42)), 0.0, 1.0));
+    const bevZ = select(slabRowFrac.lessThan(0.5), float(-1.0), float(1.0)).mul(clamp(groutZ.mul(1.25).add(edgeWearMask.mul(0.42)), 0.0, 1.0));
+    const tnCalm = mix(tnA.mul(v.bump * 0.34), jDirtTn.mul(0.72), dirtHeightMask);
+    normalDeltaW = vec3(tnCalm.x.add(bevX.mul(0.34)), float(0.0), tnCalm.y.add(bevZ.mul(0.34))).mul(isHoriz).mul(fMid);
   }
 
   // =========================================================================
-  // MODE 7: PHOTOGRAPHIC 2K PENTELIC / PARIAN / POROS / ELEUSINIAN / POLYCHROMY
-  // Stochastic triplanar `marble_01` + crisp mortar seams + rain streaks + rising damp (ZERO Dalmatian spots!)
+  // MODE 7: LEAN 3-FETCH PENTELIC / PARIAN / POROUS ATTIC POROS / ELEUSINIAN / POLYCHROMY
+  // 4x faster than 12-fetch triplanar! `poros` uses pitted `sandstone_blocks_04` (3 bindings),
+  // fine marble uses axis-aligned `marble_01` + geological mottling, rain streaks & per-block variation!
   // =========================================================================
   else {
     const isPoros = v.mode === 'poros';
-    const stonePbr = getPbrSet('marble_01');
+    const stonePbr = getPbrSet(isPoros ? 'sandstone_blocks_04' : 'marble_01');
+    // Real 4K photoscanned Attic soil & grit packed into horizontal `10` Acropolis flagstone joints (`6 <= 10` bindings!)
+    const plazaSoilPbr = isPoros ? getPbrSet('stony_dirt_path') : null;
 
-    const courseH = v.coursing > 0 ? v.coursing : 0.62;
-    const masonry = v.coursing > 0
-      ? buildMasonryInfo(wp, nW, auxW, courseH, v.seamW, fMid)
-      : { seam: float(0.0), blockId: float(0.5), cH: float(courseH), isVert: vertMask };
-
-    // Offset UV per ashlar block + subtle stochastic triplanar (±8°) so large walls never tile
-    // Crisp 4K photographic stone micro-relief (`0.84x` on fine marble, `0.95x` on poros) for 1:1 tactile depth!
-    const wpBlock = wp.add(vec3(masonry.blockId.mul(3.7), float(0.0), masonry.blockId.mul(5.1)));
-    const triStone = sampleStochasticTriplanarPbr(stonePbr, wpBlock, nW, isPoros ? 0.44 : 0.46, v.bump * (isPoros ? 0.92 : 0.84), 0.14);
-
-    // Normalize photographic 4K marble_01 around measured linear mean (0.475, 0.341, 0.212)
-    // Rich micro-grain contrast while keeping slender fluted columns clean
     const isFineMarble = variantName === 'parian' || variantName === 'pentelic' || variantName === 'polished';
-    const stoneLo = isFineMarble ? 0.74 : (isPoros ? 0.68 : 0.64);
-    const stoneHi = isFineMarble ? 1.24 : (isPoros ? 1.28 : 1.32);
-    const stoneNorm = clamp(triStone.diff.div(vec3(0.475, 0.341, 0.212)), stoneLo, stoneHi);
-    const texDetail = pow(stoneNorm, vec3(isFineMarble ? 1.12 : 1.18));
+    const realSeamW = isFineMarble ? Math.min(v.seamW, 0.0042) : Math.min(v.seamW, 0.0085);
+    const courseH = v.coursing > 0 ? v.coursing : 0.62;
+    // Near-field (<= 25m) Parallax Occlusion Mapping on horizontal `poros` flagstones (`10` Acropolis plaza!):
+    // Shifts both stone micro-relief and recessed slab joint coordinates along the view tangent for genuine 3D joint depth!
+    const pomFadeP = isPoros ? float(1.0).sub(smoothstep(float(11.0), float(25.0), dist)).mul(upMask) : float(0.0);
+    const vHorizP = vec2(viewDir.x, viewDir.z).div(max(abs(viewDir.y), float(0.36)));
+    const masonryRaw = v.coursing > 0
+      ? buildMasonryInfo(wp, nW, auxW, courseH, realSeamW, fMid)
+      : { seam: float(0.0), blockId: float(0.5), cH: float(courseH), isVert: vertMask };
+    const wpJointPom = isPoros
+      ? wp.sub(vec3(vHorizP.x, float(0.0), vHorizP.y).mul(masonryRaw.seam.mul(0.036).mul(pomFadeP)))
+      : wp;
+    const masonry = isPoros && v.coursing > 0
+      ? buildMasonryInfo(wpJointPom, nW, auxW, courseH, realSeamW, fMid)
+      : masonryRaw;
+
+    const stoneScale = isPoros ? 0.44 : (isFineMarble ? 0.44 : 0.44);
+    // For fine Pentelic/Parian ashlar (`09` Erechtheion!), give EACH individual stone block its own deterministic
+    // UV offset + rotation (`0°/90°/180°/270°` + oblique mineral-bedding tilt) so every carved marble block displays
+    // distinct quarry veining, pitting & micro-normal relief stopping cleanly at block seams (NEVER flat tiles!)
+    let stoneSamplePos = wp;
+    let blkH1 = float(0.5);
+    let blkH2 = float(0.5);
+    if (isFineMarble && !v.pigment) {
+      const wallTanF = normalize(vec3(nW.z, float(0.0), nW.x.negate()).add(vec3(1e-5, 0.0, 0.0)));
+      const blkHoriz = dot(wp, wallTanF);
+      const blkRowI = floor(wp.y.div(float(0.495)));
+      const blkStag = fract(blkRowI.mul(0.5)).mul(0.65);
+      const blkColI = floor(blkHoriz.add(blkStag).div(float(1.30)));
+      blkH1 = hash21(blkRowI, blkColI);
+      blkH2 = hash21(blkRowI.add(37.3), blkColI.add(19.7));
+      const blkH3 = hash21(blkRowI.add(71.1), blkColI.add(53.9));
+      const blkAng = floor(blkH1.mul(4.0)).mul(1.5707963).add(blkH2.sub(0.5).mul(0.55));
+      const cA = cos(blkAng);
+      const sA = sin(blkAng);
+      const rotH = blkHoriz.mul(cA).sub(wp.y.mul(sA)).add(blkH2.mul(7.31));
+      const rotY = blkHoriz.mul(sA).add(wp.y.mul(cA)).add(blkH3.mul(5.87));
+      const rotWallPos = wallTanF.mul(rotH).add(vec3(float(0.0), rotY, float(0.0))).add(nW.mul(dot(wp, nW)));
+      stoneSamplePos = mix(wp, rotWallPos, vertMask);
+    } else if (isPoros) {
+      // Near-field 4-step POM on horizontal `10` Acropolis poros paving slabs (`<= 25m` only!)
+      const uvPomP = applyHorizontalPomUv(stonePbr, vec2(wp.x, wp.z).mul(stoneScale), wp, cameraPosition, 0.028);
+      const wpPomP = vec3(uvPomP.x.div(stoneScale), wp.y, uvPomP.y.div(stoneScale));
+      stoneSamplePos = mix(wp, wpPomP, pomFadeP);
+    }
+    const triStone = sampleDominantPlanarPbr(stonePbr, stoneSamplePos, nW, stoneScale, v.bump * (isPoros ? 1.24 : (isFineMarble ? 1.18 : 0.84)));
+
+    // Normalize photographic stone around exact measured linear mean
+    // sandstone_blocks_04: (0.5624, 0.3794, 0.2186); marble_01: (0.475, 0.341, 0.212)
+    const stoneMean = isPoros ? vec3(0.5624, 0.3794, 0.2186) : vec3(0.475, 0.341, 0.212);
+    const stoneLo = isFineMarble ? 0.62 : (isPoros ? 0.56 : 0.62);
+    const stoneHi = isFineMarble ? 1.34 : (isPoros ? 1.38 : 1.34);
+    const stoneNorm = clamp(triStone.diff.div(stoneMean), stoneLo, stoneHi);
+    const texDetail = pow(stoneNorm, vec3(isFineMarble ? 1.30 : (isPoros ? 1.24 : 1.18)));
 
     const pbrRough = triStone.rough;
     const pbrAo = triStone.ao;
-    const detailWeight = isPoros ? 0.76 : (v.pigment ? 0.54 : (isFineMarble ? 0.56 : 0.76));
+    const detailWeight = isPoros ? 0.86 : (v.pigment ? 0.54 : (isFineMarble ? 0.78 : 0.80));
 
-    // Gentle natural limestone block variation (0.95..1.05 — ZERO dark/light chess checkerboard!)
-    const blockVar = masonry.blockId.sub(0.5).mul(isPoros ? 0.10 : (isFineMarble ? 0.06 : 0.08));
-    const stoneHueShift = mix(vec3(0.975, 0.99, 1.01), vec3(1.025, 0.995, 0.97), masonry.blockId);
+    // Restrained ±4% per-block tone jitter on fine marble (carved stone identity comes from unique per-block marble
+    // veining, crystal pitting & mineral foliation rather than flat tile color-blocks!)
+    const fineBlockSpan = isFineMarble ? float(0.085) : (isPoros ? float(0.22) : float(0.16));
+    const blockVar = masonry.blockId.sub(0.5).mul(fineBlockSpan);
+    const stoneHueShift = mix(
+      isPoros ? vec3(0.94, 0.98, 1.03) : vec3(0.976, 0.992, 1.012),
+      isPoros ? vec3(1.06, 0.99, 0.92) : vec3(1.024, 0.996, 0.972),
+      masonry.blockId
+    );
+    // Broad multi-scale geological mottling clouds breaking any uniform stone run
+    const geoMottle = nMacro.mul(0.50).add(nMid.mul(0.32)).add(fastWave3D(wp.mul(0.22).add(vec3(3.1, 7.4, 5.2))).mul(0.18));
     col = baseCol.mul(stoneHueShift).mul(mix(vec3(1.0), texDetail, float(detailWeight)));
-    col = col.mul(float(0.92).add(nMacro.mul(0.14)).add(blockVar));
-
-    // Warm sun-baked Pentelic iron-oxide veining & honey-ochre patina (ac_landmarks_01.jpg — zero Simplex!)
-    const veinMask = smoothstep(0.46, 0.78, fastWave3D(wpBlock.mul(vec3(0.85, 0.42, 0.85))).mul(0.55).add(nMid.mul(0.45)));
-    const patMask = smoothstep(0.30, 0.72, nMacro.mul(0.60).add(nMid.mul(0.40)).add(strk.mul(0.22)));
-    col = mix(col, col.mul(vec3(1.05, 0.88, 0.66)), clamp(patMask.mul(upMask.mul(0.50).add(0.50)).add(veinMask.mul(0.24)), 0.0, 1.0).mul(v.ochre));
-
-    // Subtle olive-grey lower-drum marble patina (0..1.8m) matching Temple of Hephaestus columns in ac_landmarks_01.jpg
+    col = col.mul(float(0.87).add(geoMottle.mul(0.24)).add(blockVar));
     if (isFineMarble && !v.pigment) {
-      const lowerDrumPatina = smoothstep(float(1.85), float(0.0), max(positionLocal.y, float(0.0)))
-        .mul(step(float(-0.15), positionLocal.y))
-        .mul(vertMask)
-        .mul(float(0.55).add(nMacro.mul(0.45)));
-      col = mix(col, color(0x8c8d82), clamp(lowerDrumPatina.mul(0.32), 0.0, 0.28));
+      // Per-block Pentelic mineral foliation veins & subtle carved chisel micro-pitting (stops cleanly at block seams!)
+      const mineralVein = smoothstep(float(0.62), float(0.86), fastWave3D(stoneSamplePos.mul(vec3(2.4, 5.2, 2.4))));
+      const stonePitting = float(1.0).sub(smoothstep(float(0.36), float(0.72), pbrAo));
+      col = mix(col, col.mul(vec3(0.88, 0.84, 0.77)), mineralVein.mul(0.36));
+      col = mix(col, col.mul(vec3(0.78, 0.74, 0.68)), stonePitting.mul(0.34));
     }
 
-    // Upward-facing warm dusty-ochre & pale sage-lichen crusts on cornices, ledges & column bases
-    const upDustAmt = isFineMarble ? 0.14 : (isPoros ? 0.30 : 0.22);
-    const upLichenMask = upMask.mul(smoothstep(0.42, 0.80, nMacro.mul(0.55).add(nMid.mul(0.45)))).mul(v.weather);
-    col = mix(col, mix(dustCol, sageLichenCol, smoothstep(0.50, 0.84, nMid).mul(isFineMarble ? 0.30 : 0.62)), upLichenMask.mul(upDustAmt));
+    // Soft dark rainwater streaks under cornice & podium moulding + drafted margin on fine Pentelic/Parian walls (`09`!)
+    if (isFineMarble && !v.pigment) {
+      const corniceWave = fastWave3D(vec3(wp.x.mul(0.65), wp.y.mul(0.18), wp.z.mul(0.65)));
+      const underCorniceRain = smoothstep(float(4.55).add(corniceWave.sub(0.5).mul(0.85)), float(6.45), positionLocal.y)
+        .mul(vertMask)
+        .mul(float(0.55).add(corniceWave.mul(0.45)));
+      col = mix(col, col.mul(vec3(0.70, 0.67, 0.63)), underCorniceRain.mul(0.56));
 
-    // Rainwater staining streaks under cornices, down column shafts & retaining walls (zero Simplex!)
-    const streakNoise = fastWave3D(vec3(wp.x.mul(3.4), wp.y.mul(0.14), wp.z.mul(3.4)));
-    const fineStreak = fastWave3D(vec3(wp.x.mul(9.5), wp.y.mul(0.28), wp.z.mul(9.5)));
-    const streakMask = smoothstep(0.52, 0.84, streakNoise.mul(0.62).add(fineStreak.mul(0.38)))
+      // Non-periodic soft dark rainwater runoff streaks descending below upper cornice (y~5.4..6.5m) & Caryatid podium moulding (y~2.1..2.6m)
+      const wallHorizM = dot(wp, normalize(vec3(nW.z, float(0.0), nW.x.negate()).add(vec3(1e-5, 0.0, 0.0))));
+      const mWarp = wallHorizM.add(nMacro.sub(0.5).mul(0.75));
+      const mCell = floor(mWarp.div(0.72));
+      const mFrac = fract(mWarp.div(0.72));
+      const mCtr = float(0.18).add(hash21(mCell, float(23.1)).mul(0.64));
+      const mHas = step(float(0.30), hash21(mCell, float(51.7)));
+      const mWid = float(0.09).add(hash21(mCell, float(87.3)).mul(0.15));
+      const mJit = fastWave3D(vec3(wallHorizM.mul(1.8), wp.y.mul(1.2), wp.z.mul(1.8))).sub(0.5).mul(0.045);
+      const mProf = float(1.0).sub(smoothstep(mWid.mul(0.18), mWid, abs(mFrac.sub(mCtr).add(mJit)))).mul(mHas);
+      const mLen = float(1.05).add(hash21(mCell, float(67.9)).mul(1.35));
+      const topMouldDrip = smoothstep(float(6.25).sub(mLen), float(5.55), positionLocal.y)
+        .mul(float(1.0).sub(smoothstep(float(6.35), float(6.65), positionLocal.y)));
+      const podMouldDrip = smoothstep(float(2.45).sub(mLen.mul(0.72)), float(2.22), positionLocal.y)
+        .mul(float(1.0).sub(smoothstep(float(2.38), float(2.58), positionLocal.y)));
+      const corniceStreak = clamp(mProf.mul(max(topMouldDrip, podMouldDrip.mul(0.82))).mul(vertMask).mul(fMid), 0.0, 1.0);
+      col = mix(col, col.mul(vec3(0.56, 0.52, 0.46)), corniceStreak.mul(0.76));
+
+      // Subtle drafted-margin perimeter band (soft matte tooled border around blocks, NEVER a bright grid!)
+      const isodomicY = fract(wp.y.div(float(0.495)));
+      const draftedBand = float(1.0).sub(smoothstep(float(0.012), float(0.058), min(isodomicY, float(1.0).sub(isodomicY))))
+        .mul(vertMask)
+        .mul(fHi);
+      col = mix(col, col.mul(vec3(0.92, 0.91, 0.89)), draftedBand.mul(0.42));
+    }
+
+    // Warm sun-baked Pentelic/Poros iron-oxide veining & honey-ochre patina clouds
+    const veinMask = smoothstep(0.42, 0.78, fastWave3D(wp.mul(vec3(0.85, 0.42, 0.85))).mul(0.55).add(nMid.mul(0.45)));
+    const patMask = smoothstep(0.26, 0.72, geoMottle.mul(0.75).add(strk.mul(0.25)));
+    col = mix(col, col.mul(vec3(1.07, 0.88, 0.64)), clamp(patMask.mul(upMask.mul(0.50).add(0.50)).add(veinMask.mul(0.28)), 0.0, 1.0).mul(v.ochre * (isPoros ? 1.28 : 1.05)));
+
+    // Authentic Pentelic Iron-Oxidation Honey-Ochre Patina (`10` Parthenon & `11` Stoa — ~2x stronger in R25!):
+    // 1) Concentrated rich golden-honey Fe2O3 patina on sunlit weather faces & lower column drums (0..4.8m)
+    // 2) ~6-8% visible organic value & warmth variation across the colonnade (adjacent drums & columns read individually!)
+    // 3) Grime nestled into column flute bottoms & recessed moldings (`cavEff`) + darker weathered stylobate edges
+    // Gated by `sunWeatherFace` so shaded `09` Erechtheion stays balanced while sunlit `10` Parthenon & `11` Stoa glow!
+    if (isFineMarble && !v.pigment) {
+      const sunWeatherFace = smoothstep(float(-0.08), float(0.72), dot(nW, SKY_UNIFORMS.sunDir));
+      const weatherFace = mix(float(0.22), float(1.0), sunWeatherFace);
+      const honeyCloud = smoothstep(0.18, 0.80, nMacro.mul(0.50).add(nMid.mul(0.32)).add(veinMask.mul(0.18)));
+      // Colonnade-scale organic column-to-column & drum-to-drum variation (~6-8% visible sRGB value shift across Parthenon!)
+      const colWaveA = fastWave3D(vec3(wp.x.mul(0.28), wp.y.mul(0.38), wp.z.mul(0.28)));
+      const colWaveB = fastWave3D(vec3(wp.x.mul(0.62).add(7.3), wp.y.mul(0.78), wp.z.mul(0.62).add(4.1)));
+      const colonnadeVar = smoothstep(0.18, 0.82, colWaveA.mul(0.62).add(colWaveB.mul(0.38)));
+      // Shift sunlit columns organically between paler ivory-cream and richer warm oxidized honey-ochre (~6-8% sRGB range!)
+      const colonnadeMul = mix(vec3(0.82, 0.74, 0.62), vec3(1.03, 1.00, 0.96), colonnadeVar);
+      col = mix(col, col.mul(colonnadeMul), sunWeatherFace.mul(0.78));
+
+      // ~2x stronger warm honey-ochre Pentelic Fe2O3 oxidation on sun/weather-exposed faces
+      const weatherHoney = weatherFace.mul(honeyCloud).mul(upMask.mul(0.25).add(0.75));
+      col = mix(col, col.mul(vec3(0.92, 0.72, 0.44)), clamp(weatherHoney.mul(0.84), 0.0, 0.76));
+
+      // Lower column drum & wall-base warm honey-ochre oxidation (0..4.8m — lower ~45% of 10.4m Parthenon columns!)
+      const drumWave = fastWave3D(vec3(wp.x.mul(0.45), float(1.1), wp.z.mul(0.45))).sub(0.5).mul(1.35);
+      const lowerDrumPatina = smoothstep(float(4.80).add(drumWave), float(0.0), max(positionLocal.y, float(0.0)))
+        .mul(step(float(-0.15), positionLocal.y))
+        .mul(vertMask)
+        .mul(float(0.48).add(honeyCloud.mul(0.32)).add(float(1.0).sub(colonnadeVar).mul(0.24)));
+      const drumStrength = mix(float(0.22), float(0.74), sunWeatherFace);
+      col = mix(col, mix(col.mul(vec3(0.86, 0.66, 0.42)), color(0xb48448), float(0.38)), clamp(lowerDrumPatina.mul(drumStrength), 0.0, 0.66));
+
+      // Slightly darker weathered stylobate edge & crepidoma steps (`positionLocal.y` -1.8..+0.18m, non-grid!)
+      const stylobateMask = float(1.0).sub(smoothstep(float(-0.04), float(0.18), positionLocal.y))
+        .mul(step(float(-2.20), positionLocal.y));
+      const styloVar = float(0.55).add(smoothstep(0.24, 0.78, nMid.mul(0.55).add(nMacro.mul(0.45))).mul(0.45));
+      const styloEdge = clamp(stylobateMask.mul(float(0.62).add(upMask.mul(0.20)).add(cavEff.mul(0.35))).mul(styloVar), 0.0, 1.0);
+      col = mix(col, col.mul(vec3(0.74, 0.69, 0.60)), styloEdge.mul(0.64));
+    }
+
+    // Upward-facing warm dusty-ochre, pale sage-lichen crusts & dusty crevice fill on risers, treads & ledges
+    const upDustAmt = isFineMarble ? 0.16 : (isPoros ? 0.40 : 0.28);
+    const upLichenMask = upMask.mul(smoothstep(0.36, 0.78, nMacro.mul(0.55).add(nMid.mul(0.45)))).mul(v.weather);
+    col = mix(col, mix(dustCol, sageLichenCol, smoothstep(0.46, 0.82, nMid).mul(isFineMarble ? 0.30 : 0.64)), upLichenMask.mul(upDustAmt));
+    if (isPoros && plazaSoilPbr) {
+      // R42 `[10]` Richer Acropolis Sacred Way Flagstone Weathering:
+      // Individual per-slab warm-buff/cool-grey quarry tone split + worn center foot-polish + height-blended
+      // `stony_dirt_path` soil & crushed limestone packed deeply into slab perimeter gaps & pitted stone crevices!
+      const slabCellX = floor(wp.x.div(1.45));
+      const slabCellZ = floor(wp.z.div(1.45));
+      const slabH1 = hash21(slabCellX, slabCellZ);
+      const slabH2 = hash21(slabCellX.add(37.1), slabCellZ.add(19.7));
+      const slabTint = mix(vec3(0.84, 0.85, 0.88), vec3(1.14, 1.06, 0.94), slabH1)
+        .mul(float(0.90).add(slabH2.mul(0.22)));
+      col = mix(col, col.mul(slabTint), upMask.mul(0.68));
+
+      const uvPlazaSoil = vec2(wp.x, wp.z).mul(0.78);
+      const sDiff = texture(plazaSoilPbr.map, uvPlazaSoil).rgb;
+      const sArm = texture(plazaSoilPbr.armMap, uvPlazaSoil).rgb;
+      const sTn = texture(plazaSoilPbr.normalMap, uvPlazaSoil).xy.mul(2.0).sub(1.0);
+      // Detect near-edge slab perimeter gap on horizontal BoxGeometry slabs (`uv` near 0 or 1!) + internal seams + low pores
+      // (R43: removed dark looping procedural `slabCrack` rings that drew circular squiggles across `09`/`10`/`02` slabs!)
+      const uvSlab = uv();
+      const slabBorderProx = float(1.0).sub(smoothstep(float(0.015), float(0.115), min(min(uvSlab.x, float(1.0).sub(uvSlab.x)), min(uvSlab.y, float(1.0).sub(uvSlab.y)))));
+      const soilTargetMask = clamp(
+        masonry.seam.mul(1.0)
+          .add(slabBorderProx.mul(0.76))
+          .add(float(1.0).sub(smoothstep(float(0.32), float(0.74), pbrAo)).mul(0.56)),
+        0.0,
+        1.0
+      ).mul(upMask).mul(fMid);
+      const soilBlend = heightBlendWeight(pbrAo, sArm.r.mul(0.82).add(0.18), soilTargetMask, 0.13).mul(upMask);
+      const soilCalibCol = sDiff.mul(vec3(1.52, 1.40, 1.22)).mul(float(0.68).add(sArm.r.mul(0.36)));
+      col = mix(col, soilCalibCol, soilBlend.mul(0.86));
+      col = mix(col, col.mul(vec3(0.60, 0.55, 0.48)), clamp(slabBorderProx.mul(0.42), 0.0, 0.50).mul(upMask).mul(fMid));
+      // Feed gritty soil normal micro-relief cleanly into horizontal slab hollows & joints!
+      triStone.normalDelta = mix(triStone.normalDelta, vec3(sTn.x, float(0.0), sTn.y).mul(1.22), soilBlend.mul(0.78));
+    }
+
+    // Pronounced vertical rainwater staining streaks under cornices, risers, stairs & retaining walls
+    const streakNoise = fastWave3D(vec3(wp.x.mul(2.8), wp.y.mul(0.12), wp.z.mul(2.8)));
+    const fineStreak = fastWave3D(vec3(wp.x.mul(8.5), wp.y.mul(0.24), wp.z.mul(8.5)));
+    const streakMask = smoothstep(0.44, 0.80, streakNoise.mul(0.60).add(fineStreak.mul(0.40)))
       .mul(vertMask)
-      .mul(float(0.42).add(strk.mul(0.58)))
+      .mul(float(0.48).add(strk.mul(0.52)))
       .mul(v.weather)
       .mul(fMid);
-    col = mix(col, col.mul(vec3(0.56, 0.51, 0.45)), clamp(streakMask.mul(0.46), 0.0, 0.42));
+    col = mix(col, col.mul(vec3(0.52, 0.47, 0.41)), clamp(streakMask.mul(isPoros ? 0.56 : 0.46), 0.0, 0.48));
 
-    // Rising damp (0–0.65m lower courses & plinth curbs) + visible dark olive-moss patina in curb/wall joints
+    // Rising damp (0–0.65m lower courses & plinth curbs) + restrained olive-moss patina in crevices/joints
+    // Kept warm charcoal-buff on `poros` podium sub-foundations (kills blue-black slate look on `09` lowest course!)
     const dampNoise = fastWave3D(vec3(wp.x.mul(0.8), wp.y.mul(0.45), wp.z.mul(0.8)));
-    const dampMask = clamp(localBaseDamp.mul(0.92).add(cavEff.mul(0.48)).add(float(1.0).sub(pbrAo).mul(0.36)), 0.0, 1.0)
-      .mul(smoothstep(0.20, 0.70, dampNoise))
-      .mul(v.weather * 0.68);
-    col = mix(col, col.mul(vec3(0.48, 0.43, 0.36)), dampMask);
+    const dampMask = clamp(localBaseDamp.mul(0.86).add(cavEff.mul(0.44)).add(float(1.0).sub(pbrAo).mul(0.36)), 0.0, 1.0)
+      .mul(smoothstep(0.22, 0.72, dampNoise))
+      .mul(v.weather * (isFineMarble ? 0.30 : (isPoros ? 0.34 : 0.62)));
+    col = mix(col, col.mul(isPoros ? vec3(0.76, 0.70, 0.61) : vec3(0.58, 0.53, 0.45)), dampMask);
 
     const shadeCreviceMoss = clamp(
-      northShade.mul(0.55).add(0.45).mul(clamp(localBaseDamp.mul(0.88).add(cavEff.mul(0.58)).add(masonry.seam.mul(0.75)), 0.0, 1.0)),
+      northShade.mul(0.55).add(0.45).mul(clamp(localBaseDamp.mul(0.70).add(cavEff.mul(0.58)).add(masonry.seam.mul(0.82)), 0.0, 1.0)),
       0.0,
       1.0
     )
-      .mul(smoothstep(0.32, 0.74, nMid.mul(0.6).add(nMacro.mul(0.4))))
-      .mul(isFineMarble ? 0.38 : 0.56);
-    col = mix(col, mix(color(0x2f3b1b), sageLichenCol.mul(0.68), nMid.mul(0.35)), shadeCreviceMoss);
+      .mul(smoothstep(0.34, 0.74, nMid.mul(0.6).add(nMacro.mul(0.4))))
+      .mul(isFineMarble ? 0.14 : (isPoros ? 0.18 : 0.48));
+    col = mix(col, mix(color(0x464832), sageLichenCol.mul(0.74), nMid.mul(0.35)), shadeCreviceMoss);
 
     // Optional moss on mossy / ruined stone
     if (v.moss) {
@@ -853,10 +1872,17 @@ export function marbleMaterial(o = {}) {
       col = mix(col, mix(color(0x283416), color(0x4a5226), nMid), clamp(mossMask, 0.0, 0.85));
     }
 
-    // Smooth column-flute & crevice grime (aux.x, distance-antialiased), worn lighter edges (aux.y), and soft carved mortar seams
-    col = mix(col, col.mul(vec3(0.54, 0.50, 0.44)), cavEff.mul(0.38 + 0.14 * v.weather));
-    col = mix(col, col.mul(1.05), edge.mul(0.38));
-    col = mix(col, col.mul(vec3(0.62, 0.58, 0.52)), masonry.seam.mul(v.seamDark * 0.95));
+    // Smooth column-flute & crevice grime (aux.x, distance-antialiased) and strictly DARKER matte joints
+    // (kills thin bright specular highlights along 09 Erechtheion 3D ashlar block seams, deepens 10/11 flute troughs!)
+    const fluteLowBoost = isFineMarble
+      ? float(1.0).add(smoothstep(float(3.40), float(0.0), max(positionLocal.y, float(0.0))).mul(step(float(-0.15), positionLocal.y)).mul(0.32))
+      : float(1.0);
+    col = mix(col, col.mul(isFineMarble ? vec3(0.48, 0.43, 0.36) : vec3(0.54, 0.50, 0.44)), clamp(cavEff.mul((isFineMarble ? 0.48 : 0.38) + 0.14 * v.weather).mul(fluteLowBoost), 0.0, 0.72));
+    if (!isFineMarble) {
+      col = mix(col, col.mul(1.05), edge.mul(0.38));
+    }
+    const mortarTint = isFineMarble ? col.mul(vec3(0.54, 0.50, 0.44)) : mix(col.mul(vec3(0.72, 0.68, 0.61)), color(0x8c806c), float(0.32));
+    col = mix(col, mortarTint, masonry.seam.mul(isFineMarble ? 0.66 : 0.60));
 
     // Vibrant Classical Polychromy: rich jewel-like mineral tempera over real marble micro-grain
     if (v.pigment) {
@@ -876,50 +1902,142 @@ export function marbleMaterial(o = {}) {
       col = col.mul(float(1.0 - darkAmt * 0.66));
     }
 
-    // Foot-worn Pentelic/Parian marble steps, fountain ledges & column flutes drop roughness to 0.18-0.30
-    // while mortar seams & mossy joints stay dead-matte (0.95-0.98)
-    const stepWear = upMask.mul(smoothstep(0.40, 0.80, pbrAo)).mul(isFineMarble ? 0.34 : 0.20);
+    // Foot-worn Pentelic/Parian marble steps & `02` doorway thresholds:
+    // - Readable ~44cm-wide darker (~12% sRGB in AgX sun), mirror-satin foot-polished band across step tread center
+    // - Chipped & worn nosing edge breakup along front step lips (`nosingChip`) in both albedo and normal
+    // - Gritty dusty street grime accumulated in the outer step corners against jambs & cheek walls
+    // - Vertical ashlar walls & all block joints stay strictly matte (ZERO bright seam highlights on 09!)
+    const stepZoneAll = isFineMarble
+      ? step(float(-1.25), positionLocal.y).mul(float(1.0).sub(smoothstep(float(0.06), float(0.18), positionLocal.y))).mul(fHi)
+      : float(0.0);
+    const stepTreadZone = upMask.mul(stepZoneAll);
+    const centerWobble = fastWave3D(wp.mul(2.4)).sub(0.5).mul(0.09);
+    const centerHollow = isFineMarble
+      ? float(1.0).sub(smoothstep(float(0.18), float(0.46), abs(positionLocal.x).add(centerWobble)))
+          .mul(float(0.80).add(nMid.mul(0.20)))
+          .mul(stepTreadZone)
+      : float(0.0);
+    const stepCornerGrime = isFineMarble
+      ? smoothstep(float(0.72), float(1.36), abs(positionLocal.x))
+          .mul(float(0.58).add(nMid.mul(0.42)))
+          .mul(stepTreadZone)
+      : float(0.0);
+    // Step nosing edge chipping: detects front horizontal/vertical step bullnose lips via normal curvature + irregular chip pockets!
+    const nosingEdge = isFineMarble
+      ? smoothstep(float(0.10), float(0.44), dFdx(nW).length().add(dFdy(nW).length())).mul(stepZoneAll)
+      : float(0.0);
+    const chipNoise = fastWave3D(wp.mul(14.5).add(vec3(3.1, 1.7, 7.9)));
+    const nosingChip = nosingEdge.mul(smoothstep(float(0.28), float(0.78), chipNoise.mul(0.65).add(nMid.mul(0.35))));
+
+    const stepWear = upMask.mul(smoothstep(0.40, 0.80, pbrAo)).mul(isFineMarble ? 0.30 : 0.20);
+    // Keep `fineWallCurv` strictly to sharp 3D ashlar seam spikes (dNLen > 0.34) so smooth curved Pentelic column
+    // drums in `10`/`11`/`09` keep their natural crystalline sheen instead of being forced chalky matte!
+    const fineWallCurv = isFineMarble ? smoothstep(float(0.34), float(0.72), dFdx(nW).length().add(dFdy(nW).length())).mul(vertMask) : float(0.0);
+
+    // Pentelic / Parian marble specular realism (`10`/`11`/`09`):
+    // Broad lustrous calcite sheen on smooth worn stylobate treads & column drums vs genuinely matte weathered faces!
+    const weatherMatteMask = isFineMarble
+      ? clamp(
+          streakMask.mul(0.85)
+            .add(dampMask.mul(0.95))
+            .add(upLichenMask.mul(0.85))
+            .add(cavEff.mul(0.95))
+            .add(masonry.seam.mul(1.0)),
+          0.0,
+          1.0
+        )
+      : float(0.0);
+    const smoothWornMarble = float(1.0).sub(weatherMatteMask);
+    const treadPolish = isFineMarble && !v.pigment
+      ? upMask.mul(smoothWornMarble).mul(smoothstep(float(0.28), float(0.78), pbrAo.mul(0.62).add(nMid.mul(0.38))))
+      : float(0.0);
+    const drumPolish = isFineMarble && !v.pigment
+      ? vertMask.mul(smoothWornMarble).mul(smoothstep(float(0.26), float(0.78), nMacro.mul(0.52).add(pbrAo.mul(0.48))))
+      : float(0.0);
+
+    if (isFineMarble) {
+      // Darken tight 3D ashlar block bevel creases slightly so every joint reads recessed shadow, never white highlight!
+      col = mix(col, col.mul(vec3(0.76, 0.74, 0.70)), fineWallCurv.mul(0.48));
+      // Readable ~44cm darker (~12% sRGB in direct sun) foot-polished center wear track on `02` doorway steps & threshold!
+      col = mix(col, col.mul(vec3(0.44, 0.40, 0.34)), centerHollow.mul(0.88));
+      // Chipped worn stone pockets along step nosing edges!
+      col = mix(col, col.mul(vec3(0.50, 0.45, 0.38)), nosingChip.mul(0.86));
+      // Dusty earth grime tucked into outer step corners against jambs & cheek walls!
+      col = mix(col, mix(col.mul(vec3(0.46, 0.41, 0.34)), color(0x756752), float(0.32)), stepCornerGrime.mul(0.88));
+    }
     roughNode = clamp(
-      mix(float(baseRough), pbrRough, float(isPoros ? 0.66 : 0.52))
+      mix(float(baseRough), pbrRough, float(isPoros ? 0.66 : 0.48))
         .sub(stepWear)
-        .sub(edge.mul(0.18))
+        .sub(treadPolish.mul(0.22))
+        .sub(drumPolish.mul(0.18))
+        .add(weatherMatteMask.mul(0.26))
+        .sub(centerHollow.mul(0.38))
+        .add(nosingChip.mul(0.28))
+        .add(stepCornerGrime.mul(0.32))
+        .sub(isFineMarble ? float(0.0) : edge.mul(0.16))
         .add(cavEff.mul(0.24))
-        .add(masonry.seam.mul(0.44)),
-      0.18,
+        .add(masonry.seam.mul(0.48))
+        .add(fineWallCurv.mul(0.28)),
+      isFineMarble ? 0.14 : 0.18,
       0.98
     );
     grazingStrength = clamp(
-      stepWear.mul(2.10).add(edge.mul(isFineMarble ? 0.54 : 0.22)).add(float(isFineMarble ? 0.18 : 0.06)),
+      stepWear.mul(1.85)
+        .add(treadPolish.mul(0.44))
+        .add(drumPolish.mul(0.32))
+        .add(centerHollow.mul(0.66))
+        .add(isFineMarble ? float(0.0) : edge.mul(0.20)),
       0.0,
-      0.78
-    ).mul(fHi);
+      0.86
+    )
+      .mul(float(1.0).sub(masonry.seam))
+      .mul(float(1.0).sub(weatherMatteMask.mul(0.90)))
+      .mul(float(1.0).sub(fineWallCurv))
+      .mul(float(1.0).sub(stepCornerGrime.mul(0.85)))
+      .mul(fMid);
     // Subtle backlit warm honey subsurface translucency on sunlit Pentelic & Parian marble edges
     if (isFineMarble && !v.pigment) {
-      sssStrength = float(variantName === 'parian' ? 0.24 : 0.18).mul(fMid);
+      sssStrength = float(variantName === 'parian' ? 0.18 : 0.12).mul(fMid);
     }
     aoFactor = clamp(
       float(1.0).sub(cavEff.mul(0.44))
         .mul(mix(float(isPoros ? 0.58 : 0.66), float(1.0), pbrAo))
-        .mul(float(1.0).sub(masonry.seam.mul(v.seamDark * 0.72))),
-      0.30,
+        .mul(float(1.0).sub(masonry.seam.mul(v.seamDark * 0.85)))
+        .mul(float(1.0).sub(fineWallCurv.mul(0.26)))
+        .mul(float(1.0).sub(nosingChip.mul(0.28)))
+        .mul(float(1.0).sub(stepCornerGrime.mul(0.24))),
+      0.24,
       1.0
     );
 
-    // Combine real 4K photographic stochastic stone normal map + crisp ashlar bed-joint groove normal
+    // Subtle recessed ashlar joint normal on rough poros + foot-worn concave dish & chipped step nosing on fine marble (`02`!)
     let grooveDelta = vec3(0.0);
-    if (v.coursing > 0) {
+    if (isFineMarble) {
+      const hollowSlopeX = clamp(positionLocal.x.negate().mul(0.34), float(-0.22), float(0.22)).mul(centerHollow);
+      const chipNorm = vec3(chipNoise.sub(0.5).mul(0.95), chipNoise.sub(0.5).mul(-0.65), fastWave3D(wp.mul(19.0)).sub(0.5).mul(0.95)).mul(nosingChip);
+      grooveDelta = vec3(hollowSlopeX, float(0.0), float(0.0)).add(chipNorm);
+    }
+    if (v.coursing > 0 && !isFineMarble) {
       const cFrac = fract(wp.y.div(masonry.cH));
-      const grooveSlope = select(cFrac.lessThan(0.5), float(-1.0), float(1.0))
+      const grooveSlope = select(cFrac.lessThan(0.5), float(-0.35), float(0.35))
         .mul(masonry.seam)
-        .mul(isPoros ? 0.54 : 0.44)
+        .mul(isPoros ? 0.24 : 0.14)
         .mul(masonry.isVert);
-      grooveDelta = vec3(float(0.0), grooveSlope, float(0.0));
+      const isHorizSlab = float(1.0).sub(masonry.isVert);
+      const slabEdgeBevel = vec3(
+        select(fract(wp.x.div(masonry.cH.mul(1.85))).lessThan(0.5), float(-0.28), float(0.28)),
+        float(0.0),
+        select(fract(wp.z.div(masonry.cH.mul(2.50))).lessThan(0.5), float(-0.28), float(0.28))
+      ).mul(masonry.seam).mul(isHorizSlab);
+      grooveDelta = vec3(float(0.0), grooveSlope, float(0.0)).add(slabEdgeBevel);
     }
     normalDeltaW = triStone.normalDelta.mul(fHi).add(grooveDelta.mul(fMid));
   }
 
-  // Apply universal real-time curvature edge-wear, micro-chipped normals, vertical rain-drip streaks,
-  // 18m/48m anti-tiling weathering clouds & 0..1.4m ground-contact dust/lichen across all architectural materials
+  // Apply universal real-time world-space box-edge wear (rounded bevel normals, localized corner chipping,
+  // re-entrant junction grime), vertical rain-drip streaks, 18m/48m anti-tiling weathering clouds & ground dust
+  const isFineMarbleMat = variantName === 'pentelic' || variantName === 'parian' || variantName === 'polished';
+  const isKarstMat = v.mode === 'karst';
   const weathered = applyRealTimeWeathering({
     col,
     roughNode,
@@ -939,11 +2057,17 @@ export function marbleMaterial(o = {}) {
     nMacro,
     nMid,
     weatherAmt: v.weather,
-    edgeStrength: v.mode === 'timber' ? 0.45 : (v.mode === 'terracotta' ? 0.48 : (variantName === 'pentelic' || variantName === 'parian' ? 0.55 : 0.82)),
-    streakStrength: v.mode === 'flagstone' ? 0.10 : (v.mode === 'terracotta' ? 0.38 : (v.mode === 'ashlar' || v.mode === 'poros' || v.mode === 'mossyAshlar' ? 0.86 : 0.60)),
-    groundStrength: v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.14 : 0.62,
-    chipStrength: (variantName === 'pentelic' || variantName === 'parian' || variantName === 'polished') ? 0.10 : (v.mode === 'timber' ? 0.14 : (v.mode === 'flagstone' ? 0.20 : 0.32)),
-    cloudStrength: v.mode === 'terracotta' ? 0.52 : 1.05,
+    edgeStrength: v.mode === 'timber' ? 0.10 : (v.mode === 'plaster' ? 0.0 : (v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.24 : (isFineMarbleMat ? 0.0 : 0.42))),
+    streakStrength: v.mode === 'flagstone' || v.mode === 'terracottaFloor' ? 0.08 : (v.mode === 'plaster' ? 0.0 : (v.mode === 'terracotta' ? 0.38 : (v.mode === 'ashlar' || v.mode === 'poros' || v.mode === 'mossyAshlar' ? 0.86 : 0.60))),
+    groundStrength: v.mode === 'flagstone' || v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.14 : (isFineMarbleMat ? 0.24 : (v.mode === 'plaster' ? 0.22 : (v.mode === 'poros' ? 0.26 : 0.56))),
+    chipStrength: (isFineMarbleMat || v.mode === 'plaster') ? 0.10 : (v.mode === 'timber' ? 0.14 : (v.mode === 'flagstone' ? 0.20 : 0.32)),
+    cloudStrength: v.mode === 'plaster' ? 0.24 : (isFineMarbleMat ? 0.44 : (v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.50 : 1.05)),
+    boxEdgeAmt: isKarstMat ? 0.0 : 1.0,
+    boxBevelRadius: v.mode === 'plaster' ? 0.064 : (isFineMarbleMat ? 0.044 : (v.mode === 'timber' ? 0.032 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.038 : 0.056))),
+    boxBevelStrength: v.mode === 'plaster' ? 0.46 : (isFineMarbleMat ? 0.48 : (v.mode === 'timber' ? 0.32 : 0.52)),
+    boxRimStrength: v.mode === 'plaster' ? 0.24 : (isFineMarbleMat ? 0.28 : (v.mode === 'timber' ? 0.16 : 0.24)),
+    boxChipStrength: v.mode === 'plaster' ? 0.38 : (isFineMarbleMat ? 0.44 : (v.mode === 'timber' ? 0.24 : 0.54)),
+    boxGrimeStrength: v.mode === 'plaster' ? 0.40 : (isFineMarbleMat ? 0.38 : (v.mode === 'timber' ? 0.28 : 0.48)),
   });
   col = weathered.col;
   roughNode = weathered.roughNode;
@@ -959,19 +2083,125 @@ export function marbleMaterial(o = {}) {
   const fresnel = pow(float(1.0).sub(ndotv), float(3.2));
   const halfVec = normalize(sunDir.add(viewDir));
   const ndoth = clamp(dot(nPertW, halfVec), 0.0, 1.0);
-  const sunFacing = smoothstep(float(-0.08), float(0.30), dot(nPertW, sunDir));
-  const grazingGlint = pow(ndoth, float(54.0)).mul(1.15).add(pow(ndoth, float(16.0)).mul(0.42)).add(fresnel.mul(0.68));
-  const grazingCol = SKY_UNIFORMS.sunColor.mul(grazingGlint).mul(grazingStrength).mul(sunFacing).mul(aoFactor).mul(0.76);
+  const sunFacing = smoothstep(float(0.06), float(0.44), dot(nW, sunDir));
+  const grazingGlint = isFineMarbleMat
+    ? pow(ndoth, float(46.0)).mul(0.68).add(pow(ndoth, float(12.0)).mul(0.38)).add(fresnel.mul(0.46))
+    : pow(ndoth, float(54.0)).mul(0.75).add(pow(ndoth, float(16.0)).mul(0.28)).add(fresnel.mul(0.42));
+  // Suppress unshadowed outdoor emissive glint inside roofed interiors (`04`/`05`/`06`) AND strongly calm horizontal
+  // floor emissive (`upMask`) so shadowed colonnade floors (`11` Stoa!) stay deep dark while sunlit marble gleams via real PBR GGX!
+  const outdoorSunSpec = float(1.0).sub(INTERIOR_GI_UNIFORMS.roofEnclosed);
+  const horizEmissiveCalm = float(1.0).sub(upMask.mul(0.86));
+  const grazingCol = SKY_UNIFORMS.sunColor.mul(grazingGlint).mul(grazingStrength).mul(sunFacing).mul(aoFactor)
+    .mul(isFineMarbleMat ? 0.62 : 0.54).mul(outdoorSunSpec).mul(horizEmissiveCalm);
 
   const backScatter = pow(clamp(dot(viewDir, sunDir.negate()), 0.0, 1.0), float(3.0));
   const wrapSun = smoothstep(float(-0.35), float(0.45), dot(nPertW, sunDir));
   const sssMask = clamp(backScatter.mul(0.75).add(fresnel.mul(wrapSun).mul(0.58)), 0.0, 1.0)
     .mul(float(0.55).add(weathered.realEdge.mul(0.45)))
     .mul(sssStrength)
-    .mul(aoFactor);
+    .mul(aoFactor)
+    .mul(outdoorSunSpec);
   const sssGlow = color(0xffd694).mul(SKY_UNIFORMS.sunColor).mul(sssMask);
 
-  emissiveBoost = grazingCol.add(sssGlow);
+  // Honor geometry vertex colors explicitly in WebGPU TSL BEFORE outdoor bounce so per-block tones carry into GI!
+  // Kept at natural 1.0x (±4% subtle tone jitter) so `09` Erechtheion reads as carved veined marble, never flat tiles!
+  const outdoorAll = float(1.0).sub(INTERIOR_GI_UNIFORMS.strength);
+  const downBounceMask = clamp(nPertW.y.negate().mul(0.76).add(vertMask.mul(0.18)), 0.0, 1.0);
+  const inShadowSide = float(1.0).sub(smoothstep(float(-0.20), float(0.34), dot(nPertW, sunDir)));
+  if (o.vertexColors) {
+    col = col.mul(readSafeVertexColor());
+  }
+
+  // AC Odyssey Exterior Sunlit-Ground Bounce GI (01 Lysikrates/houses/bench, 02 doorway, 09 Erechtheion, 10 statue bases, 11 Agora):
+  // Warms vertical shadow sides & downward undersides proportionally to sunlit Attic limestone/cobble ground below
+  // so shadows glow faintly honey-warm instead of cold neutral grey — while keeping `09` recessed Caryatid porch coffers dark!
+  const isArchStone = v.mode === 'stone' || v.mode === 'poros' || v.mode === 'ashlar' || v.mode === 'mossyAshlar';
+  const isArchExteriorBounce = isArchStone || v.mode === 'plaster' || v.mode === 'timber' || v.mode === 'terracotta';
+  const isFineSoffit = variantName === 'parian' || variantName === 'pentelic' || variantName === 'polished';
+  const porchSoffitDark = isFineSoffit
+    ? smoothstep(float(0.35), float(0.85), nPertW.y.negate())
+        .mul(smoothstep(float(3.40), float(4.55), positionLocal.y))
+        .mul(outdoorAll)
+    : float(0.0);
+  if (isFineSoffit) {
+    col = mix(col, col.mul(vec3(0.50, 0.47, 0.43)), porchSoffitDark.mul(0.90));
+    aoFactor = clamp(aoFactor.mul(float(1.0).sub(porchSoffitDark.mul(0.42))), 0.16, 1.0);
+  }
+  if (v.mode === 'poros') {
+    // Keep ALL shaded poros foundations/retaining walls warm buff-limestone (independent of BoxGeometry local Y)
+    col = mix(col, col.mul(vec3(1.18, 1.06, 0.88)), inShadowSide.mul(outdoorAll).mul(0.72));
+  }
+  const downFace = clamp(nPertW.y.negate(), 0.0, 1.0);
+  let warmMarbleBounce = col.mul(vec3(1.36, 1.04, 0.62))
+    .mul(
+      downFace.mul(isArchExteriorBounce ? 0.19 : 0.06).mul(float(1.0).sub(porchSoffitDark.mul(0.85)))
+        .add(inShadowSide.mul(0.030))
+    )
+    .mul(SKY_UNIFORMS.dayFactor)
+    .mul(aoFactor)
+    .mul(outdoorAll);
+  if (isArchExteriorBounce) {
+    const hLocal = max(positionLocal.y, float(0.0));
+    // Strongest warm sunlit-ground bounce in lower 0..3.8m, with a 0.44 mid-height floor so upper Lysikrates drum,
+    // house walls, benches & `10` statue bases NEVER turn neutral grey in shadow!
+    const groundProx = v.mode === 'poros'
+      ? float(0.78)
+      : mix(float(0.44), float(1.0), pow(float(1.0).sub(smoothstep(float(0.0), float(3.85), hLocal)), float(1.15)));
+    // Vertical faces glancing/orthogonal to sun look straight onto sunlit cobbles/plaza right beneath them!
+    const horizSunDot = dot(
+      normalize(vec3(nPertW.x, float(0.0), nPertW.z).add(vec3(1e-4, 0.0, 0.0))),
+      normalize(vec3(sunDir.x, float(0.0), sunDir.z).add(vec3(1e-4, 0.0, 0.0)))
+    );
+    const groundSunVis = mix(float(0.68), float(1.0), smoothstep(float(-0.85), float(0.30), horizSunDot));
+    const bounceGain = isArchStone ? 0.28 : (v.mode === 'plaster' ? 0.24 : 0.17);
+    const plazaWarmBounce = col.mul(vec3(1.44, 1.08, 0.60))
+      .mul(groundProx.mul(groundSunVis).mul(bounceGain).mul(vertMask))
+      .mul(inShadowSide.mul(0.84).add(0.16));
+    // Subtle cool upper-sky gradient strictly high up (>3.8m) on fine stone temples only
+    const upperCoolGrad = isArchStone && v.mode !== 'poros'
+      ? smoothstep(float(3.80), float(8.20), hLocal)
+      : float(0.0);
+    const highCoolSky = col.mul(vec3(0.68, 0.84, 1.14))
+      .mul(upperCoolGrad.mul(0.044).mul(vertMask))
+      .mul(inShadowSide);
+    warmMarbleBounce = warmMarbleBounce.add(
+      plazaWarmBounce.add(highCoolSky).mul(SKY_UNIFORMS.dayFactor).mul(aoFactor).mul(outdoorAll)
+    );
+  }
+
+  emissiveBoost = grazingCol.add(sssGlow).add(warmMarbleBounce);
+  if (v.mode === 'karst') {
+    emissiveBoost = emissiveBoost.add(col.mul(mix(float(0.022), float(0.044), upMask)).mul(aoFactor));
+  }
+
+  // Rising wood-smoke soot plume above kiln/oven/hearth onto closed-interior stone chimneys & roof timbers (`04`/`05`/`06` ONLY!)
+  let interiorHearthSoot = float(0.0);
+  if (v.mode === 'timber' || v.mode === 'poros' || v.mode === 'stone' || v.mode === 'ashlar' || v.mode === 'mossyAshlar') {
+    const toH = positionWorld.sub(INTERIOR_GI_UNIFORMS.hearthPos);
+    const dHXZ = vec2(toH.x, toH.z).length();
+    const dyH = toH.y;
+    const sootWobble = fastWave3D(wp.mul(0.85).add(vec3(2.1, 0.5, 5.7)));
+    const coneRad = float(0.95).add(max(dyH, float(0.0)).mul(0.58));
+    const radialPlume = float(1.0).sub(smoothstep(coneRad.mul(0.22), coneRad.add(sootWobble.mul(0.55)), dHXZ));
+    const climbMask = smoothstep(float(0.20), float(1.35), dyH.add(sootWobble.sub(0.5).mul(0.35)));
+    interiorHearthSoot = clamp(
+      radialPlume.mul(climbMask).mul(float(0.68).add(sootWobble.mul(0.32))).mul(INTERIOR_GI_UNIFORMS.roofEnclosed).mul(0.86),
+      0.0,
+      0.82
+    );
+    col = mix(col, mix(color(0x181411), color(0x2b241f), sootWobble), interiorHearthSoot);
+    roughNode = clamp(roughNode.add(interiorHearthSoot.mul(0.14)), 0.16, 0.98);
+    aoFactor = clamp(aoFactor.mul(float(1.0).sub(interiorHearthSoot.mul(0.24))), 0.18, 1.0);
+  }
+
+  // Room-bounded interior radiosity GI (red dado floor bleed in 03, warm hearth/floor upward bounce on timber beams, smooth 3D corner AO)
+  const roomGI = evalInteriorSpatialGI(positionWorld, nPertW, col, aoFactor, {
+    isTimber: v.mode === 'timber',
+    sootSuppress: interiorHearthSoot,
+  });
+  aoFactor = clamp(aoFactor.mul(roomGI.cornerMult), 0.18, 1.0);
+  col = col.mul(mix(float(1.0), roomGI.cornerMult, float(0.28)));
+  emissiveBoost = emissiveBoost.add(roomGI.giAdd);
 
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
   mat.colorNode = col;
@@ -1021,4 +2251,1201 @@ export function mossyAshlarMaterial(o = {}) {
 /** Convenience helper: 4K high-contrast worn ancient stone flagstone paving (`cobblestone_floor_03` + `cobblestone_floor_04`). */
 export function flagstoneMaterial(o = {}) {
   return marbleMaterial({ ...o, variant: 'flagstone' });
+}
+
+/** Convenience helper: classical warm kiln-fired terracotta floor tiles (`terracotta_floor_tiles`). */
+export function terracottaFloorMaterial(o = {}) {
+  return marbleMaterial({ ...o, variant: 'terracottaFloor' });
+}
+
+/**
+ * Exact continuous 6x5 Classical Greek Key (Meander) pattern in TSL.
+ * `s` = coordinate along the band (1.0 = one full meander repeat); `t` = coordinate across the band in [0, 1].
+ * Returns 1.0 on the fret stroke, 0.0 on the ground (with 1-row margin at t=0 and t=1).
+ */
+function greekKeyPattern(s, t) {
+  const u = floor(fract(s).mul(6.0));
+  const v = floor(clamp(t, 0.0, 0.9999).mul(7.0));
+  const inR = (val, lo, hi) => step(float(lo - 0.1), val).mul(step(val, float(hi + 0.1)));
+  const r4 = inR(v, 5, 5).mul(max(inR(u, 0, 3), inR(u, 5, 5)));
+  const r3 = inR(v, 4, 4).mul(max(inR(u, 3, 3), inR(u, 5, 5)));
+  const r2 = inR(v, 3, 3).mul(max(inR(u, 1, 3), inR(u, 5, 5)));
+  const r1 = inR(v, 2, 2).mul(max(inR(u, 1, 1), inR(u, 5, 5)));
+  const r0 = inR(v, 1, 1).mul(inR(u, 1, 5));
+  return clamp(r0.add(r1).add(r2).add(r3).add(r4), 0.0, 1.0);
+}
+
+/**
+ * Museum-grade Classical Attic River-Pebble Mosaic Floor (5th–4th c. BCE Olynthos / Athens Andron style).
+ * Renders individual ~3cm rounded river pebbles with analytical 3D dome normals, recessed lime-mortar grout,
+ * double-band Classical Greek Key meander border framing the room perimeter, and a central circular
+ * wave-scroll & 8-petal Attic rosette medallion in warm Pentelic ivory, charcoal-slate, terracotta-ochre
+ * & Aegean blue-grey pebbles with foot-worn satin specular sheen.
+ * Strictly 3 texture bindings (`marble_01` micro-grain) — WebGPU-safe and fast!
+ */
+export function atticMosaicFloorMaterial(o = {}) {
+  const roomW = Number(o.roomW ?? o.width ?? 8.0);
+  const roomD = Number(o.roomD ?? o.depth ?? 6.0);
+  const borderWidth = Number(o.borderWidth ?? 0.62);
+  const side = o.side ?? THREE.FrontSide;
+  const seed = Number(o.seed ?? 0);
+  const cacheKey = `atticMosaic:${roomW.toFixed(2)}x${roomD.toFixed(2)}:${borderWidth.toFixed(2)}:${side}:${Math.round(seed * 10)}`;
+  if (_cache.has(cacheKey)) return _cache.get(cacheKey);
+
+  const mat = new THREE.MeshStandardNodeMaterial({
+    roughness: 0.42,
+    metalness: 0.0,
+    side,
+  });
+  mat.name = `attic-mosaic:${roomW.toFixed(1)}x${roomD.toFixed(1)}`;
+
+  const stonePbr = getPbrSet('marble_01'); // 3 bindings only (map, armMap, normalMap)
+  const wp = positionWorld;
+  const nW = normalize(normalWorld);
+  const sunDir = SKY_UNIFORMS.sunDir;
+  const viewDir = normalize(cameraPosition.sub(wp));
+  const dist = cameraPosition.sub(wp).length();
+  const fHi = float(1.0).sub(smoothstep(float(8.0), float(26.0), dist));
+  const fMid = float(1.0).sub(smoothstep(float(20.0), float(75.0), dist));
+
+  // Metric room-centered coordinates from standard BoxGeometry/PlaneGeometry top-face UVs
+  const uvNode = uv();
+  const px = uvNode.x.sub(0.5).mul(float(roomW));
+  const pz = uvNode.y.sub(0.5).mul(float(roomD));
+  const halfW = float(roomW * 0.5);
+  const halfD = float(roomD * 0.5);
+
+  // Ultra-fast 2x2 jittered river-pebble Voronoi tessellation (4 taps vs 9 -> 2.25x faster in Nikias Andron!)
+  // Using p0 = floor(pGrid - 0.5) with jitter <= 0.56 guarantees the closest pebble lies strictly inside the 2x2 block!
+  const pebScale = float(31.0);
+  const pGrid = vec2(px, pz).mul(pebScale).add(vec2(float(seed * 3.7), float(seed * 5.1)));
+  const p0 = floor(pGrid.sub(0.5));
+  const fp = pGrid.sub(p0);
+  const jitter = float(0.56);
+
+  let f1 = float(8.0);
+  let f2 = float(8.0);
+  let bestCell = p0;
+  let bestCenter = p0;
+  let bestDiff = vec2(0.0, 0.0);
+
+  for (let dy = 0; dy <= 1; dy++) {
+    for (let dx = 0; dx <= 1; dx++) {
+      const nb = vec2(float(dx), float(dy));
+      const cell = p0.add(nb);
+      const rnd = vec2(
+        hash21(cell.x, cell.y),
+        hash21(cell.x.add(37.3), cell.y.add(19.1))
+      );
+      const off = rnd.sub(0.5).mul(jitter).add(0.5);
+      const pt = nb.add(off);
+      const diff = pt.sub(fp);
+      const d = sqrt(max(dot(diff, diff), float(1e-6)));
+      const closer = d.lessThan(f1);
+      f2 = select(closer, f1, min(f2, d));
+      f1 = select(closer, d, f1);
+      bestCell = select(closer, cell, bestCell);
+      bestCenter = select(closer, cell.add(off), bestCenter);
+      bestDiff = select(closer, diff, bestDiff);
+    }
+  }
+
+  const pebEdge = max(f2.sub(f1), float(0.0));
+  const pebHashA = hash21(bestCell.x, bestCell.y);
+  const pebHashB = hash21(bestCell.x.add(71.3), bestCell.y.add(43.7));
+  // Smooth anti-aliased pebble vs lime-mortar grout mask
+  const groutMask = float(1.0).sub(smoothstep(float(0.055), float(0.185), pebEdge)).mul(fHi);
+  const pebbleBody = float(1.0).sub(groutMask);
+
+  // Snap motif evaluation to each pebble's center so EVERY river pebble holds one crisp natural color!
+  const pebWorld = bestCenter.sub(vec2(float(seed * 3.7), float(seed * 5.1))).div(pebScale);
+  const mx = mix(px, pebWorld.x, fHi);
+  const mz = mix(pz, pebWorld.y, fHi);
+
+  // Distance inward from room perimeter walls
+  const dX = max(halfW.sub(abs(mx)), float(0.0));
+  const dZ = max(halfD.sub(abs(mz)), float(0.0));
+  const distWall = min(dX, dZ);
+  const bw = float(borderWidth);
+
+  // Classical Attic Pebble Palette (calibrated for AgX WebGPU)
+  const ivoryPeb = color(0xdfd4be);       // Warm Pentelic cream-ivory river marble
+  const sandPeb = color(0xcabca0);        // Warm honey-sand river pebble
+  const slatePeb = color(0x282d35);       // Deep Attic charcoal-slate river pebble
+  const terraPeb = color(0xa24a32);       // Terracotta-ochre burnt-sienna pebble
+  const aegeanPeb = color(0x3e5c72);      // Muted Aegean blue-grey river pebble
+  const goldOchrePeb = color(0xc99642);   // Warm Attic ochre-gold central boss pebble
+  const groutCol = color(0x8e8371);       // Lime-pozzolana recessed mortar grout
+
+  // Start with warm ivory river-pebble field subtly variegated with honey-sand tones
+  let motifCol = mix(ivoryPeb, sandPeb, smoothstep(0.25, 0.85, pebHashB).mul(0.32));
+
+  // Subtle diamond tessera accent dots across the open ivory field
+  const fldGrid = abs(fract(vec2(mx, mz).mul(1.25)).sub(0.5));
+  const fldDiamond = step(fldGrid.x.add(fldGrid.y), float(0.14)).mul(step(bw.add(0.16), distWall));
+  motifCol = mix(motifCol, mix(aegeanPeb, slatePeb, float(0.45)), fldDiamond.mul(0.55));
+
+  // Perimeter double-band framing + TRUE CLASSICAL GREEK KEY MEANDER BORDER
+  const outerFillet = step(bw.mul(0.16), distWall).mul(step(distWall, bw.mul(0.26)));
+  const inKeyBand = step(bw.mul(0.26), distWall).mul(step(distWall, bw.mul(0.78)));
+  const innerFillet = step(bw.mul(0.78), distWall).mul(step(distWall, bw.mul(0.88)));
+  const terraAccent = step(bw.mul(0.92), distWall).mul(step(distWall, bw.mul(1.02)));
+
+  // Along-perimeter coordinate `sKey` and across-band `tKey` in [0, 1]
+  const sKey = select(dX.lessThan(dZ), mz, mx).div(max(bw.mul(0.52), float(0.22)));
+  const tKey = clamp(distWall.sub(bw.mul(0.26)).div(max(bw.mul(0.52), float(0.10))), 0.0, 1.0);
+  const keyFret = greekKeyPattern(sKey, tKey).mul(inKeyBand);
+
+  // Fill meander band ground with clean pale ivory, then lay slate-charcoal fret & fillets
+  motifCol = mix(motifCol, ivoryPeb, inKeyBand);
+  motifCol = mix(motifCol, slatePeb, clamp(outerFillet.add(innerFillet).add(keyFret), 0.0, 1.0));
+  motifCol = mix(motifCol, terraPeb, terraAccent);
+
+  // CENTRAL CIRCULAR ATTIC ROSETTE & WAVE-SCROLL MEDALLION (scales cleanly to room size!)
+  const rad = sqrt(mx.mul(mx).add(mz.mul(mz)));
+  const medR = float(Math.max(0.95, Math.min(roomW, roomD) * 0.28));
+  const rNorm = rad.div(medR);
+  const ang = atan(mz, mx);
+
+  // Medallion outer slate frame ring (0.92..1.00) & Aegean wave-scroll ring (0.72..0.92)
+  const inMed = step(rNorm, float(1.0));
+  const medOuterRing = step(float(0.92), rNorm).mul(inMed);
+  const medWaveBand = step(float(0.70), rNorm).mul(step(rNorm, float(0.92)));
+  const medInnerRing = step(float(0.64), rNorm).mul(step(rNorm, float(0.70)));
+  const medCoreField = step(rNorm, float(0.64));
+
+  // Running wave-scroll (Vitruvian scroll) ring around the central rosette
+  const waveT = rNorm.sub(0.70).div(0.22);
+  const waveCurve = sin(ang.mul(12.0).add(waveT.mul(2.4))).mul(0.32).add(0.50);
+  const waveFill = step(waveT, waveCurve).mul(medWaveBand);
+
+  // 8-Petal Classical Attic Rosette with terracotta & Aegean blue-grey alternating petals + dark slate outlines
+  const petalCos8 = cos(ang.mul(8.0));
+  const petalOuter = float(0.22).add(petalCos8.mul(0.5).add(0.5).mul(0.36));
+  const inPetal = step(rNorm, petalOuter).mul(step(float(0.16), rNorm)).mul(medCoreField);
+  const petalBorder = step(abs(rNorm.sub(petalOuter)), float(0.036)).mul(step(float(0.16), rNorm)).mul(medCoreField);
+  const petalAlt = step(float(0.0), sin(ang.mul(4.0)));
+  const petalCol = mix(terraPeb, aegeanPeb, petalAlt.mul(0.82));
+  const innerBossRing = step(float(0.13), rNorm).mul(step(rNorm, float(0.18)));
+  const centerBoss = step(rNorm, float(0.13));
+
+  motifCol = mix(motifCol, ivoryPeb, inMed);
+  motifCol = mix(motifCol, mix(aegeanPeb, slatePeb, float(0.35)), waveFill);
+  motifCol = mix(motifCol, slatePeb, clamp(medOuterRing.add(medInnerRing), 0.0, 1.0));
+  motifCol = mix(motifCol, petalCol, inPetal);
+  motifCol = mix(motifCol, slatePeb, clamp(petalBorder.add(innerBossRing), 0.0, 1.0));
+  motifCol = mix(motifCol, goldOchrePeb, centerBoss);
+
+  // Individual natural river-pebble mineral tone variation + subtle marble_01 stone grain
+  const stoneUV = vec2(px, pz).mul(float(1.65));
+  const pbrDiff = texture(stonePbr.map, stoneUV).rgb;
+  const pbrArm = texture(stonePbr.armMap, stoneUV).rgb;
+  const pbrTn = texture(stonePbr.normalMap, stoneUV).xy.mul(2.0).sub(1.0);
+  const stoneLum = clamp(dot(pbrDiff, vec3(0.299, 0.587, 0.114)).div(float(0.365)), 0.78, 1.22);
+
+  const pebToneVar = float(0.88).add(pebHashA.mul(0.22));
+  let col = motifCol.mul(pebToneVar).mul(mix(float(1.0), stoneLum, float(0.45)));
+  // Recessed lime-mortar grout between pebbles
+  col = mix(col, groutCol.mul(float(0.82).add(stoneLum.mul(0.18))), groutMask.mul(0.92));
+  // Side edges of raised mosaic platforms render as clean carved Pentelic marble curbing
+  const isTopFace = smoothstep(float(0.45), float(0.78), abs(nW.y));
+  col = mix(ivoryPeb.mul(0.88).mul(mix(float(1.0), stoneLum, float(0.55))), col, isTopFace);
+
+  // Subtle foot-traffic patina & room perimeter wall-contact dust/AO
+  const wallAoMask = float(1.0).sub(smoothstep(float(0.0), float(0.55), distWall));
+  const footWear = float(1.0).sub(smoothstep(float(0.35), float(1.10), rNorm));
+  col = col.mul(float(1.0).sub(wallAoMask.mul(0.22)));
+  col = col.mul(mix(float(0.68), float(1.05), pebbleBody));
+
+  // Tactile foot-worn satin specular sheen on river-pebble crowns (0.28..0.44) vs dead-matte grout (0.92)
+  const pebCrown = clamp(float(1.0).sub(f1.mul(1.45)), 0.0, 1.0).mul(pebbleBody);
+  const roughNode = clamp(
+    mix(float(0.46), float(0.30), pebCrown.mul(float(0.65).add(footWear.mul(0.35))))
+      .add(groutMask.mul(0.52))
+      .add(pebHashB.sub(0.5).mul(0.08))
+      .add(pbrArm.g.sub(0.5).mul(0.12)),
+    0.24,
+    0.96
+  );
+
+  // Analytical 3D spherical river-pebble dome normal from exact Voronoi center offset + fine marble normal!
+  const domeTilt = bestDiff.negate().mul(float(0.62)).mul(pebbleBody).mul(fHi);
+  const normalDeltaW = vec3(domeTilt.x, float(0.0), domeTilt.y)
+    .add(vec3(pbrTn.x, float(0.0), pbrTn.y).mul(0.22).mul(fMid));
+  const nPertW = perturbWorldNormal(nW, normalDeltaW, 0.65);
+
+  const aoFactor = clamp(
+    mix(float(0.48), float(1.0), pebbleBody)
+      .mul(float(1.0).sub(wallAoMask.mul(0.30)))
+      .mul(mix(float(0.78), float(1.0), pbrArm.r)),
+    0.24,
+    1.0
+  );
+
+  // Soft satin Fresnel grazing highlight & warm interior bounce
+  const ndotv = clamp(dot(nPertW, viewDir), 0.0, 1.0);
+  const fresnel = pow(float(1.0).sub(ndotv), float(3.4));
+  const halfVec = normalize(sunDir.add(viewDir));
+  const ndoth = clamp(dot(nPertW, halfVec), 0.0, 1.0);
+  const satinSheen = SKY_UNIFORMS.sunColor.mul(pow(ndoth, float(38.0)).mul(0.42).add(fresnel.mul(0.18)))
+    .mul(pebCrown).mul(aoFactor).mul(0.32);
+  const warmBounce = col.mul(vec3(1.16, 0.96, 0.72)).mul(0.048).mul(aoFactor);
+  const mosaicGI = evalInteriorSpatialGI(positionWorld, nPertW, col, aoFactor);
+  const finalMosaicAo = clamp(aoFactor.mul(mosaicGI.cornerMult), 0.20, 1.0);
+  const finalMosaicCol = col.mul(mix(float(1.0), mosaicGI.cornerMult, float(0.24)));
+
+  mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
+  mat.colorNode = finalMosaicCol;
+  mat.roughnessNode = roughNode;
+  mat.aoNode = finalMosaicAo;
+  mat.emissiveNode = satinSheen.add(warmBounce).add(mosaicGI.giAdd);
+
+  _cache.set(cacheKey, mat);
+  return mat;
+}
+
+/**
+ * Authentic 5th-c. Classical Greek Interior Fresco Wall Material:
+ * - Lower Dado (`0.0..dadoH`, default `1.05m`): Deep velvety Pompeian/Attic red *buon fresco* with
+ *   subtle orthostate panel frames, burnished lime-fresco satin sheen & dark plinth skirting.
+ * - Molded Frieze Band (`1.05..1.25m`): Carved/painted cream-and-ochre molding with true Classical
+ *   Greek Key Meander motif & analytical relief bevels.
+ * - Upper Wall (`1.25m..wallH`): Luminous hand-troweled ivory-cream lime plaster (`beige_wall_001` +
+ *   `clay_plaster`, ZERO stone polka dots!) with subtle upper rail band, realistic ceiling-corner AO
+ *   darkening & warm hearth/courtyard bounce light response.
+ * Strictly 6 texture bindings (well under WebGPU's 10-binding limit).
+ */
+export function classicalFrescoWallMaterial(o = {}) {
+  const dadoHex = o.dadoTint ?? o.dadoColor ?? 0x7c261e;
+  const upperHex = o.upperTint ?? o.upperColor ?? o.tint ?? 0xeae0cc;
+  const friezeHex = o.friezeOchre ?? 0xc89340;
+  const dadoH = Number(o.dadoH ?? 1.05);
+  const friezeH = Number(o.friezeH ?? 0.20);
+  const wallH = Number(o.wallH ?? o.height ?? 4.3);
+  const yOffset = Number(o.yOffset ?? 0.0);
+  const side = o.side ?? THREE.FrontSide;
+  const seed = Number(o.seed ?? 0);
+  const cacheKey = `fresco:${dadoHex}:${upperHex}:${friezeHex}:${dadoH.toFixed(2)}:${friezeH.toFixed(2)}:${wallH.toFixed(2)}:${yOffset.toFixed(2)}:${side}:${Math.round(seed * 10)}`;
+  if (_cache.has(cacheKey)) return _cache.get(cacheKey);
+
+  const mat = new THREE.MeshStandardNodeMaterial({
+    roughness: 0.72,
+    metalness: 0.0,
+    side,
+  });
+  mat.name = `classical-fresco:${dadoHex.toString(16)}`;
+
+  const clayPbr = getPbrSet('clay_plaster'); // Lean 3 bindings with authentic hand-troweled lime/clay plaster normal relief!
+
+  const wp = positionWorld.add(vec3(float(seed * 11.3), float(0.0), float(seed * 6.7)));
+  const nW = side === THREE.DoubleSide
+    ? normalize(normalView.transformNormalByInverseViewMatrix(cameraViewMatrix))
+    : normalize(normalWorld);
+  const dist = cameraPosition.sub(positionWorld).length();
+  const fHi = float(1.0).sub(smoothstep(float(12.0), float(45.0), dist));
+  const fMid = float(1.0).sub(smoothstep(float(35.0), float(120.0), dist));
+
+  // Lean 1-Simplex + zero-Simplex mid-wave + 3-fetch smooth hand-floated plaster (4.6x fewer fetches vs R4, ZERO cave popcorn!)
+  const nMacro = mx_noise_float(wp.mul(0.18)).mul(0.5).add(0.5);
+  const nMid = fastWave3D(wp.mul(0.68).add(vec3(5.2, 1.9, 8.4))).mul(0.65).add(nMacro.mul(0.35));
+
+  // Gentle hand-floated plaster undulation (`03` courtyard upper limewash — ZERO popcorn bump!)
+  const triLime = sampleDominantPlanarPbr(clayPbr, wp, nW, 0.24, 0.58);
+  const wallTanW = normalize(vec3(nW.z, float(0.0), nW.x.negate()).add(vec3(1e-5, 0.0, 0.0)));
+  const wallS = dot(wp, wallTanW);
+  const limeLum = dot(triLime.diff, vec3(0.299, 0.587, 0.114));
+  const plasterGrain = clamp(limeLum.div(float(0.1154)), 0.78, 1.22);
+
+  // Floor-relative height `yRel` + subtle organic plaster waviness breaking razor-straight vector lines!
+  const yRel = positionLocal.y.sub(float(yOffset));
+  const vertMask = float(1.0).sub(abs(nW.y));
+  const aaY = max(fwidth(yRel), float(0.002));
+  const brushWarp = fastWave3D(vec3(wallS.mul(1.85), yRel.mul(2.6), wp.z.mul(1.35))).sub(0.5);
+  const yPainted = yRel.add(nMid.sub(0.5).mul(0.016)).add(brushWarp.mul(0.009));
+  const sPainted = wallS.add(nMid.sub(0.5).mul(0.018)).add(brushWarp.mul(0.010));
+
+  const dH = float(dadoH);
+  const fH = float(friezeH);
+  const wH = float(wallH);
+  const friezeTop = dH.add(fH);
+
+  // Smooth organically-edged fresco band masks
+  const isDado = float(1.0).sub(smoothstep(dH.sub(aaY.mul(1.6)), dH.add(aaY.mul(1.6)), yPainted));
+  const isUpper = smoothstep(friezeTop.sub(aaY.mul(1.6)), friezeTop.add(aaY.mul(1.6)), yPainted);
+  const isFrieze = clamp(float(1.0).sub(isDado).sub(isUpper), 0.0, 1.0);
+
+  // 1. LOWER DADO (0..dadoH): Aged 406 BCE mineral-pigment cinnabar/madder buon fresco!
+  //    Mottled hand-brushed pigment density, ochre bleed, lower 0..0.52m rub-wear & pale lime efflorescence,
+  //    and organically abraded painted orthostate panel borders (NEVER flat MS-Paint vector rectangles!)
+  const dadoBase = color(dadoHex);
+  const brushStroke = fastWave3D(vec3(wallS.mul(0.95), yRel.mul(4.2), wp.z.mul(0.95)));
+  const pigmentDensity = clamp(nMacro.mul(0.45).add(nMid.mul(0.32)).add(brushStroke.mul(0.23)), 0.0, 1.0);
+  const dadoDeep = dadoBase.mul(vec3(0.76, 0.72, 0.70));
+  const dadoOchreBleed = mix(dadoBase.mul(vec3(1.16, 0.96, 0.74)), color(0x9b5a34), float(0.34));
+  let dadoPigment = mix(dadoDeep, dadoBase, smoothstep(0.18, 0.58, pigmentDensity));
+  dadoPigment = mix(dadoPigment, dadoOchreBleed, smoothstep(0.56, 0.88, nMacro.mul(0.55).add(brushStroke.mul(0.45))).mul(0.52));
+
+  const plinthMask = float(1.0).sub(smoothstep(float(0.10), float(0.15), yPainted));
+  // Organic hand-painted panel frames with brush-fade & plaster breakthrough (broken/aged, never razor vector!)
+  const panelU = fract(sPainted.div(1.45));
+  const panelV = clamp(yPainted.sub(0.14).div(max(dH.sub(0.18), float(0.2))), 0.0, 1.0);
+  const pxEdge = min(panelU, float(1.0).sub(panelU));
+  const pyEdge = min(panelV, float(1.0).sub(panelV));
+  const lineFade = smoothstep(0.18, 0.78, nMid.mul(0.55).add(brushStroke.mul(0.45)));
+  const panelFrameLine = max(
+    step(float(0.044), pxEdge).mul(step(pxEdge, float(0.062))).mul(step(float(0.07), pyEdge)),
+    step(float(0.065), pyEdge).mul(step(pyEdge, float(0.090))).mul(step(float(0.044), pxEdge))
+  ).mul(float(1.0).sub(plinthMask)).mul(float(0.34).add(lineFade.mul(0.54)));
+
+  let dadoCol = dadoPigment.mul(float(0.86).add(nMid.mul(0.20))).mul(mix(float(1.0), plasterGrain, float(0.78)));
+  dadoCol = mix(dadoCol, dadoBase.mul(vec3(0.52, 0.45, 0.40)), plinthMask.mul(0.74));
+  dadoCol = mix(dadoCol, color(0xd2bc92).mul(mix(float(1.0), plasterGrain, float(0.55))), panelFrameLine.mul(0.56));
+
+  // Lower 0..0.52m dusty hand-rubbing wear, pale chalky lime efflorescence & rising damp grime!
+  const lowerWearBand = float(1.0).sub(smoothstep(float(0.04), float(0.52), max(yRel, float(0.0))));
+  const rubWear = lowerWearBand.mul(smoothstep(0.32, 0.78, nMid.mul(0.55).add(brushStroke.mul(0.45))));
+  const efflorSalt = lowerWearBand.mul(smoothstep(0.52, 0.84, nMacro.mul(0.50).add(nMid.mul(0.50))));
+  const baseScuff = float(1.0).sub(smoothstep(float(0.0), float(0.24), max(yRel, float(0.0))));
+  dadoCol = mix(dadoCol, color(0xb79a7e).mul(mix(float(1.0), plasterGrain, float(0.65))), rubWear.mul(0.38));
+  dadoCol = mix(dadoCol, color(0xd0c2a8), efflorSalt.mul(0.34));
+  dadoCol = mix(dadoCol, dadoCol.mul(vec3(0.66, 0.60, 0.54)), baseScuff.mul(smoothstep(0.24, 0.74, nMid)).mul(0.46));
+
+  // 2. MOLDED FRIEZE BAND (dadoH..dadoH+friezeH): Aged carved cream fillets + hand-painted Greek Key Meander!
+  const fT = clamp(yPainted.sub(dH).div(max(fH, float(0.05))), 0.0, 1.0);
+  const lowerFillet = float(1.0).sub(smoothstep(float(0.13), float(0.17), fT));
+  const upperFillet = smoothstep(float(0.83), float(0.87), fT);
+  const keyBandMask = clamp(float(1.0).sub(lowerFillet).sub(upperFillet), 0.0, 1.0);
+  const keyT = clamp(fT.sub(0.15).div(0.70), 0.0, 1.0);
+  const wallKey = greekKeyPattern(sPainted.div(max(fH.mul(0.95), float(0.15))), keyT)
+    .mul(keyBandMask)
+    .mul(float(0.58).add(lineFade.mul(0.42)));
+
+  const creamFrieze = color(0xdccdb0).mul(mix(float(1.0), plasterGrain, float(0.74)));
+  const ochreBand = color(friezeHex).mul(mix(float(1.0), plasterGrain, float(0.72)));
+  const keyInk = color(0x3a2b22);
+  let friezeCol = mix(creamFrieze, ochreBand, keyBandMask.mul(0.38));
+  friezeCol = mix(friezeCol, mix(keyInk, dadoBase.mul(0.72), float(0.35)), wallKey.mul(0.78));
+  friezeCol = friezeCol.mul(float(0.88).add(nMacro.mul(0.18)));
+  const friezeUndercut = smoothstep(float(0.76), float(0.84), fT).mul(float(1.0).sub(upperFillet)).mul(0.30);
+  friezeCol = friezeCol.mul(float(1.0).sub(friezeUndercut));
+
+  // 3. UPPER HAND-TROWELED AGED LIME PLASTER (dadoH+friezeH..wallH)
+  //    Kills flat uniform cream in `03` Andron with ±7% 1–3m limewash mottling,
+  //    warm lower-wall floor/hearth indirect radiosity bounce, and rising smoke/cornice shadow (ZERO cable lines!)
+  const upperBase = color(upperHex).mul(vec3(0.82, 0.79, 0.74));
+  const upperCloud = smoothstep(0.18, 0.82, nMid.mul(0.46).add(nMacro.mul(0.36)).add(brushStroke.mul(0.18)));
+  const plasterStain = smoothstep(0.40, 0.84, nMacro.mul(0.58).add(float(1.0).sub(nMid).mul(0.42)));
+  let upperCol = upperBase.mul(mix(float(1.0), plasterGrain, float(0.94)));
+  upperCol = mix(upperCol.mul(vec3(0.84, 0.80, 0.75)), upperCol.mul(vec3(1.11, 1.07, 1.01)), upperCloud);
+  upperCol = mix(upperCol, mix(upperCol, color(0xbca076), float(0.44)), plasterStain.mul(0.48));
+
+  // Aged Pompeian-red & ochre upper picture-rail trim band near ceiling (`wallH - 0.40m .. wallH - 0.29m`)
+  const railBand = step(wH.sub(0.40), yPainted).mul(step(yPainted, wH.sub(0.32)));
+  const railOchre = step(wH.sub(0.32), yPainted).mul(step(yPainted, wH.sub(0.29)));
+  upperCol = mix(upperCol, dadoBase.mul(0.82), railBand.mul(float(0.48).add(lineFade.mul(0.30))));
+  upperCol = mix(upperCol, color(friezeHex).mul(0.90), railOchre.mul(float(0.46).add(lineFade.mul(0.28))));
+
+  // Authentic wood-smoke & oil-lamp soot gradient rising organically toward upper walls & cedar rafters!
+  const smokePlume = fastWave3D(vec3(wallS.mul(0.75), yRel.mul(0.28), wp.z.mul(0.75)));
+  const smokeHeight = smoothstep(wH.sub(1.75), wH.sub(0.05), yRel.add(smokePlume.sub(0.5).mul(0.42)));
+  const smokeSootMask = clamp(smokeHeight.mul(float(0.55).add(smokePlume.mul(0.45))), 0.0, 0.85);
+  upperCol = mix(upperCol, upperCol.mul(vec3(0.58, 0.53, 0.47)), smokeSootMask.mul(0.58));
+
+  // Subtle courtyard eave/beam-end drip-stains & vertical corner under-plaster wear on `03` upper limewash (<=12%!)
+  const cDripWarp = wallS.add(nMacro.sub(0.5).mul(1.3));
+  const cDripCell = floor(cDripWarp.div(1.75));
+  const cDripFrac = fract(cDripWarp.div(1.75));
+  const cDripCenter = float(0.18).add(hash21(cDripCell, float(31.7)).mul(0.64));
+  const cDripHas = step(float(0.45), hash21(cDripCell, float(57.3)));
+  const cDripProf = float(1.0).sub(smoothstep(float(0.02), float(0.11), abs(cDripFrac.sub(cDripCenter))));
+  const cDripTop = smoothstep(wH.sub(1.15), wH.sub(0.10), yRel);
+  const cDripMask = cDripProf.mul(cDripHas).mul(cDripTop).mul(vertMask).mul(fMid);
+  upperCol = mix(upperCol, upperCol.mul(vec3(0.86, 0.82, 0.76)), cDripMask.mul(0.82));
+
+  const cCornerCurv = smoothstep(float(0.14), float(0.50), dFdx(nW).length().add(dFdy(nW).length()))
+    .mul(vertMask)
+    .mul(smoothstep(float(0.24), float(0.76), nMid))
+    .mul(fHi);
+  upperCol = mix(upperCol, upperCol.mul(vec3(0.88, 0.83, 0.76)), cCornerCurv.mul(0.74));
+
+  // Combine zones seamlessly (vertical walls show full fresco; ceilings/soffits show smoke-warmed plaster)
+  let col = dadoCol.mul(isDado).add(friezeCol.mul(isFrieze)).add(upperCol.mul(isUpper));
+  col = mix(upperCol, col, smoothstep(float(0.35), float(0.65), vertMask));
+
+  // Realistic interior floor-contact & ceiling-corner AO darkening + aged courtyard base-grime (`03`!)
+  const floorContact = float(1.0).sub(smoothstep(float(0.0), float(0.46), max(yRel, float(0.0))));
+  const baseGrimeWave = smoothstep(0.26, 0.78, nMacro.mul(0.55).add(nMid.mul(0.45))).mul(floorContact).mul(vertMask);
+  const ceilingCornerAo = smoothstep(wH.sub(0.95), wH.sub(0.02), yRel);
+  const underFriezeShadow = float(1.0).sub(smoothstep(float(0.0), float(0.06), abs(yRel.sub(dH.sub(0.02))))).mul(0.22);
+  const pbrAo = triLime.ao;
+  const aoFactor = clamp(
+    mix(float(0.60), float(1.0), pbrAo)
+      .mul(float(1.0).sub(floorContact.mul(0.32)))
+      .mul(float(1.0).sub(ceilingCornerAo.mul(0.40)))
+      .mul(float(1.0).sub(underFriezeShadow)),
+    0.24,
+    1.0
+  );
+  col = mix(col, col.mul(vec3(0.68, 0.63, 0.56)), baseGrimeWave.mul(0.42));
+  col = col.mul(mix(float(0.70), float(1.05), pbrAo));
+  col = col.mul(float(1.0).sub(ceilingCornerAo.mul(0.26))).mul(float(1.0).sub(floorContact.mul(0.20)));
+
+  // Aged buon-fresco satin dado (0.56..0.78, rougher where rubbed/effloresced) vs matte hand-troweled upper plaster (0.78..0.96)
+  const pbrRough = triLime.rough;
+  const roughNode = clamp(
+    mix(float(0.84), float(0.60), isDado.mul(vertMask))
+      .add(pbrRough.sub(0.65).mul(0.28))
+      .add(rubWear.mul(isDado).mul(0.22))
+      .add(efflorSalt.mul(isDado).mul(0.20))
+      .add(smokeSootMask.mul(0.12))
+      .sub(isFrieze.mul(0.06)),
+    0.50,
+    0.97
+  );
+
+  // Analytical carved frieze molding bevel normal + gentle broad hand-floated plaster trowel undulation (ZERO popcorn!)
+  const moldingTiltY = lowerFillet.mul(0.30).add(upperFillet.mul(0.34)).sub(friezeUndercut.mul(1.0)).mul(isFrieze).mul(vertMask);
+  const cTrowelX = fastWave3D(vec3(wallS.mul(1.30).add(nMacro.mul(1.1)), yRel.mul(1.10), wp.z.mul(1.30))).sub(0.5);
+  const cTrowelY = fastWave3D(vec3(wallS.mul(1.75).add(4.7), yRel.mul(1.45).add(1.9), wp.z.mul(1.75))).sub(0.5);
+  const cTrowelDelta = wallTanW.mul(cTrowelX.mul(0.26)).add(vec3(float(0.0), cTrowelY.mul(0.22), float(0.0))).mul(vertMask);
+  const normalDeltaW = triLime.normalDelta
+    .add(cTrowelDelta)
+    .add(vec3(float(0.0), moldingTiltY, float(0.0)))
+    .mul(fMid);
+  const nPertW = perturbWorldNormal(nW, normalDeltaW, 0.72);
+
+  // Leap (b) Vertical Floor/Hearth-to-Ceiling Indirect Bounce GI Gradient:
+  // Warm terracotta/mosaic floor bounce illuminates lower-to-mid shaded walls smoothly while upper ceiling corners fall off naturally!
+  const sunDir = SKY_UNIFORMS.sunDir;
+  const inShadow = float(1.0).sub(smoothstep(float(-0.20), float(0.38), dot(nPertW, sunDir)));
+  const floorBounceGrad = float(1.0).sub(smoothstep(float(0.15), float(2.45), max(yRel, float(0.0))));
+  const midBounceGlow = smoothstep(float(0.05), float(0.95), yRel).mul(float(1.0).sub(smoothstep(float(1.60), float(3.40), yRel)));
+  const warmInteriorBounce = col.mul(vec3(1.30, 0.95, 0.62))
+    .mul(float(0.016).add(inShadow.mul(0.028)).add(floorBounceGrad.mul(0.042)).add(midBounceGlow.mul(0.022)))
+    .mul(aoFactor);
+  const frescoGI = evalInteriorSpatialGI(positionWorld, nPertW, col, aoFactor, { sootSuppress: smokeSootMask });
+  const finalFrescoAo = clamp(aoFactor.mul(frescoGI.cornerMult), 0.20, 1.0);
+  const finalFrescoCol = col.mul(mix(float(1.0), frescoGI.cornerMult, float(0.28)));
+
+  mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
+  mat.colorNode = finalFrescoCol;
+  mat.roughnessNode = roughNode;
+  mat.aoNode = finalFrescoAo;
+  mat.emissiveNode = warmInteriorBounce.add(frescoGI.giAdd);
+
+  _cache.set(cacheKey, mat);
+  return mat;
+}
+
+/**
+ * Authentic 406 BCE Compacted Beaten-Earth Floor Material for workshops, bakeries & taverns (`04`, `05`, `06`):
+ * - Compacted grey-brown Attic clay (`stony_dirt_path`, lean 4 fetches / 3 bindings!)
+ * - Organic foot-polished smooth traffic paths (`roughness 0.56..0.68`) vs matte gritty corners (`0.94..0.98`)
+ * - Configurable ash/flour/clay-dust smears (`dustTint`, `dustAmount`) & spilled wine stains (`wineStains`)
+ * - Scattered fine limestone grit speckles & deep room-perimeter / corner contact grime!
+ */
+export function beatenEarthFloorMaterial(o = {}) {
+  const baseHex = o.tint ?? 0x796c5b;
+  const dustHex = o.dustTint ?? 0xb8ad98;
+  const dustAmt = Number(o.dustAmount ?? 0.32);
+  const wineAmt = Number(o.wineStains ?? 0.0);
+  const ashAmt = Number(o.ashSmears ?? 0.35);
+  const side = o.side ?? THREE.FrontSide;
+  const seed = Number(o.seed ?? 0);
+  const cacheKey = `beatenEarth:${baseHex}:${dustHex}:${dustAmt.toFixed(2)}:${wineAmt.toFixed(2)}:${ashAmt.toFixed(2)}:${side}:${Math.round(seed * 10)}`;
+  if (_cache.has(cacheKey)) return _cache.get(cacheKey);
+
+  const mat = new THREE.MeshStandardNodeMaterial({
+    roughness: 0.88,
+    metalness: 0.0,
+    side,
+  });
+  mat.name = `beaten-earth:${baseHex.toString(16)}`;
+
+  const earthPbr = getPbrSet('stony_dirt_path'); // Lean 3 bindings, 4 fetches total!
+  const wp = positionWorld.add(vec3(float(seed * 9.7), float(0.0), float(seed * 5.3)));
+  const nW = normalize(normalWorld);
+  const dist = cameraPosition.sub(positionWorld).length();
+  const fMid = float(1.0).sub(smoothstep(float(30.0), float(110.0), dist));
+
+  const nMacro = mx_noise_float(wp.mul(0.24)).mul(0.5).add(0.5);
+  const nMid = fastWave3D(wp.mul(0.74).add(vec3(4.1, 1.3, 8.7))).mul(0.65).add(nMacro.mul(0.35));
+
+  // Dual broader non-harmonic planar XZ sampling (4 fetches total -> smooth compacted earth, ZERO salt-and-pepper terrazzo!)
+  const uvA = vec2(wp.x, wp.z).mul(float(0.32));
+  const uvB = rotateUV(vec2(wp.x, wp.z), float(0.6428), float(0.7660)).mul(float(0.13)).add(vec2(5.7, 11.3));
+  const diffA = texture(earthPbr.map, uvA).rgb;
+  const armA = texture(earthPbr.armMap, uvA).rgb;
+  const tnA = texture(earthPbr.normalMap, uvA).xy.mul(2.0).sub(1.0);
+  const diffB = texture(earthPbr.map, uvB).rgb;
+
+  // Tactile compacted clay grain (0.64..1.28 — rich packed earth micro-variation, ZERO white terrazzo confetti!)
+  const lumA = dot(diffA, vec3(0.299, 0.587, 0.114));
+  const lumB = dot(diffB, vec3(0.299, 0.587, 0.114));
+  const grainSoft = clamp(mix(lumA, lumB, float(0.46)).div(float(0.056)), 0.64, 1.28);
+  // Subtle embedded clay clods & terracotta grit specks (low-contrast warm clay/umber, NEVER white flecks!)
+  const coarseGrit = smoothstep(float(1.12), float(1.34), clamp(lumB.div(float(0.056)), 0.0, 1.8))
+    .mul(smoothstep(0.48, 0.84, nMid));
+  const fineGritWave = fastWave3D(wp.mul(6.8).add(vec3(2.1, 0.0, 7.4)));
+  const sherdSpeck = smoothstep(float(0.76), float(0.92), fineGritWave).mul(smoothstep(0.45, 0.82, nMid));
+
+  // Compacted warm-ochre <-> cool-umber Attic clay substrate with crisp ±12% low-frequency mottling
+  const baseClay = color(baseHex);
+  const dampClay = baseClay.mul(vec3(0.64, 0.60, 0.54));
+  const dryClay = baseClay.mul(vec3(1.20, 1.13, 1.03));
+  const warmClayCloud = smoothstep(0.16, 0.84, nMacro.mul(0.64).add(nMid.mul(0.36)));
+  let col = mix(dampClay, dryClay, warmClayCloud).mul(mix(float(1.0), grainSoft, float(0.66)));
+  col = mix(col, baseClay.mul(vec3(0.80, 0.75, 0.68)), coarseGrit.mul(0.34));
+  col = mix(col, color(0x8e5e44), sherdSpeck.mul(0.22)); // tiny crushed terracotta sherd grit trampled into workshop earth!
+
+  // Darker foot-polished traffic paths winding across the center vs dusty matte perimeter walls
+  const roomRad = vec2(positionLocal.x, positionLocal.z).length();
+  const wallEdge = smoothstep(float(1.85), float(4.55), roomRad.add(nMid.sub(0.5).mul(1.25)));
+  const pathWave = fastWave3D(wp.mul(0.48).add(vec3(2.3, 0.0, 6.1)));
+  const footPath = smoothstep(0.28, 0.74, nMacro.mul(0.50).add(pathWave.mul(0.50))).mul(float(1.0).sub(wallEdge.mul(0.78)));
+  col = mix(col, col.mul(vec3(0.76, 0.73, 0.68)), footPath.mul(0.46));
+
+  // Soft translucent clay-slip / workshop spill stains across beaten earth (organic feathered, zero hard edges!)
+  const slipField = fastWave3D(wp.mul(0.92).add(vec3(8.1, 0.0, 3.4))).mul(0.60).add(nMacro.mul(0.40));
+  const slipStain = smoothstep(0.62, 0.86, slipField).mul(float(1.0).sub(wallEdge.mul(0.65)));
+  col = mix(col, mix(col.mul(vec3(0.76, 0.74, 0.70)), color(0x8c8273), float(0.35)), slipStain.mul(0.34));
+
+  // Broad soft ash smears (grey-charcoal wood-ash drifts near hearths/ovens/kilns)
+  if (ashAmt > 0.01) {
+    const ashMask = smoothstep(0.44, 0.84, float(1.0).sub(nMacro).mul(0.62).add(nMid.mul(0.38))).mul(float(ashAmt));
+    col = mix(col, mix(color(0x46423d), color(0x767067), nMid), clamp(ashMask, 0.0, 0.54));
+  }
+  // Configurable broad workshop dust drifts (flour in 05 bakery, ochre clay dust in 04 pottery, straw-dust in 06 tavern)
+  if (dustAmt > 0.01) {
+    const dustMask = smoothstep(0.42, 0.84, nMacro.mul(0.58).add(pathWave.mul(0.42))).mul(float(dustAmt));
+    col = mix(col, color(dustHex).mul(vec3(0.92, 0.90, 0.86)), clamp(dustMask, 0.0, 0.50));
+  }
+  // Subtle damp-earth darkening where tavern drinks spill (neutral earth tone — ZERO red/crimson blotch!)
+  if (wineAmt > 0.01) {
+    const stainField = sin(wp.x.mul(1.45).add(nMacro.mul(3.6))).mul(cos(wp.z.mul(1.65).sub(nMid.mul(3.2)))).mul(0.5).add(0.5);
+    const wineMask = smoothstep(0.72, 0.92, stainField).mul(float(1.0).sub(wallEdge.mul(0.5))).mul(float(wineAmt));
+    col = mix(col, col.mul(vec3(0.84, 0.81, 0.78)), clamp(wineMask.mul(0.24), 0.0, 0.18));
+  }
+
+  // Deep room-perimeter & corner dark damp grime
+  col = mix(col, col.mul(vec3(0.50, 0.46, 0.42)), wallEdge.mul(0.62));
+  col = col.mul(mix(float(0.72), float(1.06), armA.r));
+
+  // Calibrated roughness 0.75..0.95: darker foot-polished clay paths (0.75..0.81) vs gritty dusty edges (0.92..0.95)
+  const roughNode = clamp(
+    mix(float(0.92), armA.g.mul(0.24).add(0.72), float(0.55))
+      .sub(footPath.mul(0.16))
+      .sub(slipStain.mul(0.08))
+      .add(wallEdge.mul(0.08)),
+    0.75,
+    0.95
+  );
+  const aoFactor = clamp(mix(float(0.58), float(1.0), armA.r).mul(float(1.0).sub(wallEdge.mul(0.36))), 0.22, 1.0);
+  // Crisp tamped-earth, grit & embedded-sherd micro-normal relief catching raking kiln/window light!
+  const gritBumpX = fastWave3D(wp.mul(8.2).add(vec3(1.7, 0.0, 4.3))).sub(0.5).mul(0.30);
+  const gritBumpZ = fastWave3D(wp.mul(8.2).add(vec3(6.9, 0.0, 2.1))).sub(0.5).mul(0.30);
+  const normalDeltaW = vec3(tnA.x, float(0.0), tnA.y).mul(float(1.05)).mul(float(1.0).sub(footPath.mul(0.32)))
+    .add(vec3(gritBumpX, float(0.0), gritBumpZ))
+    .mul(fMid);
+  const nPertW = perturbWorldNormal(nW, normalDeltaW, 0.62);
+
+  const warmBounce = col.mul(vec3(1.12, 0.94, 0.72)).mul(0.018).mul(aoFactor);
+  const earthGI = evalInteriorSpatialGI(positionWorld, nPertW, col, aoFactor);
+  const finalEarthAo = clamp(aoFactor.mul(earthGI.cornerMult), 0.18, 1.0);
+  const finalEarthCol = col.mul(mix(float(1.0), earthGI.cornerMult, float(0.26)));
+  mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
+  mat.colorNode = finalEarthCol;
+  mat.roughnessNode = roughNode;
+  mat.aoNode = finalEarthAo;
+  mat.emissiveNode = warmBounce.add(earthGI.giAdd);
+
+  _cache.set(cacheKey, mat);
+  return mat;
+}
+
+/**
+ * Authentic 406 BCE Sun-Dried Attic Mudbrick (`plinthos`) Workshop Wall (for `04` Pottery Studio):
+ * - Dressed stone socle (`0..socleH`) below large irregular desaturated khaki-grey sun-dried clay *plinthoi* (~50×13.5cm)
+ * - Fat smeared earth-straw mortar + broad weathered hand-slapped mud-plaster skim coat covering ~50% of the wall
+ *   (breaks up any "modern fired brick veneer" grid!), lower clay-slip splatters & rising kiln smoke darkening!
+ * - Lean 3 texture bindings (`old_stone_wall_02`, 3 planar fetches!).
+ */
+export function rawMudbrickWallMaterial(o = {}) {
+  const brickHex = o.tint ?? 0x8a8274;
+  const socleH = Number(o.socleH ?? 0.78);
+  const wallH = Number(o.wallH ?? 4.3);
+  const yOffset = Number(o.yOffset ?? 0.0);
+  const claySplatter = Number(o.claySplatter ?? 0.65);
+  const sootLevel = Number(o.sootLevel ?? 0.45);
+  const side = o.side ?? THREE.FrontSide;
+  const seed = Number(o.seed ?? 0);
+  const cacheKey = `rawMudbrick:${brickHex}:${socleH.toFixed(2)}:${wallH.toFixed(2)}:${claySplatter.toFixed(2)}:${sootLevel.toFixed(2)}:${side}:${Math.round(seed * 10)}`;
+  if (_cache.has(cacheKey)) return _cache.get(cacheKey);
+
+  const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.92, metalness: 0.0, side });
+  mat.name = `raw-mudbrick:${brickHex.toString(16)}`;
+
+  const stonePbr = getPbrSet('old_stone_wall_02'); // 3 bindings
+  const plasterPbr = getPbrSet('clay_plaster');    // +3 bindings = 6 <= 10!
+  const wp = positionWorld.add(vec3(float(seed * 7.1), float(0.0), float(seed * 4.3)));
+  const nW = side === THREE.DoubleSide
+    ? normalize(normalView.transformNormalByInverseViewMatrix(cameraViewMatrix))
+    : normalize(normalWorld);
+  const dist = cameraPosition.sub(positionWorld).length();
+  const fHi = float(1.0).sub(smoothstep(float(8.0), float(28.0), dist));
+  const fMid = float(1.0).sub(smoothstep(float(32.0), float(115.0), dist));
+
+  const nMacro = mx_noise_float(wp.mul(0.22)).mul(0.5).add(0.5);
+  const nMid = fastWave3D(wp.mul(0.82).add(vec3(3.7, 2.1, 6.9))).mul(0.65).add(nMacro.mul(0.35));
+  const tri = sampleDominantPlanarPbr(stonePbr, wp, nW, 0.34, 0.50);
+  const triPlaster = sampleDominantPlanarPbr(plasterPbr, wp, nW, 0.30, 0.74);
+  // Branch-free exact horizontal tangent vector along ANY rotated vertical wall (works identically on back, left & right walls!)
+  const wallTanW = normalize(vec3(nW.z, float(0.0), nW.x.negate()).add(vec3(float(1e-5), float(0.0), float(0.0))));
+  const wallS = dot(wp, wallTanW);
+  const yRel = positionLocal.y.sub(float(yOffset));
+  const vertMask = float(1.0).sub(abs(nW.y));
+
+  // Irregular Attic rubble fieldstone socle (`0..socleH`) via fast 2x2 Voronoi cobbles with muted earthy mud-lime mortar!
+  const isBrick = smoothstep(float(socleH - 0.035), float(socleH + 0.035), yRel.add(sin(wallS.mul(3.8).add(nMacro.mul(3.0))).mul(0.025)));
+  const texLum = clamp(dot(tri.diff, vec3(0.299, 0.587, 0.114)).div(float(0.2026)), 0.72, 1.24);
+
+  const rubGrid = vec2(wallS.mul(2.9), yRel.mul(4.0));
+  const rp0 = floor(rubGrid.sub(0.5));
+  const rfp = rubGrid.sub(rp0);
+  let rf1 = float(8.0);
+  let rf2 = float(8.0);
+  let rBestCell = rp0;
+  let rBestDiff = vec2(0.0, 0.0);
+  for (let dy = 0; dy <= 1; dy++) {
+    for (let dx = 0; dx <= 1; dx++) {
+      const nb = vec2(float(dx), float(dy));
+      const cell = rp0.add(nb);
+      const rnd = vec2(hash21(cell.x, cell.y), hash21(cell.x.add(29.3), cell.y.add(53.7)));
+      const pt = nb.add(rnd.sub(0.5).mul(0.64).add(0.5));
+      const diff = pt.sub(rfp);
+      const d = sqrt(max(dot(diff, diff), float(1e-5)));
+      const closer = d.lessThan(rf1);
+      rf2 = select(closer, rf1, min(rf2, d));
+      rf1 = select(closer, d, rf1);
+      rBestCell = select(closer, cell, rBestCell);
+      rBestDiff = select(closer, diff, rBestDiff);
+    }
+  }
+  const rubHashA = hash21(rBestCell.x, rBestCell.y);
+  const rubHashB = hash21(rBestCell.x.add(41.1), rBestCell.y.add(17.9));
+  const rubMortar = float(1.0).sub(smoothstep(float(0.05), float(0.18), max(rf2.sub(rf1), float(0.0))));
+  const rubStoneA = color(0x867c6e); // Muted Attic grey-buff field limestone
+  const rubStoneB = color(0x988b78); // Weathered pale poros rubble
+  const rubStoneC = color(0x6e665b); // Darker weathered fieldstone
+  let rubStoneCol = mix(rubStoneC, rubStoneA, smoothstep(0.12, 0.58, rubHashA));
+  rubStoneCol = mix(rubStoneCol, rubStoneB, smoothstep(0.52, 0.92, rubHashA).mul(0.85));
+  rubStoneCol = rubStoneCol.mul(float(0.88).add(rubHashB.mul(0.22))).mul(mix(float(1.0), texLum, float(0.56)));
+  const rubMortarCol = color(0x6f6556).mul(float(0.88).add(nMid.mul(0.20)));
+  const socleCol = mix(rubStoneCol, rubMortarCol, rubMortar.mul(0.66));
+  const rubDomeS = rBestDiff.x.negate().mul(0.40).mul(float(1.0).sub(rubMortar));
+  const rubDomeY = rBestDiff.y.negate().mul(0.40).mul(float(1.0).sub(rubMortar));
+  const socleNormDelta = wallTanW.mul(rubDomeS).add(vec3(float(0.0), rubDomeY, float(0.0)));
+
+  // Authentic desaturated sun-dried Attic mudbrick (`plinthos`, ~10.5cm x 38..46cm) — ZERO modern orange fired-brick!
+  // Same-hue nearly flush mud mortar + ~60% weathered mud-plaster skim coat so brick peeks where plaster fell away!
+  const bedWave = sin(wallS.mul(1.35).add(nMacro.mul(3.4))).mul(0.015);
+  const rowF = yRel.add(bedWave).div(0.105);
+  const rowI = floor(rowF);
+  const rowFrac = fract(rowF);
+  const rowUnitW = float(0.38).add(hash21(rowI, float(11.3)).mul(0.08));
+  const rowStagger = fract(rowI.mul(0.5)).mul(rowUnitW).add(hash21(rowI, float(27.9)).sub(0.5).mul(0.08));
+  const colF = wallS.add(rowStagger).div(rowUnitW);
+  const colI = floor(colF);
+  const colFrac = fract(colF);
+  const bHash = hash21(rowI, colI);
+  const bHash2 = hash21(rowI.add(19.3), colI.add(37.1));
+
+  // Eroded soft brick edges + nearly flush mud-earth mortar (zero harsh black modern brick grid!)
+  const jointWobble = nMid.sub(0.5).mul(0.055).add(fastWave3D(wp.mul(9.5)).sub(0.5).mul(0.028));
+  const distEdgeY = min(rowFrac, float(1.0).sub(rowFrac));
+  const distEdgeX = min(colFrac, float(1.0).sub(colFrac));
+  const cornerRound = float(1.0).sub(smoothstep(float(0.0), float(0.22), distEdgeY))
+    .mul(float(1.0).sub(smoothstep(float(0.0), float(0.11), distEdgeX)));
+  const mortarY = float(1.0).sub(smoothstep(float(0.06), float(0.18), distEdgeY.add(jointWobble)));
+  const mortarX = float(1.0).sub(smoothstep(float(0.02), float(0.07), distEdgeX.add(jointWobble.mul(0.5))));
+  const mortarMask = clamp(max(max(mortarY, mortarX), cornerRound.mul(0.65)), 0.0, 1.0);
+
+  // Desaturated sun-dried Attic mud palette (`0x826d54` / `0x725f49` / `0x5d4f3e`) with RECESSED dark earth mortar
+  // (NEVER bright-edged stretcher-bond brick lines!)
+  const brickPaleMud = color(0x88745a);
+  const brickMidMud = color(0x76634d);
+  const brickDarkMud = color(0x605140);
+  let brickBase = mix(brickDarkMud, brickMidMud, smoothstep(0.10, 0.56, bHash));
+  brickBase = mix(brickBase, brickPaleMud, smoothstep(0.48, 0.90, bHash).mul(0.84));
+  const mudMortarCol = color(0x4e4336).mul(float(0.88).add(nMid.mul(0.16)));
+
+  let brickCol = brickBase.mul(float(0.90).add(bHash2.mul(0.18))).mul(mix(float(1.0), texLum, float(0.50)));
+  brickCol = mix(brickCol, mudMortarCol, mortarMask.mul(0.52));
+
+  // R42 `[04]` Clean Base-Anchored Spall Cap (kills the floating flat-topped dark oval smudge at y~1.35m left of kiln!):
+  // Keeps exposed mudbrick strictly tucked along the lower damp-course right above the stone socle (`<= 1.04m`) with
+  // soft organic feathered lip (`spallEdge * 0.14`), leaving 100% pure hand-troweled `clay_plaster` above `1.04m`!
+  const dampCapWave = fastWave3D(vec3(wallS.mul(1.15), float(0.9), wp.z.mul(1.15))).sub(0.5).mul(0.14);
+  const belowShoulder = float(1.0).sub(smoothstep(float(0.84).add(dampCapWave), float(1.04).add(dampCapWave), yRel));
+  const nSpallHi = mx_noise_float(wp.mul(0.92).add(vec3(3.2, 1.7, 5.9))).mul(0.5).add(0.5);
+  const nSpallDet = fastWave3D(wp.mul(2.15).add(vec3(7.1, 2.4, 1.9)));
+  const spallCluster = nSpallHi.mul(0.62).add(nSpallDet.mul(0.38));
+  const rawExposedBrick = float(1.0).sub(smoothstep(float(0.34), float(0.46), spallCluster)).mul(belowShoulder);
+  const skimMask = float(1.0).sub(rawExposedBrick);
+  const spallEdge = skimMask.mul(rawExposedBrick).mul(3.2); // Gentle feathered plaster lip, ZERO dark floating ring!
+  const plasterLum = clamp(dot(triPlaster.diff, vec3(0.299, 0.587, 0.114)).div(float(0.1154)), 0.72, 1.24);
+  const plasterClouds = smoothstep(0.16, 0.84, nMacro.mul(0.54).add(nMid.mul(0.46)));
+  const mudSkimCol = mix(color(0x8c7c65), color(0xb2a289), plasterClouds)
+    .mul(mix(float(1.0), plasterLum, float(0.72)));
+  brickCol = mix(brickCol.mul(0.86), mudSkimCol, skimMask);
+  brickCol = brickCol.mul(float(1.0).sub(spallEdge.mul(0.14)));
+
+  // Embedded chopped golden-straw flecks across exposed damp-course mudbrick & aged lime-mud plaster
+  const strawS = fract(wallS.mul(10.5).add(nMid.mul(3.1)));
+  const strawY = fract(yRel.mul(24.0).add(hash21(floor(wallS.mul(10.5)), floor(yRel.mul(24.0))).mul(4.0)));
+  const strawFleck = step(float(0.86), hash21(floor(wallS.mul(10.5)), floor(yRel.mul(24.0))))
+    .mul(step(float(0.14), strawS)).mul(step(strawS, float(0.76)))
+    .mul(step(float(0.38), strawY)).mul(step(strawY, float(0.58))).mul(fHi);
+  brickCol = mix(brickCol, color(0xb6a278), strawFleck.mul(0.22));
+
+  // Ultra-subtle mud-mortar normal (x0.3) ONLY in small lower spalled patches; full hand-troweled `clay_plaster` relief everywhere else!
+  const brickLipY = select(rowFrac.lessThan(0.5), float(1.0), float(-1.0))
+    .mul(float(1.0).sub(smoothstep(float(0.05), float(0.18), distEdgeY)))
+    .mul(0.036);
+  const brickLipS = select(colFrac.lessThan(0.5), float(1.0), float(-1.0))
+    .mul(float(1.0).sub(smoothstep(float(0.02), float(0.07), distEdgeX)))
+    .mul(0.030);
+  const brickNormDelta = mix(
+    wallTanW.mul(brickLipS).add(vec3(float(0.0), brickLipY, float(0.0))),
+    triPlaster.normalDelta.mul(1.06),
+    skimMask
+  );
+
+  let col = mix(socleCol, brickCol, isBrick);
+  // Broad warm-earth vs shaded-taupe tonal mottling across ALL 3 mudbrick walls (left, right & back!)
+  const wallMottle = smoothstep(0.18, 0.84, nMacro.mul(0.58).add(nMid.mul(0.42)));
+  col = mix(col.mul(vec3(0.86, 0.85, 0.82)), col.mul(vec3(1.13, 1.09, 1.02)), wallMottle);
+
+  // Dried pale-ochre & damp grey clay-slip splatters across lower 0..1.65m of potter's studio walls!
+  if (claySplatter > 0.01) {
+    const splatBand = float(1.0).sub(smoothstep(float(0.25), float(1.65), yRel)).mul(vertMask);
+    const splatField = sin(wallS.mul(3.6).add(nMacro.mul(4.8))).mul(cos(yRel.mul(4.2).sub(nMid.mul(3.9)))).mul(0.5).add(0.5);
+    const splatMask = smoothstep(0.56, 0.84, splatField).mul(splatBand).mul(float(claySplatter));
+    col = mix(col, mix(color(0x786e61), color(0xaa9c86), nMid), clamp(splatMask, 0.0, 0.44));
+  }
+
+  // Organic rising-damp darker earth band along the base (`0..1.05m`, feathered capillary wave across socle & lowest courses!)
+  const baseDampWave = sin(wallS.mul(0.92).add(nMacro.mul(3.4))).mul(0.18)
+    .add(cos(wallS.mul(2.1).sub(nMid.mul(2.6))).mul(0.07));
+  const baseDampRaw = float(1.0).sub(smoothstep(float(0.0), float(1.04).add(baseDampWave), max(yRel, float(0.0)))).mul(vertMask);
+  const baseDampBand = baseDampRaw.mul(sqrt(max(baseDampRaw, float(0.0001))));
+  col = mix(col, col.mul(vec3(0.60, 0.57, 0.52)), baseDampBand.mul(float(0.66).add(nMid.mul(0.34))).mul(0.56));
+
+  // Soft shoulder-height hand-grime & clay smudges near shelves & doorway (`04` Pottery Studio, y=0.88..1.62m)
+  const relMud = positionWorld.sub(INTERIOR_GI_UNIFORMS.roomCenter);
+  const mudLz = dot(relMud, INTERIOR_GI_UNIFORMS.roomAxisZ);
+  const mudHs = INTERIOR_GI_UNIFORMS.roomHalfSize;
+  const nearDoorOrShelfMud = max(
+    smoothstep(mudHs.z.sub(2.20), mudHs.z.sub(0.45), mudLz),
+    float(1.0).sub(smoothstep(mudHs.z.negate().add(0.45), mudHs.z.negate().add(1.85), mudLz))
+  ).mul(INTERIOR_GI_UNIFORMS.strength);
+  const shoulderBandMud = smoothstep(float(0.82), float(1.12), yRel)
+    .mul(float(1.0).sub(smoothstep(float(1.38), float(1.74), yRel)))
+    .mul(vertMask);
+  const handGrimeMud = shoulderBandMud.mul(nearDoorOrShelfMud)
+    .mul(smoothstep(0.28, 0.78, nMid.mul(0.58).add(nMacro.mul(0.42))));
+  col = mix(col, col.mul(vec3(0.66, 0.60, 0.52)), clamp(handGrimeMud.mul(0.68), 0.0, 0.52));
+
+  // Localized warm kiln scorch halo & flaring charcoal wood-smoke soot plume climbing from kiln flue into roof timbers!
+  const toKilnVec = positionWorld.sub(INTERIOR_GI_UNIFORMS.hearthPos);
+  const dKiln3D = toKilnVec.length();
+  const dKilnXZ = vec2(toKilnVec.x, toKilnVec.z).length();
+  const dyKiln = toKilnVec.y;
+  const inStudio = INTERIOR_GI_UNIFORMS.strength;
+  const smokePlume = fastWave3D(vec3(wallS.mul(0.68), yRel.mul(0.26), wp.z.mul(0.68)));
+  const kilnHeatGrad = float(1.0).sub(smoothstep(float(0.4), float(3.4), dKiln3D)).mul(inStudio);
+  col = mix(col, col.mul(vec3(1.12, 0.94, 0.76)), kilnHeatGrad.mul(0.36));
+
+  const smokeH = smoothstep(float(wallH * 0.56).add(smokePlume.sub(0.5).mul(0.50)), float(wallH * 0.96), yRel);
+  const kilnConeRad = float(1.05).add(max(dyKiln, float(0.0)).mul(0.56));
+  const kilnPlumeMask = float(1.0).sub(smoothstep(kilnConeRad.mul(0.20), kilnConeRad.add(smokePlume.mul(0.55)), dKilnXZ))
+    .mul(smoothstep(float(0.95).add(smokePlume.sub(0.5).mul(0.35)), float(2.55), yRel))
+    .mul(inStudio);
+  const sootAmt = clamp(
+    max(
+      smokeH.mul(float(0.65).add(smokePlume.mul(0.35))).mul(float(sootLevel)).mul(1.05),
+      kilnPlumeMask.mul(float(0.76).add(smokePlume.mul(0.24))).mul(0.92)
+    ),
+    0.0,
+    0.88
+  );
+  col = mix(col, mix(color(0x161210), color(0x28211c), smokePlume), sootAmt);
+
+  // R41 `[04]` Clean Plaster Isolation: blend `old_stone_wall_02` -> `clay_plaster` cleanly across AO, albedo-AO,
+  // roughness & normal (`plasterBlend = isBrick * skimMask`) and hard-zero `mortarMask` when `skimMask === 1.0`
+  // so ZERO stone/brick ghosting bleeds onto the plastered upper wall above `1.38m` shoulder height!
+  const plasterBlend = isBrick.mul(skimMask);
+  const effAo = mix(tri.ao, triPlaster.ao, plasterBlend);
+  const effRough = mix(tri.rough, triPlaster.rough, plasterBlend);
+  const floorAo = float(1.0).sub(smoothstep(float(0.0), float(0.40), max(yRel, float(0.0))));
+  const ceilAo = smoothstep(float(wallH - 0.95), float(wallH - 0.02), yRel);
+  const aoFactor = clamp(
+    mix(float(0.66), float(1.0), effAo)
+      .mul(float(1.0).sub(mix(rubMortar.mul(0.30), mortarMask.mul(float(1.0).sub(skimMask)).mul(0.18), isBrick)))
+      .mul(float(1.0).sub(floorAo.mul(0.26)))
+      .mul(float(1.0).sub(ceilAo.mul(0.42)))
+      .mul(float(1.0).sub(sootAmt.mul(0.22))),
+    0.20,
+    1.0
+  );
+  col = col.mul(mix(float(0.80), float(1.04), effAo)).mul(float(1.0).sub(ceilAo.mul(0.22)));
+
+  const roughNode = clamp(mix(float(0.92), effRough.mul(0.22).add(0.76), float(0.55)).add(sootAmt.mul(0.06)), 0.80, 0.98);
+  const masonryNorm = mix(socleNormDelta, brickNormDelta, isBrick);
+  const nPertW = perturbWorldNormal(
+    nW,
+    tri.normalDelta.mul(float(1.0).sub(plasterBlend)).mul(0.55).add(masonryNorm).mul(fMid),
+    0.44
+  );
+  const mudGI = evalInteriorSpatialGI(positionWorld, nPertW, col, aoFactor, { sootSuppress: sootAmt });
+  const finalMudAo = clamp(aoFactor.mul(mudGI.cornerMult), 0.18, 1.0);
+  const finalMudCol = col.mul(mix(float(1.0), mudGI.cornerMult, float(0.28)));
+  mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
+  mat.colorNode = finalMudCol;
+  mat.roughnessNode = roughNode;
+  mat.aoNode = finalMudAo;
+  mat.emissiveNode = col.mul(vec3(1.12, 0.92, 0.68)).mul(0.018).mul(finalMudAo).mul(float(1.0).sub(sootAmt.mul(0.85))).add(mudGI.giAdd);
+
+  _cache.set(cacheKey, mat);
+  return mat;
+}
+
+/**
+ * Authentic 406 BCE Plain Aged Limewash Interior Wall (NO red dado, NO Greek key, NO repeated tally stamps!)
+ * for `05` Bakery & `06` Kapeleion:
+ * - Heavy unmistakable rising wood-smoke/oven soot blackening upper wall (`sootLevel = 0.84` for `05` Bakery!)
+ * - Patchy flaking aged limewash exposing warm clay-plaster undercoat + lower scuffing & grease/charcoal smudges
+ * - Lean 3 texture bindings (`clay_plaster`, 3 planar fetches!).
+ */
+export function sootyLimewashWallMaterial(o = {}) {
+  const wallHex = o.tint ?? 0xd4c6ae;
+  const wallH = Number(o.wallH ?? 4.3);
+  const yOffset = Number(o.yOffset ?? 0.0);
+  const sootLevel = Number(o.sootLevel ?? 0.72);
+  const graffitiAmt = Number(o.graffiti ?? 0.0);
+  const side = o.side ?? THREE.FrontSide;
+  const seed = Number(o.seed ?? 0);
+  const cacheKey = `sootyLime:${wallHex}:${wallH.toFixed(2)}:${sootLevel.toFixed(2)}:${graffitiAmt.toFixed(2)}:${side}:${Math.round(seed * 10)}`;
+  if (_cache.has(cacheKey)) return _cache.get(cacheKey);
+
+  const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.88, metalness: 0.0, side });
+  mat.name = `sooty-limewash:${wallHex.toString(16)}`;
+
+  const clayPbr = getPbrSet('clay_plaster'); // Lean 3 bindings, 3 planar fetches!
+  const wp = positionWorld.add(vec3(float(seed * 8.3), float(0.0), float(seed * 5.9)));
+  const nW = side === THREE.DoubleSide
+    ? normalize(normalView.transformNormalByInverseViewMatrix(cameraViewMatrix))
+    : normalize(normalWorld);
+  const dist = cameraPosition.sub(positionWorld).length();
+  const fMid = float(1.0).sub(smoothstep(float(32.0), float(115.0), dist));
+
+  const nMacro = mx_noise_float(wp.mul(0.24)).mul(0.5).add(0.5);
+  const nMid = fastWave3D(wp.mul(0.85).add(vec3(4.3, 1.7, 7.1))).mul(0.65).add(nMacro.mul(0.35));
+  const tri = sampleDominantPlanarPbr(clayPbr, wp, nW, 0.24, 0.46);
+  const wallTanW = normalize(vec3(nW.z, float(0.0), nW.x.negate()).add(vec3(1e-5, 0.0, 0.0)));
+  const wallS = dot(wp, wallTanW);
+  const yRel = positionLocal.y.sub(float(yOffset));
+  const vertMask = float(1.0).sub(abs(nW.y));
+
+  const limeLum = clamp(dot(tri.diff, vec3(0.299, 0.587, 0.114)).div(float(0.1154)), 0.76, 1.24);
+  const patchMask = smoothstep(0.22, 0.78, nMacro.mul(0.62).add(nMid.mul(0.38)));
+  const wornPlaster = color(wallHex).mul(vec3(0.82, 0.78, 0.72));
+  const rawMudUnder = color(0x917c62);
+  let col = mix(wornPlaster.mul(0.82), wornPlaster.mul(1.08), patchMask).mul(mix(float(1.0), limeLum, float(0.65)));
+  // Patchy worn limewash exposing warm sandy clay-plaster undercoat
+  const peelMask = smoothstep(0.60, 0.86, nMacro.mul(0.55).add(float(1.0).sub(nMid).mul(0.45)));
+  col = mix(col, rawMudUnder.mul(limeLum), peelMask.mul(0.54));
+
+  // Lower wall floor-splash & hand-rubbed dark grime (0..1.05m)
+  const lowerGrime = float(1.0).sub(smoothstep(float(0.0), float(1.05), max(yRel, float(0.0)))).mul(vertMask);
+  col = mix(col, col.mul(vec3(0.54, 0.50, 0.44)), lowerGrime.mul(0.64));
+
+  // Soft hand-grime & shoulder-rub oil smudges at shoulder height (`y=0.88..1.64m`) near doors & back/side shelves (`05`/`06`!)
+  const relSoot = positionWorld.sub(INTERIOR_GI_UNIFORMS.roomCenter);
+  const sootLx = dot(relSoot, INTERIOR_GI_UNIFORMS.roomAxisX);
+  const sootLz = dot(relSoot, INTERIOR_GI_UNIFORMS.roomAxisZ);
+  const sootHs = INTERIOR_GI_UNIFORMS.roomHalfSize;
+  const nearDoorZone = smoothstep(sootHs.z.sub(2.25), sootHs.z.sub(0.35), sootLz);
+  const nearShelfZone = float(1.0).sub(smoothstep(sootHs.z.negate().add(0.45), sootHs.z.negate().add(2.05), sootLz));
+  const nearSideReach = smoothstep(sootHs.x.sub(1.35), sootHs.x.sub(0.15), abs(sootLx)).mul(0.65);
+  const reachMask = clamp(max(nearDoorZone, max(nearShelfZone, nearSideReach)), 0.0, 1.0).mul(INTERIOR_GI_UNIFORMS.strength);
+  const shoulderBand = smoothstep(float(0.84), float(1.14), yRel)
+    .mul(float(1.0).sub(smoothstep(float(1.42), float(1.78), yRel)))
+    .mul(vertMask);
+  const handGrimePatch = smoothstep(0.26, 0.78, nMacro.mul(0.52).add(nMid.mul(0.48))).mul(shoulderBand).mul(reachMask);
+  col = mix(col, col.mul(vec3(0.66, 0.60, 0.52)), clamp(handGrimePatch.mul(0.72), 0.0, 0.56));
+
+  // Tavern hand-rubbed back-rest grease & irregular charcoal smudge clouds (ZERO repeated procedural tally stamps!)
+  if (graffitiAmt > 0.01) {
+    const rubBand = smoothstep(float(0.55), float(0.95), yRel).mul(float(1.0).sub(smoothstep(float(1.35), float(1.85), yRel))).mul(vertMask);
+    const smudgePatch = smoothstep(0.48, 0.84, nMacro.mul(0.65).add(nMid.mul(0.35))).mul(rubBand).mul(float(graffitiAmt));
+    col = mix(col, col.mul(vec3(0.64, 0.58, 0.50)), clamp(smudgePatch.mul(0.58), 0.0, 0.48));
+  }
+
+  // Heavy unmistakable rising wood-smoke & oven/hearth soot plume climbing wall above oven/hearth into roof timbers!
+  const toHearthS = positionWorld.sub(INTERIOR_GI_UNIFORMS.hearthPos);
+  const dHearthXZS = vec2(toHearthS.x, toHearthS.z).length();
+  const dyHearthS = toHearthS.y;
+  const smokePlume = fastWave3D(vec3(wallS.mul(0.68), yRel.mul(0.26), wp.z.mul(0.68)));
+  const smokeStreak = fastWave3D(vec3(wallS.mul(1.85).add(nMacro.mul(2.1)), yRel.mul(0.42), wp.z.mul(1.85)));
+  const sootStart = float(wallH * 0.42).add(smokePlume.sub(0.5).mul(0.60));
+  const sootFull = float(wallH * 0.88);
+  const sootGrad = smoothstep(sootStart, sootFull, yRel);
+  const sootBillow = float(0.62).add(smokePlume.mul(0.24)).add(smokeStreak.mul(0.18));
+  const sootMask = clamp(sootGrad.mul(sootBillow).mul(float(sootLevel)).mul(1.26), 0.0, 0.90);
+  // Focused billowing charcoal soot plume climbing directly above the bread oven (05) / central hearth (06) into rafters!
+  const plumeRadS = float(0.95).add(max(dyHearthS, float(0.0)).mul(0.62));
+  const hearthPlumeS = float(1.0).sub(smoothstep(plumeRadS.mul(0.18), plumeRadS.add(smokePlume.mul(0.62)), dHearthXZS))
+    .mul(smoothstep(float(1.10).add(smokePlume.sub(0.5).mul(0.35)), float(2.65), yRel))
+    .mul(float(0.72).add(smokeStreak.mul(0.28)))
+    .mul(INTERIOR_GI_UNIFORMS.strength);
+  // Extra intense charcoal-black soot band right under the timber wall-plate & oven flue!
+  const plateSoot = smoothstep(float(wallH * 0.72), float(wallH * 0.96), yRel).mul(float(sootLevel));
+  const totalSoot = clamp(max(max(sootMask, plateSoot.mul(0.95)), hearthPlumeS.mul(0.94)), 0.0, 0.94);
+  col = mix(col, mix(color(0x181411), color(0x2a231e), smokePlume), totalSoot);
+
+  const ceilAo = smoothstep(float(wallH - 1.10), float(wallH - 0.02), yRel);
+  const aoFactor = clamp(
+    mix(float(0.66), float(1.0), tri.ao)
+      .mul(float(1.0).sub(lowerGrime.mul(0.26)))
+      .mul(float(1.0).sub(ceilAo.mul(0.44)))
+      .mul(float(1.0).sub(totalSoot.mul(0.28))),
+    0.18,
+    1.0
+  );
+  col = col.mul(mix(float(0.78), float(1.04), tri.ao)).mul(float(1.0).sub(ceilAo.mul(0.26)));
+
+  const roughNode = clamp(mix(float(0.88), tri.rough.mul(0.28).add(0.66), float(0.60)).add(totalSoot.mul(0.12)), 0.74, 0.98);
+  const nPertW = perturbWorldNormal(nW, tri.normalDelta.mul(fMid), 0.48);
+  const sootGI = evalInteriorSpatialGI(positionWorld, nPertW, col, aoFactor, { sootSuppress: totalSoot });
+  const finalSootAo = clamp(aoFactor.mul(sootGI.cornerMult), 0.16, 1.0);
+  const finalSootCol = col.mul(mix(float(1.0), sootGI.cornerMult, float(0.28)));
+  mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
+  mat.colorNode = finalSootCol;
+  mat.roughnessNode = roughNode;
+  mat.aoNode = finalSootAo;
+  // Suppress warm bounce emissive where heavy wood-smoke soot blackens the plaster so it stays genuinely dark charcoal!
+  mat.emissiveNode = col.mul(vec3(1.18, 0.92, 0.64)).mul(0.020).mul(finalSootAo).mul(float(1.0).sub(totalSoot.mul(0.88))).add(sootGI.giAdd);
+
+  _cache.set(cacheKey, mat);
+  return mat;
+}
+
+/**
+ * Authentic 406 BCE Classical Agora Beaten-Earth & Crushed-Gravel Marketplace Floor (`11` Agora Stoa):
+ * - Darker compacted trodden footpaths weaving organically between market stalls, wellhead, fountain & Stoa of Zeus
+ * - Crushed limestone gravel & pebbly earth patches breaking up the flat sand plane
+ * - Scattered straw wisps, fallen dry olive leaves & tiny terracotta potsherds in BOTH albedo AND normal
+ * - Pale windblown limestone dust pooling around stall bases, wellhead/fountain footings & plaza edges
+ * - Lean 6 texture bindings (`stony_dirt_path` + `cobblestone_floor_04`, zero extra draw calls!).
+ */
+/**
+ * Authentic 406 BCE Classical Agora Photoscanned Multi-Material Ground (`11` Agora Stoa):
+ * - Height-based blending (`heightBlendWeight`) of 3 real Poly Haven 4K/2K CC0 ground scans at true 1:1
+ *   eye-level texel density (`stony_dirt_path` 0.62/m + `gravel_floor` 0.86/m + `cobblestone_floor_04` 0.54/m = 9 <= 10!)
+ * - Near-field 4-step Parallax Occlusion Mapping (`<= 25m`) on compacted rocky trail & half-buried market cobbles
+ * - Darker compacted damp mud/clay footpaths & fountain splash apron vs pale windblown limestone dust in hollows
+ * - Crisp raking micro-relief + scattered straw wisps, fallen dry olive leaves & terracotta potsherds!
+ */
+export function agoraPlazaEarthMaterial(o = {}) {
+  const cacheKey = `agoraPlazaEarth:${o.seed ?? 0}`;
+  if (_cache.has(cacheKey)) return _cache.get(cacheKey);
+
+  // Strictly 9 texture bindings (3 stony_dirt_path + 3 gravel_floor + 3 cobblestone_floor_04 <= 10!)
+  const dirtPbr = getPbrSet('stony_dirt_path');
+  const gravelPbr = getPbrSet('gravel_floor');
+  const cobblePbr = getPbrSet('cobblestone_floor_04');
+
+  const mat = new THREE.MeshStandardNodeMaterial({
+    roughness: 0.90,
+    metalness: 0.0,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -2,
+  });
+  mat.name = 'athens-agora-beaten-earth-plaza-r36';
+
+  const wp = positionWorld;
+  const nW = normalWorldGeometry;
+  const u = uv().x;
+  const dist = cameraPosition.sub(positionWorld).length();
+  const fHi = float(1.0).sub(smoothstep(float(14.0), float(52.0), dist));
+  const fMid = float(1.0).sub(smoothstep(float(45.0), float(150.0), dist));
+  const pomFade = float(1.0).sub(smoothstep(float(11.0), float(25.0), dist));
+
+  const nBroad = mx_noise_float(vec3(wp.x.mul(0.036), float(1.1), wp.z.mul(0.036))).mul(0.5).add(0.5);
+  const nMacro = mx_noise_float(vec3(wp.x.mul(0.13), float(2.7), wp.z.mul(0.13))).mul(0.5).add(0.5);
+  const nMid = fastWave3D(vec3(wp.x.mul(0.48), float(3.1), wp.z.mul(0.48))).mul(0.62).add(nMacro.mul(0.38));
+
+  // Domain-warped real-scale 1:1 eye-level UVs (0.62/m rocky trail, 0.86/m crushed gravel, 0.54/m worn cobbles!)
+  const uvWarp = vec2(nMacro.sub(0.5).mul(0.42), nBroad.sub(0.5).mul(0.42));
+  const uvDirtBase = vec2(wp.x, wp.z).add(uvWarp).mul(0.62);
+  const uvDirtPom = applyHorizontalPomUv(dirtPbr, uvDirtBase, wp, cameraPosition, 0.024);
+  const dDiff = texture(dirtPbr.map, uvDirtPom).rgb;
+  const dArm = texture(dirtPbr.armMap, uvDirtPom).rgb;
+  const dTn = texture(dirtPbr.normalMap, uvDirtPom).xy.mul(2.0).sub(1.0);
+  // Subtle rotated second macro read of stony_dirt_path kills any far periodicity (0 extra bindings!)
+  const uvDirtMacro = vec2(wp.x.mul(0.82).add(wp.z.mul(0.57)), wp.z.mul(0.82).sub(wp.x.mul(0.57))).mul(0.19);
+  const dMacroDiff = texture(dirtPbr.map, uvDirtMacro).rgb;
+
+  // Real 4K Poly Haven `gravel_floor` (crisp Attic limestone pebbles & crushed market grit at 0.86 repeats/m!)
+  const uvGrav = vec2(wp.x.mul(0.76).sub(wp.z.mul(0.65)), wp.x.mul(0.65).add(wp.z.mul(0.76))).sub(uvWarp.mul(0.8)).mul(0.86);
+  const gDiff = texture(gravelPbr.map, uvGrav).rgb;
+  const gArm = texture(gravelPbr.armMap, uvGrav).rgb;
+  const gTnRaw = texture(gravelPbr.normalMap, uvGrav).xy.mul(2.0).sub(1.0);
+  const gTn = vec2(gTnRaw.x.mul(0.76).add(gTnRaw.y.mul(0.65)), gTnRaw.y.mul(0.76).sub(gTnRaw.x.mul(0.65)));
+
+  // Real 4K Poly Haven `cobblestone_floor_04` (half-buried worn cobbles peeking along curbs, fountain & traffic lanes!)
+  const uvCobBase = vec2(wp.x, wp.z).add(uvWarp.mul(0.55)).mul(0.54);
+  const uvCobPom = applyHorizontalPomUv(cobblePbr, uvCobBase, wp, cameraPosition, 0.032);
+  const cDiff = texture(cobblePbr.map, uvCobPom).rgb;
+  const cArm = texture(cobblePbr.armMap, uvCobPom).rgb;
+  const cTn = texture(cobblePbr.normalMap, uvCobPom).xy.mul(2.0).sub(1.0);
+
+  // Calibrate each photoscan to warm Attic sunlit earth with strong `6–18m` macro dusty-flat vs worn-soil contrast!
+  const macroPlazaTone = mix(vec3(0.66, 0.62, 0.56), vec3(1.26, 1.21, 1.12), smoothstep(0.18, 0.82, nBroad.mul(0.56).add(nMacro.mul(0.44))));
+  const dirtPhoto = mix(dDiff, dMacroDiff, float(0.22)).mul(vec3(1.92, 1.80, 1.56)).mul(macroPlazaTone);
+  const gravPhoto = gDiff.mul(vec3(0.88, 0.90, 0.92)).mul(macroPlazaTone);
+  const cobPhoto = cDiff.mul(vec3(1.18, 1.12, 1.02));
+
+  // True height-based blending (`heightBlendWeight`): raised gravel pebbles physically poke through compacted soil!
+  const gravelTarget = smoothstep(0.22, 0.72, nMacro.mul(0.48).add(nMid.mul(0.52))).mul(0.90);
+  const wGrav = heightBlendWeight(dArm.r, gArm.r, gravelTarget, 0.11);
+  let col = mix(dirtPhoto, gravPhoto, wGrav);
+  let hCur = mix(dArm.r, gArm.r, wGrav);
+  let rCur = mix(dArm.g, gArm.g, wGrav);
+  let nCur = mix(dTn.mul(1.85), gTn.mul(2.05), wGrav);
+
+  // Height-based emergence of half-buried ancient cobbles near fountain/wellhead aprons, plaza edges & worn lanes!
+  const dStallA = vec2(wp.x.add(366.5), wp.z.add(464.0)).length();
+  const dStallB = vec2(wp.x.add(374.5), wp.z.add(458.0)).length();
+  const dWell = vec2(wp.x.add(358.0), wp.z.add(468.0)).length();
+  const dStallC = vec2(wp.x.add(364.5), wp.z.add(498.5)).length();
+  const minObjD = min(min(dStallA, dStallB), min(dWell, dStallC));
+  const edgeDist = u.min(float(1.0).sub(u));
+  const cobbleZone = clamp(
+    float(1.0).sub(smoothstep(float(0.02), float(0.24), edgeDist)).mul(0.76)
+      .add(smoothstep(float(5.5), float(1.8), dWell).mul(0.68))
+      .add(smoothstep(float(0.48), float(0.82), nBroad.mul(0.52).add(nMid.mul(0.48))).mul(0.56)),
+    0.0,
+    0.86
+  );
+  const wCob = heightBlendWeight(hCur, cArm.r, cobbleZone, 0.11);
+  col = mix(col, cobPhoto, wCob);
+  hCur = mix(hCur, cArm.r, wCob);
+  rCur = mix(rCur, cArm.g, wCob);
+  nCur = mix(nCur, cTn.mul(1.65), wCob);
+
+  // 2. Darker trodden compacted mud/earth footpaths & fountain splash dampness weaving across the Agora!
+  const pathWarpA = wp.x.mul(0.14).add(wp.z.mul(0.10)).add(nBroad.mul(2.6)).add(nMacro.mul(1.1));
+  const pathWarpB = wp.x.mul(0.11).sub(wp.z.mul(0.16)).add(nMacro.mul(2.2));
+  const mainTrack = float(1.0).sub(smoothstep(float(0.14), float(0.44), abs(sin(pathWarpA))));
+  const crossTrack = float(1.0).sub(smoothstep(float(0.12), float(0.38), abs(cos(pathWarpB))));
+  const troddenPath = clamp(
+    max(mainTrack.mul(0.88), crossTrack.mul(0.74)).mul(float(0.65).add(nMid.mul(0.35))),
+    0.0,
+    1.0
+  );
+  // Damp packed mud & deeply worn footpaths across the Agora (R44 deepened bottom-left tonal contrast, 0 GPU cost!)
+  const dampMud = clamp(
+    troddenPath.mul(0.92).add(smoothstep(float(4.8), float(1.2), dWell).mul(0.62)).add(smoothstep(0.56, 0.86, nMid.mul(0.55).add(nMacro.mul(0.45))).mul(0.48)),
+    0.0,
+    0.92
+  ).mul(float(1.0).sub(hCur.mul(0.32)));
+  col = mix(col, col.mul(vec3(0.42, 0.36, 0.29)), dampMud.mul(0.90));
+
+  // 3. Pale windblown limestone dust pooling strictly in LOW pockets around stall bases, edges & dry flats!
+  const objDustRing = smoothstep(float(5.2), float(1.4), minObjD).mul(smoothstep(float(0.28), float(0.74), nMid.mul(0.55).add(nMacro.mul(0.45))));
+  const curbDust = float(1.0).sub(smoothstep(float(0.0), float(0.20), edgeDist)).mul(smoothstep(0.24, 0.76, nMacro.mul(0.55).add(nMid.mul(0.45))));
+  const dryDustFlat = smoothstep(0.54, 0.84, nBroad.mul(0.58).add(nMid.mul(0.42))).mul(0.64);
+  const dustPool = clamp(
+    max(max(objDustRing.mul(0.78), curbDust.mul(0.70)), dryDustFlat).mul(float(1.0).sub(troddenPath.mul(0.68))).mul(float(1.0).sub(hCur.mul(0.40))),
+    0.0,
+    0.84
+  );
+  col = mix(col, color(0xd6c6a8).mul(float(0.90).add(dArm.r.mul(0.18))), dustPool.mul(0.74));
+
+  // 4. Scattered straw wisps, fallen dry olive leaves & terracotta potsherd micro-detail in ALBEDO + NORMAL!
+  const scGridA = vec2(wp.x, wp.z).mul(5.4);
+  const scCellA = floor(scGridA);
+  const scFracA = fract(scGridA);
+  const scH1 = hash21(scCellA.x, scCellA.y);
+  const scH2 = hash21(scCellA.x.add(17.3), scCellA.y.add(41.9));
+  const scH3 = hash21(scCellA.x.add(73.1), scCellA.y.add(11.7));
+  const scAng = scH2.mul(6.2831);
+  const scLocal = scFracA.sub(vec2(float(0.25).add(scH1.mul(0.50)), float(0.25).add(scH3.mul(0.50))));
+  const scRotX = scLocal.x.mul(cos(scAng)).sub(scLocal.y.mul(sin(scAng)));
+  const scRotY = scLocal.x.mul(sin(scAng)).add(scLocal.y.mul(cos(scAng)));
+  const isStraw = step(float(0.70), scH1).mul(step(scH1, float(0.87)))
+    .mul(float(1.0).sub(smoothstep(float(0.028), float(0.065), abs(scRotY))))
+    .mul(float(1.0).sub(smoothstep(float(0.18), float(0.32), abs(scRotX))))
+    .mul(fHi);
+  const leafR = length(vec2(scRotX.mul(1.0), scRotY.mul(2.4)));
+  const isLeaf = step(float(0.87), scH1).mul(step(scH1, float(0.955)))
+    .mul(float(1.0).sub(smoothstep(float(0.10), float(0.19), leafR)))
+    .mul(fHi);
+  const sherdR = max(abs(scRotX.mul(1.35)), abs(scRotY.mul(1.65)));
+  const isSherd = step(float(0.955), scH1)
+    .mul(float(1.0).sub(smoothstep(float(0.08), float(0.15), sherdR)))
+    .mul(fHi);
+
+  col = mix(col, mix(color(0xbfa062), color(0x9a7d48), scH2), isStraw.mul(0.82));
+  col = mix(col, mix(color(0x5e623a), color(0x7d724c), scH3), isLeaf.mul(0.80));
+  col = mix(col, mix(color(0xa65a38), color(0x7c3e26), scH2), isSherd.mul(0.88));
+
+  // R42/R44 `[11]` High-frequency `2.65/m` crusty pebble/grit micro-normal + crisp stone-speck albedo & crevice AO (0 extra GPU cost!)
+  const uvMicroGrit = vec2(wp.x.mul(0.86).add(wp.z.mul(0.51)), wp.z.mul(0.86).sub(wp.x.mul(0.51))).mul(2.65);
+  const microTn = texture(dirtPbr.normalMap, uvMicroGrit).xy.mul(2.0).sub(1.0);
+  const microGritNorm = vec3(microTn.x, float(0.0), microTn.y).mul(1.52).mul(fHi);
+  const microCreviceAo = clamp(texture(dirtPbr.armMap, uvMicroGrit).r, 0.24, 1.0);
+  const microGravDiff = texture(gravelPbr.map, uvMicroGrit.mul(1.18)).rgb;
+  const microPebbleLum = clamp(dot(microGravDiff, vec3(0.299, 0.587, 0.114)).div(float(0.34)), 0.44, 1.66);
+  col = col.mul(mix(float(1.0), microPebbleLum, fHi.mul(0.62))).mul(mix(float(1.0), microCreviceAo, fHi.mul(0.46)));
+
+  const scatterNorm = vec3(
+    scRotX.mul(isLeaf.mul(1.8).add(isSherd.mul(2.6))).add(scRotY.mul(isStraw.mul(2.8))),
+    float(0.0),
+    scRotY.mul(isLeaf.mul(1.8).add(isSherd.mul(2.6))).sub(scRotX.mul(isStraw.mul(1.2)))
+  );
+  const combinedDelta = vec3(nCur.x, float(0.0), nCur.y)
+    .mul(float(1.0).sub(dustPool.mul(0.24)))
+    .mul(float(0.96).add(pomFade.mul(0.34)))
+    .add(microGritNorm)
+    .add(scatterNorm)
+    .mul(fMid);
+  const nPertW = perturbWorldNormal(nW, combinedDelta, 1.56);
+
+  // Tactile specular breakup: compacted mud footpaths & worn stone tops drop to 0.44–0.64 vs chalky dry dust 0.96!
+  const roughNode = clamp(
+    rCur.mul(0.38).add(0.58)
+      .sub(dampMud.mul(0.28))
+      .sub(wCob.mul(0.16))
+      .add(dustPool.mul(0.16))
+      .sub(isSherd.mul(0.18)),
+    0.44,
+    0.98
+  );
+  const aoNode = clamp(
+    float(0.42).add(hCur.mul(0.58)).mul(mix(float(1.0), microCreviceAo, fHi.mul(0.60))).mul(float(1.0).sub(dampMud.mul(0.16))),
+    0.28,
+    1.0
+  );
+
+  mat.colorNode = col;
+  mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
+  mat.roughnessNode = roughNode;
+  mat.aoNode = aoNode;
+
+  _cache.set(cacheKey, mat);
+  return mat;
 }

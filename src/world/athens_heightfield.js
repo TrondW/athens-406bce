@@ -12,6 +12,69 @@ let _macro = null; // Float32Array (N*N)
 let _coreN = 0, _coreHalf = 1200;
 let _macroN = 0, _macroHalf = 15000;
 
+/**
+ * Sculpt the historically authentic concave Acropolis South Slope hillside amphitheatre bowl
+ * for the 5th-century Theatre of Dionysus directly into the core DEM heightfield (`_core`)!
+ * Excavates the flat orchestra terrace into the hillside and raises/blends natural earthen
+ * flanks around both wings of the koilon so the theatre truly nests INTO the Acropolis slope
+ * instead of sitting on top as standalone bleachers.
+ */
+function sculptTheatreOfDionysusBowl(data, N, halfExtent) {
+  const cx = 92.11;
+  const cz = 100.79;
+  // Exact match to `bearingToRotY(168.0)` in src/geo/enu.js: local +Z faces South-SSE (+12°), local -Z ascends Acropolis North!
+  const rad168 = (168.0 * Math.PI) / 180;
+  const rotY = Math.atan2(Math.sin(rad168), -Math.cos(rad168));
+  const cosR = Math.cos(rotY);
+  const sinR = Math.sin(rotY);
+
+  // Reference elevation at Theatre orchestra center (carved gently ~1.2m into the slope so Skene & Sanctuary align!)
+  const baseH = sampleBilinear(data, N, halfExtent, cx, cz) - 1.15;
+  const step = (2 * halfExtent) / (N - 1);
+
+  const iMin = Math.max(0, Math.floor((cx - 46 + halfExtent) / step));
+  const iMax = Math.min(N - 1, Math.ceil((cx + 46 + halfExtent) / step));
+  const jMin = Math.max(0, Math.floor((cz - 46 + halfExtent) / step));
+  const jMax = Math.min(N - 1, Math.ceil((cz + 46 + halfExtent) / step));
+
+  const smooth = (e0, e1, v) => {
+    const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  for (let j = jMin; j <= jMax; j++) {
+    const wz = -halfExtent + j * step;
+    for (let i = iMin; i <= iMax; i++) {
+      const wx = -halfExtent + i * step;
+      const dx = wx - cx;
+      const dz = wz - cz;
+      // Inverse of Three.js Y-rotation `rotY`: world (dx, dz) -> local (lx, lz)
+      // Three.js rotation.y maps local (lx, lz) -> world (lx*cosR + lz*sinR, -lx*sinR + lz*cosR)
+      const lx = dx * cosR - dz * sinR;
+      const lz = dx * sinR + dz * cosR;
+
+      const curH = data[j * N + i];
+
+      // Unified seamless blend between the flat orchestra floor (`rad < 11.4m` + south extension to Skene)
+      // and the concave horseshoe Acropolis hillside bowl (`rad 11.4..29m`, natural rim berms `29..41m`) —
+      // zero `continue;` seam so terrain stays cleanly `-0.35..-0.82m` below ALL 16 tiers with zero dirt poke-through!
+      const rz = lz - 4.0;
+      const rad = Math.hypot(lx * 0.94, rz);
+      const isBowl = rz < 2.5 ? smooth(2.5, -1.5, rz) : 0;
+      const isOrchSouth = (lz > -2.0 && lz < 14.5 && Math.abs(lx) < 16.5)
+        ? (1 - smooth(10.0, 14.5, lz)) * (1 - smooth(11.5, 16.5, Math.abs(lx)))
+        : 0;
+      const wTotal = Math.max(isBowl * (1 - smooth(29.0, 41.0, rad)), isOrchSouth);
+      if (wTotal > 0.001) {
+        const seatSlopeH = baseH + Math.max(0, (rad - 11.4) * 0.56);
+        const rimBerms = smooth(29.2, 33.5, rad) * (1 - smooth(35.0, 41.0, rad)) * 1.45 * smooth(-2.0, -9.0, rz);
+        const targetH = rad < 11.4 ? (baseH - 0.15) : (seatSlopeH - 0.35 + rimBerms);
+        data[j * N + i] = curH * (1 - wTotal) + targetH * wTotal;
+      }
+    }
+  }
+}
+
 export async function loadAthensTerrain(baseUrl = '') {
   if (_meta && _core && _macro) return _meta;
   const metaRes = await fetch(`${baseUrl}/external_assets/terrain/athens_terrain_meta.json`);
@@ -35,6 +98,9 @@ export async function loadAthensTerrain(baseUrl = '') {
   _coreHalf = _meta.core.halfExtentM;
   _macroN = _meta.macro.gridN;
   _macroHalf = _meta.macro.halfExtentM;
+
+  // Carve the real concave Acropolis South Slope hillside bowl for the Theatre of Dionysus!
+  sculptTheatreOfDionysusBowl(_core, _coreN, _coreHalf);
   return _meta;
 }
 

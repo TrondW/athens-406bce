@@ -40,6 +40,11 @@ PBR_SETS: list[tuple[str, str | dict[str, str]]] = [
     ("cobblestone_floor_04", "2k"),    # Worn monumental flagstone & Agora paving variation
     ("flower_scattered_dirt", "2k"),   # Attic wildflower / dry thyme scattered stony earth
     ("gravel_floor", "2k"),            # Compacted Agora / Kerameikos stony gravel
+    # 4 NEW clean Mediterranean lime-plaster, warm travertine ashlar & terracotta floor 2K PBR sets
+    ("beige_wall_001", "2k"),          # Clean sun-warmed Mediterranean lime-plaster stucco wall (no stone polka dots)
+    ("plastered_wall_02", "2k"),       # Weathered warm Attic plaster wall with fine mineral grain (no stone polka dots)
+    ("sandstone_blocks_04", "2k"),     # Warm dressed Mediterranean travertine / poros limestone ashlar masonry
+    ("terracotta_floor_tiles", "2k"),  # Classical warm terracotta interior & courtyard floor tiles
     # Existing 2K supporting sets
     ("marble_cliff_01", "2k"),         # Acropolis karst limestone cliffs
     ("rock_boulder_dry", "2k"),        # Dry fractured limestone / poros stone

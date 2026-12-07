@@ -364,7 +364,7 @@ export const CAMERA_BOOKMARKS = [
     pos: [-348, 58.8, -478],
     target: [-404, 62.5, -478],
     fov: 44,
-    solarHour: 9.75,
+    solarHour: 11.55,
   },
   {
     id: 5,

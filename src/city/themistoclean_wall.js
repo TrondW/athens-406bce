@@ -13,7 +13,7 @@ import { marbleMaterial } from '../materials/marble.js';
 import { bronzeMaterial } from '../materials/metal.js';
 import { getPbrSet, sampleTriplanarPbr, perturbWorldNormal, voronoiPatchNoise } from '../materials/pbr_textures.js';
 import { heightAt } from '../world/athens_heightfield.js';
-import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS } from './athens_master_plan.js';
+import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, ANCIENT_ROADS } from './athens_master_plan.js';
 import { mulberry32 } from '../core/rng.js';
 
 function nonIdx(g) {
@@ -222,25 +222,44 @@ function createRefugeeCanvasMaterial() {
   return mat;
 }
 
-/** Animated glowing campfire flame TSL material. */
+/** Animated translucent additive volumetric fire TSL material (ZERO opaque orange cones!). */
 function createCampfireFlameMaterial() {
   const mat = new THREE.MeshBasicNodeMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
   });
   mat.name = 'refugee-campfire-flame-tsl';
 
-  const wp = positionWorld;
+  const u = uv().x.sub(0.5).mul(2.0);
   const v = uv().y;
-  const flicker = sin(time.mul(9.5).add(wp.x.mul(1.7)).add(wp.z.mul(1.3))).mul(0.5).add(0.5);
-  const sway = sin(time.mul(6.8).add(wp.x).add(v.mul(5.0))).mul(v).mul(0.10);
+  const wp = positionWorld;
+  const turb = mx_noise_float(vec3(u.mul(3.4).add(wp.x), v.mul(4.8).sub(time.mul(4.8)), wp.z)).mul(0.34);
+  const halfW = float(0.86).mul(pow(clamp(float(1.0).sub(v), 0.001, 1.0), float(0.85))).mul(smoothstep(0.0, 0.16, v));
+  const dist = abs(u.add(turb.mul(v))).div(halfW.add(0.001));
+  const mask = smoothstep(1.0, 0.12, dist).mul(smoothstep(1.0, 0.42, v)).mul(smoothstep(0.0, 0.08, v));
+  const core = smoothstep(0.74, 0.05, dist).mul(float(1.0).sub(v.mul(0.75)));
 
-  mat.positionNode = positionLocal.add(vec3(sway, flicker.mul(v).mul(0.12), sway.mul(0.7)));
-  const coreCol = color(0xffdf78);
-  const midCol = color(0xff771a);
-  const tipCol = color(0xc9320c);
-  const grad = mix(coreCol, midCol, smoothstep(0.1, 0.55, v));
-  mat.colorNode = mix(grad, tipCol, smoothstep(0.55, 1.0, v)).mul(float(1.15).add(flicker.mul(0.35)));
+  const colOuter = color(0xff4208);
+  const colMid = color(0xff9b1e);
+  const colCore = color(0xfff0aa);
+  const flameCol = mix(mix(colOuter, colMid, smoothstep(0.10, 0.55, core)), colCore, smoothstep(0.55, 0.92, core));
+  mat.colorNode = flameCol.mul(float(2.2));
+  mat.opacityNode = clamp(mask.mul(0.90), 0.0, 1.0);
   return mat;
+}
+
+/** Build crossed volumetric flame vane geometry for gate torches & campfires (replaces solid ConeGeometry!). */
+function buildCrossedFlameGeo(w = 0.56, h = 0.92) {
+  const parts = [];
+  for (const ang of [0, Math.PI * 0.33, Math.PI * 0.67]) {
+    const p = new THREE.PlaneGeometry(w, h, 3, 6);
+    p.translate(0, h * 0.5, 0);
+    p.rotateY(ang);
+    parts.push(nonIdx(p));
+  }
+  return mergeGeometries(parts, false);
 }
 
 /** Add projecting alternating long/short stone corner quoins up all 4 vertical corners of a tower. */
@@ -274,90 +293,87 @@ function addTowerQuoins(group, porosMat, tw, th, td, xCenter, yBase, zCenter) {
   group.add(mesh);
 }
 
-/** Photographic 4K PBR drafted lower ashlar stone socle with moss-and-dust weathering (`old_stone_wall_02` + `rustic_stone_wall_02` + `mossy_stone_wall`). */
+/** Photographic PBR coursed Attic limestone/poros ashlar socle (Kerameikos Themistoclean Wall masonry). */
 function createWallStoneSocleMaterial() {
   const oldStonePbr = getPbrSet('old_stone_wall_02');
-  const rusticPbr = getPbrSet('rustic_stone_wall_02');
-  const mossyPbr = getPbrSet('mossy_stone_wall');
+  const marblePbr = getPbrSet('marble_01');
   const mat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.84, metalness: 0.0 });
   mat.name = 'themistoclean-wall-socle-pbr';
 
   const wp = positionWorld;
   const nW = normalWorldGeometry;
   const oldS = sampleTriplanarPbr(oldStonePbr, wp, nW, 0.26, 1.25);
-  const rustS = sampleTriplanarPbr(rusticPbr, wp, nW, 0.22, 1.15);
-  const mossS = sampleTriplanarPbr(mossyPbr, wp, nW, 0.30, 1.25);
-  const vMoss = voronoiPatchNoise(vec2(wp.x.add(wp.z).mul(0.14), wp.y.mul(0.24)), 0.88);
-  const nMacro = mx_fractal_noise_float(wp.mul(0.10), 2, 2.0, 0.5).mul(0.5).add(0.5);
+  const marbS = sampleTriplanarPbr(marblePbr, wp, nW, 0.22, 0.72);
+  const nBlock = mx_noise_float(wp.mul(0.48)).mul(0.5).add(0.5);
 
-  // Drafted lower ashlar courses every 0.62m with staggered vertical block joints
-  const rowIdx = floor(wp.y.div(0.62));
-  const cFrac = fract(wp.y.div(0.62));
-  const vCoord = wp.x.add(wp.z).div(1.25).add(fract(rowIdx.mul(0.5)));
-  const vFrac = fract(vCoord);
-  const cJoint = smoothstep(0.0, 0.07, cFrac).mul(smoothstep(0.0, 0.07, float(1.0).sub(cFrac)));
-  const vJoint = smoothstep(0.0, 0.045, vFrac).mul(smoothstep(0.0, 0.045, float(1.0).sub(vFrac)));
+  // Authentic Kerameikos Themistoclean coursed limestone ashlar courses (0.68m courses, staggered spolia blocks)
+  const rowIdx = floor(wp.y.div(0.68));
+  const cFrac = fract(wp.y.div(0.68));
+  const rowShift = fract(rowIdx.mul(0.5).add(sin(rowIdx.mul(3.7)).mul(0.18)));
+  const horizRun = wp.x.add(wp.z).div(1.38).add(rowShift);
+  const colIdx = floor(horizRun);
+  const vFrac = fract(horizRun);
+  const cJoint = smoothstep(0.0, 0.095, cFrac).mul(smoothstep(0.0, 0.095, float(1.0).sub(cFrac)));
+  const vJoint = smoothstep(0.0, 0.062, vFrac).mul(smoothstep(0.0, 0.062, float(1.0).sub(vFrac)));
   const ashlarMask = cJoint.mul(vJoint);
 
-  // Organic Voronoi moss & damp lichen patches in shaded socle seams + sun-baked dust variation
-  const mossMask = clamp(smoothstep(0.54, 0.86, vMoss.cellId).mul(smoothstep(0.32, 0.78, nMacro)).mul(0.65), 0.0, 0.65);
+  // Clearly contrasting sunlit pale buff-grey Attic limestone blocks (distinct from ochre mudbrick upper curtain in 12!)
+  const blockRand = mx_noise_float(vec3(colIdx.mul(2.3), rowIdx.mul(4.1), float(0.7))).mul(0.5).add(0.5);
+  const blockTint = mix(vec3(0.80, 0.78, 0.73), vec3(1.22, 1.18, 1.10), blockRand);
 
-  const stoneDiff = mix(oldS.diff, rustS.diff, nMacro.mul(0.42)).mul(vec3(1.16, 1.09, 0.97));
-  const mossyDiff = mossS.diff.mul(vec3(0.90, 0.96, 0.80));
-  let col = mix(stoneDiff, mossyDiff, mossMask).mul(float(0.64).add(ashlarMask.mul(0.36)));
-  const ao = pow(clamp(mix(mix(oldS.ao, rustS.ao, nMacro.mul(0.42)), mossS.ao, mossMask), 0.06, 1.0), float(1.45));
-  col = col.mul(float(0.60).add(ao.mul(0.44)));
+  const stoneBase = mix(oldS.diff, marbS.diff, float(0.48));
+  const stoneDiff = stoneBase.mul(vec3(1.78, 1.68, 1.50)).mul(blockTint);
+  let col = stoneDiff.mul(float(0.46).add(ashlarMask.mul(0.54))).mul(float(0.86).add(nBlock.mul(0.20)));
+  const ao = pow(clamp(mix(oldS.ao, marbS.ao, float(0.35)), 0.14, 1.0), float(1.28));
+  col = col.mul(float(0.66).add(ao.mul(0.36)));
 
-  const baseNorm = mix(oldS.normalDelta, rustS.normalDelta, nMacro.mul(0.42));
-  const nPertW = perturbWorldNormal(nW, mix(baseNorm, mossS.normalDelta, mossMask), 1.28);
+  const nPertW = perturbWorldNormal(nW, mix(oldS.normalDelta, marbS.normalDelta, float(0.35)), 1.32);
   mat.colorNode = col;
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
-  mat.roughnessNode = clamp(mix(mix(oldS.rough, rustS.rough, nMacro.mul(0.42)), mossS.rough, mossMask).add(0.06), 0.58, 0.96);
+  mat.roughnessNode = clamp(oldS.rough.add(float(1.0).sub(ashlarMask).mul(0.18)).add(0.04), 0.60, 0.96);
   return mat;
 }
 
-/** Photographic 4K PBR weathered Attic plaster-over-brick rampart (`plastered_stone_wall` + `plaster_brick_01` + `mossy_stone_wall`). */
+/** Photographic PBR 406 BCE plastered sun-dried mudbrick superstructure with weathered lime-stucco, rain streaks & tie-beam courses. */
 function createWallMudbrickMaterial() {
   const plasterPbr = getPbrSet('plastered_stone_wall');
-  const brickPlasterPbr = getPbrSet('plaster_brick_01');
-  const mossyPbr = getPbrSet('mossy_stone_wall');
-  const mat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.86, metalness: 0.0 });
+  const mat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.90, metalness: 0.0 });
   mat.name = 'themistoclean-wall-mudbrick-pbr';
 
   const wp = positionWorld;
   const nW = normalWorldGeometry;
-  const base = sampleTriplanarPbr(plasterPbr, wp, nW, 0.36, 1.45);
-  const brickP = sampleTriplanarPbr(brickPlasterPbr, wp, nW, 0.42, 1.80);
-  const mossP = sampleTriplanarPbr(mossyPbr, wp, nW, 0.36, 1.50);
 
-  // Isotropic organic Voronoi patches + multi-scale 3D noise (ZERO horizontal UV/course banding!)
-  const vPatch = voronoiPatchNoise(vec2(wp.x.add(wp.z), wp.y).mul(0.20), 0.90);
-  const nMacro = mx_fractal_noise_float(wp.mul(0.14), 3, 2.0, 0.5).mul(0.5).add(0.5);
-  const nDetail = mx_fractal_noise_float(wp.mul(0.42), 2, 2.0, 0.5).mul(0.5).add(0.5);
-  const streak = mx_noise_float(vec3(wp.x.mul(1.6), wp.y.mul(0.10), wp.z.mul(1.6))).mul(0.5).add(0.5);
+  const base = sampleTriplanarPbr(plasterPbr, wp, nW, 0.22, 0.95);
+  const nMacro = mx_fractal_noise_float(wp.mul(0.065), 2, 2.0, 0.5).mul(0.5).add(0.5);
+  const nDetail = mx_noise_float(wp.mul(0.38)).mul(0.5).add(0.5);
+  const streak = mx_noise_float(vec3(wp.x.mul(0.75), wp.y.mul(0.05), wp.z.mul(0.75))).mul(0.5).add(0.5);
+  const fineStreak = mx_noise_float(vec3(wp.x.mul(2.1), wp.y.mul(0.12), wp.z.mul(2.1))).mul(0.5).add(0.5);
 
-  // Organic spalling plaster patches exposing plaster_brick_01 & weathered stone/moss seams
-  const brickExpose = clamp(smoothstep(0.28, 0.68, vPatch.cellId).mul(0.75).add(smoothstep(0.45, 0.80, nMacro).mul(0.35)), 0.0, 0.90);
-  const mossSeam = clamp(smoothstep(0.60, 0.88, vPatch.cellHash2).mul(smoothstep(0.35, 0.76, streak)).mul(0.42), 0.0, 0.38);
+  // Visible horizontal sun-dried mudbrick courses & periodic recessed timber tie-beam stringers every 1.4m
+  const bRow = floor(wp.y.div(0.30));
+  const bFrac = fract(wp.y.div(0.30));
+  const bShift = fract(bRow.mul(0.5));
+  const bHFrac = fract(wp.x.add(wp.z).div(0.60).add(bShift));
+  const bHJoint = smoothstep(0.0, 0.13, bFrac).mul(smoothstep(0.0, 0.13, float(1.0).sub(bFrac)));
+  const bVJoint = smoothstep(0.0, 0.08, bHFrac).mul(smoothstep(0.0, 0.08, float(1.0).sub(bHFrac)));
+  const brickMask = bHJoint.mul(bVJoint);
+  const tieCourse = float(1.0).sub(smoothstep(0.0, 0.085, abs(fract(wp.y.div(1.45)).sub(0.5))));
 
-  // Warm sun-bleached Attic sandstone-limewash contrasting crisply with spalled terracotta-ochre brick
-  const plasterWarm = base.diff.mul(vec3(1.34, 1.24, 1.06));
-  const brickWarm = brickP.diff.mul(vec3(1.18, 1.00, 0.82));
-  const mossStone = mossP.diff.mul(vec3(0.92, 0.96, 0.80));
-  let col = mix(plasterWarm, brickWarm, brickExpose);
-  col = mix(col, mossStone, mossSeam);
+  // Round 44 [12]: Crisp sunlit weathered pale lime-plaster peel islands vs dark-jointed adobe brick courses
+  // + horizontal timber-tie lacing courses so bays right of Dipylon Gate read razor-detailed under direct 16.1h sun!
+  const adobeExpose = smoothstep(0.32, 0.62, nMacro.mul(0.68).add(nDetail.mul(0.32)));
+  const plasterWarm = base.diff.mul(vec3(2.35, 2.18, 1.86));
+  const adobeWarm = base.diff.mul(vec3(1.18, 0.92, 0.66)).mul(float(0.60).add(brickMask.mul(0.40)));
+  let col = mix(plasterWarm, adobeWarm, adobeExpose.mul(0.78));
+  // Crisp recessed dark-cedar horizontal timber tie-beam courses & weathered vertical rain-drip streaks
+  col = mix(col, vec3(0.18, 0.13, 0.09), tieCourse.mul(0.62));
+  const rainDrip = smoothstep(0.28, 0.74, streak.mul(0.60).add(fineStreak.mul(0.40)));
+  col = col.mul(float(0.72).add(rainDrip.mul(0.32))).mul(float(0.74).add(base.ao.mul(0.30)));
 
-  // Subtle isotropic limestone/ochre patch variation & vertical rainwater drip streaks
-  const patchTone = mix(vec3(0.90, 0.86, 0.78), vec3(1.12, 1.06, 0.96), vPatch.cellHash2);
-  col = col.mul(patchTone).mul(float(0.90).add(nDetail.mul(0.18)));
-  const ao = pow(clamp(mix(mix(base.ao, brickP.ao, brickExpose), mossP.ao, mossSeam), 0.08, 1.0), float(1.45));
-  col = col.mul(float(0.60).add(ao.mul(0.44))).mul(float(0.86).add(streak.mul(0.18)));
-
-  const baseN = mix(base.normalDelta, brickP.normalDelta, brickExpose);
-  const nPertW = perturbWorldNormal(nW, mix(baseN, mossP.normalDelta, mossSeam), 1.65);
+  const nPertW = perturbWorldNormal(nW, base.normalDelta, 1.12);
   mat.colorNode = col;
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
-  mat.roughnessNode = clamp(mix(mix(base.rough, brickP.rough, brickExpose), mossP.rough, mossSeam).add(0.06), 0.66, 0.96);
+  mat.roughnessNode = clamp(base.rough.add(0.08), 0.76, 0.97);
   return mat;
 }
 
@@ -412,10 +428,10 @@ function createWallRoofTileMaterial() {
   const diff = texture(tilePbr.map, tileUV).rgb;
   const arm = texture(tilePbr.armMap, tileUV).rgb;
 
-  // Per-tile hash hue breakup — warm rich sun-baked Mediterranean terracotta (matching rich city roofs, NOT faded beige!)
+  // Desaturated sun-aged weathered dusty Attic clay tiles (ZERO bright orange medieval roofs!)
   const cell = vec2(floor(uv().x.mul(1.85)), floor(uv().y.mul(1.65)));
   const h1 = fract(sin(cell.x.mul(127.1).add(cell.y.mul(311.7)).add(floor(wp.x.mul(0.1)).mul(19.3))).mul(43758.5453));
-  const tileTint = mix(vec3(1.18, 0.62, 0.38), vec3(1.38, 0.78, 0.48), h1);
+  const tileTint = mix(vec3(0.74, 0.56, 0.44), vec3(0.92, 0.74, 0.58), h1);
   const barrelWave = cos(uv().x.mul(11.42)).mul(0.5).add(0.5);
   const deepAO = pow(clamp(arm.r, 0.06, 1.0), float(1.50));
 
@@ -444,222 +460,422 @@ function createWallTimberMaterial() {
   return mat;
 }
 
-/** Build a terrain-following fortified curtain wall with stone socle, mudbrick rampart, crenellations, timber wall-walk brackets & towers. */
-function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map(), towerSpacing = 58, wallH = 7.2, thick = 3.2, name = 'wall', doubleBattlements = false, sharedMats }) {
+/**
+ * Append a continuous terrain-following extruded rectangular/trapezoidal ribbon strip along `stations`
+ * into `targetList` (array of BufferGeometries). ZERO vertical segment joints or stair-stepping!
+ * Each station is `{ x, z, y, d }` with shared segment horizontal normal `(nx, nz)` where +n = inward, -n = outward.
+ */
+function pushContinuousRibbon(targetList, stations, nx, nz, {
+  y0Offset, y1Offset,
+  halfBotOut, halfBotIn,
+  halfTopOut, halfTopIn,
+  includeTop = true,
+  includeBottom = false,
+  capEnds = true,
+}) {
+  const n = stations.length;
+  if (n < 2) return;
+  const pos = [];
+  const norm = [];
+  const uvs = [];
+  const h0 = y1Offset - y0Offset;
+  const batterOut = (halfBotOut - halfTopOut) / Math.max(0.01, h0);
+  const batterIn = (halfBotIn - halfTopIn) / Math.max(0.01, h0);
+  const oLen = Math.hypot(nx, batterOut, nz) || 1;
+  const iLen = Math.hypot(nx, batterIn, nz) || 1;
+  // Exact uniform per-face analytical normals eliminate ALL diagonal triangle shading facets on sloped terrain!
+  const nOutFace = [-nx / oLen, batterOut / oLen, -nz / oLen];
+  const nInFace = [nx / iLen, batterIn / iLen, nz / iLen];
+  // Wall tangent = (nz, 0, -nx) since nx = -tz, nz = tx
+  const tanX = nz, tanZ = -nx;
+
+  const pushQ = (a, b, c, d, ua, ub, uc, ud, nVec) => {
+    pos.push(
+      a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2],
+      a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2],
+    );
+    uvs.push(
+      ua[0], ua[1], ub[0], ub[1], uc[0], uc[1],
+      ua[0], ua[1], uc[0], uc[1], ud[0], ud[1],
+    );
+    for (let v = 0; v < 6; v++) norm.push(nVec[0], nVec[1], nVec[2]);
+  };
+
+  const pt = (st, offN, offY) => [st.x + nx * offN, st.y + offY, st.z + nz * offN];
+
+  for (let k = 0; k < n - 1; k++) {
+    const s0 = stations[k];
+    const s1 = stations[k + 1];
+    // Outer face (-n direction) with uniform analytical outward normal
+    const oB0 = pt(s0, -halfBotOut, y0Offset);
+    const oB1 = pt(s1, -halfBotOut, y0Offset);
+    const oT1 = pt(s1, -halfTopOut, y1Offset);
+    const oT0 = pt(s0, -halfTopOut, y1Offset);
+    pushQ(oB1, oB0, oT0, oT1, [s1.d * 0.25, 0], [s0.d * 0.25, 0], [s0.d * 0.25, h0 * 0.35], [s1.d * 0.25, h0 * 0.35], nOutFace);
+
+    // Inner face (+n direction) with uniform analytical inward normal
+    const iB0 = pt(s0, halfBotIn, y0Offset);
+    const iB1 = pt(s1, halfBotIn, y0Offset);
+    const iT1 = pt(s1, halfTopIn, y1Offset);
+    const iT0 = pt(s0, halfTopIn, y1Offset);
+    pushQ(iB0, iB1, iT1, iT0, [s0.d * 0.25, 0], [s1.d * 0.25, 0], [s1.d * 0.25, h0 * 0.35], [s0.d * 0.25, h0 * 0.35], nInFace);
+
+    if (includeTop) {
+      const topW = halfTopOut + halfTopIn;
+      const dLen = Math.max(0.01, s1.d - s0.d);
+      const dy = s1.y - s0.y;
+      const tLen = Math.hypot(dy, dLen);
+      const nTop = [(-dy / tLen) * tanX, dLen / tLen, (-dy / tLen) * tanZ];
+      pushQ(oT0, iT0, iT1, oT1, [s0.d * 0.25, 0], [s0.d * 0.25, topW * 0.25], [s1.d * 0.25, topW * 0.25], [s1.d * 0.25, 0], nTop);
+    }
+    if (includeBottom) {
+      const botW = halfBotOut + halfBotIn;
+      pushQ(oB0, oB1, iB1, iB0, [s0.d * 0.25, 0], [s1.d * 0.25, 0], [s1.d * 0.25, botW * 0.25], [s0.d * 0.25, botW * 0.25], [0, -1, 0]);
+    }
+  }
+
+  if (capEnds) {
+    const first = stations[0];
+    const last = stations[n - 1];
+    const w0 = halfBotOut + halfBotIn;
+    pushQ(
+      pt(first, halfBotIn, y0Offset), pt(first, -halfBotOut, y0Offset),
+      pt(first, -halfTopOut, y1Offset), pt(first, halfTopIn, y1Offset),
+      [0, 0], [w0 * 0.25, 0], [w0 * 0.25, h0 * 0.35], [0, h0 * 0.35],
+      [-tanX, 0, -tanZ],
+    );
+    pushQ(
+      pt(last, -halfBotOut, y0Offset), pt(last, halfBotIn, y0Offset),
+      pt(last, halfTopIn, y1Offset), pt(last, -halfTopOut, y1Offset),
+      [0, 0], [w0 * 0.25, 0], [w0 * 0.25, h0 * 0.35], [0, h0 * 0.35],
+      [tanX, 0, tanZ],
+    );
+  }
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  targetList.push(g);
+}
+
+/**
+ * Build a historically accurate 479/406 BCE continuous terrain-following fortified curtain wall
+ * (Kerameikos Themistoclean Wall: continuous coursed limestone ashlar socle + stone water-table
+ * stringcourse + unbroken sun-dried mudbrick/lime-stucco emplekton superstructure + continuous
+ * parapet walkway with stepped crenellated merlons & terracotta saddle coping + towers & gates).
+ * ZERO modern precast segmented bays, ZERO vertical pilasters, ZERO cartoon base spheres!
+ */
+function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map(), towerSpacing = 60, wallH = 7.2, thick = 3.2, name = 'wall', doubleBattlements = false, sharedMats }) {
   const group = new THREE.Group();
   group.name = name;
 
   const { socleMat, mudbrickMat, porosMat, roofMat, timberMat, bronzeMat, darkSlitMat, bannerMat, flameMat } = sharedMats;
 
-  const segTransforms = [];
+  const isLongWall = name.startsWith('long-wall-');
+  const socleGeos = [];
+  const rampartGeos = [];
+  const copingGeos = [];
+  const walkGeos = [];
   const towerTransforms = [];
   const gateSpecs = [];
 
+  const socleH = 3.75;         // Bold 3.75m battered coursed limestone ashlar socle (~44% of wall height!)
+  const stringH = 0.42;        // Prominent projecting stone water-table stringcourse casting a crisp horizontal shadow band
+  const corniceH = 0.38;       // Deep overhanging stone parapet drip cornice under battlements
+  const breastH = 0.88;        // Continuous mudbrick/stucco breastwork wall
+  const merlonH = 1.42;        // Bold stepped Classical battlements (epalxeis)
+  const yStringBot = socleH;
+  const yStringTop = socleH + stringH;
+  const yRampartTop = yStringTop + (wallH - 0.95);
+  const yCorniceTop = yRampartTop + corniceH;
+  const yBreastTop = yCorniceTop + breastH;
+  const halfT = thick * 0.5;
+  const battlementSides = doubleBattlements ? [-1, 1] : [-1]; // -n is outward on clockwise ring
+
   const nSegs = closed ? pts.length : pts.length - 1;
+  const sampleStep = isLongWall ? 16.0 : 6.5;
+
   for (let i = 0; i < nSegs; i++) {
     const p0 = pts[i];
     const p1 = pts[(i + 1) % pts.length];
     const dx = p1[0] - p0[0], dz = p1[1] - p0[1];
     const totalLen = Math.hypot(dx, dz);
+    if (totalLen < 2) continue;
+    const tx = dx / totalLen, tz = dz / totalLen;
+    // Clockwise ring -> inward normal (+Z in local rotY frame) is (-tz, tx); outward (-Z) is (tz, -tx)
+    const nx = -tz, nz = tx;
     const rotY = -Math.atan2(dz, dx);
 
     const gate0 = gateIndices.get(i);
     const gate1 = gateIndices.get((i + 1) % pts.length);
-    const startSkip = gate0 ? gate0.width * 0.65 : 0;
-    const endSkip = gate1 ? gate1.width * 0.65 : 0;
-    const usable = totalLen - startSkip - endSkip;
+    // Embed wall ends slightly inside flanking gatehouse towers (or miter-overlap at corners) so ZERO gaps appear!
+    const startSkip = gate0 ? gate0.width * 0.5 + (gate0.major ? 2.6 : 1.8) : -halfT * 0.58;
+    const endSkip = gate1 ? gate1.width * 0.5 + (gate1.major ? 2.6 : 1.8) : -halfT * 0.58;
+    const usable = totalLen - Math.max(0, startSkip) - Math.max(0, endSkip);
 
     if (gate0) {
       gateSpecs.push({ x: p0[0], z: p0[1], rotY, gate: gate0 });
     }
     if (usable < 4) continue;
 
-    // Subdivide wall curtain into ~18m terrain-following blocks so it hugs hills & valleys seamlessly
-    const steps = Math.max(1, Math.ceil(usable / 18.0));
-    const stepLen = usable / steps;
-    let distSinceTower = towerSpacing * 0.5;
+    // Build smooth continuous stations along the entire wall run from gate/corner to gate/corner
+    const dStart = startSkip;
+    const dEnd = totalLen - endSkip;
+    const runLen = dEnd - dStart;
+    const nSub = Math.max(2, Math.ceil(runLen / sampleStep));
+    const rawStations = [];
+    for (let k = 0; k <= nSub; k++) {
+      const dist = dStart + (k / nSub) * runLen;
+      const sx = p0[0] + tx * dist;
+      const sz = p0[1] + tz * dist;
+      // Sample center and outer/inner foot edges so the continuous socle always clears the slope cleanly
+      const hC = heightAt(sx, sz);
+      const hOut = heightAt(sx - nx * (halfT + 0.35), sz - nz * (halfT + 0.35));
+      const hIn = heightAt(sx + nx * (halfT + 0.35), sz + nz * (halfT + 0.35));
+      const hBase = Math.max(hC, (hOut + hIn) * 0.5);
+      rawStations.push({ x: sx, z: sz, y: hBase, d: dist });
+    }
+    // Gentle 2-pass terrain smoothing along the wall crest so masonry flows gracefully over micro-bumps
+    let stations = rawStations;
+    for (let pass = 0; pass < 2; pass++) {
+      const next = stations.map((st, idx) => {
+        if (idx === 0 || idx === stations.length - 1) return { ...st };
+        const avg = stations[idx - 1].y * 0.25 + st.y * 0.5 + stations[idx + 1].y * 0.25;
+        return { ...st, y: Math.max(st.y - 0.12, avg) };
+      });
+      stations = next;
+    }
 
-    for (let s = 0; s < steps; s++) {
-      const dMid = startSkip + (s + 0.5) * stepLen;
-      const t = dMid / totalLen;
-      const mx = p0[0] + dx * t;
-      const mz = p0[1] + dz * t;
-      const y = heightAt(mx, mz);
-      // Exact +0.04m seam tolerance (eliminates overlapping box Z-fighting vertical panel seams in V9!)
-      segTransforms.push({ x: mx, y, z: mz, rotY, len: stepLen + 0.04 });
+    // 1. Stepped battered coursed limestone ashlar socle (bold stepped base plinth + upper ashlar batter for real 3D relief!)
+    pushContinuousRibbon(socleGeos, stations, nx, nz, {
+      y0Offset: -4.8,
+      y1Offset: 1.45,
+      halfBotOut: halfT + 0.64,
+      halfBotIn: halfT + 0.32,
+      halfTopOut: halfT + 0.44,
+      halfTopIn: halfT + 0.22,
+      includeTop: true,
+    });
+    pushContinuousRibbon(socleGeos, stations, nx, nz, {
+      y0Offset: 1.35,
+      y1Offset: yStringBot,
+      halfBotOut: halfT + 0.34,
+      halfBotIn: halfT + 0.20,
+      halfTopOut: halfT + 0.20,
+      halfTopIn: halfT + 0.10,
+      includeTop: true,
+    });
 
-      distSinceTower += stepLen;
-      if (distSinceTower >= towerSpacing && s < steps - 1) {
+    // 2. Bold overhanging stone water-shedding stringcourse (casts horizontal shadow line separating pale stone socle & mudbrick!)
+    pushContinuousRibbon(socleGeos, stations, nx, nz, {
+      y0Offset: yStringBot,
+      y1Offset: yStringTop,
+      halfBotOut: halfT + 0.38,
+      halfBotIn: halfT + 0.14,
+      halfTopOut: halfT + 0.30,
+      halfTopIn: halfT + 0.12,
+      includeTop: true,
+    });
+
+    // 3. Sun-dried mudbrick/lime-stucco (emplekton) superstructure
+    pushContinuousRibbon(rampartGeos, stations, nx, nz, {
+      y0Offset: yStringTop,
+      y1Offset: yRampartTop,
+      halfBotOut: halfT,
+      halfBotIn: halfT,
+      halfTopOut: halfT,
+      halfTopIn: halfT,
+      includeTop: true,
+    });
+
+    // 4. Deep overhanging stone parapet drip-course / cornice under the battlements
+    pushContinuousRibbon(socleGeos, stations, nx, nz, {
+      y0Offset: yRampartTop - 0.06,
+      y1Offset: yCorniceTop,
+      halfBotOut: halfT + 0.16,
+      halfBotIn: halfT + 0.04,
+      halfTopOut: halfT + 0.36,
+      halfTopIn: halfT + 0.08,
+      includeTop: true,
+    });
+
+    // 5. Continuous parapet walkway (parodos) breastwork + stepped merlons (epalxeis) + continuous terracotta saddle coping
+    for (const bSide of battlementSides) {
+      const bOut = bSide < 0 ? halfT + 0.14 : -(halfT - 0.62);
+      const bIn = bSide < 0 ? -(halfT - 0.62) : halfT + 0.14;
+      pushContinuousRibbon(rampartGeos, stations, nx, nz, {
+        y0Offset: yCorniceTop,
+        y1Offset: yBreastTop,
+        halfBotOut: bOut,
+        halfBotIn: bIn,
+        halfTopOut: bOut,
+        halfTopIn: bIn,
+        includeTop: true,
+      });
+      // Continuous terracotta sill coping along embrasure top of breastwork
+      pushContinuousRibbon(copingGeos, stations, nx, nz, {
+        y0Offset: yBreastTop,
+        y1Offset: yBreastTop + 0.10,
+        halfBotOut: bOut + 0.06,
+        halfBotIn: bIn + 0.06,
+        halfTopOut: bOut + 0.04,
+        halfTopIn: bIn + 0.04,
+        includeTop: true,
+      });
+
+      // Helper to sample exact smoothed wall elevation along this stretch
+      const sampleStationY = (d) => {
+        const u = Math.max(0, Math.min(1, (d - dStart) / Math.max(0.01, runLen))) * nSub;
+        const idx = Math.min(nSub - 1, Math.floor(u));
+        const frac = u - idx;
+        return stations[idx].y * (1 - frac) + stations[idx + 1].y * frac;
+      };
+
+      // Classical spaced crenellated merlons (epalxeis) + pitched 3D terracotta saddle coping tiles
+      const merlonPitch = isLongWall ? 4.4 : 3.5;
+      const merlonW = isLongWall ? 2.45 : 1.98;
+      const mStart = dStart + 1.8;
+      const mEnd = dEnd - 1.8;
+      const bCenterN = bSide * (halfT - 0.24);
+      const makeSlopedWallBox = (w, h, d, wx, wy, wz, pitch) => {
+        const g = new THREE.BoxGeometry(w, h, d);
+        if (pitch) g.rotateZ(pitch); // pitch along local +X tangent FIRST
+        if (rotY) g.rotateY(rotY);   // then orient local +X along world wall tangent
+        g.translate(wx, wy, wz);
+        return nonIdx(g);
+      };
+      for (let md = mStart; md <= mEnd; md += merlonPitch) {
+        const y0 = sampleStationY(md - merlonW * 0.5);
+        const y1 = sampleStationY(md + merlonW * 0.5);
+        const yMid = (y0 + y1) * 0.5;
+        const slopePitch = Math.atan2(y1 - y0, merlonW);
+        const mx = p0[0] + tx * md + nx * bCenterN;
+        const mz = p0[1] + tz * md + nz * bCenterN;
+
+        // Merlon body (extends slightly into breastwork so sloped walls have zero gaps)
+        rampartGeos.push(makeSlopedWallBox(merlonW, merlonH + 0.24, 0.72, mx, yMid + yBreastTop + merlonH * 0.5 - 0.08, mz, slopePitch));
+
+        // Two-tier pitched terracotta saddle coping crowning each merlon (sheds rain off mudbrick!)
+        copingGeos.push(makeSlopedWallBox(merlonW + 0.16, 0.15, 0.94, mx, yMid + yBreastTop + merlonH + 0.06, mz, slopePitch));
+        copingGeos.push(makeSlopedWallBox(merlonW + 0.10, 0.13, 0.52, mx, yMid + yBreastTop + merlonH + 0.20, mz, slopePitch));
+      }
+
+      // Round 42 [12 Themistoclean Wall Relief]: Add structural outer vertical buttress/pilaster bays every 8.8m
+      // + weathered overhanging timber wall-walk corbel brackets under the parapet cornice every 2.2m!
+      if (!isLongWall && bSide === -1) {
+        const buttressPitch = 8.8;
+        const bStart = dStart + 4.4;
+        const bEnd = dEnd - 4.4;
+        for (let bd = bStart; bd <= bEnd; bd += buttressPitch) {
+          const by = sampleStationY(bd);
+          const bxBase = p0[0] + tx * bd - nx * (halfT + 0.44);
+          const bzBase = p0[1] + tz * bd - nz * (halfT + 0.44);
+          // Stepped lower stone buttress pier (rises through socle + stringcourse)
+          socleGeos.push(makeSlopedWallBox(1.24, socleH + 1.8, 0.86, bxBase, by + (socleH - 1.8) * 0.5, bzBase, 0));
+          // Projecting stone cap over socle buttress
+          socleGeos.push(makeSlopedWallBox(1.38, 0.36, 0.96, bxBase, by + yStringTop - 0.04, bzBase, 0));
+          // Upper plastered-mudbrick pilaster bay rising to the parapet cornice (casts crisp vertical raking shadow ribs!)
+          const bxUp = p0[0] + tx * bd - nx * (halfT + 0.24);
+          const bzUp = p0[1] + tz * bd - nz * (halfT + 0.24);
+          const upH = yRampartTop - yStringTop;
+          rampartGeos.push(makeSlopedWallBox(0.96, upH + 0.12, 0.56, bxUp, by + yStringTop + upH * 0.5, bzUp, 0));
+          // Stone corbel crown tying pilaster into parapet cornice
+          socleGeos.push(makeSlopedWallBox(1.12, 0.42, 0.72, bxUp, by + yRampartTop + 0.08, bzUp, 0));
+        }
+
+        // Weathered timber wall-walk beam brackets & drainage corbels tucked beneath the overhanging cornice
+        for (let cd = dStart + 2.2; cd <= dEnd - 2.2; cd += 2.2) {
+          const cy = sampleStationY(cd);
+          const cx = p0[0] + tx * cd - nx * (halfT + 0.26);
+          const cz = p0[1] + tz * cd - nz * (halfT + 0.26);
+          walkGeos.push(makeSlopedWallBox(0.24, 0.28, 0.62, cx, cy + yRampartTop - 0.20, cz, 0));
+        }
+
+        // Round 44 [12]: Two continuous 3D horizontal dark-cedar timber tie-beam lacing courses (`emplekton` reinforcement)
+        // embedded flush along the outer mudbrick curtain face between buttresses — catches crisp 16.1h raking sun!
+        for (const tieOff of [1.45, 3.15]) {
+          pushContinuousRibbon(walkGeos, stations, nx, nz, {
+            y0Offset: yStringTop + tieOff - 0.11,
+            y1Offset: yStringTop + tieOff + 0.11,
+            halfBotOut: halfT + 0.08,
+            halfBotIn: -(halfT - 0.18),
+            halfTopOut: halfT + 0.08,
+            halfTopIn: -(halfT - 0.18),
+            includeTop: true,
+            includeBottom: true,
+          });
+        }
+      }
+    }
+
+    // 6. Continuous inner patrol walkway timber deck & rail (city-facing +n side only, clean outer masonry face!)
+    if (!isLongWall) {
+      pushContinuousRibbon(walkGeos, stations, nx, nz, {
+        y0Offset: yRampartTop - 0.36,
+        y1Offset: yRampartTop - 0.16,
+        halfBotOut: -(halfT - 0.10),
+        halfBotIn: halfT + 1.12,
+        halfTopOut: -(halfT - 0.10),
+        halfTopIn: halfT + 1.12,
+        includeTop: true,
+        includeBottom: true,
+      });
+      pushContinuousRibbon(walkGeos, stations, nx, nz, {
+        y0Offset: yRampartTop + 0.64,
+        y1Offset: yRampartTop + 0.78,
+        halfBotOut: -(halfT + 0.96),
+        halfBotIn: halfT + 1.10,
+        halfTopOut: -(halfT + 0.96),
+        halfTopIn: halfT + 1.10,
+        includeTop: true,
+      });
+    }
+
+    // 7. Defensive square watchtowers spaced organically along wall runs (clear of gatehouses)
+    let distSinceTower = towerSpacing * 0.55;
+    for (let td = Math.max(0, startSkip) + 22; td < totalLen - Math.max(0, endSkip) - 22; td += 14) {
+      distSinceTower += 14;
+      if (distSinceTower >= towerSpacing) {
         distSinceTower = 0;
-        towerTransforms.push({ x: mx, y, z: mz, rotY });
+        const wx = p0[0] + tx * td;
+        const wz = p0[1] + tz * td;
+        // Sample tower footprint so watchtowers never float on sloped hills
+        const tY = Math.max(
+          heightAt(wx, wz),
+          heightAt(wx - nx * 3.4, wz - nz * 3.4),
+          heightAt(wx + nx * 3.4, wz + nz * 3.4),
+        );
+        towerTransforms.push({ x: wx, y: tY, z: wz, rotY });
       }
     }
   }
 
-  // Instanced curtain wall segments:
-  // 1) Drafted stone socle + upper stepped water-table + overhanging corbelled stone cornice brackets
-  // 2) Mudbrick-and-plaster rampart + lower breastwork + crenellated merlons (5 merlons per ~18m segment!)
-  // 3) Pitched 3D terracotta saddle coping tiles crowning each merlon
-  // 4) Exposed horizontal timber tie-beams, timber wall-walk corbels, patrol deck & angled arrow-slit defense shutters
+  // Merge the entire continuous curtain wall into just 4 batched draw calls (ZERO per-segment instancing artifacts!)
+  const addBatchedCurtain = (geos, mat, castShadow, label) => {
+    if (!geos.length) return;
+    const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
+    if (!merged) return;
+    const mesh = new THREE.Mesh(merged, mat);
+    mesh.castShadow = castShadow;
+    mesh.userData.castShadow = castShadow;
+    mesh.receiveShadow = true;
+    mesh.name = `${name}:${label}`;
+    group.add(mesh);
+  };
+  addBatchedCurtain(socleGeos, socleMat, !isLongWall, 'continuous-socle');
+  addBatchedCurtain(rampartGeos, mudbrickMat, !isLongWall, 'continuous-mudbrick-rampart');
+  addBatchedCurtain(copingGeos, roofMat, false, 'continuous-terracotta-coping');
+  addBatchedCurtain(walkGeos, timberMat, false, 'continuous-parodos-walk');
+
   const dummy = new THREE.Object3D();
-  const socleParts = [
-    boxG(1.0, 7.0, thick + 0.64, 0, -1.5, 0),
-    // Two-tier projecting chamfered stone water-table drip coping ledge (breaks razor-sharp wall edge!)
-    boxG(1.0, 0.24, thick + 0.88, 0, 2.00, 0),
-    boxG(1.0, 0.14, thick + 1.04, 0, 2.18, 0),
-    // Two-tier overhanging chamfered stone cornice under battlements
-    boxG(1.0, 0.28, thick + 0.72, 0, 2.0 + wallH - 0.18, 0),
-    boxG(1.0, 0.16, thick + 0.92, 0, 2.0 + wallH + 0.04, 0),
-    // Vertical dressed-stone buttress pilaster covering every segment joint cleanly + outer defensive ditch curb boulders!
-    boxG(0.055, wallH + 2.4, thick + 0.48, -0.49, 2.0 + wallH * 0.42, 0),
-    boxG(0.18, 0.65, 1.15, -0.32, 0.15, -(thick * 0.5 + 0.78), 0, 0.12),
-    boxG(0.14, 0.52, 0.95, 0.12, 0.08, -(thick * 0.5 + 0.92), 0, -0.18),
-    boxG(0.16, 0.58, 1.05, 0.38, 0.12, -(thick * 0.5 + 0.74), 0, 0.08),
-    // Outer defensive ditch / dry-moat stone curb berm + staggered weathered rubble stones & low outer kerb wall
-    boxG(1.0, 0.44, 0.80, 0, -0.02, -(thick * 0.5 + 2.45)),
-    boxG(0.42, 0.55, 0.62, -0.26, 0.14, -(thick * 0.5 + 3.65), 0, 0.08),
-    boxG(0.36, 0.48, 0.54, 0.24, 0.10, -(thick * 0.5 + 4.10), 0, -0.10),
-    boxG(0.11, 0.36, 0.68, -0.06, 0.06, -(thick * 0.5 + 1.55), 0, 0.24),
-    boxG(0.09, 0.30, 0.58, 0.42, 0.04, -(thick * 0.5 + 2.95), 0, -0.32),
-  ];
-  // Weathered faceted limestone scree stones tucked along both outer & inner wall base seams (0 extra draw calls!)
-  for (const [rx, rz, rsx, rsy, rsz, ry] of [
-    [-0.40, -(thick * 0.5 + 0.58), 0.075, 0.48, 0.68, 0.3],
-    [-0.14, -(thick * 0.5 + 0.64), 0.065, 0.42, 0.60, 1.1],
-    [ 0.18, -(thick * 0.5 + 0.54), 0.080, 0.50, 0.72, 2.0],
-    [ 0.44, -(thick * 0.5 + 0.62), 0.060, 0.38, 0.56, 0.7],
-    [-0.28,  (thick * 0.5 + 0.54), 0.065, 0.40, 0.58, 1.5],
-    [ 0.22,  (thick * 0.5 + 0.58), 0.070, 0.44, 0.62, 2.4],
-  ]) {
-    const rock = nonIdx(new THREE.DodecahedronGeometry(1.0, 0));
-    rock.scale(rsx, rsy, rsz);
-    rock.rotateY(ry);
-    rock.translate(rx, rsy * 0.45 - 0.08, rz);
-    socleParts.push(rock);
-  }
-  const nCorbels = 6;
-  for (let c = 0; c < nCorbels; c++) {
-    const cx = -0.5 + (c + 0.5) / nCorbels;
-    // Projecting 3D stone corbel brackets supporting the overhanging outer battlement cornice
-    socleParts.push(boxG(0.032, 0.44, 0.42, cx, 2.0 + wallH - 0.48, -(thick * 0.5 + 0.18)));
-    if (doubleBattlements) {
-      socleParts.push(boxG(0.032, 0.44, 0.42, cx, 2.0 + wallH - 0.48, thick * 0.5 + 0.18));
-    }
-  }
-  const socleGeo = mergeGeometries(socleParts, false);
 
-  const rampartParts = [
-    boxG(1.0, wallH, thick, 0, 2.0 + wallH * 0.5, 0),
-  ];
-  const copingParts = [];
-  const walkParts = [];
-  const battlementSides = doubleBattlements ? [-1, 1] : [-1]; // -Z is outward on clockwise ring
-  const nMerlons = 5;
-  for (const bSide of battlementSides) {
-    const bz = bSide * (thick * 0.5 - 0.30 + 0.14); // slightly overhanging on corbelled cornice!
-    // Continuous lower breastwork wall (0.74m high)
-    rampartParts.push(boxG(1.0, 0.74, 0.72, 0, 2.0 + wallH + 0.37, bz));
-    // Spaced crenellated merlons rising another 1.34m above breastwork
-    for (let m = 0; m < nMerlons; m++) {
-      const mx = -0.5 + (m + 0.5) / nMerlons;
-      const mw = 0.56 / nMerlons; // ~2.0m wide merlon with ~1.6m embrasure gap
-      rampartParts.push(boxG(mw, 1.34, 0.76, mx, 2.0 + wallH + 0.74 + 0.67, bz));
-      // 3D stepped/pitched terracotta saddle coping crowning each merlon
-      copingParts.push(boxG(mw + 0.018, 0.16, 0.96, mx, 2.0 + wallH + 2.14, bz));
-      copingParts.push(boxG(mw + 0.014, 0.14, 0.54, mx, 2.0 + wallH + 2.28, bz));
-      // Angled wooden defensive arrow-slit shutter propped in the embrasure gap between merlons
-      const gapX = mx + 0.5 / nMerlons;
-      if (gapX < 0.48) {
-        walkParts.push(boxG(0.36 / nMerlons, 0.92, 0.12, gapX, 2.0 + wallH + 1.35, bz + bSide * 0.22, bSide * 0.26));
-      }
-    }
-  }
-  const rampartGeo = mergeGeometries(rampartParts, false);
-  const copingGeo = mergeGeometries(copingParts, false);
-
-  // Inner timber wall-walk deck & brackets (tie-beams kept recessed inside masonry so outer wall never shows horizontal stripes!)
-  const walkZ = thick * 0.5 + 0.45;
-  // Continuous inner timber patrol walk deck
-  walkParts.push(boxG(1.0, 0.20, 1.20, 0, 2.0 + wallH - 0.28, walkZ));
-  // Inner timber handrail
-  walkParts.push(boxG(1.0, 0.12, 0.12, 0, 2.0 + wallH + 0.68, walkZ + 0.52));
-  const nBrackets = 5;
-  for (let b = 0; b < nBrackets; b++) {
-    const bx = -0.5 + (b + 0.5) / nBrackets;
-    // Projecting inner timber corbel bracket & diagonal brace
-    walkParts.push(boxG(0.024, 0.28, 1.32, bx, 2.0 + wallH - 0.50, walkZ - 0.08));
-    walkParts.push(boxG(0.022, 0.24, 1.42, bx, 2.0 + wallH - 1.06, walkZ - 0.26, 0.62));
-    // Handrail stanchion post
-    walkParts.push(boxG(0.018, 0.98, 0.14, bx, 2.0 + wallH + 0.20, walkZ + 0.52));
-    // Outer wall-walk timber tie-beam ends projecting cleanly on outer rampart face
-    walkParts.push(boxG(0.024, 0.24, 0.68, bx, 2.0 + wallH * 0.68, -(thick * 0.5 + 0.18)));
-  }
-  const walkGeo = mergeGeometries(walkParts, false);
-
-  const socleIM = new THREE.InstancedMesh(socleGeo, socleMat, segTransforms.length);
-  const rampartIM = new THREE.InstancedMesh(rampartGeo, mudbrickMat, segTransforms.length);
-  const copingIM = new THREE.InstancedMesh(copingGeo, roofMat, segTransforms.length);
-  const walkIM = new THREE.InstancedMesh(walkGeo, timberMat, segTransforms.length);
-  rampartIM.castShadow = true; rampartIM.receiveShadow = true;
-  socleIM.castShadow = false; socleIM.userData.castShadow = false; socleIM.receiveShadow = true;
-  copingIM.castShadow = false; copingIM.userData.castShadow = false;
-  walkIM.castShadow = false; walkIM.userData.castShadow = false;
-
-  segTransforms.forEach((s, idx) => {
-    dummy.position.set(s.x, s.y, s.z);
-    dummy.rotation.set(0, s.rotY, 0);
-    dummy.scale.set(s.len, 1, 1);
-    dummy.updateMatrix();
-    socleIM.setMatrixAt(idx, dummy.matrix);
-    rampartIM.setMatrixAt(idx, dummy.matrix);
-    copingIM.setMatrixAt(idx, dummy.matrix);
-    walkIM.setMatrixAt(idx, dummy.matrix);
-  });
-  group.add(socleIM, rampartIM, copingIM, walkIM);
-
-  // Dry Mediterranean thyme/garrigue scrub tufts tucked organically into outer wall rubble & kerb seams (0 shadow cost!)
-  if (segTransforms.length > 0) {
-    const scrubParts = [];
-    for (const [sx, sz, sc] of [
-      [-0.36, -(thick * 0.5 + 1.15), 1.0],
-      [-0.12, -(thick * 0.5 + 2.95), 0.85],
-      [0.16, -(thick * 0.5 + 1.35), 0.95],
-      [0.34, -(thick * 0.5 + 3.55), 1.1],
-    ]) {
-      const tuft = nonIdx(new THREE.DodecahedronGeometry(0.46 * sc, 0));
-      tuft.scale(1.35, 0.68, 1.15);
-      tuft.translate(sx, 0.24 * sc, sz);
-      scrubParts.push(tuft);
-    }
-    const scrubGeo = mergeGeometries(scrubParts, false);
-    const scrubMat = new THREE.MeshStandardNodeMaterial({
-      color: 0x5d6442,
-      roughness: 0.94,
-      metalness: 0.0,
-    });
-    const wpS = positionWorld;
-    const nS = mx_fractal_noise_float(wpS.mul(1.8), 2, 2.0, 0.5).mul(0.5).add(0.5);
-    scrubMat.colorNode = mix(color(0x495232), color(0x7c7a52), nS);
-    const scrubIM = new THREE.InstancedMesh(scrubGeo, scrubMat, segTransforms.length);
-    scrubIM.castShadow = false;
-    scrubIM.userData.castShadow = false;
-    scrubIM.receiveShadow = true;
-    segTransforms.forEach((s, idx) => {
-      dummy.position.set(s.x, s.y, s.z);
-      dummy.rotation.set(0, s.rotY, 0);
-      dummy.scale.set(s.len, 1, 1);
-      dummy.updateMatrix();
-      scrubIM.setMatrixAt(idx, dummy.matrix);
-    });
-    group.add(scrubIM);
-  }
-
-  // Instanced square defensive watchtowers with corner quoins, arrow slits, timber eaves & pitched terracotta roofs
+  // Instanced square defensive watchtowers with deep footings, corner quoins, arrow slits, timber eaves & pitched terracotta roofs
   if (towerTransforms.length > 0) {
-    const tH = wallH + 6.5;
-    const tW = 6.9;
+    const tH = wallH + 6.8;
+    const tW = 7.0;
     const tBodyParts = [
-      boxG(tW, tH, tW, 0, tH * 0.5 - 2.2, 0),
+      boxG(tW, tH + 4.0, tW, 0, tH * 0.5 - 4.0, 0),
       boxG(tW + 0.45, 0.38, tW + 0.45, 0, tH - 2.35, 0), // top stone cornice
       boxG(tW + 0.35, 0.32, tW + 0.35, 0, wallH * 0.65, 0), // mid stringcourse
     ];
@@ -697,8 +913,8 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     const tSlitGeo = mergeGeometries(slitParts, false);
     const tTimberGeo = mergeGeometries(tTimberParts, false);
 
-    // True 3D corrugated-tile pyramid roof with 3D hip-ridge ribs & apex finial
-    const tRoofGeo = buildTiledPyramidRoofGeo(tW, tW, 2.75, 0.65);
+    // Authentic 5th-c. Athenian low-pitched classical tile garrison roof (shallow ~14° slope, ZERO medieval orange pyramid!)
+    const tRoofGeo = buildTiledPyramidRoofGeo(tW, tW, 0.96, 0.48);
     tRoofGeo.translate(0, tH - 2.02, 0);
 
     const tBodyIM = new THREE.InstancedMesh(tBodyGeo, porosMat, towerTransforms.length);
@@ -710,10 +926,17 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     tTimberIM.castShadow = false; tTimberIM.userData.castShadow = false;
     tRoofIM.castShadow = false; tRoofIM.userData.castShadow = false;
 
+    // Vary watchtower heights (0.84..1.20×) & widths so towers NEVER read as identical clone boxes!
     towerTransforms.forEach((t, idx) => {
+      const hHash = Math.sin(idx * 23.7 + t.x * 0.13) * 43758.5453;
+      const rH = hHash - Math.floor(hHash);
+      const wHash = Math.sin(idx * 41.3 + t.z * 0.17) * 43758.5453;
+      const rW = wHash - Math.floor(wHash);
+      const sY = 0.84 + rH * 0.36;
+      const sXZ = 0.93 + rW * 0.16;
       dummy.position.set(t.x, t.y, t.z);
       dummy.rotation.set(0, t.rotY, 0);
-      dummy.scale.set(1, 1, 1);
+      dummy.scale.set(sXZ, sY, sXZ);
       dummy.updateMatrix();
       tBodyIM.setMatrixAt(idx, dummy.matrix);
       tSlitIM.setMatrixAt(idx, dummy.matrix);
@@ -790,14 +1013,22 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
         g.add(rafter);
       }
 
-      const gateRoofGeo = buildTiledPyramidRoofGeo(tw, td, 3.35, 0.72);
+      // Authentic 5th-c. Classical low-pitched garrison roof (~13° slope, NO medieval pyramid cap & NO fantasy blue banners!)
+      const gateRoofGeo = buildTiledPyramidRoofGeo(tw, td, 1.18, 0.52);
       const roof = new THREE.Mesh(gateRoofGeo, roofMat);
       roof.position.set(tx, th + 0.20, 0);
       roof.castShadow = true;
       g.add(roof);
-
-      // Tall fluttering royal-blue & gold Athena Owl banners on major gatehouses (Dipylon, Sacred, Piraeus, etc.)!
-      if (isMajor) {
+      // Low carved poros battlement cornice parapet rim framing the shallow roof eave
+      for (const fz of [-1, 1]) {
+        for (let mi = -2; mi <= 2; mi++) {
+          const merl = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.72, 0.48), socleMat);
+          merl.position.set(tx + mi * (tw * 0.21), th + 0.36, fz * (td * 0.5 + 0.08));
+          merl.castShadow = false; merl.userData.castShadow = false;
+          g.add(merl);
+        }
+      }
+      if (false) {
         for (const fz of [-1, 1]) {
           const bz = fz * (td * 0.5 + 0.46);
           // Projecting timber banner crossbar + bronze finials
@@ -888,16 +1119,10 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       }
     }
 
-    // Central Aegean-blue banner hanging over the Dipylon & Sacred Gate arches!
+    // Authentic 5th-c. hoplite shields & watch-torches on Dipylon & Sacred Gate arches (ZERO medieval blue banners!)
     if (isMajor) {
+      const gateTorchFlameGeo = buildCrossedFlameGeo(0.58, 0.88);
       for (const fz of [-1, 1]) {
-        const cb = new THREE.Mesh(bannerGeo, bannerMat);
-        cb.scale.set(0.85, 0.72, 1.0);
-        cb.position.set(0, 10.2, fz * 3.55);
-        if (fz < 0) cb.rotation.y = Math.PI;
-        cb.castShadow = true;
-        g.add(cb);
-
         // Hanging round wooden defense shields (hoplite aspides w/ bronze rims & bosses) along gatehouse battlements!
         const shieldDiskGeo = new THREE.CylinderGeometry(0.56, 0.56, 0.10, 12);
         shieldDiskGeo.rotateX(Math.PI / 2);
@@ -919,25 +1144,41 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
           g.add(boss);
         }
 
-        // Glowing bronze fire braziers / gatehouse signal lanterns on twin battlement corners & flanking portal jambs!
+        // Glowing bronze fire braziers on battlement corners + wall-bracketed bronze torch sconces flanking portal jambs!
         const brazierPositions = [
-          [-gw * 0.48, 10.85, fz * 3.15],
-          [gw * 0.48, 10.85, fz * 3.15],
-          [-gw * 0.48 - 1.1, 3.85, fz * (td * 0.5 + 0.55)],
-          [gw * 0.48 + 1.1, 3.85, fz * (td * 0.5 + 0.55)],
+          { x: -gw * 0.48, y: 10.85, z: fz * 3.15, wallMount: false },
+          { x:  gw * 0.48, y: 10.85, z: fz * 3.15, wallMount: false },
+          { x: -gw * 0.48 - 1.1, y: 3.85, z: fz * (td * 0.5 + 0.58), wallMount: true },
+          { x:  gw * 0.48 + 1.1, y: 3.85, z: fz * (td * 0.5 + 0.58), wallMount: true },
         ];
-        for (const [bx, by, bz] of brazierPositions) {
-          // Bronze tripod stand + flared bronze fire bowl + animated flame plume
-          const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.85, 6), bronzeMat);
+        for (const bp of brazierPositions) {
+          const { x: bx, y: by, z: bz, wallMount } = bp;
+          if (wallMount) {
+            // Sturdy forged-bronze wall sconce backplate, horizontal arm & angled knee brace anchoring torch cleanly into tower face!
+            const wallZ = fz * (td * 0.5);
+            const plate = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.05, 0.12), bronzeMat);
+            plate.position.set(bx, by + 0.18, wallZ + fz * 0.04);
+            plate.castShadow = false; plate.userData.castShadow = false;
+            g.add(plate);
+            const arm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.68), bronzeMat);
+            arm.position.set(bx, by + 0.48, wallZ + fz * 0.30);
+            arm.castShadow = false; arm.userData.castShadow = false;
+            g.add(arm);
+            const strut = new THREE.Mesh(beamBetweenG([bx, by - 0.25, wallZ + fz * 0.06], [bx, by + 0.46, bz], 0.10, 0.10), bronzeMat);
+            strut.castShadow = false; strut.userData.castShadow = false;
+            g.add(strut);
+          }
+          // Bronze pedestal/cup + flared bronze fire bowl + translucent volumetric fire vanes
+          const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.78, 12), bronzeMat);
           stand.position.set(bx, by + 0.42, bz);
           stand.castShadow = false; stand.userData.castShadow = false;
           g.add(stand);
-          const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.24, 0.36, 8), bronzeMat);
+          const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.24, 0.36, 14), bronzeMat);
           bowl.position.set(bx, by + 0.96, bz);
           bowl.castShadow = false; bowl.userData.castShadow = false;
           g.add(bowl);
-          const flame = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.78, 6), flameMat);
-          flame.position.set(bx, by + 1.46, bz);
+          const flame = new THREE.Mesh(gateTorchFlameGeo, flameMat);
+          flame.position.set(bx, by + 1.08, bz);
           flame.castShadow = false; flame.userData.castShadow = false;
           g.add(flame);
         }
@@ -995,7 +1236,6 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
   const buckets = new Map();
   const toRemove = [];
   const skipShadowMats = new Set([sharedMats.bronzeMat, sharedMats.darkSlitMat, sharedMats.timberMat]);
-  const isLongWall = name.startsWith('long-wall-');
 
   group.traverse((obj) => {
     if (!obj.isMesh || obj.isInstancedMesh) return;
@@ -1171,11 +1411,7 @@ function buildLongWallsRefugeeShelters(sharedMats) {
   tripodParts.push(nonIdx(new THREE.SphereGeometry(0.28, 8, 6).translate(0, 0.86, 0))); // suspended cooking pot
   const tripodGeo = mergeGeometries(tripodParts, false);
   const emberGeo = nonIdx(new THREE.CylinderGeometry(0.58, 0.64, 0.14, 10).translate(0, 0.08, 0));
-  const flameGeo = mergeGeometries([
-    nonIdx(new THREE.ConeGeometry(0.38, 1.05, 7).translate(0, 0.58, 0)),
-    nonIdx(new THREE.ConeGeometry(0.24, 0.78, 6).translate(0.18, 0.44, 0.10)),
-    nonIdx(new THREE.ConeGeometry(0.22, 0.70, 6).translate(-0.16, 0.40, -0.08)),
-  ], false);
+  const flameGeo = buildCrossedFlameGeo(0.72, 1.08);
 
   const ringIM = new THREE.InstancedMesh(fireRingGeo, stoneMat, fireCount);
   const tripodIM = new THREE.InstancedMesh(tripodGeo, timberMat, fireCount);
@@ -1193,20 +1429,43 @@ function buildLongWallsRefugeeShelters(sharedMats) {
   const south = LONG_WALLS.south;
   let fIdx = 0;
 
-  // 1) Dense refugee shanties & pitched tents inside the Long Walls corridor (first ~2.5 km from Piraeus Gate)
+  // Helper: exact point-to-polyline clearance check so ZERO Long Walls refugee tents/campfires ever spawn on the Piraeus Highway!
+  const piraeusRoad = ANCIENT_ROADS.find((r) => r.id === 'piraeus_highway');
+  const distToPiraeusRoad = (px, pz) => {
+    if (!piraeusRoad) return 1e9;
+    let best = 1e9;
+    const rPts = piraeusRoad.pts;
+    for (let k = 0; k < rPts.length - 1; k++) {
+      const [ax, az] = rPts[k];
+      const [bx, bz] = rPts[k + 1];
+      const abx = bx - ax, abz = bz - az;
+      const ab2 = abx * abx + abz * abz || 1;
+      const u = Math.max(0, Math.min(1, ((px - ax) * abx + (pz - az) * abz) / ab2));
+      const d = Math.hypot(px - (ax + abx * u), pz - (az + abz * u));
+      if (d < best) best = d;
+    }
+    return best;
+  };
+
+  // 1) Dense refugee shanties & pitched tents tucked cleanly inside Long Walls margins (strictly >= 15m clear of Piraeus Highway!)
   for (let i = 0; i < longWallCount; i++) {
     const useNorth = i % 2 === 0;
     const pts = useNorth ? north : south;
     const segIdx = i % 3;
-    const t = rnd();
     const p0 = pts[segIdx], p1 = pts[segIdx + 1];
     const dx = p1[0] - p0[0], dz = p1[1] - p0[1];
     const len = Math.hypot(dx, dz);
     const nx = -dz / len, nz = dx / len;
     const inward = useNorth ? -1 : 1; // Tuck inside the protected Long Walls corridor
-    const offset = (5.0 + rnd() * 24.0) * inward;
-    const x = p0[0] + dx * t + nx * offset;
-    const z = p0[1] + dz * t + nz * offset;
+    let x = 0, z = 0;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const t = 0.04 + rnd() * 0.92;
+      const offset = (4.8 + rnd() * 14.5) * inward;
+      const cx = p0[0] + dx * t + nx * offset;
+      const cz = p0[1] + dz * t + nz * offset;
+      x = cx; z = cz;
+      if (distToPiraeusRoad(cx, cz) >= 15.0) break;
+    }
     const y = heightAt(x, z);
     const rotY = -Math.atan2(dz, dx) + (rnd() - 0.5) * 0.45;
     const s = 0.78 + rnd() * 0.48;
@@ -1225,16 +1484,18 @@ function buildLongWallsRefugeeShelters(sharedMats) {
     if (i % 7 === 0 && fIdx < fireCount - 10) {
       const fx = x + nx * (4.0 * inward);
       const fz = z + nz * (4.0 * inward);
-      const fy = heightAt(fx, fz);
-      dummy.position.set(fx, fy, fz);
-      dummy.rotation.set(0, rnd() * Math.PI * 2, 0);
-      dummy.scale.set(1.0, 1.0, 1.0);
-      dummy.updateMatrix();
-      ringIM.setMatrixAt(fIdx, dummy.matrix);
-      tripodIM.setMatrixAt(fIdx, dummy.matrix);
-      emberIM.setMatrixAt(fIdx, dummy.matrix);
-      flameIM.setMatrixAt(fIdx, dummy.matrix);
-      fIdx++;
+      if (distToPiraeusRoad(fx, fz) >= 13.5) {
+        const fy = heightAt(fx, fz);
+        dummy.position.set(fx, fy, fz);
+        dummy.rotation.set(0, rnd() * Math.PI * 2, 0);
+        dummy.scale.set(1.0, 1.0, 1.0);
+        dummy.updateMatrix();
+        ringIM.setMatrixAt(fIdx, dummy.matrix);
+        tripodIM.setMatrixAt(fIdx, dummy.matrix);
+        emberIM.setMatrixAt(fIdx, dummy.matrix);
+        flameIM.setMatrixAt(fIdx, dummy.matrix);
+        fIdx++;
+      }
     }
   }
 
@@ -1284,6 +1545,7 @@ function buildLongWallsRefugeeShelters(sharedMats) {
     }
   }
 
+  ringIM.count = tripodIM.count = emberIM.count = flameIM.count = fIdx;
   canvasIM.instanceColor.needsUpdate = true;
   for (const im of [canvasIM, timberIM, clayIM, ringIM, tripodIM, emberIM, flameIM]) {
     im.castShadow = false;
@@ -1291,86 +1553,6 @@ function buildLongWallsRefugeeShelters(sharedMats) {
   }
   group.add(canvasIM, timberIM, clayIM, ringIM, tripodIM, emberIM, flameIM);
   return group;
-}
-
-/**
- * Lush wall-base creeping ivy & Mediterranean climbing foliage hugging the outer stone socle foot
- * of the Themistoclean Wall around Dipylon Gate, Sacred Gate & Eriai Gate (View 9!).
- * Strictly `castShadow = false` for zero shadow-pass FPS overhead.
- */
-function buildWallBaseCreepingIvy() {
-  const g = new THREE.Group();
-  g.name = 'themistoclean-wall-base-ivy';
-
-  const ivyMat = new THREE.MeshStandardNodeMaterial({ color: 0x2a491c, roughness: 0.84, metalness: 0.0 });
-  const n = mx_noise_float(positionWorld.mul(2.6)).mul(0.5).add(0.5);
-  ivyMat.colorNode = mix(color(0x1b3211), color(0x46682a), n);
-
-  // Sculpted organic creeping ivy patch cluster climbing 0..3.6m up the stone socle
-  const parts = [];
-  const specs = [
-    [-1.1, 0.35, 0.25, 0.72, 0.55, 0.42],
-    [ 0.0, 0.42, 0.28, 0.88, 0.65, 0.46],
-    [ 1.1, 0.32, 0.22, 0.70, 0.52, 0.40],
-    [-0.5, 1.12, 0.18, 0.64, 0.78, 0.36],
-    [ 0.5, 1.28, 0.16, 0.60, 0.86, 0.34],
-    [ 0.0, 2.05, 0.14, 0.56, 0.92, 0.30],
-    [-0.3, 2.85, 0.12, 0.42, 0.74, 0.26],
-  ];
-  for (const [x, y, z, sx, sy, sz] of specs) {
-    const c = new THREE.DodecahedronGeometry(0.55, 1);
-    c.scale(sx, sy, sz);
-    c.translate(x, y, z);
-    parts.push(nonIdx(c));
-  }
-  const ivyGeo = mergeGeometries(parts, false);
-
-  const rnd = mulberry32(406909);
-  const mats = [];
-  const dummy = new THREE.Object3D();
-
-  // Place along the outer face of NW wall stretches visible in V9:
-  // idx 0->1 (Dipylon -> Eriai), idx 1->2, and idx 21->0 (Sacred -> Dipylon), idx 20->21
-  const segPairs = [[0, 1], [1, 2], [21, 0], [20, 21]];
-  for (const [i0, i1] of segPairs) {
-    const p0 = THEMISTOCLEAN_WALL_RING[i0];
-    const p1 = THEMISTOCLEAN_WALL_RING[i1];
-    if (!p0 || !p1) continue;
-    const dx = p1[0] - p0[0];
-    const dz = p1[1] - p0[1];
-    const len = Math.hypot(dx, dz);
-    if (len < 10) continue;
-    // Clockwise ring -> outward normal is (dz/len, -dx/len)
-    const ox = dz / len, oz = -dx / len;
-    const rotY = Math.atan2(ox, oz);
-    const nClusters = Math.max(4, Math.floor(len / 9.5));
-    for (let k = 0; k < nClusters; k++) {
-      const t = (k + 0.5 + (rnd() - 0.5) * 0.4) / nClusters;
-      // Keep gate openings clear near segment endpoints
-      if (t < 0.08 || t > 0.92) continue;
-      const wx = p0[0] + dx * t + ox * 1.72;
-      const wz = p0[1] + dz * t + oz * 1.72;
-      const wy = heightAt(wx, wz);
-      dummy.position.set(wx, wy - 0.10, wz);
-      dummy.rotation.set(0, rotY + (rnd() - 0.5) * 0.14, 0);
-      const sx = 0.85 + rnd() * 0.65;
-      const sy = 0.72 + rnd() * 0.78;
-      dummy.scale.set(sx, sy, 0.85 + rnd() * 0.35);
-      dummy.updateMatrix();
-      mats.push(dummy.matrix.clone());
-    }
-  }
-
-  if (mats.length) {
-    const ivyIM = new THREE.InstancedMesh(ivyGeo, ivyMat, mats.length);
-    ivyIM.castShadow = false;
-    ivyIM.userData.castShadow = false;
-    ivyIM.receiveShadow = true;
-    mats.forEach((m, i) => ivyIM.setMatrixAt(i, m));
-    ivyIM.instanceMatrix.needsUpdate = true;
-    g.add(ivyIM);
-  }
-  return g;
 }
 
 export function buildAthensFortifications() {
@@ -1414,9 +1596,6 @@ export function buildAthensFortifications() {
 
   // 3. Dense wartime 406 BCE pitched-canvas refugee camps with glowing campfires between the Long Walls & inner wall margins
   root.add(buildLongWallsRefugeeShelters(sharedMats));
-
-  // 4. Lush wall-base creeping ivy along Dipylon, Sacred & Eriai wall socles (View 9!)
-  root.add(buildWallBaseCreepingIvy());
 
   return root;
 }

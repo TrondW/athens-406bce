@@ -5,9 +5,10 @@
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
-  Fn, color, vec3, float, attribute, positionWorld, normalWorld, uv, texture, time,
-  mix, smoothstep, clamp, abs, sin, select, mx_noise_float, mx_fractal_noise_float,
+  Fn, color, vec3, float, attribute, positionWorld, normalWorld, cameraPosition, uv, texture, time,
+  mix, smoothstep, clamp, abs, sin, pow, dot, normalize, select, mx_noise_float, mx_fractal_noise_float,
 } from 'three/tsl';
+import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 
 import { athenaSpec } from '../sculpt/athena.js';
 import { makeFigure } from '../sculpt/figure.js';
@@ -93,35 +94,36 @@ function makeAthenaColossusMaterial() {
   const nFine = mx_noise_float(wp.mul(3.8)).mul(0.5).add(0.5);
   const upMask = clamp(wn.y, 0.0, 1.0);
 
-  // Warm sunlit antique gold-bronze patina (lifted midtones so face, helmet & drapery folds gleam clearly in V2!)
-  const bronzeDeep = color(0x3b2814);
-  const bronzeMid = color(0x8d6735);
-  const bronzeHighlight = color(0xc69852);
-  const verdigris = color(0x45705e);
-  let bodyCol = mix(bronzeDeep, bronzeMid, clamp(nMacro.mul(0.55).add(0.45), 0.0, 1.0));
-  bodyCol = mix(bodyCol, bronzeHighlight, smoothstep(0.42, 0.90, ao).mul(0.52));
-  const patinaAmt = clamp(cav.mul(0.34).add(upMask.mul(0.18)).add(nFine.mul(0.14)).mul(0.46), 0.0, 0.36);
+  // Authentic 5th-c. weathered dark patinated Corinthian bronze (Pheidias's ~9m dark bronze Athena Promachos,
+  // NOT chrome-gold plastic! Subtle burnished gilt ONLY on spear-tip & helmet crest edges!)
+  const bronzeDeep = color(0x1f1710);
+  const bronzeMid = color(0x463626);
+  const bronzeHighlight = color(0x6b543a);
+  const verdigris = color(0x3a5c4f);
+  let bodyCol = mix(bronzeDeep, bronzeMid, clamp(nMacro.mul(0.55).add(0.42), 0.0, 1.0));
+  bodyCol = mix(bodyCol, bronzeHighlight, smoothstep(0.50, 0.92, ao).mul(0.36));
+  const patinaAmt = clamp(cav.mul(0.38).add(upMask.mul(0.28)).add(nFine.mul(0.16)).mul(0.58), 0.0, 0.46);
   bodyCol = mix(bodyCol, verdigris, patinaAmt);
 
-  // Gleaming burnished gold for Attic helmet crest, embossed trim, gorgoneion aegis & bracelets
-  const goldDark = color(0xc2902d);
-  const goldBright = color(0xfadb78);
-  let goldCol = mix(goldDark, goldBright, clamp(nFine.mul(0.40).add(0.60), 0.0, 1.0));
+  // Subtle aged antique gilt ONLY on embossed crest/spear highlights (desaturated, never bright yellow chrome)
+  const goldDark = color(0x7c5f2c);
+  const goldBright = color(0xb69148);
+  let goldCol = mix(goldDark, goldBright, clamp(nFine.mul(0.40).add(0.55), 0.0, 1.0));
 
-  const shadeAO = mix(float(0.44), float(1.06), smoothstep(0.12, 0.90, ao));
-  const creviceDark = float(1.0).sub(cav.mul(0.26));
+  const shadeAO = mix(float(0.38), float(1.02), smoothstep(0.12, 0.90, ao));
+  const creviceDark = float(1.0).sub(cav.mul(0.30));
   bodyCol = bodyCol.mul(shadeAO).mul(creviceDark);
-  goldCol = goldCol.mul(mix(float(0.58), float(1.04), smoothstep(0.14, 0.9, ao)));
+  goldCol = goldCol.mul(mix(float(0.52), float(0.98), smoothstep(0.14, 0.9, ao)));
 
-  mat.colorNode = mix(bodyCol, goldCol, goldMask);
-  mat.metalnessNode = mix(float(0.84).sub(patinaAmt.mul(0.28)), float(0.95), goldMask);
+  mat.colorNode = mix(bodyCol, goldCol, goldMask.mul(0.55));
+  mat.metalnessNode = mix(float(0.74).sub(patinaAmt.mul(0.30)), float(0.84), goldMask);
   mat.roughnessNode = clamp(
-    mix(float(0.34).add(patinaAmt.mul(0.24)).add(cav.mul(0.14)), float(0.20).add(nFine.mul(0.10)), goldMask),
-    0.18,
-    0.72,
+    mix(float(0.44).add(patinaAmt.mul(0.24)).add(cav.mul(0.14)), float(0.34).add(nFine.mul(0.12)), goldMask),
+    0.32,
+    0.76,
   );
-  const bronzeFill = bodyCol.mul(float(0.09)).mul(shadeAO);
-  const goldFill = goldCol.mul(float(0.16)).mul(shadeAO);
+  const bronzeFill = bodyCol.mul(float(0.05)).mul(shadeAO);
+  const goldFill = goldCol.mul(float(0.06)).mul(shadeAO);
   mat.emissiveNode = mix(bronzeFill, goldFill, goldMask);
   return mat;
 }
@@ -134,11 +136,11 @@ const readSafeAO = Fn((_, builder) => {
   return float(0.84);
 });
 
-/** Warm antique classical gold-bronze TSL material for real SMK museum 3D scans (decodes baked BVH vertex AO). */
-function makeMuseumBronzeMaterial(name = 'smk-museum-bronze', { patina = 0.22 } = {}) {
+/** Authentic dark patinated antique Corinthian bronze TSL material for real SMK museum 3D scans (NO chrome-gold plastic!). */
+function makeMuseumBronzeMaterial(name = 'smk-museum-bronze', { patina = 0.34 } = {}) {
   const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: 0.34,
-    metalness: 0.84,
+    roughness: 0.46,
+    metalness: 0.74,
     vertexColors: false,
   });
   mat.name = name;
@@ -150,47 +152,86 @@ function makeMuseumBronzeMaterial(name = 'smk-museum-bronze', { patina = 0.22 } 
   const upMask = clamp(wn.y, 0.0, 1.0);
   const rimLift = clamp(float(1.0).sub(abs(wn.y)).mul(0.55).add(upMask.mul(0.45)), 0.0, 1.0);
 
-  const bronzeDeep = color(0x3f2b16);
-  const bronzeMid = color(0x946d39);
-  const bronzeGold = color(0xd2a358);
-  const verdigris = color(0x4a7865);
+  // Strong dark antique Corinthian bronze patina w/ crisp burnished fold-ridge contrast against bright Attic skies!
+  const bronzeDeep = color(0x100c08);
+  const bronzeMid = color(0x2d2218);
+  const bronzeEdge = color(0x886a44);
+  const verdigris = color(0x26443a);
 
-  let col = mix(bronzeDeep, bronzeMid, clamp(nMacro.mul(0.50).add(0.46), 0.0, 1.0));
-  col = mix(col, bronzeGold, rimLift.mul(0.45));
-  const patAmt = clamp(upMask.mul(0.30).add(float(1.0).sub(ao).mul(0.35)).add(nFine.mul(0.25)).mul(float(patina)), 0.0, 0.38);
+  const aoPow = pow(clamp(ao, 0.05, 1.0), float(1.38));
+  let col = mix(bronzeDeep, bronzeMid, clamp(nMacro.mul(0.54).add(0.42), 0.0, 1.0));
+  col = mix(col, bronzeEdge, rimLift.mul(pow(clamp(ao, 0.05, 1.0), float(1.55))).mul(0.46));
+  const patAmt = clamp(upMask.mul(0.36).add(float(1.0).sub(ao).mul(0.42)).add(nFine.mul(0.22)).mul(float(patina)), 0.0, 0.50);
   col = mix(col, verdigris, patAmt);
-  col = col.mul(mix(float(0.42), float(1.05), ao));
+  col = col.mul(mix(float(0.24), float(1.08), aoPow));
 
   mat.colorNode = col;
-  mat.metalnessNode = float(0.84).sub(patAmt.mul(0.28));
-  mat.roughnessNode = clamp(float(0.32).add(patAmt.mul(0.28)).add(nFine.sub(0.5).mul(0.08)), 0.22, 0.68);
-  mat.emissiveNode = col.mul(float(0.07));
+  mat.metalnessNode = float(0.80).sub(patAmt.mul(0.34));
+  mat.roughnessNode = clamp(float(0.36).add(patAmt.mul(0.32)).add(nFine.sub(0.5).mul(0.10)), 0.28, 0.78);
+  mat.emissiveNode = col.mul(float(0.014));
   return mat;
 }
 
-/** Warm sunlit weathered Pentelic marble TSL material for real SMK museum 3D scans (decodes baked BVH vertex AO — ZERO chalk-white!). */
+/** Warm sunlit Pentelic marble TSL material for real SMK museum 3D scans (crisp BVH fold AO + crystalline SSS translucency!). */
 function makeMuseumMarbleMaterial(name = 'smk-museum-marble', baseHex = 0xdacbb2) {
+  const isCaryatid = String(name).includes('caryatid');
   const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: 0.52,
+    roughness: isCaryatid ? 0.42 : 0.52,
     metalness: 0.0,
     vertexColors: false,
   });
   mat.name = name;
-  const ao = smoothstep(0.14, 0.96, readSafeAO());
+  const aoRaw = smoothstep(0.12, 0.96, readSafeAO());
+  const ao = isCaryatid ? pow(clamp(aoRaw, 0.42, 1.0), float(1.18)) : aoRaw;
+  const ridgeRaw = isCaryatid ? attribute('color', 'vec3').y : float(0.5);
+  const drapeMaskNode = isCaryatid ? attribute('color', 'vec3').z : float(0.0);
   const wp = positionWorld;
-  const wn = normalWorld;
+  const wn = normalize(normalWorld);
+  const viewDir = normalize(cameraPosition.sub(wp));
   const nMacro = mx_fractal_noise_float(wp.mul(0.55), 3, 2.0, 0.5).mul(0.5).add(0.5);
   const nFine = mx_noise_float(wp.mul(4.2)).mul(0.5).add(0.5);
   const upMask = clamp(wn.y, 0.0, 1.0);
 
-  // Warm sunlit Pentelic cream highlights -> rich honey-umber weathered drapery fold crevices (matches shot5.jpg!)
-  let col = mix(color(0xc3b297), color(baseHex), clamp(nMacro.mul(0.55).add(0.45), 0.0, 1.0));
+  // Round 42 [09]: Warm sunlit Pentelic marble with refined, natural drapery fold modeling (ZERO black cel-shading or skull faces!)
+  let col = mix(color(isCaryatid ? 0xe8d3ad : 0xd8bf96), color(baseHex), clamp(nMacro.mul(0.50).add(0.50), 0.0, 1.0));
   const crevice = float(1.0).sub(ao);
-  col = mix(col, color(0x6e5f4b), clamp(crevice.mul(0.72).add(float(1.0).sub(upMask).mul(0.16)), 0.0, 0.78));
-  col = col.mul(mix(float(0.50), float(1.02), ao));
+  const creviceCol = isCaryatid ? color(0x9c8b74) : color(0x8c6e4a);
+  const valleyBoost = isCaryatid ? smoothstep(0.48, 0.16, ridgeRaw).mul(0.14).mul(drapeMaskNode) : float(0.0);
+  col = mix(
+    col,
+    creviceCol,
+    clamp(crevice.mul(isCaryatid ? 0.54 : 0.68).add(valleyBoost).add(float(1.0).sub(upMask).mul(0.08)), 0.0, isCaryatid ? 0.56 : 0.78)
+  );
+
+  // Refined fold-ridge highlight strictly on drapery below collarbone (drapeMaskNode = 0 on heads/faces!)
+  const ridgeCrest = isCaryatid ? smoothstep(0.54, 0.88, ridgeRaw).mul(0.14).mul(drapeMaskNode) : float(0.0);
+  const foldSharpen = smoothstep(0.45, 0.92, ao).mul(isCaryatid ? 0.12 : 0.14).add(ridgeCrest);
+  col = col.mul(mix(float(isCaryatid ? 0.70 : 0.64), float(isCaryatid ? 1.08 : 1.08), ao).add(foldSharpen));
+  col = col.mul(float(0.95).add(nFine.mul(0.10)));
 
   mat.colorNode = col;
-  mat.roughnessNode = clamp(float(0.48).add(crevice.mul(0.24)).add(nFine.mul(0.10)), 0.38, 0.82);
+  mat.aoNode = clamp(ao, isCaryatid ? 0.46 : 0.34, 1.0);
+  const crestPolish = isCaryatid ? smoothstep(0.54, 0.88, ridgeRaw).mul(0.08).mul(drapeMaskNode) : float(0.0);
+  mat.roughnessNode = clamp(
+    float(isCaryatid ? 0.36 : 0.38).add(crevice.mul(0.24)).sub(crestPolish).add(nFine.mul(0.08)),
+    0.28,
+    0.72
+  );
+
+  if (isCaryatid) {
+    // Warm reflected Pentelic porch bounce + marble subsurface translucency kept >= 0.55 inside folds so marble stays luminous!
+    const foldBounceMask = mix(float(0.55), float(1.0), ao);
+    const ndotv = clamp(float(1.0).sub(abs(dot(wn, viewDir))), 0.0, 1.0);
+    const rimSSS = pow(ndotv, float(2.35));
+    const sunWrap = clamp(dot(wn, SKY_UNIFORMS.sunDir).mul(0.5).add(0.5), 0.0, 1.0);
+    const sssWarm = vec3(1.00, 0.84, 0.58)
+      .mul(rimSSS.mul(0.14).add(sunWrap.mul(0.06)))
+      .mul(foldBounceMask);
+    const porchBounce = col.mul(vec3(0.095, 0.078, 0.052)).mul(foldBounceMask);
+    mat.emissiveNode = porchBounce.add(sssWarm);
+  } else {
+    mat.emissiveNode = col.mul(vec3(0.085, 0.072, 0.048)).mul(mix(float(0.45), float(1.0), ao));
+  }
   return mat;
 }
 
@@ -423,31 +464,29 @@ function makeGreekInscriptionPlaqueMaterial(text = 'ΑΘΗΝΑ  ΠΡΟΜΑΧΟΣ
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
 
-  // Warm veined Pentelic marble tablet background
+  // Round 43 [10]: Aged Pentelic marble tablet background w/ crisp recessed dark-bronze inlaid Greek lettering!
   const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, '#dfd4c0');
-  grad.addColorStop(0.5, '#d7cab3');
-  grad.addColorStop(1, '#cfc0a6');
+  grad.addColorStop(0, '#cfc0a5');
+  grad.addColorStop(0.5, '#c6b698');
+  grad.addColorStop(1, '#bca98a');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  // Subtle recessed moulded border frame
-  ctx.strokeStyle = 'rgba(72, 58, 42, 0.55)';
-  ctx.lineWidth = 10;
+  // Deep recessed antique-bronze border frame
+  ctx.strokeStyle = '#3b2e20';
+  ctx.lineWidth = 14;
   ctx.strokeRect(18, 18, W - 36, H - 36);
-  ctx.strokeStyle = 'rgba(255, 248, 232, 0.45)';
+  ctx.strokeStyle = 'rgba(220, 198, 160, 0.55)';
   ctx.lineWidth = 4;
-  ctx.strokeRect(26, 26, W - 52, H - 52);
+  ctx.strokeRect(28, 28, W - 56, H - 56);
 
-  // Classical Attic lapidary engraved lettering (chiseled shadow + highlight bevel)
-  ctx.font = '600 72px Georgia, "Times New Roman", serif';
+  // Classical Attic lapidary engraved dark-bronze lettering (sharp high-contrast at 10's framing!)
+  ctx.font = '700 76px Georgia, "Times New Roman", serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  // Bottom-right sunlight bevel highlight
-  ctx.fillStyle = 'rgba(255, 250, 238, 0.65)';
+  ctx.fillStyle = 'rgba(244, 232, 208, 0.45)';
   ctx.fillText(text, W * 0.5 + 2.5, H * 0.52 + 2.5);
-  // Deep chiseled shadow groove
-  ctx.fillStyle = '#47392a';
+  ctx.fillStyle = '#241b12';
   ctx.fillText(text, W * 0.5, H * 0.52);
 
   const tex = new THREE.CanvasTexture(c);
@@ -513,17 +552,27 @@ function buildColossalAthenaPromachos() {
   pedMesh.receiveShadow = true;
   g.add(pedMesh);
 
-  // Carved marble Owl-in-Laurel-Wreath Relief Medallions on front (+Z) & back (-Z) pedestal faces
-  const medGeo = reliefMedallion(0.50, 'wreath', 52);
-  const medMat = makeSculptedMarbleMaterial('athena-medallion', { baseHex: 0xf7f1e5 });
-  const medY = crepTop + pedH * 0.36;
+  // Round 43 [10]: Patinated antique-bronze Laurel-Wreath & Owl Relief Medallions framed in carved Pentelic rings
+  // (replaces the washed-out flat bright-white 0xf7f1e5 oval sticker on Athena Promachos's pedestal front!)
+  const medGeo = reliefMedallion(0.46, 'wreath', 52);
+  const medMat = makeMuseumBronzeMaterial('athena-promachos-bronze-medallion', { patina: 0.34 });
+  const medRimGeo = new THREE.TorusGeometry(0.49, 0.048, 8, 28);
+  const medY = crepTop + pedH * 0.34;
   for (const side of [1, -1]) {
     const med = new THREE.Mesh(medGeo, medMat);
-    med.position.set(0, medY, side * (pedW * 0.5 + 0.03));
+    med.position.set(0, medY, side * (pedW * 0.5 + 0.032));
     if (side < 0) med.rotation.y = Math.PI;
-    med.castShadow = true;
+    med.castShadow = false;
+    med.userData.castShadow = false;
     med.receiveShadow = true;
     g.add(med);
+
+    const rim = new THREE.Mesh(medRimGeo, pentelic);
+    rim.position.set(0, medY, side * (pedW * 0.5 + 0.022));
+    rim.castShadow = false;
+    rim.userData.castShadow = false;
+    rim.receiveShadow = true;
+    g.add(rim);
   }
 
   // Carved Greek inscription plaques ("ΑΘΗΝΑ ΠΡΟΜΑΧΟΣ") on front (+Z) & back (-Z) faces — cleanly framed above medallion!
@@ -639,12 +688,13 @@ function buildColossalAthenaPromachos() {
   statueGrp.add(figMesh);
 
   // Async upgrade to real Public Domain SMK Royal Cast Collection Athena Pallas Giustiniani (KAS255) scan!
-  const museumBronzeMat = makeMuseumBronzeMaterial('athena-promachos-smk-bronze', { patina: 0.20 });
+  // Monumental ~9.5m dark patinated bronze colossus (Pheidias, Pausanias 1.28.2 — dark antique bronze, NOT shiny gold toy!)
+  const museumBronzeMat = makeMuseumBronzeMaterial('athena-promachos-smk-bronze', { patina: 0.38 });
   loadMuseumScanGeometry('/external_assets/scans/athena_promachos.glb').then((scanGeo) => {
     if (!scanGeo) return;
     figMesh.geometry = scanGeo;
     figMesh.material = museumBronzeMat;
-    figMesh.scale.set(1.05, 1.05, 1.05);
+    figMesh.scale.set(1.16, 1.16, 1.16);
   });
 
   // Embossed Bronze & Gold Athenian Owl Shield (with crisp 512x512 owl + laurel + sunburst emblem!)
@@ -680,8 +730,18 @@ function buildParthenonPediments() {
   const s = MONUMENTS_406BCE.parthenon;
   const pGrp = new THREE.Group();
   pGrp.name = 'parthenon-pediment-sculptures';
-  pGrp.position.set(s.enu[0], heightAt(s.enu[0], s.enu[1]) + 1.55, s.enu[1]);
-  pGrp.rotation.y = bearingToRotY(s.bearingDeg);
+  const pRotY = bearingToRotY(s.bearingDeg);
+  const pC = Math.cos(pRotY), pS = Math.sin(pRotY);
+  let pHMax = heightAt(s.enu[0], s.enu[1]);
+  for (const sx of [-0.5, 0, 0.5]) {
+    for (const sz of [-0.5, 0, 0.5]) {
+      const lx = sx * (s.W + 4.0), lz = sz * (s.L + 4.0);
+      const h = heightAt(s.enu[0] + lx * pC + lz * pS, s.enu[1] - lx * pS + lz * pC);
+      if (h > pHMax) pHMax = h;
+    }
+  }
+  pGrp.position.set(s.enu[0], Math.max(heightAt(s.enu[0], s.enu[1]) + 1.55, pHMax + 0.45), s.enu[1]);
+  pGrp.rotation.y = pRotY;
 
   // Match exact peripteralTemple geometry from src/arch/temple.js & src/arch/entablature.js
   const ci = columnInfo({ order: 'doric', height: s.colH });
@@ -814,45 +874,89 @@ function buildAcropolisStatuaryAndHonorifics() {
   const matBronze = makeSculptedBronzeMaterial('votive-bronze', { gilded: false, patina: 0.22 });
   const matPatina = makeSculptedBronzeMaterial('votive-patina', { gilded: false, patina: 0.48 });
 
-  // Reusable fluted Ionic & Doric column geometries + classical moulded pedestals!
+  // Reusable fluted Ionic & Doric column geometries + 4 distinct weathered Classical pedestal architectures!
   const { geometry: ionicColGeo, info: ionicInfo } = columnGeometry({ order: 'ionic', height: 4.8, detail: 0.65 });
   const { geometry: doricColGeo, info: doricInfo } = columnGeometry({ order: 'doric', height: 4.5, detail: 0.65 });
   const honPedGeo = pedestalGeometry({ w: 1.35, d: 1.35, h: 1.35 });
-  const votPedGeo = pedestalGeometry({ w: 1.25, d: 1.25, h: 1.75 });
+  // 1) Stepped rectangular Attic poros plinth (h=1.55m)
+  const votSteppedGeo = pedestalGeometry({ w: 1.34, d: 1.34, h: 1.55 });
+  // 2) Carved cylindrical drum / altar pedestal with torus base & cornice cap (h=1.42m)
+  const votRoundGeo = mergeSimpleGeos([
+    new THREE.CylinderGeometry(0.76, 0.84, 0.24, 16).translate(0, 0.12, 0),
+    new THREE.CylinderGeometry(0.58, 0.64, 0.96, 16).translate(0, 0.72, 0),
+    new THREE.TorusGeometry(0.60, 0.07, 6, 16).rotateX(Math.PI * 0.5).translate(0, 1.22, 0),
+    new THREE.CylinderGeometry(0.74, 0.62, 0.20, 16).translate(0, 1.32, 0),
+  ]);
+  // 3) Wide low weathered orthostate statue-group base (h=0.86m)
+  const votLowGeo = mergeSimpleGeos([
+    new THREE.BoxGeometry(2.04, 0.26, 1.52).translate(0, 0.13, 0),
+    new THREE.BoxGeometry(1.74, 0.44, 1.24).translate(0, 0.48, 0),
+    new THREE.BoxGeometry(1.88, 0.16, 1.38).translate(0, 0.78, 0),
+  ]);
+  // 4) Tall slender inscribed rectangular pillar-base (h=2.20m)
+  const votTallGeo = mergeSimpleGeos([
+    new THREE.BoxGeometry(1.18, 0.28, 1.18).translate(0, 0.14, 0),
+    new THREE.BoxGeometry(0.84, 1.70, 0.84).translate(0, 1.13, 0),
+    new THREE.BoxGeometry(1.06, 0.22, 1.06).translate(0, 2.09, 0),
+  ]);
+  // Heavily weathered, aged Attic poros & limestone pedestal finishes (ZERO crisp white primitive blocks in 10!)
+  const porosBaseMat = marbleMaterial({ variant: 'poros', tint: 0x9b8d76, roughness: 0.92 });
+  const limestoneBaseMat = marbleMaterial({ variant: 'poros', tint: 0x8d8578, roughness: 0.91 });
+  const agedMarbleBaseMat = marbleMaterial({ variant: 'poros', tint: 0xa69984, roughness: 0.89 });
 
-  // A) Tall fluted Ionic/Doric honorific votive columns topped by museum-scanned Korai / Sophocles / gilded figures
+  // A) Tall fluted Ionic/Doric honorific votive columns (pruned clutter near V2 foreground!)
   const honorifics = [
-    { pos: [-124, -15], rot: 0.55, order: 'ionic', fig: 'koreStraps', finish: 'marble' },
-    { pos: [-116, -36], rot: 2.35, order: 'doric', fig: 'oratorScroll', finish: 'bronze' },
-    { pos: [-58, -16], rot: -0.65, order: 'doric', fig: 'koreStraps', finish: 'marble' },
-    { pos: [-50, -44], rot: 2.50, order: 'ionic', fig: 'koreStraps', finish: 'marble' },
-    { pos: [33, -18], rot: 1.20, order: 'ionic', fig: 'athenaMini', finish: 'gilt' },
-    { pos: [37, 4], rot: 1.55, order: 'doric', fig: 'oratorScroll', finish: 'bronze' },
-    { pos: [24, -48], rot: 2.40, order: 'ionic', fig: 'koreStraps', finish: 'marble' },
+    { pos: [-124, -15], rot: 0.55,  order: 'ionic', fig: 'kore',        finish: 'marble' },
+    { pos: [-116, -36], rot: 2.35,  order: 'doric', fig: 'sophocles',   finish: 'bronze' },
+    { pos: [-86, -46],  rot: 2.15,  order: 'ionic', fig: 'athenaLemnia',finish: 'patina' },
+    { pos: [-58, -16],  rot: -0.65, order: 'doric', fig: 'kore',        finish: 'marble' },
+    { pos: [-48, -44],  rot: 2.50,  order: 'ionic', fig: 'athenaArmed', finish: 'patina' },
+    { pos: [33, -18],   rot: 1.20,  order: 'ionic', fig: 'athenaArmed', finish: 'bronze' },
+    { pos: [37, 4],     rot: 1.55,  order: 'doric', fig: 'sophocles',   finish: 'patina' },
+    { pos: [24, -48],   rot: 2.40,  order: 'ionic', fig: 'kore',        finish: 'marble' },
   ];
 
-  // B) Heroic freestanding museum-scanned Acropolis Korai (SMK KAS1800) & Sophocles/Orator (SMK KAS633) votive statues
+  // B) Curated 406 BCE Acropolis Votive Sanctuary — 8 distinct museum scans on 4 heavily weathered base types!
+  //    Foreground votives trimmed another ~33% in R20 so 10 Acropolis reads as a grand living sacred sanctuary
+  //    with worshippers around Athena Promachos & Panathenaic Way (NOT a crowded statue showroom!).
   const votives = [
-    // Flanking Propylaea inner exit onto the Acropolis sanctuary
-    { pos: [-127, -29], rot: 1.35, fig: 'oratorScroll', finish: 'bronze', scale: 1.25 },
-    { pos: [-126, -19], rot: 1.85, fig: 'koreStraps', finish: 'marble', scale: 1.26 },
-    // Flanking the Panathenaic approach to Athena Promachos & Parthenon West front (V2 hero left & right!)
-    { pos: [-78, -24], rot: -0.95, fig: 'oratorScroll', finish: 'bronze', scale: 1.28 },
-    { pos: [-72, -38], rot: 2.65, fig: 'koreStraps', finish: 'marble', scale: 1.28 },
-    { pos: [-54, -29], rot: -1.35, fig: 'koreStraps', finish: 'marble', scale: 1.32 },
-    // Flanking Parthenon West crepidoma corners (safe outside steps!)
-    { pos: [-49, -6], rot: -1.10, fig: 'oratorScroll', finish: 'patina', scale: 1.32 },
-    { pos: [-46, 20], rot: -1.55, fig: 'oratorScroll', finish: 'marble', scale: 1.28 },
+    // Propylaea inner exit onto the Acropolis sanctuary
+    { pos: [-127, -29], rot: 1.35,  fig: 'sophocles',    finish: 'bronze', scale: 1.22, base: 'stepped', pedH: 1.00 },
+    { pos: [-126, -19], rot: 1.85,  fig: 'kore',         finish: 'marble', scale: 1.24, base: 'round',   pedH: 0.95 },
+
+    // Cluster 1 — SW Forecourt / Brauroneion Precinct (single understated midground votive; foreground cleared for worshippers!)
+    { pos: [-78, -23],  rot: -0.95, fig: 'athenaLemnia', finish: 'patina', scale: 1.28, base: 'tall',    pedH: 0.94 },
+
+    // Cluster 2 — NW Panathenaic Terrace & Pandroseion Approach (foreground cleared for Panathenaic Way pilgrims!)
+    { pos: [-75, -40],  rot: 2.65,  fig: 'hoplite',      finish: 'bronze', scale: 1.34, base: 'stepped', pedH: 0.94 },
+
+    // Cluster 3 — Mid-South Sanctuary before Chalkotheke
+    { pos: [-56, -26],  rot: -1.45, fig: 'seatedHestia', finish: 'bronze', scale: 1.36, base: 'low',     pedH: 0.98 },
+    { pos: [-49, -15],  rot: -0.65, fig: 'sophocles',    finish: 'patina', scale: 1.26, base: 'stepped', pedH: 0.96 },
+
+    // Cluster 4 — Mid-North Precinct before Erechtheion & Great Altar
+    { pos: [-53, -42],  rot: 2.25,  fig: 'kore',         finish: 'marble', scale: 1.24, base: 'round',   pedH: 0.96 },
+    { pos: [-38, -44],  rot: 2.15,  fig: 'athenaArmed',  finish: 'patina', scale: 1.30, base: 'tall',    pedH: 0.94 },
+
+    // Cluster 5 — Parthenon West Forecourt Approach
+    { pos: [-49, -6],   rot: -1.10, fig: 'sophocles',    finish: 'patina', scale: 1.28, base: 'round',   pedH: 1.04 },
+    { pos: [-40, -22],  rot: -1.25, fig: 'athenaArmed',  finish: 'bronze', scale: 1.28, base: 'stepped', pedH: 1.04 },
+    { pos: [-46, 20],   rot: -1.55, fig: 'kore',         finish: 'marble', scale: 1.26, base: 'stepped', pedH: 1.00 },
+
     // Along North sanctuary terrace overlooking Erechtheion & Great Altar
-    { pos: [-26, -42], rot: 0.15, fig: 'koreStraps', finish: 'marble', scale: 1.26 },
-    { pos: [-6, -45], rot: -0.25, fig: 'oratorScroll', finish: 'bronze', scale: 1.26 },
-    { pos: [28, -32], rot: 1.45, fig: 'koreStraps', finish: 'marble', scale: 1.28 },
+    { pos: [-26, -42],  rot: 0.15,  fig: 'kore',         finish: 'marble', scale: 1.24, base: 'round',   pedH: 0.96 },
+    { pos: [-18, -44],  rot: -0.35, fig: 'zeus',         finish: 'bronze', scale: 1.30, base: 'stepped', pedH: 1.04 },
+    { pos: [-6, -45],   rot: -0.25, fig: 'sophocles',    finish: 'bronze', scale: 1.26, base: 'low',     pedH: 1.00 },
+    { pos: [28, -32],   rot: 1.45,  fig: 'athenaLemnia', finish: 'marble', scale: 1.28, base: 'round',   pedH: 1.00 },
   ];
 
   const ionicColMats = [];
   const doricColMats = [];
   const honPedMats = [];
-  const votPedMats = [];
+  const votSteppedMats = [];
+  const votRoundMats = [];
+  const votLowMats = [];
+  const votTallMats = [];
   const figBuckets = new Map(); // `${fig}|${finish}` -> Matrix4[]
 
   const pushFig = (figId, finish, m) => {
@@ -895,81 +999,131 @@ function buildAcropolisStatuaryAndHonorifics() {
     pushFig(h.fig, h.finish, M.clone());
   }
 
-  for (const v of votives) {
+  const baseHeightByType = { stepped: 1.55, round: 1.42, low: 0.86, tall: 2.20 };
+  for (let vi = 0; vi < votives.length; vi++) {
+    const v = votives[vi];
     const [x, z] = v.pos;
     const y = heightAt(x, z) - 0.15;
+    const pedSy = v.pedH || 1.0;
+    const pedSxz = 0.92 + ((vi * 17) % 5) * 0.04;
+    const baseKind = v.base || 'stepped';
+    const topH = (baseHeightByType[baseKind] || 1.55) * pedSy;
     Q.setFromAxisAngle(Y, v.rot);
 
-    const fnd = new THREE.Mesh(new THREE.BoxGeometry(1.85, 1.2, 1.85), pentelic);
-    fnd.position.set(x, y - 0.55, z);
-    fnd.rotation.y = v.rot;
-    fnd.receiveShadow = true;
-    g.add(fnd);
+    P.set(x, y, z); S.set(pedSxz, pedSy, pedSxz);
+    M.compose(P, Q, S);
+    if (baseKind === 'round') votRoundMats.push(M.clone());
+    else if (baseKind === 'low') votLowMats.push(M.clone());
+    else if (baseKind === 'tall') votTallMats.push(M.clone());
+    else votSteppedMats.push(M.clone());
 
-    P.set(x, y, z); S.set(1, 1, 1);
-    M.compose(P, Q, S); votPedMats.push(M.clone());
-
-    P.set(x, y + 1.75, z); S.set(v.scale, v.scale, v.scale);
+    P.set(x, y + topH, z); S.set(v.scale, v.scale, v.scale);
     M.compose(P, Q, S);
     pushFig(v.fig, v.finish, M.clone());
   }
 
-  const addInst = (geo, mat, list, name) => {
+  // Restrained weathered marble decree stelai set back in mid-ground clusters (ZERO foreground bottom-edge clutter!)
+  {
+    const steleMat = marbleMaterial({ variant: 'poros', tint: 0xa4967e, roughness: 0.90 });
+    const steleGeo = mergeSimpleGeos([
+      new THREE.BoxGeometry(0.92, 0.34, 0.62).translate(0, 0.17, 0),
+      new THREE.BoxGeometry(0.68, 1.72, 0.20).translate(0, 1.18, 0),
+      new THREE.ConeGeometry(0.46, 0.26, 4).rotateY(Math.PI * 0.25).scale(1.05, 1.0, 0.42).translate(0, 2.16, 0),
+    ]);
+    const steleCluster = [
+      [-85.0, -43.0, 2.30, 0.92], [-77.0, -43.2, 2.60, 1.06],
+      [-65.5, -20.2, -1.05, 0.96], [-51.5, -17.2, -0.85, 0.92],
+      [-61.0, -45.0, 2.42, 1.04], [-40.5, -22.0, -1.15, 1.00],
+    ];
+    const stIM = new THREE.InstancedMesh(steleGeo, steleMat, steleCluster.length);
+    stIM.name = 'acropolis:votive-cluster-stelai';
+    stIM.castShadow = false; stIM.userData.castShadow = false; stIM.receiveShadow = true;
+    for (let i = 0; i < steleCluster.length; i++) {
+      const [sx, sz, srot, ssc] = steleCluster[i];
+      Q.setFromAxisAngle(Y, srot);
+      P.set(sx, heightAt(sx, sz) - 0.12, sz);
+      S.set(ssc, ssc, ssc);
+      M.compose(P, Q, S);
+      stIM.setMatrixAt(i, M);
+    }
+    stIM.instanceMatrix.needsUpdate = true;
+    stIM.computeBoundingSphere();
+    g.add(stIM);
+  }
+
+  const addInst = (geo, mat, list, name, cast = false) => {
     if (!list.length) return;
     const im = new THREE.InstancedMesh(geo, mat, list.length);
     for (let i = 0; i < list.length; i++) im.setMatrixAt(i, list[i]);
     im.instanceMatrix.needsUpdate = true;
     im.computeBoundingSphere();
-    im.castShadow = true;
+    im.castShadow = cast;
+    im.userData.castShadow = cast;
     im.receiveShadow = true;
     im.name = name;
     g.add(im);
   };
 
-  addInst(honPedGeo, pentelic, honPedMats, 'acropolis:honorific-pedestals');
-  addInst(votPedGeo, pentelic, votPedMats, 'acropolis:votive-pedestals');
-  addInst(ionicColGeo, pentelic, ionicColMats, 'acropolis:honorific-ionic-cols');
-  addInst(doricColGeo, pentelic, doricColMats, 'acropolis:honorific-doric-cols');
+  addInst(honPedGeo, agedMarbleBaseMat, honPedMats, 'acropolis:honorific-pedestals', false);
+  addInst(votSteppedGeo, porosBaseMat, votSteppedMats, 'acropolis:votive-stepped-poros', false);
+  addInst(votRoundGeo, limestoneBaseMat, votRoundMats, 'acropolis:votive-round-drums', false);
+  addInst(votLowGeo, agedMarbleBaseMat, votLowMats, 'acropolis:votive-low-orthostates', false);
+  addInst(votTallGeo, porosBaseMat, votTallMats, 'acropolis:votive-tall-pillars', false);
+  addInst(ionicColGeo, agedMarbleBaseMat, ionicColMats, 'acropolis:honorific-ionic-cols', true);
+  addInst(doricColGeo, porosBaseMat, doricColMats, 'acropolis:honorific-doric-cols', true);
 
   const matMap = { marble: matMarble, gilt: matGilt, bronze: matBronze, patina: matPatina };
-  const smkMarbleMat = makeMuseumMarbleMaterial('smk-kore-parian', 0xdacbb2);
-  const smkBronzeMat = makeMuseumBronzeMaterial('smk-sophocles-bronze', { patina: 0.24 });
-  const smkPatinaMat = makeMuseumBronzeMaterial('smk-sophocles-patina', { patina: 0.42 });
-  const koreMeshes = [];
-  const sophoclesMeshes = [];
+  const smkMarbleMat = makeMuseumMarbleMaterial('smk-votive-parian', 0xcabca5);
+  const smkBronzeMat = makeMuseumBronzeMaterial('smk-votive-bronze', { patina: 0.22 });
+  const smkPatinaMat = makeMuseumBronzeMaterial('smk-votive-patina', { patina: 0.44 });
+
+  // Map each of our 8 distinct votive archetypes to its real museum-scanned SMK GLB on disk!
+  const scanUrlByFig = {
+    kore:         '/external_assets/scans/kore_acropolis.glb',
+    sophocles:    '/external_assets/scans/sophocles_theatre.glb',
+    apollo:       '/external_assets/scans/apollo_lykeios.glb',
+    athenaArmed:  '/external_assets/scans/athena_armed.glb',
+    athenaLemnia: '/external_assets/scans/athena_lemnia.glb',
+    zeus:         '/external_assets/scans/zeus_artemision.glb',
+    seatedHestia: '/external_assets/scans/citizens/citizen_seated_hestia.glb',
+    hoplite:      '/external_assets/scans/citizens/citizen_hoplite.glb',
+  };
+  const fallbackByFig = {
+    kore: 'koreStraps', sophocles: 'oratorScroll', apollo: 'warrior',
+    athenaArmed: 'athenaMini', athenaLemnia: 'athenaMini', zeus: 'warrior',
+    seatedHestia: 'koreStraps', hoplite: 'warrior',
+  };
+  const byFigMeshes = new Map();
 
   for (const [key, list] of figBuckets) {
     const [figId, finish] = key.split('|');
-    const geo = getSculptedFigureGeometry(figId);
+    const geo = getSculptedFigureGeometry(fallbackByFig[figId] || figId);
     const im = new THREE.InstancedMesh(geo, matMap[finish] || matMarble, list.length);
     for (let i = 0; i < list.length; i++) im.setMatrixAt(i, list[i]);
     im.instanceMatrix.needsUpdate = true;
     im.computeBoundingSphere();
-    im.castShadow = true;
+    // Keep secondary votive statues non-shadow-casting to save ~280k rendered shadow tris (Promachos & columns cast shadows!)
+    im.castShadow = false;
+    im.userData.castShadow = false;
     im.receiveShadow = true;
     im.name = `acropolis:statue-${key}`;
     g.add(im);
-    if (figId === 'koreStraps') koreMeshes.push({ im, finish });
-    if (figId === 'oratorScroll') sophoclesMeshes.push({ im, finish });
+    if (!byFigMeshes.has(figId)) byFigMeshes.set(figId, []);
+    byFigMeshes.get(figId).push({ im, finish });
   }
 
-  // Async upgrade all Acropolis Korai votives/honorifics to real SMK KAS1800 Acropolis Kore 3D scan!
-  loadMuseumScanGeometry('/external_assets/scans/kore_acropolis.glb').then((scanGeo) => {
-    if (!scanGeo) return;
-    for (const { im, finish } of koreMeshes) {
-      im.geometry = scanGeo;
-      im.material = finish === 'marble' ? smkMarbleMat : smkBronzeMat;
-    }
-  });
-
-  // Async upgrade orator/philosopher votives to real SMK KAS633 Standing Sophocles 3D scan!
-  loadMuseumScanGeometry('/external_assets/scans/sophocles_theatre.glb').then((scanGeo) => {
-    if (!scanGeo) return;
-    for (const { im, finish } of sophoclesMeshes) {
-      im.geometry = scanGeo;
-      im.material = finish === 'marble' ? smkMarbleMat : (finish === 'patina' ? smkPatinaMat : smkBronzeMat);
-    }
-  });
+  // Async upgrade all 8 votive figure archetypes to their distinct real SMK 3D museum scans!
+  for (const [figId, entries] of byFigMeshes.entries()) {
+    const url = scanUrlByFig[figId];
+    if (!url) continue;
+    loadMuseumScanGeometry(url).then((scanGeo) => {
+      if (!scanGeo) return;
+      for (const { im, finish } of entries) {
+        im.geometry = scanGeo;
+        im.material = finish === 'marble' ? smkMarbleMat : (finish === 'patina' ? smkPatinaMat : smkBronzeMat);
+      }
+    });
+  }
 
   // C) Sculpted 3D Bronze Choregic Tripods & Carved Marble Attic Stele Monuments flanking V2 Panathenaic Way!
   const tripodBowlGeo = buildGadroonedBowlGeo();
@@ -1011,9 +1165,8 @@ function buildAcropolisStatuaryAndHonorifics() {
     g.add(tg);
   }
 
-  // Carved Marble Attic Votive Stele Monuments (pedimented stele w/ carved akroteria & relief plaque!)
+  // Carved Marble Attic Votive Stele Monuments (removed immediate V2 bottom-edge stele [-102, -41]!)
   const steleSpots = [
-    { pos: [-102, -41], rot: 0.82 },
     { pos: [-68, -18], rot: -0.58 },
   ];
   const steleInscMat = makeGreekInscriptionPlaqueMaterial('ΕΔΟΞΕΝ ΤΗΙ ΒΟΥΛΗΙ');
@@ -1314,45 +1467,32 @@ function buildAcropolisBraziers() {
   const flameGeo = buildVolumetricFlameGeo();
   const pierGeo = pedestalGeometry({ w: 0.95, d: 0.95, h: 1.25 });
 
-  const bowlBronze = bronzeMaterial({ color: new THREE.Color(0xaa7f42), roughness: 0.30 });
-  const tripodBronze = patinaBronzeMaterial({ color: new THREE.Color(0x645439), roughness: 0.46 });
+  const bowlBronze = patinaBronzeMaterial({ color: new THREE.Color(0x52422d), roughness: 0.48 });
+  const tripodBronze = patinaBronzeMaterial({ color: new THREE.Color(0x4a3d2b), roughness: 0.52 });
   const marble = marbleMaterial({ variant: 'pentelic' });
   const coalMat = makeCoalMaterial();
   const flameMat = makeFlameMaterial();
 
+  // Halved, restrained classical sanctuary braziers (eliminates white-box & brazier clutter across Acropolis V2!)
   const specs = [
-    // Flanking Athena Promachos pedestal corners!
-    { pos: [-96.2, -35.8], dia: 1.15, stand: 'pier' },
-    { pos: [-94.6, -27.2], dia: 1.15, stand: 'pier' },
-    { pos: [-87.5, -36.5], dia: 1.05, stand: 'tripod' },
+    // Flanking Athena Promachos pedestal (2 restrained tripods instead of 4 boxy piers!)
+    { pos: [-96.2, -35.8], dia: 1.05, stand: 'tripod' },
     { pos: [-86.8, -28.0], dia: 1.05, stand: 'tripod' },
     // Flanking Propylaea inner & outer Panathenaic approach
-    { pos: [-131.5, -28.5], dia: 1.20, stand: 'pier' },
-    { pos: [-130.5, -20.0], dia: 1.20, stand: 'pier' },
-    { pos: [-156.5, -27.5], dia: 1.20, stand: 'pier' },
-    { pos: [-155.5, -18.5], dia: 1.20, stand: 'pier' },
-    // Flanking V1 Acropolis West Approach votive columns & ramp balustrade!
-    { pos: [-194.5, 24.0], dia: 1.30, stand: 'pier' },
-    { pos: [-183.0, 21.0], dia: 1.30, stand: 'pier' },
-    { pos: [-173.0, 12.0], dia: 1.25, stand: 'pier' },
-    // Flanking Parthenon West entrance approach (visible in Views 1 & 2!)
-    { pos: [-47.5, 2.5], dia: 1.25, stand: 'pier' },
-    { pos: [-44.5, 13.5], dia: 1.25, stand: 'pier' },
-    // Flanking Parthenon East entrance & Great Altar of Athena
-    { pos: [31.5, -11.5], dia: 1.25, stand: 'pier' },
-    { pos: [29.0, 0.5], dia: 1.25, stand: 'pier' },
-    { pos: [7.5, -52.5], dia: 1.15, stand: 'tripod' },
-    { pos: [16.5, -52.5], dia: 1.15, stand: 'tripod' },
-    // Erechtheion South/East sanctuary approach
+    { pos: [-131.5, -28.5], dia: 1.15, stand: 'pier' },
+    { pos: [-155.5, -18.5], dia: 1.15, stand: 'pier' },
+    // Flanking V1 Acropolis West Approach ramp balustrade
+    { pos: [-194.5, 24.0], dia: 1.20, stand: 'pier' },
+    { pos: [-173.0, 12.0], dia: 1.15, stand: 'pier' },
+    // Flanking Parthenon West & East entrance approach
+    { pos: [-47.5, 2.5], dia: 1.15, stand: 'pier' },
+    { pos: [31.5, -11.5], dia: 1.15, stand: 'pier' },
+    // Great Altar of Athena & Erechtheion sanctuary
+    { pos: [12.0, -52.5], dia: 1.10, stand: 'tripod' },
     { pos: [-15.0, -56.0], dia: 1.00, stand: 'tripod' },
-    { pos: [-66.0, -25.0], dia: 1.05, stand: 'tripod' },
-    // Acropolis West Approach terrace overlook (V1!)
-    { pos: [-176.0, 9.5], dia: 1.15, stand: 'tripod' },
-    { pos: [-186.0, 12.5], dia: 1.10, stand: 'tripod' },
-    { pos: [-172.0, 2.5], dia: 1.10, stand: 'tripod' },
     // Dionysian Sanctuary forecourt terrace flanking Theatre of Dionysus (V6!)
-    { pos: [68.0, 146.5], dia: 1.15, stand: 'tripod' },
-    { pos: [112.0, 146.5], dia: 1.15, stand: 'tripod' },
+    { pos: [68.0, 146.5], dia: 1.10, stand: 'tripod' },
+    { pos: [112.0, 146.5], dia: 1.10, stand: 'tripod' },
   ];
 
   const bowlMats = [], tripodMats = [], pierMats = [], coalMats = [], flameMats = [];
@@ -1625,7 +1765,7 @@ function buildAcropolisPlanterUrns() {
     { pos: [-128, -27], kind: 'urn', h: 1.05 },
     { pos: [-128, -21], kind: 'urn', h: 1.05 },
     { pos: [-103, -19], kind: 'urn', h: 1.10 },
-    { pos: [-96, -39], kind: 'krater', h: 1.15 },
+    // Removed immediate V2 bottom-center white planter urn [-96, -39] right in front of Athena Promachos!
     { pos: [-82, -26], kind: 'urn', h: 1.05 },
     { pos: [-64, -30], kind: 'krater', h: 1.15 },
     { pos: [-45, -18], kind: 'urn', h: 1.10 },
@@ -1936,8 +2076,7 @@ function buildClassicalAthenianHerms() {
     { pos: [-379.5, -494.5], rot: 1.48 },
     { pos: [-362.5, -471.5], rot: 1.42 },
     { pos: [-369.0, -464.5], rot: 1.32 },
-    // Acropolis Panathenaic Way (View 2!)
-    { pos: [-97.5, -38.5], rot: 0.25 },
+    // Acropolis Panathenaic Way (removed immediate V2 foreground white Herm [-97.5, -38.5]!)
     { pos: [-86.0, -26.5], rot: 2.85 },
     { pos: [-66.5, -37.5], rot: 0.18 },
     { pos: [-52.0, -26.0], rot: 2.95 },
@@ -2217,10 +2356,8 @@ function buildSanctuaryExedraeAndBases() {
     g.add(eg);
   }
 
-  // Low Inscribed Marble Dedication Bases along Acropolis Panathenaic Way (V2) & Sanctuary of Dionysus (V6)
+  // Restrained Inscribed Marble Dedication Bases (pruned V2 immediate foreground clutter!)
   const baseSpecs = [
-    { pos: [-98.5, -22.5], rot: 0.40, w: 1.65, d: 1.15 },
-    { pos: [-82.5, -39.0], rot: 2.70, w: 1.80, d: 1.20 },
     { pos: [-60.5, -35.5], rot: 0.15, w: 1.70, d: 1.15 },
     { pos: [110.5, 144.0], rot: 0.18, w: 1.75, d: 1.25 },
     { pos: [98.0, 155.5],  rot: 0.30, w: 1.65, d: 1.15 },
@@ -2374,27 +2511,15 @@ function buildTallVotiveColumns() {
   colMeshGeos.push(abacus);
   const fullColGeo = mergeSimpleGeos(colMeshGeos);
 
-  // Gilded bronze Delphic tripod crown geometry
-  const triGeos = [];
-  const tBase = new THREE.CylinderGeometry(0.45, 0.52, 0.16, 10);
-  tBase.translate(0, 0.08, 0);
-  triGeos.push(tBase);
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2;
-    const leg = new THREE.CylinderGeometry(0.055, 0.065, 1.45, 6);
-    leg.rotateZ(0.12);
-    leg.rotateY(a);
-    leg.translate(Math.cos(a) * 0.26, 0.80, Math.sin(a) * 0.26);
-    triGeos.push(leg);
-  }
-  const tBowl = new THREE.CylinderGeometry(0.68, 0.32, 0.48, 12);
-  tBowl.translate(0, 1.62, 0);
-  triGeos.push(tBowl);
-  const tRing = new THREE.TorusGeometry(0.68, 0.055, 6, 12);
-  tRing.rotateX(Math.PI * 0.5);
-  tRing.translate(0, 1.86, 0);
-  triGeos.push(tRing);
-  const tripodGeo = mergeSimpleGeos(triGeos);
+  // Museum-grade sculpted gadrooned bronze Delphic tripod crown with lion-paw legs & ring handles (replaces chunky cone in shot_004!)
+  const triLegs = buildLionTripodGeo(1.18);
+  triLegs.translate(0, 1.24, 0);
+  const triBowl = buildGadroonedBowlGeo();
+  triBowl.translate(0, 1.26, 0);
+  const triPlinth = new THREE.CylinderGeometry(0.46, 0.52, 0.14, 18);
+  triPlinth.translate(0, 0.07, 0);
+  const tripodGeo = mergeSimpleGeos([triPlinth, triLegs, triBowl]);
+  tripodGeo.scale(1.22, 1.22, 1.22);
 
   // Draped royal-blue Athenian owl banner hanging below the column capital
   const banGeo = new THREE.PlaneGeometry(0.92, 2.65, 3, 6);
@@ -2416,13 +2541,14 @@ function buildTallVotiveColumns() {
 
   const statueSites = SITES.filter((s) => s.crown === 'statue');
   const tripodSites = SITES.filter((s) => s.crown === 'tripod');
-  const statueInst = statueGeo ? new THREE.InstancedMesh(statueGeo, giltMat, statueSites.length) : null;
+  const votiveBronzeMat = makeMuseumBronzeMaterial('votive-columns-patina-bronze', { patina: 0.36 });
+  const statueInst = statueGeo ? new THREE.InstancedMesh(statueGeo, votiveBronzeMat, statueSites.length) : null;
   if (statueInst) {
     statueInst.name = 'votive-columns:gilded-statues';
     statueInst.castShadow = false;
     statueInst.userData.castShadow = false;
   }
-  const tripodInst = new THREE.InstancedMesh(tripodGeo, goldMaterial(), tripodSites.length);
+  const tripodInst = new THREE.InstancedMesh(tripodGeo, patinaBronzeMaterial(), tripodSites.length);
   tripodInst.name = 'votive-columns:gilded-tripods';
   tripodInst.castShadow = false;
   tripodInst.userData.castShadow = false;
@@ -2472,8 +2598,452 @@ function buildTallVotiveColumns() {
   tripodInst.instanceMatrix.needsUpdate = true;
   tripodInst.computeBoundingSphere();
   colInst.computeBoundingSphere();
-  banInst.computeBoundingSphere();
-  g.add(colInst, banInst, tripodInst);
+  // Historically authentic 406 BCE votive columns: marble shaft + patinated bronze statue/tripod only (NO medieval owl banners!)
+  g.add(colInst, tripodInst);
+  return g;
+}
+
+/**
+ * Authentic 406 BCE Street of the Tripods (Tripodes) Choregic Monuments lining the East Acropolis slope
+ * (`(140, 145) -> (225, 55) -> (245, -85)`): stepped marble choregic victory pedestals & miniature pedimented
+ * Doric shrine aediculae, every one crowned with a sculpted gadrooned bronze Delphic Tripod! (Batch 4 Ticket #6).
+ */
+function buildStreetOfTheTripodsChoregicMonuments() {
+  const g = new THREE.Group();
+  g.name = 'street-of-the-tripods-choregic-monuments';
+
+  const pentelic = marbleMaterial({ variant: 'pentelic', tint: 0xd9cbb4 });
+  const poros = marbleMaterial({ variant: 'poros' });
+  const bronzeMat = makeMuseumBronzeMaterial('tripodes-choregic-bronze', { patina: 0.18 });
+  const inscMat = makeGreekInscriptionPlaqueMaterial('ΧΟΡΗΓΟΣ  ΕΝΙΚΑ');
+  const { geometry: miniColGeo } = columnGeometry({ order: 'doric', height: 2.85, detail: 0.35 });
+
+  // Sculpted gadrooned bronze Delphic tripod geometry (reuses museum-grade lathe bowl + lion-paw tripod legs!)
+  const triLegs = buildLionTripodGeo(1.18);
+  triLegs.translate(0, 1.24, 0);
+  const triBowl = buildGadroonedBowlGeo();
+  triBowl.translate(0, 1.26, 0);
+  const triPlinth = new THREE.CylinderGeometry(0.44, 0.50, 0.14, 18);
+  triPlinth.translate(0, 0.07, 0);
+  const tripodGeo = mergeSimpleGeos([triPlinth, triLegs, triBowl]);
+  tripodGeo.scale(1.18, 1.18, 1.18);
+
+  const pedGeo = pedestalGeometry({ w: 1.75, d: 1.75, h: 2.45 });
+
+  // Positioned ~11-13m west/uphill on the East Acropolis terrace flank overlooking the Street of the Tripods (100% clear of road-edge pedestals!)
+  const MONS = [
+    { x: 178, z:  92, yaw:  0.82, kind: 'pedestal' },
+    { x: 198, z:  68, yaw:  0.96, kind: 'shrine'   },
+    { x: 210, z:  44, yaw:  1.38, kind: 'pedestal' },
+    { x: 215, z:  16, yaw:  1.45, kind: 'shrine'   },
+    { x: 219, z: -14, yaw:  1.48, kind: 'pedestal' },
+    { x: 223, z: -44, yaw:  1.50, kind: 'shrine'   },
+    { x: 227, z: -74, yaw:  1.62, kind: 'pedestal' },
+    { x: 210, z: -112, yaw: 2.08, kind: 'pedestal' },
+  ];
+
+  const tripodMats = [];
+  const M = new THREE.Matrix4();
+  const P = new THREE.Vector3();
+  const Q = new THREE.Quaternion();
+  const S = new THREE.Vector3(1, 1, 1);
+  const Y = new THREE.Vector3(0, 1, 0);
+
+  for (const m of MONS) {
+    // Sample 2.5m square footprint so retaining plinth never floats on the East Acropolis slope
+    const hMax = Math.max(
+      heightAt(m.x, m.z),
+      heightAt(m.x - 1.8, m.z),
+      heightAt(m.x + 1.8, m.z),
+      heightAt(m.x, m.z - 1.8),
+      heightAt(m.x, m.z + 1.8),
+    );
+    const y = hMax + 0.12;
+    const mg = new THREE.Group();
+    mg.position.set(m.x, y, m.z);
+    mg.rotation.y = m.yaw;
+
+    if (m.kind === 'shrine') {
+      // Miniature Classical Doric Choregic Aedicula Shrine (stepped podium + 4 fluted Doric columns + entablature + tripod crown!)
+      const fnd = new THREE.Mesh(new THREE.BoxGeometry(4.2, 5.2, 4.2), poros);
+      fnd.position.set(0, -2.55, 0);
+      fnd.receiveShadow = true; fnd.castShadow = false; fnd.userData.castShadow = false;
+      mg.add(fnd);
+      for (let st = 0; st < 3; st++) {
+        const sw = 3.6 - st * 0.36;
+        const step = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.22, sw), pentelic);
+        step.position.set(0, 0.11 + st * 0.22, 0);
+        step.receiveShadow = true; step.castShadow = false; step.userData.castShadow = false;
+        mg.add(step);
+      }
+      const flY = 0.66;
+      for (const sx of [-1.1, 1.1]) {
+        for (const sz of [-1.1, 1.1]) {
+          const col = new THREE.Mesh(miniColGeo, pentelic);
+          col.position.set(sx, flY, sz);
+          col.castShadow = false; col.userData.castShadow = false; col.receiveShadow = true;
+          mg.add(col);
+        }
+      }
+      // Moulded Doric architrave, frieze & overhanging stepped acroterion base crowning the shrine
+      const arch = new THREE.Mesh(new THREE.BoxGeometry(2.95, 0.42, 2.95), pentelic);
+      arch.position.set(0, flY + 2.85 + 0.21, 0);
+      arch.castShadow = false; arch.userData.castShadow = false; arch.receiveShadow = true;
+      mg.add(arch);
+      const corn = new THREE.Mesh(new THREE.BoxGeometry(3.38, 0.24, 3.38), pentelic);
+      corn.position.set(0, flY + 3.40, 0);
+      corn.castShadow = false; corn.userData.castShadow = false;
+      mg.add(corn);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.34, 1.72), pentelic);
+      cap.position.set(0, flY + 3.69, 0);
+      cap.castShadow = false; cap.userData.castShadow = false;
+      mg.add(cap);
+      // Dedication plaque facing Street of the Tripods (+Z)
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.36), inscMat);
+      pl.position.set(0, flY + 3.06, 1.49);
+      pl.castShadow = false; pl.userData.castShadow = false;
+      mg.add(pl);
+
+      Q.setFromAxisAngle(Y, m.yaw);
+      P.set(m.x, y + flY + 3.86, m.z);
+      M.compose(P, Q, S);
+      tripodMats.push(M.clone());
+    } else {
+      // Stepped Carved Marble Choregic Victory Pedestal + Engraved Dedication Plaque + Bronze Tripod Crown
+      const fnd = new THREE.Mesh(new THREE.BoxGeometry(2.8, 4.8, 2.8), poros);
+      fnd.position.set(0, -2.35, 0);
+      fnd.receiveShadow = true; fnd.castShadow = false; fnd.userData.castShadow = false;
+      mg.add(fnd);
+      const step = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.28, 2.35), pentelic);
+      step.position.set(0, 0.14, 0);
+      step.receiveShadow = true; step.castShadow = false; step.userData.castShadow = false;
+      mg.add(step);
+      const ped = new THREE.Mesh(pedGeo, pentelic);
+      ped.position.set(0, 0.28, 0);
+      ped.castShadow = false; ped.userData.castShadow = false; ped.receiveShadow = true;
+      mg.add(ped);
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.30), inscMat);
+      pl.position.set(0, 1.75, 0.89);
+      pl.castShadow = false; pl.userData.castShadow = false;
+      mg.add(pl);
+
+      Q.setFromAxisAngle(Y, m.yaw);
+      P.set(m.x, y + 0.28 + 2.45, m.z);
+      M.compose(P, Q, S);
+      tripodMats.push(M.clone());
+    }
+    g.add(mg);
+  }
+
+  if (tripodMats.length) {
+    const triIM = new THREE.InstancedMesh(tripodGeo, bronzeMat, tripodMats.length);
+    triIM.name = 'tripodes:choregic-bronze-tripods';
+    for (let i = 0; i < tripodMats.length; i++) triIM.setMatrixAt(i, tripodMats[i]);
+    triIM.instanceMatrix.needsUpdate = true;
+    triIM.computeBoundingSphere();
+    triIM.castShadow = false;
+    triIM.userData.castShadow = false;
+    triIM.receiveShadow = true;
+    g.add(triIM);
+  }
+  return g;
+}
+
+// ---------------------------------------------------------------------------
+// 16. ACROPOLIS SUMMIT AUTHENTIC 5TH-CENTURY BCE VOTIVE DEDICATIONS (V2 / 10!)
+//     24 irregular, historically authentic dedications clustered organically along
+//     the Sacred Way edges & around the Athena Promachos plaza (NEVER in a grid!):
+//       - 9 Inscribed Marble Votive Decree Stelae (pediment + acroteria + Attic Greek inscription)
+//       - 5 Bronze Delphic Tripods on 2-stepped weathered Pentelic/poros pedestals
+//       - 5 Carved Marble Offering Tables (Trapezai) topped w/ dark-bronze phialai & vessels
+//       - 3 Stone-Weathered Sanctuary Herms
+//       - 2 Weathered Stepped Dedication Bases w/ bronze votive offerings
+//     Strictly clear of Promachos plinth, Lemnia, all existing statues/urns/braziers,
+//     acropolisHeroClusters worshippers, and the 09 Erechtheion sightline (x <= -34)!
+// ---------------------------------------------------------------------------
+function buildAcropolisSummitDedications() {
+  const g = new THREE.Group();
+  g.name = 'acropolis-summit-authentic-dedications';
+
+  const agedPentelic = marbleMaterial({ variant: 'weathered', tint: 0xcab89d, roughness: 0.84 });
+  const warmPentelic = marbleMaterial({ variant: 'pentelic', tint: 0xd6c7ae, roughness: 0.80 });
+  const porosStone = marbleMaterial({ variant: 'poros', tint: 0xa6977e, roughness: 0.90 });
+  const dedBronze = makeMuseumBronzeMaterial('acropolis-ded-patina-bronze', { patina: 0.36 });
+  const decreeInscMat = makeGreekInscriptionPlaqueMaterial('ΕΔΟΞΕΝ ΤΗΙ ΒΟΥΛΗΙ ΚΑΙ ΤΩΙ ΔΗΜΩΙ');
+
+  const M = new THREE.Matrix4();
+  const Q = new THREE.Quaternion();
+  const P = new THREE.Vector3();
+  const S = new THREE.Vector3();
+  const Y = new THREE.Vector3(0, 1, 0);
+
+  // --- A) 9 Inscribed Marble Votive Decree Stelae (stepped socket + tapered shaft + kyma cornice + pediment + 3 acroteria) ---
+  const steleStoneGeos = [];
+  // Buried foundation skirt (hugs sloped bedrock seamlessly)
+  steleStoneGeos.push(new THREE.BoxGeometry(0.96, 0.72, 0.66).translate(0, -0.34, 0));
+  // Lower poros/marble socket step
+  steleStoneGeos.push(new THREE.BoxGeometry(0.88, 0.24, 0.58).translate(0, 0.12, 0));
+  // Upper moulded stele plinth
+  steleStoneGeos.push(new THREE.BoxGeometry(0.72, 0.14, 0.42).translate(0, 0.31, 0));
+  // Gently tapered marble stele slab (built as 4-sided truncated frustum rotated 45 deg, scaled to rectangular profile)
+  const shaftGeo = new THREE.CylinderGeometry(0.35, 0.41, 1.66, 4, 1);
+  shaftGeo.rotateY(Math.PI * 0.25);
+  shaftGeo.scale(1.0, 1.0, 0.34);
+  shaftGeo.translate(0, 0.38 + 0.83, 0);
+  steleStoneGeos.push(shaftGeo);
+  // Moulded Ionic kyma crown & overhanging geison cornice
+  steleStoneGeos.push(new THREE.BoxGeometry(0.62, 0.08, 0.25).translate(0, 2.08, 0));
+  steleStoneGeos.push(new THREE.BoxGeometry(0.68, 0.06, 0.28).translate(0, 2.15, 0));
+  // Triangular pediment gable
+  const pedGable = new THREE.ConeGeometry(0.45, 0.24, 4);
+  pedGable.rotateY(Math.PI * 0.25);
+  pedGable.scale(1.06, 1.0, 0.36);
+  pedGable.translate(0, 2.30, 0);
+  steleStoneGeos.push(pedGable);
+  // Three carved palmette acroteria finials (center apex + two corner eaves)
+  steleStoneGeos.push(new THREE.CylinderGeometry(0.025, 0.055, 0.15, 6).translate(0, 2.47, 0));
+  steleStoneGeos.push(new THREE.CylinderGeometry(0.02, 0.042, 0.11, 6).translate(-0.31, 2.23, 0));
+  steleStoneGeos.push(new THREE.CylinderGeometry(0.02, 0.042, 0.11, 6).translate(0.31, 2.23, 0));
+  const decreeSteleGeo = mergeSimpleGeos(steleStoneGeos);
+  const steleInscGeo = new THREE.PlaneGeometry(0.44, 0.56);
+  steleInscGeo.translate(0, 1.44, 0.112);
+
+  // 9 organic asymmetric placements clustered near existing sanctuaries & Sacred Way edges (NEVER a regular grid!)
+  const steleSpecs = [
+    // South-west Promachos sanctuary cluster (2 paired stelae slightly canted toward Sacred Way)
+    { x: -104.8, z: -25.2, rot:  0.42, sc: 0.96, sy: 1.04 },
+    { x: -103.4, z: -23.6, rot:  0.18, sc: 0.90, sy: 0.88 },
+    // North-west flank behind Cluster A & Promachos
+    { x:  -97.2, z: -41.4, rot:  2.78, sc: 1.02, sy: 1.08 },
+    { x:  -95.4, z: -42.5, rot:  2.42, sc: 0.92, sy: 0.91 },
+    // South Sacred Way mid-cluster east of Athena Lemnia
+    { x:  -82.6, z: -18.2, rot: -0.32, sc: 1.04, sy: 1.12 },
+    { x:  -80.8, z: -17.4, rot: -0.58, sc: 0.94, sy: 0.94 },
+    // North Sacred Way cluster between Exedra & Cluster B
+    { x:  -71.4, z: -38.8, rot:  2.95, sc: 1.00, sy: 1.05 },
+    // Midground South-East cluster approaching Parthenon West terrace
+    { x:  -61.6, z: -15.4, rot: -0.45, sc: 0.98, sy: 1.06 },
+    // North-East terrace cluster (well west of 09 Erechtheion sightline x <= -34)
+    { x:  -46.8, z: -37.2, rot:  2.62, sc: 1.02, sy: 1.02 },
+  ];
+
+  const steleIM = new THREE.InstancedMesh(decreeSteleGeo, agedPentelic, steleSpecs.length);
+  steleIM.name = 'acropolis-ded:decree-stelae';
+  steleIM.castShadow = true;
+  steleIM.receiveShadow = true;
+  const steleInscIM = new THREE.InstancedMesh(steleInscGeo, decreeInscMat, steleSpecs.length);
+  steleInscIM.name = 'acropolis-ded:decree-stelae-inscriptions';
+  steleInscIM.castShadow = false;
+  steleInscIM.userData.castShadow = false;
+  for (let i = 0; i < steleSpecs.length; i++) {
+    const s = steleSpecs[i];
+    const wy = heightAt(s.x, s.z) - 0.08;
+    Q.setFromAxisAngle(Y, s.rot);
+    P.set(s.x, wy, s.z);
+    S.set(s.sc, s.sy, s.sc);
+    M.compose(P, Q, S);
+    steleIM.setMatrixAt(i, M);
+    steleInscIM.setMatrixAt(i, M);
+  }
+  steleIM.instanceMatrix.needsUpdate = true; steleIM.computeBoundingSphere();
+  steleInscIM.instanceMatrix.needsUpdate = true; steleInscIM.computeBoundingSphere();
+  g.add(steleIM, steleInscIM);
+
+  // --- B) 5 Bronze Delphic Tripods on 2-Stepped Weathered Marble Pedestals ---
+  const triPedGeos = [];
+  triPedGeos.push(new THREE.BoxGeometry(1.56, 0.90, 1.56).translate(0, -0.42, 0));
+  triPedGeos.push(new THREE.BoxGeometry(1.42, 0.24, 1.42).translate(0, 0.12, 0));
+  triPedGeos.push(new THREE.BoxGeometry(1.16, 0.22, 1.16).translate(0, 0.35, 0));
+  triPedGeos.push(new THREE.BoxGeometry(0.92, 0.82, 0.92).translate(0, 0.87, 0));
+  triPedGeos.push(new THREE.BoxGeometry(1.08, 0.12, 1.08).translate(0, 1.34, 0));
+  const triPedGeo = mergeSimpleGeos(triPedGeos);
+
+  const triLegs = buildLionTripodGeo(1.14);
+  triLegs.translate(0, 1.20, 0);
+  const triBowl = buildGadroonedBowlGeo();
+  triBowl.translate(0, 1.22, 0);
+  const triPlinth = new THREE.CylinderGeometry(0.42, 0.48, 0.10, 14);
+  triPlinth.translate(0, 0.05, 0);
+  const delphicTripodGeo = mergeSimpleGeos([triPlinth, triLegs, triBowl]);
+
+  const tripodSpecs = [
+    { x: -103.6, z: -38.6, rot:  0.85, sc: 1.04 }, // SW-NW framing Promachos approach
+    { x:  -92.4, z: -18.4, rot: -0.25, sc: 1.06 }, // South flank opposite Promachos
+    { x:  -76.8, z: -33.2, rot:  2.20, sc: 0.96 }, // Midground north rim past Promachos
+    { x:  -69.6, z: -22.2, rot: -0.62, sc: 1.02 }, // South Sacred Way anchor near Armed Athena
+    { x:  -53.4, z: -34.6, rot:  2.55, sc: 1.00 }, // Upper Sacred Way north flank toward Parthenon
+  ];
+
+  const triPedIM = new THREE.InstancedMesh(triPedGeo, warmPentelic, tripodSpecs.length);
+  triPedIM.name = 'acropolis-ded:tripod-pedestals';
+  triPedIM.castShadow = true; triPedIM.receiveShadow = true;
+  const triBronzeIM = new THREE.InstancedMesh(delphicTripodGeo, dedBronze, tripodSpecs.length);
+  triBronzeIM.name = 'acropolis-ded:bronze-delphic-tripods';
+  triBronzeIM.castShadow = true; triBronzeIM.receiveShadow = true;
+  for (let i = 0; i < tripodSpecs.length; i++) {
+    const t = tripodSpecs[i];
+    const wy = heightAt(t.x, t.z) - 0.08;
+    Q.setFromAxisAngle(Y, t.rot);
+    P.set(t.x, wy, t.z);
+    S.set(t.sc, t.sc, t.sc);
+    M.compose(P, Q, S);
+    triPedIM.setMatrixAt(i, M);
+    P.set(t.x, wy + 1.40 * t.sc, t.z);
+    S.set(t.sc * 1.05, t.sc * 1.05, t.sc * 1.05);
+    M.compose(P, Q, S);
+    triBronzeIM.setMatrixAt(i, M);
+  }
+  triPedIM.instanceMatrix.needsUpdate = true; triPedIM.computeBoundingSphere();
+  triBronzeIM.instanceMatrix.needsUpdate = true; triBronzeIM.computeBoundingSphere();
+  g.add(triPedIM, triBronzeIM);
+
+  // --- C) 5 Carved Marble Offering Tables (Trapezai) w/ Dark-Bronze Phialai & Libation Pitchers ---
+  const trapezaStoneGeos = [];
+  // Low foundation & base slab
+  trapezaStoneGeos.push(new THREE.BoxGeometry(1.56, 0.56, 0.94).translate(0, -0.26, 0));
+  trapezaStoneGeos.push(new THREE.BoxGeometry(1.48, 0.14, 0.86).translate(0, 0.07, 0));
+  // Twin carved slab supports w/ lion-paw plinth blocks & recessed flutes
+  for (const sx of [-0.52, 0.52]) {
+    trapezaStoneGeos.push(new THREE.BoxGeometry(0.22, 0.10, 0.76).translate(sx, 0.19, 0));
+    trapezaStoneGeos.push(new THREE.BoxGeometry(0.16, 0.58, 0.68).translate(sx, 0.53, 0));
+    trapezaStoneGeos.push(new THREE.BoxGeometry(0.22, 0.08, 0.74).translate(sx, 0.86, 0));
+  }
+  // Overhanging moulded Pentelic marble tabletop
+  trapezaStoneGeos.push(new THREE.BoxGeometry(1.54, 0.10, 0.88).translate(0, 0.95, 0));
+  trapezaStoneGeos.push(new THREE.BoxGeometry(1.62, 0.06, 0.94).translate(0, 1.03, 0));
+  const trapezaStoneGeo = mergeSimpleGeos(trapezaStoneGeos);
+
+  // Bronze libation vessels seated atop the tabletop (2 wide shallow phialai + 1 oinochoe jug)
+  const vesselGeos = [];
+  const phiale1 = new THREE.CylinderGeometry(0.16, 0.09, 0.055, 12);
+  phiale1.translate(-0.34, 1.088, 0.06);
+  vesselGeos.push(phiale1);
+  const phiale2 = new THREE.CylinderGeometry(0.13, 0.075, 0.048, 12);
+  phiale2.translate(0.08, 1.084, -0.10);
+  vesselGeos.push(phiale2);
+  const jugBody = new THREE.LatheGeometry(
+    [[0, 0], [0.065, 0], [0.085, 0.09], [0.072, 0.21], [0.036, 0.28], [0.055, 0.34], [0.045, 0.35]].map(([r, y]) => new THREE.Vector2(r, y)),
+    10,
+  );
+  jugBody.translate(0.36, 1.06, 0.04);
+  vesselGeos.push(jugBody);
+  const trapezaVesselGeo = mergeSimpleGeos(vesselGeos);
+
+  const trapezaSpecs = [
+    { x: -105.4, z: -31.8, rot:  1.42, sc: 1.02 }, // Near Promachos west worshippers (Cluster A)
+    { x:  -92.8, z: -24.4, rot:  0.12, sc: 0.98 }, // South side of Athena Promachos plinth
+    { x:  -82.8, z: -36.8, rot: -0.22, sc: 1.04 }, // North-east of Promachos along Sacred Way
+    { x:  -73.2, z: -19.2, rot:  0.28, sc: 0.96 }, // South sanctuary cluster
+    { x:  -57.4, z: -31.2, rot: -0.15, sc: 1.00 }, // Midground Sacred Way altar table
+  ];
+
+  const trapIM = new THREE.InstancedMesh(trapezaStoneGeo, warmPentelic, trapezaSpecs.length);
+  trapIM.name = 'acropolis-ded:offering-tables';
+  trapIM.castShadow = true; trapIM.receiveShadow = true;
+  const trapVesIM = new THREE.InstancedMesh(trapezaVesselGeo, dedBronze, trapezaSpecs.length);
+  trapVesIM.name = 'acropolis-ded:offering-table-vessels';
+  trapVesIM.castShadow = false; trapVesIM.userData.castShadow = false; trapVesIM.receiveShadow = true;
+  for (let i = 0; i < trapezaSpecs.length; i++) {
+    const tr = trapezaSpecs[i];
+    const wy = heightAt(tr.x, tr.z) - 0.08;
+    Q.setFromAxisAngle(Y, tr.rot);
+    P.set(tr.x, wy, tr.z);
+    S.set(tr.sc, tr.sc, tr.sc);
+    M.compose(P, Q, S);
+    trapIM.setMatrixAt(i, M);
+    trapVesIM.setMatrixAt(i, M);
+  }
+  trapIM.instanceMatrix.needsUpdate = true; trapIM.computeBoundingSphere();
+  trapVesIM.instanceMatrix.needsUpdate = true; trapVesIM.computeBoundingSphere();
+  g.add(trapIM, trapVesIM);
+
+  // --- D) 3 Stone-Weathered Sanctuary Herms (tapered poros pillar + arm bosses + bearded head) ---
+  const hermGeos = [];
+  hermGeos.push(new THREE.BoxGeometry(0.76, 0.62, 0.76).translate(0, -0.28, 0));
+  hermGeos.push(new THREE.BoxGeometry(0.68, 0.22, 0.68).translate(0, 0.11, 0));
+  const hShaft = new THREE.CylinderGeometry(0.24, 0.29, 1.38, 4, 1);
+  hShaft.rotateY(Math.PI * 0.25);
+  hShaft.translate(0, 0.22 + 0.69, 0);
+  hermGeos.push(hShaft);
+  // Square sanctuary arm bosses
+  hermGeos.push(new THREE.BoxGeometry(0.62, 0.14, 0.16).translate(0, 1.44, 0));
+  // Sculpted shoulder collar + bearded Archaic/Classical head
+  hermGeos.push(new THREE.CylinderGeometry(0.14, 0.18, 0.10, 10).translate(0, 1.64, 0));
+  const hHead = new THREE.SphereGeometry(0.145, 10, 8);
+  hHead.scale(0.92, 1.18, 0.96);
+  hHead.translate(0, 1.82, 0);
+  hermGeos.push(hHead);
+  // Wedge-shaped Classical beard & hair crown roll
+  const hBeard = new THREE.ConeGeometry(0.085, 0.16, 6);
+  hBeard.rotateX(Math.PI);
+  hBeard.translate(0, 1.69, 0.08);
+  hermGeos.push(hBeard);
+  const weatheredHermGeo = mergeSimpleGeos(hermGeos);
+
+  const hermSpecs = [
+    { x: -101.8, z: -21.2, rot:  0.68, sc: 1.02 }, // Near Lemnia sanctuary entrance
+    { x:  -77.6, z: -28.6, rot:  2.75, sc: 0.98 }, // Sacred Way threshold marker
+    { x:  -48.6, z: -21.6, rot: -0.92, sc: 1.00 }, // Parthenon West approach boundary
+  ];
+
+  const hermIM = new THREE.InstancedMesh(weatheredHermGeo, porosStone, hermSpecs.length);
+  hermIM.name = 'acropolis-ded:sanctuary-herms';
+  hermIM.castShadow = true; hermIM.receiveShadow = true;
+  for (let i = 0; i < hermSpecs.length; i++) {
+    const h = hermSpecs[i];
+    const wy = heightAt(h.x, h.z) - 0.08;
+    Q.setFromAxisAngle(Y, h.rot);
+    P.set(h.x, wy, h.z);
+    S.set(h.sc, h.sc, h.sc);
+    M.compose(P, Q, S);
+    hermIM.setMatrixAt(i, M);
+  }
+  hermIM.instanceMatrix.needsUpdate = true; hermIM.computeBoundingSphere();
+  g.add(hermIM);
+
+  // --- E) 2 Weathered Stepped Dedication Statue Bases w/ Bronze Votive Rings & Offering Plaques ---
+  const baseGeos = [];
+  baseGeos.push(new THREE.BoxGeometry(1.94, 0.80, 1.38).translate(0, -0.38, 0));
+  baseGeos.push(new THREE.BoxGeometry(1.78, 0.24, 1.24).translate(0, 0.12, 0));
+  baseGeos.push(new THREE.BoxGeometry(1.52, 0.68, 1.02).translate(0, 0.58, 0));
+  baseGeos.push(new THREE.BoxGeometry(1.66, 0.14, 1.14).translate(0, 0.99, 0));
+  const dedBaseGeo = mergeSimpleGeos(baseGeos);
+
+  const ringGeos = [];
+  const vRing = new THREE.TorusGeometry(0.24, 0.036, 8, 18);
+  vRing.rotateX(Math.PI * 0.5);
+  vRing.translate(-0.26, 1.09, 0);
+  ringGeos.push(vRing);
+  const vBowl = new THREE.CylinderGeometry(0.19, 0.11, 0.07, 12);
+  vBowl.translate(0.32, 1.095, 0.04);
+  ringGeos.push(vBowl);
+  const dedBaseBronzeGeo = mergeSimpleGeos(ringGeos);
+
+  const baseSpecs = [
+    { x: -85.8, z: -32.2, rot:  0.22, sc: 1.00 }, // East side of Promachos plinth
+    { x: -63.4, z: -40.8, rot:  2.84, sc: 1.04 }, // North terrace near decree stelae
+  ];
+
+  const baseIM = new THREE.InstancedMesh(dedBaseGeo, porosStone, baseSpecs.length);
+  baseIM.name = 'acropolis-ded:stepped-bases';
+  baseIM.castShadow = true; baseIM.receiveShadow = true;
+  const baseBronzeIM = new THREE.InstancedMesh(dedBaseBronzeGeo, dedBronze, baseSpecs.length);
+  baseBronzeIM.name = 'acropolis-ded:stepped-base-offerings';
+  baseBronzeIM.castShadow = false; baseBronzeIM.userData.castShadow = false;
+  for (let i = 0; i < baseSpecs.length; i++) {
+    const b = baseSpecs[i];
+    const wy = heightAt(b.x, b.z) - 0.08;
+    Q.setFromAxisAngle(Y, b.rot);
+    P.set(b.x, wy, b.z);
+    S.set(b.sc, b.sc, b.sc);
+    M.compose(P, Q, S);
+    baseIM.setMatrixAt(i, M);
+    baseBronzeIM.setMatrixAt(i, M);
+  }
+  baseIM.instanceMatrix.needsUpdate = true; baseIM.computeBoundingSphere();
+  baseBronzeIM.instanceMatrix.needsUpdate = true; baseBronzeIM.computeBoundingSphere();
+  g.add(baseIM, baseBronzeIM);
+
   return g;
 }
 
@@ -2498,13 +3068,122 @@ export function buildAcropolisSculptures() {
   root.add(buildArmedAthenaVotive());
   root.add(buildSanctuaryExedraeAndBases());
   root.add(buildTallVotiveColumns());
+  root.add(buildStreetOfTheTripodsChoregicMonuments());
+  root.add(buildAcropolisSummitDedications());
 
-  // Async upgrade all 6 Erechtheion Caryatids to real SMK Royal Cast Collection Caryatid C (KAS838) scan w/ baked BVH AO!
+/**
+ * Round 41 [09 Erechtheion Caryatid Drapery Sharpening]:
+ * Enhances the SMK Royal Cast Collection Caryatid scan with discrete 1-ring mean-curvature
+ * analysis, chiseled vertical peplos fold depth (+4.2mm along ridges/valleys strictly below
+ * the neck so the classical face remains serene), unsharp-masked drapery normals, and deepened
+ * crevice AO + ridge-crest encoding in vertex `color` (R=AO, G=ridgeCrest, B=draperyMask).
+ */
+function sharpenCaryatidSculptureGeometry(srcGeo) {
+  const geo = srcGeo.clone();
+  const posAttr = geo.attributes.position;
+  const nVerts = posAttr.count;
+  if (!geo.attributes.normal) geo.computeVertexNormals();
+  const norAttr = geo.attributes.normal;
+  const colAttr = geo.attributes.color;
+
+  // Build 1-ring vertex adjacency (works on both indexed and non-indexed geometries)
+  const adj = Array.from({ length: nVerts }, () => new Set());
+  const idx = geo.index;
+  const triCount = idx ? Math.floor(idx.count / 3) : Math.floor(nVerts / 3);
+  for (let t = 0; t < triCount; t++) {
+    const a = idx ? idx.getX(t * 3) : t * 3;
+    const b = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+    const c = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+    adj[a].add(b); adj[a].add(c);
+    adj[b].add(a); adj[b].add(c);
+    adj[c].add(a); adj[c].add(b);
+  }
+
+  const px0 = new Float32Array(nVerts), py0 = new Float32Array(nVerts), pz0 = new Float32Array(nVerts);
+  const nx0 = new Float32Array(nVerts), ny0 = new Float32Array(nVerts), nz0 = new Float32Array(nVerts);
+  for (let i = 0; i < nVerts; i++) {
+    px0[i] = posAttr.getX(i); py0[i] = posAttr.getY(i); pz0[i] = posAttr.getZ(i);
+    nx0[i] = norAttr.getX(i); ny0[i] = norAttr.getY(i); nz0[i] = norAttr.getZ(i);
+  }
+
+  const curvArr = new Float32Array(nVerts);
+  const newColors = new Float32Array(nVerts * 3);
+  const newUvs = !geo.attributes.uv ? new Float32Array(nVerts * 2) : null;
+
+  // Pass 1: Compute 1-ring discrete signed curvature strictly on peplos drapery BELOW collarbone (y <= 1.44m)!
+  // Heads, faces, necks & hair (y > 1.46m) have drapeMask = 0.0 so faces stay 100% noble classical marble!
+  for (let i = 0; i < nVerts; i++) {
+    const nb = adj[i];
+    const y = py0[i];
+    const drapeMask = y <= 0.04 ? 0.0 : y <= 1.38 ? 1.0 : y < 1.48 ? (1.48 - y) / 0.10 : 0.0;
+    let curv = 0.0;
+    if (nb.size > 0 && drapeMask > 0.001) {
+      let ax = 0, ay = 0, az = 0;
+      for (const j of nb) { ax += px0[j]; ay += py0[j]; az += pz0[j]; }
+      const inv = 1.0 / nb.size;
+      const dx = px0[i] - ax * inv;
+      const dy = py0[i] - ay * inv;
+      const dz = pz0[i] - az * inv;
+      curv = dx * nx0[i] + dy * ny0[i] + dz * nz0[i];
+    }
+    curvArr[i] = curv;
+    // Gentle sculptural peplos flute deepening (±2.0mm strictly below collarbone)
+    const disp = Math.max(-0.0020, Math.min(0.0020, curv * 0.52)) * drapeMask;
+    posAttr.setXYZ(i, px0[i] + nx0[i] * disp, py0[i] + ny0[i] * disp, pz0[i] + nz0[i] * disp);
+
+    // Raise valley AO floor to 0.42 (and >= 0.62 on head/face so eyes & mouths NEVER darken into hollow skull masks!)
+    const aoOrig = colAttr ? colAttr.getX(i) : 0.78;
+    const valleyDrop = curv < 0 ? Math.min(0.24, -curv * 28.0 * drapeMask) : 0.0;
+    const ridgeLift = curv > 0 ? Math.min(0.14, curv * 24.0 * drapeMask) : 0.0;
+    const aoFloor = drapeMask > 0.05 ? 0.42 : 0.64;
+    const aoSharp = Math.max(aoFloor, Math.min(1.0, aoOrig * (1.0 - valleyDrop) + ridgeLift));
+    const ridgeEncoded = Math.max(0.0, Math.min(1.0, 0.5 + curv * 42.0 * drapeMask));
+    newColors[i * 3 + 0] = aoSharp;
+    newColors[i * 3 + 1] = ridgeEncoded;
+    newColors[i * 3 + 2] = drapeMask;
+
+    if (newUvs) {
+      newUvs[i * 2 + 0] = Math.atan2(px0[i], pz0[i]) / (Math.PI * 2) + 0.5;
+      newUvs[i * 2 + 1] = y * 0.5;
+    }
+  }
+  posAttr.needsUpdate = true;
+  geo.setAttribute('color', new THREE.BufferAttribute(newColors, 3));
+  if (newUvs) geo.setAttribute('uv', new THREE.BufferAttribute(newUvs, 2));
+
+  // Pass 2: Recompute normals + gentle drapery-only unsharp mask (0.55x strictly below collarbone; 0 on faces!)
+  geo.computeVertexNormals();
+  const n1 = new Float32Array(norAttr.array);
+  for (let i = 0; i < nVerts; i++) {
+    const nb = adj[i];
+    if (!nb.size) continue;
+    const y = py0[i];
+    const drapeMask = y <= 0.04 ? 0.0 : y <= 1.38 ? 1.0 : y < 1.48 ? (1.48 - y) / 0.10 : 0.0;
+    if (drapeMask <= 0.001) continue;
+    let anx = 0, any = 0, anz = 0;
+    for (const j of nb) {
+      anx += n1[j * 3]; any += n1[j * 3 + 1]; anz += n1[j * 3 + 2];
+    }
+    const inv = 1.0 / nb.size;
+    const boost = 0.55 * drapeMask;
+    let snx = n1[i * 3] + (n1[i * 3] - anx * inv) * boost;
+    let sny = n1[i * 3 + 1] + (n1[i * 3 + 1] - any * inv) * boost;
+    let snz = n1[i * 3 + 2] + (n1[i * 3 + 2] - anz * inv) * boost;
+    const len = Math.hypot(snx, sny, snz) || 1.0;
+    norAttr.setXYZ(i, snx / len, sny / len, snz / len);
+  }
+  norAttr.needsUpdate = true;
+  geo.computeBoundingSphere();
+  return geo;
+}
+
+  // Async upgrade all 6 Erechtheion Caryatids to real SMK Royal Cast Collection Caryatid C (KAS838) scan w/ chiseled drapery folds!
   loadMuseumScanGeometry('/external_assets/scans/caryatid.glb').then((scanGeo) => {
     if (!scanGeo || !_caryatidMeshes.length) return;
-    const carMat = makeMuseumMarbleMaterial('smk-caryatid-pentelic', 0xdacbb2);
+    const sharpGeo = sharpenCaryatidSculptureGeometry(scanGeo);
+    const carMat = makeMuseumMarbleMaterial('smk-caryatid-pentelic', 0xebd4ae);
     for (const m of _caryatidMeshes) {
-      m.geometry = scanGeo;
+      m.geometry = sharpGeo;
       m.material = carMat;
     }
   });
