@@ -626,20 +626,21 @@ function createWickerMaterial() {
   return mat;
 }
 
-/** Build a sculpted tapered woven wicker basket geometry via LatheGeometry. */
-function buildWickerBasketGeo() {
+/** Build a sculpted tapered woven wicker basket geometry via LatheGeometry (16-seg watertight Greek kalathos!). */
+function buildWickerBasketGeo(radiusScale = 1.0, heightScale = 1.0) {
   const pts = [
     new THREE.Vector2(0.00, 0.00),
-    new THREE.Vector2(0.22, 0.00),
-    new THREE.Vector2(0.27, 0.22),
-    new THREE.Vector2(0.34, 0.48),
-    new THREE.Vector2(0.37, 0.56),
-    new THREE.Vector2(0.33, 0.58),
-    new THREE.Vector2(0.29, 0.50),
-    new THREE.Vector2(0.21, 0.14),
-    new THREE.Vector2(0.00, 0.14),
+    new THREE.Vector2(0.19 * radiusScale, 0.00),
+    new THREE.Vector2(0.24 * radiusScale, 0.20 * heightScale),
+    new THREE.Vector2(0.30 * radiusScale, 0.44 * heightScale),
+    new THREE.Vector2(0.33 * radiusScale, 0.52 * heightScale),
+    new THREE.Vector2(0.31 * radiusScale, 0.56 * heightScale),
+    new THREE.Vector2(0.27 * radiusScale, 0.54 * heightScale),
+    new THREE.Vector2(0.24 * radiusScale, 0.44 * heightScale),
+    new THREE.Vector2(0.18 * radiusScale, 0.14 * heightScale),
+    new THREE.Vector2(0.00, 0.14 * heightScale),
   ];
-  return nonIdx(new THREE.LatheGeometry(pts, 10));
+  return nonIdx(new THREE.LatheGeometry(pts, 16));
 }
 
 /** Build a profiled Attic terracotta amphora seated solidly in a flared ring stand (hypostaton — ZERO hovering pointed toes!). */
@@ -5625,7 +5626,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
     { id: 'donkey_laden', isBird: false, castShadow: true },
     [
       { x: 223.8, z: 53.5, yaw: -2.42, sc: 0.96, tint: 0xffffff },
-      { x: -288.0, z: -384.4, yaw: -0.78, sc: 1.02, tint: 0xffffff },
+      { x: -287.6, z: -384.6, yaw: -0.78, sc: 1.02, tint: 0xffffff, yOff: 0.03 }, // 11 cleanly atop flush limestone path beside cart!
       { x: -301.8, z: -387.8, yaw:  0.92, sc: 1.00, tint: 0xf6efe6 },
       { x: -336.8, z: -432.5, yaw: -2.15, sc: 1.00, tint: 0xffffff },
       { x: -346.5, z: -446.8, yaw:  1.15, sc: 0.98, tint: 0xf4eadf },
@@ -5682,7 +5683,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
     { id: 'dog_standing', isBird: false, castShadow: true },
     [
       { x:  216.9, z:   57.7, yaw:  0.65, sc: 0.96, tint: 0xffffff }, // 01 Tripods verge (strictly clear of terracotta pot!)
-      { x: -292.2, z: -389.0, yaw:  0.65, sc: 1.00, tint: 0xffffff },
+      { x: -293.8, z: -388.6, yaw:  0.85, sc: 1.00, tint: 0xffffff, yOff: 0.02 }, // 11 flat sunlit cobbles cleanly right of gutter!
       { x: -306.5, z: -388.2, yaw: -1.15, sc: 0.98, tint: 0xf2e4d4 },
       { x: -332.8, z: -427.6, yaw: -2.05, sc: 0.98, tint: 0xffffff },
       { x: -363.8, z: -478.2, yaw:  0.85, sc: 0.96, tint: 0xebd8c4 },
@@ -5695,11 +5696,11 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
   spawnAnimalSpecies(
     { id: 'dog_resting', isBird: false, castShadow: false },
     [
-      { x:  215.1, z:   56.3, yaw:  0.85, sc: 0.96, tint: 0xf4e6d6, yOff: 0.03 }, // 01 Tripods flat verge (ZERO slope burial!)
-      { x: -287.4, z: -388.2, yaw: -2.15, sc: 1.00, tint: 0xffffff, yOff: 0.02 },
-      { x: -343.2, z: -436.0, yaw:  1.45, sc: 0.98, tint: 0xebd8c4, yOff: 0.02 },
-      { x: -522.4, z: -132.2, yaw:  0.42, sc: 0.96, tint: 0xffffff, yOff: 0.02 },
-      { x:  142.5, z: -233.2, yaw: -1.65, sc: 0.96, tint: 0xf2e4d4, yOff: 0.02 },
+      { x:  215.55, z:  56.45, yaw:  0.28, sc: 0.96, tint: 0xf4e6d6, yOff: 0.055 }, // 01 Tripods contour-aligned verge (ZERO haunch burial!)
+      { x: -287.2,  z: -388.2, yaw: -2.15, sc: 1.00, tint: 0xffffff, yOff: 0.025 }, // 11 sunny earthen verge beside cart
+      { x: -343.2,  z: -436.0, yaw:  1.45, sc: 0.98, tint: 0xebd8c4, yOff: 0.025 },
+      { x: -522.4,  z: -132.2, yaw:  0.42, sc: 0.96, tint: 0xffffff, yOff: 0.025 },
+      { x:  142.5,  z: -233.2, yaw: -1.65, sc: 0.96, tint: 0xf2e4d4, yOff: 0.025 },
     ],
   );
 
@@ -5759,13 +5760,13 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
     { x:  215.9, z:   57.9, yaw: -1.65, peck: false, tint: 0xf4eadc, sc: 0.98 },
     { x:  216.6, z:   58.4, yaw:  1.95, peck: true,  tint: 0xc29068, sc: 0.92 },
     { x:  216.0, z:   57.1, yaw: -0.55, peck: false, tint: 0xe6c094, sc: 0.95 },
-    { x: -289.8, z: -387.6, yaw:  1.25, peck: true,  tint: 0xe6b688, sc: 0.98 },
-    { x: -290.6, z: -388.2, yaw: -1.45, peck: false, tint: 0xf6eee2, sc: 0.96 },
-    { x: -291.2, z: -387.2, yaw:  2.35, peck: true,  tint: 0xc89268, sc: 0.94 },
+    { x: -286.6, z: -389.6, yaw:  1.25, peck: true,  tint: 0xe6b688, sc: 0.98, yOff: 0.015 }, // 11 open sunny verge beside resting dog & cart (100% off stone path!)
+    { x: -287.2, z: -390.4, yaw: -1.45, peck: false, tint: 0xf6eee2, sc: 0.96, yOff: 0.015 },
+    { x: -285.8, z: -389.0, yaw:  2.35, peck: true,  tint: 0xc89268, sc: 0.94, yOff: 0.015 },
     { x: -304.2, z: -389.6, yaw:  0.65, peck: true,  tint: 0xdca478, sc: 0.96 },
     { x: -305.0, z: -390.2, yaw: -2.15, peck: false, tint: 0xf2e6d6, sc: 0.95 },
-    { x: -331.4, z: -426.2, yaw:  0.95, peck: true,  tint: 0xd8a274, sc: 0.96 },
-    { x: -332.0, z: -426.8, yaw: -1.85, peck: false, tint: 0xf4eadc, sc: 0.94 },
+    { x: -331.4, z: -426.2, yaw:  0.95, peck: true,  tint: 0xd8a274, sc: 0.96, yOff: 0.015 },
+    { x: -332.0, z: -426.8, yaw: -1.85, peck: false, tint: 0xf4eadc, sc: 0.94, yOff: 0.015 },
     { x: -363.6, z: -475.8, yaw:  1.15, peck: true,  tint: 0xe0aa7c, sc: 0.96 },
     { x: -364.2, z: -476.4, yaw: -1.45, peck: false, tint: 0xf6eee0, sc: 0.94 },
     { x: -363.1, z: -476.8, yaw:  2.45, peck: true,  tint: 0xc08c66, sc: 0.92 },
@@ -5779,12 +5780,12 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
 
   // --- 9. Mediterranean Rock Doves / City Pigeons ---
   const pigeonSpots = [
-    { x:  218.5, z:   55.4, yaw:  0.75, peck: true,  tint: 0xffffff, sc: 1.05 },
+    { x:  218.1, z:   56.9, yaw:  0.75, peck: true,  tint: 0xffffff, sc: 1.05 }, // 01 Tripods gravel verge cleanly clear of terracotta pot (218.55, 55.35)!
     { x:  219.0, z:   55.9, yaw: -1.55, peck: false, tint: 0xf0ece6, sc: 1.00 },
     { x:  218.2, z:   56.3, yaw:  2.25, peck: true,  tint: 0xe2e4e8, sc: 1.02 },
-    { x: -293.0, z: -390.2, yaw:  0.95, peck: true,  tint: 0xffffff, sc: 1.08 },
-    { x: -292.4, z: -390.8, yaw: -1.25, peck: false, tint: 0xf2eee8, sc: 1.04 },
-    { x: -293.6, z: -389.5, yaw:  2.45, peck: true,  tint: 0xe6e8ec, sc: 1.02 },
+    { x: -294.0, z: -389.6, yaw:  0.95, peck: true,  tint: 0xffffff, sc: 1.08, yOff: 0.015 }, // 11 flat cobbles right of gutter (ZERO curb-seam clip!)
+    { x: -294.6, z: -390.1, yaw: -1.25, peck: false, tint: 0xf2eee8, sc: 1.04, yOff: 0.015 },
+    { x: -293.8, z: -390.4, yaw:  2.45, peck: true,  tint: 0xe6e8ec, sc: 1.02, yOff: 0.015 },
     { x: -334.5, z: -428.5, yaw: -0.65, peck: true,  tint: 0xffffff, sc: 1.06 },
     { x: -335.2, z: -429.0, yaw:  1.85, peck: false, tint: 0xeeeae4, sc: 1.04 },
     { x: -365.4, z: -483.8, yaw:  0.55, peck: true,  tint: 0xffffff, sc: 1.05 },
@@ -5805,12 +5806,12 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
   spawnAnimalSpecies(
     { id: 'cat_resting', isBird: false, castShadow: false },
     [
-      { x:  223.4, z:   59.6, yaw: -1.85, sc: 1.04, tint: 0xffffff, yOff: 0.015 },
-      { x: -293.6, z: -391.4, yaw:  0.85, sc: 1.06, tint: 0xffffff, yOff: 0.015 },
-      { x: -333.2, z: -425.2, yaw: -2.25, sc: 1.04, tint: 0xead8c4, yOff: 0.015 },
-      { x: -517.4, z: -129.6, yaw:  1.15, sc: 1.05, tint: 0xffffff, yOff: 0.015 },
-      { x:  149.8, z: -225.8, yaw: -0.95, sc: 1.05, tint: 0xf4e4d0, yOff: 0.015 },
-      { x: -700.4, z: -794.4, yaw:  0.55, sc: 1.04, tint: 0xffffff, yOff: 0.015 },
+      { x:  223.4, z:   59.6, yaw: -1.85, sc: 1.04, tint: 0xffffff, yOff: 0.02 },
+      { x: -294.2, z: -391.4, yaw:  0.95, sc: 1.06, tint: 0xffffff, yOff: 0.025 }, // 11 flat sunlit cobbles right of gutter (ZERO gutter clip!)
+      { x: -331.8, z: -426.0, yaw: -2.25, sc: 1.04, tint: 0xead8c4, yOff: 0.025 }, // 08 open cobbles east of path curb (ZERO curb clip!)
+      { x: -517.4, z: -129.6, yaw:  1.15, sc: 1.05, tint: 0xffffff, yOff: 0.02 },
+      { x:  149.8, z: -225.8, yaw: -0.95, sc: 1.05, tint: 0xf4e4d0, yOff: 0.02 },
+      { x: -700.4, z: -794.4, yaw:  0.55, sc: 1.04, tint: 0xffffff, yOff: 0.02 },
     ],
   );
 
@@ -7272,9 +7273,32 @@ export function buildAthensLivingProps() {
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/folding_wooden_stool.glb', 'polyhaven-diphros-stools', propPools.chairs, { castShadow: false, roughness: 0.85 });
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wooden_crate_01.glb', 'polyhaven-wooden-crates-all', [...propPools.cheeseBoxes, ...propPools.woodenCrate1, ...propPools.woodenCrate2], { castShadow: false, roughness: 0.86 });
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wine_barrel_01.glb', 'polyhaven-oak-wine-barrels', [...propPools.barrels, ...propPools.barrels2], { castShadow: false, roughness: 0.84 });
+  // Round 49: Solid watertight 16-seg Classical Greek woven wicker baskets (replaces openwork rib-cage GLB ghost baskets citywide!)
   const sharedWickerMat = createWickerMaterial();
-  spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wicker_basket_01.glb', 'polyhaven-wicker-baskets-01', propPools.wickerBasket1, { castShadow: false, overrideMaterial: sharedWickerMat });
-  spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wicker_basket_02.glb', 'polyhaven-wicker-baskets-02', propPools.wickerBasket2, { castShadow: false, overrideMaterial: sharedWickerMat });
+  const spawnSolidBaskets = (name, instances, rScale, hScale) => {
+    if (!instances || !instances.length) return;
+    const geo = buildWickerBasketGeo(rScale, hScale);
+    const im = new THREE.InstancedMesh(geo, sharedWickerMat, instances.length);
+    im.name = name;
+    im.castShadow = false;
+    im.userData.castShadow = false;
+    im.receiveShadow = true;
+    const bd = new THREE.Object3D();
+    for (let i = 0; i < instances.length; i++) {
+      const it = instances[i];
+      bd.position.set(it.x, it.y, it.z);
+      bd.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0);
+      bd.scale.set(it.sx ?? it.sc ?? 1, it.sy ?? it.sc ?? 1, it.sz ?? it.sc ?? 1);
+      bd.updateMatrix();
+      im.setMatrixAt(i, bd.matrix);
+    }
+    im.instanceMatrix.needsUpdate = true;
+    im.computeBoundingSphere();
+    im.frustumCulled = true;
+    root.add(im);
+  };
+  spawnSolidBaskets('athens-wicker-baskets-tall', propPools.wickerBasket1, 0.88, 0.92);
+  spawnSolidBaskets('athens-wicker-baskets-wide', propPools.wickerBasket2, 1.06, 0.56);
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wooden_bucket_01.glb', 'polyhaven-wooden-buckets-01', propPools.woodenBucket1, { castShadow: false, roughness: 0.84 });
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wooden_stool_01.glb', 'polyhaven-wooden-stools-01', propPools.woodenStool1, { castShadow: false, roughness: 0.84 });
 

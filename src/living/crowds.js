@@ -935,10 +935,17 @@ export function createHeroCitizenMaterial({
     0.72,
   ).mul(hairStrand.mul(0.50).add(0.45));
   const skinCol = mix(skinColRaw, hairBaseCol.mul(1.22), skinEdgeStubble);
+  // Round 49: Crisp dark tanned leather Greek sandal sole & ankle-strap grounding on standing feet (kills bare-ankle stone-blend in crop_04!)
+  const sandalSole = spec.seated ? float(0.0) : float(1.0).sub(smoothstep(0.016, 0.032, lp.y)).mul(wSkin);
+  const sandalStrap = spec.seated
+    ? float(0.0)
+    : smoothstep(0.044, 0.052, lp.y).mul(float(1.0).sub(smoothstep(0.062, 0.072, lp.y))).mul(wSkin);
+  const leatherSandalCol = vec3(0.14, 0.085, 0.052);
+  const finalSkinCol = mix(skinCol, leatherSandalCol, clamp(sandalSole.mul(0.92).add(sandalStrap.mul(0.75)), 0.0, 1.0));
 
   let baseCol = clothCol.mul(wGarment)
     .add(propCol.mul(wProp))
-    .add(skinCol.mul(wSkin))
+    .add(finalSkinCol.mul(wSkin))
     .add(hairCol.mul(wHair));
 
   // Deep 24-ray BVH crevice AO + sculpted fold highlight (clamped >= 0.55 on skin; lifted floor on hair so curls stay readable!)
@@ -1273,9 +1280,9 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
     return bestY;
   };
 
-  // Sample center + 8 ankle/hem perimeter offsets (r=0.22m) so NEITHER foot ever clips a sloped stone, stair, or raised Sacred Way curb!
+  // Sample center + 8 ankle/hem perimeter offsets (r=0.22m) with 10cm cache grid & damped uphill lift (ZERO sloped-road hover!)
   const walkableHeightAt = (x, z) => {
-    const key = `${Math.round(x * 4)},${Math.round(z * 4)}`;
+    const key = `${Math.round(x * 10)},${Math.round(z * 10)}`;
     const cached = cache.get(key);
     if (cached !== undefined) return cached;
 
@@ -1283,17 +1290,17 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
     const yC = sampleSinglePoint(x, z, hDEM);
     let yFootMax = yC;
     const offsets = [
-      [0.22, 0], [-0.22, 0], [0, 0.22], [0, -0.22],
-      [0.16, 0.16], [-0.16, 0.16], [0.16, -0.16], [-0.16, -0.16],
+      [0.20, 0], [-0.20, 0], [0, 0.20], [0, -0.20],
+      [0.14, 0.14], [-0.14, 0.14], [0.14, -0.14], [-0.14, -0.14],
     ];
     for (let i = 0; i < offsets.length; i++) {
       const ox = x + offsets[i][0], oz = z + offsets[i][1];
       const hy = sampleSinglePoint(ox, oz, heightAt(ox, oz));
-      // Strictly cap neighbor lift to <= 4.5cm so standing near a raised curb/step NEVER levitates feet!
-      if (hy > yFootMax && hy - yC < 0.045) yFootMax = hy;
+      if (hy > yFootMax && hy - yC < 0.040) yFootMax = hy;
     }
-    // Stand 100% flush on the exact paving/stone beneath soles (ZERO floating on Tripods cobbles!)
-    const finalY = Math.max(yC, yFootMax) + 0.002;
+    // Damped uphill compensation (<= +1.4cm) keeps sandals planted on sloped cobbles with ZERO downhill hover gap!
+    const uphillLift = Math.min(0.014, Math.max(0.0, yFootMax - yC) * 0.35);
+    const finalY = yC + uphillLift;
     cache.set(key, finalY);
     return finalY;
   };
@@ -1787,12 +1794,16 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     for (let i = nUpper - 2; i >= 0; i--) {
       if (uEnv[i] < uEnv[i + 1] + 0.14) uEnv[i] = uEnv[i + 1] + 0.14;
     }
-    // 8 ascending Panathenaic pilgrims climbing the left, center & right grooved marble stairs of Shot 14 (crop_11)!
+    // 12 ascending Panathenaic pilgrims spread cleanly across the lower, middle & upper marble stairs of Shot 14 (crop_11)!
     const rampPilgrims = [
+      { step: 27, lx:  3.6, arch: 0, prop: 'staff',   stride: 0.72 },
+      { step: 26, lx: -2.8, arch: 8, prop: 'basket',  stride: 0.72 },
       { step: 24, lx: -4.8, arch: 3, prop: 'amphora', stride: 0.72 },
       { step: 23, lx: -3.6, arch: 0, prop: 'staff',   stride: 0.72 },
+      { step: 21, lx:  2.2, arch: 6, prop: null,      stride: 0.70 },
       { step: 19, lx:  4.4, arch: 8, prop: 'basket',  stride: 0.72 },
       { step: 18, lx:  5.5, arch: 1, prop: 'scroll',  stride: 0.70 },
+      { step: 16, lx:  5.0, arch: 3, prop: 'amphora', stride: 0.72 },
       { step: 14, lx: -5.4, arch: 9, prop: 'amphora', stride: 0.74 },
       { step: 13, lx: -4.2, arch: 6, prop: null,      stride: 0.70 },
       { step:  9, lx:  4.2, arch: 2, prop: 'staff',   stride: 0.72 },
@@ -3193,7 +3204,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         let y;
         if (a.fixedY !== undefined) {
           y = a.fixedY;
-        } else if (a._cachedY !== undefined && Math.abs(x - a._cachedX) < 0.25 && Math.abs(z - a._cachedZ) < 0.25) {
+        } else if (a._cachedY !== undefined && Math.abs(x - a._cachedX) < 0.10 && Math.abs(z - a._cachedZ) < 0.10) {
           y = a._cachedY;
         } else {
           y = walkableHeightAt(x, z);
@@ -3440,8 +3451,8 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     // Hero archetype indices: 0=sophocles, 1=demosthenes(scroll), 2=philosopher(scroll), 3=woman_chiton, 4=woman_hebe(bronze), 5=elder_staff(wood), 6=woman_veil
     const heroPlacements = [
       // --- 01 Street of the Tripods foreground heroes (7 figures, 4–15m from camera [219.5, 65.5]) ---
-      // Right-center foreground walker on open sunlit cobbles — strictly >= 1.5m clear of handbarrow (222,58) & pull-shafts!
-      { zone: 'tripods', hi: 1, x: 221.35, z: 60.55, yaw: -2.18, sc: 1.02, stride: 0.62, ph: 0.45, chiton: 0xc8bba4, him: 0x733a32, skin: 0xc28f6a, hair: 0x1b1410 },
+      // Right-center foreground walker on open sunlit cobbles — strictly >= 1.5m clear of handbarrow (222,58) & planted flush on cobbles (ZERO float!)
+      { zone: 'tripods', hi: 1, x: 221.15, z: 60.55, yOff: -0.042, yaw: -2.18, sc: 1.02, stride: 0.62, ph: 0.45, chiton: 0xc8bba4, him: 0x733a32, skin: 0xc28f6a, hair: 0x1b1410 },
       // Handbarrow merchant & shopper conversing (strictly >= 1.2m clear of cart & each other!)
       { zone: 'tripods', hi: 4, x: 221.40, z: 55.55, yaw:  0.72, sc: 1.00, stride: 0.0,  ph: 1.25, chiton: 0xcfbda2, him: 0x9c7640, skin: 0xd0a27e, hair: 0x221812 },
       { zone: 'tripods', hi: 2, x: 223.75, z: 56.10, yaw: -2.05, sc: 1.01, stride: 0.0,  ph: 2.40, chiton: 0xbdaea0, him: 0x3b4d5d, skin: 0xb7825e, hair: 0x4c453e },
@@ -3578,7 +3589,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
 
       for (let k = 0; k < count; k++) {
         const hp = list[k];
-        const wy = hp.fixedY !== undefined ? hp.fixedY : walkableHeightAt(hp.x, hp.z);
+        const wy = (hp.fixedY !== undefined ? hp.fixedY : walkableHeightAt(hp.x, hp.z)) + (hp.yOff || 0);
         hDummy.position.set(hp.x, wy, hp.z);
         hDummy.rotation.set(0, hp.yaw, 0);
         hDummy.scale.setScalar(hp.sc || 1.0);

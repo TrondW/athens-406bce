@@ -828,8 +828,8 @@ function buildOikiaArchetype({
   // Street facade (+Z): recessed timber street door + stone lintel + threshold + shuttered windows
   addRecessedDoor(socles, wood, recesses, -W * 0.20, 0.72, L * 0.5, 1, 1.52, 2.38);
   if (shopAwning) {
-    // Open artisan workshop counter opening on right of street facade
-    addRecessedDoor(socles, wood, recesses, W * 0.20, 0.72, L * 0.5, 1, 2.15, 2.25);
+    // Refined Classical streetfront artisan shop window with carved limestone sill & wooden shutters (no clunky flat brown panel!)
+    addShutteredWindow(socles, wood, recesses, W * 0.22, 2.48, L * 0.5, 1, 1.28, 1.12, true);
   } else {
     addShutteredWindow(socles, wood, recesses, W * 0.22, 2.52, L * 0.5, 1, 0.96, 1.02, true);
   }
@@ -868,19 +868,16 @@ function buildOikiaArchetype({
   addSideWindow(socles, wood, recesses, W * 0.5, 2.52, frontZ, 1, 0.90, 0.98);
   addSideWindow(socles, wood, recesses, -W * 0.5, 2.52, frontZ, -1, 0.90, 0.98);
 
-  // Street-front artisan workshop draped linen awning (+Z) with deep-rooted hillside timber posts
+  // Street-front artisan workshop pitched terracotta tiled awning & carved stone counter (+Z — ZERO floating pink strips or clunky brown wall boxes!)
   if (shopAwning) {
-    const awW = W * 0.68;
-    const awD = 2.35;
-    const awX = W * 0.14;
-    const awZ = L * 0.5 + awD * 0.5;
-    cloths.push(drapedClothGeo(awW, awD, 0.14, awX, 3.08, awZ, 0, 0.42));
-    // Timber support poles rooted -1.1m below floor so poles NEVER float on sloped streets + cross-beam
-    wood.push(boxGeo(0.14, 4.10, 0.14, awX - awW * 0.46, 1.28, L * 0.5 + awD - 0.08));
-    wood.push(boxGeo(0.14, 4.10, 0.14, awX + awW * 0.46, 1.28, L * 0.5 + awD - 0.08));
-    wood.push(boxGeo(awW + 0.2, 0.12, 0.12, awX, 2.86, L * 0.5 + awD - 0.08));
-    // Timber workshop bench beneath awning (deep-skirted base)
-    wood.push(boxGeo(awW * 0.72, 1.15, 0.85, awX, 0.87, L * 0.5 + 0.72));
+    const awW = Math.min(W * 0.56, 4.2);
+    const awX = W * 0.18;
+    addTerracottaAwning(roofs, wood, { w: awW, d: 1.38, x: awX, y: 3.32, z: L * 0.5, dirZ: 1 });
+    // Carved limestone shop counter plinth & slender timber shelf with clustered terracotta amphorae
+    socles.push(boxGeo(awW * 0.62, 0.88, 0.68, awX, 0.96, L * 0.5 + 0.42));
+    wood.push(boxGeo(awW * 0.68, 0.09, 0.76, awX, 1.44, L * 0.5 + 0.42));
+    addClayVessel(roofs, awX - awW * 0.38, 0.64, L * 0.5 + 0.52, 0.92);
+    addClayVessel(roofs, awX + awW * 0.38, 0.64, L * 0.5 + 0.48, 0.86);
   }
 
   // Aristocratic courtyard peristyle colonnade (fluted-look stone columns with capitals + architrave)
@@ -1377,56 +1374,80 @@ function createPaintedTimberMaterial() {
 }
 
 /**
- * Build sculpted Classical Attic pediment-capped Kerameikos grave stele geometry (naiskos type)
- * with stepped plinth, recessed carved figurative relief tablet, rosette medallions, flanking
- * molded anta pilasters, dentil architrave, triangular pediment & sculpted palmette acroteria.
+ * Build museum-grade sculpted Classical Attic pediment-capped Kerameikos grave stele (naiskos type)
+ * returning `{ marble, recess }` so the carved high-relief `dexiosis` figures, klismos chair, rosettes &
+ * pediment tympanum pop crisply against a deeply recessed shadow-patinated marble niche backing!
  */
 function buildPedimentSteleGeo() {
   const parts = [];
+  const recessParts = [];
   // 2-stepped Pentelic marble base plinth with chamfered base molding
-  parts.push(boxGeo(1.42, 0.24, 0.68, 0, 0.12, 0));
-  parts.push(boxGeo(1.22, 0.22, 0.56, 0, 0.35, 0));
-  parts.push(boxGeo(1.06, 0.10, 0.44, 0, 0.50, 0));
-  // Recessed central relief shaft + carved stele relief frame on BOTH +Z and -Z faces (zero blank box backs in crop_06!)
-  parts.push(boxGeo(0.94, 1.72, 0.22, 0, 1.38, 0));
+  parts.push(boxGeo(1.44, 0.24, 0.70, 0, 0.12, 0));
+  parts.push(boxGeo(1.24, 0.22, 0.58, 0, 0.35, 0));
+  parts.push(boxGeo(1.08, 0.12, 0.46, 0, 0.51, 0));
+  // Recessed central core shaft
+  parts.push(boxGeo(0.92, 1.72, 0.18, 0, 1.38, 0));
   for (const fz of [-1, 1]) {
-    // High-relief Classical dexiosis figures (seated deceased + standing kin clasping hands!)
-    parts.push(boxGeo(0.26, 0.74, 0.08, -0.18 * fz, 1.24, fz * 0.13));
-    parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.11, 8, 6).scale(0.9, 1.15, 0.58).translate(-0.18 * fz, 1.70, fz * 0.13)));
-    parts.push(boxGeo(0.24, 0.92, 0.08, 0.19 * fz, 1.34, fz * 0.13));
-    parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.10, 8, 6).scale(0.9, 1.15, 0.58).translate(0.19 * fz, 1.88, fz * 0.13)));
-    // Carved clasped arms & chair relief ledge
-    parts.push(boxGeo(0.28, 0.08, 0.08, 0, 1.44, fz * 0.15));
-    parts.push(boxGeo(0.32, 0.24, 0.09, -0.22 * fz, 0.92, fz * 0.13));
-    // Twin carved Classical rosette medallions on the upper frieze band
+    // Deep shadowed recessed niche panel behind the carved high-relief dexiosis figures (gives museum contrast in crop_06!)
+    recessParts.push(faceQuadZ(0, 1.38, fz * 0.105, 0.76, 1.56, fz));
+    // Sculpted high-relief Classical dexiosis scene (seated deceased on klismos chair clasping hands with standing kin!)
+    // Seated figure (torso, draped himation skirt, head, klismos chair seat & legs)
+    parts.push(boxGeo(0.28, 0.44, 0.11, -0.20 * fz, 1.36, fz * 0.145));
+    parts.push(boxGeo(0.32, 0.42, 0.12, -0.17 * fz, 0.96, fz * 0.15));
+    parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.115, 9, 7).scale(0.88, 1.18, 0.65).translate(-0.20 * fz, 1.72, fz * 0.155)));
+    parts.push(boxGeo(0.34, 0.10, 0.12, -0.22 * fz, 1.12, fz * 0.14)); // klismos chair seat
+    // Standing attendant/kin (tall draped chiton pillar, shoulder fold, tilted head, reaching clasped arm)
+    parts.push(boxGeo(0.24, 0.96, 0.11, 0.19 * fz, 1.30, fz * 0.145));
+    parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.11, 9, 7).scale(0.88, 1.18, 0.65).translate(0.19 * fz, 1.90, fz * 0.155)));
+    // Carved clasped forearms bridging the two figures across the dark recessed niche
+    parts.push(boxGeo(0.32, 0.085, 0.10, 0.0, 1.44, fz * 0.165));
+    // Twin carved Classical rosette medallions framed by dark shadow collars on the upper frieze band
     for (const rx of [-0.26, 0.26]) {
-      parts.push(ensureNonIndexed(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 10).rotateX(Math.PI * 0.5).translate(rx, 2.34, fz * 0.23)));
+      recessParts.push(ensureNonIndexed(new THREE.CylinderGeometry(0.098, 0.098, 0.03, 10).rotateX(Math.PI * 0.5).translate(rx, 2.34, fz * 0.225)));
+      parts.push(ensureNonIndexed(new THREE.CylinderGeometry(0.078, 0.078, 0.06, 10).rotateX(Math.PI * 0.5).translate(rx, 2.34, fz * 0.245)));
     }
+    // Recessed dark shadow strip under projecting geison cornice & pediment tympanum shadow reveal
+    recessParts.push(faceQuadZ(0, 2.24, fz * 0.225, 0.92, 0.06, fz));
+    recessParts.push(triGeo(
+      fz > 0 ? [-0.52, 2.55, 0.235] : [0.52, 2.55, -0.235],
+      fz > 0 ? [0.52, 2.55, 0.235] : [-0.52, 2.55, -0.235],
+      [0, 2.86, fz * 0.235],
+      [0, 0], [1, 0], [0.5, 1],
+    ));
   }
-  // Flanking molded naiskos anta pilasters framing both front & back relief bays
+  // Bold flanking molded naiskos anta pilasters framing both front & back relief bays
   for (const sx of [-1, 1]) {
-    parts.push(boxGeo(0.18, 1.74, 0.38, sx * 0.46, 1.38, 0));
-    parts.push(boxGeo(0.24, 0.11, 0.44, sx * 0.46, 2.22, 0));
+    parts.push(boxGeo(0.20, 1.74, 0.42, sx * 0.47, 1.38, 0));
+    parts.push(boxGeo(0.26, 0.12, 0.48, sx * 0.47, 2.22, 0));
   }
-  parts.push(boxGeo(1.22, 0.16, 0.44, 0, 2.34, 0));
-  parts.push(boxGeo(1.36, 0.11, 0.50, 0, 2.46, 0));
+  parts.push(boxGeo(1.24, 0.18, 0.46, 0, 2.34, 0));
+  parts.push(boxGeo(1.38, 0.12, 0.52, 0, 2.47, 0));
 
-  // Triangular pediment cap with projecting raking geison slopes & sculpted palmette acroteria
-  const pw = 0.66, ph = 0.44, pd = 0.23, py = 2.52;
+  // Triangular pediment cap with bold projecting raking geison slopes & sculpted fan-palmette akroteria
+  const pw = 0.68, ph = 0.45, pd = 0.23, py = 2.53;
   parts.push(triGeo([-pw, py, pd], [pw, py, pd], [0, py + ph, pd], [0, 0], [1, 0], [0.5, 1]));
   parts.push(triGeo([pw, py, -pd], [-pw, py, -pd], [0, py + ph, -pd], [0, 0], [1, 0], [0.5, 1]));
-  parts.push(quadGeo([-pw, py, -pd], [-pw, py, pd], [0, py + ph, pd], [0, py + ph, -pd], [0, 0], [1, 0], [1, 1], [0, 1]));
-  parts.push(quadGeo([pw, py, pd], [pw, py, -pd], [0, py + ph, -pd], [0, py + ph, pd], [0, 0], [1, 0], [1, 1], [0, 1]));
-  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.13, 8, 6).scale(0.85, 1.45, 0.45).translate(0, py + ph + 0.14, 0)));
-  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.09, 7, 5).scale(0.85, 1.35, 0.45).translate(-pw + 0.06, py + 0.10, 0)));
-  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.09, 7, 5).scale(0.85, 1.35, 0.45).translate(pw - 0.06, py + 0.10, 0)));
+  parts.push(quadGeo([-pw, py, -pd - 0.03], [-pw, py, pd + 0.03], [0, py + ph, pd + 0.03], [0, py + ph, -pd - 0.03], [0, 0], [1, 0], [1, 1], [0, 1]));
+  parts.push(quadGeo([pw, py, pd + 0.03], [pw, py, -pd - 0.03], [0, py + ph, -pd - 0.03], [0, py + ph, pd + 0.03], [0, 0], [1, 0], [1, 1], [0, 1]));
+  // Sculpted palmette fan apex & corner akroteria
+  for (const ang of [-0.36, 0, 0.36]) {
+    const pet = ensureNonIndexed(new THREE.SphereGeometry(0.085, 7, 5).scale(0.65, 1.75, 0.42));
+    pet.rotateZ(ang);
+    pet.translate(Math.sin(-ang) * 0.10, py + ph + 0.15, 0);
+    parts.push(pet);
+  }
+  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.095, 7, 5).scale(0.85, 1.45, 0.45).translate(-pw + 0.05, py + 0.11, 0)));
+  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.095, 7, 5).scale(0.85, 1.45, 0.45).translate(pw - 0.05, py + 0.11, 0)));
 
-  return mergeGeometries(parts, false);
+  return {
+    marble: mergeGeometries(parts, false),
+    recess: mergeGeometries(recessParts, false),
+  };
 }
 
-/** Build a 3D fluted sculpted vessel body with real concave vertical fluting along the belly (kills smooth bowling-pin urns!). */
-function buildFlutedVesselBodyGeo(profile, nFlutes = 16, fluteStartRow = 6, fluteEndRow = 12, fluteAmp = 0.022) {
-  const segs = nFlutes * 2;
+/** Build a 3D fluted sculpted vessel body with crisp Doric-style concave channels & raised arris ridges! */
+function buildFlutedVesselBodyGeo(profile, nFlutes = 18, fluteStartRow = 6, fluteEndRow = 12, fluteAmp = 0.040) {
+  const segs = nFlutes * 3;
   const pos = [];
   const uvs = [];
   const idx = [];
@@ -1435,7 +1456,9 @@ function buildFlutedVesselBodyGeo(profile, nFlutes = 16, fluteStartRow = 6, flut
     const fAmp = (j >= fluteStartRow && j <= fluteEndRow) ? fluteAmp : 0.0;
     for (let i = 0; i <= segs; i++) {
       const ang = (i / segs) * Math.PI * 2 + Math.PI;
-      const flute = Math.cos(ang * nFlutes) * fAmp;
+      // Sharp concave channel with crisp raised arris ridge (`1 - 2*|sin|` cusp profile catches strong raking shadows!)
+      const wave = Math.abs(Math.sin(ang * nFlutes * 0.5));
+      const flute = (1.0 - wave * 2.0) * fAmp;
       const r = Math.max(0, r0 + flute);
       pos.push(Math.cos(ang) * r, y0, Math.sin(ang) * r);
       uvs.push(i / segs, j / (profile.length - 1));
@@ -1460,7 +1483,7 @@ function buildFlutedVesselBodyGeo(profile, nFlutes = 16, fluteStartRow = 6, flut
   return g.toNonIndexed();
 }
 
-/** Build a carved fluted Pentelic marble funerary lekythos with 16 vertical flutes, curved strap handle & shoulder collar. */
+/** Build a museum-grade deeply fluted Pentelic marble funerary lekythos returning `{ marble, trim }` w/ terracotta/ochre funerary fillet bands! */
 function buildMarbleLekythosGeo() {
   const profile = [
     [0.00, 0.00], [0.32, 0.00], [0.32, 0.09], [0.27, 0.15],
@@ -1470,18 +1493,25 @@ function buildMarbleLekythosGeo() {
     [0.14, 1.91], [0.23, 2.01], [0.20, 2.07], [0.11, 2.04], [0.00, 1.94],
   ];
   const parts = [
-    buildFlutedVesselBodyGeo(profile, 16, 7, 11, 0.034),
-    // Molded stepped square Pentelic plinth grounding the lekythos cleanly onto its peribolos slab
+    buildFlutedVesselBodyGeo(profile, 18, 7, 11, 0.042),
     boxGeo(0.76, 0.14, 0.76, 0, 0.07, 0),
-    // Carved raised belly & shoulder frieze fillet rings
-    ensureNonIndexed(new THREE.TorusGeometry(0.352, 0.024, 7, 20).rotateX(Math.PI * 0.5).translate(0, 1.30, 0)),
-    ensureNonIndexed(new THREE.TorusGeometry(0.332, 0.020, 7, 20).rotateX(Math.PI * 0.5).translate(0, 0.78, 0)),
     // Sculpted single Classical S-curved marble strap handle linking neck to shoulder!
     beamBetween([0.11, 1.84, 0], [0.28, 1.82, 0], 0.06, 0.07),
     beamBetween([0.28, 1.82, 0], [0.35, 1.58, 0], 0.06, 0.07),
     beamBetween([0.35, 1.58, 0], [0.30, 1.35, 0], 0.06, 0.07),
   ];
-  return mergeGeometries(parts, false);
+  // Weathered terracotta-ochre funerary meander/fillet relief rings & neck groove collar!
+  const trimParts = [
+    ensureNonIndexed(new THREE.TorusGeometry(0.352, 0.026, 7, 22).rotateX(Math.PI * 0.5).translate(0, 1.31, 0)),
+    ensureNonIndexed(new THREE.TorusGeometry(0.340, 0.022, 7, 22).rotateX(Math.PI * 0.5).translate(0, 1.22, 0)),
+    ensureNonIndexed(new THREE.TorusGeometry(0.328, 0.022, 7, 22).rotateX(Math.PI * 0.5).translate(0, 0.78, 0)),
+    ensureNonIndexed(new THREE.TorusGeometry(0.135, 0.018, 6, 16).rotateX(Math.PI * 0.5).translate(0, 1.55, 0)),
+    ensureNonIndexed(new THREE.TorusGeometry(0.285, 0.018, 6, 18).rotateX(Math.PI * 0.5).translate(0, 0.14, 0)),
+  ];
+  return {
+    marble: mergeGeometries(parts, false),
+    trim: mergeGeometries(trimParts, false),
+  };
 }
 
 /** Build a carved fluted marble funerary loutrophoros (tall slender twin-handled Classical Attic grave amphora). */
@@ -1590,10 +1620,13 @@ function buildKerameikosTombs() {
     boxGeo(5.8, 1.35, 3.85, 0, 0.92, 0),
     boxGeo(6.18, 0.24, 4.22, 0, 1.66, 0),
   ], false);
-  const steleGeo = buildPedimentSteleGeo();
+  const stelePack = buildPedimentSteleGeo();
   const naiskosGeo = buildMarbleNaiskosGeo();
-  const lekythosGeo = buildMarbleLekythosGeo();
+  const lekythosPack = buildMarbleLekythosGeo();
   const loutroGeo = buildMarbleLoutrophorosGeo();
+  // Reuse shared marbleMaterial uniform pipeline (0 extra WGSL shader compiles!)
+  const nicheShadowMat = marbleMaterial({ variant: 'pentelic', tint: 0x5c4f3d, roughness: 0.95 });
+  const filletOchreMat = marbleMaterial({ variant: 'terracotta', tint: 0xa26c48, roughness: 0.86 });
 
   const naiskosSpots = spots.filter((s) => s.isNaiskos);
   const steleSpots = spots.filter((s) => !s.isNaiskos);
@@ -1601,15 +1634,19 @@ function buildKerameikosTombs() {
   const loutroSpots = spots.filter((s) => s.hasLoutrophoros);
 
   const peribIM = new THREE.InstancedMesh(peribolosGeo, poros, spots.length);
-  const steleIM = new THREE.InstancedMesh(steleGeo, marble, Math.max(1, steleSpots.length));
+  const steleIM = new THREE.InstancedMesh(stelePack.marble, marble, Math.max(1, steleSpots.length));
+  const steleRecessIM = new THREE.InstancedMesh(stelePack.recess, nicheShadowMat, Math.max(1, steleSpots.length));
   const naiskosIM = new THREE.InstancedMesh(naiskosGeo, marble, Math.max(1, naiskosSpots.length));
-  const lekythosIM = new THREE.InstancedMesh(lekythosGeo, marble, Math.max(1, lekythosSpots.length));
+  const lekythosIM = new THREE.InstancedMesh(lekythosPack.marble, marble, Math.max(1, lekythosSpots.length));
+  const lekythosTrimIM = new THREE.InstancedMesh(lekythosPack.trim, filletOchreMat, Math.max(1, lekythosSpots.length));
   const loutroIM = new THREE.InstancedMesh(loutroGeo, marble, Math.max(1, loutroSpots.length));
 
   peribIM.castShadow = false; peribIM.userData.castShadow = false; peribIM.receiveShadow = true;
   steleIM.castShadow = true; steleIM.receiveShadow = true;
+  steleRecessIM.castShadow = false; steleRecessIM.userData.castShadow = false; steleRecessIM.receiveShadow = true;
   naiskosIM.castShadow = true; naiskosIM.receiveShadow = true;
-  lekythosIM.castShadow = false; lekythosIM.userData.castShadow = false;
+  lekythosIM.castShadow = false; lekythosIM.userData.castShadow = false; lekythosIM.receiveShadow = true;
+  lekythosTrimIM.castShadow = false; lekythosTrimIM.userData.castShadow = false; lekythosTrimIM.receiveShadow = true;
   loutroIM.castShadow = false; loutroIM.userData.castShadow = false;
 
   const dummy = new THREE.Object3D();
@@ -1639,7 +1676,9 @@ function buildKerameikosTombs() {
       dummy.rotation.set(0, s.rotY, 0);
       dummy.scale.set(sc, sc, sc);
       dummy.updateMatrix();
-      steleIM.setMatrixAt(stIdx++, dummy.matrix);
+      steleIM.setMatrixAt(stIdx, dummy.matrix);
+      steleRecessIM.setMatrixAt(stIdx, dummy.matrix);
+      stIdx++;
     }
 
     if (s.hasLekythos) {
@@ -1649,7 +1688,9 @@ function buildKerameikosTombs() {
       dummy.rotation.set(0, s.rotY + 0.5, 0);
       dummy.scale.set(0.95, 0.95, 0.95);
       dummy.updateMatrix();
-      lekythosIM.setMatrixAt(lIdx++, dummy.matrix);
+      lekythosIM.setMatrixAt(lIdx, dummy.matrix);
+      lekythosTrimIM.setMatrixAt(lIdx, dummy.matrix);
+      lIdx++;
     }
     if (s.hasLoutrophoros) {
       const offX = -Math.cos(s.rotY) * 1.55 * sx;
@@ -1661,7 +1702,7 @@ function buildKerameikosTombs() {
       loutroIM.setMatrixAt(loIdx++, dummy.matrix);
     }
   });
-  g.add(peribIM, steleIM, naiskosIM, lekythosIM, loutroIM);
+  g.add(peribIM, steleIM, steleRecessIM, naiskosIM, lekythosIM, lekythosTrimIM, loutroIM);
 
   // Round 43 [12]: Low Classical stone tomb-enclosure walls (`periboloi`) & pale weathered limestone rubble
   // clusters articulating the foreground Kerameikos cemetery plots flanking Demosion Sema (castShadow = false)!
@@ -1831,7 +1872,7 @@ function buildMerchantTenementArchetype() {
     roof: mergeGeometries(roofs, false),
     wood: mergeGeometries(wood, false),
     recess: mergeGeometries(recesses, false),
-    cloth: mergeGeometries(cloths, false),
+    cloth: cloths.length ? mergeGeometries(cloths, false) : null,
     vine: null,
   };
 }
@@ -1913,7 +1954,7 @@ function buildArtisanWorkshopArchetype() {
     roof: mergeGeometries(roofs, false),
     wood: mergeGeometries(wood, false),
     recess: mergeGeometries(recesses, false),
-    cloth: mergeGeometries(cloths, false),
+    cloth: cloths.length ? mergeGeometries(cloths, false) : null,
     vine: null,
   };
 }
@@ -2317,13 +2358,13 @@ function buildTowerBakeryArchetype() {
   roofs.push(flue);
   recesses.push(faceQuadX(ovX + 0.98, 1.42, ovZ, 0.72, 0.68, 1));
 
-  // Streetfront bakery doorway, counter & linen awning (deep-rooted posts so ZERO floating on slopes!)
+  // Streetfront bakery doorway, shuttered bread window, carved stone counter & pitched terracotta awning (ZERO flat brown boxes or floating pink strip in crop_08 left!)
   addRecessedDoor(socles, wood, recesses, -W * 0.22, 0.72, L * 0.5, 1, 1.48, 2.36);
-  addRecessedDoor(socles, wood, recesses, W * 0.20, 0.72, L * 0.5, 1, 2.05, 2.20);
-  wood.push(boxGeo(2.2, 1.25, 0.78, W * 0.20, 0.95, L * 0.5 + 0.55));
-  cloths.push(drapedClothGeo(4.2, 2.1, 0.14, W * 0.12, 3.22, L * 0.5 + 1.05, 0, 0.38));
-  wood.push(boxGeo(0.13, 4.05, 0.13, W * 0.12 - 1.95, 1.25, L * 0.5 + 1.98));
-  wood.push(boxGeo(0.13, 4.05, 0.13, W * 0.12 + 1.95, 1.25, L * 0.5 + 1.98));
+  addShutteredWindow(socles, wood, recesses, W * 0.22, 2.52, L * 0.5, 1, 1.24, 1.10, true);
+  addTerracottaAwning(roofs, wood, { w: 4.1, d: 1.35, x: W * 0.08, y: 3.36, z: L * 0.5, dirZ: 1 });
+  socles.push(boxGeo(2.35, 0.86, 0.66, W * 0.20, 0.95, L * 0.5 + 0.42));
+  wood.push(boxGeo(2.50, 0.09, 0.74, W * 0.20, 1.42, L * 0.5 + 0.42));
+  addClayVessel(roofs, W * 0.20 - 1.35, 0.64, L * 0.5 + 0.46, 0.90);
   // Rear door & full ground-story side windows (eliminates blank lower side wall in crop_03 left!)
   addRecessedDoor(socles, wood, recesses, W * 0.22, 0.72, -L * 0.5, -1, 1.40, 2.28);
   addShutteredWindow(socles, wood, recesses, -W * 0.24, 2.52, -L * 0.5, -1, 0.94, 1.00, true);
@@ -2336,7 +2377,7 @@ function buildTowerBakeryArchetype() {
     roof: mergeGeometries(roofs, false),
     wood: mergeGeometries(wood, false),
     recess: mergeGeometries(recesses, false),
-    cloth: mergeGeometries(cloths, false),
+    cloth: cloths.length ? mergeGeometries(cloths, false) : null,
     vine: null,
   };
 }

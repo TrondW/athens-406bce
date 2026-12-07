@@ -722,7 +722,7 @@ export function sampleCliffTriplanarPbr(pbrSet, wp, nW, scale, normalStrength = 
   const n2 = texture(pbrSet.normalMap, uv2).xy.mul(2.0).sub(1.0);
 
   // 2nd high-frequency rock normal & crevice micro-octave (`~0.55m` fractured karst grain on dominant plane, <= 180m!)
-  const camDistC = cameraPosition.sub(wp).length();
+  const camDistC = cameraPosition.sub(positionWorld).length();
   const hiFreqFade = float(1.0).sub(smoothstep(float(85.0), float(210.0), camDistC));
   const uvHi = uv1.mul(6.2).add(vec2(7.3, 11.9));
   const nHi = texture(pbrSet.normalMap, uvHi).xy.mul(2.0).sub(1.0);

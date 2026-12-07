@@ -7,7 +7,7 @@
 // woodland ground cover, worn cart tracks, sharp mountain ridges, and animated Aegean Sea waves.
 import * as THREE from 'three/webgpu';
 import {
-  color, vec2, vec3, float, texture, positionWorld, normalWorld, cameraPosition, cameraViewMatrix,
+  color, vec2, vec3, float, texture, positionLocal, positionWorld, normalWorld, cameraPosition, cameraViewMatrix,
   transformNormalByViewMatrix,
   mix, smoothstep, clamp, abs, dot, normalize, pow, sin, cos, min, max, reflect, time,
   fract, floor, step, select,
@@ -162,12 +162,14 @@ function createAtticaTerrainMaterial() {
   const flowerDirtPbr = getPbrSet('flower_scattered_dirt');   // 2K diff-only lin mean (0.161, 0.086, 0.054)
   const gravelPbr = getPbrSet('gravel_floor');                // 2K diff-only lin mean (0.386, 0.260, 0.152)
 
-  const wp = positionWorld;
+  // Use `positionLocal` (exact un-rebased ENU coords!) for ALL world-space biomes, rivers, walls & zones so
+  // FloatingOrigin rebasing at V8 (`[740,390]`), V7 (`[520,620]`), V5 (`[-654,-34]`) & V9 (`[-785,-895]`) NEVER shifts biomes!
+  const wp = positionLocal;
   const nW = normalize(normalWorld);
   const up = clamp(nW.y, 0.0, 1.0);
   const slope = float(1.0).sub(up);
 
-  const dist = cameraPosition.sub(wp).length();
+  const dist = cameraPosition.sub(positionWorld).length();
   const fEye = float(1.0).sub(smoothstep(float(24.0), float(92.0), dist));
   const fNear = float(1.0).sub(smoothstep(float(85.0), float(520.0), dist));
   const fDetail = float(1.0).sub(smoothstep(float(280.0), float(2800.0), dist));
@@ -251,7 +253,7 @@ function createAtticaTerrainMaterial() {
   // + 2nd high-frequency `2.35/m` crusty dirt/grit micro-normal octave (0 extra bindings! extends out to 165m for 06/08/10/11/12!)
   const fMicroDirt = float(1.0).sub(smoothstep(float(48.0), float(165.0), dist));
   const uvEyeRaw = vec2(wp.x.mul(0.88).add(wp.z.mul(0.47)), wp.z.mul(0.88).sub(wp.x.mul(0.47))).mul(0.66);
-  const uvEyeStone = applyHorizontalPomUv(groundRockPbr, uvEyeRaw, wp, cameraPosition, 0.028);
+  const uvEyeStone = applyHorizontalPomUv(groundRockPbr, uvEyeRaw, positionWorld, cameraPosition, 0.028);
   const eyeStoneDiff = texture(groundRockPbr.map, uvEyeStone).rgb;
   const eyeStoneArm = texture(groundRockPbr.armMap, uvEyeStone).rgb;
   const eyeStoneTn = texture(groundRockPbr.normalMap, uvEyeStone).xy.mul(2.0).sub(1.0);
@@ -587,18 +589,18 @@ function createAtticaTerrainMaterial() {
   ground = mix(ground, riparianGrassCol, riparianMask.mul(0.84));
   ground = mix(ground, riparianDampCol, riparianCore.mul(0.78));
 
-  // 2b2. Dedicated R48 SE Olympieion / Ilissos Valley Parkland & Shimmering Spring Meadow (`21` V8!) + Pnyx Slope (`22` V5):
-  //      Centered right across `21` V8's visible foreground (`x in 280..860, z in 110..520`) with a winding verdant
-  //      emerald-olive Ilissos spring corridor, damp cobblestone streambed, olive-thyme maquis, terra-rossa & limestone outcrops!
-  const distIlissosPark = vec2(wp.x.sub(560.0).div(320.0), wp.z.sub(285.0).div(225.0)).length();
+  // 2b2. Dedicated R49 SE Olympieion / Ilissos Valley Parkland & Shimmering Spring Meadow (`21` V8: `x=570..735, z=270..395`!)
+  //      Now 100% FloatingOrigin-exact via `wp = positionLocal`: drapes lush olive-green Phaedrus meadow, meandering
+  //      damp limestone-pebble spring channel, olive-thyme maquis, warm terra-rossa & pale bedrock across V8 foreground!
+  const distIlissosPark = vec2(wp.x.sub(605.0).div(295.0), wp.z.sub(315.0).div(210.0)).length();
   const ilissosParkZone = float(1.0).sub(smoothstep(float(0.62), float(1.12), distIlissosPark))
     .mul(smoothstep(float(0.62), float(0.86), up));
   const dIlissosCreek = min(
-    segDist2D(wp.x, wp.z, 820, 260, 560, 325),
-    segDist2D(wp.x, wp.z, 560, 325, 360, 415)
-  ).add(nMid.sub(0.5).mul(16.0)).add(nMacro.sub(0.5).mul(26.0));
-  const ilissosMeadowBand = float(1.0).sub(smoothstep(float(18.0), float(95.0), dIlissosCreek)).mul(ilissosParkZone);
-  const ilissosWetChannel = float(1.0).sub(smoothstep(float(4.5), float(15.5), dIlissosCreek)).mul(ilissosParkZone);
+    segDist2D(wp.x, wp.z, 795, 290, 625, 340),
+    segDist2D(wp.x, wp.z, 625, 340, 445, 410)
+  ).add(nMid.sub(0.5).mul(14.0)).add(nMacro.sub(0.5).mul(22.0));
+  const ilissosMeadowBand = float(1.0).sub(smoothstep(float(16.0), float(88.0), dIlissosCreek)).mul(ilissosParkZone);
+  const ilissosWetChannel = float(1.0).sub(smoothstep(float(3.5), float(13.5), dIlissosCreek)).mul(ilissosParkZone);
 
   const distPnyxSlope = vec2(wp.x.add(620.0).div(220.0), wp.z.add(40.0).div(185.0)).length();
   const pnyxSlopeZone = float(1.0).sub(smoothstep(float(0.65), float(1.15), distPnyxSlope))
@@ -607,18 +609,18 @@ function createAtticaTerrainMaterial() {
   const rugScrub = smoothstep(0.32, 0.70, nMacro.mul(0.52).add(nMid.mul(0.48))).mul(float(1.0).sub(cartRut.mul(0.75)));
   const rugBedrock = smoothstep(0.54, 0.78, nCloud35.mul(0.55).add(vorEdgeFast.mul(0.45))).mul(float(1.0).sub(ilissosWetChannel));
   const rugTerra = smoothstep(0.46, 0.78, float(1.0).sub(nMacro).mul(0.55).add(nBasin.mul(0.45)));
-  const rugScrubCol = mix(color(0x284319), color(0x4b5e2a), nMid).mul(mix(vec3(1.0), valleyTex, float(0.78)));
-  const rugBedrockCol = mix(color(0x918672), color(0xb0a590), nMid).mul(mix(cliffNormModEarly, gravelDetail, float(0.50)));
-  const rugTerraCol = mix(color(0x784c30), color(0x926442), nMid).mul(earthDetail);
-  const ilissosLushCol = mix(color(0x244a1a), color(0x446628), nMid.mul(0.55).add(nMacro.mul(0.45))).mul(mix(vec3(1.0), valleyTex, float(0.76)));
-  const ilissosStreamBedCol = mix(color(0x1b372d), color(0x4c5842), smoothstep(0.35, 0.80, gravelHeight));
-  let ruggedCol = mix(ground, rugTerraCol, rugTerra.mul(0.68));
-  ruggedCol = mix(ruggedCol, rugScrubCol, rugScrub.mul(0.80));
-  ruggedCol = mix(ruggedCol, rugBedrockCol, rugBedrock.mul(0.74));
-  ruggedCol = mix(ruggedCol, ilissosLushCol, ilissosMeadowBand.mul(0.88));
-  ruggedCol = mix(ruggedCol, ilissosStreamBedCol, ilissosWetChannel.mul(0.92));
-  ruggedCol = mix(ruggedCol, color(0xb4a07c).mul(gravelDetail), cartRut.mul(0.72).mul(float(1.0).sub(ilissosWetChannel)));
-  ground = mix(ground, ruggedCol, ruggedZone.mul(0.92));
+  const rugScrubCol = mix(color(0x2d481d), color(0x4f622c), nMid).mul(mix(vec3(1.0), valleyTex, float(0.78)));
+  const rugBedrockCol = mix(color(0x948976), color(0xb2a792), nMid).mul(mix(cliffNormModEarly, gravelDetail, float(0.50)));
+  const rugTerraCol = mix(color(0x7a4e32), color(0x946644), nMid).mul(earthDetail);
+  const ilissosLushCol = mix(color(0x2a4f1e), color(0x4b6a2c), nMid.mul(0.55).add(nMacro.mul(0.45))).mul(mix(vec3(1.0), valleyTex, float(0.76)));
+  const ilissosStreamBedCol = mix(color(0x1b372d), color(0x4f5a44), smoothstep(0.35, 0.80, gravelHeight));
+  let ruggedCol = mix(ground, rugTerraCol, rugTerra.mul(0.64));
+  ruggedCol = mix(ruggedCol, rugScrubCol, rugScrub.mul(0.76));
+  ruggedCol = mix(ruggedCol, rugBedrockCol, rugBedrock.mul(0.70));
+  ruggedCol = mix(ruggedCol, ilissosLushCol, ilissosMeadowBand.mul(0.84));
+  ruggedCol = mix(ruggedCol, ilissosStreamBedCol, ilissosWetChannel.mul(0.88));
+  ruggedCol = mix(ruggedCol, color(0xb4a07c).mul(gravelDetail), cartRut.mul(0.70).mul(float(1.0).sub(ilissosWetChannel)));
+  ground = mix(ground, ruggedCol, ruggedZone.mul(0.90));
 
   // 2c. Keep terrain ground pure organic Attic limestone earth, dry grass & olive-moss (ZERO smeared confetti blobs!)
 
@@ -1042,8 +1044,9 @@ function createAegeanSeaMaterial() {
   });
   mat.name = 'aegean-sea-tsl';
 
-  const wp = positionWorld;
-  const toCam = cameraPosition.sub(wp);
+  // FloatingOrigin-exact ENU coordinates (`positionLocal`) for shoreline bathymetry & waves, `positionWorld` for camera vector!
+  const wp = positionLocal;
+  const toCam = cameraPosition.sub(positionWorld);
   const dist = toCam.length();
   const viewDir = normalize(toCam);
 
@@ -1131,17 +1134,21 @@ function createAegeanSeaMaterial() {
   const sunPathSheen = pow(ndoth, float(18.0)).mul(0.85);
   const sunGlint = SKY_UNIFORMS.sunColor.mul(diamondGlint.add(midGlitter).add(sunPathSheen)).mul(SKY_UNIFORMS.dayFactor);
 
-  // Gentle far-horizon atmospheric blend ONLY beyond 8.5..22km so visible Saronic Gulf stays rich cobalt-sapphire!
-  const seaHaze = smoothstep(float(8500.0), float(22500.0), dist);
-  const horizonAzure = mix(SKY_UNIFORMS.horizonColor, SKY_UNIFORMS.midSkyColor, float(0.48)).mul(0.84);
+  // Seamless far-horizon aerial feathering (`8.5..24.5km`) so Saronic Gulf dissolves smoothly into golden-azure
+  // Aegean sky haze in `24` V7 with ZERO hard horizontal sea-plane cutoff line!
+  const seaHaze = smoothstep(float(8200.0), float(23500.0), dist);
+  const farSkyFeather = smoothstep(float(14500.0), float(29000.0), dist);
+  const horizonAzure = mix(SKY_UNIFORMS.horizonColor, SKY_UNIFORMS.midSkyColor, float(0.36)).mul(0.82);
+  const skyFadeCol = mix(horizonAzure, color(0x8ea0b2), float(0.42));
 
   const seaColRaw = mix(waterBody, reflSky, clamp(fresnel.mul(0.58), 0.0, 0.56));
-  const seaCol = mix(seaColRaw, horizonAzure, seaHaze.mul(0.62));
+  let seaCol = mix(seaColRaw, horizonAzure, seaHaze.mul(0.72));
+  seaCol = mix(seaCol, skyFadeCol, farSkyFeather.mul(0.92));
   mat.colorNode = seaCol;
   mat.emissiveNode = mix(
     sunGlint.add(waterBody.mul(0.14)).add(reflSky.mul(fresnel).mul(0.22)),
-    horizonAzure.mul(0.18),
-    seaHaze.mul(0.68)
+    skyFadeCol.mul(0.26),
+    clamp(seaHaze.mul(0.72).add(farSkyFeather.mul(0.28)), 0.0, 1.0)
   );
   mat.roughnessNode = clamp(float(0.05).add(float(1.0).sub(fWaveMid).mul(0.09)).add(surfFoam.mul(0.55)), 0.05, 0.68);
   return mat;
@@ -1167,8 +1174,9 @@ export function createMediterraneanStreamWaterMaterial({ isBasin = false } = {})
   });
   mat.name = isBasin ? 'athens-mediterranean-basin-water-tsl' : 'athens-mediterranean-stream-water-tsl';
 
-  const wp = positionWorld;
-  const toCam = cameraPosition.sub(wp);
+  // FloatingOrigin-exact ENU coordinates (`positionLocal`) for shoreline bathymetry & waves, `positionWorld` for camera vector!
+  const wp = positionLocal;
+  const toCam = cameraPosition.sub(positionWorld);
   const dist = toCam.length();
   const viewDir = normalize(toCam);
   const t = time.mul(isBasin ? 0.45 : 0.92);
@@ -1750,8 +1758,8 @@ export function buildAtticaTerrainGroup() {
   // Sculpted 3D stratified Attic limestone cliff crag buttresses, ledges & grounded talus boulders
   group.add(buildAcropolisCliffCrags());
 
-  // Saronic Gulf / Phaleron Bay / Piraeus Sea plane at y = 0.0
-  const seaGeo = new THREE.PlaneGeometry(42000, 42000, 1, 1);
+  // Saronic Gulf / Phaleron Bay / Piraeus Sea plane at y = 0.0 (64km expanse -> seamless horizon melt!)
+  const seaGeo = new THREE.PlaneGeometry(64000, 64000, 1, 1);
   seaGeo.rotateX(-Math.PI / 2);
   const seaMesh = new THREE.Mesh(seaGeo, createAegeanSeaMaterial());
   seaMesh.position.y = SEA_LEVEL;

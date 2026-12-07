@@ -3577,11 +3577,12 @@ function buildKerameikosHeroFuneraryMonuments() {
   const sphinxGeo = mergeSimpleGeos(sphinxParts);
 
   // Curated Hero Kerameikos Family Periboloi flanking Shot 09 (`[-738,-818]` -> `[-678,-772]`) & Shot 23!
-  // Round 48 [crop_06]: Shifted heroPlots[0] cleanly north-west (`-715.8, -818.8`) + taller 2.55m Bull Doric pier so the
-  // bronze Charging Bull rises majestically 100% ABOVE & CLEAR of the green roadside festoon garland!
+  // Round 49 [crop_06]: Restored heroPlots[0] back into crop_06's upper-left golden framing (`[-718.2, -814.8]`)
+  // on a commanding +1.05m raised moulded ashlar Doric pier (`3.0m` tall) so the lofted bronze Charging Bull rises
+  // majestically ABOVE & 100% CLEAR of the green roadside festoon garland against the Attic sky!
   const heroPlots = [
     // Left-foreground Hero Peribolos (Tomb of Dionysios of Kollytos — Lofted Charging Bronze Bull + Relief Naiskos + Fluted Lekythos!)
-    { x: -715.8, z: -818.8, rotY: -0.82, hero: 'bull', bullLift: 0.65 },
+    { x: -718.2, z: -814.8, rotY: -0.82, hero: 'bull', bullLift: 1.05 },
     // Right-foreground Hero Peribolos (Tomb of Hegeso — Carved Relief Naiskos + Fluted Lekythos + Winged Sphinx!)
     { x: -725.5, z: -796.5, rotY: -2.72, hero: 'sphinx', bullLift: 0.0 },
     // Left-midground Hero Peribolos (Family Precinct w/ Relief Naiskos + Fluted Lekythos + Winged Sphinx!)

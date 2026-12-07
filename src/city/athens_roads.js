@@ -2197,10 +2197,10 @@ function buildStreetOfTheTripods() {
 function buildStreamBridges(kerbMat) {
   const g = new THREE.Group();
   g.name = 'athens-stream-bridges';
-  // Reuse shared kerbMat + canonical Pentelic marble (cuts redundant shader compilation on cold boot!)
-  const stone = kerbMat || marbleMaterial({ variant: 'poros' });
-  const capStone = marbleMaterial({ variant: 'pentelic' });
-  const darkVault = new THREE.MeshStandardNodeMaterial({ color: 0x1d1a16, roughness: 0.96, metalness: 0.0 });
+  // Warm weathered Attic poros stone masonry + aged Pentelic coping (reuses shared uniform marbleMaterial pipeline: 0 extra shader compiles!)
+  const stone = marbleMaterial({ variant: 'poros', tint: 0xb2a084, roughness: 0.90 });
+  const capStone = marbleMaterial({ variant: 'pentelic', tint: 0xcabca4, roughness: 0.86 });
+  const darkVault = new THREE.MeshStandardNodeMaterial({ color: 0x191612, roughness: 0.96, metalness: 0.0 });
   const stoneParts = [];
   const capParts = [];
   const vaultParts = [];
@@ -2231,33 +2231,74 @@ function buildStreamBridges(kerbMat) {
     }
   }
 
-  // 1b. Clean Square Classical Dressed-Limestone Footbridge spanning squarely across Eridanos (-434.0, -553.0)
-  //     Open elevated central water passage (+1.28m clear above water!), square corbelled haunches & grounded bank abutments!
+  // 1b. Authentic Classical Semicircular Stone Arch Footbridge spanning squarely across Eridanos (-434.0, -553.0)
+  //     True curved radial voussoir arch ring, solid dressed spandrel masonry & deep shadowed inner arch barrel vault over water!
   {
     const bx = -434.0, bz = -553.0;
     const by = heightAt(bx, bz);
     // Eridanos runs E-W ([-290,-535]->[-490,-560]); local +Z spans strictly perpendicular (N-S) across the 5.0m canal!
     const bYaw = Math.atan2(-0.124, 0.992);
-    const bw = 3.4, bl = 9.6;
-    // Square dressed stone abutments rooted deeply into BOTH Eridanos banks (clear 5.2m central water opening!)
+    const bw = 3.4, bl = 9.8;
+    const archR = 2.40;
+    const yCenter = -0.55; // springline at z=±2.25 sits at y=+0.28m; crown intrados reaches y=+1.85m clear above water!
+    const yDeckBot = 2.18;
+
+    // Grounded square dressed-stone bank abutments rooted deeply into BOTH Eridanos banks + molded springline impost plinths
     for (const end of [-1, 1]) {
-      const az = end * 3.70;
-      pushPart(stoneParts, new THREE.BoxGeometry(bw + 0.65, 2.75, 2.20).translate(0, 0.08, az), bx, by, bz, bYaw);
-      pushPart(capParts, new THREE.BoxGeometry(bw + 0.86, 0.18, 2.40).translate(0, 1.50, az), bx, by, bz, bYaw);
-      // Clean horizontal stepped Classical stone corbel imposts supporting the open bridge span (ZERO tilted blocks!)
-      pushPart(stoneParts, new THREE.BoxGeometry(bw + 0.24, 0.36, 0.75).translate(0, 1.18, end * 2.35), bx, by, bz, bYaw);
-      pushPart(capParts, new THREE.BoxGeometry(bw + 0.34, 0.26, 1.15).translate(0, 1.44, end * 2.05), bx, by, bz, bYaw);
+      const az = end * 3.55;
+      pushPart(stoneParts, new THREE.BoxGeometry(bw + 0.54, 3.15, 2.50).translate(0, 0.62, az), bx, by, bz, bYaw);
+      pushPart(capParts, new THREE.BoxGeometry(bw + 0.72, 0.16, 2.66).translate(0, 0.36, az), bx, by, bz, bYaw);
     }
-    // Clean horizontal dressed-limestone bridge deck & molded cornice beam spanning high & dry above water (+1.48..+1.94m)
-    pushPart(stoneParts, new THREE.BoxGeometry(bw, 0.44, bl - 1.2).translate(0, 1.72, 0), bx, by, bz, bYaw);
-    pushPart(capParts, new THREE.BoxGeometry(bw + 0.36, 0.16, bl - 0.8).translate(0, 1.98, 0), bx, by, bz, bYaw);
-    // Low classical dressed-stone parapets w/ chamfered Pentelic coping & square end bollards
+
+    // True curved 11-block radial stone arch ring (proud carved voussoirs + raised keystone) & dark shadowed inner barrel soffit!
+    const nVous = 11;
+    const aStart = 0.14 * Math.PI;
+    const aEnd = 0.86 * Math.PI;
+    const dAng = (aEnd - aStart) / nVous;
+    for (let vi = 0; vi < nVous; vi++) {
+      const ang = aStart + (vi + 0.5) * dAng;
+      const isKey = vi === Math.floor(nVous / 2);
+      const thick = isKey ? 0.48 : 0.40;
+      const rMid = archR + thick * 0.5;
+      const arcSegLen = rMid * dAng * 1.12;
+      const vy = yCenter + Math.sin(ang) * rMid;
+      const vz = -Math.cos(ang) * rMid;
+      // Radial voussoir block rotated around X so its long radial face follows the semicircular arch!
+      const vBox = new THREE.BoxGeometry(bw + (isKey ? 0.22 : 0.12), thick, arcSegLen);
+      vBox.rotateX(ang - Math.PI * 0.5);
+      vBox.translate(0, vy, vz);
+      pushPart(isKey ? capParts : stoneParts, vBox, bx, by, bz, bYaw);
+
+      // Deep shadowed recessed inner arch barrel vault segment lining the underside of the stone arch!
+      const rIn = archR - 0.03;
+      const iy = yCenter + Math.sin(ang) * rIn;
+      const iz = -Math.cos(ang) * rIn;
+      const sBox = new THREE.BoxGeometry(bw - 0.16, 0.12, rIn * dAng * 1.16);
+      sBox.rotateX(ang - Math.PI * 0.5);
+      sBox.translate(0, iy, iz);
+      pushPart(vaultParts, sBox, bx, by, bz, bYaw);
+    }
+
+    // Solid dressed-stone spandrel masonry filling the triangular haunches between arch extrados & horizontal deck!
+    const spandrelCols = [0.85, 1.30, 1.75, 2.20];
+    for (const end of [-1, 1]) {
+      for (const szAbs of spandrelCols) {
+        const yExtrados = yCenter + Math.sqrt(Math.max(0.01, (archR + 0.26) ** 2 - szAbs * szAbs));
+        const fillH = Math.max(0.18, yDeckBot - yExtrados + 0.12);
+        const yMid = yExtrados + fillH * 0.5 - 0.06;
+        pushPart(stoneParts, new THREE.BoxGeometry(bw, fillH, 0.52).translate(0, yMid, end * szAbs), bx, by, bz, bYaw);
+      }
+    }
+
+    // Clean horizontal dressed-limestone bridge deck, molded Pentelic cornice band & low parapets w/ bollards
+    pushPart(stoneParts, new THREE.BoxGeometry(bw, 0.28, bl - 0.4).translate(0, 2.30, 0), bx, by, bz, bYaw);
+    pushPart(capParts, new THREE.BoxGeometry(bw + 0.34, 0.16, bl).translate(0, 2.50, 0), bx, by, bz, bYaw);
     for (const side of [-1, 1]) {
       const rx = side * (bw * 0.44);
-      pushPart(stoneParts, new THREE.BoxGeometry(0.42, 0.62, bl).translate(rx, 2.34, 0), bx, by, bz, bYaw);
-      pushPart(capParts, new THREE.BoxGeometry(0.58, 0.15, bl + 0.18).translate(rx, 2.70, 0), bx, by, bz, bYaw);
+      pushPart(stoneParts, new THREE.BoxGeometry(0.40, 0.58, bl).translate(rx, 2.84, 0), bx, by, bz, bYaw);
+      pushPart(capParts, new THREE.BoxGeometry(0.56, 0.14, bl + 0.18).translate(rx, 3.18, 0), bx, by, bz, bYaw);
       for (const ez of [-1, 1]) {
-        pushPart(capParts, new THREE.BoxGeometry(0.68, 0.92, 0.68).translate(rx, 2.44, ez * (bl * 0.5 + 0.06)), bx, by, bz, bYaw);
+        pushPart(capParts, new THREE.BoxGeometry(0.66, 0.88, 0.66).translate(rx, 2.94, ez * (bl * 0.5 + 0.06)), bx, by, bz, bYaw);
       }
     }
   }
@@ -2651,9 +2692,9 @@ function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat) {
 }
 
 /**
- * Build dressed Attic limestone stepping-stone walkways, threshold aprons & slotted rainwater drainage runnels
- * across the open dirt expanses of Agora West (`crop_05` left) & Shot `11` foreground (`crop_08` left)!
- * Reuses existing `ceremonialMat` & `kerbMat` (0 extra shader compiles, 2 merged draw calls!).
+ * Build flush dust-toned weathered Attic poros limestone stepping-stone walkways & low stone borders
+ * across the open dirt expanses of Agora West (`crop_05` left) & Shot `11` left margin (`crop_08` clear of poultry!).
+ * Reuses shared uniform `marbleMaterial({ variant: 'poros' })` pipeline (0 extra shader compiles, 1 merged draw call!).
  */
 function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
   const g = new THREE.Group();
@@ -2661,16 +2702,17 @@ function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
 
   const paths = [
     // Agora West market flagstone stepping path crossing bare left plaza in Shot 08 (`crop_05` left) -> stalls & Stoa of Zeus!
-    { pts: [[-334, -418], [-352, -432], [-370, -448], [-388, -464]], width: 2.9 },
+    { pts: [[-334, -418], [-352, -432], [-370, -448], [-388, -464]], width: 2.6 },
     // North market spur linking stepping path to the flower/pottery stall row
-    { pts: [[-350, -430], [-358, -448], [-364, -464]], width: 2.3 },
-    // Shot 11 foreground (`crop_08` left) limestone threshold path leading from Panathenaic curb up to stepped house terrace!
-    { pts: [[-294, -396], [-286, -378], [-279, -360]], width: 2.8 },
+    { pts: [[-350, -430], [-358, -448], [-364, -464]], width: 2.1 },
+    // Shot 11 (`crop_08`) shifted west onto bare dirt margin cleanly clear of foreground chickens & donkey cart!
+    { pts: [[-300, -396], [-292, -378], [-285, -360]], width: 2.2 },
   ];
-  // Use shared weathered Attic limestone `kerbMat` (avoids ceremonialMat's Agora dirt-blend override AND 0 extra shader compiles!)
+  // Warm dusty weathered Attic poros limestone (eliminates stark gleaming white kerbMat slabs; 0 extra WGSL shader compiles!)
+  const warmPaverMat = marbleMaterial({ variant: 'poros', tint: 0xa69374, roughness: 0.93 });
   const stoneParts = [];
   for (const p of paths) {
-    // Stepped dressed Attic limestone paving slabs laid cleanly along the walkway (visible flagstone joints!)
+    // Flush earth-seated dressed Attic poros stepping slabs (top strictly at +2.5cm above ground — ZERO buried poultry!)
     const dense = densifyPolyline(p.pts, 1.35);
     for (let i = 0; i < dense.length - 1; i++) {
       const [x0, z0] = dense[i];
@@ -2681,24 +2723,24 @@ function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
       const mx = (x0 + x1) * 0.5, mz = (z0 + z1) * 0.5;
       const my = heightAt(mx, mz);
       const yaw = Math.atan2(dx, dz);
-      const slab = new THREE.BoxGeometry(p.width - 0.14, 0.34, Math.max(0.45, len - 0.10)).toNonIndexed();
+      const slab = new THREE.BoxGeometry(p.width - 0.18, 0.14, Math.max(0.45, len - 0.12)).toNonIndexed();
       slab.rotateY(yaw);
-      slab.translate(mx, my + 0.08, mz);
+      slab.translate(mx, my - 0.045, mz);
       stoneParts.push(slab);
     }
-    // Flush limestone border curbs & slotted rainwater drainage runnels flanking each stepping walkway!
+    // Subtle flush weathered limestone border kerbstones (+5.5cm above dirt, zero high lip!)
     for (const side of [-1, 1]) {
       stoneParts.push(buildCurbWallRibbonGeometry(p.pts, {
-        lateralOffset: side * (p.width * 0.5 + 0.22),
-        curbWidth: 0.34,
-        heightAbove: 0.28,
-        buryDepth: 0.48,
+        lateralOffset: side * (p.width * 0.5 + 0.18),
+        curbWidth: 0.26,
+        heightAbove: 0.055,
+        buryDepth: 0.36,
         stepM: 4.0,
-        gutterSide: side === 1 ? -1 : 0,
+        gutterSide: 0,
       }));
     }
   }
-  const mergedMesh = new THREE.Mesh(mergeGeometries(stoneParts, false), kerbMat);
+  const mergedMesh = new THREE.Mesh(mergeGeometries(stoneParts, false), warmPaverMat);
   mergedMesh.name = 'agora-limestone-paths-and-runnels';
   mergedMesh.castShadow = false;
   mergedMesh.userData.castShadow = false;

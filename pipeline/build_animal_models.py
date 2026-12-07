@@ -504,34 +504,38 @@ def build_donkey(laden=False):
 
     def color_fn(p, n, tag, ao, curv):
         ns = fbm3(p.x * 7.5, p.y * 7.5, p.z * 7.5)
-        if tag == "hoof":    return srgb_to_lin((0.18, 0.16, 0.14))
-        if tag == "eye":     return srgb_to_lin((0.06, 0.05, 0.04))
-        if tag == "mane":    return srgb_to_lin((0.20, 0.17, 0.14))
-        if tag == "leather": return srgb_to_lin((0.28, 0.17, 0.10))
-        if tag == "saddle":  return srgb_to_lin(mix3((0.36, 0.24, 0.14), (0.48, 0.34, 0.21), ns))
+        if tag == "hoof":    return srgb_to_lin((0.11, 0.10, 0.09))
+        if tag == "eye":
+            glint = smoothstep(0.42, 0.78, n.z) * smoothstep(-0.10, -0.55, n.y)
+            return srgb_to_lin(mix3((0.04, 0.03, 0.025), (0.68, 0.62, 0.54), glint * 0.75))
+        if tag == "mane":    return srgb_to_lin((0.16, 0.13, 0.11))
+        if tag == "leather": return srgb_to_lin((0.24, 0.14, 0.08))
+        if tag == "saddle":  return srgb_to_lin(mix3((0.34, 0.22, 0.13), (0.48, 0.34, 0.21), ns))
         if tag == "wicker":
-            weave = 0.5 + 0.5 * math.sin(p.z * 70.0) * math.cos(p.y * 45.0)
-            return srgb_to_lin(mix3((0.52, 0.38, 0.20), (0.76, 0.60, 0.34), 0.55 * weave + 0.45 * ns))
+            weave = 0.5 + 0.5 * math.sin(p.z * 74.0) * math.cos(p.y * 48.0)
+            return srgb_to_lin(mix3((0.46, 0.33, 0.17), (0.77, 0.60, 0.34), 0.62 * weave + 0.38 * ns))
         if tag == "clay":    return srgb_to_lin(mix3((0.64, 0.32, 0.19), (0.78, 0.44, 0.27), ns))
         if tag == "sack":    return srgb_to_lin(mix3((0.66, 0.58, 0.44), (0.79, 0.72, 0.58), ns))
         # Warm Attic dun-taupe donkey coat with pale cream muzzle/belly & iconic dark dorsal stripe + shoulder cross!
         coat = mix3((0.54, 0.48, 0.41), (0.68, 0.61, 0.53), ns)
         # Pale creamy belly & inner legs
         belly = smoothstep(0.86, 0.66, p.z) * smoothstep(-0.1, -0.65, n.z)
-        coat = mix3(coat, (0.78, 0.73, 0.64), belly * 0.75)
-        # Soft whitish-cream donkey muzzle!
-        muzzle = smoothstep(-0.80, -0.92, p.y) * smoothstep(1.22, 1.06, p.z)
-        coat = mix3(coat, (0.82, 0.77, 0.69), muzzle * 0.85)
-        # Dark nose tip
-        nose = smoothstep(-0.92, -0.96, p.y)
-        coat = mix3(coat, (0.24, 0.21, 0.19), nose * 0.75)
+        coat = mix3(coat, (0.79, 0.74, 0.65), belly * 0.78)
+        # Soft whitish-cream donkey muzzle & eye-ring!
+        muzzle = smoothstep(-0.78, -0.90, p.y) * smoothstep(1.24, 1.07, p.z)
+        coat = mix3(coat, (0.83, 0.78, 0.70), muzzle * 0.85)
+        # Velvety dark nostril/lip tip
+        nose = smoothstep(-0.88, -0.95, p.y) * smoothstep(1.16, 1.04, p.z)
+        coat = mix3(coat, (0.14, 0.12, 0.11), nose * 0.88)
         # Iconic donkey dark dorsal eel-stripe + shoulder cross!
         dorsal = smoothstep(0.06, 0.018, abs(p.x)) * smoothstep(0.88, 1.05, p.z) * smoothstep(0.55, 0.35, p.y) * smoothstep(-0.60, -0.38, p.y)
         cross = smoothstep(0.055, 0.015, abs(p.y + 0.28)) * smoothstep(0.75, 1.05, p.z) * smoothstep(0.26, 0.10, abs(p.x))
-        coat = mix3(coat, (0.22, 0.19, 0.16), max(dorsal, cross * 0.80) * 0.78)
-        # Dark ear tips
-        ear_tip = smoothstep(1.42, 1.52, p.z)
-        coat = mix3(coat, (0.24, 0.20, 0.17), ear_tip * 0.72)
+        coat = mix3(coat, (0.20, 0.17, 0.14), max(dorsal, cross * 0.82) * 0.82)
+        # Crisp dark ear tips & upper margins + dark lower fetlock/hoof coronet shading
+        ear_tip = smoothstep(1.36, 1.50, p.z)
+        coat = mix3(coat, (0.16, 0.13, 0.11), ear_tip * 0.84)
+        fetlock = smoothstep(0.14, 0.05, p.z)
+        coat = mix3(coat, (0.26, 0.22, 0.19), fetlock * 0.65)
         return srgb_to_lin(coat)
 
     return body_obj, parts, color_fn
@@ -772,7 +776,7 @@ def build_dog(resting=False):
                 ((sgn * 0.068, -0.42, 0.86), 0.018, 0.010, 0.0),
                 ((sgn * 0.082, -0.45, 0.84), 0.010, 0.006, 0.0),
             ], segs=8)
-            add_ellipsoid(bm_eye, (sgn * 0.040, -0.495, 0.772), (0.010, 0.012, 0.010), u_segs=8, v_segs=6)
+            add_ellipsoid(bm_eye, (sgn * 0.041, -0.495, 0.772), (0.0115, 0.013, 0.0115), u_segs=8, v_segs=6)
         # Graceful curved sickle hound tail
         add_lofted_tube(bm_body, [
             ((0, 0.39, 0.53), 0.028, 0.028, 0.0),
@@ -830,7 +834,7 @@ def build_dog(resting=False):
                 ((-0.05 + sgn * 0.072, -0.34, 0.46), 0.017, 0.009, 0.0),
                 ((-0.06 + sgn * 0.088, -0.37, 0.43), 0.010, 0.006, 0.0),
             ], segs=8)
-            add_ellipsoid(bm_eye, (-0.075 + sgn * 0.038, -0.415, 0.388), (0.010, 0.011, 0.010), u_segs=8, v_segs=6)
+            add_ellipsoid(bm_eye, (-0.075 + sgn * 0.039, -0.415, 0.388), (0.0115, 0.0125, 0.0115), u_segs=8, v_segs=6)
         # Front forelegs stretched peacefully forward on ground
         for sgn in (-1, 1):
             add_lofted_tube(bm_body, [
@@ -861,21 +865,40 @@ def build_dog(resting=False):
 
     def color_fn(p, n, tag, ao, curv):
         ns = fbm3(p.x * 9.0, p.y * 9.0, p.z * 9.0)
-        if tag == "eye":    return srgb_to_lin((0.06, 0.04, 0.03))
-        if tag == "collar": return srgb_to_lin((0.46, 0.16, 0.12)) # dyed red leather hound collar!
-        # Rich brindle-fawn Mediterranean Laconian hound coat with darker brindle tiger-striping, pale chest/paws & dark muzzle mask
+        if tag == "eye":
+            glint = smoothstep(0.38, 0.78, n.z) * smoothstep(-0.08, -0.58, n.y)
+            return srgb_to_lin(mix3((0.04, 0.025, 0.02), (0.72, 0.66, 0.56), glint * 0.80))
+        if tag == "collar":
+            clasp = smoothstep(0.028, 0.010, abs(p.x)) * smoothstep(-0.20, -0.70, n.y)
+            return srgb_to_lin(mix3((0.44, 0.14, 0.10), (0.76, 0.58, 0.24), clasp * 0.85))
+        # Rich brindle-fawn Mediterranean Laconian hound coat with subtle brindle striping, warm chest & crisp facial mask!
         brindle = 0.5 + 0.5 * math.sin((p.y * 28.0 + p.z * 14.0) + ns * 4.5)
         coat = mix3((0.72, 0.52, 0.31), (0.46, 0.29, 0.16), brindle * 0.45 + ns * 0.35)
         # Richer darker dorsal saddle along back & haunches
         saddle = smoothstep(0.11, 0.02, abs(p.x)) * smoothstep(0.32, 0.65, n.z)
-        coat = mix3(coat, (0.30, 0.19, 0.11), saddle * 0.56)
-        # Cream chest, belly & toes
+        coat = mix3(coat, (0.28, 0.17, 0.10), saddle * 0.60)
+        # Cream chest & belly underside
         pale = smoothstep(-0.08, -0.60, n.z)
-        coat = mix3(coat, (0.87, 0.80, 0.68), pale * 0.75)
-        # Dark hound nose/muzzle mask & ear tips
-        nose_y = -0.50 if resting else -0.57
-        mask = smoothstep(nose_y + 0.08, nose_y - 0.04, p.y)
-        coat = mix3(coat, (0.17, 0.13, 0.11), mask * 0.82)
+        coat = mix3(coat, (0.86, 0.79, 0.67), pale * 0.72)
+        # Expressive dark Laconian hound muzzle mask + charcoal wet nose leather!
+        nose_y = -0.49 if resting else -0.56
+        head_z_lo = 0.27 if resting else 0.66
+        mask = smoothstep(nose_y + 0.13, nose_y - 0.02, p.y) * smoothstep(head_z_lo, head_z_lo + 0.05, p.z)
+        coat = mix3(coat, (0.15, 0.11, 0.09), mask * 0.84)
+        nose_tip = smoothstep(nose_y - 0.02, nose_y - 0.075, p.y) * smoothstep(head_z_lo, head_z_lo + 0.05, p.z)
+        coat = mix3(coat, (0.06, 0.045, 0.04), nose_tip * 0.92)
+        # Dark-tipped semi-pricked hound ears + soft shadowed ear interior
+        ear_z_lo = 0.415 if resting else 0.795
+        ear_z_hi = 0.465 if resting else 0.860
+        ear_tip = smoothstep(ear_z_lo, ear_z_hi, p.z) * smoothstep(0.030, 0.065, abs(p.x + (0.045 if resting else 0.0)))
+        coat = mix3(coat, (0.17, 0.12, 0.09), ear_tip * 0.82)
+        # Grounded darker lower paws / toes (subtle earth-contact paw shading so feet read crisp on cobbles & gravel!)
+        if not resting:
+            paw_shade = smoothstep(0.085, 0.015, p.z)
+            coat = mix3(coat, (0.24, 0.16, 0.11), paw_shade * 0.62)
+        else:
+            paw_shade = smoothstep(-0.44, -0.54, p.y) * smoothstep(0.08, 0.02, p.z)
+            coat = mix3(coat, (0.24, 0.16, 0.11), paw_shade * 0.58)
         return srgb_to_lin(coat)
 
     return body_obj, parts, color_fn
@@ -1009,23 +1032,27 @@ def build_horse_standing():
 
     def color_fn(p, n, tag, ao, curv):
         ns = fbm3(p.x * 6.0, p.y * 6.0, p.z * 6.0)
-        if tag == "hoof":    return srgb_to_lin((0.15, 0.13, 0.12))
-        if tag == "eye":     return srgb_to_lin((0.05, 0.04, 0.03))
-        if tag == "mane":    return srgb_to_lin((0.12, 0.09, 0.07))
-        if tag == "leather": return srgb_to_lin((0.24, 0.14, 0.08))
+        if tag == "hoof":    return srgb_to_lin((0.10, 0.09, 0.08))
+        if tag == "eye":
+            glint = smoothstep(0.40, 0.78, n.z) * smoothstep(-0.08, -0.55, n.y)
+            return srgb_to_lin(mix3((0.04, 0.03, 0.025), (0.70, 0.64, 0.56), glint * 0.75))
+        if tag == "mane":    return srgb_to_lin((0.10, 0.075, 0.06))
+        if tag == "leather": return srgb_to_lin((0.22, 0.13, 0.07))
         if tag == "bronze":  return srgb_to_lin((0.76, 0.56, 0.24))
         if tag == "cloth":
             # Crimson-madder Classical cavalry ephippion with golden ochre border hem!
             hem = smoothstep(1.36, 1.27, p.z)
             return srgb_to_lin(mix3((0.58, 0.16, 0.14), (0.82, 0.64, 0.26), hem))
-        # Glossy rich warm bay-chestnut horse hide with dark lower points & soft muzzle
+        # Glossy rich warm bay-chestnut horse hide with dark lower points & velvet muzzle
         coat = mix3((0.52, 0.29, 0.15), (0.68, 0.42, 0.23), ns * 0.55 + curv * 0.30)
         # Black/dark bay lower leg points (fetlock -> knee)
-        pts = smoothstep(0.56, 0.24, p.z)
-        coat = mix3(coat, (0.14, 0.10, 0.08), pts * 0.78)
-        # Soft dark velvet muzzle
-        muz = smoothstep(-1.14, -1.24, p.y)
-        coat = mix3(coat, (0.18, 0.15, 0.14), muz * 0.75)
+        pts = smoothstep(0.58, 0.22, p.z)
+        coat = mix3(coat, (0.12, 0.09, 0.075), pts * 0.84)
+        # Soft dark velvet muzzle & dark ear tips
+        muz = smoothstep(-1.12, -1.24, p.y)
+        coat = mix3(coat, (0.13, 0.11, 0.10), muz * 0.84)
+        ear_tip = smoothstep(1.90, 2.02, p.z)
+        coat = mix3(coat, (0.14, 0.10, 0.08), ear_tip * 0.80)
         return srgb_to_lin(coat)
 
     return body_obj, parts, color_fn
@@ -1412,12 +1439,23 @@ def build_cat_resting():
 
     def color_fn(p, n, tag, ao, curv):
         ns = fbm3(p.x * 16.0, p.y * 16.0, p.z * 16.0)
-        if tag == "eye": return srgb_to_lin((0.46, 0.62, 0.22))
-        # Warm Aegean ginger-mackerel tabby coat with cream bib & paws!
-        stripe = 0.5 + 0.5 * math.sin(p.y * 42.0 + ns * 3.5)
-        coat = mix3((0.78, 0.52, 0.28), (0.56, 0.34, 0.17), stripe * 0.55)
+        if tag == "eye":
+            glint = smoothstep(0.35, 0.78, n.z) * smoothstep(-0.10, -0.58, n.y)
+            return srgb_to_lin(mix3((0.38, 0.56, 0.18), (0.88, 0.90, 0.76), glint * 0.78))
+        # Warm Aegean ginger-mackerel tabby coat with dark dorsal stripe, crisp ear tips, dark nose & cream bib!
+        stripe = 0.5 + 0.5 * math.sin(p.y * 44.0 + ns * 3.5)
+        coat = mix3((0.78, 0.52, 0.28), (0.48, 0.27, 0.13), stripe * 0.62)
+        # Darker mackerel tabby dorsal spine stripe & banded tail rings
+        dorsal = smoothstep(0.045, 0.012, abs(p.x)) * smoothstep(0.35, 0.75, n.z)
+        coat = mix3(coat, (0.30, 0.17, 0.09), dorsal * 0.65)
+        # Crisp dark-tipped triangular cat ears & soft inner-ear shading
+        ear_tip = smoothstep(0.250, 0.282, p.z)
+        coat = mix3(coat, (0.26, 0.15, 0.09), ear_tip * 0.80)
+        # Soft cream bib & muzzle cheeks + dark terracotta-umber nose leather
         bib = smoothstep(-0.14, -0.20, p.y) * smoothstep(0.18, 0.04, p.z)
         coat = mix3(coat, (0.92, 0.88, 0.80), bib * 0.85)
+        nose = smoothstep(-0.205, -0.228, p.y) * smoothstep(0.185, 0.215, p.z) * smoothstep(0.032, 0.010, abs(p.x + 0.022))
+        coat = mix3(coat, (0.18, 0.11, 0.09), nose * 0.85)
         return srgb_to_lin(coat)
 
     return body_obj, parts, color_fn

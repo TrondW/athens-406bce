@@ -16,7 +16,7 @@
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
-  color, vec3, vec4, float, attribute, positionLocal, positionGeometry, positionWorld, normalViewGeometry, normalWorldGeometry,
+  color, vec2, vec3, vec4, float, uv, attribute, positionLocal, positionGeometry, positionWorld, normalViewGeometry, normalWorldGeometry,
   cameraPosition, texture, clamp, abs, dot, normalize, pow, sin, max, min, time, mix, smoothstep,
 } from 'three/tsl';
 import { heightAt, slopeAt, normalAt, isWater } from './athens_heightfield.js';
@@ -184,26 +184,27 @@ function refineTreeCanopyGeometry(geo, speciesName = '') {
         const vy = posAttr.getY(vi);
         const vz = posAttr.getZ(vi);
 
-        // Blend wing normal softly toward volumetric outward crown normal (keeps 3D leaf-fold sparkle!)
-        const cBlend = isCypress ? 0.56 : 0.48;
-        let nx = norAttr.getX(vi) * (1.0 - cBlend) + ox * cBlend + (r1 - 0.5) * 0.14;
-        let ny = norAttr.getY(vi) * (1.0 - cBlend) + oy * cBlend + (r2 - 0.5) * 0.10;
-        let nz = norAttr.getZ(vi) * (1.0 - cBlend) + oz * cBlend + (r3 - 0.5) * 0.14;
+        // Sculpted outward volumetric crown normal (82-86% outward crown sphere + subtle organic per-bough micro-variation)
+        // Paired with `mat.normalNode = normalViewGeometry` so DoubleSide backfaces NEVER flip inside-out!
+        const cBlend = isCypress ? 0.86 : 0.82;
+        let nx = norAttr.getX(vi) * (1.0 - cBlend) + ox * cBlend + (r1 - 0.5) * 0.12;
+        let ny = norAttr.getY(vi) * (1.0 - cBlend) + oy * cBlend + (r2 - 0.5) * 0.08;
+        let nz = norAttr.getZ(vi) * (1.0 - cBlend) + oz * cBlend + (r3 - 0.5) * 0.12;
         const nl = Math.hypot(nx, ny, nz) || 1.0;
         norAttr.setXYZ(vi, nx / nl, ny / nl, nz / nl);
 
-        // Balanced volumetric canopy AO gradient (0.38 deep core -> 1.00 sunlit outer tips; ZERO black crush!)
+        // Lifted volumetric canopy AO gradient (0.48 dappled interior core -> 1.00 sunlit outer tips; ZERO black crush!)
         const vh = clampVal((vy - minY) / spanY, 0.0, 1.0);
         const vr = Math.hypot(vx - cx, vz - cz);
         const expectedR = isCypress
           ? Math.max(0.24, maxR * lerpVal(0.95, 0.22, Math.pow(vh, 1.12)))
           : maxR;
         const radFrac = clampVal(vr / expectedR, 0.0, 1.0);
-        const baseSkirtAO = isCypress ? lerpVal(0.62, 1.0, clampVal(vh / 0.28, 0.0, 1.0)) : 1.0;
+        const baseSkirtAO = isCypress ? lerpVal(0.68, 1.0, clampVal(vh / 0.28, 0.0, 1.0)) : 1.0;
         const rawDepth = isCypress
           ? clampVal(radFrac * 0.62 + vh * 0.38, 0.0, 1.0) * baseSkirtAO
           : clampVal(radFrac * 0.54 + vh * 0.46, 0.0, 1.0);
-        const aoDepth = clampVal(0.38 + 0.62 * Math.pow(rawDepth, 1.10), 0.38, 1.0);
+        const aoDepth = clampVal(0.48 + 0.52 * Math.pow(rawDepth, 1.05), 0.48, 1.0);
 
         canopyArr[vi * 3 + 0] = aoDepth;
         canopyArr[vi * 3 + 1] = cardVal;
@@ -261,18 +262,26 @@ function createPhotogramFoliageMaterial(rawMat, {
   if (map) {
     map.anisotropy = 8;
   }
-  const mat = new THREE.MeshStandardNodeMaterial({
+  // R49 ROOT-CAUSE FIX OF CHALKY CREAM-WHITE SUNLIT LEAF BLOTCHES (10/crop_07, 22 V5, crop_03):
+  //   1) Three.js r186.1 `PhysicalLightingModel.direct()` hardcodes `f90: 1` inside `BRDF_GGX(...)` EVEN WHEN
+  //      `specularIntensity = 0` — causing backlit grazing leaves under `sunLight=9.55` to blast 5x stronger
+  //      uncolored cream-white Fresnel specular than green diffuse! Switching to `MeshLambertNodeMaterial`
+  //      (`PhongLightingModel(false)`) eliminates `BRDF_GGX` & hardcoded `f90: 1` completely -> 100% pure
+  //      matte chlorophyll diffuse at EVERY sun angle + faster GPU shading!
+  //   2) Default `DoubleSide` normal shading runs `negateOnBackSide(normalViewGeometry)`, flipping ~50% of our
+  //      sculpted outward spherical crown normals upside-down & inside-out! Setting `mat.normalNode =
+  //      normalViewGeometry` on tree canopies keeps every crown smoothly volumetric on front & back faces!
+  const mat = new THREE.MeshLambertNodeMaterial({
     color: tint,
     map,
-    normalMap: rawMat?.normalMap || null,
-    normalScale: rawMat?.normalMap ? new THREE.Vector2(0.55, 0.55) : new THREE.Vector2(1.0, 1.0),
-    roughness: Math.max(roughness, 0.90),
-    metalness: 0.0,
     alphaTest,
+    reflectivity: 0.0,
     vertexColors: hasVertexColors,
     side: THREE.DoubleSide,
   });
-  mat.envMapIntensity = 0.28;
+  if (isTreeCanopy) {
+    mat.normalNode = normalViewGeometry;
+  }
   mat.name = name || 'athens-photogram-foliage';
 
   // Organic Aegean wind sway anchored strictly to local base (positionGeometry.y = 0 stays rooted!)
@@ -302,8 +311,6 @@ function createPhotogramFoliageMaterial(rawMat, {
     const w2 = sin(wp.x.mul(14.3).sub(wp.y.mul(11.7)).add(wp.z.mul(13.1)))
       .mul(sin(wp.y.mul(15.1).add(wp.z.mul(12.3)).sub(wp.x.mul(10.7))));
     leafFine = clamp(w1.mul(0.32).add(w2.mul(0.28)).add(0.5), 0.0, 1.0);
-    // Keep foliage matte (0.86..0.96) so low-angle sun never triggers chalky white dielectric specular flashes!
-    mat.roughnessNode = clamp(float(Math.max(roughness, 0.90)).add(float(0.5).sub(leafFine).mul(0.10)), 0.85, 0.97);
   }
 
   const crownUp = smoothstep(-0.28, 0.82, wn.y);
@@ -317,77 +324,75 @@ function createPhotogramFoliageMaterial(rawMat, {
   const isPlaneMat = (name || '').toLowerCase().includes('plane');
   const isPineMat = (name || '').toLowerCase().includes('pine');
   const isDryStrawMat = (name || '').toLowerCase().includes('dry-straw');
-  // Clamped warm Mediterranean solar tint (NEVER unclamped HDR sunColor in emissive — KILLS chalky white-mint blowouts!)
-  const softSunTint = vec3(1.0, 0.94, 0.72);
-  // Real physical linear chlorophyll reflectance ceilings: prevents AgX highlight desaturation to chalky cream-white
-  // on unshadowed castShadow=false courtyard/Pnyx/LOD trees under 10.0 HDR sunLight (22 V5, crop_03, crop_07)!
+  // Clamped warm Mediterranean solar tint (NEVER unclamped HDR sunColor in emissive — KILLS chalky blowouts!)
+  const softSunTint = vec3(0.96, 1.0, 0.68);
+  // Real physical linear chlorophyll reflectance ceilings: keeps rich sunlit green chroma under AgX!
   const maxLeafLinear = isCypressMat
-    ? vec3(0.095, 0.145, 0.055)
+    ? vec3(0.105, 0.175, 0.056)
     : isPineMat
-      ? vec3(0.110, 0.165, 0.062)
+      ? vec3(0.115, 0.185, 0.060)
       : isOliveMat
-        ? vec3(0.155, 0.195, 0.105)
-        : vec3(0.145, 0.215, 0.072);
+        ? vec3(0.145, 0.205, 0.095)
+        : vec3(0.150, 0.232, 0.068);
   if (hasCanopyData && isTreeCanopy && !isLod) {
-    // R48 Physically Calibrated Mediterranean Canopy:
-    //   - Linear chlorophyll reflectance strictly <= 0.21 so AgX NEVER clips sunlit leaves to chalky white!
-    //   - Balanced interior canopy AO (0.46..1.00) + soft sky-ambient shadow floor (NO pitch-black cores!)
-    //   - Subtle warm green-gold backlit subsurface translucency
+    // R49 Matte Chlorophyll Mediterranean Canopy:
+    //   - Zero dielectric Fresnel specular (specularIntensity = 0.0, ior = 1.0) -> ZERO chalky cream-white blotches!
+    //   - Un-flipped outward spherical crown normals (`mat.normalNode = normalViewGeometry`) -> ZERO inside-out cards!
+    //   - Lifted dappled interior bounce (>= 0.26) so shaded cores read velvety forest-green instead of black!
     const canData = attribute('aCanopy', 'vec3');
-    const aoDepth = canData.x;   // 0.38 (dappled shaded core) .. 1.00 (sun-kissed outer crown)
+    const aoDepth = canData.x;   // 0.48 (dappled shaded core) .. 1.00 (sun-kissed outer crown)
     const cardVal = canData.y;   // 0.84 .. 1.18 per-bough value variation
     const cardHue = canData.z;   // 0.0 (deep olive/emerald) .. 1.0 (sunlit warm sage/gold)
 
-    // Compress bright underside pixels in texRgb gently so bright olive/cypress cards never blow out
-    const baseLeaf = min(texRgb.mul(color(tint)), maxLeafLinear.mul(1.15));
-    const toneShift = clamp(cardHue.mul(0.52).add(aoDepth.mul(0.30)).add(tipSparkle.mul(0.18)), 0.0, 1.0);
+    const baseLeaf = min(texRgb.mul(color(tint)), maxLeafLinear.mul(1.18));
+    const toneShift = clamp(cardHue.mul(0.50).add(aoDepth.mul(0.32)).add(tipSparkle.mul(0.18)), 0.0, 1.0);
     const hueTarget = mix(color(shadowFill), color(sunlitAlbedo), toneShift);
-    const baseAoRamp = isCypressMat ? mix(float(0.68), float(1.0), smoothstep(0.02, 0.30, hFrac)) : float(1.0);
-    const coreDark = mix(float(isCypressMat ? 0.52 : 0.54), float(0.96), aoDepth).mul(baseAoRamp);
+    const baseAoRamp = isCypressMat ? mix(float(0.74), float(1.0), smoothstep(0.02, 0.30, hFrac)) : float(1.0);
+    const coreDark = mix(float(isCypressMat ? 0.60 : 0.62), float(0.98), aoDepth).mul(baseAoRamp);
     const fineVar = mix(float(0.90), float(1.10), leafFine);
 
-    const rawAlbedo = mix(baseLeaf, hueTarget, float(isCypressMat ? 0.42 : 0.32))
+    const rawAlbedo = mix(baseLeaf, hueTarget, float(isCypressMat ? 0.44 : 0.34))
       .mul(cardVal)
       .mul(coreDark)
       .mul(fineVar);
     const finalAlbedo = min(rawAlbedo, maxLeafLinear);
     mat.colorNode = vec4(finalAlbedo, texSample.a);
-    mat.aoNode = clamp(mix(float(0.50), float(1.0), aoDepth).mul(baseAoRamp), 0.46, 1.0);
+    mat.aoNode = clamp(mix(float(0.58), float(1.0), aoDepth).mul(baseAoRamp), 0.54, 1.0);
 
-    // Physically restrained backlit subsurface leaf translucency (warm green-gold glow, strictly capped!)
-    const outerTipMask = smoothstep(0.32, 0.88, aoDepth);
-    const backSun = pow(max(dot(viewDir, SKY_UNIFORMS.sunDir.negate()), float(0.0)), float(3.4));
+    // Rich green-gold backlit subsurface leaf translucency (strictly chlorophyll-saturated, zero white clip!)
+    const outerTipMask = smoothstep(0.38, 0.88, aoDepth);
+    const backSun = pow(max(dot(viewDir, SKY_UNIFORMS.sunDir.negate()), float(0.0)), float(3.2));
     const sideWrap = clamp(abs(dot(wn, SKY_UNIFORMS.sunDir)).mul(0.45).add(0.55), 0.0, 1.0);
     const fresnelRim = pow(clamp(float(1.0).sub(abs(dot(wn, viewDir))), 0.0, 1.0), float(2.6));
     const scatterTerm = clamp(
-      backSun.mul(fresnelRim.mul(0.40).add(0.60)).mul(0.65)
+      backSun.mul(fresnelRim.mul(0.38).add(0.62)).mul(0.68)
         .add(fresnelRim.mul(sunAlign).mul(0.14))
         .mul(outerTipMask),
       0.0,
       0.65,
     );
     const translucency = min(
-      mix(finalAlbedo, color(transTint).mul(0.28), float(0.35))
+      mix(finalAlbedo, color(transTint).mul(0.32), float(0.38))
         .mul(softSunTint)
-        .mul(scatterTerm.mul(float(trans * 0.20))),
-      vec3(0.045, 0.060, 0.020),
+        .mul(scatterTerm.mul(float(trans * 0.24))),
+      vec3(0.045, 0.068, 0.018),
     );
 
-    // Gentle Mediterranean sky-ambient interior floor (deep lush green in shadow, zero pitch-black holes!)
-    const shadowFloor = mix(color(shadowFill).mul(0.45), finalAlbedo, float(0.55))
-      .mul(mix(float(0.14), float(0.22), aoDepth.mul(0.55).add(sideWrap.mul(0.45))))
+    // Lifted Mediterranean sky-ambient & dappled canopy bounce (>= 0.26 floor -> ZERO crushed black cores!)
+    const shadowFloor = mix(color(shadowFill).mul(0.62), finalAlbedo, float(0.58))
+      .mul(mix(float(0.26), float(0.36), aoDepth.mul(0.55).add(sideWrap.mul(0.45))))
       .mul(baseAoRamp);
     const downMask = clamp(float(0.50).sub(wn.y.mul(0.5)), 0.0, 1.0);
-    const groundBounce = finalAlbedo.mul(color(0x9e8860))
-      .mul(downMask.mul(bounceAmt * 0.36).add(bounceAmt * 0.06))
-      .mul(mix(float(0.55), float(1.0), aoDepth));
+    const groundBounce = finalAlbedo.mul(color(0x9a8c5c))
+      .mul(downMask.mul(bounceAmt * 0.44).add(bounceAmt * 0.10))
+      .mul(mix(float(0.60), float(1.0), aoDepth));
 
     mat.emissiveNode = shadowFloor.add(translucency).add(groundBounce);
   } else {
-    // Ground shrubs, grass & distant >165m volumetric LODs: strictly calibrated physical linear albedo (KILLS 22 V5 / crop_03 white LOD blotches!)
-    const baseAoRamp = isCypressMat ? mix(float(0.66), float(1.0), smoothstep(0.02, 0.32, hFrac)) : float(1.0);
-    const interiorAO = mix(float(0.58), float(0.98), hFrac.mul(0.48).add(crownUp.mul(0.52)))
-      .mul(mix(float(0.84), float(1.10), leafCluster))
+    // Ground shrubs, grass & distant >165m volumetric LODs: pure matte chlorophyll diffuse (ZERO chalky glare!)
+    const baseAoRamp = isCypressMat ? mix(float(0.72), float(1.0), smoothstep(0.02, 0.32, hFrac)) : float(1.0);
+    const interiorAO = mix(float(0.64), float(0.98), hFrac.mul(0.48).add(crownUp.mul(0.52)))
+      .mul(mix(float(0.86), float(1.10), leafCluster))
       .mul(baseAoRamp);
     const canopyCol = mix(color(shadowFill), color(sunlitAlbedo), crownSun.mul(0.58).add(tipSparkle.mul(0.42)));
     const texLuma = texRgb.r.mul(0.30).add(texRgb.g.mul(0.59)).add(texRgb.b.mul(0.11));
@@ -396,24 +401,23 @@ function createPhotogramFoliageMaterial(rawMat, {
       ? mix(dryStrawTex, texRgb, float(0.14)).mul(color(tint))
       : texRgb.mul(color(tint));
     const rawLodCol = mix(baseLeaf, canopyCol, float(isCypressMat ? 0.48 : isDryStrawMat ? 0.58 : 0.38)).mul(interiorAO);
-    // Apply strict chlorophyll linear ceiling to tree LODs so distant/Pnyx canopies NEVER clip to cream-white!
     const finalLodCol = isTreeCanopy ? min(rawLodCol, maxLeafLinear) : min(rawLodCol, vec3(0.42, 0.42, 0.34));
     mat.colorNode = vec4(finalLodCol, texSample.a);
-    if (isCypressMat) mat.aoNode = clamp(baseAoRamp, 0.54, 1.0);
+    if (isCypressMat) mat.aoNode = clamp(baseAoRamp, 0.60, 1.0);
 
     const baseFill = finalLodCol
-      .mul(mix(float(0.12), float(0.18), crownSun));
+      .mul(mix(float(isTreeCanopy ? 0.25 : 0.16), float(isTreeCanopy ? 0.34 : 0.22), crownSun));
     const backSun = pow(max(dot(viewDir, SKY_UNIFORMS.sunDir.negate()), float(0.0)), float(3.2));
     const fresnelRim = pow(clamp(float(1.0).sub(abs(dot(wn, viewDir))), 0.0, 1.0), float(2.4));
     const scatterTerm = clamp(backSun.mul(fresnelRim.mul(0.45).add(0.55)).mul(0.55), 0.0, 0.55);
     const translucency = min(
-      mix(finalLodCol, color(transTint).mul(0.26), float(0.32))
+      mix(finalLodCol, color(transTint).mul(0.28), float(0.35))
         .mul(softSunTint)
-        .mul(scatterTerm.mul(float(trans * 0.18))),
-      vec3(0.040, 0.055, 0.018),
+        .mul(scatterTerm.mul(float(trans * 0.20))),
+      vec3(0.042, 0.062, 0.018),
     );
     const downMask = clamp(float(0.5).sub(wn.y.mul(0.5)), 0.0, 1.0);
-    const groundBounce = finalLodCol.mul(color(0x9a845e)).mul(downMask.mul(bounceAmt * 0.38).add(bounceAmt * 0.08));
+    const groundBounce = finalLodCol.mul(color(0x9a885c)).mul(downMask.mul(bounceAmt * 0.42).add(bounceAmt * 0.08));
 
     mat.emissiveNode = baseFill.add(translucency).add(groundBounce);
   }
@@ -421,15 +425,17 @@ function createPhotogramFoliageMaterial(rawMat, {
 }
 
 /**
- * WebGPU TSL Photogrammetry Bark / Wood Material:
- *   - Warm weathered silvery-grey olive bark & mottled sycamore/plane bark (`bark_platanus`)
- *   - Dusty warm earth blend right at the root collar (0..0.55m) so trunks grow naturally out of soil & rock
- *   - Gentle coherent upper-branch wind sway so branches move smoothly with the canopy
+ * WebGPU TSL Photogrammetry Bark / Wood Material (R49 2-Scale Photographic Fissured Bark):
+ *   - Matte `MeshLambertNodeMaterial` (zero backlit white Fresnel glare!) with real Poly Haven bark
+ *     diffuse + normal map sampled at BOTH macro (1x) & fine close-up (2.8x) UV detail so foreground trunks
+ *     in `10` Grove (`crop_07`) show crisp fissured silvery-grey olive & plated pine bark (ZERO zebra stripes!)
+ *   - Dusty warm limestone earth blend right at the root collar (0..0.75m) so flared roots grow naturally out of soil
+ *   - Lifted backlit ambient bounce so shaded camera-facing trunks reveal rich gnarled wood relief!
  */
 function createPhotogramBarkMaterial(rawMat, {
   name,
   tint = 0xdcd4c6,
-  roughness = 0.90,
+  roughness = 0.94,
   refHeight = 6.0,
   swayAmp = 0.07,
   swaySeed = 0.0,
@@ -437,42 +443,72 @@ function createPhotogramBarkMaterial(rawMat, {
 } = {}) {
   const platanus = usePlatanusBark ? getPlatanusBarkTextures() : null;
   const barkMap = platanus?.map || rawMat?.map || null;
-  const mat = new THREE.MeshStandardNodeMaterial({
+  if (barkMap) {
+    barkMap.wrapS = THREE.RepeatWrapping;
+    barkMap.wrapT = THREE.RepeatWrapping;
+    barkMap.anisotropy = 8;
+  }
+  const barkNor = platanus?.normalMap || rawMat?.normalMap || null;
+  if (barkNor) {
+    barkNor.wrapS = THREE.RepeatWrapping;
+    barkNor.wrapT = THREE.RepeatWrapping;
+  }
+  const mat = new THREE.MeshLambertNodeMaterial({
     color: tint,
     map: barkMap,
-    normalMap: platanus?.normalMap || rawMat?.normalMap || null,
-    normalScale: new THREE.Vector2(1.45, 1.45),
-    roughnessMap: platanus?.roughnessMap || rawMat?.roughnessMap || null,
-    roughness,
-    metalness: 0.0,
+    normalMap: barkNor,
+    normalScale: new THREE.Vector2(1.9, 1.9),
+    reflectivity: 0.0,
   });
   mat.name = name || 'athens-photogram-bark';
 
-  // R47 Gnarled Mediterranean Bark: weathered silvery-grey olive bark, peeling sycamore plane bark,
-  // warm furrowed pine bark & dusty Attic limestone root collar (ZERO smooth black cylinders in 10/12!)
+  const nameL = (name || '').toLowerCase();
+  const isOliveBark = nameL.includes('olive');
+  const isPineBark = nameL.includes('pine');
+  const isPlaneBark = nameL.includes('plane');
+
   const wp = positionWorld;
   const lp = positionGeometry;
   const wn = normalize(normalWorldGeometry);
-  const rootDust = float(1.0).sub(smoothstep(0.0, 0.72, lp.y));
+  const rootDust = float(1.0).sub(smoothstep(-0.25, 0.78, lp.y));
   const sunWrap = clamp(dot(wn, SKY_UNIFORMS.sunDir).mul(0.5).add(0.5), 0.0, 1.0);
 
-  const barkTexRaw = barkMap ? texture(barkMap).rgb : vec3(0.45, 0.40, 0.34);
-  // Lift dark linear Poly Haven bark textures (0.04 -> ~0.22 linear) so shaded trunks NEVER crush to pitch-black (22 V5, crop_03)!
-  const barkTexRgb = pow(max(barkTexRaw, vec3(0.008)), vec3(0.58));
-  const f1 = sin(lp.x.mul(22.0).add(lp.z.mul(19.0)).add(lp.y.mul(3.4)))
-    .mul(sin(lp.z.mul(27.0).sub(lp.x.mul(16.0)).add(lp.y.mul(2.1))));
-  const f2 = sin(wp.x.mul(9.3).add(wp.z.mul(8.7)).add(wp.y.mul(1.7)));
-  const fissureMask = smoothstep(-0.35, 0.55, f1.mul(0.62).add(f2.mul(0.38)));
-  const gnarlDark = mix(vec3(0.72, 0.68, 0.62), vec3(1.12, 1.08, 1.02), fissureMask);
-  const baseBark = min(barkTexRgb.mul(color(tint)).mul(gnarlDark), vec3(0.38, 0.34, 0.28));
-  const dustCol = vec3(0.46, 0.40, 0.31);
-  mat.colorNode = mix(baseBark, dustCol, rootDust.mul(0.34));
+  // Dual-scale real Poly Haven bark detail (macro 1x + crisp close-up vertical fissure tiling 3.2x!)
+  const uvBase = uv();
+  const barkTexMacro = barkMap ? texture(barkMap, uvBase).rgb : vec3(0.45, 0.40, 0.34);
+  const barkTexDetail = barkMap ? texture(barkMap, uvBase.mul(vec2(3.4, 2.6))).rgb : vec3(0.45, 0.40, 0.34);
+  const barkTexRaw = mix(barkTexMacro, barkTexDetail, float(0.52));
+  // Lift dark linear Poly Haven bark JPEGs cleanly so shaded trunks read weathered silvery-grey / warm plated pine!
+  const barkTexRgb = pow(max(barkTexRaw, vec3(0.020)), vec3(0.48));
 
-  // Warm Mediterranean sky & limestone ground bounce on shaded bark so gnarled furrows remain richly legible!
-  const barkFill = baseBark.mul(sunWrap.mul(0.12).add(0.14));
-  const rootEarthBlend = color(0x8e7c60).mul(rootDust.mul(0.09));
+  // Crisp fine vertical bark plates & fissures (strictly fine-grained natural bark — ZERO wide zebra stripes!)
+  const f1 = sin(lp.x.mul(72.0).add(lp.z.mul(64.0)).add(lp.y.mul(3.8)))
+    .mul(sin(lp.z.mul(78.0).sub(lp.x.mul(60.0)).add(lp.y.mul(2.6))));
+  const f2 = sin(lp.x.mul(38.0).sub(lp.z.mul(34.0)).add(lp.y.mul(8.2)));
+  const fineGrain = smoothstep(-0.52, 0.52, f1.mul(0.62).add(f2.mul(0.38)));
+  const barkLuma = barkTexRgb.r.mul(0.30).add(barkTexRgb.g.mul(0.59)).add(barkTexRgb.b.mul(0.11));
+  const photoCrevice = smoothstep(float(0.14), float(0.50), barkLuma);
+  const microMod = mix(float(0.76), float(1.22), fineGrain.mul(0.42).add(photoCrevice.mul(0.58)));
+
+  // Species-authentic weathered bark patina (silvery-ash Attic olive, weathered grey-ochre plated pine, mottled plane)
+  const patinaCol = isOliveBark
+    ? vec3(0.42, 0.41, 0.37)
+    : isPineBark
+      ? vec3(0.43, 0.38, 0.32)
+      : isPlaneBark
+        ? vec3(0.46, 0.43, 0.37)
+        : vec3(0.38, 0.35, 0.30);
+  const patinaAmt = isOliveBark ? float(0.34) : isPineBark ? float(0.32) : float(0.20);
+  const rawBark = barkTexRgb.mul(color(tint)).mul(microMod);
+  const weatheredBark = mix(rawBark, patinaCol.mul(mix(float(0.68), float(1.18), photoCrevice.mul(0.65).add(fineGrain.mul(0.35)))), patinaAmt);
+  const baseBark = min(weatheredBark, vec3(0.44, 0.40, 0.35));
+  const dustCol = vec3(0.48, 0.43, 0.34);
+  mat.colorNode = mix(baseBark, dustCol, rootDust.mul(0.38));
+
+  // Lifted photographic ambient sky & limestone bounce so backlit foreground trunks (10/crop_07) show rich fissures!
+  const barkFill = baseBark.mul(sunWrap.mul(0.14).add(mix(float(0.20), float(0.34), photoCrevice)));
+  const rootEarthBlend = color(0x9a8868).mul(rootDust.mul(0.11));
   mat.emissiveNode = barkFill.add(rootEarthBlend);
-  mat.roughnessNode = clamp(mix(float(roughness), float(0.97), rootDust.mul(0.70)).add(float(1.0).sub(fissureMask).mul(0.08)), 0.72, 0.98);
 
   if (swayAmp > 0.001) {
     const hWeight = clamp(max(float(0.0), positionGeometry.y).div(float(Math.max(0.5, refHeight))), 0.0, 1.35);
@@ -1048,7 +1084,8 @@ function createGroundBotanicalAtlas(kind) {
         const fx = tx - dx * (1 - ft) + (rng.random() - 0.5) * 6.5;
         const fy = ty + (1 - ft) * spikeLen;
         const r = (4.0 + rng.random() * 2.4) * (1.05 - ft * 0.35);
-        ctx.fillStyle = mixHex('#564f98', '#8a82cc', rng.random(), (rng.random() - 0.5) * 0.10);
+        // Sun-softened dusty Mediterranean wild lavender florets (authentic silvery-mauve, never electric violet!)
+        ctx.fillStyle = mixHex('#76728e', '#a49eb6', rng.random(), (rng.random() - 0.5) * 0.08);
         ctx.beginPath();
         ctx.ellipse(fx, fy, r * 0.90, r * 0.60, rng.random() * Math.PI, 0, TAU);
         ctx.fill();
@@ -3147,11 +3184,11 @@ export function buildAtticaFlora() {
     name: 'attica-olives-searsia',
     spots: olivesA,
     noShadowSpots: olivesANoShadow,
-    foliageTint: 0xc2ccb0,   // Natural silvery-green Attic olive (Olea europaea)
-    sunlitAlbedo: 0x90a068,
-    shadowFill: 0x304222,
-    transTint: 0xb6c86e,
-    barkTint: 0xb8ac98,      // Weathered silvery-taupe gnarled ancient olive bark
+    foliageTint: 0xc8d2b4,   // Natural silvery-green Attic olive (Olea europaea)
+    sunlitAlbedo: 0x94a66a,
+    shadowFill: 0x364a28,
+    transTint: 0xb8cc72,
+    barkTint: 0xcac2b4,      // Weathered silvery-ash gnarled ancient olive bark
     roughness: 0.80,
     alphaTest: 0.42,
     trans: 0.44,
@@ -3168,11 +3205,11 @@ export function buildAtticaFlora() {
     name: 'attica-olives-island',
     spots: olivesB,
     noShadowSpots: olivesBNoShadow,
-    foliageTint: 0xbcc8a8,
-    sunlitAlbedo: 0x8a9a62,
-    shadowFill: 0x2c3e1e,
-    transTint: 0xb0c268,
-    barkTint: 0xbaae98,
+    foliageTint: 0xc2ceb0,
+    sunlitAlbedo: 0x8ea064,
+    shadowFill: 0x344826,
+    transTint: 0xb2c66c,
+    barkTint: 0xc8c0b2,
     roughness: 0.80,
     alphaTest: 0.42,
     trans: 0.42,
@@ -3237,11 +3274,11 @@ export function buildAtticaFlora() {
     name: 'attica-stone-pines',
     spots: stonePines,
     noShadowSpots: stonePinesNoShadow,
-    foliageTint: 0xbed0a8,
-    sunlitAlbedo: 0x6c8e3e,
-    shadowFill: 0x203a18,
-    transTint: 0x9ab858,
-    barkTint: 0xd0ae8c,
+    foliageTint: 0xc4d6ae,
+    sunlitAlbedo: 0x729442,
+    shadowFill: 0x28441e,
+    transTint: 0x9ebc5c,
+    barkTint: 0xd8bca0,
     roughness: 0.82,
     alphaTest: 0.44,
     trans: 0.34,
@@ -3260,11 +3297,11 @@ export function buildAtticaFlora() {
     name: 'attica-cypresses',
     spots: cypresses,
     noShadowSpots: cypressesNoShadow,
-    foliageTint: 0xb0bc96,   // Deep warm Mediterranean cypress emerald (ZERO chalky white tips!)
-    sunlitAlbedo: 0x566e34,
-    shadowFill: 0x1e3015,
-    transTint: 0x7e9444,
-    barkTint: 0xb2a288,
+    foliageTint: 0xc2d4a4,   // Deep warm Mediterranean cypress emerald (ZERO chalky white tips, ZERO black crush!)
+    sunlitAlbedo: 0x627c3c,
+    shadowFill: 0x283e1c,
+    transTint: 0x869e4a,
+    barkTint: 0xbcb09a,
     roughness: 0.85,
     alphaTest: 0.44,
     trans: 0.28,
@@ -3916,11 +3953,11 @@ export function buildAtticaFlora() {
     w: 1.22,
     h: 0.92,
     nCards: 3,
-    tint: 0xf4ebff,
-    sunlitAlbedo: 0x8e6ae6,
-    shadowFill: 0x3b4e38,
-    transTint: 0xd6b8ff,
-    crownLift: 0.24,
+    tint: 0xd8d6de,
+    sunlitAlbedo: 0x7e7a94,
+    shadowFill: 0x424e3c,
+    transTint: 0xa49eb6,
+    crownLift: 0.20,
     ambientFill: 0.16,
     swayAmp: 0.042,
     swaySeed: 15.7,
@@ -4081,13 +4118,12 @@ export function buildAtticaFlora() {
   }
 
   const ivyAtlas = createIvyCurtainAtlas();
-  const ivyMat = new THREE.MeshStandardNodeMaterial({
+  const ivyMat = new THREE.MeshLambertNodeMaterial({
     color: 0xc4d4ae,
     map: ivyAtlas,
     alphaTest: 0.42,
+    reflectivity: 0.0,
     side: THREE.DoubleSide,
-    roughness: 0.72,
-    metalness: 0.0,
   });
   ivyMat.name = 'athens-hedera-ivy';
   ivyMat.normalNode = normalViewGeometry;
@@ -4098,10 +4134,11 @@ export function buildAtticaFlora() {
     const texRgb = texture(ivyAtlas).rgb;
     const crownUp = smoothstep(-0.30, 0.85, wn.y);
     const sunWrap = clamp(dot(wn, SKY_UNIFORMS.sunDir).mul(0.5).add(0.5), 0.0, 1.0);
-    const backSun = pow(max(dot(viewDir, SKY_UNIFORMS.sunDir.negate()), float(0.0)), float(2.5));
-    const sageFill = mix(texRgb, color(0x3b5729), float(0.42)).mul(float(0.16));
-    const sunlitIvy = mix(texRgb, color(0x58743c), float(0.40)).mul(SKY_UNIFORMS.sunColor).mul(crownUp.mul(0.45).add(sunWrap.mul(0.55))).mul(float(0.18));
-    const backGlow = texRgb.mul(color(0xb0c86c)).mul(SKY_UNIFORMS.sunColor).mul(backSun.mul(0.32));
+    const backSun = pow(max(dot(viewDir, SKY_UNIFORMS.sunDir.negate()), float(0.0)), float(2.8));
+    const softIvySun = vec3(0.96, 1.0, 0.68);
+    const sageFill = mix(texRgb, color(0x3b5729), float(0.42)).mul(float(0.22));
+    const sunlitIvy = mix(texRgb, color(0x58743c), float(0.40)).mul(softIvySun).mul(crownUp.mul(0.45).add(sunWrap.mul(0.55))).mul(float(0.08));
+    const backGlow = min(texRgb.mul(color(0x98b458)).mul(softIvySun).mul(backSun.mul(0.16)), vec3(0.04, 0.06, 0.02));
     ivyMat.emissiveNode = sageFill.add(sunlitIvy).add(backGlow);
   }
   const ivyGeo = buildIvyCurtainGeometry();
@@ -4447,12 +4484,11 @@ export function buildAtticaFlora() {
       return g;
     };
 
-    const makeTuftMat = (name, tex, rough = 0.92) => {
-      const m = new THREE.MeshStandardNodeMaterial({
+    const makeTuftMat = (name, tex, rough = 0.96) => {
+      const m = new THREE.MeshLambertNodeMaterial({
         map: tex,
         alphaTest: 0.36,
-        roughness: rough,
-        metalness: 0.0,
+        reflectivity: 0.0,
         side: THREE.DoubleSide,
       });
       m.name = name;

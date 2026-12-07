@@ -3339,15 +3339,14 @@ function buildPropylaea() {
   }
   addBox(g, 21.6, 0.74, 20.2, 0, 9.92, 0, pentelic);
   addBox(g, 22.8, 0.34, 21.4, 0, 10.46, 0, pentelic);
-  // Gabled 3D ribbed Pentelic marble roof with pediments, raking cornices, antefixes & gilded palmette acroteria
+  // Gabled 3D ribbed Pentelic marble roof — polychrome: false so Mnesikles' authentic unadorned warm Pentelic marble tympanum shines!
   const propRoofRibMat = marbleMaterial({ variant: 'weathered', tint: 0xbfb097 });
   const terracottaDark = monumentTiledRoofMaterial(0x78361f);
   add3DTiledRoof(g, 22.0, 20.6, 10.63, 2.85, pentelic, pentelic, {
-    axis: 'Z', overhang: 0.60, antefixes: true, acroteria: true, darkRoofMat: propRoofRibMat, timberMat: wood, polychrome: true,
+    axis: 'Z', overhang: 0.60, antefixes: true, acroteria: true, darkRoofMat: propRoofRibMat, timberMat: wood, polychrome: false,
   });
-  // Round 48 [crop_11]: Historically authentic unadorned luminous warm Pentelic marble Propylaea pediment tympanum
-  // (Mnesikles' real Propylaea had an austere marble tympanum — ZERO stick bars!), framed by deep recessed shadow
-  // raking geison, subtle weathered madder-red raking sima & sculpted Parian marble palmette akroteria!
+  // Round 48/49 [crop_11]: Historically authentic unadorned luminous warm Pentelic marble Propylaea pediment tympanum
+  // (keeping deep Egyptian blue strictly on the Doric triglyphs below!), framed by crisp raking cornice moldings & palmette akroteria!
   {
     const pTympShape = new THREE.Shape();
     pTympShape.moveTo(-10.1, 0);
@@ -3355,25 +3354,25 @@ function buildPropylaea() {
     pTympShape.lineTo(10.1, 0);
     pTympShape.closePath();
     const pTympGeo = new THREE.ShapeGeometry(pTympShape);
-    const tympPentelic = marbleMaterial({ variant: 'pentelic', tint: 0xdccbb0, roughness: 0.78 });
-    const parianPed = marbleMaterial({ variant: 'parian', tint: 0xeae0cc });
+    const tympPentelic = marbleMaterial({ variant: 'pentelic', tint: 0xe3d3b8, roughness: 0.76 });
+    const parianPed = marbleMaterial({ variant: 'parian', tint: 0xede3cf });
     const pedTrimGeos = [];
     const rakeLen = Math.hypot(10.4, 2.52);
     const rakeAng = Math.atan2(2.52, 10.4);
     for (const sgn of [-1, 1]) {
       const tz = sgn * (20.6 * 0.5 + 0.60 + 0.04);
       const tymp = new THREE.Mesh(pTympGeo, tympPentelic);
-      tymp.position.set(0, 10.66, tz - sgn * 0.14);
+      tymp.position.set(0, 10.66, tz + sgn * 0.03);
       if (sgn < 0) tymp.rotation.y = Math.PI;
       tymp.castShadow = false; tymp.userData.castShadow = false;
       tymp.receiveShadow = true;
       g.add(tymp);
       // Crisp recessed horizontal geison bed + projecting sculpted raking cornice framing the warm marble tympanum
-      pedTrimGeos.push(makeBoxGeo(20.6, 0.20, 0.36, 0, 10.72, tz + sgn * 0.02));
+      pedTrimGeos.push(makeBoxGeo(20.6, 0.22, 0.40, 0, 10.72, tz + sgn * 0.08));
       for (const side of [-1, 1]) {
-        pedTrimGeos.push(makeBoxGeo(rakeLen, 0.24, 0.42, side * 5.2, 10.66 + 1.32, tz + sgn * 0.06, 0, 0, -side * rakeAng));
+        pedTrimGeos.push(makeBoxGeo(rakeLen, 0.26, 0.44, side * 5.2, 10.66 + 1.32, tz + sgn * 0.10, 0, 0, -side * rakeAng));
         // Carved corner palmette akroteria framing both gable eaves
-        const cAc = makeAcroterionGeos(side * 10.35, 10.78, tz + sgn * 0.02, 1.05, sgn < 0 ? Math.PI : 0);
+        const cAc = makeAcroterionGeos(side * 10.35, 10.78, tz + sgn * 0.04, 1.05, sgn < 0 ? Math.PI : 0);
         if (cAc[0]) pedTrimGeos.push(cAc[0]);
       }
       // Sculpted Parian marble central palmette apex acroterion

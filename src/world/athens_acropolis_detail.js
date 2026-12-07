@@ -304,6 +304,12 @@ function buildPhotogrammetryAcropolisCliffs() {
   const summitBedrockSpots = [
     // Left flank (toward Erechtheion & North terrace)
     { x: -120, z: -38, id: 'coast_land_rocks_02', sx: 6.2, sy: 2.3, sz: 5.8, ry: 0.4 },
+    // Round 49 [crop_11 lower-left]: Real photogrammetry karst limestone bedrock outcrops anchoring the base seam
+    // where the tall left Pinakotheke ashlar retaining terrace wall meets the cobblestone Panathenaic approach!
+    { x: -195, z: -20, id: 'coast_land_rocks_02', sx: 4.4, sy: 2.2, sz: 4.0, ry: 0.7 },
+    { x: -192, z: -25, id: 'coast_land_rocks_02', sx: 4.8, sy: 2.4, sz: 4.2, ry: 1.9 },
+    { x: -189, z: -29, id: 'coast_land_rocks_02', sx: 4.6, sy: 2.3, sz: 4.0, ry: 2.8 },
+    { x: -185, z: -33, id: 'coast_land_rocks_02', sx: 4.8, sy: 2.4, sz: 4.2, ry: 0.3 },
     { x: -108, z: -44, id: 'coast_land_rocks_02', sx: 6.8, sy: 2.2, sz: 6.0, ry: 1.7 },
     { x: -94,  z: -48, id: 'coast_land_rocks_02', sx: 6.4, sy: 2.1, sz: 5.6, ry: 2.5 },
     { x: -80,  z: -46, id: 'coast_land_rocks_02', sx: 6.6, sy: 2.2, sz: 5.8, ry: 0.9 },
@@ -1554,9 +1560,12 @@ function buildAcropolisCliffSeamScreeAndTerraces() {
   rockGeo.computeVertexNormals();
 
   const seamPolylines = [
-    // West Approach cliff-to-wall & Nike Bastion base seam (V1 only — South Cliff seam removed so ZERO brown pancake blobs appear in 07/08!)
+    // West Approach cliff-to-wall & Nike Bastion base seam (V1 / Shot 14!)
     [[-198, 22], [-186, 15], [-174, 10], [-162, 5], [-156, -8], [-160, -24], [-168, -36]],
     [[-192, 9], [-180, 4], [-168, 0], [-158, -14]],
+    // Round 49 [crop_11 lower-left]: Weathered Acropolis limestone bedrock outcrops anchoring the bottom seam
+    // where the tall left Pinakotheke ashlar retaining terrace wall meets the cobblestone Panathenaic approach!
+    [[-196, -24], [-192, -28], [-188, -31], [-184, -34]],
   ];
 
   const transforms = [];
