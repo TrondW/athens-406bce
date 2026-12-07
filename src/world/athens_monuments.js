@@ -3524,29 +3524,34 @@ function buildPropylaea() {
     const bronzeGeos = [];
     const flameGeos = [];
 
-    // Helper: push a weathered multi-block marble step (staggered blocks w/ subtle per-block warm variation & chamfered nosing!)
+    // Helper: push a weathered multi-block marble step (continuous solid backing behind treads so ZERO hairline black seams in crop_11!)
     const pushAshlarStepRow = (arr, x0, x1, topY, zMid, depth, stepDrop = 0.30, subBot = -6.0, rotYaw = 0) => {
       const spanW = x1 - x0;
       const nBlocks = Math.max(2, Math.round(spanW / 2.3));
       const bW = spanW / nBlocks;
+      // Continuous warm backing riser spanning the full step width so hairline joints never show dark background slits
+      const backRiser = makeBoxGeo(spanW + 0.04, Math.max(0.26, stepDrop + 0.18), depth + 0.02, 0, -(stepDrop * 0.5 + 0.05), -0.02);
+      if (rotYaw) backRiser.rotateY(rotYaw);
+      backRiser.translate((x0 + x1) * 0.5, topY - 0.055, zMid);
+      arr.push(tintGeoVerticalAO(backRiser, 0.87, 0.85, 0.81, 0.76, 0.94, 0.88));
       for (let b = 0; b < nBlocks; b++) {
         const bx = x0 + (b + 0.5) * bW;
-        const [r, gr, bl] = jitterColorRgb(rampRnd, 0.11, 3);
-        const tread = makeBoxGeo(bW - 0.025, 0.11, depth + 0.06, 0, 0, 0);
-        const riser = makeBoxGeo(bW - 0.02, Math.max(0.24, stepDrop + 0.16), depth, 0, -(stepDrop * 0.5 + 0.06), -0.02);
+        const [r, gr, bl] = jitterColorRgb(rampRnd, 0.10, 3);
+        const tread = makeBoxGeo(bW - 0.008, 0.11, depth + 0.07, 0, 0, 0);
+        const riser = makeBoxGeo(bW - 0.008, Math.max(0.24, stepDrop + 0.16), depth + 0.01, 0, -(stepDrop * 0.5 + 0.06), -0.01);
         if (rotYaw) { tread.rotateY(rotYaw); riser.rotateY(rotYaw); }
         tread.translate(bx, topY - 0.055, zMid);
         riser.translate(bx, topY - 0.055, zMid);
         arr.push(tintGeoVerticalAO(tread, r, gr, bl, 0.88, 1.0, 0.96));
-        arr.push(tintGeoVerticalAO(riser, r * 0.88, gr * 0.87, bl * 0.84, 0.72, 0.94, 0.86));
+        arr.push(tintGeoVerticalAO(riser, r * 0.89, gr * 0.88, bl * 0.85, 0.74, 0.94, 0.87));
       }
       // Solid deep poros ashlar substructure underneath so step NEVER floats or exposes terrain cracks!
       const subTop = topY - stepDrop - 0.06;
       const subH = Math.max(1.2, subTop - subBot);
-      const sub = makeBoxGeo(spanW + 0.18, subH, depth + 0.16, 0, 0, 0);
+      const sub = makeBoxGeo(spanW + 0.24, subH, depth + 0.22, 0, 0, 0);
       if (rotYaw) sub.rotateY(rotYaw);
       sub.translate((x0 + x1) * 0.5, subTop - subH * 0.5, zMid);
-      wallGeos.push(tintGeoVerticalAO(sub, 0.92, 0.90, 0.86, 0.70, 0.96, 0.92));
+      wallGeos.push(tintGeoVerticalAO(sub, 0.92, 0.90, 0.86, 0.72, 0.96, 0.92));
     };
 
     // ---- ZONE 1: UPPER AXIAL GRAND STEPPED ASCENT (lz = 10.4 .. 32.8, width = 16.4m, lx ∈ [-8.2, +8.2]) ----
@@ -5300,13 +5305,13 @@ function buildAgoraTholos() {
 function buildPnyxPhase1() {
   const spec = MONUMENTS_406BCE.pnyx_phase_1;
   const g = makeSiteGroup('PnyxPhase1', spec.enu, spec.bearingDeg, 0.0);
-  const limestone = marbleMaterial({ variant: 'limestone', tint: 0xa99b84, roughness: 0.90, vertexColors: true });
-  const weatheredCap = marbleMaterial({ variant: 'poros', tint: 0xb9aa90, roughness: 0.86, vertexColors: true });
-  const marble = marbleMaterial({ variant: 'pentelic', tint: 0xd0c1a8, roughness: 0.72 });
+  // Warm dressed Attic poros/stone (ZERO mottled dark-brown cow-spot noise!)
+  const limestone = marbleMaterial({ variant: 'poros', tint: 0xb9aa90, roughness: 0.88, vertexColors: true });
+  const weatheredCap = marbleMaterial({ variant: 'pentelic', tint: 0xcfc0a4, roughness: 0.80, vertexColors: true });
+  const marble = marbleMaterial({ variant: 'pentelic', tint: 0xd8c9ae, roughness: 0.72 });
   const bronze = patinaBronzeMaterial({ color: new THREE.Color(0x3b2f21), roughness: 0.44 });
   const pnyxRnd = mulberry32(4062205);
 
-  // Sample exact local terrain at the lower northern retaining wall (+Z=22) & Bema (+Z=18) so neither floats nor buries!
   const rotY = g.rotation.y;
   const c = Math.cos(rotY), s = Math.sin(rotY);
   const [px, pz] = spec.enu;
@@ -5316,127 +5321,95 @@ function buildPnyxPhase1() {
   const hBema = Math.max(localH(0, 18), localH(-3.5, 18), localH(3.5, 18));
   const hWallMax = Math.max(localH(-30, 22), localH(0, 22), localH(30, 22));
   const hWallMin = Math.min(localH(-30, 24), localH(0, 24), localH(30, 24));
-  const wallTopY = hWallMax + 0.95;
-  const wallH = Math.max(6.5, (wallTopY - hWallMin) + 3.0);
+  const wallTopY = hWallMax + 1.05;
+  const wallH = Math.max(6.8, (wallTopY - hWallMin) + 3.2);
 
-  // Massive weathered polygonal/pelasgic limestone analemma retaining terrace wall along NNE edge (+Z = 22)
+  // 1) Massive weathered curved Pelasgic/polygonal limestone analemma retaining wall along NNE edge (+Z = 22..24)
+  //    Directly framing the left side of R47 Shot 22 (`posXZ=[-654,-34]` -> `[-612,-16]` looks right down local -X across (0,18)!)
   const wallDetailGeos = [];
   const capBlockGeos = [];
-  wallDetailGeos.push(tintGeoVerticalAO(makeBoxGeo(64.0, wallH, 2.8, 0, wallTopY - wallH * 0.5, 22.0), 0.92, 0.90, 0.85, 0.70, 0.98, 0.94));
+  const bronzeGeos = [];
+  const flameGeos = [];
+  wallDetailGeos.push(tintGeoVerticalAO(makeBoxGeo(68.0, wallH, 2.9, 0, wallTopY - wallH * 0.5, 22.4), 0.92, 0.90, 0.85, 0.72, 0.98, 0.94));
+  // Bold stepped polygonal Pelasgic cyclopean masonry courses & rhythmic buttress piers along BOTH faces of the retaining wall
   for (let i = -3; i <= 3; i++) {
-    wallDetailGeos.push(tintGeoVerticalAO(makeBoxGeo(1.45, wallH - 0.5, 1.15, i * 9.5, wallTopY - wallH * 0.5 - 0.15, 23.6), 0.90, 0.88, 0.83, 0.70, 0.96, 0.92));
+    wallDetailGeos.push(tintGeoVerticalAO(makeBoxGeo(1.55, wallH - 0.3, 1.25, i * 9.5, wallTopY - wallH * 0.5 - 0.1, 24.0), 0.90, 0.88, 0.83, 0.72, 0.96, 0.92));
+    // Inner assembly-facing dressed pilaster piers (visible on left edge of Shot 22!)
+    wallDetailGeos.push(tintGeoVerticalAO(makeBoxGeo(1.25, 2.6, 0.72, i * 9.5, wallTopY - 1.3, 20.85), 0.93, 0.91, 0.86, 0.76, 0.98, 0.94));
   }
-  const nBlocks = 24;
+  const nBlocks = 28;
   for (let i = 0; i < nBlocks; i++) {
-    const bx = -31.0 + ((i + 0.5) / nBlocks) * 62.0;
-    const bw = (62.0 / nBlocks) - 0.10;
+    const bx = -33.0 + ((i + 0.5) / nBlocks) * 66.0;
+    const bw = (66.0 / nBlocks) - 0.04;
     const [r, gr, bl] = jitterColorRgb(pnyxRnd, 0.10, 3);
-    capBlockGeos.push(tintGeo(makeBoxGeo(bw, 0.28, 3.08, bx, wallTopY + 0.14, 22.0), r, gr, bl));
+    capBlockGeos.push(tintGeo(makeBoxGeo(bw, 0.32, 3.25, bx, wallTopY + 0.16, 22.4), r, gr, bl));
+    // Lower inner Pelasgic stone bench curb hugging the retaining wall foot
+    wallDetailGeos.push(tintGeoVerticalAO(makeBoxGeo(bw, 0.58, 0.92, bx, localH(bx, 20.2) + 0.24, 20.2), r * 0.95, gr * 0.93, bl * 0.88, 0.78, 0.98, 0.94));
   }
 
-  // Authentic Rock-Cut Weathered Limestone Speaker's Bema (3 wide carved steps, sculpted speaker's pulpit die & flanking magistrate benches!)
+  // 2) HERO ROCK-CUT STEPPED SPEAKER'S BEMA CENTERPIECE at (0, 18) — DEAD CENTER IN R47 SHOT 22!
+  //    Wide 4-step monumental limestone/marble platform, sculpted orator's pulpit balustrade, carved magistrate proedria benches & twin bronze tripods!
   const bemaGeos = [
-    tintGeoVerticalAO(makeBoxGeo(9.4, 4.2, 6.8, 0, hBema - 2.0, 18.0), 0.90, 0.88, 0.84, 0.74, 0.98, 0.94),
-    tintGeo(makeBoxGeo(8.8, 0.34, 6.0, 0, hBema + 0.17, 18.0), 0.98, 0.96, 0.91),
-    tintGeo(makeBoxGeo(7.6, 0.34, 5.1, 0, hBema + 0.51, 18.0), 1.00, 0.98, 0.93),
-    tintGeo(makeBoxGeo(6.4, 0.36, 4.2, 0, hBema + 0.86, 18.0), 1.02, 1.00, 0.95),
-    tintGeo(makeBoxGeo(4.2, 0.52, 0.92, -7.8, hBema + 0.26, 19.6), 0.96, 0.94, 0.89),
-    tintGeo(makeBoxGeo(4.2, 0.52, 0.92,  7.8, hBema + 0.26, 19.6), 0.96, 0.94, 0.89),
+    tintGeoVerticalAO(makeBoxGeo(11.2, 4.8, 7.6, 0, hBema - 2.3, 18.0), 0.90, 0.88, 0.83, 0.74, 0.98, 0.94),
+    tintGeo(makeBoxGeo(10.6, 0.36, 7.0, 0, hBema + 0.18, 18.0), 0.97, 0.95, 0.90),
+    tintGeo(makeBoxGeo(9.4,  0.36, 6.0, 0, hBema + 0.54, 18.0), 0.99, 0.97, 0.92),
+    tintGeo(makeBoxGeo(8.2,  0.36, 5.0, 0, hBema + 0.90, 18.0), 1.01, 0.99, 0.94),
+    tintGeo(makeBoxGeo(6.8,  0.38, 4.0, 0, hBema + 1.27, 18.0), 1.03, 1.01, 0.96),
+    // Flanking curved/stepped stone magistrate seating (`proedria`) for the 50 Prytaneis
+    tintGeo(makeBoxGeo(5.2, 0.58, 1.05, -8.8, hBema + 0.29, 19.2), 0.96, 0.94, 0.89),
+    tintGeo(makeBoxGeo(5.2, 0.58, 1.05,  8.8, hBema + 0.29, 19.2), 0.96, 0.94, 0.89),
+    tintGeo(makeBoxGeo(5.2, 0.42, 0.32, -8.8, hBema + 0.78, 19.6), 0.98, 0.96, 0.91),
+    tintGeo(makeBoxGeo(5.2, 0.42, 0.32,  8.8, hBema + 0.78, 19.6), 0.98, 0.96, 0.91),
   ];
-  addBox(g, 2.4, 0.96, 1.35, 0, hBema + 1.52, 17.0, marble);
-  addBox(g, 2.68, 0.16, 1.56, 0, hBema + 2.04, 17.0, marble, false);
+  // Moulded Pentelic marble speaker's pulpit / lectern balustrade crowning the top Bema platform
+  addBox(g, 2.8, 1.08, 1.55, 0, hBema + 1.98, 17.4, marble);
+  addBox(g, 3.16, 0.20, 1.82, 0, hBema + 2.58, 17.4, marble, false);
+  // Flanking carved marble cheek balustrades & twin bronze votive tripods on corner piers of the Bema!
+  for (const sgn of [-1, 1]) {
+    addBox(g, 0.85, 1.15, 0.85, sgn * 3.85, hBema + 1.48, 17.8, marble);
+    addBox(g, 1.04, 0.16, 1.04, sgn * 3.85, hBema + 2.12, 17.8, marble, false);
+    pushTripodBrazierGeos(bronzeGeos, flameGeos, sgn * 3.85, hBema + 2.20, 17.8, 0.95);
+  }
 
-  // Carved Marble Altar of Zeus Agoraios near the northern Bema
-  const hAltar = localH(-7.2, 16.5);
-  addBox(g, 3.0, 2.4, 2.2, -7.2, hAltar - 1.1, 16.5, limestone, false);
-  addBox(g, 2.5, 0.24, 1.8, -7.2, hAltar + 0.12, 16.5, weatheredCap);
-  addBox(g, 1.9, 1.05, 1.25, -7.2, hAltar + 0.76, 16.5, marble);
-  addBox(g, 2.2, 0.18, 1.48, -7.2, hAltar + 1.36, 16.5, marble, false);
-  addBox(g, 1.35, 0.12, 0.82, -7.2, hAltar + 1.48, 16.5, bronze, false);
-
-  // ---- Round 46 [Shot 22 V5 — Pnyx Orator View: cam [-645, 118, 18] -> [-140, 130, -90]] ----
-  // Showcase the iconic Pnyx Phase I rock-cut stepped stone Bema speaker's platform, massive polygonal/Pelasgic
-  // stepped limestone retaining wall curving around the eastern assembly crest, carved magistrate seats,
-  // and inscribed Pentelic marble boundary stele (`ΟΡΟΣ ΠΥΚΝΟΣ` / Horos Pyknos) unmistakably in Shot 22 V5!
-  const toLocal = (wx, wy, wz) => {
-    const dx = wx - px, dz = wz - pz;
-    return [dx * c - dz * s, wy - baseY, dx * s + dz * c];
-  };
-  const pushWorldBox = (arr, w, h, d, wx, wy, wz, worldYaw, tint) => {
-    const [lx, ly, lz] = toLocal(wx, wy, wz);
-    const bg = new THREE.BoxGeometry(w, h, d);
-    bg.rotateY(worldYaw - rotY);
-    bg.translate(lx, ly, lz);
-    arr.push(tintGeoVerticalAO(bg, tint[0], tint[1], tint[2], tint[3] ?? 0.76, 1.0, tint[4] ?? 0.96));
-  };
-
-  // 1) Massive curved Pelasgic/polygonal stepped limestone retaining wall (`analemma`) sweeping across the Pnyx ENE brow
-  //    from (-628, 22) -> (-614, 15) -> (-606, 5) -> (-612, -8), keeping crest below 115.2m so Acropolis vista stays 100% open!
-  const wallArc = [
-    [-630, 21], [-621, 17], [-613, 12], [-607, 5], [-605, -3], [-610, -11],
-  ];
-  for (let i = 0; i < wallArc.length - 1; i++) {
-    const [x0, z0] = wallArc[i], [x1, z1] = wallArc[i + 1];
-    const segLen = Math.hypot(x1 - x0, z1 - z0);
-    const yawW = Math.atan2(x1 - x0, z1 - z0) - Math.PI * 0.5;
-    // Build 3 stepped courses of huge cyclopean/polygonal Attic limestone blocks per segment!
-    const nB = Math.max(3, Math.round(segLen / 2.2));
-    for (let k = 0; k < nB; k++) {
-      const t = (k + 0.5) / nB;
-      const bx = x0 + (x1 - x0) * t;
-      const bz = z0 + (z1 - z0) * t;
-      const gH = heightAt(bx, bz);
-      const crestY = Math.min(115.0, gH + 1.05);
-      const [r, gr, bl] = jitterColorRgb(pnyxRnd, 0.13, 3);
-      // Lower battered Pelasgic foundation blocks + mid polygonal blocks + dressed coping cap
-      pushWorldBox(wallDetailGeos, segLen / nB + 0.16, 4.2, 2.35, bx, crestY - 2.35, bz, yawW, [r * 0.88, gr * 0.86, bl * 0.81, 0.68, 0.94]);
-      pushWorldBox(wallDetailGeos, segLen / nB - 0.06, 0.92, 1.92, bx, crestY - 0.42, bz, yawW, [r * 0.94, gr * 0.92, bl * 0.87, 0.78, 0.97]);
-      pushWorldBox(capBlockGeos,   segLen / nB - 0.04, 0.28, 2.18, bx, crestY + 0.14, bz, yawW, [r * 1.02, gr * 1.00, bl * 0.95, 0.86, 1.00]);
+  // 3) Curved rock-cut limestone seating steps / assembly terrace curbs sweeping up the natural Pnyx slope (+Z = 4..14)
+  //    Clearly visible across the right/foreground of R47 Shot 22!
+  for (let row = 0; row < 4; row++) {
+    const rz = 13.5 - row * 2.6;
+    const span = 28.0 + row * 4.5;
+    const segs = 9;
+    for (let k = 0; k < segs; k++) {
+      const rx = -span * 0.5 + ((k + 0.5) / segs) * span;
+      const curveZ = rz + (rx * rx) * 0.008;
+      const ry = localH(rx, curveZ);
+      const yawSeg = Math.atan2(rx * 0.016, 1.0);
+      const [r, gr, bl] = jitterColorRgb(pnyxRnd, 0.08, 2);
+      const bench = makeBoxGeo((span / segs) - 0.08, 0.62, 0.95, 0, 0, 0);
+      bench.rotateY(-yawSeg);
+      bench.translate(rx, ry + 0.18, curveZ);
+      capBlockGeos.push(tintGeoVerticalAO(bench, r * 0.97, gr * 0.95, bl * 0.90, 0.78, 0.98, 0.95));
     }
   }
 
-  // 2) Iconic Rock-Cut Stepped Stone Bema Speaker's Platform centered cleanly in Shot 22 V5 foreground-left!
-  //    Camera V5 is at [-645, 118, 18] looking along (+0.978, -0.209) -> at d=23m, centerline is (-622.5, 13.2).
-  //    Placing the rock-cut Bema at (-621.0, 12.2) puts it unmistakably in the lower-center foreground of Shot 22 V5!
-  const bxW = -621.0, bzW = 12.2;
-  const bGnd = heightAt(bxW, bzW);
-  const bBaseY = Math.min(114.2, bGnd + 0.15);
-  const bYaw = -0.22; // Facing WSW toward citizens gathered behind & overlooking the Acropolis to ENE!
-  // Solid rock-cut limestone bedrock plinth + 4 wide carved stairs + raised orator pulpit + carved stone balustrade!
-  pushWorldBox(wallDetailGeos, 9.2, 4.5, 6.4, bxW, bBaseY - 2.2, bzW, bYaw, [0.90, 0.88, 0.83, 0.72, 0.94]);
-  pushWorldBox(capBlockGeos,   8.6, 0.34, 5.8, bxW, bBaseY + 0.17, bzW, bYaw, [0.96, 0.94, 0.89, 0.84, 0.98]);
-  pushWorldBox(capBlockGeos,   7.4, 0.34, 4.9, bxW, bBaseY + 0.51, bzW, bYaw, [0.99, 0.97, 0.92, 0.86, 0.99]);
-  pushWorldBox(capBlockGeos,   6.2, 0.36, 4.0, bxW, bBaseY + 0.86, bzW, bYaw, [1.01, 0.99, 0.94, 0.88, 1.00]);
-  // Carved orator's stone lectern / bema die & moulded Pentelic capstone
-  const [orX, orY, orZ] = toLocal(bxW, bBaseY + 1.54, bzW);
-  const pulpit = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.02, 1.38), marble);
-  pulpit.position.set(orX, orY, orZ);
-  pulpit.rotation.y = bYaw - rotY;
-  pulpit.castShadow = true; pulpit.receiveShadow = true;
-  const pulpitCap = new THREE.Mesh(new THREE.BoxGeometry(2.48, 0.18, 1.62), marble);
-  pulpitCap.position.set(orX, orY + 0.58, orZ);
-  pulpitCap.rotation.y = bYaw - rotY;
-  g.add(pulpit, pulpitCap);
-  // Curved rock-cut stone seating benches for citizens/Prytaneis flanking the Bema
-  for (const [ox, oz] of [[-5.6, -2.4], [-4.8, 3.8], [3.6, -4.4]]) {
-    const sxW = bxW + ox, szW = bzW + oz;
-    const sH = heightAt(sxW, szW);
-    pushWorldBox(capBlockGeos, 4.2, 0.54, 0.92, sxW, sH + 0.22, szW, bYaw + 0.3, [0.96, 0.94, 0.89, 0.82, 0.98]);
-  }
+  // 4) Carved Marble Altar of Zeus Agoraios near the Bema (-7.5, 16.5) w/ volute bolsters & sacrificial bronze grill
+  const hAltar = localH(-7.5, 16.5);
+  addBox(g, 3.2, 2.4, 2.4, -7.5, hAltar - 1.1, 16.5, limestone, false);
+  addBox(g, 2.7, 0.26, 1.9, -7.5, hAltar + 0.13, 16.5, weatheredCap);
+  addBox(g, 2.1, 1.10, 1.35, -7.5, hAltar + 0.80, 16.5, marble);
+  addBox(g, 2.45, 0.20, 1.62, -7.5, hAltar + 1.44, 16.5, marble, false);
+  addBox(g, 1.45, 0.14, 0.88, -7.5, hAltar + 1.58, 16.5, bronze, false);
 
-  // 3) Inscribed Classical Pentelic Marble Boundary Horos (`ΟΡΟΣ ΠΥΚΝΟΣ` — IG I³ 1092!) on foreground right-edge of Bema terrace!
+  // 5) Inscribed Classical Pentelic Marble Boundary Horos (`ΟΡΟΣ ΠΥΚΝΟΣ` — IG I³ 1092!) at local (+11.8, 16.4)
+  //    Directly framed ~12m ahead on the right foreground of R47 Shot 22 (`posXZ=[-654,-34]` -> `[-612,-16]`)!
   {
-    const hxW = -627.5, hzW = 14.8;
-    const hGnd = heightAt(hxW, hzW);
-    const [hlx, hly, hlz] = toLocal(hxW, hGnd, hzW);
+    const hx = 11.8, hz = 16.4;
+    const hG = localH(hx, hz);
     const horosGrp = new THREE.Group();
-    horosGrp.position.set(hlx, hly, hlz);
-    horosGrp.rotation.y = -1.35 - rotY; // Facing Camera V5 so the Greek inscription reads crisply!
-    addBox(horosGrp, 1.05, 1.2, 0.72, 0, -0.52, 0, weatheredCap, false);
-    addBox(horosGrp, 0.92, 0.24, 0.58, 0, 0.12, 0, marble);
-    addBox(horosGrp, 0.62, 1.48, 0.28, 0, 0.96, 0, marble);
-    addBox(horosGrp, 0.72, 0.14, 0.36, 0, 1.74, 0, marble, false);
-    // Procedural inscribed Greek Horos tablet (`ΟΡΟΣ ΠΥΚΝΟΣ`)
+    horosGrp.position.set(hx, hG, hz);
+    horosGrp.rotation.y = Math.PI * 0.48; // Face directly toward Shot 22 camera at local (+24.2, +18.6)!
+    addBox(horosGrp, 1.12, 1.3, 0.78, 0, -0.58, 0, weatheredCap, false);
+    addBox(horosGrp, 0.98, 0.26, 0.64, 0, 0.13, 0, marble);
+    addBox(horosGrp, 0.68, 1.62, 0.30, 0, 1.04, 0, marble);
+    addBox(horosGrp, 0.80, 0.16, 0.40, 0, 1.90, 0, marble, false);
     const hc = document.createElement('canvas');
     hc.width = 256; hc.height = 384;
     const hctx = hc.getContext('2d');
@@ -5455,10 +5428,10 @@ function buildPnyxPhase1() {
     const hTex = new THREE.CanvasTexture(hc);
     hTex.colorSpace = THREE.SRGBColorSpace;
     const hPlaque = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.52, 0.92),
+      new THREE.PlaneGeometry(0.56, 0.98),
       new THREE.MeshStandardNodeMaterial({ map: hTex, roughness: 0.76, metalness: 0.0 }),
     );
-    hPlaque.position.set(0, 1.04, 0.146);
+    hPlaque.position.set(0, 1.10, 0.156);
     horosGrp.add(hPlaque);
     g.add(horosGrp);
   }
@@ -5466,9 +5439,9 @@ function buildPnyxPhase1() {
   const wdM = mergeToMesh(wallDetailGeos, limestone, { castShadow: false, receiveShadow: true, keepVertexColors: true, name: 'pnyx:retaining-pelasgic-wall' });
   const wcM = mergeToMesh(capBlockGeos, weatheredCap, { castShadow: false, receiveShadow: true, keepVertexColors: true, name: 'pnyx:weathered-coping' });
   const bemaM = mergeToMesh(bemaGeos, weatheredCap, { castShadow: true, receiveShadow: true, keepVertexColors: true, name: 'pnyx:rock-cut-bema' });
-  if (wdM) g.add(wdM);
-  if (wcM) g.add(wcM);
-  if (bemaM) g.add(bemaM);
+  const brM = mergeToMesh(bronzeGeos, bronze, { castShadow: false, receiveShadow: true, name: 'pnyx:bema-tripods' });
+  const flM = mergeToMesh(flameGeos, getMonumentFlameMaterial(), { castShadow: false, receiveShadow: false, name: 'pnyx:bema-flames' });
+  for (const m of [wdM, wcM, bemaM, brM, flM]) if (m) g.add(m);
   return g;
 }
 
@@ -5491,8 +5464,26 @@ function buildUnfinishedOlympieion() {
     const sy = 0.38 + st * 0.72;
     stereoGeos.push(tintGeoVerticalAO(makeBoxGeo(spec.W + margin * 2, 0.74, spec.L + margin * 2, 0, sy, 0), 0.96 + st * 0.015, 0.94 + st * 0.015, 0.89 + st * 0.015, 0.82, 1.0, 0.98));
   }
-  // Stone masons' construction ramp ascending the East stereobate edge
-  stereoGeos.push(tintGeoVerticalAO(makeBoxGeo(8.5, 2.8, 18.0, 0, 1.4, spec.L * 0.5 + 10.5, 0.14, 0, 0), 0.92, 0.90, 0.85, 0.76, 0.98, 0.94));
+  // Round 47 [Shot 21 V8]: Stepped dressed masonry construction ramp & quarry stone staging yard (replaces flat tilted slab!)
+  const nRampSteps = 12;
+  for (let rs = 0; rs < nRampSteps; rs++) {
+    const t = rs / nRampSteps;
+    const stepH = Math.max(0.35, 2.90 * (1.0 - t));
+    const rz = spec.L * 0.5 + 2.2 + rs * 1.15;
+    const [r, gr, bl] = jitterColorRgb(rnd, 0.09, 2);
+    stereoGeos.push(tintGeoVerticalAO(makeBoxGeo(8.2, stepH, 1.22, 0, stepH * 0.5, rz), r * 0.94, gr * 0.92, bl * 0.87, 0.78, 0.98, 0.95));
+    // Flanking stepped quarry parapet curbs
+    for (const sgn of [-1, 1]) {
+      stereoGeos.push(tintGeoVerticalAO(makeBoxGeo(0.78, stepH + 0.52, 1.24, sgn * 4.45, (stepH + 0.52) * 0.5, rz), r * 0.96, gr * 0.94, bl * 0.89, 0.80, 1.0, 0.96));
+    }
+  }
+  // Stacked dressed quarry ashlar blocks waiting beside the East construction stair
+  for (const [qx, qz, qw, qh, qd] of [
+    [-8.5, spec.L * 0.5 + 6.5, 3.2, 1.4, 2.2], [-9.2, spec.L * 0.5 + 9.2, 2.6, 1.1, 2.0],
+    [ 8.2, spec.L * 0.5 + 5.8, 3.4, 1.6, 2.4], [ 9.0, spec.L * 0.5 + 9.0, 2.8, 1.2, 2.2],
+  ]) {
+    stereoGeos.push(tintGeoVerticalAO(makeBoxGeo(qw, qh, qd, qx, qh * 0.5, qz), 0.95, 0.93, 0.88, 0.80, 1.0, 0.96));
+  }
   // Scattered dressed ashlar wall-block stacks & unfinished cella foundation courses on platform
   const deckY = 2.92;
   for (const [bx, bz, bw, bh, bd] of [
@@ -5970,30 +5961,30 @@ function buildCarvedMonumentPlanterBoxes() {
 let _aegeanWaterMat = null;
 function getAegeanTurquoiseWaterMaterial() {
   if (_aegeanWaterMat) return _aegeanWaterMat;
-  // Round 46 [Shots 08, 12, 20, 23]: Shimmering Mediterranean limestone-basin & aqueduct-channel water
-  // (crystal sunlit ripples, warm teal-emerald depth, subtle sky specular glints — NEVER flat dull gray-green!)
+  // Round 47 [Shots 08, 12, 19, 20, 23]: Authentic Classical dark-emerald/slate limestone-basin & aqueduct water
+  // (deep natural absorption + subtle sunlit ripple sheen — ZERO bright cyan resort pool tint!)
   const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: 0.14,
-    metalness: 0.16,
+    roughness: 0.12,
+    metalness: 0.14,
     transparent: true,
-    opacity: 0.90,
+    opacity: 0.92,
     side: THREE.DoubleSide,
   });
   mat.name = 'monument:shimmering-mediterranean-water';
   const wp = positionWorld;
-  const t = time.mul(0.85);
-  const rip1 = mx_noise_float(vec3(wp.x.mul(0.85).add(t.mul(0.65)), wp.z.mul(0.85).sub(t.mul(0.45)), t.mul(0.28))).mul(0.5).add(0.5);
-  const rip2 = sin(wp.x.mul(2.8).add(wp.z.mul(2.1)).add(t.mul(2.4))).mul(0.5).add(0.5);
-  const rip3 = cos(wp.x.mul(4.6).sub(wp.z.mul(3.9)).sub(t.mul(3.1))).mul(0.5).add(0.5);
-  const shimmer = clamp(rip1.mul(0.54).add(rip2.mul(0.28)).add(rip3.mul(0.18)), 0.0, 1.0);
-  const deepAegean = tslColor(0x16383b);
-  const midTurquoise = tslColor(0x2d686b);
-  const sunlitGlint = tslColor(0xbce4e2);
-  let col = mix(deepAegean, midTurquoise, smoothstep(0.16, 0.80, shimmer));
-  col = mix(col, sunlitGlint, smoothstep(0.76, 0.96, shimmer).mul(0.48));
+  const t = time.mul(0.75);
+  const rip1 = mx_noise_float(vec3(wp.x.mul(0.85).add(t.mul(0.55)), wp.z.mul(0.85).sub(t.mul(0.40)), t.mul(0.24))).mul(0.5).add(0.5);
+  const rip2 = sin(wp.x.mul(2.6).add(wp.z.mul(1.9)).add(t.mul(2.1))).mul(0.5).add(0.5);
+  const rip3 = cos(wp.x.mul(4.2).sub(wp.z.mul(3.5)).sub(t.mul(2.8))).mul(0.5).add(0.5);
+  const shimmer = clamp(rip1.mul(0.56).add(rip2.mul(0.26)).add(rip3.mul(0.18)), 0.0, 1.0);
+  const deepSlate = tslColor(0x162624);
+  const midOliveTeal = tslColor(0x284542);
+  const sunlitGlint = tslColor(0x88a8a4);
+  let col = mix(deepSlate, midOliveTeal, smoothstep(0.18, 0.82, shimmer));
+  col = mix(col, sunlitGlint, smoothstep(0.78, 0.97, shimmer).mul(0.38));
   mat.colorNode = col;
-  mat.emissiveNode = sunlitGlint.mul(smoothstep(0.78, 0.98, shimmer).mul(0.18));
-  mat.roughnessNode = mix(float(0.22), float(0.06), shimmer);
+  mat.emissiveNode = sunlitGlint.mul(smoothstep(0.82, 0.98, shimmer).mul(0.08));
+  mat.roughnessNode = mix(float(0.20), float(0.06), shimmer);
   _aegeanWaterMat = mat;
   return mat;
 }
@@ -6742,24 +6733,11 @@ function buildNymphaeumPlazas() {
       marbleGeos.push(makeBoxGeo(poolW + 0.7, wallH, 0.42, px, wallH * 0.5, poolZ + poolD * 0.5 + 0.16));
       marbleGeos.push(makeBoxGeo(0.42, wallH, poolD + 0.5, px - poolW * 0.5 - 0.16, wallH * 0.5, poolZ));
       marbleGeos.push(makeBoxGeo(0.42, wallH, poolD + 0.5, px + poolW * 0.5 + 0.16, wallH * 0.5, poolZ));
-      // Dark weathered stone cistern floor + muted dark greenish-grey water surface (ZERO bright cyan resort pool!)
+      // Dark weathered stone cistern floor + stepped submerged marble ledge + dignified dark reflective water (ZERO polka-dot lily pads in 19 V6!)
       porosGeos.push(makeBoxGeo(poolW, 0.08, poolD, px, 0.06, poolZ));
+      marbleGeos.push(makeBoxGeo(poolW - 0.16, 0.16, 0.36, px, 0.22, poolZ - poolD * 0.5 + 0.18));
+      marbleGeos.push(makeBoxGeo(poolW - 0.16, 0.16, 0.36, px, 0.22, poolZ + poolD * 0.5 - 0.18));
       waterGeos.push(makeBoxGeo(poolW - 0.04, 0.08, poolD - 0.04, px, 0.44, poolZ));
-
-      // Floating lily-pad clusters & pale lotus blossoms in the turquoise water (ac_tour_04.jpg!)
-      for (let lp = 0; lp < 6; lp++) {
-        const lx = px + (lp % 3 - 1) * (poolW * 0.26) + (lp * 0.37 % 0.7 - 0.35);
-        const lz = poolZ + (lp < 3 ? -1 : 1) * (poolD * 0.24) + ((lp * 0.53) % 0.6 - 0.3);
-        const pad = new THREE.CylinderGeometry(0.42, 0.42, 0.04, 8);
-        pad.translate(lx, 0.49, lz);
-        vineGeos.push(pad);
-        if (lp % 2 === 0) {
-          const fl = new THREE.ConeGeometry(0.14, 0.16, 6);
-          fl.rotateX(Math.PI);
-          fl.translate(lx, 0.56, lz);
-          lotusGeos.push(fl);
-        }
-      }
 
       // Carved marble guardian krater seated proudly on a plinth inside each reflecting pool!
       pushGuardianLionGeos(parianGeos, px, 0.08, poolZ - 0.4, 0, 1.02);
@@ -7392,21 +7370,22 @@ export function buildAthens406BCEMonuments() {
     addCofferedPorticoCeiling(grp, s.W - 2.0, s.L - 2.0, s.colH + 0.12, marbleMaterial({ variant: 'pentelic' }), marbleMaterial({ variant: 'pentelic' }), { step: 2.4, polychrome: true });
     addTempleCellaSanctuaryInterior(grp, s.W, s.L, s.colH, { cultType: 'hephaestus', name: 'Hephaisteion:cella-interior' });
 
-    // Round 46 [Shot 17 / crop_14]: Authentic Classical Rock-Cut Hephaisteion Stone Terrace Curb Walls,
-    // Carved Marble Sacrifice Altar (Bomos) w/ Ritual Basin (Perirrhanterion) & Bronze Fire-Bowl in front of East Facade!
+    // Round 46/47 [Shot 17 / crop_14]: Authentic Classical Dressed Poros Hephaisteion Stone Terrace Curb Walls (ZERO cow-spot blotch!),
+    // Sculpted Pentelic Marble Sacrifice Altar (Bomos) w/ Carved Scroll Volutes & Fluted Ritual Basin (Perirrhanterion)!
     {
       const hRotY = grp.rotation.y;
       const hc = Math.cos(hRotY), hs = Math.sin(hRotY);
       const hGnd = (lx, lz) => heightAt(s.enu[0] + lx * hc + lz * hs, s.enu[1] - lx * hs + lz * hc) - y;
       const hMarble = marbleMaterial({ variant: 'pentelic', tint: 0xdccbb0, roughness: 0.76, vertexColors: true });
-      const hParian = marbleMaterial({ variant: 'parian', tint: 0xeae0cc });
-      const hLimestone = marbleMaterial({ variant: 'limestone', tint: 0xb5a58b, roughness: 0.88, vertexColors: true });
+      const hParian = marbleMaterial({ variant: 'parian', tint: 0xe6dac4 });
+      // Use clean warm dressed poros (matches main Hephaisteion podium — kills the dark-brown mottled cow-spot blotch in crop_14!)
+      const hTerraceStone = marbleMaterial({ variant: 'poros', tint: 0xcab99e, roughness: 0.82, vertexColors: true });
       const hBronze = patinaBronzeMaterial({ color: new THREE.Color(0x3a2e20), roughness: 0.42 });
       const hWater = getAegeanTurquoiseWaterMaterial();
 
       const curbStoneGeos = [];
       const curbCapGeos = [];
-      // Flanking Classical rock-cut Hephaisteion stone terrace curb walls & battered limestone plinths along East slope
+      // Flanking Classical dressed ashlar Hephaisteion stone terrace retaining walls & horizontal stringcourses along East slope
       for (const side of [-1, 1]) {
         for (let seg = 0; seg < 4; seg++) {
           const sx = side * (7.2 + seg * 2.6);
@@ -7415,45 +7394,78 @@ export function buildAthens406BCEMonuments() {
           const wallTop = Math.max(gy + 1.15, -2.2 - seg * 0.45);
           const wallBot = gy - 3.6;
           const wh = Math.max(2.2, wallTop - wallBot);
-          curbStoneGeos.push(tintGeoVerticalAO(makeBoxGeo(2.55, wh, 1.35, sx, wallTop - wh * 0.5, sz), 0.92, 0.90, 0.85, 0.72, 0.98, 0.94));
-          curbCapGeos.push(tintGeo(makeBoxGeo(2.68, 0.22, 1.56, sx, wallTop + 0.11, sz), 1.0, 0.98, 0.94));
-          // Rock-cut stepped bench / votive curb hugging the terrace base
-          curbStoneGeos.push(tintGeoVerticalAO(makeBoxGeo(2.45, 0.58, 0.85, sx, gy + 0.18, sz + 1.15), 0.90, 0.88, 0.82, 0.74, 0.96, 0.92));
+          curbStoneGeos.push(tintGeoVerticalAO(makeBoxGeo(2.58, wh, 1.35, sx, wallTop - wh * 0.5, sz), 0.96, 0.94, 0.90, 0.82, 1.0, 0.96));
+          // Projecting horizontal drafted ashlar mid-course & coping cap
+          curbCapGeos.push(tintGeo(makeBoxGeo(2.64, 0.14, 1.46, sx, wallTop - 0.85, sz), 0.97, 0.95, 0.91));
+          curbCapGeos.push(tintGeo(makeBoxGeo(2.70, 0.22, 1.58, sx, wallTop + 0.11, sz), 1.0, 0.98, 0.94));
+          // Dressed stepped sanctuary bench curb hugging terrace base
+          curbStoneGeos.push(tintGeoVerticalAO(makeBoxGeo(2.48, 0.58, 0.85, sx, gy + 0.18, sz + 1.15), 0.94, 0.92, 0.88, 0.80, 0.98, 0.94));
         }
       }
-      const cSM = mergeToMesh(curbStoneGeos, hLimestone, { castShadow: false, receiveShadow: true, keepVertexColors: true, name: 'Hephaisteion:rock-cut-terrace-curbs' });
+      const cSM = mergeToMesh(curbStoneGeos, hTerraceStone, { castShadow: false, receiveShadow: true, keepVertexColors: true, name: 'Hephaisteion:rock-cut-terrace-curbs' });
       const cCM = mergeToMesh(curbCapGeos, hMarble, { castShadow: false, receiveShadow: true, keepVertexColors: true, name: 'Hephaisteion:terrace-coping' });
       if (cSM) grp.add(cSM);
       if (cCM) grp.add(cCM);
 
-      // Carved Marble Sacrifice Altar of Hephaestus & Athena on stepped plinth in East Forecourt (visible in Shot 17 foreground right!)
+      // Sculpted Pentelic Marble Sacrifice Altar of Hephaestus & Athena on stepped plinth in East Forecourt (Shot 17 foreground right!)
       const ax = 5.4, az = s.L * 0.5 + 11.4;
       const ay = hGnd(ax, az);
       const altarGrp = new THREE.Group();
       altarGrp.position.set(ax, ay, az);
       addBox(altarGrp, 3.6, 2.0, 2.6, 0, -0.95, 0, marbleMaterial({ variant: 'poros' }), false);
       addSteppedCrepidoma(altarGrp, 3.2, 2.2, 0.46, 2, 0.22, 0.30, hParian);
-      addBox(altarGrp, 2.5, 1.08, 1.55, 0, 1.00, 0, marbleMaterial({ variant: 'pentelic' }));
-      // Moulded altar table cornice + twin carved Ionic volute bolsters
-      addBox(altarGrp, 2.86, 0.20, 1.88, 0, 1.62, 0, hParian);
-      const bolGeo = new THREE.CylinderGeometry(0.22, 0.22, 1.92, 14);
-      bolGeo.rotateX(Math.PI * 0.5);
-      for (const sgn of [-1, 1]) {
-        const b = new THREE.Mesh(bolGeo, hParian);
-        b.position.set(sgn * 1.24, 1.82, 0);
-        b.castShadow = true;
-        altarGrp.add(b);
+      const altarDieMat = marbleMaterial({ variant: 'pentelic', tint: 0xdac8aa });
+      addBox(altarGrp, 2.5, 1.08, 1.55, 0, 1.00, 0, altarDieMat);
+      // Carved vertical corner anta pilasters + moulded cornice frieze + sculpted garland swag on altar front face!
+      const altarCarvGeos = [];
+      for (const sx of [-1.18, 1.18]) {
+        for (const sz of [-0.72, 0.72]) {
+          altarCarvGeos.push(makeBoxGeo(0.24, 1.08, 0.22, sx, 1.00, sz));
+        }
       }
+      // Carved garland swag curve + central bucranium rosette across front (+Z) altar die
+      const garCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.92, 1.32, 0.79),
+        new THREE.Vector3(-0.46, 0.96, 0.83),
+        new THREE.Vector3( 0.00, 0.84, 0.84),
+        new THREE.Vector3( 0.46, 0.96, 0.83),
+        new THREE.Vector3( 0.92, 1.32, 0.79),
+      ]);
+      altarCarvGeos.push(new THREE.TubeGeometry(garCurve, 12, 0.065, 6, false));
+      const ros = new THREE.CylinderGeometry(0.16, 0.18, 0.06, 12);
+      ros.rotateX(Math.PI * 0.5);
+      ros.translate(0, 1.24, 0.80);
+      altarCarvGeos.push(ros);
+      // Moulded 2-tier altar cornice cap + carved fluted Ionic bolster scrolls (with sculpted end rosette eyes!)
+      altarCarvGeos.push(
+        makeBoxGeo(2.74, 0.12, 1.78, 0, 1.56, 0),
+        makeBoxGeo(2.92, 0.14, 1.94, 0, 1.69, 0),
+      );
+      for (const sgn of [-1, 1]) {
+        // Fluted bolster roll + recessed spiral volute eye rings on front/back faces
+        const bol = new THREE.CylinderGeometry(0.18, 0.18, 1.88, 16);
+        bol.rotateX(Math.PI * 0.5);
+        bol.translate(sgn * 1.26, 1.86, 0);
+        altarCarvGeos.push(bol);
+        for (const fz of [-0.95, 0.95]) {
+          const spiral = new THREE.TorusGeometry(0.13, 0.032, 6, 14);
+          spiral.translate(sgn * 1.26, 1.86, fz);
+          altarCarvGeos.push(spiral);
+        }
+      }
+      const acM = mergeToMesh(altarCarvGeos, hParian, { castShadow: true, receiveShadow: true, name: 'Hephaisteion:altar-carvings' });
+      if (acM) altarGrp.add(acM);
+
       // Bronze sacrificial fire-bowl + glowing embers & flame
       const hBrz = [], hFlm = [];
       const bowl = new THREE.CylinderGeometry(0.58, 0.34, 0.26, 14);
-      bowl.translate(0, 1.85, 0);
+      bowl.translate(0, 1.88, 0);
       hBrz.push(bowl);
       for (const ang of [0, Math.PI * 0.33, Math.PI * 0.67]) {
         const fl = new THREE.PlaneGeometry(0.62, 0.95, 3, 5);
         fl.translate(0, 0.48, 0);
         fl.rotateY(ang);
-        fl.translate(0, 1.92, 0);
+        fl.translate(0, 1.96, 0);
         hFlm.push(fl);
       }
       const abM = mergeToMesh(hBrz, hBronze, { castShadow: false, receiveShadow: true, name: 'Hephaisteion:altar-bowl' });
@@ -7461,22 +7473,32 @@ export function buildAthens406BCEMonuments() {
       if (abM) altarGrp.add(abM);
       if (afM) altarGrp.add(afM);
 
-      // Carved Parian Marble Ritual Water Basin (Perirrhanterion) beside the altar for purification libations!
+      // Carved Fluted Pentelic Marble Ritual Water Basin (`Perirrhanterion`) w/ fluted Doric shaft & moulded rim!
       const perX = -2.35, perZ = 0.65;
-      const pedCol = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.96, 14), hParian);
-      pedCol.position.set(perX, 0.52, perZ);
-      pedCol.castShadow = true; pedCol.receiveShadow = true;
+      const perGeos = [
+        makeBoxGeo(0.86, 0.16, 0.86, perX, 0.08, perZ),
+        makeBoxGeo(0.68, 0.12, 0.68, perX, 0.22, perZ),
+      ];
+      // Fluted Doric support column (using makeFlutedSpoliaDrumGeo rotated upright!)
+      const flShaft = makeFlutedSpoliaDrumGeo(0.21, 0.78, 16);
+      flShaft.rotateZ(Math.PI * 0.5);
+      flShaft.translate(perX, 0.66, perZ);
+      perGeos.push(flShaft);
+      // Moulded basin collar + carved thick stone louterion bowl w/ overhanging lip
       const basinProf = [
         new THREE.Vector2(0.01, 0.0), new THREE.Vector2(0.24, 0.02),
-        new THREE.Vector2(0.62, 0.14), new THREE.Vector2(0.72, 0.28),
-        new THREE.Vector2(0.66, 0.30), new THREE.Vector2(0.52, 0.18), new THREE.Vector2(0.01, 0.14),
+        new THREE.Vector2(0.56, 0.12), new THREE.Vector2(0.68, 0.24),
+        new THREE.Vector2(0.74, 0.28), new THREE.Vector2(0.74, 0.34),
+        new THREE.Vector2(0.64, 0.34), new THREE.Vector2(0.54, 0.20), new THREE.Vector2(0.01, 0.15),
       ];
-      const basinMesh = new THREE.Mesh(new THREE.LatheGeometry(basinProf, 18), hParian);
-      basinMesh.position.set(perX, 0.98, perZ);
-      basinMesh.castShadow = true; basinMesh.receiveShadow = true;
-      const bWater = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.04, 16), hWater);
-      bWater.position.set(perX, 1.18, perZ);
-      altarGrp.add(pedCol, basinMesh, bWater);
+      const basinG = new THREE.LatheGeometry(basinProf, 24);
+      basinG.translate(perX, 1.02, perZ);
+      perGeos.push(basinG);
+      const perM = mergeToMesh(perGeos, altarDieMat, { castShadow: true, receiveShadow: true, name: 'Hephaisteion:perirrhanterion' });
+      if (perM) altarGrp.add(perM);
+      const bWater = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.04, 18), hWater);
+      bWater.position.set(perX, 1.24, perZ);
+      altarGrp.add(bWater);
       grp.add(altarGrp);
     }
     root.add(grp);

@@ -342,42 +342,50 @@ function createWallMudbrickMaterial() {
 
   const wp = positionWorld;
   const nW = normalWorldGeometry;
+  const vAlongH = uv().y;
 
-  const base = sampleTriplanarPbr(plasterPbr, wp, nW, 0.22, 0.95);
-  const nMacro = mx_fractal_noise_float(wp.mul(0.065), 2, 2.0, 0.5).mul(0.5).add(0.5);
-  const nDetail = mx_noise_float(wp.mul(0.38)).mul(0.5).add(0.5);
-  const streak = mx_noise_float(vec3(wp.x.mul(0.75), wp.y.mul(0.05), wp.z.mul(0.75))).mul(0.5).add(0.5);
-  const fineStreak = mx_noise_float(vec3(wp.x.mul(2.1), wp.y.mul(0.12), wp.z.mul(2.1))).mul(0.5).add(0.5);
+  const base = sampleTriplanarPbr(plasterPbr, wp, nW, 0.24, 1.15);
+  const nMacro = mx_fractal_noise_float(wp.mul(0.055), 2, 2.0, 0.5).mul(0.5).add(0.5);
+  const nDetail = mx_noise_float(wp.mul(0.36)).mul(0.5).add(0.5);
+  const streak = mx_noise_float(vec3(wp.x.mul(0.68), wp.y.mul(0.06), wp.z.mul(0.68))).mul(0.5).add(0.5);
+  const fineStreak = mx_noise_float(vec3(wp.x.mul(2.2), wp.y.mul(0.14), wp.z.mul(2.2))).mul(0.5).add(0.5);
 
-  // Visible horizontal sun-dried mudbrick courses & periodic recessed timber tie-beam stringers every 1.4m
-  const bRow = floor(wp.y.div(0.30));
-  const bFrac = fract(wp.y.div(0.30));
+  // Visible staggered sun-dried mudbrick courses (0.34m x 0.68m blocks) & periodic horizontal cedar tie-beam lacing every 1.5m
+  const bRow = floor(wp.y.div(0.34));
+  const bFrac = fract(wp.y.div(0.34));
   const bShift = fract(bRow.mul(0.5));
-  const bHFrac = fract(wp.x.add(wp.z).div(0.60).add(bShift));
-  const bHJoint = smoothstep(0.0, 0.13, bFrac).mul(smoothstep(0.0, 0.13, float(1.0).sub(bFrac)));
-  const bVJoint = smoothstep(0.0, 0.08, bHFrac).mul(smoothstep(0.0, 0.08, float(1.0).sub(bHFrac)));
+  const bHFrac = fract(wp.x.add(wp.z).div(0.68).add(bShift));
+  const bHJoint = smoothstep(0.0, 0.14, bFrac).mul(smoothstep(0.0, 0.14, float(1.0).sub(bFrac)));
+  const bVJoint = smoothstep(0.0, 0.09, bHFrac).mul(smoothstep(0.0, 0.09, float(1.0).sub(bHFrac)));
   const brickMask = bHJoint.mul(bVJoint);
-  const tieCourse = float(1.0).sub(smoothstep(0.0, 0.085, abs(fract(wp.y.div(1.45)).sub(0.5))));
+  const tieCourse = float(1.0).sub(smoothstep(0.0, 0.075, abs(fract(wp.y.div(1.52)).sub(0.5))));
 
-  // Round 46: Warm sunlit weathered Attic lime-plaster peel islands over sun-baked ochre-terracotta mudbrick courses!
-  // Eliminates dark muddy-brown corrugated slab look (`crop_16`, `21 V8`) while preserving crisp adobe masonry relief!
+  // Round 47 [crop_16 / 21 V8]: Authentic warm sun-baked Attic ochre-terracotta mudbrick courses beneath
+  // weathered cream-buff peeling lime-plaster islands (using sRGB->linear color() constants — ZERO chalk-grey drywall!)
   const rawLuma = base.diff.r.mul(0.30).add(base.diff.g.mul(0.59)).add(base.diff.b.mul(0.11));
-  const normBase = clamp(mix(vec3(rawLuma), base.diff, float(0.55)).div(vec3(0.34, 0.31, 0.27)), 0.68, 1.24);
-  const brickTone = float(0.90).add(mx_noise_float(vec3(floor(wp.x.add(wp.z).div(0.60)).mul(2.1), bRow.mul(3.7), float(1.1))).mul(0.5).add(0.5).mul(0.20));
+  const normBase = clamp(mix(vec3(rawLuma), base.diff, float(0.45)).div(vec3(0.36, 0.33, 0.29)), 0.64, 1.24);
+  const brickRand = mx_noise_float(vec3(floor(wp.x.add(wp.z).div(0.68)).mul(2.1), bRow.mul(3.7), float(1.1))).mul(0.5).add(0.5);
+  const brickColor = mix(color(0xb08256), color(0xca9c6c), brickRand); // warm ochre-terracotta sun-dried Attic mudbrick!
+  const mortarCol = color(0x7c5c3e);
 
-  const adobeExpose = smoothstep(0.30, 0.66, nMacro.mul(0.66).add(nDetail.mul(0.34)));
-  const plasterWarm = normBase.mul(vec3(0.92, 0.87, 0.77));
-  const adobeWarm = normBase.mul(vec3(0.84, 0.69, 0.51)).mul(brickTone).mul(float(0.74).add(brickMask.mul(0.26)));
-  let col = mix(plasterWarm, adobeWarm, adobeExpose.mul(0.72));
-  // Subtle warm seasoned-cedar timber tie-beam lacing courses & gentle natural rainwater weathering
-  col = mix(col, vec3(0.48, 0.36, 0.25), tieCourse.mul(0.32));
-  const rainDrip = smoothstep(0.32, 0.78, streak.mul(0.60).add(fineStreak.mul(0.40)));
-  col = col.mul(float(0.84).add(rainDrip.mul(0.18))).mul(float(0.82).add(base.ao.mul(0.22)));
+  const adobeBody = mix(mortarCol, brickColor, float(0.28).add(brickMask.mul(0.72))).mul(normBase);
+  const plasterPeel = color(0xd2bfa0).mul(normBase); // warm aged buff-cream lime plaster patches
+  // ~64% exposed warm ochre-terracotta mudbrick coursing + ~36% organic peeling buff-cream plaster islands
+  const plasterMask = smoothstep(0.48, 0.78, nMacro.mul(0.68).add(nDetail.mul(0.32)));
+  let col = mix(adobeBody, plasterPeel, plasterMask.mul(0.78));
 
-  const nPertW = perturbWorldNormal(nW, base.normalDelta, 1.12);
+  // Visible weathered seasoned-cedar horizontal timber lacing courses (`emplekton` bracing)
+  col = mix(col, color(0x6b4b32), tieCourse.mul(0.68));
+  // Natural rainwater weathering streaks descending from beneath overhanging merlons & parapet cornice
+  const topDripZone = smoothstep(0.60, 1.65, vAlongH);
+  const rainDrip = smoothstep(0.34, 0.78, streak.mul(0.58).add(fineStreak.mul(0.42)));
+  col = col.mul(float(1.0).sub(topDripZone.mul(rainDrip).mul(0.24)));
+  col = col.mul(float(0.84).add(rainDrip.mul(0.16))).mul(float(0.76).add(base.ao.mul(0.28)));
+
+  const nPertW = perturbWorldNormal(nW, base.normalDelta, 1.28);
   mat.colorNode = col;
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
-  mat.roughnessNode = clamp(base.rough.add(0.08), 0.76, 0.97);
+  mat.roughnessNode = clamp(base.rough.add(0.10), 0.78, 0.97);
   return mat;
 }
 

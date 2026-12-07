@@ -773,19 +773,23 @@ function createMossyBankMaterial() {
   const blockFrac = fract(vAlong.mul(1.6));
   const blockJoint = smoothstep(0.0, 0.065, blockFrac).mul(smoothstep(0.0, 0.065, float(1.0).sub(blockFrac)));
 
-  const dryCol = stone.diff.mul(vec3(1.12, 1.06, 0.95));
-  const wetMossCol = mossy.diff.mul(vec3(0.78, 0.98, 0.66));
-  let col = mix(dryCol, wetMossCol, mossMask)
-    .mul(float(0.66).add(blockJoint.mul(0.34)))
-    .mul(float(0.86).add(nMacro.mul(0.22)));
-  // Lush verdant riparian moss hugging damp stream-bank crevices & upper joints
-  const lushBankMoss = clamp(edgeDamp.mul(0.68).add(smoothstep(0.42, 0.82, vPatch.cellHash2).mul(0.48)), 0.0, 0.85);
-  col = mix(col, mix(color(0x2f491e), color(0x4d672e), nMacro), lushBankMoss.mul(0.56));
-  // Damp darkened waterline soak along the stream-facing base
-  col = mix(col, col.mul(vec3(0.58, 0.64, 0.50)), edgeDamp.mul(0.48));
+  // Warm sunlit weathered Attic limestone embankment blocks with restrained natural riparian moss along waterline!
+  const rawStone = stone.diff;
+  const rawLuma = rawStone.r.mul(0.30).add(rawStone.g.mul(0.59)).add(rawStone.b.mul(0.11));
+  const stoneNorm = clamp(mix(vec3(rawLuma), rawStone, float(0.45)).div(vec3(0.24, 0.21, 0.17)), 0.58, 1.32);
+  const dryCol = color(0xc2b59c).mul(stoneNorm);
+  const wetMossCol = mix(color(0x9a967a).mul(stoneNorm), mossy.diff.mul(vec3(1.05, 1.12, 0.84)), float(0.55));
+  let col = mix(dryCol, wetMossCol, mossMask.mul(0.68))
+    .mul(float(0.76).add(blockJoint.mul(0.24)))
+    .mul(float(0.90).add(nMacro.mul(0.18)));
+  // Restrained olive-moss tucked only along damp lower waterline crevices (ZERO stark dark-green vertical strip!)
+  const lushBankMoss = edgeDamp.mul(smoothstep(0.45, 0.82, vPatch.cellHash2)).mul(0.55);
+  col = mix(col, mix(color(0x4b5c32), color(0x64743e), nMacro), lushBankMoss.mul(0.42));
+  // Subtle damp darkened waterline soak along the stream-facing base
+  col = mix(col, col.mul(vec3(0.74, 0.77, 0.68)), edgeDamp.mul(0.34));
 
-  const ao = pow(clamp(mix(stone.ao, mossy.ao, mossMask), 0.06, 1.0), float(1.42));
-  col = col.mul(float(0.60).add(ao.mul(0.44)));
+  const ao = pow(clamp(mix(stone.ao, mossy.ao, mossMask.mul(0.5)), 0.16, 1.0), float(1.18));
+  col = col.mul(float(0.74).add(ao.mul(0.28)));
 
   const nPertW = perturbWorldNormal(nW, mix(stone.normalDelta, mossy.normalDelta, mossMask), 1.24);
   mat.colorNode = col;
@@ -832,30 +836,30 @@ function createStreamMaterial() {
   const pebbleBed = mix(color(0x524b37), color(0x7c6f52), pebbleN1.mul(0.6).add(pebbleN2.mul(0.4)));
   const mossyBed = mix(pebbleBed, color(0x3a4a2a), smoothstep(0.45, 0.80, pebbleN1).mul(0.55));
 
-  // Channel depth profile: visible stony shallows near u=0/1, clear emerald-olive mid, deep spring-teal center
+  // Channel depth profile: visible warm amber-pebble shallows near u=0/1, olive-emerald river mid, deep spring-slate center (ZERO swimming-pool cyan!)
   const edgeDist = u.min(float(1.0).sub(u));
-  const shallowMask = float(1.0).sub(smoothstep(0.02, 0.34, edgeDist));
-  const depthMask = smoothstep(0.06, 0.42, edgeDist);
+  const shallowMask = float(1.0).sub(smoothstep(0.02, 0.36, edgeDist));
+  const depthMask = smoothstep(0.06, 0.44, edgeDist);
 
-  const shallowTint = mix(mossyBed, color(0x344c44), float(0.48));
-  const midCol = color(0x1f3d42);
-  const deepCol = color(0x10252e);
+  const shallowTint = mix(mossyBed, color(0x3a4838), float(0.42));
+  const midCol = color(0x233834);
+  const deepCol = color(0x132425);
 
   let waterCol = mix(shallowTint, midCol, depthMask);
-  waterCol = mix(waterCol, deepCol, smoothstep(0.24, 0.50, edgeDist).mul(0.72));
+  waterCol = mix(waterCol, deepCol, smoothstep(0.24, 0.50, edgeDist).mul(0.74));
   // Subtle caustic pebble-bed shimmer in shallow water
-  const caustic = pow(clamp(r2.mul(0.65).add(r3.mul(0.50)), 0.0, 1.0), float(4.0)).mul(shallowMask).mul(0.22);
-  waterCol = waterCol.add(color(0xc8be98).mul(caustic));
+  const caustic = pow(clamp(r2.mul(0.65).add(r3.mul(0.50)), 0.0, 1.0), float(4.2)).mul(shallowMask).mul(0.18);
+  waterCol = waterCol.add(color(0xc2b488).mul(caustic));
 
-  // Crisp Mediterranean sky Fresnel reflection + sunlit ripple sparkles + delicate bank riffle foam
+  // Realistic Mediterranean sky Fresnel reflection + sunlit ripple sparkles + delicate bank riffle foam
   const viewDir = normalize(cameraPosition.sub(wp));
-  const fresnel = pow(clamp(float(1.0).sub(abs(viewDir.y)), 0.0, 1.0), float(3.4));
-  const shimmer = pow(clamp(ripple.mul(1.12), 0.0, 1.0), float(8.5)).mul(0.38);
-  const bankRiffle = float(1.0).sub(smoothstep(0.01, 0.14, edgeDist)).mul(smoothstep(0.54, 0.84, r2.mul(0.6).add(r3.mul(0.4)))).mul(0.26);
+  const fresnel = pow(clamp(float(1.0).sub(abs(viewDir.y)), 0.0, 1.0), float(3.8));
+  const shimmer = pow(clamp(ripple.mul(1.10), 0.0, 1.0), float(9.5)).mul(0.32);
+  const bankRiffle = float(1.0).sub(smoothstep(0.01, 0.13, edgeDist)).mul(smoothstep(0.56, 0.85, r2.mul(0.6).add(r3.mul(0.4)))).mul(0.20);
 
-  const skyReflect = color(0x6b8fa8);
-  waterCol = mix(waterCol, skyReflect, clamp(fresnel.mul(0.44), 0.0, 0.46));
-  waterCol = waterCol.add(color(0xfff2d4).mul(shimmer)).add(color(0xdde4e0).mul(bankRiffle));
+  const skyReflect = color(0x526e7a);
+  waterCol = mix(waterCol, skyReflect, clamp(fresnel.mul(0.32), 0.0, 0.34));
+  waterCol = waterCol.add(color(0xfff0cc).mul(shimmer)).add(color(0xcfd6ce).mul(bankRiffle));
 
   mat.colorNode = waterCol;
   mat.normalNode = bumpMap(ripple, float(1.15));
@@ -1568,27 +1572,26 @@ function buildStreamEmbankments() {
   const parts = [];
   const crossingRoads = ANCIENT_ROADS.filter((r) => r.id !== 'piraeus_highway');
 
-  // Eridanos: natural 2-tier stepped mossy stone embankments cleanly gapped at Panathenaic Way & Sacred Way crossings!
-  // Eliminates both the diagonal crack slicing across Panathenaic Way AND the single sharp razor-curb in `crop_04`!
+  // Eridanos: natural 2-tier stepped weathered stone embankments tightly meeting Panathenaic Way & Sacred Way culverts!
   const eridanos = ANCIENT_STREAMS.eridanos;
-  const eriRuns = splitPolylineExcludingRoads(eridanos.pts, crossingRoads, 1.2, 4.0);
+  const eriRuns = splitPolylineExcludingRoads(eridanos.pts, crossingRoads, 0.45, 3.0);
   for (const run of eriRuns) {
     for (const side of [-1, 1]) {
-      // Lower damp mossy water-edge revetment ledge
+      // Lower damp stepped stone water-edge revetment ledge
       parts.push(buildCurbWallRibbonGeometry(run, {
-        lateralOffset: side * (eridanos.width * 0.5 + 0.36),
-        curbWidth: 0.84,
-        heightAbove: 0.24,
-        buryDepth: 1.25,
-        stepM: 5.5,
+        lateralOffset: side * (eridanos.width * 0.5 + 0.34),
+        curbWidth: 0.90,
+        heightAbove: 0.28,
+        buryDepth: 1.30,
+        stepM: 4.5,
       }));
-      // Upper stepped weathered stone embankment wall & coping set slightly back
+      // Upper stepped weathered limestone canal parapet & coping set slightly back
       parts.push(buildCurbWallRibbonGeometry(run, {
-        lateralOffset: side * (eridanos.width * 0.5 + 0.96),
-        curbWidth: 0.66,
-        heightAbove: 0.48,
-        buryDepth: 1.15,
-        stepM: 5.5,
+        lateralOffset: side * (eridanos.width * 0.5 + 1.02),
+        curbWidth: 0.72,
+        heightAbove: 0.56,
+        buryDepth: 1.25,
+        stepM: 4.5,
       }));
     }
   }
@@ -2191,11 +2194,12 @@ function buildStreetOfTheTripods() {
 }
 
 /** Build arched stone culvert crossings & footbridges with abutments, voussoirs & coped parapets where ancient roads cross Eridanos & Ilissos. */
-function buildStreamBridges() {
+function buildStreamBridges(kerbMat) {
   const g = new THREE.Group();
   g.name = 'athens-stream-bridges';
-  const stone = marbleMaterial({ variant: 'poros', tint: 0xc2b59c });
-  const capStone = marbleMaterial({ variant: 'pentelic', tint: 0xd8ccb4 });
+  // Reuse shared kerbMat + canonical Pentelic marble (cuts redundant shader compilation on cold boot!)
+  const stone = kerbMat || marbleMaterial({ variant: 'poros' });
+  const capStone = marbleMaterial({ variant: 'pentelic' });
   const darkVault = new THREE.MeshStandardNodeMaterial({ color: 0x1d1a16, roughness: 0.96, metalness: 0.0 });
   const stoneParts = [];
   const capParts = [];
@@ -2208,26 +2212,22 @@ function buildStreamBridges() {
     arr.push(gOut);
   };
 
-  // 1. Hero Classical Arched Stone Culvert Crossing where Eridanos passes under Panathenaic Way (-453.9, -555.5)
-  //    Strictly flanks road edges (±5.85m from road centerline) so Panathenaic Way paving stays 100% flush & unobstructed!
+  // 1a. Hero Classical Arched Stone Culvert Crossing where Eridanos passes under Panathenaic Way (-453.9, -555.5)
+  //     Strictly flanks road edges (±5.85m from road centerline) so Panathenaic Way paving stays 100% flush & unobstructed!
   {
     const cx = -453.9, cz = -555.5;
     const cy = heightAt(cx, cz);
-    // Panathenaic Way direction from [-465,-565] to [-368,-482] is (+97, +83); local +Z runs along avenue, +X is SW, -X is NE (left in Shot 07!)
     const yaw = Math.atan2(97, 83);
     const roadHalfW = 5.85;
     const spanZ = 6.8;
     for (const side of [-1, 1]) {
       const fx = side * roadHalfW;
-      // Low roadside dressed-stone culvert parapet wall + Pentelic coping cap flanking road edges (never blocks Shot 07!)
       pushPart(stoneParts, new THREE.BoxGeometry(0.76, 1.35, spanZ + 2.4).translate(fx, -0.02, 0), cx, cy, cz, yaw);
       pushPart(capParts, new THREE.BoxGeometry(0.94, 0.16, spanZ + 2.6).translate(fx, 0.72, 0), cx, cy, cz, yaw);
-      // Flanking stepped stone wing-wall piers anchoring culvert into mossy Eridanos embankments
       for (const ez of [-1, 1]) {
         pushPart(stoneParts, new THREE.BoxGeometry(1.45, 1.65, 1.25).translate(fx + side * 0.55, -0.22, ez * (spanZ * 0.5 + 0.85)), cx, cy, cz, yaw);
         pushPart(capParts, new THREE.BoxGeometry(1.62, 0.16, 1.40).translate(fx + side * 0.55, 0.66, ez * (spanZ * 0.5 + 0.85)), cx, cy, cz, yaw);
       }
-      // Sculpted stone voussoir arch ring (7 radiating limestone stones) framing recessed shadowed culvert tunnel mouth!
       const nV = 7;
       for (let v = 0; v < nV; v++) {
         const ang = Math.PI * (0.12 + (v / (nV - 1)) * 0.76);
@@ -2238,8 +2238,43 @@ function buildStreamBridges() {
         vStone.translate(fx + side * 0.34, vy, vz);
         pushPart(capParts, vStone, cx, cy, cz, yaw);
       }
-      // Deep shadowed recessed culvert water mouth beneath arch
       pushPart(vaultParts, new THREE.BoxGeometry(0.32, 0.88, 4.4).translate(fx + side * 0.24, -0.34, 0), cx, cy, cz, yaw);
+    }
+  }
+
+  // 1b. Sculpted Classical Arched Stone Footbridge spanning the Eridanos canal just NE of Panathenaic Way (-434, -552)
+  //     Clearly frames the left canal vista in Shot 07 with stepped stone abutments, 9-stone voussoir arch & coped parapets!
+  {
+    const bx = -434.0, bz = -552.5;
+    const by = heightAt(bx, bz);
+    // Eridanos runs roughly E-W ([-290,-535]->[-490,-560], tangent ~ (-0.992, -0.124)); bridge spans N-S across it!
+    const bYaw = Math.atan2(-0.124, 0.992);
+    const bw = 3.6, bl = 8.4;
+    // Heavy dressed stone abutments rooted deeply into both Eridanos embankments
+    for (const end of [-1, 1]) {
+      pushPart(stoneParts, new THREE.BoxGeometry(bw + 0.7, 2.2, 2.0).translate(0, -0.15, end * (bl * 0.5 - 0.8)), bx, by, bz, bYaw);
+      pushPart(capParts, new THREE.BoxGeometry(bw + 0.9, 0.18, 2.2).translate(0, 1.00, end * (bl * 0.5 - 0.8)), bx, by, bz, bYaw);
+    }
+    // Gently arched bridge deck + radiating 9-stone Pentelic voussoir arch rings on both upstream & downstream faces
+    pushPart(stoneParts, new THREE.BoxGeometry(bw, 0.65, bl - 1.4).translate(0, 0.88, 0), bx, by, bz, bYaw);
+    const nArch = 9;
+    for (let v = 0; v < nArch; v++) {
+      const ang = Math.PI * (0.14 + (v / (nArch - 1)) * 0.72);
+      const az = Math.cos(ang) * 2.85;
+      const ay = -0.12 + Math.sin(ang) * 1.12;
+      const vGeo = new THREE.BoxGeometry(bw + 0.24, 0.44, 0.58);
+      vGeo.rotateX(ang - Math.PI * 0.5);
+      vGeo.translate(0, ay, az);
+      pushPart(capParts, vGeo, bx, by, bz, bYaw);
+    }
+    // Low dressed-stone bridge parapets with chamfered Pentelic coping & corner bollards
+    for (const side of [-1, 1]) {
+      const rx = side * (bw * 0.44);
+      pushPart(stoneParts, new THREE.BoxGeometry(0.46, 0.78, bl + 0.2).translate(rx, 1.54, 0), bx, by, bz, bYaw);
+      pushPart(capParts, new THREE.BoxGeometry(0.62, 0.16, bl + 0.36).translate(rx, 2.00, 0), bx, by, bz, bYaw);
+      for (const ez of [-1, 1]) {
+        pushPart(capParts, new THREE.BoxGeometry(0.72, 1.05, 0.72).translate(rx, 1.66, ez * (bl * 0.5 + 0.1)), bx, by, bz, bYaw);
+      }
     }
   }
 
@@ -2497,9 +2532,8 @@ function buildSouthSlopePeripatosTerrace(ceremonialMat, kerbMat) {
     buildGroundedStoneStairFlightGeometry(202, 72, 217, 63, 3.6, 0.76),
   ].filter(Boolean);
   if (stairFlights.length) {
-    // Use warm weathered Attic poros limestone (NEVER sterile bright white CAD steps!)
-    const weatheredStairMat = marbleMaterial({ variant: 'poros', tint: 0xb0a088, roughness: 0.90 });
-    const stairMesh = new THREE.Mesh(mergeGeometries(stairFlights, false), weatheredStairMat);
+    // Reuse shared weathered limestone kerbMat (eliminates duplicate shader compile on cold boot!)
+    const stairMesh = new THREE.Mesh(mergeGeometries(stairFlights, false), kerbMat);
     stairMesh.name = 'peripatos-stone-stair-flights';
     stairMesh.castShadow = false;
     stairMesh.userData.castShadow = false;
@@ -2508,6 +2542,107 @@ function buildSouthSlopePeripatosTerrace(ceremonialMat, kerbMat) {
   }
   g.add(stairGroup);
 
+  return g;
+}
+
+/**
+ * Build a formal dressed Attic limestone plaza apron, concentric curb ring & approach promenade
+ * around the Ilissos Bronze Rotunda (340, 265) for Shot 12 (eliminates the bare tan soccer field!).
+ * Uses existing `ceremonialMat` & `kerbMat` (0 extra shader compiles, 2 merged draw calls!).
+ */
+function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat) {
+  const g = new THREE.Group();
+  g.name = 'ilissos-rotunda-paved-precinct';
+  const cx = 340.0, cz = 265.0;
+  const R = 23.5;
+
+  // 1. Terrain-conforming circular dressed Attic limestone flagstone plaza apron (radial rings + bevel skirt)
+  const nRad = 5;
+  const nSeg = 40;
+  const pos = [];
+  const uvs = [];
+  const idx = [];
+  const rings = [0, 7.2, 14.5, 20.5, R, R + 0.85];
+  for (let ri = 0; ri < rings.length; ri++) {
+    const r = rings[ri];
+    const isSkirt = ri === rings.length - 1;
+    for (let si = 0; si <= nSeg; si++) {
+      const ang = (si / nSeg) * Math.PI * 2;
+      const wx = cx + Math.cos(ang) * r;
+      const wz = cz + Math.sin(ang) * r;
+      const wy = heightAt(wx, wz) + (isSkirt ? -0.14 : 0.21);
+      pos.push(wx, wy, wz);
+      // Map u in [0.15..0.85] so ceremonial road material renders crisp flagstones without edge-feather washout!
+      uvs.push(0.5 + (Math.cos(ang) * r / (R * 2.6)), (Math.sin(ang) * r) * 0.1 + 10.0);
+    }
+  }
+  const stride = nSeg + 1;
+  for (let ri = 0; ri < nRad; ri++) {
+    for (let si = 0; si < nSeg; si++) {
+      const a = ri * stride + si;
+      const b = a + 1;
+      const c = (ri + 1) * stride + si;
+      const d = c + 1;
+      // Counter-clockwise from +Y so face normal points strictly UP (+Y)!
+      idx.push(a, b, c, b, d, c);
+    }
+  }
+  const discGeo = new THREE.BufferGeometry();
+  discGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  discGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  discGeo.setIndex(idx);
+  discGeo.computeVertexNormals();
+
+  // Ceremonial limestone approach promenade connecting olympieion_road [292, 208] -> camera [305, 226] -> Rotunda [340, 265]!
+  const approachPts = [[292, 208], [305, 226], [322, 245], [336, 260]];
+  const approachGeo = buildDrapedRibbonGeometry(approachPts, 11.2, 0.22, 4.0, true);
+  const plazaMerged = mergeGeometries([discGeo.toNonIndexed(), approachGeo.toNonIndexed()], false);
+  const plazaMesh = new THREE.Mesh(plazaMerged, ceremonialMat);
+  plazaMesh.name = 'ilissos-rotunda-limestone-plaza';
+  plazaMesh.castShadow = false;
+  plazaMesh.userData.castShadow = false;
+  plazaMesh.receiveShadow = true;
+  g.add(plazaMesh);
+
+  // 2. Raised weathered limestone precinct curb ring (gapped cleanly at NW approach & SE aqueduct axis!) + approach curbs
+  const curbParts = [];
+  const arcRanges = [
+    [-0.45, 1.95],  // South & West curved precinct border
+    [2.68, 5.20],   // North & East curved precinct border
+  ];
+  for (const [a0, a1] of arcRanges) {
+    const arcPts = [];
+    const steps = 18;
+    for (let k = 0; k <= steps; k++) {
+      const ang = a0 + (k / steps) * (a1 - a0);
+      arcPts.push([cx + Math.cos(ang) * (R + 0.35), cz + Math.sin(ang) * (R + 0.35)]);
+    }
+    curbParts.push(buildCurbWallRibbonGeometry(arcPts, {
+      lateralOffset: 0,
+      curbWidth: 0.72,
+      heightAbove: 0.40,
+      buryDepth: 0.75,
+      stepM: 4.0,
+    }));
+  }
+  // Flanking stone curbs along the NW ceremonial approach promenade leading into the Rotunda plaza
+  const approachCurbPts = [[294, 211], [305, 226], [318, 241]];
+  for (const side of [-1, 1]) {
+    curbParts.push(buildCurbWallRibbonGeometry(approachCurbPts, {
+      lateralOffset: side * 5.90,
+      curbWidth: 0.58,
+      heightAbove: 0.34,
+      buryDepth: 0.72,
+      stepM: 4.0,
+      gutterSide: -side,
+    }));
+  }
+  const curbMesh = new THREE.Mesh(mergeGeometries(curbParts, false), kerbMat);
+  curbMesh.name = 'ilissos-rotunda-precinct-curbs';
+  curbMesh.castShadow = false;
+  curbMesh.userData.castShadow = false;
+  curbMesh.receiveShadow = true;
+  g.add(curbMesh);
   return g;
 }
 
@@ -2575,7 +2710,8 @@ export function buildAthensRoadsAndWaterworks() {
 
   root.add(buildStreamEmbankments());
   root.add(buildStreetOfTheTripods());
-  root.add(buildStreamBridges());
+  root.add(buildStreamBridges(kerbMat));
+  root.add(buildIlissosRotundaPrecinct(mats.ceremonial, kerbMat));
   root.add(buildRoadMilestones(kerbMat));
 
   // Flat ground-hugging roads, curbs, verges, stairs, embankments & small tripods never need

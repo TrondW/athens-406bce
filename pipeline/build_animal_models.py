@@ -781,25 +781,25 @@ def build_dog(resting=False):
             ((0, 0.64, 0.62), 0.012, 0.012, 0.0),
             ((0, 0.65, 0.70), 0.007, 0.007, 0.0),
         ], segs=8)
-        # 4 Athletic sighthound legs w/ paws
+        # 4 Muscular Laconian Hound Legs w/ solid forearms, hocks & grounded paws (ZERO toothpick legs!)
         for sgn in (-1, 1):
             fo = 0.03 if sgn > 0 else -0.025
-            add_ellipsoid(bm_body, (sgn * 0.075, -0.22, 0.49), (0.052, 0.072, 0.090))
+            add_ellipsoid(bm_body, (sgn * 0.080, -0.22, 0.49), (0.064, 0.085, 0.102))
             add_quadruped_leg(bm_body, None, [
-                ((sgn * 0.078, -0.22, 0.48), 0.038, 0.048),
-                ((sgn * 0.075, -0.21 + fo*0.4, 0.32), 0.028, 0.032),
-                ((sgn * 0.074, -0.23 + fo*0.7, 0.16), 0.021, 0.023),
-                ((sgn * 0.074, -0.24 + fo,     0.035), 0.020, 0.022),
-            ], is_hoof=False, hoof_h=0.042, hoof_r=0.030)
+                ((sgn * 0.082, -0.22, 0.48), 0.052, 0.064),
+                ((sgn * 0.078, -0.21 + fo*0.4, 0.32), 0.038, 0.044),
+                ((sgn * 0.076, -0.23 + fo*0.7, 0.16), 0.030, 0.034),
+                ((sgn * 0.076, -0.24 + fo,     0.040), 0.029, 0.032),
+            ], is_hoof=False, hoof_h=0.048, hoof_r=0.040)
             ho = -0.025 if sgn > 0 else 0.035
-            add_ellipsoid(bm_body, (sgn * 0.082, 0.25, 0.50), (0.062, 0.095, 0.105))
+            add_ellipsoid(bm_body, (sgn * 0.088, 0.25, 0.50), (0.074, 0.112, 0.118))
             add_quadruped_leg(bm_body, None, [
-                ((sgn * 0.084, 0.26, 0.48), 0.048, 0.068),
-                ((sgn * 0.082, 0.22 + ho*0.3, 0.34), 0.034, 0.046),
-                ((sgn * 0.080, 0.33 + ho*0.6, 0.20), 0.024, 0.030),
-                ((sgn * 0.078, 0.30 + ho*0.85, 0.09), 0.019, 0.021),
-                ((sgn * 0.078, 0.28 + ho,     0.035), 0.020, 0.022),
-            ], is_hoof=False, hoof_h=0.042, hoof_r=0.030)
+                ((sgn * 0.088, 0.26, 0.48), 0.062, 0.084),
+                ((sgn * 0.086, 0.22 + ho*0.3, 0.34), 0.046, 0.060),
+                ((sgn * 0.084, 0.33 + ho*0.6, 0.20), 0.034, 0.042),
+                ((sgn * 0.082, 0.30 + ho*0.85, 0.09), 0.028, 0.032),
+                ((sgn * 0.082, 0.28 + ho,     0.040), 0.029, 0.032),
+            ], is_hoof=False, hoof_h=0.048, hoof_r=0.040)
         # Simple leather neck collar
         add_lofted_tube(bm_collar, [
             ((0, -0.34, 0.62), 0.074, 0.082, 0.0),
@@ -863,18 +863,19 @@ def build_dog(resting=False):
         ns = fbm3(p.x * 9.0, p.y * 9.0, p.z * 9.0)
         if tag == "eye":    return srgb_to_lin((0.06, 0.04, 0.03))
         if tag == "collar": return srgb_to_lin((0.46, 0.16, 0.12)) # dyed red leather hound collar!
-        # Warm golden-fawn Mediterranean Laconian hound coat with pale cream chest/belly/paws & dark muzzle mask
-        coat = mix3((0.68, 0.49, 0.30), (0.54, 0.36, 0.21), ns * 0.65)
-        # Subtle darker saddle along upper back
-        saddle = smoothstep(0.10, 0.02, abs(p.x)) * smoothstep(0.35, 0.65, n.z)
-        coat = mix3(coat, (0.36, 0.24, 0.15), saddle * 0.50)
+        # Rich brindle-fawn Mediterranean Laconian hound coat with darker brindle tiger-striping, pale chest/paws & dark muzzle mask
+        brindle = 0.5 + 0.5 * math.sin((p.y * 28.0 + p.z * 14.0) + ns * 4.5)
+        coat = mix3((0.72, 0.52, 0.31), (0.46, 0.29, 0.16), brindle * 0.45 + ns * 0.35)
+        # Richer darker dorsal saddle along back & haunches
+        saddle = smoothstep(0.11, 0.02, abs(p.x)) * smoothstep(0.32, 0.65, n.z)
+        coat = mix3(coat, (0.30, 0.19, 0.11), saddle * 0.56)
         # Cream chest, belly & toes
-        pale = smoothstep(-0.1, -0.65, n.z)
-        coat = mix3(coat, (0.85, 0.78, 0.66), pale * 0.70)
-        # Dark hound nose/muzzle mask
+        pale = smoothstep(-0.08, -0.60, n.z)
+        coat = mix3(coat, (0.87, 0.80, 0.68), pale * 0.75)
+        # Dark hound nose/muzzle mask & ear tips
         nose_y = -0.50 if resting else -0.57
         mask = smoothstep(nose_y + 0.08, nose_y - 0.04, p.y)
-        coat = mix3(coat, (0.16, 0.13, 0.11), mask * 0.82)
+        coat = mix3(coat, (0.17, 0.13, 0.11), mask * 0.82)
         return srgb_to_lin(coat)
 
     return body_obj, parts, color_fn
@@ -1202,15 +1203,15 @@ def build_chicken(pecking=False):
         ]
         add_lofted_tube(bm_wings, w_secs, segs=10)
 
-    # Fanned overlapping arched chicken tail feathers (5 sleek curved plumes!)
+    # Gracefully arched tapering heritage chicken tail plumes (natural feathered silhouette — ZERO dark blocky paddles!)
     for fi in range(-2, 3):
-        lat = fi * 0.013
-        spread_z = 0.020 * (2 - abs(fi))
+        lat = fi * 0.011
+        spread_z = 0.018 * (2 - abs(fi))
         t_secs = [
-            (tail_base + Vector((lat * 0.35, 0.00, 0.00)), 0.008, 0.022, 0.0),
-            (tail_base + Vector((lat * 0.80, 0.055, 0.050 + spread_z)), 0.007, 0.028, 0.0),
-            (tail_base + Vector((lat * 1.05, 0.105, 0.082 + spread_z)), 0.004, 0.018, 0.0),
-            (tail_base + Vector((lat * 1.20, 0.145, 0.068 + spread_z*0.7)), 0.002, 0.005, 0.0),
+            (tail_base + Vector((lat * 0.30, 0.00, 0.00)), 0.006, 0.016, 0.0),
+            (tail_base + Vector((lat * 0.65, 0.048, 0.036 + spread_z)), 0.005, 0.019, 0.0),
+            (tail_base + Vector((lat * 0.90, 0.092, 0.052 + spread_z)), 0.003, 0.011, 0.0),
+            (tail_base + Vector((lat * 1.05, 0.125, 0.032 + spread_z*0.6)), 0.0015, 0.003, 0.0),
         ]
         add_lofted_tube(bm_tail, t_secs, segs=6)
 
@@ -1268,10 +1269,13 @@ def build_chicken(pecking=False):
         if tag == "beak": return srgb_to_lin((0.84, 0.66, 0.24))
         if tag == "legs": return srgb_to_lin((0.78, 0.60, 0.26))
         if tag == "eye":  return srgb_to_lin((0.05, 0.04, 0.03))
-        if tag == "tail": return srgb_to_lin(mix3((0.24, 0.18, 0.14), (0.44, 0.32, 0.22), ns))
-        if tag == "wing": return srgb_to_lin(mix3((0.62, 0.44, 0.28), (0.82, 0.68, 0.50), ns))
-        # Warm mottled Mediterranean heritage hen plumage (tinted per-instance in WebGPU!)
-        return srgb_to_lin(mix3((0.76, 0.64, 0.50), (0.90, 0.82, 0.70), ns * 0.7 + curv * 0.3))
+        if tag == "tail": return srgb_to_lin(mix3((0.48, 0.30, 0.18), (0.68, 0.48, 0.28), ns * 0.7 + curv * 0.3))
+        if tag == "wing": return srgb_to_lin(mix3((0.62, 0.43, 0.26), (0.84, 0.69, 0.49), ns))
+        # Warm mottled Mediterranean heritage hen plumage with hackle feather gradient!
+        hackle = smoothstep(0.28, 0.39, p.z) if not pecking else smoothstep(-0.10, -0.20, p.y)
+        col = mix3((0.76, 0.62, 0.46), (0.91, 0.82, 0.69), ns * 0.7 + curv * 0.3)
+        col = mix3(col, (0.86, 0.64, 0.36), hackle * 0.48)
+        return srgb_to_lin(col)
 
     return body_obj, parts, color_fn
 

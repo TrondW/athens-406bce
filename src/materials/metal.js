@@ -4,7 +4,7 @@
 // layered with `aux` cavity tarnish, burnished edge gleam, and Aegean verdigris patina.
 import * as THREE from 'three/webgpu';
 import {
-  Fn, color, vec2, vec3, vec4, float, attribute,
+  Fn, color, uniform, vec2, vec3, vec4, float, attribute,
   positionWorld, normalWorld, normalView, cameraPosition, cameraViewMatrix,
   transformNormalByViewMatrix,
   mix, smoothstep, clamp, pow, max, min, abs, dot, cross, normalize, reflect, select, sin, cos, dFdx, dFdy,
@@ -46,6 +46,14 @@ function antiqueHex(hex, targetHex, weight) {
   return c.getHex();
 }
 
+/** Quantize 24-bit RGB hex to nearest 16/channel so near-identical bronze tints share one cached material instance. */
+function quantizeHex(hex) {
+  const r = Math.min(255, ((hex >> 16) & 255) + 8) & 0xf0;
+  const g = Math.min(255, ((hex >> 8) & 255) + 8) & 0xf0;
+  const b = Math.min(255, (hex & 255) + 8) & 0xf0;
+  return (r << 16) | (g << 8) | b;
+}
+
 function makeMetal(key, {
   baseHex,
   darkHex,
@@ -70,6 +78,18 @@ function makeMetal(key, {
   });
   mat.name = `metal:${key}`;
 
+  // Use uniforms for all per-variant scalar & color parameters so ALL 74 metal materials share ~2 compiled WebGPU/MSL pipelines!
+  const baseCol = uniform(new THREE.Color(baseHex));
+  const darkCol = uniform(new THREE.Color(darkHex));
+  const giltEdgeCol = uniform(new THREE.Color(edgeGiltHex));
+  const patCol = uniform(new THREE.Color(patinaHex));
+  const uRough = uniform(roughness);
+  const uMetal = uniform(metalness);
+  const uWear = uniform(wear);
+  const uPatina = uniform(patina);
+  const uBump = uniform(bump);
+  const uIblGain = uniform(iblGain);
+
   const wp = positionWorld;
   const nW = side === THREE.DoubleSide
     ? normalize(normalView.transformNormalByInverseViewMatrix(cameraViewMatrix))
@@ -82,20 +102,15 @@ function makeMetal(key, {
   const dist = cameraPosition.sub(wp).length();
   const fHi = float(1.0).sub(smoothstep(float(18.0), float(150.0), dist));
 
-  // Lean 3-fetch dominant-planar photographic metal micro-grain (3x faster + ZERO 18-iteration Voronoi loops!)
+  // Lean 3-fetch dominant-planar photographic metal micro-grain (constant normalStrength -> 100% shared WGSL!)
   const metalPbr = getPbrSet('metal_plate');
-  const tri = sampleDominantPlanarPbr(metalPbr, wp, nW, 0.95, bump);
+  const tri = sampleDominantPlanarPbr(metalPbr, wp, nW, 0.95, 0.58);
   const nPat = mx_noise_float(wp.mul(1.8).add(vec3(4.1, 1.7, 2.9))).mul(0.5).add(0.5);
   // Zero-loop fast hand-hammered classical bronze micro-facet modulation
   const hA = sin(wp.x.mul(14.3).add(wp.z.mul(10.7))).mul(cos(wp.y.mul(13.1).sub(wp.z.mul(9.2))));
   const hB = sin(wp.y.mul(16.7).add(wp.x.mul(11.4)).sub(wp.z.mul(12.8)));
   const hammerHash = hA.mul(0.30).add(hB.mul(0.20)).add(0.5);
-  const hammerDelta = vec3(hA, hB, hA.sub(hB).mul(0.6)).mul(0.08 * bump);
-
-  const baseCol = color(baseHex);
-  const darkCol = color(darkHex);
-  const giltEdgeCol = color(edgeGiltHex);
-  const patCol = color(patinaHex);
+  const hammerDelta = vec3(hA, hB, hA.sub(hB).mul(0.6)).mul(uBump.mul(0.08));
 
   const nPertW = perturbWorldNormal(nW, tri.normalDelta.add(hammerDelta).mul(fHi), 0.65);
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
@@ -108,7 +123,7 @@ function makeMetal(key, {
   const curvRaised = smoothstep(float(0.06), float(0.40), dFdx(nW).length().add(dFdy(nW).length())).mul(fHi);
   const raisedEdge = clamp(max(edge, curvRaised), 0.0, 1.0);
   const tarnishMask = clamp(
-    cav.mul(0.88).add(smoothstep(0.32, 0.76, nPat).mul(wear * 0.76)).mul(float(1.0).sub(raisedEdge.mul(0.68))),
+    cav.mul(0.88).add(smoothstep(0.32, 0.76, nPat).mul(uWear.mul(0.76))).mul(float(1.0).sub(raisedEdge.mul(0.68))),
     0.0,
     1.0
   );
@@ -117,7 +132,7 @@ function makeMetal(key, {
   const creviceVerdigris = clamp(
     smoothstep(0.28, 0.68, nPat.mul(0.50).add(patCloud.mul(0.40)).add(rainExposed.mul(0.52)))
       .mul(float(1.0).sub(raisedEdge.mul(0.80)))
-      .mul(patina > 0.001 ? float(patina) : float(0.0)),
+      .mul(uPatina),
     0.0,
     0.88
   );
@@ -143,7 +158,7 @@ function makeMetal(key, {
 
   // Authentic museum-grade bronze roughness (0.32..0.58 on burnished edges/body, up to 0.94 in matte verdigris crevices)
   const finalRough = clamp(
-    mix(float(roughness), tri.rough.mul(0.40).add(0.34), float(0.54))
+    mix(uRough, tri.rough.mul(0.40).add(0.34), float(0.54))
       .add(tarnishMask.mul(0.20))
       .add(creviceVerdigris.mul(0.36))
       .add(turquoisePocket.mul(0.14))
@@ -152,7 +167,7 @@ function makeMetal(key, {
     0.94
   );
   const finalMetal = clamp(
-    float(metalness).sub(creviceVerdigris.mul(0.70)).sub(cav.mul(0.22)).add(raisedEdge.mul(0.12)),
+    uMetal.sub(creviceVerdigris.mul(0.70)).sub(cav.mul(0.22)).add(raisedEdge.mul(0.12)),
     0.10,
     0.88
   );
@@ -186,7 +201,7 @@ function makeMetal(key, {
   mat.roughnessNode = finalRough;
   mat.metalnessNode = finalMetal;
   mat.aoNode = cavityOcc;
-  mat.emissiveNode = iblSpec.mul(float(iblGain)).add(warmBronzeBounce);
+  mat.emissiveNode = iblSpec.mul(uIblGain).add(warmBronzeBounce);
 
   _cache.set(key, mat);
   return mat;
@@ -195,10 +210,10 @@ function makeMetal(key, {
 /** Antique hammered bronze-gilt (tripods, acroteria, gilded domes/accents — dark weathered bronze w/ gilt edges!). */
 export function goldMaterial(o = {}) {
   const rawHex = toHex(o.color, 0x5c4724);
-  const hex = antiqueHex(rawHex, 0x564222, 0.68);
-  const dark = toHex(o.dark, 0x221a0e);
-  const rough = Math.max(o.roughness ?? 0.44, 0.40);
-  const wear = o.wear ?? 0.54;
+  const hex = quantizeHex(antiqueHex(rawHex, 0x564222, 0.68));
+  const dark = quantizeHex(toHex(o.dark, 0x221a0e));
+  const rough = Math.round(Math.max(o.roughness ?? 0.44, 0.40) * 8) / 8;
+  const wear = Math.round((o.wear ?? 0.54) * 5) / 5;
   return makeMetal(`gold:${hex}:${dark}:${rough}:${wear}:${o.side ?? 0}:${o.vertexColors ? 1 : 0}`, {
     baseHex: hex,
     darkHex: dark,
@@ -218,17 +233,17 @@ export function goldMaterial(o = {}) {
 /** Classical dark patinated Corinthian statuary bronze (Athena Promachos, Agora statues, tripods, doors). */
 export function bronzeMaterial(o = {}) {
   const rawHex = toHex(o.color, 0x4f3f29);
-  const hex = antiqueHex(rawHex, 0x4a3b26, 0.62);
-  const dark = toHex(o.dark, 0x1a140c);
-  const patHex = toHex(o.patinaColor, 0x375040);
-  const rough = Math.max(o.roughness ?? 0.44, 0.37);
-  const wear = o.wear ?? 0.52;
-  const patina = Math.max(o.patina ?? 0.52, 0.40);
+  const hex = quantizeHex(antiqueHex(rawHex, 0x4a3b26, 0.62));
+  const dark = quantizeHex(toHex(o.dark, 0x1a140c));
+  const patHex = quantizeHex(toHex(o.patinaColor, 0x3a6456));
+  const rough = Math.round(Math.max(o.roughness ?? 0.44, 0.37) * 8) / 8;
+  const wear = Math.round((o.wear ?? 0.52) * 5) / 5;
+  const patina = Math.round(Math.max(o.patina ?? 0.52, 0.40) * 5) / 5;
   return makeMetal(`bronze:${hex}:${dark}:${patHex}:${rough}:${wear}:${patina}:${o.side ?? 0}:${o.vertexColors ? 1 : 0}`, {
     baseHex: hex,
     darkHex: dark,
     edgeGiltHex: 0xc29542,
-    patinaHex: 0x3a6456,
+    patinaHex: patHex,
     roughness: rough,
     metalness: 0.78,
     wear,
@@ -243,12 +258,12 @@ export function bronzeMaterial(o = {}) {
 /** Heavily weathered outdoor bronze with olive-verdigris patina & rubbed bronze-gilt edges. */
 export function patinaBronzeMaterial(o = {}) {
   const rawHex = toHex(o.color, 0x3f3322);
-  const hex = antiqueHex(rawHex, 0x3c3020, 0.55);
-  const dark = toHex(o.dark, 0x15110a);
-  const patHex = toHex(o.patinaColor, 0x355342);
-  const rough = Math.max(o.roughness ?? 0.48, 0.40);
-  const wear = o.wear ?? 0.58;
-  const patina = Math.max(o.patina ?? 0.68, 0.54);
+  const hex = quantizeHex(antiqueHex(rawHex, 0x3c3020, 0.55));
+  const dark = quantizeHex(toHex(o.dark, 0x15110a));
+  const patHex = quantizeHex(toHex(o.patinaColor, 0x355342));
+  const rough = Math.round(Math.max(o.roughness ?? 0.48, 0.40) * 8) / 8;
+  const wear = Math.round((o.wear ?? 0.58) * 5) / 5;
+  const patina = Math.round(Math.max(o.patina ?? 0.68, 0.54) * 5) / 5;
   return makeMetal(`patina:${hex}:${dark}:${patHex}:${rough}:${wear}:${patina}:${o.side ?? 0}:${o.vertexColors ? 1 : 0}`, {
     baseHex: hex,
     darkHex: dark,

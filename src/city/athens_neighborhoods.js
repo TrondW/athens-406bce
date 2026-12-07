@@ -832,22 +832,24 @@ function buildOikiaArchetype({
     addShutteredWindow(socles, wood, recesses, W * 0.22, 0.6 + hFront - 1.25, L * 0.5, 1, 0.98, 1.06, true);
   }
 
-  // Back exterior facade (-Z): upper story & side windows preserved; lean ground-level back-alley trim
+  // Back exterior facade (-Z) & side walls (±X): rich ground + upper articulation on ALL 4 facades (kills blank walls in 05/07/12!)
+  addRecessedDoor(socles, wood, recesses, -W * 0.22, 0.72, -L * 0.5, -1, 1.40, 2.24);
+  addShutteredWindow(socles, wood, recesses, W * 0.22, 2.52, -L * 0.5, -1, 0.94, 1.00, true);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 2.52, backZ, -1, 0.90, 0.98);
+  addSideWindow(socles, wood, recesses, W * 0.5, 2.52, backZ, 1, 0.90, 0.98);
   if (hBack > 4.9) {
     wood.push(boxGeo(W + 0.26, 0.18, 0.20, 0, 0.6 + hBack * 0.52, -L * 0.5 - 0.06));
-    addShutteredWindow(socles, wood, recesses, 0, 0.6 + hBack - 1.45, -L * 0.5, -1, 1.04, 1.08, true);
-    addSideWindow(socles, wood, recesses, W * 0.5, 0.6 + hBack - 1.45, backZ, 1);
-  } else {
-    addSideWindow(socles, wood, recesses, -W * 0.5, 2.52, backZ, -1, 0.88, 0.96);
+    addShutteredWindow(socles, wood, recesses, -W * 0.22, 0.6 + hBack - 1.45, -L * 0.5, -1, 0.98, 1.06, true);
+    addShutteredWindow(socles, wood, recesses, W * 0.22, 0.6 + hBack - 1.45, -L * 0.5, -1, 0.98, 1.06, true);
+    addSideWindow(socles, wood, recesses, W * 0.5, 0.6 + hBack - 1.45, backZ, 1, 0.92, 1.02);
+    addSideWindow(socles, wood, recesses, -W * 0.5, 0.6 + hBack - 1.45, backZ, -1, 0.92, 1.02);
   }
   // Ground-level courtyard oikos doorway
   addRecessedDoor(socles, wood, recesses, 0, 0.72, courtBackZ, 1, 1.55, 2.35);
 
-  // Additional lower side exterior shuttered windows on freestanding aristocratic peristyle houses
-  if (peristyle) {
-    addSideWindow(socles, wood, recesses, W * 0.5, 2.55, frontZ, 1);
-    addSideWindow(socles, wood, recesses, -W * 0.5, 2.55, frontZ, -1);
-  }
+  // Additional lower side exterior shuttered windows along front wing on all larger/freestanding houses
+  addSideWindow(socles, wood, recesses, W * 0.5, 2.52, frontZ, 1, 0.88, 0.96);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 2.52, frontZ, -1, 0.88, 0.96);
 
   // Street-front artisan workshop draped linen awning (+Z) with deep-rooted hillside timber posts
   if (shopAwning) {
@@ -1368,117 +1370,123 @@ function buildPedimentSteleGeo() {
   parts.push(boxGeo(1.42, 0.24, 0.68, 0, 0.12, 0));
   parts.push(boxGeo(1.22, 0.22, 0.56, 0, 0.35, 0));
   parts.push(boxGeo(1.06, 0.10, 0.44, 0, 0.50, 0));
-  // Recessed central relief shaft + carved stele relief frame
-  parts.push(boxGeo(0.94, 1.72, 0.24, 0, 1.38, -0.02));
-  // Subtle sculpted classical relief silhouette (seated figure + standing attendant in shallow high-relief!)
-  parts.push(boxGeo(0.28, 0.72, 0.07, -0.18, 1.24, 0.11));
-  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.11, 8, 6).scale(0.9, 1.15, 0.55).translate(-0.18, 1.68, 0.11)));
-  parts.push(boxGeo(0.24, 0.88, 0.07, 0.18, 1.32, 0.11));
-  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.10, 8, 6).scale(0.9, 1.15, 0.55).translate(0.18, 1.84, 0.11)));
-  // Flanking molded naiskos anta pilasters with base & capital moldings
+  // Recessed central relief shaft + carved stele relief frame on BOTH +Z and -Z faces (zero blank box backs in crop_06!)
+  parts.push(boxGeo(0.94, 1.72, 0.22, 0, 1.38, 0));
+  for (const fz of [-1, 1]) {
+    // High-relief Classical dexiosis figures (seated deceased + standing kin clasping hands!)
+    parts.push(boxGeo(0.26, 0.74, 0.08, -0.18 * fz, 1.24, fz * 0.13));
+    parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.11, 8, 6).scale(0.9, 1.15, 0.58).translate(-0.18 * fz, 1.70, fz * 0.13)));
+    parts.push(boxGeo(0.24, 0.92, 0.08, 0.19 * fz, 1.34, fz * 0.13));
+    parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.10, 8, 6).scale(0.9, 1.15, 0.58).translate(0.19 * fz, 1.88, fz * 0.13)));
+    // Carved clasped arms & chair relief ledge
+    parts.push(boxGeo(0.28, 0.08, 0.08, 0, 1.44, fz * 0.15));
+    parts.push(boxGeo(0.32, 0.24, 0.09, -0.22 * fz, 0.92, fz * 0.13));
+    // Twin carved Classical rosette medallions on the upper frieze band
+    for (const rx of [-0.26, 0.26]) {
+      parts.push(ensureNonIndexed(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 10).rotateX(Math.PI * 0.5).translate(rx, 2.34, fz * 0.23)));
+    }
+  }
+  // Flanking molded naiskos anta pilasters framing both front & back relief bays
   for (const sx of [-1, 1]) {
-    parts.push(boxGeo(0.17, 1.72, 0.34, sx * 0.46, 1.38, 0.02));
-    parts.push(boxGeo(0.22, 0.10, 0.40, sx * 0.46, 2.22, 0.02));
+    parts.push(boxGeo(0.18, 1.74, 0.38, sx * 0.46, 1.38, 0));
+    parts.push(boxGeo(0.24, 0.11, 0.44, sx * 0.46, 2.22, 0));
   }
-  // Twin carved Classical rosette medallions on the upper frieze band + molded architrave & cornice
-  parts.push(boxGeo(1.22, 0.16, 0.42, 0, 2.34, 0.02));
-  for (const rx of [-0.26, 0.26]) {
-    parts.push(ensureNonIndexed(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 10).rotateX(Math.PI * 0.5).translate(rx, 2.34, 0.24)));
-  }
-  parts.push(boxGeo(1.34, 0.11, 0.48, 0, 2.46, 0.02));
+  parts.push(boxGeo(1.22, 0.16, 0.44, 0, 2.34, 0));
+  parts.push(boxGeo(1.36, 0.11, 0.50, 0, 2.46, 0));
 
-  // Triangular pediment cap with recessed tympanum & projecting raking geison slopes
-  const pw = 0.66, ph = 0.44, pd = 0.22, py = 2.52;
+  // Triangular pediment cap with projecting raking geison slopes & sculpted palmette acroteria
+  const pw = 0.66, ph = 0.44, pd = 0.23, py = 2.52;
   parts.push(triGeo([-pw, py, pd], [pw, py, pd], [0, py + ph, pd], [0, 0], [1, 0], [0.5, 1]));
   parts.push(triGeo([pw, py, -pd], [-pw, py, -pd], [0, py + ph, -pd], [0, 0], [1, 0], [0.5, 1]));
   parts.push(quadGeo([-pw, py, -pd], [-pw, py, pd], [0, py + ph, pd], [0, py + ph, -pd], [0, 0], [1, 0], [1, 1], [0, 1]));
   parts.push(quadGeo([pw, py, pd], [pw, py, -pd], [0, py + ph, -pd], [0, py + ph, pd], [0, 0], [1, 0], [1, 1], [0, 1]));
-  // Sculpted palmette apex & twin corner acroteria (curved lotus/palmette silhouettes, not bare cubes!)
-  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.13, 8, 6).scale(0.85, 1.45, 0.45).translate(0, py + ph + 0.14, 0.02)));
-  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.09, 7, 5).scale(0.85, 1.35, 0.45).translate(-pw + 0.06, py + 0.10, 0.02)));
-  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.09, 7, 5).scale(0.85, 1.35, 0.45).translate(pw - 0.06, py + 0.10, 0.02)));
+  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.13, 8, 6).scale(0.85, 1.45, 0.45).translate(0, py + ph + 0.14, 0)));
+  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.09, 7, 5).scale(0.85, 1.35, 0.45).translate(-pw + 0.06, py + 0.10, 0)));
+  parts.push(ensureNonIndexed(new THREE.SphereGeometry(0.09, 7, 5).scale(0.85, 1.35, 0.45).translate(pw - 0.06, py + 0.10, 0)));
 
   return mergeGeometries(parts, false);
 }
 
-/** Build a smoothly turned & fluted sculpted Pentelic marble funerary lekythos with curved strap handle & shoulder collar. */
+/** Build a 3D fluted sculpted vessel body with real concave vertical fluting along the belly (kills smooth bowling-pin urns!). */
+function buildFlutedVesselBodyGeo(profile, nFlutes = 16, fluteStartRow = 6, fluteEndRow = 12, fluteAmp = 0.022) {
+  const segs = nFlutes * 2;
+  const pos = [];
+  const uvs = [];
+  const idx = [];
+  for (let j = 0; j < profile.length; j++) {
+    const [r0, y0] = profile[j];
+    const fAmp = (j >= fluteStartRow && j <= fluteEndRow) ? fluteAmp : 0.0;
+    for (let i = 0; i <= segs; i++) {
+      const ang = (i / segs) * Math.PI * 2 + Math.PI;
+      const flute = Math.cos(ang * nFlutes) * fAmp;
+      const r = Math.max(0, r0 + flute);
+      pos.push(Math.cos(ang) * r, y0, Math.sin(ang) * r);
+      uvs.push(i / segs, j / (profile.length - 1));
+    }
+  }
+  const stride = segs + 1;
+  for (let j = 0; j < profile.length - 1; j++) {
+    for (let i = 0; i < segs; i++) {
+      const a = j * stride + i;
+      const b = a + 1;
+      const c = (j + 1) * stride + i;
+      const d = c + 1;
+      // Outward-facing counter-clockwise winding for radial vessel surface
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g.toNonIndexed();
+}
+
+/** Build a carved fluted Pentelic marble funerary lekythos with 16 vertical flutes, curved strap handle & shoulder collar. */
 function buildMarbleLekythosGeo() {
-  const pts = [
-    new THREE.Vector2(0.00, 0.00),
-    new THREE.Vector2(0.32, 0.00),
-    new THREE.Vector2(0.32, 0.08),
-    new THREE.Vector2(0.28, 0.14), // molded torus foot
-    new THREE.Vector2(0.22, 0.18),
-    new THREE.Vector2(0.14, 0.28), // slender stem
-    new THREE.Vector2(0.18, 0.36), // stem fillet collar
-    new THREE.Vector2(0.25, 0.56),
-    new THREE.Vector2(0.33, 0.92), // full ovoid body
-    new THREE.Vector2(0.34, 1.18),
-    new THREE.Vector2(0.31, 1.34), // shoulder relief torus ring
-    new THREE.Vector2(0.33, 1.37),
-    new THREE.Vector2(0.27, 1.44),
-    new THREE.Vector2(0.13, 1.54), // neck collar
-    new THREE.Vector2(0.10, 1.62),
-    new THREE.Vector2(0.10, 1.84),
-    new THREE.Vector2(0.14, 1.90),
-    new THREE.Vector2(0.22, 2.00), // calyx flared mouth
-    new THREE.Vector2(0.19, 2.06),
-    new THREE.Vector2(0.11, 2.04),
-    new THREE.Vector2(0.00, 1.94),
+  const profile = [
+    [0.00, 0.00], [0.32, 0.00], [0.32, 0.09], [0.27, 0.15],
+    [0.21, 0.19], [0.14, 0.28], [0.18, 0.36], [0.25, 0.56],
+    [0.32, 0.84], [0.34, 1.10], [0.33, 1.28], [0.30, 1.36],
+    [0.26, 1.44], [0.13, 1.54], [0.10, 1.64], [0.10, 1.84],
+    [0.14, 1.91], [0.23, 2.01], [0.20, 2.07], [0.11, 2.04], [0.00, 1.94],
   ];
-  // 20 radial segments rotated Math.PI so lathe UV seam faces away from street viewer!
-  const body = new THREE.LatheGeometry(pts, 20);
-  body.rotateY(Math.PI);
   const parts = [
-    ensureNonIndexed(body),
-    // Molded square Pentelic plinth grounding the lekythos cleanly onto its peribolos slab
-    boxGeo(0.74, 0.14, 0.74, 0, 0.07, 0),
-    // Carved raised belly frieze fillet rings
-    ensureNonIndexed(new THREE.TorusGeometry(0.335, 0.018, 6, 20).rotateX(Math.PI * 0.5).translate(0, 1.14, 0)),
-    ensureNonIndexed(new THREE.TorusGeometry(0.315, 0.016, 6, 20).rotateX(Math.PI * 0.5).translate(0, 0.80, 0)),
+    buildFlutedVesselBodyGeo(profile, 16, 7, 11, 0.024),
+    // Molded stepped square Pentelic plinth grounding the lekythos cleanly onto its peribolos slab
+    boxGeo(0.76, 0.14, 0.76, 0, 0.07, 0),
+    // Carved raised belly & shoulder frieze fillet rings
+    ensureNonIndexed(new THREE.TorusGeometry(0.345, 0.022, 7, 20).rotateX(Math.PI * 0.5).translate(0, 1.30, 0)),
+    ensureNonIndexed(new THREE.TorusGeometry(0.325, 0.018, 7, 20).rotateX(Math.PI * 0.5).translate(0, 0.78, 0)),
     // Sculpted single Classical S-curved marble strap handle linking neck to shoulder!
-    beamBetween([0.11, 1.84, 0], [0.27, 1.82, 0], 0.055, 0.065),
-    beamBetween([0.27, 1.82, 0], [0.33, 1.58, 0], 0.055, 0.065),
-    beamBetween([0.33, 1.58, 0], [0.29, 1.36, 0], 0.055, 0.065),
+    beamBetween([0.11, 1.84, 0], [0.28, 1.82, 0], 0.06, 0.07),
+    beamBetween([0.28, 1.82, 0], [0.35, 1.58, 0], 0.06, 0.07),
+    beamBetween([0.35, 1.58, 0], [0.30, 1.35, 0], 0.06, 0.07),
   ];
   return mergeGeometries(parts, false);
 }
 
-/** Build a smoothly turned sculpted marble funerary loutrophoros (tall slender twin-handled Classical Attic grave amphora). */
+/** Build a carved fluted marble funerary loutrophoros (tall slender twin-handled Classical Attic grave amphora). */
 function buildMarbleLoutrophorosGeo() {
-  const pts = [
-    new THREE.Vector2(0.00, 0.00),
-    new THREE.Vector2(0.30, 0.00),
-    new THREE.Vector2(0.29, 0.10),
-    new THREE.Vector2(0.24, 0.18),
-    new THREE.Vector2(0.11, 0.34),
-    new THREE.Vector2(0.14, 0.42),
-    new THREE.Vector2(0.25, 0.84),
-    new THREE.Vector2(0.31, 1.24),
-    new THREE.Vector2(0.32, 1.38),
-    new THREE.Vector2(0.23, 1.56),
-    new THREE.Vector2(0.11, 1.70),
-    new THREE.Vector2(0.09, 1.82),
-    new THREE.Vector2(0.09, 2.22),
-    new THREE.Vector2(0.15, 2.32),
-    new THREE.Vector2(0.26, 2.44),
-    new THREE.Vector2(0.22, 2.50),
-    new THREE.Vector2(0.12, 2.46),
-    new THREE.Vector2(0.00, 2.38),
+  const profile = [
+    [0.00, 0.00], [0.30, 0.00], [0.29, 0.10], [0.24, 0.18],
+    [0.11, 0.34], [0.15, 0.42], [0.25, 0.84], [0.31, 1.18],
+    [0.32, 1.38], [0.23, 1.56], [0.11, 1.70], [0.09, 1.82],
+    [0.09, 2.22], [0.15, 2.32], [0.26, 2.44], [0.22, 2.50],
+    [0.12, 2.46], [0.00, 2.38],
   ];
-  const body = new THREE.LatheGeometry(pts, 18);
-  body.rotateY(Math.PI);
   const parts = [
-    ensureNonIndexed(body),
+    buildFlutedVesselBodyGeo(profile, 14, 6, 9, 0.022),
     boxGeo(0.68, 0.14, 0.68, 0, 0.07, 0),
-    ensureNonIndexed(new THREE.TorusGeometry(0.318, 0.016, 6, 18).rotateX(Math.PI * 0.5).translate(0, 1.32, 0)),
+    ensureNonIndexed(new THREE.TorusGeometry(0.325, 0.020, 7, 18).rotateX(Math.PI * 0.5).translate(0, 1.34, 0)),
     // Graceful twin curved volute handles flanking the slender neck
-    beamBetween([-0.10, 2.24, 0], [-0.26, 2.20, 0], 0.055, 0.065),
-    beamBetween([-0.26, 2.20, 0], [-0.30, 1.82, 0], 0.055, 0.065),
-    beamBetween([-0.30, 1.82, 0], [-0.25, 1.48, 0], 0.055, 0.065),
-    beamBetween([0.10, 2.24, 0], [0.26, 2.20, 0], 0.055, 0.065),
-    beamBetween([0.26, 2.20, 0], [0.30, 1.82, 0], 0.055, 0.065),
-    beamBetween([0.30, 1.82, 0], [0.25, 1.48, 0], 0.055, 0.065),
+    beamBetween([-0.10, 2.24, 0], [-0.27, 2.20, 0], 0.06, 0.07),
+    beamBetween([-0.27, 2.20, 0], [-0.31, 1.82, 0], 0.06, 0.07),
+    beamBetween([-0.31, 1.82, 0], [-0.26, 1.46, 0], 0.06, 0.07),
+    beamBetween([0.10, 2.24, 0], [0.27, 2.20, 0], 0.06, 0.07),
+    beamBetween([0.27, 2.20, 0], [0.31, 1.82, 0], 0.06, 0.07),
+    beamBetween([0.31, 1.82, 0], [0.26, 1.46, 0], 0.06, 0.07),
   ];
   return mergeGeometries(parts, false);
 }
@@ -1688,8 +1696,8 @@ function buildKerameikosTombs() {
       rubbleGeos.push(makeRotBox(0.55 + rnd() * 0.45, 0.32 + rnd() * 0.24, 0.48 + rnd() * 0.38, wx, wy + 0.10, wz, rnd() * Math.PI));
     }
   }
-  const peribWallMat = marbleMaterial({ variant: 'poros', tint: 0xd4c6ac, roughness: 0.88 });
-  const peribWallMesh = new THREE.Mesh(mergeGeometries(wallGeos, false), peribWallMat);
+  // Reuse shared poros material (avoids compiling a redundant WebGPU material shader on cold boot!)
+  const peribWallMesh = new THREE.Mesh(mergeGeometries(wallGeos, false), poros);
   peribWallMesh.name = 'r43:kerameikos-peribolos-walls';
   peribWallMesh.castShadow = false; peribWallMesh.userData.castShadow = false; peribWallMesh.receiveShadow = true;
   const rubbleMesh = new THREE.Mesh(mergeGeometries(rubbleGeos, false), marble);
@@ -2291,9 +2299,11 @@ function buildTowerBakeryArchetype() {
   cloths.push(drapedClothGeo(4.2, 2.1, 0.14, W * 0.12, 3.22, L * 0.5 + 1.05, 0, 0.38));
   wood.push(boxGeo(0.13, 4.05, 0.13, W * 0.12 - 1.95, 1.25, L * 0.5 + 1.98));
   wood.push(boxGeo(0.13, 4.05, 0.13, W * 0.12 + 1.95, 1.25, L * 0.5 + 1.98));
-  // Rear door & side windows
+  // Rear door & full ground-story side windows (eliminates blank lower side wall in crop_03 left!)
   addRecessedDoor(socles, wood, recesses, W * 0.22, 0.72, -L * 0.5, -1, 1.40, 2.28);
-  addSideWindow(socles, wood, recesses, -W * 0.5, 2.52, L * 0.25, -1, 0.90, 0.98);
+  addShutteredWindow(socles, wood, recesses, -W * 0.24, 2.52, -L * 0.5, -1, 0.94, 1.00, true);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 2.52, L * 0.25, -1, 0.92, 1.00);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 2.52, tz, -1, 0.94, 1.02);
 
   return {
     socle: mergeGeometries(socles, false),
@@ -2437,11 +2447,14 @@ function buildPastasLoggiaArchetype() {
   // Flanking projecting side antae walls framing the 2-story loggia
   walls.push(boxGeo(0.68, hTotal, logD, -W * 0.5 + 0.34, 0.6 + hTotal * 0.5, L * 0.5 - logD * 0.5));
   walls.push(boxGeo(0.68, hTotal, logD, W * 0.5 - 0.34, 0.6 + hTotal * 0.5, L * 0.5 - logD * 0.5));
-  // Upper loggia floor slab & deep shadowed loggia back recesses
+  // Upper loggia floor slab & exposed timber ceiling joists (NO giant flat recess wallpaper slabs — real plastered wall + recessed doors & windows!)
   const yMid = 0.6 + 3.45;
+  const backFaceZ = L * 0.5 - logD;
   wood.push(boxGeo(W - 0.4, 0.24, logD + 0.14, 0, yMid, L * 0.5 - logD * 0.5));
-  recesses.push(faceQuadZ(0, 0.6 + 1.68, L * 0.5 - logD + 0.04, W - 1.5, 3.25, 1));
-  recesses.push(faceQuadZ(0, yMid + 1.60, L * 0.5 - logD + 0.04, W - 1.5, 3.05, 1));
+  for (const jx of [-W * 0.36, -W * 0.12, W * 0.12, W * 0.36]) {
+    wood.push(boxGeo(0.13, 0.15, logD, jx, yMid - 0.16, L * 0.5 - logD * 0.5));
+    wood.push(boxGeo(0.13, 0.15, logD, jx, 0.6 + hTotal - 0.24, L * 0.5 - logD * 0.5));
+  }
 
   // Ground-floor stone pastas colonnade (4 slender columns) + 2nd-story timber gallery posts & railing
   const colZ = L * 0.5 - 0.32;
@@ -2454,11 +2467,10 @@ function buildPastasLoggiaArchetype() {
     // Upper gallery timber posts
     wood.push(boxGeo(0.16, 3.08, 0.16, cx, yMid + 1.62, colZ));
   }
-  // Upper loggia timber architrave, handrail & mid-rail + draped shade cloth
+  // Upper loggia timber architrave, handrail & mid-rail (NO clipping blue eave cloth strip in crop_08!)
   wood.push(boxGeo(W - 0.2, 0.24, 0.26, 0, 0.6 + hTotal - 0.14, colZ));
   wood.push(boxGeo(W - 1.3, 0.10, 0.10, 0, yMid + 1.02, colZ));
   wood.push(boxGeo(W - 1.3, 0.08, 0.08, 0, yMid + 0.52, colZ));
-  cloths.push(drapedClothGeo(W * 0.42, 1.35, 0.10, -W * 0.18, yMid + 2.85, colZ + 0.42, 0, 0.24));
 
   // Wide hipped terracotta roof covering the entire block + loggia + twin chimneys
   addDetailedHipRoof(roofs, wood, {
@@ -2467,10 +2479,23 @@ function buildPastasLoggiaArchetype() {
   });
   addClayChimneyPot(roofs, -W * 0.28, 0.6 + hTotal + 1.05, -L * 0.18);
 
-  // Main street doorway centered inside ground pastas + upper rear & side windows
-  addRecessedDoor(socles, wood, recesses, 0, 0.72, L * 0.5 - logD + 0.06, 1, 1.64, 2.46);
-  addShutteredWindow(socles, wood, recesses, 0, 5.45, -L * 0.5, -1, 1.02, 1.06, true);
+  // Articulated recessed ground pastas doorway + flanking shuttered windows + 2nd-story gallery doorway & windows!
+  addRecessedDoor(socles, wood, recesses, 0, 0.72, backFaceZ, 1, 1.64, 2.46);
+  addShutteredWindow(socles, wood, recesses, -W * 0.28, 2.38, backFaceZ, 1, 0.96, 1.04, true);
+  addShutteredWindow(socles, wood, recesses, W * 0.28, 2.38, backFaceZ, 1, 0.96, 1.04, true);
+  addRecessedDoor(socles, wood, recesses, 0, yMid + 0.10, backFaceZ, 1, 1.32, 2.22);
+  addShutteredWindow(socles, wood, recesses, -W * 0.28, yMid + 1.55, backFaceZ, 1, 0.94, 1.02, true);
+  addShutteredWindow(socles, wood, recesses, W * 0.28, yMid + 1.55, backFaceZ, 1, 0.94, 1.02, true);
+  // Full rear (-Z) & both side (±X) ground + upper articulation (kills blank walls in 05/07/12!)
+  wood.push(boxGeo(W + 0.26, 0.18, 0.20, 0, yMid, -L * 0.5 - 0.06));
+  addRecessedDoor(socles, wood, recesses, -W * 0.24, 0.72, -L * 0.5, -1, 1.44, 2.28);
+  addShutteredWindow(socles, wood, recesses, W * 0.24, 2.48, -L * 0.5, -1, 0.96, 1.04, true);
+  addShutteredWindow(socles, wood, recesses, -W * 0.24, 5.45, -L * 0.5, -1, 1.00, 1.06, true);
+  addShutteredWindow(socles, wood, recesses, W * 0.24, 5.45, -L * 0.5, -1, 1.00, 1.06, true);
+  addSideWindow(socles, wood, recesses, W * 0.5, 2.48, mainZ, 1, 0.92, 1.00);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 2.48, mainZ, -1, 0.92, 1.00);
   addSideWindow(socles, wood, recesses, W * 0.5, 5.45, mainZ, 1, 0.92, 1.02);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 5.45, mainZ, -1, 0.92, 1.02);
 
   return {
     socle: mergeGeometries(socles, false),
@@ -2478,7 +2503,7 @@ function buildPastasLoggiaArchetype() {
     roof: mergeGeometries(roofs, false),
     wood: mergeGeometries(wood, false),
     recess: mergeGeometries(recesses, false),
-    cloth: mergeGeometries(cloths, false),
+    cloth: cloths.length ? mergeGeometries(cloths, false) : null,
     vine: null,
   };
 }
@@ -2795,14 +2820,19 @@ function buildAddonDovecoteGeo() {
   };
 }
 
-/** Composable Add-On 4c: Streetfront Striped Linen Shop Awning on deep-rooted Timber Poles. */
+/** Composable Add-On 4c: Streetfront Striped Linen Shop Awning anchored to wall with side braces & hanging scalloped valance. */
 function buildAddonStripedAwningGeo() {
   const wood = [], cloths = [];
-  const awW = 3.8, awD = 2.05;
-  cloths.push(drapedClothGeo(awW, awD, 0.14, 0, 2.55, awD * 0.5, 0, 0.40));
+  const awW = 3.6, awD = 1.95;
+  cloths.push(drapedClothGeo(awW, awD, 0.16, 0, 2.62, awD * 0.5, 0, 0.46));
+  // Visible hanging striped front linen valance flap (ensures awning NEVER reads as bare empty poles from any angle!)
+  cloths.push(faceQuadZ(0, 2.18, awD - 0.04, awW, 0.42, 1));
   wood.push(boxGeo(0.12, 3.55, 0.12, -awW * 0.46, 0.72, awD - 0.08));
   wood.push(boxGeo(0.12, 3.55, 0.12, awW * 0.46, 0.72, awD - 0.08));
   wood.push(boxGeo(awW + 0.18, 0.11, 0.11, 0, 2.38, awD - 0.08));
+  // Wall-anchored side rafter beams tying awning solidly into the house facade
+  wood.push(beamBetween([-awW * 0.46, 2.86, 0], [-awW * 0.46, 2.40, awD - 0.08], 0.09, 0.09));
+  wood.push(beamBetween([awW * 0.46, 2.86, 0], [awW * 0.46, 2.40, awD - 0.08], 0.09, 0.09));
   return {
     wood: mergeGeometries(wood, false),
     cloth: mergeGeometries(cloths, false),
@@ -2930,11 +2960,15 @@ function buildSteppedFlatTerraceCourtArchetype() {
   for (let bx = -W * 0.44; bx <= W * 0.45; bx += 0.92) {
     wood.push(boxGeo(0.11, 0.12, dB + 0.58, bx, 0.6 + hBack - 0.12, backZ));
   }
-  // Rear & side shuttered windows so no blank street walls appear from Melite/Pnyx slopes!
-  addShutteredWindow(socles, wood, recesses, -W * 0.24, 4.85, -L * 0.5, -1, 0.98, 1.06, true);
-  addShutteredWindow(socles, wood, recesses, W * 0.24, 4.85, -L * 0.5, -1, 0.98, 1.06, true);
-  addSideWindow(socles, wood, recesses, -W * 0.5, 4.85, backZ, -1, 0.90, 1.00);
-  addSideWindow(socles, wood, recesses, W * 0.5, 4.85, backZ, 1, 0.90, 1.00);
+  // Rear & side ground + upper shuttered windows & timber stringcourse so NO blank street walls appear from 05/06/07/12!
+  wood.push(boxGeo(W + 0.24, 0.16, 0.18, 0, 3.65, -L * 0.5 - 0.05));
+  addRecessedDoor(socles, wood, recesses, -W * 0.22, 0.72, -L * 0.5, -1, 1.40, 2.24);
+  addShutteredWindow(socles, wood, recesses, W * 0.22, 2.45, -L * 0.5, -1, 0.94, 1.00, true);
+  addShutteredWindow(socles, wood, recesses, -W * 0.24, 4.95, -L * 0.5, -1, 0.98, 1.06, true);
+  addShutteredWindow(socles, wood, recesses, W * 0.24, 4.95, -L * 0.5, -1, 0.98, 1.06, true);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 2.45, courtMidZ, -1, 0.92, 0.98);
+  addSideWindow(socles, wood, recesses, -W * 0.5, 4.95, backZ, -1, 0.90, 1.00);
+  addSideWindow(socles, wood, recesses, W * 0.5, 4.95, backZ, 1, 0.90, 1.00);
   // Open timber shade pergola on the right half of the upper flat roof terrace
   const pTopY = 0.6 + hBack;
   const pX0 = W * 0.18;
@@ -3474,8 +3508,8 @@ export function buildAthensNeighborhoods() {
             wallHex, roofHex,
           });
         }
-        // Add-On 4c: Streetfront Striped Woven Linen Shop Awning (boosted along arterial roads!)
-        if (nearHeroView && !spec.hasShopAwning && terrain.dh < 0.95 && rnd() < (isArterialFront ? 0.38 : 0.18)) {
+        // Add-On 4c: Streetfront Striped Woven Linen Shop Awning (anchored strictly to solid full-height front walls!)
+        if (nearHeroView && (archIdx === 1 || archIdx === 5) && terrain.dh < 0.85 && rnd() < (isArterialFront ? 0.36 : 0.16)) {
           const awLocalX = (spec.doorX < 0 ? 1 : -1) * halfW * 0.32;
           const ap = terrain.toW(awLocalX, halfL + 0.02);
           addonAwningSpots.push({

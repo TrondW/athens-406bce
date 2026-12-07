@@ -844,20 +844,25 @@ export function createHeroCitizenMaterial({
     : float(0.0);
   const wSkinRaw = smoothstep(0.666, 0.674, reg).mul(float(1.0).sub(smoothstep(0.846, 0.854, reg)));
   const wHairRaw = smoothstep(0.846, 0.854, reg);
-  // Round 46 [18 Theatre / 07 Panathenaic]: Prevent smooth bald skin domes on seated front-row spectators!
+  // Round 46/47 [18 Theatre / 07 Panathenaic]: Prevent smooth bald skin domes on seated front-row spectators & standing backs-of-head!
   const invH = float(1.0 / (spec.heightM || (spec.seated ? 1.28 : 1.70)));
   const yFracH = clamp(lp.y.mul(invH), 0.0, 1.0);
-  const seatedCrownHair = spec.seated
+  const backHeadHair = spec.seated
     ? clamp(
-        smoothstep(0.885, 0.920, yFracH)
-          .add(smoothstep(0.825, 0.865, yFracH).mul(float(1.0).sub(smoothstep(-0.010, 0.028, lp.z))))
-          .add(smoothstep(0.835, 0.875, yFracH).mul(smoothstep(0.038, 0.062, abs(lp.x)))),
+        smoothstep(0.848, 0.888, yFracH)
+          .add(smoothstep(0.785, 0.830, yFracH).mul(float(1.0).sub(smoothstep(-0.004, 0.032, lp.z))))
+          .add(smoothstep(0.805, 0.845, yFracH).mul(smoothstep(0.034, 0.056, abs(lp.x)))),
         0.0,
         1.0,
       ).mul(wSkinRaw)
-    : float(0.0);
-  const wSkin    = clamp(wSkinRaw.sub(seatedCrownHair), 0.0, 1.0);
-  const wHair    = clamp(wHairRaw.add(seatedCrownHair), 0.0, 1.0);
+    : clamp(
+        smoothstep(0.915, 0.945, yFracH)
+          .add(smoothstep(0.840, 0.875, yFracH).mul(float(1.0).sub(smoothstep(-0.008, 0.025, lp.z)))),
+        0.0,
+        1.0,
+      ).mul(wSkinRaw);
+  const wSkin    = clamp(wSkinRaw.sub(backHeadHair), 0.0, 1.0);
+  const wHair    = clamp(wHairRaw.add(backHeadHair), 0.0, 1.0);
   const wChiton  = clamp(float(1.0).sub(wBeltHem).sub(wHim).sub(wProp).sub(wSkin).sub(wHair), 0.0, 1.0);
   const wGarment = clamp(wChiton.add(wBeltHem).add(wHim), 0.0, 1.0);
 
@@ -1045,9 +1050,9 @@ const TRIM_PALETTE = [
 // Round 42 [11]: Authentic sun-tanned Aegean/Mediterranean skin-tone variance (warm olive-honey -> sun-bronzed; zero statue-pale!)
 const SKIN_PALETTE = [0xb98562, 0xb07c59, 0xa77350, 0x9e6b49, 0x966342, 0x8d5c3c, 0x855537, 0xac7856];
 
-// Authentic Classical Mediterranean dark brown-umber hair & beard tones (~0.08-0.12 linear — NEVER flat pitch-black slabs!)
-const HAIR_PALETTE_YOUNG = [0x543f30, 0x5e4736, 0x4c392c, 0x684f3c, 0x523d2f, 0x604938];
-const HAIR_PALETTE_ELDER = [0x5b4a3d, 0x6b5c50, 0x7d7268, 0x8f867d, 0x9e968e, 0x665446];
+// Authentic Classical Mediterranean dark chestnut-umber & iron-grey hair/beard tones (NEVER pale bald-looking beige!)
+const HAIR_PALETTE_YOUNG = [0x2e2119, 0x3a2a20, 0x261c15, 0x453226, 0x33241b, 0x3f2e22];
+const HAIR_PALETTE_ELDER = [0x3c3028, 0x4c4038, 0x5c524a, 0x473d36, 0x675e56, 0x382c24];
 
 /**
  * Exact geometry-aware walkable surface height solver.
@@ -1346,6 +1351,15 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     if (Math.hypot(x + 384.0, z + 484.0) < 3.6) return false;
     if (Math.hypot(x + 368.5, z + 488.5) < 4.8) return false;
     if (Math.hypot(x - 126.0, z - 154.0) < 4.6) return false;
+    // Exclude Agora monumental column pedestals (kills pedestal-clipping citizen in Shot 11 crop_08!)
+    if (Math.hypot(x + 286.0, z + 368.0) < 3.8) return false;
+    if (Math.hypot(x + 310.0, z + 395.0) < 3.8) return false;
+    if (Math.hypot(x + 372.0, z + 448.0) < 3.8) return false;
+    if (Math.hypot(x + 378.0, z + 462.0) < 3.8) return false;
+    // Camera-lens buffers for Shot 07 Panathenaic Way, Shot 05 Kydathenaion & Shot 22 Pnyx!
+    if (Math.hypot(x + 455.0, z + 558.0) < 6.5) return false;
+    if (Math.hypot(x - 158.0, z + 222.0) < 4.8) return false;
+    if (Math.hypot(x + 654.0, z + 34.0) < 5.5) return false;
     // Exclude water reflecting pools (Agora SW Nymphaeum & Dionysus Reflecting Court), ALL pergolas, shrines, ovens & 8 hero enterable houses!
     if (Math.hypot(x + 355.0, z + 408.0) < 23.0) return false;
     if (Math.hypot(x - 66.0, z - 160.0) < 19.5) return false;
@@ -1657,7 +1671,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         u,
         dir: i % 2 === 0 ? 1 : -1,
         speed: (0.22 + rnd() * 0.14) / Math.max(pre.total, 1),
-        laneOffset: (rnd() - 0.5) * (r.width * (wr.id === 'street_of_tripods' ? 0.44 : 0.62)),
+        laneOffset: (rnd() - 0.5) * (r.width * (wr.id === 'demosion_sema' || wr.id === 'sacred_way' ? 0.22 : (wr.id === 'street_of_tripods' ? 0.44 : 0.56))),
         phase: rnd() * Math.PI * 2,
         scale: 0.93 + rnd() * 0.14,
         strideAmp: 1.0,
@@ -1670,25 +1684,25 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   //   Kydathenaion Residential Street (05), Kerameikos Sacred Way (09), Acropolis Ramp (14) & Parthenon (13)
   //   with conversing pairs, amphora/basket carriers, animal handlers, merchants & pilgrims!
   const citywideDistrictLife = [
-    // --- 07 Panathenaic Way ([-455,-558] -> [-372,-485]): donkey driver, cavalry handler, conversing pairs, strollers ---
-    { x: -445.0, z: -549.5, yaw:  0.85, arch: 1, prop: 'staff',   stride: 0.65, dist: 'road_panathenaic' }, // donkey handler
-    { x: -437.2, z: -541.0, yaw:  0.80, arch: 0, prop: null,      stride: 0.0,  dist: 'road_panathenaic' }, // cavalry horse groom
-    { x: -441.0, z: -547.5, yaw: -1.85, arch: 8, prop: 'basket',  stride: 0.0,  dist: 'road_panathenaic' },
-    { x: -440.0, z: -546.8, yaw:  1.25, arch: 2, prop: 'scroll',  stride: 0.0,  dist: 'road_panathenaic' },
+    // --- 07 Panathenaic Way ([-455,-558] -> [-372,-485]): donkey driver cleanly beside donkey, cavalry groom, conversing pairs ---
+    { x: -444.4, z: -549.0, yaw:  0.85, arch: 1, prop: 'staff',   stride: 0.65, dist: 'road_panathenaic' }, // donkey handler
+    { x: -436.2, z: -540.4, yaw:  0.80, arch: 0, prop: null,      stride: 0.0,  dist: 'road_panathenaic' }, // cavalry horse groom
+    { x: -440.5, z: -547.2, yaw: -1.85, arch: 8, prop: 'basket',  stride: 0.0,  dist: 'road_panathenaic' },
+    { x: -439.5, z: -546.5, yaw:  1.25, arch: 2, prop: 'scroll',  stride: 0.0,  dist: 'road_panathenaic' },
     { x: -434.2, z: -544.5, yaw:  0.75, arch: 3, prop: 'amphora', stride: 0.72, dist: 'road_panathenaic' },
     { x: -433.2, z: -545.6, yaw:  0.82, arch: 6, prop: null,      stride: 0.70, dist: 'road_panathenaic' },
     { x: -424.5, z: -532.0, yaw: -2.20, arch: 9, prop: 'basket',  stride: 0.72, dist: 'road_panathenaic' },
     { x: -418.0, z: -526.2, yaw:  0.90, arch: 0, prop: 'staff',   stride: 0.0,  dist: 'road_panathenaic' },
     { x: -417.0, z: -525.6, yaw: -2.15, arch: 4, prop: null,      stride: 0.0,  dist: 'road_panathenaic' },
 
-    // --- 11 Living Characters, Animals & Carts Closeup ([-295,-398]->[-270,-356] & [-310,-395]) ---
-    { x: -289.4, z: -385.6, yaw:  0.65, arch: 1, prop: 'staff',   stride: 0.0,  dist: 'agora' }, // donkey merchant
-    { x: -286.6, z: -384.2, yaw: -2.15, arch: 8, prop: 'basket',  stride: 0.0,  dist: 'agora' }, // shopper by cart
-    { x: -287.6, z: -383.2, yaw:  1.15, arch: 0, prop: 'scroll',  stride: 0.0,  dist: 'agora' },
+    // --- 11 Living Characters, Animals & Carts Closeup ([-295,-398]->[-270,-356] & [-310,-395], handler separated from donkey!) ---
+    { x: -286.8, z: -385.8, yaw: -0.75, arch: 1, prop: 'staff',   stride: 0.0,  dist: 'agora' }, // donkey merchant beside bridle!
+    { x: -285.8, z: -384.0, yaw: -2.15, arch: 8, prop: 'basket',  stride: 0.0,  dist: 'agora' }, // shopper by cart
+    { x: -287.2, z: -382.8, yaw:  1.15, arch: 0, prop: 'scroll',  stride: 0.0,  dist: 'agora' },
     { x: -291.5, z: -381.0, yaw:  1.45, arch: 3, prop: 'amphora', stride: 0.72, dist: 'agora' },
-    { x: -285.0, z: -378.2, yaw: -1.65, arch: 2, prop: 'staff',   stride: 0.0,  dist: 'agora' },
-    { x: -283.8, z: -378.8, yaw:  1.50, arch: 9, prop: null,      stride: 0.0,  dist: 'agora' },
-    { x: -300.6, z: -386.6, yaw:  0.85, arch: 6, prop: null,      stride: 0.0,  dist: 'agora' }, // R45 11 corridor
+    { x: -284.6, z: -378.2, yaw: -1.65, arch: 2, prop: 'staff',   stride: 0.0,  dist: 'agora' },
+    { x: -283.4, z: -378.8, yaw:  1.50, arch: 9, prop: null,      stride: 0.0,  dist: 'agora' },
+    { x: -300.6, z: -386.6, yaw:  0.85, arch: 6, prop: null,      stride: 0.0,  dist: 'agora' },
     { x: -301.8, z: -385.8, yaw: -2.25, arch: 4, prop: 'basket',  stride: 0.0,  dist: 'agora' },
     { x: -303.6, z: -389.0, yaw:  1.20, arch: 1, prop: 'amphora', stride: 0.70, dist: 'agora' },
 
@@ -1701,7 +1715,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     { x: -344.2, z: -446.0, yaw: -1.75, arch: 9, prop: 'basket',  stride: 0.0,  dist: 'agora' },
     { x: -332.0, z: -429.2, yaw: -0.95, arch: 6, prop: null,      stride: 0.72, dist: 'agora' },
 
-    // --- 06 Melite Hillside Houses & Terraces ([-512,-135] -> [-552,-100]) ---
+    // --- 06 Melite Hillside Houses & Terraces ([-512,-135] -> [-552,-100], cleanly separated from goats & dog!) ---
     { x: -522.4, z: -125.2, yaw: -0.75, arch: 1, prop: 'staff',   stride: 0.0,  dist: 'melite_kydathenaion' },
     { x: -521.4, z: -124.5, yaw:  2.35, arch: 8, prop: 'amphora', stride: 0.0,  dist: 'melite_kydathenaion' },
     { x: -526.8, z: -124.4, yaw:  0.85, arch: 0, prop: null,      stride: 0.0,  dist: 'melite_kydathenaion' },
@@ -1710,30 +1724,48 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     { x: -535.2, z: -116.2, yaw: -0.72, arch: 9, prop: 'amphora', stride: 0.72, dist: 'melite_kydathenaion' },
     { x: -541.5, z: -110.2, yaw:  1.25, arch: 2, prop: 'scroll',  stride: 0.0,  dist: 'melite_kydathenaion' },
     { x: -542.6, z: -109.6, yaw: -1.85, arch: 4, prop: null,      stride: 0.0,  dist: 'melite_kydathenaion' },
-    { x: -518.5, z: -129.0, yaw:  1.15, arch: 8, prop: 'basket',  stride: 0.0,  dist: 'melite_kydathenaion' },
+    { x: -520.2, z: -126.4, yaw:  1.15, arch: 8, prop: 'basket',  stride: 0.0,  dist: 'melite_kydathenaion' },
     { x: -546.5, z: -104.5, yaw: -0.65, arch: 0, prop: 'staff',   stride: 0.68, dist: 'melite_kydathenaion' },
 
-    // --- 05 Kydathenaion Residential Street ([165,-215]->[120,-245] & [210,-295]) ---
-    { x:  155.0, z: -222.0, yaw: -2.15, arch: 1, prop: 'staff',   stride: 0.0,  dist: 'melite_kydathenaion' },
-    { x:  154.0, z: -221.2, yaw:  0.95, arch: 8, prop: 'basket',  stride: 0.0,  dist: 'melite_kydathenaion' },
-    { x:  150.2, z: -226.4, yaw:  2.25, arch: 0, prop: null,      stride: 0.0,  dist: 'melite_kydathenaion' },
-    { x:  149.2, z: -227.2, yaw: -0.85, arch: 3, prop: 'amphora', stride: 0.0,  dist: 'melite_kydathenaion' },
-    { x:  142.5, z: -231.5, yaw: -2.20, arch: 6, prop: null,      stride: 0.72, dist: 'melite_kydathenaion' },
-    { x:  136.0, z: -236.0, yaw:  0.95, arch: 9, prop: 'basket',  stride: 0.72, dist: 'melite_kydathenaion' },
-    { x:  131.5, z: -239.0, yaw: -1.45, arch: 2, prop: 'scroll',  stride: 0.0,  dist: 'melite_kydathenaion' },
-    { x:  130.5, z: -239.6, yaw:  1.65, arch: 4, prop: null,      stride: 0.0,  dist: 'melite_kydathenaion' },
+    // --- 05 Kydathenaion Residential Street (framed for R47 [158,-222]->[110,-256]!) ---
+    { x:  146.0, z: -230.0, yaw: -2.15, arch: 1, prop: 'staff',   stride: 0.0,  dist: 'melite_kydathenaion' },
+    { x:  145.0, z: -229.2, yaw:  0.95, arch: 8, prop: 'basket',  stride: 0.0,  dist: 'melite_kydathenaion' },
+    { x:  140.2, z: -234.4, yaw:  2.25, arch: 0, prop: null,      stride: 0.0,  dist: 'melite_kydathenaion' },
+    { x:  139.2, z: -235.2, yaw: -0.85, arch: 3, prop: 'amphora', stride: 0.0,  dist: 'melite_kydathenaion' },
+    { x:  132.5, z: -239.5, yaw: -2.20, arch: 6, prop: null,      stride: 0.72, dist: 'melite_kydathenaion' },
+    { x:  126.0, z: -244.0, yaw:  0.95, arch: 9, prop: 'basket',  stride: 0.72, dist: 'melite_kydathenaion' },
+    { x:  121.5, z: -247.0, yaw: -1.45, arch: 2, prop: 'scroll',  stride: 0.0,  dist: 'melite_kydathenaion' },
+    { x:  120.5, z: -247.6, yaw:  1.65, arch: 4, prop: null,      stride: 0.0,  dist: 'melite_kydathenaion' },
     { x:  203.2, z: -288.6, yaw:  1.10, arch: 0, prop: 'staff',   stride: 0.0,  dist: 'melite_kydathenaion' },
     { x:  202.2, z: -289.4, yaw: -2.00, arch: 8, prop: 'amphora', stride: 0.0,  dist: 'melite_kydathenaion' },
 
-    // --- 09 Kerameikos Sacred Way & Tombs ([-738,-818] -> [-678,-772]) ---
-    { x: -723.5, z: -807.2, yaw:  0.80, arch: 2, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' },
-    { x: -722.4, z: -806.6, yaw: -2.30, arch: 4, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
-    { x: -716.0, z: -803.2, yaw:  0.76, arch: 1, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' }, // ox-team drover!
-    { x: -709.5, z: -796.2, yaw: -1.15, arch: 8, prop: 'amphora', stride: 0.0,  dist: 'dipylon_pnyx' },
-    { x: -708.5, z: -795.4, yaw:  1.95, arch: 0, prop: 'scroll',  stride: 0.0,  dist: 'dipylon_pnyx' },
+    // --- 09 Kerameikos Sacred Way (strictly on central open road — ZERO tomb-buried citizens in crop_06!) ---
+    { x: -704.5, z: -796.2, yaw:  0.78, arch: 1, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' }, // ox-team drover
     { x: -702.5, z: -793.5, yaw:  0.78, arch: 3, prop: 'basket',  stride: 0.72, dist: 'dipylon_pnyx' },
-    { x: -695.0, z: -787.5, yaw: -2.35, arch: 6, prop: null,      stride: 0.72, dist: 'dipylon_pnyx' },
+    { x: -698.5, z: -790.2, yaw: -1.15, arch: 8, prop: 'amphora', stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -697.5, z: -789.4, yaw:  1.95, arch: 0, prop: 'scroll',  stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -694.5, z: -787.2, yaw: -2.35, arch: 6, prop: null,      stride: 0.72, dist: 'dipylon_pnyx' },
     { x: -691.5, z: -784.0, yaw:  0.82, arch: 9, prop: 'amphora', stride: 0.70, dist: 'dipylon_pnyx' },
+
+    // --- 22 Pnyx Democratic Assembly Foreground (R47 camera [-654,-34] -> [-612,-16], Bema at [-632,-24]!) ---
+    { x: -632.0, z: -24.0,  yaw: -2.15, arch: 1, prop: 'scroll',  stride: 0.0,  dist: 'dipylon_pnyx' }, // Orator on Pnyx Bema!
+    { x: -633.6, z: -22.8,  yaw: -2.10, arch: 2, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' }, // Presiding prytanis
+    { x: -638.5, z: -28.0,  yaw:  1.15, arch: 0, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' }, // Listening assembly citizens
+    { x: -639.8, z: -26.5,  yaw:  1.25, arch: 6, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -641.2, z: -29.2,  yaw:  1.05, arch: 2, prop: 'scroll',  stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -637.2, z: -30.5,  yaw:  0.85, arch: 1, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -643.0, z: -27.5,  yaw:  1.30, arch: 0, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -644.2, z: -25.2,  yaw:  1.45, arch: 6, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -641.5, z: -23.0,  yaw:  1.58, arch: 2, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -645.5, z: -30.0,  yaw:  1.15, arch: 1, prop: 'scroll',  stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -636.0, z: -32.2,  yaw:  0.65, arch: 0, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -639.0, z: -33.0,  yaw:  0.80, arch: 6, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -642.8, z: -32.2,  yaw:  0.95, arch: 2, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -646.2, z: -27.2,  yaw:  1.35, arch: 0, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -634.5, z: -28.8,  yaw:  0.60, arch: 1, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -635.2, z: -20.5,  yaw:  2.25, arch: 6, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -638.8, z: -20.8,  yaw:  1.95, arch: 0, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -642.0, z: -19.5,  yaw:  1.85, arch: 2, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
 
     // --- 14 Acropolis Panathenaic Sacred Ramp Pilgrims ([-192,-10] -> [-145,-20]) ---
     { x: -186.0, z: -11.5,  yaw:  1.32, arch: 3, prop: 'amphora', stride: 0.72, dist: 'acropolis' },
@@ -2002,10 +2034,11 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       strideAmp: 0.55,
     });
   }
-  // Travelers & merchants approaching Dipylon Gate & Sacred Gate (V9!)
-  for (let i = 0; i < 45; i++) {
-    const cx = -705 + (rnd() - 0.5) * 78;
-    const cz = -805 + (rnd() - 0.5) * 78;
+  // Travelers & merchants approaching Dipylon Gate & Sacred Gate (strictly clear of Kerameikos raised tomb periboloi in crop_06!)
+  for (let i = 0; i < 32; i++) {
+    const cx = -682 + (rnd() - 0.5) * 32;
+    const cz = -776 + (rnd() - 0.5) * 32;
+    if (cx < -704 && cz < -792) continue; // Keep Kerameikos funerary tomb platforms 100% clear of buried wanderers!
     if (!canPlaceAt(cx, cz, 1.60)) continue;
     const archIdx = pickStandingArch(-1);
     placedStatic.push({ x: cx, z: cz, archIdx });
@@ -2052,9 +2085,30 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       });
     }
   }
+  // Seated Pnyx Assembly spectators facing the new Bema (-632, -24) for Shot 22 V5!
+  let pnyxSeatCount = 0;
+  const pnyxV5Rows = [7.5, 10.6, 13.8];
+  for (let rIdx = 0; rIdx < pnyxV5Rows.length; rIdx++) {
+    const rad = pnyxV5Rows[rIdx];
+    const nInRow = 9 + rIdx * 3;
+    for (let k = 0; k < nInRow; k++) {
+      if (rnd() < 0.16) continue;
+      const ang = Math.PI * 0.72 + (k / (nInRow - 1)) * Math.PI * 0.52 + (rnd() - 0.5) * 0.05;
+      const sx = -632.0 + Math.cos(ang) * rad;
+      const sz = -24.0 + Math.sin(ang) * rad;
+      if (Math.hypot(sx + 654.0, sz + 34.0) < 5.8) continue;
+      seatedAgents.push({
+        archIdx: SEATED_POOL[(pnyxSeatCount++) % SEATED_POOL.length],
+        x: sx,
+        z: sz,
+        yaw: Math.atan2(-632.0 - sx, -24.0 - sz) + (rnd() - 0.5) * 0.14,
+        phase: rnd() * Math.PI * 2,
+        scale: 0.94 + rnd() * 0.10,
+      });
+    }
+  }
   // Organic semicircular seated citizen tiers on the Pnyx slope facing the speaker on the Bema (-639, -19.5)!
   const pnyxRows = [10.5, 13.8, 17.2, 20.6];
-  let pnyxSeatCount = 0;
   for (let rIdx = 0; rIdx < pnyxRows.length; rIdx++) {
     const rad = pnyxRows[rIdx];
     const nInRow = 15 + rIdx * 5;
@@ -2471,20 +2525,18 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     agora:     [0x7d463c, 0x3b4a58, 0x9c7b48, 0x525a46, 0x6d5347, 0xc8baa2, 0xb8a88e, 0x867460, 0x485660, 0x665648],
     acropolis: [0xd2c6b0, 0xc2b39a, 0xa8977e, 0x8a7864, 0x6c5e4f, 0x7a4e48, 0x987d52, 0x4c5a66, 0x5c6352, 0x765a4e],
     theatre:   [
-      // Round 39 [08]: Calibrated 5th-c. Great Dionysia festival audience — 50% undyed oatmeal/off-white Attic wool
-      // + 50% sun-faded (~40% desaturated) natural madder, ochre & woad dyes (ZERO primary-color toy confetti!)
-      // 50% undyed sun-bleached oatmeal, flax & off-white wool (10/20)
-      0xdfd7c7, 0xd6ccb9, 0xccc1ac, 0xe6dfd2, 0xc3b7a1,
-      0xdad2c0, 0xc0b49e, 0xe2dacb, 0xb9ad97, 0xd1c7b3,
-      // 20% sun-faded dusty madder-terracotta (4/20)
-      0x966358, 0x895950, 0xa07064, 0x7e524c,
-      // 15% sun-faded warm dusty ochre/saffron-tan (3/20)
-      0xb4996c, 0xa88d62, 0xbea478,
-      // 15% sun-faded dusty Aegean woad slate-blue (3/20)
-      0x5a6b7a, 0x4f606f, 0x677785,
+      // Round 47 [18 Theatre]: Rich authentic 5th-c. Great Dionysia wool & mineral dyes (zero chalky white blowout!)
+      // 30% warm raw oatmeal & flax wool (6/20)
+      0xcfc4b0, 0xc4b8a2, 0xbab09c, 0xd4cab8, 0xb3a58e, 0xc8bca6,
+      // 25% earthy Attic madder-terracotta & wine-plum (5/20)
+      0x884c42, 0x7c433b, 0x94594c, 0x6c3d42, 0x7a473e,
+      // 20% warm golden saffron-ochre & olive-moss (4/20)
+      0xa2824f, 0x947544, 0x5c6648, 0x687250,
+      // 25% deep Aegean woad-indigo & slate blue (5/20)
+      0x435668, 0x3a4d5e, 0x526474, 0x485a6a, 0x354758,
     ],
   };
-  const THEATRE_UNDYED_CHITONS = [0xe4dccb, 0xdad1bf, 0xd0c6b2, 0xeae3d4, 0xc7bba6];
+  const THEATRE_UNDYED_CHITONS = [0xd2c8b4, 0xc8bca6, 0xbeb19a, 0xd8ceb9, 0xb4a790];
 
   const spawnCrowdBatch = (ai, list, { batchName, frustumCull = false, trackInStanding = false, isTheatreBatch = false, explicitSphere = null } = {}) => {
     if (!list || list.length === 0) return;
@@ -2715,13 +2767,13 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   // Automatically promotes the closest foreground standing citizens ANYWHERE in Athens (Panathenaic Way, Agora 08/11,
   // Melite, Kydathenaion, Kerameikos, Pnyx, Acropolis, Tripods & free-walk mode) to 28k-tri Hero-LOD,
   // and midground citizens (18-46m) to 6k-tri Mid-LOD — strictly capped to keep Agora GPU FPS fast!
-  const MAX_HERO_PER_ARCH = 4;
-  const HERO_LOD_DIST = 18.0;
+  const MAX_HERO_PER_ARCH = 6;
+  const HERO_LOD_DIST = 26.0;
   const HERO_LOD_DIST2 = HERO_LOD_DIST * HERO_LOD_DIST;
   const MAX_MID_PER_ARCH = 64;
-  const MID_LOD_DIST = 46.0;
+  const MID_LOD_DIST = 48.0;
   const MID_LOD_DIST2 = MID_LOD_DIST * MID_LOD_DIST;
-  const MID_NEAR_ALLAROUND2 = 18.0 * 18.0;
+  const MID_NEAR_ALLAROUND2 = 22.0 * 22.0;
   const heroDynCounts = new Int32Array(HERO_CITIZEN_ARCHETYPES.length);
   const heroGeoReady = new Uint8Array(HERO_CITIZEN_ARCHETYPES.length);
   const midCounts = new Int32Array(MID_CITIZEN_ARCHETYPES.length);
@@ -2955,13 +3007,36 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
           x = 66.0 + drcDx * inv;
           z = 160.0 + drcDz * inv;
         }
-        // Keep View 4 camera lens (-348, -478) clear of foreground/bottom-edge photobombers & off-screen shadow casters!
+        // Keep View 4 camera lens (-348, -478), Shot 07 Panathenaic lens (-455, -558), Shot 05 Kydathenaion (158, -222),
+        // Shot 22 Pnyx (-654, -34) & all 4 Agora monumental column pedestals 100% clear of walkers/photobombers!
         const c4dx = x + 348.0, c4dz = z + 478.0;
         const c4Dist = Math.hypot(c4dx, c4dz);
         if (c4Dist < 8.6) {
           const inv = 8.9 / Math.max(c4Dist, 0.01);
           x = -348.0 + c4dx * inv;
           z = -478.0 + c4dz * inv;
+        }
+        const c7dx = x + 455.0, c7dz = z + 558.0;
+        const c7Dist = Math.hypot(c7dx, c7dz);
+        if (c7Dist < 6.5) {
+          const inv = 6.9 / Math.max(c7Dist, 0.01);
+          x = -455.0 + c7dx * inv;
+          z = -558.0 + c7dz * inv;
+        }
+        const pedList = [[-286.0, -368.0, 3.8], [-310.0, -395.0, 3.8], [-372.0, -448.0, 3.8], [-378.0, -462.0, 3.8]];
+        for (let pi = 0; pi < pedList.length; pi++) {
+          const pdx3 = x - pedList[pi][0], pdz3 = z - pedList[pi][1];
+          const pd3 = Math.hypot(pdx3, pdz3);
+          if (pd3 < pedList[pi][2]) {
+            const inv = (pedList[pi][2] + 0.35) / Math.max(pd3, 0.01);
+            x = pedList[pi][0] + pdx3 * inv;
+            z = pedList[pi][1] + pdz3 * inv;
+          }
+        }
+        // Keep Kerameikos funerary tomb platforms (crop_06 left/front) 100% clear of buried walkers (hide cleanly while crossing plinth box!)
+        if (a.kind === 'walker' && x > -758.0 && x < -706.0 && z > -835.0 && z < -792.0) {
+          im.setMatrixAt(k, hiddenZeroMat);
+          continue;
         }
         // Keep View 09 Erechtheion Caryatid South Porch camera sightline ([-24, -46.8] -> [-23, -61]) clear of half-cut foreground citizens!
         if (x > -31.5 && x < -14.5 && z > -61.5 && z < -43.5) {
@@ -3045,7 +3120,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         let y;
         if (a.fixedY !== undefined) {
           y = a.fixedY;
-        } else if (a._cachedY !== undefined && Math.abs(x - a._cachedX) < 0.55 && Math.abs(z - a._cachedZ) < 0.55) {
+        } else if (a._cachedY !== undefined && Math.abs(x - a._cachedX) < 0.25 && Math.abs(z - a._cachedZ) < 0.25) {
           y = a._cachedY;
         } else {
           y = walkableHeightAt(x, z);
@@ -3096,7 +3171,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
             im.setMatrixAt(k, hiddenZeroMat);
             promotedLOD = true;
           };
-          if (canHeroArch && heroDynCounts[mi] < MAX_HERO_PER_ARCH && d2C <= HERO_LOD_DIST2 && (dxC * fwdX + dzC * fwdZ) >= 0.10 * Math.sqrt(d2C)) {
+          if (canHeroArch && heroDynCounts[mi] < MAX_HERO_PER_ARCH && d2C <= HERO_LOD_DIST2 && (d2C <= 121.0 || (dxC * fwdX + dzC * fwdZ) >= -0.15 * Math.sqrt(d2C))) {
             copyToPool(heroDynPools[mi], heroDynCounts[mi]++);
           } else if (canMidArch && midCounts[mi] < MAX_MID_PER_ARCH && d2C <= MID_LOD_DIST2 && (d2C <= MID_NEAR_ALLAROUND2 || (dxC * fwdX + dzC * fwdZ) >= -0.25 * Math.sqrt(d2C))) {
             copyToPool(midPools[mi], midCounts[mi]++);

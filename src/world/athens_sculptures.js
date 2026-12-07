@@ -136,8 +136,12 @@ const readSafeAO = Fn((_, builder) => {
   return float(0.84);
 });
 
-/** Authentic dark patinated antique Corinthian bronze TSL material for real SMK museum 3D scans (NO chrome-gold plastic!). */
+/** Authentic dark patinated antique Corinthian bronze TSL material for real SMK museum 3D scans (SHARED/CACHED to minimize WebGPU cold-boot shader compiles!). */
+const _museumBronzeCache = new Map();
 function makeMuseumBronzeMaterial(name = 'smk-museum-bronze', { patina = 0.34 } = {}) {
+  const bucket = Math.round(patina * 5) / 5; // quantize into 2–3 shared TSL pipelines instead of 10 duplicates!
+  const cacheKey = `mb:${bucket.toFixed(2)}`;
+  if (_museumBronzeCache.has(cacheKey)) return _museumBronzeCache.get(cacheKey);
   const mat = new THREE.MeshStandardNodeMaterial({
     roughness: 0.46,
     metalness: 0.74,
@@ -161,7 +165,7 @@ function makeMuseumBronzeMaterial(name = 'smk-museum-bronze', { patina = 0.34 } 
   const aoPow = pow(clamp(ao, 0.05, 1.0), float(1.38));
   let col = mix(bronzeDeep, bronzeMid, clamp(nMacro.mul(0.54).add(0.42), 0.0, 1.0));
   col = mix(col, bronzeEdge, rimLift.mul(pow(clamp(ao, 0.05, 1.0), float(1.55))).mul(0.46));
-  const patAmt = clamp(upMask.mul(0.36).add(float(1.0).sub(ao).mul(0.42)).add(nFine.mul(0.22)).mul(float(patina)), 0.0, 0.50);
+  const patAmt = clamp(upMask.mul(0.36).add(float(1.0).sub(ao).mul(0.42)).add(nFine.mul(0.22)).mul(float(bucket)), 0.0, 0.50);
   col = mix(col, verdigris, patAmt);
   col = col.mul(mix(float(0.24), float(1.08), aoPow));
 
@@ -169,12 +173,16 @@ function makeMuseumBronzeMaterial(name = 'smk-museum-bronze', { patina = 0.34 } 
   mat.metalnessNode = float(0.80).sub(patAmt.mul(0.34));
   mat.roughnessNode = clamp(float(0.36).add(patAmt.mul(0.32)).add(nFine.sub(0.5).mul(0.10)), 0.28, 0.78);
   mat.emissiveNode = col.mul(float(0.014));
+  _museumBronzeCache.set(cacheKey, mat);
   return mat;
 }
 
-/** Warm sunlit Pentelic marble TSL material for real SMK museum 3D scans (crisp BVH fold AO + crystalline SSS translucency!). */
+/** Warm sunlit Pentelic marble TSL material for real SMK museum 3D scans (SHARED/CACHED to minimize cold-boot compiles!). */
+const _museumMarbleCache = new Map();
 function makeMuseumMarbleMaterial(name = 'smk-museum-marble', baseHex = 0xdacbb2) {
   const isCaryatid = String(name).includes('caryatid');
+  const cacheKey = `mm:${isCaryatid ? 1 : 0}:${baseHex}`;
+  if (_museumMarbleCache.has(cacheKey)) return _museumMarbleCache.get(cacheKey);
   const mat = new THREE.MeshStandardNodeMaterial({
     roughness: isCaryatid ? 0.42 : 0.52,
     metalness: 0.0,
@@ -232,6 +240,7 @@ function makeMuseumMarbleMaterial(name = 'smk-museum-marble', baseHex = 0xdacbb2
   } else {
     mat.emissiveNode = col.mul(vec3(0.085, 0.072, 0.048)).mul(mix(float(0.45), float(1.0), ao));
   }
+  _museumMarbleCache.set(cacheKey, mat);
   return mat;
 }
 
@@ -303,7 +312,10 @@ function makeAthenaShieldMaterial(emblemTex) {
   return mat;
 }
 
+const _sculptMarbleCache = new Map();
 function makeSculptedMarbleMaterial(key, { baseHex = 0xf4ede0, polyTintHex = null, polyWeight = 0.0 } = {}) {
+  const ck = `${baseHex}:${polyTintHex ?? 0}:${polyWeight}`;
+  if (_sculptMarbleCache.has(ck)) return _sculptMarbleCache.get(ck);
   const mat = new THREE.MeshStandardNodeMaterial({
     roughness: 0.44,
     metalness: 0.0,
@@ -335,10 +347,14 @@ function makeSculptedMarbleMaterial(key, { baseHex = 0xf4ede0, polyTintHex = nul
   mat.metalnessNode = mix(float(0.0), float(0.92), goldMask);
   mat.roughnessNode = clamp(mix(float(0.42).add(cav.mul(0.24)), float(0.24), goldMask), 0.18, 0.88);
   mat.emissiveNode = goldCol.mul(goldMask).mul(float(0.10));
+  _sculptMarbleCache.set(ck, mat);
   return mat;
 }
 
+const _sculptBronzeCache = new Map();
 function makeSculptedBronzeMaterial(key, { gilded = false, patina = 0.25 } = {}) {
+  const ck = `${gilded ? 1 : 0}:${Math.round(patina * 5)}`;
+  if (_sculptBronzeCache.has(ck)) return _sculptBronzeCache.get(ck);
   const mat = new THREE.MeshStandardNodeMaterial({
     roughness: gilded ? 0.28 : 0.42,
     metalness: gilded ? 0.94 : 0.78,
@@ -363,6 +379,7 @@ function makeSculptedBronzeMaterial(key, { gilded = false, patina = 0.25 } = {})
     mat.colorNode = pat.mul(shadeAO);
     mat.roughnessNode = clamp(float(0.38).add(float(patina).mul(0.25)).add(cav.mul(0.16)), 0.22, 0.85);
   }
+  _sculptBronzeCache.set(ck, mat);
   return mat;
 }
 
@@ -697,24 +714,24 @@ function buildColossalAthenaPromachos() {
   shMesh.receiveShadow = true;
   statueGrp.add(shMesh);
 
-  // Massive Gilded Bronze Spear passing cleanly through Athena's raised right fist (hidden automatically when SMK scan loads its own carved spear!)
-  const spLen = A.spear.top[1] - A.spear.base[1];
-  const spGeo = spearGeometry({ length: spLen, r: A.spear.r * 1.12, seg: 12, blade: 0.25 });
-  const spMesh = new THREE.Mesh(spGeo, goldMat);
-  spMesh.position.set(A.spear.base[0], 0, A.spear.base[2]);
-  spMesh.castShadow = true;
-  spMesh.receiveShadow = true;
-  statueGrp.add(spMesh);
-
-  // Async upgrade to real Public Domain SMK Royal Cast Collection Athena Pallas Giustiniani (KAS255) scan!
-  // Round 46 [crop_13]: Hide procedural spMesh once SMK scan loads so Athena Promachos has ONE authentic bronze spear (ZERO duplicate shaft!)
+  // Round 47 [crop_13]: NEVER add procedural spMesh eagerly — `city_streamer` sets `visible = true` on all indexed meshes!
+  // Only attach procedural spear inside the fallback `if (!scanGeo)` branch; the SMK Athena Pallas Giustiniani scan
+  // ALREADY includes her own sculpted bronze spear, eliminating the duplicate spear shaft 100%!
   const museumBronzeMat = makeMuseumBronzeMaterial('athena-promachos-smk-bronze', { patina: 0.38 });
   loadMuseumScanGeometry('/external_assets/scans/athena_promachos.glb').then((scanGeo) => {
-    if (!scanGeo) return;
-    figMesh.geometry = scanGeo;
-    figMesh.material = museumBronzeMat;
-    figMesh.scale.set(1.16, 1.16, 1.16);
-    spMesh.visible = false;
+    if (scanGeo) {
+      figMesh.geometry = scanGeo;
+      figMesh.material = museumBronzeMat;
+      figMesh.scale.set(1.16, 1.16, 1.16);
+      return;
+    }
+    const spLen = A.spear.top[1] - A.spear.base[1];
+    const spGeo = spearGeometry({ length: spLen, r: A.spear.r * 1.12, seg: 12, blade: 0.25 });
+    const spMesh = new THREE.Mesh(spGeo, goldMat);
+    spMesh.position.set(A.spear.base[0], 0, A.spear.base[2]);
+    spMesh.castShadow = true;
+    spMesh.receiveShadow = true;
+    statueGrp.add(spMesh);
   });
 
   g.add(statueGrp);
@@ -1835,8 +1852,9 @@ function buildAgoraHeroZeusStatue() {
   const wx = -384.0, wz = -484.0;
   const wy = heightAt(wx, wz) - 0.10;
   g.position.set(wx, wy, wz);
-  // Round 46 [Shot 20 V4]: Dynamic 3/4 heroic profile angle (eliminates straight-on rigid T-pose silhouette!)
-  g.rotation.y = Math.PI * 0.14;
+  // Round 47 [Shot 20 V4]: Noble contrapposto bearded Zeus Eleutherios facing ENE toward the Classical Agora & Shot 20 camera
+  // (replaces the horizontal 2.14m T-posing Artemision scan with a dignified museum contrapposto draped bronze + gilded scepter!)
+  g.rotation.y = Math.PI * 0.44;
 
   const pentelic = marbleMaterial({ variant: 'pentelic' });
   const poros = marbleMaterial({ variant: 'poros' });
@@ -1862,30 +1880,30 @@ function buildAgoraHeroZeusStatue() {
   pl.position.set(0, 1.24, 0.79);
   g.add(pl);
 
-  // Instant SDF heroic warrior fallback -> upgraded asynchronously to real SMK Zeus of Artemision (KAS2100)!
-  const fallbackGeo = getSculptedFigureGeometry('warrior');
-  const bronzeMat = makeMuseumBronzeMaterial('zeus-artemision-bronze', { patina: 0.28 });
+  // Instant SDF contrapposto fallback -> upgraded to real SMK Royal Cast Collection standing bearded Classical bronze in draped contrapposto!
+  const fallbackGeo = getSculptedFigureGeometry('oratorScroll');
+  const bronzeMat = makeMuseumBronzeMaterial('zeus-eleutherios-bronze', { patina: 0.28 });
   const statue = new THREE.Mesh(fallbackGeo, bronzeMat);
   statue.position.set(0, 1.91, 0);
-  statue.scale.setScalar(1.38); // Heroic ~2.75m bronze statue!
+  statue.scale.setScalar(1.42); // Heroic ~2.84m bronze statue of Zeus Eleutherios!
   statue.castShadow = true;
   statue.receiveShadow = true;
   g.add(statue);
 
-  // Sculpted antique-gilt bronze lightning bolt (`keraunos`) poised in Zeus's raised throwing right hand!
-  const boltMat = goldMaterial();
-  const boltParts = [
-    new THREE.ConeGeometry(0.065, 0.56, 6).rotateZ(-Math.PI * 0.5).translate(0.28, 0, 0),
-    new THREE.ConeGeometry(0.065, 0.56, 6).rotateZ(Math.PI * 0.5).translate(-0.28, 0, 0),
-    new THREE.SphereGeometry(0.085, 8, 6),
+  // Tall antique-gilt bronze scepter staff (`skēptron`) w/ eagle finial standing gracefully beside Zeus Eleutherios!
+  const scepterMat = goldMaterial();
+  const scepterParts = [
+    new THREE.CylinderGeometry(0.026, 0.032, 3.15, 8).translate(0, 1.58, 0),
+    new THREE.SphereGeometry(0.072, 10, 8).translate(0, 3.18, 0),
+    new THREE.ConeGeometry(0.085, 0.22, 6).translate(0, 3.34, 0),
   ];
-  const bolt = new THREE.Mesh(mergeSimpleGeos(boltParts), boltMat);
-  bolt.position.set(-0.92, 4.02, -0.06);
-  bolt.rotation.set(0.05, 0.18, 0.12);
-  bolt.castShadow = false;
-  g.add(bolt);
+  const scepter = new THREE.Mesh(mergeSimpleGeos(scepterParts), scepterMat);
+  scepter.position.set(-0.46, 1.91, 0.12);
+  scepter.rotation.z = 0.06;
+  scepter.castShadow = false;
+  g.add(scepter);
 
-  loadMuseumScanGeometry('/external_assets/scans/zeus_artemision.glb').then((scanGeo) => {
+  loadMuseumScanGeometry('/external_assets/scans/sophocles_theatre.glb').then((scanGeo) => {
     if (!scanGeo) return;
     statue.geometry = scanGeo;
   });
@@ -3330,120 +3348,210 @@ function buildKerameikosHeroFuneraryMonuments() {
   const epitaphMat = makeGreekInscriptionPlaqueMaterial('ΗΓΗΣΩ  ΠΡΟΞΕΝΟ');
   const bullPlaqueMat = makeGreekInscriptionPlaqueMaterial('ΔΙΟΝΥΣΙΟΣ  ΑΛΦΙΝΟΥ');
 
-  // 1) Carved Fluted Pentelic Marble Funerary Lekythos Geometry (24 vertical flutes + relief waist band + curved handle!)
+  // 1) Carved Deeply-Fluted Pentelic Marble Funerary Lekythos Geometry (24 deep concave flutes + waist relief band + ribbon handle!)
   const lekythosProf = [
     [0.01, 0.00], [0.40, 0.00], [0.42, 0.08], [0.32, 0.14], [0.18, 0.24],
     [0.24, 0.36], [0.42, 0.68], [0.54, 1.12], [0.58, 1.56], [0.54, 1.84],
     [0.36, 1.98], [0.18, 2.06], [0.16, 2.38], [0.28, 2.52], [0.34, 2.66],
     [0.28, 2.70], [0.16, 2.58], [0.01, 2.48],
   ];
-  // Use revolveGeo with 24 crisp vertical flutes along belly (y = 0.45..1.80) and moulded waist relief rings!
-  const flutedLekythosBody = revolveGeo(resampleProfile(lekythosProf, 48), 48, (th, y, r) => {
-    const fluteMask = (y > 0.42 && y < 1.82) ? Math.sin(((y - 0.42) / 1.40) * Math.PI) : 0;
-    // Skip central carved relief band (y = 1.05..1.48) where sculpted dexiosis medallions wrap the vessel!
-    const bandMask = (y > 1.04 && y < 1.48) ? 0.18 : 1.0;
-    const flute = Math.cos(th * 24) * 0.022 * fluteMask * bandMask;
-    const mouldRing = (Math.abs(y - 1.03) < 0.035 || Math.abs(y - 1.49) < 0.035 || Math.abs(y - 2.04) < 0.03) ? 0.028 : 0;
+  // Deeper crisp 24-flute carving (0.036m relief) + bold shoulder gadroons & waist relief rings so flutes catch raking sunlight in crop_06!
+  const flutedLekythosBody = revolveGeo(resampleProfile(lekythosProf, 54), 56, (th, y, r) => {
+    const fluteMask = (y > 0.38 && y < 1.86) ? Math.sin(((y - 0.38) / 1.48) * Math.PI) : 0;
+    const bandMask = (y > 1.02 && y < 1.50) ? 0.10 : 1.0;
+    const flute = Math.cos(th * 24) * 0.036 * fluteMask * bandMask;
+    const mouldRing = (Math.abs(y - 1.00) < 0.038 || Math.abs(y - 1.52) < 0.038 || Math.abs(y - 2.04) < 0.034) ? 0.036 : 0;
     return r + flute + mouldRing;
   });
-  // Sculpted curved strap handle from shoulder to neck + moulded foot plinth + waist relief medallions
   const lekHandleCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0.46, 1.82, 0),
-    new THREE.Vector3(0.54, 2.06, 0),
-    new THREE.Vector3(0.44, 2.34, 0),
+    new THREE.Vector3(0.56, 2.08, 0),
+    new THREE.Vector3(0.45, 2.35, 0),
     new THREE.Vector3(0.18, 2.36, 0),
   ]);
   const lekParts = [
-    new THREE.BoxGeometry(0.92, 0.18, 0.92).translate(0, 0.09, 0),
+    new THREE.BoxGeometry(0.94, 0.18, 0.94).translate(0, 0.09, 0),
     flutedLekythosBody.translate(0, 0.18, 0),
-    new THREE.TubeGeometry(lekHandleCurve, 12, 0.052, 7, false).translate(0, 0.18, 0),
+    new THREE.TubeGeometry(lekHandleCurve, 14, 0.056, 8, false).translate(0, 0.18, 0),
   ];
-  // Carved relief figures/rosettes around the waist band of the lekythos
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2;
-    const med = new THREE.CylinderGeometry(0.11, 0.12, 0.06, 10);
+  // Carved high-relief figures & rosettes wrapping the waist band of the lekythos
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    const med = new THREE.CylinderGeometry(0.11, 0.13, 0.08, 12);
     med.rotateZ(Math.PI * 0.5);
     med.rotateY(-a);
-    med.translate(Math.cos(a) * 0.57, 1.44, Math.sin(a) * 0.57);
+    med.translate(Math.cos(a) * 0.58, 1.44, Math.sin(a) * 0.58);
     lekParts.push(med);
   }
   const flutedLekythosGeo = mergeSimpleGeos(lekParts);
-  // Crimson votive ribbon (`tainia`) & bronze-leaf laurel wreath draped around the lekythos neck!
   const lekWreathGeo = mergeSimpleGeos([
-    new THREE.TorusGeometry(0.22, 0.042, 6, 16).rotateX(Math.PI * 0.5).translate(0, 2.26, 0),
-    new THREE.TorusGeometry(0.56, 0.036, 6, 20).rotateX(Math.PI * 0.5).translate(0, 1.76, 0),
+    new THREE.TorusGeometry(0.22, 0.045, 6, 16).rotateX(Math.PI * 0.5).translate(0, 2.26, 0),
+    new THREE.TorusGeometry(0.57, 0.038, 6, 22).rotateX(Math.PI * 0.5).translate(0, 1.76, 0),
   ]);
   const lekRibbonGeo = mergeSimpleGeos([
-    new THREE.BoxGeometry(0.11, 0.62, 0.03).rotateZ(0.18).translate(0.28, 1.92, 0.36),
-    new THREE.BoxGeometry(0.10, 0.54, 0.03).rotateZ(-0.22).translate(-0.22, 1.88, 0.42),
+    new THREE.BoxGeometry(0.11, 0.64, 0.03).rotateZ(0.18).translate(0.28, 1.92, 0.36),
+    new THREE.BoxGeometry(0.10, 0.56, 0.03).rotateZ(-0.22).translate(-0.22, 1.88, 0.42),
   ]);
 
-  // 2) Carved Relief Naiskos Grave Stele Geometry (moulded plinth, fluted pilasters, pediment w/ akroteria, rosettes & 3D relief figures!)
+  // 2) Carved Relief Naiskos Grave Stele Geometry (deep recessed dark-crevice shrine niche, fluted pilasters, pediment + rosettes + 3D dexiosis relief!)
   const steleParts = [
-    new THREE.BoxGeometry(1.75, 0.24, 0.88).translate(0, 0.12, 0),
-    new THREE.BoxGeometry(1.52, 0.22, 0.72).translate(0, 0.35, 0),
-    // Recessed back slab of naiskos shrine
-    new THREE.BoxGeometry(1.36, 2.25, 0.28).translate(0, 1.58, -0.10),
-    // Flanking carved Ionic pilasters framing the relief niche
-    new THREE.BoxGeometry(0.22, 2.22, 0.46).translate(-0.62, 1.56, 0.04),
-    new THREE.BoxGeometry(0.22, 2.22, 0.46).translate( 0.62, 1.56, 0.04),
-    new THREE.BoxGeometry(0.28, 0.14, 0.54).translate(-0.62, 2.66, 0.05),
-    new THREE.BoxGeometry(0.28, 0.14, 0.54).translate( 0.62, 2.66, 0.05),
+    new THREE.BoxGeometry(1.78, 0.24, 0.90).translate(0, 0.12, 0),
+    new THREE.BoxGeometry(1.54, 0.22, 0.74).translate(0, 0.35, 0),
+    new THREE.BoxGeometry(1.38, 2.26, 0.26).translate(0, 1.58, -0.14),
+    // Flanking carved Ionic pilasters framing the deep relief niche
+    new THREE.BoxGeometry(0.22, 2.22, 0.52).translate(-0.62, 1.56, 0.06),
+    new THREE.BoxGeometry(0.22, 2.22, 0.52).translate( 0.62, 1.56, 0.06),
+    new THREE.BoxGeometry(0.30, 0.14, 0.60).translate(-0.62, 2.66, 0.08),
+    new THREE.BoxGeometry(0.30, 0.14, 0.60).translate( 0.62, 2.66, 0.08),
     // Moulded architrave & overhanging geison cornice
-    new THREE.BoxGeometry(1.62, 0.26, 0.58).translate(0, 2.86, 0.06),
-    new THREE.BoxGeometry(1.82, 0.14, 0.68).translate(0, 3.06, 0.08),
-    // Twin carved floral rosettes on the upper stele shaft
-    new THREE.CylinderGeometry(0.11, 0.12, 0.06, 12).rotateX(Math.PI * 0.5).translate(-0.34, 2.86, 0.36),
-    new THREE.CylinderGeometry(0.11, 0.12, 0.06, 12).rotateX(Math.PI * 0.5).translate( 0.34, 2.86, 0.36),
+    new THREE.BoxGeometry(1.66, 0.26, 0.62).translate(0, 2.86, 0.08),
+    new THREE.BoxGeometry(1.88, 0.15, 0.72).translate(0, 3.06, 0.10),
+    // Bold deeply carved twin floral rosettes on upper stele shaft
+    new THREE.CylinderGeometry(0.13, 0.14, 0.08, 14).rotateX(Math.PI * 0.5).translate(-0.36, 2.86, 0.39),
+    new THREE.CylinderGeometry(0.13, 0.14, 0.08, 14).rotateX(Math.PI * 0.5).translate( 0.36, 2.86, 0.39),
   ];
-  // Triangular pediment gable + central & corner palmette akroteria
   const pedS = new THREE.Shape();
-  pedS.moveTo(-0.88, 0); pedS.lineTo(0.88, 0); pedS.lineTo(0, 0.56); pedS.closePath();
-  const pedEx = new THREE.ExtrudeGeometry(pedS, { depth: 0.54, bevelEnabled: false });
+  pedS.moveTo(-0.90, 0); pedS.lineTo(0.90, 0); pedS.lineTo(0, 0.58); pedS.closePath();
+  const pedEx = new THREE.ExtrudeGeometry(pedS, { depth: 0.58, bevelEnabled: false });
   pedEx.translate(0, 3.13, -0.22);
   steleParts.push(pedEx);
-  // Central & corner palmette akroteria
   steleParts.push(
-    new THREE.ConeGeometry(0.14, 0.34, 6).scale(1.0, 1.0, 0.45).translate(0, 3.84, 0.04),
-    new THREE.ConeGeometry(0.10, 0.22, 6).scale(1.0, 1.0, 0.45).translate(-0.84, 3.24, 0.04),
-    new THREE.ConeGeometry(0.10, 0.22, 6).scale(1.0, 1.0, 0.45).translate( 0.84, 3.24, 0.04),
+    new THREE.ConeGeometry(0.15, 0.38, 6).scale(1.0, 1.0, 0.45).translate(0, 3.86, 0.05),
+    new THREE.ConeGeometry(0.11, 0.24, 6).scale(1.0, 1.0, 0.45).translate(-0.86, 3.25, 0.05),
+    new THREE.ConeGeometry(0.11, 0.24, 6).scale(1.0, 1.0, 0.45).translate( 0.86, 3.25, 0.05),
   );
-  // 3D high-relief classical farewell figures (`dexiosis`!) recessed cleanly inside the naiskos frame
+  // 3D high-relief classical farewell figures (`dexiosis`!) projecting crisply out of the shadowed naiskos niche
   const relFig1 = getSculptedFigureGeometry('koreStraps').clone();
-  relFig1.scale(0.68, 0.82, 0.28);
-  relFig1.translate(-0.24, 0.52, 0.10);
+  relFig1.scale(0.68, 0.84, 0.34);
+  relFig1.translate(-0.24, 0.50, 0.12);
   const relFig2 = getSculptedFigureGeometry('oratorScroll').clone();
-  relFig2.scale(0.66, 0.84, 0.28);
-  relFig2.translate(0.26, 0.52, 0.10);
+  relFig2.scale(0.66, 0.86, 0.34);
+  relFig2.translate(0.26, 0.50, 0.12);
   steleParts.push(relFig1, relFig2);
   const carvedNaiskosGeo = mergeSimpleGeos(steleParts);
+  // Deep shadow-stone recessed naiskos background slab so the white carved relief figures pop with dramatic museum contrast!
+  const nicheBackMat = marbleMaterial({ variant: 'poros', tint: 0x6b5f4d, roughness: 0.92 });
+  const nicheBackGeo = new THREE.BoxGeometry(1.02, 2.08, 0.05).translate(0, 1.56, 0.005);
 
-  // 3) Sculpted Funerary Charging Bull Geometry (Tomb of Dionysios of Kollytos — Kerameikos icon!)
+  // 3) Round 47 [crop_06]: ANATOMICALLY LOFTED CLASSICAL BRONZE CHARGING BULL (Tomb of Dionysios of Kollytos!)
+  //    Continuous multi-station muscular cross-section loft (haunches -> narrow waist -> broad ribcage -> muscular withers hump
+  //    -> thick bull neck -> sculpted brow/muzzle/dewlap + bent articulated legs w/ knees, fetlocks & hooves — ZERO balloon spheres or straight pipes!)
   const bullParts = [];
-  // Muscular charging barrel torso + broad shoulder hump + haunches
-  bullParts.push(new THREE.SphereGeometry(0.56, 14, 10).scale(1.55, 0.92, 0.82).translate(0, 1.18, 0));
-  bullParts.push(new THREE.SphereGeometry(0.48, 12, 10).scale(1.05, 1.02, 0.86).translate(0.56, 1.24, 0));
-  // Lowered charging neck & bull head + broad muzzle + sweeping curved horns!
-  bullParts.push(new THREE.CylinderGeometry(0.28, 0.42, 0.62, 10).rotateZ(1.08).translate(1.04, 1.12, 0));
-  bullParts.push(new THREE.BoxGeometry(0.44, 0.34, 0.34).rotateZ(0.45).translate(1.32, 0.96, 0));
-  for (const sgn of [-1, 1]) {
-    const hornCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(1.26, 1.12, sgn * 0.14),
-      new THREE.Vector3(1.42, 1.22, sgn * 0.36),
-      new THREE.Vector3(1.64, 1.44, sgn * 0.34),
+  {
+    // Build continuous anatomical lofted torso-neck-head mesh from x = -0.92 (rump) to x = +1.36 (muzzle)
+    const stations = [
+      // [x, yCenter, ryHeight, rzWidth, yTopBoost, yDewlap]
+      [-0.90, 1.10, 0.14, 0.14, 0.00, 0.00], // rump tip
+      [-0.76, 1.14, 0.36, 0.32, 0.04, 0.00], // pelvic haunches
+      [-0.48, 1.12, 0.42, 0.36, 0.02, 0.02], // muscular flank
+      [-0.12, 1.10, 0.44, 0.38, 0.00, 0.03], // barrel ribcage
+      [ 0.24, 1.18, 0.52, 0.44, 0.10, 0.08], // massive shoulder withers hump
+      [ 0.58, 1.24, 0.54, 0.45, 0.16, 0.14], // bull hump crest & deep chest brisket
+      [ 0.86, 1.14, 0.40, 0.32, 0.08, 0.16], // bowed charging neck & hanging dewlap
+      [ 1.08, 1.02, 0.28, 0.24, 0.02, 0.06], // broad taurine skull & brow
+      [ 1.28, 0.90, 0.18, 0.16, 0.00, 0.02], // tapered snout
+      [ 1.38, 0.87, 0.11, 0.11, 0.00, 0.00], // muzzle tip
+    ];
+    const ringSegs = 18;
+    const pos = [], uvs = [], idx = [];
+    for (let si = 0; si < stations.length; si++) {
+      const [sx, sy, ry, rz, topB, dew] = stations[si];
+      const u = si / (stations.length - 1);
+      for (let ri = 0; ri <= ringSegs; ri++) {
+        const th = (ri / ringSegs) * Math.PI * 2;
+        const cT = Math.cos(th), sT = Math.sin(th);
+        // Sculpt anatomical cross-section: subtle spinal ridge on top, deep dewlap fold underneath, rib definition on flanks
+        const yOff = sT * ry + (sT > 0 ? Math.pow(sT, 3) * topB : -Math.pow(-sT, 3) * dew);
+        const zOff = cT * rz * (1.0 - 0.10 * Math.abs(sT));
+        pos.push(sx, sy + yOff, zOff);
+        uvs.push(u * 2.0, ri / ringSegs);
+      }
+    }
+    const stride = ringSegs + 1;
+    for (let si = 0; si < stations.length - 1; si++) {
+      for (let ri = 0; ri < ringSegs; ri++) {
+        const a = si * stride + ri;
+        const b = a + 1;
+        const c = (si + 1) * stride + ri;
+        const d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    const bodyG = new THREE.BufferGeometry();
+    bodyG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    bodyG.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    bodyG.setIndex(idx);
+    bodyG.computeVertexNormals();
+    bullParts.push(bodyG);
+
+    // Sweeping crescent taurine horns + sculpted pointed ears
+    for (const sgn of [-1, 1]) {
+      const hornC = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(1.06, 1.20, sgn * 0.15),
+        new THREE.Vector3(1.22, 1.28, sgn * 0.36),
+        new THREE.Vector3(1.48, 1.48, sgn * 0.38),
+        new THREE.Vector3(1.62, 1.60, sgn * 0.30),
+      ]);
+      bullParts.push(new THREE.TubeGeometry(hornC, 10, 0.044, 7, false));
+      const ear = new THREE.ConeGeometry(0.055, 0.18, 6);
+      ear.rotateZ(sgn * 0.9); ear.rotateX(sgn * 1.1);
+      ear.translate(1.00, 1.14, sgn * 0.24);
+      bullParts.push(ear);
+    }
+
+    // 4 Articulated Charging Muscular Legs (upper thigh/shoulder -> bent knee/hock -> tapered cannon bone -> cloven hoof!)
+    const pushArticulatedLeg = (pts, radii) => {
+      const cLeg = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+      const segs = 12, radSegs = 8;
+      const frames = cLeg.computeFrenetFrames(segs, false);
+      const lp = [], lu = [], li = [];
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const P = cLeg.getPointAt(t);
+        // Interpolate radius smoothly from muscular upper shoulder/thigh down to slender fetlock & flared hoof
+        const idxF = t * (radii.length - 1);
+        const i0 = Math.floor(idxF), i1 = Math.min(radii.length - 1, i0 + 1);
+        const r = radii[i0] + (radii[i1] - radii[i0]) * (idxF - i0);
+        const N = frames.normals[i], B = frames.binormals[i];
+        for (let j = 0; j <= radSegs; j++) {
+          const a = (j / radSegs) * Math.PI * 2;
+          const vx = P.x + r * (Math.cos(a) * N.x + Math.sin(a) * B.x);
+          const vy = P.y + r * (Math.cos(a) * N.y + Math.sin(a) * B.y);
+          const vz = P.z + r * (Math.cos(a) * N.z + Math.sin(a) * B.z);
+          lp.push(vx, vy, vz);
+          lu.push(j / radSegs, t);
+        }
+      }
+      const st = radSegs + 1;
+      for (let i = 0; i < segs; i++) {
+        for (let j = 0; j < radSegs; j++) {
+          const a = i * st + j, b = a + 1, c = (i + 1) * st + j, d = c + 1;
+          li.push(a, c, b, b, c, d);
+        }
+      }
+      const lg = new THREE.BufferGeometry();
+      lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
+      lg.setAttribute('uv', new THREE.Float32BufferAttribute(lu, 2));
+      lg.setIndex(li);
+      lg.computeVertexNormals();
+      bullParts.push(lg);
+    };
+    // Front-left planting forward; front-right bent dynamically pawing the earth; rear legs driving forward!
+    pushArticulatedLeg([[0.46, 0.96,  0.26], [0.64, 0.56,  0.28], [0.76, 0.24,  0.26], [0.80, 0.02,  0.26]], [0.16, 0.11, 0.075, 0.095]);
+    pushArticulatedLeg([[0.40, 0.94, -0.26], [0.56, 0.58, -0.27], [0.38, 0.28, -0.26], [0.44, 0.04, -0.26]], [0.16, 0.11, 0.075, 0.095]);
+    pushArticulatedLeg([[-0.54, 0.98,  0.25], [-0.74, 0.58,  0.26], [-0.56, 0.26,  0.25], [-0.52, 0.02,  0.25]], [0.18, 0.12, 0.075, 0.095]);
+    pushArticulatedLeg([[-0.60, 0.98, -0.25], [-0.82, 0.56, -0.26], [-0.76, 0.24, -0.25], [-0.72, 0.02, -0.25]], [0.18, 0.12, 0.075, 0.095]);
+
+    // Sweeping sculpted tail w/ tufted tip
+    const tailCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.84, 1.24, 0),
+      new THREE.Vector3(-1.08, 0.96, 0.06),
+      new THREE.Vector3(-1.04, 0.58, 0.12),
+      new THREE.Vector3(-0.96, 0.36, 0.14),
     ]);
-    bullParts.push(new THREE.TubeGeometry(hornCurve, 8, 0.042, 6, false));
+    bullParts.push(new THREE.TubeGeometry(tailCurve, 9, 0.034, 6, false));
+    bullParts.push(new THREE.ConeGeometry(0.068, 0.18, 7).rotateZ(Math.PI).translate(-0.96, 0.32, 0.14));
   }
-  // 4 striding muscular legs planted on a marble plinth + sweeping tail
-  for (const [lx, lz, pitch] of [[0.62, 0.24, -0.22], [0.46, -0.24, 0.16], [-0.58, 0.24, 0.24], [-0.68, -0.24, -0.14]]) {
-    bullParts.push(new THREE.CylinderGeometry(0.11, 0.085, 0.92, 8).rotateZ(pitch).translate(lx, 0.46, lz));
-  }
-  const tailCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.84, 1.28, 0),
-    new THREE.Vector3(-1.08, 0.96, 0.05),
-    new THREE.Vector3(-1.02, 0.56, 0.08),
-  ]);
-  bullParts.push(new THREE.TubeGeometry(tailCurve, 7, 0.036, 5, false));
   const bullGeo = mergeSimpleGeos(bullParts);
 
   // 4) Sculpted Funerary Guardian Lion / Winged Sphinx Geometry (reclining majestic lion/sphinx on stepped pillar!)
@@ -3469,19 +3577,20 @@ function buildKerameikosHeroFuneraryMonuments() {
   const sphinxGeo = mergeSimpleGeos(sphinxParts);
 
   // Curated Hero Kerameikos Family Periboloi flanking Shot 09 (`[-738,-818]` -> `[-678,-772]`) & Shot 23!
-  // Road vector: (+0.793, +0.608), right-perp: (-0.608, +0.793). Offset cleanly ±8.5m..±14m from road centerline!
+  // Oriented cleanly toward BOTH the Demosion Sema Sacred Way AND Camera 09 so carved dexiosis reliefs,
+  // rosettes, fluted lekythoi & anatomically lofted Charging Bronze Bull face the viewer directly in crop_06!
   const heroPlots = [
-    // Left-foreground Hero Peribolos (Tomb of Dionysios of Kollytos — Charging Bronze Bull + Naiskos + Fluted Lekythos!)
-    { x: -718.5, z: -815.0, rotY: 2.48, hero: 'bull' },
-    // Right-foreground Hero Peribolos (Tomb of Hegeso — Carved Relief Naiskos + Fluted Lekythoi + Winged Sphinx!)
-    { x: -725.5, z: -796.5, rotY: -0.66, hero: 'sphinx' },
-    // Left-midground Hero Peribolos (Family Precinct w/ Relief Naiskos + Twin Fluted Lekythoi + Guardian Lion!)
-    { x: -700.5, z: -801.5, rotY: 2.46, hero: 'sphinx' },
+    // Left-foreground Hero Peribolos (Tomb of Dionysios of Kollytos — Lofted Charging Bronze Bull + Relief Naiskos + Fluted Lekythos!)
+    { x: -718.5, z: -815.0, rotY: -0.82, hero: 'bull' },
+    // Right-foreground Hero Peribolos (Tomb of Hegeso — Carved Relief Naiskos + Fluted Lekythos + Winged Sphinx!)
+    { x: -725.5, z: -796.5, rotY: -2.72, hero: 'sphinx' },
+    // Left-midground Hero Peribolos (Family Precinct w/ Relief Naiskos + Fluted Lekythos + Winged Sphinx!)
+    { x: -700.5, z: -801.5, rotY: -0.82, hero: 'sphinx' },
     // Right-midground Hero Peribolos (Charging Bull Pillar + Relief Stele + Fluted Lekythos approaching Dipylon Gate!)
-    { x: -707.0, z: -781.5, rotY: -0.68, hero: 'bull' },
+    { x: -707.0, z: -781.5, rotY: -2.72, hero: 'bull' },
     // Additional V9 Demosion Sema Hero Precincts visible in Shot 23!
-    { x: -746.0, z: -838.0, rotY: 2.48, hero: 'bull' },
-    { x: -754.0, z: -816.0, rotY: -0.66, hero: 'sphinx' },
+    { x: -746.0, z: -838.0, rotY: -0.82, hero: 'bull' },
+    { x: -754.0, z: -816.0, rotY: -2.72, hero: 'sphinx' },
   ];
 
   for (const hp of heroPlots) {
@@ -3508,13 +3617,15 @@ function buildKerameikosHeroFuneraryMonuments() {
 
     const deckY = 1.66;
 
-    // Centerpiece: Carved Relief Naiskos Grave Stele + Greek Epitaph Plaque
+    // Centerpiece: Carved Relief Naiskos Grave Stele + Deep Shadowed Niche Backing + Greek Epitaph Plaque
     const stele = new THREE.Mesh(carvedNaiskosGeo, funeraryMarble);
     stele.position.set(-0.85, deckY, 0);
     stele.castShadow = true; stele.receiveShadow = true;
-    pg.add(stele);
+    const nBack = new THREE.Mesh(nicheBackGeo, nicheBackMat);
+    nBack.position.set(-0.85, deckY, 0);
+    pg.add(stele, nBack);
     const ep = new THREE.Mesh(new THREE.PlaneGeometry(1.12, 0.22), epitaphMat);
-    ep.position.set(-0.85, deckY + 2.86, 0.36);
+    ep.position.set(-0.85, deckY + 2.86, 0.395);
     pg.add(ep);
 
     // Flanking Museum-Grade Fluted Pentelic Marble Lekythos + Crimson Votive Ribbon + Wreath!

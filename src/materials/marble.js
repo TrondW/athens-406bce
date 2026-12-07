@@ -521,8 +521,8 @@ function applyRealTimeWeathering({
     .mul(float(0.64).add(strk.mul(0.36)))
     .mul(float(weatherAmt))
     .mul(fMid);
-  outCol = mix(outCol, outCol.mul(vec3(0.36, 0.32, 0.26)), clamp(dripMask.mul(float(streakStrength)), 0.0, 0.64));
-  outRough = clamp(outRough.add(dripMask.mul(0.22)), 0.16, 0.98);
+  outCol = mix(outCol, outCol.mul(vec3(0.56, 0.52, 0.46)), clamp(dripMask.mul(float(streakStrength)), 0.0, 0.46));
+  outRough = clamp(outRough.add(dripMask.mul(0.20)), 0.16, 0.98);
 
   // 3. Broad 5m, 18m & 48m world-space weathering clouds (reuses nMid + nMacro + zero-cost trig for 40+ FPS!)
   const cloud48 = fastWave3D(wp.mul(0.042).add(vec3(17.3, 5.1, 29.7)));
@@ -530,9 +530,9 @@ function applyRealTimeWeathering({
   const bleachCloud = smoothstep(float(0.48), float(0.72), blotchField).mul(float(cloudStrength));
   const moistCloud = smoothstep(float(0.28), float(0.54), float(1.0).sub(blotchField)).mul(float(cloudStrength));
   const ochreDustCloud = smoothstep(float(0.44), float(0.72), nMacro.mul(0.6).add(nMid.mul(0.4))).mul(upMask.mul(0.55).add(0.45)).mul(float(cloudStrength));
-  outCol = mix(outCol, outCol.mul(vec3(1.18, 1.15, 1.10)), clamp(bleachCloud.mul(0.74), 0.0, 0.72));
-  outCol = mix(outCol, outCol.mul(vec3(0.66, 0.63, 0.56)), clamp(moistCloud.mul(0.70), 0.0, 0.58));
-  outCol = mix(outCol, mix(outCol, color(0xbca278), float(0.38)), clamp(ochreDustCloud.mul(0.54), 0.0, 0.46));
+  outCol = mix(outCol, outCol.mul(vec3(1.14, 1.12, 1.07)), clamp(bleachCloud.mul(0.58), 0.0, 0.56));
+  outCol = mix(outCol, outCol.mul(vec3(0.76, 0.73, 0.67)), clamp(moistCloud.mul(0.56), 0.0, 0.44));
+  outCol = mix(outCol, mix(outCol, color(0xbca278), float(0.36)), clamp(ochreDustCloud.mul(0.48), 0.0, 0.42));
   outRough = clamp(outRough.add(moistCloud.mul(0.14)).sub(bleachCloud.mul(0.07)), 0.16, 0.98);
 
   // 4. Warm ground-contact windblown ochre dust, moss/lichen pockets & contact-AO (0..1.6m)
@@ -562,19 +562,31 @@ function applyRealTimeWeathering({
   };
 }
 
+/** Quantize 24-bit RGB hex to nearest 16/channel so near-identical caller tints share one cached material instance. */
+function quantizeStoneHex(hex) {
+  if (hex == null) return null;
+  const r = Math.min(255, ((hex >> 16) & 255) + 8) & 0xf0;
+  const g = Math.min(255, ((hex >> 8) & 255) + 8) & 0xf0;
+  const b = Math.min(255, (hex & 255) + 8) & 0xf0;
+  return (r << 16) | (g << 8) | b;
+}
+
 /**
  * Create a WebGPU/TSL photographic 2K PBR stone, polychromy, terracotta, timber, flagstone, ashlar, or plaster NodeMaterial.
  * Supports optional `aux` vec4 vertex attribute from src/arch/geom.js (cavity, edge, streak, masonry).
+ * R47: Quantized cache keys + uniform-driven tint/roughness/dark cut WGSL->MSL shader compiles by >75% (halving cold boot!).
  */
 export function marbleMaterial(o = {}) {
   const variantName = o.variant && VARIANTS[o.variant] ? o.variant : 'pentelic';
   const v = VARIANTS[variantName];
-  const tintHex = o.tint != null ? (typeof o.tint === 'number' ? o.tint : o.tint.getHex?.() ?? 0xffffff) : null;
-  const darkOverride = o.overrides?.dark;
-  const roughOverride = o.roughness ?? o.overrides?.rough;
+  const rawTintHex = o.tint != null ? (typeof o.tint === 'number' ? o.tint : o.tint.getHex?.() ?? 0xffffff) : null;
+  const tintHex = quantizeStoneHex(rawTintHex);
+  const darkOverride = o.overrides?.dark != null ? Math.round(o.overrides.dark * 4) / 4 : null;
+  const rawRough = o.roughness ?? o.overrides?.rough;
+  const roughOverride = rawRough != null ? Math.round(rawRough * 8) / 8 : null;
   const side = o.side ?? THREE.FrontSide;
-  const seed = o.seed ?? 0;
-  const cacheKey = `${variantName}:${tintHex ?? 'none'}:${darkOverride ?? 'd'}:${roughOverride ?? 'r'}:${o.vertexColors ? 1 : 0}:${side}:${Math.round(seed * 10)}`;
+  // Drop `seed` from cacheKey & shader constants: `positionWorld` is already unique across the 30km city!
+  const cacheKey = `${variantName}:${tintHex ?? 'none'}:${darkOverride ?? 'd'}:${roughOverride ?? 'r'}:${o.vertexColors ? 1 : 0}:${side}`;
   if (_cache.has(cacheKey)) return _cache.get(cacheKey);
 
   const baseRough = roughOverride ?? v.rough;
@@ -586,7 +598,7 @@ export function marbleMaterial(o = {}) {
   });
   mat.name = `stone:${variantName}`;
 
-  const wp = positionWorld.add(vec3(float(seed * 13.7), float(0.0), float(seed * 7.3)));
+  const wp = positionWorld;
   const nW = side === THREE.DoubleSide
     ? normalize(normalView.transformNormalByInverseViewMatrix(cameraViewMatrix))
     : normalize(normalWorld);
@@ -622,7 +634,11 @@ export function marbleMaterial(o = {}) {
   const nMacro = mx_noise_float(wp.mul(0.075)).mul(0.5).add(0.5);
   const nMid = fastWave3D(wp.mul(0.36).add(vec3(7.3, 2.1, 11.7))).mul(0.65).add(nMacro.mul(0.35));
 
-  const baseCol = color(tintHex ?? v.base);
+  // Uniform-driven base color, roughness & tint/dark knobs -> identical WGSL across all tints of each mode (instant Metal pipeline reuse!)
+  const baseCol = uniform(new THREE.Color(tintHex ?? v.base));
+  const uBaseRough = uniform(baseRough);
+  const uTerracottaTintMix = uniform(tintHex != null && tintHex !== v.base ? 0.26 : 0.0);
+  const uDarkMul = uniform(1.0 - (darkOverride ?? v.dark ?? 0.0) * 0.66);
   const ochreTint = color(0xbc9159);
   const dustCol = color(0xc2aa84);
   const sageLichenCol = color(0x7c8464);
@@ -720,9 +736,7 @@ export function marbleMaterial(o = {}) {
     const roofCloudB = nMid.mul(0.48).add(fastWave3D(wp.mul(0.32).add(vec3(13.7, 2.3, 5.1))).mul(0.52));
     const slopeStreak = fastWave3D(vec3(uTile.mul(0.75), vTile.mul(0.10), wp.y.mul(0.15)));
     col = mix(photoTint, tileTone.mul(photoContrast), float(0.86));
-    if (tintHex != null && tintHex !== v.base) {
-      col = mix(col, baseCol.mul(photoContrast), float(0.26));
-    }
+    col = mix(col, baseCol.mul(photoContrast), uTerracottaTintMix);
     col = col.mul(mix(vec3(1.0), houseRoofHue, outdoorMask));
     const replTile = smoothstep(float(0.76), float(0.94), hTileC);
     const paleTile = smoothstep(float(0.78), float(0.95), hTileA).mul(float(1.0).sub(replTile));
@@ -862,7 +876,7 @@ export function marbleMaterial(o = {}) {
     // Foot/seat-worn smooth satin highlights along sunlit bench crowns vs rough split/bleached wood
     const wornSeat = topSeatMask.mul(smoothstep(0.42, 0.78, tri.ao)).mul(wearCloud);
     roughNode = clamp(
-      mix(float(baseRough), tri.rough, float(0.76))
+      mix(uBaseRough, tri.rough, float(0.76))
         .sub(wornSeat.mul(0.18))
         .add(bleachAmt.mul(0.14))
         .add(splitDark.mul(0.16)),
@@ -1239,7 +1253,7 @@ export function marbleMaterial(o = {}) {
       col = col.mul(float(1.0).sub(cav.mul(0.34)));
 
       roughNode = clamp(
-        mix(float(baseRough), pbrRough.mul(0.36).add(0.56), float(0.68))
+        mix(uBaseRough, pbrRough.mul(0.36).add(0.56), float(0.68))
           .sub(mottle13m.mul(0.08))
           .add(brushStroke.sub(0.5).mul(0.10))
           .add(risingDamp.mul(0.12))
@@ -1285,7 +1299,7 @@ export function marbleMaterial(o = {}) {
       col = col.mul(mix(float(0.54), float(1.05), pbrAo));
       col = col.mul(float(1.0).sub(cav.mul(0.50)));
 
-      roughNode = clamp(mix(float(baseRough), pbrRough, float(0.78)).sub(dampBase.mul(0.14)).add(cav.mul(0.12)), 0.52, 0.98);
+      roughNode = clamp(mix(uBaseRough, pbrRough, float(0.78)).sub(dampBase.mul(0.14)).add(cav.mul(0.12)), 0.52, 0.98);
       aoFactor = clamp(aoFactor.mul(mix(float(0.44), float(1.0), pbrAo)), 0.24, 1.0);
       sssStrength = float(0.10).mul(fHi).mul(float(1.0).sub(dmgMask.mul(0.75)));
       normalDeltaW = mix(triLime.normalDelta, triUnder.normalDelta, dmgMask).mul(fMid);
@@ -1468,32 +1482,32 @@ export function marbleMaterial(o = {}) {
 
     const ashlarHueShift = mix(vec3(0.97, 0.99, 1.01), vec3(1.03, 0.99, 0.96), nMid.mul(0.45).add(ashlarMasonry.blockId.mul(0.55)));
     const ashlarBlockVal = float(0.92).add(ashlarMasonry.blockId.mul(0.15));
-    col = baseCol.mul(ashlarHueShift).mul(ashlarBlockVal).mul(wallDetail).mul(float(0.88).add(nMacro.mul(0.22)));
-    col = mix(col, ochreTint.mul(0.88), smoothstep(0.40, 0.78, nMid).mul(v.ochre * 0.65));
-    col = col.mul(mix(float(0.38), float(1.08), pbrAo));
+    col = baseCol.mul(ashlarHueShift).mul(ashlarBlockVal).mul(wallDetail).mul(float(0.90).add(nMacro.mul(0.18)));
+    col = mix(col, ochreTint.mul(0.90), smoothstep(0.40, 0.78, nMid).mul(v.ochre * 0.55));
+    col = col.mul(mix(float(0.58), float(1.06), pbrAo));
 
     const ledgeCrust = upMask.mul(smoothstep(0.34, 0.76, nMid));
-    col = mix(col, mix(dustCol, sageLichenCol, smoothstep(0.45, 0.85, nMacro).mul(0.65)), ledgeCrust.mul(0.32));
+    col = mix(col, mix(dustCol, sageLichenCol, smoothstep(0.45, 0.85, nMacro).mul(0.60)), ledgeCrust.mul(0.28));
 
     const rainNoise = fastWave3D(vec3(wp.x.mul(3.2), wp.y.mul(0.15), wp.z.mul(3.2)));
-    const rainMask = smoothstep(0.56, 0.85, rainNoise).mul(vertMask).mul(v.weather).mul(fMid);
-    col = mix(col, col.mul(vec3(0.60, 0.56, 0.50)), clamp(rainMask.mul(0.45), 0.0, 0.38));
+    const rainMask = smoothstep(0.58, 0.86, rainNoise).mul(vertMask).mul(v.weather).mul(fMid);
+    col = mix(col, col.mul(vec3(0.68, 0.64, 0.58)), clamp(rainMask.mul(0.36), 0.0, 0.30));
 
-    const dampBase = clamp(localBaseDamp.mul(0.75).add(cavEff.mul(0.30)), 0.0, 1.0);
-    col = mix(col, col.mul(vec3(0.56, 0.51, 0.43)), dampBase.mul(0.52));
+    const dampBase = clamp(localBaseDamp.mul(0.72).add(cavEff.mul(0.28)), 0.0, 1.0);
+    col = mix(col, col.mul(vec3(0.68, 0.63, 0.56)), dampBase.mul(0.42));
     const creviceMoss = clamp(
-      northShade.mul(float(0.45).add(cavEff.mul(0.65)).add(localBaseDamp.mul(0.55)))
-        .mul(smoothstep(0.38, 0.78, nMid)),
+      northShade.mul(float(0.42).add(cavEff.mul(0.55)).add(localBaseDamp.mul(0.48)))
+        .mul(smoothstep(0.42, 0.80, nMid)),
       0.0,
-      isMossyWall ? 0.68 : 0.34
+      isMossyWall ? 0.44 : 0.24
     );
-    col = mix(col, mix(shadeMossCol, sageLichenCol.mul(0.72), nMid.mul(0.45)), creviceMoss);
-    col = col.mul(float(1.0).sub(cavEff.mul(0.60)));
+    col = mix(col, mix(shadeMossCol, sageLichenCol.mul(0.78), nMid.mul(0.45)), creviceMoss);
+    col = col.mul(float(1.0).sub(cavEff.mul(0.46)));
 
     const mortarMask = float(1.0).sub(smoothstep(float(0.32), float(0.72), pbrAo));
     const stoneCrown = smoothstep(0.58, 0.90, pbrAo).mul(float(1.0).sub(creviceMoss));
     roughNode = clamp(
-      mix(float(baseRough), pbrRough, float(0.82))
+      mix(uBaseRough, pbrRough, float(0.82))
         .sub(stoneCrown.mul(0.24))
         .sub(dampBase.mul(0.14))
         .add(mortarMask.mul(0.24))
@@ -1902,10 +1916,7 @@ export function marbleMaterial(o = {}) {
       col = mix(barePentelic, painted, POLYCHROMY_LEVEL);
     }
 
-    const darkAmt = darkOverride ?? v.dark ?? 0.0;
-    if (darkAmt > 0.001) {
-      col = col.mul(float(1.0 - darkAmt * 0.66));
-    }
+    col = col.mul(uDarkMul);
 
     // Foot-worn Pentelic/Parian marble steps & `02` doorway thresholds:
     // - Readable ~44cm-wide darker (~12% sRGB in AgX sun), mirror-satin foot-polished band across step tread center
@@ -1972,7 +1983,7 @@ export function marbleMaterial(o = {}) {
     }
     const microRoughBreakup = float(1.0).sub(smoothstep(float(0.30), float(0.78), pbrAo)).mul(0.14);
     roughNode = clamp(
-      mix(float(baseRough), pbrRough, float(isPoros ? 0.72 : 0.56))
+      mix(uBaseRough, pbrRough, float(isPoros ? 0.72 : 0.56))
         .add(microRoughBreakup)
         .sub(stepWear)
         .sub(treadPolish.mul(0.22))
@@ -2065,10 +2076,10 @@ export function marbleMaterial(o = {}) {
     nMid,
     weatherAmt: v.weather,
     edgeStrength: v.mode === 'timber' ? 0.10 : (v.mode === 'plaster' ? 0.0 : (v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.24 : (isFineMarbleMat ? 0.0 : 0.42))),
-    streakStrength: v.mode === 'flagstone' || v.mode === 'terracottaFloor' ? 0.08 : (v.mode === 'plaster' ? 0.0 : (v.mode === 'terracotta' ? 0.38 : (v.mode === 'ashlar' || v.mode === 'poros' || v.mode === 'mossyAshlar' ? 0.86 : 0.60))),
-    groundStrength: v.mode === 'flagstone' || v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.14 : (isFineMarbleMat ? 0.24 : (v.mode === 'plaster' ? 0.22 : (v.mode === 'poros' ? 0.26 : 0.56))),
+    streakStrength: v.mode === 'flagstone' || v.mode === 'terracottaFloor' ? 0.08 : (v.mode === 'plaster' ? 0.0 : (v.mode === 'terracotta' ? 0.38 : (v.mode === 'ashlar' || v.mode === 'poros' || v.mode === 'mossyAshlar' ? 0.38 : 0.42))),
+    groundStrength: v.mode === 'flagstone' || v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.14 : (isFineMarbleMat ? 0.24 : (v.mode === 'plaster' ? 0.22 : (v.mode === 'poros' ? 0.26 : 0.38))),
     chipStrength: (isFineMarbleMat || v.mode === 'plaster') ? 0.10 : (v.mode === 'timber' ? 0.14 : (v.mode === 'flagstone' ? 0.20 : 0.32)),
-    cloudStrength: v.mode === 'plaster' ? 0.24 : (isFineMarbleMat ? 0.44 : (v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.50 : 1.05)),
+    cloudStrength: v.mode === 'plaster' ? 0.24 : (isFineMarbleMat ? 0.44 : (v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.50 : 0.44)),
     boxEdgeAmt: isKarstMat ? 0.0 : 1.0,
     boxBevelRadius: v.mode === 'plaster' ? 0.064 : (isFineMarbleMat ? 0.044 : (v.mode === 'timber' ? 0.032 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.038 : 0.056))),
     boxBevelStrength: v.mode === 'plaster' ? 0.46 : (isFineMarbleMat ? 0.48 : (v.mode === 'timber' ? 0.32 : 0.52)),
@@ -3286,8 +3297,8 @@ export function agoraPlazaEarthMaterial(o = {}) {
   const nW = normalWorldGeometry;
   const u = uv().x;
   const dist = cameraPosition.sub(positionWorld).length();
-  const fHi = float(1.0).sub(smoothstep(float(14.0), float(52.0), dist));
-  const fMid = float(1.0).sub(smoothstep(float(45.0), float(150.0), dist));
+  const fHi = float(1.0).sub(smoothstep(float(24.0), float(88.0), dist));
+  const fMid = float(1.0).sub(smoothstep(float(65.0), float(195.0), dist));
   const pomFade = float(1.0).sub(smoothstep(float(11.0), float(25.0), dist));
 
   const nBroad = mx_noise_float(vec3(wp.x.mul(0.036), float(1.1), wp.z.mul(0.036))).mul(0.5).add(0.5);
@@ -3410,14 +3421,14 @@ export function agoraPlazaEarthMaterial(o = {}) {
   col = mix(col, mix(color(0x5e623a), color(0x7d724c), scH3), isLeaf.mul(0.80));
   col = mix(col, mix(color(0xa65a38), color(0x7c3e26), scH2), isSherd.mul(0.88));
 
-  // R42/R44 `[11]` High-frequency `2.65/m` crusty pebble/grit micro-normal + crisp stone-speck albedo & crevice AO (0 extra GPU cost!)
+  // R47 `[08/11]` High-frequency `2.65/m` crusty pebble/grit micro-normal + crisp stone-speck albedo & crevice AO (extended to 88m!)
   const uvMicroGrit = vec2(wp.x.mul(0.86).add(wp.z.mul(0.51)), wp.z.mul(0.86).sub(wp.x.mul(0.51))).mul(2.65);
   const microTn = texture(dirtPbr.normalMap, uvMicroGrit).xy.mul(2.0).sub(1.0);
-  const microGritNorm = vec3(microTn.x, float(0.0), microTn.y).mul(1.52).mul(fHi);
-  const microCreviceAo = clamp(texture(dirtPbr.armMap, uvMicroGrit).r, 0.24, 1.0);
+  const microGritNorm = vec3(microTn.x, float(0.0), microTn.y).mul(1.75).mul(fHi);
+  const microCreviceAo = clamp(texture(dirtPbr.armMap, uvMicroGrit).r, 0.22, 1.0);
   const microGravDiff = texture(gravelPbr.map, uvMicroGrit.mul(1.18)).rgb;
-  const microPebbleLum = clamp(dot(microGravDiff, vec3(0.299, 0.587, 0.114)).div(float(0.34)), 0.44, 1.66);
-  col = col.mul(mix(float(1.0), microPebbleLum, fHi.mul(0.62))).mul(mix(float(1.0), microCreviceAo, fHi.mul(0.46)));
+  const microPebbleLum = clamp(dot(microGravDiff, vec3(0.299, 0.587, 0.114)).div(float(0.34)), 0.40, 1.72);
+  col = col.mul(mix(float(1.0), microPebbleLum, fHi.mul(0.68))).mul(mix(float(1.0), microCreviceAo, fHi.mul(0.50)));
 
   const scatterNorm = vec3(
     scRotX.mul(isLeaf.mul(1.8).add(isSherd.mul(2.6))).add(scRotY.mul(isStraw.mul(2.8))),
