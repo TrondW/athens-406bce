@@ -63,12 +63,13 @@ const _PROP_PAVED_APRONS = [
  */
 function propSurfaceY(x, z, extraOffset = 0) {
   let lift = 0;
-  // 1. Check paved ancient roads (+0.23m)
+  // 1. Check paved ancient roads (aligned w/ athens_roads.js street_of_tripods [218,62] & +0.16m fallback)
   for (let i = 0; i < ANCIENT_ROADS.length; i++) {
     const rd = ANCIENT_ROADS[i];
-    const hw = rd.width * 0.5 + 0.15;
-    if (distToPolylineWithTangent(x, z, rd.pts).dist < hw) {
-      lift = Math.max(lift, 0.23);
+    const pts = rd.id === 'street_of_tripods' ? [[218, 62], ...rd.pts.slice(1)] : rd.pts;
+    const hw = rd.width * 0.5 + 0.25;
+    if (distToPolylineWithTangent(x, z, pts).dist < hw) {
+      lift = Math.max(lift, 0.16);
       break;
     }
   }
@@ -1432,7 +1433,7 @@ function buildGateStablesAndCarts(propPools) {
     { x: 64, z: 142, rotY: 0.35 },     // Theatre of Dionysus prop cart west (View 6!)
     { x: 132, z: 158, rotY: -0.68 },   // Theatre of Dionysus festival cart east (View 6!)
     // Street of the Tripods, Panathenaic Way & Industrial District loaded Attic ox-carts!
-    { x: 215.2, z: 49.5, rotY: -0.25 }, // Street of the Tripods west curb (shifted cleanly off Nikias steps & G01!)
+    { x: 234.5, z: -38.0, rotY: 0.15 }, // Street of the Tripods north of hero houses (clear of 01, G01 & Nikias steps!)
     { x: 238, z: -72, rotY: 0.12 },    // Street of the Tripods mid-avenue
     { x: -452, z: -268, rotY: 0.65 },  // Street of the Marble Workers workshop cart
     { x: -530, z: -135, rotY: -0.42 }, // Industrial District / Melite lane
@@ -5173,11 +5174,11 @@ function buildStreetOfTheTripodsHeroDressing(propPools) {
     return true;
   };
 
-  // ---- 1. MUTED OVERHEAD SUN-SHADE LINEN CORDS FURTHER NORTH ALONG TRIPODS (CLEAR OF 01 BACKGROUND!) ----
+  // ---- 1. MUTED OVERHEAD SUN-SHADE LINEN CORDS FURTHER NORTH ALONG TRIPODS (ANCHORED WALL-TO-WALL, ZERO LONE POLES IN G02!) ----
   const spanConfigs = [
-    { ax: 218.6, az: 13.4, bx: 232.0, bz: 11.8, tint: 0x916354 }, // Muted faded madder by Kapeleion tavern
-    { ax: 219.8, az: -3.2, bx: 234.4, bz: -4.8, tint: 0xa48a5b }, // Muted raw ochre north of Kriton's bakery
-    { ax: 222.0, az: -15.4, bx: 236.0, bz: -17.0, tint: 0x626f75 }, // Sun-faded slate-woad by Sculptor / Olive Press
+    { ax: 216.0, az: 13.4, bx: 232.6, bz: 11.8, tint: 0x916354 }, // Muted faded madder wall-to-wall by Kapeleion
+    { ax: 218.2, az: -3.2, bx: 234.8, bz: -4.8, tint: 0xa48a5b }, // Muted raw ochre wall-to-wall north of Kriton's bakery
+    { ax: 220.4, az: -15.4, bx: 236.4, bz: -17.0, tint: 0x626f75 }, // Sun-faded slate-woad wall-to-wall by Sculptor / Olive Press
   ];
 
   const ropeParts = [];
@@ -5192,12 +5193,9 @@ function buildStreetOfTheTripodsHeroDressing(propPools) {
     const spanLen = Math.hypot(dx, dz);
     const ux = dx / spanLen, uz = dz / spanLen;
 
-    // Subtle facade timber wall-brackets anchoring the overhead festive cords right against house eaves
+    // Subtle high eave timber wall-rings only (NO freestanding street poles blocking G02 West-side stairs!)
     for (const [px, pz] of [[sp.ax, sp.az], [sp.bx, sp.bz]]) {
-      const py = propSurfaceY(px, pz);
-      const poleH = (yHigh - py) + 0.35;
-      poleParts.push(nonIdx(new THREE.CylinderGeometry(0.055, 0.072, poleH + 0.3, 6).translate(px, py + poleH * 0.5 - 0.15, pz)));
-      poleParts.push(nonIdx(new THREE.SphereGeometry(0.085, 6, 5).translate(px, yHigh + 0.25, pz)));
+      poleParts.push(nonIdx(new THREE.SphereGeometry(0.075, 6, 5).translate(px, yHigh, pz)));
     }
 
     // Smooth catenary braided cord + softly draped woven-linen pennants (ZERO cardboard leaf triangles!)
@@ -5337,7 +5335,7 @@ function buildStreetOfTheTripodsHeroDressing(propPools) {
   const brazierSmokeGeo = mergeGeometries(brazierSmokeParts, false);
 
   const brazierSpots = [
-    [227.6, 48.2], [227.6, 39.2], // Flanking House of Nikias (cleanly clear of G01 camera & new steps!)
+    [227.6, 39.2], // Flanking House of Nikias south side (removed wall-clipping [227.6, 48.2] bowl from G01 right!)
     [229.8, 26.8], [231.6, 18.8], // Flanking Euphronios Pottery Studio
     [233.2,  5.2], [218.6,  9.4], // Flanking Kriton Bakery & Kapeleion Tavern (clear of West stairs!)
     [216.6, 19.4], [221.4, 51.4], // By Lysistrata (clear of West stairs!) & Lysikrates Choregic Shrine
@@ -5370,9 +5368,9 @@ function buildStreetOfTheTripodsHeroDressing(propPools) {
   // Every cluster is tucked beside house walls & STRICTLY >= 2.2m clear of every hero building doorway!
   if (propPools) {
     const shopClusters = [
-      // Choragos House corner & House of Nikias flanks (100% clear of G01 camera & Nikias steps!)
+      // Choragos House corner & House of Nikias flanks (100% clear of G01 camera, Nikias wall & steps!)
       { x: 224.8, z: 59.0, ry: -1.5, kind: 'wine' },
-      { x: 227.4, z: 49.0, ry: -1.4, kind: 'amphora' },
+      { x: 226.2, z: 50.6, ry: -1.4, kind: 'amphora' },
       { x: 227.6, z: 38.4, ry: -1.4, kind: 'basket' },
       // Pottery Studio of Euphronios exterior display cluster
       { x: 229.8, z: 27.6, ry: -1.4, kind: 'pottery' },
@@ -5440,7 +5438,7 @@ function buildStreetOfTheTripodsHeroDressing(propPools) {
  *   - 01 Wall-base & cobble-edge clutter: 2 CC0 wooden stools, broken terracotta amphora + sherds, clustered curved straw
  * (Primitive procedural dog/goats/donkey removed in R25; 100% grounded via propSurfaceY(), strictly clear of 02 Nikias doorway!)
  */
-function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
+function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null, animalBatches = null) {
   const g = new THREE.Group();
   g.name = 'tripods-agora-animals-and-clutter';
   const rnd = mulberry32(4062424);
@@ -5627,9 +5625,12 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
 
           const d = new THREE.Object3D();
           const col = new THREE.Color();
+          const liveWalkY = rootGroup?.userData?._animalWalkableY;
           for (let i = 0; i < instances.length; i++) {
             const it = instances[i];
-            const y = it.y !== undefined ? it.y : propSurfaceY(it.x, it.z, it.yOff || 0.0);
+            const y = it.y !== undefined
+              ? it.y
+              : (liveWalkY ? liveWalkY(it.x, it.z) + (it.yOff || 0.0) : propSurfaceY(it.x, it.z, it.yOff || 0.0));
             d.position.set(it.x, y, it.z);
             d.rotation.set(it.rx || 0, it.yaw || 0, it.rz || 0);
             d.scale.setScalar(it.sc || 1.0);
@@ -5642,6 +5643,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
           if (im.instanceColor) im.instanceColor.needsUpdate = true;
           im.computeBoundingSphere();
           g.add(im);
+          if (animalBatches) animalBatches.push({ im, instances });
           console.log(`[animals] instanced ${spec.id}.glb: ${instances.length} instances`);
           resolve(im);
         },
@@ -5693,7 +5695,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
       { x: -351.8, z: -458.5, yaw:  1.25, sc: 0.98, tint: 0xe6d8c8 },
       { x: -695.5, z: -788.2, yaw: -2.30, sc: 1.02, tint: 0xffffff },
       { x: -688.5, z: -798.5, yaw: -2.35, sc: 1.00, tint: 0xdccbb8 },
-      { x: -195.5, z: -12.5,  yaw:  1.25, sc: 0.98, tint: 0xffffff },
+      { x: -322.0, z: -418.0, yaw:  0.85, sc: 1.00, tint: 0xece2d4 }, // Moved cleanly off G10/14 Propylaea Sacred Ramp onto flat Agora!
     ],
   );
 
@@ -5727,7 +5729,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
   spawnAnimalSpecies(
     { id: 'dog_resting', isBird: false, castShadow: false },
     [
-      { x:  215.45, z:  56.45, yaw:  0.72, sc: 0.96, tint: 0xf4e6d6, yOff: 0.052 }, // 01 Tripods 3/4 profile on verge (ZERO haunch burial!)
+      { x:  215.45, z:  56.45, yaw:  0.72, sc: 0.96, tint: 0xf4e6d6, yOff: 0.012 }, // 01 Tripods 3/4 profile flush on walkableHeightAt!
       { x: -287.2,  z: -388.2, yaw: -2.15, sc: 1.00, tint: 0xffffff, yOff: 0.025 }, // 11 sunny earthen verge beside cart
       { x: -343.2,  z: -436.0, yaw:  1.45, sc: 0.98, tint: 0xebd8c4, yOff: 0.025 },
       { x: -522.4,  z: -132.2, yaw:  0.42, sc: 0.96, tint: 0xffffff, yOff: 0.025 },
@@ -5837,7 +5839,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools) {
   spawnAnimalSpecies(
     { id: 'cat_resting', isBird: false, castShadow: false },
     [
-      { x:  223.4, z:   59.6, yaw: -1.85, sc: 1.04, tint: 0xffffff, yOff: 0.02 },
+      { x:  223.4, z:   59.6, yaw: -1.85, sc: 1.04, tint: 0xffffff, yOff: 0.006 }, // 01 Tripods flush on walkableHeightAt cobbles!
       { x: -291.8, z: -390.6, yaw:  1.15, sc: 1.06, tint: 0xffffff, yOff: 0.02 }, // 11 golden lower-right foreground cleanly inside crop_08!
       { x: -331.8, z: -426.0, yaw: -2.25, sc: 1.04, tint: 0xead8c4, yOff: 0.025 }, // 08 open cobbles east of path curb (ZERO curb clip!)
       { x: -517.4, z: -129.6, yaw:  1.15, sc: 1.05, tint: 0xffffff, yOff: 0.02 },
@@ -7288,7 +7290,27 @@ export function buildAthensLivingProps() {
   root.add(buildKerameikosGardensVineyardsAndKilns(propPools));
   root.add(buildAgoraLushFlowerStallAndPlanters(propPools));
   root.add(buildAgoraCraftSacksBasinsAndCurbs());
-  root.add(buildTripodsAndAgoraAnimalsAndStreetClutter(propPools));
+  const animalBatches = [];
+  root.userData._animalWalkableY = null;
+  root.userData.regroundAnimals = (sampleY) => {
+    root.userData._animalWalkableY = sampleY;
+    const d = new THREE.Object3D();
+    for (let bi = 0; bi < animalBatches.length; bi++) {
+      const { im, instances } = animalBatches[bi];
+      for (let i = 0; i < instances.length; i++) {
+        const it = instances[i];
+        const y = it.y !== undefined ? it.y : (sampleY(it.x, it.z) + (it.yOff || 0.0));
+        d.position.set(it.x, y, it.z);
+        d.rotation.set(it.rx || 0, it.yaw || 0, it.rz || 0);
+        d.scale.setScalar(it.sc || 1.0);
+        d.updateMatrix();
+        im.setMatrixAt(i, d.matrix);
+      }
+      im.instanceMatrix.needsUpdate = true;
+      im.computeBoundingSphere();
+    }
+  };
+  root.add(buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, root, animalBatches));
   root.add(buildV4AgoraMarketFloorClutter(propPools));
   root.add(buildHearthAndKilnSmokeWisps());
   root.add(buildR33LaundryLinesAndHangingLamps());

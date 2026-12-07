@@ -1373,6 +1373,66 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   const rnd = mulberry32(40603991);
   const { walkableHeightAt, candidateCount } = createWalkableSurfaceSampler(walkableRoots);
 
+  // Sync living-prop animals (01 Tripods chickens/cat/dogs, Agora/Melite/Ilissos flocks) onto exact walkableHeightAt
+  // so ZERO animals sink into raised cobblestone street meshes or paving aprons!
+  if (walkableRoots.livingProps?.userData?.regroundAnimals) {
+    walkableRoots.livingProps.userData.regroundAnimals(walkableHeightAt);
+  }
+
+  // Unified flat obstacle list [x, z, r] for ALL street herms, horoi & choregic tripod pedestals citywide
+  // (eliminates G05/05 green-robed citizen spawning inside Kydathenaion marble herm & 06 left herm clipping!)
+  const cityHermPedestalObs = [
+    // 22 Crossroads & Agora Herms (`athens_living_props.js` buildVotivesHermsAndAltars)
+    [-388, -495, 1.65], [-380, -492, 1.65], [-372, -498, 1.65], [-392, -488, 1.65],
+    [-424, -342, 1.65], [-270, -295, 1.65], [-348, -455, 1.65], [-235, -310, 1.65],
+    [-460, -245, 1.65], [-551, -108, 1.65], [-210, -220, 1.65], [161, -210, 1.65],
+    [25, 365, 1.65], [-670, -760, 1.65], [220, 66, 1.65], [242, -80, 1.65],
+    [24, -290, 1.65], [-182, -330, 1.65], [176, 168, 1.65], [-72, 168, 1.65],
+    [-492, -166, 1.65], [-358, -606, 1.65],
+    // 7 R46 District Roadside Herms (incl. G05/05 Kydathenaion [146.5,-226.2] & 06 Melite [-514.2,-128.4]!)
+    [-438.2, -555.4, 1.65], [-421.5, -535.5, 1.65], [-294.8, -386.8, 1.65],
+    [-330.2, -425.0, 1.65], [-514.2, -128.4, 1.65], [146.5, -226.2, 1.75], [-704.2, -790.5, 1.65],
+    // Agora Flower Stall Herm
+    [-362.5, -471.5, 1.65],
+  ];
+  // Exact mirror of Street of the Tripods choregic pedestals & Lysikrates shrines (`athens_roads.js`)
+  {
+    const tripRd = ANCIENT_ROADS.find((r) => r.id === 'street_of_tripods');
+    if (tripRd) {
+      const heroBldgs = [
+        [232.0, 42.5, 7.6], [235.5, 22.0, 7.2], [238.5, 0.5, 7.0], [211.5, 26.0, 7.4],
+        [214.0, 4.5, 7.2], [241.0, -22.0, 7.2], [217.5, -18.5, 7.2], [229.0, 62.5, 7.8],
+      ];
+      const tPts = [[218, 62], ...tripRd.pts.slice(1)];
+      for (let i = 0; i < tPts.length - 1; i++) {
+        const [x0, z0] = tPts[i], [x1, z1] = tPts[i + 1];
+        const len = Math.hypot(x1 - x0, z1 - z0) || 1;
+        const rx = -(z1 - z0) / len, rz = (x1 - x0) / len;
+        const count = Math.max(2, Math.floor(len / 14));
+        for (let k = 0; k < count; k++) {
+          const t = (k + 0.5) / count;
+          const lat = 4.6 * ((i + k) % 2 === 0 ? 1 : -1);
+          const sx = x0 + (x1 - x0) * t + rx * lat;
+          const sz = z0 + (z1 - z0) * t + rz * lat;
+          let clearH = true;
+          for (let hb = 0; hb < heroBldgs.length; hb++) {
+            if (Math.hypot(sx - heroBldgs[hb][0], sz - heroBldgs[hb][1]) < heroBldgs[hb][2]) { clearH = false; break; }
+          }
+          if (!clearH) continue;
+          const isShrine = k % 3 === 1 && i <= 1;
+          cityHermPedestalObs.push([sx, sz, isShrine ? 2.65 : 2.15]);
+        }
+      }
+    }
+  }
+  const obsFlat = new Float32Array(cityHermPedestalObs.length * 3);
+  for (let i = 0; i < cityHermPedestalObs.length; i++) {
+    obsFlat[i * 3] = cityHermPedestalObs[i][0];
+    obsFlat[i * 3 + 1] = cityHermPedestalObs[i][1];
+    obsFlat[i * 3 + 2] = cityHermPedestalObs[i][2];
+  }
+  const obsCount = cityHermPedestalObs.length;
+
   const standingAgents = [];
   const seatedAgents = [];
   const marketStalls = computeAgoraMarketStalls();
@@ -1448,7 +1508,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       [214.0, 4.5, 6.2], [241.0, -22.0, 6.2], [217.5, -18.5, 6.2], [229.0, 62.5, 6.8],
       [220.0, 53.5, 2.6],  // Lysikrates Choregic Shrine plinth
       [222.0, 58.0, 1.8],  // Tripods foreground handbarrow
-      [215.2, 49.5, 2.4],  // Tripods supply cart (shifted cleanly off Nikias steps!)
+      [234.5, -38.0, 2.4], // Tripods supply cart (north of hero houses)
       [223.41, 44.6, 3.8], // 02 Nikias doorway oblique camera lens buffer (ZERO left-edge photobombers!)
       [225.0, 40.2, 3.8],  // 02 Nikias doorway far-left street-edge clearance
       // 6 Tripods marble street benches (fixes G02 bench clipping!)
@@ -1461,6 +1521,13 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     for (let hi = 0; hi < heroHouses.length; hi++) {
       if (Math.hypot(x - heroHouses[hi][0], z - heroHouses[hi][1]) < heroHouses[hi][2]) return false;
     }
+    // Exclude ALL citywide marble herms & choregic tripod pedestals (fixes G05/05 citizen inside Kydathenaion herm!)
+    for (let oi = 0; oi < obsCount; oi++) {
+      const ox = obsFlat[oi * 3], oz = obsFlat[oi * 3 + 1], orad = obsFlat[oi * 3 + 2];
+      const dx = x - ox, dz = z - oz;
+      if (dx * dx + dz * dz < orad * orad) return false;
+    }
+    if (Math.hypot(x + 372.0, z + 482.0) < 3.4) return false; // G07 Agora Stoa of Zeus camera eye clearance
     if (Math.hypot(x - 40.0, z - 91.0) < 4.0) return false;
     if (Math.hypot(x - 146.0, z - 93.0) < 4.0) return false;
     if (Math.hypot(x + 366.2, z + 477.2) < 3.15) return false;
@@ -1795,10 +1862,10 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     { x: -527.8, z: -123.6, yaw: -2.25, arch: 3, prop: 'basket',  stride: 0.0,  dist: 'melite_kydathenaion' },
     { x: -533.8, z: -117.5, yaw: -0.68, arch: 6, prop: null,      stride: 0.72, dist: 'melite_kydathenaion' },
     { x: -535.2, z: -116.2, yaw: -0.72, arch: 9, prop: 'amphora', stride: 0.72, dist: 'melite_kydathenaion' },
-    { x: -541.5, z: -110.2, yaw:  1.25, arch: 2, prop: 'scroll',  stride: 0.0,  dist: 'melite_kydathenaion' },
-    { x: -542.6, z: -109.6, yaw: -1.85, arch: 4, prop: null,      stride: 0.0,  dist: 'melite_kydathenaion' },
+    { x: -547.2, z: -112.5, yaw:  1.25, arch: 2, prop: 'scroll',  stride: 0.0,  dist: 'melite_kydathenaion' }, // G03 cleanly on cobbled street!
+    { x: -548.2, z: -111.8, yaw: -1.85, arch: 4, prop: null,      stride: 0.0,  dist: 'melite_kydathenaion' },
     { x: -520.2, z: -126.4, yaw:  1.15, arch: 8, prop: 'basket',  stride: 0.0,  dist: 'melite_kydathenaion' },
-    { x: -546.5, z: -104.5, yaw: -0.65, arch: 0, prop: 'staff',   stride: 0.68, dist: 'melite_kydathenaion' },
+    { x: -549.5, z: -108.8, yaw: -0.65, arch: 0, prop: 'staff',   stride: 0.68, dist: 'melite_kydathenaion' }, // G03 off house ledge onto street!
 
     // --- 05 Kydathenaion Residential Street (framed for R47 [158,-222]->[110,-256]!) ---
     { x:  146.0, z: -230.0, yaw: -2.15, arch: 1, prop: 'staff',   stride: 0.0,  dist: 'melite_kydathenaion' },
@@ -3181,6 +3248,26 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
           x = -455.0 + c7dx * inv;
           z = -558.0 + c7dz * inv;
         }
+        // Keep G07 Agora Stoa of Zeus camera eye (-372, -482) strictly clear of idle parkers & walkers!
+        const g7dx = x + 372.0, g7dz = z + 482.0;
+        const g7Dist = Math.hypot(g7dx, g7dz);
+        if (g7Dist < 3.4) {
+          const inv = 3.6 / Math.max(g7Dist, 0.01);
+          x = -372.0 + g7dx * inv;
+          z = -482.0 + g7dz * inv;
+        }
+        // Push moving/idle citizens cleanly outside ALL marble herms & choregic tripod pedestals (kills G05/05 herm clipping!)
+        for (let oi = 0; oi < obsCount; oi++) {
+          const ox = obsFlat[oi * 3], oz = obsFlat[oi * 3 + 1], orad = obsFlat[oi * 3 + 2];
+          const odx = x - ox, odz = z - oz;
+          const od2 = odx * odx + odz * odz;
+          if (od2 < orad * orad) {
+            const od = Math.sqrt(od2);
+            const inv = (orad + 0.25) / Math.max(od, 0.01);
+            x = ox + (od > 0.01 ? odx : 1.0) * inv;
+            z = oz + (od > 0.01 ? odz : 0.0) * inv;
+          }
+        }
         const pedList = [[-286.0, -368.0, 3.8], [-310.0, -395.0, 3.8], [-372.0, -448.0, 3.8], [-378.0, -462.0, 3.8]];
         for (let pi = 0; pi < pedList.length; pi++) {
           const pdx3 = x - pedList[pi][0], pdz3 = z - pedList[pi][1];
@@ -3224,7 +3311,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
           const tripodsObs = [
             [232.0, 42.5, 6.6], [235.5, 22.0, 6.0], [238.5, 0.5, 5.8], [211.5, 26.0, 6.2],
             [214.0, 4.5, 6.0], [241.0, -22.0, 6.0], [217.5, -18.5, 6.0], [229.0, 62.5, 6.6],
-            [220.0, 53.5, 2.5], [222.0, 58.0, 2.2], [215.2, 49.5, 2.3],
+            [220.0, 53.5, 2.5], [222.0, 58.0, 2.2], [234.5, -38.0, 2.3],
             [221.35, 60.55, 2.8], // 01 right-foreground 28k-tri Hero-LOD walker clearance (zero low-poly overlap!)
             [223.41, 44.6, 3.8], // 02 Nikias doorway camera clearance
             [225.0, 40.2, 3.8],  // 02 Nikias doorway far-left street-edge clearance
@@ -3279,6 +3366,17 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         agentZ[agentIdx] = z;
         agentNext[agentIdx] = cellHead[fBucket];
         cellHead[fBucket] = agentIdx++;
+
+        // Standard AAA camera near-plane protection: hide ANY citizen within 1.55m of active camera eye
+        // so ZERO heads or cloaks ever get sliced open by the near clip plane (fixes G07 & first-person walk!)
+        if (hasCam) {
+          const dxEye = x - camX;
+          const dzEye = z - camZ;
+          if (dxEye * dxEye + dzEye * dzEye < 2.4025) {
+            im.setMatrixAt(k, hiddenZeroMat);
+            continue;
+          }
+        }
 
         // Ground sandaled feet cleanly ON actual paved roads, flagstones, courts & terraces (ZERO buried feet!)
         let y;

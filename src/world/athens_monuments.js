@@ -558,8 +558,9 @@ function addErgonomicApproachStairs(parent, {
   const effectiveMax = Math.max(maxSteps, 60);
 
   // Reuse cached shared vertex-colored Pentelic/Poros materials (0 extra cold-boot shader compiles!)
+  // Use clean warm dressed Pentelic stone for cheek walls too (eliminates dark blotchy left inner cheek in G09!)
   const sMat = (mat && mat.vertexColors) ? mat : marbleMaterial({ variant: 'pentelic', tint: 0xdccbb0, roughness: 0.78, vertexColors: true });
-  const wMat = (cheekMat && cheekMat.vertexColors) ? cheekMat : marbleMaterial({ variant: 'poros', tint: 0xcbbba0, roughness: 0.84, vertexColors: true });
+  const wMat = (cheekMat && cheekMat.vertexColors) ? cheekMat : marbleMaterial({ variant: 'pentelic', tint: 0xd2c2a6, roughness: 0.80, vertexColors: true });
   const stepGeos = [];
   const wallGeos = [];
   const bronzeGeos = [];
@@ -587,6 +588,7 @@ function addErgonomicApproachStairs(parent, {
   let lastAlong = 0;
   let lastTopY = topY;
   let lastEmergentFirstStep = 0;
+  let flightMinSubBot = topY - 2.4;
   const cheekW = Math.min(0.72, Math.max(0.42, cheekWidth));
   const nBlocksPerStep = Math.max(2, Math.min(6, Math.round(width / 1.55)));
 
@@ -608,6 +610,7 @@ function addErgonomicApproachStairs(parent, {
     if (curTopY <= gMin - 0.12 && builtSteps >= 1) break;
 
     const subBot = gMin - 0.95; // Rooted >= -0.85m below lowest terrain point across width!
+    if (subBot < flightMinSubBot) flightMinSubBot = subBot;
 
     // Staggered ashlar Pentelic marble tread blocks with crisp overhanging nosing & recessed riser shadow
     const stagger = (i % 2) * (width / nBlocksPerStep) * 0.35;
@@ -615,31 +618,21 @@ function addErgonomicApproachStairs(parent, {
     for (let b = 0; b < nBlocksPerStep; b++) {
       const x0 = -width * 0.5 + b * blockSpan + (b === 0 ? 0 : stagger * 0.35);
       const x1 = b === nBlocksPerStep - 1 ? width * 0.5 : -width * 0.5 + (b + 1) * blockSpan + stagger * 0.35;
-      const bw = Math.max(0.32, (x1 - x0) - 0.016);
+      const bw = Math.max(0.32, (x1 - x0) - 0.014);
       const bAcross = (x0 + x1) * 0.5;
-      const [r, gr, bl] = jitterColorRgb(stRnd, 0.06, 2);
-      const wearDrop = (stRnd() - 0.5) * 0.0025; // Crisp <=2.5mm authentic cut-stone chisel tolerance (ZERO piano-key stagger in G09!)
+      const [r, gr, bl] = jitterColorRgb(stRnd, 0.05, 2);
+      const wearDrop = (stRnd() - 0.5) * 0.0014; // Subtle <=1.4mm authentic cut-stone tolerance (zero piano-key steps in G09!)
       // Overhanging chamfered Pentelic tread slab
-      addLocalBox(stepGeos, bw, 0.075, tread + 0.085, along + 0.014, curTopY - 0.0375 + wearDrop, bAcross, [r * 1.02, gr * 1.00, bl * 0.96, 0.92, 0.99]);
+      addLocalBox(stepGeos, bw, 0.075, tread + 0.075, along + 0.012, curTopY - 0.0375 + wearDrop, bAcross, [r * 1.01, gr * 1.00, bl * 0.96, 0.93, 0.99]);
       // Slightly recessed shadowed riser face underneath tread lip
       const riserFaceH = Math.max(0.11, stepH - 0.035);
-      addLocalBox(stepGeos, bw - 0.01, riserFaceH, tread + 0.035, along - 0.012, curTopY - 0.075 - riserFaceH * 0.5, bAcross, [r * 0.86, gr * 0.84, bl * 0.80, 0.78, 0.93]);
+      addLocalBox(stepGeos, bw - 0.01, riserFaceH, tread + 0.025, along - 0.010, curTopY - 0.075 - riserFaceH * 0.5, bAcross, [r * 0.88, gr * 0.86, bl * 0.82, 0.80, 0.94]);
     }
 
-    // Solid dressed-stone substructure below tread rooted -0.95m below lowest terrain sample
+    // Solid dressed-stone substructure inset cleanly inside cheek walls (ZERO coplanar Z-fighting with cheeks!)
     const subTop = stepBotY + 0.02;
     const subH = Math.max(0.45, subTop - subBot);
-    addLocalBox(wallGeos, width + cheekW * 2.0, subH, tread + 0.12, along, subTop - subH * 0.5, 0, [0.94, 0.92, 0.88, 0.82, 0.96]);
-
-    // Solid flanking stepped cheek walls (`parotids`) rooted -0.95m below terrain (warm sunlit poros, zero dark-brown streaks in G09!)
-    const effCheekH = builtSteps <= 2 ? Math.min(cheekHeight, 0.42) : cheekHeight;
-    const cheekTop = curTopY + effCheekH;
-    const cheekFullH = Math.max(0.65, cheekTop - subBot);
-    for (const side of [-1, 1]) {
-      const across = side * (width * 0.5 + cheekW * 0.5);
-      const [cr, cg, cb] = jitterColorRgb(stRnd, 0.05, 2);
-      addLocalBox(wallGeos, cheekW, cheekFullH, tread + 0.12, along, cheekTop - cheekFullH * 0.5, across, [cr * 0.97, cg * 0.95, cb * 0.91, 0.84, 0.98]);
-    }
+    addLocalBox(wallGeos, width + cheekW * 1.65, subH, tread - 0.004, along, subTop - subH * 0.5, 0, [0.95, 0.93, 0.89, 0.86, 0.97]);
 
     builtSteps++;
     lastAlong = along;
@@ -648,7 +641,8 @@ function addErgonomicApproachStairs(parent, {
 
   if (builtSteps === 0) return null;
 
-  // Smooth continuous raked Pentelic coping rails crowning BOTH cheek walls (eliminates serrated teeth!)
+  // Round 52 [G09]: ONE continuous non-overlapping raked trapezoidal Pentelic cheek wall per side
+  // (eliminates all coplanar step-cheek Z-fighting & dark blotches on shaded inner cheek walls!) + smooth raked coping rails!
   const runLen = builtSteps * tread;
   const runDrop = builtSteps * stepH;
   const rakeSlope = Math.atan2(runDrop, Math.max(0.2, runLen));
@@ -656,16 +650,38 @@ function addErgonomicApproachStairs(parent, {
   const midAlong = runLen * 0.5;
   const railLift = builtSteps <= 3 ? Math.min(cheekHeight, 0.44) + 0.08 : cheekHeight + 0.10;
   const midTopY = topY - runDrop * 0.5 + railLift;
+  const cheekShape = new THREE.Shape();
+  cheekShape.moveTo(0, flightMinSubBot);
+  cheekShape.lineTo(runLen + 0.18, flightMinSubBot);
+  cheekShape.lineTo(runLen + 0.18, topY - runDrop + railLift - 0.06);
+  cheekShape.lineTo(0, topY + railLift - 0.06);
+  cheekShape.closePath();
   for (const side of [-1, 1]) {
     const across = side * (width * 0.5 + cheekW * 0.5);
-    addLocalBox(wallGeos, cheekW + 0.12, 0.12, rakeLen, midAlong, midTopY - 0.05, across, [0.96, 0.94, 0.90, 0.82, 0.98], rakeSlope);
-    addLocalBox(wallGeos, cheekW + 0.24, 0.14, rakeLen + 0.06, midAlong, midTopY + 0.08, across, [1.02, 1.00, 0.96, 0.88, 1.00], rakeSlope);
+    const ckGeo = new THREE.ExtrudeGeometry(cheekShape, { depth: cheekW, bevelEnabled: false });
+    // Map Shape (+X along, +Y up, +Z extrude) -> local (+Z along, +Y up, +X across centered)
+    ckGeo.translate(0, 0, -cheekW * 0.5);
+    ckGeo.rotateY(-Math.PI * 0.5);
+    // Clean world-scaled planar UVs so stone grain is crisp and identical on both left & right inner cheeks!
+    const ckPos = ckGeo.attributes.position;
+    const ckUv = ckGeo.attributes.uv;
+    if (ckPos && ckUv) {
+      for (let vi = 0; vi < ckPos.count; vi++) {
+        ckUv.setXY(vi, (ckPos.getZ(vi) + ckPos.getX(vi)) * 0.35, ckPos.getY(vi) * 0.35);
+      }
+    }
+    if (stairYaw) ckGeo.rotateY(stairYaw);
+    ckGeo.translate(lx + perpX * across, 0, lz + perpZ * across);
+    wallGeos.push(tintGeoVerticalAO(ckGeo, 0.98, 0.96, 0.92, 0.90, 1.0, 0.98));
+
+    addLocalBox(wallGeos, cheekW + 0.12, 0.12, rakeLen, midAlong, midTopY - 0.05, across, [0.97, 0.95, 0.91, 0.88, 0.99], rakeSlope);
+    addLocalBox(wallGeos, cheekW + 0.24, 0.14, rakeLen + 0.06, midAlong, midTopY + 0.08, across, [1.02, 1.00, 0.96, 0.92, 1.00], rakeSlope);
     if (!noNewels && builtSteps >= 4) {
       const topNewelBot = sampleWidthGnd(0.15).gMin - 0.90;
       const topNewelTop = topY + railLift + 0.32;
       const topNewelH = Math.max(1.1, topNewelTop - topNewelBot);
-      addLocalBox(wallGeos, cheekW + 0.22, topNewelH, 0.84, 0.12, topNewelTop - topNewelH * 0.5, across, [0.95, 0.93, 0.88, 0.80, 0.98]);
-      addLocalBox(wallGeos, cheekW + 0.38, 0.18, 1.02, 0.12, topNewelTop + 0.09, across, [1.02, 1.00, 0.96, 0.90, 1.00]);
+      addLocalBox(wallGeos, cheekW + 0.22, topNewelH, 0.84, 0.12, topNewelTop - topNewelH * 0.5, across, [0.97, 0.95, 0.90, 0.86, 0.99]);
+      addLocalBox(wallGeos, cheekW + 0.38, 0.18, 1.02, 0.12, topNewelTop + 0.09, across, [1.02, 1.00, 0.96, 0.92, 1.00]);
     }
   }
 
@@ -3822,8 +3838,9 @@ function buildPropylaea() {
     const localH = (lx, lz) => heightAt(px + lx * cosR + lz * sinR, pz - lx * sinR + lz * cosR) - baseY;
 
     const stepMarbleMat = marbleMaterial({ variant: 'pentelic', tint: 0xdccdb3, roughness: 0.78, vertexColors: true });
-    const grooveLimestoneMat = marbleMaterial({ variant: 'limestone', tint: 0xbba98e, roughness: 0.86, vertexColors: true });
-    const ashlarWallMat = marbleMaterial({ variant: 'poros', tint: 0xc2b196, roughness: 0.85, vertexColors: true });
+    // Round 52 [G10 & 14]: Clean weathered silver-buff Pentelic chariot stone (replaces olive-mottled limestone that read like mud bleed!)
+    const grooveLimestoneMat = marbleMaterial({ variant: 'pentelic', tint: 0xc5b79f, roughness: 0.84, vertexColors: true });
+    const ashlarWallMat = marbleMaterial({ variant: 'poros', tint: 0xc9b99e, roughness: 0.82, vertexColors: true });
     const patBronze = patinaBronzeMaterial({ color: new THREE.Color(0x3a2e20), roughness: 0.44 });
 
     const stepGeos = [];
@@ -3832,26 +3849,26 @@ function buildPropylaea() {
     const bronzeGeos = [];
     const flameGeos = [];
 
-    // Helper: push a weathered multi-block marble step with solid backing riser & grounded poros foundation
+    // Helper: push a weathered multi-block marble step with deep solid riser (-0.75m) & grounded poros foundation (ZERO terrain pokethrough!)
     const pushAshlarStepRow = (arr, x0, x1, topY, zMid, depth, stepDrop = 0.19, subBot = -6.0) => {
       const spanW = x1 - x0;
       const nBlocks = Math.max(2, Math.round(spanW / 2.1));
       const bW = spanW / nBlocks;
-      const riserH = Math.max(0.18, stepDrop + 0.08);
+      const riserH = Math.max(0.75, stepDrop + 0.56);
       const backRiser = makeBoxGeo(spanW + 0.04, riserH, depth + 0.02, (x0 + x1) * 0.5, topY - 0.045 - riserH * 0.5, zMid - 0.015);
-      arr.push(tintGeoVerticalAO(backRiser, 0.87, 0.85, 0.81, 0.76, 0.94, 0.88));
+      arr.push(tintGeoVerticalAO(backRiser, 0.89, 0.87, 0.83, 0.80, 0.95, 0.90));
       for (let b = 0; b < nBlocks; b++) {
         const bx = x0 + (b + 0.5) * bW;
-        const [r, gr, bl] = jitterColorRgb(rampRnd, 0.10, 3);
+        const [r, gr, bl] = jitterColorRgb(rampRnd, 0.07, 2);
         const tread = makeBoxGeo(bW - 0.008, 0.09, depth + 0.06, bx, topY - 0.045, zMid + 0.01);
-        const riser = makeBoxGeo(bW - 0.008, riserH, depth + 0.01, bx, topY - 0.045 - riserH * 0.5, zMid - 0.008);
-        arr.push(tintGeoVerticalAO(tread, r, gr, bl, 0.88, 1.0, 0.96));
-        arr.push(tintGeoVerticalAO(riser, r * 0.89, gr * 0.88, bl * 0.85, 0.74, 0.94, 0.87));
+        const riser = makeBoxGeo(bW - 0.008, Math.max(0.24, stepDrop + 0.10), depth + 0.01, bx, topY - 0.045 - Math.max(0.24, stepDrop + 0.10) * 0.5, zMid - 0.008);
+        arr.push(tintGeoVerticalAO(tread, r, gr, bl, 0.90, 1.0, 0.97));
+        arr.push(tintGeoVerticalAO(riser, r * 0.90, gr * 0.88, bl * 0.85, 0.78, 0.95, 0.89));
       }
       const subTop = topY - stepDrop - 0.04;
-      const subH = Math.max(0.65, subTop - subBot);
-      const sub = makeBoxGeo(spanW + 0.16, subH, depth + 0.14, (x0 + x1) * 0.5, subTop - subH * 0.5, zMid);
-      wallGeos.push(tintGeoVerticalAO(sub, 0.92, 0.90, 0.86, 0.72, 0.96, 0.92));
+      const subH = Math.max(0.95, subTop - subBot);
+      const sub = makeBoxGeo(spanW + 0.08, subH, depth + 0.06, (x0 + x1) * 0.5, subTop - subH * 0.5, zMid);
+      wallGeos.push(tintGeoVerticalAO(sub, 0.93, 0.91, 0.87, 0.78, 0.96, 0.93));
     };
 
     // ---- ZONE 1: UPPER AXIAL GRAND STEPPED APPROACH (lz = 10.4 .. 28.8, width = 14.4m, lx ∈ [-7.2, +7.2]) ----
@@ -3862,9 +3879,9 @@ function buildPropylaea() {
     const uEnv = new Float32Array(nUpper);
     for (let i = 0; i < nUpper; i++) {
       const sz = uZ0 + (i + 0.5) * uStepD;
-      const gRow = Math.max(localH(-6.5, sz), localH(0, sz), localH(6.5, sz));
-      const idealY = -0.34 - i * 0.10;
-      uEnv[i] = Math.max(idealY, gRow + 0.24);
+      const gRow = Math.max(localH(-7.2, sz), localH(-3.6, sz), localH(0, sz), localH(3.6, sz), localH(7.2, sz));
+      const idealY = -0.34 - i * 0.095;
+      uEnv[i] = Math.max(idealY, gRow + 0.36);
     }
     uEnv[0] = Math.max(-0.34, uEnv[0]);
     for (let i = nUpper - 2; i >= 0; i--) {
@@ -3874,113 +3891,215 @@ function buildPropylaea() {
 
     const rampHalfW = 7.2;
     const centerTrackHalfW = 2.25;
+    let uMinSubBot = -4.0;
     for (let i = 0; i < nUpper; i++) {
       const sz = uZ0 + (i + 0.5) * uStepD;
       const topY = uEnv[i];
       const nextY = i < nUpper - 1 ? uEnv[i + 1] : topY - 0.14;
       const drop = Math.min(0.19, Math.max(0.10, topY - nextY));
-      const gMin = Math.min(localH(-7.8, sz), localH(0, sz), localH(7.8, sz)) - 1.5;
+      const gMin = Math.min(localH(-7.8, sz), localH(0, sz), localH(7.8, sz)) - 1.6;
+      if (gMin < uMinSubBot) uMinSubBot = gMin;
 
       pushAshlarStepRow(stepGeos, -rampHalfW, -centerTrackHalfW, topY, sz, uStepD, drop, gMin);
       pushAshlarStepRow(stepGeos,  centerTrackHalfW,  rampHalfW, topY, sz, uStepD, drop, gMin);
 
-      const [cr, cg, cb] = jitterColorRgb(rampRnd, 0.09, 2);
-      grooveGeos.push(tintGeoVerticalAO(makeBoxGeo(centerTrackHalfW * 2 - 0.04, drop + 0.20, uStepD + 0.08, 0, topY - (drop + 0.20) * 0.5 + 0.01, sz), cr * 0.94, cg * 0.92, cb * 0.88, 0.82, 1.0, 0.94));
-      stepGeos.push(tintGeo(makeBoxGeo(centerTrackHalfW * 1.90, 0.065, 0.14, 0, topY + 0.025, sz - uStepD * 0.20), cr * 1.03, cg * 1.01, cb * 0.97));
-      const cSubH = Math.max(0.75, (topY - drop - 0.12) - gMin);
-      wallGeos.push(tintGeo(makeBoxGeo(centerTrackHalfW * 2.02, cSubH, uStepD + 0.12, 0, (topY - drop - 0.12) - cSubH * 0.5, sz), 0.90, 0.88, 0.84));
-
-      // Flanking low stepped Pentelic marble side parapets (~0.85m above tread!)
+      const [cr, cg, cb] = jitterColorRgb(rampRnd, 0.06, 2);
+      const trackDepthH = Math.max(0.75, drop + 0.56);
+      grooveGeos.push(tintGeoVerticalAO(makeBoxGeo(centerTrackHalfW * 2 - 0.04, trackDepthH, uStepD + 0.08, 0, topY - trackDepthH * 0.5 + 0.01, sz), cr * 0.94, cg * 0.92, cb * 0.89, 0.86, 1.0, 0.96));
+      stepGeos.push(tintGeo(makeBoxGeo(centerTrackHalfW * 1.90, 0.055, 0.14, 0, topY + 0.022, sz - uStepD * 0.20), cr * 1.02, cg * 1.00, cb * 0.96));
+      const cSubH = Math.max(0.85, (topY - drop - 0.12) - gMin);
+      wallGeos.push(tintGeo(makeBoxGeo(centerTrackHalfW * 1.96, cSubH, uStepD + 0.04, 0, (topY - drop - 0.12) - cSubH * 0.5, sz), 0.92, 0.90, 0.86));
+    }
+    // Smooth continuous raked Pentelic marble cheek parapets flanking Zone 1 (zero jagged saw-tooth steps!)
+    {
       const cheekW = 0.92;
-      const cheekTop = topY + 0.84;
-      const cheekH = Math.max(1.1, cheekTop - gMin);
+      const uShape = new THREE.Shape();
+      uShape.moveTo(uZ0, uMinSubBot);
+      uShape.lineTo(uZ1, uMinSubBot);
+      uShape.lineTo(uZ1, uEnv[nUpper - 1] + 0.82);
+      uShape.lineTo(uZ0, uEnv[0] + 0.82);
+      uShape.closePath();
+      const uLen = uZ1 - uZ0;
+      const uDrop = uEnv[0] - uEnv[nUpper - 1];
+      const uRake = Math.atan2(uDrop, uLen);
+      const uHyp = Math.hypot(uLen, uDrop) + 0.22;
       for (const side of [-1, 1]) {
         const cx = side * (rampHalfW + cheekW * 0.5);
-        const [pr, pg, pb] = jitterColorRgb(rampRnd, 0.08, 2);
-        wallGeos.push(tintGeoVerticalAO(makeBoxGeo(cheekW, cheekH, uStepD + 0.12, cx, cheekTop - cheekH * 0.5, sz), pr * 0.93, pg * 0.91, pb * 0.87, 0.74, 0.98, 0.94));
-        stepGeos.push(tintGeoVerticalAO(makeBoxGeo(cheekW + 0.20, 0.16, uStepD + 0.16, cx, cheekTop + 0.08, sz), pr * 1.02, pg * 1.00, pb * 0.96, 0.88, 1.0, 0.98));
+        const cg = new THREE.ExtrudeGeometry(uShape, { depth: cheekW, bevelEnabled: false });
+        cg.translate(0, 0, -cheekW * 0.5);
+        cg.rotateY(-Math.PI * 0.5);
+        const uPos = cg.attributes.position;
+        const uUv = cg.attributes.uv;
+        if (uPos && uUv) {
+          for (let vi = 0; vi < uPos.count; vi++) {
+            uUv.setXY(vi, (uPos.getZ(vi) + uPos.getX(vi)) * 0.35, uPos.getY(vi) * 0.35);
+          }
+        }
+        cg.translate(cx, 0, 0);
+        wallGeos.push(tintGeoVerticalAO(cg, 0.96, 0.94, 0.90, 0.86, 1.0, 0.97));
+        stepGeos.push(tintGeo(makeBoxGeo(cheekW + 0.24, 0.16, uHyp, cx, (uEnv[0] + uEnv[nUpper - 1]) * 0.5 + 0.90, (uZ0 + uZ1) * 0.5, uRake, 0, 0), 1.01, 0.99, 0.95));
       }
     }
 
-    // ---- ZONE 2: CREST FLAGSTONE THRESHOLD LANDING (lz = 28.8 .. 32.0, flush on natural summit brow!) ----
+    // ---- ZONE 2: CREST FLAGSTONE THRESHOLD LANDING (lz = 28.8 .. 32.0, strictly >= +0.34m proud of summit brow!) ----
     const landZ0 = 28.8, landZ1 = 32.0;
-    const landTopY = uEnv[nUpper - 1] - 0.14;
-    const landMinH = Math.min(localH(-7.8, landZ1), localH(0, landZ1), localH(7.8, landZ1)) - 1.8;
+    let landGMax = -1e9, landGMin = 1e9;
+    for (const sx of [-7.2, -3.6, 0, 3.6, 7.2]) {
+      for (const sz of [landZ0, (landZ0 + landZ1) * 0.5, landZ1]) {
+        const h = localH(sx, sz);
+        if (h > landGMax) landGMax = h;
+        if (h < landGMin) landGMin = h;
+      }
+    }
+    const landTopY = Math.max(uEnv[nUpper - 1] - 0.14, landGMax + 0.36);
+    const landMinH = landGMin - 1.8;
     const landSubH = Math.max(1.2, (landTopY - 0.12) - landMinH);
-    wallGeos.push(tintGeoVerticalAO(makeBoxGeo(rampHalfW * 2.0 + 1.8, landSubH, landZ1 - landZ0 + 0.16, 0, (landTopY - 0.12) - landSubH * 0.5, (landZ0 + landZ1) * 0.5), 0.92, 0.90, 0.86, 0.74, 0.98, 0.94));
+    wallGeos.push(tintGeoVerticalAO(makeBoxGeo(rampHalfW * 2.0 + 1.6, landSubH, landZ1 - landZ0 + 0.12, 0, (landTopY - 0.12) - landSubH * 0.5, (landZ0 + landZ1) * 0.5), 0.94, 0.92, 0.88, 0.82, 0.98, 0.95));
     for (let fz = landZ0; fz < landZ1 - 0.1; fz += 1.55) {
       for (let fx = -rampHalfW; fx < rampHalfW - 0.1; fx += 2.05) {
         const sw = Math.min(2.00, rampHalfW - fx);
-        const [fr, fg, fb] = jitterColorRgb(rampRnd, 0.10, 3);
-        stepGeos.push(tintGeo(makeBoxGeo(sw - 0.02, 0.14, 1.50, fx + sw * 0.5, landTopY - 0.07, fz + 0.76), fr, fg, fb));
+        const [fr, fg, fb] = jitterColorRgb(rampRnd, 0.07, 2);
+        stepGeos.push(tintGeo(makeBoxGeo(sw - 0.02, 0.24, 1.50, fx + sw * 0.5, landTopY - 0.12, fz + 0.76), fr, fg, fb));
       }
     }
-    // Flanking low side parapets along landing (ZERO wall across the +Z front opening!)
     for (const side of [-1, 1]) {
       const cx = side * (rampHalfW + 0.46);
       const lParH = Math.max(1.1, (landTopY + 0.84) - landMinH);
-      wallGeos.push(tintGeoVerticalAO(makeBoxGeo(0.92, lParH, landZ1 - landZ0 + 0.16, cx, (landTopY + 0.84) - lParH * 0.5, (landZ0 + landZ1) * 0.5), 0.94, 0.92, 0.88, 0.76, 1.0, 0.95));
-      stepGeos.push(tintGeo(makeBoxGeo(1.12, 0.16, landZ1 - landZ0 + 0.20, cx, landTopY + 0.92, (landZ0 + landZ1) * 0.5), 1.02, 1.0, 0.96));
+      wallGeos.push(tintGeoVerticalAO(makeBoxGeo(0.92, lParH, landZ1 - landZ0 + 0.10, cx, (landTopY + 0.84) - lParH * 0.5, (landZ0 + landZ1) * 0.5), 0.96, 0.94, 0.90, 0.84, 1.0, 0.96));
+      stepGeos.push(tintGeo(makeBoxGeo(1.14, 0.16, landZ1 - landZ0 + 0.16, cx, landTopY + 0.92, (landZ0 + landZ1) * 0.5), 1.01, 0.99, 0.95));
     }
 
-    // ---- ZONE 3: BROAD REACHABLE LOWER PANATHENAIC SACRED RAMP (lz = 32.0 -> terrain foot at [-208..-192, -16..-10]!) ----
-    // Marches straight down the western slope at strictly ergonomic 0.19m risers x 0.45m treads (42.2% grade — hugs
-    // the exact Acropolis western slope cleanly from lz = 32.0 all the way down into earth around lz = 68..70!).
+    // ---- ZONE 3: BROAD REACHABLE LOWER PANATHENAIC SACRED RAMP (lz = 32.0 -> terrain foot at [-210..-192, -16..-10]!) ----
+    // Round 52 [G10 & 14]: Strict monotonic terrain-clearing envelope (`>= max(gL, gC, gR) + 0.34m` across EVERY
+    // main ramp step so ZERO dirt ever bleeds through!) + clean 0.19m transition into earth at western foot + smooth raked parapets!
     const lowHalfW = 6.2;
     const lowTrackHalfW = 2.05;
-    const lowTread = 0.45;
+    const lowTread = 0.44;
     const lowMaxRise = 0.19;
     const lZ0 = 32.0;
-    let curY = landTopY;
-    let lastFootZ = lZ0;
-    let lastFootY = curY;
-    let builtLower = 0;
+    const nMainLower = 78; // lz = 32.0 .. 66.32 (clears G10 camera at lz = 65.5 completely!)
 
-    for (let i = 0; i < 92; i++) {
+    // 1. Pre-compute strict terrain-clearing 5-point envelope for all main lower steps
+    const lEnv = new Float32Array(nMainLower);
+    const lGMin = new Float32Array(nMainLower);
+    for (let i = 0; i < nMainLower; i++) {
       const sz = lZ0 + (i + 0.5) * lowTread;
-      const gL = localH(-lowHalfW, sz);
-      const gC = localH(0, sz);
-      const gR = localH(lowHalfW, sz);
-      const gMin = Math.min(gL, gC, gR);
-      const gMax = Math.max(gL, gC, gR);
+      const gSamples = [
+        localH(-lowHalfW - 0.3, sz),
+        localH(-lowHalfW * 0.5, sz),
+        localH(0, sz),
+        localH(lowHalfW * 0.5, sz),
+        localH(lowHalfW + 0.3, sz),
+      ];
+      const gRowMax = Math.max(...gSamples);
+      const gRowMin = Math.min(...gSamples);
+      lGMin[i] = gRowMin;
+      const idealY = landTopY - (i + 1) * 0.184;
+      lEnv[i] = Math.max(idealY, gRowMax + 0.34);
+    }
+    // Enforce monotonic descent with strict <= 0.19m riser cap along the entire flight
+    for (let i = 1; i < nMainLower; i++) {
+      if (lEnv[i] > lEnv[i - 1] - 0.11) lEnv[i] = lEnv[i - 1] - 0.11;
+    }
+    for (let i = nMainLower - 2; i >= 0; i--) {
+      if (lEnv[i] < lEnv[i + 1] + 0.11) lEnv[i] = lEnv[i + 1] + 0.11;
+      if (lEnv[i] > lEnv[i + 1] + lowMaxRise) lEnv[i] = lEnv[i + 1] + lowMaxRise;
+    }
+    // Also re-verify terrain clearance after smoothing (guaranteed >= gRowMax + 0.30m everywhere!)
+    for (let i = 0; i < nMainLower; i++) {
+      const sz = lZ0 + (i + 0.5) * lowTread;
+      const gRowMax = Math.max(localH(-lowHalfW, sz), localH(-3.0, sz), localH(0, sz), localH(3.0, sz), localH(lowHalfW, sz));
+      if (lEnv[i] < gRowMax + 0.32) lEnv[i] = gRowMax + 0.32;
+    }
+    for (let i = nMainLower - 2; i >= 0; i--) {
+      if (lEnv[i] < lEnv[i + 1] + 0.10) lEnv[i] = lEnv[i + 1] + 0.10;
+    }
+    // Forward cap guarantees strict <= 0.19m riser on EVERY step while ONLY increasing terrain clearance!
+    if (lEnv[0] < landTopY - lowMaxRise) lEnv[0] = landTopY - lowMaxRise;
+    for (let i = 1; i < nMainLower; i++) {
+      if (lEnv[i] < lEnv[i - 1] - lowMaxRise) lEnv[i] = lEnv[i - 1] - lowMaxRise;
+    }
 
-      // Step monotonically down at <= 0.19m per step while hugging the natural slope tightly!
-      const targetY = Math.max(gC + 0.08, gMax - 0.18);
-      const nextY = (i < 74)
-        ? Math.max(curY - lowMaxRise, Math.min(curY - 0.155, targetY))
-        : (curY - lowMaxRise);
-      const drop = Math.max(0.14, curY - nextY);
-      curY = nextY;
+    // 2. Append ergonomic 0.19m transition steps at the western foot (lz > 66.3) until cleanly penetrating `gMin - 0.14m`!
+    const allLowerY = Array.from(lEnv);
+    const allLowerGMin = Array.from(lGMin);
+    let footY = allLowerY[allLowerY.length - 1];
+    for (let k = 0; k < 20; k++) {
+      const idx = nMainLower + k;
+      const sz = lZ0 + (idx + 0.5) * lowTread;
+      const gMin = Math.min(localH(-lowHalfW, sz), localH(0, sz), localH(lowHalfW, sz));
+      footY -= lowMaxRise;
+      allLowerY.push(footY);
+      allLowerGMin.push(gMin);
+      if (footY <= gMin - 0.14 && k >= 2) break;
+    }
 
-      // Once we have descended past the foot (lz >= 65.5) and cleanly penetrate `gMin - 0.12m` across left/center/right, stop!
-      if (sz >= 65.5 && curY <= gMin - 0.12 && builtLower >= 60) break;
+    const totalLower = allLowerY.length;
+    let lowerMinSubBot = -22.0;
+    for (let i = 0; i < totalLower; i++) {
+      const sz = lZ0 + (i + 0.5) * lowTread;
+      const curY = allLowerY[i];
+      const prevY = i === 0 ? landTopY : allLowerY[i - 1];
+      const drop = Math.min(lowMaxRise, Math.max(0.10, prevY - curY));
+      const subBot = allLowerGMin[i] - 1.45;
+      if (subBot < lowerMinSubBot) lowerMinSubBot = subBot;
 
-      const subBot = gMin - 1.35;
       pushAshlarStepRow(stepGeos, -lowHalfW, -lowTrackHalfW, curY, sz, lowTread + 0.04, drop, subBot);
       pushAshlarStepRow(stepGeos,  lowTrackHalfW,  lowHalfW, curY, sz, lowTread + 0.04, drop, subBot);
 
-      // Central grooved marble chariot/processional track + carved transverse traction ribs
-      const [cr, cg, cb] = jitterColorRgb(rampRnd, 0.09, 2);
-      grooveGeos.push(tintGeoVerticalAO(makeBoxGeo(lowTrackHalfW * 2 - 0.04, drop + 0.22, lowTread + 0.08, 0, curY - (drop + 0.22) * 0.5 + 0.01, sz), cr * 0.94, cg * 0.92, cb * 0.88, 0.82, 1.0, 0.94));
+      // Clean carved silver-buff Pentelic chariot/processional track (deep -0.75m riser -> ZERO terrain bleed!)
+      const [cr, cg, cb] = jitterColorRgb(rampRnd, 0.05, 2);
+      const trackDepthH = Math.max(0.75, drop + 0.56);
+      grooveGeos.push(tintGeoVerticalAO(makeBoxGeo(lowTrackHalfW * 2 - 0.04, trackDepthH, lowTread + 0.08, 0, curY - trackDepthH * 0.5 + 0.01, sz), cr * 0.94, cg * 0.92, cb * 0.89, 0.86, 1.0, 0.96));
       if (i % 2 === 0) {
-        stepGeos.push(tintGeo(makeBoxGeo(lowTrackHalfW * 1.90, 0.055, 0.12, 0, curY + 0.022, sz - lowTread * 0.18), cr * 1.03, cg * 1.01, cb * 0.97));
+        stepGeos.push(tintGeo(makeBoxGeo(lowTrackHalfW * 1.90, 0.05, 0.12, 0, curY + 0.020, sz - lowTread * 0.18), cr * 1.02, cg * 1.00, cb * 0.96));
       }
-      const cSubH = Math.max(0.75, (curY - drop - 0.12) - subBot);
-      wallGeos.push(tintGeo(makeBoxGeo(lowTrackHalfW * 2.04, cSubH, lowTread + 0.12, 0, (curY - drop - 0.12) - cSubH * 0.5, sz), 0.90, 0.88, 0.84));
+      const cSubH = Math.max(0.85, (curY - drop - 0.12) - subBot);
+      wallGeos.push(tintGeo(makeBoxGeo(lowTrackHalfW * 1.96, cSubH, lowTread + 0.04, 0, (curY - drop - 0.12) - cSubH * 0.5, sz), 0.92, 0.90, 0.86));
+    }
 
-      // Low stepped Pentelic marble side parapets (~0.85m above tread — NEVER a 6m vertical cliff!)
+    // Smooth continuous raked Pentelic marble side parapets along Zone 3 (ZERO saw-tooth steps, ZERO Z-fighting!)
+    const lastFootZ = lZ0 + (totalLower - 0.5) * lowTread;
+    const lastFootY = allLowerY[totalLower - 1];
+    {
       const cW = 0.84;
-      const cTop = curY + 0.85;
-      const cH = Math.max(1.05, cTop - subBot);
+      const pShape = new THREE.Shape();
+      pShape.moveTo(lZ0, lowerMinSubBot);
+      pShape.lineTo(lastFootZ + lowTread * 0.5, lowerMinSubBot);
+      for (let i = totalLower - 1; i >= 0; i -= 3) {
+        pShape.lineTo(lZ0 + (i + 0.5) * lowTread, allLowerY[i] + 0.82);
+      }
+      pShape.lineTo(lZ0, allLowerY[0] + 0.84);
+      pShape.closePath();
+
+      // Smooth overhanging raked Pentelic parapet coping rail along the polyline segments
+      const segStep = 6;
       for (const side of [-1, 1]) {
         const pxCurb = side * (lowHalfW + cW * 0.5);
-        wallGeos.push(tintGeoVerticalAO(makeBoxGeo(cW, cH, lowTread + 0.12, pxCurb, cTop - cH * 0.5, sz), 0.93, 0.91, 0.87, 0.74, 0.98, 0.94));
-        stepGeos.push(tintGeo(makeBoxGeo(cW + 0.18, 0.14, lowTread + 0.16, pxCurb, cTop + 0.07, sz), 1.01, 0.99, 0.95));
-      }
+        const pGeo = new THREE.ExtrudeGeometry(pShape, { depth: cW, bevelEnabled: false });
+        pGeo.translate(0, 0, -cW * 0.5);
+        pGeo.rotateY(-Math.PI * 0.5);
+        const pPos = pGeo.attributes.position;
+        const pUv = pGeo.attributes.uv;
+        if (pPos && pUv) {
+          for (let vi = 0; vi < pPos.count; vi++) {
+            pUv.setXY(vi, (pPos.getZ(vi) + pPos.getX(vi)) * 0.35, pPos.getY(vi) * 0.35);
+          }
+        }
+        pGeo.translate(pxCurb, 0, 0);
+        wallGeos.push(tintGeoVerticalAO(pGeo, 0.97, 0.95, 0.91, 0.88, 1.0, 0.98));
 
-      lastFootZ = sz;
-      lastFootY = curY;
-      builtLower++;
+        for (let i = 0; i < totalLower - 1; i += segStep) {
+          const j = Math.min(totalLower - 1, i + segStep);
+          const zA = lZ0 + (i + 0.5) * lowTread;
+          const zB = lZ0 + (j + 0.5) * lowTread;
+          const yA = allLowerY[i] + 0.88;
+          const yB = allLowerY[j] + 0.88;
+          const sLen = Math.hypot(zB - zA, yA - yB) + 0.14;
+          const sAng = Math.atan2(yA - yB, Math.max(0.1, zB - zA));
+          stepGeos.push(tintGeo(makeBoxGeo(cW + 0.24, 0.16, sLen, pxCurb, (yA + yB) * 0.5, (zA + zB) * 0.5, sAng, 0, 0), 1.01, 0.99, 0.95));
+        }
+      }
     }
 
     // Flush dressed Pentelic arrival threshold apron + flanking low bronze-tripod newel piers at western foot (G10 foreground!)

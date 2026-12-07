@@ -1006,11 +1006,11 @@ function buildOikiaArchetype({
     const awW = Math.min(W * 0.56, 4.2);
     const awX = W * 0.18;
     addTerracottaAwning(roofs, wood, { w: awW, d: 1.38, x: awX, y: 3.32, z: L * 0.5, dirZ: 1 });
-    // Carved limestone shop counter plinth & slender timber shelf with clustered terracotta amphorae
-    socles.push(boxGeo(awW * 0.62, 0.88, 0.68, awX, 0.96, L * 0.5 + 0.42));
-    wood.push(boxGeo(awW * 0.68, 0.09, 0.76, awX, 1.44, L * 0.5 + 0.42));
-    addClayVessel(roofs, awX - awW * 0.38, 0.64, L * 0.5 + 0.52, 0.92);
-    addClayVessel(roofs, awX + awW * 0.38, 0.64, L * 0.5 + 0.48, 0.86);
+    // Sleek low limestone shop display plinth flush with front water-table coping (yTop = 1.14m) + timber shelf
+    socles.push(boxGeo(awW * 0.62, 0.44, 0.56, awX, 0.92, L * 0.5 + 0.34));
+    wood.push(boxGeo(awW * 0.66, 0.08, 0.64, awX, 1.18, L * 0.5 + 0.34));
+    addClayVessel(roofs, awX - awW * 0.38, 0.70, L * 0.5 + 0.48, 0.92);
+    addClayVessel(roofs, awX + awW * 0.38, 0.70, L * 0.5 + 0.44, 0.86);
   }
 
   // Aristocratic courtyard peristyle colonnade (fluted-look stone columns with capitals + architrave)
@@ -1493,13 +1493,13 @@ function createPaintedTimberMaterial() {
   const sample = sampleTriplanarPbr(woodPbr, wp, nW, 0.55, 1.35);
   const weather = mx_noise_float(wp.mul(0.85)).mul(0.5).add(0.5);
 
-  // Neutral sunlit lift on PBR wood grain so olive-sage, Aegean ochre, Attic cedar & terracotta shutter tints read crisp even in shade!
+  // Luminous warm-neutral PBR wood lift so olive-sage, Aegean ochre, Attic cedar & terracotta door/shutter battens read clearly even in shade!
   const woodLuma = sample.diff.r.mul(0.30).add(sample.diff.g.mul(0.59)).add(sample.diff.b.mul(0.11));
-  const neutralWood = mix(vec3(woodLuma), sample.diff, float(0.42)).mul(float(2.35));
-  const baseCol = mix(neutralWood, vec3(0.95, 0.92, 0.87), float(0.34))
-    .mul(float(0.90).add(sample.ao.mul(0.14)));
-  const sunBleach = smoothstep(0.64, 0.92, weather).mul(0.14);
-  const col = mix(baseCol, vec3(0.96, 0.92, 0.86), sunBleach);
+  const neutralWood = mix(vec3(woodLuma), sample.diff, float(0.32)).mul(float(2.75));
+  const baseCol = mix(neutralWood, vec3(0.98, 0.95, 0.90), float(0.40))
+    .mul(float(0.92).add(sample.ao.mul(0.12)));
+  const sunBleach = smoothstep(0.60, 0.90, weather).mul(0.15);
+  const col = mix(baseCol, vec3(0.98, 0.95, 0.89), sunBleach);
 
   const nPertW = perturbWorldNormal(nW, sample.normalDelta, 1.25);
   mat.colorNode = col;
@@ -2526,9 +2526,10 @@ function buildTowerBakeryArchetype() {
   addRecessedDoor(socles, wood, recesses, -W * 0.22, 0.72, L * 0.5, 1, 1.48, 2.36);
   addShutteredWindow(socles, wood, recesses, W * 0.22, 2.52, L * 0.5, 1, 1.24, 1.10, true);
   addTerracottaAwning(roofs, wood, { w: 4.1, d: 1.35, x: W * 0.08, y: 3.36, z: L * 0.5, dirZ: 1 });
-  socles.push(boxGeo(2.35, 0.86, 0.66, W * 0.20, 0.95, L * 0.5 + 0.42));
-  wood.push(boxGeo(2.50, 0.09, 0.74, W * 0.20, 1.42, L * 0.5 + 0.42));
-  addClayVessel(roofs, W * 0.20 - 1.35, 0.64, L * 0.5 + 0.46, 0.90);
+  // Sleek low limestone bakery display plinth flush with front water-table coping (yTop = 1.14m) + overhanging cedar bench plank
+  socles.push(boxGeo(2.35, 0.44, 0.56, W * 0.20, 0.92, L * 0.5 + 0.34));
+  wood.push(boxGeo(2.48, 0.08, 0.64, W * 0.20, 1.18, L * 0.5 + 0.34));
+  addClayVessel(roofs, W * 0.20 - 1.35, 0.70, L * 0.5 + 0.44, 0.90);
   // Rear door & full ground-story side windows (eliminates blank lower side wall in crop_03 left!)
   addRecessedDoor(socles, wood, recesses, W * 0.22, 0.72, -L * 0.5, -1, 1.40, 2.28);
   addShutteredWindow(socles, wood, recesses, -W * 0.24, 2.52, -L * 0.5, -1, 0.94, 1.00, true);
@@ -3662,14 +3663,14 @@ export function buildAthensNeighborhoods() {
     else frontStairsBuilt++;
   };
 
-  // Authentic 406 BCE sunlit mineral-pigment Attic shutters & timber (weathered olive-sage, Aegean ochre, Attic cedar, faded terracotta!)
+  // Authentic 406 BCE sunlit mineral-pigment Attic shutters & timber (warm weathered olive-sage, Aegean ochre, Attic cedar, faded terracotta!)
   const woodPalette = [
-    0xa67a52, 0xb4865c, 0x986e48, // Warm sun-aged Attic cedar
-    0x8e6946, 0xb89268,           // Seasoned golden cypress & Attic oak
-    0x7c8b66, 0x8a9872, 0x738260, // Warm weathered Mediterranean olive-sage shutters
-    0xbe9354, 0xc89f62,           // Sunlit Aegean mineral ochre
-    0xa66852, 0xb2735a,           // Faded madder / terracotta-stained timber
-    0x968c7a,                     // Sun-silvered warm driftwood cypress
+    0xac8058, 0xba8d62, 0x9f754e, // Warm sun-aged Attic cedar
+    0x9b7652, 0xbd976e,           // Seasoned golden cypress & Attic oak
+    0xa6b58e, 0xb2c09a, 0x9ead86, // Luminous warm weathered Mediterranean olive-sage shutters (legible in north shade!)
+    0xc49a5c, 0xcea668,           // Sunlit Aegean mineral ochre
+    0xae715a, 0xba7c64,           // Faded madder / terracotta-stained timber
+    0x9e9584,                     // Sun-silvered warm driftwood cypress
   ];
   // Authentic sun-weathered mineral woven linen awnings (muted terracotta, saffron, Aegean blue, striped flax)
   const clothPalette = [

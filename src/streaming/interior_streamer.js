@@ -5578,20 +5578,21 @@ function buildEnterableShell(spec, mats) {
   const strawGeos = [];
   const bSeed = Math.abs(Math.round(spec.x * 7 + spec.z * 13));
 
-  // 1. Flush battered limestone foundation socle BELOW floor (`y <= -0.02`) — aligned flush with the
-  //    orthostate outer plane (`w + 0.22 × d + 0.22`) so sloped cobbles meet cleanly with ZERO diagonal wedge seam!
-  stoneGeos.push(boxG(w + 0.22, 4.8, d + 0.22, 0, -2.42, 0));
+  // 1. Flush battered limestone foundation socle BELOW floor (`y <= -0.015`) — aligned flush with the
+  //    orthostate outer plane (`w + 0.22 × d + 0.22`) and overlapped 1cm into the orthostate bottom (`y = -0.025`)
+  //    so sloped cobbles meet cleanly with ZERO horizontal gap line or diagonal wedge seam!
+  stoneGeos.push(boxG(w + 0.22, 4.80, d + 0.22, 0, -2.415, 0));
   // Plinth Cutout Law: front orthostate socle & coping cap terminate cleanly at the outer architrave jamb face
   // (`|x| >= doorW * 0.5 + 0.30`), keeping the entire doorway opening `[-doorW*0.5, +doorW*0.5]` 100% clear!
   const xJambOuter = doorW * 0.5 + 0.30;
   const frontSocleW = Math.max(0.25, (hw + 0.11) - xJambOuter);
   const frontSocleCX = xJambOuter + frontSocleW * 0.5;
   stoneGeos.push(
-    boxG(frontSocleW, 0.78, 0.14, -frontSocleCX, 0.39, hd + 0.04),
-    boxG(frontSocleW, 0.78, 0.14,  frontSocleCX, 0.39, hd + 0.04),
-    boxG(w + 0.22, 0.78, 0.14, 0, 0.39, -hd - 0.04),
-    boxG(0.14, 0.78, d + 0.22, -hw - 0.04, 0.39, 0),
-    boxG(0.14, 0.78, d + 0.22,  hw + 0.04, 0.39, 0),
+    boxG(frontSocleW, 0.805, 0.14, -frontSocleCX, 0.3775, hd + 0.04),
+    boxG(frontSocleW, 0.805, 0.14,  frontSocleCX, 0.3775, hd + 0.04),
+    boxG(w + 0.22, 0.805, 0.14, 0, 0.3775, -hd - 0.04),
+    boxG(0.14, 0.805, d + 0.22, -hw - 0.04, 0.3775, 0),
+    boxG(0.14, 0.805, d + 0.22,  hw + 0.04, 0.3775, 0),
   );
   // Beveled stone cap moulding atop orthostate socle (strictly gapped clear of doorway!) + upper stone geison cornice
   const frontCapW = frontSocleW + 0.04;
@@ -5684,7 +5685,7 @@ function buildEnterableShell(spec, mats) {
       addStoopLedge( cheekOuter,  2.55, 0.68);
     } else {
       addStoopLedge(-hw + 0.22, -cheekOuter, 0.72);
-      addStoopLedge( cheekOuter,  3.10, 0.72);
+      addStoopLedge( cheekOuter,  3.36, 0.72);
     }
   } else {
     // 2B. WEST-SIDE UPHILL CLASSICAL ATTIC PARALLEL-FLIGHT TERRACE STAIRCASE (`2.05–2.50m` slope!)
@@ -5709,7 +5710,7 @@ function buildEnterableShell(spec, mats) {
     }
 
     // Carved limestone balustrade parapet along street front & closed end of upper landing + corner bollards
-    const paraH = 0.84;
+    const paraH = 0.76;
     stoneGeos.push(boxG(landW, paraH, 0.22, landCX, paraH * 0.5, paraZ));
     trimGeos.push(boxG(landW + 0.08, 0.08, 0.28, landCX, paraH + 0.04, paraZ));
     const closedEndX = stairDir > 0 ? landingMinX + 0.11 : landingMaxX - 0.11;
@@ -5724,6 +5725,7 @@ function buildEnterableShell(spec, mats) {
     }
 
     // Parallel descending dressed limestone staircase (11–12 ergonomic steps × 0.32m tread, 1.32m clear width!)
+    // Bottom 2 steps open out cleanly in front of the cheek bollard so the street entrance reads unmistakably!
     const stairDepth = landingDepth - 0.22;
     const stairZ = hd + stairDepth * 0.5 + 0.01;
     const treadH = 0.075;
@@ -5732,33 +5734,38 @@ function buildEnterableShell(spec, mats) {
       const sxC = sx0 + stairDir * (stepTread * 0.5);
       const topY = -(si + 1) * stepRise;
       const stepSubH = Math.max(0.25, (topY - treadH) - footBottomY);
-      trimGeos.push(boxG(stepTread + 0.025, treadH, stairDepth + 0.02, sxC + stairDir * 0.01, topY - treadH * 0.5, stairZ));
-      stoneGeos.push(boxG(stepTread + 0.01, stepSubH, landingDepth - 0.02, sxC, (topY - treadH) - stepSubH * 0.5, hd + landingDepth * 0.5));
+      const isBottomOpen = si >= stepCount - 2;
+      const tDepth = isBottomOpen ? landingDepth + 0.04 : stairDepth + 0.02;
+      const tZ = isBottomOpen ? hd + landingDepth * 0.5 + 0.02 : stairZ;
+      trimGeos.push(boxG(stepTread + 0.025, treadH, tDepth, sxC + stairDir * 0.01, topY - treadH * 0.5, tZ));
+      stoneGeos.push(boxG(stepTread + 0.01, stepSubH, isBottomOpen ? landingDepth + 0.02 : landingDepth - 0.02, sxC, (topY - treadH) - stepSubH * 0.5, hd + landingDepth * 0.5));
     }
 
     // Flush bottom street-entry apron slab at the foot of the stairs for seamless cobble transition
     const apronX = flightEndX + stairDir * 0.28;
     const apronTop = -(stepCount + 0.35) * stepRise;
     const apronSubH = Math.max(0.20, (apronTop - 0.07) - footBottomY);
-    trimGeos.push(boxG(0.58, 0.07, stairDepth + 0.04, apronX, apronTop - 0.035, stairZ));
-    stoneGeos.push(boxG(0.56, apronSubH, stairDepth, apronX, (apronTop - 0.07) - apronSubH * 0.5, stairZ));
+    trimGeos.push(boxG(0.58, 0.07, landingDepth + 0.06, apronX, apronTop - 0.035, hd + landingDepth * 0.5 + 0.02));
+    stoneGeos.push(boxG(0.56, apronSubH, landingDepth + 0.02, apronX, (apronTop - 0.07) - apronSubH * 0.5, hd + landingDepth * 0.5 + 0.01));
 
-    // Stepped outer cheek parapet wall descending cleanly in 2-step classical tiers + mid pilaster + street foot bollard!
-    for (let si = 0; si < stepCount; si += 2) {
-      const spanSteps = Math.min(2, stepCount - si);
+    // Low Classical stepped outer cheek curb (`+0.42m` above treads so every sunlit riser & tread reads cleanly
+    // from Street of the Tripods eye-level!) terminating in a carved foot newel bollard above the bottom 2 open steps!
+    const cheekSteps = Math.max(2, stepCount - 2);
+    for (let si = 0; si < cheekSteps; si += 2) {
+      const spanSteps = Math.min(2, cheekSteps - si);
       const segLen = spanSteps * stepTread;
       const segX = flightStartX + stairDir * ((si + spanSteps * 0.5) * stepTread);
-      const tierTop = -(si + 1) * stepRise + 0.72;
+      const tierTop = -(si + 1) * stepRise + 0.42;
       const tierH = Math.max(0.30, tierTop - footBottomY);
       stoneGeos.push(boxG(segLen + 0.02, tierH, 0.22, segX, tierTop - tierH * 0.5, paraZ));
-      trimGeos.push(boxG(segLen + 0.06, 0.075, 0.28, segX, tierTop + 0.037, paraZ));
+      trimGeos.push(boxG(segLen + 0.06, 0.07, 0.28, segX, tierTop + 0.035, paraZ));
     }
-    const midX = flightStartX + stairDir * (stepCount * 0.5 * stepTread);
-    const midTop = -(stepCount * 0.5) * stepRise + 0.60;
+    const midX = flightStartX + stairDir * (cheekSteps * 0.5 * stepTread);
+    const midTop = -(cheekSteps * 0.5) * stepRise + 0.34;
     stoneGeos.push(boxG(0.26, Math.max(0.30, midTop - footBottomY), 0.08, midX, midTop - Math.max(0.30, midTop - footBottomY) * 0.5, hd + landingDepth + 0.02));
-    // Foot newel bollard marking the street stair entrance
-    const footPostX = flightEndX + stairDir * 0.14;
-    const footPostTop = -stepCount * stepRise + 0.76;
+    // Foot newel bollard marking the open street stair entrance
+    const footPostX = flightStartX + stairDir * (cheekSteps * stepTread + 0.02);
+    const footPostTop = -cheekSteps * stepRise + 0.58;
     const footPostH = Math.max(0.35, footPostTop - footBottomY);
     stoneGeos.push(boxG(0.30, footPostH, 0.30, footPostX, footPostTop - footPostH * 0.5, paraZ));
     trimGeos.push(
@@ -6307,7 +6314,7 @@ function buildEnterableShell(spec, mats) {
   // ZERO floating props over stair flights or high west-side retaining walls!)
   const closedSide = isParallelStair ? -stairPlan.stairDir : -1;
   if (!isParallelStair) {
-    placeGlbProp(g, 'potted_plant_02', { x: doorW * 0.5 + 0.90, y: -0.02, z: hd + 0.50, ry: 0.65 + (bSeed % 5) * 0.3, scale: 1.08 });
+    placeGlbProp(g, 'potted_plant_02', { x: doorW * 0.5 + 0.96, y: -0.02, z: hd + 0.48, ry: 0.65 + (bSeed % 5) * 0.3, scale: 1.04 });
     if (isCommercial) {
       terraGeos.push(...buildAtticAmphoraGeos(-doorW * 0.5 - 0.92, -0.02, hd + 0.46, 0.66, 0.4, 0.0, 0.12));
     }
@@ -6445,11 +6452,11 @@ function buildEnterableShell(spec, mats) {
     ribR.castShadow = false; ribR.userData.castShadow = false;
     g.add(ribL, ribR);
 
-    // Break up large empty cream doorway wall (`02`): warm fired terracotta water jar + pitcher + grounded wicker basket
+    // Break up large empty cream doorway wall (`02`): warm fired terracotta water jar + pitcher + grounded wicker basket (cleanly spaced clear of potted plant!)
     if (!isParallelStair) {
-      placeGlbProp(g, 'ceramic_vase_01',  { x: doorW * 0.5 + 0.86, y: -0.02, z: hd + 0.44, ry:  0.42, scale: 0.76 });
-      placeGlbProp(g, 'ceramic_vase_04',  { x: doorW * 0.5 + 1.18, y: -0.02, z: hd + 0.52, ry: -0.65, scale: 0.56 });
-      placeGlbProp(g, 'wicker_basket_02', { x: doorW * 0.5 + 1.58, y: -0.02, z: hd + 0.46, ry: -0.52, scale: 0.94 });
+      placeGlbProp(g, 'ceramic_vase_01',  { x: doorW * 0.5 + 1.38, y: -0.02, z: hd + 0.40, ry:  0.42, scale: 0.76 });
+      placeGlbProp(g, 'ceramic_vase_04',  { x: doorW * 0.5 + 1.64, y: -0.02, z: hd + 0.52, ry: -0.65, scale: 0.56 });
+      placeGlbProp(g, 'wicker_basket_02', { x: doorW * 0.5 + 1.98, y: -0.02, z: hd + 0.46, ry: -0.52, scale: 0.94 });
     } else {
       placeGlbProp(g, 'ceramic_vase_01',  { x: closedSide * 0.98, y: 0.0, z: hd + 1.14, ry:  0.42, scale: 0.72 });
       placeGlbProp(g, 'wicker_basket_02', { x: closedSide * 1.40, y: 0.0, z: hd + 0.76, ry: -0.52, scale: 0.86 });
@@ -6518,9 +6525,10 @@ function buildEnterableShell(spec, mats) {
   const extShadows = [];
   if (!isParallelStair) {
     extShadows.push(
-      [ doorW * 0.5 + 0.86, -0.015, hd + 0.44, 0.52, 0.52],
-      [ doorW * 0.5 + 1.18, -0.015, hd + 0.52, 0.42, 0.42],
-      [ doorW * 0.5 + 1.58, -0.015, hd + 0.46, 0.76, 0.76],
+      [ doorW * 0.5 + 0.96, -0.015, hd + 0.48, 0.54, 0.54],
+      [ doorW * 0.5 + 1.38, -0.015, hd + 0.40, 0.48, 0.48],
+      [ doorW * 0.5 + 1.64, -0.015, hd + 0.52, 0.42, 0.42],
+      [ doorW * 0.5 + 1.98, -0.015, hd + 0.46, 0.76, 0.76],
       [ doorW * 0.5 + 0.40,  0.004, hd + 0.44, 0.36, 0.36],
     );
     if (isCommercial) {
@@ -6529,7 +6537,6 @@ function buildEnterableShell(spec, mats) {
       extShadows.push(
         [-1.98, -0.015, hd + 0.42, 0.78, 0.74],
         [-hw * 0.58, -0.015, hd + 0.36, 2.05, 0.78],
-        [ doorW * 0.5 + 1.54, -0.015, hd + 0.48, 0.76, 0.76],
       );
     }
   } else {

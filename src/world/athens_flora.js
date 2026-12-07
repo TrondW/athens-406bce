@@ -1751,17 +1751,19 @@ export function buildAtticaFlora() {
     if (x > -235 && x < -140 && z > -50 && z < 8) return false;
     if (x > -465 && x < -428 && z > -466 && z < -440) return false;
     if (x > -432 && x < -376 && z > -518 && z < -326) return false;
-    // Keep Street of the Tripods 8 enterable doorways & West-side staircase corridors 100% clear!
+    // Keep Street of the Tripods 8 enterable doorways & ENTIRE West-side 2.5m staircase frontage (G02) 100% clear!
+    if (x > 210.0 && x < 225.5 && z > -26.0 && z < 35.0) return false;
     if (x > 212 && x < 244 && z > -26 && z < 68) {
       const tDoors = [
         [226.76, 43.30], [230.85, 22.71], [234.07, 1.26], [216.25, 25.29],
         [218.55, 3.82], [236.39, -21.11], [222.13, -19.29], [223.80, 62.61],
-        [218.2, 25.29], [220.5, 3.82], [224.1, -19.29], // West-side tall stair aprons
       ];
       for (let ti = 0; ti < tDoors.length; ti++) {
         if (Math.hypot(x - tDoors[ti][0], z - tDoors[ti][1]) < 3.4) return false;
       }
     }
+    // Keep Kerameikos Dipylon Gate road apron (G12) strictly free of stray paving weeds!
+    if (x > -700 && x < -636 && z > -796 && z < -740 && queryNearestRoad(x, z).clearance < 1.8) return false;
     // Keep immediate foreground lens of Street of the Tripods eye-level view [217, 65] clear of oversized random leaf cards!
     if (Math.hypot(x - 217, z - 65) < 5.4) return false;
     const s = rng.range(sMin, sMax);
@@ -3421,6 +3423,8 @@ export function buildAtticaFlora() {
   ];
   const tripodsRoadPts = [[218, 62], [225, 55], [245, -85]];
   const isClearForStreetEdge = (x, z, minRoadPad = 0.78) => {
+    // Keep ENTIRE West-side Tripods parallel staircase frontage & G02 sightline 100% free of plinth-clipping boulders & stray bushes!
+    if (x > 210.0 && x < 226.0 && z > -26.0 && z < 35.0) return false;
     // Strictly outside Street of the Tripods cobblestone carriageway (halfW = 2.75m)!
     if (distToPolylineWithTangent(x, z, tripodsRoadPts).dist < 2.75 + minRoadPad) return false;
     // Strictly outside East Peripatos stair & Peripatos walkway paving!
@@ -3648,51 +3652,64 @@ export function buildAtticaFlora() {
         }
       }
     }
-    // 4a-bis) Round 51 Hillside Terrace-Base Dry Mediterranean Grass Tufts & Mossy Stones (G03 Melite, G04 Koile, G06 South Slope!)
+    // 4a-bis) Round 51/52 Subtle Low Olive-Gold Dry Mediterranean Clumps & Grounded Mossy Stones (G03 Melite, G04 Koile, G06 South Slope!)
     //         Reuses existing `cardGrassSpots` (6-tri cards) + `streetStone01Spots` (1.2k-tri `stone_01.glb`, 0 extra draw calls!)
-    //         Hug road verges & terrace margins strictly OFF lanes, doorways & stairs (`road.clearance` in [1.35m, 3.4m])!
+    //         Tucked strictly at outer natural earth/stone terrace bases (`road.clearance` in [2.35m, 4.8m]) — ZERO paving pokes, ZERO stiff bright green!
     const terraceContactZones = [
-      { x0: -578, x1: -522, z0: -132, z1: -82, count: 44 }, // G03 Melite steep hillside terraces
-      { x0: -602, x1: -542, z0:   58, z1: 108, count: 48 }, // G04 Koile / Pnyx slope terraces & risers
-      { x0:  116, x1:  162, z0:  178, z1: 224, count: 44 }, // G06 South Slope / Peripatos hillside terraces
+      { x0: -578, x1: -522, z0: -132, z1: -82, count: 24 }, // G03 Melite steep hillside terraces
+      { x0: -602, x1: -542, z0:   58, z1: 108, count: 24 }, // G04 Koile / Pnyx slope terraces & risers
+      { x0:  116, x1:  162, z0:  178, z1: 224, count: 22 }, // G06 South Slope / Peripatos hillside terraces
     ];
     for (const tz of terraceContactZones) {
       let placed = 0;
       let tries = 0;
-      while (placed < tz.count && tries < tz.count * 7) {
+      while (placed < tz.count && tries < tz.count * 9) {
         tries++;
         const tx = rng.range(tz.x0, tz.x1);
         const tzp = rng.range(tz.z0, tz.z1);
-        if (isWater(tx, tzp) || isInsideBuildingCore(tx, tzp, 1.8) || isInsideDionysusPavedCourt(tx, tzp)) continue;
+        if (isWater(tx, tzp) || isInsideBuildingCore(tx, tzp, 2.0) || isInsideDionysusPavedCourt(tx, tzp)) continue;
         const rd = queryNearestRoad(tx, tzp);
-        // Keep cobbled streets & building door/stair zones cleanly clear, hugging outer verge/terrace shoulders!
-        if (rd.clearance < 1.35 || rd.clearance > 4.2) continue;
+        // Strictly off road cobbles, curbstones & stair aprons — tucked cleanly against outer hillside stone/terrace bases!
+        if (rd.clearance < 2.35 || rd.clearance > 4.8) continue;
         const sl = slopeAt(tx, tzp);
-        if (sl > 0.34) continue;
-        const ty = heightAt(tx, tzp);
-        const tuftTint = placed % 2 === 0 ? [0.92, 0.85, 0.56] : [0.80, 0.82, 0.52];
-        const ok = addGroundBotanical(cardGrassSpots, tx, tzp, 0.58, 1.04, -0.04, { maxSlope: 0.34, pad: 1.6, tint: tuftTint });
-        if (!ok) continue;
-        // Pair ~40% of terrace-edge grass tufts with a grounded low mossy Attic limestone edge stone!
+        if (sl > 0.32) continue;
+        const vG = rng.range(0.76, 0.96);
+        const sW = rng.range(0.46, 0.76);
+        const sH = rng.range(0.32, 0.50); // Low, soft late-summer clumps (never tall stiff vertical blades!)
+        const warmStraw = placed % 2 === 0;
+        cardGrassSpots.push({
+          x: tx,
+          y: heightAt(tx, tzp) - 0.08 - sl * 0.45,
+          z: tzp,
+          yaw: rng.range(0, TAU),
+          tiltX: rng.range(-0.10, 0.10),
+          tiltZ: rng.range(-0.10, 0.10),
+          sx: sW,
+          sy: sH,
+          cr: (warmStraw ? 0.84 : 0.74) * vG,
+          cg: (warmStraw ? 0.70 : 0.66) * vG,
+          cb: (warmStraw ? 0.40 : 0.42) * vG,
+        });
+        // Pair ~40% of terrace-edge clumps with a grounded low mossy Attic limestone edge stone!
         if (placed % 5 < 2) {
-          const rs = rng.range(0.28, 0.52);
-          const ox = tx + rng.range(-0.48, 0.48);
-          const oz = tzp + rng.range(-0.48, 0.48);
-          if (queryNearestRoad(ox, oz).clearance >= 1.25 && !isInsideBuildingCore(ox, oz, 1.6)) {
-            const vStone = rng.range(0.84, 1.02);
+          const rs = rng.range(0.24, 0.44);
+          const ox = tx + rng.range(-0.42, 0.42);
+          const oz = tzp + rng.range(-0.42, 0.42);
+          if (queryNearestRoad(ox, oz).clearance >= 2.25 && !isInsideBuildingCore(ox, oz, 1.8)) {
+            const vStone = rng.range(0.84, 1.00);
             streetStone01Spots.push({
               x: ox,
-              y: heightAt(ox, oz) - 0.08 - sl * 0.28,
+              y: heightAt(ox, oz) - 0.10 - sl * 0.28,
               z: oz,
               yaw: rng.range(0, TAU),
               tiltX: rng.range(-0.08, 0.08),
               tiltZ: rng.range(-0.08, 0.08),
               sx: rs * rng.range(1.05, 1.35),
-              sy: rs * rng.range(0.55, 0.78),
+              sy: rs * rng.range(0.48, 0.68),
               sz: rs * rng.range(0.95, 1.25),
               cr: vStone * 0.86,
-              cg: vStone * 0.92,
-              cb: vStone * 0.76, // Subtle olive-mossy limestone contact tone
+              cg: vStone * 0.90,
+              cb: vStone * 0.75,
             });
           }
         }
