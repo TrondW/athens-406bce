@@ -7,6 +7,7 @@ import * as THREE from 'three/webgpu';
 import { heightAt } from '../world/athens_heightfield.js';
 
 const PROTECTED_NAME_RE = /sanctuary|krene|flower-stall|flagstone|parthenon|erechtheion|propylaea|nike|hephaisteion|stoa|theatre|odeion|olympieion|pnyx|dipylon|wall|road|stream|terrain|sea|cliff|aqueduct|rotunda|promachos|athena|lysikrates/i;
+const AMBIENT_FX_RE = /swallow|bird|dove|dust|mote|flora|tree|olive|cypress|pine|plane/i;
 
 export class AthensCityStreamer {
   constructor(engine, { livingPropsGroup = null, cityGroup = null, interiorStreamer = null } = {}) {
@@ -16,10 +17,16 @@ export class AthensCityStreamer {
     this.interiorStreamer = interiorStreamer;
 
     this.chunkSize = 64; // 64m x 64m spatial visibility grid
+    this.streetDetailMeshes = [];
+    this.neighborhoodCells = new Map(); // cellKey -> { full: [], lod: [], minX, maxX, minZ, maxZ, cx, cz, radius }
+    this.enterableShells = [];
+    this.monumentDetailMeshes = [];
     this.nearClutterMeshes = [];
     this.detailMeshes = [];
+    this.citizenBatches = [];
     this.shadowCasters = [];
     this._indexedMeshSet = new WeakSet();
+    this._indexedShellSet = new WeakSet();
     this._reindexedAfterReady = false;
 
     this._lastUpdatePos = new THREE.Vector3(Infinity, Infinity, Infinity);
@@ -30,6 +37,10 @@ export class AthensCityStreamer {
       chunkKey: '0,0',
       activeNearChunks: 9,
       culledFarPropBatches: 0,
+      culledStreetDetails: 0,
+      culledMonumentDetails: 0,
+      culledEnterableShells: 0,
+      lodSwappedCells: 0,
       culledShadowCasters: 0,
       totalPropBatches: 0,
       altitudeAboveGround: 0,
@@ -46,13 +57,24 @@ export class AthensCityStreamer {
 
     // Convert to pure floating-origin-invariant ENU world coordinates by subtracting worldRoot.position!
     const ox = this.engine?.worldRoot?.position?.x || 0;
+    const oy = this.engine?.worldRoot?.position?.y || 0;
     const oz = this.engine?.worldRoot?.position?.z || 0;
 
     if (obj.isInstancedMesh) {
       if (obj.count <= 0) return null;
+      obj.updateWorldMatrix(true, false);
+      if (obj.boundingSphere && Number.isFinite(obj.boundingSphere.radius) && obj.boundingSphere.radius > 0) {
+        center.copy(obj.boundingSphere.center).applyMatrix4(obj.matrixWorld);
+        const s = obj.matrixWorld.getMaxScaleOnAxis() || 1.0;
+        return {
+          cx: center.x - ox,
+          cy: center.y - oy,
+          cz: center.z - oz,
+          radius: obj.boundingSphere.radius * s,
+        };
+      }
       box.makeEmpty();
       const step = Math.max(1, Math.floor(obj.count / 24));
-      obj.updateWorldMatrix(true, false);
       for (let i = 0; i < obj.count; i += step) {
         obj.getMatrixAt(i, matTmp);
         posTmp.setFromMatrixPosition(matTmp).applyMatrix4(obj.matrixWorld);
@@ -61,13 +83,61 @@ export class AthensCityStreamer {
       if (box.isEmpty()) return null;
       box.getCenter(center);
       const radius = box.min.distanceTo(box.max) * 0.5 + bs.radius;
-      return { cx: center.x - ox, cz: center.z - oz, radius };
+      return { cx: center.x - ox, cy: center.y - oy, cz: center.z - oz, radius };
     }
 
     obj.updateWorldMatrix(true, false);
     center.copy(bs.center).applyMatrix4(obj.matrixWorld);
     const s = obj.matrixWorld.getMaxScaleOnAxis() || 1.0;
-    return { cx: center.x - ox, cz: center.z - oz, radius: bs.radius * s };
+    return { cx: center.x - ox, cy: center.y - oy, cz: center.z - oz, radius: bs.radius * s };
+  }
+
+  _inspectAncestors(obj, stopAt) {
+    let cur = obj;
+    let isProtected = false;
+    let isFlora = false;
+    while (cur && cur !== stopAt) {
+      const nm = cur.name || '';
+      if (PROTECTED_NAME_RE.test(nm)) isProtected = true;
+      if (nm.includes('flora')) isFlora = true;
+      cur = cur.parent;
+    }
+    return { isProtected, isFlora };
+  }
+
+  _registerNeighborhoodCellMesh(obj, bounds, cellKey, isLod) {
+    let cell = this.neighborhoodCells.get(cellKey);
+    if (!cell) {
+      cell = {
+        full: [],
+        lod: [],
+        minX: Infinity,
+        maxX: -Infinity,
+        minZ: Infinity,
+        maxZ: -Infinity,
+        cx: bounds.cx,
+        cz: bounds.cz,
+        radius: bounds.radius,
+      };
+      this.neighborhoodCells.set(cellKey, cell);
+    }
+    if (isLod) {
+      cell.lod.push(obj);
+    } else {
+      cell.full.push(obj);
+    }
+    cell.minX = Math.min(cell.minX, bounds.cx - bounds.radius);
+    cell.maxX = Math.max(cell.maxX, bounds.cx + bounds.radius);
+    cell.minZ = Math.min(cell.minZ, bounds.cz - bounds.radius);
+    cell.maxZ = Math.max(cell.maxZ, bounds.cz + bounds.radius);
+    cell.cx = (cell.minX + cell.maxX) * 0.5;
+    cell.cz = (cell.minZ + cell.maxZ) * 0.5;
+    cell.radius = Math.hypot((cell.maxX - cell.minX) * 0.5, (cell.maxZ - cell.minZ) * 0.5);
+  }
+
+  reIndex() {
+    this._indexSceneBatches();
+    this._lastUpdatePos.set(Infinity, Infinity, Infinity);
   }
 
   _indexSceneBatches() {
@@ -77,67 +147,156 @@ export class AthensCityStreamer {
     const posTmp = new THREE.Vector3();
     const worldRoot = this.engine?.worldRoot;
 
-    // 1. Index localized livingPropsGroup clutter batches (existing distance culling, preserved!)
-    if (this.livingPropsGroup) {
-      this.livingPropsGroup.traverse((obj) => {
-        if ((!obj.isMesh && !obj.isInstancedMesh) || this._indexedMeshSet.has(obj)) return;
-        const n = obj.name || '';
-        const bounds = this._computeWorldBounds(obj, box, center, matTmp, posTmp);
-        if (!bounds) return;
+    // Helper to index any mesh/instancedMesh safely without duplicates or conflicting visibility lists
+    const indexMesh = (obj, topGroup, flags) => {
+      if ((!obj.isMesh && !obj.isInstancedMesh) || this._indexedMeshSet.has(obj)) return;
+      const bounds = this._computeWorldBounds(obj, box, center, matTmp, posTmp);
+      if (!bounds) return;
 
-        if (!PROTECTED_NAME_RE.test(n) && obj.isInstancedMesh && bounds.radius < 140) {
-          this.nearClutterMeshes.push({ obj, cx: bounds.cx, cz: bounds.cz, radius: bounds.radius });
+      const n = obj.name || '';
+      const ud = obj.userData || {};
+      const { isProtected, isFlora: hasFloraAncestor } = this._inspectAncestors(obj, worldRoot);
+      const isFlora = flags.isFlora || hasFloraAncestor;
+
+      let visManaged = false;
+
+      // Contract A: Residential 4×4 cell Full ↔ Lod swap (`isNeighborhoodFull` / `isNeighborhoodLod` + `cellKey`)
+      if (ud.cellKey != null && (ud.isNeighborhoodFull || ud.isNeighborhoodLod)) {
+        this._registerNeighborhoodCellMesh(obj, bounds, String(ud.cellKey), Boolean(ud.isNeighborhoodLod));
+        visManaged = true;
+      }
+
+      // Contract B: Explicit `userData.streetDetailMaxDist` (direct or inherited from parent civic/district group)
+      // Takes precedence over `PROTECTED_NAME_RE` across ALL worldRoot children!
+      let explicitMaxDist = (typeof ud.streetDetailMaxDist === 'number' && Number.isFinite(ud.streetDetailMaxDist))
+        ? ud.streetDetailMaxDist
+        : null;
+      if (explicitMaxDist === null) {
+        let cur = obj.parent;
+        while (cur && cur !== worldRoot) {
+          const cud = cur.userData;
+          if (cud && typeof cud.streetDetailMaxDist === 'number' && Number.isFinite(cud.streetDetailMaxDist)) {
+            explicitMaxDist = cud.streetDetailMaxDist;
+            break;
+          }
+          cur = cur.parent;
         }
-        if (obj.castShadow) {
-          this.shadowCasters.push({
-            obj,
-            cx: bounds.cx,
-            cz: bounds.cz,
-            radius: bounds.radius,
-            kind: 'prop',
-          });
-        }
-        this._indexedMeshSet.add(obj);
-      });
-    }
+      }
+      if (!visManaged && explicitMaxDist !== null) {
+        this.streetDetailMeshes.push({
+          obj,
+          cx: bounds.cx,
+          cz: bounds.cz,
+          radius: bounds.radius,
+          maxDist: explicitMaxDist,
+        });
+        visManaged = true;
+      }
 
-    // 2. Index citywide shadow casters & tiny off-site street detail meshes across worldRoot
-    //    (dramatically cuts Agora & V4/V2 shadow-pass triangles from distant citizens & summit clutter with ZERO visual loss!)
-    if (worldRoot) {
-      for (const topGroup of worldRoot.children) {
-        const gName = topGroup.name || '';
-        const isCitizens = gName.includes('living-citizens');
-        const isAcropolisDetail = gName.includes('acropolis-lookdev');
-        const isMonuments = gName.includes('monuments');
-        const isNeighborhoods = gName.includes('neighborhoods');
-        if (!isCitizens && !isAcropolisDetail && !isMonuments && !isNeighborhoods) continue;
-
-        topGroup.traverse((obj) => {
-          if ((!obj.isMesh && !obj.isInstancedMesh) || this._indexedMeshSet.has(obj)) return;
-          const n = obj.name || '';
-          const bounds = this._computeWorldBounds(obj, box, center, matTmp, posTmp);
-          if (!bounds) return;
-
-          // Distance-cull tiny distant street/summit detail props (<12m radius) when walking at street level (>260m away)
-          if (isAcropolisDetail && !PROTECTED_NAME_RE.test(n) && bounds.radius < 12) {
+      // Fallback legacy/general spatial culling for untagged batches (never conflicts with Contract A/B!)
+      if (!visManaged) {
+        if (flags.isLivingProps) {
+          const isAmbientFx = AMBIENT_FX_RE.test(n);
+          if (!isProtected && !isFlora && !isAmbientFx && (
+            (obj.isInstancedMesh && bounds.radius < 140)
+            || (!obj.isInstancedMesh && bounds.radius < 35)
+          )) {
+            this.nearClutterMeshes.push({ obj, cx: bounds.cx, cz: bounds.cz, radius: bounds.radius });
+          }
+        } else if (flags.isAcropolisDetail) {
+          if (!isProtected && !isFlora && bounds.radius < 28) {
             this.detailMeshes.push({ obj, cx: bounds.cx, cz: bounds.cz, radius: bounds.radius });
           }
-
-          // Track shadow casters for CSM-range shadow gating (never hides geometry, only skips useless far shadow-map draws!)
-          if (obj.castShadow) {
-            let kind = 'arch';
-            if (isCitizens) kind = 'citizen';
-            else if (isAcropolisDetail || bounds.radius < 18) kind = 'small';
-            this.shadowCasters.push({
-              obj,
-              cx: bounds.cx,
-              cz: bounds.cz,
-              radius: bounds.radius,
-              kind,
-            });
+        } else if (flags.isCitizens) {
+          // Never touch camera-local dynamic pools (`dyn-hero`, `mid`) or theatre audience managed by crowds.js!
+          if (
+            obj.isInstancedMesh
+            && bounds.radius < 240
+            && !n.startsWith('citizens:dyn-hero-')
+            && !n.startsWith('citizens:mid-')
+            && !n.includes('theatre')
+          ) {
+            this.citizenBatches.push({ obj, cx: bounds.cx, cz: bounds.cz, radius: bounds.radius });
           }
-          this._indexedMeshSet.add(obj);
+        } else if (flags.isMonuments && !isFlora) {
+          // Street-mode ONLY distance culling for low-elevation (cy <= 122m), non-protected, localized (<35m)
+          // monument sub-meshes (NEVER hides Acropolis/skyline landmarks, Rotundas, Aqueducts, or trees!)
+          if (!isProtected && bounds.cy <= 122 && bounds.radius < 35) {
+            this.monumentDetailMeshes.push({ obj, cx: bounds.cx, cz: bounds.cz, radius: bounds.radius });
+          }
+        }
+      }
+
+      // Shadow-caster distance gating (orthogonal to `.visible` — only toggles `.castShadow`!)
+      // Never gate camera-local dynamic citizen pools (`dyn-hero`, `mid`) whose positions move with the camera!
+      const isDynCitizenPool = flags.isCitizens && (n.startsWith('citizens:dyn-hero-') || n.startsWith('citizens:mid-'));
+      if (obj.castShadow && !isDynCitizenPool && (flags.isLivingProps || flags.isCitizens || flags.isAcropolisDetail || flags.isMonuments || flags.isNeighborhoods || isFlora)) {
+        let kind = 'arch';
+        if (flags.isCitizens) kind = 'citizen';
+        else if (flags.isLivingProps) kind = 'prop';
+        else if (flags.isAcropolisDetail || (!isFlora && bounds.radius < 18)) kind = 'small';
+        this.shadowCasters.push({
+          obj,
+          cx: bounds.cx,
+          cz: bounds.cz,
+          radius: bounds.radius,
+          kind,
         });
+      }
+
+      this._indexedMeshSet.add(obj);
+    };
+
+    // 1. Index livingPropsGroup first (preserved!)
+    if (this.livingPropsGroup) {
+      const lpFlags = { isLivingProps: true, isCitizens: false, isAcropolisDetail: false, isMonuments: false, isNeighborhoods: false, isFlora: false };
+      this.livingPropsGroup.traverse((obj) => indexMesh(obj, this.livingPropsGroup, lpFlags));
+    }
+
+    // 2. Traverse ALL worldRoot children so shared userData contracts (`streetDetailMaxDist`,
+    //    `isNeighborhoodFull`/`isNeighborhoodLod`) & shadow gating cover 100% of districts & flora!
+    if (worldRoot) {
+      const ox = worldRoot.position?.x || 0;
+      const oz = worldRoot.position?.z || 0;
+      for (const topGroup of worldRoot.children) {
+        if (topGroup === this.livingPropsGroup) continue;
+        const gName = topGroup.name || '';
+
+        // Index exterior enterable building shells (`enterable-shell-*` / `enterable-shell:*` / `isEnterableShell`)
+        // so distant districts (e.g. Agora/Melite >360m away) skip traversing 500+ Tripods shell meshes in street mode!
+        if (gName.includes('enterable')) {
+          for (const child of topGroup.children) {
+            if (this._indexedShellSet.has(child)) continue;
+            const cn = child.name || '';
+            const isShell = Boolean(child.userData?.isEnterableShell)
+              || cn.startsWith('enterable-shell-')
+              || cn.startsWith('enterable-shell:');
+            if (!isShell) continue;
+            child.updateWorldMatrix(true, true);
+            box.setFromObject(child);
+            if (box.isEmpty()) continue;
+            box.getCenter(center);
+            const radius = Math.hypot((box.max.x - box.min.x) * 0.5, (box.max.z - box.min.z) * 0.5);
+            this.enterableShells.push({
+              group: child,
+              cx: center.x - ox,
+              cz: center.z - oz,
+              radius,
+            });
+            this._indexedShellSet.add(child);
+          }
+          continue;
+        }
+
+        const flags = {
+          isLivingProps: gName.includes('living-props'),
+          isCitizens: gName.includes('living-citizens'),
+          isAcropolisDetail: gName.includes('acropolis-lookdev'),
+          isMonuments: gName.includes('monuments'),
+          isNeighborhoods: gName.includes('neighborhoods'),
+          isFlora: gName.includes('flora'),
+        };
+        topGroup.traverse((obj) => indexMesh(obj, topGroup, flags));
       }
     }
 
@@ -150,37 +309,90 @@ export class AthensCityStreamer {
       this.interiorStreamer.update(worldPos, velocity, lookDir, timeSec, dt);
     }
 
-    // Re-index once after async GLB scans (citizens, props, acropolis detail) finish mounting!
+    // Re-index once after async GLB scans (citizens, props, acropolis detail, flora) finish mounting!
     if (!this._reindexedAfterReady && typeof window !== 'undefined' && window.__READY) {
       this._reindexedAfterReady = true;
-      this._indexSceneBatches();
-      this._lastUpdatePos.set(Infinity, Infinity, Infinity);
+      this.reIndex();
     }
 
     // 2. Compute current 64m spatial chunk + altitude above terrain
     const gx = Math.floor(worldPos.x / this.chunkSize);
     const gz = Math.floor(worldPos.z / this.chunkSize);
     const alt = Math.max(0, worldPos.y - heightAt(worldPos.x, worldPos.z));
-    const isHighLookout = alt > 18 || worldPos.y > 142;
+    // Never force `lookout` while actively walking on foot (e.g., Acropolis summit y≈149m, alt=1.68m!)
+    // so street-mode HLOD swaps, streetDetailMaxDist, enterable shell culling & shadow limits stay active!
+    // Orbit/Lookout bookmarks (`walker.active === false`, incl. `16` V2) stay 100% `lookout` (`Full` detail).
+    const isWalkActive = typeof window !== 'undefined' && Boolean(window.__WALKER?.active);
+    const isHighLookout = !isWalkActive && (alt > 18 || worldPos.y > 142);
     const mode = isHighLookout ? 'lookout' : 'street';
 
     this.stats.chunkKey = `${gx},${gz}`;
     this.stats.altitudeAboveGround = alt;
     this.stats.tierMode = mode;
 
-    // 3. Re-evaluate spatial clutter visibility & shadow-caster range whenever moving >= 6m or switching mode
-    if (worldPos.distanceToSquared(this._lastUpdatePos) < 36 && mode === this._lastMode) {
+    // 3. Re-evaluate spatial clutter visibility, HLOD swaps & shadow-caster range whenever moving >= 6m or switching mode
+    const moveDistSq = worldPos.distanceToSquared(this._lastUpdatePos);
+    const modeChanged = mode !== this._lastMode;
+    if (moveDistSq < 36 && !modeChanged) {
       return;
     }
+    const isTeleport = moveDistSq > 484.0; // > 22m jump (bookmarks, fast-travel, initial ready reindex)
     this._lastUpdatePos.copy(worldPos);
     this._lastMode = mode;
 
     // Compare purely in ENU world coordinates (100% invariant to floating-origin rebasing!)
     const camWx = worldPos.x;
     const camWz = worldPos.z;
+    const isStreet = mode === 'street';
 
-    // 3a. Localized livingProps clutter visibility culling
-    const cullDist = mode === 'street' ? 185 : 460;
+    // 3a. Shared Contract: explicit `userData.streetDetailMaxDist` (always visible in lookout; distance-culled in street)
+    let culledDetails = 0;
+    for (let i = 0; i < this.streetDetailMeshes.length; i++) {
+      const item = this.streetDetailMeshes[i];
+      const visible = !isStreet || ((Math.hypot(camWx - item.cx, camWz - item.cz) - item.radius) <= item.maxDist);
+      item.obj.visible = visible;
+      if (!visible) culledDetails++;
+    }
+    this.stats.culledStreetDetails = culledDetails;
+
+    // 3b. Shared Contract: Residential 4×4 cell Full ↔ Lod swap at 130m nearest-edge (~384m from cell center)
+    //     in street mode (`Full=true, Lod=false` in lookout)
+    let swappedCells = 0;
+    for (const cell of this.neighborhoodCells.values()) {
+      const canSwap = cell.lod.length > 0;
+      const useFull = !isStreet || !canSwap || ((Math.hypot(camWx - cell.cx, camWz - cell.cz) - cell.radius) <= 130);
+      for (let i = 0; i < cell.full.length; i++) {
+        cell.full[i].visible = useFull;
+      }
+      for (let i = 0; i < cell.lod.length; i++) {
+        cell.lod[i].visible = !useFull;
+      }
+      if (!useFull) swappedCells++;
+    }
+    this.stats.lodSwappedCells = swappedCells;
+
+    // 3b2. Distant enterable exterior shells (>360m away in street mode; 100% visible on Tripods & in lookout mode!)
+    let culledShells = 0;
+    for (let i = 0; i < this.enterableShells.length; i++) {
+      const sh = this.enterableShells[i];
+      const visible = !isStreet || ((Math.hypot(camWx - sh.cx, camWz - sh.cz) - sh.radius) <= 360);
+      sh.group.visible = visible;
+      if (!visible) culledShells++;
+    }
+    this.stats.culledEnterableShells = culledShells;
+
+    // 3c. Low-elevation localized monument sub-meshes (>240m in street mode; 100% visible in lookout!)
+    let culledMon = 0;
+    for (let i = 0; i < this.monumentDetailMeshes.length; i++) {
+      const item = this.monumentDetailMeshes[i];
+      const visible = !isStreet || ((Math.hypot(camWx - item.cx, camWz - item.cz) - item.radius) <= 240);
+      item.obj.visible = visible;
+      if (!visible) culledMon++;
+    }
+    this.stats.culledMonumentDetails = culledMon;
+
+    // 3d. Localized livingProps clutter visibility culling (untagged props)
+    const cullDist = isStreet ? 140 : 460;
     let culled = 0;
     for (let i = 0; i < this.nearClutterMeshes.length; i++) {
       const item = this.nearClutterMeshes[i];
@@ -191,22 +403,29 @@ export class AthensCityStreamer {
     }
     this.stats.culledFarPropBatches = culled;
 
-    // 3b. Tiny distant summit/precinct detail props (>260m away in street mode)
-    const detDist = mode === 'street' ? 260 : 900;
+    // 3e. Localized summit/precinct detail props (>260m away in street mode)
+    const detDist = isStreet ? 260 : 900;
     for (let i = 0; i < this.detailMeshes.length; i++) {
       const item = this.detailMeshes[i];
       const dist = Math.hypot(camWx - item.cx, camWz - item.cz) - item.radius;
       item.obj.visible = dist <= detDist;
     }
 
-    // 3c. CSM-matched shadow-caster distance gating (eliminates 50–70% wasted distant shadow-map triangles
-    //     in Agora_Street, V4_Agora & V2_Parthenon with ZERO visible shadow loss!)
-    const isStreet = mode === 'street';
+    // 3f. Untagged off-district citizen batches (>175m away in street mode; 100% visible in lookout mode!)
+    const citVisDist = isStreet ? 175 : 2400;
+    for (let i = 0; i < this.citizenBatches.length; i++) {
+      const item = this.citizenBatches[i];
+      const dist = Math.hypot(camWx - item.cx, camWz - item.cz) - item.radius;
+      item.obj.visible = dist <= citVisDist;
+    }
+
+    // 3g. CSM-matched shadow-caster distance gating (eliminates wasted distant shadow-map triangles
+    //     while walking narrow streets with ZERO visible shadow loss; lookout ranges stay full!)
     const isAerial = worldPos.y > 240;
-    const maxCitShadow = isAerial ? 0 : (isStreet ? 105 : 155);
-    const maxSmallShadow = isAerial ? 0 : (isStreet ? 140 : 230);
-    const maxPropShadow = isAerial ? 0 : (isStreet ? 135 : 220);
-    const maxArchShadow = isStreet ? 395 : 700;
+    const maxCitShadow = isAerial ? 0 : (isStreet ? 65 : 155);
+    const maxSmallShadow = isAerial ? 0 : (isStreet ? 95 : 230);
+    const maxPropShadow = isAerial ? 0 : (isStreet ? 85 : 220);
+    const maxArchShadow = isStreet ? 280 : 700;
 
     let culledShadows = 0;
     let shadowChanged = false;
@@ -225,7 +444,13 @@ export class AthensCityStreamer {
     }
     this.stats.culledShadowCasters = culledShadows;
     if (shadowChanged && this.engine) {
-      this.engine._shadowsDirty = true;
+      if (modeChanged || isTeleport || typeof this.engine.markCascadeStale !== 'function') {
+        this.engine._shadowsDirty = true;
+      } else {
+        // Zero-spike staggered mid/far refresh during normal 6m walking strides!
+        this.engine.markCascadeStale(1);
+        this.engine.markCascadeStale(2);
+      }
     }
   }
 }

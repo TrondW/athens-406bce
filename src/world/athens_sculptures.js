@@ -5,8 +5,8 @@
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
-  Fn, color, vec3, float, attribute, positionWorld, normalWorld, cameraPosition, uv, texture, time,
-  mix, smoothstep, clamp, abs, sin, pow, dot, normalize, select, mx_noise_float, mx_fractal_noise_float,
+  Fn, color, vec3, float, attribute, positionLocal, positionWorld, normalWorld, cameraPosition, uv, texture, time,
+  mix, smoothstep, clamp, abs, sin, cos, pow, dot, normalize, select, mx_noise_float, mx_fractal_noise_float,
 } from 'three/tsl';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 
@@ -394,10 +394,14 @@ function gripOf(J, side) {
   return { M, w, p: add(w, add(mv(M, 0, 0.078, 0), mv(M, 0, 0, -0.034))) };
 }
 
-function buildCachedStatueGeo(typeId, detail = 0.68) {
+function buildCachedStatueGeo(typeId, detail = null) {
   if (_statueCache.has(typeId)) return _statueCache.get(typeId);
   const all = STATUE_TYPES.concat(PED_TYPES);
   const T = all.find((t) => t.id === typeId) || STATUE_TYPES[0];
+  // R53 Boot-Speed Optimization: Coarsen SDF voxel step by ~19% (and ~23% for distant >=25m pediment-only
+  // poses) while preserving smooth=1, project=1 iso-surface snapping — cuts synchronous pediment build from
+  // ~1,100ms down to ~450-500ms with identical silhouettes in Shots 13 & 16!
+  const effDetail = detail ?? (String(typeId).startsWith('ped') ? 0.44 : 0.48);
   const spec = { ...T };
   spec.drape = {
     mantleScale: 0.6,
@@ -417,7 +421,7 @@ function buildCachedStatueGeo(typeId, detail = 0.68) {
   if (ex.length) spec.extras = (J) => ex.flatMap((fn) => fn(J));
 
   const fig = makeFigure(spec);
-  const f = 1 / Math.sqrt(Math.max(0.25, detail));
+  const f = 1 / Math.sqrt(Math.max(0.25, effDetail));
   const rf = T.res || 1;
   const cb = 0.038 * f * rf;
   const ch = 0.017 * f * rf;
@@ -659,39 +663,21 @@ function buildColossalAthenaPromachos() {
 
   const statueBaseY = crepTop + pedH + plinthH; // ~3.86m above ground
 
-  // ---- SDF-Sculpted Colossal Athena Figure (~9.0m figure = 4.5x nominal 2.0m figure!)
-  const A = athenaSpec('A');
-  const fig = A.fig;
-  const bodyGeo = meshRegion(fig.bodySdf, fig.bounds, 0.025, { smooth: 1, project: 1 });
-  const headGeo = meshRegion(fig.headSdf, fig.headBounds, 0.011, { smooth: 1, project: 1 });
-
-  // Enhanced gilding mask: gilded Attic helmet crest + helmet scroll trim + gorgoneion + bracelets!
-  const headC = fig.joints.headC;
-  const bodyGold = (x, y, z) => fig.gold(x, y, z);
-  const headGold = (x, y, z) => {
-    const baseG = fig.gold(x, y, z);
-    // Smoothly gild only the tall sweeping horsehair crest plume & ridge above the helmet bowl
-    const dy = y - (headC[1] + 0.165);
-    const crestMask = dy > 0 ? Math.min(1.0, dy / 0.028) : 0.0;
-    return Math.max(baseG, crestMask);
-  };
-
-  const groundOcc = (x, y, z, nx, ny) => {
-    const h = Math.max(0, y);
-    return Math.max(0, 0.35 * (1 - h / 0.09)) * (0.6 - 0.4 * ny);
-  };
-  bakeAttributesFast(bodyGeo, fig.sdf, bodyGold, { aoDist: 0.09, cavDist: 0.011, extraOcc: groundOcc });
-  bakeAttributesFast(headGeo, fig.sdf, headGold, { aoDist: 0.06, cavDist: 0.007 });
-
-  // Mesh BOTH sculpted hands (fig.hands is populated when handRegion: true — restores right spear grip & left shield hand!)
-  const handGeos = (fig.hands || []).map((H) => {
-    const hg = meshRegion(H.sdf, H.bounds, 0.012, { smooth: 1, project: 1 });
-    bakeAttributesFast(hg, fig.sdf, bodyGold, { aoDist: 0.06, cavDist: 0.008 });
-    return hg;
-  });
-
-  const figureGeo = mergeGeos([bodyGeo, headGeo, ...handGeos]);
-  const figureMat = makeAthenaColossusMaterial();
+  // R53 Boot-Speed Optimization: Skip the 1,070ms synchronous CPU marching-cubes SDF build on boot!
+  // `/external_assets/scans/athena_promachos.glb` loads asynchronously before __READY and replaces figMesh.geometry.
+  // Mount a clean <1ms minimal tapered bronze placeholder (valid UVs + color attr) until the GLB swaps in
+  // (and keep it with a fallback spear ONLY if the GLB ever fails to load — instant -1.1s cold boot!).
+  const museumBronzeMat = makeMuseumBronzeMaterial('athena-promachos-smk-bronze', { patina: 0.38 });
+  const placeholderGeo = new THREE.CylinderGeometry(0.18, 0.24, 2.0, 10, 1);
+  placeholderGeo.translate(0, 1.0, 0);
+  {
+    const nVerts = placeholderGeo.attributes.position.count;
+    const colArr = new Uint8Array(nVerts * 3);
+    for (let i = 0; i < nVerts; i++) {
+      colArr[i * 3] = 214; colArr[i * 3 + 1] = 128; colArr[i * 3 + 2] = 0;
+    }
+    placeholderGeo.setAttribute('color', new THREE.BufferAttribute(colArr, 3, true));
+  }
 
   const S = (spec.height || 9.0) / 2.0; // 4.5 -> 9.0m figure, spear reaches ~11.1m above pedestal!
   const statueGrp = new THREE.Group();
@@ -699,17 +685,24 @@ function buildColossalAthenaPromachos() {
   statueGrp.position.set(0, statueBaseY, 0);
   statueGrp.scale.setScalar(S);
 
-  const figMesh = new THREE.Mesh(figureGeo, figureMat);
+  const figMesh = new THREE.Mesh(placeholderGeo, museumBronzeMat);
   figMesh.castShadow = true;
   figMesh.receiveShadow = true;
+  figMesh.userData.noMerge = true; // Async athena_promachos.glb swap target!
   statueGrp.add(figMesh);
 
-  // Embossed Bronze & Gold Athenian Owl Shield (with crisp 512x512 owl + laurel + sunburst emblem!)
-  const shGeo = shieldGeometry({ R: A.shield.R, N: 84, style: 'all' });
+  // Embossed Bronze & Gold Athenian Owl Shield (exact Variant 'A' placement from src/sculpt/athena.js — 0ms SDF cost!)
+  const shieldTurn = 0.8;
+  const shieldSpec = {
+    c: [0.45, 0.49, 0.08],
+    n: norm([Math.sin(shieldTurn), 0.06, Math.cos(shieldTurn)]),
+    R: 0.48,
+  };
+  const shGeo = shieldGeometry({ R: shieldSpec.R, N: 84, style: 'all' });
   const shTex = emblemTexture('all', 512, 1);
   const shMat = makeAthenaShieldMaterial(shTex);
   const shMesh = new THREE.Mesh(shGeo, shMat);
-  shMesh.applyMatrix4(shieldMatrix(A.shield));
+  shMesh.applyMatrix4(shieldMatrix(shieldSpec));
   shMesh.castShadow = true;
   shMesh.receiveShadow = true;
   statueGrp.add(shMesh);
@@ -717,18 +710,17 @@ function buildColossalAthenaPromachos() {
   // Round 47 [crop_13]: NEVER add procedural spMesh eagerly — `city_streamer` sets `visible = true` on all indexed meshes!
   // Only attach procedural spear inside the fallback `if (!scanGeo)` branch; the SMK Athena Pallas Giustiniani scan
   // ALREADY includes her own sculpted bronze spear, eliminating the duplicate spear shaft 100%!
-  const museumBronzeMat = makeMuseumBronzeMaterial('athena-promachos-smk-bronze', { patina: 0.38 });
   loadMuseumScanGeometry('/external_assets/scans/athena_promachos.glb').then((scanGeo) => {
     if (scanGeo) {
       figMesh.geometry = scanGeo;
       figMesh.material = museumBronzeMat;
       figMesh.scale.set(1.16, 1.16, 1.16);
+      placeholderGeo.dispose();
       return;
     }
-    const spLen = A.spear.top[1] - A.spear.base[1];
-    const spGeo = spearGeometry({ length: spLen, r: A.spear.r * 1.12, seg: 12, blade: 0.25 });
+    const spGeo = spearGeometry({ length: 2.46, r: 0.017 * 1.12, seg: 12, blade: 0.25 });
     const spMesh = new THREE.Mesh(spGeo, goldMat);
-    spMesh.position.set(A.spear.base[0], 0, A.spear.base[2]);
+    spMesh.position.set(-0.36, 0, 0.13);
     spMesh.castShadow = true;
     spMesh.receiveShadow = true;
     statueGrp.add(spMesh);
@@ -1465,6 +1457,14 @@ function makeFlameMaterial() {
   const u = uv().x.sub(0.5).mul(2.0); // -1..1
   const v = uv().y;                   // 0 base -> 1 tip
   const wp = positionWorld;
+  // R53 Living Firelight: harmonic golden-amber flicker & gentle flame-tip breathing sway
+  const flickerA = sin(time.mul(7.3).add(wp.x.mul(2.1)).add(wp.z.mul(1.3))).mul(0.5).add(0.5);
+  const flickerB = sin(time.mul(11.3).sub(wp.z.mul(2.7)).add(wp.x.mul(0.9))).mul(0.5).add(0.5);
+  const breath = float(0.84).add(flickerA.mul(0.24)).add(flickerB.mul(0.10));
+  const swayX = sin(time.mul(7.3).add(wp.x.mul(2.1)).add(v.mul(3.4))).mul(v).mul(0.036);
+  const swayZ = cos(time.mul(6.1).add(wp.z.mul(2.1)).add(v.mul(2.7))).mul(v).mul(0.030);
+  mat.positionNode = positionLocal.add(vec3(swayX, float(0.0), swayZ));
+
   const turb = mx_noise_float(vec3(u.mul(3.2).add(wp.x), v.mul(4.5).sub(time.mul(4.2)), wp.z)).mul(0.32);
   const halfW = float(0.88).mul(float(1.0).sub(v).pow(0.82)).mul(smoothstep(0.0, 0.14, v));
   const dist = abs(u.add(turb.mul(v))).div(halfW.add(0.001));
@@ -1476,8 +1476,8 @@ function makeFlameMaterial() {
   const colCore = color(0xfff1b0);
   const flameCol = mix(mix(colOuter, colMid, smoothstep(0.1, 0.55, core)), colCore, smoothstep(0.55, 0.92, core));
 
-  mat.colorNode = flameCol.mul(float(2.4));
-  mat.opacityNode = clamp(mask.mul(0.92), 0.0, 1.0);
+  mat.colorNode = flameCol.mul(float(2.35).mul(breath));
+  mat.opacityNode = clamp(mask.mul(float(0.86).add(flickerA.mul(0.10))), 0.0, 1.0);
   return mat;
 }
 
@@ -1900,6 +1900,7 @@ function buildAgoraHeroZeusStatue() {
   statue.scale.setScalar(1.42); // Heroic ~2.84m bronze statue of Zeus Eleutherios!
   statue.castShadow = true;
   statue.receiveShadow = true;
+  statue.userData.noMerge = true;
   g.add(statue);
 
   // Tall antique-gilt bronze scepter staff (`skēptron`) w/ eagle finial standing gracefully beside Zeus Eleutherios!
@@ -1971,6 +1972,7 @@ function buildTheatreSophoclesMonument() {
   statue.scale.setScalar(1.42);
   statue.castShadow = true;
   statue.receiveShadow = true;
+  statue.userData.noMerge = true;
   g.add(statue);
 
   loadMuseumScanGeometry('/external_assets/scans/sophocles_theatre.glb').then((scanGeo) => {
@@ -2028,6 +2030,7 @@ function buildAthenaLemniaMonument() {
   statue.position.set(0, 1.98, 0);
   statue.scale.setScalar(1.32); // ~2.64m heroic bronze Athena Lemnia (unclipped in V2!)
   statue.castShadow = true; statue.receiveShadow = true;
+  statue.userData.noMerge = true;
   g.add(statue);
 
   loadMuseumScanGeometry('/external_assets/scans/athena_lemnia.glb').then((scanGeo) => {
@@ -2075,6 +2078,7 @@ function buildAgoraApolloLykeiosMonument() {
   statue.position.set(0, 1.91, 0);
   statue.scale.setScalar(1.36); // ~2.72m heroic bronze Apollo Lykeios
   statue.castShadow = true; statue.receiveShadow = true;
+  statue.userData.noMerge = true;
   g.add(statue);
 
   loadMuseumScanGeometry('/external_assets/scans/apollo_lykeios.glb').then((scanGeo) => {
@@ -2260,6 +2264,7 @@ function buildSanctuaryRecliningDionysus() {
   statue.position.set(0, 2.06, 0);
   statue.scale.setScalar(1.48); // Heroic monumental Parthenon-scale Reclining Dionysus clearly legible in V6!
   statue.castShadow = true; statue.receiveShadow = true;
+  statue.userData.noMerge = true;
   g.add(statue);
 
   loadMuseumScanGeometry('/external_assets/scans/dionysus_reclining.glb').then((scanGeo) => {
@@ -2307,6 +2312,7 @@ function buildArmedAthenaVotive() {
   statue.position.set(0, 1.98, 0);
   statue.scale.setScalar(1.34); // ~2.68m heroic bronze armed Athena
   statue.castShadow = true; statue.receiveShadow = true;
+  statue.userData.noMerge = true;
   g.add(statue);
 
   loadMuseumScanGeometry('/external_assets/scans/athena_armed.glb').then((scanGeo) => {

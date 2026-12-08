@@ -10,6 +10,7 @@
 //   - Calls buildAcropolisSculptures(), Athenian Owl Banners & carved marble balustrades
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   texture as tslTexture, color as tslColor, vec3, float, mix, clamp, dot,
   positionWorld, normalWorld, smoothstep, mx_fractal_noise_float, mx_noise_float,
@@ -1635,6 +1636,220 @@ function buildAcropolisCliffSeamScreeAndTerraces() {
   return g;
 }
 
+/**
+ * Round 55: Static Acropolis Look-Dev & Sculpture Mesh Consolidation (`678 -> ~55` meshes!).
+ * Merges static non-animated plain `THREE.Mesh`es across `acropolis-lookdev-detail` grouped into
+ * 3 spatial zones (`acropolis`, `agora`, `outer`) by `(material, castShadow, receiveShadow, walkable, hasColor)`
+ * while strictly keeping InstancedMeshes, async GLB targets (`userData.noMerge`), animated flame/water/smoke
+ * meshes, and `acropolis-paving-terraces` walkable paving 100% intact.
+ */
+function mergeStaticAcropolisDetailMeshes(root) {
+  const t0 = performance.now();
+  root.updateMatrixWorld(true);
+
+  const SKIP_RE = /(flame|ember|water|smoke|stream|jet|splash|pool|glb|placeholder|caryatid)/i;
+  const countPlain = (obj) => {
+    let n = 0;
+    obj.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) n++; });
+    return n;
+  };
+  const beforeCount = countPlain(root);
+
+  const hasAncestorNamed = (obj, target) => {
+    let cur = obj;
+    while (cur) {
+      if (cur.name === target) return true;
+      cur = cur.parent;
+    }
+    return false;
+  };
+
+  const zones = {
+    acropolis: { id: 'acropolis', name: 'acropolis-lookdev:merged-acropolis', anchor: new THREE.Vector3(-60, 148, -25), parentGrp: null, buckets: new Map() },
+    paving:    { id: 'paving',    name: 'acropolis-lookdev:merged-paving',    anchor: new THREE.Vector3(-75, 148, -25), parentGrp: root.children.find((c) => c.name === 'acropolis-paving-terraces') || null, buckets: new Map() },
+    agora:     { id: 'agora',     name: 'acropolis-lookdev:merged-agora',     anchor: new THREE.Vector3(-360, 58, -460), parentGrp: null, buckets: new Map() },
+    outer:     { id: 'outer',     name: 'acropolis-lookdev:merged-outer',     anchor: new THREE.Vector3(0, 75, 0), parentGrp: null, buckets: new Map() },
+  };
+  const zoneInvs = {};
+  for (const z of Object.values(zones)) {
+    zoneInvs[z.id] = new THREE.Matrix4().makeTranslation(-z.anchor.x, -z.anchor.y, -z.anchor.z);
+  }
+
+  const materialMergeKey = (mat) => {
+    if (
+      mat.isMeshStandardNodeMaterial &&
+      !mat.colorNode && !mat.map && !mat.normalMap && !mat.roughnessMap && !mat.metalnessMap &&
+      !mat.normalNode && !mat.emissiveNode && !mat.roughnessNode && !mat.metalnessNode &&
+      !mat.opacityNode && !mat.positionNode && !mat.vertexColors && !mat.alphaTest
+    ) {
+      return `pbr:${mat.color?.getHex?.() ?? 0}:${Math.round((mat.roughness ?? 0.5) * 20)}:${Math.round((mat.metalness ?? 0) * 20)}:${mat.side ?? 0}:${mat.emissive?.getHex?.() ?? 0}:${Math.round((mat.emissiveIntensity ?? 1) * 10)}`;
+    }
+    return mat.uuid;
+  };
+
+  const tmpPos = new THREE.Vector3();
+  const relMat = new THREE.Matrix4();
+  const flipTriAttr = (attr) => {
+    const arr = attr.array;
+    const sz = attr.itemSize;
+    const stride = sz * 3;
+    for (let i = 0; i < arr.length; i += stride) {
+      for (let k = 0; k < sz; k++) {
+        const i1 = i + sz + k;
+        const i2 = i + sz * 2 + k;
+        const tmp = arr[i1];
+        arr[i1] = arr[i2];
+        arr[i2] = tmp;
+      }
+    }
+  };
+
+  root.traverse((m) => {
+    if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh) return;
+    if (!m.geometry || !m.geometry.attributes?.position || !m.material || Array.isArray(m.material)) return;
+    if (m.userData?.noMerge || m.visible === false) return;
+    if (m.material.transparent === true) return;
+    const mName = m.name || '';
+    const matName = m.material.name || '';
+    if (SKIP_RE.test(mName) || SKIP_RE.test(matName)) return;
+
+    const inPaving = hasAncestorNamed(m, 'acropolis-paving-terraces');
+    let zone;
+    if (inPaving) {
+      zone = zones.paving;
+    } else {
+      tmpPos.setFromMatrixPosition(m.matrixWorld);
+      if (tmpPos.x >= -240 && tmpPos.x <= 150 && tmpPos.z >= -120 && tmpPos.z <= 90) {
+        zone = zones.acropolis;
+      } else if (tmpPos.x <= -220 && tmpPos.x >= -460 && tmpPos.z <= -280 && tmpPos.z >= -580) {
+        zone = zones.agora;
+      } else {
+        zone = zones.outer;
+      }
+    }
+
+    const isWalkable = Boolean(inPaving || m.userData?.walkable === true || mName.startsWith('monument:approach-stairs-'));
+    const needsCol = Boolean(m.material.vertexColors || /sculpt|smk|caryatid|promachos|shield/i.test(matName));
+    const hasCol = needsCol && Boolean(m.geometry.attributes.color);
+    const castS = Boolean(m.castShadow);
+    const recvS = Boolean(m.receiveShadow);
+    const key = `${materialMergeKey(m.material)}|${castS ? 1 : 0}|${recvS ? 1 : 0}|${isWalkable ? 1 : 0}|${hasCol ? 1 : 0}`;
+    let b = zone.buckets.get(key);
+    if (!b) {
+      b = { mat: m.material, castShadow: castS, receiveShadow: recvS, isWalkable, hasCol, items: [] };
+      zone.buckets.set(key, b);
+    }
+    b.items.push(m);
+  });
+
+  for (const zone of Object.values(zones)) {
+    const zGrp = new THREE.Group();
+    zGrp.name = zone.name;
+    zGrp.position.copy(zone.anchor);
+    const invAnchor = zoneInvs[zone.id];
+    let bIdx = 0;
+
+    for (const b of zone.buckets.values()) {
+      if (b.items.length < 2) continue;
+      const geos = [];
+      let failed = false;
+
+      for (const m of b.items) {
+        relMat.multiplyMatrices(invAnchor, m.matrixWorld);
+        const det = relMat.determinant();
+        if (!Number.isFinite(det) || Math.abs(det) < 1e-10) { failed = true; break; }
+        const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+        if (!g.attributes.position) { g.dispose(); failed = true; break; }
+        g.applyMatrix4(relMat);
+        if (det < 0) {
+          flipTriAttr(g.attributes.position);
+          if (g.attributes.uv) flipTriAttr(g.attributes.uv);
+          if (g.attributes.color) flipTriAttr(g.attributes.color);
+          g.computeVertexNormals();
+        } else if (!g.attributes.normal) {
+          g.computeVertexNormals();
+        }
+        const nVerts = g.attributes.position.count;
+        if (!g.attributes.uv) {
+          const p = g.attributes.position;
+          const uvArr = new Float32Array(nVerts * 2);
+          for (let i = 0; i < nVerts; i++) {
+            uvArr[i * 2]     = (p.getX(i) + p.getZ(i)) * 0.5;
+            uvArr[i * 2 + 1] = p.getY(i) * 0.5;
+          }
+          g.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+        } else if (g.attributes.uv.array.constructor !== Float32Array) {
+          const src = g.attributes.uv;
+          const uvArr = new Float32Array(nVerts * 2);
+          for (let i = 0; i < nVerts; i++) {
+            uvArr[i * 2] = src.getX(i);
+            uvArr[i * 2 + 1] = src.getY(i);
+          }
+          g.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+        }
+        if (b.hasCol) {
+          const srcC = g.attributes.color;
+          const cArr = new Float32Array(nVerts * 3);
+          if (srcC) {
+            for (let i = 0; i < nVerts; i++) {
+              cArr[i * 3]     = srcC.getX(i);
+              cArr[i * 3 + 1] = srcC.getY(i);
+              cArr[i * 3 + 2] = srcC.getZ(i);
+            }
+          } else {
+            cArr.fill(1.0);
+          }
+          g.setAttribute('color', new THREE.BufferAttribute(cArr, 3));
+        }
+        for (const attrKey of Object.keys(g.attributes)) {
+          if (attrKey !== 'position' && attrKey !== 'normal' && attrKey !== 'uv' && !(b.hasCol && attrKey === 'color')) {
+            g.deleteAttribute(attrKey);
+          }
+        }
+        geos.push(g);
+      }
+
+      if (failed || geos.length < 2) {
+        for (const g of geos) g.dispose();
+        continue;
+      }
+
+      const merged = mergeGeometries(geos, false);
+      for (const g of geos) g.dispose();
+      if (!merged) continue;
+
+      merged.computeBoundingBox();
+      merged.computeBoundingSphere();
+      const mergedMesh = new THREE.Mesh(merged, b.mat);
+      mergedMesh.castShadow = b.castShadow;
+      if (!b.castShadow) mergedMesh.userData.castShadow = false;
+      mergedMesh.receiveShadow = b.receiveShadow;
+      mergedMesh.frustumCulled = true;
+      if (b.isWalkable) {
+        mergedMesh.userData.walkable = true;
+        mergedMesh.name = zone.id === 'paving'
+          ? `monument:approach-stairs-acropolis-paving-m${bIdx++}`
+          : `${zone.name}:m${bIdx++}`;
+      } else {
+        mergedMesh.name = `${zone.name}:m${bIdx++}`;
+      }
+
+      for (const m of b.items) {
+        if (m.parent) m.parent.remove(m);
+      }
+      zGrp.add(mergedMesh);
+    }
+
+    if (zGrp.children.length > 0) {
+      if (zone.parentGrp) zone.parentGrp.add(zGrp);
+      else root.add(zGrp);
+    }
+  }
+
+  const afterCount = countPlain(root);
+  console.log(`[acropolis-lookdev] mergeStaticAcropolisDetailMeshes: ${beforeCount} -> ${afterCount} plain meshes (-${beforeCount - afterCount} draw calls) in ${Math.round(performance.now() - t0)} ms`);
+}
+
 // ---------------------------------------------------------------------------
 // Master Acropolis Look-Dev Builder (called synchronously by src/athens_main.js)
 // ---------------------------------------------------------------------------
@@ -1649,6 +1864,9 @@ export function buildAcropolisLookDev() {
   root.add(buildAcropolisCliffSeamScreeAndTerraces());
   root.add(buildAcropolisBanners());
   root.add(buildAcropolisSculptures());
+
+  // Round 55: Merge static Acropolis look-dev & sculpture meshes into 3 tight spatial zones!
+  mergeStaticAcropolisDetailMeshes(root);
 
   // Round 36: Guarantee valid `uv` attribute on every Acropolis sculpture/relief mesh (zero AttributeNode warnings!)
   const uvSeen = new Set();

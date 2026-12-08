@@ -8,7 +8,7 @@ import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
   color, vec2, vec3, float, uv, attribute, positionLocal, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, time,
-  mix, smoothstep, clamp, abs, fract, floor, exp, sin, cos, pow, dot, normalize, length,
+  instancedBufferAttribute, mix, smoothstep, clamp, abs, fract, floor, exp, sin, cos, pow, dot, normalize, length, step,
   bumpMap, mx_noise_float, mx_fractal_noise_float,
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -96,6 +96,132 @@ function propSurfaceY(x, z, extraOffset = 0) {
   return heightAt(x, z) + lift + extraOffset;
 }
 
+/**
+ * Round 54: Partition heavy citywide prop InstancedMeshes (totalTris >= 35,000) into a 3×3 spatial grid
+ * with tight boundingSpheres, frustumCulled = true, and userData.streetDetailMaxDist = 155.
+ * Preserves per-instance colors, transforms, shadow flags, and optional `animalBatches` references.
+ */
+function partitionPropInstancedMesh(parent, im, {
+  gridN = 3,
+  minTotalTris = 12000,
+  streetDetailMaxDist = 135,
+  instancesRef = null,
+  batchCollector = null,
+} = {}) {
+  if (!im || !im.isInstancedMesh || !im.geometry || im.count <= 0) return [im].filter(Boolean);
+  const name = im.name || '';
+  if (name === 'athens-living:soaring-mediterranean-birds' || name === 'athens-living:golden-sunlit-dust-motes') {
+    return [im];
+  }
+  const geo = im.geometry;
+  for (const attr of Object.values(geo.attributes)) {
+    if (attr && attr.isInstancedBufferAttribute) return [im];
+  }
+  const geoTris = geo.index ? geo.index.count / 3 : (geo.attributes.position ? geo.attributes.position.count / 3 : 0);
+  const totalTris = geoTris * im.count;
+
+  const attachSingle = () => {
+    im.computeBoundingSphere();
+    im.frustumCulled = true;
+    if (im.boundingSphere && im.boundingSphere.radius < 120) {
+      im.userData.streetDetailMaxDist = streetDetailMaxDist;
+    }
+    if (!im.parent && parent) parent.add(im);
+    if (instancesRef && batchCollector) batchCollector.push({ im, instances: instancesRef });
+    return [im];
+  };
+
+  if (totalTris < minTotalTris || im.count < 6) return attachSingle();
+
+  const srcArr = im.instanceMatrix.array;
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (let i = 0; i < im.count; i++) {
+    const px = srcArr[i * 16 + 12];
+    const pz = srcArr[i * 16 + 14];
+    if (px < minX) minX = px;
+    if (px > maxX) maxX = px;
+    if (pz < minZ) minZ = pz;
+    if (pz > maxZ) maxZ = pz;
+  }
+  const spanX = maxX - minX;
+  const spanZ = maxZ - minZ;
+  if (!Number.isFinite(spanX) || Math.max(spanX, spanZ) < 60.0) {
+    im.computeBoundingSphere();
+    im.frustumCulled = true;
+    im.userData.streetDetailMaxDist = streetDetailMaxDist;
+    if (!im.parent && parent) parent.add(im);
+    if (instancesRef && batchCollector) batchCollector.push({ im, instances: instancesRef });
+    return [im];
+  }
+
+  const buckets = Array.from({ length: gridN * gridN }, () => []);
+  const invX = spanX > 1e-4 ? gridN / spanX : 0;
+  const invZ = spanZ > 1e-4 ? gridN / spanZ : 0;
+  for (let i = 0; i < im.count; i++) {
+    const px = srcArr[i * 16 + 12];
+    const pz = srcArr[i * 16 + 14];
+    const cx = Math.min(gridN - 1, Math.max(0, Math.floor((px - minX) * invX)));
+    const cz = Math.min(gridN - 1, Math.max(0, Math.floor((pz - minZ) * invZ)));
+    buckets[cz * gridN + cx].push(i);
+  }
+  let nonEmpty = 0;
+  for (let b = 0; b < buckets.length; b++) if (buckets[b].length > 0) nonEmpty++;
+  if (nonEmpty <= 1) {
+    im.computeBoundingSphere();
+    im.frustumCulled = true;
+    im.userData.streetDetailMaxDist = streetDetailMaxDist;
+    if (!im.parent && parent) parent.add(im);
+    if (instancesRef && batchCollector) batchCollector.push({ im, instances: instancesRef });
+    return [im];
+  }
+
+  const targetParent = im.parent || parent;
+  if (im.parent) im.parent.remove(im);
+
+  const hasColor = Boolean(im.instanceColor);
+  const srcColArr = hasColor ? im.instanceColor.array : null;
+  const tmpCol = new THREE.Color();
+  const out = [];
+
+  for (let cz = 0; cz < gridN; cz++) {
+    for (let cx = 0; cx < gridN; cx++) {
+      const idxs = buckets[cz * gridN + cx];
+      if (idxs.length === 0) continue;
+      const subIM = new THREE.InstancedMesh(geo, im.material, idxs.length);
+      subIM.name = `${name}:c${cx}_${cz}`;
+      subIM.position.copy(im.position);
+      subIM.rotation.copy(im.rotation);
+      subIM.scale.copy(im.scale);
+      subIM.castShadow = im.castShadow;
+      if (!im.castShadow) subIM.userData.castShadow = false;
+      subIM.receiveShadow = im.receiveShadow;
+      subIM.userData.streetDetailMaxDist = streetDetailMaxDist;
+
+      const dstArr = subIM.instanceMatrix.array;
+      for (let k = 0; k < idxs.length; k++) {
+        const srcIdx = idxs[k];
+        const s16 = srcIdx * 16;
+        const d16 = k * 16;
+        for (let m = 0; m < 16; m++) dstArr[d16 + m] = srcArr[s16 + m];
+        if (hasColor) {
+          tmpCol.setRGB(srcColArr[srcIdx * 3], srcColArr[srcIdx * 3 + 1], srcColArr[srcIdx * 3 + 2]);
+          subIM.setColorAt(k, tmpCol);
+        }
+      }
+      subIM.instanceMatrix.needsUpdate = true;
+      if (subIM.instanceColor) subIM.instanceColor.needsUpdate = true;
+      subIM.computeBoundingSphere();
+      subIM.frustumCulled = true;
+      if (targetParent) targetParent.add(subIM);
+      if (instancesRef && batchCollector) {
+        batchCollector.push({ im: subIM, instances: idxs.map((idx) => instancesRef[idx]) });
+      }
+      out.push(subIM);
+    }
+  }
+  return out;
+}
+
 function spawnPolyHavenProp(parent, url, name, instances, { castShadow = false, tint = 0xffffff, roughness = 0.80, overrideMaterial = null, alphaTest = 0, doubleSide = false } = {}) {
   if (!instances || instances.length === 0) return;
   const p = new Promise((resolve) => {
@@ -144,11 +270,9 @@ function spawnPolyHavenProp(parent, url, name, instances, { castShadow = false, 
           im.setMatrixAt(i, d.matrix);
         }
         im.instanceMatrix.needsUpdate = true;
-        im.computeBoundingSphere();
-        im.frustumCulled = true;
-        parent.add(im);
-        console.log(`[props] instanced Poly Haven 3D ${name}: ${instances.length} instances`);
-        resolve(im);
+        const cells = partitionPropInstancedMesh(parent, im, { gridN: 3, minTotalTris: 12000, streetDetailMaxDist: 135 });
+        console.log(`[props] instanced Poly Haven 3D ${name}: ${instances.length} instances (${cells.length} cell${cells.length > 1 ? 's' : ''})`);
+        resolve(cells[0] || im);
       },
       undefined,
       () => resolve(null),
@@ -5641,11 +5765,15 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
           }
           im.instanceMatrix.needsUpdate = true;
           if (im.instanceColor) im.instanceColor.needsUpdate = true;
-          im.computeBoundingSphere();
-          g.add(im);
-          if (animalBatches) animalBatches.push({ im, instances });
-          console.log(`[animals] instanced ${spec.id}.glb: ${instances.length} instances`);
-          resolve(im);
+          const cells = partitionPropInstancedMesh(g, im, {
+            gridN: 3,
+            minTotalTris: 12000,
+            streetDetailMaxDist: 135,
+            instancesRef: instances,
+            batchCollector: animalBatches,
+          });
+          console.log(`[animals] instanced ${spec.id}.glb: ${instances.length} instances (${cells.length} cell${cells.length > 1 ? 's' : ''})`);
+          resolve(cells[0] || im);
         },
         undefined,
         () => resolve(null),
@@ -7249,6 +7377,269 @@ function buildCitywideDistrictStreetDressing(propPools) {
   return g;
 }
 
+/**
+ * R53 Living Atmosphere Magic:
+ * 1) ONE lean GPU-animated InstancedMesh of 36 graceful Mediterranean swallows / rock doves soaring in
+ *    wide sunlit thermal arcs 18–55m above Acropolis, Classical Agora, Street of the Tripods & Ilissos!
+ *    - 14 tris/bird (504 tris total), 1 draw call, 4 vertex buffers (<= 8 WebGPU limit), valid UVs, castShadow=false.
+ */
+function buildSoaringMediterraneanBirds() {
+  const BIRD_COUNT = 36;
+  const rnd = mulberry32(4065301);
+
+  // Sleek swept-wing Mediterranean swallow / rock-dove silhouette (nose +Z, wings ±X, arched gull profile, forked tail -Z)
+  const verts = [];
+  const uvs = [];
+  const pushTri = (a, b, c) => {
+    verts.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    uvs.push(
+      (a[0] + 0.36) / 0.72, (a[2] + 0.26) / 0.48,
+      (b[0] + 0.36) / 0.72, (b[2] + 0.26) / 0.48,
+      (c[0] + 0.36) / 0.72, (c[2] + 0.26) / 0.48,
+    );
+  };
+  const nose   = [ 0.000,  0.004,  0.200];
+  const crown  = [ 0.000,  0.026,  0.045];
+  const shL    = [-0.042,  0.010,  0.055];
+  const shR    = [ 0.042,  0.010,  0.055];
+  const hipL   = [-0.032,  0.006, -0.085];
+  const hipR   = [ 0.032,  0.006, -0.085];
+  const tailC  = [ 0.000,  0.008, -0.175];
+  const tailL  = [-0.056,  0.014, -0.245];
+  const tailR  = [ 0.056,  0.014, -0.245];
+  const midFL  = [-0.165,  0.034,  0.072];
+  const midBL  = [-0.150,  0.020, -0.068];
+  const tipL   = [-0.345,  0.012, -0.048];
+  const midFR  = [ 0.165,  0.034,  0.072];
+  const midBR  = [ 0.150,  0.020, -0.068];
+  const tipR   = [ 0.345,  0.012, -0.048];
+
+  // Streamlined fuselage & forked swallow tail (6 tris)
+  pushTri(nose, shL, crown);
+  pushTri(nose, crown, shR);
+  pushTri(crown, shL, hipL);
+  pushTri(crown, hipR, shR);
+  pushTri(crown, hipL, tailC);
+  pushTri(crown, tailC, hipR);
+  pushTri(hipL, tailL, tailC);
+  pushTri(hipR, tailC, tailR);
+  // Swept left & right arched wings (6 tris)
+  pushTri(shL, midFL, midBL);
+  pushTri(shL, midBL, hipL);
+  pushTri(midFL, tipL, midBL);
+  pushTri(shR, midBR, midFR);
+  pushTri(shR, hipR, midBR);
+  pushTri(midFR, midBR, tipR);
+
+  const birdGeo = new THREE.BufferGeometry();
+  birdGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  birdGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  birdGeo.computeVertexNormals();
+
+  // 4 iconic sunlit thermal zones across Classical Athens (18–55m above local terrain!)
+  const zones = [
+    // Acropolis Summit & Parthenon (10 birds)
+    { cx: -28,  cz: -18,  altMin: 24, altMax: 52, rMin: 20, rMax: 38, count: 6 },
+    { cx: -88,  cz: -32,  altMin: 20, altMax: 44, rMin: 16, rMax: 30, count: 4 },
+    // Classical Agora & Hephaisteion (10 birds)
+    { cx: -348, cz: -448, altMin: 20, altMax: 46, rMin: 18, rMax: 34, count: 6 },
+    { cx: -366, cz: -484, altMin: 19, altMax: 38, rMin: 15, rMax: 28, count: 4 },
+    // Street of the Tripods & Theatre of Dionysus (10 birds)
+    { cx: 214,  cz: 34,   altMin: 19, altMax: 42, rMin: 15, rMax: 28, count: 5 },
+    { cx: 96,   cz: 118,  altMin: 22, altMax: 48, rMin: 18, rMax: 34, count: 5 },
+    // Ilissos River Valley & Olympieion (6 birds)
+    { cx: 312,  cz: 220,  altMin: 22, altMax: 54, rMin: 20, rMax: 38, count: 6 },
+  ];
+
+  const orbitArr = new Float32Array(BIRD_COUNT * 4);
+  const orbitAttr = new THREE.InstancedBufferAttribute(orbitArr, 4);
+  const aOrbit = instancedBufferAttribute(orbitAttr);
+
+  const mat = new THREE.MeshStandardNodeMaterial({
+    roughness: 0.78,
+    metalness: 0.0,
+    side: THREE.DoubleSide,
+  });
+  mat.name = 'athens-soaring-mediterranean-birds-tsl';
+
+  const gp = positionGeometry;
+  const orbitR = aOrbit.x;
+  const angSpeed = aOrbit.y;
+  const phase = aOrbit.z;
+  const flapFreq = aOrbit.w;
+
+  const ang = time.mul(angSpeed).add(phase);
+  const dir = step(float(0.0), angSpeed).mul(2.0).sub(1.0); // +1 or -1 orbital direction
+  // Graceful intermittent Mediterranean glide & wingbeat cadence
+  const glideEnv = smoothstep(0.18, 0.72, sin(time.mul(0.76).add(phase.mul(2.7))).mul(0.5).add(0.5));
+  const wingDist = abs(gp.x);
+  const flapAmp = float(0.16).add(glideEnv.mul(0.56));
+  const flapY = sin(time.mul(flapFreq).add(phase.mul(3.1)).sub(wingDist.mul(3.8))).mul(wingDist).mul(flapAmp);
+  const bankY = gp.x.mul(dir).mul(0.24);
+  const ly = gp.y.add(flapY).add(bankY);
+
+  // Align nose (+Z) strictly tangent to circular thermal orbit
+  const fx = sin(ang).negate().mul(dir);
+  const fz = cos(ang).mul(dir);
+  const rx = fz;
+  const rz = fx.negate();
+  const wx = gp.x.mul(rx).add(gp.z.mul(fx));
+  const wz = gp.x.mul(rz).add(gp.z.mul(fz));
+
+  const sc = float(0.92).add(fract(phase.mul(5.17)).mul(0.34));
+  const ox = cos(ang).mul(orbitR);
+  const oz = sin(ang).mul(orbitR);
+  const oy = sin(ang.mul(2.0).add(phase)).mul(2.2);
+
+  // instanceMatrix is pure translation (cx, cy, cz), so positionLocal - positionGeometry === exact orbit center!
+  const center = positionLocal.sub(gp);
+  mat.positionNode = center.add(vec3(ox.add(wx.mul(sc)), oy.add(ly.mul(sc)), oz.add(wz.mul(sc))));
+
+  // Subtle Mediterranean swift/rock-dove plumage (dark slate upper wings + warm sunlit cream-taupe underside)
+  const wn = normalWorldGeometry;
+  const isUpper = smoothstep(-0.15, 0.25, wn.y);
+  const wingTipDark = smoothstep(0.12, 0.34, wingDist);
+  const upperCol = mix(color(0x464c56), color(0x282c34), wingTipDark);
+  const underCol = mix(color(0xc2b8a6), color(0x8e867a), wingTipDark);
+  const sunCatch = clamp(dot(wn, SKY_UNIFORMS.sunDir).mul(0.5).add(0.5), 0.0, 1.0);
+  mat.colorNode = mix(underCol, upperCol, isUpper).mul(float(0.84).add(sunCatch.mul(0.26)));
+
+  const im = new THREE.InstancedMesh(birdGeo, mat, BIRD_COUNT);
+  im.name = 'athens-living:soaring-mediterranean-birds';
+  im.castShadow = false;
+  im.userData.castShadow = false;
+  im.receiveShadow = false;
+  im.frustumCulled = false;
+
+  const d = new THREE.Object3D();
+  let idx = 0;
+  for (const z of zones) {
+    for (let k = 0; k < z.count && idx < BIRD_COUNT; k++) {
+      const cx = z.cx + (rnd() - 0.5) * 22.0;
+      const cz = z.cz + (rnd() - 0.5) * 22.0;
+      const gy = heightAt(cx, cz);
+      const cy = gy + z.altMin + rnd() * (z.altMax - z.altMin);
+      d.position.set(cx, cy, cz);
+      d.rotation.set(0, 0, 0);
+      d.scale.set(1, 1, 1);
+      d.updateMatrix();
+      im.setMatrixAt(idx, d.matrix);
+
+      const orbitRVal = z.rMin + rnd() * (z.rMax - z.rMin);
+      const signDir = rnd() < 0.5 ? 1.0 : -1.0;
+      const spdVal = (0.14 + rnd() * 0.14) * signDir;
+      const phVal = rnd() * Math.PI * 2;
+      const flapVal = 4.6 + rnd() * 2.8;
+      orbitArr[idx * 4 + 0] = orbitRVal;
+      orbitArr[idx * 4 + 1] = spdVal;
+      orbitArr[idx * 4 + 2] = phVal;
+      orbitArr[idx * 4 + 3] = flapVal;
+      idx++;
+    }
+  }
+  im.instanceMatrix.needsUpdate = true;
+  orbitAttr.needsUpdate = true;
+  im.computeBoundingSphere();
+  return im;
+}
+
+/**
+ * R53 Living Atmosphere Magic:
+ * 2) ONE whisper-subtle GPU-animated TSL golden sunlit dust-mote cloud (~180 tiny warm golden specks)
+ *    drifting lazily in sun-raked corridors along Street of the Tripods & Classical Agora!
+ *    - Smooth translucent glow fading completely beyond 22m, 1 draw call, 4 vertex buffers (<= 8), castShadow=false.
+ */
+function buildGoldenSunlitDustMotes() {
+  const MOTE_COUNT = 180;
+  const rnd = mulberry32(4065302);
+
+  // Two tiny crossed quads (4 tris/mote = 720 tris total) so motes catch sunlight cleanly from any angle
+  const hs = 0.019;
+  const q1 = quadG([-hs, -hs, 0], [hs, -hs, 0], [hs, hs, 0], [-hs, hs, 0], [0, 0], [1, 0], [1, 1], [0, 1]);
+  const q2 = quadG([0, -hs, -hs], [0, -hs, hs], [0, hs, hs], [0, hs, -hs], [0, 0], [1, 0], [1, 1], [0, 1]);
+  const moteGeo = mergeGeometries([q1, q2], false);
+
+  const seedArr = new Float32Array(MOTE_COUNT * 4);
+  const seedAttr = new THREE.InstancedBufferAttribute(seedArr, 4);
+  const aSeed = instancedBufferAttribute(seedAttr);
+
+  const mat = new THREE.MeshBasicNodeMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+  mat.name = 'athens-sunlit-dust-motes-tsl';
+
+  const ampX = aSeed.x;
+  const ampY = aSeed.y;
+  const ph = aSeed.z;
+  const spd = aSeed.w;
+
+  // Lazy sunlit Mediterranean air-current drift (pure GPU vertex displacement!)
+  const driftX = sin(time.mul(spd).add(ph)).mul(ampX).add(cos(time.mul(spd.mul(0.47)).add(ph.mul(1.9))).mul(0.16));
+  const driftY = sin(time.mul(spd.mul(0.71)).add(ph.mul(2.3))).mul(ampY);
+  const driftZ = cos(time.mul(spd.mul(0.83)).add(ph.mul(1.4))).mul(ampX);
+  mat.positionNode = positionLocal.add(vec3(driftX, driftY, driftZ));
+
+  const du = uv().x.sub(0.5).mul(2.0);
+  const dv = uv().y.sub(0.5).mul(2.0);
+  const r2 = du.mul(du).add(dv.mul(dv));
+  const disc = exp(r2.mul(-5.8)).mul(float(1.0).sub(smoothstep(0.15, 1.0, r2)));
+
+  // Smooth distance fade: whisper-subtle up close, fading completely beyond 22m (and fading < 1.1m from camera eye!)
+  const camDist = length(cameraPosition.sub(positionWorld));
+  const farFade = float(1.0).sub(smoothstep(13.0, 22.0, camDist));
+  const nearFade = smoothstep(0.95, 2.25, camDist);
+  const shimmer = sin(time.mul(1.85).add(ph.mul(5.3))).mul(0.28).add(0.72);
+
+  mat.colorNode = color(0xffe3a4).mul(float(1.15).mul(shimmer));
+  mat.opacityNode = clamp(disc.mul(shimmer).mul(farFade).mul(nearFade).mul(0.24), 0.0, 0.26);
+
+  const im = new THREE.InstancedMesh(moteGeo, mat, MOTE_COUNT);
+  im.name = 'athens-living:golden-sunlit-dust-motes';
+  im.castShadow = false;
+  im.userData.castShadow = false;
+  im.receiveShadow = false;
+
+  const d = new THREE.Object3D();
+  // 85 motes in sun-raked Street of the Tripods corridor + 95 motes in Classical Agora sunlit market & Stoa lanes
+  for (let i = 0; i < MOTE_COUNT; i++) {
+    let x, z, hMin, hMax;
+    if (i < 85) {
+      // Street of the Tripods (Lysikrates Monument, Nikias lane & sunlit stone avenue)
+      x = 214.0 + rnd() * 18.0;
+      z = -16.0 + rnd() * 82.0;
+      hMin = 0.85;
+      hMax = 4.6;
+    } else {
+      // Classical Agora (Plethousa market stalls, Altar of 12 Gods & Stoa of Zeus colonnade sunbeams)
+      x = -390.0 + rnd() * 54.0;
+      z = -504.0 + rnd() * 72.0;
+      hMin = 0.90;
+      hMax = 5.1;
+    }
+    const y = propSurfaceY(x, z) + hMin + rnd() * (hMax - hMin);
+    const sc = 0.72 + rnd() * 0.68;
+    d.position.set(x, y, z);
+    d.rotation.set(rnd() * 0.4, rnd() * Math.PI * 2, rnd() * 0.4);
+    d.scale.setScalar(sc);
+    d.updateMatrix();
+    im.setMatrixAt(i, d.matrix);
+
+    seedArr[i * 4 + 0] = 0.24 + rnd() * 0.36; // horizontal drift amp (m)
+    seedArr[i * 4 + 1] = 0.14 + rnd() * 0.24; // vertical drift amp (m)
+    seedArr[i * 4 + 2] = rnd() * Math.PI * 2; // phase
+    seedArr[i * 4 + 3] = 0.26 + rnd() * 0.32; // gentle drift speed
+  }
+  im.instanceMatrix.needsUpdate = true;
+  seedAttr.needsUpdate = true;
+  im.computeBoundingSphere();
+  if (im.boundingSphere) im.boundingSphere.radius += 2.5;
+  im.frustumCulled = true;
+  return im;
+}
+
 export function buildAthensLivingProps() {
   const root = new THREE.Group();
   root.name = 'athens-406bce-living-props';
@@ -7316,6 +7707,8 @@ export function buildAthensLivingProps() {
   root.add(buildR33LaundryLinesAndHangingLamps());
   root.add(buildR38TripodsAndAgoraLife(propPools));
   root.add(buildCitywideDistrictStreetDressing(propPools));
+  root.add(buildSoaringMediterraneanBirds());
+  root.add(buildGoldenSunlitDustMotes());
 
   // Spawn 100% AUTHENTIC 406 BCE CC0 Poly Haven 3D Props (ZERO modern hazmat drums, ZERO Victorian porcelain, ZERO stenciled boxes!)
   const atticRedFigureMat = createAtticPaintedPotteryMaterial({ style: 'red-figure', height: 0.82 });
@@ -7436,6 +7829,27 @@ export function buildAthensLivingProps() {
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/brass_pot_01.glb', 'polyhaven-brass-pots', propPools.brassPots, { castShadow: false, overrideMaterial: brassVesselMat });
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/brass_vase_01.glb', 'polyhaven-brass-vases', propPools.brassVases, { castShadow: false, overrideMaterial: brassVesselMat });
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/brass_vase_02.glb', 'polyhaven-brass-vases-02', propPools.brassVase2, { castShadow: false, overrideMaterial: brassVesselMat });
+
+  // Round 54: Partition heavy synchronous citywide prop InstancedMeshes (totalTris >= 35k) into a 3×3 spatial grid
+  // with tight boundingSpheres + frustumCulled = true + userData.streetDetailMaxDist = 155 (swallows & dust motes untouched!).
+  {
+    const syncInstanced = [];
+    root.traverse((o) => {
+      if (o.isInstancedMesh && o.geometry && o.count > 0) syncInstanced.push(o);
+    });
+    let splitCount = 0;
+    let cellsCreated = 0;
+    for (const im of syncInstanced) {
+      const cells = partitionPropInstancedMesh(im.parent || root, im, { gridN: 3, minTotalTris: 12000, streetDetailMaxDist: 135 });
+      if (cells.length > 1) {
+        splitCount++;
+        cellsCreated += cells.length;
+      }
+    }
+    if (splitCount > 0) {
+      console.log(`[props] partitioned ${splitCount} heavy sync InstancedMeshes into ${cellsCreated} 3x3 spatial cells (streetDetailMaxDist=135m)`);
+    }
+  }
 
   // Lock userData.castShadow = false on all non-shadow-casting props & guarantee valid `uv` on every prop geometry!
   const uvSeen = new Set();

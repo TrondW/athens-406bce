@@ -4,7 +4,7 @@
 // Pnyx Phase I, Unfinished Peisistratid Olympieion) placed at verified OSM/ASCSA/YSMA ENU coordinates.
 import * as THREE from 'three/webgpu';
 import {
-  color as tslColor, vec2, vec3, float, uv, positionWorld, time, texture,
+  color as tslColor, vec2, vec3, float, uv, positionLocal, positionWorld, time, texture,
   mix, smoothstep, clamp, sin, cos, mx_noise_float,
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -3367,6 +3367,7 @@ function buildErechtheion() {
     maiden.rotation.y = -Math.PI * 0.5; // Face -X (true SOUTH) toward the Parthenon!
     maiden.castShadow = true;
     maiden.receiveShadow = true;
+    maiden.userData.noMerge = true; // Async SMK caryatid.glb swap target!
     registerCaryatidMesh(maiden);
     g.add(maiden);
 
@@ -5185,7 +5186,7 @@ function buildPericleanTheatreOfDionysus() {
     bowlM.position.set(thyX, thyY + 1.44, thyZ);
     bowlM.castShadow = false; bowlM.userData.castShadow = false; bowlM.receiveShadow = true;
     g.add(bowlM);
-    const emberMat = new THREE.MeshStandardNodeMaterial({ color: 0x3b1508, emissive: 0xff4c0a, emissiveIntensity: 1.9, roughness: 0.92 });
+    const emberMat = getMonumentEmberMaterial();
     const emberM = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), emberMat);
     emberM.scale.set(1.0, 0.35, 1.0);
     emberM.position.set(thyX, thyY + 1.52, thyZ);
@@ -6593,18 +6594,48 @@ function getMonumentFlameMaterial() {
   const u = uv().x.sub(0.5).mul(2.0); // -1..1 across flame vane
   const v = uv().y;                   // 0 base -> 1 tip
   const wp = positionWorld;
+
+  // R53 Living Firelight: harmonic golden-amber flicker & gentle flame-tip sway across Parthenon, Hephaisteion,
+  // Pnyx Bema, Propylaea & all 5 Bronze/Golden Rotundas (base stays anchored at v=0 inside bronze bowls!)
+  const flickerA = sin(time.mul(7.3).add(wp.x.mul(2.1)).add(wp.z.mul(1.3))).mul(0.5).add(0.5);
+  const flickerB = sin(time.mul(11.7).sub(wp.z.mul(2.9)).add(wp.x.mul(0.9))).mul(0.5).add(0.5);
+  const breath = float(0.82).add(flickerA.mul(0.24)).add(flickerB.mul(0.12));
+  const swayX = sin(time.mul(7.3).add(wp.x.mul(2.1)).add(v.mul(3.5))).mul(v).mul(0.042);
+  const swayZ = cos(time.mul(6.1).add(wp.z.mul(2.1)).add(v.mul(2.8))).mul(v).mul(0.036);
+  const stretchY = sin(time.mul(8.9).add(wp.x.mul(1.7)).add(wp.z.mul(1.1))).mul(v).mul(0.052);
+  mat.positionNode = positionLocal.add(vec3(swayX, stretchY, swayZ));
+
   const turb = mx_noise_float(vec3(u.mul(3.4).add(wp.x), v.mul(4.8).sub(time.mul(4.5)), wp.z)).mul(0.32);
   const halfW = float(0.86).mul(float(1.0).sub(v).pow(0.85)).mul(smoothstep(0.0, 0.16, v));
   const dist = u.add(turb.mul(v)).abs().div(halfW.add(0.001));
   const mask = smoothstep(1.0, 0.12, dist).mul(smoothstep(1.0, 0.42, v)).mul(smoothstep(0.0, 0.08, v));
   const core = smoothstep(0.74, 0.05, dist).mul(float(1.0).sub(v.mul(0.75)));
-  const colOuter = tslColor(0xff4208);
-  const colMid = tslColor(0xff9b1e);
-  const colCore = tslColor(0xfff0aa);
+  const colOuter = tslColor(0xff4c0a);
+  const colMid = tslColor(0xffa422);
+  const colCore = tslColor(0xfff2b4);
   const flameCol = mix(mix(colOuter, colMid, smoothstep(0.10, 0.55, core)), colCore, smoothstep(0.55, 0.92, core));
-  mat.colorNode = flameCol.mul(float(2.2));
-  mat.opacityNode = clamp(mask.mul(0.88), 0.0, 1.0);
+  mat.colorNode = flameCol.mul(float(2.18).mul(breath));
+  mat.opacityNode = clamp(mask.mul(float(0.84).add(flickerA.mul(0.10))), 0.0, 0.96);
   _monumentFlameMat = mat;
+  return mat;
+}
+
+let _monumentEmberMat = null;
+function getMonumentEmberMaterial() {
+  if (_monumentEmberMat) return _monumentEmberMat;
+  const mat = new THREE.MeshStandardNodeMaterial({
+    color: 0x261510,
+    roughness: 0.93,
+    metalness: 0.04,
+  });
+  mat.name = 'monument:altar-embers-tsl';
+  const wp = positionWorld;
+  const nCoal = mx_noise_float(wp.mul(8.5)).mul(0.5).add(0.5);
+  const flicker = sin(time.mul(7.3).add(wp.x.mul(2.1)).add(wp.z.mul(1.7))).mul(0.22).add(0.84);
+  const hot = smoothstep(0.28, 0.78, nCoal);
+  mat.colorNode = mix(tslColor(0x1f1410), tslColor(0x5c1d0a), hot);
+  mat.emissiveNode = mix(tslColor(0xd93808), tslColor(0xffae2e), hot).mul(hot.mul(1.65).add(0.45)).mul(flicker);
+  _monumentEmberMat = mat;
   return mat;
 }
 
@@ -7933,7 +7964,7 @@ export function buildAthens406BCEMonuments() {
     }
     // Bronze sacrificial altar grill table + glowing embers + volumetric sacrificial altar flame & rising incense smoke!
     addBox(g, a.W * 0.72, 0.14, a.L * 0.72, 0, 2.32, 0, bronze);
-    const emberMat = new THREE.MeshStandardNodeMaterial({ color: 0x261812, emissive: 0xc83a08, emissiveIntensity: 1.4, roughness: 0.94 });
+    const emberMat = getMonumentEmberMaterial();
     addBox(g, a.W * 0.54, 0.16, a.L * 0.54, 0, 2.42, 0, emberMat, false);
     const altarFlames = [];
     for (const [fx, fz, sc] of [[0, -1.6, 1.2], [0.4, 0.2, 1.35], [-0.35, 1.8, 1.15]]) {
@@ -8289,6 +8320,289 @@ export function buildAthens406BCEMonuments() {
   // ---- 6. CARVED MONUMENT PLANTER BOXES & MEDITERRANEAN ATTICA FLORA ----
   root.add(buildCarvedMonumentPlanterBoxes());
   root.add(buildAtticaFlora());
+
+/**
+ * Round 54/55: Macro-Zone Static Monument Mesh Consolidation (`2,132 -> ~300` plain meshes!).
+ * Groups monuments into 3 macro-zones (`acropolis`, `agora`, `outer`) plus isolated `hephaisteion`
+ * (for bit-identical `17`/`G09` local-Y shading) and merges static non-animated plain `THREE.Mesh`es sharing
+ * identical `(material, castShadow, receiveShadow, walkableTier, hasColor)` while keeping InstancedMeshes,
+ * Caryatid GLB targets, animated flames/embers/water/smoke & `userData.noMerge` untouched.
+ */
+function mergeStaticMonumentMeshes(root) {
+  const t0 = performance.now();
+  root.updateMatrixWorld(true);
+
+  const SKIP_RE = /(flame|ember|water|smoke|stream|jet|splash|pool|glb|placeholder|caryatid)/i;
+  const EXCL_WALK_RE = /(stream|water|verge|tripod|embankment|banner|canopy|awning|roof|vine|foliage|flora|cliff|brazier|flame|statue|column|aqueduct|pergola|arbor|trellis|analemma|shrine|horos|oven|trough|bench)/i;
+
+  const countMeshes = (obj) => {
+    let n = 0;
+    obj.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) n++; });
+    return n;
+  };
+  const beforeCount = countMeshes(root);
+
+  // Collect individual monument groups (descend into multi-site container groups; skip flora completely).
+  const monumentGroups = [];
+  for (const ch of root.children) {
+    if (!ch || !ch.isGroup) continue;
+    if (/flora/i.test(ch.name || '')) continue;
+    const isMultiSite = ch.position.lengthSq() < 1e-4 &&
+      ch.children.length >= 2 &&
+      ch.children.every((sub) => sub.isGroup);
+    if (isMultiSite) {
+      for (const sub of ch.children) monumentGroups.push(sub);
+    } else {
+      monumentGroups.push(ch);
+    }
+  }
+
+  // Classify monuments into 3 macro-zones (`acropolis`, `agora`, `outer`) + isolated `hephaisteion` & `odeion`
+  // so shared materials collapse maximally while preserving PROTECTED_NAME_RE skyline visibility & off-district civic culling!
+  const classifyDistrict = (g) => {
+    const n = (g.name || '').toLowerCase();
+    if (n.includes('hephaisteion')) {
+      return { id: 'hephaisteion', groupName: 'monuments-zone:hephaisteion', anchor: g.position.clone(), streetMaxDist: null };
+    }
+    if (n.includes('odeion')) {
+      return { id: 'odeion', groupName: 'monuments-zone:odeion-civic', anchor: g.position.clone(), streetMaxDist: 340 };
+    }
+    if (
+      n.includes('parthenon') || n.includes('erechtheion') || n.includes('propylaea') ||
+      n.includes('nike') || n.includes('brauron') || n.includes('chalkotheke') ||
+      n.includes('arrephorion') || n.includes('polieus') || n.includes('greataltar') ||
+      n.includes('acropolis')
+    ) {
+      return { id: 'acropolis', groupName: 'monuments-zone:acropolis-parthenon-erechtheion-propylaea-nike', anchor: new THREE.Vector3(-40, 148, -20), streetMaxDist: null };
+    }
+    if (
+      n.includes('rotunda') || n.includes('goldentholos') || n.includes('pnyx') ||
+      n.includes('olympieion') || n.includes('aqueduct') || n.includes('theatre')
+    ) {
+      return { id: 'outer', groupName: 'monuments-zone:outer-theatre-olympieion-pnyx-rotunda-aqueduct', anchor: new THREE.Vector3(60, 76, 110), streetMaxDist: null };
+    }
+    if (
+      n.includes('stoa') || n.includes('bouleuterion') || n.includes('agoratholos') ||
+      n.includes('twelve') || n.includes('aiakeion') || n.includes('fountain') ||
+      n.includes('mint') || n.includes('prison') || n.includes('simon') || n.includes('agora')
+    ) {
+      return { id: 'agora', groupName: 'monuments-zone:agora-stoa-civic', anchor: new THREE.Vector3(-345, 58, -420), streetMaxDist: 340 };
+    }
+    return { id: 'outer', groupName: 'monuments-zone:outer-theatre-olympieion-pnyx-rotunda-aqueduct', anchor: new THREE.Vector3(60, 76, 110), streetMaxDist: null };
+  };
+
+  const districtMap = new Map();
+  for (const monGrp of monumentGroups) {
+    const info = classifyDistrict(monGrp);
+    let entry = districtMap.get(info.id);
+    if (!entry) {
+      entry = { ...info, groups: [] };
+      districtMap.set(info.id, entry);
+    }
+    entry.groups.push(monGrp);
+  }
+
+  const invAnchor = new THREE.Matrix4();
+  const relMat = new THREE.Matrix4();
+  const tmpBox = new THREE.Box3();
+  const flipTriAttr = (attr) => {
+    const arr = attr.array;
+    const sz = attr.itemSize;
+    const stride = sz * 3;
+    for (let i = 0; i < arr.length; i += stride) {
+      for (let k = 0; k < sz; k++) {
+        const i1 = i + sz + k;
+        const i2 = i + sz * 2 + k;
+        const tmp = arr[i1];
+        arr[i1] = arr[i2];
+        arr[i2] = tmp;
+      }
+    }
+  };
+
+  const materialMergeKey = (mat) => {
+    if (
+      mat.isMeshStandardNodeMaterial &&
+      !mat.colorNode && !mat.map && !mat.normalMap && !mat.roughnessMap && !mat.metalnessMap &&
+      !mat.normalNode && !mat.emissiveNode && !mat.roughnessNode && !mat.metalnessNode &&
+      !mat.opacityNode && !mat.positionNode && !mat.vertexColors && !mat.alphaTest
+    ) {
+      return `pbr:${mat.color?.getHex?.() ?? 0}:${Math.round((mat.roughness ?? 0.5) * 20)}:${Math.round((mat.metalness ?? 0) * 20)}:${mat.side ?? 0}:${mat.emissive?.getHex?.() ?? 0}:${Math.round((mat.emissiveIntensity ?? 1) * 10)}`;
+    }
+    return mat.uuid;
+  };
+
+  for (const dist of districtMap.values()) {
+    const distGrp = new THREE.Group();
+    distGrp.name = dist.groupName;
+    distGrp.position.copy(dist.anchor);
+    distGrp.updateMatrixWorld(true);
+    invAnchor.copy(distGrp.matrixWorld).invert();
+
+    const buckets = new Map();
+
+    for (const monGrp of dist.groups) {
+      monGrp.traverse((m) => {
+        if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh) return;
+        if (!m.geometry || !m.geometry.attributes?.position || !m.material || Array.isArray(m.material)) return;
+        if (m.userData?.noMerge || m.visible === false) return;
+        if (m.material.transparent === true) return;
+        const mName = m.name || '';
+        const matName = m.material.name || '';
+        if (SKIP_RE.test(mName) || SKIP_RE.test(matName)) return;
+
+        const isWalkable = Boolean(m.userData?.walkable === true || mName.startsWith('monument:approach-stairs-'));
+        let walkTier = 0;
+        if (isWalkable) {
+          walkTier = 2;
+        } else if (!EXCL_WALK_RE.test(mName)) {
+          if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+          if (m.geometry.boundingBox) {
+            tmpBox.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);
+            const dx = tmpBox.max.x - tmpBox.min.x;
+            const dy = tmpBox.max.y - tmpBox.min.y;
+            const dz = tmpBox.max.z - tmpBox.min.z;
+            if (dx >= 2.2 && dz >= 2.2 && dy <= 4.5) {
+              walkTier = 1;
+            }
+          }
+        }
+
+        const needsCol = Boolean(m.material.vertexColors || /sculpt|smk|caryatid/i.test(matName));
+        const hasCol = needsCol && Boolean(m.geometry.attributes.color);
+        const castS = Boolean(m.castShadow);
+        const recvS = Boolean(m.receiveShadow);
+        const key = `${materialMergeKey(m.material)}|${castS ? 1 : 0}|${recvS ? 1 : 0}|${walkTier}|${hasCol ? 1 : 0}`;
+        let b = buckets.get(key);
+        if (!b) {
+          b = { mat: m.material, castShadow: castS, receiveShadow: recvS, walkTier, hasCol, items: [] };
+          buckets.set(key, b);
+        }
+        b.items.push(m);
+      });
+    }
+
+    let bIdx = 0;
+    let addedMerged = 0;
+
+    for (const b of buckets.values()) {
+      if (b.items.length < 2) continue;
+      const geos = [];
+      let failed = false;
+
+      for (const m of b.items) {
+        relMat.multiplyMatrices(invAnchor, m.matrixWorld);
+        const det = relMat.determinant();
+        if (!Number.isFinite(det) || Math.abs(det) < 1e-10) { failed = true; break; }
+        const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+        if (!g.attributes.position) { g.dispose(); failed = true; break; }
+        g.applyMatrix4(relMat);
+        if (det < 0) {
+          flipTriAttr(g.attributes.position);
+          if (g.attributes.uv) flipTriAttr(g.attributes.uv);
+          if (g.attributes.color) flipTriAttr(g.attributes.color);
+          g.computeVertexNormals();
+        } else if (!g.attributes.normal) {
+          g.computeVertexNormals();
+        }
+        const nVerts = g.attributes.position.count;
+        if (!g.attributes.uv) {
+          const p = g.attributes.position;
+          const uvArr = new Float32Array(nVerts * 2);
+          for (let i = 0; i < nVerts; i++) {
+            uvArr[i * 2]     = (p.getX(i) + p.getZ(i)) * 0.5;
+            uvArr[i * 2 + 1] = p.getY(i) * 0.5;
+          }
+          g.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+        } else if (g.attributes.uv.array.constructor !== Float32Array) {
+          const src = g.attributes.uv;
+          const uvArr = new Float32Array(nVerts * 2);
+          for (let i = 0; i < nVerts; i++) {
+            uvArr[i * 2] = src.getX(i);
+            uvArr[i * 2 + 1] = src.getY(i);
+          }
+          g.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+        }
+        if (b.hasCol) {
+          const srcC = g.attributes.color;
+          const cArr = new Float32Array(nVerts * 3);
+          if (srcC) {
+            for (let i = 0; i < nVerts; i++) {
+              cArr[i * 3]     = srcC.getX(i);
+              cArr[i * 3 + 1] = srcC.getY(i);
+              cArr[i * 3 + 2] = srcC.getZ(i);
+            }
+          } else {
+            cArr.fill(1.0);
+          }
+          g.setAttribute('color', new THREE.BufferAttribute(cArr, 3));
+        }
+        for (const attrKey of Object.keys(g.attributes)) {
+          if (attrKey !== 'position' && attrKey !== 'normal' && attrKey !== 'uv' && !(b.hasCol && attrKey === 'color')) {
+            g.deleteAttribute(attrKey);
+          }
+        }
+        geos.push(g);
+      }
+
+      if (failed || geos.length < 2) {
+        for (const g of geos) g.dispose();
+        continue;
+      }
+
+      const merged = mergeGeometries(geos, false);
+      for (const g of geos) g.dispose();
+      if (!merged) continue;
+
+      merged.computeBoundingBox();
+      merged.computeBoundingSphere();
+      const mergedMesh = new THREE.Mesh(merged, b.mat);
+      mergedMesh.castShadow = b.castShadow;
+      if (!b.castShadow) mergedMesh.userData.castShadow = false;
+      mergedMesh.receiveShadow = b.receiveShadow;
+      mergedMesh.frustumCulled = true;
+      if (b.walkTier === 2) {
+        mergedMesh.userData.walkable = true;
+        mergedMesh.name = `monument:approach-stairs-${dist.id}-m${bIdx}`;
+      } else if (b.walkTier === 1) {
+        mergedMesh.userData.walkable = true;
+        mergedMesh.name = `${dist.groupName}:slab-m${bIdx}`;
+      } else {
+        mergedMesh.name = `${dist.groupName}:m${bIdx}`;
+      }
+      if (dist.streetMaxDist != null) {
+        mergedMesh.userData.streetDetailMaxDist = dist.streetMaxDist;
+      }
+      bIdx++;
+      addedMerged++;
+
+      for (const m of b.items) {
+        if (m.parent) m.parent.remove(m);
+      }
+      distGrp.add(mergedMesh);
+    }
+
+    // R56 Off-District Low-Rise Civic Culling: also tag remaining unmerged InstancedMeshes/sub-meshes
+    // inside low-rise occluded civic zones (`agora` & `odeion`, NEVER skyline landmarks!) with streetDetailMaxDist = 340!
+    if (dist.streetMaxDist != null) {
+      for (const monGrp of dist.groups) {
+        monGrp.traverse((o) => {
+          if (o.isMesh || o.isInstancedMesh) {
+            o.userData.streetDetailMaxDist = dist.streetMaxDist;
+          }
+        });
+      }
+    }
+
+    if (addedMerged > 0) root.add(distGrp);
+  }
+
+  const afterCount = countMeshes(root);
+  console.log(`[monuments] mergeStaticMonumentMeshes: ${beforeCount} -> ${afterCount} meshes (-${beforeCount - afterCount} draw calls) in ${Math.round(performance.now() - t0)} ms`);
+}
+
+  // Round 54: Merge static per-monument meshes sharing identical (material, shadow, walkable) state!
+  mergeStaticMonumentMeshes(root);
 
   // Round 36: Ensure EVERY monument & temple geometry has a valid `uv` attribute (eliminates all WebGPU AttributeNode warnings!)
   const uvSeen = new Set();

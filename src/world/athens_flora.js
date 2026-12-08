@@ -75,6 +75,83 @@ function getPlatanusBarkTextures() {
 const clampVal = (x, a, b) => (x < a ? a : x > b ? b : x);
 const lerpVal = (a, b, t) => a + (b - a) * t;
 
+// Round 53: Spatial 4x4 (dense urban) & 2x2 (lightweight LOD/groundcover) Tile Partitioning
+// Reuses the exact same shared materials (0 extra WebGPU shader compiles) with tight conservative
+// boundingSpheres + frustumCulled = true so off-frustum tree/flora tiles cull cleanly in BOTH main pass & CSM
+// without adding hundreds of tiny draw calls for ultra-lightweight far-LOD / ground-cover batches!
+const FLORA_TILE_MIN = -800;
+const FLORA_TILE_MAX = 640;
+const FLORA_TILE_N = 4;
+const FLORA_TILE_SPAN = (FLORA_TILE_MAX - FLORA_TILE_MIN) / FLORA_TILE_N; // 360m
+const FLORA_UNDERGROWTH_MAX_DIST = 130;
+
+function floraGeoTriCount(geo) {
+  if (!geo) return 0;
+  if (geo.index) return (geo.index.count / 3) | 0;
+  return geo.attributes?.position ? ((geo.attributes.position.count / 3) | 0) : 0;
+}
+
+function partitionFloraTiles(spots, { gridN = FLORA_TILE_N, getX = (s) => s.x, getZ = (s) => s.z } = {}) {
+  if (!spots || spots.length === 0) return [];
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (let i = 0; i < spots.length; i++) {
+    const x = getX(spots[i]);
+    const z = getZ(spots[i]);
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+  }
+  // Keep small localized batches in a single tight InstancedMesh (0 wasted draw calls!)
+  if (gridN <= 1 || spots.length <= 16 || ((maxX - minX) <= 300 && (maxZ - minZ) <= 300)) {
+    return [{ tag: 't0_0', items: spots }];
+  }
+
+  // Urban/citywide batches use canonical [-800..+640] grid (360m cells for 4x4, 720m for 2x2);
+  // outer Attica far-LOD batches spanning beyond [-1080..+920] use data-driven gridN x gridN bounds!
+  const useCanonical = minX >= -1080 && maxX <= 920 && minZ >= -1080 && maxZ <= 920;
+  const gMinX = useCanonical ? FLORA_TILE_MIN : minX;
+  const gSpanX = useCanonical ? ((FLORA_TILE_MAX - FLORA_TILE_MIN) / gridN) : Math.max(1, (maxX - minX) / gridN);
+  const gMinZ = useCanonical ? FLORA_TILE_MIN : minZ;
+  const gSpanZ = useCanonical ? ((FLORA_TILE_MAX - FLORA_TILE_MIN) / gridN) : Math.max(1, (maxZ - minZ) / gridN);
+
+  const buckets = Array.from({ length: gridN * gridN }, () => []);
+  for (let i = 0; i < spots.length; i++) {
+    const sp = spots[i];
+    const tx = Math.max(0, Math.min(gridN - 1, Math.floor((getX(sp) - gMinX) / gSpanX)));
+    const tz = Math.max(0, Math.min(gridN - 1, Math.floor((getZ(sp) - gMinZ) / gSpanZ)));
+    buckets[tz * gridN + tx].push(sp);
+  }
+  const nonEmpty = [];
+  for (let ti = 0; ti < buckets.length; ti++) {
+    if (buckets[ti].length > 0) {
+      const tx = ti % gridN;
+      const tz = (ti / gridN) | 0;
+      nonEmpty.push({ tag: `t${tx}_${tz}`, items: buckets[ti] });
+    }
+  }
+  return nonEmpty;
+}
+
+function finalizeFloraTileMesh(im, padM = 2.0) {
+  im.instanceMatrix.needsUpdate = true;
+  if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  im.computeBoundingBox();
+  im.computeBoundingSphere();
+  if (im.boundingBox && !im.boundingBox.isEmpty()) {
+    const boxSphere = new THREE.Sphere();
+    im.boundingBox.getBoundingSphere(boxSphere);
+    if (!im.boundingSphere || boxSphere.radius < im.boundingSphere.radius) {
+      im.boundingSphere = boxSphere;
+    }
+  }
+  if (im.boundingSphere && Number.isFinite(im.boundingSphere.radius)) {
+    im.boundingSphere.radius += padM;
+  }
+  im.frustumCulled = true;
+  return im;
+}
+
 function hash2(ix, iz, seed = 0) {
   let h = (Math.imul(ix | 0, 374761393) + Math.imul(iz | 0, 668265263) + Math.imul(seed | 0, 1442695041)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -803,6 +880,7 @@ function spawnPhotogramSpecies(root, {
   forceFoliage = false,
   useLodForFast = true,
   usePlatanusBark = false,
+  streetDetailMaxDist = null,
 } = {}) {
   const totalCount = (spots?.length || 0) + (noShadowSpots?.length || 0);
   if (totalCount === 0) return;
@@ -829,36 +907,58 @@ function spawnPhotogramSpecies(root, {
         const col = new THREE.Color();
         const barkCol = new THREE.Color();
 
+        let tiledMeshCount = 0;
         const populateBatch = (geo, mat, batchSpots, batchTag, isFol, doCast) => {
           if (!batchSpots || batchSpots.length === 0) return;
-          const im = new THREE.InstancedMesh(geo, mat, batchSpots.length);
-          im.name = `${name}-${isFol ? 'foliage' : 'bark'}-${batchTag}`;
-          im.castShadow = doCast;
-          im.userData.castShadow = doCast;
-          im.receiveShadow = true;
-
-          for (let i = 0; i < batchSpots.length; i++) {
-            const sp = batchSpots[i];
-            dummy.position.set(sp.x, sp.y, sp.z);
-            dummy.rotation.set(sp.tiltX || 0, sp.yaw || 0, sp.tiltZ || 0);
-            dummy.scale.set(sp.sx, sp.sy, sp.sz ?? sp.sx);
-            dummy.updateMatrix();
-            im.setMatrixAt(i, dummy.matrix);
-
-            if (isFol) {
-              col.setRGB(sp.cr ?? 1.0, sp.cg ?? 1.0, sp.cb ?? 1.0);
-              im.setColorAt(i, col);
-            } else {
-              const bv = 0.88 + ((sp.cr ?? 1.0) - 0.85) * 0.4;
-              barkCol.setRGB(bv, bv * 0.98, bv * 0.95);
-              im.setColorAt(i, barkCol);
+          const swayPad = isFol ? Math.max(2.0, swayAmp * 8.0) : 1.5;
+          const totalBatchTris = floraGeoTriCount(geo) * batchSpots.length;
+          // Heavy tree/foliage batches (>= 80k tris), shadow-casting batches, and >=40k nearfast batches get 4x4 tiling;
+          // medium nearfast (20k..40k) gets 3x3; far-LOD & other medium batches get 2x2; tiny (<25k) stay 1 compact mesh!
+          const isLodBatch = String(batchTag).includes('-lod');
+          const isNearFastBatch = String(batchTag).includes('-nearfast');
+          const gridN = doCast
+            ? 4
+            : (isLodBatch
+              ? 2
+              : (isNearFastBatch
+                ? (totalBatchTris >= 40000 ? 4 : (totalBatchTris >= 20000 ? 3 : 2))
+                : (totalBatchTris >= 80000 ? 4 : (totalBatchTris >= 25000 ? 2 : 1))));
+          const tiles = partitionFloraTiles(batchSpots, { gridN });
+          for (let ti = 0; ti < tiles.length; ti++) {
+            const { tag, items } = tiles[ti];
+            const im = new THREE.InstancedMesh(geo, mat, items.length);
+            im.name = `${name}-${isFol ? 'foliage' : 'bark'}-${batchTag}-${tag}`;
+            im.castShadow = doCast;
+            im.userData.castShadow = doCast;
+            im.receiveShadow = true;
+            if (streetDetailMaxDist != null) {
+              im.userData.streetDetailMaxDist = streetDetailMaxDist;
+            } else if (isNearFastBatch && !isLodBatch && totalBatchTris >= 20000) {
+              // R56: Keep full photo-leaf nearfast tree tiles within 210m nearest-edge (~370m from walker) in Street Mode,
+              // while farLod canopies stay 100% visible across the entire 3km basin & Lookout keeps 100% of all trees!
+              im.userData.streetDetailMaxDist = 210;
             }
+
+            for (let i = 0; i < items.length; i++) {
+              const sp = items[i];
+              dummy.position.set(sp.x, sp.y, sp.z);
+              dummy.rotation.set(sp.tiltX || 0, sp.yaw || 0, sp.tiltZ || 0);
+              dummy.scale.set(sp.sx, sp.sy, sp.sz ?? sp.sx);
+              dummy.updateMatrix();
+              im.setMatrixAt(i, dummy.matrix);
+
+              if (isFol) {
+                col.setRGB(sp.cr ?? 1.0, sp.cg ?? 1.0, sp.cb ?? 1.0);
+                im.setColorAt(i, col);
+              } else {
+                const bv = 0.88 + ((sp.cr ?? 1.0) - 0.85) * 0.4;
+                barkCol.setRGB(bv, bv * 0.98, bv * 0.95);
+                im.setColorAt(i, barkCol);
+              }
+            }
+            speciesGroup.add(finalizeFloraTileMesh(im, swayPad));
+            tiledMeshCount++;
           }
-          im.instanceMatrix.needsUpdate = true;
-          if (im.instanceColor) im.instanceColor.needsUpdate = true;
-          im.computeBoundingSphere();
-          im.frustumCulled = true;
-          speciesGroup.add(im);
         };
 
         let totalTris = 0;
@@ -963,7 +1063,7 @@ function spawnPhotogramSpecies(root, {
         const fastCount = (castFoliageShadow ? 0 : spots.length) + noShadowSpots.length;
         console.log(
           `[flora] instanced 3D photogram ${name}: ${shadowCount} shadow (${totalTris}t) + `
-          + `${fastCount} fast (${lodTris || totalTris}t/inst)`,
+          + `${fastCount} fast (${lodTris || totalTris}t/inst) across ${tiledMeshCount} spatial tiles`,
         );
         resolve(speciesGroup);
       },
@@ -1212,27 +1312,32 @@ function spawnCrossedCardSpecies(root, {
     swaySeed,
     isTreeCanopy: false,
   });
-  const im = new THREE.InstancedMesh(geo, mat, spots.length);
-  im.name = name;
-  im.castShadow = false;
-  im.userData.castShadow = false;
-  im.receiveShadow = true;
   const dummy = new THREE.Object3D();
   const col = new THREE.Color();
-  for (let i = 0; i < spots.length; i++) {
-    const sp = spots[i];
-    dummy.position.set(sp.x, sp.y, sp.z);
-    dummy.rotation.set(sp.tiltX || 0, sp.yaw || 0, sp.tiltZ || 0);
-    dummy.scale.set(sp.sx, sp.sy, sp.sz ?? sp.sx);
-    dummy.updateMatrix();
-    im.setMatrixAt(i, dummy.matrix);
-    col.setRGB(sp.cr ?? 1.0, sp.cg ?? 1.0, sp.cb ?? 1.0);
-    im.setColorAt(i, col);
+  // Crossed-card groundcover uses compact 2x2 quadrants + streetDetailMaxDist=130 (cuts ~20 micro-tiles!)
+  const tiles = partitionFloraTiles(spots, { gridN: 2 });
+  const swayPad = Math.max(1.5, swayAmp * 6.0);
+  for (let ti = 0; ti < tiles.length; ti++) {
+    const { tag, items } = tiles[ti];
+    const im = new THREE.InstancedMesh(geo, mat, items.length);
+    im.name = `${name}:${tag}`;
+    im.castShadow = false;
+    im.userData.castShadow = false;
+    im.receiveShadow = true;
+    im.userData.streetDetailMaxDist = FLORA_UNDERGROWTH_MAX_DIST;
+    for (let i = 0; i < items.length; i++) {
+      const sp = items[i];
+      dummy.position.set(sp.x, sp.y, sp.z);
+      dummy.rotation.set(sp.tiltX || 0, sp.yaw || 0, sp.tiltZ || 0);
+      dummy.scale.set(sp.sx, sp.sy, sp.sz ?? sp.sx);
+      dummy.updateMatrix();
+      im.setMatrixAt(i, dummy.matrix);
+      col.setRGB(sp.cr ?? 1.0, sp.cg ?? 1.0, sp.cb ?? 1.0);
+      im.setColorAt(i, col);
+    }
+    root.add(finalizeFloraTileMesh(im, swayPad));
   }
-  im.instanceMatrix.needsUpdate = true;
-  if (im.instanceColor) im.instanceColor.needsUpdate = true;
-  root.add(im);
-  console.log(`[flora] instanced lean crossed-card ${name}: ${spots.length} instances (${nCards * 2} tris/inst)`);
+  console.log(`[flora] instanced lean crossed-card ${name}: ${spots.length} instances (${nCards * 2} tris/inst) across ${tiles.length} spatial tiles`);
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -1603,7 +1708,7 @@ function isBlockingHeroCamera(x, z) {
 
 export function buildAtticaFlora() {
   const root = new THREE.Group();
-  root.name = 'attica-mediterranean-flora';
+  root.name = 'athens-406bce-flora';
 
   const rng = new RNG('athens-406bce-photogram-flora-v4-lush');
 
@@ -2725,6 +2830,7 @@ export function buildAtticaFlora() {
       potIM.castShadow = false;
       potIM.userData.castShadow = false;
       potIM.receiveShadow = true;
+      potIM.userData.streetDetailMaxDist = FLORA_UNDERGROWTH_MAX_DIST;
       const dummy = new THREE.Object3D();
       for (let i = 0; i < potSpots.length; i++) {
         const pt = potSpots[i];
@@ -2743,8 +2849,7 @@ export function buildAtticaFlora() {
           addLavenderBush(pt.x, pt.z, 0.90 * pt.sc, 1.24 * pt.sc, 0.42);
         }
       }
-      potIM.instanceMatrix.needsUpdate = true;
-      root.add(potIM);
+      root.add(finalizeFloraTileMesh(potIM, 1.0));
     }
   }
 
@@ -3354,6 +3459,7 @@ export function buildAtticaFlora() {
     swayAmp: 0.04,
     swaySeed: 9.1,
     castFoliageShadow: false,
+    streetDetailMaxDist: FLORA_UNDERGROWTH_MAX_DIST,
   });
 
   // =========================================================================
@@ -3386,27 +3492,33 @@ export function buildAtticaFlora() {
             metalness: 0.0,
           });
           if (!overrideMat) mat.name = `${name}-mat`;
-          const im = new THREE.InstancedMesh(geo, mat, rockSpots.length);
-          im.name = name;
-          im.castShadow = false;
-          im.userData.castShadow = false;
-          im.receiveShadow = true;
           const dummy = new THREE.Object3D();
           const col = new THREE.Color();
-          for (let i = 0; i < rockSpots.length; i++) {
-            const sp = rockSpots[i];
-            dummy.position.set(sp.x, sp.y, sp.z);
-            dummy.rotation.set(sp.tiltX || 0, sp.yaw || 0, sp.tiltZ || 0);
-            dummy.scale.set(sp.sx, sp.sy, sp.sz ?? sp.sx);
-            dummy.updateMatrix();
-            im.setMatrixAt(i, dummy.matrix);
-            col.setRGB(sp.cr ?? 1.0, sp.cg ?? 1.0, sp.cb ?? 1.0);
-            im.setColorAt(i, col);
+          const rockGroup = new THREE.Group();
+          rockGroup.name = name;
+          const tiles = partitionFloraTiles(rockSpots, { gridN: floraGeoTriCount(geo) * rockSpots.length >= 60000 ? 3 : 2 });
+          for (let ti = 0; ti < tiles.length; ti++) {
+            const { tag, items } = tiles[ti];
+            const im = new THREE.InstancedMesh(geo, mat, items.length);
+            im.name = `${name}:${tag}`;
+            im.castShadow = false;
+            im.userData.castShadow = false;
+            im.receiveShadow = true;
+            im.userData.streetDetailMaxDist = FLORA_UNDERGROWTH_MAX_DIST;
+            for (let i = 0; i < items.length; i++) {
+              const sp = items[i];
+              dummy.position.set(sp.x, sp.y, sp.z);
+              dummy.rotation.set(sp.tiltX || 0, sp.yaw || 0, sp.tiltZ || 0);
+              dummy.scale.set(sp.sx, sp.sy, sp.sz ?? sp.sx);
+              dummy.updateMatrix();
+              im.setMatrixAt(i, dummy.matrix);
+              col.setRGB(sp.cr ?? 1.0, sp.cg ?? 1.0, sp.cb ?? 1.0);
+              im.setColorAt(i, col);
+            }
+            rockGroup.add(finalizeFloraTileMesh(im, 1.5));
           }
-          im.instanceMatrix.needsUpdate = true;
-          if (im.instanceColor) im.instanceColor.needsUpdate = true;
-          root.add(im);
-          resolve(im);
+          root.add(rockGroup);
+          resolve(rockGroup);
         },
         undefined,
         () => resolve(null),
@@ -3959,6 +4071,7 @@ export function buildAtticaFlora() {
     swaySeed: 21.3,
     castFoliageShadow: false,
     forceFoliage: true,
+    streetDetailMaxDist: FLORA_UNDERGROWTH_MAX_DIST,
   });
   spawnPhotogramSpecies(root, {
     url: '/external_assets/pbr/models/props/shrub_01.glb',
@@ -3979,6 +4092,7 @@ export function buildAtticaFlora() {
     swaySeed: 23.7,
     castFoliageShadow: false,
     forceFoliage: true,
+    streetDetailMaxDist: FLORA_UNDERGROWTH_MAX_DIST,
   });
   spawnPhotogramSpecies(root, {
     url: '/external_assets/pbr/models/trees/fern_02.glb',
@@ -3998,6 +4112,7 @@ export function buildAtticaFlora() {
     swaySeed: 11.7,
     castFoliageShadow: false,
     forceFoliage: true,
+    streetDetailMaxDist: FLORA_UNDERGROWTH_MAX_DIST,
   });
   spawnPhotogramSpecies(root, {
     url: '/external_assets/pbr/models/trees/flower_gazania.glb',
@@ -4017,6 +4132,7 @@ export function buildAtticaFlora() {
     swaySeed: 12.9,
     castFoliageShadow: false,
     forceFoliage: true,
+    streetDetailMaxDist: FLORA_UNDERGROWTH_MAX_DIST,
   });
 
   // Ultra-lean 6-tri Crossed-Card Mediterranean Maquis, Lavender/Rosemary, Wildflowers/Oleanders & Grass/Reeds
@@ -4231,28 +4347,29 @@ export function buildAtticaFlora() {
     ivyMat.emissiveNode = sageFill.add(sunlitIvy).add(backGlow);
   }
   const ivyGeo = buildIvyCurtainGeometry();
-  const ivyIM = new THREE.InstancedMesh(ivyGeo, ivyMat, ivyCurtains.length);
-  ivyIM.name = 'attica-cascading-ivy';
-  ivyIM.castShadow = false;
-  ivyIM.userData.castShadow = false;
-  ivyIM.receiveShadow = true;
   {
     const dummy = new THREE.Object3D();
     const col = new THREE.Color();
-    for (let i = 0; i < ivyCurtains.length; i++) {
-      const it = ivyCurtains[i];
-      dummy.position.set(it.x, it.y, it.z);
-      dummy.rotation.set(0, it.yaw, 0);
-      dummy.scale.set(it.sx, it.sy, it.sx);
-      dummy.updateMatrix();
-      ivyIM.setMatrixAt(i, dummy.matrix);
-      col.setRGB(it.cr, it.cg, it.cb);
-      ivyIM.setColorAt(i, col);
+    for (const { tag, items } of partitionFloraTiles(ivyCurtains, { gridN: 2 })) {
+      const ivyIM = new THREE.InstancedMesh(ivyGeo, ivyMat, items.length);
+      ivyIM.name = `attica-cascading-ivy:${tag}`;
+      ivyIM.castShadow = false;
+      ivyIM.userData.castShadow = false;
+      ivyIM.receiveShadow = true;
+      ivyIM.userData.streetDetailMaxDist = FLORA_UNDERGROWTH_MAX_DIST;
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        dummy.position.set(it.x, it.y, it.z);
+        dummy.rotation.set(0, it.yaw, 0);
+        dummy.scale.set(it.sx, it.sy, it.sx);
+        dummy.updateMatrix();
+        ivyIM.setMatrixAt(i, dummy.matrix);
+        col.setRGB(it.cr, it.cg, it.cb);
+        ivyIM.setColorAt(i, col);
+      }
+      root.add(finalizeFloraTileMesh(ivyIM, 1.5));
     }
-    ivyIM.instanceMatrix.needsUpdate = true;
-    if (ivyIM.instanceColor) ivyIM.instanceColor.needsUpdate = true;
   }
-  root.add(ivyIM);
 
   // =========================================================================
   // 7b. CLIMBING ATTIC GRAPEVINES (Vitis vinifera) WITH HANGING GRAPE CLUSTERS
@@ -4402,6 +4519,7 @@ export function buildAtticaFlora() {
     vineIM.castShadow = false;
     vineIM.userData.castShadow = false;
     vineIM.receiveShadow = true;
+    vineIM.userData.streetDetailMaxDist = FLORA_UNDERGROWTH_MAX_DIST;
     const dummy = new THREE.Object3D();
     const col = new THREE.Color();
     for (let i = 0; i < vineSpots.length; i++) {
@@ -4416,9 +4534,7 @@ export function buildAtticaFlora() {
       col.setRGB(vv, vv * 1.02, vv * 0.94);
       vineIM.setColorAt(i, col);
     }
-    vineIM.instanceMatrix.needsUpdate = true;
-    if (vineIM.instanceColor) vineIM.instanceColor.needsUpdate = true;
-    root.add(vineIM);
+    root.add(finalizeFloraTileMesh(vineIM, 1.5));
   }
 
   // =========================================================================
@@ -4732,27 +4848,27 @@ export function buildAtticaFlora() {
 
     const spawnTuftIM = (name, geo, mat, list) => {
       if (!list.length) return;
-      const im = new THREE.InstancedMesh(geo, mat, list.length);
-      im.name = name;
-      im.castShadow = false;
-      im.userData.castShadow = false;
-      im.receiveShadow = true;
       const d = new THREE.Object3D();
       const c = new THREE.Color();
-      for (let i = 0; i < list.length; i++) {
-        const it = list[i];
-        d.position.set(it.x, it.y, it.z);
-        d.rotation.set(0, it.yaw, 0);
-        d.scale.set(it.sx, it.sy, it.sz);
-        d.updateMatrix();
-        im.setMatrixAt(i, d.matrix);
-        c.setRGB(it.cr, it.cg, it.cb);
-        im.setColorAt(i, c);
+      for (const { tag, items } of partitionFloraTiles(list, { gridN: 2 })) {
+        const im = new THREE.InstancedMesh(geo, mat, items.length);
+        im.name = `${name}:${tag}`;
+        im.castShadow = false;
+        im.userData.castShadow = false;
+        im.receiveShadow = true;
+        im.userData.streetDetailMaxDist = FLORA_UNDERGROWTH_MAX_DIST;
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          d.position.set(it.x, it.y, it.z);
+          d.rotation.set(0, it.yaw, 0);
+          d.scale.set(it.sx, it.sy, it.sz);
+          d.updateMatrix();
+          im.setMatrixAt(i, d.matrix);
+          c.setRGB(it.cr, it.cg, it.cb);
+          im.setColorAt(i, c);
+        }
+        root.add(finalizeFloraTileMesh(im, 1.0));
       }
-      im.instanceMatrix.needsUpdate = true;
-      if (im.instanceColor) im.instanceColor.needsUpdate = true;
-      im.computeBoundingSphere();
-      root.add(im);
     };
 
     const gTex = makeBotanicalCardTexture('grass');
@@ -4920,6 +5036,7 @@ export function buildAtticaFlora() {
         swaySeed: 27.9,
         castFoliageShadow: false,
         forceFoliage: true,
+        streetDetailMaxDist: FLORA_UNDERGROWTH_MAX_DIST,
       });
     }
   }

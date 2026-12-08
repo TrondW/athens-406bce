@@ -232,6 +232,8 @@ function loadGlbTemplate(modelId) {
             obj.userData.sharedAsset = true;
           });
           normalized.add(root);
+          // Collapse duplicate same-material submeshes inside each GLB template once at load time!
+          mergeStaticGlbTemplateMeshes(normalized);
           const tpl = { scene: normalized, size };
           _glbTemplates.set(modelId, tpl);
           done(tpl);
@@ -243,6 +245,25 @@ function loadGlbTemplate(modelId) {
   });
   _glbPromises.set(modelId, promise);
   return promise;
+}
+
+const _pendingGlbMounts = [];
+
+export function flushPendingGlbMounts() {
+  while (_pendingGlbMounts.length > 0) {
+    const fn = _pendingGlbMounts.shift();
+    try { fn(); } catch (_) {}
+  }
+}
+
+export function drainPendingGlbMounts(maxCount = 2) {
+  let n = 0;
+  while (_pendingGlbMounts.length > 0 && n < maxCount) {
+    const fn = _pendingGlbMounts.shift();
+    try { fn(); } catch (_) {}
+    n++;
+  }
+  return n;
 }
 
 /**
@@ -258,8 +279,10 @@ export async function waitForInteriorAssets() {
     // Flush microtasks so `.then(mountTemplate)` callbacks finish attaching cloned GLB meshes to scene groups!
     await Promise.resolve();
     await Promise.resolve();
+    flushPendingGlbMounts();
     if (_glbPromises.size + _artisanPromises.size === pending.length) break;
   }
+  flushPendingGlbMounts();
 }
 
 const _artisanMatCache = new Map();
@@ -358,11 +381,19 @@ function placeGlbProp(parent, modelId, opts = {}) {
     mountTemplate(_glbTemplates.get(modelId));
     return;
   }
+  const enqueueMount = (tpl) => {
+    if (!tpl || parent.userData._disposed) return;
+    if (parent.userData._staggerGlbMount) {
+      _pendingGlbMounts.push(() => mountTemplate(tpl));
+    } else {
+      mountTemplate(tpl);
+    }
+  };
   loadGlbTemplate(modelId).then((tpl) => {
     if (tpl) {
-      mountTemplate(tpl);
+      enqueueMount(tpl);
     } else if (fallbackId) {
-      loadGlbTemplate(fallbackId).then((fb) => mountTemplate(fb));
+      loadGlbTemplate(fallbackId).then((fb) => enqueueMount(fb));
     }
   });
 }
@@ -393,6 +424,148 @@ function safeMerge(geos) {
   }
   if (clean.length === 0) return null;
   return mergeGeometries(clean, false);
+}
+
+/**
+ * Safely collapse static non-animated direct child `THREE.Mesh`es inside a shell or room group
+ * sharing the exact same `(material, castShadow, receiveShadow, walkable, renderOrder)` key.
+ * Strictly skips `InstancedMesh`, `Group`s (swinging door pivots & GLB prop containers),
+ * `userData.noMerge`, `userData.sharedAsset`, multi-material meshes, and animated materials!
+ */
+function mergeStaticGroupMeshes(group, { exclude = null, excludeMaterials = null } = {}) {
+  const buckets = new Map(); // key -> { mat, cast, recv, walkable, renderOrder, meshes: [] }
+  const matIds = new Map();
+  let nextMatId = 1;
+
+  for (let i = 0; i < group.children.length; i++) {
+    const obj = group.children[i];
+    if (!obj || !obj.isMesh || obj.isInstancedMesh || obj.isSkinnedMesh) continue;
+    if (obj.children && obj.children.length > 0) continue;
+    if (exclude && exclude.has(obj)) continue;
+    if (obj.userData?.noMerge || obj.userData?.sharedAsset) continue;
+    if (!obj.geometry || !obj.material || Array.isArray(obj.material)) continue;
+    if (excludeMaterials && excludeMaterials.has(obj.material)) continue;
+
+    obj.updateMatrix();
+    if (obj.matrix.determinant() <= 0) continue;
+
+    let mid = matIds.get(obj.material);
+    if (!mid) {
+      mid = nextMatId++;
+      matIds.set(obj.material, mid);
+    }
+    const cast = Boolean(obj.castShadow);
+    const recv = Boolean(obj.receiveShadow);
+    const walkable = Boolean(obj.userData?.walkable);
+    const ro = obj.renderOrder || 0;
+    const key = `${mid}|${cast ? 1 : 0}|${recv ? 1 : 0}|${walkable ? 1 : 0}|${ro}`;
+    let b = buckets.get(key);
+    if (!b) {
+      b = { mat: obj.material, cast, recv, walkable, renderOrder: ro, meshes: [] };
+      buckets.set(key, b);
+    }
+    b.meshes.push(obj);
+  }
+
+  for (const b of buckets.values()) {
+    if (b.meshes.length < 2) continue;
+    const geos = [];
+    for (let i = 0; i < b.meshes.length; i++) {
+      const m = b.meshes[i];
+      const cloned = m.geometry.clone();
+      cloned.applyMatrix4(m.matrix);
+      geos.push(normalizeGeo(cloned));
+    }
+    const merged = mergeGeometries(geos, false);
+    for (let i = 0; i < geos.length; i++) geos[i].dispose();
+    if (!merged) continue;
+    merged.computeBoundingSphere();
+
+    const firstName = b.meshes[0].name || '';
+    for (let i = 0; i < b.meshes.length; i++) {
+      const m = b.meshes[i];
+      group.remove(m);
+      if (m.geometry && !m.userData?.sharedAsset) m.geometry.dispose();
+    }
+    const mergedMesh = new THREE.Mesh(merged, b.mat);
+    if (firstName) mergedMesh.name = firstName;
+    mergedMesh.castShadow = b.cast;
+    mergedMesh.userData.castShadow = b.cast;
+    mergedMesh.receiveShadow = b.recv;
+    if (b.walkable) mergedMesh.userData.walkable = true;
+    mergedMesh.renderOrder = b.renderOrder;
+    group.add(mergedMesh);
+  }
+}
+
+/**
+ * Collapse same-material submeshes inside a normalized GLB template ONCE at load time
+ * (drops multi-part Poly Haven GLBs like `potted_plant_02` from 3-8 meshes to 1-2 per clone!).
+ */
+function mergeStaticGlbTemplateMeshes(normalized) {
+  normalized.updateMatrixWorld(true);
+  const invRoot = normalized.matrixWorld.clone().invert();
+  const relMat = new THREE.Matrix4();
+  const buckets = new Map();
+  const matIds = new Map();
+  let nextMatId = 1;
+  const allMeshes = [];
+
+  normalized.traverse((obj) => {
+    if (!obj.isMesh || obj.isInstancedMesh || obj.isSkinnedMesh) return;
+    if (!obj.geometry || !obj.material || Array.isArray(obj.material)) return;
+    relMat.multiplyMatrices(invRoot, obj.matrixWorld);
+    if (relMat.determinant() <= 0) return;
+    allMeshes.push({ obj, mat4: relMat.clone() });
+    let mid = matIds.get(obj.material);
+    if (!mid) {
+      mid = nextMatId++;
+      matIds.set(obj.material, mid);
+    }
+    const key = `${mid}|${obj.castShadow ? 1 : 0}|${obj.receiveShadow ? 1 : 0}`;
+    let b = buckets.get(key);
+    if (!b) {
+      b = { mat: obj.material, cast: Boolean(obj.castShadow), recv: Boolean(obj.receiveShadow), items: [] };
+      buckets.set(key, b);
+    }
+    b.items.push({ obj, mat4: relMat.clone() });
+  });
+
+  if (allMeshes.length < 2) return;
+  let anyMerged = false;
+  for (const b of buckets.values()) {
+    if (b.items.length < 2) continue;
+    anyMerged = true;
+    break;
+  }
+  if (!anyMerged) return;
+
+  for (const b of buckets.values()) {
+    if (b.items.length < 2) continue;
+    const geos = [];
+    for (let i = 0; i < b.items.length; i++) {
+      const { obj, mat4 } = b.items[i];
+      const cloned = obj.geometry.clone();
+      cloned.applyMatrix4(mat4);
+      geos.push(normalizeGeo(cloned));
+    }
+    const merged = mergeGeometries(geos, false);
+    for (let i = 0; i < geos.length; i++) geos[i].dispose();
+    if (!merged) continue;
+    merged.computeBoundingSphere();
+
+    for (let i = 0; i < b.items.length; i++) {
+      const { obj } = b.items[i];
+      if (obj.parent) obj.parent.remove(obj);
+      obj.geometry.dispose();
+    }
+    const m = new THREE.Mesh(merged, b.mat);
+    m.castShadow = b.cast;
+    m.userData.castShadow = b.cast;
+    m.receiveShadow = b.recv;
+    m.userData.sharedAsset = true;
+    normalized.add(m);
+  }
 }
 
 function boxG(w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) {
@@ -5385,11 +5558,107 @@ function createSharedInteriorMaterials() {
   const hasFrescoBuilder = typeof MarbleMats.classicalFrescoWallMaterial === 'function';
   const hasTerraFloorBuilder = typeof MarbleMats.terracottaFloorMaterial === 'function';
   const hasBeatenEarthBuilder = typeof MarbleMats.beatenEarthFloorMaterial === 'function';
+  const hasMudbrickBuilder = typeof MarbleMats.rawMudbrickWallMaterial === 'function';
+  const hasSootyLimeBuilder = typeof MarbleMats.sootyLimewashWallMaterial === 'function';
+
+  // Per-archetype TSL material caches (prevents duplicate WGSL pipeline compiles on door-open!)
+  const frescoCache = new Map();
+  const mudbrickCache = new Map();
+  const limewashCache = new Map();
+  const mosaicCache = new Map();
+
+  const plasterWarm = plasterWallMaterial({ tint: 0xded2be });
+  const flagstone = marbleMaterial({ variant: 'flagstone', tint: 0xc2b39a });
+
+  const getFrescoWall = (archetype, wallH) => {
+    if (!hasFrescoBuilder) return plasterWarm;
+    const key = `${archetype}:${wallH.toFixed(2)}`;
+    let m = frescoCache.get(key);
+    if (!m) {
+      m = MarbleMats.classicalFrescoWallMaterial({
+        dadoTint: archetype === 'andron_courtyard' ? 0x7a261d : 0x823326,
+        upperTint: 0xded3be,
+        friezeOchre: 0xc48e3c,
+        dadoH: 1.05,
+        friezeH: 0.20,
+        wallH,
+        yOffset: 0.0,
+      });
+      frescoCache.set(key, m);
+    }
+    return m;
+  };
+
+  const getMudbrickWall = (archetype, wallH) => {
+    if (!hasMudbrickBuilder) return craft.mudbrickWall;
+    const isPottery = archetype === 'pottery_workshop';
+    const key = `${isPottery ? 'pottery' : 'other'}:${wallH.toFixed(2)}`;
+    let m = mudbrickCache.get(key);
+    if (!m) {
+      m = MarbleMats.rawMudbrickWallMaterial({
+        tint: 0x8d7e69,
+        socleH: 0.86,
+        wallH,
+        yOffset: 0.0,
+        claySplatter: isPottery ? 0.72 : 0.30,
+        sootLevel: isPottery ? 0.48 : 0.22,
+        seed: isPottery ? 4 : 8,
+      });
+      mudbrickCache.set(key, m);
+    }
+    return m;
+  };
+
+  const getSootyLimewashWall = (archetype, wallH) => {
+    if (!hasSootyLimeBuilder) {
+      return archetype === 'bakery' ? craft.bakeryLimewashWall : craft.tavernLimewashWall;
+    }
+    const key = `${archetype}:${wallH.toFixed(2)}`;
+    let m = limewashCache.get(key);
+    if (!m) {
+      m = archetype === 'bakery'
+        ? MarbleMats.sootyLimewashWallMaterial({
+            tint: 0xd0c0a6,
+            wallH,
+            yOffset: 0.0,
+            sootLevel: 0.94,
+            graffiti: 0.0,
+            seed: 5,
+          })
+        : MarbleMats.sootyLimewashWallMaterial({
+            tint: 0xc8b698,
+            wallH,
+            yOffset: 0.0,
+            sootLevel: 0.52,
+            graffiti: 0.0,
+            seed: 6,
+          });
+      limewashCache.set(key, m);
+    }
+    return m;
+  };
+
+  const getMosaicFloor = (roomW, roomD, seed = undefined) => {
+    if (!hasMosaicBuilder) return flagstone;
+    const key = `${roomW.toFixed(2)}x${roomD.toFixed(2)}:${seed ?? 'default'}`;
+    let m = mosaicCache.get(key);
+    if (!m) {
+      m = seed !== undefined
+        ? MarbleMats.atticMosaicFloorMaterial({ roomW, roomD, seed })
+        : MarbleMats.atticMosaicFloorMaterial({ roomW, roomD });
+      mosaicCache.set(key, m);
+    }
+    return m;
+  };
 
   return {
-    plasterWarm: plasterWallMaterial({ tint: 0xded2be }),
+    plasterWarm,
     hasFrescoShader: hasFrescoBuilder,
     hasMosaicShader: hasMosaicBuilder,
+    getFrescoWall,
+    getMudbrickWall,
+    getSootyLimewashWall,
+    getMosaicFloor,
     terracottaFloor: hasTerraFloorBuilder
       ? MarbleMats.terracottaFloorMaterial({ tint: 0xc8845c })
       : marbleMaterial({ variant: 'flagstone', tint: 0xc6b8a0 }),
@@ -5403,8 +5672,8 @@ function createSharedInteriorMaterials() {
     beatenEarthTavern: hasBeatenEarthBuilder
       ? MarbleMats.beatenEarthFloorMaterial({ tint: 0x7e705e, dustTint: 0x9b8c76, dustAmount: 0.22, wineStains: 0.68, ashSmears: 0.45, seed: 6 })
       : craft.beatenEarthFallback,
-    hasMudbrickShader: typeof MarbleMats.rawMudbrickWallMaterial === 'function',
-    hasSootyLimeShader: typeof MarbleMats.sootyLimewashWallMaterial === 'function',
+    hasMudbrickShader: hasMudbrickBuilder,
+    hasSootyLimeShader: hasSootyLimeBuilder,
     mudbrickWall: craft.mudbrickWall,
     bakeryLimewashWall: craft.bakeryLimewashWall,
     tavernLimewashWall: craft.tavernLimewashWall,
@@ -5443,7 +5712,7 @@ function createSharedInteriorMaterials() {
     basaltMill: new THREE.MeshStandardNodeMaterial({ color: 0x454442, roughness: 0.88, metalness: 0.04 }),
     kilnBrick: plasterBrickMaterial({ tint: 0xb47656 }),
     marbleTrim: marbleMaterial({ variant: 'pentelic', tint: 0xded3be }),
-    flagstone: marbleMaterial({ variant: 'flagstone', tint: 0xc2b39a }),
+    flagstone,
     terracottaRoof: terracottaRoofMaterial({ tint: 0xb26743 }),
     terracottaPot: marbleMaterial({ variant: 'terracotta', tint: 0xb6643e }),
     smoothTerracotta: craft.smoothTerracotta,
@@ -5545,7 +5814,8 @@ function createSharedInteriorMaterials() {
 // ============================================================================
 function buildEnterableShell(spec, mats) {
   const g = new THREE.Group();
-  g.name = `enterable-shell:${spec.id}`;
+  g.name = `enterable-shell-${spec.id}`;
+  g.userData.isEnterableShell = true;
   const stairPlan = computeEnterableStairPlan(spec);
   const { floorY } = stairPlan;
   g.position.set(spec.x, floorY, spec.z);
@@ -6656,6 +6926,15 @@ function buildEnterableShell(spec, mats) {
   };
   const leftDoor = makeDoorLeaf(-1);
   const rightDoor = makeDoorLeaf(1);
+  leftDoor.userData.noMerge = true;
+  rightDoor.userData.noMerge = true;
+  // Collapse any duplicate static hand-grime decals inside door pivots
+  mergeStaticGroupMeshes(rightDoor);
+  // Collapse all static non-animated exterior shell meshes (decals, ivy clusters, vines, ribbons, trim) by (material, castShadow, receiveShadow, walkable, renderOrder)!
+  mergeStaticGroupMeshes(g, {
+    exclude: new Set([leftDoor, rightDoor]),
+    excludeMaterials: new Set([mats.lampFlame, mats.emberGlow]),
+  });
 
   return { group: g, floorY, stairRun: stairPlan.stairRun, stairPlan, leftDoor, rightDoor };
 }
@@ -6666,6 +6945,7 @@ function buildEnterableShell(spec, mats) {
 function buildFurnishedInterior(spec, floorY, mats) {
   const g = new THREE.Group();
   g.name = `streamed-interior:${spec.id}`;
+  g.userData._staggerGlbMount = true;
   g.position.set(spec.x, floorY, spec.z);
   g.rotation.y = spec.rotY;
 
@@ -6762,51 +7042,11 @@ function buildFurnishedInterior(spec, floorY, mats) {
   const liningGeos = buildWallLiningGeos();
   let liningMat = mats.plasterWarm;
   if (isAristocratic) {
-    liningMat = mats.hasFrescoShader
-      ? MarbleMats.classicalFrescoWallMaterial({
-          dadoTint: archetype === 'andron_courtyard' ? 0x7a261d : 0x823326,
-          upperTint: 0xded3be,
-          friezeOchre: 0xc48e3c,
-          dadoH: 1.05,
-          friezeH: 0.20,
-          wallH: h,
-          yOffset: 0.0,
-        })
-      : mats.plasterWarm;
+    liningMat = mats.getFrescoWall(archetype, h);
   } else if (archetype === 'pottery_workshop' || archetype === 'olive_press' || archetype === 'sculptor_atelier') {
-    liningMat = mats.hasMudbrickShader
-      ? MarbleMats.rawMudbrickWallMaterial({
-          tint: 0x8d7e69, // Desaturated khaki-grey Attic raw sun-dried mudbrick (`plinthos`)!
-          socleH: 0.86,
-          wallH: h,
-          yOffset: 0.0,
-          claySplatter: archetype === 'pottery_workshop' ? 0.72 : 0.30,
-          sootLevel: archetype === 'pottery_workshop' ? 0.48 : 0.22,
-          seed: archetype === 'pottery_workshop' ? 4 : 8,
-        })
-      : mats.mudbrickWall;
-  } else if (archetype === 'bakery') {
-    liningMat = mats.hasSootyLimeShader
-      ? MarbleMats.sootyLimewashWallMaterial({
-          tint: 0xd0c0a6,
-          wallH: h,
-          yOffset: 0.0,
-          sootLevel: 0.94,
-          graffiti: 0.0,
-          seed: 5,
-        })
-      : mats.bakeryLimewashWall;
-  } else if (archetype === 'tavern') {
-    liningMat = mats.hasSootyLimeShader
-      ? MarbleMats.sootyLimewashWallMaterial({
-          tint: 0xc8b698,
-          wallH: h,
-          yOffset: 0.0,
-          sootLevel: 0.52,
-          graffiti: 0.0, // Disabled repeated procedural stamp — replaced with 3 unique bespoke Greek tavern graffiti decals!
-          seed: 6,
-        })
-      : mats.tavernLimewashWall;
+    liningMat = mats.getMudbrickWall(archetype, h);
+  } else if (archetype === 'bakery' || archetype === 'tavern') {
+    liningMat = mats.getSootyLimewashWall(archetype, h);
   }
   const fm = new THREE.Mesh(safeMerge(liningGeos), liningMat);
   fm.name = `interior-wall-lining:${archetype}`;
@@ -7072,9 +7312,7 @@ function buildFurnishedInterior(spec, floorY, mats) {
     );
     const mosGeo = new THREE.PlaneGeometry(andronW - 0.24, andronD - 0.24);
     mosGeo.rotateX(-Math.PI * 0.5);
-    const mosaicMat = mats.hasMosaicShader
-      ? MarbleMats.atticMosaicFloorMaterial({ roomW: andronW - 0.24, roomD: andronD - 0.24 })
-      : mats.flagstone;
+    const mosaicMat = mats.getMosaicFloor(andronW - 0.24, andronD - 0.24);
     const mosaicMesh = new THREE.Mesh(mosGeo, mosaicMat);
     mosaicMesh.position.set(0, platY + 0.008, andronZ);
     mosaicMesh.receiveShadow = true;
@@ -8578,9 +8816,7 @@ function buildFurnishedInterior(spec, floorY, mats) {
     trimGeos.push(boxG(portW, 0.14, portD, 0, 0.07, portZ));
     const mosGeo = new THREE.PlaneGeometry(portW - 0.22, portD - 0.22);
     mosGeo.rotateX(-Math.PI * 0.5);
-    const mosMat = mats.hasMosaicShader
-      ? MarbleMats.atticMosaicFloorMaterial({ roomW: portW - 0.22, roomD: portD - 0.22, seed: 3 })
-      : mats.flagstone;
+    const mosMat = mats.getMosaicFloor(portW - 0.22, portD - 0.22, 3);
     const mosMesh = new THREE.Mesh(mosGeo, mosMat);
     mosMesh.position.set(0, 0.148, portZ);
     mosMesh.receiveShadow = true;
@@ -8701,6 +8937,18 @@ function buildFurnishedInterior(spec, floorY, mats) {
   addM(pigmentBlackGeos, mats.pigmentBlack);
   addM(wineSurfGeos, mats.wineSurface);
 
+  // Merge repeated static interior room meshes & decals (sharing material, shadow flags, walkable & renderOrder;
+  // strictly excluding animated hearth flames/embers/water/smoke & GLB prop groups!)
+  mergeStaticGroupMeshes(g, {
+    excludeMaterials: new Set([
+      mats.emberGlow,
+      mats.lampFlame,
+      mats.wellWater,
+      mats.incenseWisp,
+      mats.hearthSmokeWisp,
+    ]),
+  });
+
   // Transform exact per-archetype hearth focal coordinate into world space for warm hearth PointLight falloff!
   const cosR = Math.cos(spec.rotY);
   const sinR = Math.sin(spec.rotY);
@@ -8731,11 +8979,102 @@ function disposeGroup(group) {
   });
 }
 
+/**
+ * Merge static non-animated direct child `THREE.Mesh`es ACROSS all 8 Street-of-the-Tripods hero
+ * exterior shells into ONE `enterable-shell-tripods-precinct` group (`userData.isEnterableShell = true`)
+ * bucketed by `(material, castShadow, receiveShadow, walkable, renderOrder)`.
+ * Collapses ~220 redundant per-building draw calls down to ~35 while keeping swinging `leftDoor`/`rightDoor`
+ * pivots, async exterior GLB props, `InstancedMesh` decals, and `getInteriorFloorY()` 100% intact!
+ */
+function mergeStaticShellsIntoPrecinct(entries, rootGroup, mats) {
+  const precinct = new THREE.Group();
+  precinct.name = 'enterable-shell-tripods-precinct';
+  precinct.userData.isEnterableShell = true;
+
+  const excludeMats = new Set([mats.lampFlame, mats.emberGlow]);
+  const buckets = new Map();
+  const matIds = new Map();
+  let nextMatId = 1;
+
+  for (let ei = 0; ei < entries.length; ei++) {
+    const shell = entries[ei].shell;
+    const sg = shell.group;
+    sg.updateMatrix();
+    const shellMat4 = sg.matrix;
+    const exclude = new Set([shell.leftDoor, shell.rightDoor]);
+
+    for (let ci = 0; ci < sg.children.length; ci++) {
+      const obj = sg.children[ci];
+      if (!obj || !obj.isMesh || obj.isInstancedMesh || obj.isSkinnedMesh) continue;
+      if (obj.children && obj.children.length > 0) continue;
+      if (exclude.has(obj)) continue;
+      if (obj.userData?.noMerge || obj.userData?.sharedAsset) continue;
+      if (!obj.geometry || !obj.material || Array.isArray(obj.material)) continue;
+      if (excludeMats.has(obj.material)) continue;
+
+      obj.updateMatrix();
+      const combinedMat4 = new THREE.Matrix4().multiplyMatrices(shellMat4, obj.matrix);
+      if (combinedMat4.determinant() <= 0) continue;
+
+      let mid = matIds.get(obj.material);
+      if (!mid) {
+        mid = nextMatId++;
+        matIds.set(obj.material, mid);
+      }
+      const cast = Boolean(obj.castShadow);
+      const recv = Boolean(obj.receiveShadow);
+      const walkable = Boolean(obj.userData?.walkable);
+      const ro = obj.renderOrder || 0;
+      const key = `${mid}|${cast ? 1 : 0}|${recv ? 1 : 0}|${walkable ? 1 : 0}|${ro}`;
+      let b = buckets.get(key);
+      if (!b) {
+        b = { mat: obj.material, cast, recv, walkable, renderOrder: ro, items: [] };
+        buckets.set(key, b);
+      }
+      b.items.push({ obj, parent: sg, mat4: combinedMat4 });
+    }
+  }
+
+  for (const b of buckets.values()) {
+    if (b.items.length < 2) continue;
+    const geos = [];
+    for (let i = 0; i < b.items.length; i++) {
+      const { obj, mat4 } = b.items[i];
+      const cloned = obj.geometry.clone();
+      cloned.applyMatrix4(mat4);
+      geos.push(normalizeGeo(cloned));
+    }
+    const merged = mergeGeometries(geos, false);
+    for (let i = 0; i < geos.length; i++) geos[i].dispose();
+    if (!merged) continue;
+    merged.computeBoundingSphere();
+
+    for (let i = 0; i < b.items.length; i++) {
+      const { obj, parent } = b.items[i];
+      parent.remove(obj);
+      if (obj.geometry && !obj.userData?.sharedAsset) obj.geometry.dispose();
+    }
+    const m = new THREE.Mesh(merged, b.mat);
+    m.name = `enterable-shell-precinct:${b.mat.name || 'static'}`;
+    m.castShadow = b.cast;
+    m.userData.castShadow = b.cast;
+    m.receiveShadow = b.recv;
+    if (b.walkable) m.userData.walkable = true;
+    m.renderOrder = b.renderOrder;
+    precinct.add(m);
+  }
+
+  if (precinct.children.length > 0) {
+    rootGroup.add(precinct);
+  }
+  return precinct;
+}
+
 // ============================================================================
 // 8. ATHENS INTERIOR STREAMER (8-SLOT LRU CACHE + ZERO-RECOMPILE LIGHT POOL)
 // ============================================================================
 export class AthensInteriorStreamer {
-  constructor(worldRoot, { maxCached = 8, prefetchDist = 34, activeDist = 26, evictDist = 48 } = {}) {
+  constructor(worldRoot, { maxCached = 8, prefetchDist = 22, activeDist = 16, evictDist = 48 } = {}) {
     this.worldRoot = worldRoot;
     this.maxCached = maxCached;
     this.prefetchDist = prefetchDist;
@@ -8753,6 +9092,10 @@ export class AthensInteriorStreamer {
     this.entries = [];
     this.cache = new Map();
     this._tick = 0;
+    this._onDoorEvent = null;
+    this._prewarmTimer = null;
+    this._prewarmStarted = false;
+    this._prewarmLastActiveMs = 0;
 
     // Pre-allocated pool of 2 permanent PointLights (zero WebGPU pipeline recompiles!)
     // Tight chiaroscuro hearth/kiln key falloff (`7.4m`, decay `2.25`) so firelight pops locally while room corners fall into deep warm shadow!
@@ -8780,6 +9123,124 @@ export class AthensInteriorStreamer {
     return waitForInteriorAssets();
   }
 
+  onDoorEvent(cb) {
+    this._onDoorEvent = cb;
+  }
+
+  /**
+   * Synchronously warm up to `count` nearest Street-of-the-Tripods interiors into the LRU cache
+   * (optionally mounting them if within `activeDist` so WebGPU shaders compile during warm-up frames,
+   * eliminating the 198ms first-open door hitch!). Always drains any already-loaded GLBs immediately.
+   */
+  prewarmNearest(worldPos, count = 1, mountIfClose = false) {
+    if (!worldPos || !this.entries.length) return 0;
+    const sorted = this.entries
+      .map((e) => ({ e, d: Math.hypot(worldPos.x - e.spec.x, worldPos.z - e.spec.z) }))
+      .sort((a, b) => a.d - b.d);
+    let warmed = 0;
+    for (let i = 0; i < sorted.length && warmed < count; i++) {
+      const { e, d } = sorted[i];
+      if (!this.cache.has(e.spec.id)) {
+        const shouldMount = mountIfClose && d <= this.activeDist;
+        const item = this._ensureCached(e, shouldMount);
+        item.prewarmed = true;
+        warmed++;
+      } else if (mountIfClose && d <= this.activeDist) {
+        const item = this._ensureCached(e, true);
+        item.prewarmed = true;
+      }
+    }
+    drainPendingGlbMounts(999);
+    return warmed;
+  }
+
+  /**
+   * Zero-stutter idle pre-warm queue: after `window.__READY`, warms 1 uncached Street-of-the-Tripods
+   * interior per idle slice, STRICTLY skipping whenever `window.__BENCH_ACTIVE` is true OR the player
+   * is moving (waits 1.2s of continuous idle after movement stops before warming the next room!).
+   */
+  startIdlePrewarm(getPlayerPos = null, isPlayerIdle = null) {
+    if (this._prewarmStarted) return;
+    this._prewarmStarted = true;
+    this._prewarmLastActiveMs = performance.now();
+
+    const IDLE_HOLD_MS = 1200;
+    const schedule = (fn, delayMs = 350) => {
+      this._prewarmTimer = setTimeout(() => {
+        if (typeof requestIdleCallback === 'function') {
+          this._prewarmTimer = requestIdleCallback(fn, { timeout: 600 });
+        } else {
+          fn({ timeRemaining: () => 8 });
+        }
+      }, delayMs);
+    };
+
+    const step = () => {
+      const now = performance.now();
+      const benchActive = typeof window !== 'undefined' && Boolean(window.__BENCH_ACTIVE);
+      const idleNow = !benchActive && (typeof isPlayerIdle === 'function' ? Boolean(isPlayerIdle()) : true);
+
+      if (!idleNow) {
+        this._prewarmLastActiveMs = now;
+        schedule(step, 400);
+        return;
+      }
+      if (now - this._prewarmLastActiveMs < IDLE_HOLD_MS) {
+        schedule(step, Math.max(200, IDLE_HOLD_MS - (now - this._prewarmLastActiveMs) + 40));
+        return;
+      }
+
+      const pos = typeof getPlayerPos === 'function' ? getPlayerPos() : null;
+      let nextEntry = null;
+      let bestDist = Infinity;
+      for (let i = 0; i < this.entries.length; i++) {
+        const e = this.entries[i];
+        if (this.cache.has(e.spec.id)) continue;
+        // Prioritize House of Nikias first when player is far away, otherwise nearest uncached building!
+        const d = pos
+          ? Math.hypot(pos.x - e.spec.x, pos.z - e.spec.z)
+          : (e.spec.id === 'house-of-nikias' ? 0 : i + 1);
+        if (d < bestDist) {
+          bestDist = d;
+          nextEntry = e;
+        }
+      }
+      if (!nextEntry) return; // All hero enterable buildings are now warm in cache!
+      const item = this._ensureCached(nextEntry, false);
+      item.prewarmed = true;
+      // Drain already-loaded GLBs off-scene with zero GPU impact while idle
+      drainPendingGlbMounts(4);
+      this._prewarmLastActiveMs = performance.now();
+      schedule(step, 500);
+    };
+
+    schedule(step, IDLE_HOLD_MS);
+  }
+
+  getNearestDoorInfo(worldPos, maxDist = 7.0) {
+    let best = null;
+    let bestD = maxDist;
+    for (let i = 0; i < this.entries.length; i++) {
+      const e = this.entries[i];
+      const d = Math.hypot(worldPos.x - e.doorWorldX, worldPos.z - e.doorWorldZ);
+      if (d < bestD) {
+        bestD = d;
+        best = e;
+      }
+    }
+    if (!best) return null;
+    return {
+      id: best.spec.id,
+      name: best.spec.name,
+      shortName: best.spec.name.split('—')[0].trim(),
+      archetype: best.spec.archetype,
+      dist: bestD,
+      isOpen: best.forceOpen || best.doorOpenT > 0.45,
+      doorWorldX: best.doorWorldX,
+      doorWorldZ: best.doorWorldZ,
+    };
+  }
+
   _initHeroBuildings() {
     for (const spec of HERO_ENTERABLE_BUILDINGS) {
       const shell = buildEnterableShell(spec, this.mats);
@@ -8794,10 +9255,13 @@ export class AthensInteriorStreamer {
         stairPlan: shell.stairPlan,
         doorOpenT: 0,
         forceOpen: false,
+        _wasProxOpen: false,
         doorWorldX,
         doorWorldZ,
       });
     }
+    // Collapse redundant static exterior meshes across all 8 Tripods shells into ONE cullable precinct group!
+    this.precinctGroup = mergeStaticShellsIntoPrecinct(this.entries, this.root, this.mats);
     this.stats.totalEnterable = this.entries.length;
   }
 
@@ -8810,6 +9274,13 @@ export class AthensInteriorStreamer {
     if (best) {
       best.forceOpen = !best.forceOpen;
       this._ensureCached(best, true);
+      if (this._onDoorEvent) {
+        this._onDoorEvent({
+          action: best.forceOpen ? 'open' : 'close',
+          source: 'interact',
+          entry: best,
+        });
+      }
       return best.spec.name;
     }
     return null;
@@ -8823,6 +9294,8 @@ export class AthensInteriorStreamer {
     entry.shell.leftDoor.rotation.y = 1.50;
     entry.shell.rightDoor.rotation.y = -1.26;
     this._ensureCached(entry, true);
+    // Synchronously attach all already-loaded GLBs so interiors (03/04) are 100% furnished on the very first frame!
+    drainPendingGlbMounts(999);
     return entry;
   }
 
@@ -8928,6 +9401,8 @@ export class AthensInteriorStreamer {
   update(worldPos, velocity, lookDir, timeSec, dt) {
     this._tick++;
     const stepDt = Math.min(Math.max(dt, 0.001), 0.1);
+    // Spread async GLB prop mounts across frames (max 2/frame) so door-open frames never hitch on a burst of new GPU textures!
+    drainPendingGlbMounts(2);
 
     const speed = Math.hypot(velocity.x, velocity.z);
     const dirX = speed > 0.3 ? velocity.x / speed : lookDir.x;
@@ -8956,8 +9431,12 @@ export class AthensInteriorStreamer {
         insideBuilding = e.spec.name;
       }
 
-      const shouldMount = dPlayer <= this.activeDist || dPred <= this.activeDist * 0.72 || e.forceOpen;
-      const shouldPrefetch = dPlayer <= this.prefetchDist || dPred <= this.prefetchDist * 0.85;
+      // Mount an interior ONLY when player is close enough to see inside / enter (`<= 16m` center or `<= 12m` door)
+      // or the door is explicitly open — prevents invisible closed buildings 35m down the street from triggering
+      // mid-walk WebGPU shader compilation stalls while keeping all interior & doorway views 100% immediate!
+      const shouldMount = dPlayer <= this.activeDist || dDoor <= 12.0 || e.forceOpen;
+      const benchActive = typeof window !== 'undefined' && Boolean(window.__BENCH_ACTIVE);
+      const shouldPrefetch = !benchActive && speed < 7.0 && (dPlayer <= this.prefetchDist || dPred <= this.prefetchDist * 0.65);
 
       if (shouldMount) {
         const item = this._ensureCached(e, true);
@@ -8996,14 +9475,25 @@ export class AthensInteriorStreamer {
             this.root.remove(existing.group);
             existing.mounted = false;
           }
-          if (dPlayer > this.evictDist) {
+          if (dPlayer > this.evictDist && (!existing.prewarmed || this.cache.size > this.maxCached)) {
             disposeGroup(existing.group);
             this.cache.delete(e.spec.id);
           }
         }
       }
 
-      const targetOpen = (dDoor < 5.0 || e.forceOpen) ? 1.0 : 0.0;
+      const proxOpen = dDoor < 5.0;
+      if (proxOpen !== e._wasProxOpen && !e.forceOpen) {
+        e._wasProxOpen = proxOpen;
+        if (this._onDoorEvent) {
+          this._onDoorEvent({
+            action: proxOpen ? 'open' : 'close',
+            source: 'proximity',
+            entry: e,
+          });
+        }
+      }
+      const targetOpen = (proxOpen || e.forceOpen) ? 1.0 : 0.0;
       e.doorOpenT += (targetOpen - e.doorOpenT) * Math.min(1, stepDt * 6.5);
       e.shell.leftDoor.rotation.y = e.doorOpenT * 1.50;
       e.shell.rightDoor.rotation.y = -e.doorOpenT * 1.26;

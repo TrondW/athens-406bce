@@ -12,8 +12,10 @@ import { buildAthensFortifications } from './city/themistoclean_wall.js';
 import { buildAthensRoadsAndWaterworks } from './city/athens_roads.js';
 import { buildAthensNeighborhoods } from './city/athens_neighborhoods.js';
 import { buildAthensLivingProps, waitForPropModels } from './city/athens_living_props.js';
+import { queryNearestRoad } from './city/athens_master_plan.js';
 import { buildAthensCrowds, waitForCitizenScans } from './living/crowds.js';
 import { StreetWalkerController } from './core/walker_controller.js';
+import { AthensAudioEngine } from './core/athens_audio.js';
 import { AthensInteriorStreamer } from './streaming/interior_streamer.js';
 import { AthensCityStreamer } from './streaming/city_streamer.js';
 import { CAMERA_BOOKMARKS } from './data/monuments_406bce.js';
@@ -24,16 +26,44 @@ import { enuToWGS84 } from './geo/enu.js';
 const P = new URLSearchParams(location.search);
 const loadingEl = document.getElementById('loading');
 const hudEl = document.getElementById('hud');
+const controlsEl = document.getElementById('controls');
 const timeSlider = document.getElementById('solar-hour');
 const timeLabel = document.getElementById('solar-label');
+const lightingPresetsEl = document.getElementById('lighting-presets');
 const polyBtn = document.getElementById('poly-toggle');
 const walkBtn = document.getElementById('walk-toggle');
+const audioBtn = document.getElementById('audio-toggle');
+const helpBtn = document.getElementById('help-toggle');
+const helpDrawerEl = document.getElementById('help-drawer');
+const walkFastTravelBar = document.getElementById('walk-fast-travel');
 const bookmarkBar = document.getElementById('bookmarks');
+const reticleEl = document.getElementById('walk-reticle');
+const contextPillEl = document.getElementById('context-pill');
+const walkHintEl = document.getElementById('walk-hint');
+
+// 9 Curated First-Person Street-Walk Fast-Travel Drops (eye-level ENU + verified heading toward each landmark)
+const WALK_FAST_TRAVEL = [
+  { id: 'tripods',      label: 'Tripods',      title: 'Street of the Tripods & Enterable Houses', x:  220.5, z:   52.0, yaw: -0.08, pitch: -0.02 },
+  { id: 'parthenon',    label: 'Parthenon',    title: 'Acropolis Summit — Parthenon West Front',  x:  -78.0, z:  -16.0, yaw: -1.79, pitch:  0.05 },
+  { id: 'propylaea',    label: 'Propylaea',    title: 'Panathenaic Ramp & Propylaea Gateway',     x: -188.0, z:  -30.0, yaw: -1.71, pitch:  0.08 },
+  { id: 'agora',        label: 'Agora',        title: 'Classical Agora Open Square & Stoas',      x: -335.0, z: -435.0, yaw:  0.94, pitch:  0.01 },
+  { id: 'hephaisteion', label: 'Hephaisteion', title: 'Kolonos Agoraios — Temple of Hephaestus',  x: -430.0, z: -450.0, yaw:  1.41, pitch:  0.06 },
+  { id: 'theatre',      label: 'Theatre',      title: '5th-c. Theatre of Dionysus & South Slope', x:  100.0, z:  146.0, yaw:  0.17, pitch:  0.05 },
+  { id: 'pnyx',         label: 'Pnyx',         title: 'Pnyx Phase I Democratic Assembly',         x: -632.0, z:    4.0, yaw: -1.38, pitch:  0.03 },
+  { id: 'kerameikos',   label: 'Kerameikos',   title: 'Dipylon Gate & Kerameikos Tombs',          x: -664.0, z: -762.0, yaw:  0.64, pitch:  0.02 },
+  { id: 'rotunda',      label: 'Rotunda',      title: 'Ilissos Agra Bronze Rotunda Plaza',        x:  314.0, z:  265.0, yaw: -1.57, pitch:  0.06 },
+];
 
 function formatHour(h) {
   const hh = Math.floor(h);
   const mm = Math.floor((h - hh) * 60);
   return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+
+function isTypingTarget(target) {
+  if (!target) return false;
+  const tag = target.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable;
 }
 
 async function boot() {
@@ -71,8 +101,15 @@ async function boot() {
     engine.groundAudit = cityGroup.userData?.groundAudit || null;
     engine.monumentGroundAudit = monumentsGroup.userData?.monumentGroundAudit || null;
 
+    // 100% Procedural WebAudio Mediterranean Soundscape (auto-starts on first gesture, M toggles mute)
+    const audio = new AthensAudioEngine();
+
     // Scalable Predictive Interior Streamer (LRU-cached enterable Classical Attic houses & workshops!)
     const interiorStreamer = new AthensInteriorStreamer(engine.worldRoot, { maxCached: 8 });
+    interiorStreamer.onDoorEvent(({ action, source }) => {
+      audio.playDoorSound(action === 'open', source);
+    });
+
     // Scalable Visibility-Driven City Streamer (64m spatial grid + Street vs Lookout LOD coordination)
     const cityStreamer = new AthensCityStreamer(engine, {
       livingPropsGroup,
@@ -86,24 +123,154 @@ async function boot() {
     controls.maxDistance = 12000;
     controls.minDistance = 2.0;
 
-    // Grounded Street-Level First-Person Walker Controller (`G` to toggle Walk Mode, `E` to open doors!)
+    // Surface classifier for authentic footsteps (interior wood/mosaic vs stone cobble/marble vs earth)
+    const getSurfaceType = (wx, wz) => {
+      if (interiorStreamer.getInteriorFloorY(wx, wz) !== null) return 'interior';
+      // Acropolis marble summit & paved rotunda plaza
+      if (wx > -185 && wx < 95 && wz > -105 && wz < 55 && heightAt(wx, wz) > 132) return 'stone';
+      if (Math.hypot(wx - 340, wz - 265) < 22) return 'stone';
+      const road = queryNearestRoad(wx, wz);
+      if (road && road.clearance <= 1.2) return 'stone';
+      return 'dirt';
+    };
+
+    // Grounded Street-Level First-Person Walker Controller (`G` Walk, `Click` FPS Look, `Space` Hop, `C` Crouch, `E` Door)
     const walker = new StreetWalkerController(engine, controls, {
       getWalkableY: walkableHeightAt,
       getInteriorFloorY: (wx, wz) => interiorStreamer.getInteriorFloorY(wx, wz),
+      getNearestDoor: (pos, maxDist) => interiorStreamer.getNearestDoorInfo(pos, maxDist),
+      getSurfaceType,
     });
+
+    walker.onFootstep((surfaceType, isSprinting, isLanding) => {
+      audio.playFootstep(surfaceType, isSprinting, isLanding);
+    });
+
+    let hudVisible = true;
+    let helpOpen = false;
+    let activeFastTravelId = null;
+    let lastContextKey = '';
+
+    const syncFastTravelButtons = () => {
+      if (!walkFastTravelBar) return;
+      walkFastTravelBar.querySelectorAll('button').forEach((btn) => {
+        btn.classList.toggle('active', walker.active && btn.dataset.ft === activeFastTravelId);
+      });
+    };
+
+    const syncWalkOverlays = () => {
+      const showWalk = hudVisible && walker.active;
+      if (bookmarkBar) {
+        // Keep viewport clean & open in Walk Mode (1-9 keys still switch to Orbit bookmarks anytime!)
+        bookmarkBar.style.display = (hudVisible && !walker.active) ? '' : 'none';
+      }
+      if (reticleEl) {
+        reticleEl.classList.toggle('visible', showWalk);
+        if (!showWalk) reticleEl.classList.remove('focused');
+      }
+      if (walkHintEl) {
+        walkHintEl.classList.toggle('visible', showWalk && !walker.pointerLocked);
+      }
+      if (!showWalk && contextPillEl) {
+        contextPillEl.classList.remove('visible', 'door');
+      }
+    };
+
     walker.onModeChange((isWalk) => {
       if (walkBtn) {
-        walkBtn.textContent = isWalk ? 'Mode: Street Walk (G: Exit)' : 'Mode: Orbit / Lookout (G: Walk Street)';
+        walkBtn.textContent = isWalk ? 'Mode: Street Walk (G: Exit)' : 'Mode: Orbit / Lookout (G: Walk)';
         walkBtn.classList.toggle('active', isWalk);
       }
+      if (!isWalk) activeFastTravelId = null;
+      syncFastTravelButtons();
+      syncWalkOverlays();
     });
+
+    walker.onPointerLockChange(() => {
+      syncWalkOverlays();
+    });
+
     walker.onInteract((wPos) => {
       interiorStreamer.toggleNearestDoor(wPos);
     });
+
     if (walkBtn) {
       walkBtn.addEventListener('click', () => {
         walker.toggle();
         walkBtn.blur();
+      });
+    }
+
+    // Audio mute toggle button (`M`)
+    const syncAudioBtn = () => {
+      if (!audioBtn) return;
+      const muted = audio.isMuted;
+      audioBtn.textContent = muted ? 'Sound: Muted (M)' : 'Sound: On (M)';
+      audioBtn.classList.toggle('muted', muted);
+      audioBtn.classList.toggle('active', !muted);
+    };
+    audio.onMuteChange(syncAudioBtn);
+    if (audioBtn) {
+      audioBtn.addEventListener('click', () => {
+        audio.toggleMute();
+        audioBtn.blur();
+      });
+      syncAudioBtn();
+    }
+
+    // Controls help drawer toggle (`H`)
+    const setHelpOpen = (open) => {
+      helpOpen = Boolean(open);
+      if (helpDrawerEl) helpDrawerEl.classList.toggle('open', hudVisible && helpOpen);
+      if (helpBtn) helpBtn.classList.toggle('active', helpOpen);
+    };
+    if (helpBtn) {
+      helpBtn.addEventListener('click', () => {
+        setHelpOpen(!helpOpen);
+        helpBtn.blur();
+      });
+    }
+
+    // Populate Walk Fast-Travel bar (9 compact one-click Street-Walk drops)
+    if (walkFastTravelBar) {
+      for (const ft of WALK_FAST_TRAVEL) {
+        const btn = document.createElement('button');
+        btn.dataset.ft = ft.id;
+        btn.textContent = ft.label;
+        btn.title = `Walk: ${ft.title}`;
+        btn.addEventListener('click', () => {
+          activeFastTravelId = ft.id;
+          walker.enterAt(ft.x, ft.z, ft.yaw, ft.pitch);
+          syncFastTravelButtons();
+          btn.blur();
+        });
+        walkFastTravelBar.appendChild(btn);
+      }
+    }
+
+    // Unified solar-time setter (syncs slider, readout & quick lighting presets)
+    const syncLightingPresetHighlight = (h) => {
+      if (!lightingPresetsEl) return;
+      lightingPresetsEl.querySelectorAll('button').forEach((btn) => {
+        const presetH = Number(btn.dataset.hour);
+        btn.classList.toggle('active', Math.abs(presetH - h) < 0.25);
+      });
+    };
+
+    const setSolarTime = (h) => {
+      const clamped = Math.max(5.5, Math.min(19.5, Number(h)));
+      engine.setSolarHour(clamped);
+      if (timeSlider) timeSlider.value = String(clamped.toFixed(1));
+      if (timeLabel) timeLabel.textContent = formatHour(clamped);
+      syncLightingPresetHighlight(clamped);
+    };
+
+    if (lightingPresetsEl) {
+      lightingPresetsEl.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setSolarTime(Number(btn.dataset.hour));
+          btn.blur();
+        });
       });
     }
 
@@ -120,23 +287,24 @@ async function boot() {
       controls.target.set(tx, bm.target[1], tz);
       controls.update();
       if (bm.solarHour != null) {
-        engine.setSolarHour(bm.solarHour);
-        if (timeSlider) timeSlider.value = String(bm.solarHour);
-        if (timeLabel) timeLabel.textContent = formatHour(bm.solarHour);
+        setSolarTime(bm.solarHour);
       }
       document.querySelectorAll('#bookmarks button').forEach((btn) => {
         btn.classList.toggle('active', Number(btn.dataset.id) === bm.id);
       });
     };
 
-    // Populate camera bookmark buttons
+    // Populate camera bookmark buttons (Orbit 1–9)
     if (bookmarkBar) {
       for (const bm of CAMERA_BOOKMARKS) {
         const btn = document.createElement('button');
         btn.dataset.id = String(bm.id);
         btn.textContent = `${bm.id}. ${bm.name.split('(')[0].trim()}`;
         btn.title = bm.name;
-        btn.addEventListener('click', () => applyBookmark(bm.id));
+        btn.addEventListener('click', () => {
+          applyBookmark(bm.id);
+          btn.blur();
+        });
         bookmarkBar.appendChild(btn);
       }
     }
@@ -144,9 +312,7 @@ async function boot() {
     // Time-of-day slider (Summer 406 BCE)
     if (timeSlider) {
       timeSlider.addEventListener('input', () => {
-        const h = Number(timeSlider.value);
-        engine.setSolarHour(h);
-        if (timeLabel) timeLabel.textContent = formatHour(h);
+        setSolarTime(Number(timeSlider.value));
       });
     }
 
@@ -157,39 +323,62 @@ async function boot() {
       POLYCHROMY_LEVEL.value = polyOn ? 1.0 : 0.0;
       if (polyBtn) polyBtn.textContent = polyOn ? 'Polychromy: 406 BCE Painted' : 'Polychromy: Bare Marble';
     };
-    if (polyBtn) polyBtn.addEventListener('click', () => setPolychromy(!polyOn));
+    if (polyBtn) {
+      polyBtn.addEventListener('click', () => {
+        setPolychromy(!polyOn);
+        polyBtn.blur();
+      });
+    }
     setPolychromy(P.get('polychromy') !== '0');
 
     // Apply initial bookmark or URL params
     applyBookmark(P.get('view') || P.get('shot') || 1);
     if (P.get('hour')) {
-      const h = Number(P.get('hour'));
-      engine.setSolarHour(h);
-      if (timeSlider) timeSlider.value = String(h);
-      if (timeLabel) timeLabel.textContent = formatHour(h);
+      setSolarTime(Number(P.get('hour')));
     }
 
-    // Keyboard navigation (WASD + Q/E fly, 1-9 bookmarks, P polychromy)
+    // Keyboard navigation (WASD + Q/E fly in Orbit, 1-9 bookmarks, [ ] solar time, P polychromy, M mute, H help)
     const keys = new Set();
     window.addEventListener('keydown', (e) => {
-      if (e.key >= '1' && e.key <= '9') applyBookmark(Number(e.key));
-      else if (e.key === 'p' || e.key === 'P') setPolychromy(!polyOn);
-      else keys.add(e.code);
+      if (isTypingTarget(e.target)) return;
+      if (e.key === 'Escape' && helpOpen) {
+        setHelpOpen(false);
+        return;
+      }
+      if (e.key >= '1' && e.key <= '9') {
+        applyBookmark(Number(e.key));
+      } else if ((e.key === 'p' || e.key === 'P') && !e.repeat) {
+        setPolychromy(!polyOn);
+      } else if ((e.key === 'm' || e.key === 'M') && !e.repeat) {
+        audio.toggleMute();
+      } else if ((e.key === 'h' || e.key === 'H') && !e.repeat) {
+        setHelpOpen(!helpOpen);
+      } else if (e.key === '[') {
+        setSolarTime((engine.dateSpec?.localSolarHour ?? 12.0) - 0.25);
+      } else if (e.key === ']') {
+        setSolarTime((engine.dateSpec?.localSolarHour ?? 12.0) + 0.25);
+      } else {
+        keys.add(e.code);
+      }
     });
     window.addEventListener('keyup', (e) => keys.delete(e.code));
+    window.addEventListener('blur', () => keys.clear());
     window.addEventListener('resize', () => engine.resize(window.innerWidth, window.innerHeight));
 
     const fwd = new THREE.Vector3();
     const right = new THREE.Vector3();
     const move = new THREE.Vector3();
     let prevNow = performance.now();
+    let loopPaused = false;
 
     // Expose deterministic hooks for headless WebGPU visual verification, street walking & interior streaming
     window.__ATHENS = engine;
     window.__WALKER = walker;
     window.__STREAMER = cityStreamer;
     window.__INTERIORS = interiorStreamer;
+    window.__AUDIO = audio;
     window.__heightAt = heightAt;
+    window.__setLoopPaused = (v) => { loopPaused = Boolean(v); };
     window.__setBookmark = (id) => {
       if (walker.active) walker.exitToOrbit();
       applyBookmark(id);
@@ -223,16 +412,31 @@ async function boot() {
       engine.renderFrame(0, controls);
     };
     window.__setHudVisible = (on) => {
-      const hud = document.getElementById('hud');
-      const ctrl = document.getElementById('controls');
-      if (hud) hud.style.display = on ? '' : 'none';
-      if (ctrl) ctrl.style.display = on ? '' : 'none';
+      hudVisible = Boolean(on);
+      lastContextKey = '';
+      if (hudEl) hudEl.style.display = hudVisible ? '' : 'none';
+      if (controlsEl) controlsEl.style.display = hudVisible ? '' : 'none';
+      if (walkFastTravelBar) walkFastTravelBar.style.display = hudVisible ? '' : 'none';
+      if (lightingPresetsEl) lightingPresetsEl.style.display = hudVisible ? '' : 'none';
+      if (helpDrawerEl) {
+        helpDrawerEl.style.display = hudVisible ? '' : 'none';
+        helpDrawerEl.classList.toggle('open', hudVisible && helpOpen);
+      }
+      if (reticleEl) reticleEl.style.display = hudVisible ? '' : 'none';
+      if (contextPillEl) contextPillEl.style.display = hudVisible ? '' : 'none';
+      if (walkHintEl) walkHintEl.style.display = hudVisible ? '' : 'none';
+      syncWalkOverlays();
     };
-    window.__setHour = (h) => { engine.setSolarHour(h); engine.renderFrame(0, controls); };
+    window.__setHour = (h) => { setSolarTime(h); engine.renderFrame(0, controls); };
     window.__setPolychromy = (on) => { setPolychromy(on); engine.renderFrame(0, controls); };
 
     if (P.get('walk') === '1') {
+      activeFastTravelId = 'tripods';
       walker.enterAt(220.5, 52.0, -0.08, -0.02);
+      syncFastTravelButtons();
+      // Kick off pre-warming the 2 flanking Tripods interiors (Choragos House & House of Nikias)
+      // in parallel with museum/flora asset loads so all GLBs finish BEFORE the 2 boot warm-up frames!
+      interiorStreamer.prewarmNearest(walker.worldPos, 2, true);
     }
 
     // Ensure all async Public Domain museum scans, Poly Haven photogrammetry cliffs, citizens & props finish before ready
@@ -242,17 +446,92 @@ async function boot() {
       waitForCitizenScans(),
       waitForPropModels(),
       waitForFloraModels(),
+      walker.active ? interiorStreamer.waitForAssets() : Promise.resolve(),
     ]);
 
-    // Warm up 2 frames before signaling ready
+    // If launching directly in Street Walk near Tripods (`?walk=1`), flush all loaded GLBs into the
+    // 2 mounted flanking interiors so WebGPU compiles EVERY interior & GLB pipeline before __READY (`doorHitch <= 15ms`)!
+    if (walker.active) {
+      interiorStreamer.prewarmNearest(walker.worldPos, 2, true);
+      cityStreamer.update(walker.worldPos, walker.velocity, walker.lookDir, engine.time, 0.016);
+    }
+
+    // Precompile active WebGPU shaders/pipelines before signaling __READY to prevent mid-walk WGSL stalls
+    const hasPrecompile = typeof engine.precompileShaders === 'function';
+    if (hasPrecompile) {
+      await engine.precompileShaders();
+    }
+
+    // Single clean spawn-pose warmup render + GPU flush (avoids redundant 3-yaw 9-CSM sweep now that precompileShaders warms 360°!)
     engine.renderFrame(0, controls);
-    engine.renderFrame(0, controls);
+    if (!hasPrecompile) {
+      engine.renderFrame(0, controls);
+    }
+    const dev = engine.renderer?.backend?.device;
+    if (dev?.queue?.onSubmittedWorkDone) await dev.queue.onSubmittedWorkDone();
     loadingEl.style.display = 'none';
     window.__READY = true;
+
+    // Zero-stutter idle pre-warm queue: warm remaining Street-of-the-Tripods interiors strictly when idle (>= 1.2s)!
+    interiorStreamer.startIdlePrewarm(
+      () => walker.worldPos,
+      () => walker.velocity.lengthSq() < 0.04 && walker.keys.size === 0
+    );
+
+    // Diegetic context-pill updater (throttled to ~12 Hz, mutates DOM only when target changes!)
+    let lastContextUpdateMs = 0;
+    const renderContextPill = (target) => {
+      if (!contextPillEl || !reticleEl) return;
+      if (!hudVisible || !walker.active || !target) {
+        if (lastContextKey !== '') {
+          lastContextKey = '';
+          reticleEl.classList.remove('focused');
+          contextPillEl.classList.remove('visible', 'door');
+        }
+        return;
+      }
+      const distRound = Math.round(target.dist);
+      const nextKey = target.kind === 'door'
+        ? `door:${target.id}:${target.isOpen ? 1 : 0}`
+        : `lm:${target.name}:${distRound}`;
+      if (nextKey === lastContextKey) return;
+      lastContextKey = nextKey;
+
+      reticleEl.classList.add('focused');
+      contextPillEl.textContent = '';
+
+      if (target.kind === 'door') {
+        const kbd = document.createElement('kbd');
+        kbd.textContent = 'E';
+        const txt = document.createElement('span');
+        txt.textContent = target.prompt;
+        contextPillEl.appendChild(kbd);
+        contextPillEl.appendChild(txt);
+        contextPillEl.classList.add('visible', 'door');
+      } else {
+        const title = document.createElement('strong');
+        title.textContent = target.name;
+        const meta = document.createElement('span');
+        meta.className = 'meta';
+        meta.textContent = `· ${target.completed} · ${target.district}`;
+        const distSpan = document.createElement('span');
+        distSpan.className = 'dist';
+        distSpan.textContent = `${distRound}m`;
+        contextPillEl.appendChild(title);
+        contextPillEl.appendChild(meta);
+        contextPillEl.appendChild(distSpan);
+        contextPillEl.classList.remove('door');
+        contextPillEl.classList.add('visible');
+      }
+    };
 
     let fpsSmooth = 60;
     const loop = () => {
       requestAnimationFrame(loop);
+      if (loopPaused) {
+        prevNow = performance.now();
+        return;
+      }
       const now = performance.now();
       const dt = Math.min((now - prevNow) / 1000, 0.1);
       prevNow = now;
@@ -286,21 +565,38 @@ async function boot() {
       cityStreamer.update(walker.worldPos, walker.velocity, walker.lookDir, engine.time, dt);
       engine.renderFrame(dt, controls);
 
-      if (hudEl) {
+      const iStats = interiorStreamer.stats;
+      const cStats = cityStreamer.stats;
+
+      // Update spatial procedural soundscape (~10 Hz internal throttle)
+      audio.update(walker.worldPos, walker.lookDir, {
+        insideInterior: Boolean(iStats.insideBuilding),
+        solarHour: engine.dateSpec?.localSolarHour ?? 12.0,
+        altitudeAboveGround: cStats.altitudeAboveGround,
+      });
+
+      // Update diegetic Walk Mode reticle & look-at context pill (~12 Hz)
+      if (hudVisible && walker.active && now - lastContextUpdateMs >= 80) {
+        lastContextUpdateMs = now;
+        renderContextPill(walker.getLookTarget());
+      }
+
+      if (hudEl && hudVisible) {
         const [wx, wz] = engine.floatingOrigin.localToWorldXZ(engine.camera.position.x, engine.camera.position.z);
         const { lat, lon } = enuToWGS84(wx, wz);
         const sun = engine.skyState?.sun;
-        const iStats = interiorStreamer.stats;
-        const cStats = cityStreamer.stats;
-        const modeTag = walker.active ? 'STREET WALK' : (cStats.tierMode === 'street' ? 'STREET CAM' : 'LOOKOUT');
+        const modeTag = walker.active
+          ? (walker.isCrouching ? 'STREET CROUCH' : 'STREET WALK')
+          : (cStats.tierMode === 'street' ? 'STREET CAM' : 'LOOKOUT');
+        const nearDoor = interiorStreamer.getNearestDoorInfo(walker.worldPos, 7.0);
         const doorHint = iStats.insideBuilding
           ? `  |  Inside: ${iStats.insideBuilding}`
-          : (iStats.nearestDist < 7.0 ? `  |  [E] Enter: ${iStats.nearestName}` : '');
+          : (nearDoor ? `  |  [E] ${nearDoor.isOpen ? 'Close' : 'Enter'}: ${nearDoor.shortName}` : '');
         hudEl.textContent =
           `ATHENS · SUMMER 406 BCE (Ol. 93.3)  [${engine.backendName}]  ${fpsSmooth.toFixed(0)} FPS  |  ${modeTag}  |  Interiors: ${iStats.mountedCount}/${iStats.cachedCount} cached\n` +
           `View: ${walker.active ? 'First-Person Street Exploration' : activeBookmark.name}${doorHint}\n` +
           `ENU: (${wx.toFixed(0)}E, ${engine.camera.position.y.toFixed(0)}m, ${(-wz).toFixed(0)}N)  Chunk [${cStats.chunkKey}]  WGS84: ${lat.toFixed(5)}°N, ${lon.toFixed(5)}°E\n` +
-          `Sun 406 BCE: az ${sun?.azimuthDeg.toFixed(1)}°  alt ${sun?.altitudeDeg.toFixed(1)}°  |  Keys: G Walk · E Door · 1-9 Views · P Polychromy`;
+          `Sun 406 BCE: az ${sun?.azimuthDeg.toFixed(1)}°  alt ${sun?.altitudeDeg.toFixed(1)}°  |  Keys: G Walk · E Door · C Crouch · Space Hop · [ ] Sun · M Sound · H Help`;
       }
     };
     loop();

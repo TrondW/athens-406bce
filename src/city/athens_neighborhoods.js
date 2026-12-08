@@ -73,6 +73,115 @@ function isV6MonumentExcluded(x, z, pad = 0) {
   return false;
 }
 
+// Round 55: Consolidated 4x4 (heavy >=600k body) / 3x3 (heavy wood/stairs) / 2x2 (light) Spatial Tiling
+// + Distant 18-tri Silhouette LODs + 145m Street Sub-Detail Culling -> cuts visible residential meshes ~384 -> ~190-230!
+const SPATIAL_TILE_MIN = -800;
+const SPATIAL_TILE_MAX = 640;
+const SPATIAL_TILE_N = 4;
+const SPATIAL_TILE_SPAN = (SPATIAL_TILE_MAX - SPATIAL_TILE_MIN) / SPATIAL_TILE_N; // 360m
+const SPATIAL_TILE_HEAVY_BODY_TRIS = 320000;
+const SPATIAL_TILE_HEAVY_WOOD_TRIS = 240000;
+const SPATIAL_TILE_HEAVY_STAIR_TRIS = 220000;
+const SPATIAL_TILE_DETAIL_DIST = 145;
+
+function geoTriCount(geo) {
+  if (!geo) return 0;
+  if (geo.index) return (geo.index.count / 3) | 0;
+  return geo.attributes?.position ? ((geo.attributes.position.count / 3) | 0) : 0;
+}
+
+/**
+ * Partition items into non-empty `gridN x gridN` spatial tile buckets while preserving each item's
+ * original array index (`origIdx`) so deterministic per-house color hashing stays 100% bit-identical.
+ * Pass `useDataBounds = true` for localized corridors (e.g. Kerameikos cemetery) to split along their own bbox.
+ */
+function partitionSpatialTiles(items, getX = (it) => it.x, getZ = (it) => it.z, useDataBounds = false, gridN = SPATIAL_TILE_N) {
+  if (gridN <= 1) {
+    return singleTileEntries(items);
+  }
+  let gMinX = SPATIAL_TILE_MIN, gSpanX = (SPATIAL_TILE_MAX - SPATIAL_TILE_MIN) / gridN;
+  let gMinZ = SPATIAL_TILE_MIN, gSpanZ = (SPATIAL_TILE_MAX - SPATIAL_TILE_MIN) / gridN;
+  if (useDataBounds && items.length > 0) {
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (let i = 0; i < items.length; i++) {
+      const x = getX(items[i]), z = getZ(items[i]);
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (z < minZ) minZ = z;
+      if (z > maxZ) maxZ = z;
+    }
+    gMinX = minX;
+    gSpanX = Math.max(1, (maxX - minX) / gridN);
+    gMinZ = minZ;
+    gSpanZ = Math.max(1, (maxZ - minZ) / gridN);
+  }
+  const buckets = Array.from({ length: gridN * gridN }, () => []);
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    const tx = Math.max(0, Math.min(gridN - 1, Math.floor((getX(it) - gMinX) / gSpanX)));
+    const tz = Math.max(0, Math.min(gridN - 1, Math.floor((getZ(it) - gMinZ) / gSpanZ)));
+    buckets[tz * gridN + tx].push({ item: it, origIdx: i });
+  }
+  const nonEmpty = [];
+  for (let ti = 0; ti < buckets.length; ti++) {
+    if (buckets[ti].length > 0) {
+      const cx = ti % gridN;
+      const cz = (ti / gridN) | 0;
+      const cellKey = gridN === 4 ? `${cx}_${cz}` : (gridN === 3 ? `m${cx}_${cz}` : `q${cx}_${cz}`);
+      const tag = gridN === 4 ? `t${cx}_${cz}` : (gridN === 3 ? `m${cx}_${cz}` : `q${cx}_${cz}`);
+      nonEmpty.push({ tileIdx: ti, cx, cz, cellKey, tag, entries: buckets[ti] });
+    }
+  }
+  return nonEmpty;
+}
+
+function singleTileEntries(items) {
+  return [{ tileIdx: 0, cx: 0, cz: 0, cellKey: 'all', tag: 'all', entries: items.map((item, origIdx) => ({ item, origIdx })) }];
+}
+
+/**
+ * Build ultra-lean 6-triangle pitched terracotta gable roof proxy unit geometry
+ * (spans X in [-0.5..+0.5], Y in [0..1], Z in [-0.5..+0.5], ridge along Z) with valid UVs & normals!
+ */
+function buildLodRoofUnitGeo() {
+  const parts = [
+    // -X sloped roof plane (2 tris)
+    quadGeo([-0.5, 0, -0.5], [-0.5, 0, 0.5], [0, 1, 0.5], [0, 1, -0.5], [0, 0], [1, 0], [1, 1], [0, 1]),
+    // +X sloped roof plane (2 tris)
+    quadGeo([0.5, 0, 0.5], [0.5, 0, -0.5], [0, 1, -0.5], [0, 1, 0.5], [0, 0], [1, 0], [1, 1], [0, 1]),
+    // +Z and -Z gable end triangles (2 tris -> total 6 tris!)
+    triGeo([-0.5, 0, 0.5], [0.5, 0, 0.5], [0, 1, 0.5], [0, 0], [1, 0], [0.5, 1]),
+    triGeo([0.5, 0, -0.5], [-0.5, 0, -0.5], [0, 1, -0.5], [0, 0], [1, 0], [0.5, 1]),
+  ];
+  const g = mergeGeometries(parts, false);
+  g.computeBoundingBox();
+  g.computeBoundingSphere();
+  return g;
+}
+
+/**
+ * Compute an exact tight, guaranteed-conservative world-space boundingSphere for a tiled InstancedMesh
+ * (taking the tighter of exact AABB circumsphere vs Sphere.union, plus safety padding) and enable frustum culling.
+ */
+function finalizeTileInstancedMesh(im, padM = 1.5) {
+  im.instanceMatrix.needsUpdate = true;
+  if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  im.computeBoundingBox();
+  im.computeBoundingSphere();
+  if (im.boundingBox && !im.boundingBox.isEmpty()) {
+    const boxSphere = new THREE.Sphere();
+    im.boundingBox.getBoundingSphere(boxSphere);
+    if (!im.boundingSphere || boxSphere.radius < im.boundingSphere.radius) {
+      im.boundingSphere = boxSphere;
+    }
+  }
+  if (im.boundingSphere && Number.isFinite(im.boundingSphere.radius)) {
+    im.boundingSphere.radius += padM;
+  }
+  im.frustumCulled = true;
+  return im;
+}
+
 function ensureNonIndexed(g) {
   const out = g.index ? g.toNonIndexed() : g;
   if (!out.getAttribute('normal')) out.computeVertexNormals();
@@ -1763,81 +1872,98 @@ function buildKerameikosTombs() {
   const nicheShadowMat = marbleMaterial({ variant: 'pentelic', tint: 0x5c4f3d, roughness: 0.95 });
   const filletOchreMat = marbleMaterial({ variant: 'terracotta', tint: 0xa26c48, roughness: 0.86 });
 
-  const naiskosSpots = spots.filter((s) => s.isNaiskos);
-  const steleSpots = spots.filter((s) => !s.isNaiskos);
-  const lekythosSpots = spots.filter((s) => s.hasLekythos);
-  const loutroSpots = spots.filter((s) => s.hasLoutrophoros);
-
-  const peribIM = new THREE.InstancedMesh(peribolosGeo, poros, spots.length);
-  const steleIM = new THREE.InstancedMesh(stelePack.marble, marble, Math.max(1, steleSpots.length));
-  const steleRecessIM = new THREE.InstancedMesh(stelePack.recess, nicheShadowMat, Math.max(1, steleSpots.length));
-  const naiskosIM = new THREE.InstancedMesh(naiskosGeo, marble, Math.max(1, naiskosSpots.length));
-  const lekythosIM = new THREE.InstancedMesh(lekythosPack.marble, marble, Math.max(1, lekythosSpots.length));
-  const lekythosTrimIM = new THREE.InstancedMesh(lekythosPack.trim, filletOchreMat, Math.max(1, lekythosSpots.length));
-  const loutroIM = new THREE.InstancedMesh(loutroGeo, marble, Math.max(1, loutroSpots.length));
-
-  peribIM.castShadow = false; peribIM.userData.castShadow = false; peribIM.receiveShadow = true;
-  steleIM.castShadow = true; steleIM.receiveShadow = true;
-  steleRecessIM.castShadow = false; steleRecessIM.userData.castShadow = false; steleRecessIM.receiveShadow = true;
-  naiskosIM.castShadow = true; naiskosIM.receiveShadow = true;
-  lekythosIM.castShadow = false; lekythosIM.userData.castShadow = false; lekythosIM.receiveShadow = true;
-  lekythosTrimIM.castShadow = false; lekythosTrimIM.userData.castShadow = false; lekythosTrimIM.receiveShadow = true;
-  loutroIM.castShadow = false; loutroIM.userData.castShadow = false;
-
+  // Spatially tile the 880m Kerameikos cemetery corridor (~2.26M tris across lekythoi/loutrophoroi/stelae)
+  // into compact data-driven 2x2 sub-tiles tagged streetDetailMaxDist=165 so off-district tombs cull cleanly!
   const dummy = new THREE.Object3D();
-  let stIdx = 0, nIdx = 0, lIdx = 0, loIdx = 0;
-  spots.forEach((s, idx) => {
-    const y = heightAt(s.x, s.z);
-    const sx = 0.78 + (idx % 3) * 0.24;
-    const sz = 0.78 + (idx % 2) * 0.28;
-    const sy = 0.85 + ((idx * 7) % 3) * 0.16;
-    dummy.position.set(s.x, y, s.z);
-    dummy.rotation.set(0, s.rotY, 0);
-    dummy.scale.set(sx, sy, sz);
-    dummy.updateMatrix();
-    peribIM.setMatrixAt(idx, dummy.matrix);
+  for (const { tag, entries } of partitionSpatialTiles(spots, (s) => s.x, (s) => s.z, true, 2)) {
+    const tNaiskos = entries.filter((e) => e.item.isNaiskos);
+    const tStele = entries.filter((e) => !e.item.isNaiskos);
+    const tLekythos = entries.filter((e) => e.item.hasLekythos);
+    const tLoutro = entries.filter((e) => e.item.hasLoutrophoros);
 
-    const topY = y + 1.76 * sy;
-    if (s.isNaiskos) {
-      const sc = 0.88 + (idx % 3) * 0.14;
-      dummy.position.set(s.x, topY, s.z);
-      dummy.rotation.set(0, s.rotY, 0);
-      dummy.scale.set(sc, sc, sc);
-      dummy.updateMatrix();
-      naiskosIM.setMatrixAt(nIdx++, dummy.matrix);
-    } else {
-      const sc = s.tall ? 1.22 : 0.92;
-      dummy.position.set(s.x, topY, s.z);
-      dummy.rotation.set(0, s.rotY, 0);
-      dummy.scale.set(sc, sc, sc);
-      dummy.updateMatrix();
-      steleIM.setMatrixAt(stIdx, dummy.matrix);
-      steleRecessIM.setMatrixAt(stIdx, dummy.matrix);
-      stIdx++;
-    }
+    const peribIM = new THREE.InstancedMesh(peribolosGeo, poros, entries.length);
+    const steleIM = tStele.length > 0 ? new THREE.InstancedMesh(stelePack.marble, marble, tStele.length) : null;
+    const steleRecessIM = tStele.length > 0 ? new THREE.InstancedMesh(stelePack.recess, nicheShadowMat, tStele.length) : null;
+    const naiskosIM = tNaiskos.length > 0 ? new THREE.InstancedMesh(naiskosGeo, marble, tNaiskos.length) : null;
+    const lekythosIM = tLekythos.length > 0 ? new THREE.InstancedMesh(lekythosPack.marble, marble, tLekythos.length) : null;
+    const lekythosTrimIM = tLekythos.length > 0 ? new THREE.InstancedMesh(lekythosPack.trim, filletOchreMat, tLekythos.length) : null;
+    const loutroIM = tLoutro.length > 0 ? new THREE.InstancedMesh(loutroGeo, marble, tLoutro.length) : null;
 
-    if (s.hasLekythos) {
-      const offX = Math.cos(s.rotY) * 1.55 * sx;
-      const offZ = -Math.sin(s.rotY) * 1.55 * sx;
-      dummy.position.set(s.x + offX, topY, s.z + offZ);
-      dummy.rotation.set(0, s.rotY + 0.5, 0);
-      dummy.scale.set(0.95, 0.95, 0.95);
+    peribIM.name = `neighborhoods:kerameikos-perib:${tag}`;
+    if (steleIM) steleIM.name = `neighborhoods:kerameikos-stele:${tag}`;
+    if (steleRecessIM) steleRecessIM.name = `neighborhoods:kerameikos-stele-recess:${tag}`;
+    if (naiskosIM) naiskosIM.name = `neighborhoods:kerameikos-naiskos:${tag}`;
+    if (lekythosIM) lekythosIM.name = `neighborhoods:kerameikos-lekythos:${tag}`;
+    if (lekythosTrimIM) lekythosTrimIM.name = `neighborhoods:kerameikos-lekythos-trim:${tag}`;
+    if (loutroIM) loutroIM.name = `neighborhoods:kerameikos-loutro:${tag}`;
+
+    peribIM.castShadow = false; peribIM.userData.castShadow = false; peribIM.receiveShadow = true;
+    if (steleIM) { steleIM.castShadow = true; steleIM.receiveShadow = true; }
+    if (steleRecessIM) { steleRecessIM.castShadow = false; steleRecessIM.userData.castShadow = false; steleRecessIM.receiveShadow = true; }
+    if (naiskosIM) { naiskosIM.castShadow = true; naiskosIM.receiveShadow = true; }
+    if (lekythosIM) { lekythosIM.castShadow = false; lekythosIM.userData.castShadow = false; lekythosIM.receiveShadow = true; }
+    if (lekythosTrimIM) { lekythosTrimIM.castShadow = false; lekythosTrimIM.userData.castShadow = false; lekythosTrimIM.receiveShadow = true; }
+    if (loutroIM) { loutroIM.castShadow = false; loutroIM.userData.castShadow = false; }
+
+    let stIdx = 0, nIdx = 0, lIdx = 0, loIdx = 0;
+    entries.forEach(({ item: s, origIdx: idx }, i) => {
+      const y = heightAt(s.x, s.z);
+      const sx = 0.78 + (idx % 3) * 0.24;
+      const sz = 0.78 + (idx % 2) * 0.28;
+      const sy = 0.85 + ((idx * 7) % 3) * 0.16;
+      dummy.position.set(s.x, y, s.z);
+      dummy.rotation.set(0, s.rotY, 0);
+      dummy.scale.set(sx, sy, sz);
       dummy.updateMatrix();
-      lekythosIM.setMatrixAt(lIdx, dummy.matrix);
-      lekythosTrimIM.setMatrixAt(lIdx, dummy.matrix);
-      lIdx++;
+      peribIM.setMatrixAt(i, dummy.matrix);
+
+      const topY = y + 1.76 * sy;
+      if (s.isNaiskos && naiskosIM) {
+        const sc = 0.88 + (idx % 3) * 0.14;
+        dummy.position.set(s.x, topY, s.z);
+        dummy.rotation.set(0, s.rotY, 0);
+        dummy.scale.set(sc, sc, sc);
+        dummy.updateMatrix();
+        naiskosIM.setMatrixAt(nIdx++, dummy.matrix);
+      } else if (!s.isNaiskos && steleIM && steleRecessIM) {
+        const sc = s.tall ? 1.22 : 0.92;
+        dummy.position.set(s.x, topY, s.z);
+        dummy.rotation.set(0, s.rotY, 0);
+        dummy.scale.set(sc, sc, sc);
+        dummy.updateMatrix();
+        steleIM.setMatrixAt(stIdx, dummy.matrix);
+        steleRecessIM.setMatrixAt(stIdx, dummy.matrix);
+        stIdx++;
+      }
+
+      if (s.hasLekythos && lekythosIM && lekythosTrimIM) {
+        const offX = Math.cos(s.rotY) * 1.55 * sx;
+        const offZ = -Math.sin(s.rotY) * 1.55 * sx;
+        dummy.position.set(s.x + offX, topY, s.z + offZ);
+        dummy.rotation.set(0, s.rotY + 0.5, 0);
+        dummy.scale.set(0.95, 0.95, 0.95);
+        dummy.updateMatrix();
+        lekythosIM.setMatrixAt(lIdx, dummy.matrix);
+        lekythosTrimIM.setMatrixAt(lIdx, dummy.matrix);
+        lIdx++;
+      }
+      if (s.hasLoutrophoros && loutroIM) {
+        const offX = -Math.cos(s.rotY) * 1.55 * sx;
+        const offZ = Math.sin(s.rotY) * 1.55 * sx;
+        dummy.position.set(s.x + offX, topY, s.z + offZ);
+        dummy.rotation.set(0, s.rotY - 0.3, 0);
+        dummy.scale.set(0.92, 0.92, 0.92);
+        dummy.updateMatrix();
+        loutroIM.setMatrixAt(loIdx++, dummy.matrix);
+      }
+    });
+    for (const im of [peribIM, steleIM, steleRecessIM, naiskosIM, lekythosIM, lekythosTrimIM, loutroIM]) {
+      if (im) {
+        im.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+        g.add(finalizeTileInstancedMesh(im, 1.5));
+      }
     }
-    if (s.hasLoutrophoros) {
-      const offX = -Math.cos(s.rotY) * 1.55 * sx;
-      const offZ = Math.sin(s.rotY) * 1.55 * sx;
-      dummy.position.set(s.x + offX, topY, s.z + offZ);
-      dummy.rotation.set(0, s.rotY - 0.3, 0);
-      dummy.scale.set(0.92, 0.92, 0.92);
-      dummy.updateMatrix();
-      loutroIM.setMatrixAt(loIdx++, dummy.matrix);
-    }
-  });
-  g.add(peribIM, steleIM, steleRecessIM, naiskosIM, lekythosIM, lekythosTrimIM, loutroIM);
+  }
 
   // Round 43 [12]: Low Classical stone tomb-enclosure walls (`periboloi`) & pale weathered limestone rubble
   // clusters articulating the foreground Kerameikos cemetery plots flanking Demosion Sema (castShadow = false)!
@@ -1893,9 +2019,11 @@ function buildKerameikosTombs() {
   const peribWallMesh = new THREE.Mesh(mergeGeometries(wallGeos, false), poros);
   peribWallMesh.name = 'r43:kerameikos-peribolos-walls';
   peribWallMesh.castShadow = false; peribWallMesh.userData.castShadow = false; peribWallMesh.receiveShadow = true;
+  peribWallMesh.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
   const rubbleMesh = new THREE.Mesh(mergeGeometries(rubbleGeos, false), marble);
   rubbleMesh.name = 'r43:kerameikos-pale-rubble';
   rubbleMesh.castShadow = false; rubbleMesh.userData.castShadow = false; rubbleMesh.receiveShadow = true;
+  rubbleMesh.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
   g.add(peribWallMesh, rubbleMesh);
   return g;
 }
@@ -1912,12 +2040,14 @@ function buildArtisanKilns(kilnSpots) {
     ensureNonIndexed(new THREE.CylinderGeometry(0.42, 0.65, 1.65, 10).translate(0, 4.15, 0)),
     boxGeo(1.1, 1.25, 1.45, 0, 0.62, 1.65), // stoking tunnel / firebox
   ], false);
+  // Kilns are ~16k tris total across 56 instances: keep 1 compact mesh tagged streetDetailMaxDist=165!
+  const dummy = new THREE.Object3D();
   const kilnIM = new THREE.InstancedMesh(kilnGeo, brick, kilnSpots.length);
+  kilnIM.name = 'neighborhoods:artisan-kilns';
   kilnIM.castShadow = false;
   kilnIM.userData.castShadow = false;
   kilnIM.receiveShadow = true;
-
-  const dummy = new THREE.Object3D();
+  kilnIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
   kilnSpots.forEach(([x, z], idx) => {
     const y = heightAt(x, z);
     dummy.position.set(x, y - 0.15, z);
@@ -1926,7 +2056,7 @@ function buildArtisanKilns(kilnSpots) {
     dummy.updateMatrix();
     kilnIM.setMatrixAt(idx, dummy.matrix);
   });
-  g.add(kilnIM);
+  g.add(finalizeTileInstancedMesh(kilnIM, 1.5));
   return g;
 }
 
@@ -2898,7 +3028,8 @@ function buildHillsideContourTerraces(socleMat) {
     }
   }
 
-  // Unit-length battered dressed-limestone contour retaining wall with overhanging chamfered coping
+  // Unit-length battered dressed-limestone contour retaining wall with overhanging chamfered coping (4x4 spatial tiles)
+  let contourTileMeshes = 0;
   if (wallSegs.length > 0) {
     const wParts = [
       // Battered stone retaining body (wider at base z=+0.58 than top z=+0.34, extending 3.2m into hillside)
@@ -2909,20 +3040,24 @@ function buildHillsideContourTerraces(socleMat) {
       boxGeo(1.04, 0.10, 1.04, 0, 0.90, 0.04),
     ];
     const wallGeo = mergeGeometries(wParts, false);
-    const wallIM = new THREE.InstancedMesh(wallGeo, socleMat, wallSegs.length);
-    wallIM.castShadow = false;
-    wallIM.userData.castShadow = false;
-    wallIM.receiveShadow = true;
-
     const dummy = new THREE.Object3D();
-    wallSegs.forEach((s, i) => {
-      dummy.position.set(s.x, s.y, s.z);
-      dummy.rotation.set(0, s.rotY, 0);
-      dummy.scale.set(s.len, 1.0, 1.0);
-      dummy.updateMatrix();
-      wallIM.setMatrixAt(i, dummy.matrix);
-    });
-    group.add(wallIM);
+    for (const { tag, entries } of partitionSpatialTiles(wallSegs, (s) => s.x, (s) => s.z, false, 2)) {
+      const wallIM = new THREE.InstancedMesh(wallGeo, socleMat, entries.length);
+      wallIM.name = `neighborhoods:contour-walls:${tag}`;
+      wallIM.castShadow = false;
+      wallIM.userData.castShadow = false;
+      wallIM.receiveShadow = true;
+      wallIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      entries.forEach(({ item: s }, i) => {
+        dummy.position.set(s.x, s.y, s.z);
+        dummy.rotation.set(0, s.rotY, 0);
+        dummy.scale.set(s.len, 1.0, 1.0);
+        dummy.updateMatrix();
+        wallIM.setMatrixAt(i, dummy.matrix);
+      });
+      group.add(finalizeTileInstancedMesh(wallIM, 1.5));
+      contourTileMeshes++;
+    }
   }
 
   // Ergonomic stone connecting stair flights linking upper & lower hillside contour terraces (14 steps x 0.189m rise x 0.30m tread)
@@ -2952,25 +3087,28 @@ function buildHillsideContourTerraces(socleMat) {
       }
     }
     const stairGeo = mergeGeometries(sParts, false);
-    const stairIM = new THREE.InstancedMesh(stairGeo, socleMat, stairFlights.length);
-    stairIM.name = 'neighborhoods:entry-stairs-contour';
-    stairIM.userData.walkable = true;
-    stairIM.castShadow = false;
-    stairIM.userData.castShadow = false;
-    stairIM.receiveShadow = true;
-
     const dummy = new THREE.Object3D();
-    stairFlights.forEach((f, i) => {
-      dummy.position.set(f.x, f.y, f.z);
-      dummy.rotation.set(0, f.rotY, 0);
-      dummy.scale.set(1.0, 1.0, 1.0);
-      dummy.updateMatrix();
-      stairIM.setMatrixAt(i, dummy.matrix);
-    });
-    group.add(stairIM);
+    for (const { tag, entries } of partitionSpatialTiles(stairFlights, (f) => f.x, (f) => f.z, false, 2)) {
+      const stairIM = new THREE.InstancedMesh(stairGeo, socleMat, entries.length);
+      stairIM.name = `neighborhoods:entry-stairs-contour:${tag}`;
+      stairIM.userData.walkable = true;
+      stairIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      stairIM.castShadow = false;
+      stairIM.userData.castShadow = false;
+      stairIM.receiveShadow = true;
+      entries.forEach(({ item: f }, i) => {
+        dummy.position.set(f.x, f.y, f.z);
+        dummy.rotation.set(0, f.rotY, 0);
+        dummy.scale.set(1.0, 1.0, 1.0);
+        dummy.updateMatrix();
+        stairIM.setMatrixAt(i, dummy.matrix);
+      });
+      group.add(finalizeTileInstancedMesh(stairIM, 1.5));
+      contourTileMeshes++;
+    }
   }
 
-  return { group, wallCount: wallSegs.length, stairCount: stairFlights.length };
+  return { group, wallCount: wallSegs.length, stairCount: stairFlights.length, tileMeshes: contourTileMeshes };
 }
 
 /**
@@ -4063,269 +4201,530 @@ export function buildAthensNeighborhoods() {
 
   const dummy = new THREE.Object3D();
   const col = new THREE.Color();
+  const lodWallMatLocal = new THREE.Matrix4();
+  const lodRoofMatLocal = new THREE.Matrix4();
+  const lodWorldMat = new THREE.Matrix4();
+  const lodPosTmp = new THREE.Vector3();
+  const lodQuatTmp = new THREE.Quaternion();
+  const lodScaleTmp = new THREE.Vector3();
+  const lodRot90Y = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI * 0.5);
+  const lodIdentQuat = new THREE.Quaternion();
+  const lodCellMap = new Map(); // cellKey -> Array<{ wallMat, roofMat, wallCol, roofCol }>
+  // Consolidate all 18 archetypes' tiny non-colored recess (0.14M tris) & vine (0.05M tris) into 2x2 plain Meshes (28 -> 8 meshes!)
+  const mergedRecessBuckets = Array.from({ length: 4 }, () => []);
+  const mergedVineBuckets = Array.from({ length: 4 }, () => []);
+
   let totalHouses = 0;
+  const tileStats = {
+    grid: `${SPATIAL_TILE_N}x${SPATIAL_TILE_N}`,
+    cellSizeM: SPATIAL_TILE_SPAN,
+    archetypeMeshes: 0,
+    lodMeshes: 0,
+    terraceMeshes: 0,
+    contourMeshes: 0,
+    cellarMeshes: 0,
+    stairMeshes: 0,
+    addonMeshes: 0,
+    farmyardMeshes: 0,
+  };
 
   archetypes.forEach((arch, idx) => {
     const list = placements[idx];
     if (!list.length) return;
     totalHouses += list.length;
 
-    const socleIM = new THREE.InstancedMesh(arch.socle, socleMat, list.length);
-    const wallIM = new THREE.InstancedMesh(arch.wall, plasterMat, list.length);
-    const roofIM = new THREE.InstancedMesh(arch.roof, roofMat, list.length);
-    const woodIM = new THREE.InstancedMesh(arch.wood, woodMat, list.length);
-    const recessIM = new THREE.InstancedMesh(arch.recess, recessMat, list.length);
-    const clothIM = arch.cloth ? new THREE.InstancedMesh(arch.cloth, clothMat, list.length) : null;
-    const vineIM = arch.vine ? new THREE.InstancedMesh(arch.vine, vineMat, list.length) : null;
+    // Precompute exact archetype wall & roof bounding boxes for 18-tri distant hillside silhouette LODs
+    if (!arch.wall.boundingBox) arch.wall.computeBoundingBox();
+    if (arch.roof && !arch.roof.boundingBox) arch.roof.computeBoundingBox();
+    const wb = arch.wall.boundingBox;
+    const rb = arch.roof?.boundingBox || wb;
+    const footW = Math.max(2.0, wb.max.x - wb.min.x);
+    const footD = Math.max(2.0, wb.max.z - wb.min.z);
+    const wallBot = Math.min(0.0, wb.min.y - 1.2);
+    const wallTop = Math.max(wallBot + 2.6, wb.max.y);
+    const wallH = wallTop - wallBot;
+    const wallCx = (wb.min.x + wb.max.x) * 0.5;
+    const wallCz = (wb.min.z + wb.max.z) * 0.5;
+    const wallCy = wallBot + wallH * 0.5;
+
+    const roofBaseY = Math.max(wallTop - 0.15, rb.min.y);
+    const roofTopY = Math.max(roofBaseY + 0.75, rb.max.y);
+    const roofH = roofTopY - roofBaseY;
+    const roofW = Math.max(2.2, (rb.max.x - rb.min.x) * 1.02);
+    const roofD = Math.max(2.2, (rb.max.z - rb.min.z) * 1.02);
+    const roofCx = (rb.min.x + rb.max.x) * 0.5;
+    const roofCz = (rb.min.z + rb.max.z) * 0.5;
+    const rotateRoofRidge = roofW > roofD;
+    lodWallMatLocal.compose(
+      lodPosTmp.set(wallCx, wallCy, wallCz),
+      lodIdentQuat,
+      lodScaleTmp.set(footW, wallH, footD),
+    );
+    lodRoofMatLocal.compose(
+      lodPosTmp.set(roofCx, roofBaseY, roofCz),
+      rotateRoofRidge ? lodRot90Y : lodIdentQuat,
+      lodScaleTmp.set(rotateRoofRidge ? roofD : roofW, roofH, rotateRoofRidge ? roofW : roofD),
+    );
 
     // Keep crisp cast shadows on tall/hero/hillside archetypes (villas, heroa, split-level);
     // skip 1-story/mid archetypes & all trim/wood/roof/socle/add-on meshes so V6/V7/V9 hold >= 35 FPS!
     const castWallShadow = idx === 3 || idx === 9 || idx === 10 || idx === 12;
-    wallIM.castShadow = castWallShadow;
-    if (!castWallShadow) wallIM.userData.castShadow = false;
-    wallIM.receiveShadow = true;
-    roofIM.castShadow = false; roofIM.userData.castShadow = false; roofIM.receiveShadow = true;
-    socleIM.castShadow = false; socleIM.userData.castShadow = false; socleIM.receiveShadow = true;
-    woodIM.castShadow = false; woodIM.userData.castShadow = false; woodIM.receiveShadow = false;
-    recessIM.castShadow = false; recessIM.userData.castShadow = false; recessIM.receiveShadow = false;
-    if (clothIM) { clothIM.castShadow = false; clothIM.userData.castShadow = false; clothIM.receiveShadow = true; }
-    if (vineIM) { vineIM.castShadow = false; vineIM.userData.castShadow = false; vineIM.receiveShadow = true; }
 
-    list.forEach((p, i) => {
-      dummy.position.set(p.x, p.y, p.z);
-      dummy.rotation.set(0, p.rotY, 0);
-      dummy.scale.set(p.scaleX, p.scaleY, p.scaleZ);
-      dummy.updateMatrix();
-      socleIM.setMatrixAt(i, dummy.matrix);
-      wallIM.setMatrixAt(i, dummy.matrix);
-      roofIM.setMatrixAt(i, dummy.matrix);
-      woodIM.setMatrixAt(i, dummy.matrix);
-      recessIM.setMatrixAt(i, dummy.matrix);
-      if (clothIM) clothIM.setMatrixAt(i, dummy.matrix);
-      if (vineIM) vineIM.setMatrixAt(i, dummy.matrix);
+    // Consolidate lighter (<320k-tri) body archetypes into 2x2 tiles (atomic 1:1 cellKey match with 2x2 LODs)
+    // and heavy (>=320k-tri) body archetypes at 4x4 (atomic 1:1 cellKey match with 4x4 LODs -> 9-10 cells swap at 290m!);
+    // consolidate fine wood detail into 3x3 (heavy >=240k) / 2x2 (light <240k) at streetDetailMaxDist=145!
+    const totalBodyTris = (geoTriCount(arch.socle) + geoTriCount(arch.wall) + geoTriCount(arch.roof)) * list.length;
+    const bodyGridN = (totalBodyTris >= SPATIAL_TILE_HEAVY_BODY_TRIS) ? 4 : 2;
+    const bodyBuckets = partitionSpatialTiles(list, (it) => it.x, (it) => it.z, false, bodyGridN);
+    const woodTris = geoTriCount(arch.wood) * list.length;
+    const woodGridN = (woodTris >= SPATIAL_TILE_HEAVY_WOOD_TRIS) ? 3 : 2;
+    const woodBuckets = (woodGridN === bodyGridN)
+      ? bodyBuckets
+      : partitionSpatialTiles(list, (it) => it.x, (it) => it.z, false, woodGridN);
+    const singleBucket = singleTileEntries(list);
 
-      // Continuous deterministic per-house tile & wall hue/value jitter (±11% value, ±8% hue/sat — kills roof monotony in 12!)
-      const hHash1 = Math.abs(Math.sin(p.x * 12.9898 + p.z * 78.233 + i * 1.37) * 43758.5453) % 1;
-      const hHash2 = Math.abs(Math.sin(p.x * 39.3468 - p.z * 11.135 + i * 2.71) * 24634.6345) % 1;
-      const hHash3 = Math.abs(Math.sin(p.x * 73.156 + p.z * 52.235 + i * 0.89) * 19532.4213) % 1;
-      col.setHex(p.wallHex);
-      col.offsetHSL((hHash2 - 0.5) * 0.018, (hHash3 - 0.5) * 0.06, (hHash1 - 0.5) * 0.07);
-      wallIM.setColorAt(i, col);
-      col.setHex(p.roofHex);
-      col.offsetHSL((hHash1 - 0.5) * 0.035, (hHash2 - 0.5) * 0.10, (hHash3 - 0.5) * 0.12);
-      roofIM.setColorAt(i, col);
-      col.setHex(p.woodHex);
-      col.offsetHSL((hHash3 - 0.5) * 0.024, (hHash1 - 0.5) * 0.07, (hHash2 - 0.5) * 0.07);
-      woodIM.setColorAt(i, col);
-      if (clothIM) {
-        col.setHex(p.clothHex);
-        clothIM.setColorAt(i, col);
+    // Record exact house LOD proxy transforms & bit-identical wall/roof colors into matching cellKey bucket
+    for (const { cellKey, entries } of bodyBuckets) {
+      let cellArr = lodCellMap.get(cellKey);
+      if (!cellArr) { cellArr = []; lodCellMap.set(cellKey, cellArr); }
+      for (let i = 0; i < entries.length; i++) {
+        const { item: p, origIdx } = entries[i];
+        dummy.position.set(p.x, p.y, p.z);
+        dummy.rotation.set(0, p.rotY, 0);
+        dummy.scale.set(p.scaleX, p.scaleY, p.scaleZ);
+        dummy.updateMatrix();
+        const wallM = new THREE.Matrix4().multiplyMatrices(dummy.matrix, lodWallMatLocal);
+        const roofM = new THREE.Matrix4().multiplyMatrices(dummy.matrix, lodRoofMatLocal);
+        const hHash1 = Math.abs(Math.sin(p.x * 12.9898 + p.z * 78.233 + origIdx * 1.37) * 43758.5453) % 1;
+        const hHash2 = Math.abs(Math.sin(p.x * 39.3468 - p.z * 11.135 + origIdx * 2.71) * 24634.6345) % 1;
+        const hHash3 = Math.abs(Math.sin(p.x * 73.156 + p.z * 52.235 + origIdx * 0.89) * 19532.4213) % 1;
+        const wCol = new THREE.Color(p.wallHex);
+        wCol.offsetHSL((hHash2 - 0.5) * 0.018, (hHash3 - 0.5) * 0.06, (hHash1 - 0.5) * 0.07);
+        const rCol = new THREE.Color(p.roofHex);
+        rCol.offsetHSL((hHash1 - 0.5) * 0.035, (hHash2 - 0.5) * 0.10, (hHash3 - 0.5) * 0.12);
+        cellArr.push({ wallM, roofM, wCol, rCol });
       }
-    });
-    wallIM.instanceColor.needsUpdate = true;
-    roofIM.instanceColor.needsUpdate = true;
-    woodIM.instanceColor.needsUpdate = true;
-    if (clothIM) clothIM.instanceColor.needsUpdate = true;
+    }
 
-    root.add(socleIM, wallIM, roofIM, woodIM, recessIM);
-    if (clothIM) root.add(clothIM);
-    if (vineIM) root.add(vineIM);
+    const buildArchPart = (geo, mat, partName, {
+      castShadow = false,
+      receiveShadow = true,
+      colorMode = null,
+      isBodyFull = false,
+      buckets = singleBucket,
+    } = {}) => {
+      if (!geo) return;
+      for (const { cellKey, tag, entries } of buckets) {
+        const im = new THREE.InstancedMesh(geo, mat, entries.length);
+        im.name = `neighborhoods:arch${idx}-${partName}:${tag}`;
+        im.castShadow = castShadow;
+        if (!castShadow) im.userData.castShadow = false;
+        im.receiveShadow = receiveShadow;
+        if (isBodyFull) {
+          im.userData.cellKey = cellKey;
+          im.userData.isNeighborhoodFull = true;
+        } else {
+          im.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+        }
+
+        for (let i = 0; i < entries.length; i++) {
+          const { item: p, origIdx } = entries[i];
+          dummy.position.set(p.x, p.y, p.z);
+          dummy.rotation.set(0, p.rotY, 0);
+          dummy.scale.set(p.scaleX, p.scaleY, p.scaleZ);
+          dummy.updateMatrix();
+          im.setMatrixAt(i, dummy.matrix);
+
+          if (colorMode) {
+            if (colorMode === 'cloth') {
+              col.setHex(p.clothHex);
+              im.setColorAt(i, col);
+            } else {
+              // Continuous deterministic per-house hue/value jitter (using origIdx -> 100% bit-identical!)
+              const hHash1 = Math.abs(Math.sin(p.x * 12.9898 + p.z * 78.233 + origIdx * 1.37) * 43758.5453) % 1;
+              const hHash2 = Math.abs(Math.sin(p.x * 39.3468 - p.z * 11.135 + origIdx * 2.71) * 24634.6345) % 1;
+              const hHash3 = Math.abs(Math.sin(p.x * 73.156 + p.z * 52.235 + origIdx * 0.89) * 19532.4213) % 1;
+              if (colorMode === 'wall') {
+                col.setHex(p.wallHex);
+                col.offsetHSL((hHash2 - 0.5) * 0.018, (hHash3 - 0.5) * 0.06, (hHash1 - 0.5) * 0.07);
+              } else if (colorMode === 'roof') {
+                col.setHex(p.roofHex);
+                col.offsetHSL((hHash1 - 0.5) * 0.035, (hHash2 - 0.5) * 0.10, (hHash3 - 0.5) * 0.12);
+              } else if (colorMode === 'wood') {
+                col.setHex(p.woodHex);
+                col.offsetHSL((hHash3 - 0.5) * 0.024, (hHash1 - 0.5) * 0.07, (hHash2 - 0.5) * 0.07);
+              }
+              im.setColorAt(i, col);
+            }
+          }
+        }
+        root.add(finalizeTileInstancedMesh(im, 2.0));
+        tileStats.archetypeMeshes++;
+      }
+    };
+
+    buildArchPart(arch.socle, socleMat, 'socle', { castShadow: false, receiveShadow: true, isBodyFull: true, buckets: bodyBuckets });
+    buildArchPart(arch.wall, plasterMat, 'wall', { castShadow: castWallShadow, receiveShadow: true, colorMode: 'wall', isBodyFull: true, buckets: bodyBuckets });
+    buildArchPart(arch.roof, roofMat, 'roof', { castShadow: false, receiveShadow: true, colorMode: 'roof', isBodyFull: true, buckets: bodyBuckets });
+    buildArchPart(arch.wood, woodMat, 'wood', { castShadow: false, receiveShadow: false, colorMode: 'wood', isBodyFull: false, buckets: woodBuckets });
+    // Bake tiny non-colored recess (140k tris total) & vine (50k tris total) across all 18 archetypes into 2x2 plain Meshes!
+    if (arch.recess || arch.vine) {
+      const qSpan = (SPATIAL_TILE_MAX - SPATIAL_TILE_MIN) * 0.5;
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        const qx = Math.max(0, Math.min(1, Math.floor((p.x - SPATIAL_TILE_MIN) / qSpan)));
+        const qz = Math.max(0, Math.min(1, Math.floor((p.z - SPATIAL_TILE_MIN) / qSpan)));
+        const qi = qz * 2 + qx;
+        dummy.position.set(p.x, p.y, p.z);
+        dummy.rotation.set(0, p.rotY, 0);
+        dummy.scale.set(p.scaleX, p.scaleY, p.scaleZ);
+        dummy.updateMatrix();
+        if (arch.recess) {
+          const g = arch.recess.clone();
+          g.applyMatrix4(dummy.matrix);
+          mergedRecessBuckets[qi].push(g);
+        }
+        if (arch.vine) {
+          const g = arch.vine.clone();
+          g.applyMatrix4(dummy.matrix);
+          mergedVineBuckets[qi].push(g);
+        }
+      }
+    }
+    if (arch.cloth) {
+      buildArchPart(arch.cloth, clothMat, 'cloth', {
+        castShadow: false, receiveShadow: true, colorMode: 'cloth', isBodyFull: false, buckets: singleBucket,
+      });
+    }
   });
 
-  // Architectural Stepped Hillside Stone Terrace Platforms (`analemmata`, walkable = true!) on sloped buildings
+  // Emit consolidated 2x2 merged recess & vine meshes (replaces 28 separate InstancedMeshes with <=8 tight Meshes!)
+  for (let qi = 0; qi < 4; qi++) {
+    const qTag = `q${qi % 2}_${(qi / 2) | 0}`;
+    if (mergedRecessBuckets[qi].length > 0) {
+      const g = mergeGeometries(mergedRecessBuckets[qi], false);
+      g.computeBoundingBox();
+      g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, recessMat);
+      m.name = `neighborhoods:recess-merged:${qTag}`;
+      m.castShadow = false; m.userData.castShadow = false; m.receiveShadow = false;
+      m.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      m.frustumCulled = true;
+      root.add(m);
+      tileStats.archetypeMeshes++;
+    }
+    if (mergedVineBuckets[qi].length > 0) {
+      const g = mergeGeometries(mergedVineBuckets[qi], false);
+      g.computeBoundingBox();
+      g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, vineMat);
+      m.name = `neighborhoods:vine-merged:${qTag}`;
+      m.castShadow = false; m.userData.castShadow = false; m.receiveShadow = true;
+      m.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      m.frustumCulled = true;
+      root.add(m);
+      tileStats.archetypeMeshes++;
+    }
+  }
+
+  // Distant-Hillside 18-tri Silhouette LOD Proxies (12-tri unit wall box + 6-tri pitched terracotta roof)
+  // Reuses shared plasterMat & roofMat (0 extra shaders!); city_streamer swaps Full <-> LOD at 340m in street mode!
+  const lodWallUnitGeo = boxGeo(1, 1, 1, 0, 0, 0);
+  const lodRoofUnitGeo = buildLodRoofUnitGeo();
+  for (const [cellKey, cellHouses] of lodCellMap.entries()) {
+    if (!cellHouses.length) continue;
+    const lodWallIM = new THREE.InstancedMesh(lodWallUnitGeo, plasterMat, cellHouses.length);
+    const lodRoofIM = new THREE.InstancedMesh(lodRoofUnitGeo, roofMat, cellHouses.length);
+    lodWallIM.name = `neighborhoods:lod-walls-${cellKey}`;
+    lodRoofIM.name = `neighborhoods:lod-roofs-${cellKey}`;
+    lodWallIM.castShadow = false; lodWallIM.userData.castShadow = false; lodWallIM.receiveShadow = true;
+    lodRoofIM.castShadow = false; lodRoofIM.userData.castShadow = false; lodRoofIM.receiveShadow = true;
+    lodWallIM.visible = false;
+    lodRoofIM.visible = false;
+    lodWallIM.userData.cellKey = cellKey;
+    lodRoofIM.userData.cellKey = cellKey;
+    lodWallIM.userData.isNeighborhoodLod = true;
+    lodRoofIM.userData.isNeighborhoodLod = true;
+    for (let i = 0; i < cellHouses.length; i++) {
+      const h = cellHouses[i];
+      lodWallIM.setMatrixAt(i, h.wallM);
+      lodWallIM.setColorAt(i, h.wCol);
+      lodRoofIM.setMatrixAt(i, h.roofM);
+      lodRoofIM.setColorAt(i, h.rCol);
+    }
+    root.add(
+      finalizeTileInstancedMesh(lodWallIM, 2.0),
+      finalizeTileInstancedMesh(lodRoofIM, 2.0),
+    );
+    tileStats.lodMeshes += 2;
+  }
+
+  // Architectural Stepped Hillside Stone Terrace Platforms (`analemmata`, walkable = true!) on sloped buildings (2x2 tiles)
   if (basementSpots.length > 0) {
-    const basementIM = new THREE.InstancedMesh(buildSteppedTerracePlatformGeo(), socleMat, basementSpots.length);
-    basementIM.name = 'neighborhoods:stepped-terraces';
-    basementIM.userData.walkable = true;
-    basementIM.castShadow = false; basementIM.userData.castShadow = false; basementIM.receiveShadow = true;
-    basementSpots.forEach((b, i) => {
-      dummy.position.set(b.x, b.y, b.z);
-      dummy.rotation.set(0, b.rotY, 0);
-      dummy.scale.set(b.scaleX, b.scaleY, b.scaleZ);
-      dummy.updateMatrix();
-      basementIM.setMatrixAt(i, dummy.matrix);
-    });
-    root.add(basementIM);
+    const basementGeo = buildSteppedTerracePlatformGeo();
+    for (const { tag, entries } of partitionSpatialTiles(basementSpots, (b) => b.x, (b) => b.z, false, 2)) {
+      const basementIM = new THREE.InstancedMesh(basementGeo, socleMat, entries.length);
+      basementIM.name = `neighborhoods:stepped-terraces:${tag}`;
+      basementIM.userData.walkable = true;
+      basementIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      basementIM.castShadow = false; basementIM.userData.castShadow = false; basementIM.receiveShadow = true;
+      entries.forEach(({ item: b }, i) => {
+        dummy.position.set(b.x, b.y, b.z);
+        dummy.rotation.set(0, b.rotY, 0);
+        dummy.scale.set(b.scaleX, b.scaleY, b.scaleZ);
+        dummy.updateMatrix();
+        basementIM.setMatrixAt(i, dummy.matrix);
+      });
+      root.add(finalizeTileInstancedMesh(basementIM, 1.5));
+      tileStats.terraceMeshes++;
+    }
   }
 
   // Continuous Hillside Contour Retaining Walls & Stone Connecting Stair Flights (82m, 90m, 98m, 106m, 114m)
   const contourTerraces = buildHillsideContourTerraces(socleMat);
+  tileStats.contourMeshes = contourTerraces.tileMeshes || 0;
   root.add(contourTerraces.group);
 
-  // Shallow Recessed Arched Stone Cellar Doorways w/ solid timber leaf on tall downhill retaining walls
+  // Shallow Recessed Arched Stone Cellar Doorways (~30k tris total -> compact 3 InstancedMeshes tagged streetDetailMaxDist=165!)
   if (cellarDoorSpots.length > 0) {
     const cdGeo = buildBasementCellarDoorGeo();
-    const cdStoneIM = new THREE.InstancedMesh(cdGeo.stone, socleMat, cellarDoorSpots.length);
-    const cdWoodIM = new THREE.InstancedMesh(cdGeo.wood, woodMat, cellarDoorSpots.length);
-    const cdRecessIM = new THREE.InstancedMesh(cdGeo.recess, recessMat, cellarDoorSpots.length);
-    cdStoneIM.castShadow = false; cdStoneIM.userData.castShadow = false; cdStoneIM.receiveShadow = true;
-    cdWoodIM.castShadow = false; cdWoodIM.userData.castShadow = false; cdWoodIM.receiveShadow = true;
-    cdRecessIM.castShadow = false; cdRecessIM.userData.castShadow = false;
-    cellarDoorSpots.forEach((c, i) => {
-      dummy.position.set(c.x, c.y, c.z);
-      dummy.rotation.set(0, c.rotY, 0);
-      dummy.scale.set(1, 1, 1);
-      dummy.updateMatrix();
-      cdStoneIM.setMatrixAt(i, dummy.matrix);
-      cdWoodIM.setMatrixAt(i, dummy.matrix);
-      cdRecessIM.setMatrixAt(i, dummy.matrix);
-      col.setHex(c.woodHex);
-      cdWoodIM.setColorAt(i, col);
-    });
-    cdWoodIM.instanceColor.needsUpdate = true;
-    root.add(cdStoneIM, cdWoodIM, cdRecessIM);
+    for (const { tag, entries } of singleTileEntries(cellarDoorSpots)) {
+      const cdStoneIM = new THREE.InstancedMesh(cdGeo.stone, socleMat, entries.length);
+      const cdWoodIM = new THREE.InstancedMesh(cdGeo.wood, woodMat, entries.length);
+      const cdRecessIM = new THREE.InstancedMesh(cdGeo.recess, recessMat, entries.length);
+      cdStoneIM.name = `neighborhoods:cellar-stone:${tag}`;
+      cdWoodIM.name = `neighborhoods:cellar-wood:${tag}`;
+      cdRecessIM.name = `neighborhoods:cellar-recess:${tag}`;
+      cdStoneIM.castShadow = false; cdStoneIM.userData.castShadow = false; cdStoneIM.receiveShadow = true;
+      cdWoodIM.castShadow = false; cdWoodIM.userData.castShadow = false; cdWoodIM.receiveShadow = true;
+      cdRecessIM.castShadow = false; cdRecessIM.userData.castShadow = false;
+      cdStoneIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      cdWoodIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      cdRecessIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      entries.forEach(({ item: c }, i) => {
+        dummy.position.set(c.x, c.y, c.z);
+        dummy.rotation.set(0, c.rotY, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        cdStoneIM.setMatrixAt(i, dummy.matrix);
+        cdWoodIM.setMatrixAt(i, dummy.matrix);
+        cdRecessIM.setMatrixAt(i, dummy.matrix);
+        col.setHex(c.woodHex);
+        cdWoodIM.setColorAt(i, col);
+      });
+      root.add(
+        finalizeTileInstancedMesh(cdStoneIM, 1.5),
+        finalizeTileInstancedMesh(cdWoodIM, 1.5),
+        finalizeTileInstancedMesh(cdRecessIM, 1.5),
+      );
+      tileStats.cellarMeshes += 3;
+    }
   }
 
-  // Discrete Ergonomic Dressed-Stone Entry Stair Tiers (0.185m rise x 0.31m tread, -1.15m skirt, walkable = true!)
+  // Discrete Ergonomic Dressed-Stone Entry Stair Tiers (walkable = true!, 3x3 for >=220k-tri tiers, 2x2 for lighter tiers)
   const tierCounts = {};
   STAIR_TIERS.forEach((nSteps, ti) => {
     const bucket = entryStairBuckets[ti];
     if (!bucket.length) return;
     tierCounts[`${nSteps}step`] = bucket.length;
-    const stairIM = new THREE.InstancedMesh(buildEntryStairTierGeo(nSteps), socleMat, bucket.length);
-    stairIM.name = `neighborhoods:entry-stairs-${nSteps}step`;
-    stairIM.userData.walkable = true;
-    stairIM.castShadow = false;
-    stairIM.userData.castShadow = false;
-    stairIM.receiveShadow = true;
-    bucket.forEach((s, i) => {
-      dummy.position.set(s.x, s.y, s.z);
-      dummy.rotation.set(0, s.rotY, 0);
-      dummy.scale.set(s.scaleX, s.scaleY, s.scaleZ);
-      dummy.updateMatrix();
-      stairIM.setMatrixAt(i, dummy.matrix);
-    });
-    root.add(stairIM);
+    const stairGeo = buildEntryStairTierGeo(nSteps);
+    const stairGridN = (geoTriCount(stairGeo) * bucket.length >= SPATIAL_TILE_HEAVY_STAIR_TRIS) ? 3 : 2;
+    for (const { tag, entries } of partitionSpatialTiles(bucket, (s) => s.x, (s) => s.z, false, stairGridN)) {
+      const stairIM = new THREE.InstancedMesh(stairGeo, socleMat, entries.length);
+      stairIM.name = `neighborhoods:entry-stairs-${nSteps}step:${tag}`;
+      stairIM.userData.walkable = true;
+      stairIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      stairIM.castShadow = false;
+      stairIM.userData.castShadow = false;
+      stairIM.receiveShadow = true;
+      entries.forEach(({ item: s }, i) => {
+        dummy.position.set(s.x, s.y, s.z);
+        dummy.rotation.set(0, s.rotY, 0);
+        dummy.scale.set(s.scaleX, s.scaleY, s.scaleZ);
+        dummy.updateMatrix();
+        stairIM.setMatrixAt(i, dummy.matrix);
+      });
+      root.add(finalizeTileInstancedMesh(stairIM, 1.5));
+      tileStats.stairMeshes++;
+    }
   });
 
-  // Composable Modular Add-On Layer 1: Rooftop Vine-Shaded Timber Pergolas & Terracotta Potted Gardens
+  // Composable Modular Add-On Layers (~30k tris combined across all 6 layers -> tagged streetDetailMaxDist=165!)
   if (addonPergolaSpots.length > 0) {
     const pg = buildAddonRooftopPergolaGeo();
-    const pgWoodIM = new THREE.InstancedMesh(pg.wood, woodMat, addonPergolaSpots.length);
-    const pgPotIM = new THREE.InstancedMesh(pg.pot, roofMat, addonPergolaSpots.length);
-    const pgVineIM = new THREE.InstancedMesh(pg.vine, vineMat, addonPergolaSpots.length);
-    pgWoodIM.castShadow = false; pgWoodIM.userData.castShadow = false;
-    pgPotIM.castShadow = false; pgPotIM.userData.castShadow = false;
-    pgVineIM.castShadow = false; pgVineIM.userData.castShadow = false; pgVineIM.receiveShadow = true;
-    addonPergolaSpots.forEach((a, i) => {
-      dummy.position.set(a.x, a.y, a.z);
-      dummy.rotation.set(0, a.rotY, 0);
-      dummy.scale.set(a.scale, a.scale, a.scale);
-      dummy.updateMatrix();
-      pgWoodIM.setMatrixAt(i, dummy.matrix);
-      pgPotIM.setMatrixAt(i, dummy.matrix);
-      pgVineIM.setMatrixAt(i, dummy.matrix);
-      col.setHex(a.woodHex);
-      pgWoodIM.setColorAt(i, col);
-    });
-    pgWoodIM.instanceColor.needsUpdate = true;
-    root.add(pgWoodIM, pgPotIM, pgVineIM);
+    for (const { tag, entries } of singleTileEntries(addonPergolaSpots)) {
+      const pgWoodIM = new THREE.InstancedMesh(pg.wood, woodMat, entries.length);
+      const pgPotIM = new THREE.InstancedMesh(pg.pot, roofMat, entries.length);
+      const pgVineIM = new THREE.InstancedMesh(pg.vine, vineMat, entries.length);
+      pgWoodIM.name = `neighborhoods:addon-pergola-wood:${tag}`;
+      pgPotIM.name = `neighborhoods:addon-pergola-pot:${tag}`;
+      pgVineIM.name = `neighborhoods:addon-pergola-vine:${tag}`;
+      pgWoodIM.castShadow = false; pgWoodIM.userData.castShadow = false;
+      pgPotIM.castShadow = false; pgPotIM.userData.castShadow = false;
+      pgVineIM.castShadow = false; pgVineIM.userData.castShadow = false; pgVineIM.receiveShadow = true;
+      pgWoodIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      pgPotIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      pgVineIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      entries.forEach(({ item: a }, i) => {
+        dummy.position.set(a.x, a.y, a.z);
+        dummy.rotation.set(0, a.rotY, 0);
+        dummy.scale.set(a.scale, a.scale, a.scale);
+        dummy.updateMatrix();
+        pgWoodIM.setMatrixAt(i, dummy.matrix);
+        pgPotIM.setMatrixAt(i, dummy.matrix);
+        pgVineIM.setMatrixAt(i, dummy.matrix);
+        col.setHex(a.woodHex);
+        pgWoodIM.setColorAt(i, col);
+      });
+      root.add(
+        finalizeTileInstancedMesh(pgWoodIM, 1.5),
+        finalizeTileInstancedMesh(pgPotIM, 1.5),
+        finalizeTileInstancedMesh(pgVineIM, 1.5),
+      );
+      tileStats.addonMeshes += 3;
+    }
   }
 
-  // Composable Modular Add-On Layer 2: Cantilevered Upper Wooden Balconies (probolai) & Hanging Dyed Cloths
   if (addonBalconySpots.length > 0) {
     const bg = buildAddonCantileverBalconyGeo();
-    const bgWoodIM = new THREE.InstancedMesh(bg.wood, woodMat, addonBalconySpots.length);
-    const bgClothIM = new THREE.InstancedMesh(bg.cloth, clothMat, addonBalconySpots.length);
-    bgWoodIM.castShadow = false; bgWoodIM.userData.castShadow = false;
-    bgClothIM.castShadow = false; bgClothIM.userData.castShadow = false; bgClothIM.receiveShadow = true;
-    addonBalconySpots.forEach((a, i) => {
-      dummy.position.set(a.x, a.y, a.z);
-      dummy.rotation.set(0, a.rotY, 0);
-      dummy.scale.set(a.scale, a.scale, a.scale);
-      dummy.updateMatrix();
-      bgWoodIM.setMatrixAt(i, dummy.matrix);
-      bgClothIM.setMatrixAt(i, dummy.matrix);
-      col.setHex(a.woodHex);
-      bgWoodIM.setColorAt(i, col);
-      col.setHex(a.clothHex);
-      bgClothIM.setColorAt(i, col);
-    });
-    bgWoodIM.instanceColor.needsUpdate = true;
-    bgClothIM.instanceColor.needsUpdate = true;
-    root.add(bgWoodIM, bgClothIM);
+    for (const { tag, entries } of singleTileEntries(addonBalconySpots)) {
+      const bgWoodIM = new THREE.InstancedMesh(bg.wood, woodMat, entries.length);
+      const bgClothIM = new THREE.InstancedMesh(bg.cloth, clothMat, entries.length);
+      bgWoodIM.name = `neighborhoods:addon-balcony-wood:${tag}`;
+      bgClothIM.name = `neighborhoods:addon-balcony-cloth:${tag}`;
+      bgWoodIM.castShadow = false; bgWoodIM.userData.castShadow = false;
+      bgClothIM.castShadow = false; bgClothIM.userData.castShadow = false; bgClothIM.receiveShadow = true;
+      bgWoodIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      bgClothIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      entries.forEach(({ item: a }, i) => {
+        dummy.position.set(a.x, a.y, a.z);
+        dummy.rotation.set(0, a.rotY, 0);
+        dummy.scale.set(a.scale, a.scale, a.scale);
+        dummy.updateMatrix();
+        bgWoodIM.setMatrixAt(i, dummy.matrix);
+        bgClothIM.setMatrixAt(i, dummy.matrix);
+        col.setHex(a.woodHex);
+        bgWoodIM.setColorAt(i, col);
+        col.setHex(a.clothHex);
+        bgClothIM.setColorAt(i, col);
+      });
+      root.add(
+        finalizeTileInstancedMesh(bgWoodIM, 1.5),
+        finalizeTileInstancedMesh(bgClothIM, 1.5),
+      );
+      tileStats.addonMeshes += 2;
+    }
   }
 
-  // Composable Modular Add-On Layer 3: Carved Stone Arched Courtyard Entry Portals
   if (addonPortalSpots.length > 0) {
     const ptg = buildAddonArchedPortalGeo();
-    const ptStoneIM = new THREE.InstancedMesh(ptg.stone, socleMat, addonPortalSpots.length);
-    const ptRecessIM = new THREE.InstancedMesh(ptg.recess, recessMat, addonPortalSpots.length);
-    ptStoneIM.castShadow = false; ptStoneIM.userData.castShadow = false; ptStoneIM.receiveShadow = true;
-    ptRecessIM.castShadow = false; ptRecessIM.userData.castShadow = false;
-    addonPortalSpots.forEach((a, i) => {
-      dummy.position.set(a.x, a.y, a.z);
-      dummy.rotation.set(0, a.rotY, 0);
-      dummy.scale.set(a.scale, a.scale, a.scale);
-      dummy.updateMatrix();
-      ptStoneIM.setMatrixAt(i, dummy.matrix);
-      ptRecessIM.setMatrixAt(i, dummy.matrix);
-    });
-    root.add(ptStoneIM, ptRecessIM);
+    for (const { tag, entries } of singleTileEntries(addonPortalSpots)) {
+      const ptStoneIM = new THREE.InstancedMesh(ptg.stone, socleMat, entries.length);
+      const ptRecessIM = new THREE.InstancedMesh(ptg.recess, recessMat, entries.length);
+      ptStoneIM.name = `neighborhoods:addon-portal-stone:${tag}`;
+      ptRecessIM.name = `neighborhoods:addon-portal-recess:${tag}`;
+      ptStoneIM.castShadow = false; ptStoneIM.userData.castShadow = false; ptStoneIM.receiveShadow = true;
+      ptRecessIM.castShadow = false; ptRecessIM.userData.castShadow = false;
+      ptStoneIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      ptRecessIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      entries.forEach(({ item: a }, i) => {
+        dummy.position.set(a.x, a.y, a.z);
+        dummy.rotation.set(0, a.rotY, 0);
+        dummy.scale.set(a.scale, a.scale, a.scale);
+        dummy.updateMatrix();
+        ptStoneIM.setMatrixAt(i, dummy.matrix);
+        ptRecessIM.setMatrixAt(i, dummy.matrix);
+      });
+      root.add(
+        finalizeTileInstancedMesh(ptStoneIM, 1.5),
+        finalizeTileInstancedMesh(ptRecessIM, 1.5),
+      );
+      tileStats.addonMeshes += 2;
+    }
   }
 
-  // Composable Modular Add-On Layer 4: Clay Chimneys, Dovecote Lofts & Striped Linen Shop Awnings
   if (addonChimneySpots.length > 0) {
-    const chIM = new THREE.InstancedMesh(buildAddonChimneyGeo(), roofMat, addonChimneySpots.length);
-    chIM.castShadow = false; chIM.userData.castShadow = false;
-    addonChimneySpots.forEach((a, i) => {
-      dummy.position.set(a.x, a.y, a.z);
-      dummy.rotation.set(0, a.rotY, 0);
-      dummy.scale.set(a.scale, a.scale, a.scale);
-      dummy.updateMatrix();
-      chIM.setMatrixAt(i, dummy.matrix);
-      col.setHex(a.roofHex);
-      chIM.setColorAt(i, col);
-    });
-    chIM.instanceColor.needsUpdate = true;
-    root.add(chIM);
+    const chGeo = buildAddonChimneyGeo();
+    for (const { tag, entries } of singleTileEntries(addonChimneySpots)) {
+      const chIM = new THREE.InstancedMesh(chGeo, roofMat, entries.length);
+      chIM.name = `neighborhoods:addon-chimney:${tag}`;
+      chIM.castShadow = false; chIM.userData.castShadow = false;
+      chIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      entries.forEach(({ item: a }, i) => {
+        dummy.position.set(a.x, a.y, a.z);
+        dummy.rotation.set(0, a.rotY, 0);
+        dummy.scale.set(a.scale, a.scale, a.scale);
+        dummy.updateMatrix();
+        chIM.setMatrixAt(i, dummy.matrix);
+        col.setHex(a.roofHex);
+        chIM.setColorAt(i, col);
+      });
+      root.add(finalizeTileInstancedMesh(chIM, 1.5));
+      tileStats.addonMeshes++;
+    }
   }
   if (addonDovecoteSpots.length > 0) {
     const dg = buildAddonDovecoteGeo();
-    const dcWallIM = new THREE.InstancedMesh(dg.wall, plasterMat, addonDovecoteSpots.length);
-    const dcRoofIM = new THREE.InstancedMesh(dg.roof, roofMat, addonDovecoteSpots.length);
-    dcWallIM.castShadow = false; dcWallIM.userData.castShadow = false; dcWallIM.receiveShadow = true;
-    dcRoofIM.castShadow = false; dcRoofIM.userData.castShadow = false; dcRoofIM.receiveShadow = true;
-    addonDovecoteSpots.forEach((a, i) => {
-      dummy.position.set(a.x, a.y, a.z);
-      dummy.rotation.set(0, a.rotY, 0);
-      dummy.scale.set(a.scale, a.scale, a.scale);
-      dummy.updateMatrix();
-      dcWallIM.setMatrixAt(i, dummy.matrix);
-      dcRoofIM.setMatrixAt(i, dummy.matrix);
-      col.setHex(a.wallHex);
-      dcWallIM.setColorAt(i, col);
-      col.setHex(a.roofHex);
-      dcRoofIM.setColorAt(i, col);
-    });
-    dcWallIM.instanceColor.needsUpdate = true;
-    dcRoofIM.instanceColor.needsUpdate = true;
-    root.add(dcWallIM, dcRoofIM);
+    for (const { tag, entries } of singleTileEntries(addonDovecoteSpots)) {
+      const dcWallIM = new THREE.InstancedMesh(dg.wall, plasterMat, entries.length);
+      const dcRoofIM = new THREE.InstancedMesh(dg.roof, roofMat, entries.length);
+      dcWallIM.name = `neighborhoods:addon-dovecote-wall:${tag}`;
+      dcRoofIM.name = `neighborhoods:addon-dovecote-roof:${tag}`;
+      dcWallIM.castShadow = false; dcWallIM.userData.castShadow = false; dcWallIM.receiveShadow = true;
+      dcRoofIM.castShadow = false; dcRoofIM.userData.castShadow = false; dcRoofIM.receiveShadow = true;
+      dcWallIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      dcRoofIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      entries.forEach(({ item: a }, i) => {
+        dummy.position.set(a.x, a.y, a.z);
+        dummy.rotation.set(0, a.rotY, 0);
+        dummy.scale.set(a.scale, a.scale, a.scale);
+        dummy.updateMatrix();
+        dcWallIM.setMatrixAt(i, dummy.matrix);
+        dcRoofIM.setMatrixAt(i, dummy.matrix);
+        col.setHex(a.wallHex);
+        dcWallIM.setColorAt(i, col);
+        col.setHex(a.roofHex);
+        dcRoofIM.setColorAt(i, col);
+      });
+      root.add(
+        finalizeTileInstancedMesh(dcWallIM, 1.5),
+        finalizeTileInstancedMesh(dcRoofIM, 1.5),
+      );
+      tileStats.addonMeshes += 2;
+    }
   }
   if (addonAwningSpots.length > 0) {
     const ag = buildAddonStripedAwningGeo();
-    const awWoodIM = new THREE.InstancedMesh(ag.wood, woodMat, addonAwningSpots.length);
-    const awClothIM = new THREE.InstancedMesh(ag.cloth, clothMat, addonAwningSpots.length);
-    awWoodIM.castShadow = false; awWoodIM.userData.castShadow = false;
-    awClothIM.castShadow = false; awClothIM.userData.castShadow = false; awClothIM.receiveShadow = true;
-    addonAwningSpots.forEach((a, i) => {
-      dummy.position.set(a.x, a.y, a.z);
-      dummy.rotation.set(0, a.rotY, 0);
-      dummy.scale.set(a.scale, a.scale, a.scale);
-      dummy.updateMatrix();
-      awWoodIM.setMatrixAt(i, dummy.matrix);
-      awClothIM.setMatrixAt(i, dummy.matrix);
-      col.setHex(a.woodHex);
-      awWoodIM.setColorAt(i, col);
-      col.setHex(a.clothHex);
-      awClothIM.setColorAt(i, col);
-    });
-    awWoodIM.instanceColor.needsUpdate = true;
-    awClothIM.instanceColor.needsUpdate = true;
-    root.add(awWoodIM, awClothIM);
+    for (const { tag, entries } of singleTileEntries(addonAwningSpots)) {
+      const awWoodIM = new THREE.InstancedMesh(ag.wood, woodMat, entries.length);
+      const awClothIM = new THREE.InstancedMesh(ag.cloth, clothMat, entries.length);
+      awWoodIM.name = `neighborhoods:addon-awning-wood:${tag}`;
+      awClothIM.name = `neighborhoods:addon-awning-cloth:${tag}`;
+      awWoodIM.castShadow = false; awWoodIM.userData.castShadow = false;
+      awClothIM.castShadow = false; awClothIM.userData.castShadow = false; awClothIM.receiveShadow = true;
+      awWoodIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      awClothIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      entries.forEach(({ item: a }, i) => {
+        dummy.position.set(a.x, a.y, a.z);
+        dummy.rotation.set(0, a.rotY, 0);
+        dummy.scale.set(a.scale, a.scale, a.scale);
+        dummy.updateMatrix();
+        awWoodIM.setMatrixAt(i, dummy.matrix);
+        awClothIM.setMatrixAt(i, dummy.matrix);
+        col.setHex(a.woodHex);
+        awWoodIM.setColorAt(i, col);
+        col.setHex(a.clothHex);
+        awClothIM.setColorAt(i, col);
+      });
+      root.add(
+        finalizeTileInstancedMesh(awWoodIM, 1.5),
+        finalizeTileInstancedMesh(awClothIM, 1.5),
+      );
+      tileStats.addonMeshes += 2;
+    }
   }
 
-  // Low fieldstone farmyard enclosure walls & clay olive-oil pithoi framing suburban farmsteads outside the walls!
+  // Low fieldstone farmyard enclosure walls & clay olive-oil pithoi (~20k tris total -> compact 2x2 tiles tagged streetDetailMaxDist=165!)
   if (farmyardSpots.length > 0) {
     const fyStoneParts = [
       // Low fieldstone courtyard walls enclosing front/side yard (+Z) with open cart-gate gap
@@ -4342,19 +4741,31 @@ export function buildAthensNeighborhoods() {
     addClayVessel(fyClayParts, -5.5, 0.0, 8.9, 1.10);
     addClayVessel(fyClayParts, 6.2, 0.0, 8.4, 1.25);
     addClayVessel(fyClayParts, 5.3, 0.0, 9.2, 1.05);
-    const fyStoneIM = new THREE.InstancedMesh(mergeGeometries(fyStoneParts, false), socleMat, farmyardSpots.length);
-    const fyClayIM = new THREE.InstancedMesh(mergeGeometries(fyClayParts, false), roofMat, farmyardSpots.length);
-    fyStoneIM.castShadow = false; fyStoneIM.userData.castShadow = false; fyStoneIM.receiveShadow = true;
-    fyClayIM.castShadow = false; fyClayIM.userData.castShadow = false; fyClayIM.receiveShadow = true;
-    farmyardSpots.forEach((f, i) => {
-      dummy.position.set(f.x, f.y, f.z);
-      dummy.rotation.set(0, f.rotY, 0);
-      dummy.scale.set(f.scaleX, 1.0, f.scaleZ);
-      dummy.updateMatrix();
-      fyStoneIM.setMatrixAt(i, dummy.matrix);
-      fyClayIM.setMatrixAt(i, dummy.matrix);
-    });
-    root.add(fyStoneIM, fyClayIM);
+    const fyStoneGeo = mergeGeometries(fyStoneParts, false);
+    const fyClayGeo = mergeGeometries(fyClayParts, false);
+    for (const { tag, entries } of singleTileEntries(farmyardSpots)) {
+      const fyStoneIM = new THREE.InstancedMesh(fyStoneGeo, socleMat, entries.length);
+      const fyClayIM = new THREE.InstancedMesh(fyClayGeo, roofMat, entries.length);
+      fyStoneIM.name = `neighborhoods:farmyard-stone:${tag}`;
+      fyClayIM.name = `neighborhoods:farmyard-clay:${tag}`;
+      fyStoneIM.castShadow = false; fyStoneIM.userData.castShadow = false; fyStoneIM.receiveShadow = true;
+      fyClayIM.castShadow = false; fyClayIM.userData.castShadow = false; fyClayIM.receiveShadow = true;
+      fyStoneIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      fyClayIM.userData.streetDetailMaxDist = SPATIAL_TILE_DETAIL_DIST;
+      entries.forEach(({ item: f }, i) => {
+        dummy.position.set(f.x, f.y, f.z);
+        dummy.rotation.set(0, f.rotY, 0);
+        dummy.scale.set(f.scaleX, 1.0, f.scaleZ);
+        dummy.updateMatrix();
+        fyStoneIM.setMatrixAt(i, dummy.matrix);
+        fyClayIM.setMatrixAt(i, dummy.matrix);
+      });
+      root.add(
+        finalizeTileInstancedMesh(fyStoneIM, 1.5),
+        finalizeTileInstancedMesh(fyClayIM, 1.5),
+      );
+      tileStats.farmyardMeshes += 2;
+    }
   }
 
   root.add(buildArtisanKilns(kilnSpots));
@@ -4376,12 +4787,15 @@ export function buildAthensNeighborhoods() {
     maxFirstStepM: Number(maxFirstStepM.toFixed(4)),
   };
   root.userData.groundAudit = groundAudit;
+  tileStats.totalTiledMeshes = tileStats.archetypeMeshes + tileStats.lodMeshes + tileStats.terraceMeshes + tileStats.contourMeshes
+    + tileStats.cellarMeshes + tileStats.stairMeshes + tileStats.addonMeshes + tileStats.farmyardMeshes;
+  root.userData.spatialTiles = tileStats;
 
   const totalAddons = addonPergolaSpots.length + addonBalconySpots.length + addonPortalSpots.length
     + addonChimneySpots.length + addonDovecoteSpots.length + addonAwningSpots.length;
   console.log(
     `[city] built ${totalHouses} terrain-aware Classical Attic buildings across 18 archetypes ` +
-    `(maxDoorBurial=${maxDoorBurial.toFixed(3)}m, ${basementSpots.length} stepped stone terraces, ` +
+    `(4x4/2x2 tiles=${tileStats.totalTiledMeshes} InstancedMeshes incl. ${tileStats.lodMeshes} 18-tri LOD proxies, maxDoorBurial=${maxDoorBurial.toFixed(3)}m, ${basementSpots.length} stepped stone terraces, ` +
     `${contourTerraces.wallCount} contour retaining walls, ${contourTerraces.stairCount} ergonomic contour stairs, ` +
     `${cellarDoorSpots.length} cellar arches, ${stairsBuilt} ergonomic entry stairs [${frontStairsBuilt}F/${rearStairsBuilt}R], ` +
     `maxRiser=${maxRiserM.toFixed(3)}m, maxFirstStep=${maxFirstStepM.toFixed(3)}m, ` +

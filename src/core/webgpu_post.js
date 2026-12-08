@@ -129,13 +129,13 @@ export function createAthensPostProcessing(renderer, scene, camera) {
     const sceneColorTex = scenePass.getTextureNode('output');
     const sceneDepthTex = scenePass.getTextureNode('depth');
 
-    // 2. High-precision real-time contact GTAO (0.50x res + 5 samples + silky 5-tap depth-bilateral denoise!)
+    // 2. High-precision real-time contact GTAO (0.40x res + 4 samples + silky 5-tap depth-bilateral denoise!)
     const aoPass = ao(sceneDepthTex, null, camera);
-    aoPass.resolutionScale = 0.50;
+    aoPass.resolutionScale = 0.40;
     aoPass.radius.value = 1.16;
     aoPass.thickness.value = 0.92;
     aoPass.scale.value = 2.28;
-    aoPass.samples.value = 5;
+    aoPass.samples.value = 4;
     const aoRawTex = aoPass.getTextureNode();
 
     // 2b. Second Large-Radius Architectural GTAO (`4.8m` world radius, lean 0.25x res + 4 samples!)
@@ -169,7 +169,7 @@ export function createAthensPostProcessing(renderer, scene, camera) {
     // 3b. Quarter-Res Pre-Filtered + Discontinuity-Rejecting + Bilaterally-Blurred Sunlit-Ground SSGI-Lite (~1.5ms GPU):
     // Stage 1: Blur scene HDR radiance at 0.25x res BEFORE sampling so sharp Caryatid silhouettes, paving joints &
     // tapestries dissolve completely into broad sunlit radiance pools (ZERO ghost silhouettes or flame streaks!).
-    const ssgiPrefilterPass = gaussianBlur(sceneColorTex, vec2(2.6, 2.6), 5, { resolutionScale: 0.25 });
+    const ssgiPrefilterPass = gaussianBlur(sceneColorTex, vec2(2.2, 2.2), 3, { resolutionScale: 0.25 });
     const ssgiPrefilterTex = ssgiPrefilterPass.getTextureNode();
 
     // Stage 2: Quarter-res downward-hemisphere sunlit-ground bounce gather with jittered spiral taps,
@@ -194,7 +194,7 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const rDist0 = d0.div(max(dot(rDir0, POST_UNIFORMS.camForward), float(0.15)));
       const pW0 = POST_UNIFORMS.camPos.add(rDir0.mul(rDist0));
 
-      // Jittered 8-tap downward fan (zero fixed-offset stencil copies!)
+      // Jittered 6-tap downward fan (3 inner + 3 outer, zero fixed-offset stencil copies!)
       const jA = interleavedGradientNoise(screenCoordinate);
       const jB = interleavedGradientNoise(screenCoordinate.add(vec2(17.3, 31.7)));
       const span = clamp(float(1.55).div(max(d0, float(2.8))), float(0.028), float(0.095));
@@ -202,14 +202,12 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const midTol = max(float(0.75), d0.mul(0.11));
 
       const offsets = [
-        [-0.78, 0.72],
-        [-0.24, 0.92],
-        [0.24, 0.92],
-        [0.78, 0.72],
-        [-1.30, 1.55],
-        [-0.45, 1.85],
-        [0.45, 1.85],
-        [1.30, 1.55],
+        [-0.76, 0.76],
+        [0.00, 0.94],
+        [0.76, 0.76],
+        [-1.25, 1.62],
+        [0.00, 1.86],
+        [1.25, 1.62],
       ];
       let colSum = vec3(0.0);
       let wSum = float(0.0);
@@ -264,7 +262,7 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       type: THREE.HalfFloatType,
       resolutionScale: 0.25,
     });
-    // Stage 3: Separable 2-pass 7-tap depth-aware bilateral blur at 0.25x res (ZERO RTTNode mutation,
+    // Stage 3: Separable 2-pass 5-tap depth-aware bilateral blur at 0.25x res (ZERO RTTNode mutation,
     // silky smooth bounce across coplanar surfaces, strict depth-edge preservation across Caryatids & columns!)
     const makeQuarterDepthBilateralPass = (srcTex, axisX, axisY) => Fn(() => {
       const u0 = uv();
@@ -274,10 +272,10 @@ export function createAthensPostProcessing(renderer, scene, camera) {
         float(axisX).div(max(viewportSize.x, float(1.0))),
         float(axisY).div(max(viewportSize.y, float(1.0)))
       );
-      const weights = [0.2270, 0.1946, 0.1216, 0.0541];
+      const weights = [0.294, 0.235, 0.118];
       let sum = srcTex.sample(u0).rgb.mul(weights[0]);
       let wSum = float(weights[0]);
-      for (let k = 1; k <= 3; k++) {
+      for (let k = 1; k <= 2; k++) {
         const off = invS.mul(float(k * 1.45));
         const uP = clamp(u0.add(off), vec2(0.002), vec2(0.998));
         const uN = clamp(u0.sub(off), vec2(0.002), vec2(0.998));
@@ -413,8 +411,8 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       // Unsharp mask removed (zero white silhouette ringing halos on Caryatids, columns, trees & cliffs!)
       const sharpened = max(baseColor, vec3(0.0));
 
-      // 4b. High-Precision Screen-Space Contact Shadows (SSCS — 6 quadratic-spaced view-space steps along sunDir)
-      // Packs steps 1-3 tightly in the millimeter contact zone under sandals, furniture legs, planters & steps!
+      // 4b. High-Precision Screen-Space Contact Shadows (SSCS — 4 quadratic-spaced view-space steps along sunDir)
+      // Packs steps 1-2 tightly in the millimeter contact zone under sandals, furniture legs, planters & steps!
       const aspect = viewportSize.x.div(max(viewportSize.y, float(1.0)));
       const q = uvNode.sub(0.5);
       const ndcX = q.x.mul(2.0);
@@ -438,8 +436,8 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       let contactOcc = float(0.0);
       let contactSum = float(0.0);
       const maxRayLen = clamp(distM.mul(0.036), float(0.22), float(0.78));
-      for (let s = 1; s <= 6; s++) {
-        const uStep = float(s - 0.5).add(jitter.mul(0.45)).div(float(6.0));
+      for (let s = 1; s <= 4; s++) {
+        const uStep = float(s - 0.5).add(jitter.mul(0.45)).div(float(4.0));
         const rayT = uStep.mul(uStep).mul(0.65).add(uStep.mul(0.35)).mul(maxRayLen);
         const sx = viewX0.add(sunViewX.mul(rayT));
         const sy = viewY0.add(sunViewY.mul(rayT));
@@ -461,7 +459,7 @@ export function createAthensPostProcessing(renderer, scene, camera) {
         contactSum = contactSum.add(hit);
       }
       // Smooth blended occlusion (average + soft peak) eliminates 1px IGN checkerboard fringes under temple cornices & steps!
-      const smoothContactOcc = clamp(contactSum.mul(0.28).add(contactOcc.mul(0.42)), 0.0, 1.0);
+      const smoothContactOcc = clamp(contactSum.mul(0.38).add(contactOcc.mul(0.42)), 0.0, 1.0);
       const nearContactDeep = mix(
         float(0.48),
         mix(float(0.38), float(0.34), POST_UNIFORMS.exteriorGiStrength),
@@ -753,6 +751,7 @@ export function createAthensPostProcessing(renderer, scene, camera) {
 
     pipeline.outputNode = displayGradeNode;
     controller.pipeline = pipeline;
+    controller.scenePass = scenePass;
     controller.aoPass = aoPass;
     controller.aoLargePass = aoLargePass;
     controller.bloomPass = bloomPass;

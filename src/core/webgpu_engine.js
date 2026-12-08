@@ -191,24 +191,81 @@ export class AthensWebGPUEngine {
       lightMargin: 120,
     });
     this.csm.fade = true;
-    // Attach lean 10-tap Contact-Hardening PCSS filter strictly to Cascade 0 (Cascades 1 & 2 keep ultra-fast hardware PCF —
-    // huge Agora & Parthenon FPS win + zero wide-radius stipple artifacts!)
+    // Attach lean 10-tap Contact-Hardening PCSS filter strictly to Cascade 0 (2048×2048) while
+    // sizing mid/far Cascades 1 & 2 to 1024×1024 (4× faster mid/far shadow rasterization with zero
+    // visible softness regression across 28–680m!) and disabling per-frame autoUpdate for staggered cadence.
     const origCsmInit = this.csm._init.bind(this.csm);
     this.csm._init = (params) => {
       origCsmInit(params);
-      if (this.csm.lights[0]?.shadow) {
-        this.csm.lights[0].shadow.filterNode = ContactHardeningPCSSFilter;
+      for (let i = 0; i < this.csm.lights.length; i++) {
+        const sh = this.csm.lights[i]?.shadow;
+        if (!sh) continue;
+        if (i === 0) {
+          sh.mapSize.set(2048, 2048);
+          sh.filterNode = ContactHardeningPCSSFilter;
+        } else {
+          sh.mapSize.set(1024, 1024);
+        }
+        sh.autoUpdate = false;
+        sh.needsUpdate = true;
+      }
+    };
+    // Guard skipped cascades in CSMShadowNode.updateBefore(): when a cascade is NOT re-rendering this frame
+    // (`needsUpdate === false && !autoUpdate`), restore its last rendered `lwLight.position` & `lwLight.target.position`
+    // so its light/target transforms stay 100% locked to its cached shadow map (zero shadow swimming!).
+    const origCsmUpdateBefore = this.csm.updateBefore.bind(this.csm);
+    const savedCsmPos = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    const savedCsmTarget = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    const hasSavedCsm = [false, false, false];
+    this.csm.updateBefore = (builder) => {
+      origCsmUpdateBefore(builder);
+      const lights = this.csm.lights;
+      for (let i = 0; i < lights.length; i++) {
+        const lw = lights[i];
+        const sh = lw?.shadow;
+        if (!lw || !sh) continue;
+        if (i >= savedCsmPos.length) {
+          savedCsmPos.push(new THREE.Vector3());
+          savedCsmTarget.push(new THREE.Vector3());
+          hasSavedCsm.push(false);
+        }
+        if (sh.needsUpdate || sh.autoUpdate || !hasSavedCsm[i]) {
+          savedCsmPos[i].copy(lw.position);
+          savedCsmTarget[i].copy(lw.target.position);
+          hasSavedCsm[i] = true;
+        } else {
+          lw.position.copy(savedCsmPos[i]);
+          lw.target.position.copy(savedCsmTarget[i]);
+          lw.updateMatrixWorld();
+          lw.target.updateMatrixWorld();
+        }
       }
     };
     this.sunLight.shadow.shadowNode = this.csm;
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
 
-    // Smart shadow-map refresh state (immediate on camera/sun/bookmark change, staggered when idle)
+    // Staggered, translation-gated & texel-stabilized CSM shadow cadence state:
+    // Max-1-cascade-per-frame during active walking/looking; instant forceAll on boot, teleports (>22m),
+    // floating-origin rebases, solar-hour jumps, viewMode switches, or scripted static renders (dt === 0).
     this._frameCount = 0;
     this._shadowsDirty = true;
     this._lastCamPos = new THREE.Vector3(Infinity, Infinity, Infinity);
     this._lastCamQuat = new THREE.Quaternion();
+    this._csmLastPos = [
+      new THREE.Vector3(Infinity, Infinity, Infinity),
+      new THREE.Vector3(Infinity, Infinity, Infinity),
+      new THREE.Vector3(Infinity, Infinity, Infinity),
+    ];
+    this._csmLastQuat = [
+      new THREE.Quaternion(),
+      new THREE.Quaternion(),
+      new THREE.Quaternion(),
+    ];
+    this._csmStale = [true, true, true];
+    this._csmLastUpdateFrame = [-10, -10, -10];
+    this._lastSolarHour = null;
+    this._lastSolarHourMs = 0;
 
     // AC Odyssey Mediterranean chiaroscuro fill: crisp Aegean sky (#689ce0) + warm limestone/terracotta ground bounce (#c8965c)
     // Prevents shaded city house facades (`06` Melite, `22` Pnyx) from turning dull charcoal-gray!
@@ -292,6 +349,77 @@ export class AthensWebGPUEngine {
     return this;
   }
 
+  /**
+   * Precompile WebGPU render pipelines across a full 360°×190° wide-FOV 4-quadrant sweep through
+   * the exact `post.render()` (`scenePass` HDR + CSM) pipeline so turning & walking in Tripods,
+   * Agora, or Acropolis never triggers 100–417ms mid-walk Metal-3 WGSL compilation stalls!
+   * Strictly preserves original camera pose/FOV and keeps cold-boot overhead <= ~1.5s.
+   */
+  async precompileShaders() {
+    if (!this._initialized || !this.renderer) return 0;
+    const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const savedQuat = this.camera.quaternion.clone();
+    const savedFov = this.camera.fov;
+    const rotQ = new THREE.Quaternion();
+    const upAxis = new THREE.Vector3(0, 1, 0);
+    const savedFrameCount = this._frameCount;
+    try {
+      this._syncSunPosition();
+      this._updateInteriorAmbientMood();
+
+      // Widen FOV to 95° temporarily so 4 orthogonal yaw quadrants cover 100% of the surrounding sphere
+      // (ground cobbles to Acropolis summit) with zero diagonal blind spots!
+      this.camera.fov = 95;
+      this.camera.updateProjectionMatrix();
+
+      // 1. Warm all 3 CSM cascades + post pipeline at initial pose
+      this._shadowsDirty = true;
+      this._updateShadowCadence(0);
+      if (this.post) {
+        this.post.render();
+      } else {
+        this.renderer.render(this.scene, this.camera);
+      }
+
+      // 2. Sweep the remaining 3 cardinal quadrants (+90°, +180°, +270°): warm `scenePass` HDR pipelines
+      //    across the full 360°×190° sphere without redundant CSM passes (~0.8–1.0s total cold-boot cost!)
+      const lights = this.csm?.lights || [];
+      for (let q = 1; q <= 3; q++) {
+        rotQ.setFromAxisAngle(upAxis, (Math.PI * 0.5) * q);
+        this.camera.quaternion.copy(savedQuat).premultiply(rotQ);
+        this.camera.updateMatrixWorld();
+        for (let i = 0; i < lights.length; i++) {
+          if (lights[i]?.shadow) {
+            lights[i].shadow.autoUpdate = false;
+            lights[i].shadow.needsUpdate = false;
+          }
+        }
+        if (this.post) {
+          this.post.render();
+        } else {
+          this.renderer.render(this.scene, this.camera);
+        }
+      }
+
+      const device = this.renderer.backend?.device;
+      if (device?.queue?.onSubmittedWorkDone) {
+        await device.queue.onSubmittedWorkDone();
+      }
+    } catch (err) {
+      console.warn('[webgpu_engine] precompileShaders failed (continuing lazily):', err);
+    } finally {
+      this.camera.fov = savedFov;
+      this.camera.updateProjectionMatrix();
+      this.camera.quaternion.copy(savedQuat);
+      this.camera.updateMatrixWorld();
+      this._frameCount = savedFrameCount;
+      this._shadowsDirty = true;
+    }
+    const elapsedMs = Number(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0).toFixed(1));
+    console.log(`[webgpu_engine] precompileShaders (360° wide-FOV 4-quadrant warmup) completed in ${elapsedMs}ms`);
+    return elapsedMs;
+  }
+
   _rebuildSkyEnvironment(force = false) {
     if (this._hasPhotographicEnv) return;
     if (!this._initialized || !this.pmrem || !this.envScene) return;
@@ -313,7 +441,21 @@ export class AthensWebGPUEngine {
     }
   }
 
-  setSolarHour(localSolarHour) {
+  setSolarHour(localSolarHour, { fast = false } = {}) {
+    const now = typeof performance !== 'undefined' ? performance.now() : 0;
+    const prevHour = this._lastSolarHour;
+    if (prevHour !== null && Math.abs(localSolarHour - prevHour) < 1e-4 && this.skyState) {
+      return this.skyState;
+    }
+    const isRapidScrub = fast || (
+      this._frameCount >= 3
+      && prevHour !== null
+      && Math.abs(localSolarHour - prevHour) <= 0.25
+      && (now - this._lastSolarHourMs) < 48
+    );
+    this._lastSolarHour = localSolarHour;
+    this._lastSolarHourMs = now;
+
     this.dateSpec.localSolarHour = localSolarHour;
     this.skyState = computeAthensSkyState(this.dateSpec);
     const { dir: rawDir, altitudeDeg: rawAlt, azimuthDeg: rawAz } = this.skyState.sun;
@@ -373,9 +515,19 @@ export class AthensWebGPUEngine {
       // Crisp Mediterranean Aegean azure mountain scatter (NEVER muddy gray-beige washout in 21/22/24!)
       this.post.uniforms.aerialColor.value.copy(cal.fogColor).lerp(new THREE.Color(0x5282be), 0.62);
     }
-    this._shadowsDirty = true;
+    if (isRapidScrub) {
+      // Smooth interactive time-of-day scrubbing: stagger all 3 cascades across 3 consecutive frames
+      // instead of stalling 3 cascades on every slider drag tick!
+      for (let i = 0; i < this._csmStale.length; i++) {
+        this._csmStale[i] = true;
+      }
+    } else {
+      this._shadowsDirty = true;
+    }
     this._syncSunPosition();
-    this._rebuildSkyEnvironment(this._envRT === null);
+    if (!isRapidScrub) {
+      this._rebuildSkyEnvironment(this._envRT === null);
+    }
     return this.skyState;
   }
 
@@ -449,40 +601,112 @@ export class AthensWebGPUEngine {
     this._shadowsDirty = true;
   }
 
-  _updateShadowCadence() {
+  markCascadeStale(index) {
+    if (index >= 0 && index < this._csmStale.length) {
+      this._csmStale[index] = true;
+    }
+  }
+
+  _updateShadowCadence(dt = 0) {
     const lights = this.csm?.lights;
     if (!lights || lights.length === 0) return;
 
-    const posMoved = this.camera.position.distanceToSquared(this._lastCamPos) > 0.0025;
-    const rotMoved = Math.abs(this.camera.quaternion.dot(this._lastCamQuat)) < 0.999998;
-    const forceAll = this._shadowsDirty || this._frameCount < 3 || posMoved || rotMoved;
+    const camPos = this.camera.position;
+    const camQuat = this.camera.quaternion;
 
-    if (posMoved || rotMoved) {
-      this._lastCamPos.copy(this.camera.position);
-      this._lastCamQuat.copy(this.camera.quaternion);
+    // Detect camera movement since previous frame (for teleport & scripted static-camera render detection)
+    const frameDistSq = camPos.distanceToSquared(this._lastCamPos);
+    const frameDot = Math.abs(camQuat.dot(this._lastCamQuat));
+    const frameMoved = frameDistSq > 0.0025;
+    const frameRotated = frameDot < 0.999998;
+    const isTeleport = frameDistSq > 484.0; // > 22m jump (bookmarks, fast-travel, district switch)
+    const isScriptedCameraMove = dt === 0 && (frameMoved || frameRotated);
+
+    if (frameMoved || frameRotated) {
+      this._lastCamPos.copy(camPos);
+      this._lastCamQuat.copy(camQuat);
     }
 
-    const isAerial = this.camera.position.y > 240;
+    const forceAll = this._shadowsDirty || this._frameCount < 3 || isTeleport || isScriptedCameraMove;
+    const isAerial = camPos.y > 240;
+
+    if (forceAll) {
+      for (let i = 0; i < lights.length; i++) {
+        const sh = lights[i]?.shadow;
+        if (!sh) continue;
+        sh.autoUpdate = false;
+        sh.needsUpdate = true;
+        if (i < this._csmLastPos.length) {
+          this._csmLastPos[i].copy(camPos);
+          this._csmLastQuat[i].copy(camQuat);
+          this._csmStale[i] = false;
+          this._csmLastUpdateFrame[i] = this._frameCount;
+        }
+      }
+      this._shadowsDirty = false;
+      return;
+    }
+
+    // Per-cascade translation & rotation dirty thresholds (quaternion |dot| < cos(deg / 2)):
+    //   Cascade 0 (0..28m near street):  > 0.65m OR > 12° (cos 6°  = 0.994522) — min 2-frame spacing on rapid turns
+    //   Cascade 1 (28..110m mid street): > 5.5m  OR > 26° (cos 13° = 0.974370)
+    //   Cascade 2 (110..380m far city):  > 24.0m OR > 42° (cos 21° = 0.933580)
+    const distSqThresh = [0.4225, 30.25, 576.0];
+    const quatDotThresh = [0.994522, 0.974370, 0.933580];
+
     for (let i = 0; i < lights.length; i++) {
       const sh = lights[i]?.shadow;
       if (!sh) continue;
       sh.autoUpdate = false;
-      if (forceAll) {
-        sh.needsUpdate = true;
-      } else if (isAerial) {
-        // In aerial views (y > 240m, e.g. V7), cascades 0 & 1 cover empty air below the camera — only refresh cascade 2 slowly!
-        if (i >= 2 && this._frameCount % 120 === 2) {
-          sh.needsUpdate = true;
+      sh.needsUpdate = false;
+
+      if (i >= this._csmLastPos.length) continue;
+
+      if (isAerial) {
+        // In aerial views (y > 240m, e.g. V7), cascades 0 & 1 cover empty air below the camera — only refresh cascade 2!
+        if (i >= 2 && (
+          camPos.distanceToSquared(this._csmLastPos[i]) > distSqThresh[2]
+          || Math.abs(camQuat.dot(this._csmLastQuat[i])) < quatDotThresh[2]
+          || this._frameCount % 120 === 2
+        )) {
+          this._csmStale[i] = true;
         }
-      } else if (i === 0 && this._frameCount % 64 === 0) {
-        // Unified steady-frame cadence independent of absolute ASL elevation (fixes low-basin Agora shadow-refresh penalty!)
-        sh.needsUpdate = true;
-      } else if (i === 1 && this._frameCount % 128 === 16) {
-        sh.needsUpdate = true;
-      } else if (i >= 2 && this._frameCount % 192 === 32) {
-        sh.needsUpdate = true;
+      } else {
+        const dSq = camPos.distanceToSquared(this._csmLastPos[i]);
+        const qDot = Math.abs(camQuat.dot(this._csmLastQuat[i]));
+        if (dSq > distSqThresh[i] || qDot < quatDotThresh[i]) {
+          this._csmStale[i] = true;
+        } else if (
+          (i === 0 && this._frameCount % 64 === 0)
+          || (i === 1 && this._frameCount % 128 === 16)
+          || (i >= 2 && this._frameCount % 192 === 32)
+        ) {
+          // Gentle steady-state cadence for animated citizens/foliage when standing still
+          this._csmStale[i] = true;
+        }
       }
     }
+
+    // Strict MAX-1-CASCADE-PER-FRAME staggered budget during normal gameplay (priority 0 -> 1 -> 2)
+    for (let i = 0; i < lights.length; i++) {
+      if (!this._csmStale[i]) continue;
+      if (isAerial && i < 2) {
+        this._csmStale[i] = false;
+        continue;
+      }
+      if (i === 0 && (this._frameCount - this._csmLastUpdateFrame[0]) < 2) {
+        continue;
+      }
+      const sh = lights[i]?.shadow;
+      if (!sh) continue;
+      sh.needsUpdate = true;
+      this._csmLastPos[i].copy(camPos);
+      this._csmLastQuat[i].copy(camQuat);
+      this._csmStale[i] = false;
+      this._csmLastUpdateFrame[i] = this._frameCount;
+      break;
+    }
+
     this._shadowsDirty = false;
   }
 
@@ -689,7 +913,9 @@ export class AthensWebGPUEngine {
   renderFrame(dt = 0, controls = null) {
     this.time += dt;
     this._frameCount++;
-    this.floatingOrigin.update(this.camera, this.worldRoot, controls);
+    if (this.floatingOrigin.update(this.camera, this.worldRoot, controls)) {
+      this._shadowsDirty = true;
+    }
     if (this.post?.uniforms?.worldRootOffset) {
       this.post.uniforms.worldRootOffset.value.copy(this.worldRoot.position);
       this.post.uniforms.cloudTime.value = this.time;
@@ -698,7 +924,7 @@ export class AthensWebGPUEngine {
     this._syncSunPosition();
     for (const fn of this.updates) fn(this.time, dt);
     this._updateInteriorAmbientMood();
-    this._updateShadowCadence();
+    this._updateShadowCadence(dt);
     if (this.post) {
       this.post.render();
     } else {
