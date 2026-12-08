@@ -405,7 +405,10 @@ async function boot() {
       engine.camera.updateProjectionMatrix();
       engine.camera.position.set(lx, pos[1], lz);
       controls.target.set(tx, target[1], tz);
+      const prevMinD = controls.minDistance;
+      controls.minDistance = 0.12;
       controls.update();
+      controls.minDistance = prevMinD;
       walker.update(0.016);
       cityStreamer.update(walker.worldPos, walker.velocity, walker.lookDir, engine.time, 0.016);
       engine.renderFrame(0, controls);

@@ -162,8 +162,8 @@ export class AthensWebGPUEngine {
     this.sunLight = new THREE.DirectionalLight(0xffe8c2, 7.2);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(2048, 2048);
-    this.sunLight.shadow.bias = -0.00022;
-    this.sunLight.shadow.normalBias = 0.024;
+    this.sunLight.shadow.bias = -0.00068;
+    this.sunLight.shadow.normalBias = 0.068;
     this._viewMode = 'lookout';
 
     this.csm = new CSMShadowNode(this.sunLight, {

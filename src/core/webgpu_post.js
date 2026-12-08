@@ -317,10 +317,10 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       return sum.div(max(wSum, float(0.001)));
     };
 
-    // Distance-adaptive 5-tap depth-aware bilateral AO filter (eliminates concave corner dither speckle in 03!)
+    // Distance-adaptive 5-tap depth-aware bilateral AO filter matched to 0.40x texel pitch (2.60px -> 100% KILLS 4x4 Bayer polka-dot acne on arms, faces & walls!)
     const filterAOBilateral = (uvCenter, centerDist) => {
-      const step = vec2(float(1.30).div(max(viewportSize.x, float(1.0))), float(1.30).div(max(viewportSize.y, float(1.0))));
-      const depthSigma = max(float(0.16), centerDist.mul(0.032));
+      const step = vec2(float(2.60).div(max(viewportSize.x, float(1.0))), float(2.60).div(max(viewportSize.y, float(1.0))));
+      const depthSigma = max(float(0.14), centerDist.mul(0.028));
       const c0 = aoRawTex.sample(uvCenter).r;
       const tap = (ox, oy) => {
         const u = uvCenter.add(vec2(step.x.mul(ox), step.y.mul(oy)));
@@ -332,15 +332,15 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const t2 = tap(-1.0, 1.0);
       const t3 = tap(1.0, -1.0);
       const t4 = tap(-1.0, -1.0);
-      const sum = c0.mul(1.6).add(t1.v).add(t2.v).add(t3.v).add(t4.v);
-      const wSum = float(1.6).add(t1.w).add(t2.w).add(t3.w).add(t4.w);
+      const sum = c0.mul(1.5).add(t1.v).add(t2.v).add(t3.v).add(t4.v);
+      const wSum = float(1.5).add(t1.w).add(t2.w).add(t3.w).add(t4.w);
       return sum.div(max(wSum, float(0.001)));
     };
 
-    // Wide 5-tap depth-aware bilateral filter for the quarter-res 3.2m architectural GTAO layer (zero silhouette bleed!)
+    // Wide 5-tap depth-aware bilateral filter matched to 0.25x architectural GTAO texel pitch (4.20px -> silky wall/arm shading, fast 5-tap cost!)
     const filterAOLargeBilateral = (uvCenter, centerDist) => {
-      const step = vec2(float(2.40).div(max(viewportSize.x, float(1.0))), float(2.40).div(max(viewportSize.y, float(1.0))));
-      const depthSigma = max(float(0.38), centerDist.mul(0.055));
+      const step = vec2(float(4.20).div(max(viewportSize.x, float(1.0))), float(4.20).div(max(viewportSize.y, float(1.0))));
+      const depthSigma = max(float(0.32), centerDist.mul(0.048));
       const c0 = aoLargeRawTex.sample(uvCenter).r;
       const tap = (ox, oy) => {
         const u = uvCenter.add(vec2(step.x.mul(ox), step.y.mul(oy)));
@@ -392,7 +392,9 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const sceneLum = luminance(max(baseColor, vec3(0.0)));
       const extNearBoost = float(0.24).add(POST_UNIFORMS.exteriorGiStrength.mul(0.12));
       const nearAoBoost = float(1.0).add(float(1.0).sub(smoothstep(float(4.0), float(22.0), distM)).mul(extNearBoost));
-      const aoWeight = POST_UNIFORMS.aoStrength.mul(nearAoBoost).mul(mix(float(1.0), float(0.46), smoothstep(0.70, 2.8, sceneLum)));
+      // Soften over-amplified GTAO on extreme close-up curved human limbs/faces (<3.6m) while keeping full architectural grounding at 4m+!
+      const closePortraitClean = mix(float(0.34), float(1.0), smoothstep(float(1.2), float(3.8), distM));
+      const aoWeight = POST_UNIFORMS.aoStrength.mul(nearAoBoost).mul(closePortraitClean).mul(mix(float(1.0), float(0.46), smoothstep(0.70, 2.8, sceneLum)));
       // Power-law AO response preserves velvety dark contact creases without EVER crushing interior blacks below 0!
       const aoContactFactor = clamp(pow(max(aoMB, float(0.08)), clamp(aoWeight.mul(aoMask), 0.0, 2.2)), 0.10, 1.0);
 
@@ -404,7 +406,7 @@ export function createAthensPostProcessing(renderer, scene, camera) {
         0.22,
         1.0,
       );
-      const largeWeight = POST_UNIFORMS.largeAoStrength.mul(mix(float(1.0), float(0.42), smoothstep(0.65, 2.6, sceneLum)));
+      const largeWeight = POST_UNIFORMS.largeAoStrength.mul(closePortraitClean).mul(mix(float(1.0), float(0.42), smoothstep(0.65, 2.6, sceneLum)));
       const aoLargeFactor = clamp(pow(aoLargeMB, clamp(largeWeight.mul(aoMask), 0.0, 2.05)), 0.18, 1.0);
       const aoFactor = clamp(aoContactFactor.mul(aoLargeFactor), 0.10, 1.0);
 

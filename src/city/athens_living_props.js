@@ -9,7 +9,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
   color, vec2, vec3, float, uv, attribute, positionLocal, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, time,
   instancedBufferAttribute, mix, smoothstep, clamp, abs, fract, floor, exp, sin, cos, pow, dot, normalize, length, step,
-  bumpMap, mx_noise_float, mx_fractal_noise_float,
+  bumpMap, mx_noise_float, mx_fractal_noise_float, texture,
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
@@ -1566,7 +1566,7 @@ function buildGateStablesAndCarts(propPools) {
     { x: -285.5, z: -382.5, rotY: -0.58 }, // Shot 11 Living Closeup supply cart
     { x: -302.5, z: -385.5, rotY:  0.65 }, // Shot 11 Agora east-lane handcart/wagon
     { x: -339.5, z: -435.5, rotY:  0.38 }, // Shot 08 Agora Market supply cart
-    { x: -432.5, z: -538.0, rotY:  0.82 }, // Shot 07 Panathenaic Way merchant cart
+    { x: -431.5, z: -543.5, rotY:  0.82 }, // Shot 07 Panathenaic Way merchant cart (100% clear of horse & walker lane!)
     { x: -526.0, z: -122.0, rotY: -0.68 }, // Shot 06 Melite hillside trade cart
     { x: -714.5, z: -801.5, rotY:  0.76 }, // Shot 09 Kerameikos heavy timber/marble ox-cart
   ];
@@ -5568,212 +5568,300 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
   const rnd = mulberry32(4062424);
 
   // =========================================================================
-  // ROUND 46/47 MUSEUM-GRADE ANATOMICAL MEDITERRANEAN ANIMALS (14 BLENDER PBR GLBs!)
-  //   - Uses ONLY 2 SHARED compiled WebGPU TSL materials (cutting 12 shader compiles from cold boot!)
-  //   - Backed by crisp 256x256 procedural Fur/Wool & Feather PBR Albedo-Detail + Normal DataTextures
-  //     so closeups (`crop_01`, `crop_08`) display tactile fur strands, wool curls & feather barbs — ZERO smooth clay!
-  //   - Grounded 100% via propSurfaceY() (min.y === 0.000m in every GLB, valid UVs, <= 8 WebGPU vertex buffers!).
+  // ROUND 58 PHOTOREALISTIC FULL-PBR MEDITERRANEAN ANIMALS (14 CC0 ANATOMICAL GLBs!)
+  //   - Uses EACH GLB's real embedded UV-mapped 1024x1024 PBR maps (BaseColor, Normal, ORM)
+  //     preserving crisp fur/wool/feathers, realistic hooves/claws/beaks, and glossy wet eyes!
+  //   - Supports multi-material GLBs (e.g., `donkey_laden` w/ woven wicker panniers & terracotta amphorae)
+  //   - Subtle Mediterranean sun fur/feather grazing rim + alive breathing/head-bob vertex animation
+  //     with feet/paws/hooves 100% pinned at local y === 0.000m!
   // =========================================================================
-  const buildAnimalPbrTexPair = (isFeather = false) => {
-    const sz = 256;
-    const colData = new Uint8Array(sz * sz * 4);
-    const nrmData = new Uint8Array(sz * sz * 4);
-    const height = new Float32Array(sz * sz);
-    const h2 = (x, y) => {
-      const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-      return s - Math.floor(s);
-    };
-    const vNoise = (x, y) => {
-      const ix = Math.floor(x), iy = Math.floor(y);
-      const fx = x - ix, fy = y - iy;
-      const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
-      const a = h2(ix & 255, iy & 255), b = h2((ix + 1) & 255, iy & 255);
-      const c = h2(ix & 255, (iy + 1) & 255), d = h2((ix + 1) & 255, (iy + 1) & 255);
-      return (a + (b - a) * ux) + ((c + (d - c) * ux) - (a + (b - a) * ux)) * uy;
-    };
-    for (let y = 0; y < sz; y++) {
-      for (let x = 0; x < sz; x++) {
-        const u = x / sz, v = y / sz;
-        let hVal, shade;
-        if (isFeather) {
-          // Soft overlapping heritage feather rows + delicate barb striations (ZERO dark leopard spots!)
-          const row = v * 26.0;
-          const colShift = (Math.floor(row) % 2) * 0.5;
-          const cellU = ((u * 16.0 + colShift) % 1.0) - 0.5;
-          const cellV = row % 1.0;
-          const scallop = Math.max(0, 1.0 - (cellU * cellU * 3.0 + cellV * 0.65));
-          const barb = 0.5 + 0.5 * Math.sin((Math.abs(cellU) * 44.0 + cellV * 28.0));
-          const fine = vNoise(u * 80.0, v * 80.0);
-          hVal = scallop * 0.55 + barb * 0.25 + fine * 0.20;
-          shade = 0.90 + scallop * 0.08 + barb * 0.04;
-        } else {
-          // Multi-scale tactile Mediterranean goat/sheep/hound coat: directional combed hair locks + subtle clumped wool tuft depth!
-          const tuftMacro = vNoise(u * 34.0, v * 22.0);
-          const lockMid = vNoise(u * 92.0 + tuftMacro * 1.4, v * 32.0 + tuftMacro * 0.9);
-          const strand1 = vNoise(u * 185.0, v * 48.0);
-          const strand2 = vNoise(u * 310.0 + 7.3, v * 88.0 + 3.1);
-          hVal = tuftMacro * 0.30 + lockMid * 0.32 + strand1 * 0.24 + strand2 * 0.14;
-          shade = 0.85 + tuftMacro * 0.065 + lockMid * 0.065 + strand1 * 0.045 + strand2 * 0.025;
-        }
-        height[y * sz + x] = hVal;
-        const minLum = isFeather ? 214 : 206;
-        const lum = Math.max(minLum, Math.min(252, Math.round(shade * 244)));
-        const idx = (y * sz + x) * 4;
-        colData[idx]     = lum;
-        colData[idx + 1] = Math.max(minLum - 3, Math.round(lum * 0.986));
-        colData[idx + 2] = Math.max(minLum - 6, Math.round(lum * 0.964));
-        colData[idx + 3] = 255;
-      }
-    }
-    const strength = isFeather ? 1.25 : 1.65;
-    for (let y = 0; y < sz; y++) {
-      const ym = (y - 1 + sz) & (sz - 1);
-      const yp = (y + 1) & (sz - 1);
-      for (let x = 0; x < sz; x++) {
-        const xm = (x - 1 + sz) & (sz - 1);
-        const xp = (x + 1) & (sz - 1);
-        const dx = (height[y * sz + xp] - height[y * sz + xm]) * strength;
-        const dy = (height[yp * sz + x] - height[ym * sz + x]) * strength;
-        const inv = 1.0 / Math.hypot(dx, dy, 1.0);
-        const idx = (y * sz + x) * 4;
-        nrmData[idx]     = Math.round(((-dx * inv) * 0.5 + 0.5) * 255);
-        nrmData[idx + 1] = Math.round(((-dy * inv) * 0.5 + 0.5) * 255);
-        nrmData[idx + 2] = Math.round(((1.0 * inv) * 0.5 + 0.5) * 255);
-        nrmData[idx + 3] = 255;
-      }
-    }
-    const map = new THREE.DataTexture(colData, sz, sz, THREE.RGBAFormat);
-    map.wrapS = map.wrapT = THREE.RepeatWrapping;
-    map.repeat.set(isFeather ? 3.5 : 6.0, isFeather ? 3.5 : 6.0);
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.needsUpdate = true;
-
-    const normalMap = new THREE.DataTexture(nrmData, sz, sz, THREE.RGBAFormat);
-    normalMap.wrapS = normalMap.wrapT = THREE.RepeatWrapping;
-    normalMap.repeat.set(isFeather ? 3.5 : 6.0, isFeather ? 3.5 : 6.0);
-    normalMap.needsUpdate = true;
-    return { map, normalMap };
-  };
-
-  const furPbr = buildAnimalPbrTexPair(false);
-  const featherPbr = buildAnimalPbrTexPair(true);
-
-  const buildSharedAnimalMaterial = (isBird) => {
-    const tex = isBird ? featherPbr : furPbr;
+  const buildAnimalPbrMaterial = (rawMat, spec, slotIdx = 0) => {
+    const isBird = Boolean(spec.isBird);
+    const isResting = spec.id === 'dog_resting' || spec.id === 'cat_resting';
+    const srcMap = rawMat?.map || null;
+    const srcNor = rawMat?.normalMap || null;
+    const srcRough = rawMat?.roughnessMap || null;
     const mat = new THREE.MeshStandardNodeMaterial({
-      color: 0xffffff,
-      vertexColors: true,
-      map: tex.map,
-      normalMap: tex.normalMap,
-      normalScale: new THREE.Vector2(isBird ? 0.36 : 0.44, isBird ? 0.36 : 0.44),
-      roughness: isBird ? 0.85 : 0.92,
+      color: rawMat?.color ? rawMat.color.clone() : new THREE.Color(0xffffff),
+      map: srcMap,
+      normalMap: srcNor,
+      // Smooth normal scale kills single-pixel specular fireflies on fur/feathers!
+      normalScale: new THREE.Vector2(isBird ? 0.64 : 0.68, isBird ? 0.64 : 0.68),
+      aoMap: rawMat?.aoMap || null,
+      aoMapIntensity: rawMat?.aoMap ? 0.45 : 0.0,
+      roughness: isBird ? 0.78 : 0.84,
       metalness: 0.0,
     });
-    mat.name = isBird ? 'animals-shared-feather-pbr-tsl' : 'animals-shared-fur-pbr-tsl';
+    mat.name = `animal-pbr:${spec.id}:${slotIdx}`;
 
+    if (srcMap) {
+      srcMap.colorSpace = THREE.SRGBColorSpace;
+      srcMap.anisotropy = 4;
+    }
+    if (srcNor) srcNor.anisotropy = 4;
     const gp = positionGeometry;
     const wp = positionWorld;
     const phase = wp.x.mul(0.43).add(wp.z.mul(0.67));
-    const groundPin = smoothstep(0.05, isBird ? 0.14 : 0.30, gp.y);
-    const breathY = sin(time.mul(isBird ? 3.2 : 2.0).add(phase)).mul(isBird ? 0.0035 : 0.007).mul(groundPin);
-    const frontMask = smoothstep(0.03, isBird ? 0.16 : 0.45, gp.z).mul(groundPin);
-    const headBobY = sin(time.mul(isBird ? 4.4 : 1.9).add(phase.mul(1.8))).mul(isBird ? 0.016 : 0.018).mul(frontMask);
-    mat.positionNode = positionLocal.add(vec3(float(0.0), breathY.add(headBobY), float(0.0)));
+    const groundPin = isResting
+      ? smoothstep(0.06, 0.22, gp.y)
+      : smoothstep(0.04, isBird ? 0.11 : 0.28, gp.y);
+    const breathAmp = isResting ? 0.0022 : (isBird ? 0.0022 : 0.0050);
+    const breathY = sin(time.mul(isBird ? 3.2 : 1.9).add(phase)).mul(breathAmp).mul(groundPin);
+    const frontMask = isResting
+      ? float(0.0)
+      : smoothstep(0.04, isBird ? 0.14 : 0.36, gp.z).mul(groundPin);
+    const isPecking = spec.id === 'chicken_peck' || spec.id === 'pigeon_pecking';
+    const headBobAmp = isPecking ? 0.010 : (isBird ? 0.006 : 0.009);
+    const headBobY = sin(time.mul(isPecking ? 4.6 : (isBird ? 3.4 : 1.7)).add(phase.mul(1.7))).mul(headBobAmp).mul(frontMask);
+    const animPosNode = positionLocal.add(vec3(float(0.0), breathY.add(headBobY), float(0.0)));
 
-    // Tactile organic fur/wool clump breakup + subtle dapple/underbelly AO (kills smooth plastic sheen on G11 goats/sheep!)
-    const coatNoise = mx_noise_float(gp.mul(isBird ? 56.0 : 28.0)).mul(0.5).add(0.5);
-    const dappleNoise = mx_noise_float(gp.mul(isBird ? 18.0 : 7.5).add(vec3(phase, float(0.0), phase.mul(0.7)))).mul(0.5).add(0.5);
-    const bellyShade = smoothstep(0.08, isBird ? 0.22 : 0.56, gp.y);
-    mat.roughnessNode = clamp(float(isBird ? 0.84 : 0.92).add(coatNoise.sub(0.5).mul(0.14)).add(dappleNoise.sub(0.5).mul(0.08)), 0.74, 0.98);
-    mat.aoNode = clamp(
-      mix(float(isBird ? 0.78 : 0.68), float(1.0), bellyShade)
-        .mul(float(0.84).add(coatNoise.mul(0.16)))
-        .mul(float(0.86).add(dappleNoise.mul(0.14))),
-      0.56,
-      1.0,
-    );
+    const isHairCardSlot = (rawMat?.name || '').toLowerCase().includes('mane') || (rawMat?.name || '').toLowerCase().includes('goat_beard');
+    if (isHairCardSlot) {
+      const hairMat = new THREE.MeshStandardNodeMaterial({
+        color: new THREE.Color(0xffffff),
+        map: srcMap,
+        roughness: 0.72,
+        metalness: 0.0,
+        alphaTest: 0.34,
+        side: THREE.DoubleSide,
+      });
+      hairMat.name = `animal-hair:${spec.id}:${slotIdx}`;
+      hairMat.positionNode = animPosNode;
+      if (srcMap) {
+        hairMat.colorNode = texture(srcMap).rgb;
+        hairMat.opacityNode = texture(srcMap).a;
+      }
+      const wnH = normalize(normalWorldGeometry);
+      const vdH = normalize(cameraPosition.sub(wp));
+      const frH = pow(clamp(float(1.0).sub(abs(dot(wnH, vdH))), 0.0, 1.0), float(2.8));
+      const sunH = clamp(dot(wnH, SKY_UNIFORMS.sunDir).mul(0.5).add(0.5), 0.25, 1.0);
+      const baseH = srcMap ? texture(srcMap).rgb : vec3(0.20, 0.12, 0.07);
+      hairMat.emissiveNode = baseH.mul(0.10).add(SKY_UNIFORMS.sunColor.mul(frH).mul(sunH).mul(0.12));
+      return hairMat;
+    }
 
+    const isEyeSlot = (rawMat?.name || '').toLowerCase().includes('eye');
+    if (isEyeSlot) {
+      const isSheepEye = spec.id === 'sheep_grazing' || spec.id === 'sheep_alert';
+      const eyeMat = new THREE.MeshStandardNodeMaterial({
+        color: new THREE.Color(0xffffff),
+        map: srcMap,
+        roughness: isSheepEye ? 0.22 : 0.04, // Prevents blinding white GGX sun-hotspot on tilted head-down grazing sheep (`A11`!)
+        metalness: 0.0,
+        envMapIntensity: isSheepEye ? 0.08 : 0.18,
+      });
+      eyeMat.name = `animal-eye:${spec.id}:${slotIdx}`;
+      eyeMat.positionNode = animPosNode;
+      if (srcMap) {
+        // Keep eye iris 100% true to its 256px natural texture (NEVER multiplied by coat tint!)
+        eyeMat.colorNode = texture(srcMap).rgb;
+      }
+      const wnE = normalize(normalWorldGeometry);
+      const vdE = normalize(cameraPosition.sub(wp));
+      const hvE = normalize(SKY_UNIFORMS.sunDir.add(vdE));
+      // Natural liquid-glass cornea specular sky catchlight (restrained on wool sheep so grazing head-down eyes NEVER blow out white!)
+      const catchlight = pow(clamp(dot(wnE, hvE), 0.0, 1.0), float(165.0)).mul(isSheepEye ? 0.35 : 2.3);
+      const skyGlint = pow(clamp(float(1.0).sub(abs(dot(wnE, vdE))), 0.0, 1.0), float(3.2)).mul(isSheepEye ? 0.05 : 0.11);
+      const eyeRgb = srcMap ? texture(srcMap).rgb : vec3(0.3, 0.2, 0.1);
+      const bakedGlint = smoothstep(0.92, 0.98, eyeRgb.r).mul(smoothstep(0.90, 0.97, eyeRgb.b));
+      eyeMat.emissiveNode = SKY_UNIFORMS.sunColor.mul(catchlight.add(skyGlint).add(bakedGlint.mul(isSheepEye ? 0.45 : 0.90))).add(eyeRgb.mul(0.08));
+      return eyeMat;
+    }
+
+    // Natural gleaming sunlit equine coat sheen (`minR=0.28`) on bay horse (`A08`), lanolin matte wool on sheep!
+    const isWool = spec.id === 'sheep_grazing' || spec.id === 'sheep_alert';
+    const isHorse = spec.id === 'horse_standing';
+    const coatGrain = mx_noise_float(gp.mul(isBird ? 95.0 : (isWool ? 64.0 : 62.0))).mul(0.5).add(0.5);
+    const fineStrand = mx_noise_float(vec3(gp.x.mul(isWool ? 96.0 : 185.0), gp.y.mul(isWool ? 96.0 : 52.0), gp.z.mul(isWool ? 96.0 : 185.0))).mul(0.5).add(0.5);
+    const baseRough = srcRough ? texture(srcRough).g : float(isBird ? 0.80 : (isHorse ? 0.36 : 0.82));
+    const isWetEye = srcRough ? float(1.0).sub(smoothstep(0.05, 0.12, baseRough)) : float(0.0);
+    const minR = isHorse ? 0.28 : (isWool ? 0.86 : 0.60);
+    const coatR = clamp(baseRough.add(coatGrain.sub(0.5).mul(0.18)).add(fineStrand.sub(0.5).mul(0.12)), float(minR), float(0.97));
+    mat.roughnessNode = mix(coatR, float(0.035), isWetEye);
+    // Crisp tactile fur/wool/feather micro-albedo grain + lanolin/dust warmth near lower legs & hooves
+    if (srcMap) {
+      const baseTex = texture(srcMap).rgb;
+      const microMod = float(0.90).add(coatGrain.mul(0.11)).add(fineStrand.mul(0.09));
+      const legDust = isResting ? float(0.0) : float(1.0).sub(smoothstep(0.02, isBird ? 0.08 : 0.22, gp.y));
+      const dustyCol = mix(baseTex.mul(microMod), vec3(0.66, 0.58, 0.46), legDust.mul(isWool ? 0.26 : 0.10));
+      mat.colorNode = dustyCol;
+    }
+    // Soft ground-contact AO under paws/hooves (smoothly feathered on curled cat so ZERO horizontal band slices its flank!)
+    const contactAO = isResting
+      ? mix(float(0.84), float(1.0), smoothstep(0.0, 0.05, gp.y))
+      : mix(float(0.36), float(1.0), smoothstep(0.0, 0.12, gp.y));
+    mat.aoNode = clamp(contactAO.mul(float(0.86).add(coatGrain.mul(0.14))), 0.30, 1.0);
+    mat.positionNode = animPosNode;
+
+    // Soft Mediterranean backlit fur/wool/feather rim + subtle warm stone-bounce shadow lift (zero crushed black coats!)
     const wn = normalize(normalWorldGeometry);
     const viewDir = normalize(cameraPosition.sub(wp));
-    const fresnel = pow(clamp(float(1.0).sub(abs(dot(wn, viewDir))), 0.0, 1.0), float(3.4));
-    const sunUp = clamp(dot(wn, SKY_UNIFORMS.sunDir).mul(0.5).add(0.5), 0.15, 1.0);
-    mat.emissiveNode = vec3(0.11, 0.09, 0.068).mul(SKY_UNIFORMS.sunColor).mul(fresnel).mul(sunUp).mul(groundPin).mul(0.13);
+    const fresnel = pow(clamp(float(1.0).sub(abs(dot(wn, viewDir))), 0.0, 1.0), float(isWool ? 2.4 : 3.4));
+    const sunUp = clamp(dot(wn, SKY_UNIFORMS.sunDir).mul(0.5).add(0.5), 0.20, 1.0);
+    const halfVecA = normalize(SKY_UNIFORMS.sunDir.add(viewDir));
+    const eyeCatchA = pow(clamp(dot(wn, halfVecA), 0.0, 1.0), float(110.0)).mul(0.95).mul(isWetEye);
+    const rimGain = isWool ? 0.26 : 0.15;
+    const furRim = vec3(0.13, 0.11, 0.085).mul(SKY_UNIFORMS.sunColor).mul(fresnel).mul(sunUp).mul(groundPin).mul(rimGain);
+    const rawCol = rawMat?.color ? rawMat.color : new THREE.Color(0.25, 0.20, 0.16);
+    const shadowBounce = srcMap
+      ? texture(srcMap).rgb.mul(vec3(0.085, 0.076, 0.064))
+      : vec3(rawCol.r * 0.08, rawCol.g * 0.07, rawCol.b * 0.06);
+    mat.emissiveNode = furRim.add(shadowBounce).add(SKY_UNIFORMS.sunColor.mul(eyeCatchA));
     return mat;
   };
 
-  // ONLY 2 SHARED COMPILED TSL MATERIALS across ALL 14 animal GLBs (saves 12 WebGPU shader compiles on cold boot!)
-  const sharedAnimalFurMat = buildSharedAnimalMaterial(false);
-  const sharedAnimalFeatherMat = buildSharedAnimalMaterial(true);
+  // Soft radial ground-contact AO shadow disc pool shared across ALL 14 animal species ->
+  // locks EVERY hoof, paw, belly & claw solidly onto sunlit cobbles/sand/grass (`A01`–`A12` grounding fix!)
+  // CRITICAL FIX (`A04` cat horizontal line!): update each shadow disc's exact `y + 0.006` INSIDE the async
+  // GLB `.load()` callback using the EXACT SAME `liveWalkY` as the animal mesh so NO shadow disc ever floats
+  // 8cm above the cobbles slicing across the 22cm curled cat's waist!
+  const _animalShadowSpots = [];
+  let _animalShadowIM = null;
+  const _animalShadowDummy = new THREE.Object3D();
+  const _addAnimalContactShadow = (x, y, z, rx, rz, yaw) => {
+    const idx = _animalShadowSpots.length;
+    _animalShadowSpots.push({ x, y, z, rx, rz, yaw });
+    return idx;
+  };
+  const _syncAnimalShadowY = (idx, y) => {
+    const s = _animalShadowSpots[idx];
+    if (!s) return;
+    s.y = y;
+    if (_animalShadowIM) {
+      _animalShadowDummy.position.set(s.x, s.y, s.z);
+      _animalShadowDummy.rotation.set(0, s.yaw, 0);
+      _animalShadowDummy.scale.set(s.rx, 1.0, s.rz);
+      _animalShadowDummy.updateMatrix();
+      _animalShadowIM.setMatrixAt(idx, _animalShadowDummy.matrix);
+      _animalShadowIM.instanceMatrix.needsUpdate = true;
+    }
+  };
 
   const spawnAnimalSpecies = (spec, instances) => {
     if (!instances || instances.length === 0) return;
+    const shadowIndices = [];
+    const liveWalkY0 = rootGroup?.userData?._animalWalkableY;
+    for (let i = 0; i < instances.length; i++) {
+      const it = instances[i];
+      const y0 = it.y !== undefined
+        ? it.y
+        : (liveWalkY0
+            ? Math.max(
+                liveWalkY0(it.x, it.z),
+                liveWalkY0(it.x + 0.32, it.z),
+                liveWalkY0(it.x - 0.32, it.z),
+                liveWalkY0(it.x, it.z + 0.32),
+                liveWalkY0(it.x, it.z - 0.32),
+              ) + (it.yOff || 0.0)
+            : propSurfaceY(it.x, it.z, it.yOff || 0.0));
+      const scA = it.sc || 1.0;
+      const sRx = (spec.shadowRx || (spec.isBird ? 0.16 : 0.44)) * scA;
+      const sRz = (spec.shadowRz || (spec.isBird ? 0.22 : 0.80)) * scA;
+      shadowIndices.push(_addAnimalContactShadow(it.x, y0 + 0.006, it.z, sRx, sRz, it.yaw || 0));
+    }
     const url = `/external_assets/pbr/models/animals/${spec.id}.glb`;
     const p = new Promise((resolve) => {
       _propGltfLoader.load(
         url,
         (gltf) => {
           gltf.scene.updateMatrixWorld(true);
-          let srcMesh = null;
+          const srcMeshes = [];
           gltf.scene.traverse((o) => {
-            if (!srcMesh && o.isMesh && o.geometry) srcMesh = o;
+            if (o.isMesh && o.geometry) srcMeshes.push(o);
           });
-          if (!srcMesh) { resolve(null); return; }
-          const geo = srcMesh.geometry.clone();
-          if (srcMesh.matrixWorld && !srcMesh.matrixWorld.equals(new THREE.Matrix4())) {
-            geo.applyMatrix4(srcMesh.matrixWorld);
-          }
-          if (!geo.attributes.normal) geo.computeVertexNormals();
-          geo.computeBoundingBox();
-          if (geo.boundingBox && Math.abs(geo.boundingBox.min.y) > 0.0005) {
-            geo.translate(0, -geo.boundingBox.min.y, 0);
-            geo.computeBoundingBox();
-          }
-          if (!geo.attributes.uv && geo.attributes.position) {
-            const pa = geo.attributes.position;
-            const uva = new Float32Array(pa.count * 2);
-            for (let i = 0; i < pa.count; i++) {
-              uva[i * 2] = (pa.getX(i) + pa.getZ(i)) * 0.5;
-              uva[i * 2 + 1] = pa.getY(i) * 0.5;
-            }
-            geo.setAttribute('uv', new THREE.BufferAttribute(uva, 2));
-          }
-          geo.computeBoundingSphere();
+          if (!srcMeshes.length) { resolve(null); return; }
 
-          const mat = spec.isBird ? sharedAnimalFeatherMat : sharedAnimalFurMat;
-          const im = new THREE.InstancedMesh(geo, mat, instances.length);
-          im.name = `animals:${spec.id}`;
-          im.castShadow = Boolean(spec.castShadow);
-          im.userData.castShadow = Boolean(spec.castShadow);
-          im.receiveShadow = true;
-          im.frustumCulled = true;
+          // Compute unified min.y across all sub-meshes so multi-material GLBs stay perfectly aligned & grounded!
+          let globalMinY = Infinity;
+          const prepared = [];
+          for (let mi = 0; mi < srcMeshes.length; mi++) {
+            const sm = srcMeshes[mi];
+            const geo = sm.geometry.clone();
+            if (sm.matrixWorld && !sm.matrixWorld.equals(new THREE.Matrix4())) {
+              geo.applyMatrix4(sm.matrixWorld);
+            }
+            if (!geo.attributes.normal) geo.computeVertexNormals();
+            geo.computeBoundingBox();
+            if (geo.boundingBox && geo.boundingBox.min.y < globalMinY) {
+              globalMinY = geo.boundingBox.min.y;
+            }
+            if (!geo.attributes.uv && geo.attributes.position) {
+              const pa = geo.attributes.position;
+              const uva = new Float32Array(pa.count * 2);
+              for (let i = 0; i < pa.count; i++) {
+                uva[i * 2] = (pa.getX(i) + pa.getZ(i)) * 0.5;
+                uva[i * 2 + 1] = pa.getY(i) * 0.5;
+              }
+              geo.setAttribute('uv', new THREE.BufferAttribute(uva, 2));
+            }
+            const rawMat = Array.isArray(sm.material) ? sm.material[0] : sm.material;
+            prepared.push({ geo, rawMat });
+          }
 
           const d = new THREE.Object3D();
           const col = new THREE.Color();
           const liveWalkY = rootGroup?.userData?._animalWalkableY;
-          for (let i = 0; i < instances.length; i++) {
-            const it = instances[i];
-            const y = it.y !== undefined
-              ? it.y
-              : (liveWalkY ? liveWalkY(it.x, it.z) + (it.yOff || 0.0) : propSurfaceY(it.x, it.z, it.yOff || 0.0));
-            d.position.set(it.x, y, it.z);
-            d.rotation.set(it.rx || 0, it.yaw || 0, it.rz || 0);
-            d.scale.setScalar(it.sc || 1.0);
-            d.updateMatrix();
-            im.setMatrixAt(i, d.matrix);
-            col.setHex(it.tint || 0xffffff);
-            im.setColorAt(i, col);
+          let firstCell = null;
+
+          for (let mi = 0; mi < prepared.length; mi++) {
+            const { geo, rawMat } = prepared[mi];
+            if (Number.isFinite(globalMinY) && Math.abs(globalMinY) > 0.0005) {
+              geo.translate(0, -globalMinY, 0);
+            }
+            geo.computeBoundingBox();
+            geo.computeBoundingSphere();
+
+            const mat = buildAnimalPbrMaterial(rawMat, spec, mi);
+            const im = new THREE.InstancedMesh(geo, mat, instances.length);
+            im.name = mi === 0 ? `animals:${spec.id}` : `animals:${spec.id}:part${mi}`;
+            im.castShadow = Boolean(spec.castShadow);
+            im.userData.castShadow = Boolean(spec.castShadow);
+            // Disable 6.8cm CSM normalBias self-shadow banding on tiny 22cm curled `cat_resting` (`A04` horizontal line fix!)
+            // MUST set BOTH `im.receiveShadow` AND `im.userData.receiveShadow` so `engine.addWorld()` preserves it!
+            const recSh = spec.id !== 'cat_resting';
+            im.receiveShadow = recSh;
+            im.userData.receiveShadow = recSh;
+            im.frustumCulled = true;
+
+            for (let i = 0; i < instances.length; i++) {
+              const it = instances[i];
+              const y = it.y !== undefined
+                ? it.y
+                : (liveWalkY
+                    ? Math.max(
+                        liveWalkY(it.x, it.z),
+                        liveWalkY(it.x + 0.32, it.z),
+                        liveWalkY(it.x - 0.32, it.z),
+                        liveWalkY(it.x, it.z + 0.32),
+                        liveWalkY(it.x, it.z - 0.32),
+                      ) + (it.yOff || 0.0)
+                    : propSurfaceY(it.x, it.z, it.yOff || 0.0));
+              d.position.set(it.x, y, it.z);
+              d.rotation.set(it.rx || 0, it.yaw || 0, it.rz || 0);
+              d.scale.setScalar(it.sc || 1.0);
+              d.updateMatrix();
+              im.setMatrixAt(i, d.matrix);
+              if (mi === 0 && shadowIndices[i] !== undefined) {
+                // Keep contact shadow disc locked strictly 5mm above exact final animal ground `y` (`A04` horizontal plane fix!)
+                _syncAnimalShadowY(shadowIndices[i], y + 0.005);
+              }
+              // Keep natural photorealistic PBR albedo crisp (gentle variation only on slot 0 coat!)
+              col.setHex(mi === 0 ? (it.tint || 0xffffff) : 0xffffff);
+              im.setColorAt(i, col);
+            }
+            im.instanceMatrix.needsUpdate = true;
+            if (im.instanceColor) im.instanceColor.needsUpdate = true;
+            const cells = partitionPropInstancedMesh(g, im, {
+              gridN: 3,
+              minTotalTris: 18000,
+              streetDetailMaxDist: 145,
+              instancesRef: instances,
+              batchCollector: animalBatches,
+            });
+            if (!firstCell) firstCell = cells[0] || im;
           }
-          im.instanceMatrix.needsUpdate = true;
-          if (im.instanceColor) im.instanceColor.needsUpdate = true;
-          const cells = partitionPropInstancedMesh(g, im, {
-            gridN: 3,
-            minTotalTris: 12000,
-            streetDetailMaxDist: 135,
-            instancesRef: instances,
-            batchCollector: animalBatches,
-          });
-          console.log(`[animals] instanced ${spec.id}.glb: ${instances.length} instances (${cells.length} cell${cells.length > 1 ? 's' : ''})`);
-          resolve(cells[0] || im);
+          console.log(`[animals-pbr] instanced ${spec.id}.glb: ${instances.length} instances (${prepared.length} mat part${prepared.length > 1 ? 's' : ''})`);
+          resolve(firstCell);
         },
         undefined,
         () => resolve(null),
@@ -5786,7 +5874,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
   spawnAnimalSpecies(
     { id: 'donkey_laden', isBird: false, castShadow: true },
     [
-      { x: 223.8, z: 53.5, yaw: -2.42, sc: 0.96, tint: 0xffffff },
+      { x: 228.8, z: 46.2, yaw: -2.05, sc: 0.96, tint: 0xffffff }, // Clear of Tripods wooden market table (`A05` background!)
       { x: -287.6, z: -384.6, yaw: -0.78, sc: 1.02, tint: 0xffffff, yOff: 0.03 }, // 11 cleanly atop flush limestone path beside cart!
       { x: -301.8, z: -387.8, yaw:  0.92, sc: 1.00, tint: 0xf6efe6 },
       { x: -336.8, z: -432.5, yaw: -2.15, sc: 1.00, tint: 0xffffff },
@@ -5797,7 +5885,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
       { x: -524.2, z: -124.2, yaw: -0.72, sc: 0.96, tint: 0xffffff },
       { x:  144.5, z: -231.2, yaw: -2.20, sc: 0.96, tint: 0xf8f1e8 },
       { x:  201.5, z: -289.0, yaw:  0.85, sc: 0.96, tint: 0xffffff },
-      { x: -703.5, z: -795.0, yaw:  0.76, sc: 1.00, tint: 0xffffff },
+      { x: -697.8, z: -790.2, yaw:  0.76, sc: 1.00, tint: 0xffffff }, // Moved 6.5m clear of A09 yoked Dipylon oxen!
     ],
   );
 
@@ -5810,7 +5898,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
       { x: -342.4, z: -439.2, yaw: -1.45, sc: 0.96, tint: 0xffffff },
       { x: -533.5, z: -116.5, yaw:  1.15, sc: 0.95, tint: 0xf4ece2 },
       { x:  134.0, z: -238.5, yaw:  0.95, sc: 0.96, tint: 0xffffff },
-      { x: -697.5, z: -789.0, yaw:  1.20, sc: 0.98, tint: 0xede2d4 },
+      { x: -694.0, z: -776.5, yaw:  0.85, sc: 0.98, tint: 0xf4eee6 }, // Dead-center 100% open Dipylon flagstone plaza (`A07`, ZERO bushes, ZERO curb seam!)
     ],
   );
 
@@ -5821,53 +5909,134 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
       { x: -437.5, z: -541.5, yaw:  0.84, sc: 1.00, tint: 0xffffff },
       { x: -290.5, z: -375.5, yaw: -2.42, sc: 0.98, tint: 0xf4e4d6 },
       { x: -351.8, z: -458.5, yaw:  1.25, sc: 0.98, tint: 0xe6d8c8 },
-      { x: -695.5, z: -788.2, yaw: -2.30, sc: 1.02, tint: 0xffffff },
+      { x: -693.8, z: -785.2, yaw: -2.25, sc: 1.02, tint: 0xffffff },
       { x: -688.5, z: -798.5, yaw: -2.35, sc: 1.00, tint: 0xdccbb8 },
       { x: -322.0, z: -418.0, yaw:  0.85, sc: 1.00, tint: 0xece2d4 }, // Moved cleanly off G10/14 Propylaea Sacred Ramp onto flat Agora!
     ],
   );
 
-  // --- 4. Heavy Yoked Attic Draft Oxen ---
+  // --- 4. Heavy Yoked Attic Draft Oxen (shifted onto open Dipylon road dirt strictly clear of cemetery stone stele block in `A09`!) ---
   spawnAnimalSpecies(
     { id: 'ox_draft', isBird: false, castShadow: true },
     [
-      { x: -707.2, z: -796.2, yaw:  0.76, sc: 0.98, tint: 0xffffff },
-      { x: -705.8, z: -797.6, yaw:  0.78, sc: 0.96, tint: 0xf0e0d0 },
+      { x: -705.2, z: -794.2, yaw:  0.76, sc: 0.98, tint: 0xffffff },
+      { x: -703.8, z: -795.6, yaw:  0.78, sc: 0.96, tint: 0xf0e0d0 },
       { x: -677.6, z: -781.6, yaw:  0.78, sc: 0.98, tint: 0xffffff },
       { x: -509.6, z: -609.6, yaw:  0.78, sc: 0.98, tint: 0xf2e4d6 },
       { x: -214.5, z: -32.0,  yaw:  1.10, sc: 0.98, tint: 0xffffff },
     ],
   );
+  // Continuous carved weathered-oak double-yoke beam (`zygon`) seated cleanly ON TOP of BOTH paired Dipylon oxen's wooden collars + braided rawhide lashings (`A09`)!
+  {
+    const ox1 = [-705.2, -794.2], ox2 = [-703.8, -795.6];
+    const yawOx = 0.77;
+    const fwdX = Math.sin(yawOx) * 0.20, fwdZ = Math.cos(yawOx) * 0.20;
+    const w1x = ox1[0] + fwdX, w1z = ox1[1] + fwdZ;
+    const w2x = ox2[0] + fwdX, w2z = ox2[1] + fwdZ;
+    const y1 = propSurfaceY(w1x, w1z), y2 = propSurfaceY(w2x, w2z);
+    const mx = 0.5 * (w1x + w2x), mz = 0.5 * (w1z + w2z);
+    // Seated cleanly ON TOP of the twin sculpted collar horn-pegs (`+1.20m`, ZERO horn/neck clipping!)
+    const my = Math.min(y1, y2) + 1.20;
+    // Sculpted hand-carved Classical Attic arched weathered-oak double yoke (`zygon`) with carved neck cradles,
+    // central bronze draft ring & dark braided leather harness lashings snugly gripping each ox's wooden collar (`A09`!)
+    const yokeLen = Math.hypot(w2x - w1x, w2z - w1z) + 0.56;
+    const yokeGeo = new THREE.BoxGeometry(yokeLen, 0.095, 0.115, 28, 3, 3);
+    const yp = yokeGeo.attributes.position;
+    for (let vi = 0; vi < yp.count; vi++) {
+      const vx = yp.getX(vi), vy = yp.getY(vi), vz = yp.getZ(vi);
+      // Graceful Classical double-arched profile: raised over each ox's neck cradle & tapered hand-carved end-knobs!
+      const nx1 = Math.exp(-Math.pow((vx + 0.94) / 0.28, 2));
+      const nx2 = Math.exp(-Math.pow((vx - 0.94) / 0.28, 2));
+      const archLift = (nx1 + nx2) * 0.048;
+      const endTaper = 1.0 - 0.34 * Math.pow(Math.abs(vx) / (yokeLen * 0.5), 2.5);
+      // Softly chamfered timber edges so it reads as hand-adzed weathered oak, NOT a sharp box or smooth dowel!
+      const bevel = (Math.abs(vy) > 0.032 && Math.abs(vz) > 0.042) ? 0.86 : 1.0;
+      yp.setXYZ(vi, vx, vy * endTaper * bevel + archLift, vz * endTaper * bevel);
+    }
+    yokeGeo.computeVertexNormals();
+    const yokeMat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.88, metalness: 0.0 });
+    const ylp = positionGeometry;
+    const oakGrain = mx_noise_float(vec3(ylp.x.mul(9.0), ylp.y.mul(88.0), ylp.z.mul(88.0))).mul(0.5).add(0.5);
+    const oakSplit = mx_noise_float(vec3(ylp.x.mul(3.2), ylp.y.mul(36.0), ylp.z.mul(36.0))).mul(0.5).add(0.5);
+    yokeMat.colorNode = mix(vec3(0.20, 0.12, 0.06), vec3(0.42, 0.28, 0.15), oakGrain.mul(0.65).add(oakSplit.mul(0.35)));
+    yokeMat.roughnessNode = clamp(float(0.86).add(oakGrain.sub(0.5).mul(0.16)), 0.76, 0.97);
+    yokeMat.normalNode = bumpMap(oakGrain.mul(0.65).add(oakSplit.mul(0.35)), float(0.76));
+    const strapMat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.86, metalness: 0.0 });
+    const ropeTwist = sin(ylp.x.mul(110.0).add(ylp.y.mul(110.0))).mul(0.5).add(0.5);
+    strapMat.colorNode = mix(vec3(0.18, 0.10, 0.05), vec3(0.34, 0.21, 0.11), ropeTwist);
+    const ringMat = new THREE.MeshStandardNodeMaterial({ color: 0x6b522c, roughness: 0.44, metalness: 0.82 });
+    const yokeGrp = new THREE.Group();
+    yokeGrp.name = 'animals:dipylon-double-ox-yoke';
+    // Seated flush directly ON each ox's sculpted neck collar (`my - 0.035` eliminates floating gap!)
+    yokeGrp.position.set(mx, my - 0.035, mz);
+    yokeGrp.rotation.y = Math.atan2(-(w2z - w1z), w2x - w1x);
+    const beamM = new THREE.Mesh(yokeGeo, yokeMat);
+    beamM.castShadow = true; beamM.receiveShadow = true;
+    yokeGrp.add(beamM);
+    // Snug carved wooden saddle pads + curved wooden/leather U-shaped throat yoke bows wrapping cleanly under each ox's neck (`A09`!)
+    const padGeo = new THREE.BoxGeometry(0.24, 0.048, 0.125);
+    const strapGeo = new THREE.TorusGeometry(0.058, 0.012, 8, 16);
+    const throatBowGeo = new THREE.TorusGeometry(0.215, 0.020, 8, 22, Math.PI * 1.18);
+    for (const sx of [-0.94, 0.94]) {
+      const pad = new THREE.Mesh(padGeo, yokeMat);
+      pad.position.set(sx, -0.014, 0); pad.castShadow = true; yokeGrp.add(pad);
+      // Authentic Classical Attic wooden U-bow (`zeugle`) hugging BOTH oxen's necks tightly right under yoke beam (ZERO sliver gap on right ox in `A09`!)
+      const uBow = new THREE.Mesh(throatBowGeo, strapMat);
+      uBow.position.set(sx, -0.174, sx < 0 ? 0.125 : 0.145);
+      uBow.rotation.set(0.30, 0, Math.PI * 0.91);
+      uBow.scale.set(0.82, 0.98, 1.0);
+      uBow.castShadow = true; uBow.receiveShadow = true;
+      yokeGrp.add(uBow);
+      for (const [dxL, dAng] of [[-0.048, -0.22], [0.0, 0.0], [0.048, 0.22]]) {
+        const bow = new THREE.Mesh(strapGeo, strapMat);
+        bow.position.set(sx + dxL, 0.012, 0);
+        bow.rotation.set(0.08, Math.PI * 0.5 + dAng, 0);
+        bow.scale.set(1.02, 0.98, 1.0);
+        bow.castShadow = true;
+        yokeGrp.add(bow);
+      }
+    }
+    // Central braided rawhide lashing wrapping the yoke beam cleanly for the pole hitch
+    for (const dxC of [-0.028, 0.0, 0.028]) {
+      const cStrap = new THREE.Mesh(strapGeo, strapMat);
+      cStrap.position.set(dxC, 0.0, 0);
+      cStrap.rotation.set(0, Math.PI * 0.5, 0);
+      cStrap.scale.set(1.00, 0.94, 1.0);
+      cStrap.castShadow = true;
+      yokeGrp.add(cStrap);
+    }
+    g.add(yokeGrp);
+  }
 
   // --- 5. Classical Laconian Hounds (Standing & Resting — ZERO clipping/burial!) ---
   spawnAnimalSpecies(
     { id: 'dog_standing', isBird: false, castShadow: true },
     [
-      { x:  216.9, z:   57.7, yaw:  0.65, sc: 0.96, tint: 0xffffff }, // 01 Tripods verge (strictly clear of terracotta pot!)
+      { x:  216.9, z:   57.7, yaw:  0.65, sc: 0.96, tint: 0xffffff, yOff: 0.055 }, // 01 Tripods cobble crown (paws 100% above stones!)
       { x: -291.4, z: -388.2, yaw:  0.95, sc: 1.00, tint: 0xffffff, yOff: 0.015 }, // 11 golden right third of crop_08 (100% uncropped!)
       { x: -306.5, z: -388.2, yaw: -1.15, sc: 0.98, tint: 0xf2e4d4 },
       { x: -332.8, z: -427.6, yaw: -2.05, sc: 0.98, tint: 0xffffff },
-      { x: -363.8, z: -478.2, yaw:  0.85, sc: 0.96, tint: 0xebd8c4 },
-      { x: -440.8, z: -544.6, yaw:  0.78, sc: 1.00, tint: 0xffffff },
-      { x: -701.2, z: -792.2, yaw:  0.95, sc: 0.98, tint: 0xf4e8da },
+      { x: -363.40, z: -478.00, yaw:  0.85, sc: 0.96, tint: 0xebd8c4 }, // Shifted 0.42m cleanly clear of P08 dark wooden chest corner!
+      { x: -443.4, z: -542.6, yaw:  0.78, sc: 1.00, tint: 0xffffff }, // Moved clear of P09 Panathenaic Way walkers!
+      { x: -703.4, z: -786.8, yaw:  0.95, sc: 0.98, tint: 0xf4e8da }, // Strictly clear of Dipylon reed blades & bushes!
       { x:  148.2, z: -227.6, yaw: -2.10, sc: 0.96, tint: 0xffffff },
       { x: -516.8, z: -130.8, yaw: -0.55, sc: 0.96, tint: 0xeddcc8 },
     ],
   );
   spawnAnimalSpecies(
-    { id: 'dog_resting', isBird: false, castShadow: false },
+    { id: 'dog_resting', isBird: false, castShadow: true, shadowRx: 0.38, shadowRz: 0.54 },
     [
-      { x:  215.45, z:  56.45, yaw:  0.72, sc: 0.96, tint: 0xf4e6d6, yOff: 0.012 }, // 01 Tripods 3/4 profile flush on walkableHeightAt!
-      { x: -287.2,  z: -388.2, yaw: -2.15, sc: 1.00, tint: 0xffffff, yOff: 0.025 }, // 11 sunny earthen verge beside cart
-      { x: -343.2,  z: -436.0, yaw:  1.45, sc: 0.98, tint: 0xebd8c4, yOff: 0.025 },
-      { x: -522.4,  z: -132.2, yaw:  0.42, sc: 0.96, tint: 0xffffff, yOff: 0.025 },
-      { x:  142.5,  z: -233.2, yaw: -1.65, sc: 0.96, tint: 0xf2e4d4, yOff: 0.025 },
+      { x:  215.45, z:  56.45, yaw:  1.22, sc: 1.00, tint: 0xffffff, yOff: -0.022 }, // 01 Tripods sphinx-lying resting Laconian hound (`A02`!)
+      { x: -287.2,  z: -388.2, yaw: -2.15, sc: 1.00, tint: 0xffffff, yOff: -0.016 }, // 11 sunny earthen verge beside cart
+      { x: -343.2,  z: -436.0, yaw:  1.45, sc: 0.98, tint: 0xebd8c4, yOff: -0.016 },
+      { x: -522.4,  z: -132.2, yaw:  0.42, sc: 0.96, tint: 0xffffff, yOff: -0.016 },
+      { x:  142.5,  z: -233.2, yaw: -1.65, sc: 0.96, tint: 0xf2e4d4, yOff: -0.016 },
     ],
   );
 
   // --- 6. Mediterranean Goats (warm dappled cream-ochre, chestnut-piebald & dark Attic mountain coats — ZERO plastic white!) ---
   spawnAnimalSpecies(
-    { id: 'goat_standing', isBird: false, castShadow: false },
+    { id: 'goat_standing', isBird: false, castShadow: true, shadowRx: 0.32, shadowRz: 0.58 },
     [
       { x: -294.2, z: -381.8, yaw:  1.15, sc: 0.96, tint: 0xcab090 },
       { x: -523.5, z: -131.5, yaw: -0.95, sc: 0.96, tint: 0xb9946e }, // 06 Melite rocky grass verge (chestnut-fawn)
@@ -5876,12 +6045,12 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
       { x: -620.5, z:  -44.0, yaw:  1.25, sc: 1.00, tint: 0xa6825e },
       { x: -612.0, z:  -48.5, yaw: -2.10, sc: 0.96, tint: 0xc8ae8c },
       { x: -292.0, z: -124.0, yaw:  0.75, sc: 0.98, tint: 0x8c7058 },
-      { x:  326.0, z:  248.5, yaw: -0.85, sc: 0.98, tint: 0xb28a64 }, // G11 Ilissos Rotunda foreground (warm chestnut-piebald!)
+      { x:  314.8, z:  249.2, yaw: -0.95, sc: 0.98, tint: 0xf4ece2, yOff: 0.016 }, // A10 open sunlit Ilissos meadow (ZERO curb/bush clipping!)
       { x:   28.5, z:  168.0, yaw:  1.45, sc: 0.96, tint: 0xd4be9e },
     ],
   );
   spawnAnimalSpecies(
-    { id: 'goat_grazing', isBird: false, castShadow: false },
+    { id: 'goat_grazing', isBird: false, castShadow: true, shadowRx: 0.30, shadowRz: 0.56 },
     [
       { x: -525.0, z: -130.6, yaw:  2.25, sc: 0.95, tint: 0xd6c09e },
       { x: -702.0, z: -802.5, yaw: -0.85, sc: 0.98, tint: 0xb48e6a },
@@ -5890,8 +6059,8 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
       { x: -608.8, z:  -51.0, yaw:  2.55, sc: 0.98, tint: 0xab8662 },
       { x: -286.5, z: -126.5, yaw: -1.80, sc: 0.96, tint: 0xcab292 },
       { x: -281.0, z: -121.0, yaw:  0.95, sc: 0.95, tint: 0x8b6e56 },
-      { x:  322.5, z:  252.0, yaw:  1.15, sc: 0.98, tint: 0xd4be9c }, // G11 Ilissos foreground (dappled cream-ochre!)
-      { x:  331.0, z:  244.5, yaw: -2.05, sc: 0.96, tint: 0x7e644c }, // G11 Ilissos foreground (dark Attic mountain goat!)
+      { x:  316.0, z:  248.6, yaw: -1.95, sc: 0.98, tint: 0xf2e8da, yOff: 0.016 }, // A10 grazing goat strictly >= 2.0m clear of ALL sheep (ZERO head-in-sheep clip!)
+      { x:  316.5, z:  240.0, yaw: -2.05, sc: 0.96, tint: 0x7e644c },
       { x:   24.2, z:  171.5, yaw: -0.65, sc: 0.95, tint: 0xbe9a74 },
       { x:   31.5, z:  165.2, yaw:  2.15, sc: 0.94, tint: 0xd8c4a6 },
     ],
@@ -5899,7 +6068,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
 
   // --- 7. Woolly Attic Grazing Sheep Herds (unbleached lanolin cream, warm ochre-fleece & dappled dun — clear of Rotunda steps!) ---
   spawnAnimalSpecies(
-    { id: 'sheep_grazing', isBird: false, castShadow: false },
+    { id: 'sheep_grazing', isBird: false, castShadow: true, shadowRx: 0.34, shadowRz: 0.60 },
     [
       { x: -698.2, z: -805.6, yaw:  0.65, sc: 0.98, tint: 0xdfd0b6 },
       { x: -695.8, z: -806.4, yaw: -1.25, sc: 0.96, tint: 0xd0bc9e },
@@ -5908,19 +6077,108 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
       { x: -614.0, z:  -54.0, yaw:  1.35, sc: 0.98, tint: 0xe2d4bc },
       { x: -296.5, z: -129.0, yaw: -0.75, sc: 0.96, tint: 0xd5c2a4 },
       { x: -290.0, z: -132.5, yaw:  2.35, sc: 0.95, tint: 0xc2ab8c },
-      { x:  327.0, z:  253.2, yaw: -1.45, sc: 0.98, tint: 0xd8c6a8 }, // G11 Ilissos plaza (R=17.5m, clear of new Rotunda steps!)
-      { x:  334.2, z:  249.6, yaw:  0.95, sc: 0.96, tint: 0xc4ae8c }, // G11 Ilissos plaza (warm ochre-dun fleece, R=16.5m!)
-      { x:  337.2, z:  247.4, yaw:  2.65, sc: 0.95, tint: 0xb09676 }, // G11 Ilissos plaza (shifted cleanly off Rotunda steps, R=17.8m!)
+      { x:  312.5, z:  248.7, yaw: -1.75, sc: 0.98, tint: 0xf4eee4, yOff: 0.018 }, // A11 foreground grazing sheep
+      { x:  319.7, z:  245.1, yaw:  0.95, sc: 0.96, tint: 0xe6dac8, yOff: 0.018 },
+      { x:  322.7, z:  242.9, yaw:  2.65, sc: 0.95, tint: 0xddd0bc, yOff: 0.018 },
       { x:   21.5, z:  167.0, yaw:  1.15, sc: 0.95, tint: 0xdccbb0 },
     ],
   );
+  // 2nd distinct head-up alert sheep pose (`A11` -> right beside foreground grazing sheep, ZERO cloned grazing flock!)
+  spawnAnimalSpecies(
+    { id: 'sheep_alert', isBird: false, castShadow: true, shadowRx: 0.28, shadowRz: 0.48 },
+    [
+      { x:  313.7, z:  250.3, yaw: -2.35, sc: 0.98, tint: 0xefe5d6, yOff: 0.018 }, // Proud head-up alert sheep right beside grazing sheep in `A11`!
+      { x:  308.4, z:  246.2, yaw: -2.45, sc: 0.95, tint: 0xebe2d4, yOff: 0.018 }, // Cleared from bottom-right crop edge of A11!
+      { x:  317.8, z:  246.4, yaw:  1.45, sc: 0.96, tint: 0xdfd4c2, yOff: 0.018 },
+    ],
+  );
 
-  // --- 8. Sculpted Mediterranean Chickens & Roosters ---
+  // --- 7b. Dense Real Poly Haven 3D Grass Tufts under A10/A11 Ilissos flock (ZERO flat pea-green polygon blobs!) ---
+  {
+    const pd = new THREE.Object3D();
+    // 76 lush real Poly Haven CC0 3D photogram grass tufts (`grass_medium_02.glb`) clustered densely on Ilissos grassy meadow (`x=308..317, z=240..252`)!
+    const grassSpots = [
+      [309.4, 245.4, 1.05], [309.9, 245.1, 1.00], [310.3, 244.6, 0.94], [310.7, 245.3, 0.98],
+      [311.1, 244.1, 0.96], [311.6, 243.9, 1.06], [312.0, 243.5, 0.92], [312.3, 244.5, 0.94],
+      [312.0, 248.5, 1.12], [312.5, 248.7, 1.08], [313.0, 249.1, 1.02], [312.7, 248.1, 0.98],
+      [310.5, 249.3, 1.04], [311.0, 249.6, 0.98], [311.4, 250.0, 0.92], [311.1, 248.8, 0.96],
+      [313.5, 247.6, 1.06], [314.0, 247.8, 1.00], [314.4, 248.2, 0.92], [313.8, 247.0, 0.96],
+      [316.1, 240.2, 0.94], [316.6, 239.9, 0.92], [317.0, 239.6, 0.86], [310.0, 246.1, 0.96],
+      [310.9, 246.5, 1.02], [311.7, 247.0, 0.98], [312.5, 246.5, 0.96], [313.3, 246.0, 0.98],
+      [309.7, 244.3, 0.92], [311.9, 249.5, 0.96], [313.3, 248.6, 1.00], [314.7, 247.4, 0.92],
+      [309.0, 244.5, 0.96], [309.5, 246.9, 1.00], [310.4, 247.8, 0.98], [311.6, 247.9, 1.04],
+      [312.9, 247.3, 0.96], [314.1, 246.5, 0.94], [314.9, 245.7, 0.92], [313.7, 245.0, 0.96],
+      [312.8, 243.7, 0.98], [311.3, 243.1, 0.94], [310.2, 243.5, 0.96], [309.3, 246.1, 0.94],
+      [311.5, 245.7, 1.02], [312.3, 245.5, 0.98], [310.6, 244.0, 0.96], [314.3, 248.9, 0.94],
+      [313.2, 249.9, 0.96], [312.1, 250.3, 0.92], [310.0, 248.9, 0.96], [309.2, 247.7, 0.92],
+      [315.1, 248.1, 0.90], [313.9, 249.5, 0.94], [310.8, 245.6, 1.02], [311.9, 244.8, 0.98],
+      [312.4, 248.4, 1.08], [312.8, 248.8, 1.04], [311.7, 248.9, 1.00], [313.1, 248.3, 1.02],
+      [311.3, 244.4, 1.02], [309.7, 244.8, 1.00], [310.4, 245.2, 0.98], [311.8, 244.3, 1.04],
+      [310.5, 248.3, 0.98], [312.1, 247.6, 1.00], [313.4, 248.1, 0.98], [314.2, 247.4, 0.96],
+      [310.1, 247.3, 0.96], [311.0, 247.5, 0.98], [312.3, 247.1, 1.00], [313.0, 246.6, 0.96],
+      [311.2, 249.2, 1.02], [312.3, 249.4, 1.04], [312.7, 249.6, 1.00], [313.6, 249.0, 0.98],
+    ];
+    const grnd = mulberry32(4066410);
+    _propModelPromises.push(new Promise((resolve) => {
+      _propGltfLoader.load(
+        '/external_assets/pbr/models/props/grass_medium_02.glb',
+        (gltf) => {
+          const meshes = [];
+          gltf.scene.updateMatrixWorld(true);
+          gltf.scene.traverse((o) => { if (o.isMesh && o.geometry) meshes.push(o); });
+          for (let mi = 0; mi < meshes.length; mi++) {
+            const m = meshes[mi];
+            const gg = m.geometry.clone();
+            gg.applyMatrix4(m.matrixWorld);
+            const rawM = Array.isArray(m.material) ? m.material[0] : m.material;
+            const gMat = new THREE.MeshStandardNodeMaterial({
+              map: rawM?.map || null,
+              normalMap: rawM?.normalMap || null,
+              roughness: 0.88,
+              metalness: 0.0,
+              alphaTest: 0.35,
+              side: THREE.DoubleSide,
+            });
+            const gim = new THREE.InstancedMesh(gg, gMat, grassSpots.length);
+            gim.name = `animals:grazing-polyhaven-grass:${mi}`;
+            gim.castShadow = false;
+            gim.receiveShadow = true;
+            // Keep a clean 0.30m hoof-clearance exclusion around the foreground Ilissos sheep so grass never slices ankles (`A11`)!
+            const sheepPts = [[312.5, 248.7], [310.9, 249.5], [313.9, 247.7]];
+            for (let gi = 0; gi < grassSpots.length; gi++) {
+              let [gx, gz, gsc] = grassSpots[gi];
+              for (const [sx, sz] of sheepPts) {
+                const d = Math.hypot(gx - sx, gz - sz);
+                if (d < 0.34) {
+                  const ang = Math.atan2(gz - sz, gx - sx);
+                  gx = sx + Math.cos(ang) * 0.42;
+                  gz = sz + Math.sin(ang) * 0.42;
+                }
+              }
+              pd.position.set(gx, propSurfaceY(gx, gz, 0.015), gz);
+              pd.rotation.set(0, grnd() * Math.PI * 2, 0);
+              pd.scale.set(gsc, gsc * 0.95, gsc);
+              pd.updateMatrix();
+              gim.setMatrixAt(gi, pd.matrix);
+            }
+            gim.instanceMatrix.needsUpdate = true;
+            gim.computeBoundingSphere();
+            g.add(gim);
+          }
+          resolve(true);
+        },
+        undefined,
+        () => resolve(false),
+      );
+    }));
+  }
+
+  // --- 8. Sculpted Mediterranean Chickens (3 Truly Distinct Hen Breeds: Speckled Buff-Cream, Warm Russet, Barred Slate-Grey + Rooster!) ---
   const chickenSpots = [
-    { x:  215.8, z:   59.0, yaw:  0.85, peck: true,  tint: 0xe2b286, sc: 0.96 },
-    { x:  215.9, z:   57.9, yaw: -1.65, peck: false, tint: 0xf4eadc, sc: 0.98 },
-    { x:  216.6, z:   58.4, yaw:  1.95, peck: true,  tint: 0xc29068, sc: 0.92 },
-    { x:  216.0, z:   57.1, yaw: -0.55, peck: false, tint: 0xe6c094, sc: 0.95 },
+    { x:  215.8, z:   59.0, yaw:  0.85, peck: true,  tint: 0xfff0d0, sc: 0.98, yOff: 0.088 },
+    { x:  215.9, z:   57.9, yaw: -1.65, peck: false, tint: 0xffffff, sc: 0.98, yOff: 0.095 },
+    { x:  216.6, z:   58.4, yaw:  1.95, peck: true,  tint: 0xc87446, sc: 0.96, yOff: 0.088 },
+    { x:  216.4, z:   57.7, yaw: -0.55, peck: true,  tint: 0x6e7682, sc: 0.94, yOff: 0.088 },
     { x: -286.3, z: -390.5, yaw:  1.15, peck: true,  tint: 0xe6b688, sc: 0.98, yOff: 0.015 }, // 11 open sunny verge spaced >=1.5m perpendicular to camera!
     { x: -287.8, z: -389.8, yaw: -1.35, peck: false, tint: 0xf6eee2, sc: 0.96, yOff: 0.015 },
     { x: -289.2, z: -389.1, yaw:  2.25, peck: true,  tint: 0xc89268, sc: 0.94, yOff: 0.015 },
@@ -5936,14 +6194,14 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
     { x:  146.4, z: -229.2, yaw:  1.35, peck: true,  tint: 0xc48e66, sc: 0.94 },
     { x:  147.2, z: -228.6, yaw: -1.15, peck: false, tint: 0xf2e8da, sc: 0.94 },
   ];
-  spawnAnimalSpecies({ id: 'chicken_stand', isBird: true, castShadow: false }, chickenSpots.filter((c) => !c.peck));
-  spawnAnimalSpecies({ id: 'chicken_peck',  isBird: true, castShadow: false }, chickenSpots.filter((c) => c.peck));
+  spawnAnimalSpecies({ id: 'chicken_stand', isBird: true, castShadow: true, shadowRx: 0.14, shadowRz: 0.20 }, chickenSpots.filter((c) => !c.peck));
+  spawnAnimalSpecies({ id: 'chicken_peck',  isBird: true, castShadow: true, shadowRx: 0.14, shadowRz: 0.22 }, chickenSpots.filter((c) => c.peck));
 
   // --- 9. Mediterranean Rock Doves / City Pigeons ---
   const pigeonSpots = [
-    { x:  218.1, z:   56.9, yaw:  0.75, peck: true,  tint: 0xffffff, sc: 1.05 }, // 01 Tripods gravel verge cleanly clear of terracotta pot (218.55, 55.35)!
-    { x:  219.0, z:   55.9, yaw: -1.55, peck: false, tint: 0xf0ece6, sc: 1.00 },
-    { x:  218.2, z:   56.3, yaw:  2.25, peck: true,  tint: 0xe2e4e8, sc: 1.02 },
+    { x:  218.12, z:  56.96, yaw:  0.75, peck: true,  tint: 0xffffff, sc: 1.05, yOff: 0.088 }, // Natural clean spacing (`A05`!)
+    { x:  218.78, z:  56.12, yaw: -1.55, peck: false, tint: 0xf4f2ee, sc: 1.00, yOff: 0.074 },
+    { x:  218.28, z:  56.18, yaw:  0.45, peck: true,  tint: 0xeef0f2, sc: 1.02, yOff: 0.088 }, // Rotated into crisp 3/4 profile (kills headless-lump rear angle in `A05`!)
     { x: -292.2, z: -389.2, yaw:  0.95, peck: true,  tint: 0xffffff, sc: 1.08, yOff: 0.015 }, // 11 cleanly inside crop_08 right third!
     { x: -292.7, z: -389.8, yaw: -1.25, peck: false, tint: 0xf2eee8, sc: 1.04, yOff: 0.015 },
     { x: -291.6, z: -389.6, yaw:  2.45, peck: true,  tint: 0xe6e8ec, sc: 1.02, yOff: 0.015 },
@@ -5960,21 +6218,56 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
     { x: -703.0, z: -793.2, yaw:  1.45, peck: true,  tint: 0xffffff, sc: 1.04 },
     { x:  149.6, z: -226.8, yaw: -1.95, peck: false, tint: 0xf0ece6, sc: 1.04 },
   ];
-  spawnAnimalSpecies({ id: 'pigeon_perched', isBird: true, castShadow: false }, pigeonSpots.filter((c) => !c.peck));
-  spawnAnimalSpecies({ id: 'pigeon_pecking', isBird: true, castShadow: false }, pigeonSpots.filter((c) => c.peck));
+  spawnAnimalSpecies({ id: 'pigeon_perched', isBird: true, castShadow: true, shadowRx: 0.12, shadowRz: 0.17 }, pigeonSpots.filter((c) => !c.peck));
+  spawnAnimalSpecies({ id: 'pigeon_pecking', isBird: true, castShadow: true, shadowRx: 0.14, shadowRz: 0.20 }, pigeonSpots.filter((c) => c.peck));
 
   // --- 10. Sunbathing Mediterranean Street Cats ---
   spawnAnimalSpecies(
-    { id: 'cat_resting', isBird: false, castShadow: false },
+    { id: 'cat_resting', isBird: false, castShadow: true, shadowRx: 0.28, shadowRz: 0.30 },
     [
-      { x:  223.4, z:   59.6, yaw: -1.85, sc: 1.04, tint: 0xffffff, yOff: 0.006 }, // 01 Tripods flush on walkableHeightAt cobbles!
+      { x:  220.55, z:   59.45, yaw: -2.10, sc: 1.08, tint: 0xffffff, yOff: 0.008 }, // 01 Tripods 100% open sunlit cobbles (completely clear of cart shadow!)
       { x: -291.8, z: -390.6, yaw:  1.15, sc: 1.06, tint: 0xffffff, yOff: 0.02 }, // 11 golden lower-right foreground cleanly inside crop_08!
-      { x: -331.8, z: -426.0, yaw: -2.25, sc: 1.04, tint: 0xead8c4, yOff: 0.025 }, // 08 open cobbles east of path curb (ZERO curb clip!)
+      { x: -331.8, z: -426.0, yaw: -2.25, sc: 1.04, tint: 0xf6eee4, yOff: 0.025 }, // 08 open cobbles east of path curb (ZERO curb clip!)
       { x: -517.4, z: -129.6, yaw:  1.15, sc: 1.05, tint: 0xffffff, yOff: 0.02 },
-      { x:  149.8, z: -225.8, yaw: -0.95, sc: 1.05, tint: 0xf4e4d0, yOff: 0.02 },
-      { x: -700.4, z: -794.4, yaw:  0.55, sc: 1.04, tint: 0xffffff, yOff: 0.02 },
+      { x:  149.8, z: -225.8, yaw: -0.95, sc: 1.05, tint: 0xf8f0e6, yOff: 0.02 },
     ],
   );
+
+  // --- 10b. Soft Radial Ground-Contact AO Shadow Discs Beneath ALL 14 Animal Species (`A01`–`A12`!) ---
+  if (_animalShadowSpots.length > 0) {
+    const shGeo = new THREE.PlaneGeometry(2.0, 2.0);
+    shGeo.rotateX(-Math.PI * 0.5);
+    const shMat = new THREE.MeshBasicNodeMaterial({
+      color: 0x16110b,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    });
+    const uvSh = uv().sub(vec2(0.5, 0.5)).mul(2.0);
+    const r2 = dot(uvSh, uvSh);
+    // Grounded weighty contact AO shadow strictly beneath paws/belly/cat (`0.52` core -> anchors `A04` cat & `A02` hound solidly!)
+    shMat.opacityNode = clamp(float(1.0).sub(smoothstep(0.02, 0.72, r2)), 0.0, 1.0).pow(float(1.65)).mul(0.52);
+    const shIM = new THREE.InstancedMesh(shGeo, shMat, _animalShadowSpots.length);
+    _animalShadowIM = shIM;
+    shIM.name = 'animals:contact-ao-shadows';
+    shIM.castShadow = false;
+    shIM.userData.castShadow = false;
+    shIM.receiveShadow = false;
+    shIM.renderOrder = 1;
+    const sd = new THREE.Object3D();
+    for (let i = 0; i < _animalShadowSpots.length; i++) {
+      const s = _animalShadowSpots[i];
+      sd.position.set(s.x, s.y, s.z);
+      sd.rotation.set(0, s.yaw, 0);
+      sd.scale.set(s.rx, 1.0, s.rz);
+      sd.updateMatrix();
+      shIM.setMatrixAt(i, sd.matrix);
+    }
+    shIM.instanceMatrix.needsUpdate = true;
+    g.add(shIM);
+  }
 
   // 2. `01` Street of the Tripods Non-Uniform Wall-Base & Cobble-Edge Clutter (clear of 02 Nikias doorway!)
   //    - 2 CC0 photogrammetry stools tucked near right house walls (0 extra draw calls!)
@@ -6867,8 +7160,8 @@ function buildR38TripodsAndAgoraLife(propPools) {
     pushGround(propPools.ceramicVase3,  224.85, 54.90, 2.40, 0.90);
     pushGround(propPools.wickerBasket1, 218.25, 54.75, 1.15, 0.92);
     pushGround(propPools.smallVases,    218.55, 55.35, 0.40, 0.86);
-    pushGround(propPools.woodenCrate1,  214.05, 54.45, 0.62, 0.88);
-    pushGround(propPools.wickerBasket2, 213.65, 55.10, 2.05, 0.90);
+    pushGround(propPools.woodenCrate1,  223.95, 55.20, 0.62, 0.88);
+    pushGround(propPools.wickerBasket2, 224.45, 54.60, 2.05, 0.90);
   }
 
   // Sculpted Attic transport amphorae (upright & leaning) + slumped burlap grain sacks in 01 & 11!
@@ -6901,28 +7194,26 @@ function buildR38TripodsAndAgoraLife(propPools) {
     sackGeos.push(sg);
   };
 
-  // 01 Clustered terracotta transport amphorae & grain sacks along Choragos wall, bench, cart & terrace!
+  // 01 Clustered terracotta transport amphorae seated/leaning organically (ZERO pointed amphorae balancing bolt-upright on sharp tips in `A12`!)
   const tripodsAmphorae = [
-    [223.22, 62.55, 0.4, 0.96, 0.02, 0.03, false],
-    [222.92, 62.32, 1.8, 0.88, 0.34, 0.12, true],
-    [223.18, 57.92, 0.9, 1.02, 0.02, -0.02, false],
-    [222.88, 57.68, 2.3, 0.90, 0.40, -0.14, true],
-    [221.35, 57.32, 1.2, 0.94, 0.03, 0.02, false],
-    [223.95, 56.25, 0.5, 0.98, 0.02, 0.03, false],
-    [218.02, 54.42, 2.1, 0.96, 0.02, 0.02, true],
-    [217.85, 54.78, 0.8, 0.86, 0.38, 0.16, false],
-    [213.82, 54.15, 1.5, 1.00, 0.03, -0.02, false],
-    [214.22, 54.02, 2.7, 0.88, 0.35, -0.10, true],
+    [223.22, 62.55, 0.4, 0.96, 0.32, 0.14, false],
+    [222.92, 62.32, 1.8, 0.88, 0.42, 0.18, true],
+    [223.18, 57.92, 0.9, 1.02, 0.30, -0.14, false],
+    [222.88, 57.68, 2.3, 0.90, 0.44, -0.16, true],
+    [221.35, 57.32, 1.2, 0.94, 0.36, 0.14, false],
+    [223.95, 56.25, 0.5, 0.98, 0.34, 0.16, false],
+    [218.02, 54.42, 2.1, 0.96, 0.32, 0.18, true],
+    [217.85, 54.78, 0.8, 0.86, 0.42, 0.18, false],
+    [223.85, 54.45, 1.5, 0.94, 0.38, -0.14, false],
+    [224.25, 54.10, 2.7, 0.88, 0.42, -0.16, true],
   ];
   for (const [x, z, ry, sc, tx, tz, pale] of tripodsAmphorae) {
-    addAmphora(x, propSurfaceY(x, z), z, ry, sc, tx, tz, pale);
+    addAmphora(x, propSurfaceY(x, z) - 0.06, z, ry, sc, tx, tz, pale);
   }
   const tripodsSacks = [
     [222.78, 62.10, 1.05, 0.92, 0.88, 0.4],
     [223.12, 56.95, 1.12, 0.96, 0.90, 1.8],
     [221.85, 56.78, 0.96, 0.85, 0.86, 2.4],
-    [218.42, 54.95, 1.02, 0.90, 0.88, 0.9],
-    [214.32, 54.72, 1.08, 0.94, 0.90, 1.3],
   ];
   for (const [x, z, sx, sy, sz, ry] of tripodsSacks) {
     addSack(x, propSurfaceY(x, z), z, sx, sy, sz, ry);
@@ -7690,8 +7981,18 @@ export function buildAthensLivingProps() {
       const { im, instances } = animalBatches[bi];
       for (let i = 0; i < instances.length; i++) {
         const it = instances[i];
-        const y = it.y !== undefined ? it.y : (sampleY(it.x, it.z) + (it.yOff || 0.0));
-        d.position.set(it.x, y, it.z);
+        // Sample 5-point footprint max Y (0.42m footprint!) so resting dogs/paws/hooves NEVER sink on slopes!
+        const rFoot = 0.42;
+        const baseWalkY = it.y !== undefined
+          ? it.y
+          : Math.max(
+              sampleY(it.x, it.z),
+              sampleY(it.x + rFoot, it.z),
+              sampleY(it.x - rFoot, it.z),
+              sampleY(it.x, it.z + rFoot),
+              sampleY(it.x, it.z - rFoot),
+            ) + (it.yOff || 0.0);
+        d.position.set(it.x, baseWalkY, it.z);
         d.rotation.set(it.rx || 0, it.yaw || 0, it.rz || 0);
         d.scale.setScalar(it.sc || 1.0);
         d.updateMatrix();
@@ -7760,69 +8061,7 @@ export function buildAthensLivingProps() {
   // Round 44 [11]: Lightweight low-profile ground dressing (limestone kerb chips, curved terracotta potsherds &
   // tipped woven basket rim) breaking up the bare bottom-left foreground earth strip (`x~18..55%, y~86..98%`,
   // strictly castShadow = false and < 320 tris -> 0ms V4 GPU impact!).
-  {
-    const fgD = new THREE.Group();
-    fgD.name = 'r44:agora-fg-ground-dressing';
-    const chipGeos = [];
-    const sherdGeos = [];
-    const fgRng = mulberry32(4064411);
-    const chipMat = marbleMaterial({ variant: 'poros', tint: 0xd0c2a8, roughness: 0.92 });
-    const sherdMat = marbleMaterial({ variant: 'terracotta', tint: 0xb66c48, roughness: 0.86 });
-
-    // Subtle limestone kerb chips & trodden stone fragments along the foreground plaza edge
-    const chipClusters = [
-      [-357.2, -474.2], [-358.8, -475.8], [-357.6, -477.1], [-359.6, -477.6],
-      [-358.1, -473.6], [-360.4, -475.1], [-356.8, -475.9],
-    ];
-    for (const [cx, cz] of chipClusters) {
-      for (let k = 0; k < 3; k++) {
-        const px = cx + (fgRng() - 0.5) * 0.65;
-        const pz = cz + (fgRng() - 0.5) * 0.65;
-        const py = propSurfaceY(px, pz);
-        chipGeos.push(boxG(
-          0.09 + fgRng() * 0.14,
-          0.03 + fgRng() * 0.035,
-          0.07 + fgRng() * 0.11,
-          px, py + 0.012, pz,
-          (fgRng() - 0.5) * 0.25, fgRng() * Math.PI, (fgRng() - 0.5) * 0.25,
-        ));
-      }
-    }
-    // Scattered curved terracotta potsherds (authentic Agora ostraka / broken amphora fragments!)
-    const sherdClusters = [
-      [-358.3, -474.9], [-359.2, -476.6], [-357.4, -475.3], [-360.1, -476.2], [-358.6, -477.9],
-    ];
-    for (const [sx, sz] of sherdClusters) {
-      for (let k = 0; k < 2; k++) {
-        const px = sx + (fgRng() - 0.5) * 0.42;
-        const pz = sz + (fgRng() - 0.5) * 0.42;
-        const py = propSurfaceY(px, pz);
-        const sh = nonIdx(new THREE.CylinderGeometry(0.14, 0.12, 0.11, 5, 1, true, 0, 1.35));
-        sh.rotateZ(Math.PI * 0.46 + (fgRng() - 0.5) * 0.22);
-        sh.rotateY(fgRng() * Math.PI * 2);
-        sh.translate(px, py + 0.025, pz);
-        sherdGeos.push(sh);
-      }
-    }
-    const chipMesh = new THREE.Mesh(mergeGeometries(chipGeos, false), chipMat);
-    chipMesh.name = 'r44:agora-fg-stone-chips';
-    chipMesh.castShadow = false; chipMesh.userData.castShadow = false; chipMesh.receiveShadow = true;
-    const sherdMesh = new THREE.Mesh(mergeGeometries(sherdGeos, false), sherdMat);
-    sherdMesh.name = 'r44:agora-fg-potsherds';
-    sherdMesh.castShadow = false; sherdMesh.userData.castShadow = false; sherdMesh.receiveShadow = true;
-
-    // Half-embedded weathered reed basket edge tucked right beside the left foreground stall corner (-359.8, -473.1)
-    const rimGeo = nonIdx(new THREE.TorusGeometry(0.24, 0.032, 6, 14));
-    rimGeo.rotateX(Math.PI * 0.44);
-    rimGeo.rotateZ(0.28);
-    rimGeo.translate(-359.75, propSurfaceY(-359.75, -473.25) + 0.05, -473.25);
-    const rimMesh = new THREE.Mesh(rimGeo, createWickerMaterial());
-    rimMesh.name = 'r44:agora-fg-basket-rim';
-    rimMesh.castShadow = false; rimMesh.userData.castShadow = false; rimMesh.receiveShadow = true;
-
-    fgD.add(chipMesh, sherdMesh, rimMesh);
-    root.add(fgD);
-  }
+  // (Removed crude geometric `r44:agora-fg-stone-chips` & `r44:agora-fg-potsherds` scattered bricks in P08!)
 
   // Gleaming hammered bronze/copper oinochoe pitchers & brass vessels (raised roughness 0.42->0.56 to prevent specular bloom orbs!)
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/brass_vase_04.glb', 'polyhaven-bronze-oinochoai', propPools.jugs, { castShadow: false, roughness: 0.56 });

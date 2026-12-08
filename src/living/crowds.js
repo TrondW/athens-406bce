@@ -17,7 +17,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   color, vec3, float, attribute, positionLocal, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition,
   time, instancedBufferAttribute, mix, smoothstep, clamp, abs, sin, cos, atan, floor, fract, dot, normalize, pow,
-  bumpMap, mx_noise_float, step, length, max, fwidth,
+  bumpMap, mx_noise_float, step, length, min, max, fwidth, texture,
 } from 'three/tsl';
 import { heightAt } from '../world/athens_heightfield.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
@@ -39,14 +39,15 @@ const CITIZEN_ARCHETYPES = [
   { id: 'woman_cloak',        url: '/external_assets/scans/citizens/citizen_woman_cloak.glb',        seated: false, gender: 'female', bearded: false, elder: false, role: 'citizen', castShadow: true,  heightM: 1.68 },
   { id: 'hoplite',            url: '/external_assets/scans/citizens/citizen_hoplite.glb',            seated: false, gender: 'male',   bearded: true,  elder: false, role: 'hoplite', castShadow: true,  heightM: 1.78 },
   { id: 'elder_staff',        url: '/external_assets/scans/citizens/citizen_elder_staff.glb',        seated: false, gender: 'male',   bearded: true,  elder: true,  role: 'staff',   castShadow: true,  heightM: 1.72 },
-  { id: 'woman_belted',       url: '/external_assets/scans/citizens/citizen_woman_belted.glb',       seated: false, gender: 'female', bearded: false, elder: false, role: 'citizen', castShadow: true,  heightM: 1.68 },
+  { id: 'woman_belted',       url: '/external_assets/scans/citizens/citizen_woman_chiton.glb',       seated: false, gender: 'female', bearded: false, elder: false, role: 'citizen', castShadow: true,  heightM: 1.68 },
   { id: 'woman_peplos',       url: '/external_assets/scans/citizens/citizen_woman_peplos.glb',       seated: false, gender: 'female', bearded: false, elder: false, role: 'citizen', castShadow: true,  heightM: 1.68 },
-  { id: 'maiden_kore',        url: '/external_assets/scans/citizens/citizen_maiden_kore.glb',        seated: false, gender: 'female', bearded: false, elder: false, role: 'citizen', castShadow: true,  heightM: 1.66 },
-  // Seated (indices 10..13)
+  { id: 'maiden_kore',        url: '/external_assets/scans/citizens/citizen_woman_cloak.glb',        seated: false, gender: 'female', bearded: false, elder: false, role: 'citizen', castShadow: true,  heightM: 1.66 },
+  // Seated (indices 10..14)
   { id: 'seated_man',         url: '/external_assets/scans/citizens/citizen_seated_man.glb',         seated: true,  gender: 'male',   bearded: true,  elder: true,  role: 'seated',  castShadow: false, heightM: 1.28 },
   { id: 'seated_woman',       url: '/external_assets/scans/citizens/citizen_seated_woman.glb',       seated: true,  gender: 'female', bearded: false, elder: false, role: 'seated',  castShadow: false, heightM: 1.28 },
   { id: 'seated_elder_woman', url: '/external_assets/scans/citizens/citizen_seated_elder_woman.glb', seated: true,  gender: 'female', bearded: false, elder: true,  role: 'vendor',  castShadow: false, heightM: 1.24 },
-  { id: 'seated_hestia',      url: '/external_assets/scans/citizens/citizen_seated_hestia.glb',      seated: true,  gender: 'female', bearded: false, elder: false, role: 'seated',  castShadow: false, heightM: 1.28 },
+  { id: 'seated_hestia',      url: '/external_assets/scans/citizens/citizen_seated_woman.glb',       seated: true,  gender: 'female', bearded: false, elder: false, role: 'seated',  castShadow: false, heightM: 1.28 },
+  { id: 'seated_man_b',       url: '/external_assets/scans/citizens/citizen_seated_man_b.glb',       seated: true,  gender: 'male',   bearded: false, elder: false, role: 'seated',  castShadow: false, heightM: 1.29 },
 ];
 
 const STANDING_COUNT = 10;
@@ -63,119 +64,181 @@ export const HERO_CITIZEN_ARCHETYPES = [
   { id: 'hero_woman_hebe',   url: '/external_assets/scans/citizens/hero_woman_hebe.glb',   gender: 'female', elder: false, propKind: 'bronze', heightM: 1.66 },
   { id: 'hero_elder_staff',  url: '/external_assets/scans/citizens/hero_elder_staff.glb',  gender: 'male',   elder: true,  propKind: 'wood',   heightM: 1.72 },
   { id: 'hero_woman_veil',   url: '/external_assets/scans/citizens/hero_woman_veil.glb',   gender: 'female', elder: false, propKind: 'none',   heightM: 1.66 },
+  { id: 'hero_woman_weaver', url: '/external_assets/scans/citizens/hero_woman_weaver.glb', gender: 'female', elder: false, propKind: 'none',   heightM: 1.65 },
 ];
 
 // Round 37: 7× ~5.5-6.5k-tri Mid-LOD SMK laser scans (15-48m dynamic camera-distance tier!)
 // Preserves the exact same unwelded per-face polychrome COLOR_0 contract (vc.x BVH AO, vc.y curvature, vc.z class).
+// Deduplicated Mid-LODs share already-loaded Hero GLB URLs (zero extra download, zero duplicate texture uploads or shader pipelines!)
 export const MID_CITIZEN_ARCHETYPES = [
-  { id: 'mid_sophocles',    url: '/external_assets/scans/citizens/mid_sophocles.glb',    gender: 'male',   elder: true,  propKind: 'none',   heightM: 1.72 },
-  { id: 'mid_demosthenes',  url: '/external_assets/scans/citizens/mid_demosthenes.glb',  gender: 'male',   elder: false, propKind: 'scroll', heightM: 1.70 },
-  { id: 'mid_philosopher',  url: '/external_assets/scans/citizens/mid_philosopher.glb',  gender: 'male',   elder: true,  propKind: 'scroll', heightM: 1.70 },
-  { id: 'mid_woman_chiton', url: '/external_assets/scans/citizens/mid_woman_chiton.glb', gender: 'female', elder: false, propKind: 'none',   heightM: 1.68 },
-  { id: 'mid_woman_hebe',   url: '/external_assets/scans/citizens/mid_woman_hebe.glb',   gender: 'female', elder: false, propKind: 'bronze', heightM: 1.66 },
-  { id: 'mid_elder_staff',  url: '/external_assets/scans/citizens/mid_elder_staff.glb',  gender: 'male',   elder: true,  propKind: 'wood',   heightM: 1.72 },
-  { id: 'mid_woman_veil',   url: '/external_assets/scans/citizens/mid_woman_veil.glb',   gender: 'female', elder: false, propKind: 'none',   heightM: 1.66 },
+  { id: 'mid_sophocles',    url: '/external_assets/scans/citizens/hero_sophocles.glb',    gender: 'male',   elder: true,  propKind: 'none',   heightM: 1.72 },
+  { id: 'mid_demosthenes',  url: '/external_assets/scans/citizens/hero_demosthenes.glb',  gender: 'male',   elder: false, propKind: 'scroll', heightM: 1.70 },
+  { id: 'mid_philosopher',  url: '/external_assets/scans/citizens/hero_philosopher.glb',  gender: 'male',   elder: true,  propKind: 'scroll', heightM: 1.70 },
+  { id: 'mid_woman_chiton', url: '/external_assets/scans/citizens/hero_woman_chiton.glb', gender: 'female', elder: false, propKind: 'none',   heightM: 1.68 },
+  { id: 'mid_woman_hebe',   url: '/external_assets/scans/citizens/hero_woman_hebe.glb',   gender: 'female', elder: false, propKind: 'bronze', heightM: 1.66 },
+  { id: 'mid_elder_staff',  url: '/external_assets/scans/citizens/hero_elder_staff.glb',  gender: 'male',   elder: true,  propKind: 'wood',   heightM: 1.72 },
+  { id: 'mid_woman_veil',   url: '/external_assets/scans/citizens/hero_woman_veil.glb',   gender: 'female', elder: false, propKind: 'none',   heightM: 1.66 },
 ];
 
 // Map standing low-poly archetype index (0..9) -> Mid-LOD scan index (0..6); hoplite (5) stays on bronze-armored mesh
 const STANDING_TO_MID_ARCH = [0, 1, 2, 3, 6, -1, 5, 4, 3, 6];
 
-// Round 40 [08]: 4× ~5k-tri Seated Mid-LOD SMK museum scans for Theatre front 2 tiers (tIdx <= 1)
-// Exact same unwelded per-face polychrome COLOR_0 contract (vc.x BVH AO, vc.y curvature, vc.z class), distance-gated to Theatre!
+// Round 40 [08]: 4× Seated Mid-LODs for Theatre front 2 tiers (tIdx <= 1) — deduplicated hestia->woman URL!
 export const MID_SEATED_CITIZEN_ARCHETYPES = [
   { id: 'mid_seated_man',         url: '/external_assets/scans/citizens/mid_seated_man.glb',         fallbackUrl: '/external_assets/scans/citizens/citizen_seated_man.glb',         seated: true, gender: 'male',   elder: true,  propKind: 'none', heightM: 1.28 },
   { id: 'mid_seated_woman',       url: '/external_assets/scans/citizens/mid_seated_woman.glb',       fallbackUrl: '/external_assets/scans/citizens/citizen_seated_woman.glb',       seated: true, gender: 'female', elder: false, propKind: 'none', heightM: 1.28 },
   { id: 'mid_seated_elder_woman', url: '/external_assets/scans/citizens/mid_seated_elder_woman.glb', fallbackUrl: '/external_assets/scans/citizens/citizen_seated_elder_woman.glb', seated: true, gender: 'female', elder: true,  propKind: 'none', heightM: 1.24 },
-  { id: 'mid_seated_hestia',      url: '/external_assets/scans/citizens/mid_seated_hestia.glb',      fallbackUrl: '/external_assets/scans/citizens/citizen_seated_hestia.glb',      seated: true, gender: 'female', elder: false, propKind: 'none', heightM: 1.28 },
+  { id: 'mid_seated_hestia',      url: '/external_assets/scans/citizens/mid_seated_woman.glb',       fallbackUrl: '/external_assets/scans/citizens/citizen_seated_woman.glb',       seated: true, gender: 'female', elder: false, propKind: 'none', heightM: 1.28 },
+  { id: 'mid_seated_man_b',       url: '/external_assets/scans/citizens/mid_seated_man_b.glb',       fallbackUrl: '/external_assets/scans/citizens/citizen_seated_man_b.glb',       seated: true, gender: 'male',   elder: false, propKind: 'none', heightM: 1.29 },
 ];
 
 const _gltfLoader = new GLTFLoader();
 const _citizenGeoCache = new Map();
+const _citizenPartsCache = new Map();
 
-export function loadCitizenScanGeometry(url) {
-  if (_citizenGeoCache.has(url)) return _citizenGeoCache.get(url);
+function _canonicalSlotName(rawName) {
+  const n = (rawName || '').toLowerCase();
+  if (n.includes('mat_hoplite_full') || n.includes('hoplite')) return 'mat_hoplite_full';
+  if (n.includes('mat_sculpted_citizen')) return 'mat_sculpted_citizen';
+  if (n.includes('mat_eyes') || n.includes('eye')) return 'mat_eyes';
+  if (n.includes('mat_brows') || n.includes('brow') || n.includes('lash')) return 'mat_brows';
+  if (n.includes('mat_beard') || n.includes('beard')) return 'mat_beard';
+  if (n.includes('mat_hair') || n.includes('hair')) return 'mat_hair';
+  if (n.includes('mat_chiton') || n.includes('chiton')) return 'mat_chiton';
+  if (n.includes('mat_himation') || n.includes('himation')) return 'mat_himation';
+  if (n.includes('mat_leather') || n.includes('leather') || n.includes('sandal')) return 'mat_leather';
+  if (n.includes('mat_prop_sash') || n.includes('sash')) return 'mat_prop_sash';
+  if (n.includes('mat_prop_bronze') || n.includes('bronze')) return 'mat_prop_bronze';
+  if (n.includes('mat_prop_wood') || n.includes('wood')) return 'mat_prop_wood';
+  if (n.includes('mat_prop_papyrus') || n.includes('papyrus')) return 'mat_prop_papyrus';
+  if (n.includes('mat_crest') || n.includes('crest')) return 'mat_crest_red';
+  if (n.includes('mat_skin') || n.includes('skin') || n.includes('body')) return 'mat_skin';
+  return rawName || 'mat_chiton';
+}
+
+/**
+ * Load a multi-material full-PBR MakeHuman MPFB2 Classical Athenian citizen GLB.
+ * Groups primitives by standardized PBR material slot (`mat_skin`, `mat_eyes`, `mat_brows`,
+ * `mat_hair`, `mat_chiton`, `mat_himation`, `mat_leather`, `mat_prop_*`) and grounds the
+ * unified assembly strictly at min.y === 0.000m.
+ */
+export function loadCitizenPbrParts(url) {
+  if (_citizenPartsCache.has(url)) return _citizenPartsCache.get(url);
   const p = new Promise((resolve) => {
     _gltfLoader.load(
       url,
       (gltf) => {
-        let found = null;
+        gltf.scene.updateMatrixWorld(true);
+        const meshes = [];
         gltf.scene.traverse((obj) => {
-          if (!found && obj.isMesh && obj.geometry) {
-            found = obj.geometry;
-          }
+          if (obj.isMesh && obj.geometry) meshes.push(obj);
         });
-        if (found) {
-          if (!found.attributes.normal) found.computeVertexNormals();
-          // Guarantee soles/feet rest at EXACT local y === 0.000m (zero buried ankles or floating!)
-          found.computeBoundingBox();
-          if (found.boundingBox && Math.abs(found.boundingBox.min.y) > 0.0005) {
-            found.translate(0, -found.boundingBox.min.y, 0);
-            found.computeBoundingBox();
-          }
-          // Smoothly tuck Roman marble statue ankle scroll-box (`capsa`) strut lobes on low-poly crowd scans
-          // (Hero-LOD `/hero_` & Mid-LOD `/mid_` scans are already cleanly trimmed in Blender!)
-          if (
-            !url.includes('/hero_') && !url.includes('/mid_') && (
-              url.includes('sophocles') || url.includes('demosthenes') ||
-              url.includes('philosopher') || url.includes('elder_staff')
-            )
-          ) {
-            const posAttr = found.attributes.position;
-            let modified = false;
-            for (let i = 0; i < posAttr.count; i++) {
-              const vx = posAttr.getX(i);
-              const vy = posAttr.getY(i);
-              const ax = Math.abs(vx);
-              if (vy < 0.46 && ax > 0.145) {
-                const tY = 1.0 - Math.max(0, Math.min(1, (vy - 0.34) / 0.12));
-                const targetAx = 0.145 + (ax - 0.145) * 0.12;
-                const newAx = ax * (1.0 - tY) + targetAx * tY;
-                posAttr.setX(i, Math.sign(vx) * newAx);
-                modified = true;
-              }
-            }
-            if (modified) {
-              posAttr.needsUpdate = true;
-              found.computeVertexNormals();
-              found.computeBoundingBox();
-            }
-          }
-          if (!found.attributes.color) {
-            const n = found.attributes.position.count;
-            const c = new Float32Array(n * 3);
-            for (let i = 0; i < n; i++) { c[i * 3] = 0.8; c[i * 3 + 1] = 0.5; c[i * 3 + 2] = 0.42; }
-            found.setAttribute('color', new THREE.BufferAttribute(c, 3));
-          }
-          if (!found.attributes.uv && found.attributes.position) {
-            const posA = found.attributes.position;
-            const uvA = new Float32Array(posA.count * 2);
-            for (let i = 0; i < posA.count; i++) {
-              uvA[i * 2] = (posA.getX(i) + posA.getZ(i)) * 0.5;
-              uvA[i * 2 + 1] = posA.getY(i) * 0.5;
-            }
-            found.setAttribute('uv', new THREE.BufferAttribute(uvA, 2));
-          }
-          found.computeBoundingSphere();
-          const tris = found.index ? found.index.count / 3 : found.attributes.position.count / 3;
-          console.log(`[citizens-museum] loaded ${url} (${Math.round(tris)} tris)`);
+        if (!meshes.length) {
+          resolve(null);
+          return;
         }
-        resolve(found);
+        let globalMinY = Infinity;
+        const grouped = new Map();
+        for (let i = 0; i < meshes.length; i++) {
+          const m = meshes[i];
+          const g = m.geometry.clone();
+          if (m.matrixWorld && !m.matrixWorld.equals(new THREE.Matrix4())) {
+            g.applyMatrix4(m.matrixWorld);
+          }
+          if (!g.attributes.normal) g.computeVertexNormals();
+          // Normalize glTF VEC4 RGBA COLOR_0 cleanly to VEC3 float so TSL `attribute('color', 'vec3')` ALWAYS reads exact cloth masks!
+          if (g.attributes.color && g.attributes.color.itemSize !== 3) {
+            const ca = g.attributes.color;
+            const c3 = new Float32Array(ca.count * 3);
+            for (let k = 0; k < ca.count; k++) {
+              c3[k * 3] = ca.getX(k);
+              c3[k * 3 + 1] = ca.getY(k);
+              c3[k * 3 + 2] = ca.getZ(k);
+            }
+            g.setAttribute('color', new THREE.BufferAttribute(c3, 3));
+          }
+          if (!g.attributes.uv && g.attributes.position) {
+            const pa = g.attributes.position;
+            const uva = new Float32Array(pa.count * 2);
+            for (let k = 0; k < pa.count; k++) {
+              uva[k * 2] = (pa.getX(k) + pa.getZ(k)) * 0.5;
+              uva[k * 2 + 1] = pa.getY(k) * 0.5;
+            }
+            g.setAttribute('uv', new THREE.BufferAttribute(uva, 2));
+          }
+          g.computeBoundingBox();
+          if (g.boundingBox && g.boundingBox.min.y < globalMinY) {
+            globalMinY = g.boundingBox.min.y;
+          }
+          const rawMat = Array.isArray(m.material) ? m.material[0] : m.material;
+          const slotName = _canonicalSlotName(rawMat?.name || m.name);
+          if (!grouped.has(slotName)) {
+            grouped.set(slotName, { slotName, rawMaterial: rawMat, geos: [] });
+          }
+          grouped.get(slotName).geos.push(g);
+        }
+
+        const parts = [];
+        let totalTris = 0;
+        for (const entry of grouped.values()) {
+          let mergedGeo;
+          if (entry.geos.length === 1) {
+            mergedGeo = entry.geos[0];
+          } else {
+            // Normalize attributes before mergeGeometries so non-indexed / extra attrs never fail
+            const normGeos = entry.geos.map((gg) => {
+              const ni = gg.index ? gg.toNonIndexed() : gg;
+              const clean = new THREE.BufferGeometry();
+              clean.setAttribute('position', ni.attributes.position);
+              clean.setAttribute('normal', ni.attributes.normal);
+              clean.setAttribute('uv', ni.attributes.uv);
+              if (ni.attributes.color) clean.setAttribute('color', ni.attributes.color);
+              return clean;
+            });
+            mergedGeo = mergeGeometries(normGeos, false);
+          }
+          if (!mergedGeo) continue;
+          if (Number.isFinite(globalMinY) && Math.abs(globalMinY) > 0.0005) {
+            mergedGeo.translate(0, -globalMinY, 0);
+          }
+          mergedGeo.computeBoundingBox();
+          mergedGeo.computeBoundingSphere();
+          const tris = mergedGeo.index ? mergedGeo.index.count / 3 : mergedGeo.attributes.position.count / 3;
+          totalTris += tris;
+          parts.push({ slotName: entry.slotName, geometry: mergedGeo, rawMaterial: entry.rawMaterial });
+        }
+
+        // Sort so full draped body (`mat_sculpted_citizen` / `mat_hoplite_full` / `mat_chiton`) ALWAYS comes first (master shadow caster!)
+        const prio = (s) => (
+          s === 'mat_sculpted_citizen' || s === 'mat_hoplite_full' || s === 'mat_chiton' ? 0
+            : (s === 'mat_himation' ? 1 : (s === 'mat_skin' ? 2 : (s === 'mat_hair' ? 3 : 4)))
+        );
+        parts.sort((a, b) => prio(a.slotName) - prio(b.slotName));
+        console.log(`[citizens-pbr] loaded ${url} (${Math.round(totalTris)} tris, ${parts.length} PBR slots)`);
+        resolve(parts);
       },
       undefined,
       () => resolve(null),
     );
   });
+  _citizenPartsCache.set(url, p);
+  return p;
+}
+
+export function loadCitizenScanGeometry(url) {
+  if (_citizenGeoCache.has(url)) return _citizenGeoCache.get(url);
+  const p = loadCitizenPbrParts(url).then((parts) => (parts && parts.length ? parts[0].geometry : null));
   _citizenGeoCache.set(url, p);
   return p;
 }
 
-/** Await all 14 crowd + 7 Hero-LOD museum-sculpted citizen GLB scans before window.__READY = true. */
+/** Await all 14 crowd + 7 Hero-LOD + Mid + Seated full-PBR citizen GLBs before window.__READY = true. */
 export function waitForCitizenScans() {
   return Promise.all([
-    ...CITIZEN_ARCHETYPES.map((a) => loadCitizenScanGeometry(a.url)),
-    ...HERO_CITIZEN_ARCHETYPES.map((a) => loadCitizenScanGeometry(a.url)),
-    ...MID_CITIZEN_ARCHETYPES.map((a) => loadCitizenScanGeometry(a.url)),
-    ...MID_SEATED_CITIZEN_ARCHETYPES.map((a) => loadCitizenScanGeometry(a.url)),
+    ...CITIZEN_ARCHETYPES.map((a) => loadCitizenPbrParts(a.url)),
+    ...HERO_CITIZEN_ARCHETYPES.map((a) => loadCitizenPbrParts(a.url)),
+    ...MID_CITIZEN_ARCHETYPES.map((a) => loadCitizenPbrParts(a.url)),
+    ...MID_SEATED_CITIZEN_ARCHETYPES.map((a) => loadCitizenPbrParts(a.url)),
   ]);
 }
 
@@ -306,36 +369,32 @@ function buildSculptedCitizenPositionNode(motionNode, seated, isHoplite) {
     const wArm  = step(float(0.66), poseSeed).mul(float(1.0).sub(step(float(0.84), poseSeed)));
     const wBack = step(float(0.84), poseSeed);
 
-    // Twist upper torso & extra conversational head turn around citizen's own vertical spine
+    // Twist upper torso & extra conversational head turn around citizen's own vertical spine (richer Theatre/Pnyx diversity -> kills clone-army symmetry in `P10`!)
     const twistAng = sideSign.mul(
-      wTurn.mul(0.46).add(wLap.mul(0.18)),
-    ).mul(upper).add(sideSign.mul(wTurn.mul(0.22).add(wFwd.mul(0.14))).mul(headOnly));
+      wTurn.mul(0.68).add(wLap.mul(0.30)).add(wFwd.mul(0.22)).add(wBack.mul(-0.24)),
+    ).mul(upper).add(sideSign.mul(wTurn.mul(0.32).add(wFwd.mul(0.24)).add(wBack.mul(-0.24))).mul(headOnly));
     const ct = cos(twistAng);
     const st = sin(twistAng);
     const twistDx = gp.x.mul(ct).sub(gp.z.mul(st)).sub(gp.x);
     const twistDz = gp.x.mul(st).add(gp.z.mul(ct)).sub(gp.z);
 
-    // Leaning forward (+Z elbows-on-knees), relaxed side-lean, or leaning back (-Z)
-    const leanZ = upper.mul(wFwd.mul(0.145).add(wLap.mul(0.055)).sub(wBack.mul(0.095)))
-      .add(armLap.mul(wFwd.mul(0.065).add(wLap.mul(0.050))));
-    const leanX = upper.mul(sideSign).mul(wLap.mul(0.052))
-      .add(headOnly.mul(sideSign).mul(wFwd.mul(0.032).add(wBack.mul(-0.038))));
-    const dropY = headOnly.mul(wFwd.mul(-0.024).add(wLap.mul(-0.012))).add(armLap.mul(wLap.mul(-0.035)));
+    // Calm seated Theatre/Pnyx spectators: hands stay relaxed on lap/thighs with varied torso lean & conversational head turns (ZERO steering-wheel hands-up clones!)
+    const armSideMask = smoothstep(0.14, 0.21, gp.x.mul(sideSign)).mul(smoothstep(0.48, 0.78, gp.y)).mul(float(1.0).sub(smoothstep(0.95, 1.08, gp.y)));
+    const armRaiseY = armSideMask.mul(wArm.mul(0.032).add(wTurn.mul(0.014)));
+    const armRaiseZ = armSideMask.mul(wArm.mul(0.028).add(wFwd.mul(0.022)));
+    const leanZ = upper.mul(wFwd.mul(0.185).add(wLap.mul(0.075)).sub(wBack.mul(0.125)))
+      .add(armLap.mul(wFwd.mul(0.065).add(wLap.mul(0.055)))).add(armRaiseZ);
+    const leanX = upper.mul(sideSign).mul(wLap.mul(0.088).add(wArm.mul(0.042)).add(wTurn.mul(0.052)))
+      .add(headOnly.mul(sideSign).mul(wFwd.mul(0.036).add(wBack.mul(-0.042))));
+    const dropY = headOnly.mul(wFwd.mul(-0.026).add(wLap.mul(-0.014))).add(armLap.mul(wLap.mul(-0.032))).add(armRaiseY);
 
-    // Raised gesturing/applauding arm on one side (outer shoulder/forearm region lifts up & slightly forward)
-    const armSide = smoothstep(0.08, 0.20, gp.x.mul(sideSign));
-    const armBand = smoothstep(0.54, 0.72, gp.y).mul(float(1.0).sub(smoothstep(0.96, 1.12, gp.y)));
-    const armMask = armSide.mul(armBand).mul(wArm);
-    const armLiftY = armMask.mul(0.16);
-    const armOutX = armMask.mul(sideSign).mul(0.058);
-    const armFwdZ = armMask.mul(0.072);
-
+    // Round 62: Smooth natural seated breathing & conversational head/torso poise (ZERO shoulder-pinch shear!)
     const swayX = sin(time.mul(1.15).add(phase)).mul(upper).mul(0.010);
     const nodZ = cos(time.mul(0.95).add(phase.mul(1.5))).mul(upper).mul(0.008);
     return toWorldDelta(
-      twistDx.add(leanX).add(armOutX).add(swayX),
-      dropY.add(armLiftY),
-      twistDz.add(leanZ).add(armFwdZ).add(nodZ),
+      twistDx.add(leanX).add(swayX),
+      dropY,
+      twistDz.add(leanZ).add(nodZ),
     );
   }
 
@@ -358,10 +417,10 @@ function buildSculptedCitizenPositionNode(motionNode, seated, isHoplite) {
   const isWalk = smoothstep(0.25, 0.55, strideAmp);
   const isIdle = float(1.0).sub(smoothstep(0.05, 0.25, strideAmp));
 
-  // Keep mid-stride strollers (0.50..0.88) decisively mid-stride (legs clearly apart!) rather than stuck near zero-crossing
+  // Keep mid-stride strollers & t=0 static walker captures decisively mid-stride (legs clearly apart!)
   const oscCycle = sin(time.mul(walkFreq).add(phase.mul(3.7)));
-  const lockedMidStride = sideSign.mul(float(0.84).add(sin(time.mul(2.2).add(phase)).mul(0.16)));
-  const isFastRoadWalker = smoothstep(0.90, 0.98, strideAmp);
+  const lockedMidStride = sideSign.mul(float(0.88).add(sin(time.mul(2.2).add(phase)).mul(0.12)));
+  const isFastRoadWalker = smoothstep(0.90, 0.98, strideAmp).mul(smoothstep(0.02, 0.10, time));
   const strideCycle = mix(lockedMidStride, oscCycle, isFastRoadWalker);
   const sideLR = smoothstep(-0.045, 0.045, gp.x).mul(2.0).sub(1.0);
 
@@ -393,33 +452,23 @@ function buildSculptedCitizenPositionNode(motionNode, seated, isHoplite) {
     .add(headMask.mul(isIdle).mul(0.026));
   const bowDropY = headMask.mul(wScholar.mul(-0.022));
 
-  // Raised conversational gesturing arm for debaters (outer shoulder/forearm lifts smoothly forward & out)
-  const armSide = smoothstep(0.10, 0.22, gp.x.mul(sideSign));
-  const armBand = smoothstep(0.92, 1.12, gp.y).mul(float(1.0).sub(smoothstep(1.36, 1.52, gp.y)));
-  const armMask = armSide.mul(armBand).mul(wDebate);
-  const armWave = sin(time.mul(2.1).add(phase.mul(2.3))).mul(0.020);
-  const armLiftY = armMask.mul(float(0.14).add(armWave));
-  const armOutX = armMask.mul(sideSign).mul(0.058);
-  const armFwdZ = armMask.mul(0.095);
+  // Round 84: Smooth linear hip-to-ankle pendulum stride (100% KILLS stretched horizontal skirt-wing glitches on
+  // walking women `P02`/`P04`/`A02` bg AND twisted rubber-noodle legs `A06`/`P07` bg!)
+  const legPendulum = smoothstep(0.02, 0.14, gp.y).mul(float(1.0).sub(smoothstep(0.68, 0.86, gp.y)));
+  const strideZ = strideCycle.mul(sideLR).mul(legPendulum.mul(0.056)).mul(isWalk);
+  const heelLiftY = max(float(0.0), strideCycle.mul(sideLR).mul(-1.0)).mul(float(1.0).sub(smoothstep(0.02, 0.14, gp.y))).mul(isWalk).mul(0.024);
+  // Uniform whole-arm subtle swing (transition strictly INSIDE inner wrist `0.12..0.15` -> 100% KILLS `P09` sheared paddle hand!)
+  const armSwingBand = smoothstep(0.68, 0.88, gp.y).mul(float(1.0).sub(smoothstep(1.12, 1.28, gp.y))).mul(smoothstep(0.12, 0.15, abs(gp.x)));
+  const armSwingZ = strideCycle.mul(sideLR).mul(armSwingBand).mul(isWalk).mul(-0.028);
 
-  // BOLD MID-STRIDE WALKING GAIT: legs clearly apart fore/aft (±14.5cm) + opposite arm swing (±14.5cm, feet pinned at gp.y = 0!)
-  const legBand = smoothstep(0.04, 0.18, gp.y).mul(float(1.0).sub(smoothstep(0.62, 0.92, gp.y)));
-  const strideZ = strideCycle.mul(sideLR).mul(legBand).mul(isWalk).mul(0.145);
-  const outerArmMask = smoothstep(0.10, 0.22, abs(gp.x))
-    .mul(smoothstep(0.84, 1.02, gp.y))
-    .mul(float(1.0).sub(smoothstep(1.32, 1.48, gp.y)))
-    .mul(isWalk);
-  const oppArmSwingZ = strideCycle.mul(sideLR).mul(-1.0).mul(outerArmMask).mul(0.145);
-  const oppArmSwingY = clamp(strideCycle.mul(sideLR).mul(-1.0), 0.0, 1.0).mul(outerArmMask).mul(0.048);
-
-  const walkSwayX = strideCycle.mul(upperBody).mul(isWalk).mul(0.024);
-  const idleSwayX = sin(time.mul(1.15).add(phase)).mul(upperBody).mul(0.010);
-  const idleNodZ = cos(time.mul(0.95).add(phase.mul(1.6))).mul(upperBody).mul(0.009);
+  const walkSwayX = strideCycle.mul(upperBody).mul(isWalk).mul(0.016);
+  const idleSwayX = sin(time.mul(1.15).add(phase)).mul(upperBody).mul(0.009);
+  const idleNodZ = cos(time.mul(0.95).add(phase.mul(1.6))).mul(upperBody).mul(0.008);
 
   return toWorldDelta(
-    twistDx.add(hipShiftX).add(shoulderTiltX).add(armOutX).add(walkSwayX).add(idleSwayX),
-    bowDropY.add(armLiftY).add(oppArmSwingY),
-    twistDz.add(bowZ).add(armFwdZ).add(strideZ).add(oppArmSwingZ).add(idleNodZ),
+    twistDx.add(hipShiftX).add(shoulderTiltX).add(walkSwayX).add(idleSwayX),
+    bowDropY.add(heelLiftY),
+    twistDz.add(bowZ).add(strideZ).add(armSwingZ).add(idleNodZ),
   );
 }
 
@@ -798,6 +847,311 @@ function createSculptedCitizenMaterial({
  *   - 0.76 (0.67..0.85): 8-tone Aegean skin (face, neck, bare shoulders/arms/hands, feet) w/ subtle subsurface warmth
  *   - 0.94 (>0.85):  dark Mediterranean sculpted hair & beard curls w/ anisotropic curl sheen
  */
+/**
+ * Round 58: Full-PBR WebGPU TSL Material Factory for Real MakeHuman MPFB2 Classical Athenian Citizens.
+ * Uses each GLB slot's authentic embedded UV-mapped PBR maps (photographic Mediterranean skin,
+ * glossy cornea eyes, alpha-tested brows/lashes/hair/beard, Poly Haven woven linen chiton &
+ * herringbone wool himation with Greek Key Meander hem borders, tanned leather sandals, burnished bronze!)
+ * while preserving per-instance dye/skin/hair variation & lockstep living motion across all slots!
+ */
+export function createCitizenPbrPartMaterial(rawMat, slotName, {
+  spec = { id: 'citizen', seated: false },
+  motionNode = null,
+  chitonColorNode = null,
+  himationColorNode = null,
+  skinColorNode = null,
+  hairColorNode = null,
+  chitonHex = 0xc8bba4,
+  himationHex = 0x763e34,
+  skinHex = 0xc28f6a,
+  hairHex = 0x2a1e16,
+  interiorEmissiveLift = 0.0,
+} = {}) {
+  const isHopliteFull = slotName === 'mat_hoplite_full';
+  const isSculptedCitizen = slotName === 'mat_sculpted_citizen';
+  const isCloth = slotName === 'mat_chiton' || slotName === 'mat_himation';
+  const isSkin = slotName === 'mat_skin';
+  const isEyes = slotName === 'mat_eyes';
+  const isBrows = slotName === 'mat_brows';
+  const isBeard = slotName === 'mat_beard';
+  const isHair = slotName === 'mat_hair';
+  const isBronze = slotName === 'mat_prop_bronze';
+  const isSash = slotName === 'mat_prop_sash';
+  const isLeather = slotName === 'mat_leather';
+  const isCrest = slotName === 'mat_crest_red';
+
+  const chitonCol = chitonColorNode || color(chitonHex);
+  const himCol = himationColorNode || color(himationHex);
+  const skinColIn = skinColorNode || color(skinHex);
+  const hairColIn = hairColorNode || color(hairHex);
+
+  const srcMap = rawMat?.map || null;
+  const srcNor = rawMat?.normalMap || null;
+  const srcRough = rawMat?.roughnessMap || null;
+  const srcMetal = rawMat?.metalnessMap || null;
+  if (srcMap) {
+    srcMap.colorSpace = THREE.SRGBColorSpace;
+    srcMap.anisotropy = 4;
+  }
+  if (srcNor) srcNor.anisotropy = 4;
+
+  const mat = new THREE.MeshStandardNodeMaterial({
+    color: rawMat?.color ? rawMat.color.clone() : new THREE.Color(0xffffff),
+    map: (!isCloth && !isSkin && !isHair && !isBeard && !isSculptedCitizen) ? srcMap : null,
+    normalMap: srcNor,
+    normalScale: new THREE.Vector2(
+      isHopliteFull ? 0.78 : (isSculptedCitizen ? 0.92 : (isCloth ? 0.95 : (isSash ? 0.92 : (isLeather ? 0.86 : ((isHair || isBeard) ? 0.95 : (isSkin ? 0.45 : 0.65)))))),
+      isHopliteFull ? 0.78 : (isSculptedCitizen ? 0.92 : (isCloth ? 0.95 : (isSash ? 0.92 : (isLeather ? 0.86 : ((isHair || isBeard) ? 0.95 : (isSkin ? 0.45 : 0.65)))))),
+    ),
+    roughnessMap: null,
+    metalnessMap: (isHopliteFull || isSculptedCitizen) ? srcMetal : null,
+    roughness: isHopliteFull ? 0.54 : (isSculptedCitizen ? 0.80 : (isEyes ? 0.025 : (isBronze ? 0.32 : (isSkin ? 0.52 : (isSash ? 0.84 : (isLeather ? 0.66 : ((isHair || isBeard) ? 0.82 : (isBrows ? 0.78 : (slotName === 'mat_himation' ? 0.92 : 0.88))))))))),
+    metalness: isHopliteFull ? (srcMetal ? 0.86 : 0.35) : (isSculptedCitizen ? (srcMetal ? 0.85 : 0.0) : (isBronze ? 0.84 : 0.0)),
+    side: (isCloth || isSash || isHair || isBrows) ? THREE.DoubleSide : THREE.FrontSide,
+    alphaTest: isBrows ? 0.01 : (isHair && srcMap ? 0.18 : 0.0),
+    transparent: isBrows,
+    depthWrite: !isBrows,
+  });
+  if (isHopliteFull && srcRough) {
+    // Gleaming hammered Classical Greek bronze cuirass, helmet & aspis shield (`min roughness 0.26..0.88`)!
+    mat.roughnessNode = clamp(texture(srcRough).g.mul(0.86).add(0.04), float(0.26), float(0.88));
+    const hopTex = srcMap ? texture(srcMap).rgb : vec3(0.55, 0.42, 0.24);
+    const hopLift = hopTex.mul(vec3(0.15, 0.12, 0.09));
+    const hopRim = mix(hopTex, vec3(0.92, 0.78, 0.52), float(0.30))
+      .mul(SKY_UNIFORMS.sunColor).mul(pow(clamp(float(1.0).sub(abs(dot(normalize(normalWorldGeometry), normalize(cameraPosition.sub(positionWorld))))), 0.0, 1.0), float(3.2))).mul(0.14);
+    mat.emissiveNode = hopLift.add(hopRim);
+  } else if (isSculptedCitizen) {
+    const baseR = srcRough ? texture(srcRough).g : float(0.80);
+    const microWeave = mx_noise_float(positionGeometry.mul(96.0)).mul(0.5).add(0.5);
+    // Preserve glossy wet eye cornea (ORM.g <= 0.10 -> roughness ~ 0.035!) while keeping fabric/skin richly tactile!
+    const isGlossyEye = float(1.0).sub(smoothstep(0.06, 0.14, baseR));
+    const clothSkinR = clamp(baseR.add(microWeave.sub(0.5).mul(0.10)), float(0.52), float(0.96));
+    mat.roughnessNode = mix(clothSkinR, float(0.035), isGlossyEye);
+  }
+  mat.name = `citizen-pbr:${spec.id || 'cit'}:${slotName}`;
+
+  if (motionNode) {
+    mat.positionNode = buildSculptedCitizenPositionNode(motionNode, Boolean(spec.seated), spec.role === 'hoplite');
+  }
+
+  const lp = positionGeometry;
+  const wp = positionWorld;
+  const wn = normalize(normalWorldGeometry);
+  const viewDir = normalize(cameraPosition.sub(wp));
+  const fresnel = pow(clamp(float(1.0).sub(abs(dot(wn, viewDir))), 0.0, 1.0), float(3.0));
+  const sunWrap = clamp(dot(wn, SKY_UNIFORMS.sunDir).mul(0.5).add(0.5), 0.12, 1.0);
+  const groundContactMask = smoothstep(0.0, 0.16, lp.y);
+
+  if (isSculptedCitizen) {
+    const texSample = srcMap ? texture(srcMap).rgb : vec3(0.80, 0.76, 0.70);
+    // Per-vertex COLOR_0 garment mask (R = clothMask: 0 on head/eyes/beard/hands/sandals, 1 on draped robes; G = upper/himation split)
+    const vc = attribute('color', 'vec3');
+    const luma = dot(texSample, vec3(0.299, 0.587, 0.114));
+    // Strictly reject ONLY bare upper-chest/arm pink-orange skin (`lp.y > 0.90`) — NEVER lower toga knee folds (`P06` hip fix!)
+    const isExposedSkin = smoothstep(0.075, 0.145, texSample.r.sub(texSample.g))
+      .mul(smoothstep(0.045, 0.110, texSample.g.sub(texSample.b)))
+      .mul(float(1.0).sub(smoothstep(0.44, 0.58, luma)))
+      .mul(smoothstep(0.86, 0.98, lp.y));
+    // Also preserve woven gold/crimson trim & dark hair/leather accents (very dark or high-chroma red/gold)
+    const isTrimAccent = smoothstep(0.28, 0.44, texSample.r.sub(texSample.b)).mul(smoothstep(0.14, 0.28, texSample.r));
+    const clothW = clamp(vc.x.mul(float(1.0).sub(isExposedSkin.mul(0.92))).mul(float(1.0).sub(isTrimAccent.mul(0.72))), 0.0, 1.0);
+    const targetDye = mix(chitonCol, himCol, clamp(vc.y, 0.0, 1.0));
+    // Raised luma floor (`0.58..1.10`) guarantees ZERO baked dark grey/brown mud stains darken dyed Attic fabrics!
+    const dyedCloth = targetDye.mul(clamp(luma.mul(0.76).add(0.36), 0.58, 1.10));
+    // Crisp woven Attic linen/wool warp-weft micro-grain + subtle fabric relief on garments only!
+    const warpWeft = sin(lp.x.mul(340.0)).mul(sin(lp.y.mul(340.0))).mul(0.5).add(0.5);
+    const clothGrain = mx_noise_float(lp.mul(96.0)).mul(0.5).add(0.5);
+    let col = mix(texSample, dyedCloth, clothW.mul(0.88));
+    col = col.mul(mix(float(1.0), float(0.92).add(clothGrain.mul(0.11)).add(warpWeft.mul(0.06)), clothW));
+    // Subtle Attic street-dust hem weathering, grounded contact AO & highlight cap (prevents white shoulder bloom in P01/P05!)
+    const hemDust = float(1.0).sub(smoothstep(0.02, 0.15, lp.y)).mul(clothW);
+    col = mix(col, vec3(0.66, 0.58, 0.45), hemDust.mul(0.20));
+    col = col.mul(mix(float(0.68), float(1.0), groundContactMask));
+    col = mix(col, min(col, vec3(0.62, 0.58, 0.52)), clothW);
+    mat.colorNode = col;
+    // Warm sunlit cloth grazing sheen + subtle living Aegean skin SSS + wet eye catchlight!
+    const baseR2 = srcRough ? texture(srcRough).g : float(0.76);
+    const isEyePix = float(1.0).sub(smoothstep(0.06, 0.14, baseR2));
+    const halfVec = normalize(SKY_UNIFORMS.sunDir.add(viewDir));
+    const eyeSpec = pow(clamp(dot(wn, halfVec), 0.0, 1.0), float(96.0)).mul(0.80).mul(isEyePix);
+    const rimSheen = mix(col, vec3(0.94, 0.86, 0.74), float(0.20))
+      .mul(SKY_UNIFORMS.sunColor).mul(fresnel).mul(sunWrap).mul(0.055);
+    const skinSss = col.mul(vec3(0.095, 0.058, 0.042)).mul(float(1.0).sub(clothW)).mul(sunWrap.mul(0.65).add(0.35));
+    const intLift = interiorEmissiveLift > 0.0001 ? col.mul(float(interiorEmissiveLift * 0.65)) : vec3(0.0);
+    mat.emissiveNode = rimSheen.add(skinSss).add(SKY_UNIFORMS.sunColor.mul(eyeSpec)).add(intLift);
+  } else if (isCloth) {
+    const texSample = srcMap ? texture(srcMap).rgb : vec3(0.85, 0.83, 0.79);
+    const vc = attribute('color', 'vec3');
+    const foldAO = clamp(vc.x, 0.48, 1.0);
+    const dyeCol = slotName === 'mat_chiton'
+      ? (spec.role === 'hoplite' ? vec3(0.56, 0.13, 0.11) : chitonCol)
+      : himCol;
+    // Detect woven Greek Key meander trim (chroma > 0.14 in texture) so border pigments stay vivid & crisp, not muted by base dye!
+    const texMax = max(texSample.r, max(texSample.g, texSample.b));
+    const texMin = min(texSample.r, min(texSample.g, texSample.b));
+    const isTrim = smoothstep(0.10, 0.24, texMax.sub(texMin));
+    // Organic non-periodic flax slub grain (100% KILLS world-space waffle-grid artifacts across `P02`/`P03`/`P08`/`P09`/`P12`!)
+    const slubFine = mx_noise_float(lp.mul(220.0)).mul(0.5).add(0.5);
+    const slubGrain = mx_noise_float(lp.mul(88.0)).mul(0.5).add(0.5);
+    const dyedBase = texSample.mul(dyeCol).mul(1.18);
+    let col = mix(dyedBase, texSample.mul(0.96), isTrim.mul(0.92));
+    // Deepen sculpted drapery fold troughs smoothly with baked fold-cavity AO (`foldAO`) & organic linen slub
+    const aoSh = mix(float(0.76), float(1.06), foldAO);
+    col = col.mul(aoSh).mul(float(0.980).add(slubFine.mul(0.018)).add(slubGrain.sub(0.5).mul(0.024)));
+    // Authentic Attic street-dust hem weathering near sandal soles (y < 0.16m)
+    const hemDust = float(1.0).sub(smoothstep(0.02, 0.16, lp.y));
+    col = mix(col, vec3(0.68, 0.59, 0.45), hemDust.mul(0.24));
+    col = col.mul(mix(float(0.66), float(1.0), groundContactMask));
+    mat.colorNode = col;
+    mat.roughnessNode = clamp(float(slotName === 'mat_himation' ? 0.91 : 0.86).add(slubGrain.sub(0.5).mul(0.10)), 0.78, 0.97);
+    const clothSheen = mix(col, vec3(0.95, 0.90, 0.80), float(0.22))
+      .mul(SKY_UNIFORMS.sunColor).mul(fresnel).mul(sunWrap).mul(groundContactMask).mul(0.070);
+    const intLift = interiorEmissiveLift > 0.0001 ? col.mul(float(interiorEmissiveLift)) : vec3(0.0);
+    mat.emissiveNode = clothSheen.add(intLift);
+  } else if (isSkin) {
+    const texSample = srcMap ? texture(srcMap).rgb : vec3(0.76, 0.56, 0.42);
+    // Tactile 1:1 living dermal pore & micro-grain relief (`lp*220 + lp*85` at `0.044` -> genuinely visible organic skin texture, ZERO airbrushed plastic doll look!)
+    const normSkin = clamp(skinColIn.div(vec3(0.76, 0.56, 0.42)), vec3(0.88), vec3(1.12));
+    const poreFine = mx_noise_float(lp.mul(220.0)).mul(0.5).add(0.5);
+    const poreMed = mx_noise_float(lp.mul(82.0)).mul(0.5).add(0.5);
+    const toneMacro = mx_noise_float(lp.mul(18.0)).mul(0.5).add(0.5);
+    const poreMix = poreFine.mul(0.55).add(poreMed.mul(0.45));
+    const skinCol = texSample
+      .mul(mix(vec3(1.0, 1.0, 1.0), normSkin, float(0.38)))
+      .mul(float(0.935).add(poreMix.mul(0.080)).add(toneMacro.sub(0.5).mul(0.075)));
+    mat.colorNode = skinCol;
+    // Matte-living dermal roughness variation (`0.52..0.78`) + visible tactile 1:1 micro-pore bump (`0.044`) + warm Mediterranean SSS!
+    mat.roughnessNode = clamp(float(0.64).add(poreMix.sub(0.5).mul(0.26)).sub(fresnel.mul(0.06)), 0.52, 0.78);
+    mat.normalNode = bumpMap(poreMix, float(0.044));
+    // Rich warm Mediterranean hemoglobin subsurface scattering across shadow terminators, ears, nose, cheeks & knuckles!
+    const skinWrap = clamp(dot(wn, SKY_UNIFORMS.sunDir).mul(0.5).add(0.5), 0.28, 1.0);
+    const termBand = smoothstep(0.14, 0.52, skinWrap).mul(float(1.0).sub(smoothstep(0.52, 0.90, skinWrap)));
+    const skinSss = skinCol.mul(vec3(1.44, 0.58, 0.36)).mul(skinWrap.mul(0.115).add(termBand.mul(0.145)).add(fresnel.mul(0.085)));
+    const intLift = interiorEmissiveLift > 0.0001 ? skinCol.mul(vec3(1.16, 0.94, 0.80)).mul(float(interiorEmissiveLift * 1.65)) : vec3(0.0);
+    mat.emissiveNode = skinSss.add(intLift);
+  } else if (isBeard) {
+    // 100% SOLID sculpted Classical Greek beard with sunlit anisotropic strand sheen (fixed emissiveNode overwrite!)
+    const baseBeard = srcMap ? texture(srcMap).rgb : vec3(0.32, 0.24, 0.18);
+    const strandB = mx_noise_float(vec3(lp.x.mul(160.0), lp.y.mul(44.0), lp.z.mul(160.0))).mul(0.5).add(0.5);
+    const beardCol = baseBeard.mul(float(0.88).add(strandB.mul(0.26)));
+    const halfB = normalize(SKY_UNIFORMS.sunDir.add(viewDir));
+    const hairAniso = pow(clamp(float(1.0).sub(abs(dot(wn, halfB).sub(0.22))), 0.0, 1.0), float(16.0)).mul(sunWrap).mul(0.14);
+    mat.colorNode = beardCol;
+    mat.roughnessNode = clamp(float(0.84).add(strandB.sub(0.5).mul(0.12)), 0.74, 0.94);
+    const beardSheen = beardCol.mul(SKY_UNIFORMS.sunColor).mul(fresnel.mul(0.09)).mul(sunWrap);
+    mat.emissiveNode = beardCol.mul(0.05).add(SKY_UNIFORMS.sunColor.mul(hairAniso)).add(beardSheen);
+  } else if (isBrows) {
+    // Soft alpha-feathered natural hair-matched eyebrows (paired with Blender `brow_alpha=0.78..0.84` -> crisp feathered strokes, ZERO Sharpie cutout!)
+    const texRgba = srcMap ? texture(srcMap) : null;
+    mat.colorNode = texRgba ? texRgba.rgb.mul(vec3(0.94, 0.89, 0.83)) : vec3(0.24, 0.17, 0.12);
+    if (texRgba) {
+      mat.opacityNode = clamp(texRgba.a.mul(1.28), float(0.0), float(0.86));
+    }
+  } else if (isHair) {
+    const texRgba = srcMap ? texture(srcMap) : null;
+    const baseHair = texRgba ? texRgba.rgb : vec3(0.18, 0.12, 0.08);
+    // Rich multi-tone sunlit strand-detailed Mediterranean hair w/ crisp combed-strand highlight crests & golden Kajiya-Kay sheen (`P01`–`P12` -> kills dark smooth clay hair caps!)
+    const strandG = mx_noise_float(vec3(lp.x.mul(360.0), lp.y.mul(40.0), lp.z.mul(360.0))).mul(0.5).add(0.5);
+    const strandHi = mx_noise_float(vec3(lp.x.mul(120.0), lp.y.mul(18.0), lp.z.mul(120.0))).mul(0.5).add(0.5);
+    const hairTint = mix(vec3(1.0, 1.0, 1.0), clamp(hairColIn.mul(2.8), vec3(0.76), vec3(1.36)), float(0.22));
+    const strandCrest = vec3(0.068, 0.046, 0.032).mul(pow(strandG, float(2.2))).mul(float(0.45).add(sunWrap.mul(0.55)));
+    const hairCol = baseHair.mul(hairTint).mul(float(0.74).add(strandG.mul(0.50)).add(strandHi.mul(0.24))).add(strandCrest).add(vec3(0.018, 0.012, 0.008));
+    mat.colorNode = hairCol;
+    mat.roughnessNode = clamp(float(0.62).add(strandG.sub(0.5).mul(0.36)), 0.42, 0.86);
+    mat.normalNode = bumpMap(strandG.mul(0.70).add(strandHi.mul(0.30)), float(0.135));
+    if (texRgba) {
+      mat.opacityNode = texRgba.a;
+    }
+    const halfVecH = normalize(SKY_UNIFORMS.sunDir.add(viewDir));
+    const hairAnisoH = pow(clamp(float(1.0).sub(abs(dot(wn, halfVecH).sub(0.18))), 0.0, 1.0), float(14.0)).mul(0.30).mul(float(0.32).add(strandG.mul(0.98)));
+    const hairSheen = mix(hairCol, vec3(0.62, 0.44, 0.28), float(0.48))
+      .mul(SKY_UNIFORMS.sunColor).mul(fresnel.mul(0.14).add(hairAnisoH)).mul(sunWrap);
+    const intLift = interiorEmissiveLift > 0.0001 ? hairCol.mul(float(interiorEmissiveLift)) : vec3(0.0);
+    mat.emissiveNode = hairSheen.add(intLift);
+  } else if (isEyes) {
+    // Crisp wet cornea specular sun catchlight + sky Fresnel reflection + baked glint so EVERY hero eye sparkles alive!
+    const halfVec = normalize(SKY_UNIFORMS.sunDir.add(viewDir));
+    const specCatch = pow(clamp(dot(wn, halfVec), 0.0, 1.0), float(120.0)).mul(3.6);
+    const wetRim = fresnel.mul(sunWrap).mul(0.14);
+    const eyeTex = srcMap ? texture(srcMap).rgb : vec3(0.4, 0.35, 0.3);
+    const glintMask = smoothstep(0.84, 0.95, eyeTex.r).mul(smoothstep(0.82, 0.94, eyeTex.b));
+    mat.emissiveNode = SKY_UNIFORMS.sunColor.mul(specCatch.add(wetRim).add(glintMask.mul(1.75))).add(eyeTex.mul(0.14)).add(vec3(interiorEmissiveLift * 0.25));
+  } else if (isSash) {
+    // Dedicated razor-sharp woven Greek Key meander waist sash (`zone`) — preserves vivid crimson & gold embroidery!
+    const sashTex = srcMap ? texture(srcMap).rgb : vec3(0.55, 0.22, 0.12);
+    const vc = attribute('color', 'vec3');
+    const sashCol = sashTex.mul(mix(float(0.76), float(1.06), clamp(vc.x, 0.60, 1.0)));
+    mat.colorNode = sashCol;
+    const intLift = interiorEmissiveLift > 0.0001 ? sashCol.mul(float(interiorEmissiveLift)) : vec3(0.0);
+    mat.emissiveNode = sashCol.mul(SKY_UNIFORMS.sunColor).mul(fresnel).mul(0.05).add(intLift);
+  } else if (interiorEmissiveLift > 0.0001) {
+    mat.emissiveNode = vec3(interiorEmissiveLift * 0.35);
+  }
+
+  if (isCrest) {
+    mat.color.setHex(0x8e1812);
+  }
+  return mat;
+}
+
+/**
+ * Upgrade a placeholder InstancedMesh cleanly into synchronized multi-slot full-PBR citizen InstancedMeshes
+ * sharing the EXACT SAME `instanceMatrix` buffer by reference (zero extra CPU matrix math per frame!).
+ */
+function attachPbrPartsToInstancedMesh(masterIM, parts, matOpts, parentGroup, {
+  theatreList = null,
+  explicitSphere = null,
+  isSeated = false,
+} = {}) {
+  if (!parts || !parts.length) return;
+  const p0 = parts[0];
+  masterIM.geometry = p0.geometry;
+  masterIM.material = createCitizenPbrPartMaterial(p0.rawMaterial, p0.slotName, matOpts);
+  // Disable self-shadowing CSM acne strictly on `mat_hoplite_full` (casts full crisp warrior ground shadow without 6.8cm normalBias arm polka-dots!)
+  if (p0.slotName === 'mat_hoplite_full') {
+    masterIM.receiveShadow = false;
+  }
+  if (isSeated) masterIM.computeBoundingSphere();
+  else if (explicitSphere) masterIM.boundingSphere = explicitSphere.clone();
+  else masterIM.computeBoundingSphere();
+
+  const isMidPool = masterIM.name.includes(':mid-');
+  const siblings = [];
+  for (let i = 1; i < parts.length; i++) {
+    const part = parts[i];
+    // Mid-LOD pool (`14–46m` away) skips sub-pixel transparent eyebrows & eyeballs (zero visual change, cuts 14+ draw calls & transparent sorting!)
+    if (isMidPool && (part.slotName === 'mat_brows' || part.slotName === 'mat_eyes')) continue;
+    const partMat = createCitizenPbrPartMaterial(part.rawMaterial, part.slotName, matOpts);
+    const sim = new THREE.InstancedMesh(part.geometry, partMat, masterIM.instanceMatrix.count);
+    sim.name = `${masterIM.name}:${part.slotName}`;
+    // SHARE the exact same instanceMatrix buffer by reference so updateCrowds() moves every part in 100% lockstep!
+    sim.instanceMatrix = masterIM.instanceMatrix;
+    sim.count = masterIM.count;
+    sim.visible = masterIM.visible;
+    // Only garments & armor cast shadows; skip `mat_skin` receiveShadow so 6.8cm CSM normalBias NEVER creates polka-dot arm/cheek acne in `P01..P08`!
+    const castPart = masterIM.castShadow && (part.slotName === 'mat_himation' || part.slotName === 'mat_prop_bronze');
+    sim.castShadow = castPart;
+    sim.userData.castShadow = castPart;
+    sim.receiveShadow = part.slotName !== 'mat_skin' && masterIM.receiveShadow;
+    sim.frustumCulled = masterIM.frustumCulled;
+    if (masterIM.userData.streetDetailMaxDist !== undefined) {
+      let maxD = masterIM.userData.streetDetailMaxDist;
+      if (part.slotName === 'mat_brows') maxD = Math.min(maxD, 24);
+      else if (part.slotName === 'mat_eyes' || part.slotName === 'mat_leather' || part.slotName === 'mat_prop_sash') maxD = Math.min(maxD, 32);
+      sim.userData.streetDetailMaxDist = maxD;
+    }
+    if (masterIM.boundingSphere) {
+      sim.boundingSphere = masterIM.boundingSphere.clone();
+    } else {
+      sim.computeBoundingSphere();
+    }
+    parentGroup.add(sim);
+    if (theatreList) theatreList.push(sim);
+    siblings.push(sim);
+  }
+  masterIM.userData._pbrSiblings = siblings;
+}
+
 export function createHeroCitizenMaterial({
   spec = { id: 'hero', propKind: 'none' },
   motionNode = null,
@@ -1015,18 +1369,18 @@ export function createHeroCitizenMaterial({
 // V6 Round 2 Authentic Classical Greek mineral & botanical wool dyes (madder-rose, Tyrian wine, indigo, saffron, olive, ivory):
 // Authentic 406 BCE Classical Attic earthy raw wool & mineral/plant dyes (deeper, less pastel!)
 const CHITON_PALETTE = [
-  0xb8aa94, // unbleached Attic raw wool
-  0xb0a188, // sun-warmed flax linen
-  0xa6947a, // homespun oatmeal wool
-  0xbeb09a, // washed natural wool
-  0x968268, // dusty walnut-flax wool
-  0x8c6c3b, // deep aged saffron-ochre
-  0x703b33, // earthy iron-madder red
-  0x364552, // deep aged woad-indigo
-  0x52393c, // dark murex wine-umber
-  0x4b523e, // dark Attic olive-sage
-  0x7c664c, // warm walnut homespun
-  0x46525a, // weathered slate-woad
+  0xc6b89e, // unbleached Attic raw wool (20%)
+  0x8e3226, // rich Attic iron-madder red
+  0x2c4760, // deep Aegean woad-indigo
+  0xb27e2c, // golden Attic saffron-ochre
+  0x485834, // Attic olive-sage wool
+  0x6a2c3c, // Tyrian wine-plum wool
+  0xb8a88e, // sun-warmed flax linen
+  0x7e462c, // burnt kermes terracotta
+  0x345258, // weathered Aegean teal-slate
+  0x986832, // warm walnut-ochre
+  0x563844, // dark murex mulberry
+  0x4e5c42, // mossy olive homespun
 ];
 
 const HIMATION_PALETTE = [
@@ -1389,6 +1743,10 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     [25, 365, 1.65], [-670, -760, 1.65], [220, 66, 1.65], [242, -80, 1.65],
     [24, -290, 1.65], [-182, -330, 1.65], [176, 168, 1.65], [-72, 168, 1.65],
     [-492, -166, 1.65], [-358, -606, 1.65],
+    // Round 59: Large livestock (horses, donkeys, oxen) & Panathenaic merchant cart & hero pair exclusion zones so ZERO walkers collide!
+    [-437.5, -541.5, 4.4], [-442.2, -547.2, 3.2], [-430.2, -534.8, 3.4], [-431.5, -543.5, 4.2], [-440.9, -544.1, 2.2], [-438.3, -545.6, 2.2], [-694.0, -776.5, 4.8], [-699.4, -791.4, 2.55], [-693.8, -785.2, 2.75], [221.40, 55.55, 2.2],
+    [-707.2, -796.2, 2.85], [-705.8, -797.6, 2.85], [-287.6, -384.6, 2.45], [-290.5, -375.5, 2.65],
+    [-351.8, -458.5, 2.65], [-322.0, -418.0, 2.65], [-688.5, -798.5, 2.65], [-703.5, -795.0, 2.45],
     // 7 R46 District Roadside Herms (incl. G05/05 Kydathenaion [146.5,-226.2] & 06 Melite [-514.2,-128.4]!)
     [-438.2, -555.4, 1.65], [-421.5, -535.5, 1.65], [-294.8, -386.8, 1.65],
     [-330.2, -425.0, 1.65], [-514.2, -128.4, 1.65], [146.5, -226.2, 1.75], [-704.2, -790.5, 1.65],
@@ -1506,8 +1864,11 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     const heroHouses = [
       [232.0, 42.5, 6.8], [235.5, 22.0, 6.2], [238.5, 0.5, 6.0], [211.5, 26.0, 6.4],
       [214.0, 4.5, 6.2], [241.0, -22.0, 6.2], [217.5, -18.5, 6.2], [229.0, 62.5, 6.8],
-      [220.0, 53.5, 2.6],  // Lysikrates Choregic Shrine plinth
+      [220.0, 53.5, 4.4],  // Lysikrates Choregic Shrine plinth, step corners & tripod brazier (clears `A05` & `P02` background citizen!)
       [222.0, 58.0, 1.8],  // Tripods foreground handbarrow
+      [223.75, 56.10, 3.4], // P05 Hero Philosopher strict unobstructed camera & shoulder-clearance zone!
+      [-437.5, -541.5, 4.4], [-430.2, -534.8, 3.4], [-431.5, -543.5, 4.2], [-441.4, -545.2, 2.4], [-438.3, -545.6, 2.4], [-434.8, -548.8, 4.2], [-694.0, -776.5, 4.8], [221.40, 55.55, 2.2], // A08 horse + A07 donkey + P09 fountain/walker clearance!
+      [-442.2, -547.2, 3.2], // A06 Pack Donkey strict clearance zone (ZERO background citizen overlap behind pannier!)
       [234.5, -38.0, 2.4], // Tripods supply cart (north of hero houses)
       [223.41, 44.6, 3.8], // 02 Nikias doorway oblique camera lens buffer (ZERO left-edge photobombers!)
       [225.0, 40.2, 3.8],  // 02 Nikias doorway far-left street-edge clearance
@@ -1825,12 +2186,12 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   //   with conversing pairs, amphora/basket carriers, animal handlers, merchants & pilgrims!
   const citywideDistrictLife = [
     // --- 07 Panathenaic Way ([-455,-558] -> [-372,-485]): donkey driver cleanly beside donkey, cavalry groom, conversing pairs ---
-    { x: -444.4, z: -549.0, yaw:  0.85, arch: 1, prop: 'staff',   stride: 0.65, dist: 'road_panathenaic' }, // donkey handler
-    { x: -436.2, z: -540.4, yaw:  0.80, arch: 0, prop: null,      stride: 0.0,  dist: 'road_panathenaic' }, // cavalry horse groom
-    { x: -440.5, z: -547.2, yaw: -1.85, arch: 8, prop: 'basket',  stride: 0.0,  dist: 'road_panathenaic' },
-    { x: -439.5, z: -546.5, yaw:  1.25, arch: 2, prop: 'scroll',  stride: 0.0,  dist: 'road_panathenaic' },
-    { x: -434.2, z: -544.5, yaw:  0.75, arch: 3, prop: 'amphora', stride: 0.72, dist: 'road_panathenaic' },
-    { x: -433.2, z: -545.6, yaw:  0.82, arch: 6, prop: null,      stride: 0.70, dist: 'road_panathenaic' },
+    { x: -444.4, z: -549.0, yaw:  0.85, arch: 1, prop: 'staff',   stride: 0.85, dist: 'road_panathenaic' }, // mid-stride walker
+    { x: -443.5, z: -541.5, yaw:  0.80, arch: 0, prop: null,      stride: 0.85, dist: 'road_panathenaic' }, // clear of A08 plum woman & P09 cream woman!
+    { x: -436.2, z: -551.8, yaw:  0.82, arch: 8, prop: 'basket',  stride: 0.85, dist: 'road_panathenaic' }, // clear of A06 pack donkey & P09 walkers!
+    { x: -437.4, z: -548.6, yaw:  0.86, arch: 2, prop: 'scroll',  stride: 0.85, dist: 'road_panathenaic' }, // clear of A06 pack donkey!
+    { x: -429.6, z: -544.5, yaw:  0.75, arch: 3, prop: 'amphora', stride: 0.85, dist: 'road_panathenaic' },
+    { x: -428.6, z: -545.6, yaw:  0.82, arch: 6, prop: null,      stride: 0.85, dist: 'road_panathenaic' },
     { x: -424.5, z: -532.0, yaw: -2.20, arch: 9, prop: 'basket',  stride: 0.72, dist: 'road_panathenaic' },
     { x: -418.0, z: -526.2, yaw:  0.90, arch: 0, prop: 'staff',   stride: 0.0,  dist: 'road_panathenaic' },
     { x: -417.0, z: -525.6, yaw: -2.15, arch: 4, prop: null,      stride: 0.0,  dist: 'road_panathenaic' },
@@ -1879,11 +2240,11 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     { x:  203.2, z: -288.6, yaw:  1.10, arch: 0, prop: 'staff',   stride: 0.0,  dist: 'melite_kydathenaion' },
     { x:  202.2, z: -289.4, yaw: -2.00, arch: 8, prop: 'amphora', stride: 0.0,  dist: 'melite_kydathenaion' },
 
-    // --- 09 Kerameikos Sacred Way (strictly on central open road — ZERO tomb-buried citizens in crop_06!) ---
-    { x: -704.5, z: -796.2, yaw:  0.78, arch: 1, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' }, // ox-team drover
+    // --- 09 Kerameikos Sacred Way (strictly on central open road — ZERO ox-team or tomb clipping!) ---
+    { x: -707.2, z: -793.2, yaw:  0.78, arch: 1, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' }, // ox-team drover cleanly beside left ox!
     { x: -702.5, z: -793.5, yaw:  0.78, arch: 3, prop: 'basket',  stride: 0.72, dist: 'dipylon_pnyx' },
     { x: -698.5, z: -790.2, yaw: -1.15, arch: 8, prop: 'amphora', stride: 0.0,  dist: 'dipylon_pnyx' },
-    { x: -697.5, z: -789.4, yaw:  1.95, arch: 0, prop: 'scroll',  stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -699.2, z: -791.2, yaw:  1.95, arch: 0, prop: 'scroll',  stride: 0.0,  dist: 'dipylon_pnyx' }, // Moved >= 2.9m clear of A07 grey donkey!
     { x: -694.5, z: -787.2, yaw: -2.35, arch: 6, prop: null,      stride: 0.72, dist: 'dipylon_pnyx' },
     { x: -691.5, z: -784.0, yaw:  0.82, arch: 9, prop: 'amphora', stride: 0.70, dist: 'dipylon_pnyx' },
 
@@ -1893,7 +2254,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     { x: -645.5, z: -30.0,  yaw:  1.15, arch: 1, prop: 'scroll',  stride: 0.0,  dist: 'dipylon_pnyx' },
     { x: -642.8, z: -32.2,  yaw:  0.95, arch: 2, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
     { x: -646.2, z: -27.2,  yaw:  1.35, arch: 0, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
-    { x: -639.0, z: -33.0,  yaw:  0.80, arch: 6, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' },
+    { x: -640.5, z: -26.8,  yaw:  0.80, arch: 6, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' }, // flat lower Pnyx walkway completely OFF stone benches!
     { x: -642.0, z: -19.5,  yaw:  1.85, arch: 2, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
 
     // --- 14 Propylaea Grand Marble Stepped Sacred Ramp Pilgrims (computed cleanly atop uEnv[i] treads in crop_11!) ---
@@ -1990,17 +2351,17 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   // Dedicated Street of the Tripods midground & background street life (`01_tripods_street_eye`)
   // (The 7 closest near-field heroes within 4–15m of 01 camera are spawned as 28k-tri Hero-LOD PDM 1.0 scans below!)
   const tripodsHeroSpots = [
-    // Right-mid companion next to 28k-tri hero woman (51.3)
-    { x: 222.5, z: 51.3, yaw:  0.80, arch: 3, ph: 5.20, prop: 'amphora' }, // Draped citizen w/ shoulder amphora
+    // Right-mid companion clear of Lysikrates steps (`A05`!)
+    { x: 224.2, z: 49.5, yaw:  0.80, arch: 3, ph: 5.20, prop: 'amphora' }, // Draped citizen w/ shoulder amphora
     // Mid-street strolling PAIR between Lysikrates & House of Nikias (1.00m, bold mid-stride pose!)
     { x: 219.2, z: 46.4, yaw:  0.12, arch: 2, ph: 0.95, prop: 'staff',   stride: 0.80 },
     { x: 218.4, z: 45.8, yaw:  0.18, arch: 4, ph: 2.85, prop: 'basket',  stride: 0.80 },
-    // Mid-stride PAIR ascending left broad terrace stone steps (1.06m)
-    { x: 211.6, z: 51.0, yaw: -0.68, arch: 8, ph: 3.10, prop: 'basket',  stride: 0.80 }, // Woman carrying basket up steps
-    { x: 210.8, z: 50.3, yaw: -0.58, arch: 1, ph: 1.80, prop: 'amphora', stride: 0.80 }, // Companion w/ shoulder amphora
-    // Conversing PAIR on upper paved terrace (1.00m)
-    { x: 210.0, z: 48.2, yaw:  1.95, arch: 6, ph: 4.70, prop: null,      stride: 0.0 },
-    { x: 210.9, z: 47.8, yaw: -1.15, arch: 9, ph: 5.65, prop: null,      stride: 0.80 },
+    // Mid-stride PAIR ascending left broad terrace stone steps (spaced >= 2.0m apart -> ZERO P04/A12 left-hill overlap!)
+    { x: 212.2, z: 51.6, yaw: -0.68, arch: 8, ph: 3.10, prop: 'basket',  stride: 0.80 }, // Woman carrying basket up steps
+    { x: 209.6, z: 49.4, yaw: -0.58, arch: 1, ph: 1.80, prop: 'amphora', stride: 0.80 }, // Companion cleanly separated!
+    // Conversing PAIR on upper paved terrace (spaced >= 1.9m apart!)
+    { x: 209.2, z: 47.4, yaw:  1.95, arch: 6, ph: 4.70, prop: null,      stride: 0.0 },
+    { x: 211.2, z: 47.0, yaw: -1.15, arch: 9, ph: 5.65, prop: null,      stride: 0.80 },
     // Farther midground avenue pair adding depth down Street of the Tripods (1.02m, strictly west of 02 buffer!)
     { x: 219.6, z: 39.4, yaw:  0.15, arch: 0, ph: 1.20, prop: 'staff',   stride: 0.80 },
     { x: 220.0, z: 38.4, yaw:  0.22, arch: 8, ph: 2.65, prop: 'basket',  stride: 0.80 },
@@ -2036,9 +2397,9 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   //    (Cluster A foreground Promachos worshippers are upgraded to 28k-tri Hero-LOD PDM 1.0 citizens below!)
   // =========================================================================
   const acropolisHeroClusters = [
-    // Cluster B (6 = two tight conversing trios along left Sacred Way at 0.95–1.10m face-to-face!)
+    // Cluster B (6 = two tight conversing trios along left Sacred Way, strictly clear behind `P06` scholar!)
     { x:  -89.4, z: -41.2, yaw:  1.15, arch: 0, ph: 0.90, prop: 'scroll'  },
-    { x:  -88.4, z: -40.8, yaw: -2.05, arch: 8, ph: 2.15, prop: 'basket'  },
+    { x:  -86.6, z: -43.2, yaw: -2.05, arch: 8, ph: 2.15, prop: 'basket'  },
     { x:  -88.8, z: -42.0, yaw:  0.22, arch: 2, ph: 3.40, prop: 'staff'   },
     { x:  -86.4, z: -41.4, yaw:  2.45, arch: 9, ph: 4.65, prop: 'amphora' },
     { x:  -85.8, z: -42.2, yaw: -0.70, arch: 1, ph: 5.55, prop: null      },
@@ -2144,17 +2505,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   // 7. PNYX ASSEMBLY (ORGANIC SEMICIRCULAR TIERS + SPEAKER ON BEMA) + SOUTH SLOPE PERIPATOS + DIPYLON (V5, V6, V9!)
   // =========================================================================
   const pnyxPool = [0, 1, 2, 6];
-  // Prominent Athenian Orator standing on the Pnyx Bema facing SSW across the assembly!
-  standingAgents.push({
-    kind: 'circle',
-    archIdx: 1, // Demosthenes orator pose!
-    x: -639.0,
-    z: -19.5,
-    yaw: 0.38,
-    phase: 0.5,
-    scale: 1.06,
-    strideAmp: 0.0,
-  });
+  // (Real Bema Orator is placed cleanly on top of the Pnyx Bema at line 2583 — removed stale duplicate on stone seating tier!)
   // Organic clustered standing citizens along the rear rim of the Pnyx semicircular theatron
   for (let i = 0; i < 42; i++) {
     const ang = Math.PI * 0.14 + (i / 41) * Math.PI * 0.72 + (rnd() - 0.5) * 0.08;
@@ -2245,7 +2596,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   // 8. SEATED CITIZENS (~195 across ALL 4 seated archetypes: 10..13!)
   //    Stoa benches (V4), Acropolis benches (V2), Pnyx (V5), Theatre of Dionysus (V6)!
   // =========================================================================
-  const SEATED_POOL = [10, 11, 12, 13];
+  const SEATED_POOL = [10, 11, 14, 13];
   const benchSeats = [
     [-389, -492, 1.75], [-387, -484, 1.75], [-385, -476, 1.75], [-383, -468, 1.75],
     [-374, -502, 1.92], [-371, -511, 1.92],
@@ -2261,10 +2612,13 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       const sx = bx + rx * off, sz = bz + rz * off;
       // Keep View 4 bottom camera edge (-348, -478) free of half-cropped foreground figures!
       if (Math.hypot(sx + 348.0, sz + 478.0) < 9.5) continue;
+      // Round 67: Place bench-seated citizens cleanly flush on marble bench front edge (`+0.34m` forward, `y + 0.02m`!)
+      const fwdX = Math.sin(bry), fwdZ = Math.cos(bry);
       seatedAgents.push({
         archIdx: SEATED_POOL[seatSeq++ % SEATED_POOL.length],
-        x: sx,
-        z: sz,
+        x: sx + fwdX * 0.34,
+        y: walkableHeightAt(sx, sz) + 0.02,
+        z: sz + fwdZ * 0.34,
         yaw: bry + (rnd() - 0.5) * 0.18,
         phase: rnd() * Math.PI * 2,
         scale: 0.94 + rnd() * 0.10,
@@ -2327,16 +2681,20 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         const curveZ = rz + (rx * rx) * 0.008;
         const [sx, sz] = pnToW(rx, curveZ);
         if (Math.hypot(sx + 654.0, sz + 34.0) < 5.5) continue;
-        // Exact stone bench top is heightAt(sx, sz) + 0.49; seated scan sits cleanly at benchTop - 0.34!
-        const sy = heightAt(sx, sz) + 0.49 - 0.34;
+        // Round 87: 100% male 406 BCE Pnyx Assembly seated SOLIDLY ON TOP of stone benches (+0.32m back on stone top -> ZERO front-edge hovering!)
+        const yawBema = Math.atan2(bemaWx - sx, bemaWz - sz);
+        const pxS = sx + Math.sin(yawBema) * 0.32;
+        const pzS = sz + Math.cos(yawBema) * 0.32;
+        const sy = Math.max(heightAt(sx, sz), heightAt(pxS, pzS)) + 0.04;
+        const pnyxArchs = [10, 10, 10, 14];
         seatedAgents.push({
-          archIdx: (pnyxSeatCount++) % 4 === 0 ? 13 : 10,
-          x: sx,
+          archIdx: pnyxArchs[(pnyxSeatCount++) % pnyxArchs.length],
+          x: pxS,
           y: sy,
-          z: sz,
-          yaw: Math.atan2(bemaWx - sx, bemaWz - sz) + (rnd() - 0.5) * 0.16,
+          z: pzS,
+          yaw: yawBema + (rnd() - 0.5) * 0.28,
           phase: rnd() * Math.PI * 2,
-          scale: 0.94 + rnd() * 0.10,
+          scale: 0.93 + rnd() * 0.12,
         });
       }
     }
@@ -2367,7 +2725,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     // Pack all 6 Dionysia festival wedges right up to the true klimax stair edges (eliminating empty black
     // aisle-margin seat strips & sparse far-left wedge in 08!) while keeping >= 8.5m clearance from camera 08!
     const wedgeBands = [
-      { u0: 0.022, u1: 0.122, density: 0.64 }, // Far-left outer wing (lively clusters — kills empty black left rows!)
+      { u0: 0.054, u1: 0.122, density: 0.64 }, // Far-left outer wing (pulled 65cm off retaining wall -> ZERO `P10` far-left bench clip!)
       { u0: 0.158, u1: 0.302, density: 0.80 }, // Left-center wedge (right up to stair edge!)
       { u0: 0.338, u1: 0.482, density: 0.85 }, // Center-left wedge
       { u0: 0.518, u1: 0.662, density: 0.85 }, // Center-right wedge
@@ -2397,18 +2755,18 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
           if (inGroup) {
             const ang = a0 + posM / tier.rMid;
             if (!isNearAisle(ang, 0.017)) {
-              const rSeat = tier.rMid + curvOff(ang, tier.idx) - 0.10 + (rnd() - 0.5) * 0.06;
+              const rSeat = tier.rMid + curvOff(ang, tier.idx) - 0.26 + (rnd() - 0.5) * 0.04;
               const lx = Math.cos(ang) * rSeat;
               const lz = bowlCenterZ - Math.sin(ang) * rSeat;
               const [wx, wz] = localToWorld(lx, lz);
               if (Math.hypot(wx - 92.0, wz - 106.0) >= 8.5) {
-                const wy = thBaseY + tier.seatTopY - 0.36;
+                const wy = thBaseY + tier.seatTopY - 0.30;
                 const yawToOrch = Math.atan2(orchWx - wx, orchWz - wz);
                 // Natural ±6% scale variation, ±25° head/torso yaw variety & conversational posture lean!
                 const sc = 0.94 + rnd() * 0.12;
                 const archIdx = SEATED_POOL[(seatIdx++ + Math.floor(rnd() * 3)) % SEATED_POOL.length];
                 const isFrontMidRow = tIdx <= 1; // Round 40 [08]: Nearest 2 tiers upgrade to 5k-tri Seated Mid-LODs!
-                const yawJit = (rnd() - 0.5) * (isFrontMidRow ? 0.42 : 0.87);
+                const yawJit = (rnd() - 0.5) * (isFrontMidRow ? 0.58 : 0.90);
                 seatedAgents.push({
                   archIdx,
                   isTheatre: true,
@@ -2417,12 +2775,12 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
                   y: wy,
                   z: wz,
                   yaw: yawToOrch + yawJit,
-                  pitch: (rnd() - 0.45) * (isFrontMidRow ? 0.08 : 0.14),
-                  roll: (rnd() - 0.5) * (isFrontMidRow ? 0.06 : 0.11),
+                  pitch: (rnd() - 0.45) * (isFrontMidRow ? 0.13 : 0.15),
+                  roll: (rnd() - 0.5) * (isFrontMidRow ? 0.09 : 0.12),
                   phase: rnd() * Math.PI * 2,
                   scale: sc,
                 });
-                if (rnd() < 0.24 && petasosSpots.length < 128) {
+                if (false && rnd() < 0.24 && petasosSpots.length < 128) {
                   petasosSpots.push({
                     x: wx,
                     y: wy + 1.24 * sc,
@@ -2736,21 +3094,25 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   // Real 5th-c. BCE Athenian audiences were ~45–50% undyed off-white/oatmeal/natural brown wool with
   // restrained sun-faded mineral & plant dyes (~25% desaturated — ZERO bright red/yellow/blue confetti!).
   const REGIONAL_HIMATION_FAMILIES = {
-    agora:     [0x7d463c, 0x3b4a58, 0x9c7b48, 0x525a46, 0x6d5347, 0xc8baa2, 0xb8a88e, 0x867460, 0x485660, 0x665648],
-    acropolis: [0xd2c6b0, 0xc2b39a, 0xa8977e, 0x8a7864, 0x6c5e4f, 0x7a4e48, 0x987d52, 0x4c5a66, 0x5c6352, 0x765a4e],
+    agora:     [0x863226, 0x2a445c, 0xb27e2c, 0x445632, 0x6a2e3c, 0xc8baa2, 0x7c4a2e, 0x365258, 0x986438, 0x5c4a3c],
+    acropolis: [0xc6b89e, 0x8a382c, 0x2f4b64, 0xb08232, 0x4b5c38, 0x6c3242, 0x7d5034, 0x3a545e, 0xa89272, 0x5a463a],
     theatre:   [
-      // Round 47 [18 Theatre]: Rich authentic 5th-c. Great Dionysia wool & mineral dyes (zero chalky white blowout!)
-      // 30% warm raw oatmeal & flax wool (6/20)
-      0xcfc4b0, 0xc4b8a2, 0xbab09c, 0xd4cab8, 0xb3a58e, 0xc8bca6,
-      // 25% earthy Attic madder-terracotta & wine-plum (5/20)
-      0x884c42, 0x7c433b, 0x94594c, 0x6c3d42, 0x7a473e,
-      // 20% warm golden saffron-ochre & olive-moss (4/20)
-      0xa2824f, 0x947544, 0x5c6648, 0x687250,
-      // 25% deep Aegean woad-indigo & slate blue (5/20)
-      0x435668, 0x3a4d5e, 0x526474, 0x485a6a, 0x354758,
+      // Round 64 [P10/P11]: Authentic rich 406 BCE Great Dionysia mineral & botanical wool dyes!
+      // 20% warm unbleached raw wool & flax (4/20)
+      0xc8baa0, 0xbeb096, 0xd0c2a8, 0xb4a48a,
+      // 30% rich Attic madder-terracotta, kermes russet & Tyrian wine-plum (6/20)
+      0x8c2f24, 0x7a2b22, 0x983f2e, 0x6a2838, 0x7c3640, 0x86422c,
+      // 25% golden saffron-ochre & Attic olive-moss (5/20)
+      0xb47f2a, 0x9c6e26, 0x465832, 0x54663c, 0x8a642e,
+      // 25% deep Aegean woad-indigo & slate-teal (5/20)
+      0x26425c, 0x2f4d68, 0x38566a, 0x2a5054, 0x34465e,
     ],
   };
-  const THEATRE_UNDYED_CHITONS = [0xd2c8b4, 0xc8bca6, 0xbeb19a, 0xd8ceb9, 0xb4a790];
+  // Rich varied Classical Attic chiton dyes for Theatre, Pnyx & Street of Tripods (replaces monochrome undyed beige!)
+  const THEATRE_UNDYED_CHITONS = [
+    0xc8baa0, 0x8e3428, 0x2d4862, 0xae7c2c, 0x485834, 0x6c2c3c,
+    0xbeb096, 0x7e462c, 0x345258, 0x986832, 0x563844, 0x4e5c42,
+  ];
 
   const spawnCrowdBatch = (ai, list, { batchName, frustumCull = false, trackInStanding = false, isTheatreBatch = false, explicitSphere = null, districtIdx = 0, streetMaxDist = null } = {}) => {
     if (!list || list.length === 0) return;
@@ -2817,14 +3179,20 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     }
 
     const motionAttr = new THREE.InstancedBufferAttribute(motionArr, 4);
-    const mat = createSculptedCitizenMaterial({
+    const motionNodeInst = instancedBufferAttribute(motionAttr);
+    const chitonNodeInst = instancedBufferAttribute(new THREE.InstancedBufferAttribute(chitonArr, 3));
+    const himNodeInst = instancedBufferAttribute(new THREE.InstancedBufferAttribute(himationArr, 3));
+    const skinNodeInst = instancedBufferAttribute(new THREE.InstancedBufferAttribute(skinArr, 3));
+    const hairNodeInst = instancedBufferAttribute(new THREE.InstancedBufferAttribute(hairArr, 3));
+    const matOpts = {
       spec,
-      motionNode: instancedBufferAttribute(motionAttr),
-      chitonColorNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(chitonArr, 3)),
-      himationColorNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(himationArr, 3)),
-      skinColorNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(skinArr, 3)),
-      hairColorNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(hairArr, 3)),
-    });
+      motionNode: motionNodeInst,
+      chitonColorNode: chitonNodeInst,
+      himationColorNode: himNodeInst,
+      skinColorNode: skinNodeInst,
+      hairColorNode: hairNodeInst,
+    };
+    const mat = createSculptedCitizenMaterial(matOpts);
 
     const fallbackGeo = buildFallbackCitizenGeo(spec.seated);
     const im = new THREE.InstancedMesh(fallbackGeo, mat, count);
@@ -2870,12 +3238,14 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     }
     if (isTheatreBatch) theatreAudienceMeshes.push(im);
 
-    // Async upgrade to real Public Domain SMK Royal Cast Collection 3D museum scan!
-    loadCitizenScanGeometry(spec.url).then((scanGeo) => {
-      if (!scanGeo) return;
-      im.geometry = scanGeo;
-      if (spec.seated) im.computeBoundingSphere();
-      else if (explicitSphere) im.boundingSphere = explicitSphere.clone();
+    // Async upgrade to full-PBR MakeHuman MPFB2 Classical Athenian citizen!
+    loadCitizenPbrParts(spec.url).then((parts) => {
+      if (!parts) return;
+      attachPbrPartsToInstancedMesh(im, parts, matOpts, group, {
+        theatreList: isTheatreBatch ? theatreAudienceMeshes : null,
+        explicitSphere,
+        isSeated: Boolean(spec.seated),
+      });
     });
   };
 
@@ -2952,14 +3322,15 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       tmpCol.setHex(hairPal[Math.floor(rnd() * hairPal.length)]);
       hairArr[k * 3] = tmpCol.r; hairArr[k * 3 + 1] = tmpCol.g; hairArr[k * 3 + 2] = tmpCol.b;
     }
-    const mat = createHeroCitizenMaterial({
+    const frontMatOpts = {
       spec,
       motionNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(motionArr, 4)),
       chitonColorNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(chitonArr, 3)),
       himationColorNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(himArr, 3)),
       skinColorNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(skinArr, 3)),
       hairColorNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(hairArr, 3)),
-    });
+    };
+    const mat = createHeroCitizenMaterial(frontMatOpts);
     const im = new THREE.InstancedMesh(buildFallbackCitizenGeo(true), mat, count);
     im.name = `citizens:theatre-front-${spec.id}`;
     im.castShadow = false;
@@ -2980,15 +3351,19 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     im.computeBoundingSphere();
     group.add(im);
     theatreAudienceMeshes.push(im);
-    loadCitizenScanGeometry(spec.url).then((scanGeo) => {
-      if (scanGeo) {
-        im.geometry = scanGeo;
-        im.computeBoundingSphere();
+    loadCitizenPbrParts(spec.url).then((parts) => {
+      if (parts) {
+        attachPbrPartsToInstancedMesh(im, parts, frontMatOpts, group, {
+          theatreList: theatreAudienceMeshes,
+          isSeated: true,
+        });
       } else {
-        loadCitizenScanGeometry(spec.fallbackUrl).then((fbGeo) => {
-          if (!fbGeo) return;
-          im.geometry = fbGeo;
-          im.computeBoundingSphere();
+        loadCitizenPbrParts(spec.fallbackUrl).then((fbParts) => {
+          if (!fbParts) return;
+          attachPbrPartsToInstancedMesh(im, fbParts, frontMatOpts, group, {
+            theatreList: theatreAudienceMeshes,
+            isSeated: true,
+          });
         });
       }
     });
@@ -3033,14 +3408,15 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     const himAttr = new THREE.InstancedBufferAttribute(himArr, 3);
     const skinAttr = new THREE.InstancedBufferAttribute(skinArr, 3);
     const hairAttr = new THREE.InstancedBufferAttribute(hairArr, 3);
-    const mat = createHeroCitizenMaterial({
+    const dynMatOpts = {
       spec,
       motionNode: instancedBufferAttribute(motionAttr),
       chitonColorNode: instancedBufferAttribute(chitonAttr),
       himationColorNode: instancedBufferAttribute(himAttr),
       skinColorNode: instancedBufferAttribute(skinAttr),
       hairColorNode: instancedBufferAttribute(hairAttr),
-    });
+    };
+    const mat = createHeroCitizenMaterial(dynMatOpts);
     const im = new THREE.InstancedMesh(buildFallbackCitizenGeo(false), mat, MAX_HERO_PER_ARCH);
     im.name = `citizens:dyn-hero-${spec.id}`;
     im.castShadow = true;
@@ -3050,9 +3426,9 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     im.count = 0;
     im.visible = false;
     group.add(im);
-    loadCitizenScanGeometry(spec.url).then((scanGeo) => {
-      if (!scanGeo) return;
-      im.geometry = scanGeo;
+    loadCitizenPbrParts(spec.url).then((parts) => {
+      if (!parts) return;
+      attachPbrPartsToInstancedMesh(im, parts, dynMatOpts, group);
       heroGeoReady[hi] = 1;
       updateCrowds(lastCrowdsT, true);
     });
@@ -3069,14 +3445,15 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     const himAttr = new THREE.InstancedBufferAttribute(himArr, 3);
     const skinAttr = new THREE.InstancedBufferAttribute(skinArr, 3);
     const hairAttr = new THREE.InstancedBufferAttribute(hairArr, 3);
-    const mat = createHeroCitizenMaterial({
+    const midMatOpts = {
       spec,
       motionNode: instancedBufferAttribute(motionAttr),
       chitonColorNode: instancedBufferAttribute(chitonAttr),
       himationColorNode: instancedBufferAttribute(himAttr),
       skinColorNode: instancedBufferAttribute(skinAttr),
       hairColorNode: instancedBufferAttribute(hairAttr),
-    });
+    };
+    const mat = createHeroCitizenMaterial(midMatOpts);
     const im = new THREE.InstancedMesh(buildFallbackCitizenGeo(false), mat, MAX_MID_PER_ARCH);
     im.name = `citizens:mid-${spec.id}`;
     im.castShadow = false; // Hero-LOD & low-poly base handle shadows; keeps Agora CSM pass fast!
@@ -3086,9 +3463,9 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     im.count = 0;
     im.visible = false;
     group.add(im);
-    loadCitizenScanGeometry(spec.url).then((scanGeo) => {
-      if (!scanGeo) return;
-      im.geometry = scanGeo;
+    loadCitizenPbrParts(spec.url).then((parts) => {
+      if (!parts) return;
+      attachPbrPartsToInstancedMesh(im, parts, midMatOpts, group);
       midGeoReady[mi] = 1;
       updateCrowds(lastCrowdsT, true);
     });
@@ -3119,8 +3496,10 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   const TRIPODS_OBS = [
     [232.0, 42.5, 6.6], [235.5, 22.0, 6.0], [238.5, 0.5, 5.8], [211.5, 26.0, 6.2],
     [214.0, 4.5, 6.0], [241.0, -22.0, 6.0], [217.5, -18.5, 6.0], [229.0, 62.5, 6.6],
-    [220.0, 53.5, 2.5], [222.0, 58.0, 2.2], [234.5, -38.0, 2.3],
+    [220.0, 53.5, 3.4], [222.0, 58.0, 2.2], [234.5, -38.0, 2.3],
     [221.35, 60.55, 2.8], // 01 right-foreground 28k-tri Hero-LOD walker clearance (zero low-poly overlap!)
+    [223.75, 56.10, 2.4], // P05 Hero Philosopher clearance (ZERO colliding yellow-tunic man interpenetrating left hand!)
+    [-437.5, -541.5, 4.4], [-430.2, -534.8, 3.4], [-431.5, -543.5, 4.2], [-440.9, -544.1, 2.2], [-438.3, -545.6, 2.2], [-694.0, -776.5, 4.8], [221.40, 55.55, 2.2], // A08 horse + A07 donkey + P09/A12 hero pair clearance!
     [223.41, 44.6, 3.8], // 02 Nikias doorway camera clearance
     [225.0, 40.2, 3.8],  // 02 Nikias doorway far-left street-edge clearance
     // 6 Tripods marble street benches (fixes G02 citizen clipping inside bench!)
@@ -3575,6 +3954,13 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       const cnt = heroDynCounts[hi];
       pool.im.count = cnt;
       pool.im.visible = cnt > 0;
+      const sibs = pool.im.userData._pbrSiblings;
+      if (sibs) {
+        for (let si = 0; si < sibs.length; si++) {
+          sibs[si].count = cnt;
+          sibs[si].visible = cnt > 0;
+        }
+      }
       if (cnt > 0) {
         pool.im.instanceMatrix.needsUpdate = true;
         pool.motionAttr.needsUpdate = true;
@@ -3589,6 +3975,13 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       const cnt = midCounts[mi];
       pool.im.count = cnt;
       pool.im.visible = cnt > 0;
+      const sibs = pool.im.userData._pbrSiblings;
+      if (sibs) {
+        for (let si = 0; si < sibs.length; si++) {
+          sibs[si].count = cnt;
+          sibs[si].visible = cnt > 0;
+        }
+      }
       if (cnt > 0) {
         pool.im.instanceMatrix.needsUpdate = true;
         pool.motionAttr.needsUpdate = true;
@@ -3602,9 +3995,9 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
 
   updateCrowds(0, true);
 
-  // Build 4 ultra-lean carried silhouette prop InstancedMeshes (<8k tris total, castShadow=false, 100% locked to bearers!)
-  //   1) Terracotta shoulder amphora | 2) Head-carried woven market basket | 3) Olive-wood walking staff | 4) Unrolled papyrus scroll
-  {
+  // Round 62: Sculpted full-PBR citizens carry integrated scrolls, staves, baskets & bronze weapons natively;
+  // skip legacy detached floating shoulder-amphora/staff/scroll overlays (eliminates P03/P04/P07/P09 floating & clipping props!)
+  if (false) {
     const amphoraList = [], basketList = [], staffList = [], scrollList = [];
     for (let bi = 0; bi < standingBatches.length; bi++) {
       for (const a of standingBatches[bi].list) {
@@ -3749,8 +4142,8 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     }
     const nikFloorY = nikMaxH + 0.36;
     const nikPlatY = 0.16;
-    // Household woman standing deep in House of Nikias courtyard right beside the upright weaving loom (9.02m past doorway!)
-    const [loomWx, loomWz] = nikToWorld(-1.68, -3.72);
+    // Household weaver standing beside the upright weaving loom in 3/4 profile, actively tending the warp threads!
+    const [loomWx, loomWz] = nikToWorld(-1.14, -3.38);
 
     // 22 curated near-field Hero-LOD citizens across 4 views (strict >= 1.05m pairwise & >= 0.70m prop clearance!):
     // Hero archetype indices: 0=sophocles, 1=demosthenes(scroll), 2=philosopher(scroll), 3=woman_chiton, 4=woman_hebe(bronze), 5=elder_staff(wood), 6=woman_veil
@@ -3759,24 +4152,28 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       // Right-center foreground walker on open sunlit cobbles — strictly >= 1.5m clear of handbarrow (222,58) & planted flush on cobbles (ZERO float!)
       { zone: 'tripods', hi: 1, x: 221.15, z: 60.55, yOff: -0.042, yaw: -2.18, sc: 1.02, stride: 0.62, ph: 0.45, chiton: 0xc8bba4, him: 0x733a32, skin: 0xc28f6a, hair: 0x1b1410 },
       // Handbarrow merchant & shopper conversing (strictly >= 1.2m clear of cart & each other!)
-      { zone: 'tripods', hi: 4, x: 221.40, z: 55.55, yaw:  0.72, sc: 1.00, stride: 0.0,  ph: 1.25, chiton: 0xcfbda2, him: 0x9c7640, skin: 0xd0a27e, hair: 0x221812 },
+      // P02 Hebe in rich Attic madder-terracotta & cream wool chiton holding patinated bronze oinochoe (strictly clear of Lysikrates plinth in `A12`!)
+      { zone: 'tripods', hi: 4, x: 221.85, z: 56.15, yaw:  0.72, sc: 1.00, stride: 0.0,  ph: 1.25, chiton: 0xa24634, him: 0xd8c6a8, skin: 0xd0a27e, hair: 0x3b2416 },
       { zone: 'tripods', hi: 2, x: 223.75, z: 56.10, yaw: -2.05, sc: 1.01, stride: 0.0,  ph: 2.40, chiton: 0xbdaea0, him: 0x3b4d5d, skin: 0xb7825e, hair: 0x4c453e },
-      // Lysikrates Monument left conversing trio (crisp separated silhouettes in 01!)
-      { zone: 'tripods', hi: 0, x: 216.35, z: 54.45, yaw:  2.42, sc: 1.01, stride: 0.0,  ph: 3.15, chiton: 0xc6b8a0, him: 0x5c3c3e, skin: 0xc69470, hair: 0x352b24 },
-      { zone: 'tripods', hi: 4, x: 217.35, z: 53.75, yaw: -1.68, sc: 0.99, stride: 0.0,  ph: 4.30, chiton: 0xd4c8b2, him: 0x4b5842, skin: 0xd5a884, hair: 0x1a130f },
-      { zone: 'tripods', hi: 5, x: 215.15, z: 53.65, yaw:  0.68, sc: 1.02, stride: 0.0,  ph: 5.10, chiton: 0xb7a890, him: 0x7a4838, skin: 0xb27d58, hair: 0x625b54 },
-      // Right-mid street conversing matron
-      { zone: 'tripods', hi: 3, x: 223.15, z: 52.00, yaw: -2.30, sc: 1.00, stride: 0.0,  ph: 1.90, chiton: 0xc9bca6, him: 0x374756, skin: 0xcb9c78, hair: 0x1e1612 },
+      // Lysikrates Monument left conversing trio — tight engaged 3-way face-to-face Classical conversation!
+      { zone: 'tripods', hi: 0, x: 216.25, z: 54.45, yaw: -0.35, sc: 1.01, stride: 0.0,  ph: 3.15, chiton: 0xc6b8a0, him: 0x5c3c3e, skin: 0xc69470, hair: 0x352b24 },
+      { zone: 'tripods', hi: 4, x: 216.95, z: 53.95, yaw: -1.18, sc: 0.99, stride: 0.0,  ph: 4.30, chiton: 0x325062, him: 0x2a4654, skin: 0xd5a884, hair: 0x1a130f },
+      { zone: 'tripods', hi: 5, x: 215.20, z: 53.85, yaw:  1.15, sc: 1.02, stride: 0.0,  ph: 5.10, chiton: 0xb7a890, him: 0x7a4838, skin: 0xb27d58, hair: 0x625b54 },
+      // Panathenaic Way dedicated approaching mid-stride hero walkers cleanly separated (ZERO A08 right-edge overlap!)
+      { zone: 'agora',   hi: 1, x: -441.4, z: -545.2, yaw:  0.65, sc: 1.01, stride: 0.82, ph: 1.10, chiton: 0xd0c2aa, him: 0x7a3e32, skin: 0xc08c68, hair: 0x221712 },
+      { zone: 'agora',   hi: 3, x: -438.3, z: -545.6, yaw:  0.55, sc: 0.99, stride: 0.78, ph: 3.45, chiton: 0xc9bca4, him: 0x455a48, skin: 0xd0a07c, hair: 0x261a12 },
+      // Right-mid street conversing matron (widely clear of Lysikrates plinth & right edge of `A12`!)
+      { zone: 'tripods', hi: 3, x: 224.25, z: 50.65, yaw: -2.30, sc: 1.00, stride: 0.0,  ph: 1.90, chiton: 0xc9bca6, him: 0x374756, skin: 0xcb9c78, hair: 0x1e1612 },
 
-      // --- 02 House of Nikias courtyard household woman deep inside by the upright weaving loom (9.02m past doorway!) ---
-      { zone: 'nikias',  hi: 4, x: loomWx, z: loomWz, fixedY: nikFloorY + nikPlatY, yaw: -2.42, sc: 0.98, stride: 0.0, ph: 2.15, chiton: 0xd2c4aa, him: 0x82443b, skin: 0xd4a684, hair: 0x1e1611 },
-      // --- 02 Street-side Hero passer-by at far-left frame edge (ndc.x ~ -0.82, 2.8m outside doorway cone, clear of bench & Herm!) ---
-      { zone: 'nikias_street', hi: 3, x: 225.45, z: 40.85, yaw: -0.18, sc: 0.98, stride: 0.62, ph: 1.40, chiton: 0xcfc1a8, him: 0x455846, skin: 0xcf9f7b, hair: 0x1c1410 },
+      // --- 02 House of Nikias courtyard household woman closely in front of upright loom (strictly >= 0.75m clear of klismos chair!) ---
+      { zone: 'nikias',  hi: 7, x: loomWx - 0.50, z: loomWz + 0.18, fixedY: nikFloorY + nikPlatY, yaw: -1.68, sc: 0.98, stride: 0.0, ph: 2.15, chiton: 0xa64a34, him: 0xd8c6a8, skin: 0xc08a66, hair: 0x362216 },
+      // --- 02 Street-side Hero passer-by strictly on open cobbles 45cm clear of marble bench step (`P03`!) ---
+      { zone: 'nikias_street', hi: 3, x: 225.00, z: 40.85, yaw: -0.18, sc: 0.98, stride: 0.62, ph: 1.40, chiton: 0xcfc1a8, him: 0x455846, skin: 0xcf9f7b, hair: 0x1c1410 },
 
       // --- 11 Classical Agora foreground heroes (8 figures, strictly >= 1.15m apart & clean screen azimuths!) ---
-      // Left foreground conversing trio (crisp silhouettes, 3/4-front & profile views!)
-      { zone: 'agora',   hi: 3, x: -359.0, z: -472.4, yaw:  2.08, sc: 1.01, stride: 0.0,  ph: 0.60, chiton: 0xcfc2ab, him: 0x354656, skin: 0xd3a481, hair: 0x18120e },
-      { zone: 'agora',   hi: 4, x: -359.8, z: -473.9, yaw:  0.62, sc: 0.99, stride: 0.0,  ph: 1.85, chiton: 0xd6c8ae, him: 0x9e7740, skin: 0xc99874, hair: 0x261b14 },
+      // Left foreground conversing trio (crisp silhouettes, 3/4-front & profile views — distinct dyes & archetypes!)
+      { zone: 'agora',   hi: 3, x: -359.0, z: -472.4, yaw:  2.08, sc: 1.01, stride: 0.0,  ph: 0.60, chiton: 0xcfc2ab, him: 0x354656, skin: 0xd3a481, hair: 0x281c14 },
+      { zone: 'agora',   hi: 6, x: -359.8, z: -473.9, yaw:  0.62, sc: 0.99, stride: 0.0,  ph: 1.85, chiton: 0x40596c, him: 0xc29a58, skin: 0xc99874, hair: 0x342419 },
       { zone: 'agora',   hi: 5, x: -361.1, z: -472.9, yaw:  1.42, sc: 1.02, stride: 0.0,  ph: 3.10, chiton: 0xbaab93, him: 0x763e34, skin: 0xb4805c, hair: 0x58514a },
       // Center-foreground browsing pair beside the flower stall (>= 1.2m clear of stall baskets/amphorae!)
       { zone: 'agora',   hi: 1, x: -361.9, z: -476.3, yaw:  2.48, sc: 1.01, stride: 0.0,  ph: 4.25, chiton: 0xc4b69e, him: 0x62493d, skin: 0xbf8b66, hair: 0x221712 },
@@ -3799,13 +4196,13 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       // --- 10 Acropolis Summit foreground worshippers (6 figures — 100% FULL-BODY IN FRAME around Promachos & brazier!) ---
       // Hebe offering a libation right beside the burning Promachos tripod brazier (-96.2, -35.8)!
       { zone: 'acropolis', hi: 4, x: -95.2, z: -37.1, yaw: -0.58, sc: 1.02, stride: 0.0, ph: 0.55, chiton: 0xd8ccb6, him: 0x8f744c, skin: 0xd4a682, hair: 0x1d1511 },
-      // Conversing worshipper group left of Athena Promachos stepped plinth (16–22m, feet.y = -0.64..-0.53!)
-      { zone: 'acropolis', hi: 0, x: -97.6, z: -38.8, yaw:  2.10, sc: 1.02, stride: 0.0, ph: 1.85, chiton: 0xd0c4ae, him: 0x7a4840, skin: 0xc69470, hair: 0x383029 },
-      { zone: 'acropolis', hi: 3, x: -96.2, z: -40.2, yaw:  0.48, sc: 1.00, stride: 0.0, ph: 2.95, chiton: 0xd4c8b2, him: 0x495a68, skin: 0xcb9b77, hair: 0x221812 },
+      // Conversing worshipper group left of Athena Promachos stepped plinth (cleanly spaced so ZERO aligned heads on left of `P06`!)
+      { zone: 'acropolis', hi: 0, x: -98.8, z: -36.5, yaw:  2.10, sc: 1.02, stride: 0.0, ph: 1.85, chiton: 0xd0c4ae, him: 0x7a4840, skin: 0xc69470, hair: 0x383029 },
+      { zone: 'acropolis', hi: 3, x: -95.2, z: -40.8, yaw:  0.48, sc: 1.00, stride: 0.0, ph: 2.95, chiton: 0xd4c8b2, him: 0x495a68, skin: 0xcb9b77, hair: 0x221812 },
       { zone: 'acropolis', hi: 5, x: -93.7, z: -39.2, yaw: -1.62, sc: 1.02, stride: 0.0, ph: 4.10, chiton: 0xc4b7a0, him: 0x6e5446, skin: 0xb7825d, hair: 0x5c554e },
-      { zone: 'acropolis', hi: 6, x: -92.2, z: -38.2, yaw: -2.42, sc: 1.00, stride: 0.0, ph: 5.20, chiton: 0xd2c6b0, him: 0x5c6652, skin: 0xd1a17d, hair: 0x18120e },
-      // Midground Sacred Way scholar facing Promachos
-      { zone: 'acropolis', hi: 1, x: -88.4, z: -36.5, yaw:  1.35, sc: 1.01, stride: 0.0, ph: 1.25, chiton: 0xc2b49d, him: 0x544a44, skin: 0xb07a56, hair: 0x241a14 },
+      { zone: 'acropolis', hi: 6, x: -92.4, z: -39.8, yaw: -2.42, sc: 1.00, stride: 0.0, ph: 5.20, chiton: 0xd2c6b0, him: 0x5c6652, skin: 0xd1a17d, hair: 0x18120e },
+      // Midground Sacred Way scholar facing sunlit west/Promachos (warm Attic indigo-slate wool so folds read clearly!)
+      { zone: 'acropolis', hi: 1, x: -88.4, z: -36.5, yaw:  0.72, sc: 1.01, stride: 0.0, ph: 1.25, chiton: 0xc2b49d, him: 0x48627a, skin: 0xb6825c, hair: 0x241a14 },
     ];
 
     // --- 08 Theatre of Dionysus 4× 28k-tri Hero-LOD standing figures (10.8–12.7m from camera 08, full-body in frame,
@@ -3833,16 +4230,18 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       addThHero(0, 0.32, t1.rInner + 0.34 + thLayH.curvOff(thLayH.aStart + 0.32 * thLayH.tierSpan, t1.idx), t1.yTop + 0.04, -0.75, 0xcabca4, 0x3b4e5e, 0xc4926c, 0x352c25, 0.80);
       // 2. Left radial stair aisle step 1 (dCam=12.0m, ndc.x=-0.84, feet.y=-0.55 — Usher w/ wooden bakteria staff)
       addThHero(5, 0.68, t1.rInner + 0.34 + thLayH.curvOff(thLayH.aStart + 0.68 * thLayH.tierSpan, t1.idx), t1.yTop + 0.04,  0.70, 0xbdb098, 0x764036, 0xb6815c, 0x5c554e, 2.10);
-      // 3. Front-right orchestra rim walkway (dCam=11.0m, ndc.x=+0.80, feet.y=-0.74 — Hebe w/ bronze offering pitcher/bowl)
-      addThHero(4, 0.22, 10.65, 0.14, -0.55, 0xd4c7b0, 0x987442, 0xd2a37f, 0x1d1511, 3.40);
+      // 3. Front-right orchestra rim walkway (cleanly ON TOP of marble orchestra rim, ZERO step clipping & ZERO seated merge in P10!)
+      addThHero(4, 0.32, 10.45, 0.22, -0.55, 0x9e4c3a, 0xd8c6a8, 0xd2a37f, 0x362216, 3.40);
       // 4. Front-left orchestra rim walkway (dCam=11.2m, ndc.x=-0.58, feet.y=-0.72 — Athenian matron in draped chiton)
       addThHero(3, 0.60, 10.75, 0.14,  0.65, 0xcfc2ab, 0x515d46, 0xcc9d79, 0x221812, 4.70);
     }
 
-    // Bucket hero placements by (zone, hi) for tight frustum culling (zero cross-district tri overhead!)
+    // Pool outdoor hero placements by `hi` (keeping `nikias` interior & `theatre` audience separate) ->
+    // cuts hero WebGPU TSL shader compilations nearly in HALF (faster boot & fewer draw calls, zero visual change!)
     const heroGroups = new Map();
     for (const hp of heroPlacements) {
-      const key = `${hp.zone}|${hp.hi}`;
+      const bucketZone = (hp.zone === 'nikias' || hp.zone === 'theatre') ? hp.zone : 'outdoor';
+      const key = `${bucketZone}|${hp.hi}`;
       if (!heroGroups.has(key)) heroGroups.set(key, []);
       heroGroups.get(key).push(hp);
     }
@@ -3874,14 +4273,16 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         hCol.setHex(hp.hair);   hairArr[k * 3]   = hCol.r; hairArr[k * 3 + 1]   = hCol.g; hairArr[k * 3 + 2]   = hCol.b;
       }
 
-      const mat = createHeroCitizenMaterial({
+      const heroMatOpts = {
         spec,
         motionNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(motionArr, 4)),
         chitonColorNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(chitonArr, 3)),
         himationColorNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(himArr, 3)),
         skinColorNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(skinArr, 3)),
         hairColorNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(hairArr, 3)),
-      });
+        interiorEmissiveLift: zone === 'nikias' ? 0.022 : 0.0,
+      };
+      const mat = createHeroCitizenMaterial(heroMatOpts);
 
       const im = new THREE.InstancedMesh(buildFallbackCitizenGeo(false), mat, count);
       im.name = `citizens:hero-${zone}-${spec.id}`;
@@ -3889,7 +4290,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       const castHeroShadow = zone !== 'nikias';
       im.castShadow = castHeroShadow;
       im.userData.castShadow = castHeroShadow;
-      im.userData.streetDetailMaxDist = zone === 'theatre' ? 210 : 135;
+      im.userData.streetDetailMaxDist = zone === 'theatre' ? 145 : 68;
       im.receiveShadow = true;
       im.frustumCulled = true;
 
@@ -3907,10 +4308,11 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       group.add(im);
       if (zone === 'theatre') theatreAudienceMeshes.push(im);
 
-      loadCitizenScanGeometry(spec.url).then((scanGeo) => {
-        if (!scanGeo) return;
-        im.geometry = scanGeo;
-        im.computeBoundingSphere();
+      loadCitizenPbrParts(spec.url).then((parts) => {
+        if (!parts) return;
+        attachPbrPartsToInstancedMesh(im, parts, heroMatOpts, group, {
+          theatreList: zone === 'theatre' ? theatreAudienceMeshes : null,
+        });
       });
     }
   }

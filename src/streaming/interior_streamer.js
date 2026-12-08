@@ -12,7 +12,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as MarbleMats from '../materials/marble.js';
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { heightAt } from '../world/athens_heightfield.js';
-import { createHeroCitizenMaterial, loadCitizenScanGeometry } from '../living/crowds.js';
+import { createCitizenPbrPartMaterial, createHeroCitizenMaterial, loadCitizenPbrParts, loadCitizenScanGeometry } from '../living/crowds.js';
 
 const {
   marbleMaterial,
@@ -308,34 +308,41 @@ function placeInteriorArtisan(parent, {
   hairHex = 0x1e1612,
   interiorEmissiveLift = 0.06,
 }) {
-  let mat = _artisanMatCache.get(id);
-  if (!mat) {
-    mat = createHeroCitizenMaterial({
-      spec: { id: `interior-${id}`, propKind },
-      chitonHex,
-      himationHex,
-      skinHex,
-      hairHex,
-      interiorEmissiveLift,
-    });
-    _artisanMatCache.set(id, mat);
-  }
-  const mount = (geo) => {
-    if (!geo || parent.userData._disposed) return;
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.name = `interior-artisan:${id}`;
-    mesh.position.set(x, y, z);
-    mesh.rotation.y = ry;
-    mesh.scale.setScalar(scale);
-    mesh.castShadow = false;
-    mesh.userData.castShadow = false;
-    mesh.receiveShadow = true;
-    mesh.userData.sharedAsset = true;
-    parent.add(mesh);
+  const mount = (parts) => {
+    if (!parts || !parts.length || parent.userData._disposed) return;
+    const grp = new THREE.Group();
+    grp.name = `interior-artisan:${id}`;
+    grp.position.set(x, y, z);
+    grp.rotation.y = ry;
+    grp.scale.setScalar(scale);
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      const matKey = `${id}:${part.slotName}`;
+      let pMat = _artisanMatCache.get(matKey);
+      if (!pMat) {
+        pMat = createCitizenPbrPartMaterial(part.rawMaterial, part.slotName, {
+          spec: { id: `interior-${id}`, propKind },
+          chitonHex,
+          himationHex,
+          skinHex,
+          hairHex,
+          interiorEmissiveLift,
+        });
+        _artisanMatCache.set(matKey, pMat);
+      }
+      const mesh = new THREE.Mesh(part.geometry, pMat);
+      mesh.name = `interior-artisan:${id}:${part.slotName}`;
+      mesh.castShadow = false;
+      mesh.userData.castShadow = false;
+      mesh.receiveShadow = true;
+      mesh.userData.sharedAsset = true;
+      grp.add(mesh);
+    }
+    parent.add(grp);
   };
-  const p = loadCitizenScanGeometry(url).then((geo) => {
-    mount(geo);
-    return geo;
+  const p = loadCitizenPbrParts(url).then((parts) => {
+    mount(parts);
+    return parts;
   });
   _artisanPromises.set(`${id}:${url}`, p);
 }
