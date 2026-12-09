@@ -9449,6 +9449,11 @@ export class AthensInteriorStreamer {
         const item = this._ensureCached(e, true);
         mountedCount++;
         const isInsideThis = dPlayer < Math.max(e.spec.w, e.spec.d) * 0.56;
+        // Once boot precompile finishes, hide closed-door interior props when outside so 250+ unseen room
+        // meshes don't burn CPU/GPU on the street; stays mounted in scene so opening door (`E` or <5m) is 0.02ms!
+        const isReady = typeof window !== 'undefined' && Boolean(window.__READY);
+        const canSeeInside = !isReady || isInsideThis || e.forceOpen || e.doorOpenT > 0.02 || dDoor < 6.5;
+        if (item.group) item.group.visible = canSeeInside;
         activeLights.push({
           d: dPlayer,
           pos: item.hearthWorld,

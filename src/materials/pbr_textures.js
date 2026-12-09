@@ -137,16 +137,16 @@ function getBaseSet(name) {
   const dir = `${PBR_BASE}/${name}`;
   const diff = loadTexTracked(`${dir}/diff.jpg`, 'diff', true);
   const nor = loadTexTracked(`${dir}/nor_gl.jpg`, 'nor', false);
-  const rough = loadTexTracked(`${dir}/rough.jpg`, 'rough', false);
   const arm = loadTexTracked(`${dir}/arm.jpg`, 'arm', false);
 
+  // Reuse `arm.tex` (G = roughness) instead of downloading 31 redundant 2K/4K `rough.jpg` files (~25% less boot I/O & VRAM!)
   const set = {
     name,
     map: diff.tex,
     normalMap: nor.tex,
-    roughnessMap: rough.tex,
+    roughnessMap: arm.tex,
     armMap: arm.tex,
-    ready: Promise.all([diff.done, nor.done, rough.done, arm.done]).then(() => set),
+    ready: Promise.all([diff.done, nor.done, arm.done]).then(() => set),
   };
   _baseCache.set(name, set);
   return set;

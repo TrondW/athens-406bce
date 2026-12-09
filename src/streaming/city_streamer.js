@@ -23,6 +23,7 @@ export class AthensCityStreamer {
     this.monumentDetailMeshes = [];
     this.nearClutterMeshes = [];
     this.detailMeshes = [];
+    this.acropolisSummitMeshes = [];
     this.citizenBatches = [];
     this.shadowCasters = [];
     this._indexedMeshSet = new WeakSet();
@@ -42,11 +43,65 @@ export class AthensCityStreamer {
       culledEnterableShells: 0,
       lodSwappedCells: 0,
       culledShadowCasters: 0,
+      occludedByTerrain: 0,
       totalPropBatches: 0,
       altitudeAboveGround: 0,
     };
 
+    // Conservative 96x96 terrain-ridge horizon occluder grid (`[-1150, +1150]` -> ~24m cell)
+    // Mathematically culls opposite-side low-rise buildings, trees, props & citizens hidden behind Acropolis/Areopagus/Pnyx hills!
+    this._occN = 96;
+    this._occMin = -1150;
+    this._occSpan = 2300;
+    this._occGrid = new Float32Array(this._occN * this._occN);
+    this._buildTerrainOcclusionGrid();
+
     this._indexSceneBatches();
+  }
+
+  _buildTerrainOcclusionGrid() {
+    const N = this._occN;
+    const step = this._occSpan / N;
+    for (let gz = 0; gz < N; gz++) {
+      const z0 = this._occMin + gz * step;
+      for (let gx = 0; gx < N; gx++) {
+        const x0 = this._occMin + gx * step;
+        // Conservative minimum of 5 samples inside cell so we NEVER over-occlude a ridge gap!
+        const hC = heightAt(x0 + step * 0.5, z0 + step * 0.5);
+        const h1 = heightAt(x0 + step * 0.2, z0 + step * 0.2);
+        const h2 = heightAt(x0 + step * 0.8, z0 + step * 0.2);
+        const h3 = heightAt(x0 + step * 0.2, z0 + step * 0.8);
+        const h4 = heightAt(x0 + step * 0.8, z0 + step * 0.8);
+        this._occGrid[gz * N + gx] = Math.min(hC, h1, h2, h3, h4);
+      }
+    }
+  }
+
+  _sampleOccMinY(wx, wz) {
+    const u = ((wx - this._occMin) / this._occSpan) * this._occN;
+    const v = ((wz - this._occMin) / this._occSpan) * this._occN;
+    const gx = Math.max(0, Math.min(this._occN - 1, Math.floor(u)));
+    const gz = Math.max(0, Math.min(this._occN - 1, Math.floor(v)));
+    return this._occGrid[gz * this._occN + gx];
+  }
+
+  _isTerrainOccluded(camWx, camWy, camWz, tx, topY, tz, dist) {
+    if (dist < 130) return false;
+    const dx = tx - camWx;
+    const dz = tz - camWz;
+    const eyeY = camWy + 1.8;
+    const tgtTopY = topY + 7.0; // Generous +7m skyline safety margin (Acropolis/temples/tall cypresses NEVER pop!)
+    // Sample 5 interior points along the 2D sightline; if solid terrain ridge rises >4m above sightline, target is hidden!
+    for (let s = 1; s <= 5; s++) {
+      const t = s / 6;
+      const sx = camWx + dx * t;
+      const sz = camWz + dz * t;
+      const rayY = eyeY + (tgtTopY - eyeY) * t;
+      if (this._sampleOccMinY(sx, sz) > rayY + 4.0) {
+        return true;
+      }
+    }
+    return false;
   }
 
   _computeWorldBounds(obj, box, center, matTmp, posTmp) {
@@ -183,14 +238,57 @@ export class AthensCityStreamer {
         }
       }
       if (!visManaged && explicitMaxDist !== null) {
+        // Cap nearfast tree tiles at 145m in street mode (farLod canopies take over seamlessly beyond 145m!)
+        const effMaxDist = (isFlora && /-nearfast-t\d/i.test(n)) ? Math.min(explicitMaxDist, 145) : explicitMaxDist;
         this.streetDetailMeshes.push({
           obj,
           cx: bounds.cx,
+          cy: bounds.cy,
           cz: bounds.cz,
           radius: bounds.radius,
-          maxDist: explicitMaxDist,
+          maxDist: effMaxDist,
         });
         visManaged = true;
+      }
+
+      // Catch untagged distant hero flora tiles (`attica-*-hero-t*`) so 300k-tri tree batches don't render from 900m away in street alleys!
+      if (!visManaged && isFlora && obj.isInstancedMesh && bounds.radius < 220 && /-hero-t\d/i.test(n)) {
+        this.streetDetailMeshes.push({
+          obj,
+          cx: bounds.cx,
+          cy: bounds.cy,
+          cz: bounds.cz,
+          radius: bounds.radius,
+          maxDist: 185,
+        });
+        visManaged = true;
+      }
+
+      // Acropolis summit-top paving, balustrades, stairs & banners sit at y >= 136m behind 18m vertical retaining walls:
+      // 100% invisible when walking in lower city streets (camWy < 124m), while cliffs & temples stay visible!
+      if (!visManaged && flags.isAcropolisDetail) {
+        let cur = obj;
+        let isSummitSurface = false;
+        while (cur && cur !== worldRoot) {
+          const cn = cur.name || '';
+          if (
+            cn === 'acropolis-paving-terraces'
+            || cn === 'acropolis-marble-balustrades'
+            || cn === 'parthenon-approach-stairs'
+            || cn === 'acropolis-athenian-owl-banners'
+            || cn === 'acropolis-athenian-owl-banners-legacy'
+            || cn === 'acropolis-lookdev:merged-paving'
+            || cn === 'acropolis-sacred-grotto-caves'
+          ) {
+            isSummitSurface = true;
+            break;
+          }
+          cur = cur.parent;
+        }
+        if (isSummitSurface) {
+          this.acropolisSummitMeshes.push(obj);
+          visManaged = true;
+        }
       }
 
       // Fallback legacy/general spatial culling for untagged batches (never conflicts with Contract A/B!)
@@ -342,25 +440,39 @@ export class AthensCityStreamer {
 
     // Compare purely in ENU world coordinates (100% invariant to floating-origin rebasing!)
     const camWx = worldPos.x;
+    const camWy = worldPos.y;
     const camWz = worldPos.z;
     const isStreet = mode === 'street';
+    const allowHorizonOcc = isStreet && alt < 8.0;
+    let occludedCount = 0;
 
-    // 3a. Shared Contract: explicit `userData.streetDetailMaxDist` (always visible in lookout; distance-culled in street)
+    // 3a. Shared Contract: explicit `userData.streetDetailMaxDist` + conservative horizon occlusion on compact batches
     let culledDetails = 0;
     for (let i = 0; i < this.streetDetailMeshes.length; i++) {
       const item = this.streetDetailMeshes[i];
-      const visible = !isStreet || ((Math.hypot(camWx - item.cx, camWz - item.cz) - item.radius) <= item.maxDist);
+      const dCenter = Math.hypot(camWx - item.cx, camWz - item.cz);
+      const edgeDist = dCenter - item.radius;
+      let visible = !isStreet || (edgeDist <= item.maxDist);
+      if (visible && allowHorizonOcc && item.radius < 110 && edgeDist > 160) {
+        const topY = Math.max(item.cy + item.radius, heightAt(item.cx, item.cz) + 22.0);
+        if (this._isTerrainOccluded(camWx, camWy, camWz, item.cx, topY, item.cz, dCenter)) {
+          visible = false;
+          occludedCount++;
+        }
+      }
       item.obj.visible = visible;
       if (!visible) culledDetails++;
     }
     this.stats.culledStreetDetails = culledDetails;
 
-    // 3b. Shared Contract: Residential 4×4 cell Full ↔ Lod swap at 130m nearest-edge (~384m from cell center)
-    //     in street mode (`Full=true, Lod=false` in lookout)
+    // 3b. Shared Contract: Residential 4×4 cell Full ↔ Lod swap at 145m nearest-edge in street mode
+    //     (strictly matched to SPATIAL_TILE_DETAIL_DIST=145 so shutters/doors/trims NEVER float over swapped LOD walls!)
     let swappedCells = 0;
     for (const cell of this.neighborhoodCells.values()) {
       const canSwap = cell.lod.length > 0;
-      const useFull = !isStreet || !canSwap || ((Math.hypot(camWx - cell.cx, camWz - cell.cz) - cell.radius) <= 130);
+      const dCell = Math.hypot(camWx - cell.cx, camWz - cell.cz);
+      const cellEdgeDist = dCell - cell.radius;
+      const useFull = !isStreet || !canSwap || (cellEdgeDist <= 145);
       for (let i = 0; i < cell.full.length; i++) {
         cell.full[i].visible = useFull;
       }
@@ -370,62 +482,95 @@ export class AthensCityStreamer {
       if (!useFull) swappedCells++;
     }
     this.stats.lodSwappedCells = swappedCells;
+    this.stats.occludedByTerrain = occludedCount;
 
-    // 3b2. Distant enterable exterior shells (>360m away in street mode; 100% visible on Tripods & in lookout mode!)
+    // 3b2. Distant enterable exterior shells (>320m or behind terrain ridges in street mode; 100% visible on Tripods & lookout!)
     let culledShells = 0;
     for (let i = 0; i < this.enterableShells.length; i++) {
       const sh = this.enterableShells[i];
-      const visible = !isStreet || ((Math.hypot(camWx - sh.cx, camWz - sh.cz) - sh.radius) <= 360);
+      const dSh = Math.hypot(camWx - sh.cx, camWz - sh.cz);
+      let visible = !isStreet || ((dSh - sh.radius) <= 320);
+      if (visible && allowHorizonOcc && (dSh - sh.radius) > 150) {
+        if (this._isTerrainOccluded(camWx, camWy, camWz, sh.cx, heightAt(sh.cx, sh.cz) + 12.0, sh.cz, dSh)) {
+          visible = false;
+          occludedCount++;
+        }
+      }
       sh.group.visible = visible;
       if (!visible) culledShells++;
     }
     this.stats.culledEnterableShells = culledShells;
 
-    // 3c. Low-elevation localized monument sub-meshes (>240m in street mode; 100% visible in lookout!)
+    // 3c. Low-elevation localized monument sub-meshes (>210m or behind terrain ridges in street mode; 100% visible in lookout!)
     let culledMon = 0;
     for (let i = 0; i < this.monumentDetailMeshes.length; i++) {
       const item = this.monumentDetailMeshes[i];
-      const visible = !isStreet || ((Math.hypot(camWx - item.cx, camWz - item.cz) - item.radius) <= 240);
+      const dM = Math.hypot(camWx - item.cx, camWz - item.cz);
+      let visible = !isStreet || ((dM - item.radius) <= 210);
+      if (visible && allowHorizonOcc && (dM - item.radius) > 130) {
+        if (this._isTerrainOccluded(camWx, camWy, camWz, item.cx, heightAt(item.cx, item.cz) + 14.0, item.cz, dM)) {
+          visible = false;
+          occludedCount++;
+        }
+      }
       item.obj.visible = visible;
       if (!visible) culledMon++;
     }
     this.stats.culledMonumentDetails = culledMon;
 
     // 3d. Localized livingProps clutter visibility culling (untagged props)
-    const cullDist = isStreet ? 140 : 460;
+    const cullDist = isStreet ? 88 : 460;
     let culled = 0;
     for (let i = 0; i < this.nearClutterMeshes.length; i++) {
       const item = this.nearClutterMeshes[i];
-      const dist = Math.hypot(camWx - item.cx, camWz - item.cz) - item.radius;
-      const visible = dist <= cullDist;
+      const dC = Math.hypot(camWx - item.cx, camWz - item.cz);
+      let visible = (dC - item.radius) <= cullDist;
+      if (visible && allowHorizonOcc && (dC - item.radius) > 80) {
+        if (this._isTerrainOccluded(camWx, camWy, camWz, item.cx, heightAt(item.cx, item.cz) + 8.0, item.cz, dC)) {
+          visible = false;
+          occludedCount++;
+        }
+      }
       item.obj.visible = visible;
       if (!visible) culled++;
     }
     this.stats.culledFarPropBatches = culled;
 
-    // 3e. Localized summit/precinct detail props (>260m away in street mode)
-    const detDist = isStreet ? 260 : 900;
+    // 3e. Localized summit/precinct detail props (>190m away in street mode)
+    //     + summit-top paving/balustrades hidden when walking below Acropolis cliff walls (camWy < 124m)!
+    const detDist = isStreet ? 190 : 900;
     for (let i = 0; i < this.detailMeshes.length; i++) {
       const item = this.detailMeshes[i];
       const dist = Math.hypot(camWx - item.cx, camWz - item.cz) - item.radius;
       item.obj.visible = dist <= detDist;
     }
-
-    // 3f. Untagged off-district citizen batches (>175m away in street mode; 100% visible in lookout mode!)
-    const citVisDist = isStreet ? 175 : 2400;
-    for (let i = 0; i < this.citizenBatches.length; i++) {
-      const item = this.citizenBatches[i];
-      const dist = Math.hypot(camWx - item.cx, camWz - item.cz) - item.radius;
-      item.obj.visible = dist <= citVisDist;
+    const showAcropolisSummit = !isStreet || camWy >= 122.0 || Math.hypot(camWx + 50, camWz + 15) < 125.0;
+    for (let i = 0; i < this.acropolisSummitMeshes.length; i++) {
+      this.acropolisSummitMeshes[i].visible = showAcropolisSummit;
     }
 
-    // 3g. CSM-matched shadow-caster distance gating (eliminates wasted distant shadow-map triangles
-    //     while walking narrow streets with ZERO visible shadow loss; lookout ranges stay full!)
+    // 3f. Untagged off-district citizen batches (>105m or behind terrain ridges in street mode; 100% visible in lookout mode!)
+    const citVisDist = isStreet ? 105 : 2400;
+    for (let i = 0; i < this.citizenBatches.length; i++) {
+      const item = this.citizenBatches[i];
+      const dCit = Math.hypot(camWx - item.cx, camWz - item.cz);
+      let visible = (dCit - item.radius) <= citVisDist;
+      if (visible && allowHorizonOcc && (dCit - item.radius) > 90) {
+        if (this._isTerrainOccluded(camWx, camWy, camWz, item.cx, heightAt(item.cx, item.cz) + 4.0, item.cz, dCit)) {
+          visible = false;
+          occludedCount++;
+        }
+      }
+      item.obj.visible = visible;
+    }
+    this.stats.occludedByTerrain = occludedCount;
+
+    // 3g. CSM-matched shadow-caster distance gating (street-mode cascades reach ~150m cleanly; lookout ranges stay full!)
     const isAerial = worldPos.y > 240;
-    const maxCitShadow = isAerial ? 0 : (isStreet ? 65 : 155);
-    const maxSmallShadow = isAerial ? 0 : (isStreet ? 95 : 230);
-    const maxPropShadow = isAerial ? 0 : (isStreet ? 85 : 220);
-    const maxArchShadow = isStreet ? 280 : 700;
+    const maxCitShadow = isAerial ? 0 : (isStreet ? 48 : 155);
+    const maxSmallShadow = isAerial ? 0 : (isStreet ? 68 : 230);
+    const maxPropShadow = isAerial ? 0 : (isStreet ? 58 : 220);
+    const maxArchShadow = isStreet ? 175 : 700;
 
     let culledShadows = 0;
     let shadowChanged = false;

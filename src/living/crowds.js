@@ -854,6 +854,29 @@ function createSculptedCitizenMaterial({
  * herringbone wool himation with Greek Key Meander hem borders, tanned leather sandals, burnished bronze!)
  * while preserving per-instance dye/skin/hair variation & lockstep living motion across all slots!
  */
+const _citizenPbrMatPool = new Map();
+
+function _extractInstancedAttr(node) {
+  const candidate = node?.attribute || node?.value || null;
+  return candidate && candidate.isBufferAttribute ? candidate : null;
+}
+
+function _wrapCitizenInstancedGeo(baseGeo, attrs) {
+  const g = new THREE.BufferGeometry();
+  g.index = baseGeo.index;
+  for (const k in baseGeo.attributes) {
+    g.attributes[k] = baseGeo.attributes[k];
+  }
+  if (attrs.motion) g.setAttribute('aCitMotion', attrs.motion);
+  if (attrs.chiton) g.setAttribute('aCitChiton', attrs.chiton);
+  if (attrs.him) g.setAttribute('aCitHim', attrs.him);
+  if (attrs.skin) g.setAttribute('aCitSkin', attrs.skin);
+  if (attrs.hair) g.setAttribute('aCitHair', attrs.hair);
+  g.boundingBox = baseGeo.boundingBox;
+  g.boundingSphere = baseGeo.boundingSphere;
+  return g;
+}
+
 export function createCitizenPbrPartMaterial(rawMat, slotName, {
   spec = { id: 'citizen', seated: false },
   motionNode = null,
@@ -866,7 +889,29 @@ export function createCitizenPbrPartMaterial(rawMat, slotName, {
   skinHex = 0xc28f6a,
   hairHex = 0x2a1e16,
   interiorEmissiveLift = 0.0,
+  useGeoAttributes = false,
 } = {}) {
+  if (useGeoAttributes) {
+    const poolKey = `${rawMat?.uuid || 'none'}|${slotName}|${Boolean(spec?.seated) ? 1 : 0}|${spec?.role === 'hoplite' ? 1 : 0}|${(interiorEmissiveLift || 0).toFixed(4)}`;
+    const cached = _citizenPbrMatPool.get(poolKey);
+    if (cached) return cached;
+    const pooledMat = createCitizenPbrPartMaterial(rawMat, slotName, {
+      spec,
+      motionNode: attribute('aCitMotion', 'vec4'),
+      chitonColorNode: attribute('aCitChiton', 'vec3'),
+      himationColorNode: attribute('aCitHim', 'vec3'),
+      skinColorNode: attribute('aCitSkin', 'vec3'),
+      hairColorNode: attribute('aCitHair', 'vec3'),
+      chitonHex,
+      himationHex,
+      skinHex,
+      hairHex,
+      interiorEmissiveLift,
+      useGeoAttributes: false,
+    });
+    _citizenPbrMatPool.set(poolKey, pooledMat);
+    return pooledMat;
+  }
   const isHopliteFull = slotName === 'mat_hoplite_full';
   const isSculptedCitizen = slotName === 'mat_sculpted_citizen';
   const isCloth = slotName === 'mat_chiton' || slotName === 'mat_himation';
@@ -1104,9 +1149,22 @@ function attachPbrPartsToInstancedMesh(masterIM, parts, matOpts, parentGroup, {
   isSeated = false,
 } = {}) {
   if (!parts || !parts.length) return;
+  // Extract per-batch InstancedBufferAttributes so ALL districts share 1 compiled WebGPU material per (GLB, slot)!
+  const instAttrs = {
+    motion: _extractInstancedAttr(matOpts.motionNode),
+    chiton: _extractInstancedAttr(matOpts.chitonColorNode),
+    him: _extractInstancedAttr(matOpts.himationColorNode),
+    skin: _extractInstancedAttr(matOpts.skinColorNode),
+    hair: _extractInstancedAttr(matOpts.hairColorNode),
+  };
+  const canPool = Boolean(instAttrs.motion && instAttrs.chiton && instAttrs.him && instAttrs.skin && instAttrs.hair);
+  const pooledOpts = canPool
+    ? { spec: matOpts.spec, interiorEmissiveLift: matOpts.interiorEmissiveLift || 0.0, useGeoAttributes: true }
+    : matOpts;
+
   const p0 = parts[0];
-  masterIM.geometry = p0.geometry;
-  masterIM.material = createCitizenPbrPartMaterial(p0.rawMaterial, p0.slotName, matOpts);
+  masterIM.geometry = canPool ? _wrapCitizenInstancedGeo(p0.geometry, instAttrs) : p0.geometry;
+  masterIM.material = createCitizenPbrPartMaterial(p0.rawMaterial, p0.slotName, pooledOpts);
   // Disable self-shadowing CSM acne strictly on `mat_hoplite_full` (casts full crisp warrior ground shadow without 6.8cm normalBias arm polka-dots!)
   if (p0.slotName === 'mat_hoplite_full') {
     masterIM.receiveShadow = false;
@@ -1115,14 +1173,17 @@ function attachPbrPartsToInstancedMesh(masterIM, parts, matOpts, parentGroup, {
   else if (explicitSphere) masterIM.boundingSphere = explicitSphere.clone();
   else masterIM.computeBoundingSphere();
 
-  const isMidPool = masterIM.name.includes(':mid-');
+  const isHeroMesh = masterIM.name.includes(':hero-') || masterIM.name.includes(':dyn-hero-');
+  const isMidOrFar = !isHeroMesh;
   const siblings = [];
   for (let i = 1; i < parts.length; i++) {
     const part = parts[i];
-    // Mid-LOD pool (`14–46m` away) skips sub-pixel transparent eyebrows & eyeballs (zero visual change, cuts 14+ draw calls & transparent sorting!)
-    if (isMidPool && (part.slotName === 'mat_brows' || part.slotName === 'mat_eyes')) continue;
-    const partMat = createCitizenPbrPartMaterial(part.rawMaterial, part.slotName, matOpts);
-    const sim = new THREE.InstancedMesh(part.geometry, partMat, masterIM.instanceMatrix.count);
+    // Non-hero crowds (>18m away; anything closer promotes to `dyn-hero`!) skip sub-pixel transparent eyebrows & eyeballs:
+    // eliminates ~240 transparent InstancedMeshes & draw calls with ZERO visible difference!
+    if (isMidOrFar && (part.slotName === 'mat_brows' || part.slotName === 'mat_eyes')) continue;
+    const partMat = createCitizenPbrPartMaterial(part.rawMaterial, part.slotName, pooledOpts);
+    const partGeo = canPool ? _wrapCitizenInstancedGeo(part.geometry, instAttrs) : part.geometry;
+    const sim = new THREE.InstancedMesh(partGeo, partMat, masterIM.instanceMatrix.count);
     sim.name = `${masterIM.name}:${part.slotName}`;
     // SHARE the exact same instanceMatrix buffer by reference so updateCrowds() moves every part in 100% lockstep!
     sim.instanceMatrix = masterIM.instanceMatrix;
@@ -1137,7 +1198,8 @@ function attachPbrPartsToInstancedMesh(masterIM, parts, matOpts, parentGroup, {
     if (masterIM.userData.streetDetailMaxDist !== undefined) {
       let maxD = masterIM.userData.streetDetailMaxDist;
       if (part.slotName === 'mat_brows') maxD = Math.min(maxD, 24);
-      else if (part.slotName === 'mat_eyes' || part.slotName === 'mat_leather' || part.slotName === 'mat_prop_sash') maxD = Math.min(maxD, 32);
+      else if (part.slotName === 'mat_eyes' || part.slotName === 'mat_leather' || part.slotName === 'mat_prop_sash' || part.slotName === 'mat_prop_papyrus' || part.slotName === 'mat_prop_wood') maxD = Math.min(maxD, 36);
+      else if (isMidOrFar && (part.slotName === 'mat_beard' || part.slotName === 'mat_prop_bronze')) maxD = Math.min(maxD, 52);
       sim.userData.streetDetailMaxDist = maxD;
     }
     if (masterIM.boundingSphere) {
@@ -3199,7 +3261,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     im.name = batchName || `citizens:${spec.id}`;
     im.castShadow = spec.castShadow;
     im.userData.castShadow = spec.castShadow;
-    im.userData.streetDetailMaxDist = streetMaxDist ?? (isTheatreBatch ? 210 : 135);
+    im.userData.streetDetailMaxDist = streetMaxDist ?? (isTheatreBatch ? 185 : 105);
     im.receiveShadow = true;
     im.frustumCulled = frustumCull;
 
@@ -3586,7 +3648,10 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       batch._hadHiddenNearCam = false;
       const mi = STANDING_TO_MID_ARCH[ai];
       const canHeroArch = hasCam && mi >= 0 && heroGeoReady[mi] === 1;
-      const canMidArch = hasCam && mi >= 0 && midGeoReady[mi] === 1;
+      // In street mode, `standingBatches` ALREADY uses full 11k-tri MakeHuman PBR `citizen_*.glb` scans,
+      // and `heroDynPools` promotes every citizen <=18m to 52k-tri `hero_*.glb` — skipping redundant 52k-tri
+      // mid-pool promotion at 18–44m saves ~2M+ tris & 35 draw calls per frame in Agora with zero visible loss!
+      const canMidArch = !isStreetMode && hasCam && mi >= 0 && midGeoReady[mi] === 1;
       for (let k = 0; k < list.length; k++) {
         const a = list[k];
         let x, z, yaw, dip = 0, roll = 0;

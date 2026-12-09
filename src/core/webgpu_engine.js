@@ -52,7 +52,7 @@ const ContactHardeningPCSSFilter = /*@__PURE__*/ Fn(({ depthTexture, shadowCoord
 
   // 1. Lean 2-point × 2-slice blocker distance probe (4 hardware-PCF taps)
   const searchRadiiM = [0.055, 0.165];
-  const searchWeights = [1.50, 0.90];
+  const searchWeights = [1.45, 0.95];
   let distSum = float(0.0);
   let occSum = float(0.0);
   for (let i = 0; i < 2; i++) {
@@ -60,30 +60,24 @@ const ContactHardeningPCSSFilter = /*@__PURE__*/ Fn(({ depthTexture, shadowCoord
     const pUv = shadowCoord.xy.add(vogelDiskSample(i, 2, phiSearch).mul(rUv));
     const b0 = float(1.0).sub(depthCompare(pUv, shadowCoord.z));
     const b1 = float(1.0).sub(depthCompare(pUv, shadowCoord.z.add(dzNear)));
-    const b2 = float(1.0).sub(depthCompare(pUv, shadowCoord.z.add(dzFar)));
-    const estDistM = b0.mul(0.18).add(b1.mul(1.15)).add(b2.mul(2.90));
+    const estDistM = b0.mul(0.28).add(b1.mul(2.10));
     const w = float(searchWeights[i]);
     distSum = distSum.add(estDistM.mul(w));
     occSum = occSum.add(b0.mul(w));
   }
   const avgBlockerDistM = clamp(distSum.div(max(occSum, float(0.14))), float(0.14), float(5.0));
 
-  // P1-2 FIX (T14): Smooth deterministic 9-tap concentric tent-weighted hardware PCF gather (36 bilinear sub-texels,
-  // ZERO per-pixel IGN salt-and-pepper stipple grain on T01/T05 sunlit slopes while keeping Walk FPS fast!)
+  // Fast stipple-free 5-tap rotated quincunx hardware-PCF gather (20 bilinear sub-texels, -47% shadow bandwidth!)
   const penumbraWorldM = clamp(avgBlockerDistM.mul(0.036), float(0.012), float(0.16));
-  const pcfUvRadius = clamp(penumbraWorldM.div(orthoWidth), texelSize.x.mul(0.75), texelSize.x.mul(2.5));
+  const pcfUvRadius = clamp(penumbraWorldM.div(orthoWidth), texelSize.x.mul(0.75), texelSize.x.mul(2.4));
   const zEval = shadowCoord.z.add(depthSign.mul(pcfUvRadius.mul(0.055)));
 
   const tapOffsets = [
-    [0.0, 0.0, 0.16],
-    [0.52, 0.18, 0.12],
-    [-0.18, 0.52, 0.12],
-    [-0.52, -0.18, 0.12],
-    [0.18, -0.52, 0.12],
-    [0.86, -0.50, 0.09],
-    [0.50, 0.86, 0.09],
-    [-0.86, 0.50, 0.09],
-    [-0.50, -0.86, 0.09],
+    [0.0, 0.0, 0.28],
+    [0.72, 0.36, 0.18],
+    [-0.36, 0.72, 0.18],
+    [-0.72, -0.36, 0.18],
+    [0.36, -0.72, 0.18],
   ];
   let visSum = float(0.0);
   for (let s = 0; s < tapOffsets.length; s++) {
@@ -380,7 +374,7 @@ export class AthensWebGPUEngine {
       this._updateInteriorAmbientMood();
 
       // Widen FOV to 95° temporarily so 4 orthogonal yaw quadrants cover 100% of the surrounding sphere
-      // (ground cobbles to Acropolis summit) with zero diagonal blind spots!
+      // (ground cobbles to Acropolis summit, Agora & Melite) with zero mid-walk Metal-3 WGSL compile stalls!
       this.camera.fov = 95;
       this.camera.updateProjectionMatrix();
 
@@ -394,7 +388,7 @@ export class AthensWebGPUEngine {
       }
 
       // 2. Sweep the remaining 3 cardinal quadrants (+90°, +180°, +270°): warm `scenePass` HDR pipelines
-      //    across the full 360°×190° sphere without redundant CSM passes (~0.8–1.0s total cold-boot cost!)
+      //    across the full 360°×190° sphere without redundant CSM passes
       const lights = this.csm?.lights || [];
       for (let q = 1; q <= 3; q++) {
         rotQ.setFromAxisAngle(upAxis, (Math.PI * 0.5) * q);

@@ -8420,8 +8420,8 @@ function mergeStaticMonumentMeshes(root) {
     }
   }
 
-  // Classify monuments into 3 macro-zones (`acropolis`, `agora`, `outer`) + isolated `hephaisteion` & `odeion`
-  // so shared materials collapse maximally while preserving PROTECTED_NAME_RE skyline visibility & off-district civic culling!
+  // Classify monuments into localized spatial districts so `1.8M`-tri outer monuments frustum- and street-cull
+  // cleanly across opposite sides of Athens while keeping Acropolis skyline & lookout views 100% intact!
   const classifyDistrict = (g) => {
     const n = (g.name || '').toLowerCase();
     if (n.includes('hephaisteion')) {
@@ -8439,19 +8439,28 @@ function mergeStaticMonumentMeshes(root) {
       return { id: 'acropolis', groupName: 'monuments-zone:acropolis-parthenon-erechtheion-propylaea-nike', anchor: new THREE.Vector3(-40, 148, -20), streetMaxDist: null };
     }
     if (
-      n.includes('rotunda') || n.includes('goldentholos') || n.includes('pnyx') ||
-      n.includes('olympieion') || n.includes('aqueduct') || n.includes('theatre')
-    ) {
-      return { id: 'outer', groupName: 'monuments-zone:outer-theatre-olympieion-pnyx-rotunda-aqueduct', anchor: new THREE.Vector3(60, 76, 110), streetMaxDist: null };
-    }
-    if (
       n.includes('stoa') || n.includes('bouleuterion') || n.includes('agoratholos') ||
       n.includes('twelve') || n.includes('aiakeion') || n.includes('fountain') ||
       n.includes('mint') || n.includes('prison') || n.includes('simon') || n.includes('agora')
     ) {
       return { id: 'agora', groupName: 'monuments-zone:agora-stoa-civic', anchor: new THREE.Vector3(-345, 58, -420), streetMaxDist: 340 };
     }
-    return { id: 'outer', groupName: 'monuments-zone:outer-theatre-olympieion-pnyx-rotunda-aqueduct', anchor: new THREE.Vector3(60, 76, 110), streetMaxDist: null };
+    if (n.includes('theatre') || n.includes('asclep') || n.includes('dionysus')) {
+      return { id: 'theatre_south', groupName: 'monuments-zone:theatre-south-slope', anchor: new THREE.Vector3(85, 96, 115), streetMaxDist: 360 };
+    }
+    if (n.includes('olympieion') || n.includes('ilissos')) {
+      return { id: 'olympieion_ilissos', groupName: 'monuments-zone:olympieion-ilissos', anchor: new THREE.Vector3(520, 74, 290), streetMaxDist: 440 };
+    }
+    if (n.includes('pnyx') || n.includes('philopappos') || n.includes('museion')) {
+      return { id: 'pnyx_west', groupName: 'monuments-zone:pnyx-west-ridge', anchor: new THREE.Vector3(-640, 102, -30), streetMaxDist: 400 };
+    }
+    if (n.includes('kerameikos') || n.includes('dipylon') || n.includes('pompeion') || n.includes('academy')) {
+      return { id: 'kerameikos_outer', groupName: 'monuments-zone:kerameikos-outer', anchor: new THREE.Vector3(-720, 50, -790), streetMaxDist: 420 };
+    }
+    if (n.includes('rotunda') || n.includes('goldentholos') || n.includes('aqueduct')) {
+      return { id: 'rotundas_aqueducts', groupName: 'monuments-zone:rotundas-aqueducts', anchor: new THREE.Vector3(60, 76, 110), streetMaxDist: 560 };
+    }
+    return { id: 'outer_misc', groupName: 'monuments-zone:outer-misc', anchor: new THREE.Vector3(60, 76, 110), streetMaxDist: 420 };
   };
 
   const districtMap = new Map();

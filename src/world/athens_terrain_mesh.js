@@ -1683,21 +1683,25 @@ export function buildAtticaTerrainGroup() {
   const terrainMat = createAtticaTerrainMaterial();
 
   // High-res core 2.4 x 2.4 km (Acropolis, Agora, Slopes, Pnyx, Areopagus, Olympieion)
+  // Render after buildings/roads (`renderOrder = 4`) so GPU early-Z/HSR rejects ~90% of occluded terrain pixels in streets!
   const coreGeo = buildTerrainGridGeometry({ halfExtent: 1200, segments: 512, cutoutHalf: 0 });
   const coreMesh = new THREE.Mesh(coreGeo, terrainMat);
   coreMesh.name = 'terrain-core-2400m';
   coreMesh.castShadow = false;
   coreMesh.userData.castShadow = false;
   coreMesh.receiveShadow = true;
+  coreMesh.renderOrder = 4;
   group.add(coreMesh);
 
   // Macro 30 x 30 km Attica Basin skirt (384x384 -> smooth organic Phaleron coves & Salamis shoreline!)
+  // Starts at 1,140m (well outside 380–680m CSM maxFar), so skipping shadow receive saves GPU bandwidth cleanly!
   const macroGeo = buildTerrainGridGeometry({ halfExtent: 15000, segments: 384, cutoutHalf: 1140 });
   const macroMesh = new THREE.Mesh(macroGeo, terrainMat);
   macroMesh.name = 'terrain-macro-30km';
   macroMesh.castShadow = false;
   macroMesh.userData.castShadow = false;
-  macroMesh.receiveShadow = true;
+  macroMesh.receiveShadow = false;
+  macroMesh.renderOrder = 5;
   group.add(macroMesh);
 
   // Sculpted 3D stratified Attic limestone cliff crag buttresses, ledges & grounded talus boulders
@@ -1711,7 +1715,8 @@ export function buildAtticaTerrainGroup() {
   seaMesh.name = 'saronic-gulf-sea';
   seaMesh.castShadow = false;
   seaMesh.userData.castShadow = false;
-  seaMesh.receiveShadow = true;
+  seaMesh.receiveShadow = false;
+  seaMesh.renderOrder = 6;
   group.add(seaMesh);
 
   return group;

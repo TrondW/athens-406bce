@@ -142,15 +142,15 @@ export function createAthensPostProcessing(renderer, scene, camera) {
     aoPass.samples.value = 4;
     const aoRawTex = aoPass.getTextureNode();
 
-    // 2b. Second Large-Radius Architectural GTAO (`4.8m` world radius, lean 0.25x res + 4 samples!)
+    // 2b. Second Large-Radius Architectural GTAO (`4.8m` world radius, lean 0.22x res + 3 samples!)
     // Carves a deep, dark architectural shadow band across `20` Stoa colonnade floor, deep roof overhangs,
     // eave undersides & `15` Caryatid porch while disabled inside closed interiors!
     const aoLargePass = ao(sceneDepthTex, null, camera);
-    aoLargePass.resolutionScale = 0.25;
+    aoLargePass.resolutionScale = 0.22;
     aoLargePass.radius.value = 4.80;
     aoLargePass.thickness.value = 3.80;
     aoLargePass.scale.value = 2.25;
-    aoLargePass.samples.value = 4;
+    aoLargePass.samples.value = 3;
     const aoLargeRawTex = aoLargePass.getTextureNode();
 
     // 3. Gentle Photographic Sunlit-Marble Highlight Bloom (geometry-masked so ZERO sky halo bleeds onto
@@ -198,7 +198,7 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const rDist0 = d0.div(max(dot(rDir0, POST_UNIFORMS.camForward), float(0.15)));
       const pW0 = POST_UNIFORMS.camPos.add(rDir0.mul(rDist0));
 
-      // Jittered 6-tap downward fan (3 inner + 3 outer, zero fixed-offset stencil copies!)
+      // Jittered 4-tap downward fan (2 inner + 2 outer — fast 0.20x GPU gather, zero stencil copies!)
       const jA = interleavedGradientNoise(screenCoordinate);
       const jB = interleavedGradientNoise(screenCoordinate.add(vec2(17.3, 31.7)));
       const span = clamp(float(1.55).div(max(d0, float(2.8))), float(0.028), float(0.095));
@@ -206,12 +206,10 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const midTol = max(float(0.75), d0.mul(0.11));
 
       const offsets = [
-        [-0.76, 0.76],
-        [0.00, 0.94],
-        [0.76, 0.76],
-        [-1.25, 1.62],
-        [0.00, 1.86],
-        [1.25, 1.62],
+        [-0.72, 0.80],
+        [0.72, 0.80],
+        [-1.18, 1.68],
+        [1.18, 1.68],
       ];
       let colSum = vec3(0.0);
       let wSum = float(0.0);
@@ -264,62 +262,37 @@ export function createAthensPostProcessing(renderer, scene, camera) {
 
     const ssgiRawTex = convertToTexture(ssgiRawNode, null, null, {
       type: THREE.HalfFloatType,
-      resolutionScale: 0.25,
+      resolutionScale: 0.20,
     });
-    // Stage 3: Separable 2-pass 5-tap depth-aware bilateral blur at 0.25x res (ZERO RTTNode mutation,
-    // silky smooth bounce across coplanar surfaces, strict depth-edge preservation across Caryatids & columns!)
-    const makeQuarterDepthBilateralPass = (srcTex, axisX, axisY) => Fn(() => {
+    // Stage 3: Single-pass 5-tap 2D cross depth-aware bilateral blur at 0.20x res (saves 1 full RT pass + 4x fewer samples!)
+    const makeCrossDepthBilateralRGB = (srcTex, resScale) => Fn(() => {
       const u0 = uv();
       const d0 = perspectiveDepthToViewZ(sceneDepthTex.sample(u0).r, cameraNear, cameraFar).negate();
-      const depthSigma = max(float(0.32), d0.mul(0.045));
-      const invS = vec2(
-        float(axisX).div(max(viewportSize.x, float(1.0))),
-        float(axisY).div(max(viewportSize.y, float(1.0)))
+      const depthSigma = max(float(0.34), d0.mul(0.048));
+      const stepUv = vec2(
+        float(1.35 / resScale).div(max(viewportSize.x, float(1.0))),
+        float(1.35 / resScale).div(max(viewportSize.y, float(1.0)))
       );
-      const weights = [0.294, 0.235, 0.118];
-      let sum = srcTex.sample(u0).rgb.mul(weights[0]);
-      let wSum = float(weights[0]);
-      for (let k = 1; k <= 2; k++) {
-        const off = invS.mul(float(k * 1.45));
-        const uP = clamp(u0.add(off), vec2(0.002), vec2(0.998));
-        const uN = clamp(u0.sub(off), vec2(0.002), vec2(0.998));
-        const dP = perspectiveDepthToViewZ(sceneDepthTex.sample(uP).r, cameraNear, cameraFar).negate();
-        const dN = perspectiveDepthToViewZ(sceneDepthTex.sample(uN).r, cameraNear, cameraFar).negate();
-        const wP = float(weights[k]).mul(exp(abs(dP.sub(d0)).div(depthSigma).negate()));
-        const wN = float(weights[k]).mul(exp(abs(dN.sub(d0)).div(depthSigma).negate()));
-        sum = sum.add(srcTex.sample(uP).rgb.mul(wP)).add(srcTex.sample(uN).rgb.mul(wN));
-        wSum = wSum.add(wP).add(wN);
+      let sum = srcTex.sample(u0).rgb.mul(0.34);
+      let wSum = float(0.34);
+      const dirs = [[1, 1], [-1, 1], [1, -1], [-1, -1]];
+      for (let k = 0; k < dirs.length; k++) {
+        const uT = clamp(u0.add(vec2(stepUv.x.mul(dirs[k][0]), stepUv.y.mul(dirs[k][1]))), vec2(0.002), vec2(0.998));
+        const dT = perspectiveDepthToViewZ(sceneDepthTex.sample(uT).r, cameraNear, cameraFar).negate();
+        const wT = float(0.165).mul(exp(abs(dT.sub(d0)).div(depthSigma).negate()));
+        sum = sum.add(srcTex.sample(uT).rgb.mul(wT));
+        wSum = wSum.add(wT);
       }
       return vec4(sum.div(max(wSum, float(0.001))), 1.0);
     })();
-    const ssgiBlurHTex = convertToTexture(makeQuarterDepthBilateralPass(ssgiRawTex, 1.0, 0.0), null, null, {
+    const ssgiBlurHTex = null;
+    const ssgiBlurTex = convertToTexture(makeCrossDepthBilateralRGB(ssgiRawTex, 0.20), null, null, {
       type: THREE.HalfFloatType,
-      resolutionScale: 0.25,
-    });
-    const ssgiBlurTex = convertToTexture(makeQuarterDepthBilateralPass(ssgiBlurHTex, 0.0, 1.0), null, null, {
-      type: THREE.HalfFloatType,
-      resolutionScale: 0.25,
+      resolutionScale: 0.20,
     });
 
-    // Depth-bilateral 5-tap upsample from 0.25x SSGI texture to full res (zero silhouette halo bleed!)
-    const filterSSGIBilateral = (uvCenter, centerDist) => {
-      const step = vec2(float(2.20).div(max(viewportSize.x, float(1.0))), float(2.20).div(max(viewportSize.y, float(1.0))));
-      const depthSigma = max(float(0.34), centerDist.mul(0.048));
-      const c0 = ssgiBlurTex.sample(uvCenter).rgb;
-      const tap = (ox, oy) => {
-        const u = uvCenter.add(vec2(step.x.mul(ox), step.y.mul(oy)));
-        const d = perspectiveDepthToViewZ(sceneDepthTex.sample(u).r, cameraNear, cameraFar).negate();
-        const w = exp(abs(d.sub(centerDist)).div(depthSigma).negate());
-        return { v: ssgiBlurTex.sample(u).rgb.mul(w), w };
-      };
-      const t1 = tap(1.0, 1.0);
-      const t2 = tap(-1.0, 1.0);
-      const t3 = tap(1.0, -1.0);
-      const t4 = tap(-1.0, -1.0);
-      const sum = c0.mul(1.5).add(t1.v).add(t2.v).add(t3.v).add(t4.v);
-      const wSum = float(1.5).add(t1.w).add(t2.w).add(t3.w).add(t4.w);
-      return sum.div(max(wSum, float(0.001)));
-    };
+    // Hardware bilinear upsample from pre-blurred 0.20x SSGI (broad sunlit ground bounce — saves 5 depth + 4 RGB + 4 exp/pixel!)
+    const filterSSGIBilateral = (uvCenter) => ssgiBlurTex.sample(uvCenter).rgb;
 
     // Separable 2-pass 5-tap binomial [1,4,6,4,1]/16 depth-aware bilateral AO denoise at exact 1.0-texel pitch:
     // Attenuates GTAO's interleavedGradientNoise carrier (-0.444, +0.309 cycles/texel) by >99.9% (100% kills the
@@ -357,18 +330,37 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       type: THREE.HalfFloatType,
       resolutionScale: 0.40,
     });
-    const aoLargeBlurHTex = convertToTexture(makeAODepthBilateralPass(aoLargeRawTex, 0.25, 1.0, 0.0, 0.32, 0.048), null, null, {
+    // Single-pass 5-tap 2D cross depth-aware bilateral blur for broad 4.8m architectural GTAO (saves 1 RT pass!)
+    const makeAOCrossBilateralPass = (srcTex, resScale, sigmaBase, sigmaSlope) => Fn(() => {
+      const u0 = uv();
+      const d0 = perspectiveDepthToViewZ(sceneDepthTex.sample(u0).r, cameraNear, cameraFar).negate();
+      const depthSigma = max(float(sigmaBase), d0.mul(sigmaSlope));
+      const stepUv = vec2(
+        float(1.25 / resScale).div(max(viewportSize.x, float(1.0))),
+        float(1.25 / resScale).div(max(viewportSize.y, float(1.0)))
+      );
+      let sum = srcTex.sample(u0).r.mul(0.36);
+      let wSum = float(0.36);
+      const dirs = [[1, 1], [-1, 1], [1, -1], [-1, -1]];
+      for (let k = 0; k < dirs.length; k++) {
+        const uT = clamp(u0.add(vec2(stepUv.x.mul(dirs[k][0]), stepUv.y.mul(dirs[k][1]))), vec2(0.002), vec2(0.998));
+        const dT = perspectiveDepthToViewZ(sceneDepthTex.sample(uT).r, cameraNear, cameraFar).negate();
+        const wT = float(0.16).mul(exp(abs(dT.sub(d0)).div(depthSigma).negate()));
+        sum = sum.add(srcTex.sample(uT).r.mul(wT));
+        wSum = wSum.add(wT);
+      }
+      const outVal = sum.div(max(wSum, float(0.001)));
+      return vec4(outVal, outVal, outVal, 1.0);
+    })();
+    const aoLargeBlurHTex = null;
+    const aoLargeBlurTex = convertToTexture(makeAOCrossBilateralPass(aoLargeRawTex, 0.22, 0.34, 0.050), null, null, {
       type: THREE.HalfFloatType,
-      resolutionScale: 0.25,
-    });
-    const aoLargeBlurTex = convertToTexture(makeAODepthBilateralPass(aoLargeBlurHTex, 0.25, 0.0, 1.0, 0.32, 0.048), null, null, {
-      type: THREE.HalfFloatType,
-      resolutionScale: 0.25,
+      resolutionScale: 0.22,
     });
 
-    // Crisp 5-tap axial depth-aware bilateral upsample from denoised 0.40x contact AO
+    // Fast 3-tap depth-aware bilateral upsample from denoised 0.40x contact AO (cuts full-res depth taps in half!)
     const filterAOBilateral = (uvCenter, centerDist) => {
-      const step = vec2(float(1.60).div(max(viewportSize.x, float(1.0))), float(1.60).div(max(viewportSize.y, float(1.0))));
+      const step = vec2(float(1.50).div(max(viewportSize.x, float(1.0))), float(1.50).div(max(viewportSize.y, float(1.0))));
       const depthSigma = max(float(0.14), centerDist.mul(0.028));
       const c0 = aoBlurTex.sample(uvCenter).r;
       const tap = (ox, oy) => {
@@ -377,34 +369,15 @@ export function createAthensPostProcessing(renderer, scene, camera) {
         const w = exp(abs(d.sub(centerDist)).div(depthSigma).negate());
         return { v: aoBlurTex.sample(u).r.mul(w), w };
       };
-      const t1 = tap(1.0, 0.0);
-      const t2 = tap(-1.0, 0.0);
-      const t3 = tap(0.0, 1.0);
-      const t4 = tap(0.0, -1.0);
-      const sum = c0.mul(2.0).add(t1.v).add(t2.v).add(t3.v).add(t4.v);
-      const wSum = float(2.0).add(t1.w).add(t2.w).add(t3.w).add(t4.w);
+      const t1 = tap(1.0, 0.5);
+      const t2 = tap(-1.0, -0.5);
+      const sum = c0.mul(2.0).add(t1.v).add(t2.v);
+      const wSum = float(2.0).add(t1.w).add(t2.w);
       return sum.div(max(wSum, float(0.001)));
     };
 
-    // Crisp 5-tap axial depth-aware bilateral upsample from denoised 0.25x architectural GTAO
-    const filterAOLargeBilateral = (uvCenter, centerDist) => {
-      const step = vec2(float(2.40).div(max(viewportSize.x, float(1.0))), float(2.40).div(max(viewportSize.y, float(1.0))));
-      const depthSigma = max(float(0.32), centerDist.mul(0.048));
-      const c0 = aoLargeBlurTex.sample(uvCenter).r;
-      const tap = (ox, oy) => {
-        const u = uvCenter.add(vec2(step.x.mul(ox), step.y.mul(oy)));
-        const d = perspectiveDepthToViewZ(sceneDepthTex.sample(u).r, cameraNear, cameraFar).negate();
-        const w = exp(abs(d.sub(centerDist)).div(depthSigma).negate());
-        return { v: aoLargeBlurTex.sample(u).r.mul(w), w };
-      };
-      const t1 = tap(1.0, 0.0);
-      const t2 = tap(-1.0, 0.0);
-      const t3 = tap(0.0, 1.0);
-      const t4 = tap(0.0, -1.0);
-      const sum = c0.mul(2.0).add(t1.v).add(t2.v).add(t3.v).add(t4.v);
-      const wSum = float(2.0).add(t1.w).add(t2.w).add(t3.w).add(t4.w);
-      return sum.div(max(wSum, float(0.001)));
-    };
+    // Hardware bilinear upsample from pre-blurred 0.22x large-radius architectural GTAO (saves 5 depth + 4 AO + 4 exp/pixel!)
+    const filterAOLargeBilateral = (uvCenter) => aoLargeBlurTex.sample(uvCenter).r;
 
     // Power S-curve around pivot m with slope k and shadow toe control
     const sCurveChannel = (x, m, k, toe) => {
@@ -487,8 +460,8 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       let contactOcc = float(0.0);
       let contactSum = float(0.0);
       const maxRayLen = clamp(distM.mul(0.036), float(0.22), float(0.78));
-      for (let s = 1; s <= 4; s++) {
-        const uStep = float(s - 0.5).add(jitter.mul(0.45)).div(float(4.0));
+      for (let s = 1; s <= 3; s++) {
+        const uStep = float(s - 0.5).add(jitter.mul(0.45)).div(float(3.0));
         const rayT = uStep.mul(uStep).mul(0.65).add(uStep.mul(0.35)).mul(maxRayLen);
         const sx = viewX0.add(sunViewX.mul(rayT));
         const sy = viewY0.add(sunViewY.mul(rayT));

@@ -68,27 +68,39 @@ function isTypingTarget(target) {
 
 async function boot() {
   try {
-    loadingEl.textContent = 'Initializing WebGPU & loading real Attica Copernicus DEM…';
+    const _bt0 = performance.now();
+    const _bt = {};
+    const _mark = (k) => { _bt[k] = Number((performance.now() - _bt0).toFixed(1)); };
+    window.__BOOT_TIMINGS = _bt;
+    loadingEl.textContent = 'Initializing WebGPU & streaming Attica DEM + PBR textures in parallel…';
+    // Kick off async PBR texture downloads immediately so 2K/4K JPEGs decode in parallel with WebGPU init & geometry builds!
+    const pbrPromise = loadAllPbrSets();
     const engine = new AthensWebGPUEngine({
       width: window.innerWidth,
       height: window.innerHeight,
     });
-    await engine.init();
-    await Promise.all([loadAthensTerrain(), loadAllPbrSets()]);
+    await Promise.all([engine.init(), loadAthensTerrain()]);
+    _mark('engineAndTerrainInit');
 
     loadingEl.textContent = 'Building 30×30 km Attica terrain, Themistoclean Wall, neighborhoods & living citizens…';
     engine.addWorld(buildAtticaTerrainGroup());
+    _mark('buildTerrain');
     const monumentsGroup = buildAthens406BCEMonuments();
     engine.addWorld(monumentsGroup);
+    _mark('buildMonuments');
     const acropolisGroup = buildAcropolisLookDev();
     engine.addWorld(acropolisGroup);
+    _mark('buildAcropolis');
     engine.addWorld(buildAthensFortifications());
     const roadsGroup = buildAthensRoadsAndWaterworks();
     engine.addWorld(roadsGroup);
+    _mark('buildWallsAndRoads');
     const { group: cityGroup, houseCount } = buildAthensNeighborhoods();
     engine.addWorld(cityGroup);
+    _mark('buildNeighborhoods');
     const livingPropsGroup = buildAthensLivingProps();
     engine.addWorld(livingPropsGroup);
+    _mark('buildLivingProps');
     const { group: crowdGroup, citizenCount, walkableHeightAt } = buildAthensCrowds(engine, {
       roads: roadsGroup,
       acropolis: acropolisGroup,
@@ -97,6 +109,7 @@ async function boot() {
       neighborhoods: cityGroup,
     });
     engine.addWorld(crowdGroup);
+    _mark('buildCrowds');
     engine.cityStats = { houseCount, citizenCount };
     engine.groundAudit = cityGroup.userData?.groundAudit || null;
     engine.monumentGroundAudit = monumentsGroup.userData?.monumentGroundAudit || null;
@@ -442,8 +455,9 @@ async function boot() {
       interiorStreamer.prewarmNearest(walker.worldPos, 2, true);
     }
 
-    // Ensure all async Public Domain museum scans, Poly Haven photogrammetry cliffs, citizens & props finish before ready
+    // Ensure all async PBR textures, Public Domain museum scans, Poly Haven photogrammetry cliffs, citizens & props finish before ready
     await Promise.all([
+      pbrPromise,
       waitForMuseumScans(),
       waitForAcropolisAssets(),
       waitForCitizenScans(),
@@ -451,27 +465,35 @@ async function boot() {
       waitForFloraModels(),
       walker.active ? interiorStreamer.waitForAssets() : Promise.resolve(),
     ]);
+    _mark('waitAllAssets');
 
     // If launching directly in Street Walk near Tripods (`?walk=1`), flush all loaded GLBs into the
-    // 2 mounted flanking interiors so WebGPU compiles EVERY interior & GLB pipeline before __READY (`doorHitch <= 15ms`)!
+    // 2 mounted flanking interiors BEFORE warmup so WebGPU compiles every interior & citywide pipeline once!
     if (walker.active) {
       interiorStreamer.prewarmNearest(walker.worldPos, 2, true);
-      cityStreamer.update(walker.worldPos, walker.velocity, walker.lookDir, engine.time, 0.016);
     }
+    _mark('prewarmInteriors');
 
-    // Precompile active WebGPU shaders/pipelines before signaling __READY to prevent mid-walk WGSL stalls
+    // Full 360° WebGPU shader & CSM warmup BEFORE spatial culling hides far districts (zero mid-walk stalls!)
     const hasPrecompile = typeof engine.precompileShaders === 'function';
     if (hasPrecompile) {
       await engine.precompileShaders();
     }
+    _mark('precompileShaders');
 
-    // Single clean spawn-pose warmup render + GPU flush (avoids redundant 3-yaw 9-CSM sweep now that precompileShaders warms 360°!)
+    if (walker.active) {
+      cityStreamer.reIndex();
+      cityStreamer.update(walker.worldPos, walker.velocity, walker.lookDir, engine.time, 0.016);
+    }
+
+    // Single clean spawn-pose warmup render + GPU flush
     engine.renderFrame(0, controls);
     if (!hasPrecompile) {
       engine.renderFrame(0, controls);
     }
     const dev = engine.renderer?.backend?.device;
     if (dev?.queue?.onSubmittedWorkDone) await dev.queue.onSubmittedWorkDone();
+    _mark('firstFrameDone');
     loadingEl.style.display = 'none';
     window.__READY = true;
 

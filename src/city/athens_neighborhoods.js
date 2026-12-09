@@ -38,6 +38,7 @@ const V6_MONUMENT_EXCLUSIONS = [
   { x: -596, z: -844, r: 34 }, // Academy Peristyle Gymnasium (18m NW of wall)
   { x: -355, z: -408, r: 22 }, // Agora SW Nymphaeum
   { x: -255.8, z: -275.2, r: 15.0 }, // SE Fountain House (Enneakrounos — zero kiln/stair clipping!)
+  { x: -512.0, z: -135.0, r: 12.5 }, // Melite hillside street intersection & Shot 06 sightline clearing
   { x: 66,   z: 160,  r: 20 }, // Sanctuary of Dionysus Reflecting Court
   { x: 92.1, z: 100.8, r: 44 }, // Carved Theatre of Dionysus hillside bowl (zero procedural house clipping!)
   // Path-C Hero Enterable Street of the Tripods Houses & Workshops (zero procedural overlap!)
