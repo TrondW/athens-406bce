@@ -16,6 +16,12 @@ import {
 import { heightAt, normalAt, slopeAt, SEA_LEVEL } from './athens_heightfield.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 import {
+  buildSeaBathymetryTexture,
+  createAegeanSeaOpticalMaterial,
+  createRiverWaterMaterial,
+  createBasinWaterMaterial,
+} from '../core/webgpu_water.js';
+import {
   getPbrSet, sampleCliffTriplanarPbr, sampleAntiTileGroundPbr,
   sampleStochasticPbr, applyHorizontalPomUv, heightBlendWeight, voronoiPatchNoise, perturbWorldNormal,
 } from '../materials/pbr_textures.js';
@@ -26,6 +32,46 @@ import { mulberry32 } from '../core/rng.js';
 function cpuSmoothstep(e0, e1, x) {
   const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
   return t * t * (3 - 2 * t);
+}
+
+/** Exact 30km macro terrain elevation (shared between buildTerrainGridGeometry & DEM coastline bathymetry baker!). */
+function macroTerrainElevationAt(x, z) {
+  let y = heightAt(x, z);
+  // Organically sculpted Attica / Saronic Gulf & Eleusis Bay coastline with sweeping bays,
+  // rocky limestone headlands, and a distant Salamis/Aegina island silhouette (ZERO straight sea line!)
+  const nwProj = -x * 0.66 - z * 0.75;
+  const alongCoast = -x * 0.75 + z * 0.66;
+  const coastWarp = Math.sin(alongCoast * 0.00052 + 0.55) * 820.0
+    + Math.cos(alongCoast * 0.00128 - 0.85) * 360.0
+    + Math.sin(alongCoast * 0.00275 + 1.65) * 145.0;
+  const coastProj = nwProj + coastWarp;
+  if (coastProj > 3500) {
+    const seaT = Math.min(1, Math.max(0, (coastProj - 3500) / 2700));
+    const smoothSeaT = seaT * seaT * (3 - 2 * seaT);
+    y = y * (1 - smoothSeaT) + (-18.0) * smoothSeaT;
+    // Distant Salamis / Aegean island silhouette rising gently out of the far gulf (western flank)
+    const islU = (alongCoast - 2200) / 3600;
+    const islV = (coastProj - 10800) / 1700;
+    const islR2 = islU * islU + islV * islV;
+    if (islR2 < 1.0) {
+      const islDome = (1.0 - islR2) * (1.0 - islR2);
+      const islRidge = 0.65 + 0.35 * Math.sin(alongCoast * 0.0021 + coastProj * 0.0014);
+      y = Math.max(y, -4.0 + islDome * islRidge * 148.0);
+    }
+  }
+  // Sculpt crisp 2-layer jagged Mediterranean mountain ridge silhouettes & spur gullies on distant Attica ranges:
+  if (y > 68.0) {
+    const distR = Math.hypot(x, z);
+    const mW = cpuSmoothstep(68.0, 210.0, y);
+    const farSpineW = cpuSmoothstep(6800.0, 11200.0, distR);
+    const foothillW = cpuSmoothstep(2800.0, 5200.0, distR) * (1.0 - farSpineW * 0.55);
+    const r1 = 1.0 - Math.abs(Math.sin(x * 0.00052 + z * 0.00041 + 1.15 * Math.cos(z * 0.00031 - x * 0.00021)));
+    const r2 = 1.0 - Math.abs(Math.sin(x * 0.00095 - z * 0.00078 + 0.95 * Math.sin(x * 0.00058 + z * 0.00044)));
+    const peakSculpt = (r1 * r1 * r1 * 95.0 + r2 * r2 * 44.0) - 24.0;
+    const twoLayerLift = foothillW * (r2 * r2 * 38.0 - 10.0) + farSpineW * (r1 * r1 * 88.0 + r2 * r2 * 32.0);
+    y += mW * (peakSculpt + twoLayerLift);
+  }
+  return y;
 }
 
 /** Build a PlaneGeometry (XZ) sampled from heightAt(x, z), optionally cutting out an inner square. */
@@ -42,46 +88,9 @@ function buildTerrainGridGeometry({ halfExtent, segments, cutoutHalf = 0 }) {
       const idx = j * N + i;
       let px = x;
       let pz = z;
-      let y = heightAt(x, z);
+      let y = cutoutHalf > 0 ? macroTerrainElevationAt(x, z) : heightAt(x, z);
 
-      if (cutoutHalf > 0) {
-        // Organically sculpted Attica / Saronic Gulf & Eleusis Bay coastline with sweeping bays,
-        // rocky limestone headlands, and a distant Salamis/Aegina island silhouette (ZERO straight sea line!)
-        const nwProj = -x * 0.66 - z * 0.75;
-        const alongCoast = -x * 0.75 + z * 0.66;
-        const coastWarp = Math.sin(alongCoast * 0.00052 + 0.55) * 820.0
-          + Math.cos(alongCoast * 0.00128 - 0.85) * 360.0
-          + Math.sin(alongCoast * 0.00275 + 1.65) * 145.0;
-        const coastProj = nwProj + coastWarp;
-        if (coastProj > 3500) {
-          const seaT = Math.min(1, Math.max(0, (coastProj - 3500) / 2700));
-          const smoothSeaT = seaT * seaT * (3 - 2 * seaT);
-          y = y * (1 - smoothSeaT) + (-18.0) * smoothSeaT;
-          // Distant Salamis / Aegean island silhouette rising gently out of the far gulf (western flank)
-          const islU = (alongCoast - 2200) / 3600;
-          const islV = (coastProj - 10800) / 1700;
-          const islR2 = islU * islU + islV * islV;
-          if (islR2 < 1.0) {
-            const islDome = (1.0 - islR2) * (1.0 - islR2);
-            const islRidge = 0.65 + 0.35 * Math.sin(alongCoast * 0.0021 + coastProj * 0.0014);
-            y = Math.max(y, -4.0 + islDome * islRidge * 148.0);
-          }
-        }
-        // Sculpt crisp 2-layer jagged Mediterranean mountain ridge silhouettes & spur gullies on distant Attica ranges (12!):
-        // Near foothill spur band (3.2–7.8km) + taller distant Attica mountain spine (7.8–14.8km) for crisp atmospheric depth steps!
-        if (y > 68.0) {
-          const distR = Math.hypot(x, z);
-          const mW = cpuSmoothstep(68.0, 210.0, y);
-          const farSpineW = cpuSmoothstep(6800.0, 11200.0, distR);
-          const foothillW = cpuSmoothstep(2800.0, 5200.0, distR) * (1.0 - farSpineW * 0.55);
-          // Smooth natural ridge emphasis over the real 30km Copernicus GLO-30 SRTM DEM (NO periodic sin*cos egg-crate!)
-          const r1 = 1.0 - Math.abs(Math.sin(x * 0.00052 + z * 0.00041 + 1.15 * Math.cos(z * 0.00031 - x * 0.00021)));
-          const r2 = 1.0 - Math.abs(Math.sin(x * 0.00095 - z * 0.00078 + 0.95 * Math.sin(x * 0.00058 + z * 0.00044)));
-          const peakSculpt = (r1 * r1 * r1 * 95.0 + r2 * r2 * 44.0) - 24.0;
-          const twoLayerLift = foothillW * (r2 * r2 * 38.0 - 10.0) + farSpineW * (r1 * r1 * 88.0 + r2 * r2 * 32.0);
-          y += mW * (peakSculpt + twoLayerLift);
-        }
-      } else if (y > 110.0 && y < 152.5) {
+      if (cutoutHalf === 0 && y > 110.0 && y < 152.5) {
         // Geometrically terrace & facet steep Acropolis limestone escarpments directly in the core mesh!
         const acDist = Math.hypot((x + 12) / 215, (z - 4) / 145);
         const theatreDist = Math.hypot((x - 93) * 0.94, z - 104);
@@ -120,6 +129,44 @@ function buildTerrainGridGeometry({ halfExtent, segments, cutoutHalf = 0 }) {
       positions[idx * 3 + 2] = pz;
       uvs[idx * 2] = i / segments;
       uvs[idx * 2 + 1] = j / segments;
+    }
+  }
+
+  // Smooth 5-pass Gaussian coastal shoreline smoothing on macro terrain (`|y| < 16m`):
+  // Rounds off jagged DEM corners & heals isolated shallow beach-berm lagoon depressions around Phaleron Bay (W10!)
+  if (cutoutHalf > 0) {
+    const tmpY = new Float32Array(N * N);
+    for (let pass = 0; pass < 5; pass++) {
+      for (let j = 0; j < N; j++) {
+        for (let i = 0; i < N; i++) {
+          const idx = j * N + i;
+          let yc = positions[idx * 3 + 1];
+          // Fill tiny isolated inland lagoon depression right behind Phaleron beach berm (W10 foreground puddle!)
+          const vx = positions[idx * 3];
+          const vz = positions[idx * 3 + 2];
+          if (pass === 0 && vx > -3850 && vx < -2550 && vz > 2800 && vz < 4100 && yc < 0.45 && yc > -1.4) {
+            yc = Math.max(yc, 0.48);
+            positions[idx * 3 + 1] = yc;
+          }
+          if (yc > -14.0 && yc < 16.0 && i > 0 && i < N - 1 && j > 0 && j < N - 1) {
+            const w = 1.0 - Math.min(1.0, Math.abs(yc) / 16.0);
+            const avg = (
+              positions[((j - 1) * N + i) * 3 + 1] +
+              positions[((j + 1) * N + i) * 3 + 1] +
+              positions[(j * N + i - 1) * 3 + 1] +
+              positions[(j * N + i + 1) * 3 + 1] +
+              positions[((j - 1) * N + i - 1) * 3 + 1] * 0.5 +
+              positions[((j - 1) * N + i + 1) * 3 + 1] * 0.5 +
+              positions[((j + 1) * N + i - 1) * 3 + 1] * 0.5 +
+              positions[((j + 1) * N + i + 1) * 3 + 1] * 0.5
+            ) / 6.0;
+            tmpY[idx] = yc * (1.0 - w * 0.65) + avg * (w * 0.65);
+          } else {
+            tmpY[idx] = yc;
+          }
+        }
+      }
+      for (let k = 0; k < N * N; k++) positions[k * 3 + 1] = tmpY[k];
     }
   }
 
@@ -604,12 +651,22 @@ function createAtticaTerrainMaterial() {
   ground = mix(ground, riparianGrassCol, riparianMask.mul(0.84));
   ground = mix(ground, riparianDampCol, riparianCore.mul(0.78));
 
-  // 2b2. Dedicated R50 SE Olympieion / Ilissos Valley Parkland & Matte Damp Pebble Spring Meadow (`21` V8: `x=570..735, z=270..395`!)
-  //      100% FloatingOrigin-exact via `wp = positionLocal`, zero plow/rut stripes & strictly matte damp streambed!
+  // 2b2. Dedicated SE Olympieion / Ilissos Valley Parkland & Glossy Wet Pebble Riparian Banks (V8 & W07 Phaedrus Riverbank!)
+  //      Opaque terrain darkening along BOTH banks of the real Ilissos stream `(740,395)->(540,480)` eliminates ALL reed alpha-ghosting!
   const dIlissosCreek = min(
     segDist2D(wp.x, wp.z, 795, 290, 625, 340),
     segDist2D(wp.x, wp.z, 625, 340, 445, 410)
   ).add(nMid.sub(0.5).mul(14.0)).add(nMacro.sub(0.5).mul(22.0));
+  const ilissosWaveEdge = mx_noise_float(vec3(wp.x.mul(0.048), float(2.9), wp.z.mul(0.048))).sub(0.5).mul(1.55);
+  const dIlissosRiver = min(
+    segDist2D(wp.x, wp.z, 960, 290, 740, 395),
+    min(
+      segDist2D(wp.x, wp.z, 740, 395, 540, 480),
+      segDist2D(wp.x, wp.z, 540, 480, 310, 595)
+    )
+  ).add(ilissosWaveEdge).add(nMid.sub(0.5).mul(0.90)).add(nMacro.sub(0.5).mul(0.60));
+  // Symmetrical undulating 0.8-2.0m glossy dark damp mud/sand margin hugging BOTH near AND far Ilissos shorelines (never ruler-straight!)
+  const ilissosRiverBankWet = float(1.0).sub(smoothstep(float(4.8), float(7.9), dIlissosRiver));
   const ilissosMeadowBand = float(1.0).sub(smoothstep(float(16.0), float(88.0), dIlissosCreek)).mul(ilissosParkZone);
   const ilissosWetChannel = float(1.0).sub(smoothstep(float(3.5), float(13.5), dIlissosCreek)).mul(ilissosParkZone);
 
@@ -629,6 +686,10 @@ function createAtticaTerrainMaterial() {
   ruggedCol = mix(ruggedCol, ilissosLushCol, ilissosMeadowBand.mul(0.84));
   ruggedCol = mix(ruggedCol, ilissosStreamBedCol, ilissosWetChannel.mul(0.88));
   ground = mix(ground, ruggedCol, ruggedZone.mul(0.90));
+  // Rich dark glossy wet mud & river-pebble margin along BOTH near & far banks of Ilissos (W07!)
+  const wetRiverBankCol = mix(color(0x1b150e), color(0x1b2913), smoothstep(0.32, 0.76, nMid.mul(0.60).add(nMacro.mul(0.40))))
+    .mul(mix(vec3(1.0), gravelDetail, float(0.88)));
+  ground = mix(ground, wetRiverBankCol, ilissosRiverBankWet.mul(0.90));
 
   // 2c. Keep terrain ground pure organic Attic limestone earth, dry grass & olive-moss (ZERO smeared confetti blobs!)
 
@@ -761,10 +822,29 @@ function createAtticaTerrainMaterial() {
   summitLimestoneCol = summitLimestoneCol.mul(mix(float(0.60), float(1.12), groundPbrAo));
   ground = mix(ground, summitLimestoneCol, acropolisBedrock);
 
-  // 4. Coastal Phaleron / Piraeus sand & dark wet waterline near sea level
-  const beachMask = float(1.0).sub(smoothstep(float(0.6), float(6.0), wp.y));
-  const wetMask = float(1.0).sub(smoothstep(float(0.0), float(1.3), wp.y));
-  const shoreCol = mix(sandCol.mul(earthDetail), wetSandCol.mul(earthDetail), wetMask.mul(0.82));
+  // 4. Coastal Phaleron / Piraeus fine-grained natural golden Mediterranean beach sand, subtle shell/pebble micro-speckle & coastal dune scrub!
+  //    (100% isotropic fine sand grain — ZERO giant corrugated sinusoidal washboard stripes!)
+  const coastalZone = smoothstep(float(2100.0), float(3100.0), wp.z)
+    .mul(float(1.0).sub(smoothstep(float(12.0), float(28.0), wp.y)));
+  const beachMask = max(
+    float(1.0).sub(smoothstep(float(0.6), float(6.5), wp.y)),
+    coastalZone.mul(0.95),
+  );
+  const duneRipple = mx_noise_float(vec3(wp.x.mul(0.055), float(2.3), wp.z.mul(0.055))).mul(0.5).add(0.5);
+  const sandGrainA = mx_noise_float(vec3(wp.x.mul(1.85), float(5.1), wp.z.mul(1.85))).mul(0.5).add(0.5);
+  const sandGrainB = mx_noise_float(vec3(wp.x.mul(4.35).add(wp.z.mul(1.7)), float(9.2), wp.z.mul(4.35).sub(wp.x.mul(1.7)))).mul(0.5).add(0.5);
+  const sandGrain = sandGrainA.mul(0.55).add(sandGrainB.mul(0.45));
+  const shellPebble = smoothstep(float(0.64), float(0.86), mx_noise_float(vec3(wp.x.mul(0.75), float(8.4), wp.z.mul(0.75))).mul(0.5).add(0.5));
+  const duneScrub = smoothstep(float(0.58), float(0.84), nMid.mul(0.55).add(duneRipple.mul(0.45)))
+    .mul(smoothstep(float(2.4), float(7.5), wp.y))
+    .mul(coastalZone);
+  const wetMask = float(1.0).sub(smoothstep(float(0.0), float(0.18).add(duneRipple.mul(0.08)), wp.y)).mul(smoothstep(float(0.94), float(0.995), up));
+  let shoreCol = mix(sandCol.mul(0.94), color(0xd6c29a), duneRipple.mul(0.42))
+    .mul(float(0.90).add(sandGrain.mul(0.20)))
+    .mul(mix(earthDetail, gravelDetail, float(0.62)));
+  shoreCol = mix(shoreCol, color(0xb7a688).mul(gravelDetail), shellPebble.mul(0.36));
+  shoreCol = mix(shoreCol, mix(color(0x525d30), color(0x7c7b46), duneRipple).mul(valleyTex), duneScrub.mul(0.52));
+  shoreCol = mix(shoreCol, shoreCol.mul(vec3(0.66, 0.61, 0.52)), wetMask.mul(0.58));
   ground = mix(ground, shoreCol, beachMask);
 
   // 5. Distant Penteli / Hymettus / Parnitha / Aegaleo / Lycabettus mountains (`22` V5, `16` V2, `19` V6, `23` V9, `24` V7!):
@@ -992,7 +1072,30 @@ function createAtticaTerrainMaterial() {
     .mul(mix(float(0.68), float(1.06), groundPbrAo));
   const groundWithScree = mix(ground, screeFanCol, talusZone.mul(0.52));
 
-  const finalCol = mix(groundWithScree, cliffCol, cliffMask);
+  let baseFinalCol = mix(groundWithScree, cliffCol, cliffMask);
+  // Apply symmetrical glossy wet dark pebble & mossy mud riverbank AFTER scree/cliff so BOTH near & sloped far banks of W07 Ilissos are unmistakably wet!
+  baseFinalCol = mix(baseFinalCol, wetRiverBankCol, ilissosRiverBankWet.mul(0.90));
+
+  // Organic soft low-tide wet caramel swash (`0.00..0.14m` & flat slope `up > 0.95`) -> ZERO abrupt hard dark brown step or dune glare in W10!
+  const swashNoise = mx_noise_float(vec3(wp.x.mul(0.018), float(0.8), wp.z.mul(0.018))).mul(0.055)
+    .add(mx_noise_float(vec3(wp.x.mul(0.075), float(1.7), wp.z.mul(0.075))).mul(0.025));
+  const flatSwashSlope = smoothstep(float(0.95), float(0.995), up);
+  const coastalSwash = float(1.0).sub(smoothstep(float(0.005), float(0.14).add(swashNoise), wp.y))
+    .mul(smoothstep(float(-2.5), float(-0.02), wp.y))
+    .mul(flatSwashSlope);
+  const wetSandBase = baseFinalCol.mul(vec3(0.56, 0.50, 0.43));
+  const finalCol = mix(baseFinalCol, wetSandBase, coastalSwash.mul(0.76));
+
+  // Gentle macro wind-sculpted beach dune undulation (`0.03..0.09/m` -> zero Nyquist frost!) + close-range sand grain (<165m ONLY!)
+  const sandNormFade = float(1.0).sub(smoothstep(float(55.0), float(165.0), dist)).mul(beachMask);
+  const duneMacroFade = float(1.0).sub(smoothstep(float(650.0), float(1800.0), dist)).mul(beachMask);
+  const duneWaveA = mx_noise_float(vec3(wp.x.mul(0.034), float(2.1), wp.z.mul(0.048))).sub(0.5);
+  const duneWaveB = mx_noise_float(vec3(wp.x.mul(0.082).add(wp.z.mul(0.04)), float(5.7), wp.z.mul(0.082))).sub(0.5);
+  const sandRippleN = vec3(
+    sandGrainA.sub(0.5).mul(0.12).mul(sandNormFade).add(duneWaveA.mul(0.075).add(duneWaveB.mul(0.045)).mul(duneMacroFade)),
+    float(0.0),
+    sandGrainB.sub(0.5).mul(0.12).mul(sandNormFade).add(duneWaveB.mul(0.075).sub(duneWaveA.mul(0.045)).mul(duneMacroFade)),
+  );
 
   // 7. Distance-stable 5-15m Simplex macro lumps/ledges + undulating horizontal bedding normal + sub-metre fracture facets + 2-octave `rock_boulder_dry`!
   const cliffCombinedNorm = cliffMacroNorm
@@ -1006,7 +1109,7 @@ function createAtticaTerrainMaterial() {
     clamp(bedrockLedgeMask.mul(0.76).add(kerOutcropMask.mul(0.90)).add(shRockLedgeMask.mul(0.88)), 0.0, 1.0)
   ).mul(farNormFade);
   const pbrNormDelta = mix(
-    groundNormMix.mul(float(1.0).sub(hiMask.mul(0.85))).add(mtnKarstNorm),
+    groundNormMix.mul(float(1.0).sub(hiMask.mul(0.85))).add(mtnKarstNorm).add(sandRippleN),
     cliffCombinedNorm,
     cliffMask
   );
@@ -1015,17 +1118,24 @@ function createAtticaTerrainMaterial() {
 
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
   mat.colorNode = finalCol;
-  // Strictly matte dry limestone cliffs (`0.84 - 0.96`), matte distant mountains (`0.94`), and matte damp Ilissos pebble bed (`0.85` — zero sunset glare!)
+  // Strictly matte dry limestone cliffs (`0.84 - 0.96`), matte distant mountains (`0.94`),
+  // AND glossy mirror-wet coastal wave-swash tidal sand (`0.06`) right along Phaleron Bay coves!
   const baseTerrainRough = clamp(
     mix(
       mix(groundPbrRough.mul(0.55).add(0.42), float(0.94), hiMask),
       cliffPbrRough.mul(0.24).add(0.74).add(angularFissure.mul(0.08)).add(rockFracCrack.mul(0.05)),
       cliffMask
-    ).sub(wetMask.mul(beachMask).mul(0.45)),
+    ),
     0.40,
     0.98
   );
-  mat.roughnessNode = mix(baseTerrainRough, float(0.85), ilissosWetChannel.mul(0.90));
+  // Strictly matte dry coastal sand (`0.99` -> ZERO grazing specular glare on W10 right sand dune!),
+  // restrained damp swash (`0.36..0.44` strictly on flat `y < 0.09m`), and glossy wet dark mud/pebbles (`0.14`)
+  // tightly along the actual 1-2m Ilissos shoreline (W07)!
+  const dryBeachRough = mix(baseTerrainRough, float(0.99), beachMask.mul(0.99));
+  const swashRough = mix(dryBeachRough, float(0.36).add(sandGrain.mul(0.08)), coastalSwash.mul(0.88));
+  const creekDryRough = mix(swashRough, float(0.85), ilissosWetChannel.mul(0.85));
+  mat.roughnessNode = mix(creekDryRough, float(0.14), ilissosRiverBankWet.mul(0.95));
   const pbrAo = mix(
     float(1.0),
     mix(groundPbrAo, cliffPbrAo.mul(float(1.0).sub(angularFissure.mul(0.54))).mul(float(1.0).sub(rockFracCrack.mul(0.34))), cliffMask),
@@ -1038,219 +1148,25 @@ function createAtticaTerrainMaterial() {
     1.0
   );
   mat.aoNode = terrainAo;
-  // Subtle Attic sky ambient bounce on steep limestone cliffs (restrained so deep vertical shadow chimneys stay dramatic!)
+  // Subtle Attic sky ambient bounce on steep limestone cliffs (zero emissive blue speckles on wet gravel or dry sand!)
   mat.emissiveNode = finalCol.mul(cliffMask).mul(mix(float(0.024), float(0.046), up)).mul(terrainAo);
 
   return mat;
 }
 
-/** WebGPU/TSL Saronic Gulf / Phaleron Bay Aegean Sea Material with deep sapphire-cobalt bathymetry, turquoise coves, surf foam & sparkling wave glints. */
+/** WebGPU/TSL Saronic Gulf / Phaleron Bay Aegean Sea Material backed by exact DEM-baked 512x512 coastline bathymetry. */
 function createAegeanSeaMaterial() {
-  const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: 0.08,
-    metalness: 0.05,
-    fog: false,
+  const bathyTex = buildSeaBathymetryTexture(macroTerrainElevationAt, {
+    halfExtent: 15000,
+    seaLevel: SEA_LEVEL,
+    size: 512,
   });
-  mat.name = 'aegean-sea-tsl';
-
-  // FloatingOrigin-exact ENU coordinates (`positionLocal`) for shoreline bathymetry & waves, `positionWorld` for camera vector!
-  const wp = positionLocal;
-  const toCam = cameraPosition.sub(positionWorld);
-  const dist = toCam.length();
-  const viewDir = normalize(toCam);
-
-  // Smooth distance attenuation so far horizon waves shimmer cleanly without moire aliasing
-  const fWaveMid = float(1.0).sub(smoothstep(float(1800.0), float(15000.0), dist));
-  const fWaveFine = float(1.0).sub(smoothstep(float(450.0), float(5500.0), dist));
-
-  const t = time.mul(0.46);
-
-  // Layered animated Etesian swell + opposing cross-wave ripples + fine capillary glint noise
-  const waveH = (x, z) => {
-    const phA = x.mul(0.018).add(z.mul(0.013)).add(t.mul(1.10));
-    const phB = x.mul(-0.014).add(z.mul(0.025)).sub(t.mul(0.84));
-    const phC = x.mul(0.044).sub(z.mul(0.036)).add(t.mul(1.55));
-    const swell = sin(phA).mul(0.32).add(sin(phB).mul(0.24)).add(sin(phC).mul(0.12).mul(fWaveMid));
-    const p1 = vec3(x.mul(0.0085).add(t.mul(0.42)), z.mul(0.0095).sub(t.mul(0.30)), t.mul(0.18));
-    const p2 = vec3(x.mul(0.038).sub(t.mul(0.95)), z.mul(0.034).add(t.mul(0.76)), t.mul(0.34));
-    const p3 = vec3(x.mul(0.15).add(t.mul(1.75)), z.mul(0.14).sub(t.mul(1.35)), t.mul(0.52));
-    const h1 = mx_noise_float(p1).mul(0.46).add(swell.mul(0.48));
-    const h2 = mx_noise_float(p2).mul(0.28).mul(fWaveMid);
-    const h3 = mx_noise_float(p3).mul(0.11).mul(fWaveFine);
-    return h1.add(h2).add(h3);
-  };
-
-  // World-space finite-difference layered wave slope -> crisp animated ripple normal
-  const eps = float(0.55);
-  const h0 = waveH(wp.x, wp.z);
-  const dhx = waveH(wp.x.add(eps), wp.z).sub(h0).div(eps);
-  const dhz = waveH(wp.x, wp.z.add(eps)).sub(h0).div(eps);
-  const waveAmp = float(0.76);
-  const nW = normalize(vec3(dhx.mul(waveAmp).negate(), float(1.0), dhz.mul(waveAmp).negate()));
-
-  mat.normalNode = transformNormalByViewMatrix(nW, cameraViewMatrix);
-
-  // Exact analytical shoreline distance matching buildTerrainGridGeometry's curved coastline!
-  const nwProj = wp.x.mul(-0.66).sub(wp.z.mul(0.75));
-  const alongCoast = wp.x.mul(-0.75).add(wp.z.mul(0.66));
-  const coastWarp = sin(alongCoast.mul(0.00052).add(0.55)).mul(820.0)
-    .add(cos(alongCoast.mul(0.00128).sub(0.85)).mul(360.0))
-    .add(sin(alongCoast.mul(0.00275).add(1.65)).mul(145.0));
-  const coastProj = nwProj.add(coastWarp);
-  // Shore hits SEA_LEVEL roughly around coastProj ~ 4550..4950 (plus southern Phaleron shore around r ~ 4600)
-  const nwShoreDist = max(coastProj.sub(4720.0), float(0.0));
-  const southShoreDist = max(wp.z.sub(3600.0), float(0.0));
-  const shoreDistM = max(nwShoreDist, southShoreDist);
-
-  // True Schlick Fresnel (water n = 1.333 -> F0 = 0.02)
-  const ndotv = clamp(dot(nW, viewDir), 0.0, 1.0);
-  const fresnel = float(0.02).add(float(0.98).mul(pow(float(1.0).sub(ndotv), float(4.6))));
-
-  // Authentic photographic Aegean bathymetry: deep cobalt-sapphire open sea -> marine azure -> crystal turquoise coves -> surf foam!
-  const crestMask = clamp(h0.mul(0.85).add(0.5), 0.0, 1.0);
-  const deepSapphire = color(0x061f47);        // Deep open Saronic Gulf sapphire-cobalt
-  const midCobalt = color(0x0b3c72);           // Sunlit Aegean marine cobalt-blue
-  const shelfTurquoise = color(0x14778e);      // Coastal shelf turquoise
-  const shallowAquaSand = color(0x3ca39c);     // Crystal sandy cove shallows
-  const foamCol = color(0xeeeae0);             // Crisp white Mediterranean surf foam
-
-  const shelfMask = float(1.0).sub(smoothstep(float(180.0), float(1450.0), shoreDistM));
-  const coveMask = float(1.0).sub(smoothstep(float(25.0), float(340.0), shoreDistM));
-  const surfNoise = mx_noise_float(vec3(wp.x.mul(0.018), wp.z.mul(0.018), t.mul(0.45))).mul(0.5).add(0.5);
-  const surfWave = sin(shoreDistM.mul(0.085).sub(t.mul(2.2)).add(surfNoise.mul(3.5))).mul(0.5).add(0.5);
-  const surfFoam = float(1.0).sub(smoothstep(float(0.0), float(155.0), shoreDistM))
-    .mul(smoothstep(0.46, 0.84, surfWave.mul(0.60).add(surfNoise.mul(0.40))));
-  const whiteCap = smoothstep(0.76, 0.94, crestMask).mul(smoothstep(0.52, 0.85, surfNoise)).mul(0.32).mul(fWaveMid);
-
-  let waterBody = mix(deepSapphire, midCobalt, clamp(crestMask.mul(0.55).add(shelfMask.mul(0.55)), 0.0, 1.0));
-  waterBody = mix(waterBody, shelfTurquoise, clamp(shelfMask.mul(0.72).add(crestMask.mul(0.18).mul(shelfMask)), 0.0, 0.88));
-  waterBody = mix(waterBody, shallowAquaSand, clamp(coveMask.mul(0.82), 0.0, 0.86));
-  waterBody = mix(waterBody, foamCol, clamp(surfFoam.mul(0.78).add(whiteCap), 0.0, 0.86));
-
-  // Crisp Fresnel Aegean sky reflection along rippled reflection vector
-  const refl = reflect(viewDir.negate(), nW);
-  const reflSky = mix(
-    SKY_UNIFORMS.midSkyColor.mul(0.88),
-    SKY_UNIFORMS.zenithColor.mul(1.12),
-    pow(clamp(refl.y, 0.0, 1.0), float(0.48))
-  );
-
-  // Sparkling solar sun-glitter path dancing across animated Aegean wave facets
-  const halfVec = normalize(SKY_UNIFORMS.sunDir.add(viewDir));
-  const ndoth = clamp(dot(nW, halfVec), 0.0, 1.0);
-  const diamondGlint = pow(ndoth, float(420.0)).mul(14.0);
-  const midGlitter = pow(ndoth, float(78.0)).mul(3.60);
-  const sunPathSheen = pow(ndoth, float(18.0)).mul(0.85);
-  const sunGlint = SKY_UNIFORMS.sunColor.mul(diamondGlint.add(midGlitter).add(sunPathSheen)).mul(SKY_UNIFORMS.dayFactor);
-
-  // Seamless far-horizon aerial feathering (`8.5..24.5km`) so Saronic Gulf dissolves smoothly into golden-azure
-  // Aegean sky haze in `24` V7 with ZERO hard horizontal sea-plane cutoff line!
-  const seaHaze = smoothstep(float(8200.0), float(23500.0), dist);
-  const farSkyFeather = smoothstep(float(14500.0), float(29000.0), dist);
-  const horizonAzure = mix(SKY_UNIFORMS.horizonColor, SKY_UNIFORMS.midSkyColor, float(0.36)).mul(0.82);
-  const skyFadeCol = mix(horizonAzure, color(0x8ea0b2), float(0.42));
-
-  const seaColRaw = mix(waterBody, reflSky, clamp(fresnel.mul(0.58), 0.0, 0.56));
-  let seaCol = mix(seaColRaw, horizonAzure, seaHaze.mul(0.72));
-  seaCol = mix(seaCol, skyFadeCol, farSkyFeather.mul(0.92));
-  mat.colorNode = seaCol;
-  mat.emissiveNode = mix(
-    sunGlint.add(waterBody.mul(0.14)).add(reflSky.mul(fresnel).mul(0.22)),
-    skyFadeCol.mul(0.26),
-    clamp(seaHaze.mul(0.72).add(farSkyFeather.mul(0.28)), 0.0, 1.0)
-  );
-  mat.roughnessNode = clamp(float(0.05).add(float(1.0).sub(fWaveMid).mul(0.09)).add(surfFoam.mul(0.55)), 0.05, 0.68);
-  return mat;
+  return createAegeanSeaOpticalMaterial(bathyTex, { halfExtent: 15000 });
 }
 
-/**
- * Photorealistic Animated Mediterranean Stream / River / Cistern Water Material (`07` Eridanos, `12` Ilissos, `19` Sanctuary Pool).
- * Layered flowing wave normals, Schlick Fresnel Aegean sky reflection, crisp sunlit sparkle glints,
- * shallow turquoise-amber pebble-bed edge transition with subtle caustics shimmer, and delicate bank foam.
- */
-let _cachedStreamWaterMat = null;
-let _cachedBasinWaterMat = null;
+/** Unified optical Mediterranean stream & basin water helper. */
 export function createMediterraneanStreamWaterMaterial({ isBasin = false } = {}) {
-  if (isBasin && _cachedBasinWaterMat) return _cachedBasinWaterMat;
-  if (!isBasin && _cachedStreamWaterMat) return _cachedStreamWaterMat;
-
-  const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: 0.08,
-    metalness: 0.04,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    side: isBasin ? THREE.DoubleSide : THREE.FrontSide,
-  });
-  mat.name = isBasin ? 'athens-mediterranean-basin-water-tsl' : 'athens-mediterranean-stream-water-tsl';
-
-  // FloatingOrigin-exact ENU coordinates (`positionLocal`) for shoreline bathymetry & waves, `positionWorld` for camera vector!
-  const wp = positionLocal;
-  const toCam = cameraPosition.sub(positionWorld);
-  const dist = toCam.length();
-  const viewDir = normalize(toCam);
-  const t = time.mul(isBasin ? 0.45 : 0.92);
-
-  // Flowing multi-octave world-space wave heightfield (zero UV dependency -> works on streams, drains & basins!)
-  const flowX = isBasin ? t.mul(0.14) : t.mul(0.75);
-  const flowZ = isBasin ? t.mul(-0.11) : t.mul(0.52);
-  const rippleH = (x, z) => {
-    const n1 = mx_noise_float(vec3(x.mul(0.55).sub(flowX), z.mul(0.55).sub(flowZ), t.mul(0.32)));
-    const n2 = mx_noise_float(vec3(x.mul(1.65).add(flowX.mul(1.35)), z.mul(1.65).sub(flowZ.mul(1.20)), t.mul(0.55)));
-    const n3 = sin(x.mul(3.8).add(z.mul(2.9)).sub(t.mul(3.2))).mul(cos(x.mul(2.7).sub(z.mul(4.1)).add(t.mul(2.4)))).mul(0.22);
-    return n1.mul(0.52).add(n2.mul(0.32)).add(n3.mul(0.16));
-  };
-
-  const eps = float(0.14);
-  const h0 = rippleH(wp.x, wp.z);
-  const dhx = rippleH(wp.x.add(eps), wp.z).sub(h0).div(eps);
-  const dhz = rippleH(wp.x, wp.z.add(eps)).sub(h0).div(eps);
-  const nFade = float(1.0).sub(smoothstep(float(90.0), float(340.0), dist));
-  const waveGain = float(isBasin ? 0.34 : 0.48).mul(nFade.mul(0.75).add(0.25));
-  const nW = normalize(vec3(dhx.mul(waveGain).negate(), float(1.0), dhz.mul(waveGain).negate()));
-  mat.normalNode = transformNormalByViewMatrix(nW, cameraViewMatrix);
-
-  // Authentic Greek spring-fed river absorption: deep olive-emerald channel + warm amber-olive pebble-bed shallows
-  // (kills bright cyan swimming-pool tint in `07` Eridanos while keeping crisp sky Fresnel & golden sun sparkles!)
-  const crest = clamp(h0.mul(0.75).add(0.5), 0.0, 1.0);
-  const causticRaw = float(1.0).sub(abs(mx_noise_float(vec3(wp.x.mul(2.1).sub(flowX), wp.z.mul(2.1).sub(flowZ), t.mul(0.62)))));
-  const caustics = pow(clamp(causticRaw, 0.0, 1.0), float(4.8)).mul(nFade);
-
-  const shallowAmberOlive = color(0x4b4a33);   // Warm sunlit wet Attic limestone-pebble & moss shallows
-  const midOliveEmerald = color(0x1b3c34);     // Natural Classical Attic spring-stream olive-emerald
-  const deepRiverSlate = color(0x0b1f1c);      // Deep shadowed river / temple-basin absorption
-
-  let waterBody = mix(deepRiverSlate, midOliveEmerald, smoothstep(0.18, 0.84, crest));
-  waterBody = mix(waterBody, shallowAmberOlive, clamp(caustics.mul(0.44).add(crest.mul(0.24)), 0.0, 0.56));
-  // Subtle warm golden-olive sunlit caustic shimmer over submerged riverbed stones (NEVER neon mint/cyan!)
-  waterBody = waterBody.add(color(0xa6ad88).mul(caustics.mul(0.09)).mul(SKY_UNIFORMS.dayFactor));
-
-  // Realistic restrained Schlick Fresnel reflecting natural sky + crisp golden solar sparkle glints
-  const ndotv = clamp(dot(nW, viewDir), 0.0, 1.0);
-  const fresnel = float(0.025).add(float(0.975).mul(pow(float(1.0).sub(ndotv), float(4.6))));
-  const refl = reflect(viewDir.negate(), nW);
-  const reflSky = mix(
-    SKY_UNIFORMS.horizonColor.mul(0.48),
-    SKY_UNIFORMS.midSkyColor.mul(0.68),
-    pow(clamp(refl.y, 0.0, 1.0), float(0.55))
-  );
-
-  const halfVec = normalize(SKY_UNIFORMS.sunDir.add(viewDir));
-  const ndoth = clamp(dot(nW, halfVec), 0.0, 1.0);
-  const sparkleTight = pow(ndoth, float(300.0)).mul(7.5);
-  const sparkleBroad = pow(ndoth, float(56.0)).mul(1.15);
-  const sunSparkle = SKY_UNIFORMS.sunColor.mul(sparkleTight.add(sparkleBroad)).mul(SKY_UNIFORMS.dayFactor);
-
-  // Delicate white edge foam flecks along rapid ripples
-  const microFoam = smoothstep(0.84, 0.98, crest).mul(isBasin ? float(0.04) : float(0.14)).mul(nFade);
-  const finalCol = mix(mix(waterBody, reflSky, clamp(fresnel.mul(0.42), 0.0, 0.42)), color(0xdcd6c8), microFoam);
-
-  mat.colorNode = finalCol;
-  mat.emissiveNode = sunSparkle.add(reflSky.mul(fresnel).mul(0.045));
-  mat.roughnessNode = clamp(float(0.08).add(microFoam.mul(0.42)).add(float(1.0).sub(crest).mul(0.08)), 0.08, 0.54);
-
-  if (isBasin) _cachedBasinWaterMat = mat;
-  else _cachedStreamWaterMat = mat;
-  return mat;
+  return isBasin ? createBasinWaterMaterial({ mode: 'nymphaeum' }) : createRiverWaterMaterial();
 }
 
 /**
@@ -1755,8 +1671,8 @@ export function buildAtticaTerrainGroup() {
   coreMesh.receiveShadow = true;
   group.add(coreMesh);
 
-  // Macro 30 x 30 km Attica Basin skirt (cuts out inner 1140m so overlap seam is clean with zero z-fight)
-  const macroGeo = buildTerrainGridGeometry({ halfExtent: 15000, segments: 256, cutoutHalf: 1140 });
+  // Macro 30 x 30 km Attica Basin skirt (384x384 -> smooth organic Phaleron coves & Salamis shoreline!)
+  const macroGeo = buildTerrainGridGeometry({ halfExtent: 15000, segments: 384, cutoutHalf: 1140 });
   const macroMesh = new THREE.Mesh(macroGeo, terrainMat);
   macroMesh.name = 'terrain-macro-30km';
   macroMesh.castShadow = false;

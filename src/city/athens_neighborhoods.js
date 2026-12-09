@@ -37,6 +37,7 @@ const V6_MONUMENT_EXCLUSIONS = [
   { x: -639, z: -7,   r: 64 }, // Pnyx Assembly (V5) democratic auditorium & sightline protection
   { x: -596, z: -844, r: 34 }, // Academy Peristyle Gymnasium (18m NW of wall)
   { x: -355, z: -408, r: 22 }, // Agora SW Nymphaeum
+  { x: -255.8, z: -275.2, r: 15.0 }, // SE Fountain House (Enneakrounos — zero kiln/stair clipping!)
   { x: 66,   z: 160,  r: 20 }, // Sanctuary of Dionysus Reflecting Court
   { x: 92.1, z: 100.8, r: 44 }, // Carved Theatre of Dionysus hillside bowl (zero procedural house clipping!)
   // Path-C Hero Enterable Street of the Tripods Houses & Workshops (zero procedural overlap!)

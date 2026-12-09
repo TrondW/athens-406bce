@@ -21,6 +21,14 @@ import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 import { bearingToRotY } from '../geo/enu.js';
 import { mulberry32 } from '../core/rng.js';
 import { isInsideThemistocleanWall } from '../city/athens_master_plan.js';
+import {
+  createBasinWaterMaterial,
+  createFountainJetMaterial,
+  createFountainSplashDiscMaterial,
+  createWetStoneBasinMaterial,
+  buildParabolicWaterJetGeometry,
+  buildSplashCrownGeometry,
+} from '../core/webgpu_water.js';
 
 /** Monumental terracotta roof material — rich sun-baked Mediterranean terracotta (contrasts crisply with Pentelic marble!). */
 function monumentTiledRoofMaterial(tintHex = null) {
@@ -2430,7 +2438,7 @@ function buildClassicalStoa({ name, enu, bearingDeg, W, D, colH = 5.4, wings = f
   const backWallMat = marbleMaterial({ variant: 'poros', tint: 0xb9ab94, roughness: 0.88, vertexColors: true });
   const dadoMat = marbleMaterial({ variant: 'mossyAshlar', tint: 0x8b7e6b, roughness: 0.90 });
   const backWallGeo = tintGeoVerticalAO(makeBoxGeo(W, wallH, 0.65, 0, wallH / 2 + 0.3, -D / 2 + 0.32), 0.96, 0.93, 0.88, 0.68, 1.0, 0.64);
-  const backWallM = mergeToMesh([backWallGeo], backWallMat, { castShadow: true, receiveShadow: true, keepVertexColors: true, name: `${name}:back-wall` });
+  const backWallM = mergeToMesh([backWallGeo], backWallMat, { castShadow: true, receiveShadow: !String(name || '').toLowerCase().includes('fountain'), keepVertexColors: true, name: `${name}:back-wall` });
   if (backWallM) g.add(backWallM);
   // Dark dressed limestone orthostate dado course + horizontal stringcourse moulding along interior back wall
   addBox(g, W - 0.6, 1.32, 0.14, 0, 0.3 + 0.66, -D / 2 + 0.68, dadoMat, false);
@@ -2680,18 +2688,39 @@ function buildClassicalStoa({ name, enu, bearingDeg, W, D, colH = 5.4, wings = f
     polychrome: isHeroStoa,
   });
 
-  // Recessed civic doorway centered on back wall (or 9 bronze lion-head spouts & shimmering basin for SE Fountain House!)
+  // Recessed civic doorway centered on back wall (or 9 bronze lion-head spouts & planar-reflective shaded basin for SE Fountain House!)
   if (lowerName.includes('fountain')) {
-    const fWaterMat = getAegeanTurquoiseWaterMaterial();
-    const fStreamMat = getFountainStreamMaterial();
-    const fBronze = patinaBronzeMaterial({ color: new THREE.Color(0x3a2e20), roughness: 0.42 });
     const basinW = W - 2.4;
     const basinD = 2.1;
     const basinZ = -D * 0.5 + 1.85;
-    // Carved stone draw-basin trough & shimmering animated water surface inside SE Fountain House (Enneakrounos!)
+    const spoutLocalPoints = [];
+    for (let k = 0; k < 9; k++) {
+      const sx = -basinW * 0.44 + (k / 8) * (basinW * 0.88);
+      // In water BoxGeometry local space (mesh centered at x=0, z=basinZ), jet lands at z = (-D*0.5 + 1.72) - basinZ = -0.13
+      spoutLocalPoints.push([sx, (-D * 0.5 + 1.72) - basinZ]);
+    }
+    const { material: fWaterMat, reflectorTarget: fReflTarget } = createBasinWaterMaterial({
+      mode: 'covered',
+      usePlanarReflector: true,
+      spoutLocalPoints,
+    });
+    fReflTarget.position.set(0, 0.905, 0);
+    fReflTarget.rotation.x = -Math.PI * 0.5;
+    g.add(fReflTarget);
+    const fStreamMat = createFountainJetMaterial({ shaded: true });
+    const fSplashMat = createFountainSplashDiscMaterial({ shaded: true });
+    const fBronze = patinaBronzeMaterial({ color: new THREE.Color(0x3a2e20), roughness: 0.42 });
+    const wetTroughStone = createWetStoneBasinMaterial({ waterY: 0.90, wetBandH: 0.18, baseHex: 0xb6a386, veinHex: 0x8e7c62 });
+    // Carved stone draw-basin trough (dry outer poros curb, glossy darkened wet capillary inner walls & submerged floor!)
     addBox(g, basinW + 0.4, 0.72, 0.32, 0, 0.66, basinZ + basinD * 0.5, stone);
-    addBox(g, basinW, 0.08, basinD - 0.16, 0, 0.88, basinZ, fWaterMat, false);
-    const spBrz = [], spStr = [];
+    const innerTroughM = mergeToMesh([
+      makeBoxGeo(basinW, 0.14, basinD - 0.16, 0, 0.48, basinZ),
+      makeBoxGeo(basinW, 0.62, 0.06, 0, 0.72, basinZ + basinD * 0.5 - 0.18),
+      makeBoxGeo(basinW, 0.62, 0.06, 0, 0.72, basinZ - basinD * 0.5 + 0.12),
+    ], wetTroughStone, { castShadow: false, receiveShadow: true, name: `${name}:wet-trough-liner` });
+    if (innerTroughM) g.add(innerTroughM);
+    addBox(g, basinW, 0.05, basinD - 0.16, 0, 0.88, basinZ, fWaterMat, false);
+    const spBrz = [], spStr = [], spSpl = [];
     for (let k = 0; k < 9; k++) {
       const sx = -basinW * 0.44 + (k / 8) * (basinW * 0.88);
       const lion = makeLionSimaSpoutGeo(0.76);
@@ -2702,12 +2731,18 @@ function buildClassicalStoa({ name, enu, bearingDeg, W, D, colH = 5.4, wings = f
         new THREE.Vector3(sx, 1.62, -D * 0.5 + 1.32),
         new THREE.Vector3(sx, 0.88, -D * 0.5 + 1.72),
       ]);
-      spStr.push(new THREE.TubeGeometry(jc, 10, 0.036, 5, false));
+      spStr.push(buildParabolicWaterJetGeometry(jc, { rStart: 0.020, rEnd: 0.036, tubularSegments: 16, radialSegments: 8 }));
+      // Tight organic aerated plunge bubble crown right under each bronze lion spout (optical ripples handled in basin shader!)
+      const crown = buildSplashCrownGeometry(0.26, 0.16);
+      crown.translate(sx, 0.910, -D * 0.5 + 1.72);
+      spSpl.push(crown);
     }
     const fmB = mergeToMesh(spBrz, fBronze, { castShadow: false, receiveShadow: true, name: `${name}:lion-spouts` });
     const fmS = mergeToMesh(spStr, fStreamMat, { castShadow: false, receiveShadow: false, name: `${name}:water-streams` });
+    const fmP = mergeToMesh(spSpl, fSplashMat, { castShadow: false, receiveShadow: false, name: `${name}:water-splashes` });
     if (fmB) g.add(fmB);
     if (fmS) g.add(fmS);
+    if (fmP) g.add(fmP);
   } else {
     addRecessedPortal(g, 2.2, Math.min(3.4, colH * 0.65), 0, 0.3, -D / 2 + 0.66, 0, stone, wood, bronze);
   }
@@ -6480,56 +6515,12 @@ function buildCarvedMonumentPlanterBoxes() {
 //   - Monumental Academy Peristyle Gymnasium (V9 upper-left)
 // ===========================================================================
 
-let _aegeanWaterMat = null;
-function getAegeanTurquoiseWaterMaterial() {
-  if (_aegeanWaterMat) return _aegeanWaterMat;
-  // Round 47 [Shots 08, 12, 19, 20, 23]: Authentic Classical dark-emerald/slate limestone-basin & aqueduct water
-  // (deep natural absorption + subtle sunlit ripple sheen — ZERO bright cyan resort pool tint!)
-  const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: 0.12,
-    metalness: 0.14,
-    transparent: true,
-    opacity: 0.92,
-    side: THREE.DoubleSide,
-  });
-  mat.name = 'monument:shimmering-mediterranean-water';
-  const wp = positionWorld;
-  const t = time.mul(0.75);
-  const rip1 = mx_noise_float(vec3(wp.x.mul(0.85).add(t.mul(0.55)), wp.z.mul(0.85).sub(t.mul(0.40)), t.mul(0.24))).mul(0.5).add(0.5);
-  const rip2 = sin(wp.x.mul(2.6).add(wp.z.mul(1.9)).add(t.mul(2.1))).mul(0.5).add(0.5);
-  const rip3 = cos(wp.x.mul(4.2).sub(wp.z.mul(3.5)).sub(t.mul(2.8))).mul(0.5).add(0.5);
-  const shimmer = clamp(rip1.mul(0.56).add(rip2.mul(0.26)).add(rip3.mul(0.18)), 0.0, 1.0);
-  const deepSlate = tslColor(0x162624);
-  const midOliveTeal = tslColor(0x284542);
-  const sunlitGlint = tslColor(0x88a8a4);
-  let col = mix(deepSlate, midOliveTeal, smoothstep(0.18, 0.82, shimmer));
-  col = mix(col, sunlitGlint, smoothstep(0.78, 0.97, shimmer).mul(0.38));
-  mat.colorNode = col;
-  mat.emissiveNode = sunlitGlint.mul(smoothstep(0.82, 0.98, shimmer).mul(0.08));
-  mat.roughnessNode = mix(float(0.20), float(0.06), shimmer);
-  _aegeanWaterMat = mat;
-  return mat;
+function getAegeanTurquoiseWaterMaterial(mode = 'nymphaeum') {
+  return createBasinWaterMaterial({ mode });
 }
 
-let _fountainStreamMat = null;
 function getFountainStreamMaterial() {
-  if (_fountainStreamMat) return _fountainStreamMat;
-  // Glistening animated arched water stream jet from bronze lion-head spouts!
-  const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: 0.10,
-    metalness: 0.08,
-    transparent: true,
-    opacity: 0.78,
-    side: THREE.DoubleSide,
-  });
-  mat.name = 'monument:fountain-water-stream';
-  const vFlow = uv().x.mul(9.0).sub(time.mul(5.2));
-  const froth = sin(vFlow).mul(0.5).add(0.5).mul(0.65).add(mx_noise_float(positionWorld.mul(6.0)).mul(0.35));
-  const streamCol = mix(tslColor(0x78c4c8), tslColor(0xf2fafb), clamp(froth, 0.0, 1.0));
-  mat.colorNode = streamCol;
-  mat.emissiveNode = streamCol.mul(float(0.16));
-  _fountainStreamMat = mat;
-  return mat;
+  return createFountainJetMaterial();
 }
 
 let _embossedBronzeDomeMat = null;
@@ -7146,7 +7137,7 @@ function buildClassicalAqueducts() {
 
   const poros = marbleMaterial({ variant: 'poros', tint: 0xcabca4 });
   const pentelic = marbleMaterial({ variant: 'pentelic' });
-  const waterMat = getAegeanTurquoiseWaterMaterial();
+  const waterMat = getAegeanTurquoiseWaterMaterial('aqueduct');
   const patBronze = patinaBronzeMaterial({ color: new THREE.Color(0x3a2e20), roughness: 0.44 });
 
   const stoneGeos = [];
@@ -7261,15 +7252,32 @@ function buildClassicalAqueducts() {
     }
     baySpandrelBase.dispose();
 
-    // Continuous chamfered Pentelic stringcourse coping + twin channel parapet walls + gleaming shimmering water channel!
+    // Continuous chamfered Pentelic stringcourse coping + twin channel parapet walls w/ smooth procedural wet waterline!
     const midZ = totalLen * 0.5;
     trimGeos.push(placeLocal(makeBoxGeo(sp.width + 0.96, 0.42, totalLen + pierThick), 0, deckY + 0.05, midZ));
+    const wetParapetMat = createWetStoneBasinMaterial({ waterY: deckY + 1.34, wetBandH: 0.26, baseHex: 0xcabca4, veinHex: 0xa6987e });
+    const parapetGeos = [];
     for (const sx of [-1, 1]) {
-      stoneGeos.push(placeLocal(makeBoxGeo(0.75, 1.48, totalLen + pierThick), sx * (sp.width * 0.5 - 0.38), deckY + 0.92, midZ));
+      parapetGeos.push(placeLocal(makeBoxGeo(0.75, 1.48, totalLen + pierThick), sx * (sp.width * 0.5 - 0.38), deckY + 0.92, midZ));
       trimGeos.push(placeLocal(makeBoxGeo(0.98, 0.24, totalLen + pierThick), sx * (sp.width * 0.5 - 0.38), deckY + 1.74, midZ));
     }
     const waterW = sp.width - 1.50;
-    waterGeos.push(placeLocal(makeBoxGeo(waterW, 0.16, totalLen + pierThick - 0.4), 0, deckY + 1.26, midZ));
+    // Dressed submerged aqueduct stone specus floor blocks clearly visible beneath translucent flowing water!
+    parapetGeos.push(placeLocal(makeBoxGeo(waterW + 0.10, 0.16, totalLen + pierThick - 0.4), 0, deckY + 0.68, midZ));
+    const mParapet = mergeToMesh(parapetGeos, wetParapetMat, { castShadow: false, receiveShadow: true, name: `${sp.name}:wet-parapets` });
+    if (mParapet) root.add(mParapet);
+    const aqWaterGeo = placeLocal(makeBoxGeo(waterW, 0.16, totalLen + pierThick - 0.4), 0, deckY + 1.26, midZ);
+    if (sp.name === 'IlissosAqueduct') {
+      // Live distance-gated GPU planar reflection for W08 Ilissos Grand Aqueduct (reflects REAL stone parapets, clouds & mountains!)
+      const { material: aqPlanarMat, reflectorTarget: aqRefl } = createBasinWaterMaterial({ mode: 'aqueduct', usePlanarReflector: true });
+      aqRefl.position.set(sp.x0 + dx * 0.5, deckY + 1.34, sp.z0 + dz * 0.5);
+      aqRefl.rotation.x = -Math.PI * 0.5;
+      root.add(aqRefl);
+      const mIlissosW = mergeToMesh([aqWaterGeo], aqPlanarMat, { castShadow: false, receiveShadow: false, name: 'ilissos-aqueduct:planar-water' });
+      if (mIlissosW) root.add(mIlissosW);
+    } else {
+      waterGeos.push(aqWaterGeo);
+    }
   }
 
   const mStone = mergeToMesh(stoneGeos, poros, { castShadow: false, receiveShadow: true, name: 'aqueducts:dressed-stone' });
@@ -7370,6 +7378,30 @@ function buildNymphaeumPlazas() {
 
   for (const pl of PLAZAS) {
     const g = makeSiteGroup(pl.name, pl.enu, pl.bearingDeg, 0.35, { W: pl.W + 2.4, L: pl.D + 2.4, clearY: 0.42 });
+    // Precompute exact local spout impact coordinates for all 8 spouts so the planar-reflective basin renders physical interfering ripples!
+    const backD = 6.2;
+    const backZ = -pl.D * 0.5 + backD * 0.5;
+    const poolW = pl.W * 0.38;
+    const poolD = pl.D - backD - 2.6;
+    const poolZ = backZ + backD * 0.5 + poolD * 0.5 + 1.15;
+    const spoutWallZ = backZ + backD * 0.5 + 0.12;
+    const plazaSpoutPoints = [];
+    for (const sx of [-1, 1]) {
+      const px = sx * (pl.W * 0.27);
+      for (let spI = 0; spI < 4; spI++) {
+        const spX = px - poolW * 0.30 + (spI / 3) * (poolW * 0.60);
+        plazaSpoutPoints.push([spX, spoutWallZ + 2.02]);
+      }
+    }
+    // Dedicated real-time GPU planar reflector for this reflecting pool plaza (reflects REAL columns, banners, urns & flames!)
+    const { material: plazaWaterMat, reflectorTarget: plazaReflTarget } = createBasinWaterMaterial({
+      mode: 'nymphaeum',
+      usePlanarReflector: true,
+      spoutLocalPoints: plazaSpoutPoints,
+    });
+    plazaReflTarget.position.set(0, 0.48, 0);
+    plazaReflTarget.rotation.x = -Math.PI * 0.5;
+    g.add(plazaReflTarget);
     const marbleGeos = [];
     const parianGeos = [];
     const porosGeos = [];
@@ -7393,70 +7425,67 @@ function buildNymphaeumPlazas() {
     });
 
     // Raised back pergola terrace (+1.2m high along -Z back half) + central grand marble stair
-    const backD = 6.2;
-    const backZ = -pl.D * 0.5 + backD * 0.5;
     marbleGeos.push(makeBoxGeo(pl.W, 1.25, backD, 0, 0.62, backZ));
     for (let st = 0; st < 5; st++) {
       marbleGeos.push(makeBoxGeo(5.2, 0.25, 0.42, 0, 0.12 + st * 0.25, backZ + backD * 0.5 + 1.8 - st * 0.38));
     }
 
-    // Twin gleaming turquoise-azure reflecting water basins flanking the central promenade (front half +Z)
-    const poolW = pl.W * 0.38;
-    const poolD = pl.D - backD - 2.6;
-    const poolZ = backZ + backD * 0.5 + poolD * 0.5 + 1.15;
+    // Twin gleaming reflecting water basins with rich glossy capillary wet-stone curbs (0.16m wet meniscus, ZERO z-fighting!)
+    const wetBasinCurbMat = createWetStoneBasinMaterial({ waterY: 0.46, wetBandH: 0.16, baseHex: 0xd9cbb2, veinHex: 0xb5a48a });
+    const wetBasinGeos = [];
     for (const sx of [-1, 1]) {
       const px = sx * (pl.W * 0.27);
-      // Moulded Pentelic pool curb walls framing the basin
+      // Moulded Pentelic pool curb walls + submerged cistern floor + submerged marble ledges using smooth procedural wetting!
       const wallH = 0.58;
-      marbleGeos.push(makeBoxGeo(poolW + 0.7, wallH, 0.42, px, wallH * 0.5, poolZ - poolD * 0.5 - 0.16));
-      marbleGeos.push(makeBoxGeo(poolW + 0.7, wallH, 0.42, px, wallH * 0.5, poolZ + poolD * 0.5 + 0.16));
-      marbleGeos.push(makeBoxGeo(0.42, wallH, poolD + 0.5, px - poolW * 0.5 - 0.16, wallH * 0.5, poolZ));
-      marbleGeos.push(makeBoxGeo(0.42, wallH, poolD + 0.5, px + poolW * 0.5 + 0.16, wallH * 0.5, poolZ));
-      // Dark weathered stone cistern floor + stepped submerged marble ledge + dignified dark reflective water (ZERO polka-dot lily pads in 19 V6!)
-      porosGeos.push(makeBoxGeo(poolW, 0.08, poolD, px, 0.06, poolZ));
-      marbleGeos.push(makeBoxGeo(poolW - 0.16, 0.16, 0.36, px, 0.22, poolZ - poolD * 0.5 + 0.18));
-      marbleGeos.push(makeBoxGeo(poolW - 0.16, 0.16, 0.36, px, 0.22, poolZ + poolD * 0.5 - 0.18));
+      wetBasinGeos.push(makeBoxGeo(poolW + 0.7, wallH, 0.42, px, wallH * 0.5, poolZ - poolD * 0.5 - 0.16));
+      wetBasinGeos.push(makeBoxGeo(poolW + 0.7, wallH, 0.42, px, wallH * 0.5, poolZ + poolD * 0.5 + 0.16));
+      wetBasinGeos.push(makeBoxGeo(0.42, wallH, poolD + 0.5, px - poolW * 0.5 - 0.16, wallH * 0.5, poolZ));
+      wetBasinGeos.push(makeBoxGeo(0.42, wallH, poolD + 0.5, px + poolW * 0.5 + 0.16, wallH * 0.5, poolZ));
+      wetBasinGeos.push(makeBoxGeo(poolW, 0.08, poolD, px, 0.06, poolZ));
+      wetBasinGeos.push(makeBoxGeo(poolW - 0.16, 0.16, 0.36, px, 0.22, poolZ - poolD * 0.5 + 0.18));
+      wetBasinGeos.push(makeBoxGeo(poolW - 0.16, 0.16, 0.36, px, 0.22, poolZ + poolD * 0.5 - 0.18));
       waterGeos.push(makeBoxGeo(poolW - 0.04, 0.08, poolD - 0.04, px, 0.44, poolZ));
 
-      // Carved marble guardian krater seated proudly on a plinth inside each reflecting pool!
-      pushGuardianLionGeos(parianGeos, px, 0.08, poolZ - 0.4, 0, 1.02);
+      // Carved marble guardian krater seated cleanly forward in each reflecting pool (with darkened wet waterline plinth ring!)
+      pushGuardianLionGeos(wetBasinGeos, px, 0.08, poolZ + 0.92, 0, 0.90);
 
       // Round 46 [Shots 08, 20]: ENNEAKROUNOS BRONZE LION-HEAD WATERSPOUTS & ARCHED GLISTENING WATER STREAMS!
       // 4 sculpted patinated bronze lion-head waterspouts per basin (8 + 1 central = 9 "Enneakrounos" spouts!)
-      // pouring glistening arched translucent water jets into the shimmering reflecting pool with splash foam rings!
-      const spoutWallZ = backZ + backD * 0.5 + 0.12;
+      // pouring glistening arched translucent water jets into the shimmering reflecting pool with organic plunge foam!
       const spoutY = 1.42;
       const streamMat = getFountainStreamMaterial();
+      const splashMat = createFountainSplashDiscMaterial();
       const streamGeos = [];
       const splashGeos = [];
       const nSpouts = 4;
       for (let spI = 0; spI < nSpouts; spI++) {
-        const spX = px - poolW * 0.36 + (spI / (nSpouts - 1)) * (poolW * 0.72);
+        const spX = px - poolW * 0.30 + (spI / (nSpouts - 1)) * (poolW * 0.60);
         // Sculpted marble spout pilaster plaque behind each bronze lion head
         marbleGeos.push(makeBoxGeo(0.54, 1.18, 0.24, spX, 0.96, spoutWallZ));
         // Patinated bronze lion-head waterspout
         const lion = makeLionSimaSpoutGeo(0.92);
         lion.translate(spX, spoutY, spoutWallZ + 0.16);
         bronzeGeos.push(lion);
-        // Parabolic arched glistening water stream pouring into the basin
+        // Organic tapered parabolic glistening aerated water stream pouring into the basin
         const jetCurve = new THREE.CatmullRomCurve3([
           new THREE.Vector3(spX, spoutY - 0.04, spoutWallZ + 0.34),
           new THREE.Vector3(spX, spoutY - 0.14, spoutWallZ + 0.95),
           new THREE.Vector3(spX, spoutY - 0.48, spoutWallZ + 1.55),
           new THREE.Vector3(spX, 0.44, spoutWallZ + 2.02),
         ]);
-        streamGeos.push(new THREE.TubeGeometry(jetCurve, 12, 0.048, 6, false));
-        // Shimmering white splash foam ring on the basin water surface
-        const ring = new THREE.TorusGeometry(0.24, 0.035, 5, 14);
-        ring.rotateX(Math.PI * 0.5);
-        ring.translate(spX, 0.49, spoutWallZ + 2.02);
-        splashGeos.push(ring);
+        streamGeos.push(buildParabolicWaterJetGeometry(jetCurve, { rStart: 0.024, rEnd: 0.044, tubularSegments: 16, radialSegments: 8 }));
+        // Tight organic 3D aerated bubble plunge crown (optical concentric wave ripples handled in basin shader!)
+        const crown = buildSplashCrownGeometry(0.30, 0.20);
+        crown.translate(spX, 0.492, spoutWallZ + 2.02);
+        splashGeos.push(crown);
       }
       const stM = mergeToMesh(streamGeos, streamMat, { castShadow: false, receiveShadow: false, name: `${pl.name}:water-streams` });
-      const spM = mergeToMesh(splashGeos, streamMat, { castShadow: false, receiveShadow: false, name: `${pl.name}:water-splashes` });
+      const spM = mergeToMesh(splashGeos, splashMat, { castShadow: false, receiveShadow: false, name: `${pl.name}:water-splashes` });
       if (stM) g.add(stM);
       if (spM) g.add(spM);
     }
+    const wetBasinM = mergeToMesh(wetBasinGeos, wetBasinCurbMat, { castShadow: false, receiveShadow: true, name: `${pl.name}:wet-basin-curbs` });
+    if (wetBasinM) g.add(wetBasinM);
 
     // Colonnaded Marble Pergola / Stoa along the raised back terrace (lean detail 0.20!)
     const colH = 5.4;
@@ -7542,10 +7571,10 @@ function buildNymphaeumPlazas() {
       goldGeos.push(acro);
     }
 
-    // 4 flanking smoking bronze tripod braziers
+    // 4 flanking smoking bronze tripod braziers (rear pair seated cleanly back on upper terrace beside the central stair, clear of lion spout housings!)
     for (const [bx, by, bz] of [
-      [-3.1, 1.24, backZ + backD * 0.5 + 0.25],
-      [ 3.1, 1.24, backZ + backD * 0.5 + 0.25],
+      [-2.55, 1.24, backZ + backD * 0.5 - 1.15],
+      [ 2.55, 1.24, backZ + backD * 0.5 - 1.15],
       [-3.2, 0.04, pl.D * 0.5 - 1.1],
       [ 3.2, 0.04, pl.D * 0.5 - 1.1],
     ]) {
@@ -7557,7 +7586,7 @@ function buildNymphaeumPlazas() {
       mergeToMesh(porosGeos, poros, { castShadow: false, receiveShadow: true, name: `${pl.name}:podium` }),
       mergeToMesh(marbleGeos, pentelic, { castShadow: pl.castMain, receiveShadow: true, name: `${pl.name}:marble` }),
       mergeToMesh(parianGeos, parian, { castShadow: false, receiveShadow: true, name: `${pl.name}:lions` }),
-      mergeToMesh(waterGeos, waterMat, { castShadow: false, receiveShadow: false, name: `${pl.name}:water` }),
+      mergeToMesh(waterGeos, plazaWaterMat, { castShadow: false, receiveShadow: false, name: `${pl.name}:water` }),
       mergeToMesh(timberGeos, timberMat, { castShadow: false, receiveShadow: true, name: `${pl.name}:pergola-timber` }),
       mergeToMesh(vineGeos, vineMat, { castShadow: false, receiveShadow: true, name: `${pl.name}:vines-lilies` }),
       mergeToMesh(lotusGeos, lotusMat, { castShadow: false, receiveShadow: false, name: `${pl.name}:lotus` }),

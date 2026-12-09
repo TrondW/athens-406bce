@@ -13,6 +13,15 @@ import {
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
+import {
+  createBasinWaterMaterial,
+  createFountainJetMaterial,
+  createFountainSplashDiscMaterial,
+  createCalmTroughWaterMaterial,
+  createWetStoneBasinMaterial,
+  buildParabolicWaterJetGeometry,
+  buildSplashCrownGeometry,
+} from '../core/webgpu_water.js';
 import { marbleMaterial } from '../materials/marble.js';
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { getPbrSet } from '../materials/pbr_textures.js';
@@ -565,75 +574,23 @@ function createLeukomataDecreeMaterial() {
   return mat;
 }
 
-/** Translucent frothy silver-white specular flowing water jet TSL material for Classical Stone Fountain Houses (Krenai). */
+/** Translucent aerated parabolic water jet TSL material for Classical Stone Fountain Houses (Krenai). */
 function createFountainWaterJetMaterial() {
-  const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: 0.06,
-    metalness: 0.12,
-    transparent: true,
-    depthWrite: false,
-  });
-  mat.name = 'athens-krene-water-jet-tsl';
-  const u = uv().x;
-  const v = uv().y;
-  const streak = sin(v.mul(36.0).sub(time.mul(11.0)).add(sin(u.mul(18.0)).mul(1.8))).mul(0.5).add(0.5);
-  const sparkle = pow(streak, float(2.4));
-  const coreFade = smoothstep(0.0, 0.15, v).mul(float(1.0).sub(smoothstep(0.92, 1.0, v)));
-  mat.colorNode = mix(color(0x9ec4cc), color(0xf4fafc), sparkle);
-  mat.emissiveNode = color(0xdaf0f5).mul(sparkle.mul(0.32));
-  mat.opacityNode = clamp(float(0.28).add(sparkle.mul(0.42)).mul(float(0.65).add(coreFade.mul(0.35))), 0.18, 0.70);
-  return mat;
+  return createFountainJetMaterial();
 }
 
-/** Deep realistic dark-turquoise reflective rippling fountain basin water pool TSL material. */
+/** Crystal translucent rippling fountain basin water pool TSL material with concentric impact waves & lacy foam. */
 function createFountainPoolMaterial() {
-  const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: 0.07,
-    metalness: 0.06,
-  });
-  mat.name = 'athens-krene-water-pool-tsl';
-  const u = uv().x.sub(0.5);
-  const v = uv().y.sub(0.46);
-  const wp = positionWorld;
-  const r1 = u.mul(u).add(v.mul(v)).sqrt();
-  const r2 = u.add(0.31).mul(u.add(0.31)).add(v.mul(v)).sqrt();
-  const r3 = u.sub(0.31).mul(u.sub(0.31)).add(v.mul(v)).sqrt();
-  const rip = sin(r1.mul(58.0).sub(time.mul(6.4)))
-    .add(sin(r2.mul(54.0).sub(time.mul(5.8))))
-    .add(sin(r3.mul(54.0).sub(time.mul(6.1))))
-    .mul(0.18).add(0.5);
-  // Crisp white frothy splash-foam rings directly under the 3 lion-spout water jets!
-  const ring = (r) => smoothstep(0.015, 0.035, r).mul(float(1.0).sub(smoothstep(0.055, 0.095, r)))
-    .add(float(1.0).sub(smoothstep(0.0, 0.042, r)).mul(0.85));
-  const splash = clamp(ring(r1).add(ring(r2)).add(ring(r3)), 0.0, 1.0);
-  // Muted dark greenish-grey stone fountain cistern water (natural low saturation — zero neon cyan!)
-  const viewDir = normalize(cameraPosition.sub(wp));
-  const fresnel = pow(float(1.0).sub(clamp(viewDir.y, 0.0, 1.0)), float(3.4));
-  const glint = pow(clamp(rip, 0.0, 1.0), float(5.0));
-  let col = mix(color(0x16211e), color(0x283631), clamp(rip, 0.0, 1.0));
-  col = mix(col, color(0x46544f), fresnel.mul(0.20));
-  col = mix(col, color(0xcbd6d2), splash.mul(0.55));
-  mat.colorNode = col;
-  mat.emissiveNode = color(0x52645e).mul(glint.mul(0.06)).add(color(0xbac8c4).mul(splash.mul(0.10)));
-  mat.normalNode = bumpMap(rip.add(splash.mul(0.5)), float(0.82));
-  return mat;
+  return createBasinWaterMaterial({ mode: 'krene' });
 }
 
-/** Calm natural water surface (ZERO fountain spout splash dashes!) for clay settling tanks, louteria & stone troughs. */
+/** Calm optical water surface with capillary micro-ripples & Schlick Fresnel for troughs, louteria & clay settling tanks. */
 function createCalmWaterMaterial(shallowHex = 0x263b3e, deepHex = 0x152528, rough = 0.24) {
-  const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: rough,
-    metalness: 0.04,
+  return createCalmTroughWaterMaterial({
+    shallowHex,
+    deepHex,
+    turbidity: rough >= 0.30 ? 0.82 : 0.0,
   });
-  mat.name = `athens-calm-water-${shallowHex.toString(16)}`;
-  const wp = positionWorld;
-  const n1 = mx_noise_float(vec3(wp.x.mul(2.4), time.mul(0.35), wp.z.mul(2.4))).mul(0.5).add(0.5);
-  const n2 = mx_noise_float(vec3(wp.x.mul(6.2).add(1.7), time.mul(0.55), wp.z.mul(6.2))).mul(0.5).add(0.5);
-  const rip = n1.mul(0.62).add(n2.mul(0.38));
-  mat.colorNode = mix(color(deepHex), color(shallowHex), rip);
-  mat.normalNode = bumpMap(rip, float(0.38));
-  mat.roughnessNode = clamp(float(rough).add(rip.sub(0.5).mul(0.10)), 0.14, 0.65);
-  return mat;
 }
 
 /** Alpha-cutout botanical grape-leaf foliage card TSL material (ZERO N64 solid origami triangles!). */
@@ -3010,15 +2967,24 @@ function buildIconicCivicAndSacredLandmarks() {
     const roofTileM = new THREE.Mesh(roofTileGeo, terracotta);
     roofTileM.castShadow = false; roofTileM.userData.castShadow = false;
 
-    // Dark submerged basin floor below the water surface (no flat grey vertical wall above waterline!)
-    const linerGeo = boxG(3.18, 0.50, 1.78, 0, 0.65, 0.10);
-    const linerM = new THREE.Mesh(linerGeo, darkStone);
+    // Submerged carved limestone basin floor + recessed inner capillary wet-stone liner strictly BELOW coping rim (y <= 1.075 < 1.125!)
+    // Eliminates the raised dark-brown frame on W03's limestone coping while showing authentic glossy wet inner walls!
+    const wetKreneStone = createWetStoneBasinMaterial({ waterY: 1.01, wetBandH: 0.11, baseHex: 0xd6c6ac, veinHex: 0xb5a48a });
+    const linerGeo = mergeGeometries([
+      boxG(3.18, 0.50, 1.78, 0, 0.65, 0.10),
+      boxG(3.14, 0.22, 0.03, 0, 0.965, -0.74),
+      boxG(3.14, 0.22, 0.03, 0, 0.965,  0.94),
+      boxG(0.03, 0.22, 1.70, -1.56, 0.965, 0.10),
+      boxG(0.03, 0.22, 1.70,  1.56, 0.965, 0.10),
+    ], false);
+    const linerM = new THREE.Mesh(linerGeo, wetKreneStone);
     linerM.castShadow = false; linerM.userData.castShadow = false;
     fg.add(stoneM, roofTileM, linerM);
 
     // 3 Architectural Sculpted Bronze Lion-Head Spouts (mane collar + brow + snout + tapered pipe — ZERO bowling balls!)
     const spoutParts = [];
     const jetParts = [];
+    const crownParts = [];
     for (const sx of [-0.98, 0.0, 0.98]) {
       // Sculpted bronze mane medallion collar
       spoutParts.push(nonIdx(new THREE.TorusGeometry(0.135, 0.036, 6, 10).translate(sx, 1.76, -0.66)));
@@ -3027,27 +2993,46 @@ function buildIconicCivicAndSacredLandmarks() {
       spoutParts.push(boxG(0.15, 0.09, 0.12, sx, 1.73, -0.61));
       // Tapered architectural bronze water spout pipe emerging from lion's jaws
       spoutParts.push(nonIdx(new THREE.CylinderGeometry(0.032, 0.044, 0.24, 8).rotateX(Math.PI / 2 + 0.12).translate(sx, 1.70, -0.54)));
-      // Thin translucent frothy silver-white parabolic water stream into the dark basin
+      // Organic tapered translucent aerated parabolic water stream into the crystal basin
       const curve = new THREE.CatmullRomCurve3([
         new THREE.Vector3(sx, 1.69, -0.43),
         new THREE.Vector3(sx, 1.56, -0.18),
         new THREE.Vector3(sx, 1.32, 0.04),
-        new THREE.Vector3(sx, 1.00, 0.18),
+        new THREE.Vector3(sx, 0.99, 0.18),
       ]);
-      jetParts.push(nonIdx(new THREE.TubeGeometry(curve, 12, 0.022, 6, false)));
+      jetParts.push(buildParabolicWaterJetGeometry(curve, { rStart: 0.017, rEnd: 0.032, tubularSegments: 14, radialSegments: 8 }));
+      const crown = buildSplashCrownGeometry(0.22, 0.15);
+      crown.translate(sx, 1.020, 0.18);
+      crownParts.push(crown);
     }
     const spoutM = new THREE.Mesh(mergeGeometries(spoutParts, false), bronze);
     spoutM.castShadow = false; spoutM.userData.castShadow = false;
     const jetM = new THREE.Mesh(mergeGeometries(jetParts, false), waterJetMat);
     jetM.castShadow = false; jetM.userData.castShadow = false;
+    const crownM = new THREE.Mesh(mergeGeometries(crownParts, false), createFountainSplashDiscMaterial());
+    crownM.castShadow = false; crownM.userData.castShadow = false;
 
-    // Deep dark-turquoise reflective rippling water pool filling basin right up to coping rim (y = 1.07)
-    const poolGeo = new THREE.PlaneGeometry(3.18, 1.82, 1, 1);
+    // Crystal translucent rippling fountain basin water pool (with real GPU planar reflection on hero Agora Krene!)
+    const usePlanar = cx < 0;
+    let poolMatUse = waterPoolMat;
+    if (usePlanar) {
+      // Exact local spout impact coordinates inside poolM (mesh centered at x=0, z=0.10; jets plunge at z=0.18 -> local z=+0.08)
+      const { material: pMat, reflectorTarget: pTarget } = createBasinWaterMaterial({
+        mode: 'krene',
+        usePlanarReflector: true,
+        spoutLocalPoints: [[-0.98, 0.08], [0.0, 0.08], [0.98, 0.08]],
+      });
+      pTarget.position.set(0, 1.01, 0.10);
+      pTarget.rotation.x = -Math.PI * 0.5;
+      fg.add(pTarget);
+      poolMatUse = pMat;
+    }
+    const poolGeo = new THREE.PlaneGeometry(3.16, 1.78, 1, 1);
     poolGeo.rotateX(-Math.PI / 2);
-    const poolM = new THREE.Mesh(poolGeo, waterPoolMat);
-    poolM.position.set(0, 1.07, 0.10);
+    const poolM = new THREE.Mesh(poolGeo, poolMatUse);
+    poolM.position.set(0, 1.01, 0.10);
     poolM.castShadow = false; poolM.userData.castShadow = false;
-    fg.add(spoutM, jetM, poolM);
+    fg.add(spoutM, jetM, crownM, poolM);
 
     g.add(fg);
   };
@@ -7545,7 +7530,7 @@ function buildCitywideDistrictStreetDressing(propPools) {
   const wreathGeo = nonIdx(new THREE.TorusGeometry(0.16, 0.032, 6, 12).translate(0, 1.14, 0.15));
   const hermSpots = [
     // Placed strictly on sidewalk curbs / house-corners — NEVER obstructing chariot lanes!
-    { x: -438.2, z: -555.4, ry:  0.45, sc: 0.98 }, // 07 Panathenaic Way curb side
+    { x: -438.2, z: -546.5, ry:  0.45, sc: 0.98 }, // 07 Panathenaic Way curb side (clear of Eridanos stream!)
     { x: -421.5, z: -535.5, ry:  2.35, sc: 0.98 }, // 07 Panathenaic Way east curb
     { x: -294.8, z: -386.8, ry:  0.95, sc: 0.96 }, // 11 Living Closeup edge
     { x: -330.2, z: -425.0, ry: -1.45, sc: 0.98 }, // 08 Agora Market corner
@@ -7620,7 +7605,7 @@ function buildCitywideDistrictStreetDressing(propPools) {
     nonIdx(new THREE.ConeGeometry(0.11, 0.09, 8).translate(0.38, 2.22, 0)),
   ], false);
   const lampSpots = [
-    { x: -442.0, z: -553.0, ry:  0.82, sc: 1.0 },
+    { x: -442.0, z: -547.2, ry:  0.82, sc: 1.0 },
     { x: -291.5, z: -385.0, ry: -0.65, sc: 1.0 },
     { x: -522.0, z: -129.0, ry: -0.70, sc: 0.96 },
     { x:  154.5, z: -224.0, ry:  2.30, sc: 0.96 },
@@ -7646,8 +7631,8 @@ function buildCitywideDistrictStreetDressing(propPools) {
     addPool(propPools.wickerBasket2, -338.2, -433.8, 2.0, 0.96);
     addPool(propPools.ceramicVase2,  -340.5, -434.2, 1.4, 0.95);
     addPool(propPools.barrels,       -341.2, -436.4, 0.2, 0.92);
-    // 07 Panathenaic Way
-    addPool(propPools.ceramicVase2,  -438.4, -550.2, 1.2, 0.96);
+    // 07 Panathenaic Way (cleanly clear of Eridanos south embankment!)
+    addPool(propPools.ceramicVase2,  -438.4, -548.2, 1.2, 0.96);
     addPool(propPools.wickerBasket1, -435.0, -547.8, 0.5, 0.96);
     addPool(propPools.barrels,       -433.8, -539.5, 0.8, 0.92);
     // 06 Melite Hillside doorsteps

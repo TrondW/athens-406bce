@@ -13,6 +13,7 @@ import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { getPbrSet, sampleTriplanarPbr, sampleStochasticPbr, voronoiPatchNoise, perturbWorldNormal } from '../materials/pbr_textures.js';
 import { heightAt } from '../world/athens_heightfield.js';
 import { ANCIENT_ROADS, ANCIENT_STREAMS } from './athens_master_plan.js';
+import { createRiverWaterMaterial } from '../core/webgpu_water.js';
 
 /** Resample a polyline to dense points spaced at most `stepM` meters apart. */
 function densifyPolyline(pts, stepM = 8.0) {
@@ -189,6 +190,55 @@ function buildDrapedRibbonGeometry(pts, width, yOffset = 0.085, stepM = 4.5, ski
 }
 
 /**
+ * Build a HORIZONTAL cross-section level channel water ribbon for masonry-walled canals (`eridanos`, `greatDrain`):
+ * Samples `heightAt` across 5 lateral points at every cross-section and places the flat water plane cleanly
+ * ABOVE the highest terrain bulge (`maxBed + liftAboveBed`), guaranteeing ZERO terrain triangles or fin seams
+ * ever poke through the water surface in W01, W02, or W09!
+ */
+function buildLevelChannelWaterGeometry(pts, width, liftAboveBed = 0.34, stepM = 2.4) {
+  const dense = densifyPolyline(pts, stepM);
+  const positions = new Float32Array(dense.length * 2 * 3);
+  const uvs = new Float32Array(dense.length * 2 * 2);
+  const indices = [];
+  const hw = width * 0.5;
+  let dist = 0;
+  for (let i = 0; i < dense.length; i++) {
+    const [x, z] = dense[i];
+    if (i > 0) dist += Math.hypot(x - dense[i - 1][0], z - dense[i - 1][1]);
+    const prev = dense[Math.max(0, i - 1)];
+    const next = dense[Math.min(dense.length - 1, i + 1)];
+    let dx = next[0] - prev[0], dz = next[1] - prev[1];
+    const inv = 1 / (Math.hypot(dx, dz) || 1);
+    dx *= inv; dz *= inv;
+    const rx = -dz, rz = dx;
+    let maxBed = -1e9;
+    for (const f of [-1.0, -0.5, 0.0, 0.5, 1.0]) {
+      const sy = heightAt(x + rx * hw * f, z + rz * hw * f);
+      if (sy > maxBed) maxBed = sy;
+    }
+    const yW = maxBed + liftAboveBed;
+    const lx = x - rx * hw, lz = z - rz * hw;
+    const rxp = x + rx * hw, rzp = z + rz * hw;
+    const base = i * 2;
+    const vCoord = dist * 0.1;
+    positions[base * 3] = lx; positions[base * 3 + 1] = yW; positions[base * 3 + 2] = lz;
+    positions[(base + 1) * 3] = rxp; positions[(base + 1) * 3 + 1] = yW; positions[(base + 1) * 3 + 2] = rzp;
+    uvs[base * 2] = 0; uvs[base * 2 + 1] = vCoord;
+    uvs[(base + 1) * 2] = 1; uvs[(base + 1) * 2 + 1] = vCoord;
+    if (i < dense.length - 1) {
+      const a = base, b = base + 1, c = base + 2, d = base + 3;
+      indices.push(a, b, c, b, d, c);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
  * Build a 3D terrain-following bevelled stone curb or stream embankment wall ribbon offset by `lateralOffset`
  * from a polyline. Uses a chamfered 6-point bevelled stone cross-section rooted below grade so it never floats,
  * and optionally appends a recessed carved stone rainwater gutter channel along the road-facing edge (`gutterSide`).
@@ -231,7 +281,8 @@ function buildCurbWallRibbonGeometry(pts, {
     const xBi = xMid + rx * (hwLoc - bevLoc), zBi = zMid + rz * (hwLoc - bevLoc);
     const xB = xMid + rx * hwLoc, zB = zMid + rz * hwLoc;
     const yC = heightAt(cx, cz);
-    const yBase = Math.max(heightAt(xMid, zMid), yC - 0.75);
+    // Sample inner, center & outer edges so sloped hills (e.g. Eridanos Aqueduct bank in W02) NEVER bury the stone curb!
+    const yBase = Math.max(heightAt(xMid, zMid), heightAt(xA, zA), heightAt(xB, zB), yC - 0.50);
     const yTop = yBase + heightAbove + jitterH;
     const yShoulder = yTop - Math.max(bevelDrop, 0.075);
     const yBot = yBase - buryDepth;
@@ -259,9 +310,18 @@ function buildCurbWallRibbonGeometry(pts, {
       const b0 = (i + 1) * nProf;
       for (let k = 0; k < nProf - 1; k++) {
         const p0 = a0 + k, p1 = a0 + k + 1, p2 = b0 + k, p3 = b0 + k + 1;
-        indices.push(p0, p2, p1, p1, p2, p3);
+        // Outward-facing CCW winding on ALL 5 faces (left wall, bevel, top coping +Y, bevel, right wall)!
+        indices.push(p0, p1, p2, p1, p3, p2);
       }
     }
+  }
+
+  // Watertight solid outward-facing end-caps at BOTH ends (`i = 0` & `i = dense.length - 1`) -> ZERO open hollow curb cutaways (W01 P0-3!)
+  if (dense.length >= 2) {
+    const s0 = 0;
+    indices.push(s0, s0 + 5, s0 + 1, s0 + 1, s0 + 5, s0 + 2, s0 + 2, s0 + 5, s0 + 4, s0 + 2, s0 + 4, s0 + 3);
+    const e0 = (dense.length - 1) * nProf;
+    indices.push(e0, e0 + 1, e0 + 5, e0 + 1, e0 + 2, e0 + 5, e0 + 2, e0 + 4, e0 + 5, e0 + 2, e0 + 3, e0 + 4);
   }
 
   const curbGeo = new THREE.BufferGeometry();
@@ -783,9 +843,10 @@ function createMossyBankMaterial() {
   const vPatch = voronoiPatchNoise(vec2(wp.x, wp.z).mul(0.24), 0.88);
   const nMacro = mx_fractal_noise_float(wp.mul(0.18), 2, 2.0, 0.5).mul(0.5).add(0.5);
 
-  // Damp waterline edges & organic Voronoi moss growth along stream banks
-  const edgeDamp = float(1.0).sub(smoothstep(0.18, 0.42, uCross.min(float(1.0).sub(uCross))));
-  const mossMask = clamp(smoothstep(0.25, 0.72, vPatch.cellId).mul(0.68).add(edgeDamp.mul(0.55)), 0.0, 0.94);
+  // Bold realistic capillary wet darkened waterline meniscus along BOTH left & right vertical stone walls up to the shoulder bevel (W01, W02, W09!)
+  // Top bevelled coping cap (`uCross in 0.34..0.66`) stays crisp sunlit dry dressed Attic limestone!
+  const edgeDamp = float(1.0).sub(smoothstep(0.22, 0.33, uCross.min(float(1.0).sub(uCross))));
+  const mossMask = clamp(smoothstep(0.28, 0.74, vPatch.cellId).mul(0.55).add(edgeDamp.mul(0.55)), 0.0, 0.92);
 
   // Dressed embankment block joints every ~1.25m
   const blockFrac = fract(vAlong.mul(1.6));
@@ -795,94 +856,83 @@ function createMossyBankMaterial() {
   const rawStone = stone.diff;
   const rawLuma = rawStone.r.mul(0.30).add(rawStone.g.mul(0.59)).add(rawStone.b.mul(0.11));
   const stoneNorm = clamp(mix(vec3(rawLuma), rawStone, float(0.45)).div(vec3(0.24, 0.21, 0.17)), 0.58, 1.32);
-  const dryCol = color(0xc2b59c).mul(stoneNorm);
+  const dryCol = color(0xc6b99f).mul(stoneNorm);
   const wetMossCol = mix(color(0x9a967a).mul(stoneNorm), mossy.diff.mul(vec3(1.05, 1.12, 0.84)), float(0.55));
   let col = mix(dryCol, wetMossCol, mossMask.mul(0.68))
     .mul(float(0.76).add(blockJoint.mul(0.24)))
     .mul(float(0.90).add(nMacro.mul(0.18)));
-  // Restrained olive-moss tucked only along damp lower waterline crevices (ZERO stark dark-green vertical strip!)
-  const lushBankMoss = edgeDamp.mul(smoothstep(0.45, 0.82, vPatch.cellHash2)).mul(0.55);
-  col = mix(col, mix(color(0x4b5c32), color(0x64743e), nMacro), lushBankMoss.mul(0.42));
-  // Subtle damp darkened waterline soak along the stream-facing base
-  col = mix(col, col.mul(vec3(0.74, 0.77, 0.68)), edgeDamp.mul(0.34));
+  // Restrained olive-moss tucked only along damp lower waterline crevices
+  const lushBankMoss = edgeDamp.mul(smoothstep(0.42, 0.80, vPatch.cellHash2)).mul(0.62);
+  col = mix(col, mix(color(0x3f5228), color(0x586b34), nMacro), lushBankMoss.mul(0.48));
+  // Rich glossy wet capillary waterline soak along lower water-facing masonry (keeps stone texture visible in W02 shadows!)
+  col = mix(col, col.mul(vec3(0.35, 0.37, 0.33)), edgeDamp.mul(0.86));
 
   const ao = pow(clamp(mix(stone.ao, mossy.ao, mossMask.mul(0.5)), 0.16, 1.0), float(1.18));
-  col = col.mul(float(0.74).add(ao.mul(0.28)));
+  col = col.mul(float(0.78).add(ao.mul(0.26)));
 
   const nPertW = perturbWorldNormal(nW, mix(stone.normalDelta, mossy.normalDelta, mossMask), 1.24);
   mat.colorNode = col;
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
-  // Wet lower limestone near the Eridanos waterline gleams subtly at low roughness
+  // Wet lower limestone right along the waterline gleams crisply (roughness ~0.08) while top coping stays dry stone!
   mat.roughnessNode = clamp(
-    mix(stone.rough, mossy.rough, mossMask).sub(edgeDamp.mul(0.26)).add(0.04),
-    0.34,
+    mix(stone.rough, mossy.rough, mossMask).sub(edgeDamp.mul(0.78)).add(0.04),
+    0.08,
     0.94,
   );
   return mat;
 }
 
 /**
- * Animated WebGPU TSL Recessed Mediterranean Spring Stream Material for the Eridanos & Ilissos:
- * Translucent amber-olive shallow pebble-bed edges grading into deep crystalline Aegean emerald-slate,
- * multi-frequency flowing capillary ripples, realistic sky Fresnel reflection, and sunlit water sparkle!
+ * Feathered Dark Wet River-Pebble & Damp Capillary Bank Apron Material (`W01`, `W02`, `W07`):
+ * Sits cleanly beneath and slightly wider than the Eridanos & Ilissos water ribbons so water NEVER clips
+ * onto bone-dry beige sand — instead transitioning organically across glistening dark wet river pebbles!
  */
-function createStreamMaterial() {
+function createWetRiverbankApronMaterial() {
+  const dirtPbr = getPbrSet('stony_dirt_path');
   const mat = new THREE.MeshStandardNodeMaterial({
-    roughness: 0.14,
-    metalness: 0.05,
+    roughness: 0.11,
+    metalness: 0.02,
+    transparent: true,
+    depthWrite: false,
     polygonOffset: true,
     polygonOffsetFactor: -1,
+    polygonOffsetUnits: -2,
   });
-  mat.name = 'athens-stream-water-tsl';
+  mat.name = 'athens-wet-riverbank-apron-tsl';
 
   const wp = positionWorld;
-  const u = uv().x; // 0..1 across stream width
-  const v = uv().y; // downstream coordinate
-
-  // Multi-frequency animated flowing ripples + diagonal capillary wavelets
-  const flow1 = v.mul(2.4).sub(time.mul(0.78));
-  const flow2 = v.mul(5.2).sub(time.mul(1.42));
-  const flow3 = v.mul(9.6).sub(time.mul(2.10));
-  const r1 = mx_noise_float(vec3(u.mul(5.2), flow1, time.mul(0.24))).mul(0.5).add(0.5);
-  const r2 = mx_noise_float(vec3(u.mul(11.4).add(2.7), flow2, time.mul(0.38))).mul(0.5).add(0.5);
-  const r3 = mx_noise_float(vec3(wp.x.mul(1.85).add(flow3.mul(0.35)), float(1.7), wp.z.mul(1.85).sub(flow2.mul(0.35)))).mul(0.5).add(0.5);
-  const ripple = r1.mul(0.48).add(r2.mul(0.34)).add(r3.mul(0.18));
-
-  // Submerged mossy limestone-pebble streambed visible through translucent shallow banks (kills flat teal polygon!)
-  const pebbleN1 = mx_noise_float(vec3(wp.x.mul(3.8), float(0.4), wp.z.mul(3.8))).mul(0.5).add(0.5);
-  const pebbleN2 = mx_noise_float(vec3(wp.x.mul(9.5), float(3.2), wp.z.mul(9.5))).mul(0.5).add(0.5);
-  const pebbleBed = mix(color(0x524b37), color(0x7c6f52), pebbleN1.mul(0.6).add(pebbleN2.mul(0.4)));
-  const mossyBed = mix(pebbleBed, color(0x3a4a2a), smoothstep(0.45, 0.80, pebbleN1).mul(0.55));
-
-  // Channel depth profile: visible warm amber-pebble shallows near u=0/1, olive-emerald river mid, deep spring-slate center (ZERO swimming-pool cyan!)
+  const nW = normalWorldGeometry;
+  const u = uv().x;
   const edgeDist = u.min(float(1.0).sub(u));
-  const shallowMask = float(1.0).sub(smoothstep(0.02, 0.36, edgeDist));
-  const depthMask = smoothstep(0.06, 0.44, edgeDist);
+  const noiseEdge = mx_noise_float(vec3(wp.x.mul(0.85), float(1.4), wp.z.mul(0.85))).mul(0.06);
+  const wetAlpha = smoothstep(float(0.01), float(0.18).add(noiseEdge), edgeDist);
+  const coreWet = smoothstep(float(0.06), float(0.24), edgeDist);
 
-  const shallowTint = mix(mossyBed, color(0x3a4838), float(0.42));
-  const midCol = color(0x233834);
-  const deepCol = color(0x132425);
+  const dirt = sampleStochasticPbr(dirtPbr, vec2(wp.x, wp.z).mul(0.62), {
+    rotate: true,
+    normalStrength: 1.45,
+    sharpness: 5.0,
+    patchScale: 0.30,
+  });
+  const nMoss = mx_noise_float(vec3(wp.x.mul(1.2), float(3.7), wp.z.mul(1.2))).mul(0.5).add(0.5);
+  let wetCol = dirt.diff.mul(vec3(0.42, 0.40, 0.34));
+  wetCol = mix(wetCol, color(0x24361b), smoothstep(0.48, 0.82, nMoss).mul(0.38));
+  wetCol = mix(wetCol.mul(1.26), wetCol.mul(0.72), coreWet);
 
-  let waterCol = mix(shallowTint, midCol, depthMask);
-  waterCol = mix(waterCol, deepCol, smoothstep(0.24, 0.50, edgeDist).mul(0.74));
-  // Subtle caustic pebble-bed shimmer in shallow water
-  const caustic = pow(clamp(r2.mul(0.65).add(r3.mul(0.50)), 0.0, 1.0), float(4.2)).mul(shallowMask).mul(0.18);
-  waterCol = waterCol.add(color(0xc2b488).mul(caustic));
-
-  // Realistic Mediterranean sky Fresnel reflection + sunlit ripple sparkles + delicate bank riffle foam
-  const viewDir = normalize(cameraPosition.sub(wp));
-  const fresnel = pow(clamp(float(1.0).sub(abs(viewDir.y)), 0.0, 1.0), float(3.8));
-  const shimmer = pow(clamp(ripple.mul(1.10), 0.0, 1.0), float(9.5)).mul(0.32);
-  const bankRiffle = float(1.0).sub(smoothstep(0.01, 0.13, edgeDist)).mul(smoothstep(0.56, 0.85, r2.mul(0.6).add(r3.mul(0.4)))).mul(0.20);
-
-  const skyReflect = color(0x526e7a);
-  waterCol = mix(waterCol, skyReflect, clamp(fresnel.mul(0.32), 0.0, 0.34));
-  waterCol = waterCol.add(color(0xfff0cc).mul(shimmer)).add(color(0xcfd6ce).mul(bankRiffle));
-
-  mat.colorNode = waterCol;
-  mat.normalNode = bumpMap(ripple, float(1.15));
-  mat.roughnessNode = clamp(float(0.09).add(ripple.mul(0.10)).add(bankRiffle.mul(0.28)), 0.08, 0.36);
+  mat.colorNode = wetCol;
+  mat.normalNode = transformNormalByViewMatrix(perturbWorldNormal(nW, dirt.normalDelta, 1.25), cameraViewMatrix);
+  mat.roughnessNode = clamp(mix(float(0.62), float(0.09), coreWet), 0.09, 0.78);
+  mat.opacityNode = clamp(wetAlpha.mul(0.95), 0.0, 0.96);
   return mat;
+}
+
+/**
+ * Unified Physically-Based WebGPU TSL Optical Water Material for Eridanos, Ilissos & Great Drain:
+ * Multi-scale capillary wave normals, parallax-refracted limestone pebble bed + dual-layer Voronoi caustics,
+ * Beer-Lambert exponential absorption, live Attic sky+cloud Schlick Fresnel, GGX sun glitter & bank riffle foam.
+ */
+function createStreamMaterial() {
+  return createRiverWaterMaterial();
 }
 
 /**
@@ -1031,7 +1081,12 @@ function buildRoadVergeStrips(vergeMat) {
     const road = ANCIENT_ROADS.find((r) => r.id === id);
     if (!road) continue;
     const pts = id === 'street_of_tripods' ? [[218, 62], ...road.pts.slice(1)] : road.pts;
-    const otherRoads = ANCIENT_ROADS.filter((r) => r.id !== id && r.id !== 'piraeus_highway');
+    const otherRoads = [
+      ...ANCIENT_ROADS.filter((r) => r.id !== id && r.id !== 'piraeus_highway'),
+      // Exclude Eridanos & Ilissos stream channels so NO road curb ever slices diagonally across riverbanks (W01!)
+      { width: ANCIENT_STREAMS.eridanos.width + 2.8, pts: ANCIENT_STREAMS.eridanos.pts },
+      { width: ANCIENT_STREAMS.ilissos.width + 2.8, pts: ANCIENT_STREAMS.ilissos.pts },
+    ];
     // Split road verges cleanly at crossing road junctions & fused Melite Y-gore (eliminates G03 V-trench!)
     const excludeGore = id === 'street_of_marble_workers' || id === 'west_melite_street';
     const subRuns = splitPolylineExcludingRoads(pts, otherRoads, 1.2, 4.0, excludeGore);
@@ -1282,7 +1337,12 @@ function buildRoadCurbs(kerbMat) {
     const isMajor = road.style === 'ceremonial';
     const isLane = road.style === 'lane';
     const isPeripatos = id === 'peripatos';
-    const otherRoads = ANCIENT_ROADS.filter((r) => r.id !== id && r.id !== 'piraeus_highway');
+    const otherRoads = [
+      ...ANCIENT_ROADS.filter((r) => r.id !== id && r.id !== 'piraeus_highway'),
+      // Exclude Eridanos & Ilissos stream channels so NO road curb ever slices diagonally across riverbanks (W01!)
+      { width: ANCIENT_STREAMS.eridanos.width + 2.8, pts: ANCIENT_STREAMS.eridanos.pts },
+      { width: ANCIENT_STREAMS.ilissos.width + 2.8, pts: ANCIENT_STREAMS.ilissos.pts },
+    ];
     // For Peripatos, curb the residential South/East/North lower loop (avoid overlapping upper cliff analemmata!)
     const ptsToCurb = isPeripatos
       ? [[185, -55], [215, 45], [175, 165], [60, 195], [-75, 165], [-175, 105]]
@@ -1307,8 +1367,8 @@ function buildRoadCurbs(kerbMat) {
   // 2. Weathered stone Agora perimeter curb framing the open Classical Agora square
   //    (segments placed cleanly around west, south, east & north borders without crossing Panathenaic Way!)
   const agoraPerimeterSegments = [
-    // West border (in front of Stoa of Zeus, Bouleuterion & Tholos)
-    [[-392, -498], [-398, -450], [-404, -402], [-404, -354], [-398, -322]],
+    // West border (in front of Stoa of Zeus, Bouleuterion & Tholos — shifted cleanly east of Agora Great Drain!)
+    [[-392, -498], [-395.5, -450], [-397.2, -402], [-397.2, -354], [-394.5, -322]],
     // South border (along Aiakeion, South Stoa I & SE Fountain House)
     [[-392, -315], [-348, -304], [-295, -298], [-258, -295]],
     // East edge of open Agora square (S to N up to Panathenaic SE exit)
@@ -1945,38 +2005,43 @@ function buildStreamEmbankments() {
   const parts = [];
   const crossingRoads = ANCIENT_ROADS.filter((r) => r.id !== 'piraeus_highway');
 
-  // Eridanos: natural 2-tier stepped weathered stone embankments tightly meeting Panathenaic Way & Sacred Way culverts!
+  // Eridanos: thick, solid, bevel-capped dressed-stone masonry embankments strictly framing the 4.94m canal (`inner = ±2.44m`, `outer = ±3.40m`)
+  // Matched with Eridanos water split (`extraPad = -1.2`) so curbs & water extend seamlessly behind W01 camera (`x = -443.5`) -> ZERO cutaway or water seam!
   const eridanos = ANCIENT_STREAMS.eridanos;
-  const eriRuns = splitPolylineExcludingRoads(eridanos.pts, crossingRoads, 0.45, 3.0);
+  const eriRuns = splitPolylineExcludingRoads(eridanos.pts, crossingRoads, -1.2, 2.0);
   for (const run of eriRuns) {
     for (const side of [-1, 1]) {
-      // Lower damp stepped stone water-edge revetment ledge
       parts.push(buildCurbWallRibbonGeometry(run, {
-        lateralOffset: side * (eridanos.width * 0.5 + 0.34),
-        curbWidth: 0.90,
-        heightAbove: 0.28,
-        buryDepth: 1.30,
-        stepM: 4.5,
-      }));
-      // Upper stepped weathered limestone canal parapet & coping set slightly back
-      parts.push(buildCurbWallRibbonGeometry(run, {
-        lateralOffset: side * (eridanos.width * 0.5 + 1.02),
-        curbWidth: 0.72,
-        heightAbove: 0.56,
-        buryDepth: 1.25,
-        stepM: 4.5,
+        lateralOffset: side * (eridanos.width * 0.5 + 0.42),
+        curbWidth: 0.96,
+        heightAbove: 0.82,
+        buryDepth: 2.20,
+        stepM: 2.4,
       }));
     }
   }
 
-  // Organic weathered mossy limestone boulders tucked along Eridanos embankment ledges near Panathenaic Way & Agora!
-  const boulderPts = densifyPolyline(eridanos.pts, 3.8);
+  const boulderPlaced = [];
+  const roughenRiverBoulder = (geo, seed) => {
+    const pos = geo.attributes.position;
+    for (let vi = 0; vi < pos.count; vi++) {
+      const vx = pos.getX(vi), vy = pos.getY(vi), vz = pos.getZ(vi);
+      // Smooth water-worn displacement (<= 0.14 so zero self-intersecting dark polygon folds on W07 river boulders!)
+      const disp = 1.0 + 0.13 * Math.sin(vx * 6.1 + seed) * Math.cos(vz * 5.7 - seed * 0.7) + 0.08 * Math.sin(vy * 7.5 + vx * 4.4 + seed * 1.3);
+      pos.setXYZ(vi, vx * disp, vy * disp, vz * disp);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  };
+
+  // Organic angular mossy river-stone clusters tucked strictly along Eridanos embankment corners (ZERO smooth mid-stream potatoes!)
+  const boulderPts = densifyPolyline(eridanos.pts, 6.2);
   for (let i = 0; i < boulderPts.length - 1; i++) {
     const [bx, bz] = boulderPts[i];
-    if (bx < -760 || bx > -250) continue; // focus along visible urban Eridanos stretch
+    if (bx < -760 || bx > -250) continue;
     let onRoad = false;
     for (let r = 0; r < crossingRoads.length; r++) {
-      if (distToPolyline2D(bx, bz, crossingRoads[r].pts) < crossingRoads[r].width * 0.5 + 1.6) {
+      if (distToPolyline2D(bx, bz, crossingRoads[r].pts) < crossingRoads[r].width * 0.5 + 2.4) {
         onRoad = true;
         break;
       }
@@ -1985,48 +2050,91 @@ function buildStreamEmbankments() {
     const [nx0, nz0] = boulderPts[i + 1];
     const len = Math.hypot(nx0 - bx, nz0 - bz) || 1;
     const rx = -(nz0 - bz) / len, rz = (nx0 - bx) / len;
+    const tx = (nx0 - bx) / len, tz = (nz0 - bz) / len;
     const h = Math.sin(i * 27.3 + bx * 0.19) * 43758.5453;
     const r1 = h - Math.floor(h);
     const h2 = Math.sin(i * 53.7 + bz * 0.23) * 43758.5453;
     const r2 = h2 - Math.floor(h2);
-    if (r1 < 0.28) continue;
-    const side = (i % 2 === 0 ? 1 : -1);
-    const off = eridanos.width * 0.5 + 0.18 + r2 * 0.65;
-    const px = bx + rx * side * off;
-    const pz = bz + rz * side * off;
-    const py = heightAt(px, pz) + 0.12;
-    const bRaw = new THREE.DodecahedronGeometry(0.42 + r1 * 0.34, 0);
-    const bGeo = bRaw.index ? bRaw.toNonIndexed() : bRaw;
-    bGeo.scale(1.15 + r2 * 0.45, 0.58 + r1 * 0.24, 0.95 + r2 * 0.38);
-    bGeo.rotateY(r1 * Math.PI * 2);
-    bGeo.translate(px, py, pz);
-    parts.push(bGeo);
-  }
-
-  // Ilissos: natural 2-tier mossy limestone revetment banks gapped at crossings
-  const ilissos = ANCIENT_STREAMS.ilissos;
-  const iliRuns = splitPolylineExcludingRoads(ilissos.pts, crossingRoads, 1.4, 6.0);
-  for (const run of iliRuns) {
-    for (const side of [-1, 1]) {
-      parts.push(buildCurbWallRibbonGeometry(run, {
-        lateralOffset: side * (ilissos.width * 0.5 + 0.44),
-        curbWidth: 0.96,
-        heightAbove: 0.28,
-        buryDepth: 1.25,
-        stepM: 8.5,
-      }));
+    if (r1 < 0.52) continue;
+    const side = (r2 > 0.5 ? 1 : -1);
+    const nRocks = r1 > 0.78 ? 3 : 2;
+    for (let c = 0; c < nRocks; c++) {
+      const ch = Math.sin(i * 19.1 + c * 41.7) * 43758.5453;
+      const rc = ch - Math.floor(ch);
+      // Hug right against the wet inner stone masonry wall (`eridanos.width * 0.5 - 0.14..0.38`)
+      const off = eridanos.width * 0.5 - 0.12 - rc * 0.28;
+      const along = (c - 1) * 0.65 + (rc - 0.5) * 0.45;
+      const px = bx + rx * side * off + tx * along;
+      const pz = bz + rz * side * off + tz * along;
+      const py = heightAt(px, pz) + 0.08;
+      const rad = (c === 0 ? 0.34 : 0.16 + rc * 0.14);
+      const bRaw = new THREE.IcosahedronGeometry(rad, 1);
+      const bGeo = roughenRiverBoulder(bRaw.index ? bRaw.toNonIndexed() : bRaw, i * 3.7 + c * 11.3);
+      bGeo.scale(1.08 + rc * 0.42, 0.46 + r1 * 0.26, 0.84 + r2 * 0.38);
+      bGeo.rotateY((r1 + c * 0.43) * Math.PI * 2);
+      bGeo.rotateX((rc - 0.5) * 0.35);
+      bGeo.translate(px, py, pz);
+      parts.push(bGeo);
+      boulderPlaced.push({ x: px, z: pz, r: rad * 1.4 });
     }
   }
 
-  // Agora Great Drain: crisp stone curb walls framing the open Agora masonry drain channel
+  // Pastoral Ilissos River (W07): varied angular limestone rock clusters & river cobbles along BOTH banks (ZERO smooth oval pancakes!)
+  const ilissos = ANCIENT_STREAMS.ilissos;
+  const iliPts = densifyPolyline(ilissos.pts, 4.8);
+  for (let i = 0; i < iliPts.length - 1; i++) {
+    const [bx, bz] = iliPts[i];
+    let onRoad = false;
+    for (let r = 0; r < crossingRoads.length; r++) {
+      if (distToPolyline2D(bx, bz, crossingRoads[r].pts) < crossingRoads[r].width * 0.5 + 2.0) {
+        onRoad = true;
+        break;
+      }
+    }
+    if (onRoad) continue;
+    const [nx0, nz0] = iliPts[i + 1];
+    const len = Math.hypot(nx0 - bx, nz0 - bz) || 1;
+    const rx = -(nz0 - bz) / len, rz = (nx0 - bx) / len;
+    const tx = (nx0 - bx) / len, tz = (nz0 - bz) / len;
+    for (const side of [-1, 1]) {
+      const h1 = Math.sin(i * 31.1 + side * 17.3 + bx * 0.13) * 43758.5453;
+      const r1 = h1 - Math.floor(h1);
+      const h2 = Math.sin(i * 61.7 + side * 9.1 + bz * 0.19) * 43758.5453;
+      const r2 = h2 - Math.floor(h2);
+      if (r1 < 0.48) continue;
+      const nCluster = r1 > 0.74 ? 4 : 2;
+      for (let c = 0; c < nCluster; c++) {
+        const ch = Math.sin(i * 43.3 + c * 29.7 + side * 11.1) * 43758.5453;
+        const rc = ch - Math.floor(ch);
+        const off = ilissos.width * 0.5 - 0.10 + (rc - 0.25) * 1.10;
+        const alongOff = (c - 1.2) * 0.85 + (r2 - 0.5) * 0.9;
+        const px = bx + rx * side * off + tx * alongOff;
+        const pz = bz + rz * side * off + tz * alongOff;
+        const py = heightAt(px, pz) + 0.01;
+        const rad = c === 0 ? (0.40 + r1 * 0.22) : (0.16 + rc * 0.18);
+        // Smooth water-worn natural river cobbles: displace & compute smooth vertex normals WHILE INDEXED, then toNonIndexed!
+        const bRaw = new THREE.IcosahedronGeometry(rad, 2);
+        roughenRiverBoulder(bRaw, i * 5.1 + c * 17.3 + side * 2.9);
+        const bGeo = bRaw.index ? bRaw.toNonIndexed() : bRaw;
+        bGeo.scale(1.05 + rc * 0.58, 0.44 + r1 * 0.28, 0.80 + r2 * 0.48);
+        bGeo.rotateY((r1 + c * 0.51) * Math.PI * 2);
+        bGeo.rotateZ((rc - 0.5) * 0.32);
+        bGeo.translate(px, py, pz);
+        parts.push(bGeo);
+        boulderPlaced.push({ x: px, z: pz, r: rad * 1.4 });
+      }
+    }
+  }
+
+  // Agora Great Drain: solid bevel-capped stone curb walls framing the open Agora masonry drain channel (`inner = ±1.06m`, `outer = ±1.66m`)
   const drain = ANCIENT_STREAMS.greatDrain;
   for (const side of [-1, 1]) {
     parts.push(buildCurbWallRibbonGeometry(drain.pts, {
-      lateralOffset: side * (drain.width * 0.5 + 0.24),
-      curbWidth: 0.42,
-      heightAbove: 0.42,
-      buryDepth: 0.70,
-      stepM: 5.5,
+      lateralOffset: side * (drain.width * 0.5 + 0.36),
+      curbWidth: 0.60,
+      heightAbove: 0.62,
+      buryDepth: 1.20,
+      stepM: 4.5,
     }));
   }
 
@@ -2036,6 +2144,135 @@ function buildStreamEmbankments() {
   mesh.userData.castShadow = false;
   mesh.receiveShadow = true;
   g.add(mesh);
+
+  // Lush 3D Mediterranean riparian reeds & sedge clusters hugging the wet banks of Eridanos (W02) & Ilissos (W07)!
+  const reedMat = new THREE.MeshStandardNodeMaterial({
+    roughness: 0.78,
+    metalness: 0.0,
+    side: THREE.DoubleSide,
+  });
+  reedMat.name = 'athens-riparian-reeds-tsl';
+  const rPos = positionWorld;
+  const rV = uv().y;
+  const rN = mx_noise_float(rPos.mul(1.8)).mul(0.5).add(0.5);
+  reedMat.colorNode = mix(color(0x2d431b), mix(color(0x526b2c), color(0x888448), rN), smoothstep(float(0.15), float(0.95), rV));
+
+  // Graceful arching 3-segment curved sedge/reed blade tuft (16 varied drooping blades — ZERO rigid straight V-spikes in W02 & W07!)
+  const tuftBlades = [];
+  for (let b = 0; b < 16; b++) {
+    const a = (b / 16) * Math.PI * 2 + ((b * 13) % 7) * 0.14;
+    const h = 0.42 + ((b * 37) % 11) * 0.064;
+    const droop = 0.26 + ((b * 19) % 7) * 0.068;
+    const w = 0.026 + (b % 3) * 0.006;
+    const ox = Math.cos(a) * (0.03 + (b % 4) * 0.042);
+    const oz = Math.sin(a) * (0.03 + (b % 4) * 0.042);
+    const px = -Math.sin(a) * w, pz = Math.cos(a) * w;
+    const dx = Math.cos(a), dz = Math.sin(a);
+    const p1x = ox + dx * droop * 0.22, p1y = h * 0.44, p1z = oz + dz * droop * 0.22;
+    const p2x = ox + dx * droop * 0.66, p2y = h * 0.80, p2z = oz + dz * droop * 0.66;
+    const p3x = ox + dx * droop * 1.18, p3y = h * 0.94, p3z = oz + dz * droop * 1.18;
+    const bGeo = new THREE.BufferGeometry();
+    bGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+      ox - px, 0, oz - pz,
+      ox + px, 0, oz + pz,
+      p1x + px * 0.78, p1y, p1z + pz * 0.78,
+      ox - px, 0, oz - pz,
+      p1x + px * 0.78, p1y, p1z + pz * 0.78,
+      p1x - px * 0.78, p1y, p1z - pz * 0.78,
+
+      p1x - px * 0.78, p1y, p1z - pz * 0.78,
+      p1x + px * 0.78, p1y, p1z + pz * 0.78,
+      p2x + px * 0.45, p2y, p2z + pz * 0.45,
+      p1x - px * 0.78, p1y, p1z - pz * 0.78,
+      p2x + px * 0.45, p2y, p2z + pz * 0.45,
+      p2x - px * 0.45, p2y, p2z - pz * 0.45,
+
+      p2x - px * 0.45, p2y, p2z - pz * 0.45,
+      p2x + px * 0.45, p2y, p2z + pz * 0.45,
+      p3x, p3y, p3z,
+    ], 3));
+    bGeo.setAttribute('uv', new THREE.Float32BufferAttribute([
+      0, 0, 1, 0, 1, 0.44,
+      0, 0, 1, 0.44, 0, 0.44,
+      0, 0.44, 1, 0.44, 1, 0.80,
+      0, 0.44, 1, 0.80, 0, 0.80,
+      0, 0.80, 1, 0.80, 0.5, 1.0,
+    ], 2));
+    bGeo.computeVertexNormals();
+    tuftBlades.push(bGeo);
+  }
+  const reedTuftGeo = mergeGeometries(tuftBlades, false);
+  const reedSpots = [];
+  for (const sKey of ['eridanos', 'ilissos']) {
+    const st = ANCIENT_STREAMS[sKey];
+    const sPts = densifyPolyline(st.pts, sKey === 'ilissos' ? 3.2 : 4.2);
+    for (let i = 0; i < sPts.length - 1; i++) {
+      const [bx, bz] = sPts[i];
+      if (sKey === 'eridanos' && (bx < -790 || bx > -320)) continue;
+      let onRoad = false;
+      for (let r = 0; r < crossingRoads.length; r++) {
+        if (distToPolyline2D(bx, bz, crossingRoads[r].pts) < crossingRoads[r].width * 0.5 + 2.4) {
+          onRoad = true;
+          break;
+        }
+      }
+      if (onRoad) continue;
+      const [nx0, nz0] = sPts[i + 1];
+      const len = Math.hypot(nx0 - bx, nz0 - bz) || 1;
+      const rx = -(nz0 - bz) / len, rz = (nx0 - bx) / len;
+      const tx = (nx0 - bx) / len, tz = (nz0 - bz) / len;
+      for (const side of [-1, 1]) {
+        const h1 = Math.sin(i * 41.7 + side * 23.1 + bx * 0.17) * 43758.5453;
+        const r1 = h1 - Math.floor(h1);
+        const h2 = Math.sin(i * 73.3 + side * 13.7 + bz * 0.21) * 43758.5453;
+        const r2 = h2 - Math.floor(h2);
+        // Riparian reeds strictly in damp shoreline pockets along pastoral Ilissos (`+0.44..1.02m` on wet gravel bank);
+        // keep dressed masonry-walled Eridanos curbs clean (no stiff spikes sprouting out of dressed limestone canal walls in W02!)
+        if (sKey === 'eridanos') continue;
+        if (r1 < 0.50) continue;
+        const baseOff = st.width * 0.5 + 0.44 + r2 * 0.58;
+        const nTufts = r1 > 0.74 ? 4 : 3;
+        for (let tIdx = 0; tIdx < nTufts; tIdx++) {
+          const th = Math.sin(i * 29.3 + tIdx * 57.1 + side * 19.7) * 43758.5453;
+          const rt = th - Math.floor(th);
+          const off = baseOff + (rt - 0.25) * 0.45;
+          const along = (tIdx - (nTufts - 1) * 0.5) * 0.62 + (rt - 0.5) * 0.42;
+          const px = bx + rx * side * off + tx * along;
+          const pz = bz + rz * side * off + tz * along;
+          // Strictly exclude boulders so NO reed tuft ever spears through a river stone!
+          let hitsBoulder = false;
+          for (let bi = 0; bi < boulderPlaced.length; bi++) {
+            const b = boulderPlaced[bi];
+            const dx = px - b.x, dz = pz - b.z;
+            if (dx * dx + dz * dz < (b.r + 0.55) * (b.r + 0.55)) {
+              hitsBoulder = true;
+              break;
+            }
+          }
+          if (hitsBoulder) continue;
+          reedSpots.push({ x: px, y: heightAt(px, pz) - 0.02, z: pz, ry: (r1 + rt * 0.6) * Math.PI * 2, sc: 0.55 + rt * 0.68 });
+        }
+      }
+    }
+  }
+  if (reedSpots.length) {
+    const reedIM = new THREE.InstancedMesh(reedTuftGeo, reedMat, reedSpots.length);
+    reedIM.name = 'athens-riparian-reeds';
+    reedIM.castShadow = false;
+    reedIM.userData.castShadow = false;
+    reedIM.receiveShadow = true;
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < reedSpots.length; i++) {
+      const sp = reedSpots[i];
+      dummy.position.set(sp.x, sp.y, sp.z);
+      dummy.rotation.set(0, sp.ry, 0);
+      dummy.scale.set(sp.sc, sp.sc * (0.85 + (i % 3) * 0.15), sp.sc);
+      dummy.updateMatrix();
+      reedIM.setMatrixAt(i, dummy.matrix);
+    }
+    reedIM.instanceMatrix.needsUpdate = true;
+    g.add(reedIM);
+  }
   return g;
 }
 
@@ -2603,7 +2840,7 @@ function buildStreamBridges(kerbMat) {
   // Warm weathered Attic poros stone masonry + aged Pentelic coping (reuses shared uniform marbleMaterial pipeline: 0 extra shader compiles!)
   const stone = marbleMaterial({ variant: 'poros', tint: 0xb2a084, roughness: 0.90 });
   const capStone = marbleMaterial({ variant: 'pentelic', tint: 0xcabca4, roughness: 0.86 });
-  const darkVault = new THREE.MeshStandardNodeMaterial({ color: 0x191612, roughness: 0.96, metalness: 0.0 });
+  const darkVault = new THREE.MeshStandardNodeMaterial({ color: 0x4e4234, emissive: 0x261f16, emissiveIntensity: 0.48, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide });
   const stoneParts = [];
   const capParts = [];
   const vaultParts = [];
@@ -3397,34 +3634,84 @@ export function buildAthensRoadsAndWaterworks() {
   root.add(peripatosTerrace);
   root.add(steepRoadStairs);
 
-  // Open Classical Eridanos & Ilissos Streams + Agora Great Drain + stone-lined embankments (recessed cleanly under culverts!)
-  const streamMat = createStreamMaterial();
+  // Open Classical Eridanos & Ilissos Streams + Agora Great Drain with REAL-TIME GPU PLANAR REFLECTIONS (distance-gated!)
   const panathenaicRoad = ANCIENT_ROADS.find((r) => r.id === 'panathenaic_way');
   const sacredWayRoad = ANCIENT_ROADS.find((r) => r.id === 'sacred_way');
   const streamCrossings = [panathenaicRoad, sacredWayRoad].filter(Boolean);
-  for (const key of ['eridanos', 'ilissos']) {
-    const s = ANCIENT_STREAMS[key];
-    // Split Eridanos cleanly at Panathenaic Way & Sacred Way culvert crossings so water enters the stone arches instead of cutting through flagstones!
-    const runs = key === 'eridanos'
-      ? splitPolylineExcludingRoads(s.pts, streamCrossings, 0.35, 4.0)
-      : [s.pts];
-    const runGeos = runs.map((pts) => buildDrapedRibbonGeometry(pts, s.width, key === 'eridanos' ? 0.06 : 0.12, 6.0, false).toNonIndexed());
-    if (runGeos.length) {
-      const merged = runGeos.length === 1 ? runGeos[0] : mergeGeometries(runGeos, false);
-      const mesh = new THREE.Mesh(merged, streamMat);
-      mesh.name = `stream-${key}`;
-      mesh.castShadow = false;
-      mesh.userData.castShadow = false;
-      mesh.receiveShadow = true;
-      root.add(mesh);
+
+  // 1. Eridanos Masonry Canal (W01 & W02): split into East (`x >= -560`, live W01 bridge-arch planar reflector!) and West (`x < -560`,
+  //    live W02 Kerameikos aqueduct-pier & house planar reflector!), matched `extraPad = -1.2` -> ZERO cutaway/seam in W01 & live reflections in BOTH W01 & W02!
+  {
+    const s = ANCIENT_STREAMS.eridanos;
+    const eriEastOrigin = [-434.0, heightAt(-434.0, -553.0) + 0.36, -553.0];
+    const { material: eriEastMat, reflectorTarget: eriEastRefl } = createRiverWaterMaterial({ usePlanarReflector: true, mode: 'eridanos', reflOrigin: eriEastOrigin });
+    eriEastRefl.position.set(eriEastOrigin[0], eriEastOrigin[1], eriEastOrigin[2]);
+    eriEastRefl.rotation.x = -Math.PI * 0.5;
+    root.add(eriEastRefl);
+
+    const eriWestOrigin = [-686.0, heightAt(-686.0, -666.0) + 0.36, -666.0];
+    const { material: eriWestMat, reflectorTarget: eriWestRefl } = createRiverWaterMaterial({ usePlanarReflector: true, mode: 'eridanos', reflOrigin: eriWestOrigin });
+    eriWestRefl.position.set(eriWestOrigin[0], eriWestOrigin[1], eriWestOrigin[2]);
+    eriWestRefl.rotation.x = -Math.PI * 0.5;
+    root.add(eriWestRefl);
+
+    const runs = splitPolylineExcludingRoads(s.pts, streamCrossings, -1.2, 1.5);
+    const eastGeos = [];
+    const westGeos = [];
+    for (const pts of runs) {
+      const midX = pts[Math.floor(pts.length * 0.5)][0];
+      const geo = buildLevelChannelWaterGeometry(pts, s.width - 0.04, 0.36, 2.2).toNonIndexed();
+      if (midX < -540) westGeos.push(geo);
+      else eastGeos.push(geo);
+    }
+    if (eastGeos.length) {
+      const meshE = new THREE.Mesh(eastGeos.length === 1 ? eastGeos[0] : mergeGeometries(eastGeos, false), eriEastMat);
+      meshE.name = 'stream-eridanos-east';
+      meshE.castShadow = false; meshE.userData.castShadow = false; meshE.receiveShadow = false; meshE.userData.receiveShadow = false;
+      root.add(meshE);
+    }
+    if (westGeos.length) {
+      const meshW = new THREE.Mesh(westGeos.length === 1 ? westGeos[0] : mergeGeometries(westGeos, false), eriWestMat);
+      meshW.name = 'stream-eridanos-west';
+      meshW.castShadow = false; meshW.userData.castShadow = false; meshW.receiveShadow = false; meshW.userData.receiveShadow = false;
+      root.add(meshW);
     }
   }
-  const drainGeo = buildDrapedRibbonGeometry(ANCIENT_STREAMS.greatDrain.pts, 2.2, 0.18, 5.5, false);
-  const drainMesh = new THREE.Mesh(drainGeo, streamMat);
-  drainMesh.name = 'agora-great-drain';
-  drainMesh.castShadow = false;
-  drainMesh.userData.castShadow = false;
-  root.add(drainMesh);
+
+  // 2. Pastoral Ilissos River (W07): live GPU planar reflector reflecting REAL opposite-bank cypresses, plane trees & hillside!
+  //    (Opaque terrain shader handles wet dark pebble banks -> ZERO floating transparent apron ghosting reeds!)
+  {
+    const s = ANCIENT_STREAMS.ilissos;
+    const iliOrigin = [678.0, heightAt(678.0, 421.0) + 0.145, 421.0];
+    const { material: iliMat, reflectorTarget: iliRefl } = createRiverWaterMaterial({ usePlanarReflector: true, mode: 'ilissos', reflOrigin: iliOrigin });
+    iliRefl.position.set(iliOrigin[0], iliOrigin[1], iliOrigin[2]);
+    iliRefl.rotation.x = -Math.PI * 0.5;
+    root.add(iliRefl);
+
+    const mesh = new THREE.Mesh(buildDrapedRibbonGeometry(s.pts, s.width, 0.145, 3.5, false), iliMat);
+    mesh.name = 'stream-ilissos';
+    mesh.castShadow = false;
+    mesh.userData.castShadow = false;
+    mesh.receiveShadow = true;
+    root.add(mesh);
+  }
+
+  // 3. Agora Great Drain (W09): level masonry-framed channel + live GPU planar reflector reflecting REAL Tholos & Metroon!
+  {
+    const s = ANCIENT_STREAMS.greatDrain;
+    const drainOrigin = [-401.0, heightAt(-401.0, -372.0) + 0.24, -372.0];
+    const { material: drainMat, reflectorTarget: drainRefl } = createRiverWaterMaterial({ usePlanarReflector: true, mode: 'drain', reflOrigin: drainOrigin });
+    drainRefl.position.set(drainOrigin[0], drainOrigin[1], drainOrigin[2]);
+    drainRefl.rotation.x = -Math.PI * 0.5;
+    root.add(drainRefl);
+
+    const drainGeo = buildLevelChannelWaterGeometry(s.pts, s.width + 0.04, 0.24, 3.0);
+    const drainMesh = new THREE.Mesh(drainGeo, drainMat);
+    drainMesh.name = 'agora-great-drain';
+    drainMesh.castShadow = false;
+    drainMesh.userData.castShadow = false;
+    root.add(drainMesh);
+  }
 
   root.add(buildStreamEmbankments());
   root.add(buildStreetOfTheTripods());

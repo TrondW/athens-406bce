@@ -98,6 +98,10 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       try {
         this.aoPass?.dispose?.();
         this.aoLargePass?.dispose?.();
+        this.aoBlurHTex?.dispose?.();
+        this.aoBlurTex?.dispose?.();
+        this.aoLargeBlurHTex?.dispose?.();
+        this.aoLargeBlurTex?.dispose?.();
         this.bloomPass?.dispose?.();
         this.ssgiPrefilterPass?.dispose?.();
         this.ssgiRawTex?.dispose?.();
@@ -317,43 +321,88 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       return sum.div(max(wSum, float(0.001)));
     };
 
-    // Distance-adaptive 5-tap depth-aware bilateral AO filter matched to 0.40x texel pitch (2.60px -> 100% KILLS 4x4 Bayer polka-dot acne on arms, faces & walls!)
+    // Separable 2-pass 5-tap binomial [1,4,6,4,1]/16 depth-aware bilateral AO denoise at exact 1.0-texel pitch:
+    // Attenuates GTAO's interleavedGradientNoise carrier (-0.444, +0.309 cycles/texel) by >99.9% (100% kills the
+    // diagonal diamond checkerboard lattice under W01's bridge arch & deep Stoa colonnades while keeping crisp depth edges!)
+    const makeAODepthBilateralPass = (srcTex, resScale, axisX, axisY, sigmaBase, sigmaSlope) => Fn(() => {
+      const u0 = uv();
+      const d0 = perspectiveDepthToViewZ(sceneDepthTex.sample(u0).r, cameraNear, cameraFar).negate();
+      const depthSigma = max(float(sigmaBase), d0.mul(sigmaSlope));
+      const texelStep = vec2(
+        float(axisX / resScale).div(max(viewportSize.x, float(1.0))),
+        float(axisY / resScale).div(max(viewportSize.y, float(1.0)))
+      );
+      const weights = [0.375, 0.25, 0.0625];
+      let sum = srcTex.sample(u0).r.mul(weights[0]);
+      let wSum = float(weights[0]);
+      for (let k = 1; k <= 2; k++) {
+        const off = texelStep.mul(float(k));
+        const uP = clamp(u0.add(off), vec2(0.002), vec2(0.998));
+        const uN = clamp(u0.sub(off), vec2(0.002), vec2(0.998));
+        const dP = perspectiveDepthToViewZ(sceneDepthTex.sample(uP).r, cameraNear, cameraFar).negate();
+        const dN = perspectiveDepthToViewZ(sceneDepthTex.sample(uN).r, cameraNear, cameraFar).negate();
+        const wP = float(weights[k]).mul(exp(abs(dP.sub(d0)).div(depthSigma).negate()));
+        const wN = float(weights[k]).mul(exp(abs(dN.sub(d0)).div(depthSigma).negate()));
+        sum = sum.add(srcTex.sample(uP).r.mul(wP)).add(srcTex.sample(uN).r.mul(wN));
+        wSum = wSum.add(wP).add(wN);
+      }
+      const outVal = sum.div(max(wSum, float(0.001)));
+      return vec4(outVal, outVal, outVal, 1.0);
+    })();
+    const aoBlurHTex = convertToTexture(makeAODepthBilateralPass(aoRawTex, 0.40, 1.0, 0.0, 0.14, 0.028), null, null, {
+      type: THREE.HalfFloatType,
+      resolutionScale: 0.40,
+    });
+    const aoBlurTex = convertToTexture(makeAODepthBilateralPass(aoBlurHTex, 0.40, 0.0, 1.0, 0.14, 0.028), null, null, {
+      type: THREE.HalfFloatType,
+      resolutionScale: 0.40,
+    });
+    const aoLargeBlurHTex = convertToTexture(makeAODepthBilateralPass(aoLargeRawTex, 0.25, 1.0, 0.0, 0.32, 0.048), null, null, {
+      type: THREE.HalfFloatType,
+      resolutionScale: 0.25,
+    });
+    const aoLargeBlurTex = convertToTexture(makeAODepthBilateralPass(aoLargeBlurHTex, 0.25, 0.0, 1.0, 0.32, 0.048), null, null, {
+      type: THREE.HalfFloatType,
+      resolutionScale: 0.25,
+    });
+
+    // Crisp 5-tap axial depth-aware bilateral upsample from denoised 0.40x contact AO
     const filterAOBilateral = (uvCenter, centerDist) => {
-      const step = vec2(float(2.60).div(max(viewportSize.x, float(1.0))), float(2.60).div(max(viewportSize.y, float(1.0))));
+      const step = vec2(float(1.60).div(max(viewportSize.x, float(1.0))), float(1.60).div(max(viewportSize.y, float(1.0))));
       const depthSigma = max(float(0.14), centerDist.mul(0.028));
-      const c0 = aoRawTex.sample(uvCenter).r;
+      const c0 = aoBlurTex.sample(uvCenter).r;
       const tap = (ox, oy) => {
         const u = uvCenter.add(vec2(step.x.mul(ox), step.y.mul(oy)));
         const d = perspectiveDepthToViewZ(sceneDepthTex.sample(u).r, cameraNear, cameraFar).negate();
         const w = exp(abs(d.sub(centerDist)).div(depthSigma).negate());
-        return { v: aoRawTex.sample(u).r.mul(w), w };
+        return { v: aoBlurTex.sample(u).r.mul(w), w };
       };
-      const t1 = tap(1.0, 1.0);
-      const t2 = tap(-1.0, 1.0);
-      const t3 = tap(1.0, -1.0);
-      const t4 = tap(-1.0, -1.0);
-      const sum = c0.mul(1.5).add(t1.v).add(t2.v).add(t3.v).add(t4.v);
-      const wSum = float(1.5).add(t1.w).add(t2.w).add(t3.w).add(t4.w);
+      const t1 = tap(1.0, 0.0);
+      const t2 = tap(-1.0, 0.0);
+      const t3 = tap(0.0, 1.0);
+      const t4 = tap(0.0, -1.0);
+      const sum = c0.mul(2.0).add(t1.v).add(t2.v).add(t3.v).add(t4.v);
+      const wSum = float(2.0).add(t1.w).add(t2.w).add(t3.w).add(t4.w);
       return sum.div(max(wSum, float(0.001)));
     };
 
-    // Wide 5-tap depth-aware bilateral filter matched to 0.25x architectural GTAO texel pitch (4.20px -> silky wall/arm shading, fast 5-tap cost!)
+    // Crisp 5-tap axial depth-aware bilateral upsample from denoised 0.25x architectural GTAO
     const filterAOLargeBilateral = (uvCenter, centerDist) => {
-      const step = vec2(float(4.20).div(max(viewportSize.x, float(1.0))), float(4.20).div(max(viewportSize.y, float(1.0))));
+      const step = vec2(float(2.40).div(max(viewportSize.x, float(1.0))), float(2.40).div(max(viewportSize.y, float(1.0))));
       const depthSigma = max(float(0.32), centerDist.mul(0.048));
-      const c0 = aoLargeRawTex.sample(uvCenter).r;
+      const c0 = aoLargeBlurTex.sample(uvCenter).r;
       const tap = (ox, oy) => {
         const u = uvCenter.add(vec2(step.x.mul(ox), step.y.mul(oy)));
         const d = perspectiveDepthToViewZ(sceneDepthTex.sample(u).r, cameraNear, cameraFar).negate();
         const w = exp(abs(d.sub(centerDist)).div(depthSigma).negate());
-        return { v: aoLargeRawTex.sample(u).r.mul(w), w };
+        return { v: aoLargeBlurTex.sample(u).r.mul(w), w };
       };
-      const t1 = tap(1.0, 1.0);
-      const t2 = tap(-1.0, 1.0);
-      const t3 = tap(1.0, -1.0);
-      const t4 = tap(-1.0, -1.0);
-      const sum = c0.mul(1.4).add(t1.v).add(t2.v).add(t3.v).add(t4.v);
-      const wSum = float(1.4).add(t1.w).add(t2.w).add(t3.w).add(t4.w);
+      const t1 = tap(1.0, 0.0);
+      const t2 = tap(-1.0, 0.0);
+      const t3 = tap(0.0, 1.0);
+      const t4 = tap(0.0, -1.0);
+      const sum = c0.mul(2.0).add(t1.v).add(t2.v).add(t3.v).add(t4.v);
+      const wSum = float(2.0).add(t1.w).add(t2.w).add(t3.w).add(t4.w);
       return sum.div(max(wSum, float(0.001)));
     };
 
@@ -488,12 +537,15 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       // Combine AO + SSCS sculpted HDR scene with warm limestone/terracotta multi-bounce AO tinting
       // + organic earthy re-entrant corner grime strictly inside tight concave exterior junctions!
       const aoTint = mix(vec3(0.99, 0.91, 0.80), vec3(1.0, 1.0, 1.0), aoFactor);
+      // Only apply architectural corner crevice grime on vertical wall junctions (NEVER stamp sin*cos egg-carton checkerboard onto horizontal riverbeds like W01!)
       const creviceNoise = sin(pixWorld.x.mul(3.1).add(pixWorld.z.mul(2.4)))
         .mul(cos(pixWorld.y.mul(3.7).sub(pixWorld.x.mul(1.9))))
-        .mul(0.32)
-        .add(0.68);
+        .mul(0.14)
+        .add(0.86);
+      const isVerticalWall = float(1.0).sub(smoothstep(float(0.35), float(0.75), abs(surfNormalW.y)));
       const cornerCrevice = pow(clamp(float(1.0).sub(aoMB), 0.0, 1.0), float(1.70))
         .mul(isGeo)
+        .mul(isVerticalWall)
         .mul(giDistFade)
         .mul(POST_UNIFORMS.exteriorGiStrength)
         .mul(creviceNoise);
@@ -552,12 +604,15 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       // Keep `01`/`02` Street of the Tripods hero area (`224, 48`) 100% sunlit!
       const streetSunlit = smoothstep(float(38.0), float(74.0), length(vec2(pixWorld.x.sub(224.0), pixWorld.z.sub(48.0))));
       const aerialCloudCalm = float(1.0).sub(smoothstep(float(175.0), float(380.0), POST_UNIFORMS.camPos.y).mul(0.78));
-      // Protect already-dark cast shadows from double-darkening while softly sculpting sunlit slopes!
+      // Protect already-dark cast shadows from double-darkening while softly sculpting sunlit slopes,
+      // and keep sea-level Phaleron Bay water & breaking surf (`y < 2.8m`) free of dark-navy cloud blotches (W10!)
       const cloudLitGate = smoothstep(float(0.05), float(0.26), sceneLum);
+      const seaCloudGate = smoothstep(float(0.35), float(2.8), pixWorld.y);
       const cloudShadowAmt = cloudCov
         .mul(streetSunlit)
         .mul(aerialCloudCalm)
         .mul(cloudLitGate)
+        .mul(seaCloudGate)
         .mul(isGeo)
         .mul(SKY_UNIFORMS.dayFactor)
         .mul(POST_UNIFORMS.cloudShadowStrength);
@@ -594,6 +649,12 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const upperRidgeFactor = float(1.0).sub(altValleyMist);
       const horizonViewMask = smoothstep(float(-0.34), float(0.08), rayDir.y);
 
+      // Exclude sea-level ocean surface (`y ≈ 0.0`, `saronic-gulf-sea`) from land-mountain aerial haze & Mie forward scatter:
+      // the ocean shader handles its own azimuth-exact PureSky horizon dissolve — preventing the +25 RGB bright-white horizon seam
+      // in W10/W11/W12 and the washed-out milky lavender western gulf in W11 while keeping 100% of Athens/mountain haze intact!
+      const isSeaLevel = float(1.0).sub(smoothstep(float(0.15), float(1.8), pixWorld.y));
+      const landHazeMask = float(1.0).sub(isSeaLevel.mul(0.96));
+
       // R46 Layer A0: Whisper-subtle crisp Aegean air separation (`120m -> 480m`, zero milky washout in 21/22!)
       const nearAirCol = mix(
         vec3(0.52, 0.68, 0.88),
@@ -603,6 +664,7 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const nearAirT = smoothstep(120.0, 480.0, distM)
         .mul(float(0.048))
         .mul(isGeo)
+        .mul(landHazeMask)
         .mul(SKY_UNIFORMS.dayFactor)
         .mul(POST_UNIFORMS.exteriorGiStrength)
         .mul(cloudHazeAtten);
@@ -621,6 +683,7 @@ export function createAthensPostProcessing(renderer, scene, camera) {
         .mul(mix(float(0.60), float(1.10), altValleyMist))
         .mul(horizonViewMask)
         .mul(isGeo)
+        .mul(landHazeMask)
         .mul(SKY_UNIFORMS.dayFactor)
         .mul(cloudHazeAtten);
       const hdrMidLum = luminance(max(hdr, vec3(0.0)));
@@ -639,14 +702,15 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const aerialT = smoothstep(950.0, 12500.0, distM)
         .mul(POST_UNIFORMS.aerialStrength)
         .mul(mix(float(0.80), float(1.12), altValleyMist))
-        .mul(isGeo);
+        .mul(isGeo)
+        .mul(landHazeMask);
       const hdrFarLum = luminance(max(hdr, vec3(0.0)));
       hdr = mix(hdr, vec3(hdrFarLum), clamp(aerialT.mul(0.42), 0.0, 0.20));
       hdr = mix(hdr, farLayerCol.mul(mix(float(1.0), cloudHazeAtten, float(0.55))), clamp(aerialT, 0.0, 0.42));
 
       // Layer C: Restrained Sun-Direction Mie Forward-Scatter strictly on FAR mountain ridges (`>= 650m` so 21/22 stay razor-crisp!)
       const horizonBand = exp(abs(rayDir.y).mul(-5.8));
-      const farGeoDepth = smoothstep(650.0, 3200.0, distM).mul(isGeo);
+      const farGeoDepth = smoothstep(650.0, 3200.0, distM).mul(isGeo).mul(landHazeMask);
       const skyOrigScatter = mieBroad.mul(0.28).add(mieShaft.mul(0.68)).mul(float(0.22)).mul(isSky);
       const geoMieGlow = miePhase.mul(0.28)
         .add(mieBroad.mul(0.26))
@@ -756,6 +820,10 @@ export function createAthensPostProcessing(renderer, scene, camera) {
     controller.scenePass = scenePass;
     controller.aoPass = aoPass;
     controller.aoLargePass = aoLargePass;
+    controller.aoBlurHTex = aoBlurHTex;
+    controller.aoBlurTex = aoBlurTex;
+    controller.aoLargeBlurHTex = aoLargeBlurHTex;
+    controller.aoLargeBlurTex = aoLargeBlurTex;
     controller.bloomPass = bloomPass;
     controller.ssgiPrefilterPass = ssgiPrefilterPass;
     controller.ssgiRawTex = ssgiRawTex;

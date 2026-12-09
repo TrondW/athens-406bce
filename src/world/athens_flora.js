@@ -1586,6 +1586,17 @@ function isInsideBuildingCore(x, z, pad = 0.6) {
   if (Math.hypot(x - 229.0, z - 62.5) < 9.6 + pad) return true; // Choragos House South
   if (distToSeg2D(x, z, 245, -110, 485, 115) < 11.0 + pad) return true;   // Ilissos Aqueduct corridor
   if (distToSeg2D(x, z, -910, -835, -690, -655) < 11.0 + pad) return true; // Eridanos Aqueduct corridor
+  // Strict Eridanos, Ilissos & Great Drain stream-channel exclusion (ZERO trees/shrubs growing inside river water!)
+  for (const streamKey of ['eridanos', 'ilissos', 'greatDrain']) {
+    const st = ANCIENT_STREAMS[streamKey];
+    if (!st || !st.pts) continue;
+    const clearR = st.width * 0.5 + 2.4 + pad;
+    for (let si = 0; si < st.pts.length - 1; si++) {
+      const [ax, az] = st.pts[si];
+      const [bx, bz] = st.pts[si + 1];
+      if (distToSeg2D(x, z, ax, az, bx, bz) < clearR) return true;
+    }
+  }
   for (const b of MONUMENT_BOXES) {
     const dx = x - b.cx;
     const dz = z - b.cz;
@@ -2073,7 +2084,7 @@ export function buildAtticaFlora() {
             const off = halfW + rng.range(4.5, 11.5);
             const px = bx + nx * side * off;
             const pz = bz + nz * side * off;
-            if (!isWater(px, pz) && !isInsideMonumentFootprint(px, pz, 4.5) && !isBlockingHeroCamera(px, pz)
+            if (!isWater(px, pz) && !isInsideBuildingCore(px, pz, 0.2) && !isInsideMonumentFootprint(px, pz, 4.5) && !isBlockingHeroCamera(px, pz)
                 && queryNearestRoad(px, pz).clearance > 3.2
                 && !isTooCloseToLongWalls(px, pz, 9.5)
                 && distToPolylineWithTangent(px, pz, THEMISTOCLEAN_WALL_RING, true).dist > 8.5) {
@@ -4288,9 +4299,9 @@ export function buildAtticaFlora() {
     }
   }
 
-  // Sanctuary of Dionysus Retaining Terrace Walls (strictly hugging actual retaining walls — ZERO floating South Cliff ivy!)
+  // Sanctuary of Dionysus Retaining Terrace Walls (strictly clear of DionysusReflectingCourt [66,160] pools!)
   const dionysusTerraceWalls = [
-    [48, 134, 68, 166, -1, 0.3], // West Sanctuary of Dionysus retaining terrace
+    [44, 132, 50, 150, -1, 0.3], // West Sanctuary of Dionysus retaining terrace (west of reflecting court!)
     [136, 178, 198, 178, 0, 1],  // South Sanctuary retaining terrace wall
   ];
   for (const [x0, z0, x1, z1, outX, outZ] of dionysusTerraceWalls) {

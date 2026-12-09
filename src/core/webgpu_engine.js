@@ -548,8 +548,11 @@ export class AthensWebGPUEngine {
         this._interiorLights.push(o);
       }
       if (o.isMesh || o.isInstancedMesh || o.isBatchedMesh) {
-        // Upgrade flat-teal Eridanos/Ilissos stream ribbons & sanctuary reflecting basins to photorealistic animated Mediterranean water!
-        if (o.name.startsWith('stream-eridanos') || o.name.startsWith('stream-ilissos') || o.name === 'agora-great-drain') {
+        // Upgrade legacy flat-teal stream ribbons & sanctuary basins — NEVER overwrite bespoke `athens-river-water-*` TSL materials!
+        if (
+          (o.name.startsWith('stream-eridanos') || o.name.startsWith('stream-ilissos') || o.name === 'agora-great-drain')
+          && !String(o.material?.name || '').startsWith('athens-river-water-')
+        ) {
           o.material = createMediterraneanStreamWaterMaterial({ isBasin: false });
         } else if (o.material?.name === 'monument:stone-cistern-water') {
           o.material = createMediterraneanStreamWaterMaterial({ isBasin: true });
