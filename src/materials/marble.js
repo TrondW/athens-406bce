@@ -7,7 +7,7 @@
 import * as THREE from 'three/webgpu';
 import {
   Fn, color, vec2, vec3, vec4, float, uniform, attribute, texture, uv,
-  positionWorld, positionLocal, normalWorld, normalWorldGeometry, normalView, cameraPosition, cameraViewMatrix,
+  positionWorld, positionLocal, normalWorld, normalWorldGeometry, normalLocal, normalView, cameraPosition, cameraViewMatrix,
   transformNormalByViewMatrix,
   mix, smoothstep, clamp, abs, fract, floor, sin, cos, pow, exp, length, min, max, dot, normalize, reflect, step, select, fwidth, dFdx, dFdy, sqrt, atan,
   mx_noise_float,
@@ -255,6 +255,23 @@ const readSafeVertexColor = Fn((_, builder) => {
   return vec3(1.0);
 });
 
+/**
+ * Safely read monument-local architectural coordinates `archCoord` (vec4: lx, ly, lz, faceAxis)
+ * baked before district batching, falling back to `positionLocal` / `normalLocal` for unmerged meshes.
+ * Guarantees marble tiles, stair treads, pool promenades & ashlar walls align 100% with each building!
+ */
+const readSafeArchCoord = Fn((_, builder) => {
+  if (builder.hasGeometryAttribute('archCoord')) {
+    return attribute('archCoord', 'vec4');
+  }
+  return vec4(
+    positionLocal.x,
+    positionLocal.y,
+    positionLocal.z,
+    select(abs(normalLocal.x).greaterThan(abs(normalLocal.z)), float(1.0), float(0.0))
+  );
+});
+
 /** Deterministic 2D hash in [0, 1] for per-block / per-tile tonal variation. */
 const hash21 = (px, py) => fract(sin(px.mul(127.1).add(py.mul(311.7))).mul(43758.5453));
 
@@ -262,16 +279,19 @@ const hash21 = (px, py) => fract(sin(px.mul(127.1).add(py.mul(311.7))).mul(43758
 const fastWave3D = (p) => mx_noise_float(p.mul(0.48)).mul(0.5).add(0.5);
 
 /**
- * Compute fwidth-antialiased world-space architectural masonry seams & per-block hash.
- * Honors `aux.w` when supplied by MeshBuilder ([1,2) column drums, [3,4) ashlar, [5,6) paving)
- * and falls back to crisp world-space ashlar courses on procedural monument geometry.
+ * Compute fwidth-antialiased building-aligned (or walkway UV-aligned) Classical architectural masonry seams.
+ * Uses monument-local `archCoord` (NEVER skewed world-space XZ!) so marble tiles, stylobates, fountain
+ * steps, pool promenades, and stair treads run strictly parallel & perpendicular to every structure!
  */
-function buildMasonryInfo(wp, nW, auxW, defaultCourseH, baseSeamW, distFade) {
+function buildMasonryInfo(wp, nW, archCoord, auxW, defaultCourseH, baseSeamW, distFade, uvGridCourses = 0) {
   const upAbs = abs(nW.y);
   const isVert = float(1.0).sub(smoothstep(0.45, 0.72, upAbs));
   const isHoriz = smoothstep(0.55, 0.80, upAbs);
 
-  const hCoord = select(abs(nW.x).greaterThan(abs(nW.z)), wp.z, wp.x);
+  const ax = archCoord.x;
+  const ay = archCoord.y;
+  const az = archCoord.z;
+  const hCoord = select(archCoord.w.greaterThan(0.5), az, ax);
 
   const isDrum = step(float(0.8), auxW).mul(step(auxW, float(2.2)));
   const isAshlarAux = step(float(2.8), auxW).mul(step(auxW, float(4.2)));
@@ -285,16 +305,16 @@ function buildMasonryInfo(wp, nW, auxW, defaultCourseH, baseSeamW, distFade) {
     select(isAshlarAux.greaterThan(0.5), ashlarH, float(defaultCourseH))
   );
 
-  // Horizontal bed joints with fwidth antialiasing
-  const cy = wp.y.div(cH);
+  // Horizontal bed joints with fwidth antialiasing (aligned to monument elevation `ay`)
+  const cy = ay.div(cH);
   const rowIdx = floor(cy);
   const fy = fract(cy);
   const dy = min(fy, float(1.0).sub(fy)).mul(cH);
-  const aaY = max(fwidth(wp.y), float(0.002));
+  const aaY = max(fwidth(ay), float(0.002));
 
-  // Staggered vertical head joints (disabled on column drums)
-  const blockLen = cH.mul(float(2.25).add(hash21(rowIdx, float(3.7)).mul(0.45)));
-  const rowOff = fract(rowIdx.mul(0.5)).mul(blockLen).add(hash21(rowIdx, float(9.1)).mul(blockLen.mul(0.28)));
+  // Crisp Classical Greek isodomic half-bond vertical head joints (disabled on column drums)
+  const blockLen = cH.mul(float(2.25));
+  const rowOff = fract(rowIdx.mul(0.5)).mul(blockLen);
   const cx = hCoord.add(rowOff).div(blockLen);
   const colIdx = floor(cx);
   const fx = fract(cx);
@@ -302,8 +322,8 @@ function buildMasonryInfo(wp, nW, auxW, defaultCourseH, baseSeamW, distFade) {
   const aaX = max(fwidth(hCoord), float(0.002));
 
   const jNoise = fastWave3D(wp.mul(1.9));
-  const bedW = float(baseSeamW).add(jNoise.mul(baseSeamW * 0.45));
-  const headW = float(baseSeamW * 0.82).add(jNoise.mul(baseSeamW * 0.35));
+  const bedW = float(baseSeamW).add(jNoise.mul(baseSeamW * 0.30));
+  const headW = float(baseSeamW * 0.82).add(jNoise.mul(baseSeamW * 0.25));
 
   const bedCov = min(float(1.0), bedW.mul(2.4).div(aaY)).mul(float(1.0).sub(smoothstep(0.10, 0.38, aaY)));
   const headCov = min(float(1.0), headW.mul(2.4).div(aaX)).mul(float(1.0).sub(smoothstep(0.10, 0.38, aaX)));
@@ -311,20 +331,55 @@ function buildMasonryInfo(wp, nW, auxW, defaultCourseH, baseSeamW, distFade) {
   const headLine = float(1.0).sub(smoothstep(max(float(0.0), headW.sub(aaX.mul(0.5))), headW.add(aaX.mul(0.75)), dx)).mul(headCov).mul(float(1.0).sub(isDrum));
   const wallSeam = max(bedLine, headLine.mul(0.76)).mul(isVert);
 
-  // Paving slabs on stylobates & horizontal terraces
-  const slabSz = select(isPavingAux.greaterThan(0.5), max(float(0.5), auxW.sub(5.0).mul(10.0)), float(1.45));
-  const px = fract(wp.x.div(slabSz));
-  const pz = fract(wp.z.div(slabSz.mul(1.35)));
-  const dpx = min(px, float(1.0).sub(px)).mul(slabSz);
-  const dpz = min(pz, float(1.0).sub(pz)).mul(slabSz.mul(1.35));
-  const aaP = max(max(fwidth(wp.x), fwidth(wp.z)), float(0.002));
-  const paveW = float(baseSeamW * 1.15);
-  const paveCov = min(float(1.0), paveW.mul(2.4).div(aaP)).mul(float(1.0).sub(smoothstep(0.12, 0.42, aaP)));
-  const paveSeam = float(1.0).sub(smoothstep(max(float(0.0), paveW.sub(aaP.mul(0.5))), paveW.add(aaP.mul(0.75)), min(dpx, dpz))).mul(paveCov).mul(isHoriz);
+  // Orderly Classical marble paving slabs on stylobates, pool promenades, stair treads & curbed walkways
+  let paveSeam;
+  let paveBlockId;
+  if (uvGridCourses > 0) {
+    // Curb-parallel running-bond dressed limestone paving on draped Agora walkways (`uv.x` in [0.06..0.94], `uv.y` = dist * 0.1)
+    const uNorm = clamp(uv().x.sub(0.06).div(0.88), 0.0, 1.0);
+    const uGrid = uNorm.mul(float(uvGridCourses));
+    const laneIdx = floor(uGrid);
+    const vMeters = uv().y.mul(10.0);
+    const slabLen = float(1.45);
+    const vGrid = vMeters.div(slabLen).add(fract(laneIdx.mul(0.5)).mul(0.5));
+    const fu = fract(uGrid);
+    const fv = fract(vGrid);
+    const du = min(fu, float(1.0).sub(fu));
+    const dv = min(fv, float(1.0).sub(fv)).mul(slabLen);
+    const aaU = max(fwidth(uGrid), float(0.002));
+    const aaV = max(fwidth(vMeters), float(0.002));
+    const wU = float(0.0075);
+    const wV = float(0.011);
+    const covU = min(float(1.0), wU.mul(2.4).div(aaU)).mul(float(1.0).sub(smoothstep(0.14, 0.44, aaU)));
+    const covV = min(float(1.0), wV.mul(2.4).div(aaV)).mul(float(1.0).sub(smoothstep(0.14, 0.44, aaV)));
+    const seamU = float(1.0).sub(smoothstep(max(float(0.0), wU.sub(aaU.mul(0.6))), wU.add(aaU.mul(0.9)), du)).mul(covU);
+    const seamV = float(1.0).sub(smoothstep(max(float(0.0), wV.sub(aaV.mul(0.6))), wV.add(aaV.mul(0.9)), dv)).mul(covV);
+    // Keep outer kerb margins clean so walkway slabs fit neatly inside left/right border kerbs
+    const insideWalk = smoothstep(0.01, 0.03, uNorm).mul(float(1.0).sub(smoothstep(0.97, 0.99, uNorm)));
+    paveSeam = max(seamU.mul(insideWalk), seamV).mul(isHoriz);
+    paveBlockId = hash21(laneIdx, floor(vGrid));
+  } else {
+    // Strictly rectilinear building-aligned marble slabs (`archCoord.x` x `archCoord.z`) — ZERO diagonal skew!
+    const slabSz = select(isPavingAux.greaterThan(0.5), max(float(0.5), auxW.sub(5.0).mul(10.0)), float(1.35));
+    const gx = ax.div(slabSz);
+    const gz = az.div(slabSz);
+    const px = fract(gx);
+    const pz = fract(gz);
+    const dpx = min(px, float(1.0).sub(px)).mul(slabSz);
+    const dpz = min(pz, float(1.0).sub(pz)).mul(slabSz);
+    const aaPx = max(fwidth(ax), float(0.002));
+    const aaPz = max(fwidth(az), float(0.002));
+    const paveW = float(baseSeamW * 1.15);
+    const covX = min(float(1.0), paveW.mul(2.4).div(aaPx)).mul(float(1.0).sub(smoothstep(0.12, 0.42, aaPx)));
+    const covZ = min(float(1.0), paveW.mul(2.4).div(aaPz)).mul(float(1.0).sub(smoothstep(0.12, 0.42, aaPz)));
+    const seamX = float(1.0).sub(smoothstep(max(float(0.0), paveW.sub(aaPx.mul(0.6))), paveW.add(aaPx.mul(0.9)), dpx)).mul(covX);
+    const seamZ = float(1.0).sub(smoothstep(max(float(0.0), paveW.sub(aaPz.mul(0.6))), paveW.add(aaPz.mul(0.9)), dpz)).mul(covZ);
+    paveSeam = max(seamX, seamZ).mul(isHoriz);
+    paveBlockId = hash21(floor(gx), floor(gz));
+  }
 
   const seam = max(wallSeam, paveSeam.mul(0.82)).mul(distFade);
   const wallBlockId = hash21(rowIdx.add(colIdx.mul(1.37)), colIdx.mul(0.71).sub(rowIdx));
-  const paveBlockId = hash21(floor(wp.x.div(slabSz)), floor(wp.z.div(slabSz.mul(1.35))));
   const blockId = mix(wallBlockId, paveBlockId, isHoriz);
 
   return { seam, blockId, cH, isVert };
@@ -582,8 +637,10 @@ export function marbleMaterial(o = {}) {
   const rawRough = o.roughness ?? o.overrides?.rough;
   const roughOverride = rawRough != null ? Math.round(rawRough * 8) / 8 : null;
   const side = o.side ?? THREE.FrontSide;
+  const effCoursing = o.coursing != null ? o.coursing : v.coursing;
+  const uvGridCourses = o.uvGrid ? (typeof o.uvGrid === 'number' ? o.uvGrid : 2) : 0;
   // Drop `seed` from cacheKey & shader constants: `positionWorld` is already unique across the 30km city!
-  const cacheKey = `${variantName}:${tintHex ?? 'none'}:${darkOverride ?? 'd'}:${roughOverride ?? 'r'}:${o.vertexColors ? 1 : 0}:${o.conicalUv ? 1 : 0}:${side}`;
+  const cacheKey = `${variantName}:${tintHex ?? 'none'}:${darkOverride ?? 'd'}:${roughOverride ?? 'r'}:${o.vertexColors ? 1 : 0}:${o.conicalUv ? 1 : 0}:${effCoursing}:${uvGridCourses}:${side}`;
   if (_cache.has(cacheKey)) return _cache.get(cacheKey);
 
   const baseRough = roughOverride ?? v.rough;
@@ -596,6 +653,7 @@ export function marbleMaterial(o = {}) {
   mat.name = `stone:${variantName}`;
 
   const wp = positionWorld;
+  const archCoord = readSafeArchCoord();
   const nW = side === THREE.DoubleSide
     ? normalize(normalView.transformNormalByInverseViewMatrix(cameraViewMatrix))
     : normalize(normalWorld);
@@ -1481,7 +1539,9 @@ export function marbleMaterial(o = {}) {
 
     const triA = sampleAntiTilePlanarPbr(wallA, wp, nW, 0.34, v.bump * 0.92, { rotate: false, patchScale: 0.92 });
     const triB = sampleAntiTilePlanarPbr(wallB, wp.add(vec3(9.4, 3.1, 17.2)), nW, isMossyWall ? 0.36 : 0.32, v.bump * 0.96, { rotate: false, patchScale: 0.90 });
-    const ashlarMasonry = buildMasonryInfo(wp, nW, auxW, v.coursing > 0 ? v.coursing : 0.58, v.seamW, fMid);
+    const ashlarMasonry = effCoursing > 0
+      ? buildMasonryInfo(wp, nW, archCoord, auxW, effCoursing, v.seamW, fMid, uvGridCourses)
+      : { seam: float(0.0), blockId: float(0.5), cH: float(0.58), isVert: vertMask };
     const blendB = isMossyWall
       ? clamp(
           smoothstep(0.28, 0.72, nMid.mul(0.50).add(nMacro.mul(0.50)))
@@ -1688,46 +1748,31 @@ export function marbleMaterial(o = {}) {
 
     const isFineMarble = variantName === 'parian' || variantName === 'pentelic' || variantName === 'polished';
     const realSeamW = isFineMarble ? Math.min(v.seamW, 0.0042) : Math.min(v.seamW, 0.0085);
-    const courseH = v.coursing > 0 ? v.coursing : 0.62;
-    // Near-field (<= 25m) Parallax Occlusion Mapping on horizontal `poros` flagstones (`10` Acropolis plaza!):
-    // Shifts both stone micro-relief and recessed slab joint coordinates along the view tangent for genuine 3D joint depth!
+    const courseH = effCoursing > 0 ? effCoursing : 0.62;
+    // Near-field (<= 25m) Parallax Occlusion Mapping on horizontal `poros` flagstones (`10` Acropolis plaza!)
     const pomFadeP = isPoros ? float(1.0).sub(smoothstep(float(11.0), float(25.0), dist)).mul(upMask) : float(0.0);
-    const vHorizP = vec2(viewDir.x, viewDir.z).div(max(abs(viewDir.y), float(0.36)));
-    const masonryRaw = v.coursing > 0
-      ? buildMasonryInfo(wp, nW, auxW, courseH, realSeamW, fMid)
+    const masonry = effCoursing > 0
+      ? buildMasonryInfo(wp, nW, archCoord, auxW, courseH, realSeamW, fMid, uvGridCourses)
       : { seam: float(0.0), blockId: float(0.5), cH: float(courseH), isVert: vertMask };
-    const wpJointPom = isPoros
-      ? wp.sub(vec3(vHorizP.x, float(0.0), vHorizP.y).mul(masonryRaw.seam.mul(0.036).mul(pomFadeP)))
-      : wp;
-    const masonry = isPoros && v.coursing > 0
-      ? buildMasonryInfo(wpJointPom, nW, auxW, courseH, realSeamW, fMid)
-      : masonryRaw;
 
-    const stoneScale = isPoros ? 0.42 : (isFineMarble ? 0.44 : 0.44);
-    // Continuous world-space anti-tiled sampling + elevation-slice stair step shift:
-    // - Uses `floor(wp.y / 0.20)` ONLY so flat floors (Theatre orchestra S10, plazas) stay 100% seamless
-    //   while EVERY individual stair step on Propylaea (S03) & Hephaisteion (S04) gets an independent UV offset!
-    // - Continuous on vertical & curved walls (`Tholos` drum in S12 -> ZERO vertical barcode stripes!) while
-    //   `sampleAntiTilePlanarPbr` eliminates ALL planar texture repetition across every temple wall & retaining podium!
+    // Sample ONLY the pure unjointed interior slab grain of `marble_01` / `sandstone_blocks_04` via mirror-folded subRect
+    // with full 360° hex-stochastic anti-tiling (`rotate: true`): ZERO baked-in diagonal/crooked tile seams anywhere in Athens!
+    // Every visible marble tile, stair tread, walkway slab & ashlar joint now comes strictly from building-aligned `buildMasonryInfo`!
+    const stoneScale = isPoros ? 0.90 : 1.15;
+    const stoneSubRect = isPoros ? [0.37, 0.36, 0.44, 0.18] : [0.09, 0.58, 0.34, 0.18];
     const stepIdxY = floor(wp.y.div(float(0.20)));
     const stepH1 = hash21(stepIdxY, float(17.3));
     const stepH2 = hash21(stepIdxY, float(51.9));
     const stepShiftPos = wp.add(vec3(stepH1.mul(7.31), float(0.0), stepH2.mul(8.93)));
 
-    let stoneSamplePos = mix(stepShiftPos, wp, vertMask);
-    if (isPoros) {
-      const uvPomP = applyHorizontalPomUv(stonePbr, vec2(stepShiftPos.x, stepShiftPos.z).mul(stoneScale), wp, cameraPosition, 0.018);
-      const wpPomP = vec3(uvPomP.x.div(stoneScale), wp.y, uvPomP.y.div(stoneScale));
-      const horizPos = mix(stepShiftPos, wpPomP, pomFadeP);
-      stoneSamplePos = mix(horizPos, wp, vertMask);
-    }
+    const stoneSamplePos = mix(stepShiftPos, wp, vertMask);
     const triStone = sampleAntiTilePlanarPbr(
       stonePbr,
       stoneSamplePos,
       nW,
       stoneScale,
       v.bump * (isPoros ? 0.98 : (isFineMarble ? 0.94 : 0.78)),
-      { rotate: false, patchScale: 0.94, sharpness: 5.5 }
+      { rotate: true, patchScale: 0.94, sharpness: 2.2, subRect: stoneSubRect }
     );
 
     // Normalize photographic stone around exact measured linear mean

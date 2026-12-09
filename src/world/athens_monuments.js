@@ -3194,16 +3194,16 @@ function buildErechtheion() {
     const erStreaks = mergeToMesh(streakGeos, streakMat, { castShadow: false, receiveShadow: true, name: 'erechtheion:south-rain-streaks' });
     if (erStreaks) g.add(erStreaks);
 
-    // Flush coplanar Pentelic paving slabs on South Erechtheion apron (`sW=1.15`, uniform `y=-0.78` -> ZERO corner lip glint dots in S01 shadow!)
+    // Orderly flush coplanar Pentelic paving slabs on South Erechtheion apron (`1.15m x 1.40m` running bond, uniform `y=-0.78`)
     const floorGeos = [];
     const floorMat = marbleMaterial({ variant: 'pentelic', tint: 0xe0d3bc, roughness: 0.88, coursing: 0.0, vertexColors: true });
     for (let ix = 0; ix < 4; ix++) {
-      let zf = -L * 0.5 - 0.4;
+      let zf = -L * 0.5 - 0.4 + (ix % 2) * 0.70;
+      const sL = 1.40;
+      const sW = 1.15;
       while (zf < L * 0.5 + 0.6) {
-        const sL = 1.15 + erRnd() * 0.85;
-        const sW = 1.15;
         const xf = -W * 0.5 - 1.35 - ix * 1.15;
-        const [fr, fg, fb] = jitterColorRgb(erRnd, 0.05, 2);
+        const [fr, fg, fb] = jitterColorRgb(erRnd, 0.035, 2);
         floorGeos.push(tintGeo(
           makeBoxGeo(sW, 0.14, sL, xf, -0.78, zf + sL * 0.5),
           fr, fg, fb
@@ -8468,7 +8468,20 @@ function mergeStaticMonumentMeshes(root) {
 
   const invAnchor = new THREE.Matrix4();
   const relMat = new THREE.Matrix4();
+  const invRef = new THREE.Matrix4();
+  const archMat = new THREE.Matrix4();
+  const archNormMat = new THREE.Matrix3();
+  const tmpV3 = new THREE.Vector3();
+  const tmpN3 = new THREE.Vector3();
   const tmpBox = new THREE.Box3();
+  const findArchRef = (mesh, rootGrp) => {
+    let cur = mesh;
+    while (cur && cur !== rootGrp) {
+      if (Math.abs(cur.rotation?.y || 0) > 0.02) return cur;
+      cur = cur.parent;
+    }
+    return rootGrp;
+  };
   const flipTriAttr = (attr) => {
     const arr = attr.array;
     const sz = attr.itemSize;
@@ -8542,7 +8555,7 @@ function mergeStaticMonumentMeshes(root) {
           b = { mat: m.material, castShadow: castS, receiveShadow: recvS, walkTier, hasCol, items: [] };
           buckets.set(key, b);
         }
-        b.items.push(m);
+        b.items.push({ mesh: m, refObj: findArchRef(m, monGrp) });
       });
     }
 
@@ -8554,19 +8567,39 @@ function mergeStaticMonumentMeshes(root) {
       const geos = [];
       let failed = false;
 
-      for (const m of b.items) {
+      for (const { mesh: m, refObj } of b.items) {
         relMat.multiplyMatrices(invAnchor, m.matrixWorld);
         const det = relMat.determinant();
         if (!Number.isFinite(det) || Math.abs(det) < 1e-10) { failed = true; break; }
         const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
         if (!g.attributes.position) { g.dispose(); failed = true; break; }
+        if (!g.attributes.normal) g.computeVertexNormals();
+
+        // Bake monument-local architectural coordinates (`archCoord`: lx, ly, lz, faceAxis) BEFORE world-merging
+        // so marble tiles, stylobates, pool promenades, fountain steps & ashlar walls stay 100% aligned to each building!
+        invRef.copy(refObj.matrixWorld).invert();
+        archMat.multiplyMatrices(invRef, m.matrixWorld);
+        archNormMat.getNormalMatrix(archMat);
+        const posSrc = g.attributes.position;
+        const normSrc = g.attributes.normal;
+        const nVertsPre = posSrc.count;
+        const archArr = new Float32Array(nVertsPre * 4);
+        for (let i = 0; i < nVertsPre; i++) {
+          tmpV3.fromBufferAttribute(posSrc, i).applyMatrix4(archMat);
+          tmpN3.fromBufferAttribute(normSrc, i).applyMatrix3(archNormMat);
+          archArr[i * 4]     = tmpV3.x;
+          archArr[i * 4 + 1] = tmpV3.y;
+          archArr[i * 4 + 2] = tmpV3.z;
+          archArr[i * 4 + 3] = Math.abs(tmpN3.x) > Math.abs(tmpN3.z) ? 1.0 : 0.0;
+        }
+        g.setAttribute('archCoord', new THREE.BufferAttribute(archArr, 4));
+
         g.applyMatrix4(relMat);
         if (det < 0) {
           flipTriAttr(g.attributes.position);
           if (g.attributes.uv) flipTriAttr(g.attributes.uv);
           if (g.attributes.color) flipTriAttr(g.attributes.color);
-          g.computeVertexNormals();
-        } else if (!g.attributes.normal) {
+          if (g.attributes.archCoord) flipTriAttr(g.attributes.archCoord);
           g.computeVertexNormals();
         }
         const nVerts = g.attributes.position.count;
@@ -8602,7 +8635,7 @@ function mergeStaticMonumentMeshes(root) {
           g.setAttribute('color', new THREE.BufferAttribute(cArr, 3));
         }
         for (const attrKey of Object.keys(g.attributes)) {
-          if (attrKey !== 'position' && attrKey !== 'normal' && attrKey !== 'uv' && !(b.hasCol && attrKey === 'color')) {
+          if (attrKey !== 'position' && attrKey !== 'normal' && attrKey !== 'uv' && attrKey !== 'archCoord' && !(b.hasCol && attrKey === 'color')) {
             g.deleteAttribute(attrKey);
           }
         }
@@ -8640,7 +8673,7 @@ function mergeStaticMonumentMeshes(root) {
       bIdx++;
       addedMerged++;
 
-      for (const m of b.items) {
+      for (const { mesh: m } of b.items) {
         if (m.parent) m.parent.remove(m);
       }
       distGrp.add(mergedMesh);

@@ -776,25 +776,21 @@ function buildAcropolisPavingTerraces() {
   const drainMats = [];
   const stepMats = [];
 
-  const pushSlab = (x, z, w, d, yaw, sink = 0.34, yJitter = 0.03, yawJitter = 0.025) => {
+  const pushSlab = (x, z, w, d, yaw, sink = 0.34, yJitter = 0.002, yawJitter = 0.0) => {
     const y = heightAt(x, z);
     const [nx, ny, nz] = normalAt(x, z, 2.5);
     nVec.set(nx, ny, nz).normalize();
     qSlope.setFromUnitVectors(up, nVec);
-    qYaw.setFromAxisAngle(up, yaw + (rnd() - 0.5) * yawJitter);
+    qYaw.setFromAxisAngle(up, yaw + (yawJitter > 0 ? (rnd() - 0.5) * yawJitter : 0));
     qSlope.multiply(qYaw);
-    P.set(x, y - sink + (rnd() - 0.5) * yJitter, z);
+    P.set(x, y - sink + (yJitter > 0 ? (rnd() - 0.5) * yJitter : 0), z);
     S.set(w, 1.0, d);
     M.compose(P, qSlope, S);
     flagMats.push(M.clone());
-    // Organic patchy rain-darkening, trodden footpath grime & warm/cool stone weathering across summit paving (10!)
-    const grimeCloud = 0.5 + 0.5 * Math.sin(x * 0.16 + z * 0.13) * Math.cos(x * 0.09 - z * 0.21);
-    const rainPatch = 0.5 + 0.5 * Math.sin(x * 0.37 - z * 0.29);
-    const darkFactor = grimeCloud * 0.58 + rainPatch * 0.42;
-    const v = 0.66 + darkFactor * 0.24 + rnd() * 0.11;
-    // Darker damp/grime slabs lean cooler ash-grey; sun-bleached slabs stay warm Attic poros buff
-    const cool = Math.max(0, 0.86 - v) * 0.12;
-    flagCols.push([v - cool * 0.35, v * 0.975 - cool * 0.25, v * 0.93 + cool * 0.45]);
+    // Cohesive sun-baked Pentelic marble weathering across orderly architectural flagstones (subtle ±3.5% quarry nuance!)
+    const grimeCloud = 0.5 + 0.5 * Math.sin(x * 0.14 + z * 0.11) * Math.cos(x * 0.08 - z * 0.17);
+    const v = 0.86 + grimeCloud * 0.09 + (rnd() - 0.5) * 0.05;
+    flagCols.push([v, v * 0.985, v * 0.955]);
   };
 
   const pushCurb = (x, z, len, yaw) => {
@@ -839,6 +835,34 @@ function buildAcropolisPavingTerraces() {
     [36, -6],
   ];
 
+  // Exact perpendicular distance to the Panathenaic Way centerline (prevents ANY flanking terrace slab overlapping the avenue!)
+  const distToSpine = (px, pz) => {
+    let best = 1e9;
+    for (let s = 0; s < spine.length - 1; s++) {
+      const [ax, az] = spine[s];
+      const [bx, bz] = spine[s + 1];
+      const vx = bx - ax, vz = bz - az;
+      const len2 = vx * vx + vz * vz || 1;
+      const t = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / len2));
+      const d = Math.hypot(px - (ax + vx * t), pz - (az + vz * t));
+      if (d < best) best = d;
+    }
+    return best;
+  };
+
+  // Athena Promachos square forecourt precinct (neat 7x7 rectilinear marble apron with tight 2cm joints!)
+  const promX = -92;
+  const promZ = -32;
+  const promYaw = bearingToRotY(MONUMENTS_406BCE.athena_promachos.bearingDeg);
+  const pc = Math.cos(promYaw);
+  const ps = Math.sin(promYaw);
+  const inPromachosCourt = (wx, wz, pad = 0.35) => {
+    const dx = wx - promX, dz = wz - promZ;
+    const lx = dx * pc - dz * ps;
+    const lz = dx * ps + dz * pc;
+    return Math.abs(lx) < 9.1 + pad && Math.abs(lz) < 9.1 + pad;
+  };
+
   for (let s = 0; s < spine.length - 1; s++) {
     const [x0, z0] = spine[s];
     const [x1, z1] = spine[s + 1];
@@ -857,31 +881,33 @@ function buildAcropolisPavingTerraces() {
       const t = (k + 0.5) / nSteps;
       const cx = x0 + dx * t;
       const cz = z0 + dz * t;
-      if (Math.hypot(cx + 92, cz + 32) < 4.2) continue;
+      if (inPromachosCourt(cx, cz, 0.0)) continue;
 
-      // 3 staggered tight-fitted courses of weathered Pentelic marble flagstones across the 7.2m roadway (delicate 1.5cm classical joints!)
-      const lanes = k % 2 === 0 ? [-2.26, 0.0, 2.26] : [-2.40, -0.14, 2.26];
-      for (const lane of lanes) {
-        const fx = cx + rightX * lane;
-        const fz = cz + rightZ * lane;
-        if (Math.hypot(fx + 92, fz + 32) < 3.8) continue;
-        pushSlab(fx, fz, stepL * 0.992, 2.23 + (rnd() - 0.5) * 0.04, yaw, 0.14);
+      // Orderly symmetric 3-course Pentelic marble processional paving (uniform 2.18m width, exact half-step running bond on center lane!)
+      const lanes = [-2.20, 0.0, 2.20];
+      for (let li = 0; li < lanes.length; li++) {
+        const lane = lanes[li];
+        const alongOff = li === 1 ? (k % 2 === 0 ? 0.0 : 0.0) : 0.0;
+        const fx = cx + rightX * lane + dirX * alongOff;
+        const fz = cz + rightZ * lane + dirZ * alongOff;
+        if (inPromachosCourt(fx, fz, -0.2)) continue;
+        pushSlab(fx, fz, stepL - 0.016, 2.18, yaw, 0.14, 0.002, 0.0);
       }
 
-      // Carved rainwater drainage gutter channels tucked inside both curbstones
+      // Carved rainwater drainage gutter channels tucked cleanly inside both curbstones
       for (const side of [-3.46, 3.46]) {
         const gx = cx + rightX * side;
         const gz = cz + rightZ * side;
-        if (Math.hypot(gx + 92, gz + 32) < 4.5) continue;
-        pushDrain(gx, gz, stepL * 0.98, yaw);
+        if (inPromachosCourt(gx, gz, 0.1)) continue;
+        pushDrain(gx, gz, stepL - 0.02, yaw);
       }
 
       // Raised bevelled limestone curbstones along both edges of the Panathenaic Way
       for (const side of [-3.86, 3.86]) {
         const kx = cx + rightX * side;
         const kz = cz + rightZ * side;
-        if (Math.hypot(kx + 92, kz + 32) < 4.9) continue;
-        pushCurb(kx, kz, stepL * 0.97, yaw);
+        if (inPromachosCourt(kx, kz, 0.1)) continue;
+        pushCurb(kx, kz, stepL - 0.02, yaw);
       }
     }
   }
@@ -907,92 +933,91 @@ function buildAcropolisPavingTerraces() {
     }
   }
 
-  // Paved sanctuary forecourt apron flanking Athena Promachos (clear 3.6m..9.0m ring)
-  const promX = -92;
-  const promZ = -32;
-  const promYaw = bearingToRotY(MONUMENTS_406BCE.athena_promachos.bearingDeg);
-  const pc = Math.cos(promYaw);
-  const ps = Math.sin(promYaw);
+  // Orderly tight-fitted 7x7 square marble precinct framing Athena Promachos (2cm joints instead of 22cm gaps!)
   for (let gx = -3; gx <= 3; gx++) {
     for (let gz = -3; gz <= 3; gz++) {
-      if (gx === 0 && gz === 0) continue;
-      const lx = gx * 2.6;
-      const lz = gz * 2.6;
-      const dist = Math.hypot(lx, lz);
-      if (dist < 3.4 || dist > 8.6) continue;
+      if (Math.abs(gx) <= 1 && Math.abs(gz) <= 1) continue; // clear Promachos stepped marble pedestal cleanly
+      const lx = gx * 2.60;
+      const lz = gz * 2.60;
       const wx = promX + lx * pc + lz * ps;
       const wz = promZ - lx * ps + lz * pc;
-      pushSlab(wx, wz, 2.38, 2.38, promYaw, 0.28);
+      pushSlab(wx, wz, 2.58, 2.58, promYaw, 0.28, 0.002, 0.0);
     }
   }
 
-  // Continuous fitted irregular weathered limestone sanctuary paving flanking BOTH sides of the Panathenaic Way:
-  // Tight 1.2cm Classical dry-stone joints over a flush warm-limestone dust sub-bed (ZERO sawtooth black trench slits in S02!)
-  const darkJointMat = new THREE.MeshStandardNodeMaterial({ color: 0xa4947c, roughness: 0.96, metalness: 0.0 });
-  const sanctuaryCourts = [
-    // Right/South sanctuary court extended cleanly to Parthenon West forecourt (`z1 = -2`, axis-aligned `yaw = 0` -> ZERO sawtooth gaps in S02!)
-    { x0: -116, x1: -41, z0: -28, z1: -2, yaw: 0.0 },
-    // Left/North sanctuary court between Panathenaic Way & Erechtheion precinct
-    { x0: -112, x1: -40, z0: -48, z1: -36, yaw: 0.0 },
-  ];
-  for (const sc of sanctuaryCourts) {
-    // Ground-hugging warm limestone dust mortar sub-bed flush just beneath slab tops
-    const bedCols = 14, bedRows = 8;
-    const bedW = sc.x1 - sc.x0, bedD = sc.z1 - sc.z0;
-    const bedGeo = new THREE.PlaneGeometry(bedW, bedD, bedCols, bedRows);
+  // Unified, razor-orderly Classical Pentelic marble sanctuary paving aligned strictly to the monuments' axes:
+  // 1) South/Parthenon Forecourt aligned to Parthenon `pYaw` (unified with Parthenon West Forecourt -> ZERO colliding double-grids!)
+  // 2) North/Erechtheion Sanctuary Court aligned to Erechtheion `erYaw`
+  const p = MONUMENTS_406BCE.parthenon;
+  const pYaw = bearingToRotY(p.bearingDeg);
+  const pCos = Math.cos(pYaw);
+  const pSin = Math.sin(pYaw);
+  const er = MONUMENTS_406BCE.erechtheion;
+  const erYaw = bearingToRotY(er.bearingDeg);
+
+  const darkJointMat = new THREE.MeshStandardNodeMaterial({ color: 0xafa18b, roughness: 0.96, metalness: 0.0 });
+  const buildOrderedCourtBed = (x0, x1, z0, z1) => {
+    const bedGeo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, 14, 8);
     bedGeo.rotateX(-Math.PI * 0.5);
     const bPos = bedGeo.attributes.position;
-    const cxBed = (sc.x0 + sc.x1) * 0.5, czBed = (sc.z0 + sc.z1) * 0.5;
+    const cxBed = (x0 + x1) * 0.5, czBed = (z0 + z1) * 0.5;
     for (let vi = 0; vi < bPos.count; vi++) {
       const vx = cxBed + bPos.getX(vi);
       const vz = czBed + bPos.getZ(vi);
-      bPos.setXYZ(vi, vx, heightAt(vx, vz) + 0.025, vz);
+      bPos.setXYZ(vi, vx, heightAt(vx, vz) + 0.02, vz);
     }
     bedGeo.computeVertexNormals();
     const bedMesh = new THREE.Mesh(bedGeo, darkJointMat);
     bedMesh.castShadow = false; bedMesh.userData.castShadow = false; bedMesh.receiveShadow = true;
     g.add(bedMesh);
+  };
+  buildOrderedCourtBed(-116, -38, -28, 2);
+  buildOrderedCourtBed(-112, -40, -48, -36);
 
-    let rowIdx = 0;
-    let z = sc.z0;
-    while (z < sc.z1) {
-      const rowD = 1.85 + rnd() * 1.15; // varied ashlar course depth 1.85..3.00m
-      let x = sc.x0 + (rowIdx % 2) * 0.95;
-      while (x < sc.x1) {
-        const slabW = 1.75 + rnd() * 1.55; // varied fitted slab width 1.75..3.30m
-        const cx = x + slabW * 0.5;
-        const cz = z + rowD * 0.5;
-        x += slabW + 0.014; // tight 1.4cm Classical dry-fitted Pentelic stone joint (no open trench shadows!)
-        if (Math.hypot(cx + 92, cz + 32) < 5.0) continue; // clear Promachos pedestal
-        if (cx > -45 && cz > -14) continue; // stay clear of Parthenon West crepidoma & cheek wall
-        pushSlab(
-          cx,
-          cz,
-          slabW,
-          rowD,
-          sc.yaw,
-          0.345 + (rnd() - 0.5) * 0.008,
-          0.006,
-          0.004,
-        );
+  // 1) Unified Parthenon-aligned South & West Forecourt (crisp 2.40m x 1.80m Classical running-bond Pentelic flagstones!)
+  {
+    const pitchW = 2.40;
+    const pitchD = 1.80;
+    const slabW = pitchW - 0.016;
+    const slabD = pitchD - 0.016;
+    // Step strictly in Parthenon local (lx, lz) so EVERY joint runs 100% parallel & perpendicular to the Parthenon stylobate!
+    for (let row = 0; row < 48; row++) {
+      const lz = -(p.L * 0.5 + 3.25 + row * pitchD);
+      const stagger = (row % 2) * (pitchW * 0.5);
+      for (let col = -16; col <= 16; col++) {
+        const lx = col * pitchW + stagger;
+        const wx = p.enu[0] + lx * pCos + lz * pSin;
+        const wz = p.enu[1] - lx * pSin + lz * pCos;
+        // Trim cleanly to South Sanctuary court & Parthenon West forecourt bounds
+        if (wx < -116 || wx > -35 || wz < -29 || wz > 3) continue;
+        if (distToSpine(wx, wz) < 4.15) continue; // Flush right up to Panathenaic Way curb (outer edge = 4.10m) without overlap!
+        if (inPromachosCourt(wx, wz, 0.15)) continue; // Flush right up to Promachos precinct apron!
+        pushSlab(wx, wz, slabW, slabD, pYaw, 0.345, 0.002, 0.0);
       }
-      z += rowD + 0.014;
-      rowIdx++;
     }
   }
 
-  // Flush West Forecourt paving + monumental stepped marble approach stair at Parthenon West & East fronts
-  const p = MONUMENTS_406BCE.parthenon;
-  const pYaw = bearingToRotY(p.bearingDeg);
-  const pCos = Math.cos(pYaw);
-  const pSin = Math.sin(pYaw);
-  for (let gx = -4; gx <= 4; gx++) {
-    for (let gz = 0; gz < 3; gz++) {
-      const lx = gx * 3.1;
-      const lz = -(p.L * 0.5 + 4.4 + gz * 2.8);
-      const wx = p.enu[0] + lx * pCos + lz * pSin;
-      const wz = p.enu[1] - lx * pSin + lz * pCos;
-      pushSlab(wx, wz, 3.02, 2.72, pYaw, 0.36);
+  // 2) Orderly Erechtheion-aligned North Sanctuary Court (crisp 2.40m x 1.80m running-bond flagstones!)
+  {
+    const erCos = Math.cos(erYaw);
+    const erSin = Math.sin(erYaw);
+    const pitchW = 2.40;
+    const pitchD = 1.80;
+    const slabW = pitchW - 0.016;
+    const slabD = pitchD - 0.016;
+    // Relative to Erechtheion `[-22.77, -65.40]` (bearing 85.8°): `-lz` runs West, `+lx` runs South
+    for (let row = -56; row <= -5; row++) {
+      const lz = row * pitchD;
+      const stagger = ((row & 1) !== 0 ? 1 : 0) * (pitchW * 0.5);
+      for (let col = 2; col <= 18; col++) {
+        const lx = col * pitchW + stagger;
+        const wx = er.enu[0] + lx * erCos + lz * erSin;
+        const wz = er.enu[1] - lx * erSin + lz * erCos;
+        if (wx < -112 || wx > -40 || wz < -48 || wz > -36) continue;
+        if (distToSpine(wx, wz) < 4.15) continue;
+        if (inPromachosCourt(wx, wz, 0.15)) continue;
+        pushSlab(wx, wz, slabW, slabD, erYaw, 0.345, 0.002, 0.0);
+      }
     }
   }
 

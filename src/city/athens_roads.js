@@ -3485,8 +3485,8 @@ function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
     { pts: [[-376, -390], [-389, -387], [-398.2, -384.8]], width: 3.3 },
   ];
 
-  // Crisp dressed flat Attic limestone slabs (replaces lumpy pillow-grid/checkerboard flagstone -> KILLS P0-1 in S12!)
-  const warmPaverMat = marbleMaterial({ variant: 'pentelic', tint: 0xd0c2a8, roughness: 0.88 });
+  // Crisp curb-parallel 2-course running-bond dressed limestone slabs (`uvGrid: 2` -> ZERO diagonal tile skew in S12/Shot 08!)
+  const warmPaverMat = marbleMaterial({ variant: 'pentelic', tint: 0xd0c2a8, roughness: 0.88, uvGrid: 2 });
   const stoneParts = [];
   const kerbParts = [];
   const bridgeParts = [];

@@ -308,6 +308,7 @@ export function sampleStochasticPbr(pbrSet, uvBase, opts = {}) {
   const patchScale = opts.patchScale ?? 1.0;
   const dualScale = opts.dualScale ?? false;
   const macroBlend = opts.macroBlend ?? 0.0;
+  const subRect = opts.subRect ?? null;
   // Automatic near-field 5-step Parallax Occlusion Mapping (<= 25m) on horizontal cobblestone sets (`01` street!)
   const isCobbleSet = typeof pbrSet?.name === 'string' && pbrSet.name.startsWith('cobblestone_floor');
   const pomHeight = opts.pomHeight ?? (isCobbleSet ? 0.036 : 0.0);
@@ -413,9 +414,18 @@ export function sampleStochasticPbr(pbrSet, uvBase, opts = {}) {
       }
     }
 
-    const diff = texture(pbrSet.map, tapUv).rgb.mul(selfShadow);
-    const arm = texture(pbrSet.armMap, tapUv).rgb;
-    const tnRaw = texture(pbrSet.normalMap, tapUv).xy.mul(2.0).sub(1.0);
+    let sampleUv = tapUv;
+    if (subRect) {
+      // C0-continuous mirror-repeat fold into a clean unjointed stone interior `[u0, v0, uW, vH]`
+      // (eliminates baked-in diagonal grout seams from tiled PBR photos with ZERO mipmap seam spikes!)
+      const fx = abs(fract(tapUv.x.mul(0.5)).mul(2.0).sub(1.0));
+      const fy = abs(fract(tapUv.y.mul(0.5)).mul(2.0).sub(1.0));
+      sampleUv = vec2(float(subRect[0]).add(fx.mul(subRect[2])), float(subRect[1]).add(fy.mul(subRect[3])));
+    }
+
+    const diff = texture(pbrSet.map, sampleUv).rgb.mul(selfShadow);
+    const arm = texture(pbrSet.armMap, sampleUv).rgb;
+    const tnRaw = texture(pbrSet.normalMap, sampleUv).xy.mul(2.0).sub(1.0);
     // Un-rotate (or un-flip) tangent normal XY back to base UV space
     const tn = sA !== null ? rotateUV(tnRaw, cA, sA.negate()) : (cA !== null ? vec2(tnRaw.x.mul(cA), tnRaw.y) : tnRaw);
     return { diff, arm, tn };
@@ -426,18 +436,25 @@ export function sampleStochasticPbr(pbrSet, uvBase, opts = {}) {
   const t2 = sampleTap(v2, pomHeight > 0.0005 ? 2 : 0);
   const t3 = sampleTap(v3, pomHeight > 0.0005 ? 2 : 0);
 
-  // Height-based stochastic patch blending: raised cobbles/pebbles win cleanly over neighboring crevices (zero ghosting!)
-  const hb1 = bw1Raw.add(t1.arm.r.mul(0.38));
-  const hb2 = bw2Raw.add(t2.arm.r.mul(0.38));
-  const hb3 = bw3Raw.add(t3.arm.r.mul(0.38));
-  const hbMax = max(hb1, max(hb2, hb3)).sub(float(0.22));
-  const hw1 = max(hb1.sub(hbMax), float(0.0));
-  const hw2 = max(hb2.sub(hbMax), float(0.0));
-  const hw3 = max(hb3.sub(hbMax), float(0.0));
-  const hwSum = max(hw1.add(hw2).add(hw3), float(1e-5));
-  const bw1 = hw1.div(hwSum);
-  const bw2 = hw2.div(hwSum);
-  const bw3 = hw3.div(hwSum);
+  // Height-based stochastic patch blending for 3D street cobbles; smooth pure barycentric blend for flat dressed subRect stone!
+  let bw1, bw2, bw3;
+  if (subRect) {
+    bw1 = bw1Raw;
+    bw2 = bw2Raw;
+    bw3 = bw3Raw;
+  } else {
+    const hb1 = bw1Raw.add(t1.arm.r.mul(0.38));
+    const hb2 = bw2Raw.add(t2.arm.r.mul(0.38));
+    const hb3 = bw3Raw.add(t3.arm.r.mul(0.38));
+    const hbMax = max(hb1, max(hb2, hb3)).sub(float(0.22));
+    const hw1 = max(hb1.sub(hbMax), float(0.0));
+    const hw2 = max(hb2.sub(hbMax), float(0.0));
+    const hw3 = max(hb3.sub(hbMax), float(0.0));
+    const hwSum = max(hw1.add(hw2).add(hw3), float(1e-5));
+    bw1 = hw1.div(hwSum);
+    bw2 = hw2.div(hwSum);
+    bw3 = hw3.div(hwSum);
+  }
 
   // Variance-preserving gain factor: restores local micro-contrast in 3-tap blend zones
   const varNorm = sqrt(max(bw1.mul(bw1).add(bw2.mul(bw2)).add(bw3.mul(bw3)), float(0.45)));
@@ -621,6 +638,7 @@ export function sampleAntiTilePlanarPbr(pbrSet, wp, nW, scale, normalStrength = 
     patchScale: opts.patchScale ?? 0.95,
     dualScale: false,
     pomHeight: 0.0,
+    subRect: opts.subRect ?? null,
   });
 
   const tn = st.normalXY;
