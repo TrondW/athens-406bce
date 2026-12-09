@@ -740,10 +740,12 @@ function createBeatenEarthPlazaMaterial() {
   col = mix(col, color(0x9e5939), sherdMask.mul(0.80));   // broken terracotta sherd chips
   col = mix(col, color(0x5a5f34), leafMask.mul(0.65));    // dry olive/plane-tree fallen leaf litter
 
-  // 100% world-space dusty earth/gravel (removed UV `edgeWeeds` ribbon bands -> kills diagonal contour streaking on S09 slope!)
-  const edgeWeeds = smoothstep(0.58, 0.86, nMacro.mul(0.55).add(nFine.mul(0.45)))
-    .mul(smoothstep(0.52, 0.84, nBroad)).mul(0.35);
-  col = mix(col, color(0x6a6c3e), edgeWeeds);
+  // Rich multi-tone world-space ground variation: warm iron-rich terra-rossa clay pockets + wild Mediterranean herb/moss patches!
+  const terraWash = smoothstep(0.48, 0.84, nBroad.mul(0.55).add(float(1.0).sub(nMacro).mul(0.45))).mul(0.34);
+  col = mix(col, color(0x945b3a), terraWash);
+  const edgeWeeds = smoothstep(0.50, 0.84, nMacro.mul(0.55).add(nFine.mul(0.45)))
+    .mul(smoothstep(0.44, 0.80, nBroad)).mul(0.48);
+  col = mix(col, color(0x4c642a), edgeWeeds);
 
   // Micro-relief normal perturbation combining PBR dirt + gravel + straw/sherd/pebble grit!
   const gritDx = sin(wp.x.mul(16.5).add(nMicro.mul(6.0))).mul(0.14)
@@ -980,23 +982,25 @@ function createRoadVergeMaterial() {
     patchScale: 0.98,
   });
 
-  // Sun-baked coarse Attic limestone gravel, scattered stone chips, wheel/foot rut variation & dry verge herbs (kills smooth ghost-faded verges in S07/S05!)
-  const dustyLimestone = color(0xb7a485);
-  const warmEarth = color(0x786348);
-  const dryHerb = color(0x59623b);
+  // Sun-baked coarse Attic limestone gravel, warm terra-rossa earth pockets, wheel/foot rut variation & olive-green verge weeds!
+  const dustyLimestone = color(0xbba888);
+  const warmEarth = color(0x7a593d);
+  const terraEarth = color(0x8d5536);
+  const dryHerb = color(0x456226);
   const pebbleScatter = smoothstep(float(0.50), float(0.82), nFine.mul(0.52).add(vPatch.cellId.mul(0.48)));
   const stoneChip = smoothstep(float(0.64), float(0.88), nFine.mul(0.45).add(vPatch.cellHash2.mul(0.55)));
   const gritPebble = smoothstep(float(0.38), float(0.80), nFine.mul(0.52).add(dirt.ao.mul(0.48)));
   const footRut = float(1.0).sub(smoothstep(float(0.04), float(0.20), abs(u.sub(float(0.52).add(nMacro.sub(0.5).mul(0.24))))));
   let col = mix(warmEarth, dustyLimestone, smoothstep(0.16, 0.84, nMacro.mul(0.50).add(vPatch.cellId.mul(0.50))));
-  col = mix(col, dirt.diff.mul(vec3(1.24, 1.13, 0.96)), float(0.82));
+  col = mix(col, dirt.diff.mul(vec3(1.22, 1.11, 0.94)), float(0.76));
+  col = mix(col, terraEarth, smoothstep(0.50, 0.84, nDust.mul(0.55).add(vPatch.cellId.mul(0.45))).mul(0.34));
   col = mix(col, col.mul(vec3(1.22, 1.18, 1.10)), gritPebble.mul(0.36));
-  col = mix(col, color(0xa69880), stoneChip.mul(0.38));
+  col = mix(col, color(0xaa9c84), stoneChip.mul(0.38));
   col = mix(col, color(0x968870), pebbleScatter.mul(0.24));
-  col = mix(col, col.mul(vec3(0.78, 0.74, 0.67)), footRut.mul(0.30));
-  // Subtle wall-base dust drift & dry Mediterranean herb flecks near outer margin
-  const herbMask = smoothstep(0.36, 0.86, u).mul(smoothstep(0.42, 0.80, vPatch.cellHash2.mul(0.55).add(nDust.mul(0.45))));
-  col = mix(col, dryHerb, herbMask.mul(0.46));
+  col = mix(col, col.mul(vec3(0.76, 0.72, 0.65)), footRut.mul(0.32));
+  // Richer wild olive-green verge grass & Mediterranean herbs creeping naturally along outer road shoulders!
+  const herbMask = smoothstep(0.30, 0.82, u).mul(smoothstep(0.34, 0.76, vPatch.cellHash2.mul(0.55).add(nDust.mul(0.45))));
+  col = mix(col, dryHerb, herbMask.mul(0.62));
   col = col.mul(float(0.64).add(dirt.ao.mul(0.44))).mul(float(0.78).add(nMacro.mul(0.28)).add(nDust.mul(0.12)));
 
   // Crisp rocky-grit height-modulated cobble edge breakup (kills blurry alpha ghost-fade in S07!)

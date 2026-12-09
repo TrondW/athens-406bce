@@ -4317,6 +4317,94 @@ export function buildAtticaFlora() {
       }
     }
 
+    // 4a-ter) Rich Mediterranean Hillside, Verge, Kerameikos & Parkland Ground Vegetation Pass:
+    //         Reuses ultra-fast instanced `cardGrassSpots`, `cardMaquisSpots`, `cardFlowerSpots`, `lavender03HeroSpots`
+    //         & `streetStone01Spots` (0 extra draw calls, 0 extra shaders, strictly clear of cobbles, stairs, water & interiors!)
+    const lushGroundZones = [
+      // Acropolis South Slope & Peripatos hillside (`S09` camera [-102,90] -> [-118,84], `Shot 10`, `Shot 19`!)
+      { x0: -155, x1: 60,   z0: 66,    z1: 180,  grass: 520, maquis: 110, flower: 150, minClear: 0.9, maxClear: 50, maxSlope: 0.64, bldgPad: 1.6 },
+      // Melite, Koile & Pnyx steep residential roadside verges & house bases (`S07` [-534,-120]->[-565,-92], `Shot 06`!)
+      { x0: -595, x1: -505, z0: -145,  z1: -68,  grass: 240, maquis: 42,  flower: 58,  minClear: 0.65, maxClear: 6.5, maxSlope: 0.44, bldgPad: 0.75 },
+      // Kydathenaion & Street of the Tripods earthen embankments & wall bases (`S05` [154,-220]->[122,-242], `S06`!)
+      { x0: 100,  x1: 240,  z0: -265,  z1: 85,   grass: 260, maquis: 48,  flower: 65,  minClear: 0.70, maxClear: 7.5, maxSlope: 0.44, bldgPad: 0.80 },
+      // Outer Kerameikos cemetery, Demosion Sema & Themistoclean Wall plain (`S08` V9, `Shot 09` [-738,-818]!)
+      { x0: -880, x1: -620, z0: -960,  z1: -735, grass: 620, maquis: 135, flower: 165, minClear: 1.0,  maxClear: 65, maxSlope: 0.42, bldgPad: 1.4 },
+      // Ilissos Valley parkland & Olympieion meadow (`S11` perimeter, `Shot 12`, `Shot 21`!)
+      { x0: 210,  x1: 660,  z0: 140,   z1: 420,  grass: 340, maquis: 64,  flower: 85,  minClear: 1.8,  maxClear: 80, maxSlope: 0.38, bldgPad: 1.6 },
+    ];
+    for (const lz of lushGroundZones) {
+      // 1) Multi-tone lush green & golden Mediterranean wild grass clumps
+      let placedG = 0, triesG = 0;
+      while (placedG < lz.grass && triesG < lz.grass * 8) {
+        triesG++;
+        const gx = rng.range(lz.x0, lz.x1);
+        const gz = rng.range(lz.z0, lz.z1);
+        if (isWater(gx, gz) || isInsideBuildingCore(gx, gz, lz.bldgPad) || isInsideMonumentFootprint(gx, gz, 2.0) || isInsideDionysusPavedCourt(gx, gz)) continue;
+        // Keep Ilissos Rotunda 25.5m paved cobble plaza completely clear
+        if (Math.hypot(gx - 285, gz - 210) < 25.8) continue;
+        const rd = queryNearestRoad(gx, gz);
+        if (rd.clearance < lz.minClear || rd.clearance > lz.maxClear) continue;
+        const sl = slopeAt(gx, gz);
+        if (sl > lz.maxSlope) continue;
+        const vG = rng.range(0.76, 1.06);
+        const sW = rng.range(0.58, 1.15);
+        const sH = rng.range(0.40, 0.80);
+        const tonePick = placedG % 3; // 0 = lush olive-green, 1 = deep Mediterranean sage-green, 2 = warm sunlit golden grass
+        const cr = (tonePick === 0 ? 0.50 : tonePick === 1 ? 0.40 : 0.82) * vG;
+        const cg = (tonePick === 0 ? 0.78 : tonePick === 1 ? 0.66 : 0.72) * vG;
+        const cb = (tonePick === 0 ? 0.28 : tonePick === 1 ? 0.26 : 0.32) * vG;
+        cardGrassSpots.push({
+          x: gx, y: heightAt(gx, gz) - 0.06 - sl * 0.38, z: gz,
+          yaw: rng.range(0, TAU), tiltX: rng.range(-0.14, 0.14), tiltZ: rng.range(-0.14, 0.14),
+          sx: sW, sy: sH, cr, cg, cb,
+        });
+        placedG++;
+      }
+      // 2) Wild rosemary, myrtle & lavender maquis shrubs
+      let placedM = 0, triesM = 0;
+      while (placedM < lz.maquis && triesM < lz.maquis * 9) {
+        triesM++;
+        const mx = rng.range(lz.x0, lz.x1);
+        const mz = rng.range(lz.z0, lz.z1);
+        if (isWater(mx, mz) || isInsideBuildingCore(mx, mz, lz.bldgPad + 0.3) || isInsideMonumentFootprint(mx, mz, 2.4) || isInsideDionysusPavedCourt(mx, mz)) continue;
+        if (Math.hypot(mx - 285, mz - 210) < 26.5) continue;
+        const rd = queryNearestRoad(mx, mz);
+        if (rd.clearance < lz.minClear + 0.35 || rd.clearance > lz.maxClear) continue;
+        const sl = slopeAt(mx, mz);
+        if (sl > lz.maxSlope) continue;
+        if (placedM % 3 === 0) {
+          addLavenderBush(mx, mz, 0.78, 1.32, lz.maxSlope);
+        } else {
+          addGroundBotanical(cardMaquisSpots, mx, mz, 0.74, 1.28, -0.08, {
+            maxSlope: lz.maxSlope, pad: 0.4,
+            tint: placedM % 2 === 0 ? [0.60, 0.90, 0.46] : [0.50, 0.80, 0.42],
+          });
+        }
+        placedM++;
+      }
+      // 3) Mediterranean wildflowers (crimson poppies, golden broom & violet wild thyme!)
+      let placedF = 0, triesF = 0;
+      while (placedF < lz.flower && triesF < lz.flower * 8) {
+        triesF++;
+        const fx = rng.range(lz.x0, lz.x1);
+        const fz = rng.range(lz.z0, lz.z1);
+        if (isWater(fx, fz) || isInsideBuildingCore(fx, fz, lz.bldgPad + 0.1) || isInsideMonumentFootprint(fx, fz, 2.2) || isInsideDionysusPavedCourt(fx, fz)) continue;
+        if (Math.hypot(fx - 285, fz - 210) < 26.0) continue;
+        const rd = queryNearestRoad(fx, fz);
+        if (rd.clearance < lz.minClear + 0.15 || rd.clearance > lz.maxClear) continue;
+        const sl = slopeAt(fx, fz);
+        if (sl > lz.maxSlope) continue;
+        const fType = placedF % 3;
+        const tint = fType === 0 ? [1.26, 0.32, 0.34] // crimson Mediterranean poppy / oleander
+          : fType === 1 ? [1.20, 0.96, 0.26]          // sunlit golden broom / wild chamomile
+          : [0.84, 0.46, 1.20];                       // violet wild thyme / lavender blossom
+        addGroundBotanical(cardFlowerSpots, fx, fz, 0.68, 1.18, 0.08, {
+          maxSlope: lz.maxSlope, pad: 0.3, tint,
+        });
+        placedF++;
+      }
+    }
+
     // 4b) Acropolis South Cliff Ledge Colonies (`07` South Slope & `08` Theatre Eye-Level — R22):
     //     ~50 ultra-lean crossed botanical cards grouped into 10 organic colonies (3–6 cards each)
     //     strictly on true flat horizontal cliff shelves (`normal.y > 0.60` via finite differences —

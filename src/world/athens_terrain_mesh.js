@@ -362,14 +362,14 @@ function createAtticaTerrainMaterial() {
 
   // Rich photographic Mediterranean summer Attic linear-calibrated palette
   const wetSandCol = color(0x635038);       // Wet shoreline pebbles near sea level
-  const sandCol = color(0xb2976d);          // Phaleron / Piraeus warm sandy shore
-  const terraRossa = color(0x7c5335);       // Sun-baked iron-rich Attic terra-rossa earth
-  const dryClay = color(0x91734f);          // Warm ochre compacted clay & dry hillsides
-  const umberSoil = color(0x523c26);        // Deep fertile soil hollows & compacted ruts
-  const wildGrassOlive = color(0x456029);   // Authentic weathered Mediterranean olive-sage wild grass
-  const wildGrassGold = color(0x616f38);    // Sun-cured warm Attic herb & dry meadow grass (no cartoon yellow!)
-  const riparianDeep = color(0x2a521d);     // Deep emerald-moss Eridanos & Ilissos riparian grass
-  const riparianMid = color(0x456e2b);      // Fertile damp stream-valley grass & reeds
+  const sandCol = color(0xb6996c);          // Phaleron / Piraeus warm sandy shore
+  const terraRossa = color(0x8e5030);       // Rich iron-oxide Mediterranean Attic terra-rossa clay!
+  const dryClay = color(0x96754e);          // Warm ochre compacted clay & sunlit hillsides
+  const umberSoil = color(0x4a3520);        // Deep fertile loamy hollows & shaded soil
+  const wildGrassOlive = color(0x3a6220);   // Rich Mediterranean olive-emerald wild grass & thyme turf
+  const wildGrassGold = color(0x6e7e34);    // Sunlit warm Attic herb & golden meadow grass
+  const riparianDeep = color(0x265418);     // Deep emerald-moss Eridanos & Ilissos riparian grass
+  const riparianMid = color(0x427428);      // Fertile damp stream-valley grass & reeds
   const garrigueCol = color(0x2c4a1c);      // Rich Mediterranean maquis / kermes oak scrub
   const oliveScrub = color(0x1e3814);       // Lush dark olive-orchard & cypress canopy floor
   const barleyGold = color(0xb6964b);       // Warm golden summer Attica barley / wheat fields
@@ -409,9 +409,9 @@ function createAtticaTerrainMaterial() {
   const kerameikosOchre = mix(color(0x9b8856), color(0xb39d69), smoothstep(0.26, 0.78, nCloud160.mul(0.50).add(nMid.mul(0.50))));
   const kerameikosDust = color(0x8d7658);
   const meadowTone = mix(
-    mix(color(0x525e34), kerameikosOchre, lateSummerDry.mul(0.78)),
-    kerameikosDust,
-    smoothstep(0.58, 0.86, smoothOrganicA.mul(0.55).add(float(1.0).sub(nMid).mul(0.45))).mul(0.52)
+    mix(color(0x3a6022), kerameikosOchre, lateSummerDry.mul(0.68)),
+    terraRossa,
+    smoothstep(0.56, 0.86, smoothOrganicA.mul(0.55).add(float(1.0).sub(nMid).mul(0.45))).mul(0.48)
   );
   const meadowGrass = meadowTone.mul(mix(vec3(1.0), valleyTex, float(0.86)));
   const meadowMask = smoothstep(0.34, 0.70, grassField)
@@ -552,30 +552,33 @@ function createAtticaTerrainMaterial() {
     1.0
   ).mul(float(1.0).sub(agoraOpenCenter.mul(0.98))).mul(float(1.0).sub(theatreOrchestra));
 
-  const lushUrbanGrassMask = smoothstep(0.40, 0.74, smoothOrganicB.mul(0.40).add(nMid.mul(0.36)).add(nMacro.mul(0.24)))
-    .mul(smoothstep(0.28, 0.72, pbrEarth.ao))
-    .mul(float(1.0).sub(cartRut.mul(0.88)))
-    .mul(float(1.0).sub(rockOutcropMask.mul(0.78)))
+  const lushUrbanGrassMask = smoothstep(0.32, 0.70, smoothOrganicB.mul(0.42).add(nMid.mul(0.34)).add(nMacro.mul(0.24)))
+    .mul(smoothstep(0.24, 0.68, pbrEarth.ao))
+    .mul(float(1.0).sub(cartRut.mul(0.82)))
+    .mul(float(1.0).sub(rockOutcropMask.mul(0.72)))
     .mul(urbanGrassWeight)
-    .mul(mix(float(0.20), float(0.72), hillsideParkMask));
-  const lushUrbanGrassCol = mix(wildGrassOlive, wildGrassGold, smoothOrganicA.mul(0.58).add(nMid.mul(0.42)))
-    .mul(mix(vec3(1.0), mix(earthDetail, flowerDetail, 0.52), float(0.86)));
+    .mul(mix(float(0.42), float(0.86), hillsideParkMask));
+  const lushUrbanGrassCol = mix(wildGrassOlive, wildGrassGold, smoothOrganicA.mul(0.55).add(nMid.mul(0.45)))
+    .mul(mix(vec3(1.0), mix(earthDetail, flowerDetail, 0.58), float(0.88)));
   urbanFloor = mix(urbanFloor, lushUrbanGrassCol, lushUrbanGrassMask);
 
-  // Warm compacted ochre-limestone urban residential earth, stony grit, terracotta soil & dusty wheel/footpath ruts (`01`/`06`/`10`/`12`!)
-  // R47: crisper gravel/pebble breakup, darker trodden footpaths, pale crushed-limestone grit & terra-rossa washes killing blurred tan!
-  const residentialEarthMask = urbanZone.mul(float(1.0).sub(hillsideParkMask.mul(0.78))).mul(float(1.0).sub(riparianMask));
+  // Rich multi-tone urban residential earth: woven mossy wild grass verges, iron-rich Attic terra-rossa clay washes,
+  // pale crushed-limestone gravel scree & deep fertile soil hollows (eliminates flat uniform sandy tan carpet!)
+  const residentialEarthMask = urbanZone.mul(float(1.0).sub(hillsideParkMask.mul(0.84))).mul(float(1.0).sub(riparianMask));
   const vergeDirtPatch = smoothstep(0.24, 0.72, eyePebblePatch.mul(0.52).add(nMid.mul(0.48)));
-  const vergeTerraPatch = smoothstep(0.52, 0.82, nMacro.mul(0.55).add(float(1.0).sub(nMid).mul(0.45)));
-  const residentialVergeBase = mix(color(0x7d684c), color(0xa99270), smoothstep(0.20, 0.78, smoothOrganicA.mul(0.50).add(nMacro.mul(0.50))))
-    .mul(mix(earthDetail, gravelDetail, clamp(eyeGravelWeight.add(0.26), 0.0, 1.0)))
+  const vergeTerraPatch = smoothstep(0.42, 0.78, nMacro.mul(0.52).add(float(1.0).sub(nMid).mul(0.48)));
+  const vergeMossPatch = smoothstep(0.44, 0.78, smoothOrganicB.mul(0.55).add(nMid.mul(0.45)))
+    .mul(urbanGrassWeight).mul(float(1.0).sub(cartRut.mul(0.85)));
+  const residentialVergeBase = mix(color(0x765f44), color(0xb09874), smoothstep(0.18, 0.80, smoothOrganicA.mul(0.50).add(nMacro.mul(0.50))))
+    .mul(mix(earthDetail, gravelDetail, clamp(eyeGravelWeight.add(0.28), 0.0, 1.0)))
     .mul(mix(float(0.42), float(1.18), groundPbrAo));
-  let residentialVergeCol = mix(residentialVergeBase, eyePhotoEarth.mul(mix(float(0.58), float(1.16), groundPbrAo)), fEye.mul(0.74));
-  // Pure non-periodic soil/pebble breakup (removed periodic `sin(18.5x)*cos(17.3z)` oatmeal speckle in S06/S10!)
-  residentialVergeCol = mix(residentialVergeCol, color(0x7c654a).mul(eyeStoneDet).mul(mix(float(0.52), float(1.12), eyeStoneAo)), vergeDirtPatch.mul(fEye).mul(0.46));
-  residentialVergeCol = mix(residentialVergeCol, color(0x8c6244).mul(earthDetail), vergeTerraPatch.mul(0.32));
-  residentialVergeCol = mix(residentialVergeCol, residentialVergeCol.mul(vec3(0.70, 0.64, 0.56)), cartRut.mul(0.42));
-  urbanFloor = mix(urbanFloor, residentialVergeCol, residentialEarthMask.mul(0.78));
+  let residentialVergeCol = mix(residentialVergeBase, eyePhotoEarth.mul(mix(float(0.58), float(1.16), groundPbrAo)), fEye.mul(0.64));
+  residentialVergeCol = mix(residentialVergeCol, color(0x725b42).mul(eyeStoneDet).mul(mix(float(0.50), float(1.14), eyeStoneAo)), vergeDirtPatch.mul(fEye).mul(0.48));
+  residentialVergeCol = mix(residentialVergeCol, terraRossa.mul(earthDetail), vergeTerraPatch.mul(0.52));
+  residentialVergeCol = mix(residentialVergeCol, lushUrbanGrassCol, vergeMossPatch.mul(0.58));
+  residentialVergeCol = mix(residentialVergeCol, residentialVergeCol.mul(vec3(0.68, 0.62, 0.54)), cartRut.mul(0.44));
+  // Preserve hillside/parkland green grass underneath instead of overwriting it with 78% uniform tan!
+  urbanFloor = mix(urbanFloor, residentialVergeCol, residentialEarthMask.mul(float(1.0).sub(lushUrbanGrassMask.mul(0.68))).mul(0.72));
 
   // Rich dappled Mediterranean woodland moss, dry golden meadow & iron-oxide soil pockets on sacred hillsides
   const hillsideMossShade = mix(color(0x314b1e), color(0x4b682a), nMid)
@@ -590,8 +593,8 @@ function createAtticaTerrainMaterial() {
     .mul(clamp(hillsideParkMask.mul(0.65).add(float(0.28)), 0.0, 1.0))
     .mul(float(1.0).sub(agoraOpenCenter.mul(0.70)))
     .mul(float(1.0).sub(theatreOrchestra));
-  urbanFloor = mix(urbanFloor, hillsideMossShade, dappledMossMask.mul(0.58));
-  urbanFloor = mix(urbanFloor, hillsideTerraPatch, terraSoilMask.mul(0.40));
+  urbanFloor = mix(urbanFloor, hillsideMossShade, dappledMossMask.mul(0.74));
+  urbanFloor = mix(urbanFloor, hillsideTerraPatch, terraSoilMask.mul(0.54));
 
   // Calm compacted Agora earth with broad organic trodden lanes (kills speckled gravel carpet in S12!)
   const agoraGravelMix = smoothstep(0.34, 0.78, smoothOrganicA.mul(0.54).add(nMid.mul(0.46)));
@@ -716,17 +719,17 @@ function createAtticaTerrainMaterial() {
   // Broad 80m–160m natural sun-baked tonal undulation across the entire Attica basin
   ground = ground.mul(float(0.88).add(nCloud160.mul(0.14)).add(nCloud35.mul(0.10)));
 
-  // Eye-level (< 48m) stochastic Mediterranean verge & hillside micro-breakup:
-  // Breaks smooth green grass aprons into stony ochre earth, crushed limestone grit, and dried thyme/herb tufts!
+  // Eye-level (< 48m) rich Mediterranean verge & hillside breakup:
+  // Vibrant olive-emerald wild grass & thyme turf interwoven with terra-rossa soil pockets & pale crushed limestone grit!
   const eyeDirtReveal = eyePebblePatch.mul(smoothstep(0.32, 0.78, eyeStoneAo)).mul(fEye).mul(float(1.0).sub(riparianCore));
-  const eyeVergeSoil = mix(color(0x8e795a), color(0xa38e6d), eyePebblePatch)
+  const eyeVergeSoil = mix(color(0x885638), color(0xa8926e), eyePebblePatch)
     .mul(mix(eyeStoneDet, gravelDetail, float(0.48)))
-    .mul(mix(float(0.52), float(1.12), eyeStoneAo));
-  const eyeHerbClump = mix(color(0x4a5b2c), color(0x746b3e), eyePebblePatch)
+    .mul(mix(float(0.50), float(1.14), eyeStoneAo));
+  const eyeHerbClump = mix(color(0x345e1c), color(0x6c7c32), eyePebblePatch)
     .mul(flowerDetail)
-    .mul(mix(float(0.64), float(1.08), eyeStoneAo));
-  ground = mix(ground, eyeVergeSoil, eyeDirtReveal.mul(0.42).mul(nonSpecialFloor));
-  ground = mix(ground, eyeHerbClump, float(1.0).sub(eyePebblePatch).mul(fEye).mul(urbanGrassWeight).mul(0.28));
+    .mul(mix(float(0.62), float(1.12), eyeStoneAo));
+  ground = mix(ground, eyeVergeSoil, eyeDirtReveal.mul(0.24).mul(nonSpecialFloor));
+  ground = mix(ground, eyeHerbClump, float(1.0).sub(eyePebblePatch).mul(fEye).mul(urbanGrassWeight).mul(0.58));
 
   // R43/R44 `[12]` Bold 3x Macro (12–35m) Kerameikos & Suburban Wall-Skirt Ground Breakup (0 extra bindings!):
   // Extended inner reach cleanly to wall foot (`smoothstep(640, 860, distCore)`) so under R44 direct 16.1h sunlight
@@ -763,15 +766,15 @@ function createAtticaTerrainMaterial() {
     .mul(float(1.0).sub(kerPathMask.mul(0.85)))
     .mul(float(1.0).sub(kerOutcropMask.mul(0.75)))
     .mul(kerameikosZone);
-  // Restrained dusty footpaths & natural limestone outcrops (kills pale bleached wall-foot ovals in S08!)
-  const kerPathCol = mix(color(0x9b896c), color(0xae9c7d), kerMicro).mul(mix(gravelDetail, earthDetail, float(0.34))).mul(mix(float(0.68), float(1.14), groundPbrAo));
-  const kerOutcropCol = mix(color(0x8e8370), color(0xa59985), kerMicro).mul(mix(cliffNormModEarly, gravelDetail, float(0.44))).mul(mix(float(0.62), float(1.14), cliffPbrAo));
-  const kerOchreCol = mix(color(0x9d8a58), color(0xb09c6a), smoothstep(0.20, 0.80, kerMacroB)).mul(mix(gravelDetail, valleyTex, float(0.48))).mul(mix(float(0.76), float(1.12), groundPbrAo));
-  const kerScrubCol = mix(color(0x3a4624), color(0x4f5a30), kerMicro).mul(mix(vec3(1.0), valleyTex, float(0.76)));
-  ground = mix(ground, kerOchreCol, kerOchreMask.mul(0.52));
-  ground = mix(ground, kerScrubCol, kerScrubClump.mul(0.58));
-  ground = mix(ground, kerOutcropCol, kerOutcropMask.mul(0.46));
-  ground = mix(ground, kerPathCol, kerPathMask.mul(0.44));
+  // Rich multi-biome Kerameikos cemetery ground: olive-green Mediterranean meadow turf, warm terra-rossa soil, pale limestone ridges & narrow footpaths!
+  const kerPathCol = mix(color(0x968262), color(0xab9676), kerMicro).mul(mix(gravelDetail, earthDetail, float(0.34))).mul(mix(float(0.66), float(1.14), groundPbrAo));
+  const kerOutcropCol = mix(color(0x8c806c), color(0xa89c86), kerMicro).mul(mix(cliffNormModEarly, gravelDetail, float(0.44))).mul(mix(float(0.62), float(1.14), cliffPbrAo));
+  const kerOchreCol = mix(color(0x8c5636), color(0xa88f54), smoothstep(0.20, 0.80, kerMacroB)).mul(mix(gravelDetail, valleyTex, float(0.52))).mul(mix(float(0.74), float(1.12), groundPbrAo));
+  const kerScrubCol = mix(color(0x2e541c), color(0x4e6c2a), kerMicro).mul(mix(vec3(1.0), valleyTex, float(0.80)));
+  ground = mix(ground, kerOchreCol, kerOchreMask.mul(0.42));
+  ground = mix(ground, kerScrubCol, kerScrubClump.mul(0.78));
+  ground = mix(ground, kerOutcropCol, kerOutcropMask.mul(0.42));
+  ground = mix(ground, kerPathCol, kerPathMask.mul(0.34));
 
   // R43 `[07]` East Acropolis Shoulder & Upper Flank Breakup behind Odeion of Pericles (0 extra bindings!):
   // Replaces the smooth dark-green moss triangle on the east Acropolis shoulder (`x > 55, y > 92m`) with sun-baked dry

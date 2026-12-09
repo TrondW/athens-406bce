@@ -1231,41 +1231,42 @@ function createTerracottaRoofMaterial() {
   const macroCloud = mx_noise_float(wp.mul(0.019)).mul(0.5).add(0.5);
   const macroWeather = mx_noise_float(wp.mul(0.12)).mul(0.5).add(0.5);
 
-  // Per-house deterministic world-cell roof hash (~11m cell) varying age, soot & hue across every individual house in 07/12!
-  const houseCell = floor(vec2(wp.x, wp.z).mul(0.088));
-  const houseHashA = fract(sin(houseCell.x.mul(127.1).add(houseCell.y.mul(311.7))).mul(43758.5453));
-  const houseHashB = fract(sin(houseCell.x.mul(269.5).add(houseCell.y.mul(183.3))).mul(43758.5453));
+  // Smooth per-house variation using C1-continuous Voronoi patch + per-instance `roofPalette` color (ZERO hard mid-roof grid seams!)
+  const houseHashA = vPatch.cellId;
+  const houseHashB = vPatch.cellHash2;
 
-  // Per-tile ±10% value & hue jitter (breaks flat orange roof planes into hand-fired Attic clay tiles!)
-  const tileCell = floor(vec2(uv().x.mul(2.4), uv().y.mul(1.85)));
+  // Per-tile ±16% value & warm/cool kiln-firing jitter + per-house tile scale variation (wide Corinthian vs narrow Laconian!)
+  const tilePitchX = mix(float(10.0), float(17.5), houseHashB);
+  const tilePitchY = mix(float(1.45), float(2.35), houseHashA);
+  const tileCell = floor(vec2(uv().x.mul(tilePitchX.mul(0.18)), uv().y.mul(tilePitchY)));
   const tileHashA = fract(sin(tileCell.x.mul(91.7).add(tileCell.y.mul(217.3)).add(houseHashA.mul(19.0))).mul(43758.5453));
   const tileHashB = fract(sin(tileCell.x.mul(173.1).add(tileCell.y.mul(63.9)).add(houseHashB.mul(23.0))).mul(43758.5453));
-  const perTileVal = float(0.90).add(tileHashA.mul(0.20)); // ±10% per-tile value jitter
-  const perTileHue = mix(vec3(1.06, 0.97, 0.91), vec3(0.93, 1.01, 1.06), tileHashB);
+  const perTileVal = float(0.84).add(tileHashA.mul(0.32)); // ±16% individual hand-fired clay tile variation!
+  const perTileHue = mix(vec3(1.10, 0.94, 0.86), vec3(0.90, 1.03, 1.10), tileHashB);
 
-  // Organic baked-clay tonal variety across patches + per-house age shift (muted ~18% less orange, earthy weathered sienna/taupe!)
-  const warmClay = vec3(0.99, 0.98, 0.96);
-  const roseClay = vec3(0.97, 0.94, 0.93);
-  const ochreClay = vec3(1.01, 0.99, 0.93);
-  const agedClay = vec3(0.80, 0.78, 0.76);
+  // Distinct per-house clay geology & age (kiln-red vs golden Corinthian buff vs dusty rose vs dark weathered umber!)
+  const warmClay = vec3(1.04, 0.96, 0.90);
+  const roseClay = vec3(1.02, 0.90, 0.88);
+  const ochreClay = vec3(1.08, 1.02, 0.86);
+  const agedClay = vec3(0.74, 0.70, 0.66);
   let tileTint = mix(roseClay, warmClay, smoothstep(0.15, 0.85, vPatch.cellId));
-  tileTint = mix(tileTint, ochreClay, smoothstep(0.35, 0.85, vPatch.cellHash2).mul(0.38));
-  tileTint = mix(tileTint, agedClay, smoothstep(0.45, 0.88, macroWeather).mul(0.38));
-  // Per-house value & cool/warm age tint so adjacent roofs never share one flat orange hue
-  const houseVal = float(0.86).add(houseHashA.mul(0.28));
-  const houseHue = mix(vec3(0.91, 0.93, 0.96), vec3(1.05, 0.99, 0.93), houseHashB);
-  const macroTint = mix(vec3(0.88, 0.88, 0.88), vec3(1.06, 1.05, 1.03), smoothstep(0.20, 0.80, macroCloud));
+  tileTint = mix(tileTint, ochreClay, smoothstep(0.32, 0.82, vPatch.cellHash2).mul(0.46));
+  tileTint = mix(tileTint, agedClay, smoothstep(0.45, 0.88, macroWeather).mul(0.36));
+  // Strong building-to-building value & hue individuality so neighboring roofs look genuinely distinct
+  const houseVal = float(0.78).add(houseHashA.mul(0.42));
+  const houseHue = mix(vec3(0.86, 0.92, 0.98), vec3(1.12, 0.97, 0.86), houseHashB);
+  const macroTint = mix(vec3(0.88, 0.88, 0.88), vec3(1.08, 1.05, 1.02), smoothstep(0.20, 0.80, macroCloud));
   tileTint = tileTint.mul(macroTint).mul(houseVal).mul(houseHue).mul(perTileVal).mul(perTileHue);
 
   // Subtle sunlit Attic limestone-dust patina in weathered pockets
-  const sunlitDust = vec3(0.90, 0.88, 0.84);
-  const baseClayDiff = mix(liftedPbr, sunlitDust, clamp(smoothstep(0.40, 0.85, vPatch.cellHash2).mul(0.28), 0.0, 0.36));
+  const sunlitDust = vec3(0.90, 0.86, 0.78);
+  const baseClayDiff = mix(liftedPbr, sunlitDust, clamp(smoothstep(0.42, 0.86, vPatch.cellHash2).mul(0.24), 0.0, 0.30));
 
-  // Crisp distance-visible corrugated barrel-tile rib/valley shading + horizontal course steps (survives 12/07 aerial distance!)
-  const barrelPhase = uv().x.mul(13.6);
+  // Per-house variable corrugated barrel-tile rib/valley shading + horizontal course steps (Corinthian vs Laconian pitch!)
+  const barrelPhase = uv().x.mul(tilePitchX);
   const barrelWave = cos(barrelPhase).mul(0.5).add(0.5); // 1 = ridge crest, 0 = shadowed valley trough
-  const courseStep = fract(uv().y.mul(1.85));
-  const overlapShadow = smoothstep(0.0, 0.22, courseStep);
+  const courseStep = fract(uv().y.mul(tilePitchY));
+  const overlapShadow = smoothstep(0.0, 0.24, courseStep);
 
   // Darker weathered/sooty patches near roof ridges & chimneys + faint pale sage-ochre lichen on older roofs!
   const eaveProximity = float(1.0).sub(smoothstep(0.0, 2.4, uv().y));
@@ -1295,17 +1296,18 @@ function createTerracottaRoofMaterial() {
     .mul(corrugationShade)
     .mul(float(0.94).add(macroWeather.mul(0.14)));
 
-  // Preserve rich aged Attic clay-terracotta palette (de-saturated earthy sienna/ochre/salmon/soot -> kills uniform bright orange roofs in S11/S12/S07!)
+  // Preserve rich sunlit Mediterranean kiln-fired terracotta vibrancy (removed blanket 28% desaturation that made roofs bland!)
   const shadeLuma = shade.r.mul(0.30).add(shade.g.mul(0.59)).add(shade.b.mul(0.11));
-  shade = mix(vec3(shadeLuma), shade, float(0.72));
-  const roofEarthyShift = mix(vec3(0.88, 0.85, 0.80), vec3(1.12, 1.02, 0.90), houseHashA);
+  shade = mix(vec3(shadeLuma), shade, float(1.08));
+  const roofEarthyShift = mix(vec3(0.86, 0.88, 0.84), vec3(1.14, 0.98, 0.84), houseHashA);
   shade = shade.mul(roofEarthyShift);
 
-  // Ridge/chimney soot, trough dirt, visible pale sage-ochre lichen & weathered moss on older roofs (restrained so roofs stay sunlit Mediterranean terracotta!)
-  shade = mix(shade, vec3(0.46, 0.38, 0.32), clamp(ridgeSoot.mul(0.28), 0.0, 0.28));
-  shade = mix(shade, vec3(0.56, 0.58, 0.40), mossMask.mul(0.24));
-  shade = mix(shade, vec3(0.76, 0.72, 0.54), lichenMask.mul(0.65));
-  shade = mix(shade, vec3(0.54, 0.44, 0.36), troughDirt.mul(0.72));
+  // Ridge/chimney soot, trough dirt, olive-green roof moss & golden lichen on older roofs (varies strongly by house age!)
+  const roofAge = smoothstep(0.30, 0.85, houseHashA.mul(0.55).add(houseHashB.mul(0.45)));
+  shade = mix(shade, vec3(0.42, 0.34, 0.28), clamp(ridgeSoot.mul(0.30), 0.0, 0.30));
+  shade = mix(shade, vec3(0.42, 0.52, 0.26), mossMask.mul(0.34).mul(roofAge));
+  shade = mix(shade, vec3(0.76, 0.72, 0.46), lichenMask.mul(0.52).mul(roofAge));
+  shade = mix(shade, vec3(0.50, 0.40, 0.32), troughDirt.mul(0.68));
   // Crisp sunlit clay highlight along ridge & eave edges
   shade = mix(shade, vec3(1.00, 0.94, 0.86), edgeBleach.mul(0.28));
 
@@ -1360,8 +1362,8 @@ function createAtticPlasterMaterial() {
   const nSpall = smoothstep(float(-0.34), float(0.34), mx_noise_float(vec3(wp.x.mul(0.34), wp.y.mul(0.46), wp.z.mul(0.34)).add(vec3(5.3, 1.7, 9.1))));
   const streak = smoothstep(float(-0.34), float(0.34), mx_noise_float(vec3(wp.x.mul(1.45), wp.y.mul(0.18), wp.z.mul(1.45))));
 
-  const brickMix = smoothstep(0.68, 0.94, vHouse.cellId).mul(0.18);
-  const weatheredExpose = smoothstep(0.58, 0.92, vHouse.cellHash2).mul(0.26);
+  const brickMix = smoothstep(0.52, 0.88, vHouse.cellId).mul(0.48);
+  const weatheredExpose = smoothstep(0.45, 0.88, vHouse.cellHash2).mul(0.46);
 
   const lowerStoneHeight = float(0.88).add(nMid.mul(0.44));
   const lowerMasonryMask = max(
@@ -1402,18 +1404,19 @@ function createAtticPlasterMaterial() {
   const ao = pow(clamp(mix(primaryAo, dmgSample.ao, spallMask), 0.36, 1.0), float(1.16));
   col = col.mul(float(0.76).add(ao.mul(0.28)));
 
-  // Warm Classical Attic painted dado band (sunlit ochre / Pompeian terracotta lower register at y = 1.08..1.92m)
+  // Distinct Classical Attic painted dado band on ~55% of houses (warm Pompeian terracotta / ochre lower register at y = 1.05..1.98m)
   const isVertical = float(1.0).sub(smoothstep(0.45, 0.75, abs(nl.y)));
-  const dadoBand = smoothstep(1.06, 1.14, lp.y).mul(float(1.0).sub(smoothstep(1.84, 1.96, lp.y))).mul(isVertical);
-  const dadoWear = smoothstep(0.24, 0.72, nMid).mul(float(1.0).sub(spallMask.mul(0.38)));
-  const dadoTint = mix(vec3(0.96, 0.84, 0.70), vec3(0.92, 0.77, 0.66), vHouse.cellHash2);
-  col = mix(col, col.mul(dadoTint), dadoBand.mul(dadoWear).mul(0.46));
+  const hasDado = smoothstep(0.40, 0.58, vHouse.cellHash2);
+  const dadoBand = smoothstep(1.04, 1.12, lp.y).mul(float(1.0).sub(smoothstep(1.88, 2.00, lp.y))).mul(isVertical).mul(hasDado);
+  const dadoWear = smoothstep(0.22, 0.70, nMid).mul(float(1.0).sub(spallMask.mul(0.32)));
+  const dadoTint = mix(vec3(0.96, 0.76, 0.54), vec3(0.88, 0.56, 0.44), smoothstep(0.25, 0.78, vHouse.cellId));
+  col = mix(col, col.mul(dadoTint), dadoBand.mul(dadoWear).mul(0.62));
 
-  // Per-building two-tone upper/lower story register variation (sun-bleached limewash upper over warm ochre/travertine lower)
-  const upperStoryMask = smoothstep(3.55, 4.05, lp.y).mul(isVertical);
-  const hasTwoTone = smoothstep(0.36, 0.62, vHouse.cellId);
-  const upperLimeShift = mix(vec3(1.07, 1.05, 1.01), vec3(0.98, 0.94, 0.88), smoothstep(0.55, 0.85, vHouse.cellHash2));
-  col = mix(col, col.mul(upperLimeShift), upperStoryMask.mul(hasTwoTone).mul(0.52));
+  // Per-building two-tone upper/lower story register variation (crisp Aegean chalk-white upper over warm ochre/terracotta lower!)
+  const upperStoryMask = smoothstep(3.50, 4.00, lp.y).mul(isVertical);
+  const hasTwoTone = smoothstep(0.34, 0.56, vHouse.cellId);
+  const upperLimeShift = mix(vec3(1.12, 1.10, 1.06), vec3(0.94, 0.89, 0.82), smoothstep(0.50, 0.82, vHouse.cellHash2));
+  col = mix(col, col.mul(upperLimeShift), upperStoryMask.mul(hasTwoTone).mul(0.64));
 
   // Real-time dFdx/dFdy curvature edge-bleaching & subtle normal chipping (reusing nMid — 0 extra noise!)
   const dn = length(dFdx(nW)).add(length(dFdy(nW)));
@@ -1527,10 +1530,11 @@ function createStoneSocleMaterial() {
   const normStone = clamp(mix(vec3(rawLuma), rawStone, float(0.54)).div(vec3(0.22, 0.19, 0.16)), 0.76, 1.32);
 
   // Crisp staggered coursed Attic limestone fieldstone blocks (varied per-row block lengths 0.62..1.02m x 0.42m height -> kills uniform small grey brick socles in S07/S11!)
-  const rowF = wp.y.div(0.48);
+  // Orderly dressed Attic stone socle courses tinted cleanly per-house via `instanceColor` (`soclePalette`: golden poros, Hymettian grey, russet ironstone, pale limestone -> ZERO mid-wall grid seams!)
+  const rowF = wp.y.div(0.46);
   const rowIdx = floor(rowF);
   const rowFrac = fract(rowF);
-  const rowLenVar = float(0.74).add(fract(sin(rowIdx.mul(37.1)).mul(43758.5453)).mul(0.44));
+  const rowLenVar = float(0.68).add(fract(sin(rowIdx.mul(37.1)).mul(43758.5453)).mul(0.46));
   const colF = uStoneRun.div(rowLenVar).add(fract(rowIdx.mul(0.5)).mul(0.95));
   const blockIdx = floor(colF);
   const colFrac = fract(colF);
@@ -1538,12 +1542,18 @@ function createStoneSocleMaterial() {
   const vJoint = smoothstep(0.0, 0.068, colFrac).mul(smoothstep(0.0, 0.068, float(1.0).sub(colFrac)));
   const stoneJointMask = hJoint.mul(vJoint);
   const blockVar = smoothstep(float(-0.34), float(0.34), mx_noise_float(vec3(blockIdx.mul(2.1), rowIdx.mul(3.7), float(1.3))));
-  const blockTint = mix(vec3(0.84, 0.79, 0.70), vec3(1.18, 1.12, 0.99), blockVar)
-    .mul(float(0.92).add(wallMacro.mul(0.16)));
+  const blockTint = mix(vec3(0.82, 0.78, 0.70), vec3(1.18, 1.12, 0.99), blockVar)
+    .mul(float(0.90).add(wallMacro.mul(0.20)));
 
   const isTopFace = smoothstep(0.55, 0.85, nW.y);
-  let col = color(0xe6d4b2).mul(normStone).mul(blockTint)
-    .mul(mix(float(0.76).add(stoneJointMask.mul(0.24)), float(1.0), isTopFace));
+  // Warm Attic limestone default for stairs/terraces, multiplied cleanly by per-house `instanceColor` (`soclePalette`) on house socles!
+  let col = color(0xe2d3b8).mul(normStone).mul(blockTint)
+    .mul(mix(float(0.72).add(stoneJointMask.mul(0.28)), float(1.0), isTopFace));
+  // Subtle mossy/grassy earth staining creeping along lower base of stone socles (grounds houses organically into vegetated verges!)
+  const socleBaseMoss = float(1.0).sub(smoothstep(float(0.05), float(0.48), positionLocal.y))
+    .mul(smoothstep(0.38, 0.82, wallMacro.mul(0.60).add(blockVar.mul(0.40))))
+    .mul(float(1.0).sub(isTopFace));
+  col = mix(col, color(0x4b622e).mul(normStone), socleBaseMoss.mul(0.40));
   const ao = pow(clamp(mix(oldSample.ao, rusticSample.ao, float(0.42).add(blend.mul(0.35))), 0.44, 1.0), float(1.04));
   col = col.mul(float(0.84).add(ao.mul(0.18)));
 
@@ -3686,34 +3696,37 @@ export function buildAthensNeighborhoods() {
 
   const kilnSpots = [];
 
-  // Physically calibrated warm Attic limewash, ochre, terracotta & limestone plaster palette
-  // (creams <= 0xdad0bc so sunlit west walls in S11 NEVER clip flat; terracotta lifted to >= 0xd2a082 so shadowed S11/S05 walls stay rich, never flat dark maroon!)
+  // Vivid, historically authentic Classical Mediterranean architectural plaster palette
+  // (Aegean chalk-white, warm Pentelic travertine, rich Attic honey-ochre, sun-baked Pompeian terracotta/coral, sage-olive & dusty rose!)
   const wallPalette = [
-    0xd0c2aa, 0xcbbda4, 0xd2c4ac, 0xc8b89e, 0xcfc1a9, 0xcabaa0, 0xd4c6ae, 0xcdbfa6, // Sunlit Attic limewash & warm ivory (never clips flat!)
-    0xccbca2, 0xd1c3ac, 0xc6b49a, 0xcec0a8, 0xc9b89e, 0xd2c4ae,                     // Warm Pentelic limestone cream
-    0xd6b888, 0xd0ae7c, 0xd8be92, 0xcda874,                                         // Sunlit Attic honey-ochre & golden plaster
-    0xd4b698, 0xd0ae8e, 0xd6ba9e, 0xcca88a,                                         // Sun-bleached dusty Attic terracotta-sandstone (never collapses to flat dark maroon in shade!)
-    0xcfbfa4, 0xc8b496,                                                             // Warm sienna-travertine limewash
+    0xeee7da, 0xe8dfd0, 0xe4dac8, 0xede5d6,                     // Crisp sunlit Aegean chalk-white limewash
+    0xdccfb8, 0xd4c4a8, 0xd8cab2, 0xcfbc9e,                     // Warm Pentelic limestone cream & travertine
+    0xe0b262, 0xd6a04e, 0xe4be78, 0xc99244, 0xdca858,           // Vibrant sun-baked Attic honey-ochre & saffron plaster
+    0xc86e4c, 0xbc6042, 0xd2805c, 0xb4583c, 0xcc7656,           // Rich Mediterranean Pompeian terracotta & burnt coral
+    0xb6be98, 0xa8b28c, 0xc0c6a4,                               // Weathered Aegean sage-olive & celadon mineral wash
+    0xd0967c, 0xc6886e,                                         // Dusty Mediterranean rose-ochre
+    0xbac2c6,                                                   // Rare weathered Aegean slate-blue mineral wash accent
   ];
-  // Refined Mediterranean fresco pigments & warm ivory for Grand Aristocratic Peristyle Villas (Arch 9)
+  // Vivid Mediterranean fresco pigments & bright limewash for Grand Aristocratic Peristyle Villas (Arch 9)
   const villaWallPalette = [
-    0xd4b496, 0xcfae8e, // Sun-bleached dusty Pompeian ochre-rose (stays luminous warm plaster in shade!)
-    0xd6b888, 0xd0ae7c, // Warm fresco honey-ochre
-    0xd4b28e,           // Sun-baked apricot-sandstone
-    0xcfc1a9,           // Warm travertine-limewash
-    0xc8bca2,           // Pale olive-limestone
-    0xd0c2aa, 0xd2c4ac, // Warm sunlit Pentelic ivory
+    0xc66446, 0xb8563c, // Rich Pompeian terracotta-crimson stucco
+    0xe0b05c, 0xd29c48, // Luminous Attic saffron-ochre fresco plaster
+    0xd68c64,           // Sun-baked coral-apricot
+    0xb4be96,           // Aristocratic Aegean olive-celadon wash
+    0xeee7da, 0xe6ddd0, // Crisp sunlit Aegean chalk-white limewash
+    0xd8cab2,           // Warm travertine ivory
   ];
-  // Calibrated marble-ivory stucco for Heroon shrines & Krene fountain houses
-  const civicWallPalette = [0xd8ccb6, 0xd4c8b2, 0xd0c2aa, 0xcebea6];
+  // Crisp sunlit Pentelic marble-ivory stucco for Heroon shrines & Krene fountain houses
+  const civicWallPalette = [0xeee7da, 0xe6ddd0, 0xdccfb8, 0xd6c7ae];
 
-  // Aged sun-weathered Corinthian terracotta, sienna & dusty clay roof palette (kills bright uniform orange-peach roof in S11!)
+  // Rich, diverse kiln-fired Mediterranean clay roof tile palette (deep kiln-red, sienna, golden Corinthian buff, rose-clay, dark weathered umber!)
   const roofPalette = [
-    0xbe8868, 0xb67e60, 0xae7658, 0xc28e6e, // Classic weathered Attic terracotta clay tiles
-    0xa87054, 0xb27a5c, 0x9e684e, 0xb68062, // Warm aged Attic sienna
-    0xcab08a, 0xc2a47c, 0xd0b692, 0xba9c78, // Sun-bleached dusty ochre-buff Corinthian clay tiles
-    0xb87c6a, 0xae7260, 0xc08672,           // Dusty Mediterranean rose-terracotta
-    0xb4906e, 0xa88462,                     // Warm kiln-aged russet-ochre
+    0x9c3e26, 0xb0482e, 0xa6422a, 0xba5234, // Deep sun-baked kiln-red Attic terracotta
+    0xc2623a, 0xb65632, 0xc86c42, 0xaa4c2c, // Rich warm Attic burnt sienna
+    0xd6a662, 0xc89650, 0xdcb06e, 0xbc8c4c, // Golden honey-ochre Corinthian buff clay tiles
+    0xb66254, 0xa65448, 0xc26e5e,           // Dusty Mediterranean rose-terracotta
+    0x7e4e3a, 0x8c5a44, 0x8a6448,           // Aged dark umber & weathered kiln-brown clay
+    0xcab082, 0xbfa274,                     // Sun-bleached warm straw-clay tiles
   ];
   /**
    * Iteratively evaluate ground elevation at a doorway threshold AND actual stair foot,
@@ -3828,21 +3841,31 @@ export function buildAthensNeighborhoods() {
 
   // Authentic 406 BCE sunlit mineral-pigment Attic shutters & timber (warm weathered olive-sage, Aegean ochre, Attic cedar, faded terracotta!)
   const woodPalette = [
-    0xac8058, 0xba8d62, 0x9f754e, // Warm sun-aged Attic cedar
-    0x9b7652, 0xbd976e,           // Seasoned golden cypress & Attic oak
-    0xa6b58e, 0xb2c09a, 0x9ead86, // Luminous warm weathered Mediterranean olive-sage shutters (legible in north shade!)
-    0xc49a5c, 0xcea668,           // Sunlit Aegean mineral ochre
-    0xae715a, 0xba7c64,           // Faded madder / terracotta-stained timber
-    0x9e9584,                     // Sun-silvered warm driftwood cypress
+    0x8e5c36, 0xa26c40, 0x7c4e2e, // Rich sun-aged Attic cedar
+    0x6e4a2c, 0xb88a54,           // Deep oiled oak & golden honey-cypress
+    0x567444, 0x6a8654, 0x4a663c, // Rich Mediterranean olive-green & sage shutters
+    0x3a6288, 0x4c7498,           // Vibrant Aegean indigo-blue shutters
+    0x9e4434, 0xb0503e,           // Venetian oxide-red / madder-stained shutters
+    0xc49248,                     // Sunlit Aegean mineral ochre timber
   ];
-  // Authentic sun-weathered mineral woven linen awnings (muted terracotta, saffron, Aegean blue, striped flax)
+  // Authentic sunlit mineral woven linen awnings (cobalt Aegean blue, madder crimson, saffron, terracotta, olive & flax!)
   const clothPalette = [
-    0x486b8a, 0x567a96, // Sunlit Aegean indigo-blue
-    0xb25444, 0xc06250, // Warm madder terracotta
-    0xd8a852, 0xe2b662, // Sunlit saffron ochre
-    0xc47652,           // Earthy sienna rust
-    0xf0e6d0, 0xe6dac0, // Unbleached Attic flax linen
+    0x2f5a84, 0x426e98, // Deep Aegean cobalt-indigo linen
+    0xa8382e, 0xbc483c, // Rich madder crimson terracotta
+    0xd49a38, 0xe2ad4c, // Vibrant sunlit saffron gold
+    0xb85838,           // Burnt sienna rust
+    0x46663c,           // Deep Mediterranean olive-green canopy
+    0xefe4cc, 0xe2d4b8, // Sun-bleached Attic flax linen
   ];
+
+  // 4 distinct Attic foundation stone quarry tints (multiplied cleanly over `0xe2d3b8` base, ZERO mid-wall seams!)
+  const soclePalette = [
+    0xfff0d2, 0xf6e6c4, // Warm golden Attic poros ashlar
+    0xb8c2ca, 0xacb8c2, // Cool blue-grey Hymettian limestone rubble
+    0xdcb08a, 0xcfa27c, // Earthy russet conglomerate & ironstone
+    0xf8f2e4, 0xeee6d4, // Sun-bleached pale chalky limestone
+  ];
+  const pickSocleHex = (px, pz) => soclePalette[Math.abs(Math.floor(Math.sin(px * 12.9898 + pz * 78.233) * 43758.5453)) % soclePalette.length];
 
   let maxDoorBurial = 0;
 
@@ -4378,6 +4401,9 @@ export function buildAthensNeighborhoods() {
               } else if (colorMode === 'wood') {
                 col.setHex(p.woodHex);
                 col.offsetHSL((hHash3 - 0.5) * 0.024, (hHash1 - 0.5) * 0.07, (hHash2 - 0.5) * 0.07);
+              } else if (colorMode === 'socle') {
+                col.setHex(pickSocleHex(p.x, p.z));
+                col.offsetHSL((hHash2 - 0.5) * 0.015, (hHash3 - 0.5) * 0.05, (hHash1 - 0.5) * 0.06);
               }
               im.setColorAt(i, col);
             }
@@ -4388,7 +4414,7 @@ export function buildAthensNeighborhoods() {
       }
     };
 
-    buildArchPart(arch.socle, socleMat, 'socle', { castShadow: false, receiveShadow: true, isBodyFull: true, buckets: bodyBuckets });
+    buildArchPart(arch.socle, socleMat, 'socle', { castShadow: false, receiveShadow: true, colorMode: 'socle', isBodyFull: true, buckets: bodyBuckets });
     buildArchPart(arch.wall, plasterMat, 'wall', { castShadow: castWallShadow, receiveShadow: true, colorMode: 'wall', isBodyFull: true, buckets: bodyBuckets });
     buildArchPart(arch.roof, roofMat, 'roof', { castShadow: false, receiveShadow: true, colorMode: 'roof', isBodyFull: true, buckets: bodyBuckets });
     buildArchPart(arch.wood, woodMat, 'wood', { castShadow: false, receiveShadow: false, colorMode: 'wood', isBodyFull: false, buckets: woodBuckets });
