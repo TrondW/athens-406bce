@@ -3001,17 +3001,18 @@ function buildErechtheion() {
 
     const cBot = [r * aoBot, gr * aoBot, b * aoBot];
     const cTop = [r * aoTop, gr * aoTop, b * aoTop];
-    const cBevelTop = [Math.min(1.0, r * 1.04), Math.min(1.0, gr * 1.03), Math.min(1.0, b * 1.01)];
-    const cBevelBot = [r * 0.85, gr * 0.84, b * 0.81];
-    const cBevelSun = [Math.min(1.0, r * 1.02), Math.min(1.0, gr * 1.01), Math.min(1.0, b * 0.99)];
-    const cBevelShd = [r * 0.89, gr * 0.88, b * 0.85];
-    const invS2 = 0.70710678;
+    // Soft Classical anathyrosis arris normals (prevents 1px upward 45° bevels from aliasing into bright dashed lines!)
+    const cBevelTop = [r * 0.96, gr * 0.95, b * 0.92];
+    const cBevelBot = [r * 0.88, gr * 0.87, b * 0.84];
+    const cBevelSun = [r * 0.96, gr * 0.95, b * 0.92];
+    const cBevelShd = [r * 0.90, gr * 0.89, b * 0.86];
+    const nxSoft = -0.955, nySoft = 0.296;
 
     pushQuad([xBoss, yi0, zi0], [xBoss, yi0, zi1], [xBoss, yi1, zi1], [xBoss, yi1, zi0], -1, 0, 0, cBot, cBot, cTop, cTop);
-    pushQuad([xBoss, yi1, zi0], [xBoss, yi1, zi1], [xBase, y1, z1], [xBase, y1, z0], -invS2, invS2, 0, cBevelTop, cBevelTop, cBevelTop, cBevelTop);
-    pushQuad([xBase, y0, z0], [xBase, y0, z1], [xBoss, yi0, zi1], [xBoss, yi0, zi0], -invS2, -invS2, 0, cBevelBot, cBevelBot, cBevelBot, cBevelBot);
-    pushQuad([xBase, y0, z0], [xBoss, yi0, zi0], [xBoss, yi1, zi0], [xBase, y1, z0], -invS2, 0, -invS2, cBevelSun, cBevelSun, cBevelSun, cBevelSun);
-    pushQuad([xBoss, yi0, zi1], [xBase, y0, z1], [xBase, y1, z1], [xBoss, yi1, zi1], -invS2, 0, invS2, cBevelShd, cBevelShd, cBevelShd, cBevelShd);
+    pushQuad([xBoss, yi1, zi0], [xBoss, yi1, zi1], [xBase, y1, z1], [xBase, y1, z0], nxSoft, nySoft, 0, cBevelTop, cBevelTop, cBevelTop, cBevelTop);
+    pushQuad([xBase, y0, z0], [xBase, y0, z1], [xBoss, yi0, zi1], [xBoss, yi0, zi0], nxSoft, -nySoft, 0, cBevelBot, cBevelBot, cBevelBot, cBevelBot);
+    pushQuad([xBase, y0, z0], [xBoss, yi0, zi0], [xBoss, yi1, zi0], [xBase, y1, z0], nxSoft, 0, -nySoft, cBevelSun, cBevelSun, cBevelSun, cBevelSun);
+    pushQuad([xBoss, yi0, zi1], [xBase, y0, z1], [xBase, y1, z1], [xBoss, yi1, zi1], nxSoft, 0, nySoft, cBevelShd, cBevelShd, cBevelShd, cBevelShd);
 
     const bg = new THREE.BufferGeometry();
     bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
