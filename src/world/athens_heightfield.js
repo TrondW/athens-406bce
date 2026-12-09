@@ -60,7 +60,8 @@ function sculptTheatreOfDionysusBowl(data, N, halfExtent) {
       // zero `continue;` seam so terrain stays cleanly `-0.35..-0.82m` below ALL 16 tiers with zero dirt poke-through!
       const rz = lz - 4.0;
       const rad = Math.hypot(lx * 0.94, rz);
-      const isBowl = rz < 2.5 ? smooth(2.5, -1.5, rz) : 0;
+      // Smooth 10m natural Acropolis hillside flank transition (replaces abrupt 4m 55° triangular wedge in S10!)
+      const isBowl = rz < 7.5 ? smooth(7.5, -2.5, rz) : 0;
       const isOrchSouth = (lz > -2.0 && lz < 14.5 && Math.abs(lx) < 16.5)
         ? (1 - smooth(10.0, 14.5, lz)) * (1 - smooth(11.5, 16.5, Math.abs(lx)))
         : 0;

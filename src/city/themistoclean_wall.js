@@ -6,12 +6,12 @@ import * as THREE from 'three/webgpu';
 import {
   color, vec2, vec3, float, uv, positionLocal, positionWorld, normalWorld, normalWorldGeometry,
   cameraViewMatrix, transformNormalByViewMatrix, texture, normalMap, time,
-  mix, smoothstep, clamp, abs, fract, floor, sin, cos, pow, bumpMap, mx_noise_float, mx_fractal_noise_float,
+  mix, smoothstep, clamp, abs, select, fract, floor, sin, cos, pow, bumpMap, mx_noise_float, mx_fractal_noise_float,
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { marbleMaterial } from '../materials/marble.js';
 import { bronzeMaterial } from '../materials/metal.js';
-import { getPbrSet, sampleTriplanarPbr, perturbWorldNormal, voronoiPatchNoise } from '../materials/pbr_textures.js';
+import { getPbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, perturbWorldNormal, voronoiPatchNoise } from '../materials/pbr_textures.js';
 import { heightAt } from '../world/athens_heightfield.js';
 import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, ANCIENT_ROADS } from './athens_master_plan.js';
 import { mulberry32 } from '../core/rng.js';
@@ -302,9 +302,10 @@ function createWallStoneSocleMaterial() {
 
   const wp = positionWorld;
   const nW = normalWorldGeometry;
-  const oldS = sampleTriplanarPbr(oldStonePbr, wp, nW, 0.26, 1.25);
-  const marbS = sampleTriplanarPbr(marblePbr, wp, nW, 0.22, 0.72);
-  const nBlock = mx_noise_float(wp.mul(0.48)).mul(0.5).add(0.5);
+  const oldS = sampleAntiTilePlanarPbr(oldStonePbr, wp, nW, 0.26, 1.08, { rotate: false, patchScale: 0.94 });
+  const marbS = sampleAntiTilePlanarPbr(marblePbr, wp, nW, 0.22, 0.68, { rotate: false, patchScale: 0.92 });
+  const nBlock = mx_noise_float(wp.mul(0.32)).mul(0.5).add(0.5);
+  const nWallSpan = mx_noise_float(wp.mul(0.045)).mul(0.5).add(0.5);
 
   // Authentic Kerameikos Themistoclean coursed limestone ashlar courses (0.68m courses, staggered spolia blocks)
   const rowIdx = floor(wp.y.div(0.68));
@@ -323,7 +324,7 @@ function createWallStoneSocleMaterial() {
 
   const stoneBase = mix(oldS.diff, marbS.diff, float(0.48));
   const stoneDiff = stoneBase.mul(vec3(1.78, 1.68, 1.50)).mul(blockTint);
-  let col = stoneDiff.mul(float(0.46).add(ashlarMask.mul(0.54))).mul(float(0.86).add(nBlock.mul(0.20)));
+  let col = stoneDiff.mul(float(0.62).add(ashlarMask.mul(0.38))).mul(float(0.82).add(nBlock.mul(0.16)).add(nWallSpan.mul(0.16)));
   const ao = pow(clamp(mix(oldS.ao, marbS.ao, float(0.35)), 0.14, 1.0), float(1.28));
   col = col.mul(float(0.66).add(ao.mul(0.36)));
 
@@ -344,38 +345,44 @@ function createWallMudbrickMaterial() {
   const nW = normalWorldGeometry;
   const vAlongH = uv().y;
 
-  const base = sampleTriplanarPbr(plasterPbr, wp, nW, 0.24, 1.15);
-  const nMacro = mx_fractal_noise_float(wp.mul(0.055), 2, 2.0, 0.5).mul(0.5).add(0.5);
-  const nDetail = mx_noise_float(wp.mul(0.36)).mul(0.5).add(0.5);
-  const streak = mx_noise_float(vec3(wp.x.mul(0.68), wp.y.mul(0.06), wp.z.mul(0.68))).mul(0.5).add(0.5);
-  const fineStreak = mx_noise_float(vec3(wp.x.mul(2.2), wp.y.mul(0.14), wp.z.mul(2.2))).mul(0.5).add(0.5);
+  const base = sampleAntiTilePlanarPbr(plasterPbr, wp, nW, 0.28, 1.05, { rotate: true, patchScale: 0.96 });
+  const nBay = smoothstep(float(-0.34), float(0.34), mx_noise_float(wp.mul(0.028).add(vec3(3.1, 0.7, 7.9))));
+  const nMacro = smoothstep(float(-0.34), float(0.34), mx_noise_float(wp.mul(0.085).add(vec3(1.2, 5.4, 2.8))));
+  const nDetail = smoothstep(float(-0.34), float(0.34), mx_noise_float(wp.mul(0.42)));
+  const streak = smoothstep(float(-0.34), float(0.34), mx_noise_float(vec3(wp.x.mul(0.52), wp.y.mul(0.055), wp.z.mul(0.52))));
+  const fineStreak = smoothstep(float(-0.34), float(0.34), mx_noise_float(vec3(wp.x.mul(1.9), wp.y.mul(0.14), wp.z.mul(1.9))));
 
-  // Visible staggered sun-dried mudbrick courses (0.34m x 0.68m blocks) & periodic horizontal cedar tie-beam lacing every 1.5m
-  const bRow = floor(wp.y.div(0.34));
-  const bFrac = fract(wp.y.div(0.34));
-  const bShift = fract(bRow.mul(0.5));
-  const bHFrac = fract(wp.x.add(wp.z).div(0.68).add(bShift));
-  const bHJoint = smoothstep(0.0, 0.14, bFrac).mul(smoothstep(0.0, 0.14, float(1.0).sub(bFrac)));
-  const bVJoint = smoothstep(0.0, 0.09, bHFrac).mul(smoothstep(0.0, 0.09, float(1.0).sub(bHFrac)));
+  // Crisp sun-dried mudbrick courses (0.46m courses visible at V9/S08 range!) + orthogonal horizontal coordinate
+  const mAx = abs(nW.x), mAz = abs(nW.z);
+  const uWall = select(mAx.greaterThan(mAz), wp.z, wp.x);
+  const bRow = floor(wp.y.div(0.46));
+  const bFrac = fract(wp.y.div(0.46));
+  const bShift = fract(bRow.mul(0.5).add(sin(bRow.mul(2.9)).mul(0.14)));
+  const bHFrac = fract(uWall.div(0.92).add(bShift));
+  const bHJoint = smoothstep(0.0, 0.11, bFrac).mul(smoothstep(0.0, 0.11, float(1.0).sub(bFrac)));
+  const bVJoint = smoothstep(0.0, 0.075, bHFrac).mul(smoothstep(0.0, 0.075, float(1.0).sub(bHFrac)));
   const brickMask = bHJoint.mul(bVJoint);
-  const tieCourse = float(1.0).sub(smoothstep(0.0, 0.075, abs(fract(wp.y.div(1.52)).sub(0.5))));
+  // Intermittent weathered cedar tie-beam reveals ONLY where lime plaster has eroded away (kills endless horizontal stripes!)
+  const tieRaw = float(1.0).sub(smoothstep(0.0, 0.055, abs(fract(wp.y.div(1.75)).sub(0.5))));
 
-  // Round 47 [crop_16 / 21 V8]: Authentic warm sun-baked Attic ochre-terracotta mudbrick courses beneath
-  // weathered cream-buff peeling lime-plaster islands (using sRGB->linear color() constants — ZERO chalk-grey drywall!)
   const rawLuma = base.diff.r.mul(0.30).add(base.diff.g.mul(0.59)).add(base.diff.b.mul(0.11));
-  const normBase = clamp(mix(vec3(rawLuma), base.diff, float(0.45)).div(vec3(0.36, 0.33, 0.29)), 0.64, 1.24);
-  const brickRand = mx_noise_float(vec3(floor(wp.x.add(wp.z).div(0.68)).mul(2.1), bRow.mul(3.7), float(1.1))).mul(0.5).add(0.5);
-  const brickColor = mix(color(0xb08256), color(0xca9c6c), brickRand); // warm ochre-terracotta sun-dried Attic mudbrick!
-  const mortarCol = color(0x7c5c3e);
+  const normBase = clamp(mix(vec3(rawLuma), base.diff, float(0.46)).div(vec3(0.36, 0.33, 0.29)), 0.68, 1.22);
+  const brickRand = smoothstep(float(-0.35), float(0.35), mx_noise_float(vec3(floor(uWall.div(0.92)).mul(2.1), bRow.mul(3.7), float(1.1))));
+  const bayHue = mix(vec3(0.88, 0.85, 0.80), vec3(1.10, 1.05, 0.96), nBay);
+  // Harmonized dusty Attic ochre-sandstone mudbrick matching Dipylon stone towers (kills saturated orange cow-print contrast in S08!)
+  const brickColor = mix(color(0x9a8468), color(0xbca584), brickRand).mul(bayHue);
+  const mortarCol = color(0x7c6a52);
 
-  const adobeBody = mix(mortarCol, brickColor, float(0.28).add(brickMask.mul(0.72))).mul(normBase);
-  const plasterPeel = color(0xd2bfa0).mul(normBase); // warm aged buff-cream lime plaster patches
-  // ~64% exposed warm ochre-terracotta mudbrick coursing + ~36% organic peeling buff-cream plaster islands
-  const plasterMask = smoothstep(0.48, 0.78, nMacro.mul(0.68).add(nDetail.mul(0.32)));
-  let col = mix(adobeBody, plasterPeel, plasterMask.mul(0.78));
+  const adobeBody = mix(mortarCol, brickColor, float(0.46).add(brickMask.mul(0.54))).mul(normBase);
+  const plasterPeel = color(0xc4b59a).mul(normBase).mul(mix(vec3(0.90), vec3(1.08), nBay)).mul(float(0.92).add(brickMask.mul(0.08)));
+  // Course-aware organic lime-stucco weathering (subtle course-guided flaking -> kills cow-print amoeba islands in S08!)
+  const courseErode = mx_noise_float(vec3(uWall.mul(0.18), bRow.mul(0.65), float(4.3))).mul(0.24);
+  const plasterMask = smoothstep(0.30, 0.68, nMacro.mul(0.46).add(nBay.mul(0.22)).add(nDetail.mul(0.24)).add(courseErode));
+  let col = mix(adobeBody, plasterPeel, plasterMask.mul(0.68));
 
-  // Visible weathered seasoned-cedar horizontal timber lacing courses (`emplekton` bracing)
-  col = mix(col, color(0x6b4b32), tieCourse.mul(0.68));
+  // Subtle weathered timber lacing ONLY peeking through eroded mudbrick zones (NOT continuous horizontal stripes!)
+  const tieCourse = tieRaw.mul(float(1.0).sub(plasterMask)).mul(smoothstep(0.35, 0.72, nDetail));
+  col = mix(col, color(0x73553b), tieCourse.mul(0.42));
 
   // Round 51: Authentic stone-socle-to-mudbrick weathering transition right above the water-table stringcourse!
   //   - Thin crushed-limestone leveling mortar seam directly on top of stone socle (vAlongH -> 0)
@@ -410,9 +417,9 @@ function createGateAshlarMaterial() {
 
   const wp = positionWorld;
   const nW = normalWorldGeometry;
-  const stone = sampleTriplanarPbr(stonePbr, wp, nW, 0.24, 1.15);
-  const marb = sampleTriplanarPbr(marblePbr, wp, nW, 0.26, 0.72);
-  const nMacro = mx_fractal_noise_float(wp.mul(0.12), 2, 2.0, 0.5).mul(0.5).add(0.5);
+  const stone = sampleAntiTilePlanarPbr(stonePbr, wp, nW, 0.24, 1.02, { rotate: false, patchScale: 0.94 });
+  const marb = sampleAntiTilePlanarPbr(marblePbr, wp, nW, 0.26, 0.68, { rotate: false, patchScale: 0.92 });
+  const nMacro = mx_fractal_noise_float(wp.mul(0.085), 2, 2.0, 0.5).mul(0.5).add(0.5);
 
   // Crisp running-bond ashlar masonry courses (0.68m height x 1.35m block length)
   const rowIdx = floor(wp.y.div(0.68));
@@ -427,10 +434,10 @@ function createGateAshlarMaterial() {
   const ashlarMask = hJoint.mul(vJoint);
   const blockTone = float(0.86).add(mx_noise_float(vec3(colIdx.mul(2.1), rowIdx.mul(3.3), float(1.9))).mul(0.5).add(0.5).mul(0.24));
 
-  let col = mix(stone.diff, marb.diff, float(0.32).add(nMacro.mul(0.18)))
+  let col = mix(stone.diff, marb.diff, float(0.34).add(nMacro.mul(0.20)))
     .mul(vec3(1.22, 1.13, 0.97))
     .mul(blockTone)
-    .mul(float(0.62).add(ashlarMask.mul(0.38)));
+    .mul(float(0.74).add(ashlarMask.mul(0.26)));
   const ao = pow(clamp(mix(stone.ao, marb.ao, float(0.35)), 0.06, 1.0), float(1.38));
   col = col.mul(float(0.64).add(ao.mul(0.40)));
 

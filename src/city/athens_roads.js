@@ -10,7 +10,7 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { marbleMaterial, agoraPlazaEarthMaterial } from '../materials/marble.js';
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
-import { getPbrSet, sampleTriplanarPbr, sampleStochasticPbr, voronoiPatchNoise, perturbWorldNormal } from '../materials/pbr_textures.js';
+import { getPbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, sampleStochasticPbr, voronoiPatchNoise, perturbWorldNormal } from '../materials/pbr_textures.js';
 import { heightAt } from '../world/athens_heightfield.js';
 import { ANCIENT_ROADS, ANCIENT_STREAMS } from './athens_master_plan.js';
 import { createRiverWaterMaterial } from '../core/webgpu_water.js';
@@ -433,20 +433,22 @@ function createRoadMaterial(style) {
     xzA.x.mul(0.7986).add(xzA.y.mul(0.6018)),
   ).add(vec2(17.3, 31.8));
 
-  // Real-scale 4K photographic cobblestone/flagstone paving (~0.30–0.38 = authentic 20–30cm ancient stones!)
+  // Real-scale 4K photographic cobblestone/flagstone paving with TRUE per-tile Hex-Stochastic anti-tiling (`patchScale ~ 1.05` -> ZERO repeating dark blobs!)
   const cobbleScaleA = isCeremonial ? 0.30 : isArterial ? 0.36 : 0.40;
   const cobbleScaleB = isCeremonial ? 0.38 : isArterial ? 0.44 : 0.48;
   const cobble3 = sampleStochasticPbr(cobble3Pbr, xzA.mul(cobbleScaleA), {
     rotate: true,
-    normalStrength: isCeremonial ? 1.85 : 1.65,
-    sharpness: 5.0,
-    patchScale: 0.24,
+    normalStrength: isCeremonial ? 1.65 : 1.48,
+    sharpness: 5.5,
+    patchScale: 1.06,
+    dualScale: false,
   });
   const cobble4 = sampleStochasticPbr(cobble4Pbr, xzB.mul(cobbleScaleB), {
     rotate: true,
-    normalStrength: isCeremonial ? 1.72 : 1.52,
-    sharpness: 5.0,
-    patchScale: 0.22,
+    normalStrength: isCeremonial ? 1.55 : 1.38,
+    sharpness: 5.5,
+    patchScale: 1.02,
+    dualScale: false,
   });
   const cobbleMix = clamp(smoothstep(0.18, 0.82, nBroad.mul(0.46).add(nMacro.mul(0.34)).add(nMid.mul(0.20))), 0.0, 1.0);
 
@@ -455,11 +457,13 @@ function createRoadMaterial(style) {
   const cobbleRough = mix(cobble3.rough, cobble4.rough, cobbleMix);
   const cobbleNormalDelta = mix(cobble3.normalDelta, cobble4.normalDelta, cobbleMix);
 
-  const dust = sampleStochasticPbr(dustPbr, vec2(wp.x, wp.z).mul(0.24), {
+  const dust = sampleStochasticPbr(dustPbr, vec2(wp.x, wp.z).mul(0.26), {
     rotate: true,
-    normalStrength: 0.80,
+    normalStrength: 0.72,
     sharpness: 5.5,
-    patchScale: 0.30,
+    patchScale: 0.96,
+    dualScale: false,
+    pomHeight: 0.0,
   });
 
   // Natural cooler Attic limestone-buff variation (breaks up uniform yellow-tan tone!)
@@ -472,12 +476,12 @@ function createRoadMaterial(style) {
 
   // Pure photographic mortar seams & raised stone crowns derived ONLY from real 4K AO + crevice luminance
   const cobbleLuma = cobbleDiff.r.mul(0.30).add(cobbleDiff.g.mul(0.58)).add(cobbleDiff.b.mul(0.12));
-  const aoCrevice = float(1.0).sub(smoothstep(0.30, 0.68, cobbleAo));
-  const lumaCrevice = float(1.0).sub(smoothstep(0.09, 0.24, cobbleLuma));
+  const aoCrevice = float(1.0).sub(smoothstep(0.28, 0.64, cobbleAo));
+  const lumaCrevice = float(1.0).sub(smoothstep(0.08, 0.20, cobbleLuma));
   const packedSandMask = clamp(
-    aoCrevice.mul(0.75).add(lumaCrevice.mul(0.45)).mul(float(0.80).add(nMid.mul(0.28))),
+    aoCrevice.mul(0.68).add(lumaCrevice.mul(0.22)).mul(float(0.82).add(nMid.mul(0.24))),
     0.0,
-    0.88,
+    0.82,
   );
   // Worn polished stone crown mask: clean high-AO photographic stone tops catching raking golden glint!
   const stoneCrown = smoothstep(0.42, 0.78, cobbleAo)
@@ -516,7 +520,7 @@ function createRoadMaterial(style) {
     : isArterial
       ? vec3(1.10, 1.05, 0.96)
       : vec3(1.04, 0.98, 0.89);
-  const creviceDarkCol = color(0x52422f);
+  const creviceDarkCol = color(0x7c6d58);
   const packedSandCol = mix(
     mix(color(0xa28862), dust.diff.mul(vec3(1.12, 1.00, 0.82)), float(0.55)),
     creviceDarkCol,
@@ -634,7 +638,8 @@ function createRoadMaterial(style) {
  */
 function createBeatenEarthPlazaMaterial() {
   const dustPbr = getPbrSet('stony_dirt_path');
-  const gravelPbr = getPbrSet('cobblestone_floor_04');
+  // Pure crushed limestone gravel (`gravel_floor`, ZERO `cobblestone_floor_04` cells -> kills P0-2 cobble-scales on S09 Peripatos embankment!)
+  const gravelPbr = getPbrSet('gravel_floor');
 
   const mat = new THREE.MeshStandardNodeMaterial({
     roughness: 0.93,
@@ -648,57 +653,45 @@ function createBeatenEarthPlazaMaterial() {
   const wp = positionWorld;
   const nW = normalWorldGeometry;
   const u = uv().x;
-  const v = uv().y;
+  const viewDir = normalize(cameraPosition.sub(wp));
 
-  const nBroad = mx_noise_float(vec3(wp.x.mul(0.045), float(1.1), wp.z.mul(0.045))).mul(0.5).add(0.5);
-  const nMacro = mx_noise_float(vec3(wp.x.mul(0.16), float(2.7), wp.z.mul(0.16))).mul(0.5).add(0.5);
-  const nFine = mx_noise_float(vec3(wp.x.mul(0.62), float(4.3), wp.z.mul(0.62))).mul(0.5).add(0.5);
-  const nMicro = mx_noise_float(vec3(wp.x.mul(2.85), float(6.9), wp.z.mul(2.85))).mul(0.5).add(0.5);
-  const nGrit = mx_noise_float(vec3(wp.x.mul(7.4), float(9.3), wp.z.mul(7.4))).mul(0.5).add(0.5);
+  const nBroad = smoothstep(float(-0.36), float(0.36), mx_noise_float(vec3(wp.x.mul(0.055), float(1.1), wp.z.mul(0.055))));
+  const nMacro = smoothstep(float(-0.36), float(0.36), mx_noise_float(vec3(wp.x.mul(0.18), float(2.7), wp.z.mul(0.18))));
+  const nFine = smoothstep(float(-0.36), float(0.36), mx_noise_float(vec3(wp.x.mul(0.62), float(4.3), wp.z.mul(0.62))));
+  const nMicro = smoothstep(float(-0.36), float(0.36), mx_noise_float(vec3(wp.x.mul(2.85), float(6.9), wp.z.mul(2.85))));
+  const nGrit = smoothstep(float(-0.36), float(0.36), mx_noise_float(vec3(wp.x.mul(7.4), float(9.3), wp.z.mul(7.4))));
 
-  const earth = sampleStochasticPbr(dustPbr, vec2(wp.x, wp.z).mul(0.32), {
-    rotate: true,
-    normalStrength: 1.25,
-    sharpness: 5.0,
-    patchScale: 0.28,
-  });
-  const gravel = sampleStochasticPbr(gravelPbr, vec2(wp.x, wp.z).mul(0.84), {
-    rotate: true,
-    normalStrength: 1.08,
-    sharpness: 5.0,
-    patchScale: 0.24,
-  });
+  // World-space slope-projected isotropic sampling (ZERO UV comb lines & ZERO polygonal cobble-cell scales on tilted S09 embankments!)
+  const earth = sampleAntiTilePlanarPbr(dustPbr, wp, nW, 0.34, 0.88, { rotate: true, patchScale: 0.96, sharpness: 5.5 });
+  const gravel = sampleAntiTilePlanarPbr(gravelPbr, wp, nW, 0.54, 0.78, { rotate: true, patchScale: 0.96, sharpness: 5.5 });
 
-  // 1. Warm sun-baked Attic hardpan clay-earth with broad moisture/soil heterogeneity
-  const warmEarth = mix(color(0x8f7758), color(0xb49b78), nBroad);
-  let col = mix(warmEarth, earth.diff.mul(vec3(1.12, 1.01, 0.84)), float(0.66))
-    .mul(float(0.76).add(earth.ao.mul(0.30)));
+  // 1. Warm sun-baked Attic hardpan clay-earth with broad organic soil & dry-grass patch heterogeneity
+  const warmEarth = mix(color(0x8e7658), color(0xb79f7d), nBroad);
+  let col = mix(warmEarth, earth.diff.mul(vec3(1.16, 1.05, 0.88)), float(0.62))
+    .mul(float(0.78).add(earth.ao.mul(0.28)));
 
-  // 2. Scattered crushed limestone gravel & embedded worn cobble patches (20-34% texture break-up)
-  const gravelMask = smoothstep(0.48, 0.80, nMacro.mul(0.52).add(nFine.mul(0.48))).mul(0.62);
-  const gravelCol = gravel.diff.mul(vec3(1.06, 1.01, 0.92)).mul(float(0.68).add(gravel.ao.mul(0.36)));
+  // 2. Scattered crushed limestone gravel & scree flecks (22-38% texture breakup, ZERO cobble cells!)
+  const gravelMask = smoothstep(0.42, 0.78, nMacro.mul(0.55).add(nFine.mul(0.45))).mul(0.54);
+  const gravelCol = gravel.diff.mul(vec3(1.06, 1.00, 0.90)).mul(float(0.76).add(gravel.ao.mul(0.28)));
   col = mix(col, gravelCol, gravelMask);
 
-  // 3. Darker trodden pedestrian lanes & cart tracks winding between V4 Agora stalls, Stoa of Zeus & Royal Stoa!
-  const rutWobble = mx_noise_float(vec3(v.mul(0.52), float(0.0), float(7.1))).mul(0.045);
-  const dL = u.sub(float(0.32).add(rutWobble)).abs();
-  const dR = u.sub(float(0.68).add(rutWobble)).abs();
-  const rut = clamp(exp(dL.div(0.095).mul(dL.div(0.095)).negate()).add(exp(dR.div(0.095).mul(dR.div(0.095)).negate())), 0.0, 1.0);
+  // 3. Pure world-space organic trodden paths (removed UV `u`/`v` parallel comb ruts -> kills P0-2 horizontal comb streaks in S09!)
+  const rut = float(0.0);
 
-  // World-space trodden Agora footpaths weaving between foreground stalls -> Stoa of Zeus steps & wellhead/fountain
+  // World-space trodden footpaths weaving organically across plazas & hillside terraces
   const pathWarp1 = mx_noise_float(vec3(wp.x.mul(0.09), float(1.7), wp.z.mul(0.09))).mul(2.1);
   const pathWarp2 = mx_noise_float(vec3(wp.x.mul(0.11), float(5.3), wp.z.mul(0.11))).mul(1.8);
-  // Lane A: curving East-West footway across V4 foreground between flower stall (-366,-477) and pottery stall (-366,-464)
   const dLaneA = abs(wp.z.add(float(471.5)).add(pathWarp1));
   const laneA = exp(dLaneA.div(2.45).mul(dLaneA.div(2.45)).negate());
-  // Lane B: trodden market track skirting North of flower stall toward public wellhead & Royal Stoa
   const dLaneB = abs(wp.z.add(float(485.5)).add(pathWarp2));
   const laneB = exp(dLaneB.div(2.35).mul(dLaneB.div(2.35)).negate());
-  // Lane C: N-S promenade trodden right along the Stoa of Zeus & Royal Stoa front steps (x ~ -378..-383)
   const dLaneC = abs(wp.x.add(float(379.5)).add(pathWarp1.mul(0.65)));
   const laneC = exp(dLaneC.div(3.1).mul(dLaneC.div(3.1)).negate());
   const troddenPaths = clamp(laneA.add(laneB).add(laneC.mul(0.85)), 0.0, 1.0)
     .mul(float(0.65).add(nFine.mul(0.35)));
+  const viewGrazingE = smoothstep(float(0.08), float(0.34), abs(dot(nW, viewDir)));
+  earth.normalDelta = earth.normalDelta.mul(viewGrazingE);
+  gravel.normalDelta = gravel.normalDelta.mul(viewGrazingE);
 
   const stainPatch = smoothstep(0.58, 0.86, nFine.mul(0.50).add(nMacro.mul(0.50))).mul(0.46);
   const darkEarthCol = color(0x5b4732);
@@ -747,10 +740,9 @@ function createBeatenEarthPlazaMaterial() {
   col = mix(col, color(0x9e5939), sherdMask.mul(0.80));   // broken terracotta sherd chips
   col = mix(col, color(0x5a5f34), leafMask.mul(0.65));    // dry olive/plane-tree fallen leaf litter
 
-  // Subtle dusty dry-grass/chaff edge scatter near outer borders
-  const edgeDist = u.min(float(1.0).sub(u));
-  const edgeWeeds = float(1.0).sub(smoothstep(float(0.0), float(0.18), edgeDist))
-    .mul(smoothstep(0.45, 0.80, nFine.mul(0.6).add(nMacro.mul(0.4)))).mul(0.36);
+  // 100% world-space dusty earth/gravel (removed UV `edgeWeeds` ribbon bands -> kills diagonal contour streaking on S09 slope!)
+  const edgeWeeds = smoothstep(0.58, 0.86, nMacro.mul(0.55).add(nFine.mul(0.45)))
+    .mul(smoothstep(0.52, 0.84, nBroad)).mul(0.35);
   col = mix(col, color(0x6a6c3e), edgeWeeds);
 
   // Micro-relief normal perturbation combining PBR dirt + gravel + straw/sherd/pebble grit!
@@ -777,10 +769,10 @@ function createBeatenEarthPlazaMaterial() {
  */
 function createWeatheredKerbMaterial() {
   const stonePbr = getPbrSet('old_stone_wall_02');
-  const cliffPbr = getPbrSet('marble_cliff_01');
+  const marblePbr = getPbrSet('marble_01');
   const mat = new THREE.MeshStandardNodeMaterial({
     color: 0xffffff,
-    roughness: 0.80,
+    roughness: 0.82,
     metalness: 0.0,
     polygonOffset: true,
     polygonOffsetFactor: -2,
@@ -792,30 +784,41 @@ function createWeatheredKerbMaterial() {
   const nW = normalWorldGeometry;
   const vAlong = uv().y; // 0.5 * meters along curb
 
-  const stone = sampleTriplanarPbr(stonePbr, wp, nW, 0.32, 1.15);
-  const cliff = sampleTriplanarPbr(cliffPbr, wp, nW, 0.22, 0.85);
-  const nMacro = mx_fractal_noise_float(wp.mul(0.14), 2, 2.0, 0.5).mul(0.5).add(0.5);
+  // Authentic coursed Attic limestone ashlar retaining wall & curb masonry (kills poured-concrete look in S09 & streaks in S12!)
+  const stone = sampleAntiTilePlanarPbr(stonePbr, wp, nW, 0.48, 1.12, { rotate: false, patchScale: 0.94 });
+  const marb = sampleAntiTilePlanarPbr(marblePbr, wp, nW, 0.36, 0.86, { rotate: false, patchScale: 0.94 });
+  const nMacro = mx_fractal_noise_float(wp.mul(0.11), 2, 2.0, 0.5).mul(0.5).add(0.5);
+  const nChisel = mx_noise_float(wp.mul(4.2)).mul(0.5).add(0.5);
 
-  // Crisp dressed pale Attic limestone kerb-block mortar joints every ~1.25m along curb length
-  const blockFrac = fract(vAlong.mul(1.6));
-  const blockJoint = smoothstep(0.0, 0.055, blockFrac).mul(smoothstep(0.0, 0.055, float(1.0).sub(blockFrac)));
-  const blockTone = float(0.90).add(mx_noise_float(vec3(floor(vAlong.mul(1.6)).mul(2.3), float(1.1), float(3.7))).mul(0.5).add(0.5).mul(0.18));
+  // Crisp staggered isodomic ashlar blocks (0.52m height x 1.15m length) with recessed mortar shadows & per-block quarry tone!
+  const courseY = fract(wp.y.div(0.52));
+  const rowI = floor(wp.y.div(0.52));
+  const stagger = fract(rowI.mul(0.5)).mul(0.5);
+  const blockFrac = fract(vAlong.mul(1.74).add(stagger));
+  const blockJoint = smoothstep(0.0, 0.044, blockFrac).mul(smoothstep(0.0, 0.044, float(1.0).sub(blockFrac)));
+  const courseJoint = smoothstep(0.0, 0.052, courseY).mul(smoothstep(0.0, 0.052, float(1.0).sub(courseY)));
+  const isVertKerb = float(1.0).sub(smoothstep(0.45, 0.78, abs(nW.y)));
+  const masonryJoint = mix(blockJoint, blockJoint.min(courseJoint), isVertKerb);
+  const blockIdxX = floor(vAlong.mul(1.74).add(stagger));
+  const blockRand = mx_noise_float(vec3(blockIdxX.mul(2.3), rowI.mul(3.7), float(3.7))).mul(0.5).add(0.5);
+  const blockTone = mix(vec3(0.87, 0.85, 0.81), vec3(1.12, 1.09, 1.02), blockRand);
 
-  // Normalize dark raw PBR maps into sunlit pale Attic limestone (#c8bca4) — NEVER dark muddy brown!
-  const rawMix = mix(stone.diff, cliff.diff, float(0.42).add(nMacro.mul(0.28)));
-  const rawLuma = rawMix.r.mul(0.30).add(rawMix.g.mul(0.58)).add(rawMix.b.mul(0.12));
-  const stoneNorm = clamp(mix(rawMix, vec3(rawLuma), float(0.45)).div(vec3(0.24, 0.21, 0.17)), 0.55, 1.38);
-  let col = color(0xc6baa2)
-    .mul(stoneNorm)
+  const marbNorm = clamp(marb.diff.div(vec3(0.475, 0.341, 0.212)), 0.74, 1.22);
+  const stoneLuma = stone.diff.r.mul(0.30).add(stone.diff.g.mul(0.58)).add(stone.diff.b.mul(0.12));
+  const stoneNorm = clamp(vec3(stoneLuma).div(vec3(0.21)), 0.72, 1.24);
+  const combinedNorm = mix(marbNorm, stoneNorm, float(0.46).add(nMacro.mul(0.18)));
+  let col = color(0xc9bda5)
+    .mul(combinedNorm)
     .mul(blockTone)
-    .mul(float(0.78).add(blockJoint.mul(0.22)));
-  const ao = pow(clamp(mix(stone.ao, cliff.ao, 0.38), 0.18, 1.0), float(1.12));
-  col = col.mul(float(0.76).add(ao.mul(0.26)));
+    .mul(float(0.94).add(nChisel.mul(0.12)))
+    .mul(float(0.68).add(masonryJoint.mul(0.32)));
+  const ao = pow(clamp(mix(marb.ao, stone.ao, 0.45), 0.34, 1.0), float(1.10));
+  col = col.mul(float(0.80).add(ao.mul(0.22)));
 
-  const nPertW = perturbWorldNormal(nW, mix(stone.normalDelta, cliff.normalDelta, 0.38), 0.96);
+  const nPertW = perturbWorldNormal(nW, mix(marb.normalDelta, stone.normalDelta, 0.48), 1.05);
   mat.colorNode = col;
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
-  mat.roughnessNode = clamp(mix(stone.rough, cliff.rough, 0.38).add(0.08), 0.68, 0.96);
+  mat.roughnessNode = clamp(mix(marb.rough, stone.rough, 0.35).add(0.10), 0.72, 0.96);
   return mat;
 }
 
@@ -838,45 +841,52 @@ function createMossyBankMaterial() {
   const uCross = uv().x; // 0..1 across curb cross-section (edges = lower damp waterline, 0.34..0.66 = top)
   const vAlong = uv().y;
 
-  const mossy = sampleTriplanarPbr(mossyPbr, wp, nW, 0.36, 1.30);
-  const stone = sampleTriplanarPbr(stonePbr, wp, nW, 0.30, 1.15);
+  // Crisp meter-scale dressed limestone masonry on stream banks & Agora Great Drain walls (kills blurry low-res wall in S12!)
+  const mossy = sampleAntiTilePlanarPbr(mossyPbr, wp, nW, 0.58, 1.24, { rotate: false, patchScale: 0.94 });
+  const stone = sampleAntiTilePlanarPbr(stonePbr, wp, nW, 0.54, 1.22, { rotate: false, patchScale: 0.94 });
   const vPatch = voronoiPatchNoise(vec2(wp.x, wp.z).mul(0.24), 0.88);
   const nMacro = mx_fractal_noise_float(wp.mul(0.18), 2, 2.0, 0.5).mul(0.5).add(0.5);
 
-  // Bold realistic capillary wet darkened waterline meniscus along BOTH left & right vertical stone walls up to the shoulder bevel (W01, W02, W09!)
-  // Top bevelled coping cap (`uCross in 0.34..0.66`) stays crisp sunlit dry dressed Attic limestone!
-  const edgeDamp = float(1.0).sub(smoothstep(0.22, 0.33, uCross.min(float(1.0).sub(uCross))));
-  const mossMask = clamp(smoothstep(0.28, 0.74, vPatch.cellId).mul(0.55).add(edgeDamp.mul(0.55)), 0.0, 0.92);
+  // Restrict glossy wet waterline strictly to the LOWER waterline strip (`uCross < 0.14`) so Eridanos/Ilissos waterlines stay
+  // glistening wet (W01/W02/W09) while the ENTIRE exposed upper Great Drain retaining wall in S12 (`0-100%`) renders crisp,
+  // matte coursed Attic limestone masonry with ZERO sunlit mirror glare washout and ZERO discontinuity at Bouleuterion shadow `X=72.3%`!
+  const edgeDamp = float(1.0).sub(smoothstep(0.08, 0.15, uCross.min(float(1.0).sub(uCross))));
+  const mossMask = clamp(smoothstep(0.38, 0.82, vPatch.cellId).mul(0.28).add(edgeDamp.mul(0.62)), 0.0, 0.82);
 
-  // Dressed embankment block joints every ~1.25m
-  const blockFrac = fract(vAlong.mul(1.6));
-  const blockJoint = smoothstep(0.0, 0.065, blockFrac).mul(smoothstep(0.0, 0.065, float(1.0).sub(blockFrac)));
+  // Crisp dressed embankment ashlar block joints (0.42m courses x 0.92m staggered blocks — consistent across 0-100% of S12!)
+  const cRow = floor(wp.y.div(0.42));
+  const cFrac = fract(wp.y.div(0.42));
+  const cJoint = smoothstep(0.0, 0.075, cFrac).mul(smoothstep(0.0, 0.075, float(1.0).sub(cFrac)));
+  const blockFrac = fract(vAlong.mul(1.85).add(fract(cRow.mul(0.5)).mul(0.5)));
+  const vBlockJoint = smoothstep(0.0, 0.065, blockFrac).mul(smoothstep(0.0, 0.065, float(1.0).sub(blockFrac)));
+  const blockJoint = cJoint.min(vBlockJoint);
+  const blockTone = smoothstep(float(-0.34), float(0.34), mx_noise_float(vec3(floor(vAlong.mul(1.85)).mul(2.1), cRow.mul(3.7), float(1.9))));
 
-  // Warm sunlit weathered Attic limestone embankment blocks with restrained natural riparian moss along waterline!
+  // Warm sunlit weathered Attic limestone embankment blocks with crisp mortar joints & restrained riparian waterline moss!
   const rawStone = stone.diff;
   const rawLuma = rawStone.r.mul(0.30).add(rawStone.g.mul(0.59)).add(rawStone.b.mul(0.11));
-  const stoneNorm = clamp(mix(vec3(rawLuma), rawStone, float(0.45)).div(vec3(0.24, 0.21, 0.17)), 0.58, 1.32);
-  const dryCol = color(0xc6b99f).mul(stoneNorm);
-  const wetMossCol = mix(color(0x9a967a).mul(stoneNorm), mossy.diff.mul(vec3(1.05, 1.12, 0.84)), float(0.55));
-  let col = mix(dryCol, wetMossCol, mossMask.mul(0.68))
-    .mul(float(0.76).add(blockJoint.mul(0.24)))
+  const stoneNorm = clamp(mix(vec3(rawLuma), rawStone, float(0.48)).div(vec3(0.24, 0.21, 0.17)), 0.62, 1.30);
+  const dryCol = color(0xcabca2).mul(stoneNorm).mul(mix(vec3(0.88, 0.86, 0.82), vec3(1.12, 1.09, 1.02), blockTone));
+  const wetMossCol = mix(color(0x9a967a).mul(stoneNorm), mossy.diff.mul(vec3(1.02, 1.08, 0.82)), float(0.48));
+  let col = mix(dryCol, wetMossCol, mossMask.mul(0.58))
+    .mul(float(0.68).add(blockJoint.mul(0.32)))
     .mul(float(0.90).add(nMacro.mul(0.18)));
   // Restrained olive-moss tucked only along damp lower waterline crevices
-  const lushBankMoss = edgeDamp.mul(smoothstep(0.42, 0.80, vPatch.cellHash2)).mul(0.62);
+  const lushBankMoss = edgeDamp.mul(smoothstep(0.42, 0.80, vPatch.cellHash2)).mul(0.60);
   col = mix(col, mix(color(0x3f5228), color(0x586b34), nMacro), lushBankMoss.mul(0.48));
-  // Rich glossy wet capillary waterline soak along lower water-facing masonry (keeps stone texture visible in W02 shadows!)
-  col = mix(col, col.mul(vec3(0.35, 0.37, 0.33)), edgeDamp.mul(0.86));
+  // Rich glossy wet capillary waterline soak strictly along lower water-facing masonry (uCross < 0.14!)
+  col = mix(col, col.mul(vec3(0.40, 0.42, 0.38)), edgeDamp.mul(0.84));
 
-  const ao = pow(clamp(mix(stone.ao, mossy.ao, mossMask.mul(0.5)), 0.16, 1.0), float(1.18));
+  const ao = pow(clamp(mix(stone.ao, mossy.ao, mossMask.mul(0.45)), 0.26, 1.0), float(1.12));
   col = col.mul(float(0.78).add(ao.mul(0.26)));
 
-  const nPertW = perturbWorldNormal(nW, mix(stone.normalDelta, mossy.normalDelta, mossMask), 1.24);
+  const nPertW = perturbWorldNormal(nW, mix(stone.normalDelta, mossy.normalDelta, mossMask.mul(0.55)), 1.18);
   mat.colorNode = col;
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
-  // Wet lower limestone right along the waterline gleams crisply (roughness ~0.08) while top coping stays dry stone!
+  // Dry upper limestone masonry stays strictly matte (0.80..0.94 -> ZERO sunlit mirror washout in S12!), wet lower strip gleams (0.10)!
   mat.roughnessNode = clamp(
-    mix(stone.rough, mossy.rough, mossMask).sub(edgeDamp.mul(0.78)).add(0.04),
-    0.08,
+    mix(float(0.84), stone.rough, float(0.45)).sub(edgeDamp.mul(0.74)),
+    0.10,
     0.94,
   );
   return mat;
@@ -956,41 +966,48 @@ function createRoadVergeMaterial() {
 
   const wp = positionWorld;
   const nW = normalWorldGeometry;
+  const viewDirV = normalize(cameraPosition.sub(wp));
   const u = uv().x; // 0 = inner cobble overlap, ~0.26 = road edge seam, 1 = outer feathered terrain edge
-  const vPatch = voronoiPatchNoise(vec2(wp.x, wp.z).mul(0.85), 0.90);
-  const nFine = mx_noise_float(vec3(wp.x.mul(2.8), float(0.4), wp.z.mul(2.8))).mul(0.5).add(0.5);
-  const nMacro = mx_fractal_noise_float(wp.mul(0.24), 2, 2.0, 0.5).mul(0.5).add(0.5);
+  const vPatch = voronoiPatchNoise(vec2(wp.x, wp.z).mul(0.55), 0.90);
+  const nFine = smoothstep(float(-0.36), float(0.36), mx_noise_float(vec3(wp.x.mul(1.85), float(0.4), wp.z.mul(1.85))));
+  const nMacro = smoothstep(float(-0.36), float(0.36), mx_noise_float(vec3(wp.x.mul(0.28), float(2.1), wp.z.mul(0.28))));
+  const nDust = smoothstep(float(-0.36), float(0.36), mx_noise_float(vec3(wp.x.mul(0.75), float(5.3), wp.z.mul(0.75))));
 
-  const dirt = sampleStochasticPbr(dirtPbr, vec2(wp.x, wp.z).mul(0.42), {
+  // Isotropic world-space stochastic earth & pebble shoulder with grazing-angle normal attenuation (kills P1-2 parallel horizontal streaking in S07/S05!)
+  const dirt = sampleAntiTilePlanarPbr(dirtPbr, wp, nW, 0.44, 0.92, {
     rotate: true,
-    normalStrength: 1.15,
-    sharpness: 5.0,
-    patchScale: 0.30,
+    sharpness: 5.5,
+    patchScale: 0.98,
   });
 
-  // Sun-baked pale Attic limestone dust, loose pebble gravel, and dry olive-ochre herbs
-  const dustyLimestone = color(0xb3a082);
-  const warmEarth = color(0x8a7558);
-  const dryHerb = color(0x636741);
-  let col = mix(warmEarth, dustyLimestone, smoothstep(0.25, 0.78, nFine.mul(0.55).add(vPatch.cellId.mul(0.45))));
-  col = mix(col, dirt.diff.mul(vec3(1.18, 1.08, 0.92)), float(0.68));
-  // Subtle dry Mediterranean herb/moss flecks tucked into outer gravel
-  const herbMask = smoothstep(0.38, 0.85, u).mul(smoothstep(0.44, 0.80, vPatch.cellHash2.mul(0.55).add(nMacro.mul(0.45))));
+  // Sun-baked coarse Attic limestone gravel, scattered stone chips, wheel/foot rut variation & dry verge herbs (kills smooth ghost-faded verges in S07/S05!)
+  const dustyLimestone = color(0xb7a485);
+  const warmEarth = color(0x786348);
+  const dryHerb = color(0x59623b);
+  const pebbleScatter = smoothstep(float(0.50), float(0.82), nFine.mul(0.52).add(vPatch.cellId.mul(0.48)));
+  const stoneChip = smoothstep(float(0.64), float(0.88), nFine.mul(0.45).add(vPatch.cellHash2.mul(0.55)));
+  const gritPebble = smoothstep(float(0.38), float(0.80), nFine.mul(0.52).add(dirt.ao.mul(0.48)));
+  const footRut = float(1.0).sub(smoothstep(float(0.04), float(0.20), abs(u.sub(float(0.52).add(nMacro.sub(0.5).mul(0.24))))));
+  let col = mix(warmEarth, dustyLimestone, smoothstep(0.16, 0.84, nMacro.mul(0.50).add(vPatch.cellId.mul(0.50))));
+  col = mix(col, dirt.diff.mul(vec3(1.24, 1.13, 0.96)), float(0.82));
+  col = mix(col, col.mul(vec3(1.22, 1.18, 1.10)), gritPebble.mul(0.36));
+  col = mix(col, color(0xa69880), stoneChip.mul(0.38));
+  col = mix(col, color(0x968870), pebbleScatter.mul(0.24));
+  col = mix(col, col.mul(vec3(0.78, 0.74, 0.67)), footRut.mul(0.30));
+  // Subtle wall-base dust drift & dry Mediterranean herb flecks near outer margin
+  const herbMask = smoothstep(0.36, 0.86, u).mul(smoothstep(0.42, 0.80, vPatch.cellHash2.mul(0.55).add(nDust.mul(0.45))));
   col = mix(col, dryHerb, herbMask.mul(0.46));
-  col = col.mul(float(0.76).add(dirt.ao.mul(0.32))).mul(float(0.88).add(nMacro.mul(0.22)));
+  col = col.mul(float(0.64).add(dirt.ao.mul(0.44))).mul(float(0.78).add(nMacro.mul(0.28)).add(nDust.mul(0.12)));
 
-  // Seamless bell-shaped opacity profile:
-  //   - Feathers softly OVER the outer 55cm of cobblestones (u = 0.0 -> 0.24) with organic dust drifts
-  //   - Peaks robustly right across the cobble-to-terrain seam (u = 0.22 -> 0.48)
-  //   - Breaks up organically with rocky-earth noise out onto the grass/earth (u = 0.45 -> 1.0)
-  const edgeWobble = nFine.sub(0.5).mul(0.18).add(nMacro.sub(0.5).mul(0.22));
-  const innerFade = smoothstep(float(0.0), float(0.22).add(edgeWobble.mul(0.4)), u);
-  const outerFade = float(1.0).sub(smoothstep(float(0.34).add(edgeWobble), float(0.96), u));
-  const seamBoost = float(1.0).sub(smoothstep(0.0, 0.26, abs(u.sub(0.28))));
-  const organicBreak = float(0.62).add(smoothstep(0.22, 0.78, vPatch.cellId.mul(0.5).add(nFine.mul(0.5))).mul(0.38));
-  const alpha = clamp(innerFade.mul(outerFade).mul(mix(organicBreak, float(1.0), seamBoost.mul(0.72))).mul(0.92), 0.0, 0.90);
+  // Crisp rocky-grit height-modulated cobble edge breakup (kills blurry alpha ghost-fade in S07!)
+  const gritEdge = dirt.ao.sub(0.5).mul(0.24).add(nFine.sub(0.5).mul(0.26)).add(nMacro.sub(0.5).mul(0.22));
+  const innerFade = smoothstep(float(0.06), float(0.20), u.add(gritEdge));
+  const outerFade = float(1.0).sub(smoothstep(float(0.34).add(gritEdge), float(0.92), u));
+  const organicBreak = float(0.66).add(smoothstep(0.20, 0.78, vPatch.cellId.mul(0.45).add(nDust.mul(0.55))).mul(0.34));
+  const alpha = clamp(innerFade.mul(outerFade).mul(organicBreak).mul(0.94), 0.0, 0.94);
 
-  const nPertW = perturbWorldNormal(nW, dirt.normalDelta, 1.05);
+  const viewGrazingV = smoothstep(float(0.08), float(0.34), abs(dot(nW, viewDirV)));
+  const nPertW = perturbWorldNormal(nW, dirt.normalDelta.mul(viewGrazingV), 1.12);
   mat.colorNode = col;
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
   mat.roughnessNode = clamp(dirt.rough.mul(0.25).add(0.74), 0.78, 0.96);
@@ -1505,38 +1522,46 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
     meadowMat.name = 'kerameikos-mediterranean-meadow-patchwork';
     const wpM = positionWorld;
     const nW_M = normalWorldGeometry;
-    const n1 = mx_noise_float(vec3(wpM.x.mul(0.022), float(0.8), wpM.z.mul(0.022))).mul(0.5).add(0.5);
-    const n2 = mx_noise_float(vec3(wpM.x.mul(0.068), float(2.1), wpM.z.mul(0.068))).mul(0.5).add(0.5);
-    const n3 = mx_noise_float(vec3(wpM.x.mul(0.22), float(3.9), wpM.z.mul(0.22))).mul(0.5).add(0.5);
-    const dirtS = sampleStochasticPbr(dirtPbr, vec2(wpM.x, wpM.z).mul(0.22), {
-      rotate: true, normalStrength: 1.12, sharpness: 5.0, patchScale: 0.28,
+    // Crisp aerial-readable multi-scale Mediterranean cemetery ground (domain-warped 1.5-6m stony scree & dry scrub -> KILLS P1-3 fuzzy 36m airbrushed ochre/brown splats in S08!)
+    const warpX = mx_noise_float(vec3(wpM.x.mul(0.065), float(1.2), wpM.z.mul(0.065))).mul(5.5);
+    const warpZ = mx_noise_float(vec3(wpM.x.mul(0.065).add(11.3), float(3.4), wpM.z.mul(0.065).sub(7.1))).mul(5.5);
+    const wpW = vec3(wpM.x.add(warpX), wpM.y, wpM.z.add(warpZ));
+    const n1 = smoothstep(float(-0.34), float(0.34), mx_noise_float(vec3(wpW.x.mul(0.085), float(0.8), wpW.z.mul(0.085))));
+    const n2 = smoothstep(float(-0.34), float(0.34), mx_noise_float(vec3(wpW.x.mul(0.22), float(2.1), wpW.z.mul(0.22))));
+    const n3 = smoothstep(float(-0.34), float(0.34), mx_noise_float(vec3(wpM.x.mul(0.52), float(3.9), wpM.z.mul(0.52))));
+    const n4 = smoothstep(float(-0.34), float(0.34), mx_noise_float(vec3(wpM.x.mul(1.25), float(7.3), wpM.z.mul(1.25))));
+    // Aerial-crisp stochastic gravel & limestone scree scales (0.28/0.34/m survive 150-240m V9 distance cleanly!)
+    const dirtS = sampleStochasticPbr(dirtPbr, vec2(wpM.x, wpM.z).mul(0.32), {
+      rotate: true, normalStrength: 1.48, sharpness: 5.5, patchScale: 0.96,
     });
-    const pebbleS = sampleStochasticPbr(rockPbr, vec2(wpM.x, wpM.z).mul(0.32), {
-      rotate: true, normalStrength: 1.00, sharpness: 5.0, patchScale: 0.25,
+    const pebbleS = sampleStochasticPbr(rockPbr, vec2(wpM.x, wpM.z).mul(0.26), {
+      rotate: true, normalStrength: 1.42, sharpness: 5.5, patchScale: 0.96,
     });
-    // Bold AC Odyssey Mediterranean ground contrast: deep olive-cypress maquis turf, sunlit dry golden straw & dark stony earth!
-    const grassPatch = smoothstep(0.22, 0.68, n1.mul(0.56).add(n2.mul(0.44)));
-    const lushPatch = smoothstep(0.32, 0.72, n2.mul(0.60).add(n3.mul(0.40)));
-    const oliveGrassCol = mix(color(0x36461f), color(0x636b36), n3);
-    const goldenStrawCol = mix(color(0x887948), color(0xa2925e), n2);
-    const earthCol = mix(dirtS.diff.mul(vec3(0.78, 0.72, 0.60)), pebbleS.diff.mul(vec3(0.84, 0.80, 0.72)), float(0.42))
-      .mul(float(0.72).add(dirtS.ao.mul(0.30)));
-    let mCol = mix(earthCol, goldenStrawCol.mul(float(0.74).add(dirtS.ao.mul(0.32))), grassPatch.mul(0.88));
-    mCol = mix(mCol, oliveGrassCol.mul(float(0.70).add(dirtS.ao.mul(0.34))), lushPatch.mul(grassPatch).mul(0.94));
-    // Strong dark-umber damp/trodden dirt streaks & limestone scree flecks breaking up any uniform patch
-    const wearStreak = smoothstep(0.58, 0.82, n3.mul(0.55).add(n1.mul(0.45))).mul(0.52);
-    mCol = mix(mCol, color(0x4e3f2d), wearStreak);
+    // Harmonized dry-Attica stony cemetery earth, crisp fine grass tufts & limestone gravel (ZERO oversized rust-brown or bleached ovals!)
+    const grassPatch = smoothstep(0.30, 0.72, n1.mul(0.34).add(n2.mul(0.38)).add(n3.mul(0.28)));
+    const lushPatch = smoothstep(0.42, 0.76, n2.mul(0.38).add(n3.mul(0.36)).add(n4.mul(0.26)));
+    const screePatch = smoothstep(0.44, 0.78, n2.mul(0.32).add(n3.mul(0.38)).add(n4.mul(0.30)));
+    const oliveGrassCol = mix(color(0x46522a), color(0x646b3c), n4).mul(mix(float(0.76), float(1.14), dirtS.ao));
+    const goldenStrawCol = mix(color(0x887c54), color(0x9e9066), n3).mul(mix(float(0.74), float(1.16), dirtS.ao));
+    const screeCol = pebbleS.diff.mul(vec3(1.06, 1.01, 0.92)).mul(mix(float(0.70), float(1.18), pebbleS.ao));
+    const earthCol = mix(dirtS.diff.mul(vec3(0.98, 0.90, 0.76)), screeCol, float(0.48))
+      .mul(float(0.72).add(dirtS.ao.mul(0.34)));
+    let mCol = mix(earthCol, goldenStrawCol, grassPatch.mul(0.66));
+    mCol = mix(mCol, oliveGrassCol, lushPatch.mul(grassPatch).mul(0.70));
+    mCol = mix(mCol, screeCol, screePatch.mul(0.58));
+    // Crisp sub-metre dry grit & pebble micro-contrast surviving aerial view
+    mCol = mCol.mul(float(0.88).add(n4.mul(0.24)));
     meadowMat.colorNode = mCol;
-    meadowMat.normalNode = transformNormalByViewMatrix(perturbWorldNormal(nW_M, dirtS.normalDelta, 1.22), cameraViewMatrix);
+    meadowMat.normalNode = transformNormalByViewMatrix(perturbWorldNormal(nW_M, mix(dirtS.normalDelta, pebbleS.normalDelta, screePatch.mul(0.65)), 1.42), cameraViewMatrix);
     meadowMat.roughnessNode = clamp(dirtS.rough.mul(0.20).add(0.78), 0.86, 0.97);
-    meadowMat.aoNode = clamp(float(0.72).add(dirtS.ao.mul(0.28)), 0.54, 1.0);
+    meadowMat.aoNode = clamp(float(0.68).add(dirtS.ao.mul(0.32)), 0.50, 1.0);
 
     const kerMeadow = new THREE.Mesh(buildDrapedGroundPatch(-835, -555, -922, -748, 28, 18, 0.088, 0.24), meadowMat);
     kerMeadow.name = 'kerameikos-outer-meadow-patch';
     kerMeadow.castShadow = false; kerMeadow.userData.castShadow = false; kerMeadow.receiveShadow = true;
     g.add(kerMeadow);
 
-    // 2) Rich dark tilled loam vineyard soil with softly feathered organic edges (ZERO sharp straight rectangle cutoff!)
+    // 2) Rich dark tilled loam vineyard soil with softly feathered organic edges (ZERO blurry sine stripes in S08!)
     const loamMat = new THREE.MeshStandardNodeMaterial({
       roughness: 0.95,
       metalness: 0.0,
@@ -1549,15 +1574,14 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
     loamMat.name = 'kerameikos-tilled-vineyard-loam';
     const wpL = positionWorld;
     const uvL = uv();
-    const furrowCoord = wpL.x.mul(0.35).add(wpL.z.mul(0.93));
-    const furrowWave = sin(furrowCoord.mul(2.62)).mul(0.5).add(0.5);
-    const loamN = mx_noise_float(vec3(wpL.x.mul(0.14), float(1.3), wpL.z.mul(0.14))).mul(0.5).add(0.5);
-    const loamPbr = sampleStochasticPbr(dirtPbr, vec2(wpL.x, wpL.z).mul(0.30), {
-      rotate: true, normalStrength: 1.20, sharpness: 5.0, patchScale: 0.26,
+    const loamN = smoothstep(float(-0.34), float(0.34), mx_noise_float(vec3(wpL.x.mul(0.18), float(1.3), wpL.z.mul(0.18))));
+    const loamClod = smoothstep(float(-0.34), float(0.34), mx_noise_float(vec3(wpL.x.mul(0.85), float(4.1), wpL.z.mul(0.85))));
+    const loamPbr = sampleStochasticPbr(dirtPbr, vec2(wpL.x, wpL.z).mul(0.58), {
+      rotate: true, normalStrength: 1.38, sharpness: 5.5, patchScale: 0.98,
     });
-    const darkLoam = mix(color(0x52412f), color(0x766147), furrowWave.mul(0.60).add(loamN.mul(0.40)));
-    loamMat.colorNode = mix(darkLoam, loamPbr.diff.mul(vec3(0.80, 0.72, 0.60)), float(0.45))
-      .mul(float(0.76).add(loamPbr.ao.mul(0.28)));
+    const darkLoam = mix(color(0x52402e), color(0x7c654a), loamN.mul(0.58).add(loamClod.mul(0.42)));
+    loamMat.colorNode = mix(darkLoam, loamPbr.diff.mul(vec3(0.88, 0.78, 0.64)), float(0.58))
+      .mul(float(0.70).add(loamPbr.ao.mul(0.36)));
     const edgeU = uvL.x.min(float(1.0).sub(uvL.x));
     const edgeV = uvL.y.min(float(1.0).sub(uvL.y));
     const edgeFeath = smoothstep(float(0.02), float(0.18), edgeU.min(edgeV).add(loamN.sub(0.5).mul(0.09)));
@@ -3088,8 +3112,10 @@ function buildSouthSlopePeripatosTerrace(ceremonialMat, kerbMat) {
     { name: 'road-peripatos-west-terrace', pts: westTerraceWalkPts, width: 3.8, yOff: 0.082, stepM: 3.8 },
     { name: 'road-asclepieion-terrace-apron', pts: asclepieionApronPts, width: 7.2, yOff: 0.085, stepM: 3.8 },
   ];
+  // Authentic Peripatos compacted Attic gravel & beaten-earth sacred footpath (kills cracked-clay/cobble pattern on tilted S09 slope!)
+  const peripatosPathMat = createBeatenEarthPlazaMaterial();
   for (const w of walkways) {
-    const mesh = new THREE.Mesh(buildDrapedRibbonGeometry(w.pts, w.width, w.yOff, w.stepM, true), ceremonialMat);
+    const mesh = new THREE.Mesh(buildDrapedRibbonGeometry(w.pts, w.width, w.yOff, w.stepM, true), peripatosPathMat);
     mesh.name = w.name;
     mesh.castShadow = false;
     mesh.userData.castShadow = false;
@@ -3455,18 +3481,38 @@ function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
     { pts: [[-350, -430], [-358, -448], [-364, -464]], width: 2.1 },
     // Shot 11 (`crop_08`) walkway west of foreground poultry & donkey cart
     { pts: [[-300, -396], [-292, -378], [-285, -360]], width: 2.2 },
-    // G08 Agora Western Civic Plaza smooth draped approach leading straight to Tholos Great Drain bridge!
-    { pts: [[-376, -390], [-389, -387], [-401, -384]], width: 3.3 },
+    // G08 Agora Western Civic Plaza smooth draped approach leading cleanly flush to Tholos Great Drain bridge!
+    { pts: [[-376, -390], [-389, -387], [-398.2, -384.8]], width: 3.3 },
   ];
 
-  // Warm dusty weathered Attic poros limestone (0 extra WGSL shader compiles!)
-  const warmPaverMat = marbleMaterial({ variant: 'poros', tint: 0xa69374, roughness: 0.93 });
+  // Crisp dressed flat Attic limestone slabs (replaces lumpy pillow-grid/checkerboard flagstone -> KILLS P0-1 in S12!)
+  const warmPaverMat = marbleMaterial({ variant: 'pentelic', tint: 0xd0c2a8, roughness: 0.88 });
   const stoneParts = [];
+  const kerbParts = [];
   const bridgeParts = [];
 
   for (const p of paths) {
-    // Seamless terrain-draped stone walkway ribbon (no dark border seams, no floating stepped boxes!)
-    stoneParts.push(buildDrapedRibbonGeometry(p.pts, p.width, 0.068, 3.2, true).toNonIndexed());
+    // Flush terrain-draped dressed limestone walkway ribbon + flanking dressed border kerbs (ZERO untextured bevel or razor seam!)
+    stoneParts.push(buildDrapedRibbonGeometry(p.pts, p.width, 0.044, 3.0, true).toNonIndexed());
+    if (kerbMat) {
+      for (const side of [-1, 1]) {
+        kerbParts.push(buildCurbWallRibbonGeometry(p.pts, {
+          lateralOffset: side * (p.width * 0.5 + 0.14),
+          curbWidth: 0.34,
+          heightAbove: 0.075,
+          buryDepth: 0.32,
+          stepM: 3.0,
+        }).toNonIndexed());
+      }
+    }
+  }
+  if (kerbParts.length && kerbMat) {
+    const kMesh = new THREE.Mesh(mergeGeometries(kerbParts, false), kerbMat);
+    kMesh.name = 'agora-walkway-border-kerbs';
+    kMesh.castShadow = false;
+    kMesh.userData.castShadow = false;
+    kMesh.receiveShadow = true;
+    g.add(kMesh);
   }
 
   // Dressed limestone Great Drain cover-slab footbridges in front of Agora Tholos & Bouleuterion (G08!)
@@ -3520,6 +3566,7 @@ export function buildAthensRoadsAndWaterworks() {
     lane: createRoadMaterial('lane'),
   };
 
+  const peripatosEarthMat = createBeatenEarthPlazaMaterial();
   for (const road of ANCIENT_ROADS) {
     const pts = road.id === 'street_of_tripods' ? [[218, 62], ...road.pts.slice(1)] : road.pts;
     const isLongWallHwy = road.id === 'piraeus_highway';
@@ -3527,7 +3574,9 @@ export function buildAthensRoadsAndWaterworks() {
     // Modest stratified road offsets (+0.074..0.088m, skirt -0.45m) so cobbles sit crisp without burying street props/animals (01!)
     const yOff = isLongWallHwy ? 0.38 : (road.style === 'ceremonial' ? 0.088 : road.style === 'arterial' ? 0.082 : 0.074);
     const geo = buildDrapedRibbonGeometry(pts, road.width, yOff, isHeroStreet ? 2.6 : (isLongWallHwy ? 6.0 : 4.2), true);
-    const mesh = new THREE.Mesh(geo, mats[road.style] || mats.arterial);
+    // Keep Peripatos hillside terrace strictly compacted Attic earth/gravel (NEVER overlapping cobblestones on S09 embankment!)
+    const roadMat = road.id === 'peripatos' ? peripatosEarthMat : (mats[road.style] || mats.arterial);
+    const mesh = new THREE.Mesh(geo, roadMat);
     mesh.name = `road-${road.id}`;
     mesh.castShadow = false;
     mesh.userData.castShadow = false;

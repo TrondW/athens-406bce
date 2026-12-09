@@ -4,14 +4,14 @@
 // Pnyx Phase I, Unfinished Peisistratid Olympieion) placed at verified OSM/ASCSA/YSMA ENU coordinates.
 import * as THREE from 'three/webgpu';
 import {
-  color as tslColor, vec2, vec3, float, uv, positionLocal, positionWorld, time, texture,
-  mix, smoothstep, clamp, sin, cos, mx_noise_float,
+  color as tslColor, vec2, vec3, float, uv, positionLocal, positionWorld, normalWorldGeometry, cameraViewMatrix, transformNormalByViewMatrix, time, texture,
+  mix, smoothstep, clamp, abs, select, floor, fract, sin, cos, mx_noise_float,
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { peripteralTemple, prostyleTemple, columnAxes } from '../arch/temple.js';
 import { columnGeometry, columnInfo } from '../arch/orders.js';
 import { marbleMaterial } from '../materials/marble.js';
-import { getPbrSet } from '../materials/pbr_textures.js';
+import { getPbrSet, sampleAntiTilePlanarPbr, perturbWorldNormal } from '../materials/pbr_textures.js';
 import { bronzeMaterial, goldMaterial, patinaBronzeMaterial } from '../materials/metal.js';
 import { drawBanner } from '../props/bannerArt.js';
 import { heightAt, slopeAt, isWater } from './athens_heightfield.js';
@@ -29,6 +29,44 @@ import {
   buildParabolicWaterJetGeometry,
   buildSplashCrownGeometry,
 } from '../core/webgpu_water.js';
+
+/** Shared distance-readable coursed Attic ashlar limestone material (0.84m monumental blocks for Acropolis walls S09 & Aqueducts S08!). */
+let _monumentalCoursedAshlarMat = null;
+function getMonumentalCoursedAshlarMaterial() {
+  if (_monumentalCoursedAshlarMat) return _monumentalCoursedAshlarMat;
+  const stonePbr = getPbrSet('old_stone_wall_02');
+  const marbPbr = getPbrSet('marble_01');
+  const mat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0.0 });
+  mat.name = 'monumental-coursed-ashlar-pbr';
+  const wp = positionWorld;
+  const nW = normalWorldGeometry;
+  const st = sampleAntiTilePlanarPbr(stonePbr, wp, nW, 0.24, 1.05, { rotate: false, patchScale: 0.94 });
+  const mb = sampleAntiTilePlanarPbr(marbPbr, wp, nW, 0.22, 0.65, { rotate: false, patchScale: 0.92 });
+  const nMac = smoothstep(float(-0.34), float(0.34), mx_noise_float(wp.mul(0.065)));
+  const sAx = abs(nW.x), sAz = abs(nW.z);
+  const uRun = select(sAx.greaterThan(sAz), wp.z, wp.x);
+  const rowIdx = floor(wp.y.div(1.15));
+  const rowFrac = fract(wp.y.div(1.15));
+  const colF = uRun.div(2.25).add(fract(rowIdx.mul(0.5)));
+  const colIdx = floor(colF);
+  const colFrac = fract(colF);
+  const hJoint = smoothstep(0.0, 0.115, rowFrac).mul(smoothstep(0.0, 0.115, float(1.0).sub(rowFrac)));
+  const vJoint = smoothstep(0.0, 0.075, colFrac).mul(smoothstep(0.0, 0.075, float(1.0).sub(colFrac)));
+  const blkMask = hJoint.mul(vJoint);
+  const blkHash = smoothstep(float(-0.35), float(0.35), mx_noise_float(vec3(colIdx.mul(2.3), rowIdx.mul(3.9), float(1.7))));
+  const blkTint = mix(vec3(0.78, 0.74, 0.68), vec3(1.20, 1.15, 1.06), blkHash);
+  const rawDiff = mix(st.diff, mb.diff, float(0.36));
+  const luma = rawDiff.r.mul(0.30).add(rawDiff.g.mul(0.59)).add(rawDiff.b.mul(0.11));
+  const normSt = clamp(mix(vec3(luma), rawDiff, float(0.50)).div(vec3(0.28, 0.25, 0.21)), 0.70, 1.26);
+  let col = tslColor(0xcabca4).mul(normSt).mul(blkTint).mul(float(0.86).add(nMac.mul(0.26)));
+  col = mix(col.mul(vec3(0.50, 0.46, 0.40)), col, float(0.24).add(blkMask.mul(0.76)));
+  col = col.mul(float(0.80).add(st.ao.mul(0.24)));
+  mat.colorNode = col;
+  mat.normalNode = transformNormalByViewMatrix(perturbWorldNormal(nW, mix(st.normalDelta, mb.normalDelta, float(0.35)), 1.15), cameraViewMatrix);
+  mat.roughnessNode = clamp(st.rough.mul(0.65).add(0.26), 0.72, 0.96);
+  _monumentalCoursedAshlarMat = mat;
+  return mat;
+}
 
 /** Monumental terracotta roof material — rich sun-baked Mediterranean terracotta (contrasts crisply with Pentelic marble!). */
 function monumentTiledRoofMaterial(tintHex = null) {
@@ -3156,21 +3194,21 @@ function buildErechtheion() {
     const erStreaks = mergeToMesh(streakGeos, streakMat, { castShadow: false, receiveShadow: true, name: 'erechtheion:south-rain-streaks' });
     if (erStreaks) g.add(erStreaks);
 
-    // Individual fitted weathered Pentelic paving slabs on the South Erechtheion terrace apron (replaces flat grey slab in 09!)
+    // Flush coplanar Pentelic paving slabs on South Erechtheion apron (`sW=1.15`, uniform `y=-0.78` -> ZERO corner lip glint dots in S01 shadow!)
     const floorGeos = [];
-    const floorMat = marbleMaterial({ variant: 'poros', tint: 0xcab99d, roughness: 0.85, vertexColors: true });
+    const floorMat = marbleMaterial({ variant: 'pentelic', tint: 0xe0d3bc, roughness: 0.88, coursing: 0.0, vertexColors: true });
     for (let ix = 0; ix < 4; ix++) {
       let zf = -L * 0.5 - 0.4;
       while (zf < L * 0.5 + 0.6) {
         const sL = 1.15 + erRnd() * 0.85;
-        const sW = 1.12;
+        const sW = 1.15;
         const xf = -W * 0.5 - 1.35 - ix * 1.15;
-        const [fr, fg, fb] = jitterColorRgb(erRnd, 0.08, 2);
+        const [fr, fg, fb] = jitterColorRgb(erRnd, 0.05, 2);
         floorGeos.push(tintGeo(
-          makeBoxGeo(sW - 0.020, 0.14, sL - 0.020, xf, -0.78 + (erRnd() - 0.5) * 0.014, zf + sL * 0.5),
+          makeBoxGeo(sW, 0.14, sL, xf, -0.78, zf + sL * 0.5),
           fr, fg, fb
         ));
-        zf += sL + 0.020;
+        zf += sL;
       }
     }
     const erFloor = mergeToMesh(floorGeos, floorMat, { castShadow: false, receiveShadow: true, keepVertexColors: true, name: 'erechtheion:south-paved-apron' });
@@ -3874,8 +3912,8 @@ function buildPropylaea() {
     const localH = (lx, lz) => heightAt(px + lx * cosR + lz * sinR, pz - lx * sinR + lz * cosR) - baseY;
 
     const stepMarbleMat = marbleMaterial({ variant: 'pentelic', tint: 0xdccdb3, roughness: 0.78, vertexColors: true });
-    // Round 52 [G10 & 14]: Clean weathered silver-buff Pentelic chariot stone (replaces olive-mottled limestone that read like mud bleed!)
-    const grooveLimestoneMat = marbleMaterial({ variant: 'pentelic', tint: 0xc5b79f, roughness: 0.84, vertexColors: true });
+    // Harmonized weathered Pentelic chariot stone (kills S03 central ramp dark blotchy contrast against flanking steps!)
+    const grooveLimestoneMat = marbleMaterial({ variant: 'pentelic', tint: 0xd6c7ad, roughness: 0.82, vertexColors: true });
     const ashlarWallMat = marbleMaterial({ variant: 'poros', tint: 0xc9b99e, roughness: 0.82, vertexColors: true });
     const patBronze = patinaBronzeMaterial({ color: new THREE.Color(0x3a2e20), roughness: 0.44 });
 
@@ -4286,7 +4324,8 @@ function makeFlutedSpoliaDrumGeo(radius = 0.92, length = 3.2, flutes = 20) {
 function buildAcropolisWalls() {
   const g = new THREE.Group();
   g.name = 'AcropolisFortificationWalls';
-  const wallMat = marbleMaterial({ variant: 'poros' });
+  // Distance-readable coursed Kimonian/Themistoclean ashlar limestone fortification walls (kills flat orange bastion in S09!)
+  const wallMat = getMonumentalCoursedAshlarMaterial();
   const capMat = marbleMaterial({ variant: 'pentelic', tint: 0xd4c5ab });
   const spoliaMat = marbleMaterial({ variant: 'pentelic' });
   const flutedDrumGeo = makeFlutedSpoliaDrumGeo(0.94, 3.4, 20);
@@ -4438,8 +4477,8 @@ function buildPericleanTheatreOfDionysus() {
   const euriposWetMat = marbleMaterial({ variant: 'mossyAshlar', tint: 0x5d5648, roughness: 0.80 });
   const patBronze = patinaBronzeMaterial();
 
-  // Beaten-earth orchestra floor (~24m wide) nestled into the excavated hillside hollow
-  addFoundationPodium(g, 32, 26, 6.0, -0.35, poros);
+  // Beaten-earth orchestra floor (~24m wide) nestled cleanly into the excavated hillside hollow (sub-grade podium sunk -0.85m -> kills P1-1 pale slab & slivers in S10!)
+  addFoundationPodium(g, 24, 20, 6.0, -0.85, poros);
   const orch = new THREE.Mesh(new THREE.CylinderGeometry(12.2, 12.8, 0.45, 32), earth);
   orch.position.set(0, 0.0, 5.2);
   orch.receiveShadow = true;
@@ -4887,39 +4926,32 @@ function buildPericleanTheatreOfDionysus() {
     const dx = x1 - x0, dz = z1 - z0;
     const totalLen = Math.hypot(dx, dz);
     const yaw = -Math.atan2(dz, dx);
-    // Split run into 4 clean stepped terrace segments so top coping follows the hillside slope naturally!
+    // Split run into 4 clean monolithic stepped terrace bays (ZERO 3.2cm air-gap slats or c*0.04 sawtooth protrusions -> KILLS P0-3 bastion corner streaking in S10!)
     const nSteps = 4;
     const segLen = totalLen / nSteps;
-    const courseH = 0.72;
     for (let st = 0; st < nSteps; st++) {
       const t0 = st / nSteps, t1 = (st + 1) / nSteps, tm = (t0 + t1) * 0.5;
       const sx = x0 + dx * tm, sz = z0 + dz * tm;
       const yTop = hStart + (hEnd - hStart) * tm;
       const yBase = -3.4; // rooted cleanly beneath sanctuary floor grade
-      const nCourses = Math.max(3, Math.ceil((yTop - yBase) / courseH));
-      for (let c = 0; c < nCourses; c++) {
-        const cyBot = yTop - (c + 1) * courseH;
-        const cyMid = cyBot + courseH * 0.5;
-        // Staggered horizontal ashlar courses (2–3 dressed blocks per segment with crisp 3cm horizontal bed-joint reveal!)
-        const courseShade = 0.94 + ((c * 13 + st * 7) % 5) * 0.025;
-        const depthStep = thick + c * 0.04; // subtle classical masonry batter toward base
-        parodosGeos.push(tintGeoVerticalAO(
-          makeBoxGeo(segLen + 0.04, courseH - 0.032, depthStep, sx, cyMid, sz, 0, yaw, 0),
-          courseShade * 1.00, courseShade * 0.98, courseShade * 0.94, 0.88, 1.02,
-        ));
-      }
+      const bayH = Math.max(2.2, yTop - yBase);
+      const bayShade = 0.96 + ((st * 7) % 3) * 0.02;
+      parodosGeos.push(tintGeoVerticalAO(
+        makeBoxGeo(segLen - 0.002, bayH, thick, sx, yBase + bayH * 0.5, sz, 0, yaw, 0),
+        bayShade * 1.00, bayShade * 0.98, bayShade * 0.94, 0.86, 1.02,
+      ));
       // Crisp projecting bevelled poros coping slab crowning each stepped terrace bay
       parodosCapGeos.push(tintGeo(
-        makeBoxGeo(segLen + 0.14, 0.22, thick + 0.28, sx, yTop + 0.11, sz, 0, yaw, 0),
-        1.02, 1.00, 0.96,
+        makeBoxGeo(segLen + 0.10, 0.22, thick + 0.22, sx, yTop + 0.11, sz, 0, yaw, 0),
+        1.01, 0.99, 0.95,
       ));
     }
   };
   for (const side of [-1, 1]) {
     // 1) Main 23m flat-faced south-facing parodos analemma wall: 4.0m tall near inner parodos, stepping smoothly down to 2.1m!
     buildAshlarWallRun(side * 12.8, 5.8, side * 34.8, 10.6, 4.0, 2.1, 1.85);
-    // 2) Secondary 13m low outer flank return wall wrapping around the lower mound toe (2.2m stepping up to 3.6m into hillside)
-    buildAshlarWallRun(side * 34.8, 10.6, side * 32.8, -2.5, 2.2, 3.6, 1.45);
+    // 2) Secondary 12m outer flank return wall cleanly butt-jointed behind main corner at matching height (2.1m -> 3.5m -> ZERO corner teeth in S10!)
+    buildAshlarWallRun(side * 33.4, 9.5, side * 32.6, -2.5, 2.1, 3.5, 1.42);
     // 3) Inner stepped parodos stone cheek lining the orchestra entrance edge cleanly up the koilon seating end
     const ang = side > 0 ? aStart : aEnd;
     for (let k = 0; k < 15; k++) {
@@ -5245,8 +5277,8 @@ function buildPericleanTheatreOfDionysus() {
   const skeneD = 5.4;
   const skeneH = 5.6;
 
-  // Stepped stone foundation platform + articulated ashlar retaining wall with buttresses & coping facing Sanctuary court!
-  addBox(g, skeneW + 12.0, 10.5, skeneD + 5.2, 0, -5.25, skeneZ, poros, false);
+  // Stepped stone foundation platform tucked cleanly inside Paraskenia width & -0.45m below parodos grade (kills protruding pale slab & slivers in S10!)
+  addBox(g, skeneW + 4.8, 10.5, skeneD + 3.8, 0, -5.70, skeneZ, poros, false);
   {
     const retGeos = [];
     const capGeos = [];
@@ -5765,9 +5797,11 @@ function buildAgoraTholos() {
   g.add(porchGrp);
 
   // Conical 3D ribbed terracotta roof with 32 radial imbrex ribs, sculpted eave palmette antefixes & gilded finial
+  // Uses explicit `conicalUv: true` so the 36-segment cone renders clean concentric courses with ZERO radial moiré (S12)!
+  const tholosConeMat = marbleMaterial({ variant: 'terracotta', tint: 0xca7f56, conicalUv: true });
   const roofH = 4.4;
   const roofBaseY = wallH + 0.68;
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(R + 1.05, roofH, 36), terracotta);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(R + 1.05, roofH, 36), tholosConeMat);
   roof.position.y = roofBaseY + roofH * 0.5;
   roof.castShadow = true;
   roof.receiveShadow = true;
@@ -7135,7 +7169,8 @@ function buildClassicalAqueducts() {
   const root = new THREE.Group();
   root.name = 'v6-classical-aqueducts';
 
-  const poros = marbleMaterial({ variant: 'poros', tint: 0xcabca4 });
+  // Shared distance-readable coursed Attic ashlar limestone material for monumental aqueduct piers & spandrels (S08!)
+  const poros = getMonumentalCoursedAshlarMaterial();
   const pentelic = marbleMaterial({ variant: 'pentelic' });
   const waterMat = getAegeanTurquoiseWaterMaterial('aqueduct');
   const patBronze = patinaBronzeMaterial({ color: new THREE.Color(0x3a2e20), roughness: 0.44 });
@@ -7867,8 +7902,8 @@ export function buildAthens406BCEMonuments() {
     const nikeFp = sampleFootprintTerrain(s.enu, s.bearingDeg, 12.2, 14.6, 0.6);
     grp.userData.siteTerrain = { ...nikeFp, y, W: 12.2, L: 14.6, enu: s.enu, bearingDeg: s.bearingDeg };
     disableTempleGoldShadows(grp);
-    // Articulated stepped battered ashlar Mycenaean/Classical Nike Bastion (ZERO plain poros boxes!)
-    const bastionMat = marbleMaterial({ variant: 'poros' });
+    // Articulated stepped battered ashlar Mycenaean/Classical Nike Bastion (distance-readable coursed ashlar -> kills flat mustard bastion in S09!)
+    const bastionMat = getMonumentalCoursedAshlarMaterial();
     const trimMat = marbleMaterial({ variant: 'pentelic' });
     const parapetMat = marbleMaterial({ variant: 'parian' });
     const darkNiche = marbleMaterial({ variant: 'interior', tint: 0x2c251e });

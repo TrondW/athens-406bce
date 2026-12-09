@@ -776,14 +776,14 @@ function buildAcropolisPavingTerraces() {
   const drainMats = [];
   const stepMats = [];
 
-  const pushSlab = (x, z, w, d, yaw, sink = 0.34) => {
+  const pushSlab = (x, z, w, d, yaw, sink = 0.34, yJitter = 0.03, yawJitter = 0.025) => {
     const y = heightAt(x, z);
     const [nx, ny, nz] = normalAt(x, z, 2.5);
     nVec.set(nx, ny, nz).normalize();
     qSlope.setFromUnitVectors(up, nVec);
-    qYaw.setFromAxisAngle(up, yaw + (rnd() - 0.5) * 0.025);
+    qYaw.setFromAxisAngle(up, yaw + (rnd() - 0.5) * yawJitter);
     qSlope.multiply(qYaw);
-    P.set(x, y - sink + (rnd() - 0.5) * 0.03, z);
+    P.set(x, y - sink + (rnd() - 0.5) * yJitter, z);
     S.set(w, 1.0, d);
     M.compose(P, qSlope, S);
     flagMats.push(M.clone());
@@ -859,13 +859,13 @@ function buildAcropolisPavingTerraces() {
       const cz = z0 + dz * t;
       if (Math.hypot(cx + 92, cz + 32) < 4.2) continue;
 
-      // 3 staggered fitted courses of weathered Pentelic marble flagstones across the 7.2m roadway
-      const lanes = k % 2 === 0 ? [-2.25, 0.0, 2.25] : [-2.4, -0.15, 2.25];
+      // 3 staggered tight-fitted courses of weathered Pentelic marble flagstones across the 7.2m roadway (delicate 1.5cm classical joints!)
+      const lanes = k % 2 === 0 ? [-2.26, 0.0, 2.26] : [-2.40, -0.14, 2.26];
       for (const lane of lanes) {
         const fx = cx + rightX * lane;
         const fz = cz + rightZ * lane;
         if (Math.hypot(fx + 92, fz + 32) < 3.8) continue;
-        pushSlab(fx, fz, stepL * 0.96, 2.16 + (rnd() - 0.5) * 0.14, yaw, 0.34);
+        pushSlab(fx, fz, stepL * 0.992, 2.23 + (rnd() - 0.5) * 0.04, yaw, 0.14);
       }
 
       // Carved rainwater drainage gutter channels tucked inside both curbstones
@@ -927,17 +927,17 @@ function buildAcropolisPavingTerraces() {
   }
 
   // Continuous fitted irregular weathered limestone sanctuary paving flanking BOTH sides of the Panathenaic Way:
-  // Tight 0.04m stone joints over a dark rain-stained earth/mortar sub-bed so joints read crisp & weathered (10!)
-  const darkJointMat = new THREE.MeshStandardNodeMaterial({ color: 0x463d32, roughness: 0.97, metalness: 0.0 });
+  // Tight 1.2cm Classical dry-stone joints over a flush warm-limestone dust sub-bed (ZERO sawtooth black trench slits in S02!)
+  const darkJointMat = new THREE.MeshStandardNodeMaterial({ color: 0xa4947c, roughness: 0.96, metalness: 0.0 });
   const sanctuaryCourts = [
-    // Right/South sanctuary court between Athena Promachos, Brauroneion & Chalkotheke/Parthenon West
-    { x0: -116, x1: -42, z0: -28, z1: -12, yaw: 0.06 },
+    // Right/South sanctuary court extended cleanly to Parthenon West forecourt (`z1 = -2`, axis-aligned `yaw = 0` -> ZERO sawtooth gaps in S02!)
+    { x0: -116, x1: -41, z0: -28, z1: -2, yaw: 0.0 },
     // Left/North sanctuary court between Panathenaic Way & Erechtheion precinct
-    { x0: -112, x1: -40, z0: -48, z1: -36, yaw: -0.04 },
+    { x0: -112, x1: -40, z0: -48, z1: -36, yaw: 0.0 },
   ];
   for (const sc of sanctuaryCourts) {
-    // Ground-hugging dark rain-stained joint & soil sub-bed slightly beneath the slab tops
-    const bedCols = 10, bedRows = 4;
+    // Ground-hugging warm limestone dust mortar sub-bed flush just beneath slab tops
+    const bedCols = 14, bedRows = 8;
     const bedW = sc.x1 - sc.x0, bedD = sc.z1 - sc.z0;
     const bedGeo = new THREE.PlaneGeometry(bedW, bedD, bedCols, bedRows);
     bedGeo.rotateX(-Math.PI * 0.5);
@@ -946,7 +946,7 @@ function buildAcropolisPavingTerraces() {
     for (let vi = 0; vi < bPos.count; vi++) {
       const vx = cxBed + bPos.getX(vi);
       const vz = czBed + bPos.getZ(vi);
-      bPos.setXYZ(vi, vx, heightAt(vx, vz) - 0.15, vz);
+      bPos.setXYZ(vi, vx, heightAt(vx, vz) + 0.025, vz);
     }
     bedGeo.computeVertexNormals();
     const bedMesh = new THREE.Mesh(bedGeo, darkJointMat);
@@ -962,18 +962,21 @@ function buildAcropolisPavingTerraces() {
         const slabW = 1.75 + rnd() * 1.55; // varied fitted slab width 1.75..3.30m
         const cx = x + slabW * 0.5;
         const cz = z + rowD * 0.5;
-        x += slabW + 0.045; // crisp 4.5cm weathered dry-fitted stone paving joint revealing dark damp soil!
+        x += slabW + 0.014; // tight 1.4cm Classical dry-fitted Pentelic stone joint (no open trench shadows!)
         if (Math.hypot(cx + 92, cz + 32) < 5.0) continue; // clear Promachos pedestal
+        if (cx > -45 && cz > -14) continue; // stay clear of Parthenon West crepidoma & cheek wall
         pushSlab(
           cx,
           cz,
           slabW,
           rowD,
-          sc.yaw + (rnd() - 0.5) * 0.014,
-          0.32 + (rnd() - 0.5) * 0.024,
+          sc.yaw,
+          0.345 + (rnd() - 0.5) * 0.008,
+          0.006,
+          0.004,
         );
       }
-      z += rowD + 0.045;
+      z += rowD + 0.014;
       rowIdx++;
     }
   }
@@ -1231,7 +1234,8 @@ function buildAcropolisPavingTerraces() {
     }
   }
 
-  const weatheredPavingMat = marbleMaterial({ variant: 'poros', tint: 0xb2a38b, roughness: 0.90 });
+  // Clean weathered Pentelic limestone flagstones (eliminates thick dark-grouted checkerboard tiles in S01/S02!)
+  const weatheredPavingMat = marbleMaterial({ variant: 'pentelic', tint: 0xcabca4, roughness: 0.84, coursing: 0.0 });
   addInst(slabGeo, weatheredPavingMat, flagMats, 'acropolis:panathenaic-flagstones', flagCols);
   addInst(curbGeo, limestone, curbMats, 'acropolis:panathenaic-curbs');
   addInst(drainGeo, drainStone, drainMats, 'acropolis:panathenaic-drainage-channels');

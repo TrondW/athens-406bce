@@ -673,16 +673,17 @@ function createOakBarrelMaterial() {
   const band = (h) => float(1.0).sub(smoothstep(0.018, 0.032, abs(ly.sub(h))));
   const hoopMask = clamp(band(0.14).add(band(0.34)).add(band(0.62)).add(band(0.82)), 0.0, 1.0);
 
-  const oakLight = color(0x8e6b47);
-  const oakDark = color(0x4f3822);
-  const woodCol = mix(oakDark, oakLight, clamp(staveGroove.mul(0.72).add(n.mul(0.28)), 0.0, 1.0));
-  const ironCol = color(0x282624).mul(float(0.85).add(n.mul(0.30)));
+  const oakLight = color(0x8c6844);
+  const oakDark = color(0x523a24);
+  const woodGrain = texture(wood.map, uv().mul(vec2(2.0, 2.0))).rgb;
+  const woodLuma = clamp(woodGrain.r.mul(0.30).add(woodGrain.g.mul(0.59)).add(woodGrain.b.mul(0.11)).div(float(0.16)), 0.72, 1.24);
+  const woodCol = mix(oakDark, oakLight, clamp(staveGroove.mul(0.72).add(n.mul(0.28)), 0.0, 1.0)).mul(woodLuma);
+  const ironCol = color(0x302d2a).mul(float(0.85).add(n.mul(0.30)));
 
   mat.colorNode = mix(woodCol, ironCol, hoopMask);
-  mat.metalnessNode = mix(float(0.02), float(0.78), hoopMask);
-  mat.roughnessNode = mix(float(0.86), float(0.42), hoopMask);
+  mat.metalnessNode = mix(float(0.02), float(0.72), hoopMask);
+  mat.roughnessNode = mix(float(0.86), float(0.46), hoopMask);
   mat.normalNode = bumpMap(staveGroove.mul(0.55).add(hoopMask.mul(0.85)), float(0.65));
-  mat.map = wood.map;
   return mat;
 }
 
@@ -8158,7 +8159,7 @@ export function buildAthensLivingProps() {
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wooden_table_02.glb', 'polyhaven-wooden-tables-02', propPools.tables2, { castShadow: false, roughness: 0.85 });
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/folding_wooden_stool.glb', 'polyhaven-diphros-stools', propPools.chairs, { castShadow: false, roughness: 0.85 });
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wooden_crate_01.glb', 'polyhaven-wooden-crates-all', [...propPools.cheeseBoxes, ...propPools.woodenCrate1, ...propPools.woodenCrate2], { castShadow: false, roughness: 0.86 });
-  spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wine_barrel_01.glb', 'polyhaven-oak-wine-barrels', [...propPools.barrels, ...propPools.barrels2], { castShadow: false, roughness: 0.84 });
+  spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wine_barrel_01.glb', 'polyhaven-oak-wine-barrels', [...propPools.barrels, ...propPools.barrels2], { castShadow: false, roughness: 0.84, overrideMaterial: createOakBarrelMaterial() });
   // Round 49: Solid watertight 16-seg Classical Greek woven wicker baskets (replaces openwork rib-cage GLB ghost baskets citywide!)
   const sharedWickerMat = createWickerMaterial();
   const spawnSolidBaskets = (name, instances, rScale, hScale) => {

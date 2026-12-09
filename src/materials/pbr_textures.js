@@ -5,7 +5,7 @@
 import * as THREE from 'three/webgpu';
 import {
   texture, uv, vec2, vec3, float, pow, abs, max, min, dot, normalize, mix, clamp,
-  floor, fract, sin, cos, sqrt, select, smoothstep, positionWorld, cameraPosition,
+  floor, fract, sin, cos, sqrt, select, smoothstep, dFdx, dFdy, positionWorld, cameraPosition,
 } from 'three/tsl';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 
@@ -302,11 +302,12 @@ export function heightBlendWeight(hA, hB, maskB, depth = 0.14) {
  */
 export function sampleStochasticPbr(pbrSet, uvBase, opts = {}) {
   const rotateOpt = opts.rotate ?? false;
+  const axisAligned = opts.axisAligned ?? false;
   const normalStrength = opts.normalStrength ?? 1.0;
   const sharpness = opts.sharpness ?? 6.0;
   const patchScale = opts.patchScale ?? 1.0;
-  const dualScale = opts.dualScale ?? true;
-  const macroBlend = opts.macroBlend ?? 0.24;
+  const dualScale = opts.dualScale ?? false;
+  const macroBlend = opts.macroBlend ?? 0.0;
   // Automatic near-field 5-step Parallax Occlusion Mapping (<= 25m) on horizontal cobblestone sets (`01` street!)
   const isCobbleSet = typeof pbrSet?.name === 'string' && pbrSet.name.startsWith('cobblestone_floor');
   const pomHeight = opts.pomHeight ?? (isCobbleSet ? 0.036 : 0.0);
@@ -370,6 +371,13 @@ export function sampleStochasticPbr(pbrSet, uvBase, opts = {}) {
       cA = cos(ang);
       sA = sin(ang);
       tapUv = rotateUV(uvBase, cA, sA).add(off);
+    } else if (axisAligned) {
+      // Axis-aligned anti-tiling for coursed ashlar, brick & retaining walls: horizontal courses stay 100% level,
+      // while per-hex random horizontal mirror flip + non-harmonic UV offset eliminate ALL pattern repeats!
+      const flipX = select(hash21Vec(vert.add(vec2(19.7, 43.1))).greaterThan(0.5), float(-1.0), float(1.0));
+      tapUv = vec2(uvBase.x.mul(flipX), uvBase.y).add(off);
+      cA = flipX;
+      sA = null;
     } else {
       // Apply deterministic 90°/180°/270° flips + non-harmonic offsets to kill street cobble tiling repeat!
       const qRot = floor(hash21Vec(vert.add(vec2(19.7, 43.1))).mul(4.0)).mul(1.5707963);
@@ -381,7 +389,7 @@ export function sampleStochasticPbr(pbrSet, uvBase, opts = {}) {
     // Near-field Parallax Occlusion Mapping (<= 25m) in each rotated patch's exact tangent frame!
     let selfShadow = float(1.0);
     if (pomShiftBase !== null && pomSteps > 0) {
-      const pShift = cA !== null ? rotateUV(pomShiftBase, cA, sA) : pomShiftBase;
+      const pShift = sA !== null ? rotateUV(pomShiftBase, cA, sA) : (cA !== null ? vec2(pomShiftBase.x.mul(cA), pomShiftBase.y) : pomShiftBase);
       // 4-step iterative height-ray refinement using armMap.r (1.0 = raised stone crown, 0.0 = recessed mortar joint)
       const h0 = float(1.0).sub(texture(pbrSet.armMap, tapUv).r);
       let uvP = tapUv.sub(pShift.mul(h0.mul(0.32)));
@@ -398,18 +406,18 @@ export function sampleStochasticPbr(pbrSet, uvBase, opts = {}) {
       tapUv = uvP;
       // 1-tap directional POM crevice micro-shadowing (raised cobble rims cast crisp shadows into mortar joints!)
       if (sunShiftBase !== null && pomSteps >= 4) {
-        const sShift = cA !== null ? rotateUV(sunShiftBase, cA, sA) : sunShiftBase;
+        const sShift = sA !== null ? rotateUV(sunShiftBase, cA, sA) : (cA !== null ? vec2(sunShiftBase.x.mul(cA), sunShiftBase.y) : sunShiftBase);
         const hSun = float(1.0).sub(texture(pbrSet.armMap, tapUv.add(sShift)).r);
         const occ = smoothstep(float(0.04), float(0.32), hFinal.sub(hSun)).mul(pomFade);
-        selfShadow = float(1.0).sub(occ.mul(0.46));
+        selfShadow = float(1.0).sub(occ.mul(0.38));
       }
     }
 
     const diff = texture(pbrSet.map, tapUv).rgb.mul(selfShadow);
     const arm = texture(pbrSet.armMap, tapUv).rgb;
     const tnRaw = texture(pbrSet.normalMap, tapUv).xy.mul(2.0).sub(1.0);
-    // Un-rotate tangent normal XY back to base UV space when patch was rotated
-    const tn = cA !== null ? rotateUV(tnRaw, cA, sA.negate()) : tnRaw;
+    // Un-rotate (or un-flip) tangent normal XY back to base UV space
+    const tn = sA !== null ? rotateUV(tnRaw, cA, sA.negate()) : (cA !== null ? vec2(tnRaw.x.mul(cA), tnRaw.y) : tnRaw);
     return { diff, arm, tn };
   };
 
@@ -460,10 +468,10 @@ export function sampleStochasticPbr(pbrSet, uvBase, opts = {}) {
     const microTn = rotateUV(microTnRaw, float(0.848), float(-0.530));
     const microAo = texture(pbrSet.armMap, microUv).r;
     const cobCrevice = float(1.0).sub(smoothstep(float(0.18), float(0.58), rawArm.r));
-    // Deep packed dark gritty mortar seams between cobbles (kills flat painted-on road feel at 1:1!)
-    const gritGrain = mix(float(0.72), float(1.12), microAo);
-    diff = mix(diff, diff.mul(vec3(0.46, 0.42, 0.36)).mul(gritGrain), cobCrevice.mul(0.72).mul(pomFade.mul(0.65).add(0.35)));
-    // Darkened worn twin cart-wheel ruts aligned cleanly to road-ribbon uv().x (0.29 & 0.71 across carriageway!)
+    // Packed warm gritty mortar seams between cobbles (warm dusty mortar -> NEVER crushes into #111 black puddles in S05!)
+    const gritGrain = mix(float(0.84), float(1.10), microAo);
+    diff = mix(diff, diff.mul(vec3(0.76, 0.72, 0.65)).mul(gritGrain), cobCrevice.mul(0.36).mul(pomFade.mul(0.55).add(0.45)));
+    // Subtle worn twin cart-wheel ruts aligned cleanly to road-ribbon uv().x (0.29 & 0.71 across carriageway!)
     const roadU = uv().x;
     const rutWobbleW = sin(positionWorld.z.mul(0.28).add(positionWorld.x.mul(0.19))).mul(0.018);
     const rutLaneA = abs(roadU.sub(float(0.29).add(rutWobbleW)));
@@ -473,9 +481,9 @@ export function sampleStochasticPbr(pbrSet, uvBase, opts = {}) {
       float(1.0).sub(smoothstep(float(0.015), float(0.095), rutLaneA)),
       float(1.0).sub(smoothstep(float(0.015), float(0.095), rutLaneB))
     ).mul(validRoadU);
-    diff = mix(diff, diff.mul(vec3(0.62, 0.58, 0.52)), rutBand.mul(0.62));
-    tn = tn.add(microTn.mul(0.62).mul(pomFade));
-    aoOut = clamp(aoOut.mul(float(1.0).sub(cobCrevice.mul(0.42))).mul(mix(float(1.0), microAo, pomFade.mul(0.35))), 0.16, 1.0);
+    diff = mix(diff, diff.mul(vec3(0.80, 0.77, 0.72)), rutBand.mul(0.34));
+    tn = tn.add(microTn.mul(0.50).mul(pomFade));
+    aoOut = clamp(aoOut.mul(float(1.0).sub(cobCrevice.mul(0.20))).mul(mix(float(1.0), microAo, pomFade.mul(0.24))), 0.38, 1.0);
   }
 
   return {
@@ -521,6 +529,112 @@ export function sampleDominantPlanarPbr(pbrSet, wp, nW, scale, normalStrength = 
     diff,
     ao: arm.r,
     rough: arm.g,
+    normalDelta: tanDelta,
+  };
+}
+
+/**
+ * Lightweight 1-binding 3-tap Hex-Grid Stochastic Color/Scalar Sampler (binds ONLY `tex`, ZERO extra slots!).
+ * Ideal for multi-biome terrain detail textures (`flower_scattered_dirt`, `gravel_floor`) staying <= 8 slots.
+ */
+export function sampleStochasticColor(tex, uvBase, opts = {}) {
+  const patchScale = opts.patchScale ?? 0.98;
+  const sharpness = opts.sharpness ?? 5.5;
+  const uvLat = uvBase.mul(float(patchScale));
+  const s = vec2(uvLat.x.add(uvLat.y.mul(0.57735027)), uvLat.y.mul(1.15470054));
+  const i = floor(s);
+  const f = fract(s);
+  const cond = f.x.greaterThan(f.y);
+  const v1 = i;
+  const v2 = select(cond, i.add(vec2(1.0, 0.0)), i.add(vec2(0.0, 1.0)));
+  const v3 = i.add(vec2(1.0, 1.0));
+  const w1 = select(cond, float(1.0).sub(f.x), float(1.0).sub(f.y));
+  const w2 = abs(f.x.sub(f.y));
+  const w3 = min(f.x, f.y);
+  const sh = float(sharpness);
+  const pw1 = pow(max(w1, float(1e-5)), sh);
+  const pw2 = pow(max(w2, float(1e-5)), sh);
+  const pw3 = pow(max(w3, float(1e-5)), sh);
+  const pSum = max(pw1.add(pw2).add(pw3), float(1e-6));
+  const bw1 = pw1.div(pSum);
+  const bw2 = pw2.div(pSum);
+  const bw3 = pw3.div(pSum);
+  const tap = (vert) => {
+    const off = hash22Vec(vert).mul(11.73).add(vec2(3.17, 7.41));
+    const ang = hash21Vec(vert.add(vec2(19.7, 43.1))).mul(6.2831853);
+    const tapUv = rotateUV(uvBase, cos(ang), sin(ang)).add(off);
+    return texture(tex, tapUv).rgb;
+  };
+  const d1 = tap(v1);
+  const d2 = tap(v2);
+  const d3 = tap(v3);
+  const raw = d1.mul(bw1).add(d2.mul(bw2)).add(d3.mul(bw3));
+  const avg = d1.add(d2).add(d3).mul(0.333333);
+  const varNorm = sqrt(max(bw1.mul(bw1).add(bw2.mul(bw2)).add(bw3.mul(bw3)), float(0.45)));
+  const gain = min(float(1.0).div(varNorm), float(1.36));
+  return max(avg.add(raw.sub(avg).mul(gain)), vec3(0.002));
+}
+
+/**
+ * GPU Hex-Grid Stochastic Dominant-Axis Planar World-Space PBR Sampler (ONLY 9 texture fetches total!).
+ * Completely eliminates periodic grid tiling on buildings, plaster facades, rubble socles, retaining walls,
+ * fortification curtains, towers, stairs & temple ashlar while preserving world-space scale (ZERO box stretching!).
+ *   - `rotate: true` (plaster, rubble, stucco, earth, cliffs): full 360° per-hex random rotation + offset
+ *   - `rotate: false` (ashlar, marble, brick, timber): axis-aligned per-hex horizontal mirror flip + offset
+ *     so horizontal courses stay 100% level while ZERO motif repeats across 100m+ walls!
+ */
+export function sampleAntiTilePlanarPbr(pbrSet, wp, nW, scale, normalStrength = 0.65, opts = {}) {
+  const s = float(scale);
+  const ax = abs(nW.x);
+  const ay = abs(nW.y);
+  const az = abs(nW.z);
+  const isTop = ay.greaterThan(max(ax, az));
+  const isX = ax.greaterThan(az);
+
+  // Opt-in metric aspect-ratio compensation ONLY for flat diagonal residential box walls (`opts.flatCompensate === true`);
+  // disabled by default so curved cylinders/drums (Tholos S12!) stay 100% free of `wp * d(hComp)` vertical barcode stripes!
+  let uvPlanar;
+  if (opts.flatCompensate) {
+    const horizLen = max(sqrt(ax.mul(ax).add(az.mul(az))), float(0.25));
+    const domH = max(max(ax, az), float(0.50));
+    const hComp = min(horizLen.div(domH), float(1.42));
+    const vComp = min(float(1.0).div(horizLen), float(1.38));
+    uvPlanar = select(
+      isTop,
+      vec2(wp.x, wp.z),
+      select(isX, vec2(wp.z.mul(hComp), wp.y.mul(vComp)), vec2(wp.x.mul(hComp), wp.y.mul(vComp)))
+    ).mul(s);
+  } else {
+    uvPlanar = select(
+      isTop,
+      vec2(wp.x, wp.z),
+      select(isX, vec2(wp.z, wp.y), vec2(wp.x, wp.y))
+    ).mul(s);
+  }
+
+  const rotate = opts.rotate ?? false;
+  const st = sampleStochasticPbr(pbrSet, uvPlanar, {
+    rotate,
+    axisAligned: !rotate,
+    normalStrength,
+    sharpness: opts.sharpness ?? 5.5,
+    patchScale: opts.patchScale ?? 0.95,
+    dualScale: false,
+    pomHeight: 0.0,
+  });
+
+  const tn = st.normalXY;
+  const rawDelta = select(
+    isTop,
+    vec3(tn.x, float(0.0), tn.y),
+    select(isX, vec3(float(0.0), tn.y, tn.x), vec3(tn.x, tn.y, float(0.0)))
+  );
+  const tanDelta = rawDelta.sub(nW.mul(dot(rawDelta, nW)));
+
+  return {
+    diff: st.diff,
+    ao: st.ao,
+    rough: st.rough,
     normalDelta: tanDelta,
   };
 }
@@ -598,84 +712,41 @@ export function sampleAntiTileGroundPbr(pbrSet, wp, scaleNear, scaleFar, blendMa
   const near = sampleStochasticPbr(pbrSet, uvNear, {
     rotate: true,
     normalStrength,
-    sharpness: 6.0,
-    patchScale: 0.85,
+    sharpness: 5.5,
+    patchScale: 1.05,
+    dualScale: false,
+    pomHeight: 0.0,
   });
 
-  const farDiffA = texture(pbrSet.map, uvFar).rgb;
-  // Secondary non-harmonic far diffuse read (rotated 73 deg, 0.37x scale) eliminates ALL residual aerial tiling at 500m V7!
-  const uvFarMacro = rotateUV(vec2(wp.x, wp.z), float(0.2924), float(0.9563)).mul(float(scaleFar * 0.37)).add(vec2(53.1, 19.7));
-  const farDiff = mix(farDiffA, texture(pbrSet.map, uvFarMacro).rgb, float(0.45));
-  const farArm = texture(pbrSet.armMap, uvFar).rgb;
-  const farTnR = texture(pbrSet.normalMap, uvFar).xy.mul(2.0).sub(1.0);
-  const farTn = rotateUV(farTnR, float(0.7986), float(-0.6018)).mul(normalStrength * 0.75);
+  const far = sampleStochasticPbr(pbrSet, uvFar, {
+    rotate: true,
+    normalStrength: normalStrength * 0.72,
+    sharpness: 5.0,
+    patchScale: 0.95,
+    dualScale: false,
+    pomHeight: 0.0,
+  });
 
   return {
-    diff: mix(near.diff, farDiff, blendMask),
-    ao: mix(near.ao, farArm.r, blendMask),
-    rough: mix(near.rough, farArm.g, blendMask),
-    normalDelta: mix(near.normalDelta, vec3(farTn.x, float(0.0), farTn.y), blendMask),
+    diff: mix(near.diff, far.diff, blendMask),
+    ao: mix(near.ao, far.ao, blendMask),
+    rough: mix(near.rough, far.rough, blendMask),
+    normalDelta: mix(near.normalDelta, far.normalDelta, blendMask),
   };
 }
 
 /**
- * Fast dual-scale anti-tiling world-space triplanar PBR sampler (12 texture fetches vs 30 in 3x3 stochastic).
- * Combines detail-scale triplanar PBR (diff/ARM/normal) with a non-harmonic macro albedo tap to eliminate
- * macro repetition on large classical marble, ashlar & plaster walls at 2.5x higher GPU frame rate!
- * Pass `rotateRad = 0` for coursed ashlar/marble textures (`marble_01`, `old_stone_wall_02`) so the macro
- * octave stays strictly axis-aligned (ZERO 45° diagonal X-lines across temple walls!).
+ * True Hex-Grid Stochastic World-Space Planar/Triplanar PBR sampler (9 fetches — faster & 100% tile-free!).
+ * Pass `rotateRad = 0` for coursed ashlar/marble textures (`marble_01`, `old_stone_wall_02`) so courses stay
+ * strictly horizontal while per-hex offset + mirror flip eliminate ALL macro repetition.
  */
 export function sampleStochasticTriplanarPbr(pbrSet, wp, nW, scale, normalStrength = 0.65, rotateRad = 0.14) {
-  const w = triplanarWeights(nW, 4.0);
-  const s = float(scale);
-  const uvX = vec2(wp.z, wp.y).mul(s);
-  const uvY = vec2(wp.x, wp.z).mul(s);
-  const uvZ = vec2(wp.x, wp.y).mul(s);
-
-  // Detail-scale triplanar (9 fetches)
-  const diffDet = texture(pbrSet.map, uvX).rgb.mul(w.x)
-    .add(texture(pbrSet.map, uvY).rgb.mul(w.y))
-    .add(texture(pbrSet.map, uvZ).rgb.mul(w.z));
-
-  const arm = texture(pbrSet.armMap, uvX).rgb.mul(w.x)
-    .add(texture(pbrSet.armMap, uvY).rgb.mul(w.y))
-    .add(texture(pbrSet.armMap, uvZ).rgb.mul(w.z));
-
-  const tnX = texture(pbrSet.normalMap, uvX).xy.mul(2.0).sub(1.0);
-  const tnY = texture(pbrSet.normalMap, uvY).xy.mul(2.0).sub(1.0);
-  const tnZ = texture(pbrSet.normalMap, uvZ).xy.mul(2.0).sub(1.0);
-
-  // Non-harmonic macro albedo blend (3 fetches -> 12 total vs 30!)
-  // When rotateRad === 0 (ashlar/marble masonry), keep macro axis-aligned to prevent diagonal grout cross-lines!
   const useRot = Math.abs(rotateRad) > 1e-4;
-  const mScale = float(useRot ? (1.0 / 3.7) : (1.0 / 2.63));
-  let mUvX;
-  let mUvY;
-  let mUvZ;
-  if (useRot) {
-    const cosA = float(Math.cos(0.645 + rotateRad));
-    const sinA = float(Math.sin(0.645 + rotateRad));
-    mUvX = rotateUV(uvX, cosA, sinA).mul(mScale).add(vec2(11.3, 27.1));
-    mUvY = rotateUV(uvY, cosA, sinA).mul(mScale).add(vec2(19.7, 7.9));
-    mUvZ = rotateUV(uvZ, cosA, sinA).mul(mScale).add(vec2(5.1, 31.3));
-  } else {
-    mUvX = uvX.mul(mScale).add(vec2(0.37, 0.21));
-    mUvY = uvY.mul(mScale).add(vec2(0.53, 0.19));
-    mUvZ = uvZ.mul(mScale).add(vec2(0.29, 0.43));
-  }
-  const diffMacro = texture(pbrSet.map, mUvX).rgb.mul(w.x)
-    .add(texture(pbrSet.map, mUvY).rgb.mul(w.y))
-    .add(texture(pbrSet.map, mUvZ).rgb.mul(w.z));
-
-  const diff = mix(diffDet, max(diffMacro, vec3(0.002)), float(useRot ? 0.28 : 0.18));
-
-  const rawDelta = vec3(
-    tnY.x.mul(w.y).add(tnZ.x.mul(w.z)),
-    tnX.y.mul(w.x).add(tnZ.y.mul(w.z)),
-    tnX.x.mul(w.x).add(tnY.y.mul(w.y))
-  ).mul(float(normalStrength));
-  const tanDelta = rawDelta.sub(nW.mul(dot(rawDelta, nW)));
-  return { diff, ao: arm.r, rough: arm.g, normalDelta: tanDelta };
+  return sampleAntiTilePlanarPbr(pbrSet, wp, nW, scale, normalStrength, {
+    rotate: useRot ? true : false,
+    patchScale: 0.95,
+    sharpness: 5.5,
+  });
 }
 
 /**
@@ -713,37 +784,45 @@ export function sampleCliffTriplanarPbr(pbrSet, wp, nW, scale, normalStrength = 
   const uv2 = select(isShelf, domSideUV, altSideUV);
   const blend2 = select(isShelf, float(1.0).sub(wyRaw), select(useXDom, wSideZ, wSideX));
 
-  const d1 = texture(pbrSet.map, uv1).rgb;
-  const a1 = texture(pbrSet.armMap, uv1).rgb;
-  const n1 = texture(pbrSet.normalMap, uv1).xy.mul(2.0).sub(1.0);
+  const st1 = sampleStochasticPbr(pbrSet, uv1, {
+    rotate: 0.42,
+    normalStrength: 1.0,
+    sharpness: 5.0,
+    patchScale: 0.96,
+    dualScale: false,
+    pomHeight: 0.0,
+  });
+  const d1 = st1.diff;
+  const a1 = vec3(st1.ao, st1.rough, float(0.0));
+  const n1 = st1.normalXY;
 
-  const d2 = texture(pbrSet.map, uv2).rgb;
-  const a2 = texture(pbrSet.armMap, uv2).rgb;
-  const n2 = texture(pbrSet.normalMap, uv2).xy.mul(2.0).sub(1.0);
-
-  // 2nd high-frequency rock normal & crevice micro-octave (`~0.55m` fractured karst grain on dominant plane, <= 180m!)
-  const camDistC = cameraPosition.sub(positionWorld).length();
-  const hiFreqFade = float(1.0).sub(smoothstep(float(85.0), float(210.0), camDistC));
-  const uvHi = uv1.mul(6.2).add(vec2(7.3, 11.9));
-  const nHi = texture(pbrSet.normalMap, uvHi).xy.mul(2.0).sub(1.0);
-  const aHi = texture(pbrSet.armMap, uvHi).r;
+  // Stochastic secondary axis tap too (ZERO raw non-stochastic repeating rock cells on diagonal slopes!)
+  const st2 = sampleStochasticPbr(pbrSet, uv2.add(vec2(3.7, 7.1)), {
+    rotate: 0.42,
+    normalStrength: 1.0,
+    sharpness: 5.0,
+    patchScale: 0.96,
+    dualScale: false,
+    pomHeight: 0.0,
+  });
+  const d2 = st2.diff;
+  const a2 = vec3(st2.ao, st2.rough, float(0.0));
+  const n2 = st2.normalXY;
 
   const diff = mix(d1, max(d2, vec3(0.002)), blend2);
   const arm = mix(a1, a2, blend2);
 
-  // Reconstruct true world-space tangent normal perturbations per projection axis
+  // Reconstruct true world-space tangent normal perturbations per projection axis (no raw repeating uvHi!)
   const n1Side = select(useXDom, vec3(float(0.0), n1.y, n1.x), vec3(n1.x, n1.y, float(0.0)));
   const n2Side = select(useXDom, vec3(n2.x, n2.y, float(0.0)), vec3(float(0.0), n2.y, n2.x));
-  const nHiSide = select(useXDom, vec3(float(0.0), nHi.y, nHi.x), vec3(nHi.x, nHi.y, float(0.0)));
   const delta1 = select(isShelf, vec3(n1.x, float(0.0), n1.y), n1Side);
   const delta2 = select(isShelf, select(useXDom, vec3(float(0.0), n2.y, n2.x), vec3(n2.x, n2.y, float(0.0))), n2Side);
-  const deltaHi = select(isShelf, vec3(nHi.x, float(0.0), nHi.y), nHiSide).mul(hiFreqFade.mul(0.88));
-  const rawDelta = mix(delta1, delta2, blend2).add(deltaHi).mul(float(normalStrength));
+  const rawDelta = mix(delta1, delta2, blend2).mul(float(normalStrength));
 
   const tanDelta = rawDelta.sub(nW.mul(dot(rawDelta, nW)));
   return {
     diff,
-    ao: arm.r.mul(mix(float(1.0), aHi, hiFreqFade.mul(0.45))),
+    ao: arm.r,
     rough: arm.g,
     normalDelta: tanDelta,
   };

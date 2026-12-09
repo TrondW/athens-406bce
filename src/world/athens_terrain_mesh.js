@@ -23,7 +23,7 @@ import {
 } from '../core/webgpu_water.js';
 import {
   getPbrSet, sampleCliffTriplanarPbr, sampleAntiTileGroundPbr,
-  sampleStochasticPbr, applyHorizontalPomUv, heightBlendWeight, voronoiPatchNoise, perturbWorldNormal,
+  sampleStochasticPbr, sampleStochasticColor, applyHorizontalPomUv, heightBlendWeight, voronoiPatchNoise, perturbWorldNormal,
 } from '../materials/pbr_textures.js';
 import { marbleMaterial } from '../materials/marble.js';
 import { mulberry32 } from '../core/rng.js';
@@ -283,52 +283,44 @@ function createAtticaTerrainMaterial() {
   const antiTileBlend = clamp(nCloud35.mul(0.20).add(smoothstep(float(160.0), float(420.0), dist).mul(0.80)), 0.0, 1.0);
   const pbrEarth = sampleAntiTileGroundPbr(groundRockPbr, wp, 0.52, 0.095, antiTileBlend, 1.95);
 
-  // True 1:1 eye-level texel density (`<= 25m` POM + height-based blending of 3 real Poly Haven ground scans:
-  // `stony_dirt_path` 0.66/m + `gravel_floor` 0.84/m + `flower_scattered_dirt` 0.68/m — ZERO extra texture bindings, strictly 8!)
+  // True 100% Anti-Tiled Hex-Grid Stochastic foreground ground blending (strictly 8 material texture bindings <= 10!):
+  // Replaces ALL raw non-stochastic single-tap `eyeStoneDiff`/`gravelDiff`/`flowerDiff` & `sin*cos` checkerboard patches!
   const detWarp = vec2(nCloud35.sub(0.5).mul(1.8), nMid.sub(0.5).mul(1.8));
-  const uvFlower = vec2(wp.x.mul(0.84).sub(wp.z.mul(0.54)), wp.x.mul(0.54).add(wp.z.mul(0.84))).mul(0.68).add(detWarp.mul(0.65));
-  const uvGravel = vec2(wp.x.mul(0.62).add(wp.z.mul(0.78)), wp.z.mul(0.62).sub(wp.x.mul(0.78))).mul(0.84).sub(detWarp.mul(0.55));
-  const flowerDiff = texture(flowerDirtPbr.map, uvFlower).rgb;
-  const gravelDiff = texture(gravelPbr.map, uvGravel).rgb;
-  const flowerDetail = pow(clamp(flowerDiff.div(vec3(0.161, 0.086, 0.054)), 0.24, 2.25), vec3(1.24));
-  const gravelDetail = pow(clamp(gravelDiff.div(vec3(0.386, 0.260, 0.152)), 0.24, 2.25), vec3(1.42));
+  const uvFlower = vec2(wp.x.mul(0.84).sub(wp.z.mul(0.54)), wp.x.mul(0.54).add(wp.z.mul(0.84))).mul(0.58).add(detWarp.mul(0.55));
+  const uvGravel = vec2(wp.x.mul(0.62).add(wp.z.mul(0.78)), wp.z.mul(0.62).sub(wp.x.mul(0.78))).mul(0.72).sub(detWarp.mul(0.50));
+  const flowerDiff = sampleStochasticColor(flowerDirtPbr.map, uvFlower, { patchScale: 0.98, sharpness: 5.5 });
+  const gravelDiff = sampleStochasticColor(gravelPbr.map, uvGravel, { patchScale: 0.98, sharpness: 5.5 });
+  const flowerDetail = pow(clamp(flowerDiff.div(vec3(0.161, 0.086, 0.054)), 0.34, 2.05), vec3(1.16));
+  const gravelDetail = pow(clamp(gravelDiff.div(vec3(0.386, 0.260, 0.152)), 0.34, 2.05), vec3(1.26));
   // Height proxies derived cleanly from real scan luminance (bright pebbles/leaves = raised, dark soil = low!)
   const gravelHeight = clamp(dot(gravelDiff, vec3(0.299, 0.587, 0.114)).div(float(0.34)), 0.0, 1.0);
   const flowerHeight = clamp(dot(flowerDiff, vec3(0.299, 0.587, 0.114)).div(float(0.16)), 0.0, 1.0);
 
-  // Near-field (< 25m POM, < 92m fEye) photographic soil/pebble relief on `stony_dirt_path` (0.66 repeats/m)
-  // + 2nd high-frequency `2.35/m` crusty dirt/grit micro-normal octave (0 extra bindings! extends out to 165m for 06/08/10/11/12!)
+  // Near-field stochastic micro-grit octave (reuses `groundRockPbr` at calm 1.12/m -> ZERO oatmeal/confetti grain in S06/S10!)
   const fCloseGrit = float(1.0).sub(smoothstep(float(4.0), float(28.0), dist));
   const fMicroDirt = float(1.0).sub(smoothstep(float(48.0), float(165.0), dist));
-  const uvEyeRaw = vec2(wp.x.mul(0.88).add(wp.z.mul(0.47)), wp.z.mul(0.88).sub(wp.x.mul(0.47))).mul(0.66);
-  const uvEyeStone = applyHorizontalPomUv(groundRockPbr, uvEyeRaw, positionWorld, cameraPosition, 0.028);
-  const eyeStoneDiff = texture(groundRockPbr.map, uvEyeStone).rgb;
-  const eyeStoneArm = texture(groundRockPbr.armMap, uvEyeStone).rgb;
-  const eyeStoneTn = texture(groundRockPbr.normalMap, uvEyeStone).xy.mul(2.0).sub(1.0);
-  const uvMicroDirt = vec2(wp.x.mul(0.74).sub(wp.z.mul(0.67)), wp.x.mul(0.67).add(wp.z.mul(0.74))).mul(2.35);
-  const microDirtTn = texture(groundRockPbr.normalMap, uvMicroDirt).xy.mul(2.0).sub(1.0);
-  const microDirtAo = clamp(texture(groundRockPbr.armMap, uvMicroDirt).r, 0.28, 1.0);
-  const eyeStoneDet = pow(clamp(eyeStoneDiff.div(vec3(0.082, 0.050, 0.028)), 0.22, 2.35), vec3(1.44));
-  const eyeStoneAo = clamp(eyeStoneArm.r.mul(mix(float(1.0), microDirtAo, fMicroDirt.mul(0.60))), 0.16, 1.0);
-  const eyeNormDelta = vec3(
-    eyeStoneTn.x.mul(0.88).sub(eyeStoneTn.y.mul(0.47)),
-    float(0.0),
-    eyeStoneTn.x.mul(0.47).add(eyeStoneTn.y.mul(0.88))
-  ).mul(1.94).add(
-    vec3(
-      microDirtTn.x.mul(0.74).add(microDirtTn.y.mul(0.67)),
-      float(0.0),
-      microDirtTn.y.mul(0.74).sub(microDirtTn.x.mul(0.67))
-    ).mul(float(1.28).add(fCloseGrit.mul(0.44))).mul(fMicroDirt)
-  );
-  const eyePebblePatch = smoothstep(0.24, 0.76, sin(wp.x.mul(0.74).add(nMid.mul(3.4))).mul(cos(wp.z.mul(0.68).sub(nCloud35.mul(2.9)))).mul(0.5).add(0.5));
-  const eyeGravelWeight = heightBlendWeight(eyeStoneAo, gravelHeight, eyePebblePatch.mul(0.72), 0.13);
-  const eyeFlowerWeight = heightBlendWeight(eyeStoneAo, flowerHeight, smoothstep(0.32, 0.78, nCloud35.mul(0.55).add(nMid.mul(0.45))).mul(0.65), 0.15);
-  // Real photoscanned near-field earth/gravel/herb albedo (height-blended, calibrated to Attic sunlit soil!)
+  const microSt = sampleStochasticPbr(groundRockPbr, vec2(wp.x, wp.z).mul(1.12), {
+    rotate: true,
+    normalStrength: 0.62,
+    sharpness: 5.5,
+    patchScale: 1.05,
+    dualScale: false,
+    pomHeight: 0.0,
+  });
+  const eyeStoneDiff = pbrEarth.diff;
+  const eyeStoneArm = vec3(pbrEarth.ao, pbrEarth.rough, float(0.0));
+  const eyeStoneDet = pow(clamp(pbrEarth.diff.div(vec3(0.082, 0.050, 0.028)), 0.38, 1.92), vec3(1.14));
+  const eyeStoneAo = clamp(pbrEarth.ao.mul(mix(float(1.0), microSt.ao, fMicroDirt.mul(0.38))), 0.28, 1.0);
+  const eyeNormDelta = microSt.normalDelta.mul(float(0.58).add(fCloseGrit.mul(0.24))).mul(fMicroDirt);
+  // Pure non-periodic organic pebble patch mask (replaces `sin(0.74x)*cos(0.68z)` checkerboard!)
+  const eyePebblePatch = smoothstep(0.28, 0.76, nMid.mul(0.52).add(nCloud35.mul(0.32)).add(nMacro.mul(0.16)));
+  const eyeGravelWeight = heightBlendWeight(eyeStoneAo, gravelHeight, eyePebblePatch.mul(0.68), 0.13);
+  const eyeFlowerWeight = heightBlendWeight(eyeStoneAo, flowerHeight, smoothstep(0.32, 0.78, nCloud35.mul(0.55).add(nMid.mul(0.45))).mul(0.62), 0.15);
+  // Real photoscanned near-field earth/gravel/herb albedo (100% tile-free, calibrated to Attic sunlit soil!)
   const eyePhotoEarth = mix(
-    mix(eyeStoneDiff.mul(vec3(1.88, 1.76, 1.50)), gravelDiff.mul(vec3(0.86, 0.88, 0.90)), eyeGravelWeight),
+    mix(eyeStoneDiff.mul(vec3(1.88, 1.76, 1.50)), gravelDiff.mul(vec3(0.88, 0.90, 0.92)), eyeGravelWeight),
     flowerDiff.mul(vec3(1.18, 1.24, 1.12)),
-    eyeFlowerWeight.mul(0.48)
+    eyeFlowerWeight.mul(0.44)
   );
 
   // Real CC0 dry rock scan (`rock_boulder_dry`) with 2-octave high-freq rock normal (`~4.1m` + `~0.55m`)
@@ -523,17 +515,15 @@ function createAtticaTerrainMaterial() {
   const pnyxSlopeZone = float(1.0).sub(smoothstep(float(0.65), float(1.15), distPnyxSlope))
     .mul(smoothstep(float(0.58), float(0.86), up));
 
-  // Crisp worn chariot-track & footpath darkening (strictly inside walled urban lanes; zero stripes in Ilissos/Pnyx/outer fields!)
-  const trackWarp = nMacro.sub(0.5).mul(22.0);
-  const trackCoord = wp.x.mul(0.64).add(wp.z.mul(0.77)).add(trackWarp);
-  const trackBand = abs(sin(trackCoord.mul(0.28)));
+  // Non-periodic organic trodden earth paths inside urban lanes (kills periodic sin-stripe banding on S06 upper-left slope!)
+  const trackNoise = mx_noise_float(vec3(wp.x.mul(0.048).add(nMacro.mul(1.6)), float(3.1), wp.z.mul(0.048).sub(nMid.mul(1.2))));
   const noRutMask = clamp(float(1.0).sub(max(max(ilissosParkZone, pnyxSlopeZone), outsideWall)), 0.0, 1.0);
-  const cartRut = float(1.0).sub(smoothstep(float(0.03), float(0.18), abs(trackBand.sub(0.32))))
-    .mul(smoothstep(0.24, 0.66, nMacro))
+  const cartRut = float(1.0).sub(smoothstep(float(0.04), float(0.20), abs(trackNoise)))
+    .mul(smoothstep(0.28, 0.72, nMacro))
     .mul(up)
     .mul(fDetail)
     .mul(noRutMask);
-  urbanFloor = mix(urbanFloor, urbanFloor.mul(vec3(0.52, 0.45, 0.36)), cartRut.mul(0.66));
+  urbanFloor = mix(urbanFloor, urbanFloor.mul(vec3(0.68, 0.62, 0.54)), cartRut.mul(0.42));
 
   // Keep the entire Classical Agora civic plaza (`x in [-428..-278], z in [-526..-304]`) & Theatre of Dionysus
   // orchestra (`[93, 104]`) strictly compacted warm ochre-limestone earth & fine market gravel (ZERO green golf-course lawn!),
@@ -580,14 +570,12 @@ function createAtticaTerrainMaterial() {
   const residentialVergeBase = mix(color(0x7d684c), color(0xa99270), smoothstep(0.20, 0.78, smoothOrganicA.mul(0.50).add(nMacro.mul(0.50))))
     .mul(mix(earthDetail, gravelDetail, clamp(eyeGravelWeight.add(0.26), 0.0, 1.0)))
     .mul(mix(float(0.42), float(1.18), groundPbrAo));
-  let residentialVergeCol = mix(residentialVergeBase, eyePhotoEarth.mul(mix(float(0.54), float(1.18), groundPbrAo)), fEye.mul(0.80));
-  // Subtle close-range crushed limestone & mineral pebble grain breaking flat bare earth around hillside stairs (G03/G04/G08/G10!)
-  const gritSpeck = sin(wp.x.mul(18.5).add(nMid.mul(6.0))).mul(cos(wp.z.mul(17.3).sub(nMacro.mul(5.2)))).mul(0.5).add(0.5);
-  residentialVergeCol = residentialVergeCol.mul(mix(float(1.0), float(0.92).add(gritSpeck.mul(0.16)), fCloseGrit));
-  residentialVergeCol = mix(residentialVergeCol, color(0x6e563c).mul(eyeStoneDet).mul(mix(float(0.42), float(1.14), eyeStoneAo)), vergeDirtPatch.mul(fEye).mul(0.58));
-  residentialVergeCol = mix(residentialVergeCol, color(0x885738).mul(earthDetail), vergeTerraPatch.mul(0.36));
-  residentialVergeCol = mix(residentialVergeCol, residentialVergeCol.mul(vec3(0.58, 0.52, 0.44)), cartRut.mul(0.68));
-  urbanFloor = mix(urbanFloor, residentialVergeCol, residentialEarthMask.mul(0.80));
+  let residentialVergeCol = mix(residentialVergeBase, eyePhotoEarth.mul(mix(float(0.58), float(1.16), groundPbrAo)), fEye.mul(0.74));
+  // Pure non-periodic soil/pebble breakup (removed periodic `sin(18.5x)*cos(17.3z)` oatmeal speckle in S06/S10!)
+  residentialVergeCol = mix(residentialVergeCol, color(0x7c654a).mul(eyeStoneDet).mul(mix(float(0.52), float(1.12), eyeStoneAo)), vergeDirtPatch.mul(fEye).mul(0.46));
+  residentialVergeCol = mix(residentialVergeCol, color(0x8c6244).mul(earthDetail), vergeTerraPatch.mul(0.32));
+  residentialVergeCol = mix(residentialVergeCol, residentialVergeCol.mul(vec3(0.70, 0.64, 0.56)), cartRut.mul(0.42));
+  urbanFloor = mix(urbanFloor, residentialVergeCol, residentialEarthMask.mul(0.78));
 
   // Rich dappled Mediterranean woodland moss, dry golden meadow & iron-oxide soil pockets on sacred hillsides
   const hillsideMossShade = mix(color(0x314b1e), color(0x4b682a), nMid)
@@ -605,20 +593,25 @@ function createAtticaTerrainMaterial() {
   urbanFloor = mix(urbanFloor, hillsideMossShade, dappledMossMask.mul(0.58));
   urbanFloor = mix(urbanFloor, hillsideTerraPatch, terraSoilMask.mul(0.40));
 
-  // Authentic Classical Athenian Agora compacted beaten-earth & gravel plaza with darker trodden footpaths,
-  // pale windblown dust pooling & scattered straw/leaf/sherd micro-detail (matches agoraPlazaEarthMaterial in 11!)
-  const agoraGravelMix = smoothstep(0.26, 0.74, smoothOrganicA.mul(0.52).add(nMid.mul(0.48)));
-  const agPathA = float(1.0).sub(smoothstep(float(0.14), float(0.44), abs(sin(wp.x.mul(0.14).add(wp.z.mul(0.10)).add(nMacro.mul(2.4))))));
-  const agPathB = float(1.0).sub(smoothstep(float(0.12), float(0.38), abs(cos(wp.x.mul(0.11).sub(wp.z.mul(0.16)).add(nMid.mul(2.0))))));
-  const agTrodden = clamp(max(agPathA.mul(0.82), agPathB.mul(0.68)).mul(float(0.62).add(nMid.mul(0.38))), 0.0, 1.0);
-  const agDustPool = smoothstep(0.56, 0.86, smoothOrganicB.mul(0.55).add(nMacro.mul(0.45))).mul(float(1.0).sub(agTrodden.mul(0.55)));
-  const agoraMacroTone = mix(color(0x6e5940), color(0xc2ae8c), smoothstep(0.20, 0.80, nCloud35.mul(0.54).add(nMacro.mul(0.46))));
-  const agoraEarthBase = mix(agoraMacroTone, color(0xb8a382), agoraGravelMix.mul(0.58))
-    .mul(mix(earthDetail, gravelDetail, eyeGravelWeight))
-    .mul(mix(float(0.52), float(1.16), groundPbrAo));
-  let agoraEarthCol = mix(agoraEarthBase, eyePhotoEarth.mul(mix(float(0.62), float(1.16), groundPbrAo)), fEye.mul(0.68));
-  agoraEarthCol = mix(agoraEarthCol, agoraEarthCol.mul(vec3(0.44, 0.38, 0.31)), agTrodden.mul(0.90));
-  agoraEarthCol = mix(agoraEarthCol, color(0xd2c2a4), agDustPool.mul(0.58));
+  // Calm compacted Agora earth with broad organic trodden lanes (kills speckled gravel carpet in S12!)
+  const agoraGravelMix = smoothstep(0.34, 0.78, smoothOrganicA.mul(0.54).add(nMid.mul(0.46)));
+  // Pure non-periodic broad Agora earth paths (4-9m compacted clay lanes!)
+  const agPathNoiseA = mx_noise_float(vec3(wp.x.mul(0.038).add(nMacro.mul(1.8)), float(2.7), wp.z.mul(0.038).sub(nMid.mul(1.4))));
+  const agPathNoiseB = mx_noise_float(vec3(wp.x.mul(0.032).sub(nMid.mul(1.6)), float(6.1), wp.z.mul(0.048).add(nMacro.mul(1.5))));
+  const agPathA = float(1.0).sub(smoothstep(float(0.07), float(0.28), abs(agPathNoiseA)));
+  const agPathB = float(1.0).sub(smoothstep(float(0.07), float(0.26), abs(agPathNoiseB)));
+  const agTrodden = clamp(max(agPathA.mul(0.80), agPathB.mul(0.66)).mul(float(0.64).add(nMid.mul(0.36))), 0.0, 1.0);
+  const agDustPool = smoothstep(0.52, 0.84, smoothOrganicB.mul(0.56).add(nMacro.mul(0.44))).mul(float(1.0).sub(agTrodden.mul(0.55)));
+  const agoraMacroTone = mix(color(0x7c674c), color(0xbca786), smoothstep(0.18, 0.82, nCloud35.mul(0.58).add(nMacro.mul(0.42))));
+  const agoraEarthBase = mix(agoraMacroTone, color(0xb29d7c), agoraGravelMix.mul(0.44))
+    .mul(mix(vec3(1.0), mix(earthDetail, gravelDetail, eyeGravelWeight.mul(0.52)), float(0.66)))
+    .mul(mix(float(0.68), float(1.12), groundPbrAo));
+  let agoraEarthCol = mix(agoraEarthBase, eyePhotoEarth.mul(mix(float(0.72), float(1.10), groundPbrAo)), fEye.mul(0.42));
+  // Subtle damp/dusty AO along Great Drain east curb line so curb-to-earth contact feels grounded (kills razor curb seam in S12!)
+  const agDrainCurbX = float(-397.8).add(wp.z.add(385.0).mul(0.04));
+  const agDrainContact = float(1.0).sub(smoothstep(float(0.15), float(1.75), abs(wp.x.sub(agDrainCurbX)))).mul(agoraOpenCenter);
+  agoraEarthCol = mix(agoraEarthCol, agoraEarthCol.mul(vec3(0.56, 0.50, 0.42)), clamp(agTrodden.mul(0.76).add(agDrainContact.mul(0.44)), 0.0, 0.82));
+  agoraEarthCol = mix(agoraEarthCol, color(0xcfbe9e), agDustPool.mul(0.54));
   // Scattered straw/leaf/sherd micro-flecks on the Agora terrain margin (faded cleanly with distance!)
   const agDist = cameraPosition.sub(positionWorld).length();
   const agHi = float(1.0).sub(smoothstep(float(14.0), float(52.0), agDist)).mul(agoraOpenCenter);
@@ -770,14 +763,15 @@ function createAtticaTerrainMaterial() {
     .mul(float(1.0).sub(kerPathMask.mul(0.85)))
     .mul(float(1.0).sub(kerOutcropMask.mul(0.75)))
     .mul(kerameikosZone);
-  const kerPathCol = mix(color(0xcab692), color(0xdfd0b0), kerMicro).mul(mix(gravelDetail, earthDetail, float(0.34))).mul(mix(float(0.64), float(1.18), groundPbrAo));
-  const kerOutcropCol = mix(color(0xb0a48e), color(0xc9bfa9), kerMicro).mul(mix(cliffNormModEarly, gravelDetail, float(0.42))).mul(mix(float(0.56), float(1.18), cliffPbrAo));
-  const kerOchreCol = mix(color(0xbfa466), color(0xd2b97a), smoothstep(0.22, 0.78, kerMacroB)).mul(mix(earthDetail, valleyTex, float(0.44)));
-  const kerScrubCol = mix(color(0x2b381b), color(0x414e26), kerMicro).mul(mix(vec3(1.0), valleyTex, float(0.78)));
-  ground = mix(ground, kerOchreCol, kerOchreMask.mul(0.84));
-  ground = mix(ground, kerScrubCol, kerScrubClump.mul(0.82));
-  ground = mix(ground, kerOutcropCol, kerOutcropMask.mul(0.90));
-  ground = mix(ground, kerPathCol, kerPathMask.mul(0.92));
+  // Restrained dusty footpaths & natural limestone outcrops (kills pale bleached wall-foot ovals in S08!)
+  const kerPathCol = mix(color(0x9b896c), color(0xae9c7d), kerMicro).mul(mix(gravelDetail, earthDetail, float(0.34))).mul(mix(float(0.68), float(1.14), groundPbrAo));
+  const kerOutcropCol = mix(color(0x8e8370), color(0xa59985), kerMicro).mul(mix(cliffNormModEarly, gravelDetail, float(0.44))).mul(mix(float(0.62), float(1.14), cliffPbrAo));
+  const kerOchreCol = mix(color(0x9d8a58), color(0xb09c6a), smoothstep(0.20, 0.80, kerMacroB)).mul(mix(gravelDetail, valleyTex, float(0.48))).mul(mix(float(0.76), float(1.12), groundPbrAo));
+  const kerScrubCol = mix(color(0x3a4624), color(0x4f5a30), kerMicro).mul(mix(vec3(1.0), valleyTex, float(0.76)));
+  ground = mix(ground, kerOchreCol, kerOchreMask.mul(0.52));
+  ground = mix(ground, kerScrubCol, kerScrubClump.mul(0.58));
+  ground = mix(ground, kerOutcropCol, kerOutcropMask.mul(0.46));
+  ground = mix(ground, kerPathCol, kerPathMask.mul(0.44));
 
   // R43 `[07]` East Acropolis Shoulder & Upper Flank Breakup behind Odeion of Pericles (0 extra bindings!):
   // Replaces the smooth dark-green moss triangle on the east Acropolis shoulder (`x > 55, y > 92m`) with sun-baked dry
@@ -905,11 +899,15 @@ function createAtticaTerrainMaterial() {
     .mul(smoothstep(float(72.0), float(82.0), wp.z));
   const organicSlope = slope.add(karstRidge.sub(0.5).mul(0.03));
   const farHillExclude = smoothstep(float(850.0), float(1600.0), dist);
-  const cliffMask = smoothstep(float(0.19), float(0.32), organicSlope)
+  // Restrict fractured karst boulder-rock strictly to steep cliff faces (`slope > 0.34`) outside the rounded
+  // Theatre of Dionysus earth-limestone flank (`theatreFlankZone`), which gets its own unified triplanar
+  // warm Attic earth-limestone blend below (ZERO dark charcoal cliff streaks & ZERO abrupt gravel seam in S10!)
+  const theatreSteepFlank = theatreFlankZone.mul(smoothstep(float(0.03), float(0.18), organicSlope));
+  const cliffMask = smoothstep(float(0.34), float(0.50), organicSlope)
     .mul(float(1.0).sub(farRangeMask.mul(0.95)))
     .mul(float(1.0).sub(farHillExclude.mul(0.95)))
     .mul(float(1.0).sub(theatreFlankZone));
-  const steepStrataMask = smoothstep(float(0.24), float(0.44), slope);
+  const steepStrataMask = smoothstep(float(0.38), float(0.56), slope);
 
   // Broad pale Attic limestone cliff beds — ZERO straight line/joint/bedding terms (no R15/R22 tile grid!).
   // R37 upgraded 3-octave ridged/angular Simplex macro relief: hits `08` eye-level (`40–120m`) with crisp fractured
@@ -1072,7 +1070,17 @@ function createAtticaTerrainMaterial() {
     .mul(mix(float(0.68), float(1.06), groundPbrAo));
   const groundWithScree = mix(ground, screeFanCol, talusZone.mul(0.52));
 
+  // Unified seamless triplanar warm Attic earth-limestone hillside across the ENTIRE Theatre flank (`P1-4` in S10!):
+  // Uses smooth triplanar `cliffNormRaw` (ZERO dark charcoal `cCragCleft`/`bedDarkSeam` streaks AND ZERO abrupt seam to oatmeal gravel!)
+  const thSlopeCloud = smoothstep(float(-0.34), float(0.34), mx_noise_float(wp.mul(0.16)));
+  const thSlopeFine = smoothstep(float(-0.34), float(0.34), mx_noise_float(wp.mul(0.68).add(vec3(3.1, 1.7, 5.9))));
+  const thScrubPocket = smoothstep(0.52, 0.84, thSlopeCloud.mul(0.58).add(thSlopeFine.mul(0.42)));
+  const thLimestoneEarth = mix(color(0x9a886b), color(0xc0ae8f), thSlopeCloud.mul(0.62).add(thSlopeFine.mul(0.38)))
+    .mul(mix(vec3(1.0), cliffNormRaw, float(0.55)))
+    .mul(mix(float(0.84), float(1.08), cliffPbrAo));
+  const thUnifiedFlank = mix(thLimestoneEarth, color(0x6e6c45).mul(mix(vec3(1.0), cliffNormRaw, float(0.42))), thScrubPocket.mul(0.28));
   let baseFinalCol = mix(groundWithScree, cliffCol, cliffMask);
+  baseFinalCol = mix(baseFinalCol, thUnifiedFlank, theatreSteepFlank.mul(0.94));
   // Apply symmetrical glossy wet dark pebble & mossy mud riverbank AFTER scree/cliff so BOTH near & sloped far banks of W07 Ilissos are unmistakably wet!
   baseFinalCol = mix(baseFinalCol, wetRiverBankCol, ilissosRiverBankWet.mul(0.90));
 
@@ -1109,12 +1117,19 @@ function createAtticaTerrainMaterial() {
     clamp(bedrockLedgeMask.mul(0.76).add(kerOutcropMask.mul(0.90)).add(shRockLedgeMask.mul(0.88)), 0.0, 1.0)
   ).mul(farNormFade);
   const pbrNormDelta = mix(
-    groundNormMix.mul(float(1.0).sub(hiMask.mul(0.85))).add(mtnKarstNorm).add(sandRippleN),
+    mix(
+      groundNormMix.mul(float(1.0).sub(hiMask.mul(0.85))).add(mtnKarstNorm).add(sandRippleN),
+      cliffPbrNorm.mul(0.62),
+      theatreSteepFlank.mul(0.92)
+    ),
     cliffCombinedNorm,
     cliffMask
   );
 
-  const nPertW = perturbWorldNormal(nW, pbrNormDelta, 0.90);
+  // Physically-based grazing-angle normal horizon attenuation on ground slopes (kills parallel horizontal streaking on S07/S05 shoulders & S12 plaza!)
+  const terrViewDir = normalize(cameraPosition.sub(wp));
+  const terrGrazingAtten = mix(smoothstep(float(0.08), float(0.36), abs(dot(nW, terrViewDir))), float(1.0), cliffMask);
+  const nPertW = perturbWorldNormal(nW, pbrNormDelta.mul(terrGrazingAtten), 0.90);
 
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
   mat.colorNode = finalCol;
@@ -1601,8 +1616,8 @@ function buildAcropolisCliffCrags() {
     for (let tries = 0; tries < bz.count * 5 && placed < bz.count; tries++) {
       const bx = bz.x0 + rnd() * (bz.x1 - bz.x0);
       const bzCoord = bz.z0 + rnd() * (bz.z1 - bz.z0);
-      // Keep Tripods Street foreground verge (`01` crop_02) clear of low-poly procedural boulders so CC0 photoscan rocks own it!
-      if (bx > 200 && bx < 226 && bzCoord > 42 && bzCoord < 72) continue;
+      // Keep ENTIRE Street of the Tripods frontage (`01` crop_02 & `S06` Tripods houses/benches) clear of low-poly procedural boulders!
+      if (bx > 202 && bx < 228 && bzCoord > -30 && bzCoord < 72) continue;
       // Keep the entire Acropolis South/SE Cliff face clear of smooth procedural boulders (`08` upper-left!)
       if (bx > -38 && bx < 158 && bzCoord > 18 && bzCoord < 94) continue;
       // Keep T04 Phaedrus Plane open sandy bank & distant bank margin clear of stray isolated dark karst discs (`T04`)!
