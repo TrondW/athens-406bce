@@ -68,18 +68,30 @@ const ContactHardeningPCSSFilter = /*@__PURE__*/ Fn(({ depthTexture, shadowCoord
   }
   const avgBlockerDistM = clamp(distSum.div(max(occSum, float(0.14))), float(0.14), float(5.0));
 
-  // Cache-friendly penumbra capped at 5.2 texels -> crisp contact shadows + ZERO wide-radius IGN stippling!
-  const penumbraWorldM = clamp(avgBlockerDistM.mul(0.044), float(0.012), float(0.24));
-  const pcfUvRadius = clamp(penumbraWorldM.div(orthoWidth), texelSize.x.mul(0.70), texelSize.x.mul(5.2));
+  // P1-2 FIX (T14): Smooth deterministic 9-tap concentric tent-weighted hardware PCF gather (36 bilinear sub-texels,
+  // ZERO per-pixel IGN salt-and-pepper stipple grain on T01/T05 sunlit slopes while keeping Walk FPS fast!)
+  const penumbraWorldM = clamp(avgBlockerDistM.mul(0.036), float(0.012), float(0.16));
+  const pcfUvRadius = clamp(penumbraWorldM.div(orthoWidth), texelSize.x.mul(0.75), texelSize.x.mul(2.5));
   const zEval = shadowCoord.z.add(depthSign.mul(pcfUvRadius.mul(0.055)));
 
-  // 2. Smooth 6-tap IGN-rotated Vogel-disk hardware PCF gather
+  const tapOffsets = [
+    [0.0, 0.0, 0.16],
+    [0.52, 0.18, 0.12],
+    [-0.18, 0.52, 0.12],
+    [-0.52, -0.18, 0.12],
+    [0.18, -0.52, 0.12],
+    [0.86, -0.50, 0.09],
+    [0.50, 0.86, 0.09],
+    [-0.86, 0.50, 0.09],
+    [-0.50, -0.86, 0.09],
+  ];
   let visSum = float(0.0);
-  for (let s = 0; s < 6; s++) {
-    const off = vogelDiskSample(s, 6, phiPcf).mul(pcfUvRadius);
-    visSum = visSum.add(depthCompare(shadowCoord.xy.add(off), zEval));
+  for (let s = 0; s < tapOffsets.length; s++) {
+    const [ox, oy, w] = tapOffsets[s];
+    const off = vec2(float(ox), float(oy)).mul(pcfUvRadius);
+    visSum = visSum.add(depthCompare(shadowCoord.xy.add(off), zEval).mul(float(w)));
   }
-  return visSum.mul(1 / 6);
+  return visSum;
 });
 
 /**

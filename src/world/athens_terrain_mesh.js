@@ -1605,6 +1605,8 @@ function buildAcropolisCliffCrags() {
       if (bx > 200 && bx < 226 && bzCoord > 42 && bzCoord < 72) continue;
       // Keep the entire Acropolis South/SE Cliff face clear of smooth procedural boulders (`08` upper-left!)
       if (bx > -38 && bx < 158 && bzCoord > 18 && bzCoord < 94) continue;
+      // Keep T04 Phaedrus Plane open sandy bank & distant bank margin clear of stray isolated dark karst discs (`T04`)!
+      if (bx > 600 && bx < 700 && bzCoord > 375 && bzCoord < 435) continue;
       if (!isClearForCrag(bx, bzCoord)) continue;
       const sl = slopeAt(bx, bzCoord, 2.0);
       if (sl > 0.40) continue;

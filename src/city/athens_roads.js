@@ -2145,32 +2145,34 @@ function buildStreamEmbankments() {
   mesh.receiveShadow = true;
   g.add(mesh);
 
-  // Lush 3D Mediterranean riparian reeds & sedge clusters hugging the wet banks of Eridanos (W02) & Ilissos (W07)!
-  const reedMat = new THREE.MeshStandardNodeMaterial({
-    roughness: 0.78,
-    metalness: 0.0,
+  // Lush 3D Mediterranean riparian reeds & sedge clusters hugging the wet banks of Eridanos (W02) & Ilissos (W07 & T04)!
+  // Soft backlit MeshLambertNodeMaterial with warm olive-gold sky-fill eliminates black unlit backsides (`P1-3`)!
+  const reedMat = new THREE.MeshLambertNodeMaterial({
+    reflectivity: 0.0,
     side: THREE.DoubleSide,
   });
   reedMat.name = 'athens-riparian-reeds-tsl';
   const rPos = positionWorld;
   const rV = uv().y;
   const rN = mx_noise_float(rPos.mul(1.8)).mul(0.5).add(0.5);
-  reedMat.colorNode = mix(color(0x2d431b), mix(color(0x526b2c), color(0x888448), rN), smoothstep(float(0.15), float(0.95), rV));
+  const reedCol = mix(color(0x465b2c), mix(color(0x6c8240), color(0xa69c5c), rN), smoothstep(float(0.12), float(0.95), rV));
+  reedMat.colorNode = reedCol;
+  reedMat.emissiveNode = reedCol.mul(mix(float(0.26), float(0.42), rV));
 
-  // Graceful arching 3-segment curved sedge/reed blade tuft (16 varied drooping blades — ZERO rigid straight V-spikes in W02 & W07!)
+  // P1-2 FIX (T20): Graceful PARABOLIC fountain-arching 24-blade riparian sedge/Phragmites tuft (drooping outward & downward -> ZERO stiff straight toothpick spikes in T04!)
   const tuftBlades = [];
-  for (let b = 0; b < 16; b++) {
-    const a = (b / 16) * Math.PI * 2 + ((b * 13) % 7) * 0.14;
-    const h = 0.42 + ((b * 37) % 11) * 0.064;
-    const droop = 0.26 + ((b * 19) % 7) * 0.068;
-    const w = 0.026 + (b % 3) * 0.006;
-    const ox = Math.cos(a) * (0.03 + (b % 4) * 0.042);
-    const oz = Math.sin(a) * (0.03 + (b % 4) * 0.042);
+  for (let b = 0; b < 24; b++) {
+    const a = (b / 24) * Math.PI * 2 + ((b * 13) % 7) * 0.16;
+    const h = 0.38 + ((b * 37) % 11) * 0.068;
+    const droop = 0.42 + ((b * 19) % 7) * 0.095;
+    const w = 0.012 + (b % 3) * 0.003;
+    const ox = Math.cos(a) * (0.02 + (b % 5) * 0.038);
+    const oz = Math.sin(a) * (0.02 + (b % 5) * 0.038);
     const px = -Math.sin(a) * w, pz = Math.cos(a) * w;
     const dx = Math.cos(a), dz = Math.sin(a);
-    const p1x = ox + dx * droop * 0.22, p1y = h * 0.44, p1z = oz + dz * droop * 0.22;
-    const p2x = ox + dx * droop * 0.66, p2y = h * 0.80, p2z = oz + dz * droop * 0.66;
-    const p3x = ox + dx * droop * 1.18, p3y = h * 0.94, p3z = oz + dz * droop * 1.18;
+    const p1x = ox + dx * droop * 0.30, p1y = h * 0.56, p1z = oz + dz * droop * 0.30;
+    const p2x = ox + dx * droop * 0.84, p2y = h * 0.88, p2z = oz + dz * droop * 0.84;
+    const p3x = ox + dx * droop * 1.52, p3y = h * 0.54, p3z = oz + dz * droop * 1.52;
     const bGeo = new THREE.BufferGeometry();
     bGeo.setAttribute('position', new THREE.Float32BufferAttribute([
       ox - px, 0, oz - pz,
@@ -2229,14 +2231,16 @@ function buildStreamEmbankments() {
         // Riparian reeds strictly in damp shoreline pockets along pastoral Ilissos (`+0.44..1.02m` on wet gravel bank);
         // keep dressed masonry-walled Eridanos curbs clean (no stiff spikes sprouting out of dressed limestone canal walls in W02!)
         if (sKey === 'eridanos') continue;
-        if (r1 < 0.50) continue;
-        const baseOff = st.width * 0.5 + 0.44 + r2 * 0.58;
-        const nTufts = r1 > 0.74 ? 4 : 3;
+        // P1-3 FIX (T18): Natural irregular non-uniform clumping along Ilissos shoreline (breaks regular spacing in T04!)
+        if (r1 < 0.56) continue;
+        const baseOff = st.width * 0.5 + 0.38 + r2 * 0.68;
+        const nTufts = r1 > 0.82 ? 5 : (r1 > 0.68 ? 3 : 2);
+        const clumpShift = Math.sin(i * 2.7 + side * 1.9) * 1.35;
         for (let tIdx = 0; tIdx < nTufts; tIdx++) {
           const th = Math.sin(i * 29.3 + tIdx * 57.1 + side * 19.7) * 43758.5453;
           const rt = th - Math.floor(th);
-          const off = baseOff + (rt - 0.25) * 0.45;
-          const along = (tIdx - (nTufts - 1) * 0.5) * 0.62 + (rt - 0.5) * 0.42;
+          const off = baseOff + (rt - 0.35) * 0.55;
+          const along = clumpShift + (tIdx - (nTufts - 1) * 0.5) * 0.42 + (rt - 0.5) * 0.65;
           const px = bx + rx * side * off + tx * along;
           const pz = bz + rz * side * off + tz * along;
           // Strictly exclude boulders so NO reed tuft ever spears through a river stone!
@@ -2250,7 +2254,7 @@ function buildStreamEmbankments() {
             }
           }
           if (hitsBoulder) continue;
-          reedSpots.push({ x: px, y: heightAt(px, pz) - 0.02, z: pz, ry: (r1 + rt * 0.6) * Math.PI * 2, sc: 0.55 + rt * 0.68 });
+          reedSpots.push({ x: px, y: heightAt(px, pz) - 0.02, z: pz, ry: (r1 + rt * 0.6) * Math.PI * 2, sc: 0.48 + rt * 0.92 });
         }
       }
     }

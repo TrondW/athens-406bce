@@ -7,8 +7,8 @@
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
-  color, vec2, vec3, float, uv, attribute, positionLocal, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, time,
-  instancedBufferAttribute, mix, smoothstep, clamp, abs, fract, floor, exp, sin, cos, pow, dot, normalize, length, step,
+  color, vec2, vec3, vec4, float, uv, attribute, positionLocal, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix, transformNormalByViewMatrix, time,
+  instancedBufferAttribute, mix, smoothstep, clamp, abs, fract, floor, exp, sin, cos, pow, dot, normalize, length, step, min,
   bumpMap, mx_noise_float, mx_fractal_noise_float, texture,
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -2266,29 +2266,30 @@ function buildUrbanCivicProps() {
   ], false);
   const vineParts = [];
   const pLeafRnd = mulberry32(4061842);
-  // Crisp thin irregular angled vine-leaf cards with airy daylight gaps between rafters (ZERO Play-Doh cushions!)
-  for (let vx = -2.45; vx <= 2.46; vx += 0.44) {
-    for (let vz = -1.65; vz <= 1.66; vz += 0.46) {
-      if (pLeafRnd() < 0.24) continue; // airy sky gaps so timber rafters show through!
-      for (let c = 0; c < 2; c++) {
-        const card = new THREE.TetrahedronGeometry(0.18 + pLeafRnd() * 0.10, 0);
-        card.scale(1.65, 0.14, 1.15);
-        card.rotateX((pLeafRnd() - 0.5) * 0.55);
+  // P1-4 FIX (T27): Lush dense overlapping Mediterranean grapevine canopy & trailing shaded rafter-edge drapes (`T11`, `T12`)!
+  for (let vx = -2.70; vx <= 2.71; vx += 0.38) {
+    for (let vz = -1.90; vz <= 1.91; vz += 0.40) {
+      const edgeNorm = Math.max(Math.abs(vx) / 2.70, Math.abs(vz) / 1.90);
+      if (edgeNorm > 0.86 && pLeafRnd() < 0.45) continue;
+      if (pLeafRnd() < 0.10) continue;
+      for (let c = 0; c < 3; c++) {
+        const s = 0.60 + pLeafRnd() * 0.30;
+        const card = new THREE.PlaneGeometry(s, s);
+        card.rotateX(-Math.PI * 0.5 + (pLeafRnd() - 0.5) * 0.80);
         card.rotateY(pLeafRnd() * Math.PI * 2);
-        card.rotateZ((pLeafRnd() - 0.5) * 0.45);
+        card.rotateZ((pLeafRnd() - 0.5) * 0.48);
+        const dropEdge = edgeNorm > 0.76 ? -0.32 * (edgeNorm - 0.72) * 3.0 : 0.0;
         card.translate(
-          vx + (pLeafRnd() - 0.5) * 0.26,
-          3.34 + (pLeafRnd() - 0.5) * 0.14,
-          vz + (pLeafRnd() - 0.5) * 0.26,
+          vx + (pLeafRnd() - 0.5) * 0.34,
+          3.36 + dropEdge + (pLeafRnd() - 0.5) * 0.16,
+          vz + (pLeafRnd() - 0.5) * 0.34,
         );
         vineParts.push(nonIdx(card));
       }
     }
   }
   const pergolaVineGeo = mergeGeometries(vineParts, false);
-  const vineMat = new THREE.MeshStandardNodeMaterial({ color: 0x3b5025, roughness: 0.86, metalness: 0.0 });
-  const vN = mx_noise_float(positionWorld.mul(3.4)).mul(0.5).add(0.5);
-  vineMat.colorNode = mix(color(0x243416), color(0x526734), vN);
+  const vineMat = createGrapeVineLeafMaterial();
 
   const pergolaSpots = [
     { x: -378, z: -454, ry: 0.18 }, // South of Stoa of Zeus (View 4 left!)
@@ -2781,12 +2782,68 @@ function buildIconicCivicAndSacredLandmarks() {
   const waterPoolMat = createFountainPoolMaterial();
   const smokeMat = createIncenseSmokeMaterial();
   const bannerMat = createWovenCanvasMaterial({ animateBreeze: true, sssGain: 0.92 });
-  const oliveGarlandMat = new THREE.MeshStandardNodeMaterial({ roughness: 0.86, metalness: 0.0, side: THREE.DoubleSide });
+  // P0-6 FIX (T16): Organic Panathenaic woven olive & bay-laurel garland with bold crimson-terracotta & saffron-gold diagonal spiral wraps!
+  const garlandTex = (() => {
+    const cv = document.createElement('canvas');
+    cv.width = 512; cv.height = 256;
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, 512, 256);
+    ctx.strokeStyle = '#62563d';
+    ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.moveTo(4, 128); ctx.lineTo(508, 128); ctx.stroke();
+    const gRnd = mulberry32(406991);
+    for (let i = 0; i < 58; i++) {
+      const t = (i + 0.4 + gRnd() * 0.3) / 58;
+      const lx = 10 + t * 492;
+      const side = (i % 2 === 0) ? -1 : 1;
+      const ang = side * (0.34 + gRnd() * 0.62) + (gRnd() - 0.5) * 0.24;
+      const len = 34 + gRnd() * 28;
+      const wid = 8.5 + gRnd() * 5.0;
+      ctx.save();
+      ctx.translate(lx, 128 + side * (2 + gRnd() * 8));
+      ctx.rotate(ang);
+      ctx.fillStyle = (i % 4 === 0) ? '#8a9876' : (i % 3 === 0 ? '#687a4e' : '#4a5c38');
+      ctx.beginPath();
+      ctx.ellipse(len * 0.46, 0, len * 0.52, wid, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#9aa888';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(2, 0); ctx.lineTo(len * 0.85, 0); ctx.stroke();
+      ctx.restore();
+    }
+    for (const rx of [118, 256, 394]) {
+      ctx.save();
+      ctx.translate(rx, 128);
+      ctx.rotate(0.42);
+      ctx.fillStyle = '#b8422a';
+      ctx.fillRect(-18, -36, 36, 72);
+      ctx.fillStyle = '#dfb04c';
+      ctx.fillRect(-7, -36, 14, 72);
+      ctx.restore();
+    }
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  })();
+  const oliveGarlandMat = new THREE.MeshLambertNodeMaterial({
+    map: garlandTex,
+    alphaTest: 0.34,
+    reflectivity: 0.0,
+    side: THREE.DoubleSide,
+  });
   oliveGarlandMat.name = 'panathenaic-olive-foliage-tsl';
-  const gN = mx_noise_float(positionWorld.mul(12.5)).mul(0.5).add(0.5);
-  const gFine = mx_noise_float(positionWorld.mul(28.0)).mul(0.5).add(0.5);
-  oliveGarlandMat.colorNode = mix(color(0x2b3620), color(0x4f5f3c), clamp(gN.mul(0.65).add(gFine.mul(0.35)), 0.0, 1.0));
-  oliveGarlandMat.normalNode = bumpMap(gFine, float(0.78));
+  const gSamp = texture(garlandTex);
+  oliveGarlandMat.colorNode = vec4(gSamp.rgb, gSamp.a);
+  oliveGarlandMat.emissiveNode = gSamp.rgb.mul(0.14);
+  const garlandRibbonMat = new THREE.MeshLambertNodeMaterial({
+    color: 0xb8442c,
+    reflectivity: 0.0,
+    side: THREE.DoubleSide,
+  });
+  garlandRibbonMat.name = 'panathenaic-garland-ribbons';
+  garlandRibbonMat.colorNode = mix(color(0xb8422a), color(0xdfb04c), smoothstep(float(0.36), float(0.64), uv().x));
+  garlandRibbonMat.emissiveNode = color(0x7a341c).mul(0.18);
   const terracotta = marbleMaterial({ variant: 'terracotta' });
   const darkStone = marbleMaterial({ variant: 'hymettian' });
   const forgeEmberMat = createForgeEmberMaterial();
@@ -3082,6 +3139,7 @@ function buildIconicCivicAndSacredLandmarks() {
   poleBannerIM.castShadow = false; poleBannerIM.userData.castShadow = false;
 
   const garlandSwagParts = [];
+  const garlandRibbonParts = [];
   const dummy = new THREE.Object3D();
   const col = new THREE.Color();
   garlandSpans.forEach((sp, idx) => {
@@ -3102,8 +3160,8 @@ function buildIconicCivicAndSacredLandmarks() {
       col.setHex(sp.col);
       poleBannerIM.setColorAt(k, col);
     });
-    // Slender delicate Mediterranean olive-leaf garland (0.10-0.12m radius, muted sage-olive leaf tufts, ZERO thick green ribbons!)
-    const nSeg = Math.max(16, Math.floor(spanLen / 0.48));
+    // P0-6 FIX (T16): Plush irregular 3D woven olive-bough garland + fluttering crimson-terracotta & saffron-gold hanging festival ribbon tails!
+    const nSeg = Math.max(24, Math.floor(spanLen / 0.36));
     const curvePts = [];
     for (let j = 0; j <= nSeg; j++) {
       const t = j / nSeg;
@@ -3111,19 +3169,49 @@ function buildIconicCivicAndSacredLandmarks() {
       const gz = sp.z0 + (sp.z1 - sp.z0) * t;
       const gy = (y0 + sp.h) * (1 - t) + (y1 + sp.h) * t - Math.sin(t * Math.PI) * 0.85;
       curvePts.push(new THREE.Vector3(gx, gy, gz));
-      if (j > 0 && j < nSeg) {
-        const fullness = 0.78 + Math.sin(t * Math.PI) * 0.30;
-        for (let f = 0; f < 2; f++) {
-          const leaf = new THREE.PlaneGeometry(0.19 * fullness, 0.095 * fullness);
-          leaf.rotateZ((f === 0 ? 0.55 : -0.55) + Math.sin(j * 2.7 + idx) * 0.35);
-          leaf.rotateY(yaw + (f === 0 ? 0.75 : -0.75) + Math.cos(j * 1.9) * 0.25);
-          leaf.translate(gx, gy - 0.01, gz);
-          garlandSwagParts.push(nonIdx(leaf));
+    }
+    const curve = new THREE.CatmullRomCurve3(curvePts);
+    const segCount = Math.max(16, Math.floor(spanLen / 0.56));
+    const upRef = new THREE.Vector3(0, 1, 0);
+    const tmpM = new THREE.Matrix4();
+    const tmpQ = new THREE.Quaternion();
+    const tmpX = new THREE.Vector3();
+    const tmpY = new THREE.Vector3();
+    const tmpZ = new THREE.Vector3();
+    for (let j = 0; j < segCount; j++) {
+      const t0 = j / segCount;
+      const t1 = (j + 1) / segCount;
+      const tm = (t0 + t1) * 0.5;
+      const p0 = curve.getPoint(t0);
+      const p1 = curve.getPoint(t1);
+      const mid = p0.clone().add(p1).multiplyScalar(0.5);
+      const segLen = p0.distanceTo(p1) * 1.24;
+      tmpX.subVectors(p1, p0).normalize();
+      tmpZ.crossVectors(tmpX, upRef).normalize();
+      if (tmpZ.lengthSq() < 1e-4) tmpZ.set(1, 0, 0);
+      tmpY.crossVectors(tmpZ, tmpX).normalize();
+      tmpM.makeBasis(tmpX, tmpY, tmpZ);
+      tmpQ.setFromRotationMatrix(tmpM);
+      const fullness = (0.30 + Math.sin(tm * Math.PI) * 0.10) * (0.90 + ((j * 7 + idx) % 5) * 0.05);
+      for (let f = 0; f < 3; f++) {
+        const card = new THREE.PlaneGeometry(segLen, fullness);
+        card.rotateX((f / 3) * Math.PI + ((j * 13 + idx * 5) % 11) * 0.27);
+        card.applyQuaternion(tmpQ);
+        card.translate(mid.x, mid.y, mid.z);
+        garlandSwagParts.push(nonIdx(card));
+      }
+      if (j > 0 && j < segCount - 1 && j % 3 === 1) {
+        for (const rSide of [-1, 1]) {
+          const rLen = 0.44 + ((j + idx) % 3) * 0.14;
+          const rib = new THREE.PlaneGeometry(0.068, rLen);
+          rib.translate(0, -rLen * 0.5, 0);
+          rib.rotateZ(rSide * 0.18 + Math.sin(j * 1.7 + idx) * 0.12);
+          rib.rotateY(yaw + rSide * 0.42);
+          rib.translate(mid.x, mid.y - 0.04, mid.z);
+          garlandRibbonParts.push(nonIdx(rib));
         }
       }
     }
-    const curve = new THREE.CatmullRomCurve3(curvePts);
-    garlandSwagParts.push(nonIdx(new THREE.TubeGeometry(curve, 14, 0.022, 5, false)));
   });
   poleIM.instanceMatrix.needsUpdate = true;
   finialIM.instanceMatrix.needsUpdate = true;
@@ -3132,7 +3220,10 @@ function buildIconicCivicAndSacredLandmarks() {
   const garlandSwagsMesh = new THREE.Mesh(mergeGeometries(garlandSwagParts, false), oliveGarlandMat);
   garlandSwagsMesh.name = 'panathenaic-olive-garlands';
   garlandSwagsMesh.castShadow = false; garlandSwagsMesh.userData.castShadow = false;
-  g.add(poleIM, finialIM, poleBannerIM, garlandSwagsMesh);
+  const garlandRibbonsMesh = new THREE.Mesh(mergeGeometries(garlandRibbonParts, false), garlandRibbonMat);
+  garlandRibbonsMesh.name = 'panathenaic-garland-ribbons';
+  garlandRibbonsMesh.castShadow = false; garlandRibbonsMesh.userData.castShadow = false;
+  g.add(poleIM, finialIM, poleBannerIM, garlandSwagsMesh, garlandRibbonsMesh);
 
   // ---- 4. ACROPOLIS MASON'S WOODEN TIMBER CRANE (POLYSPASTOS) & SUSPENDED MARBLE COLUMN DRUM (V2!) ----
   {
@@ -3298,36 +3389,63 @@ function buildDionysianSanctuaryOverhaul(propPools) {
     ...[-1.6, -0.8, 0, 0.8, 1.6].map((rz) => boxG(arborW + 0.5, 0.08, 0.08, 0, arborH + 0.23, rz)),
   ], false);
 
-  // Thin, lacy irregular angled grapevine leaf-cards with airy daylight gaps over timber rafters (ZERO Play-Doh cushions!)
+  // P1-3 FIX (T30): Thick mounded 3D Mediterranean Dionysian grapevine roof blanket + cascading vertical eave curtains (`0.45..0.95m`)!
   const vineCanopyParts = [];
   const arbRnd = mulberry32(406612);
-  for (let vx = -2.95; vx <= 2.96; vx += 0.46) {
-    for (let vz = -2.05; vz <= 2.06; vz += 0.48) {
-      if (arbRnd() < 0.26) continue; // open sky gaps so cedar rafters read cleanly!
-      for (let c = 0; c < 2; c++) {
-        const leaf = new THREE.TetrahedronGeometry(0.18 + arbRnd() * 0.11, 0);
-        leaf.scale(1.65, 0.14, 1.15);
-        leaf.rotateX((arbRnd() - 0.5) * 0.55);
+  for (let vx = -3.05; vx <= 3.06; vx += 0.42) {
+    for (let vz = -2.15; vz <= 2.16; vz += 0.44) {
+      const edgeA = Math.max(Math.abs(vx) / (arborW * 0.5), Math.abs(vz) / (arborD * 0.5));
+      if (edgeA > 0.90 && arbRnd() < 0.35) continue;
+      if (arbRnd() < 0.08) continue;
+      for (let c = 0; c < 3; c++) {
+        const s = 0.62 + arbRnd() * 0.30;
+        const leaf = new THREE.PlaneGeometry(s, s);
+        // Steeply angled overlapping vine mounds (`arborH + 0.10 .. +0.58m`) -> thick lush 3D volume at eye level in T11!
+        leaf.rotateX(-Math.PI * 0.5 + (arbRnd() - 0.5) * 1.15);
         leaf.rotateY(arbRnd() * Math.PI * 2);
-        leaf.rotateZ((arbRnd() - 0.5) * 0.45);
+        leaf.rotateZ((arbRnd() - 0.5) * 0.68);
+        const moundH = 0.34 * Math.max(0.0, 1.0 - edgeA * 0.65);
         leaf.translate(
-          vx + (arbRnd() - 0.5) * 0.28,
-          arborH + 0.26 + (arbRnd() - 0.5) * 0.16,
-          vz + (arbRnd() - 0.5) * 0.28,
+          vx + (arbRnd() - 0.5) * 0.34,
+          arborH + 0.14 + moundH + (arbRnd() - 0.5) * 0.24,
+          vz + (arbRnd() - 0.5) * 0.34,
         );
         vineCanopyParts.push(nonIdx(leaf));
       }
     }
   }
-  // Delicate climbing vine leaf sprigs wrapping the 4 timber posts
+  // Cascading vertical grapevine leaf curtains draping `0.45..0.95m` down ALL 4 eaves & girders (`T11 (0-24%, 64-70%)`)!
+  for (let vx = -3.0; vx <= 3.01; vx += 0.38) {
+    for (const sideZ of [-1, 1]) {
+      const dropLen = 0.42 + arbRnd() * 0.52;
+      for (let dy = 0.0; dy < dropLen; dy += 0.28) {
+        const cur = new THREE.PlaneGeometry(0.46 + arbRnd() * 0.18, 0.48 + arbRnd() * 0.18);
+        cur.rotateY((arbRnd() - 0.5) * 0.9 + (sideZ < 0 ? Math.PI : 0));
+        cur.rotateX((arbRnd() - 0.5) * 0.45);
+        cur.translate(vx + (arbRnd() - 0.5) * 0.16, arborH + 0.06 - dy, sideZ * (arborD * 0.46 + 0.06 + (arbRnd() - 0.5) * 0.14));
+        vineCanopyParts.push(nonIdx(cur));
+      }
+    }
+  }
+  for (let vz = -1.95; vz <= 1.96; vz += 0.40) {
+    for (const sideX of [-1, 1]) {
+      const dropLen = 0.40 + arbRnd() * 0.50;
+      for (let dy = 0.0; dy < dropLen; dy += 0.28) {
+        const cur = new THREE.PlaneGeometry(0.46 + arbRnd() * 0.18, 0.48 + arbRnd() * 0.18);
+        cur.rotateY(Math.PI * 0.5 + (arbRnd() - 0.5) * 0.9);
+        cur.rotateX((arbRnd() - 0.5) * 0.45);
+        cur.translate(sideX * (arborW * 0.48 + 0.06 + (arbRnd() - 0.5) * 0.14), arborH + 0.06 - dy, vz + (arbRnd() - 0.5) * 0.16);
+        vineCanopyParts.push(nonIdx(cur));
+      }
+    }
+  }
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      for (let h = 0.55; h < arborH; h += 0.42) {
+      for (let h = 0.65; h < arborH; h += 0.48) {
         const ang = h * 2.8 + sx;
-        const sprig = new THREE.TetrahedronGeometry(0.14, 0);
-        sprig.scale(1.4, 0.22, 0.9);
+        const sprig = new THREE.PlaneGeometry(0.32, 0.32);
         sprig.rotateY(ang);
-        sprig.rotateZ(0.45);
+        sprig.rotateZ(0.35);
         sprig.translate(
           sx * (arborW * 0.46) + Math.cos(ang) * 0.16,
           h,
@@ -3339,13 +3457,13 @@ function buildDionysianSanctuaryOverhaul(propPools) {
   }
   const arborVineGeo = mergeGeometries(vineCanopyParts, false);
 
-  // Hanging purple wine-grape clusters dangling beneath the trellis rafters!
+  // Rich hanging dark-amethyst wine-grape clusters dangling visibly beneath the trellis rafters (`T11` eye level!)
   const grapeParts = [];
-  for (let gx = -2.2; gx <= 2.21; gx += 1.1) {
-    for (let gz = -1.3; gz <= 1.31; gz += 1.3) {
-      const cone = new THREE.ConeGeometry(0.16, 0.42, 6);
+  for (let gx = -2.5; gx <= 2.51; gx += 0.82) {
+    for (let gz = -1.6; gz <= 1.61; gz += 0.92) {
+      const cone = new THREE.ConeGeometry(0.18, 0.48, 6);
       cone.rotateX(Math.PI);
-      cone.translate(gx + Math.sin(gx + gz) * 0.18, arborH - 0.14, gz + Math.cos(gx * 2) * 0.14);
+      cone.translate(gx + Math.sin(gx + gz) * 0.18, arborH - 0.22 - (Math.abs(Math.sin(gx * 3.1)) * 0.18), gz + Math.cos(gx * 2) * 0.14);
       grapeParts.push(nonIdx(cone));
     }
   }
@@ -3364,7 +3482,7 @@ function buildDionysianSanctuaryOverhaul(propPools) {
   ];
 
   const arbTimberIM = new THREE.InstancedMesh(arborTimberGeo, timber, arborSpots.length);
-  const arbVineIM = new THREE.InstancedMesh(arborVineGeo, vineLeafMat, arborSpots.length);
+  const arbVineIM = new THREE.InstancedMesh(arborVineGeo, createGrapeVineLeafMaterial(), arborSpots.length);
   const arbGrapeIM = new THREE.InstancedMesh(arborGrapeGeo, grapeMat, arborSpots.length);
   for (const im of [arbTimberIM, arbVineIM, arbGrapeIM]) {
     im.castShadow = false;
@@ -6088,7 +6206,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
       [312.0, 248.5, 1.12], [312.5, 248.7, 1.08], [313.0, 249.1, 1.02], [312.7, 248.1, 0.98],
       [310.5, 249.3, 1.04], [311.0, 249.6, 0.98], [311.4, 250.0, 0.92], [311.1, 248.8, 0.96],
       [313.5, 247.6, 1.06], [314.0, 247.8, 1.00], [314.4, 248.2, 0.92], [313.8, 247.0, 0.96],
-      [316.1, 240.2, 0.94], [316.6, 239.9, 0.92], [317.0, 239.6, 0.86], [310.0, 246.1, 0.96],
+      [313.2, 249.3, 0.94], [313.9, 249.1, 0.92], [314.5, 248.7, 0.86], [310.0, 246.1, 0.96],
       [310.9, 246.5, 1.02], [311.7, 247.0, 0.98], [312.5, 246.5, 0.96], [313.3, 246.0, 0.98],
       [309.7, 244.3, 0.92], [311.9, 249.5, 0.96], [313.3, 248.6, 1.00], [314.7, 247.4, 0.92],
       [309.0, 244.5, 0.96], [309.5, 246.9, 1.00], [310.4, 247.8, 0.98], [311.6, 247.9, 1.04],
@@ -6116,22 +6234,55 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
             const gg = m.geometry.clone();
             gg.applyMatrix4(m.matrixWorld);
             const rawM = Array.isArray(m.material) ? m.material[0] : m.material;
-            const gMat = new THREE.MeshStandardNodeMaterial({
+            if (rawM?.map) rawM.map.anisotropy = 4;
+            // Warm sunlit Mediterranean Attica pasture grass (wide soft sunlit blades -> ZERO T10 pepper-confetti aliasing!)
+            const gMat = new THREE.MeshLambertNodeMaterial({
               map: rawM?.map || null,
-              normalMap: rawM?.normalMap || null,
-              roughness: 0.88,
-              metalness: 0.0,
-              alphaTest: 0.35,
+              alphaTest: 0.20,
+              reflectivity: 0.0,
               side: THREE.DoubleSide,
             });
-            const gim = new THREE.InstancedMesh(gg, gMat, grassSpots.length);
+            gMat.name = `animals-grazing-pasture-grass-${mi}`;
+            const gTex = rawM?.map ? texture(rawM.map) : vec4(vec3(0.28, 0.28, 0.16), float(1.0));
+            const gLuma = gTex.r.mul(0.30).add(gTex.g.mul(0.59)).add(gTex.b.mul(0.11));
+            const warmPasture = vec3(gLuma.mul(1.22), gLuma.mul(1.24), gLuma.mul(0.76));
+            const gCol = mix(gTex.rgb, warmPasture, float(0.55)).mul(vec3(1.02, 1.00, 0.78));
+            // P0-5 FIX (T14): Soft, low, overlapping warm golden-ochre & dusty-olive Attica summer meadow drifts (ZERO vertical bristle confetti in T10!)
+            const gAlbed = clamp(mix(gCol, vec3(0.32, 0.29, 0.16), float(0.62)), vec3(0.16, 0.15, 0.08), vec3(0.42, 0.38, 0.24));
+            const gDist = length(cameraPosition.sub(positionWorld));
+            const gAlpha = min(float(1.0), gTex.a.mul(mix(float(1.0), float(1.42), smoothstep(float(6.0), float(28.0), gDist))));
+            gMat.colorNode = vec4(gAlbed, gAlpha);
+            const grassN = normalize(mix(vec3(0.0, 1.0, 0.0), normalize(normalWorldGeometry), float(0.15)));
+            gMat.normalNode = normalize(transformNormalByViewMatrix(grassN, cameraViewMatrix));
+            const gH = clamp(positionGeometry.y.mul(2.8), 0.0, 1.0);
+            gMat.emissiveNode = gAlbed.mul(mix(float(0.36), float(0.48), gH)).mul(SKY_UNIFORMS.dayFactor);
+            // Expand into dense soft overlapping pasture carpet drifts on BOTH right sheep paddock AND left Rotunda lawn (`P2-2`)!
+            const denseGrassSpots = [];
+            for (let gi = 0; gi < grassSpots.length; gi++) {
+              const [gx, gz, gsc] = grassSpots[gi];
+              denseGrassSpots.push([gx, gz, gsc]);
+              denseGrassSpots.push([gx + (grnd() - 0.5) * 0.9, gz + (grnd() - 0.5) * 0.9, gsc * (0.85 + grnd() * 0.35)]);
+            }
+            // P1-3 FIX (T21): Compute exact visible camera-left flank of T10 ([305,226] -> [345,268]) in (Forward, Left) camera coordinates!
+            // F = (+0.690, +0.724), LEFT = (+0.724, -0.690): dist = 7..34m ahead, side = 5.2..19.5m left -> seamless lush golden-olive left lawn!
+            for (let li = 0; li < 240; li++) {
+              const distF = 7.0 + grnd() * 27.0;
+              const sideL = 5.2 + grnd() * 14.5;
+              const lx = 305.0 + distF * 0.690 + sideL * 0.724;
+              const lz = 226.0 + distF * 0.724 - sideL * 0.690;
+              const tR = Math.max(0, Math.min(1, ((lx - 292) * 48 + (lz - 208) * 57) / (48 * 48 + 57 * 57)));
+              const dRoad = Math.hypot(lx - (292 + 48 * tR), lz - (208 + 57 * tR));
+              if (dRoad < 4.9) continue;
+              denseGrassSpots.push([lx, lz, 1.10 + grnd() * 0.48]);
+            }
+            const gim = new THREE.InstancedMesh(gg, gMat, denseGrassSpots.length);
             gim.name = `animals:grazing-polyhaven-grass:${mi}`;
             gim.castShadow = false;
             gim.receiveShadow = true;
-            // Keep a clean 0.30m hoof-clearance exclusion around the foreground Ilissos sheep so grass never slices ankles (`A11`)!
+            // Keep a clean 0.34m hoof-clearance exclusion around the foreground Ilissos sheep so grass never slices ankles (`A11`)!
             const sheepPts = [[312.5, 248.7], [310.9, 249.5], [313.9, 247.7]];
-            for (let gi = 0; gi < grassSpots.length; gi++) {
-              let [gx, gz, gsc] = grassSpots[gi];
+            for (let gi = 0; gi < denseGrassSpots.length; gi++) {
+              let [gx, gz, gsc] = denseGrassSpots[gi];
               for (const [sx, sz] of sheepPts) {
                 const d = Math.hypot(gx - sx, gz - sz);
                 if (d < 0.34) {
@@ -6140,9 +6291,9 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
                   gz = sz + Math.sin(ang) * 0.42;
                 }
               }
-              pd.position.set(gx, propSurfaceY(gx, gz, 0.015), gz);
+              pd.position.set(gx, propSurfaceY(gx, gz, 0.01), gz);
               pd.rotation.set(0, grnd() * Math.PI * 2, 0);
-              pd.scale.set(gsc, gsc * 0.95, gsc);
+              pd.scale.set(gsc * 1.62, gsc * 0.56, gsc * 1.62);
               pd.updateMatrix();
               gim.setMatrixAt(gi, pd.matrix);
             }
