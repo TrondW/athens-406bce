@@ -57,6 +57,9 @@ export class StreetWalkerController {
     this.getSurfaceType = getSurfaceType;
 
     this.active = false;
+    this.thirdPerson = false;
+    this._avatarGroup = null;
+    this._avatarYaw = 0;
     this.standEyeHeight = 1.68;
     this.crouchEyeHeight = 1.08;
     this.eyeHeight = this.standEyeHeight;
@@ -315,9 +318,48 @@ export class StreetWalkerController {
     this.enterAt(wx, wz, yaw, pitch);
   }
 
+  toggleThirdPerson() {
+    this.thirdPerson = !this.thirdPerson;
+    if (this.thirdPerson && !this._avatarGroup) {
+      this._buildProtagonistAvatar();
+    }
+    if (this._avatarGroup) {
+      this._avatarGroup.visible = this.active && this.thirdPerson;
+    }
+    if (this.active) this._syncCameraToWorld();
+    return this.thirdPerson;
+  }
+
+  _buildProtagonistAvatar() {
+    const g = new THREE.Group();
+    g.name = 'athens-protagonist-avatar';
+    const chitonMat = new THREE.MeshStandardNodeMaterial({ color: 0xc8baa0, roughness: 0.88, metalness: 0.0 });
+    const cloakMat = new THREE.MeshStandardNodeMaterial({ color: 0x763930, roughness: 0.90, metalness: 0.0 });
+    const skinMat = new THREE.MeshStandardNodeMaterial({ color: 0xb47f5c, roughness: 0.68, metalness: 0.0 });
+    const hairMat = new THREE.MeshStandardNodeMaterial({ color: 0x2c2018, roughness: 0.72, metalness: 0.0 });
+
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.32, 12), chitonMat);
+    body.position.y = 0.68;
+    body.castShadow = true;
+    const cloak = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.25, 0.74, 12), cloakMat);
+    cloak.position.set(0, 1.02, 0.01);
+    cloak.rotation.z = 0.08;
+    cloak.castShadow = true;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 10), skinMat);
+    head.position.y = 1.54;
+    head.castShadow = true;
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.122, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
+    hair.position.set(0, 1.56, 0.01);
+    g.add(body, cloak, head, hair);
+    g.visible = false;
+    this.engine.scene.add(g);
+    this._avatarGroup = g;
+  }
+
   exitToOrbit() {
     if (!this.active) return;
     this.active = false;
+    if (this._avatarGroup) this._avatarGroup.visible = false;
     this.isCrouching = false;
     this._velY = 0;
     this._isGrounded = true;
@@ -406,13 +448,51 @@ export class StreetWalkerController {
 
   _syncCameraToWorld(bobOffset = 0) {
     const [lx, lz] = this.engine.floatingOrigin.worldToLocalXZ(this.worldPos.x, this.worldPos.z);
-    this.engine.camera.position.set(lx, this.worldPos.y + bobOffset, lz);
     const cosP = Math.cos(this.pitch);
     this.lookDir.set(
       -Math.sin(this.yaw) * cosP,
       Math.sin(this.pitch),
       -Math.cos(this.yaw) * cosP
     ).normalize();
+
+    if (this.thirdPerson && this._avatarGroup) {
+      this._avatarGroup.visible = this.active;
+      const spd = Math.hypot(this.velocity.x, this.velocity.z);
+      if (spd > 0.35) {
+        const moveYaw = Math.atan2(this.velocity.x, this.velocity.z);
+        let dy = moveYaw - this._avatarYaw;
+        while (dy > Math.PI) dy -= Math.PI * 2;
+        while (dy < -Math.PI) dy += Math.PI * 2;
+        this._avatarYaw += dy * 0.22;
+      } else {
+        let dy = (this.yaw + Math.PI) - this._avatarYaw;
+        while (dy > Math.PI) dy -= Math.PI * 2;
+        while (dy < -Math.PI) dy += Math.PI * 2;
+        this._avatarYaw += dy * 0.14;
+      }
+      this._avatarGroup.position.set(lx, this._feetY + Math.abs(bobOffset) * 0.65, lz);
+      this._avatarGroup.rotation.y = this._avatarYaw;
+
+      // Over-the-shoulder GTA/AC camera offset (3.1m behind, 0.45m right shoulder, ground-clamped!)
+      const rightX = Math.cos(this.yaw);
+      const rightZ = -Math.sin(this.yaw);
+      const camX = lx - this.lookDir.x * 3.1 + rightX * 0.45;
+      const camZ = lz - this.lookDir.z * 3.1 + rightZ * 0.45;
+      const [cwx, cwz] = this.engine.floatingOrigin.localToWorldXZ(camX, camZ);
+      const minCamY = heightAt(cwx, cwz) + 0.85;
+      const camY = Math.max(minCamY, this.worldPos.y + 0.32 - this.lookDir.y * 1.65);
+      this.engine.camera.position.set(camX, camY, camZ);
+      this.controls.target.set(
+        lx + this.lookDir.x * 8 + rightX * 0.25,
+        this.worldPos.y + 0.15 + this.lookDir.y * 8,
+        lz + this.lookDir.z * 8 + rightZ * 0.25
+      );
+      this.engine.camera.lookAt(this.controls.target);
+      return;
+    }
+
+    if (this._avatarGroup) this._avatarGroup.visible = false;
+    this.engine.camera.position.set(lx, this.worldPos.y + bobOffset, lz);
     this.controls.target.set(
       lx + this.lookDir.x * 8,
       this.worldPos.y + bobOffset + this.lookDir.y * 8,

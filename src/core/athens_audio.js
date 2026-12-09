@@ -329,6 +329,21 @@ export class AthensAudioEngine {
       waterSrc.start();
       waterLfo.start();
 
+      // 5. Dynamic Mediterranean Rainfall Patter Layer (silent when Clear; warm muffled patter indoors!)
+      const rainSrc = ctx.createBufferSource();
+      rainSrc.buffer = this._whiteBuf;
+      rainSrc.loop = true;
+      this._rainFilter = ctx.createBiquadFilter();
+      this._rainFilter.type = 'bandpass';
+      this._rainFilter.frequency.value = 1650;
+      this._rainFilter.Q.value = 0.65;
+      this._rainGain = ctx.createGain();
+      this._rainGain.gain.value = 0.0;
+      rainSrc.connect(this._rainFilter);
+      this._rainFilter.connect(this._rainGain);
+      this._rainGain.connect(this._masterGain);
+      rainSrc.start();
+
       this.initialized = true;
     } catch (_) {
       this.supported = false;
@@ -358,7 +373,7 @@ export class AthensAudioEngine {
   }
 
   /** Update spatial ambient layers at ~10 Hz (zero per-frame overhead). */
-  update(worldPos, lookDir, { insideInterior = false, solarHour = 12.0, altitudeAboveGround = 1.7 } = {}) {
+  update(worldPos, lookDir, { insideInterior = false, solarHour = 12.0, altitudeAboveGround = 1.7, rainIntensity = 0.0 } = {}) {
     if (!this.initialized || !this.ctx || this.ctx.state !== 'running' || this.muted) return;
     const nowMs = performance.now();
     if (nowMs - this._lastUpdateMs < 95) return;
@@ -383,8 +398,15 @@ export class AthensAudioEngine {
     const groundProximity = Math.max(0, 1.0 - Math.max(0, altitudeAboveGround - 12) / 95);
     const cicadaTarget = insideInterior
       ? 0.0028
-      : 0.017 * sunWarmth * groundProximity;
+      : 0.017 * sunWarmth * groundProximity * (1.0 - Math.min(1, rainIntensity * 0.9));
     this._cicadaGain.gain.setTargetAtTime(cicadaTarget, now, 0.30);
+
+    // 5. Dynamic Attic Rainfall Ambience (silenced when clear; warmly low-pass muffled inside roofed houses!)
+    if (this._rainGain && this._rainFilter) {
+      const rainTarget = rainIntensity * (insideInterior ? 0.036 : 0.115);
+      this._rainGain.gain.setTargetAtTime(rainTarget, now, 0.25);
+      this._rainFilter.frequency.setTargetAtTime(insideInterior ? 620 : 1850, now, 0.25);
+    }
 
     // 3. Spatialized Agora marketplace murmur near [-340, -440]
     const dAgora = Math.hypot(wx - AGORA_CENTER_X, wz - AGORA_CENTER_Z);

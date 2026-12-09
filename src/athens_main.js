@@ -19,7 +19,8 @@ import { buildAthensMicroScatterAndDecals } from './world/athens_micro_scatter.j
 import { StreetWalkerController } from './core/walker_controller.js';
 import { AthensAudioEngine } from './core/athens_audio.js';
 import { bakeCityGIProbeVolume } from './core/gi_probes.js';
-import { AthensWeatherAndNightSystem } from './core/weather_system.js';
+import { AthensWeatherAndNightSystem, WEATHER_UNIFORMS } from './core/weather_system.js';
+import { AthensMapOverlay } from './ui/athens_map_overlay.js';
 import { AthensInteriorStreamer } from './streaming/interior_streamer.js';
 import { AthensCityStreamer } from './streaming/city_streamer.js';
 import { CAMERA_BOOKMARKS } from './data/monuments_406bce.js';
@@ -37,6 +38,7 @@ const lightingPresetsEl = document.getElementById('lighting-presets');
 const weatherBtn = document.getElementById('weather-toggle');
 const polyBtn = document.getElementById('poly-toggle');
 const walkBtn = document.getElementById('walk-toggle');
+const mapBtn = document.getElementById('map-toggle');
 const audioBtn = document.getElementById('audio-toggle');
 const helpBtn = document.getElementById('help-toggle');
 const helpDrawerEl = document.getElementById('help-drawer');
@@ -228,6 +230,22 @@ async function boot() {
       });
     }
 
+    // Interactive 406 BCE Classical Athens Map Overlay (`N` key / Map button — click anywhere to walk!)
+    const mapOverlay = new AthensMapOverlay({
+      onFastTravel: (wx, wz, yaw) => {
+        walker.enterAt(wx, wz, yaw, -0.02);
+        syncFastTravelButtons();
+      },
+    });
+    if (mapBtn) {
+      mapBtn.addEventListener('click', () => {
+        const open = mapOverlay.toggle();
+        mapBtn.classList.toggle('active', open);
+        if (open) mapOverlay.render(walker.worldPos, walker.lookDir);
+        mapBtn.blur();
+      });
+    }
+
     // Audio mute toggle button (`M`)
     const syncAudioBtn = () => {
       if (!audioBtn) return;
@@ -387,12 +405,23 @@ async function boot() {
     const keys = new Set();
     window.addEventListener('keydown', (e) => {
       if (isTypingTarget(e.target)) return;
+      if (e.key === 'Escape' && mapOverlay.isOpen) {
+        mapOverlay.setOpen(false);
+        if (mapBtn) mapBtn.classList.remove('active');
+        return;
+      }
       if (e.key === 'Escape' && helpOpen) {
         setHelpOpen(false);
         return;
       }
       if (e.key >= '1' && e.key <= '9') {
         applyBookmark(Number(e.key));
+      } else if ((e.key === 'v' || e.key === 'V') && !e.repeat && walker.active) {
+        walker.toggleThirdPerson();
+      } else if ((e.key === 'n' || e.key === 'N') && !e.repeat) {
+        const open = mapOverlay.toggle();
+        if (mapBtn) mapBtn.classList.toggle('active', open);
+        if (open) mapOverlay.render(walker.worldPos, walker.lookDir);
       } else if ((e.key === 'p' || e.key === 'P') && !e.repeat) {
         setPolychromy(!polyOn);
       } else if ((e.key === 'r' || e.key === 'R') && !e.repeat) {
@@ -637,12 +666,16 @@ async function boot() {
       const iStats = interiorStreamer.stats;
       const cStats = cityStreamer.stats;
 
-      // Update spatial procedural soundscape (~10 Hz internal throttle)
+      // Update spatial procedural soundscape (~10 Hz internal throttle) + live 406 BCE map marker if open
       audio.update(walker.worldPos, walker.lookDir, {
         insideInterior: Boolean(iStats.insideBuilding),
         solarHour: engine.dateSpec?.localSolarHour ?? 12.0,
         altitudeAboveGround: cStats.altitudeAboveGround,
+        rainIntensity: WEATHER_UNIFORMS.rainIntensity.value,
       });
+      if (mapOverlay.isOpen) {
+        mapOverlay.render(walker.worldPos, walker.lookDir);
+      }
 
       // Update diegetic Walk Mode reticle & look-at context pill (~12 Hz)
       if (hudVisible && walker.active && now - lastContextUpdateMs >= 80) {

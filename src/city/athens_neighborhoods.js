@@ -1453,41 +1453,71 @@ function createAtticPlasterMaterial() {
   return mat;
 }
 
-/** Warm dark-umber wooden shutter/recessed interior TSL material with crisp procedural wooden mullions (0 extra tris!). */
+/**
+ * Interior-Mapped Parallax 3D Room + Wooden Louver/Mullion TSL Material for ALL 5,295 Athenian Houses!
+ * Computes analytic tangent-space parallax depth behind each window pane (`0` extra triangles!) revealing
+ * receding plastered room walls, timber ceiling beams, warm floor plane & flickering oil-lamp glow at night!
+ */
 function createWarmRecessMaterial() {
   const mat = new THREE.MeshStandardNodeMaterial({
     color: 0xffffff,
-    roughness: 0.90,
+    roughness: 0.88,
     metalness: 0.0,
   });
   mat.name = 'athens-warm-recess-tsl';
   const u = uv().x;
   const v = uv().y;
   const wp = positionWorld;
-  // Subtle horizontal wooden louver slats + crisp warm cedar cross-mullion bars + shadowed umber interior gradient
+  const nW = normalize(normalWorldGeometry);
+  const viewW = normalize(cameraPosition.sub(wp));
+
+  // Build orthonormal tangent basis on each window quad to cast a real 3D interior parallax ray into the room!
+  const upRef = vec3(0.0, 1.0, 0.0);
+  const tangW = normalize(vec3(nW.z.negate(), float(0.0), nW.x).add(vec3(1e-4, 0.0, 0.0)));
+  const vX = dot(viewW, tangW);
+  const vY = dot(viewW, upRef);
+  const vZ = max(abs(dot(viewW, nW)), float(0.22));
+  const roomDepth = float(0.72);
+  // Shift interior room UV opposite to viewing angle for true 3D room depth behind mullions
+  const iu = clamp(u.sub(vX.div(vZ).mul(roomDepth).mul(0.28)), 0.0, 1.0);
+  const iv = clamp(v.sub(vY.div(vZ).mul(roomDepth).mul(0.28)), 0.0, 1.0);
+
+  // Interior room shading: dark timber ceiling top, warm ochre/plaster back wall, shaded floor bottom & side walls
+  const isCeil = smoothstep(0.76, 0.90, iv);
+  const isFloor = float(1.0).sub(smoothstep(0.10, 0.24, iv));
+  const isSideWall = clamp(float(1.0).sub(smoothstep(0.04, 0.20, iu)).add(smoothstep(0.80, 0.96, iu)), 0.0, 1.0);
+  const roomTone = mix(
+    mix(vec3(0.32, 0.24, 0.17), vec3(0.22, 0.15, 0.10), isSideWall.mul(0.75)),
+    vec3(0.18, 0.12, 0.08),
+    clamp(isCeil.add(isFloor.mul(0.8)), 0.0, 1.0),
+  );
+  // Subtle interior ceiling timber joists visible when looking up into upper windows
+  const beamRib = sin(iu.mul(22.0)).mul(0.5).add(0.5).mul(isCeil).mul(0.12);
+
+  // Subtle horizontal wooden louver slats + crisp warm cedar cross-mullion bars
   const slat = sin(v.mul(44.0)).mul(0.5).add(0.5);
-  const frameAO = smoothstep(0.0, 0.16, u).mul(smoothstep(0.0, 0.16, float(1.0).sub(u)))
-    .mul(smoothstep(0.0, 0.20, float(1.0).sub(v)));
-  const mullV = float(1.0).sub(smoothstep(0.035, 0.065, abs(u.sub(0.5))));
-  const mullH = float(1.0).sub(smoothstep(0.035, 0.065, abs(v.sub(0.54))));
+  const frameAO = smoothstep(0.0, 0.14, u).mul(smoothstep(0.0, 0.14, float(1.0).sub(u)))
+    .mul(smoothstep(0.0, 0.18, float(1.0).sub(v)));
+  const mullV = float(1.0).sub(smoothstep(0.035, 0.062, abs(u.sub(0.5))));
+  const mullH = float(1.0).sub(smoothstep(0.035, 0.062, abs(v.sub(0.54))));
   const mullion = clamp(mullV.add(mullH), 0.0, 1.0);
   const grain = mx_noise_float(wp.mul(3.5)).mul(0.5).add(0.5);
-  let baseUmber = mix(vec3(0.22, 0.16, 0.11), vec3(0.40, 0.29, 0.20), frameAO.mul(0.65).add(slat.mul(0.24)));
-  baseUmber = mix(baseUmber, vec3(0.60, 0.44, 0.30), mullion.mul(0.88));
+  let baseUmber = mix(roomTone.add(vec3(beamRib)), vec3(0.42, 0.30, 0.20), slat.mul(0.16)).mul(frameAO.mul(0.75).add(0.25));
+  baseUmber = mix(baseUmber, vec3(0.60, 0.44, 0.30), mullion.mul(0.90));
   mat.colorNode = baseUmber.mul(float(0.88).add(grain.mul(0.22)));
-  mat.normalNode = bumpMap(slat.mul(0.5).add(mullion.mul(0.5)).add(grain.mul(0.3)), float(0.38));
+  mat.normalNode = bumpMap(slat.mul(0.35).add(mullion.mul(0.65)).add(grain.mul(0.25)), float(0.38));
 
-  // Warm flickering Classical oil-lamp & hearth glow behind ~65% of Athenian house windows at dusk/night!
-  // Zero emissive in daytime (`nightFactor === 0`) so all daytime lighting stays 100% bit-identical.
+  // Warm flickering Classical oil-lamp & hearth glow inside ~65% of 3D parallax rooms at dusk/night!
   const winCell = floor(wp.mul(0.16));
   const winHash = fract(sin(dot(winCell, vec3(12.9898, 78.233, 37.719))).mul(43758.5453));
   const isLitHouse = smoothstep(float(0.32), float(0.40), winHash);
   const lampFlicker = sin(time.mul(5.2).add(winHash.mul(40.0))).mul(0.10)
     .add(cos(time.mul(9.7).add(winHash.mul(19.0))).mul(0.05))
     .add(0.95);
-  const paneMask = frameAO.mul(float(1.0).sub(mullion.mul(0.82))).mul(float(0.65).add(slat.mul(0.35)));
+  const backWallWarm = float(1.0).sub(isCeil.mul(0.55)).sub(isSideWall.mul(0.25));
+  const paneMask = frameAO.mul(float(1.0).sub(mullion.mul(0.88))).mul(clamp(backWallWarm, 0.25, 1.0));
   const lampCol = mix(vec3(1.0, 0.56, 0.18), vec3(1.0, 0.72, 0.34), fract(winHash.mul(13.7)));
-  mat.emissiveNode = lampCol.mul(paneMask).mul(isLitHouse).mul(lampFlicker).mul(WEATHER_UNIFORMS.nightFactor).mul(2.85);
+  mat.emissiveNode = lampCol.mul(paneMask).mul(isLitHouse).mul(lampFlicker).mul(WEATHER_UNIFORMS.nightFactor).mul(2.95);
   return mat;
 }
 
