@@ -14,6 +14,7 @@ import { buildAthensNeighborhoods } from './city/athens_neighborhoods.js';
 import { buildAthensLivingProps, waitForPropModels } from './city/athens_living_props.js';
 import { queryNearestRoad } from './city/athens_master_plan.js';
 import { buildAthensCrowds, waitForCitizenScans } from './living/crowds.js';
+import { buildAthensLivingTraffic } from './living/living_traffic.js';
 import { StreetWalkerController } from './core/walker_controller.js';
 import { AthensAudioEngine } from './core/athens_audio.js';
 import { bakeCityGIProbeVolume } from './core/gi_probes.js';
@@ -113,6 +114,8 @@ async function boot() {
       neighborhoods: cityGroup,
     });
     engine.addWorld(crowdGroup);
+    const livingTraffic = buildAthensLivingTraffic(engine, walkableHeightAt);
+    engine.addWorld(livingTraffic.group);
     _mark('buildCrowds');
     engine.cityStats = { houseCount, citizenCount };
     engine.groundAudit = cityGroup.userData?.groundAudit || null;
@@ -624,6 +627,7 @@ async function boot() {
       }
 
       cityStreamer.update(walker.worldPos, walker.velocity, walker.lookDir, engine.time, dt);
+      livingTraffic.update(engine.time, dt, walker.worldPos, walker.active);
       engine.renderFrame(dt, controls);
 
       const iStats = interiorStreamer.stats;

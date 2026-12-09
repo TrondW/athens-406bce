@@ -457,9 +457,11 @@ function buildSculptedCitizenPositionNode(motionNode, seated, isHoplite) {
   const legPendulum = smoothstep(0.02, 0.14, gp.y).mul(float(1.0).sub(smoothstep(0.68, 0.86, gp.y)));
   const strideZ = strideCycle.mul(sideLR).mul(legPendulum.mul(0.056)).mul(isWalk);
   const heelLiftY = max(float(0.0), strideCycle.mul(sideLR).mul(-1.0)).mul(float(1.0).sub(smoothstep(0.02, 0.14, gp.y))).mul(isWalk).mul(0.024);
-  // Uniform whole-arm subtle swing (transition strictly INSIDE inner wrist `0.12..0.15` -> 100% KILLS `P09` sheared paddle hand!)
+  // Uniform whole-arm subtle swing + expressive conversational forearm gestures on Debaters & Market Browsers
   const armSwingBand = smoothstep(0.68, 0.88, gp.y).mul(float(1.0).sub(smoothstep(1.12, 1.28, gp.y))).mul(smoothstep(0.12, 0.15, abs(gp.x)));
   const armSwingZ = strideCycle.mul(sideLR).mul(armSwingBand).mul(isWalk).mul(-0.028);
+  const debateGesture = sin(time.mul(2.1).add(phase.mul(2.7))).mul(armSwingBand).mul(wDebate.add(wShop.mul(0.6))).mul(0.022);
+  const walkPelvicBob = abs(strideCycle).mul(smoothstep(0.42, 0.88, gp.y)).mul(isWalk).mul(0.014);
 
   const walkSwayX = strideCycle.mul(upperBody).mul(isWalk).mul(0.016);
   const idleSwayX = sin(time.mul(1.15).add(phase)).mul(upperBody).mul(0.009);
@@ -467,8 +469,8 @@ function buildSculptedCitizenPositionNode(motionNode, seated, isHoplite) {
 
   return toWorldDelta(
     twistDx.add(hipShiftX).add(shoulderTiltX).add(walkSwayX).add(idleSwayX),
-    bowDropY.add(heelLiftY),
-    twistDz.add(bowZ).add(strideZ).add(armSwingZ).add(idleNodZ),
+    bowDropY.add(heelLiftY).add(walkPelvicBob),
+    twistDz.add(bowZ).add(strideZ).add(armSwingZ).add(debateGesture).add(idleNodZ),
   );
 }
 
@@ -3870,6 +3872,29 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         agentZ[agentIdx] = z;
         agentNext[agentIdx] = cellHead[fBucket];
         cellHead[fBucket] = agentIdx++;
+
+        // Living Player Reactivity (active Street Walk mode only — keeps static Orbit/Lookout verification 100% deterministic!):
+        //   1. Citizens within 3.6m gently step aside tangentially so you never clip straight through them!
+        //   2. Idle solo citizens within 4.6m turn their gaze/shoulders slightly to acknowledge the walking protagonist!
+        const walkReactive = hasCam && typeof window !== 'undefined' && Boolean(window.__WALKER?.active) && t > 0.05;
+        if (walkReactive) {
+          const dxP = x - camX;
+          const dzP = z - camZ;
+          const dP2 = dxP * dxP + dzP * dzP;
+          if (dP2 < 12.96 && dP2 > 0.04) {
+            const dP = Math.sqrt(dP2);
+            const stepAside = Math.max(0, (3.6 - dP) / 3.6) * 0.85;
+            x += (dxP / dP) * stepAside;
+            z += (dzP / dP) * stepAside;
+          }
+          if (!a.isPaired && (a.kind === 'idle' || a.kind === 'guard') && dP2 < 21.16 && dP2 > 2.25) {
+            const toPlayerYaw = Math.atan2(-dxP, -dzP);
+            let dYaw = toPlayerYaw - yaw;
+            while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+            while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+            yaw += dYaw * 0.32;
+          }
+        }
 
         // Standard AAA camera near-plane protection: hide ANY citizen within 1.55m of active camera eye
         // so ZERO heads or cloaks ever get sliced open by the near clip plane (fixes G07 & first-person walk!)
