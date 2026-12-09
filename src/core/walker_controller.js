@@ -8,6 +8,7 @@
 //   - Stride-phase surface-aware footstep callback `onFootstep(surfaceType, isSprinting, isLanding)`
 //   - Ultra-fast (< 0.02ms) live look-at context `getLookTarget()` for monuments, rotundas, aqueducts & doors
 import * as THREE from 'three/webgpu';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { heightAt } from '../world/athens_heightfield.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 
@@ -320,8 +321,11 @@ export class StreetWalkerController {
 
   toggleThirdPerson() {
     this.thirdPerson = !this.thirdPerson;
-    if (this.thirdPerson && !this._avatarGroup) {
-      this._buildProtagonistAvatar();
+    if (this.thirdPerson) {
+      this._avatarYaw = this.yaw + Math.PI;
+      if (!this._avatarGroup) {
+        this._buildProtagonistAvatar();
+      }
     }
     if (this._avatarGroup) {
       this._avatarGroup.visible = this.active && this.thirdPerson;
@@ -333,27 +337,53 @@ export class StreetWalkerController {
   _buildProtagonistAvatar() {
     const g = new THREE.Group();
     g.name = 'athens-protagonist-avatar';
-    const chitonMat = new THREE.MeshStandardNodeMaterial({ color: 0xc8baa0, roughness: 0.88, metalness: 0.0 });
-    const cloakMat = new THREE.MeshStandardNodeMaterial({ color: 0x763930, roughness: 0.90, metalness: 0.0 });
-    const skinMat = new THREE.MeshStandardNodeMaterial({ color: 0xb47f5c, roughness: 0.68, metalness: 0.0 });
-    const hairMat = new THREE.MeshStandardNodeMaterial({ color: 0x2c2018, roughness: 0.72, metalness: 0.0 });
-
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.32, 12), chitonMat);
-    body.position.y = 0.68;
-    body.castShadow = true;
-    const cloak = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.25, 0.74, 12), cloakMat);
-    cloak.position.set(0, 1.02, 0.01);
-    cloak.rotation.z = 0.08;
-    cloak.castShadow = true;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 10), skinMat);
-    head.position.y = 1.54;
-    head.castShadow = true;
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.122, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
-    hair.position.set(0, 1.56, 0.01);
-    g.add(body, cloak, head, hair);
     g.visible = false;
     this.engine.scene.add(g);
     this._avatarGroup = g;
+
+    // Load our real museum-sculpted PBR Athenian citizen GLB (already cached by crowds.js!)
+    const loader = new GLTFLoader();
+    loader.load(
+      '/external_assets/scans/citizens/citizen_demosthenes.glb',
+      (gltf) => {
+        gltf.scene.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(gltf.scene);
+        const h = Math.max(0.5, box.max.y - box.min.y);
+        const scale = 1.73 / h;
+        const cx = (box.min.x + box.max.x) * 0.5;
+        const cz = (box.min.z + box.max.z) * 0.5;
+        const model = gltf.scene;
+        model.scale.setScalar(scale);
+        model.position.set(-cx * scale, -box.min.y * scale, -cz * scale);
+        model.traverse((o) => {
+          if (!o.isMesh) return;
+          o.castShadow = true;
+          o.receiveShadow = true;
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          for (const m of mats) {
+            if (!m) continue;
+            const n = (m.name || '').toLowerCase();
+            if (n.includes('himation') || n.includes('cloak')) {
+              m.color?.setHex(0x8e3f32); // Noble Athenian terracotta-crimson himation
+              m.roughness = 0.88;
+            } else if (n.includes('chiton') || n.includes('tunic')) {
+              m.color?.setHex(0xd6c8ae); // Warm unbleached Attic linen chiton
+              m.roughness = 0.86;
+            } else if (n.includes('skin') || n.includes('body')) {
+              m.color?.setHex(0xc8936e);
+              m.roughness = 0.62;
+            } else if (n.includes('hair') || n.includes('beard') || n.includes('brow')) {
+              m.color?.setHex(0x2a1d14);
+              m.roughness = 0.72;
+            }
+            if (m.metalness !== undefined) m.metalness = 0.0;
+          }
+        });
+        g.add(model);
+      },
+      undefined,
+      () => {}
+    );
   }
 
   exitToOrbit() {

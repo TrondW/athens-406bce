@@ -15,10 +15,10 @@ const MAP_LANDMARKS = [
   { id: 'tripods',      label: 'Street of Tripods',     x:  220, z:   52, yaw: -0.08, kind: 'major' },
   { id: 'theatre',      label: 'Theatre of Dionysus',   x:  100, z:  146, yaw:  0.17, kind: 'major' },
   { id: 'pnyx',         label: 'Pnyx Assembly',         x: -632, z:    4, yaw: -1.38, kind: 'major' },
-  { id: 'hephaisteion', label: 'Hephaisteion',          x: -430, z: -450, yaw:  1.41, kind: 'minor' },
+  { id: 'hephaisteion', label: 'Hephaisteion',          x: -430, z: -450, yaw:  1.41, kind: 'minor', align: 'right' },
   { id: 'kerameikos',   label: 'Dipylon & Kerameikos',  x: -664, z: -762, yaw:  0.64, kind: 'major' },
   { id: 'olympieion',   label: 'Olympieion',            x:  540, z:  242, yaw: -1.57, kind: 'minor' },
-  { id: 'rotunda',      label: 'Ilissos Rotunda',       x:  314, z:  265, yaw: -1.57, kind: 'minor' },
+  { id: 'rotunda',      label: 'Ilissos Rotunda',       x:  314, z:  265, yaw: -1.57, kind: 'minor', align: 'right' },
   { id: 'melite',       label: 'Melite Hillside',       x: -512, z: -135, yaw:  0.40, kind: 'minor' },
 ];
 
@@ -185,11 +185,15 @@ export class AthensMapOverlay {
       ctx.beginPath();
       ctx.arc(lx, ly, lm.kind === 'major' ? 4.2 : 3.0, 0, Math.PI * 2);
       ctx.fill();
+      const isRight = lm.align === 'right';
+      ctx.textAlign = isRight ? 'right' : 'left';
+      const tx = isRight ? lx - 7 : lx + 7;
       ctx.fillStyle = 'rgba(12,15,20,0.82)';
-      ctx.fillText(lm.label, lx + 8, ly + 1);
+      ctx.fillText(lm.label, tx + (isRight ? -1 : 1), ly + 1);
       ctx.fillStyle = lm.kind === 'major' ? '#f6ebd2' : 'rgba(241,233,218,0.78)';
-      ctx.fillText(lm.label, lx + 7, ly);
+      ctx.fillText(lm.label, tx, ly);
     }
+    ctx.textAlign = 'left';
 
     // Live protagonist marker & golden heading cone
     if (playerPos) {

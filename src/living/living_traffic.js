@@ -4,6 +4,7 @@
 //   2. 48 Reactive Mediterranean Pigeons / Rock Doves pecking across Agora, Tripods & Acropolis
 //      that startle into flapping flight and scatter away when the walking player approaches!
 import * as THREE from 'three/webgpu';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   vec3, float, positionLocal, time, instancedBufferAttribute, sin, cos, abs, smoothstep, mix, color,
@@ -213,6 +214,54 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt = null) {
   const cargoGeo = buildCartCargoGeometry();
   const oxGeo = buildDraftOxGeometry();
   const wheelGeo = buildSpokedWheelGeometry(0.56);
+
+  // Swap primitive draft ox with the real sculpted PBR `/external_assets/pbr/models/animals/ox_draft.glb`
+  // once loaded (already cached in browser memory by `athens_living_props.js` -> near-instant & zero extra VRAM!)
+  const trafficGltfLoader = new GLTFLoader();
+  let sculptedOxTemplate = null;
+  const swapCartToSculptedOx = (cart, template) => {
+    if (!template || !cart?.root) return;
+    const oxClone = template.clone(true);
+    oxClone.position.set(0, 0, 2.72);
+    oxClone.rotation.set(0, 0, 0);
+    oxClone.scale.setScalar(1.02);
+    if (cart.oxMesh && cart.oxMesh.parent === cart.root) {
+      cart.root.remove(cart.oxMesh);
+    }
+    cart.root.add(oxClone);
+    cart.oxMesh = oxClone;
+  };
+  trafficGltfLoader.load(
+    '/external_assets/pbr/models/animals/ox_draft.glb',
+    (gltf) => {
+      gltf.scene.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(gltf.scene);
+      const minY = Number.isFinite(box.min.y) ? box.min.y : 0;
+      const cx = (box.min.x + box.max.x) * 0.5;
+      const cz = (box.min.z + box.max.z) * 0.5;
+      const root = new THREE.Group();
+      root.name = 'athens-traffic:sculpted-ox-root';
+      const inner = gltf.scene;
+      inner.position.set(-cx, -minY, -cz);
+      inner.traverse((o) => {
+        if (o.isMesh) {
+          o.castShadow = true;
+          o.receiveShadow = true;
+          const mats = Array.isArray(o.material) ? o.material : [o.material];
+          for (const m of mats) {
+            if (!m) continue;
+            if (m.roughness !== undefined) m.roughness = Math.max(0.72, m.roughness);
+            if (m.metalness !== undefined) m.metalness = 0.0;
+          }
+        }
+      });
+      root.add(inner);
+      sculptedOxTemplate = root;
+      for (const c of activeCarts) swapCartToSculptedOx(c, sculptedOxTemplate);
+    },
+    undefined,
+    () => {}
+  );
 
   const CART_ROUTES = [
     { roadId: 'panathenaic_way',          u0: 0.18, dir:  1, speed: 1.55, lane:  2.2 },
