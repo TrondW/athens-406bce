@@ -3023,8 +3023,9 @@ function buildErechtheion() {
 
   {
     const erRnd = mulberry32(4060909);
-    const ashlarMat = marbleMaterial({ variant: 'pentelic', tint: 0xe8d9bc, roughness: 0.72, vertexColors: true });
-    const trimMat = marbleMaterial({ variant: 'pentelic', tint: 0xdac8aa, roughness: 0.76, vertexColors: true });
+    // `coursing: 0.0` is ESSENTIAL: real 3D drafted Pentelic ashlar blocks are built below -> NEVER draw a second mismatched shader grid on top!
+    const ashlarMat = marbleMaterial({ variant: 'pentelic', tint: 0xe8d9bc, roughness: 0.72, coursing: 0.0, vertexColors: true });
+    const trimMat = marbleMaterial({ variant: 'pentelic', tint: 0xdac8aa, roughness: 0.76, coursing: 0.0, vertexColors: true });
     const ashGeos = [];
     const crownGeos = [];
     const zStartWall = -1.4 - cellaL * 0.5 + 0.04;
@@ -3038,49 +3039,45 @@ function buildErechtheion() {
     crownGeos.push(tintGeoVerticalAO(makeBoxGeo(0.10, 0.09, wallSpanZ, faceX - 0.044, 0.165, wallMidZ), 0.82, 0.80, 0.76, 0.82, 0.94, 0.82));
     crownGeos.push(tintGeoVerticalAO(makeBoxGeo(0.14, 0.09, wallSpanZ, faceX - 0.068, 0.255, wallMidZ), 0.99, 0.97, 0.93, 0.88, 1.0, 0.98));
 
-    // 2. Tall monolithic Pentelic orthostate course (y = 0.30..1.38m, 1.08m tall, refined 3mm hairline joints & 1.6cm drafted border!)
+    // 2. Tall monolithic Pentelic orthostate course (y = 0.30..1.38m, 1.08m tall, exact uniform Classical bays!)
     {
       const ch = 1.08;
-      let zCur = zStartWall;
-      while (zCur < zEndWall - 0.01) {
-        const rem = zEndWall - zCur;
-        const bLen = rem < 1.75 ? rem : Math.min(rem, 1.55 + erRnd() * 0.45);
-        const [r, gr, b] = jitterColorRgb(erRnd, 0.075, 2);
-        const bossOut = 0.0065 + (erRnd() - 0.5) * 0.0025;
-        pushDraftedAshlarXNeg(ashGeos, faceX, 0.30, ch, zCur, bLen, {
+      const nOrtho = Math.max(6, Math.round(wallSpanZ / 1.65));
+      const orthoLen = wallSpanZ / nOrtho;
+      for (let oi = 0; oi < nOrtho; oi++) {
+        const zCur = zStartWall + oi * orthoLen;
+        const [r, gr, b] = jitterColorRgb(erRnd, 0.045, 2);
+        pushDraftedAshlarXNeg(ashGeos, faceX, 0.30, ch, zCur, orthoLen, {
           r: r * 0.97, gr: gr * 0.96, b: b * 0.93,
-          jointGap: 0.003, margin: 0.016, bossOut, chamfer: 0.007,
+          jointGap: 0.003, margin: 0.014, bossOut: 0.0055, chamfer: 0.006,
           aoBot: 0.90, aoTop: 0.98,
         });
-        zCur += bLen;
       }
       // Crisp projecting orthostate crowning cornice fillet (y = 1.38..1.44m)
       crownGeos.push(tintGeoVerticalAO(makeBoxGeo(0.14, 0.06, wallSpanZ, faceX - 0.068, 1.41, wallMidZ), 1.0, 0.98, 0.95, 0.84, 1.0, 0.99));
     }
 
-    // 3. Nine isodomic Pentelic ashlar courses (~0.495m each, y = 1.44..5.90m, running-bond stagger,
-    //    Classical hairline 2.5mm joints + subtle 5-6mm drafted arris relief & warm Pentelic mineral variation!)
+    // 3. Nine razor-orderly Classical isodomic Pentelic ashlar courses (~0.495m each, y = 1.44..5.90m)
+    //    Exact uniform block length (`wallSpanZ / nBlocks`) with true half-bond running stagger (ZERO random narrow strips!)
     const isoCourses = 9;
     const isoH = (5.90 - 1.44) / isoCourses;
+    const nIsoCols = Math.max(10, Math.round(wallSpanZ / 1.28));
+    const isoLen = wallSpanZ / nIsoCols;
     for (let ci = 0; ci < isoCourses; ci++) {
       const yBot = 1.44 + ci * isoH;
-      const stagger = (ci % 2) * 0.64;
-      const courseTint = ci % 3 === 0 ? 0.95 : ci % 3 === 1 ? 1.01 : 0.98;
+      const isHalfBond = (ci % 2) === 1;
+      const courseTint = ci % 3 === 0 ? 0.97 : ci % 3 === 1 ? 1.01 : 0.99;
       let zCur = zStartWall;
-      let firstBlock = true;
-      while (zCur < zEndWall - 0.01) {
-        const rem = zEndWall - zCur;
-        const targetLen = firstBlock && stagger > 0 ? stagger : (1.16 + erRnd() * 0.22);
-        firstBlock = false;
-        const bLen = rem < 0.72 ? rem : Math.min(rem, targetLen);
-        const [r, gr, b] = jitterColorRgb(erRnd, 0.082, 2);
+      const count = isHalfBond ? nIsoCols + 1 : nIsoCols;
+      for (let bi = 0; bi < count; bi++) {
+        const bLen = (isHalfBond && (bi === 0 || bi === count - 1)) ? isoLen * 0.5 : isoLen;
+        const [r, gr, b] = jitterColorRgb(erRnd, 0.048, 2);
         const yFrac = (yBot + isoH * 0.5) / H;
-        const warmLift = (0.95 + (1.0 - yFrac) * 0.05) * courseTint;
-        const bossOut = 0.0055 + (erRnd() - 0.5) * 0.0028;
+        const warmLift = (0.96 + (1.0 - yFrac) * 0.04) * courseTint;
         pushDraftedAshlarXNeg(ashGeos, faceX, yBot, isoH, zCur, bLen, {
-          r: r * warmLift, gr: gr * warmLift * 0.985, b: b * warmLift * 0.955,
-          jointGap: 0.0028, margin: 0.013, bossOut, chamfer: 0.006,
-          aoBot: 0.90, aoTop: 0.98,
+          r: r * warmLift, gr: gr * warmLift * 0.988, b: b * warmLift * 0.965,
+          jointGap: 0.0026, margin: 0.012, bossOut: 0.005, chamfer: 0.0055,
+          aoBot: 0.91, aoTop: 0.985,
         });
         zCur += bLen;
       }
@@ -3361,29 +3358,30 @@ function buildErechtheion() {
   addBox(g, porchW - 0.30, 1.56, porchL - 0.30, sx, 1.26, czMid, pentelic);
   {
     const pRnd = mulberry32(4060912);
-    const pBlockMat = marbleMaterial({ variant: 'pentelic', tint: 0xe5d5b7, roughness: 0.70, vertexColors: true });
+    // `coursing: 0.0` kills the duplicate shader grid on top of the real 3D Caryatid podium blocks!
+    const pBlockMat = marbleMaterial({ variant: 'pentelic', tint: 0xe5d5b7, roughness: 0.70, coursing: 0.0, vertexColors: true });
     const pGeos = [];
-    const pCourses = [0.68, 0.42, 0.46];
+    const pCourses = [0.64, 0.46, 0.46];
     let py = 0.48;
     const pFaceX = sx - (porchW - 0.30) * 0.5;
     const zStartP = czMid - (porchL - 0.30) * 0.5;
     const zEndP = czMid + (porchL - 0.30) * 0.5;
+    const pSpan = zEndP - zStartP;
+    const nPCols = 4;
+    const pLen = pSpan / nPCols;
     for (let ci = 0; ci < pCourses.length; ci++) {
       const ch = pCourses[ci];
+      const isHalf = (ci % 2) === 1;
+      const count = isHalf ? nPCols + 1 : nPCols;
       let zc = zStartP;
-      let firstP = true;
-      const staggerP = (ci % 2) * 0.42;
-      while (zc < zEndP - 0.005) {
-        const rem = zEndP - zc;
-        const target = firstP && staggerP > 0 ? staggerP : (0.90 + pRnd() * 0.62);
-        firstP = false;
-        const bl = rem < 0.55 ? rem : Math.min(rem, target);
-        const [r, gr, b] = jitterColorRgb(pRnd, 0.095, 4);
-        const rainMul = ci === 2 ? (0.88 + 0.09 * Math.sin(zc * 3.1)) : (ci === 0 ? 0.92 : 0.98);
+      for (let bi = 0; bi < count; bi++) {
+        const bl = (isHalf && (bi === 0 || bi === count - 1)) ? pLen * 0.5 : pLen;
+        const [r, gr, b] = jitterColorRgb(pRnd, 0.055, 4);
+        const rainMul = ci === 2 ? (0.91 + 0.06 * Math.sin(zc * 3.1)) : (ci === 0 ? 0.94 : 0.98);
         pushDraftedAshlarXNeg(pGeos, pFaceX, py, ch, zc, bl, {
           r: r * rainMul, gr: gr * rainMul, b: b * rainMul * 0.97,
-          jointGap: 0.0028, margin: 0.013, bossOut: 0.0055 + (pRnd() - 0.5) * 0.0025, chamfer: 0.006,
-          aoBot: ci === 0 ? 0.88 : 0.92, aoTop: ci === 2 ? 0.90 : 0.98,
+          jointGap: 0.0026, margin: 0.012, bossOut: 0.005, chamfer: 0.0055,
+          aoBot: ci === 0 ? 0.89 : 0.92, aoTop: ci === 2 ? 0.91 : 0.98,
         });
         zc += bl;
       }

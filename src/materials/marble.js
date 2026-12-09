@@ -1837,12 +1837,14 @@ export function marbleMaterial(o = {}) {
       const corniceStreak = clamp(mProf.mul(max(topMouldDrip, podMouldDrip.mul(0.82))).mul(vertMask).mul(fMid), 0.0, 1.0);
       col = mix(col, col.mul(vec3(0.56, 0.52, 0.46)), corniceStreak.mul(0.76));
 
-      // Subtle drafted-margin perimeter band (soft matte tooled border around blocks, NEVER a bright grid!)
-      const isodomicY = fract(wp.y.div(float(0.495)));
-      const draftedBand = float(1.0).sub(smoothstep(float(0.012), float(0.058), min(isodomicY, float(1.0).sub(isodomicY))))
-        .mul(vertMask)
-        .mul(fHi);
-      col = mix(col, col.mul(vec3(0.92, 0.91, 0.89)), draftedBand.mul(0.42));
+      // Subtle drafted-margin perimeter band ONLY when shader coursing is active (skip when `coursing: 0` real 3D blocks are used!)
+      if (effCoursing > 0) {
+        const isodomicY = fract(archCoord.y.div(float(courseH)));
+        const draftedBand = float(1.0).sub(smoothstep(float(0.012), float(0.058), min(isodomicY, float(1.0).sub(isodomicY))))
+          .mul(vertMask)
+          .mul(fHi);
+        col = mix(col, col.mul(vec3(0.92, 0.91, 0.89)), draftedBand.mul(0.42));
+      }
     }
 
     // Warm sun-baked Pentelic/Poros iron-oxide veining & honey-ochre patina clouds
