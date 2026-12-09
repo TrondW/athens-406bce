@@ -14,6 +14,8 @@ import { getPbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, sampleStochasti
 import { heightAt } from '../world/athens_heightfield.js';
 import { ANCIENT_ROADS, ANCIENT_STREAMS } from './athens_master_plan.js';
 import { createRiverWaterMaterial } from '../core/webgpu_water.js';
+import { WEATHER_UNIFORMS } from '../core/weather_system.js';
+import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 
 /** Resample a polyline to dense points spaced at most `stepM` meters apart. */
 function densifyPolyline(pts, stepM = 8.0) {
@@ -621,9 +623,27 @@ function createRoadMaterial(style) {
     0.97,
   );
 
-  mat.colorNode = col;
+  // Dynamic Mediterranean Rain wet-cobblestone darkening, rain puddles & specular sky sheen (bit-exact no-op when wetness === 0!)
+  const wetR = WEATHER_UNIFORMS.wetness;
+  const rPuddleN = mx_noise_float(vec3(wp.x.mul(0.24), float(1.7), wp.z.mul(0.24))).mul(0.55)
+    .add(mx_noise_float(vec3(wp.x.mul(0.72), float(4.3), wp.z.mul(0.72))).mul(0.45))
+    .mul(0.5).add(0.5);
+  const rPuddle = smoothstep(float(0.46), float(0.74), rPuddleN).mul(WEATHER_UNIFORMS.puddleLevel);
+  const rViewDir = normalize(cameraPosition.sub(wp));
+  const rFresnel = pow(clamp(float(1.0).sub(clamp(dot(nPertW, rViewDir), 0.0, 1.0)), 0.0, 1.0), float(4.0));
+  const rDropT = fract(time.mul(2.1).add(rPuddleN.mul(6.0)));
+  const rRipple = sin(rDropT.mul(18.0).sub(vec2(fract(wp.x.mul(0.85)).sub(0.5), fract(wp.z.mul(0.85)).sub(0.5)).length().mul(26.0)))
+    .mul(float(1.0).sub(rDropT)).mul(rPuddle).mul(WEATHER_UNIFORMS.rainIntensity);
+  const wetCol = mix(col, col.mul(vec3(0.46, 0.48, 0.52)), wetR.mul(0.85));
+  const wetFinalRough = mix(mix(finalRough, float(0.22), wetR), float(0.045), rPuddle);
+  const wetEmissive = mix(SKY_UNIFORMS.horizonColor, SKY_UNIFORMS.midSkyColor, float(0.40))
+    .mul(rFresnel.mul(rPuddle.mul(0.95).add(wetR.mul(0.26))).add(clamp(rRipple, 0.0, 1.0).mul(0.14)))
+    .mul(SKY_UNIFORMS.dayFactor.mul(0.75).add(0.25));
+
+  mat.colorNode = wetCol;
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
-  mat.roughnessNode = finalRough;
+  mat.roughnessNode = wetFinalRough;
+  mat.emissiveNode = wetEmissive;
   mat.aoNode = clamp(
     mix(mix(float(0.50), float(1.0), jointAO), float(0.82).add(dust.ao.mul(0.18)), agoraEarthBlend),
     0.34,

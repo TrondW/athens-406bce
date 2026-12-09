@@ -4,7 +4,7 @@
 // Chiara Piccoli's Classical Greek domestic shape grammars; rendered via WebGPU InstancedMesh + TSL.
 import * as THREE from 'three/webgpu';
 import {
-  color, vec2, vec3, float, uv, positionLocal, positionWorld, normalLocal, normalWorld, normalWorldGeometry,
+  color, vec2, vec3, float, uv, time, positionLocal, positionWorld, normalLocal, normalWorld, normalWorldGeometry,
   cameraPosition, cameraViewMatrix, transformNormalByViewMatrix, texture, normalMap,
   mix, smoothstep, clamp, abs, fract, floor, cos, sin, pow, sqrt, dot, normalize, select, min, max, bumpMap,
   dFdx, dFdy, length,
@@ -12,6 +12,7 @@ import {
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { marbleMaterial } from '../materials/marble.js';
+import { WEATHER_UNIFORMS } from '../core/weather_system.js';
 import { getPbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, perturbWorldNormal, voronoiPatchNoise } from '../materials/pbr_textures.js';
 import { heightAt, slopeAt, isWater } from '../world/athens_heightfield.js';
 import {
@@ -1475,6 +1476,18 @@ function createWarmRecessMaterial() {
   baseUmber = mix(baseUmber, vec3(0.60, 0.44, 0.30), mullion.mul(0.88));
   mat.colorNode = baseUmber.mul(float(0.88).add(grain.mul(0.22)));
   mat.normalNode = bumpMap(slat.mul(0.5).add(mullion.mul(0.5)).add(grain.mul(0.3)), float(0.38));
+
+  // Warm flickering Classical oil-lamp & hearth glow behind ~65% of Athenian house windows at dusk/night!
+  // Zero emissive in daytime (`nightFactor === 0`) so all daytime lighting stays 100% bit-identical.
+  const winCell = floor(wp.mul(0.16));
+  const winHash = fract(sin(dot(winCell, vec3(12.9898, 78.233, 37.719))).mul(43758.5453));
+  const isLitHouse = smoothstep(float(0.32), float(0.40), winHash);
+  const lampFlicker = sin(time.mul(5.2).add(winHash.mul(40.0))).mul(0.10)
+    .add(cos(time.mul(9.7).add(winHash.mul(19.0))).mul(0.05))
+    .add(0.95);
+  const paneMask = frameAO.mul(float(1.0).sub(mullion.mul(0.82))).mul(float(0.65).add(slat.mul(0.35)));
+  const lampCol = mix(vec3(1.0, 0.56, 0.18), vec3(1.0, 0.72, 0.34), fract(winHash.mul(13.7)));
+  mat.emissiveNode = lampCol.mul(paneMask).mul(isLitHouse).mul(lampFlicker).mul(WEATHER_UNIFORMS.nightFactor).mul(2.85);
   return mat;
 }
 

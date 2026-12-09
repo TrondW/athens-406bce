@@ -15,6 +15,8 @@ import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { smaa } from 'three/addons/tsl/display/SMAANode.js';
 import { gaussianBlur } from 'three/addons/tsl/display/GaussianBlurNode.js';
 import { SKY_UNIFORMS } from './webgpu_sky.js';
+import { WEATHER_UNIFORMS } from './weather_system.js';
+import { sampleCityGIProbe } from './gi_probes.js';
 
 export const POST_UNIFORMS = {
   exposure: uniform(0.92),
@@ -49,6 +51,8 @@ export const POST_UNIFORMS = {
   cloudShadowStrength: uniform(1.0),
   exteriorGiStrength: uniform(1.0),
   camTanHalfFov: uniform(0.577),
+  sunScreenUv: uniform(new THREE.Vector2(0.5, 0.3)),
+  sunInFront: uniform(0.0),
 };
 
 /**
@@ -85,6 +89,21 @@ export function createAthensPostProcessing(renderer, scene, camera) {
         POST_UNIFORMS.camUp.value.set(0, 1, 0).applyQuaternion(camera.quaternion).normalize();
         POST_UNIFORMS.camPos.value.copy(camera.position);
         POST_UNIFORMS.camTanHalfFov.value = Math.tan(THREE.MathUtils.degToRad((camera.fov || 50) * 0.5));
+        // Project 406 BCE sun direction into screen UV for depth-occluded volumetric crepuscular sun shafts (god rays)
+        const sDir = SKY_UNIFORMS.sunDir.value;
+        const fDot = sDir.dot(POST_UNIFORMS.camForward.value);
+        if (fDot > 0.12) {
+          const rDot = sDir.dot(POST_UNIFORMS.camRight.value);
+          const uDot = sDir.dot(POST_UNIFORMS.camUp.value);
+          const tanH = Math.max(0.15, POST_UNIFORMS.camTanHalfFov.value);
+          const asp = Math.max(0.5, camera.aspect || 1.777);
+          const su = 0.5 + (rDot / (fDot * tanH * asp)) * 0.5;
+          const sv = 0.5 - (uDot / (fDot * tanH)) * 0.5;
+          POST_UNIFORMS.sunScreenUv.value.set(su, sv);
+          POST_UNIFORMS.sunInFront.value = THREE.MathUtils.smoothstep(fDot, 0.12, 0.55);
+        } else {
+          POST_UNIFORMS.sunInFront.value = 0.0;
+        }
         this.pipeline.render();
       } catch (err) {
         console.warn('[webgpu_post] post-processing render failed; falling back to direct render:', err);
@@ -549,6 +568,14 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const clampScale = min(float(1.0), maxBounceLum.div(max(rawBounceLum, float(1e-4))));
       hdr = hdr.add(rawBounce.mul(clampScale));
 
+      // 4d. Deferred Citywide 3D Multi-Bounce Irradiance Probe Volume (32×6×32 probes — 1 shader pass, covers ALL geometry!)
+      const probeBounce = sampleCityGIProbe(pixWorld, surfNormalW, aoFactor, albedoProxy)
+        .mul(isGeo)
+        .mul(normalValid)
+        .mul(giDistFade)
+        .mul(POST_UNIFORMS.exteriorGiStrength);
+      hdr = hdr.add(probeBounce.mul(0.24));
+
       // AC Odyssey Soft Drifting Exterior Cloud Shadows (`200-400m` cumulus banks, ~30% screen coverage in 12 & 07!)
       // Verified via exact camera-ray screen projection: `12` Dipylon = 30.0% (3 distinct patches w/ sunlit Acropolis),
       // `07` South Slope = 29.2% (3 distinct patches w/ sunlit Theatre bowl), while `01`/`02`/`08`/`09`/`10`/`11` hero focal points stay sunlit!
@@ -634,14 +661,16 @@ export function createAthensPostProcessing(renderer, scene, camera) {
         vec3(0.86, 0.80, 0.68),
         clamp(float(0.28).add(sunAzim.mul(0.32)).add(altValleyMist.mul(0.16)), 0.0, 0.72)
       );
+      // Dynamic weather mist boost (0.0 in Clear Aegean Sun -> bit-exact default clarity; rich golden/rain mist when active!)
+      const mistAmt = WEATHER_UNIFORMS.mistBoost;
       const nearAirT = smoothstep(120.0, 480.0, distM)
-        .mul(float(0.048))
+        .mul(float(0.048).add(mistAmt.mul(0.28)))
         .mul(isGeo)
         .mul(landHazeMask)
-        .mul(SKY_UNIFORMS.dayFactor)
+        .mul(SKY_UNIFORMS.dayFactor.mul(0.75).add(0.25))
         .mul(POST_UNIFORMS.exteriorGiStrength)
         .mul(cloudHazeAtten);
-      hdr = mix(hdr, nearAirCol.mul(cloudHazeAtten), clamp(nearAirT, 0.0, 0.055));
+      hdr = mix(hdr, nearAirCol.mul(cloudHazeAtten), clamp(nearAirT, 0.0, float(0.055).add(mistAmt.mul(0.32))));
 
       // Layer A: Crisp Mediterranean Azure-Clear Midground Perspective (`420m -> 2800m`, keeps 200-900m city & Acropolis razor-crisp in 21/22!)
       const midCoolBase = vec3(0.34, 0.56, 0.84);
@@ -695,6 +724,27 @@ export function createAthensPostProcessing(renderer, scene, camera) {
         .mul(SKY_UNIFORMS.dayFactor)
         .mul(cloudHazeAtten);
       hdr = hdr.add(SKY_UNIFORMS.sunColor.mul(vec3(1.18, 0.92, 0.60)).mul(shaftIntensity));
+
+      // Layer D: Depth-Aware Screen-Space Volumetric Crepuscular Sun Shafts (God Rays — 5 jittered radial sky-gap taps!)
+      // Slices warm golden shafts between Parthenon columns, Stoa colonnades & olive canopies when facing sun!
+      const rayGate = POST_UNIFORMS.sunInFront
+        .mul(WEATHER_UNIFORMS.godRayStrength)
+        .mul(SKY_UNIFORMS.dayFactor)
+        .mul(POST_UNIFORMS.exteriorGiStrength)
+        .mul(mieBroad.mul(0.72).add(0.28));
+      const toSunUv = POST_UNIFORMS.sunScreenUv.sub(uvNode);
+      const rayLen = min(length(toSunUv), float(0.46));
+      const rayStepUv = toSunUv.div(max(length(toSunUv), float(1e-4))).mul(rayLen.div(float(5.0)));
+      let shaftOcc = float(0.0);
+      for (let g = 1; g <= 5; g++) {
+        const gFrac = float(g - 0.5).add(jitter.mul(0.65));
+        const gUv = clamp(uvNode.add(rayStepUv.mul(gFrac)), vec2(0.004), vec2(0.996));
+        const gDepth = sceneDepthTex.sample(gUv).r;
+        const isGap = smoothstep(float(0.9965), float(0.9996), gDepth);
+        shaftOcc = shaftOcc.add(isGap.mul(float(1.0 - (g - 1) * 0.14)));
+      }
+      const godRayVal = shaftOcc.mul(0.22).mul(rayGate).mul(isGeo.mul(0.85).add(0.15));
+      hdr = hdr.add(SKY_UNIFORMS.sunColor.mul(vec3(1.16, 0.88, 0.54)).mul(clamp(godRayVal, 0.0, 0.34)));
 
       // Subtle optical lens vignette in scene-linear space
       const vigDist = length(vec2(q.x.mul(aspect), q.y));

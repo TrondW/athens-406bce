@@ -324,6 +324,7 @@ export class AthensWebGPUEngine {
       const envSource = hdrTexture || bgTexture;
 
       if (visibleSky) {
+        this._photoBgTexture = visibleSky;
         this.scene.background = visibleSky;
         this.skyMesh.visible = false;
         this._hasPhotographicBg = true;
@@ -489,25 +490,45 @@ export class AthensWebGPUEngine {
     }
 
     const cal = updateSkyFromSolarAltitude(effDir, effAlt);
+    const nightT = cal.nightT ?? 0;
 
-    // Sculptural 35° golden Mediterranean light (~5000K warm late-afternoon sun #ffcf94 vs deep ac_tour_05 hard-shadow contrast!)
+    // Sculptural 35° golden Mediterranean sunlight by day, transitioning seamlessly into crisp silver-blue
+    // Aegean moonlight (`0x7ca6e2`) after sunset so 24-hour night exploration stays luminous & atmospheric!
     const warm5000K = new THREE.Color(0xffcf94);
-    this.sunLight.color.copy(cal.sunColor).lerp(warm5000K, 0.78 * cal.dayT);
-    this.sunLight.intensity = cal.sunIntensity * 1.44;
+    const moonBlue = new THREE.Color(0x7ca6e2);
+    if (nightT > 0.55) {
+      this.sunLight.color.copy(moonBlue);
+      this.sunLight.intensity = THREE.MathUtils.lerp(0.25, 1.05, Math.min(1, (nightT - 0.55) / 0.45));
+    } else {
+      this.sunLight.color.copy(cal.sunColor).lerp(warm5000K, 0.78 * cal.dayT);
+      this.sunLight.intensity = Math.max(0.25 * nightT, cal.sunIntensity * 1.44);
+    }
+    this._baseDaySunIntensity = this.sunLight.intensity;
+    this._baseBgIntensity = cal.backgroundIntensity;
     this._dayFactor = cal.dayT;
-    const targetHemi = THREE.MathUtils.lerp(0.10, 0.34, cal.dayT);
+    this._nightFactor = nightT;
+    const targetHemi = THREE.MathUtils.lerp(0.11, 0.34, cal.dayT);
     this._baseHemiIntensity = this.pmrem ? targetHemi : targetHemi * 1.15;
-    this._baseEnvIntensity = THREE.MathUtils.lerp(0.09, 0.21, cal.dayT);
+    this._baseEnvIntensity = THREE.MathUtils.lerp(0.08, 0.21, cal.dayT);
+    this.hemiLight.color.setHex(nightT > 0.5 ? 0x355388 : 0x689ce0);
+    this.hemiLight.groundColor.setHex(nightT > 0.5 ? 0x3a281c : 0xc8965c);
     this.hemiLight.intensity = this._baseHemiIntensity;
     this.scene.environmentIntensity = this._baseEnvIntensity;
     this._activeInteriorKey = null; // Force outdoor Sky-SH probe refresh on solar hour change!
 
-    // Align photographic sky & IBL azimuth with 406 BCE sun direction
+    // Align photographic sky & IBL azimuth with 406 BCE sun direction; switch cleanly to procedural starfield sky at night!
     const skyYaw = -((effAz - 135) * Math.PI) / 180;
     if (this._hasPhotographicBg) {
-      this.scene.backgroundIntensity = cal.backgroundIntensity;
-      if (this.scene.backgroundRotation) {
-        this.scene.backgroundRotation.y = skyYaw;
+      if (nightT > 0.38) {
+        this.scene.background = null;
+        this.skyMesh.visible = true;
+      } else {
+        if (this._photoBgTexture) this.scene.background = this._photoBgTexture;
+        this.skyMesh.visible = false;
+        this.scene.backgroundIntensity = cal.backgroundIntensity;
+        if (this.scene.backgroundRotation) {
+          this.scene.backgroundRotation.y = skyYaw;
+        }
       }
     }
     if (this._hasPhotographicEnv && this.scene.environmentRotation) {
@@ -539,7 +560,11 @@ export class AthensWebGPUEngine {
 
   _syncSunPosition() {
     if (!this.skyState) return;
-    const [dx, dy, dz] = this.skyState.sun.dir;
+    let [dx, dy, dz] = this.skyState.sun.dir;
+    if ((this._nightFactor || 0) > 0.55) {
+      // Elevate silver-blue lunar directional light in the SE sky so Parthenon & alleys cast crisp moonlight shadows
+      dx = 0.42; dy = 0.56; dz = -0.71;
+    }
     const cx = this.camera.position.x;
     const cy = this.camera.position.y;
     const cz = this.camera.position.z;

@@ -4,7 +4,7 @@ import * as THREE from 'three/webgpu';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import {
   vec2, vec3, float, uniform, positionLocal, time, texture,
-  normalize, dot, max, min, clamp, abs, pow, sqrt, smoothstep, mix, exp,
+  normalize, dot, max, min, clamp, abs, pow, sqrt, smoothstep, mix, exp, floor, fract, sin,
   Fn, luminance,
 } from 'three/tsl';
 
@@ -306,6 +306,7 @@ export function updateSkyFromSolarAltitude(dirArr, altDeg) {
     fogColor,
     dayT,
     goldenT,
+    nightT,
   };
 }
 
@@ -372,6 +373,35 @@ export function createAtticaSkyMesh({ radius = 28000, isEnv = false } = {}) {
       const cloudShade = mix(SKY_UNIFORMS.zenithColor, SKY_UNIFORMS.horizonColor, 0.55).mul(0.62);
       const cloudCol = mix(cloudShade, cloudLit, clamp(litFactor, 0.0, 1.0)).mul(SKY_UNIFORMS.dayFactor.mul(0.85).add(0.15));
       skyCol = mix(skyCol, cloudCol, cloudAlpha);
+    }
+
+    // 2b. Crisp Pinpoint Moonlit Attica Night Starfield & Lunar Halo when sun dips below horizon (`dayFactor < 0.35`)
+    if (!isEnv) {
+      const nightMask = float(1.0).sub(smoothstep(float(0.02), float(0.32), SKY_UNIFORMS.dayFactor));
+      const starGrid = dir.mul(195.0);
+      const starCell = floor(starGrid);
+      const starLocal = fract(starGrid).sub(0.5);
+      const starHash = fract(sin(dot(starCell, vec3(12.9898, 78.233, 37.719))).mul(43758.5453));
+      const starOffset = vec3(
+        fract(starHash.mul(17.1)).sub(0.5),
+        fract(starHash.mul(31.7)).sub(0.5),
+        fract(starHash.mul(53.3)).sub(0.5),
+      ).mul(0.55);
+      const starDist = starLocal.sub(starOffset).length();
+      const starPinpoint = smoothstep(float(0.14), float(0.025), starDist);
+      const starTwinkle = sin(time.mul(2.4).add(starHash.mul(62.8))).mul(0.25).add(0.75);
+      const starBright = smoothstep(float(0.965), float(0.998), starHash)
+        .mul(starPinpoint)
+        .mul(smoothstep(float(0.06), float(0.32), dir.y))
+        .mul(starTwinkle)
+        .mul(nightMask);
+      const starCol = mix(vec3(0.76, 0.86, 1.0), vec3(1.0, 0.90, 0.74), fract(starHash.mul(17.3)));
+      // Soft Aegean silver full moon riding in the SE night sky
+      const moonDir = normalize(vec3(0.42, 0.56, -0.71));
+      const moonMu = max(dot(dir, moonDir), float(0.0));
+      const moonDisk = smoothstep(float(0.99935), float(0.99968), moonMu).mul(2.8);
+      const moonHalo = pow(moonMu, float(48.0)).mul(0.22).add(pow(moonMu, float(6.0)).mul(0.045));
+      skyCol = skyCol.add(starCol.mul(starBright.mul(2.2))).add(vec3(0.72, 0.84, 1.0).mul(moonDisk.add(moonHalo)).mul(nightMask));
     }
 
     // 3. Below-horizon dark warm Attic earth bounce

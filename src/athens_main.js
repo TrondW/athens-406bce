@@ -16,6 +16,8 @@ import { queryNearestRoad } from './city/athens_master_plan.js';
 import { buildAthensCrowds, waitForCitizenScans } from './living/crowds.js';
 import { StreetWalkerController } from './core/walker_controller.js';
 import { AthensAudioEngine } from './core/athens_audio.js';
+import { bakeCityGIProbeVolume } from './core/gi_probes.js';
+import { AthensWeatherAndNightSystem } from './core/weather_system.js';
 import { AthensInteriorStreamer } from './streaming/interior_streamer.js';
 import { AthensCityStreamer } from './streaming/city_streamer.js';
 import { CAMERA_BOOKMARKS } from './data/monuments_406bce.js';
@@ -30,6 +32,7 @@ const controlsEl = document.getElementById('controls');
 const timeSlider = document.getElementById('solar-hour');
 const timeLabel = document.getElementById('solar-label');
 const lightingPresetsEl = document.getElementById('lighting-presets');
+const weatherBtn = document.getElementById('weather-toggle');
 const polyBtn = document.getElementById('poly-toggle');
 const walkBtn = document.getElementById('walk-toggle');
 const audioBtn = document.getElementById('audio-toggle');
@@ -80,6 +83,7 @@ async function boot() {
       height: window.innerHeight,
     });
     await Promise.all([engine.init(), loadAthensTerrain()]);
+    bakeCityGIProbeVolume();
     _mark('engineAndTerrainInit');
 
     loadingEl.textContent = 'Building 30×30 km Attica terrain, Themistoclean Wall, neighborhoods & living citizens…';
@@ -122,6 +126,10 @@ async function boot() {
     interiorStreamer.onDoorEvent(({ action, source }) => {
       audio.playDoorSound(action === 'open', source);
     });
+
+    // Dynamic Mediterranean Weather (Clear / Golden Mist / Rain & Wet Puddles) + Zero-Extra-Shader Night Brazier Lights
+    const weather = new AthensWeatherAndNightSystem(engine, interiorStreamer);
+    engine.onUpdate((t, dt) => weather.update(t, dt));
 
     // Scalable Visibility-Driven City Streamer (64m spatial grid + Street vs Lookout LOD coordination)
     const cityStreamer = new AthensCityStreamer(engine, {
@@ -271,12 +279,31 @@ async function boot() {
     };
 
     const setSolarTime = (h) => {
-      const clamped = Math.max(5.5, Math.min(19.5, Number(h)));
-      engine.setSolarHour(clamped);
-      if (timeSlider) timeSlider.value = String(clamped.toFixed(1));
-      if (timeLabel) timeLabel.textContent = formatHour(clamped);
-      syncLightingPresetHighlight(clamped);
+      const wrapped = ((Number(h) % 24) + 24) % 24;
+      engine.setSolarHour(wrapped);
+      if (timeSlider) timeSlider.value = String(wrapped.toFixed(1));
+      if (timeLabel) timeLabel.textContent = formatHour(wrapped);
+      syncLightingPresetHighlight(wrapped);
     };
+
+    const syncWeatherBtn = (mode, preset) => {
+      if (!weatherBtn) return;
+      const shortLbl = mode === 'rain' ? 'Rain' : (mode === 'mist' ? 'Mist' : 'Clear');
+      weatherBtn.textContent = `Weather: ${shortLbl} (R)`;
+      weatherBtn.classList.toggle('active', mode !== 'clear');
+      weatherBtn.title = `Weather: ${preset?.label || shortLbl} (Press R to cycle)`;
+    };
+    weather.onChange(syncWeatherBtn);
+    if (weatherBtn) {
+      weatherBtn.addEventListener('click', () => {
+        weather.cycleWeather();
+        weatherBtn.blur();
+      });
+      syncWeatherBtn('clear', { label: 'Clear Aegean' });
+    }
+    if (P.get('weather')) {
+      weather.setWeather(P.get('weather'), { instant: true });
+    }
 
     if (lightingPresetsEl) {
       lightingPresetsEl.querySelectorAll('button').forEach((btn) => {
@@ -362,6 +389,8 @@ async function boot() {
         applyBookmark(Number(e.key));
       } else if ((e.key === 'p' || e.key === 'P') && !e.repeat) {
         setPolychromy(!polyOn);
+      } else if ((e.key === 'r' || e.key === 'R') && !e.repeat) {
+        weather.cycleWeather();
       } else if ((e.key === 'm' || e.key === 'M') && !e.repeat) {
         audio.toggleMute();
       } else if ((e.key === 'h' || e.key === 'H') && !e.repeat) {
@@ -390,6 +419,13 @@ async function boot() {
     window.__STREAMER = cityStreamer;
     window.__INTERIORS = interiorStreamer;
     window.__AUDIO = audio;
+    window.__WEATHER = weather;
+    window.__setWeather = (mode) => {
+      const p = weather.setWeather(mode, { instant: true });
+      weather.update(engine.time, 0);
+      engine.renderFrame(0, controls);
+      return p;
+    };
     window.__heightAt = heightAt;
     window.__setLoopPaused = (v) => { loopPaused = Boolean(v); };
     window.__setBookmark = (id) => {
