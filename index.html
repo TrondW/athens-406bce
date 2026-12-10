@@ -10,8 +10,29 @@
     canvas { display: block; width: 100vw; height: 100vh; }
     #loading {
       position: fixed; inset: 0; display: grid; place-items: center;
-      color: #f2ead8; background: #0d131a; font: 15px ui-monospace, Consolas, monospace; z-index: 30;
+      color: #f2ead8; background: radial-gradient(circle at 50% 42%, #19212c 0%, #0b1017 100%);
+      font: 14px system-ui, -apple-system, sans-serif; z-index: 30;
     }
+    .loading-card {
+      width: min(440px, 88vw); padding: 24px 26px; border-radius: 12px;
+      background: rgba(15, 20, 29, 0.85); border: 1px solid rgba(216, 169, 82, 0.32);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .loading-title {
+      color: #e9c273; font-weight: 700; letter-spacing: 0.12em; font-size: 13px;
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    #loading-text { color: #f2ead8; font: 13px/1.45 ui-monospace, Consolas, monospace; min-height: 20px; }
+    .loading-track {
+      height: 5px; width: 100%; border-radius: 999px; overflow: hidden; margin: 14px 0 10px;
+      background: rgba(255, 244, 214, 0.10);
+    }
+    #loading-bar {
+      height: 100%; width: 10%; border-radius: 999px;
+      background: linear-gradient(90deg, #b88435, #f0c975);
+      transition: width 0.25s ease;
+    }
+    .loading-sub { color: rgba(241, 233, 218, 0.58); font-size: 11.5px; }
     #hud {
       position: fixed; left: 14px; bottom: 12px; color: #f1e9da;
       font: 11.5px/1.45 ui-monospace, Consolas, monospace;
@@ -158,7 +179,14 @@
   </script>
 </head>
 <body>
-  <div id="loading">Initializing Athens · Summer 406 BCE (WebGPU)…</div>
+  <div id="loading">
+    <div class="loading-card">
+      <div class="loading-title">Classical Athens · Summer 406 BCE</div>
+      <div id="loading-text">Initializing WebGPU &amp; Attica terrain…</div>
+      <div class="loading-track"><div id="loading-bar"></div></div>
+      <div class="loading-sub">First load compiles WebGPU shaders for 5,285 buildings &amp; 2,401 citizens (~20s)</div>
+    </div>
+  </div>
   <div id="controls">
     <div class="panel">
       <strong>406 BCE</strong>

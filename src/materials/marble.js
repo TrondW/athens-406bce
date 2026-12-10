@@ -2267,29 +2267,13 @@ export function marbleMaterial(o = {}) {
     emissiveBoost = emissiveBoost.add(col.mul(mix(float(0.022), float(0.044), upMask)).mul(aoFactor));
   }
 
-  // Dynamic Mediterranean Rain, Wet-Stone Darkening & Puddle Mirror Sheen (zero cost/bit-exact no-op when wetness === 0!)
-  const wetAmt = WEATHER_UNIFORMS.wetness.mul(outdoorAll);
-  const wetHoriz = clamp(upMask.mul(0.88).add(vertMask.mul(0.28)), 0.0, 1.0).mul(wetAmt);
-  const puddleNoise = fastWave3D(wp.mul(0.28).add(vec3(3.7, 0.0, 8.1))).mul(0.55)
-    .add(fastWave3D(wp.mul(0.85).add(vec3(11.2, 0.0, 2.4))).mul(0.45));
-  const puddleMask = smoothstep(float(0.50), float(0.76), puddleNoise)
-    .mul(smoothstep(float(0.82), float(0.96), upMask))
-    .mul(WEATHER_UNIFORMS.puddleLevel)
-    .mul(outdoorAll);
-  // Subtle animated concentric raindrop ripples across flat wet puddles
-  const dropPhase = fract(time.mul(1.85).add(puddleNoise.mul(5.2)));
-  const rippleRing = sin(dropPhase.mul(18.0).sub(length(fract(wp.xz.mul(0.75)).sub(0.5)).mul(24.0)))
-    .mul(float(1.0).sub(dropPhase))
-    .mul(puddleMask)
-    .mul(WEATHER_UNIFORMS.rainIntensity);
-  col = mix(col, col.mul(vec3(0.54, 0.56, 0.60)), wetHoriz.mul(0.78));
-  roughNode = mix(roughNode, clamp(roughNode.mul(0.42), 0.14, 0.45), wetHoriz);
-  roughNode = mix(roughNode, float(0.055), puddleMask);
+  // Dynamic Mediterranean Rain & Wet-Stone Sheen (ultra-lean 4-node TSL for fast WebGPU shader compile;
+  // full animated puddles & concentric raindrop ripples live in `athens_roads.js` on all streets & cobbles!)
+  const wetHoriz = clamp(upMask.mul(0.88).add(vertMask.mul(0.32)), 0.0, 1.0).mul(WEATHER_UNIFORMS.wetness).mul(outdoorAll);
+  col = mix(col, col.mul(vec3(0.54, 0.56, 0.60)), wetHoriz.mul(0.76));
+  roughNode = mix(roughNode, clamp(roughNode.mul(0.38), 0.08, 0.42), wetHoriz);
   const wetFresnel = pow(clamp(float(1.0).sub(max(dot(nPertW, viewDir), float(0.0))), 0.0, 1.0), float(4.0));
-  const wetSkyRefl = mix(SKY_UNIFORMS.horizonColor, SKY_UNIFORMS.midSkyColor, float(0.45))
-    .mul(wetFresnel.mul(puddleMask.mul(0.65).add(wetHoriz.mul(0.18))).add(max(rippleRing, float(0.0)).mul(0.12)))
-    .mul(SKY_UNIFORMS.dayFactor.mul(0.75).add(0.25));
-  emissiveBoost = emissiveBoost.add(wetSkyRefl);
+  emissiveBoost = emissiveBoost.add(SKY_UNIFORMS.horizonColor.mul(wetFresnel.mul(wetHoriz).mul(0.32)).mul(SKY_UNIFORMS.dayFactor.mul(0.75).add(0.25)));
 
   // Rising wood-smoke soot plume above kiln/oven/hearth onto closed-interior stone chimneys & roof timbers (`04`/`05`/`06` ONLY!)
   let interiorHearthSoot = float(0.0);

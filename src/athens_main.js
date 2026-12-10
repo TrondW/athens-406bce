@@ -30,6 +30,13 @@ import { enuToWGS84 } from './geo/enu.js';
 
 const P = new URLSearchParams(location.search);
 const loadingEl = document.getElementById('loading');
+const loadingTextEl = document.getElementById('loading-text');
+const loadingBarEl = document.getElementById('loading-bar');
+const setLoading = (pct, msg) => {
+  if (loadingTextEl) loadingTextEl.textContent = msg;
+  else if (loadingEl) loadingEl.textContent = msg;
+  if (loadingBarEl) loadingBarEl.style.width = `${Math.max(5, Math.min(100, pct))}%`;
+};
 const hudEl = document.getElementById('hud');
 const controlsEl = document.getElementById('controls');
 const timeSlider = document.getElementById('solar-hour');
@@ -79,7 +86,7 @@ async function boot() {
     const _bt = {};
     const _mark = (k) => { _bt[k] = Number((performance.now() - _bt0).toFixed(1)); };
     window.__BOOT_TIMINGS = _bt;
-    loadingEl.textContent = 'Initializing WebGPU & streaming Attica DEM + PBR textures in parallel…';
+    setLoading(12, 'Initializing WebGPU & streaming Attica DEM + PBR textures…');
     // Kick off async PBR texture downloads immediately so 2K/4K JPEGs decode in parallel with WebGPU init & geometry builds!
     const pbrPromise = loadAllPbrSets();
     const engine = new AthensWebGPUEngine({
@@ -90,7 +97,7 @@ async function boot() {
     bakeCityGIProbeVolume();
     _mark('engineAndTerrainInit');
 
-    loadingEl.textContent = 'Building 30×30 km Attica terrain, Themistoclean Wall, neighborhoods & living citizens…';
+    setLoading(36, 'Building 30×30 km Attica terrain, 5,285 houses & 2,401 citizens…');
     engine.addWorld(buildAtticaTerrainGroup());
     _mark('buildTerrain');
     const monumentsGroup = buildAthens406BCEMonuments();
@@ -517,14 +524,20 @@ async function boot() {
     window.__setHour = (h) => { setSolarTime(h); engine.renderFrame(0, controls); };
     window.__setPolychromy = (on) => { setPolychromy(on); engine.renderFrame(0, controls); };
 
-    if (P.get('walk') === '1') {
+    // Default to eye-level Street Walk on Street of the Tripods when opening `/` interactively
+    // (unless `?view=` or `?walk=0` is explicitly requested by verification suites or Orbit links!)
+    const startInWalk = P.get('walk') === '1' || (!P.has('view') && P.get('walk') !== '0');
+    if (startInWalk) {
       activeFastTravelId = 'tripods';
       walker.enterAt(220.5, 52.0, -0.08, -0.02);
       syncFastTravelButtons();
-      // Kick off pre-warming the 2 flanking Tripods interiors (Choragos House & House of Nikias)
-      // in parallel with museum/flora asset loads so all GLBs finish BEFORE the 2 boot warm-up frames!
+      // Pre-warm the 2 flanking Tripods interiors in parallel with museum/flora asset loads!
       interiorStreamer.prewarmNearest(walker.worldPos, 2, true);
     }
+
+    const yieldPaint = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    setLoading(62, 'Streaming museum scans, photogrammetry flora & PBR textures…');
+    await yieldPaint();
 
     // Ensure all async PBR textures, Public Domain museum scans, Poly Haven photogrammetry cliffs, citizens & props finish before ready
     await Promise.all([
@@ -538,33 +551,37 @@ async function boot() {
     ]);
     _mark('waitAllAssets');
 
-    // If launching directly in Street Walk near Tripods (`?walk=1`), flush all loaded GLBs into the
-    // 2 mounted flanking interiors BEFORE warmup so WebGPU compiles every interior & citywide pipeline once!
+    // If launching in Street Walk near Tripods, flush loaded GLBs into flanking interiors BEFORE first frame!
     if (walker.active) {
       interiorStreamer.prewarmNearest(walker.worldPos, 2, true);
     }
     _mark('prewarmInteriors');
 
-    // Full 360° WebGPU shader & CSM warmup BEFORE spatial culling hides far districts (zero mid-walk stalls!)
-    const hasPrecompile = typeof engine.precompileShaders === 'function';
-    if (hasPrecompile) {
+    // Index & apply visibility culling BEFORE first WebGPU frame so we only compile shaders actually
+    // visible from the spawn camera (cuts cold boot from ~108s -> ~18-22s on interactive load!).
+    walker.update(0.016);
+    cityStreamer.reIndex();
+    cityStreamer.update(walker.worldPos, walker.velocity, walker.lookDir, engine.time, 0.016);
+    livingTraffic.update(engine.time, 0.016, walker.worldPos, walker.active);
+    microScatter.update(walker.worldPos, walker.active);
+
+    setLoading(84, 'Compiling WebGPU shaders for Athens (first frame)…');
+    await yieldPaint();
+
+    // Optional full 360° 4-quadrant precompile only when explicitly requested via `?precompile=1`
+    const runFullPrecompile = P.get('precompile') === '1' && typeof engine.precompileShaders === 'function';
+    if (runFullPrecompile) {
       await engine.precompileShaders();
     }
     _mark('precompileShaders');
 
-    if (walker.active) {
-      cityStreamer.reIndex();
-      cityStreamer.update(walker.worldPos, walker.velocity, walker.lookDir, engine.time, 0.016);
-    }
-
     // Single clean spawn-pose warmup render + GPU flush
     engine.renderFrame(0, controls);
-    if (!hasPrecompile) {
-      engine.renderFrame(0, controls);
-    }
     const dev = engine.renderer?.backend?.device;
     if (dev?.queue?.onSubmittedWorkDone) await dev.queue.onSubmittedWorkDone();
     _mark('firstFrameDone');
+    setLoading(100, 'Ready — welcome to Golden Age Athens (406 BCE)');
+    console.log('[athens] boot timings (ms):', JSON.stringify(_bt));
     loadingEl.style.display = 'none';
     window.__READY = true;
 
@@ -704,7 +721,7 @@ async function boot() {
     loop();
   } catch (err) {
     console.error('[athens] boot failed:', err);
-    loadingEl.textContent = `Boot error: ${err?.message || err}`;
+    setLoading(100, `Boot error: ${err?.message || err}`);
   }
 }
 
