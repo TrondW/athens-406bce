@@ -115,6 +115,12 @@
       display: inline-flex; align-items: center; gap: 7px;
       opacity: 1; transform: translate(-50%, 0);
     }
+    #context-pill.tps {
+      top: auto; bottom: 54px; transform: translate(-50%, 4px);
+    }
+    #context-pill.tps.visible {
+      transform: translate(-50%, 0);
+    }
     #context-pill.door {
       border-color: rgba(236, 200, 120, 0.65);
       background: rgba(18, 22, 30, 0.84);
@@ -131,12 +137,13 @@
       margin-left: 2px;
     }
 
-    /* Subtle Walk Mode Pointer-Lock Hint */
+    /* Subtle Adaptive Bottom-Right Controls Hint (strictly clear of bottom-left #hud!) */
     #walk-hint {
       position: fixed; right: 14px; bottom: 12px;
-      background: rgba(11, 16, 24, 0.66); backdrop-filter: blur(8px);
+      max-width: calc(100vw - 455px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      background: rgba(11, 16, 24, 0.72); backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 244, 214, 0.14);
-      color: rgba(241, 233, 218, 0.82); border-radius: 7px;
+      color: rgba(241, 233, 218, 0.86); border-radius: 7px;
       padding: 6px 10px; font: 11px ui-monospace, Consolas, monospace;
       pointer-events: none; z-index: 10; display: none;
     }
@@ -201,12 +208,13 @@
         <button data-hour="22.5" title="Moonlit Athens Night (22:30)">Night</button>
       </div>
       <span class="panel-sep"></span>
-      <button id="weather-toggle" title="Cycle Mediterranean Weather (R): Clear / Golden Mist / Rain">Weather: Clear (R)</button>
-      <button id="poly-toggle">Polychromy: 406 BCE Painted</button>
-      <button id="walk-toggle">Mode: Orbit / Lookout (G: Walk)</button>
-      <button id="map-toggle" title="Open Interactive 406 BCE Athens Map (N)">Map (N)</button>
-      <button id="audio-toggle" title="Toggle Procedural Mediterranean Soundscape (M)">Sound: On (M)</button>
-      <button id="help-toggle" title="Show/Hide Controls Guide (H)">Controls (H)</button>
+      <button id="weather-toggle" title="Cycle Mediterranean Weather (R): Clear / Golden Mist / Rain">Clear (R)</button>
+      <button id="poly-toggle" title="Toggle 406 BCE Painted Polychromy (P)">Painted (P)</button>
+      <button id="walk-toggle" title="Toggle Street Walk / Orbit Lookout (G)">Walk (G)</button>
+      <button id="cam-toggle" title="Toggle 1st-Person / 3rd-Person Camera (V)">1st-Cam (V)</button>
+      <button id="map-toggle" title="Open Interactive 406 BCE Athens Map (N / Tab)">Map (N)</button>
+      <button id="audio-toggle" title="Toggle Procedural Mediterranean Soundscape (M)">Sound (M)</button>
+      <button id="help-toggle" title="Show/Hide Controls Guide (H)">Help (H)</button>
     </div>
     <div class="panel" id="walk-fast-travel">
       <span class="panel-tag">Walk</span>
@@ -218,29 +226,27 @@
 
   <div id="walk-reticle" aria-hidden="true"></div>
   <div id="context-pill" aria-live="polite"></div>
-  <div id="walk-hint">Click canvas for FPS look · Esc unlock · C crouch · Space hop · H help</div>
+  <div id="walk-hint">WASD Move · Arrows Look · Click/Drag Mouse · Wheel Zoom · E Door · V Cam · N Map · H Help</div>
 
   <div id="help-drawer" role="dialog" aria-label="Controls Guide">
     <h3>
       <span>Athens 406 BCE Controls</span>
-      <span style="opacity:0.65;font-weight:400">H to close</span>
+      <button id="invert-y-toggle" style="font-size:10.5px;padding:2px 6px;">Invert Y: Off (I)</button>
     </h3>
     <div class="help-grid">
-      <kbd>G</kbd><span>Toggle Street Walk / Orbit Lookout</span>
-      <kbd>V</kbd><span>Toggle 1st / 3rd-Person Camera (Walk)</span>
-      <kbd>N</kbd><span>Open Interactive 406 BCE City Map</span>
-      <kbd>W A S D</kbd><span>Walk / Strafe (or Fly in Orbit)</span>
-      <kbd>Shift</kbd><span>Sprint (with dynamic FOV)</span>
-      <kbd>Space</kbd><span>Gentle Step-Hop / Jump</span>
-      <kbd>C</kbd><span>Crouch (tap toggle or hold)</span>
-      <kbd>Click</kbd><span>Pointer-Lock FPS Look (Esc unlock)</span>
-      <kbd>Drag</kbd><span>Look around without Pointer Lock</span>
-      <kbd>E</kbd><span>Open / Close nearby House Door</span>
-      <kbd>1 – 9</kbd><span>Architectural Orbit Bookmarks</span>
-      <kbd>[ ]</kbd><span>Step Solar Time (full 24h Day/Night)</span>
-      <kbd>R</kbd><span>Cycle Weather (Clear · Mist · Rain)</span>
-      <kbd>P</kbd><span>Toggle 406 BCE Polychromy</span>
-      <kbd>M</kbd><span>Mute / Unmute Soundscape</span>
+      <kbd>W A S D</kbd><span>Walk / Strafe (camera-relative)</span>
+      <kbd>← ↑ ↓ →</kbd><span>Smooth Camera Look (Walk &amp; Orbit)</span>
+      <kbd>Click / Drag</kbd><span>Mouse FPS Look (Esc unlocks) or Drag</span>
+      <kbd>Wheel / - =</kbd><span>Zoom 1st-Person ↔ 3rd-Person (or Orbit)</span>
+      <kbd>V / Q / I</kbd><span>1st/3rd Camera · Swap Shoulder · Invert Y</span>
+      <kbd>Shift / Alt</kbd><span>Sprint · Slow Stroll</span>
+      <kbd>Space</kbd><span>Jump / Step-Hop (Coyote + Buffer)</span>
+      <kbd>C / Ctrl</kbd><span>Crouch (tap toggle or hold)</span>
+      <kbd>E / F</kbd><span>Open / Close nearby House Door</span>
+      <kbd>N / Tab</kbd><span>406 BCE Map (Arrows/D-Pad + Enter/A)</span>
+      <kbd>G / 1 – 9</kbd><span>Toggle Street Walk ↔ Orbit Bookmarks</span>
+      <kbd>[ ] / R</kbd><span>24h Day/Night · Weather (Clear/Mist/Rain)</span>
+      <kbd>Gamepad</kbd><span>L/R Sticks · A Jump · B Crouch · X Door · Y Cam · R3 Center · Start Map</span>
     </div>
   </div>
 

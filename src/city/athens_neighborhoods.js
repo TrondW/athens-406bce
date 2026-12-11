@@ -4319,6 +4319,7 @@ export function buildAthensNeighborhoods() {
     addonMeshes: 0,
     farmyardMeshes: 0,
   };
+  const houseColliders = [];
 
   archetypes.forEach((arch, idx) => {
     const list = placements[idx];
@@ -4338,6 +4339,24 @@ export function buildAthensNeighborhoods() {
     const wallCx = (wb.min.x + wb.max.x) * 0.5;
     const wallCz = (wb.min.z + wb.max.z) * 0.5;
     const wallCy = wallBot + wallH * 0.5;
+
+    // Export exact oriented wall footprints for citywide solid collision & 3rd-person camera spring-arm raycasts
+    for (let ci = 0; ci < list.length; ci++) {
+      const p = list[ci];
+      const cosR = Math.cos(p.rotY);
+      const sinR = Math.sin(p.rotY);
+      const lx = wallCx * p.scaleX;
+      const lz = wallCz * p.scaleZ;
+      houseColliders.push({
+        cx: p.x + lx * cosR + lz * sinR,
+        cz: p.z - lx * sinR + lz * cosR,
+        halfW: footW * p.scaleX * 0.5,
+        halfD: footD * p.scaleZ * 0.5,
+        rotY: p.rotY,
+        minY: p.y + wallBot * p.scaleY,
+        maxY: p.y + wallTop * p.scaleY,
+      });
+    }
 
     const roofBaseY = Math.max(wallTop - 0.15, rb.min.y);
     const roofTopY = Math.max(roofBaseY + 0.75, rb.max.y);
@@ -4882,6 +4901,7 @@ export function buildAthensNeighborhoods() {
     maxFirstStepM: Number(maxFirstStepM.toFixed(4)),
   };
   root.userData.groundAudit = groundAudit;
+  root.userData.houseColliders = houseColliders;
   tileStats.totalTiledMeshes = tileStats.archetypeMeshes + tileStats.lodMeshes + tileStats.terraceMeshes + tileStats.contourMeshes
     + tileStats.cellarMeshes + tileStats.stairMeshes + tileStats.addonMeshes + tileStats.farmyardMeshes;
   root.userData.spatialTiles = tileStats;

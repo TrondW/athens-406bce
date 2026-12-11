@@ -5681,5 +5681,28 @@ export function buildAtticaFlora() {
     + `${cardGrassSpots.length} grass/reed clumps, ${ivyCurtains.length} Hedera ivy curtains`,
   );
 
+  // Export solid tree trunk cylinders for citywide capsule collision (olives, cypresses, planes, pines)
+  const treeColliders = [];
+  const pushTrees = (arr, baseR) => {
+    for (let i = 0; i < arr.length; i++) {
+      const t = arr[i];
+      if (!t || !Number.isFinite(t.x) || !Number.isFinite(t.z)) continue;
+      const sc = t.scale ?? t.s ?? 1.0;
+      treeColliders.push({
+        x: t.x,
+        y: t.y ?? heightAt(t.x, t.z),
+        z: t.z,
+        r: Math.max(0.28, Math.min(0.62, baseR * sc)),
+      });
+    }
+  };
+  pushTrees(olivesA, 0.38); pushTrees(olivesANoShadow, 0.38);
+  pushTrees(olivesB, 0.36); pushTrees(olivesBNoShadow, 0.36);
+  pushTrees(cypresses, 0.34); pushTrees(cypressesNoShadow, 0.34);
+  pushTrees(planesA, 0.50); pushTrees(planesANoShadow, 0.50);
+  pushTrees(planesB, 0.48); pushTrees(planesBNoShadow, 0.48);
+  pushTrees(stonePines, 0.46); pushTrees(stonePinesNoShadow, 0.46);
+  root.userData.treeColliders = treeColliders;
+
   return root;
 }

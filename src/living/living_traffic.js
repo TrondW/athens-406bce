@@ -526,8 +526,37 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt = null) {
     if (flapDirty) flapAttr.needsUpdate = true;
   };
 
+  // Reusable dynamic OBB array for live rolling ox-cart collision (zero per-frame allocations!)
+  const dynamicColliders = activeCarts.map((_, i) => ({
+    kind: 'obb',
+    cx: 0, cz: 0,
+    halfW: 0.94, halfD: 2.45,
+    cosR: 1, sinR: 0,
+    minY: 0, maxY: 2.4,
+    tag: `traffic:ox-cart-${i}`,
+    blocksCamera: false,
+    _stamp: 0,
+  }));
+  const getDynamicColliders = () => {
+    for (let i = 0; i < activeCarts.length; i++) {
+      const c = activeCarts[i];
+      const o = dynamicColliders[i];
+      const rotY = c.root.rotation.y;
+      const cosR = Math.cos(rotY);
+      const sinR = Math.sin(rotY);
+      // Center spans cart bed + draft ox ahead (+1.15m forward along cart +Z)
+      o.cx = c.root.position.x + sinR * 1.15;
+      o.cz = c.root.position.z + cosR * 1.15;
+      o.cosR = cosR;
+      o.sinR = sinR;
+      o.minY = c.root.position.y - 0.3;
+      o.maxY = c.root.position.y + 2.3;
+    }
+    return dynamicColliders;
+  };
+
   // Run 1 initial pose placement so carts & pigeons sit cleanly grounded on frame 0
   update(0, 0, null, false);
 
-  return { group, update, cartCount: activeCarts.length, pigeonCount: pCount };
+  return { group, update, getDynamicColliders, cartCount: activeCarts.length, pigeonCount: pCount };
 }

@@ -616,6 +616,13 @@ export class AthensWebGPUEngine {
     const next = mode === 'street' ? 'street' : 'lookout';
     if (this._viewMode === next) return;
     this._viewMode = next;
+    // Tighten camera near clip to 0.14m in street/interior walk mode so pressing against closed doors or
+    // solid walls (playerRadius 0.42m) NEVER X-ray clips through them! Keep 0.5m in high aerial lookouts.
+    const wantNear = next === 'street' ? 0.14 : 0.5;
+    if (this.camera && Math.abs(this.camera.near - wantNear) > 1e-3) {
+      this.camera.near = wantNear;
+      this.camera.updateProjectionMatrix();
+    }
     // Tighten cascade 0 to 24m in street/interior mode for razor-sharp architectural & furniture shadows
     if (this.csm) {
       this.csm.maxFar = next === 'street' ? 380 : 680;

@@ -29,13 +29,32 @@ const MIN_Z = -960;
 const MAX_Z =  720;
 
 export class AthensMapOverlay {
-  constructor({ onFastTravel = null } = {}) {
+  constructor({ onFastTravel = null, onClose = null } = {}) {
     this.onFastTravel = onFastTravel;
+    this.onClose = onClose;
     this.isOpen = false;
+    this.selectedIndex = 2; // Default: Street of Tripods
+    this._lastPlayerPos = null;
+    this._lastLookDir = null;
     this._el = null;
     this._canvas = null;
     this._ctx = null;
     this._buildDom();
+  }
+
+  stepSelection(delta) {
+    const n = MAP_LANDMARKS.length;
+    this.selectedIndex = ((this.selectedIndex + delta) % n + n) % n;
+    this.render(this._lastPlayerPos, this._lastLookDir);
+    return MAP_LANDMARKS[this.selectedIndex];
+  }
+
+  confirmSelection() {
+    const lm = MAP_LANDMARKS[this.selectedIndex];
+    if (!lm) return null;
+    this.setOpen(false);
+    if (this.onFastTravel) this.onFastTravel(lm.x, lm.z, lm.yaw);
+    return lm;
   }
 
   _buildDom() {
@@ -57,7 +76,7 @@ export class AthensMapOverlay {
     hdr.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;';
     const title = document.createElement('div');
     title.innerHTML = '<strong style="color:#e6bc6a;letter-spacing:0.08em;text-transform:uppercase;font-size:12.5px;">Classical Athens · Summer 406 BCE</strong>' +
-      '<span style="margin-left:10px;opacity:0.7;font-size:11px;">Click anywhere on the map to walk there</span>';
+      '<span style="margin-left:10px;opacity:0.7;font-size:11px;">Click anywhere · or Arrows / D-Pad + Enter / A to travel</span>';
     const closeBtn = document.createElement('button');
     closeBtn.textContent = 'Close (N / Esc)';
     closeBtn.addEventListener('click', () => this.setOpen(false));
@@ -98,8 +117,10 @@ export class AthensMapOverlay {
   }
 
   setOpen(open) {
+    const prev = this.isOpen;
     this.isOpen = Boolean(open);
     if (this._el) this._el.style.display = this.isOpen ? 'grid' : 'none';
+    if (prev && !this.isOpen && this.onClose) this.onClose();
   }
 
   toggle() {
@@ -109,6 +130,8 @@ export class AthensMapOverlay {
 
   render(playerPos, lookDir) {
     if (!this.isOpen || !this._ctx) return;
+    this._lastPlayerPos = playerPos;
+    this._lastLookDir = lookDir;
     const ctx = this._ctx;
     const W = this._canvas.width;
     const H = this._canvas.height;
@@ -175,22 +198,31 @@ export class AthensMapOverlay {
     ctx.fill();
     ctx.stroke();
 
-    // Landmark pins & labels
+    // Landmark pins & labels (with glowing golden selection ring for Keyboard / Gamepad navigation!)
     ctx.font = '600 10.5px system-ui, -apple-system, sans-serif';
     ctx.textBaseline = 'middle';
-    for (const lm of MAP_LANDMARKS) {
+    for (let i = 0; i < MAP_LANDMARKS.length; i++) {
+      const lm = MAP_LANDMARKS[i];
       const lx = toX(lm.x);
       const ly = toY(lm.z);
-      ctx.fillStyle = lm.kind === 'major' ? '#ffe09a' : '#ccb486';
+      const isSel = i === this.selectedIndex;
+      if (isSel) {
+        ctx.strokeStyle = '#ffdf78';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 9.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = isSel ? '#fff3c4' : (lm.kind === 'major' ? '#ffe09a' : '#ccb486');
       ctx.beginPath();
-      ctx.arc(lx, ly, lm.kind === 'major' ? 4.2 : 3.0, 0, Math.PI * 2);
+      ctx.arc(lx, ly, isSel ? 5.0 : (lm.kind === 'major' ? 4.2 : 3.0), 0, Math.PI * 2);
       ctx.fill();
       const isRight = lm.align === 'right';
       ctx.textAlign = isRight ? 'right' : 'left';
-      const tx = isRight ? lx - 7 : lx + 7;
-      ctx.fillStyle = 'rgba(12,15,20,0.82)';
+      const tx = isRight ? lx - 10 : lx + 10;
+      ctx.fillStyle = 'rgba(12,15,20,0.85)';
       ctx.fillText(lm.label, tx + (isRight ? -1 : 1), ly + 1);
-      ctx.fillStyle = lm.kind === 'major' ? '#f6ebd2' : 'rgba(241,233,218,0.78)';
+      ctx.fillStyle = isSel ? '#ffefba' : (lm.kind === 'major' ? '#f6ebd2' : 'rgba(241,233,218,0.78)');
       ctx.fillText(lm.label, tx, ly);
     }
     ctx.textAlign = 'left';

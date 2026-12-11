@@ -9262,6 +9262,7 @@ export class AthensInteriorStreamer {
         stairPlan: shell.stairPlan,
         doorOpenT: 0,
         forceOpen: false,
+        manualClosed: false,
         _wasProxOpen: false,
         doorWorldX,
         doorWorldZ,
@@ -9272,14 +9273,46 @@ export class AthensInteriorStreamer {
     this.stats.totalEnterable = this.entries.length;
   }
 
-  toggleNearestDoor(worldPos) {
-    let best = null, bestD = 6.5;
+  setDoorOpen(id, open, instant = false) {
+    const e = this.entries.find((x) => x.spec.id === id);
+    if (!e) return null;
+    e.forceOpen = Boolean(open);
+    e.manualClosed = !open;
+    if (instant) {
+      e.doorOpenT = open ? 1.0 : 0.0;
+      e.shell.leftDoor.rotation.y = e.doorOpenT * 1.50;
+      e.shell.rightDoor.rotation.y = -e.doorOpenT * 1.26;
+    }
+    if (open) this._ensureCached(e, true);
+    return e;
+  }
+
+  toggleNearestDoor(worldPos, lookDir = null) {
+    let best = null;
+    let bestScore = Infinity;
     for (const e of this.entries) {
-      const d = Math.hypot(worldPos.x - e.doorWorldX, worldPos.z - e.doorWorldZ);
-      if (d < bestD) { bestD = d; best = e; }
+      const dx = e.doorWorldX - worldPos.x;
+      const dz = e.doorWorldZ - worldPos.z;
+      const d = Math.hypot(dx, dz);
+      if (d >= 6.5) continue;
+      // Favor doors the player is actually facing when two doors are within reach!
+      let score = d;
+      if (lookDir && d > 0.25) {
+        const lookHoriz = Math.hypot(lookDir.x, lookDir.z) || 1;
+        const dot = (dx * lookDir.x + dz * lookDir.z) / (d * lookHoriz);
+        score -= dot * 2.2;
+      }
+      if (score < bestScore) { bestScore = score; best = e; }
     }
     if (best) {
-      best.forceOpen = !best.forceOpen;
+      const currentlyOpen = best.forceOpen || best.doorOpenT > 0.45;
+      if (currentlyOpen) {
+        best.forceOpen = false;
+        best.manualClosed = true;
+      } else {
+        best.forceOpen = true;
+        best.manualClosed = false;
+      }
       this._ensureCached(best, true);
       if (this._onDoorEvent) {
         this._onDoorEvent({
@@ -9434,7 +9467,15 @@ export class AthensInteriorStreamer {
         nearestDist = dDoor;
         nearestName = e.spec.name;
       }
-      if (dPlayer < Math.max(e.spec.w, e.spec.d) * 0.48) {
+      // Exact oriented local-space OBB inside-building check (never falsely triggers outside narrow walls!)
+      const dxB = worldPos.x - e.spec.x;
+      const dzB = worldPos.z - e.spec.z;
+      const cosR = Math.cos(e.spec.rotY);
+      const sinR = Math.sin(e.spec.rotY);
+      const locX = dxB * cosR - dzB * sinR;
+      const locZ = dxB * sinR + dzB * cosR;
+      const isInsideObb = Math.abs(locX) < e.spec.w * 0.5 - 0.12 && Math.abs(locZ) < e.spec.d * 0.5 - 0.12;
+      if (isInsideObb) {
         insideBuilding = e.spec.name;
       }
 
@@ -9494,19 +9535,14 @@ export class AthensInteriorStreamer {
         }
       }
 
-      const proxOpen = dDoor < 5.0;
-      if (proxOpen !== e._wasProxOpen && !e.forceOpen) {
-        e._wasProxOpen = proxOpen;
-        if (this._onDoorEvent) {
-          this._onDoorEvent({
-            action: proxOpen ? 'open' : 'close',
-            source: 'proximity',
-            entry: e,
-          });
-        }
+      // Manual-first doors: closed doors stay solidly shut until player presses E / F / Gamepad X!
+      // Gently auto-close open doors once the player walks > 14m away down the street.
+      if (dDoor > 14.0 && !isInsideObb) {
+        e.forceOpen = false;
+        e.manualClosed = false;
       }
-      const targetOpen = (proxOpen || e.forceOpen) ? 1.0 : 0.0;
-      e.doorOpenT += (targetOpen - e.doorOpenT) * Math.min(1, stepDt * 6.5);
+      const targetOpen = e.forceOpen ? 1.0 : 0.0;
+      e.doorOpenT += (targetOpen - e.doorOpenT) * Math.min(1, stepDt * 7.5);
       e.shell.leftDoor.rotation.y = e.doorOpenT * 1.50;
       e.shell.rightDoor.rotation.y = -e.doorOpenT * 1.26;
     }

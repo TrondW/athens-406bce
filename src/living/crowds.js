@@ -1858,6 +1858,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   const standingAgents = [];
   const seatedAgents = [];
   const marketStalls = computeAgoraMarketStalls();
+  group.userData.streetObstacleColliders = { marketStalls, herms: cityHermPedestalObs };
 
   // Weighted standing civilian archetype picker across our 8 pristine, intact standing museum scans
   // (omits index 7 `woman_belted` whose plaster cast has a broken horizontal arm stump!):

@@ -17,6 +17,7 @@ import { buildAthensCrowds, waitForCitizenScans } from './living/crowds.js';
 import { buildAthensLivingTraffic } from './living/living_traffic.js';
 import { buildAthensMicroScatterAndDecals } from './world/athens_micro_scatter.js';
 import { StreetWalkerController } from './core/walker_controller.js';
+import { AthensCollisionWorld } from './core/collision_world.js';
 import { AthensAudioEngine } from './core/athens_audio.js';
 import { bakeCityGIProbeVolume } from './core/gi_probes.js';
 import { AthensWeatherAndNightSystem, WEATHER_UNIFORMS } from './core/weather_system.js';
@@ -45,9 +46,11 @@ const lightingPresetsEl = document.getElementById('lighting-presets');
 const weatherBtn = document.getElementById('weather-toggle');
 const polyBtn = document.getElementById('poly-toggle');
 const walkBtn = document.getElementById('walk-toggle');
+const camBtn = document.getElementById('cam-toggle');
 const mapBtn = document.getElementById('map-toggle');
 const audioBtn = document.getElementById('audio-toggle');
 const helpBtn = document.getElementById('help-toggle');
+const invertYBtn = document.getElementById('invert-y-toggle');
 const helpDrawerEl = document.getElementById('help-drawer');
 const walkFastTravelBar = document.getElementById('walk-fast-travel');
 const bookmarkBar = document.getElementById('bookmarks');
@@ -57,7 +60,7 @@ const walkHintEl = document.getElementById('walk-hint');
 
 // 9 Curated First-Person Street-Walk Fast-Travel Drops (eye-level ENU + verified heading toward each landmark)
 const WALK_FAST_TRAVEL = [
-  { id: 'tripods',      label: 'Tripods',      title: 'Street of the Tripods & Enterable Houses', x:  220.5, z:   52.0, yaw: -0.08, pitch: -0.02 },
+  { id: 'tripods',      label: 'Tripods',      title: 'Street of the Tripods & Enterable Houses', x:  218.5, z:   62.5, yaw: -0.22, pitch: -0.02 },
   { id: 'parthenon',    label: 'Parthenon',    title: 'Acropolis Summit — Parthenon West Front',  x:  -78.0, z:  -16.0, yaw: -1.79, pitch:  0.05 },
   { id: 'propylaea',    label: 'Propylaea',    title: 'Panathenaic Ramp & Propylaea Gateway',     x: -188.0, z:  -30.0, yaw: -1.71, pitch:  0.08 },
   { id: 'agora',        label: 'Agora',        title: 'Classical Agora Open Square & Stoas',      x: -335.0, z: -435.0, yaw:  0.94, pitch:  0.01 },
@@ -142,6 +145,19 @@ async function boot() {
       audio.playDoorSound(action === 'open', source);
     });
 
+    // Citywide Spatial-Hashed 2.5D Solid Collision & 3rd-Person Spring-Arm Raycast Engine
+    const collisionWorld = new AthensCollisionWorld();
+    collisionWorld.populateNeighborhoodHouses(cityGroup.userData?.houseColliders, interiorStreamer.entries);
+    collisionWorld.populateEnterableBuildings(interiorStreamer.entries);
+    collisionWorld.populateMonumentsAndProps();
+    collisionWorld.populateStreetObstacles(crowdGroup.userData?.streetObstacleColliders);
+    collisionWorld.populateFortificationWalls();
+    monumentsGroup.traverse((o) => {
+      if (o.userData?.treeColliders) collisionWorld.populateTreeTrunks(o.userData.treeColliders);
+    });
+    collisionWorld.addDynamicProvider(() => livingTraffic.getDynamicColliders());
+    console.log(`[collisions] indexed ${collisionWorld.staticCount} solid colliders (+${livingTraffic.cartCount} dynamic ox-carts) across Athens`);
+
     // Dynamic Mediterranean Weather (Clear / Golden Mist / Rain & Wet Puddles) + Zero-Extra-Shader Night Brazier Lights
     const weather = new AthensWeatherAndNightSystem(engine, interiorStreamer);
     engine.onUpdate((t, dt) => weather.update(t, dt));
@@ -170,13 +186,32 @@ async function boot() {
       return 'dirt';
     };
 
-    // Grounded Street-Level First-Person Walker Controller (`G` Walk, `Click` FPS Look, `Space` Hop, `C` Crouch, `E` Door)
+    // Interactive 406 BCE Classical Athens Map Overlay (`N` / `Tab` — click or Arrows/D-Pad + Enter/A!)
+    let walkerRef = null;
+    let syncHudNow = () => {};
+    const mapOverlay = new AthensMapOverlay({
+      onFastTravel: (wx, wz, yaw) => {
+        if (walkerRef) walkerRef.enterAt(wx, wz, yaw, -0.02);
+        syncFastTravelButtons();
+        syncWalkOverlays();
+        syncHudNow();
+      },
+      onClose: () => {
+        if (mapBtn) mapBtn.classList.remove('active');
+        syncWalkOverlays();
+      },
+    });
+
+    // Grounded Street-Level First/Third-Person Walker Controller (Keyboard-First + Mouse + Gamepad + Solid Collisions!)
     const walker = new StreetWalkerController(engine, controls, {
       getWalkableY: walkableHeightAt,
       getInteriorFloorY: (wx, wz) => interiorStreamer.getInteriorFloorY(wx, wz),
       getNearestDoor: (pos, maxDist) => interiorStreamer.getNearestDoorInfo(pos, maxDist),
       getSurfaceType,
+      collisionWorld,
+      isModalOpen: () => mapOverlay.isOpen,
     });
+    walkerRef = walker;
 
     walker.onFootstep((surfaceType, isSprinting, isLanding) => {
       audio.playFootstep(surfaceType, isSprinting, isLanding);
@@ -194,18 +229,36 @@ async function boot() {
       });
     };
 
+    const syncWalkHintText = () => {
+      if (!walkHintEl) return;
+      if (walker.activeInputDevice === 'gamepad') {
+        walkHintEl.textContent = 'Gamepad · L-Stick Move · R-Stick Look · A Jump · B Crouch · X Door · Y Cam · Start Map';
+      } else if (walker.pointerLocked) {
+        walkHintEl.textContent = 'Mouse Look · Esc Unlock · WASD Move · Wheel Zoom · E Door · V Cam · N Map';
+      } else {
+        walkHintEl.textContent = 'WASD Move · Arrows Look · Click/Drag Mouse · Wheel Zoom · E Door · V Cam · N Map · H Help';
+      }
+    };
+
     const syncWalkOverlays = () => {
       const showWalk = hudVisible && walker.active;
       if (bookmarkBar) {
-        // Keep viewport clean & open in Walk Mode (1-9 keys still switch to Orbit bookmarks anytime!)
         bookmarkBar.style.display = (hudVisible && !walker.active) ? '' : 'none';
       }
       if (reticleEl) {
-        reticleEl.classList.toggle('visible', showWalk);
+        reticleEl.classList.toggle('visible', showWalk && !mapOverlay.isOpen);
         if (!showWalk) reticleEl.classList.remove('focused');
       }
       if (walkHintEl) {
-        walkHintEl.classList.toggle('visible', showWalk && !walker.pointerLocked);
+        syncWalkHintText();
+        walkHintEl.classList.toggle('visible', showWalk && !mapOverlay.isOpen);
+      }
+      if (contextPillEl) {
+        contextPillEl.classList.toggle('tps', walker.thirdPerson);
+      }
+      if (camBtn) {
+        camBtn.textContent = walker.thirdPerson ? '3rd-Cam (V)' : '1st-Cam (V)';
+        camBtn.classList.toggle('active', walker.active && walker.thirdPerson);
       }
       if (!showWalk && contextPillEl) {
         contextPillEl.classList.remove('visible', 'door');
@@ -214,20 +267,22 @@ async function boot() {
 
     walker.onModeChange((isWalk) => {
       if (walkBtn) {
-        walkBtn.textContent = isWalk ? 'Mode: Street Walk (G: Exit)' : 'Mode: Orbit / Lookout (G: Walk)';
+        walkBtn.textContent = isWalk ? 'Walk (G)' : 'Orbit (G)';
         walkBtn.classList.toggle('active', isWalk);
       }
       if (!isWalk) activeFastTravelId = null;
       syncFastTravelButtons();
       syncWalkOverlays();
+      syncHudNow();
     });
 
-    walker.onPointerLockChange(() => {
-      syncWalkOverlays();
-    });
+    walker.onPointerLockChange(() => { syncWalkOverlays(); });
+    walker.onCameraModeChange(() => { syncWalkOverlays(); syncHudNow(); });
+    walker.onInputDeviceChange(() => { syncWalkOverlays(); syncHudNow(); });
 
-    walker.onInteract((wPos) => {
-      interiorStreamer.toggleNearestDoor(wPos);
+    walker.onInteract((wPos, lDir) => {
+      interiorStreamer.toggleNearestDoor(wPos, lDir);
+      syncHudNow();
     });
 
     if (walkBtn) {
@@ -236,19 +291,25 @@ async function boot() {
         walkBtn.blur();
       });
     }
+    if (camBtn) {
+      camBtn.addEventListener('click', () => {
+        if (!walker.active) walker.enterFromCurrentCamera();
+        walker.toggleThirdPerson();
+        camBtn.blur();
+      });
+    }
 
-    // Interactive 406 BCE Classical Athens Map Overlay (`N` key / Map button — click anywhere to walk!)
-    const mapOverlay = new AthensMapOverlay({
-      onFastTravel: (wx, wz, yaw) => {
-        walker.enterAt(wx, wz, yaw, -0.02);
-        syncFastTravelButtons();
-      },
-    });
+    const setMapOpen = (open) => {
+      const next = Boolean(open);
+      if (next) walker.releasePointerLock();
+      mapOverlay.setOpen(next);
+      if (mapBtn) mapBtn.classList.toggle('active', next);
+      if (next) mapOverlay.render(walker.worldPos, walker.lookDir);
+      syncWalkOverlays();
+    };
     if (mapBtn) {
       mapBtn.addEventListener('click', () => {
-        const open = mapOverlay.toggle();
-        mapBtn.classList.toggle('active', open);
-        if (open) mapOverlay.render(walker.worldPos, walker.lookDir);
+        setMapOpen(!mapOverlay.isOpen);
         mapBtn.blur();
       });
     }
@@ -257,7 +318,7 @@ async function boot() {
     const syncAudioBtn = () => {
       if (!audioBtn) return;
       const muted = audio.isMuted;
-      audioBtn.textContent = muted ? 'Sound: Muted (M)' : 'Sound: On (M)';
+      audioBtn.textContent = muted ? 'Muted (M)' : 'Sound (M)';
       audioBtn.classList.toggle('muted', muted);
       audioBtn.classList.toggle('active', !muted);
     };
@@ -273,6 +334,7 @@ async function boot() {
     // Controls help drawer toggle (`H`)
     const setHelpOpen = (open) => {
       helpOpen = Boolean(open);
+      if (helpOpen) walker.releasePointerLock();
       if (helpDrawerEl) helpDrawerEl.classList.toggle('open', hudVisible && helpOpen);
       if (helpBtn) helpBtn.classList.toggle('active', helpOpen);
     };
@@ -281,6 +343,19 @@ async function boot() {
         setHelpOpen(!helpOpen);
         helpBtn.blur();
       });
+    }
+    const syncInvertYBtn = () => {
+      if (!invertYBtn) return;
+      invertYBtn.textContent = walker.invertY ? 'Invert Y: On (I)' : 'Invert Y: Off (I)';
+      invertYBtn.classList.toggle('active', walker.invertY);
+    };
+    if (invertYBtn) {
+      invertYBtn.addEventListener('click', () => {
+        walker.toggleInvertY();
+        syncInvertYBtn();
+        invertYBtn.blur();
+      });
+      syncInvertYBtn();
     }
 
     // Populate Walk Fast-Travel bar (9 compact one-click Street-Walk drops)
@@ -320,7 +395,7 @@ async function boot() {
     const syncWeatherBtn = (mode, preset) => {
       if (!weatherBtn) return;
       const shortLbl = mode === 'rain' ? 'Rain' : (mode === 'mist' ? 'Mist' : 'Clear');
-      weatherBtn.textContent = `Weather: ${shortLbl} (R)`;
+      weatherBtn.textContent = `${shortLbl} (R)`;
       weatherBtn.classList.toggle('active', mode !== 'clear');
       weatherBtn.title = `Weather: ${preset?.label || shortLbl} (Press R to cycle)`;
     };
@@ -392,7 +467,7 @@ async function boot() {
     const setPolychromy = (on) => {
       polyOn = !!on;
       POLYCHROMY_LEVEL.value = polyOn ? 1.0 : 0.0;
-      if (polyBtn) polyBtn.textContent = polyOn ? 'Polychromy: 406 BCE Painted' : 'Polychromy: Bare Marble';
+      if (polyBtn) polyBtn.textContent = polyOn ? 'Painted (P)' : 'Marble (P)';
     };
     if (polyBtn) {
       polyBtn.addEventListener('click', () => {
@@ -408,34 +483,72 @@ async function boot() {
       setSolarTime(Number(P.get('hour')));
     }
 
-    // Keyboard navigation (WASD + Q/E fly in Orbit, 1-9 bookmarks, [ ] solar time, P polychromy, M mute, H help)
+    walker.onGamepadAction((act) => {
+      if (act === 'map') setMapOpen(!mapOverlay.isOpen);
+      else if (act === 'map_next') mapOverlay.stepSelection(1);
+      else if (act === 'map_prev') mapOverlay.stepSelection(-1);
+      else if (act === 'map_confirm') mapOverlay.confirmSelection();
+      else if (act === 'close_modal') {
+        if (mapOverlay.isOpen) setMapOpen(false);
+        else if (helpOpen) setHelpOpen(false);
+      } else if (act === 'weather') weather.cycleWeather();
+      else if (act === 'time_back') setSolarTime((engine.dateSpec?.localSolarHour ?? 12.0) - 0.5);
+      else if (act === 'time_fwd') setSolarTime((engine.dateSpec?.localSolarHour ?? 12.0) + 0.5);
+    });
+
+    // Keyboard navigation (guarded against Cmd/Ctrl browser shortcuts!)
     const keys = new Set();
     window.addEventListener('keydown', (e) => {
       if (isTypingTarget(e.target)) return;
-      if (e.key === 'Escape' && mapOverlay.isOpen) {
-        mapOverlay.setOpen(false);
-        if (mapBtn) mapBtn.classList.remove('active');
+      if (e.metaKey || (e.ctrlKey && e.code !== 'ControlLeft')) return;
+      if (e.code === 'Escape' && mapOverlay.isOpen) {
+        setMapOpen(false);
         return;
       }
-      if (e.key === 'Escape' && helpOpen) {
+      if (e.code === 'Escape' && helpOpen) {
         setHelpOpen(false);
         return;
       }
-      if (e.key >= '1' && e.key <= '9') {
+      // Keyboard-Only 406 BCE Map navigation & fast-travel (zero mouse required!)
+      if (mapOverlay.isOpen) {
+        if (e.code === 'ArrowRight' || e.code === 'ArrowDown' || e.code === 'KeyD' || e.code === 'KeyS') {
+          e.preventDefault();
+          mapOverlay.stepSelection(1);
+          return;
+        }
+        if (e.code === 'ArrowLeft' || e.code === 'ArrowUp' || e.code === 'KeyA' || e.code === 'KeyW') {
+          e.preventDefault();
+          mapOverlay.stepSelection(-1);
+          return;
+        }
+        if (e.code === 'Enter' || e.code === 'Space') {
+          e.preventDefault();
+          mapOverlay.confirmSelection();
+          return;
+        }
+      }
+      if (e.code === 'Tab' && !e.repeat) {
+        e.preventDefault();
+        setMapOpen(!mapOverlay.isOpen);
+        return;
+      }
+      if (e.key >= '1' && e.key <= '9' && !mapOverlay.isOpen) {
         applyBookmark(Number(e.key));
-      } else if ((e.key === 'v' || e.key === 'V') && !e.repeat && walker.active) {
+      } else if (e.code === 'KeyV' && !e.repeat && !mapOverlay.isOpen) {
+        if (!walker.active) walker.enterFromCurrentCamera();
         walker.toggleThirdPerson();
-      } else if ((e.key === 'n' || e.key === 'N') && !e.repeat) {
-        const open = mapOverlay.toggle();
-        if (mapBtn) mapBtn.classList.toggle('active', open);
-        if (open) mapOverlay.render(walker.worldPos, walker.lookDir);
-      } else if ((e.key === 'p' || e.key === 'P') && !e.repeat) {
+      } else if (e.code === 'KeyI' && !e.repeat && !mapOverlay.isOpen) {
+        walker.toggleInvertY();
+        syncInvertYBtn();
+      } else if (e.code === 'KeyN' && !e.repeat) {
+        setMapOpen(!mapOverlay.isOpen);
+      } else if (e.code === 'KeyP' && !e.repeat) {
         setPolychromy(!polyOn);
-      } else if ((e.key === 'r' || e.key === 'R') && !e.repeat) {
+      } else if (e.code === 'KeyR' && !e.repeat) {
         weather.cycleWeather();
-      } else if ((e.key === 'm' || e.key === 'M') && !e.repeat) {
+      } else if (e.code === 'KeyM' && !e.repeat) {
         audio.toggleMute();
-      } else if ((e.key === 'h' || e.key === 'H') && !e.repeat) {
+      } else if (e.code === 'KeyH' && !e.repeat) {
         setHelpOpen(!helpOpen);
       } else if (e.key === '[') {
         setSolarTime((engine.dateSpec?.localSolarHour ?? 12.0) - 0.25);
@@ -458,10 +571,12 @@ async function boot() {
     // Expose deterministic hooks for headless WebGPU visual verification, street walking & interior streaming
     window.__ATHENS = engine;
     window.__WALKER = walker;
+    window.__COLLISIONS = collisionWorld;
     window.__STREAMER = cityStreamer;
     window.__INTERIORS = interiorStreamer;
     window.__AUDIO = audio;
     window.__WEATHER = weather;
+    window.__MAP = mapOverlay;
     window.__setWeather = (mode) => {
       const p = weather.setWeather(mode, { instant: true });
       weather.update(engine.time, 0);
@@ -480,9 +595,11 @@ async function boot() {
     window.__enterWalk = (x, z, yaw = 0, pitch = -0.02) => {
       walker.enterAt(x, z, yaw, pitch);
       cityStreamer.update(walker.worldPos, walker.velocity, walker.lookDir, engine.time, 0.016);
+      syncHudNow();
       engine.renderFrame(0, controls);
       engine.renderFrame(0, controls);
     };
+    window.__syncHud = () => syncHudNow();
     window.__openInterior = (id) => {
       const entry = interiorStreamer.openAndStreamBuilding(id);
       engine.renderFrame(0, controls);
@@ -529,7 +646,7 @@ async function boot() {
     const startInWalk = P.get('walk') === '1' || (!P.has('view') && P.get('walk') !== '0');
     if (startInWalk) {
       activeFastTravelId = 'tripods';
-      walker.enterAt(220.5, 52.0, -0.08, -0.02);
+      walker.enterAt(218.5, 62.5, -0.22, -0.02);
       syncFastTravelButtons();
       // Pre-warm the 2 flanking Tripods interiors in parallel with museum/flora asset loads!
       interiorStreamer.prewarmNearest(walker.worldPos, 2, true);
@@ -615,7 +732,7 @@ async function boot() {
 
       if (target.kind === 'door') {
         const kbd = document.createElement('kbd');
-        kbd.textContent = 'E';
+        kbd.textContent = walker.activeInputDevice === 'gamepad' ? 'X' : 'E';
         const txt = document.createElement('span');
         txt.textContent = target.prompt;
         contextPillEl.appendChild(kbd);
@@ -653,7 +770,7 @@ async function boot() {
       if (walker.active) {
         walker.update(dt);
       } else {
-        if (keys.size > 0) {
+        if (keys.size > 0 && !mapOverlay.isOpen) {
           const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 160 : 42) * dt;
           engine.camera.getWorldDirection(fwd);
           right.crossVectors(fwd, engine.camera.up).normalize();
@@ -666,6 +783,26 @@ async function boot() {
           if (keys.has('KeyQ')) move.y -= speed;
           engine.camera.position.add(move);
           controls.target.add(move);
+          // Keyboard-only smooth orbit rotation & `-`/`=` zoom in Lookout mode!
+          if (keys.has('ArrowLeft') || keys.has('ArrowRight') || keys.has('ArrowUp') || keys.has('ArrowDown')) {
+            const offset = engine.camera.position.clone().sub(controls.target);
+            const sph = new THREE.Spherical().setFromVector3(offset);
+            const rotSpd = 1.35 * dt;
+            if (keys.has('ArrowLeft'))  sph.theta += rotSpd;
+            if (keys.has('ArrowRight')) sph.theta -= rotSpd;
+            if (keys.has('ArrowUp'))    sph.phi = Math.max(0.12, sph.phi - rotSpd * 0.8);
+            if (keys.has('ArrowDown'))  sph.phi = Math.min(Math.PI * 0.49, sph.phi + rotSpd * 0.8);
+            offset.setFromSpherical(sph);
+            engine.camera.position.copy(controls.target).add(offset);
+          }
+          if (keys.has('Minus') || keys.has('Equal')) {
+            const offset = engine.camera.position.clone().sub(controls.target);
+            const scale = keys.has('Minus') ? (1 + 1.15 * dt) : (1 - 1.15 * dt);
+            offset.multiplyScalar(scale);
+            if (offset.length() >= 2.5 && offset.length() <= 10000) {
+              engine.camera.position.copy(controls.target).add(offset);
+            }
+          }
           // Prevent dipping below real ground surface
           const [wx, wz] = engine.floatingOrigin.localToWorldXZ(engine.camera.position.x, engine.camera.position.z);
           const minH = heightAt(wx, wz) + 2.0;
@@ -694,30 +831,41 @@ async function boot() {
         mapOverlay.render(walker.worldPos, walker.lookDir);
       }
 
-      // Update diegetic Walk Mode reticle & look-at context pill (~12 Hz)
-      if (hudVisible && walker.active && now - lastContextUpdateMs >= 80) {
+      // Update diegetic Walk Mode reticle & compact HUD (~12 Hz)
+      if (hudVisible && now - lastContextUpdateMs >= 80) {
         lastContextUpdateMs = now;
-        renderContextPill(walker.getLookTarget());
-      }
-
-      if (hudEl && hudVisible) {
-        const [wx, wz] = engine.floatingOrigin.localToWorldXZ(engine.camera.position.x, engine.camera.position.z);
-        const { lat, lon } = enuToWGS84(wx, wz);
-        const sun = engine.skyState?.sun;
-        const modeTag = walker.active
-          ? (walker.isCrouching ? 'STREET CROUCH' : 'STREET WALK')
-          : (cStats.tierMode === 'street' ? 'STREET CAM' : 'LOOKOUT');
-        const nearDoor = interiorStreamer.getNearestDoorInfo(walker.worldPos, 7.0);
-        const doorHint = iStats.insideBuilding
-          ? `  |  Inside: ${iStats.insideBuilding}`
-          : (nearDoor ? `  |  [E] ${nearDoor.isOpen ? 'Close' : 'Enter'}: ${nearDoor.shortName}` : '');
-        hudEl.textContent =
-          `ATHENS · SUMMER 406 BCE (Ol. 93.3)  [${engine.backendName}]  ${fpsSmooth.toFixed(0)} FPS  |  ${modeTag}  |  Interiors: ${iStats.mountedCount}/${iStats.cachedCount} cached\n` +
-          `View: ${walker.active ? 'First-Person Street Exploration' : activeBookmark.name}${doorHint}\n` +
-          `ENU: (${wx.toFixed(0)}E, ${engine.camera.position.y.toFixed(0)}m, ${(-wz).toFixed(0)}N)  Chunk [${cStats.chunkKey}]  WGS84: ${lat.toFixed(5)}°N, ${lon.toFixed(5)}°E\n` +
-          `Sun 406 BCE: az ${sun?.azimuthDeg.toFixed(1)}°  alt ${sun?.altitudeDeg.toFixed(1)}°  |  Keys: G Walk · E Door · C Crouch · Space Hop · [ ] Sun · M Sound · H Help`;
+        syncHudNow();
       }
     };
+    syncHudNow = () => {
+      if (!hudVisible) return;
+      if (walker.active) {
+        renderContextPill(walker.getLookTarget());
+      } else if (contextPillEl) {
+        contextPillEl.classList.remove('visible', 'door');
+      }
+      if (!hudEl) return;
+      const iStats = interiorStreamer.stats;
+      const cStats = cityStreamer.stats;
+      const [wx, wz] = engine.floatingOrigin.localToWorldXZ(engine.camera.position.x, engine.camera.position.z);
+      const { lat, lon } = enuToWGS84(wx, wz);
+      const sun = engine.skyState?.sun;
+      const modeTag = walker.active
+        ? (walker.isCrouching ? 'CROUCH' : (walker.thirdPerson ? '3RD-WALK' : '1ST-WALK'))
+        : (cStats.tierMode === 'street' ? 'STREET CAM' : 'LOOKOUT');
+      const nearDoor = interiorStreamer.getNearestDoorInfo(walker.worldPos, 7.0);
+      const doorKey = walker.activeInputDevice === 'gamepad' ? 'X' : 'E';
+      const doorHint = iStats.insideBuilding
+        ? ` · Inside: ${iStats.insideBuilding.split('—')[0].trim()}`
+        : (nearDoor ? ` · [${doorKey}] ${nearDoor.isOpen ? 'Close' : 'Enter'} ${nearDoor.shortName}` : '');
+      const inputTag = walker.activeInputDevice === 'gamepad' ? ' [PAD]' : '';
+      // Compact <= 415px bottom-left HUD so it NEVER overlaps bottom-right #walk-hint at 1280x720!
+      hudEl.textContent =
+        `ATHENS 406 BCE [${engine.backendName}] ${fpsSmooth.toFixed(0)} FPS · ${modeTag}${inputTag}\n` +
+        `ENU (${wx.toFixed(0)}E, ${engine.camera.position.y.toFixed(0)}m, ${(-wz).toFixed(0)}N) · ${lat.toFixed(4)}°N ${lon.toFixed(4)}°E\n` +
+        `Sun az ${sun?.azimuthDeg.toFixed(0)}° alt ${sun?.altitudeDeg.toFixed(0)}°${doorHint}`;
+    };
+    syncHudNow();
     loop();
   } catch (err) {
     console.error('[athens] boot failed:', err);
