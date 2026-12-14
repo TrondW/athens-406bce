@@ -25,10 +25,10 @@ Use `CXX` to select the compiler and `ATHENS_THREADS` to override eight worker t
 | Region | Ground texels | Directional probes | Geometry |
 | --- | ---: | ---: | --- |
 | City | 53,900 | 36,450 | Shared seeded house placements, simplified roofs, walls and monument volumes |
-| Summit | 28,512 | 29,565 | Parthenon geometry, the cast, lamps, approaches and nearby shells |
+| Summit | 28,512 | 29,565 | Parthenon geometry, painted bands, 92 reliefs, Athena, lamps, approaches and nearby shells |
 | Tripods | 20,736 | 24,200 | Market geometry, nearby houses and local ground |
 
-Ground and paving use world-space lightmaps. Walls and other surfaces use first-order probes with terrain-relative heights. Fine fields fade into the city grid, with sky fill beyond it. Direct sunlight moves with the clock. Indirect light scales with daylight and weather but retains its 15:15 reference sun. Very thin walls can leak light. Moving objects do not contribute to the bake.
+Ground and paving use world-space lightmaps. Walls and other surfaces use first-order probes with terrain-relative heights. Fine fields fade into the city grid, with sky fill beyond it. Direct sunlight moves with the clock. Indirect light scales with daylight and weather but retains its 15:15 reference sun. Very thin walls can leak light. Moving objects do not contribute to the bake. The summit uses the same metope and inlay meshes as the game and Blender. The separately loaded figures in the triangular pediments are omitted from the bake.
 
 ## Review
 

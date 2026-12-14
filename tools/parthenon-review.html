@@ -29,7 +29,7 @@ button[aria-pressed=true]{border-color:var(--brass);color:var(--brass)}
 <figcaption><span class="label">Blender Cycles &nbsp; / &nbsp; Morning study</span><a href="http://localhost:8080/?start=parthenon&amp;door=east">Enter at the east door ↗</a></figcaption></figure>
 <div class="row"><h2>Past the bronze doors</h2><p>Walk {{metres}} metres from the east porch, then look up at the statue. The video below shows the same sculpture running in the city.</p></div>
 <video controls playsinline preload="metadata" poster="East.jpg" src="../city-review/parthenon/{{east}}/Walk-Audio.mp4"></video>
-<figcaption><span class="label">WebGPU &nbsp; / &nbsp; Game audio</span><span>Separate timed entry &nbsp; · &nbsp; {{eastFps}} fps &nbsp; · &nbsp; {{eastPeak}} ms slowest frame</span></figcaption>
+<figcaption><span class="label">{{eastBackend}} &nbsp; / &nbsp; Game audio</span><span>Separate timed entry &nbsp; · &nbsp; {{eastFps}} fps &nbsp; · &nbsp; {{eastPeak}} ms slowest frame</span></figcaption>
 </section><!-- end east -->
 <section id="bases"><span class="n">Architectural detail &nbsp; / &nbsp; 406 BCE</span>
 <div class="row"><h2>Where the shafts meet the floor</h2>
@@ -39,23 +39,25 @@ button[aria-pressed=true]{border-color:var(--brass);color:var(--brass)}
 <figure><a href="attic.png"><img src="attic.png" loading="lazy" alt="A rounded Ionic base on a single square slab"></a><figcaption>West · Ionic mouldings rest on individual slabs</figcaption></figure>
 </div></section>
 <section id="walk"><span class="n">03 &nbsp; / &nbsp; From the west</span>
-<div class="row"><h2>Up the marble steps</h2><p>Climb {{rise}} metres, turn between the two rows of columns and step through the bronze doors. This recording uses the game’s controls, collision and sound.</p></div>
-<video controls playsinline preload="metadata" poster="../city-review/parthenon/{{round}}/approach.jpg" src="../city-review/parthenon/{{round}}/Walk-Audio.mp4"></video>
-<figcaption><span class="label">WebGPU &nbsp; / &nbsp; 1440 × 810</span><span>Separate timed climb &nbsp; · &nbsp; {{steps}} footsteps &nbsp; · &nbsp; {{fps}} fps &nbsp; · &nbsp; {{peak}} ms slowest frame</span></figcaption>
+<div class="row"><h2>Up the marble steps</h2><p>Climb {{rise}} metres, turn between the two rows of columns and step through the bronze doors. This walk uses the game’s controls, collision and sound. {{recordNote}}</p></div>
+<video controls playsinline preload="metadata" poster="../city-review/parthenon/{{west}}/approach.jpg" src="../city-review/parthenon/{{west}}/Walk-Audio.mp4"></video>
+<figcaption><span class="label">{{westBackend}} &nbsp; / &nbsp; {{display}}</span><span>Separate timed climb &nbsp; · &nbsp; {{steps}} footsteps &nbsp; · &nbsp; {{fps}} fps &nbsp; · &nbsp; {{peak}} ms slowest frame</span></figcaption>
 </section>
 <section id="compare"><span class="n">04 &nbsp; / &nbsp; The same camera</span>
 <div class="row"><h2>The west flight</h2><nav aria-label="Comparison"><button aria-pressed="true" id="original">Earlier game</button><button aria-pressed="false" id="physical">Blender reference</button>{{lightButton}}</nav></div>
-<div id="reveal"><img src="../city-review/parthenon/{{round}}/approach.jpg" alt="Revised game showing dressed steps down to the court"><img id="old" src="../city-review/parthenon/{{earlier}}/approach.jpg" alt="Original approach"><span id="kind">Earlier game</span><span>Game · 15:15</span></div>
+<div id="reveal"><img src="../city-review/parthenon/{{round}}/approach.jpg" alt="Revised game showing dressed steps down to the court"><img id="old" src="../city-review/parthenon/{{earlier}}/approach.jpg" alt="Original approach"><span id="kind">Earlier game</span><span>Game · {{hour}}</span></div>
 <input id="split" type="range" aria-label="Compare the frames" value="50" min="0" max="100">
 <figcaption><span>Drag across the image to compare the steps, carvings and shade.</span><span>Blender omits city props, people and adjacent buildings.</span></figcaption>
 </section>
 <section id="stone"><span class="n">05 &nbsp; / &nbsp; Cycles studies</span>
 <div class="row"><h2>Carving and light</h2><p>The paint, stair layout, lamps, chests, wreath and figure groups are interpretations. The model uses selected museum casts for scale and surface detail.</p></div>
 <div class="photos"><figure><a href="frieze.png"><img loading="lazy" src="frieze.png" alt="Raking light across painted panels and the triangular pediment"></a><figcaption>The metopes and pediment</figcaption></figure>
+<div class="row"><h2>Four sides, four stories</h2><p>The 92 carved panels follow the <a href="https://www.theacropolismuseum.gr/en/sculptural-decoration/metopes">Acropolis Museum catalogue</a> for the main subjects. The poses, colours and missing figures are interpretations. Select a detail for a closer view.</p></div>
+{{plates}}
 <figure><a href="porch.png"><img loading="lazy" src="porch.png" alt="Alternating sunlight and shadow down the fluted colonnade"></a><figcaption>The colonnade</figcaption></figure>
 <figure><a href="treasury.png"><img loading="lazy" src="treasury.png" alt="Light from a pair of oil lamps in the west chamber"></a><figcaption>West chamber · exposure adjusted for the interior</figcaption></figure></div>
 </section>
-<footer><a href="Parthenon.blend">Blender scene</a><a href="../city-review/Athens-parthenon.html#parthenon/approach">City survey</a><a href="http://localhost:8080/?start=parthenon">Open in Athens ↗</a></footer>
+<footer><a href="Parthenon.blend">Blender scene</a><a href="../city-review/{{surveyFile}}#parthenon/approach">City survey</a><a href="http://localhost:8080/?start=parthenon">Open in Athens ↗</a></footer>
 </main>
 <script>
 for(const film of document.querySelectorAll('video')){

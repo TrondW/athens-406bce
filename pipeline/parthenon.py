@@ -403,6 +403,13 @@ def reliefs():
         bm=bmesh.new()
         bm.from_mesh(mesh)
         bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=.0002)
+        if name=='oratorScroll':
+            # KAS633 includes a separate rectangular display base. Cut the
+            # figure clear of this support before using it as a wall relief.
+            cut=bmesh.ops.bisect_plane(bm,geom=[*bm.verts,*bm.edges,*bm.faces],
+                plane_co=(0,.117,0),plane_no=(0,1,0),clear_inner=True,dist=.00001)
+            boundary=[e for e in cut['geom_cut'] if isinstance(e,bmesh.types.BMEdge) and e.is_boundary]
+            if boundary: bmesh.ops.holes_fill(bm,edges=boundary)
         bm.to_mesh(mesh)
         bm.free()
         obj=bpy.data.objects.new('Carving',mesh)
@@ -420,7 +427,10 @@ def reliefs():
         model.to_mesh_clear()
         bpy.data.objects.remove(obj,do_unlink=True)
         bpy.data.meshes.remove(mesh)
-    (out.parents[1]/'src'/'data'/'parthenon-relief.bin').write_bytes(b'MET1'+b''.join(blocks))
+    # Write the complete nine-cast library including the equestrian scenes.
+    import runpy
+    casts = runpy.run_path(str(Path(__file__).with_name('metope_casts.py')))
+    casts['write_casts'](b''.join(blocks))
 if 'reliefs' in args:
     reliefs()
 if 'assemble' not in args:

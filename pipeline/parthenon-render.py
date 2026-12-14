@@ -1,5 +1,6 @@
 """Verify the linked study, then render the review images from the file."""
 from pathlib import Path
+import sys
 import bpy
 
 base=bpy.context.scene
@@ -22,7 +23,11 @@ for s in scenes:
     if s.camera.name=='treasury': assert s.view_settings.exposure>3
 print('Verified',len(scenes),'setups sharing',len(base.objects)-1,'objects with',len(assets),'packed images',flush=True)
 out=Path(bpy.data.filepath).parent
-for name in ('west','frieze','porch','treasury','sanctuary','attic','bearing','approach'):
+names=('west','frieze','porch','treasury','sanctuary','attic','bearing','approach')
+selected=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+if any(name not in names for name in selected):
+    raise ValueError('Choose shots from '+', '.join(names))
+for name in selected or names:
     shot=scenes[('Game · ' if name=='approach' else 'Study · ')+name]
     shot.render.filepath=str(out/(name+'.png'))
     bpy.ops.render.render(write_still=True,scene=shot.name)

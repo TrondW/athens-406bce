@@ -5,7 +5,8 @@
     "The 09:00 recording in lion-east uses the final corner reliefs, lion heads and rebaked summit. Eleven static views averaged 55.1 to 60 fps. View v012 peaked at 100.1 ms and the west entry at 101.2 ms. Both exceed the 100 ms limit.",
     "The afternoon walk in stone-walk climbed 7.73 m and cleared both chambers in both directions. Its recording follows the western path only. The final four reliefs and corner lions were added after that recording.",
     "A second survey called marble-02 includes the market, grove, Tripods and river. Compare the grove and the bank with olive-shore for the corrected tree and soil. Neither complete survey passed every timing check.",
-    "The packed Cycles file is a study of the isolated temple. Compare the assembled game view to evaluate nearby offerings and the city beyond the precinct."
+    "The packed Cycles file is a study of the isolated temple. Compare the assembled game view to evaluate nearby offerings and the city beyond the precinct.",
+    "Both recordings predate the final floor finish, the nine-cast metope library and the summit bake that includes the painted bands. The updated panels have been inspected in Cycles. Their frame times need a new walk."
   ],
   "passes": [
     {
@@ -120,15 +121,29 @@
         "view": "sanctuary"
       },
       {
+        "status": "interpretation",
+        "subject": "Four metope cycles",
+        "evidence": "The museum catalogue identifies different narratives on the four sides, including chariot groups on east 5, 7, 10 and 14 and Selene on north 29.",
+        "model": "The 92 panels now use separate compositions by wall. The nine reusable casts, poses, colours, chariot details and many individual subjects are provisional. The inner procession is still missing.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/sculptural-decoration/metopes",
+          "https://www.theacropolismuseum.gr/en/parthenon-east-metope-5",
+          "https://www.theacropolismuseum.gr/en/parthenon-west-metope-1",
+          "https://www.theacropolismuseum.gr/en/parthenon-south-metope-21",
+          "https://www.theacropolismuseum.gr/en/parthenon-north-metope-29"
+        ],
+        "view": "frieze"
+      },
+      {
         "status": "open",
-        "subject": "Sculpture and floor",
-        "evidence": "The metopes had distinct narrative subjects. A shallow cut in front of the statue has been interpreted as a pool.",
-        "model": "Replace the repeating relief groups and evaluate the floor evidence before reconstructing the water surface.",
+        "subject": "Sanctuary floor",
+        "evidence": "A shallow cut in front of the statue has been interpreted as a pool.",
+        "model": "The floor remains dry while the evidence for the finish and the extent of a possible pool is evaluated.",
         "sources": [
           "https://www.ysma.gr/en/monuments/parthenon/",
           "https://perseus-aa.github.io/items/aa_62.html"
         ],
-        "view": "frieze"
+        "view": "sanctuary"
       }
     ]
   }

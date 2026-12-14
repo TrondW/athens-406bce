@@ -70,16 +70,21 @@ test('west Ionic columns and the two eastern tiers stay on opposite sides of the
   assert.deepEqual(lower.map(m=>[m[12],m[14]]),upper.map(m=>[m[12],m[14]]));
 });
 
-test('all six compact relief models have finite vertices and valid faces',async()=>{
+test('all nine compact relief models have finite vertices and valid faces',async()=>{
   const {readFigures}=await import('../src/arch/parthenon-relief.js');
   const bytes=readFileSync(new URL('../src/data/parthenon-relief.bin',import.meta.url));
   const figures=readFigures(bytes);
-  assert.equal(figures.length,6);
+  assert.equal(figures.length,9);
   for(const g of figures){
     assert.ok(g.attributes.position.array.every(Number.isFinite));
     assert.ok(g.index.count%3===0&&g.index.array.every(i=>i<g.attributes.position.count));
   }
   assert.throws(()=>readFigures(bytes.subarray(0,-1)));
+  const corrupt=Buffer.from(bytes);
+  corrupt.writeFloatLE(NaN,12);
+  assert.throws(()=>readFigures(corrupt),/Invalid carving data/);
+  figures[4].computeBoundingBox();
+  assert.ok(figures[4].boundingBox.min.y>.11,'remove the museum plinth before relief compression');
 });
 
 test('a result with stills alone cannot pass the Parthenon gate',async()=>{

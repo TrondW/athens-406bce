@@ -2144,7 +2144,8 @@ export function addDoricPolychromyBands(group, W, L, colH, frontN = 8, sideN = 1
   const red = poly.stoaRed;
   const eggDart = poly.eggAndDart;
   const gilt = poly.weatheredGilt;
-  const parianRelief = materials?.parian ?? marbleMaterial({ variant: 'parian', tint: 0xe6dac5 });
+  const reliefStone = materials?.[figures ? 'pentelic' : 'parian'] ?? marbleMaterial({
+    variant: figures ? 'pentelic' : 'parian', tint: 0xe6dac5 });
   const gold = materials?.gold ?? goldMaterial();
   const bronze = materials?.bronze ?? bronzeMaterial();
 
@@ -2185,7 +2186,7 @@ export function addDoricPolychromyBands(group, W, L, colH, frontN = 8, sideN = 1
     makeBoxGeo(0.10, 0.06 * D, (faceZ + taeniaOut) * 2 + 0.16, faceX + taeniaOut + 0.02, yTaenia + tH * 0.65, 0),
     makeBoxGeo(0.10, 0.06 * D, (faceZ + taeniaOut) * 2 + 0.16, -faceX - taeniaOut - 0.02, yTaenia + tH * 0.65, 0),
   ];
-  const ledgeMesh = mergeToMesh(ledgeGeos, parianRelief, { castShadow: false, receiveShadow: true, name: 'doric:architrave-ledge' });
+  const ledgeMesh = mergeToMesh(ledgeGeos, reliefStone, { castShadow: false, receiveShadow: true, name: 'doric:architrave-ledge' });
   if (ledgeMesh) group.add(ledgeMesh);
 
   // 2. Weathered Egyptian-blue fluted triglyphs + regulae (under taenia) + mutules (under overhanging geison)!
@@ -2344,7 +2345,7 @@ export function addDoricPolychromyBands(group, W, L, colH, frontN = 8, sideN = 1
   const metBackGeo = new THREE.BoxGeometry(metW * 0.96, friezeH * 0.86, 0.022);
   const metTotal = (Math.max(0, trigX.length - 1) + Math.max(0, trigZ.length - 1)) * 2;
   if (metTotal > 0) {
-    const imMet = new THREE.InstancedMesh(metGeo, parianRelief, metTotal);
+    const imMet = new THREE.InstancedMesh(metGeo, reliefStone, metTotal);
     const imMetBg = new THREE.InstancedMesh(metBackGeo, red, metTotal);
     for (const im of [imMet, imMetBg]) {
       im.castShadow = false; im.userData.castShadow = false; im.receiveShadow = true;
@@ -2387,7 +2388,7 @@ export function addDoricPolychromyBands(group, W, L, colH, frontN = 8, sideN = 1
     if (figures) {
       // The matrices already scale the backing to each contracted corner.
       // Build carvings in panel space before that transform.
-      group.add(imMetBg,reliefStrip(figures,imMet,metW,friezeH*.94,parianRelief));
+      group.add(imMetBg,reliefStrip(figures,imMet,metW,friezeH*.94,reliefStone,bronze));
     } else group.add(imMetBg, imMet);
   }
 
@@ -2397,7 +2398,7 @@ export function addDoricPolychromyBands(group, W, L, colH, frontN = 8, sideN = 1
     const simaScale = Math.max(0.75, Math.min(1.45, D * 0.72));
     const simaGeo = makeLionSimaSpoutGeo(simaScale);
     const ySima = colH + hA + hF + hG + 0.14 * D;
-    const imSima = new THREE.InstancedMesh(simaGeo, parianRelief, trigZ.length * 2);
+    const imSima = new THREE.InstancedMesh(simaGeo, reliefStone, trigZ.length * 2);
     imSima.name = 'doric:flank-spouts';
     imSima.castShadow = false; imSima.userData.castShadow = false;
     imSima.receiveShadow = true;

@@ -54,6 +54,19 @@ In [the southeast circuit comparison](http://localhost:8080/out/city-review/Arch
 
 The [combined survey](http://localhost:8080/out/city-review/Athens-latest.html) draws on several runs. All 154 frames across 34 sites were captured with people off and without recorded browser or resource errors. One camera is an untimed Blender match. Of 153 timed views, 32 missed at least one timing target. A wall view peaked at 683 ms and the Erechtheion porch at 1,033 ms. Of the 145 frames with earlier counterparts, 106 matched camera position, orientation, field of view and hour. The median on that subset rose from 23.9 to 42.5 fps. Changes to crowd visibility, geometry and system load all affect these figures.
 
+### WebGL 2 and Cycles review
+
+The [morning and afternoon review](http://localhost:8080/out/parthenon/Parthenon.html) pairs a western climb at 52.8 fps with a morning entry from the east at 50.3 fps. Both movies have audio and people remain off. The morning run averaged 55.1–60 fps at the eleven cameras. View v012 and the west entry peaked at 100.1 and 101.2 ms, just outside the limit. Keep this scene open.
+
+In the [56-view survey](http://localhost:8080/out/city-review/Athens-marble-portable.html), six of 55 timed cameras missed a target. The Ilissos, Tripods and Erechtheion passed their timed views. The market and grove still had long frames.
+
+The subsequent Cycles review covers the raised bearing stones, moulded bases, four sets of carved panels and the revised summit light field. The light bake includes 1,727,757 triangles and traces 768 paths at each of 28,512 texels and 29,565 directional probes. The nine sculpture models are reused. The [historical audit](ARCHITECTURE_AUDIT.md) records the uncertainties. Recheck the new panels in motion from the four corners. The two recordings above predate the floor finishes and narrative metopes.
+
+```sh
+node tools/city-survey.mjs rooms-02 --name=marble parthenon=lion-east market=olive-shore grove=olive-shore tripods=olive-shore ilissos=olive-shore --portable
+node tools/parthenon-review.mjs lion-east pallas stone-walk lion-east stone-walk marble-portable
+```
+
 ## 02 · Tripods flower market — queued for further refinement
 
 - The initial Cycles comparison is in `out/market-light/final`. The wall and pavement are stand-ins. The game has its own light, weather, surrounding architecture and tone mapping.

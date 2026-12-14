@@ -17,3 +17,4 @@ const args=['-b','--factory-startup','--disable-autoexec','-t','10','--python-ex
 execFileSync(blender,[...args,'-P','pipeline/parthenon.py','--','west','2200','44','save','assemble',
   ...(process.argv.includes('--bake')?['bake']:[])],options);
 execFileSync(blender,[...args,'out/parthenon/Parthenon.blend','-P','pipeline/parthenon-render.py'],options);
+execFileSync(blender,[...args,'out/parthenon/Parthenon.blend','-P','pipeline/metope_study.py'],options);

@@ -14,6 +14,7 @@ import {computeAthensSkyState} from '../src/geo/ephemeris.js';
 import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
 import {THEMISTOCLEAN_WALL_RING as circuit} from '../src/city/athens_master_plan.js';
 import {buildParthenon,parthenonFloor,approaches,parthenon as p,chamberLamps} from '../src/arch/parthenon.js';
+import {parthenonBands} from './parthenon-bands.mjs';
 import {readCast,castPosition} from '../src/arch/parthenon-cast.js';
 import {summitPoint} from '../src/world/parthenon-axis.js';
 import {readReeds} from '../src/living/reeds.js';
@@ -114,6 +115,18 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
       if(!mb.empty)mesh(mb.geometry(),root,({gold,bronze:timber,timber,interior:[.53,.46,.37]})[key]||marble);
     }
     for(const part of B.inst.values())for(const m of part.matrices)mesh(part.geometry,root.clone().multiply(m),marble);
+    const pigment={madder:[.283,.046,.02],blue:[.021,.073,.162],bronze:[.127,.093,.055],ochre:[.633,.48,.402],gold};
+    parthenonBands().traverse(obj=>{
+      if(!obj.isMesh)return;
+      const frame=root.clone().multiply(obj.matrixWorld);
+      const color=pigment[obj.material.name]??marble;
+      if(!obj.isInstancedMesh)return mesh(obj.geometry,frame,color);
+      const m=new Matrix4();
+      for(let i=0;i<obj.count;i++){
+        obj.getMatrixAt(i,m);
+        mesh(obj.geometry,frame.clone().multiply(m),color);
+      }
+    });
     mesh(readCast(readFileSync('src/data/parthenon-cast.bin')),root.clone().multiply(pose(...castPosition)),gold);
     for(const pos of chamberLamps)mesh(box,root.clone().multiply(pose(...pos,0,.16,.24,.16)),black,[34,13,3]);
   }
