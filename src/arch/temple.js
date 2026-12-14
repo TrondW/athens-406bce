@@ -373,7 +373,9 @@ export function peripteralTemple(o = {}) {
     box(B.marble, [s < 0 ? -half : half - 0.35 * D, yTop, -az - fA - ovE], [s < 0 ? -half + 0.35 * D : half, yEaves, az + fA + ovE], 0.01 * D, [0.05, 0.3, 0.6, 0]);
     if ((o.gild ?? 0) > 0) box(B.gold, [s < 0 ? -half - 0.012 : half - 0.02, yEaves - 0.06 * D, -az - fA - ovE], [s < 0 ? -half + 0.02 : half + 0.012, yEaves - 0.035 * D, az + fA + ovE], 0, [0.2, 0.3, 0, 0]);
   }
-  const roof = tiledRoof(B, { xo: half, z0: -az - fA - ovE + 0.1 * D, z1: az + fA + ovE - 0.1 * D, yEaves, pitch, antefixes: true, ridgePalmettes: detail > 0.5, gild: o.gild ?? 0, antefixH: Math.min(0.55, 0.26 * D) });
+  const roof = tiledRoof(B, { xo: half, z0: -az - fA - ovE + 0.1 * D, z1: az + fA + ovE - 0.1 * D,
+    yEaves, pitch, antefixes: true, eaves: o.eaves, ridgePalmettes: detail > 0.5,
+    gild: o.gild ?? 0, antefixH: Math.min(0.55, 0.26 * D) });
   B.occFn([-half, yTop, -az - fA - ovE], [half, roof.yRidge, az + fA + ovE], (x, y) => y < yEaves + (half - Math.abs(x)) * Math.tan(pitch));
   // ---------------------------------------------------------------- ceiling (beams + coffers) over the peristyle
   const ceilY = colH + hA + hF * 0.85;

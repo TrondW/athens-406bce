@@ -10,10 +10,25 @@ import { rosette, wreath } from './ornament.js';
 import { peripteralPlan, peripteralTemple } from './temple.js';
 
 const p = MONUMENTS_406BCE.parthenon;
+// A. K. Orlandos, Hesperia Suppl. 8, pp. 260–266. Across 99 pan widths
+// every third cover reaches the eave. Each pair of shorter covers shares
+// one independent antefix. The two end covers stop at the corner bases.
+const panWidth = 68.425 / 99;
+const eaves = {
+  covers: Array.from({ length: 100 }, (_, i) => {
+    const leading = i > 0 && i < 99 && i % 3 === 0;
+    return { z: (i - 49.5) * panWidth, w: (leading ? 0.355 : 0.235) / 2,
+      h: leading ? 0.136 : 0.115, start: leading ? 0 : 0.75 };
+  }),
+  // 32 leading and 33 intermediate free-standing palmettes per long side.
+  ornaments: Array.from({ length: 65 }, (_, i) => (i - 32) * 1.5 * panWidth),
+};
 export const parthenon = Object.freeze({
   name: 'Parthenon', W: p.W, L: p.L, colH: p.colH, order: 'doric', front: 8, side: 17,
   steps: 3, stepH: .51, tread: .70, pitch: 13.5, porch: 6, gild: .85,
-  acroteria: 'palmette', corners: 'palmette', variant: 'pentelic',
+  // The pediment tips each carried a large floral marble. Winged figures
+  // occupied the four lower corners. The little tile ends belong on the eaves.
+  acroteria: 'marblePalmette', corners: 'nike', rakingAntefixes: false, eaves, variant: 'pentelic',
   roofTint: 0xf4eee2, detail: .8, foundation: 9, westDoor: true,
 });
 export const plan = peripteralPlan(parthenon);

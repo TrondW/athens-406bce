@@ -50,6 +50,7 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     oldClipFromView:u(new THREE.Matrix4()),viewToShadow:u(new THREE.Matrix4()),
     sunView:u(new THREE.Vector3()),sunlight:u(new THREE.Color()),
     aoGain:u(0),shaftGain:u(0),bloomGain:u(0),lens:u(0),exposure:u(1),
+    focusDistance:u(2),focusBlend:u(0),inspectionLens:u(0),
     dt:u(0),phase:u(0),farPlane:u(0),focalPixels:u(0),
     reuse:u(false),metered:u(false),adaptive:u(true),
     logTolerance:u(hdr ? .0015 : .0045),threshold:u(hdr ? 1 : .67),
@@ -105,6 +106,18 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
 
   const api = {
     enabled:options.enabled !== false, hdr, settings,
+    // Song animates the same focus controls on the two renderer backends.
+    uniforms:{
+      focusDistance:uniforms.focusDistance,focusBlend:uniforms.focusBlend,
+      inspectionLens:uniforms.inspectionLens,
+    },
+    // Re-present the resolved image for a canvas readback. A zero-delta
+    // rerender would replace the TAA result and reset eye adaptation.
+    presentLast(){
+      if(disposed||!valid||!api.enabled)return false;
+      draw(passes.present,renderer.getRenderTarget(),renderer.getActiveCubeFace(),renderer.getActiveMipmapLevel());
+      return true;
+    },
     setEnabled(on) { api.enabled=!!on; reset(); },
     setExposure(value) { settings.exposure=value; },
     reset,

@@ -10,6 +10,9 @@ import {approachTexture,originX,originZ,planSpan} from '../city/house-approaches
 import {createGLFinishes} from '../materials/gl-finish.js';
 import {loadIrradiance} from './gl-irradiance.js';
 import {createGLOptics} from './gl-optics.js';
+import {terrainHorizon} from './gl-horizon.js';
+import {createBatchPass,prepareGLBatch} from './gl-batches.js';
+import {roomVisibility} from './gl-rooms.js';
 import {createGLWater} from './gl-water.js';
 
 async function plates(){
@@ -87,6 +90,16 @@ export class AthensGLEngine {
     this.scene.add(this.camera,this.worldRoot,this.sunLight,this.sunLight.target,this.hemiLight);
     this.lastAnchor=new T.Vector3(1e6,1e6,1e6);this.lastShadow=-1;
     this.cameraTarget=new T.Vector3();this.sunDir=new T.Vector3();
+    this.batchPass=createBatchPass(this.sunLight,this.camera);
+    this.scene.onBeforeRender=this.batchPass.beforeRender;
+    this.scene.onAfterRender=this.batchPass.restore;
+    this._prepareVisible=o=>{
+      if(!o.isMesh)return;
+      this._prepareMesh(o);
+      if(o.userData.filteredTrees)this.batchPass.batches.push(o);
+      else if(!o.children.length && !o.isSkinnedMesh && !o.isInstancedMesh && !o.morphTargetInfluences
+        && (o.geometry.index?.count??o.geometry.attributes.position?.count)>3000)this.batchPass.solids.push(o);
+    };
     this.converted=new WeakMap();this.readyMaterials=new WeakSet();
     this.setViewMode('lookout');
   }
@@ -106,7 +119,8 @@ export class AthensGLEngine {
     if(params.get('motion')==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)options.distortion=0;
     this.post=createGLOptics({renderer,scene,camera,sun,options});
     this.setSolarHour(this.dateSpec.localSolarHour);
-    this.stats={bakes:gi.stats,water:this.water.stats};
+    this.stats={bakes:gi.stats,water:this.water.stats,visibility:this.batchPass.stats};
+    if(params.get('profile')==='1')this.stats.stages={};
     console.info('[Athens] Three r'+T.REVISION+' • WebGL 2, '+gi.stats.reduce((n,r)=>n+r.probes,0)+' directional probes, '+(this.post.hdr?'FP16':'RGBA8'));
   }
   setSolarHour(hour){
@@ -146,13 +160,24 @@ export class AthensGLEngine {
     this._shadowsDirty=true;this.post?.reset();
   }
   onUpdate(fn){this.updates.push(fn)}
+  setRooms(entries){
+    if(this.params.get('horizon')!=='0'){
+      this.batchPass.terrain=roomVisibility(entries,this.worldRoot,this.batchPass.terrain);
+    }
+  }
   addWorld(obj){
     // Set the defaults before the city streamer indexes its shadow casters.
     obj.traverse(o=>{
       if(!o.isMesh)return;
       const shell=/^neighborhoods:arch\d+-(roof|wall):/.test(o.name);
       const terrain=/^terrain-(core|macro)-/.test(o.name);
-      o.castShadow=!terrain&&(shell || (o.userData.castShadow??!o.material.transparent));
+      if(!this.batchPass.terrain&&o.name.startsWith('terrain-core-')&&this.params.get('horizon')!=='0'){
+        this.batchPass.terrain=terrainHorizon(o.geometry.attributes.position,this.worldRoot);
+      }
+      // The roads builder disables shadows for flat strips. The dedications,
+      // lamps and vessels standing above them still need contact shadows.
+      const prop=/^(?:tripods-(?:prize-|choregic-|bronze-brazier|marble-street-benches|overhead-)|athens-street-amphorae|r38:street-agora-amphorae|r46:district-(?:racked-)?amphora|athens-decree-stelai|acropolis:(?:votive-|honorific-|statue-)|acropolis-ded:(?:stepped-base-offerings|offering-table-vessels))/.test(o.name);
+      o.castShadow=!terrain&&(shell||prop||(o.userData.castShadow??!o.material.transparent));
     });
     this.worldRoot.add(obj);return obj;
   }
@@ -193,6 +218,7 @@ export class AthensGLEngine {
       o.castShadow=!terrain&&!o.material.transparent&&o.castShadow;
       o.receiveShadow=o.userData.receiveShadow??!o.name.startsWith('terrain-macro-');
     }
+    prepareGLBatch(o);
     this.converted.set(o,o.material);
   }
   _updateShadow(){
@@ -215,6 +241,8 @@ export class AthensGLEngine {
     }
   }
   renderFrame(dt=0,controls=null){
+    const stages=this.stats?.stages;
+    const start=stages?performance.now():0;
     this.time+=dt;this.clock.value=this.time;
     if(this.floatingOrigin.update(this.camera,this.worldRoot,controls)){
       this._shadowsDirty=true;this.post.reset();this.water.reset();
@@ -225,9 +253,26 @@ export class AthensGLEngine {
     this.scene.backgroundIntensity=this._baseBgIntensity*(1-.48*rain);
     this.scene.fog.density=.00036+weather.mistBoost.value*.0011+rain*.00038;
     this.gi.uniforms.agDay.value=(.06+this._dayFactor*.77)*(1-.42*rain);
-    this.scene.traverseVisible(o=>this._prepareMesh(o));
+    const prepare=stages?performance.now():0;
+    this.batchPass.batches.length=this.batchPass.solids.length=0;
+    this.scene.traverseVisible(this._prepareVisible);
     this._updateShadow();this.camera.updateMatrixWorld();
-    this.water.update(dt);this.post.render(dt);
+    this.batchPass.projection.copy(this.camera.projectionMatrix);
+    try{
+      const reflect=stages?performance.now():0;
+      this.water.update(dt);
+      const draw=stages?performance.now():0;
+      this.post.render(dt);
+      if(stages){
+        stages.update=prepare-start;
+        stages.prepare=reflect-prepare;
+        stages.water=draw-reflect;
+        stages.draw=performance.now()-draw;
+        stages.shadow=this.lastShadow===this.time;
+      }
+    }finally{
+      this.batchPass.restore();
+    }
   }
   dispose(){
     this.post.dispose();this.water.dispose();this.gi.dispose();this.finishes.dispose();

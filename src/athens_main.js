@@ -13,13 +13,15 @@ import { fantasy } from './data/period.js';
 // Living Golden Age Athens (Summer 406 BCE) — Shared city entry point
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import {createGroundDressing} from './world/ground-dressing.js';
+import {createGroundDressing,terrainSurface} from './world/ground-dressing.js';
 import { loadAthensTerrain, heightAt } from './world/athens_heightfield.js';
 import { buildAtticaTerrainGroup } from './world/athens_terrain_mesh.js';
 import { buildAthens406BCEMonuments } from './world/athens_monuments.js';
 import { buildAcropolisLookDev, waitForAcropolisAssets } from './world/athens_acropolis_detail.js';
 import { waitForMuseumScans } from './world/athens_sculptures.js';
 import { waitForFloraModels } from './world/athens_flora.js';
+import { shadeGroveSoil } from './world/street-flora.js';
+import { buildIlissosShore } from './world/ilissos-shore.js';
 import { buildAthensFortifications } from './city/themistoclean_wall.js';
 import { buildAthensRoadsAndWaterworks } from './city/athens_roads.js';
 import { buildAthensNeighborhoods } from './city/athens_neighborhoods.js';
@@ -132,9 +134,11 @@ async function boot() {
     _mark('engineAndTerrainInit');
 
     setLoading(36, 'Raising the city walls…');
-    engine.addWorld(buildAtticaTerrainGroup());
+    const terrainGroup=buildAtticaTerrainGroup();
+    engine.addWorld(terrainGroup);
+    const soil=terrainSurface(terrainGroup.getObjectByName('terrain-core-2400m-0')?.geometry.attributes.position,heightAt);
     _mark('buildTerrain');
-    const monumentsGroup = buildAthens406BCEMonuments(await templeLight,await metopes,await pallas);
+    const monumentsGroup = buildAthens406BCEMonuments(await templeLight,await metopes,await pallas,soil);
     engine.addWorld(monumentsGroup);
     const updateTemple=chamberVisibility(monumentsGroup);
     let insideTemple=false;
@@ -152,9 +156,11 @@ async function boot() {
     engine.addWorld(roadsGroup);
     _mark('buildWallsAndRoads');
     const { group: cityGroup, houseCount } = buildAthensNeighborhoods();
+    if(!useGPU)shadeGroveSoil();
+    engine.addWorld(buildIlissosShore(soil));
     engine.addWorld(cityGroup);
     _mark('buildNeighborhoods');
-    const livingPropsGroup = buildAthensLivingProps();
+    const livingPropsGroup = buildAthensLivingProps(roadsGroup);
     engine.addWorld(livingPropsGroup);
     _mark('buildLivingProps');
     const { group: crowdGroup, citizenCount, walkableHeightAt, residents, stepResidents, prepareCrowdView } = buildAthensCrowds(engine, {
@@ -181,6 +187,7 @@ async function boot() {
 
     // Scalable Predictive Interior Streamer (LRU-cached enterable Classical Attic houses & workshops!)
     const interiorStreamer = new AthensInteriorStreamer(engine.worldRoot, { maxCached: 8, people, frontLight:await frontLight });
+    engine.setRooms?.(interiorStreamer.entries);
     interiorStreamer.onDoorEvent(({ action, source }) => {
       audio.playDoorSound(action === 'open', source);
     });
@@ -203,7 +210,7 @@ async function boot() {
       if(atStand(x,z))marketLevels.set(x+','+z,[x,z,y]);
       return y;
     } : walkableHeightAt;
-    const festival = buildFestival(marketFloor, collisionWorld, await reeds);
+    const festival = buildFestival(marketFloor, collisionWorld, await reeds, livingPropsGroup.userData.tripodsGround);
     if(marketLevels.size)window.__MARKET_LEVELS=[...marketLevels.values()];
     engine.addWorld(festival.group);
     engine.onUpdate(festival.update);

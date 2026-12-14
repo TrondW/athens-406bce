@@ -27,6 +27,7 @@ import { marbleMaterial } from '../materials/marble.js';
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { getPbrSet } from '../materials/pbr_textures.js';
 import { heightAt, normalAt } from '../world/athens_heightfield.js';
+import { tripodsGround } from './athens_roads.js';
 import { waitForFloraModels } from '../world/athens_flora.js';
 import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, distToPolylineWithTangent, ANCIENT_ROADS, ANCIENT_STREAMS } from './athens_master_plan.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
@@ -5370,6 +5371,29 @@ function buildStreetLifeOvensTroughsAndWares(propPools) {
   return g;
 }
 
+// One level bowl with a continuous hoop, three splayed legs and flared
+// bronze feet. Vary the length below the hoop, never the height of the rim.
+function brazierLeg(x, y, z, angle, ground) {
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  const fx = x + .26 * cos, fz = z + .26 * sin;
+  const bottom = ground(fx, fz) - y;
+  const profile = [[.001, bottom-.003], [.044, bottom-.003], [.044, bottom+.012],
+    [.029, bottom+.031], [.024, bottom+.058], [.020, .483], [.027, .496],
+    [.027, .541], [.019, .551], [.023, .913], [.034, .928], [.034, .975]];
+  const leg = new THREE.LatheGeometry(profile.map(([r,h]) => new THREE.Vector2(r,h)), 10);
+  const p = leg.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const h = p.getY(i);
+    const d = .26 - .10 * h;
+    const px = x + p.getX(i) + d*cos, pz = z + p.getZ(i) + d*sin;
+    // Seat the underside and lip on the local slope, including across a seam.
+    const py = h < bottom+.02 ? ground(px,pz) + h - bottom : y + h;
+    p.setXYZ(i, px, py, pz);
+  }
+  leg.computeVertexNormals();
+  return nonIdx(leg);
+}
+
 /**
  * HERO STREET OF THE TRIPODS 406 BCE LIVING AVENUE DRESSING (`[216, 66] -> [242, -32]`):
  *   - Overhead draped festive woven cloth banners & olive-leaf garlands strung across the avenue between houses
@@ -5379,7 +5403,7 @@ function buildStreetLifeOvensTroughsAndWares(propPools) {
  *   - Bronze pedestal/wall braziers with warm glowing charcoal embers & delicate incense wisps
  *   - Inscribed Pentelic marble `horoi` (boundary stones) framing the avenue!
  */
-function buildStreetOfTheTripodsHeroDressing(propPools) {
+function buildStreetOfTheTripodsHeroDressing(propPools, ground) {
   const g = new THREE.Group();
   g.name = 'street-of-the-tripods-hero-dressing';
 
@@ -5547,19 +5571,8 @@ function buildStreetOfTheTripodsHeroDressing(propPools) {
     new THREE.Vector2(0.36, 1.21), new THREE.Vector2(0.27, 1.21),
     new THREE.Vector2(0.20, 1.04), new THREE.Vector2(0.00, 1.00),
   ];
-  const brazierParts = [
-    nonIdx(new THREE.LatheGeometry(bBowlPts, 14)),
-    nonIdx(new THREE.TorusGeometry(0.20, 0.018, 6, 12).rotateX(Math.PI * 0.5).translate(0, 0.52, 0)),
-  ];
-  for (let k = 0; k < 3; k++) {
-    const a = (k / 3) * Math.PI * 2;
-    const leg = new THREE.CylinderGeometry(0.022, 0.032, 1.08, 6);
-    leg.rotateZ(0.08);
-    leg.rotateY(-a);
-    leg.translate(Math.cos(a) * 0.21, 0.48, Math.sin(a) * 0.21);
-    brazierParts.push(nonIdx(leg));
-  }
-  const brazierGeo = mergeGeometries(brazierParts, false);
+  const bowl = nonIdx(new THREE.LatheGeometry(bBowlPts, 32));
+  const hoop = nonIdx(new THREE.TorusGeometry(.208, .013, 8, 32).rotateX(Math.PI * .5).translate(0, .52, 0));
   const brazierEmberGeo = nonIdx(new THREE.SphereGeometry(0.22, 8, 6, 0, Math.PI * 2, 0, Math.PI * 0.55).scale(1.0, 0.45, 1.0).translate(0, 1.14, 0));
   const brazierSmokeParts = [];
   for (let r = 0; r < 2; r++) {
@@ -5574,27 +5587,34 @@ function buildStreetOfTheTripodsHeroDressing(propPools) {
     [227.6, 39.2], // Flanking House of Nikias south side (removed wall-clipping [227.6, 48.2] bowl from G01 right!)
     [229.8, 26.8], [231.6, 18.8], // Flanking Euphronios Pottery Studio
     [233.2,  5.2], [218.6,  9.4], // Flanking Kriton Bakery & Kapeleion Tavern (clear of West stairs!)
-    [216.6, 19.4], [221.4, 51.4], // By Lysistrata (clear of West stairs!) & Lysikrates Choregic Shrine
+    [216.6, 19.4],
+    [221.4, 51.4, .75*Math.PI], // Set one foot along the diagonal edge of the victory tripod's landing.
     [235.6, -17.4], [222.2, -13.6], // By Olive Press & Sculptor Atelier (clear of West stairs!)
   ].filter(([x, z]) => isClearOfDoors(x, z, 2.35));
 
   if (brazierSpots.length) {
-    const brIM = new THREE.InstancedMesh(brazierGeo, bronze, brazierSpots.length);
+    const bronzeParts = [];
     const emIM = new THREE.InstancedMesh(brazierEmberGeo, emberMat, brazierSpots.length);
     const smIM = new THREE.InstancedMesh(brazierSmokeGeo, smokeMat, brazierSpots.length);
-    for (const im of [brIM, emIM, smIM]) {
-      im.castShadow = false; im.userData.castShadow = false; im.receiveShadow = true;
-    }
-    brazierSpots.forEach(([x, z], i) => {
-      dummy.position.set(x, propSurfaceY(x, z), z);
-      dummy.rotation.set(0, i * 1.1, 0);
+    brazierSpots.forEach(([x, z, alignment], i) => {
+      const y = ground(x, z);
+      const angle = alignment ?? -i * 1.1;
+      bronzeParts.push(bowl.clone().translate(x,y,z), hoop.clone().translate(x,y,z));
+      for (let k = 0; k < 3; k++) {
+        bronzeParts.push(brazierLeg(x, y, z, angle + k * Math.PI * 2 / 3, ground));
+      }
+      dummy.position.set(x, y, z);
+      dummy.rotation.set(0, -angle, 0);
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
-      brIM.setMatrixAt(i, dummy.matrix);
       emIM.setMatrixAt(i, dummy.matrix);
       smIM.setMatrixAt(i, dummy.matrix);
     });
-    brIM.instanceMatrix.needsUpdate = true;
+    const brIM = new THREE.Mesh(mergeGeometries(bronzeParts, false), bronze);
+    brIM.name = 'tripods-bronze-braziers';
+    for (const im of [brIM, emIM, smIM]) {
+      im.castShadow = false; im.userData.castShadow = false; im.receiveShadow = true;
+    }
     emIM.instanceMatrix.needsUpdate = true;
     smIM.instanceMatrix.needsUpdate = true;
     g.add(brIM, emIM, smIM);
@@ -5685,7 +5705,7 @@ export function animalBase(it,sample,r=.32) {
   return Math.max(center,sample(x+r,z),sample(x-r,z),sample(x,z+r),sample(x,z-r))+yOff;
 }
 
-function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null, animalBatches = null) {
+function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup, animalBatches, ground) {
   const g = new THREE.Group();
   g.name = 'tripods-agora-animals-and-clutter';
   const rnd = mulberry32(4062424);
@@ -6414,8 +6434,29 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
   }
   //    - Cracked/broken terracotta amphora lying at right wall base + 14 non-uniform curved potsherds
   {
-    const clayMat = new THREE.MeshStandardNodeMaterial({ color: 0xb06644, roughness: 0.90, metalness: 0.0 });
+    const clayMat = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.90, metalness: 0.0 });
     const sherdGeos = [];
+    // Fit a rigid piece of fired clay to the slope, then settle it until its
+    // lowest point touches the actual shoulder, road or junction triangle.
+    function seatClay(g, x, z, tint) {
+      const p = g.attributes.position;
+      const pigment = new Float32Array(p.count * 3);
+      const body = new THREE.Color(tint ?? 0xb06644), core = new THREE.Color(0xc68a62);
+      for (let i = 0; i < p.count; i++) {
+        // The pale, porous fracture contrasts with the fired outer face.
+        const edge = tint !== undefined && Math.abs(g.attributes.normal.getY(i)) < .5;
+        (edge ? core : body).toArray(pigment, i*3);
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(pigment, 3));
+      const dx = ground(x+.08,z) - ground(x-.08,z);
+      const dz = ground(x,z+.08) - ground(x,z-.08);
+      g.rotateZ(Math.atan2(dx,.16)).rotateX(-Math.atan2(dz,.16));
+      let y = -Infinity;
+      for (let i = 0; i < p.count; i++) {
+        y = Math.max(y, ground(x+p.getX(i), z+p.getZ(i)) - p.getY(i));
+      }
+      sherdGeos.push(nonIdx(g.translate(x, y-.002, z)));
+    }
     // Broken half-amphora resting on its side by right house wall corner (224.8, 55.3)
     const bPts = [
       new THREE.Vector2(0.02, 0.0), new THREE.Vector2(0.07, 0.09),
@@ -6425,25 +6466,32 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
     const brokenAmp = new THREE.LatheGeometry(bPts, 9, 0, Math.PI * 1.45);
     brokenAmp.rotateZ(Math.PI * 0.48);
     brokenAmp.rotateY(0.65);
-    const by = propSurfaceY(224.8, 55.3, 0.11);
-    brokenAmp.translate(224.8, by, 55.3);
-    sherdGeos.push(brokenAmp.index ? brokenAmp.toNonIndexed() : brokenAmp);
-    // 14 curved terracotta sherds in 3 tight non-uniform clusters (right wall base, Lysikrates base, left verge curb)
+    seatClay(brokenAmp, 224.8, 55.3);
+    // Sherds at the wall, beside the dedication and along the left verge.
     const sherdClusters = [
       [224.8, 55.3, 7, 0.85],
-      [218.2, 55.8, 4, 0.70],
+      [218.2, 55.8, 4, 0.46],
       [215.8, 58.1, 3, 0.65],
     ];
     for (const [cx, cz, cnt, spread] of sherdClusters) {
       for (let i = 0; i < cnt; i++) {
         const sx = cx + (rnd() - 0.5) * spread * 2;
         const sz = cz + (rnd() - 0.5) * spread * 2;
-        const sy = propSurfaceY(sx, sz, 0.015);
-        const sGeo = new THREE.CylinderGeometry(0.08 + rnd() * 0.07, 0.07 + rnd() * 0.06, 0.09 + rnd() * 0.07, 5, 1, true, 0, 1.3 + rnd() * 0.9);
-        sGeo.rotateX(Math.PI * 0.5 + (rnd() - 0.5) * 0.35);
-        sGeo.rotateY(rnd() * Math.PI * 2);
-        sGeo.translate(sx, sy, sz);
-        sherdGeos.push(sGeo.index ? sGeo.toNonIndexed() : sGeo);
+        // A fractured wall has thickness and curvature. Keep the generator's
+        // six draws per piece so the surrounding scene retains its seed.
+        const w = .036 + rnd()*.090, d = .031 + rnd()*.075;
+        const sGeo = new THREE.BoxGeometry(w, .006, d, 5, 1, 1);
+        const arc = w*(.045 + rnd()*.07), apex = (rnd()-.5)*1.5, skew = (rnd()-.5)*.71;
+        const p = sGeo.attributes.position;
+        for (let k = 0; k < p.count; k++) {
+          const u = p.getX(k)*2/w, v = p.getZ(k)*2/d;
+          const slope = Math.abs(u-apex) / (u < apex ? 1+apex : 1-apex);
+          const fracture = 1 - slope*(v > 0 ? .83 : .51) + .122*Math.sin(8*u+v+sx*7);
+          p.setXYZ(k, p.getX(k), p.getY(k) + arc*(1-u*u),
+            p.getZ(k)*fracture + skew*u*d);
+        }
+        const tint = [0x975535, 0xb66c46, 0x84432b, 0xb7734f][i%4];
+        seatClay(sGeo.rotateY(rnd() * Math.PI * 2), sx, sz, tint);
       }
     }
     const cleanSherds = sherdGeos.map((sg) => {
@@ -7048,13 +7096,44 @@ function buildR33LaundryLinesAndHangingLamps() {
   return g;
 }
 
+// Plain clay interpretation. The stand proportions and concave profile are
+// based on Toledo Museum of Art 1958.69B, an Attic stand of about 510 BCE.
+// The stand's inner lip catches the taper with the toe clear of the paving.
+function supportedAmphora(x,z,turn,scale,ground) {
+  const y = ground(x,z);
+  const lathe = profile => new THREE.LatheGeometry(profile.map(([r,h]) => new THREE.Vector2(r,h)), 24);
+  const jar = lathe([[.001,0],[.020,.001],[.023,.019],[.036,.071],[.086,.168],
+    [.141,.291],[.169,.404],[.174,.463],[.163,.517],[.137,.574],[.085,.623],
+    [.061,.645],[.058,.67],[.061,.777],[.073,.789],[.075,.807],[.070,.814],
+    [.049,.814],[.045,.801],[.044,.663],[.054,.634],[.102,.590],[.001,.55]]);
+  const pieces = [nonIdx(jar.translate(0,.027,0))];
+  for (const sign of [-1,1]) {
+    const path = new THREE.CatmullRomCurve3([[.054,.778],[.113,.791],[.134,.774],
+      [.144,.727],[.145,.664],[.132,.611]].map(([r,h])=>new THREE.Vector3(sign*r,h,0)));
+    pieces.push(nonIdx(new THREE.TubeGeometry(path,14,.016,8,false)));
+  }
+  const body = mergeGeometries(pieces,false).scale(scale,scale,scale).rotateY(turn).translate(x,y,z);
+  const stand = lathe([[.071,0],[.0975,0],[.0975,.011],[.095,.017],[.086,.020],
+    [.077,.051],[.073,.090],[.075,.127],[.078,.151],[.087,.153],[.088,.165],
+    [.085,.170],[.072,.170],[.068,.154],[.061,.091],[.064,.036],[.071,0]]);
+  stand.scale(scale,scale,scale).translate(x,y,z);
+  const p = stand.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const h=p.getY(i)-y;
+    const delta=ground(p.getX(i),p.getZ(i))-y-.003;
+    p.setY(i,y+h+delta*(1-THREE.MathUtils.smoothstep(h,.012,.080)));
+  }
+  stand.computeVertexNormals();
+  return [body, nonIdx(stand)];
+}
+
 /**
  * Round 38 [01/11]: Dappled-Shadow Slatted Pergola & Shopfront Textile Awning + Rich Street Clutter in `01`,
  * AND Dense Market Goods, Dyed-Cloth Bolts, Baskets & Striped Woven Awnings across `11` Classical Agora!
  * Uses exact `16.1h` solar projection (`sunDir = [-0.819, +0.573, +0.009]`) so `01`'s pergola throws crisp
  * AC Odyssey-style dappled hard shadows across the foreground cobbles without blocking ANY sightline!
  */
-function buildR38TripodsAndAgoraLife(propPools) {
+function buildR38TripodsAndAgoraLife(propPools,ground) {
   const g = new THREE.Group();
   g.name = 'r38-tripods-awning-and-agora-market-density';
 
@@ -7334,23 +7413,23 @@ function buildR38TripodsAndAgoraLife(propPools) {
     sackGeos.push(sg);
   };
 
-  // 01 Clustered terracotta transport amphorae seated/leaning organically (ZERO pointed amphorae balancing bolt-upright on sharp tips in `A12`!)
+  // Place stock beside the handbarrow and the corner crates. Leave the
+  // stone entry steps, bench and the barrow itself clear of loose jars.
   const tripodsAmphorae = [
-    [223.22, 62.55, 0.4, 0.96, 0.32, 0.14, false],
-    [222.92, 62.32, 1.8, 0.88, 0.42, 0.18, true],
-    [223.18, 57.92, 0.9, 1.02, 0.30, -0.14, false],
-    [222.88, 57.68, 2.3, 0.90, 0.44, -0.16, true],
-    [221.35, 57.32, 1.2, 0.94, 0.36, 0.14, false],
-    [223.95, 56.25, 0.5, 0.98, 0.34, 0.16, false],
+    [221.40, 58.72, .68, .93, false],
+    [221.63, 59.09, 1.65, .82, true],
+    [223.95, 56.25, .50, .98, false],
     ...(fantasy ? [
-      [218.02, 54.42, 2.1, 0.96, 0.32, 0.18, true],
-      [217.85, 54.78, 0.8, 0.86, 0.42, 0.18, false],
+      [218.02, 54.42, 2.1, .96, true],
+      [217.85, 54.78, .80, .86, false],
     ] : []),
-    [223.85, 54.45, 1.5, 0.94, 0.38, -0.14, false],
-    [224.25, 54.10, 2.7, 0.88, 0.42, -0.16, true],
+    [223.85, 54.45, 1.5, .94, false],
+    [224.25, 54.10, 2.7, .88, true],
   ];
-  for (const [x, z, ry, sc, tx, tz, pale] of tripodsAmphorae) {
-    addAmphora(x, propSurfaceY(x, z) - 0.06, z, ry, sc, tx, tz, pale);
+  for (const [x, z, turn, scale, pale] of tripodsAmphorae) {
+    const [jar,stand] = supportedAmphora(x,z,turn,scale,ground);
+    (pale ? paleAmphGeos : amphGeos).push(jar);
+    (pale ? amphGeos : paleAmphGeos).push(stand);
   }
   const tripodsSacks = [
     [222.78, 62.10, 1.05, 0.92, 0.88, 0.4],
@@ -8073,7 +8152,7 @@ function buildGoldenSunlitDustMotes() {
   return im;
 }
 
-export function buildAthensLivingProps() {
+export function buildAthensLivingProps(roads) {
   const root = new THREE.Group();
   root.name = 'athens-406bce-living-props';
   const propPools = {
@@ -8110,7 +8189,9 @@ export function buildAthensLivingProps() {
   root.add(buildDionysianSanctuaryOverhaul(propPools));
   root.add(buildPeripatosSouthSlopeShrinesAndPergolas(propPools));
   root.add(buildStreetLifeOvensTroughsAndWares(propPools));
-  root.add(buildStreetOfTheTripodsHeroDressing(propPools));
+  const ground = roads ? tripodsGround(roads) : propSurfaceY;
+  root.userData.tripodsGround = ground;
+  root.add(buildStreetOfTheTripodsHeroDressing(propPools, ground));
   root.add(buildKerameikosGardensVineyardsAndKilns(propPools));
   root.add(buildAgoraLushFlowerStallAndPlanters(propPools));
   root.add(buildAgoraCraftSacksBasinsAndCurbs());
@@ -8135,11 +8216,11 @@ export function buildAthensLivingProps() {
       im.computeBoundingSphere();
     }
   };
-  root.add(buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, root, animalBatches));
+  root.add(buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, root, animalBatches, ground));
   root.add(buildV4AgoraMarketFloorClutter(propPools));
   root.add(buildHearthAndKilnSmokeWisps());
   root.add(buildR33LaundryLinesAndHangingLamps());
-  root.add(buildR38TripodsAndAgoraLife(propPools));
+  root.add(buildR38TripodsAndAgoraLife(propPools,ground));
   root.add(buildCitywideDistrictStreetDressing(propPools));
   root.add(buildSoaringMediterraneanBirds());
   root.add(buildGoldenSunlitDustMotes());

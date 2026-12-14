@@ -7,6 +7,10 @@ import {classifyFinish,createGLFinishes} from '../src/materials/gl-finish.js';
 import {attachBouncedLight} from '../src/core/gl-irradiance.js';
 import {votiveWares,brushwork} from '../src/living/offerings.js';
 import {courtBounds} from '../src/world/summit-contact.js';
+import {summitPoint,westBay} from '../src/world/parthenon-axis.js';
+import {chamberLamps,partitionZ} from '../src/arch/parthenon.js';
+import {castPosition} from '../src/arch/parthenon-cast.js';
+import {courtSlab} from '../src/city/court-courses.js';
 
 function plates(){
   return Object.fromEntries(['marble','stone','earth','plaster'].map(k=>[k,new T.Texture()]));
@@ -144,4 +148,64 @@ test('paving contact coordinates follow the existing Acropolis chart after origi
   assert.deepEqual(program.uniforms.afCourt.value.toArray(),[x,z,width,depth]);
   assert.equal(program.uniforms.afChart.value,atlas);
   assert.match(program.vertexShader,/vAfWorld.xz-afCourt.xy/);
+});
+
+test('court instance colours scale the stone reflectance and preserve the path to the west stairs',()=>{
+  const {convert}=createGLFinishes({textures:plates()});
+  const source=new MeshStandardNodeMaterial();
+  source.name='Acropolis • worn court paving';
+  const slabs=new T.InstancedMesh(courtSlab(),source,1);
+  const quarry=new T.Color(.86,.85,.88);
+  slabs.setColorAt(0,quarry);
+  const court=convert(source,slabs);
+  assert.deepEqual(court.color.toArray(),[.395,.34,.264]);
+  assert.deepEqual(slabs.instanceColor.array,new Float32Array(quarry.toArray()));
+  const shader=compile(court);
+  assert.match(shader.fragmentShader,/#define AF_COURT/);
+  const [x,z,ux,uz]=shader.uniforms.afPath.value.toArray();
+  for(const d of [-55,-34]){
+    const [a,b]=summitPoint(westBay,d);
+    assert.ok(Math.abs((a-x)*ux+(b-z)*uz)<1e-10);
+  }
+  assert.ok(Math.abs(Math.hypot(ux,uz)-1)<1e-10);
+});
+
+test('column finish is local to the Parthenon shaft batches and respects their baked visibility',()=>{
+  const {convert}=createGLFinishes({textures:plates()});
+  const partMesh=part('stone:pentelic',{aux:4,color:3});
+  partMesh.material.vertexColors=true;
+  const columns=new T.InstancedMesh(partMesh.geometry,partMesh.material,46);
+  columns.name='Parthenon:columns';
+  const shaft=convert(columns.material,columns);
+  assert.equal(shaft.vertexColors,true);
+  assert.match(compile(shaft).fragmentShader,/#define AF_SHAFT/);
+  assert.match(compile(shaft).vertexShader,/dot\(instanceMatrix\[3\]\.xz/);
+  assert.doesNotMatch(compile(shaft).vertexShader,/gl_InstanceID/);
+  assert.equal(convert(columns.material,{...columns,name:'Parthenon:porchColumns'}),shaft);
+  const stone=convert(partMesh.material,partMesh);
+  assert.doesNotMatch(compile(stone).fragmentShader,/#define AF_SHAFT/);
+  assert.notEqual(shaft.customProgramCacheKey(),stone.customProgramCacheKey());
+});
+
+test('lamp reflections follow the two chamber centres and stay behind the correct wall',()=>{
+  const night={value:0},clock={value:1};
+  const {convert}=createGLFinishes({textures:plates(),night,clock});
+  const floor=part('Chambers · rubbed stone',{aux:4,color:3});
+  const cast=part('Pallas · gold and ivory',{finish:2});
+  const tiles=convert(floor.material,floor);
+  assert.equal(tiles.vertexColors,true);
+  attachBouncedLight(tiles,{});
+  const stone=compile(tiles),gold=compile(convert(cast.material,cast));
+  assert.equal(stone.uniforms.afNight,night);
+  assert.equal(stone.uniforms.afTime,clock);
+  assert.equal(gold.uniforms.afNight,night);
+  assert.equal(gold.uniforms.afLamps,undefined);
+  assert.equal(stone.uniforms.afDais.value,castPosition[2]);
+  assert.equal(stone.uniforms.afWall.value,partitionZ);
+  const lamps=stone.uniforms.afLamps.value;
+  assert.deepEqual(lamps.map(p=>p.toArray()),chamberLamps);
+  assert.deepEqual(lamps.map(p=>p.z<partitionZ),[true,true,false,false]);
+  assert.match(gold.fragmentShader,/#define AF_CAST/);
+  assert.match(stone.fragmentShader,/#define AF_CHAMBER/);
+  assert.match(stone.fragmentShader,/agBounce\(enu,N\)/);
 });

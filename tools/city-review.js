@@ -1,3 +1,4 @@
+import {openCheckpoints,reusable} from './city-checkpoints.js';
 import { walkToMarket,walkToMyrto,ascendParthenon,visitEast } from './market-walk.js';
 import { profileFrame } from './city-profile.js';
 import { stillCamera } from './market-camera.js';
@@ -19,7 +20,15 @@ const hours=params.has('series')?params.get('series').split(',').map(Number):
   [params.has('hour') ? Number(params.get('hour')) : null];
 const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve));
 const reports=[],errors=[];
-const status=text=>label.textContent=scene.title+'   /   '+round+'   /   '+text;
+const status=text=>label.textContent=(route.length>1?(route.indexOf(scene)+1)+' of '+route.length+' · ':'')+scene.title+'   /   '+round+'   /   '+text;
+
+function addStill(scene,photo){
+  const button=document.createElement('button');
+  button.textContent=(route.length>1?scene.title+' / ':'')+(hours.length>1?photo.hour+' / ':'')+
+    photo.id+' · '+(photo.fps?photo.fps.toFixed(1)+' fps':'reference');
+  button.onclick=()=>{const image=new Image();image.onload=()=>ctx.drawImage(image,0,0);image.src=photo.data;};
+  nav.append(button);
+}
 
 async function foreground(){
   while(document.hidden){
@@ -35,10 +44,10 @@ async function run(){
   if(route.length>1&&(hours.length>1||params.has('motion')))throw Error('Use one lighting pass for a survey');
   const start=performance.now();
   const opts=new URLSearchParams({review:'city-'+round});
-  for(const flag of ['precompile','async','fantasy']){
+  for(const flag of ['precompile','async','fantasy','profile']){
     if(params.has(flag))opts.set(flag,params.get(flag)==='1'?'1':'0');
   }
-  for(const flag of ['renderer','hdr','gi','post','debris','quality','taa','ssao','shafts','bloom','adaptive','distortion']){
+  for(const flag of ['renderer','hdr','gi','horizon','post','debris','quality','taa','ssao','shafts','bloom','adaptive','distortion']){
     if(params.has(flag))opts.set(flag,params.get(flag));
   }
   if(first==='parthenon')opts.set('start','parthenon');
@@ -72,9 +81,29 @@ async function run(){
     download.download='athens-'+filename+'-'+round+'.json';
     download.hidden=false;
   }
+  let checkpoints;
+  const unavailable=error=>{
+    checkpoints?.close();checkpoints=null;
+    const note=document.createElement('span');
+    note.textContent='Browser storage unavailable · save this survey before closing';
+    nav.append(note);console.warn('Survey storage',error.message);
+  };
+  try{checkpoints=await openCheckpoints(params,route)}catch(error){unavailable(error)}
   try {
     for(const stop of route){
       scene=stop;
+      if(checkpoints){
+        const saved=await checkpoints.get(scene.id).catch(unavailable);
+        if(reusable(saved,scene,round,people,engine.backendName)){
+          // Retain the original measurements including any performance flags.
+          reports.push(saved);
+          const note=document.createElement('span');
+          note.textContent='Restored '+scene.title+' · '+new Date(saved.date).toLocaleString();
+          nav.append(note);
+          for(const photo of saved.frames)addStill(scene,photo);
+          continue;
+        }
+      }
       const room=scene.views[0].room;
       try{
         for(const [i,clock] of hours.entries()){
@@ -96,6 +125,7 @@ async function run(){
           if(interrupted.length)report.interrupted=interrupted;
           if(survey)report.errors=errors.slice();
           reports.push(report);
+          if(checkpoints)await checkpoints.save(report).catch(unavailable);
           // Downloadable checkpoints let the earlier locations be inspected
           // while a long survey proceeds, without rebuilding the full JSON.
           if(survey&&params.get('checkpoints')==='1'&&reports.length%8===0){
@@ -111,7 +141,7 @@ async function run(){
         if(room)game.__INTERIORS.setDoorOpen(room,false,true);
       }
     }
-  }finally{saveRecords()}
+  }finally{checkpoints?.close();saveRecords()}
   const walk=scene.id==='parthenon'?(params.get('film')==='east'?visitEast:ascendParthenon):scene.id==='copyist'?walkToMyrto:scene.id==='market'?walkToMarket:null;
   if(walk&&params.get('motion')==='1'){
     const {recordWalk}=await import('./city-motion.js');
@@ -122,6 +152,7 @@ async function run(){
   // The report, stills and movie download all belong to this parent.
   frame.remove();
   canvas.style.display='block';
+  if(nav.querySelector('button'))nav.querySelector('button').click();
   status(engine.backendName+' · '+reports.reduce((n,r)=>n+r.frames.length,0)+' frames · '+errors.length+' captured errors');
 }
 
@@ -172,7 +203,7 @@ async function capture(game,engine,source,report,clock){
     status('Measuring '+v.id);
     // Separate CPU-side simulation and command submission from display
     // intervals. This includes driver stalls and is not a GPU timestamp.
-    const cpu=[];
+    const cpu=[],stalls=[];
     const timed=params.has('profile') && v.id!=='study';
     const draw=engine.renderFrame;
     const own=Object.hasOwn(engine,'renderFrame');
@@ -180,7 +211,9 @@ async function capture(game,engine,source,report,clock){
     if(timed)engine.renderFrame=function(...args){
       const start=performance.now();
       const result=draw.apply(this,args);
-      cpu.push(performance.now()-start);
+      const ms=performance.now()-start;
+      cpu.push(ms);
+      if(ms>50 && this.stats?.stages)stalls.push({ms,...this.stats.stages});
       return result;
     };
     try{
@@ -210,7 +243,7 @@ async function capture(game,engine,source,report,clock){
         await tick();
       }
     }
-    engine.renderFrame(0,null);
+    if(!engine.post?.presentLast?.())engine.renderFrame(0,null);
     ctx.drawImage(source,0,0);
     const data=canvas.toDataURL('image/jpeg',.96);
     const photo={id:v.id,hour,firstTick:Math.max(0,warm-began),settlePeak,sun:engine.skyState.sun.dir,fps:v.id==='study'?null:fps,p95:v.id==='study'?null:p95,
@@ -227,19 +260,20 @@ async function capture(game,engine,source,report,clock){
       photo.actor={id,x,y,z,yaw,scale,lookYaw,lookPitch,phase};
       photo.origin=game.__SONG.jar.position.toArray();
     }
-    if(params.has('profile'))photo.work=profileFrame(engine);
+    if(params.has('profile')){
+      photo.work=profileFrame(engine);
+      if(engine.stats?.visibility)photo.work.terrain={...engine.stats.visibility};
+    }
     if(cpu.length){
       cpu.sort((a,b)=>a-b);
       photo.submission={frames:cpu.length,median:cpu[Math.floor(cpu.length/2)],
         p95:cpu[Math.ceil(cpu.length*.95)-1],worst:cpu.at(-1)};
+      if(stalls.length)photo.submission.stalls=stalls;
     }
     report.frames.push(photo);
     if(v.id==='study') game.__setLoopPaused(false);
     if(v.id==='hydria'||v.id==='conversation') game.__SONG.close();
-    const button=document.createElement('button');
-    button.textContent=(route.length>1?scene.title+' / ':'')+(hours.length>1?hour+' / ':'')+v.id+' · '+(photo.fps?fps.toFixed(1)+' fps':'reference');
-    button.onclick=()=>{const image=new Image();image.onload=()=>ctx.drawImage(image,0,0);image.src=data;};
-    nav.append(button);
+    addStill(scene,photo);
   }
   if (scene.id==='copyist') {
     report.visit=await walkToMyrto(game,tick,status);

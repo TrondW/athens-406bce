@@ -1,5 +1,5 @@
-// Conservative workload estimate after the timed section. An instanced
-// mesh submits every instance when its combined bounds touch the frustum.
+// Conservative workload estimate after the timed section. Filtered instance
+// arrays still contain the last eye pass, but occluded solids were restored.
 // Excludes shadow passes, skinning cost and fragment overdraw.
 import {Frustum,Matrix4,Sphere} from '../node_modules/three/build/three.core.js';
 export function profileFrame(engine){
@@ -36,5 +36,9 @@ export function profileFrame(engine){
     }
     loads.set(name,(loads.get(name)||0)+count);
   });
-  return {triangles,meshes,categories,offCamera,farBark,largest:[...loads].sort((a,b)=>b[1]-a[1]).slice(0,18)};
+  const visibility=engine.stats?.visibility;
+  return {triangles,meshes,categories,offCamera,farBark,
+    eyeTriangles:Math.max(0,triangles-(visibility?.triangles||0)),
+    eyeMeshes:Math.max(0,meshes-(visibility?.hidden||0)),
+    largest:[...loads].sort((a,b)=>b[1]-a[1]).slice(0,18)};
 }

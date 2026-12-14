@@ -1,0 +1,64 @@
+// Three uploads instance arrays while traversing the render list. Select
+// them once per view at the scene hook, after world transforms have settled.
+// A reflected camera must never supply the prefix for the following eye pass.
+import {Frustum,Matrix4} from 'three';
+import {filterStaticInstances,selectForGL} from '../world/tree-batches.js';
+
+export function prepareGLBatch(mesh){
+  if(!mesh.isInstancedMesh||mesh.userData.filteredTrees||mesh.count<4)return;
+  // Only immutable placements with per-instance matrices and optional colours.
+  // Flocks, traffic, individual actors and particle systems own their buffers.
+  if(!/^(?:neighborhoods:arch\d+-(?:roof|wall|wood|socle):|attica-.*-(?:bark|foliage)-|Parthenon:(?:columns|porchColumns)$)/.test(mesh.name))return;
+  const g=mesh.geometry;
+  if(mesh.morphTexture||mesh.instanceMatrix.count!==mesh.count||
+    Object.values(g.attributes).some(a=>a.isInstancedBufferAttribute||a.data?.isInstancedInterleavedBuffer))return;
+  if((g.index?.count??g.attributes.position.count)*mesh.count<24000)return;
+  filterStaticInstances(mesh,2,true);
+}
+
+export function createBatchPass(sun,eye) {
+  const batches=[],solids=[],hidden=[],clip=new Matrix4(),view=new Frustum();
+  const stats={hidden:0,triangles:0,instances:0};
+  const pass={
+    batches,solids,stats,terrain:null,projection:eye.projectionMatrix.clone(),
+    restore(){
+      for(const m of hidden)m.visible=true;
+      hidden.length=0;
+    },
+    beforeRender(renderer,_scene,camera){
+      const primary=camera===eye;
+      const update=primary&&sun.castShadow&&renderer.shadowMap.enabled&&
+        (renderer.shadowMap.needsUpdate||renderer.shadowMap.autoUpdate);
+      if(update)sun.shadow.updateMatrices(sun);
+      const shadow=update?sun.shadow.camera:null;
+      const terrain=primary&&pass.terrain?.begin(camera)?pass.terrain:null;
+      clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      view.setFromProjectionMatrix(clip,camera.coordinateSystem,camera.reversedDepth);
+      // Use the unjittered view for padded instance bounds. Tiny temporal
+      // subpixel offsets should not make a stationary view repack its buffers.
+      const projection=primary?pass.projection:camera.projectionMatrix;
+      let submitted=0;
+      for(let i=0;i<batches.length;i++){
+        const m=batches[i];
+        if(!m.visible||!camera.layers.test(m.layers))continue;
+        if(m.frustumCulled&&!view.intersectsObject(m)&&
+           !(shadow&&m.castShadow&&sun.shadow.getFrustum().intersectsObject(m)))continue;
+        selectForGL(m,camera,shadow,projection,terrain);
+        submitted+=m.count;
+      }
+      if(!primary)return;
+      stats.instances=submitted;
+      stats.triangles=0;
+      if(terrain)for(let i=0;i<solids.length;i++){
+        const m=solids[i],g=m.geometry;
+        if(!m.visible||!m.frustumCulled||!g.boundingSphere||
+          (shadow&&m.castShadow&&sun.shadow.getFrustum().intersectsObject(m)))continue;
+        if(!view.intersectsObject(m)||!terrain.occluded(g.boundingSphere,m.matrixWorld))continue;
+        hidden.push(m);m.visible=false;
+        stats.triangles+=(g.index?.count??g.attributes.position.count)/3;
+      }
+      stats.hidden=hidden.length;
+    }
+  };
+  return pass;
+}

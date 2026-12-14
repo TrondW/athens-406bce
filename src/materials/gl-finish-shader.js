@@ -1,8 +1,11 @@
 // The red channel of a dark vein is not a height map. Use normalized
 // luminance for fine grain only. Form large joints from the supplemental
 // material's packed cavity map, and let geometry carry the major relief.
-import {Vector4} from 'three';
+import {Vector3,Vector4} from 'three';
 import {courtBounds} from '../world/summit-contact.js';
+import {summitPoint,westBay} from '../world/parthenon-axis.js';
+import {chamberLamps,partitionZ} from '../arch/parthenon.js';
+import {castPosition} from '../arch/parthenon-cast.js';
 
 const varyings = /* glsl */ `
 varying vec3 vAfWorld;
@@ -17,6 +20,33 @@ const surfaceFunctions = /* glsl */ `
 uniform sampler2D afPlate;
 uniform vec4 afGrain;
 uniform float afWet, afPaint;
+#ifdef AF_COURT
+  uniform vec4 afPath;
+#endif
+#if defined(AF_CHAMBER) || defined(AF_CAST)
+  uniform float afNight;
+  varying vec2 vAfAxis;
+  // Both unmerged meshes have a vertical local Y. Express the reflected
+  // eye ray in their own frame, even if the camera rebases or turns.
+  vec3 afRoom(vec3 world){
+    return vec3(dot(world.xz,vAfAxis),world.y,dot(world.xz,vec2(-vAfAxis.y,vAfAxis.x)));
+  }
+#endif
+#ifdef AF_CHAMBER
+  uniform vec3 afLamps[4];
+  uniform float afWall, afDais;
+  // A little roughness broadens the reflected flame. Paving behind the
+  // partition never sees a lamp in the other chamber.
+  float afLamp(vec3 centre,vec3 ray,float gloss){
+    vec3 delta=centre-vAfLocal;
+    float d2=max(.001,dot(delta,delta));
+    float facing=max(0.,dot(ray,delta)*inversesqrt(d2));
+    float lobe=pow(facing,88.+338.*gloss);
+    float contact=smoothstep(.10,.65,dot(delta.xz,delta.xz));
+    float pulse=1.+.06*sin(afTime*7.2+centre.x*2.36)+.035*sin(afTime*12.3-centre.z);
+    return (lobe*gloss*7.+.37)*pulse*contact/(.25+d2);
+  }
+#endif
 #ifdef AF_SECONDARY
   uniform sampler2D afDetailColor, afMask;
 #endif
@@ -67,6 +97,12 @@ const surface = /* glsl */ `
   weights*=weights;
   weights/=max(.0001,dot(weights,vec3(1.0)));
   vec3 p=vAfWorld*afGrain.x;
+  #ifdef AF_COURT
+    // Change the cut of the grain across physical slab boundaries, while
+    // retaining the world coordinates for continuous silt and footprints.
+    vec3 broad=p;
+    p.xz+=vAfLocal.xz*.17;
+  #endif
   float detail=1.-smoothstep(20.,115.,length(vViewPosition));
   // Coarsest mip is a cheap neutral reference for a photographic plate.
   // These textures are uploaded as sRGB and sampled in scene-linear space.
@@ -74,6 +110,9 @@ const surface = /* glsl */ `
   vec3 plate=afStone(p,weights)/meanColor;
   // Two oblique projections at unrelated frequencies break up repetition.
   vec2 oblique=vec2(p.x+.36*p.y-.67*p.z,p.z+.73*p.y+.41*p.x);
+  #ifdef AF_COURT
+    oblique=broad.xz;
+  #endif
   float pores=afLuma(texture2D(afPlate,oblique*4.41).rgb/meanColor)-1.;
   float wash=afLuma(texture2D(afPlate,oblique*.186).rgb/meanColor)-1.;
   float tone=afLuma(plate)-1.;
@@ -108,6 +147,15 @@ const surface = /* glsl */ `
     float seam=(drum?bed:wall?max(bed,head):0.)*side*detail;
     colorScale*=1.-seam*.34;
     relief-=seam*.0011;
+    #ifdef AF_SHAFT
+      // The small colour changes follow the existing drum cuts. Dust
+      // collects at the bed and inside flutes, less on the rubbed arrises.
+      float cut=drum?fract(vAfDetail.z+.618034*floor(y/h))-.5:0.;
+      float foot=(1.-smoothstep(.006,.27,y+.07*wash))*(.56+cavity-.33*wear);
+      float deposit=drum?clamp(foot+stain*cavity*1.6,0.,1.):0.;
+      colorScale*=vec3(1.)+vec3(.073,.092,.138)*cut-vec3(.18,.24,.33)*deposit;
+      roughnessFactor+=.13*deposit;
+    #endif
   #endif
   #ifdef AF_SCULPTURE
     colorScale*=mix(.41,1.,smoothstep(.1,.98,vAfDetail.z));
@@ -183,16 +231,52 @@ const surface = /* glsl */ `
     float margin=min(vAfUV.x,1.-vAfUV.x);
     diffuseColor.a*=smoothstep(.01,.19,margin+grain*.14);
     water=max(water,smoothstep(.04,.22,margin)*.88);
-  }else if(afStyle==10){ // stone court, individual worn edges
-    vec2 corner=(vec2(.5)-abs(vAfLocal.xz))*vec2(2.4,1.8);
-    float edge=min(corner.x,corner.y);
-    float silt=1.-smoothstep(.002,.086,edge+.075*grain);
-    colorScale*=vec3(1.)-vec3(.14,.20,.26)*silt;
-    gloss+=.12*(1.-silt)*smoothstep(-.15,.37,grain);
   }else if(afStyle==11){ // feathered boundary of the Agora
     float border=min(min(vAfUV.x,1.-vAfUV.x),min(vAfUV.y,1.-vAfUV.y));
     diffuseColor.a*=smoothstep(.008,.18,border+grain*.06);
   }
+  #ifdef AF_COURT
+    vec2 corner=(vec2(.5)-abs(vAfLocal.xz))*vec2(2.4,1.8);
+    float edge=min(corner.x,corner.y);
+    float reach=.046+.11*stain+.065*(1.-smoothstep(.01,.22,length(corner)));
+    float silt=1.-smoothstep(.002,reach,edge+.054*grain);
+    float across=abs(dot(vAfWorld.xz-afPath.xy,afPath.zw));
+    float passage=(1.-smoothstep(.67,3.14,across+wash))*(1.-silt);
+    float polish=passage*smoothstep(-.25,.23,grain);
+    colorScale*=vec3(1.)-vec3(.14,.24,.35)*silt-vec3(.05,.08,.13)*stain*(1.-passage);
+    gloss+=.17*polish-.13*silt;
+    relief*=1.-.41*polish;
+  #endif
+  #if defined(AF_CHAMBER) || defined(AF_CAST)
+    // Sheltered from rain. Keep cast highlights and the interior reflections
+    // independent of the outdoor wetness control.
+    water=0.;
+    vec3 ray=afRoom(reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix));
+    float daylight=1.-afNight;
+    #ifdef AF_CAST
+      // A tall aperture and a softer return from the sunlit marble. The
+      // engraved folds retain the local visibility baked with the cast.
+      float aperture=pow(max(0.,ray.z),12.)*(1.-smoothstep(.035,.24,abs(ray.x)));
+      float bounce=pow(max(0.,dot(ray,vec3(-.745,.18,.642))),13.);
+      float ivory=clamp(vAfDetail.z,0.,1.);
+      float opening=(1.18*aperture+.56*bounce)*mix(1.,.054,ivory);
+      float fill=max(0.,dot(afRoom(N),vec3(-.61,.241,.755)))*mix(.09,.25,ivory);
+      float visible=.13+.87*vAfDetail.w;
+      totalEmissiveRadiance+=diffuseColor.rgb*visible*visible*daylight*
+        (vec3(.84,.909,1.)*(opening+fill)+vec3(.075,.036,.012)*max(0.,-N.y));
+    #else
+      float polished=clamp(1.-roughnessFactor*1.5+.18*grain,0.,1.);
+      float shine=polished*polished;
+      float lamps;
+      if(vAfLocal.z<afWall)lamps=afLamp(afLamps[0],ray,shine)+afLamp(afLamps[1],ray,shine);
+      else lamps=afLamp(afLamps[2],ray,shine)+afLamp(afLamps[3],ray,shine);
+      vec2 axis=vec2(0.,afDais)-vAfLocal.xz;
+      float alignDais=max(0.,dot(ray.xz,axis)*inversesqrt(dot(axis,axis)+.005));
+      float gilt=pow(alignDais,24.)*shine*smoothstep(2.45,4.5,vAfLocal.z);
+      vec3 island=vec3(.875,.353,.11)*lamps+vec3(.143,.067,.013)*gilt*daylight;
+      totalEmissiveRadiance+=island*up*(1.-cavity)*clamp(diffuseColor.g*1.91,0.,1.);
+    #endif
+  #endif
 
   // Water collects on broad upward-facing patches before the verticals.
   float film=clamp(water*(.93-.51*wash+.28*cavity),0.,1.);
@@ -212,6 +296,16 @@ const foliage = /* glsl */ `
   diffuseColor.rgb*=gl_FrontFacing?vec3(1.):vec3(1.04,1.06,1.10);
   diffuseColor.rgb*=1.-afWet*.14;
   roughnessFactor=mix(.86,.48,afWet);
+`;
+
+const groundFlora = /* glsl */ `
+  // The oat and spray normals describe a whole clump. Lighting the other
+  // side of the ribbon must not flip those normals toward the soil.
+  #ifdef DOUBLE_SIDED
+    normal*=faceDirection;
+  #endif
+  diffuseColor.rgb*=vAfDetail.rgb*(1.-afWet*.14);
+  roughnessFactor=mix(.93,.59,afWet);
 `;
 
 const transparent = /* glsl */ `
@@ -266,6 +360,10 @@ const movements={
       transformed.y+=sin(afTime*10.+phase)*abs(position.x)*.76;
       transformed+=vec3(cos(phase+afTime*.23)*9.,sin(phase+afTime*.28)*1.9,sin(phase+afTime*.23)*8.);
     #endif`,
+  olive:`
+    float phase=afTime*2.6+position.x*2.3+position.z;
+    float gust=.037*sin(phase)+.013*sin(phase*2.3);
+    transformed+=vec3(1.,.46,.35)*gust*max(0.,uv.y);`,
   leaf:`
     vec3 afAnchor=position;
     #ifdef USE_INSTANCING
@@ -282,8 +380,15 @@ const movements={
 
 const featureLayout={
   aux:['attribute vec4 aux;', 'aux'],
-  finish:['attribute vec2 finish;', 'vec4(0.,0.,finish)'],
+  // Visibility filtering compacts the matrix buffer independently for the
+  // eye and shadow views. The column's local placement survives that reorder.
+  shaft:['attribute vec4 aux;', 'aux','vAfDetail.z=fract(dot(instanceMatrix[3].xz,vec2(.317,.173)));'],
+  finish:['attribute vec2 finish; varying vec2 vAfAxis;', 'vec4(0.,0.,finish)',
+    'vAfAxis=normalize(modelMatrix[0].xz);'],
+  chamber:['attribute vec4 aux; varying vec2 vAfAxis;', 'aux',
+    'vAfAxis=normalize(modelMatrix[0].xz);'],
   aCanopy:['attribute vec3 aCanopy;', 'vec4(aCanopy,0.)'],
+  groundFlora:['', 'vec4(mix(vec3(.63,.58,.48),vec3(1.16,1.12,1.),smoothstep(-.01,.44,position.y)),0.)'],
   transfer:['attribute vec4 transfer;', 'transfer'],
   slip:['attribute vec3 earth, slip; varying vec3 vAfClay, vAfSlip;', 'vec4(0.)',
     'vAfClay=earth; vAfSlip=slip;'],
@@ -309,6 +414,19 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
   }
   let chart='',project='',flags='';
   if(data==='aux'||data==='ashlar'||data==='course')flags+='#define AF_COURSES\n';
+  if(data==='shaft')flags+='#define AF_COURSES\n#define AF_SHAFT\n';
+  if(data==='court'){
+    flags+='#define AF_COURT\n';
+    const [x,z]=summitPoint(westBay,0),[u,v]=summitPoint(westBay+1,0);
+    uniforms.afPath={value:new Vector4(x,z,u-x,v-z)};
+  }
+  if(data==='finish')flags+='#define AF_CAST\n';
+  if(data==='chamber'){
+    flags+='#define AF_CHAMBER\n';
+    uniforms.afLamps={value:chamberLamps.map(p=>new Vector3(...p))};
+    uniforms.afWall={value:partitionZ};
+    uniforms.afDais={value:castPosition[2]};
+  }
   if(data==='ashlar')flags+='#define AF_ASHLAR\n';
   if(data==='sculpture')flags+='#define AF_SCULPTURE\n';
   if(data==='slip')flags+='#define AF_SLIP\n';
@@ -355,7 +473,27 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
       apply=surface;
     }else if(leaf){
       functions='uniform float afWet;';
-      apply=foliage;
+      apply=data==='groundFlora'?groundFlora:foliage;
+      if(data==='groundFlora'){
+        // Bias scanned leaves toward the sky like the authored oat normals.
+        shader.vertexShader=shader.vertexShader.replace('#include <beginnormal_vertex>',
+          '#include <beginnormal_vertex>\nobjectNormal=normalize(objectNormal+vec3(0.,.69,0.));');
+        // The standard dielectric grazing term turns narrow leaf edges silver.
+        shader.fragmentShader=shader.fragmentShader.replace('#include <lights_physical_fragment>',
+          '#include <lights_physical_fragment>\nmaterial.specularF90=mix(.17,.72,afWet);');
+      }
+    }else if(kind==='olive'&&base){
+      // Bark and leaves share a draw. Only woody rings with a bark chart
+      // use the photographic grain and normal. Preserve the painted crown.
+      functions='uniform sampler2D afDetailColor; uniform float afWet;';
+      shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+        if(vAfUV.y<0.){
+          #include <normal_fragment_maps>
+          vec3 grain=texture2D(afDetailColor,vAfUV).rgb;
+          diffuseColor.rgb*=clamp(vec3(.23)+grain*vec3(6.7,8.,10.),vec3(.32),vec3(2.15));
+          diffuseColor.rgb*=1.-.26*afWet;
+          roughnessFactor=mix(.91,.55,afWet);
+        }`);
     }else if(basic){
       apply=transparent;
       functions='uniform float afNight;';

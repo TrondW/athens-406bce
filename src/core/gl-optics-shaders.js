@@ -124,7 +124,7 @@ export const resolve = geometry + /* glsl */`
     if (clip.w < .01) return current;
     vec2 uv = .5 + .5*clip.xy/clip.w;
     if (any(greaterThan(abs(uv-.5),.5-.5*pixel))) return current;
-    vec4 old = texture(tPrevious,uv);
+    vec4 old = textureLod(tPrevious,uv,0.);
     float expected = min(clip.w,farPlane);
     float error = abs(decodeZ(old.a)-expected);
     if (error > .016 + expected*(.021+logTolerance*13.)) return current;
@@ -138,11 +138,19 @@ export const resolve = geometry + /* glsl */`
     vec3 lo = min(current,min(min(w,e),min(n,s))*indirect+air);
     vec3 hi = max(current,max(max(w,e),max(n,s))*indirect+air);
     vec3 slack = .002 + .035*current;
-    vec3 history = clamp(old.rgb, lo-slack,hi+slack);
+    // A bilinear history lookup diffuses fine carving on every frame.
+    // Undo its separable subpixel variance before clipping to the current
+    // neighbourhood. At a pixel centre no compensation is necessary.
+    vec2 f = fract(uv/pixel-.5);
+    vec2 variance = f*(1.-f);
+    vec3 hx = textureLod(tPrevious,uv-x,0.).rgb + textureLod(tPrevious,uv+x,0.).rgb;
+    vec3 hy = textureLod(tPrevious,uv-y,0.).rgb + textureLod(tPrevious,uv+y,0.).rgb;
+    vec3 corrected = old.rgb + .42*((2.*old.rgb-hx)*variance.x+(2.*old.rgb-hy)*variance.y);
+    vec3 history = clamp(corrected,max(vec3(0.),lo-slack),hi+slack);
     float travel = length((uv-vUv)/pixel);
     float blend = mix(.868,.52,smoothstep(.6,9.,travel));
     float change = abs(luminance(history-current))/(.12+luminance(current+history));
-    return mix(current,history,blend*(1.-smoothstep(.24,.72,change)));
+    return mix(current,history,blend*(1.-smoothstep(.19,.61,change)));
   }
   void main() {
     vec3 p = viewAt(vUv);
@@ -218,12 +226,39 @@ export const present = meter + /* glsl */`
   uniform sampler2D tPyramid, tLinear, tExposure;
   uniform vec2 pixel;
   uniform float bloomGain, lens, exposure;
+  uniform float focusDistance, focusBlend, inspectionLens;
+  // The history alpha stores logarithmic view depth. Map a thin lens at
+  // f/1.8 on a 36 mm gate to pixel radii, at most 9 px across a 1440 image.
+  float blurRadius(float depth, float diameter) {
+    float z = exp2(depth*22.-6.);
+    return clamp(diameter*(1.-focusDistance/z),0.,.00045)/(.072*pixel.x);
+  }
+  vec3 inspected(vec2 uv, vec4 center) {
+    float diameter = inspectionLens*inspectionLens/(1.8*max(.05,focusDistance-inspectionLens));
+    float radius = blurRadius(center.a,diameter);
+    if(radius<.48) return center.rgb;
+    float weight = 1.;
+    vec3 sum = center.rgb;
+    vec2 dir = vec2(1.,0.);
+    // A sharp foreground handle must not bleed into the street behind it.
+    for(int i=0;i<20;++i) {
+      float r = radius*sqrt((float(i)+.65)*.05);
+      vec4 tap = textureLod(tLinear,uv+dir*r*pixel,0.);
+      float w = smoothstep(-.32,.68,blurRadius(tap.a,diameter)-r);
+      sum += w*tap.rgb;
+      weight += w;
+      dir = mat2(-.737369,.67549,-.67549,-.737369)*dir;
+    }
+    return mix(center.rgb,sum/weight,focusBlend);
+  }
   void main() {
     vec2 d = vUv-.5;
     vec2 diag = normalize(1./pixel);
     float radius2 = dot(d*diag,d*diag)*4.;
     vec2 uv = .5 + d*(1.-radius2*lens);
-    vec3 hdr = texture(tLinear,uv).rgb;
+    vec4 center = texture(tLinear,uv);
+    vec3 hdr = center.rgb;
+    if(focusBlend>0. && inspectionLens>0.) hdr = inspected(uv,center);
     if (bloomGain > .0) {
       vec3 veil = textureLod(tPyramid,uv,.75).rgb*.48 +
                   textureLod(tPyramid,uv,2.2).rgb*.34 +
@@ -238,8 +273,8 @@ export const present = meter + /* glsl */`
     c *= mix(vec3(.965,.997,1.047),vec3(1.017,1.003,.977),smoothstep(.06,.63,y));
     // A soft toe in display-linear space keeps shafts and pale marble
     // separated from the shaded side of the street without clipping black.
-    c *= mix(.75,1.035,smoothstep(.005,.36,y));
-    c *= 1.+.21*(y-.23)*(1.-y);
+    c *= mix(.69,1.035,smoothstep(.005,.39,y));
+    c *= 1.+.34*(y-.27)*(1.-y);
     gl_FragColor = linearToOutputTexel(vec4(clamp(c,0.,1.),1.));
     float grain = fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     gl_FragColor.rgb += (grain-.5)/255.;

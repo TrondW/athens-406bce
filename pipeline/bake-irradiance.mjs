@@ -6,6 +6,8 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {BoxGeometry,Matrix4,Vector3,Color} from 'three';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
+import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
+import {buildAthensRoadsAndWaterworks,tripodsGround} from '../src/city/athens_roads.js';
 import {MONUMENTS_406BCE as monuments} from '../src/data/monuments_406bce.js';
 import {bearingToRotY} from '../src/geo/enu.js';
 import {computeAthensSkyState} from '../src/geo/ephemeris.js';
@@ -116,7 +118,9 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
     for(const pos of chamberLamps)mesh(box,root.clone().multiply(pose(...pos,0,.16,.24,.16)),black,[34,13,3]);
   }
   if(street){
-    const market=buildFestival(heightAt,{addCylinder(){}},readReeds(readFileSync('src/data/market_reeds.bin')));
+    const roads=buildAthensRoadsAndWaterworks(null,{tripodsSurfaceOnly:true});
+    const support=tripodsGround(roads,buildAtticaCoreGeometry().attributes.position);
+    const market=buildFestival(heightAt,{addCylinder(){}},readReeds(readFileSync('src/data/market_reeds.bin')),support);
     await market.ready;market.group.updateMatrixWorld(true);
     for(const group of market.group.children.filter(t=>t.name.startsWith('Tripods:')))group.traverse(obj=>{
       if(!obj.isMesh||!obj.visible||obj.material.transparent)return;

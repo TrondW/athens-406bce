@@ -1,60 +1,61 @@
 {
   "location": "parthenon",
-  "contrast": "naosstone-1",
+  "contrast": "lion-east",
   "observations": [
-    "The first two runs overlapped the Cycles release. All three runs completed the climb and four portal crossings without a collision. The morning run and the first afternoon run missed timing limits.",
-    "The east recording is stylobate at 09:00, captured before the surrounding precinct revisions. The west recording is naosstone-3 at 15:15. Both use the corrected Parthenon and exclude citizens.",
-    "The packed Blender study isolates the temple. Its terrain and interior light are references. Check the statue, metopes and floor evidence before approval."
+    "The 09:00 recording in lion-east uses the final corner reliefs, lion heads and rebaked summit. Eleven static views averaged 55.1 to 60 fps. View v012 peaked at 100.1 ms and the west entry at 101.2 ms. Both exceed the 100 ms limit.",
+    "The afternoon walk in stone-walk climbed 7.73 m and cleared both chambers in both directions. Its recording follows the western path only. The final four reliefs and corner lions were added after that recording.",
+    "A second survey called marble-02 includes the market, grove, Tripods and river. Compare the grove and the bank with olive-shore for the corrected tree and soil. Neither complete survey passed every timing check.",
+    "The packed Cycles file is a study of the isolated temple. Compare the assembled game view to evaluate nearby offerings and the city beyond the precinct."
   ],
   "passes": [
     {
-      "round": "naosstone-2",
+      "round": "marble-02",
       "consoleClean": true,
       "checkedInMotion": false,
       "lighting": {
         "score": 8,
-        "note": "The side light separates the west shafts. The outer steps and the paving in direct light still lose fine contrast."
+        "note": "The east interior reads through the sunlit colonnade. The western retaining wall still loses texture near midday."
       },
       "materials": {
         "score": 8,
-        "note": "The west base mouldings and the eastern aisle joint read separately. The gold finish and masonry repeats still need work."
+        "note": "The seams and foot wear are legible in paving. The gable sculpture and painted fields are too uniform at close range."
       },
       "composition": {
         "score": 8,
-        "note": "The colonnades frame the doors and partition. The stairs and exposed retaining face dominate the western view."
+        "note": "The foreground decree anchors the diagonal approach. The row of jars beside the west stair competes with the first landing."
       },
       "movement": {
-        "score": 8,
-        "note": "The west climb reached 38.9 fps. Review the stall while entering the east room. No dedicated recording from this run."
+        "score": 7,
+        "note": "The route clears the bronze doors. The west climb had a long pause, which needs another moving check."
       },
       "rendering": {
         "score": 7,
-        "note": "East entry dropped to 27.7 fps and peaked at 167 ms. The other four legs were above 30 fps."
+        "note": "Eleven stills averaged at least 34 fps each, with peaks of 117 ms in flock and 167 ms in v014. The climb peaked at 299 ms."
       }
     },
     {
-      "round": "naosstone-3",
+      "round": "stone-walk",
       "consoleClean": true,
       "checkedInMotion": true,
       "lighting": {
         "score": 8,
-        "note": "The side light separates the west shafts. The outer steps and the paving in direct light still lose fine contrast."
+        "note": "The long shadows below the columns and the warm lamp stands are distinct. The entrance steps lose some contrast."
       },
       "materials": {
         "score": 8,
-        "note": "The west base mouldings and the eastern aisle joint read separately. The gold finish and masonry repeats still need work."
+        "note": "The joints remain visible in flight up the stairs. The polished gold surfaces and close metopes need more variation."
       },
       "composition": {
         "score": 8,
-        "note": "The colonnades frame the doors and partition. The stairs and exposed retaining face dominate the western view."
+        "note": "The approach frames both cornices until the climb. A near shaft momentarily takes over the view on the way into the treasury."
       },
       "movement": {
         "score": 8,
-        "note": "In the recording, the turn into the west colonnade passes near a shaft before opening onto the recessed lamp stands. The eastern route also cleared the doorway in both directions."
+        "note": "All five measured legs cleared the timing limits. The west recording resolves the square bearing slabs below the Ionic bases and ends with an intentional hold."
       },
       "rendering": {
-        "score": 9,
-        "note": "The eleven views ranged from 31.3 to 48 fps. West climb 37.1 fps. East entry and return 34.4 and 36.2 fps. Peak across all five measured legs 67 ms."
+        "score": 8,
+        "note": "The eleven static views range from 38.5 to 60 fps. Two peak frame times exceed 100 ms. The west climb averaged 52.8 fps and the east entry 48.8 fps."
       }
     }
   ],
@@ -72,6 +73,19 @@
           "https://www.ysma.gr/wp-content/uploads/2018/07/ParthenonSculpture_ENG.pdf#page=8"
         ],
         "view": "sanctuary"
+      },
+      {
+        "status": "corrected",
+        "view": "approach",
+        "subject": "Parthenon eaves and corner sculpture",
+        "evidence": "The museum records thirteen-petalled antefixes, a decorative lion at each corner and a monumental marble ornament at the apex. Orlandos distinguishes the four shallow corner carvings from the 130 freestanding ornaments.",
+        "model": "The exported mesh has 65 freestanding ornaments on each long eave, four corner reliefs and four solid lions. The carving, poses and roof bedding remain interpretations.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/parthenon-antefix",
+          "https://www.theacropolismuseum.gr/en/node/23901",
+          "https://www.theacropolismuseum.gr/en/parthenon-fragment-akroterion",
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_hesperia_supplements/HS8.pdf#page=326"
+        ]
       },
       {
         "status": "corrected",

@@ -4,7 +4,7 @@
 //   - Agora Oriental Plane Trees (Platanus orientalis): island_tree_02 (plane_tree_a.glb) + tree_small_02 (plane_tree_b.glb)
 //   - Greek Umbrella Stone Pines (Pinus pinea)        : pine_tree_01 (stone_pine.glb)
 //   - Tall Italian Cypresses (Cupressus sempervirens) : fir_tree_01 sculpted columnar flame (cypress.glb)
-//   - 3D Shrubs, Ferns, Wildflowers & Grass           : shrub_01/02/03, fern_02, flower_gazania, grass_medium_02
+//   - 3D Shrubs, Ferns, Wildflowers & Grass           : maquis, fern_02, flower_gazania, Blender wild oats
 //   - Delicate emerald Hedera helix wall ivy          : cascading retaining wall & bastion vines
 //
 // WebGPU TSL Botanical Foliage Shader on every loaded tree/shrub/fern/flower:
@@ -15,6 +15,7 @@
 
 import * as THREE from 'three/webgpu';
 import { treeBatches } from './tree-batches.js';
+import { groundSprays, oatTussock } from './street-flora.js';
 import { distantTrunk, secondaryBark } from './tree-roots.js';
 import { plantGroves } from './grove-contact.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -23,7 +24,8 @@ import {
   normalViewGeometry, normalWorldGeometry, cameraPosition, cameraViewMatrix, transformNormalByViewMatrix,
   frontFacing, texture, clamp, abs, dot, cross, normalize, pow, sin, cos, max, min, time, mix, smoothstep,
 } from 'three/tsl';
-import { heightAt, slopeAt, isWater } from './athens_heightfield.js';
+import { heightAt, normalAt, slopeAt, isWater } from './athens_heightfield.js';
+import { courtGrowth } from './summit-paving.js';
 import { sampleAcropolisSouthCliffPoint } from './athens_terrain_mesh.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 import { WEATHER_UNIFORMS } from '../core/weather_system.js';
@@ -1186,6 +1188,7 @@ function spawnPhotogramSpecies(root, {
 
           // Hero tree canopies cast shadows; trees within 195m of hero cameras ALWAYS use full-detail GLB;
           // ALL `nearFast` & `farLod` non-shadow canopies use `castsSelfShadow: false` analytical crown self-shadowing (kills P0-6 flat kelly blobs!)
+          if (isFol && !castFoliageShadow) mat.userData.groundFlora = true;
           populateBatch(geo, mat, spots, `${mi}-hero`, isFol, isFol && castFoliageShadow);
           if (noShadowSpots.length > 0) {
             const nearFastMat = isFol
@@ -1288,47 +1291,53 @@ function createGroundBotanicalAtlas(kind) {
   const rng = new RNG(`athens-card-${kind}-v5`);
 
   if (kind === 'grass') {
-    ctx.lineCap = 'round';
-    for (let i = 0; i < 92; i++) {
-      const bx = S * (0.16 + rng.random() * 0.68);
-      const h = S * (0.34 + rng.random() * 0.56);
-      const lean = (bx / S - 0.5) * 240 + (rng.random() - 0.5) * 90;
-      const g = ctx.createLinearGradient(bx, S - 2, bx + lean, S - h);
-      const dry = rng.chance(0.42);
-      g.addColorStop(0, dry ? '#4b4c26' : '#2f441e');
-      g.addColorStop(0.55, dry ? '#847e42' : '#587032');
-      g.addColorStop(1, dry ? '#beb06a' : '#899c4e');
-      ctx.strokeStyle = g;
-      ctx.lineWidth = 3.8 + rng.random() * 3.4;
+    // Keep the tips inside the atlas so no blade is cut square at its edges.
+    for (let i = 0; i < 68; i++) {
+      const fan = rng.range(-1, 1);
+      const bx = S * (0.50 + 0.28 * fan);
+      const tx = S * (0.50 + 0.39 * fan + rng.range(-0.08, 0.08));
+      const ty = S * (rng.range(0.05, 0.58) + 0.27 * fan * fan);
+      const cx = lerpVal(bx, tx, 0.28);
+      const cy = lerpVal(S, ty, 0.87);
+      const half = rng.range(2.4, 4.7);
+      const g = ctx.createLinearGradient(bx, S, tx, ty);
+      const dry = rng.chance(0.62);
+      g.addColorStop(0, dry ? '#665031' : '#494621');
+      g.addColorStop(0.55, dry ? '#a79452' : '#7f843d');
+      g.addColorStop(1, dry ? '#d1b674' : '#acaf5d');
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.moveTo(bx, S - 1);
-      ctx.quadraticCurveTo(bx + lean * 0.35, S - h * 0.72, bx + lean, S - h * 0.88);
-      ctx.stroke();
+      ctx.moveTo(bx - half, S);
+      ctx.quadraticCurveTo(cx - half, cy, tx, ty);
+      ctx.quadraticCurveTo(cx + half, cy, bx + half, S);
+      ctx.fill();
     }
   } else if (kind === 'maquis') {
-    // Crisp high-res feathery Mediterranean wild myrtle / rosemary / thyme shrub (ZERO chunky green mitten circles!)
+    // A shared woody base with looser, uneven leaf pairs at the shoot tips.
     ctx.lineCap = 'round';
-    for (let s = 0; s < 26; s++) {
-      const bx = S * (0.28 + rng.random() * 0.44);
-      const tx = S * (0.06 + rng.random() * 0.88);
-      const ty = S * (0.10 + rng.random() * 0.44);
+    for (let s = 0; s < 21; s++) {
+      const bx = S * rng.range(.36,.64);
+      const tx = S * rng.range(.08,.92);
+      const ty = S * rng.range(.11,.53);
       const cx = (bx + tx) * 0.5 + (rng.random() - 0.5) * 50;
-      const cy = S * 0.56;
+      const cy = lerpVal(S,ty,rng.range(.49,.83));
       ctx.strokeStyle = mixHex('#4a3e2c', '#685942', rng.random());
-      ctx.lineWidth = 3.2;
+      ctx.lineWidth = rng.range(3.2,5.8);
       ctx.beginPath();
       ctx.moveTo(bx, S - 4);
       ctx.quadraticCurveTo(cx, cy, tx, ty);
       ctx.stroke();
-      for (let k = 0; k < 22; k++) {
-        const t = 0.16 + (k / 21) * 0.84;
+      const pairs = rng.int(7,12);
+      for (let k = 0; k < pairs*2; k++) {
+        const t = .22 + Math.floor(k/2)/(pairs-1)*.76 + rng.range(-.018,.018);
         const omt = 1 - t;
         const px = omt * omt * bx + 2 * omt * t * cx + t * t * tx;
         const py = omt * omt * (S - 4) + 2 * omt * t * cy + t * t * ty;
         const side = (k % 2 === 0) ? -1 : 1;
-        const la = Math.atan2(ty - cy, tx - cx) + side * (0.45 + rng.random() * 0.65);
-        const len = 10 + rng.random() * 11;
-        const wid = 3.2 + rng.random() * 2.4;
+        const tangent = Math.atan2(omt*(cy-S+4)+t*(ty-cy),omt*(cx-bx)+t*(tx-cx));
+        const la = tangent + side * rng.range(.43,1.29);
+        const len = rng.range(17,32);
+        const wid = rng.range(5.3,9.2);
         ctx.save();
         ctx.translate(px + Math.cos(la) * len * 0.45, py + Math.sin(la) * len * 0.45);
         ctx.rotate(la);
@@ -1452,9 +1461,13 @@ function createGroundBotanicalAtlas(kind) {
       d[i] = fillR; d[i + 1] = fillG; d[i + 2] = fillB;
     }
   }
-  ctx.putImageData(img, 0, 0);
-
-  const tex = new THREE.CanvasTexture(cv);
+  // Canvas backing stores premultiply RGB by alpha. Upload the straight
+  // pixels directly to retain edge colour through every filtered mip.
+  const tex = new THREE.DataTexture(new Uint8Array(d.buffer,d.byteOffset,d.byteLength), S, S);
+  tex.flipY = true;
+  tex.generateMipmaps = true;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.name = `athens-card-${kind}`;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
@@ -1462,54 +1475,16 @@ function createGroundBotanicalAtlas(kind) {
   return tex;
 }
 
-function buildCrossedCardGeometry(w = 1.0, h = 0.72, nCards = 3) {
-  // P0-5: Curved 3D outward-domed 8-sprig Mediterranean shrub/grass cluster (replaces flat 3-plane vertical X-stars!)
-  const pos = [];
-  const norm = [];
-  const uv = [];
-  const idx = [];
-  let vBase = 0;
-  const nSprigs = Math.max(7, nCards * 2 + 2);
-  for (let c = 0; c < nSprigs; c++) {
-    const a = (c / nSprigs) * TAU + (c % 2) * 0.24;
-    const ca = Math.cos(a), sa = Math.sin(a);
-    const radOff = w * (c < 2 ? 0.04 : 0.14 + (c % 3) * 0.04);
-    const tiltOut = h * (0.18 + (c % 3) * 0.10);
-    const spW = w * (0.42 + (c % 2) * 0.08);
-    const spH = h * (0.78 + ((c * 37) % 10) * 0.025);
-    const tx = -sa * spW;
-    const tz = ca * spW;
-    const bx = ca * radOff;
-    const bz = sa * radOff;
-    const ox = ca * tiltOut;
-    const oz = sa * tiltOut;
-    const pts = [
-      [bx - tx, -0.04, bz - tz],
-      [bx + tx, -0.04, bz + tz],
-      [bx + tx * 1.12 + ox, spH, bz + tz * 1.12 + oz],
-      [bx - tx * 1.12 + ox, spH, bz - tz * 1.12 + oz],
-    ];
-    const uvs = [[0, 0], [1, 0], [1, 1], [0, 1]];
-    for (let k = 0; k < 4; k++) {
-      const px = pts[k][0], py = pts[k][1], pz = pts[k][2];
-      pos.push(px, py, pz);
-      let nx = px * 0.9 + ca * 0.35;
-      let ny = (py / Math.max(0.2, h)) * 0.85 + 0.45;
-      let nz = pz * 0.9 + sa * 0.35;
-      const nl = Math.hypot(nx, ny, nz) || 1;
-      norm.push(nx / nl, ny / nl, nz / nl);
-      uv.push(uvs[k][0], uvs[k][1]);
-    }
-    idx.push(vBase, vBase + 1, vBase + 2, vBase, vBase + 2, vBase + 3);
-    vBase += 4;
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx);
-  g.computeBoundingSphere();
-  return g;
+function plantOats(root, name, spots, dry, swaySeed) {
+  if (!spots.length) return;
+  const geo = oatTussock(dry);
+  const mat = new THREE.MeshLambertNodeMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  mat.name = name + '-fol-0';
+  mat.userData.groundFlora = true;
+  mat.positionNode = positionLocal.add(windOffset(.56, .025, swaySeed, true));
+  const triangles = floraGeoTriCount(geo) * spots.length;
+  const grid = triangles >= 80000 ? 4 : triangles >= 25000 ? 2 : 1;
+  instanceGround(root, name + '-foliage-0-hero', geo, mat, spots, grid, 2);
 }
 
 function spawnCrossedCardSpecies(root, {
@@ -1530,7 +1505,7 @@ function spawnCrossedCardSpecies(root, {
 }) {
   if (!spots || spots.length === 0) return;
   const tex = createGroundBotanicalAtlas(kind);
-  const geo = buildCrossedCardGeometry(w, h, nCards);
+  const geo = groundSprays(w, h, Math.max(7, nCards * 2 + 2));
   const mat = createPhotogramFoliageMaterial({ map: tex }, {
     name: `${name}-mat`,
     tint,
@@ -1548,11 +1523,14 @@ function spawnCrossedCardSpecies(root, {
     swaySeed,
     isTreeCanopy: false,
   });
+  mat.userData.groundFlora = true;
+  instanceGround(root, name, geo, mat, spots, 2, Math.max(1.5, swayAmp * 6.0));
+}
+
+function instanceGround(root, name, geo, mat, spots, gridN, swayPad) {
   const dummy = new THREE.Object3D();
   const col = new THREE.Color();
-  // Crossed-card groundcover uses compact 2x2 quadrants + streetDetailMaxDist=130 (cuts ~20 micro-tiles!)
-  const tiles = partitionFloraTiles(spots, { gridN: 2 });
-  const swayPad = Math.max(1.5, swayAmp * 6.0);
+  const tiles = partitionFloraTiles(spots, { gridN });
   for (let ti = 0; ti < tiles.length; ti++) {
     const { tag, items } = tiles[ti];
     const im = new THREE.InstancedMesh(geo, mat, items.length);
@@ -1571,9 +1549,8 @@ function spawnCrossedCardSpecies(root, {
       col.setRGB(sp.cr ?? 1.0, sp.cg ?? 1.0, sp.cb ?? 1.0);
       im.setColorAt(i, col);
     }
-    root.add(finalizeFloraTileMesh(im, swayPad));
+    for (const stand of treeBatches(finalizeFloraTileMesh(im, swayPad), swayPad)) root.add(stand);
   }
-  console.log(`[flora] instanced lean crossed-card ${name}: ${spots.length} instances (${nCards * 2} tris/inst) across ${tiles.length} spatial tiles`);
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -1955,7 +1932,13 @@ function isBlockingHeroCamera(x, z) {
 // 5. MASTER BUILDER: buildAtticaFlora()
 // ════════════════════════════════════════════════════════════════════════════
 
-export function buildAtticaFlora() {
+export function buildAtticaFlora(soil=heightAt) {
+  // The visible triangles differ from the bilinear elevation grid. Keep
+  // planting decisions deterministic and adjust only the root height.
+  const plantHeight = (x,z) => {
+    const y = soil(x,z);
+    return Number.isFinite(y) ? y : heightAt(x,z);
+  };
   const root = new THREE.Group();
   root.name = 'athens-406bce-flora';
 
@@ -2144,7 +2127,7 @@ export function buildAtticaFlora() {
     arr.push({
       x,
       // Sink proportionally to slope so downhill corners NEVER float in mid-air!
-      y: y + yOff - sl * 0.52,
+      y: plantHeight(x,z) + yOff - sl * 0.52,
       z,
       yaw: rng.range(0, TAU),
       tiltX: rng.range(-0.08, 0.08),
@@ -3870,33 +3853,10 @@ export function buildAtticaFlora() {
     }
   }
 
-  // P1-4 FIX (T23): Soft dusty sunlit sage-rosemary 3D Maquis (`med_maquis_bush.glb`) blending naturally into warm Attica soil!
-  spawnPhotogramSpecies(root, {
-    url: '/external_assets/pbr/models/trees/med_maquis_bush.glb',
-    name: 'attica-shrub-02-hero',
-    spots: [...shrub02HeroSpots, ...shrub03HeroSpots],
-    foliageTint: 0xdce4c6,
-    sunlitAlbedo: 0x98aa76,
-    shadowFill: 0x6e805a,
-    transTint: 0xcfd998,
-    barkTint: 0xb6a894,
-    roughness: 0.86,
-    alphaTest: 0.44,
-    trans: 0.38,
-    crownLift: 0.26,
-    ambientFill: 0.38,
-    bounceAmt: 0.32,
-    refHeight: 0.95,
-    swayAmp: 0.035,
-    swaySeed: 9.1,
-    castFoliageShadow: false,
-    streetDetailMaxDist: FLORA_UNDERGROWTH_MAX_DIST,
-  });
-
   // =========================================================================
   // 6b. LEAN AAA STREET-EDGE & THEATRE-RIM PHOTOGRAMMETRY LIMESTONE + MEDITERRANEAN FLORA
   //     - ZERO floating road leaves (`offset >= halfRoadW + 0.85m`, strict road carriageway filter!)
-  //     - ZERO pitch-black charcoal shrubs (purged `wild_rooibos_bush`, two-sided sunlit `shrub_01` + `grass_medium_02`!)
+  //     - Rooted maquis and two-sided wild oats
   //     - ZERO brown mud slabs (`coast_land_rocks_03` purged!) & ZERO 20k-tri `boulder_01` bloat (`stone_01` 1.2k tris!)
   //     - Strict +2.5m padded exclusion around all 8 hero enterable buildings (ZERO wall clipping!)
   // =========================================================================
@@ -3990,7 +3950,8 @@ export function buildAtticaFlora() {
   const streetShrub01Spots = [];
 
   const pushEdgeSpot = (arr, x, z, sx, sy, sz, yOff = -0.04, tiltAmp = 0.07, explicitY = null) => {
-    const y = (explicitY !== null ? explicitY : heightAt(x, z)) + yOff;
+    const surface = arr === streetGrass02Spots || arr === streetShrub01Spots ? plantHeight : heightAt;
+    const y = (explicitY !== null ? explicitY : surface(x, z)) + yOff;
     const v = rng.range(0.90, 1.08);
     arr.push({
       x, y, z,
@@ -4006,7 +3967,7 @@ export function buildAtticaFlora() {
 
   // 1) Curated foreground left-shoulder dressing for `01_tripods_street_eye` / `crop_02` (x=211..218.5, z=52..62):
   //    Pale Attic limestone rocks (`boulder_01`, `coast_rocks_01`, `sand_rocks_small_01`) deeply embedded in verge soil
-  //    with sunlit Mediterranean `grass_medium_02` hugging every buried rock base!
+  //    with sunlit Mediterranean wild oats hugging every buried rock base!
   const heroTripodsClusters = [
     // Round 39 [01]: Clean pale Attic limestone scanned rocks (`stone_01.glb` + `sand_rocks_small_01.glb`),
     // uniform scale & half the size (replaces dark hairy `boulder_01` haystack!), half-embedded in the left verge!
@@ -4459,10 +4420,11 @@ export function buildAtticaFlora() {
     }
   }
 
-  // 5) Subtle Acropolis Summit Paving Crack Weeds & Dry Attic Grass Tufts (V2 10_parthenon_lookout_v2!)
+  // Keep the original seed sequence for the rest of the city. Only accept
+  // shoots at paired flagstone edges after checking the final location.
   {
-    let acropWeeds = 0;
-    for (let tries = 0; tries < 180 && acropWeeds < 22; tries++) {
+    const seeds = [];
+    for (let tries = 0; tries < 180 && seeds.length < 22; tries++) {
       const wx = rng.range(-114, -44);
       const wz = rng.range(-48, -12);
       if (Math.hypot(wx + 92, wz + 32) < 5.6) continue;
@@ -4470,9 +4432,9 @@ export function buildAtticaFlora() {
       if (Math.hypot(wx + 114, wz + 42) < 6.5) continue;
       if (isInsideBuildingCore(wx, wz, 1.4)) continue;
       const gs = rng.range(0.42, 0.72);
-      pushEdgeSpot(streetGrass02Spots, wx, wz, gs, gs * 0.74, gs, -0.02, 0.04);
-      acropWeeds++;
+      pushEdgeSpot(seeds, wx, wz, gs, gs * 0.74, gs, -0.02, 0.04);
     }
+    streetGrass02Spots.push(...courtGrowth(seeds, heightAt, normalAt, (x,z)=>isInsideBuildingCore(x,z,1.4)));
   }
 
   // 6) Dramatic Kerameikos Plain Pale Limestone Bedrock Outcrops & Rocky Dry-Scrub Clusters (V9 12_dipylon_wall_v9!)
@@ -4565,48 +4527,30 @@ export function buildAtticaFlora() {
     spawnPhotogramRockBatch('/external_assets/pbr/models/props/sand_rocks_small_01.glb', 'street-edge-sand-rocks-01', streetSandRocksSpots, { overrideMat: atticLimestoneRockMat });
   }
 
+  plantOats(root, 'street-edge-grass-02', streetGrass02Spots, false, 21.3);
+  // Use the same rooted maquis on verges. shrub_01 contains an 8 m row of sample plants.
   spawnPhotogramSpecies(root, {
-    url: '/external_assets/pbr/models/props/grass_medium_02.glb',
-    name: 'street-edge-grass-02',
-    spots: streetGrass02Spots,
-    foliageTint: 0xc8c28c,
-    sunlitAlbedo: 0xa2a062,
-    shadowFill: 0x585b36,
-    transTint: 0xded48e,
+    url: '/external_assets/pbr/models/trees/med_maquis_bush.glb',
+    name: 'attica-shrub-02-hero',
+    spots: [...shrub02HeroSpots, ...shrub03HeroSpots, ...streetShrub01Spots],
+    foliageTint: 0xdce4c6,
+    sunlitAlbedo: 0x98aa76,
+    shadowFill: 0x6e805a,
+    transTint: 0xcfd998,
+    barkTint: 0xb6a894,
     roughness: 0.86,
-    alphaTest: 0.36,
-    trans: 0.32,
-    crownLift: 0.24,
-    ambientFill: 0.28,
-    bounceAmt: 0.20,
-    refHeight: 0.65,
-    swayAmp: 0.03,
-    swaySeed: 21.3,
-    castFoliageShadow: false,
-    forceFoliage: true,
-    streetDetailMaxDist: FLORA_UNDERGROWTH_MAX_DIST,
-  });
-  spawnPhotogramSpecies(root, {
-    url: '/external_assets/pbr/models/props/shrub_01.glb',
-    name: 'street-edge-shrub-01',
-    spots: streetShrub01Spots,
-    foliageTint: 0xc4d09e,
-    sunlitAlbedo: 0x869a5a,
-    shadowFill: 0x465930,
-    transTint: 0xdbe28e,
-    roughness: 0.84,
-    alphaTest: 0.36,
-    trans: 0.32,
+    alphaTest: 0.44,
+    trans: 0.38,
     crownLift: 0.26,
-    ambientFill: 0.30,
-    bounceAmt: 0.22,
-    refHeight: 1.15,
+    ambientFill: 0.38,
+    bounceAmt: 0.32,
+    refHeight: 0.95,
     swayAmp: 0.035,
-    swaySeed: 23.7,
+    swaySeed: 9.1,
     castFoliageShadow: false,
-    forceFoliage: true,
     streetDetailMaxDist: FLORA_UNDERGROWTH_MAX_DIST,
   });
+
   spawnPhotogramSpecies(root, {
     url: '/external_assets/pbr/models/trees/fern_02.glb',
     name: 'attica-fern-02-hero',
@@ -4670,27 +4614,7 @@ export function buildAtticaFlora() {
     castFoliageShadow: false,
     streetDetailMaxDist: FLORA_UNDERGROWTH_MAX_DIST,
   });
-  spawnPhotogramSpecies(root, {
-    url: '/external_assets/pbr/models/props/grass_medium_02.glb',
-    name: 'attica-hero-3d-grass-dry-straw',
-    spots: hero3DGrassSpots,
-    foliageTint: 0xd6c896,
-    sunlitAlbedo: 0xd0bc7e,
-    shadowFill: 0x968c5c,
-    transTint: 0xe2ce8e,
-    roughness: 0.88,
-    alphaTest: 0.16,
-    trans: 0.26,
-    crownLift: 0.20,
-    ambientFill: 0.32,
-    bounceAmt: 0.20,
-    refHeight: 0.65,
-    swayAmp: 0.03,
-    swaySeed: 14.2,
-    castFoliageShadow: false,
-    forceFoliage: true,
-    streetDetailMaxDist: FLORA_UNDERGROWTH_MAX_DIST,
-  });
+  plantOats(root, 'attica-hero-3d-grass-dry-straw', hero3DGrassSpots, true, 14.2);
 
   // Filter any leftover 2D crossed-card spots strictly outside close hero flora zones so ZERO 2D sticks appear in T01–T05/T11!
   const farMaquisSpots = cardMaquisSpots.filter((s) => !isCloseHeroFlora(s.x, s.z));
@@ -5260,6 +5184,7 @@ export function buildAtticaFlora() {
         side: THREE.DoubleSide,
       });
       m.name = name;
+      m.userData.groundFlora = true;
       // Gentle earth-blended root AO (0.72 -> 1.0) so low tufts merge softly into sunlit soil w/ ZERO dark spiky silhouettes!
       const hT = clamp(positionGeometry.y.mul(4.0), 0.0, 1.0);
       m.aoNode = mix(float(0.72), float(1.0), hT);
@@ -5270,8 +5195,8 @@ export function buildAtticaFlora() {
     const grassSpotsR33 = [];
     const weedSpotsR33 = [];
     const flowerSpotsR33 = [];
-    const pushTuft = (arr, x, z, sx, sy, yOff = -0.015, tint = [1, 1, 1]) => {
-      const y = heightAt(x, z) + yOff;
+    const pushTuft = (arr, x, z, sx, sy, yOff = -0.015, tint = [1, 1, 1], surface=plantHeight) => {
+      const y = surface(x, z) + yOff;
       const v = gRng.range(0.90, 1.08);
       arr.push({
         x, y, z,
@@ -5339,7 +5264,7 @@ export function buildAtticaFlora() {
       if (distToPolylineWithTangent(tx, tz, tripodsRoadPts).dist < 3.18) continue;
       const arr = gRng.chance(0.55) ? weedSpotsR33 : grassSpotsR33;
       // 3.5-7.5cm ultra-low crack-weed (h=0.25*0.18..0.28 = 4.5-7cm, w=0.34*0.36..0.52 = 12-18cm)
-      pushTuft(arr, tx, tz, gRng.range(0.36, 0.54), gRng.range(0.16, 0.30), 0.01, [1.02, 0.98, 0.84]);
+      pushTuft(arr, tx, tz, gRng.range(0.36, 0.54), gRng.range(0.16, 0.30), -0.009, [1.02, 0.98, 0.84]);
     }
     // 2. Lysikrates Choregic Monument crepidoma foot seam (10 irregular 3-7cm crack-weeds strictly hugging stone base!)
     const lysiAngles = [0.25, 0.42, 1.15, 1.88, 2.04, 2.65, 3.45, 4.10, 4.95, 5.60];
@@ -5348,7 +5273,7 @@ export function buildAtticaFlora() {
       const tx = 220.0 + Math.cos(a) * r;
       const tz = 53.5 + Math.sin(a) * r;
       const arr = gRng.chance(0.55) ? weedSpotsR33 : grassSpotsR33;
-      pushTuft(arr, tx, tz, gRng.range(0.32, 0.50), gRng.range(0.15, 0.28), 0.11, [0.98, 0.96, 0.84]);
+      pushTuft(arr, tx, tz, gRng.range(0.32, 0.50), gRng.range(0.15, 0.28), -0.009, [0.98, 0.96, 0.84]);
     }
     // 3. Right foreground wall/bench/Herm masonry foot (14 tiny 3-7cm crack-weeds strictly flush w/ wall base, clear of 02 door!)
     const rightCrackSpots = [
@@ -5362,7 +5287,7 @@ export function buildAtticaFlora() {
         const tz = bz + gRng.range(-0.22, 0.22);
         if (tz > 41.4 && tz < 45.0) continue; // Keep 02 Nikias doorway threshold pristine!
         const arr = j === 0 ? weedSpotsR33 : grassSpotsR33;
-        pushTuft(arr, tx, tz, gRng.range(0.30, 0.48), gRng.range(0.15, 0.28), 0.12, [0.98, 0.95, 0.84]);
+        pushTuft(arr, tx, tz, gRng.range(0.30, 0.48), gRng.range(0.15, 0.28), -0.009, [0.98, 0.95, 0.84]);
       }
     }
 
@@ -5381,7 +5306,7 @@ export function buildAtticaFlora() {
         const tx = bx + Math.cos(a) * r;
         const tz = bz + Math.sin(a) * r;
         const arr = j === 0 ? weedSpotsR33 : grassSpotsR33;
-        pushTuft(arr, tx, tz, gRng.range(0.34, 0.54), gRng.range(0.18, 0.34), -0.015, [1.04, 0.98, 0.82]);
+        pushTuft(arr, tx, tz, gRng.range(0.34, 0.54), gRng.range(0.18, 0.34), -0.015, [1.04, 0.98, 0.82], heightAt);
       }
     }
 
@@ -5405,7 +5330,7 @@ export function buildAtticaFlora() {
         const tz = bz + Math.sin(a) * r;
         if (tx > -361.5 && tx < -351.0 && tz > -480.5 && tz < -472.5) continue;
         const arr = j === 0 ? weedSpotsR33 : grassSpotsR33;
-        pushTuft(arr, tx, tz, gRng.range(0.38, 0.64), gRng.range(0.22, 0.44), 0.11, [1.00, 0.96, 0.84]);
+        pushTuft(arr, tx, tz, gRng.range(0.38, 0.64), gRng.range(0.22, 0.44), -0.009, [1.00, 0.96, 0.84]);
       }
     }
 
@@ -5444,8 +5369,7 @@ export function buildAtticaFlora() {
     // =========================================================================
     // ROUND 41 [01/11/12 CLUSTERED DRY STRAW-GOLD CLUMPS & GPU LEAN-OUT]:
     //   - Purged bright-green clip-art `weed_plant_02.glb` completely!
-    //   - Uses ONLY `grass_medium_02.glb` desaturated into sun-baked Attic dry
-    //     straw-gold (~0xb8a46a) via `dry-straw` shader path, castShadow = false.
+    //   - Sun-baked oat ribbons share the same dry-pigment gradient throughout the city.
     //   - CLUSTERS ONLY (tight 3-7 clump pockets hugged strictly to kerbs, wall
     //     bases, rock pockets & Lysikrates monument plinth — ZERO uniform scatter
     //     across bare dirt or cobbles!).
@@ -5455,7 +5379,7 @@ export function buildAtticaFlora() {
     const r41Rng = new RNG(4064101);
     const makeStrawSpot = (x, z, sx, sy, yOff = -0.02) => ({
       x,
-      y: heightAt(x, z) + yOff,
+      y: plantHeight(x, z) + yOff,
       z,
       yaw: r41Rng.range(0, TAU),
       tiltX: r41Rng.range(-0.07, 0.07),
@@ -5493,14 +5417,14 @@ export function buildAtticaFlora() {
     addTightStrawCluster(r41TripodsStraw, 212.6, 53.0, 7, 0.62, 0.42, 0.36, 0.64, -0.02, true);
     addTightStrawCluster(r41TripodsStraw, 214.3, 51.8, 5, 0.48, 0.38, 0.32, 0.54, -0.02, true);
     // Lysikrates monument plinth foot seams (tucked directly into the stepped stone base!)
-    addTightStrawCluster(r41TripodsStraw, 218.2, 54.4, 5, 0.32, 0.45, 0.24, 0.40, 0.06, false);
-    addTightStrawCluster(r41TripodsStraw, 218.7, 52.3, 4, 0.28, 0.36, 0.22, 0.36, 0.06, false);
-    addTightStrawCluster(r41TripodsStraw, 220.4, 55.6, 4, 0.40, 0.22, 0.22, 0.36, 0.06, false);
+    addTightStrawCluster(r41TripodsStraw, 218.2, 54.4, 5, 0.32, 0.45, 0.24, 0.40, -0.01, false);
+    addTightStrawCluster(r41TripodsStraw, 218.7, 52.3, 4, 0.28, 0.36, 0.22, 0.36, -0.01, false);
+    addTightStrawCluster(r41TripodsStraw, 220.4, 55.6, 4, 0.40, 0.22, 0.22, 0.36, -0.01, false);
     // Right Choragos House wall base, stone bench foot, Herm plinth & Nikias flank kerb seam
-    addTightStrawCluster(r41TripodsStraw, 223.62, 62.1, 4, 0.16, 0.38, 0.22, 0.36, 0.06, false);
-    addTightStrawCluster(r41TripodsStraw, 223.68, 57.6, 4, 0.18, 0.36, 0.22, 0.36, 0.06, false);
-    addTightStrawCluster(r41TripodsStraw, 225.85, 53.2, 4, 0.20, 0.42, 0.22, 0.36, 0.06, false);
-    addTightStrawCluster(r41TripodsStraw, 226.75, 48.8, 3, 0.18, 0.34, 0.20, 0.34, 0.06, false);
+    addTightStrawCluster(r41TripodsStraw, 223.62, 62.1, 4, 0.16, 0.38, 0.22, 0.36, -0.01, false);
+    addTightStrawCluster(r41TripodsStraw, 223.68, 57.6, 4, 0.18, 0.36, 0.22, 0.36, -0.01, false);
+    addTightStrawCluster(r41TripodsStraw, 225.85, 53.2, 4, 0.20, 0.42, 0.22, 0.36, -0.01, false);
+    addTightStrawCluster(r41TripodsStraw, 226.75, 48.8, 3, 0.18, 0.34, 0.20, 0.34, -0.01, false);
 
     // 2. [11] Classical Agora: compact dry straw-gold clusters strictly at tree bases, Krene corners & Stoa step seams
     const r41AgoraStraw = [];
@@ -5511,7 +5435,7 @@ export function buildAtticaFlora() {
       [-380.0, -465.5, 3, 0.55], [-380.0, -498.0, 3, 0.55],
     ];
     for (const [ax, az, cnt, rad] of a11ClusterAnchors) {
-      addTightStrawCluster(r41AgoraStraw, ax, az, cnt, rad, rad, 0.28, 0.48, 0.06, false);
+      addTightStrawCluster(r41AgoraStraw, ax, az, cnt, rad, rad, 0.28, 0.48, -0.01, false);
     }
 
     // 3. [12] Kerameikos Wall Foot & Demosion Sema Tomb Plots: dry straw-gold scrub clusters hugging wall base & tombs!
@@ -5579,29 +5503,7 @@ export function buildAtticaFlora() {
       ...r41KeramStraw,
       ...r47GroundCarpets,
     ];
-    if (allR47DryStraw.length > 0) {
-      spawnPhotogramSpecies(root, {
-        url: '/external_assets/pbr/models/props/grass_medium_02.glb',
-        name: 'r47-citywide-dry-straw',
-        spots: allR47DryStraw,
-        foliageTint: 0xd0be88,
-        sunlitAlbedo: 0xd2be7e,
-        shadowFill: 0x9c8b58,
-        transTint: 0xdec888,
-        roughness: 0.90,
-        alphaTest: 0.28,
-        trans: 0.20,
-        crownLift: 0.14,
-        ambientFill: 0.20,
-        bounceAmt: 0.14,
-        refHeight: 0.58,
-        swayAmp: 0.020,
-        swaySeed: 27.9,
-        castFoliageShadow: false,
-        forceFoliage: true,
-        streetDetailMaxDist: FLORA_UNDERGROWTH_MAX_DIST,
-      });
-    }
+    plantOats(root, 'r47-citywide-dry-straw', allR47DryStraw, true, 27.9);
   }
 
   const totalTrees = olivesA.length + olivesB.length + olivesANoShadow.length + olivesBNoShadow.length
@@ -5631,7 +5533,8 @@ export function buildAtticaFlora() {
     [planesANoShadow,5.1,1],[planesBNoShadow,4.7,1],
     [stonePinesNoShadow,5.95,.92],[cypressesNoShadow,1.76,.96],
     [shrub02HeroSpots,1.15,.63],[shrub03HeroSpots,1.05,.56],[lavender03HeroSpots,.85,.47],
-    [cardMaquisSpots,1.2,.49],[cardLavenderSpots,.84,.39],
+    [streetShrub01Spots,1.05,.56],
+    [farMaquisSpots,1.2,.49],[farLavenderSpots,.84,.39],
   ]);
 
   // Export solid tree trunk cylinders for citywide capsule collision (olives, cypresses, planes, pines)

@@ -55,6 +55,8 @@ export function classifyFinish(source,mesh={},context='') {
     return 'basic';
   }
   if(/-bark-|photogram-bark/.test(name))return 'bark';
+  if(source.userData?.olive)return 'olive';
+  if(source.userData?.groundFlora)return 'leaf';
   if(/-fol-|foliage|vine-tsl|grape-leaf|hedera|grass|riparian-reeds/.test(name)||has(mesh,'aCanopy',3))return 'leaf';
   if(source.map)return 'mapped';
   if(name.includes('pallas')&&has(mesh,'finish',2))return 'ivory';
@@ -120,6 +122,11 @@ function nodeTexture(root,name) {
 
 function feature(source,mesh,kind) {
   if(kind==='ivory')return 'finish';
+  if(source.name==='Acropolis • worn court paving')return 'court';
+  if(source.name==='Chambers · rubbed stone'&&has(mesh,'aux',4))return 'chamber';
+  if(kind==='marble'&&mesh.isInstancedMesh&&has(mesh,'aux',4)&&
+    /^Parthenon:(columns|porchColumns)$/.test(mesh.name))return 'shaft';
+  if(kind==='leaf'&&source.userData?.groundFlora)return 'groundFlora';
   if(kind==='leaf'&&has(mesh,'aCanopy',3))return 'aCanopy';
   if((kind==='plain'||kind==='mapped')&&has(mesh,'transfer',4))return 'transfer';
   if(!profiles[kind])return '';
@@ -161,6 +168,9 @@ function makeMaterial(source,kind,painted,instanced) {
     // Parthenon color attributes hold a transfer factor, not the marble color.
     if(profile&&(!instanced||/^(stone:|sculpt-|metal:|poly:)/.test(name)||kind==='rubble'))
       out.color.setHex(baseHex(name,kind,profile[5]));
+    // The court builder supplies relative quarry variation in instanceColor.
+    // Start with the same warm linear reflectance as the dressed stone in courtStone.
+    if(name==='acropolis • worn court paving')out.color.setRGB(.395,.34,.264);
   }
   return out;
 }
@@ -176,7 +186,7 @@ export function createGLFinishes({
     if(!source||!mesh?.isMesh||source.isShaderMaterial||source.userData?.glFinish)return source;
     const kind=classifyFinish(source,mesh,context);
     const painted=Boolean(mesh.geometry.attributes.color && (source.vertexColors ||
-      kind==='polished'||mesh.name==='Market:goat'||mesh.name==='Pandroseion:sacred-olive'));
+      kind==='polished'||mesh.name==='Market:goat'||kind==='olive'));
     const instanced=!!mesh.instanceColor;
     const data=feature(source,mesh,kind);
     const wall=source.name==='athens-lime-plaster-pbr'&&has(mesh,'uv1',2);
@@ -187,7 +197,11 @@ export function createGLFinishes({
     const target=makeMaterial(source,kind,painted,instanced);
     const profile=profiles[kind];
     const plate=profile&&textures[profile[0]];
-    const base=plate&&profile[7]&&pbr?pbr(profile[7]):null;
+    const base=kind==='olive'?pbr?.('bark_brown_02'):plate&&profile[7]&&pbr?pbr(profile[7]):null;
+    if(kind==='olive'&&base?.normalMap){
+      target.normalMap=base.normalMap;
+      target.normalScale.setScalar(.57);
+    }
     const atlas=wall?nodeTexture(source.aoNode,'house-wall-visibility'):
       source.name==='Acropolis • worn court paving'?nodeTexture(source.aoNode,'Acropolis · monument contact'):
       data==='slip'?nodeTexture(source.colorNode):null;

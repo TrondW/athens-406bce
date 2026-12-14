@@ -9,6 +9,8 @@ import { fantasy } from '../data/period.js';
 import { offerings, votiveWares } from './offerings.js';
 import { market } from './market.js';
 import { fillet } from './fillet.js';
+import { tripodSites } from '../city/athens_roads.js';
+import { prizeIvy } from './prize-ivy.js';
 
 const tau = Math.PI * 2;
 const { sin: sn, cos: cs } = Math;
@@ -112,7 +114,8 @@ function batch(seed) {
     }
   }
 
-  function mesh(name) {
+  function mesh(name, detail=null) {
+    if(detail)geos.push(detail);
     if(pos.length) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
@@ -149,7 +152,7 @@ export function sanctuaryGarden(x,z) {
   return garden.mesh('Pandroseion:offerings');
 }
 
-export function buildFestival(floor, world, reeds=null) {
+export function buildFestival(floor, world, reeds=null, tripodsGround=null) {
   const group = new THREE.Group();
   group.name = 'Choral rehearsal';
   const street = batch(97);
@@ -164,14 +167,18 @@ export function buildFestival(floor, world, reeds=null) {
   street.garland(west,east,1.02);
   street.garland(east,post(street,224.45,49.36,5.19),.79);
   if(!fantasy) {
-    group.add(votiveWares(floor));
-    group.add(votiveCuttings(floor,offerings));
+    // The pots and stems use the same support. Their existing 21 mm inset
+    // includes walking clearance, which the physical surface does not have.
+    const seat=tripodsGround ? (x,z)=>tripodsGround(x,z)+.012 : floor;
+    group.add(votiveWares(seat));
+    group.add(votiveCuttings(seat,offerings));
     for(const [x,z] of [[218.61,54.82],[219.81,55.42]]) {
       const y=floor(x,z);
       world.addCylinder({cx:x,cz:z,radius:.46,minY:y-.1,maxY:y+.68,tag:'rehearsal:pottery',blocksCamera:false});
     }
   }
-  group.add(street.mesh('Tripods:offerings'));
+  const prize=tripodSites().find(site=>site.prize);
+  group.add(street.mesh('Tripods:offerings',prize && prizeIvy(prize)));
   const stage=batch(414);
   const a=post(stage,88.8,98.7,4.2), b=post(stage,97.45,97.65,4.24);
   stage.garland(a,b,.8,[0xe7c173,0xece5d9]);

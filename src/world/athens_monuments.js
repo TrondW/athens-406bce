@@ -2137,7 +2137,7 @@ function makeStoaPinaxMaterial(themeIdx = 0) {
 }
 
 export function addDoricPolychromyBands(group, W, L, colH, frontN = 8, sideN = 17, pitchDeg = 13.5,
-    { emblems=true, materials, figures }={}) {
+    { emblems=true, materials, figures, roofOrnaments=false }={}) {
   const poly = materials ?? getWeatheredPolychromy();
   // Round 46 [Shots 13, 16, 17]: Razor-crisp weathered Egyptian-blue triglyphs & rich madder-red metope backing!
   const blue = poly.stoaBlue;
@@ -2317,7 +2317,9 @@ export function addDoricPolychromyBands(group, W, L, colH, frontN = 8, sideN = 1
           zSima,
           0, 0, -side * pitchRad,
         ));
-        // Weathered gilded corner palmette akroteria framing both gable eaves (pairs w/ central apex akroterion!)
+        // The Parthenon already carries its four Nikai in the roof mesh,
+        // including in the Blender export. Never cap these with a second set.
+        if (!roofOrnaments) continue;
         const acPair = makeAcroterionGeos(
           side * (halfSpan - 0.12),
           yPedBase + hR + simaH * 0.55,
@@ -2389,26 +2391,30 @@ export function addDoricPolychromyBands(group, W, L, colH, frontN = 8, sideN = 1
     } else group.add(imMetBg, imMet);
   }
 
-  // Carved Marble Lion-Head Rainwater Spouts (`simas`) along both long flank cornices (±X)!
-  const simaScale = Math.max(0.75, Math.min(1.45, D * 0.72));
-  const simaGeo = makeLionSimaSpoutGeo(simaScale);
-  const ySima = colH + hA + hF + hG + 0.14 * D;
-  const imSima = new THREE.InstancedMesh(simaGeo, parianRelief, trigZ.length * 2);
-  imSima.castShadow = false; imSima.userData.castShadow = false;
-  imSima.receiveShadow = true;
-  let si = 0;
-  for (const sz of trigZ) {
-    for (const sgn of [-1, 1]) {
-      dum.position.set(sgn * (faceX + ov * 0.92), ySima, sz);
-      dum.rotation.set(0, sgn > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, 0);
-      dum.scale.set(1, 1, 1);
-      dum.updateMatrix();
-      imSima.setMatrixAt(si++, dum.matrix);
+  // The Parthenon has four solid lions carved into its corner returns.
+  // Keep the generic flank spouts only on roofs that use this overlay.
+  if (roofOrnaments) {
+    const simaScale = Math.max(0.75, Math.min(1.45, D * 0.72));
+    const simaGeo = makeLionSimaSpoutGeo(simaScale);
+    const ySima = colH + hA + hF + hG + 0.14 * D;
+    const imSima = new THREE.InstancedMesh(simaGeo, parianRelief, trigZ.length * 2);
+    imSima.name = 'doric:flank-spouts';
+    imSima.castShadow = false; imSima.userData.castShadow = false;
+    imSima.receiveShadow = true;
+    let si = 0;
+    for (const sz of trigZ) {
+      for (const sgn of [-1, 1]) {
+        dum.position.set(sgn * (faceX + ov * 0.92), ySima, sz);
+        dum.rotation.set(0, sgn > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, 0);
+        dum.scale.set(1, 1, 1);
+        dum.updateMatrix();
+        imSima.setMatrixAt(si++, dum.matrix);
+      }
     }
+    imSima.instanceMatrix.needsUpdate = true;
+    imSima.computeBoundingSphere();
+    group.add(imSima);
   }
-  imSima.instanceMatrix.needsUpdate = true;
-  imSima.computeBoundingSphere();
-  group.add(imSima);
 
   if (!emblems) return;
   // Embossed gilded bronze votive shields along East (+Z) & West (-Z) architraves (matching Pausanias!)
@@ -7877,7 +7883,7 @@ function lightChambers(grp) {
 }
 
 /** Master builder placing all Vertical Slice 1 Summer 406 BCE monuments at exact ENU coordinates. */
-export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, cast=null) {
+export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, cast=null, soil=heightAt) {
   resetMonumentGroundAudit();
   const root = new THREE.Group();
   root.name = 'athens-406bce-monuments';
@@ -8216,7 +8222,7 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
       name: 'hephaisteion-east-stairs',
     });
     recordMonumentAudited();
-    addDoricPolychromyBands(grp, s.W, s.L, s.colH, 6, 13);
+    addDoricPolychromyBands(grp, s.W, s.L, s.colH, 6, 13, 13.5, { roofOrnaments: true });
     addCofferedPorticoCeiling(grp, s.W - 2.0, s.L - 2.0, s.colH + 0.12, marbleMaterial({ variant: 'pentelic' }), marbleMaterial({ variant: 'pentelic' }), { step: 2.4, polychrome: true });
     addTempleCellaSanctuaryInterior(grp, s.W, s.L, s.colH, { cultType: 'hephaestus', name: 'Hephaisteion:cella-interior' });
 
@@ -8450,7 +8456,7 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
 
   // ---- 6. CARVED MONUMENT PLANTER BOXES & MEDITERRANEAN ATTICA FLORA ----
   root.add(buildCarvedMonumentPlanterBoxes());
-  root.add(buildAtticaFlora());
+  root.add(buildAtticaFlora(soil));
 
 /**
  * Round 54/55: Macro-Zone Static Monument Mesh Consolidation (`2,132 -> ~300` plain meshes!).

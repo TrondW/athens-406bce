@@ -33,3 +33,15 @@ Ground and paving use world-space lightmaps. Walls and other surfaces use first-
 ## Review
 
 Run the [three-location route](http://localhost:8080/tools/city-review.html?scene=parthenon&also=tripods&also=ilissos&round=webgl&retryHidden=1) in a visible tab. Give each run a unique round name. Save the captures and timings, then use `node tools/import-city-review.mjs ~/Downloads/athens-survey-webgl.json` to archive them locally. Review the stair climb and chamber entry in motion. A clean console and attractive stills alone do not qualify a location. See the [city review plan](CITY_PLAN.md) for the remaining tests.
+
+### Recovering a long survey
+
+The [architecture survey](http://localhost:8080/tools/city-review.html?scene=parthenon&through=roads&round=city-01&retryHidden=1&resume=1&checkpoints=1) follows the city route with people off. Give a changed build a new round name. With `resume=1` the browser writes one complete location to IndexedDB at a time. Reload the same URL in the same browser to continue. A recovered view keeps its date, timings and any performance failures. The survey repeats incomplete stops and those with page errors, missing assets or interrupted visibility. Changing the route, camera definitions, clock, review flags or renderer also prevents reuse.
+
+Use `checkpoints=1` for downloadable groups of eight and save the combined result when the walk ends. Browser storage is local to the origin and can be evicted. The archive on disk is the durable record. If storage is unavailable the survey shows a warning and continues with downloads.
+
+### Visibility and inspection
+
+The WebGL pass selects static instances before Three uploads their transforms. Reflections use their own camera. Sun updates retain offscreen shadow casters. A lower bound on the rendered terrain rejects fully hidden objects, and the walkable rooms also reject distant objects masked by their walls. The room test keeps the door, every window and the entire roof opening clear. Use `horizon=0` to compare with those two occlusion tests disabled. Add `profile=1` to a survey for a conservative estimate of submitted eye geometry and CPU submission times.
+
+The painted jar and conversation cameras share focus distance and focal length with WebGPU. The WebGL lens samples the resolved linear image and rejects taps whose blur discs cannot reach the sample centre. Closing the interaction clears the lens. Survey photographs reuse the last resolved exposure and temporal history.

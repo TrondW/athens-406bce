@@ -6851,7 +6851,8 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     excludeMaterials: new Set([mats.lampFlame, mats.emberGlow]),
   });
 
-  return { group: g, floorY, stairRun: stairPlan.stairRun, stairPlan, leftDoor, rightDoor };
+  return { group: g, floorY, stairRun: stairPlan.stairRun, stairPlan, leftDoor, rightDoor,
+    openings:{...sideWinLayout,inset:wt*.5} };
 }
 
 // ============================================================================

@@ -1704,6 +1704,12 @@ function buildAcropolisCliffCrags() {
   return group;
 }
 
+// The offline light bake samples the same triangles without constructing
+// textures, sea or the outer terrain skirt.
+export function buildAtticaCoreGeometry() {
+  return buildTerrainGridGeometry({ halfExtent: 1200, segments: 512, cutoutHalf: 0 });
+}
+
 export function buildAtticaTerrainGroup() {
   const group = new THREE.Group();
   group.name = 'attica-terrain-and-sea';
@@ -1712,7 +1718,7 @@ export function buildAtticaTerrainGroup() {
 
   // High-res core 2.4 x 2.4 km (Acropolis, Agora, Slopes, Pnyx, Areopagus, Olympieion)
   // Render after buildings/roads (`renderOrder = 4`) so GPU early-Z/HSR rejects ~90% of occluded terrain pixels in streets!
-  const coreGeo = buildTerrainGridGeometry({ halfExtent: 1200, segments: 512, cutoutHalf: 0 });
+  const coreGeo = buildAtticaCoreGeometry();
   const coreMesh = new THREE.Mesh(coreGeo, terrainMat);
   coreMesh.name = 'terrain-core-2400m';
   coreMesh.castShadow = false;

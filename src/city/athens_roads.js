@@ -17,6 +17,7 @@ import { marbleMaterial, agoraPlazaEarthMaterial } from '../materials/marble.js'
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { getPbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, sampleStochasticPbr, voronoiPatchNoise, perturbWorldNormal } from '../materials/pbr_textures.js';
 import { heightAt } from '../world/athens_heightfield.js';
+import { terrainSurface } from '../world/ground-dressing.js';
 import { ANCIENT_ROADS, ANCIENT_STREAMS, LOWER_PERIPATOS } from './athens_master_plan.js';
 import { createRiverWaterMaterial } from '../core/webgpu_water.js';
 import { WEATHER_UNIFORMS } from '../core/weather_system.js';
@@ -1033,7 +1034,7 @@ function createRoadVergeMaterial() {
 
 /** Build a terrain-draped overlapping shoulder apron straddling the road-to-terrain edge (`side` = -1 or +1). */
 function buildOffsetVergeRibbonGeometry(pts, {
-  innerOffset = 0, vergeWidth = 2.2, side = 1, yOffset = 0.25, stepM = 5.5,
+  innerOffset = 0, vergeWidth = 2.2, side = 1, yOffset = 0.25, stepM = 5.5, tripods = false,
 }) {
   const dense = densifyPolyline(pts, stepM);
   const cols = 3; // [inner cobble overlap, exact road edge seam, outer terrain fade]
@@ -1059,10 +1060,13 @@ function buildOffsetVergeRibbonGeometry(pts, {
     const x1 = x + rx * o1, z1 = z + rz * o1;
     const x2 = x + rx * o2, z2 = z + rz * o2;
     const yC = heightAt(x, z);
-    // Inner edge hugs cobblestone top (+yOffset), mid edge smoothly bridges down, outer edge melts flush into DEM (+0.025m)
+    // The translucent shoulder beside the dedication was high enough to see
+    // several cm of each foot through it. Taper the soil down to grade here,
+    // keeping the inner edge on the cobbles and blending back along the road.
+    const landing = tripods ? 1 - THREE.MathUtils.smoothstep(Math.hypot(x-220,z-53.5), 8, 16) : 0;
     const y0 = Math.max(heightAt(x0, z0), yC - 0.8) + yOffset;
-    const y1 = Math.max(heightAt(x1, z1) + 0.055, y0 - 0.14);
-    const y2 = heightAt(x2, z2) + 0.025;
+    const y1 = Math.max(heightAt(x1, z1) + 0.055 - .042*landing, y0 - 0.14);
+    const y2 = heightAt(x2, z2) + 0.025 - .023*landing;
 
     const base = i * cols;
     const vCoord = dist * 0.1;
@@ -1136,6 +1140,7 @@ function buildRoadVergeStrips(vergeMat) {
           side,
           yOffset: 0.098,
           stepM: isHeroEdge ? 3.2 : 5.0,
+          tripods: id === 'street_of_tripods',
         }));
       }
     }
@@ -1167,6 +1172,39 @@ function buildRoadVergeStrips(vergeMat) {
   return g;
 }
 
+// Work in city coordinates, before the floating origin is applied. Only the
+// road, apron and shoulder triangles near these props are needed. The usual
+// walking clearance would leave small objects hanging several cm above them.
+export function tripodsGround(roads, positions = roads.parent?.getObjectByName('terrain-core-2400m-0')?.geometry.attributes.position) {
+  const earth = terrainSurface(positions, heightAt);
+  const faces = [];
+  const region = new THREE.Box3(new THREE.Vector3(214, -Infinity, -19), new THREE.Vector3(237, Infinity, 60));
+  const box = new THREE.Box3(), tri = new THREE.Triangle();
+  for (const name of ['road-street_of_tripods', 'athens-road-junction-aprons', 'athens-road-moss-verges']) {
+    roads.getObjectByName(name)?.traverse(m => {
+      if (!m.isMesh) return;
+      const {index, attributes: {position}} = m.geometry;
+      const read = (p, i) => p.fromBufferAttribute(position, index ? index.getX(i) : i);
+      for (let i = 0; i < (index ?? position).count; i += 3) {
+        read(tri.a, i); read(tri.b, i + 1); read(tri.c, i + 2);
+        box.makeEmpty().expandByPoint(tri.a).expandByPoint(tri.b).expandByPoint(tri.c);
+        if (region.intersectsBox(box)) faces.push(tri.clone());
+      }
+    });
+  }
+  const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+  const hit = new THREE.Vector3();
+  return (x, z) => {
+    let y = earth(x, z);
+    if (!Number.isFinite(y)) y = heightAt(x, z);
+    ray.origin.set(x, y + 1, z);
+    for (const {a,b,c} of faces) {
+      if (ray.intersectTriangle(a, b, c, false, hit)) y = Math.max(y, hit.y);
+    }
+    return y;
+  };
+}
+
 /**
  * Scatter organic hand-dressed weathered limestone curb stones & loose cobble edge blocks
  * along Street of the Tripods & Peripatos (strictly gapped clear of all 8 hero enterable doorways!).
@@ -1188,6 +1226,9 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
     }
     // Keep the entire hero Street of the Tripods enterable-building zone (z = -28..54) clear of stray jutting curb blocks (G02!)
     if (x > 214 && x < 242 && z > -28 && z < 54) return true;
+    // The diagonal approach crosses the margin of the first choral dedication.
+    // Keep the same clear apron as the pedestrian route around the steps.
+    if (Math.hypot(x - 220, z - 53.5) < (fantasy ? 4.4 : 2.1)) return true;
     return false;
   };
 
@@ -1297,12 +1338,16 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
 
   if (!blocks.length) return g;
 
-  // Slightly chamfered dressed limestone block (rooted deep below grade so zero block ever hovers!)
-  const bParts = [
-    new THREE.BoxGeometry(1.0, 1.0, 1.0).translate(0, -0.18, 0).toNonIndexed(),
-    new THREE.BoxGeometry(0.84, 0.16, 0.90).translate(0, 0.36, 0).toNonIndexed(),
-  ];
-  const blockGeo = mergeGeometries(bParts, false);
+  // Cut a bevel into a single stone. A second box on top reads as a detached
+  // slab when the lower part disappears into the sloping shoulder.
+  const blockGeo = new THREE.BoxGeometry(1, 1, 1, 1, 2, 1).toNonIndexed();
+  const bp = blockGeo.attributes.position;
+  for (let i = 0; i < bp.count; i++) {
+    const h = bp.getY(i);
+    bp.setXYZ(i, bp.getX(i) * (h > 0 ? .84 : 1), h > 0 ? .44 : h < 0 ? -.68 : .32,
+      bp.getZ(i) * (h > 0 ? .92 : 1));
+  }
+  blockGeo.computeVertexNormals();
   const im = new THREE.InstancedMesh(blockGeo, kerbMat, blocks.length);
   im.name = 'tripods-weathered-curb-blocks';
   im.castShadow = false;
@@ -1313,7 +1358,11 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i];
     dummy.position.set(b.x, b.y, b.z);
-    dummy.rotation.set(b.rx, b.ry, b.rz);
+    // Follow the grade along the long axis. A level buried block otherwise
+    // protrudes on its downhill end while disappearing uphill.
+    const dx = Math.sin(b.ry) * b.sz * .5, dz = Math.cos(b.ry) * b.sz * .5;
+    const rise = heightAt(b.x + dx, b.z + dz) - heightAt(b.x - dx, b.z - dz);
+    dummy.rotation.set(b.rx - Math.atan2(rise, b.sz), b.ry, b.rz, 'YXZ');
     dummy.scale.set(b.sx, b.sy, b.sz);
     dummy.updateMatrix();
     im.setMatrixAt(i, dummy.matrix);
@@ -2824,18 +2873,11 @@ export function prizeParts(){
   });
 }
 
-/** Choral dedications. The Lysikrates monument belongs to 335/334 BCE. */
-function buildStreetOfTheTripods(frontLight) {
-  const g = new THREE.Group();
-  g.name = 'street-of-the-tripods';
-  const road = ANCIENT_ROADS.find((r) => r.id === 'street_of_tripods');
-  if (!road) return g;
-
-  const marble = marbleMaterial({ variant: 'pentelic', tint: 0xe2d8c5 });
-  const trimMarble = marbleMaterial({ variant: 'pentelic', tint: 0xcfc2aa });
-  const bronze = bronzeMaterial();
-  const gold = goldMaterial();
-
+// Keep the offering and the masonry on the same site, even on sloping terrain.
+// The foundation uses the DEM rather than the walkable paving on top of it.
+export function tripodSites(terrain = heightAt) {
+  const road = ANCIENT_ROADS.find(r => r.id === 'street_of_tripods');
+  if (!road) return [];
   // Keep pedestals strictly clear of all 8 hero enterable Tripods buildings & their doorways!
   const heroBuildings = [
     [232.0, 42.5, 7.6], [235.5, 22.0, 7.2], [238.5, 0.5, 7.0], [211.5, 26.0, 7.4],
@@ -2873,31 +2915,40 @@ function buildStreetOfTheTripods(frontLight) {
     }
   }
 
+  return spots.map(({x,z,yaw,shrine}) => {
+    const rFoot = shrine ? 1.68 : 1.15;
+    const yC = terrain(x, z);
+    const yMin = Math.min(
+      yC,
+      terrain(x - rFoot, z - rFoot), terrain(x + rFoot, z - rFoot),
+      terrain(x - rFoot, z + rFoot), terrain(x + rFoot, z + rFoot),
+    );
+    // Seat crepidoma snugly at street grade while extending solid foundation deeply below downhill outer corner (ZERO G05 undercut!)
+    const y = Math.min(yC - 0.04, yMin + 0.30);
+    const extraDrop = Math.max(1.15, (y - yMin) + 1.45);
+    return {x, y, z, yaw, shrine, extraDrop, prize: !fantasy && Math.hypot(x-220,z-53.5)<.15};
+  });
+}
+
+/** Choral dedications. The Lysikrates monument belongs to 335/334 BCE. */
+function buildStreetOfTheTripods(frontLight) {
+  const g = new THREE.Group();
+  g.name = 'street-of-the-tripods';
+
+  const marble = marbleMaterial({ variant: 'pentelic', tint: 0xe2d8c5 });
+  const trimMarble = marbleMaterial({ variant: 'pentelic', tint: 0xcfc2aa });
+  const bronze = bronzeMaterial();
+  const gold = goldMaterial();
+
   const marbleParts = [];
   const trimParts = [];
   const goldParts = [];
   const bronzeParts = [];
 
-  for (const sp of spots) {
-    const { x, z, yaw, shrine } = sp;
-    const rFoot = shrine ? 1.68 : 1.15;
-    const yC = heightAt(x, z);
-    const yMin = Math.min(
-      yC,
-      heightAt(x - rFoot, z - rFoot), heightAt(x + rFoot, z - rFoot),
-      heightAt(x - rFoot, z + rFoot), heightAt(x + rFoot, z + rFoot),
-    );
-    const yMax = Math.max(
-      yC,
-      heightAt(x - rFoot, z - rFoot), heightAt(x + rFoot, z - rFoot),
-      heightAt(x - rFoot, z + rFoot), heightAt(x + rFoot, z + rFoot),
-    );
-    // Seat crepidoma snugly at street grade while extending solid foundation deeply below downhill outer corner (ZERO G05 undercut!)
-    const y = Math.min(yC - 0.04, yMin + 0.30);
-    const extraDrop = Math.max(1.15, (y - yMin) + 1.45);
+  for (const {x,y,z,yaw,shrine,extraDrop,prize} of tripodSites()) {
     if (shrine) {
       appendLysikratesChoregicShrine(marbleParts, trimParts, bronzeParts, goldParts, x, y, z, yaw, extraDrop);
-    } else if(!fantasy && Math.hypot(x-220,z-53.5)<.15) {
+    } else if(prize) {
       const materials=[marble,trimMarble,bronze,gold];
       const labels=['stone','moulding','wreath','gilding'];
       for(const [i,geo] of prizeParts().entries()){
@@ -3633,18 +3684,20 @@ function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
   return g;
 }
 
-export function buildAthensRoadsAndWaterworks(frontLight=null) {
+export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOnly=false}={}) {
   const root = new THREE.Group();
   root.name = 'athens-roads-and-waterworks';
 
-  const mats = {
+  const plain = tripodsSurfaceOnly ? new THREE.MeshBasicMaterial() : null;
+  const mats = plain ? { arterial: plain } : {
     ceremonial: createRoadMaterial('ceremonial'),
     arterial: createRoadMaterial('arterial'),
     lane: createRoadMaterial('lane'),
   };
 
-  const peripatosEarthMat = createBeatenEarthPlazaMaterial(true);
+  const peripatosEarthMat = plain || createBeatenEarthPlazaMaterial(true);
   for (const road of ANCIENT_ROADS) {
+    if (tripodsSurfaceOnly && road.id !== 'street_of_tripods') continue;
     const pts = road.id === 'street_of_tripods' ? [[218, 62], ...road.pts.slice(1)] : road.pts;
     const isLongWallHwy = road.id === 'piraeus_highway';
     const isHeroStreet = road.id === 'street_of_tripods' || road.id === 'peripatos';
@@ -3752,6 +3805,12 @@ export function buildAthensRoadsAndWaterworks(frontLight=null) {
     jMesh.userData.walkable = true;
     jMesh.receiveShadow = true;
     root.add(jMesh);
+  }
+
+  // Reuse the same intersections and shoulder triangles for offline placement.
+  if (tripodsSurfaceOnly) {
+    root.add(buildRoadVergeStrips(plain));
+    return root;
   }
 
   // Raised weathered stone curb edges along Panathenaic Way, ceremonial avenues, neighborhood lanes & Agora perimeter

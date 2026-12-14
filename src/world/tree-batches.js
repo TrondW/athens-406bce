@@ -56,38 +56,52 @@ export function treeBatches(source,pad=2) {
 // Non-casting groves need only the trees within the current view. Keep a
 // fixed-capacity buffer and a source copy. Build the visible prefix just
 // before drawing, when all transforms (including rebasing) are current.
-// Never compact a caster. An unseen tree may cast a visible shadow.
+// The GL scene hook includes off-screen casters on shadow updates.
 // Also used for non-casting cliffs, architecture and static house parts.
 // All variable attributes must be instanceMatrix or instanceColor.
-export function filterStaticInstances(mesh,pad=2) {
-  if(mesh.castShadow||!mesh.isInstancedMesh||mesh.userData.filteredTrees)return;
+const selections=new WeakMap();
+
+export function filterStaticInstances(mesh,pad=2,includeShadows=false) {
+  if((mesh.castShadow&&!includeShadows)||!mesh.isInstancedMesh||selections.has(mesh))return;
   if(!mesh.boundingSphere)mesh.computeBoundingSphere();
   const {geometry,instanceMatrix,instanceColor,count}=mesh;
   if(!geometry.boundingSphere)geometry.computeBoundingSphere();
   const matrices=instanceMatrix.array.slice(), colors=instanceColor?.array.slice();
   const ids=Uint32Array.from({length:count},(_,i)=>i);
   const transform=new Matrix4(),frustum=new Frustum(),previous=new Matrix4();
-  let lastSystem,lastDepth;
+  const sunMatrix=new Matrix4(),sunFrustum=new Frustum(),previousSun=new Matrix4();
+  let lastSystem,lastDepth,lastTerrain,hadShadow=false;
   const bounds=Array.from({length:count},(_,i)=>{
     const sphere=geometry.boundingSphere.clone().applyMatrix4(transform.fromArray(matrices,16*i));
     sphere.radius+=pad;
     return sphere;
   });
   mesh.userData.filteredTrees=true;
-  mesh.onBeforeRender=(_renderer,_scene,camera)=>{
-    transform.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
-    if(lastSystem===camera.coordinateSystem&&lastDepth===camera.reversedDepth&&previous.equals(transform))return;
+  const select=(camera,shadow,projection=camera.projectionMatrix,terrain=null)=>{
+    const cast=!!(mesh.castShadow&&shadow);
+    if(cast)sunMatrix.multiplyMatrices(shadow.projectionMatrix,shadow.matrixWorldInverse).multiply(mesh.matrixWorld);
+    transform.multiplyMatrices(projection,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
+    if(lastSystem===camera.coordinateSystem&&lastDepth===camera.reversedDepth&&previous.equals(transform)
+      &&lastTerrain===terrain&&hadShadow===cast&&(!cast||previousSun.equals(sunMatrix)))return;
+    lastTerrain=terrain;
+    hadShadow=cast;
+    if(cast){
+      previousSun.copy(sunMatrix);
+      sunFrustum.setFromProjectionMatrix(sunMatrix,shadow.coordinateSystem,shadow.reversedDepth);
+    }
     previous.copy(transform);
     lastSystem=camera.coordinateSystem;
     lastDepth=camera.reversedDepth;
     frustum.setFromProjectionMatrix(transform,camera.coordinateSystem,camera.reversedDepth);
     let visible=0, dirty=false;
     for(let i=0;i<count;i++){
-      if(!frustum.intersectsSphere(bounds[i]))continue;
+      if(!(cast&&sunFrustum.intersectsSphere(bounds[i]))){
+        if(!frustum.intersectsSphere(bounds[i])||terrain?.occluded(bounds[i],mesh.matrixWorld))continue;
+      }
       if(ids[visible]!==i){
         ids[visible]=i;
-        instanceMatrix.array.set(matrices.subarray(16*i,16*i+16),16*visible);
-        if(colors)instanceColor.array.set(colors.subarray(3*i,3*i+3),3*visible);
+        for(let k=0;k<16;k++)instanceMatrix.array[16*visible+k]=matrices[16*i+k];
+        if(colors)for(let k=0;k<3;k++)instanceColor.array[3*visible+k]=colors[3*i+k];
         dirty=true;
       }
       visible++;
@@ -98,4 +112,14 @@ export function filterStaticInstances(mesh,pad=2) {
       if(colors)instanceColor.needsUpdate=true;
     }
   };
+  selections.set(mesh,select);
+  mesh.onBeforeRender=(renderer,_scene,camera)=>{
+    // WebGL uploads matrices while projecting the scene, before the mesh
+    // callback. Calling select here would change count a frame too early.
+    if(!renderer?.isWebGLRenderer)select(camera,null);
+  };
+}
+
+export function selectForGL(mesh,camera,shadow,projection,terrain){
+  selections.get(mesh)?.(camera,shadow,projection,terrain);
 }

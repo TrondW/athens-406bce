@@ -1,0 +1,144 @@
+import {before, test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import * as T from 'three/webgpu';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {loadAthensTerrain, heightAt} from '../src/world/athens_heightfield.js';
+import {buildAtticaCoreGeometry, buildAtticaTerrainGroup} from '../src/world/athens_terrain_mesh.js';
+import {buildAthensRoadsAndWaterworks, tripodsGround} from '../src/city/athens_roads.js';
+import {buildAthensLivingProps} from '../src/city/athens_living_props.js';
+import {buildFestival} from '../src/living/festival.js';
+import {offerings} from '../src/living/offerings.js';
+
+const city = new T.Group();
+const supports = [];
+before(async () => {
+  const {document, Image, fetch} = globalThis;
+  const {load} = GLTFLoader.prototype;
+  try {
+    globalThis.fetch = async url => new Response(readFileSync(new URL('..'+url, import.meta.url)));
+    await loadAthensTerrain();
+    // The geometry here is procedural. Skip texture drawing and unrelated GLBs.
+    const ctx = new Proxy({}, {get: () => () => ctx});
+    globalThis.document = {createElement: () => ({getContext: () => ctx})};
+    globalThis.Image = class {};
+    GLTFLoader.prototype.load = (url, ready) => ready({scene: new T.Group()});
+    const roads = buildAthensRoadsAndWaterworks();
+    const terrain = buildAtticaTerrainGroup();
+    city.add(terrain, roads);
+    city.add(buildAthensLivingProps(roads));
+    city.updateMatrixWorld(true);
+    supports.push(...terrain.children.filter(o => o.name.startsWith('terrain-core-')));
+    for (const name of ['athens-road-moss-verges','road-street_of_tripods','athens-road-junction-aprons']) {
+      supports.push(roads.getObjectByName(name));
+    }
+  } finally {
+    globalThis.fetch = fetch;
+    GLTFLoader.prototype.load = load;
+    if (document === undefined) delete globalThis.document; else globalThis.document = document;
+    if (Image === undefined) delete globalThis.Image; else globalThis.Image = Image;
+  }
+});
+
+// Recover the welded components of a merged mesh, independent of triangle order.
+function components(name) {
+  const p = city.getObjectByName(name).geometry.attributes.position;
+  const parts = new Map();
+  for (let i = 0; i < p.count; i += 3) {
+    const points = [i,i+1,i+2].map(j => new T.Vector3().fromBufferAttribute(p,j));
+    const linked = new Set(points.map(v => parts.get(v.toArray().join())).filter(Boolean));
+    const group = linked.values().next().value ?? new Map();
+    for (const link of linked) if (link !== group) {
+      for (const [key,v] of link) {group.set(key,v); parts.set(key,group)}
+    }
+    for (const v of points) {
+      const key = v.toArray().join();
+      parts.set(key,group);
+      group.set(key,v);
+    }
+  }
+  return Array.from(new Set(parts.values()), group => Array.from(group.values()));
+}
+
+const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0,-1,0), 0, 3);
+function gap({x,y,z}) {
+  ray.ray.origin.set(x,y+1,z);
+  return y - ray.intersectObjects(supports)[0].point.y;
+}
+
+test('one solid bevelled curb leaves a clear landing in front of the victory tripod', () => {
+  const name = 'tripods-weathered-curb-blocks';
+  assert.equal(components(name).length, 1);
+  const curb = city.getObjectByName(name);
+  const m = new T.Matrix4();
+  for (let i = 0; i < curb.count; i++) {
+    curb.getMatrixAt(i,m);
+    const {x,z} = new T.Vector3().setFromMatrixPosition(m);
+    assert.ok(Math.hypot(x-220,z-53.5) >= 2.1);
+  }
+});
+
+test('the headless bake and live street seat all six painted offerings on the same triangles', () => {
+  const roads = buildAthensRoadsAndWaterworks(null, {tripodsSurfaceOnly:true});
+  const positions = buildAtticaCoreGeometry().attributes.position;
+  const baked = tripodsGround(roads, positions);
+  const live = city.getObjectByName('athens-406bce-living-props').userData.tripodsGround;
+  for (const [x,z] of offerings) {
+    assert.equal(baked(x,z),live(x,z));
+    assert.ok(Math.abs(gap({x,z,y:live(x,z)})) < .0001);
+    // Keep the transparent verge tight to the soil even where it fades out.
+    assert.ok(Math.abs(live(x,z)-heightAt(x,z)) < .012);
+  }
+  const pots = (support, walk) => buildFestival(walk, {addCylinder(){}}, null, support)
+    .group.getObjectByName('Tripods:painted-offerings').geometry.attributes.position.array;
+  assert.deepEqual(pots(baked,heightAt), pots(live,(x,z) => heightAt(x,z)+.07));
+});
+
+test('all 27 bronze feet contact the local grade around their flared rims', () => {
+  const feet = components('tripods-bronze-braziers')
+    .map(points => points.filter(v => v.y < heightAt(v.x,v.z) + .115))
+    .filter(points => points.length);
+  assert.equal(feet.length, 27);
+  for (const foot of feet) {
+    const gaps = foot.map(gap);
+    assert.ok(Math.min(...gaps) >= -.004);
+    assert.ok(gaps.filter(d => d <= .001).length >= 10);
+  }
+});
+
+test('fallen amphora and 14 curved sherds sit on the visible road, verge or apron', () => {
+  const clay = components('tripods:broken-amphora-and-sherds');
+  assert.equal(clay.length, 15);
+  let sherds = 0;
+  for (const piece of clay) {
+    const gaps = piece.map(gap);
+    assert.ok(Math.abs(Math.min(...gaps)) < .003);
+    if (Math.max(...gaps) < .03) {
+      sherds++;
+      assert.ok(gaps.filter(d => d <= .001).length >= 3);
+    }
+  }
+  assert.equal(sherds, 14);
+});
+
+test('each pointed transport jar has a pair of handles and a stand seated on the paving', () => {
+  const pieces = ['r38:street-agora-amphorae','r38:street-agora-amphorae-pale']
+    .flatMap(components).filter(part => part[0].x > 200)
+    .map(part => ({part, box:new T.Box3().setFromPoints(part)}));
+  const jars = pieces.filter(({box}) => box.max.y-box.min.y > .6);
+  assert.equal(jars.length, 5);
+  for (const {box} of jars) {
+    const {x,z} = box.getCenter(new T.Vector3());
+    const fittings = pieces.filter(({box:b}) => b !== box && b.intersectsBox(box));
+    const stands = fittings.filter(({box:b}) => b.min.y < box.min.y);
+    assert.equal(fittings.length, 3);
+    assert.equal(stands.length, 1);
+    const [{part,box:stand}] = stands;
+    const y = box.min.y - gap({x,y:box.min.y,z});
+    assert.ok(box.min.y > y && box.min.y < y+.03);
+    assert.ok(stand.max.y > y+.13 && stand.max.y < y+.18);
+    const foot = part.filter(p => p.y < y+.01 && Math.hypot(p.x-x,p.z-z) > .075);
+    assert.ok(foot.length >= 4);
+    for (const p of foot) assert.ok(gap(p) > -.005);
+  }
+});

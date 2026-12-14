@@ -5,7 +5,7 @@
 // front (+Z) a=(-x,+z)→b=(+x,+z), right side (+X) +z→-z, back (-Z) +x→-x, left side -z→+z).
 import * as THREE from 'three';
 import { box, quadOut, surface, lathe, sweep, extrudeOutline, ellipsoid, lerp, clamp, smooth, hash3, vnoise3 } from './geom.js';
-import { plaque, antefix, palmetteAcroterion, griffinGeometry, victoryGeometry, eggAndDart, rosette, template } from './ornament.js';
+import { plaque, antefix, marbleAntefix, lionHeadRelief, palmetteAcroterion, griffinGeometry, victoryGeometry, eggAndDart, rosette, template } from './ornament.js';
 import { seg } from './orders.js';
 
 export class Run {
@@ -246,7 +246,7 @@ export function ionicRun(B, run, o) {
 /**
  * Pediment over an owner run: tympanum (recessed), raking geison + raking sima, acroteria.
  * o: { yBase (top of horizontal geison), fA, ov, D, pitch (rad), hR, simaH, set back mR,
- *      acroteria: 'palmette'|'nike'|'none', corners: 'griffin'|'palmette'|'none', acroScale, detail, gild, pediments[] }
+ *      acroteria: 'palmette'|'marblePalmette'|'nike'|'none', corners: 'griffin'|'palmette'|'nike'|'none', acroScale, detail, gild, pediments[] }
  */
 export function pediment(B, run, o) {
   const mb = B.marble, mg = B.gold;
@@ -291,13 +291,16 @@ export function pediment(B, run, o) {
     mb.translate(0, hR, 0);
     const zf = side > 0 ? -(fA + ov) : fA + ov;
     if (side > 0) { mb.scale(1, 1, -1); }
-    sweep(mb, prof.map(([a, b, c, d, e]) => [a + (fA + ov) - 0.04 * D, b, c, d, e]), [[0, 0], [len, 0]], 0, { outward: -1, caps: true, streak: 0.2 });
+    // Stop at the upright return under each Nike so the sloping stone
+    // cannot project through the carved face on the long side.
+    const start = o.corners === 'nike' ? (hR + simaH) * tanp : 0;
+    sweep(mb, prof.map(([a, b, c, d, e]) => [a + (fA + ov) - 0.04 * D, b, c, d, e]), [[start, 0], [len, 0]], 0, { outward: -1, caps: true, streak: 0.2 });
     mb.pop();
     void zf;
     if (o.gild > 0) {
       mg.push(); mg.translate(sx, yBase, 0); mg.rotateZ(side < 0 ? pitch : Math.PI - pitch); if (side > 0) mg.rotateX(Math.PI);
       const zG = side > 0 ? -(fA + ov + 0.09 * D) : fA + ov + 0.09 * D;
-      box(mg, [0, hR + simaH - 0.025 * D, Math.min(zG, zG + (side > 0 ? -0.03 * D : 0.03 * D))], [len, hR + simaH + 0.004 * D, Math.max(zG, zG + (side > 0 ? -0.03 * D : 0.03 * D))], 0, [0.2, 0.3, 0, 0]);
+      box(mg, [start, hR + simaH - 0.025 * D, Math.min(zG, zG + (side > 0 ? -0.03 * D : 0.03 * D))], [len, hR + simaH + 0.004 * D, Math.max(zG, zG + (side > 0 ? -0.03 * D : 0.03 * D))], 0, [0.2, 0.3, 0, 0]);
       mg.pop();
     }
     mb.pop();
@@ -307,23 +310,24 @@ export function pediment(B, run, o) {
   const apexY = yBase + Hp + hR / Math.cos(pitch) + simaH * 0.6;
   if (o.acroteria && o.acroteria !== 'none') {
     const h = Math.max(1.0, 1.55 * D) * scale;
-    mg.push(); mg.translate(L / 2, apexY - 0.05, fA + ov * 0.35);
+    const apex = o.acroteria === 'marblePalmette' ? mb : mg;
+    apex.push(); apex.translate(L / 2, apexY - 0.05, fA + ov * 0.35);
     if (o.acroteria === 'nike') {
       // gilded group: palmette stele behind a winged Victory on a moulded plinth (bulky cluster, ref 5)
       box(mg, [-0.34 * h, 0, -0.22 * h], [0.34 * h, 0.12 * h, 0.22 * h], 0.012 * h, [0.1, 0.4, 0.2, 0]);
       mg.push(); mg.translate(0, 0.1 * h, -0.14 * h); mg.scale(0.8); palmetteAcroterion(mg, h, { detail: o.detail }); mg.pop();
       mg.translate(0, 0.1 * h, 0.02 * h); mg.merge(victoryGeometry(h * 0.95, o.detail), null, [0.15, 0.2, 0.2, 0]);
     }
-    else palmetteAcroterion(mg, h, { detail: o.detail });
+    else palmetteAcroterion(apex, h, { detail: o.detail });
     if (o.apexGroup) {
       // flanking seated griffins make the apex group read as a bulky gilded cluster (ref 5)
       for (const s of [-1, 1]) {
-        mg.push(); mg.translate(s * h * 0.42, -0.02, -0.05 * h); mg.rotateY(s * 1.1);
-        mg.merge(griffinGeometry(h * 0.62, o.detail), null, [0.15, 0.2, 0.2, 0]);
-        mg.pop();
+        apex.push(); apex.translate(s * h * 0.42, -0.02, -0.05 * h); apex.rotateY(s * 1.1);
+        apex.merge(griffinGeometry(h * 0.62, o.detail), null, [0.15, 0.2, 0.2, 0]);
+        apex.pop();
       }
     }
-    mg.pop();
+    apex.pop();
   }
   // small palmette antefixes along the raking sima crest
   if (o.rakingAntefixes) {
@@ -347,6 +351,20 @@ export function pediment(B, run, o) {
     const h = Math.max(0.8, 1.1 * D) * scale;
     for (const side of [-1, 1]) {
       const sx = side < 0 ? -fA - ov * 0.45 : L + fA + ov * 0.45;
+      if (o.corners === 'nike') {
+        // A level stone bed overlaps the sloping sima. The pose, scale and
+        // slight turn out toward the long flank are a reconstruction.
+        const seat = yBase + (hR + simaH) / Math.cos(pitch) + ov * 0.55 * tanp;
+        const top = seat + 0.21 * h * tanp + 0.045;
+        mb.push();
+        mb.translate(sx, top, fA + ov * 0.35);
+        box(mb, [-0.21*h, seat - top - 0.21*h*tanp - 0.035, -0.19*h],
+          [0.21*h, 0, 0.19*h], 0.012, [0.12, 0.3, 0.2, 0]);
+        mb.rotateY(side * 0.32);
+        mb.merge(victoryGeometry(h, 0.38), null, [0.15, 0.2, 0.2, 0]);
+        mb.pop();
+        continue;
+      }
       mg.push(); mg.translate(sx, yBase + hR + simaH * 0.4, fA + ov * 0.35);
       if (o.corners === 'griffin') { mg.rotateY(side < 0 ? -0.5 : 0.5); mg.merge(griffinGeometry(h, o.detail), null, [0.15, 0.2, 0.2, 0]); }
       else { mg.scale(0.7); palmetteAcroterion(mg, h, { detail: o.detail * 0.6 }); }
@@ -360,7 +378,8 @@ export function pediment(B, run, o) {
 /**
  * Tiled marble roof with ridge along Z.  Building-local.
  * o: { xo: half width at eaves (outer edge), z0, z1 (extent), yEaves, pitch, tileW (cover tile spacing),
- *      courseL (pan course length), antefixes: bool (flank antefixes at eaves), ridgePalmettes, detail, gild }
+ *      courseL (pan course length), antefixes: bool (flank antefixes at eaves),
+ *      eaves: optional measured cover rows and marble antefix centres, ridgePalmettes, detail, gild }
  */
 export function tiledRoof(B, o) {
   const mb = B.mb.roof || B.marble, mg = B.gold, mbM = B.marble;
@@ -369,6 +388,11 @@ export function tiledRoof(B, o) {
   const yRidge = yEaves + xo * tanp;
   const tw = o.tileW ?? 0.76, cl = o.courseL ?? 0.84;
   const thick = 0.18;
+  const divisions = Math.floor((z1 - z0) / tw);
+  const covers = o.eaves?.covers ?? Array.from({ length: divisions - 1 }, (_, i) => ({
+    z: z0 + (z1 - z0) * ((i + 1) / divisions), w: 0.13, h: 0.12, start: 0,
+  }));
+  const edges = [{ z: z0, w: 0, start: 0 }, ...covers, { z: z1, w: 0, start: 0 }];
   for (const side of [-1, 1]) {
     // underlay slab (sloped box)
     mb.push();
@@ -378,7 +402,6 @@ export function tiledRoof(B, o) {
     const sl = xo / cosp;
     box(mb, [0, -thick, z0], [sl + 0.05, 0, z1], 0, [0.1, 0, 0.3, 0]);
     const nC = Math.max(2, Math.floor(sl / cl));
-    const nT = Math.floor((z1 - z0) / tw);
     const det = o.detail ?? 1;
     if (det < 0.3) {
       // far LOD: continuous pan courses + ridges
@@ -387,23 +410,24 @@ export function tiledRoof(B, o) {
         quadOut(mb, [x0, 0.045, z1], [x0, 0.045, z0], [x1, 0.0, z0], [x1, 0.0, z1], [0, 1, 0], [0.15, 0, 0.2, 0]);
         quadOut(mb, [x0, 0.0, z1], [x0, 0.0, z0], [x0, 0.045, z0], [x0, 0.045, z1], [-1, 0, 0], [0.5, 0.2, 0.1, 0]);
       }
-      const w = 0.13, h = 0.12;
-      for (let t = 1; t < nT; t++) {
-        const z = z0 + (z1 - z0) * (t / nT), a = [0.25, 0.3, 0.1, 0];
-        quadOut(mb, [0, 0, z - w], [sl, 0, z - w], [sl, h, z - w * 0.3], [0, h, z - w * 0.3], [0, 1, -1], a);
-        quadOut(mb, [0, h, z - w * 0.3], [sl, h, z - w * 0.3], [sl, h, z + w * 0.3], [0, h, z + w * 0.3], [0, 1, 0], a);
-        quadOut(mb, [0, h, z + w * 0.3], [sl, h, z + w * 0.3], [sl, 0, z + w], [0, 0, z + w], [0, 1, 1], a);
+      for (const { z, w, h, start } of covers) {
+        const a = [0.25, 0.3, 0.1, 0];
+        quadOut(mb, [start, 0, z - w], [sl, 0, z - w], [sl, h, z - w * 0.3], [start, h, z - w * 0.3], [0, 1, -1], a);
+        quadOut(mb, [start, h, z - w * 0.3], [sl, h, z - w * 0.3], [sl, h, z + w * 0.3], [start, h, z + w * 0.3], [0, 1, 0], a);
+        quadOut(mb, [start, h, z + w * 0.3], [sl, h, z + w * 0.3], [sl, 0, z + w], [start, 0, z + w], [0, 1, 1], a);
       }
     } else {
       // (r5) individual tiles: every pan has its own tone (aux.x) and a grime gutter along the cover
       // tiles; every cover tile is a separate ridged piece with a lip at each course, so the roof reads
       // as a dense tile grid from far above (ref 4) and holds at 4K
-      const w = 0.13, h = 0.12, lip = 0.045, gw = 0.06;
-      const zs = []; for (let t = 0; t <= nT; t++) zs.push(z0 + (z1 - z0) * (t / nT));
+      const lip = 0.045, gw = 0.06;
       for (let c = 0; c < nC; c++) {
         const x0 = c * (sl / nC), x1 = (c + 1) * (sl / nC);
-        for (let t = 0; t < nT; t++) {
-          const za = zs[t] + (t > 0 ? w * 0.9 : 0), zb = zs[t + 1] - (t < nT - 1 ? w * 0.9 : 0);
+        for (let t = 0; t < edges.length - 1; t++) {
+          // Meet adjacent pans directly where the shorter covers stop.
+          const a = edges[t], b = edges[t+1];
+          const za = a.z + (x0 >= a.start ? a.w * 0.9 : 0);
+          const zb = b.z - (x0 >= b.start ? b.w * 0.9 : 0);
           const r = hash3(c * 131 + side * 7, t, 913);
           const patch = vnoise3(c * 0.22 + side * 5.3, t * 0.13, 1.7);            // lichen-darkened tile colonies
           const tone = 0.04 + 0.2 * r * r + 0.3 * Math.max(0, patch - 0.45) + (hash3(c, t * 3 + side, 77) > 0.93 ? 0.25 : 0);
@@ -417,11 +441,12 @@ export function tiledRoof(B, o) {
           quadOut(mb, [x0, 0.0, za], [x0, 0.0, zb], [x0, lip, zb], [x0, lip, za], [-1, 0, 0], [0.55, 0.3, 0.1, 0]);
         }
         // cover tiles of this course
-        for (let t = 1; t < nT; t++) {
-          const z = zs[t];
+        for (let t = 1; t <= covers.length; t++) {
+          const { z, w, h, start } = covers[t-1];
+          if (x1 <= start) continue;
           const r = hash3(c * 17 + side, t * 5, 431);
           const a = [0.08 + 0.18 * r, 0.35, 0.1, 0];
-          const hh = h * (0.94 + 0.12 * r), xa = x0 + 0.01, xb = x1 + 0.03;
+          const hh = h * (0.94 + 0.12 * r), xa = Math.max(start, x0 + 0.01), xb = x1 + 0.03;
           quadOut(mb, [xa, lip, z - w], [xb, 0.0, z - w], [xb, hh, z - w * 0.35], [xa, hh + lip, z - w * 0.35], [0, 1, -1], a);
           quadOut(mb, [xa, hh + lip, z - w * 0.35], [xb, hh, z - w * 0.35], [xb, hh, z + w * 0.35], [xa, hh + lip, z + w * 0.35], [0, 1, 0], a);
           quadOut(mb, [xa, hh + lip, z + w * 0.35], [xb, hh, z + w * 0.35], [xb, 0.0, z + w], [xa, lip, z + w], [0, 1, 1], a);
@@ -432,10 +457,35 @@ export function tiledRoof(B, o) {
     }
     mb.pop();
     // antefixes along the eaves
-    if (o.antefixes) {
+    if (o.antefixes && o.eaves) {
+      for (const z of o.eaves.ornaments) {
+        mbM.push();
+        mbM.translate(side * xo, yEaves - 0.01, z);
+        mbM.rotateY(side * Math.PI / 2);
+        marbleAntefix(mbM);
+        mbM.pop();
+      }
+      // Orlandos, pp. 260–266, and Penrose, pl. 17. A shallower palmette
+      // continues the row on each corner base beside a decorative lion.
+      for (const end of [-1, 1]) {
+        const z = end < 0 ? covers[0].z : covers.at(-1).z;
+        const length = Math.abs((end < 0 ? z0 : z1) - z) + 0.14;
+        mbM.push();
+        mbM.translate(side * xo, yEaves - 0.01, z);
+        mbM.rotateY(side * Math.PI / 2);
+        mbM.scale(-side * end, 1, 1);
+        box(mbM, [-0.2, -0.012, -0.54], [length, 0.498, 0.013], 0.01, [0.1, 0.3, 0.2, 0]);
+        mbM.push();
+        mbM.scale(1, 1, 0.6);
+        marbleAntefix(mbM);
+        mbM.pop();
+        mbM.translate(length - 0.47, 0.245, 0);
+        lionHeadRelief(mbM);
+        mbM.pop();
+      }
+    } else if (o.antefixes) {
       const tgt = o.gild > 0.5 ? mg : mbM;
-      for (let t = 1; t < nT; t++) {
-        const z = z0 + (z1 - z0) * (t / nT);
+      for (const { z } of covers) {
         tgt.push();
         tgt.translate(side * (xo + 0.02), yEaves - 0.04, z);
         tgt.rotateY(side > 0 ? Math.PI / 2 : -Math.PI / 2);

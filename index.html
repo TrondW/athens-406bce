@@ -297,6 +297,15 @@
   </div>
 
   <div id="hud"></div>
-  <script type="module" src="/src/athens_main.js"></script>
+  <script type="module">
+    // Import failures occur before boot() can report them. Keep the loading
+    // message useful and let a running survey stop at its last good location.
+    try {
+      await import('/src/athens_main.js');
+    } catch (error) {
+      document.getElementById('loading-text').textContent = 'Boot error · ' + error.message;
+      console.error('[athens] module load failed', error);
+    }
+  </script>
 </body>
 </html>

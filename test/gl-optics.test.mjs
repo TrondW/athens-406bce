@@ -155,3 +155,39 @@ test('the byte fallback and the per-effect switches remain usable without shadow
   assert.deepEqual(Object.keys(frame()),['city']);
   optic.dispose();
 });
+
+test('canvas captures retain temporal resolve and exposure without redrawing the city',()=>{
+  const {frame,optic,renderer,output}=ride();
+  assert.equal(optic.presentLast(),false);
+  frame();const current=frame();
+  let submissions=0;
+  renderer.render=object=>{
+    submissions++;
+    assert.equal(object.material.name,'Athens present');
+    assert.equal(object.material.uniforms.tLinear.value,current.resolve.target.texture);
+    assert.equal(object.material.uniforms.tExposure.value,current.adapt.target.texture);
+    assert.equal(renderer.getRenderTarget(),output);
+  };
+  assert.equal(optic.presentLast(),true);
+  assert.equal(submissions,1);
+  optic.reset();
+  assert.equal(optic.presentLast(),false);
+});
+
+test('inspection and close drive focus on the presentation pass without blurring history',()=>{
+  const {optic,frame}=ride();
+  const focus=optic.uniforms;
+  assert.equal(frame().present.params.focusBlend,0);
+  focus.focusDistance.value=.557;
+  focus.focusBlend.value=.97;
+  focus.inspectionLens.value=.035;
+  const shot=frame();
+  assert.equal(shot.present.params.focusDistance,.557);
+  assert.equal(shot.present.params.inspectionLens,.035);
+  assert.equal(shot.present.params.focusBlend,.97);
+  assert.equal(shot.present.params.tLinear,shot.resolve.target.texture);
+  focus.focusBlend.value=0;
+  focus.inspectionLens.value=0;
+  assert.equal(frame().present.params.focusBlend,0);
+  optic.dispose();
+});
