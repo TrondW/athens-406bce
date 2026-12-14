@@ -1,0 +1,75 @@
+{
+  "id": "sweepcut",
+  "title": "The hairline",
+  "summary": "Six staggered rows of locks cover the gap above Damon’s forehead. The close camera still exposes sharp beard edges and too little movement in the shoulders.",
+  "frames": {
+    "conversation": [
+      "Talking to Damon",
+      48
+    ],
+    "portrait": [
+      "Damon at the stall",
+      41.4
+    ],
+    "street": [
+      "Street of the Tripods",
+      32.4
+    ],
+    "uphill": [
+      "Looking uphill",
+      6.3
+    ],
+    "myrto": [
+      "Myrto",
+      41.4
+    ],
+    "opening": [
+      "Arrival",
+      54.6
+    ]
+  },
+  "scores": [
+    [
+      2.5,
+      "The fringe follows the skull more closely. The beard still breaks into dots."
+    ],
+    [
+      2.5,
+      "The gaze and chin work better than the arms. No new body animation in this round."
+    ],
+    [
+      3,
+      "Highlights along the wool and the darker scalp help. Fine edges shimmer."
+    ],
+    [
+      2.5,
+      "Strong foreground activity falls away quickly behind the stall."
+    ],
+    [
+      2,
+      "Damon still speaks silently. The journal and conversation controls remain the main actions."
+    ],
+    [
+      2,
+      "The cut is an artistic choice. It has no specific archaeological source."
+    ],
+    [
+      1,
+      "The uphill sample fell to 6.3 fps. A repeat reached 44.4. This needs longer measurements."
+    ]
+  ],
+  "highlights": [
+    "Blender now fits six rows of overlapping locks to Damon’s scalp. The baked shadow follows the new hairline.",
+    "The street and uphill views show how the figure reads beside the other residents."
+  ],
+  "issues": [
+    "Small, dark flecks break the silhouette of the hair and beard.",
+    "The uphill turn had a severe stall. The repeat does not rule out a loading hitch."
+  ],
+  "next": "Check the edges in motion and measure the slow turns over longer windows.",
+  "method": "Six unretouched Chrome WebGPU views at the native studio size. Each rate covers the last 20 animation intervals. A second pass on the loaded scene measured 44.4 fps uphill, 35.3 on the street and 50.0 on arrival.",
+  "odyssey": "Below target. Hair detail still dissolves into grain. Faces and hands lack convincing fine motion.",
+  "gta": "Below target. The hitch and the small range of actions remain substantial weaknesses.",
+  "number": 7,
+  "published": "2026-12-12T19:59:09.027Z"
+}

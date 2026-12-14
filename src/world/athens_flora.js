@@ -14,15 +14,19 @@
 //   - Per-instance color variation across all instanced species
 
 import * as THREE from 'three/webgpu';
+import { treeBatches } from './tree-batches.js';
+import { distantTrunk, secondaryBark } from './tree-roots.js';
+import { plantGroves } from './grove-contact.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
   color, vec2, vec3, vec4, float, uv, attribute, positionLocal, positionGeometry, positionWorld,
   normalViewGeometry, normalWorldGeometry, cameraPosition, cameraViewMatrix, transformNormalByViewMatrix,
   frontFacing, texture, clamp, abs, dot, cross, normalize, pow, sin, cos, max, min, time, mix, smoothstep,
 } from 'three/tsl';
-import { heightAt, slopeAt, normalAt, isWater } from './athens_heightfield.js';
+import { heightAt, slopeAt, isWater } from './athens_heightfield.js';
 import { sampleAcropolisSouthCliffPoint } from './athens_terrain_mesh.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
+import { WEATHER_UNIFORMS } from '../core/weather_system.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 import {
   THEMISTOCLEAN_WALL_RING,
@@ -310,6 +314,21 @@ function refineTreeCanopyGeometry(geo, speciesName = '') {
   return true;
 }
 
+// Instance positions already include the ENU placement here. The
+// travelling wave is shared by bark and foliage on both levels of
+// detail. Only the flexible leaf tips receive the faster oscillation.
+function windOffset(refHeight, amplitude, seed, leaves) {
+  const h=clamp(positionGeometry.y.div(Math.max(.4,refHeight)),0,1.2);
+  const field=positionLocal.x.mul(.156).add(positionLocal.z.mul(.117));
+  const gust=sin(time.mul(.98).sub(field).add(seed*.081)).mul(.64)
+    .add(sin(time.mul(1.57).sub(field.mul(1.76)).add(seed)).mul(.36));
+  const bend=gust.mul(h.mul(h)).mul(.76);
+  const flutter=leaves ? sin(time.mul(3.36).sub(field).add(positionGeometry.x.mul(2.06))
+    .sub(positionGeometry.z.mul(1.82))).mul(h).mul(.107) : float(0);
+  return vec3(bend.add(flutter),0,bend.mul(.71).sub(flutter.mul(.46)))
+    .mul(WEATHER_UNIFORMS.windStrength.mul(amplitude));
+}
+
 /**
  * WebGPU TSL Photogrammetry Foliage Material (R26 PBR Volumetric Mediterranean Canopy):
  *   - Uses real PBR directional sun + CSM shadows via `colorNode` (preserving `map.a` & `instanceColor`!)
@@ -369,25 +388,14 @@ function createPhotogramFoliageMaterial(rawMat, {
   const isPineMat = nameLow.includes('pine');
   const isDryStrawMat = nameLow.includes('dry-straw');
 
-  // Organic Aegean wind sway anchored strictly to local base (positionGeometry.y = 0 stays rooted!)
-  if (swayAmp > 0.001 || isGrassMat) {
-    const hWeight = clamp(max(float(0.0), positionGeometry.y).div(float(Math.max(0.4, refHeight))), 0.0, 1.35);
-    const phase = positionLocal.x.mul(0.55).add(positionLocal.z.mul(0.48)).add(float(swaySeed));
-    const swayMain = sin(time.mul(1.25).add(phase)).mul(hWeight.mul(hWeight)).mul(float(swayAmp));
-    const flutter = sin(time.mul(2.9).add(positionGeometry.x.mul(2.0).sub(positionGeometry.z.mul(1.8)))).mul(hWeight).mul(float(swayAmp * 0.22));
-    if (isGrassMat) {
-      const droop2 = hWeight.mul(hWeight);
-      const outX = positionGeometry.x.mul(droop2.mul(0.62));
-      const outZ = positionGeometry.z.mul(droop2.mul(0.62));
-      const dropY = droop2.mul(float(-0.14));
-      mat.positionNode = positionLocal.add(
-        vec3(swayMain.add(flutter).add(outX), dropY, swayMain.mul(0.62).sub(flutter.mul(0.45)).add(outZ)),
-      );
-    } else {
-      mat.positionNode = positionLocal.add(
-        vec3(swayMain.add(flutter), float(0.0), swayMain.mul(0.62).sub(flutter.mul(0.45))),
-      );
+  if (swayAmp > .001 || isGrassMat) {
+    let bend=windOffset(refHeight,swayAmp,swaySeed,true);
+    if(isGrassMat){
+      const h=clamp(positionGeometry.y.div(Math.max(.4,refHeight)),0,1.35);
+      const droop=h.mul(h);
+      bend=bend.add(vec3(positionGeometry.x.mul(.62),-.14,positionGeometry.z.mul(.62)).mul(droop));
     }
+    mat.positionNode=positionLocal.add(bend);
   }
 
   const wp = positionWorld;
@@ -735,18 +743,18 @@ function createPhotogramBarkMaterial(rawMat, {
   const rootDust = float(1.0).sub(smoothstep(-0.35, 0.78, lp.y.add(rootWarp)));
   const dustCol = isOliveBark ? vec3(0.34, 0.30, 0.24) : vec3(0.40, 0.35, 0.26);
   const dustAmt = isCypressBark ? 0.22 : 0.42;
-  mat.colorNode = mix(baseBark, dustCol, rootDust.mul(dustAmt));
+  // A small reduction at the root flare connects the bark to the
+  // shelter on the soil. Keep the high-frequency ridges in the shadows.
+  const shade = float(1).sub(rootDust.mul(.29));
+  mat.colorNode = mix(baseBark, dustCol, rootDust.mul(dustAmt)).mul(shade);
 
   // Balanced shaded-side bark fill so foreground backlit trunks (`T01`, `T03`, `T04`) reveal crisp bark fissures & camouflage!
   const barkFill = baseBark.mul(sunWrap.mul(0.16).add(mix(float(0.20), float(0.36), photoCrevice)));
   const rootEarthBlend = color(0x8c7b5c).mul(rootDust.mul(0.06));
-  mat.emissiveNode = barkFill.add(rootEarthBlend);
+  mat.emissiveNode = barkFill.add(rootEarthBlend).mul(shade).mul(SKY_UNIFORMS.dayFactor);
 
-  if (swayAmp > 0.001) {
-    const hWeight = clamp(max(float(0.0), positionGeometry.y).div(float(Math.max(0.5, refHeight))), 0.0, 1.35);
-    const phase = positionLocal.x.mul(0.55).add(positionLocal.z.mul(0.48)).add(float(swaySeed));
-    const swayMain = sin(time.mul(1.25).add(phase)).mul(hWeight.mul(hWeight)).mul(float(swayAmp));
-    mat.positionNode = positionLocal.add(vec3(swayMain, float(0.0), swayMain.mul(0.62)));
+  if (swayAmp > .001) {
+    mat.positionNode=positionLocal.add(windOffset(refHeight,swayAmp,swaySeed,false));
   }
   return mat;
 }
@@ -795,17 +803,12 @@ function isFoliageMaterial(rawMat, meshName = '', forceFoliage = false) {
   return false;
 }
 
-/**
- * Load a multi-primitive Poly Haven 3D botanical `.glb` and spawn paired WebGPU InstancedMeshes
- * (bark + foliage) with per-instance color variation, backlit TSL translucency, and wind sway.
- */
-/**
- * Build a lean ~22-36 tri volumetric multi-bough LOD geometry mapped cleanly to the EXACT 2x2
- * botanical branch-spray atlas cells (ZERO quarter-sliced diamond cards, ZERO stick-blobs in V5/V7/V8!).
- */
-function buildPhotogramLodGeometry(srcGeo, isFol) {
+// Preserve the actual proportion of each crown when mapping boughs
+// into the species' 2 x 2 spray atlas.
+function buildPhotogramLodGeometry(srcGeo, isFol, crown, species) {
   srcGeo.computeBoundingBox();
   const bb = srcGeo.boundingBox;
+  if (!isFol) return distantTrunk(bb,crown??bb);
   const minY = bb.min.y;
   const maxY = bb.max.y;
   const h = Math.max(0.5, maxY - minY);
@@ -821,40 +824,10 @@ function buildPhotogramLodGeometry(srcGeo, isFol) {
   const idx = [];
   let vBase = 0;
 
-  if (!isFol) {
-    // P1-6 FIX (T16): Sturdy grounded flared far-LOD trunk stopping cleanly inside lower crown (`0.52*h`) — ZERO skinny sticks under T12 olives!
-    const sides = 6;
-    const rFlare = clampVal(rAvg * 0.42, 0.30, 0.60);
-    const rMid = rFlare * 0.68;
-    const rTop = rFlare * 0.34;
-    const y0 = Math.min(-0.95, minY);
-    const y1 = Math.max(0.45, minY + h * 0.20);
-    const y2 = minY + h * 0.52;
-    const rings = [
-      [y0, rFlare, 0.0],
-      [y1, rMid, 0.5],
-      [y2, rTop, 1.5],
-    ];
-    for (const [ry, rr, tv] of rings) {
-      for (let i = 0; i <= sides; i++) {
-        const a = (i / sides) * TAU;
-        const ca = Math.cos(a), sa = Math.sin(a);
-        pos.push(cx + ca * rr, ry, cz + sa * rr);
-        norm.push(ca, 0.12, sa);
-        uv.push(i / sides, tv);
-      }
-    }
-    const stride = sides + 1;
-    for (let r = 0; r < 2; r++) {
-      for (let i = 0; i < sides; i++) {
-        const a = r * stride + i, b = a + 1, c = a + stride, d = c + 1;
-        idx.push(a, b, d, a, d, c);
-      }
-    }
-  } else {
+  {
     const midY = (minY + maxY) * 0.5;
     const isColumnar = h > rAvg * 2.4;
-    const isUmbrellaPine = !isColumnar && minY > maxY * 0.42;
+    const isUmbrellaPine = species.includes('pine');
 
     const pushVertex = (px, py, pz, u, v) => {
       pos.push(px, py, pz);
@@ -899,10 +872,12 @@ function buildPhotogramLodGeometry(srcGeo, isFol) {
           const ox = -dz * rAvg * tr.lean * ((c % 2) ? 1 : -1) + ((c + ti) % 3 - 1) * rAvg * 0.10;
           const oz =  dx * rAvg * tr.lean * ((c % 2) ? 1 : -1) + ((c * 2 + ti) % 3 - 1) * rAvg * 0.10;
           const wJitter = tr.w * (0.88 + ((c * 7 + ti * 3) % 5) * 0.06);
+          const lower = tr.yb + ((c*7+ti*3)%5)*.018*h;
+          const rise = .026*h*((c%3)-1);
           const ytJitter = tr.yt + ((c % 2) ? 0.04 : -0.05) * h;
           addCellQuad(
-            [cx + ox - dx * wJitter, tr.yb, cz + oz - dz * wJitter],
-            [cx + ox + dx * wJitter, tr.yb, cz + oz + dz * wJitter],
+            [cx + ox - dx * wJitter, lower+rise, cz + oz - dz * wJitter],
+            [cx + ox + dx * wJitter, lower-rise, cz + oz + dz * wJitter],
             [cx + ox * 0.5 + dx * wJitter * 0.78, ytJitter, cz + oz * 0.5 + dz * wJitter * 0.78],
             [cx + ox * 0.5 - dx * wJitter * 0.78, ytJitter, cz + oz * 0.5 - dz * wJitter * 0.78],
             cellCounter++,
@@ -911,7 +886,7 @@ function buildPhotogramLodGeometry(srcGeo, isFol) {
       }
     } else if (isUmbrellaPine) {
       // P0-1 FIX (T27): Deeper convex 12-card sculpted Pinus pinea dome LOD (`yRim..yTop` deepened 45% -> NEVER flattens into horizontal pancakes in T03/T05/T12!)
-      const yRim = minY - h * 0.26;
+      const yRim = minY - h * 0.14;
       const yMid = minY + h * 0.50;
       const yTop = maxY + h * 0.28;
       const wRad = rAvg * 1.10;
@@ -923,7 +898,7 @@ function buildPhotogramLodGeometry(srcGeo, isFol) {
         const rOut = wRad * 1.04;
         const rIn = wRad * 0.36;
         const halfW = wRad * 0.66;
-        const yOff = (c % 2) * h * 0.08;
+        const yOff = Math.sin(c*2.39)*h*.116;
         addCellQuad(
           [cx + dx * rOut - tx * halfW, yRim + yOff, cz + dz * rOut - tz * halfW],
           [cx + dx * rOut + tx * halfW, yRim + yOff, cz + dz * rOut + tz * halfW],
@@ -987,7 +962,7 @@ function buildPhotogramLodGeometry(srcGeo, isFol) {
   lodGeo.setIndex(idx);
   // P0-7: Bake matching volumetric `aCanopy` core-to-tip AO (`[0.26..1.00]`) onto EVERY far-LOD foliage mesh so distant
   // hillside & citywide trees (`T04`, `T06`, `T12`) share the EXACT shaded-core volumetric depth & palette of hero trees!
-  if (isFol) {
+  {
     const nV = pos.length / 3;
     const can = new Float32Array(nV * 3);
     for (let i = 0; i < nV; i++) {
@@ -1068,10 +1043,8 @@ function spawnPhotogramSpecies(root, {
   const totalCount = (spots?.length || 0) + (noShadowSpots?.length || 0);
   if (totalCount === 0) return;
 
-  const p = new Promise((resolve) => {
-    _floraGltfLoader.load(
-      url,
-      (gltf) => {
+  const p = _floraGltfLoader.loadAsync(url)
+      .then(async (gltf) => {
         gltf.scene.updateMatrixWorld(true);
         const meshes = [];
         gltf.scene.traverse((o) => {
@@ -1079,8 +1052,7 @@ function spawnPhotogramSpecies(root, {
         });
         if (meshes.length === 0) {
           console.warn(`[flora] empty GLB scene: ${url}`);
-          resolve(null);
-          return;
+          return null;
         }
 
         const speciesGroup = new THREE.Group();
@@ -1090,6 +1062,18 @@ function spawnPhotogramSpecies(root, {
         const col = new THREE.Color();
         const barkCol = new THREE.Color();
 
+        // Both parts of a tree must cross the streaming boundary together.
+        // Keep tighter per-mesh draw bounds for the frustum itself.
+        const crown=new THREE.Box3(), standsByTile=new Map();
+        if(castFoliageShadow){
+          for(const m of meshes) {
+            const raw=Array.isArray(m.material)?m.material[0]:m.material;
+            if(!isFoliageMaterial(raw,m.name,forceFoliage))continue;
+            m.geometry.computeBoundingBox();
+            crown.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld));
+          }
+        }
+        const paired=!crown.isEmpty();
         let tiledMeshCount = 0;
         const populateBatch = (geo, mat, batchSpots, batchTag, isFol, doCast) => {
           if (!batchSpots || batchSpots.length === 0) return;
@@ -1099,7 +1083,7 @@ function spawnPhotogramSpecies(root, {
           // medium nearfast (20k..40k) gets 3x3; far-LOD & other medium batches get 2x2; tiny (<25k) stay 1 compact mesh!
           const isLodBatch = String(batchTag).includes('-lod');
           const isNearFastBatch = String(batchTag).includes('-nearfast');
-          const gridN = doCast
+          const gridN = (paired && !isLodBatch) || doCast
             ? 4
             : (isLodBatch
               ? 2
@@ -1116,7 +1100,7 @@ function spawnPhotogramSpecies(root, {
             im.receiveShadow = true;
             if (streetDetailMaxDist != null) {
               im.userData.streetDetailMaxDist = streetDetailMaxDist;
-            } else if (isNearFastBatch && !isLodBatch && totalBatchTris >= 20000) {
+            } else if (isNearFastBatch && !isLodBatch && (paired || totalBatchTris >= 20000)) {
               // R56: Keep full photo-leaf nearfast tree tiles within 210m nearest-edge (~370m from walker) in Street Mode,
               // while farLod canopies stay 100% visible across the entire 3km basin & Lookout keeps 100% of all trees!
               im.userData.streetDetailMaxDist = 210;
@@ -1139,8 +1123,16 @@ function spawnPhotogramSpecies(root, {
                 im.setColorAt(i, barkCol);
               }
             }
-            speciesGroup.add(finalizeFloraTileMesh(im, swayPad));
-            tiledMeshCount++;
+            const stands=treeBatches(finalizeFloraTileMesh(im,swayPad),swayPad);
+            if(paired&&!isLodBatch){
+              const key=batchTag.slice(batchTag.indexOf('-'))+'-'+tag;
+              if(!standsByTile.has(key))standsByTile.set(key,im.boundingSphere.clone());
+              const sphere=standsByTile.get(key);
+              sphere.union(im.boundingSphere);
+              for(const stand of stands)stand.userData.streamingSphere=sphere;
+            }
+            for(const stand of stands)speciesGroup.add(stand);
+            tiledMeshCount+=stands.length;
           }
         };
 
@@ -1187,7 +1179,7 @@ function spawnPhotogramSpecies(root, {
                 tint: barkTint,
                 roughness: 0.90,
                 refHeight,
-                swayAmp: swayAmp * 0.55,
+                swayAmp,
                 swaySeed,
                 usePlatanusBark,
               });
@@ -1226,9 +1218,10 @@ function spawnPhotogramSpecies(root, {
                 if (isNearHeroCamera(sp.x, sp.z)) nearFast.push(sp);
                 else farLod.push(sp);
               }
-              populateBatch(geo, nearFastMat, nearFast, `${mi}-nearfast`, isFol, false);
+              const secondary=paired && !isFol && nearFast.length ? await secondaryBark(geo) : geo;
+              populateBatch(secondary, nearFastMat, nearFast, `${mi}-nearfast`, isFol, false);
               if (farLod.length > 0) {
-                const fastGeo = buildPhotogramLodGeometry(geo, isFol);
+                const fastGeo = buildPhotogramLodGeometry(geo, isFol, paired ? crown : null, name);
                 const fastMat = isFol
                   ? createPhotogramFoliageMaterial(rawMat, {
                       name: `${name}-fol-lod-${mi}`,
@@ -1243,7 +1236,7 @@ function spawnPhotogramSpecies(root, {
                       ambientFill,
                       bounceAmt,
                       refHeight,
-                      swayAmp: 0.0,
+                      swayAmp,
                       swaySeed,
                       hasVertexColors: false,
                       hasCanopyData: Boolean(fastGeo.attributes.aCanopy),
@@ -1272,15 +1265,11 @@ function spawnPhotogramSpecies(root, {
           `[flora] instanced 3D photogram ${name}: ${shadowCount} shadow (${totalTris}t) + `
           + `${fastCount} fast (${lodTris || totalTris}t/inst) across ${tiledMeshCount} spatial tiles`,
         );
-        resolve(speciesGroup);
-      },
-      undefined,
-      (err) => {
+        return speciesGroup;
+      }).catch((err) => {
         console.warn(`[flora] failed to load ${url}:`, err?.message || err);
-        resolve(null);
-      },
-    );
-  });
+        return null;
+      });
 
   _floraModelPromises.push(p);
 }
@@ -3881,55 +3870,6 @@ export function buildAtticaFlora() {
     }
   }
 
-  // P1-6 FIX (T30): Soft subtle soil/leaf-litter skirts strictly under LARGE TREES (including T04 background trees for consistent grounding!)
-  // Removed `CircleGeometry` discs under shrubs/lavender -> ZERO visible dark oval halo rings on bright sand (`T05 (73.5%, 63%)`)!
-  {
-    const t04BgTrees = [...planesANoShadow, ...planesBNoShadow, ...olivesANoShadow, ...olivesBNoShadow]
-      .filter((t) => t.x > 570 && t.x < 750 && t.z > 330 && t.z < 465);
-    const skirtItems = [...olivesA, ...olivesB, ...planesA, ...planesB, ...stonePines, ...cypresses, ...t04BgTrees]
-      .map((t) => ({ x: t.x, z: t.z, r: 1.55 * (t.sx || 1.0) }));
-    if (skirtItems.length > 0) {
-      const skGeo = new THREE.CircleGeometry(1.0, 14);
-      skGeo.rotateX(-Math.PI * 0.5);
-      const skMat = new THREE.MeshLambertNodeMaterial({
-        transparent: true,
-        depthWrite: false,
-        polygonOffset: true,
-        polygonOffsetFactor: -1,
-        polygonOffsetUnits: -1,
-      });
-      skMat.name = 'hero-tree-litter-skirt-mat';
-      const suv = uv().sub(vec2(0.5, 0.5)).mul(2.0);
-      const sr = suv.length();
-      const sNoise = sin(positionWorld.x.mul(3.4).add(positionWorld.z.mul(2.9)))
-        .mul(sin(positionWorld.z.mul(4.1).sub(positionWorld.x.mul(3.1)))).mul(0.24);
-      const leafSpeck = sin(positionWorld.x.mul(16.0).sub(positionWorld.z.mul(14.0))).mul(0.5).add(0.5);
-      const sAlpha = smoothstep(float(0.92), float(0.10), sr.add(sNoise)).mul(0.30);
-      const litterCol = mix(
-        mix(vec3(0.36, 0.32, 0.22), vec3(0.46, 0.41, 0.28), leafSpeck),
-        vec3(0.52, 0.46, 0.34),
-        smoothstep(float(0.15), float(0.85), sr),
-      );
-      skMat.colorNode = vec4(litterCol, sAlpha);
-      const skIm = new THREE.InstancedMesh(skGeo, skMat, skirtItems.length);
-      skIm.name = 'hero-tree-litter-skirts';
-      skIm.castShadow = false;
-      skIm.receiveShadow = true;
-      const sd = new THREE.Object3D();
-      for (let i = 0; i < skirtItems.length; i++) {
-        const t = skirtItems[i];
-        const gy = heightAt(t.x, t.z);
-        const gn = normalAt(t.x, t.z);
-        sd.position.set(t.x, gy + 0.03, t.z);
-        sd.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), gn);
-        sd.scale.set(t.r, 1.0, t.r);
-        sd.updateMatrix();
-        skIm.setMatrixAt(i, sd.matrix);
-      }
-      root.add(finalizeFloraTileMesh(skIm, 2.0));
-    }
-  }
-
   // P1-4 FIX (T23): Soft dusty sunlit sage-rosemary 3D Maquis (`med_maquis_bush.glb`) blending naturally into warm Attica soil!
   spawnPhotogramSpecies(root, {
     url: '/external_assets/pbr/models/trees/med_maquis_bush.glb',
@@ -4876,6 +4816,8 @@ export function buildAtticaFlora() {
     pushIvy(nike.enu[0] - 5.8, ny, nike.enu[1] - 3.2, -1.0, -0.2, 0.90, 1.35);
     pushIvy(nike.enu[0] - 3.2, ny - 3.8, nike.enu[1] + 5.8, -0.4, 0.9, 1.00, 1.45);
 
+  }
+  if (MONUMENTS_406BCE.chalkotheke) {
     const ch = MONUMENTS_406BCE.chalkotheke;
     const cYaw = bearingToRotY(ch.bearingDeg);
     const cCos = Math.cos(cYaw);
@@ -4935,10 +4877,8 @@ export function buildAtticaFlora() {
     const wy = heightAt(wx, wz) + rng.range(2.2, 3.6);
     pushIvy(wx, wy, wz, 1.0, 0.1, rng.range(0.84, 1.38), rng.range(0.78, 1.32));
   }
-  // Pnyx Pelasgic Retaining Wall & Areopagus Lower Terrace Wall Ivy (V5 & V1!)
+  // Areopagus lower terrace. The open Pnyx slope has no high ivy wall.
   const pnyxTerraceIvy = [
-    [-615, -42, 0.3, -1.0], [-632, -48, 0.0, -1.0], [-652, -46, -0.2, -1.0],
-    [-672, -38, -0.5, -0.8], [-684, -22, -0.8, -0.5],
     [-295, -138, 0.2, -1.0], [-318, -142, -0.1, -1.0], [-340, -132, -0.5, -0.8],
   ];
   for (const [ix, iz, ox, oz] of pnyxTerraceIvy) {
@@ -5680,6 +5620,19 @@ export function buildAtticaFlora() {
     + `${fern02HeroSpots.length} hero ferns, ${flowerHeroSpots.length + cardFlowerSpots.length} wildflowers/oleanders, `
     + `${cardGrassSpots.length} grass/reed clumps, ${ivyCurtains.length} Hedera ivy curtains`,
   );
+
+  // Paint only surviving placements into the actual terrain. Unlike
+  // translucent skirt discs, this follows slopes and cannot float over
+  // the road. Trees with a live shadow only need a little shelter.
+  plantGroves([
+    [olivesA,3.3,.66],[olivesB,3.6,.66],[planesA,5.1,.68],[planesB,4.7,.68],
+    [stonePines,5.95,.61],[cypresses,1.76,.73],
+    [olivesANoShadow,3.3,.95],[olivesBNoShadow,3.6,.95],
+    [planesANoShadow,5.1,1],[planesBNoShadow,4.7,1],
+    [stonePinesNoShadow,5.95,.92],[cypressesNoShadow,1.76,.96],
+    [shrub02HeroSpots,1.15,.63],[shrub03HeroSpots,1.05,.56],[lavender03HeroSpots,.85,.47],
+    [cardMaquisSpots,1.2,.49],[cardLavenderSpots,.84,.39],
+  ]);
 
   // Export solid tree trunk cylinders for citywide capsule collision (olives, cypresses, planes, pines)
   const treeColliders = [];

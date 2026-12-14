@@ -1,0 +1,28 @@
+{
+  "location": "propylaea",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "status": "corrected",
+        "subject": "Brauroneion",
+        "evidence": "The sanctuary had two wings opening north with a pair of engaged columns facing the court on each.",
+        "model": "Enclosed both wings and fitted doors. Their width, door trim and finishes remain conjectural.",
+        "sources": [
+          "https://perseus-aa.github.io/items/aa_75.html"
+        ],
+        "view": "brauron"
+      },
+      {
+        "status": "open",
+        "subject": "Gateway and Nike bastion",
+        "evidence": "The sanctuary and gateway occupy different building phases.",
+        "model": "Check the main gateway, the incomplete wings and the Nike parapet against the fifth-century phase.",
+        "sources": [
+          "https://www.ysma.gr/en/monuments/propylaia/"
+        ],
+        "view": "v017"
+      }
+    ]
+  }
+}

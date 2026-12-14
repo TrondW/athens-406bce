@@ -1,0 +1,67 @@
+{
+  "id": "wool",
+  "title": "The copyist",
+  "summary": "A fitted beard changes Damon’s silhouette and leaves his lips clear. The hard edge at the cheek and the regular curls still draw the eye.",
+  "frames": {
+    "conversation": [
+      "Talking to Damon",
+      44.3
+    ],
+    "portrait": [
+      "Damon",
+      38.7
+    ],
+    "myrto": [
+      "Myrto",
+      60
+    ],
+    "street": [
+      "Street of the Tripods",
+      57.1
+    ]
+  },
+  "scores": [
+    [
+      2,
+      "Better jaw definition. The heavy beard, blank gaze and raised shoulders still look artificial."
+    ],
+    [
+      null,
+      "Jaw motion needs a spoken exchange viewed in real time."
+    ],
+    [
+      2.5,
+      "New lid shadow helps. The mantle still looks glossy and stiff."
+    ],
+    [
+      2,
+      "The same set of isolated figures surrounds the cart."
+    ],
+    [
+      null,
+      "No change to quest or sound behaviour in this pass."
+    ],
+    [
+      2,
+      "The beard is an interpretation. It is not evidence about this individual."
+    ],
+    [
+      null,
+      "Damon’s portrait sampled lower this time. A longer run is needed."
+    ]
+  ],
+  "highlights": [
+    "Short strands follow the scanned cheeks, jaw and upper lip. Look at the change in the conversation frame.",
+    "Softened the upper-arm pose and reduced the volume of the cloth. Myrto’s eyes now sit further into shadow."
+  ],
+  "issues": [
+    "A sharp diagonal separates beard from cheek. Loops at the hairline still look stamped on.",
+    "The portrait sample fell from 54.6 to 38.7 fps. This needs investigation before adding more strands."
+  ],
+  "next": "Shape the hair in Blender and vary the direction and depth of the locks. Reduce the rigid shoulder line.",
+  "method": "Same four cameras as the baseline, with independently timed poses. The game canvas was captured in Chrome. Dialogue was triggered in the game.",
+  "odyssey": "Below target. Damon still fails the close conversation test.",
+  "gta": "Parity unsupported. A stronger silhouette does not demonstrate natural responsiveness or performance.",
+  "number": 1,
+  "published": "2026-12-12T18:40:56.546Z"
+}

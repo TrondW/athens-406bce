@@ -1,10 +1,10 @@
 // Core WebGPU Engine for Living Golden Age Athens (Summer 406 BCE)
-// Built on Three.js r186.1 WebGPURenderer + TSL + Tight 4-Cascade CSMShadowNode +
+// Built on Three.js r185 WebGPURenderer + TSL + Tight 4-Cascade CSMShadowNode +
 // 4K Photographic Mediterranean PureSky HDRI/IBL + GTAO/Bloom/AgX Post + astronomy-engine.
 import * as THREE from 'three/webgpu';
 import {
   Fn, float, vec2, texture, reference, renderGroup,
-  screenCoordinate, interleavedGradientNoise, vogelDiskSample,
+  screenCoordinate, interleavedGradientNoise, vogelDiskSample, positionView, smoothstep, mix,
   clamp, max, min,
 } from 'three/tsl';
 import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
@@ -19,12 +19,9 @@ import { createAthensPostProcessing } from './webgpu_post.js';
 import { INTERIOR_GI_UNIFORMS } from '../materials/marble.js';
 import { createMediterraneanStreamWaterMaterial } from '../world/athens_terrain_mesh.js';
 
-/**
- * Lean, Stipple-Free Contact-Hardening PCSS Shadow Filter for WebGPU CSMShadowNode Cascade 0.
- * Uses pure hardware `textureSampleCompare` (10 taps total vs 21 — >52% faster shadow bandwidth + ZERO wide-radius IGN stipple!):
- *   1. 2-point × 2-slice blocker-distance probe (4 hardware-PCF taps at 0.65m & 2.80m toward sun).
- *   2. Tight cache-friendly 6-tap IGN-rotated Vogel-disk hardware PCF (max 5.2 texels — silky smooth with zero stippling!).
- */
+// Cascade zero. Two blocker probes estimate the penumbra for a five-tap
+// bilinear gather. Near the eye use a stable pair of probe directions so
+// tiny changes in depth cannot turn into a stippled pattern on a face.
 const ContactHardeningPCSSFilter = /*@__PURE__*/ Fn(({ depthTexture, shadowCoord, shadow, depthLayer }, builder) => {
   const depthCompare = (uvCoord, cmpZ) => {
     let d = texture(depthTexture, uvCoord);
@@ -45,10 +42,10 @@ const ContactHardeningPCSSFilter = /*@__PURE__*/ Fn(({ depthTexture, shadowCoord
   const depthSign = builder.renderer.reversedDepthBuffer ? float(1.0) : float(-1.0);
 
   const dzNear = float(0.65).div(depthSpan).mul(depthSign);
-  const dzFar = float(2.80).div(depthSpan).mul(depthSign);
 
-  const phiSearch = interleavedGradientNoise(screenCoordinate.xy).mul(6.28318530718);
-  const phiPcf = phiSearch.add(1.61803398875);
+
+  const distanceBlend = smoothstep(2.4,5.5,positionView.z.negate());
+  const phiSearch = mix(float(.37),interleavedGradientNoise(screenCoordinate.xy),distanceBlend).mul(6.28318530718);
 
   // 1. Lean 2-point × 2-slice blocker distance probe (4 hardware-PCF taps)
   const searchRadiiM = [0.055, 0.165];
@@ -69,7 +66,8 @@ const ContactHardeningPCSSFilter = /*@__PURE__*/ Fn(({ depthTexture, shadowCoord
 
   // Fast stipple-free 5-tap rotated quincunx hardware-PCF gather (20 bilinear sub-texels, -47% shadow bandwidth!)
   const penumbraWorldM = clamp(avgBlockerDistM.mul(0.036), float(0.012), float(0.16));
-  const pcfUvRadius = clamp(penumbraWorldM.div(orthoWidth), texelSize.x.mul(0.75), texelSize.x.mul(2.4));
+  const radius = clamp(penumbraWorldM.div(orthoWidth), texelSize.x.mul(.75), texelSize.x.mul(2.4));
+  const pcfUvRadius = mix(texelSize.x.mul(1.12),radius,distanceBlend);
   const zEval = shadowCoord.z.add(depthSign.mul(pcfUvRadius.mul(0.055)));
 
   const tapOffsets = [
@@ -123,6 +121,15 @@ function addSHDirectional(sh, dx, dy, dz, r, g, b, weight) {
   c[8].x += wr * b8; c[8].y += wg * b8; c[8].z += wb * b8;
 }
 
+// In r185 a culled draw can fit in a uniform buffer while its *backing*
+// matrix pool exceeds the GPU limit. Storage buffers keep all matrices
+// addressable across count changes and retain the original typed array.
+export function prepareInstanceStorage(mesh,limit){
+  const a=mesh.instanceMatrix;
+  if(!mesh.isInstancedMesh||a.isStorageInstancedBufferAttribute||a.array.byteLength<=limit)return;
+  mesh.instanceMatrix=new THREE.StorageInstancedBufferAttribute(a.array,16).setUsage(a.usage);
+}
+
 export class AthensWebGPUEngine {
   constructor({ canvas = null, width = window.innerWidth, height = window.innerHeight } = {}) {
     this.width = width;
@@ -144,12 +151,18 @@ export class AthensWebGPUEngine {
     this.camera.position.set(-218, 128, 38);
     this.scene.add(this.camera);
 
+    const hdrRequested = new URLSearchParams(window.location.search).get('hdr')==='1'
+      && !!navigator.gpu && window.matchMedia?.('(dynamic-range: high)').matches === true;
     this.renderer = new THREE.WebGPURenderer({
+      ...(hdrRequested ? {outputType:THREE.HalfFloatType} : {}),
       canvas: canvas || undefined,
       antialias: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    // Bound screen-space passes on Retina monitors. Keep the CSS viewport
+    // and all HUD text native. ?quality=ultra retains the uncapped target.
+    this.ultra = new URLSearchParams(window.location.search).get('quality')==='ultra';
+    this.renderer.setPixelRatio(this.renderScale(width,height));
     this.renderer.setSize(width, height, false);
     this.renderer.toneMapping = THREE.AgXToneMapping;
     this.renderer.toneMappingExposure = 0.84;
@@ -169,7 +182,7 @@ export class AthensWebGPUEngine {
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(2048, 2048);
     this.sunLight.shadow.bias = -0.00068;
-    this.sunLight.shadow.normalBias = 0.068;
+    this.sunLight.shadow.normalBias = 0.047;
     this._viewMode = 'lookout';
 
     this.csm = new CSMShadowNode(this.sunLight, {
@@ -209,6 +222,7 @@ export class AthensWebGPUEngine {
         if (i === 0) {
           sh.mapSize.set(2048, 2048);
           sh.filterNode = ContactHardeningPCSSFilter;
+          this._calibrateCloseShadows(sh);
         } else {
           sh.mapSize.set(1024, 1024);
         }
@@ -307,7 +321,14 @@ export class AthensWebGPUEngine {
   async init() {
     await this.renderer.init();
     this._initialized = true;
-    this.backendName = this.renderer.backend?.isWebGPUBackend ? 'WebGPU' : 'WebGL 2 (fallback)';
+    if(this.renderer.backend?.isWebGPUBackend){
+      const limit=this.renderer.backend.device.limits.maxUniformBufferBindingSize;
+      this._prepareStorage=mesh=>prepareInstanceStorage(mesh,limit);
+    }
+    this.renderer.athensHDR = this.renderer.backend?.isWebGPUBackend === true
+      && this.renderer.backend.parameters.outputType === THREE.HalfFloatType;
+    if(this.renderer.athensHDR)this.renderer.outputColorSpace=THREE.LinearSRGBColorSpace;
+    this.backendName = this.renderer.backend?.isWebGPUBackend ? (this.renderer.athensHDR?'WebGPU HDR':'WebGPU') : 'WebGL 2 (fallback)';
 
     // Prepare PMREMGenerator (used for photographic HDRI IBL, or procedural sky fallback)
     try {
@@ -356,17 +377,14 @@ export class AthensWebGPUEngine {
     return this;
   }
 
-  /**
-   * Precompile WebGPU render pipelines across a full 360°×190° wide-FOV 4-quadrant sweep through
-   * the exact `post.render()` (`scenePass` HDR + CSM) pipeline so turning & walking in Tripods,
-   * Agora, or Acropolis never triggers 100–417ms mid-walk Metal-3 WGSL compilation stalls!
-   * Strictly preserves original camera pose/FOV and keeps cold-boot overhead <= ~1.5s.
-   */
-  async precompileShaders() {
+  // Compile with the same HDR target as a street walk. Changing only
+  // the camera leaves view-culled instances fixed at their spawn counts.
+  async precompileShaders(prepareView) {
     if (!this._initialized || !this.renderer) return 0;
     const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const savedQuat = this.camera.quaternion.clone();
     const savedFov = this.camera.fov;
+    const savedAspect = this.camera.aspect;
     const rotQ = new THREE.Quaternion();
     const upAxis = new THREE.Vector3(0, 1, 0);
     const savedFrameCount = this._frameCount;
@@ -374,37 +392,43 @@ export class AthensWebGPUEngine {
       this._syncSunPosition();
       this._updateInteriorAmbientMood();
 
-      // Widen FOV to 95° temporarily so 4 orthogonal yaw quadrants cover 100% of the surrounding sphere
-      // (ground cobbles to Acropolis summit, Agora & Melite) with zero mid-walk Metal-3 WGSL compile stalls!
+      // Use a square projection if the display is narrow so the sweep
+      // covers the sides of the street on portrait displays as well.
       this.camera.fov = 95;
+      this.camera.aspect = Math.max(1, savedAspect);
       this.camera.updateProjectionMatrix();
-
-      // 1. Warm all 3 CSM cascades + post pipeline at initial pose
-      this._shadowsDirty = true;
-      this._updateShadowCadence(0);
-      if (this.post) {
-        this.post.render();
-      } else {
-        this.renderer.render(this.scene, this.camera);
-      }
-
-      // 2. Sweep the remaining 3 cardinal quadrants (+90°, +180°, +270°): warm `scenePass` HDR pipelines
-      //    across the full 360°×190° sphere without redundant CSM passes
       const lights = this.csm?.lights || [];
-      for (let q = 1; q <= 3; q++) {
+      // The streamer already chose the street's full and distant shells.
+      // Instance count and vertex layout can produce different shaders
+      // within the same material. Include active masonry batches on the
+      // first draw, even those just outside the arrival frustum.
+      const architecture = [];
+      if(this._prepareStorage)this.worldRoot.traverse(this._prepareStorage);
+      this.worldRoot.traverseVisible(mesh => {
+        if (!mesh.isMesh || !mesh.frustumCulled) return;
+        if (mesh.userData.isNeighborhoodFull || mesh.userData.isNeighborhoodLod ||
+            mesh.material?.name?.startsWith('stone:')) architecture.push(mesh);
+      });
+      for (let q = 0; q < 4; q++) {
         rotQ.setFromAxisAngle(upAxis, (Math.PI * 0.5) * q);
         this.camera.quaternion.copy(savedQuat).premultiply(rotQ);
         this.camera.updateMatrixWorld();
-        for (let i = 0; i < lights.length; i++) {
-          if (lights[i]?.shadow) {
-            lights[i].shadow.autoUpdate = false;
-            lights[i].shadow.needsUpdate = false;
+        prepareView?.();
+        if (q === 0) {
+          this._shadowsDirty = true;
+          this._updateShadowCadence(0);
+          for (const mesh of architecture) mesh.frustumCulled = false;
+        } else {
+          for (const light of lights) if (light.shadow) {
+            light.shadow.autoUpdate = false;
+            light.shadow.needsUpdate = false;
           }
         }
-        if (this.post) {
-          this.post.render();
-        } else {
-          this.renderer.render(this.scene, this.camera);
+        try {
+          if (this.post) this.post.render();
+          else this.renderer.render(this.scene, this.camera);
+        } finally {
+          if (q === 0) for (const mesh of architecture) mesh.frustumCulled = true;
         }
       }
 
@@ -416,11 +440,13 @@ export class AthensWebGPUEngine {
       console.warn('[webgpu_engine] precompileShaders failed (continuing lazily):', err);
     } finally {
       this.camera.fov = savedFov;
+      this.camera.aspect = savedAspect;
       this.camera.updateProjectionMatrix();
       this.camera.quaternion.copy(savedQuat);
       this.camera.updateMatrixWorld();
       this._frameCount = savedFrameCount;
       this._shadowsDirty = true;
+      prepareView?.();
     }
     const elapsedMs = Number(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0).toFixed(1));
     console.log(`[webgpu_engine] precompileShaders (360° wide-FOV 4-quadrant warmup) completed in ${elapsedMs}ms`);
@@ -465,43 +491,19 @@ export class AthensWebGPUEngine {
 
     this.dateSpec.localSolarHour = localSolarHour;
     this.skyState = computeAthensSkyState(this.dateSpec);
-    const { dir: rawDir, altitudeDeg: rawAlt, azimuthDeg: rawAz } = this.skyState.sun;
-
-    // R41 `[11]` V4 Agora Cross-Lighting (`11.55h`, authentic 406 BCE `az 161.8°` = 71.8° SSE raking cross-light):
-    // Clamp high midday sun (`rawAlt > 44.5°`, e.g. `11.55h` `66.8° -> 44.5°`) while preserving exact 406 BCE azimuth,
-    // so afternoon shots (`01–10`/`12`, `26–34°`) stay 100% bit-identical while `11` casts crisp diagonal side shadows
-    // across every citizen & market stall, carves 50/50 sunlit/shadow modeling on every Stoa Doric column, AND keeps
-    // ~87% of the Stoa colonnade floor in dark Cascade-0 CSM roof shadow!
-    let effAlt = rawAlt;
-    let effAz = rawAz;
-    let effDir = rawDir;
-    if (rawAlt > 44.5) {
-      effAlt = 44.5;
-      const rad = THREE.MathUtils.degToRad(effAlt);
-      const horizLen = Math.hypot(rawDir[0], rawDir[2]) || 1;
-      const cosAlt = Math.cos(rad);
-      effDir = [
-        (rawDir[0] / horizLen) * cosAlt,
-        Math.sin(rad),
-        (rawDir[2] / horizLen) * cosAlt,
-      ];
-      this.skyState.sun.dir = effDir;
-      this.skyState.sun.altitudeDeg = effAlt;
-    }
-
+    // Keep the directional light, sky disc and shadow lengths on the same
+    // astronomical altitude, including the high midday summer sun.
+    const { dir: effDir, altitudeDeg: effAlt, azimuthDeg: effAz } = this.skyState.sun;
     const cal = updateSkyFromSolarAltitude(effDir, effAlt);
     const nightT = cal.nightT ?? 0;
 
-    // Sculptural 35° golden Mediterranean sunlight by day, transitioning seamlessly into crisp silver-blue
-    // Aegean moonlight (`0x7ca6e2`) after sunset so 24-hour night exploration stays luminous & atmospheric!
-    const warm5000K = new THREE.Color(0xffcf94);
     const moonBlue = new THREE.Color(0x7ca6e2);
     if (nightT > 0.55) {
       this.sunLight.color.copy(moonBlue);
       this.sunLight.intensity = THREE.MathUtils.lerp(0.25, 1.05, Math.min(1, (nightT - 0.55) / 0.45));
     } else {
-      this.sunLight.color.copy(cal.sunColor).lerp(warm5000K, 0.78 * cal.dayT);
-      this.sunLight.intensity = Math.max(0.25 * nightT, cal.sunIntensity * 1.44);
+      this.sunLight.color.copy(cal.sunColor);
+      this.sunLight.intensity = Math.max(0.25 * nightT, cal.sunIntensity * 1.28);
     }
     this._baseDaySunIntensity = this.sunLight.intensity;
     this._baseBgIntensity = cal.backgroundIntensity;
@@ -612,10 +614,22 @@ export class AthensWebGPUEngine {
     this.updates.push(fn);
   }
 
+  // Depth bias is normalized to the full light frustum (about 500 m).
+  // Use a metric offset for the close street cascade so a 15 cm high
+  // object still casts a shadow. Distant cascades retain their own bias.
+  _calibrateCloseShadows(shadow) {
+    if (!shadow) return;
+    const street = this._viewMode === 'street';
+    const span = shadow.camera.far - shadow.camera.near;
+    shadow.bias = street ? -0.012 / span : this.sunLight.shadow.bias;
+    shadow.normalBias = street ? 0.014 : this.sunLight.shadow.normalBias;
+  }
+
   setViewMode(mode) {
     const next = mode === 'street' ? 'street' : 'lookout';
     if (this._viewMode === next) return;
     this._viewMode = next;
+    this._calibrateCloseShadows(this.csm?.lights[0]?.shadow);
     // Tighten camera near clip to 0.14m in street/interior walk mode so pressing against closed doors or
     // solid walls (playerRadius 0.42m) NEVER X-ray clips through them! Keep 0.5m in high aerial lookouts.
     const wantNear = next === 'street' ? 0.14 : 0.5;
@@ -633,7 +647,13 @@ export class AthensWebGPUEngine {
     this._shadowsDirty = true;
   }
 
+  renderScale(width,height) {
+    const native = Math.min(window.devicePixelRatio || 1, 1.5);
+    return this.ultra ? native : Math.min(native, Math.sqrt(2480000 / Math.max(1,width*height)));
+  }
+
   resize(width, height) {
+    this.renderer.setPixelRatio(this.renderScale(width,height));
     this.width = width;
     this.height = height;
     this.camera.aspect = width / height;
@@ -718,7 +738,7 @@ export class AthensWebGPUEngine {
         if (dSq > distSqThresh[i] || qDot < quatDotThresh[i]) {
           this._csmStale[i] = true;
         } else if (
-          (i === 0 && this._frameCount % 64 === 0)
+          (i === 0 && this._frameCount % (this._viewMode === 'street' ? 5 : 64) === 0)
           || (i === 1 && this._frameCount % 128 === 16)
           || (i >= 2 && this._frameCount % 192 === 32)
         ) {
@@ -794,8 +814,8 @@ export class AthensWebGPUEngine {
     // Balanced Mediterranean sun:sky ratio + warm sunlit ground bounce keeps shaded city houses (`06`/`22`)
     // rich warm limestone/ochre instead of charcoal-gray while preserving deep dramatic colonnade shadows!
     // Closed interiors (`04`) & open courtyard (`03`) stay 100% locked!
-    const hemiMult = !insideInterior ? 0.62 : (isOpenCourtyard ? 1.00 : 0.18);
-    const envMult = !insideInterior ? 0.60 : (isOpenCourtyard ? 0.78 : 0.18);
+    const hemiMult = !insideInterior ? 0.51 : (isOpenCourtyard ? 1.00 : 0.18);
+    const envMult = !insideInterior ? 0.51 : (isOpenCourtyard ? 0.78 : 0.18);
     this.hemiLight.intensity = this._baseHemiIntensity * hemiMult;
     this.scene.environmentIntensity = this._baseEnvIntensity * envMult;
     if (this.post?.uniforms?.aoStrength) {
@@ -849,9 +869,9 @@ export class AthensWebGPUEngine {
         // Rich sunlit Pentelic/limestone/terracotta ground bounce upward (-Y): warms shaded house walls (`06`/`22`) & eaves!
         addSHDirectional(sh, 0, -1, 0, 1.24, 0.94, 0.56, 0.62 * dayT);
         // Opposite-sun lower-hemisphere reflected terrace/street bounce: lifts shaded plaster/masonry cleanly off charcoal-gray!
-        addSHDirectional(sh, -sx, -0.24, -sz, 1.20, 0.92, 0.58, 0.58 * dayT);
+        addSHDirectional(sh, -sx, -0.24, -sz, 1.06, 0.89, 0.74, 0.41 * dayT);
         // Controlled Aegean zenith sky fill (+Y)
-        addSHDirectional(sh, 0, 1, 0, 0.32, 0.52, 0.82, 0.20 * dayT);
+        addSHDirectional(sh, 0, 1, 0, 0.46, 0.65, 0.96, 0.39 * dayT);
         // Soft warm-neutral cross-hemisphere Mediterranean street bounce
         addSHDirectional(sh, sz, 0.22, -sx, 0.72, 0.70, 0.64, 0.18 * dayT);
         addSHDirectional(sh, -sz, 0.22, sx, 0.72, 0.70, 0.64, 0.18 * dayT);
@@ -965,6 +985,7 @@ export class AthensWebGPUEngine {
     this._syncSunPosition();
     for (const fn of this.updates) fn(this.time, dt);
     this._updateInteriorAmbientMood();
+    if(this._prepareStorage)this.worldRoot.traverseVisible(this._prepareStorage);
     this._updateShadowCadence(dt);
     if (this.post) {
       this.post.render();

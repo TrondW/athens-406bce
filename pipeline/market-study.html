@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Under the awning · Athens 406 BCE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171916;color:#f8f0df;font:16px/1.5 system-ui,sans-serif}
+main{width:min(94%,1180px,113vh);margin:3vh auto 5vh}
+header,section,footer{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap}
+header,footer{font:12px/1.6 ui-monospace,monospace;letter-spacing:.11em;text-transform:uppercase;color:#dfb98a}
+header{padding-bottom:1em;border-bottom:1px solid #ffffff35}
+h1{font:normal clamp(32px,4.7vw,62px)/1.04 Georgia,serif;letter-spacing:-.035em;margin:.44em 0 .24em}
+p{max-width:78ch;color:#d1cec3;margin:.4em 0 1.4em}
+figure{margin:0;position:relative;overflow:hidden;--cut:50%;background:#302f29;aspect-ratio:8/5}
+img{display:block;width:100%;height:100%;object-fit:contain}
+#left,.line,input{position:absolute;inset:0}
+#left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.line{left:var(--cut);width:2px;background:#fff9ea;transform:translateX(-50%);box-shadow:0 0 6px #0008}
+.line:before{content:"‹   ›";white-space:pre;position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#fff9ea;color:#171916;width:42px;height:42px;box-shadow:0 2px 9px #0004;text-align:center;font:22px/40px Georgia,serif}
+input{margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within,button:focus-visible{outline:3px solid #f5c991;outline-offset:3px}
+section{padding:14px 0;gap:6px}
+button{border:1px solid #ffffff45;color:inherit;background:transparent;font:500 14px system-ui;padding:10px 18px;border-radius:40px;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#f6e9d4;color:#1c211a}
+footer{letter-spacing:.02em;border-top:1px solid #ffffff35;padding-top:1em;text-transform:none;color:#b8b7ac}
+a{color:#dfb98a}
+@media(max-width:660px){main{margin:22px auto}header{gap:2px}header,footer{font-size:11px}button{font-size:12px;padding:9px 11px}p{font-size:14px}.line:before{width:32px;height:32px;font-size:17px;line-height:30px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>Athens &nbsp; / &nbsp; 406 BCE</span><span>Street of the Tripods</span></header>
+<h1>Under the awning</h1>
+<p>Drag the divider across the painted jar and the baskets. On the right, sunlight reflected from the street and wall brings out the figures and the weave in the shade.</p>
+<figure aria-label="Diffuse light comparison">
+  <img src="bounce.png" alt="Warm reflected light reveals the baskets and flowers under the awning.">
+  <img id="left" src="direct.png" alt="The same composition with diffuse reflections disabled.">
+  <div class="line" aria-hidden="true"></div>
+  <input type="range" value="50" min="0" max="100" aria-label="Percentage of frame without diffuse bounce">
+</figure>
+<section aria-label="Compare lighting">
+<button data-cut="100">No bounce</button><button data-cut="50">Split view</button><button data-cut="0">Three bounces</button>
+</section>
+<p>Both Blender Cycles renders use the same camera, sun, sky and exposure. The market meshes come from Athens. Simplified paving and a wall stand in for the surrounding city. Only the diffuse bounce limit changes.</p>
+<footer><span>Hydria · Orpheus Painter, attributed · ca. 430 BCE</span><a href="https://www.metmuseum.org/art/collection/search/250552">The Met · 17.230.15 · Public domain ↗</a></footer>
+</main>
+<script>
+const frame = document.querySelector('figure');
+const range = document.querySelector('input');
+const line = document.querySelector('.line');
+const buttons = document.querySelectorAll('button');
+function show(value) {
+  range.value = value;
+  frame.style.setProperty('--cut', value + '%');
+  line.hidden = value === '0' || value === '100';
+  for (const button of buttons) button.setAttribute('aria-pressed', button.dataset.cut === value);
+}
+range.oninput = () => show(range.value);
+for (const button of buttons) button.onclick = () => show(button.dataset.cut);
+show(range.value);
+</script>
+</body>
+</html>

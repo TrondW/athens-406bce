@@ -240,9 +240,9 @@ async function main() {
       fastTraveledAwayFromTripods: Math.hypot(afterMapTravel.x - 218.5, afterMapTravel.z - 62.5) > 25.0,
     };
 
-    // 5. Solid Monument Plinth Collision (Lysikrates Choregic Shrine @ 220, 53.5)
+    // 5. Solid Monument Plinth Collision (2.3 m square tripod base @ 220, 53.5)
     await page.evaluate(() => {
-      // Stand 4m west of shrine facing directly East (-Math.PI/2 -> +X)
+      // Stand 4m west of tripod facing directly East (-Math.PI/2 -> +X)
       window.__WALKER.enterAt(216.0, 53.5, -Math.PI * 0.5, -0.02);
     });
     await page.keyboard.down('KeyW');
@@ -252,7 +252,9 @@ async function main() {
     telemetry.checks.monumentCollision = {
       finalX: shrineHit.x, finalZ: shrineHit.z,
       distFromCenterM: shrineDist,
-      blockedCleanly: shrineDist >= 2.25 && shrineHit.hitCount > 0,
+      // 1.15 m half-width viewed along the diagonal + 0.42 m capsule.
+      blockedCleanly: Math.abs(shrineDist - (1.15 * Math.SQRT2 + .42)) < .04
+        && shrineHit.hitCount > 0 && shrineHit.hitTag === 'monument:tripod',
       hitTag: shrineHit.hitTag,
     };
 

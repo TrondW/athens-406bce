@@ -1,0 +1,68 @@
+{
+  "id": "tailoring",
+  "title": "Hair and linen",
+  "summary": "Damon’s forehead, shoulders and sleeve edges have been refitted. The portrait shows more natural shadow under the collar, but the eyes remain fixed.",
+  "archive": "copyist/paving-1",
+  "frames": {
+    "conversation": [
+      "Talking to Damon",
+      48.1975114346137
+    ],
+    "portrait": [
+      "Damon",
+      40.5
+    ],
+    "myrto": [
+      "Myrto",
+      41.65426956263005
+    ],
+    "fountain": [
+      "At the fountain",
+      39.5
+    ]
+  },
+  "scores": [
+    [
+      2.5,
+      "The hair sits closer to the scalp, though the fringe still forms chunky spikes."
+    ],
+    [
+      1.5,
+      "The mouth opens at a steady rate regardless of punctuation."
+    ],
+    [
+      3,
+      "The mantle sits more naturally on the tunic. Its broad blue folds still appear stiff."
+    ],
+    [
+      2,
+      "Bystanders face the street with little sign of shared activity."
+    ],
+    [
+      2.5,
+      "Both conversations opened and focus returned to the player. The recorded cues do not prove audio quality."
+    ],
+    [
+      2,
+      "Dress and hairstyles are artistic interpretations."
+    ],
+    [
+      2.5,
+      "The approach and return averaged 31.6 and 32.3 fps, with little room for extra detail."
+    ]
+  ],
+  "highlights": [
+    "Blender fitted the hair and baked local shading for the copyist’s clothing. In the conversation frame the background softens while the face stays sharp.",
+    "The recorded walk reached Damon and Myrto and returned without changing quest progress."
+  ],
+  "issues": [
+    "An overly even fringe and straight gaze still give the impression of a doll.",
+    "The street remains quiet despite several people standing only steps apart."
+  ],
+  "next": "Inspect the relationship between people, objects and the raised tripod along the approach.",
+  "method": "Reviewed the project’s archived Chrome WebGPU capture copyist/paving-1. Each 1440 × 810 view was timed for about two seconds at 15:15. The portrait framing differs from the earlier tall captures.",
+  "odyssey": "Below target. Eyes, mouths and hands need a more convincing performance.",
+  "gta": "Parity unsupported. The short walk and static poses cannot demonstrate responsive city life.",
+  "number": 3,
+  "published": "2026-12-12T19:47:31.374Z"
+}

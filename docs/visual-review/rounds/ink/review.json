@@ -1,0 +1,83 @@
+{
+  "id": "ink",
+  "title": "Beyond the market",
+  "summary": "The new edge treatment softens isolated dots in dark hair. Going from the stall to the Agora exposed a much larger failure. One frame took nearly 26 seconds.",
+  "frames": {
+    "thaleia": [
+      "Thaleia’s garlands",
+      0.5
+    ],
+    "agora": [
+      "The Agora",
+      4.7
+    ],
+    "parthenon": [
+      "West forecourt",
+      1.7
+    ],
+    "conversation": [
+      "Talking to Damon",
+      28.6
+    ],
+    "portrait": [
+      "The copyist",
+      35.5
+    ],
+    "street": [
+      "Street of the Tripods",
+      23.2
+    ],
+    "uphill": [
+      "Looking uphill",
+      4.9
+    ],
+    "opening": [
+      "Back at the stall",
+      35.5
+    ]
+  },
+  "scores": [
+    [
+      2,
+      "Thaleia’s fingers hang open. The same faces and poses are too easy to spot."
+    ],
+    [
+      2,
+      "The mouth pulls to a point in mid-sentence. The market crowd looks posed."
+    ],
+    [
+      2.5,
+      "Cleaner edges in the shadows. Temple paving still looks like a flat sheet."
+    ],
+    [
+      2.5,
+      "More people in the Agora, but few seem to have business at the stalls."
+    ],
+    [
+      2,
+      "The quest moves between districts. The transition can interrupt it for seconds."
+    ],
+    [
+      2,
+      "The painted temple is an interpretation. The paving needs a source and better material detail."
+    ],
+    [
+      0.5,
+      "First visit to Thaleia hit 25.8 seconds between frames. The repeat reached 16.3 fps."
+    ]
+  ],
+  "highlights": [
+    "Edge detection now uses brightness differences as they appear on screen. Isolated bright and dark pixels get a small local correction.",
+    "The studio now measures the full camera sample. It reports the 95th percentile and the longest wait."
+  ],
+  "issues": [
+    "The first trip to the Agora stalled for 25.8 seconds. Returning to the stall on the second pass also stalled for 5.7 seconds.",
+    "The temple court has hard black lines across a blank floor. The pigeons look like toys."
+  ],
+  "next": "Break up the blank temple paving and refine the birds. Investigate delays on first visits independently of rendering quality.",
+  "method": "Unedited Chrome WebGPU frames. Rates cover at least 3.5 seconds and 20 animation intervals following each camera jump, including stalls. Other game views were open. A second pass measured 25.7 fps uphill, 16.3 at Thaleia’s stall, 25.4 in the Agora and 16.0 on the Acropolis. The earlier short samples are not directly comparable.",
+  "odyssey": "Below target. The crowded market has depth, but hands, repeated poses and pavement give the scene away.",
+  "gta": "Below target. Multi-second freezes make traversal unreliable.",
+  "number": 8,
+  "published": "2026-12-12T20:04:07.354Z"
+}

@@ -1,4 +1,9 @@
-// Verified Summer 406 BCE Vertical Slice 1 Monument Registry (Acropolis, Slopes, Classical Agora, Civic Hills)
+// The roofed Chalkotheke is disputed. La Follette's 1986 re-examination
+// places construction in the fourth century. Keep Stevens's earlier dating
+// as an explicit comparison, including its collisions, labels and planting.
+const earlyHall = new URLSearchParams(globalThis.location?.search).get('chalkotheke') === 'early';
+
+// Summer 406 BCE Vertical Slice 1 Monument Registry (Acropolis, Slopes, Classical Agora, Civic Hills)
 // Coordinates in Local Acropolis ENU meters (+X East, -Z North), verified against OpenStreetMap Overpass
 // ruin polygons, ASCSA Athenian Agora plans, YSMA Acropolis Restoration Service drawings, and Travlos.
 
@@ -60,23 +65,25 @@ export const MONUMENTS_406BCE = {
   brauroneion: {
     name: 'Sanctuary of Artemis Brauronia',
     district: 'Acropolis',
-    completed: 'c. 420 BCE',
+    completed: 'c. 440–430 BCE (proposed)',
     enu: [-106.0, 8.0],
     bearingDeg: 350.0,
-    W: 38.0,
-    D: 6.8,
-    source: 'Travlos / Hurwit',
+    W: 39.4,
+    D: 6.9,
+    // Projection is from the north wall line. Width is reconstructed.
+    rooms: { width: 7.4, projection: 10.1, engaged: [-1.68, 1.68] },
+    source: 'Perseus aa_75, Coulton / Stevens / Travlos',
   },
-  chalkotheke: {
-    name: 'Chalkotheke (406 BCE hall only, no N portico)',
+  ...(earlyHall ? { chalkotheke: {
+    name: 'Chalkotheke (earlier dating hypothesis)',
     district: 'Acropolis',
     completed: 'c. 450 BCE',
     enu: [-65.0, 22.0],
     bearingDeg: 78.0,
     W: 16.0,
     L: 43.0,
-    source: 'YSMA / Hurwit',
-  },
+    source: 'Stevens, earlier reconstruction (Perseus aa_38)',
+  }} : {}),
   arrephorion: {
     name: 'Arrephorion',
     district: 'Acropolis',
@@ -161,6 +168,7 @@ export const MONUMENTS_406BCE = {
     source: 'OSM way/27917370 + ASCSA',
   },
   royal_stoa: {
+    stoaPlan: 'royal',
     name: 'Royal Stoa (Stoa Basileios — Site of Euthyphro)',
     district: 'Agora (NW)',
     completed: 'c. 500 / mid-5th c. BCE',
@@ -171,6 +179,7 @@ export const MONUMENTS_406BCE = {
     source: 'OSM way/145662887 + ASCSA',
   },
   stoa_zeus: {
+    stoaPlan: 'zeus',
     name: 'Stoa of Zeus Eleutherios (Socrates Haunt)',
     district: 'Agora (W)',
     completed: 'c. 420 BCE',
@@ -181,6 +190,7 @@ export const MONUMENTS_406BCE = {
     source: 'OSM way/145662912 + ASCSA',
   },
   stoa_poikile: {
+    stoaPlan: 'painted',
     name: 'Stoa Poikile (Painted Stoa)',
     district: 'Agora (N)',
     completed: 'c. 460 BCE',
@@ -217,6 +227,9 @@ export const MONUMENTS_406BCE = {
     enu: [-418.31, -374.30],
     bearingDeg: 95.0,
     radius: 9.15, // 18.3m exterior diameter
+    // North service wing. Its position is attested, its regular outline is
+    // schematic. Local +Z faces the square and local +X points north.
+    kitchen: { x: 10.94, z: -.62, width: 4.9, depth: 5.62 },
     source: 'OSM way/145662892 + ASCSA',
   },
   altar_twelve_gods: {
@@ -307,6 +320,10 @@ export const MONUMENTS_406BCE = {
     bearingDeg: 90.11,
     W: 41.0,
     L: 108.0,
+    // Estimated remains in the idle precinct. Coordinates are local to the platform.
+    courses: {offset:9.8,halfLength:41.4,width:1.24},
+    drums: [[-16,-44,1.15],[-10.6,-44,.82],[-5.3,-44,1.07],
+      [10.6,-44,.91],[-16,-32,.72],[16,-38,1.12],[16,17,.84],[16,32,.67],[-16,32,.88]],
     source: 'OSM way/63765671 + Travlos',
   },
   apollo_delphinios: {

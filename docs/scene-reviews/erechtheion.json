@@ -1,0 +1,29 @@
+{
+  "location": "erechtheion",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "screen",
+        "subject": "West façade",
+        "status": "corrected",
+        "evidence": "The Classical façade had an open grille between the Ionic columns. The familiar three windows belong to a later repair.",
+        "model": "Five screened bays now have an open space behind them. Bar spacing and the depth of the recess are interpretive.",
+        "sources": [
+          "https://perseus-aa.github.io/items/aa_44.html",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=40"
+        ]
+      },
+      {
+        "view": "v015",
+        "subject": "Construction phase",
+        "status": "interpretation",
+        "evidence": "The restoration service dates the temple to 421–406 BCE.",
+        "model": "The city shows the building completed. Its precise state in the summer of 406 is uncertain.",
+        "sources": [
+          "https://www.ysma.gr/en/monuments/erechtheion/"
+        ]
+      }
+    ]
+  }
+}

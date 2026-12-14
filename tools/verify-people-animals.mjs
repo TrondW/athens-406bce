@@ -7,6 +7,7 @@
 //
 // Usage:
 //   node tools/verify-people-animals.mjs --tag baseline_r57
+import {copyistStand} from '../src/living/market-arrival.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -44,9 +45,8 @@ const PEOPLE_SHOTS = [
     file: 'p01_hero_male_face_macro.png',
     label: 'P01 · Hero Orator Portrait Macro (Face/Eyes/Beard/Skin)',
     kind: 'heroSubject',
-    // Hero orator (hi=1 Demosthenes) at (221.15, 60.55) yaw=-2.18 -> look straight at face from 1.75m in front!
-    subjectXZ: [221.15, 60.55],
-    subjectYaw: -2.18,
+    subjectXZ: [copyistStand.x,copyistStand.z],
+    subjectYaw: copyistStand.yaw,
     camDist: 1.85,
     camSide: 0.32,
     camH: 1.50,
@@ -430,7 +430,7 @@ async function main() {
       if (res.status() >= 400 && !res.url().includes('favicon')) httpErrors.push(`${res.status()} ${res.url()}`);
     });
 
-    await page.goto(`http://127.0.0.1:${server.port}/?view=1`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.goto(`http://127.0.0.1:${server.port}/?view=1&people=1`, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForFunction(() => window.__READY === true, { timeout: 120000 });
     await page.evaluate(() => {
       if (typeof window.__setHudVisible === 'function') window.__setHudVisible(false);

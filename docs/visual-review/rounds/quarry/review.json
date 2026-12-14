@@ -1,0 +1,71 @@
+{
+  "id": "quarry",
+  "title": "The west court",
+  "summary": "Bevelled edges, mineral grain and grit give the stone a surface. A closer look still reveals a very regular grid and a few dark joints.",
+  "frames": {
+    "approach": [
+      "West approach",
+      1.3
+    ],
+    "parthenon": [
+      "West forecourt",
+      9.4
+    ],
+    "paving": [
+      "Stone underfoot",
+      7.1
+    ],
+    "olive": [
+      "The sacred olive",
+      8.2
+    ],
+    "opening": [
+      "Return to the market",
+      13.9
+    ]
+  },
+  "scores": [
+    [
+      2,
+      "Repeated tunics stand out against the lighter court."
+    ],
+    [
+      2,
+      "The pigeons look like two blue balls. The visitor seems to hold an invisible object."
+    ],
+    [
+      3,
+      "Better stone grain, edges and tonal range. Slabs need more varied wear and accumulated dirt."
+    ],
+    [
+      2,
+      "There is movement but little sense of sanctuary activity."
+    ],
+    [
+      null,
+      "This was a camera study. No new interaction test."
+    ],
+    [
+      2,
+      "A reconstruction of stone surfaces. The precise stone, joints and extent of paving are speculative."
+    ],
+    [
+      0.5,
+      "The first approach hit 12.15 seconds between frames. The stone close-up ran at 7.1 fps."
+    ]
+  ],
+  "highlights": [
+    "Each block has a narrow chamfer. The joints follow the individual stones on the slope.",
+    "The ground uses two scales of a photographic rock surface plus soil along the edges. Compare West forecourt with Round 08."
+  ],
+  "issues": [
+    "One earlier approach sampled 1.9 fps. This one hit 1.3. Other tests were open in Chrome, so the cost of the new material is uncertain.",
+    "The bright plaza lacks convincing wear patterns and the birds have no visible feet."
+  ],
+  "next": "Bring the Blender pigeon into the game’s moving flock. Check wing attachment during takeoff. Isolate this camera from other active studios.",
+  "method": "Five live Chrome WebGPU views. Each includes at least 3.5 seconds and 20 frame intervals. The West forecourt repeats Round 08. The West approach looks up from the same spot. Measurements include streaming and contention from other views.",
+  "odyssey": "Below target. The painted roofline carries the scene. Ground-level activity and wear still lag behind it.",
+  "gta": "Below target. Performance alone rules out parity.",
+  "number": 9,
+  "published": "2026-12-12T20:08:45.692Z"
+}

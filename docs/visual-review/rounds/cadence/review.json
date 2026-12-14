@@ -1,0 +1,93 @@
+{
+  "id": "cadence",
+  "title": "A quieter expression",
+  "summary": "A smaller jaw movement takes the point out of Damon’s beard as he speaks. Look at his crown during the turn. The dark flecks are still visible.",
+  "movie": "conversation",
+  "detail": "Round 11 on the left and 12 on the right. Same camera, different moments in the line. The turn of the head varies.",
+  "frames": {
+    "conversation": [
+      "Talking to Damon",
+      13
+    ],
+    "portrait": [
+      "At the stall",
+      14.6
+    ],
+    "myrto": [
+      "Myrto",
+      36.2
+    ],
+    "street": [
+      "Street of the Tripods",
+      25.2
+    ],
+    "uphill": [
+      "Looking uphill",
+      8
+    ],
+    "thaleia": [
+      "Thaleia’s garlands",
+      0.7
+    ],
+    "agora": [
+      "The Agora",
+      27.5
+    ],
+    "parthenon": [
+      "West forecourt",
+      4.4
+    ],
+    "approach": [
+      "West approach",
+      21.8
+    ],
+    "opening": [
+      "Return to the market",
+      32
+    ]
+  },
+  "scores": [
+    [
+      2.5,
+      "Eyes are less bright and the jaw is softer. The parting still breaks up."
+    ],
+    [
+      2.5,
+      "A blink interrupts the gaze and the chin follows the line. Most of the body stays rigid."
+    ],
+    [
+      3,
+      "Sunlight through the awnings gives the market depth. Hair loses its texture at the edges."
+    ],
+    [
+      2.5,
+      "The street has movement and different daily activities, but matching figures still stand close together."
+    ],
+    [
+      2,
+      "The line drives the expression. The video is silent and does not test voice performance."
+    ],
+    [
+      2,
+      "Costume and staging are interpretations. No new source material for the figures this round."
+    ],
+    [
+      0.5,
+      "A 26.88 second gap follows the cut to the garlands. The city streamer call took less than 1 ms there, while a render call took 18.83 seconds."
+    ]
+  ],
+  "highlights": [
+    "The lower lip and chin now move together over a wider area. The corners pull in less.",
+    "A larger iris, darker sclera and smaller reflection take the bright white edge off the eyes."
+  ],
+  "issues": [
+    "A first animation callback for the conversation took another 9.63 seconds before the interval sample began.",
+    "A repeat reached 53.4 fps in dialogue and 18.1 by Thaleia. The same locations ran far slower on the first visit."
+  ],
+  "next": "Check the light on both sides of the fine locks against these moving frames. Investigate the material cost of first visits.",
+  "method": "Ten Chrome game captures at native size. Rates include at least 20 intervals over at least 3.5 seconds starting at the first sampled callback. Each move and first callback are timed separately. Other tabs were active. A separate silent recording ran at 1440 × 810.",
+  "odyssey": "Below target. The face is easier to read but the mouth and eyes still feel posed.",
+  "gta": "Below target. Shifting from one district to another can suspend the action for many seconds.",
+  "number": 12,
+  "published": "2026-12-12T20:26:32.200Z"
+}

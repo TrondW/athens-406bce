@@ -1,0 +1,77 @@
+{
+  "id": "nap",
+  "title": "Light on the curls",
+  "summary": "Watch Damon turn toward you. The black patches at the crown have cleared, though the fringe and beard still end in a hard line.",
+  "movie": "conversation",
+  "detail": "Damon at the stall, Round 12 on the left and 13 on the right. Follow the top edge of the hair. The head pose and expression vary during speech.",
+  "frames": {
+    "conversation": [
+      "Talking to Damon",
+      20
+    ],
+    "portrait": [
+      "At the stall",
+      27.4
+    ],
+    "myrto": [
+      "Myrto’s headband",
+      17.1
+    ],
+    "street": [
+      "Street of the Tripods",
+      16
+    ],
+    "uphill": [
+      "Looking uphill",
+      4.1
+    ],
+    "opening": [
+      "Return to the market",
+      18.5
+    ]
+  },
+  "scores": [
+    [
+      3,
+      "Damon’s crown holds together as he turns. His beard has a sharp edge and both residents have stiff hands."
+    ],
+    [
+      2.5,
+      "The glance and blink read in motion. The shoulders and wrists have little to say."
+    ],
+    [
+      3,
+      "Fine locks catch the light without black dots. Bright cloth still lacks the weight of woven wool."
+    ],
+    [
+      2.5,
+      "A market cart, a sleeping cat and the birds bring the street to life. The stallholders repeat gestures without making contact."
+    ],
+    [
+      2,
+      "The player can approach and speak to the merchant. This recording does not assess sound."
+    ],
+    [
+      2,
+      "The grooming is an artistic reconstruction. A convincing render cannot verify the cut or style for the period."
+    ],
+    [
+      1,
+      "The first uphill turn took 3.72 seconds for one frame. A repeat averaged 21 fps with a 118 ms peak."
+    ]
+  ],
+  "highlights": [
+    "Thin strands now take their lighting from the outward surface of each lock sculpted in Blender. The same fix applies to the beard.",
+    "The comparison crop shows the change at the crown. The silent clip tests the silhouette through the turn."
+  ],
+  "issues": [
+    "The line is animated from text. Mouth movement has no recorded voice to follow.",
+    "Camera motion still stutters. The previous cross-city run also found a 26.88-second gap at the flower stall. This local circuit does not resolve it."
+  ],
+  "next": "Separate the first render cost of crowds, architecture and shadows at the Agora. Bring hands into contact with the stall goods.",
+  "method": "Six native Chrome views of the game and a separate 1440 × 810 silent recording of 105 frames over 8.99 seconds. First-pass labels cover at least 3.5 seconds and 20 animation intervals. A second pass reached 32.9 fps with Damon, 26.9 at Myrto and 19.5 on the street. Other tabs remained open.",
+  "odyssey": "Below target. The faces hold up better in profile, but their expressions and physical interaction are too limited.",
+  "gta": "Below target. The stalls and the cast’s limited responses still break the sense of a living street.",
+  "number": 13,
+  "published": "2026-12-12T20:30:26.459Z"
+}

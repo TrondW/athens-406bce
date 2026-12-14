@@ -1,0 +1,30 @@
+{
+  "location": "council",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v033",
+        "subject": "Tholos entrance",
+        "status": "corrected",
+        "evidence": "The eastern propylon belongs to the Augustan phase. The Classical building had a door to the east and a kitchen to the north.",
+        "model": "Removed the porch and turned the entrance toward the square. The service wing is schematic. The round hall remains closed.",
+        "sources": [
+          "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=14&view=ktirio",
+          "https://perseus-aa.github.io/items/aa_85.html"
+        ]
+      },
+      {
+        "view": "v038",
+        "subject": "South Stoa I",
+        "status": "open",
+        "evidence": "Excavation reports distinguish dining rooms and a possible anteroom along the rear.",
+        "model": "The second colonnade and dining rooms are still absent. Check the plan before building them.",
+        "sources": [
+          "https://www.ascsa.edu.gr/archives/uploads/ASCSA_AR_86_1966-67.pdf#page=23",
+          "https://perseus-aa.github.io/items/aa_71.html"
+        ]
+      }
+    ]
+  }
+}

@@ -18,7 +18,7 @@ export const THEMISTOCLEAN_WALL_RING = [
   [540, -565],  // 6: E-NE curve
   [670, -355],  // 7: East wall
   [700, -145],  // 8: Diochares Gate (E — road to Lyceum)
-  [685, 95],    // 9: SE wall (passing just E/N of Olympieion)
+  [673.25, 283], // 9: approximate bend east and south of the Olympieion, clear of the precinct
   [545, 295],   // 10: Diomeian / Olympieion Gate (SE)
   [345, 485],   // 11: South wall overlooking Ilissos
   [125, 615],   // 12: Itonian Gate (S — road to Phaleron & Cynosarges)
@@ -33,6 +33,11 @@ export const THEMISTOCLEAN_WALL_RING = [
   [-725, -732], // 21: Sacred Gate (NW — Eridanos exit & Sacred Way to Eleusis)
 ];
 
+// Leave the open ground beside the sanctuary free of dense houses. The
+// parcel generator is sequentially seeded, so extending its limit with
+// the wall would also move unrelated houses further south.
+export const HOUSING_LIMIT = THEMISTOCLEAN_WALL_RING.map((point,i)=>i===9?[685,95]:point);
+
 export const HISTORIC_GATES = [
   { id: 'dipylon', name: 'Dipylon (Thriasian) Gate', idx: 0, width: 12.0, major: true },
   { id: 'eriai', name: 'Eriai Gate', idx: 1, width: 6.5, major: false },
@@ -44,6 +49,12 @@ export const HISTORIC_GATES = [
   { id: 'piraeus', name: 'Piraeus Gate (Long Walls)', idx: 19, width: 10.0, major: true },
   { id: 'sacred', name: 'Sacred Gate (Eridanos & Eleusis)', idx: 21, width: 9.0, major: true },
 ];
+
+// Local dimensions shared by the rendered gateways and player collisions.
+export function gatePlan(gate) {
+  const tw=gate.major?8.2:6.2, td=gate.major?9.6:7.5;
+  return {tw,td,offset:gate.width*.5+tw*.45,cut:gate.width*.5+(gate.major?2.6:1.8)};
+}
 
 /**
  * The Long Walls (461-442 BCE, completely intact in Summer 406 BCE; demolished 404 BCE).
@@ -62,6 +73,19 @@ export const LONG_WALLS = {
     [-665, 535], [-1050, 1250], [-1480, 2120], [-1920, 3050], [-2320, 3920],
   ],
 };
+
+// The east descent runs behind the Tripods workshops. Keep the road,
+// drain and moving carts on one centreline. Its bend is an interpretation.
+// Both ends rejoin the previous tangents before the next intersections.
+const northRim=[[-195,-50],[-145,-115],[-40,-135],[85,-115]];
+const eastApproach=[185,-55], eastBend=[203.4,45.5];
+const southRim=[[175,165],[60,195],[-75,165],[-175,105]];
+const westRim=[[-225,25],[-195,-50]];
+export const LOWER_PERIPATOS=[
+  eastApproach,[198.5,-10],[201.1,1],[201.55,9],
+  [200.55,22],[200.3,31],[201.2,38],eastBend,
+  [206.4,51],[208.5,56],[209.35,60],[209,63],...southRim,
+];
 
 /** Archaeologically anchored arterial & secondary street network of Classical Athens. */
 export const ANCIENT_ROADS = [
@@ -95,10 +119,9 @@ export const ANCIENT_ROADS = [
     name: 'Peripatos (Acropolis Slope Ring Road)',
     width: 4.5,
     style: 'arterial',
-    pts: [
-      [-195, -50], [-145, -115], [-40, -135], [85, -115], [185, -55],
-      [215, 45], [175, 165], [60, 195], [-75, 165], [-175, 105], [-225, 25], [-195, -50],
-    ],
+    pts: [...northRim,...LOWER_PERIPATOS,...westRim],
+    // Keep one dressing run per frontage, independent of bend resolution.
+    frontages: [...northRim,eastApproach,eastBend,...southRim,...westRim],
   },
   {
     id: 'street_of_marble_workers',
@@ -246,10 +269,11 @@ export const CIVIC_EXCLUSIONS = [
   { cx: -610, cz: 480, rx: 55, rz: 50, label: 'Mouseion Summit' },
 ];
 
-/** Ray-casting point-in-polygon test against the ~6.5 km Themistoclean Wall circuit. */
-export function isInsideThemistocleanWall(x, z) {
+export const isInsideThemistocleanWall = (x,z)=>insideRing(x,z,THEMISTOCLEAN_WALL_RING);
+export const isInsideHousingLimit = (x,z)=>insideRing(x,z,HOUSING_LIMIT);
+
+function insideRing(x, z, poly) {
   let inside = false;
-  const poly = THEMISTOCLEAN_WALL_RING;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const xi = poly[i][0], zi = poly[i][1];
     const xj = poly[j][0], zj = poly[j][1];

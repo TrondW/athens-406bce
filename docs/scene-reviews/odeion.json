@@ -1,0 +1,19 @@
+{
+  "location": "odeion",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v002",
+        "subject": "Odeion roof",
+        "status": "open",
+        "evidence": "Excavation exposed a portion of the hall. Its large roof required many internal supports.",
+        "model": "Check the four-sided external portico, upper lantern and pitch against the proposed reconstructions before accepting this roof.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_agora/Agora_XXVIII.pdf#page=117",
+          "https://www.ysma.gr/wp-content/uploads/2018/07/EN_PERIPATOS-EKPAID.pdf#page=7"
+        ]
+      }
+    ]
+  }
+}

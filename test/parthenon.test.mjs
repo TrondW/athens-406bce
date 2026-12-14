@@ -1,0 +1,290 @@
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {AthensCollisionWorld} from '../src/core/collision_world.js';
+import {approaches,buildParthenon,parthenonFloor,plan,parthenon} from '../src/arch/parthenon.js';
+import {readVisibility} from '../src/arch/parthenon-light.js';
+import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
+import {summitPoint,summitLocal,westBay} from '../src/world/parthenon-axis.js';
+
+let profile,temple,world;
+before(async()=>{
+  const fetch=globalThis.fetch;
+  try{
+    globalThis.fetch=async url=>new Response(readFileSync(new URL('..'+url,import.meta.url)));
+    await loadAthensTerrain();
+  }finally{globalThis.fetch=fetch}
+  const {W,L}=parthenon;
+  const grid=[-.5,0,.5];
+  const base=Math.max(heightAt(...summitPoint(0,0))+1.55,...grid.flatMap(i=>grid.map(j=>
+    heightAt(...summitPoint(i*(W+4),j*(L+4)))+.45)));
+  profile=approaches(base,heightAt);
+  temple=buildParthenon(profile);
+  world=new AthensCollisionWorld();
+  world.populateMonumentsAndProps();
+});
+test('each rendered shaft has a collider at its real centre, including the contracted bays',()=>{
+  const cylinders=[...new Set([...world.grid.values()].flat())].filter(item=>item.tag==='monument:parthenon-col');
+  assert.equal(cylinders.length,58);
+  for(const key of ['columns','porchColumns']) for(const m of temple.inst.get(key).matrices){
+    const [x,z]=summitPoint(m.elements[12],m.elements[14]);
+    assert.ok(cylinders.some(c=>Math.hypot(c.cx-x,c.cz-z)<1e-5));
+  }
+  assert.ok(Math.abs((plan.xs[4]+plan.xs[5])/2-westBay)<1e-7);
+});
+test('neither aisle cuts through a column, floats at the toe or steps through a ledge',()=>{
+  for(const {sign,rows,half,axis} of profile.flights){
+    assert.ok(rows.length>4);
+    for(const side of [-.95,0,.95]){
+      let previous;
+      for(let i=0;i<=720;i++){
+        const z=sign*(63.96-i*.05), x=axis+half*side;
+        const pt=summitPoint(x,z);
+        const height=Math.max(heightAt(...pt),parthenonFloor(profile,...pt)??-Infinity);
+        if(i)assert.ok(Math.abs(height-previous)<.226,JSON.stringify({x,z,height,previous}));
+        previous=height;
+        if(!side)assert.equal(world.resolveCapsule(...pt,height).hitTag,null);
+      }
+    }
+  }
+  assert.equal(parthenonFloor(profile,180,58),null);
+  assert.ok(Math.abs(summitLocal(...summitPoint(0,-36))[1]+36)<1e-6);
+});
+test('Blender visibility binds to the shipped stone and both instanced column meshes',()=>{
+  const bytes=readFileSync(new URL('../src/data/parthenon-light.bin',import.meta.url));
+  const counts=[temple.mb.dressed.count,...['columns','porchColumns'].map(k=>temple.inst.get(k).geometry.attributes.position.count),temple.mb.tiles.count];
+  const blocks=readVisibility(bytes,counts);
+  assert.deepEqual(blocks?.map(b=>b.length),counts);
+  for(const b of blocks)assert.ok(b.some(v=>v>150)&&b.some(v=>v<35));
+  assert.equal(readVisibility(bytes.slice(0,-1),counts),null);
+  assert.equal(readVisibility(bytes,counts.reverse()),null);
+});
+
+test('west Ionic columns and the two eastern tiers stay on opposite sides of the partition',()=>{
+  const instances=name=>temple.inst.get(name).matrices.map(m=>m.elements);
+  const west=instances('westIonic'), lower=instances('eastLower'), upper=instances('eastUpper');
+  assert.equal(west.length,4);
+  assert.ok(west.every(m=>m[14]<-7.7));
+  assert.equal(lower.length,23);
+  assert.ok(lower.every(m=>m[14]>-6.7));
+  assert.deepEqual(lower.map(m=>[m[12],m[14]]),upper.map(m=>[m[12],m[14]]));
+});
+
+test('all six compact relief models have finite vertices and valid faces',async()=>{
+  const {readFigures}=await import('../src/arch/parthenon-relief.js');
+  const bytes=readFileSync(new URL('../src/data/parthenon-relief.bin',import.meta.url));
+  const figures=readFigures(bytes);
+  assert.equal(figures.length,6);
+  for(const g of figures){
+    assert.ok(g.attributes.position.array.every(Number.isFinite));
+    assert.ok(g.index.count%3===0&&g.index.array.every(i=>i<g.attributes.position.count));
+  }
+  assert.throws(()=>readFigures(bytes.subarray(0,-1)));
+});
+
+test('a result with stills alone cannot pass the Parthenon gate',async()=>{
+  const {technicalIssues}=await import('../tools/city-gate.mjs');
+  const {selectLocation}=await import('../tools/city-scenes.mjs');
+  const scene=selectLocation('parthenon');
+  const record={scene:scene.id,round:'clear',visible:true,backend:'WebGPU',width:1440,height:810,
+    errors:[],failedResources:[],frames:scene.views.map(({id})=>({id,hour:15,ms:2000,frames:75,p95:33,worst:50,post:true}))};
+  assert.ok(technicalIssues(scene,record).some(issue=>issue.includes('climb')));
+  record.ascent={station:-27.1,offset:.1,rise:7.8,footsteps:Array(28).fill('stone'),
+    climb:{path:Array(371),collisions:[],displacement:37,fps:34,p95:40,worst:77}};
+  assert.ok(technicalIssues(scene,record).some(issue=>issue.includes('doors')));
+  const crossing={path:Array(124),collisions:[],displacement:12.3,fps:34,p95:42,worst:77};
+  Object.assign(record.ascent,{inside:-14.3,outside:-27.4,inward:crossing,outward:crossing});
+  assert.ok(technicalIssues(scene,record).some(issue=>issue.includes('Athena')));
+  record.east={inside:9.5,outside:29.1,footsteps:Array(30).fill('stone'),
+    inward:{...crossing,displacement:24},outward:{...crossing,displacement:19}};
+  record.east.outward.inputLost=true;
+  assert.ok(technicalIssues(scene,record).some(issue=>issue.includes('east outward')));
+  record.east.outward.inputLost=false;
+  assert.deepEqual(technicalIssues(scene,record),[]);
+  record.ascent.climb.collisions.push('column');
+  record.ascent.climb.worst=154;
+  assert.equal(technicalIssues(scene,record).length,2);
+});
+
+test('the hillside only occludes the audience when no sector can be seen',async()=>{
+  const {audienceSightline}=await import('../src/living/theatre-sightline.js');
+  const visible={intersectsBox:()=>true};
+  const rows=[{x:100,y:80,z:90,isTheatre:true},{x:125,y:85,z:140,isTheatre:true}];
+  const high=audienceSightline(rows,()=>150);
+  assert.equal(high(0,152,0,visible),false);
+  assert.equal(high(95,90,122,visible),true);
+  assert.equal(high(0,220,0,visible),true);
+  assert.equal(high(0,152,0,null),true);
+  const opening=audienceSightline(rows,(x,z)=>z>x?65:150);
+  assert.equal(opening(0,152,0,visible),true);
+});
+
+test('the real summit blocks the tier arc, while the orchestra and aisles retain it',async()=>{
+  const {audienceSightline}=await import('../src/living/theatre-sightline.js');
+  const {getTheatreTierLayout}=await import('../src/world/athens_monuments.js');
+  const {MONUMENTS_406BCE}=await import('../src/data/monuments_406bce.js');
+  const {bearingToRotY}=await import('../src/geo/enu.js');
+  const {enu,bearingDeg}=MONUMENTS_406BCE.theatre_dionysus;
+  const A=bearingToRotY(bearingDeg), seats=[];
+  const {aStart,tierSpan,tiers,bowlCenterZ,curvOff}=getTheatreTierLayout();
+  for(const t of tiers)for(let i=0;i<=100;i++){
+    const a=aStart+tierSpan*(.05+.93*i/100);
+    const r=t.rMid+curvOff(a,t.idx)-.26;
+    const u=Math.cos(a)*r,v=bowlCenterZ-Math.sin(a)*r;
+    seats.push({x:enu[0]+u*Math.cos(A)+v*Math.sin(A),z:enu[1]-u*Math.sin(A)+v*Math.cos(A),
+      y:heightAt(...enu)+t.seatTopY-.3,isTheatre:true});
+  }
+  const sees=audienceSightline(seats,heightAt);
+  const from=(x,z)=>sees(x,heightAt(x,z)+2,z,{intersectsBox:()=>true});
+  for(const pt of [[92,106],[100,146],[132,166]])assert.ok(from(...pt));
+  for(const pt of [[-36,6],[32,-10],[54,-15],[-22,36]])assert.ok(!from(...pt));
+});
+
+test('both doors admit a walking capsule and both chambers retain their walls and furnishings',()=>{
+  const hit=(x,z)=>world.resolveCapsule(...summitPoint(x,z),profile.base+plan.floorY).hitTag;
+  for(const sign of [-1,1]){
+    for(let i=0;i<170;i++){
+      const z=sign*(27.6-.1*i);
+      for(const x of [-.36,0,.36])assert.equal(hit(x,z),null,JSON.stringify({x,z}));
+    }
+    for(const side of [-1,1]){
+      assert.equal(hit(side*(plan.cw-plan.t)/2,sign*14),'monument:parthenon-anta');
+      assert.equal(hit(side*4.75,sign*25),'monument:parthenon-wall');
+      assert.equal(hit(side*1.94,sign*23.16),'monument:parthenon-door');
+    }
+  }
+  for(const [x,z,part] of [[0,-7.2,'partition'],[-3.41,-19.95,'inner'],[6.74,6.74,'inner'],
+    [0,2.41,'plinth'],[-2.05,-10.3,'lamp'],[3.48,3.14,'lamp'],[4.15,-9.2,'chest']])
+    assert.equal(hit(x,z),'monument:parthenon-'+part);
+});
+
+test('riser faces sit clear of the backing masonry on both staircases',async()=>{
+  const {Mesh,Raycaster,Vector3}=await import('three');
+  const stairs=new Mesh(temple.mb.dressed.geometry());
+  for(const {rows,axis,sign} of profile.flights){
+    for(const i of [2,Math.floor(rows.length/2),rows.length-2]){
+      const front=sign*(parthenon.L/2+(i+1)*.39);
+      // Probe along the step normal at mid-height, away from the joints.
+      const ray=new Raycaster(new Vector3(axis+.123,rows[i]-.086,front+sign*.1),
+        new Vector3(0,0,-sign),0,.155);
+      const hits=ray.intersectObject(stairs,false);
+      assert.ok(hits.length>=2);
+      assert.ok(Math.abs(hits[0].distance-.1)<.001);
+      assert.ok(hits[1].distance-hits[0].distance>.015,'Core overlaps a dressed stone');
+    }
+  }
+  stairs.geometry.dispose();
+});
+
+test('the opposite room stays hidden and indoor sound starts only beyond a portal',async()=>{
+  const {chamberVisibility}=await import('../src/arch/parthenon.js');
+  const {Group,Object3D}=await import('three');
+  const group=new Group();
+  for(const name of [...temple.inst.keys(),...Object.keys(temple.mb)]){
+    const part=new Object3D();
+    part.name='Parthenon:'+name;
+    group.add(part);
+  }
+  group.userData.parthenon=profile;
+  const visit=chamberVisibility(group);
+  function check(u,v,west,east,inside,height=2){
+    const [x,z]=summitPoint(u,v);
+    assert.equal(visit(x,profile.base+height,z),inside);
+    for(const key of ['westIonic','timber','eastLower','eastUpper'])
+      assert.equal(group.getObjectByName('Parthenon:'+key).visible,key.startsWith('east')?east:west);
+  }
+  check(0,-30,true,false,false);
+  check(0,-16,true,false,true);
+  check(12,-16,true,false,false);
+  check(0,15,false,true,true);
+  check(0,35,false,true,false);
+  check(0,-7.2,true,true,false,15);
+  check(0,-30,true,false,false);
+});
+
+test('the cast sits on the dais, clears the beams and retains two finishes and cavity detail',async()=>{
+  const {castPosition:[x,y,z],readCast}=await import('../src/arch/parthenon-cast.js');
+  const bytes=readFileSync(new URL('../src/data/parthenon-cast.bin',import.meta.url));
+  const cast=readCast(bytes);
+  cast.computeBoundingBox();
+  const {min,max}=cast.boundingBox;
+  assert.ok(min.x+x>-2.79 && max.x+x<2.79 && min.z+z>-1.25 && max.z+z<2.5);
+  assert.ok(Math.abs(min.y+y-1.59)<.002 && max.y+y>9.7 && max.y+y<9.97);
+  assert.ok(cast.index.count%3===0 && cast.index.count<=3*55000);
+  const a=cast.attributes.finish;
+  assert.equal(a.count,cast.attributes.position.count);
+  assert.ok(a.array.every(k=>k>=0&&k<=1));
+  assert.ok(a.array.some((k,i)=>i%2===0&&k>.95));
+  assert.ok(a.array.some((k,i)=>i%2===0&&k<.01));
+  assert.ok(a.array.some((k,i)=>i%2===1&&k<.4));
+  assert.throws(()=>readCast(bytes.subarray(0,-2)));
+  const wrong=Buffer.from(bytes);
+  wrong.writeUInt16LE(65535,wrong.length-2);
+  assert.throws(()=>readCast(wrong),/index/);
+});
+
+test('both chambers have a separate surface above the floor bedding and below the lamp feet',()=>{
+  const tiles=temple.mb.tiles.geometry();
+  tiles.computeBoundingBox();
+  const {min,max}=tiles.boundingBox;
+  assert.ok(min.y>=plan.floorY+.008 && max.y<plan.floorY+.061);
+  assert.ok(min.z< -24 && max.z>24 && min.x< -9 && max.x>9);
+  assert.ok(!temple.mb.timber.empty);
+});
+
+test('every inner shaft rests on one dressed block, with its capital bearing against the beam',async()=>{
+  const {Mesh,Raycaster,Vector3}=await import('three');
+  const floor=new Mesh(temple.mb.tiles.geometry());
+  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,1);
+  for(const [name,top,r] of [['westIonic',9.74,.725],['eastLower',5.86,.545],['eastUpper',10.19,.365]]){
+    const {geometry,matrices}=temple.inst.get(name);
+    geometry.computeBoundingBox();
+    for(const {elements:m} of matrices){
+      const [x,base,z]=m.slice(12,15);
+      assert.ok(Math.abs(geometry.boundingBox.max.y+base-top)<1e-5);
+      assert.ok(Math.abs(geometry.boundingBox.min.y)<1e-5);
+      if(name==='eastUpper'){assert.equal(base,6.35);continue}
+      for(let j=0;j<8;j++){
+        const u=x+r*Math.cos(j*Math.PI/4),v=z+r*Math.sin(j*Math.PI/4);
+        ray.ray.origin.set(u,1,v);
+        const hits=ray.intersectObject(floor,false);
+        assert.ok(hits.length && Math.abs(hits[0].point.y-base)<1e-5,'missing or intersecting bed '+[u,v]);
+        assert.ok(Math.abs(parthenonFloor(profile,...summitPoint(u,v))-profile.base-base)<1e-5);
+      }
+      assert.equal(world.resolveCapsule(...summitPoint(x,z),profile.base+base).hitTag,'monument:parthenon-inner');
+    }
+  }
+  floor.geometry.dispose();
+});
+
+test('far columns retain the stone lighting and return to full detail under zoom',async()=>{
+  const {BufferAttribute}=await import('three');
+  const {templeDistance,ensureStoneUV}=await import('../src/arch/temple-distance.js');
+  const geometry=temple.inst.get('columns').geometry.clone();
+  geometry.setAttribute('color',new BufferAttribute(new Float32Array(geometry.attributes.position.count*3).fill(.75),3));
+  ensureStoneUV(geometry);
+  const obj={geometry};
+  const children=[-1,1].map(sign=>({userData:{axis:'z',face:sign*33}}));
+  const adjust=templeDistance(k=>k==='columns'?obj:k==='stone-reliefs'?{children}:null,plan);
+  adjust(0,3,440,900);
+  assert.ok(obj.geometry.index.count<geometry.index.count);
+  assert.ok(obj.geometry.attributes.color.array.every(v=>v===.75));
+  assert.deepEqual(children.map(o=>o.visible),[false,true]);
+  const far=obj.geometry;
+  const layout=g=>Object.entries(g.attributes).map(([k,v])=>[k,v.itemSize,v.normalized]);
+  assert.deepEqual(layout(far),layout(geometry));
+  const {uv,position}=far.attributes;
+  assert.equal(uv.count,position.count);
+  for(let i=0;i<position.count;i++){
+    assert.ok(Math.abs(uv.getX(i)-(position.getX(i)+position.getZ(i))*.5)<1e-5);
+    assert.equal(uv.getY(i),position.getY(i)*.5);
+  }
+  adjust(0,3,440,1900);
+  assert.equal(obj.geometry,far);
+  adjust(0,3,440,3400);
+  assert.equal(obj.geometry,geometry);
+  adjust(0,18,-17,900);
+  assert.ok(children.every(o=>o.visible));
+  far.dispose();
+  geometry.dispose();
+});

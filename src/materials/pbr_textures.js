@@ -102,6 +102,29 @@ function configureTexture(tex, isColor, rx = 1, ry = 1) {
   return tex;
 }
 
+// Prioritise visible colour and normal detail. Packed occlusion, roughness
+// and metalness vary more gradually, and can use a smaller mip chain.
+const ultra = new URLSearchParams(globalThis.location?.search).get('quality') === 'ultra';
+export function mapSize(w,h,kind,full=ultra) {
+  const cap=kind==='arm'?1024:2048;
+  const factor=full?1:Math.min(1,cap/Math.max(w,h));
+  return [Math.max(1,Math.round(w*factor)),Math.max(1,Math.round(h*factor))];
+}
+
+async function mapSource(img,kind) {
+  const [resizeWidth,resizeHeight]=mapSize(img.width,img.height,kind);
+  if((resizeWidth===img.width&&resizeHeight===img.height)||typeof createImageBitmap!=='function')return img;
+  try {
+    // Apply orientation exactly once, including for WebGL fallback.
+    return await createImageBitmap(img,{
+      resizeWidth,resizeHeight,resizeQuality:'high',imageOrientation:'flipY',
+      colorSpaceConversion:kind==='diff'?'default':'none',
+    });
+  } catch {
+    return img;
+  }
+}
+
 function loadTexTracked(url, kind, isColor) {
   const tex = new THREE.Texture(getPlaceholder(kind));
   configureTexture(tex, isColor, 1, 1);
@@ -110,13 +133,16 @@ function loadTexTracked(url, kind, isColor) {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.decoding = 'async';
-    img.onload = () => {
-      tex.image = img;
+    img.onload = async () => {
+      const source=await mapSource(img,kind);
+      tex.flipY = source===img;
+      tex.image = source;
       tex.needsUpdate = true;
       const clones = _clonesByBase.get(tex);
       if (clones) {
         for (const cl of clones) {
-          cl.image = img;
+          cl.flipY = tex.flipY;
+          cl.image = source;
           cl.needsUpdate = true;
         }
       }
@@ -155,6 +181,7 @@ function getBaseSet(name) {
 function cloneWithRepeat(baseTex, isColor, rx, ry) {
   const cloned = new THREE.Texture(baseTex.image);
   configureTexture(cloned, isColor, rx, ry);
+  cloned.flipY = baseTex.flipY;
   let list = _clonesByBase.get(baseTex);
   if (!list) {
     list = [];
@@ -181,12 +208,13 @@ export function getPbrSet(name, repeat = 1) {
   const key = `${name}:${rx.toFixed(3)}x${ry.toFixed(3)}`;
   if (_repeatCache.has(key)) return _repeatCache.get(key);
 
+  const arm = cloneWithRepeat(base.armMap, false, rx, ry);
   const set = {
     name,
     map: cloneWithRepeat(base.map, true, rx, ry),
     normalMap: cloneWithRepeat(base.normalMap, false, rx, ry),
-    roughnessMap: cloneWithRepeat(base.roughnessMap, false, rx, ry),
-    armMap: cloneWithRepeat(base.armMap, false, rx, ry),
+    roughnessMap: arm,
+    armMap: arm,
     ready: base.ready.then(() => set),
   };
   _repeatCache.set(key, set);
@@ -488,17 +516,20 @@ export function sampleStochasticPbr(pbrSet, uvBase, opts = {}) {
     // Packed warm gritty mortar seams between cobbles (warm dusty mortar -> NEVER crushes into #111 black puddles in S05!)
     const gritGrain = mix(float(0.84), float(1.10), microAo);
     diff = mix(diff, diff.mul(vec3(0.76, 0.72, 0.65)).mul(gritGrain), cobCrevice.mul(0.36).mul(pomFade.mul(0.55).add(0.45)));
-    // Subtle worn twin cart-wheel ruts aligned cleanly to road-ribbon uv().x (0.29 & 0.71 across carriageway!)
-    const roadU = uv().x;
-    const rutWobbleW = sin(positionWorld.z.mul(0.28).add(positionWorld.x.mul(0.19))).mul(0.018);
-    const rutLaneA = abs(roadU.sub(float(0.29).add(rutWobbleW)));
-    const rutLaneB = abs(roadU.sub(float(0.71).add(rutWobbleW)));
-    const validRoadU = roadU.greaterThan(0.02).and(roadU.lessThan(0.98)).select(float(1.0), float(0.0));
-    const rutBand = max(
-      float(1.0).sub(smoothstep(float(0.015), float(0.095), rutLaneA)),
-      float(1.0).sub(smoothstep(float(0.015), float(0.095), rutLaneB))
-    ).mul(validRoadU);
-    diff = mix(diff, diff.mul(vec3(0.80, 0.77, 0.72)), rutBand.mul(0.34));
+    // Road ribbons supply their own metre-based wear. Keep the old UV
+    // pattern only on callers without a measured road section.
+    if (opts.wheelMarks !== false) {
+      const roadU = uv().x;
+      const rutWobbleW = sin(positionWorld.z.mul(0.28).add(positionWorld.x.mul(0.19))).mul(0.018);
+      const rutLaneA = abs(roadU.sub(float(0.29).add(rutWobbleW)));
+      const rutLaneB = abs(roadU.sub(float(0.71).add(rutWobbleW)));
+      const validRoadU = roadU.greaterThan(0.02).and(roadU.lessThan(0.98)).select(float(1.0), float(0.0));
+      const rutBand = max(
+        float(1.0).sub(smoothstep(float(0.015), float(0.095), rutLaneA)),
+        float(1.0).sub(smoothstep(float(0.015), float(0.095), rutLaneB))
+      ).mul(validRoadU);
+      diff = mix(diff, diff.mul(vec3(0.80, 0.77, 0.72)), rutBand.mul(0.34));
+    }
     tn = tn.add(microTn.mul(0.50).mul(pomFade));
     aoOut = clamp(aoOut.mul(float(1.0).sub(cobCrevice.mul(0.20))).mul(mix(float(1.0), microAo, pomFade.mul(0.24))), 0.38, 1.0);
   }

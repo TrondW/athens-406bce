@@ -1,0 +1,81 @@
+{
+  "id": "doves",
+  "title": "Wings over the court",
+  "summary": "A flock feeds among the paving stones. Walk closer and the birds scatter. Watch the first three seconds of the clip for the launch.",
+  "frames": {
+    "approach": [
+      "West approach",
+      14.7
+    ],
+    "parthenon": [
+      "West forecourt",
+      0.9
+    ],
+    "paving": [
+      "Stone underfoot",
+      10.8
+    ],
+    "flock": [
+      "Feeding",
+      15.6
+    ],
+    "takeoff": [
+      "Flight over the court",
+      14.8
+    ],
+    "street": [
+      "Street of the Tripods",
+      16.7
+    ],
+    "opening": [
+      "Back at the market",
+      13.2
+    ]
+  },
+  "movie": "takeoff",
+  "detail": "The same bird in the west court. Round 09 on the left, Round 10 on the right. Enlarged crops from Chrome.",
+  "scores": [
+    [
+      2,
+      "The figures around the steps have stiff hands and a repeated stance."
+    ],
+    [
+      2.5,
+      "A feeding bird now bends its neck with both feet planted. Flapping reads in silhouette, but flight still follows a predictable arc."
+    ],
+    [
+      3,
+      "The breast and neck pick up different colours. The wing undersides need more detail."
+    ],
+    [
+      2.5,
+      "Forty-eight birds in five locations now react with the new poses. The people near them show little awareness."
+    ],
+    [
+      2,
+      "A close approach scatters the birds. There is no sound cue tied to their flight."
+    ],
+    [
+      2,
+      "The project’s city pigeon is a visual analogue. The flock positions are invented."
+    ],
+    [
+      0.5,
+      "First arrival took up to 19.3 seconds between frames. A repeat of the same view ran at 20.5 fps."
+    ]
+  ],
+  "highlights": [
+    "The Blender model carries painted plumage, feet and a beak. The game uses a 75 KB version with two additional poses.",
+    "Wings now pivot relative to the bird. Flight starts from the bird’s current position and ends at the height of its landing spot."
+  ],
+  "issues": [
+    "The movie captured 86 frames in 8.18 seconds. Some wingbeats skip.",
+    "The loaded temple runs better than the first visit, but even the repeat is slow."
+  ],
+  "next": "Reduce the first-visit stall, then check distant traversal and an entire conversation on the same build.",
+  "method": "Six native Chrome WebGPU views and a separate 1440 × 810 recording at the closer flight camera. The frame labels include at least 3.5 seconds and 20 animation intervals. The clip has no audio. The timing test used a separate control channel while other Chrome views remained open.",
+  "odyssey": "Below target. More convincing animals help the plaza, but the surrounding people remain rigid.",
+  "gta": "Below target. Streaming and frame pacing are still too uneven to sustain natural motion.",
+  "number": 10,
+  "published": "2026-12-12T20:14:19.355Z"
+}

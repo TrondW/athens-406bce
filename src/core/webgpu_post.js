@@ -1,12 +1,12 @@
 // WebGPU + TSL Cinematic Post-Processing Pipeline for Athens 406 BCE
 // Single-pass HDR render -> Half-res GTAO + depth-aware bilateral denoise -> SSCS -> Subtle Bloom
-// -> AgX Tone Mapping -> SMAA 1x Medium (linear pre-sRGB!) -> sRGB OETF
+// -> AgX Tone Mapping -> sRGB OETF -> SMAA -> isolated pixel suppression
 // -> Chiaroscuro S-curve + Warm-Highlight / Cool-Shadow Split-Tone + Dither.
 import * as THREE from 'three/webgpu';
 import {
   pass, uv, vec2, vec3, vec4, float, uniform, reference,
-  Fn, clamp, max, min, mix, pow, exp, abs, sin, cos, smoothstep, length, dot, cross, normalize, dFdx, dFdy,
-  luminance, agxToneMapping, sRGBTransferOETF,
+  Fn, If, clamp, max, min, mix, pow, exp, abs, sin, cos, smoothstep, length, dot, cross, normalize, dFdx, dFdy,
+  luminance, agxToneMapping, sRGBTransferOETF, sRGBTransferEOTF,
   perspectiveDepthToViewZ, screenCoordinate, viewportSize,
   interleavedGradientNoise, convertToTexture, mx_noise_float,
 } from 'three/tsl';
@@ -17,10 +17,14 @@ import { gaussianBlur } from 'three/addons/tsl/display/GaussianBlurNode.js';
 import { SKY_UNIFORMS } from './webgpu_sky.js';
 import { WEATHER_UNIFORMS } from './weather_system.js';
 import { sampleCityGIProbe } from './gi_probes.js';
+import { shaftVisibility, skyDepthRange } from './solar-visibility.js';
 
 export const POST_UNIFORMS = {
+  focusDistance: uniform(2.0),
+  focusBlend: uniform(0.0),
+  inspectionLens: uniform(0.0),
   exposure: uniform(0.92),
-  whiteBalance: uniform(new THREE.Vector3(1.042, 1.004, 0.946)),
+  whiteBalance: uniform(new THREE.Vector3(0.985, 1.01, 1.046)),
   agxPunch: uniform(1.15),
   contrast: uniform(1.18),
   pivot: uniform(0.47),
@@ -29,18 +33,18 @@ export const POST_UNIFORMS = {
   largeAoStrength: uniform(0.64),
   interiorContactBoost: uniform(0.0),
   bloomCap: uniform(0.34),
-  vignetteStrength: uniform(0.12),
+  vignetteStrength: uniform(0.205),
   lift: uniform(new THREE.Vector3(0.007, 0.009, 0.011)),
-  shadowTint: uniform(new THREE.Vector3(-0.022, 0.008, 0.028)),
-  highTint: uniform(new THREE.Vector3(0.052, 0.024, -0.026)),
-  saturation: uniform(1.02),
+  shadowTint: uniform(new THREE.Vector3(-0.038, 0.014, 0.046)),
+  highTint: uniform(new THREE.Vector3(0.016, 0.008, -0.005)),
+  saturation: uniform(1.048),
   vibrance: uniform(0.06),
   sharpness: uniform(0.0),
-  skyDesat: uniform(0.16),
+  skyDesat: uniform(0.09),
   aerialColor: uniform(new THREE.Color(0x5a86bc)),
   aerialGoldColor: uniform(new THREE.Color(0xd8c39e)),
   aerialStrength: uniform(0.34),
-  midHazeStrength: uniform(0.11),
+  midHazeStrength: uniform(0.085),
   sunScatterStrength: uniform(0.085),
   camForward: uniform(new THREE.Vector3(0, 0, -1)),
   camRight: uniform(new THREE.Vector3(1, 0, 0)),
@@ -53,6 +57,7 @@ export const POST_UNIFORMS = {
   camTanHalfFov: uniform(0.577),
   sunScreenUv: uniform(new THREE.Vector2(0.5, 0.3)),
   sunInFront: uniform(0.0),
+  skyDepth: uniform(new THREE.Vector2()),
 };
 
 /**
@@ -90,17 +95,19 @@ export function createAthensPostProcessing(renderer, scene, camera) {
         POST_UNIFORMS.camPos.value.copy(camera.position);
         POST_UNIFORMS.camTanHalfFov.value = Math.tan(THREE.MathUtils.degToRad((camera.fov || 50) * 0.5));
         // Project 406 BCE sun direction into screen UV for depth-occluded volumetric crepuscular sun shafts (god rays)
+        skyDepthRange(camera, POST_UNIFORMS.skyDepth.value);
         const sDir = SKY_UNIFORMS.sunDir.value;
         const fDot = sDir.dot(POST_UNIFORMS.camForward.value);
         if (fDot > 0.12) {
           const rDot = sDir.dot(POST_UNIFORMS.camRight.value);
           const uDot = sDir.dot(POST_UNIFORMS.camUp.value);
           const tanH = Math.max(0.15, POST_UNIFORMS.camTanHalfFov.value);
-          const asp = Math.max(0.5, camera.aspect || 1.777);
+          const asp = camera.aspect || 16/9;
           const su = 0.5 + (rDot / (fDot * tanH * asp)) * 0.5;
           const sv = 0.5 - (uDot / (fDot * tanH)) * 0.5;
           POST_UNIFORMS.sunScreenUv.value.set(su, sv);
-          POST_UNIFORMS.sunInFront.value = THREE.MathUtils.smoothstep(fDot, 0.12, 0.55);
+          POST_UNIFORMS.sunInFront.value = shaftVisibility(POST_UNIFORMS.sunScreenUv.value, asp)
+            * THREE.MathUtils.smoothstep(fDot, 0.12, 0.55);
         } else {
           POST_UNIFORMS.sunInFront.value = 0.0;
         }
@@ -410,12 +417,44 @@ export function createAthensPostProcessing(renderer, scene, camera) {
     // 4. Composite (crisp native-res HDR -> SMAA 1x) + Smooth SSCS + 0.50x GTAO + AgX + Chiaroscuro Grade
     const finalNode = Fn(() => {
       const uvNode = uv();
-      const baseColor = sceneColorTex.sample(uvNode).rgb;
+      const sharp = sceneColorTex.sample(uvNode).rgb;
       const depth = sceneDepthTex.sample(uvNode).r;
 
-      // Sky mask (sky / background leaves depth == 1.0) & smooth distance fade so distant mountains stay pristine
-      const isGeo = float(1.0).sub(smoothstep(0.9994, 0.99995, depth));
+      // Keep actual ridge lines out of the sky grade even in street view.
+      const skyMask = d => smoothstep(POST_UNIFORMS.skyDepth.x, POST_UNIFORMS.skyDepth.y, d);
+      const isGeo = float(1.0).sub(skyMask(depth));
       const distM = perspectiveDepthToViewZ(depth, cameraNear, cameraFar).negate();
+      // Use the existing radiance pyramid for a soft falloff behind the speaker.
+      const behind = smoothstep(0.45, 4.8, distM.sub(POST_UNIFORMS.focusDistance));
+      const baseColor = mix(sharp, ssgiPrefilterTex.sample(uvNode).rgb, behind.mul(POST_UNIFORMS.focusBlend)).toVar();
+      // For portraits and the museum close-up focus on the eyes or painted
+      // surface. Reject foreground taps along the lip and handles. The
+      // uniform branch skips the disc gather during ordinary play.
+      If(POST_UNIFORMS.inspectionLens.greaterThan(0), () => {
+        const focus = POST_UNIFORMS.focusDistance;
+        const focal = POST_UNIFORMS.inspectionLens;
+        const aperture = focal.div(1.8);
+        const diameter = aperture.mul(focal).div(max(focus.sub(focal),.05));
+        const blurDisc = z => clamp(diameter.mul(z.sub(focus)).div(max(z,.05)),0,.00045);
+        const coc = blurDisc(distM);
+        const radius = vec2(1,viewportSize.x.div(viewportSize.y)).mul(coc.div(.072));
+        const sum = sharp.toVar();
+        const weight = float(1).toVar();
+        // A small disc just behind the eyes cannot reach a background
+        // pixel several pixels away. Test the sample's own coverage to
+        // remove repeated silhouettes around collars and handles.
+        const edge = float(.072).div(viewportSize.x);
+        for (let i=1;i<=20;i++) {
+          const a=i*2.399963, r=Math.sqrt((i-.35)/20);
+          const at=uvNode.add(radius.mul(vec2(r*Math.sin(a),r*Math.cos(a))));
+          const tap=perspectiveDepthToViewZ(sceneDepthTex.sample(at).r,cameraNear,cameraFar).negate();
+          const cover=blurDisc(tap).sub(coc.mul(r));
+          const w=smoothstep(edge.mul(-.32),edge.mul(.68),cover);
+          sum.addAssign(sceneColorTex.sample(at).rgb.mul(w));
+          weight.addAssign(w);
+        }
+        baseColor.assign(mix(sharp,sum.div(weight),POST_UNIFORMS.focusBlend));
+      });
       const distFade = float(1.0).sub(smoothstep(260.0, 680.0, distM));
       const aoMask = isGeo.mul(distFade);
 
@@ -474,11 +513,14 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const sscsFade = float(1.0).sub(smoothstep(float(28.0), float(64.0), distM)).mul(isGeo).mul(SKY_UNIFORMS.dayFactor);
       const viewX0 = ndcX.mul(aspect).mul(tanHalfFov).mul(distM);
       const viewY0 = ndcY.mul(tanHalfFov).mul(distM);
-      const jitter = interleavedGradientNoise(screenCoordinate);
+      // A 22 cm minimum step throws the chin's shadow across the
+      // actor's whole chest. The face already carries local visibility.
+      const architecture = smoothstep(1.6,4.5,distM);
+      const jitter = mix(float(.5),interleavedGradientNoise(screenCoordinate),architecture);
 
       let contactOcc = float(0.0);
       let contactSum = float(0.0);
-      const maxRayLen = clamp(distM.mul(0.036), float(0.22), float(0.78));
+      const maxRayLen = clamp(distM.mul(.036), mix(float(.072),float(.22),architecture), float(.78));
       for (let s = 1; s <= 3; s++) {
         const uStep = float(s - 0.5).add(jitter.mul(0.45)).div(float(3.0));
         const rayT = uStep.mul(uStep).mul(0.65).add(uStep.mul(0.35)).mul(maxRayLen);
@@ -492,8 +534,8 @@ export function createAthensPostProcessing(renderer, scene, camera) {
         const sampleD = perspectiveDepthToViewZ(sceneDepthTex.sample(vec2(clamp(su, 0.0, 1.0), clamp(sv, 0.0, 1.0))).r, cameraNear, cameraFar).negate();
         const delta = sz.sub(sampleD);
         // Generous depth bias + smooth thickness falloff eliminates IGN cornice/moulding stipple in crop_10/12/14!
-        const minBias = max(float(0.036), distM.mul(0.0042));
-        const maxThick = max(float(0.32), distM.mul(0.020));
+        const minBias = max(mix(float(.013),float(.036),architecture), distM.mul(.0042));
+        const maxThick = max(mix(float(.115),float(.32),architecture), distM.mul(.020));
         const hit = smoothstep(minBias, minBias.mul(2.6), delta)
           .mul(float(1.0).sub(smoothstep(maxThick.mul(0.45), maxThick, delta)))
           .mul(float(1.0).sub(uStep.mul(0.35)))
@@ -509,7 +551,7 @@ export function createAthensPostProcessing(renderer, scene, camera) {
         float(1.0).sub(smoothstep(float(3.0), float(18.0), distM))
       );
       const sscsLitBoost = mix(float(0.68), float(0.92), smoothstep(0.12, 0.80, sceneLum));
-      const sscsFactor = mix(float(1.0), nearContactDeep, smoothContactOcc.mul(sscsFade).mul(sscsLitBoost));
+      const sscsFactor = mix(float(1.0), nearContactDeep, smoothContactOcc.mul(sscsFade).mul(sscsLitBoost).mul(mix(float(.46),float(1),architecture)));
 
       // Reconstruct world-space pixel position + smooth view-depth surface normal (sign-invariant outward facing!)
       const rayDist = distM.div(max(dot(rayDir, POST_UNIFORMS.camForward), float(0.15)));
@@ -703,6 +745,7 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       );
       const aerialT = smoothstep(950.0, 12500.0, distM)
         .mul(POST_UNIFORMS.aerialStrength)
+        .mul(SKY_UNIFORMS.dayFactor)
         .mul(mix(float(0.80), float(1.12), altValleyMist))
         .mul(isGeo)
         .mul(landHazeMask);
@@ -725,26 +768,33 @@ export function createAthensPostProcessing(renderer, scene, camera) {
         .mul(cloudHazeAtten);
       hdr = hdr.add(SKY_UNIFORMS.sunColor.mul(vec3(1.18, 0.92, 0.60)).mul(shaftIntensity));
 
-      // Layer D: Depth-Aware Screen-Space Volumetric Crepuscular Sun Shafts (God Rays — 5 jittered radial sky-gap taps!)
-      // Slices warm golden shafts between Parthenon columns, Stoa colonnades & olive canopies when facing sun!
-      const rayGate = POST_UNIFORMS.sunInFront
-        .mul(WEATHER_UNIFORMS.godRayStrength)
-        .mul(SKY_UNIFORMS.dayFactor)
-        .mul(POST_UNIFORMS.exteriorGiStrength)
-        .mul(mieBroad.mul(0.72).add(0.28));
-      const toSunUv = POST_UNIFORMS.sunScreenUv.sub(uvNode);
-      const rayLen = min(length(toSunUv), float(0.46));
-      const rayStepUv = toSunUv.div(max(length(toSunUv), float(1e-4))).mul(rayLen.div(float(5.0)));
-      let shaftOcc = float(0.0);
-      for (let g = 1; g <= 5; g++) {
-        const gFrac = float(g - 0.5).add(jitter.mul(0.65));
-        const gUv = clamp(uvNode.add(rayStepUv.mul(gFrac)), vec2(0.004), vec2(0.996));
-        const gDepth = sceneDepthTex.sample(gUv).r;
-        const isGap = smoothstep(float(0.9965), float(0.9996), gDepth);
-        shaftOcc = shaftOcc.add(isGap.mul(float(1.0 - (g - 1) * 0.14)));
-      }
-      const godRayVal = shaftOcc.mul(0.22).mul(rayGate).mul(isGeo.mul(0.85).add(0.15));
-      hdr = hdr.add(SKY_UNIFORMS.sunColor.mul(vec3(1.16, 0.88, 0.54)).mul(clamp(godRayVal, 0.0, 0.34)));
+      // Estimate only the extra in-scattering through actual gaps in the
+      // skyline. The sky and hills already have a solar glow above. A
+      // uniform branch skips all five taps when the sun is outside view.
+      const gate = POST_UNIFORMS.sunInFront.mul(WEATHER_UNIFORMS.godRayStrength)
+        .mul(SKY_UNIFORMS.dayFactor).mul(POST_UNIFORMS.exteriorGiStrength);
+      const shafts = float(0).toVar();
+      If(gate.greaterThan(0), () => {
+        const toSun = POST_UNIFORMS.sunScreenUv.sub(uvNode);
+        const step = toSun.mul(min(1, float(.46).div(max(length(toSun), .0001)))).mul(.2);
+        let visible = float(0);
+        for (let g = 0; g < 5; g++) {
+          const at = uvNode.add(step.mul(jitter.mul(.65).add(g + .175)));
+          // Discard samples leaving the film instead of repeating a bright
+          // border texel for every remaining step of the integration.
+          const edge = max(abs(at.x.sub(.5)), abs(at.y.sub(.5)));
+          const inFrame = float(1).sub(smoothstep(.48, .5, edge));
+          const gap = skyMask(sceneDepthTex.sample(clamp(at, vec2(0), vec2(1))).r);
+          visible = visible.add(gap.mul(inFrame).mul(1 - g * .14));
+        }
+        // Finite air path to the receiver (metres). In clear air a near
+        // surface sees very little haze. The mist preset shortens the path.
+        const extinction = float(.0018).add(mistAmt.mul(.009));
+        const air = float(1).sub(exp(rayDist.mul(extinction).negate()));
+        shafts.assign(visible.mul(.22).mul(gate).mul(mieBroad.mul(.72).add(.28))
+          .mul(air).mul(isGeo).mul(landHazeMask));
+      });
+      hdr = hdr.add(SKY_UNIFORMS.sunColor.mul(vec3(1.16, .88, .54)).mul(clamp(shafts, 0, .34)));
 
       // Subtle optical lens vignette in scene-linear space
       const vigDist = length(vec2(q.x.mul(aspect), q.y));
@@ -763,7 +813,7 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       const hdrCompScale = hdrPreLum.greaterThan(hdrKnee).select(hdrCompLum.div(max(hdrPreLum, float(1e-4))), float(1.0));
       hdr = hdr.mul(hdrCompScale);
 
-      // AgX Tone Mapping + Punchy look saturation lift (stays strictly in linear [0,1] space for SMAA!)
+      // Tone map before conversion to display space.
       let tm = agxToneMapping(hdr, POST_UNIFORMS.exposure);
       const tmLum = luminance(tm);
       tm = clamp(max(mix(vec3(tmLum), tm, POST_UNIFORMS.agxPunch), vec3(0.0)), 0.0, 1.0);
@@ -772,16 +822,44 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       // cleanly into .a across SMAA (strictly in [0, 1], zero sky/geo overlap!)
       const skyStage2Factor = isSky.mul(float(0.06).add(skyZenith.mul(0.06)));
       const packedAlpha = mix(cloudShadowAmt.mul(0.45), float(0.55).add(skyStage2Factor), isSky);
-      return vec4(tm, packedAlpha);
+      // Carry scene highlights through all three half-float SMAA targets.
+      // The two stops above paper white come from pre-compression radiance.
+      if(renderer.athensHDR)tm=tm.mul(float(1).add(smoothstep(1.4,9.0,hdrPreLum).mul(3)));
+      return vec4(sRGBTransferOETF(tm), packedAlpha);
     })();
 
-    // 5. True Three.js SMAA 1x Medium in linear space BEFORE sRGB transfer (zero texture blur, crisp morphological AA!)
+    // The fixed SMAA contrast threshold misses hair against shaded skin
+    // when applied to linear RGB. Use perceived differences for edges.
     const smaaNode = smaa(finalNode);
 
-    // 6. Final sRGB OETF + Chiaroscuro S-curve + Warm-Highlight / Cool-Shadow Split-Tone + Stage 2 Sky Desat + Cloud Depth + Dither
+    // Suppress isolated bright/dark samples that have no continuous edge
+    // for SMAA to follow. Preserve straight edges, ramps and the sky mask.
     const displayGradeNode = Fn(() => {
-      const s = smaaNode;
-      let o = sRGBTransferOETF(clamp(s.rgb, 0.0, 1.0));
+      const tex = smaaNode.getTextureNode();
+      const s = tex.sample(uv());
+      const tap = (x,y) => tex.sample(uv().add(vec2(x,y).div(viewportSize))).rgb;
+      const a=tap(-1,0), b=tap(1,0), c=tap(0,-1), d=tap(0,1);
+      const l=luminance(s.rgb);
+      const excess=(x,y)=>max(min(x,y).sub(l), l.sub(max(x,y)));
+      const isolated=min(excess(luminance(a),luminance(b)),excess(luminance(c),luminance(d)));
+      const correction=smoothstep(.032,.17,isolated).mul(.44);
+      const mean=a.add(b).add(c).add(d).mul(.25);
+      const resolved=mix(s.rgb,mean,correction).toVar();
+      // Fine strands crossing one pixel alias even with morphological AA.
+      // Distinguish alternating detail from a single step by checking
+      // second differences against the local gradient in both directions.
+      If(POST_UNIFORMS.inspectionLens.greaterThan(0), () => {
+        const residual = (u,v) => {
+          const x=luminance(u), y=luminance(v);
+          return max(0,abs(x.add(y).sub(l.mul(2))).sub(abs(x.sub(y))));
+        };
+        const busy=max(residual(a,b),residual(c,d));
+        const amount=smoothstep(.025,.19,busy).mul(POST_UNIFORMS.focusBlend).mul(.36);
+        resolved.assign(mix(resolved,mean,amount));
+      });
+      // Grade a bounded signal, retaining the high-range ratio separately.
+      const headroom = max(float(1),max(resolved.r,max(resolved.g,resolved.b)));
+      let o = renderer.athensHDR ? resolved.div(headroom) : resolved;
       const isSkyA = smoothstep(float(0.50), float(0.54), s.a);
       const skyStage2Factor = clamp(s.a.sub(0.55), 0.0, 0.30).mul(isSkyA);
       const cloudPost = clamp(s.a.div(0.45), 0.0, 1.0).mul(float(1.0).sub(isSkyA));
@@ -831,6 +909,10 @@ export function createAthensPostProcessing(renderer, scene, camera) {
       // Stage B Post-AgX Cloud-Shadow Depth Multiplier (subtle crisp Mediterranean passing-cloud shade, ZERO dark brown mud stains!)
       o = o.mul(mix(vec3(1.0), vec3(0.86, 0.89, 0.94), cloudPost));
 
+      if(renderer.athensHDR){
+        const rgb=clamp(o,0.0,1.0).mul(headroom);
+        return vec4(sRGBTransferEOTF(rgb),1.0);
+      }
       // Interleaved-gradient 8-bit dither to prevent sky gradient banding
       const dither = interleavedGradientNoise(screenCoordinate).sub(0.5).div(255.0);
       o = clamp(o.add(dither), 0.0, 1.0);

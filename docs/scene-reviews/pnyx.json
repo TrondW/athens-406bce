@@ -1,0 +1,19 @@
+{
+  "location": "pnyx",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v071",
+        "subject": "Assembly terrace",
+        "status": "corrected",
+        "evidence": "The first assembly met on the natural slope and faced north.",
+        "model": "Replaced the marble pulpit, tripods and stone benches with a low speaking terrace. Its dimensions and details are estimates.",
+        "sources": [
+          "https://ime.gr/projects/bouleuterion/en/katopsis/athens_pnyx.html",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146476.pdf"
+        ]
+      }
+    ]
+  }
+}

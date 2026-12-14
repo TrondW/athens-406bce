@@ -1,3 +1,5 @@
+import {riverArrival} from '../world/gateway.js';
+import { fantasy } from '../data/period.js';
 // Interactive Stylized 406 BCE Classical Athens Map Overlay (`N` key or Map button).
 // Draws the authentic Themistoclean Wall circuit, Long Walls, Eridanos & Ilissos rivers,
 // arterial archaeological roads, major monuments & live protagonist position/heading cone.
@@ -18,7 +20,7 @@ const MAP_LANDMARKS = [
   { id: 'hephaisteion', label: 'Hephaisteion',          x: -430, z: -450, yaw:  1.41, kind: 'minor', align: 'right' },
   { id: 'kerameikos',   label: 'Dipylon & Kerameikos',  x: -664, z: -762, yaw:  0.64, kind: 'major' },
   { id: 'olympieion',   label: 'Olympieion',            x:  540, z:  242, yaw: -1.57, kind: 'minor' },
-  { id: 'rotunda',      label: 'Ilissos Rotunda',       x:  314, z:  265, yaw: -1.57, kind: 'minor', align: 'right' },
+  { id: 'rotunda',      label: fantasy ? 'Ilissos Rotunda' : 'Ilissos Valley',       ...(fantasy ? {x:314,z:265,yaw:-1.57} : riverArrival), kind: 'minor', align: 'right' },
   { id: 'melite',       label: 'Melite Hillside',       x: -512, z: -135, yaw:  0.40, kind: 'minor' },
 ];
 

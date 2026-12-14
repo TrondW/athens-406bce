@@ -1,0 +1,88 @@
+{
+  "id": "drapery",
+  "title": "At the copyist’s stall",
+  "summary": "Follow the edge of Damon’s tunic and the fastenings on Myrto’s dress. The cloth has more structure now, but the round shoulders still look padded.",
+  "detail": "Left, the first Chrome review. Right, the current build. Both show the copyist during conversation, cropped to compare his hair, eyes and tunic. Lighting, camera distance and gesture differ.",
+  "frames": {
+    "conversation": [
+      "Talking to Damon",
+      38.4
+    ],
+    "portrait": [
+      "At the stall",
+      47.2
+    ],
+    "myrto": [
+      "Myrto’s dress",
+      45.4
+    ],
+    "street": [
+      "Street of the Tripods",
+      48.6
+    ],
+    "uphill": [
+      "Looking uphill",
+      14
+    ],
+    "thaleia": [
+      "Thaleia’s garlands",
+      0.6
+    ],
+    "agora": [
+      "The Agora",
+      25.9
+    ],
+    "approach": [
+      "West approach",
+      3.9
+    ],
+    "opening": [
+      "Return to the market",
+      47.1
+    ]
+  },
+  "scores": [
+    [
+      3,
+      "Brows, trim, fastenings and individual locks hold up close. The shoulders are too round."
+    ],
+    [
+      2.5,
+      "Residents turn to follow a visitor. Their stiff hands often miss the objects they should touch."
+    ],
+    [
+      3,
+      "Light carries across the tunic folds. The temple forecourt still washes out."
+    ],
+    [
+      2.5,
+      "Shoppers and birds give the flower market depth. The matching blue figures still look conspicuously alike."
+    ],
+    [
+      2,
+      "The copyist has a clear first task. The street needs more unscripted exchanges. Audio was not evaluated here."
+    ],
+    [
+      2,
+      "Garment fits and colours remain interpretive. The project depicts 406 BCE, later than the height of Periclean Athens."
+    ],
+    [
+      0.5,
+      "The local street averaged 48.6 fps. One first-visit interval at the flower stall lasted 27.97 seconds."
+    ]
+  ],
+  "highlights": [
+    "The shared build now has fitted clothing for five standing models and separate turns of the head and body.",
+    "The first-frame marker came at 25.7 seconds. The repeated dialogue sample reached 53.7 fps. The uphill view rose from 14.0 to 34.9 fps."
+  ],
+  "issues": [
+    "On the first cut to the garlands the longest renderer call took 17.75 seconds. On return, the longest frame interval was 117 ms.",
+    "The first west approach also hit a 3.37-second gap. Repeat samples were 23.0 fps by the flowers, 45.1 in the Agora and 36.4 at the temple."
+  ],
+  "next": "Identify which drawing operations cause the first-visit pause. Refit the upper sleeves and check shoulder contact when a resident turns.",
+  "method": "Nine Chrome game views across two circuits of the same build. Each label is the first sample for that camera, covering at least 3.5 seconds and 20 frame intervals after the first callback. The repeat circuits kept the scene loaded. Abrupt camera changes stress distant locations. Continuous walking can perform differently.",
+  "odyssey": "Below target. Cloth, hands and facial acting still look artificial in close-up.",
+  "gta": "Below target. Abrupt pauses, repeated poses and limited interaction keep the city from feeling continuous.",
+  "number": 14,
+  "published": "2026-12-12T21:38:04.614Z"
+}

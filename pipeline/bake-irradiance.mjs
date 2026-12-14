@@ -1,0 +1,145 @@
+// The city, Acropolis and market are nested fields in the same ENU frame.
+// Renderable model geometry is used in the detailed fields. The coarse field
+// uses the same placements with simplified roofs and monument envelopes.
+import {readFileSync,writeFileSync,mkdirSync,renameSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {BoxGeometry,Matrix4,Vector3,Color} from 'three';
+import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
+import {MONUMENTS_406BCE as monuments} from '../src/data/monuments_406bce.js';
+import {bearingToRotY} from '../src/geo/enu.js';
+import {computeAthensSkyState} from '../src/geo/ephemeris.js';
+import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
+import {THEMISTOCLEAN_WALL_RING as circuit} from '../src/city/athens_master_plan.js';
+import {buildParthenon,parthenonFloor,approaches,parthenon as p,chamberLamps} from '../src/arch/parthenon.js';
+import {readCast,castPosition} from '../src/arch/parthenon-cast.js';
+import {summitPoint} from '../src/world/parthenon-axis.js';
+import {readReeds} from '../src/living/reeds.js';
+import {buildFestival} from '../src/living/festival.js';
+import {encodeRegion} from '../src/core/irradiance-data.js';
+
+process.chdir(fileURLToPath(new URL('../',import.meta.url)));
+const draft=process.argv.includes('--draft'), spp=draft?8:768, bounces=5;
+const dir='out/cinema', store=draft?dir:'src/data/irradiance';
+mkdirSync(dir,{recursive:true});mkdirSync(store,{recursive:true});
+const tracer=dir+'/baker';
+execFileSync(process.env.CXX||'c++',['-std=c++17','-pthread','-O3','pipeline/radiance/baker.cpp','-o',tracer],{stdio:'inherit'});
+const get=globalThis.fetch;
+try{
+  globalThis.fetch=async url=>new Response(readFileSync('.'+url));
+  await loadAthensTerrain();
+}finally{globalThis.fetch=get}
+const {placements,archetypes}=buildAthensNeighborhoods({layoutOnly:true});
+console.log('House placements',placements.reduce((n,l)=>n+l.length,0));
+const ground=(x,z)=>heightAt(...summitPoint(x,z));
+const base=Math.max(ground(0,0)+1.55,...[-.5,0,.5].flatMap(x=>[-.5,0,.5].map(z=>ground(x*(p.W+4),z*(p.L+4))+.45)));
+const profile=approaches(base,heightAt), temple=monuments.parthenon;
+const sun=computeAthensSkyState({localSolarHour:15.25}).sun.dir;
+const regions=[
+  // centre X, centre Z, width/depth (m), receiving texels, volume resolution and step Y
+  ['summit',...temple.enu,108,66,216,132,73,9,45,1.55],
+  ['tripods',220,58,72,72,144,144,55,8,55,1.5],
+  ['city',-70,-140,1960,1760,245,220,90,5,81,4.4],
+];
+const selected=process.argv.filter(arg=>arg.startsWith('--region=')).map(arg=>arg.slice(9));
+if(selected.some(n=>!regions.some(r=>r[0]===n)))throw Error('Unknown lighting region');
+const box=new BoxGeometry();
+const earth=[.38,.29,.21],marble=[.71,.64,.52],timber=[.23,.125,.07],gold=[.75,.45,.12],black=[0,0,0];
+const vec=new Vector3(),a=new Vector3(),b=new Vector3(),c=new Vector3(),aa=new Vector3(),bb=new Vector3();
+const pose=(x,y,z,angle=0,w=1,h=1,d=1)=>new Matrix4().makeRotationY(angle).scale(vec.set(w,h,d)).setPosition(x,y,z);
+for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
+  if(selected.length&&!selected.includes(id))continue;
+  const city=id==='city', summit=id==='summit', street=id==='tripods';
+  const ox=cx-W/2,oz=cz-D/2,dx=W/(nx-1),dz=D/(nz-1);
+  const chunks=[];let chunk=new Float32Array(15*16384),n=0,count=0;
+  function triangle(A,B,C,color,emission=black){
+    if(aa.subVectors(B,A).cross(bb.subVectors(C,A)).lengthSq()<1e-14)return;
+    if(n===chunk.length){chunks.push(chunk);chunk=new Float32Array(n);n=0}
+    A.toArray(chunk,n);B.toArray(chunk,n+3);C.toArray(chunk,n+6);chunk.set(color,n+9);chunk.set(emission,n+12);n+=15;count++;
+  }
+  function mesh(g,m,color,emission=black){
+    const pos=g.attributes.position, idx=g.index?.array, size=idx?.length??pos.count;
+    for(let i=0;i<size;i+=3){
+      a.fromBufferAttribute(pos,idx?idx[i]:i).applyMatrix4(m);
+      b.fromBufferAttribute(pos,idx?idx[i+1]:i+1).applyMatrix4(m);
+      c.fromBufferAttribute(pos,idx?idx[i+2]:i+2).applyMatrix4(m);
+      triangle(a,b,c,color,emission);
+    }
+  }
+  const within=(x,z,margin=24)=>Math.abs(x-cx)<=W/2+margin&&Math.abs(z-cz)<=D/2+margin;
+  const step=city?8:1.5, pad=city?40:21;
+  for(let x=ox-pad;x<ox+W+pad;x+=step)for(let z=oz-pad;z<oz+D+pad;z+=step){
+    const pt=(u,v)=>new Vector3(u,heightAt(u,v)-.055,v);
+    const q=pt(x,z),r=pt(x+step,z),s=pt(x+step,z+step),t=pt(x,z+step);
+    triangle(q,s,r,earth);triangle(q,t,s,earth);
+  }
+  for(const [i,list] of placements.entries()){
+    const arch=archetypes[i];
+    for(const q of list){
+      if(!within(q.x,q.z))continue;
+      const m=pose(q.x,q.y,q.z,q.rotY,q.scaleX,q.scaleY,q.scaleZ);
+      for(const key of ['wall','roof','socle','wood','cloth']){
+        const g=arch[key];if(!g)continue;
+        const color=new Color(q[key+'Hex']??0xb8a384).multiplyScalar(.78).toArray();
+        if(!city)mesh(g,m,color);
+        else if(key==='roof'||key==='wall'){
+          if(!g.boundingBox)g.computeBoundingBox();
+          const bounds=g.boundingBox,center=bounds.getCenter(new Vector3()),size=bounds.getSize(new Vector3());
+          mesh(box,m.clone().multiply(pose(...center.toArray(),0,...size.toArray())),color);
+        }
+      }
+    }
+  }
+  if(city)for(let i=0;i<circuit.length;i++){
+    const [x,z]=circuit[i], [x1,z1]=circuit[(i+1)%circuit.length];
+    const vx=x1-x,vz=z1-z,l=Math.hypot(vx,vz),steps=Math.ceil(l/11);
+    for(let j=0;j<steps;j++){
+      const px=x+vx*(j+.5)/steps,pz=z+vz*(j+.5)/steps;
+      mesh(box,pose(px,heightAt(px,pz)+2,pz,Math.atan2(vx,vz),3.2,10,l/steps),earth);
+    }
+  }
+  for(const [key,t] of Object.entries(monuments)){
+    if(!t.enu||!within(...t.enu)||['pnyx_phase_1','theatre_dionysus','dionysus_sanctuary','aiakeion'].includes(key)||(!city&&key==='parthenon'))continue;
+    const [x,z]=t.enu, width=t.W||2*t.radius, depth=t.L||t.D||2*t.radius;
+    if(!(width>0&&depth>0))continue;
+    const H=key==='olympieion_unfinished'?3:t.colH||t.H||5;
+    mesh(box,pose(x,heightAt(x,z)+H*.5,z,bearingToRotY(t.bearingDeg||0),width*.86,H+2,depth*.86),marble);
+  }
+  if(summit){
+    const B=buildParthenon(profile);
+    const root=pose(temple.enu[0],base,temple.enu[1],bearingToRotY(temple.bearingDeg));
+    for(const [key,mb] of Object.entries(B.mb)){
+      if(!mb.empty)mesh(mb.geometry(),root,({gold,bronze:timber,timber,interior:[.53,.46,.37]})[key]||marble);
+    }
+    for(const part of B.inst.values())for(const m of part.matrices)mesh(part.geometry,root.clone().multiply(m),marble);
+    mesh(readCast(readFileSync('src/data/parthenon-cast.bin')),root.clone().multiply(pose(...castPosition)),gold);
+    for(const pos of chamberLamps)mesh(box,root.clone().multiply(pose(...pos,0,.16,.24,.16)),black,[34,13,3]);
+  }
+  if(street){
+    const market=buildFestival(heightAt,{addCylinder(){}},readReeds(readFileSync('src/data/market_reeds.bin')));
+    await market.ready;market.group.updateMatrixWorld(true);
+    for(const group of market.group.children.filter(t=>t.name.startsWith('Tripods:')))group.traverse(obj=>{
+      if(!obj.isMesh||!obj.visible||obj.material.transparent)return;
+      const rgb=obj.material.color?.clone().multiplyScalar(.55).toArray()||timber;
+      if(obj.isInstancedMesh)for(let i=0;i<obj.count;i++){
+        const m=new Matrix4();obj.getMatrixAt(i,m);mesh(obj.geometry,obj.matrixWorld.clone().multiply(m),rgb);
+      }else mesh(obj.geometry,obj.matrixWorld,rgb);
+    });
+  }
+  chunks.push(chunk.subarray(0,n));
+  const texels=new Float32Array(w*h*6), elevations=new Float32Array(nx*nz);
+  const floor=(x,z)=>summit?parthenonFloor(profile,x,z)??heightAt(x,z):heightAt(x,z);
+  for(let z=0;z<h;z++)for(let x=0;x<w;x++){
+    const X=ox+(x+.5)*W/w, Z=oz+(z+.5)*D/h;
+    texels.set([X,floor(X,Z)+.049,Z,0,1,0],6*(x+z*w));
+  }
+  for(let z=0;z<nz;z++)for(let x=0;x<nx;x++)elevations[x+nx*z]=floor(ox+x*dx,oz+z*dz);
+  const input=dir+'/'+id+'.ati',output=dir+'/'+id+'.ato';
+  const arrays=[new Uint32Array([0x31495441,count,w,h,nx,ny,nz,2]),
+    new Float32Array([ox,.56,oz,dx,dy,dz,...sun,4.1,3.72,3.13,.28,.359,.48,0]),...chunks,texels,elevations];
+  writeFileSync(input,Buffer.concat(arrays.map(v=>Buffer.from(v.buffer,0,v.byteLength))));
+  console.log(id,count,'triangles',w*h,'texels',elevations.length*ny,'probes');
+  execFileSync(tracer,[input,output,String(spp),String(bounces),process.env.ATHENS_THREADS||'8'],{stdio:'inherit'});
+  const asset=encodeRegion(readFileSync(output),texels,elevations,spp,bounces);
+  const path=store+'/'+id+'.bin';writeFileSync(path+'.tmp',asset);renameSync(path+'.tmp',path);
+}

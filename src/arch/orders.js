@@ -41,6 +41,7 @@ export function flutedShaft(mb, y0, y1, o) {
   for (let i = 0; i <= nRows; i++) vs.add(i / nRows);
   if (fadeEnds > 0) for (const f of [0.15, 0.35, 0.6, 1.0]) { vs.add(clamp((fadeEnds * f) / H, 0, 1)); vs.add(clamp(1 - (fadeEnds * f) / H, 0, 1)); }
   for (const g of o.grooves || []) { const t = (g - y0) / H; const w = 0.012 / H; vs.add(t - w); vs.add(t); vs.add(t + w); }
+  if (o.footBevel) vs.add(o.footBevel / H);
   if (o.extraRows) for (const t of o.extraRows) vs.add(t);
   const vArr = [...vs].filter((v) => v >= 0 && v <= 1).sort((a, b) => a - b);
   const R0 = o.R0, taper = o.taper, ent = o.entasis ?? 0.012, apo = o.apo ?? 0;
@@ -76,6 +77,8 @@ export function flutedShaft(mb, y0, y1, o) {
           r = R - depth * prof;
         }
         r -= 0.011 * R0 * grooveFn(y);
+        // A rubbed edge at the bearing plane, following the flutes.
+        if (o.footBevel) r -= Math.max(0, o.footBevel - v * H);
         if (broken) r += broken(y, ang, r);
         out[0] = r * Math.sin(ang); out[1] = y; out[2] = r * Math.cos(ang);
       };
@@ -312,7 +315,7 @@ export function buildColumn(mb, o = {}) {
   flutedShaft(mb, y, shaftTop, {
     R0, taper, entasis: o.entasis ?? 0.012, flutes, fillet: order === 'doric' ? 0 : 0.2,
     detail, apo: order === 'doric' ? 0 : 0.04, fadeEnds: order === 'doric' ? 0 : 0.28 * D, grooves,
-    jointOffset: o.jointOffset ?? 0, streak: 0.65,
+    footBevel: o.footBevel, jointOffset: o.jointOffset ?? 0, streak: 0.65,
   });
   let ch = 0;
   if (o.capital === false) {

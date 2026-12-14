@@ -1,3 +1,14 @@
+import { audienceSightline } from './theatre-sightline.js';
+import { parthenonFloor } from '../arch/parthenon.js';
+import {surfaceRelief} from '../materials/relief.js';
+import { copyistStand } from './market-arrival.js';
+import { stairSurface } from '../world/gateway.js';
+import {loadSeats,seatDetail,loadStanding,standingDetail} from './seated-detail.js';
+import { StreetBatch } from './street-batch.js';
+import { passPlayer, placeGarlandShopper } from './passing.js';
+import { followVisitor } from './attention.js';
+import { trialGait, encodeStep } from './gait.js';
+import { fantasy } from '../data/period.js';
 // Living Classical Athenian Citizens (~1,500 Museum-Sculpted Draped Greek Humans in 14 WebGPU InstancedMesh Draw Calls!)
 // Uses 14 Public Domain (PDM 1.0) SMK Royal Cast Collection 3D scans processed into lean smooth-shaded GLBs:
 //   Standing (10): Sophocles (KAS633), Demosthenes (KAS629), Elder Philosopher (KAS240),
@@ -15,9 +26,9 @@ import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
-  color, vec3, float, attribute, positionLocal, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition,
+  color, uv, uniform, vec2, vec3, float, attribute, positionLocal, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition,
   time, instancedBufferAttribute, mix, smoothstep, clamp, abs, sin, cos, atan, floor, fract, dot, normalize, pow,
-  bumpMap, mx_noise_float, step, length, min, max, fwidth, texture,
+  bumpMap, mx_noise_float, step, length, min, max, fwidth, texture, normalViewGeometry,
 } from 'three/tsl';
 import { heightAt } from '../world/athens_heightfield.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
@@ -25,6 +36,9 @@ import { ANCIENT_ROADS } from '../city/athens_master_plan.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 import { bearingToRotY } from '../geo/enu.js';
 import { getTheatreTierLayout } from '../world/athens_monuments.js';
+import { readVisibility, refinePortrait } from './portrait.js';
+import { perform, lipDepth, skinResponse } from './acting.js';
+import { StreetLight } from './street-light.js';
 import { mulberry32 } from '../core/rng.js';
 
 // ---------------------------------------------------------------------------
@@ -95,6 +109,12 @@ export const MID_SEATED_CITIZEN_ARCHETYPES = [
 const _gltfLoader = new GLTFLoader();
 const _citizenGeoCache = new Map();
 const _citizenPartsCache = new Map();
+let portraitLight;
+function loadPortraitLight() {
+  return portraitLight ??= fetch('/src/data/portrait_light.bin')
+    .then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText)))
+    .then(readVisibility).catch(e => { console.warn('Using unbaked portrait lighting', e); return null; });
+}
 
 function _canonicalSlotName(rawName) {
   const n = (rawName || '').toLowerCase();
@@ -215,7 +235,17 @@ export function loadCitizenPbrParts(url) {
         );
         parts.sort((a, b) => prio(a.slotName) - prio(b.slotName));
         console.log(`[citizens-pbr] loaded ${url} (${Math.round(totalTris)} tris, ${parts.length} PBR slots)`);
-        resolve(parts);
+        const light = url.includes('/hero_') ? loadPortraitLight() : Promise.resolve(null);
+        const actor = url.endsWith('/hero_demosthenes.glb') ? 'copyist'
+          : url.endsWith('/hero_woman_hebe.glb') ? 'myrto' : null;
+        const detail = suffix => actor ? fetch('/src/data/'+actor+suffix+'.bin')
+          .then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.statusText)))
+          .catch(e => { console.warn('Missing portrait detail',actor,suffix,e); return null; }) : null;
+        const hand=actor==='copyist'?detail('_hand'):null;
+        resolve(Promise.all([light,detail(''),detail('_contact'),hand]).then(([visibility,hairData,contact,grip]) => {
+          refinePortrait(parts, url, visibility, hairData, contact, grip);
+          return parts;
+        }));
       },
       undefined,
       () => resolve(null),
@@ -274,6 +304,42 @@ function samplePolyline(pts, cumLens, totalLen, u) {
   return { x, z, tx: dx * inv, tz: dz * inv };
 }
 
+// Follow open streets in both directions. Over the final half-step the
+// walker slows, pivots on the spot and returns along the same lane.
+// Closed roads keep circulating through their shared first and last point.
+export function streetStep(a, time) {
+  const {road, cum, total, closed} = a.pre;
+  const traversal = (a.dir < 0 ? 2 - a.u : a.u) + time * a.speed;
+  const phase = traversal % 2;
+  let u = phase <= 1 ? phase : 2 - phase;
+  let turn = phase <= 1 ? 0 : Math.PI;
+  let stride = 1;
+  if (closed) {
+    u = (a.u + time * a.dir * a.speed) % 1;
+    if (u < 0) u += 1;
+    turn = a.dir > 0 ? 0 : Math.PI;
+  } else {
+    const span = Math.min(.25, a.speed * .58);
+    const left = Math.min(u, 1 - u);
+    if (span > 0 && left < span) {
+      const f = left / span;
+      const eased = f * f * (2 - f) * span;
+      const progress = (1 - f) * .5;
+      const angle = Math.PI * progress * progress * (3 - 2 * progress);
+      turn += (u < .5 ? -1 : 1) * (phase <= 1 ? 1 : -1) * angle;
+      stride = f * (2 - f);
+      u = u < .5 ? eased : 1 - eased;
+    }
+  }
+  const p = samplePolyline(road.pts, cum, total, u);
+  p.yaw = Math.atan2(p.tx, p.tz) + turn;
+  p.stride = stride;
+  // Use the eased u at the end of a street. Keep completed traversals
+  // so the cycle never restarts at a bend, turn or closed-road seam.
+  p.metres = total * (closed ? time*a.speed : traversal-phase+(phase<=1?u:2-u));
+  return p;
+}
+
 function distToPolyline(x, z, pts) {
   let best = Infinity;
   for (let i = 0; i < pts.length - 1; i++) {
@@ -288,6 +354,17 @@ function distToPolyline(x, z, pts) {
   return best;
 }
 
+// The road centreline runs through the handcart and the offering steps.
+// Route foot traffic around their street side before local separation. A
+// continuous tangent also keeps the lateral offset from jumping at bends.
+export function marketPath(road) {
+  const knots=[[217.68,61.6],[217.82,59.3],[217.93,57.9],[217.19,56.4],
+    [216.02,54.6],[215.96,52.3],[217.57,49.8],[218.97,47.6],[219.96,43],
+    [220.52,38.4],[221.45,34],[222.92,29],[223.87,24],[224.27,20]];
+  const curve=new THREE.CatmullRomCurve3(knots.map(([x,z])=>new THREE.Vector3(x,0,z)));
+  return {...road,pts:[...curve.getSpacedPoints(94).map(p=>[p.x,p.z]),...road.pts.slice(2)]};
+}
+
 function precomputeRoad(road) {
   const cum = [0];
   let total = 0;
@@ -295,7 +372,8 @@ function precomputeRoad(road) {
     total += Math.hypot(road.pts[i + 1][0] - road.pts[i][0], road.pts[i + 1][1] - road.pts[i][1]);
     cum.push(total);
   }
-  return { road, cum, total };
+  const first = road.pts[0], last = road.pts.at(-1);
+  return { road, cum, total, closed: Math.hypot(last[0] - first[0], last[1] - first[1]) < .1 };
 }
 
 /**
@@ -339,6 +417,9 @@ function computeAgoraMarketStalls() {
  *   and adds it to `positionLocal` (which already carries `instanceMatrix`).
  * - Strictly pins feet at gp.y = 0 (ZERO floating, ZERO world-origin rotation drift!).
  */
+// The theatre uses the otherwise idle stride channel as a participation
+// mask. Seated listeners on the Pnyx remain independent of the rehearsal.
+const chorus = uniform(0);
 function buildSculptedCitizenPositionNode(motionNode, seated, isHoplite) {
   const gp = positionGeometry;
   const strideAmp = motionNode.x;
@@ -357,6 +438,7 @@ function buildSculptedCitizenPositionNode(motionNode, seated, isHoplite) {
     //   0: leaning forward intently w/ elbows-on-knees  | 1: turned ±28° talking to neighbor w/ extra head turn
     //   2: relaxed arms-on-lap w/ gentle side-lean      | 3: arm/shoulder raised gesturing/applauding
     //   4: leaning back relaxed w/ upturned gaze
+    const response = smoothstep(fract(phase.mul(5.73)).mul(.56), .94, chorus).mul(strideAmp);
     const poseSeed = fract(phase.mul(3.713));
     const sideSign = step(float(0.5), fract(phase.mul(7.19))).mul(2.0).sub(1.0);
     const upper = smoothstep(0.44, 1.08, gp.y);
@@ -393,8 +475,9 @@ function buildSculptedCitizenPositionNode(motionNode, seated, isHoplite) {
     const nodZ = cos(time.mul(0.95).add(phase.mul(1.5))).mul(upper).mul(0.008);
     return toWorldDelta(
       twistDx.add(leanX).add(swayX),
-      dropY,
-      twistDz.add(leanZ).add(nodZ),
+      dropY.add(response.mul(upper).mul(sin(time.mul(7).add(phase)).mul(.025).add(.052)))
+        .add(response.mul(armSideMask).mul(wArm.add(wTurn)).mul(.114)),
+      twistDz.add(leanZ).add(nodZ).add(response.mul(headOnly).mul(.068)),
     );
   }
 
@@ -870,6 +953,7 @@ function _wrapCitizenInstancedGeo(baseGeo, attrs) {
     g.attributes[k] = baseGeo.attributes[k];
   }
   if (attrs.motion) g.setAttribute('aCitMotion', attrs.motion);
+  if (attrs.gaze) g.setAttribute('aCitGaze', attrs.gaze);
   if (attrs.chiton) g.setAttribute('aCitChiton', attrs.chiton);
   if (attrs.him) g.setAttribute('aCitHim', attrs.him);
   if (attrs.skin) g.setAttribute('aCitSkin', attrs.skin);
@@ -882,6 +966,7 @@ function _wrapCitizenInstancedGeo(baseGeo, attrs) {
 export function createCitizenPbrPartMaterial(rawMat, slotName, {
   spec = { id: 'citizen', seated: false },
   motionNode = null,
+  gazeNode = null,
   chitonColorNode = null,
   himationColorNode = null,
   skinColorNode = null,
@@ -891,15 +976,16 @@ export function createCitizenPbrPartMaterial(rawMat, slotName, {
   skinHex = 0xc28f6a,
   hairHex = 0x2a1e16,
   interiorEmissiveLift = 0.0,
-  useGeoAttributes = false,
+  useGeoAttributes = false, playerPhase = null,
 } = {}) {
   if (useGeoAttributes) {
-    const poolKey = `${rawMat?.uuid || 'none'}|${slotName}|${Boolean(spec?.seated) ? 1 : 0}|${spec?.role === 'hoplite' ? 1 : 0}|${(interiorEmissiveLift || 0).toFixed(4)}`;
+    const poolKey = `${rawMat?.uuid || 'none'}|${slotName}|${Boolean(spec?.seated) ? 1 : 0}|${spec?.role === 'hoplite' ? 1 : 0}|${(interiorEmissiveLift || 0).toFixed(4)}|${Boolean(gazeNode)}`;
     const cached = _citizenPbrMatPool.get(poolKey);
     if (cached) return cached;
     const pooledMat = createCitizenPbrPartMaterial(rawMat, slotName, {
       spec,
       motionNode: attribute('aCitMotion', 'vec4'),
+      gazeNode: gazeNode ? attribute('aCitGaze','vec3') : null,
       chitonColorNode: attribute('aCitChiton', 'vec3'),
       himationColorNode: attribute('aCitHim', 'vec3'),
       skinColorNode: attribute('aCitSkin', 'vec3'),
@@ -954,7 +1040,7 @@ export function createCitizenPbrPartMaterial(rawMat, slotName, {
     metalnessMap: (isHopliteFull || isSculptedCitizen) ? srcMetal : null,
     roughness: isHopliteFull ? 0.54 : (isSculptedCitizen ? 0.80 : (isEyes ? 0.025 : (isBronze ? 0.32 : (isSkin ? 0.52 : (isSash ? 0.84 : (isLeather ? 0.66 : ((isHair || isBeard) ? 0.82 : (isBrows ? 0.78 : (slotName === 'mat_himation' ? 0.92 : 0.88))))))))),
     metalness: isHopliteFull ? (srcMetal ? 0.86 : 0.35) : (isSculptedCitizen ? (srcMetal ? 0.85 : 0.0) : (isBronze ? 0.84 : 0.0)),
-    side: (isCloth || isSash || isHair || isBrows) ? THREE.DoubleSide : THREE.FrontSide,
+    side: (isCloth || isSash || isHair || isBrows || rawMat?.userData?.portrait?.facialHair) ? THREE.DoubleSide : THREE.FrontSide,
     alphaTest: isBrows ? 0.01 : (isHair && srcMap ? 0.18 : 0.0),
     transparent: isBrows,
     depthWrite: !isBrows,
@@ -977,8 +1063,13 @@ export function createCitizenPbrPartMaterial(rawMat, slotName, {
   }
   mat.name = `citizen-pbr:${spec.id || 'cit'}:${slotName}`;
 
+  const rig = rawMat?.userData?.portrait;
+  if (rig?.hero && (isSkin || isCloth || isBeard || isHair || isEyes)) {
+    mat.setupLightingModel = () => new StreetLight();
+  }
   if (motionNode) {
-    mat.positionNode = buildSculptedCitizenPositionNode(motionNode, Boolean(spec.seated), spec.role === 'hoplite');
+    mat.positionNode = rig ? perform(rig, slotName, motionNode, playerPhase, gazeNode)
+      : buildSculptedCitizenPositionNode(motionNode, Boolean(spec.seated), spec.role === 'hoplite');
   }
 
   const lp = positionGeometry;
@@ -1042,7 +1133,23 @@ export function createCitizenPbrPartMaterial(rawMat, slotName, {
     const slubGrain = mx_noise_float(lp.mul(88.0)).mul(0.5).add(0.5);
     const dyedBase = texSample.mul(dyeCol).mul(1.18);
     let col = mix(dyedBase, texSample.mul(0.96), isTrim.mul(0.92));
+    const pin = rig?.tailored ? step(4.5,vc.z) : float(0);
     // Deepen sculpted drapery fold troughs smoothly with baked fold-cavity AO (`foldAO`) & organic linen slub
+    if (rig?.tailored) {
+      const base = mix(chitonCol,himCol,smoothstep(.12,.88,vc.z));
+      const giltThread = smoothstep(1.68,1.99,vc.z).mul(float(1).sub(smoothstep(2.03,2.34,vc.z)));
+      const belt = mix(vec3(.101,.043,.014),base.mul(.23),smoothstep(3.2,3.8,vc.z));
+      col = mix(base, belt, smoothstep(2.0,2.38,vc.z)).mul(texSample.r.mul(.51).add(.54));
+      // Dark yarn at a fold, pale highlights on the flax. Vary
+      // thread thickness without baking any illumination into the weave.
+      const nap=slubGrain.sub(.5).mul(.34).add(slubFine.sub(.5).mul(.29));
+      const fibre=clamp(float(1).add(nap),.73,1.22);
+      const woven = mix(col.mul(fibre),vec3(.616,.354,.108).mul(fibre),giltThread);
+      const bronze = mix(vec3(.66,.337,.105),vec3(.094,.057,.024),smoothstep(5.25,5.91,vc.z));
+      col = mix(woven,bronze,pin).mul(vc.r);
+      mat.normalNode=surfaceRelief(nap,mix(float(.00054),float(.00012),pin),.14);
+      mat.metalnessNode = pin.mul(.76);
+    }
     const aoSh = mix(float(0.76), float(1.06), foldAO);
     col = col.mul(aoSh).mul(float(0.980).add(slubFine.mul(0.018)).add(slubGrain.sub(0.5).mul(0.024)));
     // Authentic Attic street-dust hem weathering near sandal soles (y < 0.16m)
@@ -1050,37 +1157,54 @@ export function createCitizenPbrPartMaterial(rawMat, slotName, {
     col = mix(col, vec3(0.68, 0.59, 0.45), hemDust.mul(0.24));
     col = col.mul(mix(float(0.66), float(1.0), groundContactMask));
     mat.colorNode = col;
-    mat.roughnessNode = clamp(float(slotName === 'mat_himation' ? 0.91 : 0.86).add(slubGrain.sub(0.5).mul(0.10)), 0.78, 0.97);
+    const napRoughness = clamp(float(slotName === 'mat_himation' ? 0.91 : 0.86).add(slubGrain.sub(0.5).mul(0.10)), 0.78, 0.97);
+    mat.roughnessNode = mix(napRoughness,slubFine.mul(.15).add(.263),pin);
     const clothSheen = mix(col, vec3(0.95, 0.90, 0.80), float(0.22))
       .mul(SKY_UNIFORMS.sunColor).mul(fresnel).mul(sunWrap).mul(groundContactMask).mul(0.070);
     const intLift = interiorEmissiveLift > 0.0001 ? col.mul(float(interiorEmissiveLift)) : vec3(0.0);
     mat.emissiveNode = clothSheen.add(intLift);
   } else if (isSkin) {
     const texSample = srcMap ? texture(srcMap).rgb : vec3(0.76, 0.56, 0.42);
-    // Tactile 1:1 living dermal pore & micro-grain relief (`lp*220 + lp*85` at `0.044` -> genuinely visible organic skin texture, ZERO airbrushed plastic doll look!)
-    const normSkin = clamp(skinColIn.div(vec3(0.76, 0.56, 0.42)), vec3(0.88), vec3(1.12));
+    // Reuse the pore fields for small variations in pigment and finish.
+    const normSkin = clamp(skinColIn.div(vec3(0.51, 0.263, 0.150)), vec3(0.44), vec3(1.35));
+    const complexion = rig ? attribute('color', 'vec3') : vec3(1, 0, 0);
     const poreFine = mx_noise_float(lp.mul(220.0)).mul(0.5).add(0.5);
     const poreMed = mx_noise_float(lp.mul(82.0)).mul(0.5).add(0.5);
     const toneMacro = mx_noise_float(lp.mul(18.0)).mul(0.5).add(0.5);
     const poreMix = poreFine.mul(0.55).add(poreMed.mul(0.45));
-    const skinCol = texSample
-      .mul(mix(vec3(1.0, 1.0, 1.0), normSkin, float(0.38)))
-      .mul(float(0.935).add(poreMix.mul(0.080)).add(toneMacro.sub(0.5).mul(0.075)));
-    mat.colorNode = skinCol;
-    // Matte-living dermal roughness variation (`0.52..0.78`) + visible tactile 1:1 micro-pore bump (`0.044`) + warm Mediterranean SSS!
-    mat.roughnessNode = clamp(float(0.64).add(poreMix.sub(0.5).mul(0.26)).sub(fresnel.mul(0.06)), 0.52, 0.78);
-    mat.normalNode = bumpMap(poreMix, float(0.044));
+    const pigment = float(.86).add(poreMix.mul(.22)).add(toneMacro.sub(.5).mul(.32));
+    const flush = mix(vec3(1), vec3(1.05, 0.69, 0.69), complexion.g);
+    // Match the diffuse undercoat to the dark locks. Do not extrapolate
+    // the red channel past black where individual roots are packed tightly.
+    const stubble = rig?.groomed
+      ? mix(vec3(1),vec3(.19,.22,.25),clamp(complexion.b.mul(poreMed.mul(.28).add(.74)),0,1))
+      : mix(vec3(1),vec3(.33,.40,.49),complexion.b.mul(poreFine.mul(.54).add(.71)));
+    const baseTone = texSample.mul(mix(vec3(1), normSkin, float(0.74)))
+      .mul(vec3(.81,.721,.666)).mul(pigment).mul(flush).mul(stubble).mul(complexion.r);
+    const {color:skinCol,oil}=rig?.hero ? skinResponse(rig,baseTone,poreFine,poreMed) : {color:baseTone,oil:float(0)};
+    mat.colorNode = rig?.hero && motionNode ? lipDepth(rig,motionNode,skinCol) : skinCol;
+    mat.roughnessNode = clamp(float(0.64).add(poreMix.sub(0.5).mul(0.26)).sub(fresnel.mul(0.06)).sub(oil.mul(.148)), 0.41, 0.78);
+    mat.normalNode = rig?.hero ? surfaceRelief(poreMix,.00032,.093) : bumpMap(poreMix, float(.0013));
     // Rich warm Mediterranean hemoglobin subsurface scattering across shadow terminators, ears, nose, cheeks & knuckles!
     const skinWrap = clamp(dot(wn, SKY_UNIFORMS.sunDir).mul(0.5).add(0.5), 0.28, 1.0);
     const termBand = smoothstep(0.14, 0.52, skinWrap).mul(float(1.0).sub(smoothstep(0.52, 0.90, skinWrap)));
-    const skinSss = skinCol.mul(vec3(1.44, 0.58, 0.36)).mul(skinWrap.mul(0.115).add(termBand.mul(0.145)).add(fresnel.mul(0.085)));
+    const skinSss = skinCol.mul(vec3(1.40, .74, .53)).mul(skinWrap.mul(0.038).add(termBand.mul(0.091)).add(fresnel.mul(0.059)));
     const intLift = interiorEmissiveLift > 0.0001 ? skinCol.mul(vec3(1.16, 0.94, 0.80)).mul(float(interiorEmissiveLift * 1.65)) : vec3(0.0);
-    mat.emissiveNode = skinSss.add(intLift);
+    mat.emissiveNode = skinSss.add(intLift).add(skinCol.mul(SKY_UNIFORMS.dayFactor).mul(.061));
+  } else if (isBeard && rig?.facialHair) {
+    const fibre = attribute('color','vec3');
+    const pigment = hairColIn.mul(1.32).add(vec3(.021,.011,.006));
+    // Each ribbon carries the cheek's outward normal, even on its reverse.
+    mat.normalNode = normalViewGeometry;
+    mat.colorNode = mix(skinColIn.mul(.52),pigment.mul(fibre.r),fibre.b);
+    mat.roughness = .84;
+    mat.emissiveNode = pigment.mul(fresnel.mul(.22).add(.031));
   } else if (isBeard) {
     // 100% SOLID sculpted Classical Greek beard with sunlit anisotropic strand sheen (fixed emissiveNode overwrite!)
     const baseBeard = srcMap ? texture(srcMap).rgb : vec3(0.32, 0.24, 0.18);
     const strandB = mx_noise_float(vec3(lp.x.mul(160.0), lp.y.mul(44.0), lp.z.mul(160.0))).mul(0.5).add(0.5);
-    const beardCol = baseBeard.mul(float(0.88).add(strandB.mul(0.26)));
+    const beardCol = baseBeard.mul(vec3(0.62, 0.64, 0.7)).mul(float(0.68).add(strandB.mul(0.52)))
+      .mul(rig?.hero ? attribute('color','vec3').x : float(1));
     const halfB = normalize(SKY_UNIFORMS.sunDir.add(viewDir));
     const hairAniso = pow(clamp(float(1.0).sub(abs(dot(wn, halfB).sub(0.22))), 0.0, 1.0), float(16.0)).mul(sunWrap).mul(0.14);
     mat.colorNode = beardCol;
@@ -1090,39 +1214,90 @@ export function createCitizenPbrPartMaterial(rawMat, slotName, {
   } else if (isBrows) {
     // Soft alpha-feathered natural hair-matched eyebrows (paired with Blender `brow_alpha=0.78..0.84` -> crisp feathered strokes, ZERO Sharpie cutout!)
     const texRgba = srcMap ? texture(srcMap) : null;
-    mat.colorNode = texRgba ? texRgba.rgb.mul(vec3(0.94, 0.89, 0.83)) : vec3(0.24, 0.17, 0.12);
+    mat.colorNode = texRgba ? texRgba.rgb.mul(vec3(.53, .47, .41)) : vec3(0.24, 0.17, 0.12);
     if (texRgba) {
-      mat.opacityNode = clamp(texRgba.a.mul(1.28), float(0.0), float(0.86));
+      mat.opacityNode = clamp(texRgba.a.mul(1.5), float(0.0), float(.94));
     }
+  } else if (isHair && rig?.combed) {
+    // A low-contrast line along the fibre fades when it becomes subpixel.
+    // The Blender vertex tint includes nearby clumps occluding the roots.
+    const cut = attribute('color','vec3');
+    const angle = uv().x.mul(29).add(sin(uv().y.mul(5)).mul(.54));
+    const strand = sin(angle).mul(float(1).sub(smoothstep(1,4,fwidth(angle)))).mul(cut.b);
+    const brown = hairColIn.mul(1.23).add(vec3(.013,.007,.004));
+    // Blender bakes the outer contour of the whole lock into both sides
+    // of its guides. Flipping those normals per triangle gives ink-black
+    // flecks when the camera looks across the top of a curled ribbon.
+    mat.normalNode = normalViewGeometry;
+    mat.colorNode = brown.mul(cut.r).mul(strand.mul(.22).add(1));
+    mat.roughnessNode = float(.83).sub(cut.r.mul(.13)).sub(strand.mul(.036));
+    if (rig.fillet) {
+      const yarn=mix(chitonCol.mul(.76),vec3(.72,.43,.113),smoothstep(1.04,1.98,cut.g));
+      mat.colorNode=mix(mat.colorNode,yarn.mul(cut.r),smoothstep(.12,.85,cut.g));
+    }
+    mat.normalMap = null;
+    mat.alphaTest = 0;
   } else if (isHair) {
     const texRgba = srcMap ? texture(srcMap) : null;
     const baseHair = texRgba ? texRgba.rgb : vec3(0.18, 0.12, 0.08);
     // Rich multi-tone sunlit strand-detailed Mediterranean hair w/ crisp combed-strand highlight crests & golden Kajiya-Kay sheen (`P01`–`P12` -> kills dark smooth clay hair caps!)
     const strandG = mx_noise_float(vec3(lp.x.mul(360.0), lp.y.mul(40.0), lp.z.mul(360.0))).mul(0.5).add(0.5);
     const strandHi = mx_noise_float(vec3(lp.x.mul(120.0), lp.y.mul(18.0), lp.z.mul(120.0))).mul(0.5).add(0.5);
-    const hairTint = mix(vec3(1.0, 1.0, 1.0), clamp(hairColIn.mul(2.8), vec3(0.76), vec3(1.36)), float(0.22));
+    const hairTint = clamp(hairColIn.mul(7.5).add(.63),vec3(.58),vec3(1.7));
     const strandCrest = vec3(0.068, 0.046, 0.032).mul(pow(strandG, float(2.2))).mul(float(0.45).add(sunWrap.mul(0.55)));
     const hairCol = baseHair.mul(hairTint).mul(float(0.74).add(strandG.mul(0.50)).add(strandHi.mul(0.24))).add(strandCrest).add(vec3(0.018, 0.012, 0.008));
-    mat.colorNode = hairCol;
-    mat.roughnessNode = clamp(float(0.62).add(strandG.sub(0.5).mul(0.36)), 0.42, 0.86);
-    mat.normalNode = bumpMap(strandG.mul(0.70).add(strandHi.mul(0.30)), float(0.135));
+    const detail = rig?.hero ? attribute('color','vec3') : vec3(1);
+    const trim = smoothstep(.25,.75,detail.g);
+    const ribbon = mix(chitonCol.mul(.84),vec3(.79,.49,.146),trim);
+    const locks = mix(hairCol, hairColIn.mul(1.6).add(vec3(.024,.018,.012)),smoothstep(.1,.7,detail.g).oneMinus().mul(.7));
+    mat.colorNode = mix(ribbon,locks.mul(detail.x),detail.z);
+    mat.roughnessNode = clamp(float(0.77).add(strandG.sub(0.5).mul(0.27)), 0.58, 0.94);
+    mat.normalNode = bumpMap(strandG.mul(0.70).add(strandHi.mul(0.30)), float(0.0025));
     if (texRgba) {
-      mat.opacityNode = texRgba.a;
+      mat.opacityNode = mix(float(1),texRgba.a,detail.z);
     }
     const halfVecH = normalize(SKY_UNIFORMS.sunDir.add(viewDir));
-    const hairAnisoH = pow(clamp(float(1.0).sub(abs(dot(wn, halfVecH).sub(0.18))), 0.0, 1.0), float(14.0)).mul(0.30).mul(float(0.32).add(strandG.mul(0.98)));
+    const hairAnisoH = pow(clamp(float(1.0).sub(abs(dot(wn, halfVecH).sub(0.18))), 0.0, 1.0), float(14.0)).mul(0.16).mul(float(0.32).add(strandG.mul(0.98)));
     const hairSheen = mix(hairCol, vec3(0.62, 0.44, 0.28), float(0.48))
       .mul(SKY_UNIFORMS.sunColor).mul(fresnel.mul(0.14).add(hairAnisoH)).mul(sunWrap);
     const intLift = interiorEmissiveLift > 0.0001 ? hairCol.mul(float(interiorEmissiveLift)) : vec3(0.0);
-    mat.emissiveNode = hairSheen.add(intLift);
+    mat.emissiveNode = hairSheen.mul(detail.z).mul(.43).add(intLift);
   } else if (isEyes) {
-    // Crisp wet cornea specular sun catchlight + sky Fresnel reflection + baked glint so EVERY hero eye sparkles alive!
-    const halfVec = normalize(SKY_UNIFORMS.sunDir.add(viewDir));
-    const specCatch = pow(clamp(dot(wn, halfVec), 0.0, 1.0), float(120.0)).mul(3.6);
-    const wetRim = fresnel.mul(sunWrap).mul(0.14);
-    const eyeTex = srcMap ? texture(srcMap).rgb : vec3(0.4, 0.35, 0.3);
-    const glintMask = smoothstep(0.84, 0.95, eyeTex.r).mul(smoothstep(0.82, 0.94, eyeTex.b));
-    mat.emissiveNode = SKY_UNIFORMS.sunColor.mul(specCatch.add(wetRim).add(glintMask.mul(1.75))).add(eyeTex.mul(0.14)).add(vec3(interiorEmissiveLift * 0.25));
+    // The source texture contains an orange iris and a fixed white glint.
+    // Use its radial detail, tint the iris with the actor's pigment and put
+    // the catchlight on the moving cornea. The limbal ring stays dark.
+    const eyeTex = srcMap ? texture(srcMap).rgb : vec3(.28, .22, .18);
+    const radius = length(uv().sub(.5));
+    // Light reaching the lower iris is warmer and stronger. Keep some
+    // pigment where the original photo contains an almost black pupil.
+    const fibers = clamp(eyeTex.g.mul(4.9).add(.19), .5, 1.04)
+      .mul(smoothstep(.30,.65,uv().y).mul(.68).add(.78));
+    const iris = mix(vec3(.133,.059,.023),vec3(.18,.144,.074),
+      clamp(hairColIn.r.mul(6),0,1)).mul(fibers);
+    const ring = mix(iris,vec3(.014,.009,.007),smoothstep(.19,.248,radius));
+    const pupil = mix(vec3(.003,.002,.001),ring,smoothstep(.088,.117,radius));
+    const lid = smoothstep(.34,.65,uv().y);
+    const sclera = vec3(.212,.186,.168).mul(lid.mul(.72).add(.28));
+    const eye = mix(pupil,sclera,smoothstep(.226,.256,radius));
+    const reflection = pow(max(dot(wn, normalize(SKY_UNIFORMS.sunDir.add(viewDir))), 0), 135);
+    mat.colorNode = eye.mul(lid.mul(.27).add(.73));
+    mat.roughness = 0.23;
+    // The sky is also reflected above the pupil when the sun is behind the actor.
+    // At street distances the faceted cornea misses the sky highlight.
+    // Model a small bright opening above the shaded market in iris UVs.
+    const sky = uv().sub(vec2(.434,.473)).add(viewDir.xz.mul(.032));
+    const disk = float(1).sub(smoothstep(.024,.073,length(sky)));
+    const skyGlint = disk.mul(SKY_UNIFORMS.dayFactor).mul(.77);
+    mat.emissiveNode = SKY_UNIFORMS.sunColor.mul(reflection.mul(.6)).add(eye.mul(.047))
+      .add(vec3(.87,.87,.85).mul(skyGlint));
+  } else if (rig?.groomed && (slotName==='mat_prop_papyrus'||slotName==='mat_prop_wood')) {
+    const paper=slotName==='mat_prop_papyrus';
+    const detail=float(1).sub(smoothstep(.003,.009,length(fwidth(lp))));
+    const fibres=mx_noise_float(vec3(uv().x.mul(paper?152:34),uv().y.mul(12),.72)).mul(detail);
+    mat.map=mat.normalMap=null;
+    mat.colorNode=attribute('color','vec3').mul(fibres.mul(.24).add(1));
+    mat.normalNode=surfaceRelief(fibres,.00021,.12);
+    mat.roughness=paper?.86:.51;
   } else if (isSash) {
     // Dedicated razor-sharp woven Greek Key meander waist sash (`zone`) — preserves vivid crimson & gold embroidery!
     const sashTex = srcMap ? texture(srcMap).rgb : vec3(0.55, 0.22, 0.12);
@@ -1154,6 +1329,7 @@ function attachPbrPartsToInstancedMesh(masterIM, parts, matOpts, parentGroup, {
   // Extract per-batch InstancedBufferAttributes so ALL districts share 1 compiled WebGPU material per (GLB, slot)!
   const instAttrs = {
     motion: _extractInstancedAttr(matOpts.motionNode),
+    gaze: _extractInstancedAttr(matOpts.gazeNode),
     chiton: _extractInstancedAttr(matOpts.chitonColorNode),
     him: _extractInstancedAttr(matOpts.himationColorNode),
     skin: _extractInstancedAttr(matOpts.skinColorNode),
@@ -1161,7 +1337,7 @@ function attachPbrPartsToInstancedMesh(masterIM, parts, matOpts, parentGroup, {
   };
   const canPool = Boolean(instAttrs.motion && instAttrs.chiton && instAttrs.him && instAttrs.skin && instAttrs.hair);
   const pooledOpts = canPool
-    ? { spec: matOpts.spec, interiorEmissiveLift: matOpts.interiorEmissiveLift || 0.0, useGeoAttributes: true }
+    ? { spec: matOpts.spec, gazeNode: matOpts.gazeNode, interiorEmissiveLift: matOpts.interiorEmissiveLift || 0.0, useGeoAttributes: true }
     : matOpts;
 
   const p0 = parts[0];
@@ -1191,11 +1367,11 @@ function attachPbrPartsToInstancedMesh(masterIM, parts, matOpts, parentGroup, {
     sim.instanceMatrix = masterIM.instanceMatrix;
     sim.count = masterIM.count;
     sim.visible = masterIM.visible;
-    // Only garments & armor cast shadows; skip `mat_skin` receiveShadow so 6.8cm CSM normalBias NEVER creates polka-dot arm/cheek acne in `P01..P08`!
-    const castPart = masterIM.castShadow && (part.slotName === 'mat_himation' || part.slotName === 'mat_prop_bronze');
+    // A nearby figure needs a whole silhouette, including the head and arms.
+    const castPart = masterIM.castShadow && ((isHeroMesh && (part.slotName === 'mat_skin' || part.slotName === 'mat_hair')) || part.slotName === 'mat_himation' || part.slotName === 'mat_prop_bronze');
     sim.castShadow = castPart;
     sim.userData.castShadow = castPart;
-    sim.receiveShadow = part.slotName !== 'mat_skin' && masterIM.receiveShadow;
+    sim.receiveShadow = masterIM.receiveShadow;
     sim.frustumCulled = masterIM.frustumCulled;
     if (masterIM.userData.streetDetailMaxDist !== undefined) {
       let maxD = masterIM.userData.streetDetailMaxDist;
@@ -1758,7 +1934,11 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
   };
 
   // Sample center + 8 ankle/hem perimeter offsets (r=0.22m) with 10cm cache grid & damped uphill lift (ZERO sloped-road hover!)
+  const temple=walkableRoots.monuments?.userData?.parthenon;
+  const stairs=walkableRoots.monuments?.userData?.gatewayStairs;
   const walkableHeightAt = (x, z) => {
+    const surface=parthenonFloor(temple,x,z) ?? stairSurface(stairs,x,z);
+    if(surface!==null)return Math.max(heightAt(x,z),surface);
     const key = `${Math.round(x * 10)},${Math.round(z * 10)}`;
     const cached = cache.get(key);
     if (cached !== undefined) return cached;
@@ -1785,7 +1965,7 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
   return { walkableHeightAt, candidateCount: candidates.length };
 }
 
-export function buildAthensCrowds(engine, walkableRoots = {}) {
+export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}) {
   const group = new THREE.Group();
   group.name = 'athens-406bce-living-citizens';
   const rnd = mulberry32(40603991);
@@ -1841,8 +2021,8 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
             if (Math.hypot(sx - heroBldgs[hb][0], sz - heroBldgs[hb][1]) < heroBldgs[hb][2]) { clearH = false; break; }
           }
           if (!clearH) continue;
-          const isShrine = k % 3 === 1 && i <= 1;
-          cityHermPedestalObs.push([sx, sz, isShrine ? 2.65 : 2.15]);
+          const isShrine = fantasy && k % 3 === 1 && i <= 1;
+          cityHermPedestalObs.push([sx, sz, isShrine ? 2.65 : 2.15, isShrine ? 'shrine' : 'tripod', Math.atan2(x1-x0,z1-z0)]);
         }
       }
     }
@@ -1859,6 +2039,13 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   const seatedAgents = [];
   const marketStalls = computeAgoraMarketStalls();
   group.userData.streetObstacleColliders = { marketStalls, herms: cityHermPedestalObs };
+
+  // Floor sampling and street solids also serve doors, birds, carts and
+  // the player. Stop here before constructing actors or requesting scans.
+  if(!people){
+    return { group, citizenCount:0, walkableHeightAt, residents:new Map(),
+      stepResidents(){}, prepareCrowdView(){} };
+  }
 
   // Weighted standing civilian archetype picker across our 8 pristine, intact standing museum scans
   // (omits index 7 `woman_belted` whose plaster cast has a broken horizontal arm stump!):
@@ -1929,7 +2116,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     const heroHouses = [
       [232.0, 42.5, 6.8], [235.5, 22.0, 6.2], [238.5, 0.5, 6.0], [211.5, 26.0, 6.4],
       [214.0, 4.5, 6.2], [241.0, -22.0, 6.2], [217.5, -18.5, 6.2], [229.0, 62.5, 6.8],
-      [220.0, 53.5, 4.4],  // Lysikrates Choregic Shrine plinth, step corners & tripod brazier (clears `A05` & `P02` background citizen!)
+      [220.0, 53.5, fantasy ? 4.4 : 2.1],  // Lysikrates Choregic Shrine plinth, step corners & tripod brazier (clears `A05` & `P02` background citizen!)
       [222.0, 58.0, 1.8],  // Tripods foreground handbarrow
       [223.75, 56.10, 3.4], // P05 Hero Philosopher strict unobstructed camera & shoulder-clearance zone!
       [-437.5, -541.5, 4.4], [-430.2, -534.8, 3.4], [-431.5, -543.5, 4.2], [-441.4, -545.2, 2.4], [-438.3, -545.6, 2.4], [-434.8, -548.8, 4.2], [-694.0, -776.5, 4.8], [221.40, 55.55, 2.2], // A08 horse + A07 donkey + P09 fountain/walker clearance!
@@ -2224,7 +2411,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   for (const wr of walkerRoads) {
     const r = ANCIENT_ROADS.find((x) => x.id === wr.id);
     if (!r) continue;
-    const roadForPre = wr.id === 'street_of_tripods' ? { ...r, pts: [[218, 62], ...r.pts.slice(1)] } : r;
+    const roadForPre = wr.id === 'street_of_tripods' ? marketPath(r) : r;
     const pre = precomputeRoad(roadForPre);
     for (let i = 0; i < wr.count; i++) {
       const u = (i + 0.15 + rnd() * 0.70) / wr.count;
@@ -2236,7 +2423,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         pre,
         u,
         dir: i % 2 === 0 ? 1 : -1,
-        speed: (0.22 + rnd() * 0.14) / Math.max(pre.total, 1),
+        speed: (0.91 + rnd() * 0.34) / Math.max(pre.total, 1),
         laneOffset: (rnd() - 0.5) * (r.width * (wr.id === 'demosion_sema' || wr.id === 'sacred_way' ? 0.22 : (wr.id === 'street_of_tripods' ? 0.44 : 0.56))),
         phase: rnd() * Math.PI * 2,
         scale: 0.93 + rnd() * 0.14,
@@ -2322,56 +2509,31 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     { x: -640.5, z: -26.8,  yaw:  0.80, arch: 6, prop: 'staff',   stride: 0.0,  dist: 'dipylon_pnyx' }, // flat lower Pnyx walkway completely OFF stone benches!
     { x: -642.0, z: -19.5,  yaw:  1.85, arch: 2, prop: null,      stride: 0.0,  dist: 'dipylon_pnyx' },
 
-    // --- 14 Propylaea Grand Marble Stepped Sacred Ramp Pilgrims (computed cleanly atop uEnv[i] treads in crop_11!) ---
   ];
-  // Compute exact Propylaea Grand Marble Stepped Ramp elevation (mirrors buildPropylaea in athens_monuments.js!)
-  {
-    const prSpec = MONUMENTS_406BCE.propylaea;
-    const prRot = bearingToRotY(prSpec.bearingDeg || 0);
-    const prC = Math.cos(prRot), prS = Math.sin(prRot);
-    const [prPx, prPz] = prSpec.enu;
-    const prBaseY = heightAt(prPx, prPz);
-    const prToW = (lx, lz) => [prPx + lx * prC + lz * prS, prPz - lx * prS + lz * prC];
-    const prLocalH = (lx, lz) => {
-      const [wx, wz] = prToW(lx, lz);
-      return heightAt(wx, wz) - prBaseY;
-    };
-    const nUpper = 28, uZ0 = 10.4, uZ1 = 32.8;
-    const uStepD = (uZ1 - uZ0) / nUpper;
-    const uEnv = new Float32Array(nUpper);
-    for (let i = 0; i < nUpper; i++) {
-      const sz = uZ0 + (i + 0.5) * uStepD;
-      let gMax = -1e9;
-      for (const sx of [-8.4, -4.2, 0, 4.2, 8.4]) {
-        const h = prLocalH(sx, sz);
-        if (h > gMax) gMax = h;
-      }
-      uEnv[i] = Math.max(-0.32 - i * 0.22, gMax + 0.55);
-    }
-    uEnv[0] = Math.max(-0.32, uEnv[0]);
-    for (let i = nUpper - 2; i >= 0; i--) {
-      if (uEnv[i] < uEnv[i + 1] + 0.14) uEnv[i] = uEnv[i + 1] + 0.14;
-    }
-    // 12 ascending Panathenaic pilgrims spread cleanly across the lower, middle & upper marble stairs of Shot 14 (crop_11)!
+  // Keep each pilgrim on a real tread after changes to the ramp.
+  const gateway=walkableRoots.monuments?.userData?.gatewayStairs;
+  if(gateway){
+    const {cos,sin,upper}=gateway;
+    const prToW=(lx,lz)=>[gateway.x+lx*cos+lz*sin,gateway.z-lx*sin+lz*cos];
     const rampPilgrims = [
-      { step: 27, lx:  3.6, arch: 0, prop: 'staff',   stride: 0.72 },
-      { step: 26, lx: -2.8, arch: 8, prop: 'basket',  stride: 0.72 },
-      { step: 24, lx: -4.8, arch: 3, prop: 'amphora', stride: 0.72 },
-      { step: 23, lx: -3.6, arch: 0, prop: 'staff',   stride: 0.72 },
-      { step: 21, lx:  2.2, arch: 6, prop: null,      stride: 0.70 },
-      { step: 19, lx:  4.4, arch: 8, prop: 'basket',  stride: 0.72 },
-      { step: 18, lx:  5.5, arch: 1, prop: 'scroll',  stride: 0.70 },
-      { step: 16, lx:  5.0, arch: 3, prop: 'amphora', stride: 0.72 },
-      { step: 14, lx: -5.4, arch: 9, prop: 'amphora', stride: 0.74 },
-      { step: 13, lx: -4.2, arch: 6, prop: null,      stride: 0.70 },
-      { step:  9, lx:  4.2, arch: 2, prop: 'staff',   stride: 0.72 },
-      { step:  6, lx: -3.8, arch: 4, prop: 'basket',  stride: 0.70 },
+      { step: 17, lx:  3.6, arch: 0, prop: 'staff',   stride: 0.72 },
+      { step: 16, lx: -2.8, arch: 8, prop: 'basket',  stride: 0.72 },
+      { step: 15, lx: -4.8, arch: 3, prop: 'amphora', stride: 0.72 },
+      { step: 14, lx: -3.6, arch: 0, prop: 'staff',   stride: 0.72 },
+      { step: 13, lx:  2.2, arch: 6, prop: null,      stride: 0.70 },
+      { step: 12, lx:  4.4, arch: 8, prop: 'basket',  stride: 0.72 },
+      { step: 11, lx:  5.5, arch: 1, prop: 'scroll',  stride: 0.70 },
+      { step: 10, lx:  5.0, arch: 3, prop: 'amphora', stride: 0.72 },
+      { step:  9, lx: -5.4, arch: 9, prop: 'amphora', stride: 0.74 },
+      { step:  8, lx: -4.2, arch: 6, prop: null,      stride: 0.70 },
+      { step:  6, lx:  4.2, arch: 2, prop: 'staff',   stride: 0.72 },
+      { step:  4, lx: -3.8, arch: 4, prop: 'basket',  stride: 0.70 },
     ];
     const [topWx, topWz] = prToW(0, 6.0);
     for (const rp of rampPilgrims) {
-      const sz = uZ0 + (rp.step + 0.5) * uStepD;
-      const [wx, wz] = prToW(rp.lx, sz);
-      const wy = prBaseY + uEnv[rp.step] + 0.055; // exact top surface of marble stair tread!
+      const sz=upper.from+(rp.step+.5)*upper.depth;
+      const [wx,wz]=prToW(rp.lx,sz);
+      const wy=walkableHeightAt(wx,wz);
       standingAgents.push({
         kind: 'circle',
         isPaired: true,
@@ -2609,7 +2771,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       pre: peripatosSacredPre,
       u,
       dir: i % 2 === 0 ? 1 : -1,
-      speed: (0.22 + rnd() * 0.14) / Math.max(peripatosSacredPre.total, 1),
+      speed: (0.91 + rnd() * 0.34) / Math.max(peripatosSacredPre.total, 1),
       laneOffset: (rnd() - 0.5) * 1.8,
       phase: rnd() * Math.PI * 2,
       scale: 0.93 + rnd() * 0.12,
@@ -3017,6 +3179,8 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   // so updateCrowds() can hard-gate their visibility beyond 122m (kills the +3.7M Interior_Nikias tri spike
   // while keeping 07 South Slope [118.3m, y~133m] and 08 Eye-Level [3.6m] 100% packed!)
   const theatreAudienceMeshes = [];
+  const seesSeats=audienceSightline(seatedAgents,heightAt);
+  const upperRows = [];
 
   // Ultra-lean InstancedMesh of Classical Attic wide-brimmed straw/felt sun-hats (petasoi, ~24 tris each, castShadow=false!)
   if (petasosSpots.length > 0) {
@@ -3099,6 +3263,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     return 'tripods_theatre';
   };
 
+  placeGarlandShopper(standingAgents, canPlaceAt);
   const standingDistrictBuckets = {};
   for (const d of STANDING_DISTRICTS) {
     standingDistrictBuckets[d] = Array.from({ length: STANDING_COUNT }, () => []);
@@ -3195,7 +3360,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     for (let k = 0; k < list.length; k++) {
       const ag = list[k];
       const initYaw = ag.yaw !== undefined ? ag.yaw : 0.0;
-      motionArr[k * 4] = spec.seated ? 0.0 : ag.strideAmp;
+      motionArr[k * 4] = isTheatreBatch || ag.kind === 'walker' ? 1 : ag.kind === 'wander' ? 0.24 : 0;
       motionArr[k * 4 + 1] = ag.phase;
       motionArr[k * 4 + 2] = Math.cos(initYaw);
       motionArr[k * 4 + 3] = Math.sin(initYaw);
@@ -3223,11 +3388,11 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         const hj = isThPal ? (0.85 + rnd() * 0.28) : (0.84 + rnd() * 0.30);
         const wTiltC = (rnd() - 0.5) * 0.07;
         const wTiltH = (rnd() - 0.5) * 0.08;
-        tmpCol.setHex(cPal[cIdx]);
+        tmpCol.setHex(ag.chiton ?? cPal[cIdx]);
         chitonArr[k * 3] = Math.min(1, Math.max(0.05, tmpCol.r * cj * (1.0 + wTiltC)));
         chitonArr[k * 3 + 1] = Math.min(1, Math.max(0.05, tmpCol.g * cj));
         chitonArr[k * 3 + 2] = Math.min(1, Math.max(0.05, tmpCol.b * cj * (1.0 - wTiltC)));
-        tmpCol.setHex(hPal[hIdx]);
+        tmpCol.setHex(ag.mantle ?? hPal[hIdx]);
         himationArr[k * 3] = Math.min(1, Math.max(0.04, tmpCol.r * hj * (1.0 + wTiltH)));
         himationArr[k * 3 + 1] = Math.min(1, Math.max(0.04, tmpCol.g * hj));
         himationArr[k * 3 + 2] = Math.min(1, Math.max(0.04, tmpCol.b * hj * (1.0 - wTiltH)));
@@ -3245,10 +3410,8 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
 
     const motionAttr = new THREE.InstancedBufferAttribute(motionArr, 4);
     const motionNodeInst = instancedBufferAttribute(motionAttr);
-    const chitonNodeInst = instancedBufferAttribute(new THREE.InstancedBufferAttribute(chitonArr, 3));
-    const himNodeInst = instancedBufferAttribute(new THREE.InstancedBufferAttribute(himationArr, 3));
-    const skinNodeInst = instancedBufferAttribute(new THREE.InstancedBufferAttribute(skinArr, 3));
-    const hairNodeInst = instancedBufferAttribute(new THREE.InstancedBufferAttribute(hairArr, 3));
+    const colors=[chitonArr,himationArr,skinArr,hairArr].map(values=>new THREE.InstancedBufferAttribute(values,3));
+    const [chitonNodeInst,himNodeInst,skinNodeInst,hairNodeInst]=colors.map(attr=>instancedBufferAttribute(attr));
     const matOpts = {
       spec,
       motionNode: motionNodeInst,
@@ -3286,11 +3449,12 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     }
 
     group.add(im);
+    let drawList;
     if (trackInStanding) {
       const hasMovers = list.some((a) => a.kind === 'walker' || a.kind === 'wander');
+      drawList=new StreetBatch(im,motionAttr,colors);
       standingBatches.push({
-        archIdx: ai, spec, list, im, motionAttr, explicitSphere,
-        chitonArr, himationArr, skinArr, hairArr,
+        archIdx: ai, spec, list, im, drawList, explicitSphere,
         districtIdx,
         districtPhase: districtIdx % 3,
         hasMovers,
@@ -3311,6 +3475,16 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         explicitSphere,
         isSeated: Boolean(spec.seated),
       });
+      if (drawList && spec.role!=='hoplite') {
+        loadStanding().then(rows=>{
+          if(rows)drawList.chooseDetail=standingDetail(im,rows,spec.url.split('/').at(-1).replace('.glb',''));
+        });
+      }
+      if (isTheatreBatch && spec.seated) {
+        loadSeats().then(rows=>{
+          if (rows) upperRows.push(seatDetail(im,rows,spec.url.split('/').at(-1).replace('.glb','')));
+        });
+      }
     });
   };
 
@@ -3371,7 +3545,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     const cPal = THEATRE_UNDYED_CHITONS;
     for (let k = 0; k < count; k++) {
       const s = list[k];
-      motionArr[k * 4] = 0.0;
+      motionArr[k * 4] = 1;
       motionArr[k * 4 + 1] = s.phase;
       motionArr[k * 4 + 2] = Math.cos(s.yaw);
       motionArr[k * 4 + 3] = Math.sin(s.yaw);
@@ -3537,6 +3711,27 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     return { spec, im, motionAttr, chitonAttr, himAttr, skinAttr, hairAttr };
   });
   const tmpCamFwd = new THREE.Vector3();
+  const viewVolume=new THREE.Frustum(), viewMatrix=new THREE.Matrix4();
+  const actorVolume=new THREE.Sphere(), pose=new THREE.Matrix4();
+  // Keep high-detail replacements and their shadows together, including
+  // every separate hair, eye, garment and prop draw. A shadow camera can
+  // still see a person behind the player.
+  function fitPool(im,siblings) {
+    const bounds=im.boundingSphere??new THREE.Sphere();
+    bounds.makeEmpty();
+    for(let i=0;i<im.count;i++){
+      im.getMatrixAt(i,pose);
+      actorVolume.center.set(0,.94,0).applyMatrix4(pose);
+      actorVolume.radius=1.34*pose.getMaxScaleOnAxis();
+      bounds.union(actorVolume);
+    }
+    im.frustumCulled=true;
+    im.boundingSphere=bounds;
+    if(siblings)for(const child of siblings){
+      child.frustumCulled=true;
+      child.boundingSphere=bounds;
+    }
+  }
   const hiddenZeroMat = new THREE.Matrix4().makeScale(0, 0, 0);
 
   // Zero-GC flat typed-array spatial hash linked list for O(N) citizen separation (0 strings, 0 objects/arrays per frame!)
@@ -3562,7 +3757,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     [232.0, 42.5, 6.6], [235.5, 22.0, 6.0], [238.5, 0.5, 5.8], [211.5, 26.0, 6.2],
     [214.0, 4.5, 6.0], [241.0, -22.0, 6.0], [217.5, -18.5, 6.0], [229.0, 62.5, 6.6],
     [220.0, 53.5, 3.4], [222.0, 58.0, 2.2], [234.5, -38.0, 2.3],
-    [221.35, 60.55, 2.8], // 01 right-foreground 28k-tri Hero-LOD walker clearance (zero low-poly overlap!)
+    [copyistStand.x, copyistStand.z, 2.25], // Keep the approach to Damon open.
     [223.75, 56.10, 2.4], // P05 Hero Philosopher clearance (ZERO colliding yellow-tunic man interpenetrating left hand!)
     [-437.5, -541.5, 4.4], [-430.2, -534.8, 3.4], [-431.5, -543.5, 4.2], [-440.9, -544.1, 2.2], [-438.3, -545.6, 2.2], [-694.0, -776.5, 4.8], [221.40, 55.55, 2.2], // A08 horse + A07 donkey + P09/A12 hero pair clearance!
     [223.41, 44.6, 3.8], // 02 Nikias doorway camera clearance
@@ -3586,7 +3781,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     // and below elevated V6 lookouts (kills the +3.7M Interior_Nikias tri spike & keeps Street 01 <= 14.1M, while 07 & 08 stay 100% packed!)
     const camObj = engine?.camera;
     const hasCam = Boolean(camObj?.position);
-    let camX = 0, camZ = 0, fwdX = 0, fwdZ = -1;
+    let camX = 0, camZ = 0, camYWorld = 0, fwdX = 0, fwdZ = -1;
     if (hasCam) {
       const cp = camObj.position;
       // CRITICAL FLOATING-ORIGIN FIX: Convert render-space camera coords back to true ENU world coordinates!
@@ -3595,7 +3790,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       const wrPos = engine?.worldRoot?.position;
       camX = cp.x - (wrPos ? wrPos.x : 0);
       camZ = cp.z - (wrPos ? wrPos.z : 0);
-      const camYWorld = cp.y - (wrPos ? wrPos.y : 0);
+      camYWorld = cp.y - (wrPos ? wrPos.y : 0);
       if (typeof camObj.getWorldDirection === 'function') {
         camObj.getWorldDirection(tmpCamFwd);
         const fLen = Math.hypot(tmpCamFwd.x, tmpCamFwd.z);
@@ -3604,9 +3799,19 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
           fwdZ = tmpCamFwd.z / fLen;
         }
       }
+      if(camObj.isPerspectiveCamera){
+        viewMatrix.multiplyMatrices(camObj.projectionMatrix,camObj.matrixWorldInverse);
+        if(wrPos)viewMatrix.multiply(pose.makeTranslation(wrPos.x,wrPos.y,wrPos.z));
+        viewVolume.setFromProjectionMatrix(viewMatrix,camObj.coordinateSystem,camObj.reversedDepth);
+      }
       if (theatreAudienceMeshes.length) {
         const dTh = Math.hypot(camX - 95.0, camZ - 108.0);
-        const showTheatre = dTh <= 122.0 || (dTh <= 165.0 && camYWorld >= 120.0);
+        const showTheatre = (dTh <= 122.0 || (dTh <= 165.0 && camYWorld >= 120.0)) &&
+          seesSeats(camX,camYWorld,camZ,camObj.isPerspectiveCamera ? viewVolume : null);
+        if (showTheatre && camObj.isPerspectiveCamera) {
+          const height=engine.renderer?.domElement?.height;
+          for (const choose of upperRows) choose(camX,camYWorld,camZ,camObj,height);
+        }
         for (let ti = 0; ti < theatreAudienceMeshes.length; ti++) {
           theatreAudienceMeshes[ti].visible = showTheatre;
         }
@@ -3622,7 +3827,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     let agentIdx = 0;
     for (let bi = 0; bi < standingBatches.length; bi++) {
       const batch = standingBatches[bi];
-      const { archIdx: ai, list, im, motionAttr, explicitSphere } = batch;
+      const { archIdx: ai, list, im, drawList, explicitSphere } = batch;
       // R56 Zero-Waste Crowd GPU Buffer-Upload Culling & Multi-Tier Throttling:
       // 1. IMMEDIATELY skip culled/invisible batches (`im.visible === false`) — zero CPU math & zero GPU uploads!
       // 2. Near-camera (<= 28m nearest edge): full 60Hz every frame (100% instant Hero-LOD <= 18m & < 1.55m guard!)
@@ -3659,15 +3864,16 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         const a = list[k];
         let x, z, yaw, dip = 0, roll = 0;
         if (a.kind === 'walker') {
-          let u = (a.u + t * a.speed * a.dir) % 1;
-          if (u < 0) u += 1;
-          const p = samplePolyline(a.pre.road.pts, a.pre.cum, a.pre.total, u);
-          x = p.x - p.tz * a.laneOffset;
-          z = p.z + p.tx * a.laneOffset;
-          yaw = Math.atan2(p.tx * a.dir, p.tz * a.dir);
+          const p = streetStep(a, t);
+          const taper = a.pre.road.id==='street_of_tripods' ? THREE.MathUtils.smoothstep(p.z,38,55) : 0;
+          const lane=a.laneOffset*(1-.64*taper);
+          x = p.x - p.tz * lane;
+          z = p.z + p.tx * lane;
+          yaw = p.yaw;
+          drawList.strides[k * 4] = trialGait ? encodeStep(a.phase,p.metres,p.stride) : p.stride;
           const sVal = Math.sin(t * 5.2 + a.phase);
-          dip = Math.abs(sVal) * 0.007;
-          roll = sVal * 0.018;
+          dip = trialGait ? 0 : Math.abs(sVal) * 0.007;
+          roll = trialGait ? 0 : sVal * 0.018;
         } else if (a.kind === 'wander') {
           const ang = t * a.speed + a.phase;
           x = a.cx + Math.cos(ang) * a.wanderR;
@@ -3687,9 +3893,9 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         } else {
           x = a.x;
           z = a.z;
-          yaw = a.yaw + Math.sin(t * 0.85 + a.phase) * 0.14;
+          yaw = trialGait ? a.yaw : a.yaw + Math.sin(t * 0.85 + a.phase) * 0.14;
           dip = 0;
-          roll = Math.sin(t * 1.1 + a.phase) * 0.008;
+          roll = trialGait ? 0 : Math.sin(t * 1.1 + a.phase) * 0.008;
         }
 
         // Strict exclusion zones: Athena Promachos (-92, -32), Altar of 12 Gods (-348.6, -468.1),
@@ -3807,7 +4013,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         }
         // Keep Kerameikos funerary tomb platforms (crop_06 left/front) 100% clear of buried walkers (hide cleanly while crossing plinth box!)
         if (a.kind === 'walker' && x > -758.0 && x < -706.0 && z > -835.0 && z < -792.0) {
-          im.setMatrixAt(k, hiddenZeroMat);
+          hiddenZeroMat.toArray(drawList.poses,k*16);
           continue;
         }
         // Keep View 09 Erechtheion Caryatid South Porch camera sightline ([-24, -46.8] -> [-23, -61]) clear of half-cut foreground citizens!
@@ -3879,10 +4085,13 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         //   2. Idle solo citizens within 4.6m turn their gaze/shoulders slightly to acknowledge the walking protagonist!
         const walkReactive = hasCam && typeof window !== 'undefined' && Boolean(window.__WALKER?.active) && t > 0.05;
         if (walkReactive) {
-          const dxP = x - camX;
-          const dzP = z - camZ;
+          const dxP = x - window.__WALKER.worldPos.x;
+          const dzP = z - window.__WALKER.worldPos.z;
           const dP2 = dxP * dxP + dzP * dzP;
-          if (dP2 < 12.96 && dP2 > 0.04) {
+          if (a.kind==='walker' && a.pre.road.id==='street_of_tripods') {
+            const pass=passPlayer(a,t,dxP,dzP,yaw);
+            if(pass){x+=pass.x;z+=pass.z;}
+          } else if (dP2 < 12.96 && dP2 > 0.04) {
             const dP = Math.sqrt(dP2);
             const stepAside = Math.max(0, (3.6 - dP) / 3.6) * 0.85;
             x += (dxP / dP) * stepAside;
@@ -3897,13 +4106,20 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
           }
         }
 
-        // Standard AAA camera near-plane protection: hide ANY citizen within 1.55m of active camera eye
+        // After crowd separation and the player's personal space, stay on
+        // the street side of the shade poles, bench and vendor's table.
+        if (x > 219 && x < 226.5 && z > 55.3 && z < 63.7 && a.fixedY === undefined) {
+          const side = 220.18 + .21 * Math.sin(a.phase) + .36 * Math.max(0, z - 61);
+          const taper = Math.min(1, (z - 55.3) / 1.2, (63.7 - z) / 1.2);
+          x -= Math.max(0, x - side) * taper;
+        }
+        // Standard AAA camera near-plane protection: hide ANY citizen within 45cm of active camera eye
         // so ZERO heads or cloaks ever get sliced open by the near clip plane (fixes G07 & first-person walk!)
         if (hasCam) {
           const dxEye = x - camX;
           const dzEye = z - camZ;
-          if (dxEye * dxEye + dzEye * dzEye < 2.4025) {
-            im.setMatrixAt(k, hiddenZeroMat);
+          if (dxEye * dxEye + dzEye * dzEye < 0.2025) {
+            hiddenZeroMat.toArray(drawList.poses,k*16);
             batch._hadHiddenNearCam = true;
             continue;
           }
@@ -3926,15 +4142,18 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         const wMod = 0.94 + (((k * 29 + ai * 7) % 13) / 12) * 0.12;
         const leanPitch = (a.pitch || 0) + ((((k * 17) % 11) - 5) * 0.006);
         dummy.position.set(x, y + dip, z);
-        dummy.rotation.set(leanPitch, yaw, roll + (a.roll || 0));
+        // Place the instanced root flat. The experimental pose transfers
+        // weight above the ankle instead of tilting the pavement contact.
+        if (trialGait && (a.kind==='walker'||a.kind==='circle'))dummy.rotation.set(0,yaw,0);
+        else dummy.rotation.set(leanPitch, yaw, roll + (a.roll || 0));
         dummy.scale.set(a.scale * wMod, a.scale * hMod, a.scale * wMod);
         dummy.updateMatrix();
         const cosY = Math.cos(yaw);
         const sinY = Math.sin(yaw);
-        motionAttr.array[k * 4 + 2] = cosY;
-        motionAttr.array[k * 4 + 3] = sinY;
+        drawList.strides[k * 4 + 2] = cosY;
+        drawList.strides[k * 4 + 3] = sinY;
 
-        im.setMatrixAt(k, dummy.matrix);
+        dummy.matrix.toArray(drawList.poses,k*16);
         if (canHeroArch || canMidArch) {
           const dxC = x - camX;
           const dzC = z - camZ;
@@ -3942,9 +4161,15 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
           if (d2C <= effMidLodDist2) {
             const distC = Math.sqrt(d2C);
             const fwdDot = dxC * fwdX + dzC * fwdZ;
-            // Citizens within 6m (d2C<=36) are ALWAYS Hero-eligible; 6..18m (Street) / 6..24m (Lookout) requires forward frustum!
-            const heroOk = canHeroArch && d2C <= effHeroLodDist2 && (d2C <= 36.0 || fwdDot >= -0.15 * distC);
-            const midOk = canMidArch && (d2C <= MID_NEAR_ALLAROUND2 || fwdDot >= -0.25 * distC);
+            // Beyond six metres, use the real lens with room for a full
+            // body and about two metres of motion before entering frame.
+            // Everyone else keeps the regular costumed street mesh.
+            actorVolume.center.set(x,y+.94,z);
+            actorVolume.radius=3.4;
+            const inView=camObj.isPerspectiveCamera
+              ? viewVolume.intersectsSphere(actorVolume) : fwdDot>=-.15*distC;
+            const heroOk = canHeroArch && d2C <= effHeroLodDist2 && (d2C <= 36 || inView);
+            const midOk = canMidArch && (d2C <= MID_NEAR_ALLAROUND2 || inView);
             if (heroOk || midOk) {
               const ci = candCount[mi];
               if (ci < CAND_CAP) {
@@ -3962,8 +4187,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
           a._pH = a.scale * hMod; a._pW = a.scale * wMod;
         }
       }
-      im.instanceMatrix.needsUpdate = true;
-      motionAttr.needsUpdate = true;
+      drawList.changed=true;
       batch._initialized = true;
       batch._lastUpdateT = t;
     }
@@ -4007,14 +4231,14 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         const batch = standingBatches[biArr[idx]];
         const k = kArr[idx];
         const k16 = k * 16;
-        const srcArr = batch.im.instanceMatrix.array;
+        const srcArr = batch.drawList.poses;
         const te = tmpPromMat.elements;
         for (let m = 0; m < 16; m++) te[m] = srcArr[k16 + m];
         targetPool.im.setMatrixAt(slot, tmpPromMat);
 
         const m4 = slot * 4;
         const k4 = k * 4;
-        const bMotion = batch.motionAttr.array;
+        const bMotion = batch.drawList.strides;
         targetPool.motionAttr.array[m4]     = bMotion[k4];
         targetPool.motionAttr.array[m4 + 1] = bMotion[k4 + 1];
         targetPool.motionAttr.array[m4 + 2] = bMotion[k4 + 2];
@@ -4022,23 +4246,33 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
 
         const m3 = slot * 3;
         const k3 = k * 3;
-        targetPool.chitonAttr.array[m3]     = batch.chitonArr[k3];
-        targetPool.chitonAttr.array[m3 + 1] = batch.chitonArr[k3 + 1];
-        targetPool.chitonAttr.array[m3 + 2] = batch.chitonArr[k3 + 2];
-        targetPool.himAttr.array[m3]        = batch.himationArr[k3];
-        targetPool.himAttr.array[m3 + 1]    = batch.himationArr[k3 + 1];
-        targetPool.himAttr.array[m3 + 2]    = batch.himationArr[k3 + 2];
-        targetPool.skinAttr.array[m3]       = batch.skinArr[k3];
-        targetPool.skinAttr.array[m3 + 1]   = batch.skinArr[k3 + 1];
-        targetPool.skinAttr.array[m3 + 2]   = batch.skinArr[k3 + 2];
-        targetPool.hairAttr.array[m3]       = batch.hairArr[k3];
-        targetPool.hairAttr.array[m3 + 1]   = batch.hairArr[k3 + 1];
-        targetPool.hairAttr.array[m3 + 2]   = batch.hairArr[k3 + 2];
+        targetPool.chitonAttr.array[m3]     = batch.drawList.palette[0].source[k3];
+        targetPool.chitonAttr.array[m3 + 1] = batch.drawList.palette[0].source[k3 + 1];
+        targetPool.chitonAttr.array[m3 + 2] = batch.drawList.palette[0].source[k3 + 2];
+        targetPool.himAttr.array[m3]        = batch.drawList.palette[1].source[k3];
+        targetPool.himAttr.array[m3 + 1]    = batch.drawList.palette[1].source[k3 + 1];
+        targetPool.himAttr.array[m3 + 2]    = batch.drawList.palette[1].source[k3 + 2];
+        targetPool.skinAttr.array[m3]       = batch.drawList.palette[2].source[k3];
+        targetPool.skinAttr.array[m3 + 1]   = batch.drawList.palette[2].source[k3 + 1];
+        targetPool.skinAttr.array[m3 + 2]   = batch.drawList.palette[2].source[k3 + 2];
+        targetPool.hairAttr.array[m3]       = batch.drawList.palette[3].source[k3];
+        targetPool.hairAttr.array[m3 + 1]   = batch.drawList.palette[3].source[k3 + 1];
+        targetPool.hairAttr.array[m3 + 2]   = batch.drawList.palette[3].source[k3 + 2];
 
-        batch.im.setMatrixAt(k, hiddenZeroMat);
-        batch.im.instanceMatrix.needsUpdate = true;
+        hiddenZeroMat.toArray(batch.drawList.poses,k16);
         batch._hadPromoted = true;
       }
+    }
+    // A person outside the frame can cast into it. Extend the test by
+    // the full length of a tall person's shadow. At grazing angles and
+    // for cameras without a perspective lens retain the whole population.
+    const sunY=SKY_UNIFORMS.sunDir.value.y;
+    const frustum=camObj?.isPerspectiveCamera&&sunY>.08?viewVolume:null;
+    const reach=frustum ? 2.6/sunY : 0;
+    for(const batch of standingBatches){
+      if(!batch.im.visible&&!forceAll)continue;
+      batch.drawList.draw(frustum,reach);
+      if(hasCam)batch.drawList.chooseDetail?.(camX,camYWorld,camZ,camObj,engine.renderer?.domElement?.height);
     }
     for (let hi = 0; hi < heroDynPools.length; hi++) {
       const pool = heroDynPools[hi];
@@ -4053,6 +4287,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         }
       }
       if (cnt > 0) {
+        fitPool(pool.im,sibs);
         pool.im.instanceMatrix.needsUpdate = true;
         pool.motionAttr.needsUpdate = true;
         pool.chitonAttr.needsUpdate = true;
@@ -4074,6 +4309,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         }
       }
       if (cnt > 0) {
+        fitPool(pool.im,sibs);
         pool.im.instanceMatrix.needsUpdate = true;
         pool.motionAttr.needsUpdate = true;
         pool.chitonAttr.needsUpdate = true;
@@ -4213,6 +4449,8 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
   }
 
   // =========================================================================
+  const residents = new Map();
+  let featuredCount = 0;
   // ROUND 28 HERO-LOD CITIZENS (22× 28,000-tri PDM 1.0 SMK MUSEUM LASER SCANS!)
   // Tightly frustum-culled per-view near-field heroes (4–15m from 01, 02, 10, 11 cameras)
   // w/ full 8-tone Aegean skin, sculpted hair/beards, darker woven belt/hem & real held props!
@@ -4239,33 +4477,35 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
     // 22 curated near-field Hero-LOD citizens across 4 views (strict >= 1.05m pairwise & >= 0.70m prop clearance!):
     // Hero archetype indices: 0=sophocles, 1=demosthenes(scroll), 2=philosopher(scroll), 3=woman_chiton, 4=woman_hebe(bronze), 5=elder_staff(wood), 6=woman_veil
     const heroPlacements = [
+      { zone: 'theatre', resident: 'philon', hi: 0, x: 93.65, z: 101.8, yaw: 0.3, sc: 1.02,
+        ph: 2.60, chiton: 0xbda476, him: 0x214a60, skin: 0x9a644a, hair: 0x432e22 },
       // --- 01 Street of the Tripods foreground heroes (7 figures, 4–15m from camera [219.5, 65.5]) ---
-      // Right-center foreground walker on open sunlit cobbles — strictly >= 1.5m clear of handbarrow (222,58) & planted flush on cobbles (ZERO float!)
-      { zone: 'tripods', hi: 1, x: 221.15, z: 60.55, yOff: -0.042, yaw: -2.18, sc: 1.02, stride: 0.62, ph: 0.45, chiton: 0xc8bba4, him: 0x733a32, skin: 0xc28f6a, hair: 0x1b1410 },
+      // Damon stands beside the stall, clear of the jar and the route to Myrto.
+      { zone: 'tripods', resident: 'damon', hi: 1, ...copyistStand, yOff: -0.012, sc: 1.02, stride: 0, ph: 0.45, chiton: 0xc8bba4, him: 0x1d5265, skin: 0xc28f6a, hair: 0x1b1410 },
       // Handbarrow merchant & shopper conversing (strictly >= 1.2m clear of cart & each other!)
       // P02 Hebe in rich Attic madder-terracotta & cream wool chiton holding patinated bronze oinochoe (strictly clear of Lysikrates plinth in `A12`!)
-      { zone: 'tripods', hi: 4, x: 221.85, z: 56.15, yaw:  0.72, sc: 1.00, stride: 0.0,  ph: 1.25, chiton: 0xa24634, him: 0xd8c6a8, skin: 0xd0a27e, hair: 0x3b2416 },
-      { zone: 'tripods', hi: 2, x: 223.75, z: 56.10, yaw: -2.05, sc: 1.01, stride: 0.0,  ph: 2.40, chiton: 0xbdaea0, him: 0x3b4d5d, skin: 0xb7825e, hair: 0x4c453e },
+      { zone: 'tripods', resident: 'myrto', hi: 4, x: 221.85, z: 56.15, yaw:  0.72, sc: 1.00, stride: 0.0,  ph: 1.25, chiton: 0xa24634, him: 0xd8c6a8, skin: 0xd0a27e, hair: 0x3b2416 },
+      { zone: 'tripods', resident: 'simos', hi: 2, x: 223.75, z: 56.10, yaw: -2.05, sc: 1.01, stride: 0.0,  ph: 2.40, chiton: 0xbdaea0, him: 0x3b4d5d, skin: 0xb7825e, hair: 0x4c453e },
       // Lysikrates Monument left conversing trio — tight engaged 3-way face-to-face Classical conversation!
       { zone: 'tripods', hi: 0, x: 216.25, z: 54.45, yaw: -0.35, sc: 1.01, stride: 0.0,  ph: 3.15, chiton: 0xc6b8a0, him: 0x5c3c3e, skin: 0xc69470, hair: 0x352b24 },
       { zone: 'tripods', hi: 4, x: 216.95, z: 53.95, yaw: -1.18, sc: 0.99, stride: 0.0,  ph: 4.30, chiton: 0x325062, him: 0x2a4654, skin: 0xd5a884, hair: 0x1a130f },
-      { zone: 'tripods', hi: 5, x: 215.20, z: 53.85, yaw:  1.15, sc: 1.02, stride: 0.0,  ph: 5.10, chiton: 0xb7a890, him: 0x7a4838, skin: 0xb27d58, hair: 0x625b54 },
+      { zone: 'tripods', resident: 'lykon', hi: 5, x: 215.20, z: 53.85, yaw:  1.15, sc: 1.02, stride: 0.0,  ph: 5.10, chiton: 0xb7a890, him: 0x7a4838, skin: 0xb27d58, hair: 0x625b54 },
       // Panathenaic Way dedicated approaching mid-stride hero walkers cleanly separated (ZERO A08 right-edge overlap!)
-      { zone: 'agora',   hi: 1, x: -441.4, z: -545.2, yaw:  0.65, sc: 1.01, stride: 0.82, ph: 1.10, chiton: 0xd0c2aa, him: 0x7a3e32, skin: 0xc08c68, hair: 0x221712 },
-      { zone: 'agora',   hi: 3, x: -438.3, z: -545.6, yaw:  0.55, sc: 0.99, stride: 0.78, ph: 3.45, chiton: 0xc9bca4, him: 0x455a48, skin: 0xd0a07c, hair: 0x261a12 },
+      { zone: 'procession', hi: 1, x: -441.4, z: -545.2, yaw:  0.65, sc: 1.01, stride: 0.82, ph: 1.10, chiton: 0xd0c2aa, him: 0x7a3e32, skin: 0xc08c68, hair: 0x221712 },
+      { zone: 'procession', hi: 3, x: -438.3, z: -545.6, yaw:  0.55, sc: 0.99, stride: 0.78, ph: 3.45, chiton: 0xc9bca4, him: 0x455a48, skin: 0xd0a07c, hair: 0x261a12 },
       // Right-mid street conversing matron (widely clear of Lysikrates plinth & right edge of `A12`!)
       { zone: 'tripods', hi: 3, x: 224.25, z: 50.65, yaw: -2.30, sc: 1.00, stride: 0.0,  ph: 1.90, chiton: 0xc9bca6, him: 0x374756, skin: 0xcb9c78, hair: 0x1e1612 },
 
       // --- 02 House of Nikias courtyard household woman closely in front of upright loom (strictly >= 0.75m clear of klismos chair!) ---
-      { zone: 'nikias',  hi: 7, x: loomWx - 0.50, z: loomWz + 0.18, fixedY: nikFloorY + nikPlatY, yaw: -1.68, sc: 0.98, stride: 0.0, ph: 2.15, chiton: 0xa64a34, him: 0xd8c6a8, skin: 0xc08a66, hair: 0x362216 },
+      { zone: 'nikias',  resident: 'melitta', hi: 7, x: loomWx - 0.50, z: loomWz + 0.18, fixedY: nikFloorY + nikPlatY, yaw: -1.68, sc: 0.98, stride: 0.0, ph: 2.15, chiton: 0xa64a34, him: 0xd8c6a8, skin: 0xc08a66, hair: 0x362216 },
       // --- 02 Street-side Hero passer-by strictly on open cobbles 45cm clear of marble bench step (`P03`!) ---
-      { zone: 'nikias_street', hi: 3, x: 225.00, z: 40.85, yaw: -0.18, sc: 0.98, stride: 0.62, ph: 1.40, chiton: 0xcfc1a8, him: 0x455846, skin: 0xcf9f7b, hair: 0x1c1410 },
+      { zone: 'nikias_street', resident: 'kleo', hi: 3, x: 225.00, z: 40.85, yaw: -0.18, sc: 0.98, stride: 0.62, ph: 1.40, chiton: 0xcfc1a8, him: 0x455846, skin: 0xcf9f7b, hair: 0x1c1410 },
 
       // --- 11 Classical Agora foreground heroes (8 figures, strictly >= 1.15m apart & clean screen azimuths!) ---
       // Left foreground conversing trio (crisp silhouettes, 3/4-front & profile views — distinct dyes & archetypes!)
-      { zone: 'agora',   hi: 3, x: -359.0, z: -472.4, yaw:  2.08, sc: 1.01, stride: 0.0,  ph: 0.60, chiton: 0xcfc2ab, him: 0x354656, skin: 0xd3a481, hair: 0x281c14 },
-      { zone: 'agora',   hi: 6, x: -359.8, z: -473.9, yaw:  0.62, sc: 0.99, stride: 0.0,  ph: 1.85, chiton: 0x40596c, him: 0xc29a58, skin: 0xc99874, hair: 0x342419 },
-      { zone: 'agora',   hi: 5, x: -361.1, z: -472.9, yaw:  1.42, sc: 1.02, stride: 0.0,  ph: 3.10, chiton: 0xbaab93, him: 0x763e34, skin: 0xb4805c, hair: 0x58514a },
+      { zone: 'agora',   resident: 'thaleia', hi: 3, x: -359.0, z: -472.4, yaw:  0.58, sc: 1.01, stride: 0.0,  ph: 0.60, chiton: 0xcfc2ab, him: 0x354656, skin: 0xd3a481, hair: 0x281c14 },
+      { zone: 'agora',   hi: 6, x: -358.91, z: -475.1, yaw: -1.15, sc: 0.99, stride: 0.0,  ph: 1.85, chiton: 0xa9482d, him: 0xc29a58, skin: 0xc99874, hair: 0x342419 },
+      { zone: 'agora',   resident: 'menon', hi: 5, x: -361.1, z: -472.9, yaw:  1.42, sc: 1.02, stride: 0.0,  ph: 3.10, chiton: 0xbaab93, him: 0x763e34, skin: 0xb4805c, hair: 0x58514a },
       // Center-foreground browsing pair beside the flower stall (>= 1.2m clear of stall baskets/amphorae!)
       { zone: 'agora',   hi: 1, x: -361.9, z: -476.3, yaw:  2.48, sc: 1.01, stride: 0.0,  ph: 4.25, chiton: 0xc4b69e, him: 0x62493d, skin: 0xbf8b66, hair: 0x221712 },
       { zone: 'agora',   hi: 6, x: -362.8, z: -477.7, yaw:  0.52, sc: 0.99, stride: 0.0,  ph: 5.40, chiton: 0xcbc0aa, him: 0x4e5942, skin: 0xd6aa88, hair: 0x1a1410 },
@@ -4279,21 +4519,21 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       //   1. Stall merchant haggling dynamically over tally scroll beside the foreground Flower/Spice stalls
       { zone: 'agora',   hi: 1, x: -363.2, z: -474.9, yaw:  1.25, sc: 1.02, stride: 0.0,  ph: 1.40, chiton: 0xc9bca4, him: 0x8a4236, skin: 0xc4906a, hair: 0x523d2f },
       //   2. Athenian buyer leaning/haggling face-to-face with the merchant (1.85m across counter lane!)
-      { zone: 'agora',   hi: 3, x: -361.4, z: -474.6, yaw: -1.85, sc: 1.00, stride: 0.0,  ph: 2.85, chiton: 0xd8ccb4, him: 0x3b5064, skin: 0xd1a27e, hair: 0x5a4434 },
+      { zone: 'agora',   hi: 3, x: -361.7, z: -475.9, yaw: -1.85, sc: 1.00, stride: 0.0,  ph: 2.85, chiton: 0xd8ccb4, him: 0x76703f, skin: 0xbe936b, hair: 0x5a4434 },
       //   3. Round 41 [11]: Striding Athenian citizen moved cleanly into full frame (~16.4m out, feet ndc.y ~ -0.72,
       //      100% head-to-sandals visible w/ comfortable bottom margin, >= 2.2m clear of neighbors, zero floating amphora!)
       { zone: 'agora',   hi: 0, x: -364.4, z: -479.4, yaw: -1.18, sc: 1.01, stride: 0.65, ph: 4.15, chiton: 0xc2b296, him: 0x765840, skin: 0xb07a54, hair: 0x4e3b2e },
 
       // --- 10 Acropolis Summit foreground worshippers (6 figures — 100% FULL-BODY IN FRAME around Promachos & brazier!) ---
       // Hebe offering a libation right beside the burning Promachos tripod brazier (-96.2, -35.8)!
-      { zone: 'acropolis', hi: 4, x: -95.2, z: -37.1, yaw: -0.58, sc: 1.02, stride: 0.0, ph: 0.55, chiton: 0xd8ccb6, him: 0x8f744c, skin: 0xd4a682, hair: 0x1d1511 },
+      { zone: 'acropolis', resident: 'phila', hi: 4, x: -95.2, z: -37.1, yaw: -0.58, sc: 1.02, stride: 0.0, ph: 0.55, chiton: 0xd8ccb6, him: 0x8f744c, skin: 0xd4a682, hair: 0x1d1511 },
       // Conversing worshipper group left of Athena Promachos stepped plinth (cleanly spaced so ZERO aligned heads on left of `P06`!)
       { zone: 'acropolis', hi: 0, x: -98.8, z: -36.5, yaw:  2.10, sc: 1.02, stride: 0.0, ph: 1.85, chiton: 0xd0c4ae, him: 0x7a4840, skin: 0xc69470, hair: 0x383029 },
       { zone: 'acropolis', hi: 3, x: -95.2, z: -40.8, yaw:  0.48, sc: 1.00, stride: 0.0, ph: 2.95, chiton: 0xd4c8b2, him: 0x495a68, skin: 0xcb9b77, hair: 0x221812 },
       { zone: 'acropolis', hi: 5, x: -93.7, z: -39.2, yaw: -1.62, sc: 1.02, stride: 0.0, ph: 4.10, chiton: 0xc4b7a0, him: 0x6e5446, skin: 0xb7825d, hair: 0x5c554e },
       { zone: 'acropolis', hi: 6, x: -92.4, z: -39.8, yaw: -2.42, sc: 1.00, stride: 0.0, ph: 5.20, chiton: 0xd2c6b0, him: 0x5c6652, skin: 0xd1a17d, hair: 0x18120e },
       // Midground Sacred Way scholar facing sunlit west/Promachos (warm Attic indigo-slate wool so folds read clearly!)
-      { zone: 'acropolis', hi: 1, x: -88.4, z: -36.5, yaw:  0.72, sc: 1.01, stride: 0.0, ph: 1.25, chiton: 0xc2b49d, him: 0x48627a, skin: 0xb6825c, hair: 0x241a14 },
+      { zone: 'acropolis', resident: 'xenon', hi: 1, x: -88.4, z: -36.5, yaw:  0.72, sc: 1.01, stride: 0.0, ph: 1.25, chiton: 0xc2b49d, him: 0x48627a, skin: 0xb6825c, hair: 0x241a14 },
     ];
 
     // --- 08 Theatre of Dionysus 4× 28k-tri Hero-LOD standing figures (10.8–12.7m from camera 08, full-body in frame,
@@ -4327,12 +4567,13 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       addThHero(3, 0.60, 10.75, 0.14,  0.65, 0xcfc2ab, 0x515d46, 0xcc9d79, 0x221812, 4.70);
     }
 
-    // Pool outdoor hero placements by `hi` (keeping `nikias` interior & `theatre` audience separate) ->
-    // cuts hero WebGPU TSL shader compilations nearly in HALF (faster boot & fewer draw calls, zero visual change!)
+    // Share shaders and source meshes, but bound each group locally. A
+    // citywide sphere submitted every costumed actor from every district
+    // when the camera saw just one person near the flower stall.
+    featuredCount = heroPlacements.length;
     const heroGroups = new Map();
     for (const hp of heroPlacements) {
-      const bucketZone = (hp.zone === 'nikias' || hp.zone === 'theatre') ? hp.zone : 'outdoor';
-      const key = `${bucketZone}|${hp.hi}`;
+      const key = `${hp.zone}|${hp.hi}`;
       if (!heroGroups.has(key)) heroGroups.set(key, []);
       heroGroups.get(key).push(hp);
     }
@@ -4353,7 +4594,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
 
       for (let k = 0; k < count; k++) {
         const hp = list[k];
-        motionArr[k * 4]     = hp.stride || 0.0;
+        motionArr[k * 4]     = 0;
         motionArr[k * 4 + 1] = hp.ph || 0.0;
         motionArr[k * 4 + 2] = Math.cos(hp.yaw);
         motionArr[k * 4 + 3] = Math.sin(hp.yaw);
@@ -4364,9 +4605,12 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
         hCol.setHex(hp.hair);   hairArr[k * 3]   = hCol.r; hairArr[k * 3 + 1]   = hCol.g; hairArr[k * 3 + 2]   = hCol.b;
       }
 
+      const acting = new THREE.InstancedBufferAttribute(motionArr, 4);
+      const gaze = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3);
       const heroMatOpts = {
         spec,
-        motionNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(motionArr, 4)),
+        motionNode: instancedBufferAttribute(acting),
+        gazeNode: instancedBufferAttribute(gaze),
         chitonColorNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(chitonArr, 3)),
         himationColorNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(himArr, 3)),
         skinColorNode: instancedBufferAttribute(new THREE.InstancedBufferAttribute(skinArr, 3)),
@@ -4388,6 +4632,12 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       for (let k = 0; k < count; k++) {
         const hp = list[k];
         const wy = (hp.fixedY !== undefined ? hp.fixedY : walkableHeightAt(hp.x, hp.z)) + (hp.yOff || 0);
+        if (hp.resident) residents.set(hp.resident, {
+          id: hp.resident, x: hp.x, y: wy, z: hp.z, head: spec.heightM * hp.sc - 0.12,
+          baseYaw: hp.yaw, yaw: hp.yaw, scale: hp.sc, phase: hp.ph, speaking: false,
+          mesh: im, index: k, acting, voice: 0,
+          gaze, lookYaw: 0, lookPitch: 0, attention: 0,
+        });
         hDummy.position.set(hp.x, wy, hp.z);
         hDummy.rotation.set(0, hp.yaw, 0);
         hDummy.scale.setScalar(hp.sc || 1.0);
@@ -4399,15 +4649,52 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       group.add(im);
       if (zone === 'theatre') theatreAudienceMeshes.push(im);
 
+      // All parts share this envelope, including the hands outside the
+      // tunic and the head above it. Keep a little room for performance.
+      const envelope=new THREE.Sphere();
+      for(let k=0;k<count;k++){
+        const sc=list[k].sc||1;
+        im.getMatrixAt(k,hDummy.matrix);
+        const center=new THREE.Vector3(0,.91,0).applyMatrix4(hDummy.matrix);
+        envelope.union(new THREE.Sphere(center,1.16*sc));
+      }
+      im.boundingSphere=envelope.clone();
       loadCitizenPbrParts(spec.url).then((parts) => {
         if (!parts) return;
         attachPbrPartsToInstancedMesh(im, parts, heroMatOpts, group, {
+          explicitSphere: envelope,
           theatreList: zone === 'theatre' ? theatreAudienceMeshes : null,
         });
       });
     }
   }
 
+  const actor = new THREE.Object3D();
+  const stepResidents = (t, dt, player, music = false) => {
+    const performance = music && Math.hypot(player.x - 93.65, player.z - 101.8) < 14;
+    chorus.value += ((performance ? 1 : 0) - chorus.value) * (1 - Math.exp(-2.5 * dt));
+    for (const r of residents.values()) {
+      const dx = player.x - r.x, dz = player.z - r.z;
+      const d = Math.hypot(dx, dz);
+      if (d > 16 && !r.attentive && r.attention < .001 && r.voice < .001 &&
+          Math.cos(r.yaw - r.baseYaw) > .999999) continue;
+      const hear = music && d < 12;
+      followVisitor(r, dt, dx, player.y - r.y - r.head, dz, hear);
+      r.voice += ((r.speaking ? 1 : 0) - r.voice) * (1 - Math.exp(-9 * dt));
+      // Ease into a turn, subtly moving the weight from one foot to the other.
+      const lean = hear ? Math.sin(6 * t + r.phase) * 0.024 : 0.007 * Math.cos(1.52 * t + r.phase);
+      actor.position.set(r.x, r.y, r.z);
+      actor.rotation.set(0, r.yaw, lean, 'YXZ');
+      actor.scale.setScalar(r.scale);
+      actor.updateMatrix();
+      r.mesh.setMatrixAt(r.index, actor.matrix);
+      r.mesh.instanceMatrix.needsUpdate = true;
+      r.acting.setXYZW(r.index, -r.voice, r.phase, Math.cos(r.yaw), Math.sin(r.yaw));
+      r.acting.needsUpdate = true;
+      r.gaze.setXYZ(r.index, r.lookYaw, r.lookPitch, r.attention);
+      r.gaze.needsUpdate = true;
+    }
+  };
   if (engine) engine.onUpdate((t) => updateCrowds(t, false));
 
   let liftedCount = 0;
@@ -4421,11 +4708,14 @@ export function buildAthensCrowds(engine, walkableRoots = {}) {
       }
     }
   }
-  const totalCitizens = standingAgents.length + seatedAgents.length;
+  const totalCitizens = standingAgents.length + seatedAgents.length + featuredCount;
   console.log(
-    `[living] populated ${totalCitizens} museum-sculpted Classical Athenian citizens ` +
-    `(${standingAgents.length} standing/walking + ${seatedAgents.length} seated across ${standingBatches.length} district-culled standing batches; ` +
+    `[living] populated ${totalCitizens} citizens ` +
+    `(${standingAgents.length} standing/walking + ${featuredCount} featured + ${seatedAgents.length} seated across ${standingBatches.length} district-culled standing batches; ` +
     `walkable-surface raycast over ${candidateCount} meshes lifted ${liftedCount} citizens onto paved stone, maxLift=+${maxLift.toFixed(2)}m).`
   );
-  return { group, citizenCount: totalCitizens, walkableHeightAt };
+  // Refresh all camera-dependent instance counts at the same simulation
+  // time. A normal crowd tick is staggered and would miss some batches.
+  const prepareCrowdView=()=>updateCrowds(lastCrowdsT,true);
+  return { group, citizenCount: totalCitizens, walkableHeightAt, residents, stepResidents, prepareCrowdView };
 }

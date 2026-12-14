@@ -1,0 +1,30 @@
+{
+  "location": "olympieion",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v081",
+        "subject": "Olympieion",
+        "status": "corrected",
+        "evidence": "The Peisistratid project was abandoned. Work resumed under Antiochus IV.",
+        "model": "The default city now shows an idle site without cranes, suspended drums or staging yards. The courses and rough drum placements are estimates.",
+        "sources": [
+          "https://academic.oup.com/edited-volume/61673/chapter-abstract/549687547"
+        ]
+      },
+      {
+        "view": "v081",
+        "subject": "Southeast circuit",
+        "compareRound": "phaseone",
+        "status": "interpretation",
+        "evidence": "Excavations place the precinct at the edge of the city. The exact course of the fifth-century wall in this district remains uncertain.",
+        "model": "The old wall crossed the foundations. The revised circuit passes east and south of them, leaving the precinct inside the city. The bend and gate position are approximate.",
+        "sources": [
+          "https://books.casematepublishing.com/Remembering_and_Forgetting.pdf#page=323",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=41"
+        ]
+      }
+    ]
+  }
+}

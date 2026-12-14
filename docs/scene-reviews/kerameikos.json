@@ -1,0 +1,19 @@
+{
+  "location": "kerameikos",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v049",
+        "subject": "Family tombs",
+        "status": "corrected",
+        "evidence": "The bull memorial of Dionysios dates to around 345 BCE.",
+        "model": "Removed three repetitions of the monument and detached the name of Hegeso from six generic memorials.",
+        "sources": [
+          "https://pergamos.lib.uoa.gr/uoa/dl/object/2320619/file.pdf#page=63",
+          "https://wilcoxcollection.ku.edu/s/wilcox/item/11607"
+        ]
+      }
+    ]
+  }
+}

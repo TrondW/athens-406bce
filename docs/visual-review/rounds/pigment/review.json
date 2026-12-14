@@ -1,0 +1,87 @@
+{
+  "id": "pigment",
+  "title": "Across Athens",
+  "summary": "The stone and cloth keep their texture on the lighter setting. A first visit to the flower stall still locks the scene for almost 26 seconds.",
+  "frames": {
+    "approach": [
+      "West approach",
+      22.1
+    ],
+    "conversation": [
+      "Talking to Damon",
+      31.3
+    ],
+    "street": [
+      "Street of the Tripods",
+      25.8
+    ],
+    "uphill": [
+      "Looking uphill",
+      5.6
+    ],
+    "thaleia": [
+      "Thaleia’s garlands",
+      0.7
+    ],
+    "agora": [
+      "The Agora",
+      12.3
+    ],
+    "parthenon": [
+      "West forecourt",
+      4.2
+    ],
+    "paving": [
+      "Stone underfoot",
+      30.6
+    ],
+    "opening": [
+      "Return to the market",
+      25.1
+    ]
+  },
+  "scores": [
+    [
+      2.5,
+      "Damon’s brows read clearly. His puckered mouth and repeated beards still give the cast away."
+    ],
+    [
+      2,
+      "The flock has weight on landing. The sellers’ hands hover over their goods."
+    ],
+    [
+      3,
+      "Oblique light picks out the paving joints and cloth. Pale faces of the stone still flatten in the sun."
+    ],
+    [
+      2.5,
+      "The Agora has people and wares at several depths. The paired blue costumes at the garlands look duplicated."
+    ],
+    [
+      2,
+      "The conversation camera holds focus. These silent captures do not establish audio quality."
+    ],
+    [
+      2,
+      "The market dressing is interpretive. No new archaeological evidence was checked for this pass."
+    ],
+    [
+      0.5,
+      "A 25.84 second gap on the first cut to Thaleia makes a seamless trip impossible. Even warm, this camera averaged 14.4 fps."
+    ]
+  ],
+  "highlights": [
+    "The default loads colour and normal maps up to 2K and packed surface maps up to 1K. The original sizes remain available with ?quality=ultra.",
+    "Across the 90 core maps this cuts the estimated full RGBA footprint with mipmaps from 2.62 to 1.41 GiB. Actual GPU allocation depends on the scene."
+  ],
+  "issues": [
+    "First frame after about 37 seconds, including 13 seconds in shader preparation. The longest interval at the forecourt was 4.22 seconds.",
+    "Returning to the same views gave 34.3 fps on the street, 14.4 at Thaleia and 28.6 at the forecourt. The worst interval at Thaleia fell from 25.84 seconds to 85 ms."
+  ],
+  "next": "Isolate the work done only on the first visit. Soften the lip shape during the dialogue close-up.",
+  "method": "Chrome game canvas with other game tabs open. First circuit labels include delays following a camera cut. Each sample covers at least 3.5 seconds and 20 frame intervals. Repeated without rebuilding the scene. These camera cuts stress loading and do not measure a continuous walk.",
+  "odyssey": "Below target. Clothing, eyes and scene transitions break the illusion at street level.",
+  "gta": "Below target. Frame delivery alone rules out parity. These views also lack evidence of sustained crowd interaction.",
+  "number": 11,
+  "published": "2026-12-12T20:20:06.937Z"
+}

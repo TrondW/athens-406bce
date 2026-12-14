@@ -4,13 +4,15 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "test": "node --test test/*.test.mjs",
     "serve": "node tools/serve.mjs",
-    "render": "node tools/render.mjs"
+    "render": "node tools/render.mjs",
+    "bake:gi": "node pipeline/bake-irradiance.mjs"
   },
   "dependencies": {
     "astronomy-engine": "^2.1.19",
     "pngjs": "^7.0.0",
     "puppeteer-core": "^25.14.0",
-    "three": "^0.186.1"
+    "three": "0.185.0"
   }
 }

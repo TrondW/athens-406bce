@@ -615,6 +615,59 @@ function applyRealTimeWeathering({
   };
 }
 
+// Dressed exterior limestone on the south slope. Let one quarry
+// tint follow each block, and let water carry dirt down from the bed joint.
+// A revolving pattern across several courses looks painted on at this scale.
+export function dressedPoros() {
+  const key = 'stone:south-slope-poros';
+  if (_cache.has(key)) return _cache.get(key);
+  const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.8 });
+  mat.name = key;
+  const n = normalize(normalWorld);
+  const a = readSafeArchCoord();
+  const aux = readSafeAux();
+  const near = float(1).sub(smoothstep(55, 175, cameraPosition.sub(positionWorld).length()));
+  const courses = buildMasonryInfo(a.xyz, n, a, aux.w, 0.68, 0.009, near);
+  const { seam, blockId, cH, isVert } = courses;
+  // Use a single continuous cut from the scan for each block. Between
+  // 43% and 57% height the photo has no horizontal mortar. The bed joint
+  // offsets alternate rows by half a block. Derivatives come from the
+  // unfolded face so the texture stays sharp either side of a joint.
+  const pbr = getPbrSet('sandstone_blocks_04');
+  const along = select(a.w.greaterThan(0.5), a.z, a.x);
+  const wall = vec2(along.div(cH.mul(2.25)), a.y.div(cH));
+  const coord = mix(a.xz.div(1.35), wall, isVert);
+  const stagger = fract(floor(coord.y).mul(0.5)).mul(isVert);
+  const sign = select(blockId.greaterThan(0.5), float(-1), float(1));
+  const scale = vec2(sign.mul(0.29), 0.138);
+  const tile = fract(coord.add(vec2(stagger, 0))).sub(0.5);
+  const at = tile.mul(scale).add(vec2(blockId.mul(0.224).add(0.456), 0.5));
+  const tap = tex => texture(tex, at).grad(dFdx(coord).mul(scale), dFdy(coord).mul(scale));
+  const grain = clamp(tap(pbr.map).rgb.div(vec3(0.5624, 0.3794, 0.2186)), 0.74, 1.29);
+  const body = mix(color(0xc1ae91), color(0xcfbea2), blockId)
+    .mul(mix(vec3(1), grain, float(0.82)));
+  const arm = tap(pbr.armMap);
+  const bump = tap(pbr.normalMap).xy.mul(2).sub(1);
+  const across = normalize(vec3(n.z.add(0.0001), 0, n.x.negate()));
+  const delta = mix(vec3(bump.x.mul(sign), 0, bump.y),
+    across.mul(bump.x.mul(sign)).add(vec3(0, bump.y, 0)), isVert);
+  const runoff = fastWave3D(a.xyz.mul(vec3(5.8, 0.68, 5.8)));
+  const drop = float(1).sub(fract(a.y.div(cH))).mul(cH);
+  const damp = float(1).sub(smoothstep(0, runoff.mul(0.35).add(0.035), drop))
+    .mul(smoothstep(0.35, 0.73, runoff)).mul(isVert).mul(near);
+  const cavity = clamp(aux.x.mul(0.42).add(seam.mul(0.56)), 0, 0.8);
+  const face = body.mul(float(1).sub(damp.mul(0.145))).mul(float(1).sub(cavity.mul(0.75)));
+  const relief = perturbWorldNormal(n, delta.mul(near), 0.83);
+  mat.colorNode = face;
+  mat.normalNode = transformNormalByViewMatrix(relief, cameraViewMatrix);
+  mat.roughnessNode = clamp(arm.g.mul(0.46).add(0.45).add(cavity.mul(0.18)), 0.62, 0.98);
+  mat.aoNode = mix(float(0.54), float(1), arm.r).mul(float(1).sub(cavity.mul(0.52)));
+  mat.emissiveNode = face.mul(vec3(0.108, 0.076, 0.042)).mul(isVert)
+    .mul(SKY_UNIFORMS.dayFactor).mul(float(1).sub(cavity));
+  _cache.set(key, mat);
+  return mat;
+}
+
 /** Quantize 24-bit RGB hex to nearest 16/channel so near-identical caller tints share one cached material instance. */
 function quantizeStoneHex(hex) {
   if (hex == null) return null;
@@ -1181,13 +1234,13 @@ export function marbleMaterial(o = {}) {
       //    applied BOTH at ground base AND right above the 0.84m stone orthostate cap on 01/02!)
       // 3) Organic non-periodic rainwater drip streaks under front (2.02m) & side (2.34m) window sills, pergola beams & eaves
       // 4) Corner & wall-edge warm clay under-plaster wear (visible even on flat-shaded BoxGeometry house corners!)
-      // SMOOTH HAND-FLOATED ATTIC LIMEWASH STUCCO (ultra-fine 0.13 normal + broad 2-4m horizontal trowel albedo -> KILLS P1-5 raking-sun bumps on S06 left wall & flat shaded front wall!)
-      const triLime = sampleAntiTilePlanarPbr(limePbr, wp, nW, 0.44, 0.13, { rotate: true, patchScale: 0.96 });
+      // Let grazing sun reveal trowel marks in the plaster.
+      const triLime = sampleAntiTilePlanarPbr(limePbr, wp, nW, 0.38, 0.58, { rotate: true, patchScale: 0.96 });
       const wallTanW = normalize(vec3(nW.z, float(0.0), nW.x.negate()).add(vec3(1e-5, 0.0, 0.0)));
       const wallHoriz = dot(wp, wallTanW);
 
       const limeLum = dot(triLime.diff, vec3(0.299, 0.587, 0.114));
-      const softGrain = clamp(limeLum.div(float(0.268)), 0.90, 1.10);
+      const softGrain = clamp(limeLum.div(float(0.268)), 0.63, 1.33);
 
       // Broad anisotropic 2–4.5m horizontal hand-troweled limewash passes (readable in BOTH shadow & direct sun, ZERO ~15-30cm sponge spotting!)
       const patchA = smoothstep(0.16, 0.84, nMacro);
@@ -1197,10 +1250,10 @@ export function marbleMaterial(o = {}) {
       const agedCoat = smoothstep(0.38, 0.80, float(1.0).sub(coatWarp).mul(0.72).add(coatFine.mul(0.28)));
       const mottle13m = patchA.mul(0.56).add(coatWarp.mul(0.34)).add(coatFine.mul(0.10));
 
-      col = baseCol.mul(vec3(0.86, 0.83, 0.78)).mul(limewashShift).mul(mix(float(1.0), softGrain, float(0.64)));
+      col = baseCol.mul(vec3(0.86, 0.83, 0.78)).mul(limewashShift).mul(mix(float(1.0), softGrain, float(0.89)));
       col = mix(col.mul(vec3(0.86, 0.83, 0.78)), col.mul(vec3(1.08, 1.05, 1.00)), mottle13m);
-      col = mix(col, col.mul(vec3(1.06, 1.04, 1.01)), renewCoat.mul(0.26));
-      col = mix(col, col.mul(vec3(0.87, 0.82, 0.75)), agedCoat.mul(0.24).mul(houseWearScale));
+      col = mix(col, col.mul(vec3(1.06, 1.04, 1.01)), renewCoat.mul(0.44));
+      col = mix(col, col.mul(vec3(0.87, 0.82, 0.75)), agedCoat.mul(0.53).mul(houseWearScale));
 
       // R42 `[01/02]` Metric UV-Jacobian top/bottom wall-edge distances (`pDistTop` / `pDistBot`):
       // Works on EVERY exterior plaster wall regardless of box centering or wall height (fixes missed eaves on `01` Choragos

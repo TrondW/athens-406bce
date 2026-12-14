@@ -1,0 +1,394 @@
+import { templeDistance } from './temple-distance.js';
+import { Matrix4 } from 'three';
+import { columnGeometry } from './orders.js';
+// Temple-local metres, west at -Z. The extra flights bridge the game's
+// sloping summit DEM. Their run is an interpretation, not a surveyed feature.
+import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
+import { summitPoint, summitLocal, westBay } from '../world/parthenon-axis.js';
+import { box, hash3, lathe, tube, ellipsoid, MeshBuilder } from './geom.js';
+import { rosette, wreath } from './ornament.js';
+import { peripteralPlan, peripteralTemple } from './temple.js';
+
+const p = MONUMENTS_406BCE.parthenon;
+export const parthenon = Object.freeze({
+  name: 'Parthenon', W: p.W, L: p.L, colH: p.colH, order: 'doric', front: 8, side: 17,
+  steps: 3, stepH: .51, tread: .70, pitch: 13.5, porch: 6, gild: .85,
+  acroteria: 'palmette', corners: 'palmette', variant: 'pentelic',
+  roofTint: 0xf4eee2, detail: .8, foundation: 9, westDoor: true,
+});
+export const plan = peripteralPlan(parthenon);
+// Shared layout for the masonry, fittings and walker's collision surfaces.
+export const partitionZ=-7.2;
+export const westColumns=[-19.95,-12.16].flatMap(z=>[-3.41,3.41].map(x=>[x,z]));
+// Perseus, Athens, Parthenon (aa_62), following Travlos's column
+// restoration for both disputed rear corners. Count those corners once.
+const sideAxis=6.74, backAxis=-4.53, frontAxis=20.83, bay=(frontAxis-backAxis)/9;
+export const eastColumns=[...[-sideAxis,sideAxis].flatMap(x=>Array.from({length:10},(_,i)=>[x,backAxis+bay*i])),
+  ...[-sideAxis/2,0,sideAxis/2].map(x=>[x,backAxis])];
+// Modelled offsets from the floor bedding. The slight aisle rise and
+// joint layout are reconstruction choices, not measured ancient levels.
+const pavement=plan.floorY+.020, halfBlock=.74, westHalf=.877;
+const aisleTop=pavement+.04, westTop=pavement+.016;
+const nave=sideAxis-halfBlock, rear=backAxis-halfBlock, end=frontAxis+halfBlock;
+const innerWidth=plan.cw/2-plan.t-.006,innerLength=plan.z1-plan.t-.004;
+function roomLevel(x,z) {
+  if(z>partitionZ){
+    if(z<=end && (Math.abs(x)>=nave || z<=backAxis+halfBlock))return aisleTop;
+  }else if(westColumns.some(([a,b])=>Math.abs(x-a)<westHalf && Math.abs(z-b)<westHalf))return westTop;
+  return pavement;
+}
+export const coffers=[[-.72,-8.9,1.19],[.64,-8.9,1.33],[-3.95,-9.3,1.8],[4.15,-9.2,1.98]];
+const rise = .18, tread = .39, lip = p.L / 2;
+
+export function approaches(base, heightAt) {
+  const flights = [-1,1].map(sign => {
+    const axis = sign<0 ? westBay : 0, half = sign<0 ? 1.94 : 4.2;
+    const rows = [];
+    let bottom = -1.53;
+    for (let i=0; i<96; i++) {
+      const y = -rise*(i+1);
+      const z = sign*(lip+tread*(i+1));
+      rows.push(y);
+      for(let k=-4; k<=4; k++) bottom = Math.min(bottom, heightAt(...summitPoint(axis+k*half/4,z))-base);
+      if (y < bottom-.24) return { sign, axis, half, rows, bottom:bottom-.65 };
+    }
+    throw Error('Parthenon flight did not meet grade');
+  });
+  return {base,flights};
+}
+
+// Use the very same tread edges underfoot. Bypass the low street sampler's
+// vertical cutoff over the deep west retaining wall and under the portico.
+export function parthenonFloor(profile, x, z) {
+  if (!profile || Math.abs(x-p.enu[0])>58 || Math.abs(z-p.enu[1])>36) return null;
+  const [localX,v]=summitLocal(x,z);
+  const u=Math.abs(localX), d=Math.abs(v);
+  const {axis,half,rows}=profile.flights[v>0?1:0];
+  if (Math.abs(localX-axis)<=half && d>=lip) {
+    const y = rows[Math.floor((d-lip)/tread)];
+    return y===undefined ? null : profile.base+y;
+  }
+  if (u<=innerWidth && d<=innerLength) return profile.base+roomLevel(localX,v);
+  if (u<=plan.cw/2+.2 && d<=plan.zPorchF+plan.D*.6) return profile.base+plan.floorY;
+  if (u<=plan.cw/2+.6 && d<=plan.zPorchF+plan.D*.8) return profile.base+plan.floorY*.5;
+  for (let i=0;i<parthenon.steps;i++) {
+    if (u<=p.W/2+i*parthenon.tread && d<=lip+i*parthenon.tread) return profile.base-i*parthenon.stepH;
+  }
+  return null;
+}
+
+export function buildParthenon(profile) {
+  const B = peripteralTemple(parthenon);
+  const m = B.mb.dressed = new MeshBuilder();
+  retainingWall(m);
+  paving(m,p.W-1.6,p.L-1.6,0,(x,z)=>x<plan.cw/2+.48 && z<plan.zPorchF+plan.D*.79);
+  paving(m,plan.cw+.32,2*(plan.zPorchF+plan.D*.6)-.08,plan.floorY,
+    (x,z)=>z<plan.z1-.2);
+
+  for (const {sign,axis,half,rows,bottom} of profile.flights) {
+    m.push();
+    m.translate(axis,0,0);
+    if (sign<0) m.rotateY(Math.PI);
+    // Continuous bed behind alternating dressed stones. Stagger joints and
+    // stop the first riser at the actual edge of the stylobate.
+    rows.forEach((y,i) => {
+      const z=lip+i*tread;
+      // Lap the beds below the coping but stay 32 mm behind the riser.
+      // A flush face is coplanar with the stone and goes black in Cycles.
+      box(m,[-half-.384,bottom,z-.046],[half+.384,y-.036,z+tread-.032],0,[.78,.04,.18,0]);
+      let left=-half;
+      for (let j=0;left<half;j++) {
+        const r=hash3(425,j,i);
+        const right=Math.min(half,left+((i%2 && !j) ? .81 : 1.56+.54*r));
+        const end=half-right<.62 ? half : right;
+        box(m,[left+.003,y-rise-.012,z-.006],[end-.003,y,z+tread],.012,[.11+.13*r,.8,.08,0]);
+        left=end;
+      }
+      for (const side of [-1,1]) {
+        const x=side*(half+.205);
+        box(m,[x-.205,bottom,z],[x+.205,y+.12,z+tread],.014,[.18,.45,.22,3.04]);
+        box(m,[x-.224,y+.115,z],[x+.224,y+.26,z+tread],.016,[.08,.72,.18,0]);
+      }
+    });
+    m.pop();
+  }
+  // Keep the original floor as bedding below a separate dressed surface.
+  // Its vertex grid also carries the short-range shadow bake for the rooms.
+  const tiles=B.mb.tiles=new MeshBuilder();
+  roomPaving(tiles);
+  chambers(B);
+  treasury(B);
+  return B;
+}
+
+// A fine top grid holds the Blender visibility samples. Keep square corners
+// in the bed below, with a shallow rubbed arris at the edge of each stone.
+function paving(m, width, length, top, omit) {
+  const nx=Math.ceil(width/1.44), nz=Math.ceil(length/1.07);
+  const dx=width/nx,dz=length/nz;
+  for(let j=0;j<nz;j++) for(let i=0;i<nx+(j%2);i++){
+    const x0=Math.max(0,i-(j%2)*.5)*dx-width/2;
+    const x1=Math.min(nx,i+1-(j%2)*.5)*dx-width/2;
+    const z0=j*dz-length/2,z1=z0+dz;
+    if(omit(Math.max(Math.abs(x0),Math.abs(x1)),Math.max(Math.abs(z0),Math.abs(z1))))continue;
+    const y=top+.006+hash3(i,j,5)*.0018;
+    slabTop(m,x0,z0,x1,z1,y);
+  }
+}
+function slabTop(m,x0,z0,x1,z1,y,nu=8,nv=6) {
+  for(let iz=0;iz<=nv;iz++)for(let ix=0;ix<=nu;ix++){
+    const u=ix===0?.001:ix===nu?.999:.012+(ix-1)*.976/(nu-2);
+    const v=iz===0?.001:iz===nv?.999:.012+(iz-1)*.976/(nv-2);
+    const ex=ix===0?-1:ix===nu?1:0, ez=iz===0?-1:iz===nv?1:0;
+    const edge=!!(ex||ez);
+    const k=m.v(x0+(x1-x0)*u,y-(edge?.005:0),z0+(z1-z0)*v,.26*ex,1,.26*ez,[edge?.38:.02,edge?.8:.3,0,0]);
+    if(ix&&iz)m.q(k-nu-2,k-1,k,k-nu-1);
+  }
+}
+
+// Lay a single, unbroken block under each shaft. Fill the intervals with
+// independent stones, so the paving never crosses a column footprint.
+function roomPaving(m){
+  function stone(x0,z0,x1,z1,y,bearing=false){
+    if(y>pavement){
+      box(m,[x0+.001,plan.floorY+.009,z0+.001],[x1-.001,y-.0052,z1-.001],.002);
+    }
+    const n=bearing?16:8;
+    slabTop(m,x0,z0,x1,z1,y,n,bearing?n:6);
+  }
+  function fill(x0,z0,x1,z1,y){
+    const nx=Math.ceil((x1-x0)/1.52),nz=Math.ceil((z1-z0)/1.25);
+    const dx=(x1-x0)/nx,dz=(z1-z0)/nz;
+    for(let j=0;j<nz;j++)for(let i=0;i<nx+(j%2);i++){
+      const left=x0+dx*Math.max(0,i-(j%2)*.5);
+      const right=x0+dx*Math.min(nx,i+1-(j%2)*.5);
+      stone(left,z0+j*dz,right,z0+(j+1)*dz,y+(hash3(left,j,5)-.5)*.0018);
+    }
+  }
+  // The west bases are circular Attic mouldings on four bedding slabs.
+  let from=-innerLength;
+  for(const z of new Set(westColumns.map(p=>p[1]))){
+    const lo=z-westHalf,hi=z+westHalf;
+    fill(-innerWidth,from,innerWidth,lo,pavement);
+    let left=-innerWidth;
+    for(const [x,v] of westColumns)if(v===z){
+      fill(left,lo,x-westHalf,hi,pavement);
+      stone(x-westHalf,lo,x+westHalf,hi,westTop,true);
+      left=x+westHalf;
+    }
+    fill(left,lo,innerWidth,hi,pavement);
+    from=hi;
+  }
+  fill(-innerWidth,from,innerWidth,partitionZ,pavement);
+  fill(-innerWidth,partitionZ,innerWidth,rear,aisleTop);
+  for(const sign of [-1,1]){
+    const x=sign*sideAxis;
+    fill(sign<0?-innerWidth:x+halfBlock,rear,sign<0?x-halfBlock:innerWidth,end,aisleTop);
+    for(let i=0;i<=9;i++){
+      const z=backAxis+i*bay;
+      stone(x-halfBlock,z-halfBlock,x+halfBlock,z+halfBlock,aisleTop,true);
+      if(i<9)stone(x-halfBlock,z+halfBlock,x+halfBlock,z+bay-halfBlock,aisleTop);
+    }
+  }
+  let left=-nave;
+  for(const x of [-sideAxis/2,0,sideAxis/2]){
+    stone(left,rear,x-halfBlock,backAxis+halfBlock,aisleTop);
+    stone(x-halfBlock,rear,x+halfBlock,backAxis+halfBlock,aisleTop,true);
+    left=x+halfBlock;
+  }
+  stone(left,rear,nave,backAxis+halfBlock,aisleTop);
+  fill(-nave,backAxis+halfBlock,nave,end,pavement);
+  fill(-innerWidth,end,innerWidth,innerLength,pavement);
+}
+
+// Alternate headers along the slope. The game and the light study now use
+// one bonded podium instead of two interpenetrating solid foundations.
+function retainingWall(m) {
+  const x=p.W/2+2.25,z=p.L/2+2.25;
+  // A recessed backing keeps daylight out of the joints between courses.
+  box(m,[-x+.05,-6.51,-z+.05],[x-.05,-1.54,z-.05],0,[.9,.01,.1,0]);
+  for(let face=0;face<4;face++){
+    m.push();m.rotateY(face*Math.PI/2);
+    const end=(face%2?z:x)+.145+(face%2?-.465:0), depth=face%2?x:z;
+    for(let j=0;j<10;j++){
+      const y=-1.53-.49*j, nose=depth+.145;
+      let a=-end;
+      for(let i=0;a<end;i++){
+        const r=hash3(j,i,face);
+        const b=(end-a<2.26)?end:a+((!i&&j%2)?.96:1.62+.32*r);
+        box(m,[a+.003,y-.49,depth-.32],[b-.003,y-.004,nose+.009*r],.013,[.17,.45,.19,0]);
+        a=b;
+      }
+    }
+    m.pop();
+  }
+}
+
+// YSMA describes a separate four-column west compartment and a two-tier
+// east colonnade. The beam sizes, partition station and finishes below are
+// an interpretation fitted to the existing game shell.
+function chambers(B) {
+  const {z0,z1,cw,t,floorY}=plan;
+  const hw=cw/2-t, wall=partitionZ, ceiling=10.19;
+  const back=B.mb.interior;
+  box(back,[-hw,floorY,wall-.48],[hw,ceiling+.18,wall+.48],.02,[.25,.05,.2,3.05]);
+  box(back,[-hw,ceiling,z0+t],[hw,ceiling+.2,z1-t],.01,[.18,.15,.3,0]);
+  box(back,[-hw,floorY,wall-.72],[hw,1.28,wall-.475],.014,[.22,.3,.1,0]);
+  box(B.gold,[-hw,1.26,wall-.735],[hw,1.31,wall-.49],.005,[.11,.5,0,0]);
+  const shaft=(label,order,diameter,x,z,base,height)=>{
+    const col=columnGeometry({order,diameter,height,detail:.53,footBevel:order==='doric'?.006:0});
+    B.addInstance(label,col.geometry,new Matrix4().makeTranslation(x,base,z));
+  };
+  const beam=ceiling-.45;
+  for(const [x,z] of westColumns)shaft('westIonic','ionic',1.06,x,z,westTop,beam-westTop);
+  for(const z of new Set(westColumns.map(p=>p[1]))){
+    box(B.marble,[-hw,beam,z-.55],[hw,ceiling,z+.55],.03,[.25,.2,.2,0]);
+  }
+  for(let i=0;i<9;i++){
+    const x=(i-4)*2.08;
+    box(back,[x-.18,ceiling-.26,z0+t],[x+.18,ceiling,wall-.48],.015,[.13,.25,.3,0]);
+  }
+  for(const [x,z] of eastColumns){
+    shaft('eastLower','doric',1.09,x,z,aisleTop,5.86-aisleTop);
+    shaft('eastUpper','doric',.73,x,z,6.35,ceiling-6.35);
+  }
+  for(const x of [-sideAxis,sideAxis]){
+    box(B.marble,[x-.54,5.86,-5.07],[x+.54,6.35,21.37],.018,[.21,.25,.3,0]);
+  }
+  box(B.marble,[-6.2,5.86,-5.07],[6.2,6.35,-3.99],.018,[.21,.25,.3,0]);
+  box(B.marble,[-2.75,floorY,-1.2],[2.75,1.54,2.45],.024,[.15,.55,0,0]);
+  box(B.gold,[-2.79,1.54,-1.25],[2.79,1.59,2.5],.012,[.15,.4,0,0]);
+  // Stepped dado, inset field, gilded rosettes. The ornament and the
+  // ceiling treatment above the nave are interpretive.
+  box(B.marble,[-2.79,.45,-1.25],[2.79,.67,2.5],.014);
+  box(B.bronze,[-2.57,.786,2.445],[2.57,1.353,2.466],.008);
+  for(const h of [.76,1.38]){
+    box(B.gold,[-2.61,h-.028,2.441],[2.61,h+.028,2.49],.007);
+  }
+  for(let i=-4;i<=4;i++){
+    B.gold.push();B.gold.translate(i*.56,1.07,2.462);
+    rosette(B.gold,.193,10,{detail:'low'});B.gold.pop();
+  }
+  const beamEnd=z1-t-.003;
+  for(let i=0;i<=6;i++){
+    const x=(i-3)*2.24;
+    box(back,[x-.099,10.04,wall+.48],[x+.099,10.19,beamEnd],.01);
+    box(B.gold,[x-.027,10.025,wall+.48],[x+.027,10.041,beamEnd],.005);
+  }
+  // Do not pass a beam through the head of the sculpture.
+  for(let j=0;j<=10;j++){
+    const z=backAxis+bay*j;
+    box(back,[-hw,9.987,z-.15],[hw,10.19,z+.15],.018);
+    box(B.gold,[-hw,9.974,z-.05],[hw,9.988,z+.05],.005);
+  }
+  for(let i=-1;i<=1;i++){
+    const y=6.12+i*.18;
+    box(i===0?B.bronze:B.gold,[-hw,y-.048,wall+.47],[hw,y+.048,wall+.54],.008);
+  }
+}
+
+// Conjectural furnishings. Light centres are shared by Cycles and WebGPU.
+export const westLamps=[[-2.05,2.34,-10.3],[2.05,2.34,-10.3]];
+export const eastLamps=[[-3.48,2.34,3.14],[3.48,2.34,3.14]];
+export const chamberLamps=[...westLamps,...eastLamps];
+function treasury(B){
+  // Recessed stone joints catch light from the two lamps. Use a single
+  // ornament on the centreline so it is legible from outside the doorway.
+  const back=B.mb.interior, hw=plan.cw/2-plan.t;
+  const rear=partitionZ-.48;
+  for(let j=0;j<14;j++){
+    const y=1.31+j*.62;
+    const run=hw/6;
+    for(let a=-hw-(j%2)*run/2;a<hw-.03;a+=run){
+      const z=rear-.054-.012*hash3(j,a,12);
+      box(back,[Math.max(a,-hw)+.003,y+.004,z],[Math.min(a+run,hw)-.003,y+.619,rear+.006],
+        .009,[.16,.14,.15,3.05]);
+    }
+  }
+  const belt=1.31+7*.62;
+  box(B.bronze,[-hw,belt-.175,rear-.115],[hw,belt+.175,rear-.051],.018);
+  for(const side of [-1,1]){
+    const h=belt+side*.156;
+    box(B.gold,[-hw,h-.018,rear-.13],[hw,h+.018,rear-.11],.007);
+  }
+  for(let i=-11;i<=11;i++){
+    B.gold.push(); B.gold.translate(i*.84,belt,rear-.118); B.gold.rotateY(Math.PI);
+    rosette(B.gold,.11,8,{detail:'low'}); B.gold.pop();
+  }
+  B.gold.push();B.gold.translate(0,3.48,rear-.119);B.gold.rotateY(Math.PI);
+  wreath(B.gold,.86,{leaves:22}); B.gold.pop();
+  const wick=B.mb.wick=new MeshBuilder();
+  for(const [x,y,z] of chamberLamps){
+    const m=B.bronze;
+    m.push();
+    m.translate(x,y,z);
+    lathe(m,[[.43,-1.87],[.43,-1.81],[.34,-1.79],[.32,-1.75],[.18,-1.7],[.095,-1.62],
+      [.055,-.58],[.102,-.53],[.10,-.495],[.07,-.48],[.08,-.40],[.21,-.36],[.33,-.275],
+      [.39,-.19],[.42,-.17],[.418,-.139],[.36,-.144],[.22,-.23],[.018,-.25]],28);
+    m.pop();
+    for(const h of [-1.78,-.5,-.156]){
+      const r=h< -1?.36:h<-.3?.105:.423;
+      B.gold.push();B.gold.translate(x,y+h,z);
+      lathe(B.gold,[[r,-.02],[r+.008,-.01],[r+.008,.013],[r,.02]],28);
+      B.gold.pop();
+    }
+    for(let j=-1;j<=1;j++){
+      // Three separate nozzles around the lip. The narrow flame neck
+      // bends above the wick while the dark bronze and base stay still.
+      const u=x+.176*j, v=z+(j===0?-.145:.038), h=j===0?.176:.11+.04*hash3(j,x,9);
+      m.push();m.translate(u,y-.143,v);
+      lathe(m,[[.034,-.087],[.028,-.006],[.016,0],[.008,.027]],10);
+      m.pop();
+      wick.push();wick.translate(u,y-.125,v);wick.rotateZ(.17*hash3(j,33,x)-.085);
+      lathe(wick,[[.006,-.018],[.028,.002],[.036,.028],[.031,h*.37],[.015,h*.64],
+        [.009,h*.8],[.001,h]],10);
+      wick.pop();
+    }
+  }
+  // Timber coffers with raised bronze feet, rims and ring pulls.
+  const timber=B.mb.timber=new MeshBuilder();
+  for(const [x,z,w] of coffers){
+    for(let j=0;j<3;j++){
+      box(timber,[x-w/2,.594+j*.191,z-.42],[x+w/2,.78+j*.191,z+.42],.009);
+    }
+    box(timber,[x-w/2,1.20,z-.42],[x+w/2,1.245,z+.42],.009);
+    for(const h of [.58,1.18])box(B.bronze,[x-w/2-.04,h-.042,z-.45],[x+w/2+.04,h+.04,z+.45],.012);
+    for(const side of [-1,1]){
+      const edge=x+side*(w/2-.126);
+      box(B.bronze,[edge-.045,.465,z-.455],[edge+.045,1.24,z+.448],.013);
+    }
+    box(B.gold,[x-.06,.88,z-.49],[x+.06,1.13,z-.432],.008);
+    for(const side of [-1,1]){
+      const a=x+side*w*.248;
+      tube(B.bronze,(t,p)=>{
+        const angle=2*Math.PI*t;
+        p[0]=a+.068*Math.sin(angle); p[1]=.891+.072*Math.cos(angle); p[2]=z-.487;
+      },.009,16,6);
+      for(const h of [.66,.93,1.11]){
+        B.gold.push(); B.gold.translate(x+side*(w/2-.126),h,z-.46);
+        ellipsoid(B.gold,.019,.019,.015,8,5); B.gold.pop();
+      }
+      B.gold.push(); B.gold.translate(a,.963,z-.469);
+      ellipsoid(B.gold,.028,.026,.034,8,5); B.gold.pop();
+    }
+  }
+}
+
+// There are no side windows or openings in the partition. Each room can
+// only be seen through its own end. Keep both sets visible near the divide.
+export function chamberVisibility(monuments){
+  const get=name=>monuments.getObjectByName('Parthenon:'+name);
+  const adjust=templeDistance(get,plan);
+  const east=[get('eastLower'),get('eastUpper'),get('east-Athena')].filter(Boolean);
+  const west=[get('westIonic'),get('timber')];
+  const base=monuments.userData.parthenon.base;
+  return (x,y,z,focalPixels=900)=>{
+    const [cross,axis]=summitLocal(x,z);
+    adjust(cross,y-base,axis,focalPixels);
+    const inWest=axis<partitionZ-1.2, inEast=axis>partitionZ+1.2;
+    for(const obj of east)obj.visible=!inWest;
+    for(const obj of west)obj.visible=!inEast;
+    return Math.abs(cross)<plan.cw/2-plan.t && axis>plan.z0+plan.t && axis<plan.z1-plan.t &&
+      y>=base && y<=base+10.19;
+  };
+}

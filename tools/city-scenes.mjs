@@ -1,0 +1,94 @@
+import {gatewayArrival,riverArrival} from '../src/world/gateway.js';
+const at=({x,z,yaw,pitch})=>[x,z,yaw,pitch];
+// One active location at a time. Each legacy shot belongs to exactly one location.
+import { cameras, SHOTS } from './city-views.mjs';
+
+const walks = {
+  ...cameras,
+  propylaea:at(gatewayArrival), hephaisteion:[-430,-450,1.41,.06],
+  pnyx:[-632,4,-1.38,.03], kerameikos:[-664,-762,.64,.02],
+  ilissos:at(riverArrival), auditorium:[100,146,.17,.05],
+  study:cameras.jar,
+  offerings:[219.03,57.35,-.035,-.53],
+  steps:[221.75,56.12,.86,-.24],
+  wreath:[217.47,56.71,-.68,.11],
+  // Keep these at eye height. The old elevated views hide the door leaves,
+  // the depth behind the screen, and most of the second row inside the stoa.
+  brauron:[-108,-23,3.08,.13],
+  screen:[-36.72,-68.28,-2.24,.398],
+  poikile:[-368.3,-530.6,-.49,.14],
+  sanctuary:[132.4,166.1,1.51,.194],
+};
+const place = (id,title,shots=[],extra=[])=>({id,title,views:[
+  ...extra.map(name=>({id:name,walk:walks[name],hour:15.25})),
+  ...shots.map(n=>({...SHOTS.find(v=>v.id===n),id:'v'+String(n).padStart(3,'0')})),
+]});
+const room = (id,title)=>({id,title,views:['threshold','inside'].map(label=>({
+  id:label,room:id,hour:15.25,
+}))});
+export const locations = [
+  place('parthenon','Parthenon',[10,11,12,13,14,96],['parthenon','approach','paving','flock','takeoff']),
+  place('market','Tripods · the painted jar and flower seller',[],['opening','jar','hydria','study']),
+  place('copyist','Damon and Myrto',[100],['conversation','portrait','damon','myrto','fountain']),
+  place('grove','Goats under the street olive',[],['goat','shade','tree','kids']),
+  place('tripods','Choregic avenue and bend',[75,76],['street','lane','uphill','house','offerings','steps','wreath']),
+  room('choragos-house-south','House of the choragos'),
+  room('house-of-nikias','House of Nikias'),
+  room('weavers-house','The loom and courtyard'),
+  room('pottery-of-euphronios','Red-figure workshop'),
+  room('tripods-kapeleion','Wine tavern'),
+  room('bakery-of-kriton','Bakery and stone mill'),
+  room('olive-press-house','Oil and perfume press'),
+  room('sculptors-atelier','Sculptor’s courtyard'),
+  place('garlands','Thaleia’s garland stall',[27,28,29,30],['flowers','trader','thaleia','bazaar']),
+  place('theatre','Theatre and sanctuary of Dionysus',[4,5,97],['theatre','auditorium','sanctuary']),
+  place('odeion','Odeion of Pericles',[1,2,3]),
+  place('peripatos','South slope and healing sanctuary',[6,7,8,9]),
+  place('propylaea','Sacred approach and Nike bastion',[17,18,19,20],['propylaea','brauron']),
+  place('erechtheion','Erechtheion and sacred olive',[15,16],['porch','gateway','olive','screen']),
+  place('procession','Panathenaic Way',[21,22,23,95],['agora']),
+  place('stoas','Northern stoas, fountain and altar',[24,25,26,31],['poikile']),
+  place('council','Council, Tholos and assembly buildings',[32,33,38,39,40]),
+  place('hephaistos','Temple of Hephaestus and hill',[34,35,36,37],['hephaisteion']),
+  place('melite','Marble workers and hillside workshops',[61,62,77,78,80,99]),
+  place('kollytos','Kollytos and Koile',[63,64,65,66,79]),
+  place('kydathenaion','Kydathenaion and Skambonidai',[67,68,69,70]),
+  place('pnyx','Assembly hill and Areopagus',[71,72,73,74],['pnyx']),
+  place('walls','Themistoclean circuit',[41,42,43,44,57]),
+  place('dipylon','Dipylon and Sacred Gate',[45,46,47,48,98],['kerameikos']),
+  place('kerameikos','Tombs, vineyards and potteries',[49,50,51,58,59,60]),
+  place('academy','Academy and Eridanos crossings',[52,53,54,55,94]),
+  place('olympieion','Olympieion and eastern sanctuaries',[81,82,88]),
+  place('ilissos','Ilissos valley and riverbanks',[83,84,85,86,87],['ilissos']),
+  place('lyceum','Diochares Gate and Lyceum groves',[89,90]),
+  place('roads','Mouseion, Long Walls and southern roads',[56,91,92,93]),
+];
+export function selectLocation(id) {
+  const scene=locations.find(s=>s.id===id);
+  if(!scene) throw Error('Unknown scene '+id);
+  return scene;
+}
+
+// A survey records baselines in source order, with no automatic approvals.
+// Start from the next missing scene to resume an interrupted survey.
+export function itinerary(first,last=first,also=[]) {
+  const start=locations.indexOf(selectLocation(first));
+  const end=locations.indexOf(selectLocation(last));
+  if(end<start)throw Error('Survey must follow city order');
+  const route=locations.slice(start,end+1);
+  for(const id of also){
+    const stop=selectLocation(id);
+    if(locations.indexOf(stop)<=locations.indexOf(route.at(-1)))
+      throw Error('Additional checks must follow city order');
+    route.push(stop);
+  }
+  return route;
+}
+
+// The western houses have parallel stairs. A constant distance from the
+// building centre can put the camera below the retaining wall.
+export function roomCamera(entry,view){
+  const {x,z,rotY,landingDepth,depth}=entry;
+  const offset=view==='threshold' ? depth/2+landingDepth*.67 : 2.2;
+  return [x+Math.sin(rotY)*offset,z+Math.cos(rotY)*offset,rotY,-.11];
+}

@@ -1,0 +1,18 @@
+{
+  "location": "hephaistos",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v034",
+        "subject": "Temple of Hephaistos",
+        "status": "open",
+        "evidence": "The perimeter has six columns by thirteen. The internal arrangement is less certain.",
+        "model": "The perimeter agrees with the plan. Verify the two porches, the inner supports and the dating of the planting.",
+        "sources": [
+          "https://perseus-aa.github.io/items/aa_82.html"
+        ]
+      }
+    ]
+  }
+}

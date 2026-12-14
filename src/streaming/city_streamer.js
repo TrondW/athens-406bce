@@ -116,16 +116,19 @@ export class AthensCityStreamer {
     const oz = this.engine?.worldRoot?.position?.z || 0;
 
     if (obj.isInstancedMesh) {
-      if (obj.count <= 0) return null;
+      if (obj.count <= 0 && !obj.userData.filteredTrees && !obj.userData.streetActors) return null;
       obj.updateWorldMatrix(true, false);
-      if (obj.boundingSphere && Number.isFinite(obj.boundingSphere.radius) && obj.boundingSphere.radius > 0) {
-        center.copy(obj.boundingSphere.center).applyMatrix4(obj.matrixWorld);
+      // A stand can have a tighter rendering sphere than its streaming
+      // cell. Preserve the full cell's distance and shadow decisions.
+      const bounds=obj.userData.streamingSphere || obj.boundingSphere;
+      if (bounds && Number.isFinite(bounds.radius) && bounds.radius > 0) {
+        center.copy(bounds.center).applyMatrix4(obj.matrixWorld);
         const s = obj.matrixWorld.getMaxScaleOnAxis() || 1.0;
         return {
           cx: center.x - ox,
           cy: center.y - oy,
           cz: center.z - oz,
-          radius: obj.boundingSphere.radius * s,
+          radius: bounds.radius * s,
         };
       }
       box.makeEmpty();
@@ -417,11 +420,11 @@ export class AthensCityStreamer {
     const gx = Math.floor(worldPos.x / this.chunkSize);
     const gz = Math.floor(worldPos.z / this.chunkSize);
     const alt = Math.max(0, worldPos.y - heightAt(worldPos.x, worldPos.z));
-    // Never force `lookout` while actively walking on foot (e.g., Acropolis summit y≈149m, alt=1.68m!)
-    // so street-mode HLOD swaps, streetDetailMaxDist, enterable shell culling & shadow limits stay active!
-    // Orbit/Lookout bookmarks (`walker.active === false`, incl. `16` V2) stay 100% `lookout` (`Full` detail).
+    // An orbit camera at the foot of the colonnade is still at street level.
+    // Reserve full distant detail for aerial shots and cliff-edge panoramas.
     const isWalkActive = typeof window !== 'undefined' && Boolean(window.__WALKER?.active);
-    const isHighLookout = !isWalkActive && (alt > 18 || worldPos.y > 142);
+    const isHighLookout = !isWalkActive && (alt > 18 ||
+      (worldPos.y > 142 && worldPos.y - heightAt(worldPos.x+lookDir.x*46,worldPos.z+lookDir.z*46) > 22));
     const mode = isHighLookout ? 'lookout' : 'street';
 
     this.stats.chunkKey = `${gx},${gz}`;

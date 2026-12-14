@@ -13,6 +13,7 @@ const MIME = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
@@ -28,17 +29,25 @@ const MIME = {
   '.wgsl': 'text/plain',
   '.css': 'text/css',
   '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
   '.wav': 'audio/wav',
 };
 
-export function startServer(port = 0, root = ROOT) {
+export function startServer(port = 0, root = ROOT, handleReview = null) {
   const server = http.createServer((req, res) => {
     try {
+      if (req.method === 'POST' && handleReview) {
+        handleReview(req, res).catch(err => {
+          console.error(err.message);
+          res.writeHead(500).end();
+        });
+        return;
+      }
       const url = new URL(req.url, 'http://x');
       let p = decodeURIComponent(url.pathname);
       if (p === '/') p = '/index.html';
       const file = path.normalize(path.join(root, p));
-      if (!file.startsWith(root)) { res.writeHead(403); res.end(); return; }
+      if (!file.startsWith(path.resolve(root) + path.sep)) { res.writeHead(403); res.end(); return; }
       fs.stat(file, (err, st) => {
         if (err || !st.isFile()) { res.writeHead(404); res.end('not found: ' + p); return; }
         res.writeHead(200, {
@@ -52,7 +61,8 @@ export function startServer(port = 0, root = ROOT) {
       res.writeHead(500); res.end(String(e));
     }
   });
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
     server.listen(port, '127.0.0.1', () => {
       resolve({ port: server.address().port, close: () => new Promise((r) => { server.close(r); server.closeAllConnections?.(); }) });
     });
@@ -61,5 +71,10 @@ export function startServer(port = 0, root = ROOT) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.argv[2] || 8080);
-  startServer(port).then(({ port }) => console.log(`Serving ${ROOT} at http://localhost:${port}/`));
+  startServer(port)
+    .then(({ port }) => console.log(`Serving ${ROOT} at http://localhost:${port}/`))
+    .catch(err => {
+      console.error(`Cannot start the local Athens server on port ${port}. ${err.message}`);
+      process.exitCode = 1;
+    });
 }

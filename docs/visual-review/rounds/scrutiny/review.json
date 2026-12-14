@@ -1,0 +1,67 @@
+{
+  "id": "scrutiny",
+  "title": "The market",
+  "summary": "Late afternoon on the Street of the Tripods. The stall has life and colour. At speaking distance, the illusion breaks.",
+  "frames": {
+    "street": [
+      "Street of the Tripods",
+      57.1
+    ],
+    "conversation": [
+      "Talking to Damon",
+      46.1
+    ],
+    "portrait": [
+      "Damon",
+      54.6
+    ],
+    "myrto": [
+      "Myrto",
+      40
+    ]
+  },
+  "scores": [
+    [
+      1.5,
+      "The copyist’s face looks waxy. His neck and shoulders form a rigid triangle."
+    ],
+    [
+      null,
+      "Still captures cannot establish gait or speech timing."
+    ],
+    [
+      2.5,
+      "The canopy casts convincing shade. The plaster is spotless and the pole looks moulded."
+    ],
+    [
+      2,
+      "Several figures share the street without visibly engaging each other."
+    ],
+    [
+      null,
+      "Dialogue opens. The quest and soundscape need a separate playthrough."
+    ],
+    [
+      2,
+      "The pottery has a source. Much of the street dressing is interpretive."
+    ],
+    [
+      null,
+      "Four short samples leave turning and traversal untested."
+    ]
+  ],
+  "highlights": [
+    "The awning frames the road and the bronze tripod. Sun catches the dyed trim and the fruit baskets.",
+    "Four repeatable cameras establish the starting point for comparisons."
+  ],
+  "issues": [
+    "The bright blue mantle reads as a rigid tube. Damon’s curls repeat in regular arcs.",
+    "Several people and vessels overlap in Myrto’s frame."
+  ],
+  "next": "Fit facial hair to the skin, give the cheeks and eyes more depth and loosen the upper body.",
+  "method": "Four game canvas captures in Chrome, including a live conversation. The game interface is hidden for visual inspection.",
+  "odyssey": "Below target. Character modelling and everyday materials give away the simulation.",
+  "gta": "Parity unsupported. There is no comparable evidence for animation, crowd behaviour or traversal.",
+  "number": 0,
+  "published": "2026-12-12T18:40:45.377Z"
+}

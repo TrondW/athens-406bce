@@ -1,3 +1,4 @@
+import { fantasy } from '../data/period.js';
 // Best-in-Class Street-Level First/Third-Person Walker & Camera Controller for Classical Athens (406 BCE).
 // Designed for seamless play across ALL 3 input modalities:
 //   1. Keyboard-First (zero mouse required!):
@@ -17,27 +18,31 @@
 //        5,285 houses, enterable walls & closed doors, monuments, city walls, trees & rolling ox-carts;
 //        3rd-person shoulder spring-arm raycast with instant wall pull-in & smooth ease-out!
 import * as THREE from 'three/webgpu';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { uniform } from 'three/tsl';
+import { loadCitizenPbrParts, createCitizenPbrPartMaterial, HERO_CITIZEN_ARCHETYPES } from '../living/crowds.js';
 import { heightAt } from '../world/athens_heightfield.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
+import { WalkingCamera, stepLength } from './walking-camera.js';
 
 const LOOK_CONE_COS = Math.cos((14 * Math.PI) / 180);
 const LOOK_MAX_DIST = 180.0;
 const DOOR_LOOK_COS = Math.cos((55 * Math.PI) / 180);
 
-const EXTRA_LANDMARKS = [
-  { name: 'Lysikrates Choregic Shrine',     completed: 'Classical 5th c. BCE', district: 'Street of Tripods', x:  220.0, z:   53.5, lift: 3.4 },
-  { name: 'Areopagus Bronze Rotunda',       completed: 'Classical 5th c. BCE', district: 'Areopagus',         x: -165,   z: -155,   lift: 6.5 },
-  { name: 'Pnyx Crest Bronze Tholos',       completed: 'Classical 5th c. BCE', district: 'Pnyx Ridge',      x: -540, z: -310, lift: 6.2 },
-  { name: 'Kydathenaion Bronze Rotunda',    completed: 'Classical 5th c. BCE', district: 'Kydathenaion',    x:  285, z:   55, lift: 6.4 },
-  { name: 'Kerameikos Heroon Rotunda',      completed: 'Classical 5th c. BCE', district: 'Kerameikos',      x: -652, z: -708, lift: 8.5 },
-  { name: 'Ilissos Agra Bronze Rotunda',    completed: 'Classical 5th c. BCE', district: 'Ilissos Valley',  x:  340, z:  265, lift: 6.2 },
-  { name: 'Eridanos Grand Aqueduct',        completed: 'Classical Waterworks', district: 'Outer Kerameikos', x: -910, z: -835, lift: 14.0 },
-  { name: 'Eridanos Grand Aqueduct',        completed: 'Classical Waterworks', district: 'Outer Kerameikos', x: -800, z: -745, lift: 14.0 },
-  { name: 'Eridanos Grand Aqueduct',        completed: 'Classical Waterworks', district: 'Outer Kerameikos', x: -690, z: -655, lift: 14.0 },
-  { name: 'Ilissos Valley Grand Aqueduct',  completed: 'Classical Waterworks', district: 'Ilissos Valley',   x:  245, z: -110, lift: 14.5 },
-  { name: 'Ilissos Valley Grand Aqueduct',  completed: 'Classical Waterworks', district: 'Ilissos Valley',   x:  365, z:    2, lift: 14.5 },
-  { name: 'Ilissos Valley Grand Aqueduct',  completed: 'Classical Waterworks', district: 'Ilissos Valley',   x:  485, z:  115, lift: 14.5 },
+const EXTRA_LANDMARKS = !fantasy ? [
+  { name: 'Choral victory tripod', completed: 'Reconstruction', district: 'Street of Tripods', x: 220, z: 53.5, lift: 2.7 },
+] : [
+  { name: 'Lysikrates Choregic Shrine',     completed: '335–334 BCE · later period', district: 'Street of Tripods', x:  220.0, z:   53.5, lift: 3.4 },
+  { name: 'Areopagus Bronze Rotunda',       completed: 'Imagined', district: 'Areopagus',         x: -165,   z: -155,   lift: 6.5 },
+  { name: 'Pnyx Crest Bronze Tholos',       completed: 'Imagined', district: 'Pnyx Ridge',      x: -540, z: -310, lift: 6.2 },
+  { name: 'Kydathenaion Bronze Rotunda',    completed: 'Imagined', district: 'Kydathenaion',    x:  285, z:   55, lift: 6.4 },
+  { name: 'Kerameikos Heroon Rotunda',      completed: 'Imagined', district: 'Kerameikos',      x: -652, z: -708, lift: 8.5 },
+  { name: 'Ilissos Agra Bronze Rotunda',    completed: 'Imagined', district: 'Ilissos Valley',  x:  340, z:  265, lift: 6.2 },
+  { name: 'Eridanos Grand Aqueduct',        completed: 'Imagined', district: 'Outer Kerameikos', x: -910, z: -835, lift: 14.0 },
+  { name: 'Eridanos Grand Aqueduct',        completed: 'Imagined', district: 'Outer Kerameikos', x: -800, z: -745, lift: 14.0 },
+  { name: 'Eridanos Grand Aqueduct',        completed: 'Imagined', district: 'Outer Kerameikos', x: -690, z: -655, lift: 14.0 },
+  { name: 'Ilissos Valley Grand Aqueduct',  completed: 'Imagined', district: 'Ilissos Valley',   x:  245, z: -110, lift: 14.5 },
+  { name: 'Ilissos Valley Grand Aqueduct',  completed: 'Imagined', district: 'Ilissos Valley',   x:  365, z:    2, lift: 14.5 },
+  { name: 'Ilissos Valley Grand Aqueduct',  completed: 'Imagined', district: 'Ilissos Valley',   x:  485, z:  115, lift: 14.5 },
 ];
 
 function isTypingTarget(target) {
@@ -70,6 +75,8 @@ export class StreetWalkerController {
       getSurfaceType = null,
       collisionWorld = null,
       isModalOpen = null,
+      showAvatar = true,
+      reducedMotion = null,
     } = {}
   ) {
     this.engine = engine;
@@ -80,6 +87,9 @@ export class StreetWalkerController {
     this.getSurfaceType = getSurfaceType;
     this.collisionWorld = collisionWorld;
     this.isModalOpen = isModalOpen;
+    this.showAvatar = showAvatar;
+    this._motionPreference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+    this.reducedMotion = reducedMotion ?? (new URLSearchParams(globalThis.location?.search).get('motion') === 'off' ? true : null);
 
     this.active = false;
     this.thirdPerson = false;
@@ -103,12 +113,12 @@ export class StreetWalkerController {
     this._landDip = 0;
 
     // Grounded, realistic locomotion speeds & crisp physics
-    this.strollSpeed = 2.0;
-    this.walkSpeed = 4.6;
-    this.sprintSpeed = 9.4;
-    this.crouchSpeed = 2.3;
-    this.accel = 28.0;
-    this.decel = 24.0;
+    this.strollSpeed = 1.32;
+    this.walkSpeed = 3.45;
+    this.sprintSpeed = 6.8;
+    this.crouchSpeed = 1.55;
+    this.accel = 18.0;
+    this.decel = 22.0;
     this.airAccel = 11.0;
     this.playerRadius = 0.42;
     this.playerHeight = 1.72;
@@ -123,7 +133,7 @@ export class StreetWalkerController {
     this._jumpBufferTimer = 0;
 
     this.baseFov = 56;
-    this.sprintFov = 61;
+    this.sprintFov = 58.5;
     this._currentFov = this.baseFov;
 
     // Camera orientation + keyboard smooth look ramp + Invert-Y preference
@@ -141,6 +151,7 @@ export class StreetWalkerController {
     // World-space ENU position, velocity & look direction
     this.worldPos = new THREE.Vector3(218.5, 96.5, 62.5);
     this.velocity = new THREE.Vector3();
+    this._head = new WalkingCamera(this);
     this.lookDir = new THREE.Vector3(0, 0, -1);
     this.lastCollision = { hitCount: 0, hitTag: null, normalX: 0, normalZ: 0 };
 
@@ -183,6 +194,10 @@ export class StreetWalkerController {
   onInputDeviceChange(cb) { this._onInputDeviceChange = cb; }
   onGamepadAction(cb) { this._onGamepadAction = cb; }
 
+  // A null override follows changes to the system setting while playing.
+  get reducedMotion() { return this._reduceMotion ?? this._motionPreference?.matches ?? false; }
+  set reducedMotion(value) { this._reduceMotion = value; }
+
   toggleInvertY() {
     this.invertY = !this.invertY;
     return this.invertY;
@@ -215,6 +230,23 @@ export class StreetWalkerController {
       this.activeInputDevice = dev;
       if (this._onInputDeviceChange) this._onInputDeviceChange(dev, this.gamepadName);
     }
+  }
+
+  suspendInput() {
+    this.keys.clear();
+    this._codes.clear();
+    this._dragging = false;
+    this._jumpBufferTimer = 0;
+    this.velocity.set(0, 0, 0);
+    this._resetCameraMotion();
+    this.releasePointerLock();
+  }
+
+  _resetCameraMotion() {
+    this._keyLookYawVel = this._keyLookPitchVel = this._keyLookHoldTime = 0;
+    this._recenterTargetYaw = null;
+    this._landDip = 0;
+    this._head.reset(this);
   }
 
   releasePointerLock() {
@@ -277,6 +309,7 @@ export class StreetWalkerController {
         e.preventDefault();
       }
 
+      if (modalOpen) return;
       this.keys.add(k);
       this._codes.add(code);
       if (
@@ -285,8 +318,6 @@ export class StreetWalkerController {
       ) {
         this._setInputDevice('keyboard');
       }
-
-      if (modalOpen) return;
 
       if (code === 'KeyG' && !e.repeat) {
         this.toggle();
@@ -491,7 +522,7 @@ export class StreetWalkerController {
     this._coyoteTimer = 0.13;
     this._jumpBufferTimer = 0;
     this._currentFov = this.baseFov;
-    this._lastStepIndex = Math.floor(this.bobPhase / Math.PI);
+    this.bobPhase = this._lastStepIndex = 0;
 
     this.worldPos.set(sx, gy + this.eyeHeight, sz);
     this.yaw = yaw;
@@ -499,6 +530,7 @@ export class StreetWalkerController {
     this._avatarYaw = yaw + Math.PI;
     this._currentArmDist = this.thirdPerson ? this._desiredArmDist : 0;
     this.velocity.set(0, 0, 0);
+    this._resetCameraMotion();
     this.active = true;
     this.controls.enabled = false;
     this.engine.camera.fov = this.baseFov;
@@ -516,8 +548,7 @@ export class StreetWalkerController {
     );
     const curAlt = this.engine.camera.position.y - heightAt(wx, wz);
     if (curAlt > 120) {
-      // Open sunlit Street of the Tripods hero spawn (100% clear of Choragic Shrine & facing House of Nikias!)
-      this.enterAt(218.5, 62.5, -0.22, -0.02);
+      this.enterAt(218.5, 62.5, -0.48, 0.005);
       return;
     }
     const dir = new THREE.Vector3();
@@ -534,7 +565,7 @@ export class StreetWalkerController {
     if (this.thirdPerson) {
       this._avatarYaw = this.yaw + Math.PI;
       if (!fromWheel) this._desiredArmDist = 3.2;
-      if (!this._avatarGroup) {
+      if (this.showAvatar && !this._avatarGroup) {
         this._buildProtagonistAvatar();
       }
       if (this._currentArmDist < 0.5) this._currentArmDist = Math.min(this._desiredArmDist, 2.2);
@@ -544,7 +575,10 @@ export class StreetWalkerController {
     if (this._avatarGroup) {
       this._avatarGroup.visible = this.active && this.thirdPerson;
     }
-    if (this.active) this._syncCameraToWorld(0, 0.016);
+    if (this.active) {
+      this._head.reset(this);
+      this._syncCameraToWorld(0, 0.016);
+    }
     if (this._onCameraModeChange) this._onCameraModeChange(this.thirdPerson);
     return this.thirdPerson;
   }
@@ -561,50 +595,22 @@ export class StreetWalkerController {
     this.engine.scene.add(g);
     this._avatarGroup = g;
 
-    const loader = new GLTFLoader();
-    loader.load(
-      '/external_assets/scans/citizens/citizen_demosthenes.glb',
-      (gltf) => {
-        gltf.scene.updateMatrixWorld(true);
-        const box = new THREE.Box3().setFromObject(gltf.scene);
-        const h = Math.max(0.5, box.max.y - box.min.y);
-        const scale = 1.73 / h;
-        const cx = (box.min.x + box.max.x) * 0.5;
-        const cz = (box.min.z + box.max.z) * 0.5;
-        const model = gltf.scene;
-        model.scale.setScalar(scale);
-        model.position.set(-cx * scale, -box.min.y * scale, -cz * scale);
-        model.traverse((o) => {
-          if (!o.isMesh) return;
-          o.castShadow = true;
-          o.receiveShadow = true;
-          const mats = Array.isArray(o.material) ? o.material : [o.material];
-          for (const m of mats) {
-            if (!m) continue;
-            const n = (m.name || '').toLowerCase();
-            if (n.includes('himation') || n.includes('cloak')) {
-              m.color?.setHex(0x8e4234);
-              m.roughness = 0.92;
-            } else if (n.includes('chiton') || n.includes('tunic')) {
-              m.color?.setHex(0xd4c6ab);
-              m.roughness = 0.90;
-            } else if (n.includes('skin') || n.includes('body')) {
-              m.color?.setHex(0xc48e6a);
-              m.roughness = 0.80;
-            } else if (n.includes('hair') || n.includes('beard') || n.includes('brow')) {
-              m.color?.setHex(0x2a1d14);
-              m.roughness = 0.82;
-            } else {
-              m.roughness = Math.max(0.84, m.roughness ?? 0.86);
-            }
-            if (m.metalness !== undefined) m.metalness = 0.0;
-          }
+    // Same cloth, skin, hair and animation code as the close-up cast. The
+    // avatar's walk cycle uses the controller's footfall clock, not wall time.
+    this._gait = uniform(new THREE.Vector4(0, 2.1, 1, 0));
+    this._stepPhase = uniform(0);
+    const spec = HERO_CITIZEN_ARCHETYPES[0];
+    loadCitizenPbrParts(spec.url).then(parts => {
+      for (const part of parts || []) {
+        const material = createCitizenPbrPartMaterial(part.rawMaterial, part.slotName, {
+          spec, motionNode: this._gait, playerPhase: this._stepPhase,
+          himationHex: 0x24536a, skinHex: 0xb37d56, hairHex: 0x271711,
         });
-        g.add(model);
-      },
-      undefined,
-      () => {}
-    );
+        const mesh = new THREE.Mesh(part.geometry, material);
+        mesh.castShadow = mesh.receiveShadow = true;
+        g.add(mesh);
+      }
+    });
   }
 
   exitToOrbit() {
@@ -877,12 +883,16 @@ export class StreetWalkerController {
       }
 
       // Subtle grounded walking stride bob, forward lean & hip sway (using YXZ Euler order!)
+      const gaitTarget = this._isGrounded ? Math.min(1, spd / 2.3) : 0.22;
+      this._gait.value.x += (gaitTarget - this._gait.value.x) * dampAlpha(16, dt);
+      this._stepPhase.value = this.bobPhase - Math.PI * 0.5;
       const crouchSquash = this.isCrouching ? 0.78 : 1.0;
       const strideSway = spd > 0.45 ? Math.cos(this.bobPhase) * 0.025 * Math.min(1.0, spd / 5.0) : 0;
       this._avatarGroup.position.set(lx, this._feetY + Math.abs(bobOffset) * 0.55, lz);
       this._avatarGroup.rotation.set(spd > 0.5 ? Math.min(0.08, spd * 0.008) : 0, this._avatarYaw, strideSway);
       this._avatarGroup.scale.set(1.0, crouchSquash, 1.0);
-
+    }
+    if (this.thirdPerson) {
       // Taper shoulder offset smoothly toward 0 as arm compresses tight against a wall, AND raycast
       // from capsule center -> shoulder pivot so the camera ray origin NEVER starts inside a side wall!
       const rightX = Math.cos(this.yaw) * this._shoulderSide;
@@ -927,7 +937,7 @@ export class StreetWalkerController {
       const camLy = Math.max(minCamY, pivLy - this.lookDir.y * this._currentArmDist + 0.16 * (this._currentArmDist / Math.max(0.1, this._desiredArmDist)));
 
       // Cleanly hide protagonist mesh when squeezed <= 1.18m against a wall so wall compression becomes crisp 1st-person (ZERO giant skull blocking screen!)
-      this._avatarGroup.visible = this.active && this._currentArmDist >= 1.18;
+      if(this._avatarGroup)this._avatarGroup.visible = this.active && this._currentArmDist >= 1.18;
 
       this.engine.camera.position.set(camLx, camLy, camLz);
       this.controls.target.set(
@@ -941,19 +951,22 @@ export class StreetWalkerController {
 
     if (this._avatarGroup) this._avatarGroup.visible = false;
     this._lastArmFraction = 1.0;
-    const eyeY = this.worldPos.y + bobOffset + this._landDip;
-    this.engine.camera.position.set(lx, eyeY, lz);
+    const head = this._head;
+    const eyeX = lx + head.x, eyeY = this.worldPos.y + head.y, eyeZ = lz + head.z;
+    this.engine.camera.position.set(eyeX, eyeY, eyeZ);
     this.controls.target.set(
-      lx + this.lookDir.x * 8,
+      eyeX + this.lookDir.x * 8,
       eyeY + this.lookDir.y * 8,
-      lz + this.lookDir.z * 8
+      eyeZ + this.lookDir.z * 8
     );
     this.engine.camera.lookAt(this.controls.target);
+    if (head.roll) this.engine.camera.rotateZ(head.roll);
   }
 
   /** Step protagonist smoothly with keyboard, mouse, gamepad, solid collisions & wall-sliding! */
   update(dt) {
-    const clampedDt = Math.min(Math.max(dt, 0.001), 0.1);
+    if (!(dt > 0) || !Number.isFinite(dt)) return;
+    const clampedDt = Math.min(dt, 0.1);
     const padState = this._pollGamepad(clampedDt);
     const modalOpen = this.isModalOpen ? this.isModalOpen() : false;
 
@@ -1057,35 +1070,32 @@ export class StreetWalkerController {
     const targetVx = inX * maxSpeed;
     const targetVz = inZ * maxSpeed;
 
-    // Crisp kinematic accel/decel (grounded vs subtle air steering)
+    // Integrate only until reaching the target, then cruise for any time
+    // remaining in the frame. Use the interval mean for the capsule sweep
+    // so a start or a stop travels the same distance at 30 and 120 Hz.
+    const startX = this.worldPos.x, startZ = this.worldPos.z;
+    const startY = this._feetY, startedGrounded = this._isGrounded;
+    const reduced = this.reducedMotion;
+    let impact = 0;
     const dvx = targetVx - this.velocity.x;
     const dvz = targetVz - this.velocity.z;
     const dvLen = Math.hypot(dvx, dvz);
     const rate = !this._isGrounded ? this.airAccel : (analogScale > 1e-4 ? this.accel : this.decel);
-    const maxStep = rate * clampedDt;
-    if (dvLen <= maxStep || dvLen < 1e-5) {
-      this.velocity.x = targetVx;
-      this.velocity.z = targetVz;
-    } else {
-      const s = maxStep / dvLen;
-      this.velocity.x += dvx * s;
-      this.velocity.z += dvz * s;
-    }
+    const rampSeconds = Math.min(clampedDt, dvLen / rate);
+    const fraction = dvLen <= rate * clampedDt ? 1 : rate * clampedDt / dvLen;
+    const endVx = fraction === 1 ? targetVx : this.velocity.x + dvx * fraction;
+    const endVz = fraction === 1 ? targetVz : this.velocity.z + dvz * fraction;
+    const blend = .5 * rampSeconds / clampedDt;
+    const meanVx = endVx + (this.velocity.x - endVx) * blend;
+    const meanVz = endVz + (this.velocity.z - endVz) * blend;
+    this.velocity.set(meanVx, 0, meanVz);
 
     // Smooth crouch eye-height lerp & landing settle spring
     const targetEye = this.isCrouching ? this.crouchEyeHeight : this.standEyeHeight;
     this.eyeHeight += (targetEye - this.eyeHeight) * dampAlpha(13.0, clampedDt);
     this._landDip += (0 - this._landDip) * dampAlpha(14.0, clampedDt);
 
-    // Smooth sprint FOV kick (56° -> 61°), consistently tracking `this._currentFov`!
     const horizSpeed = Math.hypot(this.velocity.x, this.velocity.z);
-    const targetFov = (isSprinting && horizSpeed > 5.4) ? this.sprintFov : this.baseFov;
-    if (Math.abs(targetFov - this._currentFov) > 0.02) {
-      this._currentFov += (targetFov - this._currentFov) * dampAlpha(9.5, clampedDt);
-      if (Math.abs(targetFov - this._currentFov) <= 0.02) this._currentFov = targetFov;
-      this.engine.camera.fov = this._currentFov;
-      this.engine.camera.updateProjectionMatrix();
-    }
 
     // 3. Sub-Stepped Horizontal Movement + Solid Wall Collision + Angle-Independent Tangential Sliding!
     let curX = this.worldPos.x;
@@ -1267,6 +1277,16 @@ export class StreetWalkerController {
       }
     }
 
+    // Carry the end-of-frame speed only along the unobstructed tangent
+    // returned by the solver. Keep stops and multi-contact corners at rest.
+    if (this.velocity.x === meanVx && this.velocity.z === meanVz) {
+      this.velocity.set(endVx, 0, endVz);
+    } else {
+      const speedSq = this.velocity.lengthSq();
+      const along = endVx * this.velocity.x + endVz * this.velocity.z;
+      this.velocity.multiplyScalar(speedSq > 1e-10 ? Math.max(0, along / speedSq) : 0);
+    }
+
     // 4. Coyote Time + Jump Input Buffering + Speed-Scaled Stair-Descent Ground Snap
     if (this._isGrounded) {
       this._coyoteTimer = 0.13;
@@ -1299,7 +1319,8 @@ export class StreetWalkerController {
         this._isGrounded = true;
         this._coyoteTimer = 0.13;
         if (impactSpeed > 1.6) {
-          this._landDip = -Math.min(0.11, impactSpeed * 0.018);
+          impact = impactSpeed;
+          if (this.thirdPerson && !reduced) this._landDip = -Math.min(0.11, impactSpeed * 0.018);
           if (this._onFootstep) {
             this._onFootstep(this._surfaceTypeAt(this.worldPos.x, this.worldPos.z), isSprinting, true);
           }
@@ -1311,14 +1332,19 @@ export class StreetWalkerController {
 
     this.worldPos.y = this._feetY + this.eyeHeight;
 
-    // 5. Natural Stride-Phase Footstep Bob & Audio Callback
+    // 5. Only count distance actually travelled on the ground. A blocked
+    // movement key, a cart pushing an idle player and jumps add no steps.
     let bob = 0;
-    const postSpeed = Math.hypot(this.velocity.x, this.velocity.z);
-    if (this._isGrounded && postSpeed > 0.45) {
-      const strideRate = isSprinting ? 11.4 : (this.isCrouching ? 5.8 : 8.2);
-      const speedNorm = Math.min(1.0, postSpeed / Math.max(1.0, baseMaxSpeed));
-      this.bobPhase += clampedDt * strideRate * (0.45 + 0.55 * speedNorm);
-      bob = Math.sin(this.bobPhase) * (this.isCrouching ? 0.014 : (isSprinting ? 0.032 : 0.022)) * speedNorm;
+    const grounded = startedGrounded && this._isGrounded;
+    const actualSpeed = Math.min(horizSpeed, Math.hypot(this.worldPos.x - startX, this.worldPos.z - startZ) / clampedDt);
+    const distance = grounded && actualSpeed > .001 ? actualSpeed * clampedDt : 0;
+    if (distance > 0) {
+      const speed = distance / clampedDt;
+      this.bobPhase += Math.PI * distance / stepLength(speed, this.isCrouching);
+      if (this.thirdPerson && !reduced) {
+        const speedNorm = Math.min(1.0, speed / baseMaxSpeed);
+        bob = Math.sin(this.bobPhase) * (this.isCrouching ? 0.014 : (isSprinting ? 0.032 : 0.022)) * speedNorm;
+      }
 
       const stepIdx = Math.floor(this.bobPhase / Math.PI);
       if (stepIdx !== this._lastStepIndex) {
@@ -1329,6 +1355,20 @@ export class StreetWalkerController {
       }
     }
 
+    // The lens eases wider with actual running speed, including the
+    // deceleration phase. Leave independently framed story shots alone.
+    const running = reduced ? 0 : THREE.MathUtils.smoothstep(actualSpeed, this.walkSpeed, this.sprintSpeed);
+    const targetFov = this.baseFov + running * (this.sprintFov - this.baseFov);
+    if (targetFov !== this._currentFov) {
+      this._currentFov += (targetFov - this._currentFov) * dampAlpha(9.5, clampedDt);
+      if (reduced || Math.abs(targetFov - this._currentFov) <= .02) this._currentFov = targetFov;
+      this.engine.camera.fov = this._currentFov;
+      this.engine.camera.updateProjectionMatrix();
+    }
+    if (!this.thirdPerson) {
+      if (reduced) this._head.reset(this);
+      else this._head.advance(this, clampedDt, distance, grounded ? this._feetY - startY : 0, impact);
+    }
     this._syncCameraToWorld(bob, clampedDt);
     this.engine.setViewMode('street');
   }

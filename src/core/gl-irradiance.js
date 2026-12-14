@@ -1,0 +1,108 @@
+// Three nested volumes. Pack the four signed polynomial coefficients along Y
+// to use just two sampler slots for all three fields, including the ground.
+import {Data3DTexture,DataArrayTexture,LinearFilter,HalfFloatType,Vector3} from 'three';
+import {decodeRegion} from './irradiance-data.js';
+
+export function packFields(regions) {
+  const mx=k=>Math.max(...regions.map(r=>r[k]));
+  const [W,H,X,Z]=['w','h','nx','nz'].map(mx), Y=regions.reduce((sum,r)=>sum+4*r.ny,0);
+  const data=new Uint16Array(4*X*Y*Z),ground=new Uint16Array(4*W*H*regions.length);
+  let start=0;
+  const meta=regions.map(({light,probes,w,h,nx,ny,nz,step,origin},layer)=>{
+    for(let z=0;z<h;z++)ground.set(light.subarray(z*w*4,(z+1)*w*4),4*W*(z+layer*H));
+    for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+      const src=16*(x+nx*(y+z*ny));
+      for(let k=0;k<4;k++){
+        const dest=4*(x+X*(start+y+k*ny+Y*z));
+        for(let j=0;j<4;j++)data[dest+j]=probes[src+4*k+j];
+      }
+    }
+    const row={size:new Vector3(nx,ny,nz),origin:new Vector3(...origin),spacing:new Vector3(...step),
+      lm:new Vector3(w,h,layer),base:start};
+    start+=ny*4;
+    return row;
+  });
+  const field=new Data3DTexture(data,X,Y,Z),surface=new DataArrayTexture(ground,W,H,regions.length);
+  for(const t of [field,surface]){
+    t.type=HalfFloatType;
+    t.magFilter=t.minFilter=LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;
+  }
+  return {field,surface,meta};
+}
+
+const lightFunctions=/* glsl */`
+uniform highp sampler3D agVolume;
+uniform highp sampler2DArray agFloor;
+struct AgGrid { vec3 size; vec3 origin; vec3 spacing; vec3 lm; float base; };
+uniform AgGrid agGrid[3];
+uniform float agDay;
+uniform vec3 agRoot;
+vec3 agLight(AgGrid g,vec3 p,vec3 n){
+  vec2 q=(p.xz-g.origin.xz)/g.spacing.xz;
+  vec2 uv=q/(g.size.xz-1.);
+  vec3 lpos=vec3(clamp(uv*g.lm.xy,vec2(.5),g.lm.xy-.5)/vec2(textureSize(agFloor,0).xy),g.lm.z);
+  vec4 l=textureLod(agFloor,lpos,0.);
+  vec3 pixel=1./vec3(textureSize(agVolume,0));
+  vec3 at=vec3(q.x,g.base,q.y)+.5;
+  // Look up local grade from the first probe, since the DEM is not flat.
+  float terrain=textureLod(agVolume,at*pixel,0.).a;
+  at.y+=clamp((p.y-terrain-g.origin.y)/g.spacing.y,0.,g.size.y-1.);
+  at*=pixel;
+  vec3 k=vec3(0.,pixel.y*g.size.y,0.);
+  vec3 c=textureLod(agVolume,at,0.).rgb;
+  vec3 rad=c+n.x*textureLod(agVolume,at+k,0.).rgb+n.y*textureLod(agVolume,at+2.*k,0.).rgb+n.z*textureLod(agVolume,at+3.*k,0.).rgb;
+  float grounding=smoothstep(.68,.97,n.y)*(1.-smoothstep(.065,.42,abs(p.y-l.a)));
+  return mix(max(vec3(.009),rad),l.rgb,grounding);
+}
+float agEdge(AgGrid g,vec2 p){
+  vec2 t=(p-g.origin.xz)/g.spacing.xz;
+  vec2 e=min(t,g.size.xz-1.-t);
+  return smoothstep(0.,2.,min(e.x,e.y));
+}
+vec3 agBounce(vec3 p,vec3 n){
+  float summit=agEdge(agGrid[1],p.xz),street=agEdge(agGrid[2],p.xz);
+  vec3 ambient=vec3(.27,.31,.38)*(.76+.24*n.y);
+  if(summit<1. && street<1.){
+    float city=agEdge(agGrid[0],p.xz);
+    if(city>0.)ambient=mix(ambient,agLight(agGrid[0],p,n),city);
+  }
+  if(summit>0.)ambient=mix(ambient,agLight(agGrid[1],p,n),summit);
+  if(street>0.)ambient=mix(ambient,agLight(agGrid[2],p,n),street);
+  return ambient;
+}`;
+const hook='#include <lights_fragment_end>';
+export function attachBouncedLight(material,uniforms) {
+  if(!material.isMeshStandardMaterial)return;
+  const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
+  material.customProgramCacheKey=()=>key+'/athens-gi-2';
+  material.onBeforeCompile=function(shader,renderer){
+    compile.call(this,shader,renderer);
+    Object.assign(shader.uniforms,uniforms);
+    // vViewPosition includes batching, instancing, local animation and rebasing.
+    shader.fragmentShader=shader.fragmentShader
+      .replace('#include <common>','#include <common>\n'+lightFunctions)
+      .replace(hook,hook+`
+      {
+        vec3 enu=cameraPosition-agRoot-vViewPosition*mat3(viewMatrix);
+        vec3 N=normalize(normal*mat3(viewMatrix));
+        vec3 gi=agBounce(enu,N);
+        reflectedLight.indirectDiffuse=reflectedLight.indirectDiffuse*.18+material.diffuseColor*gi*agDay;
+      }`);
+  };
+}
+
+export async function loadIrradiance(origin) {
+  const regions=await Promise.all(['city','summit','tripods'].map(async name=>{
+    const response=await fetch(new URL('../data/irradiance/'+name+'.bin',import.meta.url));
+    if(!response.ok)throw Error('Cannot load '+name+' irradiance. Run npm run bake:gi.');
+    const r=decodeRegion(await response.arrayBuffer());
+    if(r.samples!==768||r.bounces!==5)throw Error('Unexpected lighting quality for '+name);
+    return r;
+  }));
+  const {field,surface,meta}=packFields(regions);
+  const uniforms={agVolume:{value:field},agFloor:{value:surface},agGrid:{value:meta},
+    agDay:{value:1},agRoot:origin};
+  return {uniforms,stats:regions.map(({w,h,nx,ny,nz,samples,bounces,faces})=>({texels:w*h,probes:nx*ny*nz,samples,bounces,faces})),
+    attach:material=>attachBouncedLight(material,uniforms),
+    dispose(){field.dispose();surface.dispose()}};
+}

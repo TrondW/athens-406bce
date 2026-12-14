@@ -1,0 +1,20 @@
+[
+  {
+    "file": "hydria-250552.jpg",
+    "title": "Terracotta hydria attributed to the Orpheus Painter, ca. 430 BCE",
+    "source": "The Metropolitan Museum of Art, Rogers Fund, 1917, 17.230.15",
+    "record": "https://www.metmuseum.org/art/collection/search/250552",
+    "url": "https://collectionapi.metmuseum.org/api/collection/v1/iiif/250552/530805/main-image",
+    "rights": "Public Domain, The Met Open Access",
+    "sha256": "7ad2a4b03eaa8abd0db0fdd34652aafd57ebaa288e013437e459e2e70b9d2e95"
+  },
+  {
+    "file": "GOAT.obj.zip",
+    "title": "Statue of Resting Goat, 3rd century BCE",
+    "source": "Oliver Laric, Three D Scans, Fondazione Torlonia, 2021",
+    "record": "https://threedscans.com/fondazione-torlonia/statue-of-resting-goat/",
+    "url": "https://threedscans.com/wp-content/uploads/2022/01/GOAT.obj.zip",
+    "rights": "Three D Scans free-use archive. No separate CC0 declaration on the object page.",
+    "sha256": "7569971330981776e75f2d21306786dd925a63a73de9301e7e76efbae02f386e"
+  }
+]

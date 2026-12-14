@@ -1,3 +1,5 @@
+import { wildOats } from '../data/wild-oats.js';
+import { fantasy } from '../data/period.js';
 // Camera-Centered 0-32m GPU Micro-Scatter Bubble (3D Wind/Foot-Reactive Grass Blades,
 // Curb Pebbles, Terracotta Potsherds) + Projected Ground PBR Weathering Decals for Athens 406 BCE.
 //
@@ -6,7 +8,7 @@
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
-  vec2, vec3, float, uniform, uv, positionLocal, positionWorld, time,
+  vec2, vec3, float, uniform, uv, positionLocal, positionWorld, cameraPosition, time,
   sin, cos, smoothstep, clamp, mix, length, max, mx_noise_float,
 } from 'three/tsl';
 import { heightAt, slopeAt, isWater } from './athens_heightfield.js';
@@ -25,40 +27,27 @@ function hash2D(ix, iz, seed = 17) {
   return (h >>> 0) / 4294967296;
 }
 
-/** Build a compact 5-blade crossed 3D Mediterranean wild-grass & thyme tuft (only 15 triangles!). */
+// Blender ribbons with separate pigment and bend weights. The tips of
+// arching leaves can lie lower than the middle and still bend in the wind.
 function buildGrassTuftGeometry() {
-  const blades = [];
-  for (let b = 0; b < 5; b++) {
-    const ang = (b / 5) * Math.PI * 2 + (b % 2) * 0.35;
-    const h = 0.22 + (b % 3) * 0.08;
-    const w = 0.042;
-    const lean = 0.045 + (b % 2) * 0.03;
-    const ox = Math.cos(ang) * 0.04;
-    const oz = Math.sin(ang) * 0.04;
-    const tx = -Math.sin(ang) * w * 0.5;
-    const tz = Math.cos(ang) * w * 0.5;
-    const lx = Math.cos(ang) * lean;
-    const lz = Math.sin(ang) * lean;
-
-    // Tapered 3-vertex blade (root-L, root-R, leaning tip) with clean upward-biased normals
-    const pos = new Float32Array([
-      ox - tx, 0.0,     oz - tz,
-      ox + tx, 0.0,     oz + tz,
-      ox + lx, h,       oz + lz,
-    ]);
-    const norm = new Float32Array([
-      0, 0.85, 0.52,
-      0, 0.85, 0.52,
-      0, 0.96, 0.28,
-    ]);
-    const uvs = new Float32Array([0, 0, 1, 0, 0.5, 1]);
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
-    g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-    blades.push(g);
+  const g = new THREE.BufferGeometry();
+  for (const k of ['position','normal','uv']) {
+    g.setAttribute(k, new THREE.Float32BufferAttribute(wildOats[k], k === 'uv' ? 2 : 3));
   }
-  return mergeGeometries(blades, false);
+  g.setIndex(wildOats.index);
+  return g;
+}
+
+// Correlate growth across several metres. Stable coordinates also keep
+// the same grass and potsherd colors when the camera grid moves.
+function meadowCover(x,z) {
+  x *= .19;
+  z *= .19;
+  const i = Math.floor(x), j = Math.floor(z);
+  const ease = t => t*t*(3-2*t);
+  const u = ease(x-i), v = ease(z-j);
+  const row = k => (1-u)*hash2D(i,k,1699) + u*hash2D(i+1,k,1699);
+  return row(j)*(1-v) + row(j+1)*v;
 }
 
 /** Build a tiny low-poly limestone pebble / terracotta potsherd cluster (8 triangles!). */
@@ -104,7 +93,7 @@ export function buildAthensMicroScatterAndDecals(engine, walkableHeightAt = null
   const gust = sin(time.mul(2.1).add(wpG.x.mul(0.42)).add(wpG.z.mul(0.31)))
     .mul(0.65)
     .add(cos(time.mul(3.4).sub(wpG.z.mul(0.65))).mul(0.35));
-  const windBend = gust.mul(0.055).mul(WEATHER_UNIFORMS.windStrength).mul(tipMask).mul(tipMask);
+  const windBend = gust.mul(0.030).mul(WEATHER_UNIFORMS.windStrength).mul(tipMask).mul(tipMask);
 
   // Real-time player footstep bend: grass smoothly parts away when the walker steps within 0.95m!
   const toBlade = wpG.xz.sub(SCATTER_UNIFORMS.playerWorldPos.xz);
@@ -112,15 +101,18 @@ export function buildAthensMicroScatterAndDecals(engine, walkableHeightAt = null
   const footPush = float(1.0).sub(smoothstep(float(0.18), float(0.95), dFoot)).mul(tipMask).mul(0.16);
   const footDir = toBlade.div(max(dFoot, float(0.08)));
 
+  // The grid snaps in two-metre increments. Lower distant blades into
+  // the earth before that ring is recycled, leaving nearby roots fixed.
+  const edge = smoothstep(18.0, 23.0, length(cameraPosition.xz.sub(wpG.xz)));
   grassMat.positionNode = positionLocal.add(vec3(
     windBend.add(footDir.x.mul(footPush)),
-    footPush.mul(-0.45),
+    footPush.mul(-0.45).sub(edge.mul(.65)),
     windBend.mul(0.62).add(footDir.y.mul(footPush)),
   ));
   // Grounded root-to-tip Attic olive-gold & sage tint (dark soil AO at root so tufts sit naturally!)
-  const rootAO = mix(vec3(0.36, 0.34, 0.24), vec3(1.06, 1.02, 0.86), smoothstep(float(0.0), float(0.85), tipMask));
-  grassMat.colorNode = rootAO;
-  grassMat.emissiveNode = vec3(0.05, 0.06, 0.025).mul(tipMask).mul(SKY_UNIFORMS.dayFactor);
+  const rootAO = mix(vec3(0.51, 0.48, 0.32), vec3(1.21, 1.13, 0.95), smoothstep(float(0.0), float(0.85), tipMask));
+  grassMat.colorNode = rootAO.mul(uv().x);
+  grassMat.emissiveNode = vec3(0.094, 0.083, 0.037).mul(uv().x).mul(tipMask).mul(SKY_UNIFORMS.dayFactor);
 
   const grassIM = new THREE.InstancedMesh(grassGeo, grassMat, GRASS_COUNT);
   grassIM.name = 'athens-scatter:camera-grass-bubble';
@@ -129,7 +121,7 @@ export function buildAthensMicroScatterAndDecals(engine, walkableHeightAt = null
   grassIM.frustumCulled = false;
 
   const gCol = new THREE.Color();
-  const grassPal = [0x6e783c, 0x828644, 0x9b9252, 0x5c6d36, 0x7a7d40, 0xaa9c5c];
+  const grassPal = [0x93924a, 0xa4a158, 0xbfa561, 0x788145, 0x989650, 0xd3b67b];
   for (let i = 0; i < GRASS_COUNT; i++) {
     gCol.setHex(grassPal[i % grassPal.length]);
     grassIM.setColorAt(i, gCol);
@@ -282,7 +274,7 @@ export function buildAthensMicroScatterAndDecals(engine, walkableHeightAt = null
       if (wx > -175 && wx < 95 && wz > -95 && wz < 55 && wy > 132) return true; // Acropolis marble summit
       if (Math.hypot((wx + 348) / 72, (wz + 422) / 95) < 1.0) return true;      // Classical Agora beaten plaza
       if (Math.hypot(wx - 92, wz - 104) < 34) return true;                       // Theatre of Dionysus orchestra
-      if (Math.hypot(wx - 340, wz - 265) < 25) return true;                      // Ilissos Rotunda marble plaza
+      if (fantasy && Math.hypot(wx - 340, wz - 265) < 25) return true;                      // Ilissos Rotunda marble plaza
       if (Math.hypot(wx - 226, wz - 32) < 42 && wx > 206 && wx < 248) return true; // Paved Tripods enterable court
       return false;
     };
@@ -324,6 +316,7 @@ export function buildAthensMicroScatterAndDecals(engine, walkableHeightAt = null
           dummy.rotation.set(0, h2 * Math.PI * 2, 0);
           dummy.scale.set(sc, sc * 0.85, sc);
           dummy.updateMatrix();
+          pebbleIM.setColorAt(pi, gCol.setHex(pebblePal[Math.floor(hash2D(ix, iz, 421) * pebblePal.length)]));
           pebbleIM.setMatrixAt(pi++, dummy.matrix);
           continue;
         }
@@ -333,12 +326,28 @@ export function buildAthensMicroScatterAndDecals(engine, walkableHeightAt = null
           const insideWall = isInsideThemistocleanWall(wx, wz);
           // Slightly sparser inside dense cobbled town, lusher along verges, hills & suburbs!
           if (insideWall && h1 > (nearCurb ? 0.44 : 0.24)) continue;
-          const sc = 0.72 + hash2D(ix, iz, 521) * 0.78;
-          dummy.position.set(wx, wy - 0.015, wz);
-          dummy.rotation.set(0, h3 * Math.PI * 2, 0);
-          dummy.scale.set(sc, sc * (0.85 + h2 * 0.45), sc);
-          dummy.updateMatrix();
-          grassIM.setMatrixAt(gi++, dummy.matrix);
+          const cover = meadowCover(wx, wz);
+          if (cover < .19 + .35 * hash2D(ix, iz, 522)) continue;
+          const scale = (.38 + .98 * cover) * (.57 + .67 * hash2D(ix, iz, 521));
+          // Small offsets cluster the growth without lining up blades in
+          // rows. Check each new centre against the road, water and slope.
+          const clump = cover > .69 ? 4 : (cover > .42 ? 2 : 1);
+          for (let k=0; k<clump && gi<GRASS_COUNT; k++) {
+            const seed = 601 + 11*k;
+            const angle = hash2D(ix,iz,seed) * Math.PI * 2;
+            const radius = k ? .15 + .37 * hash2D(ix,iz,seed+1) : 0;
+            const x = wx + radius * Math.cos(angle), z = wz + radius * Math.sin(angle);
+            const y = k ? heightAt(x,z) : wy;
+            if (k && (isWater(x,z) || Math.abs(y-wy) > radius*.7 ||
+                isMarbleOrPlazas(x,z,y) || (nearCurb && queryNearestRoad(x,z)?.clearance < .25))) continue;
+            const sc = k ? scale * (.36 + .52 * hash2D(ix,iz,seed+2)) : scale;
+            dummy.position.set(x,y-.004,z);
+            dummy.rotation.set(0, hash2D(ix,iz,seed+3) * Math.PI * 2, 0);
+            dummy.scale.set(sc, sc*(.67+.43*hash2D(ix,iz,seed+4)), sc);
+            dummy.updateMatrix();
+            grassIM.setColorAt(gi, gCol.setHex(grassPal[Math.floor(hash2D(ix,iz,seed+5)*grassPal.length)]));
+            grassIM.setMatrixAt(gi++,dummy.matrix);
+          }
         }
       }
     }
@@ -348,6 +357,8 @@ export function buildAthensMicroScatterAndDecals(engine, walkableHeightAt = null
     for (let k = pi; k < PEBBLE_COUNT; k++) pebbleIM.setMatrixAt(k, hiddenMat);
     grassIM.count = gi;
     pebbleIM.count = pi;
+    grassIM.instanceColor.needsUpdate = true;
+    pebbleIM.instanceColor.needsUpdate = true;
     grassIM.instanceMatrix.needsUpdate = true;
     pebbleIM.instanceMatrix.needsUpdate = true;
   };

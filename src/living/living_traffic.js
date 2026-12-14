@@ -7,8 +7,10 @@ import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
-  vec3, float, positionLocal, time, instancedBufferAttribute, sin, cos, abs, smoothstep, mix, color,
+  vec3, positionLocal, positionGeometry, instancedBufferAttribute, attribute, sin, cos, abs, smoothstep, mix,
 } from 'three/tsl';
+import { doveGeometry, flightFeathers, glide } from './flock.js';
+import { CART_ROUTES, HALF_TRACK } from '../city/cart-routes.js';
 import { ANCIENT_ROADS } from '../city/athens_master_plan.js';
 import { heightAt } from '../world/athens_heightfield.js';
 import { marbleMaterial } from '../materials/marble.js';
@@ -166,38 +168,7 @@ function buildDraftOxGeometry() {
   return mergeGeometries(parts, false);
 }
 
-/** Build compact pigeon body + separate flapping wing pair for GPU-instanced startling doves! */
-function buildPigeonGeometries() {
-  const bParts = [];
-  const torso = new THREE.SphereGeometry(0.075, 8, 6);
-  torso.scale(0.85, 0.82, 1.55);
-  torso.translate(0, 0.09, 0);
-  bParts.push(normGeo(torso));
-  const head = new THREE.SphereGeometry(0.042, 7, 6);
-  head.translate(0, 0.165, 0.095);
-  bParts.push(normGeo(head));
-  const beak = new THREE.ConeGeometry(0.012, 0.036, 5);
-  beak.rotateX(Math.PI * 0.5);
-  beak.translate(0, 0.160, 0.145);
-  bParts.push(normGeo(beak));
-  const tail = new THREE.BoxGeometry(0.065, 0.014, 0.11);
-  tail.rotateX(-0.22);
-  tail.translate(0, 0.085, -0.13);
-  bParts.push(normGeo(tail));
-  const bodyGeo = mergeGeometries(bParts, false);
-
-  // Wing pair geometry centered around shoulder hinge at y = 0.11m (flapped in TSL vertex shader!)
-  const wParts = [];
-  for (const sx of [-1, 1]) {
-    const wing = new THREE.BoxGeometry(0.20, 0.012, 0.10);
-    wing.translate(sx * 0.11, 0.11, -0.01);
-    wParts.push(normGeo(wing));
-  }
-  const wingGeo = mergeGeometries(wParts, false);
-  return { bodyGeo, wingGeo };
-}
-
-export function buildAthensLivingTraffic(engine, walkableHeightAt = null) {
+export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
   const group = new THREE.Group();
   group.name = 'athens-living-traffic-and-fauna';
   const groundY = (x, z) => (walkableHeightAt ? walkableHeightAt(x, z) : heightAt(x, z));
@@ -263,15 +234,6 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt = null) {
     () => {}
   );
 
-  const CART_ROUTES = [
-    { roadId: 'panathenaic_way',          u0: 0.18, dir:  1, speed: 1.55, lane:  2.2 },
-    { roadId: 'sacred_way',               u0: 0.35, dir: -1, speed: 1.40, lane:  1.4 },
-    { roadId: 'olympieion_road',          u0: 0.42, dir:  1, speed: 1.48, lane:  1.6 },
-    { roadId: 'peripatos',                u0: 0.62, dir:  1, speed: 1.25, lane:  0.8 },
-    { roadId: 'street_of_marble_workers', u0: 0.25, dir:  1, speed: 1.32, lane:  1.1 },
-    { roadId: 'acharnian_road',           u0: 0.48, dir: -1, speed: 1.50, lane:  1.5 },
-  ];
-
   const activeCarts = [];
   for (let i = 0; i < CART_ROUTES.length; i++) {
     const cfg = CART_ROUTES[i];
@@ -299,12 +261,12 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt = null) {
     cartRoot.add(oxMesh);
 
     const wheelL = new THREE.Mesh(wheelGeo, timberMat);
-    wheelL.position.set(-0.88, 0.56, 0.05);
+    wheelL.position.set(-HALF_TRACK, 0.56, 0.05);
     wheelL.castShadow = false;
     cartRoot.add(wheelL);
 
     const wheelR = new THREE.Mesh(wheelGeo, timberMat);
-    wheelR.position.set(0.88, 0.56, 0.05);
+    wheelR.position.set(HALF_TRACK, 0.56, 0.05);
     wheelR.castShadow = false;
     cartRoot.add(wheelR);
 
@@ -362,48 +324,50 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt = null) {
     }
   }
 
-  const { bodyGeo: pBodyGeo, wingGeo: pWingGeo } = buildPigeonGeometries();
+  const pBodyGeo = doveGeometry(doveBuffer), pWingGeo = flightFeathers();
   const pCount = pigeons.length;
-  const flapArr = new Float32Array(pCount * 2); // [flapAmp, phase]
-  for (let i = 0; i < pCount; i++) {
-    flapArr[i * 2] = 0.0;
-    flapArr[i * 2 + 1] = pigeons[i].phase;
-  }
-  const flapAttr = new THREE.InstancedBufferAttribute(flapArr, 2);
-
-  const pBodyMat = new THREE.MeshStandardNodeMaterial({ color: 0x747c86, roughness: 0.82, metalness: 0.0 });
+  // Feed, unfold, cos(yaw), sin(yaw). Displacements use the bird's own
+  // coordinates. Scaling positionLocal itself scales the whole translation.
+  const pose = new THREE.InstancedBufferAttribute(new Float32Array(pCount*4),4);
+  const beat = new THREE.InstancedBufferAttribute(new Float32Array(pCount),1);
+  const state = instancedBufferAttribute(pose);
+  const displace = v => positionLocal.add(vec3(
+    v.x.mul(state.z).add(v.z.mul(state.w)),v.y,v.z.mul(state.z).sub(v.x.mul(state.w))));
+  const pBodyMat = new THREE.MeshStandardNodeMaterial({vertexColors:true,roughness:.8});
   pBodyMat.name = 'athens-fauna:pigeon-body';
-  const pWingMat = new THREE.MeshStandardNodeMaterial({ color: 0x5c646e, roughness: 0.84, metalness: 0.0, side: THREE.DoubleSide });
+  pBodyMat.positionNode = displace(attribute('feed','vec3').mul(state.x)
+    .add(attribute('flight','vec3').mul(state.y)));
+  const pWingMat = new THREE.MeshStandardNodeMaterial({
+    vertexColors:true,roughness:.84,side:THREE.DoubleSide
+  });
   pWingMat.name = 'athens-fauna:pigeon-wings-tsl';
-  const flapNode = instancedBufferAttribute(flapAttr);
-  const wingSpanX = abs(positionLocal.x);
-  const flapWave = sin(time.mul(18.5).add(flapNode.y)).mul(flapNode.x);
-  // Wings stay folded neatly against body when pecking (`flapAmp=0`) and sweep dramatically upward/downward when flying!
-  const foldedY = mix(float(-0.025), flapWave.mul(0.85), smoothstep(float(0.05), float(0.25), flapNode.x));
-  pWingMat.positionNode = vec3(
-    positionLocal.x.mul(mix(float(0.45), float(1.18), smoothstep(float(0.05), float(0.25), flapNode.x))),
-    positionLocal.y.add(wingSpanX.mul(foldedY)),
-    positionLocal.z,
-  );
+  const p = positionGeometry;
+  const radius = abs(p.x);
+  const phase = instancedBufferAttribute(beat);
+  const a = sin(phase.sub(smoothstep(.08,.31,radius).mul(.91))).mul(.96).add(.21);
+  const spread = state.y;
+  const extended = vec3(p.x.mul(cos(a)),p.y.add(radius.mul(sin(a))),p.z);
+  const furled = vec3(0,.108,0);
+  pWingMat.positionNode = displace(mix(furled,extended,spread).sub(p));
 
   const pBodyIM = new THREE.InstancedMesh(pBodyGeo, pBodyMat, pCount);
   pBodyIM.name = 'athens-fauna:reactive-pigeons-body';
   pBodyIM.userData.streetDetailMaxDist = 110;
-  pBodyIM.castShadow = false;
+  pBodyIM.castShadow = true;
   pBodyIM.receiveShadow = true;
   pBodyIM.frustumCulled = false;
 
   const pWingIM = new THREE.InstancedMesh(pWingGeo, pWingMat, pCount);
   pWingIM.name = 'athens-fauna:reactive-pigeons-wings';
   pWingIM.userData.streetDetailMaxDist = 110;
-  pWingIM.castShadow = false;
+  pWingIM.castShadow = true;
   pWingIM.receiveShadow = true;
   pWingIM.frustumCulled = false;
   // Share instanceMatrix by reference so bodies & wings move in 100% lockstep!
   pWingIM.instanceMatrix = pBodyIM.instanceMatrix;
 
   const pCol = new THREE.Color();
-  const pPalette = [0x767e88, 0x626b75, 0x8c877c, 0x58626e, 0x9c9890];
+  const pPalette = [0xf3f6fa, 0xc7cdd9, 0xf1dccb, 0xb8bfca, 0xfff9eb];
   for (let i = 0; i < pCount; i++) {
     pCol.setHex(pPalette[i % pPalette.length]);
     pBodyIM.setColorAt(i, pCol);
@@ -470,60 +434,47 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt = null) {
     }
 
     // 2. Update 48 reactive pecking / startling-to-flight Mediterranean pigeons
-    let flapDirty = false;
-    for (let i = 0; i < pCount; i++) {
-      const pg = pigeons[i];
-      const dxP = pg.x - px;
-      const dzP = pg.z - pz;
-      const dP = Math.hypot(dxP, dzP);
-
-      if (pg.state === 'peck') {
-        if (isWalkActive && dP < 4.8) {
-          // Startle! Burst upward & scatter 8–15m away from the walking player
-          pg.state = 'fly';
-          pg.flightT = 0;
-          const escAng = Math.atan2(dzP, dxP) + (Math.sin(pg.phase * 7.3) * 0.65);
-          const escDist = 9.0 + (pg.phase % 1.0) * 6.0;
-          pg.targetX = pg.homeX + Math.cos(escAng) * Math.min(18, escDist);
-          pg.targetZ = pg.homeZ + Math.sin(escAng) * Math.min(18, escDist);
-          pg.yaw = Math.atan2(pg.targetX - pg.x, pg.targetZ - pg.z);
-          flapArr[i * 2] = 1.0;
-          flapDirty = true;
-        } else {
-          // Gentle pecking nod & occasional hop
-          const peckPitch = Math.max(0, Math.sin(t * 4.2 + pg.phase * 5.0)) * 0.34;
-          dummy.position.set(pg.x, pg.baseY, pg.z);
-          dummy.rotation.set(peckPitch, pg.yaw + Math.sin(t * 0.6 + pg.phase) * 0.25, 0);
-          dummy.scale.setScalar(1.0);
-          dummy.updateMatrix();
-          pBodyIM.setMatrixAt(i, dummy.matrix);
-        }
-      } else {
-        // Flapping parabolic scatter flight (duration ~2.6s), then smooth landing
-        pg.flightT += stepDt;
-        const frac = Math.min(1.0, pg.flightT / 2.6);
-        const arcH = Math.sin(frac * Math.PI) * (4.2 + (pg.phase % 2.4));
-        pg.x += (pg.targetX - pg.x) * Math.min(1, stepDt * 1.9);
-        pg.z += (pg.targetZ - pg.z) * Math.min(1, stepDt * 1.9);
-        const landY = groundY(pg.x, pg.z);
-        pg.y = landY + arcH;
-        const bank = Math.sin(frac * Math.PI * 2.0 + pg.phase) * 0.28;
-        dummy.position.set(pg.x, pg.y, pg.z);
-        dummy.rotation.set(-0.22 * (1.0 - frac), pg.yaw, bank);
-        dummy.scale.setScalar(1.0);
-        dummy.updateMatrix();
-        pBodyIM.setMatrixAt(i, dummy.matrix);
-
-        if (frac >= 1.0) {
-          pg.state = 'peck';
-          pg.baseY = landY;
-          flapArr[i * 2] = 0.0;
-          flapDirty = true;
-        }
+    for(let i=0;i<pCount;i++){
+      const pg=pigeons[i];
+      const dx=pg.x-px, dz=pg.z-pz;
+      if(pg.state==='peck' && isWalkActive && hasPlayer && dx*dx+dz*dz<4.8**2){
+        pg.state='fly';
+        pg.flightT=0;
+        pg.fromX=pg.x; pg.fromZ=pg.z;
+        const angle=Math.atan2(dz,dx)+Math.sin(pg.phase*7.3)*.65;
+        const distance=9+(pg.phase%1)*6;
+        pg.targetX=pg.homeX+Math.cos(angle)*distance;
+        pg.targetZ=pg.homeZ+Math.sin(angle)*distance;
+        pg.yaw=Math.atan2(pg.targetX-pg.fromX,pg.targetZ-pg.fromZ);
+        pg.landY=groundY(pg.targetX,pg.targetZ);
       }
+      let feed=0,spread=0,yaw=pg.yaw;
+      if(pg.state==='fly'){
+        pg.flightT+=stepDt;
+        const f=Math.min(1,pg.flightT/2.6);
+        const travel=glide(f);
+        pg.x=THREE.MathUtils.lerp(pg.fromX,pg.targetX,travel);
+        pg.z=THREE.MathUtils.lerp(pg.fromZ,pg.targetZ,travel);
+        pg.y=THREE.MathUtils.lerp(pg.baseY,pg.landY,travel)+Math.sin(f*Math.PI)*(3.1+pg.phase%1.85);
+        spread=THREE.MathUtils.smoothstep(f,0,.064)*(1-THREE.MathUtils.smoothstep(f,.928,1));
+        if(f===1){pg.baseY=pg.landY;pg.state='peck';}
+      }else{
+        const feeding=Math.sin(t*1.57+pg.phase)>-.32;
+        feed=feeding?THREE.MathUtils.smoothstep(Math.sin(t*5.4+pg.phase*5),-.53,.88):0;
+        yaw+=.24*Math.sin(t*.83+pg.phase)*(1-feed);
+        pg.y=pg.baseY;
+      }
+      pose.setXYZW(i,feed,spread,Math.cos(yaw),Math.sin(yaw));
+      beat.setX(i,pg.flightT*36+pg.phase);
+      dummy.position.set(pg.x,pg.y,pg.z);
+      dummy.rotation.set(0,yaw,0);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      pBodyIM.setMatrixAt(i,dummy.matrix);
     }
-    pBodyIM.instanceMatrix.needsUpdate = true;
-    if (flapDirty) flapAttr.needsUpdate = true;
+    pBodyIM.instanceMatrix.needsUpdate=true;
+    pose.needsUpdate=true;
+    beat.needsUpdate=true;
   };
 
   // Reusable dynamic OBB array for live rolling ox-cart collision (zero per-frame allocations!)

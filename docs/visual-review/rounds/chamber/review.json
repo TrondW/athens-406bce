@@ -1,0 +1,73 @@
+{
+  "id": "chamber",
+  "title": "A speaking part",
+  "summary": "Damon pauses at the end of each thought. Watch his brows lift before a nod, then follow the smaller motion of his lips as he asks about Myrto.",
+  "format": "wide",
+  "movie": "conversation",
+  "frames": {
+    "conversation": [
+      "Talking to Damon",
+      32.4
+    ],
+    "portrait": [
+      "Damon",
+      36.4
+    ],
+    "myrto": [
+      "Myrto",
+      48
+    ],
+    "street": [
+      "Street of the Tripods",
+      33.3
+    ],
+    "opening": [
+      "Arrival",
+      40
+    ]
+  },
+  "scores": [
+    [
+      2.5,
+      "A better shoulder slope. The dark gap below the forelock and the glassy eyes are distracting."
+    ],
+    [
+      2.5,
+      "Phrasing follows the written line. The jaw moves but the lips lack a convincing interior."
+    ],
+    [
+      3,
+      "The woven trim and blue garment have more depth than the smooth skin."
+    ],
+    [
+      2.5,
+      "A pedestrian crosses the arrival view. Most of the people have little to do."
+    ],
+    [
+      2,
+      "The conversation works and remains silent. The movement is estimated from written dialogue."
+    ],
+    [
+      2,
+      "The character and lines are fictional. They explore the song dedication without asserting a documented event."
+    ],
+    [
+      2,
+      "32.4 fps sampled in conversation while recording. The movie itself has 157 frames over 8.93 seconds."
+    ]
+  ],
+  "highlights": [
+    "Four Blender actions drive jaw opening, lip rounding, brow emphasis and nodding. Timing adjusts to words and punctuation for all eleven named residents.",
+    "The game now breaks eye contact with a quick glance and holds between movements. The shoulders settle lower across clothing and skin."
+  ],
+  "issues": [
+    "The clip shows a hole in the silhouette above the fringe. Damon still looks through the player at times.",
+    "Recording reduced performance, especially in the first full-resolution test. This clip averages about 17.6 recorded frames per second."
+  ],
+  "next": "Test the reflection and colour in the eyes and the lip seam under changing light. Recheck whether the eyes meet the player’s gaze.",
+  "method": "Chrome, WebGPU, 1440 × 810, interface hidden. The silent movie is a direct canvas capture with the original timing. Frame labels sample the final 20 animation intervals before each still. The movie includes the camera move into dialogue.",
+  "odyssey": "Below target. The eyes and mouth still read as animated surfaces at speaking distance.",
+  "gta": "Parity unsupported. This conversation tests a single performer and a limited range of movement.",
+  "number": 5,
+  "published": "2026-12-12T19:50:58.634Z"
+}

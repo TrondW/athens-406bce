@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Athens · Architectural record, 406 BCE</title>
+<style>
+:root{--ink:#292c25;--muted:#65645a;--paper:#f6f3eb;--rule:#cec8b9;--oxide:#943b22;--pine:#285344}
+*{box-sizing:border-box}
+body{margin:auto;background:var(--paper);color:var(--ink);max-width:1740px;padding:0 4.4vw 3rem;font:16px/1.45 'Helvetica Neue',Arial,sans-serif}
+header,nav,.bar,figcaption,footer,.pages,#tabs{display:flex;gap:1.4rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{padding:1.4rem 0 1rem;border-bottom:1px solid var(--ink)}
+header strong,h1,h2{font:normal 2rem/1.05 'Iowan Old Style',Georgia,serif;letter-spacing:-.038em;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.75rem,4.8vw,5.4rem)}
+h2{font-size:clamp(2rem,3.35vw,4.1rem)}
+button,a{color:inherit;text-underline-offset:4px;font:inherit;cursor:pointer}
+button{background:none;border:0;padding:0}
+button:focus-visible,a:focus-visible{outline:2px solid var(--oxide);outline-offset:4px}
+a:hover,button:hover{color:var(--oxide)}
+.bar{padding:2rem 0 1.5rem;align-items:end}
+p{margin:0}
+small,#count,header span,footer,#site,figcaption,.pages{color:var(--muted);font-size:.82rem}
+header span,small,#site{letter-spacing:.13em;text-transform:uppercase;font-weight:500;font-size:.73rem}
+nav{border-bottom:1px solid var(--rule);margin-bottom:1.6rem}
+#tabs{justify-content:start;gap:clamp(1rem,2.5vw,3rem)}
+nav button{font-size:.94rem;color:var(--muted);padding:.64rem 0;border-bottom:2px solid transparent}
+#tabs button[aria-pressed=true]{border-color:var(--oxide);color:var(--oxide)}
+.pages{gap:1rem;font-variant-numeric:tabular-nums}
+.pages button{font-size:1.45rem;padding:.15rem .3rem;color:var(--ink)}
+section{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr);gap:3.1vw;align-items:start}
+figure{margin:0}figure img{width:100%;display:block;max-height:64vh;object-fit:contain;background:#211e1b}
+figcaption{padding:.78rem 0;font-size:.8rem;gap:.75rem}
+#swap{color:var(--oxide);text-decoration:underline;text-underline-offset:4px}
+article{display:grid;gap:1rem}
+article p{max-width:52ch;font-size:clamp(.95rem,1.14vw,1.2rem)}
+#site{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+#status{color:var(--pine);font-weight:600}
+#status.open{color:var(--oxide)}
+article small{display:block;margin:0 0 .48rem;color:var(--muted)}
+#sources{font-size:.86rem;display:flex;flex-wrap:wrap;gap:.6rem 1rem;border-top:1px solid var(--rule);padding-top:.88rem}
+#strip{display:flex;gap:16px;overflow:auto;padding:10px 3px 1.4rem;margin-top:1.7rem;scrollbar-color:var(--rule) transparent}
+#strip button{flex:none;width:clamp(130px,13vw,216px);align-self:start;text-align:left;position:relative}
+#strip img{display:block;width:100%;aspect-ratio:1.76;object-fit:cover;opacity:.78;margin-bottom:.6rem}
+#strip [aria-current=true] img{outline:2px solid var(--oxide);outline-offset:3px;opacity:1}
+#strip button span{font-size:.85rem}
+footer{border-top:1px solid var(--rule);padding-top:1rem}
+@media(max-width:850px){section{grid-template-columns:1fr;gap:.5rem}header span{display:none}.bar{padding:1.5rem 0 .8rem;gap:.65rem}nav{gap:.5rem;margin-bottom:1rem}#tabs{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:.4rem}nav button{font-size:.84rem}.pages{width:100%;justify-content:center}article{gap:.85rem}figure img{max-height:none}#strip{margin-top:1rem}}
+</style>
+<header><strong>Athens</strong><span>Summer 406 BCE</span><a id="survey">City survey ↗</a></header>
+<div class="bar"><h1>Architectural record</h1><p id="count"></p></div>
+<nav aria-label="Findings">
+<div id="tabs"><button data-mode="all">All findings</button><button data-mode="corrected">Corrected</button><button data-mode="interpretation">Interpretations</button><button data-mode="open">Open questions</button></div>
+<div class="pages"><button id="prev" aria-label="Previous finding">←</button><span id="index"></span><button id="next" aria-label="Next finding">→</button></div>
+</nav>
+<main>
+<section>
+<figure><a id="full"><img id="image" alt=""></a>
+<figcaption><span id="type"></span><button id="swap" hidden></button><a id="camera">View in context ↗</a></figcaption></figure>
+<article aria-live="polite">
+<div id="site"><span id="location"></span><span id="status"></span></div>
+<h2 id="subject"></h2>
+<div><small>Evidence</small><p id="evidence"></p></div>
+<div><small id="modelLabel">In the city</small><p id="model"></p></div>
+<div id="sources"></div>
+</article>
+</section>
+<div id="strip" role="group" aria-label="Select finding"></div>
+</main>
+<footer><span>Findings apply to the specific features shown. Other parts of each building may still need review.</span><span>← &nbsp; → &nbsp; Browse the record</span></footer>
+<script>
+const {plates,survey,total,reviewed}=/*AUDIT*/null;
+const el=id=>document.getElementById(id);
+const names={corrected:'Corrected',interpretation:'Interpretation',open:'Open question',verified:'Verified'};
+const hosts={'www.ysma.gr':'Acropolis Restoration Service','perseus-aa.github.io':'Perseus','www.ascsa.edu.gr':'ASCSA','www.metmuseum.org':'The Met','www.athens-agora.gr':'Foundation of the Hellenic World','wilcoxcollection.ku.edu':'Wilcox Classical Museum','pergamos.lib.uoa.gr':'University of Athens'};
+let list=plates,idx=0;
+function address(p){
+  const peers=plates.filter(a=>a.scene===p.scene&&a.view===p.view);
+  const n=peers.indexOf(p);
+  return '#'+p.scene+'/'+p.view+(n>0?'/'+(n+1):'');
+}
+el('survey').href=survey;
+el('count').textContent=plates.length+' findings across '+reviewed+' of '+total+' locations';
+function picture(alt){
+  const item=list[idx], file=alt?item.alternate:item.image;
+  el('image').src=file;
+  el('image').alt=item.subject+' · '+(alt?(item.study?'West chamber':'Earlier model'):item.location);
+  el('full').href=file;
+  el('type').textContent=item.study?'Blender study · '+(alt?'West chamber':item.view==='bearing'?'East chamber':'Parthenon'):
+    (alt?'Earlier model · ':'In the city · ')+item.view;
+  el('swap').hidden=!item.alternate;
+  el('swap').textContent=item.study?(alt?'Show Doric shafts':'Show Ionic bases'):
+    (alt?'Show revision':'Show earlier model');
+  el('swap').onclick=()=>picture(!alt);
+}
+function show(n){
+  idx=(n+list.length)%list.length;
+  const item=list[idx];
+  picture(false);
+  el('camera').href=item.href;
+  for(const key of ['subject','location','evidence','model'])el(key).textContent=item[key];
+  el('status').textContent=names[item.status];
+  el('status').className=item.status;
+  el('modelLabel').textContent=item.status==='open'?'Still to resolve':'In the city';
+  el('index').textContent=(idx+1)+' / '+list.length;
+  el('sources').replaceChildren(...item.sources.filter(url=>url.startsWith('https://')).map((url,i)=>{
+    const a=document.createElement('a'),host=new URL(url).hostname;
+    a.href=url;a.rel='noopener';a.target='_blank';a.textContent=(i+1)+' · '+(hosts[host]||host)+' ↗';return a;
+  }));
+  const strip=el('strip');
+  [...strip.children].forEach((b,i)=>b.setAttribute('aria-current',String(i===idx)));
+  const box=strip.children[idx].getBoundingClientRect(),frame=strip.getBoundingClientRect();
+  if(box.left<frame.left||box.right>frame.right)strip.scrollLeft+=box.left-frame.left-12;
+  history.replaceState(null,'',address(item));
+}
+function select(mode,start=0){
+  list=plates.filter(p=>mode==='all'||p.status===mode);
+  for(const b of el('tabs').children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+  el('strip').replaceChildren(...list.map((item,i)=>{
+    const b=document.createElement('button'),img=new Image(),text=document.createElement('span');
+    img.loading='lazy';img.src=item.image;img.alt='';text.textContent=item.subject;
+    b.append(img,text);b.onclick=()=>show(i);return b;
+  }));
+  show(start);
+}
+for(const b of el('tabs').children){
+  const mode=b.dataset.mode;
+  b.hidden=mode!=='all'&&!plates.some(p=>p.status===mode);
+  b.onclick=()=>select(mode);
+}
+el('prev').onclick=()=>show(idx-1);el('next').onclick=()=>show(idx+1);
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(idx+(e.key==='ArrowLeft'?-1:1))}
+});
+select('all',Math.max(0,plates.findIndex(p=>location.hash===address(p))));
+</script>
+</html>

@@ -13,7 +13,7 @@ import { marbleMaterial } from '../materials/marble.js';
 import { bronzeMaterial } from '../materials/metal.js';
 import { getPbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, perturbWorldNormal, voronoiPatchNoise } from '../materials/pbr_textures.js';
 import { heightAt } from '../world/athens_heightfield.js';
-import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, ANCIENT_ROADS } from './athens_master_plan.js';
+import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, ANCIENT_ROADS, gatePlan } from './athens_master_plan.js';
 import { mulberry32 } from '../core/rng.js';
 
 function nonIdx(g) {
@@ -642,8 +642,8 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     const gate0 = gateIndices.get(i);
     const gate1 = gateIndices.get((i + 1) % pts.length);
     // Embed wall ends slightly inside flanking gatehouse towers (or miter-overlap at corners) so ZERO gaps appear!
-    const startSkip = gate0 ? gate0.width * 0.5 + (gate0.major ? 2.6 : 1.8) : -halfT * 0.58;
-    const endSkip = gate1 ? gate1.width * 0.5 + (gate1.major ? 2.6 : 1.8) : -halfT * 0.58;
+    const startSkip = gate0 ? gatePlan(gate0).cut : -halfT * 0.58;
+    const endSkip = gate1 ? gatePlan(gate1).cut : -halfT * 0.58;
     const usable = totalLen - Math.max(0, startSkip) - Math.max(0, endSkip);
 
     if (gate0) {
@@ -997,14 +997,13 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
 
     const gw = gs.gate.width;
     const isMajor = !!gs.gate.major;
-    const tw = isMajor ? 8.2 : 6.2;
-    const td = isMajor ? 9.6 : 7.5;
+    const {tw,td,offset}=gatePlan(gs.gate);
     const th = isMajor ? 15.0 : 12.2;
     let worstCornerGap = 0;
 
     // Flanking twin stone gate towers with per-corner terrain-seated 2-tier stepped stone plinths, ashlar courses & quoins
     for (const side of [-1, 1]) {
-      const tx = side * (gw * 0.5 + tw * 0.45);
+      const tx = side * offset;
       // Sample ALL 4 outer plinth corners + tower center to guarantee ZERO floating corners & ZERO buried plinths on sloped hills!
       const pHalfW = tw * 0.5 + 0.82;
       const pHalfD = td * 0.5 + 0.82;
@@ -1290,7 +1289,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       }
 
       // Wood-and-rope supply hoist derrick projecting from the inner (+Z) Dipylon / Sacred Gate tower!
-      const hx = gw * 0.5 + tw * 0.45;
+      const hx = offset;
       const hz = td * 0.5;
       const hoistParts = [
         boxG(0.24, 0.24, 3.1, hx, th - 1.8, hz + 1.45), // projecting timber hoist boom

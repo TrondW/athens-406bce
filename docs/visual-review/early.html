@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Athens · Street-level review</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; color:#ede6d7; background:#111712; font:16px/1.5 system-ui,sans-serif }
+  main { width:min(94%,1440px); margin:3vh auto }
+  header,nav {display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:12px}
+  h1 {font:400 clamp(25px,3vw,42px)/1.15 Georgia,serif; margin:6px 0}
+  p {max-width:64ch; font-size:14px; color:#c6c8bd}
+  small {color:#deb776; font-size:11px; letter-spacing:.2em; text-transform:uppercase}
+  a {color:inherit;text-decoration:none}
+  img {display:block; max-width:100%; margin:10px auto}
+  nav {justify-content:flex-start; margin:1em 0;gap:0}
+  nav a {border-bottom:2px solid #536058; padding:9px 13px;font-size:14px}
+  nav a[aria-current],nav a:hover {color:#f5ce91; border-color:#f5ce91}
+  figure {margin:0}
+  figcaption {display:flex;justify-content:space-between;gap:1em;color:#cdcec6;font-size:14px}
+  figcaption a {color:#f5ce91;text-decoration:underline;text-underline-offset:4px}
+</style>
+<main>
+<header><div><small>Athens &nbsp; / &nbsp; Summer 406 BCE</small><h1>Street-level review</h1></div>
+<p>Six game frames captured in Chrome with the interface hidden. Use the arrow keys to step through the views. Select an image for the original PNG.</p></header>
+<nav aria-label="Camera views"><a href="#street">Street of the Tripods</a><a href="#damon">Damon</a><a href="#myrto">Myrto</a><a href="#theatre">Theatre of Dionysus</a><a href="#gateway">The gate of the Pandroseion</a><a href="#olive">The sacred olive</a><a href="#previous-street">Earlier capture</a></nav>
+<figure id="street">
+  <a href="street.png"><img src="street.png" alt="Street of the Tripods"></a>
+  <figcaption><span>Street of the Tripods</span><a href="street.png" download>Save PNG</a></figcaption>
+</figure>
+<figure id="damon">
+  <a href="damon.png"><img src="damon.png" alt="Damon, the copyist"></a>
+  <figcaption><span>Damon, the copyist</span><a href="damon.png" download>Save PNG</a></figcaption>
+</figure>
+<figure id="myrto">
+  <a href="myrto.png"><img src="myrto.png" alt="Myrto, the water seller"></a>
+  <figcaption><span>Myrto, the water seller</span><a href="myrto.png" download>Save PNG</a></figcaption>
+</figure>
+<figure id="theatre">
+  <a href="theatre.png"><img src="theatre.png" alt="Theatre of Dionysus"></a>
+  <figcaption><span>Theatre of Dionysus</span><a href="theatre.png" download>Save PNG</a></figcaption>
+</figure>
+<figure id="gateway">
+  <a href="gateway.png"><img src="gateway.png" alt="The gate of the Pandroseion"></a>
+  <figcaption><span>The gate of the Pandroseion</span><a href="gateway.png" download>Save PNG</a></figcaption>
+</figure>
+<figure id="olive">
+  <a href="olive.png"><img src="olive.png" alt="The sacred olive"></a>
+  <figcaption><span>The sacred olive</span><a href="olive.png" download>Save PNG</a></figcaption>
+</figure>
+<figure id="previous-street">
+  <a href="previous-street.png"><img src="previous-street.png" alt="Previous build · Street of the Tripods"></a>
+  <figcaption><span>Previous build · Street of the Tripods · Archived capture with the HUD visible. Framing and light differ.</span><a href="previous-street.png" download>Save PNG</a></figcaption>
+</figure>
+</main>
+<script>
+const frames = Array.from(document.querySelectorAll('figure'));
+const links = document.querySelectorAll('nav a');
+function select() {
+  const selected = frames.find(item => '#' + item.id === location.hash) || frames[0];
+  frames.forEach((item,i) => {
+    item.hidden = item !== selected;
+    links[i].toggleAttribute('aria-current', item === selected);
+  });
+  return frames.indexOf(selected);
+}
+function move(i) {
+  history.pushState(null, '', '#' + frames[(i + frames.length) % frames.length].id);
+  select();
+}
+links.forEach((a,i) => a.onclick = e => { e.preventDefault(); move(i); });
+window.onpopstate = select;
+window.onkeydown = e => {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowRight') move(select()+1);
+  if (e.key === 'ArrowLeft') move(select()-1);
+};
+select();
+</script>
+</html>

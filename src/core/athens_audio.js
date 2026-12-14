@@ -97,7 +97,8 @@ function createWhiteNoiseBuffer(ctx, durationSec = 2.0) {
 }
 
 export class AthensAudioEngine {
-  constructor() {
+  constructor({people=true}={}) {
+    this.people=people;
     this.ctx = null;
     this.supported = typeof window !== 'undefined'
       && Boolean(window.AudioContext || window.webkitAudioContext);
@@ -159,16 +160,18 @@ export class AthensAudioEngine {
     return passthrough;
   }
 
-  _initGraph() {
+  // A review can render the same graph into an isolated stereo stream.
+  // Only the normal gameplay path connects to the speakers.
+  _initGraph(output=null) {
     if (this.initialized || !this.supported) return;
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      this.ctx = new AudioCtx();
+      this.ctx = output?.context ?? new AudioCtx();
       const ctx = this.ctx;
 
       this._masterGain = ctx.createGain();
       this._masterGain.gain.value = this.muted ? 0.0 : this.masterVolume;
-      this._masterGain.connect(ctx.destination);
+      this._masterGain.connect(output ?? ctx.destination);
 
       this._pinkBuf = createPinkNoiseBuffer(ctx, 4.0);
       this._whiteBuf = createWhiteNoiseBuffer(ctx, 2.0);
@@ -411,7 +414,7 @@ export class AthensAudioEngine {
     // 3. Spatialized Agora marketplace murmur near [-340, -440]
     const dAgora = Math.hypot(wx - AGORA_CENTER_X, wz - AGORA_CENTER_Z);
     const agoraT = Math.max(0, 1.0 - dAgora / 175.0);
-    const agoraTarget = (insideInterior ? 0.25 : 1.0) * agoraT * agoraT * 0.14 * groundProximity;
+    const agoraTarget = !this.people ? 0 : (insideInterior ? 0.25 : 1.0) * agoraT * agoraT * 0.14 * groundProximity;
     this._agoraGain.gain.setTargetAtTime(agoraTarget, now, 0.25);
     if (agoraTarget > 0.001) {
       const pan = computeStereoPan(wx, wz, lookDir, AGORA_CENTER_X, AGORA_CENTER_Z);
@@ -447,6 +450,26 @@ export class AthensAudioEngine {
    * Synthesize surface-aware footstep (`'stone'` | `'dirt'` | `'interior'`).
    * Crisp limestone cobble tap vs soft dirt crunch vs warm interior timber/mosaic step!
    */
+  // Five plucked strings. The upper partials die out before the fundamental.
+  pluck(string) {
+    const ctx = this.ctx;
+    if (!ctx || !this._masterGain || this.isMuted) return;
+    const f = [0, 220, 247.5, 264, 330, 366.67][string];
+    if (!f) return;
+    const now = ctx.currentTime;
+    for (const [partial, amplitude, decay] of [[1, .24, 1.6], [2.002, .1, .82], [3.01, .072, .48], [5.04, .044, .19], [7.09, .025, .09]]) {
+      const osc = ctx.createOscillator(), envelope = ctx.createGain();
+      osc.frequency.setValueAtTime(f * partial * 1.006, now);
+      osc.frequency.exponentialRampToValueAtTime(f * partial, now + .046);
+      envelope.gain.setValueAtTime(0, now);
+      envelope.gain.linearRampToValueAtTime(amplitude, now + .005);
+      envelope.gain.exponentialRampToValueAtTime(.0001, now + decay);
+      osc.connect(envelope).connect(this._masterGain);
+      osc.start(now);
+      osc.stop(now + decay + .02);
+    }
+  }
+
   playFootstep(surfaceType = 'stone', isSprinting = false, isLanding = false) {
     if (!this.initialized || !this.ctx || this.ctx.state !== 'running' || this.muted) return;
     const ctx = this.ctx;

@@ -1,0 +1,73 @@
+{
+  "id": "glances",
+  "title": "Eye contact",
+  "summary": "The upper lid now casts a deeper shadow across the iris. Light reaches the lower half of the eye, and a darker lip seam follows the opening jaw.",
+  "format": "wide",
+  "movie": "conversation",
+  "frames": {
+    "conversation": [
+      "Talking to Damon",
+      25
+    ],
+    "portrait": [
+      "Damon",
+      27.9
+    ],
+    "myrto": [
+      "Myrto",
+      40
+    ],
+    "street": [
+      "Street of the Tripods",
+      48
+    ],
+    "opening": [
+      "Arrival",
+      37.5
+    ]
+  },
+  "scores": [
+    [
+      2.5,
+      "The eyes catch the light and read more clearly. The hair and beard edges remain conspicuous."
+    ],
+    [
+      2.5,
+      "Lips part more clearly and the head inclines with emphasis. The mouth still lacks a convincing interior."
+    ],
+    [
+      3,
+      "The wicker and wood have convincing relief. Skin looks flat beside the cloth."
+    ],
+    [
+      2.5,
+      "Several people pass the stall. Nobody reaches for the merchandise."
+    ],
+    [
+      2,
+      "Dialogue opens and closes. There is still no recorded voice performance."
+    ],
+    [
+      2,
+      "New details are artistic choices, with no new historical evidence."
+    ],
+    [
+      2,
+      "The portrait sampled 27.9 fps, then 38.7 on repeat. The conversation ran at 25 during recording and 47.9 on repeat."
+    ]
+  ],
+  "highlights": [
+    "The iris has a warmer lower edge, a smaller dark pupil and a clearer reflection of the opening over the market.",
+    "The lower jaw now hinges closer to the crease between the lips. Mouth corners stay closer to the cheeks."
+  ],
+  "issues": [
+    "The movie has only 125 frames over 8.99 seconds. It is less fluid than the previous recording.",
+    "The fringe has a dark gap at the temple. The cheek edges still shimmer and the expression is too neutral."
+  ],
+  "next": "Reduce sparkle in hair and facial hair, close the gap at the temple and shorten the delay before the player can move. Check another district in motion.",
+  "method": "Chrome WebGPU at 1440 × 810. The camera presets match Round 05. Each fps label represents 20 animation intervals. A repeat without recording gave 47.9 fps in dialogue, 38.7 in the portrait and 32.4 on the street. The difference does not isolate a cause.",
+  "odyssey": "Below target. The portrait still falls short on skin, hair and expressiveness.",
+  "gta": "Parity unsupported. Performance varies widely, and a convincing interactive crowd is still missing.",
+  "number": 6,
+  "published": "2026-12-12T19:53:57.859Z"
+}

@@ -1,3 +1,5 @@
+import { summitContact } from './summit-contact.js';
+import {filterStaticInstances} from './tree-batches.js';
 // Acropolis Look-Dev Dressing, Photogrammetry Karst Cliffs & Hero Sanctuary (406 BCE):
 //   - 7 Real Poly Haven 100% CC0 Photogrammetry 3D Cliff & Boulder GLB Scans
 //     (coastal_cliff_01/02/04, rock_face_01/02, boulder_01, coast_land_rocks_02)
@@ -20,6 +22,12 @@ import { balustradeGeometry } from '../arch/elements.js';
 import { columnInfo } from '../arch/orders.js';
 import { columnAxes } from '../arch/temple.js';
 import { marbleMaterial } from '../materials/marble.js';
+import { courtStone } from '../materials/summit.js';
+
+// Bedrock can remain visible at the edges of the summit. The paved court
+// itself is cut level and must not intersect the decorative rock scans.
+const westCourt=(x,z)=>x>=-116 && x<=-35 && z>=-29 && z<=3;
+import { courtBlock,courtSlab } from '../city/court-courses.js';
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { heightAt, normalAt } from './athens_heightfield.js';
 import { buildAcropolisSculptures } from './athens_sculptures.js';
@@ -348,7 +356,7 @@ function buildPhotogrammetryAcropolisCliffs() {
   ];
   for (const sp of summitBedrockSpots) {
     // Keep Erechtheion & Pandroseion steps 100% clear of stray bedrock outcrops (shot_015!)
-    if (Math.hypot(sp.x + 22.8, sp.z + 65.4) < 26) continue;
+    if (westCourt(sp.x,sp.z) || Math.hypot(sp.x + 22.8, sp.z + 65.4) < 26) continue;
     const wy = heightAt(sp.x, sp.z);
     const sink = sp.id === 'boulder_01' ? 0.18 : 0.02;
     pushInst(
@@ -392,6 +400,7 @@ function buildPhotogrammetryAcropolisCliffs() {
           im.instanceMatrix.needsUpdate = true;
           if (im.instanceColor) im.instanceColor.needsUpdate = true;
           im.computeBoundingSphere();
+          if(!castShadow)filterStaticInstances(im,.10);
           g.add(im);
         };
 
@@ -749,7 +758,7 @@ function buildAcropolisWallMasonryDetail() {
 // 3. FLUSH PANATHENAIC WAY FLAGSTONES, DRAINAGE CHANNELS, ROCK-CUT STEPS &
 //    STEPPED VOTIVE FOUNDATION PLATFORMS (SUMMIT VIEW 2!)
 // ---------------------------------------------------------------------------
-function buildAcropolisPavingTerraces() {
+function buildAcropolisPavingTerraces(contact) {
   const g = new THREE.Group();
   g.name = 'acropolis-paving-terraces';
 
@@ -766,7 +775,7 @@ function buildAcropolisPavingTerraces() {
   const P = new THREE.Vector3();
   const S = new THREE.Vector3();
 
-  const slabGeo = new THREE.BoxGeometry(1.0, 0.78, 1.0);
+  const slabGeo = courtSlab();
   const curbGeo = new THREE.BoxGeometry(1.0, 0.88, 0.48);
   const drainGeo = new THREE.BoxGeometry(1.0, 0.62, 0.36);
 
@@ -787,10 +796,10 @@ function buildAcropolisPavingTerraces() {
     S.set(w, 1.0, d);
     M.compose(P, qSlope, S);
     flagMats.push(M.clone());
-    // Cohesive sun-baked Pentelic marble weathering across orderly architectural flagstones (subtle ±3.5% quarry nuance!)
+    // Mild variation in colour between slabs from the same quarry.
     const grimeCloud = 0.5 + 0.5 * Math.sin(x * 0.14 + z * 0.11) * Math.cos(x * 0.08 - z * 0.17);
-    const v = 0.86 + grimeCloud * 0.09 + (rnd() - 0.5) * 0.05;
-    flagCols.push([v, v * 0.985, v * 0.955]);
+    const v = .775 + grimeCloud * .195 + (rnd() - .5) * .245;
+    flagCols.push([v, v * (.97 + .046*grimeCloud), v * (.93 + .17*grimeCloud)]);
   };
 
   const pushCurb = (x, z, len, yaw) => {
@@ -945,13 +954,9 @@ function buildAcropolisPavingTerraces() {
     }
   }
 
-  // Unified, razor-orderly Classical Pentelic marble sanctuary paving aligned strictly to the monuments' axes:
-  // 1) South/Parthenon Forecourt aligned to Parthenon `pYaw` (unified with Parthenon West Forecourt -> ZERO colliding double-grids!)
-  // 2) North/Erechtheion Sanctuary Court aligned to Erechtheion `erYaw`
+  // Bond each sanctuary court to its own monument axis.
   const p = MONUMENTS_406BCE.parthenon;
   const pYaw = bearingToRotY(p.bearingDeg);
-  const pCos = Math.cos(pYaw);
-  const pSin = Math.sin(pYaw);
   const er = MONUMENTS_406BCE.erechtheion;
   const erYaw = bearingToRotY(er.bearingDeg);
 
@@ -974,52 +979,25 @@ function buildAcropolisPavingTerraces() {
   buildOrderedCourtBed(-116, -38, -28, 2);
   buildOrderedCourtBed(-112, -40, -48, -36);
 
-  // 1) Unified Parthenon-aligned South & West Forecourt (crisp 2.40m x 1.80m Classical running-bond Pentelic flagstones!)
-  {
-    const pitchW = 2.40;
-    const pitchD = 1.80;
-    const slabW = pitchW - 0.016;
-    const slabD = pitchD - 0.016;
-    // Step strictly in Parthenon local (lx, lz) so EVERY joint runs 100% parallel & perpendicular to the Parthenon stylobate!
-    for (let row = 0; row < 48; row++) {
-      const lz = -(p.L * 0.5 + 3.25 + row * pitchD);
-      const stagger = (row % 2) * (pitchW * 0.5);
-      for (let col = -16; col <= 16; col++) {
-        const lx = col * pitchW + stagger;
-        const wx = p.enu[0] + lx * pCos + lz * pSin;
-        const wz = p.enu[1] - lx * pSin + lz * pCos;
-        // Trim cleanly to South Sanctuary court & Parthenon West forecourt bounds
-        if (wx < -116 || wx > -35 || wz < -29 || wz > 3) continue;
-        if (distToSpine(wx, wz) < 4.15) continue; // Flush right up to Panathenaic Way curb (outer edge = 4.10m) without overlap!
-        if (inPromachosCourt(wx, wz, 0.15)) continue; // Flush right up to Promachos precinct apron!
-        pushSlab(wx, wz, slabW, slabD, pYaw, 0.345, 0.002, 0.0);
+  // Keep the layout tests at the original station centres. Stone edges
+  // move within each course without changing which border cells are empty.
+  function layCourt(spec,yaw,start,stop,first,last,zBase,inBounds) {
+    const c=Math.cos(yaw),s=Math.sin(yaw);
+    for(let row=start;row<stop;row++){
+      const lz=zBase-(row+.5)*1.80;
+      for(let col=first;col<=last;col++){
+        const lx=col*2.40+(row&1)*1.20;
+        const wx=spec.enu[0]+lx*c+lz*s,wz=spec.enu[1]-lx*s+lz*c;
+        if(!inBounds(wx,wz)||distToSpine(wx,wz)<4.15||inPromachosCourt(wx,wz,.15))continue;
+        const block=courtBlock(row,col);
+        const x=block.x-1.20,z=zBase+block.z;
+        pushSlab(spec.enu[0]+x*c+z*s,spec.enu[1]-x*s+z*c,
+          block.width,block.depth,yaw+block.turn,.345,.004,0);
       }
     }
   }
-
-  // 2) Orderly Erechtheion-aligned North Sanctuary Court (crisp 2.40m x 1.80m running-bond flagstones!)
-  {
-    const erCos = Math.cos(erYaw);
-    const erSin = Math.sin(erYaw);
-    const pitchW = 2.40;
-    const pitchD = 1.80;
-    const slabW = pitchW - 0.016;
-    const slabD = pitchD - 0.016;
-    // Relative to Erechtheion `[-22.77, -65.40]` (bearing 85.8°): `-lz` runs West, `+lx` runs South
-    for (let row = -56; row <= -5; row++) {
-      const lz = row * pitchD;
-      const stagger = ((row & 1) !== 0 ? 1 : 0) * (pitchW * 0.5);
-      for (let col = 2; col <= 18; col++) {
-        const lx = col * pitchW + stagger;
-        const wx = er.enu[0] + lx * erCos + lz * erSin;
-        const wz = er.enu[1] - lx * erSin + lz * erCos;
-        if (wx < -112 || wx > -40 || wz < -48 || wz > -36) continue;
-        if (distToSpine(wx, wz) < 4.15) continue;
-        if (inPromachosCourt(wx, wz, 0.15)) continue;
-        pushSlab(wx, wz, slabW, slabD, erYaw, 0.345, 0.002, 0.0);
-      }
-    }
-  }
+  layCourt(p,pYaw,0,48,-16,16,-p.L*.5-3.25+.90,westCourt);
+  layCourt(er,erYaw,5,57,2,18,.90,(x,z)=>x>=-112&&x<=-40&&z>=-48&&z<=-36);
 
   // Minimal restrained Stepped Votive Foundation Platforms set well back from V2 foreground!
   const votivePlatforms = [
@@ -1053,95 +1031,7 @@ function buildAcropolisPavingTerraces() {
     g.add(vg);
   }
 
-  // Sculpted marble approach stairs with worn risers & low moulded cheek walls at Parthenon West & East fronts
-  const stairGrp = new THREE.Group();
-  stairGrp.name = 'parthenon-approach-stairs';
-  // Match exact Parthenon footprint-sampled elevation from src/world/athens_monuments.js!
-  let pHMax = heightAt(p.enu[0], p.enu[1]);
-  for (const sx of [-0.5, 0, 0.5]) {
-    for (const sz of [-0.5, 0, 0.5]) {
-      const lx = sx * (p.W + 4.0), lz = sz * (p.L + 4.0);
-      const h = heightAt(p.enu[0] + lx * pCos + lz * pSin, p.enu[1] - lx * pSin + lz * pCos);
-      if (h > pHMax) pHMax = h;
-    }
-  }
-  const pY = Math.max(heightAt(p.enu[0], p.enu[1]) + 1.55, pHMax + 0.45);
-  stairGrp.position.set(p.enu[0], pY, p.enu[1]);
-  stairGrp.rotation.y = pYaw;
-  const stairMat = marbleMaterial({ variant: 'pentelic', tint: 0xd9cbb4 });
-  const cheekMat = marbleMaterial({ variant: 'pentelic' });
-  const subFoundationMat = marbleMaterial({ variant: 'poros', tint: 0xb9aa90 });
-
-  for (const endSign of [-1, 1]) {
-    const stairW = 14.2;
-    const stepRise = 0.19;
-    const stepTread = 0.40;
-    const baseZ = endSign * (p.L * 0.5 + 1.85);
-    const localGnd = (lx, lz) => heightAt(p.enu[0] + lx * pCos + lz * pSin, p.enu[1] - lx * pSin + lz * pCos) - pY;
-
-    // March outward from Parthenon crepidoma top step (-0.15m) down at strict 0.19m risers UNTIL
-    // left, center, AND right cleanly penetrate `heightAt(wx, wz) - 0.12m` (firstStep <= 0.19m guaranteed!)
-    const startTopY = -0.18;
-    let nSteps = 0;
-    let lowestGnd = -1.6;
-    for (let s = 0; s < 24; s++) {
-      const sz = baseZ + endSign * ((s + 0.5) * stepTread);
-      const curTopY = startTopY - s * stepRise;
-      const gMin = Math.min(localGnd(-stairW * 0.5, sz), localGnd(0, sz), localGnd(stairW * 0.5, sz));
-      if (gMin < lowestGnd) lowestGnd = gMin;
-      nSteps = s + 1;
-      if (curTopY <= gMin - 0.12 && nSteps >= 6) break;
-    }
-    const totalRun = nSteps * stepTread + 0.65;
-    const subBotY = lowestGnd - 2.6;
-    const subTopY = startTopY - nSteps * stepRise + 0.15;
-    const subH = Math.max(2.4, subTopY - subBotY);
-    const subPier = new THREE.Mesh(new THREE.BoxGeometry(stairW + 2.35, subH, totalRun + 0.65), subFoundationMat);
-    subPier.position.set(0, subTopY - subH * 0.5, baseZ + endSign * (totalRun * 0.5 - 0.25));
-    subPier.castShadow = false;
-    subPier.userData.castShadow = false;
-    subPier.receiveShadow = true;
-    stairGrp.add(subPier);
-
-    for (let s = 0; s < nSteps; s++) {
-      const topY = startTopY - s * stepRise;
-      const d = (s + 1) * stepTread + 0.45;
-      const m = new THREE.Mesh(new THREE.BoxGeometry(stairW, stepRise + 0.08, stepTread + 0.08), stairMat);
-      m.position.set(0, topY - (stepRise + 0.08) * 0.5, baseZ + endSign * ((s + 0.5) * stepTread));
-      m.castShadow = true;
-      m.receiveShadow = true;
-      m.name = `monument:approach-stairs-parthenon-${endSign < 0 ? 'west' : 'east'}-${s}`;
-      m.userData.walkable = true;
-      stairGrp.add(m);
-    }
-    const cheekLen = nSteps * stepTread + 0.85;
-    const runDrop = nSteps * stepRise;
-    const rakeAngle = Math.atan2(runDrop, Math.max(0.2, nSteps * stepTread));
-    const rakeLen = Math.hypot(nSteps * stepTread, runDrop) + 0.45;
-    for (const side of [-1, 1]) {
-      const cx = side * (stairW * 0.5 + 0.52);
-      // Stepped solid cheek blocks directly beneath the smooth raked coping rail (rooted to subBotY, ZERO poking above rail!)
-      for (let s = 0; s < nSteps; s++) {
-        const sTopY = startTopY - s * stepRise + 0.46;
-        const sH = Math.max(1.2, sTopY - subBotY);
-        const ck = new THREE.Mesh(new THREE.BoxGeometry(0.95, sH, stepTread + 0.12), cheekMat);
-        ck.position.set(cx, sTopY - sH * 0.5, baseZ + endSign * ((s + 0.5) * stepTread));
-        ck.castShadow = false;
-        ck.userData.castShadow = false;
-        ck.receiveShadow = true;
-        stairGrp.add(ck);
-      }
-      // Smooth raked Pentelic cheek coping rail sloping cleanly along the stair flight!
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.22, rakeLen), cheekMat);
-      cap.position.set(cx, startTopY - runDrop * 0.5 + 0.56, baseZ + endSign * (nSteps * stepTread * 0.5));
-      cap.rotation.x = endSign > 0 ? rakeAngle : -rakeAngle;
-      cap.castShadow = true;
-      cap.receiveShadow = true;
-      stairGrp.add(cap);
-    }
-  }
-  g.add(stairGrp);
-
+  // Parthenon stairs are part of the temple mesh and share its floor profile.
   const cTmp = new THREE.Color();
   const addInst = (geo, mat, list, name, cols = null) => {
     if (!list.length) return;
@@ -1259,8 +1149,7 @@ function buildAcropolisPavingTerraces() {
     }
   }
 
-  // Clean weathered Pentelic limestone flagstones (eliminates thick dark-grouted checkerboard tiles in S01/S02!)
-  const weatheredPavingMat = marbleMaterial({ variant: 'pentelic', tint: 0xcabca4, roughness: 0.84, coursing: 0.0 });
+  const weatheredPavingMat = courtStone(contact);
   addInst(slabGeo, weatheredPavingMat, flagMats, 'acropolis:panathenaic-flagstones', flagCols);
   addInst(curbGeo, limestone, curbMats, 'acropolis:panathenaic-curbs');
   addInst(drainGeo, drainStone, drainMats, 'acropolis:panathenaic-drainage-channels');
@@ -1888,11 +1777,12 @@ export function buildAcropolisLookDev() {
   root.add(buildPhotogrammetryAcropolisCliffs());
   root.add(buildAcropolisSacredCaves());
   root.add(buildAcropolisWallMasonryDetail());
-  root.add(buildAcropolisPavingTerraces());
+  const sculptures=buildAcropolisSculptures();
+  root.add(buildAcropolisPavingTerraces(summitContact(sculptures,heightAt)));
   root.add(buildAcropolisBalustrades());
   root.add(buildAcropolisCliffSeamScreeAndTerraces());
   root.add(buildAcropolisBanners());
-  root.add(buildAcropolisSculptures());
+  root.add(sculptures);
 
   // Round 55: Merge static Acropolis look-dev & sculpture meshes into 3 tight spatial zones!
   mergeStaticAcropolisDetailMeshes(root);

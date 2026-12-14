@@ -1,0 +1,18 @@
+{
+  "location": "theatre",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "theatre",
+        "subject": "Sophocles monument",
+        "status": "corrected",
+        "evidence": "The portrait type of the theatre monument is fourth century.",
+        "model": "Removed the named monument from the 406 BCE theatre. The comparison skyline retains it.",
+        "sources": [
+          "https://wilcoxcollection.ku.edu/s/wilcox/item/14659"
+        ]
+      }
+    ]
+  }
+}

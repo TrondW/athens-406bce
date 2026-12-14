@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Athens · The painted hydria</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#161815;color:#f5ebda;font:15px/1.45 system-ui}
+main{max-width:min(96vw,1440px,134vh);margin:0 auto;padding:2.4vh 0}
+header,nav,section,footer,div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header,nav,section,footer{justify-content:space-between}
+header,footer{color:#d7b786;font:12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em}
+header{padding-bottom:12px;border-bottom:1px solid #6b5f4d}
+nav{margin:12px 0}h1{font:normal clamp(29px,4vw,52px)/1.04 Georgia,serif;letter-spacing:-.033em;margin:0}
+button{appearance:none;cursor:pointer;border:1px solid #756349;border-radius:26px;background:transparent;color:inherit;font:inherit;padding:7px 15px}
+button:hover,button[aria-pressed=true]{background:#faecd5;color:#1b211c}
+button:focus-visible,figure:focus-within{outline:2px solid #f8ae57;outline-offset:3px}
+figure{position:relative;aspect-ratio:16/9;overflow:hidden;margin:10px 0 12px;--cut:54%;background:#100f0d}
+img,input{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+input{cursor:ew-resize;opacity:0;margin:0;touch-action:pan-y}
+#left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+i{position:absolute;top:0;bottom:0;left:var(--cut);width:2px;box-shadow:0 0 5px #161510;background:#f5e7cb}
+i:before{content:'‹   ›';background:#f5e7cb;color:#151712;font:26px/38px Georgia,serif;text-align:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;width:38px}
+p{color:#c8c4b8;margin:11px 0;max-width:92ch;font-size:14px}footer{padding-top:12px;border-top:1px solid #6b5f4d;letter-spacing:.04em}a{color:#ebc48b}
+@media(max-width:680px){main{max-width:94vw}header,footer{font-size:10px}button{font-size:13px;padding:6px 11px}section{gap:12px}nav{gap:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>Athens &nbsp; · &nbsp; 406 BCE</span><span>Street of the Tripods</span></header>
+<nav><h1>The painted hydria</h1><div id="hours" aria-label="Solar hour"></div></nav>
+<figure><img id="right" alt="The market stall in WebGPU"><img id="left" alt="The market stall in Cycles"><i></i>
+<input aria-label="Reveal more of the left image" type="range" min="0" max="100" step=".1" value="54"></figure>
+<section><div><button id="ref"></button><button id="both">Split</button><button id="live"></button></div>
+<button id="mode" aria-pressed="false">Compare diffuse bounces</button></section>
+<p id="description"></p>
+<footer><span id="source"></span><a href="https://www.metmuseum.org/art/collection/search/250552">The Met · 17.230.15 ↗</a></footer>
+</main>
+<script>
+const shots=/*SHOTS*/[],byId=id=>document.getElementById(id);
+const range=document.querySelector('input'),figure=document.querySelector('figure');
+let pair=shots[0],lighting=false;
+if(pair.title){
+  document.title='Athens · '+pair.title;
+  document.querySelector('h1').textContent=pair.title;
+  document.querySelector('footer a').hidden=true;
+  byId('hours').setAttribute('aria-label','Camera view');
+}
+function split(x){
+  range.value=x;figure.style.setProperty('--cut',x+'%');
+  document.querySelector('i').hidden=x===100||x===0;
+  byId('ref').setAttribute('aria-pressed',x===100);
+  byId('live').setAttribute('aria-pressed',x===0);
+  byId('both').setAttribute('aria-pressed',x!==0&&x!==100);
+}
+function display(){
+  if(pair.labels)lighting=false;
+  byId('mode').hidden=!!pair.labels;
+  figure.style.aspectRatio=pair.aspect??'16 / 9';
+  const labels=pair.labels??(lighting?['Direct light','Three bounces']:['Blender Cycles','Athens WebGPU']);
+  byId('ref').textContent=labels[0];byId('live').textContent=labels[1];
+  byId('left').alt=labels[0]+' at '+pair.time;byId('right').alt=labels[1]+' at '+pair.time;
+  byId('left').src=lighting?pair.direct:pair.bounce;
+  byId('right').src=lighting?pair.bounce:pair.game;
+  for(const [i,button] of [...byId('hours').children].entries())button.setAttribute('aria-pressed',shots[i]===pair);
+  byId('mode').setAttribute('aria-pressed',lighting);
+  byId('description').textContent=lighting?
+  pair.lightNote??'Drag the divider to reveal how light reflected from the paving, plaster and timber reaches the underside of the jar. Only the diffuse bounce limit changes.':
+  pair.description??'Drag between the Cycles reference on the left and the game on the right. Both use the same lens angle and sun direction. Cycles uses simplified surroundings and optical focus. The game includes the street, moving people and its own color grade.';
+  byId('source').textContent=pair.source??pair.lens+' mm · '+pair.study+' · f/'+pair.aperture+' in Cycles'+(lighting?'':' · WebGPU '+pair.round);
+  split(Number(range.value));
+}
+for(const s of shots){
+  const btn=document.createElement('button');btn.textContent=s.time;btn.onclick=()=>{pair=s;display()};byId('hours').append(btn);
+}
+byId('ref').onclick=()=>split(100);byId('live').onclick=()=>split(0);byId('both').onclick=()=>split(54);
+byId('mode').onclick=()=>{lighting=!lighting;display()};range.oninput=()=>split(Number(range.value));
+display();
+</script>
+</body>
+</html>

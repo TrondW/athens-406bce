@@ -1,0 +1,68 @@
+{
+  "id": "hydria",
+  "title": "The flower stall",
+  "summary": "The painted water jar now casts a shadow across separate planks. Wicker, petals and grain reward stepping up to the table.",
+  "archive": "market/proving-1",
+  "frames": {
+    "hydria": [
+      "The painted hydria",
+      39
+    ],
+    "jar": [
+      "At the stall",
+      45.1165096678235
+    ],
+    "opening": [
+      "Arrival",
+      56.97151424287856
+    ],
+    "study": [
+      "Still camera",
+      null
+    ]
+  },
+  "scores": [
+    [
+      2,
+      "The rigid shoulders and repeated hair loops remain visible at the edge of the wide view."
+    ],
+    [
+      null,
+      "The approach was measured. The character performances were not evaluated."
+    ],
+    [
+      3.5,
+      "The shadow at the vessel’s foot anchors it. The incision across the dark glaze still looks flat."
+    ],
+    [
+      2,
+      "Colour and clutter give the stall a purpose. Nobody is handling the flowers."
+    ],
+    [
+      2.5,
+      "The jar opens and the player returns to the road. Footsteps fired, but their sound was not checked."
+    ],
+    [
+      3,
+      "The design uses the Met’s 17.230.15. The body and back are reconstructions."
+    ],
+    [
+      2.5,
+      "On this walk the turn averaged 34.7 fps and its longest frame took 50.8 ms."
+    ]
+  ],
+  "highlights": [
+    "The wicker baskets use a Blender mesh. The stall mixes worn wood, dyed awning cloth and petals fallen on the planks.",
+    "The player approached the stall, inspected the painted scene and backed away without advancing the story."
+  ],
+  "issues": [
+    "The facade behind the vase is too clean. A prop near the tripod appears suspended.",
+    "Not all of the painted scene survives on the reverse. The camera study is a special viewpoint."
+  ],
+  "next": "Check faces from a conversational distance. Verify both conversations after walking past the cart.",
+  "method": "Reviewed the project’s archived Chrome WebGPU capture market/proving-1, 1440 × 810, 15:15. Timed frames use approximately two seconds per view. The still camera has no timing claim.",
+  "odyssey": "Below target. The table has stronger detail than the surrounding street.",
+  "gta": "Parity unsupported. The scene still lacks convincing physical interactions.",
+  "number": 2,
+  "published": "2026-12-12T19:47:29.901Z"
+}

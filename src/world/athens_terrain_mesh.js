@@ -1,11 +1,14 @@
 // WebGPU + TSL Georeferenced Attica Terrain (Core 2.4km + Macro 30km), Sculpted 3D Attic Limestone
 // Cliff Crag Buttresses & Saronic Gulf Aegean Sea.
 // Samples real 4K/2K CC0 Poly Haven photographic PBR maps (`stony_dirt_path` 4K, `marble_cliff_01` 2K,
-// plus diffuse detail taps from `flower_scattered_dirt` & `gravel_floor` = 8 material textures total,
-// staying strictly <= 12 fragment texture bindings with CSM/PMREM, well under WebGPU 16-slot limit)
+// plus `flower_scattered_dirt`, `gravel_floor` and canopy and settlement masks = 10 material textures total,
+// staying strictly <= 14 fragment texture bindings with CSM/PMREM, well under WebGPU 16-slot limit)
 // with dual-scale anti-tiling horizontal-stratified Attic limestone cliffs, rich Mediterranean hillside
 // woodland ground cover, worn cart tracks, sharp mountain ridges, and animated Aegean Sea waves.
 import * as THREE from 'three/webgpu';
+import {approachTexture, showApproaches, planSpan, originX, originZ} from '../city/house-approaches.js';
+import {terrainTiles} from './terrain-tiles.js';
+import {groveTexture,groveSpan} from './grove-contact.js';
 import {
   color, vec2, vec3, float, texture, positionLocal, positionWorld, normalWorld, cameraPosition, cameraViewMatrix,
   transformNormalByViewMatrix,
@@ -202,8 +205,8 @@ function createAtticaTerrainMaterial() {
   });
   mat.name = 'attica-terrain-pbr-tsl';
 
-  // Strictly 8 material texture bindings (3 stony_dirt_path + 3 rock_boulder_dry + 1 flower_scattered_dirt + 1 gravel_floor)
-  // (+ CSM/PMREM <= 12 total fragment texture bindings, safely under WebGPU's 16-slot limit!)
+  // 10 material texture bindings (3 stony_dirt_path + 3 rock_boulder_dry + 1 flower_scattered_dirt + 1 gravel_floor + 1 shelter + 1 settlement)
+  // (+ CSM/PMREM <= 14 total fragment texture bindings, safely under WebGPU's 16-slot limit!)
   const groundRockPbr = getPbrSet('stony_dirt_path');         // 4K lin mean (0.082, 0.050, 0.028)
   const cliffPbr = getPbrSet('rock_boulder_dry');             // 2K real CC0 dry weathered limestone rock scan (lin mean 0.401, 0.340, 0.273)
   const flowerDirtPbr = getPbrSet('flower_scattered_dirt');   // 2K diff-only lin mean (0.161, 0.086, 0.054)
@@ -1135,7 +1138,32 @@ function createAtticaTerrainMaterial() {
   const nPertW = perturbWorldNormal(nW, pbrNormDelta.mul(terrGrazingAtten), 0.90);
 
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
-  mat.colorNode = finalCol;
+  // Shelter follows the same ENU coordinates as the trees, even after
+  // an origin change. Keep the red-brown of fallen leaves subtle on
+  // exposed ground and attenuate indirect light separately.
+  const canopy=texture(groveTexture(),wp.xz.div(groveSpan).add(.5)).r;
+  const shelter=canopy.mul(float(1).sub(cliffMask)).mul(float(1).sub(beachMask));
+  const duff=vec3(.49,.44,.365).mul(mix(.84,1.07,nMid));
+  let groundSurface = finalCol.mul(mix(vec3(1),duff,shelter));
+  let footing = float(0), worn = float(0);
+  if (showApproaches) {
+    // The dirt paths share the ground geometry. Sample local metres, so
+    // neither the stair shadows nor the scuffs move when the origin shifts.
+    const field=texture(approachTexture(),wp.xz.sub(vec2(originX,originZ)).div(planSpan));
+    const inhabited=fNear.mul(float(1).sub(cliffMask)).mul(float(1).sub(beachMask));
+    footing=field.r.mul(inhabited);
+    const traffic=field.g.mul(inhabited);
+    const wear=traffic.mul(mix(.77,1.19,eyeStoneAo));
+    worn=smoothstep(.09,.71,wear);
+    const rim=smoothstep(.03,.34,wear).mul(float(1).sub(smoothstep(.36,.70,wear)));
+    // Pale limestone grit pushed to the edges of the compacted track.
+    const grit=color(0xcfb38b).mul(gravelDetail);
+    const track=color(0x9c7954).mul(mix(earthDetail,gravelDetail,.21));
+    groundSurface=mix(groundSurface,grit,rim.mul(.52));
+    groundSurface=mix(groundSurface,track,worn.mul(.83));
+    groundSurface=groundSurface.mul(mix(vec3(1),vec3(.56,.49,.42),footing));
+  }
+  mat.colorNode = groundSurface;
   // Strictly matte dry limestone cliffs (`0.84 - 0.96`), matte distant mountains (`0.94`),
   // AND glossy mirror-wet coastal wave-swash tidal sand (`0.06`) right along Phaleron Bay coves!
   const baseTerrainRough = clamp(
@@ -1153,7 +1181,7 @@ function createAtticaTerrainMaterial() {
   const dryBeachRough = mix(baseTerrainRough, float(0.99), beachMask.mul(0.99));
   const swashRough = mix(dryBeachRough, float(0.36).add(sandGrain.mul(0.08)), coastalSwash.mul(0.88));
   const creekDryRough = mix(swashRough, float(0.85), ilissosWetChannel.mul(0.85));
-  mat.roughnessNode = mix(creekDryRough, float(0.14), ilissosRiverBankWet.mul(0.95));
+  mat.roughnessNode = mix(creekDryRough, float(0.14), ilissosRiverBankWet.mul(0.95)).mul(float(1).sub(worn.mul(.09)));
   const pbrAo = mix(
     float(1.0),
     mix(groundPbrAo, cliffPbrAo.mul(float(1.0).sub(angularFissure.mul(0.54))).mul(float(1.0).sub(rockFracCrack.mul(0.34))), cliffMask),
@@ -1165,7 +1193,7 @@ function createAtticaTerrainMaterial() {
     0.22,
     1.0
   );
-  mat.aoNode = terrainAo;
+  mat.aoNode = terrainAo.mul(float(1).sub(shelter.mul(.31))).mul(float(1).sub(footing.mul(.41)));
   // Subtle Attic sky ambient bounce on steep limestone cliffs (zero emissive blue speckles on wet gravel or dry sand!)
   mat.emissiveNode = finalCol.mul(cliffMask).mul(mix(float(0.024), float(0.046), up)).mul(terrainAo);
 
@@ -1691,7 +1719,7 @@ export function buildAtticaTerrainGroup() {
   coreMesh.userData.castShadow = false;
   coreMesh.receiveShadow = true;
   coreMesh.renderOrder = 4;
-  group.add(coreMesh);
+  group.add(...terrainTiles(coreMesh,512));
 
   // Macro 30 x 30 km Attica Basin skirt (384x384 -> smooth organic Phaleron coves & Salamis shoreline!)
   // Starts at 1,140m (well outside 380–680m CSM maxFar), so skipping shadow receive saves GPU bandwidth cleanly!
@@ -1702,7 +1730,7 @@ export function buildAtticaTerrainGroup() {
   macroMesh.userData.castShadow = false;
   macroMesh.receiveShadow = false;
   macroMesh.renderOrder = 5;
-  group.add(macroMesh);
+  group.add(...terrainTiles(macroMesh,384));
 
   // Sculpted 3D stratified Attic limestone cliff crag buttresses, ledges & grounded talus boulders
   group.add(buildAcropolisCliffCrags());

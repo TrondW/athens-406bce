@@ -1,0 +1,28 @@
+{
+  "location": "procession",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v022",
+        "subject": "Apollo Lykeios",
+        "status": "corrected",
+        "evidence": "The statue type dates to the fourth century.",
+        "model": "Removed the later cult image from the default Agora.",
+        "sources": [
+          "https://www.metmuseum.org/art/collection/search/247002"
+        ]
+      },
+      {
+        "view": "v022",
+        "subject": "Eponymous Heroes",
+        "status": "open",
+        "evidence": "The excavated stone enclosure occupies a later location.",
+        "model": "Review the earlier position and form of the notice monument.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147592.pdf#page=60"
+        ]
+      }
+    ]
+  }
+}

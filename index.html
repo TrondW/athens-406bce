@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23d8a952'/></svg>" />
-  <title>Athens — Summer 406 BCE (WebGPU)</title>
+  <title>Athens — Summer 406 BCE</title>
   <style>
     html, body { margin: 0; height: 100%; background: #0d131a; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; }
     canvas { display: block; width: 100vw; height: 100vh; }
@@ -173,10 +173,11 @@
       color: #ffe8b3; font: 10.5px ui-monospace, Consolas, monospace;
     }
   </style>
+  <link rel="stylesheet" href="/src/ui/athens.css">
   <script type="importmap">
     {
       "imports": {
-        "three": "/node_modules/three/build/three.webgpu.js",
+        "three": "/node_modules/three/build/three.module.js",
         "three/webgpu": "/node_modules/three/build/three.webgpu.js",
         "three/tsl": "/node_modules/three/build/three.tsl.js",
         "three/addons/": "/node_modules/three/examples/jsm/",
@@ -188,12 +189,53 @@
 <body>
   <div id="loading">
     <div class="loading-card">
-      <div class="loading-title">Classical Athens · Summer 406 BCE</div>
-      <div id="loading-text">Initializing WebGPU &amp; Attica terrain…</div>
+      <div class="loading-title">Athens</div>
+      <div id="loading-text">Tracing the hills of Attica…</div>
       <div class="loading-track"><div id="loading-bar"></div></div>
-      <div class="loading-sub">First load compiles WebGPU shaders for 5,285 buildings &amp; 2,401 citizens (~20s)</div>
+      <div class="loading-sub">Summer &nbsp; · &nbsp; 406 BCE</div>
     </div>
   </div>
+  <div id="explore" hidden>
+    <button id="objective" aria-label="Open story journal">
+      <svg viewBox="0 0 44 54" width="36" height="45" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M12 7 C4 1 2 13 9 20 C16 29 1 41 22 48 C43 41 28 29 35 20 C42 13 40 1 32 7 M7 14 H37 M12 36 Q22 33 32 36 M14 39 Q22 37 30 39" stroke-width="2.7"/>
+        <path d="M13 14 L17 36 M18 14 L20 36 M22 14 V36 M26 14 L24 36 M31 14 L27 36 M19 6 L22 2 L25 6 L22 10 Z" />
+      </svg>
+      <span><small>A Song for Two</small><br><span id="goal"></span><span id="range"></span></span>
+    </button>
+    <nav aria-label="Exploration">
+      <button id="journal"><kbd>J</kbd> Journal</button>
+      <button id="atlas"><kbd>N</kbd> Map</button>
+      <button id="guide"><kbd>H</kbd> Help</button>
+      <button id="tools" aria-label="Scene controls and diagnostics" title="Scene controls (F3)">☼</button>
+    </nav>
+    <div id="bearing" hidden aria-hidden="true"></div>
+    <aside id="field-note" hidden>
+      <small id="place"></small>
+      <p id="note"></p>
+      <button id="next-stop">Next stop</button>
+      <button id="dismiss-note">Dismiss</button>
+    </aside>
+    <button id="speak" hidden></button>
+  </div>
+  <section id="scene" role="dialog" aria-modal="true" aria-labelledby="scene-title" hidden>
+    <figure id="source-photo" hidden>
+      <img id="jar-photo" alt="Winged Eros offers shoes to a seated bride on a red-figure water jar.">
+      <figcaption>The Metropolitan Museum of Art · Rogers Fund, 1917 · 17.230.15</figcaption>
+    </figure>
+    <div class="lines">
+      <div id="scene-label"></div>
+      <h2 id="scene-title"></h2>
+      <p id="scene-line" aria-live="polite"></p>
+      <div id="lyre" hidden>
+        <div id="phrase"></div>
+        <div id="strings" aria-label="Play a string"></div>
+        <button id="repeat">R &nbsp; Listen again</button>
+      </div>
+      <div id="responses"></div>
+    </div>
+    <button id="leave">Esc &nbsp; Close</button>
+  </section>
   <div id="controls">
     <div class="panel">
       <strong>406 BCE</strong>
@@ -226,11 +268,11 @@
 
   <div id="walk-reticle" aria-hidden="true"></div>
   <div id="context-pill" aria-live="polite"></div>
-  <div id="walk-hint">WASD Move · Arrows Look · Click/Drag Mouse · Wheel Zoom · E Door · V Cam · N Map · H Help</div>
+  <div id="walk-hint">WASD Move · Arrows Look · Click/Drag Mouse · Wheel Zoom · E Interact · V Cam · N Map · H Help</div>
 
   <div id="help-drawer" role="dialog" aria-label="Controls Guide">
     <h3>
-      <span>Athens 406 BCE Controls</span>
+      <span>Athens 406 BCE</span><button id="hide-help">Close</button>
       <button id="invert-y-toggle" style="font-size:10.5px;padding:2px 6px;">Invert Y: Off (I)</button>
     </h3>
     <div class="help-grid">
@@ -242,11 +284,15 @@
       <kbd>Shift / Alt</kbd><span>Sprint · Slow Stroll</span>
       <kbd>Space</kbd><span>Jump / Step-Hop (Coyote + Buffer)</span>
       <kbd>C / Ctrl</kbd><span>Crouch (tap toggle or hold)</span>
-      <kbd>E / F</kbd><span>Open / Close nearby House Door</span>
+      <kbd>E / F</kbd><span class="with-story">Talk to a resident or use a door</span><span class="city-only">Use a door or inspect the painted jar</span>
+      <kbd>J</kbd><span class="with-story">Story, travel and historical stops</span><span class="city-only">Field notes and historical stops</span>
+      <kbd>F2</kbd><span>Hide or show the interface</span>
+      <kbd>F3</kbd><span>Scene controls and diagnostics</span>
+      <kbd>M</kbd><span>Sound on / off</span>
       <kbd>N / Tab</kbd><span>406 BCE Map (Arrows/D-Pad + Enter/A)</span>
       <kbd>G / 1 – 9</kbd><span>Toggle Street Walk ↔ Orbit Bookmarks</span>
       <kbd>[ ] / R</kbd><span>24h Day/Night · Weather (Clear/Mist/Rain)</span>
-      <kbd>Gamepad</kbd><span>L/R Sticks · A Jump · B Crouch · X Door · Y Cam · R3 Center · Start Map</span>
+      <kbd>Gamepad</kbd><span>L/R Sticks · A Jump · B Crouch · X Interact · Y Cam · R3 Center · Start Map</span>
     </div>
   </div>
 

@@ -7,6 +7,9 @@
 // rough-hewn cedar shelving, carved terracotta eaves/rafters, recessed latticed windows,
 // pebble-mosaic Andron floors, frescoed Pompeian-red walls, and zero-recompile warm hearth lighting.
 import * as THREE from 'three/webgpu';
+import {andronPlan, wallLyre} from './andron.js';
+import {addCourtyardRoof} from '../city/courtyard-roof.js';
+import {facadeGrid, lightFacade} from './facade-light.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as MarbleMats from '../materials/marble.js';
@@ -5366,7 +5369,7 @@ export const HERO_ENTERABLE_BUILDINGS = [
   },
   {
     id: 'pottery-of-euphronios',
-    name: 'Red-Figure Pottery Studio of Euphronios',
+    name: 'Red-Figure Pottery Workshop',
     archetype: 'pottery_workshop',
     x: 235.5, z: 22.0, rotY: -1.42,
     w: 10.2, d: 9.4, h: 4.2,
@@ -5583,8 +5586,8 @@ function createSharedInteriorMaterials() {
     let m = frescoCache.get(key);
     if (!m) {
       m = MarbleMats.classicalFrescoWallMaterial({
-        dadoTint: archetype === 'andron_courtyard' ? 0x7a261d : 0x823326,
-        upperTint: 0xded3be,
+        dadoTint: archetype === 'choragos' ? 0x23404d : archetype === 'andron_courtyard' ? 0x7a261d : 0x823326,
+        upperTint: archetype === 'choragos' ? 0xd6c299 : 0xded3be,
         friezeOchre: 0xc48e3c,
         dadoH: 1.05,
         friezeH: 0.20,
@@ -5819,7 +5822,10 @@ function createSharedInteriorMaterials() {
 // ============================================================================
 // 6. AAA ARCHITECTURAL HOUSE EXTERIOR SHELL (RECESSED WINDOWS, 3D EAVES & ROOF)
 // ============================================================================
-function buildEnterableShell(spec, mats) {
+// Use the identical procedural shell in Blender's facade study. Static
+// construction only, excluding asynchronously loaded decorations.
+export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=null}={}) {
+  const furnish=geometryOnly?()=>{}:placeGlbProp;
   const g = new THREE.Group();
   g.name = `enterable-shell-${spec.id}`;
   g.userData.isEnterableShell = true;
@@ -6215,117 +6221,10 @@ function buildEnterableShell(spec, mats) {
     spec.archetype === 'sculptor_atelier';
 
   if (hasOpenCourt) {
-    const eave = 0.68;
     const cw = w * 0.45;
     const cd = d * 0.42;
-    const slope = 0.21;
-    const sinS = Math.sin(slope);
-    const wingD = (d - cd) * 0.5 + eave;
-    const wingW = (w - cw) * 0.5 + eave;
-    const roofBaseY = h + 0.44;
-
-    const zFrontC = cd * 0.5 + wingD * 0.5 - eave * 0.36;
-    const zBackC = -zFrontC;
-    const xLeftC = -cw * 0.5 - wingW * 0.5 + eave * 0.36;
-    const xRightC = -xLeftC;
-
     const isNikiasPastas = spec.id === 'house-of-nikias';
-
-    // 4 inward-sloping thick terracotta roof decks cleanly covering all rafters!
-    // On House of Nikias (`03`), use an authentic Classical Athenian *Pastas* front street-wall coping eave
-    // (`z = +5.20..+5.98`, flush atop the 4.5m street wall with zero gap on `01`/`02`) so golden afternoon sunlight
-    // opens across the courtyard flagstones & mosaic instead of being choked by a deep front roof wing!
-    if (isNikiasPastas) {
-      const frontCapD = eave + 0.12;
-      const frontCapZ = hd + eave - frontCapD * 0.5;
-      const frontCapY = h + 0.08;
-      roofGeos.push(
-        boxG(w + eave * 2, 0.16, frontCapD, 0, frontCapY, frontCapZ, 0.12, 0, 0),
-        boxG(w + eave * 2, 0.18, wingD + 0.14, 0, roofBaseY + 0.02, zBackC,   slope, 0, 0),
-        boxG(wingW + 0.14, 0.18, d + eave * 1.4, xLeftC,  roofBaseY + 0.02, 0, 0, 0,  slope),
-        boxG(wingW + 0.14, 0.18, d + eave * 1.4, xRightC, roofBaseY + 0.02, 0, 0, 0, -slope),
-      );
-    } else {
-      roofGeos.push(
-        boxG(w + eave * 2, 0.18, wingD + 0.14, 0, roofBaseY + 0.02, zFrontC, -slope, 0, 0),
-        boxG(w + eave * 2, 0.18, wingD + 0.14, 0, roofBaseY + 0.02, zBackC,   slope, 0, 0),
-        boxG(wingW + 0.14, 0.18, cd + 0.55, xLeftC,  roofBaseY + 0.02, 0, 0, 0,  slope),
-        boxG(wingW + 0.14, 0.18, cd + 0.55, xRightC, roofBaseY + 0.02, 0, 0, 0, -slope),
-      );
-    }
-    // Exact outer & inner eave elevations
-    const outerEaveY = roofBaseY + (wingD * 0.5) * sinS - 0.04;
-    const innerEaveY = roofBaseY - (wingD * 0.5) * sinS - 0.04;
-    const frontOuterY = isNikiasPastas ? h + 0.04 : outerEaveY;
-    // Continuous carved timber fascia boards (`simai`) sealing the outer & courtyard edges smoothly
-    darkWoodGeos.push(
-      boxG(w + eave * 2 + 0.06, 0.18, 0.09, 0, frontOuterY,  hd + eave - 0.04),
-      boxG(w + eave * 2 + 0.06, 0.18, 0.09, 0, outerEaveY, -hd - eave + 0.04),
-      boxG(0.09, 0.18, d + eave * 2 + 0.06, -hw - eave + 0.04, outerEaveY, 0),
-      boxG(0.09, 0.18, d + eave * 2 + 0.06,  hw + eave - 0.04, outerEaveY, 0),
-      boxG(cw + 0.24, 0.18, 0.10, 0, innerEaveY + 0.02, -cd * 0.5),
-      boxG(0.10, 0.18, isNikiasPastas ? (hd + cd * 0.5) : (cd + 0.24), -cw * 0.5, innerEaveY + 0.02, isNikiasPastas ? (hd - cd * 0.5) * 0.5 : 0),
-      boxG(0.10, 0.18, isNikiasPastas ? (hd + cd * 0.5) : (cd + 0.24),  cw * 0.5, innerEaveY + 0.02, isNikiasPastas ? (hd - cd * 0.5) * 0.5 : 0),
-    );
-    if (!isNikiasPastas) {
-      darkWoodGeos.push(boxG(cw + 0.24, 0.18, 0.10, 0, innerEaveY + 0.02, cd * 0.5));
-    }
-    // Continuous sleek terracotta coping cap along outer parapet eave (NO tall vertical domino sticks!)
-    terraGeos.push(
-      boxG(w + eave * 2 + 0.12, 0.10, 0.24, 0, frontOuterY + 0.12,  hd + eave - 0.08),
-      boxG(w + eave * 2 + 0.12, 0.10, 0.24, 0, outerEaveY + 0.12, -hd - eave + 0.08),
-      boxG(0.24, 0.10, d + eave * 2 + 0.12, -hw - eave + 0.08, outerEaveY + 0.12, 0),
-      boxG(0.24, 0.10, d + eave * 2 + 0.12,  hw + eave - 0.08, outerEaveY + 0.12, 0),
-    );
-
-    // Projecting cedar rafter tails cleanly tucked UNDER the terracotta roof slab!
-    for (let rx = -hw - eave + 0.36; rx <= hw + eave - 0.36; rx += 0.56) {
-      if (isNikiasPastas) {
-        const frontCapD = eave + 0.10;
-        const frontCapZ = hd + eave - frontCapD * 0.5;
-        woodGeos.push(
-          boxG(0.09, 0.11, frontCapD, rx, h - 0.01, frontCapZ, 0.12, 0, 0),
-          boxG(0.09, 0.12, wingD - 0.08, rx, roofBaseY - 0.12, zBackC, slope, 0, 0),
-        );
-        terraGeos.push(
-          cylG(0.048, 0.054, frontCapD, 6, rx, h + 0.17, frontCapZ, Math.PI * 0.5 + 0.12, 0, 0),
-          cylG(0.048, 0.054, wingD, 6, rx, roofBaseY + 0.11, zBackC, Math.PI * 0.5 + slope, 0, 0),
-        );
-      } else {
-        woodGeos.push(
-          boxG(0.09, 0.12, wingD - 0.08, rx, roofBaseY - 0.12, zFrontC, -slope, 0, 0),
-          boxG(0.09, 0.12, wingD - 0.08, rx, roofBaseY - 0.12, zBackC,   slope, 0, 0),
-        );
-        // 3D raised half-round terracotta cover tiles (`imbrices`) hugging the roof slope
-        terraGeos.push(
-          cylG(0.048, 0.054, wingD, 6, rx, roofBaseY + 0.11, zFrontC, Math.PI * 0.5 - slope, 0, 0),
-          cylG(0.048, 0.054, wingD, 6, rx, roofBaseY + 0.11, zBackC,  Math.PI * 0.5 + slope, 0, 0),
-        );
-      }
-    }
-    for (let rz = -hd - eave + 0.42; rz <= hd + eave - 0.42; rz += 0.56) {
-      woodGeos.push(
-        boxG(eave + 0.28, 0.12, 0.09, -hw - eave * 0.44, outerEaveY - 0.11, rz),
-        boxG(eave + 0.28, 0.12, 0.09,  hw + eave * 0.44, outerEaveY - 0.11, rz),
-      );
-    }
-    for (let rz = -cd * 0.44; rz <= cd * 0.44; rz += 0.56) {
-      woodGeos.push(
-        boxG(wingW - 0.06, 0.12, 0.09, xLeftC,  roofBaseY - 0.12, rz, 0, 0,  slope),
-        boxG(wingW - 0.06, 0.12, 0.09, xRightC, roofBaseY - 0.12, rz, 0, 0, -slope),
-      );
-    }
-    // Carved terracotta rainwater spouts along the inner courtyard rim
-    for (const sx of [-cw * 0.36, 0, cw * 0.36]) {
-      if (!isNikiasPastas) {
-        terraGeos.push(
-          cylG(0.050, 0.058, 0.34, 8, sx, innerEaveY + 0.04,  cd * 0.5 - 0.15, Math.PI * 0.5, 0, 0),
-        );
-      }
-      terraGeos.push(
-        cylG(0.050, 0.058, 0.34, 8, sx, innerEaveY + 0.04, -cd * 0.5 + 0.15, Math.PI * 0.5, 0, 0),
-      );
-    }
+    addCourtyardRoof(spec,{boxG,cylG,roofGeos,terraGeos,woodGeos,darkWoodGeos,pergolaGeos});
 
     // Sculpted 16-Flute STONE DORIC PERISTYLE COLUMNS + full stone/cedar architrave framing the open courtyard!
     const archY = h - 0.36;
@@ -6591,14 +6490,14 @@ function buildEnterableShell(spec, mats) {
   // ZERO floating props over stair flights or high west-side retaining walls!)
   const closedSide = isParallelStair ? -stairPlan.stairDir : -1;
   if (!isParallelStair) {
-    placeGlbProp(g, 'potted_plant_02', { x: doorW * 0.5 + 0.96, y: -0.02, z: hd + 0.48, ry: 0.65 + (bSeed % 5) * 0.3, scale: 1.04 });
+    furnish(g, 'potted_plant_02', { x: doorW * 0.5 + 0.96, y: -0.02, z: hd + 0.48, ry: 0.65 + (bSeed % 5) * 0.3, scale: 1.04 });
     if (isCommercial) {
       terraGeos.push(...buildAtticAmphoraGeos(-doorW * 0.5 - 0.92, -0.02, hd + 0.46, 0.66, 0.4, 0.0, 0.12));
     }
     // Bound twig street broom (`saron`) leaning casually against the right doorway cheek/jamb (`02`!)
     addHandWhiskBroom(doorW * 0.5 + 0.40, 0.0, hd + 0.44, 0.25, 0.14, woodGeos, ropeGeos, strawGeos);
   } else {
-    placeGlbProp(g, 'potted_plant_02', { x: closedSide * 1.38, y: 0.0, z: hd + 1.04, ry: 0.65 + (bSeed % 5) * 0.3, scale: 1.02 });
+    furnish(g, 'potted_plant_02', { x: closedSide * 1.38, y: 0.0, z: hd + 1.04, ry: 0.65 + (bSeed % 5) * 0.3, scale: 1.02 });
     if (isCommercial) {
       terraGeos.push(...buildAtticAmphoraGeos(closedSide * 1.38, 0.0, hd + 0.42, 0.66, 0.4, 0.0, 0.10));
     }
@@ -6654,9 +6553,9 @@ function buildEnterableShell(spec, mats) {
     benchCushion.userData.castShadow = false;
     benchCushion.receiveShadow = true;
     g.add(benchCushion);
-    placeGlbProp(g, 'throw_pillows_01', { x: bx + 0.56, y: benchBaseY + 0.62, z: benchZ - 0.08, ry: -0.35, scale: 0.68 });
+    furnish(g, 'throw_pillows_01', { x: bx + 0.56, y: benchBaseY + 0.62, z: benchZ - 0.08, ry: -0.35, scale: 0.68 });
     // Terracotta herb planter tucked beside the exterior stone street bench (grounded on stoop or cobbles!)
-    placeGlbProp(g, 'potted_plant_02', { x: bx + (isParallelStair ? closedSide * 1.08 : -1.12), y: benchBaseY, z: benchZ + 0.02, ry: 0.8, scale: 0.92 });
+    furnish(g, 'potted_plant_02', { x: bx + (isParallelStair ? closedSide * 1.08 : -1.12), y: benchBaseY, z: benchZ + 0.02, ry: 0.8, scale: 0.92 });
 
     // AUTHENTIC 406 BCE ATHENIAN DOORWAY HERM (`Hermes Propylaios` pillar beside the entrance, doorway sightline 100% clear!):
     const hermX = isParallelStair ? closedSide * 1.40 : -1.98;
@@ -6687,7 +6586,7 @@ function buildEnterableShell(spec, mats) {
       boxG(0.24,  0.045, 0.21,  hermX,         hermBaseY + 1.26, hermZ),
     );
     // Sculpted Classical marble bust (`marble_bust_01`) seated squarely atop the weathered Herm collar!
-    placeGlbProp(g, 'marble_bust_01', { x: hermX, y: hermBaseY + 1.27, z: hermZ, ry: 0.22, scale: 0.72 });
+    furnish(g, 'marble_bust_01', { x: hermX, y: hermBaseY + 1.27, z: hermZ, ry: 0.22, scale: 0.72 });
     // Small draped votive olive-leaf offering garland & faded crimson fillet ribbon across the Herm shoulders
     for (const [gx, gy, grz] of [[-0.08, 1.12, 0.32], [0.0, 1.07, 0.02], [0.08, 1.12, -0.30]]) {
       const gc = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.14), mats.ivyClusterCard);
@@ -6702,8 +6601,15 @@ function buildEnterableShell(spec, mats) {
     filletL.castShadow = false; filletL.userData.castShadow = false;
     filletR.castShadow = false; filletR.userData.castShadow = false;
     g.add(filletL, filletR);
-    // Small lit terracotta offering oil lamp resting on the front-right corner of the Herm's stepped stone base!
-    addAtticOilLamp(hermX + 0.12, hermBaseY + 0.12, hermZ + 0.16, 0.45, 1.05, terraGeos, lampGeos);
+    // At the market the old position buried the wick in the stair cheek.
+    // Rest the entire reservoir on its 28 cm coping, clear of the plinth.
+    if(spec.id==='choragos-house-south' && !isParallelStair){
+      const x=-(stairPlan.landingHalfW+.12), z=hd+landingDepth*.58;
+      addAtticOilLamp(x,.295,z,-.62,1.05,terraGeos,lampGeos);
+      addContactShadowDecals(g,[[x,.297,z,.153,.153]],mats.contactShadow);
+    }else{
+      addAtticOilLamp(hermX + 0.12, hermBaseY + 0.12, hermZ + 0.16, 0.45, 1.05, terraGeos, lampGeos);
+    }
 
     // RIGHT WALL PLANE STORYTELLING (`02`): Forged bronze wall hook holding a woven Choragic olive-laurel victory wreath (`stephanos`)
     const wrX = doorW * 0.5 + 1.38;
@@ -6731,12 +6637,12 @@ function buildEnterableShell(spec, mats) {
 
     // Break up large empty cream doorway wall (`02`): warm fired terracotta water jar + pitcher + grounded wicker basket (cleanly spaced clear of potted plant!)
     if (!isParallelStair) {
-      placeGlbProp(g, 'ceramic_vase_01',  { x: doorW * 0.5 + 1.38, y: -0.02, z: hd + 0.40, ry:  0.42, scale: 0.76 });
-      placeGlbProp(g, 'ceramic_vase_04',  { x: doorW * 0.5 + 1.64, y: -0.02, z: hd + 0.52, ry: -0.65, scale: 0.56 });
-      placeGlbProp(g, 'wicker_basket_02', { x: doorW * 0.5 + 1.98, y: -0.02, z: hd + 0.46, ry: -0.52, scale: 0.94 });
+      furnish(g, 'ceramic_vase_01',  { x: doorW * 0.5 + 1.38, y: -0.02, z: hd + 0.40, ry:  0.42, scale: 0.76 });
+      furnish(g, 'ceramic_vase_04',  { x: doorW * 0.5 + 1.64, y: -0.02, z: hd + 0.52, ry: -0.65, scale: 0.56 });
+      furnish(g, 'wicker_basket_02', { x: doorW * 0.5 + 1.98, y: -0.02, z: hd + 0.46, ry: -0.52, scale: 0.94 });
     } else {
-      placeGlbProp(g, 'ceramic_vase_01',  { x: closedSide * 0.98, y: 0.0, z: hd + 1.14, ry:  0.42, scale: 0.72 });
-      placeGlbProp(g, 'wicker_basket_02', { x: closedSide * 1.40, y: 0.0, z: hd + 0.76, ry: -0.52, scale: 0.86 });
+      furnish(g, 'ceramic_vase_01',  { x: closedSide * 0.98, y: 0.0, z: hd + 1.14, ry:  0.42, scale: 0.72 });
+      furnish(g, 'wicker_basket_02', { x: closedSide * 1.40, y: 0.0, z: hd + 0.76, ry: -0.52, scale: 0.86 });
     }
 
     // LEFT WALL PLANE: Weathered Attic owner inscription on House of Nikias (`ΟΙΚΙΑ ΝΙΚΙΟΥ ΧΟΡΗΓΟΥ · ΤΡΙΠΟΔΩΝ Δ`)!
@@ -6833,7 +6739,7 @@ function buildEnterableShell(spec, mats) {
   }
   addContactShadowDecals(g, extShadows, mats.contactShadow);
 
-  const wallMat = plasterWallMaterial({ tint: spec.stuccoTint || 0xddd0ba });
+  const wallMat = geometryOnly ? mats.limewash : plasterWallMaterial({ tint: spec.stuccoTint || 0xddd0ba });
   const addM = (geos, mat, cast = false) => {
     const merged = safeMerge(geos);
     if (!merged) return;
@@ -6841,6 +6747,8 @@ function buildEnterableShell(spec, mats) {
     m.castShadow = cast;
     m.userData.castShadow = cast;
     m.receiveShadow = true;
+    if(frontLight && [wallMat,mats.limestone,mats.palePoros,mats.marbleTrim].includes(mat))
+      lightFacade(m,facadeGrid(merged,hd),frontLight);
     g.add(m);
   };
   addM(stoneGeos, mats.limestone, true);
@@ -6949,7 +6857,7 @@ function buildEnterableShell(spec, mats) {
 // ============================================================================
 // 7. MUSEUM-GRADE WALK-IN INTERIORS (ZERO MODERN PROPS, ARTICULATED WALLS!)
 // ============================================================================
-function buildFurnishedInterior(spec, floorY, mats) {
+function buildFurnishedInterior(spec, floorY, mats, people) {
   const g = new THREE.Group();
   g.name = `streamed-interior:${spec.id}`;
   g.userData._staggerGlbMount = true;
@@ -7047,9 +6955,10 @@ function buildFurnishedInterior(spec, floorY, mats) {
   };
 
   const liningGeos = buildWallLiningGeos();
+  const household = archetype === 'andron_courtyard' ? andronPlan(spec.id) : null;
   let liningMat = mats.plasterWarm;
   if (isAristocratic) {
-    liningMat = mats.getFrescoWall(archetype, h);
+    liningMat = mats.getFrescoWall(household?.wall ?? archetype, h);
   } else if (archetype === 'pottery_workshop' || archetype === 'olive_press' || archetype === 'sculptor_atelier') {
     liningMat = mats.getMudbrickWall(archetype, h);
   } else if (archetype === 'bakery' || archetype === 'tavern') {
@@ -7145,6 +7054,7 @@ function buildFurnishedInterior(spec, floorY, mats) {
   //   - ZERO iron-crank windlass, ZERO medieval goblets, ZERO pirate chest, ZERO mirror symmetry!
   // ==========================================================================
   if (archetype === 'andron_courtyard') {
+    const { rehearsal, tableX: tblX, lampX, couchX } = household;
     // A. Toned-Down Pale Weathered Poros Limestone Courtyard Wellhead (`Puteal`, shifted left & compact so axis opens cleanly to the Andron!)
     const wellX = -2.32;
     const wellZ = 0.80;
@@ -7286,7 +7196,7 @@ function buildFurnishedInterior(spec, floorY, mats) {
       );
       addAtticOilLamp(sx, 2.64, -hd + 0.23, sx < 0 ? 0.4 : -0.4, 1.05, terraGeos, emberGeos);
     }
-    for (const [gx, gy, grz] of [[-0.58, 3.30, -0.18], [0.0, 3.34, 0.02], [0.58, 3.30, 0.18]]) {
+    for (const [gx, gy, grz] of rehearsal ? [] : [[-0.58, 3.30, -0.18], [0.0, 3.34, 0.02], [0.58, 3.30, 0.18]]) {
       const gar = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.34), mats.oliveCanopyCard);
       gar.position.set(gx, gy, -hd + 0.11);
       gar.rotation.z = grz;
@@ -7330,79 +7240,89 @@ function buildFurnishedInterior(spec, floorY, mats) {
     // Solid-pot Mediterranean herb planters along the sunlit peristyle colonnade (axis `x ∈ [-1.55, +1.55]` to Andron stays 100% OPEN!)
     placeGlbProp(g, 'potted_plant_02', { x: -3.08, y: platY, z: -1.86, ry:  1.55, scale: 1.06 });
     placeGlbProp(g, 'potted_plant_02', { x:  3.04, y: platY, z: -1.94, ry: -0.92, scale: 0.92 });
-    // 3 foreground CC0 scanned potted plants flanking the left & right Doric columns along the colonnade!
-    placeGlbProp(g, 'potted_plant_02', { x: -2.02, y: 0.02,  z: -1.52, ry:  0.55, scale: 1.18 });
-    placeGlbProp(g, 'potted_plant_02', { x:  1.98, y: 0.02,  z: -1.48, ry: -1.25, scale: 1.12 });
-    placeGlbProp(g, 'potted_plant_02', { x:  2.52, y: 0.14,  z: -0.68, ry: -1.75, scale: 1.04 });
-    // AUTHENTIC 406 BCE WALL-LEANING UPRIGHT GREEK WARP-WEIGHTED WEAVING LOOM (`Histos`)!
-    // Leans physically back (`0.13 rad`) against the sunlit back portico wall (`x = -2.62, z = -hd + 0.26`, cleanly BELOW the shrine alcove & LEFT of the pilaster, ZERO freestanding railing look!)
     const lmX = -2.62, lmZ = -hd + 0.26, lmRy = 0.04, lmW = 1.06, lmH = 1.84;
-    const lmCos = Math.cos(lmRy), lmSin = Math.sin(lmRy);
-    const lmLoc = (lx, ly, lz) => [lmX + lx * lmCos + lz * lmSin, platY + ly, lmZ - lx * lmSin + lz * lmCos];
-    const lmRod = (r, len, ly, lz) => {
-      const gRod = new THREE.CylinderGeometry(r, r, len, 10);
-      gRod.rotateZ(Math.PI * 0.5);
-      gRod.rotateY(lmRy);
-      gRod.translate(...lmLoc(0, ly, lz));
-      return normalizeGeo(gRod);
-    };
-    // Wall-leaning carved cedar uprights resting on floor shoes (`z + 0.14`) and leaning back against the plaster wall (`z - 0.10`)
-    for (const sx of [-lmW * 0.5, lmW * 0.5]) {
-      const [ux, uy, uz] = lmLoc(sx, lmH * 0.5, 0.02);
-      darkWoodGeos.push(
-        cylG(0.032, 0.038, lmH, 8, ux, uy, uz, -0.13, lmRy, 0),
-        boxG(0.095, 0.045, 0.22, ...lmLoc(sx, 0.022, 0.12), 0, lmRy, 0),
-      );
-    }
-    darkWoodGeos.push(
-      lmRod(0.036, lmW + 0.18, lmH - 0.06, -0.10), // upper cloth beam leaning against wall
-      lmRod(0.020, lmW + 0.12, 0.72,  0.04),       // lower heddle rod
-      lmRod(0.018, lmW + 0.08, 0.52,  0.07),       // lower shed rod
-    );
-    // Taller richly woven Attic wool cloth (72% woven cloth + 48 fine vertical warp threads!)
-    const loomClothM = new THREE.Mesh(new THREE.PlaneGeometry(lmW - 0.10, 1.48), mats.halfWovenCloth);
-    loomClothM.position.set(...lmLoc(0, 1.04, -0.01));
-    loomClothM.rotation.order = 'YXZ';
-    loomClothM.rotation.y = lmRy;
-    loomClothM.rotation.x = -0.13;
-    loomClothM.castShadow = false;
-    loomClothM.userData.castShadow = false;
-    loomClothM.receiveShadow = true;
-    g.add(loomClothM);
-    // 12 Small Staggered Pyramidal Terracotta Loom-Weights (`agnuthes`) tensioning the 48 fine warp threads!
-    for (let wi = 0; wi < 12; wi++) {
-      const wx = -lmW * 0.42 + (wi / 11) * (lmW * 0.84);
-      const wy = 0.22 + (wi % 2) * 0.04;
-      terraGeos.push(latheG([[0.022, 0], [0.026, 0.030], [0.011, 0.078]], 6, ...lmLoc(wx, wy, 0.09)));
-    }
-    // Authentic 406 BCE Woven Wool Basket (`Kalathos`) brimming with unspun cream & madder-dyed wool skeins + wooden drop-spindle (`atraktos`) by left column!
     const wb03X = -1.78, wb03Z = -0.76;
-    placeGlbProp(g, 'wicker_basket_02', { x: wb03X, y: 0.02, z: wb03Z, ry: 0.35, scale: 0.94 });
-    const woolPuff = (ox, oy, oz, rx, ry, rz, arr) => {
-      const sp = new THREE.IcosahedronGeometry(1.0, 1);
-      sp.scale(rx, ry, rz);
-      sp.translate(wb03X + ox, oy, wb03Z + oz);
-      arr.push(normalizeGeo(sp));
-    };
-    woolPuff(-0.04, 0.33, -0.02, 0.125, 0.088, 0.115, linenGeos);
-    woolPuff( 0.06, 0.34,  0.04, 0.110, 0.080, 0.100, clothCrimson);
-    woolPuff(-0.01, 0.39,  0.02, 0.095, 0.068, 0.090, linenGeos);
-    // Leaning cedar drop-spindle (`atraktos`) with terracotta whorl resting naturally across the wool basket rim!
-    woodGeos.push(cylG(0.008, 0.006, 0.36, 7, wb03X + 0.08, 0.39, wb03Z + 0.07, 0.25, 0.42, -0.72));
-    terraGeos.push(cylG(0.026, 0.018, 0.024, 10, wb03X + 0.02, 0.34, wb03Z + 0.04, 0.25, 0.42, -0.72));
+    if (!rehearsal) {
+      // 3 foreground CC0 scanned potted plants flanking the left & right Doric columns along the colonnade!
+      placeGlbProp(g, 'potted_plant_02', { x: -2.02, y: 0.02,  z: -1.52, ry:  0.55, scale: 1.18 });
+      placeGlbProp(g, 'potted_plant_02', { x:  1.98, y: 0.02,  z: -1.48, ry: -1.25, scale: 1.12 });
+      placeGlbProp(g, 'potted_plant_02', { x:  2.52, y: 0.14,  z: -0.68, ry: -1.75, scale: 1.04 });
+      // AUTHENTIC 406 BCE WALL-LEANING UPRIGHT GREEK WARP-WEIGHTED WEAVING LOOM (`Histos`)!
+      // Leans physically back (`0.13 rad`) against the sunlit back portico wall (`x = -2.62, z = -hd + 0.26`, cleanly BELOW the shrine alcove & LEFT of the pilaster, ZERO freestanding railing look!)
+      const lmCos = Math.cos(lmRy), lmSin = Math.sin(lmRy);
+      const lmLoc = (lx, ly, lz) => [lmX + lx * lmCos + lz * lmSin, platY + ly, lmZ - lx * lmSin + lz * lmCos];
+      const lmRod = (r, len, ly, lz) => {
+        const gRod = new THREE.CylinderGeometry(r, r, len, 10);
+        gRod.rotateZ(Math.PI * 0.5);
+        gRod.rotateY(lmRy);
+        gRod.translate(...lmLoc(0, ly, lz));
+        return normalizeGeo(gRod);
+      };
+      // Wall-leaning carved cedar uprights resting on floor shoes (`z + 0.14`) and leaning back against the plaster wall (`z - 0.10`)
+      for (const sx of [-lmW * 0.5, lmW * 0.5]) {
+        const [ux, uy, uz] = lmLoc(sx, lmH * 0.5, 0.02);
+        darkWoodGeos.push(
+          cylG(0.032, 0.038, lmH, 8, ux, uy, uz, -0.13, lmRy, 0),
+          boxG(0.095, 0.045, 0.22, ...lmLoc(sx, 0.022, 0.12), 0, lmRy, 0),
+        );
+      }
+      darkWoodGeos.push(
+        lmRod(0.036, lmW + 0.18, lmH - 0.06, -0.10), // upper cloth beam leaning against wall
+        lmRod(0.020, lmW + 0.12, 0.72,  0.04),       // lower heddle rod
+        lmRod(0.018, lmW + 0.08, 0.52,  0.07),       // lower shed rod
+      );
+      // Taller richly woven Attic wool cloth (72% woven cloth + 48 fine vertical warp threads!)
+      const loomClothM = new THREE.Mesh(new THREE.PlaneGeometry(lmW - 0.10, 1.48), mats.halfWovenCloth);
+      loomClothM.position.set(...lmLoc(0, 1.04, -0.01));
+      loomClothM.rotation.order = 'YXZ';
+      loomClothM.rotation.y = lmRy;
+      loomClothM.rotation.x = -0.13;
+      loomClothM.castShadow = false;
+      loomClothM.userData.castShadow = false;
+      loomClothM.receiveShadow = true;
+      g.add(loomClothM);
+      // 12 Small Staggered Pyramidal Terracotta Loom-Weights (`agnuthes`) tensioning the 48 fine warp threads!
+      for (let wi = 0; wi < 12; wi++) {
+        const wx = -lmW * 0.42 + (wi / 11) * (lmW * 0.84);
+        const wy = 0.22 + (wi % 2) * 0.04;
+        terraGeos.push(latheG([[0.022, 0], [0.026, 0.030], [0.011, 0.078]], 6, ...lmLoc(wx, wy, 0.09)));
+      }
+      // Authentic 406 BCE Woven Wool Basket (`Kalathos`) brimming with unspun cream & madder-dyed wool skeins + wooden drop-spindle (`atraktos`) by left column!
+      placeGlbProp(g, 'wicker_basket_02', { x: wb03X, y: 0.02, z: wb03Z, ry: 0.35, scale: 0.94 });
+      const woolPuff = (ox, oy, oz, rx, ry, rz, arr) => {
+        const sp = new THREE.IcosahedronGeometry(1.0, 1);
+        sp.scale(rx, ry, rz);
+        sp.translate(wb03X + ox, oy, wb03Z + oz);
+        arr.push(normalizeGeo(sp));
+      };
+      woolPuff(-0.04, 0.33, -0.02, 0.125, 0.088, 0.115, linenGeos);
+      woolPuff( 0.06, 0.34,  0.04, 0.110, 0.080, 0.100, clothCrimson);
+      woolPuff(-0.01, 0.39,  0.02, 0.095, 0.068, 0.090, linenGeos);
+      // Leaning cedar drop-spindle (`atraktos`) with terracotta whorl resting naturally across the wool basket rim!
+      woodGeos.push(cylG(0.008, 0.006, 0.36, 7, wb03X + 0.08, 0.39, wb03Z + 0.07, 0.25, 0.42, -0.72));
+      terraGeos.push(cylG(0.026, 0.018, 0.024, 10, wb03X + 0.02, 0.34, wb03Z + 0.04, 0.25, 0.42, -0.72));
+    }
 
     // Open-sky sunlit courtyard: gentle warm altar glow so pale poros altar crown never blows out hot orange!
     hearthLocal = [altX, 1.24, altZ];
     hearthIntensity = 3.2;
     hearthColor = 0xffb26b;
-    // D. Asymmetric Articulated Back Wall — Draped Folded Center Tapestry + Flush Cedar Shrine Alcove + Right Display Shelf!
-    const centerTap = new THREE.Mesh(buildHangingTapestryGeo(1.52, 1.92), mats.tapestryCloth);
-    centerTap.position.set(0.06, 2.52, -hd + 0.11);
-    centerTap.castShadow = false;
-    centerTap.userData.castShadow = false;
-    centerTap.receiveShadow = true;
-    g.add(centerTap);
-    darkWoodGeos.push(cylG(0.028, 0.028, 1.80, 8, 0.06, 3.50, -hd + 0.11, 0, 0, Math.PI * 0.5));
+    // The sponsor's lyre occupies the clear panel between the blue cloths.
+    for (const [x, width, height] of household.hangings) {
+      const cloth = new THREE.Mesh(buildHangingTapestryGeo(width, height),
+        rehearsal ? mats.tapestryBlueCloth : mats.tapestryCloth);
+      cloth.position.set(x, 3.48 - height / 2, -hd + .122);
+      cloth.castShadow = cloth.userData.castShadow = false;
+      cloth.receiveShadow = true;
+      g.add(cloth);
+      darkWoodGeos.push(cylG(.028, .028, width + .22, 8, x, 3.50, -hd + .122, 0, 0, Math.PI / 2));
+    }
+    if (rehearsal) {
+      const lyre = wallLyre(-hd + .05);
+      darkWoodGeos.push(...lyre.wood.map(normalizeGeo));
+      bronzeGeos.push(...lyre.bronze.map(normalizeGeo));
+      scrollGeos.push(...lyre.strings.map(normalizeGeo));
+    }
     // Left bay: Flush rectangular household shrine alcove w/ weathered cedar lintel & bronze votive (NO white arched mini-oven!)
     addFlushWallAlcove(-3.12, 2.34, -hd + 0.05, 0, 'timber_shrine', {
       woodGeos, darkWoodGeos, darkInsideGeos, terraGeos, unfiredClayGeos, blackGlossGeos, bronzeGeos, emberGeos,
@@ -7424,10 +7344,12 @@ function buildFurnishedInterior(spec, floorY, mats) {
 
     // E. 3 Sculpted Lathe-Turned Cedar KLINAI Couches + Pillowed Wool Mattresses + Folded Draped Wool Throws!
     const klinai = [
-      { x: 0.04, z: -hd + 0.88, ry: 0.02, hasThrow: true, throwOff: 0.48 },
+      { x: couchX, z: -hd + 0.88, ry: 0.02, hasThrow: !rehearsal, throwOff: 0.48 },
       { x: -hw + 0.96, z: -hd + 2.36, ry: Math.PI * 0.5 - 0.03, hasThrow: false, throwOff: 0 },
       { x:  hw - 0.96, z: -hd + 2.42, ry: -Math.PI * 0.5 + 0.04, hasThrow: true, throwOff: -0.35 },
     ];
+    const wool = rehearsal ? clothSaffron : clothCrimson;
+    const piping = rehearsal ? clothCrimson : clothSaffron;
     for (const k of klinai) {
       const cosK = Math.cos(k.ry);
       const sinK = Math.sin(k.ry);
@@ -7456,11 +7378,11 @@ function buildFurnishedInterior(spec, floorY, mats) {
       bronzeGeos.push(cylG(0.068, 0.078, 0.06, 12, bfx, bfy, bfz, Math.PI * 0.5, k.ry, 0));
 
       const [mx, my, mz] = loc(0.04, legH + 0.19, 0);
-      clothCrimson.push(buildKlineMattressGeo(1.90, 0.18, 0.80, mx, my, mz, k.ry));
+      wool.push(buildKlineMattressGeo(1.90, 0.18, 0.80, mx, my, mz, k.ry));
       const [vx, vy, vz] = loc(0.04, legH - 0.04, 0.43);
-      clothCrimson.push(boxG(1.86, 0.22, 0.03, vx, vy, vz, 0, k.ry, 0));
+      wool.push(boxG(1.86, 0.22, 0.03, vx, vy, vz, 0, k.ry, 0));
       const [gx, gy, gz] = loc(0.04, legH - 0.13, 0.44);
-      clothSaffron.push(boxG(1.86, 0.04, 0.032, gx, gy, gz, 0, k.ry, 0));
+      piping.push(boxG(1.86, 0.04, 0.032, gx, gy, gz, 0, k.ry, 0));
 
       const [px, py, pz] = loc(-0.62, legH + 0.27, 0);
       placeGlbProp(g, 'throw_pillows_01', { x: px, y: py, z: pz, ry: k.ry + Math.PI * 0.5 + 0.14, scale: 0.84 });
@@ -7473,27 +7395,38 @@ function buildFurnishedInterior(spec, floorY, mats) {
     }
 
     // F. Symposium Table (`small_wooden_table_01`) + Attic Red-Figure Krater, Black-Gloss Kylikes/Skyphoi, Stacked Papyrus Scrolls & Bronze Mirror/Casket!
-    const tblX = -0.06;
     const tblZ = -hd + 2.04;
     const tblScale = 0.84;
     const tblTopY = platY + 0.72 * tblScale;
     placeGlbProp(g, 'small_wooden_table_01', { x: tblX, y: platY, z: tblZ, ry: -0.06, scale: tblScale });
-    redFigGeos.push(...buildAtticKraterGeos(tblX - 0.04, tblTopY, tblZ - 0.04, 0.40, 0.45));
-    // Authentic Classical Greek vessels: black-gloss trefoil wine pitcher (`oinochoe`), kantharos, kylikes + bronze `lebes` on shelf!
-    placeGlbProp(g, 'carved_wooden_plate', { x: tblX + 0.14, y: tblTopY, z: tblZ + 0.14, ry: 0.45, scale: 0.82 });
-    placeGlbProp(g, 'food_pomegranate_01', { x: tblX + 0.12, y: tblTopY + 0.024, z: tblZ + 0.15, ry: 0.6, scale: 0.96 });
-    placeGlbProp(g, 'food_apple_01',       { x: tblX + 0.20, y: tblTopY + 0.024, z: tblZ + 0.12, ry: 1.2, scale: 0.94 });
     bronzeGeos.push(...buildBronzeLebesGeos(3.12, 2.11, -hd + 0.22, 0.72, -0.4));
-    blackGlossGeos.push(
-      ...buildAtticOinochoeGeos(tblX + 0.26, tblTopY, tblZ - 0.14, 0.28, -0.82),
-      ...buildAtticKantharosGeos(tblX + 0.34, tblTopY, tblZ + 0.04, 0.98, 0.5),
-      ...buildAtticKylixGeos(tblX - 0.36, tblTopY, tblZ + 0.06, 1.05, 0.35),
-      ...buildAtticSkyphosGeos(tblX - 0.20, tblTopY, tblZ + 0.16, 1.00, -0.50),
-      ...buildAtticKylixGeos(tblX + 0.18, tblTopY, tblZ + 0.18, 0.96, 1.2, 0.0),
-    );
-    placeGlbProp(g, 'carved_wooden_plate', { x: tblX + 0.34, y: tblTopY, z: tblZ + 0.06, ry: 0.42, scale: 0.84 });
-    placeGlbProp(g, 'food_pomegranate_01', { x: tblX + 0.31, y: tblTopY + 0.025, z: tblZ + 0.05, ry: 0.2, scale: 1.0 });
-    placeGlbProp(g, 'food_apple_01',       { x: tblX + 0.38, y: tblTopY + 0.025, z: tblZ + 0.09, ry: 1.1, scale: 1.0 });
+    if (rehearsal) {
+      // A partly opened roll and ink cup in place of the symposium service.
+      const rollX = tblX - .025;
+      scrollGeos.push(boxG(.37, .003, .248, rollX, tblTopY+.002, tblZ));
+      for (const side of [-1,1]) {
+        const radius = side < 0 ? .036 : .024;
+        scrollGeos.push(cylG(radius, radius, .248, 18, rollX+side*.184, tblTopY+radius, tblZ, Math.PI/2));
+      }
+      darkWoodGeos.push(cylG(.003, .004, .185, 7, tblX+.238, tblTopY+.005, tblZ+.058, Math.PI/2, -.33));
+      blackGlossGeos.push(...buildAtticSkyphosGeos(tblX+.295, tblTopY, tblZ-.128, .73, -.21));
+    } else {
+      redFigGeos.push(...buildAtticKraterGeos(tblX - 0.04, tblTopY, tblZ - 0.04, 0.40, 0.45));
+      // Authentic Classical Greek vessels: black-gloss trefoil wine pitcher (`oinochoe`), kantharos, kylikes + bronze `lebes` on shelf!
+      placeGlbProp(g, 'carved_wooden_plate', { x: tblX + 0.14, y: tblTopY, z: tblZ + 0.14, ry: 0.45, scale: 0.82 });
+      placeGlbProp(g, 'food_pomegranate_01', { x: tblX + 0.12, y: tblTopY + 0.024, z: tblZ + 0.15, ry: 0.6, scale: 0.96 });
+      placeGlbProp(g, 'food_apple_01',       { x: tblX + 0.20, y: tblTopY + 0.024, z: tblZ + 0.12, ry: 1.2, scale: 0.94 });
+      blackGlossGeos.push(
+        ...buildAtticOinochoeGeos(tblX + 0.26, tblTopY, tblZ - 0.14, 0.28, -0.82),
+        ...buildAtticKantharosGeos(tblX + 0.34, tblTopY, tblZ + 0.04, 0.98, 0.5),
+        ...buildAtticKylixGeos(tblX - 0.36, tblTopY, tblZ + 0.06, 1.05, 0.35),
+        ...buildAtticSkyphosGeos(tblX - 0.20, tblTopY, tblZ + 0.16, 1.00, -0.50),
+        ...buildAtticKylixGeos(tblX + 0.18, tblTopY, tblZ + 0.18, 0.96, 1.2, 0.0),
+      );
+      placeGlbProp(g, 'carved_wooden_plate', { x: tblX + 0.34, y: tblTopY, z: tblZ + 0.06, ry: 0.42, scale: 0.84 });
+      placeGlbProp(g, 'food_pomegranate_01', { x: tblX + 0.31, y: tblTopY + 0.025, z: tblZ + 0.05, ry: 0.2, scale: 1.0 });
+      placeGlbProp(g, 'food_apple_01',       { x: tblX + 0.38, y: tblTopY + 0.025, z: tblZ + 0.09, ry: 1.1, scale: 1.0 });
+    }
     // Authentic pinched-spout Attic terracotta oil lamp on the symposium table (NO candle!)
     addAtticOilLamp(tblX - 0.40, tblTopY, tblZ - 0.15, 0.65, 1.10, terraGeos, emberGeos);
 
@@ -7524,8 +7457,7 @@ function buildFurnishedInterior(spec, floorY, mats) {
     placeGlbProp(g, 'folding_wooden_stool', { x: -1.42, y: platY, z: tblZ + 0.34, ry: 0.68, scale: 1.0 });
 
     // Bronze fluted candelabra lamp-stand (`lychnouchos`) topped with an authentic bronze/terracotta oil lamp bowl (NO candle!)
-    const lampX = 2.14;
-    const lampZ = -hd + 2.24;
+    const lampZ = -hd + household.lampDepth;
     bronzeGeos.push(
       latheG([
         [0.24, 0.00], [0.22, 0.05], [0.14, 0.12], [0.06, 0.22],
@@ -7535,20 +7467,22 @@ function buildFurnishedInterior(spec, floorY, mats) {
     );
     addAtticOilLamp(lampX, platY + 1.50, lampZ, -0.6, 1.25, terraGeos, emberGeos);
 
-    // Side Walls (Asymmetric!): 3D Draped Indigo Tapestry cleanly clear of left window (>0.55m wall gap!),
-    // plus aged plaster repair patches & lamp soot plume on upper walls (removed cropped right-edge beige apron roll!)
-    const tapMeshL = new THREE.Mesh(buildHangingTapestryGeo(0.86, 1.66), mats.tapestryBlueCloth);
-    tapMeshL.position.set(-hw + 0.11, 2.38, -hd + 0.96);
-    tapMeshL.rotation.y = Math.PI * 0.5;
-    tapMeshL.castShadow = false;
-    tapMeshL.userData.castShadow = false;
-    tapMeshL.receiveShadow = true;
-    g.add(tapMeshL);
-    darkWoodGeos.push(cylG(0.024, 0.024, 0.98, 8, -hw + 0.11, 3.24, -hd + 0.96, Math.PI * 0.5, 0, 0));
+    if (!rehearsal) {
+      // Side Walls (Asymmetric!): 3D Draped Indigo Tapestry cleanly clear of left window (>0.55m wall gap!),
+      // plus aged plaster repair patches & lamp soot plume on upper walls (removed cropped right-edge beige apron roll!)
+      const tapMeshL = new THREE.Mesh(buildHangingTapestryGeo(0.86, 1.66), mats.tapestryBlueCloth);
+      tapMeshL.position.set(-hw + 0.11, 2.38, -hd + 0.96);
+      tapMeshL.rotation.y = Math.PI * 0.5;
+      tapMeshL.castShadow = false;
+      tapMeshL.userData.castShadow = false;
+      tapMeshL.receiveShadow = true;
+      g.add(tapMeshL);
+      darkWoodGeos.push(cylG(0.024, 0.024, 0.98, 8, -hw + 0.11, 3.24, -hd + 0.96, Math.PI * 0.5, 0, 0));
+    }
 
     // Zero misplaced wall smudges in 03 (candelabra stands 2.2m forward of back wall — no smoke hits the plaster!)
     // Kicked-off Classical Greek leather sandals (`sandalia`) tucked casually beside the central kline + baseboard detritus!
-    addGreekSandalsPair(-0.56, platY, -hd + 1.48, 0.32, darkWoodGeos, ropeGeos);
+    addGreekSandalsPair(couchX - .60, platY, -hd + 1.48, 0.32, darkWoodGeos, ropeGeos);
     addFloorEdgeDetritus(g, 'andron_courtyard', hw, hd, platY, mats, 103);
 
     // Courtyard perimeter: sculpted terracotta amphorae, wicker basket, plain Greek wooden `kibotos` chest (NO pirate chest!), marble bust!
@@ -7560,7 +7494,7 @@ function buildFurnishedInterior(spec, floorY, mats) {
     placeGlbProp(g, 'marble_bust_01', { x: -hw + 0.85, y: platY + 0.92, z: -hd + 0.62, ry: 0.55, scale: 0.95 });
     // Leap (b): Grounded single-draw-call Contact Shadows beneath EVERY kline, table, stool, wellhead, altar, amphora stand & basket!
     addContactShadowDecals(g, [
-      [ 0.04,       platY + 0.008, -hd + 0.88, 2.25, 1.15, 0.02],
+      [ couchX,     platY + 0.008, -hd + 0.88, 2.25, 1.15, 0.02],
       [-hw + 0.96,  platY + 0.008, -hd + 2.36, 2.25, 1.15, Math.PI * 0.5 - 0.03],
       [ hw - 0.96,  platY + 0.008, -hd + 2.42, 2.25, 1.15, -Math.PI * 0.5 + 0.04],
       [ tblX,       platY + 0.008, tblZ,       1.22, 0.92, -0.06],
@@ -7573,16 +7507,23 @@ function buildFurnishedInterior(spec, floorY, mats) {
       [ 3.12,       2.11,          -hd + 0.22, 0.30, 0.30, 0.0],
       [ 3.26,       2.11,          -hd + 0.24, 0.24, 0.24, 0.0],
       [ 3.56,       2.11,          -hd + 0.20, 0.22, 0.22, 0.0],
-      [ tblX - 0.04, tblTopY,      tblZ - 0.04, 0.34, 0.34, 0.0],
-      [ tblX + 0.26, tblTopY,      tblZ - 0.14, 0.22, 0.22, 0.0],
+      ...(rehearsal ? [
+        [tblX-.025, tblTopY, tblZ, .5, .33, 0],
+        [tblX+.295, tblTopY, tblZ-.128, .16, .16, 0],
+      ] : [
+        [tblX-.04, tblTopY, tblZ-.04, .34, .34, 0],
+        [tblX+.26, tblTopY, tblZ-.14, .22, .22, 0],
+      ]),
       [-3.08,       platY + 0.008, -1.86,      0.66, 0.66, 0.0],
       [ 3.04,       platY + 0.008, -1.94,      0.62, 0.62, 0.0],
       // Grounded courtyard contact shadows seated cleanly ON TOP of `03`'s `y = 0.020` flagstone floor & `0.14` stylobate!
-      [-2.02,       0.020,         -1.52,      0.78, 0.78, 0.0],
-      [ 1.98,       0.020,         -1.48,      0.76, 0.76, 0.0],
-      [ 2.52,       0.140,         -0.68,      0.60, 0.60, 0.0],
-      [ lmX,        platY + 0.008,  lmZ + 0.08, 1.18, 0.44, lmRy],
-      [ wb03X,      0.020,          wb03Z,     0.82, 0.82, 0.0],
+      ...(rehearsal ? [] : [
+        [-2.02,       0.020,         -1.52,      0.78, 0.78, 0.0],
+        [ 1.98,       0.020,         -1.48,      0.76, 0.76, 0.0],
+        [ 2.52,       0.140,         -0.68,      0.60, 0.60, 0.0],
+        [ lmX,        platY + 0.008,  lmZ + 0.08, 1.18, 0.44, lmRy],
+        [ wb03X,      0.020,          wb03Z,     0.82, 0.82, 0.0],
+      ]),
       [ wellX,      0.020,         wellZ,      1.26, 1.26, 0.0],
       [ wellX + 0.56, 0.020,       wellZ + 0.28, 0.58, 0.58, 0.0],
       [ wellX - 0.52, 0.020,       wellZ + 0.44, 0.64, 0.64, 0.0],
@@ -7596,7 +7537,7 @@ function buildFurnishedInterior(spec, floorY, mats) {
     ], mats.contactShadow);
 
   // ==========================================================================
-  // ARCHETYPE 2: RED-FIGURE POTTERY STUDIO OF EUPHRONIOS (`04`)
+  // ARCHETYPE 2: RED-FIGURE POTTERY WORKSHOP (`04`)
   //   - Asymmetric workshop shelf clusters (NO robot rows!), `0.34m` wet clay vase on wheel,
   //     true updraft kiln firebox + soot streaks, leather-hard unfired pots on duckboard slats,
   //     clay dust + broken pottery shards, potter's ribs/sponge/pigment bowls, ZERO barrels/pirate chests/modern stools!
@@ -8030,10 +7971,10 @@ function buildFurnishedInterior(spec, floorY, mats) {
     placeGlbProp(g, 'planter_pot_clay', { x: -hw + 1.46, y: 0.0, z: -0.06, ry: 0.55, scale: 1.02 });
     addGreekKibotosChest(-hw + 1.12, 0.0, -2.08, 0.22, 0.92, 0.52, 0.48, woodGeos, darkWoodGeos, bronzeGeos);
     unfiredClayGeos.push(...buildAtticAmphoraGeos(-hw + 1.12, 0.52, -2.08, 0.48, 0.6));
-    // Master Potter Euphronios (28k-tri PDM 1.0 Hero-LOD `hero_sophocles`, seated right AT his kick-wheel bench!):
+    // Workshop potter (28k-tri PDM 1.0 Hero-LOD `hero_sophocles`, seated right AT his kick-wheel bench!):
     // Seated at `(-1.10, -0.22, +0.06, ry = +0.24)` directly against the wheel back-rail & wooden splash apron so his
     // torso, beard & hands lean right over the spinning clay pot (`y = 0.82..1.15m`) while the wheel frame cleanly occludes his seated legs!
-    placeInteriorArtisan(g, {
+    if(people)placeInteriorArtisan(g, {
       id: 'potter-euphronios',
       url: '/external_assets/scans/citizens/hero_sophocles.glb',
       propKind: 'none',
@@ -8044,7 +7985,7 @@ function buildFurnishedInterior(spec, floorY, mats) {
       hairHex: 0x453324,
       interiorEmissiveLift: 0.038,
     });
-    // Subtle warm kiln-mouth figure-ground bounce strictly ON the back shelf plaster wall behind Euphronios's kiln-facing shoulder (ZERO mid-air orb!)
+    // Subtle warm kiln-mouth figure-ground bounce strictly ON the back shelf plaster wall behind the potter's kiln-facing shoulder (ZERO mid-air orb!)
     addWallDecal(g, -0.78, 1.15, -hd + 0.078, 2.25, 1.85, 0, mats.kilnRimHalo);
     // Leap (b): Complete Grounded Contact-AO Blobs beneath EVERY floor AND shelf prop in `04` (zero floating vessels!)
     addContactShadowDecals(g, [
@@ -8330,7 +8271,7 @@ function buildFurnishedInterior(spec, floorY, mats) {
     placeGlbProp(g, 'wicker_basket_02', { x: -hw + 2.66, y: 0.0, z: -1.70, ry: 0.55, scale: 0.86 });
     // Master Baker Kriton (28k-tri PDM 1.0 Hero-LOD `hero_philosopher`, bare muscular chest & right arm):
     // Grounded warm-brown `chitonHex` (`0x6e543a`) + `propKind: 'wood'` eliminates ALL bright-white seam sparkle dots along beard/chest edge!
-    placeInteriorArtisan(g, {
+    if(people)placeInteriorArtisan(g, {
       id: 'baker-kriton',
       url: '/external_assets/scans/citizens/hero_philosopher.glb',
       propKind: 'wood',
@@ -8343,7 +8284,7 @@ function buildFurnishedInterior(spec, floorY, mats) {
     });
     // Leap (b): Complete Grounded Contact-AO Blobs beneath EVERY floor, table & shelf prop in `05`!
     addContactShadowDecals(g, [
-      [-1.76,         0.0, -0.44,        0.76, 0.76, 0.0], // Master Baker grounded contact shadow!
+      ...(people ? [[-1.76, 0.0, -.44, .76, .76, 0]] : []),
       [ ovX,          0.0, ovZ,          2.96, 2.56, 0.0],
       [ millX,        0.0, millZ,        1.82, 1.28, 0.28],
       [ millX + 0.92, 0.0, millZ + 0.42, 0.56, 0.56, 0.0],
@@ -8668,7 +8609,7 @@ function buildFurnishedInterior(spec, floorY, mats) {
     // burnished bronze `oinochoe` wine pitcher & raised `phiale` cup cleanly above the `1.08m` stone dolia counter!):
     // `0.41m` behind stone counter (`z = -2.51`) & `0.48m` clear of back shelves (`z = -3.40`); face catches BOTH
     // golden left-window sun key (`ndotl=0.86`, 24 intensity) AND warm hearth firelight (`ndotl=0.97`, 20.5 intensity)!
-    placeInteriorArtisan(g, {
+    if(people)placeInteriorArtisan(g, {
       id: 'tavern-keeper',
       url: '/external_assets/scans/citizens/hero_woman_hebe.glb',
       propKind: 'bronze',
@@ -8681,7 +8622,7 @@ function buildFurnishedInterior(spec, floorY, mats) {
     });
     // Tavern Patron #1 — Standing at the Center-Right of the Stone Dolia Counter (OUT of the window beam core -> ZERO white highlight blowout!
     // `minClear = 0.32m` from counter, `0.47m` from right folding stool; warm balanced lighting `ndotSun = 0.82` @ 2.96m + `ndotHearth = 0.99` @ 2.20m!):
-    placeInteriorArtisan(g, {
+    if(people)placeInteriorArtisan(g, {
       id: 'tavern-patron-counter',
       url: '/external_assets/scans/citizens/hero_demosthenes.glb',
       propKind: 'scroll',
@@ -8694,7 +8635,7 @@ function buildFurnishedInterior(spec, floorY, mats) {
     });
     // Tavern Patron #2 — Distinguished Athenian Elder with `bakteria` Walking Staff at the Left Patron Table (`hero_elder_staff`,
     // `minClear = 0.34m` from left table/hearth/firewood, face warmly lit by hearth `ndotHearth=0.93` & 3/4 to camera, 0 shadow casters!):
-    placeInteriorArtisan(g, {
+    if(people)placeInteriorArtisan(g, {
       id: 'tavern-patron-table',
       url: '/external_assets/scans/citizens/hero_elder_staff.glb',
       propKind: 'wood',
@@ -8705,7 +8646,7 @@ function buildFurnishedInterior(spec, floorY, mats) {
       hairHex: 0x56483c,
       interiorEmissiveLift: 0.04,
     });
-    addContactShadowDecals(g, [
+    if(people)addContactShadowDecals(g, [
       [-0.96, 0.0, -2.92, 0.72, 0.72, 0.0],
       [ 0.52, 0.0, -1.46, 0.74, 0.74, 0.0],
       [-2.42, 0.0,  0.12, 0.74, 0.74, 0.0],
@@ -9081,8 +9022,10 @@ function mergeStaticShellsIntoPrecinct(entries, rootGroup, mats) {
 // 8. ATHENS INTERIOR STREAMER (8-SLOT LRU CACHE + ZERO-RECOMPILE LIGHT POOL)
 // ============================================================================
 export class AthensInteriorStreamer {
-  constructor(worldRoot, { maxCached = 8, prefetchDist = 22, activeDist = 16, evictDist = 48 } = {}) {
+  constructor(worldRoot, { people=true, frontLight=null, maxCached = 8, prefetchDist = 22, activeDist = 16, evictDist = 48 } = {}) {
     this.worldRoot = worldRoot;
+    this.people=people;
+    this.frontLight=frontLight;
     this.maxCached = maxCached;
     this.prefetchDist = prefetchDist;
     this.activeDist = activeDist;
@@ -9130,6 +9073,14 @@ export class AthensInteriorStreamer {
     return waitForInteriorAssets();
   }
 
+  // A Tripods arrival holds all eight workshops in the existing cache.
+  // Request their props before waitForAssets and keep the remote rooms
+  // detached. Never cycle the LRU trying to fit a larger catalog.
+  prepareStreetArrival(worldPos) {
+    const count=this.entries.length<=this.maxCached?this.entries.length:Math.min(2,this.maxCached);
+    return this.prewarmNearest(worldPos,count,true);
+  }
+
   onDoorEvent(cb) {
     this._onDoorEvent = cb;
   }
@@ -9167,7 +9118,7 @@ export class AthensInteriorStreamer {
    * is moving (waits 1.2s of continuous idle after movement stops before warming the next room!).
    */
   startIdlePrewarm(getPlayerPos = null, isPlayerIdle = null) {
-    if (this._prewarmStarted) return;
+    if (this._prewarmStarted || this.cache.size>=this.entries.length) return;
     this._prewarmStarted = true;
     this._prewarmLastActiveMs = performance.now();
 
@@ -9250,7 +9201,9 @@ export class AthensInteriorStreamer {
 
   _initHeroBuildings() {
     for (const spec of HERO_ENTERABLE_BUILDINGS) {
-      const shell = buildEnterableShell(spec, this.mats);
+      const shell = buildEnterableShell(spec, this.mats, {
+        frontLight:spec.id==='choragos-house-south'?this.frontLight:null,
+      });
       this.root.add(shell.group);
       const doorWorldX = spec.x + Math.sin(spec.rotY) * (spec.d * 0.5);
       const doorWorldZ = spec.z + Math.cos(spec.rotY) * (spec.d * 0.5);
@@ -9426,7 +9379,7 @@ export class AthensInteriorStreamer {
           this.cache.delete(oldestId);
         }
       }
-      const built = buildFurnishedInterior(entry.spec, entry.floorY, this.mats);
+      const built = buildFurnishedInterior(entry.spec, entry.floorY, this.mats, this.people);
       item = { ...built, lastUsedTick: this._tick, mounted: false };
       this.cache.set(entry.spec.id, item);
     }

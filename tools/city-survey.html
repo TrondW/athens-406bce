@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Athens · City survey</title>
+<style>
+:root{color-scheme:dark;--paper:#efe7d4;--brass:#deba79;--muted:#aaa99e;--line:#363832;--warn:#f29e77}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:18px clamp(14px,3.5vw,62px) 36px;max-width:1740px;background:#131613;color:var(--paper);font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,nav,footer,.bar,.timing{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:13px}
+h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.15;margin:0}
+h1{font-size:25px}h2{font-size:clamp(22px,2.4vw,42px);flex:1}
+#number,label,.stamp{letter-spacing:.15em;text-transform:uppercase;font-size:11px;color:var(--brass)}
+#number{font-size:17px}
+nav{margin-left:auto;gap:8px}
+select,button,a{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:4px;padding:8px 12px;text-decoration:none}
+select{max-width:40vw}option{background:#22251f}
+button:hover,select:hover,a:hover,button[aria-pressed=true]{background:#292c25;border-color:var(--brass)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.bar{margin:17px 0 13px}
+#notes a{display:inline-block;margin:0 .4em .4em 0;padding:.3em .5em}#reference{color:#d6cdb8;font:16px/1.48 Georgia,serif;margin:9px 0 14px;max-width:100ch}#reference small{color:var(--brass);font:11px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-right:12px}#compare{font-size:13px}#hero{display:block;height:min(59vh,calc(52vw - 20px));width:100%;background:#0c0e0c;border-radius:2px;object-fit:contain}
+#expand{display:block;padding:0;border:0;cursor:zoom-in}
+#studies{display:flex;flex-wrap:wrap;gap:6px 18px;margin:5px 0 12px;align-items:center}
+#studies:empty{display:none}
+#studies a{padding:3px 0;color:var(--brass);border:0;border-radius:0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#877350;font-size:13px}
+#studies span{color:var(--muted);font-size:12px}
+#visits{border-top:1px solid var(--line);padding:11px 0 6px;color:var(--muted);font-size:13px}
+#visits div{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{text-align:right;padding:6px 9px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--paper)}th:first-child{text-align:left}
+tr[aria-current=true]{background:#292c25}
+.timing{font-size:13px;color:var(--muted);min-height:46px}
+#pose{color:var(--paper);margin-right:auto}
+.bad{color:var(--warn)}
+#strip{display:flex;gap:10px;overflow-x:auto;padding:3px 3px 8px}
+#strip button{position:relative;flex:none;padding:2px;border-color:transparent;line-height:1}
+#strip button[aria-current=true],#strip button:hover{border-color:var(--brass)}
+#strip img{display:block;width:clamp(95px,9vw,160px);aspect-ratio:16/9;object-fit:cover;border-radius:2px}
+#strip span{display:block;text-align:left;font-size:12px;padding:7px 0 4px}
+#strip .bad span::before{content:'◆ ';font-size:10px}
+footer{color:var(--muted);border-top:1px solid var(--line);margin-top:5px;padding-top:13px;font-size:13px}
+summary{cursor:pointer;color:var(--paper)}details{flex:1}p,ul{margin:7px 0}#round{align-self:start}
+dialog{max-width:100vw;max-height:100dvh;padding:0;border:none;background:#111;cursor:zoom-out}
+dialog::backdrop{background:#070807ed}dialog img{display:block;max-width:none}dialog button{position:fixed;top:12px;right:14px;background:#111d}
+#sheets{width:min(1500px,97vw);max-height:94dvh;cursor:auto;background:#151814;color:inherit;scroll-padding-top:94px}
+#sheets header{position:sticky;top:0;z-index:1;background:#151814f7;padding:15px 20px;justify-content:space-between}
+#sheets button{position:static;text-align:left;background:none}
+#sheets button:hover{border-color:var(--brass)}
+#sheets #sheetMode[aria-pressed=true]{background:var(--brass);color:#161913}
+#sheetGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:16px 14px;padding:14px 20px 26px}
+#sheetGrid button{padding:0 0 11px;overflow:hidden;color:inherit}
+#sheetGrid button[aria-current=true]{border-color:var(--brass)}
+#sheetGrid img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#0f110f}
+#sheetGrid b,#sheetGrid small{display:block;margin:9px 11px 0}
+#sheetGrid b{font:normal 19px/1.15 Georgia,serif}
+#sheetGrid small{font-size:12px;color:var(--muted)}
+#sheetGrid small.bad{color:var(--warn)}
+#sheetCount{color:var(--muted);font-size:13px}
+@media(max-width:750px){nav{margin:0;flex:1;min-width:100%}select{max-width:none;min-width:80px;width:0;flex:1}.timing{gap:9px;padding:10px 0}#pose{flex-basis:100%}#hero{height:auto;aspect-ratio:16/9}.bar{gap:9px}.bar button{padding:7px 10px}footer{display:block}#round{display:block;margin-top:12px}}
+</style>
+<header>
+  <h1>Athens</h1><span class="stamp">City survey</span><span id="count"></span>
+  <nav><a id="historyLink" hidden>Architecture</a><button id="openSheets" aria-haspopup="dialog">Contact sheet</button><select id="places" aria-label="Location"></select><button id="filter" aria-pressed="false">Flagged locations</button></nav>
+</header>
+<main>
+  <div class="bar"><span id="number"></span><h2 id="title"></h2>
+    <button id="compare" aria-pressed="false" hidden>First survey</button>
+    <button id="back" title="Previous view (←)" aria-label="Previous view">←</button>
+    <button id="next" title="Next view (→)" aria-label="Next view">→</button>
+  </div>
+  <a id="expand" title="Inspect at native size"><img id="hero" width="1440" height="810" alt=""></a>
+  <div class="timing" aria-live="polite"><span id="pose"></span><span id="cost"></span><span id="fps"></span><span id="p95"></span><span id="worst"></span></div>
+  <div id="strip" role="group" aria-label="Views at this location"></div>
+  <div id="studies"></div>
+  <details id="visits" hidden><summary>Compare market timings</summary>
+    <p id="context">Rates in fps at 1440 × 810. Peak is the longest frame across the six samples. Start includes loading. Repeated visits in one session share that value. Hover over a shader count for material names when available. Scene changes and other work on this computer can affect timings. Walk videos were recorded separately.</p>
+    <div><table aria-describedby="context" aria-label="Market visits">
+      <thead><tr><th>Round</th><th>Solar time</th><th>Arrival</th><th>At table</th><th>Inspection</th><th>Approach</th><th>Return</th><th>Turn</th><th>Turn peak</th><th>New shaders on turn</th><th>Peak</th><th>Start</th><th>Always visible</th></tr></thead>
+      <tbody id="runs"></tbody>
+    </table></div>
+  </details>
+  <p id="reference"><small>First survey</small><span id="note"></span></p>
+</main>
+<footer><details id="details"><summary id="state"></summary><div id="notes"></div></details><span id="round"></span></footer>
+<dialog aria-label="Native frame"><img id="full" alt=""><button id="close">Close ×</button></dialog>
+<dialog id="sheets" aria-label="City contact sheet">
+  <header><h1>Street to skyline</h1><span id="sheetCount"></span>
+    <nav><button id="sheetMode" aria-pressed="false">Timing misses</button>
+    <button id="closeSheet" aria-label="Close contact sheet">Close ×</button></nav>
+  </header>
+  <div id="sheetGrid"></div>
+</dialog>
+<script>
+const {data,total,missing,record}=/*REPORT*/null;
+const el=id=>document.getElementById(id);
+if(record){el('historyLink').href=record;el('historyLink').hidden=false}
+const flagged=data.filter(s=>s.issues.length);
+const pad=x=>String(x).padStart(2,'0');
+const clock=t=>pad(Math.floor(Math.round(60*t)/60)%24)+':'+pad(Math.round(60*t)%60);
+const limit=f=>f.fps!=null&&(f.fps<30||f.worst>100);
+const ms=n=>n>100&&n<100.05?'100+':n.toFixed(1);
+const dialog=document.querySelector('dialog');
+let list=data,place,view=0;
+el('count').textContent=(missing.length?data.length+' of '+total:data.length)+' locations · '+data.reduce((n,s)=>n+s.views.length,0)+' views';
+el('filter').disabled=!flagged.length;
+el('filter').textContent='Flagged locations ('+flagged.length+')';
+function menu(){
+  el('places').replaceChildren(...list.map(s=>new Option(pad(s.index)+'   '+s.title,s.id)));
+}
+function show(scene,n=0){
+  const current=scene.views[n];
+  if(!current)return;
+  if(scene!==place||n!==view)el('compare').setAttribute('aria-pressed','false');
+  el('compare').hidden=!current.before;
+  const earlier=current.before&&el('compare').getAttribute('aria-pressed')==='true';
+  el('compare').textContent=earlier?'Back to '+scene.round:'First survey';
+  const v=earlier?{...current.before,id:current.id}:current;
+  const match=current.before?(current.before.same?' · matched camera':' · different camera or hour'):'';
+  const note=scene.note||'';
+  el('note').textContent=note;
+  el('reference').hidden=!note;
+  if(scene!==place){
+    el('number').textContent=pad(scene.index);
+    el('title').textContent=scene.title;
+    el('places').value=scene.id;
+    el('round').textContent='1440 × 810  ·  '+scene.round;
+    el('visits').hidden=!scene.repeats.length;
+    el('runs').replaceChildren(...scene.repeats.map(r=>{
+      const tr=document.createElement('tr');
+      tr.setAttribute('aria-current',String(r.round===scene.round));
+      const label=document.createElement('th');
+      label.textContent=r.round;label.scope='row';tr.append(label);
+      function cell(value,flag=false){
+        const td=tr.insertCell();td.textContent=value;td.classList.toggle('bad',flag);return td;
+      }
+      cell(clock(r.hour));
+      for(const fps of r.rates)cell(fps.toFixed(1),fps<30);
+      cell(ms(r.turnPeak)+' ms',r.turnPeak>100);
+      cell(r.created??'—').title=r.labels.join(', ');
+      cell(ms(r.peak)+' ms',r.peak>100);
+      cell(r.start?(r.start/1000).toFixed(1)+' s':'—');
+      cell((r.visible?'Yes':'No')+(r.interruptions?' · '+r.interruptions+' interrupted':''),!r.visible);
+      return tr;
+    }));
+    const studies=el('studies');
+    studies.replaceChildren();
+    for(const [label,path] of scene.links){
+      const link=document.createElement('a');
+      link.textContent=label;
+      link.href=path;link.target='_blank';link.rel='noopener';
+      studies.append(link);
+    }
+    if(scene.links.length){
+      const text=document.createElement('span');
+      text.textContent='Separate studies'+(scene.links.some(([,url])=>url.endsWith('.mp4'))?' and recordings':'');
+      studies.append(text);
+    }
+    el('strip').replaceChildren(...scene.views.map((f,i)=>{
+      const btn=document.createElement('button'),img=new Image(),label=document.createElement('span');
+      img.alt=''; img.src=f.image; label.textContent=f.id;
+      btn.append(img,label);
+      btn.onclick=()=>show(scene,i);
+      btn.classList.toggle('bad',limit(f));
+      return btn;
+    }));
+    el('state').textContent=scene.issues.length?'Review '+scene.issues.length+' technical '+(scene.issues.length===1?'flag':'flags'):'Timing and capture checks passed';
+    el('state').classList.toggle('bad',!!scene.issues.length);
+    el('notes').replaceChildren();
+    const add=(text,bad=false)=>{
+      const p=document.createElement('p');
+      p.textContent=text;p.classList.toggle('bad',bad);el('notes').append(p);
+    };
+    el('state').textContent+=' · '+(!scene.history.findings.length?'History pending':scene.history.problems.length?'History under review':'History reviewed');
+    for(const issue of scene.issues)add(issue,true);
+    for(const finding of scene.history.findings){
+      add(finding.subject+' · '+finding.status+' — '+finding.evidence+' '+finding.model,finding.status==='open');
+      for(const [i,url] of finding.sources.entries()){
+        const a=document.createElement('a');
+        if(!url.startsWith('https://'))continue;
+        a.href=url;a.target='_blank';a.rel='noopener';
+        a.textContent='Source '+(i+1)+' · '+new URL(url).hostname+' ';
+        el('notes').append(a);
+      }
+    }
+    for(const m of scene.actions)add(m.name+' · '+m.fps.toFixed(1)+' fps · '+Math.round(m.worst)+' ms peak',limit(m));
+    const cold=scene.views.filter(f=>f.firstTick>100||f.settlePeak>100);
+    for(const f of cold)add(f.id+' · first callback '+Math.round(f.firstTick)+' ms · settling peak '+Math.round(f.settlePeak)+' ms',true);
+    for(const f of scene.views.filter(item=>item.submission))add(f.id+' · CPU time in renderFrame, median '+f.submission.median.toFixed(1)+' ms · p95 '+f.submission.p95.toFixed(1)+' ms');
+    add('¹ Estimated triangles submitted in the camera frustum. Excludes shadow passes and fragment work.');
+    add('Target 30 fps or above, with no frame over 100 ms. Visual review is separate.');
+    if(missing.length)add('Awaiting '+missing.join(', '));
+  }
+  place=scene;view=n;
+  const row=el('strip'),button=row.children[n];
+  for(const b of row.children)b.setAttribute('aria-current',String(b===button));
+  if(button.offsetLeft-row.offsetLeft<row.scrollLeft||button.offsetLeft-row.offsetLeft+button.offsetWidth>row.scrollLeft+row.clientWidth)
+    row.scrollLeft=button.offsetLeft-row.offsetLeft-(row.clientWidth-button.offsetWidth)/2;
+  el('round').textContent='1440 × 810  ·  '+(earlier?'circuit':scene.round);
+  el('details').hidden=!!earlier;
+  el('hero').title=earlier?'First survey · click for native size':'Click for native size';
+  el('cost').textContent=v.triangles?(v.triangles/1e6).toFixed(1)+'M triangles¹':'';
+  el('cost').title='Estimated submissions in the camera frustum. Excludes shadow passes.';
+  el('pose').textContent=(earlier?'First survey · ':'')+v.id+'   ·   '+clock(v.hour)+'   ·   '+(n+1)+' / '+scene.views.length+match;
+  el('hero').alt=scene.title+' — '+v.id+(earlier?' in first survey':'');
+  el('hero').src=el('expand').href=v.image;
+  el('fps').textContent=v.fps==null?'Still study':v.fps.toFixed(1)+' fps';
+  el('fps').classList.toggle('bad',v.fps!=null&&v.fps<30);
+  el('p95').textContent=v.fps==null?'':Math.round(v.p95)+' ms p95';
+  el('worst').textContent=v.fps==null?'':ms(v.worst)+' ms peak';
+  el('worst').classList.toggle('bad',v.worst>100);
+  if(dialog.open){el('full').src=v.image;el('full').alt=el('hero').alt;}
+  const key='#'+scene.id+'/'+current.id;
+  if(location.hash!==key){
+    try{history.replaceState(null,'',key)}catch{/* embedded file viewers can disable history */}
+  }
+}
+function step(k){
+  if(place.views[view+k])return show(place,view+k);
+  const dest=list[(list.indexOf(place)+k+list.length)%list.length];
+  show(dest,k>0?0:dest.views.length-1);
+}
+el('places').onchange=e=>show(list.find(s=>s.id===e.target.value));
+el('filter').onclick=()=>{
+  list=list===data?flagged:data;
+  el('filter').setAttribute('aria-pressed',String(list===flagged));
+  const scene=list.includes(place)?place:list[0];
+  menu();el('places').value=scene.id;
+  show(scene,scene===place?view:0);
+};
+el('compare').onclick=()=>{
+  const button=el('compare');
+  button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+  show(place,view);
+};
+el('next').onclick=()=>step(1);el('back').onclick=()=>step(-1);
+el('expand').onclick=e=>{
+  if(e.metaKey||e.ctrlKey)return;
+  e.preventDefault();el('full').src=el('hero').src;el('full').alt=el('hero').alt;
+  dialog.showModal();
+};
+dialog.onclick=()=>dialog.close();
+const sheet=el('sheets');
+const missed=data.flatMap(scene=>scene.views.filter(limit).map(frame=>({scene,frame})));
+const measured=data.reduce((n,scene)=>n+scene.views.filter(v=>v.fps!=null).length,0);
+const openings=data.map(scene=>({scene,frame:scene.views[0]})).filter(s=>s.frame);
+function populateSheet(){
+  const review=el('sheetMode').getAttribute('aria-pressed')==='true';
+  const items=review?missed:openings;
+  el('sheetCount').textContent=review?
+    missed.length+' of '+measured+' timed views missed 30 fps or exceeded 100 ms':
+    openings.length+' arrivals · '+flagged.length+' locations with technical flags';
+  el('sheetGrid').replaceChildren(...items.map(({scene,frame})=>{
+    const card=document.createElement('button'),image=new Image(),title=document.createElement('b'),line=document.createElement('small');
+    card.setAttribute('aria-current',String(scene===place&&(!review||scene.views[view]===frame)));
+    image.loading='lazy';image.decoding='async';image.width=320;image.height=180;image.alt='';image.src=frame.image;
+    title.textContent=pad(scene.index)+'  '+scene.title;
+    const flags=scene.issues.length;
+    line.className=review||flags?'bad':'';
+    line.textContent=review?frame.id+' · '+clock(frame.hour)+' · '+frame.fps.toFixed(1)+' fps · '+ms(frame.worst)+' ms peak':
+      scene.views.length+' views · '+(flags?flags+' technical '+(flags===1?'flag':'flags'):'Technical checks passed');
+    card.append(image,title,line);
+    card.onclick=()=>{
+      sheet.close();
+      if(!list.includes(scene)){list=data;el('filter').setAttribute('aria-pressed','false');menu()}
+      show(scene,scene.views.indexOf(frame));
+      el('places').value=scene.id;
+      el('openSheets').focus();
+    };
+    return card;
+  }));
+  sheet.scrollTop=0;
+}
+el('openSheets').onclick=()=>{
+  el('sheetMode').disabled=!missed.length;
+  populateSheet();sheet.showModal();
+};
+el('closeSheet').onclick=()=>sheet.close();
+el('sheetMode').onclick=()=>{
+  const button=el('sheetMode');
+  button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+  populateSheet();
+};
+document.addEventListener('keydown',e=>{
+  if(sheet.open||e.target.tagName==='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key.toLowerCase()==='b'&&!el('compare').hidden)el('compare').click();
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+});
+function locate(){
+  const [id,shot]=location.hash.slice(1).split('/');
+  const target=data.find(s=>s.id===id)??data[0];
+  if(!list.includes(target)){list=data;el('filter').setAttribute('aria-pressed','false');menu();}
+  show(target,Math.max(0,target.views.findIndex(v=>v.id===shot)));
+}
+window.addEventListener('hashchange',locate);
+menu();locate();
+</script>
+</html>

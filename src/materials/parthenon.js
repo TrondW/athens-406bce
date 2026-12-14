@@ -1,0 +1,90 @@
+// The interior has no sky view. Approximate the two great openings and
+// clustered oil lamps locally so no city-wide point lights are needed.
+import { MeshStandardNodeMaterial } from 'three/webgpu';
+import {attribute,cameraPosition,clamp,float,mix,modelWorldMatrixInverse,
+  normalLocal,positionLocal,pow,reflect,smoothstep,texture,vec2,vec3,vec4} from 'three/tsl';
+import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
+import { getPbrSet } from './pbr_textures.js';
+import { chamberLamps } from '../arch/parthenon.js';
+
+function reflectedRay(n=normalLocal.normalize()){
+  const localEye=modelWorldMatrixInverse.mul(vec4(cameraPosition,1)).xyz;
+  return reflect(positionLocal.sub(localEye).normalize(),n);
+}
+
+export function castMaterial(){
+  const mat=new MeshStandardNodeMaterial();
+  mat.name='Pallas · gold and ivory';
+  const mask=attribute('finish','vec2');
+  const ivory=mask.x,ao=mask.y.mul(.87).add(.13);
+  const gold=vec3(.825,.44,.101);
+  const albedo=mix(gold,vec3(.81,.709,.535),ivory);
+  mat.colorNode=albedo.mul(ao);
+  mat.roughnessNode=mix(.295,.49,ivory);
+  mat.metalnessNode=mix(.86,.025,ivory);
+  mat.aoNode=ao;
+  const n=normalLocal.normalize(),r=reflectedRay();
+  // The rectangular doorway is reflected as a tall, narrow highlight.
+  const opening=pow(clamp(r.z,0,1),12).mul(float(1).sub(smoothstep(.035,.24,r.x.abs())));
+  const marble=pow(clamp(r.dot(vec3(-.745,.18,.642)),0,1),13);
+  const lit=clamp(n.dot(vec3(-.61,.241,.755)),0,1);
+  const glints=opening.mul(1.48).add(marble.mul(.78)).mul(mix(1,.054,ivory));
+  const bounce=lit.mul(mix(.16,.305,ivory)).add(.043);
+  const floor=clamp(n.y.negate(),0,1).mul(vec3(.097,.041,.015));
+  const window=vec3(.84,.909,1).mul(glints.add(bounce)).mul(SKY_UNIFORMS.dayFactor);
+  mat.emissiveNode=albedo.mul(window.add(floor)).mul(ao.mul(ao));
+  return mat;
+}
+
+export function chestMaterial(){
+  const mat=new MeshStandardNodeMaterial();
+  mat.name='Coffers · timber';
+  const p=positionLocal;
+  const grain=texture(getPbrSet('rough_wood').map,vec2(p.x.add(p.z),p.y.mul(1.65).add(p.z.mul(.13)))).rgb;
+  mat.colorNode=grain.mul(vec3(1.08,.59,.315));
+  mat.roughness=.53;
+  return mat;
+}
+
+export function floorLight(mesh,flicker){
+  // Restrict the extra reflections to the inner paving. The baked RGB
+  // contains distance-weighted occlusion, including the chests and lamp feet.
+  const mat=mesh.material=new MeshStandardNodeMaterial();
+  mat.name='Chambers · rubbed stone';
+  const p=positionLocal;
+  const contact=mesh.geometry.hasAttribute('color')?attribute('color','vec3'):vec3(1);
+  const slab=getPbrSet('marble_01'),uv=p.xz.mul(.31);
+  const grain=texture(slab.map,uv).rgb;
+  const rough=texture(slab.armMap,uv).g;
+  const ripple=texture(slab.normalMap,uv).xy.sub(.5).mul(.108);
+  const r=reflectedRay(normalLocal.add(vec3(ripple.x,0,ripple.y)).normalize());
+  const edge=clamp(normalLocal.xz.length().mul(2.23),0,1);
+  const dry=clamp(rough.mul(.47).add(edge),0,1);
+  const stone=grain.mul(.54).add(.067).mul(vec3(.82,.76,.707));
+  mat.roughnessNode=dry.mul(.44).add(.162);
+  mat.colorNode=stone.mul(contact).mul(float(1).sub(edge.mul(.58)));
+  mat.aoNode=contact.g;
+  // The reflected radiance of a flame depends on its *angular* size.
+  // Broaden and dim the lobe on the rougher parts of the same stone.
+  const gloss=pow(float(1).sub(dry),2);
+  let warmth=vec3(0);
+  for(const centre of chamberLamps){
+    const d=vec3(...centre).sub(p);
+    const len=d.xz.length();
+    const ambient=smoothstep(.38,.82,len).div(d.dot(d).add(.25));
+    const angle=clamp(r.dot(d.normalize()),0,1);
+    const glint=pow(angle,gloss.mul(338).add(88)).mul(gloss).mul(8);
+    warmth=warmth.add(vec3(.875,.353,.11).mul(ambient).mul(glint.add(.64)));
+  }
+  // Convolve the tall gilt form as a broad vertical source. The angular
+  // estimate is local to the east aisle and fades out behind the dais.
+  const axis=vec2(0,.6).sub(p.xz);
+  const along=clamp(r.xz.dot(axis).div(axis.dot(axis).add(.005).sqrt()),0,1);
+  const breadth=pow(along,24);
+  const shine=breadth.mul(gloss).mul(smoothstep(2.45,4.5,p.z));
+  const aperture=p.z.abs().sub(24.6).abs().mul(.42).add(1).reciprocal();
+  const light=vec3(.094,.097,.105).mul(aperture).add(vec3(.143,.067,.013).mul(shine));
+  const seams=float(1).sub(edge.mul(.69));
+  mat.emissiveNode=light.mul(SKY_UNIFORMS.dayFactor).add(warmth.mul(flicker))
+    .mul(contact.mul(contact)).mul(seams);
+}

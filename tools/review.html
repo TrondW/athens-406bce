@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Athens · Camera review</title>
+<style>
+  body { margin: 0; background: #10171b; color: #fff4dd; }
+  iframe { width:100%;height:100%;position:fixed;inset:0;border:0 }
+  output { position:fixed;bottom:18px;left:20px;padding:.72em 1.12em;background:#091719eb;font:15px/1.45 system-ui;max-width:82vw;border-left:2px solid #e9c273 }
+</style>
+<iframe title="Athens, 406 BCE" src="/"></iframe>
+<output role="status">Loading Athens. Six views will be saved automatically. Keep this tab in front.</output>
+<script type="module">
+const frame = document.querySelector('iframe'), status = document.querySelector('output');
+const key = location.hash.slice(1);
+const game = frame.contentWindow;
+const tick = () => new Promise(resolve => requestAnimationFrame(resolve));
+const views = [
+  ['street', 218.5, 62.5, -.48, .005],
+  ['damon', 220.07, 61.35, -.933, -.14],
+  ['myrto', 220.52, 56.99, -1.007, -.15],
+  ['theatre', 94.55, 104.45, .328, .015],
+  ['gateway', -49.5, -63.41, -1.67, .36],
+  ['olive', -42.9, -64.2, -1.85, .23],
+];
+async function capture() {
+  if (!key) throw Error('Open Review-Athens.command to start a new session.');
+  const timeout = performance.now() + 240000;
+  while (!game.__READY) {
+    const text = game.document.getElementById('loading-text')?.textContent;
+    if (text?.startsWith('Boot error')) throw Error(text);
+    if (performance.now() > timeout) throw Error('Athens is still loading. Check the game window for errors.');
+    await tick();
+  }
+  const engine = game.__ATHENS;
+  const buffer = document.createElement('canvas');
+  const ctx = buffer.getContext('2d', {willReadFrequently:true});
+  frame.style.pointerEvents = 'none';
+  game.__setHudVisible(false);
+  try {
+    for (const [i,[id,...pose]] of views.entries()) {
+      status.textContent = engine.backendName + '   ·   ' + (i+1) + ' / ' + views.length + '   ·   ' + id;
+      game.__enterWalk(...pose);
+      // Let streaming and the actors settle at each position.
+      const start = performance.now();
+      for (let n = 0; n < 20 || performance.now() - start < 1500; n++) await tick();
+      const canvas = engine.renderer.domElement;
+      buffer.width = canvas.width;
+      buffer.height = canvas.height;
+      engine.renderFrame(0, null);
+      ctx.drawImage(canvas, 0, 0);
+      const samples = ctx.getImageData(0,0,buffer.width,buffer.height).data;
+      let min = 255, max = 0;
+      for (let k=0; k<samples.length; k+=404) { min = Math.min(min,samples[k]); max = Math.max(max,samples[k]); }
+      if (max - min < 4) throw Error('Empty frame at ' + id + '. Check the graphics output.');
+      const png = await new Promise(resolve => buffer.toBlob(resolve,'image/png'));
+      if (!png) throw Error('Could not read the ' + id + ' frame.');
+      const response = await fetch('/capture/' + id, {method:'POST', headers:{'X-Review-Key':key},body:png});
+      if (!response.ok) throw Error('Saving ' + id + ' failed (' + response.status + ').');
+    }
+    status.textContent = engine.backendName + ' · Six frames saved to out/chrome-review. Click to explore.';
+    setTimeout(() => status.hidden = true, 6500);
+  } finally {
+    frame.style.pointerEvents = '';
+    game.__enterWalk(...views[0].slice(1));
+    game.__setHudVisible(true);
+    game.focus();
+  }
+}
+capture().catch(error => status.textContent = 'Review stopped. ' + error.message);
+</script>
+</html>

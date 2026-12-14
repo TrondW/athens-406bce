@@ -1,0 +1,68 @@
+{
+  "id": "dedication",
+  "title": "The prize tripod",
+  "summary": "Follow the road from the cart to the base of the bronze tripod. The offerings and gilded lyre give the dedication a connection to the song quest.",
+  "archive": "tripods/stands-1",
+  "frames": {
+    "street": [
+      "Street of the Tripods",
+      43.14192204700977
+    ],
+    "wreath": [
+      "The dedication",
+      42.4390243902439
+    ],
+    "offerings": [
+      "Offerings",
+      32
+    ],
+    "steps": [
+      "From the steps",
+      35.5
+    ]
+  },
+  "scores": [
+    [
+      2.5,
+      "The woman by the steps has a clear silhouette, but her face still feels blank."
+    ],
+    [
+      null,
+      "The approach needs an uninterrupted recording."
+    ],
+    [
+      3,
+      "The pots have distinct profiles. The flat sunlit stone is too clean beside the worn road."
+    ],
+    [
+      2.5,
+      "Birds and passersby occupy the same space as the offerings. The standing groups look arranged."
+    ],
+    [
+      null,
+      "There is no evidence here that the dedication responds to the player."
+    ],
+    [
+      2.5,
+      "The dedication is a conjectural design. The lyre is an invented connection to the song."
+    ],
+    [
+      2.5,
+      "The offerings view averaged 32.0 fps. The wide street view hit a 67 ms frame."
+    ]
+  ],
+  "highlights": [
+    "A lyre and wreath give the plinth a readable face. Look down to see a cluster of painted vessels instead of an empty pavement.",
+    "The view from the steps tests a pedestrian crossing directly in front of the camera."
+  ],
+  "issues": [
+    "The wreath appears fixed onto the surface with no weight. The block faces need varied weathering.",
+    "Two birds seem frozen in similar poses and the offerings look newly set out."
+  ],
+  "next": "Bring natural pauses, gaze and emphasis into the exchange with Damon.",
+  "method": "Reviewed the project’s archived Chrome WebGPU capture tripods/stands-1. Four of the nine 1440 × 810 views are shown. Frame rates come from roughly two seconds at each camera at 15:15.",
+  "odyssey": "Below target. The architecture is still legible as assembled blocks in direct sun.",
+  "gta": "Parity unsupported. The visual evidence is confined to a short stretch of road.",
+  "number": 4,
+  "published": "2026-12-12T19:49:20.190Z"
+}

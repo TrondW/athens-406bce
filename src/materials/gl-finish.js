@@ -1,0 +1,203 @@
+// WebGL 2 material bridge. The node graphs remain intact for the WebGPU
+// renderer. Use the same meshes, painted colors and precomputed contact
+// fields, even after the district builder has merged unlike objects.
+import * as T from 'three';
+import {getPbrSet} from './pbr_textures.js';
+import {installFinish} from './gl-finish-shader.js';
+
+// The node graph stores many of its colors in uniforms, leaving the normal
+// material.color white. Preserve explicit colors, vertex paint, maps and
+// per-instance palettes before falling back to these sRGB pigments.
+const stoneColors = {
+  pentelic:0xdfd3bc, parian:0xe7decb, polished:0xdfd4bf, weathered:0xcbbba0,
+  eleusinian:0x454442, hymettian:0x949a9e, poros:0xcab596, ashlarwall:0xc6b18e,
+  mossyashlar:0xb6a484, limestone:0xb09b7c, ruined:0xc0ae94, mossy:0xb0a38c,
+  interior:0x968570, terracotta:0xb06a4b, mudbrick:0xd4c3a7, spallingplaster:0xd8cab2,
+  plasterbrick:0xdacbb2, terracottafloor:0xb26444, flagstone:0xb4a48c, timber:0x7b5435,
+  egyptian_blue:0x1f4e84, cinnabar_red:0x9e3226, ochre_gold:0xd49a38,
+};
+
+// Color plate, repeats/m, contrast, surface height (m), water retention,
+// dry color, dry roughness, optional local detail from the shared PBR cache.
+const profiles = {
+  marble:   ['marble', .39, .86, .00062, .49, 0xded3bd,.45],
+  polished: ['marble', .46, .69, .00036, .26, 0xbfb29b,.31],
+  pigment:  ['marble', .79, .63, .00061, .39, 0x526b80,.71],
+  stone:    ['stone',  .42, .89, .0027,  .73, 0xc1b39c,.78],
+  rubble:   ['stone',  .64, .60, .0038,  .83, 0xc1ae90,.86,'old_stone_wall_02'],
+  paving:   ['stone',  .53, .94, .0018,  .77, 0xa99981,.68],
+  roof:     ['plaster',.77, .36, .0039,  .63, 0xad6240,.78,'clay_roof_tiles_03'],
+  plaster:  ['plaster',.53, .93, .0014,  .72, 0xdecfb3,.87],
+  earth:    ['earth',  .44, .88, .0038,  .98, 0xb19876,.94],
+  road:     ['earth',  .37, .68, .0044,  .93, 0xac9779,.80,'cobblestone_floor_03'],
+  wood:     ['plaster',.96, .41, .0016,  .61, 0x84603f,.74,'rough_wood'],
+  bronze:   ['stone',  1.6, .32, .00048, .22, 0x765533,.43],
+  gold:     ['marble', 2.4, .19, .00019, .17, 0xdfab53,.34],
+  ivory:    ['marble', 2.1, .15, .00014, .12, 0xffffff,.35],
+  cloth:    ['plaster',3.2, .36, .00054, .65, 0xd8c7a9,.92],
+  pottery:  ['plaster',1.5, .48, .00032, .37, 0xb36542,.58],
+};
+
+const has = (mesh,key,size)=>mesh.geometry?.attributes?.[key]?.itemSize===size;
+
+export function classifyFinish(source,mesh={},context='') {
+  const name=(source.name||'').toLowerCase();
+  const label=(mesh.name||'').toLowerCase();
+  if(source.isMeshBasicMaterial) {
+    const key=name||label;
+    if(key.includes('warm-recess'))return 'recess';
+    if(key.includes('rain-streak'))return 'rain';
+    if(key.includes('oil-lamp'))return 'wick';
+    if(key.includes('flame'))return 'flame';
+    if(key.includes('dust-mote'))return 'dust';
+    if(/smoke|incense/.test(key))return 'smoke';
+    if(source.opacityNode&&!source.map)return source.polygonOffset?'shadow':'smoke';
+    return 'basic';
+  }
+  if(/-bark-|photogram-bark/.test(name))return 'bark';
+  if(/-fol-|foliage|vine-tsl|grape-leaf|hedera|grass|riparian-reeds/.test(name)||has(mesh,'aCanopy',3))return 'leaf';
+  if(source.map)return 'mapped';
+  if(name.includes('pallas')&&has(mesh,'finish',2))return 'ivory';
+  if(/^poly:|egyptian_blue|cinnabar_red|ochre_gold/.test(name))return 'pigment';
+  if(/bronze|patina|forged-iron|athena-promachos-owl/.test(name))return 'bronze';
+  if(/gold(?!en-sunlit)|gilt/.test(name))return 'gold';
+  if(/rubbed stone|polished/.test(name))return 'polished';
+  if(/pentelic|parian|marble|hymettian|eleusinian|weathered|stone:interior/.test(name) &&
+      !/timber|flagstone|canvas/.test(name))return 'marble';
+  if(/timber|barrel|wicker/.test(name))return 'wood';
+  if(/pottery|terracottafloor/.test(name)||label==='tripods:painted-offerings')return 'pottery';
+  if(/terracotta/.test(name))return 'roof';
+  if(/fresco|plaster|mudbrick|limewash/.test(name))return 'plaster';
+  if(/fieldstone|wall-socle|mossy|ashlarwall/.test(name))return 'rubble';
+  if(/flagstone|paving|kerb|mosaic/.test(name))return 'paving';
+  if(/earth|loam|riverbank|meadow/.test(name))return 'earth';
+  if(name.startsWith('athens-road-'))return 'road';
+  if(/linen|canopy|textile|canvas|awning|woven|banner|burlap/.test(name))return 'cloth';
+  if(/stone:|ashlar|poros|karst|pebble/.test(name))return 'stone';
+  if(/embers|glowing-coals/.test(name))return 'ember';
+  if(/street-weathering/.test(name))return 'decal';
+  if(/soaring-mediterranean-birds/.test(name))return 'bird';
+  if(!source.isNodeMaterial)return 'plain';
+  // Fallbacks for unnamed monument parts in older batches.
+  if(/:gold|:gilt/.test(label))return 'gold';
+  if(/:bronze|:patina/.test(label))return 'bronze';
+  if(/:timber|wooden/.test(label))return 'wood';
+  if(/:marble|:columns|:dressed|:relief-/.test(label))return 'marble';
+  if(!name&&!source.vertexColors&&/monuments-zone:/.test(context)&&has(mesh,'aux',4))return 'stone';
+  return 'plain';
+}
+
+function baseHex(name,kind,fallback) {
+  if(name.startsWith('stone:'))return stoneColors[name.slice(6)]??fallback;
+  if(/^(raw-mudbrick|beaten-earth|sooty-limewash):[a-f0-9]{1,6}$/.test(name))
+    return parseInt(name.split(':')[1],16);
+  if(kind==='pigment'){
+    if(/cinnabar|red/.test(name))return 0x9e4837;
+    if(/ochre|gold/.test(name))return 0xb58a46;
+    if(/egg-and-dart/.test(name))return 0xba9465;
+    if(/anthemion/.test(name))return 0x757d7b;
+  }
+  if(name.includes('patina'))return 0x556051;
+  if(name.includes('iron'))return 0x403935;
+  if(name.includes('meadow'))return 0x858050;
+  if(/loam|riverbank/.test(name))return 0x68533e;
+  if(name.includes('banner'))return 0x395a7e;
+  if(name.includes('black'))return 0x443530;
+  return fallback;
+}
+
+// Keep the TSL builder's exact visibility fields and slip motifs. Never
+// fetch an atlas twice or change the source texture's UV channel.
+function nodeTexture(root,name) {
+  if(!root)return null;
+  const seen=new Set([root]);
+  for(const n of seen){
+    if(n.isTextureNode&&n.value&&(!name||n.value.name===name))return n.value;
+    if(n.getChildren)for(const child of n.getChildren())seen.add(child);
+  }
+  return null;
+}
+
+function feature(source,mesh,kind) {
+  if(kind==='ivory')return 'finish';
+  if(kind==='leaf'&&has(mesh,'aCanopy',3))return 'aCanopy';
+  if((kind==='plain'||kind==='mapped')&&has(mesh,'transfer',4))return 'transfer';
+  if(!profiles[kind])return '';
+  if(kind==='pottery'&&has(mesh,'earth',3)&&has(mesh,'slip',3))return 'slip';
+  if(source.name==='monumental-coursed-ashlar-pbr')return has(mesh,'archCoord',4)?'ashlar':'course';
+  if(!source.vertexColors&&/^(sculpt-|athena-promachos-|smk-)/.test(source.name)&&has(mesh,'color',3))
+    return 'sculpture';
+  return has(mesh,'aux',4)?'aux':'';
+}
+
+const sharedProperties=[
+  'name','visible','side','shadowSide','flatShading','transparent','opacity',
+  'depthWrite','depthFunc','depthTest','colorWrite','alphaHash','alphaTest','alphaToCoverage',
+  'polygonOffset','polygonOffsetUnits','polygonOffsetFactor','premultipliedAlpha','forceSinglePass',
+  'clipShadows','clipIntersection','clippingPlanes','blending','blendSrc','blendDst','blendEquation',
+  'blendSrcAlpha','blendDstAlpha','blendEquationAlpha','fog','toneMapped','dithering','wireframe',
+  'map','alphaMap','normalMap','normalMapType','bumpMap','bumpScale','roughnessMap','metalnessMap',
+  'aoMap','aoMapIntensity','lightMap','lightMapIntensity','emissiveMap','emissiveIntensity','envMap',
+  'envMapIntensity','displacementMap','displacementScale','displacementBias',
+];
+
+function makeMaterial(source,kind,painted,instanced) {
+  const out=source.isMeshBasicMaterial?new T.MeshBasicMaterial():new T.MeshStandardMaterial();
+  for(const prop of sharedProperties)if(prop in out&&source[prop]!==undefined)out[prop]=source[prop];
+  for(const prop of ['color','emissive','normalScale','blendColor'])
+    if(out[prop]&&source[prop])out[prop].copy(source[prop]);
+  out.vertexColors=painted;
+  out.userData.glFinish=kind;
+  if(source.isMeshBasicMaterial)return out;
+  const profile=profiles[kind];
+  const name=source.name.toLowerCase();
+  out.metalness=source.metalness || (kind==='gold'?.84:kind==='bronze'?.72:0);
+  out.roughness=(source.roughnessNode||source.roughness==null||source.roughness===1)
+    ? (profile?.[6]??source.roughness??.85):source.roughness;
+  if(kind==='ember')out.emissive.setRGB(1.75,.25,.02);
+  if(!source.map&&out.color.getHex()===0xffffff&&source.isNodeMaterial) {
+    if(kind==='bird')out.color.setHex(0x625951);
+    if(kind==='leaf'&&!painted&&!instanced)out.color.setHex(0x748048);
+    // Parthenon color attributes hold a transfer factor, not the marble color.
+    if(profile&&(!instanced||/^(stone:|sculpt-|metal:|poly:)/.test(name)||kind==='rubble'))
+      out.color.setHex(baseHex(name,kind,profile[5]));
+  }
+  return out;
+}
+
+export function createGLFinishes({
+  textures={}, wetness={value:0}, origin={value:new T.Vector3()}, clock={value:0},
+  night={value:0}, polychromy={value:1},
+  pbr=typeof Image==='undefined'?null:getPbrSet,
+}={}) {
+  const cache=new Map();
+  const shared={afWet:wetness, afOrigin:origin, afTime:clock, afNight:night, afPaint:polychromy};
+  function convert(source,mesh,context=''){
+    if(!source||!mesh?.isMesh||source.isShaderMaterial||source.userData?.glFinish)return source;
+    const kind=classifyFinish(source,mesh,context);
+    const painted=Boolean(mesh.geometry.attributes.color && (source.vertexColors ||
+      kind==='polished'||mesh.name==='Market:goat'||mesh.name==='Pandroseion:sacred-olive'));
+    const instanced=!!mesh.instanceColor;
+    const data=feature(source,mesh,kind);
+    const wall=source.name==='athens-lime-plaster-pbr'&&has(mesh,'uv1',2);
+    const key=[kind,painted,instanced,data,wall].join('/');
+    if(!cache.has(source))cache.set(source,new Map());
+    const variants=cache.get(source);
+    if(variants.has(key))return variants.get(key);
+    const target=makeMaterial(source,kind,painted,instanced);
+    const profile=profiles[kind];
+    const plate=profile&&textures[profile[0]];
+    const base=plate&&profile[7]&&pbr?pbr(profile[7]):null;
+    const atlas=wall?nodeTexture(source.aoNode,'house-wall-visibility'):
+      source.name==='Acropolis • worn court paving'?nodeTexture(source.aoNode,'Acropolis · monument contact'):
+      data==='slip'?nodeTexture(source.colorNode):null;
+    installFinish(target,{kind,data,profile,plate,base,atlas,shared});
+    variants.set(key,target);
+    return target;
+  }
+  function dispose(){
+    for(const variants of cache.values())for(const target of variants.values())target.dispose();
+    cache.clear();
+  }
+  return {convert,dispose};
+}

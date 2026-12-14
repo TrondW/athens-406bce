@@ -5,6 +5,7 @@
 //   - Gate Stables, Water Troughs & Spoked Two-Wheeled Carts inside Athens' major gates
 //   - Acropolis Votive Statues, Inscribed Decree Stelai, Sacrificial Braziers, & Street-Corner Herms
 import * as THREE from 'three/webgpu';
+import { fantasy } from '../data/period.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
   color, vec2, vec3, vec4, float, uv, attribute, positionLocal, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix, transformNormalByViewMatrix, time,
@@ -1341,6 +1342,11 @@ function buildAgoraMarketStalls(propPools) {
     const forgeStoneIM = new THREE.InstancedMesh(forgeStoneGeo, porosMat, armorerStalls.length);
     const forgeEmberIM = new THREE.InstancedMesh(forgeEmberGeo, forgeEmberMat, armorerStalls.length);
     const armorerBronzeIM = new THREE.InstancedMesh(armorerBronzeGeo, bronzeMat, armorerStalls.length);
+    // Even a small workshop batch can span the Agora and Dipylon.
+    // Apply the same distance rule as the other street-level fixtures.
+    for(const part of [forgeStoneIM,forgeEmberIM,armorerBronzeIM]){
+      part.userData.streetDetailMaxDist=135;
+    }
     forgeStoneIM.castShadow = true; forgeStoneIM.receiveShadow = true;
     forgeEmberIM.castShadow = false; forgeEmberIM.userData.castShadow = false;
     armorerBronzeIM.castShadow = false; armorerBronzeIM.userData.castShadow = false;
@@ -2169,9 +2175,10 @@ function buildUrbanCivicProps() {
   for (const rid of ['panathenaic_way', 'street_of_marble_workers', 'street_of_tripods', 'peripatos']) {
     const rd = ANCIENT_ROADS.find((r) => r.id === rid);
     if (!rd) continue;
-    for (let s = 0; s < rd.pts.length - 1; s++) {
-      const [x0, z0] = rd.pts[s];
-      const [x1, z1] = rd.pts[s + 1];
+    const runs = rd.frontages ?? rd.pts;
+    for (let s = 0; s < runs.length - 1; s++) {
+      const [x0, z0] = runs[s];
+      const [x1, z1] = runs[s + 1];
       const segLen = Math.hypot(x1 - x0, z1 - z0);
       const nx = -(z1 - z0) / Math.max(segLen, 1e-4);
       const nz = (x1 - x0) / Math.max(segLen, 1e-4);
@@ -2450,9 +2457,10 @@ function buildUrbanCivicProps() {
   for (const rid of ['panathenaic_way', 'street_of_marble_workers', 'street_of_tripods', 'peripatos']) {
     const rd = ANCIENT_ROADS.find((r) => r.id === rid);
     if (!rd) continue;
-    for (let s = 0; s < rd.pts.length - 1; s++) {
-      const [x0, z0] = rd.pts[s];
-      const [x1, z1] = rd.pts[s + 1];
+    const runs = rd.frontages ?? rd.pts;
+    for (let s = 0; s < runs.length - 1; s++) {
+      const [x0, z0] = runs[s];
+      const [x1, z1] = runs[s + 1];
       const dx = x1 - x0, dz = z1 - z0;
       const segLen = Math.hypot(dx, dz);
       const nx = -dz / Math.max(segLen, 1e-4);
@@ -5666,6 +5674,17 @@ function buildStreetOfTheTripodsHeroDressing(propPools) {
  *   - 01 Wall-base & cobble-edge clutter: 2 CC0 wooden stools, broken terracotta amphora + sherds, clustered curved straw
  * (Primitive procedural dog/goats/donkey removed in R25; 100% grounded via propSurfaceY(), strictly clear of 02 Nikias doorway!)
  */
+// The sampler already checks a 20 cm radius. A curled cat fits within
+// that contact area. Sampling a second, larger ring made it hover uphill.
+export function animalBase(it,sample,r=.32) {
+  if(it.y!==undefined)return it.y;
+  const {x,z,yOff=0}=it;
+  if(!sample)return propSurfaceY(x,z,yOff);
+  const center=sample(x,z);
+  if(it.compact)return center+yOff;
+  return Math.max(center,sample(x+r,z),sample(x-r,z),sample(x,z+r),sample(x,z-r))+yOff;
+}
+
 function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null, animalBatches = null) {
   const g = new THREE.Group();
   g.name = 'tripods-agora-animals-and-clutter';
@@ -5847,21 +5866,13 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
     const liveWalkY0 = rootGroup?.userData?._animalWalkableY;
     for (let i = 0; i < instances.length; i++) {
       const it = instances[i];
-      const y0 = it.y !== undefined
-        ? it.y
-        : (liveWalkY0
-            ? Math.max(
-                liveWalkY0(it.x, it.z),
-                liveWalkY0(it.x + 0.32, it.z),
-                liveWalkY0(it.x - 0.32, it.z),
-                liveWalkY0(it.x, it.z + 0.32),
-                liveWalkY0(it.x, it.z - 0.32),
-              ) + (it.yOff || 0.0)
-            : propSurfaceY(it.x, it.z, it.yOff || 0.0));
+      const y0 = animalBase(it,liveWalkY0);
       const scA = it.sc || 1.0;
       const sRx = (spec.shadowRx || (spec.isBird ? 0.16 : 0.44)) * scA;
       const sRz = (spec.shadowRz || (spec.isBird ? 0.22 : 0.80)) * scA;
-      shadowIndices.push(_addAnimalContactShadow(it.x, y0 + 0.006, it.z, sRx, sRz, it.yaw || 0));
+      const index=_addAnimalContactShadow(it.x,y0+.006,it.z,sRx,sRz,it.yaw||0);
+      shadowIndices.push(index);
+      it.syncContact=y=>_syncAnimalShadowY(index,y+.005);
     }
     const url = `/external_assets/pbr/models/animals/${spec.id}.glb`;
     const p = new Promise((resolve) => {
@@ -5920,26 +5931,15 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
             im.name = mi === 0 ? `animals:${spec.id}` : `animals:${spec.id}:part${mi}`;
             im.castShadow = Boolean(spec.castShadow);
             im.userData.castShadow = Boolean(spec.castShadow);
-            // Disable 6.8cm CSM normalBias self-shadow banding on tiny 22cm curled `cat_resting` (`A04` horizontal line fix!)
-            // MUST set BOTH `im.receiveShadow` AND `im.userData.receiveShadow` so `engine.addWorld()` preserves it!
-            const recSh = spec.id !== 'cat_resting';
-            im.receiveShadow = recSh;
-            im.userData.receiveShadow = recSh;
+            // The close cascade resolves the curled cat now. It must also
+            // receive the moving shadow from the market awning.
+            im.receiveShadow = true;
+            im.userData.receiveShadow = true;
             im.frustumCulled = true;
 
             for (let i = 0; i < instances.length; i++) {
               const it = instances[i];
-              const y = it.y !== undefined
-                ? it.y
-                : (liveWalkY
-                    ? Math.max(
-                        liveWalkY(it.x, it.z),
-                        liveWalkY(it.x + 0.32, it.z),
-                        liveWalkY(it.x - 0.32, it.z),
-                        liveWalkY(it.x, it.z + 0.32),
-                        liveWalkY(it.x, it.z - 0.32),
-                      ) + (it.yOff || 0.0)
-                    : propSurfaceY(it.x, it.z, it.yOff || 0.0));
+              const y = animalBase(it,liveWalkY);
               d.position.set(it.x, y, it.z);
               d.rotation.set(it.rx || 0, it.yaw || 0, it.rz || 0);
               d.scale.setScalar(it.sc || 1.0);
@@ -6362,7 +6362,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup = null
   spawnAnimalSpecies(
     { id: 'cat_resting', isBird: false, castShadow: true, shadowRx: 0.28, shadowRz: 0.30 },
     [
-      { x:  220.55, z:   59.45, yaw: -2.10, sc: 1.08, tint: 0xffffff, yOff: 0.008 }, // 01 Tripods 100% open sunlit cobbles (completely clear of cart shadow!)
+      { x:  220.55, z:   59.45, yaw: -2.10, sc: 1.08, tint: 0xffffff, compact: true, yOff: -0.004 }, // Beside the cart on the Street of the Tripods.
       { x: -291.8, z: -390.6, yaw:  1.15, sc: 1.06, tint: 0xffffff, yOff: 0.02 }, // 11 golden lower-right foreground cleanly inside crop_08!
       { x: -331.8, z: -426.0, yaw: -2.25, sc: 1.04, tint: 0xf6eee4, yOff: 0.025 }, // 08 open cobbles east of path curb (ZERO curb clip!)
       { x: -517.4, z: -129.6, yaw:  1.15, sc: 1.05, tint: 0xffffff, yOff: 0.02 },
@@ -7295,8 +7295,11 @@ function buildR38TripodsAndAgoraLife(propPools) {
     // 01 Midground right corner & left Lysikrates / terrace base
     pushGround(propPools.wickerBasket2, 224.20, 55.85, 0.85, 0.94);
     pushGround(propPools.ceramicVase3,  224.85, 54.90, 2.40, 0.90);
-    pushGround(propPools.wickerBasket1, 218.25, 54.75, 1.15, 0.92);
-    pushGround(propPools.smallVases,    218.55, 55.35, 0.40, 0.86);
+    // In the historical scene the six vessels in festival.js occupy this step.
+    if (fantasy) {
+      pushGround(propPools.wickerBasket1, 218.25, 54.75, 1.15, 0.92);
+      pushGround(propPools.smallVases,    218.55, 55.35, 0.40, 0.86);
+    }
     pushGround(propPools.woodenCrate1,  223.95, 55.20, 0.62, 0.88);
     pushGround(propPools.wickerBasket2, 224.45, 54.60, 2.05, 0.90);
   }
@@ -7339,8 +7342,10 @@ function buildR38TripodsAndAgoraLife(propPools) {
     [222.88, 57.68, 2.3, 0.90, 0.44, -0.16, true],
     [221.35, 57.32, 1.2, 0.94, 0.36, 0.14, false],
     [223.95, 56.25, 0.5, 0.98, 0.34, 0.16, false],
-    [218.02, 54.42, 2.1, 0.96, 0.32, 0.18, true],
-    [217.85, 54.78, 0.8, 0.86, 0.42, 0.18, false],
+    ...(fantasy ? [
+      [218.02, 54.42, 2.1, 0.96, 0.32, 0.18, true],
+      [217.85, 54.78, 0.8, 0.86, 0.42, 0.18, false],
+    ] : []),
     [223.85, 54.45, 1.5, 0.94, 0.38, -0.14, false],
     [224.25, 54.10, 2.7, 0.88, 0.42, -0.16, true],
   ];
@@ -8118,17 +8123,8 @@ export function buildAthensLivingProps() {
       const { im, instances } = animalBatches[bi];
       for (let i = 0; i < instances.length; i++) {
         const it = instances[i];
-        // Sample 5-point footprint max Y (0.42m footprint!) so resting dogs/paws/hooves NEVER sink on slopes!
-        const rFoot = 0.42;
-        const baseWalkY = it.y !== undefined
-          ? it.y
-          : Math.max(
-              sampleY(it.x, it.z),
-              sampleY(it.x + rFoot, it.z),
-              sampleY(it.x - rFoot, it.z),
-              sampleY(it.x, it.z + rFoot),
-              sampleY(it.x, it.z - rFoot),
-            ) + (it.yOff || 0.0);
+        const baseWalkY = animalBase(it,sampleY,.42);
+        it.syncContact?.(baseWalkY);
         d.position.set(it.x, baseWalkY, it.z);
         d.rotation.set(it.rx || 0, it.yaw || 0, it.rz || 0);
         d.scale.setScalar(it.sc || 1.0);

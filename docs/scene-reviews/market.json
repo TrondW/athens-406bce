@@ -1,0 +1,185 @@
+{
+  "location": "market",
+  "contrast": "cedar-1",
+  "observations": [
+    "Cedar used one page load, starting at 09:00 and repeating 15:15 twice. The three timed visits stayed visible and the console was clean. Only the final visit has a separate recorded walk.",
+    "The morning red petals remain distinct against the plaster. Leaves immediately above the black lip of the basket still merge. The mouth of the jar and black slip retain some detail. The earlier spindle morning movie predates the hand repair.",
+    "Keep the market open. The skin and eyes, sleeve silhouette, shadow under the jar foot and stiff hands still give away the model. Retest movement with the interface visible and listen to the environmental mix. Improve first-load latency before accepting the location."
+  ],
+  "passes": [
+    {
+      "round": "cedar-2",
+      "consoleClean": true,
+      "checkedInMotion": false,
+      "lighting": {
+        "score": 8,
+        "note": "The basket reed highlights pick out the rim and the moving shade crosses the paving. The back rim of the jar and white petals on the sunny side still lose surface variation."
+      },
+      "materials": {
+        "score": 8,
+        "note": "The roll is supported by the fingers. The wood core separates from the paper. Cloth beside the wrist stays continuous. The shoulder line is still broad and hard."
+      },
+      "composition": {
+        "score": 8,
+        "note": "The opening separates the jar from the seller. The awning and bronze tripod frame the entrance. The foreground cuts through the lower legs."
+      },
+      "movement": {
+        "score": 7,
+        "note": "Five footstep events, successful inspection and return. No separate movie was made at this visit."
+      },
+      "rendering": {
+        "score": 8,
+        "note": "37.7, 53.6 and 48.7 fps. Turn peak 50.1 ms, arrival peak 51.1 ms. This is a loaded repeat."
+      }
+    },
+    {
+      "round": "cedar-3",
+      "consoleClean": true,
+      "checkedInMotion": true,
+      "lighting": {
+        "score": 8,
+        "note": "Shadow and sun remain separated during the approach. The Cycles reference has softer contact between the fruit and wicker. The game plaster still looks flat beside the bust."
+      },
+      "materials": {
+        "score": 8,
+        "note": "The repaired paper roll and thumb hold together as Damon moves. The handle catches the sky and the paint follows the body of the jar. Skin and fingertips still look waxy in close study."
+      },
+      "composition": {
+        "score": 8,
+        "note": "A shopper crosses the right foreground before the walk. The post clears the jar and the seller stays to the right. The basket still competes for attention in close focus."
+      },
+      "movement": {
+        "score": 8,
+        "note": "The recorded approach, inspection, retreat and turn are legible. Six step events were measured. The audio ends 98 ms later than the image. The HUD was hidden. Check hand articulation in dialogue and listen at gameplay volume."
+      },
+      "rendering": {
+        "score": 8,
+        "note": "39.2, 57.5 and 50.1 fps with 51.2 ms peak on arrival. The turn peaked at 34.9 ms. First frame after 78.9 s for the series remains costly."
+      }
+    }
+  ],
+  "previous": [
+    {
+      "location": "market",
+      "contrast": "petals-3",
+      "observations": [
+        "The same fitted game assets appear in the two afternoon visits. The earlier petals-1 turn reached 100.1 ms. That round and stems-1 lost visibility and are excluded.",
+        "At 09:00 the backlit poppies retain a red outline. The leaves merge into a dark patch behind the lip of the basket. Morning and afternoon game recordings are silent and omit the HUD.",
+        "Keep the market open. Improve morning fill inside the bouquets and the skin, eyes, hair and hands of the seller. Revisit the arrival composition and the movement of shoppers. Listen to the actual walk with sound."
+      ],
+      "passes": [
+        {
+          "round": "petals-2",
+          "consoleClean": true,
+          "checkedInMotion": false,
+          "lighting": {
+            "score": 8,
+            "note": "The new shadows separate the lower stems. The red petals overlap more convincingly. Highlights still wash out detail on the white blooms."
+          },
+          "materials": {
+            "score": 8,
+            "note": "The patchy sheen on the painted slip and the fine grain of the planks work at inspection distance. The darkest reeds lose definition against the lining."
+          },
+          "composition": {
+            "score": 7,
+            "note": "The tripod, awning and cart define the space. The seller hides the vessel in the opening and the jar competes with the bright flowers at inspection."
+          },
+          "movement": {
+            "score": 7,
+            "note": "The controller reached the jar and backed away 3.20 m. Only the morning visit from this series was filmed."
+          },
+          "rendering": {
+            "score": 8,
+            "note": "Opening 47.0 fps, jar 54.5, inspection 48.0. One approach frame took 100 ms. Keep testing turns and first visits."
+          }
+        },
+        {
+          "round": "stems-2",
+          "consoleClean": true,
+          "checkedInMotion": true,
+          "lighting": {
+            "score": 8,
+            "note": "Sunlight crosses the cart and paving coherently as the view turns. The white petals still glow against the shaded wall."
+          },
+          "materials": {
+            "score": 8,
+            "note": "The handles read as continuous forms in the close view. The hard edge of the beard and smooth face distract from the fabric detail on arrival."
+          },
+          "composition": {
+            "score": 7,
+            "note": "A shopper crosses the near left edge, giving depth. The stall post and the seller crowd the approach to the vessel."
+          },
+          "movement": {
+            "score": 7,
+            "note": "The silent repeat shows approach, inspection, withdrawal and a turn past the goats. The hands remain stiff as the player passes. The clip alone cannot establish sound quality or live pacing."
+          },
+          "rendering": {
+            "score": 8,
+            "note": "45.0, 55.0 and 48.1 fps in the three views. Walking, returning and turning meet the targets. The peak of 99.0 ms leaves little margin."
+          }
+        }
+      ]
+    },
+    {
+      "location": "market",
+      "contrast": "burnished-3",
+      "observations": [
+        "The 09:00 clip follows the approach, inspection and retreat. The blue dress clears the right edge before the approach. No desktop audio was captured.",
+        "The separate 15:15 potters walk shows the revised ribbons and the turn back to the avenue. The opening view had a 117 ms frame.",
+        "Keep this location open. Review the seller's eyes, shoulder drape and hair at normal walking distance. Check sound in play. Repeat the full set after the next revision."
+      ],
+      "passes": [
+        {
+          "round": "burnished-1",
+          "consoleClean": true,
+          "checkedInMotion": false,
+          "lighting": {
+            "score": 8,
+            "note": "The lower belly stays dark while the left grip picks up a continuous highlight. The white flowers look evenly lit compared with the afternoon Cycles study."
+          },
+          "materials": {
+            "score": 8,
+            "note": "The fired decoration, strands and table grain hold at inspection distance. The left wing of the awning reads flat in the arrival shot."
+          },
+          "composition": {
+            "score": 7,
+            "note": "The dedication anchors the turn. The seller masks the jar in the opening and the near post dominates the walk-up."
+          },
+          "movement": {
+            "score": 7,
+            "note": "The approach and retreat cover 3.59 and 3.21 metres. Only the separate morning repeat has a recording from this series."
+          },
+          "rendering": {
+            "score": 8,
+            "note": "No reported page or resource errors. The opening averaged 44.1 fps with a 99.3 ms peak."
+          }
+        },
+        {
+          "round": "burnished-2",
+          "consoleClean": true,
+          "checkedInMotion": false,
+          "lighting": {
+            "score": 8,
+            "note": "The wood reads warm in afternoon shade. Thin flower stems and dark leaves merge in the morning contrast view."
+          },
+          "materials": {
+            "score": 8,
+            "note": "No longitudinal break in either visible grip. The collar and locks on the seller remain visibly synthetic at the stall."
+          },
+          "composition": {
+            "score": 7,
+            "note": "A passing shopper adds depth at the left edge. The two groups up the slope repeat similar gestures."
+          },
+          "movement": {
+            "score": 7,
+            "note": "The return and pan clear the input tests. The morning and later afternoon recordings do not establish the motion or sound quality of this particular repeat."
+          },
+          "rendering": {
+            "score": 8,
+            "note": "The opening averaged 35.5 fps and the inspection 49.1 fps. Look again at the softened background around the stems and post."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Athens | The street market</title>
+<style>
+:root{color-scheme:dark;--ink:#fff4db;--gold:#e5b671;--muted:#cabda7}
+body{background:#101819;color:var(--ink);max-width:1650px;margin:auto;padding:5vw;font:19px/1.5 Georgia,serif}
+p{max-width:61ch;color:var(--muted)}a{color:var(--gold);text-underline-offset:.24em}
+header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:20px}
+header,small{font:600 12px/1.5 system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+h1,h2{line-height:1.01;font-weight:400;letter-spacing:-.035em}h1{font-size:clamp(46px,7.1vw,120px);margin:.63em 0 .2em}h2{font-size:clamp(34px,4.4vw,64px);margin:0 0 .4em}
+section,footer{margin-top:56px;padding-top:32px;border-top:1px solid #d4b6895e}
+figure{margin:0}figcaption{color:var(--muted);margin:14px 0 0;font-size:17px;max-width:70ch}
+img{display:block;width:100%;height:auto;background:#202e2f}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:36px 22px;margin-top:25px}
+.lead{margin-top:36px}.lead img{max-height:83vh;object-fit:contain;background:#0b1011}
+footer{font-size:16px}a:focus-visible{outline:2px solid var(--gold)}
+@media(max-width:760px){.grid{display:block}.grid figure{margin-bottom:28px}body{font-size:17px}}
+</style>
+<header><span>Athens &nbsp; / &nbsp; Summer 406 BCE</span><a href="early.html">Earlier review</a></header>
+<main>
+<h1>The street market</h1>
+<p>Chrome captured these views from the running WebGPU scene with its interface hidden. Select any image to see the larger frame. Different views come from successive builds.</p>
+<figure class="lead"><a href="market/street.jpg"><img src="market/street.jpg" alt="Afternoon shade, pottery, a cart and a merchant’s awning along the Street of the Tripods"></a>
+<figcaption>The Street of the Tripods. The shade cloth, cart and flower stall frame the path toward a bronze prize tripod.</figcaption></figure>
+<section>
+<h2>Two views of the same street</h2>
+<p>The view below pairs the earlier game capture with the latest market pass. The camera aspect ratio and light differ. Pedestrians move between frames.</p>
+<div class="grid">
+<figure><a href="street.png"><img src="street.png" alt="Earlier game frame with an open cart, uncovered road and pale blue tunic" loading="lazy"></a><figcaption><small>Earlier</small> &nbsp; A bare cart and a street in full sun.</figcaption></figure>
+<figure><a href="market/opening.jpg"><img src="market/opening.jpg" alt="Dappled street and shaded cart with a stall under a red awning" loading="lazy"></a><figcaption><small>Current</small> &nbsp; The starting view, with an olive canopy, dyed linen, garlands and a working stall.</figcaption></figure>
+</div></section>
+<section>
+<h2>From the collections</h2>
+<div class="grid">
+<figure><a href="market/jar.jpg"><img src="market/jar.jpg" alt="A red-figure water jar, baskets and flowers" loading="lazy"></a><figcaption><a href="https://www.metmuseum.org/art/collection/search/250552">The Met, 17.230.15</a>. Rogers Fund, 1917. The wedding scene comes from a photograph of a red-figure jar attributed to the Orpheus Painter. The game reconstructs the shape and leaves the unseen scene on the back unfinished. Press J and choose Visit the painted water jar to compare it with the original.</figcaption></figure>
+<figure><a href="market/olive-tree.jpg"><img src="market/olive-tree.jpg" alt="Resting goat, hens and dogs near the tree roots" loading="lazy"></a><figcaption><a href="https://threedscans.com/fondazione-torlonia/statue-of-resting-goat/">Three D Scans, Fondazione Torlonia</a>. Oliver Laric, 2021. The sculpture is later than the setting. Its anatomy informed the resting goat. Its coat, movements and place in the market are imagined.</figcaption></figure>
+</div></section>
+<section>
+<h2>A song for two</h2>
+<p>Talk to Damon, learn a melody from Myrto and her sister and decide which names the chorus should remember. The characters and story are fictional.</p>
+<div class="grid">
+<figure><a href="market/damon.jpg"><img src="market/damon.jpg" alt="Damon in a deep blue mantle" loading="lazy"></a><figcaption>Damon, the copyist.</figcaption></figure>
+<figure><a href="market/myrto.jpg"><img src="market/myrto.jpg" alt="Myrto holding a bronze jug" loading="lazy"></a><figcaption>Myrto, the water seller.</figcaption></figure>
+<figure><a href="market/trader.jpg"><img src="market/trader.jpg" alt="Market stalls in the Agora" loading="lazy"></a><figcaption>The Agora, near the garland maker’s stall.</figcaption></figure>
+<figure><a href="market/theatre.jpg"><img src="market/theatre.jpg" alt="Philon framed by the audience in the theatre" loading="lazy"></a><figcaption>Philon at the Theatre of Dionysus. Repeated faces and poses are especially visible in the audience.</figcaption></figure>
+</div></section>
+<section><h2>Above the city</h2>
+<figure class="lead"><a href="market/porch.jpg"><img src="market/porch.jpg" alt="Painted architectural details on the Parthenon above a sunlit terrace" loading="lazy"></a><figcaption>On the Acropolis. The colors, crowd, ornaments and layout are interpretations.</figcaption></figure></section>
+</main>
+<footer><a id="launch" href="http://localhost:8080/">Enter Athens on the local server</a> &nbsp; · &nbsp; Requires the full local dataset and a WebGPU browser.</footer>
+<script>if (location.protocol !== 'file:') document.getElementById('launch').href='../../index.html'</script>
+</html>

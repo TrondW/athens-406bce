@@ -1,0 +1,51 @@
+{
+  "location": "stoas",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v025",
+        "subject": "Royal Stoa",
+        "status": "corrected",
+        "evidence": "The fifth-century arrangement had eight columns in front and four inside.",
+        "model": "The new Doric shafts have sixteen flutes. The internal upper tier follows a proposed reconstruction.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=3",
+          "https://perseus-aa.github.io/items/aa_74.html"
+        ]
+      },
+      {
+        "view": "v024",
+        "subject": "Stoa of Zeus",
+        "status": "corrected",
+        "evidence": "Six columns stood across each wing. The paintings of Euphranor belong to the fourth century.",
+        "model": "Restored both returns, seven inner Ionic columns and the exterior rhythm. Removed the copied picture gallery.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146486.pdf#page=31",
+          "https://perseus-aa.github.io/items/aa_77.html"
+        ]
+      },
+      {
+        "view": "poikile",
+        "subject": "Painted Stoa",
+        "status": "corrected",
+        "evidence": "Excavated supports establish a cylindrical bearing above a limestone block.",
+        "model": "Added the bearing and smooth Ionic interior shafts. The overall length and panel arrangement remain estimates.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf",
+          "https://perseus-aa.github.io/items/aa_78.html"
+        ]
+      },
+      {
+        "view": "v024",
+        "subject": "Stoa of Zeus roof",
+        "status": "open",
+        "evidence": "Thompson proposes a sloping timber ceiling with taller inner columns.",
+        "model": "Check a section through the roof before replacing the flat coffers.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146486.pdf#page=35"
+        ]
+      }
+    ]
+  }
+}

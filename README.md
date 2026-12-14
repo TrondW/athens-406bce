@@ -1,4 +1,80 @@
-# Athenaion
+# Athens · Summer 406 BCE
+
+Explore a reconstruction of Athens on foot, from the Street of the Tripods to the Agora and the Acropolis. The city uses Three.js r185 with WebGL 2 by default. [Lighting and rendering](docs/REALISM.md) covers the offline C++ bake, walking camera and optional WebGPU output.
+
+[Architectural record](http://localhost:8080/out/city-review/Architecture-latest.html) · [Parthenon walks and Cycles studies](http://localhost:8080/out/parthenon/Parthenon.html) · [City survey](http://localhost:8080/out/city-review/Athens-latest.html)
+
+[Historical evidence and remaining questions](docs/ARCHITECTURE_AUDIT.md) · [Review workflow](docs/CITY_PLAN.md) · [Pedestrian research](docs/PEOPLE.md)
+
+[Earlier market captures](docs/visual-review/market.html) · [Earlier visual review](docs/visual-review/early.html)
+
+## Run locally
+
+Use a recent Node.js release and a WebGL 2 desktop browser. The full scene uses the separate `external_assets/` dataset, including the terrain and citizen models. This workspace already has it. A fresh Git checkout needs those files separately. See [asset sources and licensing](ATTRIBUTIONS.md).
+
+```sh
+npm ci
+npm run serve
+```
+
+Open [localhost:8080](http://localhost:8080/) in Chrome. Allow time for the first load and shader compilation. WebGL limits the 3D surface to 2.07 megapixels by default. Core surface maps use up to 2048 pixels on the long edge for colour and normals and 1024 for packed occlusion, roughness and metalness. Ultra preserves their original resolution. Use [higher resolution](http://localhost:8080/?quality=ultra) for a limit of 8.29 megapixels on fast GPUs.
+
+### Architecture and characters
+
+By default, the streets, workshops and theatre open without people. The two walk cameras, historical stops, doors, objects, animals and sculpture remain available. For the summit, start in the [western court](http://localhost:8080/?start=parthenon) or at the [east doorway](http://localhost:8080/?start=parthenon&door=east). The east entrance opens at 09:00 unless an hour is supplied.
+
+[Story mode](http://localhost:8080/?people=1) loads the residents, theatre audience and player avatar. [Experimental pedestrian movement](http://localhost:8080/?people=1&gait=1) adds the separate character trial. Switching to the architectural view leaves the previous story save intact. See the [character study](docs/PEOPLE.md) and [city review plan](docs/CITY_PLAN.md).
+
+### A painted jar in the market
+
+Press **J** and choose **Visit the painted water jar**, or approach the flower stall on the Street of the Tripods, look down at the painted jar and press **E**. Switch between the model and the Met photograph. The journal describes the parts that have been reconstructed. The resting goat under the olive tree uses a mesh from Three D Scans.
+
+To prepare these two optional objects on another machine, run `python3 pipeline/fetch_market.py`. It checks the source files against [the manifest](data/manifests/market.json) and runs Blender in the background. Set `BLENDER` to the Blender executable if needed. Tested with Blender 5.3. The city still runs without these two assets, with the jar visit omitted.
+
+### View the game frames
+
+Open [the review site](docs/visual-review/market.html) for the current scorecard, Chrome frames and previous rounds. See [the review workflow](docs/visual-review/WORKFLOW.md) to publish another tab or [the previous gallery](docs/visual-review/early.html) for six early views and an older street capture. The earlier frame has different lighting, camera framing and interface settings.
+
+On macOS, double-click `Review-Athens.command` in Finder to record a fresh set. The launcher opens a tab named **Athens · Camera review** in Google Chrome. Keep it in front while the six views load. Allow several minutes. When the camera returns to the street, click to walk. The Terminal window shows the local game URL and the new gallery path under `out/chrome-review/`. Press Ctrl+C there when finished. Each review uses a temporary local port, separate from your regular game save.
+
+For an iterative review, run `node tools/round.mjs market opening hydria goat conversation myrto` from the repo, then open [the camera review](http://localhost:8080/tools/studio.html). Select the named links to save the frames. Issue each new round with a unique name. Set `REUSE=1` to retain the current build or `HOUR=16` to compare lighting. Run `node tools/round.mjs play` to resume exploring. The macOS launcher `Live-Athens.command` uses a separate local server and saves the rounds automatically.
+
+## A Song for Two
+
+Open [story mode](http://localhost:8080/?people=1), face **Damon** on the starting street and press **E**. A copyist needs to know who deserves credit for a song. Learn a call and an answer from two sisters and bring both to the Theatre of Dionysus. The dedication changes the performance, offerings and what people tell you afterwards. Progress is saved in this browser when local storage is available.
+
+| Action | Controls |
+| --- | --- |
+| Walk, look, sprint | WASD, mouse or arrow keys, Shift |
+| Change perspective | V |
+| Talk, inspect the jar or open a door | E |
+| Select a reply, leave | Arrows and Enter, Esc |
+| Play the lyre, listen again | 1 through 5 or click the strings, R during a lesson |
+| Open the journal, travel to a speaker, revisit the ending or read field notes | J |
+| Map, controls, mute | N, H, M |
+| Toggle the HUD or developer panels | F2 or F3 respectively |
+
+## Evidence and interpretation
+
+The characters, music and events are fictional. The street layouts, clothing, vegetation and reconstructed buildings include artistic choices. The journal offers three short visits that explain what the reconstructions draw on.
+
+- [The Acropolis Restoration Service](https://www.ysma.gr/en/monuments/erechtheion/) dates the Erechtheion to 421–406 BCE. This scene treats the temple as newly finished.
+- [Columbia’s Acropolis plan](https://projects.mcah.columbia.edu/svg/ParthenonGlossary/AcropolisPlan/TermsToPlan/) places Athena’s sacred olive in the Pandroseion. The tree’s shape, steps and floral offerings are imagined.
+- [Choral victories and the monument of Lysikrates](https://penelope.uchicago.edu/encyclopaedia_romana/greece/architecture/lysicrates.html) inform the tripod dedications. The surviving monument dates to 335–334 BCE. The default street uses conjectural smaller bases. [The alternate skyline](http://localhost:8080/?fantasy=1) restores the later shrine style and other imagined structures.
+- [The Getty’s account of Euphronios](https://www.getty.edu/art/collection/person/103JQ7) places his career earlier. The pottery workshop is anonymous.
+
+## Checks
+
+Run `npm test` for the story, camera, streaming, geometry and shader generation checks. For the live macOS browser playtest, run `node tools/verify-controls.mjs --round 1` with Chrome installed and local server access. The harness writes screenshots and telemetry to `out/controls_audit/`.
+
+If the eight hero meshes change, regenerate the optional skin shading data with `blender --background --factory-startup --python-exit-code 1 --python pipeline/bake_citizen_light.py`. Each entry is matched to the source vertex positions.
+
+---
+
+<details>
+<summary>Original Athenaion prototype · archived description and renders</summary>
+
+## Athenaion
 
 A massive ancient Greek world built entirely in code with three.js. There are no external assets: every mesh, texture, shader, tree, statue and waterfall is generated procedurally. Claude Code (Opus 5.5) built it over about 2 days to match 9 reference images, and it was rendered in 4K on an integrated laptop GPU (AMD Radeon 780M).
 
@@ -53,7 +129,7 @@ The whole session prompt is in [docs/PROMPT.md](docs/PROMPT.md).
 ## Running it
 
 ```bash
-npm install
+npm ci
 node tools/serve.mjs
 ```
 
@@ -81,3 +157,5 @@ Built with Claude Code (Claude Opus 5.5) and [three.js](https://threejs.org).
 Music in the showcase video: "Ascending the Vale" by Kevin MacLeod (incompetech.com), licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). The music is not part of this repository.
 
 MIT licensed.
+
+</details>
