@@ -40,6 +40,7 @@ function emit(label,material,g,instances=[new T.Matrix4()]){
   const indices=g.index?new Uint32Array(g.index.array):Uint32Array.from({length:pos.count},(_,i)=>i);
   meshes.push({label,material,verts:array(pos.array),normals:array(g.attributes.normal.array),
     tris:array(indices),instances:instances.map(m=>m.toArray())});
+  if(label==='tiles')meshes.at(-1).stoneFinish=array(g.attributes.aux.array);
 }
 for(const [key,mb] of Object.entries(B.mb)) if(!mb.empty)emit(key,key==='dressed'?'marble':key,mb.geometry());
 for(const [key,part] of B.inst)emit(key,part.matKey,part.geometry,part.matrices);

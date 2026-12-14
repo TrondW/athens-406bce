@@ -265,6 +265,11 @@ const surface = /* glsl */ `
       totalEmissiveRadiance+=diffuseColor.rgb*visible*visible*daylight*
         (vec3(.84,.909,1.)*(opening+fill)+vec3(.075,.036,.012)*max(0.,-N.y));
     #else
+      // Distinguish the bearing slabs from the aisle without adding a
+      // moulding to the Doric shafts. Both fields follow the actual joints.
+      float foot=vAfDetail.z;
+      colorScale*=vec3(1.)+vec3(.82,1.,1.19)*vAfDetail.w-vec3(.36,.39,.44)*foot;
+      roughnessFactor+=.15*foot;
       float polished=clamp(1.-roughnessFactor*1.5+.18*grain,0.,1.);
       float shine=polished*polished;
       float lamps;

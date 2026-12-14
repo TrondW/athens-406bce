@@ -59,10 +59,12 @@ export function floorLight(mesh,flicker){
   const ripple=texture(slab.normalMap,uv).xy.sub(.5).mul(.108);
   const r=reflectedRay(normalLocal.add(vec3(ripple.x,0,ripple.y)).normalize());
   const edge=clamp(normalLocal.xz.length().mul(2.23),0,1);
-  const dry=clamp(rough.mul(.47).add(edge),0,1);
+  const bed=attribute('aux','vec4');
+  const surface=vec3(1).add(vec3(.82,1,1.19).mul(bed.w)).sub(vec3(.36,.39,.44).mul(bed.z));
+  const dry=clamp(rough.mul(.47).add(edge).add(bed.z.mul(.34)),0,1);
   const stone=grain.mul(.54).add(.067).mul(vec3(.82,.76,.707));
   mat.roughnessNode=dry.mul(.44).add(.162);
-  mat.colorNode=stone.mul(contact).mul(float(1).sub(edge.mul(.58)));
+  mat.colorNode=stone.mul(contact).mul(surface).mul(float(1).sub(edge.mul(.58)));
   mat.aoNode=contact.g;
   // The reflected radiance of a flame depends on its *angular* size.
   // Broaden and dim the lobe on the rougher parts of the same stone.

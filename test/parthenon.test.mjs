@@ -288,3 +288,33 @@ test('far columns retain the stone lighting and return to full detail under zoom
   far.dispose();
   geometry.dispose();
 });
+
+test('each inner column has one contact patch confined to the dressed face of its slab',()=>{
+  const {position,aux}=temple.mb.tiles.geometry().attributes;
+  const seats=[];
+  for(const [key,radius,half] of [['eastLower',.545,.74],['westIonic',1.06*.6825,.877]]){
+    for(const {elements:m} of temple.inst.get(key).matrices){
+      seats.push({x:m[12],z:m[14],y:m[13],radius,half,tones:new Set(),centre:0,edge:0});
+    }
+  }
+  assert.equal(seats.length,27);
+  for(let i=0;i<position.count;i++){
+    const foot=aux.getZ(i),tone=aux.getW(i);
+    assert.ok(foot>=0&&foot<=1&&tone>=-.083&&tone<=.043);
+    if(!foot)continue;
+    const x=position.getX(i),z=position.getZ(i);
+    const found=seats.filter(s=>Math.abs(x-s.x)<s.half&&Math.abs(z-s.z)<s.half);
+    assert.equal(found.length,1);
+    const s=found[0],distance=Math.hypot(x-s.x,z-s.z);
+    assert.ok(Math.abs(position.getY(i)-s.y)<1e-5);
+    assert.ok(distance<s.radius+.14801);
+    if(distance<s.radius){assert.equal(foot,1);s.centre++}
+    else if(foot<1)s.edge++;
+    s.tones.add(tone);
+  }
+  for(const s of seats){
+    assert.equal(s.tones.size,1);
+    assert.ok(s.centre>0&&s.edge>0);
+  }
+  assert.equal(new Set(seats.map(s=>[...s.tones][0])).size,27);
+});

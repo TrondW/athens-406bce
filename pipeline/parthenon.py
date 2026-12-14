@@ -138,6 +138,16 @@ def material(key):
         surface.inputs['Roughness'].default_value=.31
     if key=='tiles':
         surface.inputs['Roughness'].default_value=.287
+        if any('stoneFinish' in item for item in data['meshes']):
+            block=node('Attribute',-265,1080)
+            block.attribute_name='Stone tint'
+            tint_mix=node('MixRGB',-60,675)
+            tint_mix.blend_type='MULTIPLY'
+            tint_mix.inputs[0].default_value=1
+            wire(tint.outputs[0],tint_mix.inputs[1])
+            wire(block.outputs['Color'],tint_mix.inputs[2])
+            wire(tint_mix.outputs[0],surface.inputs['Base Color'])
+            wire(block.outputs['Alpha'],surface.inputs['Roughness'])
     if key=='distance':
         surface.inputs['Emission Color'].default_value=(.29,.405,.565,1)
         surface.inputs['Emission Strength'].default_value=.7
@@ -215,6 +225,17 @@ for entry in data['meshes']:
         weights=np.frombuffer(raw,dtype='<f4',count=count,offset=offset).reshape(-1,2)
         attr=me.attributes.new('Ivory','FLOAT','POINT')
         attr.data.foreach_set('value',weights[:,0].copy())
+    if 'stoneFinish' in entry:
+        offset,count=entry['stoneFinish']
+        aux=np.frombuffer(raw,dtype='<f4',count=count,offset=offset).reshape(-1,4)
+        if len(aux)!=len(verts): raise ValueError('Mismatched chamber finish')
+        # Cycles already traces contact occlusion. Transfer the stone colour
+        # and roughness only, so the physical shadow is counted once.
+        rgba=np.empty_like(aux)
+        rgba[:,:3]=1+aux[:,3:4]*np.array([.82,1.,1.19])
+        rgba[:,3]=.287+.15*aux[:,2]
+        attr=me.attributes.new('Stone tint','FLOAT_COLOR','POINT')
+        attr.data.foreach_set('color',rgba.ravel())
     me.shade_smooth()
     me.normals_split_custom_set_from_vertices(normals.tolist())
     me.materials.append(mat)

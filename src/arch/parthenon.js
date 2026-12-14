@@ -150,13 +150,17 @@ function paving(m, width, length, top, omit) {
     slabTop(m,x0,z0,x1,z1,y);
   }
 }
-function slabTop(m,x0,z0,x1,z1,y,nu=8,nv=6) {
+function slabTop(m,x0,z0,x1,z1,y,nu=8,nv=6,seat=0,tone=0) {
   for(let iz=0;iz<=nv;iz++)for(let ix=0;ix<=nu;ix++){
     const u=ix===0?.001:ix===nu?.999:.012+(ix-1)*.976/(nu-2);
     const v=iz===0?.001:iz===nv?.999:.012+(iz-1)*.976/(nv-2);
     const ex=ix===0?-1:ix===nu?1:0, ez=iz===0?-1:iz===nv?1:0;
     const edge=!!(ex||ez);
-    const k=m.v(x0+(x1-x0)*u,y-(edge?.005:0),z0+(z1-z0)*v,.26*ex,1,.26*ez,[edge?.38:.02,edge?.8:.3,0,0]);
+    // Keep the contact on the bearing stone. Using its own local centre
+    // keeps the joint fixed when the camera and world origin move.
+    const gap=seat?Math.max(0,Math.hypot((u-.5)*(x1-x0),(v-.5)*(z1-z0))-seat):1;
+    const foot=seat?Math.max(0,1-gap/.148)**2:0;
+    const k=m.v(x0+(x1-x0)*u,y-(edge?.005:0),z0+(z1-z0)*v,.26*ex,1,.26*ez,[edge?.38:.02,edge?.8:.3,foot,tone]);
     if(ix&&iz)m.q(k-nu-2,k-1,k,k-nu-1);
   }
 }
@@ -169,7 +173,12 @@ function roomPaving(m){
       box(m,[x0+.001,plan.floorY+.009,z0+.001],[x1-.001,y-.0052,z1-.001],.002);
     }
     const n=bearing?16:8;
-    slabTop(m,x0,z0,x1,z1,y,n,bearing?n:6);
+    // Lower Doric drum and the widest part of the Ionic torus respectively.
+    // The two spare aux components carry contact and quarry variation to
+    // both materials. Leave the Blender transfer mesh and elevations intact.
+    const seat=bearing?(y===aisleTop?.545:1.06*(.62+.0625)):0;
+    const tone=(hash3(x0,z0,811)-.5)*.085-(bearing?.04:0);
+    slabTop(m,x0,z0,x1,z1,y,n,bearing?n:6,seat,tone);
   }
   function fill(x0,z0,x1,z1,y){
     const nx=Math.ceil((x1-x0)/1.52),nz=Math.ceil((z1-z0)/1.25);
