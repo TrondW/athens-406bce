@@ -138,7 +138,7 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot }) {
     for (const entry of surfaces.values()) {
       const {mesh,kind,reaches} = entry;
       // Small vessels use the environment term and never request a view.
-      if (mesh.isInstancedMesh || (!reaches && kind !== 'sea' && kind !== 'pool') ||
+      if (mesh.isInstancedMesh || (!reaches && kind !== 'sea' && kind !== 'pool' && kind !== 'basin') ||
           !camera.layers.test(mesh.layers) || !isVisible(mesh,scene)) continue;
       mesh.updateWorldMatrix(true,false);
       if (kind === 'sea') {

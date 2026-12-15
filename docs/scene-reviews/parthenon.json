@@ -136,11 +136,13 @@
         "view": "frieze"
       },
       {
-        "status": "open",
+        "status": "interpretation",
         "subject": "Sanctuary floor",
-        "evidence": "A shallow cut in front of the statue has been interpreted as a pool.",
-        "model": "The floor remains dry while the evidence for the finish and the extent of a possible pool is evaluated.",
+        "evidence": "Stevens interpreted tooling and a dowel as bedding for a curb. The date of the installation is uncertain. De Lara modelled a shallow pool over polished marble.",
+        "model": "Dry pavement is the default. The naos=water comparison adds 30 mm of water across 90 square metres, between the raised aisles. The curb positions and joints are conjectural.",
         "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147073.pdf#page=28",
+          "https://doi.org/10.1017/S0068245424000145",
           "https://www.ysma.gr/en/monuments/parthenon/",
           "https://perseus-aa.github.io/items/aa_62.html"
         ],

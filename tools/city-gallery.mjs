@@ -23,10 +23,20 @@ export function gallery(root,output,stops,summary){
       frames.push({label,source,url:'data:image/jpeg;base64,'+jpeg.toString('base64')});
     };
     const detail=(file,label)=>add(join(output,'details',file+'.png'),label,'Blender detail');
+    if(id==='parthenon'&&['dry','water'].every(k=>existsSync(join(output,'basin',k+'.png')))){
+      for(const [key,label] of [['dry','Marble pavement'],['water','Shallow water']]){
+        add(join(output,'basin',key+'.png'),label,'Blender comparison',1760);
+        frames.at(-1).basin=key;
+      }
+    }
     if(id==='parthenon')for(const [file,label] of [['sanctuary','East chamber'],['porch','Portico'],['aisle','North aisle']])
       add(join(root,'out/parthenon',file+'.png'),label);
     if(id==='market'){
-      add(join(root,'out/market-light/attic-ware/bounce.png'),'Painted hydria');
+      const market=latestStudy(output,'market',['opening.png','jar.png','hydria.png','study.png']);
+      if(market){
+        for(const [file,label] of Object.entries({study:'Painted hydria',opening:'Arrival',jar:'At the table',hydria:'Painted figures'}))
+          add(join(market,file+'.png'),label);
+      }else add(join(root,'out/market-light/attic-ware/bounce.png'),'Painted hydria');
       detail('herm','Doorway carving');
     }
     const cart=id==='copyist'&&latestStudy(output,'cart',['conversation.png','portrait.png',

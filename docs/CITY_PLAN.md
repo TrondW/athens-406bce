@@ -47,6 +47,18 @@ The [Acropolis Restoration Service’s sculpture guide](https://www.ysma.gr/wp-c
 
 The footprint follows the city registry. The reconstructed flights bridge the game's sloped terrain. The west flight uses the bay clear of the disputed Chalkotheke site. The default follows La Follette’s later date. Append `&chalkotheke=early` to the summit link to inspect Stevens’s earlier hypothesis. The partition position, ceiling heights, lamps, chests, color choices, small relief groups and door positions are interpretations. The game's existing SMK Royal Cast Collection scans of Pallas Giustiniani, Sophocles and Apollo provide stand-ins for four standing figures. These do not establish the identities or original poses of the lost sculpture. The modeled route continues through the west doors. The player can also enter the eastern chamber from the opposite end of the monument. The gilded wreath on the west partition and the furnishings are conjectural. Access in the game is a means of exploring the reconstruction. It makes no claim about access in antiquity.
 
+### Compare the east chamber floors
+
+Start with [dry paving](http://localhost:8080/?start=parthenon) and compare [shallow water](http://localhost:8080/?start=parthenon&naos=water). The option adds two transverse marble curbs and a clear layer over the existing paving. WebGL uses the planar reflection camera. WebGPU samples the room probe, which excludes Athena. The comparison in the gallery uses Cycles for both floors and a fixed camera 1.67 m above the slabs.
+
+To render the pair from the packed temple, run the following in the project directory.
+
+```sh
+node pipeline/naos-basin.mjs
+blender -b out/parthenon/Parthenon.blend --python-exit-code 1 -P pipeline/naos-basin.py -- 1760 48 save
+npm run city:loop -- --gallery
+```
+
 ### Standing-height review
 
 The offline [east chamber tour](visual-review/Sanctuary.html) has three fixed panoramic views. Drag or press the arrow keys to turn, scroll or pinch to change the lens and press 1–3 to switch viewpoints. Home restores the current composition. These Cycles panoramas cover the room from the nave, the Pandora relief and the north aisle at an eye height of 1.67 m above the floor. They exclude adjacent city buildings and cannot establish movement quality or game performance.
@@ -67,6 +79,8 @@ Use `--tour` with the release command below. For an already packed scene, render
 Run `npm run city:loop` to visit each location in order. It starts at the saved cursor, wraps at the southern roads, and ends after one full circuit. Use `npm run city:loop -- --from=market` to start elsewhere. Each visit writes a record in `out/city-loop/locations` and advances `cursor.json`. When a check fails the error is recorded and the next location still runs. The final report is `out/city-loop/survey.json`. The acceptance decision is independent of this cursor.
 
 Use `npm run city:watch` during development to rerun the checks on source, history or capture changes. Keep the process open for updates. A sweep probes standing positions against static collisions, open door paths every 8 cm and elevated camera axes against terrain every 25 cm. It checks the most recent complete, visible, city-only capture for each location, validating JPEG headers and any stored hashes. It cannot measure frame rate on changed code, canopy obstruction or contact with moving objects. The offline ground reference for outside cameras is the heightfield. Recheck stairs, roofs, foliage and animals in the running game.
+
+Run `node pipeline/cart-study.mjs --market` for the arrival, table, vessel inspection and fixed-lens views of the market. Run `node pipeline/cart-study.mjs` for the next six angles at the copyist stop. Both studies share the packed earth, street layout, cart placement, trestle textures and glazed vessel finish. The inspection view samples the moving camera at one second. The studies omit people and the distant skyline.
 
 Run `node pipeline/facade-study.mjs --rooms` for a sequential Blender pass with three views per room. Run `npm run city:loop -- --gallery` to include available studies and historical game captures in a self-contained `out/city-loop/Athens.html`. ImageMagick is required for this export. Each page has a specific review prompt from `docs/city-notes.json`. Older game views retain their original round name. Inspect revised viewpoints independently of earlier compositions.
 

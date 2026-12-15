@@ -7,6 +7,7 @@ import { getWaterOpticsTexture } from './webgpu_water.js';
 export function waterKind(mesh) {
   const name = mesh.name || '';
   const source = mesh.material?.name || '';
+  if (name === 'Parthenon:still-water') return 'basin';
   if (name === 'saronic-gulf-sea' || source === 'athens-aegean-sea-optical-tsl') return 'sea';
   if (name === 'agora-great-drain' || /-river-water-drain-/.test(source)) return 'drain';
   if (/^stream-(eridanos(-east|-west)?|ilissos)$/.test(name) || source.startsWith('athens-river-water-')) return 'river';
@@ -76,7 +77,9 @@ const surface = /* glsl */`
   // Counter-propagating trains. The shorter wavelengths fade before
   // reaching the sub-pixel range, leaving the slow coastal swell.
   mat2 wTurn = mat2(.8, .6, -.6, .8);
-  #ifdef WATER_SEA
+  #ifdef WATER_BASIN
+    vec2 wSlope = vec2(0.);
+  #elif defined(WATER_SEA)
     vec2 wSlope = waveSlope(wP * .024 + vec2(.011, -.007) * wT) * .98;
     wSlope += waveSlope(wP * .0046 - vec2(.007, .001) * wT) * .69;
     wSlope += (waveSlope(wTurn * wP * .37 - vec2(.031,.074)*wT) * wTurn)
@@ -100,7 +103,11 @@ const surface = /* glsl */`
   normal = normalize(mat3(viewMatrix) * wN);
   float wCos = clamp(dot(wN, wView), 0., 1.);
   float wFresnel = .0204 + .9796 * pow(1. - wCos, 5.);
-  #ifdef WATER_SEA
+  #ifdef WATER_BASIN
+    // The transparent pass already composites over real marble. Apply
+    // Fresnel once as alpha, with no river scattering or simulated waves.
+    diffuseColor.a = wFresnel;
+  #elif defined(WATER_SEA)
     vec2 wBathyUV = wP / 30000. + .5;
     float wOffshore = max(abs(wP.x), abs(wP.y));
     float wDepth = uHasWaterDepth ? texture2D(uWaterDepth, wBathyUV).g : 1.;
@@ -146,6 +153,11 @@ const radiance = /* glsl */`
   if (uHasWaterSky) {
     wLight = texture2D(uWaterSky,equirectUv(uWaterSkyRotation * wRay)).rgb * uWaterSkyGain;
   }
+  #ifdef WATER_BASIN
+    // Fade to the dry slabs at the screen edge. A sky fallback would
+    // paint a blue line across the floor of the enclosed room.
+    float wBasinMask = 0.;
+  #endif
   if (uWaterCoverage > .0) {
     vec4 wProject = uWaterVP * vec4(vWater, 1.);
     vec2 wUV = wProject.xy * (.5 / max(wProject.w, .001)) + .5;
@@ -157,12 +169,23 @@ const radiance = /* glsl */`
     #ifndef WATER_SEA
       wMask *= 1. - smoothstep(55., 115., wRange);
     #endif
-    wLight = mix(wLight,texture2D(uWaterMap,clamp(wUV,.001,.999)).rgb, wMask*uWaterCoverage);
+    vec3 wReflected = texture2D(uWaterMap,clamp(wUV,.001,.999)).rgb;
+    #ifdef WATER_BASIN
+      wBasinMask = wMask*uWaterCoverage;
+      wLight = wReflected;
+    #else
+      wLight = mix(wLight,wReflected,wMask*uWaterCoverage);
+    #endif
   }
   // The stock GGX direct term uses the F0 of glass. Water's reflectance
   // is half that at normal incidence and approaches unity at grazing.
-  outgoingLight = mix(totalDiffuse, wLight, wFresnel)
-    + reflectedLight.directSpecular * mix(.51, 1., wFresnel);
+  #ifdef WATER_BASIN
+    diffuseColor.a *= wBasinMask;
+    outgoingLight = wLight;
+  #else
+    outgoingLight = mix(totalDiffuse, wLight, wFresnel)
+      + reflectedLight.directSpecular * mix(.51, 1., wFresnel);
+  #endif
 `;
 
 // Jets carry distance along the stream in U and angle around each

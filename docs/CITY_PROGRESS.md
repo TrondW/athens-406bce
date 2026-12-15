@@ -2,6 +2,14 @@
 
 The [city sweep](CITY_PLAN.md) follows the ordered catalog in `tools/city-scenes.mjs`. The cursor advances after each stop. An unresolved motion, visual or historical review stays open for the return visit.
 
+## Return circuit · December 15, 2026
+
+The creative pass returned to the Parthenon after the southern roads. The next location is **04 · the street olive**. Check the shadows of its lower leaves over the packed road and the separation between the goat silhouettes and the curb. The geometry watcher tracks a separate cursor. It revisits every location on edits without recording a visual approval.
+
+- **01 · East chamber** — Compared the dry floor with a proposed shallow basin in two fixed-camera Cycles renders. The opt-in WebGL material reflects the room at grazing angles. WebGPU uses an indirect light probe. The interpretation of the cult figure remains open.
+- **02 · Market** — Replaced the isolated still in the gallery with four views of the current street. Shared the timber, glaze and petal finishes with the lighting study. The phone lens had cropped the lip of the vessel. The projection test now checks every vertex against the view and the caption area.
+- **03 · Copyist street** — Rebuilt the six street views with the same trestle and stall. Matched the wicker load to the slope of the deck on all ten handcarts. Lowered the handles 4 mm to clear the flat base of the basket.
+
 ## City circuit · December 15, 2026
 
 The first complete offline circuit covered 35 stops and 160 camera definitions. We inspected 154 earlier city-only frames. The copyist street had no earlier city-only record. All six of its camera slots now work independently of dialogue. The Blender studies show geometry and lighting choices. They cannot establish new game performance.

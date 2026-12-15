@@ -140,7 +140,8 @@ async function boot() {
     engine.addWorld(terrainGroup);
     const soil=terrainSurface(terrainGroup.getObjectByName('terrain-core-2400m-0')?.geometry.attributes.position,heightAt);
     _mark('buildTerrain');
-    const monumentsGroup = buildAthens406BCEMonuments(await templeLight,await metopes,await pallas,soil,await templeSky);
+    const monumentsGroup = buildAthens406BCEMonuments(await templeLight,await metopes,await pallas,soil,await templeSky,
+      {waterBasin:P.get('naos')==='water'});
     engine.addWorld(monumentsGroup);
     const updateTemple=chamberVisibility(monumentsGroup);
     let insideTemple=false;

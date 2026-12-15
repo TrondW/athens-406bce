@@ -47,6 +47,7 @@ export const eastColumns=[...[-sideAxis,sideAxis].flatMap(x=>Array.from({length:
 const pavement=room.pavement, halfBlock=.74, westHalf=.877;
 const aisleTop=pavement+.04, westTop=pavement+.016;
 const nave=sideAxis-halfBlock, rear=backAxis-halfBlock, end=frontAxis+halfBlock;
+export const naveWidth=2*nave;
 const innerWidth=plan.cw/2-plan.t-.006,innerLength=plan.z1-plan.t-.004;
 function roomLevel(x,z) {
   if(z>partitionZ){
@@ -431,6 +432,7 @@ export function chamberVisibility(monuments){
   const get=name=>monuments.getObjectByName('Parthenon:'+name);
   const adjust=templeDistance(get,plan);
   const east=[get('eastLower'),get('eastUpper'),get('east-Athena')].filter(Boolean);
+  const basin=get('east-basin');
   const west=[get('westIonic'),get('timber')];
   const base=monuments.userData.parthenon.base;
   return (x,y,z,focalPixels=900)=>{
@@ -438,6 +440,10 @@ export function chamberVisibility(monuments){
     adjust(cross,y-base,axis,focalPixels);
     const inWest=axis<partitionZ-1.2, inEast=axis>partitionZ+1.2;
     for(const obj of east)obj.visible=!inWest;
+    // Avoid a reflected draw through opaque walls or the ceiling. Leave
+    // the opening visible from the porch as the walker enters the nave.
+    if(basin)basin.visible=!inWest && y>=base && y<base+room.ceiling &&
+      (Math.abs(cross)<plan.cw/2 || axis>plan.z1);
     for(const obj of west)obj.visible=!inEast;
     return Math.abs(cross)<plan.cw/2-plan.t && axis>plan.z0+plan.t && axis<plan.z1-plan.t &&
       y>=base && y<=base+(axis>partitionZ?room.ceiling:10.19);

@@ -15,3 +15,16 @@ export function marketArrival(aspect=16/9){
   const yaw=Math.min(-.526, -bearing+Math.max(0,.82*half-.055));
   return [x,z,yaw,-.105];
 }
+
+// Camera offsets from the foot ring, shared by the game and street set.
+export function hydriaView(seconds,aspect,wide){
+  const yaw=-1.097+.125*Math.sin(seconds*.51);
+  const s=Math.sin(yaw),c=Math.cos(yaw),shift=wide ? .105*aspect : 0;
+  // Leave the bottom half for the caption on a phone. The old tilt
+  // pushed the near edge of the lip above the top of the frame.
+  const radius=wide ? .685 : .83*Math.max(1,.42/aspect);
+  return {
+    eye:[radius*s,.338,radius*c], target:[shift*c,wide ? .224 : -.16,-shift*s],
+    focus:radius-.128, vfov:wide ? 53 : 82,
+  };
+}

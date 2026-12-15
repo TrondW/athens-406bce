@@ -4,7 +4,8 @@ import { erechtheionWest, westOrder } from '../arch/erechtheion.js';
 import { agoraStoa, stoaInterior } from '../arch/agora-stoa.js';
 import { asclepieionPlan } from '../arch/asclepieion.js';
 import { castPosition, templeCast } from '../arch/parthenon-cast.js';
-import { castMaterial, chestMaterial, floorLight } from '../materials/parthenon.js';
+import {addBasin} from '../arch/naos-basin.js';
+import { castMaterial, chestMaterial, floorLight, stillWater } from '../materials/parthenon.js';
 import { reliefStrip } from '../arch/parthenon-relief.js';
 import { applyParthenonLight } from '../arch/parthenon-light.js';
 import { approaches, buildParthenon, chamberLamps, plan as sanctuaryPlan } from '../arch/parthenon.js';
@@ -8005,7 +8006,7 @@ function lightChambers(grp) {
 }
 
 /** Master builder placing all Vertical Slice 1 Summer 406 BCE monuments at exact ENU coordinates. */
-export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, cast=null, soil=heightAt, templeSky=null) {
+export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, cast=null, soil=heightAt, templeSky=null, {waterBasin=false}={}) {
   resetMonumentGroundAudit();
   const root = new THREE.Group();
   root.name = 'athens-406bce-monuments';
@@ -8047,6 +8048,7 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
     goddess.userData.noMerge=true;
     goddess.receiveShadow=true;
     grp.add(goddess);
+    if(waterBasin)addBasin(grp,beamStone,stillWater(templeSky));
     // The older speculative altar occupied the stair axis and floated at the sides.
     if (fantasy) {
       const pMarble = marbleMaterial({ variant: 'pentelic' });

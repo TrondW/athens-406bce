@@ -1681,9 +1681,10 @@ function buildGateStablesAndCarts(propPools, ground) {
     boxG(0.07, 0.44, 0.07,  0.47, 0.69,  0.00),
     boxG(0.07, 0.44, 0.07, -0.47, 0.69,  0.68),
     boxG(0.07, 0.44, 0.07,  0.47, 0.69,  0.68),
-    // Long tapered pulling shafts & rested front support legs
-    boxG(0.065, 0.065, 2.08, -0.35, 0.50, 0.72),
-    boxG(0.065, 0.065, 2.08,  0.35, 0.50, 0.72),
+    // Recess the handles beneath the deck. At 50 cm their tops
+    // projected 2.5 mm into the cargo, even with the rim clear.
+    boxG(0.065, 0.065, 2.08, -0.35, 0.496, 0.72),
+    boxG(0.065, 0.065, 2.08,  0.35, 0.496, 0.72),
     boxG(0.065, 0.48, 0.065, -0.35, 0.24, 0.56),
     boxG(0.065, 0.48, 0.065,  0.35, 0.24, 0.56),
     ...barrowWoodWheel(-0.56),
@@ -1738,11 +1739,13 @@ function buildGateStablesAndCarts(propPools, ground) {
     barrowIronIM.setMatrixAt(i,pose);
     if(propPools){
       propPools.antiqueVases.push(barrowCargo(pose,-.20,-.34,.4,.86));
-      propPools.wickerBasket1.push(barrowCargo(pose,.21,-.26,-.5,.94));
+      // Inside faces of the side boards are 435 mm from the centre.
+      // Both basket profiles need space for the lip above the tapered foot.
+      propPools.wickerBasket1.push(barrowCargo(pose,.218,-.29,-.5,.70));
       if(tripods)propPools.ceramicPot.push(barrowCargo(pose,-.18,.24,1.1,.82));
       else propPools.jugs.push(barrowCargo(pose,-.18,.24,1.1,.96));
       if(i%2===0)propPools.barrels2.push(barrowCargo(pose,.20,.30,.2,.52));
-      else propPools.wickerBasket2.push(barrowCargo(pose,.20,.30,.7,.92));
+      else propPools.wickerBasket2.push(barrowCargo(pose,.218,.30,.7,.58));
     }
   });
   barrowIM.instanceMatrix.needsUpdate = true;
@@ -8141,7 +8144,8 @@ export function buildAthensLivingProps(roads) {
     for (let i = 0; i < instances.length; i++) {
       const it = instances[i];
       bd.position.set(it.x, it.y, it.z);
-      bd.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0);
+      if(it.quaternion)bd.quaternion.copy(it.quaternion);
+      else bd.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0);
       bd.scale.set(it.sx ?? it.sc ?? 1, it.sy ?? it.sc ?? 1, it.sz ?? it.sc ?? 1);
       bd.updateMatrix();
       im.setMatrixAt(i, bd.matrix);

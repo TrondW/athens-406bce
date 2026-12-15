@@ -1,4 +1,4 @@
-"""Cycles study of the people-free market street from the six review angles.
+"""Cycles study of the people-free market street from the current review angles.
 The city here is a clipped street set. No live frame measurements are emitted.
 """
 import json
@@ -12,6 +12,7 @@ src,folder=map(Path,sys.argv[sys.argv.index('--')+1:][:2])
 draft='--draft' in sys.argv
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from room_study import xyz,material,ROOT
+from market_finishes import burnished_hydria, transmission, trestle
 meta=json.loads((src/'street.json').read_text())
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.file_preview_type='NONE'
@@ -33,20 +34,16 @@ def painted(name):
         n.location=(x,y)
         return n
     if name=='hydria':
-        tex=node('TexImage',-900,300)
-        tex.image=bpy.data.images.load(str(ROOT/'external_assets/market/hydria-250552.jpg'))
-        tint=node('MixRGB',-474,300)
-        tint.blend_type='MULTIPLY'
-        tint.inputs[0].default_value=1
-        tint.inputs[2].default_value=(.484,.332,.246,1)
-        link(tex.outputs['Color'],tint.inputs[1])
-        link(tint.outputs[0],shader.inputs['Base Color'])
-        shader.inputs['Specular IOR Level'].default_value=.28
-        shader.inputs['Roughness'].default_value=.45
+        burnished_hydria(tree,shader,str(ROOT/'external_assets/market/hydria-250552.jpg'))
     else:
         pigment=node('VertexColor',-480,280)
         pigment.layer_name='earth'
         base=pigment.outputs['Color']
+        if name=='trestle':
+            trestle(tree,shader,pigment,ROOT/'external_assets/pbr/rough_wood')
+            return mat
+        if name=='garden':
+            transmission(tree,shader,pigment,'Petal transmission')
         if name=='offering':
             w,h=meta['motif']
             field=np.fromfile(src/'motif.bin',dtype='uint8').astype(np.float32)/255
@@ -90,6 +87,12 @@ for i,entry in enumerate(meta['parts']):
         mesh.update()
         if entry.get('paint'):
             add_paint(mesh,'earth',n)
+        if entry.get('tissue'):
+            tissue=read(n,1).ravel()
+            if not 0<tissue.max()<=.35 or tissue.min()<0:
+                raise ValueError('Invalid flower transmission')
+            attr=mesh.attributes.new('Petal transmission','FLOAT','POINT')
+            attr.data.foreach_set('value',tissue)
         if entry.get('uv'):
             tex=read(n,2)[f.ravel()]
             mesh.uv_layers.new().data.foreach_set('uv',tex.ravel())
@@ -100,7 +103,7 @@ for i,entry in enumerate(meta['parts']):
     mesh.polygons.foreach_set('use_smooth',np.ones(len(f),dtype=bool))
     mesh.normals_split_custom_set_from_vertices(np.column_stack((no[:,0],-no[:,2],no[:,1])).tolist())
     if name not in mats:
-        if name in ('pigment','hydria','offering'):
+        if name in ('pigment','hydria','offering','trestle','garden'):
             mats[name]=painted(name)
         else:
             mats[name]=material({'name':'beatenEarthTavern' if name=='road' else name,
@@ -141,6 +144,11 @@ for view in meta['shots']:
     camera['hour']=view['hour']
     camera['sun_xyz']=view['sun']
     camera.data.lens=36*9/(2*16*math.tan(math.radians(view['vfov'])/2))
+    if view.get('focus'):
+        camera.data.dof.use_dof=True
+        camera.data.dof.focus_distance=view['focus']
+        camera.data.dof.aperture_fstop=5.6
+        camera.data.dof.aperture_blades=9
     camera.data.clip_start=.035
     camera.rotation_euler=(xyz(view['aim'])-camera.location).to_track_quat('-Z','Y').to_euler()
     shots.append(camera)
@@ -150,6 +158,8 @@ for i,camera in enumerate(shots):
     sun.location=xyz(camera['sun_xyz'])*10
     sun.rotation_euler=(-sun.location).to_track_quat('-Z','Y').to_euler()
     scene.render.filepath='//'+camera.name+'.png'
+    if not draft and camera.data.dof.use_dof:
+        scene.cycles.samples=28
     if i==0:
-        bpy.ops.wm.save_as_mainfile(filepath=str(folder/'Cart.blend'),compress=True)
+        bpy.ops.wm.save_as_mainfile(filepath=str(folder/('Market.blend' if meta['sceneId']=='market' else 'Cart.blend')),compress=True)
     bpy.ops.render.render(write_still=True)

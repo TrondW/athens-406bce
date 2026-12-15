@@ -81,3 +81,12 @@
   #scene #leave { top:1vh; }
   #field-note {max-height:60vh;overflow:auto;pointer-events:auto}
 }
+
+/* Keep the landscape inspection panel on the unoccupied side of the pot. */
+@media (max-height:520px) and (orientation:landscape) {
+  #scene.inspecting { align-items:center; background:linear-gradient(90deg,transparent 46%,#061619f0 72%); }
+  #scene.inspecting .lines { width:40vw; margin:7vh 2vw 2vh; box-sizing:border-box; }
+}
+@media (max-height:520px) and (orientation:portrait) {
+  #scene.inspecting .lines { max-height:45vh; }
+}

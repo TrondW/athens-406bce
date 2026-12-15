@@ -168,3 +168,46 @@ test('both tyres, the two resting legs and the load follow the sloping Tripods a
   }
   assert.equal(checked,1);
 });
+
+test('all wicker loads sit squarely on the cart boards and clear both side rails',()=>{
+  const cart=city.getObjectByName('athens-wooden-handbarrows');
+  // A handle extends beyond the edge of the bed. Check both ends of
+  // its horizontal faces against the actual top surface of the deck.
+  const vertices=cart.geometry.attributes.position;
+  let ends=0;
+  for(let j=0;j<vertices.count;j++){
+    if(vertices.getZ(j)<1.7)continue;
+    assert.ok(vertices.getY(j)<.53,'handle projects into the load');
+    ends++;
+  }
+  assert.ok(ends>0);
+  const baskets=[];
+  city.traverse(o=>{
+    if(!o.isInstancedMesh||!o.name.startsWith('athens-wicker-baskets-'))return;
+    for(let i=0;i<o.count;i++){
+      const m=new T.Matrix4();
+      o.getMatrixAt(i,m);
+      baskets.push({m:m.premultiply(o.matrixWorld),pos:o.geometry.attributes.position});
+    }
+  });
+  const v=new T.Vector3(),bed=new T.Matrix4();
+  for(let i=0;i<cart.count;i++){
+    cart.getMatrixAt(i,bed);
+    bed.premultiply(cart.matrixWorld).invert();
+    let checked=0;
+    for(const {m,pos} of baskets){
+      const local=new T.Matrix4().multiplyMatrices(bed,m);
+      v.setFromMatrixPosition(local);
+      if(Math.abs(v.x-.218)>.001||Math.abs(v.y-.53)>.001||Math.abs(v.z)>.31)continue;
+      let lowest=Infinity;
+      for(let j=0;j<pos.count;j++){
+        v.fromBufferAttribute(pos,j).applyMatrix4(local);
+        assert.ok(Math.abs(v.x)<.425 && Math.abs(v.z)<.665,'basket rim touches a board');
+        lowest=Math.min(lowest,v.y);
+      }
+      assert.ok(Math.abs(lowest-.53)<.0002,'basket base does not rest on the deck');
+      checked++;
+    }
+    assert.equal(checked,i%2===0?1:2,'cart '+i+' missing its basket');
+  }
+});

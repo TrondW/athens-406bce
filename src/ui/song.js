@@ -1,4 +1,4 @@
-import {jarVisit} from '../living/market-arrival.js';
+import {hydriaView,jarVisit} from '../living/market-arrival.js';
 import * as THREE from 'three/webgpu';
 import { people, scenes, endings, restoreStage, nextStage, speaker } from '../living/song.js';
 import { reading, sampleReading } from '../living/diction.js';
@@ -77,6 +77,7 @@ export class Song {
       }
     }
     this.inspecting = null;
+    this.panel.classList.remove('inspecting');
     byId('source-photo').hidden = true;
     this.actor = this.cameraStart = this.lesson = this.playback = null;
     this.open = false;
@@ -192,6 +193,7 @@ export class Song {
 
   inspectJar() {
     this.inspecting = this.jar;
+    this.panel.classList.add('inspecting');
     this.orbit = 0;
     this.startCloseup();
     const source = byId('source-photo');
@@ -349,17 +351,10 @@ export class Song {
 
   frameJar(dt) {
     this.orbit += dt;
-    const yaw = -1.097 + .125 * Math.sin(this.orbit * .51);
-    const target = this.inspecting.position.clone();
-    target.y += .224;
-    const eye = target.clone().add(new THREE.Vector3(.685 * Math.sin(yaw), .114, .685 * Math.cos(yaw)));
-    const wide = window.innerWidth > 880 || window.innerHeight <= 500;
-    const shift = wide ? .105 * this.engine.camera.aspect : 0;
-    target.x += shift * Math.cos(yaw);
-    target.z -= shift * Math.sin(yaw);
-    if (!wide) target.y -= .415;
-    // Focus on the painted front of the vessel, in front of its centre.
-    this.compose(dt, eye, target, .557, wide ? 53 : 82);
+    const wide = window.innerWidth > 880 || (window.innerHeight <= 520 && window.innerWidth > window.innerHeight);
+    const view = hydriaView(this.orbit,this.engine.camera.aspect,wide);
+    const at = offset => new THREE.Vector3(...offset).add(this.inspecting.position);
+    this.compose(dt, at(view.eye), at(view.target), view.focus, view.vfov);
   }
 
   compose(dt, eye, target, distance, fov) {

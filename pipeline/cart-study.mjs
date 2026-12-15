@@ -1,4 +1,4 @@
-// node pipeline/cart-study.mjs [--check]
+// node pipeline/cart-study.mjs [--market] [--draft] [--check]
 // Export the architecture-only copyist route using runtime batch transforms.
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
@@ -14,6 +14,8 @@ import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
 import {buildAthensLivingProps,waitForPropModels} from '../src/city/athens_living_props.js';
 import {buildFestival} from '../src/living/festival.js';
 import {readReeds} from '../src/living/reeds.js';
+import {stillCamera} from '../tools/market-camera.js';
+import {hydriaView} from '../src/living/market-arrival.js';
 import {hydriaGeometry} from '../src/living/market.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {brushwork} from '../src/living/offerings.js';
@@ -76,9 +78,18 @@ festival.group.updateMatrixWorld(true);
 const center=new T.Vector3(222,ground(222,58),58);
 const local=new T.Matrix4().makeTranslation(-center.x,-center.y,-center.z);
 const bounds=new T.Box3(new T.Vector3(82,-30,-148),new T.Vector3(410,225,106));
-const shots=reviewRoute(new URLSearchParams('scene=copyist&people=0')).route[0].views.map(v=>{
-  let eye,aim;
-  if(v.walk){
+const market=process.argv.includes('--market');
+const origin=new T.Vector3(221.995,festival.group.getObjectByName('Tripods:wood').position.y,59.99);
+const sceneId=market?'market':'copyist';
+const shots=reviewRoute(new URLSearchParams({scene:sceneId,people:'0'})).route[0].views.map(v=>{
+  let eye,aim,focus,vfov=v.fov??56;
+  if(v.id==='study'||v.id==='hydria'){
+    const view=v.id==='study'?stillCamera:hydriaView(1,16/9,true);
+    eye=new T.Vector3(...view.eye).add(origin);
+    aim=new T.Vector3(...view.target).add(origin);
+    vfov=view.vfov??360/Math.PI*Math.atan(view.sensor*9/(32*view.lens));
+    focus=view.focus??eye.distanceTo(aim)-.10;
+  }else if(v.walk){
     const [x,z,yaw,pitch]=v.walk;
     eye=new T.Vector3(x,floor(x,z)+1.68,z);
     aim=eye.clone().add(new T.Vector3(-Math.sin(yaw),Math.tan(pitch),-Math.cos(yaw)));
@@ -87,7 +98,7 @@ const shots=reviewRoute(new URLSearchParams('scene=copyist&people=0')).route[0].
     eye=at(v.posXZ,v.dy);aim=at(v.targetXZ,v.tdy);
   }
   const sun=computeAthensSkyState({...DEFAULT_DATE_406BCE,localSolarHour:v.hour}).sun;
-  return {id:v.id,subject:v.subject,hour:v.hour,sun:sun.dir,eye:eye.sub(center).toArray(),aim:aim.sub(center).toArray(),vfov:v.fov??56};
+  return {id:v.id,subject:v.subject??v.id,hour:v.hour,sun:sun.dir,eye:eye.sub(center).toArray(),aim:aim.sub(center).toArray(),vfov,focus};
 });
 const temp=mkdtempSync(join(tmpdir(),'athens-cart-'));
 const parts=[];
@@ -123,15 +134,19 @@ function emit(g,pose,material,label,clip=false){
   }
   const blocks=[position.array,normal.array,index];
   const part={label,material,vertices:position.count,faces:index.length/3};
-  if(material==='pigment'){
+  if(['pigment','trestle','garden'].includes(material)){
     part.paint=true;
     blocks.push(color.array);
+  }
+  if(material==='garden'){
+    part.tissue=true;
+    blocks.push(g.attributes.tissue.array);
   }
   if(material==='offering'){
     part.paint=part.uv=part.slip=true;
     blocks.push(earth.array,uv.array,slip.array);
   }
-  if(material==='hydria'||(material==='atticRedFigure'&&uv)){
+  if(material==='hydria'||material==='trestle'||(material==='atticRedFigure'&&uv)){
     part.uv=true;blocks.push(uv.array);
   }
   writePart(part,blocks);
@@ -226,11 +241,12 @@ try{
   });
   collect(festival.group,m=>{
     if(!m.name.startsWith('Tripods:'))return;
+    if(m.name==='Tripods:wood')return 'trestle';
+    if(m.name==='Tripods:market-garden')return 'garden';
     if(m.name==='Tripods:painted-offerings')return 'offering';
     return m.geometry.attributes.color?'pigment':'cedar';
   });
-  const stand=festival.group.getObjectByName('Tripods:wood').position.y;
-  const jar=new T.Matrix4().makeRotationY(-1.01).setPosition(221.995,stand,59.99);
+  const jar=new T.Matrix4().makeRotationY(-1.01).setPosition(origin);
   emit(hydriaGeometry(),jar,'hydria','Orpheus Painter');
   const motif=brushwork().image;
   writeFileSync(join(temp,'motif.bin'),motif.data);
@@ -241,11 +257,11 @@ try{
     if(!parts.some(p=>p.label.startsWith(key)))throw Error('Missing street component '+key);
   }
   if(!parts.some(p=>p.material==='limewash'&&!p.label))throw Error('Missing shell plaster');
-  writeFileSync(join(temp,'street.json'),JSON.stringify({shots,parts,center:center.toArray(),motif:[motif.width,motif.height]}));
+  writeFileSync(join(temp,'street.json'),JSON.stringify({sceneId,shots,parts,center:center.toArray(),motif:[motif.width,motif.height]}));
   console.log(parts.length,'parts',parts.reduce((n,p)=>n+p.faces,0),'triangles',shots.length,'shots');
   if(!process.argv.includes('--check')){
     const draft=process.argv.includes('--draft');
-    const folder=studyDirectory(join(root,'out/city-loop'),draft?'cart-draft':'cart');
+    const folder=studyDirectory(join(root,'out/city-loop'),(market?'market':'cart')+(draft?'-draft':''));
     const blender=process.env.BLENDER||(process.platform==='darwin'?'/Applications/Blender.app/Contents/MacOS/Blender':'blender');
     execFileSync(blender,['-b','-t','8','--factory-startup','--disable-autoexec','--python-exit-code','1',
       '--python',join(root,'pipeline/cart_study.py'),'--',temp,folder,...(draft?['--draft']:[])],{stdio:'inherit'});

@@ -1,11 +1,12 @@
 // The interior has no sky view. Approximate the two great openings and
 // clustered oil lamps locally so no city-wide point lights are needed.
-import { MeshStandardNodeMaterial } from 'three/webgpu';
+import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu';
 import {atan,asin,attribute,cameraPosition,clamp,float,mix,modelWorldMatrixInverse,
   normalLocal,positionLocal,pow,reflect,smoothstep,texture,vec2,vec3,vec4} from 'three/tsl';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 import { getPbrSet } from './pbr_textures.js';
 import { sanctuary } from '../arch/naos.js';
+import {castPosition} from '../arch/parthenon-cast.js';
 import { chamberLamps } from '../arch/parthenon.js';
 
 function reflectedRay(n=normalLocal.normalize()){
@@ -16,16 +17,28 @@ function reflectedRay(n=normalLocal.normalize()){
 // Intersect the eye ray with the walls before sampling the sky return.
 // This keeps the doorway fixed in place from the pedestal to the crest.
 // The raw equirectangular image has +X to the left, +Y at its upper pole.
-function roomReflection(map,ray){
+function roomReflection(map,ray,point=positionLocal){
   const {lo,hi,centre,scale}=map.userData.room;
-  const far=vec3(...hi).sub(positionLocal).div(ray.max(.00001));
-  const near=positionLocal.sub(vec3(...lo)).div(ray.negate().max(.00001));
+  const far=vec3(...hi).sub(point).div(ray.max(.00001));
+  const near=point.sub(vec3(...lo)).div(ray.negate().max(.00001));
   const t=far.min(near);
-  const dir=positionLocal.add(ray.mul(t.x.min(t.y).min(t.z))).sub(vec3(...centre)).normalize();
+  const dir=point.add(ray.mul(t.x.min(t.y).min(t.z))).sub(vec3(...centre)).normalize();
   const uv=vec2(float(.5).sub(atan(dir.x,dir.z.add(.000001)).div(2*Math.PI)),
                 asin(dir.y.clamp(-1,1)).div(Math.PI).add(.5));
   const value=texture(map,uv).rgb;
   return value.mul(value).mul(scale*1.82);
+}
+
+// WebGPU samples the chamber probe in its cast-local volume. WebGL
+// replaces this material with a view of the moving reflection camera.
+export function stillWater(probe){
+  const mat=new MeshBasicNodeMaterial({transparent:true,depthWrite:false});
+  mat.name='Sanctuary · shallow water';
+  const ray=reflectedRay();
+  const point=positionLocal.sub(vec3(...castPosition));
+  mat.colorNode=probe?roomReflection(probe,ray,point):vec3(.07,.05,.035);
+  mat.opacityNode=pow(float(1).sub(clamp(ray.y,0,1)),5).mul(.9796).add(.0204);
+  return mat;
 }
 
 export function castMaterial(probe=null){

@@ -166,7 +166,7 @@ test('the terrain depth texture gates near-shore reflections while the sea under
 test('water hooks extend the installed Three.js shader and leave wet masonry and banks alone', () => {
   for (const name of ['athens-wet-stone-basin-kit','athens-mossy-stream-bank-pbr'])
     assert.equal(waterKind({material:{name}}),null);
-  for (const kind of ['sea','river','drain','pool','clay','trough']) {
+  for (const kind of ['sea','river','drain','pool','basin','clay','trough']) {
     const mat = waterFinish(kind,{});
     const shader = {...THREE.ShaderLib.standard, uniforms:{}};
     mat.onBeforeCompile(shader);
@@ -193,5 +193,46 @@ test('a fountain jet and foam move without requesting their own reflection captu
   }
   water.update(.2);
   assert.equal(water.stats.captures,0);
+  water.dispose();
+});
+
+test('the optional nave basin clears the lamps and only reflects while its room is visible',async()=>{
+  const {addBasin,basin}=await import('../src/arch/naos-basin.js');
+  const {sanctuary}=await import('../src/arch/naos.js');
+  const {eastLamps,naveWidth}=await import('../src/arch/parthenon.js');
+  const {renderer,water,worldRoot,camera}=fixture();
+  const room=new THREE.Group();
+  worldRoot.add(room);
+  room.position.set(52,91,-73);
+  room.rotation.y=1.34;
+  const bed=addBasin(room,new THREE.MeshStandardMaterial(),new THREE.MeshBasicMaterial());
+  const [surface,rim]=bed.children;
+  assert.equal(water.register(rim),false);
+  assert.equal(water.register(surface),true);
+  surface.geometry.computeBoundingBox();
+  rim.geometry.computeBoundingBox();
+  const panel=surface.geometry.boundingBox,extent=panel.getSize(new THREE.Vector3());
+  near(extent.x,naveWidth);
+  near(extent.x*extent.z,90);
+  near(panel.max.y-sanctuary.pavement,.03);
+  near(rim.geometry.boundingBox.max.y,basin.rimTop);
+  for(const lamp of eastLamps)assert.ok(panel.min.z-basin.rimDepth>lamp[2]+.43);
+  const local=(y,z)=>room.localToWorld(new THREE.Vector3(0,y,z));
+  camera.position.copy(local(2.14,18.4));
+  camera.lookAt(local(.5,8));
+  renderer.render=(_,mirror)=>{
+    assert.equal(surface.visible,false);
+    near(mirror.position.y,2*(room.position.y+basin.level)-camera.position.y);
+  };
+  water.update(.2);
+  assert.equal(water.stats.source,'Parthenon:still-water');
+  assert.equal(water.stats.captures,1);
+  assert.equal(surface.material.transparent,true);
+  assert.equal(surface.material.depthWrite,false);
+  assert.equal(surface.visible,true);
+  bed.visible=false;
+  water.update(.2);
+  assert.equal(water.stats.active,false);
+  assert.equal(water.stats.captures,1);
   water.dispose();
 });
