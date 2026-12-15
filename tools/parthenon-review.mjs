@@ -49,7 +49,9 @@ if(alternate){
 }
 const recordNote=west==='stone-walk' && east==='lion-east' ?
   'Both walks predate the revised metopes, marble floor, roof joins and eastern chamber.' : '';
-const info={round,earlier,lightButton,west,surveyFile,recordNote,hour:clock(frame.hour),westBackend:backend(shot),
+const tour=existsSync(join(folder,'../../docs/visual-review/Sanctuary.html'))?
+  '<a href="../../docs/visual-review/Sanctuary.html">Explore three viewpoints in 360° ↗</a>':'';
+const info={tour,round,earlier,lightButton,west,surveyFile,recordNote,hour:clock(frame.hour),westBackend:backend(shot),
     display:shot.width+' × '+shot.height,fps:shot.ascent.climb.fps.toFixed(1),rise:shot.ascent.rise.toFixed(2),
     seconds:(shot.ascent.climb.ms/1000).toFixed(1),steps:shot.ascent.climbSteps??shot.ascent.footsteps.length,peak:Math.round(shot.ascent.climb.worst)};
 if(east){

@@ -6,7 +6,9 @@ Explore a reconstruction of Athens on foot, from the Street of the Tripods to th
 
 [Historical evidence and remaining questions](docs/ARCHITECTURE_AUDIT.md) · [Review workflow](docs/CITY_PLAN.md) · [Pedestrian research](docs/PEOPLE.md)
 
-[Earlier market captures](docs/visual-review/market.html) · [Earlier visual review](docs/visual-review/early.html)
+[Inside the Parthenon in 360°](docs/visual-review/Sanctuary.html) · [Earlier market captures](docs/visual-review/market.html) · [Earlier visual review](docs/visual-review/early.html)
+
+The 360° study opens offline in a browser. Drag to turn, scroll or pinch to zoom and use 1–3 to move between the nave, pedestal and north aisle. The panoramas are Blender renders of the temple viewed from standing height.
 
 ## Run locally
 

@@ -19,3 +19,8 @@ execFileSync(blender,[...args,'-P','pipeline/parthenon.py','--','west','2200','4
 execFileSync(blender,[...args,'out/parthenon/Parthenon.blend','-P','pipeline/sanctuary-probe.py'],options);
 execFileSync(blender,[...args,'out/parthenon/Parthenon.blend','-P','pipeline/parthenon-render.py'],options);
 execFileSync(blender,[...args,'out/parthenon/Parthenon.blend','-P','pipeline/metope_study.py'],options);
+
+if(process.argv.includes('--tour')){
+  execFileSync(blender,[...args,'out/parthenon/Parthenon.blend','-P','pipeline/naos-panoramas.py'],options);
+  execFileSync(process.execPath,['tools/sanctuary-tour.mjs'],options);
+}

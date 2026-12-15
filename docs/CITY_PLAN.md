@@ -47,6 +47,12 @@ The [Acropolis Restoration Service’s sculpture guide](https://www.ysma.gr/wp-c
 
 The footprint follows the city registry. The reconstructed flights bridge the game's sloped terrain. The west flight uses the bay clear of the disputed Chalkotheke site. The default follows La Follette’s later date. Append `&chalkotheke=early` to the summit link to inspect Stevens’s earlier hypothesis. The partition position, ceiling heights, lamps, chests, color choices, small relief groups and door positions are interpretations. The game's existing SMK Royal Cast Collection scans of Pallas Giustiniani, Sophocles and Apollo provide stand-ins for four standing figures. These do not establish the identities or original poses of the lost sculpture. The modeled route continues through the west doors. The player can also enter the eastern chamber from the opposite end of the monument. The gilded wreath on the west partition and the furnishings are conjectural. Access in the game is a means of exploring the reconstruction. It makes no claim about access in antiquity.
 
+### Standing-height review
+
+The offline [east chamber tour](visual-review/Sanctuary.html) has three fixed panoramic views. Drag or press the arrow keys to turn, scroll or pinch to change the lens and press 1–3 to switch viewpoints. Home restores the current composition. These Cycles panoramas cover the room from the nave, the Pandora relief and the north aisle at an eye height of 1.67 m above the floor. They exclude adjacent city buildings and cannot establish movement quality or game performance.
+
+Use `--tour` with the release command below. For an already packed scene, render `blender -b out/parthenon/Parthenon.blend -P pipeline/naos-panoramas.py` and then run `node tools/sanctuary-tour.mjs`. Rebuild the review page last so it links to the tour.
+
 ### Reproduce the model and compare the result
 
 1. Run `node pipeline/parthenon.mjs portico` after archiving the baseline. The game meshes, instances, terrain, camera matrices and sun vectors go into `out/parthenon`. Without a capture, the architectural cameras still work.
