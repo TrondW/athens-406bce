@@ -709,6 +709,7 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
   }
   let chart='',project='',flags='';
   if(data==='fort')flags+='#define AF_FORT\n';
+  if(data==='bedrock')flags+='#define AF_BEDROCK\n';
   if(data==='aux'||data==='ashlar'||data==='course')flags+='#define AF_COURSES\n';
   if(data==='shaft')flags+='#define AF_COURSES\n#define AF_SHAFT\n';
   if(data==='court'){
@@ -783,7 +784,7 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
         #ifdef AF_SECONDARY
           uniform sampler2D afDetailColor,afMask;
         #endif`;
-      apply=data==='bedrock'?'\n#define AF_BEDROCK\n'+street:street;
+      apply=street;
     }else if(family==='plate'){
       functions=flags+surfaceFunctions;
       apply=surface;

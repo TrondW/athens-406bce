@@ -1,0 +1,44 @@
+{
+  "location": "roads",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v056",
+        "subject": "Separate roads from the Peiraic and Koile gates",
+        "status": "corrected",
+        "evidence": "Young traces the Peiraic gate road to the north of the Long Walls. The Western Hills survey connects Koile with the road inside the corridor. Excavation reports distinguish the two routes.",
+        "model": "The Peiraic road runs beyond the northern curtain. The inner road passes through Koile and joins the way between the Long Walls. Their precise courses, the width of each road and the shape of the junction are reconstructions. Walking tests sample both edges and the centre of each route against the walls and nearby houses.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=15",
+          "https://athenswesternhills.org/en/ancient-remains/",
+          "https://files.core.ac.uk/download/pdf/16292781.pdf#page=50",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146915.pdf#page=48"
+        ]
+      },
+      {
+        "view": "v092",
+        "subject": "Accommodation beside the Piraeus road",
+        "status": "interpretation",
+        "evidence": "Thucydides 2.17 describes displaced people settling in the space between the Long Walls early in the war. Xenophon, Hellenica 2.2.20–23, places the dismantling of the walls at the surrender in 404 BCE.",
+        "model": "The two long stretches towards Piraeus stand in 406 BCE. Groups of shelters evoke wartime displacement. The sources do not establish the number, appearance or persistence of these particular shelters into that summer.",
+        "sources": [
+          "https://www.clarehall.cam.ac.uk/wp-content/uploads/2022/09/Thucydides.pdf#page=54",
+          "https://adfonteslibrary.org/work-xenophon-hellenica",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=50"
+        ]
+      },
+      {
+        "view": "v093",
+        "subject": "Itonian Gate and the Phaleric line",
+        "status": "corrected",
+        "evidence": "Thucydides 2.13 distinguishes the wall to Phaleron from the pair towards Piraeus. The Oxford Classical Dictionary describes the newer parallel wall as superseding the Phaleric line. Its precise condition in 406 BCE is uncertain.",
+        "model": "The caption now identifies the Itonian Gate on the southern road. The model begins the Phaleric line about 800 m west of the camera. Its continuous elevation is a reconstruction.",
+        "sources": [
+          "https://www.columbia.edu/cu/lweb/digital/collections/cul/texts/ldpd_7914460_001/pages/ldpd_7914460_001_00000128.html",
+          "https://academic.oup.com/edited-volume/61673/chapter-abstract/549656714"
+        ]
+      }
+    ]
+  }
+}

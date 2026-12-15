@@ -1,0 +1,28 @@
+{
+  "location": "melite",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v061",
+        "subject": "Hillside housing in Melite",
+        "status": "interpretation",
+        "evidence": "Archaeological mapping identifies residential remains on the plateau west of the Pnyx and two-storey houses on the Hill of the Muses. Both Melite and Koile grew during the fifth and fourth centuries BCE.",
+        "model": "The terraces and upper rooms reflect this local building tradition. The 3.6 m lane, pattern of upper storeys and painted facades are reconstructed.",
+        "sources": [
+          "https://athenswesternhills.org/en/2018/12/05/5th-4th-c-bc/"
+        ]
+      },
+      {
+        "view": "v062",
+        "subject": "Street of the Marble Workers",
+        "status": "corrected",
+        "evidence": "Young’s excavation report gives a usual width of about 4 m, a local widening before the bend and a narrowing to about 2.80 m near Piraeus Street. The flanking wall lines persisted from the Greek into the late Roman period.",
+        "model": "The carriageway now spans 4 m and narrows to 2.80 m at the north end. The 32 m transition and continuation beyond the excavated stretch are estimates. The model omits the local widening.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=29"
+        ]
+      }
+    ]
+  }
+}

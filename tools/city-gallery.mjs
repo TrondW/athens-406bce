@@ -37,6 +37,8 @@ export function gallery(root,output,stops,summary){
     if(room)for(const [key,label] of [['inside','Interior'],['threshold','Threshold'],['reverse','Return'],['detail','Work surface']])
       add(join(room,key+'.png'),label);
     if(id==='garlands')detail('pithoi','Ceramic storage');
+    if(id==='ilissos')detail('ilissos','Ionic temple');
+    if(id==='kollytos')add(join(output,'thresholds/koile.png'),'Wheel grooves','Blender geometry');
     if(id==='peripatos')detail('stoa','Healing precinct');
     if(id==='kerameikos'){
       detail('ath-vine-planted','Vine rows');

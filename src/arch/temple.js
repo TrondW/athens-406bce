@@ -230,6 +230,10 @@ function cella(B, o) {
   for (const [zw, dir] of [[z1, 1], [z0, -1]]) {
     const zA = dir > 0 ? zw - t : zw, zB = dir > 0 ? zw : zw + t;
     const mw = o.darkFront && (dir > 0 || o.darkBack) ? mi : mb;
+    if(dir<0&&o.solidBack){
+      box(mw,[-hw+t,floorY,zA],[hw-t,h,zB],.02,aux);
+      continue;
+    }
     box(mw, [-hw + t, floorY, zA], [-dw / 2, h, zB], 0.02, aux);
     box(mw, [dw / 2, floorY, zA], [hw - t, h, zB], 0.02, aux);
     box(mw, [-dw / 2, floorY + dh, zA], [dw / 2, h, zB], 0.02, aux);
@@ -257,6 +261,10 @@ function cella(B, o) {
   B.occBox([hw - t, floorY, z0 - extB], [hw, h, z1 + ext]);
   for (const [zw, dir] of [[z1, 1], [z0, -1]]) {
     const zA = dir > 0 ? zw - t : zw, zB = dir > 0 ? zw : zw + t;
+    if(dir<0&&o.solidBack){
+      B.occBox([-hw,floorY,zA],[hw,h,zB]);
+      continue;
+    }
     B.occBox([-hw, floorY, zA], [-dw / 2, h, zB]);
     B.occBox([dw / 2, floorY, zA], [hw, h, zB]);
     B.occBox([-dw / 2, floorY + dh, zA], [dw / 2, h, zB]);
@@ -494,27 +502,32 @@ export function prostyleTemple(o = {}) {
   const W = o.W ?? (n - 1) * 2.6 * D + 1.6 * D;
   const L = o.L ?? W * 1.7;
   const e = 0.6 * D;
-  const ax = W / 2 - e;
+  const ax = o.plan?.xs.at(-1) ?? W / 2 - e;
   const steps = o.steps ?? 3;
   crepidoma(B, W, L, { steps, stepH: o.stepH ?? 0.36, tread: o.tread ?? 0.45, seed, detail, foundation: o.foundation ?? 3, arcade: o.arcade });
   const crepH = steps * (o.stepH ?? 0.36);
-  const xs = columnAxes(2 * ax, n, 1);
-  const zP = L / 2 - e;
+  const xs = o.plan?.xs ?? columnAxes(2 * ax, n, 1);
+  const zP = o.plan?.zP ?? L / 2 - e;
   const porchD = o.porchDepth ?? 2.2 * D;
-  const z1 = zP - porchD, z0 = o.amphi ? -zP + porchD : -L / 2 + 0.2;
+  const z1 = o.plan?.z1 ?? zP - porchD;
+  const z0 = o.plan?.z0 ?? (o.amphi ? -zP + porchD : -L / 2 + 0.2);
   const colGeo = columnGeometry({ order, height: colH, diameter: D, detail: detail * (o.columnDetail ?? 1) });
   const m4 = new THREE.Matrix4();
   const rows = o.amphi ? [zP, -zP] : [zP];
   for (const z of rows) xs.forEach((x, i) => {
     const r = hash3(seed, i, Math.round(z));
-    m4.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.floor(r * 4) * (PI / 2), 0)), new THREE.Vector3(1, 1, 1));
+    m4.compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, o.plan ? (z<0?PI:0) : Math.floor(r * 4) * (PI / 2), 0)), new THREE.Vector3(1, 1, 1));
     B.addInstance('columns', colGeo.geometry, m4);
     B.occCyl(x, z, D / 2, 0, colH);
   });
   // cella walls (full width) from z0 to z1
-  const cw = W - 0.3;
-  const t = Math.max(0.5, 0.45 * D);
-  cella(B, { cw, z0, z1, t, h: colH, floorY: 0, doorW: Math.min(cw * 0.36, colH * 0.42), doorH: colH * 0.7, frontAntae: porchD - 0.4 * D, backAntae: o.amphi ? porchD - 0.4 * D : 0, darkFront: o.darkPorch ?? true, darkBack: !!o.amphi });
+  const cw = o.plan?.cw ?? W - 0.3;
+  const t = o.plan?.t ?? Math.max(0.5, 0.45 * D);
+  cella(B, {cw,z0,z1,t,h:colH,floorY:0,doorH:colH*.7,
+    doorW:o.plan?.doorW??Math.min(cw*.36,colH*.42),
+    frontAntae:o.plan?.frontAntae??porchD-.4*D,
+    backAntae:o.plan?.backAntae??(o.amphi?porchD-.4*D:0),
+    solidBack:o.plan?.solidBack,darkFront:o.darkPorch??true,darkBack:!!o.amphi&&!o.plan?.solidBack});
   // entablature: around the whole rectangle at the wall line (walls carry it on the flanks)
   const fA = ci.abacus * 0.5 * 0.97, dA = Math.max(0.9 * D, ci.abacus * 0.9);
   const zE = zP, zB = o.amphi ? -zP : -L / 2 + fA + 0.1;
@@ -532,7 +545,7 @@ export function prostyleTemple(o = {}) {
       const res = doricRun(B, R.run, { y0: colH, D, fA, dA, hA: 0.72 * D, hF: 0.72 * D, hG: 0.38 * D, tw, triglyphs: triglyphCentres(axesFull, fA, tw), axes: axesFull, owner: R.owner, detail, seed, plaques: !!o.plaques, gild: o.gild ?? 0, metopes: B.info.metopes, runId: R.id });
       yTop = res.yTop;
     } else {
-      const res = ionicRun(B, R.run, { y0: colH, D, fA, dA, owner: R.owner, detail, gild: o.gild ?? 0, frieze: o.frieze ?? 'rosettes', ov: 0.5 * D });
+      const res = ionicRun(B, R.run, { ...o.plan?.cornice, y0: colH, D, fA, dA, owner: R.owner, detail, gild: o.gild ?? 0, frieze: o.frieze ?? 'rosettes', ov: 0.5 * D });
       yTop = res.yCorona;
     }
   }
@@ -541,11 +554,18 @@ export function prostyleTemple(o = {}) {
   const pitch = ((o.pitch ?? 15) * PI) / 180;
   const hR = 0.32 * D, simaH = 0.24 * D;
   for (const R of [runs[0], runs[2]]) {
-    pediment(B, R.run, { yBase: yTop, fA, ov: ovE, D, pitch, hR, simaH, acroteria: o.acroteria ?? 'palmette', corners: o.corners ?? 'palmette', detail, gild: o.gild ?? 0, pediments: B.info.pediments, acroScale: o.acroScale ?? 1.1 });
+    pediment(B, R.run, { yBase: yTop, fA, ov: ovE, D, pitch, hR, simaH, returnWidth:o.plan?.returnWidth, acroteria: o.acroteria ?? 'palmette', corners: o.corners ?? 'palmette', detail, gild: o.gild ?? 0, pediments: B.info.pediments, acroScale: o.acroScale ?? 1.1 });
   }
   const half = ax + fA + ovE;
   const yEaves = yTop + hR / Math.cos(pitch);
-  for (const s of [-1, 1]) box(B.marble, [s < 0 ? -half : half - 0.35 * D, yTop, zB - fA - ovE], [s < 0 ? -half + 0.35 * D : half, yEaves, zE + fA + ovE], 0.01 * D, [0.05, 0.3, 0.6, 0]);
+  // Stop the side fascia behind the mitred return so there is only
+  // one face on the gable plane.
+  const inset=o.plan?.returnWidth ? .03*D : 0;
+  const stop=o.plan?.returnWidth ? ovE+.5*D : 0;
+  for(const s of [-1,1])box(B.marble,
+    [s<0 ? -half+inset : half-.35*D, yTop, zB-fA-ovE+stop],
+    [s<0 ? -half+.35*D : half-inset, yEaves, zE+fA+ovE-stop],
+    .01*D,[.05,.3,.6,0]);
   const roof = tiledRoof(B, { xo: half, z0: zB - fA - ovE + 0.1 * D, z1: zE + fA + ovE - 0.1 * D, yEaves, pitch, antefixes: detail > 0.3, ridgePalmettes: false, gild: o.gild ?? 0, antefixH: Math.min(0.45, 0.24 * D) });
   B.occFn([-half, yTop, zB - fA - ovE], [half, roof.yRidge, zE + fA + ovE], (x, y) => y < yEaves + (half - Math.abs(x)) * Math.tan(pitch));
   // porch ceiling

@@ -1,3 +1,4 @@
+import {ilissosDimensions} from '../arch/ilissos.js';
 // The roofed Chalkotheke is disputed. La Follette's 1986 re-examination
 // places construction in the fourth century. Keep Stevens's earlier dating
 // as an explicit comparison, including its collisions, labels and planting.
@@ -341,15 +342,13 @@ export const MONUMENTS_406BCE = {
     source: 'OSM way/146815833 + Travlos',
   },
   artemis_agrotera: {
-    name: 'Temple of Artemis Agrotera (Callicrates)',
+    name: 'Ilissos temple, traditionally linked to Artemis Agrotera',
     district: 'Agrai (S Bank of Ilissos)',
-    completed: 'c. 440 BCE',
+    completed: 'Later fifth century BCE, exact date disputed',
     enu: [767.68, 436.04],
     bearingDeg: 65.6,
-    W: 7.4,
-    L: 14.2,
-    colH: 4.48,
-    source: 'OSM way/479255983 + Travlos',
+    ...ilissosDimensions,
+    source: 'Dinsmoor, table of Greek temples, Ilissus. Shear, Kallikrates, pp. 389–392.',
   },
 };
 

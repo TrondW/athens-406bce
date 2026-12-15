@@ -1,3 +1,4 @@
+import {ilissosOptions} from '../arch/ilissos.js';
 import { ensureStoneUV } from '../arch/temple-distance.js';
 import { erechtheionWest, westOrder } from '../arch/erechtheion.js';
 import { agoraStoa, stoaInterior } from '../arch/agora-stoa.js';
@@ -2486,7 +2487,6 @@ export function buildAsclepieion() {
     const h = i === p.steps-1 ? p.rise+.29 : p.rise;
     paving.push(makeBoxGeo(W+2*run,h,D+run,0,-i*p.rise-h/2,run/2));
   }
-  boxes('steps',paving,stone).userData.walkable = true;
 
   const masonry = [], plaster = [], timber = [], fillets = [];
   for (const {x,z,width,depth} of p.walls) {
@@ -2498,7 +2498,7 @@ export function buildAsclepieion() {
   for (const {door} of p.rooms) {
     plaster.push(makeBoxGeo(doorW,wallH-doorH,.46,door,(doorH+wallH)/2,division));
     timber.push(makeBoxGeo(doorW+.38,.19,.57,door,doorH,division));
-    masonry.push(makeBoxGeo(doorW,.032,.67,door,.016,division));
+    paving.push(makeBoxGeo(doorW,.032,.67,door,.016,division));
     for (const side of [-1,1]) {
       const x = door+side*doorW/2;
       timber.push(makeBoxGeo(.11,doorH,.54,x,doorH/2,division));
@@ -2532,6 +2532,7 @@ export function buildAsclepieion() {
     timber.push(makeBoxGeo(.135,.155,D-.76,(i-14.5)*.86,wallH-.08,-.06));
   }
   boxes('fasciae',beams,marble);
+  boxes('steps',paving,stone).userData.walkable = true;
   boxes('plaster',plaster,lime);
   boxes('doorways-and-beams',timber,wood);
   boxes('painted-bands',fillets,red);
@@ -2555,7 +2556,8 @@ export function buildAsclepieion() {
     masonry.push(makeBoxGeo(s.width,s.height-.275,.14,s.x,y,s.z+side*(s.depth/2-.07)));
     masonry.push(makeBoxGeo(.14,s.height-.275,s.depth-.28,s.x+side*(s.width/2-.07),y,s.z));
   }
-  boxes('stonework',masonry,stone);
+  // Keep low shrine walls and the basin out of the walkable slab batch.
+  boxes('shrine-stonework',masonry,stone).userData.noMerge = true;
   const basin = new THREE.Mesh(new THREE.PlaneGeometry(s.width-.28,s.depth-.28),createCalmTroughWaterMaterial());
   basin.name = 'Asclepieion:draw-basin';
   basin.rotation.x = -Math.PI/2;
@@ -8537,21 +8539,10 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
     root.add(grp);
   }
 
-  // Temple of Artemis Agrotera (distant Ilissos temple — skip shadow-pass tris for >=30 FPS!)
+  // Ilissos temple. The dedication is uncertain.
   {
     const s = MONUMENTS_406BCE.artemis_agrotera;
-    const B = prostyleTemple({
-      order: 'ionic',
-      porch: 4,
-      amphi: true,
-      W: s.W,
-      L: s.L,
-      colH: s.colH,
-      variant: 'pentelic',
-      roofTint: 0xd28b62,
-      detail: 0.7,
-      name: 'ArtemisAgrotera',
-    });
+    const B = prostyleTemple(ilissosOptions(s));
     const fp = sampleFootprintTerrain(s.enu, s.bearingDeg, s.W + 2.0, s.L + 2.0, 0.6);
     const y = Math.max(fp.hC + 1.0, fp.hMax + 0.50);
     const grp = B.finalize({ position: [s.enu[0], y, s.enu[1]], rotY: bearingToRotY(s.bearingDeg), ao: false });

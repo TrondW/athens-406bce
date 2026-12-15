@@ -1,0 +1,30 @@
+{
+  "location": "dipylon",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v046",
+        "subject": "Interior court at the Thriasian Gates",
+        "status": "corrected",
+        "evidence": "The Dipylon is one of the few sites with evidence of an interior courtyard in the Themistoklean period. The official site guide relates the approach to the Panathenaic procession and the road out to the Academy.",
+        "model": "Stone and mudbrick returns now frame the interior approach along the Panathenaic Way. The depth of the court, openings and upper elevation are conjectural.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=39",
+          "https://www.odap.gr/wp-content/uploads/demo_products/026_KERAMEIKOS_ENG.pdf#page=2"
+        ]
+      },
+      {
+        "view": "v047",
+        "subject": "Sacred Way and Eridanos passage",
+        "status": "corrected",
+        "evidence": "The Sacred Gate foundations support an early courtyard plan. At this gate the Sacred Way to Eleusis and the Eridanos passed side by side through the city boundary.",
+        "model": "The Sacred Gate has its own court and an open outlet alongside the road. The previous river line cut through solid masonry away from the gate. The channel bend and spacing between bank and tower are estimates.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=39",
+          "https://www.odap.gr/wp-content/uploads/demo_products/026_KERAMEIKOS_ENG.pdf#page=2"
+        ]
+      }
+    ]
+  }
+}

@@ -28,7 +28,7 @@ export const THEMISTOCLEAN_WALL_RING = [
   [-835, 310],  // 16: Koile / Melite Gate (SW)
   [-895, 75],   // 17: West flank of Pnyx Hill
   [-935, -175], // 18: West wall (Hill of the Nymphs)
-  [-945, -355], // 19: Piraeus Gate (W — road between Long Walls to Piraeus)
+  [-945, -355], // 19: Peiraic Gate (road north of the Long Walls)
   [-855, -575], // 20: NW Kerameikos wall
   [-725, -732], // 21: Sacred Gate (NW — Eridanos exit & Sacred Way to Eleusis)
 ];
@@ -46,27 +46,32 @@ export const HISTORIC_GATES = [
   { id: 'diomeian', name: 'Diomeian Gate (Olympieion)', idx: 10, width: 7.5, major: false },
   { id: 'itonian', name: 'Itonian Gate (to Phaleron)', idx: 12, width: 8.0, major: true },
   { id: 'koile', name: 'Koile / Melite Gate', idx: 16, width: 7.0, major: false },
-  { id: 'piraeus', name: 'Piraeus Gate (Long Walls)', idx: 19, width: 10.0, major: true },
+  { id: 'piraeus', name: 'Peiraic Gate', idx: 19, width: 10.0, major: true },
   { id: 'sacred', name: 'Sacred Gate (Eridanos & Eleusis)', idx: 21, width: 9.0, major: true },
 ];
 
 // Local dimensions shared by the rendered gateways and player collisions.
 export function gatePlan(gate) {
   const tw=gate.major?8.2:6.2, td=gate.major?9.6:7.5;
-  return {tw,td,offset:gate.width*.5+tw*.45,cut:gate.width*.5+(gate.major?2.6:1.8)};
+  const cut=gate.width*.5+(gate.major?2.6:1.8);
+  // Set the west gate towers back enough for the oblique street approach.
+  // The incoming western curtain stops on the far bank of the Eridanos.
+  const sacred=gate.id==='sacred';
+  const offset=gate.width*.5+(sacred?tw*.5+.15:tw*.45);
+  return {tw,td,offset,cut,incoming:sacred?23.1:cut};
 }
 
 /**
  * The Long Walls (461-442 BCE, completely intact in Summer 406 BCE; demolished 404 BCE).
- * North Wall & Middle/South Wall run strictly parallel ~170m apart ~6 km SW to Piraeus!
+ * The northern and middle curtains meet the city wall on either side of Koile.
  */
 export const LONG_WALLS = {
   north: [
-    [-940, -290], [-1450, 95], [-2100, 620], [-2900, 1290],
+    [-941.39, -290], [-1450, 95], [-2100, 620], [-2900, 1290],
     [-3800, 2050], [-4650, 2790], [-5450, 3490],
   ],
   south: [
-    [-820, 240], [-1310, 220], [-1960, 745], [-2760, 1415],
+    [-795, 362.94], [-1310, 220], [-1960, 745], [-2760, 1415],
     [-3660, 2175], [-4510, 2915], [-5310, 3615],
   ],
   phaleric: [
@@ -140,15 +145,17 @@ export const ANCIENT_ROADS = [
     name: 'Koile Valley Road (Melite to Koile Gate)',
     width: 4.6,
     style: 'arterial',
-    pts: [[-495, -170], [-525, -35], [-565, 120], [-695, 230], [-835, 310], [-1050, 410]],
+    pts: [[-495, -170], [-525, -35], [-565, 120], [-695, 230],
+      [-815, 298.57], [-829, 308.47], [-835, 310], [-857, 315.62]],
   },
   {
     id: 'piraeus_highway',
     name: 'Piraeus Highway (Inside Long Walls)',
-    width: 9.0,
-    style: 'arterial',
+    width: 9.0, northNeck: {width:4.6, length:45},
+    style: 'arterial', interurban: true,
     pts: [
-      [-945, -355], [-1380, 160], [-2030, 680], [-2830, 1350],
+      [-845, 312.55], [-872, 319.45], [-976, 280], [-1100, 224], [-1200, 187], [-1300, 167],
+      [-1380, 160], [-2030, 680], [-2830, 1350],
       [-3730, 2110], [-4580, 2850], [-5380, 3550],
     ],
   },
@@ -216,16 +223,71 @@ export const ANCIENT_ROADS = [
     style: 'lane',
     pts: [[-760, -455], [-660, -295], [-555, -105], [-365, -220], [-210, -220]],
   },
+  {
+    // Young, https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=15
+    // The exact course outside the northern curtain is interpretive.
+    id: 'peiraic_road',
+    name: 'Peiraic Road (outside the Long Walls)',
+    width: 7, style: 'arterial', interurban: true,
+    pts: [
+      [-945, -355], [-972, -366], [-1046, -341], [-1480, 48],
+      [-2145, 570], [-2945, 1240], [-3845, 2000], [-4695, 2740], [-5495, 3440],
+    ],
+  },
 ];
+
+// Theocharaki, Hesperia 80 (2011), p. 106 attests internal courts at
+// both gates. Their extent and the western channel are interpretations
+// fitted to the surviving street directions in this reconstruction.
+function gateFrame(gate){
+  const [x,z]=THEMISTOCLEAN_WALL_RING[gate.idx];
+  const [a,b]=THEMISTOCLEAN_WALL_RING[(gate.idx+1)%THEMISTOCLEAN_WALL_RING.length];
+  const length=Math.hypot(a-x,b-z),dx=(a-x)/length,dz=(b-z)/length;
+  return (u,v)=>[x+u*dx-v*dz,z+u*dz+v*dx];
+}
+
+export function gateCourt(gate){
+  const dipylon=gate.id==='dipylon';
+  if(!dipylon&&gate.id!=='sacred')return [];
+  const point=gateFrame(gate);
+  const [x,z]=point(0,0),[u,v]=point(1,0);
+  const road=ANCIENT_ROADS.find(r=>r.id===(dipylon?'panathenaic_way':'sacred_way'));
+  const [a,b]=road.pts[1];
+  const slope=((a-x)*(u-x)+(b-z)*(v-z))/((b-z)*(u-x)-(a-x)*(v-z));
+  const start=gatePlan(gate).td*.5-.56, end=dipylon?16.6:16;
+  const halfGap=(road.width*.5+1.52)*Math.hypot(1,slope);
+  const parts=[];
+  for(const sign of [-1,1]){
+    const flank=sign*(dipylon?8.65:sign<0?11.65:7.45);
+    const corner=point(flank+slope*end,end);
+    const foot=point(flank+slope*start,start);
+    const cheek=point(sign*halfGap+slope*end,end);
+    parts.push({a:foot,b:corner,width:1.38},{a:corner,b:cheek,width:1.38});
+  }
+  // A separate open outlet beside the west tower, with its own bank.
+  if(!dipylon)parts.push({a:point(-22.83,-.55),b:point(-22.35,9.35),width:1.44});
+  return parts;
+}
+
+const sacredPoint=gateFrame(HISTORIC_GATES.find(g=>g.id==='sacred'));
+// The open river follows the Sacred Way through the gate (ODAP, Kerameikos,
+// p. 2). Keep its banks clear of the street and the occupied western lots.
+export const SACRED_REACH=[
+  [-690,-670],...[[-24,47],[-25,32],[-24.7,24],[-20.9,17],[-17.1,10],
+    [-17.75,0],[-18.4,-10],[-22,-18],[-31,-31],[-42,-51],[-68,-97]]
+    .map(([u,v])=>sacredPoint(u,v)),[-890,-760],
+];
+const upperEridanos=[[1180,-920],[780,-760],[420,-640],[140,-565],[-68,-523],[-290,-535],[-490,-560]];
+const eridanosEnd=[-1180,-860];
+// Retain the original exclusion line only for seeded parcel selection.
+// A second alignment check against the real footprints lives in the tests.
+const lotBuffer=[...upperEridanos,SACRED_REACH[0],SACRED_REACH.at(-1),eridanosEnd];
 
 /** Ancient open water channels in Summer 406 BCE (unculverted Eridanos & Ilissos). */
 export const ANCIENT_STREAMS = {
   eridanos: {
     width: 5.0,
-    pts: [
-      [1180, -920], [780, -760], [420, -640], [140, -565],
-      [-68, -523], [-290, -535], [-490, -560], [-690, -670], [-890, -760], [-1180, -860],
-    ],
+    pts:[...upperEridanos,...SACRED_REACH,eridanosEnd],
   },
   ilissos: {
     width: 8.5,
@@ -309,7 +371,7 @@ export function distToPolylineWithTangent(x, z, pts, closed = false) {
   return { dist: bestD, tx, tz };
 }
 
-/** Query nearest ancient road distance, clearance, and tangent angle (for organic house orientation!). */
+/** Width of the travelled way, measured normal to its centre line. */
 export function roadWidthAt(road,x,z) {
   if(!road.northNeck)return road.width;
   const [[ax,az],[bx,bz]]=road.pts;
@@ -319,13 +381,20 @@ export function roadWidthAt(road,x,z) {
   return width+(road.width-width)*t*t*(3-2*t);
 }
 
-// Building lots retain their surveyed reserve, including room for gutters
+// Building lots retain the original model’s reserve, with room for gutters
 // and shoulders. Changing wear or carriageway width must not reseed Athens.
+// The lot generator is sequential. Keep its original western parcel
+// boundaries independent of the alignment of the two extramural roads.
+const parcelRoads=ANCIENT_ROADS.filter(r=>r.id!=='peiraic_road').map(r=>{
+  if(r.id==='koile_road')return {...r,pts:[...r.pts.slice(0,4),r.pts.at(-2),[-1050,410]]};
+  if(r.id==='piraeus_highway')return {...r,pts:[[-945,-355],...r.pts.slice(-6)]};
+  return r;
+});
 export function queryRoadReserve(x,z){return queryNearestRoad(x,z,true)}
 
 export function queryNearestRoad(x, z, reserve=false) {
   let best = { dist: Infinity, clearance: Infinity, tx: 1, tz: 0, road: null };
-  for (const road of ANCIENT_ROADS) {
+  for (const road of reserve ? parcelRoads : ANCIENT_ROADS) {
     const r = distToPolylineWithTangent(x, z, road.pts, false);
     const clearance = r.dist - (reserve ? (road.parcelWidth ?? road.width) : roadWidthAt(road,x,z)) * 0.5;
     if (r.dist < best.dist) {
@@ -336,13 +405,14 @@ export function queryNearestRoad(x, z, reserve=false) {
 }
 
 /** Check if (x, z) falls inside any protected monument/civic exclusion zone or stream bed. */
-export function isCivicOrWaterExcluded(x, z, pad = 0) {
+export const isParcelExcluded=(x,z,pad=0)=>isCivicOrWaterExcluded(x,z,pad,lotBuffer);
+export function isCivicOrWaterExcluded(x, z, pad = 0, river=ANCIENT_STREAMS.eridanos.pts) {
   for (const e of CIVIC_EXCLUSIONS) {
     const dx = (x - e.cx) / (e.rx + pad);
     const dz = (z - e.cz) / (e.rz + pad);
     if (dx * dx + dz * dz < 1.0) return true;
   }
-  if (distToPolylineWithTangent(x, z, ANCIENT_STREAMS.eridanos.pts).dist < 14 + pad) return true;
+  if (distToPolylineWithTangent(x, z, river).dist < 14 + pad) return true;
   if (distToPolylineWithTangent(x, z, ANCIENT_STREAMS.ilissos.pts).dist < 22 + pad) return true;
   return false;
 }

@@ -328,11 +328,11 @@ export const SHOTS = [
   {
     id: 55, batch: 3, district: 'Kerameikos',
     name: 'Sacred Gate — crossing from the south',
-    posXZ: [-735, -716], dy: 1.75, targetXZ: [-712, -689], tdy: 2.6, fov: 52, hour: 16.2,
+    posXZ: [-738, -708], dy: 1.75, targetXZ: [-712, -689], tdy: 2.6, fov: 52, hour: 16.2,
   },
   {
     id: 56, batch: 3, district: 'Themistoclean Wall',
-    name: 'Peiraic Gate (Piraeus Gate) & Long Walls Junction',
+    name: 'Peiraic Gate and the outer road to Piraeus',
     posXZ: [-996, -310], dy: 5.5, targetXZ: [-945, -355], tdy: 7.5, fov: 48, hour: 16.3,
   },
   {
@@ -487,7 +487,7 @@ export const SHOTS = [
   },
   {
     id: 85, batch: 5, district: 'Agrai / Ilissos',
-    name: 'Ilissos Valley & Temple of Artemis Agrotera',
+    name: 'Ilissos valley and the Ionic temple',
     posXZ: [712, 412], dy: 4.2, targetXZ: [768, 436], tdy: 5.5, fov: 48, hour: 16.3,
   },
   {
@@ -523,11 +523,11 @@ export const SHOTS = [
   {
     id: 92, batch: 5, district: 'Long Walls',
     name: 'Long Walls Corridor & Piraeus Highway Approach',
-    posXZ: [-1140, -110], dy: 16.0, targetXZ: [-1520, 260], tdy: 8.0, fov: 50, hour: 16.3,
+    posXZ: [-1180, 198], dy: 16.0, targetXZ: [-1520, 260], tdy: 8.0, fov: 50, hour: 16.3,
   },
   {
     id: 93, batch: 5, district: 'Phaleron Approach',
-    name: 'Itonian Gate & Southern Phaleron Wall Approach',
+    name: 'Itonian Gate on the southern road',
     posXZ: [146, 668], dy: 5.0, targetXZ: [125, 615], tdy: 7.5, fov: 46, hour: 16.2,
   },
   {

@@ -1,3 +1,4 @@
+import {ilissosPlan} from '../arch/ilissos.js';
 import {workshopFixtures,wheel,mill} from '../streaming/workshop-layout.js';
 import {sanctuary} from '../arch/naos.js';
 import { agoraStoa } from '../arch/agora-stoa.js';
@@ -18,7 +19,7 @@ import { fantasy } from '../data/period.js';
 //   - 3rd-person camera spring-arm raycast (`raycastCameraArm`) so camera NEVER clips inside walls!
 import { heightAt } from '../world/athens_heightfield.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
-import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, gatePlan } from '../city/athens_master_plan.js';
+import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, gatePlan, gateCourt } from '../city/athens_master_plan.js';
 import { bearingToRotY } from '../geo/enu.js';
 
 const CELL_SIZE = 16.0;
@@ -410,6 +411,26 @@ export class AthensCollisionWorld {
         continue;
       }
 
+      if(id==='artemis_agrotera'){
+        const p=ilissosPlan(m),site={x:mx,z:mz,rotY};
+        const wall=(x,z,hw,hd)=>this._addLocalOBB(site,x,z,hw,hd,gy-2,gy+h,'monument:ilissos-wall');
+        const end=p.z1+p.frontAntae;
+        wall(0,p.z0+p.t/2,p.cw/2,p.t/2);
+        for(const side of [-1,1]){
+          wall(side*(p.cw-p.t)/2,(end+p.z0)/2,p.t/2,(end-p.z0)/2);
+          wall(side*(p.cw+p.doorW)/4,p.z1-p.t/2,(p.cw-p.doorW)/4,p.t/2);
+          // Same jamb, inset and opening angle as the bronze leaves.
+          const a=doorSwing.east;
+          const u=side*(p.doorW/2-Math.cos(a)*p.doorW/4+.07*Math.sin(a));
+          const v=p.z1-p.t-.1-Math.sin(a)*p.doorW/4-.07*Math.cos(a);
+          this.addOBB({cx:mx+u*Math.cos(rotY)+v*Math.sin(rotY),cz:mz-u*Math.sin(rotY)+v*Math.cos(rotY),
+            halfW:p.doorW/4,halfD:.09,rotY:rotY-side*a,minY:gy-2,maxY:gy+h,tag:'monument:ilissos-door'});
+          for(const x of p.xs)this._addLocalCyl(site,x,side*p.zP,m.D/2,gy-2,gy+h,
+            'monument:ilissos-column',{blocksCamera:true});
+        }
+        continue;
+      }
+
       // Peripteral temples: solid inner marble cella (54% W x 60% L) PLUS perimeter column cylinders
       // so approach stairs & peristyle stay walkable while players weave cleanly between solid marble columns!
       const isTemple = id === 'erechtheion' || id === 'hephaisteion'
@@ -505,9 +526,8 @@ export class AthensCollisionWorld {
     // Gate positions are indices into the circuit. Match the wall builder's
     // end distances instead of dropping entire chunks near a doorway.
     const gates = new Map(HISTORIC_GATES.map(g=>[g.idx,g]));
-    const cut = g=>g ? gatePlan(g).cut : 0;
 
-    const addWallPolyline = (pts, closed, tag) => {
+    const addWallPolyline = (pts, closed, tag, halfWidth=2.15) => {
       if (!pts || pts.length < 2) return;
       const segCount = closed ? pts.length : pts.length - 1;
       for (let i = 0; i < segCount; i++) {
@@ -518,13 +538,24 @@ export class AthensCollisionWorld {
         const totalLen = Math.hypot(dx, dz);
         if (totalLen < 1.0) continue;
         const gate=closed && gates.get(i);
-        const start=cut(gate), end=closed ? cut(gates.get((i+1)%pts.length)) : 0;
+        const next=closed&&gates.get((i+1)%pts.length);
+        const start=gate?gatePlan(gate).cut:0, end=next?gatePlan(next).incoming:0;
         if(gate){
           const {tw,td,offset}=gatePlan(gate);
           const [x,z]=a, y=heightAt(x,z);
           const spec={x,z,rotY:-Math.atan2(dz,dx)};
-          for(const side of [-1,1])
+          for(const side of [-1,1]){
             this._addLocalOBB(spec,side*offset,0,tw/2,td/2,y-3,y+13,'gate:'+gate.id);
+            if(gate.id==='sacred'||gate.id==='dipylon')
+              this._addLocalOBB(spec,side*offset,0,tw/2+.81,td/2+.81,y-3,y+1.56,'gate:'+gate.id);
+          }
+          for(const {a,b,width} of gateCourt(gate)){
+            const dx=b[0]-a[0],dz=b[1]-a[1];
+            const ha=heightAt(...a),hb=heightAt(...b);
+            this.addOBB({cx:(a[0]+b[0])/2,cz:(a[1]+b[1])/2,
+              halfW:Math.hypot(dx,dz)/2,halfD:width/2,rotY:-Math.atan2(dz,dx),
+              minY:Math.min(ha,hb)-1.35,maxY:Math.max(ha,hb)+5.55,tag:'gate-court:'+gate.id});
+          }
         }
         const run=totalLen-start-end;
         if(run<=0)continue;
@@ -538,7 +569,7 @@ export class AthensCollisionWorld {
           const gy = heightAt(cx, cz);
           this.addOBB({
             cx, cz,
-            halfW: 2.15,
+            halfW: halfWidth,
             halfD: chunkLen * 0.5 + 0.25,
             rotY,
             minY: gy - 3.0,
@@ -550,8 +581,9 @@ export class AthensCollisionWorld {
     };
 
     addWallPolyline(THEMISTOCLEAN_WALL_RING, true, 'wall:themistoclean');
-    if (LONG_WALLS?.north) addWallPolyline(LONG_WALLS.north, false, 'wall:long-north');
-    if (LONG_WALLS?.south) addWallPolyline(LONG_WALLS.south, false, 'wall:long-south');
+    if (LONG_WALLS?.north) addWallPolyline(LONG_WALLS.north, false, 'wall:long-north',1.8);
+    if (LONG_WALLS?.south) addWallPolyline(LONG_WALLS.south, false, 'wall:long-south',1.8);
+    if (LONG_WALLS?.phaleric) addWallPolyline(LONG_WALLS.phaleric, false, 'wall:long-phaleric',1.6);
   }
 
   /** Populate Agora market stalls, crossroads marble herms, choregic pedestals & public fountains. */

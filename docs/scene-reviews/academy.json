@@ -1,0 +1,30 @@
+{
+  "location": "academy",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v054",
+        "subject": "River valley and route to the Academy",
+        "status": "interpretation",
+        "evidence": "The site guide distinguishes the Dromos towards the Academy from the Sacred Way beside the Eridanos. The cemetery occupied the valley outside the gates.",
+        "model": "The cameras cover the river approaches in Kerameikos. The channel is open, with a reconstructed 5 m width and masonry banks. These views do not document the layout of the Academy itself.",
+        "sources": [
+          "https://www.odap.gr/wp-content/uploads/demo_products/026_KERAMEIKOS_ENG.pdf#page=2"
+        ]
+      },
+      {
+        "view": "v094",
+        "subject": "Upstream footbridge near the Panathenaic Way",
+        "status": "corrected",
+        "evidence": "Young records an early fourth-century corbelled opening at the Sacred Gate. Firm Greek evidence for vaults of wedge-shaped blocks is later still. Amphipolis provides a fifth-century parallel for timber bridge construction elsewhere in Greece.",
+        "model": "Upstream from this view a level timber deck on stone seats now replaces the keystoned arch. The extra span over dry ground has been removed. The footbridge location and details are conjectural.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=19",
+          "https://academic.oup.com/edited-volume/61673/chapter-abstract/548698431",
+          "https://amphipolisbridge.gr/en/1/the-ancient-bridge"
+        ]
+      }
+    ]
+  }
+}

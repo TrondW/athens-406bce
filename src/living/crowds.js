@@ -3249,7 +3249,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
       if (rid === 'panathenaic_way' || rid === 'street_of_marble_workers') return 'road_panathenaic';
       if (rid === 'street_of_tripods' || rid === 'peripatos' || rid === 'peripatos_sacred_walkway') return 'road_tripods';
       if (rid === 'demosion_sema' || rid === 'sacred_way' || rid === 'acharnian_road' || rid === 'north_ring_street') return 'road_dipylon';
-      if (rid === 'koile_road' || rid === 'piraeus_highway' || rid === 'west_melite_street' || rid === 'south_kollytos_street') return 'road_west';
+      if (rid === 'koile_road' || rid === 'piraeus_highway' || rid === 'peiraic_road' || rid === 'west_melite_street' || rid === 'south_kollytos_street') return 'road_west';
       return 'road_east';
     }
     const ax = a.x ?? a.cx ?? 0;

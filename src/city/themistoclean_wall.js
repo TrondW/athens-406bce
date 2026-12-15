@@ -13,7 +13,7 @@ import { marbleMaterial } from '../materials/marble.js';
 import { bronzeMaterial } from '../materials/metal.js';
 import { getPbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, perturbWorldNormal, voronoiPatchNoise } from '../materials/pbr_textures.js';
 import { heightAt } from '../world/athens_heightfield.js';
-import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, ANCIENT_ROADS, gatePlan } from './athens_master_plan.js';
+import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, ANCIENT_ROADS, gatePlan, gateCourt } from './athens_master_plan.js';
 import { mulberry32 } from '../core/rng.js';
 
 function nonIdx(g) {
@@ -701,7 +701,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     const gate1 = gateIndices.get((i + 1) % pts.length);
     // Embed wall ends slightly inside flanking gatehouse towers (or miter-overlap at corners) so ZERO gaps appear!
     const startSkip = gate0 ? gatePlan(gate0).cut : -halfT * 0.58;
-    const endSkip = gate1 ? gatePlan(gate1).cut : -halfT * 0.58;
+    const endSkip = gate1 ? gatePlan(gate1).incoming : -halfT * 0.58;
     const usable = totalLen - Math.max(0, startSkip) - Math.max(0, endSkip);
 
     if (gate0) {
@@ -918,6 +918,23 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
         towerTransforms.push({ x: wx, y: tY, z: wz, rotY });
       }
     }
+  }
+
+  // Recessed courts use the existing fabric and batches. Keep the centre
+  // open to the sky and follow the local slope back to the inner street.
+  for(const {gate} of gateSpecs)for(const {a,b,width} of gateCourt(gate)){
+    const dx=b[0]-a[0], dz=b[1]-a[1], length=Math.hypot(dx,dz);
+    const steps=Math.ceil(length/2.5);
+    const stations=Array.from({length:steps+1},(_,i)=>{
+      const t=i/steps, x=a[0]+t*dx, z=a[1]+t*dz;
+      return {x,z,d:t*length,y:heightAt(x,z)};
+    });
+    const layer=(list,base,top,half)=>pushContinuousRibbon(list,stations,-dz/length,dx/length,{
+      y0Offset:base,y1Offset:top,halfBotOut:half,halfTopOut:half,halfBotIn:half,halfTopIn:half,
+    });
+    layer(socleGeos,-1.35,1.51,width/2);
+    layer(rampartGeos,1.51,5.36,width/2-.09);
+    layer(copingGeos,5.36,5.55,width/2+.035);
   }
 
   // Merge the entire continuous curtain wall into just 4 batched draw calls (ZERO per-segment instancing artifacts!)

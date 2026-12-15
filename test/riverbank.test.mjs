@@ -27,7 +27,9 @@ test('channel sections preserve all the stone and can cull distant banks from th
     total+=position.count/3;
     if(frustum.intersectsSphere(bound))drawn+=position.count/3;
   }
-  assert.equal(total,286976);
-  assert.equal(boulderPlaced.length,1492);
+  // The west reach now bends around the Kerameikos lots and follows
+  // the Sacred Way through its own opening in the wall.
+  assert.equal(total,287596);
+  assert.equal(boulderPlaced.length,1497);
   assert.ok(drawn<total/2,drawn+' triangles');
 });

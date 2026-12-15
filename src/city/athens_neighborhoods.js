@@ -25,7 +25,7 @@ import {
   isInsideThemistocleanWall,
   distToPolylineWithTangent,
   queryRoadReserve,
-  isCivicOrWaterExcluded,
+  isParcelExcluded as isCivicOrWaterExcluded,
   classifyDeme,
   ANCIENT_ROADS,
 } from './athens_master_plan.js';
@@ -3642,12 +3642,29 @@ export function appendHouseColliders(houseColliders,wb,list){
   }
 }
 
+// Scale about the rear supporting line of the oriented footprint.
+// The narrow shoulder is wider than the walker's radius at the road edge.
+function koileSetback(x,z,yaw,sx,sz,box,road) {
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  const u=(box.max.x+box.min.x)*.5*sx,v=(box.max.z+box.min.z)*.5*sz;
+  const cx=x+u*c+v*s,cz=z-u*s+v*c;
+  const {dist,tx,tz}=distToPolylineWithTangent(cx,cz,road.pts);
+  const radius=(Math.abs(tz*c+tx*s)*(box.max.x-box.min.x)*sx+
+                Math.abs(tz*s-tx*c)*(box.max.z-box.min.z)*sz)*.5;
+  const retreat=radius+road.width*.5+.65-dist;
+  if(retreat<=0)return;
+  const side=distToPolylineWithTangent(cx+tz,cz-tx,road.pts).dist>dist?1:-1;
+  const fraction=retreat/(2*radius);
+  return {factor:1-fraction,dx:(cx-x+side*tz*radius)*fraction,dz:(cz-z-side*tx*radius)*fraction};
+}
+
 export function buildAthensNeighborhoods({layoutOnly=false}={}) {
   const root = new THREE.Group();
   root.name = 'athens-406bce-neighborhoods';
   const rnd = mulberry32(4060431);
 
   const archetypes = buildHouseArchetypes();
+  const koile = ANCIENT_ROADS.find(road=>road.id==='koile_road');
   houseCharts(archetypes);
 
   // Exact local footprint & architectural anchor metadata (incl. ALL front & rear doorways!) for all 18 archetypes
@@ -4044,7 +4061,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
 
       const spec = ARCH_SPECS[archIdx];
       const isLandmark = archIdx === 10 || archIdx === 11;
-      const scaleX = isLandmark ? (0.94 + rnd() * 0.14) : (0.84 + rnd() * 0.34);
+      let scaleX = isLandmark ? (0.94 + rnd() * 0.14) : (0.84 + rnd() * 0.34);
       let scaleZ = isLandmark ? (0.94 + rnd() * 0.14) : (0.84 + rnd() * 0.34);
       const scaleY = (archIdx === 7 || archIdx === 13)
         ? (0.94 + rnd() * 0.14)
@@ -4076,9 +4093,9 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
       let rotY = baseAngle + quarterTurn + (rnd() - 0.5) * yawSpread;
 
       // Step 1: 9-point footprint terrain sampling
-      const halfW = spec.W * 0.5 * scaleX;
+      let halfW = spec.W * 0.5 * scaleX;
       let halfL = spec.L * 0.5 * scaleZ;
-      const doorLocalX = spec.doorX * scaleX;
+      let doorLocalX = spec.doorX * scaleX;
       let terrain = sampleParcelTerrain(x, z, rotY, halfW, halfL, doorLocalX);
 
       // Step 2: Steep-slope contour alignment (dh > 0.75m):
@@ -4121,6 +4138,25 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
         x += 2.8;
         z += .34;
         terrain = sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
+      }
+
+      // The steep parcels above Koile turn downhill after their lot is
+      // reserved. Fit the actual rotated masonry to the road, leaving
+      // the uphill edge and the random sequence of adjacent lots intact.
+      if (x < -470 && z > -195 && z < 340 && distToPolylineWithTangent(x,z,koile.pts).dist < 16) {
+        const wall = archetypes[archIdx].wall;
+        if (!wall.boundingBox) wall.computeBoundingBox();
+        const inset = koileSetback(x,z,rotY,scaleX,scaleZ,wall.boundingBox,koile);
+        if (inset) {
+          x += inset.dx;
+          z += inset.dz;
+          scaleX *= inset.factor;
+          scaleZ *= inset.factor;
+          halfW = spec.W * .5 * scaleX;
+          halfL = spec.L * .5 * scaleZ;
+          doorLocalX = spec.doorX * scaleX;
+          terrain = sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
+        }
       }
 
       // Step 3: CRITICAL — ZERO BURIED DOORS MATHEMATICAL GUARANTEE!

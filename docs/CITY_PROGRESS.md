@@ -10,7 +10,7 @@ The first complete offline circuit covered 35 stops and 160 camera definitions. 
 - **06–13** · Rendered the eight rooms in sequence. Revised the water jars, suspended warp weights, clay wheel, tavern marks, hopper mill, press and carving bench. The detailed light field includes all eight exterior shells.
 - **14–23** · Removed iron-hooped storage barrels from the historical streets. Reframed the theatre court, east Odeion, cliff and bastion. The shrine chronology and the shape of several rooflines remain under review.
 - **24–30** · Sampled the actual doorsteps before seating pots, wool baskets and stone work. Rebuilt the vineyard with individually grounded trunks and gave gate and curtain masonry local contact shading.
-- **31–35** · Reframed the Eridanos bend, near-bank crossing and Ilissos valley. Corrected the Mouseion sightline. Inspect vegetation and distant road repetition on the return circuit.
+- **31–35** · Separated the Eridanos passage from the gateway. Replaced the late arch with a timber crossing and corrected the proportions and eaves of the Ilissos temple. Realigned the Mouseion view, separated the Peiraic and Koile routes, and checked both road edges and the centre against the gate towers, wall lines and houses. Inspect vegetation and distant road repetition on the return circuit.
 
 The individual passages below retain the original capture history. For current issues use `npm run city:loop` and the per-location records, then repeat the full visible survey against the latest build.
 

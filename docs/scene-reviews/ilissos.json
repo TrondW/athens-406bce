@@ -1,0 +1,54 @@
+{
+  "location": "ilissos",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v085",
+        "subject": "Top step and Ionic colonnades",
+        "status": "corrected",
+        "evidence": "Dinsmoor lists the top step at 19 ft 6 in by 41 ft 7 in. Shear reports a narrower 18 ft 8 in front from Ross and gives column heights of 4.478 m with a lower diameter of 0.543 m. The recorded middle bay is slightly narrower than its neighbours.",
+        "model": "The former 7.4 × 14.2 m template gives way to Dinsmoor’s 5.944 × 12.675 m plan. Four Ionic columns at each end have centre spacings of 1.730, 1.679 and 1.730 m. The unequal spacing may reflect later movement.",
+        "sources": [
+          "https://brittlebooks.library.illinois.edu/brittlebooks_closed/Books2011-12/adrewi0001arcanc/adrewi0001arcanc.pdf#page=282",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=15",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=17",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=18"
+        ]
+      },
+      {
+        "view": "v085",
+        "subject": "Chamber and entrance vestibule",
+        "status": "corrected",
+        "evidence": "Stuart and Revett’s measurements, reported by Shear, give a nearly square chamber measuring 4.678 × 4.681 m inside and a 2.977 m deep vestibule at the front. Reconstructions differ over supports between its projecting side walls.",
+        "model": "The deep vestibule is now confined to the entrance end. The opposite end has a solid wall behind the colonnade. The 0.461 m wall thickness, equal clearances at the two outer colonnades and absence of inner supports are interpretations.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=16",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=17"
+        ]
+      },
+      {
+        "view": "v085",
+        "subject": "Identity of the temple at Agrai",
+        "status": "interpretation",
+        "evidence": "Pausanias 1.19.6 records a sanctuary of Artemis Agrotera across the Ilissos. Shear discusses other identifications for the measured Ionic building, including Demeter.",
+        "model": "The site label identifies the Ilissos temple and qualifies the traditional link to Artemis. Neither the dedication nor an attribution to Kallikrates is presented as certain.",
+        "sources": [
+          "https://chs.harvard.edu/description-of-greece-a-pausanias-reader/",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=15"
+        ]
+      },
+      {
+        "view": "v085",
+        "subject": "Sculpted Ionic frieze",
+        "status": "open",
+        "evidence": "Parts of six slabs survive from a continuous frieze attributed to this building. The Perseus catalogue gives a height of 0.47 m and relief of 45 mm. Slabs B and C show seated and standing figures. The complete sequence and its meaning remain uncertain.",
+        "model": "The band above the architrave is the right height but still plain. Model the relief from the documented slabs and distinguish any proposed placement or continuation from the surviving carving.",
+        "sources": [
+          "https://perseus-aa.github.io/items/aa_2006.html",
+          "https://www.journals.uchicago.edu/doi/10.2307/503796"
+        ]
+      }
+    ]
+  }
+}

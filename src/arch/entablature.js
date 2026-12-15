@@ -218,6 +218,8 @@ export function ionicRun(B, run, o) {
   const yD = yF1;
   if (detail >= 0.4) { mb.push(); mb.translate(sF0, yD, fA - 0.02 * D); eggAndDart(mb, sF1 - sF0, 0.07 * D, { detail: detail > 0.7 ? 'hi' : 'low' }); mb.pop(); }
   const yDen = yD + 0.07 * D, dh = 0.12 * D, dw = 0.08 * D, dsp = 0.13 * D;
+  // Solid backing behind the cut egg-and-dart course.
+  if(o.mitred)box(mb,[sF0,yD,fA-dA],[sF1,yDen,fA-.04*D],0,[.4,0,.2,0]);
   box(mb, [sF0, yDen, fA - dA * 0.6], [sF1, yDen + dh, fA + 0.02 * D], 0, [0.4, 0, 0.2, 0]);
   if (detail >= 0.3) {
     const sD0 = owner ? -fA - 0.08 * D : sF0 + 0.1 * D, sD1 = owner ? L + fA + 0.08 * D : sF1 - 0.1 * D;
@@ -235,7 +237,8 @@ export function ionicRun(B, run, o) {
     for (let i = 0; i <= 6; i++) { const t = i / 6; prof.push([ov - 0.02 * D + 0.06 * D * (t - Math.sin(t * Math.PI * 2) * 0.12) + 0.04 * D * Math.sin(t * Math.PI), t * sh * 0.85, 0.1, 0]); }
     prof.push([ov + 0.06 * D, sh, 0.1, 0.4, true], [-dA, sh, 0, 0]);
     mb.push(); mb.translate(0, yS, 0);
-    sweep(mb, prof.map(([a, b, c, d, e]) => [a + fA, b, c, d, e]), [[sC0, 0], [sC1, 0]], 0, { outward: -1, caps: true, streak: 0.2 });
+    const endInset=owner&&o.mitred ? .025*D : 0;
+    sweep(mb, prof.map(([a, b, c, d, e]) => [a + fA, b, c, d, e]), [[sC0+endInset, 0], [sC1-endInset, 0]], 0, { outward: -1, caps: true, streak: 0.2 });
     mb.pop();
     if (o.gild > 0) box(mg, [sC0, yS + sh - 0.02 * D, fA + ov + 0.04 * D], [sC1, yS + sh + 0.002 * D, fA + ov + 0.065 * D], 0, [0.2, 0.3, 0, 0]);
   }

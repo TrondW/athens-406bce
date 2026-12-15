@@ -14,7 +14,10 @@ import {MONUMENTS_406BCE as monuments} from '../src/data/monuments_406bce.js';
 import {bearingToRotY} from '../src/geo/enu.js';
 import {computeAthensSkyState} from '../src/geo/ephemeris.js';
 import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
-import {THEMISTOCLEAN_WALL_RING as circuit} from '../src/city/athens_master_plan.js';
+import {AthensCollisionWorld} from '../src/core/collision_world.js';
+import {asclepieionPlan} from '../src/arch/asclepieion.js';
+import {ilissosPlan} from '../src/arch/ilissos.js';
+import {barrowPose} from '../src/city/barrow.js';
 import {buildParthenon,parthenonFloor,approaches,parthenon as p,chamberLamps} from '../src/arch/parthenon.js';
 import {parthenonBands,reliefFigures} from './parthenon-bands.mjs';
 import {readCast,castPosition,templeCast} from '../src/arch/parthenon-cast.js';
@@ -96,18 +99,43 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
       }
     }
   }
-  if(city)for(let i=0;i<circuit.length;i++){
-    const [x,z]=circuit[i], [x1,z1]=circuit[(i+1)%circuit.length];
-    const vx=x1-x,vz=z1-z,l=Math.hypot(vx,vz),steps=Math.ceil(l/11);
-    for(let j=0;j<steps;j++){
-      const px=x+vx*(j+.5)/steps,pz=z+vz*(j+.5)/steps;
-      mesh(box,pose(px,heightAt(px,pz)+2,pz,Math.atan2(vx,vz),3.2,10,l/steps),earth);
+  if(city){
+    // Consume the same segmented curtain, tower, court and Long Wall
+    // footprints as the walker. Keep the gate openings free of occluders.
+    class WallExport extends AthensCollisionWorld{
+      addOBB({cx,cz,halfW,halfD,rotY,minY,maxY,tag}){
+        if(!within(cx,cz,40))return;
+        const top=tag.startsWith('wall:') ? minY+(tag==='wall:long-phaleric'?10:11.2) : maxY;
+        mesh(box,pose(cx,(minY+top)/2,cz,rotY,2*halfW,top-minY,2*halfD),earth);
+      }
     }
+    new WallExport().populateFortificationWalls();
   }
   for(const [key,t] of Object.entries(monuments)){
     if(!t.enu||!within(...t.enu)||['pnyx_phase_1','theatre_dionysus','dionysus_sanctuary','aiakeion'].includes(key)||(!city&&key==='parthenon'))continue;
     const [x,z]=t.enu, width=t.W||2*t.radius, depth=t.L||t.D||2*t.radius;
     if(!(width>0&&depth>0))continue;
+    if(key==='asclepieion'){
+      const hall=asclepieionPlan(), [sx,sz]=hall.enu;
+      const base=pose(sx,t.westPorch.terrace+hall.lift,sz,bearingToRotY(t.bearingDeg));
+      const solid=(x,z,w,d,h,y=0)=>mesh(box,base.clone().multiply(pose(x,y+h/2,z,0,w,h,d)),marble);
+      for(const w of hall.walls)solid(w.x,w.z,w.width,w.depth,hall.wallH);
+      for(const col of hall.columns)solid(col.x,col.z,hall.diameter,hall.diameter,hall.colH);
+      for(const ob of [hall.altar,hall.spring,...hall.enclosure])solid(ob.x,ob.z,ob.width,ob.depth,ob.height);
+      solid(0,0,hall.W,hall.D,.65,hall.wallH);
+      continue;
+    }
+    if(key==='artemis_agrotera'){
+      const p=ilissosPlan(t),base=pose(x,heightAt(x,z)+1,z,bearingToRotY(t.bearingDeg));
+      const solid=(x,z,w,d,h,y=0)=>mesh(box,base.clone().multiply(pose(x,y+h/2,z,0,w,h,d)),marble);
+      solid(0,(p.z0+p.z1)/2,p.cw,p.z1-p.z0,t.colH);
+      solid(0,0,t.W,t.L,t.entablature,t.colH);
+      for(const side of [-1,1]){
+        solid(side*(p.cw-p.t)/2,p.z1+p.frontAntae/2,p.t,p.frontAntae,t.colH);
+        for(const u of p.xs)solid(u,p.zP*side,t.D,t.D,t.colH);
+      }
+      continue;
+    }
     const H=key==='olympieion_unfinished'?3:t.colH||t.H||5;
     mesh(box,pose(x,heightAt(x,z)+H*.5,z,bearingToRotY(t.bearingDeg||0),width*.86,H+2,depth*.86),marble);
   }
@@ -168,6 +196,10 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
     }
     const roads=buildAthensRoadsAndWaterworks(null,{tripodsSurfaceOnly:true});
     const support=tripodsGround(roads,buildAtticaCoreGeometry().attributes.position);
+    const bed=barrowPose({x:222,z:58,ry:.30},support);
+    mesh(box,bed.clone().multiply(pose(0,.65,0,0,.94,.38,1.44)),timber);
+    for(const side of [-1,1])
+      mesh(box,bed.clone().multiply(pose(.56*side,.37,0,0,.075,.74,.54)),timber);
     const market=buildFestival(heightAt,{addCylinder(){}},readReeds(readFileSync('src/data/market_reeds.bin')),support);
     await market.ready;market.group.updateMatrixWorld(true);
     for(const group of market.group.children.filter(t=>t.name.startsWith('Tripods:')))group.traverse(obj=>{

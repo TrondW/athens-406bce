@@ -190,6 +190,7 @@ export class AthensMapOverlay {
     drawPoly(THEMISTOCLEAN_WALL_RING, '#d8a952', 2.4, true);
     drawPoly(LONG_WALLS.north, 'rgba(216,169,82,0.55)', 1.6);
     drawPoly(LONG_WALLS.south, 'rgba(216,169,82,0.55)', 1.6);
+    drawPoly(LONG_WALLS.phaleric, 'rgba(216,169,82,0.55)', 1.6);
 
     // Acropolis plateau highlight
     ctx.fillStyle = 'rgba(244,224,174,0.24)';

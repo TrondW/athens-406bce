@@ -1,0 +1,29 @@
+{
+  "location": "lyceum",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v089",
+        "subject": "Eastern road beyond the Gate of Diochares",
+        "status": "interpretation",
+        "evidence": "The Hellenic Heritage site account places the Lyceum beyond the Gate of Diochares east of Athens, between the Ilissos to the south and the Eridanos and Lycabettus to the north. The earlier sanctuary of Apollo Lyceus remains unlocated.",
+        "model": "The view looks west along the reconstructed 6 m route towards the city. The gate elevation, street width and exact bends are hypothetical. No precise site is assigned to the sanctuary.",
+        "sources": [
+          "https://www.hh.gr/en/destinations/aristotle-lyceum/"
+        ]
+      },
+      {
+        "view": "v090",
+        "subject": "Landscape before Aristotle’s school",
+        "status": "interpretation",
+        "evidence": "Plato’s Euthydemus opens with a conversation about Socrates at the Lyceum. The excavated wrestling school dates to the second half of the fourth century BCE. The site guide describes a green suburb, while ancient accounts disagree about the founding of its gymnasium.",
+        "model": "The view shows the approach among groups of olives, pines and cypresses. Their spacing and species mix are interpretive. The later wrestling school is absent from the 406 BCE view.",
+        "sources": [
+          "https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0059.tlg021.perseus-eng2/",
+          "https://www.hh.gr/en/destinations/aristotle-lyceum/"
+        ]
+      }
+    ]
+  }
+}

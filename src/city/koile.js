@@ -24,8 +24,9 @@ export function koileSurface(ribbon,road,ground) {
   for(let row=0;row<rows;row++){
     const c=row*5+2,s=uv.getY(c)*10;
     const x=p.getX(c),z=p.getZ(c),y=p.getY(c);
-    const exposure=smooth((s-stations[2])/14)*smooth((stations[4]-s)/20);
-    const rock=exposure*(.81+.12*Math.cos(.26*s)+.07*Math.sin(.57*s));
+    const exposure=smooth((s-stations[2])/14)*smooth((stations.at(-2)-s)/20);
+    const coverage=.81+.12*Math.cos(.26*s)+.07*Math.sin(.57*s);
+    const rock=exposure*coverage;
     const drift=.028*Math.sin(s*.15)+.012*Math.cos(s*.51);
     function copy(i){
       points.push(p.getX(i),p.getY(i),p.getZ(i));
@@ -37,8 +38,8 @@ export function koileSurface(ribbon,road,ground) {
       const k=2*Math.abs(offset)/road.width;
       const X=x+(p.getX(i)-x)*k,Z=z+(p.getZ(i)-z)*k;
       const datum=y+(p.getY(i)-y)*k;
-      const shoulder=datum+.026*rock;
-      const depth=.055*rock*cut;
+      const shoulder=datum+.026*coverage;
+      const depth=.055*coverage*cut;
       const floor=Math.max(shoulder-depth,ground(X,Z)+.039);
       points.push(X,datum+(floor-datum)*exposure,Z);
       tex.push(.5+.88*offset/road.width,uv.getY(c));

@@ -1,0 +1,159 @@
+import {before,test} from 'node:test';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import * as T from 'three/webgpu';
+import {AthensCollisionWorld} from '../src/core/collision_world.js';
+import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
+import {buildAthensFortifications} from '../src/city/themistoclean_wall.js';
+import {buildAthensRoadsAndWaterworks} from '../src/city/athens_roads.js';
+import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
+import {ANCIENT_ROADS,ANCIENT_STREAMS,HISTORIC_GATES,THEMISTOCLEAN_WALL_RING,
+  SACRED_REACH,gateCourt,distToPolylineWithTangent,LONG_WALLS,roadWidthAt} from '../src/city/athens_master_plan.js';
+
+const collision=new AthensCollisionWorld();
+let roads,obstacles,houses;
+before(async()=>{
+  const {fetch,document,Image}=globalThis;
+  try{
+    globalThis.fetch=async url=>new Response(readFileSync(new URL('..'+url,import.meta.url)));
+    await loadAthensTerrain();
+    const ctx=new Proxy({},{get:()=>()=>ctx});
+    globalThis.document={createElement:()=>({getContext:()=>ctx})};
+    globalThis.Image=class {};
+    const wall=buildAthensFortifications().getObjectByName('themistoclean-city-wall');
+    roads=buildAthensRoadsAndWaterworks();
+    wall.updateMatrixWorld(true);
+    roads.updateMatrixWorld(true);
+    obstacles=wall.children.filter(m=>m.isMesh&&!m.isInstancedMesh&&!m.material.name.includes('terracotta'));
+    obstacles.push(roads.getObjectByName('athens-bridges-stone'));
+    houses=buildAthensNeighborhoods({layoutOnly:true}).houseColliders;
+    collision.populateFortificationWalls();
+    collision.populateNeighborhoodHouses(houses);
+  }finally{
+    globalThis.fetch=fetch;
+    if(document===undefined)delete globalThis.document;else globalThis.document=document;
+    if(Image===undefined)delete globalThis.Image;else globalThis.Image=Image;
+  }
+});
+
+const gates=HISTORIC_GATES.filter(g=>gateCourt(g).length);
+const road=id=>ANCIENT_ROADS.find(r=>r.id===id);
+const feet=(x,z)=>heightAt(x,z)+.18;
+const eye=([x,z])=>new T.Vector3(x,heightAt(x,z)+1.10,z);
+function checkPassage(a,b,offset){
+  const start=eye(a),dir=eye(b).sub(start);
+  const length=dir.length();
+  dir.normalize();
+  start.x+=dir.z*offset;
+  start.z-=dir.x*offset;
+  const ray=new T.Raycaster(start,dir,0,length);
+  const hit=ray.intersectObjects(obstacles,false)[0];
+  assert.ok(!hit,hit?.object.material.name+' across the passage');
+  for(let d=0;d<=length;d+=.2){
+    const x=start.x+d*dir.x,z=start.z+d*dir.z;
+    assert.equal(collision.resolveCapsule(x,z,feet(x,z)).hitTag,null);
+  }
+}
+
+test('both street approaches and their inner courts clear eye-height rays and a walking capsule',()=>{
+  assert.deepEqual(gates.map(g=>g.id),['dipylon','sacred']);
+  for(const gate of gates){
+    const [x,z]=THEMISTOCLEAN_WALL_RING[gate.idx];
+    const adjacent=gate.id==='dipylon'?[road('demosion_sema').pts[1],road('panathenaic_way').pts[1]]:
+      [road('sacred_way').pts[3],road('sacred_way').pts[1]];
+    for(const [a,b] of adjacent){
+      const t=22/Math.hypot(a-x,b-z);
+      for(const offset of [-1.2,0,1.2])checkPassage([x,z],[x+t*(a-x),z+t*(b-z)],offset);
+    }
+  }
+});
+
+test('the open Eridanos channel crosses the curtain independently of the Sacred Way',()=>{
+  const stream=roads.getObjectByName('stream-eridanos-west');
+  const gate=THEMISTOCLEAN_WALL_RING[gates[1].idx];
+  const nearest=distToPolylineWithTangent(...gate,SACRED_REACH).dist;
+  assert.ok(nearest>14&&nearest<21);
+  for(const offset of [-2,0,2])checkPassage(SACRED_REACH[5],SACRED_REACH[7],offset);
+  for(const point of SACRED_REACH.slice(4,8)){
+    const down=new T.Raycaster(eye(point),new T.Vector3(0,-1,0),0,1.1);
+    assert.ok(down.intersectObject(stream,false).length);
+  }
+});
+
+// Exact plan distance to a rotated house footprint, including corner cases.
+function distance([x,z],house){
+  const c=Math.cos(house.rotY),s=Math.sin(house.rotY);
+  const dx=x-house.cx,dz=z-house.cz;
+  const u=Math.abs(c*dx-s*dz)-house.halfW,v=Math.abs(s*dx+c*dz)-house.halfD;
+  return Math.hypot(Math.max(0,u),Math.max(0,v));
+}
+
+test('the returns are solid and clear the street, riverbanks and seeded house footprints',()=>{
+  assert.equal(houses.length,5285);
+  const bank=ANCIENT_STREAMS.eridanos.width*.5+.9;
+  for(const gate of gates){
+    const street=road(gate.id==='dipylon'?'panathenaic_way':'sacred_way');
+    const segments=gateCourt(gate);
+    assert.ok(segments.length>=4);
+    const [x,z]=THEMISTOCLEAN_WALL_RING[gate.idx];
+    const nearby=houses.filter(h=>Math.hypot(h.cx-x,h.cz-z)<220);
+    if(gate.id==='sacred')for(let i=1;i<SACRED_REACH.length;i++){
+      segments.push({a:SACRED_REACH[i-1],b:SACRED_REACH[i],width:bank*2,river:true});
+    }
+    for(const {a,b,width,river} of segments){
+      const steps=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.1);
+      for(let i=0;i<=steps;i++){
+        const point=a.map((v,j)=>v+(b[j]-v)*i/steps);
+        const extent=width/2;
+        for(const h of nearby)assert.ok(distance(point,h)>extent+1,gate.id+' house');
+        assert.ok(distToPolylineWithTangent(...point,street.pts).dist>extent+street.width*.5+.65);
+        if(!river)assert.ok(distToPolylineWithTangent(...point,SACRED_REACH).dist>extent+bank+.5);
+      }
+      if(river)continue;
+      const mid=a.map((v,j)=>(v+b[j])/2);
+      assert.equal(collision.resolveCapsule(...mid,feet(...mid)).hitTag,'gate-court:'+gate.id);
+      const dx=b[0]-a[0],dz=b[1]-a[1];
+      const normal=new T.Vector3(-dz,0,dx).normalize();
+      const ray=new T.Raycaster(eye(mid).addScaledVector(normal,-2),normal,0,2);
+      const hit=ray.intersectObjects(obstacles,false)[0];
+      assert.ok(hit&&Math.abs(hit.distance-(2-width/2))<.015,gate.id+' geometry');
+    }
+  }
+});
+
+test('the Peiraic road stays outside and Koile carries walkers between the Long Walls',()=>{
+  const koile=road('koile_road'),inner=road('piraeus_highway'),outer=road('peiraic_road');
+  const gate=id=>THEMISTOCLEAN_WALL_RING[HISTORIC_GATES.find(g=>g.id===id).idx];
+  assert.deepEqual(outer.pts[0],gate('piraeus'));
+  assert.deepEqual(koile.pts.at(-2),gate('koile'));
+  assert.ok(distToPolylineWithTangent(...inner.pts[0],koile.pts).dist<.01);
+  assert.ok(distToPolylineWithTangent(...koile.pts.at(-1),inner.pts).dist<.01);
+  for(const way of [koile,inner,outer]){
+    assert.ok(roads.getObjectByName('road-'+way.id));
+    for(let i=1;i<way.pts.length;i++){
+      const [a,b]=way.pts[i-1],[c,d]=way.pts[i],len=Math.hypot(c-a,d-b);
+      const n=Math.ceil(len/((way===koile||i===1) ? .5 : 1.5));
+      for(let k=0;k<=n;k++){
+        const x=a+(c-a)*k/n,z=b+(d-b)*k/n;
+        const shoulder=roadWidthAt(way,x,z)*.5-.45;
+        for(const offset of [-shoulder,0,shoulder]){
+          const X=x-(d-b)/len*offset,Z=z+(c-a)/len*offset;
+          const hit=collision.resolveCapsule(X,Z,feet(X,Z));
+          assert.ok(!hit.hitTag,way.id+' hits '+hit.hitTag+' at '+X+', '+Z);
+        }
+        if(way===koile)continue;
+        for(const wall of [LONG_WALLS.north,LONG_WALLS.south]){
+          const {dist}=distToPolylineWithTangent(x,z,wall);
+          assert.ok(dist>shoulder+3,way.id+' clips a curtain');
+          // Both curtains travel west. Compare at the same longitude
+          // wherever the route is alongside the paired walls.
+          const j=wall.findIndex(([u])=>u<x);
+          if(j<1)continue;
+          const [u,v]=wall[j-1],[p,q]=wall[j];
+          const wallZ=v+(q-v)*(x-u)/(p-u);
+          assert.equal(z<wallZ,way===outer||wall===LONG_WALLS.south);
+        }
+      }
+    }
+  }
+});
