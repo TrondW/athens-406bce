@@ -1,0 +1,28 @@
+{
+  "location": "grove",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "tree",
+        "subject": "Roadside olive",
+        "status": "interpretation",
+        "evidence": "The Acropolis Museum places the olive associated with Pandrosos inside her sanctuary near the old temple of Athena Polias.",
+        "model": "The market reuses the shape of the sanctuary tree at street level. This is an ordinary shade tree. Its precise location and the flowers around its roots are invented.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/olive-pediment"
+        ]
+      },
+      {
+        "view": "kids",
+        "subject": "Goats beside the stall",
+        "status": "interpretation",
+        "evidence": "An Attic jug of about 400 BCE at The Met shows a boy driving a cart drawn by a goat. This is near-contemporary evidence for the animal in Attic imagery.",
+        "model": "Two goats share the street olive, one on either side. The same long-horned model appears at two scales. Their markings, ages and position beside a busy market are conjectural.",
+        "sources": [
+          "https://www.metmuseum.org/art/collection/search/251104"
+        ]
+      }
+    ]
+  }
+}

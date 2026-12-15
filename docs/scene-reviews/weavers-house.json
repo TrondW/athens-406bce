@@ -1,0 +1,29 @@
+{
+  "location": "weavers-house",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "inside",
+        "subject": "Suspension of the loom weights",
+        "status": "corrected",
+        "evidence": "In a warp-weighted loom the weaver ties groups of warp threads to clay weights to keep the warp under tension. An earlier Attic oil flask attributed to the Amasis Painter shows women working an upright loom.",
+        "model": "The first model left a 9 cm gap between the textile and eleven floating weights. The revised loom ties six visible warp ends to each of 22 staggered weights. The 132 ends represent a much denser working warp.",
+        "sources": [
+          "https://www.trcleiden.trc-leiden.nl/trc-digital-exhibition/index.php/ancient-greek-loom-weights/item/133-5-how-were-the-loom-weights-used",
+          "https://www.metmuseum.org/art/collection/search/253348"
+        ]
+      },
+      {
+        "view": "inside",
+        "subject": "Household and cloth",
+        "status": "interpretation",
+        "evidence": "Attic vase painting groups weaving with spinning, weighing wool and folding finished cloth.",
+        "model": "The two baskets, storage chest and diamond-patterned textile suggest work in progress. The large loom on a raised court platform and the name Lysistrata are narrative choices.",
+        "sources": [
+          "https://www.metmuseum.org/art/collection/search/253348"
+        ]
+      }
+    ]
+  }
+}

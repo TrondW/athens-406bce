@@ -1,0 +1,29 @@
+{
+  "location": "olive-press-house",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "inside",
+        "subject": "Lever, weights and collecting vessel",
+        "status": "corrected",
+        "evidence": "The earlier Cretan installation at Azoria preserves evidence of a lever press with weights, pressing bed and provision for settling the oil. It provides a Greek comparison outside Attica.",
+        "model": "The old beam hung clear of its load. The revised model has a pinned lever between uprights, two suspended stone weights, a follower resting on seven dry fibre mats, and a grooved pressing bed draining to a clay vessel.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0001.pdf#page=60"
+        ]
+      },
+      {
+        "view": "inside",
+        "subject": "Storage and scented oil",
+        "status": "interpretation",
+        "evidence": "Athenian vase painting around 440–430 BCE shows vessels interpreted as containers for scented oil. These objects do not establish a particular workshop or production method.",
+        "model": "Five large storage jars stand at the back. The dry press suits a summer visit. Its equipment illustrates extraction and storage, while any association with making perfume here is speculative.",
+        "sources": [
+          "https://www.metmuseum.org/art/collection/search/251382",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0001.pdf#page=60"
+        ]
+      }
+    ]
+  }
+}

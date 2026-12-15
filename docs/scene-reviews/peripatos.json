@@ -1,0 +1,31 @@
+{
+  "location": "peripatos",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "v008",
+        "subject": "Access to the healing precinct",
+        "status": "interpretation",
+        "evidence": "The founding monument of Telemachos records the arrival of the cult in 420/419 BCE. The south-slope guide places the approach to the sanctuary at its southwest side from the Peripatos.",
+        "model": "The route represents a path around the Acropolis. Its continuous 4.5 m width, surface and relationship to the entrance are approximations.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/founding-stele-sanctuary-asklepios-telemachos-relief",
+          "https://www.odap.gr/wp-content/uploads/demo_products/007___D_____heatro_Dionysou_W.pdf#page=2"
+        ]
+      },
+      {
+        "view": "v009",
+        "subject": "Early sanctuary and western portico",
+        "status": "open",
+        "evidence": "The Greek site guide dates a nearby Ionic stoa with four rear rooms to the last quarter of the fifth century. Camp treats its association with the original sanctuary as possible. The large Doric stoa dates to around 300 BCE.",
+        "model": "The sanctuary is represented by a generic nine-column Doric hall set well forward of its mapped footprint. Use the earlier Ionic porch as a hypothesis, keep the later Doric hall out of the 406 BCE view and align the entrance with the walkable ground.",
+        "sources": [
+          "https://www.odap.gr/wp-content/uploads/demo_products/007___D_____heatro_Dionysou_W.pdf#page=2",
+          "https://ndl.ethernet.edu.et/bitstream/123456789/52060/1/15.JOHN%20M.%20CAMP.pdf#page=167",
+          "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/AC46E16BAC4529C973D2D91B4399A19D/S0068245400000447a.pdf/div-class-title-ritual-spaces-and-performances-in-the-asklepieia-of-roman-greece-a-href-fn01-ref-type-fn-span-class-sup-1-span-a-div.pdf#page=8"
+        ]
+      }
+    ]
+  }
+}

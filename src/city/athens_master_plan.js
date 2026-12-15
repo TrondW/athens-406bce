@@ -126,7 +126,9 @@ export const ANCIENT_ROADS = [
   {
     id: 'street_of_marble_workers',
     name: 'Street of the Marble Workers (Industrial District)',
-    width: 4.8,
+    // Young, Hesperia 20 (1951), pp. 163–164. The 32 m transition
+    // at the north end is an interpolation, not an excavated length.
+    width: 4, northNeck: {width:2.8, length:32}, parcelWidth:4.8,
     style: 'arterial',
     pts: [
       [-418, -365], [-445, -315], [-462, -245], [-495, -170],
@@ -308,11 +310,24 @@ export function distToPolylineWithTangent(x, z, pts, closed = false) {
 }
 
 /** Query nearest ancient road distance, clearance, and tangent angle (for organic house orientation!). */
-export function queryNearestRoad(x, z) {
+export function roadWidthAt(road,x,z) {
+  if(!road.northNeck)return road.width;
+  const [[ax,az],[bx,bz]]=road.pts;
+  const dx=bx-ax,dz=bz-az;
+  const {width,length}=road.northNeck;
+  const t=Math.min(1,Math.max(0,((x-ax)*dx+(z-az)*dz)/(Math.hypot(dx,dz)*length)));
+  return width+(road.width-width)*t*t*(3-2*t);
+}
+
+// Building lots retain their surveyed reserve, including room for gutters
+// and shoulders. Changing wear or carriageway width must not reseed Athens.
+export function queryRoadReserve(x,z){return queryNearestRoad(x,z,true)}
+
+export function queryNearestRoad(x, z, reserve=false) {
   let best = { dist: Infinity, clearance: Infinity, tx: 1, tz: 0, road: null };
   for (const road of ANCIENT_ROADS) {
     const r = distToPolylineWithTangent(x, z, road.pts, false);
-    const clearance = r.dist - road.width * 0.5;
+    const clearance = r.dist - (reserve ? (road.parcelWidth ?? road.width) : roadWidthAt(road,x,z)) * 0.5;
     if (r.dist < best.dist) {
       best = { dist: r.dist, clearance, tx: r.tx, tz: r.tz, road };
     }

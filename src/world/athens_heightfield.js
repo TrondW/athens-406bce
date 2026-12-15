@@ -4,6 +4,8 @@
 //   - Macro 30 x 30 km Attica basin grid (~29.3 m/px) for Hymettus, Penteli, Parnitha, Piraeus, Salamis
 // Coordinate frame: Local Acropolis ENU (+X East, +Y Up meters ASL, -Z North).
 
+import {cutAsclepieionTerrace} from '../arch/asclepieion.js';
+
 export const SEA_LEVEL = 0.0;
 
 let _meta = null;
@@ -102,6 +104,7 @@ export async function loadAthensTerrain(baseUrl = '') {
 
   // Carve the real concave Acropolis South Slope hillside bowl for the Theatre of Dionysus!
   sculptTheatreOfDionysusBowl(_core, _coreN, _coreHalf);
+  cutAsclepieionTerrace(_core, _coreN, _coreHalf);
   return _meta;
 }
 

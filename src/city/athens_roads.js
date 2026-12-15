@@ -1,5 +1,6 @@
 import {filterStaticInstances} from '../world/tree-batches.js';
 import { facadeGrid,lightFacade } from '../streaming/facade-light.js';
+import { koileSurface } from './koile.js';
 import { cartOffset, HALF_TRACK } from './cart-routes.js';
 import { chorusRelief } from './chorus_relief.js';
 import { fantasy } from '../data/period.js';
@@ -7,7 +8,7 @@ import { fantasy } from '../data/period.js';
 // Stone-Lined Embankments, Bridges, Great Drain, and the 5th-Century Street of the Tripods.
 import * as THREE from 'three/webgpu';
 import {
-  color, vec2, vec3, float, uv, attribute, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix,
+  color, vec2, vec3, float, uv, attribute, positionWorld, positionGeometry, normalWorldGeometry, cameraPosition, cameraViewMatrix,
   transformNormalByViewMatrix, texture, time,
   mix, smoothstep, clamp, abs, fract, floor, sin, cos, exp, pow, dot, normalize, bumpMap,
   mx_noise_float, mx_fractal_noise_float,
@@ -18,9 +19,10 @@ import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { getPbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, sampleStochasticPbr, voronoiPatchNoise, perturbWorldNormal } from '../materials/pbr_textures.js';
 import { heightAt } from '../world/athens_heightfield.js';
 import { terrainSurface } from '../world/ground-dressing.js';
-import { ANCIENT_ROADS, ANCIENT_STREAMS, LOWER_PERIPATOS } from './athens_master_plan.js';
+import { ANCIENT_ROADS, ANCIENT_STREAMS, LOWER_PERIPATOS, roadWidthAt } from './athens_master_plan.js';
 import { createRiverWaterMaterial } from '../core/webgpu_water.js';
 import { WEATHER_UNIFORMS } from '../core/weather_system.js';
+import { surfaceRelief } from '../materials/relief.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 
 /** Resample a polyline to dense points spaced at most `stepM` meters apart. */
@@ -91,7 +93,7 @@ function splitPolylineExcludingRoads(pts, exclRoads, extraPad = 1.4, stepM = 3.5
     if (!blocked) {
       for (let r = 0; r < exclRoads.length; r++) {
         const er = exclRoads[r];
-        if (distToPolyline2D(x, z, er.pts) < er.width * 0.5 + extraPad) {
+        if (distToPolyline2D(x, z, er.pts) < roadWidthAt(er,x,z) * 0.5 + extraPad) {
           blocked = true;
           break;
         }
@@ -113,7 +115,7 @@ function splitPolylineExcludingRoads(pts, exclRoads, extraPad = 1.4, stepM = 3.5
  * Uses modest `+0.075–0.090m` street elevation with `-0.45m` ground-buried bevelled side skirts and feathered
  * start/end earth ramps so paved stone stays crisp without burying street props/animals or creating step lips!
  */
-function buildDrapedRibbonGeometry(pts, width, yOffset = 0.085, stepM = 4.5, skirt = true) {
+function buildDrapedRibbonGeometry(pts, width, yOffset = 0.085, stepM = 4.5, skirt = true, road = null) {
   const dense = densifyPolyline(pts, stepM);
   const cols = skirt ? 5 : 2;
   const skirtW = Math.min(0.78, width * 0.16);
@@ -134,7 +136,7 @@ function buildDrapedRibbonGeometry(pts, width, yOffset = 0.085, stepM = 4.5, ski
     dx *= inv; dz *= inv;
     // Perpendicular right vector
     const rx = -dz, rz = dx;
-    const hw = width * 0.5;
+    const hw = (road ? roadWidthAt(road,x,z) : width) * 0.5;
 
     // Feather start & end caps smoothly into earth on paved roads/aprons (zero abrupt floating ends!)
     const endRamp = (skirt && dense.length >= 3 && (i === 0 || i === dense.length - 1)) ? -0.12 : yOffset;
@@ -252,7 +254,7 @@ function buildLevelChannelWaterGeometry(pts, width, liftAboveBed = 0.34, stepM =
  * and optionally appends a recessed carved stone rainwater gutter channel along the road-facing edge (`gutterSide`).
  */
 function buildCurbWallRibbonGeometry(pts, {
-  lateralOffset = 0, curbWidth = 0.58, heightAbove = 0.36, buryDepth = 0.65, stepM = 7.0,
+  profile=null, lateralOffset = 0, curbWidth = 0.58, heightAbove = 0.36, buryDepth = 0.65, stepM = 7.0,
   gutterSide = 0, // -1 = gutter on -rx side of curb, +1 = gutter on +rx side of curb, 0 = none
 }) {
   const dense = densifyPolyline(pts, stepM);
@@ -282,8 +284,9 @@ function buildCurbWallRibbonGeometry(pts, {
     const jitterW = Math.sin(dist * 1.9 + cz * 0.21) * 0.022;
     const hwLoc = hw + jitterW;
     const bevLoc = Math.max(bevel, hwLoc * 0.24);
-    const xMid = cx + rx * lateralOffset;
-    const zMid = cz + rz * lateralOffset;
+    const offset=lateralOffset+(profile ? Math.sign(lateralOffset)*(roadWidthAt(profile,cx,cz)-profile.width)*.5 : 0);
+    const xMid = cx + rx * offset;
+    const zMid = cz + rz * offset;
     const xA = xMid - rx * hwLoc, zA = zMid - rz * hwLoc;
     const xAi = xMid - rx * (hwLoc - bevLoc), zAi = zMid - rz * (hwLoc - bevLoc);
     const xBi = xMid + rx * (hwLoc - bevLoc), zBi = zMid + rz * (hwLoc - bevLoc);
@@ -358,7 +361,7 @@ function buildCurbWallRibbonGeometry(pts, {
 
     // Offsets moving from curb face inward toward road center along gutterSide
     const s = gutterSide;
-    const o0 = lateralOffset + s * (hw - 0.02);
+    const o0 = lateralOffset + (profile ? Math.sign(lateralOffset)*(roadWidthAt(profile,cx,cz)-profile.width)*.5 : 0) + s * (hw - 0.02);
     const o1 = o0 + s * 0.14;
     const o2 = o0 + s * 0.34;
     const o3 = o0 + s * 0.48;
@@ -405,6 +408,55 @@ function wheelContact(dust) {
     rut: band.mul(dust.mul(.46).add(.49)),
     polish: float(1).sub(smoothstep(.018,.092,d)),
   };
+}
+
+// Road and apron vertices are authored in the same city coordinates.
+// Compaction follows the ribbon while grit runs across its boundaries.
+function createStreetMaterial(rockCut=false) {
+  const mat=new THREE.MeshStandardNodeMaterial({
+    roughness:.91, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2,
+  });
+  mat.name='athens-road-packed-earth';
+  const p=positionGeometry.xz;
+  const soil=getPbrSet('stony_dirt_path'), fines=getPbrSet('gravel_floor');
+  const cloud=(scale,h)=>mx_noise_float(vec3(p.mul(scale),h)).mul(.65);
+  const wash=cloud(.15,1.2), drift=cloud(.62,7.3), dust=cloud(2.5,11.4);
+  const gritUV=vec2(p.x.mul(.321).sub(p.y.mul(.143)),p.x.mul(.143).add(p.y.mul(.321)))
+    .add(vec2(drift,wash).mul(.047));
+  const mask=texture(soil.armMap,gritUV);
+  const cavity=mask.r.oneMinus();
+  const chipped=clamp(texture(soil.map,gritUV).g.div(.046).sub(1),-.74,2);
+  const pebble=smoothstep(.36,1.44,chipped);
+  const edge=abs(uv().x.sub(.5).mul(2).add(drift.mul(.27)).add(dust.mul(.061)));
+  const path=smoothstep(.14,.82,edge).oneMinus().mul(wash.mul(.32).add(.71).add(dust.mul(.18)));
+  const margin=smoothstep(.48,.92,edge);
+  const {rut,polish}=wheelContact(drift.add(.5));
+  const wear=clamp(path.mul(.78).add(rut.mul(.58)).add(polish.mul(.33)),0,1);
+  const loose=clamp(margin.mul(.31).add(.42).add(dust.mul(.42)).sub(wear.mul(.32)),.12,.92);
+  const sand=clamp(texture(fines.map,p.mul(.58)).g.div(.25).sub(1),-.68,1.15);
+  const clay=mix(vec3(.31,.204,.125),vec3(.462,.344,.235),wash.add(.5))
+    .mul(drift.mul(.15).add(1).add(dust.mul(.067)).add(sand.mul(.38).mul(wear.mul(.52).oneMinus())))
+    .mul(chipped.mul(.35).sub(cavity.mul(.29)).mul(loose).add(1).sub(path.mul(.115)).sub(rut.mul(.165)));
+  const wet=clamp(WEATHER_UNIFORMS.wetness.mul(path.mul(.25).add(.72).add(rut.mul(.46))
+    .add(cavity.mul(.31)).sub(dust.mul(.42))),0,1);
+  const relief=sand.mul(.44).add(loose.mul(chipped.mul(.66).sub(cavity.mul(.81)))).mul(.0021)
+    .add(dust.mul(.004)).sub(rut.mul(.0045)).sub(polish.mul(.0017));
+  mat.normalNode=surfaceRelief(relief,1,.33);
+  mat.colorNode=mix(clay,vec3(.48,.409,.321),pebble.mul(loose).mul(.62)).mul(wet.mul(.39).oneMinus());
+  const dry=mask.g.sub(.68).mul(.10).add(.934).sub(wear.mul(.112)).sub(polish.mul(.059));
+  mat.roughnessNode=mix(dry,float(.51).sub(rut.mul(.24)),wet);
+  if(rockCut){
+    // Exposed shoulders bleach. Fines and water remain in the hollow.
+    const bed=attribute('bedrock','vec2');
+    const rock=smoothstep(.16,.81,bed.x.add(drift.mul(.18)));
+    const groove=bed.y;
+    const tone=vec3(.389,.341,.273).mul(wash.mul(.24).add(dust.mul(.091))
+      .add(sand.mul(.17)).add(1).sub(groove.mul(.32)));
+    mat.colorNode=mix(mat.colorNode,tone.mul(wet.mul(groove.mul(.22).add(.32)).oneMinus()),rock);
+    mat.roughnessNode=mix(mat.roughnessNode,float(.84).sub(groove.mul(.24)).sub(wet.mul(.31)),rock);
+    mat.normalNode=surfaceRelief(relief.mul(rock.mul(.61).oneMinus()),1,.33);
+  }
+  return mat;
 }
 
 function createRoadMaterial(style) {
@@ -1034,7 +1086,7 @@ function createRoadVergeMaterial() {
 
 /** Build a terrain-draped overlapping shoulder apron straddling the road-to-terrain edge (`side` = -1 or +1). */
 function buildOffsetVergeRibbonGeometry(pts, {
-  innerOffset = 0, vergeWidth = 2.2, side = 1, yOffset = 0.25, stepM = 5.5, tripods = false,
+  profile=null, innerOffset = 0, vergeWidth = 2.2, side = 1, yOffset = 0.25, stepM = 5.5, tripods = false,
 }) {
   const dense = densifyPolyline(pts, stepM);
   const cols = 3; // [inner cobble overlap, exact road edge seam, outer terrain fade]
@@ -1053,9 +1105,10 @@ function buildOffsetVergeRibbonGeometry(pts, {
     dx *= inv; dz *= inv;
     const rx = -dz, rz = dx;
 
-    const o0 = side * innerOffset;
-    const o1 = side * (innerOffset + vergeWidth * 0.28);
-    const o2 = side * (innerOffset + vergeWidth);
+    const inner=innerOffset+(profile ? (roadWidthAt(profile,x,z)-profile.width)*.5 : 0);
+    const o0 = side * inner;
+    const o1 = side * (inner + vergeWidth * 0.28);
+    const o2 = side * (inner + vergeWidth);
     const x0 = x + rx * o0, z0 = z + rz * o0;
     const x1 = x + rx * o1, z1 = z + rz * o1;
     const x2 = x + rx * o2, z2 = z + rz * o2;
@@ -1135,7 +1188,7 @@ function buildRoadVergeStrips(vergeMat) {
     for (const run of subRuns) {
       for (const side of [-1, 1]) {
         parts.push(buildOffsetVergeRibbonGeometry(run, {
-          innerOffset: innerOff,
+          profile: road, innerOffset: innerOff,
           vergeWidth: vWidth,
           side,
           yOffset: 0.098,
@@ -1433,12 +1486,12 @@ function buildRoadCurbs(kerbMat) {
     for (const run of subRuns) {
       for (const side of [-1, 1]) {
         parts.push(buildCurbWallRibbonGeometry(run, {
-          lateralOffset: side * hw,
+          profile: road, lateralOffset: side * hw,
           curbWidth: isMajor ? 0.62 : isLane ? 0.34 : 0.44,
           heightAbove: isMajor ? 0.18 : isLane ? 0.11 : 0.14,
           buryDepth: 0.68,
           stepM: isMajor ? 5.5 : 4.5,
-          gutterSide: isLane ? 0 : -side,
+          gutterSide: isLane || road.northNeck ? 0 : -side,
         }));
       }
     }
@@ -2037,7 +2090,7 @@ function buildSteepRoadStairs(kerbMat) {
       if (sx > 60 && sx < 215 && sz > 110 && sz < 195) return true;
       if (sx > -205 && sx < -158 && sz > -34 && sz < -4) return true;
       for (let r = 0; r < otherRoads.length; r++) {
-        if (distToPolyline2D(sx, sz, otherRoads[r].pts) < otherRoads[r].width * 0.5 + 5.8) return true;
+        if (distToPolyline2D(sx, sz, otherRoads[r].pts) < roadWidthAt(otherRoads[r],sx,sz) * 0.5 + 5.8) return true;
       }
       return false;
     };
@@ -2061,7 +2114,8 @@ function buildSteepRoadStairs(kerbMat) {
     if (curRun.length >= 2) runs.push(curRun);
 
     for (const run of runs) {
-      const geo = buildErgonomicStairFlightGeometry(run, stairW, {
+      const width = road.northNeck ? Math.min(...run.map(([x,z])=>roadWidthAt(road,x,z)*.86)) : stairW;
+      const geo = buildErgonomicStairFlightGeometry(run, width, {
         isStreet: true,
         baseYOff: 0.085,
         cheekHeight: 0.085, // low flush street cheek curb so walking laterally onto side house stairs is <= 0.18m!
@@ -3160,7 +3214,7 @@ function buildRoadMilestones(kerbMat) {
       const len = Math.hypot(dx, dz) || 1;
       const rx = -dz / len, rz = dx / len;
       const side = (i % 2 === 0) ? 1 : -1;
-      const off = road.width * 0.5 + 0.92;
+      const off = roadWidthAt(road,x,z) * 0.5 + 0.92;
       const mx = x + rx * side * off;
       const mz = z + rz * side * off;
       // Keep camera positions & junctions clear
@@ -3689,10 +3743,9 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
   root.name = 'athens-roads-and-waterworks';
 
   const plain = tripodsSurfaceOnly ? new THREE.MeshBasicMaterial() : null;
-  const mats = plain ? { arterial: plain } : {
+  const mats = plain ? { street: plain } : {
     ceremonial: createRoadMaterial('ceremonial'),
-    arterial: createRoadMaterial('arterial'),
-    lane: createRoadMaterial('lane'),
+    street: createStreetMaterial(),
   };
 
   const peripatosEarthMat = plain || createBeatenEarthPlazaMaterial(true);
@@ -3701,13 +3754,19 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
     const pts = road.id === 'street_of_tripods' ? [[218, 62], ...road.pts.slice(1)] : road.pts;
     const isLongWallHwy = road.id === 'piraeus_highway';
     const isHeroStreet = road.id === 'street_of_tripods' || road.id === 'peripatos';
-    // Modest stratified road offsets (+0.074..0.088m, skirt -0.45m) so cobbles sit crisp without burying street props/animals (01!)
+    // Keep the offsets used by the collision and prop placement bakes.
     const yOff = isLongWallHwy ? 0.38 : (road.style === 'ceremonial' ? 0.088 : road.style === 'arterial' ? 0.082 : 0.074);
-    const geo = buildDrapedRibbonGeometry(pts, road.width, yOff, isHeroStreet ? 2.6 : (isLongWallHwy ? 6.0 : 4.2), true);
-    // Keep Peripatos hillside terrace strictly compacted Attic earth/gravel (NEVER overlapping cobblestones on S09 embankment!)
-    const roadMat = road.id === 'peripatos' ? peripatosEarthMat : (mats[road.style] || mats.arterial);
+    const cut=road.id==='koile_road';
+    const step=cut ? 1.55 : isHeroStreet ? 2.6 : isLongWallHwy ? 6.0 : 4.2;
+    const ribbon = buildDrapedRibbonGeometry(pts,road.width,yOff,step,true,road);
+    const geo = cut ? koileSurface(ribbon,road,heightAt) : ribbon;
+    // Ceremonial width does not imply paving. Reserve cut stone for
+    // separately modelled precincts, steps, kerbs and thresholds.
+    const roadMat = cut ? createStreetMaterial(true) : road.id === 'peripatos' ? peripatosEarthMat : mats.street;
     const offsets = new Float32Array(geo.attributes.uv.count);
-    for(let i=0;i<offsets.length;i++) offsets[i]=cartOffset(road,geo.attributes.uv.getX(i));
+    const {uv,position}=geo.attributes;
+    for(let i=0;i<offsets.length;i++) offsets[i]=cartOffset(road,uv.getX(i),
+      roadWidthAt(road,position.getX(i),position.getZ(i)));
     geo.setAttribute('cartOffset',new THREE.BufferAttribute(offsets,1));
     const mesh = new THREE.Mesh(geo, roadMat);
     mesh.name = `road-${road.id}`;
@@ -3718,7 +3777,7 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
     root.add(mesh);
   }
 
-  // Seamless cobbled Y-gore fusion apron at Melite (eliminates G03 V-trench seam completely!) + urban junction discs
+  // Earth aprons cover the Melite fork and the urban junctions.
   {
     const jParts = [];
 
@@ -3762,7 +3821,7 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
       jParts.push(goreGeo.toNonIndexed());
     }
 
-    // 2. Flush cobbled circular junction blending discs at major urban Y/T forks
+    // 2. Flush circular junction discs at major urban Y/T forks
     const junctions = [
       [-555, -105, 5.4], // G03 Melite apex
       [-495, -170, 4.8], // Koile Road × street_of_marble_workers
@@ -3798,7 +3857,7 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
       jGeo.computeVertexNormals();
       jParts.push(jGeo.toNonIndexed());
     }
-    const jMesh = new THREE.Mesh(mergeGeometries(jParts, false), mats.arterial);
+    const jMesh = new THREE.Mesh(mergeGeometries(jParts, false), mats.street);
     jMesh.name = 'athens-road-junction-aprons';
     jMesh.castShadow = false;
     jMesh.userData.castShadow = false;

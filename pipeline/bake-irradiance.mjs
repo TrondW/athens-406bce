@@ -4,6 +4,8 @@
 import {readFileSync,writeFileSync,mkdirSync,renameSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {HERO_ENTERABLE_BUILDINGS,buildEnterableShell} from '../src/streaming/interior_streamer.js';
+import {MeshBasicMaterial} from 'three/webgpu';
 import {BoxGeometry,Matrix4,Vector3,Color} from 'three';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
 import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
@@ -41,7 +43,8 @@ const sun=computeAthensSkyState({localSolarHour:15.25}).sun.dir;
 const regions=[
   // centre X, centre Z, width/depth (m), receiving texels, volume resolution and step Y
   ['summit',...temple.enu,108,66,216,132,73,9,45,1.55],
-  ['tripods',220,58,72,72,144,144,55,8,55,1.5],
+  // From the olive press to the south approach, at 50 cm per texel.
+  ['tripods',225,27,72,138,144,276,55,8,105,1.5],
   ['city',-70,-140,1960,1760,245,220,90,5,81,4.4],
 ];
 const selected=process.argv.filter(arg=>arg.startsWith('--region=')).map(arg=>arg.slice(9));
@@ -142,6 +145,27 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
     for(const pos of chamberLamps)mesh(box,root.clone().multiply(pose(...pos,0,.16,.24,.16)),black,[34,13,3]);
   }
   if(street){
+    // Use the same fitted stairs, courtyards, window reveals and eaves as
+    // the walk. Moving doors, projected dirt, alpha cards and occupants
+    // must never cast permanent shadows into the light field.
+    const palette={
+      limestone:[.55,.46,.34],marbleTrim:marble,palePoros:[.63,.54,.41],
+      limewash:[.73,.65,.52],terracottaRoof:[.42,.17,.078],terracottaPot:[.39,.15,.069],
+      bronze:[.24,.15,.057],darkTimber:[.13,.078,.04],cedar:timber,sootTimber:timber,
+      awningCloth:[.51,.32,.19],flagstone:[.47,.41,.34],beatenEarthBakery:earth,
+      beatenEarthPottery:earth,beatenEarthTavern:earth,wroughtIron:[.075,.068,.06],
+    };
+    const mats=new Proxy({},{get:(o,name)=>o[name]??=new MeshBasicMaterial({name})});
+    for(const spec of HERO_ENTERABLE_BUILDINGS){
+      if(!within(spec.x,spec.z,-Math.hypot(spec.w,spec.d)*.5))throw Error('House outside light field '+spec.id);
+      const {group}=buildEnterableShell(spec,mats,{geometryOnly:true});
+      group.updateMatrixWorld(true);
+      for(const child of group.children){
+        if(!child.isMesh||child.isInstancedMesh)continue;
+        const rgb=palette[child.material.name];
+        if(rgb)mesh(child.geometry,child.matrixWorld,rgb);
+      }
+    }
     const roads=buildAthensRoadsAndWaterworks(null,{tripodsSurfaceOnly:true});
     const support=tripodsGround(roads,buildAtticaCoreGeometry().attributes.position);
     const market=buildFestival(heightAt,{addCylinder(){}},readReeds(readFileSync('src/data/market_reeds.bin')),support);

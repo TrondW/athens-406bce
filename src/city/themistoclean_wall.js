@@ -4,7 +4,7 @@
 // Athenian banners, and wartime pitched-canvas refugee encampments with campfires (Thucydides 2.17).
 import * as THREE from 'three/webgpu';
 import {
-  color, vec2, vec3, float, uv, positionLocal, positionWorld, normalWorld, normalWorldGeometry,
+  color, vec2, vec3, float, uv, attribute, positionLocal, positionWorld, normalWorld, normalWorldGeometry,
   cameraViewMatrix, transformNormalByViewMatrix, texture, normalMap, time,
   mix, smoothstep, clamp, abs, select, fract, floor, sin, cos, pow, bumpMap, mx_noise_float, mx_fractal_noise_float,
 } from 'three/tsl';
@@ -293,7 +293,58 @@ function addTowerQuoins(group, porosMat, tw, th, td, xCenter, yBase, zCenter) {
   group.add(mesh);
 }
 
-/** Photographic PBR coursed Attic limestone/poros ashlar socle (Kerameikos Themistoclean Wall masonry). */
+// Four normalized bytes carry the terrain datum, rise above the bedding,
+// fall below the cap and the transverse box coordinate through both merges.
+// The long sloped runs use the height of their own section at each station.
+function wallProfile(g,towerTop=null){
+  if(g.hasAttribute('wallProfile'))return;
+  const {position:p,uv:chart}=g.attributes;
+  const data=new Uint8Array(p.count*4);
+  const scale=255/24;
+  const encode=m=>Math.round(Math.max(0,Math.min(24,m))*scale);
+  const ribbon=g.userData.ribbonHeight;
+  let height=0;
+  if(!ribbon&&p.count===36){
+    let low=Infinity,high=-Infinity;
+    for(let i=0;i<p.count;i++){
+      const y=p.getY(i);
+      low=Math.min(low,y);high=Math.max(high,y);
+    }
+    height=high-low;
+  }
+  for(let i=0;i<p.count;i++){
+    const y=p.getY(i);
+    // Instanced towers already place local zero on the sampled footing.
+    const ground=towerTop===null?y-heightAt(p.getX(i),p.getZ(i)):y;
+    const shaft=towerTop>0&&i<36;
+    const rise=ribbon?chart.getY(i)/.35:shaft?y+6:chart.getY(i)*height;
+    const span=ribbon||(shaft?towerTop+6:height);
+    data[4*i]=encode(ground+8);
+    data[4*i+1]=encode(rise);
+    data[4*i+2]=encode(span-rise);
+    data[4*i+3]=height||shaft?Math.round(chart.getX(i)*255):128;
+  }
+  g.setAttribute('wallProfile',new THREE.BufferAttribute(data,4,true));
+}
+
+// Project the horizontal coordinate along the actual face. Using x+z
+// collapses the courses on diagonally oriented stretches of the circuit.
+function wallExposure(wp,n,streak=null){
+  const profile=attribute('wallProfile','vec4');
+  const grade=profile.x.mul(24).sub(8),rise=profile.y.mul(24),drop=profile.z.mul(24);
+  const run=wp.x.mul(n.z).sub(wp.z.mul(n.x)).div(n.xz.length().max(.3));
+  const side=abs(n.y).oneMinus();
+  const body=smoothstep(.54,1.63,rise.add(drop)).mul(side);
+  const corner=smoothstep(.81,1,abs(profile.w.mul(2).sub(1)));
+  const rain=streak??smoothstep(-.24,.31,mx_noise_float(vec3(run.mul(1.6),wp.y.mul(.16),.73)));
+  const foot=smoothstep(.025,rain.mul(.46).add(.38),grade).oneMinus().mul(side);
+  const shade=smoothstep(.02,.39,drop).oneMinus().mul(body);
+  const runoff=smoothstep(.12,2.6,drop).oneMinus().mul(rain).mul(body);
+  const dirt=foot.mul(.31).add(shade.mul(.21)).add(runoff.mul(.16)).add(corner.mul(body).mul(.09));
+  return {run,body,shade,foot,rise,drop,tone:vec3(.88,1,1.14).mul(dirt).oneMinus()};
+}
+
+/** Coursed limestone and poros at the base of the curtain. */
 function createWallStoneSocleMaterial() {
   const oldStonePbr = getPbrSet('old_stone_wall_02');
   const marblePbr = getPbrSet('marble_01');
@@ -311,12 +362,13 @@ function createWallStoneSocleMaterial() {
   const rowIdx = floor(wp.y.div(0.68));
   const cFrac = fract(wp.y.div(0.68));
   const rowShift = fract(rowIdx.mul(0.5).add(sin(rowIdx.mul(3.7)).mul(0.18)));
-  const horizRun = wp.x.add(wp.z).div(1.38).add(rowShift);
+  const exposure=wallExposure(wp,nW);
+  const horizRun = exposure.run.div(1.38).add(rowShift);
   const colIdx = floor(horizRun);
   const vFrac = fract(horizRun);
   const cJoint = smoothstep(0.0, 0.095, cFrac).mul(smoothstep(0.0, 0.095, float(1.0).sub(cFrac)));
   const vJoint = smoothstep(0.0, 0.062, vFrac).mul(smoothstep(0.0, 0.062, float(1.0).sub(vFrac)));
-  const ashlarMask = cJoint.mul(vJoint);
+  const ashlarMask = mix(float(1),cJoint.mul(vJoint),exposure.body);
 
   // Clearly contrasting sunlit pale buff-grey Attic limestone blocks (distinct from ochre mudbrick upper curtain in 12!)
   const blockRand = mx_noise_float(vec3(colIdx.mul(2.3), rowIdx.mul(4.1), float(0.7))).mul(0.5).add(0.5);
@@ -329,7 +381,8 @@ function createWallStoneSocleMaterial() {
   col = col.mul(float(0.66).add(ao.mul(0.36)));
 
   const nPertW = perturbWorldNormal(nW, mix(oldS.normalDelta, marbS.normalDelta, float(0.35)), 1.32);
-  mat.colorNode = col;
+  mat.colorNode = col.mul(exposure.tone);
+  mat.aoNode = exposure.foot.mul(.21).add(exposure.shade.mul(.15)).oneMinus();
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
   mat.roughnessNode = clamp(oldS.rough.add(float(1.0).sub(ashlarMask).mul(0.18)).add(0.04), 0.60, 0.96);
   return mat;
@@ -343,7 +396,6 @@ function createWallMudbrickMaterial() {
 
   const wp = positionWorld;
   const nW = normalWorldGeometry;
-  const vAlongH = uv().y;
 
   const base = sampleAntiTilePlanarPbr(plasterPbr, wp, nW, 0.28, 1.05, { rotate: true, patchScale: 0.96 });
   const nBay = smoothstep(float(-0.34), float(0.34), mx_noise_float(wp.mul(0.028).add(vec3(3.1, 0.7, 7.9))));
@@ -353,15 +405,15 @@ function createWallMudbrickMaterial() {
   const fineStreak = smoothstep(float(-0.34), float(0.34), mx_noise_float(vec3(wp.x.mul(1.9), wp.y.mul(0.14), wp.z.mul(1.9))));
 
   // Crisp sun-dried mudbrick courses (0.46m courses visible at V9/S08 range!) + orthogonal horizontal coordinate
-  const mAx = abs(nW.x), mAz = abs(nW.z);
-  const uWall = select(mAx.greaterThan(mAz), wp.z, wp.x);
+  const exposure=wallExposure(wp,nW,fineStreak);
+  const uWall = exposure.run;
   const bRow = floor(wp.y.div(0.46));
   const bFrac = fract(wp.y.div(0.46));
   const bShift = fract(bRow.mul(0.5).add(sin(bRow.mul(2.9)).mul(0.14)));
   const bHFrac = fract(uWall.div(0.92).add(bShift));
   const bHJoint = smoothstep(0.0, 0.11, bFrac).mul(smoothstep(0.0, 0.11, float(1.0).sub(bFrac)));
   const bVJoint = smoothstep(0.0, 0.075, bHFrac).mul(smoothstep(0.0, 0.075, float(1.0).sub(bHFrac)));
-  const brickMask = bHJoint.mul(bVJoint);
+  const brickMask = mix(float(1),bHJoint.mul(bVJoint),exposure.body);
   // Intermittent weathered cedar tie-beam reveals ONLY where lime plaster has eroded away (kills endless horizontal stripes!)
   const tieRaw = float(1.0).sub(smoothstep(0.0, 0.055, abs(fract(wp.y.div(1.75)).sub(0.5))));
 
@@ -388,17 +440,15 @@ function createWallMudbrickMaterial() {
   //   - Thin crushed-limestone leveling mortar seam directly on top of stone socle (vAlongH -> 0)
   //   - Organic wavy capillary-damp & rain-splash erosion band exposing darker weathered mudbrick joints
   const baseWave = nDetail.mul(0.14).add(streak.mul(0.10));
-  const baseSplash = float(1.0).sub(smoothstep(float(0.0), float(0.28).add(baseWave), vAlongH));
-  const beddingSeam = float(1.0).sub(smoothstep(float(0.0), float(0.055), vAlongH));
+  const baseSplash = smoothstep(.01,float(.32).add(baseWave),exposure.rise).oneMinus().mul(exposure.body);
+  const beddingSeam = smoothstep(0,.064,exposure.rise).oneMinus().mul(exposure.body);
   const dampMudbrick = mix(color(0x6e5138), adobeBody.mul(vec3(0.76, 0.72, 0.66)), float(0.55));
   col = mix(col, dampMudbrick, baseSplash.mul(0.64));
   col = mix(col, color(0xa6987e), beddingSeam.mul(0.72));
 
   // Natural rainwater weathering streaks & crisp under-cornice overhang shadow descending from battlements
-  const topDripZone = smoothstep(0.60, 1.65, vAlongH);
-  const topOverhangShadow = smoothstep(1.62, 2.22, vAlongH);
   const rainDrip = smoothstep(0.34, 0.78, streak.mul(0.58).add(fineStreak.mul(0.42)));
-  col = col.mul(float(1.0).sub(topDripZone.mul(rainDrip).mul(0.26)).sub(topOverhangShadow.mul(0.22)));
+  col = col.mul(exposure.tone).mul(rainDrip.mul(.12).mul(smoothstep(.1,3.1,exposure.drop).oneMinus()).oneMinus());
   col = col.mul(float(0.84).add(rainDrip.mul(0.16))).mul(float(0.76).add(base.ao.mul(0.28)));
 
   const nPertW = perturbWorldNormal(nW, base.normalDelta, 1.32);
@@ -424,14 +474,15 @@ function createGateAshlarMaterial() {
   // Crisp running-bond ashlar masonry courses (0.68m height x 1.35m block length)
   const rowIdx = floor(wp.y.div(0.68));
   const rowFrac = fract(wp.y.div(0.68));
-  const rowShift = fract(rowIdx.mul(0.5));
-  const horizCoord = wp.x.add(wp.z).div(1.35).add(rowShift);
+  const rowShift = fract(rowIdx.mul(0.5).add(sin(rowIdx.mul(3.7)).mul(.13)));
+  const exposure=wallExposure(wp,nW);
+  const horizCoord = exposure.run.div(1.35).add(rowShift);
   const colIdx = floor(horizCoord);
   const colFrac = fract(horizCoord);
 
   const hJoint = smoothstep(0.0, 0.055, rowFrac).mul(smoothstep(0.0, 0.055, float(1.0).sub(rowFrac)));
   const vJoint = smoothstep(0.0, 0.038, colFrac).mul(smoothstep(0.0, 0.038, float(1.0).sub(colFrac)));
-  const ashlarMask = hJoint.mul(vJoint);
+  const ashlarMask = mix(float(1),hJoint.mul(vJoint),exposure.body);
   const blockTone = float(0.86).add(mx_noise_float(vec3(colIdx.mul(2.1), rowIdx.mul(3.3), float(1.9))).mul(0.5).add(0.5).mul(0.24));
 
   let col = mix(stone.diff, marb.diff, float(0.34).add(nMacro.mul(0.20)))
@@ -442,7 +493,8 @@ function createGateAshlarMaterial() {
   col = col.mul(float(0.64).add(ao.mul(0.40)));
 
   const nPertW = perturbWorldNormal(nW, mix(stone.normalDelta, marb.normalDelta, float(0.32)), 1.12);
-  mat.colorNode = col;
+  mat.colorNode = col.mul(exposure.tone);
+  mat.aoNode = exposure.foot.mul(.21).add(exposure.shade.mul(.15)).oneMinus();
   mat.normalNode = transformNormalByViewMatrix(nPertW, cameraViewMatrix);
   mat.roughnessNode = clamp(mix(stone.rough, marb.rough, float(0.32)).add(float(1.0).sub(ashlarMask).mul(0.18)).add(0.05), 0.54, 0.96);
   return mat;
@@ -461,17 +513,22 @@ function createWallRoofTileMaterial() {
 
   // Sunlit weathered dusty Attic terracotta clay tiles (warm baked clay & sienna, crisp barrel-tile corrugation!)
   const cell = vec2(floor(uv().x.mul(1.85)), floor(uv().y.mul(1.65)));
-  const h1 = fract(sin(cell.x.mul(127.1).add(cell.y.mul(311.7)).add(floor(wp.x.mul(0.1)).mul(19.3))).mul(43758.5453));
+  const h1 = fract(sin(cell.x.mul(127.1).add(cell.y.mul(311.7))).mul(43758.5453));
   const tileTint = mix(vec3(0.90, 0.68, 0.52), vec3(1.10, 0.86, 0.66), h1);
   const barrelWave = cos(uv().x.mul(11.42)).mul(0.5).add(0.5);
   const deepAO = pow(clamp(arm.r, 0.14, 1.0), float(1.32));
 
-  let col = diff.mul(tileTint)
+  // Exposure changes continuously across the coping. Avoid slicing a
+  // roof into vertical colour bands at arbitrary world-coordinate ticks.
+  const chalk=smoothstep(-.28,.34,mx_noise_float(wp.mul(.25))).mul(normalWorldGeometry.y.max(0));
+  const shelter=normalWorldGeometry.y.negate().max(0).mul(.27).oneMinus();
+  const col = diff.mul(tileTint)
+    .mul(vec3(.86,.88,.90).add(vec3(.15,.25,.31).mul(chalk))).mul(shelter)
     .mul(float(0.68).add(deepAO.mul(0.42)))
     .mul(float(0.80).add(barrelWave.mul(0.24)));
   mat.colorNode = col;
   mat.normalNode = normalMap(texture(tilePbr.normalMap, tileUV), vec2(1.75, 1.75));
-  mat.roughnessNode = clamp(arm.g.mul(0.90).add(0.06), 0.48, 0.95);
+  mat.roughnessNode = clamp(arm.g.mul(0.90).add(0.06).add(chalk.mul(.06)), 0.48, 0.95);
   return mat;
 }
 
@@ -585,6 +642,7 @@ function pushContinuousRibbon(targetList, stations, nx, nz, {
   }
 
   const g = new THREE.BufferGeometry();
+  g.userData.ribbonHeight=h0;
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
@@ -865,6 +923,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
   // Merge the entire continuous curtain wall into just 4 batched draw calls (ZERO per-segment instancing artifacts!)
   const addBatchedCurtain = (geos, mat, castShadow, label) => {
     if (!geos.length) return;
+    if(mat===socleMat||mat===mudbrickMat)for(const geo of geos)wallProfile(geo);
     const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
     if (!merged) return;
     const mesh = new THREE.Mesh(merged, mat);
@@ -903,6 +962,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       }
     }
     const tBodyGeo = mergeGeometries(tBodyParts, false);
+    wallProfile(tBodyGeo,tH-2);
 
     // Recessed archer window slits & projecting timber eaves + 3D framed wooden shuttered tower windows!
     const slitParts = [];
@@ -1495,8 +1555,9 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       gClone.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
     }
     for (const k of Object.keys(gClone.attributes)) {
-      if (k !== 'position' && k !== 'normal' && k !== 'uv') gClone.deleteAttribute(k);
+      if (k !== 'position' && k !== 'normal' && k !== 'uv' && k !== 'wallProfile') gClone.deleteAttribute(k);
     }
+    if(obj.material===socleMat||obj.material===mudbrickMat||obj.material===porosMat)wallProfile(gClone);
     buckets.get(key).geos.push(gClone);
     toRemove.push(obj);
   });
@@ -1642,6 +1703,8 @@ function buildLongWallsRefugeeShelters(sharedMats) {
     ringParts.push(boxG(0.32, 0.26, 0.28, Math.cos(a) * 0.72, 0.12, Math.sin(a) * 0.72, 0, a));
   }
   const fireRingGeo = mergeGeometries(ringParts, false);
+  // This instanced stonework shares the socle material at local grade.
+  wallProfile(fireRingGeo,0);
   const tripodParts = [];
   for (let a = 0; a < 3; a++) {
     const ang = (a / 3) * Math.PI * 2;

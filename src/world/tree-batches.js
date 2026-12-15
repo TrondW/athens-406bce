@@ -61,7 +61,7 @@ export function treeBatches(source,pad=2) {
 // All variable attributes must be instanceMatrix or instanceColor.
 const selections=new WeakMap();
 
-export function filterStaticInstances(mesh,pad=2,includeShadows=false) {
+export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistance=Infinity) {
   if((mesh.castShadow&&!includeShadows)||!mesh.isInstancedMesh||selections.has(mesh))return;
   if(!mesh.boundingSphere)mesh.computeBoundingSphere();
   const {geometry,instanceMatrix,instanceColor,count}=mesh;
@@ -69,6 +69,7 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false) {
   const matrices=instanceMatrix.array.slice(), colors=instanceColor?.array.slice();
   const ids=Uint32Array.from({length:count},(_,i)=>i);
   const transform=new Matrix4(),frustum=new Frustum(),previous=new Matrix4();
+  const eye=Number.isFinite(maxDistance)?new Vector3():null,centre=eye&&new Vector3();
   const sunMatrix=new Matrix4(),sunFrustum=new Frustum(),previousSun=new Matrix4();
   let lastSystem,lastDepth,lastTerrain,hadShadow=false;
   const bounds=Array.from({length:count},(_,i)=>{
@@ -93,9 +94,16 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false) {
     lastSystem=camera.coordinateSystem;
     lastDepth=camera.reversedDepth;
     frustum.setFromProjectionMatrix(transform,camera.coordinateSystem,camera.reversedDepth);
+    // A citywide batch can have a kilometre-wide sphere. Cull individual
+    // near details by their closest surface, in the same rebased frame as
+    // the eye. Off-screen shadow casters still follow the light frustum.
+    if(eye)eye.setFromMatrixPosition(camera.matrixWorld);
+    const scale=eye?mesh.matrixWorld.getMaxScaleOnAxis():1;
     let visible=0, dirty=false;
     for(let i=0;i<count;i++){
       if(!(cast&&sunFrustum.intersectsSphere(bounds[i]))){
+        if(eye&&centre.copy(bounds[i].center).applyMatrix4(mesh.matrixWorld).distanceToSquared(eye)>
+          (maxDistance+scale*bounds[i].radius)**2)continue;
         if(!frustum.intersectsSphere(bounds[i])||terrain?.occluded(bounds[i],mesh.matrixWorld))continue;
       }
       if(ids[visible]!==i){

@@ -1,0 +1,40 @@
+{
+  "location": "tripods",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "street",
+        "subject": "Chronology of the avenue",
+        "status": "verified",
+        "evidence": "Schmalz identifies modest choregic monuments in the area by the fifth century BCE. The surviving round monument of Lysikrates records a victory in 335/334 BCE.",
+        "model": "Only the alternate skyline allows the circular shrine. In the 406 BCE setting the prize tripods stand on rectangular pedestals. The alternating positions and spacing accommodate the modelled doorways.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/25067975.pdf#page=30",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/3182028.pdf#page=25"
+        ]
+      },
+      {
+        "view": "lane",
+        "subject": "Road surface at the bend",
+        "status": "interpretation",
+        "evidence": "Excavations at Lysikrates Square identified successive surfaces on the upper road from the fourth century BCE into the first century CE. They postdate this walk.",
+        "model": "The width, pattern of small paving stones and joints beside the steps are reconstructions. No excavated pavement establishes this pattern in 406 BCE.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/25067975.pdf#page=31"
+        ]
+      },
+      {
+        "view": "wreath",
+        "subject": "Decoration of the victory base",
+        "status": "interpretation",
+        "evidence": "The early dedications support the presence of tripod monuments. Athenian images also attest string instruments in musical performances.",
+        "model": "The seven-stringed lyre, wreath, dentils, hanging ribbon and six pots at the foot of this particular bronze prize compose a fictional celebration. No individual victor is identified.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/25067975.pdf#page=30",
+          "https://www.metmuseum.org/essays/music-in-ancient-greece"
+        ]
+      }
+    ]
+  }
+}

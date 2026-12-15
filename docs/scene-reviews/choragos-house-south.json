@@ -1,0 +1,41 @@
+{
+  "location": "choragos-house-south",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "threshold",
+        "subject": "House of a chorus sponsor",
+        "status": "interpretation",
+        "evidence": "The archaeological record places choral dedications near this end of the street by the fifth century BCE. Athenian domestic buildings elsewhere used stone bases beneath mudbrick walls.",
+        "model": "The sponsor, his address and the entrance facing the prize stand are invented. The raised frontage borrows a construction principle from House B near the Agora.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/25067975.pdf#page=30",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=63"
+        ]
+      },
+      {
+        "view": "inside",
+        "subject": "Rehearsal setting",
+        "status": "interpretation",
+        "evidence": "Greek visual sources attest the lyre in musical training and entertainment. Attic paintings show guests reclining on couches at drinking parties.",
+        "model": "A lyre with seven strings hangs between two blue textiles above the central couch. The three couches and writing table make an imagined place to rehearse a song.",
+        "sources": [
+          "https://www.metmuseum.org/essays/music-in-ancient-greece",
+          "https://www.metmuseum.org/essays/the-symposium-in-ancient-greece"
+        ]
+      },
+      {
+        "view": "inside",
+        "subject": "Jar on the rear left stand",
+        "status": "corrected",
+        "evidence": "Attic water jars of this period have two lifting grips and a separate upright handle for pouring. The Met preserves a red-figure example from about 430 BCE.",
+        "model": "The display bust has been replaced with a red-figure hydria. The revised jar has two horizontal grips and a third handle from the shoulder to the back of the neck. Its position on a stone stand is conjectural.",
+        "sources": [
+          "https://www.metmuseum.org/essays/greek-hydriai-water-jars-and-their-artistic-decoration",
+          "https://www.metmuseum.org/art/collection/search/250552"
+        ]
+      }
+    ]
+  }
+}

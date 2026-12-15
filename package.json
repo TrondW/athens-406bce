@@ -6,6 +6,8 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "serve": "node tools/serve.mjs",
+    "city:loop": "node tools/city-loop.mjs",
+    "city:watch": "node --watch-path=src --watch-path=tools --watch-path=docs/scene-reviews --watch-path=out/city-review tools/city-loop.mjs",
     "render": "node tools/render.mjs",
     "bake:gi": "node pipeline/bake-irradiance.mjs"
   },

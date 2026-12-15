@@ -70,6 +70,7 @@ export function technicalIssues(scene,r){
     }
   }
   if (scene.id==='copyist'){
+    if(r.people===false&&r.architectureOnly===true)return [...issues,'Verify dialogue and cart walk separately with people enabled'];
     const v=r.visit;
     for(const id of ['damon','myrto']){
       const t=v?.[id];
@@ -111,19 +112,24 @@ export function decision(scene,review,archive){
   return reasons;
 }
 
+export function locationProblems(scene){
+  const notes=join(root,'docs','scene-reviews',scene.id+'.json');
+  const review=existsSync(notes)?read(notes):null;
+  const problems=decision(scene,review,name=>{
+    const folder=join(root,'out','city-review',scene.id,name);
+    const path=join(folder,'capture.json');
+    if(!existsSync(path)||scene.views.some(v=>!existsSync(join(folder,v.id+'.jpg'))))return null;
+    const report=read(path);
+    for(const frame of report.frames)verifiedFrame(folder,frame);
+    return report;
+  });
+  problems.push(...sceneHistory(scene).problems);
+  return problems;
+}
+
 export function currentLocation(){
   for(const [i,scene] of locations.entries()){
-    const notes=join(root,'docs','scene-reviews',scene.id+'.json');
-    const review=existsSync(notes)?read(notes):null;
-    const problems=decision(scene,review,name=>{
-      const folder=join(root,'out','city-review',scene.id,name);
-      const path=join(folder,'capture.json');
-      if(!existsSync(path)||scene.views.some(v=>!existsSync(join(folder,v.id+'.jpg'))))return null;
-      const report=read(path);
-      for(const frame of report.frames)verifiedFrame(folder,frame);
-      return report;
-    });
-    problems.push(...sceneHistory(scene).problems);
+    const problems=locationProblems(scene);
     if(problems.length)return {index:i+1,total:locations.length,scene:scene.id,problems};
   }
   return {total:locations.length,scene:null,problems:['Verify the final city walk and optional skyline']};

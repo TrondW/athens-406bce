@@ -14,7 +14,7 @@ export function reusable(report,scene,round,people,backend){
     scene.views.every((v,i)=>report.frames[i]?.id===v.id&&
       report.frames[i].data?.startsWith('data:image/jpeg;base64,')) &&
     (scene.id!=='parthenon'||!!(report.ascent&&report.east)) &&
-    (scene.id!=='market'||!!report.walk) && (scene.id!=='copyist'||!!report.visit);
+    (scene.id!=='market'||!!report.walk) && (scene.id!=='copyist'||(people?!!report.visit:report.architectureOnly===true));
 }
 
 export async function openCheckpoints(params,route){

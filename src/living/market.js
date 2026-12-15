@@ -20,14 +20,17 @@ export function hydriaGeometry() {
   // measured on a 650px-wide reference. Project only the front view. There
   // is no back view in this image, so continue the black slip around the rear.
   const profile = [
-    [79,604],[85,596],[86,580],[80,574],[62,570],[61,551],
+    [79,604],[84,601],[85,596],[85,591],[86,587],[86,580],[83,577],[80,574],[67,572],[62,570],[61,563],[61,551],
     [76,545],[110,520],[141,492],[161,458],[180,420],[189,396],
     [193,386],[195,372],[198,350],[200,321],[199,290],[194,262],
     [188,238],[173,218],[146,202],[115,193],[81,186],[70,177],
-    [63,164],[59,156],[58,126],[64,105],[97,101],[103,97],[103,86],
+    [63,164],[59,156],[58,126],[64,105],[92,102],[97,101],[103,97],[103,91],[103,86],
     [100,83],[68,83],[63,86],[54,106],[50,164],[60,185],[116,212],[1,271]
   ];
-  const scale=.4249/521;
+  // The Met records 42.49 cm height and 31 cm diameter (17.230.15).
+  // Scale the horizontal plane after shaping the grips. Keep the photograph
+  // in its own coordinate system, including the three-quarter turn at the rim.
+  const scale=.4249/521, radial=.31/(2*200*scale);
   const outline=profile.map(([r,h])=>new T.Vector2(r*scale,(604-h)*scale));
   // Duplicate vertices on the meridians. No triangle should interpolate
   // from the last visible figure all the way across the museum image.
@@ -37,14 +40,14 @@ export function hydriaGeometry() {
     const {uv,position:p}=body.attributes;
     for(let i=0;i<uv.count;i++){
       const a=start+uv.getX(i)*PI,j=i%profile.length,[r,h]=profile[j];
-      const x=328+(j>19?.74:.933)*r*s(a);
+      const x=328+(h<218?.74:.933)*r*s(a);
       const y=h+(.13+.000065*h)*r*Math.abs(c(a));
-      if(j>=32)uv.setXY(i,.455+.023*s(a),.253+.011*c(a));
+      if(j>=profile.length-7)uv.setXY(i,.455+.023*s(a),.253+.011*c(a));
       else if(rear){
-        uv.setXY(i,.49+.084*s(a),.249+.03*c((j-11)*.27));
+        uv.setXY(i,.49+.084*s(a),.249+.03*c((h-396)*.012));
       }else uv.setXY(i,x/650,1-y/650);
       // Very small lateral runout of the thrown body. Preserve foot height.
-      const d=.00054*s(3*a+h*.018)+.00026*c(5*a-h*.045);
+      const d=(.00054*s(3*a+h*.018)+.00026*c(5*a-h*.045))*Math.min(1,(604-h)/15);
       p.setXYZ(i,p.getX(i)+d*s(a),p.getY(i),p.getZ(i)+d*c(a));
     }
     return body;
@@ -84,6 +87,7 @@ export function hydriaGeometry() {
   const attr=base.attributes.uv;
   for(let i=0;i<attr.count;i++)attr.setXY(i,.47+.044*attr.getX(i),.257+.009*attr.getY(i));
   const vessel=mergeGeometries(pieces,false);
+  vessel.scale(radial,1,radial);
   // The last row of a lathe can inherit the length of the final profile
   // segment. Offset all transfer probes by the same physical distance.
   vessel.normalizeNormals();
@@ -105,6 +109,8 @@ export function goatMaterial(){
   mat.normalNode=bumpMap(fluff,.0016);
   return mat;
 }
+
+export const kidPlacements=[[216.82,58.59,.67,.97],[-357.63,-472.31,2.73,.86],[214.64,60.93,1.42,.72]];
 
 export function market(group,floor,world,batch,post,reeds) {
   const street=batch(37), agora=batch(845);
@@ -396,7 +402,7 @@ export function market(group,floor,world,batch,post,reeds) {
     ready.push(new GLTFLoader().loadAsync('/external_assets/market/kid.glb').then(gltf=>{
       const geo=gltf.scene.getObjectByProperty('isMesh',true).geometry;
       const mat=goatMaterial();
-      for(const [x,z,yaw,size] of [[216.82,58.59,.67,.97],[-357.63,-472.31,2.73,.86],[214.64,60.93,1.42,.72]]){
+      for(const [x,z,yaw,size] of kidPlacements){
         const kid=new T.Mesh(geo,mat);
         kid.position.set(x,floor(x,z)-.008,z);
         kid.name='Market:goat';

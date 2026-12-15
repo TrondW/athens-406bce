@@ -1,5 +1,7 @@
+import {workshopFixtures,wheel,mill} from '../streaming/workshop-layout.js';
 import {sanctuary} from '../arch/naos.js';
 import { agoraStoa } from '../arch/agora-stoa.js';
+import { asclepieionPlan } from '../arch/asclepieion.js';
 import { summitPoint } from '../world/parthenon-axis.js';
 import { doorSwing } from '../arch/temple.js';
 import { plan as temple, partitionZ, westColumns, eastColumns, chamberLamps, coffers } from '../arch/parthenon.js';
@@ -158,7 +160,7 @@ export class AthensCollisionWorld {
     const cx = spec.x + lx * cosR + lz * sinR;
     const cz = spec.z - lx * sinR + lz * cosR;
     this.addOBB({
-      cx, cz, halfW, halfD, rotY: spec.rotY, minY, maxY, tag,
+      cx, cz, halfW, halfD, rotY: spec.rotY + (opts.localYaw || 0), minY, maxY, tag,
       isPassable: opts.isPassable || null,
       blocksCamera: opts.blocksCamera ?? true,
     });
@@ -246,17 +248,27 @@ export class AthensCollisionWorld {
         // Courtyard stone wellhead / altar slightly offset in courtyard
         this._addLocalCyl(s, -1.65, 0.35, 0.72, entry.floorY, entry.floorY + 1.4, `interior-prop:${s.id}`);
       } else if (s.archetype === 'pottery_workshop') {
+        this._addLocalCyl(s, wheel.x, wheel.z, wheel.radius, entry.floorY, entry.floorY + wheel.top+.35, `interior-prop:${s.id}`);
+        this._addLocalOBB(s, wheel.x, wheel.z-wheel.seatOffset, .21, .17, entry.floorY, entry.floorY + .41, `interior-prop:${s.id}`);
         // Blazing domed terracotta pottery kiln in back-right corner
         this._addLocalCyl(s, hw - 1.95, -hd + 2.05, 1.35, entry.floorY, entry.floorY + 2.6, `interior-prop:${s.id}`);
       } else if (s.archetype === 'bakery') {
-        // Masonry bread oven & rotary stone mill
+        this._addLocalOBB(s, mill.inset-hw, mill.z, mill.width/2, mill.depth/2,
+          entry.floorY, entry.floorY+1.24, `interior-prop:${s.id}`, {localYaw:mill.yaw});
+        // Masonry bread oven
         this._addLocalCyl(s, hw - 1.85, -hd + 1.95, 1.30, entry.floorY, entry.floorY + 2.4, `interior-prop:${s.id}`);
       } else if (s.archetype === 'tavern') {
         // Central tavern hearth
         this._addLocalCyl(s, 0.0, -0.65, 0.92, entry.floorY, entry.floorY + 1.4, `interior-prop:${s.id}`);
-      } else if (s.archetype === 'olive_press') {
-        // Heavy stone olive-press vat
-        this._addLocalCyl(s, 0.0, -0.9, 1.05, entry.floorY, entry.floorY + 1.6, `interior-prop:${s.id}`);
+      } else if (s.archetype === 'olive_press' || s.archetype === 'sculptor_atelier') {
+        const {boxes, circles} = workshopFixtures(s);
+        const low = entry.floorY;
+        for (const [x, z, w, d, height] of boxes) {
+          this._addLocalOBB(s, x, z, w/2, d/2, low, low+height, `interior-prop:${s.id}`);
+        }
+        for (const [x, z, radius, height] of circles) {
+          this._addLocalCyl(s, x, z, radius, low, low+height, `interior-prop:${s.id}`);
+        }
       }
     }
   }
@@ -308,6 +320,19 @@ export class AthensCollisionWorld {
 
       const W = m.W || 10.0;
       const L = m.L || m.D || 10.0;
+
+      if (id === 'asclepieion') {
+        const p = asclepieionPlan();
+        const [x,z] = p.enu, spec = {x,z,rotY};
+        const ground = heightAt(x,z), floor = ground + p.lift;
+        for (const wall of p.walls) this._addLocalOBB(spec,wall.x,wall.z,wall.width/2,wall.depth/2,
+          ground-.35,floor+p.wallH,'monument:asclepieion-wall');
+        for (const col of p.columns) this._addLocalCyl(spec,col.x,col.z,p.diameter*.6825,
+          ground,floor+p.colH,'monument:asclepieion-column',{blocksCamera:true});
+        for (const ob of [...p.enclosure,p.spring,p.altar]) this._addLocalOBB(spec,ob.x,ob.z,
+          ob.width/2,ob.depth/2,ground-.35,ground+ob.height,'monument:asclepieion-court');
+        continue;
+      }
 
       // The Agora orders share the renderer's exact centres. Leave every
       // intercolumniation open, including the courtyard side of each wing.

@@ -4,6 +4,7 @@
 // Chiara Piccoli's Classical Greek domestic shape grammars; rendered via WebGPU InstancedMesh + TSL.
 import * as THREE from 'three/webgpu';
 import {layApproaches, showApproaches} from './house-approaches.js';
+import {doorstep, addDoorsteps, clearDoorsteps} from './threshold-crafts.js';
 import {houseCharts, neutralWall} from './house-light.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
 import {
@@ -23,7 +24,7 @@ import {
   isInsideHousingLimit,
   isInsideThemistocleanWall,
   distToPolylineWithTangent,
-  queryNearestRoad,
+  queryRoadReserve,
   isCivicOrWaterExcluded,
   classifyDeme,
   ANCIENT_ROADS,
@@ -3072,7 +3073,7 @@ function buildHillsideContourTerraces(socleMat) {
         // NOTE: slopeAt() returns (1 - ny) = 1 - cos(theta), so 7°..38° hillside = 0.008..0.22!
         const sl = slopeAt(mx, mz, 4.0);
         if (sl < 0.008 || sl > 0.24) continue;
-        const roadInfo = queryNearestRoad(mx, mz);
+        const roadInfo = queryRoadReserve(mx, mz);
         if (roadInfo.clearance < 3.2) continue;
 
         // Orient retaining wall along contour with battered face (+Z) pointing downhill
@@ -3615,6 +3616,32 @@ export function buildHouseArchetypes() {
 
 }
 
+export function appendHouseColliders(houseColliders,wb,list){
+  const footW = Math.max(2.0, wb.max.x - wb.min.x);
+  const footD = Math.max(2.0, wb.max.z - wb.min.z);
+  const wallBot = Math.min(0.0, wb.min.y - 1.2);
+  const wallTop = Math.max(wallBot + 2.6, wb.max.y);
+  const wallCx = (wb.min.x + wb.max.x) * 0.5;
+  const wallCz = (wb.min.z + wb.max.z) * 0.5;
+
+  for (let ci = 0; ci < list.length; ci++) {
+    const p = list[ci];
+    const cosR = Math.cos(p.rotY);
+    const sinR = Math.sin(p.rotY);
+    const lx = wallCx * p.scaleX;
+    const lz = wallCz * p.scaleZ;
+    houseColliders.push({
+      cx: p.x + lx * cosR + lz * sinR,
+      cz: p.z - lx * sinR + lz * cosR,
+      halfW: footW * p.scaleX * 0.5,
+      halfD: footD * p.scaleZ * 0.5,
+      rotY: p.rotY,
+      minY: p.y + wallBot * p.scaleY,
+      maxY: p.y + wallTop * p.scaleY,
+    });
+  }
+}
+
 export function buildAthensNeighborhoods({layoutOnly=false}={}) {
   const root = new THREE.Group();
   root.name = 'athens-406bce-neighborhoods';
@@ -3649,6 +3676,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
   const placements = Array.from({ length: archetypes.length }, () => []);
   const basementSpots = [];
   const cellarDoorSpots = [];
+  const doorstepCandidates = [];
   const entryStairBuckets = STAIR_TIERS.map(() => []);
   // Live mathematical ground-audit telemetry across ALL city buildings & doorways
   let totalDoorsAudited = 0;
@@ -3889,6 +3917,10 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
     stairsBuilt++;
     if (isRear) rearStairsBuilt++;
     else frontStairsBuilt++;
+    if (!isRear && chosenRotY === rotY) {
+      return {x:chosenOrig[0], y:yDoor, z:chosenOrig[1], rotY, width:stairW,
+        rise:riserH, steps:nSteps, landing:STAIR_TOP_LANDING_D, tread:STAIR_STEP_TREAD};
+    }
   };
 
   // Authentic 406 BCE sunlit mineral-pigment Attic shutters & timber (warm weathered olive-sage, Aegean ochre, Attic cedar, faded terracotta!)
@@ -3948,7 +3980,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
       const wallDist = distToPolylineWithTangent(x, z, HOUSING_LIMIT, true).dist;
       if (wallDist < 9.5) continue;
 
-      const roadInfo = queryNearestRoad(x, z);
+      const roadInfo = queryRoadReserve(x, z);
       const minClearance = roadInfo.road?.style === 'lane' ? 3.6 : 4.4;
       if (roadInfo.clearance < minClearance) continue;
 
@@ -4150,7 +4182,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
         const doorWallZ = halfL + (fd.zOff || 0) * scaleZ + 0.06;
         const edgeZ = Math.max(terraceHalfZ, doorWallZ);
         const yDoor = yBase + fd.y * scaleY;
-        placeErgonomicDoorStair({
+        const flight = placeErgonomicDoorStair({
           terrain, rotY,
           doorLocalX: fd.x * scaleX,
           edgeZ,
@@ -4160,6 +4192,10 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
           stairW: meliteSpring ? 2.12 : Math.max(1.72, Math.min(2.85, (fd.w || STAIR_BASE_WIDTH) * Math.min(1.12, scaleX))),
           isRear: false,
         });
+        if (!isLandmark) {
+          const item = doorstep(flight, deme, heightAt);
+          if (item) doorstepCandidates.push(item);
+        }
       }
       for (const rd of spec.rearDoors) {
         const doorWallZ = halfL + (rd.zOff || 0) * scaleZ + 0.06;
@@ -4253,7 +4289,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
     const z = Math.sin(ang) * rad;
     if (isInsideThemistocleanWall(x, z) || isWater(x, z) || isCivicOrWaterExcluded(x, z, 12.0) || isV6MonumentExcluded(x, z, 8.0)) continue;
     if (slopeAt(x, z, 5.0) > 0.16) continue;
-    if (queryNearestRoad(x, z).clearance < 10.0) continue;
+    if (queryRoadReserve(x, z).clearance < 10.0) continue;
     if (!isParcelFree(x, z, 16.0)) continue;
     reserveParcel(x, z, 16.0);
     const sx = 0.95 + rnd() * 0.35;
@@ -4311,8 +4347,23 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
     farmyardSpots.push({ x, y: terrain.hC, z, rotY, scaleX: sx, scaleZ: sz });
   }
 
+  // Use the same wall outlines for player collisions, offline probes and
+  // rejecting props where a neighboring parcel overlaps a long stair.
+  const houseColliders = [];
+  archetypes.forEach((arch, idx) => {
+    if (!arch.wall.boundingBox) arch.wall.computeBoundingBox();
+    appendHouseColliders(houseColliders,arch.wall.boundingBox,placements[idx]);
+  });
+  const doorsteps=clearDoorsteps(doorstepCandidates,houseColliders,basementSpots,ANCIENT_ROADS);
   // The offline renderer consumes the live layout before material or GPU allocation.
-  if(layoutOnly)return {archetypes,placements};
+  if(layoutOnly)return {
+    archetypes,placements,doorsteps,houseColliders,
+    stairTiers:entryStairBuckets.map((placements,i)=>({
+      placements, geometry:()=>buildEntryStairTierGeo(STAIR_TIERS[i]),
+    })),
+    terraces:{placements:basementSpots, geometry:buildSteppedTerracePlatformGeo},
+  };
+  addDoorsteps(root,doorsteps);
 
   // Photographic 4K/2K Poly Haven CC0 WebGPU TSL PBR materials
   const socleMat = createStoneSocleMaterial();
@@ -4351,15 +4402,13 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
     addonMeshes: 0,
     farmyardMeshes: 0,
   };
-  const houseColliders = [];
 
   archetypes.forEach((arch, idx) => {
     const list = placements[idx];
     if (!list.length) return;
     totalHouses += list.length;
 
-    // Precompute exact archetype wall & roof bounding boxes for 18-tri distant hillside silhouette LODs
-    if (!arch.wall.boundingBox) arch.wall.computeBoundingBox();
+    // Precompute exact archetype roof bounds for distant hillside silhouettes.
     if (arch.roof && !arch.roof.boundingBox) arch.roof.computeBoundingBox();
     const wb = arch.wall.boundingBox;
     const rb = arch.roof?.boundingBox || wb;
@@ -4371,24 +4420,6 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
     const wallCx = (wb.min.x + wb.max.x) * 0.5;
     const wallCz = (wb.min.z + wb.max.z) * 0.5;
     const wallCy = wallBot + wallH * 0.5;
-
-    // Export exact oriented wall footprints for citywide solid collision & 3rd-person camera spring-arm raycasts
-    for (let ci = 0; ci < list.length; ci++) {
-      const p = list[ci];
-      const cosR = Math.cos(p.rotY);
-      const sinR = Math.sin(p.rotY);
-      const lx = wallCx * p.scaleX;
-      const lz = wallCz * p.scaleZ;
-      houseColliders.push({
-        cx: p.x + lx * cosR + lz * sinR,
-        cz: p.z - lx * sinR + lz * cosR,
-        halfW: footW * p.scaleX * 0.5,
-        halfD: footD * p.scaleZ * 0.5,
-        rotY: p.rotY,
-        minY: p.y + wallBot * p.scaleY,
-        maxY: p.y + wallTop * p.scaleY,
-      });
-    }
 
     const roofBaseY = Math.max(wallTop - 0.15, rb.min.y);
     const roofTopY = Math.max(roofBaseY + 0.75, rb.max.y);

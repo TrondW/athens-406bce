@@ -26,11 +26,13 @@ const profiles = {
   pigment:  ['marble', .79, .63, .00061, .39, 0x526b80,.71],
   stone:    ['stone',  .42, .89, .0027,  .73, 0xc1b39c,.78],
   rubble:   ['stone',  .64, .60, .0038,  .83, 0xc1ae90,.86,'old_stone_wall_02'],
+  wallStone:['stone',  .44, .70, .0031,  .77, 0xbca98b,.86],
   paving:   ['stone',  .53, .94, .0018,  .77, 0xa99981,.68],
   roof:     ['plaster',.77, .36, .0039,  .63, 0xad6240,.78,'clay_roof_tiles_03'],
   plaster:  ['plaster',.53, .93, .0014,  .72, 0xdecfb3,.87],
   earth:    ['earth',  .44, .88, .0038,  .98, 0xb19876,.94],
   road:     ['earth',  .37, .68, .0044,  .93, 0xac9779,.80,'cobblestone_floor_03'],
+  street:   ['earth',  .58, .38, .0021,  .80, 0xb19876,.91,'stony_dirt_path'],
   wood:     ['plaster',.96, .41, .0016,  .61, 0x84603f,.74,'rough_wood'],
   bronze:   ['stone',  1.6, .32, .00048, .22, 0x765533,.43],
   gold:     ['marble', 2.4, .19, .00019, .17, 0xdfab53,.34],
@@ -59,6 +61,11 @@ export function classifyFinish(source,mesh={},context='') {
   if(source.userData?.olive)return 'olive';
   if(source.userData?.groundFlora)return 'leaf';
   if(/-fol-|foliage|vine-tsl|grape-leaf|hedera|grass|riparian-reeds/.test(name)||has(mesh,'aCanopy',3))return 'leaf';
+  // On the stall the photograph is the slip mask, and the plant UVs are
+  // per-vertex wind phase and travel. Neither applies to generic props.
+  if(label==='orpheus painter:hydria'&&source.map&&has(mesh,'uv',2))return 'hydria';
+  if(label==='tripods:market-garden'&&has(mesh,'uv',2)&&has(mesh,'tissue',1)&&has(mesh,'blade',2))return 'garden';
+  if(label==='tripods:votive-cuttings'&&has(mesh,'uv',2))return 'cuttings';
   if(source.map)return 'mapped';
   if(name.includes('pallas')&&has(mesh,'finish',2))return 'ivory';
   if(/^poly:|egyptian_blue|cinnabar_red|ochre_gold/.test(name))return 'pigment';
@@ -68,11 +75,13 @@ export function classifyFinish(source,mesh={},context='') {
   if(/pentelic|parian|marble|hymettian|eleusinian|weathered|stone:interior/.test(name) &&
       !/timber|flagstone|canvas/.test(name))return 'marble';
   if(/timber|barrel|wicker/.test(name))return 'wood';
+  if(name==='themistoclean-gate-ashlar-pbr'||name==='themistoclean-wall-socle-pbr')return 'wallStone';
   if(/pottery|terracottafloor/.test(name)||label==='tripods:painted-offerings')return 'pottery';
   if(/terracotta/.test(name))return 'roof';
   if(/fresco|plaster|mudbrick|limewash/.test(name))return 'plaster';
   if(/fieldstone|wall-socle|mossy|ashlarwall/.test(name))return 'rubble';
   if(/flagstone|paving|kerb|mosaic/.test(name))return 'paving';
+  if(name==='athens-road-packed-earth')return 'street';
   if(/earth|loam|riverbank|meadow/.test(name))return 'earth';
   if(name.startsWith('athens-road-'))return 'road';
   if(/linen|canopy|textile|canvas|awning|woven|banner|burlap/.test(name))return 'cloth';
@@ -91,6 +100,8 @@ export function classifyFinish(source,mesh={},context='') {
 }
 
 function baseHex(name,kind,fallback) {
+  if(name==='themistoclean-gate-ashlar-pbr')return 0xc3b294;
+  if(name==='themistoclean-wall-mudbrick-pbr')return 0xb89f7d;
   if(name.startsWith('stone:'))return stoneColors[name.slice(6)]??fallback;
   if(/^(raw-mudbrick|beaten-earth|sooty-limewash):[a-f0-9]{1,6}$/.test(name))
     return parseInt(name.split(':')[1],16);
@@ -122,6 +133,8 @@ function nodeTexture(root,name) {
 }
 
 function feature(source,mesh,kind) {
+  if(has(mesh,'wallProfile',4)&&(kind==='wallStone'||kind==='plaster'))return 'fort';
+  if(kind==='street'&&has(mesh,'cartOffset',1))return has(mesh,'bedrock',2)?'bedrock':'track';
   if(kind==='ivory')return 'finish';
   if(source.name==='Acropolis • worn court paving')return 'court';
   if(source.name==='Chambers · rubbed stone'&&has(mesh,'aux',4))return 'chamber';
@@ -129,7 +142,11 @@ function feature(source,mesh,kind) {
     /^Parthenon:(columns|porchColumns)$/.test(mesh.name))return 'shaft';
   if(kind==='leaf'&&source.userData?.groundFlora)return 'groundFlora';
   if(kind==='leaf'&&has(mesh,'aCanopy',3))return 'aCanopy';
-  if((kind==='plain'||kind==='mapped')&&has(mesh,'transfer',4))return 'transfer';
+  if(has(mesh,'transfer',4)){
+    if(kind==='garden'&&has(mesh,'dawnShade',4)&&has(mesh,'duskShade',4))
+      return has(mesh,'reverseTransfer',4)?'gardenBoth':'gardenSun';
+    if(kind==='plain'||kind==='mapped'||kind==='hydria'||kind==='garden')return 'transfer';
+  }
   if(!profiles[kind])return '';
   if(kind==='pottery'&&has(mesh,'earth',3)&&has(mesh,'slip',3))return 'slip';
   if(source.name==='monumental-coursed-ashlar-pbr')return has(mesh,'archCoord',4)?'ashlar':'course';

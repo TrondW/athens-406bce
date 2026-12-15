@@ -149,6 +149,9 @@ export const MONUMENTS_406BCE = {
     district: 'South Slope',
     completed: '420/419 BCE',
     enu: [-31.46, 71.28],
+    // The surveyed point is the sanctuary, not the centre of the west hall.
+    // The porch position, spacing and elevation are interpretive.
+    westPorch: { enu: [-47, 75], terrace: 109.42, columns: 10, colH: 4.05 },
     bearingDeg: 182.0,
     W: 26.0,
     D: 8.0,

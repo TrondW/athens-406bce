@@ -1,0 +1,29 @@
+{
+  "location": "bakery-of-kriton",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "inside",
+        "subject": "Date of the grain mill",
+        "status": "interpretation",
+        "evidence": "The Olynthus hopper mill appears in the late fifth century BCE. Surviving upper stones differ in hopper shape, grinding surface and lever attachment.",
+        "model": "This would be an early example in 406 BCE. The basalt, wooden table and pivoted lever represent one reconstruction. Kriton, his shop and its precise location are fictional.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/25622693.pdf#page=18",
+          "https://www.journals.uchicago.edu/doi/10.3764/aja.107.1.1"
+        ]
+      },
+      {
+        "view": "inside",
+        "subject": "Grain feed in the upper stone",
+        "status": "corrected",
+        "evidence": "A hopper mill feeds grain through the upper stone to the grinding surfaces as the lever moves.",
+        "model": "The upper stone now has a V-shaped recess and an open feed slit in place of the solid floor. A partial load leaves one end visible. The 27.8 cm length and 1.8 cm width of the slit are reconstruction choices.",
+        "sources": [
+          "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/57694B500CF6CAD3D0D752EBCEFBC88F/S0748081423000322a.pdf/div-class-title-wives-work-gender-and-status-in-a-list-from-the-mishnah-div.pdf#page=11"
+        ]
+      }
+    ]
+  }
+}

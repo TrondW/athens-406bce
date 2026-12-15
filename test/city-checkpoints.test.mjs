@@ -23,3 +23,22 @@ test('only complete visible captures resume and real hitches remain recorded',()
     {failedResources:[[404]]},{frames:[]},{frames:[{...pose}]}])assert.equal(canReuse(changes),false);
   assert.equal(report.frames[0].worst,174);
 });
+
+import {reviewRoute,locations} from '../tools/city-scenes.mjs';
+test('a city survey covers all 35 places with people off, even if resuming at the copyist',()=>{
+  for(const first of ['parthenon','copyist']){
+    const {route,people}=reviewRoute(new URLSearchParams('scene='+first+'&through=roads'));
+    assert.equal(people,false);
+    assert.deepEqual(route.map(s=>s.id),locations.slice(first==='parthenon'?0:2).map(s=>s.id));
+    const street=route.find(s=>s.id==='copyist');
+    assert.ok(street.views.every(v=>v.subject));
+    const r={scene:'copyist',people,visible:true,width:1440,height:810,round:'lane',backend:'WebGL 2',
+      errors:[],failedResources:[],frames:street.views.map(v=>({id:v.id,data:'data:image/jpeg;base64,test'}))};
+    assert.equal(reusable(r,street,'lane',false,r.backend),false);
+    assert.equal(reusable({...r,architectureOnly:true},street,'lane',false,r.backend),true);
+    assert.equal(reusable({...r,architectureOnly:true},street,'lane',true,r.backend),false);
+  }
+  assert.equal(reviewRoute(new URLSearchParams('scene=copyist&people=0')).people,false);
+  assert.equal(reviewRoute(new URLSearchParams('scene=copyist')).people,true);
+  assert.ok(!locations[2].views[0].subject);
+});

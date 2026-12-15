@@ -38,7 +38,7 @@ export const locations = [
   room('pottery-of-euphronios','Red-figure workshop'),
   room('tripods-kapeleion','Wine tavern'),
   room('bakery-of-kriton','Bakery and stone mill'),
-  room('olive-press-house','Oil and perfume press'),
+  room('olive-press-house','Olive press and storage jars'),
   room('sculptors-atelier','Sculptor’s courtyard'),
   place('garlands','Thaleia’s garland stall',[27,28,29,30],['flowers','trader','thaleia','bazaar']),
   place('theatre','Theatre and sanctuary of Dionysus',[4,5,97],['theatre','auditorium','sanctuary']),
@@ -90,5 +90,31 @@ export function itinerary(first,last=first,also=[]) {
 export function roomCamera(entry,view){
   const {x,z,rotY,landingDepth,depth}=entry;
   const offset=view==='threshold' ? depth/2+landingDepth*.67 : 2.2;
-  return [x+Math.sin(rotY)*offset,z+Math.cos(rotY)*offset,rotY,-.11];
+  const angles=view==='inside'&&({
+    'pottery-of-euphronios':[.38,-.31],
+    'olive-press-house':[0,-.21],
+    'sculptors-atelier':[0,-.20],
+  })[entry.id];
+  const [yaw,pitch]=angles||[0,-.11];
+  return [x+Math.sin(rotY)*offset,z+Math.cos(rotY)*offset,rotY+yaw,pitch];
+}
+
+// Keep the same archive slots for the two visits. A street visit never
+// interacts with the residents or supplies evidence for a dialogue review.
+export function reviewRoute(params){
+  const first=params.get('scene')||'parthenon';
+  const route=itinerary(first,params.get('through')||first,params.getAll('also'));
+  const people=params.has('people')?params.get('people')==='1':route.length===1&&first==='copyist';
+  if(!people){
+    const index=route.findIndex(s=>s.id==='copyist');
+    if(index>=0){
+      const stop=route[index];
+      const subjects=['Southern approach','Painted wares','Shade and street','Road to the dedication','Tribute and cart','Street frontage'];
+      const angles=[walks.conversation,[220.45,61.94,-.782,-.36],[220.07,62.21,-.29,-.12],
+        [220.38,56.92,-.56,-.12],[217.25,60.20,-.745,-.048]];
+      route[index]={...stop,title:'The cart and the dedication',views:stop.views.map((v,i)=>
+        ({...v,subject:subjects[i],...(angles[i]?{walk:angles[i]}:{})}))};
+    }
+  }
+  return {first,route,people};
 }

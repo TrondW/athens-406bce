@@ -1,7 +1,7 @@
 // Metres in the street. Leave the inside corner of the table visible
 // between the copyist and the awning pole on the approach from the south.
 export const copyistStand=Object.freeze({x:221.15,z:61.41,yaw:-1.34});
-export const jarVisit=Object.freeze([221.28,60.18,-1.316,-.65]);
+export const jarVisit=Object.freeze([221.20,60.26,-1.243,-.557]);
 
 // Shared capture bounds for the vendor, shade poles and boards.
 export const atStand=(x,z)=>x>=220 && x<=225 && z>=56 && z<=62;

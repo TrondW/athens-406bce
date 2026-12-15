@@ -1,3 +1,4 @@
+import {mountHermHeads} from '../streaming/doorway-herm.js';
 import { fantasy } from '../data/period.js';
 import {acropolisDecree} from './acropolis-decree.js';
 import {filterStaticInstances} from './tree-batches.js';
@@ -258,8 +259,9 @@ export function registerCaryatidMesh(mesh) {
   _caryatidMeshes.push(mesh);
 }
 
+let hermHeads;
 export function waitForMuseumScans() {
-  return Promise.all([..._scanGeoCache.values()]);
+  return Promise.all([..._scanGeoCache.values(),hermHeads]);
 }
 
 function loadMuseumScanGeometry(url) {
@@ -2079,15 +2081,12 @@ function buildAgoraApolloLykeiosMonument() {
   return g;
 }
 
-/** 8. Sculpted Classical Athenian Marble Herms topped with SMK Bearded Hermes Head (KAS2373) lining Agora, Acropolis & Kerameikos (V2/V4/V9). */
 function buildClassicalAthenianHerms() {
   const g = new THREE.Group();
   g.name = 'classical-athenian-herms';
 
-  // Harmonized warm Pentelic marble matching the SMK Bearded Hermes Head scan!
   const hermMarble = marbleMaterial({ variant: 'pentelic', tint: 0xd8c9ae });
   const bronze = makeMuseumBronzeMaterial('herm-arm-bosses-bronze', { patina: 0.26 });
-  const smkHermMarble = makeMuseumMarbleMaterial('smk-hermes-head-marble', 0xdacbb2);
   const garlandMat = marbleMaterial({ variant: 'parian', tint: 0xe0d3bc });
   const hermInscMat = makeGreekInscriptionPlaqueMaterial('ΕΡΜΗΣ');
 
@@ -2099,7 +2098,6 @@ function buildClassicalAthenianHerms() {
   baseGeo.translate(0, -0.28, 0);
   const collarGeo = mergeSimpleGeos([
     new THREE.BoxGeometry(0.42, 0.11, 0.42).translate(0, 1.77, 0),
-    new THREE.CylinderGeometry(0.145, 0.175, 0.14, 14).translate(0, 1.86, 0),
   ]);
   const plinthMouldGeo = new THREE.BoxGeometry(0.52, 0.10, 0.52);
   plinthMouldGeo.translate(0, 0.28, 0);
@@ -2110,10 +2108,6 @@ function buildClassicalAthenianHerms() {
   const garlandGeo = new THREE.TorusGeometry(0.18, 0.036, 7, 14, Math.PI);
   garlandGeo.rotateZ(Math.PI);
   garlandGeo.translate(0, 1.38, 0.18);
-  const fallbackHeadGeo = new THREE.SphereGeometry(0.17, 12, 10);
-  fallbackHeadGeo.scale(0.88, 1.25, 0.96);
-  fallbackHeadGeo.translate(0, 0.22, 0);
-
   const hermSpecs = [
     // Stoa of the Herms / Royal Stoa / Stoa of Zeus forecourt (View 4!)
     { pos: [-365.0, -488.0], rot: 1.55 },
@@ -2141,8 +2135,7 @@ function buildClassicalAthenianHerms() {
   const imInsc = new THREE.InstancedMesh(inscPlaneGeo, hermInscMat, n);
   const imArms = new THREE.InstancedMesh(armBossGeo, bronze, n);
   const imGarland = new THREE.InstancedMesh(garlandGeo, garlandMat, n);
-  const imHeads = new THREE.InstancedMesh(fallbackHeadGeo, smkHermMarble, n);
-  for (const im of [imBase, imPlinth, imShaft, imCollar, imInsc, imArms, imGarland, imHeads]) {
+  for (const im of [imBase, imPlinth, imShaft, imCollar, imInsc, imArms, imGarland]) {
     im.castShadow = true;
     im.receiveShadow = true;
   }
@@ -2170,24 +2163,14 @@ function buildClassicalAthenianHerms() {
     imInsc.setMatrixAt(i, M);
     imArms.setMatrixAt(i, M);
     imGarland.setMatrixAt(i, M);
-
-    // Mount Hermes head cleanly seated into the shoulder collar (ZERO segmented pale neck gap in G12!)
-    P.set(hx, hy + 1.75, hz);
-    S.set(0.28, 0.28, 0.28);
-    M.compose(P, Q, S);
-    imHeads.setMatrixAt(i, M);
   }
-  for (const im of [imBase, imPlinth, imShaft, imCollar, imInsc, imArms, imGarland, imHeads]) {
+  for (const im of [imBase, imPlinth, imShaft, imCollar, imInsc, imArms, imGarland]) {
     im.instanceMatrix.needsUpdate = true;
     im.computeBoundingSphere();
     g.add(im);
   }
 
-  loadMuseumScanGeometry('/external_assets/scans/hermes_head.glb').then((scanGeo) => {
-    if (!scanGeo) return;
-    imHeads.geometry = scanGeo;
-  });
-
+  hermHeads=mountHermHeads(g,imShaft,1.825,1.17);
   return g;
 }
 

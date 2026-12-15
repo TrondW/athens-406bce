@@ -1,3 +1,6 @@
+import {mountHermHeads} from '../streaming/doorway-herm.js';
+import {storageJars} from './storage-jars.js';
+import {barrowPose,barrowCargo} from './barrow.js';
 // Living City Infrastructure & Street Furniture for Summer 406 BCE Athens:
 //   - Plethousa Agora ("Full Market"): 72 Classical wicker & dyed-linen market stalls (skenai)
 //     with catenary-sagging draped woven canopies, produce crates, woven baskets, hanging textiles,
@@ -27,9 +30,10 @@ import { marbleMaterial } from '../materials/marble.js';
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { getPbrSet } from '../materials/pbr_textures.js';
 import { heightAt, normalAt } from '../world/athens_heightfield.js';
+import { buildVineyard } from './vineyard.js';
 import { tripodsGround } from './athens_roads.js';
 import { waitForFloraModels } from '../world/athens_flora.js';
-import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, distToPolylineWithTangent, ANCIENT_ROADS, ANCIENT_STREAMS } from './athens_master_plan.js';
+import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, roadWidthAt, distToPolylineWithTangent, ANCIENT_ROADS, ANCIENT_STREAMS } from './athens_master_plan.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 import { bearingToRotY } from '../geo/enu.js';
 import { mulberry32 } from '../core/rng.js';
@@ -78,7 +82,7 @@ function propSurfaceY(x, z, extraOffset = 0) {
   for (let i = 0; i < ANCIENT_ROADS.length; i++) {
     const rd = ANCIENT_ROADS[i];
     const pts = rd.id === 'street_of_tripods' ? [[218, 62], ...rd.pts.slice(1)] : rd.pts;
-    const hw = rd.width * 0.5 + 0.25;
+    const hw = roadWidthAt(rd,x,z) * 0.5 + 0.25;
     if (distToPolylineWithTangent(x, z, pts).dist < hw) {
       lift = Math.max(lift, 0.16);
       break;
@@ -272,7 +276,8 @@ function spawnPolyHavenProp(parent, url, name, instances, { castShadow = false, 
         for (let i = 0; i < instances.length; i++) {
           const it = instances[i];
           d.position.set(it.x, it.y, it.z);
-          d.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0);
+          if(it.quaternion)d.quaternion.copy(it.quaternion);
+          else d.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0);
           const sx = it.sx ?? it.sc ?? 1;
           const sy = it.sy ?? it.sc ?? 1;
           const sz = it.sz ?? it.sc ?? 1;
@@ -1412,7 +1417,7 @@ function buildAgoraMarketStalls(propPools) {
 }
 
 /** Build Stables, Water Troughs & Spoked Two-Wheeled Attic Carts loaded with real Poly Haven barrels & amphorae! */
-function buildGateStablesAndCarts(propPools) {
+function buildGateStablesAndCarts(propPools, ground) {
   const g = new THREE.Group();
   g.name = 'athens-gate-stables-and-carts';
   const timber = marbleMaterial({ variant: 'timber' });
@@ -1724,34 +1729,20 @@ function buildGateStablesAndCarts(propPools) {
   barrowIronIM.castShadow = false; barrowIronIM.userData.castShadow = false; barrowIronIM.receiveShadow = true;
 
   handbarrowSpots.forEach((b, i) => {
-    const by = propSurfaceY(b.x, b.z);
-    dummy.position.set(b.x, by, b.z);
-    dummy.rotation.set(0, b.ry, 0);
-    dummy.scale.set(1, 1, 1);
-    dummy.updateMatrix();
-    barrowIM.setMatrixAt(i, dummy.matrix);
-    barrowIronIM.setMatrixAt(i, dummy.matrix);
-    if (propPools) {
-      // Transform cargo cleanly in cart-local space so real Poly Haven amphorae, baskets, jugs & barrels sit INSIDE the plank bed!
-      const c = Math.cos(b.ry), s = Math.sin(b.ry);
-      const toW = (lx, lz) => [b.x + lx * c + lz * s, b.z - lx * s + lz * c];
-      const [ax, az] = toW(-0.20, -0.34);
-      const [bx, bz] = toW( 0.21, -0.26);
-      const [cx, cz] = toW(-0.18,  0.24);
-      const [dx, dz] = toW( 0.20,  0.30);
-      // Real Poly Haven Attic amphora + woven wicker harvest basket + matte terracotta pot on 01 hero cart (kills green-yellow brass bloom!) + hooped wine barrel!
-      propPools.antiqueVases.push({ x: ax, y: by + 0.53, z: az, ry: b.ry + 0.4, sc: 0.86 });
-      propPools.wickerBasket1.push({ x: bx, y: by + 0.53, z: bz, ry: b.ry - 0.5, sc: 0.94 });
-      if (b.x === 222 && b.z === 58) {
-        propPools.ceramicPot.push({ x: cx, y: by + 0.53, z: cz, ry: b.ry + 1.1, sc: 0.82 });
-      } else {
-        propPools.jugs.push({ x: cx, y: by + 0.53, z: cz, ry: b.ry + 1.1, sc: 0.96 });
-      }
-      if (i % 2 === 0) {
-        propPools.barrels2.push({ x: dx, y: by + 0.53, z: dz, ry: b.ry + 0.2, sc: 0.52 });
-      } else {
-        propPools.wickerBasket2.push({ x: dx, y: by + 0.53, z: dz, ry: b.ry + 0.7, sc: 0.92 });
-      }
+    const tripods=b.x===222&&b.z===58;
+    // The street sampler covers Tripods only. The remaining barrows use
+    // their existing paved apron levels until those roads are sampled.
+    const pose=tripods?barrowPose(b,ground):new THREE.Matrix4().makeRotationY(b.ry)
+      .setPosition(b.x,propSurfaceY(b.x,b.z),b.z);
+    barrowIM.setMatrixAt(i,pose);
+    barrowIronIM.setMatrixAt(i,pose);
+    if(propPools){
+      propPools.antiqueVases.push(barrowCargo(pose,-.20,-.34,.4,.86));
+      propPools.wickerBasket1.push(barrowCargo(pose,.21,-.26,-.5,.94));
+      if(tripods)propPools.ceramicPot.push(barrowCargo(pose,-.18,.24,1.1,.82));
+      else propPools.jugs.push(barrowCargo(pose,-.18,.24,1.1,.96));
+      if(i%2===0)propPools.barrels2.push(barrowCargo(pose,.20,.30,.2,.52));
+      else propPools.wickerBasket2.push(barrowCargo(pose,.20,.30,.7,.92));
     }
   });
   barrowIM.instanceMatrix.needsUpdate = true;
@@ -1817,7 +1808,7 @@ function buildVotivesHermsAndAltars() {
   });
   g.add(baseIM, figIM);
 
-  // 2. Street-corner Herms & Agora Horoi (carved Pentelic shafts topped by REAL CC0 `marble_bust_01.glb` busts, strictly on curbs!)
+  // Street-corner herms. The bearded heads share the residential carving.
   const hermSpots = [
     [-388, -495], [-380, -492], [-372, -498], [-392, -488], // Famous Stoa of the Herms cluster NW Agora!
     [-424, -342], [-270, -295], [-348, -455], [-235, -310], // Agora boundary horoi
@@ -1835,7 +1826,6 @@ function buildVotivesHermsAndAltars() {
   hermIM.castShadow = false;
   hermIM.userData.castShadow = false;
   hermIM.receiveShadow = true;
-  const hermBusts = [];
   hermSpots.forEach(([x, z], i) => {
     const ry = i * 0.9;
     const hy = propSurfaceY(x, z);
@@ -1844,16 +1834,12 @@ function buildVotivesHermsAndAltars() {
     dummy.scale.set(1, 1, 1);
     dummy.updateMatrix();
     hermIM.setMatrixAt(i, dummy.matrix);
-    hermBusts.push({ x, y: hy + 1.59, z, ry, sc: 0.72 });
   });
   hermIM.instanceMatrix.needsUpdate = true;
   hermIM.computeBoundingSphere();
   hermIM.frustumCulled = true;
   g.add(hermIM);
-  spawnPolyHavenProp(g, '/external_assets/pbr/models/props/marble_bust_01.glb', 'athens-herm-carved-busts', hermBusts, {
-    castShadow: false,
-    overrideMaterial: marble,
-  });
+  _propModelPromises.push(mountHermHeads(g,hermIM,1.62,1.13));
 
   // 3. Grounded bronze tripod sacrificial braziers at major sanctuaries (ZERO floating cauldrons or opaque traffic cones!)
   const emberMat = createForgeEmberMaterial();
@@ -1992,7 +1978,7 @@ function buildWeatheredPavingAndPebbles() {
   const pushPebble = (x, z, sc) => {
     // Cull pebbles on paved roads or inside monument/stoa footprints (kills floating boulder at (-305, -295) beside South Stoa I!)
     for (let i = 0; i < ANCIENT_ROADS.length; i++) {
-      if (distToPolylineWithTangent(x, z, ANCIENT_ROADS[i].pts).dist < ANCIENT_ROADS[i].width * 0.5 + 1.2) return;
+      if (distToPolylineWithTangent(x, z, ANCIENT_ROADS[i].pts).dist < roadWidthAt(ANCIENT_ROADS[i],x,z) * 0.5 + 1.2) return;
     }
     if (x > -342 && x < -252 && z > -304 && z < -274) return; // South Stoa I & steps
     if (x > -425 && x < -372 && z > -525 && z < -456) return; // Stoa of Zeus & Royal Stoa paving
@@ -2187,7 +2173,7 @@ function buildUrbanCivicProps() {
       for (let k = 0; k < nStops; k++) {
         const t = (k + 0.3 + rnd() * 0.4) / nStops;
         const side = k % 2 === 0 ? 1 : -1;
-        const d = rd.width * 0.5 + 1.6;
+        const d = roadWidthAt(rd,x0+(x1-x0)*t,z0+(z1-z0)*t) * 0.5 + 1.6;
         addJarCluster(x0 + (x1 - x0) * t + nx * side * d, z0 + (z1 - z0) * t + nz * side * d, 1, 3);
       }
     }
@@ -2470,8 +2456,9 @@ function buildUrbanCivicProps() {
       for (let k = 0; k < nAwn; k++) {
         const t = (k + 0.25 + rnd() * 0.5) / nAwn;
         const side = (s + k) % 2 === 0 ? 1 : -1;
-        const wx = x0 + dx * t + nx * side * (rd.width * 0.5 + 2.6);
-        const wz = z0 + dz * t + nz * side * (rd.width * 0.5 + 2.6);
+        const setback = roadWidthAt(rd,x0+dx*t,z0+dz*t) * 0.5 + 2.6;
+        const wx = x0 + dx * t + nx * side * setback;
+        const wz = z0 + dz * t + nz * side * setback;
         // Keep Acropolis summit, Peripatos/Tripods hero doorways & stairs, Melite G03 lane, Eridanos/Ilissos streams, Shot 05/06/07 sightlines & monuments clear!
         if (Math.hypot(wx + 26, wz + 18) < 150) continue;
         if (wx > 160 && wx < 248 && wz > -36 && wz < 98) continue; // Keep all 8 Tripods hero doorways & stairs 100% clear!
@@ -3944,14 +3931,14 @@ function buildDionysianSanctuaryOverhaul(propPools) {
 /**
  * V4 OVERHAUL 2 — LUSH KERAMEIKOS ATTIC VINEYARDS, ORCHARD TERRACE WALLS, POTTERY KILN COMPOUND
  * & CEMETERY GARDENS (View 9):
- *   - 10 terraced Classical Attic vineyard trellis rows with lush green grapevines & purple grapes
+ *   - Two plots of hand-trained vines, with gaps through the rows
  *     transforming the empty left expanse outside the NW Themistoclean Wall
  *   - Low dry-stone orchard & garden terrace walls bordering Demosion Sema & Kerameikos tombs
  *   - Suburban Kerameikos Pottery Kiln Compound (3 domed brick kilns, glowing fireboxes, oak
  *     woodpiles & rows of drying terracotta amphorae)
  *   - Carved marble cemetery benches, ritual louteria water basins & flowering planter urns
  */
-function buildKerameikosGardensVineyardsAndKilns(propPools) {
+function buildKerameikosGardensVineyardsAndKilns(propPools, roads) {
   const g = new THREE.Group();
   g.name = 'v4-kerameikos-gardens-vineyards-kilns';
 
@@ -3963,13 +3950,10 @@ function buildKerameikosGardensVineyardsAndKilns(propPools) {
   const waterMat = createCalmWaterMaterial(0x283e42, 0x16262a, 0.22);
   const clayWaterMat = createCalmWaterMaterial(0x78634a, 0x564533, 0.36);
 
-  // Botanical alpha-cutout multi-lobed grapevine foliage material (ZERO flat N64 origami triangles!)
-  const vineMat = createGrapeVineLeafMaterial();
   const bushMat = new THREE.MeshStandardNodeMaterial({ color: 0x3b5326, roughness: 0.86, metalness: 0.0 });
   const bn = mx_noise_float(positionWorld.mul(2.8)).mul(0.5).add(0.5);
   bushMat.colorNode = mix(color(0x2b421c), color(0x526b35), bn);
 
-  const grapeMat = new THREE.MeshStandardNodeMaterial({ color: 0x3b1846, roughness: 0.44, metalness: 0.04 });
   const flowerMat = new THREE.MeshStandardNodeMaterial({ color: 0xb8485c, roughness: 0.74, metalness: 0.0 });
   const fn = mx_noise_float(positionWorld.mul(4.5)).mul(0.5).add(0.5);
   flowerMat.colorNode = mix(color(0x9e3448), color(0xd88e9c), fn);
@@ -3977,99 +3961,7 @@ function buildKerameikosGardensVineyardsAndKilns(propPools) {
   const dummy = new THREE.Object3D();
   const rnd = mulberry32(406901);
 
-  // ---- 1. CLASSICAL ATTIC VINEYARD TRELLIS ROWS (Alpha-cutout grape-leaf frond clusters + berry bunches!) ----
-  const bayLen = 5.5;
-  const trellisWoodGeo = mergeGeometries([
-    boxG(0.10, 2.00, 0.10, -bayLen * 0.5, 0.68, 0),
-    boxG(0.10, 2.00, 0.10,  0,            0.68, 0),
-    boxG(0.10, 2.00, 0.10,  bayLen * 0.5, 0.68, 0),
-    boxG(bayLen + 0.1, 0.07, 0.07, 0, 1.48, 0),
-    boxG(bayLen + 0.1, 0.06, 0.06, 0, 0.92, 0),
-  ], false);
-
-  const trellisVineParts = [];
-  const tvRnd = mulberry32(406915);
-  for (let vx = -bayLen * 0.46; vx <= bayLen * 0.46; vx += 0.48) {
-    for (let vy = 0.76; vy <= 1.60; vy += 0.34) {
-      if (tvRnd() < 0.18) continue; // airy organic gaps showing timber stakes & rails
-      const w = 0.54 + tvRnd() * 0.24;
-      const h = 0.44 + tvRnd() * 0.20;
-      const cx = vx + (tvRnd() - 0.5) * 0.22;
-      const cy = vy + (tvRnd() - 0.5) * 0.14;
-      const cz = (tvRnd() - 0.5) * 0.26;
-      // Crossed botanical alpha-cutout leaf cards (reads naturally from EVERY eye-level angle!)
-      const c1 = new THREE.PlaneGeometry(w, h);
-      c1.rotateX((tvRnd() - 0.5) * 0.70);
-      c1.rotateY((tvRnd() - 0.5) * 0.85);
-      c1.rotateZ((tvRnd() - 0.5) * 0.45);
-      c1.translate(cx, cy, cz);
-      trellisVineParts.push(nonIdx(c1));
-      const c2 = new THREE.PlaneGeometry(w * 0.88, h * 0.88);
-      c2.rotateY(Math.PI * 0.5 + (tvRnd() - 0.5) * 0.65);
-      c2.rotateX((tvRnd() - 0.5) * 0.65);
-      c2.translate(cx, cy, cz);
-      trellisVineParts.push(nonIdx(c2));
-    }
-  }
-  const trellisVineGeo = mergeGeometries(trellisVineParts, false);
-
-  // Clustered round wine-grape berry bunches (replaces geometric purple cones!)
-  const trellisGrapeParts = [];
-  for (let gx = -2.0; gx <= 2.01; gx += 1.0) {
-    trellisGrapeParts.push(
-      nonIdx(new THREE.DodecahedronGeometry(0.085, 0).translate(gx - 0.04, 1.24, 0.22)),
-      nonIdx(new THREE.DodecahedronGeometry(0.080, 0).translate(gx + 0.05, 1.20, 0.24)),
-      nonIdx(new THREE.DodecahedronGeometry(0.070, 0).translate(gx, 1.12, 0.23)),
-    );
-  }
-  const trellisGrapeGeo = mergeGeometries(trellisGrapeParts, false);
-
-  const trellisSpots = [];
-  // Main terraced vineyard block outside NW Themistoclean Wall (Dipylon -> Eriai, V9 left!)
-  const vineYaw = 0.36; // Parallel to NW Themistoclean Wall slope
-  const vc = Math.cos(vineYaw), vs = Math.sin(vineYaw);
-  for (let row = 0; row < 12; row++) {
-    const rowOffZ = row * 4.8;
-    const nBays = row < 8 ? 13 : 10;
-    for (let b = 0; b < nBays; b++) {
-      const lx = (b - 2) * bayLen;
-      const wx = -670 + lx * vc + rowOffZ * vs;
-      const wz = -840 - lx * vs + rowOffZ * -vc;
-      // Keep cleanly outside the NW wall line & east of Demosion Sema road
-      const wallZ = -781 + (-845 - -781) * ((wx - -678) / (-510 - -678));
-      if (wz > wallZ - 24) continue;
-      if (wx < -712 + (wz + 820) * 0.95) continue; // clear Demosion Sema
-      trellisSpots.push({ x: wx, z: wz, ry: vineYaw });
-    }
-  }
-  // Second smaller vineyard garden plot on far right outer Kerameikos (beyond tombs)
-  for (let row = 0; row < 4; row++) {
-    for (let b = 0; b < 5; b++) {
-      const wx = -806 + b * 5.4;
-      const wz = -828 - row * 5.2;
-      trellisSpots.push({ x: wx, z: wz, ry: 0.14 });
-    }
-  }
-
-  const trWoodIM = new THREE.InstancedMesh(trellisWoodGeo, stakeTimber, trellisSpots.length);
-  const trVineIM = new THREE.InstancedMesh(trellisVineGeo, vineMat, trellisSpots.length);
-  const trGrapeIM = new THREE.InstancedMesh(trellisGrapeGeo, grapeMat, trellisSpots.length);
-  for (const im of [trWoodIM, trVineIM, trGrapeIM]) {
-    im.castShadow = false; im.userData.castShadow = false; im.receiveShadow = true;
-  }
-  trellisSpots.forEach((p, i) => {
-    dummy.position.set(p.x, heightAt(p.x, p.z), p.z);
-    dummy.rotation.set(0, p.ry, 0);
-    dummy.scale.set(1, 0.92 + (i % 5) * 0.05, 1);
-    dummy.updateMatrix();
-    trWoodIM.setMatrixAt(i, dummy.matrix);
-    trVineIM.setMatrixAt(i, dummy.matrix);
-    trGrapeIM.setMatrixAt(i, dummy.matrix);
-  });
-  trWoodIM.instanceMatrix.needsUpdate = true;
-  trVineIM.instanceMatrix.needsUpdate = true;
-  trGrapeIM.instanceMatrix.needsUpdate = true;
-  g.add(trWoodIM, trVineIM, trGrapeIM);
+  g.add(buildVineyard(roads));
 
   // ---- 2. LOW DRY-STONE ORCHARD & GARDEN TERRACE WALLS ----
   const wallSegGeo = mergeGeometries([
@@ -5237,7 +5129,7 @@ function buildStreetLifeOvensTroughsAndWares(propPools) {
   const isClearOfAllRoads = (x, z, pad = 2.0) => {
     for (let i = 0; i < ANCIENT_ROADS.length; i++) {
       const rd = ANCIENT_ROADS[i];
-      if (distToPolylineWithTangent(x, z, rd.pts).dist < rd.width * 0.5 + pad) return false;
+      if (distToPolylineWithTangent(x, z, rd.pts).dist < roadWidthAt(rd,x,z) * 0.5 + pad) return false;
     }
     return true;
   };
@@ -7756,7 +7648,7 @@ function buildCitywideDistrictStreetDressing(propPools) {
   makeIM('r46:district-stone-troughs', troughStoneGeo, limestoneMat, troughSpots);
   makeIM('r46:district-trough-water', troughWaterGeo, troughWaterMat, troughSpots);
 
-  // 3. Roadside Carved Pentelic Marble Herms (ZERO white egg-spheres! Topped by real CC0 `marble_bust_01.glb` busts on curbs!)
+  // Roadside herms carry smaller versions of the same carving.
   const hermGeo = mergeGeometries([
     boxG(0.56, 0.18, 0.56, 0, 0.09, 0),       // stepped plinth
     boxG(0.32, 1.34, 0.28, 0, 0.85, 0),       // tapered marble shaft
@@ -7774,19 +7666,9 @@ function buildCitywideDistrictStreetDressing(propPools) {
     { x:  146.5, z: -226.2, ry: -1.85, sc: 0.96 }, // 05 Kydathenaion sidewalk edge
     { x: -704.2, z: -790.5, ry:  0.82, sc: 0.98 }, // 09 Kerameikos roadside
   ];
-  makeIM('r46:district-roadside-herms', hermGeo, pentelicMat, hermSpots);
+  const pillars=makeIM('r46:district-roadside-herms', hermGeo, pentelicMat, hermSpots);
   makeIM('r46:district-herm-wreaths', wreathGeo, wreathMat, hermSpots);
-  const districtHermBusts = hermSpots.map((h) => ({
-    x: h.x,
-    y: propSurfaceY(h.x, h.z) + 1.54 * (h.sc || 1.0),
-    z: h.z,
-    ry: h.ry || 0,
-    sc: 0.68 * (h.sc || 1.0),
-  }));
-  spawnPolyHavenProp(g, '/external_assets/pbr/models/props/marble_bust_01.glb', 'r47:district-herm-carved-busts', districtHermBusts, {
-    castShadow: false,
-    overrideMaterial: pentelicMat,
-  });
+  _propModelPromises.push(mountHermHeads(g,pillars,1.555,1.06));
 
   // 4. Wooden Amphora Display Racks (3 cradled Attic terracotta amphorae in slatted timber stand!)
   const rackWoodGeo = mergeGeometries([
@@ -8180,7 +8062,8 @@ export function buildAthensLivingProps(roads) {
     woodenStool1: [],
   };
   root.add(buildAgoraMarketStalls(propPools));
-  root.add(buildGateStablesAndCarts(propPools));
+  const ground = roads ? tripodsGround(roads) : propSurfaceY;
+  root.add(buildGateStablesAndCarts(propPools, ground));
   root.add(buildVotivesHermsAndAltars());
   root.add(buildWeatheredPavingAndPebbles());
   root.add(buildUrbanCivicProps());
@@ -8189,10 +8072,9 @@ export function buildAthensLivingProps(roads) {
   root.add(buildDionysianSanctuaryOverhaul(propPools));
   root.add(buildPeripatosSouthSlopeShrinesAndPergolas(propPools));
   root.add(buildStreetLifeOvensTroughsAndWares(propPools));
-  const ground = roads ? tripodsGround(roads) : propSurfaceY;
   root.userData.tripodsGround = ground;
   root.add(buildStreetOfTheTripodsHeroDressing(propPools, ground));
-  root.add(buildKerameikosGardensVineyardsAndKilns(propPools));
+  root.add(buildKerameikosGardensVineyardsAndKilns(propPools, roads));
   root.add(buildAgoraLushFlowerStallAndPlanters(propPools));
   root.add(buildAgoraCraftSacksBasinsAndCurbs());
   const animalBatches = [];
@@ -8231,12 +8113,20 @@ export function buildAthensLivingProps(roads) {
   const atticClayMat = marbleMaterial({ variant: 'terracotta', tint: 0xc2774f });
   const brassVesselMat = bronzeMaterial();
 
-  // Authentic rustic timber tables, Greek X-frame folding stools (diphros), plain slatted crates, wicker baskets & real iron-hooped oak wine barrels!
+  // Timber tables, folding stools, crates, storage jars and wicker baskets.
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/WoodenTable_01.glb', 'polyhaven-wooden-tables', propPools.tables, { castShadow: false, roughness: 0.84 });
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wooden_table_02.glb', 'polyhaven-wooden-tables-02', propPools.tables2, { castShadow: false, roughness: 0.85 });
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/folding_wooden_stool.glb', 'polyhaven-diphros-stools', propPools.chairs, { castShadow: false, roughness: 0.85 });
   spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wooden_crate_01.glb', 'polyhaven-wooden-crates-all', [...propPools.cheeseBoxes, ...propPools.woodenCrate1, ...propPools.woodenCrate2], { castShadow: false, roughness: 0.86 });
-  spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wine_barrel_01.glb', 'polyhaven-oak-wine-barrels', [...propPools.barrels, ...propPools.barrels2], { castShadow: false, roughness: 0.84, overrideMaterial: createOakBarrelMaterial() });
+  // Preserve the seeded placement lists and batch boundaries. Only the
+  // optional fantasy set still loads the iron-hooped barrel scan.
+  if (fantasy) {
+    spawnPolyHavenProp(root, '/external_assets/pbr/models/props/wine_barrel_01.glb', 'polyhaven-oak-wine-barrels', [...propPools.barrels, ...propPools.barrels2], { castShadow: false, roughness: 0.84, overrideMaterial: createOakBarrelMaterial() });
+  } else {
+    for (const jars of storageJars(propPools.barrels, propPools.barrels2)) {
+      partitionPropInstancedMesh(root, jars, {gridN:3, minTotalTris:12000, streetDetailMaxDist:135});
+    }
+  }
   // Round 49: Solid watertight 16-seg Classical Greek woven wicker baskets (replaces openwork rib-cage GLB ghost baskets citywide!)
   const sharedWickerMat = createWickerMaterial();
   const spawnSolidBaskets = (name, instances, rScale, hScale) => {

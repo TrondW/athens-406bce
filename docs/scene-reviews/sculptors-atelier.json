@@ -1,0 +1,29 @@
+{
+  "location": "sculptors-atelier",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "inside",
+        "subject": "Marble roof ornament",
+        "status": "corrected",
+        "evidence": "The Acropolis Museum records Parthenon antefix Ακρ. 3392 as 49 cm high, 34 cm long and 24 cm wide. Thirteen palmette petals rise above two spirals.",
+        "model": "A bench of carved roof ornaments replaces the isolated portrait bust on a round display foot. The central stone follows the museum piece in scale and petal count. Its curves are reconstructed.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/parthenon-antefix"
+        ]
+      },
+      {
+        "view": "inside",
+        "subject": "Stages of stone carving",
+        "status": "interpretation",
+        "evidence": "The Met describes how sculptors worked out a stone figure or relief using pointed tools, hammers and chisels. The Acropolis Museum identifies the original ornament as a roof tile ending.",
+        "model": "The bench groups a marked blank, a partially cut stone and a finished example. The ochre lines, offcuts and placement are illustrative. There is no claim that this workshop supplied the Parthenon or that its original roof was still under construction in 406 BCE.",
+        "sources": [
+          "https://www.metmuseum.org/-/media/files/learn/for-educators/publications-for-educators/greek.pdf#page=61",
+          "https://www.theacropolismuseum.gr/en/parthenon-antefix"
+        ]
+      }
+    ]
+  }
+}

@@ -2,18 +2,13 @@ import {openCheckpoints,reusable} from './city-checkpoints.js';
 import { walkToMarket,walkToMyrto,ascendParthenon,visitEast } from './market-walk.js';
 import { profileFrame } from './city-profile.js';
 import { stillCamera } from './market-camera.js';
-import { itinerary,roomCamera } from './city-scenes.mjs';
+import { reviewRoute,roomCamera } from './city-scenes.mjs';
 
 const frame=document.querySelector('iframe'), label=document.querySelector('output');
 const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
 const download=document.querySelector('a'), nav=document.querySelector('nav');
 const params=new URLSearchParams(location.search);
-const first=params.get('scene')||'parthenon';
-// Keep ordinary surveys free of people. A dedicated dialogue pass or
-// explicit people=1 loads the full population, including workshop figures.
-const people=first==='copyist'||params.get('people')==='1';
-const route=itinerary(first,params.get('through')||first,params.getAll('also'))
-  .filter(s=>people||s.id!=='copyist');
+const {first,route,people}=reviewRoute(params);
 let scene=route[0];
 const round=params.get('round') || 'baseline';
 const hours=params.has('series')?params.get('series').split(',').map(Number):
@@ -25,7 +20,7 @@ const status=text=>label.textContent=(route.length>1?(route.indexOf(scene)+1)+' 
 function addStill(scene,photo){
   const button=document.createElement('button');
   button.textContent=(route.length>1?scene.title+' / ':'')+(hours.length>1?photo.hour+' / ':'')+
-    photo.id+' · '+(photo.fps?photo.fps.toFixed(1)+' fps':'reference');
+    (photo.subject||photo.id)+' · '+(photo.fps?photo.fps.toFixed(1)+' fps':'reference');
   button.onclick=()=>{const image=new Image();image.onload=()=>ctx.drawImage(image,0,0);image.src=photo.data;};
   nav.append(button);
 }
@@ -70,6 +65,7 @@ async function run(){
   engine.renderer.setPixelRatio(1);
   engine.renderer.setSize(canvas.width,canvas.height);
   const survey=route.length>1;
+  const bootErrors=errors.slice(),skipped=[];
   const filename=survey?'survey':scene.id;
   // Store completed locations as independent records. A failed or
   // interrupted camera never qualifies the remaining part of the route.
@@ -105,6 +101,7 @@ async function run(){
         }
       }
       const room=scene.views[0].room;
+      const firstError=errors.length;
       try{
         for(const [i,clock] of hours.entries()){
           const name=hours.length===1?round:round+'-'+(i+1);
@@ -123,7 +120,7 @@ async function run(){
             nav.append(note);
           }
           if(interrupted.length)report.interrupted=interrupted;
-          if(survey)report.errors=errors.slice();
+          if(survey)report.errors=bootErrors.concat(errors.slice(firstError));
           reports.push(report);
           if(checkpoints)await checkpoints.save(report).catch(unavailable);
           // Downloadable checkpoints let the earlier locations be inspected
@@ -137,12 +134,21 @@ async function run(){
             download.after(link);
           }
         }
+      }catch(error){
+        if(!survey)throw error;
+        skipped.push(scene.id);
+        const note=document.createElement('span');
+        note.textContent=scene.title+' · retry required · '+error.message;
+        nav.append(note);
+        console.error(scene.id,error);
+        game.__SONG?.close?.();
+        game.__setLoopPaused(false);
       }finally{
         if(room)game.__INTERIORS.setDoorOpen(room,false,true);
       }
     }
   }finally{checkpoints?.close();saveRecords()}
-  const walk=scene.id==='parthenon'?(params.get('film')==='east'?visitEast:ascendParthenon):scene.id==='copyist'?walkToMyrto:scene.id==='market'?walkToMarket:null;
+  const walk=scene.id==='parthenon'?(params.get('film')==='east'?visitEast:ascendParthenon):people&&scene.id==='copyist'?walkToMyrto:scene.id==='market'?walkToMarket:null;
   if(walk&&params.get('motion')==='1'){
     const {recordWalk}=await import('./city-motion.js');
     await recordWalk(source,walk,game,tick,status,scene.id+'-'+round,params.get('sound')==='1');
@@ -153,7 +159,7 @@ async function run(){
   frame.remove();
   canvas.style.display='block';
   if(nav.querySelector('button'))nav.querySelector('button').click();
-  status(engine.backendName+' · '+reports.reduce((n,r)=>n+r.frames.length,0)+' frames · '+errors.length+' captured errors');
+  status(engine.backendName+' · '+reports.reduce((n,r)=>n+r.frames.length,0)+' frames · '+errors.length+' captured errors'+(skipped.length?' · retry '+skipped.join(', '):''));
 }
 
 async function capture(game,engine,source,report,clock){
@@ -162,12 +168,21 @@ async function capture(game,engine,source,report,clock){
   report.width=source.width; report.height=source.height;
   report.date=new Date().toISOString();
   report.people=engine.cityStats.people;
+  if(!people&&scene.id==='copyist')report.architectureOnly=true;
   report.citizens=engine.cityStats.citizenCount;
   if(scene.id==='parthenon')report.film=params.get('film')==='east'?'east':'west';
   report.visible=document.visibilityState==='visible';
   if(report.width!==1440 || report.height!==810) throw Error('Unexpected render resolution');
   const hidden=()=>{if(document.hidden)report.visible=false};
   document.addEventListener('visibilitychange',hidden);
+  try{
+    await captureViews(game,engine,source,report,clock);
+  }finally{
+    document.removeEventListener('visibilitychange',hidden);
+  }
+}
+
+async function captureViews(game,engine,source,report,clock){
   const views=scene.views;
   for(const v of views){
     status('Framing '+v.id);
@@ -181,7 +196,7 @@ async function capture(game,engine,source,report,clock){
       game.__enterWalk(...roomCamera(entry,v.id));
     }else if(v.walk){
       game.__enterWalk(...v.walk);
-      if(v.id==='hydria'||v.id==='conversation'){
+      if(v.id==='hydria'||(people&&v.id==='conversation')){
         await tick();
         if(!game.__SONG.talk() || !(v.id==='hydria'?game.__SONG.inspecting:game.__SONG.actor?.id==='damon'))
           throw Error('Could not open '+v.id);
@@ -254,7 +269,7 @@ async function capture(game,engine,source,report,clock){
       photo.origin=game.__SONG.jar.position.toArray();
       photo.supports=game.__MARKET_LEVELS;
     }
-    if(scene.id==='copyist'&&['conversation','portrait','damon','myrto'].includes(v.id)){
+    if(people&&scene.id==='copyist'&&['conversation','portrait','damon','myrto'].includes(v.id)){
       const actor=game.__SONG.residents.get(v.id==='myrto'?'myrto':'damon');
       const {id,x,y,z,yaw,scale,lookYaw,lookPitch,phase}=actor;
       photo.actor={id,x,y,z,yaw,scale,lookYaw,lookPitch,phase};
@@ -270,12 +285,13 @@ async function capture(game,engine,source,report,clock){
         p95:cpu[Math.ceil(cpu.length*.95)-1],worst:cpu.at(-1)};
       if(stalls.length)photo.submission.stalls=stalls;
     }
+    if(v.subject)photo.subject=v.subject;
     report.frames.push(photo);
     if(v.id==='study') game.__setLoopPaused(false);
-    if(v.id==='hydria'||v.id==='conversation') game.__SONG.close();
+    if(v.id==='hydria'||(people&&v.id==='conversation')) game.__SONG.close();
     addStill(scene,photo);
   }
-  if (scene.id==='copyist') {
+  if (people&&scene.id==='copyist') {
     report.visit=await walkToMyrto(game,tick,status);
     const summary=document.createElement('span');
     const {damon,myrto,outbound,inbound,passed}=report.visit;
@@ -307,7 +323,6 @@ async function capture(game,engine,source,report,clock){
   for(const issue of game.__REVIEW_GPU_ERRORS||[]){
     if(!errors.includes(issue))errors.push(issue);
   }
-  document.removeEventListener('visibilitychange',hidden);
   report.visible=report.visible&&document.visibilityState==='visible';
   if(!report.people){
     const loads=game.performance.getEntriesByType('resource').filter(r=>r.name.includes('/scans/citizens/'));

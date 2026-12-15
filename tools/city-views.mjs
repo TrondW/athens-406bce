@@ -5,20 +5,20 @@ export const cameras = {
   hydria: jarVisit,
   conversation: marketArrival(),
   goat: [217.06,60.39,.161,-.607],
-  tree: [215.42,59.44,-1.03,-.648],
-  shade: [216.12,58.04,-2.54,-.56],
-  kids: [218.11,58.01,2.57,-.57],
+  tree: [214.25,59.18,-1.31,-.375],
+  shade: [215.39,57.24,-2.38,-.475],
+  kids: [219.16,57.66,2.08,-.398],
   porch: [-74.4,-34.9,-2.32,.32],
   bazaar: [-342,-456,.87,.04],
-  trader: [-353,-467,.67,.03],
+  trader: [-353.48,-466.93,.67,.03],
   lane: [217.9,63.84,-.365,.016],
   flowers: [-357.68,-471.07,.17,-.335],
-  fountain: [221.15,57.79,-.34,-.15],
+  fountain: [220.53,57.92,-.50,-.15],
   opening: marketArrival(),
   street: [218.5,62.5,-.48,.005],
   portrait: [copyistStand.x-.70,copyistStand.z+.53,-.926,-.102],
   damon: [copyistStand.x-1.08,copyistStand.z+.8,-.933,-.14],
-  myrto: [220.52,56.99,-1.007,-.15],
+  myrto: [220.38,56.92,-.95,-.15],
   theatre: [94.55,104.45,.328,.015],
   gateway: [-49.5,-63.41,-1.67,.36],
   olive: [-42.9,-64.2,-1.85,.23],
@@ -29,7 +29,7 @@ export const cameras = {
   takeoff: [-73.9,-16.32,-1.55,-.082],
   agora: [-335,-435,.94,.01],
   thaleia: [-357.45,-470.2,.614,-.08],
-  uphill: [216.5,58,.32,.035],
+  uphill: [216.36,57.81,.32,.035],
   house: [224,43.3,-1.7,.03],
 };
 
@@ -60,7 +60,7 @@ export const SHOTS = [
   {
     id: 3, batch: 1, district: 'South Slope',
     name: 'Odeion of Pericles — East Street of Tripods Side',
-    posXZ: [229, 117], dy: 9.2, targetXZ: [178, 121], tdy: 8, fov: 51, hour: 9.8,
+    posXZ: [236, 148], dy: 11.2, targetXZ: [196, 119], tdy: 11, fov: 53, hour: 9.8,
   },
   {
     id: 4, batch: 1, district: 'South Slope',
@@ -70,17 +70,17 @@ export const SHOTS = [
   {
     id: 5, batch: 1, district: 'South Slope',
     name: 'Sanctuary of Dionysus — Temple & Reflecting Court',
-    posXZ: [120, 186], dy: 5.7, targetXZ: [106, 167], tdy: 3.6, fov: 52, hour: 16.4,
+    posXZ: [135, 180], dy: 5.7, targetXZ: [107, 167], tdy: 4.2, fov: 49, hour: 16.4,
   },
   {
     id: 6, batch: 1, district: 'South Slope',
     name: 'Acropolis South Cliff Rockface — Above Theatre',
-    posXZ: [104, 135], dy: 14, targetXZ: [48, 48], tdy: 1, fov: 55, hour: 16.2,
+    posXZ: [104, 135], dy: 14, targetXZ: [48, 48], tdy: 6.5, fov: 55, hour: 16.2,
   },
   {
     id: 7, batch: 1, district: 'South Slope',
     name: 'Acropolis South Cliff & Kimonian Wall — Center-West',
-    posXZ: [-6, 124], dy: 15, targetXZ: [-28, 38], tdy: 3, fov: 53, hour: 16.3,
+    posXZ: [-6, 124], dy: 15, targetXZ: [-20, 68], tdy: 5.5, fov: 53, hour: 16.3,
   },
   {
     id: 8, batch: 1, district: 'South Slope',
@@ -135,7 +135,7 @@ export const SHOTS = [
   {
     id: 18, batch: 1, district: 'Acropolis',
     name: 'Temple of Athena Nike & SW Bastion Parapet',
-    posXZ: [-203, 23], dy: 10, targetXZ: [-167, 1.5], tdy: 5.4, fov: 47, hour: 16.4,
+    posXZ: [-190, 31], dy: 10, targetXZ: [-167, 1.5], tdy: 7.2, fov: 47, hour: 16.4,
   },
   {
     id: 19, batch: 1, district: 'Acropolis',
@@ -268,7 +268,7 @@ export const SHOTS = [
   {
     id: 43, batch: 3, district: 'Themistoclean Wall',
     name: 'Themistoclean Wall Exterior — Steep West Pnyx Slope',
-    posXZ: [-958, -40], dy: 5.0, targetXZ: [-915, -55], tdy: 7.0, fov: 46, hour: 16.4,
+    posXZ: [-959, -52], dy: 4.2, targetXZ: [-915, -55], tdy: 6.4, fov: 46, hour: 16.4,
   },
   {
     id: 44, batch: 3, district: 'Themistoclean Wall',
@@ -312,23 +312,23 @@ export const SHOTS = [
   },
   {
     id: 52, batch: 3, district: 'Kerameikos',
-    name: 'Eridanos Aqueduct — Multi-Arch Elevation',
+    name: 'Eridanos valley below the tombs',
     posXZ: [-836, -692], dy: 5.5, targetXZ: [-792, -742], tdy: 14.0, fov: 48, hour: 16.2,
   },
   {
     id: 53, batch: 3, district: 'Kerameikos',
-    name: 'Eridanos Aqueduct — Looking Along Arches & Piers',
+    name: 'Approach along the Eridanos',
     posXZ: [-738, -718], dy: 4.5, targetXZ: [-825, -768], tdy: 12.5, fov: 48, hour: 16.2,
   },
   {
     id: 54, batch: 3, district: 'Kerameikos',
-    name: 'Academy Peristyle Gymnasium — Courtyard Overview',
-    posXZ: [-626, -876], dy: 8.5, targetXZ: [-596, -844], tdy: 5.0, fov: 48, hour: 16.2,
+    name: 'Eridanos bend — view along the bank',
+    posXZ: [-689, -684], dy: 3.2, targetXZ: [-726, -699], tdy: 1.6, fov: 48, hour: 16.2,
   },
   {
     id: 55, batch: 3, district: 'Kerameikos',
-    name: 'Academy Peristyle Gymnasium — Colonnade Entrance',
-    posXZ: [-622, -862], dy: 3.0, targetXZ: [-596, -844], tdy: 4.5, fov: 46, hour: 16.2,
+    name: 'Sacred Gate — crossing from the south',
+    posXZ: [-735, -716], dy: 1.75, targetXZ: [-712, -689], tdy: 2.6, fov: 52, hour: 16.2,
   },
   {
     id: 56, batch: 3, district: 'Themistoclean Wall',
@@ -342,8 +342,8 @@ export const SHOTS = [
   },
   {
     id: 58, batch: 3, district: 'Kerameikos',
-    name: 'Kerameikos Heroon Rotunda — Golden Dome Terrace',
-    posXZ: [-682, -724], dy: 5.5, targetXZ: [-652, -708], tdy: 11.0, fov: 46, hour: 16.2,
+    name: 'Potters’ quarter — drying yard',
+    posXZ: [-649, -839], dy: 2.5, targetXZ: [-642, -822], tdy: 1.9, fov: 51, hour: 16.2,
   },
   {
     id: 59, batch: 3, district: 'Kerameikos',
@@ -382,7 +382,7 @@ export const SHOTS = [
   {
     id: 65, batch: 4, district: 'Koile',
     name: 'Koile Valley Road — Rock-Cut Hillside Houses',
-    posXZ: [-565, 120], dy: 2.8, targetXZ: [-525, -20], tdy: 5.5, fov: 50, hour: 16.2,
+    posXZ: [-565, 120], dy: 8.4, targetXZ: [-525, -20], tdy: 5.5, fov: 50, hour: 16.2,
   },
   {
     id: 66, batch: 4, district: 'Koile',
@@ -396,7 +396,7 @@ export const SHOTS = [
   },
   {
     id: 68, batch: 4, district: 'Kydathenaion',
-    name: 'Kydathenaion Golden Rotunda & Neighborhood',
+    name: 'Kydathenaion — roofscape and foothills',
     posXZ: [248, 52], dy: 10, targetXZ: [285, 55], tdy: 7, fov: 50, hour: 16.2,
   },
   {
@@ -477,13 +477,13 @@ export const SHOTS = [
   },
   {
     id: 83, batch: 5, district: 'Ilissos',
-    name: 'Ilissos East Valley Aqueduct — Multi-Arch Sweep',
-    posXZ: [332, -16], dy: 6.5, targetXZ: [415, 50], tdy: 12.0, fov: 48, hour: 16.2,
+    name: 'Ilissos — downstream across the floodplain',
+    posXZ: [555, 446], dy: 8.0, targetXZ: [590, 460], tdy: 1.6, fov: 48, hour: 16.2,
   },
   {
     id: 84, batch: 5, district: 'Ilissos',
-    name: 'Ilissos Aqueduct — Pier Foundations & Arches Close-Up',
-    posXZ: [415, 78], dy: 4.0, targetXZ: [445, 76], tdy: 12.5, fov: 46, hour: 16.2,
+    name: 'Ilissos — approach to the Agrai crossing',
+    posXZ: [617, 439], dy: 1.9, targetXZ: [646, 437], tdy: 2.5, fov: 49, hour: 16.2,
   },
   {
     id: 85, batch: 5, district: 'Agrai / Ilissos',
@@ -497,7 +497,7 @@ export const SHOTS = [
   },
   {
     id: 87, batch: 5, district: 'Ilissos',
-    name: 'Ilissos Agra Golden Rotunda — Hillside Sanctuary',
+    name: 'Ilissos — lane below the hillside sanctuary',
     posXZ: [322, 276], dy: 4.5, targetXZ: [340, 265], tdy: 8.5, fov: 48, hour: 16.2,
   },
   {
@@ -518,7 +518,7 @@ export const SHOTS = [
   {
     id: 91, batch: 5, district: 'Mouseion Hill',
     name: 'Philopappos / Mouseion Hill Looking Back at Acropolis',
-    posXZ: [-595, 465], dy: 6.0, targetXZ: [-40, -5], tdy: 24.0, fov: 46, hour: 16.4,
+    posXZ: [-595, 465], dy: 8, targetXZ: [-40, -5], tdy: 24.0, fov: 46, hour: 16.4,
   },
   {
     id: 92, batch: 5, district: 'Long Walls',

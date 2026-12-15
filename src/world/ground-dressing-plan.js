@@ -1,16 +1,17 @@
 // Worker code stays independent of three.js. A module worker cannot use
 // the main page's import map. All coordinates are absolute ENU metres.
-import {ANCIENT_ROADS, ANCIENT_STREAMS, distToPolylineWithTangent, isCivicOrWaterExcluded} from '../city/athens_master_plan.js';
+import {ANCIENT_ROADS, ANCIENT_STREAMS, roadWidthAt, distToPolylineWithTangent, isCivicOrWaterExcluded} from '../city/athens_master_plan.js';
 import {RNG} from '../core/rng.js';
 
 export const TILE = 20;
 
 // The south end of Tripods turns into the Peripatos steps. Preserve the
 // entire corridor for clearance, but dress only the paved road.
-const segments = ANCIENT_ROADS.flatMap(({id, pts, width, style}) => {
+const segments = ANCIENT_ROADS.flatMap(road => {
+  const {id,pts,style}=road;
   return pts.slice(1).map(([bx,bz], i) => {
     const [x,z] = pts[i], len = Math.hypot(bx-x,bz-z);
-    return {id,i,x,z,tx:(bx-x)/len,tz:(bz-z)/len,len,half:width/2,
+    return {id,i,x,z,tx:(bx-x)/len,tz:(bz-z)/len,len,road,
       verge:style==='ceremonial' ? .72 : style==='lane' ? .45 : .54,
       x0:Math.min(x,bx), x1:Math.max(x,bx), z0:Math.min(z,bz), z1:Math.max(z,bz)};
   });
@@ -18,7 +19,7 @@ const segments = ANCIENT_ROADS.flatMap(({id, pts, width, style}) => {
 
 function clearance(x,z,s) {
   const along = Math.max(0,Math.min(s.len,(x-s.x)*s.tx+(z-s.z)*s.tz));
-  return Math.hypot(x-s.x-s.tx*along,z-s.z-s.tz*along)-s.half;
+  return Math.hypot(x-s.x-s.tx*along,z-s.z-s.tz*along)-roadWidthAt(s.road,x,z)*.5;
 }
 
 function atEntrance(x,z,h) {
@@ -62,7 +63,8 @@ export function planGroundTile({ix,iz,seed,houses=[]}) {
         const rng=new RNG([seed,s.id,s.i,k,side].join('/'));
         if(rng.chance(.29))continue;
         const along=(k+rng.range(.14,.86))*spacing;
-        const across=side*(s.half+s.verge+rng.range(.22,1.53));
+        const half=roadWidthAt(s.road,s.x+s.tx*along,s.z+s.tz*along)*.5;
+        const across=side*(half+s.verge+rng.range(.22,1.53));
         const x=s.x+s.tx*along-s.tz*across, z=s.z+s.tz*along+s.tx*across;
         if(x<x0 || x>=x0+TILE || z<z0 || z>=z0+TILE)continue;
         if(Math.max(Math.abs(x),Math.abs(z))>1125 || isCivicOrWaterExcluded(x,z,1.7))continue;

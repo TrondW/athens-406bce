@@ -1,6 +1,7 @@
 import { ensureStoneUV } from '../arch/temple-distance.js';
 import { erechtheionWest, westOrder } from '../arch/erechtheion.js';
 import { agoraStoa, stoaInterior } from '../arch/agora-stoa.js';
+import { asclepieionPlan } from '../arch/asclepieion.js';
 import { castPosition, templeCast } from '../arch/parthenon-cast.js';
 import { castMaterial, chestMaterial, floorLight } from '../materials/parthenon.js';
 import { reliefStrip } from '../arch/parthenon-relief.js';
@@ -34,6 +35,7 @@ import { mulberry32 } from '../core/rng.js';
 import { isInsideThemistocleanWall } from '../city/athens_master_plan.js';
 import {
   createBasinWaterMaterial,
+  createCalmTroughWaterMaterial,
   createFountainJetMaterial,
   createFountainSplashDiscMaterial,
   createWetStoneBasinMaterial,
@@ -2457,6 +2459,114 @@ export function addDoricPolychromyBands(group, W, L, colH, frontN = 8, sideN = 1
   }
 }
 
+/** The western Ionic porch and adjacent early precinct on the south slope.
+ * The form is attested, the detailed restoration is a working hypothesis.
+ * See ODAP, South Slope of the Acropolis, Theatre of Dionysos, p. 2. */
+export function buildAsclepieion() {
+  const p = asclepieionPlan();
+  const {W,D,enu,bearingDeg,colH,wallH,columns,doorW,doorH,division,lift} = p;
+  const g = makeSiteGroup(MONUMENTS_406BCE.asclepieion.name, enu, bearingDeg, lift,
+    {W,L:D,margin:0,clearY:lift});
+  const stone = dressedPoros();
+  const marble = marbleMaterial({variant:'pentelic',tint:0xd4c6b2});
+  const lime = marbleMaterial({variant:'poros',tint:0xe1d1b4});
+  const wood = marbleMaterial({variant:'timber',tint:0x66452c});
+  const red = new THREE.MeshStandardNodeMaterial({name:'poly:madder',color:0x833d28,roughness:.91});
+  const slate = new THREE.MeshStandardNodeMaterial({name:'poly:slate',color:0x48555b,roughness:.87});
+  const boxes = (name,geos,material) => {
+    const mesh = mergeToMesh(geos,material,{castShadow:true,name:'Asclepieion:'+name});
+    g.add(mesh);
+    return mesh;
+  };
+  // The rear edge bears on the cut rock. Keep all three treads continuous
+  // across the front, with the lowest course buried below the terrace.
+  const paving = [];
+  for (let i = 0; i < p.steps; i++) {
+    const run = i*.35;
+    const h = i === p.steps-1 ? p.rise+.29 : p.rise;
+    paving.push(makeBoxGeo(W+2*run,h,D+run,0,-i*p.rise-h/2,run/2));
+  }
+  boxes('steps',paving,stone).userData.walkable = true;
+
+  const masonry = [], plaster = [], timber = [], fillets = [];
+  for (const {x,z,width,depth} of p.walls) {
+    masonry.push(makeBoxGeo(width,.58,depth,x,.29,z));
+    plaster.push(makeBoxGeo(width,wallH-.58,depth,x,(wallH+.58)/2,z));
+    fillets.push(makeBoxGeo(width+.009,.062,depth+.009,x,.612,z));
+  }
+  // Off-centre thresholds and timber doors folded against the room side.
+  for (const {door} of p.rooms) {
+    plaster.push(makeBoxGeo(doorW,wallH-doorH,.46,door,(doorH+wallH)/2,division));
+    timber.push(makeBoxGeo(doorW+.38,.19,.57,door,doorH,division));
+    masonry.push(makeBoxGeo(doorW,.032,.67,door,.016,division));
+    for (const side of [-1,1]) {
+      const x = door+side*doorW/2;
+      timber.push(makeBoxGeo(.11,doorH,.54,x,doorH/2,division));
+      // Both shutters are tight to the interior wall, clear of the opening.
+      for (let i = 0; i < 4; i++) {
+        timber.push(makeBoxGeo(.183,doorH-.22,.064,x+side*(.125+i*.185),doorH/2,division-.27));
+      }
+      for (const y of [.42,1.94]) {
+        timber.push(makeBoxGeo(.74,.095,.048,x+side*.41,y,division-.325));
+      }
+    }
+  }
+  // A fluted Attic-Ionic shaft, double torus and voluted capital. The
+  // architrave sits on the actual abacus plane, with three shallow fasciae.
+  const order = columnGeometry({order:'ionic',height:colH,diameter:p.diameter,detail:.39});
+  const shafts = new THREE.InstancedMesh(order.geometry,marble,columns.length);
+  shafts.name = 'Asclepieion:ionic';
+  shafts.castShadow = shafts.receiveShadow = true;
+  const beams = [], z = columns[0].z;
+  columns.forEach(({x},i) => {
+    shafts.setMatrixAt(i,new THREE.Matrix4().makeTranslation(x,0,z));
+  });
+  g.add(shafts);
+  for (let i = 0; i < 3; i++) {
+    beams.push(makeBoxGeo(W-.92,.102,.49+i*.055,0,colH+.051+.102*i,z));
+  }
+  fillets.push(makeBoxGeo(W-.92,.04,.62,0,colH+.326,z));
+  addBox(g,W-.92,.154,.56,0,colH+.423,z,slate);
+  beams.push(makeBoxGeo(W-.92,.07,.73,0,colH+.535,z));
+  for (let i = 0; i < 30; i++) {
+    timber.push(makeBoxGeo(.135,.155,D-.76,(i-14.5)*.86,wallH-.08,-.06));
+  }
+  boxes('fasciae',beams,marble);
+  boxes('plaster',plaster,lime);
+  boxes('doorways-and-beams',timber,wood);
+  boxes('painted-bands',fillets,red);
+  add3DTiledRoof(g,W,D,wallH+.17,1.01,monumentTiledRoofMaterial(0xb96e45),stone,{
+    axis:'X',overhang:.43,ribPitch:.78,antefixes:true,acroteria:false,
+    darkRoofMat:monumentTiledRoofMaterial(0x9e573b),timberMat:wood,
+  });
+
+  // Low precinct wall on the rock side, a draw basin and small stone altar.
+  for (const {x,z,width,depth,height} of p.enclosure) {
+    masonry.push(makeBoxGeo(width,height+.13,depth,x,(height-.31)/2-lift,z));
+    masonry.push(makeBoxGeo(width+.075,.09,depth+.075,x,height-.045-lift,z));
+  }
+  const a = p.altar, s = p.spring;
+  masonry.push(makeBoxGeo(a.width,.4,a.depth,a.x,-lift,a.z));
+  masonry.push(makeBoxGeo(a.width-.23,a.height-.34,a.depth-.23,a.x,a.height/2+.03-lift,a.z));
+  masonry.push(makeBoxGeo(a.width,.14,a.depth,a.x,a.height-.07-lift,a.z));
+  masonry.push(makeBoxGeo(s.width,.48,s.depth,s.x,.035-lift,s.z));
+  for (const side of [-1,1]) {
+    const y = (s.height+.275)/2-lift;
+    masonry.push(makeBoxGeo(s.width,s.height-.275,.14,s.x,y,s.z+side*(s.depth/2-.07)));
+    masonry.push(makeBoxGeo(.14,s.height-.275,s.depth-.28,s.x+side*(s.width/2-.07),y,s.z));
+  }
+  boxes('stonework',masonry,stone);
+  const basin = new THREE.Mesh(new THREE.PlaneGeometry(s.width-.28,s.depth-.28),createCalmTroughWaterMaterial());
+  basin.name = 'Asclepieion:draw-basin';
+  basin.rotation.x = -Math.PI/2;
+  basin.position.set(s.x,s.height-.083-lift,s.z);
+  basin.userData.castShadow = false;
+  g.add(basin);
+  recordMonumentAudited();
+  recordApproachFlightTelemetry(p.rise,p.rise);
+  return g;
+}
+
 /** Build a Classical Greek Stoa (stepped stylobate, Doric front colonnade, triglyph entablature, pedimented wings, gabled roof). */
 function buildClassicalStoa({ name, enu, bearingDeg, W, D, stoaPlan, rooms, colH = 5.4, wings = false, variant = 'pentelic', roofVariant = 'terracotta', wallTint = null }) {
   const plan = agoraStoa({ stoaPlan, W, D });
@@ -2498,7 +2608,7 @@ function buildClassicalStoa({ name, enu, bearingDeg, W, D, stoaPlan, rooms, colH
     maxSteps: 28,
     name: `${name}-colonnade-sub-risers`,
   });
-  // Wide axial ergonomic approach staircase where a Stoa sits high on a steep slope (e.g. South Stoa I, Enneakrounos, Asclepieion)
+  // Wide axial ergonomic approach staircase where a Stoa sits high on a steep slope (e.g. South Stoa I, Enneakrounos)
   if ((g.userData.siteTerrain.y - 0.65) - g.userData.siteTerrain.hMin > 1.35) {
     addErgonomicApproachStairs(g, {
       lx: 0, lz: D * 0.5 + 1.72,
@@ -8158,14 +8268,7 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
   // ---- 2. ACROPOLIS SLOPES ----
   root.add(buildPericleanTheatreOfDionysus());
   root.add(buildOdeionOfPericles());
-  // Sanctuary of Asclepius (420 BCE Doric stoa seated cleanly on the South Slope rock-cut terrace at the foot of the Acropolis cliff!)
-  root.add(buildClassicalStoa({
-    ...MONUMENTS_406BCE.asclepieion,
-    enu: [MONUMENTS_406BCE.asclepieion.enu[0], 86.0],
-    colH: 4.4,
-    variant: 'pentelic',
-    wallTint: 0xd6c7ae,
-  }));
+  root.add(buildAsclepieion());
   {
     const s = MONUMENTS_406BCE.dionysus_sanctuary;
     const B = prostyleTemple({

@@ -38,7 +38,7 @@ import {
   isInsideThemistocleanWall,
   isCivicOrWaterExcluded,
   distToPolylineWithTangent,
-  queryNearestRoad,
+  queryRoadReserve as queryNearestRoad,
   classifyDeme,
 } from '../city/athens_master_plan.js';
 import { RNG } from '../core/rng.js';

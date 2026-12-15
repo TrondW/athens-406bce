@@ -1,7 +1,11 @@
 // The red channel of a dark vein is not a height map. Use normalized
 // luminance for fine grain only. Form large joints from the supplemental
 // material's packed cavity map, and let geometry carry the major relief.
-import {Vector3,Vector4} from 'three';
+import {ShaderChunk,Vector3,Vector4} from 'three';
+import {computeAthensSkyState,DEFAULT_DATE_406BCE} from '../geo/ephemeris.js';
+import {SKY_UNIFORMS} from '../core/webgpu_sky.js';
+import {gardenWeights} from '../living/garden-sun.js';
+import {HALF_TRACK} from '../city/cart-routes.js';
 import {courtBounds} from '../world/summit-contact.js';
 import {summitPoint,westBay} from '../world/parthenon-axis.js';
 import {chamberLamps,partitionZ} from '../arch/parthenon.js';
@@ -14,6 +18,18 @@ varying vec2 vAfUV;
 varying vec4 vAfDetail;
 uniform float afTime;
 uniform int afStyle;
+`;
+
+// Surface gradient in view space. The denominator is the projected area
+// of the pixel, so the same height in metres works at any camera distance.
+const gradient = /* glsl */ `
+vec3 afSlope(vec3 N, vec2 dh, float limit) {
+  vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition);
+  vec3 R=cross(dy,N), S=cross(N,dx);
+  float area=dot(dx,R);
+  vec3 g=(R*dh.x+S*dh.y)*sign(area)/max(abs(area),1.e-10);
+  return normalize(N-g*inversesqrt(1.+dot(g,g)/(limit*limit)));
+}
 `;
 
 const surfaceFunctions = /* glsl */ `
@@ -72,7 +88,10 @@ uniform float afWet, afPaint;
   varying vec3 vAfClay, vAfSlip;
 #endif
 
-#ifdef AF_COURSES
+#ifdef AF_FORT
+  varying vec4 vAfWall;
+#endif
+#if defined(AF_COURSES) || defined(AF_FORT)
 // Integrate thin joints over a pixel footprint so a horizontal bed line
 // doesn't shimmer on foreshortened marble when walking past a colonnade.
 float afJoint(float p,float spacing,float width,float pixel) {
@@ -92,14 +111,9 @@ vec3 afStone(vec3 p, vec3 weights) {
          texture2D(afPlate,p.xy).rgb*weights.z;
 }
 
-// Surface gradient in view space. The denominator is the projected area
-// of the pixel, so the same height in metres works at any camera distance.
+${gradient}
 vec3 afRelief(vec3 N, float height) {
-  vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition);
-  vec3 R=cross(dy,N), S=cross(N,dx);
-  float area=dot(dx,R);
-  vec3 g=(R*dFdx(height)+S*dFdy(height))*sign(area)/max(abs(area),1.e-10);
-  return normalize(N-g*inversesqrt(1.+3.*dot(g,g)));
+  return afSlope(N,vec2(dFdx(height),dFdy(height)),.57735);
 }
 `;
 
@@ -141,6 +155,42 @@ const surface = /* glsl */ `
   vec3 colorScale=vec3(1.)+(vec3(grain)+tint*.48)*afGrain.y;
   colorScale*=mix(vec3(1.),vec3(.92,.865,.79),stain*afGrain.w);
   colorScale*=1.+.064*wear-.37*cavity;
+  #ifdef AF_FORT
+    // Surface coordinates survive batching. The horizontal tangent follows
+    // each wall even at the diagonal faces on the approach to the gates.
+    bool clay=afStyle==14;
+    float rise=vAfWall.y, drop=vAfWall.z;
+    float body=side*smoothstep(.54,1.63,rise+drop);
+    float corner=smoothstep(.81,1.,abs(vAfWall.w))*body;
+    float along=dot(vAfWorld.xz,vec2(N.z,-N.x))/max(.3,length(N.xz));
+    float h=clay?.46:.68, w=clay?.92:afStyle==15?1.35:1.38;
+    float y=vAfWorld.y+.005*grain;
+    float row=floor(y/h);
+    float run=along+w*(.5*row+.13*sin(row*3.7))+.006*pores;
+    vec2 px=max(fwidth(vec2(along,vAfWorld.y)),vec2(.001));
+    float bed=afJoint(y,h,clay?.009:.007,px.y);
+    float head=afJoint(run,w,clay?.011:.008,px.x);
+    float visible=clay?.07+.31*stain:1.;
+    float seam=max(bed,head)*body*visible*detail;
+    // Keep footprint filtering out of the differentiated height. A second
+    // derivative of fwidth is undefined on the target WebGL drivers.
+    vec2 gap=abs(fract(vec2(run/w,y/h)+.5)-.5)*vec2(w,h);
+    float groove=1.-smoothstep(.002,.026,min(gap.x,gap.y));
+    vec2 jointSlope=vec2(dFdx(groove),dFdy(groove))*.0028*body*visible*detail*
+      (1.-smoothstep(.012,.047,length(px)));
+    float face=fract(dot(floor(vec2(run/w,y/h)),vec2(.381966,.754878)))-.5;
+    float streak=texture2D(afPlate,vec2(along*.58,vAfWorld.y*.061)).g/meanColor.g;
+    float rain=smoothstep(.74,1.29,streak+.27*wash);
+    float foot=(1.-smoothstep(.025,.38+.46*rain,vAfWall.x+.082*grain))*side;
+    float hood=(1.-smoothstep(.02,.39,drop))*body;
+    float drip=(1.-smoothstep(.12,2.6,drop))*rain*body;
+    float splash=(1.-smoothstep(.01,.32+.23*rain,rise))*body;
+    float dirt=.35*foot+.21*hood+.16*drip+.09*corner+(clay?.22:.09)*splash;
+    colorScale*=vec3(1.)-vec3(.88,1.,1.14)*dirt;
+    colorScale*=1.+face*body*visible*.19-.34*seam;
+    roughnessFactor+=.065*seam+.051*drip;
+    water=clamp(water+afWet*(.43*foot+.34*drip-.17*hood),0.,1.);
+  #endif
   #ifdef AF_COURSES
     // The order generator encodes height above drum zero in aux.w.
     // Masonry keeps the local architectural axes through district merges.
@@ -196,7 +246,7 @@ const surface = /* glsl */ `
     vec2 texCoord=abs(N.x)>abs(N.z)?vAfWorld.zy:vAfWorld.xy;
     if(abs(N.y)>.65) texCoord=vAfWorld.xz;
     texCoord*=.50;
-    if(afStyle==7 && length(fwidth(vAfUV))>1.e-7) texCoord=vAfUV*.72;
+    if((afStyle==7||afStyle==16) && length(fwidth(vAfUV))>1.e-7) texCoord=vAfUV*.72;
     if(afStyle==8) texCoord=mat2(.31,.15,-.15,.31)*vAfWorld.xz;
     if(afStyle==9) texCoord*=vec2(.88,1.48);
     vec3 rgb=texture2D(afDetailColor,texCoord).rgb;
@@ -206,13 +256,9 @@ const surface = /* glsl */ `
     float value=clamp(afLuma(rgb)/mean,.21,1.74);
     float depth=1.;
     if(afStyle==8){
-      // Worn cart tracks in the centre, dust gradually obscuring the
-      // outside edge. No fixed-size pattern at junctions.
+      // Dust obscures the edges of the separately dressed precincts.
       float edge=abs(vAfUV.x-.5)*2.;
-      float track=1.-smoothstep(.023,.092,abs(edge-.23+wash*.064));
       depth=1.-.69*smoothstep(.56,.96,edge-wash*.35);
-      gloss+=track*.095;
-      colorScale*=1.-track*.061;
     }
     colorScale*=mix(1.,(.36+.64*value)*(1.-.46*joint),depth);
     relief+=(value*.49-joint)*afGrain.z*depth;
@@ -249,6 +295,11 @@ const surface = /* glsl */ `
   }else if(afStyle==11){ // feathered boundary of the Agora
     float border=min(min(vAfUV.x,1.-vAfUV.x),min(vAfUV.y,1.-vAfUV.y));
     diffuseColor.a*=smoothstep(.008,.18,border+grain*.06);
+  }else if(afStyle==16){ // shelter under the eaves and pale exposed tile
+    float chalk=up*smoothstep(-.27,.43,wash+.25*grain);
+    colorScale*=vec3(.86,.88,.90)+vec3(.15,.25,.31)*chalk;
+    colorScale*=1.-.27*max(0.,-N.y);
+    roughnessFactor+=.06*chalk;
   }
   #ifdef AF_COURT
     vec2 corner=(vec2(.5)-abs(vAfLocal.xz))*vec2(2.4,1.8);
@@ -308,7 +359,12 @@ const surface = /* glsl */ `
   roughnessFactor=clamp(roughnessFactor-.15*grain-gloss,.12,.98);
   roughnessFactor=mix(roughnessFactor,.155+.091*afGrain.w,film);
   diffuseColor.rgb*=max(colorScale,vec3(.08))*(1.-film*.37*afGrain.w);
-  normal=afRelief(normal,relief*(1.-.55*film)*detail);
+  #ifdef AF_FORT
+    vec2 slope=vec2(dFdx(relief),dFdy(relief))-jointSlope;
+    normal=afSlope(normal,slope*(1.-.55*film)*detail,.45);
+  #else
+    normal=afRelief(normal,relief*(1.-.55*film)*detail);
+  #endif
 }
 `;
 
@@ -361,9 +417,189 @@ const transparent = /* glsl */ `
   }
 `;
 
+// Band-limited texture for foliage, ceramics and compacted street surfaces.
+const fineGrain = /* glsl */ `
+${gradient}
+vec2 afDelta(float h){return vec2(dFdx(h),dFdy(h));}
+vec2 afOblique(vec3 p){return vec2(p.x+.61*p.y+.23*p.z,p.z-.47*p.y-.31*p.x);}
+float afPores(vec2 q){
+  vec2 i=floor(q),t=fract(q);
+  t=t*t*(3.-2.*t);
+  // Evaluate shared corners identically from both cells. Wrap integer
+  // coordinates before hashing even on the garden's city-space vertices.
+  vec4 x=mod(i.x+vec4(0.,1.,0.,1.),251.);
+  vec4 y=mod(i.y+vec4(0.,0.,1.,1.),257.);
+  vec4 a=fract(x*.1031+y*.11369);
+  vec4 b=a*(a+33.33);
+  vec4 r=fract((a+b)*b);
+  return mix(mix(r.x,r.y,t.x),mix(r.z,r.w,t.x),t.y)-.5;
+}
+float afResolve(float phase){return 1.-smoothstep(.6,3.1,fwidth(phase));}
+`;
+
+// Compacted earth and mineral fines. The ENU projection continues over
+// intersections. Only road ribbons with an actual cart route have ruts.
+const street = /* glsl */ `
+  vec2 p=vAfWorld.xz;
+  float wash=afPores(p*.15);
+  float drift=afPores(p*.62+vec2(7.,2.));
+  float dust=afPores(p*2.5+vec2(17.,1.));
+  vec2 gritUV=mat2(.321,.143,-.143,.321)*p+.047*vec2(drift,wash);
+  vec3 fines=texture2D(afPlate,p*afGrain.x).rgb;
+  float cavity=0., grit=0.;
+  #ifdef AF_SECONDARY
+    vec3 soil=texture2D(afDetailColor,gritUV).rgb;
+    vec2 mask=texture2D(afMask,gritUV).rg;
+    cavity=1.-mask.x;
+    grit=mask.y-.68;
+    float mean=max(.022,textureLod(afDetailColor,vec2(.5),14.).g);
+  #else
+    vec3 soil=texture2D(afPlate,gritUV).rgb;
+    float mean=.30;
+  #endif
+  float chipped=clamp(soil.g/mean-1.,-.74,2.);
+  float pebble=smoothstep(.36,1.44,chipped);
+  float edge=abs((vAfUV.x-.5)*2.+drift*.27+dust*.061);
+  float path=(1.-smoothstep(.14,.82,edge))*(.71+.32*wash+.18*dust);
+  float margin=smoothstep(.48,.92,edge);
+  float d=abs(abs(vAfDetail.x+.19*drift)-${HALF_TRACK});
+  float rut=(1.-smoothstep(.046,.255,d))*(.72+.46*drift);
+  float polish=1.-smoothstep(.018,.092,d);
+  float wear=clamp(.78*path+.58*rut+.33*polish,0.,1.);
+  float loose=clamp(.42+.31*margin+.42*dust-.32*wear,.12,.92);
+  float sand=clamp(fines.g/.30-1.,-.68,1.15);
+  vec3 clay=mix(vec3(.31,.204,.125),vec3(.462,.344,.235),.5+wash);
+  clay*=1.+.15*drift+.067*dust+afGrain.y*sand*(1.-.52*wear);
+  clay*=1.+(.35*chipped-.29*cavity)*loose-.115*path-.165*rut;
+  clay=mix(clay,vec3(.48,.409,.321),pebble*loose*.62);
+  float wet=clamp(afWet*(.72+.25*path+.46*rut+.31*cavity-.42*dust),0.,1.);
+  diffuseColor.rgb=clay*(1.-.39*wet);
+  roughnessFactor=mix(.934+.10*grit-.112*wear-.059*polish,.51-.24*rut,wet);
+  float height=afGrain.z*(.44*sand+loose*(.66*chipped-.81*cavity))
+              +.004*dust-.0045*rut-.0017*polish;
+  #ifdef AF_BEDROCK
+    float rock=smoothstep(.16,.81,vAfDetail.y+.18*drift);
+    float groove=vAfDetail.z;
+    vec3 tone=vec3(.389,.341,.273)*(1.+.24*wash+.091*dust+.17*sand-.32*groove);
+    diffuseColor.rgb=mix(diffuseColor.rgb,tone*(1.-wet*(.32+.22*groove)),rock);
+    roughnessFactor=mix(roughnessFactor,.84-.24*groove-.31*wet,rock);
+    height*=1.-.61*rock;
+  #endif
+  normal=afSlope(normal,afDelta(height)*(1.-.4*wet),.33);
+`;
+
+const hydria = /* glsl */ `
+  // r185 samples the sRGB image in map_fragment. Reuse that linear value
+  // before tint and occlusion, preserving the borders of the reserved clay.
+  float clay=smoothstep(.08,.58,sampledDiffuseColor.r);
+  vec2 coord=afOblique(vAfLocal);
+  float chip=afPores(coord*450.);
+  float firing=afPores(coord*28.);
+  float ring=vAfLocal.y*690.+afPores(coord*56.)*1.4;
+  float thrown=sin(ring);
+  float fine=1.-smoothstep(.19,.77,length(fwidth(coord))*450.);
+  roughnessFactor=clamp(.402+.205*clay+.072*firing+.061*chip*fine,.32,.72);
+  vec2 bump=afDelta(chip)*fine+afDelta(thrown)*.26*afResolve(ring);
+  normal=afSlope(normal,bump*.000068,.115);
+`;
+
+const bouquet = /* glsl */ `
+  // Fruit has negative phase and zero travel. The blade chart labels
+  // leaves by shifting their lateral coordinate four units from petals.
+  float rind=1.-smoothstep(-.96,-.03,vAfUV.x);
+  float leaf=smoothstep(1.5,2.5,vAfBlade.x);
+  float w=vAfBlade.x-leaf*4.,t=vAfBlade.y;
+  float fan=w*18.+sin(t*5.+vAfUV.x+w*4.)*.9;
+  float vein=t*33.-abs(w)*5.+vAfUV.x;
+  float rib=1.-smoothstep(.026,.095,abs(w));
+  vec4 marks=vec4(sin(fan),sin(fan*2.7),sin(vein),rib);
+  // Filter each frequency separately, including its slope. Differentiating
+  // the filtered result again would be undefined on the GPU.
+  vec4 weights=vec4(.74*afResolve(fan),.26*afResolve(fan*2.7),
+                    .52*afResolve(vein),1.-smoothstep(.04,.3,fwidth(w)));
+  weights*=vec4(1.-leaf,1.-leaf,leaf,leaf)*smoothstep(.01,.09,vAfBlade.z);
+  float pleat=dot(marks,weights);
+  vec2 relief=vec2(dot(dFdx(marks),weights),dot(dFdy(marks),weights));
+  vec2 coord=afOblique(vAfLocal);
+  float pores=afPores(coord*510.);
+  float pixel=length(fwidth(coord));
+  float fine=1.-smoothstep(.19,.77,pixel*510.);
+  float speckle=afPores(coord*139.)*(1.-smoothstep(.19,.77,pixel*139.));
+  roughnessFactor=mix(.76,.385+.119*speckle,rind);
+  diffuseColor.rgb*=1.-vec3(.32,.48,.53)*smoothstep(.33,.50,pores)*fine*rind;
+  diffuseColor.rgb*=1.+vec3(.13,.104,.089)*pleat;
+  normal=afSlope(normal,(afDelta(pores)*fine+1.35*relief)*.000091,.21);
+`;
+
+// Insert after the directional shadow query so awning shadows also affect
+// the thin-petal transmission. Leave every other Three light untouched.
+function gardenLightChunk(){
+  const light=ShaderChunk.lights_fragment_begin;
+  const start=light.indexOf('getDirectionalLightInfo(');
+  const end=light.indexOf('RE_Direct(',start);
+  if(start<0||end<0)throw Error('Missing Three directional light hook');
+  return light.slice(0,end)+`
+    directLight.color*=1.-.78*vAfBlade.w;
+    reflectedLight.directDiffuse+=directLight.color*material.diffuseColor*RECIPROCAL_PI*
+      max(0.,-dot(geometryNormal,directLight.direction))*vAfBlade.z;
+    directLight.color*=1.-vAfBlade.z;
+    `+light.slice(end);
+}
+
+// Match the local sky, paving, plaster and timber fields used by StallLight.
+// Run after city GI, before the table's separate contact map. Blocked
+// directions should not reduce direct sunlight a second time.
+const stallReturn = /* glsl */ `
+{
+  vec4 field=vAfDetail;
+  #ifdef AF_REVERSE
+    float back=vAfBlade.z<=0.?0.:(gl_FrontFacing?vAfBlade.z:1.-vAfBlade.z);
+    field=mix(field,vAfBack,back);
+  #endif
+  float openSky=clamp(dot(field,vec4(1.)),0.,1.);
+  float outside=clamp(field.x+field.y,0.,1.);
+  float west=smoothstep(-.3,.75,-afSunDir.x);
+  float day=smoothstep(-.04,.49,afSunDir.y)*afDay*(1.-.42*afWet);
+  vec3 fill=vec3(.54,.66,.84)*field.x+afGround*4.1*field.y+
+    vec3(.97,.86,.68)*(.34+west*1.16)*field.z+vec3(.47,.235,.105)*field.w;
+  #ifdef AF_REVERSE
+    fill+=vec3(.85,1.15,.64)*vAfBlade.z*(1.-openSky)*(1.-west)*3.2;
+  #endif
+  reflectedLight.indirectDiffuse*=.24+.76*outside;
+  reflectedLight.indirectDiffuse+=material.diffuseColor*RECIPROCAL_PI*fill*day;
+  #ifndef USE_AOMAP
+    float contact=mix(afContactFloor,1.,openSky);
+    reflectedLight.indirectDiffuse*=contact;
+    reflectedLight.indirectSpecular*=contact;
+  #endif
+}
+`;
+
+// The same eight samples as pipeline/garden-sun.mjs. Reweight the baked
+// contact only when the live solar direction changes, never per fragment.
+function bindFlowerSun(material,uniforms){
+  const dirs=[7,9,10.5,12,13.5,15.25,16.5,18].map(localSolarHour=>
+    new Vector3(...computeAthensSkyState({...DEFAULT_DATE_406BCE,localSolarHour}).sun.dir));
+  const weights=gardenWeights(dirs);
+  const sun=SKY_UNIFORMS.sunDir.value,previous=sun.clone();
+  const [early,late]=weights(sun);
+  uniforms.afDawn={value:early};
+  uniforms.afDusk={value:late};
+  material.onBeforeRender=()=>{
+    if(!previous.equals(sun)){
+      weights(sun);
+      previous.copy(sun);
+    }
+  };
+}
+
 const basicStyles={recess:1,rain:2,wick:3,flame:4,dust:5,smoke:6,shadow:7};
 function styleFor(kind,name) {
   if(basicStyles[kind])return basicStyles[kind];
+  if(name==='themistoclean-wall-socle-pbr')return 13;
+  if(name==='themistoclean-wall-mudbrick-pbr')return 14;
+  if(name==='themistoclean-gate-ashlar-pbr')return 15;
+  if(name==='themistoclean-wall-terracotta-pbr')return 16;
   if(name.includes('verge-earth'))return 5;
   if(name.includes('wet-riverbank'))return 6;
   if(name.includes('worn court'))return 10;
@@ -372,7 +608,12 @@ function styleFor(kind,name) {
   return ({pigment:1,plaster:2,bronze:3,ivory:4,roof:7,road:8,wood:9})[kind]??0;
 }
 
+const flowerMotion=`
+  float breeze=sin(afTime*1.3+uv.x)*.42+sin(afTime*2.2)*.58;
+  transformed+=vec3(.42,.12,1.)*(breeze*uv.y);`;
 const movements={
+  garden:flowerMotion,
+  cuttings:flowerMotion,
   rain:`
     #ifdef USE_INSTANCING
       float drop=float(gl_InstanceID);
@@ -404,6 +645,10 @@ const movements={
 };
 
 const featureLayout={
+  fort:['attribute vec4 wallProfile; varying vec4 vAfWall;', 'vec4(0.)',
+    'vAfWall=vec4(wallProfile.xyz*24.-vec3(8.,0.,0.),wallProfile.w*2.-1.);'],
+  track:['attribute float cartOffset;', 'vec4(cartOffset,0.,0.,0.)'],
+  bedrock:['attribute float cartOffset; attribute vec2 bedrock;', 'vec4(cartOffset,bedrock,0.)'],
   aux:['attribute vec4 aux;', 'aux'],
   // Visibility filtering compacts the matrix buffer independently for the
   // eye and shadow views. The column's local placement survives that reorder.
@@ -425,10 +670,35 @@ const featureLayout={
 
 export function installFinish(material,{kind,data,profile,plate,base,atlas,shared,probe}) {
   const basic=!!basicStyles[kind], leaf=kind==='leaf', motion=movements[kind]||'';
-  const family=basic?'sprite':leaf?'leaf':plate?'plate':kind==='decal'?'decal':'ordinary';
-  if(family==='ordinary'&&!motion&&data!=='transfer')return;
-  const [attributes,read,setup='']=featureLayout[data]||['',leaf?'vec4(1.,1.,.5,0.)':'vec4(0.)'];
+  const blossoms=kind==='garden', reverse=data==='gardenBoth';
+  const solar=reverse||data==='gardenSun', transfer=solar||data==='transfer';
+  const family=basic?'sprite':leaf?'leaf':plate&&kind==='street'?'street':plate?'plate':kind==='decal'?'decal':
+    blossoms||kind==='hydria'?kind:transfer?'stall':'ordinary';
+  if(family==='ordinary'&&!motion)return;
+  const [attributes,read,setup='']=featureLayout[solar?'transfer':data]||['',leaf?'vec4(1.,1.,.5,0.)':'vec4(0.)'];
   const uniforms={...shared,afStyle:{value:styleFor(kind,material.name)}};
+  let flowerVaryings='',flowerAttributes='',flowerSetup='';
+  if(blossoms){
+    flowerVaryings='varying vec4 vAfBlade;';
+    flowerAttributes='attribute vec2 blade; attribute float tissue;';
+    flowerSetup='vAfBlade=vec4(blade,tissue,0.);';
+    if(solar){
+      flowerAttributes+='attribute vec4 dawnShade,duskShade; uniform vec4 afDawn,afDusk;';
+      flowerSetup+='vAfBlade.w=dot(dawnShade,afDawn)+dot(duskShade,afDusk);';
+      bindFlowerSun(material,uniforms);
+    }
+    if(reverse){
+      flowerVaryings+='varying vec4 vAfBack;';
+      flowerAttributes+='attribute vec4 reverseTransfer;';
+      flowerSetup+='vAfBack=reverseTransfer;';
+    }
+  }
+  if(transfer){
+    uniforms.afSunDir={value:SKY_UNIFORMS.sunDir.value};
+    uniforms.afGround={value:SKY_UNIFORMS.groundColor.value};
+    uniforms.afDay=SKY_UNIFORMS.dayFactor;
+    uniforms.afContactFloor={value:kind==='hydria'?.50:.28};
+  }
   if(plate){
     uniforms.afPlate={value:plate};
     uniforms.afGrain={value:new Vector4(...profile.slice(1,5))};
@@ -438,6 +708,7 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
     uniforms.afMask={value:base.armMap};
   }
   let chart='',project='',flags='';
+  if(data==='fort')flags+='#define AF_FORT\n';
   if(data==='aux'||data==='ashlar'||data==='course')flags+='#define AF_COURSES\n';
   if(data==='shaft')flags+='#define AF_COURSES\n#define AF_SHAFT\n';
   if(data==='court'){
@@ -491,6 +762,8 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
         ${varyings}
         uniform vec3 afOrigin;
         ${attributes}
+        ${flowerVaryings}
+        ${flowerAttributes}
         ${chart}`)
       .replace('#include <begin_vertex>','#include <begin_vertex>\n'+motion)
       .replace('#include <project_vertex>',`#include <project_vertex>
@@ -499,9 +772,19 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
         vAfUV=uv;
         vAfDetail=${read};
         ${setup}
+        ${flowerSetup}
         ${project}`);
     let functions='',apply='';
-    if(family==='plate'){
+    if(family==='street'){
+      functions=flags+fineGrain+`
+        uniform sampler2D afPlate;
+        uniform vec4 afGrain;
+        uniform float afWet;
+        #ifdef AF_SECONDARY
+          uniform sampler2D afDetailColor,afMask;
+        #endif`;
+      apply=data==='bedrock'?'\n#define AF_BEDROCK\n'+street:street;
+    }else if(family==='plate'){
       functions=flags+surfaceFunctions;
       apply=surface;
     }else if(leaf){
@@ -532,8 +815,15 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
       functions='uniform float afNight;';
     }else if(family==='decal'){
       apply='diffuseColor.a*=.37*(1.-smoothstep(.04,.9,length(vAfUV-.5)*2.));';
-    }else if(data==='transfer'){
-      apply='diffuseColor.rgb*=.40+.60*clamp(dot(vAfDetail,vec4(1.)),0.,1.);';
+    }else if(blossoms||kind==='hydria'){
+      functions=flowerVaryings+fineGrain;
+      apply=blossoms?bouquet:hydria;
+      if(blossoms)shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',gardenLightChunk());
+    }
+    if(transfer){
+      functions+='\nuniform vec3 afSunDir,afGround; uniform float afDay,afWet,afContactFloor;\n';
+      if(reverse)functions+='#define AF_REVERSE\n';
+      shader.fragmentShader=shader.fragmentShader.replace('#include <aomap_fragment>',stallReturn+'\n#include <aomap_fragment>');
     }
     const hook=basic?'#include <color_fragment>':'#include <normal_fragment_maps>';
     shader.fragmentShader=shader.fragmentShader

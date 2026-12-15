@@ -1,0 +1,42 @@
+{
+  "location": "garlands",
+  "history": {
+    "yearBCE": 406,
+    "findings": [
+      {
+        "view": "flowers",
+        "subject": "Garland makers in the Agora",
+        "status": "interpretation",
+        "evidence": "In Thesmophoriazusae 446–458, a woman describes supporting her children by weaving wreaths in the myrtle market. The comedy attests the trade but leaves the location of individual stalls uncertain.",
+        "model": "Thaleia, her songs and the exact position of her table are fictional. The flower baskets, potted stems and garland between two posts represent her trade.",
+        "sources": [
+          "https://oll-resources.s3.us-east-2.amazonaws.com/oll3/store/titles/2698/Aristophanes_1493-02_Bk.pdf#page=93",
+          "https://agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+8&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+8.pdf#page=37"
+        ]
+      },
+      {
+        "view": "v030",
+        "subject": "Cobbler’s premises at the southwest boundary",
+        "status": "interpretation",
+        "evidence": "The excavators found bone eyelets, iron hobnails and a cup base inscribed with Simon’s name near the Agora boundary stone. Connecting this individual to the cobbler known to Socrates remains a hypothesis.",
+        "model": "The workshop scene borrows that identification. Its reconstructed courtyard, vine shade, stools and workbench do not survive in that arrangement.",
+        "sources": [
+          "https://www.agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+16&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+16.pdf#page=19",
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_agora/Agora_XXI.pdf#page=43"
+        ]
+      },
+      {
+        "view": "v030",
+        "subject": "Storage beside the workbench",
+        "status": "corrected",
+        "evidence": "Fifth-century transport amphoras in the Agora bear commercial marks. The Attic Stelai also record large storage jars known as pithoi. Acropolis Museum AP 1127, a late sixth-century example, has a ring foot and a wide rim.",
+        "model": "Clay storage jars replace the iron-hooped oak casks visible beside the workbench in the earlier view. Their profiles draw on AP 1127. The larger sizes, lids, lugs and positions are interpretations.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/node/23425",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148365.pdf#page=1",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147278.pdf#page=6"
+        ]
+      }
+    ]
+  }
+}

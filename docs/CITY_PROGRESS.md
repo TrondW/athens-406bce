@@ -1,6 +1,18 @@
 # Athens scene log
 
-The next action is on the first location still open in [the plan](CITY_PLAN.md). The ordered camera list lives in `tools/city-scenes.mjs`. All later locations are queued.
+The [city sweep](CITY_PLAN.md) follows the ordered catalog in `tools/city-scenes.mjs`. The cursor advances after each stop. An unresolved motion, visual or historical review stays open for the return visit.
+
+## City circuit · December 15, 2026
+
+The first complete offline circuit covered 35 stops and 160 camera definitions. We inspected 154 earlier city-only frames. The copyist street had no earlier city-only record. All six of its camera slots now work independently of dialogue. The Blender studies show geometry and lighting choices. They cannot establish new game performance.
+
+- **01–05** · Corrected contact and proportion on the hydria, rebuilt the market light fields, seated the cart on the road, and widened the framing around the olive. The historical street uses compacted earth with separate wear at cart routes.
+- **06–13** · Rendered the eight rooms in sequence. Revised the water jars, suspended warp weights, clay wheel, tavern marks, hopper mill, press and carving bench. The detailed light field includes all eight exterior shells.
+- **14–23** · Removed iron-hooped storage barrels from the historical streets. Reframed the theatre court, east Odeion, cliff and bastion. The shrine chronology and the shape of several rooflines remain under review.
+- **24–30** · Sampled the actual doorsteps before seating pots, wool baskets and stone work. Rebuilt the vineyard with individually grounded trunks and gave gate and curtain masonry local contact shading.
+- **31–35** · Reframed the Eridanos bend, near-bank crossing and Ilissos valley. Corrected the Mouseion sightline. Inspect vegetation and distant road repetition on the return circuit.
+
+The individual passages below retain the original capture history. For current issues use `npm run city:loop` and the per-location records, then repeat the full visible survey against the latest build.
 
 ## 01 · Parthenon — in progress
 

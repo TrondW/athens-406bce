@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Athens · 406 BCE · Scene notebook</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#161716;color:#f4ebd9;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1360px;margin:auto;padding:20px 4vw 60px}
+header,nav,.line,footer{display:flex;align-items:center;gap:14px;justify-content:space-between}
+header{padding:7px 0 18px;border-bottom:1px solid #4c473b}
+b,.label{letter-spacing:.16em;text-transform:uppercase;font-size:11px;color:#d9b37b;font-weight:600}
+select,button{background:#212220;color:#faf1de;font:inherit;border:1px solid #565349;border-radius:4px;padding:8px 13px;cursor:pointer}
+select{max-width:53vw;text-overflow:ellipsis}
+button:hover,button:focus,select:focus{border-color:#dbb480;color:white}
+h1{font:400 clamp(28px,3.6vw,56px)/1.1 Baskerville,Georgia,serif;letter-spacing:-.023em;margin:22px 0}
+nav{gap:7px}nav button{font-size:21px;line-height:1}
+figure{margin:0;position:relative;background:#101110}
+#hero{display:block;width:100%;height:clamp(230px,58vh,780px);object-fit:contain;cursor:zoom-in}
+#hero.large{height:auto;cursor:zoom-out}
+#title{max-width:85%}
+figcaption{position:absolute;bottom:12px;left:12px;background:#151613d9;padding:5px 10px;font-size:12px;color:#f4ebd9}
+#strip{display:flex;overflow:auto;gap:8px;padding:12px 0 16px}
+#strip button{border:1px solid transparent;background:none;padding:4px;color:#bdb8aa;font-size:12px;text-align:left;white-space:nowrap}
+#strip button[aria-pressed=true]{border-color:#e1b87d;color:#fff2db}
+#strip img{display:block;width:112px;height:62px;object-fit:cover;margin-bottom:2px}
+section{display:grid;grid-template-columns:1.1fr 1fr;border-top:1px solid #4c473b;padding-top:20px;gap:7%}
+p{margin:6px 0 14px}
+#note{font:400 22px/1.38 Baskerville,Georgia,serif;max-width:46ch}
+details{border-bottom:1px solid #49493f;padding:0 0 12px;margin:0 0 12px;color:#d1cec1;font-size:14px}
+summary{cursor:pointer;color:#efebdf;font-size:15px}
+a{color:#e6bf86}small,footer{color:#aaa99d;font-size:13px}footer{margin-top:26px}
+@media(max-width:720px){section{display:block}header{flex-wrap:wrap}select{max-width:94vw;width:100%}#hero{height:auto}#hero.large{width:152%}figure{overflow:auto}#strip img{width:85px;height:49px}details{margin-top:18px}#title{max-width:72%}figcaption{font-size:10px;bottom:4px;left:4px}footer{display:block}}
+</style>
+<main>
+<header><b>Athens &nbsp; / &nbsp; 406 BCE</b><select aria-label="Choose a location" id="place"></select></header>
+<div class="line"><h1 id="title"></h1><nav><button id="prev" aria-label="Previous location">←</button><button id="next" aria-label="Next location">→</button></nav></div>
+<figure><img id="hero" alt=""><figcaption id="caption"></figcaption></figure>
+<div id="strip" aria-label="Views"></div>
+<section>
+<div><div class="label">What to inspect</div><p id="note"></p><small id="info"></small></div>
+<div><details><summary id="checks"></summary><ul id="issues"></ul></details>
+<details><summary id="evidence"></summary><div id="references"></div></details></div>
+</section>
+<footer><span id="status"></span><span>← → locations &nbsp; · &nbsp; ↑ ↓ views &nbsp; · &nbsp; Click image to enlarge</span></footer>
+</main>
+<script>
+const {book,summary}=/*CITY_DATA*/null;
+const el=name=>document.getElementById(name);
+let index=0,current=0;
+const two=n=>String(n).padStart(2,'0');
+for(const [i,s] of book.entries())el('place').add(new Option(two(i+1)+'   /   '+s.title,s.id));
+el('status').textContent=summary.stops+' locations · '+summary.archived+' earlier views · '+summary.approved+' signed off';
+function show(k){
+  const frames=book[index].frames;
+  if(!frames.length){
+    el('hero').removeAttribute('src');el('caption').textContent='Awaiting a current view';return;
+  }
+  current=(k+frames.length)%frames.length;
+  const f=frames[current];
+  el('hero').src=f.url;el('hero').alt=book[index].title+' · '+f.label;el('hero').className='';
+  el('caption').textContent=f.source+'   /   '+f.label;
+  const thumbs=Array.from(el('strip').children);
+  for(const [j,b] of thumbs.entries())b.setAttribute('aria-pressed',String(j===current));
+  const active=thumbs[current],strip=el('strip');
+  strip.scrollLeft=active.offsetLeft-strip.offsetLeft-(strip.clientWidth-active.clientWidth)/2;
+}
+function visit(n){
+  index=(n+book.length)%book.length;
+  const s=book[index];
+  el('place').value=s.id;el('title').textContent=s.title;el('note').textContent=s.note;
+  el('info').textContent=two(index+1)+' / '+book.length+'   ·   '+s.probes+' geometry checks   ·   '+s.archived+' earlier game views';
+  el('strip').replaceChildren();
+  for(const [j,f] of s.frames.entries()){
+    const b=document.createElement('button'),pic=new Image();
+    pic.alt='';pic.src=f.url;b.append(pic,f.label);b.title=f.source;
+    b.onclick=()=>show(j);el('strip').append(b);
+  }
+  el('issues').replaceChildren();el('references').replaceChildren();
+  el('checks').textContent='Outstanding checks and earlier timing flags ('+s.issues.length+')';
+  for(const issue of s.issues){const li=document.createElement('li');li.textContent=issue;el('issues').append(li)}
+  el('evidence').textContent='Historical notes and sources ('+s.history.length+')';
+  for(const [item,status,model,url] of s.history){
+    const p=document.createElement('p'),link=document.createElement('a');
+    link.href=url;link.textContent=item;link.target='_blank';link.rel='noopener noreferrer';
+    p.append(link,' · '+status,document.createElement('br'),model);el('references').append(p);
+  }
+  show(0);
+}
+el('place').onchange=()=>visit(el('place').selectedIndex);
+el('prev').onclick=()=>visit(index-1);el('next').onclick=()=>visit(index+1);
+el('hero').onclick=()=>el('hero').classList.toggle('large');
+document.addEventListener('keydown',event=>{
+  if(event.target.tagName==='SELECT'||event.altKey||event.metaKey||event.ctrlKey)return;
+  const delta={ArrowLeft:()=>visit(index-1),ArrowRight:()=>visit(index+1),ArrowDown:()=>show(current+1),ArrowUp:()=>show(current-1)};
+  if(delta[event.key]){event.preventDefault();delta[event.key]()}
+});
+visit(Math.max(0,book.findIndex(s=>s.id===location.hash.slice(1))));
+</script></html>

@@ -142,3 +142,29 @@ test('each pointed transport jar has a pair of handles and a stand seated on the
     for (const p of foot) assert.ok(gap(p) > -.005);
   }
 });
+
+import {barrowContacts,barrowCargo} from '../src/city/barrow.js';
+
+test('both tyres, the two resting legs and the load follow the sloping Tripods apron',()=>{
+  const cart=city.getObjectByName('athens-wooden-handbarrows');
+  const iron=city.getObjectByName('athens-handbarrows-iron-strapping');
+  const m=new T.Matrix4(),other=new T.Matrix4();
+  let checked=0;
+  for(let i=0;i<cart.count;i++){
+    cart.getMatrixAt(i,m);
+    if(m.elements[12]!==222||m.elements[14]!==58)continue;
+    checked++;
+    iron.getMatrixAt(i,other);
+    assert.ok(other.equals(m));
+    for(const contact of barrowContacts){
+      const d=gap(new T.Vector3(...contact).applyMatrix4(m));
+      assert.ok(d<=.001&&d>-.007,'contact distance '+d);
+    }
+    const cargo=barrowCargo(m,-.20,-.34,.4,.86);
+    const point=new T.Vector3(cargo.x,cargo.y,cargo.z).applyMatrix4(m.clone().invert());
+    assert.ok(point.distanceTo(new T.Vector3(-.20,.53,-.34))<1e-6);
+    assert.ok(new T.Vector3(0,1,0).applyQuaternion(cargo.quaternion)
+      .distanceTo(new T.Vector3(0,1,0).transformDirection(m))<1e-6);
+  }
+  assert.equal(checked,1);
+});

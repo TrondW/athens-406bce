@@ -2,7 +2,7 @@
 // R is reduced sky exposure at the masonry. G is compacted soil from
 // the stair landings to the edge of nearby roads. No extra ground mesh.
 import {DataTexture, RGFormat, LinearFilter, LinearMipmapLinearFilter} from 'three/webgpu';
-import {ANCIENT_ROADS} from './athens_master_plan.js';
+import {ANCIENT_ROADS,roadWidthAt} from './athens_master_plan.js';
 
 export const showApproaches = new URLSearchParams(globalThis.location?.search).get('approaches') !== '0';
 export const planSpan = 1792;
@@ -25,14 +25,15 @@ export function approachTexture() {
 // Precompute segment bounds. Reject the far majority with four compares.
 export function streetSegments(roads) {
   const segments=[];
-  for (const {width,pts} of roads) {
+  for (const road of roads) {
+    const {width,pts}=road;
     const radius=width*.5;
     for (let i=1; i<pts.length; i++) {
       const [x,z]=pts[i-1], [u,v]=pts[i];
       const dx=u-x, dz=v-z, len2=dx*dx+dz*dz;
       if (len2<.0001) continue;
       const limit=radius+16;
-      segments.push({x,z,dx,dz,radius,inv:1/len2,
+      segments.push({road,x,z,dx,dz,radius,inv:1/len2,
         minX:Math.min(x,u)-limit,maxX:Math.max(x,u)+limit,
         minZ:Math.min(z,v)-limit,maxZ:Math.max(z,v)+limit});
     }
@@ -49,7 +50,7 @@ export function vergeTarget({x,z,rotY},segments) {
     if (x<seg.minX || x>seg.maxX || z<seg.minZ || z>seg.maxZ) continue;
     const t=Math.max(0,Math.min(1,((x-seg.x)*seg.dx+(z-seg.z)*seg.dz)*seg.inv));
     const dx=seg.x+t*seg.dx-x, dz=seg.z+t*seg.dz-z;
-    const d=Math.sqrt(dx*dx+dz*dz), gap=d-seg.radius;
+    const d=Math.sqrt(dx*dx+dz*dz), gap=d-roadWidthAt(seg.road,x,z)*.5;
     if (gap<.55) return null;
     if (gap>16) continue;
     const facing=(dx*nx+dz*nz)/d;
