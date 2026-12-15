@@ -1,3 +1,4 @@
+import {sanctuary} from '../arch/naos.js';
 import { agoraStoa } from '../arch/agora-stoa.js';
 import { summitPoint } from '../world/parthenon-axis.js';
 import { doorSwing } from '../arch/temple.js';
@@ -349,7 +350,7 @@ export class AthensCollisionWorld {
         const { positions, cw, t, z1, zPorchF, D, pD, pxs, doorW } = temple;
         const slab=(x,z,w,d,name)=>this._addLocalOBB(spec,x,z,w,d,min,max,'monument:parthenon-'+name);
         slab(0,partitionZ-.12,cw/2-t,.6,'partition');
-        slab(0,.625,2.79,1.875,'plinth');
+        slab(0,sanctuary.centre,sanctuary.halfWidth,sanctuary.halfDepth,'plinth');
         for(const [x,z,w] of coffers)slab(x,z,w/2+.04,.46,'chest');
         for(const [x,,z] of chamberLamps)
           this._addLocalCyl(spec,x,z,.43,min,max,'monument:parthenon-lamp',{blocksCamera:true});

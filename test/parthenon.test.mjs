@@ -1,3 +1,4 @@
+import {sanctuary,plinthTop} from '../src/arch/naos.js';
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -159,7 +160,7 @@ test('both doors admit a walking capsule and both chambers retain their walls an
     }
   }
   for(const [x,z,part] of [[0,-7.2,'partition'],[-3.41,-19.95,'inner'],[6.74,6.74,'inner'],
-    [0,2.41,'plinth'],[-2.05,-10.3,'lamp'],[3.48,3.14,'lamp'],[4.15,-9.2,'chest']])
+    [0,2.41,'plinth'],[-2.05,-10.3,'lamp'],[4.65,3.7,'lamp'],[3.87,2.47,'plinth'],[4.15,-9.2,'chest']])
     assert.equal(hit(x,z),'monument:parthenon-'+part);
 });
 
@@ -213,9 +214,9 @@ test('the cast sits on the dais, clears the beams and retains two finishes and c
   const cast=readCast(bytes);
   cast.computeBoundingBox();
   const {min,max}=cast.boundingBox;
-  assert.ok(min.x+x>-2.79 && max.x+x<2.79 && min.z+z>-1.25 && max.z+z<2.5);
-  assert.ok(Math.abs(min.y+y-1.59)<.002 && max.y+y>9.7 && max.y+y<9.97);
-  assert.ok(cast.index.count%3===0 && cast.index.count<=3*55000);
+  assert.ok(Math.max(Math.abs(min.x+x),Math.abs(max.x+x))<sanctuary.halfWidth && min.z+z>-1.45 && max.z+z<2.65);
+  assert.ok(Math.abs(min.y+y-plinthTop)<.002 && Math.abs(max.y+y-12.014)<.003);
+  assert.ok(cast.index.count%3===0 && cast.index.count<=3*89000);
   const a=cast.attributes.finish;
   assert.equal(a.count,cast.attributes.position.count);
   assert.ok(a.array.every(k=>k>=0&&k<=1));
@@ -241,14 +242,14 @@ test('every inner shaft rests on one dressed block, with its capital bearing aga
   const {Mesh,Raycaster,Vector3}=await import('three');
   const floor=new Mesh(temple.mb.tiles.geometry());
   const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,1);
-  for(const [name,top,r] of [['westIonic',9.74,.725],['eastLower',5.86,.545],['eastUpper',10.19,.365]]){
+  for(const [name,top,r] of [['westIonic',9.74,.725],['eastLower',6.76,.545],['eastUpper',12.61,.365]]){
     const {geometry,matrices}=temple.inst.get(name);
     geometry.computeBoundingBox();
     for(const {elements:m} of matrices){
       const [x,base,z]=m.slice(12,15);
       assert.ok(Math.abs(geometry.boundingBox.max.y+base-top)<1e-5);
       assert.ok(Math.abs(geometry.boundingBox.min.y)<1e-5);
-      if(name==='eastUpper'){assert.equal(base,6.35);continue}
+      if(name==='eastUpper'){assert.equal(base,7.41);continue}
       for(let j=0;j<8;j++){
         const u=x+r*Math.cos(j*Math.PI/4),v=z+r*Math.sin(j*Math.PI/4);
         ray.ray.origin.set(u,1,v);
@@ -322,4 +323,70 @@ test('each inner column has one contact patch confined to the dressed face of it
     assert.ok(s.centre>0&&s.edge>0);
   }
   assert.equal(new Set(seats.map(s=>[...s.tones][0])).size,27);
+});
+
+test('the east roof clears the crest and closes against both walls above the portico',async()=>{
+  const {DoubleSide,Mesh,MeshBasicMaterial,Raycaster,Vector3}=await import('three');
+  const material=new MeshBasicMaterial({side:DoubleSide});
+  const shell=['interior','marble','gold'].map(key=>new Mesh(temple.mb[key].geometry(),material));
+  const ray=new Raycaster(new Vector3(),new Vector3(0,1,0),0,4);
+  for(const x of [-2.25,.04,1.17])for(const z of [-.13,.65,1.1]){
+    ray.ray.origin.set(x,10,z);
+    const hit=ray.intersectObjects(shell,false)[0];
+    assert.ok(hit && hit.point.y>=sanctuary.ceiling-.342 && hit.point.y<=sanctuary.ceiling+.002);
+    assert.ok(hit.point.y-sanctuary.pavement-sanctuary.crest>1.2);
+  }
+  for(const sign of [-1,1]){
+    ray.ray.direction.set(sign,0,0);
+    for(const y of [12.85,12.939,12.99,13.12,13.33]){
+      ray.ray.origin.set(8.31*sign,y,7.6);
+      const hit=ray.intersectObjects(shell,false)[0];
+      assert.ok(hit && Math.abs(Math.abs(hit.point.x)-(plan.cw/2-plan.t))<.031,'open wall at '+[sign,y]);
+    }
+  }
+  for(const m of shell)m.geometry.dispose();
+  material.dispose();
+});
+
+test('a visitor can circle the full pedestal in either direction without touching the lamps',()=>{
+  for(const sign of [-1,1]){
+    const path=[[0,12],[0,5.4],[5.58,5.4],[5.58,-2.6],[0,-2.6]];
+    for(let j=1;j<path.length;j++){
+      const [x,z]=path[j-1],[u,v]=path[j];
+      const steps=Math.ceil(Math.hypot(u-x,v-z)/.08);
+      for(let k=0;k<=steps;k++){
+        const point=[sign*(x+(u-x)*k/steps),z+(v-z)*k/steps];
+        const coords=summitPoint(...point);
+        const y=parthenonFloor(profile,...coords);
+        assert.ok(Math.abs(y-profile.base-sanctuary.pavement)<.002,'step on path at '+point);
+        assert.equal(world.resolveCapsule(...coords,y).hitTag,null,'walking path at '+point);
+      }
+    }
+  }
+});
+
+test('Nike, the stone inlays and the recessed figures survive the single-draw cast',async()=>{
+  const {castPosition,readCast,templeCast}=await import('../src/arch/parthenon-cast.js');
+  const {reliefFigures}=await import('../pipeline/parthenon-bands.mjs');
+  const base=readCast(readFileSync(new URL('../src/data/parthenon-cast.bin',import.meta.url)));
+  const sculpture=templeCast(base,reliefFigures());
+  const {position,finish}=sculpture.attributes;
+  assert.equal(position.count,finish.count);
+  assert.ok(sculpture.index.count>base.index.count && sculpture.index.array.every(i=>i<position.count));
+  let inlays=0,feathers=0,field=0;
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i)+castPosition[0],y=position.getY(i)+castPosition[1],z=position.getZ(i)+castPosition[2];
+    if(finish.getY(i)===0){
+      assert.ok(y>10.26 && y<10.49 && x>0 && x<.56 && finish.getX(i)===1);
+      inlays++;
+    }
+    if(x< -3.33 && y>8.65)feathers++;
+    if(i>=base.attributes.position.count){
+      assert.ok(y>sanctuary.pavement+.42 && y<plinthTop-.231 && z>2.35 && z<2.5);
+      field++;
+    }
+  }
+  assert.ok(inlays>100 && feathers>70 && field>5000);
+  assert.equal(base.attributes.position.getY(0),position.getY(0));
+  base.dispose();sculpture.dispose();
 });

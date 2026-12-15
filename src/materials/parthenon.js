@@ -1,10 +1,11 @@
 // The interior has no sky view. Approximate the two great openings and
 // clustered oil lamps locally so no city-wide point lights are needed.
 import { MeshStandardNodeMaterial } from 'three/webgpu';
-import {attribute,cameraPosition,clamp,float,mix,modelWorldMatrixInverse,
+import {atan,asin,attribute,cameraPosition,clamp,float,mix,modelWorldMatrixInverse,
   normalLocal,positionLocal,pow,reflect,smoothstep,texture,vec2,vec3,vec4} from 'three/tsl';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 import { getPbrSet } from './pbr_textures.js';
+import { sanctuary } from '../arch/naos.js';
 import { chamberLamps } from '../arch/parthenon.js';
 
 function reflectedRay(n=normalLocal.normalize()){
@@ -12,13 +13,29 @@ function reflectedRay(n=normalLocal.normalize()){
   return reflect(positionLocal.sub(localEye).normalize(),n);
 }
 
-export function castMaterial(){
+// Intersect the eye ray with the walls before sampling the sky return.
+// This keeps the doorway fixed in place from the pedestal to the crest.
+// The raw equirectangular image has +X to the left, +Y at its upper pole.
+function roomReflection(map,ray){
+  const {lo,hi,centre,scale}=map.userData.room;
+  const far=vec3(...hi).sub(positionLocal).div(ray.max(.00001));
+  const near=positionLocal.sub(vec3(...lo)).div(ray.negate().max(.00001));
+  const t=far.min(near);
+  const dir=positionLocal.add(ray.mul(t.x.min(t.y).min(t.z))).sub(vec3(...centre)).normalize();
+  const uv=vec2(float(.5).sub(atan(dir.x,dir.z.add(.000001)).div(2*Math.PI)),
+                asin(dir.y.clamp(-1,1)).div(Math.PI).add(.5));
+  const value=texture(map,uv).rgb;
+  return value.mul(value).mul(scale*1.82);
+}
+
+export function castMaterial(probe=null){
   const mat=new MeshStandardNodeMaterial();
   mat.name='Pallas · gold and ivory';
   const mask=attribute('finish','vec2');
   const ivory=mask.x,ao=mask.y.mul(.87).add(.13);
   const gold=vec3(.825,.44,.101);
-  const albedo=mix(gold,vec3(.81,.709,.535),ivory);
+  const sheet=mix(gold,vec3(.81,.709,.535),ivory);
+  const albedo=mix(vec3(.43,.55,.53),sheet,smoothstep(0,.001,mask.y));
   mat.colorNode=albedo.mul(ao);
   mat.roughnessNode=mix(.295,.49,ivory);
   mat.metalnessNode=mix(.86,.025,ivory);
@@ -28,10 +45,12 @@ export function castMaterial(){
   const opening=pow(clamp(r.z,0,1),12).mul(float(1).sub(smoothstep(.035,.24,r.x.abs())));
   const marble=pow(clamp(r.dot(vec3(-.745,.18,.642)),0,1),13);
   const lit=clamp(n.dot(vec3(-.61,.241,.755)),0,1);
-  const glints=opening.mul(1.48).add(marble.mul(.78)).mul(mix(1,.054,ivory));
+  const cool=vec3(.84,.909,1);
+  const windowLight=probe?roomReflection(probe,r):cool.mul(opening.mul(1.48).add(marble.mul(.78)));
+  const glints=windowLight.mul(mix(1,.054,ivory));
   const bounce=lit.mul(mix(.16,.305,ivory)).add(.043);
   const floor=clamp(n.y.negate(),0,1).mul(vec3(.097,.041,.015));
-  const window=vec3(.84,.909,1).mul(glints.add(bounce)).mul(SKY_UNIFORMS.dayFactor);
+  const window=glints.add(cool.mul(bounce)).mul(SKY_UNIFORMS.dayFactor);
   mat.emissiveNode=albedo.mul(window.add(floor)).mul(ao.mul(ao));
   return mat;
 }
@@ -80,7 +99,7 @@ export function floorLight(mesh,flicker){
   }
   // Convolve the tall gilt form as a broad vertical source. The angular
   // estimate is local to the east aisle and fades out behind the dais.
-  const axis=vec2(0,.6).sub(p.xz);
+  const axis=vec2(0,sanctuary.centre).sub(p.xz);
   const along=clamp(r.xz.dot(axis).div(axis.dot(axis).add(.005).sqrt()),0,1);
   const breadth=pow(along,24);
   const shine=breadth.mul(gloss).mul(smoothstep(2.45,4.5,p.z));

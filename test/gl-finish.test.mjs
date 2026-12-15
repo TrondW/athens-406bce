@@ -209,3 +209,37 @@ test('lamp reflections follow the two chamber centres and stay behind the correc
   assert.match(stone.fragmentShader,/#define AF_CHAMBER/);
   assert.match(stone.fragmentShader,/agBounce\(enu,N\)/);
 });
+
+test('the filtered room reflection faces the east door and survives conversion from the node material',async()=>{
+  const {readFileSync}=await import('node:fs');
+  const {readSanctuaryProbe}=await import('../src/arch/naos-probe.js');
+  const {castMaterial}=await import('../src/materials/parthenon.js');
+  const bytes=readFileSync(new URL('../src/data/naos-radiance.bin',import.meta.url));
+  const map=readSanctuaryProbe(bytes);
+  assert.equal(map.wrapS,T.RepeatWrapping);
+  assert.equal(map.wrapT,T.ClampToEdgeWrapping);
+  assert.equal(map.flipY,false);
+  const {centre,scale,lo,hi}=map.userData.room;
+  assert.ok(centre.every((v,i)=>lo[i]<v&&v<hi[i]));
+  const {width,height,data}=map.image;
+  const radiance=(u,v)=>(data[4*(v*height*width+u*width)]/255)**2*scale;
+  for(const u of [0,.25,.75])assert.ok(radiance(.5,.5)>4*radiance(u,.5));
+  const {convert}=createGLFinishes({textures:plates()});
+  const mesh=part('Pallas · gold and ivory',{finish:2});
+  const backup=convert(castMaterial(),mesh);
+  const material=convert(castMaterial(map),mesh);
+  const shader=compile(material);
+  assert.equal(shader.uniforms.afSkyReturn.value,map);
+  assert.deepEqual(shader.uniforms.afProbe.value.toArray(),[...centre,scale]);
+  assert.deepEqual(shader.uniforms.afLow.value.toArray(),lo);
+  assert.deepEqual(shader.uniforms.afHigh.value.toArray(),hi);
+  assert.match(shader.fragmentShader,/#define AF_PROBE/);
+  assert.doesNotMatch(compile(backup).fragmentShader,/#define AF_PROBE/);
+  assert.notEqual(material.customProgramCacheKey(),backup.customProgramCacheKey());
+  assert.throws(()=>readSanctuaryProbe(bytes.subarray(4)));
+  assert.throws(()=>readSanctuaryProbe(bytes.subarray(0,-4)));
+  const invalid=Buffer.from(bytes);
+  invalid.writeFloatLE(NaN,20);
+  assert.throws(()=>readSanctuaryProbe(invalid));
+  map.dispose();
+});

@@ -14,8 +14,8 @@ import {computeAthensSkyState} from '../src/geo/ephemeris.js';
 import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
 import {THEMISTOCLEAN_WALL_RING as circuit} from '../src/city/athens_master_plan.js';
 import {buildParthenon,parthenonFloor,approaches,parthenon as p,chamberLamps} from '../src/arch/parthenon.js';
-import {parthenonBands} from './parthenon-bands.mjs';
-import {readCast,castPosition} from '../src/arch/parthenon-cast.js';
+import {parthenonBands,reliefFigures} from './parthenon-bands.mjs';
+import {readCast,castPosition,templeCast} from '../src/arch/parthenon-cast.js';
 import {summitPoint} from '../src/world/parthenon-axis.js';
 import {readReeds} from '../src/living/reeds.js';
 import {buildFestival} from '../src/living/festival.js';
@@ -116,7 +116,8 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
     }
     for(const part of B.inst.values())for(const m of part.matrices)mesh(part.geometry,root.clone().multiply(m),marble);
     const pigment={madder:[.283,.046,.02],blue:[.021,.073,.162],bronze:[.127,.093,.055],ochre:[.633,.48,.402],gold};
-    parthenonBands().traverse(obj=>{
+    const figures=reliefFigures();
+    parthenonBands(figures).traverse(obj=>{
       if(!obj.isMesh)return;
       const frame=root.clone().multiply(obj.matrixWorld);
       const color=pigment[obj.material.name]??marble;
@@ -127,7 +128,17 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
         mesh(obj.geometry,frame.clone().multiply(m),color);
       }
     });
-    mesh(readCast(readFileSync('src/data/parthenon-cast.bin')),root.clone().multiply(pose(...castPosition)),gold);
+    const cast=templeCast(readCast(readFileSync('src/data/parthenon-cast.bin')),figures);
+    const matrix=root.clone().multiply(pose(...castPosition)), ivory=[.81,.709,.535];
+    const {position,finish}=cast.attributes, stone=[.135,.128,.094];
+    const indices=cast.index.array;
+    for(let i=0;i<indices.length;i+=3){
+      const j=indices[i],k=indices[i+1],l=indices[i+2];
+      a.fromBufferAttribute(position,j).applyMatrix4(matrix);
+      b.fromBufferAttribute(position,k).applyMatrix4(matrix);
+      c.fromBufferAttribute(position,l).applyMatrix4(matrix);
+      triangle(a,b,c,finish.getY(j)===0?stone:finish.getX(j)+finish.getX(k)+finish.getX(l)>1.5?ivory:gold);
+    }
     for(const pos of chamberLamps)mesh(box,root.clone().multiply(pose(...pos,0,.16,.24,.16)),black,[34,13,3]);
   }
   if(street){

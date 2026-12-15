@@ -26,9 +26,15 @@ The [first scene in the plan](CITY_PLAN.md) is the Parthenon. Use `/?start=parth
 - **Still open** at 01. The first frame took 41.5 seconds. The evening paving and east elevation peaked at 100.8 and 115.2 ms respectively. Improve the procession poses, variation between the carved panels, contact in the lamplit chamber and motion coverage from the east door. Keep the current [three-way comparison and walkthrough](http://localhost:8080/out/parthenon/Parthenon.html) as the baseline. The last recording is a separate 20.19 s traversal, with a 49 ms difference between the track ends. The measured route ends back on the porch.
 - Rebuild the review with `node tools/city-proof.mjs parthenon portico threshold-3 naos-1 pentelic-1 hearth-1 threshold-1` and `node tools/parthenon-review.mjs threshold-3 portico threshold-1`. The linked Blender source is `out/parthenon/Parthenon.blend`. Save edits to a separate copy before running the release command again.
 
+### East sanctuary and roof
+
+The [new studies](http://localhost:8080/out/parthenon/Parthenon.html#east) follow [the historical audit](SANCTUARY_EVIDENCE.md). The packed Blender file has 23 linked scenes. The new cameras are `victory`, `pandora` and `aisle`. The chamber has a higher ceiling, a wider pedestal with a narrative relief and a new bearing arm for Nike. The sculpture combines two SMK casts. The gable now meets the rake at all four corners and both ridge ends close against the cap tiles.
+
+The summit bake covers 1,787,459 triangles at 768 paths per active texel and five diffuse bounces. A separate sky-return panorama supplies reflections on the sculpture. Doorway visibility now omits hidden shafts, sculpture and chests on eligible frames. Frame times still require a new foreground run. The archived `lion-east` and `stone-walk` videos predate these changes.
+
 ### Chamber floors and historical review
 
-The [architectural record](ARCHITECTURE_AUDIT.md) explains the 406 BCE reconstruction. Each eastern tier now has 23 Doric supports. The first drums meet separate bearing stones along the two aisles and the return. The four western Ionic bases stand on bedding slabs. Compare the [two chambers and their column feet](http://localhost:8080/out/parthenon/Parthenon.html#bases). The Blender release contains 20 linked scene setups and eight rendered studies. The sanctuary figure is a substitute for the lost Athena.
+The [architectural record](ARCHITECTURE_AUDIT.md) explains the 406 BCE reconstruction. Each eastern tier now has 23 Doric supports. The first drums meet separate bearing stones along the two aisles and the return. The four western Ionic bases stand on bedding slabs. Compare the [two chambers and their column feet](http://localhost:8080/out/parthenon/Parthenon.html#bases). The original floor studies used the earlier statue. Their measurements remain archived below.
 
 | Pass | Western climb | East entry and exit | Conditions |
 | --- | ---: | ---: | --- |

@@ -362,15 +362,19 @@ export function peripteralTemple(o = {}) {
   // ---------------------------------------------------------------- pediments + roof
   const hR = 0.32 * D, simaH = 0.24 * D;
   const half = ax + fA + ovE;
+  const gutterWidth = 0.35 * D;
   const pedInfo = [];
   for (const R of [runs[0], runs[2]]) {
-    const res = pediment(B, R.run, { yBase: yTop, fA, ov: ovE, D, pitch, hR, simaH, acroteria: o.acroteria ?? 'palmette', corners: o.corners ?? 'palmette', detail, gild: o.gild ?? 0, pediments: B.info.pediments, acroScale: o.acroScale ?? 1, apexGroup: o.apexGroup, rakingAntefixes: o.rakingAntefixes ?? detail > 0.45, recess: o.pedRecess ?? 0 });
+    const res = pediment(B, R.run, { yBase: yTop, fA, ov: ovE, D, pitch, hR, simaH,
+      returnWidth: o.eaves ? gutterWidth : 0, acroteria: o.acroteria ?? 'palmette', corners: o.corners ?? 'palmette', detail, gild: o.gild ?? 0, pediments: B.info.pediments, acroScale: o.acroScale ?? 1, apexGroup: o.apexGroup, rakingAntefixes: o.rakingAntefixes ?? detail > 0.45, recess: o.pedRecess ?? 0 });
     pedInfo.push(res);
   }
   const yEaves = yTop + hR / Math.cos(pitch);
-  // flank eaves course (gutter) under the antefixes
+  // The fitted rake owns each corner. End the long course at its back
+  // instead of laying two coincident front faces over one another.
+  const gutterEnd = o.eaves ? az + pedInfo[0].back : az + fA + ovE;
   for (const s of [-1, 1]) {
-    box(B.marble, [s < 0 ? -half : half - 0.35 * D, yTop, -az - fA - ovE], [s < 0 ? -half + 0.35 * D : half, yEaves, az + fA + ovE], 0.01 * D, [0.05, 0.3, 0.6, 0]);
+    box(B.marble, [s < 0 ? -half : half - gutterWidth, yTop, -gutterEnd], [s < 0 ? -half + gutterWidth : half, yEaves, gutterEnd], 0.01 * D, [0.05, 0.3, 0.6, 0]);
     if ((o.gild ?? 0) > 0) box(B.gold, [s < 0 ? -half - 0.012 : half - 0.02, yEaves - 0.06 * D, -az - fA - ovE], [s < 0 ? -half + 0.02 : half + 0.012, yEaves - 0.035 * D, az + fA + ovE], 0, [0.2, 0.3, 0, 0]);
   }
   const roof = tiledRoof(B, { xo: half, z0: -az - fA - ovE + 0.1 * D, z1: az + fA + ovE - 0.1 * D,
@@ -380,7 +384,15 @@ export function peripteralTemple(o = {}) {
   // ---------------------------------------------------------------- ceiling (beams + coffers) over the peristyle
   const ceilY = colH + hA + hF * 0.85;
   const mbI = B.mb.interior;
-  box(mbI, [-ax - fA + dA, ceilY, -az - fA + dA], [ax + fA - dA, ceilY + 0.4, az + fA - dA], 0, [0.4, 0, 0, 0]);
+  const deckX=ax+fA-dA, deckZ=az+fA-dA;
+  const deck=o.highCella ? [
+    [-deckX,-deckZ,deckX,z0+t/2], [-deckX,z1-t/2,deckX,deckZ],
+    [-deckX,z0+t/2,-cw/2+t/2,z1-t/2], [cw/2-t/2,z0+t/2,deckX,z1-t/2],
+  ] : [[-deckX,-deckZ,deckX,deckZ]];
+  for(const [x,z,X,Z] of deck){
+    box(mbI,[x,ceilY,z],[X,ceilY+.4,Z],0,[.4,0,0,0]);
+    B.occBox([x,ceilY,z],[X,ceilY+.4,Z]);
+  }
   // beams across the aisles
   const beamW = 0.32, beamH = 0.42;
   for (const s of [-1, 1]) {
@@ -458,7 +470,7 @@ export function peripteralTemple(o = {}) {
   // statue slot inside the cella (cult statue, faces the door)
   B.info.statues.push({ pos: [0, floorY, (z0 + z1) / 2 - 2], dir: [0, 0, 1], size: Math.min(colH * 0.95, wallTop - floorY - 0.8), tag: 'temple-cella', interior: true });
   // ceiling occluder (interior) + cella interior volume closed
-  B.occBox([-ax - fA + dA, ceilY, -az - fA + dA], [ax + fA - dA, ceilY + 0.4, az + fA - dA]);
+
   // ---------------------------------------------------------------- info
   B.info.anchors = { W, L, D, colH, crepH, yTop, yEaves, yRidge: roof.yRidge, pitch, half, fA, ax, az, cw, zPorchF, zPorchB, columns: positions.map(([x, z]) => [x, z]), porchColumns: pxs, ovE };
   B.info.footprint = { hw: W / 2 + (o.steps ?? 3) * (o.tread ?? 0.7) + 0.3, hd: L / 2 + (o.steps ?? 3) * (o.tread ?? 0.7) + 0.3 + (o.stairs ? 0 : 0) };

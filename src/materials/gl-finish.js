@@ -3,6 +3,7 @@
 // fields, even after the district builder has merged unlike objects.
 import * as T from 'three';
 import {getPbrSet} from './pbr_textures.js';
+import {probeName} from '../arch/naos-probe.js';
 import {installFinish} from './gl-finish-shader.js';
 
 // The node graph stores many of its colors in uniforms, leaving the normal
@@ -205,7 +206,8 @@ export function createGLFinishes({
     const atlas=wall?nodeTexture(source.aoNode,'house-wall-visibility'):
       source.name==='Acropolis • worn court paving'?nodeTexture(source.aoNode,'Acropolis · monument contact'):
       data==='slip'?nodeTexture(source.colorNode):null;
-    installFinish(target,{kind,data,profile,plate,base,atlas,shared});
+    const probe=data==='finish'?nodeTexture(source.emissiveNode,probeName):null;
+    installFinish(target,{kind,data,profile,plate,base,atlas,shared,probe});
     variants.set(key,target);
     return target;
   }

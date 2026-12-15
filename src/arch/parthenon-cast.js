@@ -1,7 +1,10 @@
-// SMK KAS255, a stand-in for the lost statue. Positions are local metres,
+// Composite of SMK KAS255 and KAS2918. Positions are local metres,
 // with the feet of the cast set on top of the gold-edged plinth.
 import { BufferGeometry, BufferAttribute } from 'three';
-export const castPosition=[0,1.59,.6];
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {pandoraRelief} from './pandora.js';
+import {sanctuary,plinthTop,pandoraPosition} from './naos.js';
+export const castPosition=[0,plinthTop,sanctuary.centre];
 
 export function readCast(bytes){
   const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
@@ -34,4 +37,24 @@ export async function loadCast(){
     console.warn('Using the simplified Parthenon statue',error);
     return null;
   }
+}
+
+// The pedestal figures share the finish and culling of the main sculpture.
+// Merge in cast-local coordinates so both the doorway reflection and the
+// visibility of the lit and unlit surfaces remain continuous at the dais.
+export function templeCast(cast,figures){
+  if(!cast || !figures)return cast;
+  const pieces=pandoraRelief(figures);
+  const shift=pandoraPosition.map((a,k)=>a-castPosition[k]);
+  for(const [key,part] of Object.entries(pieces)){
+    part.translate(...shift);
+    const pos=part.attributes.position;
+    const finish=new Float32Array(pos.count*2);
+    for(let i=0;i<pos.count;i++){
+      finish[i*2]=key==='ivory'?1:0;
+      finish[i*2+1]=.62+.36*Math.min(1,Math.max(0,(pos.getZ(i)-shift[2])/.094));
+    }
+    part.setAttribute('finish',new BufferAttribute(finish,2));
+  }
+  return mergeGeometries([cast,pieces.gold,pieces.ivory]);
 }

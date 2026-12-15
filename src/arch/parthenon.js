@@ -1,3 +1,4 @@
+import { sanctuary as room, plinthTop, plinthFront, pandoraPosition } from './naos.js';
 import { templeDistance } from './temple-distance.js';
 import { Matrix4 } from 'three';
 import { columnGeometry } from './orders.js';
@@ -26,6 +27,7 @@ const eaves = {
 export const parthenon = Object.freeze({
   name: 'Parthenon', W: p.W, L: p.L, colH: p.colH, order: 'doric', front: 8, side: 17,
   steps: 3, stepH: .51, tread: .70, pitch: 13.5, porch: 6, gild: .85,
+  highCella: true,
   // The pediment tips each carried a large floral marble. Winged figures
   // occupied the four lower corners. The little tile ends belong on the eaves.
   acroteria: 'marblePalmette', corners: 'nike', rakingAntefixes: false, eaves, variant: 'pentelic',
@@ -42,7 +44,7 @@ export const eastColumns=[...[-sideAxis,sideAxis].flatMap(x=>Array.from({length:
   ...[-sideAxis/2,0,sideAxis/2].map(x=>[x,backAxis])];
 // Modelled offsets from the floor bedding. The slight aisle rise and
 // joint layout are reconstruction choices, not measured ancient levels.
-const pavement=plan.floorY+.020, halfBlock=.74, westHalf=.877;
+const pavement=room.pavement, halfBlock=.74, westHalf=.877;
 const aisleTop=pavement+.04, westTop=pavement+.016;
 const nave=sideAxis-halfBlock, rear=backAxis-halfBlock, end=frontAxis+halfBlock;
 const innerWidth=plan.cw/2-plan.t-.006,innerLength=plan.z1-plan.t-.004;
@@ -255,8 +257,8 @@ function chambers(B) {
   const {z0,z1,cw,t,floorY}=plan;
   const hw=cw/2-t, wall=partitionZ, ceiling=10.19;
   const back=B.mb.interior;
-  box(back,[-hw,floorY,wall-.48],[hw,ceiling+.18,wall+.48],.02,[.25,.05,.2,3.05]);
-  box(back,[-hw,ceiling,z0+t],[hw,ceiling+.2,z1-t],.01,[.18,.15,.3,0]);
+  box(back,[-hw,floorY,wall-.48],[hw,room.ceiling+.18,wall+.48],.02,[.25,.05,.2,3.05]);
+  box(back,[-hw,ceiling,z0+t],[hw,ceiling+.2,wall-.48],.01,[.18,.15,.3,0]);
   box(back,[-hw,floorY,wall-.72],[hw,1.28,wall-.475],.014,[.22,.3,.1,0]);
   box(B.gold,[-hw,1.26,wall-.735],[hw,1.31,wall-.49],.005,[.11,.5,0,0]);
   const shaft=(label,order,diameter,x,z,base,height)=>{
@@ -272,38 +274,41 @@ function chambers(B) {
     const x=(i-4)*2.08;
     box(back,[x-.18,ceiling-.26,z0+t],[x+.18,ceiling,wall-.48],.015,[.13,.25,.3,0]);
   }
+  const {lowerTop,upperFoot,upperTop,ceiling:lid}=room;
+  const start=wall+.48, beamEnd=z1-t;
   for(const [x,z] of eastColumns){
-    shaft('eastLower','doric',1.09,x,z,aisleTop,5.86-aisleTop);
-    shaft('eastUpper','doric',.73,x,z,6.35,ceiling-6.35);
+    shaft('eastLower','doric',1.09,x,z,aisleTop,lowerTop-aisleTop);
+    shaft('eastUpper','doric',.73,x,z,upperFoot,upperTop-upperFoot);
   }
-  for(const x of [-sideAxis,sideAxis]){
-    box(B.marble,[x-.54,5.86,-5.07],[x+.54,6.35,21.37],.018,[.21,.25,.3,0]);
+  // A second marble return carries the timber crossbeams. Its bottom
+  // bears on all 23 upper capitals, including the two corners.
+  for(const [y0,y1,r] of [[lowerTop,upperFoot,.54],[upperTop,lid-.326,.44]]){
+    for(const x of [-sideAxis,sideAxis]){
+      box(B.marble,[x-r,y0,backAxis-r],[x+r,y1,frontAxis+r],.018,[.21,.25,.3,0]);
+      for(const h of [y0+.076,y1-.064])
+        box(B.gold,[x-r-.009,h-.012,backAxis-r],[x+r+.009,h+.012,frontAxis+r],.004);
+    }
+    box(B.marble,[-sideAxis+r,y0,backAxis-r],[sideAxis-r,y1,backAxis+r],.018,[.21,.25,.3,0]);
+    for(const h of [y0+.076,y1-.064])
+      box(B.gold,[-sideAxis+r,h-.012,backAxis+r],[sideAxis-r,h+.012,backAxis+r+.012],.004);
   }
-  box(B.marble,[-6.2,5.86,-5.07],[6.2,6.35,-3.99],.018,[.21,.25,.3,0]);
-  box(B.marble,[-2.75,floorY,-1.2],[2.75,1.54,2.45],.024,[.15,.55,0,0]);
-  box(B.gold,[-2.79,1.54,-1.25],[2.79,1.59,2.5],.012,[.15,.4,0,0]);
-  // Stepped dado, inset field, gilded rosettes. The ornament and the
-  // ceiling treatment above the nave are interpretive.
-  box(B.marble,[-2.79,.45,-1.25],[2.79,.67,2.5],.014);
-  box(B.bronze,[-2.57,.786,2.445],[2.57,1.353,2.466],.008);
-  for(const h of [.76,1.38]){
-    box(B.gold,[-2.61,h-.028,2.441],[2.61,h+.028,2.49],.007);
+  pedestal(B);
+  // Extend the eastern chamber to its own ceiling, above the portico.
+  box(back,[-hw,lid,start],[hw,lid+.17,beamEnd],0);
+  for(const sign of [-1,1]){
+    const x=sign*(hw+.084);
+    box(back,[x-.09,12.9,start],[x+.09,lid+.16,beamEnd],0);
   }
+  box(back,[-hw,12.9,beamEnd-.005],[hw,lid+.16,beamEnd+.176],0);
   for(let i=-4;i<=4;i++){
-    B.gold.push();B.gold.translate(i*.56,1.07,2.462);
-    rosette(B.gold,.193,10,{detail:'low'});B.gold.pop();
+    const x=i*2.247;
+    box(back,[x-.105,lid-.175,start],[x+.105,lid,beamEnd],.012);
+    box(B.gold,[x-.03,lid-.193,start],[x+.03,lid-.174,beamEnd],.004);
   }
-  const beamEnd=z1-t-.003;
-  for(let i=0;i<=6;i++){
-    const x=(i-3)*2.24;
-    box(back,[x-.099,10.04,wall+.48],[x+.099,10.19,beamEnd],.01);
-    box(B.gold,[x-.027,10.025,wall+.48],[x+.027,10.041,beamEnd],.005);
-  }
-  // Do not pass a beam through the head of the sculpture.
   for(let j=0;j<=10;j++){
     const z=backAxis+bay*j;
-    box(back,[-hw,9.987,z-.15],[hw,10.19,z+.15],.018);
-    box(B.gold,[-hw,9.974,z-.05],[hw,9.988,z+.05],.005);
+    box(back,[-hw,lid-.326,z-.145],[hw,lid,z+.145],.015);
+    box(B.gold,[-hw,lid-.341,z-.042],[hw,lid-.325,z+.042],.004);
   }
   for(let i=-1;i<=1;i++){
     const y=6.12+i*.18;
@@ -311,9 +316,31 @@ function chambers(B) {
   }
 }
 
+function pedestal(B){
+  const {halfWidth:w,centre,halfDepth,pavement}=room;
+  const rear=centre-halfDepth, die=room.fieldWidth/2, top=plinthTop;
+  const [_,fieldY,face]=pandoraPosition;
+  // Three courses, stepped fillets, recessed field. The panels above the
+  // lowest bed terminate at the carved die, leaving a continuous ledge.
+  const run=(m,x,y,h,front,back,bevel=.008)=>{
+    box(m,[-x,y,back],[x,y+h,front],bevel,[.11,.48,.07,0]);
+  };
+  run(B.marble,w,pavement-.02,.247,plinthFront,rear,.014);
+  run(B.marble,w-.048,pavement+.227,.073,plinthFront-.046,rear+.046);
+  run(B.marble,die,pavement+.30,.937,face-.016,rear+.155,.011);
+  run(B.marble,die+.09,pavement+.30,.119,face+.075,rear+.108);
+  run(B.gold,die+.062,pavement+.419,.014,face+.06,rear+.136,.003);
+  run(B.bronze,die,fieldY-.375,.75,face,face-.021,.003);
+  run(B.gold,die+.036,fieldY+.375,.025,face+.052,rear+.147,.004);
+  run(B.marble,die+.060,fieldY+.400,.029,face+.068,rear+.117,.005);
+  run(B.marble,w-.132,top-.2,.088,plinthFront-.13,rear+.126);
+  run(B.gold,w-.116,top-.112,.023,plinthFront-.11,rear+.1,.004);
+  run(B.marble,w-.077,top-.089,.089,plinthFront-.078,rear+.078,.012);
+}
+
 // Conjectural furnishings. Light centres are shared by Cycles and WebGPU.
 export const westLamps=[[-2.05,2.34,-10.3],[2.05,2.34,-10.3]];
-export const eastLamps=[[-3.48,2.34,3.14],[3.48,2.34,3.14]];
+export const eastLamps=[[-4.65,2.34,3.7],[4.65,2.34,3.7]];
 export const chamberLamps=[...westLamps,...eastLamps];
 function treasury(B){
   // Recessed stone joints catch light from the two lamps. Use a single
@@ -413,6 +440,6 @@ export function chamberVisibility(monuments){
     for(const obj of east)obj.visible=!inWest;
     for(const obj of west)obj.visible=!inEast;
     return Math.abs(cross)<plan.cw/2-plan.t && axis>plan.z0+plan.t && axis<plan.z1-plan.t &&
-      y>=base && y<=base+10.19;
+      y>=base && y<=base+(axis>partitionZ?room.ceiling:10.19);
   };
 }

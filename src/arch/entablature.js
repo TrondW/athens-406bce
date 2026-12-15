@@ -261,7 +261,8 @@ export function pediment(B, run, o) {
   // o.recess: extra set-back of the tympanum behind the frieze face → deeper pediment floor so the
   // sculpture stands in depth layers (ref 5). The horizontal geison (soffit depth 0.5 D) is solid under it.
   const zT = fA - mR - Math.min(o.recess ?? 0, 0.4 * D);
-  const tri = [[-fA + 0.02, 0], [L + fA - 0.02, 0], [L / 2, Hp + 0.02]];
+  const toe = o.returnWidth ? -fA - ov : -fA + 0.02;
+  const tri = [[toe, 0], [L - toe, 0], [L / 2, Hp + 0.02]];
   mb.push(); mb.translate(0, yBase, zT - 0.6 * D);
   // (r5) tympanum reads as a shadowed recess behind the sculpture (statues r3 request): grime cavity 0.3
   extrudeOutline(mb, tri, 0.6 * D, { aux: [0.3, 0, 0.45, 3.05], auxSide: [0.2, 0.2, 0.2, 0] });
@@ -274,31 +275,47 @@ export function pediment(B, run, o) {
     });
   }
   // raking geison + sima (two slopes)
+  const back = zT - 0.5 * D;
+  // A square cut normal to the slope pokes out at the eave and leaves a
+  // V-shaped gap at the apex. Shearing before rotation makes both cuts
+  // plumb and preserves the stone's thickness normal to the roof.
+  const mitre = o.returnWidth && new THREE.Matrix4().makeShear(0, 0, tanp, 0, 0, 0);
   for (const side of [-1, 1]) {
     const sx = side < 0 ? -fA - ov : L + fA + ov;
     const len = half / Math.cos(pitch);
+    if (mitre) {
+      // The terminal course seats the sloping cornice on the horizontal
+      // return. A shallow reveal keeps the bedding joint legible.
+      const w = o.returnWidth;
+      mb.push();
+      mb.translate(sx, yBase, back);
+      mb.scale(-side, 1, 1);
+      extrudeOutline(mb, [[0, 0], [w, 0], [w, w * tanp]], fA + ov - back - 0.012 * D,
+        { aux: [0.05, 0.3, 0.6, 0] });
+      mb.pop();
+    }
     mb.push();
     mb.translate(sx, yBase, 0);
     mb.rotateZ(side < 0 ? pitch : Math.PI - pitch);
     if (side > 0) mb.rotateX(Math.PI); // keep +Z outward and "up" above the slope
-    const zIn = side > 0 ? -(zT - 0.5 * D) : zT - 0.5 * D, zOut = side > 0 ? -(fA + ov) : fA + ov;
-    box(mb, [0, 0, Math.min(zIn, zOut)], [len + 0.02, hR, Math.max(zIn, zOut)], 0.012 * D, [0.05, 0.2, 0.8, 0]);
+    if (mitre) mb.apply(mitre);
+    const zIn = side > 0 ? -back : back, zOut = side > 0 ? -(fA + ov) : fA + ov;
+    box(mb, [0, 0, Math.min(zIn, zOut)], [mitre ? len : len + 0.02, hR, Math.max(zIn, zOut)], 0.012 * D, [0.05, 0.2, 0.8, 0]);
     // raking sima: cyma recta swept along the slope
     const prof = [[0, 0, 0.2, 0, true]];
     for (let i = 0; i <= 6; i++) { const t = i / 6; prof.push([0.05 * D * Math.sin(t * Math.PI * 0.9) + 0.06 * D * t, t * simaH * 0.85, 0.1, 0]); }
     prof.push([0.13 * D, simaH, 0.1, 0.5, true], [-0.7 * D, simaH, 0, 0]);
     mb.push();
     mb.translate(0, hR, 0);
-    const zf = side > 0 ? -(fA + ov) : fA + ov;
     if (side > 0) { mb.scale(1, 1, -1); }
     // Stop at the upright return under each Nike so the sloping stone
     // cannot project through the carved face on the long side.
-    const start = o.corners === 'nike' ? (hR + simaH) * tanp : 0;
+    const start = !mitre && o.corners === 'nike' ? (hR + simaH) * tanp : 0;
     sweep(mb, prof.map(([a, b, c, d, e]) => [a + (fA + ov) - 0.04 * D, b, c, d, e]), [[start, 0], [len, 0]], 0, { outward: -1, caps: true, streak: 0.2 });
     mb.pop();
-    void zf;
     if (o.gild > 0) {
       mg.push(); mg.translate(sx, yBase, 0); mg.rotateZ(side < 0 ? pitch : Math.PI - pitch); if (side > 0) mg.rotateX(Math.PI);
+      if (mitre) mg.apply(mitre);
       const zG = side > 0 ? -(fA + ov + 0.09 * D) : fA + ov + 0.09 * D;
       box(mg, [start, hR + simaH - 0.025 * D, Math.min(zG, zG + (side > 0 ? -0.03 * D : 0.03 * D))], [len, hR + simaH + 0.004 * D, Math.max(zG, zG + (side > 0 ? -0.03 * D : 0.03 * D))], 0, [0.2, 0.3, 0, 0]);
       mg.pop();
@@ -372,7 +389,7 @@ export function pediment(B, run, o) {
     }
   }
   mb.pop(); mg.pop(); B.mb.dome.pop();
-  return { Hp, apexY, half };
+  return { Hp, apexY, half, back };
 }
 
 /**

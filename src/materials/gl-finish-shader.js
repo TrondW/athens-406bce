@@ -32,6 +32,20 @@ uniform float afWet, afPaint;
     return vec3(dot(world.xz,vAfAxis),world.y,dot(world.xz,vec2(-vAfAxis.y,vAfAxis.x)));
   }
 #endif
+#ifdef AF_PROBE
+  uniform sampler2D afSkyReturn;
+  uniform vec3 afLow,afHigh;
+  uniform vec4 afProbe;
+  vec3 afReflection(vec3 ray){
+    vec3 t=min((afHigh-vAfLocal)/max(ray,vec3(.00001)),
+               (vAfLocal-afLow)/max(-ray,vec3(.00001)));
+    vec3 dir=normalize(vAfLocal+ray*min(t.x,min(t.y,t.z))-afProbe.xyz);
+    vec2 uv=vec2(.5-atan(dir.x,dir.z+.000001)*.159154943,
+                 .5+asin(clamp(dir.y,-1.,1.))*.318309886);
+    vec3 value=texture2D(afSkyReturn,uv).rgb;
+    return value*value*afProbe.w*1.82;
+  }
+#endif
 #ifdef AF_CHAMBER
   uniform vec3 afLamps[4];
   uniform float afWall, afDais;
@@ -221,6 +235,7 @@ const surface = /* glsl */ `
   }else if(afStyle==4){ // ivory/gilt mask and baked local occlusion
     float ivory=clamp(vAfDetail.z,0.,1.);
     diffuseColor.rgb=mix(vec3(.825,.44,.101),vec3(.81,.709,.535),ivory);
+    if(vAfDetail.w<.001)diffuseColor.rgb=vec3(.43,.55,.53);
     colorScale*=.13+.87*vAfDetail.w;
     roughnessFactor=mix(.295,.49,ivory);
     metalnessFactor=mix(.86,.025,ivory);
@@ -256,14 +271,19 @@ const surface = /* glsl */ `
     #ifdef AF_CAST
       // A tall aperture and a softer return from the sunlit marble. The
       // engraved folds retain the local visibility baked with the cast.
-      float aperture=pow(max(0.,ray.z),12.)*(1.-smoothstep(.035,.24,abs(ray.x)));
-      float bounce=pow(max(0.,dot(ray,vec3(-.745,.18,.642))),13.);
       float ivory=clamp(vAfDetail.z,0.,1.);
-      float opening=(1.18*aperture+.56*bounce)*mix(1.,.054,ivory);
+      #ifdef AF_PROBE
+        vec3 opening=afReflection(ray);
+      #else
+        float aperture=pow(max(0.,ray.z),12.)*(1.-smoothstep(.035,.24,abs(ray.x)));
+        float bounce=pow(max(0.,dot(ray,vec3(-.745,.18,.642))),13.);
+        vec3 opening=vec3(.84,.909,1.)*(1.18*aperture+.56*bounce);
+      #endif
+      opening*=mix(1.,.054,ivory);
       float fill=max(0.,dot(afRoom(N),vec3(-.61,.241,.755)))*mix(.09,.25,ivory);
       float visible=.13+.87*vAfDetail.w;
       totalEmissiveRadiance+=diffuseColor.rgb*visible*visible*daylight*
-        (vec3(.84,.909,1.)*(opening+fill)+vec3(.075,.036,.012)*max(0.,-N.y));
+        (opening+vec3(.84,.909,1.)*fill+vec3(.075,.036,.012)*max(0.,-N.y));
     #else
       // Distinguish the bearing slabs from the aisle without adding a
       // moulding to the Doric shafts. Both fields follow the actual joints.
@@ -403,7 +423,7 @@ const featureLayout={
   course:['', 'vec4(0.,0.,0.,3.084)', 'vAfLocal=vAfWorld;'],
 };
 
-export function installFinish(material,{kind,data,profile,plate,base,atlas,shared}) {
+export function installFinish(material,{kind,data,profile,plate,base,atlas,shared,probe}) {
   const basic=!!basicStyles[kind], leaf=kind==='leaf', motion=movements[kind]||'';
   const family=basic?'sprite':leaf?'leaf':plate?'plate':kind==='decal'?'decal':'ordinary';
   if(family==='ordinary'&&!motion&&data!=='transfer')return;
@@ -426,6 +446,14 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
     uniforms.afPath={value:new Vector4(x,z,u-x,v-z)};
   }
   if(data==='finish')flags+='#define AF_CAST\n';
+  if(probe){
+    const {lo,hi,centre,scale}=probe.userData.room;
+    flags+='#define AF_PROBE\n';
+    uniforms.afSkyReturn={value:probe};
+    uniforms.afLow={value:new Vector3(...lo)};
+    uniforms.afHigh={value:new Vector3(...hi)};
+    uniforms.afProbe={value:new Vector4(...centre,scale)};
+  }
   if(data==='chamber'){
     flags+='#define AF_CHAMBER\n';
     uniforms.afLamps={value:chamberLamps.map(p=>new Vector3(...p))};
@@ -454,7 +482,7 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
   }
   // Three keys WebGL programs on material capabilities. Include only
   // differences in injected code here. Hue and finish are uniforms.
-  const signature=['athens-surface-v2',family,data,motion?kind:'',!!base,project].join('/');
+  const signature=['athens-surface-v2',family,data,motion?kind:'',!!base,!!probe,project].join('/');
   material.customProgramCacheKey=()=>signature;
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms);

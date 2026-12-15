@@ -1,6 +1,6 @@
-import {castPosition,readCast} from '../src/arch/parthenon-cast.js';
+import {castPosition,readCast,templeCast} from '../src/arch/parthenon-cast.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {parthenonBands} from './parthenon-bands.mjs';
+import {parthenonBands,reliefFigures} from './parthenon-bands.mjs';
 import {summitPoint,westYaw} from '../src/world/parthenon-axis.js';
 // Export the actual local meshes, including instanced shaft matrices and
 // the game's two different pediment compositions, without a WebGPU context.
@@ -44,7 +44,9 @@ function emit(label,material,g,instances=[new T.Matrix4()]){
 for(const [key,mb] of Object.entries(B.mb)) if(!mb.empty)emit(key,key==='dressed'?'marble':key,mb.geometry());
 for(const [key,part] of B.inst)emit(key,part.matKey,part.geometry,part.matrices);
 const mat=name=>Object.assign(new T.MeshBasicMaterial(),{name});
-const statue=readCast(fs.readFileSync(path.join(root,'src/data/parthenon-cast.bin')));
+const figures=reliefFigures();
+const castPath=process.argv.includes('--draft-cast')?'out/cinema/naos/study.bin':'src/data/parthenon-cast.bin';
+const statue=templeCast(readCast(fs.readFileSync(path.join(root,castPath))),figures);
 emit('East chamber · Athena','cast',statue,[new T.Matrix4().makeTranslation(...castPosition)]);
 meshes.at(-1).finish=array(statue.attributes.finish.array);
 const scans={};
@@ -55,7 +57,7 @@ for(const [key,name] of Object.entries(pedimentCasts)){
 }
 const ped=buildParthenonPediments({scans,blue:mat('blue'),marbles:['parian','ochre','redstone'].map(mat)});
 ped.position.set(0,0,0);ped.rotation.set(0,0,0);
-ped.add(parthenonBands());
+ped.add(parthenonBands(figures));
 ped.updateMatrixWorld(true);
 ped.traverse(obj=>{
   if(!obj.isMesh)return;

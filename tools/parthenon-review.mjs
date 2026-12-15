@@ -35,7 +35,7 @@ if(!matchesCamera(frame,archive(earlier).frame))throw Error('Different times, le
 const folder=join(root,'parthenon');
 const scene=JSON.parse(readFileSync(join(folder,'stone.json'),'utf8'));
 if(scene.views.approach.hour!==frame.hour)throw Error('Different Blender light');
-for(const name of ['west','frieze','porch','approach','treasury','sanctuary','attic','bearing']){
+for(const name of ['west','frieze','porch','approach','treasury','sanctuary','attic','bearing',...(east?['victory','pandora','aisle']:[])]){
   if(!existsSync(join(folder,name+'.png')))throw Error('Render '+name);
 }
 if(!existsSync(join(root,'city-review/parthenon',west,'Walk-Audio.mp4')))throw Error('Missing audio walk');
@@ -48,7 +48,7 @@ if(alternate){
   lightButton='<button aria-pressed="false" data-image="../city-review/parthenon/'+alternate+'/approach.jpg">Game · '+time+'</button>';
 }
 const recordNote=west==='stone-walk' && east==='lion-east' ?
-  'Both walks predate the new metopes and the last pass on the marble floor.' : '';
+  'Both walks predate the revised metopes, marble floor, roof joins and eastern chamber.' : '';
 const info={round,earlier,lightButton,west,surveyFile,recordNote,hour:clock(frame.hour),westBackend:backend(shot),
     display:shot.width+' × '+shot.height,fps:shot.ascent.climb.fps.toFixed(1),rise:shot.ascent.rise.toFixed(2),
     seconds:(shot.ascent.climb.ms/1000).toFixed(1),steps:shot.ascent.climbSteps??shot.ascent.footsteps.length,peak:Math.round(shot.ascent.climb.worst)};

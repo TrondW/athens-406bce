@@ -6,7 +6,7 @@
     "The afternoon walk in stone-walk climbed 7.73 m and cleared both chambers in both directions. Its recording follows the western path only. The final four reliefs and corner lions were added after that recording.",
     "A second survey called marble-02 includes the market, grove, Tripods and river. Compare the grove and the bank with olive-shore for the corrected tree and soil. Neither complete survey passed every timing check.",
     "The packed Cycles file is a study of the isolated temple. Compare the assembled game view to evaluate nearby offerings and the city beyond the precinct.",
-    "Both recordings predate the final floor finish, the nine-cast metope library and the summit bake that includes the painted bands. The updated panels have been inspected in Cycles. Their frame times need a new walk."
+    "Both recordings predate the latest floor, metopes, roof joins, Athena, Pandora relief and raised chamber. The packed studies show the revised geometry. New timed entries are still required."
   ],
   "passes": [
     {
@@ -114,9 +114,10 @@
         "status": "open",
         "subject": "Athena Parthenos",
         "evidence": "The lost sculpture held Nike and stood beside a shield.",
-        "model": "Replace the Pallas Giustiniani substitute. The pose and attributes differ from the ancient description.",
+        "model": "The revised cast bears a winged Nike and stands on an 8.065 m pedestal with a relief of Pandora. The Pallas and Hebe casts remain substitutes. The headdress, left arm and the full assemblage of attributes still need review.",
         "sources": [
-          "https://www.ysma.gr/en/monuments/parthenon/"
+          "https://www.ysma.gr/en/monuments/parthenon/",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147073.pdf"
         ],
         "view": "sanctuary"
       },

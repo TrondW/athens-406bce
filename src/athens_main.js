@@ -1,3 +1,4 @@
+import { loadSanctuaryProbe } from './arch/naos-probe.js';
 import { loadCast } from './arch/parthenon-cast.js';
 import { chamberVisibility } from './arch/parthenon.js';
 import { loadReliefs } from './arch/parthenon-relief.js';
@@ -114,6 +115,7 @@ async function boot() {
     const templeLight = loadParthenonLight();
     const metopes = loadReliefs();
     const pallas = loadCast();
+    const templeSky = loadSanctuaryProbe();
     const useGPU=(P.get('renderer')==='webgpu'||P.get('hdr')==='1')&&!!navigator.gpu;
     const Engine=useGPU?(await import('./core/webgpu_engine.js')).AthensWebGPUEngine:
       (await import('./core/gl-engine.js')).AthensGLEngine;
@@ -138,7 +140,7 @@ async function boot() {
     engine.addWorld(terrainGroup);
     const soil=terrainSurface(terrainGroup.getObjectByName('terrain-core-2400m-0')?.geometry.attributes.position,heightAt);
     _mark('buildTerrain');
-    const monumentsGroup = buildAthens406BCEMonuments(await templeLight,await metopes,await pallas,soil);
+    const monumentsGroup = buildAthens406BCEMonuments(await templeLight,await metopes,await pallas,soil,await templeSky);
     engine.addWorld(monumentsGroup);
     const updateTemple=chamberVisibility(monumentsGroup);
     let insideTemple=false;

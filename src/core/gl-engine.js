@@ -98,7 +98,8 @@ export class AthensGLEngine {
       this._prepareMesh(o);
       if(o.userData.filteredTrees)this.batchPass.batches.push(o);
       else if(!o.children.length && !o.isSkinnedMesh && !o.isInstancedMesh && !o.morphTargetInfluences
-        && (o.geometry.index?.count??o.geometry.attributes.position?.count)>3000)this.batchPass.solids.push(o);
+        && (o.name==='Parthenon:timber'||(o.geometry.index?.count??o.geometry.attributes.position?.count)>3000))
+        this.batchPass.solids.push(o);
     };
     this.converted=new WeakMap();this.readyMaterials=new WeakSet();
     this.setViewMode('lookout');
@@ -162,7 +163,8 @@ export class AthensGLEngine {
   onUpdate(fn){this.updates.push(fn)}
   setRooms(entries){
     if(this.params.get('horizon')!=='0'){
-      this.batchPass.terrain=roomVisibility(entries,this.worldRoot,this.batchPass.terrain);
+      const temple=this.worldRoot.getObjectByName('Parthenon');
+      this.batchPass.terrain=roomVisibility(entries,this.worldRoot,this.batchPass.terrain,temple);
     }
   }
   addWorld(obj){

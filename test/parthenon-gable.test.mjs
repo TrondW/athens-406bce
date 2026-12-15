@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
+import { parthenon } from '../src/arch/parthenon.js';
+import { peripteralTemple } from '../src/arch/temple.js';
+import { parthenonBands } from '../pipeline/parthenon-bands.mjs';
+
+const temple = peripteralTemple(parthenon);
+const { half, az, fA, ovE, yTop, yRidge, pitch, D } = temple.info.anchors;
+const stone = new Mesh(temple.mb.marble.geometry(), new MeshBasicMaterial());
+const front = az + fA + ovE;
+const slope = Math.tan(pitch);
+const signs = [-1, 1];
+
+function fromGable(end, x, y, depth = 0.05) {
+  const origin = new Vector3(x, y, end * (front + 0.5));
+  const ray = new Raycaster(origin, new Vector3(0, 0, -end), 0, 0.5 + depth);
+  return ray.intersectObject(stone, false);
+}
+
+test('every roof corner has one exposed stone face, with an upright return', () => {
+  for (const end of signs) for (const side of signs) {
+    // The end of the horizontal course formerly sat in exactly the same
+    // plane as the rake. The overlapping fronts rendered black in Cycles.
+    for (const inset of [0.07, 0.29, 0.56]) {
+      const hits = fromGable(end, side * (half - inset), yTop + 0.45);
+      assert.equal(hits.length, 1);
+      assert.ok(Math.abs(hits[0].point.z - end * front) < 1e-5);
+    }
+    const origin = new Vector3(side * (half + 1), yTop + 0.45, end * (front - 0.4));
+    const ray = new Raycaster(origin, new Vector3(-side, 0, 0), 0, 1.05);
+    const hits = ray.intersectObject(stone, false);
+    assert.equal(hits.length, 1);
+    assert.ok(Math.abs(hits[0].point.x - side * half) < 1e-5);
+    // The toe closes the small triangle below the sloping course.
+    const foot = fromGable(end, side * (half - 0.48), yTop + 0.06);
+    assert.equal(foot.length, 1);
+    assert.ok(Math.abs(foot[0].point.z) < front);
+  }
+});
+
+test('both ridges meet throughout the depth of the stone and its moulding', () => {
+  for (const end of signs) for (const side of signs) {
+    for (const h of [-0.48, -0.18, 0.295]) {
+      const hits = fromGable(end, side * 0.033, yRidge + h);
+      assert.equal(hits.length, 1);
+      assert.ok(hits[0].face.normal.z * end > 0.9);
+    }
+    // A shortened tympanum used to leave an opening behind the figures.
+    const inset = 3.7;
+    const backing = fromGable(end, side * (half - inset), yTop + inset * slope - 0.07, 1.1);
+    assert.equal(backing.length, 1);
+    assert.ok(Math.abs(Math.abs(backing[0].point.z) - (az + fA - 0.07 * D)) < 1e-5);
+  }
+});
+
+test('the painted bands end plumb at the same eave and ridge as the marble', () => {
+  const trim = parthenonBands().getObjectByName('doric:raking-sima-madder');
+  const points = trim.geometry.attributes.position;
+  const joints = new Set();
+  for (let i = 0; i < points.count; i++) {
+    const x = Math.abs(points.getX(i)), end = Math.sign(points.getZ(i));
+    assert.ok(x < 1e-5 || Math.abs(x - half) < 1e-5);
+    const base = yTop + (half - x) * slope;
+    const height = (points.getY(i) - base) * Math.cos(pitch) / D;
+    assert.ok(Math.abs(height - 0.392) < 1e-5 || Math.abs(height - 0.4976) < 1e-5);
+    joints.add([end, Math.round(points.getX(i))].join('/'));
+  }
+  assert.equal(joints.size, 6);
+});

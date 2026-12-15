@@ -8,12 +8,15 @@ export function prepareGLBatch(mesh){
   if(!mesh.isInstancedMesh||mesh.userData.filteredTrees||mesh.count<4)return;
   // Only immutable placements with per-instance matrices and optional colours.
   // Flocks, traffic, individual actors and particle systems own their buffers.
-  if(!/^(?:neighborhoods:arch\d+-(?:roof|wall|wood|socle):|attica-.*-(?:bark|foliage)-|Parthenon:(?:columns|porchColumns)$)/.test(mesh.name))return;
+  const chamber=/^Parthenon:(?:eastLower|eastUpper|westIonic)$/.test(mesh.name);
+  if(!chamber&&!/^(?:neighborhoods:arch\d+-(?:roof|wall|wood|socle):|attica-.*-(?:bark|foliage)-|Parthenon:(?:columns|porchColumns)$)/.test(mesh.name))return;
   const g=mesh.geometry;
   if(mesh.morphTexture||mesh.instanceMatrix.count!==mesh.count||
     Object.values(g.attributes).some(a=>a.isInstancedBufferAttribute||a.data?.isInstancedInterleavedBuffer))return;
   if((g.index?.count??g.attributes.position.count)*mesh.count<24000)return;
-  filterStaticInstances(mesh,2,true);
+  // No wind deformation or LOD swaps in the inner colonnades. Keeping the
+  // true shaft envelope makes the test at the narrow door much tighter.
+  filterStaticInstances(mesh,chamber?.08:2,true);
 }
 
 export function createBatchPass(sun,eye) {
@@ -43,7 +46,7 @@ export function createBatchPass(sun,eye) {
         if(!m.visible||!camera.layers.test(m.layers))continue;
         if(m.frustumCulled&&!view.intersectsObject(m)&&
            !(shadow&&m.castShadow&&sun.shadow.getFrustum().intersectsObject(m)))continue;
-        selectForGL(m,camera,shadow,projection,terrain);
+        selectForGL(m,camera,shadow,projection,terrain?.forMesh?.(m)??terrain);
         submitted+=m.count;
       }
       if(!primary)return;
@@ -53,7 +56,9 @@ export function createBatchPass(sun,eye) {
         const m=solids[i],g=m.geometry;
         if(!m.visible||!m.frustumCulled||!g.boundingSphere||
           (shadow&&m.castShadow&&sun.shadow.getFrustum().intersectsObject(m)))continue;
-        if(!view.intersectsObject(m)||!terrain.occluded(g.boundingSphere,m.matrixWorld))continue;
+        if(!view.intersectsObject(m))continue;
+        const filter=terrain.forMesh?.(m)??terrain;
+        if(!filter.occluded(g.boundingSphere,m.matrixWorld))continue;
         hidden.push(m);m.visible=false;
         stats.triangles+=(g.index?.count??g.attributes.position.count)/3;
       }

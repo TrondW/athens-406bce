@@ -1,11 +1,11 @@
 import { ensureStoneUV } from '../arch/temple-distance.js';
 import { erechtheionWest, westOrder } from '../arch/erechtheion.js';
 import { agoraStoa, stoaInterior } from '../arch/agora-stoa.js';
-import { castPosition } from '../arch/parthenon-cast.js';
+import { castPosition, templeCast } from '../arch/parthenon-cast.js';
 import { castMaterial, chestMaterial, floorLight } from '../materials/parthenon.js';
 import { reliefStrip } from '../arch/parthenon-relief.js';
 import { applyParthenonLight } from '../arch/parthenon-light.js';
-import { approaches, buildParthenon, chamberLamps } from '../arch/parthenon.js';
+import { approaches, buildParthenon, chamberLamps, plan as sanctuaryPlan } from '../arch/parthenon.js';
 import { sacredOlive } from './sacred_olive.js';
 import { sanctuaryGarden } from '../living/festival.js';
 import { fantasy } from '../data/period.js';
@@ -1586,53 +1586,55 @@ function addMullionedWindow(parent, w, h, x, y, z, rotY, stoneMat, bronzeMat) {
 }
 
 /** Add a 3D coffered wooden/marble portico ceiling visible inside stoas & temple peristyles. */
-function addCofferedPorticoCeiling(parent, W, D, ceilingY, woodMat, beamMat, { offsetX = 0, offsetZ = 0, step = 2.4, polychrome = false } = {}) {
+function addCofferedPorticoCeiling(parent, W, D, ceilingY, woodMat, beamMat, {
+  offsetX = 0, offsetZ = 0, step = 2.4, polychrome = false, regions = [[W,D,offsetX,offsetZ]]
+} = {}) {
+  // A perimeter of four rectangles needs only one mesh for each finish.
+  // The coordinates in each patch are already in temple space.
   const darkBacking = marbleMaterial({ variant: 'interior', tint: polychrome ? 0x3b3329 : 0x2d241b });
-  // Solid portico roof-deck backing casts crisp shadow so sunlight NEVER leaks through roof gaps onto colonnade floors!
-  const backingMesh = mergeToMesh([makeBoxGeo(W, 0.14, D, offsetX, ceilingY + 0.14, offsetZ)], darkBacking, { castShadow: true, receiveShadow: true, name: 'portico-ceiling-deck' });
-  if (backingMesh) parent.add(backingMesh);
+  const decks = [], beamGeos = [], blueGeos = [], ochreGeos = [], starGeos = [];
+  for (const [W, D, offsetX, offsetZ] of regions) {
+    decks.push(makeBoxGeo(W, 0.14, D, offsetX, ceilingY + 0.14, offsetZ));
+    const nx = Math.min(28, Math.max(2, Math.round(W / step)));
+    const nz = Math.min(18, Math.max(2, Math.round(D / step)));
+    const cellW = W / nx;
+    const cellD = D / nz;
+    const mainBeamW = polychrome ? Math.min(0.42, cellW * 0.24) : 0.24;
+    const mainBeamD = polychrome ? Math.min(0.42, cellD * 0.24) : 0.24;
+    for (let i = 0; i <= nx; i++) {
+      const bx = offsetX - W * 0.5 + (i / nx) * W;
+      beamGeos.push(makeBoxGeo(mainBeamW, polychrome ? 0.30 : 0.22, D, bx, ceilingY - 0.08, offsetZ));
+    }
+    for (let j = 0; j <= nz; j++) {
+      const bz = offsetZ - D * 0.5 + (j / nz) * D;
+      beamGeos.push(makeBoxGeo(W, polychrome ? 0.30 : 0.22, mainBeamD, offsetX, ceilingY - 0.08, bz));
+    }
 
-  const beamGeos = [];
-  const nx = Math.min(28, Math.max(2, Math.round(W / step)));
-  const nz = Math.min(18, Math.max(2, Math.round(D / step)));
-  const cellW = W / nx;
-  const cellD = D / nz;
-  const mainBeamW = polychrome ? Math.min(0.42, cellW * 0.24) : 0.24;
-  const mainBeamD = polychrome ? Math.min(0.42, cellD * 0.24) : 0.24;
-  for (let i = 0; i <= nx; i++) {
-    const bx = offsetX - W * 0.5 + (i / nx) * W;
-    beamGeos.push(makeBoxGeo(mainBeamW, polychrome ? 0.30 : 0.22, D, bx, ceilingY - 0.08, offsetZ));
-  }
-  for (let j = 0; j <= nz; j++) {
-    const bz = offsetX === 0 && offsetZ === 0 ? (-D * 0.5 + (j / nz) * D) : (offsetZ - D * 0.5 + (j / nz) * D);
-    beamGeos.push(makeBoxGeo(W, polychrome ? 0.30 : 0.22, mainBeamD, offsetX, ceilingY - 0.08, bz));
-  }
-
-  if (polychrome) {
-    // Round 46 [Shots 13, 14, 17]: Authentic stepped 3D Classical marble ceiling coffers w/ recessed weathered
-    // Egyptian-blue panels, ochre inner molding borders & gilded bronze central star rosettes!
-    const poly = getWeatheredPolychromy();
-    const blueGeos = [];
-    const ochreGeos = [];
-    const starGeos = [];
-    const cw = Math.max(0.45, cellW - mainBeamW * 1.15);
-    const cd = Math.max(0.45, cellD - mainBeamD * 1.15);
-    for (let i = 0; i < nx; i++) {
-      const cx = offsetX - W * 0.5 + (i + 0.5) * cellW;
-      for (let j = 0; j < nz; j++) {
-        const cz = offsetZ - D * 0.5 + (j + 0.5) * cellD;
-        // Inner stepped stone coffer lip
-        beamGeos.push(makeBoxGeo(cw + 0.14, 0.10, cd + 0.14, cx, ceilingY - 0.01, cz));
-        // Weathered Attic ochre inner frame
-        ochreGeos.push(makeBoxGeo(cw * 0.86, 0.04, cd * 0.86, cx, ceilingY + 0.035, cz));
-        // Recessed weathered Egyptian-blue coffer panel
-        blueGeos.push(makeBoxGeo(cw * 0.72, 0.05, cd * 0.72, cx, ceilingY + 0.06, cz));
-        // Gilded central star rosette boss catching upward warm bounce light
-        const star = new THREE.CylinderGeometry(Math.min(0.14, cw * 0.11), Math.min(0.18, cw * 0.14), 0.045, 8);
-        star.translate(cx, ceilingY + 0.032, cz);
-        starGeos.push(star);
+    if (polychrome) {
+      const cw = Math.max(0.45, cellW - mainBeamW * 1.15);
+      const cd = Math.max(0.45, cellD - mainBeamD * 1.15);
+      for (let i = 0; i < nx; i++) {
+        const cx = offsetX - W * 0.5 + (i + 0.5) * cellW;
+        for (let j = 0; j < nz; j++) {
+          const cz = offsetZ - D * 0.5 + (j + 0.5) * cellD;
+          // Inner stepped stone coffer lip
+          beamGeos.push(makeBoxGeo(cw + 0.14, 0.10, cd + 0.14, cx, ceilingY + 0.02, cz));
+          // Weathered Attic ochre inner frame
+          ochreGeos.push(makeBoxGeo(cw * 0.86, 0.04, cd * 0.86, cx, ceilingY - 0.028, cz));
+          // Recessed weathered Egyptian-blue coffer panel
+          blueGeos.push(makeBoxGeo(cw * 0.72, 0.05, cd * 0.72, cx, ceilingY - 0.043, cz));
+          // Gilded central star rosette boss catching upward warm bounce light
+          const star = new THREE.CylinderGeometry(Math.min(0.14, cw * 0.11), Math.min(0.18, cw * 0.14), 0.045, 8);
+          star.translate(cx, ceilingY - 0.071, cz);
+          starGeos.push(star);
+        }
       }
     }
+  }
+  const backingMesh = mergeToMesh(decks, darkBacking, { castShadow: true, receiveShadow: true, name: 'portico-ceiling-deck' });
+  if (backingMesh) parent.add(backingMesh);
+  if (polychrome) {
+    const poly = getWeatheredPolychromy();
     const oMesh = mergeToMesh(ochreGeos, poly.atticOchre, { castShadow: false, receiveShadow: true, name: 'coffered-ceiling:ochre' });
     const lMesh = mergeToMesh(blueGeos, poly.pedimentBlue, { castShadow: false, receiveShadow: true, name: 'coffered-ceiling:blue-lids' });
     const sMesh = mergeToMesh(starGeos, poly.weatheredGilt, { castShadow: false, receiveShadow: false, name: 'coffered-ceiling:gilt-stars' });
@@ -2311,6 +2313,16 @@ export function addDoricPolychromyBands(group, W, L, colH, frontN = 8, sideN = 1
     for (const end of [-1, 1]) {
       const zSima = end * (faceZ + ov + 0.055);
       for (const side of [-1, 1]) {
+        if (!roofOrnaments) {
+          // The Parthenon's sloped marble is cut vertically at the eave
+          // and ridge. Match both joints and its normal offset in paint.
+          const rise = 1 / Math.cos(pitchRad);
+          const trim = makeBoxGeo(halfSpan, simaH * 0.44 * rise, 0.05);
+          trim.applyMatrix4(new THREE.Matrix4().makeShear(-side * Math.tan(pitchRad), 0, 0, 0, 0, 0));
+          trim.translate(side * halfSpan * 0.5, yPedBase + pedRise * 0.5 + (hR + simaH * 0.52) * rise, zSima);
+          simaGeos.push(trim);
+          continue;
+        }
         simaGeos.push(makeBoxGeo(
           rakeLen, simaH * 0.44, 0.05,
           side * halfSpan * 0.5,
@@ -2318,9 +2330,6 @@ export function addDoricPolychromyBands(group, W, L, colH, frontN = 8, sideN = 1
           zSima,
           0, 0, -side * pitchRad,
         ));
-        // The Parthenon already carries its four Nikai in the roof mesh,
-        // including in the Blender export. Never cap these with a second set.
-        if (!roofOrnaments) continue;
         const acPair = makeAcroterionGeos(
           side * (halfSpan - 0.12),
           yPedBase + hR + simaH * 0.55,
@@ -7884,7 +7893,7 @@ function lightChambers(grp) {
 }
 
 /** Master builder placing all Vertical Slice 1 Summer 406 BCE monuments at exact ENU coordinates. */
-export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, cast=null, soil=heightAt) {
+export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, cast=null, soil=heightAt, templeSky=null) {
   resetMonumentGroundAudit();
   const root = new THREE.Group();
   root.name = 'athens-406bce-monuments';
@@ -7907,9 +7916,18 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
     recordMonumentAudited();
     recordApproachFlightTelemetry(0.18, 0.18);
     addDoricPolychromyBands(grp, s.W, s.L, s.colH, 8, 17, 13.5, { emblems: fantasy, figures });
-    // Richly coffered polychrome marble peristyle ceiling + shadowed interior sanctuary w/ Athena Parthenos gleam (Shots 13, 16!)
-    addCofferedPorticoCeiling(grp, s.W - 2.6, s.L - 2.6, s.colH + 0.15, marbleMaterial({ variant: 'pentelic' }), marbleMaterial({ variant: 'pentelic' }), { step: 3.4, polychrome: true });
-    const goddess = cast ? new THREE.Mesh(cast,castMaterial()) :
+    // The ceiling of the peristyle must stop at the cella walls. A single
+    // rectangular deck here would cut through the raised chamber and crest.
+    const spanX=s.W/2-1.3, spanZ=s.L/2-1.3;
+    const innerX=sanctuaryPlan.cw/2-.23, innerZ=sanctuaryPlan.z1-.23;
+    const beamStone=marbleMaterial({ variant:'pentelic' });
+    const regions=[-1,1].flatMap(sign=>[
+      [spanX-innerX,spanZ*2,sign*(spanX+innerX)/2,0],
+      [innerX*2,spanZ-innerZ,0,sign*(spanZ+innerZ)/2]
+    ]);
+    addCofferedPorticoCeiling(grp,spanX*2,spanZ*2,s.colH+.15,beamStone,beamStone,
+      { step:3.4,polychrome:true,regions });
+    const goddess = cast ? new THREE.Mesh(templeCast(cast,figures),castMaterial(templeSky)) :
       new THREE.Mesh(getSculptedFigureGeometry('athenaMini'),goldMaterial());
     goddess.name='Parthenon:east-Athena';
     goddess.position.set(...castPosition);

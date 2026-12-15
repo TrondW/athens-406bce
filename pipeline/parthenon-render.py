@@ -6,7 +6,7 @@ import bpy
 base=bpy.context.scene
 scenes=bpy.data.scenes
 assert base.camera.name=='west'
-assert len(scenes)==20 and len(base.collection.children)==7
+assert len(scenes)==23 and len(base.collection.children)==7
 assert not bpy.data.libraries
 assets=[i for i in bpy.data.images if i.source=='FILE']
 assert len(assets)>=2 and all(i.packed_file for i in assets)
@@ -23,7 +23,7 @@ for s in scenes:
     if s.camera.name=='treasury': assert s.view_settings.exposure>3
 print('Verified',len(scenes),'setups sharing',len(base.objects)-1,'objects with',len(assets),'packed images',flush=True)
 out=Path(bpy.data.filepath).parent
-names=('west','frieze','porch','treasury','sanctuary','attic','bearing','approach')
+names=('west','frieze','porch','treasury','sanctuary','victory','pandora','aisle','attic','bearing','approach')
 selected=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 if any(name not in names for name in selected):
     raise ValueError('Choose shots from '+', '.join(names))
