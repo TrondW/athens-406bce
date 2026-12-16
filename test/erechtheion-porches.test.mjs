@@ -20,6 +20,25 @@ const near=(a,b,tol=.0001)=>assert.ok(Math.abs(a-b)<tol,a+' should be '+b);
 const at=(x,y,z)=>hall.localToWorld(new Vector3(x,y,z));
 const first=(p,q)=>new Raycaster(p,q.clone().sub(p).normalize()).intersectObject(hall)[0];
 
+test('the north, east and west gables expose the painted field without a projecting relief',()=>{
+  const fields=hall.getObjectsByProperty('name','roof-pediment-tympanum-blue');
+  assert.equal(fields.length,2);
+  let checked=0;
+  for(const field of fields){
+    field.geometry.computeBoundingBox();
+    const {max}=field.geometry.boundingBox;
+    const ends=field.parent.rotation.y?[1]:[-1,1];
+    for(const end of ends){
+      const probe=offset=>field.localToWorld(new Vector3(.018,.47*max.y,end*(max.z+offset)));
+      const hit=first(probe(.2),probe(-.1));
+      assert.equal(hit.object.name,field.name);
+      near(hit.distance,.2);
+      checked++;
+    }
+  }
+  assert.equal(checked,3);
+});
+
 test('the six scanned supports bear on a single slab in opposing groups of three',()=>{
   const bounds=mesh=>{
     mesh.geometry.computeBoundingBox();

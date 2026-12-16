@@ -18,8 +18,14 @@ import {treeBatches} from '../src/world/tree-batches.js';
 test('city route covers every legacy view once and includes all walking and interior checks',()=>{
   assert.equal(new Set(locations.map(s=>s.id)).size,locations.length);
   const views=locations.flatMap(s=>s.views);
-  assert.deepEqual(views.filter(v=>v.posXZ).map(v=>Number(v.id.slice(1))).sort((a,b)=>a-b),
+  assert.deepEqual(views.filter(v=>v.posXZ&&v.batch).map(v=>Number(v.id.slice(1))).sort((a,b)=>a-b),
     Array.from({length:100},(_,i)=>i+1));
+  const details=views.filter(v=>v.posXZ&&!v.batch);
+  assert.deepEqual(details.map(v=>v.id),['hearth','outlet','crossing']);
+  for(const v of details){
+    assert.ok([...v.posXZ,...v.targetXZ,v.dy,v.tdy,v.hour,v.fov].every(Number.isFinite));
+    assert.ok(v.fov>=30&&v.fov<=60&&v.hour>6&&v.hour<19);
+  }
   assert.equal(new Set(views.filter(v=>v.room).map(v=>v.room)).size,8);
   assert.throws(()=>selectLocation('../bad'));
   for(const name of Object.keys(cameras))assert.ok(views.some(v=>v.id===name),name);

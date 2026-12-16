@@ -811,6 +811,15 @@ export class AthensCollisionWorld {
             const y=heightAt(closure.x,closure.z);
             for(const b of closure.supports)this._addLocalOBB(closure,b.x,b.z,b.w/2,b.d/2,
               y-2,y+(closure.towers.includes(b)?10.18:closure.head),'gate:'+gate.id+'-inner',{blocksCamera:true});
+            // Only the projecting stone case and lip obstruct the walker.
+            // The drain is flush with its surrounding paving.
+            if(closure.outlet){
+              const {x,z,w,d,lip}=closure.outlet;
+              const base=heightAt(...closure.point(x,z+lip));
+              this._addLocalOBB(closure,x,z+d/2,w/2,d/2,base-.2,base+.7,'prop:dipylon-spring',{blocksCamera:true});
+              this._addLocalOBB(closure,x,z+(d+lip)/2,.064,(lip-d)/2,
+                base+.42,base+.56,'prop:dipylon-spring',{blocksCamera:true});
+            }
           }
           for(const {a,b,width} of gateCourt(gate)){
             const dx=b[0]-a[0],dz=b[1]-a[1];

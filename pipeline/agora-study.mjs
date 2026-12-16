@@ -80,6 +80,7 @@ async function exportGroup(build){
     'draw-basin':'wellWater','painted-bands':'dadoRed','doorways-and-beams':'cedar',fasciae:'marbleTrim',
     ionic:'marbleTrim','sacred-olive':'olive','coffer-stars':'gold','coffer-blue':'egyptianBlue',
     'triglyphs-blue':'egyptianBlue',madder:'dadoRed'};
+  if(sceneId==='erechtheion')palette['roof-pediment-cornices']='marbleTrim';
   function append(building){
     visitMonument(building,(label,g,pose,key)=>{
       const name=key+' '+label;
@@ -135,6 +136,7 @@ async function erechtheion(){
   shot('grate','North pavement opening',[7.96,-1.53,-5.68],[6.66,-3.05,-5.07],62,11.75,1.4);
   shot('light','Open coffer',[7.96,-1.53,-5.68],[6.66,5.75,-5.07],62,11.75,.72);
   shot('north','North columns',[9.5,-1.53,-4.07],[5.15,.1,-7],62,13);
+  shot('gables','Gable fields and marble cornices',[17.499,1.805,-21.002],[4.452,4.05,-8.446],46,16.4);
 }
 async function odeion(){
   await exportGroup(buildOdeionOfPericles);

@@ -1,6 +1,7 @@
 // The city, Acropolis and market are nested fields in the same ENU frame.
 // Renderable model geometry is used in the detailed fields. The coarse field
-// uses the same placements with simplified roofs and monument envelopes.
+// uses the same placements, detailed civic and sanctuary geometry, and
+// simplified houses and peripheral monuments.
 import {readFileSync,writeFileSync,mkdirSync,renameSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';

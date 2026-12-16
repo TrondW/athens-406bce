@@ -340,7 +340,10 @@ function innerGatePlan(){
     }
   }
   const supports=[...towers,{x:0,z:0,w:2*pier,d:depth},...doors];
-  return {id:gate.id,x:cx,z:cz,rotY,distance,point,towers,doors,sides,supports,pier,depth,jamb,lane,head:5.76};
+  // Gruben and Müller, Das Dipylon, ch. 4. Fit the early inlet against
+  // the east return in this compressed court. The case is conjectural.
+  const outlet={x:offset+.50,z:towerD/2,w:1.02,d:.28,lip:.44,axis:.49};
+  return {id:gate.id,x:cx,z:cz,rotY,distance,point,towers,doors,sides,supports,outlet,pier,depth,jamb,lane,head:5.76};
 }
 export const DIPYLON=innerGatePlan();
 

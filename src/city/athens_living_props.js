@@ -5,6 +5,7 @@ import {basketFill,harvest,marketLamp,onCounter} from './market-wares.js';
 import {marketPitches,stallBearings,marketAnimals,wayMarkers,agoraCounters} from './market-pitches.js';
 import {linenRoof,rigStalls,potteryBench,skyphos,handledAmphora,potteryStock,cupPositions} from './market-frames.js';
 import {buildPottersYard} from './kerameikos-yard.js';
+import {dipylonSpring} from './dipylon-spring.js';
 import {addWorkshopTables} from './melite-frontages.js';
 import {meliteStreet,workshopStore} from './marble-workers.js';
 import {kydathenaionTextiles} from './kydathenaion.js';
@@ -3900,7 +3901,7 @@ function buildDionysianSanctuaryOverhaul(propPools) {
  *     woodpiles & rows of drying terracotta amphorae)
  *   - Carved marble cemetery benches and ritual water basins
  */
-function buildKerameikosGardensVineyardsAndKilns(propPools, roads) {
+function buildKerameikosGardensVineyardsAndKilns(propPools, roads, ground) {
   const g = new THREE.Group();
   g.name = 'v4-kerameikos-gardens-vineyards-kilns';
 
@@ -3916,6 +3917,10 @@ function buildKerameikosGardensVineyardsAndKilns(propPools, roads) {
   const rnd = mulberry32(406901);
 
   g.add(buildVineyard(roads));
+  g.add(dipylonSpring(ground,{
+    stone:dryStone,clay:kilnBrick,water:waterMat,jet:createFountainJetMaterial(),
+    damp:marbleMaterial({variant:'poros',tint:0x645f52,roughness:.44}),
+  }));
 
   // ---- 2. LOW DRY-STONE ORCHARD & GARDEN TERRACE WALLS ----
   const wallSegGeo = mergeGeometries([
@@ -7758,7 +7763,7 @@ export function buildAthensLivingProps(roads) {
   root.add(koileCargo(ground));
   root.userData.tripodsGround = ground;
   root.add(buildStreetOfTheTripodsHeroDressing(propPools, ground));
-  root.add(buildKerameikosGardensVineyardsAndKilns(propPools, roads));
+  root.add(buildKerameikosGardensVineyardsAndKilns(propPools, roads, roads ? ground : heightAt));
   root.add(buildAgoraLushFlowerStallAndPlanters(propPools));
   root.add(buildAgoraCraftSacksBasinsAndCurbs());
   const animalBatches = [];

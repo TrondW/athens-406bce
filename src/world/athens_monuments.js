@@ -1175,6 +1175,7 @@ function add3DTiledRoof(parent, W, L, baseY, ridgeH, roofMat, stoneMat, {
   darkRoofMat = null,
   timberMat = null,
   polychrome = false,
+  pedimentMedallion = true,
 } = {}) {
   const span = axis === 'Z' ? W : L;
   const run = axis === 'Z' ? L : W;
@@ -1305,12 +1306,13 @@ function add3DTiledRoof(parent, W, L, baseY, ridgeH, roofMat, stoneMat, {
     tymp.translate(0, 0.02, zFace);
     if (polychrome) {
       tympBlueGeos.push(tymp);
-      // Subtle carved white Parian marble central pediment shield/rosette relief emerging against the faded blue tympanum!
-      const shieldR = Math.max(0.24, Math.min(0.58, ridgeH * 0.30));
-      const med = new THREE.CylinderGeometry(shieldR, shieldR * 1.05, 0.07, 16);
-      med.rotateX(Math.PI * 0.5);
-      med.translate(0, ridgeH * 0.42, zFace + end * 0.04);
-      stoneGeos.push(med);
+      if (pedimentMedallion) {
+        const radius=Math.max(.24,Math.min(.58,ridgeH*.30));
+        const med=new THREE.CylinderGeometry(radius,radius*1.05,.07,16);
+        med.rotateX(Math.PI*.5);
+        med.translate(0,ridgeH*.42,zFace+end*.04);
+        stoneGeos.push(med);
+      }
     } else {
       stoneGeos.push(tymp);
     }
@@ -3545,9 +3547,11 @@ export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}
     addBox(g,n.w+.48,.28,n.d+.24,n.x,beam+1.54,n.z,pentelic)
   ];
   const marbleRoofRibMat=marbleMaterial({variant:'weathered',tint:0xb5a387});
+  // None of the three exposed pediments preserves traces of sculpture
+  // (Clements, 2015, n. 99). Preserve the conjectural painted fields.
   const npRoof=add3DTiledRoof(g,n.w,n.d,beam+1.68,1.25,roofMat,pentelic,{
     axis:'X',overhang:.42,antefixes:true,acroteria:true,darkRoofMat:marbleRoofRibMat,timberMat:wood,
-    polychrome:true,
+    polychrome:true,pedimentMedallion:false,
   });
   npRoof.position.set(n.x,beam+1.68,n.z);
   if(northOpening)g.add(openNorthPorch(n,northSteps,beamCourses,npRoof,pentelic,bronze,eleusinian));
@@ -3705,7 +3709,7 @@ export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}
   // Pitched 3D ribbed Parian marble roof with painted blue pediments, weathered madder simas, antefixes & gilded palmette akroteria!
   add3DTiledRoof(g, W, L, H + 1.60, 1.95, roofMat, pentelic, {
     axis: 'Z', overhang: 0.48, antefixes: true, acroteria: true, darkRoofMat: marbleRoofRibMat, timberMat: wood,
-    polychrome: true,
+    polychrome: true, pedimentMedallion: false,
   });
 
   const court=new THREE.Group();

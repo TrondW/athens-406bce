@@ -55,6 +55,8 @@ test('steep slopes share rebased limestone colour and cavity maps with the relie
   g.onBeforeCompile(s);
   assert.equal(s.uniforms.arCliff.value,set.map);
   assert.equal(s.uniforms.arCracks.value,set.armMap);
+  assert.match(s.fragmentShader,/float fold=textureLod\(arKarst,p\*\.053,5\.\)/);
+  assert.match(s.fragmentShader,/float bed=[^;]+\(fold-\.3\)/);
   assert.match(s.fragmentShader,/rockRelief/);
   assert.match(s.fragmentShader,/arRoot-vViewPosition/);
 });

@@ -83,14 +83,25 @@ function playingFloor(mb,p,ground,drawn){
     }
     const xs=[11.36,12,13,14,15,16,apron.half,17.02,17.5,18.25,19,19.75,20.5,21.25,22,22.5,23,23.5,24,24.5,25,25.5,26,27,28,29,30];
     const zs=[1,1.65,2.25,2.7,cornerZ,3.55,4,4.65,5.25,6,7,8,9.1,9.9,apron.front,11,11.6,12.2,12.8,13.4,14,14.6,15.1,15.6];
+    // Use the same normal on either side of each join in the fill.
+    // The first column follows the splayed orchestra edge, so account
+    // for its shift in X when taking the slope along Z.
+    const grid=xs.map(x=>zs.map(z=>surface(x,z)));
+    function vertex(i,j){
+      const [x,y,z]=grid[i][j];
+      if(i===0&&z>=cornerZ)return mb.v(x,y,z,0,1,0);
+      const l=grid[Math.max(i-1,0)][j],r=grid[Math.min(i+1,xs.length-1)][j];
+      const a=grid[i][Math.max(j-1,0)],b=grid[i][Math.min(j+1,zs.length-1)];
+      const dx=(r[1]-l[1])/(r[0]-l[0]);
+      const dz=(b[1]-a[1]-dx*(b[0]-a[0]))/(b[2]-a[2]);
+      return mb.v(x,y,z,-dx,1,-dz);
+    }
     for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){
-      const a=xs[i-1],b=xs[i],u=zs[j-1],v=zs[j];
-      if(u>=apron.front && a<apron.half)continue;
-      const left=sign>0?a:b,right=sign>0?b:a;
+      if(zs[j-1]>=apron.front && xs[i-1]<apron.half)continue;
       // Split along the same diagonal as the core terrain. The reverse
       // cut dips below the ridge across the east entrance.
-      if(sign>0)mb.quadP(surface(right,u),surface(left,u),surface(left,v),surface(right,v));
-      else mb.quadP(surface(left,u),surface(left,v),surface(right,v),surface(right,u));
+      if(sign>0)mb.q(vertex(i,j-1),vertex(i-1,j-1),vertex(i-1,j),vertex(i,j));
+      else mb.q(vertex(i,j-1),vertex(i,j),vertex(i-1,j),vertex(i-1,j-1));
     }
   }
 }

@@ -212,6 +212,12 @@ function buildDrapedRibbonGeometry(pts, width, yOffset = 0.085, stepM = 4.5, ski
  * ABOVE the highest terrain bulge (`maxBed + liftAboveBed`), guaranteeing ZERO terrain triangles or fin seams
  * ever poke through the water surface in W01, W02, or W09!
  */
+function channelLevel(x,z,rx,rz,hw,lift){
+  let bed=-Infinity;
+  for(const f of [-1,-.5,0,.5,1])bed=Math.max(bed,heightAt(x+rx*hw*f,z+rz*hw*f));
+  return bed+lift;
+}
+
 function buildLevelChannelWaterGeometry(pts, width, liftAboveBed = 0.34, stepM = 2.4) {
   const dense = densifyPolyline(pts, stepM);
   const positions = new Float32Array(dense.length * 2 * 3);
@@ -228,12 +234,7 @@ function buildLevelChannelWaterGeometry(pts, width, liftAboveBed = 0.34, stepM =
     const inv = 1 / (Math.hypot(dx, dz) || 1);
     dx *= inv; dz *= inv;
     const rx = -dz, rz = dx;
-    let maxBed = -1e9;
-    for (const f of [-1.0, -0.5, 0.0, 0.5, 1.0]) {
-      const sy = heightAt(x + rx * hw * f, z + rz * hw * f);
-      if (sy > maxBed) maxBed = sy;
-    }
-    const yW = maxBed + liftAboveBed;
+    const yW=channelLevel(x,z,rx,rz,hw,liftAboveBed);
     const lx = x - rx * hw, lz = z - rz * hw;
     const rxp = x + rx * hw, rzp = z + rz * hw;
     const base = i * 2;
@@ -262,6 +263,7 @@ function buildLevelChannelWaterGeometry(pts, width, liftAboveBed = 0.34, stepM =
  */
 function buildCurbWallRibbonGeometry(pts, {
   profile=null, lateralOffset = 0, curbWidth = 0.58, heightAbove = 0.36, buryDepth = 0.65, stepM = 7.0,
+  minCrest=null,
   gutterSide = 0, // -1 = gutter on -rx side of curb, +1 = gutter on +rx side of curb, 0 = none
 }) {
   const dense = densifyPolyline(pts, stepM);
@@ -301,7 +303,7 @@ function buildCurbWallRibbonGeometry(pts, {
     const yC = heightAt(cx, cz);
     // Sample inner, center & outer edges so sloped hills (e.g. Eridanos Aqueduct bank in W02) NEVER bury the stone curb!
     const yBase = Math.max(heightAt(xMid, zMid), heightAt(xA, zA), heightAt(xB, zB), yC - 0.50);
-    const yTop = yBase + heightAbove + jitterH;
+    const yTop = Math.max(yBase+heightAbove+jitterH,minCrest?.(cx,cz,rx,rz)??-Infinity);
     const yShoulder = yTop - Math.max(bevelDrop, 0.075);
     const yBot = yBase - buryDepth;
 
@@ -2222,10 +2224,15 @@ export function streamBankSections() {
   const bankCuts=crossingRoads.filter(r=>r.id!==SACRED_WAY_CROSSING.road)
     .map(r=>r.id===RING_CROSSING.road?{...r,pts:r.pts.slice(1)}:r);
   const eriRuns=splitPolylineExcludingRoads(eridanos.pts,bankCuts,-1.2,2.0);
+  // The channel surface follows the highest bed sample. Keep the lower
+  // bank above that same surface on the sloping approach to the gate.
+  const eridanosCrest=(x,z,rx,rz)=>x<-465&&x>-715?
+    channelLevel(x,z,rx,rz,eridanos.width*.5-.02,.36)+.15:-Infinity;
   for (const run of eriRuns) {
     for (const side of [-1, 1]) {
       parts.push(buildCurbWallRibbonGeometry(run, {
         lateralOffset: side * (eridanos.width * 0.5 + 0.42),
+        minCrest: eridanosCrest,
         curbWidth: 0.96,
         heightAbove: 0.82,
         buryDepth: 2.20,
@@ -3074,11 +3081,15 @@ function fitEridanosSpan(axis,timber,stoneParts,ramps,capParts){
   const {x,z,yaw,point,skew,half}=axis;
   const grade=(u,v)=>heightAt(...point(u+skew*v,v));
   const end=ANCIENT_STREAMS.eridanos.width*.5+.9;
-  const slope=(grade(0,end)-grade(0,-end))/(2*end);
+  const slope=THREE.MathUtils.clamp((grade(0,end)-grade(0,-end))/(2*end),-.095,.095);
   let seat=-Infinity;
   for(const side of [-1,1])for(const u of [-half,0,half])for(const d of [end-.96,end]){
     const v=side*d;
-    seat=Math.max(seat,grade(u,v)+.91-slope*v);
+    // The lower joist end also has to clear the high side of the water
+    // section. Project back to the channel axis at this bearing.
+    const [cx,cz]=point(u+skew*v,0);
+    const level=channelLevel(cx,cz,Math.sin(yaw),Math.cos(yaw),end-.92,.36);
+    seat=Math.max(seat,Math.max(grade(u,v)+.91,level+.30)-slope*v);
   }
   const beam=.402,board=.098,deck=seat+beam+board;
   // Shear in plan as well as elevation. The ends meet the banks square,
@@ -3106,7 +3117,9 @@ function fitEridanosSpan(axis,timber,stoneParts,ramps,capParts){
     const joint=(i%2?1.5:-1.5)*(width-.54)/bays;
     for(const side of [-1,1]){
       const edge=side*(half+.018*Math.sin(3.73*i));
-      wood((edge+joint)*.5,deck-board/2,(i+.5)*depth-end,Math.abs(edge-joint),board,depth);
+      // A fraction of a millimetre below the bevel closes float-rounding
+      // cracks where the oblique ends meet at city-scale coordinates.
+      wood((edge+joint)*.5,deck-board/2,(i+.5)*depth-end,Math.abs(edge-joint)+.0003,board,depth+.0003);
     }
   }
   for(const side of [-1,1]){

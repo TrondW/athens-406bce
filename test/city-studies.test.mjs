@@ -91,6 +91,14 @@ test('each district study has either a city camera or a local building lens',()=
   }
 });
 
+test('Cycles separates the timber deck, fired spout and water from the limestone banks',()=>{
+  const finish=name=>districtFinish({name,material:{transparent:true,opacity:.26}});
+  assert.equal(districtFinish({name:'eridanos-road-decks'}),'cedar');
+  assert.equal(finish('dipylon-spring-flow'),'wellWater');
+  assert.equal(finish('dipylon-spring-runoff'),'wellWater');
+  assert.equal(finish('dipylon-spring-outlet'),'smoothTerracotta');
+});
+
 test('Cycles retains the separate leaf and petal colours in a florist batch',()=>{
   const name='agora-myrtle-wreaths-and-flowers';
   assert.equal(districtFinish({name,geometry:{attributes:{color:{itemSize:3}}}}),'pigment');

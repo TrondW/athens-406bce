@@ -1,0 +1,37 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {SphereGeometry,Matrix4,InstancedMesh,MeshStandardMaterial} from 'three';
+import {distantTalus} from '../src/core/gl-talus.js';
+import {registerDistantGeometry} from '../src/core/gl-batches.js';
+
+test('the scree tier preserves the scan and reads the largest placement before instance filtering',async()=>{
+  const geometry=new SphereGeometry(1,48,32);
+  geometry.clearGroups();
+  geometry.computeBoundingSphere();
+  const indices=geometry.index.array.slice();
+  const batch=new InstancedMesh(geometry,new MeshStandardMaterial(),2);
+  batch.name='acropolis:photogrammetry-coast_land_rocks_02-talus';
+  batch.setMatrixAt(1,new Matrix4().makeScale(5,3,2));
+  const pending=distantTalus(batch);
+  batch.count=1;
+  const {geometry:far,settings,error}=await pending;
+  assert.equal(settings.height,10);
+  assert.ok(error*settings.leavePixels<.51);
+  assert.ok(settings.enterPixels<settings.leavePixels);
+  assert.ok(far.index.count<geometry.index.count);
+  assert.deepEqual(geometry.index.array,indices);
+  assert.equal(far.attributes.uv,geometry.attributes.uv);
+  assert.equal(far.attributes.normal,geometry.attributes.normal);
+  assert.ok(far.boundingSphere.equals(geometry.boundingSphere));
+  for(const index of far.index.array)assert.ok(index<geometry.attributes.position.count);
+  batch.castShadow=true;
+  assert.equal(await distantTalus(batch),undefined);
+  batch.castShadow=false;
+  batch.name='acropolis:photogrammetry-coast_land_rocks_02-hero';
+  assert.equal(await distantTalus(batch),undefined);
+  assert.ok(registerDistantGeometry(batch,far,settings));
+  let released=false;
+  far.addEventListener('dispose',()=>{released=true});
+  batch.dispose();
+  assert.ok(released);
+});

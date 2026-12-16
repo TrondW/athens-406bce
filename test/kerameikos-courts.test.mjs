@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import * as T from 'three/webgpu';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
+import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
+import {terrainSurface} from '../src/world/ground-dressing.js';
+import {dipylonSpring} from '../src/city/dipylon-spring.js';
 import {buildAthensFortifications} from '../src/city/themistoclean_wall.js';
 import {buildAthensRoadsAndWaterworks} from '../src/city/athens_roads.js';
 import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
@@ -97,6 +100,45 @@ test('the country end is open and only the city end has paired lintels, four lea
     const ray=new T.Raycaster(eye(q).addScaledVector(direction,-b.w/2-.12),direction,0,.25);
     assert.ok(ray.intersectObjects(obstacles,false).length,'missing support at '+q);
   }
+});
+
+test('the early Dipylon outlet runs into a shallow drain east of the clear passage',()=>{
+  const ground=terrainSurface(buildAtticaCoreGeometry().attributes.position,heightAt);
+  const {outlet,point,jamb}=DIPYLON;
+  assert.ok(outlet.x-outlet.w/2>jamb+1);
+  const spring=dipylonSpring(ground,{});
+  spring.updateMatrixWorld(true);
+  const part=name=>spring.getObjectByName('dipylon-spring-'+name);
+  const bounds=name=>new T.Box3().setFromBufferAttribute(part(name).geometry.attributes.position);
+  assert.ok(bounds('outlet').max.y<=.56);
+  assert.ok(bounds('stone').max.y<.72);
+  const flow=bounds('flow'),film=bounds('runoff');
+  assert.ok(flow.max.y>.46&&flow.min.y<film.max.y);
+  assert.ok(film.max.y<.11&&flow.max.z>film.min.z&&flow.max.z<film.max.z);
+  const pavements=[];
+  roads.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh)pavements.push(m)});
+  const down=new T.Vector3(0,-1,0);
+  let previous=Infinity;
+  for(const u of [.22,0,-.35,-.8,-1.05]){
+    const from=spring.localToWorld(new T.Vector3(u,1,.67));
+    const ray=new T.Raycaster(from,down,0,1.25);
+    const water=ray.intersectObject(part('runoff'))[0].point;
+    const floor=ray.intersectObject(part('channel'))[0].point;
+    const pavement=ray.intersectObjects(pavements,false)[0]?.point.y??-Infinity;
+    assert.ok(floor.y>Math.max(ground(from.x,from.z),pavement));
+    assert.ok(water.y>floor.y&&water.y-floor.y<.02&&water.y<previous);
+    previous=water.y;
+  }
+  const lip=point(outlet.x,outlet.z+outlet.lip+.12);
+  assert.equal(collision.resolveCapsule(...lip,feet(...lip)).hitTag,'prop:dipylon-spring');
+  const approach=point(outlet.x,outlet.z+1.25);
+  assert.equal(collision.resolveCapsule(...approach,feet(...approach)).hitTag,null);
+  for(const h of houses)assert.ok(distance(approach,h)>.72);
+  const from=eye(point(5.95,4.70));
+  from.y+=.59;
+  const sight=spring.localToWorld(new T.Vector3(0,.25,.608)).sub(from);
+  const ray=new T.Raycaster(from,sight.clone().normalize(),0,sight.length());
+  assert.equal(ray.intersectObjects(obstacles,false).length,0);
 });
 
 test('both directions of walking traffic follow the bays without clipping the new pier',()=>{

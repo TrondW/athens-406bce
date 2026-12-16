@@ -12,7 +12,8 @@ import {createGLFinishes} from '../materials/gl-finish.js';
 import {loadIrradiance} from './gl-irradiance.js';
 import {createGLOptics} from './gl-optics.js';
 import {terrainHorizon} from './gl-horizon.js';
-import {castsStreetShadow,createBatchPass,prepareGLBatch} from './gl-batches.js';
+import {castsStreetShadow,createBatchPass,prepareGLBatch,registerDistantGeometry} from './gl-batches.js';
+import {distantTalus} from './gl-talus.js';
 import {roomVisibility} from './gl-rooms.js';
 import {createGLWater} from './gl-water.js';
 
@@ -50,7 +51,10 @@ export function landscape(textures,origin,cliff=getPbrSet('marble_cliff_01'),pla
         // Blend both strikes on a bend. Each uses the same vertical datum
         // and bedding angle, so an oblique wall cannot acquire a UV seam.
         float face=smoothstep(.23,.77,abs(n.x)/(abs(n.x)+abs(n.z)+.0001));
-        float bed=pos.y+.068*p.x-.029*p.y+1.27*(tuft-.3);
+        // Only the broad folds displace the beds. The fine soil grain
+        // would shear the exposed faces by metres on a near-vertical cut.
+        float fold=textureLod(arKarst,p*.053,5.).g;
+        float bed=pos.y+.068*p.x-.029*p.y+1.27*(fold-.3);
         vec2 south=vec2(pos.x,bed)*vec2(.092,.114);
         vec2 east=vec2(-pos.z,bed)*vec2(.092,.114);
         vec3 scan=mix(texture2D(arCliff,south).rgb,texture2D(arCliff,east).rgb,face);
@@ -254,6 +258,11 @@ export class AthensGLEngine {
       o.castShadow=!terrain&&!o.material.transparent&&(o.castShadow||
         (castsStreetShadow(o.name)&&!this.streetCells.has(o)));
       o.receiveShadow=o.userData.receiveShadow??!o.name.startsWith('terrain-macro-');
+    }
+    if(o.name==='acropolis:photogrammetry-coast_land_rocks_02-talus'&&this.params.get('talus')!=='0'){
+      distantTalus(o).then(tier=>{
+        if(tier)registerDistantGeometry(o,tier.geometry,tier.settings);
+      }).catch(error=>console.warn('Using full limestone scan',error));
     }
     prepareGLBatch(o);
     this.converted.set(o,o.material);

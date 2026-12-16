@@ -83,6 +83,16 @@
       },
       {
         "view": "v016",
+        "subject": "North, east and west pediments",
+        "status": "corrected",
+        "evidence": "Jacquelyn H. Clements reports no surviving indications of carved decoration in the three pediments. She treats painted fields as a possibility and notes the limited evidence for floral roof ornaments.",
+        "model": "All three gables now omit the projecting marble discs. The blue fields, painted trim and floral akroteria remain interpretive.",
+        "sources": [
+          "https://jscholarship.library.jhu.edu/bitstream/1774.2/39598/1/CLEMENTS-DISSERTATION-2015.pdf#page=180"
+        ]
+      },
+      {
+        "view": "v016",
         "subject": "Aperture in the north porch",
         "status": "interpretation",
         "evidence": "Lesk places a pavement opening at the southeast corner below an omitted coffer. Earlier survey accounts describe a lining between the ceiling and the roof. The association with the marks of Poseidon’s trident is an interpretation.",

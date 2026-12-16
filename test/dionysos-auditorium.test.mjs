@@ -202,6 +202,24 @@ test('both side entrances climb onto the orchestra without a lip or a hollow',()
   }
 });
 
+test('the earth on both approaches has continuous shading up to the flat orchestra',()=>{
+  const {position,normal}=theatre.getObjectByName('theatre:orchestra').geometry.attributes;
+  const normals=new Map(),counts=[0,0];
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
+    if(Math.abs(x)<11.3||normal.getY(i)===0)continue; // keep the vertical cut sharp
+    const n=new Vector3().fromBufferAttribute(normal,i);
+    assert.ok(n.y>0&&Math.abs(n.length()-1)<1e-5);
+    const key=x+','+y+','+z,previous=normals.get(key);
+    if(previous){
+      assert.ok(n.distanceTo(previous)<1e-6,'lighting seam at '+key);
+      counts[Number(x>0)]++;
+    }else normals.set(key,n);
+    if(Math.abs(x)<11.6&&z>3.5&&z<10.5)assert.ok(n.y>.9999);
+  }
+  assert.ok(counts.every(n=>n>1000));
+});
+
 test('the uphill edges of both entrances clear the actual ridge between mesh vertices',()=>{
   const g=theatre.getObjectByName('theatre:orchestra').geometry;
   const v=i=>new Vector3().fromBufferAttribute(g.attributes.position,g.index.getX(i));

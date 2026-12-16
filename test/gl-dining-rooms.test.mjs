@@ -47,13 +47,14 @@ function fixture(){
   return {camera,filter,move,hidden};
 }
 
-test('only the two interior review shots activate the room filter, before and after rebasing',()=>{
-  const {move,hidden}=fixture();
+test('only the two interior shots on the city circuit activate the room filter before and after rebasing',()=>{
+  const {camera,move,hidden}=fixture();
   for(const shift of [0,512]){
     world.position.set(shift,-128,-shift);
     world.updateMatrixWorld(true);
-    for(const id of [6,7,8,9,24,25,32,33,38,39,40]){
-      const {posXZ:[x,z],dy}=SHOTS.find(s=>s.id===id);
+    for(const {id,posXZ:[x,z],dy,fov} of SHOTS){
+      camera.fov=fov;
+      camera.updateProjectionMatrix();
       const p=new Vector3(x,heightAt(x,z)+dy,z);
       assert.equal(move(world,p),id===9||id===40,'camera '+id);
       const hall=id===9?slope:south;

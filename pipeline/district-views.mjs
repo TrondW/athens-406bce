@@ -4,15 +4,15 @@ export const districtViews={
   parthenon:{approach:'West approach',paving:'Court paving',v010:'East front',v011:'West front',v014:'Looking through the colonnade'},
   garlands:{flowers:'Wreaths at the stall',thaleia:'The garland table',trader:'Market shade',v027:'Behind the counter',v029:'Pottery and shade',v030:'Southwestern stalls'},
   procession:{agora:'Panathenaic Way',v021:'Northern entrance',v022:'Crossing the Agora'},
-  stoas:{poikile:'Painted Stoa',v024:'Stoa of Zeus',v025:'Royal Stoa',v031:'Altar of the Twelve Gods'},
+  stoas:{poikile:'Painted Stoa',v024:'Stoa of Zeus',v025:'Royal Stoa',v031:'Altar of the Twelve Gods',hearth:'Inside the altar enclosure'},
   melite:{v062:'Street of the marble workers',v080:'Outside the Poros Building',v099:'Workshop table'},
   kollytos:{v065:'Koile road',v066:'Road to the gate'},
   kydathenaion:{v067:'Kydathenaion',v069:'House stairs',v070:'Street bend'},
   pnyx:{pnyx:'Assembly hill',v071:'The audience slope',bema:'The speaking platform',bench:'Officials’ benches'},
   walls:{v041:'Outside the circuit',v042:'Inside the circuit'},
-  dipylon:{v045:'Gate approach',v046:'From the city'},
+  dipylon:{v045:'Gate approach',v046:'From the city',outlet:'Water at the inner gate'},
   kerameikos:{v049:'The tomb road',v051:'Beyond the city',v058:'Kiln yard'},
-  academy:{v052:'The Academy road',v094:'Crossing the Eridanos'},
+  academy:{v052:'The Academy road',v094:'Crossing the Eridanos',crossing:'From the timber crossing'},
   olympieion:{v081:'The unfinished precinct',v082:'Across the platform',drums:'Unfinished drums'},
   ilissos:{ilissos:'Ilissos valley',v083:'River approach',v084:'The crossing',v087:'The Ionic porch'},
   lyceum:{v089:'The city gate',v090:'Eastern road'},
@@ -24,6 +24,12 @@ export const districtViews={
 export function districtFinish(mesh){
   const key=mesh.material?.name||'',name=key+' '+mesh.name;
   if(mesh.name==='agora-myrtle-wreaths-and-flowers'&&mesh.geometry?.attributes?.color)return 'pigment';
+  if(mesh.name==='eridanos-road-decks')return 'cedar';
+  if(mesh.name?.startsWith('dipylon-spring-')){
+    const spring={stone:'palePoros',outlet:'smoothTerracotta',channel:'hearthPoros',flow:'wellWater',runoff:'wellWater'};
+    const finish=spring[mesh.name.slice('dipylon-spring-'.length)];
+    if(finish)return finish;
+  }
   if(mesh.name?.startsWith('Melite:')){
     const materials={foundation:'limestone',timber:'cedar',iron:'wroughtIron',
       pottery:'terracottaPot',marble:'marbleTrim',straw:'hempRope'};
@@ -73,7 +79,7 @@ export const monumentViews={
   peripatos:{porch:'Ionic portico',room:'Room II',court:'Draw basin'},
   propylaea:{approach:'Western ramp',aisle:'Ionic aisle',north:'Northern hall',
     'nike-west':'Bastion of Athena Nike','nike-north':'Parapet at the approach'},
-  erechtheion:{maidens:'Porch of the Maidens',grille:'Western grille',tree:'Sacred olive',north:'North columns',grate:'North pavement opening',light:'Open coffer'},
+  erechtheion:{maidens:'Porch of the Maidens',grille:'Western grille',tree:'Sacred olive',north:'North columns',grate:'North pavement opening',light:'Open coffer',gables:'Gable fields and marble cornices'},
 };
 
 // Angles in the same local coordinate system as the builders. Heights are

@@ -38,13 +38,18 @@ export function archivedViews(scene,base=join(root,'out/city-review'),compare=fa
       const r=read(file);
       if(r.scene!==scene.id||r.round!==name||r.visible!==true||r.people!==false)continue;
       if(scene.id==='copyist'&&r.architectureOnly!==true)continue;
-      if(!Number.isFinite(Date.parse(r.date))||r.frames?.length!==scene.views.length||
-        !scene.views.every((v,i)=>v.id===r.frames[i]?.id))continue;
+      if(!Number.isFinite(Date.parse(r.date))||!Array.isArray(r.frames)||!r.frames.length)continue;
+      // A newly added close-up must not erase the comparison for the
+      // old angles. Only accept ordered subsets for earlier references.
+      let next=0;
+      for(const v of scene.views)if(v.id===r.frames[next]?.id)next++;
+      if(next!==r.frames.length)continue;
       candidates.push(r);
     }catch(error){warnings.push(name+' · '+error.message)}
   }
   candidates.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
   for(const r of candidates){
+    if(r.frames.length!==scene.views.length)continue;
     try{
       const folder=join(directory,r.round);
       for(const frame of r.frames)verifiedFrame(folder,frame);

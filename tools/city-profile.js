@@ -1,24 +1,44 @@
 // Conservative workload estimate after the timed section. Filtered instance
-// arrays still contain the last eye pass, but occluded solids were restored.
+// arrays still contain the last eye pass. Match the jittered frustum and
+// remove the same solids before ranking, even after visibility is restored.
 // Excludes shadow passes, skinning cost and fragment overdraw.
 import {Frustum,Matrix4,Sphere} from '../node_modules/three/build/three.core.js';
+
+function trianglesFor(o,g=o.geometry){
+  const total=g.index?.count??g.attributes.position?.count??0;
+  const start=Math.max(0,g.drawRange.start),end=Math.min(total,g.drawRange.start+g.drawRange.count);
+  let count=0;
+  if(Array.isArray(o.material)){
+    for(const group of g.groups){
+      if(!o.material[group.materialIndex]?.visible)continue;
+      const span=Math.min(end,group.start+group.count)-Math.max(start,group.start);
+      if(span>0)count+=Math.floor(span/3);
+    }
+  }else if(o.material?.visible&&end>start)count=Math.floor((end-start)/3);
+  return count*(o.isInstancedMesh?o.count:1);
+}
+
 export function profileFrame(engine){
   const camera=engine.camera;
-  const vp=new Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-  const frustum=new Frustum().setFromProjectionMatrix(vp,camera.coordinateSystem,camera.reversedDepth);
+  const eye=engine.batchPass?.profileEye?.(camera);
+  const frustum=eye?.frustum??new Frustum().setFromProjectionMatrix(
+    new Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),
+    camera.coordinateSystem,camera.reversedDepth);
   const loads=new Map(), categories={};
   const instance=new Matrix4(), bound=new Sphere();
   let offCamera=0, farBark=0;
-  let triangles=0, meshes=0;
+  let triangles=0,meshes=0,frustumTriangles=0,frustumMeshes=0;
   engine.worldRoot.traverseVisible(o=>{
-    if(!o.isMesh||!camera.layers.test(o.layers)||!o.material?.visible||
+    if(!o.isMesh||!camera.layers.test(o.layers)||
       (o.frustumCulled&&!frustum.intersectsObject(o)))return;
-    const g=o.geometry;
-    const total=g.index?.count??g.attributes.position?.count??0;
-    const count=Math.floor(Math.min(total,g.drawRange.count)/3)*(o.isInstancedMesh?o.count:1);
+    const count=trianglesFor(o,eye?.geometry?.get(o));
     if(!count)return;
+    frustumTriangles+=count;
+    frustumMeshes++;
+    if(eye?.hidden.has(o))return;
     triangles+=count;
     meshes++;
+    const g=o.geometry;
     const name=o.name||o.parent?.name||o.material.name||'unnamed';
     const grove=/^attica-.*-(?:bark|foliage)-/.test(name);
     const category=grove?(name.includes('-bark-')?'bark':'canopy'):
@@ -36,9 +56,7 @@ export function profileFrame(engine){
     }
     loads.set(name,(loads.get(name)||0)+count);
   });
-  const visibility=engine.stats?.visibility;
-  return {triangles,meshes,categories,offCamera,farBark,
-    eyeTriangles:Math.max(0,triangles-(visibility?.triangles||0)),
-    eyeMeshes:Math.max(0,meshes-(visibility?.hidden||0)),
+  return {triangles,meshes,categories,offCamera,farBark,frustumTriangles,frustumMeshes,
+    eyeTriangles:triangles,eyeMeshes:meshes,
     largest:[...loads].sort((a,b)=>b[1]-a[1]).slice(0,18)};
 }

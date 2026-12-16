@@ -1193,10 +1193,10 @@ function spawnPhotogramSpecies(root, {
                 usePlatanusBark,
               });
 
-          // Hero tree canopies cast shadows; trees within 195m of hero cameras ALWAYS use full-detail GLB;
-          // ALL `nearFast` & `farLod` non-shadow canopies use `castsSelfShadow: false` analytical crown self-shadowing (kills P0-6 flat kelly blobs!)
+          // The same near-tree placements cast trunk and crown shadows.
+          // The larger secondary groves retain their analytical shading.
           if (isFol && !castFoliageShadow) mat.userData.groundFlora = true;
-          populateBatch(geo, mat, spots, `${mi}-hero`, isFol, isFol && castFoliageShadow);
+          populateBatch(geo, mat, spots, `${mi}-hero`, isFol, castFoliageShadow);
           if (noShadowSpots.length > 0) {
             const nearFastMat = isFol
               ? createPhotogramFoliageMaterial(rawMat, {

@@ -3,12 +3,12 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import * as T from 'three/webgpu';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
-import {ANCIENT_ROADS,ANCIENT_STREAMS,distToPolylineWithTangent} from '../src/city/athens_master_plan.js';
+import {ANCIENT_ROADS,ANCIENT_STREAMS,RING_CROSSING,SACRED_WAY_CROSSING,distToPolylineWithTangent} from '../src/city/athens_master_plan.js';
 import {buildAthensRoadsAndWaterworks} from '../src/city/athens_roads.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {createGLFinishes} from '../src/materials/gl-finish.js';
 
-let bridges,deck,channel,street,walk,point;
+let bridges,deck,channel,street,walk,point,west,banks;
 before(async()=>{
   const {fetch,document,Image}=globalThis;
   try{
@@ -23,6 +23,8 @@ before(async()=>{
     deck=bridges.getObjectByName('eridanos-timber-footbridge');
     street=roads.getObjectByName('road-panathenaic_way');
     channel=roads.getObjectByName('stream-eridanos-east');
+    west=roads.getObjectByName('stream-eridanos-west');
+    banks=roads.getObjectByName('athens-stream-embankments');
     walk=buildAthensCrowds(null,{roads},{people:false}).walkableHeightAt;
     const {x,z}=new T.Box3().setFromObject(deck).getCenter(new T.Vector3());
     const {tx,tz}=distToPolylineWithTangent(x,z,ANCIENT_STREAMS.eridanos.pts);
@@ -79,4 +81,45 @@ test('the abandoned dry crossing is empty and the Panathenaic street still cross
   assert.ok(down(p,street).length);
   assert.equal(down(p,bridges).length,0);
   assert.ok(Math.abs(walk(...p)-down(p,street)[0].point.y)<.05);
+});
+
+test('the Sacred Way and collector span the open Eridanos with walkable graded approaches',()=>{
+  const decks=bridges.getObjectByName('eridanos-road-decks');
+  for(const {point,half,skew,ramps,road} of [SACRED_WAY_CROSSING,RING_CROSSING]){
+    const street=ANCIENT_ROADS.find(r=>r.id===road);
+    for(const offset of [-.75,-.4,0,.4,.75]){
+      let last;
+      for(let j=-(ramps[0]+4)*10;j<=(ramps[1]+4)*10;j++){
+        const v=j*.1,p=point(half*offset+skew*v,v),feet=walk(...p);
+        assert.ok(distToPolylineWithTangent(...p,street.pts).dist<street.width/2);
+        if(last!==undefined)assert.ok(Math.abs(feet-last)<.215,'step on '+[road,offset,v]);
+        last=feet;
+        if(Math.abs(v)>2.3||j%3!==0)continue;
+        const water=down(p,west)[0],deck=down(p,decks)[0];
+        assert.ok(water&&deck,'gap at '+p);
+        assert.ok(Math.abs(feet-deck.point.y)<.025,'deck contact at '+p);
+        const up=new T.Raycaster(water.point,new T.Vector3(0,1,0));
+        assert.ok(up.intersectObject(bridges,true)[0].distance>.2,'underside at '+p);
+      }
+    }
+  }
+});
+
+test('both banks retain at least 15 cm of freeboard along the approach to the Sacred Gate',()=>{
+  // Take each section directly from the water ribbon. Its first triangle
+  // begins on the two opposing edges, 44 cm in from the coping centres.
+  const vertices=west.geometry.attributes.position;
+  let checks=0;
+  for(let i=0;i<vertices.count;i+=6){
+    const a=new T.Vector3().fromBufferAttribute(vertices,i);
+    if(a.x<-690||a.x>-470)continue;
+    const b=new T.Vector3().fromBufferAttribute(vertices,i+1);
+    const normal=b.clone().sub(a).normalize();
+    for(const p of [a.addScaledVector(normal,-.44),b.addScaledVector(normal,.44)]){
+      const crest=down([p.x,p.z],banks)[0];
+      assert.ok(crest&&crest.point.y-p.y>=.1499,'low or missing bank at '+[p.x,p.z]);
+      checks++;
+    }
+  }
+  assert.ok(checks>=240);
 });

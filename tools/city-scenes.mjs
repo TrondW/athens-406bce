@@ -21,9 +21,20 @@ const walks = {
   poikile:[-368.3,-530.6,-.49,.14],
   sanctuary:[132.4,166.1,1.51,.194],
 };
+// Grounded detail cameras supplement the fixed set of 100 numbered views.
+// Heights are offsets from the terrain, including any raised paving or deck.
+const details={
+  stoas:{id:'hearth',subject:'Inside the altar enclosure',
+    posXZ:[-345.93,-470.94],dy:1.76,targetXZ:[-348.60,-468.09],tdy:.82,fov:40,hour:8.6},
+  dipylon:{id:'outlet',subject:'Water at the inner gate',
+    posXZ:[-658.266,-768.4807],dy:1.69,targetXZ:[-658.2998,-770.7958],tdy:.34,fov:43,hour:9.8},
+  academy:{id:'crossing',subject:'From the timber crossing',
+    posXZ:[-519.697,-564.539],dy:3.794,targetXZ:[-541,-576],tdy:.95,fov:54,hour:16.2},
+};
 const place = (id,title,shots=[],extra=[])=>({id,title,views:[
   ...extra.map(name=>({id:name,walk:walks[name],hour:15.25})),
   ...shots.map(n=>({...SHOTS.find(v=>v.id===n),id:'v'+String(n).padStart(3,'0')})),
+  ...(details[id]?[details[id]]:[]),
 ]});
 const room = (id,title)=>({id,title,views:['threshold','inside'].map(label=>({
   id:label,room:id,hour:15.25,
