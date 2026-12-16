@@ -93,10 +93,10 @@ test('the three rail brackets penetrate the house facade by 1 to 3 cm',()=>{
   }
 });
 
-test('four flights keep the full road and an extra 30 cm clear at the edge',()=>{
+test('six flights keep the full road and an extra 30 cm clear at the edge',()=>{
   const {stairTiers}=layout;
   const segments=streetSegments(ANCIENT_ROADS);
-  for(const [x,z] of [[-202,-600],[-209,-600],[248,-333],[-269,-666]]){
+  for(const [x,z] of [[-202,-600],[-209,-600],[248,-333],[-269,-666],[-188,-590],[-174,-588]]){
     const near=o=>Math.hypot(o.x-x,o.z-z)<2;
     const tier=stairTiers.find(t=>t.placements.some(near));
     const p=tier.placements.find(near);
@@ -116,6 +116,39 @@ test('four flights keep the full road and an extra 30 cm clear at the edge',()=>
     }
     assert.ok(margin>.30 && margin<2.0,'flight at '+x+', '+z+' has '+margin+' m to the edge');
   }
+});
+
+test('the entire Skambonidai through lane clears the houses, their terrace edges and stairs',()=>{
+  const {archetypes,placements,terraces,stairTiers}=layout;
+  const road=ANCIENT_ROADS.find(r=>r.id==='north_ring_street');
+  const [[ax,az],[bx,bz]]=road.pts.slice(1,3);
+  const dx=bx-ax,dz=bz-az,length=Math.hypot(dx,dz);
+  const distance=({x,z})=>((z-az)*dx-(x-ax)*dz)/length;
+  const near=p=>p.x>ax-15&&p.x<bx+15&&Math.abs(distance(p))<16;
+  const point=new Vector3();
+  let samples=0;
+  function check(p,g){
+    const pos=g.attributes.position;
+    const matrix=new Matrix4().makeRotationY(p.rotY)
+      .scale(new Vector3(p.scaleX,p.scaleY,p.scaleZ)).setPosition(p.x,p.y,p.z);
+    const side=Math.sign(distance(p));
+    for(let i=0;i<pos.count;i++){
+      point.fromBufferAttribute(pos,i).applyMatrix4(matrix);
+      if(point.x<ax||point.x>bx||point.y<p.y-2.5)continue;
+      const margin=side*distance(point)-roadWidthAt(road,point.x,point.z)/2;
+      assert.ok(margin>.30,'street clearance at '+point.x+', '+point.z+' is '+margin);
+      samples++;
+    }
+  }
+  for(const [i,list] of placements.entries())for(const p of list.filter(near)){
+    check(p,archetypes[i].wall);
+    check(p,archetypes[i].socle);
+  }
+  for(const tier of [terraces,...stairTiers]){
+    const mesh=tier.geometry();
+    for(const p of tier.placements.filter(near))check(p,mesh);
+  }
+  assert.ok(samples>1000);
 });
 
 test('all four pieces receive their intended materials in the offline street view',()=>{

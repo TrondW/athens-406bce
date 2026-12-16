@@ -2284,7 +2284,7 @@ export function buildAtticaFlora(soil=heightAt) {
   const heroPlaneSpecs = [
     // --- Kimon's Classical Agora Plane Trees (Plutarch Cimon 13.7 — lush dappled afternoon shade inside V4 & V3!) ---
     [-384, -464, 1.06], // V4 Left-midground beside Stoa of Zeus south wing (casts dappled shade across plaza!)
-    [-362, -456, 1.10], // V4 Left foreground-midground shading pottery/textile market & citizens!
+    [-364, -449, 1.03], // Shade south of the pottery stall, clear of the Tyrannicides pedestal.
     [-374, -451, 1.04], // V4 Left-center shade plane casting long SW->NE canopy shadow!
     [-342, -447, 1.05], // V4 Foreground-left margin casting dappled shade into lower plaza!
     [-382, -500, 1.04], // V4 Right-midground between Stoa of Zeus & Royal Stoa!

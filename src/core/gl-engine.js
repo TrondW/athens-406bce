@@ -12,7 +12,7 @@ import {createGLFinishes} from '../materials/gl-finish.js';
 import {loadIrradiance} from './gl-irradiance.js';
 import {createGLOptics} from './gl-optics.js';
 import {terrainHorizon} from './gl-horizon.js';
-import {createBatchPass,prepareGLBatch} from './gl-batches.js';
+import {castsStreetShadow,createBatchPass,prepareGLBatch} from './gl-batches.js';
 import {roomVisibility} from './gl-rooms.js';
 import {createGLWater} from './gl-water.js';
 
@@ -64,14 +64,27 @@ export function landscape(textures,origin,cliff=getPbrSet('marble_cliff_01'),pla
         rock*=mix(vec3(1.),weathered,.72)*(.79+.59*trace)*(1.-.49*joint);
         float town=1.-smoothstep(475.,990.,length(p-vec2(-100,-160)));
         float cliff=smoothstep(.08,.5,1.-n.y);
-        vec3 grasses=mix(vec3(.108,.122,.055),vec3(.35,.257,.114),smoothstep(.18,.43,sunburn+.23*tuft));
-        vec3 land=mix(grasses*(.67+1.3*soil.g),soil,clamp(.35*town+chart.g,0.,1.));
+        // A second, oblique patch breaks up the mirrored metre-scale tile.
+        // Broad pockets of ochre and stubble follow the hillside. Keep the
+        // dry grass out of worn door paths and the packed civic ground.
+        vec2 crossSlope=mat2(.177,.112,-.112,.177)*p;
+        float patchTone=texture2D(arGravel,crossSlope).g-.307;
+        float chips=texture2D(arKarst,crossSlope*3.71).g-.478;
+        float cover=clamp(.72*town+chart.g+.65*chart.r,0.,1.);
+        float parched=smoothstep(.195,.515,sunburn+.24*(tuft-.34)+.4*patchTone);
+        vec3 grasses=mix(vec3(.114,.125,.055),vec3(.355,.247,.114),parched);
+        float scatter=smoothstep(.035,.240,chips+.43*patchTone-.095*cover);
+        vec3 land=mix(grasses*(.67+1.12*soil.g),soil,cover);
+        land*=1.+.65*patchTone+.22*(tuft-.478);
+        land=mix(land,vec3(.493,.419,.336),.43*scatter*(1.-chart.g));
         land=mix(land,rock,cliff);
         land=mix(land,vec3(.12,.126,.085)*(.6+sunburn*1.8),smoothstep(1200.,7600.,length(p)));
         diffuseColor.rgb=land*(1.-.41*chart.r)*(1.-arWet*.31);
         roughnessFactor=mix(.92,mix(.70,.96,mineral.g),cliff)-.35*arWet;
         float rockRelief=.024*weathered.g+.078*trace-.083*joint+.21*mass;
-        float relief=mix(.0025*dot(soil,vec3(.28,.62,.1)),rockRelief,cliff);
+        float dirtRelief=.0048*dot(soil,vec3(.28,.62,.1))+.006*patchTone+
+          (.0019+.0038*(1.-cover))*scatter;
+        float relief=mix(dirtRelief,rockRelief,cliff);
         vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition);
         vec3 r=cross(b,normal),t=cross(normal,a);
         float det=dot(a,r);
@@ -117,7 +130,7 @@ export class AthensGLEngine {
         && (o.name==='Parthenon:timber'||(o.geometry.index?.count??o.geometry.attributes.position?.count)>3000))
         this.batchPass.solids.push(o);
     };
-    this.converted=new WeakMap();this.readyMaterials=new WeakSet();
+    this.converted=new WeakMap();this.readyMaterials=new WeakSet();this.streetCells=new WeakSet();
     this.setViewMode('lookout');
   }
   async init(){
@@ -195,7 +208,9 @@ export class AthensGLEngine {
       // The roads builder disables shadows for flat strips. The dedications,
       // lamps and vessels standing above them still need contact shadows.
       const prop=/^(?:tripods-(?:prize-|choregic-|bronze-brazier|marble-street-benches|overhead-)|athens-street-amphorae|r38:street-agora-amphorae|r46:district-(?:racked-)?amphora|athens-decree-stelai|acropolis:(?:votive-|honorific-|statue-)|acropolis-ded:(?:stepped-base-offerings|offering-table-vessels))/.test(o.name);
-      o.castShadow=!terrain&&(shell||prop||(o.userData.castShadow??!o.material.transparent));
+      const furniture=castsStreetShadow(o.name);
+      if(furniture)this.streetCells.add(o);
+      o.castShadow=!terrain&&(shell||prop||furniture||(o.userData.castShadow??!o.material.transparent));
     });
     this.worldRoot.add(obj);return obj;
   }
@@ -234,7 +249,10 @@ export class AthensGLEngine {
         return m;
       };
       o.material=Array.isArray(o.material)?o.material.map(target):target(o.material);
-      o.castShadow=!terrain&&!o.material.transparent&&o.castShadow;
+      // GLB furniture can arrive after addWorld and streamer indexing.
+      // Never override a streamer's distance decision for an indexed cell.
+      o.castShadow=!terrain&&!o.material.transparent&&(o.castShadow||
+        (castsStreetShadow(o.name)&&!this.streetCells.has(o)));
       o.receiveShadow=o.userData.receiveShadow??!o.name.startsWith('terrain-macro-');
     }
     prepareGLBatch(o);

@@ -11,7 +11,7 @@ export const cameras = {
   kids: [219.22,60.27,1.37,-.26],
   porch: porchVisit,
   bazaar: [-347,-451.6,.94,.005],
-  trader: [-353.48,-466.93,.67,.03],
+  trader: [-355.8,-466.4,.73,-.067],
   lane: [217.9,63.84,-.365,.016],
   flowers: [-357.68,-471.07,.17,-.335],
   fountain: [220.53,57.92,-.50,-.15],
@@ -190,7 +190,7 @@ export const SHOTS = [
   {
     id: 28, batch: 2, district: 'Agora',
     name: 'Agora Market Stalls — NW Pottery & Textile Kyklos',
-    posXZ: [-356, -456], dy: 2.3, targetXZ: [-374, -459], tdy: 2.5, fov: 48, hour: 9.9,
+    posXZ: [-354, -457.5], dy: 1.68, targetXZ: [-367, -458.4], tdy: 2.14, fov: 48, hour: 9.9,
   },
   {
     id: 29, batch: 2, district: 'Agora',
@@ -232,7 +232,7 @@ export const SHOTS = [
     id: 36, batch: 2, district: 'Kolonos Agoraios',
     name: 'Hephaisteion — West Rear Facade & North Slope',
     // Sight the west pediment through the gap in the two cypresses.
-    posXZ: [-496, -463], dy: 11, targetXZ: [-479, -458.5], tdy: 4.8, fov: 48, hour: 16.3,
+    posXZ: [-496, -463], dy: 11, targetXZ: [-479, -458.5], tdy: 5.95, fov: 50, hour: 16.3,
   },
   {
     id: 37, batch: 2, district: 'Agora',
@@ -501,9 +501,9 @@ export const SHOTS = [
     posXZ: [524, 478], dy: 3.25, targetXZ: [541, 474], tdy: .57, fov: 48, hour: 16.2,
   },
   {
-    id: 87, batch: 5, district: 'Ilissos',
-    name: 'Ilissos — lane below the hillside sanctuary',
-    posXZ: [322, 276], dy: 4.5, targetXZ: [340, 265], tdy: 8.5, fov: 48, hour: 16.2,
+    id: 87, batch: 5, district: 'Agrai / Ilissos',
+    name: 'Ilissos temple — Ionic porch above the steps',
+    posXZ: [786, 436.5], dy: 1.66, targetXZ: [770.82, 435.5], tdy: 5.12, fov: 47, hour: 8.7,
   },
   {
     id: 88, batch: 5, district: 'Ardettos / Stadion',
@@ -512,8 +512,8 @@ export const SHOTS = [
   },
   {
     id: 89, batch: 5, district: 'Lyceum Suburb',
-    name: 'Diochares Gate & Eastern Road to the Lyceum',
-    posXZ: [755, -148], dy: 4.5, targetXZ: [700, -145], tdy: 7.5, fov: 46, hour: 16.2,
+    name: 'Diochares Gate from the Lyceum road',
+    posXZ: [731, -150], dy: 1.71, targetXZ: [700, -144], tdy: 7.7, fov: 47, hour: 8.35,
   },
   {
     id: 90, batch: 5, district: 'Lyceum Suburb',
@@ -523,12 +523,12 @@ export const SHOTS = [
   {
     id: 91, batch: 5, district: 'Mouseion Hill',
     name: 'Acropolis from the shoulder of Mouseion Hill',
-    posXZ: [-465, 389], dy: 1.68, targetXZ: [-364, 299], tdy: 12.5, fov: 31, hour: 16.4,
+    posXZ: [-465, 389], dy: 1.68, targetXZ: [-359, 296], tdy: 15.0, fov: 21.5, hour: 16.4,
   },
   {
     id: 92, batch: 5, district: 'Long Walls',
-    name: 'Long Walls Corridor & Piraeus Highway Approach',
-    posXZ: [-1180, 198], dy: 16.0, targetXZ: [-1520, 260], tdy: 8.0, fov: 50, hour: 16.3,
+    name: 'Shelters beside the Piraeus road between the Long Walls',
+    posXZ: [-1245, 211], dy: 2.2, targetXZ: [-1262, 216], tdy: 1.9, fov: 48, hour: 9.4,
   },
   {
     id: 93, batch: 5, district: 'Phaleron Approach',

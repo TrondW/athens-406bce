@@ -70,7 +70,7 @@ dialog::backdrop{background:#070807ed}dialog img{display:block;max-width:none}di
     <button id="next" title="Next view (→)" aria-label="Next view">→</button>
   </div>
   <a id="expand" title="Inspect at native size"><img id="hero" width="1440" height="810" alt=""></a>
-  <div class="timing" aria-live="polite"><span id="pose"></span><span id="cost"></span><span id="fps"></span><span id="p95"></span><span id="worst"></span></div>
+  <div class="timing" aria-live="polite"><span id="pose"></span><span id="cost"></span><span id="fps"></span><span id="p95"></span><span id="worst"></span><span id="depth"></span></div>
   <div id="strip" role="group" aria-label="Views at this location"></div>
   <div id="studies"></div>
   <details id="visits" hidden><summary>Compare market timings</summary>
@@ -201,6 +201,10 @@ function show(scene,n=0){
   el('hero').title=earlier?'First survey · click for native size':'Click for native size';
   el('cost').textContent=v.triangles?(v.triangles/1e6).toFixed(1)+'M triangles¹':'';
   el('cost').title='Estimated submissions in the camera frustum. Excludes shadow passes.';
+  const depth=v.depth;
+  el('depth').textContent=Number.isFinite(depth?.median)?'Centre '+depth.median.toFixed(1)+' m':'';
+  el('depth').title=Number.isFinite(depth?.underTwo)?
+    'Median distance in the central third. '+Math.round(100*depth.underTwo)+'% of samples are within two metres.':'';
   el('pose').textContent=(earlier?'First survey · ':'')+v.id+'   ·   '+clock(v.hour)+'   ·   '+(n+1)+' / '+scene.views.length+match;
   el('hero').alt=scene.title+' — '+v.id+(earlier?' in first survey':'');
   el('hero').src=el('expand').href=v.image;

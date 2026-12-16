@@ -1,4 +1,6 @@
-import {marketPitches,stallBearings,marketAnimals,wayMarkers} from './market-pitches.js';
+import {fountainHouses} from './civic-fixtures.js';
+import {basketFill,harvest,marketLamp,onCounter} from './market-wares.js';
+import {marketPitches,stallBearings,marketAnimals,wayMarkers,agoraCounters} from './market-pitches.js';
 import {linenRoof,rigStalls,potteryBench,skyphos,handledAmphora,potteryStock,cupPositions} from './market-frames.js';
 import {buildPottersYard} from './kerameikos-yard.js';
 import {addWorkshopTables} from './melite-frontages.js';
@@ -2060,7 +2062,13 @@ function buildUrbanCivicProps(dyers,ground,roads,propPools) {
     [-34, -52, 2, 4], [24, -44, 2, 4],
     // Stoa of Zeus & Royal Stoa perimeter (View 4 — tucked cleanly at edges, NOT cluttering mid-walkway!)
     [-382, -496, 2, 4], [-378, -464, 2, 4],
-    [-392, -448, 2, 4], [-362, -454, 2, 4],
+    [-392, -448, 2, 4],
+    // The old group ran through the Tyrannicides pedestal. Lay out six
+    // feet beside the pottery stall, clear of the guy ropes and the steps.
+    [-369, -454, 2, 4, [
+      [-369.85,-455.13],[-369.29,-454.82],
+      [-369.91,-454.52],[-369.65,-454.02],[-369.02,-454.25],[-368.68,-454.77],
+    ]],
     // Central & South Agora market clusters (View 3!)
     [-345, -398, 4, 7], [-318, -365, 3, 6], [-292, -315, 4, 6], [-385, -342, 3, 5],
     [-419.9, -340, 3, 5], [-268, -296, 3, 5],
@@ -2069,7 +2077,16 @@ function buildUrbanCivicProps(dyers,ground,roads,propPools) {
     // Dipylon & Sacred Gates Kerameikos potteries (View 9!)
     [-695, -778, 4, 7], [-745, -748, 4, 6], [...kerameikosFurnishings.jars, 3, 5],
   ];
-  for (const [cx, cz, np, na] of jarClusters) addJarCluster(cx, cz, np, na);
+  for(const [cx,cz,np,na,feet] of jarClusters){
+    addJarCluster(cx,cz,np,na);
+    if(!feet)continue;
+    // Keep the colour and scale draws aligned with every later district.
+    const vessels=[...pithosSpots.slice(-np),...extraAmphSpots.slice(-na)];
+    vessels.forEach((item,i)=>{
+      [item.x,item.z]=feet[i];
+      item.tilt=0;
+    });
+  }
 
   // Pack street-front shop amphora clusters along dense arterial roads (Panathenaic Way, Marble Workers, Tripods)
   for (const rid of ['panathenaic_way', 'street_of_marble_workers', 'street_of_tripods', 'peripatos']) {
@@ -3040,8 +3057,7 @@ function buildIconicCivicAndSacredLandmarks() {
     g.add(fg);
   };
   // Hero Agora Fountain House (100% framed in V4 right-midground & V3!) + Theatre of Dionysus Fountain House (V6)
-  buildFountainHouse(-368.5, -488.5, 0.58);
-  buildFountainHouse(126.0, 154.0, -0.55);
+  for(const {x,z,rotY} of fountainHouses)buildFountainHouse(x,z,rotY);
 
   // ---- 3. PANATHENAIC FESTIVAL GARLANDS & DRAPED STREET BANNERS (V2, V3/V4, V6, V9) ----
   // Lush layered olive-leaf foliage swags + draped woven cloth ribbons/tassels at pole tie-points (ZERO beads or cartoon triangles!)
@@ -7336,18 +7352,11 @@ function buildCitywideDistrictStreetDressing(propPools,marketGround) {
     boxG(0.12, 1.40, 0.84, -1.18, 0.14, 0.22),
     boxG(0.12, 1.40, 0.84,  1.18, 0.14, 0.22),
   ], false);
-  const stallCanopyGeo = buildDrapedCanopyGeo(3.65, 2.55, 2.74, 2.32);
+  const stallCanopyGeo = linenRoof(2,[3.10,2.10,2.76,2.36]);
+  canopyMat.vertexColors=true;
   const districtStalls = [
-    // 07 Panathenaic Way roadside merchant (strictly on DRY paved plaza well east of Eridanos stream!)
-    { x: -412.0, z: -521.5, ry:  0.82, sc: 0.98, tint: 0xb6694a },
-    // 11 Living Closeup / SE Agora market edge
-    { x: -282.5, z: -377.5, ry: -2.25, sc: 1.00, tint: 0xcba96e },
-    { x: -304.4, z: -378.0, ry:  0.65, sc: 0.96, tint: 0xd8cab2 },
-    // 08 Classical Agora Market foreground flank
-    { x: -343.5, z: -432.0, ry:  0.48, sc: 0.98, tint: 0x9b5446 },
-    // 06 Melite Hillside neighborhood stalls (shifted cleanly OFF G03 lane center & house stairs!)
-    { x: -528.8, z: -127.5, ry: -0.78, sc: 0.92, tint: 0xd4c5aa },
-    { x: -552.5, z: -123.5, ry: -0.72, sc: 0.90, tint: 0xc09b62 },
+    ...agoraCounters,
+    ...meliteStreet.counters,
     // 05 Kydathenaion residential street awnings (framed cleanly down-street!)
     { x:  139.0, z: -236.0, ry:  2.35, sc: 0.92, tint: 0xdacbb2 },
     { x:  203.0, z: -286.5, ry: -1.15, sc: 0.92, tint: 0xa45c4c },
@@ -7355,7 +7364,8 @@ function buildCitywideDistrictStreetDressing(propPools,marketGround) {
     { x: -707.5, z: -791.5, ry:  2.38, sc: 0.96, tint: 0xd6c7ad },
   ];
   makeIM('r46:district-stall-frames', stallFrameGeo, timberMat, districtStalls);
-  makeIM('r46:district-stall-canopies', stallCanopyGeo, canopyMat, districtStalls, [0xd9cbb2, 0xb6694a, 0xcba96e]);
+  const roofs=makeIM('r46:district-stall-canopies',stallCanopyGeo,canopyMat,districtStalls,[0xd9cbb2,0xb6694a,0xcba96e]);
+  roofs.castShadow=roofs.userData.castShadow=true;
 
   // 2. Carved Stone Water Troughs for Donkeys, Horses & Draft Oxen (stone basin + calm reflective water!)
   const troughStoneGeo = mergeGeometries([
@@ -7427,8 +7437,7 @@ function buildCitywideDistrictStreetDressing(propPools,marketGround) {
 
   // 5. Heaped Woven Produce Baskets (figs, olives, saffron bread, pomegranates!) + Bronze Lantern Stands
   const prodBaskGeo = buildWickerBasketGeo();
-  const prodMoundGeo = nonIdx(new THREE.SphereGeometry(0.28, 9, 6).scale(1.0, 0.56, 1.0).translate(0, 0.52, 0));
-  const prodMoundMat = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.86, metalness: 0.0 });
+  const cropMat = new THREE.MeshStandardNodeMaterial({vertexColors:true,roughness:.79});
   const prodSpots = [
     { x: -433.0, z: -545.6, ry: 0.4, sc: 0.92, tint: 0x5c6e32 }, // olives (dry curb)
     { x: -433.8, z: -548.4, ry: 1.2, sc: 0.88, tint: 0xb64a30 }, // pomegranates
@@ -7437,12 +7446,41 @@ function buildCitywideDistrictStreetDressing(propPools,marketGround) {
     { x: -302.7, z: -377.9, ry: 1.1, sc: 0.94, tint: 0x5c6e32 }, // olives
     { x: -334.2, z: -429.8, ry: 0.9, sc: 0.96, tint: 0xb64a30 }, // pomegranates
     { x: -341.8, z: -433.6, ry: 1.8, sc: 0.94, tint: 0xc99c52 }, // bread
-    { x: -527.8, z: -126.8, ry: 0.5, sc: 0.90, tint: 0x623f58 }, // Melite figs
     { x:  140.8, z: -234.4, ry: 1.5, sc: 0.90, tint: 0xc99c52 }, // Kydathenaion bread
     { x: -707.2, z: -792.4, ry: 0.8, sc: 0.92, tint: 0xb64a30 }, // Kerameikos votive fruit
   ];
-  makeIM('r46:district-produce-baskets', prodBaskGeo, wickerMat, prodSpots);
-  makeIM('r46:district-produce-mounds', prodMoundGeo, prodMoundMat, prodSpots, [0x5c6e32, 0xb64a30, 0xc99c52, 0x623f58]);
+  const lamps=[];
+  agoraCounters.forEach((counter,i)=>{
+    const stock=(x,z,angle,size)=>onCounter(counter,ground,x,z,angle,size);
+    const side=i%2?-1:1;
+    const crop=[harvest.fig,harvest.olive,harvest.bread,harvest.pomegranate][i];
+    prodSpots.push({...stock(-.89*side,.15,.57*i,.89),tint:crop});
+    prodSpots.push({...stock(-.36*side,.32,-.26,.68),tint:i%2?harvest.fig:harvest.bread});
+    lamps.push(stock(.11*side,.48,-.5,1.02),stock(.27*side,.44,.71,.96));
+    propPools?.jugs.push(stock(.47*side,.12,-.67*i,.8));
+    propPools?.ceramicVase2.push(stock(.91*side,.22,.31*i,.69));
+  });
+  // At the Melite fork the baker has loaves cooling in shallow baskets.
+  // Further up the lane, fruit and a water jug share a shaded counter.
+  meliteStreet.counters.forEach((counter,i)=>{
+    const stock=(u,v,yaw,size)=>onCounter(counter,ground,u,v,yaw,size);
+    const fruit=i ? [harvest.pomegranate,harvest.fig,harvest.fig] :
+      [harvest.bread,harvest.bread,harvest.fig];
+    const side=i ? -1 : 1;
+    for(const [j,tint] of fruit.entries()){
+      prodSpots.push({...stock(side*(-.93+.63*j),j===1 ? .06 : .29,j*1.46,.92-.055*j),tint});
+    }
+    propPools?.jugs.push(stock(.93*side,.17,-.75*side,.85));
+    lamps.push(stock(.61*side,.51,.27,.92));
+  });
+  const lampClay=new THREE.MeshStandardNodeMaterial({vertexColors:true,roughness:.81});
+  makeIM('agora:clay-oil-lamps',marketLamp(),lampClay,lamps);
+  makeIM('r46:district-produce-baskets',prodBaskGeo,wickerMat,prodSpots);
+  for(const [kind,tint] of Object.entries(harvest)){
+    const list=prodSpots.filter(item=>item.tint===tint);
+    const mesh=makeIM('agora:market-'+kind,basketFill(kind),cropMat,list,[tint]);
+    mesh.userData.streetDetailMaxDist=60;
+  }
 
   // Tall tripod bronze street lamp / lantern posts flanking district avenues
   const lampPostGeo = mergeGeometries([

@@ -6,6 +6,7 @@ import {doricCapital} from './orders.js';
 import {stoaInterior} from './agora-stoa.js';
 import {ensureStoneUV} from './temple-distance.js';
 import {bowl,couchFrame,diningTable,pavingBlock,pebbleGeometry,pebbleFloor,pitcher} from './greek-dining.js';
+import {diningContacts} from './dining-contacts.js';
 
 // A separate stylobate block under each outer shaft. Alternate the
 // joints below it and carry the five courses down to the coping.
@@ -230,7 +231,8 @@ export function buildSouthStoaHall(p,materials={}){
   }
   const border=new MeshBuilder();
   for(const b of p.borders)pavingBlock(border,b.x,floor+.05,b.z,b.width,.05,b.depth);
-  add('pebble',pebbleGeometry(border),'pebble').userData.walkable=true;
+  const borderMesh=add('pebble',pebbleGeometry(border),'pebble');
+  borderMesh.userData.walkable=true;
   const setting=Object.fromEntries(['boards','linen','blue','red','clay','slip'].map(k=>[k,new MeshBuilder()]));
   p.couches.forEach((f,i)=>couchFrame(setting,f,i,floor+.05,f.width,f.depth));
   for(const t of p.tables)diningTable(setting,t,t.jug,floor);
@@ -241,6 +243,12 @@ export function buildSouthStoaHall(p,materials={}){
   for(const [key,b] of Object.entries(mb)){
     const mesh=add(key,b.geometry(),key);
     if(['clay','pavement','pottery','ash'].includes(key))mesh.userData.walkable=true;
+    if(key==='pavement'){
+      const {x,south,north}=p.rooms[4];
+      diningContacts([mesh,borderMesh],{
+        rooms:[{x,z:(south+north)/2}],span:north-south,couches:p.couches,tables:p.tables,
+      });
+    }
   }
   return hall;
 }

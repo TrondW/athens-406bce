@@ -81,7 +81,8 @@ async function exportGroup(build){
   function append(building){
     visitMonument(building,(label,g,pose,key)=>{
       const name=key+' '+label;
-      const finish=/propylaea:marble|approach-stairs-propylaea|propylaea:roof/.test(name)?'marbleTrim':palette[label.split(':').at(-1).replace(/^(?:skene|ikria)-/,'')]??
+      const finish=/^monument:approach-stairs-south-stoa/.test(label)?'limestone':
+        /propylaea:marble|approach-stairs-propylaea|propylaea:roof/.test(name)?'marbleTrim':palette[label.split(':').at(-1).replace(/^(?:skene|ikria)-/,'')]??
         (/madder/.test(name)?'dadoRed':/blue/.test(name)?'egyptianBlue':/timber|beam|rafter|planks|stairs|pins|worn|repair/i.test(name)?'cedar':/roof|tile|antefix|terracotta/i.test(name)?'terracottaRoof':
          /bronze/.test(name)?'bronze':/poros/.test(name)?'palePoros':/pentelic/.test(name)?'marbleTrim':'limestone');
       emit(label,finish,g,pose.premultiply(worldToSite));
@@ -95,7 +96,7 @@ async function exportGroup(build){
     append(offlineMonument(()=>buildCouncilHall(MONUMENTS_406BCE.new_bouleuterion)));
     append(offlineMonument(buildAgoraTholos));
     const local=(...p)=>new T.Vector3(...p).applyMatrix4(old.matrixWorld).applyMatrix4(worldToSite).toArray();
-    shot('lobby','Old council house',local(5.68,1.62,9.81),local(-4.82,1.42,5.14),57,11,3.3);
+    shot('lobby','Old council house',local(5.68,1.62,9.81),local(-4.82,1.42,5.14),57,11,4.3);
   }
 }
 async function peripatos(){
@@ -148,9 +149,9 @@ async function theatre(){
 async function southStoa(){
   await exportGroup(buildSouthStoa);
   if(parts.some(p=>p.material==='MosaicFloor'))exportPebbles();
-  shot('portico','Two colonnades',[-39.12,2,.31],[-9,1.53,1.2],51,6.8,1.36);
-  shot('room','Dining room V',[-16.62,1.94,-2.78],[-15.79,1.08,-5.44],59,10.2,5.9);
-  shot('terrace','Approach',[-48,1.1,20],[-19,2.3,5],39,6.7);
+  shot('portico','Two colonnades',[-39.12,2,.31],[-9,1.53,1.2],51,6.8,2.16);
+  shot('room','Dining room V',[-16.62,1.94,-2.78],[-15.79,1.08,-5.44],59,10.2,6.25);
+  shot('terrace','Approach',[-46,-2.416,22],[-22,1.88,4.82],44,7.55);
 }
 function hephaisteion(){
   const B=buildHephaisteion({figure:getSculptedFigureGeometry});

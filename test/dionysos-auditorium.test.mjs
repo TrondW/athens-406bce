@@ -187,7 +187,8 @@ test('the uphill edges of both entrances clear the actual ridge between mesh ver
   const sides=new Set();
   for(let i=0;i<g.index.count;i+=3){
     const a=v(i),b=v(i+1),c=v(i+2);
-    if([a,b,c].some(p=>Math.abs(p.x)<11.3||Math.abs(p.x)>23.5||p.z<3||p.z>10.5))continue;
+    // Omit the vertical cut around the orchestra itself.
+    if([a,b,c].some(p=>p.y<0||Math.abs(p.x)<11.3||Math.abs(p.x)>23.5||p.z<3||p.z>10.5))continue;
     sides.add(Math.sign(a.x));
     const ab=b.sub(a),ac=c.sub(a);
     assert.ok(new Vector3().crossVectors(ab,ac).normalize().y>.78);

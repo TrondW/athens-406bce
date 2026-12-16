@@ -95,6 +95,27 @@ test('wing approaches stay open and audience ground stays free of seating',()=>{
   }
 });
 
+test('limestone chips along the central approach are embedded in the fill and leave a clear path',()=>{
+  const earth=assembly.getObjectByName('pnyx:earth');
+  const chips=assembly.getObjectByName('pnyx:verge-rock').geometry;
+  const pos=chips.attributes.position,down=new Vector3(0,-1,0);
+  let embedded=0,raised=0;
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),z=pos.getZ(i);
+    if(Math.abs(x)>2.2||z<11||z>15.8)continue;
+    assert.ok(Math.abs(x)>.86);
+    const q=at(x,z);
+    q.y+=pos.getY(i)+.08;
+    const hit=new Raycaster(q,down,0,.12).intersectObject(earth)[0];
+    assert.ok(hit);
+    const relief=hit.distance-.08;
+    assert.ok(relief>-.016&&relief<.027,'fragment at '+x+', '+z+' is '+relief+' m above the fill');
+    if(relief<0)embedded++;
+    else raised++;
+  }
+  assert.ok(embedded>10&&raised>10);
+});
+
 test('the light bake and runtime share the same local meshes and the jug stands on the bench',()=>{
   const {mb}=buildPnyx(heightAt);
   for(const [key,batch] of Object.entries(mb)){

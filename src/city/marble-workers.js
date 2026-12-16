@@ -10,7 +10,11 @@ import {Float32BufferAttribute} from 'three/webgpu';
 export const meliteStreet={
   herms:[[-420.4,-343],[-547.8,-106.1]],
   arbor:{x:-420.8,z:-330.4,ry:1.34},
-  cart:{x:-534.4,z:-137.2,rotY:-.76},
+  cart:{x:-539,z:-133.4,rotY:-.76},
+  counters:[
+    {x:-528.8,z:-127.5,ry:-.78,sc:.92,tint:0xd4c5aa},
+    {x:-552.5,z:-123.5,ry:-.72,sc:.90,tint:0xc09b62},
+  ],
 };
 
 // Seed stations are stable even when the travelled road bends. Pair the
@@ -19,9 +23,9 @@ export const meliteStreet={
 const stores=[
   [[-428.8,-340.1,.2]],
   [[-461.5,-304.3,.04],[-472,-277.6,1.13]],
-  [[-491.6,-249.9,-.11],[-484.2,-180.3,-.4]],
+  [[-491.6,-249.9,-.11],[-485.88,-180.3,-.4]],
   [[-510.6,-157.9,-.72],[-531,-124,-.71]],
-  [[-569.7,-103.9,-1.38],[-630,-81.6,-1.47]],
+  [[-567.74,-97.46,-1.38],[-632.24,-80.76,-1.47]],
 ];
 export function workshopStore(segment,stop){
   const p=stores[segment]?.[stop];

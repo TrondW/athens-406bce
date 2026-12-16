@@ -166,6 +166,30 @@ test('all bases and interlocking joints remain supported on the five stone cours
   }
 });
 
+test('the long descent has level landings and no coplanar faces down the exposed return',()=>{
+  let cheeks,steps;
+  hall.traverse(m=>{
+    if(m.name.startsWith('monument:approach-cheeks-south-stoa'))cheeks=m;
+    if(m.name.startsWith('monument:approach-stairs-south-stoa'))steps=m;
+  });
+  const edge=site.D/2+1.36;
+  const across=new T.Vector3(1,0,0).transformDirection(hall.matrixWorld);
+  for(let j=0;j<15;j++){
+    const z=edge+Math.floor(j/10)*3.4+.30*(j%10),top=-.65-j*.19;
+    for(const offset of [.026,.271]){
+      const r=new T.Raycaster(at(-43,z+offset,top-.46),across);
+      assert.equal(r.intersectObject(cheeks).length,1,'exposed face '+j+' at '+offset);
+    }
+  }
+  for(const j of [9,19,29]){
+    const z=edge+Math.floor(j/10)*3.4+2.7;
+    for(const delta of [.09,.36,.68,.81]){
+      const down=new T.Raycaster(at(30,z+delta,0),new T.Vector3(0,-1,0));
+      near(down.intersectObject(steps)[0].distance,.65+.19*(delta>.7?j+1:j));
+    }
+  }
+});
+
 test('each sill spans an open central drain with timber supports on both sides',()=>{
   const beams=hall.getObjectByName('South Stoa I:lintels');
   const posts=hall.getObjectByName('South Stoa I:boards');

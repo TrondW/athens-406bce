@@ -15,6 +15,7 @@ import { getPbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, perturbWorldNor
 import { heightAt } from '../world/athens_heightfield.js';
 import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, ANCIENT_ROADS, gatePlan, gateCourt, gateClosure, wallTowers } from './athens_master_plan.js';
 import {courtTower,courtDoors} from './kerameikos-gates.js';
+import {fitLongWallShelters} from './long-wall-shelters.js';
 import {stoneFaces,stoneBed,coreWidth} from './kerameikos-stone.js';
 import {beamSpacing,deckRebate,galleryFinish} from './kerameikos-walk.js';
 import { mulberry32 } from '../core/rng.js';
@@ -1922,6 +1923,7 @@ function buildLongWallsRefugeeShelters(sharedMats) {
   }
   for(const im of [canvasIM,timberIM,clayIM,ringIM,tripodIM])im.userData.staticPlacements=true;
   group.add(canvasIM, timberIM, clayIM, ringIM, tripodIM, emberIM, flameIM);
+  group.add(fitLongWallShelters(canvasIM,timberIM,clayIM));
   return group;
 }
 

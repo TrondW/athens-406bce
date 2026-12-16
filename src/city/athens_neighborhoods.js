@@ -3,6 +3,7 @@
 // Grounded on Rodney S. Young's Industrial District excavations (Houses C & D) and
 // Chiara Piccoli's Classical Greek domestic shape grammars; rendered via WebGPU InstancedMesh + TSL.
 import * as THREE from 'three/webgpu';
+import {skambonidaiPlot} from './skambonidai.js';
 import {layApproaches, showApproaches} from './house-approaches.js';
 import {doorstep, addDoorsteps, clearDoorsteps} from './threshold-crafts.js';
 import {addMeliteFrontages} from './melite-frontages.js';
@@ -4169,6 +4170,23 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
         terrain=sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
       }
 
+      // Fit the actual terraces and stairs to the collector street
+      // after the original plot reservations have been recorded.
+      const northPlot=skambonidaiPlot(archIdx,x,z,roadAngle);
+      // Keep the original distance band for the seeded rooftop details.
+      const nearAgora=northPlot && Math.hypot(x+360,z+420)<300;
+      if(northPlot){
+        x=northPlot.x;
+        z=northPlot.z;
+        rotY=northPlot.rotY??rotY;
+        scaleX=northPlot.scaleX??scaleX;
+        scaleZ=northPlot.scaleZ??scaleZ;
+        halfW=spec.W*.5*scaleX;
+        halfL=spec.L*.5*scaleZ;
+        doorLocalX=spec.doorX*scaleX;
+        terrain=sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
+      }
+
       // The steep parcels above Koile turn downhill after their lot is
       // reserved. Fit the actual rotated masonry to the road, leaving
       // the uphill edge and the random sequence of adjacent lots intact.
@@ -4241,7 +4259,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
       // Iteratively samples terrain at the ACTUAL STAIR FOOT for EVERY front & rear doorway!
       const nearCityDistrict = (
         Math.hypot(x, z) < 320                        // Acropolis, Tripods, South Slope
-        || Math.hypot(x + 360, z + 420) < 300         // Agora & Panathenaic Way
+        || (nearAgora ?? Math.hypot(x + 360, z + 420) < 300) // Agora & Panathenaic Way
         || Math.hypot(x + 520, z + 130) < 260         // Melite, Koile & Pnyx Hillsides
         || Math.hypot(x - 190, z + 260) < 240         // Kydathenaion Residential Streets
         || Math.hypot(x - 320, z - 210) < 240         // Ilissos & Olympieion Flank
@@ -4258,7 +4276,8 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
           edgeZ,
           faceSign: 1,
           yDoor,
-          alongStreet: meliteSpring,
+          // The west shop stair would end against the adjoining terrace.
+          alongStreet: meliteSpring || (!!northPlot && archIdx===6 && fd.x<0),
           stairW: meliteSpring ? 2.12 : Math.max(1.72, Math.min(2.85, (fd.w || STAIR_BASE_WIDTH) * Math.min(1.12, scaleX))),
           isRear: false,
         });
@@ -4277,7 +4296,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
           edgeZ,
           faceSign: -1,
           yDoor: yRearDoor,
-          alongStreet: textileCourt,
+          alongStreet: textileCourt || (!!northPlot && archIdx===12),
           stairW: Math.max(1.66, Math.min(2.35, (rd.w || 1.72) * Math.min(1.08, scaleX))),
           isRear: true,
         });

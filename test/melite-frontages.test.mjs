@@ -66,6 +66,22 @@ test('the fittings inherit street bearing and all three dimensions without chang
   }
 });
 
+test('the workshop ledge sits below the side shutter with an unobstructed sill',()=>{
+  const placements=archetypes.map((_,i)=>i===2?
+    [{x:-647,y:78,z:-278,rotY:0,scaleX:1,scaleY:1,scaleZ:1}]:[]);
+  const root=build(g=>addMeliteFrontages(g,archetypes,placements));
+  const p=new T.Matrix4().makeTranslation(-647,78,-278);
+  const vessels=backToLocal(root.getObjectByName('Melite:pottery:frontage-0'),p)
+    .filter(v=>v.x>4.83&&v.z<-3&&v.y<1.92);
+  const box=new T.Box3().setFromPoints(vessels);
+  assert.ok(vessels.length>900);
+  const opening=houseFittings(archetypes[2]).openings.find(b=>Math.sin(b.a)>.99&&b.z<-3);
+  assert.ok(Math.abs(box.min.y-(opening.y-.55))<.001);
+  assert.ok(box.min.x>4.86&&box.max.x<5.29);
+  assert.ok(box.min.z>-4.775&&box.max.z<-3.025);
+  assert.ok(box.max.y<1.75);
+});
+
 test('table wares sit on the 2.75 m counter and the renderer uses ceramic and metal finishes',()=>{
   const mat=new T.Matrix4().makeRotationY(-1.2).scale(new T.Vector3(1.08,.96,1.09))
     .setPosition(-427,65,-345);

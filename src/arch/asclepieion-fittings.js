@@ -4,6 +4,7 @@ import * as T from 'three/webgpu';
 import {MeshBuilder,boxC,ellipsoid,surface,tube,lathe} from './geom.js';
 import {ensureStoneUV} from './temple-distance.js';
 import {bowl,couchFrame,diningTable,pebbleFloor,pebbleGeometry,pitcher} from './greek-dining.js';
+import {diningContacts} from './dining-contacts.js';
 export {pebbleFloor};
 
 // Personal effects remain inside the depth of the couch below. A strap,
@@ -208,6 +209,7 @@ export function precinctFittings(g,p,materials){
   const floor=new MeshBuilder();
   for(const r of p.rooms)boxC(floor,r.x,-.0125,r.z,p.span,.025,p.span);
   const mesh=new T.Mesh(pebbleGeometry(floor),pebbleFloor());
+  diningContacts([mesh],p);
   mesh.name='Asclepieion:pebble';
   mesh.receiveShadow=true;
   mesh.userData.walkable=mesh.userData.noMerge=true;

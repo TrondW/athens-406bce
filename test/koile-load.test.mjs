@@ -48,6 +48,30 @@ test('all four pointed jars bear on both rack rails, leaving the necks and handl
   }
 });
 
+test('the vessels vary in firing and the loose sherds touch the sloping verge',()=>{
+  const clay=load.getObjectByName('koile:terracotta-amphora');
+  const {position,color}=clay.geometry.attributes;
+  assert.ok(clay.material.vertexColors&&color.count===position.count);
+  const shades=new Set();
+  for(const x of [-.755,-.26,.229,.742]){
+    const [hit]=new Raycaster(new Vector3(x,.89,.5),new Vector3(0,0,-1)).intersectObject(clay);
+    const i=hit.face.a;
+    shades.add((color.getY(i)/color.getX(i)).toFixed(2));
+  }
+  assert.equal(shades.size,4);
+  let buried=0,exposed=0;
+  const p=new Vector3();
+  for(let i=0;i<position.count;i++){
+    if(position.getX(i)>-1)continue;
+    p.fromBufferAttribute(position,i).applyMatrix4(pose);
+    const gap=p.y-heightAt(p.x,p.z);
+    assert.ok(gap<.043&&gap>-.015);
+    if(gap<0)buried++;
+    if(gap>.008)exposed++;
+  }
+  assert.ok(buried>0&&exposed>0);
+});
+
 test('each coping block lands on the actual stair and the foot of the flight stays open',()=>{
   let landed=0;
   for(const tier of tiers)for(const p of tier.placements){

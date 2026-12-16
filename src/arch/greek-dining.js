@@ -104,12 +104,14 @@ function cover(piece,couch,variant,baseY,sx,sz){
 
 // width and depth are measured along the couch's local axes. The
 // Asclepieion and Agora rooms differ in size and surviving clearances.
+export const couchFeet=[[-.775,-.233],[-.775,.233],[.775,-.233],[.775,.233]];
+export const tableFeet=[[.26,-.136],[-.26,-.136],[0,.136]];
 export function couchFrame(piece,f,index,baseY=0,width=1.67,depth=.596){
   const sx=width/1.67,sz=depth/.596;
   const {boards,linen}=piece;
   for(const m of [boards,linen])m.push().translate(f.x,baseY,f.z).rotateY(f.angle).scale(sx,1,sz);
-  for(const u of [-1,1])for(const v of [-1,1]){
-    boards.push().translate(.775*u,0,.233*v);
+  for(const [x,z] of couchFeet){
+    boards.push().translate(x,0,z);
     lathe(boards,[[.039,0],[.043,.024],[.026,.072],[.023,.222],[.05,.28],[.035,.302],[.044,.37]],10);
     boards.pop();
   }
@@ -170,7 +172,7 @@ export function diningTable(mb,t,jug,baseY=0){
   const {boards}=mb;
   for(const m of [boards,mb.clay,mb.slip])m.push().translate(t.x,baseY,t.z).rotateY(t.angle);
   boxC(boards,0,t.height-.022,0,.71,.044,.42,.006);
-  for(const [x,z] of [[.26,-.136],[-.26,-.136],[0,.136]]){
+  for(const [x,z] of tableFeet){
     boards.push().translate(x,0,z);
     lathe(boards,[[.027,0],[.03,.03],[.022,.066],[.025,.375],[.04,.415],[.038,.436]],10);
     boards.pop();

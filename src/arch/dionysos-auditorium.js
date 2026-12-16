@@ -68,12 +68,13 @@ function playingFloor(mb,p,ground,drawn){
       const verge=Math.min(smooth((26-x)/2),smooth((z-1)/1.25),smooth((15.6-z)/2));
       const crown=.177+.014*Math.sin(1.27*x+.9*z);
       const base=Math.min(dem,face)-.09;
-      // Ease the steep diagonal on the east bank. On the raw grid the
-      // rise here exceeds a metre per metre and the walker misses a face.
-      const eastBank=1.68+.45*(x-19.75)-.59*(z-5.25);
+      // Ease the steep diagonals on each bank. The raw grid exceeds
+      // the walker's slope limit at the upper ends of the paths.
+      const grade=sign>0 ? 1.68+.45*(x-19.75)-.59*(z-5.25)
+                         : 3.51+.47*(x-21.25)-.62*(z-3.1);
       // Leave enough fill above the ridge where the two diagonal grids
       // cross between sampled vertices.
-      const path=Math.max(dem,face,sign>0?eastBank:face)+.12;
+      const path=Math.max(dem,face,grade)+.12;
       const y=base+(path-base)*verge+Math.max(0,crown-path)*margin;
       return [sign*u,x===11.36&&z>=cornerZ?orchestraY:y,z];
     }

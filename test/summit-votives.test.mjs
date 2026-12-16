@@ -145,3 +145,49 @@ test('each loose drum bears on two level timbers, with an open socket on the exp
     }
   }
 });
+
+test('urns, braziers and benches clear the summit stones and have collision at their visible centres',async()=>{
+  const {summitFixtures}=await import('../src/world/summit-votives.js');
+  const fixtures=[...summitFixtures()],stones=[...summitFootprints()];
+  const radius=p=>p.radius??Math.hypot(p.halfW,p.halfD);
+  const hit=(x,z)=>world.resolveCapsule(x,z,heightAt(x,z)).hitTag;
+  assert.equal(fixtures.length,33);
+  for(const p of fixtures){
+    const [x,z]=p.pos;
+    assert.equal(hit(x+.03,z),'acropolis:'+p.tag,String(p.pos));
+    for(const q of stones){
+      const [u,v]=q.pos;
+      assert.ok(Math.hypot(u-x,v-z)>radius(p)+radius(q),p.pos+' overlaps '+q.pos);
+    }
+    stones.push(p);
+  }
+  // The two piers in the gateway and the krater beneath the west
+  // foundation used to intersect elevated stairs.
+  for(const [x,z] of [[-131.5,-28.5],[-155.5,-18.5],[-41,-10],[12,-52.5]]){
+    assert.ok(!['acropolis:urn','acropolis:brazier'].includes(hit(x,z)));
+  }
+});
+
+test('the feet of all four summit tripods and all free-standing vessels rest on their supports',async()=>{
+  const {buildAcropolisBraziers,buildAcropolisPlanterUrns}=await import('../src/world/athens_sculptures.js');
+  const {summitUrns,summitBraziers}=await import('../src/world/summit-votives.js');
+  const parts=[];
+  for(const build of [buildAcropolisBraziers,buildAcropolisPlanterUrns]){
+    visitMonument(offlineMonument(build),(name,g,m)=>{
+      if(/plants|flames|coals|theatre/.test(name))return;
+      g.computeBoundingBox();
+      const box=g.boundingBox.clone().applyMatrix4(m);
+      parts.push({x:m.elements[12],z:m.elements[14],lo:box.min.y,hi:box.max.y,name});
+    });
+  }
+  for(const {pos:[x,z],pad} of [...summitUrns,...summitBraziers]){
+    const layers=parts.filter(p=>Math.hypot(x-p.x,z-p.z)<.001).sort((a,b)=>a.lo-b.lo);
+    assert.equal(layers.length,2,String([x,z]));
+    const [base,vessel]=layers;
+    assert.ok(base.lo<heightAt(x,z));
+    // The lower ring of the foot sinks slightly into the stone.
+    const seat=base.hi-vessel.lo;
+    assert.ok(seat>=-.0001&&seat<.004,vessel.name+' contact '+seat);
+    if(pad)assert.ok(Math.abs(base.hi-heightAt(x,z)-pad)<.0001);
+  }
+});

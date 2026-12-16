@@ -97,7 +97,7 @@ for(const [i,scene] of locations.entries()){
       const same=comparable&&matchesCamera(old,frame);
       before={image:[scene.id,against,file].join('/'),same,triangles:old.work?.triangles,fps:old.fps,p95:old.p95,worst:old.worst,hour:old.hour};
     }
-    return {id,hour,fps,p95,worst,image,before,triangles:frame.work?.triangles,firstTick:frame.firstTick,settlePeak:frame.settlePeak,submission:frame.submission};
+    return {id,hour,fps,p95,worst,image,before,triangles:frame.work?.triangles,depth:frame.depth,firstTick:frame.firstTick,settlePeak:frame.settlePeak,submission:frame.submission};
   });
   const actions=[];
   for(const [name,m] of Object.entries(record.ascent??record.walk??record.visit??{})){

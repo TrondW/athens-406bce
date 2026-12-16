@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BoxGeometry,Color,DirectionalLight,InstancedMesh,Matrix4,MeshStandardMaterial,PerspectiveCamera,Scene} from 'three';
-import {createBatchPass,prepareGLBatch} from '../src/core/gl-batches.js';
+import {castsStreetShadow,createBatchPass,prepareGLBatch} from '../src/core/gl-batches.js';
 
-function street(){
+function street(name='neighborhoods:arch3-wall:m2_1'){
   const mesh=new InstancedMesh(new BoxGeometry(2,2,2,10,10,10),new MeshStandardMaterial(),9);
-  mesh.name='neighborhoods:arch3-wall:m2_1';
+  mesh.name=name;
   const m=new Matrix4();
   for(let i=0;i<9;i++){
     mesh.setMatrixAt(i,m.makeTranslation((i-4)*12,0,-24));
@@ -39,6 +39,20 @@ function street(){
   }
   return {mesh,submit,eye};
 }
+
+test('market cells cast offscreen shadows without drawing the whole district',()=>{
+  for(const name of ['athens-wicker-baskets-wide','polyhaven-wooden-tables-02:c1_0',
+    'agora:storage-pithoi-sealed:c2_2','r46:district-stall-frames']){
+    assert.ok(castsStreetShadow(name));
+    const {submit,eye}=street(name);
+    assert.deepEqual(submit(),[4]);
+    assert.deepEqual(submit(eye,true),[4,6]);
+    assert.deepEqual(submit(),[4]);
+  }
+  for(const name of ['r46:district-trough-water','athens-living:golden-sunlit-dust-motes',
+    'polyhaven-grass','animals:donkey','r46:district-herm-wreaths'])
+    assert.equal(castsStreetShadow(name),false);
+});
 
 test('WebGL submits the eye plus offscreen sun casters before uploading arrays',()=>{
   const {submit,eye}=street();

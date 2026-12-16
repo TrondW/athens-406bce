@@ -16,30 +16,45 @@ export function revision(base){
     const stat=statSync(join(base,path),{throwIfNoEntry:false});
     if(stat)hash.update(JSON.stringify([path,stat.size,stat.mtimeMs]));
   };
-  function scan(path){
-    for(const item of readdirSync(join(base,path),{withFileTypes:true})){
+  function scan(path,pattern){
+    for(const item of readdirSync(join(base,path),{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
       const sub=join(path,item.name);
-      if(item.isDirectory())scan(sub);
-      else if(item.isFile()&&/\.(?:m?js|json|glsl|bin|html)$/.test(item.name))track(sub);
+      if(item.isDirectory()&&!item.name.startsWith('.'))scan(sub,pattern);
+      else if(item.isFile()&&pattern.test(item.name))track(sub);
     }
   }
-  for(const path of ['src','tools','docs/scene-reviews'])scan(path);
+  for(const path of ['src','tools','docs/scene-reviews','pipeline']){
+    if(statSync(join(base,path),{throwIfNoEntry:false})?.isDirectory())
+      scan(path,/\.(?:m?js|json|glsl|bin|html|py|cpp|hpp|webp)$/);
+  }
+  // Blender writes several images per scene. Its atomic JSON receipt
+  // marks the complete set. Do not subscribe to our own cursor, survey,
+  // gallery or location reports, or a review would trigger itself.
+  const passes='out/city-loop/passes';
+  if(statSync(join(base,passes),{throwIfNoEntry:false})?.isDirectory())
+    scan(passes,/\.json$/);
   track('docs/city-notes.json');
   for(const {id} of locations)track(join('out/city-review',id));
   return hash.digest('hex');
 }
 
 function watch(){
-  let active,last,timer;
+  let active,last,timer,pending;
+  const args=['tools/city-loop.mjs'];
+  if(process.argv.includes('--gallery'))args.push('--gallery');
   const schedule=()=>{timer=setTimeout(check,10000)};
   function check(){
     try{
       const state=revision(root);
       if(last===state)return schedule();
+      // Coalesce a burst of edits or a multi-location import, while
+      // starting the first circuit immediately.
+      if(last&&pending!==state){pending=state;return schedule()}
+      pending=null;
       last=state;
       console.log(new Date().toISOString(),'Reviewing',last.slice(0,10));
-      active=spawn(process.execPath,['tools/city-loop.mjs'],{cwd:root,stdio:'inherit'});
-      active.on('error',error=>console.error(error.message));
+      active=spawn(process.execPath,args,{cwd:root,stdio:'inherit'});
+      active.on('error',error=>{last=null;console.error(error.message)});
       active.on('close',code=>{
         active=null;
         console.log(code===0?'Circuit complete':'Check the circuit log','· watching for edits');

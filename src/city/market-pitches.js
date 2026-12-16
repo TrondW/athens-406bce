@@ -115,3 +115,21 @@ export const wayMarkers=[
   {x:-292,z:-390,ry:.95,sc:.96},
   {x:-330.2,z:-425,ry:-1.45,sc:.98},
 ];
+
+// The four smaller, single-counter stands at the two entrances and by
+// the cart. The north counter serves the street rather than the rear plot.
+export const agoraCounters=[
+  {x:-412.0,z:-521.5,ry:-2.32,sc:.98,tint:0xb6694a},
+  {x:-282.5,z:-377.5,ry:-2.25,sc:1,tint:0xcba96e},
+  {x:-304.4,z:-378.0,ry:1.89,sc:.96,tint:0xd8cab2},
+  {x:-343.5,z:-432.0,ry:1.62,sc:.98,tint:0x9b5446},
+];
+
+export function counterBounds(counters){
+  return counters.flatMap(({x,z,ry=0,sc=1})=>{
+    const at=(u,v,w,d)=>({x:x+sc*(Math.cos(ry)*u+Math.sin(ry)*v),
+      z:z+sc*(-Math.sin(ry)*u+Math.cos(ry)*v),rotY:ry,w:sc*w,d:sc*d});
+    return [at(0,.22,2.75,.96),...[-1,1].flatMap(i=>[-1,1].map(j=>at(i*1.55,j*1.05,.15,.15)))];
+  });
+}
+export const counterObstacles=counterBounds(agoraCounters);

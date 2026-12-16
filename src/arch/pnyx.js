@@ -7,7 +7,7 @@ import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {bearingToRotY} from '../geo/enu.js';
 import {mulberry32} from '../core/rng.js';
 
-const half=28,wing=11,end=half+wing/2,wall=22;
+const half=28,wing=11,end=half+wing/2,wall=22,rows=31;
 const edge=x=>wall-Math.sqrt(3)*Math.max(0,Math.abs(x)-half);
 const ramp=t=>Math.min(1,Math.max(0,t));
 const smooth=t=>ramp(t)**2*(3-2*ramp(t));
@@ -24,8 +24,13 @@ export function pnyxPlan(heightAt){
     const top=floor+side*side*.0022;
     const blend=smooth((z-7)/8)*smooth((end-Math.abs(x))/3.4);
     const ridge=.015*Math.sin(1.55*x+z)*Math.cos(z*.79-x*.83);
+    // Break the join between the levelled fill and the hillside. The
+    // band narrows toward the stone returns and dies out before the dais.
+    const lip=smooth((z-8)/2)*smooth((14-z)/2)*smooth((half-Math.abs(x))/4);
+    const erosion=.047*Math.sin(x*1.39+z*.51)+.028*Math.cos(3.79*x-.77*z)
+                  -.021*Math.sin(x*4.87+.59*z);
     const trampled=Math.abs(x)<6.7 && z>=15;
-    return (natural-.082)*(1-blend)+Math.max(top,natural+.04)*blend+(trampled?0:ridge);
+    return (natural-.082)*(1-blend)+Math.max(top,natural+.04)*blend+lip*erosion+(trampled?0:ridge);
   }
   const benches=[
     {x:-4.81,z:19.44,yaw:.132,width:2.91},
@@ -44,7 +49,7 @@ export function pnyxPlan(heightAt){
 
 function terrace(m,p){
   // The end of every column of fill follows the two angled returns.
-  const count=31;
+  const count=rows;
   const pos=(x,i)=>{
     const z=7+(p.edge(x)-7)*i/count;
     return [x,p.soil(x,z),z];
@@ -55,6 +60,16 @@ function terrace(m,p){
     const a=pos(x,count),b=pos(x+.5,count);
     m.quadP(a,[a[0],a[1]-2.6,a[2]],[b[0],b[1]-2.6,b[2]],b);
   }
+}
+
+// Sample the triangles drawn in the straight central section of the
+// terrace. The 50 cm grid follows a diagonal from (0,0) to (1,1).
+function surfaceY(p,x,z){
+  const step=(wall-7)/rows;
+  const a=Math.floor(2*x)/2,b=7+Math.floor((z-7)/step)*step;
+  const u=2*(x-a),v=(z-b)/step;
+  return p.soil(a,b)*(1-Math.max(u,v))+p.soil(a+.5,b+step)*Math.min(u,v)
+    +(u>=v?p.soil(a+.5,b)*(u-v):p.soil(a,b+step)*(v-u));
 }
 
 // Rough picked local limestone, approximately 0.22 by 0.50 m, with
@@ -253,6 +268,30 @@ function scatteredStone(m,p,rand){
     }
     const top=[x+radius*.12,y+h*(.77+rand()*.43),z];
     for(let j=0;j<n;j++)m.triP(verts[j],verts[(j+1)%n],top);
+  }
+
+  // Small patches of limestone in the compacted fill either side of
+  // the worn approach. Each edge is pressed into the actual triangle,
+  // including where the grade changes beneath a single fragment.
+  for(let i=0;i<26;i++){
+    const x=(i%2?1:-1)*(1.13+rand()*5.2),z=11.35+rand()*4;
+    const n=3+Math.floor(rand()*7);
+    for(let j=0;j<n;j++){
+      const u=x+(rand()-.5)*.85,v=z+(rand()-.5)*.58;
+      const y=surfaceY(p,u,v);
+      if(Math.abs(u)<.95||y<p.ground(u,v)+.07)continue;
+      const r=.011+rand()**2*.064,angle=rand()*Math.PI;
+      const rise=.003+r*(.17+.13*rand());
+      const top=[u,y+rise,v],ring=[];
+      for(let k=0;k<5;k++){
+        const q=(k+.4*rand())*Math.PI*.4;
+        const a=r*Math.cos(q),b=r*.66*Math.sin(q);
+        const ex=u+a*Math.cos(angle)+b*Math.sin(angle);
+        const ez=v+a*Math.sin(angle)-b*Math.cos(angle);
+        ring.push([ex,surfaceY(p,ex,ez)-rise*.55,ez]);
+      }
+      for(let k=0;k<5;k++)m.triP(ring[k],ring[(k+1)%5],top);
+    }
   }
 }
 

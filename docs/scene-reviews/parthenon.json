@@ -152,6 +152,27 @@
       },
       {
         "status": "interpretation",
+        "subject": "Depth of the pediment shelf",
+        "evidence": "Rhys Carpenter gives the east shelf depth as 0.90 m. On page 13 he explains how a seated figure in profile can occupy less depth than one facing forward.",
+        "model": "The two shelves give roughly 0.89 m of level support. Each figure is turned and scaled to fit its ledge and clear the cornice. The colours, precise poses and allocation of the 51 figures remain conjectural. Later casts stand in for lost forms. Some hands and drapery project beyond the stone.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146567.pdf#page=14"
+        ],
+        "view": "v010"
+      },
+      {
+        "status": "interpretation",
+        "subject": "Bronze bowls in the summit courts",
+        "evidence": "The Met records a Greek bronze cauldron with movable handles held by spool fittings, dated to the late sixth or first half of the fifth century BCE. The Acropolis Museum holds a bronze tripod dedicated on the hill.",
+        "model": "The bronze bowls borrow this form of hanging handle. The use of the vessels as braziers, their positions on stone pads or piers, the planted urns and the seats are scenic choices.",
+        "sources": [
+          "https://www.metmuseum.org/art/collection/search/906321",
+          "https://www.theacropolismuseum.gr/en/hermes-athena-herakles-and-flute-player-tripod"
+        ],
+        "view": "approach"
+      },
+      {
+        "status": "interpretation",
         "subject": "Masonry in the western court",
         "evidence": "The Acropolis Museum records a square wooden fitting, 11 cm wide and 6 cm deep, and a 3 cm diameter aligning pin from a Parthenon column. The Acropolis Restoration Service illustrates centring sockets, lifting bosses and the direct seating of the bottom drum.",
         "model": "The loose drums illustrate a fitted socket and an empty one. These smaller drums, the work area, the timber bearers and the stair connecting the sloping game terrain to the western façade are conjectural. The temple is shown complete.",

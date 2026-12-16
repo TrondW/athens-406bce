@@ -68,3 +68,45 @@ test('the painted bands end plumb at the same eave and ridge as the marble', () 
   }
   assert.equal(joints.size, 6);
 });
+
+test('all 51 figures sit on the shelf clear of the backing and raking cornice, including after scan substitution',async()=>{
+  const {Matrix4}=await import('three');
+  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+  const {readFileSync}=await import('node:fs');
+  const {buildParthenonPediments,pedimentCasts}=await import('../src/world/athens_sculptures.js');
+  const scans={};
+  for(const [type,id] of Object.entries(pedimentCasts)){
+    const bytes=readFileSync(new URL('../external_assets/scans/'+id+'.glb',import.meta.url));
+    const scene=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+    scans[type]=scene.scene.getObjectByProperty('isMesh',true).geometry;
+  }
+  const mat=stone.material,pose=new Matrix4(),v=new Vector3();
+  const rear=az+fA-.07*D+.03,lip=front-.02*D;
+  for(const replacement of [null,scans]){
+    const group=buildParthenonPediments({blue:mat,marbles:[mat,mat,mat],scans:replacement});
+    let count=0;
+    for(const mesh of group.children){
+      if(!mesh.isInstancedMesh)continue;
+      const p=mesh.geometry.attributes.position;
+      for(let i=0;i<mesh.count;i++){
+        mesh.getMatrixAt(i,pose);
+        assert.ok(pose.determinant()>0);
+        let min=Infinity,back=Infinity,toe=0,ceiling=Infinity;
+        for(let j=0;j<p.count;j++){
+          v.fromBufferAttribute(p,j).applyMatrix4(pose);
+          const h=v.y-yTop;
+          min=Math.min(min,h);
+          back=Math.min(back,Math.abs(v.z));
+          ceiling=Math.min(ceiling,(half-Math.abs(v.x))*slope-h);
+          if(h<.045)toe=Math.max(toe,Math.abs(v.z));
+        }
+        assert.ok(Math.abs(min)<.00001,mesh.name+' base '+min);
+        assert.ok(back>=rear+.01,mesh.name+' behind blue field');
+        assert.ok(toe>0&&toe<=lip-.015,mesh.name+' beyond shelf');
+        assert.ok(ceiling>=.025,mesh.name+' at cornice');
+        count++;
+      }
+    }
+    assert.equal(count,51);
+  }
+});

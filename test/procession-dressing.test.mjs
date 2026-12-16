@@ -127,11 +127,13 @@ import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {cameras,SHOTS} from '../tools/city-views.mjs';
+import {marketPitches,stallBearings} from '../src/city/market-pitches.js';
 
 test('the Way enters north of the royal porch and passes east of the altar with seven clear walking lines',()=>{
   const collision=new AthensCollisionWorld();
   collision.populateMonumentsAndProps();
-  collision.populateNeighborhoodHouses(buildAthensNeighborhoods({layoutOnly:true}).houseColliders);
+  const {houseColliders}=buildAthensNeighborhoods({layoutOnly:true});
+  collision.populateNeighborhoodHouses(houseColliders);
   const {walkableHeightAt:walk,group}=buildAthensCrowds(null,{roads},{people:false});
   collision.populateStreetObstacles(group.userData.streetObstacleColliders);
   const line=road.pts;
@@ -159,6 +161,63 @@ test('the Way enters north of the royal porch and passes east of the altar with 
     }
     assert.ok(passedRoyal&&passedAltar);
   }
-  const viewpoints=[cameras.bazaar,...SHOTS.filter(v=>[21,22,29].includes(v.id)).map(v=>v.posXZ)];
+  const viewpoints=[cameras.bazaar,...SHOTS.filter(v=>[21,22,28,29].includes(v.id)).map(v=>v.posXZ)];
   for(const [x,z] of viewpoints)assert.equal(collision.resolveCapsule(x,z,walk(x,z)).hitTag,null);
+});
+
+
+test('neither the southeast booths nor their guy ropes intersect the courtyards',()=>{
+  const {houseColliders}=buildAthensNeighborhoods({layoutOnly:true});
+  let checked=0;
+  for(const {x,z,rotY,type} of marketPitches().stalls){
+    if(x<-410||x>-245)continue;
+    const [w,d]=stallBearings[type];
+    const a={x,z,r:rotY,w:w*.5+.52,d:d*.5+.45};
+    for(const {cx,cz,rotY:r,halfW,halfD} of houseColliders){
+      if(Math.hypot(cx-x,cz-z)>Math.hypot(halfW,halfD)+4)continue;
+      const b={x:cx,z:cz,r,w:halfW,d:halfD};
+      // A separating axis leaves the entire rectangle including the pegs outside the wall.
+      function overlap(angle){
+        const extent=q=>Math.abs(Math.cos(q.r-angle))*q.w+Math.abs(Math.sin(q.r-angle))*q.d;
+        return Math.abs((cx-x)*Math.cos(angle)-(cz-z)*Math.sin(angle))-extent(a)-extent(b);
+      }
+      const clearance=Math.max(...[a.r,b.r,a.r+Math.PI/2,b.r+Math.PI/2].map(overlap));
+      assert.ok(clearance>.04,'house overlaps the booth at '+[x,z]);
+      checked++;
+    }
+  }
+  assert.ok(checked>0);
+});
+
+test('the west market is seen from street height with room for the bronze group',()=>{
+  const {posXZ:[x,z],targetXZ:[u,v],dy,tdy,fov}=SHOTS.find(v=>v.id===28);
+  assert.equal(dy,1.68);
+  const camera=new T.PerspectiveCamera(fov,16/9,.1,200);
+  camera.position.set(x,heightAt(x,z)+dy,z);
+  camera.lookAt(u,heightAt(u,v)+tdy,v);
+  camera.updateMatrixWorld();
+  for(const [dx,dz,y] of [[0,0,4.8],[-1.1,1.2,.12],[2,-.7,.12]]){
+    const p=new T.Vector3(-362.5+dx,heightAt(-362.5,-454.5)+y,-454.5+dz).project(camera);
+    assert.ok(Math.abs(p.x)<.9&&Math.abs(p.y)<.9&&p.z<1);
+  }
+});
+
+import {bronzePedestal,fountainHouses} from '../src/city/civic-fixtures.js';
+
+test('the market pedestal and the two spring houses have independent street footprints',()=>{
+  const collision=new AthensCollisionWorld();
+  collision.populateStreetObstacles();
+  function at({x,z,rotY},u,v,h=0){
+    const px=x+Math.cos(rotY)*u+Math.sin(rotY)*v,pz=z-Math.sin(rotY)*u+Math.cos(rotY)*v;
+    return collision.resolveCapsule(px,pz,heightAt(x,z)+h).hitTag;
+  }
+  assert.equal(at(bronzePedestal,1.69,-1.02),'prop:statue-base');
+  assert.equal(at(bronzePedestal,0,1.52),null);
+  for(const site of fountainHouses){
+    assert.equal(at(site,1.85,.97),'prop:fountain');
+    assert.equal(at(site,0,-.89,1.4),'prop:fountain');
+    assert.equal(at(site,0,.62,1.4),null);
+    assert.equal(at(site,0,1.95),null);
+  }
+  assert.equal(collision.resolveCapsule(148,92,heightAt(148,92)).hitTag,null);
 });

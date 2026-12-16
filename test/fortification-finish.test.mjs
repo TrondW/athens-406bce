@@ -205,3 +205,43 @@ test('Kerameikos facings stay inside the gate footings and leave the upper wall 
   assert.ok(stoneBed>1.70&&stoneBed<2);
   assert.equal(root.getObjectByName('long-wall-north').children.some(m=>m.name.startsWith('Kerameikos:')),false);
 });
+
+test('a sloping gallery bears the deck at the joists, dresses the rim and keeps the cap rolls raised',async()=>{
+  const {galleryFinish,beamSpacing}=await import('../src/city/kerameikos-walk.js');
+  const stations=[0,1,2].map(i=>({x:3+i*3.2,y:66+.27*i,z:-4-2.4*i,d:10+4*i}));
+  const top=10.64;
+  const finish=galleryFinish(stations,1.6,top,[]);
+  finish.saddle(14,1.98,-1.36,2.78);
+  const {timber,tiles,stone}=finish.finish();
+  function profile(g){
+    const {position:p,normal:n,uv}=g.attributes;
+    assert.equal(p.count,n.count);assert.equal(uv.count,p.count);
+    assert.ok(p.array.every(Number.isFinite));
+    return Array.from({length:p.count},(_,i)=>{
+      const x=p.getX(i)-3,z=p.getZ(i)+4,s=.8*x-.6*z;
+      return {s,v:.6*x+.8*z,h:p.getY(i)-66-.27*s/4-top};
+    });
+  }
+  const boards=profile(timber);
+  assert.ok(boards.every(({h,v})=>h>-.25&&h<-.15&&v>1.58&&v<2.73));
+  for(const x of [beamSpacing,beamSpacing*2]){
+    assert.ok(boards.some(p=>Math.abs(p.s-x+.006)<.001));
+    assert.ok(boards.some(p=>Math.abs(p.s-x-.006)<.001));
+  }
+  assert.ok(profile(stone).every(({h,v})=>v>1.17&&v<1.73&&h<.45&&h>.30));
+  const clay=profile(tiles);
+  assert.ok(clay.every(p=>Math.abs(p.s-4)<1.15&&Math.abs(p.v+1.36)<.56));
+  assert.ok(Math.abs(Math.max(...clay.map(p=>p.h))-3.12)<.001);
+});
+
+test('the interior wall study has eye-height clearance on the actual gallery',async()=>{
+  const {SHOTS}=await import('../tools/city-views.mjs');
+  const {posXZ:[x,z],dy}=SHOTS.find(s=>s.id===42);
+  const eye=new T.Vector3(x,heightAt(x,z)+dy,z);
+  const down=new T.Raycaster(eye,new T.Vector3(0,-1,0),0,2.1);
+  ring.updateMatrixWorld(true);
+  const hits=down.intersectObject(ring,true);
+  assert.ok(hits.length);
+  assert.match(hits[0].object.material.name,/timber/);
+  assert.ok(hits[0].distance>1.45&&hits[0].distance<1.96,hits[0].distance);
+});

@@ -219,6 +219,33 @@ test('the draw basin holds a continuous rippled surface below the rim',()=>{
   assert.ok(hi<height-.065&&lo>height-.1&&hi-lo>.004);
 });
 
+test('flask straps meet the room rack and the bronze dipper bears on the coping',()=>{
+  const mesh=key=>hall.getObjectByName('Asclepieion:shrine:'+key);
+  const back=p.rooms[1].z-p.span/2;
+  const x=p.rooms[1].x+.15;
+  const ray=new T.Raycaster(point(x+.24,back+.47,1.878),new T.Vector3(0,0,-1).transformDirection(hall.matrixWorld));
+  const board=ray.intersectObject(mesh('boards'))[0];
+  near(board.distance,.47-.028-.063/2);
+  const tether=mesh('damp').geometry.attributes.position;
+  let count=0;
+  for(let i=0;i<tether.count;i++){
+    if(Math.abs(tether.getX(i)-x-.484)<.034&&Math.abs(tether.getY(i)-1.891)<.006){
+      assert.ok(tether.getZ(i)>back+.123&&tether.getZ(i)<back+.143);
+      count++;
+    }
+  }
+  assert.ok(count>=20);
+  const bronze=mesh('bronze').geometry.attributes.position;
+  const s=p.spring,bowlX=s.x+.48,bowlZ=s.z+s.depth/2-.07;
+  let bottom=Infinity;
+  for(let i=0;i<bronze.count;i++)
+    if(Math.hypot(bronze.getX(i)-bowlX,bronze.getZ(i)-bowlZ)<.08)
+      bottom=Math.min(bottom,bronze.getY(i));
+  near(bottom,s.height-p.lift);
+  ray.set(point(bowlX,bowlZ,1),new T.Vector3(0,-1,0));
+  near(ray.intersectObject(hall.getObjectByName('Asclepieion:shrine-stonework'))[0].distance,1-bottom);
+});
+
 test('the stair leads through a real break in the retaining wall and gutter',()=>{
   const stone=roads.getObjectByName('peripatos-analemmata-walls');
   for(let x=-36;x<=-26;x+=.25){

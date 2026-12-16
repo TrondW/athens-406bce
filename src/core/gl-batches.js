@@ -4,23 +4,31 @@
 import {Frustum,Matrix4} from 'three';
 import {filterStaticInstances,selectForGL} from '../world/tree-batches.js';
 
+// Both the hand-built furniture and the asynchronously loaded scans can
+// be split into grid cells (e.g. ':c0_1'). Only solid, stationary props
+// qualify. Keep the light frustum even for a stool just behind the eye.
+export function castsStreetShadow(name){
+  return /^(?:athens-wicker-baskets-|polyhaven-(?:wooden-(?:tables|crates|stools|buckets)|diphros-stools|attic-(?:clay-pots|(?:red|black)-figure-vases)|terracotta-cooking-pots)|agora:(?:storage-pithoi-|timber-drying-racks)|r46:district-(?:stall-frames|stone-troughs|produce-baskets|roadside-herms)|r38:(?:market-produce-baskets|tripods-burlap-sacks|dyed-cloth-bolts-))/.test(name);
+}
+
 export function prepareGLBatch(mesh){
   if(!mesh.isInstancedMesh||mesh.userData.filteredTrees||mesh.count<4)return;
   // Only immutable placements with per-instance matrices and optional colours.
   // Flocks, traffic, individual actors and particle systems own their buffers.
   const chamber=/^Parthenon:(?:eastLower|eastUpper|westIonic)$/.test(mesh.name);
+  const furniture=castsStreetShadow(mesh.name);
   // A cemetery tile can extend past the far gate, and a single flight
   // type occurs on several streets. Keep the streamed distance intact.
   const masonry=/^neighborhoods:(?:kerameikos-[^:]+|entry-stairs-(?:contour|\d+step)):/.test(mesh.name);
   const colonnade=/^(?:Hephaisteion:columns|[^:]+:(?:exterior|interior)-columns)$/.test(mesh.name);
-  if(!mesh.userData.staticPlacements&&!colonnade&&!masonry&&!chamber&&!/^(?:neighborhoods:arch\d+-(?:roof|wall|wood|socle):|attica-.*-(?:bark|foliage)-|Parthenon:(?:columns|porchColumns)$)/.test(mesh.name))return;
+  if(!mesh.userData.staticPlacements&&!furniture&&!colonnade&&!masonry&&!chamber&&!/^(?:neighborhoods:arch\d+-(?:roof|wall|wood|socle):|attica-.*-(?:bark|foliage)-|Parthenon:(?:columns|porchColumns)$)/.test(mesh.name))return;
   const g=mesh.geometry;
   if(mesh.morphTexture||mesh.instanceMatrix.count!==mesh.count||
     Object.values(g.attributes).some(a=>a.isInstancedBufferAttribute||a.data?.isInstancedInterleavedBuffer))return;
-  if((g.index?.count??g.attributes.position.count)*mesh.count<24000)return;
+  if((g.index?.count??g.attributes.position.count)*mesh.count<(furniture?3600:24000))return;
   // No wind deformation or LOD swaps in the inner colonnades. Keeping the
   // true shaft envelope makes the test at the narrow door much tighter.
-  filterStaticInstances(mesh,chamber?.08:2,true);
+  filterStaticInstances(mesh,chamber||furniture?.08:2,true);
 }
 
 export function createBatchPass(sun,eye) {

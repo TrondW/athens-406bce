@@ -1,11 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import * as T from 'three/webgpu';
 import {linenRoof,rigStalls,guyPoints,potteryBench,skyphos,handledAmphora,potteryStock,cupPositions} from '../src/city/market-frames.js';
-import {marketPitches,marketObstacles,stallBearings,marketAnimals,wayMarkers} from '../src/city/market-pitches.js';
+import {marketPitches,marketObstacles,stallBearings,marketAnimals,wayMarkers,agoraCounters,counterObstacles} from '../src/city/market-pitches.js';
 import {ANCIENT_ROADS,distToPolylineWithTangent,roadWidthAt} from '../src/city/athens_master_plan.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
+import {basketFill,harvest,marketLamp,onCounter} from '../src/city/market-wares.js';
 import {createGLFinishes} from '../src/materials/gl-finish.js';
 
 const near=(a,b,tolerance=.0001)=>assert.ok(Math.abs(a-b)<tolerance,a+' should be near '+b);
@@ -52,8 +53,11 @@ test('market guys meet both the fitted posts and their own pegs on sloping groun
   }
 });
 
-function sourceBounds(asset){
-  const bytes=readFileSync(new URL('../external_assets/pbr/models/props/'+asset+'.glb',import.meta.url));
+function sourceBounds(asset,height,radius){
+  const url=new URL('../external_assets/pbr/models/props/'+asset+'.glb',import.meta.url);
+  // Scans are local only. Use their measured extents in an asset-free checkout.
+  if(!existsSync(url))return {height,radius};
+  const bytes=readFileSync(url);
   const model=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)));
   const bounds=model.accessors[model.meshes[0].primitives[0].attributes.POSITION];
   return {height:bounds.max[1]-bounds.min[1],radius:Math.max(bounds.max[0],-bounds.min[0],bounds.max[2],-bounds.min[2])};
@@ -63,10 +67,10 @@ test('the pottery shelves and inspection table support every vessel with vertica
   const geo=potteryBench(),bench=new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide}));
   const above=new T.Raycaster(new T.Vector3(),new T.Vector3(0,1,0));
   const below=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
-  const vase=sourceBounds('ceramic_vase_02'),planter=sourceBounds('planter_pot_clay');
+  const vase=sourceBounds('ceramic_vase_02',.762,.281),planter=sourceBounds('planter_pot_clay',.421,.253);
   const inventory={ceramicVase2:vase,ceramicVase3:vase,antiqueVases:vase,
-    smallVases:planter,ceramicVase4:planter,jugs:sourceBounds('brass_vase_04'),
-    ceramicPot:sourceBounds('ceramic_pot'),cup:{height:.076,radius:.072}};
+    smallVases:planter,ceramicVase4:planter,jugs:sourceBounds('brass_vase_04',.420,.102),
+    ceramicPot:sourceBounds('ceramic_pot',.485,.424),cup:{height:.076,radius:.072}};
   const items=[...potteryStock,...cupPositions.map(p=>['cup',...p,1])];
   for(const [name,x,y,z,sc] of items){
     if(!y)continue;
@@ -107,5 +111,44 @@ test('keep the eastern pottery shop solid with an open aisle and keep markers an
   const way=ANCIENT_ROADS.find(r=>r.id==='panathenaic_way');
   for(const {x,z} of [...wayMarkers,...Object.values(marketAnimals)]){
     assert.ok(distToPolylineWithTangent(x,z,way.pts).dist>roadWidthAt(way,x,z)/2+.5);
+  }
+});
+
+
+test('scaled district stands carry small wares above the board and leave the Way clear',()=>{
+  const ground=(x,z)=>51+.025*x-.02*z;
+  const way=ANCIENT_ROADS.find(r=>r.id==='panathenaic_way');
+  for(const stand of agoraCounters){
+    const {x,z,ry,sc}=stand;
+    const item=onCounter(stand,ground,.42,.31,-.45,.9);
+    near(item.y,ground(x,z)+sc*.91);
+    near(item.sc,sc*.9);
+    near((item.x-x)*Math.cos(ry)-(item.z-z)*Math.sin(ry),.42*sc);
+    near((item.x-x)*Math.sin(ry)+(item.z-z)*Math.cos(ry),.31*sc);
+  }
+  assert.equal(counterObstacles.length,agoraCounters.length*5);
+  for(const {x,z,w,d} of counterObstacles){
+    assert.ok(distToPolylineWithTangent(x,z,way.pts).dist>roadWidthAt(way,x,z)/2+Math.hypot(w,d)/2);
+  }
+  const lamp=marketLamp();
+  lamp.computeBoundingBox();
+  near(lamp.boundingBox.min.y,0);
+  const size=lamp.boundingBox.getSize(new T.Vector3());
+  near(size.x,.09,.002); near(size.y,.023); near(size.z,.11,.002);
+});
+
+test('market produce stays inside the wicker lip, with separate deterministic silhouettes',()=>{
+  for(const food of Object.keys(harvest)){
+    const g=basketFill(food),p=g.attributes.position;
+    assert.deepEqual(basketFill(food).attributes.position.array,p.array);
+    assert.ok(g.index.count/3<10500);
+    let top=0;
+    for(let i=0;i<p.count;i++){
+      assert.ok(Math.hypot(p.getX(i),p.getZ(i))<.263);
+      assert.ok(p.getY(i)>.41);
+      top=Math.max(top,p.getY(i));
+    }
+    assert.ok(top>.57&&top<.72);
+    assert.ok(g.getAttribute('color').array.every(Number.isFinite));
   }
 });

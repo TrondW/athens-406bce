@@ -1,3 +1,4 @@
+import {nikeRelief} from '../arch/nike-parapet.js';
 import {councilPlan,councilWalls,tholosDoor} from '../arch/council.js';
 import {porosPlan,porosMeshes} from '../arch/poros-building.js';
 import {addArchaicOlympieion} from '../arch/olympieion.js';
@@ -837,6 +838,7 @@ function addColonnadeSubRisers(parent, {
   treadD = 0.34,
   maxSteps = 22,
   joint = .015,
+  landingEvery = 0,
   name = 'stoa-sub-risers',
 } = {}) {
   const lenD = Math.hypot(dirX, dirZ) || 1;
@@ -863,7 +865,12 @@ function addColonnadeSubRisers(parent, {
 
   let maxBuilt = 0;
   for (let stepIdx = 0; stepIdx < maxSteps; stepIdx++) {
-    const along = (stepIdx + 0.5) * treadD;
+    // Break a long descent into flights without adding a metre to its
+    // footprint. At South Stoa I nine 30 cm treads and a 70 cm landing
+    // occupy exactly the same run as ten of the old 34 cm treads.
+    const slot=landingEvery ? stepIdx%landingEvery : 0;
+    const depth=landingEvery ? treadD-.04+(slot===landingEvery-1 ? .04*landingEvery : 0) : treadD;
+    const along=stepIdx*treadD-slot*.04+depth*.5;
     const curTopY = startY - (stepIdx + 1) * riserH;
     // Find contiguous runs of segments where curTopY is still proud of terrain (`curTopY > g - 0.14`)
     let anyActive = false;
@@ -885,12 +892,12 @@ function addColonnadeSubRisers(parent, {
       for (let b = 0; b < nBlk; b++) {
         const bAcross = a0 + (b + 0.5) * bw;
         const [r, gr, bl] = jitterColorRgb(rnd, 0.09, 3);
-        const tg = new THREE.BoxGeometry(bw - joint, 0.075, treadD + 0.08);
+        const tg = new THREE.BoxGeometry(bw - joint, 0.075, depth + 0.08);
         if (stairYaw) tg.rotateY(stairYaw);
         tg.translate(edgeX + dx * (along + 0.01) + perpX * bAcross, curTopY - 0.0375, edgeZ + dz * (along + 0.01) + perpZ * bAcross);
         stepGeos.push(tintGeoVerticalAO(tg, r * 1.02, gr * 1.00, bl * 0.96, 0.88, 1.0, 0.99));
 
-        const rg = new THREE.BoxGeometry(bw - 0.02, riserH - 0.03, treadD + 0.03);
+        const rg = new THREE.BoxGeometry(bw - 0.02, riserH - 0.03, depth + 0.03);
         if (stairYaw) rg.rotateY(stairYaw);
         rg.translate(edgeX + dx * (along - 0.01) + perpX * bAcross, curTopY - 0.075 - (riserH - 0.03) * 0.5, edgeZ + dz * (along - 0.01) + perpZ * bAcross);
         stepGeos.push(tintGeoVerticalAO(rg, r * 0.85, gr * 0.83, bl * 0.79, 0.74, 0.94, 0.90));
@@ -898,7 +905,10 @@ function addColonnadeSubRisers(parent, {
       const subTop = curTopY - riserH + 0.02;
       const subBot = runGMin - 0.88;
       const subH = Math.max(0.45, subTop - subBot);
-      const sg = new THREE.BoxGeometry(spanW + 0.08, subH, treadD + 0.12);
+      // On an exposed return the 12 cm lap made two coincident faces
+      // at every joint. Butt the cheek stones and recess the face 16 mm.
+      const sg = landingEvery ? new THREE.BoxGeometry(spanW-.032,subH,depth)
+        : new THREE.BoxGeometry(spanW + 0.08, subH, depth + 0.12);
       if (stairYaw) sg.rotateY(stairYaw);
       sg.translate(edgeX + dx * along + perpX * midAcross, subTop - subH * 0.5, edgeZ + dz * along + perpZ * midAcross);
       subGeos.push(tintGeoVerticalAO(sg, 0.91, 0.89, 0.84, 0.72, 0.96, 0.92));
@@ -2637,6 +2647,7 @@ function buildClassicalStoa({ name, enu, bearingDeg, W, D, stoaPlan, rooms, colH
     riserH: 0.19,
     treadD: 0.34,
     maxSteps: south ? 48 : 28,
+    landingEvery: south ? 10 : 0,
     // At the high end a gap between tread stones would let the
     // downward floor ray through the entire stair to the hillside.
     joint: south ? 0 : .015,
@@ -8121,6 +8132,94 @@ function lightChambers(grp) {
   }
 }
 
+// Temple of Athena Nike, its bastion and the three-sided marble parapet.
+export function buildNikeBastion(figures=null){
+  const s = MONUMENTS_406BCE.athena_nike;
+  const B = prostyleTemple({
+    order: 'ionic',
+    porch: 4,
+    amphi: true,
+    W: s.W,
+    L: s.L,
+    colH: s.colH,
+    steps: 3,
+    stepH: 0.28,
+    tread: 0.36,
+    pitch: 14,
+    gild: 0.6,
+    variant: 'pentelic',
+    roofTint: 0xe6dac4,
+    detail: 0.8,
+    name: 'TempleOfAthenaNike',
+  });
+  const y = heightAt(s.enu[0], s.enu[1]) + 4.2;
+  const grp = B.finalize({ position: [s.enu[0], y, s.enu[1]], rotY: bearingToRotY(s.bearingDeg), ao: false });
+  const nikeFp = sampleFootprintTerrain(s.enu, s.bearingDeg, 12.2, 14.6, 0.6);
+  grp.userData.siteTerrain = { ...nikeFp, y, W: 12.2, L: 14.6, enu: s.enu, bearingDeg: s.bearingDeg };
+  disableTempleGoldShadows(grp);
+  // Articulated stepped battered ashlar Mycenaean/Classical Nike Bastion (distance-readable coursed ashlar -> kills flat mustard bastion in S09!)
+  const bastionMat = getMonumentalCoursedAshlarMaterial();
+  const trimMat = marbleMaterial({ variant: 'pentelic' });
+  const parapetMat = trimMat;
+  const darkNiche = marbleMaterial({ variant: 'interior', tint: 0x2c251e });
+  addBox(grp, 12.8, 8.5, 15.2, 0, -10.5, 0, bastionMat);
+  addBox(grp, 11.4, 5.5, 13.8, 0, -3.6, 0, bastionMat);
+  // Stepped ashlar courses, battered plinth ledges, corner drafted quoins & dentil cornice on Nike Bastion!
+  addWallArchitecturalRelief(grp, 11.4, 13.8, 5.5, -6.35, bastionMat, trimMat, {
+    orthostateH: 1.35, courseStep: 1.15, dentils: true,
+  });
+  const bPils = [
+    { x: -5.78, z: -6.98, w: 0.92, d: 0.92 },
+    { x: 5.78, z: -6.98, w: 0.92, d: 0.92 },
+    { x: -5.78, z: 6.98, w: 0.92, d: 0.92 },
+    { x: 5.78, z: 6.98, w: 0.92, d: 0.92 },
+  ];
+  addMouldedAntaPilasters(grp, bPils, 5.5, -6.35, trimMat);
+  // Authentic Classical recessed ashlar votive niche on West bastion face (-Z) w/ carved marble relief stele (ZERO brown cabinet doors!)
+  const nicheStone = marbleMaterial({ variant: 'poros', tint: 0x9b8e78 });
+  addBox(grp, 2.9, 2.6, 0.18, 0, -3.55, -6.92, nicheStone, false);
+  // Moulded stepped Pentelic architrave frame + pedimented hood framing the votive niche
+  addBox(grp, 0.34, 2.85, 0.42, -1.58, -3.55, -6.96, trimMat);
+  addBox(grp, 0.34, 2.85, 0.42, 1.58, -3.55, -6.96, trimMat);
+  addBox(grp, 3.85, 0.28, 0.56, 0, -2.02, -7.02, trimMat);
+  addBox(grp, 4.10, 0.16, 0.66, 0, -1.80, -7.06, trimMat);
+  addBox(grp, 3.70, 0.24, 0.52, 0, -4.98, -7.00, trimMat);
+  // Carved Parian marble votive relief stele & plinth recessed inside the ashlar niche
+  addBox(grp, 1.45, 0.26, 0.34, 0, -4.72, -6.95, parapetMat);
+  addBox(grp, 1.12, 1.85, 0.22, 0, -3.65, -6.95, parapetMat);
+  addBox(grp, 1.32, 0.16, 0.30, 0, -2.66, -6.96, parapetMat);
+  // Overhanging bastion cornice capstone + sculpted Athena Nike Balustrade Parapet with carved Nike reliefs & cornice!
+  addBox(grp, 12.2, 0.44, 14.6, 0, -0.85, 0, trimMat);
+  const nikePoly = getWeatheredPolychromy();
+  // Egg-and-dart kyma strip along bastion cornice cap
+  addBox(grp, 12.26, 0.14, 14.66, 0, -0.78, 0, nikePoly.eggAndDart, false);
+  addBox(grp, 11.4, 1.05, 0.28, 0, -0.20, -6.5, parapetMat);
+  addBox(grp, 0.28, 1.05, 13.5, 5.6, -0.20, 0, parapetMat);
+  addBox(grp, 0.28, 1.05, 13.5, -5.6, -0.20, 0, parapetMat);
+  const railGeometry=nikeRail();
+  ensureStoneUV(railGeometry);
+  const rail=new THREE.Mesh(railGeometry,bronzeMaterial());
+  rail.name='athena-nike:parapet-rail';
+  rail.receiveShadow=true;
+  grp.add(rail);
+  // Three exposed faces carry a Pentelic relief. The draped and
+  // seated figures are interpretations from the city's existing casts.
+  const relief=new THREE.Mesh(nikeRelief(figures),parapetMat);
+  relief.name='athena-nike:balustrade-reliefs';
+  relief.receiveShadow=true;
+  grp.add(relief);
+  // Authentic narrow Classical sanctuary access staircase on the East bastion edge (+Z facing Propylaea terrace!)
+  addErgonomicApproachStairs(grp, {
+    lx: 0, lz: 6.8,
+    dirX: 0, dirZ: 1, topY: -0.78, width: 2.8,
+    riserH: 0.19, treadD: 0.33, maxSteps: 28,
+    cheekHeight: 0.46, noNewels: true,
+    name: 'athena-nike-east-stairs',
+  });
+  recordMonumentAudited();
+  return grp;
+}
+
 /** Master builder placing all Vertical Slice 1 Summer 406 BCE monuments at exact ENU coordinates. */
 export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, cast=null, soil=heightAt, templeSky=null, {waterBasin=false}={}) {
   resetMonumentGroundAudit();
@@ -8195,123 +8294,7 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
   root.userData.gatewayStairs=gateway.userData.gatewayStairs;
   root.add(gateway);
 
-  // Temple of Athena Nike (Ionic amphiprostyle 5.44 x 8.27m on projecting SW bastion + Nike Parapet)
-  {
-    const s = MONUMENTS_406BCE.athena_nike;
-    const B = prostyleTemple({
-      order: 'ionic',
-      porch: 4,
-      amphi: true,
-      W: s.W,
-      L: s.L,
-      colH: s.colH,
-      steps: 3,
-      stepH: 0.28,
-      tread: 0.36,
-      pitch: 14,
-      gild: 0.6,
-      variant: 'pentelic',
-      roofTint: 0xe6dac4,
-      detail: 0.8,
-      name: 'TempleOfAthenaNike',
-    });
-    const y = heightAt(s.enu[0], s.enu[1]) + 4.2;
-    const grp = B.finalize({ position: [s.enu[0], y, s.enu[1]], rotY: bearingToRotY(s.bearingDeg), ao: false });
-    const nikeFp = sampleFootprintTerrain(s.enu, s.bearingDeg, 12.2, 14.6, 0.6);
-    grp.userData.siteTerrain = { ...nikeFp, y, W: 12.2, L: 14.6, enu: s.enu, bearingDeg: s.bearingDeg };
-    disableTempleGoldShadows(grp);
-    // Articulated stepped battered ashlar Mycenaean/Classical Nike Bastion (distance-readable coursed ashlar -> kills flat mustard bastion in S09!)
-    const bastionMat = getMonumentalCoursedAshlarMaterial();
-    const trimMat = marbleMaterial({ variant: 'pentelic' });
-    const parapetMat = marbleMaterial({ variant: 'parian' });
-    const darkNiche = marbleMaterial({ variant: 'interior', tint: 0x2c251e });
-    addBox(grp, 12.8, 8.5, 15.2, 0, -10.5, 0, bastionMat);
-    addBox(grp, 11.4, 5.5, 13.8, 0, -3.6, 0, bastionMat);
-    // Stepped ashlar courses, battered plinth ledges, corner drafted quoins & dentil cornice on Nike Bastion!
-    addWallArchitecturalRelief(grp, 11.4, 13.8, 5.5, -6.35, bastionMat, trimMat, {
-      orthostateH: 1.35, courseStep: 1.15, dentils: true,
-    });
-    const bPils = [
-      { x: -5.78, z: -6.98, w: 0.92, d: 0.92 },
-      { x: 5.78, z: -6.98, w: 0.92, d: 0.92 },
-      { x: -5.78, z: 6.98, w: 0.92, d: 0.92 },
-      { x: 5.78, z: 6.98, w: 0.92, d: 0.92 },
-    ];
-    addMouldedAntaPilasters(grp, bPils, 5.5, -6.35, trimMat);
-    // Authentic Classical recessed ashlar votive niche on West bastion face (-Z) w/ carved marble relief stele (ZERO brown cabinet doors!)
-    const nicheStone = marbleMaterial({ variant: 'poros', tint: 0x9b8e78 });
-    addBox(grp, 2.9, 2.6, 0.18, 0, -3.55, -6.92, nicheStone, false);
-    // Moulded stepped Pentelic architrave frame + pedimented hood framing the votive niche
-    addBox(grp, 0.34, 2.85, 0.42, -1.58, -3.55, -6.96, trimMat);
-    addBox(grp, 0.34, 2.85, 0.42, 1.58, -3.55, -6.96, trimMat);
-    addBox(grp, 3.85, 0.28, 0.56, 0, -2.02, -7.02, trimMat);
-    addBox(grp, 4.10, 0.16, 0.66, 0, -1.80, -7.06, trimMat);
-    addBox(grp, 3.70, 0.24, 0.52, 0, -4.98, -7.00, trimMat);
-    // Carved Parian marble votive relief stele & plinth recessed inside the ashlar niche
-    addBox(grp, 1.45, 0.26, 0.34, 0, -4.72, -6.95, parapetMat);
-    addBox(grp, 1.12, 1.85, 0.22, 0, -3.65, -6.95, parapetMat);
-    addBox(grp, 1.32, 0.16, 0.30, 0, -2.66, -6.96, parapetMat);
-    // Overhanging bastion cornice capstone + sculpted Athena Nike Balustrade Parapet with carved Nike reliefs & cornice!
-    addBox(grp, 12.2, 0.44, 14.6, 0, -0.85, 0, trimMat);
-    const nikePoly = getWeatheredPolychromy();
-    // Egg-and-dart kyma strip along bastion cornice cap
-    addBox(grp, 12.26, 0.14, 14.66, 0, -0.78, 0, nikePoly.eggAndDart, false);
-    addBox(grp, 11.4, 1.05, 0.28, 0, -0.20, -6.5, parapetMat);
-    addBox(grp, 0.28, 1.05, 13.5, 5.6, -0.20, 0, parapetMat);
-    addBox(grp, 0.28, 1.05, 13.5, -5.6, -0.20, 0, parapetMat);
-    const railGeometry=nikeRail();
-    ensureStoneUV(railGeometry);
-    const rail=new THREE.Mesh(railGeometry,bronzeMaterial());
-    rail.name='athena-nike:parapet-rail';
-    rail.receiveShadow=true;
-    grp.add(rail);
-    // Round 46 [Shot 14]: Sculpted Parian marble Nike Balustrade relief panels & fluted pilasters wrapping West, North & South faces!
-    {
-      const reliefGeos = [];
-      const pilGeos = [];
-      const relUnit = makeMetopeReliefGeo(0.92, 0.86);
-      // West face (-Z = -6.5, overlooking the Propylaea Sacred Ramp!)
-      for (let i = 0; i < 8; i++) {
-        const rx = -4.6 + (i / 7) * 9.2;
-        const rg = relUnit.clone();
-        rg.rotateY(Math.PI);
-        rg.translate(rx, -0.20, -6.66);
-        reliefGeos.push(rg);
-      }
-      for (let i = 0; i <= 8; i++) {
-        const px = -5.25 + (i / 8) * 10.5;
-        pilGeos.push(makeBoxGeo(0.16, 1.08, 0.38, px, -0.20, -6.52));
-      }
-      // North (-X = -5.6, facing Propylaea ramp directly!) & South (+X = +5.6) faces
-      for (const sgn of [-1, 1]) {
-        for (let i = 0; i < 9; i++) {
-          const rz = -5.6 + (i / 8) * 11.2;
-          const rg = relUnit.clone();
-          rg.rotateY(sgn > 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
-          rg.translate(sgn * 5.76, -0.20, rz);
-          reliefGeos.push(rg);
-        }
-        for (let i = 0; i <= 9; i++) {
-          const pz = -6.25 + (i / 9) * 12.5;
-          pilGeos.push(makeBoxGeo(0.38, 1.08, 0.16, sgn * 5.62, -0.20, pz));
-        }
-      }
-      const rM = mergeToMesh(reliefGeos, parapetMat, { castShadow: false, receiveShadow: true, name: 'athena-nike:balustrade-reliefs' });
-      const pM = mergeToMesh(pilGeos, trimMat, { castShadow: false, receiveShadow: true, name: 'athena-nike:balustrade-pilasters' });
-      if (rM) grp.add(rM);
-      if (pM) grp.add(pM);
-    }
-    // Authentic narrow Classical sanctuary access staircase on the East bastion edge (+Z facing Propylaea terrace!)
-    addErgonomicApproachStairs(grp, {
-      lx: 0, lz: 6.8,
-      dirX: 0, dirZ: 1, topY: -0.78, width: 2.8,
-      riserH: 0.19, treadD: 0.33, maxSteps: 28,
-      cheekHeight: 0.46, noNewels: true,
-      name: 'athena-nike-east-stairs',
-    });
-    recordMonumentAudited();
-    root.add(grp);
-  }
+  root.add(buildNikeBastion(figures));
 
   // Athena Promachos sculpted version in src/world/athens_sculptures.js
 

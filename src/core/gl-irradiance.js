@@ -37,11 +37,17 @@ struct AgGrid { vec3 size; vec3 origin; vec3 spacing; vec3 lm; float base; };
 uniform AgGrid agGrid[3];
 uniform float agDay;
 uniform vec3 agRoot;
-vec3 agLight(AgGrid g,vec3 p,vec3 n){
+// Apply the height test before bilinear filtering. Interpolating an
+// upper terrace and lower court first invents a fictitious receiver at
+// every height between them. Keep the missing energy in the probe field.
+vec4 agReceiver(ivec3 ij,vec2 cell,float y,vec2 rise){
+  vec4 l=texelFetch(agFloor,ij,0);
+  float planeY=y+dot(vec2(ij.xy)-cell,rise);
+  float weight=1.-smoothstep(.065,.42,abs(planeY-l.a));
+  return vec4(l.rgb*weight,weight);
+}
+vec3 agLight(AgGrid g,vec3 p,vec3 n,vec2 slope){
   vec2 q=(p.xz-g.origin.xz)/g.spacing.xz;
-  vec2 uv=q/(g.size.xz-1.);
-  vec3 lpos=vec3(clamp(uv*g.lm.xy,vec2(.5),g.lm.xy-.5)/vec2(textureSize(agFloor,0).xy),g.lm.z);
-  vec4 l=textureLod(agFloor,lpos,0.);
   vec3 pixel=1./vec3(textureSize(agVolume,0));
   vec3 at=vec3(q.x,g.base,q.y)+.5;
   // Look up local grade from the first probe, since the DEM is not flat.
@@ -51,8 +57,20 @@ vec3 agLight(AgGrid g,vec3 p,vec3 n){
   vec3 k=vec3(0.,pixel.y*g.size.y,0.);
   vec3 c=textureLod(agVolume,at,0.).rgb;
   vec3 rad=c+n.x*textureLod(agVolume,at+k,0.).rgb+n.y*textureLod(agVolume,at+2.*k,0.).rgb+n.z*textureLod(agVolume,at+3.*k,0.).rgb;
-  float grounding=smoothstep(.68,.97,n.y)*(1.-smoothstep(.065,.42,abs(p.y-l.a)));
-  return mix(max(vec3(.009),rad),l.rgb,grounding);
+  vec3 probes=max(vec3(.009),rad);
+  if(n.y<=.68)return probes;
+  vec2 scale=(g.size.xz-1.)/g.lm.xy;
+  vec2 cell=q/scale-.5;
+  vec2 atEdge=clamp(cell,vec2(0.),g.lm.xy-1.);
+  ivec2 a=ivec2(atEdge),b=min(a+1,ivec2(g.lm.xy)-1);
+  int layer=int(g.lm.z);
+  vec2 f=fract(atEdge),rise=slope*g.spacing.xz*scale;
+  vec4 lo=mix(agReceiver(ivec3(a,layer),cell,p.y,rise),
+              agReceiver(ivec3(b.x,a.y,layer),cell,p.y,rise),f.x);
+  vec4 hi=mix(agReceiver(ivec3(a.x,b.y,layer),cell,p.y,rise),
+              agReceiver(ivec3(b,layer),cell,p.y,rise),f.x);
+  vec4 filtered=mix(lo,hi,f.y);
+  return probes+smoothstep(.68,.97,n.y)*(filtered.rgb-probes*filtered.a);
 }
 float agEdge(AgGrid g,vec2 p){
   vec2 t=(p-g.origin.xz)/g.spacing.xz;
@@ -60,21 +78,26 @@ float agEdge(AgGrid g,vec2 p){
   return smoothstep(0.,2.,min(e.x,e.y));
 }
 vec3 agBounce(vec3 p,vec3 n){
+  // A continuous hillside can change several metres per city texel.
+  // Project its geometric tangent plane onto the four texel centres.
+  // Evaluate derivatives before branching and ignore bump-map ripples.
+  vec3 face=cross(dFdx(p),dFdy(p));
+  vec2 slope=clamp(-face.xz*sign(face.y)/max(abs(face.y),1e-12),vec2(-1.),vec2(1.));
   float summit=agEdge(agGrid[1],p.xz),street=agEdge(agGrid[2],p.xz);
   vec3 ambient=vec3(.27,.31,.38)*(.76+.24*n.y);
   if(summit<1. && street<1.){
     float city=agEdge(agGrid[0],p.xz);
-    if(city>0.)ambient=mix(ambient,agLight(agGrid[0],p,n),city);
+    if(city>0.)ambient=mix(ambient,agLight(agGrid[0],p,n,slope),city);
   }
-  if(summit>0.)ambient=mix(ambient,agLight(agGrid[1],p,n),summit);
-  if(street>0.)ambient=mix(ambient,agLight(agGrid[2],p,n),street);
+  if(summit>0.)ambient=mix(ambient,agLight(agGrid[1],p,n,slope),summit);
+  if(street>0.)ambient=mix(ambient,agLight(agGrid[2],p,n,slope),street);
   return ambient;
 }`;
 const hook='#include <lights_fragment_end>';
 export function attachBouncedLight(material,uniforms) {
   if(!material.isMeshStandardMaterial)return;
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'/athens-gi-2';
+  material.customProgramCacheKey=()=>key+'/athens-gi-3';
   material.onBeforeCompile=function(shader,renderer){
     compile.call(this,shader,renderer);
     Object.assign(shader.uniforms,uniforms);

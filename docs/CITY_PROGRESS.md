@@ -17,7 +17,21 @@ Every stop now has a Blender study and a game capture. Select Game or Blender in
 - **28–31 · Gates and workshops** — Checked the wall footings, gate passages, pottery kiln, vineyard shoots and the Dromos. The named kiln and west gate captures had previously looked into nearby surfaces.
 - **32–35 · Outer country** — Restored an unfinished Olympieion precinct, anchored the Ilissos steps, and fitted a conjectural timber crossing at Agrai. Check the dry river shoulders, the far edge of the basin and the passage between the Long Walls.
 
-Three full people-free WebGL 2 captures at 1440 × 810 recorded 160 frames each, including a fixed study without timing. The terrain, bedrock and limestone passes recorded median rates of 47.5, 50.6 and 46.1 fps. Respectively 30, 21 and 45 of 159 measurements missed 30 fps. Other work was running on the same computer. Review the slowest frames individually. The data do not establish a performance gain.
+### WebGL 2 walkthroughs
+
+Each people-free walk includes 160 captures at 1440 × 810. One is a still study, leaving 159 timed views. The peak-frame target is 100 ms. Blender, the baker and tests ran during parts of these walks. Use matching camera pairs and a quiet machine to investigate individual stalls before attributing a speed change to a renderer edit.
+
+| Circuit | Median fps | Below 30 fps | Over 100 ms |
+| --- | ---: | ---: | ---: |
+| Terrain | 47.5 | 30 | 71 |
+| Bedrock | 50.6 | 21 | 48 |
+| Limestone | 46.1 | 45 | 71 |
+| Attica | 47.1 | 33 | 53 |
+| Marble | 48.5 | 33 | 59 |
+
+Marble includes depth measurements on all 160 views. None triggered the severe central obstruction rule. Visual review still caught the tree cutting into the base in v028, the altitude of the trader camera and the dark stripe inside Room II. The depth flag alone cannot validate composition or physical support.
+
+The latest city irradiance bake used 5,277 house placements and the rebuilt civic geometry. The three fields together contain 122,156 lightmap texels and 112,215 probe locations. Each field uses 768 samples and five diffuse bounces. Some distant structures are simplified. Small movable objects still need local shadow checks. In the Blender archive the fourth Royal Stoa render was black, although it was a complete PNG. New receipts and gallery selection reject frames whose RGB channels contain only black and dither.
 
 ### Earlier details
 

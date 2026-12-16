@@ -62,6 +62,22 @@ test('resume rejects an interrupted image or a corrupt chunk even if a file is l
   assert.equal(completeFrame(file),false);
 });
 
+test('an opaque black render with dither does not displace the last visible study',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'athens-dark-'));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const file=join(dir,'v025.png');
+  const frame=new PNG({width:100,height:100});
+  for(let i=0;i<frame.data.length;i+=4){
+    frame.data.fill((i>>2)%2,i,i+3);
+    frame.data[i+3]=255;
+  }
+  writeFileSync(file,PNG.sync.write(frame));
+  assert.equal(completeFrame(file),false);
+  frame.data.fill(21,0,80);
+  writeFileSync(file,PNG.sync.write(frame));
+  assert.ok(completeFrame(file));
+});
+
 test('each district study has either a city camera or a local building lens',()=>{
   const {route}=reviewRoute(new URLSearchParams('through=roads&people=0'));
   for(const [id,names] of Object.entries(districtViews)){

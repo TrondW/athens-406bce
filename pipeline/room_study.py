@@ -210,6 +210,28 @@ def material(entry,src,meta):
                 tint=grain.outputs[0]
                 height=mineral.outputs['Color']
         if name=='atticSlope':
+            # Keep hill cover continuous across the cropped study tiles.
+            # Position is in metres. The exported terrain has Z up.
+            surface=node('NewGeometry',-1630,-1980)
+            summer=node('TexNoise',-1390,-2080)
+            summer.inputs['Scale'].default_value=.074
+            summer.inputs['Detail'].default_value=6
+            summer.inputs['Roughness'].default_value=.67
+            link(surface.outputs['Position'],summer.inputs[0])
+            dry=node('ValToRGB',-1150,-2100)
+            dry.color_ramp.interpolation='EASE'
+            low,high=dry.color_ramp.elements
+            low.position=.325
+            low.color=(.091,.104,.042,1)
+            high.position=.658
+            high.color=(.39,.259,.126,1)
+            link(summer.outputs['Fac'],dry.inputs[0])
+            broken=node('MixRGB',-800,-2090)
+            broken.blend_type='OVERLAY'
+            broken.inputs[0].default_value=.5
+            link(tint,broken.inputs[1])
+            link(dry.outputs[0],broken.inputs[2])
+            tint=broken.outputs[0]
             # Continue the cliff texture onto steep triangles in the coarse
             # heightfield, using the live renderer's slope intervals.
             path=ROOT/'external_assets/pbr/marble_cliff_01/diff.jpg'

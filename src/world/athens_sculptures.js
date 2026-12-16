@@ -1,3 +1,4 @@
+import {bronzePedestal} from '../city/civic-fixtures.js';
 import {honorifics,votives,votiveWidth,steleCluster,choregicSpots,summitUrns,summitBraziers} from './summit-votives.js';
 import {maidenHeight} from '../arch/erechtheion-plan.js';
 import {roadsidePlots,kerameikosFurnishings} from '../city/kerameikos-plots.js';
@@ -22,6 +23,8 @@ import { athenaSpec } from '../sculpt/athena.js';
 import { makeFigure } from '../sculpt/figure.js';
 import { helmet } from '../sculpt/athena.js';
 import { STATUE_TYPES, PED_TYPES } from '../sculpt/statuary.js';
+import {chariotPair,charioteer,easternCorners} from '../arch/pediment-chariots.js';
+import {pedimentSlots,seatPedimentFigure} from '../arch/pediment-seating.js';
 import { composePediment } from '../sculpt/pediment.js';
 import { meshRegion, mergeGeos, withColor } from '../sculpt/bakeutil.js';
 import { spearGeometry, shieldGeometry, emblemTexture, reliefMedallion, pedestalGeometry } from '../sculpt/props.js';
@@ -834,7 +837,7 @@ export function buildParthenonPediments(materials) {
     depth: (fA - zT) + ov - 0.05,
   };
 
-  // Authentic Verri/Brinkmann 406 BCE deep aged mineral Egyptian-blue tympanum backing
+  // The blue backing is an interpretation of the lost painted field.
   const tympBlue = materials?.blue ?? marbleMaterial({ variant: 'egyptian_blue', tint: 0x163657 });
   const triW = pedSpec.baseWidth * 0.49;
   const triH = pedSpec.height * 0.96;
@@ -854,23 +857,11 @@ export function buildParthenonPediments(materials) {
 
   // Collect instances per (typeId, matIdx) across BOTH East (+Z) & West (-Z) pediments!
   const buckets = new Map();
-  const pushInst = (typeId, matIdx, matrix, mirrored) => {
-    const key = `${TYPE_ALIAS[typeId] || 'koreStraps'}|${matIdx}${mirrored?'|reflected':''}`;
-    if (!buckets.has(key)) buckets.set(key, []);
-    buckets.get(key).push(matrix);
-  };
-
+  const shelf={half,slope:Math.tan(pitch),back:az+zT,depth:fA+ov-.02*D-zT,yBase};
   const ends = [
     { name: 'east', signZ: 1, rotY: 0, seed: 406101 },
     { name: 'west', signZ: -1, rotY: Math.PI, seed: 406202 },
   ];
-
-  const M = new THREE.Matrix4();
-  const Q = new THREE.Quaternion();
-  const E = new THREE.Euler();
-  const P = new THREE.Vector3();
-  const Sc = new THREE.Vector3();
-  const endM = new THREE.Matrix4();
 
   for (const end of ends) {
     // Tympanum backing plane sitting 0.03m proud of stone tympanum face
@@ -885,54 +876,53 @@ export function buildParthenonPediments(materials) {
     const rng = { random: rndFn };
     const layout = composePediment(pedSpec, rng);
 
-    // End transform: maps pediment frame (u=right, y=up, z=normal outward) into Parthenon local frame
-    endM.makeRotationY(end.rotY);
-    endM.setPosition(0, yBase, end.signZ * (az + zT));
-
-    for (let i = 0; i < layout.length; i++) {
-      const f = layout[i];
-      // Slight scale boost (+4%) and crisp forward z-placement on horizontal geison ledge
-      const sc = f.s * 1.02;
-      const sz = sc * (f.layer === 1 ? 0.65 : 0.92);
-      P.set(f.u, 0.02, Math.max(0.14, f.z));
-      E.set(0, f.yaw || 0, f.roll || 0, 'YXZ');
-      Q.setFromEuler(E);
-      Sc.set(sc, sc, sz);
-      M.compose(P, Q, Sc);
-      const worldLocal = endM.clone().multiply(M);
-
-      // Central Athena in purest gleaming Parian marble; flanking deities with subtle polychrome variety
-      const matIdx = i === 0 ? 0 : (i % 5 === 0 ? 1 : i % 7 === 0 ? 2 : 0);
-      pushInst(f.id, matIdx, worldLocal, f.mirror);
+    const slots=pedimentSlots(layout);
+    if(end.signZ>0)easternCorners(layout,slots);
+    for(const [i,pose] of layout.entries()){
+      const type=pose.team||TYPE_ALIAS[pose.id]||'koreStraps';
+      const tint=i===0||pose.team?0:i%5===0?1:i%7===0?2:0;
+      const key=type+'|'+tint+(pose.mirror?'|reflected':'');
+      if(!buckets.has(key))buckets.set(key,[]);
+      buckets.get(key).push({pose,slot:slots.get(pose),sign:end.signZ});
     }
   }
 
   let totalFigs = 0;
-  for (const [key, mats] of buckets) {
+  for (const [key, placements] of buckets) {
     const [typeId, matIdxStr, reflected] = key.split('|');
     const orient=g=>reflected?reflectedCast(g):g;
-    const geo = orient(getSculptedFigureGeometry(typeId));
+    let geo;
+    if(typeId==='dawn'||typeId==='dusk')geo=chariotPair(typeId==='dawn');
+    else if(typeId==='helios'||typeId==='selene'){
+      const sun=typeId==='helios';
+      geo=charioteer(getSculptedFigureGeometry(sun?'oratorScroll':'koreStraps'),sun);
+    }else geo=orient(getSculptedFigureGeometry(typeId));
     const mat = pedMats[Number(matIdxStr)];
-    const im = new THREE.InstancedMesh(geo, mat, mats.length);
-    for (let i = 0; i < mats.length; i++) im.setMatrixAt(i, mats[i]);
-    im.instanceMatrix.needsUpdate = true;
-    im.computeBoundingSphere();
+    const im = new THREE.InstancedMesh(geo, mat, placements.length);
+    const fit=geometry=>{
+      im.geometry=geometry;
+      for(const [i,placement] of placements.entries()){
+        im.setMatrixAt(i,seatPedimentFigure(geometry,placement,shelf));
+      }
+      im.instanceMatrix.needsUpdate=true;
+      im.computeBoundingSphere();
+    };
+    fit(geo);
     im.castShadow = true;
     im.receiveShadow = true;
     const cast=pedimentCasts[typeId];
     if(cast){
       const install=geometry=>{
         if(!geometry)return;
-        im.geometry=orient(geometry);
+        fit(orient(geometry));
         im.material=materials?.marbles[0] ?? makeMuseumMarbleMaterial('smk-pediment-marble',0xe6d9bf);
-        im.computeBoundingSphere();
       };
       if(materials)install(materials.scans?.[typeId]);
       else loadMuseumScanGeometry('/external_assets/scans/'+cast+'.glb').then(install);
     }
     im.name = `parthenon-ped:${key}`;
     pGrp.add(im);
-    totalFigs += mats.length;
+    totalFigs += placements.length;
   }
 
   console.log(`[acropolis-sculpt] Parthenon East & West Pediments (${totalFigs} figures) in ${Math.round(performance.now() - t0)} ms`);
@@ -1170,7 +1160,7 @@ export function buildAcropolisStatuaryAndHonorifics() {
   }
 
   // C) Sculpted 3D Bronze Choregic Tripods & Carved Marble Attic Stele Monuments flanking V2 Panathenaic Way!
-  const tripodBowlGeo = buildGadroonedBowlGeo();
+  const tripodBowlGeo = buildGadroonedBowlGeo({tripod:true});
   const tripodLegsGeo = buildLionTripodGeo(1.18);
   const choregicBronze = makeMuseumBronzeMaterial('choregic-tripod-bronze', { patina: 0.22 });
   const choregicPedGeo=pedestalGeometry({w:1.48,d:1.48,h:1.95});
@@ -1198,7 +1188,7 @@ export function buildAcropolisStatuaryAndHonorifics() {
     tg.add(legs);
 
     const bowl = new THREE.Mesh(tripodBowlGeo, choregicBronze);
-    bowl.position.set(0,legs.position.y+.02,0);
+    bowl.position.set(0,legs.position.y-.025*1.28,0);
     bowl.scale.setScalar(1.28);
     bowl.castShadow = true; bowl.receiveShadow = true;
     tg.add(bowl);
@@ -1306,7 +1296,7 @@ function mergeSimpleGeos(geos) {
   return out;
 }
 
-function buildGadroonedBowlGeo() {
+function buildGadroonedBowlGeo({tripod=false}={}) {
   const OUTER = [
     [0.085, -0.005], [0.17, 0.02], [0.26, 0.06], [0.34, 0.11], [0.41, 0.17], [0.46, 0.225], [0.49, 0.27],
     [0.50, 0.29], [0.508, 0.315], [0.506, 0.335], [0.522, 0.348], [0.535, 0.36], [0.534, 0.373], [0.52, 0.381], [0.50, 0.379],
@@ -1330,14 +1320,30 @@ function buildGadroonedBowlGeo() {
   };
   const outer = revolveGeo(resampleProfile(OUTER, 28), lobes * 4, gad);
   const inner = revolveGeo(resampleProfile(INNER, 12), 36);
-  const foot = revolveGeo(resampleProfile(FOOT, 18), 28);
+  // Stand-mounted bowls nest in the top ring of the tripod. The tall
+  // flared foot belongs only on a flat surface.
+  const foot=tripod
+    ?revolveGeo([[0,-.008],[.056,-.008],[.085,-.005]],36)
+    :revolveGeo(resampleProfile(FOOT,18),28);
   const parts = [outer, inner, foot];
-  // Two bronze ring handles on sides
-  for (const s of [-1, 1]) {
-    const h = new THREE.TorusGeometry(0.072, 0.015, 6, 16, Math.PI * 1.15);
-    h.rotateZ(-Math.PI * 0.575 + (s > 0 ? 0 : Math.PI));
-    h.translate(s * 0.515, 0.25, 0);
-    parts.push(h);
+  // Dropped handles with paired spool fittings. The hinge form refers
+  // to Met 2024.12a,b. These dimensions are a reconstruction.
+  for (const side of [-1, 1]) {
+    const loop=new THREE.TorusGeometry(.092,.012,7,24,Math.PI);
+    loop.rotateX(Math.PI+.24).rotateY(-side*Math.PI/2);
+    loop.translate(side*.539,.307,0);
+    parts.push(loop);
+    for(const z of [-.092,.092]){
+      const spool=revolveGeo([
+        [0,-.031],[.025,-.031],[.027,-.025],[.018,-.017],
+        [.018,.017],[.027,.025],[.025,.031],[0,.031]
+      ],12);
+      spool.rotateX(Math.PI/2).translate(side*.539,.307,z);
+      const lug=new THREE.SphereGeometry(.025,10,6);
+      lug.scale(1.42,1,.86);
+      lug.translate(side*.512,.307,z);
+      parts.push(spool,lug);
+    }
   }
   return mergeSimpleGeos(parts);
 }
@@ -1466,7 +1472,7 @@ function makeFlameMaterial() {
   return mat;
 }
 
-function buildAcropolisBraziers() {
+export function buildAcropolisBraziers() {
   const g = new THREE.Group();
   g.name = 'acropolis-bronze-braziers';
   // Two sites, separated by the south cliff. One bounding sphere swept
@@ -1474,7 +1480,9 @@ function buildAcropolisBraziers() {
   g.userData.streetDetailMaxDist = 115;
 
   const bowlGeo = buildGadroonedBowlGeo();
-  const tripodGeo = buildLionTripodGeo(1.05);
+  const tripodGeo = mergeSimpleGeos([
+    buildLionTripodGeo(1.05),buildGadroonedBowlGeo({tripod:true}).translate(0,-.025,0)
+  ]);
   const coalGeo = buildCoalBedGeo();
   const flameGeo = buildVolumetricFlameGeo();
   const pierGeo = pedestalGeometry({ w: 0.95, d: 0.95, h: 1.25 });
@@ -1487,8 +1495,8 @@ function buildAcropolisBraziers() {
 
   // Keep the original variation index for the two forecourt tripods.
   const specs = [...summitBraziers,
-    {pos:[68,146.5], dia:1.1, stand:'tripod'},
-    {pos:[112,146.5], dia:1.1, stand:'tripod'},
+    {pos:[68,146.5], dia:1.1, stand:'tripod',variation:10},
+    {pos:[112,146.5], dia:1.1, stand:'tripod',variation:11},
   ];
   const padGeo = new THREE.LatheGeometry([
     [0,-1],[.542,-1],[.542,-.51],[.534,-.43],[.534,-.07],[.518,0],[0,0]
@@ -1501,11 +1509,10 @@ function buildAcropolisBraziers() {
   for (let i = 0; i < specs.length; i++) {
     const sp = specs[i];
     const [x, z] = sp.pos;
-    const datum = heightAt(x,z);
-    const baseY = datum + (sp.pad ?? -.12);
+    const baseY = heightAt(x,z) + (sp.pad ?? -.12);
     const D = sp.dia;
-    const variation=i<4?i:i+2;
-    Q.setFromAxisAngle(Y, (variation * 1.17) % (Math.PI * 2));
+    const variation=sp.variation??i;
+    Q.setFromAxisAngle(Y, sp.rot ?? variation * 1.17);
 
     // At the summit the feet of each portable tripod rest on a small
     // level stone. Its lower edge disappears into the uneven paving.
@@ -1522,12 +1529,12 @@ function buildAcropolisBraziers() {
       const th = D * 1.05;
       P.set(x, y + th, z); S.set(D, D, D);
       M.compose(P, Q, S); tripodMats.push(M.clone());
-      y += th + 0.02 * D;
+      y += th - .025 * D;
     }
 
     P.set(x, y, z); S.set(D, D, D);
     M.compose(P, Q, S);
-    bowlMats.push(M.clone());
+    if(sp.stand==='pier')bowlMats.push(M.clone());
     coalMats.push(M.clone());
 
     P.set(x, y + 0.24 * D, z);
@@ -1755,7 +1762,7 @@ function buildPlantMoundGeo({ r = 0.52, h = 0.62, leaves = 260, flowers = 48, se
   return g;
 }
 
-function buildAcropolisPlanterUrns() {
+export function buildAcropolisPlanterUrns() {
   const g = new THREE.Group();
   g.name = 'acropolis-sculpted-urns';
 
@@ -3216,10 +3223,10 @@ function buildAgoraTyrannicidesMonument() {
   const g = new THREE.Group();
   g.name = 'agora-tyrannicides-harmodius-aristogeiton';
   // Heroic placement along Panathenaic Way in central Agora (clearly visible in Shot 08 & Shot 20 without obstructing stalls!)
-  const wx = -362.5, wz = -454.5;
+  const {x:wx,z:wz,rotY}=bronzePedestal;
   const wy = heightAt(wx, wz) - 0.08;
   g.position.set(wx, wy, wz);
-  g.rotation.y = 0.92; // Facing ESE toward arriving citizens & Shot 08 camera!
+  g.rotation.y=rotY;
 
   const pentelic = marbleMaterial({ variant: 'pentelic', tint: 0xdccbb0 });
   const poros = marbleMaterial({ variant: 'poros' });

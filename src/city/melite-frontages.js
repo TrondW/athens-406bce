@@ -167,17 +167,52 @@ function dryingCloth(m,b,random){
   }
 }
 
-function window({timber,iron,pottery,linen},b,random){
+// A bracketed ledge beneath the shop's side shutter. Pieces are inverted
+// to expose the trimmed foot. Leave a hand's width below the stone sill.
+function displayShelf(timber,pottery,iron,random){
+  const top=-.55;
+  for(const z of [.10,.344])boxC(timber,0,top-.032,z,1.75,.064,.238,.006);
+  for(const x of [-.61,.61]){
+    boxC(timber,x,top-.109,.16,.095,.09,.57,.006);
+    timber.push().translate(x,top-.237,.153).rotateX(-.63);
+    boxC(timber,0,0,0,.069,.065,.47,.004);
+    timber.pop();
+    boxC(iron,x,top+.002,.124,.031,.009,.027);
+  }
+  for(let i=0;i<4;i++){
+    const scale=.88+random()*.18;
+    pottery.push().translate(-.658+i*.326,top,.221+(i%2 ? -.038 : .066)).scale(scale);
+    lathe(pottery,[[.129,0],[.139,.008],[.135,.018],[.107,.075],[.062,.094],
+      [.058,.111,.068],[.068,.117,.068],[.068,.128],[.053,.128],[.049,.117],[0,.115]],16);
+    pottery.pop();
+  }
+  pottery.push().translate(.643,top,.231);
+  lathe(pottery,[[.079,0],[.081,.026],[.146,.145],[.127,.217],[.075,.249],
+    [.071,.256,.082],[.068,.272,.082],[.064,.28],[.048,.337],
+    [.067,.353],[.064,.369],[.042,.368],[.032,.307],[0,.26]],20);
+  pottery.push().translate(.098,.275,0).rotateZ(.53).scale(.76,1.12,.76).merge(knocker).pop();
+  pottery.pop();
+}
+
+function window({timber,iron,pottery,linen},b,random,workshop){
+  if(workshop&&Math.sin(b.a)>.99&&b.z<-3){
+    displayShelf(timber,pottery,iron,random);
+    return;
+  }
   const furnishing=random();
-  if(furnishing<.19){
+  // The ground-floor rear opening of an artisan's workshop doubles as
+  // a drying sill. Keep the wider serving window free for a small jug.
+  const rear=workshop&&b.y<2.1&&Math.cos(b.a)<-.99;
+  const counter=workshop&&b.w>1.20;
+  if(rear||(!counter&&furnishing<.19)){
     dryingCloth(linen,b,random);
     return;
   }
-  if(furnishing<.46){
+  if(!counter&&furnishing<.46){
     for(let i=-2;i<=2;i++)boxC(timber,b.w*i/5.9,b.h/2,.027,.018,b.h-.055,.022);
     for(const y of [.27,.72])boxC(iron,0,b.h*y,.042,b.w-.06,.018,.016);
   }
-  if(random()<.17){
+  if(counter||random()<.17){
     pottery.push().translate(b.w*(random()-.5)*.38,.007,.158);
     lathe(pottery,[[.066,0],[.07,.022],[.092,.078],[.087,.125],[.049,.16],[.047,.198],
       [.058,.204],[.057,.213],[.041,.212],[.031,.174],[0,.159]],12);
@@ -196,7 +231,7 @@ export function addMeliteFrontages(root,archetypes,placements){
     for(const m of Object.values(parts))
       m.push().translate(p.x,p.y,p.z).rotateY(p.rotY).scale(p.scaleX,p.scaleY,p.scaleZ);
     for(const bed of beds)local(parts,bed,()=>footing(parts.foundation,bed,rng));
-    for(const b of openings)local(parts,b,()=>b.isWindow?window(parts,b,rng):fitDoor(parts,b,rng));
+    for(const b of openings)local(parts,b,()=>b.isWindow?window(parts,b,rng,arch===2):fitDoor(parts,b,rng));
     for(const m of Object.values(parts))m.pop();
   }
   sectors.forEach((parts,i)=>addBatch(root,parts,'frontage-'+i));

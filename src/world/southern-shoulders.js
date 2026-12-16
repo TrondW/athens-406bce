@@ -15,7 +15,7 @@ const corridor=ANCIENT_ROADS.find(r=>r.id==='piraeus_highway');
 
 // For the short stretch outside the core, use the same diagonal and
 // 16-way subdivision as the refined central part of the Long Walls grid.
-function outsideCore(x,z){
+export function outsideCore(x,z){
   const pitch=30000/384/16;
   const a=Math.floor(x/pitch)*pitch,b=Math.floor(z/pitch)*pitch;
   const t=(x-a)/pitch,u=(z-b)/pitch;
@@ -134,7 +134,13 @@ export function southernShoulders(soil){
       scale:rng.range(.58,1.59),yaw:rng.range(-.24,.24)};
   });
   // The road between the Long Walls crosses a gentler, drier slope.
-  site('long-walls',corridor,81,(rng,i)=>{
+  site('long-walls',corridor,105,(rng,i)=>{
+    if(i>=81){
+      // Sparser growth on either side of the path past the shelters.
+      // Leave its centre and the openings in front of the tents clear.
+      const x=rng.range(-1275,-1248),d=i%3===0?rng.range(2.6,4.1):-rng.range(2.8,8.2);
+      return {x,z:211-(x+1245)*.07+d,scale:rng.range(.36,.79),yaw:rng.range(-.65,.19)};
+    }
     const x=rng.range(-1360,-1165);
     const z=x>-1200?187+(x+1200)*.37:x>-1300?187+(x+1200)*.2:160+(x+1380)*.0875;
     return {x,z:z+(i%2?1:-1)*(6+rng.random()**2*15),yaw:rng.range(-.4,.3),scale:rng.range(.48,1.33)};

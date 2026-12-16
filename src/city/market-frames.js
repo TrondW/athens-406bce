@@ -8,8 +8,8 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 const {PI,sin,cos}=Math;
 // The sloping rails are rigid. Allow the cloth to belly between them and
 // turn *over* each outer beam, with gathers along the unsupported hems.
-export function linenRoof(type){
-  const [width,depth,rear,front]=stallBearings[type],phase=type*1.76;
+export function linenRoof(type,bearings=stallBearings[type]){
+  const [width,depth,rear,front]=bearings,phase=type*1.76;
   const positions=[],colors=[],uv=[],indices=[];
   const nx=36,nz=20;
   function sample(u,v){

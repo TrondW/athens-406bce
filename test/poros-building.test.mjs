@@ -8,11 +8,13 @@ import {MONUMENTS_406BCE as sites} from '../src/data/monuments_406bce.js';
 import {porosPlan} from '../src/arch/poros-building.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
-import {ANCIENT_ROADS,roadWidthAt} from '../src/city/athens_master_plan.js';
+import {ANCIENT_ROADS,distToPolylineWithTangent,roadWidthAt} from '../src/city/athens_master_plan.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
+import {workshopStore,meliteStreet} from '../src/city/marble-workers.js';
+import {counterBounds} from '../src/city/market-pitches.js';
 
 const plan=porosPlan(sites.state_prison),world=new AthensCollisionWorld();
-let group,floor,houses;
+let group,floor,houses,stairs,terraces;
 const road=ANCIENT_ROADS.find(r=>r.id==='street_of_marble_workers');
 before(async()=>{
   const {document,Image,fetch}=globalThis;
@@ -24,7 +26,10 @@ before(async()=>{
     globalThis.Image=class {};
     group=buildPorosBuilding();
     group.updateMatrixWorld(true);
-    houses=buildAthensNeighborhoods({layoutOnly:true}).houseColliders;
+    const layout=buildAthensNeighborhoods({layoutOnly:true});
+    houses=layout.houseColliders;
+    stairs=layout.stairTiers;
+    terraces=layout.terraces;
     world.populateMonumentsAndProps();
     world.populateNeighborhoodHouses(houses);
     floor=buildAthensCrowds(null,{monuments:group},{people:false}).walkableHeightAt;
@@ -71,13 +76,53 @@ test('the street clears both workshop flanks, avoiding the Tholos, Simon’s sho
     const dx=(a-x)/d,dz=(b-z)/d;
     for(let i=0;i<d;i+=.18){
       const u=x+dx*i,v=z+dz*i;
-      const radius=j<=road.widening.segment?roadWidthAt(road,u,v)/2-.18:.55;
+      const radius=a>=-669 ? roadWidthAt(road,u,v)/2-.18 : .55;
       for(const k of [-radius,0,radius]){
         const X=u+dz*k,Z=v-dx*k;
         assert.equal(tag(X,Z),null,'obstacle at '+[X,Z]);
         if(Math.hypot(X+477,Z+247)>30)continue;
         const ray=new T.Raycaster(above(X,Z,1.44),new T.Vector3(dx,0,dz),0,.2);
         assert.equal(ray.intersectObject(group).length,0);
+      }
+    }
+  }
+});
+
+test('steps below the terraced houses stop short of the carriageway after the westward bend',()=>{
+  let near=0;
+  for(const {geometry,placements} of stairs){
+    const g=geometry();
+    g.computeBoundingBox();
+    const {min,max}=g.boundingBox;
+    for(const p of placements){
+      if(p.x<-674||p.x>-545||p.z<-123||p.z>-72)continue;
+      const mat=new T.Matrix4().makeRotationY(p.rotY)
+        .scale(new T.Vector3(p.scaleX,p.scaleY,p.scaleZ)).setPosition(p.x,p.y,p.z);
+      for(const u of [min.x,max.x])for(const v of [min.z,max.z]){
+        const {x,z}=new T.Vector3(u,0,v).applyMatrix4(mat);
+        const {dist}=distToPolylineWithTangent(x,z,road.pts);
+        assert.ok(dist>=roadWidthAt(road,x,z)*.5,[x,z]);
+        if(dist<4)near++;
+      }
+    }
+  }
+  assert.ok(near>=8);
+});
+
+test('pots and shop frames stand outside both the terrace footings and the stairs',()=>{
+  const props=counterBounds(meliteStreet.counters);
+  for(let s=0;s<5;s++)for(let k=0;k<2;k++)props.push(...(workshopStore(s,k)??[]));
+  for(const {placements,geometry} of [terraces,...stairs]){
+    const g=geometry();
+    g.computeBoundingBox();
+    const {min,max}=g.boundingBox;
+    for(const p of placements){
+      if(p.x<-680||p.x>-390||p.z<-370||p.z>-45)continue;
+      const c=Math.cos(p.rotY),sn=Math.sin(p.rotY);
+      for(const {x,z} of props){
+        const u=(x-p.x)*c-(z-p.z)*sn,v=(x-p.x)*sn+(z-p.z)*c;
+        const gap=Math.max(u-max.x*p.scaleX,min.x*p.scaleX-u,v-max.z*p.scaleZ,min.z*p.scaleZ-v);
+        assert.ok(gap>.40,[x,z,p.x,p.z]);
       }
     }
   }

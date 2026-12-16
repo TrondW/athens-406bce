@@ -1,3 +1,4 @@
+import {bronzePedestal,fountainHouses} from '../city/civic-fixtures.js';
 import {councilPlan} from '../arch/council.js';
 import {yardObstacles} from '../city/kerameikos-yard.js';
 import {porosPlan} from '../arch/poros-building.js';
@@ -6,6 +7,7 @@ import {summitStores,storeLayout} from '../world/summit-stores.js';
 import {summitFootprints,summitFixtures} from '../world/summit-votives.js';
 import {koileLoad,koilePoint} from '../city/koile.js';
 import {agraiCrossing} from '../city/agrai.js';
+import {campClearance} from '../city/long-wall-camp.js';
 import {olympieionFloor,olympieionCourses,courseHeight} from '../arch/olympieion-plan.js';
 import {erechtheionBase,erechtheionPlan,northWellEnabled} from '../arch/erechtheion-plan.js';
 import {odeionPlan,odeionLevel,odeionCheeks} from '../arch/odeion.js';
@@ -294,6 +296,7 @@ export class AthensCollisionWorld {
 
   /** Populate solid temple cellas, Stoa back walls, Tholos, Rotundas, Choragic Shrine & Tripods props. */
   populateMonumentsAndProps() {
+    campClearance(this,heightAt);
     yardObstacles(this,heightAt);
     for(const site of masons){
       const y=heightAt(site.x,site.z);
@@ -309,15 +312,9 @@ export class AthensCollisionWorld {
         this.addCylinder({cx,cz,radius,minY:y-.12,maxY:y+.83,tag:'acropolis:storage',blocksCamera:false});
       }
     }
-    for(const {pos:[cx,cz],rot,halfW,halfD,radius,h,tag} of summitFixtures()){
-      const y=heightAt(cx,cz);
-      const base={cx,cz,minY:y-.25,maxY:y+h,tag:'acropolis:'+tag,blocksCamera:tag!=='bench'};
-      if(radius)this.addCylinder({...base,radius});
-      else this.addOBB({...base,halfW,halfD,rotY:rot});
-    }
-    for(const {pos:[cx,cz],rot,halfW,halfD,radius,h} of summitFootprints()){
-      const y=heightAt(cx,cz);
-      const base={cx,cz,minY:y-1.5,maxY:y+h,tag:'acropolis:dedication'};
+    for(const {pos:[cx,cz],rot,halfW,halfD,radius,h,tag='dedication'} of [...summitFootprints(),...summitFixtures()]){
+      const y=heightAt(cx,cz),depth=tag==='dedication'?1.5:.25;
+      const base={cx,cz,minY:y-depth,maxY:y+h,tag:'acropolis:'+tag,blocksCamera:tag!=='bench'};
       if(radius)this.addCylinder({...base,radius});
       else this.addOBB({...base,halfW,halfD,rotY:rot});
     }
@@ -857,11 +854,18 @@ export class AthensCollisionWorld {
         blocksCamera: false,
       });
     }
-    // Public marble fountains (Agora Krene & South Slope Krene)
-    const fountains = [[-362.5, -454.5, 1.9], [148.0, 92.0, 1.7]];
-    for (const [fx, fz, fr] of fountains) {
-      const gy = heightAt(fx, fz);
-      this.addCylinder({ cx: fx, cz: fz, radius: fr, minY: gy - 0.5, maxY: gy + 2.4, tag: 'prop:fountain', blocksCamera: true });
+    // The bronze group's upper step stands proud of the marble die.
+    // A circular obstacle at this spot blocked the aisle along the side.
+    const pedestalY=heightAt(bronzePedestal.x,bronzePedestal.z)-.08;
+    this._addLocalOBB(bronzePedestal,0,0,1.75,1.05,pedestalY-.5,pedestalY+.50,'prop:statue-base');
+    this._addLocalOBB(bronzePedestal,0,0,1.51,.83,pedestalY+.46,pedestalY+2.06,'prop:statue-base');
+    for(const fountain of fountainHouses){
+      const y=heightAt(fountain.x,fountain.z);
+      // Separate the low basin from the rear wall so the elevated camera
+      // can look across the coping without treating the water as masonry.
+      this._addLocalOBB(fountain,0,0,2.05,1.45,y-.5,y+.42,'prop:fountain');
+      this._addLocalOBB(fountain,0,.08,1.89,1.14,y+.38,y+1.125,'prop:fountain');
+      this._addLocalOBB(fountain,0,-.9,1.87,.31,y+.38,y+3.14,'prop:fountain');
     }
   }
 

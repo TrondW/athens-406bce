@@ -1,4 +1,4 @@
-import {marketPitches,marketObstacles,marketAnimals,wayMarkers} from '../city/market-pitches.js';
+import {marketPitches,marketObstacles,marketAnimals,wayMarkers,counterObstacles,counterBounds} from '../city/market-pitches.js';
 import {kerameikosFurnishings} from '../city/kerameikos-plots.js';
 import {meliteStreet} from '../city/marble-workers.js';
 import { audienceSightline } from './theatre-sightline.js';
@@ -2005,7 +2005,8 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
   const seatedAgents = [];
   const marketStalls = marketPitches().stalls.filter(s=>s.x>-410&&s.x<-240);
   group.userData.streetObstacleColliders = {
-    marketStalls:[...marketObstacles(marketStalls),kerameikosFurnishings.stall], herms:cityHermPedestalObs
+    marketStalls:[...marketObstacles(marketStalls),...counterObstacles,
+      ...counterBounds(meliteStreet.counters),kerameikosFurnishings.stall], herms:cityHermPedestalObs
   };
 
   // Floor sampling and street solids also serve doors, birds, carts and

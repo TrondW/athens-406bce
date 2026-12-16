@@ -1,5 +1,7 @@
 // Summit pedestals in world metres. Keep the collision footprint at
 // walking height separate from the wider buried foundations.
+import {bearingToRotY} from '../geo/enu.js';
+import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {fantasy} from '../data/period.js';
 
 // The theatre portrait belongs to a later period. Bronze vessels on
@@ -89,7 +91,7 @@ export const summitUrns = [
   {pos:[-45,-18],kind:'urn',h:1.10},
   {pos:[-43,-12.8],kind:'krater',h:1.15},
   {pos:[-24.85,-45.15],kind:'urn',h:1.05},
-  {pos:[30,-3.8],kind:'urn',h:1.15},
+  {pos:[31.15,-3.65],kind:'urn',h:1.15},
   {pos:[29,-14],kind:'urn',h:1.15},
   {pos:[21.2,-55.4],kind:'krater',h:1.10},
   {pos:[3.8,-61.6],kind:'krater',h:1.10},
@@ -98,13 +100,15 @@ export const summitUrns = [
   {pos:[58,-26],kind:'krater',h:1.10}
 ];
 
+const gate=bearingToRotY(MONUMENTS_406BCE.propylaea.bearingDeg);
+const temple=bearingToRotY(MONUMENTS_406BCE.parthenon.bearingDeg);
 export const summitBraziers = [
   {pos:[-96.2,-35.8],dia:1.05,stand:'tripod',pad:.192},
   {pos:[-86.8,-28],dia:1.05,stand:'tripod',pad:.192},
-  {pos:[-129.1,-31.6],dia:1.15,stand:'pier'},
-  {pos:[-129.1,-15.1],dia:1.15,stand:'pier'},
-  {pos:[-54.2,.9],dia:1.15,stand:'pier'},
-  {pos:[32,-1],dia:1.15,stand:'pier'},
+  {pos:[-129.1,-31.6],dia:1.15,stand:'pier',rot:gate},
+  {pos:[-129.1,-15.1],dia:1.15,stand:'pier',rot:gate},
+  {pos:[-54.2,.9],dia:1.15,stand:'pier',rot:temple},
+  {pos:[32,-1],dia:1.15,stand:'pier',rot:temple},
   {pos:[12.6,-49.4],dia:1.10,stand:'tripod',pad:.103},
   {pos:[-15,-56],dia:1,stand:'tripod',pad:.103}
 ];
@@ -112,16 +116,17 @@ export const summitBraziers = [
 export const summitSeats = [
   {x:-102,z:-20,ry:.12}, {x:-98,z:-38,ry:-.15}, {x:-82,z:-22,ry:.15},
   {x:-71.2,z:-39.5,ry:-.12}, {x:-64,z:-24,ry:.08}, {x:-46,z:-24,ry:.06},
-  {x:-64,z:-45,ry:-.15}, {x:-38,z:-46,ry:-.12},
+  {x:-64,z:-45,ry:-.15}, {x:-38,z:-46.7,ry:-.12},
   {x:-14,z:-43,ry:-.18}, {x:14,z:-42,ry:-.25}
 ];
 
 export function* summitFixtures(){
   for(const {pos,h,kind} of summitUrns){
-    yield {pos,radius:h*(kind==='urn'?.66:.60),h:.83+h*1.02,tag:'urn'};
+    const radius=kind==='urn' ? .66 : .60;
+    yield {pos,radius:h*radius,h:.83+h*1.02,tag:'urn'};
   }
   for(const {pos,dia,stand,pad} of summitBraziers){
-    const h=stand==='pier'?1.13+dia*.606:pad+dia*1.451;
+    const h=stand==='pier'?1.13+dia*.606:pad+dia*1.406;
     yield {pos,radius:dia*.55,h,tag:'brazier'};
   }
   for(const {x,z,ry} of summitSeats){

@@ -4,7 +4,7 @@ import * as T from 'three/webgpu';
 import {attribute,bumpMap,mx_noise_float,positionGeometry,vec3} from 'three/tsl';
 
 export const kidPlacements=[
-  [216.82,58.59,.67,.97],[-357.63,-472.31,2.73,.86],[214.23,60.04,3.03,.72],
+  [216.82,58.59,.67,.97],[-359.97,-473.62,2.73,.86],[214.23,60.04,3.03,.72],
 ];
 
 export function goatMaterial(){
