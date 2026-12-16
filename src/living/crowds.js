@@ -5,6 +5,7 @@ import { audienceSightline } from './theatre-sightline.js';
 import { parthenonFloor } from '../arch/parthenon.js';
 import {surfaceRelief} from '../materials/relief.js';
 import { copyistStand } from './market-arrival.js';
+import {summitSeats} from '../world/summit-votives.js';
 import { stairSurface } from '../world/gateway.js';
 import {loadSeats,seatDetail,loadStanding,standingDetail} from './seated-detail.js';
 import { StreetBatch } from './street-batch.js';
@@ -12,6 +13,7 @@ import { passPlayer, placeGarlandShopper } from './passing.js';
 import { followVisitor } from './attention.js';
 import { trialGait, encodeStep } from './gait.js';
 import { fantasy } from '../data/period.js';
+import {royalSeats} from '../city/civic-fixtures.js';
 // Living Classical Athenian Citizens (~1,500 Museum-Sculpted Draped Greek Humans in 14 WebGPU InstancedMesh Draw Calls!)
 // Uses 14 Public Domain (PDM 1.0) SMK Royal Cast Collection 3D scans processed into lean smooth-shaded GLBs:
 //   Standing (10): Sophocles (KAS633), Demosthenes (KAS629), Elder Philosopher (KAS240),
@@ -2795,10 +2797,9 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
   const SEATED_POOL = [10, 11, 14, 13];
   const benchSeats = [
     [-382, -489.1, 1.75], [-387, -484, 1.75], [-385, -476, 1.75], [-383, -468, 1.75],
-    [-374, -502, 1.92], [-371, -511, 1.92],
+    ...royalSeats.map(({x,z,ry})=>[x,z,ry]),
     [-356, -478, 0.45], [-340, -460, -2.4],
-    [-102, -20, 0.12], [-82, -22, 0.15], [-64, -24, 0.08], [-46, -24, 0.06],
-    [-62, -44, -0.15], [-38, -46, -0.12],
+    ...summitSeats.filter(p=>p.seated).map(({x,z,ry})=>[x,z,ry]),
   ];
   let seatSeq = 0;
   for (const [bx, bz, bry] of benchSeats) {

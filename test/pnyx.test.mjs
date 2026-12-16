@@ -95,6 +95,44 @@ test('wing approaches stay open and audience ground stays free of seating',()=>{
   }
 });
 
+test('trampled fill shares smooth normals without changing the grade, diagonals or retaining edge',()=>{
+  const earth=assembly.getObjectByName('pnyx:earth').geometry;
+  const {position,normal}=earth.attributes;
+  const grid=new Map(),lip=new Set();
+  const key=(x,z)=>x+','+z;
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),z=position.getZ(i),y=position.getY(i);
+    const n=new Vector3().fromBufferAttribute(normal,i);
+    assert.ok(Math.abs(n.length()-1)<1e-5);
+    if(Math.abs(n.y)<1e-6){
+      assert.ok(Math.abs(z-p.edge(x))<1e-5);
+      if(Math.abs(y-p.soil(x,z))<1e-5)lip.add(key(x,z));
+      continue;
+    }
+    assert.ok(n.y>0);
+    assert.ok(Math.abs(y-p.soil(x,z))<1e-5);
+    assert.ok(!grid.has(key(x,z)),'split earth normal at '+key(x,z));
+    grid.set(key(x,z),i);
+  }
+  assert.ok(lip.size>100);
+  for(const point of lip)assert.ok(grid.has(point),'missing top at '+point);
+  // Keep the (0,0) to (1,1) diagonal used to seat the chips.
+  const index=earth.index.array;
+  let cells=0;
+  for(let k=0;k<index.length;k+=6){
+    const [a,b,c,d,e,f]=index.subarray(k,k+6);
+    if(normal.getY(a)<1e-6)continue;
+    assert.equal(a,d);
+    assert.equal(c,e);
+    assert.equal(position.getX(a),position.getX(b));
+    assert.equal(position.getX(c),position.getX(f));
+    assert.ok(position.getX(c)>position.getX(a));
+    assert.ok(position.getZ(b)>position.getZ(a)&&position.getZ(c)>position.getZ(f));
+    cells++;
+  }
+  assert.ok(cells>4000);
+});
+
 test('limestone chips along the central approach are embedded in the fill and leave a clear path',()=>{
   const earth=assembly.getObjectByName('pnyx:earth');
   const chips=assembly.getObjectByName('pnyx:verge-rock').geometry;
@@ -123,6 +161,7 @@ test('the light bake and runtime share the same local meshes and the jug stands 
     const mesh=assembly.getObjectByName('pnyx:'+name);
     const {position}=mesh.geometry.attributes;
     assert.deepEqual(position.array,batch.P.array,key);
+    assert.deepEqual(mesh.geometry.attributes.normal.array,batch.N.array,key);
     assert.ok(position.array.every(Number.isFinite),key);
   }
   const jug=assembly.getObjectByName('pnyx:pottery');

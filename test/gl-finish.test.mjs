@@ -11,6 +11,24 @@ import {summitPoint,westBay} from '../src/world/parthenon-axis.js';
 import {chamberLamps,partitionZ} from '../src/arch/parthenon.js';
 import {castPosition} from '../src/arch/parthenon-cast.js';
 import {courtSlab} from '../src/city/court-courses.js';
+import {marbleMaterial} from '../src/materials/marble.js';
+import {offlineMonument} from '../pipeline/monument-models.mjs';
+
+test('WebGL carries cached node tints and roughness across timber, clay and lacquer',()=>{
+  const adapter=createGLFinishes({pbr:null});
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial(),3);
+  for(const [variant,tint,roughness] of [['timber',0x907050,.875],['timber',0x604030,.75],
+    ['terracotta',0xb06040,1],['terracotta',0,0]]){
+    const material=offlineMonument(()=>marbleMaterial({variant,tint,roughness}));
+    const gl=adapter.convert(material,mesh);
+    assert.equal(gl.color.getHex(),tint);
+    assert.equal(gl.roughness,roughness);
+    assert.equal(adapter.convert(material,mesh),gl);
+  }
+  const untinted=offlineMonument(()=>marbleMaterial({variant:'timber'}));
+  assert.equal(adapter.convert(untinted,mesh).color.getHex(),0x7b5435);
+  adapter.dispose();
+});
 
 function plates(){
   return Object.fromEntries(['marble','stone','earth','plaster'].map(k=>[k,new T.Texture()]));

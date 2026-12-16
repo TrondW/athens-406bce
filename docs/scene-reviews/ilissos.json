@@ -55,7 +55,7 @@
         "subject": "Identity of the temple at Agrai",
         "status": "interpretation",
         "evidence": "Pausanias 1.19.6 records a sanctuary of Artemis Agrotera across the Ilissos. Shear discusses other identifications for the measured Ionic building, including Demeter.",
-        "model": "The site label identifies the Ilissos temple and qualifies the traditional link to Artemis. Neither the dedication nor an attribution to Kallikrates is presented as certain.",
+        "model": "The site label identifies the Ilissos temple and qualifies the traditional link to Artemis. Neither the dedication nor an attribution to Kallikrates is presented as certain. The road bends south to clear the plinth and steps. This bend is a circulation choice for the model. Its course is conjectural.",
         "sources": [
           "https://chs.harvard.edu/description-of-greece-a-pausanias-reader/",
           "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=15"
@@ -73,13 +73,14 @@
         ]
       },
       {
-        "view": "v085",
+        "view": "v087",
         "subject": "Sculpted Ionic frieze",
-        "status": "open",
-        "evidence": "Parts of six slabs survive from a continuous frieze attributed to this building. The Perseus catalogue gives a height of 0.47 m and relief of 45 mm. Slabs B and C show seated and standing figures. The complete sequence and its meaning remain uncertain.",
-        "model": "The 0.47 m field below the curved moulding is still plain. Reconstruct the attested carving from measured slabs. The possible adjacency of B and C does not establish their position on the building. Leave the lost continuation unspecified.",
+        "status": "interpretation",
+        "evidence": "Parts of six slabs survive. The Perseus catalogue records a height of 0.47 m, relief up to 45 mm, slab B at 0.90 m and joined slab C at 0.96 m. Berlin 1483 preserves B and C2. Vienna I 1094 preserves C1. B and C show seated and standing men. Their adjacency is possible. Their location, the full sequence and the meaning of the scene are unknown.",
+        "model": "The middle 1.86 m of the 5.855 m entrance frieze shows a single interpretation of B followed by C. The seats, bundles, hanging mantle and leaning figure with a staff follow the surviving groups. The contours, heads, folds and placement above the porch are speculative. The rest of the field stays plain to leave missing scenes and unplaced fragments unresolved.",
         "sources": [
           "https://perseus-aa.github.io/items/aa_2006.html",
+          "https://lupa.at/31178",
           "https://www.journals.uchicago.edu/doi/10.2307/503796",
           "https://www.ascsa.edu.gr/uploads/media/hesperia/147912.pdf#page=4"
         ]

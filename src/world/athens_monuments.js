@@ -1,6 +1,8 @@
 import {nikeRelief} from '../arch/nike-parapet.js';
+import {nikePlan} from '../arch/nike-plan.js';
 import {councilPlan,councilWalls,tholosDoor} from '../arch/council.js';
 import {porosPlan,porosMeshes} from '../arch/poros-building.js';
+import {twelveGodsPlan,twelveGodsMeshes} from '../arch/twelve-gods.js';
 import {addArchaicOlympieion} from '../arch/olympieion.js';
 import {odeionPlan,odeionFlights} from '../arch/odeion.js';
 import {odeionSteps,odeionFinish} from '../arch/odeion-finish.js';
@@ -11,6 +13,7 @@ import {buildDionysosAuditorium,dionysosSeatingPlan} from '../arch/dionysos-audi
 import {buildDionysosSkene} from '../arch/dionysos-skene.js';
 import {buildHephaisteion} from '../arch/hephaisteion.js';
 import {ilissosOptions} from '../arch/ilissos.js';
+import {carveIlissos} from '../arch/ilissos-relief.js';
 import { ensureStoneUV } from '../arch/temple-distance.js';
 import {northWellEnabled} from '../arch/erechtheion-plan.js';
 import { erechtheionWest, westOrder, erechtheionPlan, maidenHeight, maidenCapitals, upperTerrace, eastWindows, northSoffit, openNorthPorch, northPortal, maidenSoffit } from '../arch/erechtheion.js';
@@ -6180,6 +6183,7 @@ export function buildIlissosTemple() {
   const s = MONUMENTS_406BCE.artemis_agrotera;
   const options=ilissosOptions(s);
   const B = prostyleTemple(options);
+  carveIlissos(B.marble,options);
   const fp = sampleFootprintTerrain(s.enu, s.bearingDeg, s.W + 2.0, s.L + 2.0, 0.6);
   const y = Math.max(fp.hC + 1.0, fp.hMax + 0.50);
   const grp = B.finalize({ position: [s.enu[0], y, s.enu[1]], rotY: bearingToRotY(s.bearingDeg), ao: false });
@@ -6205,7 +6209,9 @@ export function buildIlissosTemple() {
     name: 'artemis-agrotera-front-stairs',
   });
   recordMonumentAudited();
-  disableShadowCast(grp);
+  // The public stair and deep vestibule are walkable at either hour.
+  // Keep the gable, roof and Ionic columns in the sun's shadow pass.
+  disableTempleGoldShadows(grp);
   return grp;
 }
 
@@ -6494,6 +6500,31 @@ export function buildCouncilHall(site) {
   return g;
 }
 
+export function buildTwelveGodsAltar(){
+  const site=MONUMENTS_406BCE.altar_twelve_gods;
+  const plan=twelveGodsPlan(site,heightAt);
+  const g=makeSiteGroup(site.name,site.enu,site.bearingDeg,plan.floor-heightAt(...site.enu));
+  const materials={
+    'poros-paving':marbleMaterial({variant:'poros',tint:0xc9b28d,coursing:0,vertexColors:true}),
+    'poros-sill':marbleMaterial({variant:'poros',tint:0xb99d76,coursing:0,vertexColors:true}),
+    'limestone-posts':marbleMaterial({variant:'limestone',tint:0xc1b29a,coursing:0,vertexColors:true}),
+    'poros-screens':marbleMaterial({variant:'poros',tint:0xc1aa88,coursing:0,vertexColors:true}),
+    'limestone-altar':marbleMaterial({variant:'limestone',tint:0xc8b799,coursing:0,vertexColors:true}),
+    'altar-ash':new THREE.MeshStandardNodeMaterial({color:0x766e61,roughness:.99,vertexColors:true}),
+  };
+  for(const [name,geometry] of Object.entries(twelveGodsMeshes(plan))){
+    const mesh=new THREE.Mesh(geometry,materials[name]);
+    // Shrine parapets are wide enough to be mistaken for a walkable
+    // terrace by the floor sampler. Only register the threshold and flags.
+    mesh.name='TwelveGods:shrine-'+name;
+    mesh.castShadow=mesh.receiveShadow=true;
+    Object.assign(mesh.userData,{walkable:name==='poros-paving',noMerge:true});
+    g.add(mesh);
+  }
+  recordMonumentAudited();
+  return g;
+}
+
 export function buildPorosBuilding(){
   const site=MONUMENTS_406BCE.state_prison;
   const g=makeSiteGroup(site.name,site.enu,site.bearingDeg);
@@ -6763,9 +6794,11 @@ function buildCarvedMonumentPlanterBoxes() {
     { pos: [-390.8, -486.0], ry: Math.PI * 0.5 },
     { pos: [-390.8, -478.0], ry: Math.PI * 0.5 },
     { pos: [-390.8, -469.5], ry: Math.PI * 0.5 },
-    // Flanking Royal Stoa portico (V4 right!)
-    { pos: [-377.5, -512.5], ry: Math.PI * 0.5 },
-    { pos: [-377.5, -504.5], ry: Math.PI * 0.5 },
+    // The classical oath stone occupies this frontage.
+    ...(fantasy?[
+      { pos: [-377.5, -512.5], ry: Math.PI * 0.5 },
+      { pos: [-377.5, -504.5], ry: Math.PI * 0.5 },
+    ]:[]),
     // Flanking Hephaisteion East & South approach (V3!)
     { pos: [-446.5, -458.0], ry: 0.18 },
     { pos: [-444.0, -471.0], ry: 0.18 },
@@ -6801,7 +6834,8 @@ function buildCarvedMonumentPlanterBoxes() {
       dummy.updateMatrix();
       im.setMatrixAt(i, dummy.matrix);
       if (tintBlooms) {
-        col.setHex(bloomTints[i % bloomTints.length]);
+        const variant = !fantasy && i >= 4 ? i+2 : i;
+        col.setHex(bloomTints[variant % bloomTints.length]);
         im.setColorAt(i, col);
       }
     });
@@ -8150,10 +8184,14 @@ export function buildNikeBastion(figures=null){
     variant: 'pentelic',
     roofTint: 0xe6dac4,
     detail: 0.8,
+    walkableFloor:true,
+    plan:nikePlan(s),
     name: 'TempleOfAthenaNike',
   });
   const y = heightAt(s.enu[0], s.enu[1]) + 4.2;
   const grp = B.finalize({ position: [s.enu[0], y, s.enu[1]], rotY: bearingToRotY(s.bearingDeg), ao: false });
+  const paving=grp.getObjectByName('TempleOfAthenaNike:paving');
+  Object.assign(paving.userData,{walkable:true,noMerge:true});
   const nikeFp = sampleFootprintTerrain(s.enu, s.bearingDeg, 12.2, 14.6, 0.6);
   grp.userData.siteTerrain = { ...nikeFp, y, W: 12.2, L: 14.6, enu: s.enu, bearingDeg: s.bearingDeg };
   disableTempleGoldShadows(grp);
@@ -8184,12 +8222,14 @@ export function buildNikeBastion(figures=null){
   addBox(grp, 3.85, 0.28, 0.56, 0, -2.02, -7.02, trimMat);
   addBox(grp, 4.10, 0.16, 0.66, 0, -1.80, -7.06, trimMat);
   addBox(grp, 3.70, 0.24, 0.52, 0, -4.98, -7.00, trimMat);
-  // Carved Parian marble votive relief stele & plinth recessed inside the ashlar niche
+  // Carved votive relief stele and plinth recessed inside the ashlar niche
   addBox(grp, 1.45, 0.26, 0.34, 0, -4.72, -6.95, parapetMat);
   addBox(grp, 1.12, 1.85, 0.22, 0, -3.65, -6.95, parapetMat);
   addBox(grp, 1.32, 0.16, 0.30, 0, -2.66, -6.96, parapetMat);
   // Overhanging bastion cornice capstone + sculpted Athena Nike Balustrade Parapet with carved Nike reliefs & cornice!
-  addBox(grp, 12.2, 0.44, 14.6, 0, -0.85, 0, trimMat);
+  const terrace=addBox(grp,12.2,.44,14.6,0,-.85,0,trimMat);
+  terrace.name='athena-nike:terrace';
+  Object.assign(terrace.userData,{walkable:true,noMerge:true});
   const nikePoly = getWeatheredPolychromy();
   // Egg-and-dart kyma strip along bastion cornice cap
   addBox(grp, 12.26, 0.14, 14.66, 0, -0.78, 0, nikePoly.eggAndDart, false);
@@ -8208,14 +8248,16 @@ export function buildNikeBastion(figures=null){
   relief.name='athena-nike:balustrade-reliefs';
   relief.receiveShadow=true;
   grp.add(relief);
-  // Authentic narrow Classical sanctuary access staircase on the East bastion edge (+Z facing Propylaea terrace!)
-  addErgonomicApproachStairs(grp, {
-    lx: 0, lz: 6.8,
+  // Start the exposed run at the lip of the terrace. Keep the staggered
+  // treads continuous along their seams, including the central walking line.
+  const stair=addErgonomicApproachStairs(grp, {
+    lx: 0, lz: terrace.geometry.parameters.depth/2, joint:0,
     dirX: 0, dirZ: 1, topY: -0.78, width: 2.8,
     riserH: 0.19, treadD: 0.33, maxSteps: 28,
     cheekHeight: 0.46, noNewels: true,
     name: 'athena-nike-east-stairs',
   });
+  stair?.traverse(m=>{if(m.userData.walkable)m.userData.noMerge=true});
   recordMonumentAudited();
   return grp;
 }
@@ -8577,7 +8619,7 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
   root.add(buildCouncilHall(MONUMENTS_406BCE.old_bouleuterion_metroon));
   root.add(buildCouncilHall(MONUMENTS_406BCE.new_bouleuterion));
   root.add(buildAgoraTholos());
-  root.add(buildCivicHall({ ...MONUMENTS_406BCE.altar_twelve_gods, H: 1.6, variant: 'pentelic', courtyard: true }));
+  root.add(buildTwelveGodsAltar());
   root.add(buildCivicHall({ ...MONUMENTS_406BCE.aiakeion, H: 3.2, variant: 'poros', courtyard: true }));
   root.add(buildSouthStoa());
   root.add(buildClassicalStoa({ ...MONUMENTS_406BCE.se_fountain_house, colH: 4.2, variant: 'poros' }));

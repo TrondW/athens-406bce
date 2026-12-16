@@ -6,6 +6,33 @@ import {MeshBuilder,boxC,lathe} from './geom.js';
 import {pavingBlock} from './greek-dining.js';
 import {royalBenches,royalPorch} from './agora-stoa.js';
 import {ensureStoneUV} from './temple-distance.js';
+import {carveLetters,pitch,lead} from './attic-lettering.js';
+import {mulberry32} from '../core/rng.js';
+
+// IG I³ 104, lines 1–2, dated 409/8. Secretary and archon, normalized
+// to unspaced capitals including the restored E, ΥΕ of the first line.
+// The decree names the stoa, not its exact position in front of it.
+// https://epigraphy.packhum.org/text/106
+function decreeHeading(m,x,z,h,width){
+  const rows=['ΔΙΟΓΝΕΤΟΣΦΡΕΑΡΡΙΟΣΕΓΡΑΜΜΑΤΕΥΕ','ΔΙΟΚΛΕΣΕΡΧΕ'];
+  const step=(width-.052)/50,scale=step/pitch,dy=lead*scale;
+  const side=width/2-.005,rnd=mulberry32(409104);
+  m.push().translate(x,.382,z).rotateY(Math.PI/2);
+  const panel=(l,b,r,t)=>m.quadP([l,b,0],[r,b,0],[r,t,0],[l,t,0]);
+  let y=h-.074;
+  panel(-side,y,side,h-.005);
+  for(const letters of rows){
+    const half=step*letters.length/2;
+    panel(-side,y-dy,-half,y);
+    panel(half,y-dy,side,y);
+    m.push().translate(0,y,0).scale(scale);
+    carveLetters(m,letters,rnd);
+    m.pop();
+    y-=dy;
+  }
+  panel(-side,.005,side,y);
+  m.pop();
+}
 
 const sections={
   royal:{courses:2,rise:.22,tread:.35,run:1.85},
@@ -186,18 +213,19 @@ export function buildNorthTerrace(g,plan,{W,D},heightAt,materials){
     for(let i=0;i<=9;i++)
       boxC(tile,(i-4.5)*.574,.304,-1.18,.119,.076,3.4,.026);
     timber.pop();tile.pop();
-    // Common socket for adjacent stone tablets, not a fourth-century
-    // southern porch. Rule the writing fields without inventing a text.
-    const {x:u,z:v,w,d}=royalPorch.lawBase;
+    // Common socket for adjacent stone tablets. Only the middle stele
+    // bears an identifiable heading. Keep other fields as ruling.
+    const {x:u,z:v,w,d,tabletWidth,tabletThickness}=royalPorch.lawBase;
     boxC(supports,u,.202,v,w,.244,d,.013);
     boxC(supports,u,.35,v,w-.05,.065,d-.04,.006);
     for(let i=-1;i<=1;i++){
-      const z=v+i*.779,h=1.697+.014*i;
-      boxC(marble,u,.382+h/2,z,.136,h,.774,.005);
-      boxC(marble,u,.411+h,z,.166,.058,.771,.006);
+      const z=v+i*tabletWidth,h=1.697+.014*i,face=u+tabletThickness/2;
+      boxC(marble,u,.382+h/2,z,tabletThickness,h,tabletWidth,.005,null,{px:i!==0});
+      boxC(marble,u,.411+h,z,tabletThickness+.03,.058,tabletWidth-.003,.006);
+      if(i===0)decreeHeading(marble,face,z,h,tabletWidth);
       for(let j=0;j<48;j++){
-        const x=u+.0686,y=.602+j*.028+(j>=21?.041:0)+(j>=35?.04:0);
-        const length=.605+.063*Math.sin(i+17*j);
+        const x=face+.0006,y=.565+j*.027+(j>=21?.041:0)+(j>=35?.04:0);
+        const length=.6+.052*Math.sin(i+17*j);
         supports.quadP([x,y,z+.334],[x,y,z+.334-length],
           [x,y+.006,z+.334-length],[x,y+.006,z+.334]);
       }

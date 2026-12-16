@@ -1,4 +1,6 @@
-import {fountainHouses} from './civic-fixtures.js';
+import {flowerDisplay,flowerVessels} from '../living/garland-stall.js';
+import {twelveGodsBasin} from '../arch/twelve-gods.js';
+import {fountainHouses,royalSeats,royalBasin} from './civic-fixtures.js';
 import {basketFill,harvest,marketLamp,onCounter} from './market-wares.js';
 import {marketPitches,stallBearings,marketAnimals,wayMarkers,agoraCounters} from './market-pitches.js';
 import {linenRoof,rigStalls,potteryBench,skyphos,handledAmphora,potteryStock,cupPositions} from './market-frames.js';
@@ -14,7 +16,7 @@ import {summitSeats} from '../world/summit-votives.js';
 import {buildMasons} from '../world/summit-masons.js';
 import {summitStores,storeLayout} from '../world/summit-stores.js';
 import {storageJars} from './storage-jars.js';
-import {barrowPose,barrowCargo} from './barrow.js';
+import {barrowPose,barrowCargo,parkingSurface} from './barrow.js';
 // Living City Infrastructure & Street Furniture for Summer 406 BCE Athens:
 //   - Plethousa Agora ("Full Market"): 72 Classical wicker & dyed-linen market stalls (skenai)
 //     with catenary-sagging draped woven canopies, produce crates, woven baskets, hanging textiles,
@@ -1320,9 +1322,10 @@ function buildAgoraMarketStalls(propPools, marketGround) {
 }
 
 /** Build Stables, Water Troughs & Spoked Two-Wheeled Attic Carts loaded with real Poly Haven barrels & amphorae! */
-function buildGateStablesAndCarts(propPools, ground, marketGround) {
+export function buildGateStablesAndCarts(propPools, ground, marketGround, roads) {
   const g = new THREE.Group();
   g.name = 'athens-gate-stables-and-carts';
+  const vergeGround=parkingSurface(roads,ground);
   const timber = marbleMaterial({ variant: 'timber' });
   const roofMat = marbleMaterial({ variant: 'terracotta' });
   const stone = marbleMaterial({ variant: 'poros' });
@@ -1424,6 +1427,7 @@ function buildGateStablesAndCarts(propPools, ground, marketGround) {
         x: ix - perpX * (10 + c * 4.5),
         z: iz - perpZ * (10 + c * 4.5),
         rotY: Math.atan2(-gx, -gz) + c * 0.4,
+        verge: gt.id==='dipylon',
       });
     }
   }
@@ -1435,27 +1439,28 @@ function buildGateStablesAndCarts(propPools, ground, marketGround) {
     parkedCarts[1],
     { x: -378, z: -352, rotY: 2.10 },  // SW Agora near Tholos (View 3!)
     { x: -292, z: -312, rotY: -0.55 }, // South Stoa I supply cart (View 3!)
-    ...kerameikosFurnishings.carts,
+    ...kerameikosFurnishings.carts.map(c=>({...c,verge:true})),
     { x: -782, z: -755, rotY: 1.45 },  // Sacred Way outside Sacred Gate (View 9!)
     { x: 64, z: 142, rotY: 0.35 },     // Theatre of Dionysus prop cart west (View 6!)
     { x: 132, z: 158, rotY: -0.68 },   // Theatre of Dionysus festival cart east (View 6!)
     // Street of the Tripods, Panathenaic Way & Industrial District loaded Attic ox-carts!
     { x: 234.5, z: -38.0, rotY: 0.15 }, // Street of the Tripods north of hero houses (clear of 01, G01 & Nikias steps!)
     { x: 238, z: -72, rotY: 0.12 },    // Street of the Tripods mid-avenue
-    { x: -452, z: -268, rotY: 0.65 },  // Street of the Marble Workers workshop cart
-    meliteStreet.cart,
+    { x: -452, z: -268, rotY: 0.65, verge:true },  // Street of the Marble Workers workshop cart
+    {...meliteStreet.cart,verge:true},
     { x: -512, z: -612, rotY: 0.78 },  // Panathenaic Way Kerameikos trade wagon
     // Round 46 Citywide Living Carts: Shot 11 closeup, Shot 08 Agora, Shot 07 Panathenaic, Shot 06 Melite, Shot 09 Kerameikos!
     parkedCarts[2],
     parkedCarts[3],
     parkedCarts[4],
     { x: -428, z: -548, rotY: 0.82 },
-    { x: -526.0, z: -122.0, rotY: -0.68 }, // Shot 06 Melite hillside trade cart
-    { x: -714.5, z: -801.5, rotY:  0.76 }, // Shot 09 Kerameikos heavy timber/marble ox-cart
+    { x: -526.0, z: -122.0, rotY: -0.68, verge:true }, // Shot 06 Melite hillside trade cart
+    { x: -714.5, z: -801.5, rotY:  0.76, verge:true }, // Shot 09 Kerameikos heavy timber/marble ox-cart
   ];
   carts.push(...extraCarts);
 
   const cartIM = new THREE.InstancedMesh(cartGeo, timber, carts.length);
+  cartIM.name = 'athens-supply-cart-timber';
   cartIM.castShadow = false;
   cartIM.userData.castShadow = false;
   cartIM.receiveShadow = true;
@@ -1478,6 +1483,8 @@ function buildGateStablesAndCarts(propPools, ground, marketGround) {
   ], false);
   const sackIM = new THREE.InstancedMesh(sackGeo, sackMat, carts.length);
   const plankIM = new THREE.InstancedMesh(plankCargoGeo, timber, carts.length);
+  sackIM.name = 'athens-supply-cart-sacks';
+  plankIM.name = 'athens-supply-cart-planks';
   sackIM.castShadow = false; sackIM.userData.castShadow = false; sackIM.receiveShadow = true;
   plankIM.castShadow = false; plankIM.userData.castShadow = false; plankIM.receiveShadow = true;
 
@@ -1486,14 +1493,15 @@ function buildGateStablesAndCarts(propPools, ground, marketGround) {
     boxG(.115,.817,.115,0,.3665,1.72),
     boxG(1.04,.092,.12,0,.793,1.72),
   ],false);
-  const rests=new THREE.InstancedMesh(restGeo,timber,parkedCarts.length);
+  const rests=new THREE.InstancedMesh(restGeo,timber,carts.filter(c=>c.agora||c.verge).length);
   rests.name='agora-cart-timber-rests';
   rests.userData.castShadow=false;
   let nextRest=0;
   carts.forEach((c, i) => {
-    const pose=c.agora?parkedPose(c,marketGround):new THREE.Matrix4().makeRotationY(c.rotY)
+    const floor=c.agora?marketGround:c.verge?vergeGround:null;
+    const pose=floor?parkedPose(c,floor):new THREE.Matrix4().makeRotationY(c.rotY)
       .setPosition(c.x,propSurfaceY(c.x,c.z),c.z);
-    if(c.agora)rests.setMatrixAt(nextRest++,pose);
+    if(floor)rests.setMatrixAt(nextRest++,pose);
     cartIM.setMatrixAt(i,pose);
     sackIM.setMatrixAt(i,pose);
     plankIM.setMatrixAt(i,pose);
@@ -1531,6 +1539,7 @@ function buildGateStablesAndCarts(propPools, ground, marketGround) {
     boxG(0.11, 0.58, 0.11,  0.78, 1.16,  1.26),
   ], false);
   const cartIronIM = new THREE.InstancedMesh(cartIronGeo, forgedIronMat, carts.length);
+  cartIronIM.name = 'athens-supply-cart-iron';
   cartIronIM.castShadow = false; cartIronIM.userData.castShadow = false; cartIronIM.receiveShadow = true;
   // The tyres and corner fittings follow the same pitch and roll as the load.
   cartIronIM.instanceMatrix.copy(cartIM.instanceMatrix);
@@ -1624,9 +1633,9 @@ function buildGateStablesAndCarts(propPools, ground, marketGround) {
     { x: 92, z: 148, ry: 0.52 },     // V6 Theatre forecourt
     { x: 144, z: 132, ry: -0.45 },   // V6 Odeion West Portico edge
     { x: 222, z: 58, ry: 0.30 },     // Street of the Tripods corner (v8_shot_100 foreground!)
-    { x: -474, z: -208, ry: 0.85 },  // Street of the Marble Workers
-    { x: -702, z: -786, ry: 0.90 },  // V9 Dipylon Gate potteries
-    { x: -738, z: -762, ry: 1.65 },  // V9 Sacred Gate approach
+    { x: -474, z: -208, ry: 0.85, verge:true },  // Street of the Marble Workers
+    { x: -702, z: -786, ry: 0.90, verge:true },  // V9 Dipylon Gate potteries
+    { x: -738, z: -762, ry: 1.65, verge:true },  // V9 Sacred Gate approach
   ];
   const barrowIM = new THREE.InstancedMesh(handbarrowGeo, timber, handbarrowSpots.length);
   barrowIM.name = 'athens-wooden-handbarrows';
@@ -1637,7 +1646,8 @@ function buildGateStablesAndCarts(propPools, ground, marketGround) {
 
   handbarrowSpots.forEach((b, i) => {
     const tripods=b.x===222&&b.z===58;
-    const pose=b.agora?barrowPose(b,marketGround):tripods?barrowPose(b,ground):new THREE.Matrix4().makeRotationY(b.ry)
+    const floor=b.agora?marketGround:tripods?ground:b.verge?vergeGround:null;
+    const pose=floor?barrowPose(b,floor):new THREE.Matrix4().makeRotationY(b.ry)
       .setPosition(b.x,propSurfaceY(b.x,b.z),b.z);
     barrowIM.setMatrixAt(i,pose);
     barrowIronIM.setMatrixAt(i,pose);
@@ -1752,7 +1762,7 @@ function buildVotivesHermsAndAltars() {
   const emberMat = createForgeEmberMaterial();
   const smokeMat = createIncenseSmokeMaterial();
   const brazierSpots = [
-    [12, -54, 0.0], [-348.6, -468.1, 0.55], [-442, -455, 0.0], [107, 152, 0.0],
+    [12, -54, 0.0], [-442, -455, 0.0], [107, 152, 0.0],
   ];
   const brazierStoneGeo = mergeGeometries([
     boxG(1.18, 0.52, 1.18, 0, -0.10, 0), // buried stepped stone plinth (ZERO hovering on slopes!)
@@ -1986,7 +1996,7 @@ function buildUrbanCivicProps(dyers,ground,roads,propPools) {
     // Stoa of Zeus Eleutherios & Royal Stoa forecourt (View 4 — where Socrates & citizens sit!)
     { x: -382, z: -489.1, ry: 1.75 }, { x: -387, z: -484, ry: 1.75 },
     { x: -385, z: -476, ry: 1.75 }, { x: -383, z: -468, ry: 1.75 },
-    { x: -374, z: -502, ry: 1.92 }, { x: -371, z: -511, ry: 1.92 },
+    ...royalSeats,
     // Along Agora Panathenaic Way & Altar of Twelve Gods (Views 3 & 4)
     { x: -356, z: -478, ry: 0.45 }, { x: -344, z: -453, ry: -2.4 },
     ...roadsideSeats,
@@ -2471,27 +2481,6 @@ function buildAgoraPlazaEdgeAndSanctuaryProps(propPools) {
     if (Math.hypot(-380 + 348.6, gz + 468.1) < 8.5) continue;
     curbSpots.push({ x: -380.2, z: gz, ry: 0.16 });
   }
-  // Single continuous flush bevelled limestone curb coping cap sealing the V4 front-right Panathenaic apron edge!
-  {
-    const x0 = -362.5, z0 = -492.0, x1 = -345.0, z1 = -468.8;
-    const dx = x1 - x0, dz = z1 - z0;
-    const len = Math.hypot(dx, dz);
-    const yaw = Math.atan2(dx, dz);
-    const y0 = heightAt(x0, z0), y1 = heightAt(x1, z1);
-    const pitch = -Math.atan2(y1 - y0, len);
-    const capGeo = mergeGeometries([
-      boxG(0.64, 0.62, len, 0, -0.14, 0),
-      boxG(0.52, 0.10, len, 0, 0.20, 0),
-    ], false);
-    const capMesh = new THREE.Mesh(capGeo, poros);
-    capMesh.name = 'agora-v4-flush-curb-cap';
-    capMesh.position.set((x0 + x1) * 0.5, (y0 + y1) * 0.5 + 0.08, (z0 + z1) * 0.5);
-    capMesh.rotation.set(pitch, yaw, 0, 'YXZ');
-    capMesh.castShadow = false;
-    capMesh.userData.castShadow = false;
-    capMesh.receiveShadow = true;
-    g.add(capMesh);
-  }
   const curbIM = new THREE.InstancedMesh(curbGeo, poros, curbSpots.length);
   curbIM.name = 'agora-bevelled-curbstones-gutter';
   curbIM.castShadow = false;
@@ -2559,7 +2548,7 @@ function buildAgoraPlazaEdgeAndSanctuaryProps(propPools) {
   const basinSpots = [
     [-135, -24], [-135, -18],            // Flanking Propylaea monumental entrance (Batch 1 P2!)
     [-124, -26], [-86, -30], [-36, -30], // Acropolis Propylaea & Parthenon entrances (V2!)
-    [-374.5, -478.0], [-352, -464],      // Agora Stoa of Zeus steps & Altar of 12 Gods (100% clear of citizens!)
+    [-374.5, -478.0],                    // Agora Stoa of Zeus steps
     [94, 144], [110, 152],               // Sanctuary & Theatre of Dionysus (V6!)
     [-742, -756],
   ];
@@ -3269,8 +3258,8 @@ function buildIconicCivicAndSacredLandmarks() {
   const thymSpots = [
     // Acropolis altars (V2!)
     [-104.5, -33.0], [-66.5, -31.0], [-18.5, -39.0], [13.5, -54.0],
-    // Agora Altar of 12 Gods & Stoa of Zeus forecourt (V4 — curling incense at both corners of Altar of 12 Gods!)
-    [-367.8, -471.2], [-355.0, -470.8], [-347.2, -466.8], [-350.2, -469.4],
+    // Keep incense outside the paved enclosure of the Twelve Gods.
+    [-367.8, -471.2], [-355.0, -470.8],
     // Theatre of Dionysus & Kerameikos altars (V6 & V9!)
     [83.5, 143.0], [114.8, 145.2], ...roadsideAltars.map(([x,z])=>[x-1.2,z-1.2]),
   ];
@@ -4065,7 +4054,6 @@ function buildAgoraLushFlowerStallAndPlanters(propPools) {
 
   // Muted authentic Mediterranean floral tones (ZERO chunky neon gem balls!)
   const roseMat = new THREE.MeshStandardNodeMaterial({ color: 0x9c545b, roughness: 0.78, metalness: 0.0 });
-  const saffronMat = new THREE.MeshStandardNodeMaterial({ color: 0xb68d46, roughness: 0.78, metalness: 0.0 });
   const jasmineMat = new THREE.MeshStandardNodeMaterial({ color: 0xd8d0c0, roughness: 0.80, metalness: 0.0 });
   const grapeMat = new THREE.MeshStandardNodeMaterial({ color: 0x3d2244, roughness: 0.54, metalness: 0.02 });
 
@@ -4081,7 +4069,6 @@ function buildAgoraLushFlowerStallAndPlanters(propPools) {
   const darkTimber = marbleMaterial({ variant: 'timber', tint: 0x6b4e34 });
   const wickerMat = createWickerMaterial();
   const atticPotMat = createAtticPaintedPotteryMaterial({ style: 'red-figure', height: 0.65 });
-  const lavMat = new THREE.MeshStandardNodeMaterial({ color: 0x7c748f, roughness: 0.84, metalness: 0.0 });
 
   for (let fsi = 0; fsi < flowerStallSpots.length; fsi++) {
     const fs = flowerStallSpots[fsi];
@@ -4133,11 +4120,12 @@ function buildAgoraLushFlowerStallAndPlanters(propPools) {
     const potGeos = [];
     const paintedGeos = [];
     const basketGeos = [];
-    const leafGeos = [];
-    const roseGeos = [];
-    const safGeos = [];
-    const lavGeos = [];
-
+    const flowers=new THREE.Mesh(flowerDisplay(fsi),new THREE.MeshStandardNodeMaterial({
+      vertexColors:true,roughness:.78,side:THREE.DoubleSide,
+    }));
+    flowers.name='agora-myrtle-wreaths-and-flowers';
+    flowers.castShadow=flowers.receiveShadow=true;
+    fg.add(flowers);
     const amphProf = [
       new THREE.Vector2(0.08, 0.0), new THREE.Vector2(0.18, 0.22),
       new THREE.Vector2(0.16, 0.40), new THREE.Vector2(0.08, 0.52), new THREE.Vector2(0.12, 0.58),
@@ -4146,27 +4134,7 @@ function buildAgoraLushFlowerStallAndPlanters(propPools) {
       new THREE.Vector2(0.14, 0.0), new THREE.Vector2(0.24, 0.14), new THREE.Vector2(0.22, 0.22),
     ];
 
-    // Varied, asymmetric organic curation across the 3 lowered tiers (ZERO sail clipping!)
-    const curatedItems = [
-      // Front low bench (y=0.55, z=0.72) — wide herb bowls, wicker baskets & tall flanking amphora
-      { x: -1.32, y: 0.55, z: 0.72, kind: 'painted', sc: 0.96, bloom: 'lav' },
-      { x: -0.68, y: 0.55, z: 0.74, kind: 'basket',  sc: 0.98, bloom: 'rose' },
-      { x:  0.04, y: 0.55, z: 0.70, kind: 'bowl',    sc: 1.12, bloom: 'lav' },
-      { x:  0.76, y: 0.55, z: 0.74, kind: 'basket',  sc: 0.92, bloom: 'saf' },
-      { x:  1.34, y: 0.55, z: 0.70, kind: 'bowl',    sc: 1.00, bloom: 'rose' },
-      // Mid bench (y=0.91, z=0.10) — mixed painted Attic vases & herb bowls
-      { x: -1.24, y: 0.91, z: 0.12, kind: 'bowl',    sc: 1.08, bloom: 'rose' },
-      { x: -0.46, y: 0.91, z: 0.08, kind: 'painted', sc: 0.88, bloom: 'lav' },
-      { x:  0.32, y: 0.91, z: 0.12, kind: 'basket',  sc: 1.02, bloom: 'lav' },
-      { x:  1.12, y: 0.91, z: 0.10, kind: 'painted', sc: 0.94, bloom: 'saf' },
-      // Top rear bench (y=1.23, z=-0.50) — sculptural Attic amphorae & lush rosemary/lavender planters
-      { x: -1.16, y: 1.23, z: -0.48, kind: 'painted', sc: 0.98, bloom: 'lav' },
-      { x: -0.32, y: 1.23, z: -0.52, kind: 'bowl',    sc: 1.12, bloom: 'rose' },
-      { x:  0.52, y: 1.23, z: -0.48, kind: 'painted', sc: 0.94, bloom: 'lav' },
-      { x:  1.24, y: 1.23, z: -0.50, kind: 'bowl',    sc: 1.02, bloom: 'saf' },
-    ];
-    curatedItems.forEach((it, idx) => {
-      const topH = it.kind === 'painted' ? 0.56 * it.sc : it.kind === 'basket' ? 0.28 * it.sc : 0.22 * it.sc;
+    for(const it of flowerVessels){
       if (it.kind === 'painted') {
         paintedGeos.push(nonIdx(new THREE.LatheGeometry(amphProf, 10).scale(it.sc, it.sc, it.sc).translate(it.x, it.y, it.z)));
       } else if (it.kind === 'basket') {
@@ -4174,29 +4142,6 @@ function buildAgoraLushFlowerStallAndPlanters(propPools) {
       } else {
         potGeos.push(nonIdx(new THREE.LatheGeometry(bowlProf, 10).scale(it.sc, it.sc, it.sc).translate(it.x, it.y, it.z)));
       }
-      // Lush feathery rosemary/olive foliage sprays
-      for (let lf = 0; lf < 7; lf++) {
-        const a = lf * 0.90 + idx * 1.1;
-        const rad = 0.04 + (lf % 3) * 0.05;
-        leafGeos.push(nonIdx(new THREE.TetrahedronGeometry(0.11, 0).scale(1.5, 0.36, 0.70).rotateY(a).rotateZ(0.38).translate(it.x + Math.cos(a) * rad, it.y + topH + 0.06 + (lf % 3) * 0.04, it.z + Math.sin(a) * rad)));
-      }
-      // Delicate organic floral sprigs (soft fine-scale florets, ZERO chunky origami dodecahedra!)
-      for (let bf = 0; bf < 9; bf++) {
-        const a = bf * 0.72 + idx * 0.7;
-        const rad = 0.025 + (bf % 3) * 0.042;
-        const bloom = nonIdx(new THREE.SphereGeometry(0.028 + (bf % 2) * 0.010, 6, 5).scale(1.15, 0.80, 1.15).translate(it.x + Math.cos(a) * rad, it.y + topH + 0.13 + (bf % 3) * 0.036, it.z + Math.sin(a) * rad));
-        if (it.bloom === 'lav') lavGeos.push(bloom);
-        else if (it.bloom === 'rose') roseGeos.push(bloom);
-        else safGeos.push(bloom);
-      }
-    });
-
-    // Hanging braided laurel wreaths along front eave
-    for (let w = 0; w < 4; w++) {
-      const wx = -1.20 + w * 0.80;
-      leafGeos.push(nonIdx(new THREE.TorusGeometry(0.20, 0.055, 6, 10).translate(wx, 2.34, 1.22)));
-      const b = nonIdx(new THREE.DodecahedronGeometry(0.065, 0).translate(wx, 2.16, 1.26));
-      if (w % 2 === 0) lavGeos.push(b); else safGeos.push(b);
     }
 
     const addPart = (geos, mat) => {
@@ -4208,10 +4153,6 @@ function buildAgoraLushFlowerStallAndPlanters(propPools) {
     addPart(potGeos, terracotta);
     addPart(paintedGeos, atticPotMat);
     addPart(basketGeos, wickerMat);
-    addPart(leafGeos, shrubMat);
-    addPart(roseGeos, roseMat);
-    addPart(safGeos, saffronMat);
-    addPart(lavGeos, lavMat);
     g.add(fg);
   }
 
@@ -4309,10 +4250,10 @@ function buildAgoraLushFlowerStallAndPlanters(propPools) {
   const planterSpots = [
     // Flanking Stoa of Zeus Eleutherios steps & wings (V4!)
     [-380.65, -498.3], [-386, -470.3], [-387.5, -482.5], [-389.0, -474.5], [-388, -486.4],
-    // Flanking Royal Stoa portico (V4 right!)
-    [-373.9, -511], [-376.5, -503.0],
+    // Keep the court of the archon and the scribe's canopy free of urns.
+    ...(fantasy?[[-373.9,-511],[-376.5,-503]]:[]),
     // Flanking Flower Stall & Stoa forecourt (cleanly clear of V4 camera at -348, -478!)
-    [-364.5, -468.5], [-368.5, -473.5], [-372.0, -460.0],
+    [-368.5, -473.5], [-372.0, -460.0],
     // V3 Agora central walkways & South Stoa / Bouleuterion terrace
     [-364, -442], [-348, -432], [-388, -412], [-392, -398], [-320, -352], [-302, -304],
   ];
@@ -4324,9 +4265,12 @@ function buildAgoraLushFlowerStallAndPlanters(propPools) {
     im.castShadow = false; im.userData.castShadow = false; im.receiveShadow = true;
   }
   planterSpots.forEach(([x, z], i) => {
-    const sc = 0.92 + (i % 3) * 0.10;
+    // Keep original plant poses after omitting the planter inside the
+    // striped stall, and two further planters at the Royal Stoa.
+    const variant = i<5 ? i : !fantasy ? i+3 : i+(i>=7 ? 1 : 0);
+    const sc = 0.92 + (variant % 3) * 0.10;
     dummy.position.set(x, propSurfaceY(x, z), z);
-    dummy.rotation.set(0, i * 1.3, 0);
+    dummy.rotation.set(0, variant * 1.3, 0);
     dummy.scale.set(sc, sc, sc);
     dummy.updateMatrix();
     pPotIM.setMatrixAt(i, dummy.matrix);
@@ -4505,7 +4449,7 @@ function buildAgoraCraftSacksBasinsAndCurbs() {
   const basinSpots = [
     // Stoa of Zeus & Royal Stoa sanctuary forecourt (V4!)
     { x: -385.5, z: -482.5 },
-    { x: -374.0, z: -508.5 },
+    royalBasin, twelveGodsBasin,
     // Agora Panathenaic Way & Fountain terrace (V3)
     { x: -358.0, z: -446.0 },
     { x: -326.0, z: -356.0 },
@@ -4521,7 +4465,7 @@ function buildAgoraCraftSacksBasinsAndCurbs() {
   const curbSpots = [
     { x: -389.5, z: -492.0, ry: Math.PI * 0.5 },
     { x: -389.5, z: -473.0, ry: Math.PI * 0.5 },
-    { x: -376.0, z: -508.5, ry: Math.PI * 0.5 },
+    ...(fantasy?[{x:-376,z:-508.5,ry:Math.PI*.5}]:[]),
     { x: -698.0, z: -762.0, ry: 0.78 },
     { x: -738.0, z: -748.0, ry: 0.85 },
   ];
@@ -6998,7 +6942,6 @@ function buildR38TripodsAndAgoraLife(propPools,ground) {
   //    (strictly clear of central cobbles & 02 Nikias doorway z in [41.4..45.0]!)
   // =========================================================================
   const pushGround = (arr, x, z, ry, sc) => arr.push({ x, y: propSurfaceY(x, z), z, ry, sc });
-  const pushElev = (arr, x, y, z, ry, sc) => arr.push({ x, y, z, ry, sc });
   if (propPools) {
     // 01 Right foreground beside stone bench & Choragos wall
     pushGround(propPools.wickerBasket1, 223.05, 62.15, 0.55, 0.96);
@@ -7114,43 +7057,8 @@ function buildR38TripodsAndAgoraLife(propPools,ground) {
     produceGeosByMat[prodIdx % produceGeosByMat.length].push(pGeo);
   };
 
-  // A) Pile rich visible goods ON TOP of the 3 existing hero Agora stalls (`11`)!
-  //    1. Foreground Flower & Garland Stall (-366.2, -477.2, ry=0.42; bench tops y = +0.55, +0.91, +1.23)
-  {
-    const fsY = propSurfaceY(-366.2, -477.2);
-    const toFS = (lx, lz) => {
-      const c = Math.cos(0.42), s = Math.sin(0.42);
-      return [-366.2 + lx * c + lz * s, -477.2 - lx * s + lz * c];
-    };
-    const [b1x, b1z] = toFS(-1.20, 0.72); addProduceBasket(b1x, fsY + 0.55, b1z, 1.05, 0);
-    const [b2x, b2z] = toFS(-0.35, 0.74); addProduceBasket(b2x, fsY + 0.55, b2z, 1.00, 1);
-    const [b3x, b3z] = toFS( 0.55, 0.70); addProduceBasket(b3x, fsY + 0.55, b3z, 1.08, 2);
-    const [b4x, b4z] = toFS( 1.28, 0.68); addProduceBasket(b4x, fsY + 0.55, b4z, 0.96, 0);
-    const [c1x, c1z] = toFS(-1.05, 0.10); addClothBolt(c1x, fsY + 0.91, c1z, 0.42, 0.54, 0.10, 0);
-    const [c2x, c2z] = toFS(-0.98, 0.14); addClothBolt(c2x, fsY + 1.08, c2z, 0.48, 0.50, 0.095, 1);
-    const [c3x, c3z] = toFS( 0.95, 0.08); addClothBolt(c3x, fsY + 0.91, c3z, 0.36, 0.54, 0.10, 2);
-    if (propPools) {
-      const [v1x, v1z] = toFS(0.15, 0.12); pushElev(propPools.ceramicVase2, v1x, fsY + 0.91, v1z, 0.6, 0.72);
-      const [v2x, v2z] = toFS(1.32, -0.45); pushElev(propPools.jugs, v2x, fsY + 1.23, v2z, 1.4, 0.85);
-      const [v3x, v3z] = toFS(-0.55, -0.48); pushElev(propPools.ceramicPot, v3x, fsY + 1.23, v3z, 0.9, 0.78);
-    }
-  }
-  //    2. Left Pottery Stall (-366.5, -464.0, ry=2.48; bench top y = +0.89)
-  {
-    const psY = propSurfaceY(-366.5, -464.0);
-    const toPS = (lx, lz) => {
-      const c = Math.cos(2.48), s = Math.sin(2.48);
-      return [-366.5 + lx * c + lz * s, -464.0 - lx * s + lz * c];
-    };
-    const [p1x, p1z] = toPS(-0.5, 0.62); addProduceBasket(p1x, psY + 0.89, p1z, 0.95, 2);
-    const [p2x, p2z] = toPS( 0.8, 0.65); addProduceBasket(p2x, psY + 0.89, p2z, 1.02, 0);
-    if (propPools) {
-      const [v1x, v1z] = toPS(0.15, 0.60); pushElev(propPools.ceramicVase3, v1x, psY + 0.89, v1z, 1.1, 0.84);
-      const [v2x, v2z] = toPS(1.25, 0.58); pushElev(propPools.jugs, v2x, psY + 0.89, v2z, 2.2, 0.88);
-    }
-  }
-
-  // B) Two extra striped woven linen Agora awnings + goods stalls (`11` left-mid & right-mid — castShadow = true for crisp ground shadows!)
+  // Only the striped counters need this stock. The three-tier florist
+  // and the potters already have vessels positioned on their own boards.
   const buildStripedAgoraStall = ({ x, z, ry, w, d, hF, hB, awningMat, withTable = true, boltColors = [0, 1, 2] }) => {
     const sg = new THREE.Group();
     const sy = propSurfaceY(x, z);
@@ -7837,7 +7745,7 @@ export function buildAthensLivingProps(roads) {
   const marketGround = agoraSurface(roads,roads ? ground : heightAt);
   const {market,dyers} = buildAgoraMarketStalls(propPools,marketGround);
   root.add(market);
-  root.add(buildGateStablesAndCarts(propPools,ground,marketGround));
+  root.add(buildGateStablesAndCarts(propPools,ground,marketGround,roads));
   root.add(buildVotivesHermsAndAltars());
   root.add(buildWeatheredPavingAndPebbles());
   root.add(buildUrbanCivicProps(dyers,roads ? ground : heightAt,roads,propPools));

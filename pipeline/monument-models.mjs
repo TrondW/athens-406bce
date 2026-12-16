@@ -27,11 +27,12 @@ export function visitMonument(hall,emit,{local=false}={}){
     if(!m.isMesh)return;
     const label=m.name||m.material.name||'Masonry';
     const frame=origin.clone().multiply(m.matrixWorld);
-    if(!m.isInstancedMesh)return emit(label,m.geometry,frame,m.material.name);
+    const tint=m.material.userData?.stoneTint;
+    if(!m.isInstancedMesh)return emit(label,m.geometry,frame,m.material.name,tint);
     for(let i=0;i<m.count;i++){
       const pose=new Matrix4();
       m.getMatrixAt(i,pose);
-      emit(label,m.geometry,pose.premultiply(frame),m.material.name);
+      emit(label,m.geometry,pose.premultiply(frame),m.material.name,tint);
     }
   });
 }

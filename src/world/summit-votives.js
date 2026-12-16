@@ -12,7 +12,7 @@ export const honorifics = [
   { pos: [-124, -15], rot: 0.55,  order: 'ionic', fig: 'kore',       finish: 'marble' },
   { pos: [-116, -36], rot: 2.35,  order: 'doric', fig: offering,     finish: 'bronze' },
   { pos: [-86, -46],  rot: 2.15,  order: 'ionic', fig: 'athenaLemnia',finish: 'patina' },
-  { pos: [-58, -16],  rot: -0.65, order: 'doric', fig: 'kore',       finish: 'marble' },
+  { pos: [-59.7, -17.95],  rot: -0.65, order: 'doric', fig: 'kore',       finish: 'marble' },
   { pos: [-48, -44],  rot: 2.50,  order: 'ionic', fig: 'athenaArmed',finish: 'patina' },
   { pos: [33, -18],   rot: 1.20,  order: 'ionic', fig: 'athenaArmed',finish: 'bronze' },
   { pos: [37, 4],     rot: 1.55,  order: 'doric', fig: offering,     finish: 'patina' },
@@ -114,9 +114,9 @@ export const summitBraziers = [
 ];
 
 export const summitSeats = [
-  {x:-102,z:-20,ry:.12}, {x:-98,z:-38,ry:-.15}, {x:-82,z:-22,ry:.15},
-  {x:-71.2,z:-39.5,ry:-.12}, {x:-64,z:-24,ry:.08}, {x:-46,z:-24,ry:.06},
-  {x:-64,z:-45,ry:-.15}, {x:-38,z:-46.7,ry:-.12},
+  {x:-102,z:-20,seated:true,ry:.12}, {x:-98,z:-38,ry:-.15}, {x:-82,z:-22,seated:true,ry:.15},
+  {x:-69.8,z:-40.6,ry:-.12}, {x:-60.6,z:-23.4,seated:true,ry:.08}, {x:-46,z:-24,seated:true,ry:.06},
+  {x:-64,z:-45,seated:true,ry:-.15}, {x:-38,z:-46.7,seated:true,ry:-.12},
   {x:-14,z:-43,ry:-.18}, {x:14,z:-42,ry:-.25}
 ];
 
@@ -131,5 +131,85 @@ export function* summitFixtures(){
   }
   for(const {x,z,ry} of summitSeats){
     yield {pos:[x,z],rot:ry,halfW:1.27,halfD:.34,h:.73,tag:'bench'};
+  }
+}
+
+// These dedications share the court with the tall plinths. Use a common
+// plan for their stonework and the walking routes through the sanctuary.
+export const courtHerms=[
+  {pos:[-86,-26.5],rot:2.85},
+  {pos:[-66.5,-37.5],rot:.18},
+  {pos:[-52,-26],rot:2.95}
+];
+export const lemnia={pos:[-99.5,-27.5],rot:-1.25};
+export const nikephoros={pos:[-64.5,-24.5],rot:-.55};
+export const inscribedBase={pos:[-60.5,-37.1],rot:.15,w:1.7,d:1.15};
+export const exedraArc=.78*Math.PI,exedraSegments=10;
+export const exedrae=[
+  {pos:[-74.0,-44.0],rot:.08,r:3},
+  {pos:[-56.0,-17.0],rot:Math.PI-.14,r:2.85}
+];
+
+export const steleSpecs = [
+  { x: -104.8, z: -25.2, rot: 0.42, sc: 0.96, sy: 1.04 },
+  { x: -103.4, z: -23.6, rot: 0.18, sc: 0.90, sy: 0.88 },
+  { x: -97.2, z: -41.4, rot: 2.78, sc: 1.02, sy: 1.08 },
+  { x: -95.4, z: -42.5, rot: 2.42, sc: 0.92, sy: 0.91 },
+  { x: -82.6, z: -18.2, rot: -0.32, sc: 1.04, sy: 1.12 },
+  { x: -80.8, z: -17.4, rot: -0.58, sc: 0.94, sy: 0.94 },
+  { x: -72, z: -38.2, rot: 2.95, sc: 1.00, sy: 1.05 },
+  { x: -61.6, z: -15.4, rot: -0.45, sc: 0.98, sy: 1.06 },
+  { x: -46.8, z: -37.2, rot: 2.62, sc: 1.02, sy: 1.02 },
+];
+
+export const tripodSpecs = [
+  { x: -103.6, z: -38.6, rot: 0.85, sc: 1.04 },
+  { x: -92.4, z: -18.4, rot: -0.25, sc: 1.06 },
+  { x: -76.8, z: -36.8, rot: 2.20, sc: 0.96 },
+  { x: -69.6, z: -22.2, rot: -0.62, sc: 1.02 },
+  { x: -53.4, z: -36.2, rot: 2.55, sc: 1.00 },
+];
+
+export const trapezaSpecs = [
+  { x: -105.4, z: -31.8, rot: 1.42, sc: 1.02 },
+  { x: -92.8, z: -24.4, rot: 0.12, sc: 0.98 },
+  { x: -82.8, z: -36.8, rot: -0.22, sc: 1.04 },
+  { x: -73.2, z: -19.2, rot: 0.28, sc: 0.96 },
+  { x: -57.4, z: -29.3, rot: -0.15, sc: 1.00 },
+];
+
+export const hermSpecs = [
+  { x: -101.3, z: -22.3, rot: 0.68, sc: 1.02 },
+  { x: -77.6, z: -28.6, rot: 2.75, sc: 0.98 },
+  { x: -48.6, z: -21.6, rot: -0.92, sc: 1.00 },
+];
+
+export const baseSpecs = [
+  { x: -85.8, z: -32.2, rot: 0.22, sc: 1.00 },
+  { x: -63.4, z: -40.8, rot: 2.84, sc: 1.04 },
+];
+
+export function* smallerDedications(){
+  for(const herm of courtHerms)yield {...herm,halfW:.37,halfD:.37,h:2.2};
+  yield {...lemnia,halfW:1.125,halfD:1.125,h:4.62};
+  yield {...nikephoros,halfW:1.075,halfD:1.075,h:4.66};
+  yield {...inscribedBase,halfW:.99,halfD:.715,h:1.14};
+  const shapes=[
+    [steleSpecs,.44,.29,2.42],[tripodSpecs,.71,.71,3.07],
+    [trapezaSpecs,.81,.47,1.41],[hermSpecs,.34,.34,2.02],[baseSpecs,.89,.62,1.13]
+  ];
+  for(const [specs,w,d,h] of shapes)for(const {x,z,rot,sc,sy=sc} of specs)
+    yield {pos:[x,z],rot,halfW:w*sc,halfD:d*sc,h:h*sy};
+}
+
+// Preserve the entrance and hollow centre of each curved seat.
+export function* exedraWalls(){
+  const step=exedraArc/exedraSegments;
+  for(const {pos:[x,z],rot,r} of exedrae){
+    for(let i=0;i<exedraSegments;i++){
+      const angle=(i+.5-exedraSegments/2)*step-rot;
+      const pos=[x+.975*r*Math.sin(angle),z-.975*r*Math.cos(angle)];
+      yield {pos,rot:-angle,halfW:r*step*.52+.04,halfD:.55,h:1.46,tag:'exedra'};
+    }
   }
 }

@@ -145,6 +145,15 @@ const marbleApproach=[
   [-476.7,-215],[-477,-211],
 ];
 
+// Keep the parcel and planting seeds independent of the conjectural
+// Agrai bend. The old alignment went through the Ionic temple chamber.
+const sanctuaryLots=[[175,165],[355,215],[545,295],[735,415],[980,560]];
+const agraiBend=[
+  [739.6,420.6],[742.4,430],[744.7,443.6],[747.5,452.2],[752,458],
+  [759.5,461.2],[772,462.1],[789,461.3],[801,461.4],[810,462.5],
+  [819,465.4],[827,469.45],
+];
+
 /** Archaeologically anchored arterial & secondary street network of Classical Athens. */
 export const ANCIENT_ROADS = [
   {
@@ -240,7 +249,7 @@ export const ANCIENT_ROADS = [
     name: 'Southern Sanctuary Road (Olympieion & Ilissos)',
     width: 6.0,
     style: 'arterial',
-    pts: [[175, 165], [355, 215], [545, 295], [735, 415], [980, 560]],
+    pts:[...sanctuaryLots.slice(0,-1),...agraiBend,sanctuaryLots.at(-1)],
   },
   {
     id: 'itonian_road',
@@ -399,11 +408,33 @@ const eridanosEnd=[-1180,-860];
 // A second alignment check against the real footprints lives in the tests.
 const lotBuffer=[...upperEridanos,SACRED_REACH[0],SACRED_REACH.at(-1),eridanosEnd];
 
+// The older parcel buffer coincides with the Sacred Way for about 120 m.
+// Give the open river its own course between the occupied frontages and
+// an oblique crossing of each street. Both alignments are interpretive.
+function riverCrossing(road,x,gradient,ramps){
+  const {pts:[[ax,az],[bx,bz]],width}=ANCIENT_ROADS.find(r=>r.id===road);
+  const z=az+(bz-az)*(x-ax)/(bx-ax);
+  const yaw=-Math.atan(gradient),c=Math.cos(yaw),s=Math.sin(yaw);
+  const skew=((ax-bx)*c-(az-bz)*s)/((ax-bx)*s+(az-bz)*c);
+  // u follows the river, v measures across the channel. Shear the deck
+  // along the street, leaving the landings parallel to the two banks.
+  const point=(u,v)=>[x+c*u+s*v,z-s*u+c*v];
+  return {road,x,z,yaw,point,skew,half:width*.5*Math.hypot(1,skew),ramps};
+}
+export const SACRED_WAY_CROSSING=riverCrossing('sacred_way',-486,-.1,[7,6]);
+export const RING_CROSSING=riverCrossing('north_ring_street',-521.5,.583,[5,7]);
+const sacredBend=[
+  [-470,-557.5],SACRED_WAY_CROSSING.point(13,0),
+  SACRED_WAY_CROSSING.point(-13,0),[-503,-555.6],[-508,-557.5],
+  RING_CROSSING.point(10,0),RING_CROSSING.point(-10,0),
+  [-580.5,-599.5],[-600,-616],[-620,-631.5],
+];
+
 /** Ancient open water channels in Summer 406 BCE (unculverted Eridanos & Ilissos). */
 export const ANCIENT_STREAMS = {
   eridanos: {
     width: 5.0,
-    pts:[...upperEridanos,...SACRED_REACH,eridanosEnd],
+    pts:[...upperEridanos.slice(0,-1),...sacredBend,...SACRED_REACH,eridanosEnd],
   },
   ilissos: {
     width: 8.5,
@@ -511,6 +542,7 @@ export function roadWidthAt(road,x,z) {
 // The lot generator is sequential. Keep its original western parcel
 // boundaries independent of the alignment of the two extramural roads.
 const parcelRoads=ANCIENT_ROADS.filter(r=>r.id!=='peiraic_road').map(r=>{
+  if(r.id==='olympieion_road')return {...r,pts:sanctuaryLots};
   if(r.id==='street_of_marble_workers')return {...r,pts:marbleLots};
   if(r.id==='panathenaic_way')return {...r,pts:r.frontages};
   if(r.id==='koile_road')return {...r,pts:[...r.pts.slice(0,4),r.pts.at(-2),[-1050,410]]};

@@ -233,6 +233,13 @@ function cella(B, o) {
   for (const [zw, dir] of [[z1, 1], [z0, -1]]) {
     const zA = dir > 0 ? zw - t : zw, zB = dir > 0 ? zw : zw + t;
     const mw = o.darkFront && (dir > 0 || o.darkBack) ? mi : mb;
+    if(dir>0&&o.screen){
+      o.screen(B,o);
+      B.bronze.push().translate(0,floorY,zB);
+      bronzeDoor(B,dw,dh,0);
+      B.bronze.pop();
+      continue;
+    }
     if(dir<0&&o.solidBack){
       box(mw,[-hw+t,floorY,zA],[hw-t,h,zB],.02,aux);
       continue;
@@ -521,7 +528,8 @@ export function prostyleTemple(o = {}) {
   const e = 0.6 * D;
   const ax = o.plan?.xs.at(-1) ?? W / 2 - e;
   const steps = o.steps ?? 3;
-  crepidoma(B, W, L, { steps, stepH: o.stepH ?? 0.36, tread: o.tread ?? 0.45, seed, detail, foundation: o.foundation ?? 3, arcade: o.arcade });
+  if (o.walkableFloor) B.mb.paving = new MeshBuilder();
+  crepidoma(B, W, L, { paving:B.mb.paving, steps, stepH: o.stepH ?? 0.36, tread: o.tread ?? 0.45, seed, detail, foundation: o.foundation ?? 3, arcade: o.arcade });
   const crepH = steps * (o.stepH ?? 0.36);
   const xs = o.plan?.xs ?? columnAxes(2 * ax, n, 1);
   const zP = o.plan?.zP ?? L / 2 - e;
@@ -544,7 +552,7 @@ export function prostyleTemple(o = {}) {
     doorW:o.plan?.doorW??Math.min(cw*.36,colH*.42),
     frontAntae:o.plan?.frontAntae??porchD-.4*D,
     backAntae:o.plan?.backAntae??(o.amphi?porchD-.4*D:0),
-    solidBack:o.plan?.solidBack,darkFront:o.darkPorch??true,darkBack:!!o.amphi&&!o.plan?.solidBack});
+    screen:o.plan?.screen,solidBack:o.plan?.solidBack,darkFront:o.darkPorch??true,darkBack:!!o.amphi&&!o.plan?.solidBack});
   // entablature: around the whole rectangle at the wall line (walls carry it on the flanks)
   const fA = ci.abacus * 0.5 * 0.97, dA = Math.max(0.9 * D, ci.abacus * 0.9);
   const zE = zP, zB = o.amphi ? -zP : -L / 2 + fA + 0.1;

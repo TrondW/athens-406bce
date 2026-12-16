@@ -1,7 +1,7 @@
 // East gable. Acropolis Museum 19052, 19053 and 19054. The heads of
 // Helios' four horses rise in the south corner, while Selene's team
 // sinks into the opposite one. Poses and the lost parts are inferred.
-import {BufferAttribute,BufferGeometry} from 'three';
+import {BufferAttribute,BufferGeometry,Vector3,Matrix4} from 'three';
 import {MeshBuilder,ellipsoid,tube,surface} from './geom.js';
 
 const ivory=[.88,.08,0,0],groove=[.4,.49,0,0];
@@ -23,57 +23,71 @@ function horse(m,sun,near) {
     ellipsoid(m,w,h,d,10,6,aux);
     m.pop();
   }
-  const height=(sun?.86:.68)-(near?.12:0);
-  const neck=[[-.28,0,.272,.185],[-.25,.23*height,.25,.174],[-.22,.48*height,.218,.151],
-    [-.17,.71*height,.181,.129],[-.094,.91*height,.144,.107],[.005,height,.11,.096]];
+  const height=(sun ? .86 : .68)-(near ? .12 : 0);
+  const neck=[[-.25,0,.313,.185],[-.224,.23*height,.268,.174],[-.206,.48*height,.215,.151],
+    [-.17,.71*height,.181,.132],[-.088,.91*height,.148,.111],[.005,height,.11,.096]];
   loft(neck,true);
-  for(let i=0;i<11;i++){
-    const y=(.06+i*.086)*height;
-    const x=-.544+.42*(y/height)**1.68;
-    relief(x,y,0,.067,.069,.045,-.23);
+  // The crest is cut in flowing locks, each one rooted in the neck.
+  for(let i=0;i<13;i++){
+    const t=.09+i*.068;
+    const k=neck.findIndex(a=>a[1]>t*height);
+    const [x0,y0,r0]=neck[k-1],[x1,y1,r1]=neck[k];
+    const x=x0-r0+(x1-r1-x0+r0)*(t*height-y0)/(y1-y0);
+    tube(m,(u,p)=>{
+      p[0]=x+.033-.098*u;
+      p[1]=height*(t+.13*Math.sin(u*2.1)-.07*u);
+      p[2]=.006*Math.sin(i*2.1)*u;
+    },u=>.052-.048*u*u,5,6,{aux:ivory});
   }
+  const nod=(sun ? -.38 : -.78)+(near ? -.11 : .06);
+  m.push().translate(0,height,0).rotateZ(nod);
+  loft([[-.157,-.003,.008,.013],[-.128,.001,.103,.087],[-.055,-.014,.153,.129],
+    [.055,-.019,.184,.149],[.132,-.001,.166,.14],[.217,.011,.133,.114],
+    [.294,.027,.104,.102],[.399,.044,.082,.083],[.458,.046,.084,.085],
+    [.503,.052,.101,.105],[.546,.041,.101,.097],[.574,.025,.077,.082],
+    [.582,.02,.056,.058],[.584,.019,.014,.021],[.582,.019,0,0]]);
+  loft([[-.075,-.055,.041,.056],[.034,-.079,.116,.128],[.16,-.088,.093,.104],
+    [.267,-.097,.057,.075],[.381,-.088,.041,.073],[.476,-.097,.037,.079],
+    [.511,-.105,.043,.085],[.541,-.105,.039,.074],[.553,-.104,.01,.022],
+    [.553,-.104,0,0]]);
   for(const side of [-1,1]){
-    // Sweep the two tendons up the sides of the neck.
+    relief(.146,.068,side*.119,.042,.031,.016,0,groove);
+    relief(.146,.067,side*.13,.026,.018,.014);
+    relief(.146,.096,side*.111,.061,.014,.021,-.03);
+    relief(.515,.057,side*.097,.039,.025,.009,-.33,groove);
+    relief(.513,.085,side*.093,.045,.011,.012,-.29);
+    // Tapered ears turn back against the crest on the setting team.
+    m.push().translate(.006,.106,.071*side).rotateZ(sun ? .093 : .74);
+    loft([[0,0,.046,.031],[-.005,.062,.054,.039],[-.017,.111,.037,.033],
+      [-.037,.17,.013,.011],[-.041,.18,0,0]],true);
+    m.pop();
+    // Paired brow straps and the cheek piece follow the marble head.
+    const gilt=[.77,.18,.8,0];
     tube(m,(t,p)=>{
-      p[0]=-.33+.205*t+.14*t*t;p[1]=height*(.015+.86*t);p[2]=side*(.178-.081*t);
-    },t=>.007+.009*Math.sin(t*Math.PI),9,6,{aux:ivory});
+      p[0]=.016+.415*t;
+      p[1]=.116-.205*t+.014*Math.sin(t*Math.PI);
+      p[2]=side*(.106+.064*Math.sin(t*5)-.017*t+.071*t*t);
+    },.009,10,5,{aux:gilt});
+    relief(.431,-.082,side*.081,.024,.024,.015,0,gilt);
   }
-  m.push().translate(0,height,0).rotateZ((sun?-.27:-.70)+(near?-.14:.045));
-  loft([[-.146,.01,.02,.029],[-.093,.013,.118,.102],[.013,0,.166,.136],
-    [.102,.002,.155,.138],[.185,.024,.125,.119],[.264,.038,.096,.095],
-    [.414,.06,.068,.081],[.518,.066,.087,.097],[.568,.062,.081,.096],
-    [.599,.045,.051,.08],[.61,.041,.006,.018]]);
-  loft([[-.072,-.055,.041,.056],[.034,-.079,.101,.118],[.16,-.099,.068,.094],
-    [.277,-.087,.044,.068],[.422,-.081,.031,.063],[.527,-.082,.045,.082],
-    [.564,-.076,.033,.067],[.575,-.074,.002,.008]]);
-  for(const side of [-1,1]){
-    relief(.083,-.054,side*.079,.123,.111,.07,.16);
-    relief(.156,.075,side*.12,.042,.031,.016,0,groove);
-    relief(.156,.074,side*.131,.025,.019,.013);
-    relief(.162,.102,side*.122,.058,.011,.014,.08);
-    relief(.534,.081,side*.089,.039,.023,.012,-.33,groove);
-    relief(.53,.105,side*.085,.045,.009,.014,-.29);
-    relief(.016,.164,side*.071,.109,.031,.031,sun?-1.14:-.25);
-    // Ridge above the cheek. It tapers before it reaches the nostril.
-    tube(m,(t,p)=>{
-      p[0]=.204+.261*t;p[1]=.016+.039*t;p[2]=side*(.115-.108*t+.077*t*t);
-    },t=>.009-.006*t,8,5,{aux:ivory});
-  }
+  const bit=new Vector3(.431,-.082,.081).applyMatrix4(m.m);
   m.pop();
+  return bit;
 }
 
 export function chariotPair(sun) {
-  const m=new MeshBuilder();
+  const m=new MeshBuilder(),bits=[];
   for(const near of [false,true]){
-    m.push().translate(near?.122:-.122,0,near?.195:-.195).rotateY(near?-.074:.062);
-    horse(m,sun,near);
+    m.push().translate(near ? .123 : -.123,0,near ? .21 : -.21).rotateY(near ? -.044 : .063);
+    bits.push(horse(m,sun,near));
     m.pop();
   }
   const g=m.geometry(),a=g.attributes.aux;
   const colors=new Float32Array(a.count*3);
-  for(let i=0;i<a.count;i++)colors.set([a.getX(i),a.getY(i),0],3*i);
+  for(let i=0;i<a.count;i++)colors.set([a.getX(i),a.getY(i),a.getZ(i)],3*i);
   g.setAttribute('color',new BufferAttribute(colors,3));
   g.deleteAttribute('aux');
+  g.userData.bits=bits;
   return g;
 }
 
@@ -104,7 +118,15 @@ export function charioteer(source,sun){
   for(const [i,key] of ['position','normal','color'].entries())
     out.setAttribute(key,new BufferAttribute(new Float32Array(data[i]),3));
   out.normalizeNormals();
-  return out.translate(0,-cut,0);
+  out.translate(0,-cut,0);
+  const hand=new Vector3(-Infinity,0,0);
+  const pos=out.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const y=pos.getY(i);
+    if(y>.04&&y<(sun ? .22 : .44)&&pos.getX(i)>hand.x)hand.fromBufferAttribute(pos,i);
+  }
+  out.userData.hand=hand;
+  return out;
 }
 
 export function easternCorners(layout,slots){
@@ -113,9 +135,9 @@ export function easternCorners(layout,slots){
   for(const side of [-1,1]){
     const end=layout.filter(p=>Math.sign(p.u)===side).sort((a,b)=>Math.abs(b.u)-Math.abs(a.u));
     const settings=side<0?[
-      ['helios',-13.64,1.07,.84],['dawn',-12.45,1.34,.83],['dawn',-11.17,1.34,1.07]
+      ['helios',-13.33,1.07,.95],['dawn',-12.41,1.34,.86],['dawn',-11.17,1.34,1.07]
     ]:[
-      ['dusk',13.61,1.45,.83],['dusk',12.32,1.46,1],['selene',10.94,1.10,1.15]
+      ['dusk',13.36,1.45,.88],['dusk',12.19,1.46,1.05],['selene',10.94,1.10,1.15]
     ];
     for(const [i,[team,centre,width,s]] of settings.entries()){
       const f=end[i];
@@ -123,4 +145,31 @@ export function easternCorners(layout,slots){
       slots.set(f,{centre,width});
     }
   }
+}
+
+// Reins run from the extended hand to each cheek fitting. They remain
+// separate from the marble, sharing a single bronze draw across the teams.
+export function chariotReins(group){
+  const m=new MeshBuilder(),frame=new Matrix4();
+  for(const [driver,pair] of [['helios','dawn'],['selene','dusk']]){
+    const charioteer=group.getObjectByName('parthenon-ped:'+driver+'|0');
+    const horses=group.getObjectByName('parthenon-ped:'+pair+'|0');
+    if(!charioteer||!horses)continue;
+    charioteer.getMatrixAt(0,frame);
+    const hand=charioteer.geometry.userData.hand.clone().applyMatrix4(frame);
+    for(let i=0;i<horses.count;i++){
+      horses.getMatrixAt(i,frame);
+      for(const [k,bit] of horses.geometry.userData.bits.entries()){
+        const end=bit.clone().applyMatrix4(frame);
+        const fall=Math.min(.075,Math.abs(end.x-hand.x)*.032);
+        tube(m,(t,p)=>{
+          const bow=4*t*(1-t);
+          p[0]=hand.x+(end.x-hand.x)*t;
+          p[1]=hand.y+(end.y-hand.y)*t-fall*bow;
+          p[2]=hand.z+(end.z-hand.z)*t+(k ? .25 : -.08)*bow;
+        },.009,10,6);
+      }
+    }
+  }
+  return m.geometry();
 }

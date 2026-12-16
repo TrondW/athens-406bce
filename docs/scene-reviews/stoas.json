@@ -19,13 +19,15 @@
         "view": "v025",
         "subject": "Lithos and northern law porch",
         "status": "corrected",
-        "evidence": "Shear records a worn limestone slab measuring 2.95 by 0.95 m and a northern extension with 0.33 m columns on individual supports. The base of a group of adjoining stelai survives. A decree of 409/8 orders the republication of a law of Draco in front of the stoa.",
-        "model": "Adopted the proposed date around 410 for the northern porch. The southern addition is omitted. The roof form, position of the displayed tablets and height of the Lithos are interpretive. The ruled fields suggest writing without claiming a transcription.",
+        "evidence": "Shear records a worn limestone slab measuring 2.95 by 0.95 m and a northern extension with 0.33 m columns on individual supports. The surviving 0.54 m wide base once held adjoining stelai about 0.72 m wide and 0.19 m thick (1971, p. 251, n. 18). IG I³ 104 of 409/8 orders a law of Draco displayed in front of the stoa. Ritual basins are attested at Agora entrances.",
+        "model": "The model adopts the proposed date around 410 for the northern porch and omits the later southern addition. Three tablets stand edge to edge. The central one bears the names of the secretary and archon from IG I³ 104, lines 1–2, with the restored letters in line 1. The cuts use unspaced capitals. The rest of the fields show ruling only. The placement of this particular decree, original base length, roof, elevation of the Lithos, seats and position of the basin are conjectural.",
         "sources": [
           "https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=11",
           "https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=19",
           "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=1&view=ktirio",
-          "https://atticinscriptions.com/inscription/IGI3/104"
+          "https://atticinscriptions.com/inscription/IGI3/104",
+          "https://epigraphy.packhum.org/text/106",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146786.pdf#page=23"
         ]
       },
       {
@@ -61,6 +63,20 @@
         "sources": [
           "https://www.ascsa.edu.gr/uploads/media/hesperia/146486.pdf#page=36",
           "https://perseus-aa.github.io/items/aa_77.html"
+        ]
+      },
+      {
+        "view": "v031",
+        "subject": "Altar of the Twelve Gods and its enclosure",
+        "status": "interpretation",
+        "evidence": "Gadbery identifies a lower sill 9.35 m east–west and 9.85 m north–south with sockets for posts and dowels for panels. The west entrance is secure. An east entrance is possible. The irregular yellow poros paving fits the earlier enclosure. In her revised sequence, the Athenians reused the lower sill and paved the interior in the late fifth century. The superstructure is lost.",
+        "model": "The reconstruction adopts this chronology for 406 BCE. The open-air enclosure has a low stone coping, upright posts, thin panels and two entrances. Gate widths, post spacing, height and the stepped central altar are estimates. Cold ash on the hearth suggests recent use. The later parapet and proposed reliefs are omitted.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=13",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=14",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=15",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=17",
+          "https://perseus-aa.github.io/items/aa_35.html"
         ]
       }
     ]

@@ -7,6 +7,8 @@ body{margin:0;background:#161716;color:#f4ebd9;font:15px/1.55 -apple-system,Blin
 main{max-width:1360px;margin:auto;padding:20px 4vw 60px}
 header,nav,.line,footer{display:flex;align-items:center;gap:14px;justify-content:space-between}
 header{padding:7px 0 18px;border-bottom:1px solid #4c473b}
+#tour{margin-left:auto;font-size:14px;white-space:nowrap}
+#tour[aria-pressed=true]{border-color:#e1b87d;color:#e1b87d}
 b,.label{letter-spacing:.16em;text-transform:uppercase;font-size:11px;color:#d9b37b;font-weight:600}
 select,button{background:#212220;color:#faf1de;font:inherit;border:1px solid #565349;border-radius:4px;padding:8px 13px;cursor:pointer}
 select{max-width:53vw;text-overflow:ellipsis}
@@ -32,7 +34,7 @@ a{color:#e6bf86}small,footer{color:#aaa99d;font-size:13px}footer{margin-top:26px
 @media(max-width:720px){section{display:block}header{flex-wrap:wrap}select{max-width:94vw;width:100%}#hero{height:auto}#hero.large{width:152%}figure{overflow:auto}#strip img{width:85px;height:49px}details{margin-top:18px}#title{max-width:72%}figcaption{font-size:10px;bottom:4px;left:4px}footer{display:block}}
 </style>
 <main>
-<header><b>Athens &nbsp; / &nbsp; 406 BCE</b><select aria-label="Choose a location" id="place"></select></header>
+<header><b>Athens &nbsp; / &nbsp; 406 BCE</b><button type="button" id="tour" aria-pressed="false" title="Loop through the game views from this location">Play city walk</button><select aria-label="Choose a location" id="place"></select></header>
 <div class="line"><h1 id="title"></h1><nav><button id="mode" hidden>Game</button><button id="prev" aria-label="Previous location">←</button><button id="next" aria-label="Next location">→</button></nav></div>
 <figure><img id="hero" alt=""><button type="button" id="compare" hidden></button><figcaption id="caption"></figcaption></figure>
 <div id="strip" aria-label="Views"></div>
@@ -90,7 +92,7 @@ function show(k,prior=false){
   const active=thumbs[current],strip=el('strip');
   strip.scrollLeft=active.offsetLeft-strip.offsetLeft-(strip.clientWidth-active.clientWidth)/2;
 }
-function visit(n){
+function visit(n,frame=0){
   index=(n+book.length)%book.length;
   const s=book[index];
   el('place').value=s.id;el('title').textContent=s.title;el('note').textContent=s.note;
@@ -110,15 +112,45 @@ function visit(n){
     link.href=url;link.textContent=item;link.target='_blank';link.rel='noopener noreferrer';
     p.append(link,' · '+status,document.createElement('br'),model);el('references').append(p);
   }
-  show(0);
+  show(frame);
 }
+// A walk follows the actual order of the archived game cameras. It is
+// deliberately opt-in and never advances in a hidden tab.
+const walk=book.flatMap((s,i)=>s.frames.flatMap((f,j)=>f.game?[[i,j]]:[]));
+const tour=el('tour');
+tour.hidden=!walk.length;
+let timer=null;
+function pauseWalk(){
+  if(timer===null)return;
+  clearInterval(timer);timer=null;
+  tour.textContent='Play city walk';tour.setAttribute('aria-pressed','false');
+}
+tour.onclick=()=>{
+  if(timer!==null)return pauseWalk();
+  if(!walk.length)return;
+  let at=walk.findIndex(([i,j])=>i===index&&j===current);
+  if(at<0)at=walk.findIndex(([i])=>i>=index);
+  if(at<0)at=0;
+  const advance=()=>{
+    const [i,j]=walk[at];
+    if(i===index)show(j);else visit(i,j);
+    at=(at+1)%walk.length;
+  };
+  advance();
+  timer=setInterval(advance,5000);
+  tour.textContent='Pause walk';tour.setAttribute('aria-pressed','true');
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseWalk()});
+document.addEventListener('click',e=>{if(e.target!==tour)pauseWalk()},true);
+el('place').addEventListener?.('change',pauseWalk);
 el('place').onchange=()=>visit(el('place').selectedIndex);
 el('prev').onclick=()=>visit(index-1);el('next').onclick=()=>visit(index+1);
 el('hero').onclick=()=>el('hero').classList.toggle('large');
 document.addEventListener('keydown',event=>{
+  if(event.key==='Escape')pauseWalk();
   if(event.target.tagName==='SELECT'||event.altKey||event.metaKey||event.ctrlKey)return;
   const delta={ArrowLeft:()=>visit(index-1),ArrowRight:()=>visit(index+1),ArrowDown:()=>show(current+1),ArrowUp:()=>show(current-1)};
-  if(delta[event.key]){event.preventDefault();delta[event.key]()}
+  if(delta[event.key]){pauseWalk();event.preventDefault();delta[event.key]()}
 });
 visit(Math.max(0,book.findIndex(s=>s.id===location.hash.slice(1))));
 </script></html>

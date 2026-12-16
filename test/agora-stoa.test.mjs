@@ -13,6 +13,9 @@ import {buildZeusStoa,buildRoyalStoa,buildPaintedStoa} from '../src/world/athens
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {clearStoaRoots} from '../src/world/stoa-clearance.js';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
+import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
+import {reviewRoute} from '../tools/city-scenes.mjs';
+import {royalBasin,royalSeats} from '../src/city/civic-fixtures.js';
 
 const ids = ['royal_stoa','stoa_zeus','stoa_poikile'];
 const near = (x,y) => assert.ok(Math.abs(x-y)<1e-5, x+' should equal '+y);
@@ -48,6 +51,21 @@ async function withTerrain(build){
   }
 }
 
+test('the street views of all three stoas and their sightlines clear the generated houses',async()=>{
+  const {houseColliders}=await withTerrain(()=>buildAthensNeighborhoods({layoutOnly:true}));
+  const world=new AthensCollisionWorld();
+  world.populateNeighborhoodHouses(houseColliders);
+  const {views}=reviewRoute(new URLSearchParams({scene:'stoas',people:'0'})).route[0];
+  for(const id of ['poikile','v024','v025']){
+    const v=views.find(shot=>shot.id===id),[x,z,yaw]=v.walk??v.posXZ;
+    const [u,w]=v.targetXZ??[x-10*Math.sin(yaw),z-10*Math.cos(yaw)];
+    for(let i=0;i<=40;i++){
+      const a=x+(u-x)*i/40,b=z+(w-z)*i/40;
+      assert.equal(world.resolveCapsule(a,b,heightAt(a,b)).hitTag,null,id+' at '+[a,b]);
+    }
+  }
+});
+
 test('Basileios has the post-Persian Doric sets and 16 flutes', () => {
   const p = agoraStoa(sites.royal_stoa);
   assert.equal(p.columns.length,8);
@@ -59,6 +77,36 @@ test('Basileios has the post-Persian Doric sets and 16 flutes', () => {
   assert.equal(p.inner.xs.length,4);
   near(p.inner.xs[1]-p.inner.xs[0],3.20);
   assert.equal(p.wing,undefined);
+});
+
+test('the three tablets fit the measured Royal socket and the heading is cut into solid marble',async()=>{
+  const hall=await withTerrain(buildRoyalStoa);
+  const {x,z,w,tabletWidth,tabletThickness}=royalPorch.lawBase;
+  near(w,.54);near(tabletWidth,.72);near(tabletThickness,.19);
+  const g=hall.getObjectByName('monument:royal-stelai').geometry;
+  const p=g.attributes.position;
+  near(g.boundingBox.max.z-g.boundingBox.min.z,3*tabletWidth);
+  const face=x+tabletThickness/2,top=.382+1.697-.074;
+  const step=.668/50,dy=.065*step/.053;
+  const letters=[new Set(),new Set()];
+  let area=0;
+  for(let i=0;i<g.index.count;i+=3){
+    const ids=g.index.array.subarray(i,i+3);
+    if(!ids.every(k=>Math.abs(p.getZ(k)-z)<.35501&&Math.abs(p.getX(k)-face)<.001
+      &&p.getY(k)>.38699&&p.getY(k)<2.07401))continue;
+    const [a,b,c]=ids;
+    area+=.5*Math.abs((p.getZ(b)-p.getZ(a))*(p.getY(c)-p.getY(a))
+      -(p.getZ(c)-p.getZ(a))*(p.getY(b)-p.getY(a)));
+    for(const k of ids)if(p.getX(k)<face-.0002){
+      const row=Math.floor((top-p.getY(k))/dy);
+      letters[row].add(Math.floor((z-p.getZ(k))/step+.5));
+    }
+  }
+  // A missing letter face or a backing plane below the cuts changes
+  // the total projected area, excluding the 5 mm bevel on every side.
+  near(area,.71*1.687);
+  assert.deepEqual(letters.map(row=>row.size),[29,11]);
+  assert.ok(g.index.count/3<3500);
 });
 
 test('Stoa of Zeus has hexastyle wings, open returns and a seven-column inner order', () => {
@@ -237,4 +285,10 @@ test('north terraces support all shafts and meet the hillside without missing or
   assert.equal(hit(4.06,-2.49),'monument:royal_stoa-bench');
   assert.equal(hit(5.50,4.6),null);
   assert.equal(hit(0,2.87),null);
+  for(const {x,z} of [...royalSeats,royalBasin]){
+    const tag=world.resolveCapsule(x,z,height(x,z)).hitTag;
+    assert.equal(tag,x===royalBasin.x?'prop:royal-basin':'prop:royal-seat');
+  }
+  // One path to the oath slab and one between the northern columns.
+  for(const x of [1.59,6.90])for(let z=4.28;z<10;z+=.1)assert.equal(hit(x,z),null);
 });

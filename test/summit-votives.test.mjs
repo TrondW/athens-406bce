@@ -42,7 +42,8 @@ test('both column orders and loaded casts meet the moulded stones, including the
   assert.equal(basins.length,6);
   assert.ok(basins.every(p=>p.material.startsWith('smk-votive-')));
   for(const {pos:[x,z],order} of [...honorifics,...votives]){
-    const layers=pieces.filter(p=>p.x===x&&p.z===z).sort((a,b)=>a.bottom-b.bottom);
+    // Three stores per-instance coordinates in a Float32Array.
+    const layers=pieces.filter(p=>p.x===Math.fround(x)&&p.z===Math.fround(z)).sort((a,b)=>a.bottom-b.bottom);
     assert.equal(layers.length,order?3:2);
     if(order)assert.equal(layers[1].label,'acropolis:honorific-'+order+'-cols');
     for(let i=1;i<layers.length;i++){
@@ -189,5 +190,33 @@ test('the feet of all four summit tripods and all free-standing vessels rest on 
     const seat=base.hi-vessel.lo;
     assert.ok(seat>=-.0001&&seat<.004,vessel.name+' contact '+seat);
     if(pad)assert.ok(Math.abs(base.hi-heightAt(x,z)-pad)<.0001);
+  }
+});
+
+test('the smaller offerings and curved benches leave the processional path and seating recesses open',async()=>{
+  const {smallerDedications,summitFixtures,exedraWalls,exedrae,summitSeats}=await import('../src/world/summit-votives.js');
+  const other=[...smallerDedications()],arches=[...exedraWalls()];
+  const fixtures=[...summitFootprints(),...summitFixtures()];
+  const radius=p=>p.radius??Math.hypot(p.halfW,p.halfD);
+  const hit=(x,z)=>world.resolveCapsule(x,z,heightAt(x,z)).hitTag;
+  assert.equal(other.length,30);
+  assert.equal(arches.length,20);
+  assert.equal(summitSeats.filter(s=>s.seated).length,6);
+  for(const p of [...other,...arches]){
+    const [x,z]=p.pos;
+    assert.equal(hit(x+.01,z),'acropolis:'+(p.tag??'dedication'),String(p.pos));
+    for(const q of fixtures){
+      const [u,v]=q.pos;
+      assert.ok(Math.hypot(x-u,z-v)>radius(p)+radius(q),p.pos+' overlaps '+q.pos);
+    }
+    if(p.tag!=='exedra')fixtures.push(p);
+  }
+  for(const {pos:[x,z],rot} of exedrae){
+    for(let i=0;i<18;i++)assert.equal(hit(x+.1*i*Math.sin(rot),z+.1*i*Math.cos(rot)),null);
+  }
+  const way=[[-86,-34],[-68,-34],[-48,-32],[-26,-34],[-4,-36]];
+  for(const [i,[x,z]] of way.slice(0,-1).entries()){
+    const [u,v]=way[i+1],n=Math.ceil(Math.hypot(u-x,v-z)*10);
+    for(let k=0;k<=n;k++)assert.equal(hit(x+(u-x)*k/n,z+(v-z)*k/n),null);
   }
 });

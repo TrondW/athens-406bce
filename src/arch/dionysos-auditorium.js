@@ -65,20 +65,23 @@ function playingFloor(mb,p,ground,drawn){
       // Turn the north edge under the wing trestles. The walking line
       // immediately outside their rails crosses two coarse DEM triangles.
       const margin=Math.min(smooth((22.5-x)/5.6),smooth((z-1)/2),smooth((15.6-z)/5.1));
-      const verge=Math.min(smooth((26-x)/2),smooth((z-1)/1.25),smooth((15.6-z)/2));
+      // Beyond the paths let the outer field roll into the existing hill.
+      // A short taper made a steep, dark crease behind the east entrance.
+      const verge=Math.min(smooth((30-x)/6.5),smooth((z-1)/1.25),smooth((15.6-z)/2));
       const crown=.177+.014*Math.sin(1.27*x+.9*z);
       const base=Math.min(dem,face)-.09;
       // Ease the steep diagonals on each bank. The raw grid exceeds
       // the walker's slope limit at the upper ends of the paths.
-      const grade=sign>0 ? 1.68+.45*(x-19.75)-.59*(z-5.25)
-                         : 3.51+.47*(x-21.25)-.62*(z-3.1);
+      const run=Math.min(x,23.5);
+      const grade=sign>0 ? 1.68+.45*(run-19.75)-.59*(z-5.25)
+                         : 3.51+.47*(run-21.25)-.62*(z-3.1);
       // Leave enough fill above the ridge where the two diagonal grids
       // cross between sampled vertices.
       const path=Math.max(dem,face,grade)+.12;
       const y=base+(path-base)*verge+Math.max(0,crown-path)*margin;
       return [sign*u,x===11.36&&z>=cornerZ?orchestraY:y,z];
     }
-    const xs=[11.36,12,13,14,15,16,apron.half,17.02,17.5,18.25,19,19.75,20.5,21.25,22,22.5,23,23.5,24,24.5,25,25.5,26];
+    const xs=[11.36,12,13,14,15,16,apron.half,17.02,17.5,18.25,19,19.75,20.5,21.25,22,22.5,23,23.5,24,24.5,25,25.5,26,27,28,29,30];
     const zs=[1,1.65,2.25,2.7,cornerZ,3.55,4,4.65,5.25,6,7,8,9.1,9.9,apron.front,11,11.6,12.2,12.8,13.4,14,14.6,15.1,15.6];
     for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){
       const a=xs[i-1],b=xs[i],u=zs[j-1],v=zs[j];

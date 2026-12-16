@@ -10,7 +10,7 @@ import {ensureStoneUV} from './temple-distance.js';
 // Read each composition from the outside. Keep the open end free.
 export const nikeFaces=[
   {side:'west',origin:[0,-.20,-6.64],yaw:Math.PI,length:11.2,
-    groups:['pair','single','pair','turn','pair','single','turn','seated']},
+    groups:['pair','single','seated','turn','pair','single','pair','turn']},
   {side:'north',origin:[5.74,-.20,.125],yaw:Math.PI/2,length:13.25,
     groups:['single','pair','turn','bull','single','turn','seated','pair','single','turn']},
   {side:'south',origin:[-5.74,-.20,.125],yaw:-Math.PI/2,length:13.25,
@@ -18,7 +18,7 @@ export const nikeFaces=[
 ];
 const base=-.396;
 
-function figure(m,source,x,y,h,yaw,lean,depth,mirror=1){
+function figure(m,source,x,y,h,yaw,lean,depth,mirror=1,skirts=false){
   const g=source.clone().rotateY(yaw);
   g.computeBoundingBox();
   const size=g.boundingBox.getSize(new T.Vector3());
@@ -35,15 +35,57 @@ function figure(m,source,x,y,h,yaw,lean,depth,mirror=1){
   for(let i=0;i<p.count;i++){
     const cut=T.MathUtils.smoothstep(-normal.getZ(i),.18,.73);
     const z=.023+depth/2+p.getZ(i);
-    p.setZ(i,z-cut*(z-.007));
+    const f=skirts ? T.MathUtils.smoothstep(p.getY(i)/h+.5,.55,.61) : 1;
+    p.setZ(i,.007+(z-.007)*(1-cut)*f);
   }
   g.computeVertexNormals();
-  m.push().translate(x,y+h/2,0).scale(mirror,1,1).merge(g).pop();
+  m.push().translate(x,y,0).scale(mirror,1,1);
+  m.push().translate(0,h/2,0).merge(g).pop();
+  if(skirts){
+    chiton(m,h,yaw,lean);
+    // Gather the hair at the nape and turn it with the head.
+    const shift=h*(lean*.91+.011*Math.sin(yaw)),hair=new T.SphereGeometry(1,8,5);
+    m.push().translate(shift,h*.937,.092).rotateY(yaw);
+    m.push().translate(0,h*.011,-.030).scale(.039,.032,.037).merge(hair).pop();
+    m.push().translate(0,-.009,.024).rotateX(-.28).scale(.008,.014,.013).merge(hair).pop();
+    m.pop();
+  }
+  m.pop();
+}
+
+// Carve a shallow fan of drapery trailing the moving foot. At the hip
+// the flutes turn under the diagonal overlap of the upper garment.
+function chiton(m,h,yaw,lean){
+  const w=h*(.10+.033*Math.cos(yaw));
+  const rows=9,cols=24;
+  const grid=[];
+  const fractions=[0,.05,.19,.37,.54,.71,.87,.94,.966,1];
+  for(let j=0;j<=rows;j++){
+    const row=[],v=fractions[j];
+    const r=1+.33*(1-v)**3+.075*Math.sin(4*v);
+    for(let i=0;i<=cols;i++){
+      const u=i/cols*2-1,curve=Math.cos(u*1.57),arc=Math.sin(v*3.14);
+      const t=v*(.60-.043*u+.019*curve)+(1-v)*(-.008+.011*u*u);
+      const a=5.8*Math.PI*(u+.035*arc);
+      const x=w*(r*Math.sin(u*1.57)-.45*(1-v)**3+.16*arc)+h*lean*t;
+      const z=.010+curve*(.113+.009*arc+.012*Math.sin(a)+.005*Math.sin(3*a+.15)+
+        (j===8?.015:j===9?-.019:0));
+      row.push(m.v(x,t*h,z,u,.005,curve));
+    }
+    grid.push(row);
+  }
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++)
+    m.q(grid[j][i],grid[j][i+1],grid[j+1][i+1],grid[j+1][i]);
 }
 
 function curve(m,points,r){
   const path=new T.CatmullRomCurve3(points.map(([x,y,z])=>new T.Vector3(x,y,z)));
-  m.merge(new T.TubeGeometry(path,points.length*2,r,6));
+  // Key the underside of every raised line into the marble.
+  const tube=new T.TubeGeometry(path,points.length*2,r,7);
+  const p=tube.attributes.position,n=tube.attributes.normal;
+  for(let i=0;i<p.count;i++)if(n.getZ(i)<-.2)p.setZ(i,.010);
+  tube.computeVertexNormals();
+  m.merge(tube);
 }
 
 // Model the overlap of each flight feather in shallow relief. The
@@ -56,7 +98,7 @@ function wing(m,x,y,span,lift){
       const t=i/6,arc=Math.sin(t*Math.PI),middle=v===1;
       return [t*(1-.27*s),
         lift*t+.102*arc-s*(.032+.29*t)+(v-1)*(.012+.022*arc),
-        (middle ? .061 : .030)+.012*arc-.014*t];
+        middle ? .064+.012*arc-.05*t**5 : .013];
     }
     for(let i=0;i<6;i++)for(let v=0;v<2;v++)
       m.quadP(point(i,v),point(i+1,v),point(i+1,v+1),point(i,v+1));
@@ -64,8 +106,8 @@ function wing(m,x,y,span,lift){
   m.pop();
 }
 
-// The north slab has the animal facing the opposite way from the south.
-// The drawn line and the positions of the four hooves are conjectural.
+// Mirror the two compositions. The silhouettes and the positions of
+// the hooves are conjectural. The painted ropes have been omitted.
 function bull(m,mirror){
   m.push().scale(mirror,1,1);
   const ribs=[[-.31,.29,.052],[-.265,.30,.105],[-.16,.30,.125],
@@ -89,6 +131,13 @@ function bull(m,mirror){
   line([[-.278,.34],[-.332,.21],[-.347,.091],[-.37,.071]],.009,.032);
   line([[.3,.50],[.28,.552],[.31,.604]],.011,.049);
   line([[.24,.49],[.205,.542],[.224,.586]],.013,.078);
+  // Temple, ear, nostril and almond-shaped eye in low relief.
+  const stone=new T.SphereGeometry(1,10,6);
+  for(const [x,y,z,w,h,d,a] of [
+    [.266,.46,.036,.071,.074,.044,-.46],[.246,.492,.087,.042,.016,.015,.48],
+    [.300,.451,.078,.014,.009,.008,-.34],[.359,.381,.038,.021,.017,.009,-.58],
+    [-.369,.081,.027,.009,.031,.013,-.22],
+  ])m.push().translate(x,base+y,z).rotateZ(a).scale(w,h,d).merge(stone).pop();
   m.pop();
 }
 
@@ -110,13 +159,13 @@ export function nikeRelief(figures){
       const u=Math.sin(phase),v=Math.cos(phase);
       const draped=(x,sign,h,span,lift,lean=.067,turn=1.04)=>{
         const shoulder=x+sign*lean*h*.68;
-        wing(m,shoulder,base+h*.766,-sign*span,lift);
-        figure(m,figures[3],x,base,h,turn,lean,.125,sign);
+        wing(m,shoulder,base+h*.691,-sign*span,lift);
+        figure(m,figures[3],x,base,h,turn,lean,.125,sign,true);
       };
       if(theme==='bull'){
-        const sign=k===1?-1:1;
+        const sign=k===1?1:-1;
         draped(-sign*.442,sign,.774,.205,.209,.144,1.42);
-        draped(sign*.456,-sign,.838,.196,.213,.093,.86);
+        draped(sign*.482,-sign,.838,.179,.213,.059,.86);
         bull(m,sign);
       }else if(theme==='seated'){
         const sign=k===2?1:-1;
@@ -130,7 +179,7 @@ export function nikeRelief(figures){
         const sign=(i+k)%2?1:-1;
         const h=.818+.036*u;
         if(theme==='turn'){
-          wing(m,-sign*.014,base+h*.755,sign*.392,.161);
+          wing(m,-sign*.014,base+h*.70,sign*.392,.161);
           draped(0,sign,h,.565,.24,-.051+.102*v,.12+.32*u);
         }else draped(sign*.067,sign,h,.57,.213,.152*u,1.34+.31*v);
       }
@@ -140,6 +189,7 @@ export function nikeRelief(figures){
   }
   const g=m.geometry();
   g.deleteAttribute('aux');
+  g.computeVertexNormals();
   ensureStoneUV(g);
   g.computeBoundingBox();
   return g;

@@ -26,7 +26,7 @@ import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { getPbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, sampleStochasticPbr, voronoiPatchNoise, perturbWorldNormal } from '../materials/pbr_textures.js';
 import { heightAt } from '../world/athens_heightfield.js';
 import { terrainSurface } from '../world/ground-dressing.js';
-import { ANCIENT_ROADS, ANCIENT_STREAMS, LOWER_PERIPATOS, roadWidthAt } from './athens_master_plan.js';
+import { ANCIENT_ROADS, ANCIENT_STREAMS, LOWER_PERIPATOS, SACRED_WAY_CROSSING, RING_CROSSING, roadWidthAt } from './athens_master_plan.js';
 import { createRiverWaterMaterial } from '../core/webgpu_water.js';
 import { WEATHER_UNIFORMS } from '../core/weather_system.js';
 import { surfaceRelief } from '../materials/relief.js';
@@ -2214,10 +2214,14 @@ export function streamBankSections() {
   }
   const crossingRoads = ANCIENT_ROADS.filter((r) => !r.interurban);
 
-  // Eridanos: thick, solid, bevel-capped dressed-stone masonry embankments strictly framing the 4.94m canal (`inner = ±2.44m`, `outer = ±3.40m`)
-  // Matched with Eridanos water split (`extraPad = -1.2`) so curbs & water extend seamlessly behind W01 camera (`x = -443.5`) -> ZERO cutaway or water seam!
+  // The Sacred Way spans both banks. Carry the masonry and water through
+  // the opening on the same grid so the two ribbons turn together.
   const eridanos = ANCIENT_STREAMS.eridanos;
-  const eriRuns = splitPolylineExcludingRoads(eridanos.pts, crossingRoads, -1.2, 2.0);
+  // Only the first segment of the collector street has a deck. Preserve
+  // the existing gap where it crosses the river again in the east.
+  const bankCuts=crossingRoads.filter(r=>r.id!==SACRED_WAY_CROSSING.road)
+    .map(r=>r.id===RING_CROSSING.road?{...r,pts:r.pts.slice(1)}:r);
+  const eriRuns=splitPolylineExcludingRoads(eridanos.pts,bankCuts,-1.2,2.0);
   for (const run of eriRuns) {
     for (const side of [-1, 1]) {
       parts.push(buildCurbWallRibbonGeometry(run, {
@@ -3039,6 +3043,94 @@ function buildStreetOfTheTripods(frontLight) {
   return g;
 }
 
+function bridgePlank(w,h,d,index){
+  // Cut the top arris in the same solid. Closed seams at the plank
+  // edges keep the walking surface continuous down to centimetres.
+  const part=new THREE.BoxGeometry(w,h,d,1,2,1).toNonIndexed();
+  const {position:p,normal:n,uv:chart}=part.attributes;
+  const colors=new Float32Array(p.count*3);
+  const long=w>d?0:2;
+  const tone=new THREE.Color(0xaf8461).multiplyScalar(.84+.16*Math.cos(index*5.13));
+  for(let k=0;k<p.count;k++){
+    const v=p.getY(k),bevel=v>0?.013:0;
+    // Four millimetres over 6.5 keeps the bevel above the walk
+    // sampler's upward-normal cutoff, including between planks.
+    const X=p.getX(k)*(1-bevel/w),Y=v===0?h/2-.004:v,Z=p.getZ(k)*(1-bevel/d);
+    p.setXYZ(k,X,Y,Z);
+    const endGrain=Math.abs(n.getComponent(k,long));
+    const along=endGrain?Y:long===0?X:Z,across=(long===0?Z:X)+Y;
+    chart.setXY(k,across*.76+index*.283,along*.61+.093*index);
+    const factor=(1-.32*endGrain)*(v<0?.76:1);
+    colors[3*k]=tone.r*factor;colors[3*k+1]=tone.g*factor;colors[3*k+2]=tone.b*factor;
+  }
+  part.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  part.computeVertexNormals();
+  return part;
+}
+
+// Two conjectural timber crossings. The river stays open beneath each
+// street, with the full carriageway carried across on low ramps.
+function fitEridanosSpan(axis,timber,stoneParts,ramps,capParts){
+  const {x,z,yaw,point,skew,half}=axis;
+  const grade=(u,v)=>heightAt(...point(u+skew*v,v));
+  const end=ANCIENT_STREAMS.eridanos.width*.5+.9;
+  const slope=(grade(0,end)-grade(0,-end))/(2*end);
+  let seat=-Infinity;
+  for(const side of [-1,1])for(const u of [-half,0,half])for(const d of [end-.96,end]){
+    const v=side*d;
+    seat=Math.max(seat,grade(u,v)+.91-slope*v);
+  }
+  const beam=.402,board=.098,deck=seat+beam+board;
+  // Shear in plan as well as elevation. The ends meet the banks square,
+  // while the long edges lie exactly parallel to the road.
+  function fit(parts,geo,profile){
+    const pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const u=pos.getX(i),v=pos.getZ(i);
+      pos.setXYZ(i,u+skew*v,profile(u,pos.getY(i),v),v);
+    }
+    geo.computeVertexNormals();
+    parts.push(geo.rotateY(yaw).translate(x,0,z));
+  }
+  const plane=(u,y,v)=>y+slope*v;
+  function wood(u,y,v,w,h,d){
+    fit(timber,bridgePlank(w,h,d,timber.length).translate(u,y,v),plane);
+  }
+  const width=half*2;
+  const bays=2*Math.ceil((width-.54)/1.7)+1;
+  for(let i=0;i<=bays;i++)wood((i-bays/2)*(width-.54)/bays,seat+beam/2,0,.42,beam,end*2-.05);
+  const count=38,depth=2*end/count;
+  for(let i=0;i<count;i++){
+    // Stagger the joints over alternate beams, keeping individual boards
+    // shorter than the full width of the oblique crossing.
+    const joint=(i%2?1.5:-1.5)*(width-.54)/bays;
+    for(const side of [-1,1]){
+      const edge=side*(half+.018*Math.sin(3.73*i));
+      wood((edge+joint)*.5,deck-board/2,(i+.5)*depth-end,Math.abs(edge-joint),board,depth);
+    }
+  }
+  for(const side of [-1,1]){
+    wood(side*(half-.17),deck+.08,0,.274,.16,2*end);
+    const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d,1,1,1).toNonIndexed();
+    fit(stoneParts,box(width+.16,1.44,.94).translate(0,seat-.72,side*(end-.47)),plane);
+    const length=axis.ramps[side>0?1:0];
+    const toe=side*(end+length);
+    const top=(u,v)=>{
+      const t=(Math.abs(v)-end)/length;
+      return (deck+side*slope*end)*(1-t)+(grade(u,toe)+.04)*t;
+    };
+    fit(ramps,box(width,1,length).translate(0,0,side*(end+length/2)),
+      (u,y,v)=>y>0?top(u,v):grade(u,v)-.28);
+    // Low edge blocks return along the sloping cheek of each ramp.
+    const blocks=Math.ceil(length*1.5),run=length/blocks;
+    for(const edge of [-1,1])for(let i=0;i<blocks;i++){
+      const v=side*(end+(i+.5)*run);
+      fit(capParts,box(.46,1,run-.008).translate(edge*half,0,v),
+        (u,y,v)=>top(u,v)+(y>0?.142:-.21));
+    }
+  }
+}
+
 /** Crossing structures for the Eridanos and Ilissos. */
 function buildStreamBridges(kerbMat) {
   const g = new THREE.Group();
@@ -3095,28 +3187,7 @@ function buildStreamBridges(kerbMat) {
     const beam=.266, board=.091, deck=seat+beam+board;
     const timber=[];
     function wood(x,y,z,w,h,d,index){
-      // Cut the top arris in the same solid. Closed seams at the plank
-      // edges keep the walking surface continuous down to centimetres.
-      const part=new THREE.BoxGeometry(w,h,d,1,2,1).toNonIndexed();
-      const {position:p,normal:n,uv:chart}=part.attributes;
-      const colors=new Float32Array(p.count*3);
-      const long=w>d?0:2;
-      const tone=new THREE.Color(0xaf8461).multiplyScalar(.84+.16*Math.cos(index*5.13));
-      for(let k=0;k<p.count;k++){
-        const v=p.getY(k),bevel=v>0?.013:0;
-        // Four millimetres over 6.5 keeps the bevel above the walk
-        // sampler's upward-normal cutoff, including between planks.
-        const X=p.getX(k)*(1-bevel/w),Y=v===0?h/2-.004:v,Z=p.getZ(k)*(1-bevel/d);
-        p.setXYZ(k,X,Y,Z);
-        const endGrain=Math.abs(n.getComponent(k,long));
-        const along=endGrain?Y:long===0?X:Z,across=(long===0?Z:X)+Y;
-        chart.setXY(k,across*.76+index*.283,along*.61+.093*index);
-        const factor=(1-.32*endGrain)*(v<0?.76:1);
-        colors[3*k]=tone.r*factor;colors[3*k+1]=tone.g*factor;colors[3*k+2]=tone.b*factor;
-      }
-      part.setAttribute('color',new THREE.BufferAttribute(colors,3));
-      part.computeVertexNormals();
-      pushPart(timber,part.translate(x,y,z),bx,0,bz,yaw);
+      pushPart(timber,bridgePlank(w,h,d,index).translate(x,y,z),bx,0,bz,yaw);
     }
     for(let k=0;k<5;k++)wood((k-2)*.565,seat+beam/2,0,.205,beam,2*end-.08,k);
     const count=25,depth=2*end/count;
@@ -3151,6 +3222,16 @@ function buildStreamBridges(kerbMat) {
     span.userData.walkable=true;
     span.receiveShadow=true;
     g.add(span);
+    const decks=[],ramps=[];
+    for(const axis of [SACRED_WAY_CROSSING,RING_CROSSING])
+      fitEridanosSpan(axis,decks,stoneParts,ramps,capParts);
+    for(const [name,parts,mat] of [['eridanos-road-decks',decks,timberMat],['eridanos-road-ramps',ramps,stone]]){
+      const walk=new THREE.Mesh(mergeGeometries(parts,false),mat);
+      walk.name=name;
+      walk.userData.walkable=true;
+      walk.receiveShadow=true;
+      g.add(walk);
+    }
   }
 
   // The Agrai timber crossing has separate walkable and support meshes.
@@ -3895,8 +3976,7 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
 
   // Open Classical Eridanos & Ilissos Streams + Agora Great Drain with REAL-TIME GPU PLANAR REFLECTIONS (distance-gated!)
   const panathenaicRoad = ANCIENT_ROADS.find((r) => r.id === 'panathenaic_way');
-  const sacredWayRoad = ANCIENT_ROADS.find((r) => r.id === 'sacred_way');
-  const streamCrossings = [panathenaicRoad, sacredWayRoad].filter(Boolean);
+  const streamCrossings = [panathenaicRoad].filter(Boolean);
 
   // 1. Eridanos Masonry Canal (W01 & W02): split into East (`x >= -560`, live W01 footbridge planar reflector) and West (`x < -560`,
   //    live W02 Kerameikos aqueduct-pier & house planar reflector!), matched `extraPad = -1.2` -> ZERO cutaway/seam in W01 & live reflections in BOTH W01 & W02!
@@ -3914,7 +3994,7 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
     eriWestRefl.rotation.x = -Math.PI * 0.5;
     root.add(eriWestRefl);
 
-    const runs = splitPolylineExcludingRoads(s.pts, streamCrossings, -1.2, 1.5);
+    const runs = splitPolylineExcludingRoads(s.pts, streamCrossings, -1.2, 2.0);
     const eastGeos = [];
     const westGeos = [];
     for (const pts of runs) {

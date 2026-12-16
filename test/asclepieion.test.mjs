@@ -160,6 +160,24 @@ test('square western rooms fit the couches and tables while keeping full-size vi
   }
 });
 
+test('the four floors have independent furniture shadows without darkening empty bays',()=>{
+  const floor=hall.getObjectByName('Asclepieion:pebble');
+  const {aoMap:map}=floor.material;
+  const {width,height,data}=map.image;
+  assert.equal(width,height*4);
+  assert.ok(width*height<=4*256*256);
+  function light(x,z){
+    const ray=new T.Raycaster(point(x,z,.5),new T.Vector3(0,-1,0));
+    const {uv1:uv}=ray.intersectObject(floor)[0];
+    return data[Math.floor(uv.y*height)*width+Math.floor(uv.x*width)]/255;
+  }
+  for(const {x,z} of p.rooms)near(light(x,z),1);
+  for(const {x,z} of p.couches)assert.ok(light(x,z)<.40);
+  const f=p.couches.find(c=>c.room===1&&c.angle===0);
+  const empty=f.x-p.rooms[1].x+p.rooms[0].x;
+  assert.ok(light(empty,f.z)>.96);
+});
+
 test('every bedpost rests on the pebble surface, with material and collision on the same plane',()=>{
   const bed=hall.getObjectByName('Asclepieion:pebble'),wood=hall.getObjectByName('Asclepieion:shrine:boards');
   assert.ok(bed.material.map?.isDataTexture&&bed.material.bumpMap?.isDataTexture);

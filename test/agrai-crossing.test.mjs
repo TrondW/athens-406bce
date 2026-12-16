@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {Matrix4,Raycaster,Vector3} from 'three/webgpu';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
+import {buildIlissosTemple} from '../src/world/athens_monuments.js';
 import {ANCIENT_ROADS,distToPolylineWithTangent} from '../src/city/athens_master_plan.js';
 import {buildAthensRoadsAndWaterworks,streamBankSections} from '../src/city/athens_roads.js';
 import {CART_ROUTES} from '../src/city/cart-routes.js';
@@ -11,7 +12,7 @@ import {buildAthensCrowds} from '../src/living/crowds.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {createGLFinishes} from '../src/materials/gl-finish.js';
 
-let roads,plan,walk;
+let roads,plan,walk,temple;
 const world=new AthensCollisionWorld();
 before(async()=>{
   const {fetch,document,Image}=globalThis;
@@ -23,14 +24,47 @@ before(async()=>{
     globalThis.Image=class {};
     roads=buildAthensRoadsAndWaterworks();
     roads.updateMatrixWorld(true);
+    temple=buildIlissosTemple();
+    temple.updateMatrixWorld(true);
     plan=agraiCrossing(heightAt);
-    walk=buildAthensCrowds(null,{roads},{people:false}).walkableHeightAt;
+    walk=buildAthensCrowds(null,{roads,monuments:temple},{people:false}).walkableHeightAt;
     world.populateMonumentsAndProps();
     world.populateFortificationWalls();
   }finally{
     globalThis.fetch=fetch;
     if(document===undefined)delete globalThis.document;else globalThis.document=document;
     if(Image===undefined)delete globalThis.Image;else globalThis.Image=Image;
+  }
+});
+
+test('the sanctuary road, its steps and both traffic lanes skirt the Ilissos temple',()=>{
+  const road=ANCIENT_ROADS.find(r=>r.id==='olympieion_road');
+  const {lane}=CART_ROUTES.find(r=>r.roadId===road.id);
+  const point=new Vector3(),inverse=temple.matrixWorld.clone().invert();
+  for(const name of ['road-olympieion_road','athens-steep-road-stairs-mesh']){
+    const mesh=roads.getObjectByName(name);
+    const toTemple=new Matrix4().multiplyMatrices(inverse,mesh.matrixWorld);
+    const vertices=mesh.geometry.attributes.position;
+    for(let i=0;i<vertices.count;i++){
+      point.fromBufferAttribute(vertices,i).applyMatrix4(toTemple);
+      const front=point.z>0&&Math.abs(point.x)<2.8?13:8.4;
+      assert.ok(Math.abs(point.x)>5||Math.abs(point.z)>front,name);
+    }
+  }
+  // Sample the same ground a walker uses, including the temple platform.
+  // The former straight route jumped 2.3 m at its back wall.
+  for(const offset of [-lane,0,lane])for(let i=1;i<road.pts.length;i++){
+    const [a,b]=road.pts[i-1],[c,d]=road.pts[i];
+    const dx=c-a,dz=d-b,len=Math.hypot(dx,dz),n=Math.ceil(len/.08);
+    let last;
+    for(let j=0;j<=n;j++){
+      const x=a+dx*j/n-dz/len*offset,z=b+dz*j/n+dx/len*offset;
+      if(x<735||x>828)continue;
+      const h=walk(x,z);
+      assert.equal(world.resolveCapsule(x,z,h).hitCount,0);
+      if(last!==undefined)assert.ok(Math.abs(h-last)<.21);
+      last=h;
+    }
   }
 });
 

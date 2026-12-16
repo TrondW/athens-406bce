@@ -1,4 +1,20 @@
-import {Matrix4,Quaternion,Vector3} from 'three/webgpu';
+import {Matrix4,Quaternion,Raycaster,Vector3} from 'three/webgpu';
+
+// The Dromos apron and the Melite streets cross older roads and grass.
+// Their actual grades vary across an axle, even on the same triangle.
+export function parkingSurface(roads,soil){
+  const faces=['road-panathenaic_way','road-demosion_sema','road-sacred_way',
+    'road-west_melite_street','road-street_of_marble_workers',
+    'athens-road-moss-verges','athens-road-junction-aprons',
+    'agora-perimeter-paving','athens-stone-road-curbs']
+    .map(name=>roads?.getObjectByName(name)).filter(Boolean);
+  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,1);
+  return (x,z)=>{
+    const y=soil(x,z);
+    ray.ray.origin.set(x,y+1,z);
+    return ray.intersectObjects(faces,true)[0]?.point.y??y;
+  };
+}
 
 // Lowest vertex on the 18-segment iron tyre, relative to the axle-frame
 // origin. The wooden leg ends are level with that origin.

@@ -14,14 +14,28 @@
         "view": "brauron"
       },
       {
-        "status": "open",
+        "status": "interpretation",
         "subject": "Nike bastion and relief sequence",
-        "evidence": "The Acropolis Museum dates the three-sided Nike parapet to around 410 BCE and records reliefs on its outer faces.",
-        "model": "The repeated generic metope figures are placeholders. The surviving slabs, their arrangement and the fit of the sanctuary to the gateway still need separate study.",
+        "evidence": "Around 410 BCE the three exposed sides were enclosed with Pentelic marble slabs about a metre high. North IV and south V show winged Nikai leading bulls. At the southwest corner a seated Athena faces south and traces of a Nike survive on the west face.",
+        "model": "Twenty-eight fields follow the modelled rail posts. The reliefs adapt other draped and seated statues in the project with new wings, folds and cattle. No casts of the Nike parapet were used. The poses, joints, sequence and fit to the gateway are conjectural. Painted ropes, metal brooches and other subjects are omitted.",
         "sources": [
-          "https://www.theacropolismuseum.gr/en/athena-nike-temple-parapet-south-west-corner-slab-athena-and-nike"
+          "https://www.theacropolismuseum.gr/en/athena-nike-temple-parapet-south-west-corner-slab-athena-and-nike",
+          "https://www.theacropolismuseum.gr/en/node/22157",
+          "https://www.theacropolismuseum.gr/en/athena-nike-temple-parapet-south-slab-v-nikai"
         ],
-        "view": "v017"
+        "view": "v018"
+      },
+      {
+        "status": "corrected",
+        "subject": "Athena Nike cella",
+        "view": "v018",
+        "evidence": "YSMA shows four Ionic columns at each end and a solid west wall behind the rear porch. Shear discusses two piers at the east end in place of a continuous wall.",
+        "model": "Removed the western doorway. The front has paired piers, side grilles and closed leaves. The dimensions of the piers, metalwork, closure and porch depths are interpretive. Both porches remain accessible.",
+        "sources": [
+          "https://www.ysma.gr/en/monuments/temple-of-athena-nike/",
+          "https://acropolisrestoration.ysma.gr/wp-content/uploads/2025/05/09_NIKH_%E2%95%AC%CE%A7%E2%95%AC%CE%B6.pdf#page=2",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147361.pdf#page=27"
+        ]
       },
       {
         "status": "corrected",
@@ -39,7 +53,7 @@
       {
         "status": "corrected",
         "subject": "Rail above the Nike parapet",
-        "view": "v017",
+        "view": "v018",
         "evidence": "The surviving sockets in the top of the marble slabs indicate a metal railing.",
         "model": "Replaced the heavy stone coping with a low rail over three sides. Its height, profile, metal finish and post spacing are estimates.",
         "sources": [

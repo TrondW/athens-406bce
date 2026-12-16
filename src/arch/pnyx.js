@@ -49,16 +49,24 @@ export function pnyxPlan(heightAt){
 
 function terrace(m,p){
   // The end of every column of fill follows the two angled returns.
-  const count=rows;
   const pos=(x,i)=>{
-    const z=7+(p.edge(x)-7)*i/count;
+    const z=7+(p.edge(x)-7)*i/rows;
     return [x,p.soil(x,z),z];
   };
+  // Share normals across the terrace. Sample its slope in
+  // metres so the taper at the returns does not distort the normals.
+  // The vertical face behind the wall keeps its own hard edge.
+  const column=x=>Array.from({length:rows+1},(_,i)=>{
+    const [u,y,z]=pos(x,i),h=.39;
+    return m.v(u,y,z,p.soil(u-h,z)-p.soil(u+h,z),2*h,p.soil(u,z-h)-p.soil(u,z+h));
+  });
+  let left=column(-end);
   for(let x=-end;x<end;x+=.5){
-    for(let i=0;i<count;i++)
-      m.quadP(pos(x,i),pos(x,i+1),pos(x+.5,i+1),pos(x+.5,i));
-    const a=pos(x,count),b=pos(x+.5,count);
+    const right=column(x+.5);
+    for(let i=0;i<rows;i++)m.q(left[i],left[i+1],right[i+1],right[i]);
+    const a=pos(x,rows),b=pos(x+.5,rows);
     m.quadP(a,[a[0],a[1]-2.6,a[2]],[b[0],b[1]-2.6,b[2]],b);
+    left=right;
   }
 }
 

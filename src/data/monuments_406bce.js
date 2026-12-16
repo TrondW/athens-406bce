@@ -250,9 +250,10 @@ export const MONUMENTS_406BCE = {
     completed: '522 BCE',
     enu: [-348.60, -468.09],
     bearingDeg: 72.6,
-    W: 9.35,
-    L: 9.85,
-    source: 'OSM way/145662889 + ASCSA',
+    // Local +Z is the eastward entrance axis. The long side faces west.
+    W: 9.85,
+    L: 9.35,
+    source: 'OSM way/145662889 + Gadbery, Hesperia 61 (1992), p. 459, fig. 11',
   },
   aiakeion: {
     name: 'Aiakeion (Walled Open Enclosure)',

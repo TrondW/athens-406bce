@@ -8,6 +8,7 @@ import {filterStaticInstances,selectForGL} from '../world/tree-batches.js';
 // be split into grid cells (e.g. ':c0_1'). Only solid, stationary props
 // qualify. Keep the light frustum even for a stool just behind the eye.
 export function castsStreetShadow(name){
+  if(/^(?:athens-streetfront-awning|athens-wooden-handbarrows|athens-handbarrows-iron-strapping|athens-supply-cart-|agora-cart-timber-rests)/.test(name))return true;
   return /^(?:athens-wicker-baskets-|polyhaven-(?:wooden-(?:tables|crates|stools|buckets)|diphros-stools|attic-(?:clay-pots|(?:red|black)-figure-vases)|terracotta-cooking-pots)|agora:(?:storage-pithoi-|timber-drying-racks)|r46:district-(?:stall-frames|stone-troughs|produce-baskets|roadside-herms)|r38:(?:market-produce-baskets|tripods-burlap-sacks|dyed-cloth-bolts-))/.test(name);
 }
 
@@ -20,15 +21,19 @@ export function prepareGLBatch(mesh){
   // A cemetery tile can extend past the far gate, and a single flight
   // type occurs on several streets. Keep the streamed distance intact.
   const masonry=/^neighborhoods:(?:kerameikos-[^:]+|entry-stairs-(?:contour|\d+step)):/.test(mesh.name);
-  const colonnade=/^(?:Hephaisteion:columns|[^:]+:(?:exterior|interior)-columns)$/.test(mesh.name);
-  if(!mesh.userData.staticPlacements&&!furniture&&!colonnade&&!masonry&&!chamber&&!/^(?:neighborhoods:arch\d+-(?:roof|wall|wood|socle):|attica-.*-(?:bark|foliage)-|Parthenon:(?:columns|porchColumns)$)/.test(mesh.name))return;
+  const colonnade=/^(?:(?:Hephaisteion|TempleOfAthenaNike|IlissosTemple):columns|propylaea:ionic-aisles|[^:]+:(?:exterior|interior)-columns)$/.test(mesh.name);
+  const dedications=/^(?:votive-columns:gilded-tripods|tripodes:choregic-bronze-tripods|agora-black-glazed-skyphoi|acropolis:photogrammetry-)/.test(mesh.name);
+  const fixed=mesh.userData.staticPlacements===true;
+  if(!fixed&&!dedications&&!furniture&&!colonnade&&!masonry&&!chamber&&!/^(?:neighborhoods:arch\d+-(?:roof|wall|wood|socle):|attica-.*-(?:bark|foliage)-|Parthenon:(?:columns|porchColumns)$)/.test(mesh.name))return;
   const g=mesh.geometry;
-  if(mesh.morphTexture||mesh.instanceMatrix.count!==mesh.count||
+  // Campfire rings and tripods reserve more slots than are built. The
+  // authored count is final only for an explicitly immutable pool.
+  if(mesh.morphTexture||mesh.count>mesh.instanceMatrix.count||(!fixed&&mesh.instanceMatrix.count!==mesh.count)||
     Object.values(g.attributes).some(a=>a.isInstancedBufferAttribute||a.data?.isInstancedInterleavedBuffer))return;
   if((g.index?.count??g.attributes.position.count)*mesh.count<(furniture?3600:24000))return;
   // No wind deformation or LOD swaps in the inner colonnades. Keeping the
   // true shaft envelope makes the test at the narrow door much tighter.
-  filterStaticInstances(mesh,chamber||furniture?.08:2,true);
+  filterStaticInstances(mesh,(chamber||furniture) ? .08 : 2,true);
 }
 
 export function createBatchPass(sun,eye) {

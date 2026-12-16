@@ -10,6 +10,8 @@ import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
+import {createGLFinishes} from '../src/materials/gl-finish.js';
+import {pebbleFloor} from '../src/arch/greek-dining.js';
 
 const site=MONUMENTS_406BCE.south_stoa_i,p=southStoaPlan(site);
 const world=new AthensCollisionWorld();
@@ -118,6 +120,41 @@ test('room V has a five-centimetre border, an open drain path and seven couches'
     assert.ok(blockers.some(o=>Math.hypot(o.cx-q.x,o.cz-q.z)<.0001));
     assert.ok(obstacle(b.x,b.z));
   }
+});
+
+test('Room V contacts darken indirect light at the furniture while preserving the centre aisle',()=>{
+  const border=hall.getObjectByName('South Stoa I:pebble');
+  const cement=hall.getObjectByName('South Stoa I:pavement');
+  const gl=createGLFinishes({pbr:null});
+  const {aoMap:map,aoMapIntensity:strength}=gl.convert(cement.material,cement);
+  assert.equal(map,gl.convert(border.material,border).aoMap);
+  assert.equal(map.channel,1);
+  assert.equal(map.format,T.RedFormat);
+  assert.equal(pebbleFloor().aoMap,null);
+  assert.equal(border.material.bumpMap,pebbleFloor().bumpMap);
+  assert.equal(hall.getObjectByName('monument:stepped-crepidoma').material.aoMap,null);
+  const {width,height,data}=map.image;
+  assert.ok(width*height<=256*256);
+  function light(x,z){
+    const ray=new T.Raycaster(at(x,z,1),new T.Vector3(0,-1,0));
+    const {uv1:uv}=ray.intersectObjects([border,cement])[0];
+    return 1-strength*(1-data[Math.floor(uv.y*height)*width+Math.floor(uv.x*width)]/255);
+  }
+  const r=p.rooms[4];
+  near(light(r.x,(r.south+r.north)/2),1);
+  near(light(r.door,r.north-.33),1);
+  for(const t of p.tables){
+    const middle=light(t.x,t.z);
+    assert.ok(middle>.74&&middle<.81);
+    const c=Math.cos(t.angle),s=Math.sin(t.angle);
+    for(const [u,v] of [[.26,-.136],[-.26,-.136],[0,.136]]){
+      const contact=light(t.x+c*u+s*v,t.z+c*v-s*u);
+      assert.ok(contact>.48&&contact<middle-.15);
+    }
+  }
+  for(const f of p.couches)assert.ok(light(f.x,f.z)<.62);
+  assert.ok(data.every(v=>1-strength*(1-v/255)>.49));
+  gl.dispose();
 });
 
 test('east return clears the fountain and the square connects to the raised platform',()=>{

@@ -705,6 +705,10 @@ export function marbleMaterial(o = {}) {
     side,
   });
   mat.name = `stone:${variantName}`;
+  // The node graph uses uniforms, leaving material.color at white. Carry
+  // the same cached values to WebGL without changing the default palette.
+  if(tintHex!=null)mat.userData.stoneTint=tintHex;
+  if(roughOverride!=null)mat.userData.stoneRough=roughOverride;
 
   const wp = positionWorld;
   const archCoord = readSafeArchCoord();

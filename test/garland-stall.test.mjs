@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three/webgpu';
-import {garlandStall,garlandTable} from '../src/living/garland-stall.js';
+import {garlandStall,garlandTable,flowerDisplay,flowerVessels,flowerRims} from '../src/living/garland-stall.js';
 import {buildFestival} from '../src/living/festival.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {cameras} from '../tools/city-views.mjs';
@@ -25,6 +25,37 @@ function span(part,attribute){
   return [min,max];
 }
 const near=(a,b,e=.00002)=>assert.ok(Math.abs(a-b)<e,a+' vs '+b);
+
+test('each secondary flower bunch enters its vessel and the wreaths leave the eave lamp clear',()=>{
+  assert.equal(flowerVessels.length,13);
+  for(const index of [0,1]){
+    const display=flowerDisplay(index),p=display.attributes.position;
+    assert.ok(display.index.count/3<18000);
+    for(const attr of Object.values(display.attributes))assert.ok(attr.array.every(Number.isFinite));
+    const range=name=>{
+      const [offset,count]=display.userData.ranges[name];
+      return display.index.array.subarray(offset,offset+count);
+    };
+    for(const [i,{x,y,z,kind,sc}] of flowerVessels.entries()){
+      let bottom=Infinity,highest=-Infinity;
+      const rim=y+flowerRims[kind]*sc;
+      for(const j of range('vessel-'+i)){
+        const v=p.getY(j)-rim;
+        if(v<0)assert.ok(Math.hypot(p.getX(j)-x,p.getZ(j)-z)<sc*(kind==='painted' ? .08 : .20));
+        bottom=Math.min(bottom,v);
+        highest=Math.max(highest,v);
+      }
+      near(bottom,-.04,.002);
+      assert.ok(highest>.14&&highest<.4);
+    }
+    const ties=new Set();
+    for(const j of range('eaves')){
+      assert.ok(Math.abs(p.getX(j)-1.1)>.25);
+      if(p.getY(j)>2.59)ties.add(p.getX(j).toFixed(1));
+    }
+    assert.equal(ties.size,4);
+  }
+});
 function raycast(part){
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',p);

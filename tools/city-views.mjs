@@ -66,11 +66,12 @@ export const SHOTS = [
   {
     id: 4, batch: 1, district: 'South Slope',
     name: 'Theatre of Dionysus — Timber Koilon & Orchestra',
-    posXZ: [126, 162], dy: 12.0, targetXZ: [92, 102], tdy: 4.0, fov: 48, hour: 16.2,
+    // Look down over the rear of the stage to the floor of the orchestra.
+    posXZ: [122, 153], dy: 50, targetXZ: [95, 106], tdy: 3, fov: 43, hour: 16.2,
   },
   {
     id: 5, batch: 1, district: 'South Slope',
-    name: 'Sanctuary of Dionysus — Temple & Reflecting Court',
+    name: 'Sanctuary of Dionysus — temple and processional approach',
     posXZ: [135, 180], dy: 5.7, targetXZ: [107, 167], tdy: 4.2, fov: 49, hour: 16.4,
   },
   {
@@ -135,8 +136,8 @@ export const SHOTS = [
   },
   {
     id: 18, batch: 1, district: 'Acropolis',
-    name: 'Temple of Athena Nike & SW Bastion Parapet',
-    posXZ: [-190, 31], dy: 10, targetXZ: [-167, 1.5], tdy: 7.2, fov: 47, hour: 16.4,
+    name: 'Temple of Athena Nike and southwest parapet, elevated view',
+    posXZ: [-180.128, 12.367], dy: 13.86, targetXZ: [-172.194, 2.604], tdy: 5.56, fov: 45, hour: 16.1,
   },
   {
     id: 19, batch: 1, district: 'Acropolis',
@@ -236,7 +237,7 @@ export const SHOTS = [
   },
   {
     id: 37, batch: 2, district: 'Agora',
-    name: 'Agora Nymphaeum Reflecting Pool & Guardian Lions',
+    name: 'Agora — market stalls below the Hephaisteion',
     posXZ: [-330, -408], dy: 3.6, targetXZ: [-355, -408], tdy: 3.5, fov: 46, hour: 10.0,
   },
   {
@@ -503,7 +504,7 @@ export const SHOTS = [
   {
     id: 87, batch: 5, district: 'Agrai / Ilissos',
     name: 'Ilissos temple — Ionic porch above the steps',
-    posXZ: [786, 436.5], dy: 1.66, targetXZ: [770.82, 435.5], tdy: 5.12, fov: 47, hour: 8.7,
+    posXZ: [786, 436.5], dy: 1.66, targetXZ: [770.82, 435.5], tdy: 5.12, fov: 47, hour: 7.5,
   },
   {
     id: 88, batch: 5, district: 'Ardettos / Stadion',
@@ -552,7 +553,7 @@ export const SHOTS = [
   },
   {
     id: 97, batch: 5, district: 'South Slope',
-    name: 'Citizen Street Close-Up 3 — Dionysus Festival Crowd',
+    name: 'Sanctuary of Dionysus — festival offerings',
     posXZ: [96, 148], dy: 1.9, targetXZ: [118, 152], tdy: 2.2, fov: 46, hour: 16.2,
   },
   {

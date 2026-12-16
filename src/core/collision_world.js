@@ -1,10 +1,11 @@
-import {bronzePedestal,fountainHouses} from '../city/civic-fixtures.js';
+import {bronzePedestal,fountainHouses,royalSeats,royalBasin} from '../city/civic-fixtures.js';
 import {councilPlan} from '../arch/council.js';
 import {yardObstacles} from '../city/kerameikos-yard.js';
 import {porosPlan} from '../arch/poros-building.js';
+import {twelveGodsPlan,twelveGodsBasin} from '../arch/twelve-gods.js';
 import {masons,workpieces} from '../world/summit-masons.js';
 import {summitStores,storeLayout} from '../world/summit-stores.js';
-import {summitFootprints,summitFixtures} from '../world/summit-votives.js';
+import {summitFootprints,summitFixtures,smallerDedications,exedraWalls} from '../world/summit-votives.js';
 import {koileLoad,koilePoint} from '../city/koile.js';
 import {agraiCrossing} from '../city/agrai.js';
 import {campClearance} from '../city/long-wall-camp.js';
@@ -12,6 +13,7 @@ import {olympieionFloor,olympieionCourses,courseHeight} from '../arch/olympieion
 import {erechtheionBase,erechtheionPlan,northWellEnabled} from '../arch/erechtheion-plan.js';
 import {odeionPlan,odeionLevel,odeionCheeks} from '../arch/odeion.js';
 import {gatewayPlan} from '../arch/propylaea.js';
+import {nikePlan} from '../arch/nike-plan.js';
 import {pnyxPlan} from '../arch/pnyx.js';
 import {dionysosSeatingPlan} from '../arch/dionysos-plan.js';
 import {dionysosSkenePlan} from '../arch/dionysos-skene.js';
@@ -312,7 +314,8 @@ export class AthensCollisionWorld {
         this.addCylinder({cx,cz,radius,minY:y-.12,maxY:y+.83,tag:'acropolis:storage',blocksCamera:false});
       }
     }
-    for(const {pos:[cx,cz],rot,halfW,halfD,radius,h,tag='dedication'} of [...summitFootprints(),...summitFixtures()]){
+    const court=[...summitFootprints(),...summitFixtures(),...smallerDedications(),...exedraWalls()];
+    for(const {pos:[cx,cz],rot,halfW,halfD,radius,h,tag='dedication'} of court){
       const y=heightAt(cx,cz),depth=tag==='dedication'?1.5:.25;
       const base={cx,cz,minY:y-depth,maxY:y+h,tag:'acropolis:'+tag,blocksCamera:tag!=='bench'};
       if(radius)this.addCylinder({...base,radius});
@@ -330,6 +333,16 @@ export class AthensCollisionWorld {
       const rotY = bearingToRotY(m.bearingDeg || 0);
       const h = (m.colH || m.height || 7.5) + 4.0;
 
+      if(id==='altar_twelve_gods'){
+        const {floor,solids}=twelveGodsPlan(m,heightAt);
+        for(const {x,z,w,d,h,tag} of solids){
+          this._addLocalOBB({x:mx,z:mz,rotY},x,z,w/2,d/2,floor-.4,floor+h,'monument:twelve-gods-'+tag);
+        }
+        const {x,z}=twelveGodsBasin,y=heightAt(x,z);
+        this.addCylinder({cx:x,cz:z,radius:.68,minY:y-.02,maxY:y+1.12,
+          tag:'prop:twelve-gods-basin',blocksCamera:true});
+        continue;
+      }
       if(id==='state_prison'){
         const spec={x:mx,z:mz,rotY};
         for(const {x,z,w,d} of porosPlan(m).solid)
@@ -660,9 +673,25 @@ export class AthensCollisionWorld {
         continue;
       }
 
+      if(id==='athena_nike'){
+        // The bronze leaves are shut. Neither porch is part of the
+        // closed cella. Its solid western wall stops before the columns.
+        const p=nikePlan(m),site={x:mx,z:mz,rotY},base=gy+4.2;
+        const barrier=(x,z,w,d,tag,top=base+m.colH)=>this._addLocalOBB(
+          site,x,z,w/2,d/2,base-1,top,'monument:athena_nike-'+tag,{blocksCamera:true});
+        barrier(0,(p.z1+p.z0)/2,p.cw,p.z1-p.z0,'cella');
+        for(const side of [-1,1]){
+          for(const x of p.xs)this._addLocalCyl(site,x,side*p.zP,p.radius,
+            base-.3,base+m.colH,'monument:athena_nike-column',{blocksCamera:true});
+          barrier(side*5.6,0,.28,13.5,'parapet',base+.63);
+        }
+        barrier(0,-6.5,11.4,.28,'parapet',base+.63);
+        continue;
+      }
+
       // Peripteral temples: solid inner marble cella (54% W x 60% L) PLUS perimeter column cylinders
       // so approach stairs & peristyle stay walkable while players weave cleanly between solid marble columns!
-      const isTemple = id === 'athena_nike' || id === 'olympieion' || id === 'temple_ares';
+      const isTemple = id === 'olympieion' || id === 'temple_ares';
       const scaleW = isTemple ? 0.54 : 0.88;
       const scaleL = isTemple ? 0.60 : 0.88;
       this.addOBB({
@@ -718,6 +747,15 @@ export class AthensCollisionWorld {
     const grade=heightAt(...koilePoint(0,0));
     this._addLocalOBB(koileLoad,0,.036,1.136,.3,grade-.23,grade+1.5,'prop:koile-jars');
     this._addLocalOBB(koileLoad,1.493,-.018,.342,.321,grade-.37,grade+.61,'prop:koile-basket');
+
+    for(const {x,z,ry} of royalSeats){
+      const y=heightAt(x,z);
+      this.addOBB({cx:x,cz:z,halfW:1.27,halfD:.34,rotY:ry,minY:y-.26,maxY:y+.57,
+        tag:'prop:royal-seat',blocksCamera:true});
+    }
+    const basinY=heightAt(royalBasin.x,royalBasin.z);
+    this.addCylinder({cx:royalBasin.x,cz:royalBasin.z,radius:.68,minY:basinY-.02,maxY:basinY+1.12,
+      tag:'prop:royal-basin',blocksCamera:true});
 
     // Street of the Tripods hero monuments, marble benches & wooden carts
     // Tripods foreground market handbarrow & supply cart

@@ -91,6 +91,11 @@ test('each district study has either a city camera or a local building lens',()=
   }
 });
 
+test('Cycles retains the separate leaf and petal colours in a florist batch',()=>{
+  const name='agora-myrtle-wreaths-and-flowers';
+  assert.equal(districtFinish({name,geometry:{attributes:{color:{itemSize:3}}}}),'pigment');
+});
+
 test('cycles distinguishes structural shadow batches from projected shadows',()=>{
   const material=(name,key,extra)=>districtFinish({name,material:{name:key,...extra}});
   assert.equal(material('themistoclean-city-wall:batched-shadow','themistoclean-wall-mudbrick'),'MudbrickWall');

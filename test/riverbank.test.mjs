@@ -27,9 +27,11 @@ test('channel sections preserve all the stone and can cull distant banks from th
     total+=position.count/3;
     if(frustum.intersectsSphere(bound))drawn+=position.count/3;
   }
-  // The west reach now bends around the Kerameikos lots and follows
-  // the Sacred Way through its own opening in the wall.
-  assert.equal(total,287596);
-  assert.equal(boulderPlaced.length,1497);
+  // The two open spans restore 1,324 bank faces along the Sacred Way.
+  // The longer exposed reach adds 53 angular stones. Keep the Ilissos
+  // and the Agora drain independently accounted for in the totals.
+  const eridanos=122,ilissos=1428;
+  assert.equal(boulderPlaced.length,eridanos+ilissos);
+  assert.equal(total,25144+1216+eridanos*80+ilissos*180);
   assert.ok(drawn<total/2,drawn+' triangles');
 });

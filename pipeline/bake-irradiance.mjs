@@ -15,12 +15,12 @@ import {bearingToRotY} from '../src/geo/enu.js';
 import {computeAthensSkyState} from '../src/geo/ephemeris.js';
 import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
-import {hephaisteionLevel,hephaisteionPlan} from '../src/arch/hephaisteion.js';
-import {ilissosPlan} from '../src/arch/ilissos.js';
+import {hephaisteionLevel,buildHephaisteion} from '../src/arch/hephaisteion.js';
+import {getSculptedFigureGeometry} from '../src/world/athens_sculptures.js';
 import {buildDionysosSkene} from '../src/arch/dionysos-skene.js';
 import {buildDionysosAuditorium} from '../src/arch/dionysos-auditorium.js';
 import {buildPnyx} from '../src/arch/pnyx.js';
-import {buildPorosBuilding,buildRoyalStoa,buildZeusStoa,buildPaintedStoa,buildSouthStoa,buildAsclepieion,buildUnfinishedOlympieion,buildCouncilHall,buildAgoraTholos,buildPropylaea,buildErechtheion,buildOdeionOfPericles} from '../src/world/athens_monuments.js';
+import {buildTwelveGodsAltar,buildIlissosTemple,buildNikeBastion,buildPorosBuilding,buildRoyalStoa,buildZeusStoa,buildPaintedStoa,buildSouthStoa,buildAsclepieion,buildUnfinishedOlympieion,buildCouncilHall,buildAgoraTholos,buildPropylaea,buildErechtheion,buildOdeionOfPericles} from '../src/world/athens_monuments.js';
 import {maidenGeometry,offlineMonument,visitMonument} from './monument-models.mjs';
 import {barrowPose} from '../src/city/barrow.js';
 import {buildParthenon,parthenonFloor,approaches,parthenon as p,chamberLamps} from '../src/arch/parthenon.js';
@@ -50,6 +50,15 @@ const profile=approaches(base,heightAt), temple=monuments.parthenon;
 // Use the actual porches and entrances in the tracer. A filled-in bounding
 // box shades the whole space below a colonnade or a clerestory.
 const civicSites={
+  altar_twelve_gods:buildTwelveGodsAltar,
+  artemis_agrotera:buildIlissosTemple,
+  athena_nike:()=>buildNikeBastion(reliefFigures()),
+  hephaisteion:()=>{
+    const {enu:[x,z],bearingDeg}=monuments.hephaisteion;
+    return buildHephaisteion({figure:getSculptedFigureGeometry}).finalize({
+      position:[x,hephaisteionLevel(heightAt),z],rotY:bearingToRotY(bearingDeg),ao:false
+    });
+  },
   state_prison:buildPorosBuilding,royal_stoa:buildRoyalStoa,stoa_zeus:buildZeusStoa,stoa_poikile:buildPaintedStoa,
   south_stoa_i:buildSouthStoa,asclepieion:buildAsclepieion,tholos:buildAgoraTholos,
   old_bouleuterion_metroon:()=>buildCouncilHall(monuments.old_bouleuterion_metroon),
@@ -156,19 +165,23 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
     if(key==='propylaea'||key==='erechtheion'){
       const caryatidScan=key==='erechtheion'?await maidenGeometry():null;
       const hall=offlineMonument(caryatidScan?()=>buildErechtheion({caryatidScan}):buildPropylaea);
-      visitMonument(hall,(label,g,m,finish)=>{
+      visitMonument(hall,(label,g,m,finish,tint)=>{
         const name=label+' '+finish;
         const color=/sacred-olive/.test(name)?[.088,.12,.049]:/bronze/.test(name)?[.13,.086,.046]:
           /cedar|timber/.test(name)?timber:/blue/.test(name)?[.028,.072,.158]:/gold|gilt/.test(name)?gold:marble;
-        mesh(g,m,color);
+        mesh(g,m,tint==null?color:new Color(tint).toArray());
       });
       continue;
     }
     if(Object.hasOwn(civicSites,key)){
       const hall=offlineMonument(civicSites[key]);
-      visitMonument(hall,(label,g,m,finish)=>{
+      visitMonument(hall,(label,g,m,finish,tint)=>{
         const name=finish+' '+label;
-        mesh(g,m,/timber|cedar|boards|rafters|doorways/i.test(name)?timber:/terracotta|cinnabar|tile/i.test(name)?
+        if(tint!=null)return mesh(g,m,new Color(tint).toArray());
+        if(/altar-ash/.test(label))return mesh(g,m,[.18,.156,.119]);
+        if(/gold|gilt/i.test(finish))return mesh(g,m,gold);
+        if(/bronze/i.test(finish))return mesh(g,m,[.13,.086,.046]);
+        mesh(g,m,/timber|cedar|boards|rafters|doorways/i.test(name)?timber:/terracotta|cinnabar|tile|IlissosTemple:roof/i.test(name)?
           [.42,.155,.068]:/poros|plasterBrick/.test(name)?[.55,.438,.322]:marble);
       });
       continue;
@@ -182,28 +195,6 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
       continue;
     }
     if(!(width>0&&depth>0))continue;
-    if(key==='hephaisteion'){
-      const p=hephaisteionPlan('open'),base=pose(x,hephaisteionLevel(heightAt),z,bearingToRotY(t.bearingDeg));
-      const solid=(x,z,w,d,h,y=0)=>mesh(box,base.clone().multiply(pose(x,y+h/2,z,0,w,h,d)),marble);
-      solid(0,0,p.W,p.L,1.08,-1.08);
-      solid(0,0,p.W,p.L,2.35,p.colH);
-      for(const wall of p.walls)solid(wall.x,wall.z,wall.width,wall.depth,p.colH);
-      for(const [u,v] of p.positions)solid(u,v,p.D,p.D,p.colH);
-      for(const u of p.pxs)for(const v of [p.zPorchF,p.zPorchB])solid(u,v,p.pD,p.pD,p.colH);
-      solid(0,p.dais.z,p.dais.width,p.dais.depth,p.dais.height,p.floorY);
-      continue;
-    }
-    if(key==='artemis_agrotera'){
-      const p=ilissosPlan(t),base=pose(x,heightAt(x,z)+1,z,bearingToRotY(t.bearingDeg));
-      const solid=(x,z,w,d,h,y=0)=>mesh(box,base.clone().multiply(pose(x,y+h/2,z,0,w,h,d)),marble);
-      solid(0,(p.z0+p.z1)/2,p.cw,p.z1-p.z0,t.colH);
-      solid(0,0,t.W,t.L,t.entablature,t.colH);
-      for(const side of [-1,1]){
-        solid(side*(p.cw-p.t)/2,p.z1+p.frontAntae/2,p.t,p.frontAntae,t.colH);
-        for(const u of p.xs)solid(u,p.zP*side,t.D,t.D,t.colH);
-      }
-      continue;
-    }
     const H=t.colH||t.H||5;
     mesh(box,pose(x,heightAt(x,z)+H*.5,z,bearingToRotY(t.bearingDeg||0),width*.86,H+2,depth*.86),marble);
   }

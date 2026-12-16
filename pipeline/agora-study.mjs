@@ -7,6 +7,8 @@ import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
 import * as T from 'three/webgpu';
 import {maidenGeometry,offlineMonument,visitMonument} from './monument-models.mjs';
+import {reliefFigures} from './parthenon-bands.mjs';
+import {buildNikeBastion} from '../src/world/athens_monuments.js';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
 import {bearingToRotY} from '../src/geo/enu.js';
 import {buildSouthCliffGeometry,buildAtticaCoreGeometry,buildAtticaBasinGeometry} from '../src/world/athens_terrain_mesh.js';
@@ -82,13 +84,15 @@ async function exportGroup(build){
     visitMonument(building,(label,g,pose,key)=>{
       const name=key+' '+label;
       const finish=/^monument:approach-stairs-south-stoa/.test(label)?'limestone':
-        /propylaea:marble|approach-stairs-propylaea|propylaea:roof/.test(name)?'marbleTrim':palette[label.split(':').at(-1).replace(/^(?:skene|ikria)-/,'')]??
+        /propylaea:marble|approach-(?:stairs|cheeks)-(?:propylaea|athena-nike)|propylaea:roof/.test(name)?'marbleTrim':palette[label.split(':').at(-1).replace(/^(?:skene|ikria)-/,'')]??
         (/madder/.test(name)?'dadoRed':/blue/.test(name)?'egyptianBlue':/timber|beam|rafter|planks|stairs|pins|worn|repair/i.test(name)?'cedar':/roof|tile|antefix|terracotta/i.test(name)?'terracottaRoof':
          /bronze/.test(name)?'bronze':/poros/.test(name)?'palePoros':/pentelic/.test(name)?'marbleTrim':'limestone');
       emit(label,finish,g,pose.premultiply(worldToSite));
     });
   }
   append(hall);
+  if(sceneId==='propylaea')
+    append(offlineMonument(()=>buildNikeBastion(reliefFigures())));
   if(sceneId==='council'){
     if(parts.filter(p=>p.label.endsWith('-columns')).length!==67)throw Error('Incomplete stoa');
     const old=offlineMonument(()=>buildCouncilHall(MONUMENTS_406BCE.old_bouleuterion_metroon));
@@ -119,6 +123,8 @@ async function propylaea(){
   shot('approach','Western ramp',[.64,.7,22.6],[0,5.1,5],54,14.2);
   shot('aisle','Ionic aisle',[.4,1.68,7.8],[0,5.7,-3],71,15,1);
   shot('north','Northern hall',[-10.94,1.68,13.22],[-14.53,2.5,14.77],66,13,1);
+  shot('nike-west','Bastion of Athena Nike',[28.061,.749,42.899],[20.161,3.259,33.109],43,16.1,-.27);
+  shot('nike-north','Parapet at the approach',[8.661,.549,38.299],[14.861,2.499,31.599],46,17.2,-.12);
 }
 async function erechtheion(){
   const caryatidScan=await maidenGeometry();

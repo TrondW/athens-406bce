@@ -1,5 +1,8 @@
 import {bronzePedestal} from '../city/civic-fixtures.js';
-import {honorifics,votives,votiveWidth,steleCluster,choregicSpots,summitUrns,summitBraziers} from './summit-votives.js';
+import {
+  honorifics,votives,votiveWidth,steleCluster,choregicSpots,summitUrns,summitBraziers,
+  lemnia,nikephoros,inscribedBase,courtHerms,exedrae,exedraArc,exedraSegments,steleSpecs,tripodSpecs,trapezaSpecs,hermSpecs,baseSpecs
+} from './summit-votives.js';
 import {maidenHeight} from '../arch/erechtheion-plan.js';
 import {roadsidePlots,kerameikosFurnishings} from '../city/kerameikos-plots.js';
 import {mountHermHeads} from '../streaming/doorway-herm.js';
@@ -23,7 +26,7 @@ import { athenaSpec } from '../sculpt/athena.js';
 import { makeFigure } from '../sculpt/figure.js';
 import { helmet } from '../sculpt/athena.js';
 import { STATUE_TYPES, PED_TYPES } from '../sculpt/statuary.js';
-import {chariotPair,charioteer,easternCorners} from '../arch/pediment-chariots.js';
+import {chariotPair,charioteer,easternCorners,chariotReins} from '../arch/pediment-chariots.js';
 import {pedimentSlots,seatPedimentFigure} from '../arch/pediment-seating.js';
 import { composePediment } from '../sculpt/pediment.js';
 import { meshRegion, mergeGeos, withColor } from '../sculpt/bakeutil.js';
@@ -925,7 +928,13 @@ export function buildParthenonPediments(materials) {
     totalFigs += placements.length;
   }
 
-  console.log(`[acropolis-sculpt] Parthenon East & West Pediments (${totalFigs} figures) in ${Math.round(performance.now() - t0)} ms`);
+  const reinFinish=materials ? (materials.bronze??new THREE.MeshBasicMaterial({name:'bronze'})) : bronzeMaterial();
+  const reins=new THREE.Mesh(chariotReins(pGrp),reinFinish);
+  reins.name='parthenon-chariots:bronze-reins';
+  reins.castShadow=true;
+  reins.receiveShadow=true;
+  pGrp.add(reins);
+  console.log(`[acropolis-sculpt] Parthenon East & West Pediments (${totalFigs} placements) in ${Math.round(performance.now() - t0)} ms`);
   return pGrp;
 }
 
@@ -1976,10 +1985,10 @@ function buildAthenaLemniaMonument() {
   const g = new THREE.Group();
   g.name = 'acropolis-athena-lemnia';
   // Pulled slightly forward/inward so BOTH her full bronze figure AND marble pedestal frame 100% cleanly inside V2!
-  const wx = -99.5, wz = -27.5;
+  const [wx,wz]=lemnia.pos;
   const wy = heightAt(wx, wz) - 0.12;
   g.position.set(wx, wy, wz);
-  g.rotation.y = -1.25; // Facing WNW toward arriving pilgrims exiting the Propylaea (heroic in V1 & V2!)
+  g.rotation.y = lemnia.rot;
 
   const pentelic = marbleMaterial({ variant: 'pentelic' });
   const poros = marbleMaterial({ variant: 'poros' });
@@ -2103,10 +2112,7 @@ function buildClassicalAthenianHerms() {
     { pos: [-379.5, -494.5], rot: 1.48 },
     { pos: [-362.5, -471.5], rot: 1.42 },
     { pos: [-369.0, -464.5], rot: 1.32 },
-    // Acropolis Panathenaic Way (removed immediate V2 foreground white Herm [-97.5, -38.5]!)
-    { pos: [-86.0, -26.5], rot: 2.85 },
-    { pos: [-66.5, -37.5], rot: 0.18 },
-    { pos: [-52.0, -26.0], rot: 2.95 },
+    ...courtHerms,
     // Dipylon Gate / Kerameikos Panathenaic Way (View 9!)
     ...kerameikosFurnishings.herms,
   ];
@@ -2236,10 +2242,10 @@ function buildSanctuaryRecliningDionysus() {
 function buildArmedAthenaVotive() {
   const g = new THREE.Group();
   g.name = 'acropolis-athena-armed-votive';
-  const wx = -64.5, wz = -24.5;
+  const [wx,wz]=nikephoros.pos;
   const wy = heightAt(wx, wz) - 0.12;
   g.position.set(wx, wy, wz);
-  g.rotation.y = -0.55; // Facing NNW toward the Panathenaic Way & View 2 camera
+  g.rotation.y = nikephoros.rot;
 
   const pentelic = marbleMaterial({ variant: 'pentelic' });
   const poros = marbleMaterial({ variant: 'poros' });
@@ -2295,10 +2301,7 @@ function buildSanctuaryExedraeAndBases() {
   const dedInscMat = makeGreekInscriptionPlaqueMaterial('ΑΝΕΘΗΚΕΝ  ΑΘΗΝΑΙ');
 
   const exedraSpecs = [
-    // Acropolis Panathenaic Way North overlook (V2)
-    { pos: [-74.0, -44.0], rot: 0.08, r: 3.0 },
-    // Acropolis Panathenaic Way South terrace (V2)
-    { pos: [-56.0, -17.0], rot: Math.PI - 0.14, r: 2.85 },
+    ...exedrae,
     // Sanctuary of Dionysus / Theatre forecourt (V6)
     { pos: [92.0, 152.5], rot: 0.42, r: 3.1 },
   ];
@@ -2311,8 +2314,8 @@ function buildSanctuaryExedraeAndBases() {
     eg.rotation.y = ex.rot;
 
     const R = ex.r;
-    const segs = 10;
-    const arcSpan = Math.PI * 0.78;
+    const segs = exedraSegments;
+    const arcSpan = exedraArc;
     const startAng = -arcSpan * 0.5;
     const stepAng = arcSpan / segs;
 
@@ -2373,7 +2376,7 @@ function buildSanctuaryExedraeAndBases() {
 
   // Restrained Inscribed Marble Dedication Bases (pruned V2 immediate foreground clutter!)
   const baseSpecs = [
-    { pos: [-60.5, -35.5], rot: 0.15, w: 1.70, d: 1.15 },
+    inscribedBase,
     { pos: [110.5, 144.0], rot: 0.18, w: 1.75, d: 1.25 },
     { pos: [98.0, 155.5],  rot: 0.30, w: 1.65, d: 1.15 },
   ];
@@ -2825,23 +2828,6 @@ function buildAcropolisSummitDedications() {
   steleInscGeo.translate(0, 1.44, 0.112);
 
   // 9 organic asymmetric placements clustered near existing sanctuaries & Sacred Way edges (NEVER a regular grid!)
-  const steleSpecs = [
-    // South-west Promachos sanctuary cluster (2 paired stelae slightly canted toward Sacred Way)
-    { x: -104.8, z: -25.2, rot:  0.42, sc: 0.96, sy: 1.04 },
-    { x: -103.4, z: -23.6, rot:  0.18, sc: 0.90, sy: 0.88 },
-    // North-west flank behind Cluster A & Promachos
-    { x:  -97.2, z: -41.4, rot:  2.78, sc: 1.02, sy: 1.08 },
-    { x:  -95.4, z: -42.5, rot:  2.42, sc: 0.92, sy: 0.91 },
-    // South Sacred Way mid-cluster east of Athena Lemnia
-    { x:  -82.6, z: -18.2, rot: -0.32, sc: 1.04, sy: 1.12 },
-    { x:  -80.8, z: -17.4, rot: -0.58, sc: 0.94, sy: 0.94 },
-    // North Sacred Way cluster between Exedra & Cluster B
-    { x:  -71.4, z: -38.8, rot:  2.95, sc: 1.00, sy: 1.05 },
-    // Midground South-East cluster approaching Parthenon West terrace
-    { x:  -61.6, z: -15.4, rot: -0.45, sc: 0.98, sy: 1.06 },
-    // North-East terrace cluster (well west of 09 Erechtheion sightline x <= -34)
-    { x:  -46.8, z: -37.2, rot:  2.62, sc: 1.02, sy: 1.02 },
-  ];
 
   const steleIM = new THREE.InstancedMesh(decreeSteleGeo, agedPentelic, steleSpecs.length);
   steleIM.name = 'acropolis-ded:decree-stelae';
@@ -2875,20 +2861,12 @@ function buildAcropolisSummitDedications() {
   const triPedGeo = mergeSimpleGeos(triPedGeos);
 
   const triLegs = buildLionTripodGeo(1.14);
-  triLegs.translate(0, 1.20, 0);
-  const triBowl = buildGadroonedBowlGeo();
-  triBowl.translate(0, 1.22, 0);
+  triLegs.translate(0, 1.24, 0);
+  const triBowl = buildGadroonedBowlGeo({tripod:true});
+  triBowl.translate(0, 1.215, 0);
   const triPlinth = new THREE.CylinderGeometry(0.42, 0.48, 0.10, 14);
   triPlinth.translate(0, 0.05, 0);
   const delphicTripodGeo = mergeSimpleGeos([triPlinth, triLegs, triBowl]);
-
-  const tripodSpecs = [
-    { x: -103.6, z: -38.6, rot:  0.85, sc: 1.04 }, // SW-NW framing Promachos approach
-    { x:  -92.4, z: -18.4, rot: -0.25, sc: 1.06 }, // South flank opposite Promachos
-    { x:  -76.8, z: -33.2, rot:  2.20, sc: 0.96 }, // Midground north rim past Promachos
-    { x:  -69.6, z: -22.2, rot: -0.62, sc: 1.02 }, // South Sacred Way anchor near Armed Athena
-    { x:  -53.4, z: -34.6, rot:  2.55, sc: 1.00 }, // Upper Sacred Way north flank toward Parthenon
-  ];
 
   const triPedIM = new THREE.InstancedMesh(triPedGeo, warmPentelic, tripodSpecs.length);
   triPedIM.name = 'acropolis-ded:tripod-pedestals';
@@ -2945,14 +2923,6 @@ function buildAcropolisSummitDedications() {
   vesselGeos.push(jugBody);
   const trapezaVesselGeo = mergeSimpleGeos(vesselGeos);
 
-  const trapezaSpecs = [
-    { x: -105.4, z: -31.8, rot:  1.42, sc: 1.02 }, // Near Promachos west worshippers (Cluster A)
-    { x:  -92.8, z: -24.4, rot:  0.12, sc: 0.98 }, // South side of Athena Promachos plinth
-    { x:  -82.8, z: -36.8, rot: -0.22, sc: 1.04 }, // North-east of Promachos along Sacred Way
-    { x:  -73.2, z: -19.2, rot:  0.28, sc: 0.96 }, // South sanctuary cluster
-    { x:  -57.4, z: -31.2, rot: -0.15, sc: 1.00 }, // Midground Sacred Way altar table
-  ];
-
   const trapIM = new THREE.InstancedMesh(trapezaStoneGeo, warmPentelic, trapezaSpecs.length);
   trapIM.name = 'acropolis-ded:offering-tables';
   trapIM.castShadow = true; trapIM.receiveShadow = true;
@@ -2996,12 +2966,6 @@ function buildAcropolisSummitDedications() {
   hermGeos.push(hBeard);
   const weatheredHermGeo = mergeSimpleGeos(hermGeos);
 
-  const hermSpecs = [
-    { x: -101.8, z: -21.2, rot:  0.68, sc: 1.02 }, // Near Lemnia sanctuary entrance
-    { x:  -77.6, z: -28.6, rot:  2.75, sc: 0.98 }, // Sacred Way threshold marker
-    { x:  -48.6, z: -21.6, rot: -0.92, sc: 1.00 }, // Parthenon West approach boundary
-  ];
-
   const hermIM = new THREE.InstancedMesh(weatheredHermGeo, porosStone, hermSpecs.length);
   hermIM.name = 'acropolis-ded:sanctuary-herms';
   hermIM.castShadow = true; hermIM.receiveShadow = true;
@@ -3034,11 +2998,6 @@ function buildAcropolisSummitDedications() {
   vBowl.translate(0.32, 1.095, 0.04);
   ringGeos.push(vBowl);
   const dedBaseBronzeGeo = mergeSimpleGeos(ringGeos);
-
-  const baseSpecs = [
-    { x: -85.8, z: -32.2, rot:  0.22, sc: 1.00 }, // East side of Promachos plinth
-    { x: -63.4, z: -40.8, rot:  2.84, sc: 1.04 }, // North terrace near decree stelae
-  ];
 
   const baseIM = new THREE.InstancedMesh(dedBaseGeo, porosStone, baseSpecs.length);
   baseIM.name = 'acropolis-ded:stepped-bases';

@@ -36,7 +36,9 @@ export function royalBenches({W,D}){
 export const royalPorch={
   columns:[[3.47,6.55],[5.737,6.55],[7.90,6.55],[3.47,4.77],[7.90,4.77]],
   diameter:.33,
-  lawBase:{x:3.98,z:5.10,w:.43,d:2.43},
+  // Shear 1971, p. 251 n. 18. The 1.90 m remnant was recut, so the
+  // original length is estimated from three adjacent tablets.
+  lawBase:{x:3.98,z:5.10,w:.54,d:2.33,tabletWidth:.72,tabletThickness:.19},
 };
 
 export function agoraStoa({ stoaPlan, W, D }) {

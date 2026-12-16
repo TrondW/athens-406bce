@@ -154,9 +154,22 @@
         "status": "interpretation",
         "subject": "Depth of the pediment shelf",
         "evidence": "Rhys Carpenter gives the east shelf depth as 0.90 m. On page 13 he explains how a seated figure in profile can occupy less depth than one facing forward.",
-        "model": "The two shelves give roughly 0.89 m of level support. Each figure is turned and scaled to fit its ledge and clear the cornice. The colours, precise poses and allocation of the 51 figures remain conjectural. Later casts stand in for lost forms. Some hands and drapery project beyond the stone.",
+        "model": "The two shelves give roughly 0.89 m of level support. Each figure is turned and scaled to fit its ledge and clear the cornice. The colours, precise poses and allocation of the 51 sculptural groups remain conjectural. Later casts stand in for lost forms. Some hands and drapery project beyond the stone.",
         "sources": [
           "https://www.ascsa.edu.gr/uploads/media/hesperia/146567.pdf#page=14"
+        ],
+        "view": "v010"
+      },
+      {
+        "status": "interpretation",
+        "subject": "Helios and Selene on the east pediment",
+        "evidence": "The Acropolis Museum records the rising team of Helios, the sinking team of Selene and surviving portions of both drivers. Drill holes indicate metal fittings at the mouths of the horses of Helios.",
+        "model": "The two corner groups replace six repeated reclining figures. Each driver guides four horses, in two overlapping pairs. Their heads, harness, dimensions and the drivers’ poses are reconstructed. The surrounding reclining figures still use substitute forms.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/parthenon-east-pediment-pair-horses",
+          "https://www.theacropolismuseum.gr/en/node/23868",
+          "https://www.theacropolismuseum.gr/en/parthenon-east-pediment-hand-helios-sun",
+          "https://www.theacropolismuseum.gr/en/parthenon-east-pediment-selene"
         ],
         "view": "v010"
       },

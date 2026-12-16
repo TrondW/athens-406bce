@@ -14,9 +14,10 @@ const reed=[0x996539,0xc39052,0xa4723c,0xb78246,0xc49861];
 export const garlandTable={x:-357.74,z:-473.26,w:1.43,d:.62,h:.816};
 const posts=[[-358.50,-473.70,2.67],[-356.84,-473.69,2.78]];
 
-export function garlandStall(floor,world){
-  const {x,z,w,d,h}=garlandTable,top=floor(x,z)+h;
-  const rng=mulberry32(845),choose=a=>a[Math.floor(rng()*a.length)];
+// The two tiered displays use the same leaf, blossom and tying patterns
+// as the foreground stand with fewer subdivisions for the finer details.
+function floralWork(top,seed,compact=false){
+  const rng=mulberry32(seed),choose=a=>a[Math.floor(rng()*a.length)];
   const positions=[],colors=[],wind=[],indices=[],ranges={};
   const tint=new T.Color(),tmp=v(0,0,0);
   function point(p,col,intensity=1,breeze=0){
@@ -96,7 +97,7 @@ export function garlandStall(floor,world){
       if(grounded)p.y=Math.max(top+.0006,p.y);
       return p;
     };
-    patch(4,2,(t,u)=>point(profile(t,1-2*u),dye,(u===.5?1.31:.84)*(.66+.44*t),motion*t));
+    patch(compact?2:4,2,(t,u)=>point(profile(t,1-2*u),dye,(u===.5?1.31:.84)*(.66+.44*t),motion*t));
   }
   function bloom(center,axis,r,col,petals,eye,motion){
     const side=axis.clone().cross(east).normalize(),other=axis.clone().cross(side),phase=rng()*tau;
@@ -106,7 +107,7 @@ export function garlandStall(floor,world){
       const a=phase+tau*(i+.14*rng())/petals;
       const radial=around(a),across=around(a+PI/2);
       const roll=.12+.42*rng(),length=r*(.81+.23*rng());
-      patch(3,3,(t,u)=>{
+      patch(compact?2:3,compact?2:3,(t,u)=>{
         const k=1-u*2;
         const p=center.clone().addScaledVector(radial,length*(.03+t*(1-.15*k*k)))
           .addScaledVector(across,length*k*width*(.06+sin(2.67*t)))
@@ -118,7 +119,7 @@ export function garlandStall(floor,world){
     const mid=point(crown,eye,1,motion);
     for(let i=0;i<10;i++)point(center.clone().addScaledVector(around(i*tau/10),r*.24),eye,.68+.42*rng(),motion);
     for(let i=0;i<10;i++)indices.push(mid,mid+i+1,mid+1+(i+1)%10);
-    if(petals===5){
+    if(petals===5&&!compact){
       for(let i=0;i<9;i++){
         const a=i*2.4;
         const p=crown.clone().addScaledVector(around(a),r*.46).addScaledVector(axis,r*.36);
@@ -173,11 +174,12 @@ export function garlandStall(floor,world){
     for(const sign of [-1,1]){
       const path=Array.from({length:24},(_,k)=>at(sign*(k*PI/21-.12)));
       pipe(path,.0041,28,0x806238,false,6);
-      for(let k=0;k<37;k++){
+      const leaves=compact?17:37;
+      for(let k=0;k<leaves;k++){
         if(unfinished&&sign===1&&k<15)continue;
-        const a=sign*(PI*(k+.3)/37),node=at(a),tangent=radial(a-PI*.5*sign);
+        const a=sign*(PI*(k+.3)/leaves),node=at(a),tangent=radial(a-PI*.5*sign);
         const side=radial(a);
-        for(const direction of (unfinished?[-1,1]:[-1,.15,1])){
+        for(const direction of (unfinished||compact?[-1,1]:[-1,.15,1])){
           const axis=tangent.clone().addScaledVector(side,direction*(.58+rng()*.86))
             .addScaledVector(normal,.06+.44*rng()).normalize();
           const vein=axis.clone().cross(normal).normalize().applyAxisAngle(axis,rng()-.5);
@@ -197,6 +199,22 @@ export function garlandStall(floor,world){
     }
   }
 
+  function finish(){
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(wind,2));
+    g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    g.setIndex(indices);
+    g.computeVertexNormals();
+    g.userData.ranges=ranges;
+    return g;
+  }
+  return {rng,choose,indices,point,patch,part,append,pipe,wood,leaf,bloom,sprig,bouquet,wreath,finish};
+}
+
+export function garlandStall(floor,world){
+  const {x,z,w,d,h}=garlandTable,top=floor(x,z)+h;
+  const {rng,choose,indices,point,patch,part,append,pipe,wood,leaf,bloom,sprig,bouquet,wreath,finish}=floralWork(top,845);
   part('trestle',()=>{
     const fx=w*.41,fz=d*.41;
     for(const dx of [-fx,fx]){
@@ -377,12 +395,64 @@ export function garlandStall(floor,world){
     bouquet(a,y-.003,b,25,[0xb44e26,0x8f4797,0x763853]);
     world.addCylinder({cx:a,cz:b,radius:.208,minY:y-.02,maxY:y+.59,tag:'market',blocksCamera:false});
   });
-  const g=new T.BufferGeometry();
-  g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
-  g.setAttribute('uv',new T.Float32BufferAttribute(wind,2));
-  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  g.setIndex(indices);
-  g.computeVertexNormals();
-  g.userData.ranges=ranges;
-  return g;
+  return finish();
+}
+
+
+// Three tiers behind the shopfront. Vessel positions are measured at
+// the foot. Each bunch starts below its own rim, within the opening.
+export const flowerVessels=[
+  { x: -1.32, y: 0.55, z: 0.72, kind: 'painted', sc: 0.96, bloom: 'lav' },
+  { x: -0.68, y: 0.55, z: 0.74, kind: 'basket',  sc: 0.98, bloom: 'rose' },
+  { x:  0.04, y: 0.55, z: 0.70, kind: 'bowl',    sc: 1.12, bloom: 'lav' },
+  { x:  0.76, y: 0.55, z: 0.74, kind: 'basket',  sc: 0.92, bloom: 'saf' },
+  { x:  1.34, y: 0.55, z: 0.70, kind: 'bowl',    sc: 1.00, bloom: 'rose' },
+  { x: -1.24, y: 0.91, z: 0.12, kind: 'bowl',    sc: 1.08, bloom: 'rose' },
+  { x: -0.46, y: 0.91, z: 0.08, kind: 'painted', sc: 0.88, bloom: 'lav' },
+  { x:  0.32, y: 0.91, z: 0.12, kind: 'basket',  sc: 1.02, bloom: 'lav' },
+  { x:  1.12, y: 0.91, z: 0.10, kind: 'painted', sc: 0.94, bloom: 'saf' },
+  { x: -1.16, y: 1.23, z: -0.48, kind: 'painted', sc: 0.98, bloom: 'lav' },
+  { x: -0.32, y: 1.23, z: -0.52, kind: 'bowl',    sc: 1.12, bloom: 'rose' },
+  { x:  0.52, y: 1.23, z: -0.48, kind: 'painted', sc: 0.94, bloom: 'lav' },
+  { x:  1.24, y: 1.23, z: -0.50, kind: 'bowl',    sc: 1.02, bloom: 'saf' },
+];
+
+export const flowerRims={painted:.58,basket:.26,bowl:.22};
+export function flowerDisplay(index){
+  const {rng,choose,pipe,part,wreath,bloom,leaf,finish}=floralWork(0,47022+index,true);
+  const palettes={
+    lav:[0x89648c,0x8c709c,0xa590b7],rose:[0xc35350,0xbd373e,0xd78873],saf:[0xdf913e,0xe1b242,0xc57129],
+  };
+  for(const [i,{x,y,z,kind,sc,bloom:shade}] of flowerVessels.entries()){
+    const rim=y+flowerRims[kind]*sc,neck=kind==='painted';
+    const n=neck?6:10;
+    part('vessel-'+i,()=>{
+      for(let j=0;j<n;j++){
+        const a=j*2.4+i*4.03,r=Math.sqrt(j/n),spread=(neck ? .133 : .185)*sc*r;
+        const side=v(cos(a),0,-sin(a)),out=v(sin(a),0,cos(a));
+        const base=v(x,rim-.04,z).addScaledVector(out,r*sc*(neck ? .028 : .11));
+        const tip=v(x,rim+(.17+.08*rng()-.043*r+(neck ? .057 : 0))*sc,z).addScaledVector(out,spread);
+        pipe([base,tip],.0025,1,0x536132,false,4);
+        const axis=tip.clone().sub(base).normalize();
+        for(const sign of [-1,1]){
+          const origin=base.clone().lerp(tip,sign>0 ? .44 : .61);
+          for(const rise of [.39,1.44]){
+            const blade=axis.clone().multiplyScalar(rise).addScaledVector(side,sign).normalize();
+            leaf(origin,blade,blade.clone().cross(axis).normalize(),.059+.044*rng(),.014,choose(greens));
+          }
+        }
+        const pale=j%4===1;
+        bloom(tip,axis,.027+.015*rng(),pale?0xfff4cf:choose(palettes[shade]),5,pale?0xd79f3a:0x6a3222,0);
+      }
+    });
+  }
+  // Each cord starts inside the front rail and meets the bound branch.
+  part('eaves',()=>{
+    for(const [x,len,r] of [[-1.33,.161,.164],[-.61,.27,.189],[.23,.21,.146],[1.555,.13,.142]]){
+      const knot=v(x,2.55-len,1.252);
+      pipe([v(x,2.60,1.232),v(x,2.55,1.252),knot],.0037,4,0xc19045);
+      wreath(knot.clone().addScaledVector(up,-r),east,up,r);
+    }
+  });
+  return finish();
 }

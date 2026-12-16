@@ -1,13 +1,17 @@
 import {before,test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {DoubleSide,Mesh,MeshBasicMaterial,Raycaster,Vector3} from 'three';
+import {DoubleSide,Mesh,MeshBasicMaterial,PerspectiveCamera,Raycaster,Vector3} from 'three';
 import {ilissosOptions} from '../src/arch/ilissos.js';
+import {carveIlissos,ilissosField} from '../src/arch/ilissos-relief.js';
+import {MeshBuilder} from '../src/arch/geom.js';
 import {prostyleTemple} from '../src/arch/temple.js';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
 import {LONG_WALLS} from '../src/city/athens_master_plan.js';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
 import {bearingToRotY} from '../src/geo/enu.js';
+import {computeAthensSkyState} from '../src/geo/ephemeris.js';
+import {SHOTS} from '../tools/city-views.mjs';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {buildIlissosTemple} from '../src/world/athens_monuments.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
@@ -26,7 +30,7 @@ before(async()=>{
 });
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,a+' vs '+b);
 
-test('the graded approach, all three temple steps and the chamber carry the walker',()=>{
+function atAgrai(){
   const {document,Image}=globalThis;
   let temple;
   try{
@@ -38,6 +42,51 @@ test('the graded approach, all three temple steps and the chamber carry the walk
     if(Image===undefined)delete globalThis.Image;else globalThis.Image=Image;
   }
   temple.updateMatrixWorld(true);
+  return temple;
+}
+
+test('the roof, porch soffit, gable and columns at Agrai cast shadows over the approach',()=>{
+  const temple=atAgrai();
+  const caster=(origin,direction)=>{
+    const ray=new Raycaster(temple.localToWorld(new Vector3(...origin)),
+      new Vector3(...direction).transformDirection(temple.matrixWorld));
+    const [hit]=ray.intersectObject(temple);
+    assert.equal(hit.object.castShadow,true,hit.object.name);
+    assert.notEqual(hit.object.userData.castShadow,false,hit.object.name);
+    return hit.object.name;
+  };
+  assert.equal(caster([0,10,p.zP-.45],[0,-1,0]),'IlissosTemple:roof');
+  assert.equal(caster([0,1.65,p.zP-.45],[0,1,0]),'IlissosTemple:interior');
+  assert.equal(caster([0,5.92,p.zP+4],[0,0,-1]),'IlissosTemple:marble');
+  assert.equal(caster([0,1.65,p.zP],[1,0,0]),'IlissosTemple:columns');
+  assert.equal(temple.getObjectByName('IlissosTemple:gold').castShadow,false);
+});
+
+test('the Ilissos porch view catches the frieze before the cornice shades the figures',()=>{
+  const temple=atAgrai(),field=ilissosField(options);
+  const shot=SHOTS.find(x=>x.id===87),[x,z]=shot.posXZ,[u,v]=shot.targetXZ;
+  const camera=new PerspectiveCamera(shot.fov,16/9,.3,3500);
+  assert.equal(world.resolveCapsule(x,z,heightAt(x,z)).hitCount,0);
+  camera.position.set(x,heightAt(x,z)+shot.dy,z);
+  camera.lookAt(u,heightAt(u,v)+shot.tdy,v);
+  camera.updateMatrixWorld();
+  const sun=new Vector3(...computeAthensSkyState({localSolarHour:shot.hour}).sun.dir);
+  const casters=[];
+  temple.traverse(m=>{if(m.isMesh&&m.castShadow)casters.push(m)});
+  const normal=new Vector3(0,0,-1).transformDirection(temple.matrixWorld);
+  for(const [a,b] of [[.169,.395],[.512,.321],[.763,.337],[1.017,.341],[1.367,.391],[1.681,.394]]){
+    const origin=temple.localToWorld(new Vector3(a-(field.B+field.C)/2,field.base+b,field.face+.12));
+    const [hit]=new Raycaster(origin,normal).intersectObjects(casters,false);
+    assert.ok(hit.distance<.114);
+    const ndc=hit.point.clone().project(camera);
+    assert.ok(Math.abs(ndc.x)<.9&&Math.abs(ndc.y)<.9&&ndc.z>0&&ndc.z<1);
+    const sunlight=new Raycaster(hit.point.addScaledVector(sun,.0025),sun);
+    assert.equal(sunlight.intersectObjects(casters,false).length,0);
+  }
+});
+
+test('the graded approach, all three temple steps and the chamber carry the walker',()=>{
+  const temple=atAgrai();
   const walk=buildAthensCrowds(null,{monuments:temple},{people:false}).walkableHeightAt;
   for(const x of [-.065,0,.065]){
     let previous=temple.position.y;
@@ -125,4 +174,48 @@ test('Ilissos preserves a continuous moulding above the full 47 cm frieze on all
       for(const x of [-1.4,-.2,.01,.54,1.3])near(face(x,base+t*height),z+d*depth);
     }
   }
+});
+
+test('only the two measured Ilissos groups rise from the marble, within the 45 mm relief limit',()=>{
+  const field=ilissosField(options);
+  near(field.B,.90);
+  near(field.C,.96);
+  near(field.height,.47);
+  near(field.width,5.8553256);
+  near(field.length,12.5646056);
+  const panels=new MeshBuilder();
+  carveIlissos(panels,options);
+  assert.ok(panels.triangles<22000);
+  const g=panels.geometry(),{position,normal}=g.attributes;
+  for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite));
+  g.computeBoundingBox();
+  const {min,max}=g.boundingBox;
+  near(max.z-field.face,.045);
+  assert.ok(min.z<field.face&&min.z>field.face-.002);
+  assert.ok(min.x>-(field.B+field.C)/2&&max.x<(field.B+field.C)/2);
+  assert.ok(min.y>field.base&&max.y<field.base+field.height);
+  // Every open edge must return into the supporting stone. An exposed
+  // edge under a draped arm would read as a separate hanging appliqué.
+  const edges=new Set(),indices=g.index.array;
+  for(let i=0;i<indices.length;i++){
+    const a=indices[i],b=indices[i%3===2?i-2:i+1];
+    assert.ok(normal.getZ(a)>0);
+    if(!edges.delete(b*position.count+a))edges.add(a*position.count+b);
+  }
+  assert.ok(edges.size>0);
+  for(const edge of edges)assert.ok(position.getZ(edge%position.count)<field.face);
+
+  const temple=atAgrai(),stone=temple.getObjectByName('IlissosTemple:marble');
+  function depth(x,y,side=1){
+    const origin=temple.localToWorld(new Vector3(x,field.base+y,side*(field.face+.12)));
+    const direction=new Vector3(0,0,-side).transformDirection(temple.matrixWorld);
+    const [hit]=new Raycaster(origin,direction).intersectObject(stone);
+    return .12-hit.distance;
+  }
+  for(const [u,v] of [[.17,.312],[.52,.26],[.76,.235],[1.025,.24],[1.335,.277],[1.64,.29]]){
+    const x=u-(field.B+field.C)/2;
+    assert.ok(depth(x,v)>.015);
+    near(depth(x,v,-1),0);
+  }
+  for(const x of [-2.88,-1,.99,2.88])near(depth(x,.21),0);
 });

@@ -4,12 +4,86 @@
 import {Matrix4,Sphere,Vector3} from 'three';
 import {partitionZ,plan} from '../arch/parthenon.js';
 import {sanctuary} from '../arch/naos.js';
+import {asclepieionPlan} from '../arch/asclepieion.js';
+import {southStoaPlan} from '../arch/south-stoa.js';
+import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 
 function outside(lo,hi,len,u,d,r){
   // Signed distances to the planes through the eye and aperture edges.
   // Unnormalised normals avoid a divide near parallel viewing directions.
   return u*len-lo*d < -r*Math.sqrt(len*len+lo*lo) ||
          u*len-hi*d >  r*Math.sqrt(len*len+hi*hi);
+}
+
+// A tilted near plane can reach a wall before the camera centre does.
+function nearRadius(camera){
+  const m=camera.projectionMatrix.elements;
+  return camera.near*Math.hypot((1+Math.abs(m[8]))/m[0],(1+Math.abs(m[9]))/m[5],1);
+}
+
+// These two unmerged floors retain the hall's local frame after spatial
+// batching and rebasing. Only use the walls when the entire near plane is
+// inside a single-door room. Room VIII and its anteroom share a side door.
+function diningRooms(root){
+  const halls=[];
+  const slope=root.getObjectByName?.('Asclepieion:pebble');
+  const south=root.getObjectByName?.('South Stoa I:pebble');
+  if(slope){
+    const p=asclepieionPlan(),half=p.span/2;
+    halls.push({mesh:slope,rooms:p.rooms.map(({x,z,door})=>({
+      left:x-half,right:x+half,back:z-half,front:z+half,bottom:0,top:p.wallH,
+      door,width:p.doorW,height:p.doorH,
+    }))});
+  }
+  if(south){
+    const p=southStoaPlan(MONUMENTS_406BCE.south_stoa_i);
+    halls.push({mesh:south,rooms:p.rooms.filter(r=>r.number&&r.door!==undefined).map(r=>({
+      left:r.east,right:r.west,back:r.south,front:r.north,bottom:p.floor,top:p.floor+p.wallH,
+      door:r.door,width:p.doors.find(d=>d.x===r.door&&!d.across).span,height:p.doorH,
+    }))});
+  }
+  if(!halls.length)return;
+  const inverse=new Matrix4(),eye=new Vector3(),bound=new Sphere();
+  let room;
+  function begin(camera){
+    room=null;
+    if(!camera.isPerspectiveCamera||camera.near>.16)return false;
+    const reach=nearRadius(camera);
+    for(const {mesh,rooms} of halls){
+      if(!mesh.visible)continue;
+      inverse.copy(mesh.matrixWorld).invert();
+      eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(inverse);
+      const pad=Math.max(.5,reach*inverse.getMaxScaleOnAxis()+.04);
+      for(const r of rooms){
+        if(eye.x>r.left+pad&&eye.x<r.right-pad&&eye.z>r.back+pad&&eye.z<r.front-pad&&
+           eye.y>r.bottom+pad&&eye.y<r.top-pad){
+          room=r;
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+  function occluded(local,world){
+    bound.copy(local).applyMatrix4(world).applyMatrix4(inverse);
+    const p=bound.center,r=bound.radius+.12;
+    const {left,right,back,front,bottom,top,door,width,height}=room;
+    if(p.x+r>=left&&p.x-r<=right&&p.z+r>=back&&p.z-r<=front&&
+       p.y+r>=bottom&&p.y-r<=top)return false;
+    const dx=p.x-eye.x,dy=p.y-eye.y,dz=p.z-eye.z;
+    const len=front-eye.z;
+    if(dz+r>=len&&!outside(door-width/2-.12-eye.x,door+width/2+.12-eye.x,len,dx,dz,r)&&
+       !outside(bottom-.12-eye.y,bottom+height+.12-eye.y,len,dy,dz,r))return false;
+    // Assume both horizontal faces are open, including at the raised
+    // border, pierced hearths and any gap under the tiles.
+    for(let sign=-1;sign<=1;sign+=2){
+      const distance=(sign>0?top-eye.y:eye.y-bottom)-.08;
+      if(sign*dy+r>=distance&&!outside(left-eye.x,right-eye.x,distance,dx,sign*dy,r)&&
+         !outside(back-eye.z,front-eye.z,distance,dz,sign*dy,r))return false;
+    }
+    return true;
+  }
+  return {begin,occluded};
 }
 
 // The temple shafts only translate. A sphere encloses the whole shaft,
@@ -46,8 +120,7 @@ function templeDoors(temple,otherWalls){
     if(Math.abs(x)>120||Math.abs(z)>120||Math.abs(y)>32)return false;
     // A near-plane corner must not reach through the walls. This also
     // handles wide aspect ratios and the precompile camera's wider lens.
-    const m=camera.projectionMatrix.elements;
-    const reach=camera.near*Math.hypot((1+Math.abs(m[8]))/m[0],(1+Math.abs(m[9]))/m[5],1);
+    const reach=nearRadius(camera);
     if(!(reach<1.4))return false;
     clearance=Math.max(.5,reach+.04);
     if(Math.abs(x)<half-plan.t-clearance && y>plan.floorY+clearance && y<ceiling(z-partitionZ)-clearance &&
@@ -89,12 +162,15 @@ function templeDoors(temple,otherWalls){
 
 export function roomVisibility(entries,root,horizon,temple){
   const chambers=temple&&templeDoors(temple,otherWalls);
+  const dining=diningRooms(root);
   const eye=new Vector3(),bound=new Sphere();
-  let room,land,summit,ex,ey,ez,hw,hd,top,c,s;
+  let room,land,summit,insideHall,ex,ey,ez,hw,hd,top,c,s;
   function begin(camera){
     land=horizon?.begin(camera);
     summit=chambers?.begin(camera);
+    insideHall=dining?.begin(camera);
     room=null;
+    if(insideHall)return true;
     eye.setFromMatrixPosition(camera.matrixWorld).sub(root.position);
     if(camera.near>.16)return !!(land||summit);
     for(const {spec,floorY,shell} of entries){
@@ -141,7 +217,8 @@ export function roomVisibility(entries,root,horizon,temple){
     return true;
   }
   function otherWalls(local,world){
-    return !!((room&&behindWalls(local,world))||(land&&horizon.occluded(local,world)));
+    return !!((insideHall&&dining.occluded(local,world))||(room&&behindWalls(local,world))||
+      (land&&horizon.occluded(local,world)));
   }
   return {begin,forMesh:chambers?.forMesh,occluded(local,world){
     return !!(summit&&chambers.occluded(local,world)) || otherWalls(local,world);

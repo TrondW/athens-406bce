@@ -28,6 +28,7 @@ Each people-free walk includes 160 captures at 1440 × 810. One is a still study
 | Limestone | 46.1 | 45 | 71 |
 | Attica | 47.1 | 33 | 53 |
 | Marble | 48.5 | 33 | 59 |
+| Cypress | 46.0 | 36 | 67 |
 
 Marble includes depth measurements on all 160 views. None triggered the severe central obstruction rule. Visual review still caught the tree cutting into the base in v028, the altitude of the trader camera and the dark stripe inside Room II. The depth flag alone cannot validate composition or physical support.
 

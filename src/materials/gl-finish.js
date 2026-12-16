@@ -108,7 +108,18 @@ function baseHex(name,kind,fallback) {
   if(/^(raw-mudbrick|beaten-earth|sooty-limewash):[a-f0-9]{1,6}$/.test(name))
     return parseInt(name.split(':')[1],16);
   if(kind==='pigment'){
-    if(/cinnabar|red/.test(name))return 0x9e4837;
+    // Start from the same mineral colours as getWeatheredPolychromy.
+    // The surface shader adds the chalky wear after conversion.
+    switch(name){
+      case 'poly:weathered-egyptian-blue':return 0x345573;
+      case 'poly:weathered-pediment-blue':return 0x26415c;
+      case 'poly:weathered-madder-red':return 0x8b4236;
+      case 'poly:weathered-attic-ochre':return 0xb68b4a;
+      case 'poly:stoa-egyptian-blue':return 0x162f4e;
+      case 'poly:stoa-madder-red':return 0x6a221a;
+    }
+    // Match whole pigment names. “Weathered” also ends in “red”.
+    if(/(?:^|[:_-])(?:cinnabar|madder|red)(?:$|[:_-])/.test(name))return 0x9e4837;
     if(/ochre|gold/.test(name))return 0xb58a46;
     if(/egg-and-dart/.test(name))return 0xba9465;
     if(/anthemion/.test(name))return 0x757d7b;
@@ -184,15 +195,15 @@ function makeMaterial(source,kind,painted,instanced) {
   const profile=profiles[kind];
   const name=source.name.toLowerCase();
   out.metalness=source.metalness || (kind==='gold'?.84:kind==='bronze'?.72:0);
-  out.roughness=(source.roughnessNode||source.roughness==null||source.roughness===1)
-    ? (profile?.[6]??source.roughness??.85):source.roughness;
+  out.roughness=source.userData?.stoneRough??((source.roughnessNode||source.roughness==null||source.roughness===1)
+    ? (profile?.[6]??source.roughness??.85):source.roughness);
   if(kind==='ember')out.emissive.setRGB(1.75,.25,.02);
   if(!source.map&&out.color.getHex()===0xffffff&&source.isNodeMaterial) {
     if(kind==='bird')out.color.setHex(0x625951);
     if(kind==='leaf'&&!painted&&!instanced)out.color.setHex(0x748048);
     // Parthenon color attributes hold a transfer factor, not the marble color.
     if(profile&&(!instanced||/^(stone:|sculpt-|metal:|poly:)/.test(name)||kind==='rubble'))
-      out.color.setHex(baseHex(name,kind,profile[5]));
+      out.color.setHex(source.userData?.stoneTint??baseHex(name,kind,profile[5]));
     // The court builder supplies relative quarry variation in instanceColor.
     // Start with the same warm linear reflectance as the dressed stone in courtStone.
     if(name==='acropolis • worn court paving')out.color.setRGB(.395,.34,.264);

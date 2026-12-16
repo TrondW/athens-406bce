@@ -42,7 +42,9 @@ function street(name='neighborhoods:arch3-wall:m2_1'){
 
 test('market cells cast offscreen shadows without drawing the whole district',()=>{
   for(const name of ['athens-wicker-baskets-wide','polyhaven-wooden-tables-02:c1_0',
-    'agora:storage-pithoi-sealed:c2_2','r46:district-stall-frames']){
+    'agora:storage-pithoi-sealed:c2_2','r46:district-stall-frames',
+    'athens-streetfront-awning-frames:c1_1','athens-streetfront-awnings',
+    'athens-supply-cart-timber','athens-supply-cart-sacks:c0_1']){
     assert.ok(castsStreetShadow(name));
     const {submit,eye}=street(name);
     assert.deepEqual(submit(),[4]);
@@ -82,4 +84,21 @@ test('animated and incomplete pools remain under the simulation’s control',()=
   assert.equal(m.userData.filteredTrees,undefined);
   m.name='Parthenon:columns';m.count=3;prepareGLBatch(m);
   assert.equal(m.userData.filteredTrees,undefined);
+});
+
+test('explicitly fixed camp rows never draw unused reserved placements',()=>{
+  const m=new InstancedMesh(new BoxGeometry(2,2,2,12,12,12),new MeshStandardMaterial(),10);
+  const eye=new PerspectiveCamera(25,1,.1,80);
+  m.userData.staticPlacements=true;
+  m.count=6;
+  for(let i=0;i<10;i++)m.setMatrixAt(i,new Matrix4().makeTranslation(i<6?12*i:0,0,-24));
+  prepareGLBatch(m);
+  assert.ok(m.userData.filteredTrees);
+  for(const x of [0,60,0]){
+    eye.position.x=x;eye.updateMatrixWorld();
+    m.onBeforeRender(null,null,eye);
+    assert.equal(m.count,1);
+    const matrix=new Matrix4();m.getMatrixAt(0,matrix);
+    assert.equal(matrix.elements[12],x);
+  }
 });

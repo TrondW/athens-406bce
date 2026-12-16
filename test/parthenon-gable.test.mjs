@@ -69,7 +69,7 @@ test('the painted bands end plumb at the same eave and ridge as the marble', () 
   assert.equal(joints.size, 6);
 });
 
-test('all 51 figures sit on the shelf clear of the backing and raking cornice, including after scan substitution',async()=>{
+test('all 51 sculptural groups sit on the shelf clear of the backing and raking cornice, including after scan substitution',async()=>{
   const {Matrix4}=await import('three');
   const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
   const {readFileSync}=await import('node:fs');
@@ -84,6 +84,28 @@ test('all 51 figures sit on the shelf clear of the backing and raking cornice, i
   const rear=az+fA-.07*D+.03,lip=front-.02*D;
   for(const replacement of [null,scans]){
     const group=buildParthenonPediments({blue:mat,marbles:[mat,mat,mat],scans:replacement});
+    const reins=group.getObjectByName('parthenon-chariots:bronze-reins');
+    const lines=reins.geometry.attributes.position;
+    assert.equal(lines.count,8*11*7);
+    assert.ok(lines.array.every(Number.isFinite));
+    for(const [driver,pair,side] of [['helios','dawn',-1],['selene','dusk',1]]){
+      const driverMesh=group.getObjectByName('parthenon-ped:'+driver+'|0');
+      driverMesh.getMatrixAt(0,pose);
+      const hand=driverMesh.geometry.userData.hand.clone().applyMatrix4(pose);
+      assert.equal(Math.sign(hand.x),side);
+      const horses=group.getObjectByName('parthenon-ped:'+pair+'|0');
+      assert.equal(horses.count,2);
+      for(let k=0;k<horses.count;k++){
+        horses.getMatrixAt(k,pose);
+        for(const [j,bit] of horses.geometry.userData.bits.entries()){
+          const end=bit.clone().applyMatrix4(pose);
+          const start=((side<0?0:4)+k*2+j)*11*7;
+          assert.ok(end.x>hand.x&&end.z>rear);
+          assert.ok(v.fromBufferAttribute(lines,start).distanceTo(hand)<.010);
+          assert.ok(v.fromBufferAttribute(lines,start+70).distanceTo(end)<.010);
+        }
+      }
+    }
     let count=0;
     for(const mesh of group.children){
       if(!mesh.isInstancedMesh)continue;

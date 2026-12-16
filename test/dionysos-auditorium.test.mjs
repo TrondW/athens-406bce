@@ -13,6 +13,7 @@ import {FloatingOrigin} from '../src/geo/enu.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {classifyFinish} from '../src/materials/gl-finish.js';
 import {selectLocation} from '../tools/city-scenes.mjs';
+import {SHOTS} from '../tools/city-views.mjs';
 
 let theatre,walk,ground;
 const world=new AthensCollisionWorld(),plan=getTheatreTierLayout();
@@ -141,6 +142,26 @@ test('the auditorium walk starts on the crosswalk with a clear view of the stage
   assert.ok(first.distance>20);
 });
 
+test('the theatre overview sees the playing floor beyond the skene and frames all three banks',()=>{
+  const {posXZ:[x,z],dy,targetXZ:[u,v],tdy,fov}=SHOTS.find(s=>s.id===4);
+  const camera=new PerspectiveCamera(fov,16/9,.1,1400);
+  camera.position.set(x,heightAt(x,z)+dy,z);
+  camera.lookAt(u,heightAt(u,v)+tdy,v);
+  camera.updateMatrixWorld();
+  for(const a of [-8,0,8])for(const b of [1,4,8,10]){
+    const q=at(a,b);
+    q.y+=plan.orchestraY;
+    const cast=new Raycaster(camera.position,q.sub(camera.position).normalize());
+    assert.equal(cast.intersectObject(theatre,true)[0]?.object.name,'theatre:orchestra');
+  }
+  for(const r of plan.rails){
+    const q=at(r.x,r.z);
+    q.y+=(r.from+r.to)/2;
+    q.project(camera);
+    assert.ok(Math.abs(q.x)<.95&&Math.abs(q.y)<.95);
+  }
+});
+
 test('the polygonal orchestra clears the coarse terrain triangles across its interior',()=>{
   const orchestra=theatre.getObjectByName('theatre:orchestra');
   assert.equal(orchestra.material,theatre.getObjectByName('theatre:skene-earth').material);
@@ -188,7 +209,9 @@ test('the uphill edges of both entrances clear the actual ridge between mesh ver
   for(let i=0;i<g.index.count;i+=3){
     const a=v(i),b=v(i+1),c=v(i+2);
     // Omit the vertical cut around the orchestra itself.
-    if([a,b,c].some(p=>p.y<0||Math.abs(p.x)<11.3||Math.abs(p.x)>23.5||p.z<3||p.z>10.5))continue;
+    const inside=[a,b,c].every(p=>p.y>=0&&Math.abs(p.x)>=11.3&&Math.abs(p.x)<=23.5&&p.z>=3&&p.z<=10.5);
+    const east=[a,b,c].every(p=>p.x>=23.5&&p.x<=26&&p.z>=8&&p.z<=13.4);
+    if(!inside&&!east)continue;
     sides.add(Math.sign(a.x));
     const ab=b.sub(a),ac=c.sub(a);
     assert.ok(new Vector3().crossVectors(ab,ac).normalize().y>.78);
