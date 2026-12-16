@@ -18,6 +18,7 @@ import { fantasy } from '../data/period.js';
 import { treeBatches } from './tree-batches.js';
 import { groundSprays, oatTussock } from './street-flora.js';
 import { distantTrunk, secondaryBark } from './tree-roots.js';
+import {gymnasiumPlanting} from './gymnasium-groves.js';
 import { plantGroves } from './grove-contact.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
@@ -1098,14 +1099,17 @@ function spawnPhotogramSpecies(root, {
             const { tag, items } = tiles[ti];
             const im = new THREE.InstancedMesh(geo, mat, items.length);
             im.name = `${name}-${isFol ? 'foliage' : 'bark'}-${batchTag}-${tag}`;
+            // Each near tree has a second, lightweight representation at
+            // the same root. Keep the original distant groves independent.
+            if(paired&&isNearFastBatch)im.userData.treeTier='near';
+            if(batchTag.endsWith('-lod-backup'))im.userData.treeTier='far';
             im.castShadow = doCast;
             im.userData.castShadow = doCast;
             im.receiveShadow = true;
             if (streetDetailMaxDist != null) {
               im.userData.streetDetailMaxDist = streetDetailMaxDist;
             } else if (isNearFastBatch && !isLodBatch && (paired || totalBatchTris >= 20000)) {
-              // R56: Keep full photo-leaf nearfast tree tiles within 210m nearest-edge (~370m from walker) in Street Mode,
-              // while farLod canopies stay 100% visible across the entire 3km basin & Lookout keeps 100% of all trees!
+              // Coarse outer streaming limit. The paired root selector handles individual trees.
               im.userData.streetDetailMaxDist = 210;
             }
 
@@ -1224,7 +1228,7 @@ function spawnPhotogramSpecies(root, {
               }
               const secondary=paired && !isFol && nearFast.length ? await secondaryBark(geo) : geo;
               populateBatch(secondary, nearFastMat, nearFast, `${mi}-nearfast`, isFol, false);
-              if (farLod.length > 0) {
+              if (farLod.length > 0 || (paired && nearFast.length)) {
                 const fastGeo = buildPhotogramLodGeometry(geo, isFol, paired ? crown : null, name);
                 const fastMat = isFol
                   ? createPhotogramFoliageMaterial(rawMat, {
@@ -1249,6 +1253,7 @@ function spawnPhotogramSpecies(root, {
                       castsSelfShadow: false,
                     })
                   : mat;
+                if(paired)populateBatch(fastGeo,fastMat,nearFast,`${mi}-lod-backup`,isFol,false);
                 populateBatch(fastGeo, fastMat, farLod, `${mi}-lod`, isFol, false);
                 const fIdx = fastGeo.index ? fastGeo.index.count : fastGeo.attributes.position.count;
                 lodTris += Math.round(fIdx / 3);
@@ -3663,6 +3668,14 @@ export function buildAtticaFlora(soil=heightAt) {
   }
 
   // =========================================================================
+  // Seed these approaches independently, keeping the pre-existing
+  // distribution elsewhere in Attica unchanged.
+  const approaches=gymnasiumPlanting(plantHeight);
+  const stands={oliveA:[olivesANoShadow,olivesA],oliveB:[olivesBNoShadow,olivesB],
+    plane:[planesANoShadow,planesA]};
+  for(const spot of approaches.trees)stands[spot.kind][Number(spot.shade)].push(spot);
+  shrub02HeroSpots.push(...approaches.shrubs);
+
   // 6. SPAWN ALL PHOTOGRAMMETRY 3D GLBs (R47 100x PHOTOREALISTIC MEDITERRANEAN CANOPIES!)
   //    Calibrated to real CC0 Poly Haven 1024px photo-leaf diffuse + 512px normal maps
   //    (deep warm olive silver-green, lush Oriental plane green, deep cypress & stone-pine emerald,
@@ -3817,8 +3830,17 @@ export function buildAtticaFlora(soil=heightAt) {
     }
   };
   const allTreeArrays = [stonePines, planesA, planesB, olivesA, olivesB, cypresses, stonePinesNoShadow, planesANoShadow, planesBNoShadow, olivesANoShadow, olivesBNoShadow, cypressesNoShadow];
+  const approachPaths=ANCIENT_ROADS.filter(r=>['demosion_sema','lyceum_road'].includes(r.id));
   for (const arr of allTreeArrays) {
     filterAcropolisRim(arr);
+    // Hand-placed olives predate the road clearance test. Apply it after
+    // seeding to keep both approaches clear without moving other trees.
+    for(let i=arr.length-1;i>=0;i--){
+      const {x,z}=arr[i];
+      if((x < -663 && z < -768) || x > 700){
+        if(approachPaths.some(r=>distToPolylineWithTangent(x,z,r.pts).dist<r.width/2+1.6))arr.splice(i,1);
+      }
+    }
   }
   // 2) Global `>= 3.4m` trunk-to-trunk collision guard across ALL species (eliminates T03 cypress-in-pine-trunk `(6-10%, 75-99%)` & T02 overlap!)
   {

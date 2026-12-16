@@ -1,13 +1,14 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Matrix4} from 'three';
+import {Float32BufferAttribute,Matrix4} from 'three';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
 import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
 import {terrainSurface} from '../src/world/ground-dressing.js';
 import {ANCIENT_STREAMS,distToPolylineWithTangent} from '../src/city/athens_master_plan.js';
 import {originX,originZ,planSpan} from '../src/city/house-approaches.js';
 import {shorePlan,shadeShore,buildIlissosShore} from '../src/world/ilissos-shore.js';
+import {ilissosMargins} from '../src/world/ilissos-margins.js';
 import {riverArrival} from '../src/world/gateway.js';
 
 const chart=()=>({image:{width:1024,data:new Uint8Array(2*1024*1024)}});
@@ -42,7 +43,8 @@ test('seeded bank layers sit on the actual terrain and leave the water channel o
   const water=ANCIENT_STREAMS.ilissos;
   let dry=0,wet=0;
   for(const cell of plan){
-    for(const {x,z} of [...cell.stones,...cell.tufts,...cell.wood]){
+    assert.equal(cell.shrubs.length,8);
+    for(const {x,z} of [...cell.stones,...cell.tufts,...cell.wood,...cell.shrubs]){
       const gap=distToPolylineWithTangent(x,z,water.pts).dist-water.width*.5;
       assert.ok(gap>.18);
       if(gap<1)wet++;
@@ -72,9 +74,48 @@ test('seeded bank layers sit on the actual terrain and leave the water channel o
       }
     }
   }
-  assert.equal(bank.children.length,9);
+  assert.equal(bank.children.length,12);
+  assert.equal(bank.children.filter(o=>o.name==='ilissos-vitex').length,3);
   assert.ok(triangles>0&&triangles<120000);
   ground.dispose();
+});
+
+test('both banks run from below water to dry ground without seams between batches',()=>{
+  const soil=(x,z)=>58+.034*x-.026*z;
+  const p=[];
+  for(let i=0;i<140;i++){
+    const x=758-3.4*i,offset=480+i*.62;
+    for(const s of [1,-1]){
+      const z=offset+s*4.25;
+      p.push(x,soil(x,z)+.145,z);
+    }
+  }
+  const margins=ilissosMargins(new Float32BufferAttribute(p,3),soil);
+  assert.ok(margins.length>=3);
+  let previous;
+  for(const geo of margins){
+    const {position,normal,color,uv}=geo.attributes;
+    const n=position.count/2;
+    assert.equal(position.count,color.count);
+    assert.equal(position.count,normal.count);
+    assert.equal(position.count,uv.count);
+    for(let i=0;i<position.count;i+=6){
+      const grade=k=>position.getY(i+k)-soil(position.getX(i+k),position.getZ(i+k));
+      assert.ok(grade(0)<.145&&grade(1)>.145);
+      assert.ok(grade(3)>.16&&grade(5)<0);
+      assert.ok(color.getX(i)<color.getX(i+3));
+      assert.ok(normal.getY(i+3)>.5);
+    }
+    for(const side of [0,1]){
+      if(previous){
+        const end=previous.count/2*(side+1);
+        assert.deepEqual(previous.array.slice((end-6)*3,end*3),
+          position.array.slice(side*n*3,(side*n+6)*3));
+      }
+    }
+    previous=position;
+    geo.dispose();
+  }
 });
 
 test('the approach frames both sides of a clear path through the upper bank',()=>{

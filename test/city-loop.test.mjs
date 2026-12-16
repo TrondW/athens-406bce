@@ -51,3 +51,17 @@ test('each weaver’s weight is tied to an unbroken fan of threads under the clo
     if(i)assert.ok(Math.abs(ties[i-1].knot[2]-z)>.08);
   }
 });
+
+import {matchingView} from '../tools/city-loop.mjs';
+
+test('the game comparison refuses shifted angles, incomplete or mismatched earlier passes',()=>{
+  const frame={id:'lane',hour:11,fov:47,eye:[22,2,25],direction:[0,0,0,1],post:true};
+  const camera={backend:'WebGL 2',width:1440,height:810,people:false,visible:true,citizens:0,
+    errors:[],failedResources:[],date:'2026-12-15T16:00:00Z',frames:[frame]};
+  const old={...camera,date:'2026-12-15T14:00:00Z',round:'earlier'};
+  for(const change of [{visible:false},{backend:'WebGPU'},{citizens:1},{people:true},{errors:['failed']},
+    {frames:[{...frame,post:false}]},{frames:[{...frame,hour:12}]},{frames:[{...frame,eye:[22,2.3,25]}]}]){
+    assert.equal(matchingView(camera,frame,[camera,{...old,...change}]),undefined);
+  }
+  assert.equal(matchingView(camera,frame,[camera,old]).round,'earlier');
+});

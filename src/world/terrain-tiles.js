@@ -5,14 +5,19 @@ import {Box3, BufferGeometry, Mesh, Sphere, Vector3} from 'three/webgpu';
 
 export function terrainTiles(mesh,segments,across=4){
   const g=mesh.geometry;
+  const base=(segments+1)**2,refined=g.userData.refinedTerrainVertices??0;
   if(!Number.isInteger(segments/across)||!g.index||
-    g.attributes.position.count!==(segments+1)**2||g.index.count%6!==0)
+    g.attributes.position.count!==base+refined||g.index.count%6!==0)
     throw Error('Expected an indexed square heightfield with paired triangles');
   const slots=Array.from({length:across**2},()=>({ids:[],box:new Box3()}));
   const points=g.attributes.position,index=g.index.array,p=new Vector3();
   const stride=segments+1,step=segments/across;
   for(let i=0;i<index.length;i+=6){
-    const k=index[i], u=Math.floor(k%stride/step), v=Math.floor(k/stride/step);
+    const k=index[i];
+    // Refined basin quads keep the coarse grid's UVs. Their appended
+    // vertex IDs no longer encode the location of their parent tile.
+    const u=k<base?Math.floor(k%stride/step):Math.floor(g.attributes.uv.getX(k)*across);
+    const v=k<base?Math.floor(k/stride/step):Math.floor(g.attributes.uv.getY(k)*across);
     const bucket=slots[u+across*v];
     for(let j=0;j<6;j++){
       const vertex=index[i+j];

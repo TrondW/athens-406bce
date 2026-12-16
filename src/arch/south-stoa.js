@@ -3,6 +3,21 @@
 // https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=9
 // See docs/scene-reviews/council.json for the reconstruction choices.
 import {bearingToRotY} from '../geo/enu.js';
+import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
+
+// Protect the rotated stoa and its stepped approach. The downhill
+// stair reaches local z=22.46 m on the current terrain. Include a metre
+// around the house walls for projecting eaves and terrace shoulders.
+const site=MONUMENTS_406BCE.south_stoa_i;
+const yaw=bearingToRotY(site.bearingDeg),cos=Math.cos(yaw),sin=Math.sin(yaw);
+export function overlapsSouthStoa(x,z,rotation,halfW,halfD){
+  const dx=x-site.enu[0],dz=z-site.enu[1];
+  if(Math.abs(dx)>64||Math.abs(dz)>50)return false;
+  const c=Math.abs(Math.cos(rotation-yaw)),s=Math.abs(Math.sin(rotation-yaw));
+  const u=cos*dx-sin*dz,v=sin*dx+cos*dz;
+  const a=c*halfW+s*halfD+1,b=s*halfW+c*halfD+1;
+  return Math.abs(u)<site.W/2+1.36+a && v>-site.D/2-1.36-b && v<22.46+b;
+}
 
 // Match the site's nine terrain samples including its footing and margin.
 // The terrace height is also needed before the visible model is loaded.
@@ -34,7 +49,9 @@ export function southStoaPlan({W,D}){
   function opening(x,z,across,t,span=doorW){
     // Two-leaf timber doors hang open against the reveals. The clear
     // passage between the jambs is 1.20 m, including at the side entry.
-    doors.push({x,z,across,t,span});
+    // Thompson reports openings 15–36 cm wide in the bedding below the
+    // door sills. Their individual widths and the headroom are estimates.
+    doors.push({x,z,across,t,span,drain:across?0:.24});
     return span/2+.08;
   }
   let east=-W/2+side;
@@ -83,8 +100,34 @@ export function southStoaPlan({W,D}){
     bench(v.east+step,south+.47,0);
   }
   bench(v.west-1.01,north-.47,Math.PI);
+
+  // Keep all three feet of each movable table on the central cement.
+  // Their number and staging are interpretive. The offset doorway stays
+  // clear through the middle of the room.
+  const tables=[
+    [v.x-1.01,south+1.31,0,true],
+    [v.x+.56,south+1.33,0,false],
+    [v.west-1.30,north-1.94,-Math.PI/2,true],
+    [v.east+1.30,north-1.39,Math.PI/2,false],
+  ].map(([x,z,angle,jug])=>({x,z,angle,jug,width:.71,depth:.42,height:.48}));
+  // Hesperia 37, p. 49. The small ash-filled hearth in Room X is
+  // attested. A much less certain depression is reported in Room I.
+  const hearths=rooms.filter(r=>r.number===10||r.number===1).map(r=>({
+    room:r.number,x:r.x,z:(r.north+r.south)/2,radius:r.number===10 ? .198 : .168,
+  }));
+  // Movable service stands, clear of the door leaves and both aisles.
+  // No specific placement of these objects is known.
+  const stands=[];
+  for(const [number,inside,setting] of [
+    [1,false,'mixing'],[2,true,'cups'],[5,false,'cups'],
+    [7,true,'water'],[10,false,'water'],[13,true,'mixing'],
+  ]){
+    const r=rooms.find(r=>r.number===number);
+    stands.push({x:r.west-(inside ? .40 : .91),z:inside?south+1.96:north+front+.41,
+      angle:inside?-Math.PI/2:0,setting,width:1.42,depth:.64,height:.72});
+  }
   return {
-    W,D,floor,wallH,doorH,rooms,doors,walls,borders,couches,
+    W,D,floor,wallH,doorH,rooms,doors,walls,borders,couches,tables,hearths,stands,
     columns:axes(45,1.745).map(x=>[x,D/2-.72]),
     exterior:{height:outerHeight,diameter:.53},
     // Five surviving beddings set the pitch. The order is conjectural.

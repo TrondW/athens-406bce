@@ -292,7 +292,7 @@ const surface = /* glsl */ `
     float margin=min(vAfUV.x,1.-vAfUV.x);
     diffuseColor.a*=smoothstep(.01,.19,margin+grain*.14);
     water=max(water,smoothstep(.04,.22,margin)*.88);
-  }else if(afStyle==11){ // feathered boundary of the Agora
+  }else if(afStyle==11){ // feathered boundary of a field
     float border=min(min(vAfUV.x,1.-vAfUV.x),min(vAfUV.y,1.-vAfUV.y));
     diffuseColor.a*=smoothstep(.008,.18,border+grain*.06);
   }else if(afStyle==16){ // shelter under the eaves and pale exposed tile
@@ -462,21 +462,56 @@ const street = /* glsl */ `
   float edge=abs((vAfUV.x-.5)*2.+drift*.27+dust*.061);
   float path=(1.-smoothstep(.14,.82,edge))*(.71+.32*wash+.18*dust);
   float margin=smoothstep(.48,.92,edge);
+  #ifdef AF_GRAVEL
+    // Plazas and terraces have no cart track attribute. Their y UV is
+    // distance in tens of metres, so only x defines a ribbon boundary.
+    float rut=0.,polish=0.;
+    #ifdef AF_PROMENADE
+      float rim=min(vAfUV.x,1.-vAfUV.x);
+      diffuseColor.a*=smoothstep(.006,.126,rim+.051*drift+.022*dust);
+    #endif
+  #else
   float d=abs(abs(vAfDetail.x+.19*drift)-${HALF_TRACK});
   float rut=(1.-smoothstep(.046,.255,d))*(.72+.46*drift);
   float polish=1.-smoothstep(.018,.092,d);
+  #endif
   float wear=clamp(.78*path+.58*rut+.33*polish,0.,1.);
-  float loose=clamp(.42+.31*margin+.42*dust-.32*wear,.12,.92);
+  // Windrows gather at the margins and break around compacted hollows.
+  // Use metre-space frequencies so the gravel carries over junctions.
+  float stones=afPores(p*1.61+vec2(12.7,4.1));
+  float fan=smoothstep(.11,.51,stones+.42*drift+.23*margin-.31*wear);
+  float loose=clamp(.44+.31*margin+.42*dust-.32*wear+.36*fan,.12,.96);
   float sand=clamp(fines.g/.30-1.,-.68,1.15);
   vec3 clay=mix(vec3(.31,.204,.125),vec3(.462,.344,.235),.5+wash);
   clay*=1.+.15*drift+.067*dust+afGrain.y*sand*(1.-.52*wear);
-  clay*=1.+(.35*chipped-.29*cavity)*loose-.115*path-.165*rut;
+  clay*=1.+(.48*chipped-.48*cavity)*loose-.115*path-.165*rut;
+  clay*=1.+.093*stones-.087*fan;
   clay=mix(clay,vec3(.48,.409,.321),pebble*loose*.62);
   float wet=clamp(afWet*(.72+.25*path+.46*rut+.31*cavity-.42*dust),0.,1.);
   diffuseColor.rgb=clay*(1.-.39*wet);
   roughnessFactor=mix(.934+.10*grit-.112*wear-.059*polish,.51-.24*rut,wet);
-  float height=afGrain.z*(.44*sand+loose*(.66*chipped-.81*cavity))
+  float height=afGrain.z*(.44*sand+loose*(.8*chipped-.91*cavity))
+              +.0032*loose*(.46*pebble+.63*chipped-.84*cavity)
               +.004*dust-.0045*rut-.0017*polish;
+  #ifdef AF_FESTIVAL_COURT
+    // The sanctuary is assembled in absolute ENU. Two worn paths cross
+    // at the offerings. Earth obscures the paving between the paths.
+    vec2 q=p-vec2(99.,136.);
+    float foot=min(abs(q.x+drift*1.7),abs(q.y-6.+wash*1.6));
+    float traffic=1.-smoothstep(.7,4.2,foot);
+    float exposure=smoothstep(-.18,.39,wash+.53*drift+.32*dust+.25*traffic);
+    vec2 run=q+vec2(.016*dust,.009*stones);
+    float row=floor(run.y/.54);
+    vec2 cell=vec2(run.x/.88+.5*row,run.y/.54);
+    vec2 seam=abs(fract(cell+.5)-.5)*vec2(.88,.54);
+    float line=1.-smoothstep(.003,.014,min(seam.x,seam.y));
+    float lip=1.-smoothstep(.007,.038,min(seam.x,seam.y));
+    float cut=fract(dot(floor(cell),vec2(.381966,.754878)))-.5;
+    vec3 slab=vec3(.373,.292,.202)*(1.+.17*cut+.12*sand+.12*dust-.24*line);
+    diffuseColor.rgb=mix(diffuseColor.rgb,slab*(1.-.33*wet),exposure);
+    roughnessFactor=mix(roughnessFactor,.86-.12*traffic-.32*wet,exposure);
+    height=mix(height,.0011*sand-.0045*lip,exposure);
+  #endif
   #ifdef AF_WORKSHOP
     float powder=vAfDetail.y;
     float repaired=smoothstep(.11,.73,powder+.23*drift+.22*dust)*smoothstep(.005,.18,powder);
@@ -611,7 +646,7 @@ function styleFor(kind,name) {
   if(name.includes('verge-earth'))return 5;
   if(name.includes('wet-riverbank'))return 6;
   if(name.includes('worn court'))return 10;
-  if(/agora-beaten-earth|vineyard-loam/.test(name))return 11;
+  if(/vineyard-loam/.test(name))return 11;
   if(name==='athena-promachos-bronze-gilt')return 12;
   return ({pigment:1,plaster:2,bronze:3,ivory:4,roof:7,road:8,wood:9})[kind]??0;
 }
@@ -717,6 +752,9 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
     uniforms.afMask={value:base.armMap};
   }
   let chart='',project='',flags='';
+  if(data==='festivalCourt')flags+='#define AF_FESTIVAL_COURT\n';
+  if(data==='festivalCourt'||data==='promenade'||data==='gravel')flags+='#define AF_GRAVEL\n';
+  if(data==='promenade')flags+='#define AF_PROMENADE\n';
   if(data==='fort')flags+='#define AF_FORT\n';
   if(data==='workshop')flags+='#define AF_WORKSHOP\n';
   if(data==='bedrock')flags+='#define AF_BEDROCK\n';

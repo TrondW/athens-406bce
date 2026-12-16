@@ -1,3 +1,4 @@
+import {districtViews,monumentViews} from '../pipeline/district-views.mjs';
 // A named pass owns a durable receipt per location. Repeating the same
 // command resumes interrupted work and retries failures without re-rendering
 // complete sets. Historical and artistic approval are always independent.
@@ -14,18 +15,14 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const output=join(root,'out/city-loop');
 const route=reviewRoute(new URLSearchParams('through=roads&people=0')).route;
 const records=path=>JSON.parse(readFileSync(path,'utf8'));
-const monuments={
-  theatre:['stage','backstage','rig'],
-  odeion:['facade','porch','tiles'],
-  council:['portico','room','terrace'],
-  hephaistos:['east','porch','hall'],
-};
 export function renderPlan(scene){
   const {id,views}=scene;
   if(views[0].room)return {dir:'rooms',prefix:id,frames:['threshold','inside','reverse','detail'],
     args:['pipeline/facade-study.mjs','--rooms',id]};
-  if(Object.hasOwn(monuments,id))return {dir:'',prefix:id,frames:monuments[id],
+  if(Object.hasOwn(monumentViews,id))return {dir:'',prefix:id,frames:Object.keys(monumentViews[id]),
     args:['pipeline/agora-study.mjs','--scene='+id]};
+  if(Object.hasOwn(districtViews,id))return {dir:'',prefix:id,frames:Object.keys(districtViews[id]),
+    args:['pipeline/cart-study.mjs','--scene='+id]};
   if(['market','copyist','grove','tripods'].includes(id))return {
     dir:'',prefix:id==='copyist'?'cart':id,frames:views.map(v=>v.id),
     args:['pipeline/cart-study.mjs','--scene='+id]};

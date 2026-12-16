@@ -24,6 +24,27 @@
           "https://www.ascsa.edu.gr/uploads/media/hesperia/147592.pdf#page=61",
           "https://www.ascsa.edu.gr/uploads/media/hesperia/147592.pdf#page=63"
         ]
+      },
+      {
+        "view": "agora",
+        "subject": "Gravel shoulders on the Panathenaic Way",
+        "status": "corrected",
+        "evidence": "Excavation through the Agora found successive packed gravel road surfaces. The excavators date the open stone gutters along the south of the Way to the Hellenistic and Roman periods.",
+        "model": "The gravel shoulders through the square are clear of continuous stone gutters and raised kerbs. The exact transitions at the edges of the square are reconstructed.",
+        "sources": [
+          "https://www.agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+16&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+16.pdf#page=8"
+        ]
+      },
+      {
+        "view": "agora",
+        "subject": "Olive branches and market cloth",
+        "status": "interpretation",
+        "evidence": "Accounts of the procession describe branch bearers. Kew records opposite silvery olive leaves 3–9 cm long. Neither establishes a line of suspended decorations across the Agora.",
+        "model": "We imagine olive sprays bound to cords over the road and fringed samples at the wool dyers’ thresholds. Their arrangement, colours and supports are conjectural. The uprights and textiles leave the road clear.",
+        "sources": [
+          "https://dspace.library.uu.nl/bitstream/handle/1874/40231/wijma.pdf#page=51",
+          "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A610675-1/general-information"
+        ]
       }
     ]
   }

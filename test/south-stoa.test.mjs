@@ -2,7 +2,9 @@ import test,{before} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from 'three/webgpu';
-import {southStoaPlan,southStoaBase} from '../src/arch/south-stoa.js';
+import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
+import {SHOTS} from '../tools/city-views.mjs';
+import {southStoaPlan,southStoaBase,overlapsSouthStoa} from '../src/arch/south-stoa.js';
 import {buildSouthStoa} from '../src/world/athens_monuments.js';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
@@ -11,7 +13,7 @@ import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
 
 const site=MONUMENTS_406BCE.south_stoa_i,p=southStoaPlan(site);
 const world=new AthensCollisionWorld();
-let hall,walk;
+let hall,walk,houses;
 const at=(x,z,y=p.floor)=>hall.localToWorld(new T.Vector3(x,y,z));
 const near=(a,b,tol=.0001)=>assert.ok(Math.abs(a-b)<tol,a+' expected '+b);
 const obstacle=(x,z)=>{
@@ -29,6 +31,8 @@ before(async()=>{
     globalThis.Image=class {};
     hall=buildSouthStoa();
     hall.updateMatrixWorld(true);
+    houses=buildAthensNeighborhoods({layoutOnly:true}).houseColliders;
+    world.populateNeighborhoodHouses(houses);
     world.populateMonumentsAndProps();
     walk=buildAthensCrowds(null,{monuments:hall},{people:false}).walkableHeightAt;
   }finally{
@@ -102,7 +106,8 @@ test('room V has a five-centimetre border, an open drain path and seven couches'
   near(walk(q.x,q.z),q.y,.01);
   near(walk(middle.x,middle.z),middle.y,.01);
   assert.equal(obstacle(r.x,(r.south+r.north)/2),null);
-  const floor=hall.getObjectByName('South Stoa I:pavement');
+  const floor=hall.getObjectByName('South Stoa I:pebble');
+  assert.ok(floor.material.bumpMap&&floor.material.map?.isDataTexture);
   const ray=new T.Raycaster(edge.clone().add(new T.Vector3(0,1,0)),new T.Vector3(0,-1,0));
   near(ray.intersectObject(floor)[0].distance,.95);
   assert.equal(p.couches.length,7);
@@ -138,5 +143,100 @@ test('east return clears the fountain and the square connects to the raised plat
     }
     const q=at(x,26);
     near(previous,heightAt(q.x,q.z),.03);
+  }
+});
+
+test('all bases and interlocking joints remain supported on the five stone courses',()=>{
+  const platform=hall.getObjectByName('monument:stepped-crepidoma');
+  const down=new T.Vector3(0,-1,0);
+  function top(x,z){
+    const ray=new T.Raycaster(at(x,z,1),down);
+    return 1-ray.intersectObject(platform)[0].distance;
+  }
+  for(const [x,z] of p.columns)near(top(x,z),.30);
+  for(const x of p.inner.xs)near(top(x,p.inner.z),p.floor);
+  for(let level=0;level<5;level++){
+    for(let i=-22;i<22;i++){
+      const x=(i+(level%2===0 ? .5 : 0))*1.745,z=p.D/2+level*.34-.149;
+      const q=at(x,z,.30-level*.19),surface=top(x,z);
+      near(surface,.30-level*.19-.0035);
+      // A cached ankle sample may come from either edge of a joint.
+      near(walk(q.x,q.z),hall.position.y+surface,.0036);
+    }
+  }
+});
+
+test('each sill spans an open central drain with timber supports on both sides',()=>{
+  const beams=hall.getObjectByName('South Stoa I:lintels');
+  const posts=hall.getObjectByName('South Stoa I:boards');
+  const dir=new T.Vector3(0,0,-1).transformDirection(hall.matrixWorld);
+  for(const door of p.doors.filter(d=>!d.across)){
+    const cast=(dx,h)=>{
+      const ray=new T.Raycaster(at(door.x+dx,door.z+.32,p.floor+h),dir,0,.65);
+      return ray.intersectObjects([beams,posts]).length;
+    };
+    assert.ok(door.drain>=.15&&door.drain<=.36);
+    for(const side of [-1,1]){
+      assert.equal(cast(side*(door.drain/2-.008),.016),0);
+      assert.ok(cast(side*(door.drain/2+.008),.016)>0);
+    }
+    assert.ok(cast(0,.052)>0);
+  }
+});
+
+test('the hearth is set into the clay of Room X and the shallow hollow is confined to Room I',()=>{
+  const clay=hall.getObjectByName('South Stoa I:clay');
+  const ash=hall.getObjectByName('South Stoa I:ash');
+  const jar=hall.getObjectByName('South Stoa I:pottery');
+  assert.deepEqual(p.hearths.map(h=>h.room),[1,10]);
+  for(const h of p.hearths){
+    const q=at(h.x,h.z);
+    const ray=new T.Raycaster(at(h.x,h.z,p.floor+.5),new T.Vector3(0,-1,0));
+    const middle=ray.intersectObjects([clay,jar,ash])[0];
+    assert.equal(middle.object,h.room===10?ash:clay);
+    assert.ok(middle.distance>.5&&middle.distance<.519);
+    assert.ok(Math.abs(walk(q.x,q.z)-q.y)<.019);
+    ray.ray.origin.copy(at(h.x+.185,h.z,p.floor+.5));
+    assert.equal(ray.intersectObjects([clay,jar,ash])[0].object,h.room===10?jar:clay);
+  }
+});
+
+test('cup tables, service stands and couch legs meet the correct floor and leave the route open',()=>{
+  const timber=hall.getObjectByName('South Stoa I:bench:boards').geometry.attributes.position;
+  function foot(x,z,y,radius){
+    const q=at(x,z,y);
+    near(walk(q.x,q.z),q.y,.004);
+    for(let i=0;i<timber.count;i++){
+      if(Math.abs(timber.getY(i)-y)<.0001&&Math.hypot(timber.getX(i)-x,timber.getZ(i)-z)<radius)return;
+    }
+    assert.fail('missing leg at '+[x,z,y]);
+  }
+  for(const f of [...p.tables,...p.couches,...p.stands]){
+    const c=Math.cos(f.angle),s=Math.sin(f.angle);
+    const leg=(x,z,y=p.floor)=>foot(f.x+c*x+s*z,f.z+c*z-s*x,y,.057);
+    if(p.tables.includes(f)){
+      leg(.26,-.136);leg(-.26,-.136);leg(0,.136);
+      assert.equal(obstacle(f.x,f.z),'monument:south_stoa_i-table');
+    }else if(p.stands.includes(f)){
+      for(const x of [-.59,.59])for(const z of [-.237,.237])leg(x,z);
+      assert.equal(obstacle(f.x,f.z),'monument:south_stoa_i-stand');
+    }else{
+      for(const x of [-.775,.775])for(const z of [-.233,.233])
+        leg(x*f.width/1.67,z*f.depth/.596,p.floor+.05);
+    }
+  }
+});
+
+test('the stoa, rooms and downhill steps stay clear of procedural house walls and eaves',()=>{
+  assert.ok(houses.length>5000);
+  for(const h of houses)assert.equal(overlapsSouthStoa(h.cx,h.cz,h.rotY,h.halfW,h.halfD),false);
+  for(const id of [38,40]){
+    const {posXZ:[x,z],dy,targetXZ:[u,v],tdy}=SHOTS.find(s=>s.id===id);
+    const foot=walk(x,z),eye=new T.Vector3(x,heightAt(x,z)+dy,z);
+    assert.equal(world.resolveCapsule(x,z,foot).hitTag,null);
+    assert.ok(eye.y-foot>1.58&&eye.y-foot<1.71);
+    const dir=new T.Vector3(u,heightAt(u,v)+tdy,v).sub(eye).normalize();
+    const hit=new T.Raycaster(eye,dir).intersectObject(hall)[0];
+    assert.ok(hit&&hit.distance>1.5,'camera obstruction at '+id);
   }
 });

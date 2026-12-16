@@ -79,6 +79,29 @@ export const LONG_WALLS = {
   ],
 };
 
+// Instancing, foot traffic and the irradiance proxy use the same square
+// towers. Their positions follow the former 14 m sampling interval.
+// Spacing, windows and the modest variation in height are hypothetical.
+export function wallTowers(pts,i,start,end){
+  const a=pts[i],b=pts[(i+1)%pts.length];
+  const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const u=(b[0]-a[0])/length,v=(b[1]-a[1])/length;
+  const spacing=pts===THEMISTOCLEAN_WALL_RING?56:pts===LONG_WALLS.phaleric?120:95;
+  let previous=.55*spacing;
+  const towers=[];
+  const frac=n=>n-Math.floor(n);
+  for(let at=Math.max(0,start)+22;at<length-Math.max(0,end)-22;at+=14){
+    previous+=14;
+    if(previous<spacing)continue;
+    previous=0;
+    const x=a[0]+at*u,z=a[1]+at*v;
+    const scale=.93+.16*frac(Math.sin(x*.13+z*.17)*43758.5453);
+    const sy=1+.084*frac(Math.sin(x*.092-z*.16)*43758.5453);
+    towers.push({at,x,z,rotY:-Math.atan2(v,u),scale,half:3.5*scale,sy});
+  }
+  return towers;
+}
+
 // The east descent runs behind the Tripods workshops. Keep the road,
 // drain and moving carts on one centreline. Its bend is an interpretation.
 // Both ends rejoin the previous tangents before the next intersections.
@@ -249,27 +272,88 @@ function gateFrame(gate){
   return (u,v)=>[x+u*dx-v*dz,z+u*dz+v*dx];
 }
 
-export function gateCourt(gate){
-  const dipylon=gate.id==='dipylon';
-  if(!dipylon&&gate.id!=='sacred')return [];
-  const point=gateFrame(gate);
-  const [x,z]=point(0,0),[u,v]=point(1,0);
-  const road=ANCIENT_ROADS.find(r=>r.id===(dipylon?'panathenaic_way':'sacred_way'));
+// Osborne describes an open country end and two pairs of doors on the
+// city side. Keep the road reservation intact. Set the inner pair across
+// the street, which crosses the wall obliquely. All sizes here are fitted.
+function innerGatePlan(){
+  const gate=HISTORIC_GATES.find(g=>g.id==='dipylon');
+  const [[x,z],[u,v]]=ANCIENT_ROADS.find(r=>r.id==='panathenaic_way').pts;
+  const rotY=Math.atan2(u-x,v-z),s=Math.sin(rotY),c=Math.cos(rotY);
+  const distance=17.9,offset=7.84,towerW=3.98,towerD=4.48;
+  const point=(a,b)=>[x+a*c+(distance+b)*s,z-a*s+(distance+b)*c];
+  const [cx,cz]=point(0,0);
+  const jamb=offset-towerW/2,pier=.68,depth=1.88;
+  const lane=(jamb+pier)/2,leaf=(jamb-pier)/2;
+  const towers=[-offset,offset].map(x=>({x,z:0,w:towerW,d:towerD}));
+  const doors=[],sides=[];
+  const outer=gateFrame(gate);
+  const [fx,fz]=outer(1,0);
+  const cosine=(fx-x)*c-(fz-z)*s;
+  for(const side of [-1,1]){
+    // Terminate the two walls at the inner tower faces. The outer
+    // junction seats into the back of the stone footing at each side.
+    const end=point(side*offset,-towerD/2);
+    const startDepth=gatePlan(gate).td/2-.28;
+    const startX=(side*offset+((fz-z)*c+(fx-x)*s)*startDepth)/cosine;
+    sides.push({a:outer(startX,startDepth),b:end,width:1.38});
+    for(const edge of [-1,1]){
+      const x=side*(lane+edge*(leaf-.18));
+      doors.push({x,z:-.67+leaf/2,w:.34,d:leaf,opens:side*-edge});
+    }
+  }
+  const supports=[...towers,{x:0,z:0,w:2*pier,d:depth},...doors];
+  return {id:gate.id,x:cx,z:cz,rotY,distance,point,towers,doors,sides,supports,pier,depth,jamb,lane,head:5.76};
+}
+export const DIPYLON=innerGatePlan();
+
+// Shift an individual walking line around the centre pier. Blend in
+// before the threshold and back out into the Panathenaic Way.
+export function dipylonLane(distance,offset){
+  const d=Math.abs(distance-DIPYLON.distance);
+  if(distance>DIPYLON.distance+12)return offset;
+  const a=Math.max(0,Math.min(1,(12-d)/8.5)),f=a*a*(3-2*a);
+  // The oblique outer approach passes close to the eastern plinth.
+  const approach=distance<DIPYLON.distance?offset*.55:offset;
+  const target=(offset<0?-1:1)*(DIPYLON.lane-1.26+Math.min(2.52,Math.abs(offset)*.82));
+  return approach+(target-approach)*f;
+}
+
+// Kuhn's Sacred Gate also opens towards the country, with the
+// closure recessed on the city side. Its riverbank has its own return.
+function sacredGatePlan(){
+  const gate=HISTORIC_GATES.find(g=>g.id==='sacred');
+  const frame=gateFrame(gate);
+  const [x,z]=frame(0,0),[u,v]=frame(1,0);
+  const road=ANCIENT_ROADS.find(r=>r.id==='sacred_way');
   const [a,b]=road.pts[1];
   const slope=((a-x)*(u-x)+(b-z)*(v-z))/((b-z)*(u-x)-(a-x)*(v-z));
-  const start=gatePlan(gate).td*.5-.56, end=dipylon?16.6:16;
-  const halfGap=(road.width*.5+1.52)*Math.hypot(1,slope);
-  const parts=[];
+  const start=gatePlan(gate).td*.5-.56, end=16;
+  const jamb=4.16,thick=1.65,depth=1.88;
+  const parts=[],doors=[],pillars=[];
+  const point=(i,j)=>frame(i+slope*end,j+end);
   for(const sign of [-1,1]){
-    const flank=sign*(dipylon?8.65:sign<0?11.65:7.45);
-    const corner=point(flank+slope*end,end);
-    const foot=point(flank+slope*start,start);
-    const cheek=point(sign*halfGap+slope*end,end);
+    const flank=sign*(sign<0?11.65:7.45);
+    const corner=point(flank,0);
+    const foot=frame(flank+slope*start,start);
+    const cheek=point(sign*(jamb+thick),0);
+    pillars.push({x:sign*(jamb+thick/2),z:0,w:thick,d:depth});
+    doors.push({x:sign*(jamb-.18),z:-.67+jamb/2,w:.34,d:jamb,opens:-sign});
     parts.push({a:foot,b:corner,width:1.38},{a:corner,b:cheek,width:1.38});
   }
   // A separate open outlet beside the west tower, with its own bank.
-  if(!dipylon)parts.push({a:point(-22.83,-.55),b:point(-22.35,9.35),width:1.44});
-  return parts;
+  parts.push({a:frame(-22.83,-.55),b:frame(-22.35,9.35),width:1.44});
+  const [cx,cz]=point(0,0);
+  return {id:gate.id,x:cx,z:cz,rotY:-Math.atan2(v-z,u-x),point,towers:[],doors,sides:parts,
+    supports:[...pillars,...doors],pillars,pier:0,depth,jamb,head:5.29};
+}
+export const SACRED_GATE=sacredGatePlan();
+
+export function gateClosure(gate){
+  return gate.id==='dipylon'?DIPYLON:gate.id==='sacred'?SACRED_GATE:null;
+}
+
+export function gateCourt(gate){
+  return gateClosure(gate)?.sides.slice()??[];
 }
 
 const sacredPoint=gateFrame(HISTORIC_GATES.find(g=>g.id==='sacred'));

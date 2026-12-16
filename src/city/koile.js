@@ -6,6 +6,13 @@
 import {BufferGeometry,Float32BufferAttribute} from 'three/webgpu';
 
 export const KOILE_TRACK=1.44;
+// Beside the long cheek of the entry flight facing Koile road. Local +Z
+// is downhill. The street and the collision world use the same survey.
+export const koileLoad={x:-706.0059415154864,z:240.21543689619364,rotY:3.6162229044729437};
+export function koilePoint(u,v){
+  const {x,z,rotY}=koileLoad,c=Math.cos(rotY),s=Math.sin(rotY);
+  return [x+u*c+v*s,z-u*s+v*c];
+}
 const smooth=t=>t<0?0:t>1?1:t*t*(3-2*t);
 
 // Replace the inner span of the existing five-column road, retaining its

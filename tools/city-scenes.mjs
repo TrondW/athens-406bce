@@ -6,8 +6,10 @@ import { cameras, SHOTS } from './city-views.mjs';
 const walks = {
   ...cameras,
   propylaea:at(gatewayArrival), hephaisteion:[-430,-450,1.41,.06],
-  pnyx:[-632,4,-1.38,.03], kerameikos:[-664,-762,.64,.02],
-  ilissos:at(riverArrival), auditorium:[100,146,.17,.05],
+  // Stand at the eastern approach looking across the speaking terrace.
+  pnyx:[-628.427,-17,.516,-.139], kerameikos:[-664,-762,.64,.02],
+  // The crosswalk looks down over the orchestra to the timber skene.
+  ilissos:at(riverArrival), auditorium:[92.396,86.744,-3.06,-.18],
   study:cameras.jar,
   offerings:[219.03,57.35,-.035,-.53],
   steps:[221.75,56.12,.86,-.24],
@@ -15,7 +17,7 @@ const walks = {
   // Keep these at eye height. The old elevated views hide the door leaves,
   // the depth behind the screen, and most of the second row inside the stoa.
   brauron:[-108,-23,3.08,.13],
-  screen:[-36.72,-68.28,-2.24,.398],
+  screen:[-36.72,-68.28,-2.2538,.7394],
   poikile:[-368.3,-530.6,-.49,.14],
   sanctuary:[132.4,166.1,1.51,.194],
 };

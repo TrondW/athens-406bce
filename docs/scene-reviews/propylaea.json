@@ -15,11 +15,10 @@
       },
       {
         "status": "open",
-        "subject": "Gateway and Nike bastion",
-        "evidence": "YSMA describes a north hall, a south porch without a hall and two unbuilt east wings. The Acropolis Museum dates the three-sided Nike parapet to around 410 BCE and records reliefs on its outer faces.",
-        "model": "Keep the review open. Check the gateway roof and ceiling heights, the north hall windows and the truncated south porch against the fifth-century plan. The Nike parapet repeats generic metope reliefs and needs a separate study of the surviving slabs.",
+        "subject": "Nike bastion and relief sequence",
+        "evidence": "The Acropolis Museum dates the three-sided Nike parapet to around 410 BCE and records reliefs on its outer faces.",
+        "model": "The repeated generic metope figures are placeholders. The surviving slabs, their arrangement and the fit of the sanctuary to the gateway still need separate study.",
         "sources": [
-          "https://www.ysma.gr/en/monuments/propylaia/",
           "https://www.theacropolismuseum.gr/en/athena-nike-temple-parapet-south-west-corner-slab-athena-and-nike"
         ],
         "view": "v017"
@@ -28,11 +27,13 @@
         "status": "corrected",
         "subject": "Five openings across the Propylaia",
         "view": "v017",
-        "evidence": "Three pairs of Ionic columns occupied the deeper west hall. The transverse wall had five doors with a wider central passage.",
-        "model": "Restored the missing cross-wall, placed all three pairs west of it and opened all five routes to walkers. Door dimensions, trim and positions are fitted to the existing footprint. Door leaves are omitted.",
+        "evidence": "Three Ionic pairs occupied the deeper west hall. Five openings led to the raised east hall. The inclined central road was flanked by five steps leading up to the smaller doors.",
+        "model": "The central ramp, paired stair flights, seats of the Ionic columns and landings now share one plan. The central opening is 4.65 m across. The rise of 1.435 m, the lateral widths, stair profiles and descent back to the terrain are fitted. Open leaves are omitted.",
         "sources": [
           "https://www.ysma.gr/en/monuments/propylaia/",
-          "https://www.theacropolismuseum.gr/en/node/16471"
+          "https://www.theacropolismuseum.gr/en/node/16471",
+          "https://perseus-aa.github.io/items/aa_65.html",
+          "https://cyathens.org/wp-content/uploads/2020/06/Exploring-Modernity.pdf#page=4"
         ]
       },
       {
@@ -43,6 +44,31 @@
         "model": "Replaced the heavy stone coping with a low rail over three sides. Its height, profile, metal finish and post spacing are estimates.",
         "sources": [
           "https://www.theacropolismuseum.gr/en/athena-nike-temple-parapet-south-west-corner-slab-athena-and-nike"
+        ]
+      },
+      {
+        "status": "corrected",
+        "subject": "Marble ceilings and stepped roofs",
+        "view": "v017",
+        "evidence": "Tanoulas reconstructs three sets of seven marble beams over the western aisles and ten over the east hall. The Acropolis Museum records a painted blue ground and gold stars in the coffer lids. The gateway lacked sculptural decoration.",
+        "model": "The Ionic capitals now carry the architraves clear of the coffers. Separate east and west roofs stand over recessed panels, smooth metopes and plain pediments. The seat heights, number of coffers, star design, trim and colors are visual interpretations.",
+        "sources": [
+          "https://cyathens.org/wp-content/uploads/2020/06/Exploring-Modernity.pdf#page=4",
+          "https://www.theacropolismuseum.gr/en/node/22196",
+          "https://parthenonalive.culture.gov.gr/exhibit/propylaea"
+        ]
+      },
+      {
+        "status": "corrected",
+        "subject": "North chamber and open southwest passage",
+        "view": "v017",
+        "evidence": "The north porch opened through an offset door flanked by windows into a column-free chamber. Tanoulas describes nine timber beams in that room and eighteen over the porch. The shorter south wing left an opening towards Nike.",
+        "model": "The two wings flank the western approach. The north chamber measures 10.73 by 9.40 m inside. The window and door positions, open shutters, timber panels, roof details and steps towards Nike are estimates. No paintings or banquet furnishings are assumed for 406 BCE.",
+        "sources": [
+          "https://www.ysma.gr/en/monuments/propylaia/",
+          "https://cyathens.org/wp-content/uploads/2020/06/Exploring-Modernity.pdf#page=8",
+          "https://www.gutenberg.org/files/37197/37197-h/37197-h.htm",
+          "https://perseus-aa.github.io/items/aa_65.html"
         ]
       }
     ]

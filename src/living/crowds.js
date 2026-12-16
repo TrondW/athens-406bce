@@ -32,7 +32,7 @@ import {
 } from 'three/tsl';
 import { heightAt } from '../world/athens_heightfield.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
-import { ANCIENT_ROADS } from '../city/athens_master_plan.js';
+import { ANCIENT_ROADS, dipylonLane } from '../city/athens_master_plan.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 import { bearingToRotY } from '../geo/enu.js';
 import { getTheatreTierLayout } from '../world/athens_monuments.js';
@@ -333,6 +333,11 @@ export function streetStep(a, time) {
   }
   const p = samplePolyline(road.pts, cum, total, u);
   p.yaw = Math.atan2(p.tx, p.tz) + turn;
+  if(road.id==='panathenaic_way'&&u*total<32){
+    const d=u*total,lane=a.laneOffset??0;
+    p.lane=dipylonLane(d,lane);
+    p.yaw-=Math.atan2(dipylonLane(d+.1,lane)-dipylonLane(d-.1,lane),.2);
+  }
   p.stride = stride;
   // Use the eased u at the end of a street. Keep completed traversals
   // so the cycle never restarts at a bend, turn or closed-road seam.
@@ -2854,8 +2859,8 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
       });
     }
   }
-  // Round 48 [22 Pnyx Assembly]: Exact bench-aligned seated citizens + gesturing Bema Orator!
-  // Mirrors `buildPnyxPhase1()` curved limestone seating steps (rows 0..3, rz=13.5..5.7) & Bema lectern at local (0, 17.4)!
+  // Sample the assembly slope and terrace from the same geometry as
+  // the first-person controller, including the timber speaking platform.
   let pnyxSeatCount = 0;
   {
     const pnSpec = MONUMENTS_406BCE.pnyx_phase_1;
@@ -2865,7 +2870,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
     const pnToW = (lx, lz) => [pnPx + lx * pnC + lz * pnS, pnPz - lx * pnS + lz * pnC];
     const [bemaWx, bemaWz] = pnToW(0, 17.4);
     const [orWx, orWz] = pnToW(0, 18.7);
-    const bemaFloorY = heightAt(bemaWx, bemaWz) + 1.46; // exact top step of Pnyx Bema behind marble lectern!
+    const bemaFloorY = fantasy ? heightAt(bemaWx,bemaWz)+1.46 : walkableHeightAt(orWx,orWz);
     // Prominent Athenian Orator gesturing from the Pnyx Bema facing the seated assembly!
     standingAgents.push({
       kind: 'circle',
@@ -2889,7 +2894,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
       archIdx: 2,
       x: pr2Wx,
       z: pr2Wz,
-      fixedY: heightAt(pr2Wx, pr2Wz) + 0.12,
+      fixedY: fantasy ? heightAt(pr2Wx,pr2Wz)+.12 : walkableHeightAt(pr2Wx,pr2Wz),
       yaw: Math.atan2(bemaWx - pr2Wx, bemaWz - pr2Wz),
       phase: 2.80,
       scale: 1.02,
@@ -2897,7 +2902,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
       carriedProp: 'staff',
       explicitDistrict: 'dipylon_pnyx',
     });
-    // Seat 48 Athenian Assembly citizens cleanly ON TOP of the 4 exact curved stone benches facing the Bema!
+    // Loose groups seated directly on the ground above the terrace.
     for (let row = 0; row < 4; row++) {
       const rz = 13.5 - row * 2.6;
       const span = 28.0 + row * 4.5;
@@ -2910,11 +2915,10 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
         const curveZ = rz + (rx * rx) * 0.008;
         const [sx, sz] = pnToW(rx, curveZ);
         if (Math.hypot(sx + 654.0, sz + 34.0) < 5.5) continue;
-        // Round 87: 100% male 406 BCE Pnyx Assembly seated SOLIDLY ON TOP of stone benches (+0.32m back on stone top -> ZERO front-edge hovering!)
         const yawBema = Math.atan2(bemaWx - sx, bemaWz - sz);
         const pxS = sx + Math.sin(yawBema) * 0.32;
         const pzS = sz + Math.cos(yawBema) * 0.32;
-        const sy = Math.max(heightAt(sx, sz), heightAt(pxS, pzS)) + 0.04;
+        const sy = Math.max(walkableHeightAt(sx, sz), walkableHeightAt(pxS, pzS)) + 0.04;
         const pnyxArchs = [10, 10, 10, 14];
         seatedAgents.push({
           archIdx: pnyxArchs[(pnyxSeatCount++) % pnyxArchs.length],
@@ -3868,7 +3872,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
         if (a.kind === 'walker') {
           const p = streetStep(a, t);
           const taper = a.pre.road.id==='street_of_tripods' ? THREE.MathUtils.smoothstep(p.z,38,55) : 0;
-          const lane=a.laneOffset*(1-.64*taper);
+          const lane=p.lane??a.laneOffset*(1-.64*taper);
           x = p.x - p.tz * lane;
           z = p.z + p.tx * lane;
           yaw = p.yaw;

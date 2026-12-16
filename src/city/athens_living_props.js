@@ -1,4 +1,7 @@
-import {roadsideMarkers,plotGeometry,roadsideAltars,touchesBurialPlot} from './kerameikos-plots.js';
+import {kydathenaionTextiles} from './kydathenaion.js';
+import {southernShoulders} from '../world/southern-shoulders.js';
+import {dyersRugs,agoraCrossings,agoraFestoons} from './procession-dressing.js';
+import {roadsideMarkers,plotGeometry,roadsideAltars,touchesBurialPlot,kerameikosFurnishings} from './kerameikos-plots.js';
 import {mountHermHeads} from '../streaming/doorway-herm.js';
 import {storageJars} from './storage-jars.js';
 import {barrowPose,barrowCargo} from './barrow.js';
@@ -30,6 +33,7 @@ import {
   buildSplashCrownGeometry,
 } from '../core/webgpu_water.js';
 import { marbleMaterial } from '../materials/marble.js';
+import { koileCargo } from './koile-load.js';
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { getPbrSet } from '../materials/pbr_textures.js';
 import { heightAt, normalAt } from '../world/athens_heightfield.js';
@@ -1075,7 +1079,7 @@ function buildAgoraMarketStalls(propPools) {
     // V9 Dipylon Gate & Kerameikos (literally "Potter's Quarter"!)
     { x: -692, z: -772, rotY: 0.78, type: 0 },            // Kerameikos Master Potter's Stall #1
     { x: -746, z: -744, rotY: 0.92, type: 0 },            // Kerameikos Master Potter's Stall #2
-    { x: -678, z: -788, rotY: 0.75, type: 2 },            // Dipylon Gate Provisions & Wine Vendor
+    { ...kerameikosFurnishings.stall, type: 2 },
     { x: -724, z: -754, rotY: 1.15, type: 3 },            // Kerameikos Bronze-Smith & Wheelwright
   ];
   stalls.push(...curatedShops);
@@ -1416,7 +1420,7 @@ function buildAgoraMarketStalls(propPools) {
     g.add(scribeBronzeIM, scribeIvoryIM);
   }
 
-  return g;
+  return {market:g,dyers:textileStalls};
 }
 
 /** Build Stables, Water Troughs & Spoked Two-Wheeled Attic Carts loaded with real Poly Haven barrels & amphorae! */
@@ -1524,8 +1528,7 @@ function buildGateStablesAndCarts(propPools, ground) {
     { x: -322, z: -412, rotY: 0.85 },  // Central Agora market (View 3!)
     { x: -378, z: -352, rotY: 2.10 },  // SW Agora near Tholos (View 3!)
     { x: -292, z: -312, rotY: -0.55 }, // South Stoa I supply cart (View 3!)
-    { x: -725, z: -835, rotY: 0.72 },  // Demosion Sema outside Dipylon Gate (View 9!)
-    { x: -680, z: -784, rotY: 0.78 },  // Loaded supply cart passing through Dipylon Gate!
+    ...kerameikosFurnishings.carts,
     { x: -782, z: -755, rotY: 1.45 },  // Sacred Way outside Sacred Gate (View 9!)
     { x: 64, z: 142, rotY: 0.35 },     // Theatre of Dionysus prop cart west (View 6!)
     { x: 132, z: 158, rotY: -0.68 },   // Theatre of Dionysus festival cart east (View 6!)
@@ -2060,7 +2063,7 @@ function buildWeatheredPavingAndPebbles() {
  *   - Inscribed Pentelic marble decree stelai with pediments (Royal Stoa, Acropolis, Kerameikos)
  *   - Tight street-front shop awnings & overhead shade banners along dense 406 BCE avenues!
  */
-function buildUrbanCivicProps() {
+function buildUrbanCivicProps(dyers,ground,roads) {
   const g = new THREE.Group();
   g.name = 'athens-urban-civic-props';
   const rnd = mulberry32(40608821);
@@ -2099,7 +2102,6 @@ function buildUrbanCivicProps() {
     // Theatre of Dionysus forecourt & Odeion terrace (View 6!) & Kerameikos (View 9!)
     { x: 76, z: 138, ry: 0.25 }, { x: 88, z: 148, ry: 0.12 }, { x: 102, z: 152, ry: -0.08 },
     { x: 114, z: 144, ry: -0.22 }, { x: 126, z: 154, ry: -0.30 }, { x: 72, z: 156, ry: 0.42 },
-    { x: -708, z: -815, ry: 0.78 }, { x: -692, z: -798, ry: 0.78 },
   ];
   const benchIM = new THREE.InstancedMesh(benchGeo, marble, benchSpots.length);
   benchIM.name = 'athens-civic-benches';
@@ -2160,7 +2162,7 @@ function buildUrbanCivicProps() {
     // Theatre of Dionysus & South Slope festival forecourt (View 6!)
     [72, 134, 3, 5], [116, 138, 3, 5], [138, 128, 2, 4], [84, 158, 2, 4], [122, 162, 2, 4],
     // Dipylon & Sacred Gates Kerameikos potteries (View 9!)
-    [-695, -778, 4, 7], [-745, -748, 4, 6], [-658, -752, 3, 5],
+    [-695, -778, 4, 7], [-745, -748, 4, 6], [...kerameikosFurnishings.jars, 3, 5],
   ];
   for (const [cx, cz, np, na] of jarClusters) addJarCluster(cx, cz, np, na);
 
@@ -2214,46 +2216,17 @@ function buildUrbanCivicProps() {
   extraAmphIM.instanceMatrix.needsUpdate = true;
   g.add(pithosIM, extraAmphIM);
 
-  // ---- 3. WOVEN MEDITERRANEAN MARKET RUGS & CARPETS (Views 3 & 4!) ----
-  const rugGeo = nonIdx(new THREE.BoxGeometry(2.8, 0.04, 1.9));
-  const rugMat = createWovenCanvasMaterial({ animateBreeze: false });
+  // Reserve the old 19 pairs of dimensions so later seeded props keep
+  // their places even when the number of cloth stalls changes.
+  const sizes = Array.from({length:19},()=>[2.25+.61*rnd(),1.26+.41*rnd()]);
+  const rugMat = createWovenCanvasMaterial({ animateBreeze: false, sssGain: 0 });
   rugMat.name = 'athens-woven-market-rugs-tsl';
-  const rugPalette = [0x8f2d28, 0x1e4675, 0xcf9532, 0x245c50, 0xede4d0, 0x9c322c];
-  const rugSpots = [
-    [-376, -482, 0.18], [-370, -472, 0.35],
-    [-362, -448, -0.15], [-338, -442, 0.25],
-    [-352, -408, 0.05], [-344, -392, -0.18], [-332, -384, 0.22], [-324, -374, 0.08],
-    [-358, -372, -0.12], [-340, -360, 0.30], [-312, -352, -0.25], [-298, -338, 0.14],
-    [-366, -346, 0.18], [-378, -334, -0.10], [-318, -322, 0.06], [-288, -318, -0.20],
-    // Theatre of Dionysus festival forecourt rugs (View 6!)
-    [82, 146, 0.22], [108, 150, -0.18], [94, 158, 0.08],
-  ];
-  const rugIM = new THREE.InstancedMesh(rugGeo, rugMat, rugSpots.length);
-  rugIM.name = 'athens-woven-market-rugs';
-  rugIM.castShadow = false;
-  rugIM.userData.castShadow = false;
-  rugIM.receiveShadow = true;
-  const upVec = new THREE.Vector3(0, 1, 0);
-  const nV = new THREE.Vector3();
-  const qS = new THREE.Quaternion();
-  const qY = new THREE.Quaternion();
-  rugSpots.forEach(([x, z, ry], i) => {
-    const [nx, ny, nz] = normalAt(x, z, 1.8);
-    nV.set(nx, ny, nz).normalize();
-    qS.setFromUnitVectors(upVec, nV);
-    qY.setFromAxisAngle(upVec, ry);
-    qS.multiply(qY);
-    dummy.position.set(x, propSurfaceY(x, z, 0.03), z);
-    dummy.quaternion.copy(qS);
-    dummy.scale.set(0.85 + rnd() * 0.45, 1.0, 0.85 + rnd() * 0.45);
-    dummy.updateMatrix();
-    rugIM.setMatrixAt(i, dummy.matrix);
-    col.setHex(rugPalette[i % rugPalette.length]);
-    rugIM.setColorAt(i, col);
-  });
-  rugIM.instanceMatrix.needsUpdate = true;
-  rugIM.instanceColor.needsUpdate = true;
-  g.add(rugIM);
+  rugMat.vertexColors = true;
+  const rugs = new THREE.Mesh(dyersRugs(dyers,sizes,ground,roads),rugMat);
+  rugs.name = 'athens-woven-market-rugs';
+  rugs.userData.castShadow = false;
+  rugs.receiveShadow = true;
+  g.add(rugs);
 
   // ---- 4. SHADED TIMBER PERGOLA TRELLISES WITH DRAPED GRAPE VINES (Views 3, 4, 6!) ----
   const pergolaFrameGeo = mergeGeometries([
@@ -2486,6 +2459,7 @@ function buildUrbanCivicProps() {
     }
   }
   if (awningSpots.length > 0) {
+    const awningPalette = [0x8f2d28, 0x1e4675, 0xcf9532, 0x245c50, 0xede4d0, 0x9c322c];
     const awningFrameIM = new THREE.InstancedMesh(awningFrameGeo, timber, awningSpots.length);
     const awningIM = new THREE.InstancedMesh(awningCanopyGeo, awningMat, awningSpots.length);
     awningFrameIM.name = 'athens-streetfront-awning-frames';
@@ -2499,7 +2473,7 @@ function buildUrbanCivicProps() {
       dummy.updateMatrix();
       awningFrameIM.setMatrixAt(i, dummy.matrix);
       awningIM.setMatrixAt(i, dummy.matrix);
-      col.setHex(rugPalette[i % rugPalette.length]);
+      col.setHex(awningPalette[i % awningPalette.length]);
       awningIM.setColorAt(i, col);
     });
     awningFrameIM.instanceMatrix.needsUpdate = true;
@@ -2640,7 +2614,7 @@ function buildAgoraPlazaEdgeAndSanctuaryProps(propPools) {
     [-124, -26], [-86, -30], [-36, -30], // Acropolis Propylaea & Parthenon entrances (V2!)
     [-374.5, -478.0], [-352, -464],      // Agora Stoa of Zeus steps & Altar of 12 Gods (100% clear of citizens!)
     [94, 144], [110, 152],               // Sanctuary & Theatre of Dionysus (V6!)
-    [-704, -808], [-742, -756],          // Kerameikos Dipylon & Sacred Gate sanctuaries (V9!)
+    [-742, -756],
   ];
   const basinIM = new THREE.InstancedMesh(basinGeo, marble, basinSpots.length);
   const waterIM = new THREE.InstancedMesh(waterDiskGeo, waterMat, basinSpots.length);
@@ -2751,7 +2725,7 @@ function buildAgoraPlazaEdgeAndSanctuaryProps(propPools) {
       // V4 tucked beside wellhead & Stoa table (NO random lone vases on empty cobbles!)
       [-368.4, -483.4, 0.6], [-374.8, -479.2, 1.1],
       // V6 Theatre of Dionysus & V9 Kerameikos potteries
-      [74, 138, 0.5], [114, 140, 1.7], [-696, -776, 0.9], [-712, -812, 1.4], [-744, -750, 2.4],
+      [74, 138, 0.5], [114, 140, 1.7], [-696, -776, 0.9], [-684.9, -804.3, 1.4], [-744, -750, 2.4],
     ];
     for (const [x, z, ry] of heroVases) {
       propPools.antiqueVases.push({ x, y: propSurfaceY(x, z), z, ry, sc: 0.92 + rnd() * 0.20 });
@@ -3148,12 +3122,7 @@ function buildIconicCivicAndSacredLandmarks() {
     { x0: -98, z0: -44, x1: -84, z1: -44, h: 3.9, col: 0xd4a030 },
     { x0: -70, z0: -44, x1: -56, z1: -44, h: 3.9, col: 0x3b5878 },
     { x0: -98, z0: -14, x1: -84, z1: -14, h: 3.9, col: 0xa23c34 },
-    // Agora Panathenaic Way & V4 Plaza edges (flanking north/south edges, keeping Stoa of Zeus 100% unobstructed!)
-    { x0: -362, z0: -492, x1: -376, z1: -494, h: 4.1, col: 0xd4a030 },
-    { x0: -362, z0: -463, x1: -376, z1: -461, h: 4.1, col: 0x3b5878 },
-    { x0: -346, z0: -446, x1: -332, z1: -436, h: 4.2, col: 0xa23c34 },
-    { x0: -324, z0: -416, x1: -310, z1: -406, h: 4.2, col: 0xd4a030 },
-    { x0: -304, z0: -386, x1: -290, z1: -376, h: 4.2, col: 0x3b5878 },
+    ...agoraCrossings(),
     // Dipylon Gate & Demosion Sema entrance (V9!) — flanking the approach road
     { x0: -744, z0: -834, x1: -724, z1: -814, h: 4.4, col: 0xd4a030 },
     { x0: -726, z0: -852, x1: -706, z1: -832, h: 4.4, col: 0x3b5878 },
@@ -3204,6 +3173,8 @@ function buildIconicCivicAndSacredLandmarks() {
       col.setHex(sp.col);
       poleBannerIM.setColorAt(k, col);
     });
+    // Agora swags are folded geometry rather than leaf cards.
+    if (sp.agora) return;
     // P0-6 FIX (T16): Plush irregular 3D woven olive-bough garland + fluttering crimson-terracotta & saffron-gold hanging festival ribbon tails!
     const nSeg = Math.max(24, Math.floor(spanLen / 0.36));
     const curvePts = [];
@@ -3268,6 +3239,17 @@ function buildIconicCivicAndSacredLandmarks() {
   garlandRibbonsMesh.name = 'panathenaic-garland-ribbons';
   garlandRibbonsMesh.castShadow = false; garlandRibbonsMesh.userData.castShadow = false;
   g.add(poleIM, finialIM, poleBannerIM, garlandSwagsMesh, garlandRibbonsMesh);
+
+  const {leaves,ribbons}=agoraFestoons(garlandSpans.filter(sp=>sp.agora),heightAt);
+  for(const [geometry,name] of [[leaves,'agora-olive-leaf-festoons'],[ribbons,'agora-fillet-ribbons']]){
+    const material=new THREE.MeshStandardNodeMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.78});
+    material.name=name;
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.name=name;
+    mesh.receiveShadow=true;
+    mesh.castShadow=mesh.userData.castShadow=true;
+    g.add(mesh);
+  }
 
   // ---- 4. ACROPOLIS MASON'S WOODEN TIMBER CRANE (POLYSPASTOS) & SUSPENDED MARBLE COLUMN DRUM (V2!) ----
   {
@@ -3346,7 +3328,7 @@ function buildIconicCivicAndSacredLandmarks() {
     // Agora Altar of 12 Gods & Stoa of Zeus forecourt (V4 — curling incense at both corners of Altar of 12 Gods!)
     [-367.8, -471.2], [-355.0, -470.8], [-347.2, -466.8], [-350.2, -469.4],
     // Theatre of Dionysus & Kerameikos altars (V6 & V9!)
-    [83.5, 143.0], [114.8, 145.2], [-716.8, -822.8], [-734.8, -842.8],
+    [83.5, 143.0], [114.8, 145.2], ...roadsideAltars.map(([x,z])=>[x-1.2,z-1.2]),
   ];
   const thymIM = new THREE.InstancedMesh(thymiaterionGeo, bronze, thymSpots.length);
   const thymEmberIM = new THREE.InstancedMesh(thymEmberGeo, forgeEmberMat, thymSpots.length);
@@ -3983,7 +3965,7 @@ function buildDionysianSanctuaryOverhaul(propPools) {
  *   - Low dry-stone orchard & garden terrace walls bordering Demosion Sema & Kerameikos tombs
  *   - Suburban Kerameikos Pottery Kiln Compound (3 domed brick kilns, glowing fireboxes, oak
  *     woodpiles & rows of drying terracotta amphorae)
- *   - Carved marble cemetery benches, ritual louteria water basins & flowering planter urns
+ *   - Carved marble cemetery benches and ritual water basins
  */
 function buildKerameikosGardensVineyardsAndKilns(propPools, roads) {
   const g = new THREE.Group();
@@ -3996,14 +3978,6 @@ function buildKerameikosGardensVineyardsAndKilns(propPools, roads) {
   const emberMat = createForgeEmberMaterial();
   const waterMat = createCalmWaterMaterial(0x283e42, 0x16262a, 0.22);
   const clayWaterMat = createCalmWaterMaterial(0x78634a, 0x564533, 0.36);
-
-  const bushMat = new THREE.MeshStandardNodeMaterial({ color: 0x3b5326, roughness: 0.86, metalness: 0.0 });
-  const bn = mx_noise_float(positionWorld.mul(2.8)).mul(0.5).add(0.5);
-  bushMat.colorNode = mix(color(0x2b421c), color(0x526b35), bn);
-
-  const flowerMat = new THREE.MeshStandardNodeMaterial({ color: 0xb8485c, roughness: 0.74, metalness: 0.0 });
-  const fn = mx_noise_float(positionWorld.mul(4.5)).mul(0.5).add(0.5);
-  flowerMat.colorNode = mix(color(0x9e3448), color(0xd88e9c), fn);
 
   const dummy = new THREE.Object3D();
   const rnd = mulberry32(406901);
@@ -4200,17 +4174,15 @@ function buildKerameikosGardensVineyardsAndKilns(propPools, roads) {
 
   // Delicate thin rising kiln & hearth smoke plumes for Kerameikos (12) & city roofs (07) are built in buildHearthAndKilnSmokeWisps()!
 
-  // ---- 4. CARVED MARBLE CEMETERY BENCHES, FLOWERING PLANTER URNS & RITUAL WATER BASINS (LOUTERIA) ----
+  // Cemetery seating and ritual basins beside the Dromos.
   const cBenchGeo = mergeGeometries([
     boxG(2.25, 0.14, 0.60, 0, 0.48, 0),
     boxG(0.22, 0.62, 0.52, -0.88, 0.12, 0),
     boxG(0.22, 0.62, 0.52,  0.88, 0.12, 0),
   ], false);
-  const cBenchSpots = [
-    [-698, -808, 0.78], [-716, -826, 0.78], [-734, -844, 0.78],
-    [-708, -836, -2.35], [-726, -854, -2.35], [-746, -792, 0.65], [-764, -806, 0.58],
-  ];
+  const cBenchSpots = [...kerameikosFurnishings.benches, [-746, -792, 0.65], [-764, -806, 0.58]];
   const cBenchIM = new THREE.InstancedMesh(cBenchGeo, pentelic, cBenchSpots.length);
+  cBenchIM.name='kerameikos-benches';
   cBenchIM.castShadow = false; cBenchIM.userData.castShadow = false; cBenchIM.receiveShadow = true;
   cBenchSpots.forEach(([x, z, ry], i) => {
     dummy.position.set(x, propSurfaceY(x, z), z);
@@ -4222,18 +4194,18 @@ function buildKerameikosGardensVineyardsAndKilns(propPools, roads) {
   cBenchIM.instanceMatrix.needsUpdate = true;
   g.add(cBenchIM);
 
-  // Ritual marble louteria water basins along the Demosion Sema & Kerameikos tombs
-  const louterionGeo = mergeGeometries([
-    nonIdx(new THREE.CylinderGeometry(0.32, 0.42, 0.18, 10).translate(0, 0.09, 0)),
-    nonIdx(new THREE.CylinderGeometry(0.14, 0.18, 0.86, 10).translate(0, 0.56, 0)),
-    nonIdx(new THREE.CylinderGeometry(0.58, 0.24, 0.24, 12).translate(0, 1.06, 0)),
-  ], false);
-  const basinWaterGeo = nonIdx(new THREE.CylinderGeometry(0.50, 0.50, 0.04, 12).translate(0, 1.15, 0));
-  const basinSpots = [
-    [-692, -800], [-712, -820], [-732, -840], [-702, -828], [-742, -784], [-760, -798],
-  ];
+  // Turn the profile back inside the lip so the water is actually visible.
+  const louterionGeo = new THREE.LatheGeometry([
+    [0,-.05],[.39,-.05],[.4,.09],[.37,.14],[.24,.17],[.18,.24],[.14,.79],
+    [.17,.85],[.24,.9],[.49,.99],[.55,1.06],[.57,1.15],[.55,1.18],
+    [.50,1.18],[.49,1.14],[.45,1.08],[.34,1.045],[0,1.03]
+  ].map(([r,y])=>new THREE.Vector2(r,y)),28);
+  const basinWaterGeo = new THREE.CircleGeometry(.485,28).rotateX(-Math.PI/2).translate(0,1.127,0);
+  const basinSpots = [...kerameikosFurnishings.basins, [-742, -784], [-760, -798]];
   const loutIM = new THREE.InstancedMesh(louterionGeo, pentelic, basinSpots.length);
   const loutWaterIM = new THREE.InstancedMesh(basinWaterGeo, waterMat, basinSpots.length);
+  loutIM.name='kerameikos-louteria';
+  loutWaterIM.name='kerameikos-louteria-water';
   for (const im of [loutIM, loutWaterIM]) {
     im.castShadow = false; im.userData.castShadow = false; im.receiveShadow = true;
   }
@@ -4248,56 +4220,6 @@ function buildKerameikosGardensVineyardsAndKilns(propPools, roads) {
   loutIM.instanceMatrix.needsUpdate = true;
   loutWaterIM.instanceMatrix.needsUpdate = true;
   g.add(loutIM, loutWaterIM);
-
-  // Flowering marble planter urns along Demosion Sema, Dipylon Wall foot & Kerameikos tombs
-  const urnProfile = [
-    new THREE.Vector2(0.24, 0.0), new THREE.Vector2(0.18, 0.16),
-    new THREE.Vector2(0.42, 0.52), new THREE.Vector2(0.46, 0.78),
-    new THREE.Vector2(0.36, 0.92), new THREE.Vector2(0.44, 1.02),
-  ];
-  const urnGeo = nonIdx(new THREE.LatheGeometry(urnProfile, 10));
-  const bushParts = [];
-  for (let b = 0; b < 5; b++) {
-    const a = (b / 5) * Math.PI * 2;
-    const f = new THREE.DodecahedronGeometry(0.32, 0);
-    f.scale(1.15, 0.92, 1.15);
-    f.translate(Math.cos(a) * 0.22, 1.18 + (b % 2) * 0.14, Math.sin(a) * 0.22);
-    bushParts.push(nonIdx(f));
-  }
-  const urnBushGeo = mergeGeometries(bushParts, false);
-  const bloomParts = [];
-  for (let b = 0; b < 6; b++) {
-    const a = (b / 6) * Math.PI * 2 + 0.3;
-    const fl = new THREE.DodecahedronGeometry(0.12, 0);
-    fl.translate(Math.cos(a) * 0.34, 1.32 + (b % 2) * 0.14, Math.sin(a) * 0.34);
-    bloomParts.push(nonIdx(fl));
-  }
-  const urnBloomGeo = mergeGeometries(bloomParts, false);
-
-  const urnSpots = [
-    [-686, -792], [-704, -812], [-722, -830], [-740, -848],
-    [-694, -820], [-714, -840], [-732, -858], [-748, -778],
-    [-762, -790], [-774, -804], [-666, -798], [-648, -806],
-  ];
-  const urnIM = new THREE.InstancedMesh(urnGeo, pentelic, urnSpots.length);
-  const uBushIM = new THREE.InstancedMesh(urnBushGeo, bushMat, urnSpots.length);
-  const uBloomIM = new THREE.InstancedMesh(urnBloomGeo, flowerMat, urnSpots.length);
-  for (const im of [urnIM, uBushIM, uBloomIM]) {
-    im.castShadow = false; im.userData.castShadow = false; im.receiveShadow = true;
-  }
-  urnSpots.forEach(([x, z], i) => {
-    dummy.position.set(x, propSurfaceY(x, z), z);
-    dummy.rotation.set(0, i * 0.9, 0);
-    dummy.scale.set(1, 1, 1);
-    dummy.updateMatrix();
-    urnIM.setMatrixAt(i, dummy.matrix);
-    uBushIM.setMatrixAt(i, dummy.matrix);
-    uBloomIM.setMatrixAt(i, dummy.matrix);
-  });
-  urnIM.instanceMatrix.needsUpdate = true;
-  uBushIM.instanceMatrix.needsUpdate = true;
-  uBloomIM.instanceMatrix.needsUpdate = true;
-  g.add(urnIM, uBushIM, uBloomIM);
 
   return g;
 }
@@ -4695,7 +4617,7 @@ function buildAgoraCraftSacksBasinsAndCurbs() {
     // V9 Dipylon Gate & Kerameikos potter's yard (ac_tour_05.jpg!)
     { x: -688.0, z: -769.0, ry: 0.72 },
     { x: -741.5, z: -741.0, ry: 1.05 },
-    { x: -674.0, z: -784.0, ry: 0.40 },
+    { x: -681.3, z: -807.5, ry: 0.40 },
     { x: -720.0, z: -751.0, ry: -0.25 },
   ];
 
@@ -4766,8 +4688,6 @@ function buildAgoraCraftSacksBasinsAndCurbs() {
     { x: -326.0, z: -356.0 },
     // Dionysian Sanctuary (V6)
     { x: 96.0, z: 146.5 },
-    // Dipylon Gate courtyard (V9)
-    { x: -684.0, z: -782.0 },
   ];
 
   // 5. Low Dry-Stone Garden Curbs edging Agora & Kerameikos beds
@@ -5926,7 +5846,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup, anima
       { x: -290.5, z: -375.5, yaw: -2.42, sc: 0.98, tint: 0xf4e4d6 },
       { x: -351.8, z: -458.5, yaw:  1.25, sc: 0.98, tint: 0xe6d8c8 },
       { x: -693.8, z: -785.2, yaw: -2.25, sc: 1.02, tint: 0xffffff },
-      { x: -688.5, z: -798.5, yaw: -2.35, sc: 1.00, tint: 0xdccbb8 },
+      { x: -687.7, z: -802.4, yaw: -2.35, sc: 1.00, tint: 0xdccbb8 },
       { x: -322.0, z: -418.0, yaw:  0.85, sc: 1.00, tint: 0xece2d4 }, // Moved cleanly off G10/14 Propylaea Sacred Ramp onto flat Agora!
     ],
   );
@@ -5937,7 +5857,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup, anima
     [
       { x: -705.2, z: -794.2, yaw:  0.76, sc: 0.98, tint: 0xffffff },
       { x: -703.8, z: -795.6, yaw:  0.78, sc: 0.96, tint: 0xf0e0d0 },
-      { x: -677.6, z: -781.6, yaw:  0.78, sc: 0.98, tint: 0xffffff },
+      { x: -742.2, z: -828.9, yaw:  0.78, sc: 0.98, tint: 0xffffff },
       { x: -509.6, z: -609.6, yaw:  0.78, sc: 0.98, tint: 0xf2e4d6 },
       { x: -214.5, z: -32.0,  yaw:  1.10, sc: 0.98, tint: 0xffffff },
     ],
@@ -6057,7 +5977,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup, anima
       { x: -294.2, z: -381.8, yaw:  1.15, sc: 0.96, tint: 0xcab090 },
       { x: -523.5, z: -131.5, yaw: -0.95, sc: 0.96, tint: 0xb9946e }, // 06 Melite rocky grass verge (chestnut-fawn)
       { x: -531.5, z: -121.2, yaw:  1.65, sc: 0.94, tint: 0x8f7256 }, // dark-horned Attic mountain goat
-      { x: -700.5, z: -803.8, yaw:  0.55, sc: 0.98, tint: 0xd2bc9c },
+      { x: -738.8, z: -826.3, yaw:  0.55, sc: 0.98, tint: 0xd2bc9c },
       { x: -620.5, z:  -44.0, yaw:  1.25, sc: 1.00, tint: 0xa6825e },
       { x: -612.0, z:  -48.5, yaw: -2.10, sc: 0.96, tint: 0xc8ae8c },
       { x: -292.0, z: -124.0, yaw:  0.75, sc: 0.98, tint: 0x8c7058 },
@@ -6069,7 +5989,7 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup, anima
     { id: 'goat_grazing', isBird: false, castShadow: true, shadowRx: 0.30, shadowRz: 0.56 },
     [
       { x: -525.0, z: -130.6, yaw:  2.25, sc: 0.95, tint: 0xd6c09e },
-      { x: -702.0, z: -802.5, yaw: -0.85, sc: 0.98, tint: 0xb48e6a },
+      { x: -736.4, z: -826.0, yaw: -0.85, sc: 0.98, tint: 0xb48e6a },
       { x: -624.0, z:  -45.2, yaw: -1.15, sc: 1.00, tint: 0x94765a },
       { x: -616.5, z:  -47.8, yaw:  0.45, sc: 0.96, tint: 0xd0b896 },
       { x: -608.8, z:  -51.0, yaw:  2.55, sc: 0.98, tint: 0xab8662 },
@@ -6086,8 +6006,8 @@ function buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, rootGroup, anima
   spawnAnimalSpecies(
     { id: 'sheep_grazing', isBird: false, castShadow: true, shadowRx: 0.34, shadowRz: 0.60 },
     [
-      { x: -698.2, z: -805.6, yaw:  0.65, sc: 0.98, tint: 0xdfd0b6 },
-      { x: -695.8, z: -806.4, yaw: -1.25, sc: 0.96, tint: 0xd0bc9e },
+      { x: -738.1, z: -823.4, yaw:  0.65, sc: 0.98, tint: 0xdfd0b6 },
+      { x: -739.7, z: -825.0, yaw: -1.25, sc: 0.96, tint: 0xd0bc9e },
       { x: -628.0, z:  -48.0, yaw:  0.85, sc: 1.00, tint: 0xdac9ae },
       { x: -622.5, z:  -52.5, yaw: -1.95, sc: 0.96, tint: 0xc4ae8e },
       { x: -614.0, z:  -54.0, yaw:  1.35, sc: 0.98, tint: 0xe2d4bc },
@@ -8037,6 +7957,7 @@ function buildGoldenSunlitDustMotes() {
 export function buildAthensLivingProps(roads) {
   const root = new THREE.Group();
   root.name = 'athens-406bce-living-props';
+  root.add(kydathenaionTextiles());
   const propPools = {
     tables: [],
     tables2: [],
@@ -8061,17 +7982,20 @@ export function buildAthensLivingProps(roads) {
     woodenBucket1: [],
     woodenStool1: [],
   };
-  root.add(buildAgoraMarketStalls(propPools));
+  const {market,dyers} = buildAgoraMarketStalls(propPools);
+  root.add(market);
   const ground = roads ? tripodsGround(roads) : propSurfaceY;
   root.add(buildGateStablesAndCarts(propPools, ground));
   root.add(buildVotivesHermsAndAltars());
   root.add(buildWeatheredPavingAndPebbles());
-  root.add(buildUrbanCivicProps());
+  root.add(buildUrbanCivicProps(dyers,roads ? ground : heightAt,roads));
+  root.add(southernShoulders(roads ? ground : heightAt));
   root.add(buildAgoraPlazaEdgeAndSanctuaryProps(propPools));
   root.add(buildIconicCivicAndSacredLandmarks());
   root.add(buildDionysianSanctuaryOverhaul(propPools));
   root.add(buildPeripatosSouthSlopeShrinesAndPergolas(propPools));
   root.add(buildStreetLifeOvensTroughsAndWares(propPools));
+  root.add(koileCargo(ground));
   root.userData.tripodsGround = ground;
   root.add(buildStreetOfTheTripodsHeroDressing(propPools, ground));
   root.add(buildKerameikosGardensVineyardsAndKilns(propPools, roads));

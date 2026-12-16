@@ -1,3 +1,4 @@
+import {districtViews,monumentViews} from '../pipeline/district-views.mjs';
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -72,14 +73,11 @@ export function gallery(root,output,stops,summary){
       grove:{tree:'Olive crown',shade:'Under the branches',kids:'At the roots',goat:'Roadside shade'},
       tripods:{lane:'Approach',street:'Choregic avenue',uphill:'The bend',wreath:'Victory wreath',
         steps:'Lower steps',offerings:'Painted vessels',house:'At the door',v075:'First monument',v076:'Upper street'},
-      theatre:{stage:'From the orchestra',backstage:'Backstage',rig:'Stage rigging'},
-      odeion:{facade:'South facade',porch:'South porch',tiles:'Edge of the roof'},
-      council:{portico:'South Stoa I',room:'Dining room V',terrace:'Approach to the terrace'},
-      hephaistos:{east:'Eastern steps',porch:'East porch',hall:'Cult chamber'},
+      ...districtViews,...monumentViews,
     }[id];
     if(framesByPlace){
       const folder=latestStudy(output,id,Object.keys(framesByPlace).map(k=>k+'.png'));
-      const caption=['grove','tripods'].includes(id)?'Blender street study':'Isolated Blender study';
+      const caption=Object.hasOwn(districtViews,id)?'Blender district study':['grove','tripods'].includes(id)?'Blender street study':'Isolated Blender study';
       if(folder)for(const [key,label] of Object.entries(framesByPlace))add(join(folder,key+'.png'),label,caption);
     }
     if(id==='tripods')detail('choregic','Bronze tripod');
@@ -94,9 +92,20 @@ export function gallery(root,output,stops,summary){
       detail('ath-vine-spray','Fruit and foliage');
     }
     add(join(output,'thresholds',id+'.png'),'Threshold study','Blender detail');
+    const rate=fps=>Number.isFinite(fps)?' · '+fps.toFixed(1)+' fps':'';
     for(const f of archive?.frames||[]){
-      add(join(root,'out/city-review',id,archive.round,f.id+'.jpg'),f.label,
-        'Earlier game capture · '+archive.backend+' · '+archive.round,960);
+      const path=round=>join(root,'out/city-review',id,round,f.id+'.jpg');
+      const label=(round,fps)=>archive.backend+' · '+round+rate(fps);
+      add(path(archive.round),f.label,label(archive.round,f.fps),1280);
+      const latest=frames.at(-1);
+      latest.game=true;
+      if(f.prior){
+        const prior=encode(path(f.prior.round),1280);
+        if(prior&&prior!==latest.url){
+          latest.prior=prior;
+          latest.previous=label(f.prior.round,f.prior.fps);
+        }
+      }
     }
     const issues=error?[error]:[...geometry.issues,...archive.issues,...archive.warnings,...open];
     const history=error?[]:sceneHistory(stop).findings.map(f=>[f.subject,f.status,f.model,f.sources[0]]);

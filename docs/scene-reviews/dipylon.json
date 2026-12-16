@@ -7,22 +7,37 @@
         "view": "v046",
         "subject": "Interior court at the Thriasian Gates",
         "status": "corrected",
-        "evidence": "The Dipylon is one of the few sites with evidence of an interior courtyard in the Themistoklean period. The official site guide relates the approach to the Panathenaic procession and the road out to the Academy.",
-        "model": "Stone and mudbrick returns now frame the interior approach along the Panathenaic Way. The depth of the court, openings and upper elevation are conjectural.",
+        "evidence": "Theocharaki identifies an early interior courtyard. Osborne describes a court open to the countryside with four corner towers and two double doors on the city side. The structure was rebuilt after the fifth century.",
+        "model": "Removed the gallery and doors across the outer approach. The two new doorways and single dividing pier face the city. The court is compressed to fit the street and adjacent houses. The dimensions, timber construction, roof covering and tower elevations are interpretations.",
         "sources": [
           "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=39",
-          "https://www.odap.gr/wp-content/uploads/demo_products/026_KERAMEIKOS_ENG.pdf#page=2"
+          "https://www.odap.gr/wp-content/uploads/demo_products/026_KERAMEIKOS_ENG.pdf#page=2",
+          "https://academic.oup.com/edited-volume/61673/chapter-abstract/548725279",
+          "https://publications.dainst.org/books/dai/catalog/book/83"
         ]
       },
       {
         "view": "v047",
         "subject": "Sacred Way and Eridanos passage",
         "status": "corrected",
-        "evidence": "The Sacred Gate foundations support an early courtyard plan. At this gate the Sacred Way to Eleusis and the Eridanos passed side by side through the city boundary.",
-        "model": "The Sacred Gate has its own court and an open outlet alongside the road. The previous river line cut through solid masonry away from the gate. The channel bend and spacing between bank and tower are estimates.",
+        "evidence": "Kuhn places the early Sacred Gate doors on the city side of a courtyard opening towards the countryside. The Sacred Way and the Eridanos passed through the boundary together. Fine plaster covered mudbrick walls above a stone base.",
+        "model": "Moved the doors from the outer towers to an inner pair of jambs between the court returns. The water passes through its own open channel. One double door, its timber lintels, tiled cover, the court dimensions and the bend of the river are interpretations.",
         "sources": [
           "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=39",
-          "https://www.odap.gr/wp-content/uploads/demo_products/026_KERAMEIKOS_ENG.pdf#page=2"
+          "https://www.odap.gr/wp-content/uploads/demo_products/026_KERAMEIKOS_ENG.pdf#page=2",
+          "https://publications.dainst.org/books/dai/catalog/book/73"
+        ]
+      },
+      {
+        "view": "v046",
+        "subject": "Date and position of the Dipylon fountain-house",
+        "status": "open",
+        "evidence": "The official guide places a fountain beside the inner gate. Dibble describes an early fifth-century phase, while Shear cites an early fourth-century date for the building.",
+        "model": "A separate fountain-house is omitted pending verification of which features can be assigned to 406 BCE.",
+        "sources": [
+          "https://www.odap.gr/wp-content/uploads/demo_products/026_KERAMEIKOS_ENG.pdf#page=3",
+          "https://etd.ohiolink.edu/acprod/odb_etd/ws/send_file/send?accession=ucin1274209972&disposition=inline#page=41",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148466.pdf#page=14"
         ]
       }
     ]

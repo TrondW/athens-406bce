@@ -212,3 +212,25 @@ for(const [id,attr,type,flag] of [
   assert.match(b.fragmentShader,/dpdx\(/);
   assert.doesNotMatch(b.vertexShader+b.fragmentShader,/\b(?:undefined|NaN|Infinity)\b/);
 });
+
+test('the Agora retains continuous beaten earth past the ten metre UV boundary',()=>{
+  const plaza=[],soil=new T.Texture(),maps={map:new T.Texture(),armMap:new T.Texture()};
+  const {convert}=createGLFinishes({textures:{earth:soil},pbr:key=>key==='stony_dirt_path'?maps:null});
+  roads.traverse(m=>{if(m.material?.name==='athens-agora-beaten-earth-plaza-r36')plaza.push(m)});
+  const walk=plaza.find(m=>m.geometry.attributes.uv.array.some(v=>v>2));
+  assert.ok(walk,'real promenade geometry goes beyond two repeats');
+  const converted=[walk,mesh('road-peripatos'),mesh('road-panathenaic_way')].map(m=>{
+    const mat=convert(m.material,m),s={...ShaderLib.standard,uniforms:{}};
+    mat.onBeforeCompile(s);
+    assert.equal(s.uniforms.afMask.value,maps.armMap);
+    assert.equal(s.uniforms.afPlate.value,soil);
+    return {key:mat.customProgramCacheKey(),fs:s.fragmentShader,vs:s.vertexShader};
+  });
+  const [agora,terrace,cart]=converted;
+  assert.equal(new Set(converted.map(m=>m.key)).size,3);
+  assert.match(agora.fs,/#define AF_PROMENADE/);
+  assert.match(agora.fs,/rim=min\(vAfUV.x,1.-vAfUV.x\)/);
+  assert.doesNotMatch(agora.vs,/attribute float cartOffset/);
+  assert.match(terrace.fs,/#define AF_GRAVEL/);
+  assert.doesNotMatch(cart.fs,/#define AF_GRAVEL/);
+});

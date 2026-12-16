@@ -8,10 +8,22 @@
         "subject": "Garland makers in the Agora",
         "status": "interpretation",
         "evidence": "In Thesmophoriazusae 446–458, a woman describes supporting her children by weaving wreaths in the myrtle market. The comedy attests the trade but leaves the location of individual stalls uncertain.",
-        "model": "Thaleia, her songs and the exact position of her table are fictional. The flower baskets, potted stems and garland between two posts represent her trade.",
+        "model": "Thaleia, the colours of her flowers and the position of her table are fictional. A half-tied wreath rests beside a wound spool. Three finished wreaths hang above the table. The construction and dyed bands represent a possible workshop arrangement.",
         "sources": [
           "https://oll-resources.s3.us-east-2.amazonaws.com/oll3/store/titles/2698/Aristophanes_1493-02_Bk.pdf#page=93",
           "https://agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+8&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+8.pdf#page=37"
+        ]
+      },
+      {
+        "view": "thaleia",
+        "subject": "Myrtle cuttings and wreaths",
+        "status": "interpretation",
+        "evidence": "The Metropolitan Museum records a gold myrtle spray from a fifth-century tomb near Athens. Common myrtle carries opposite, pointed leaves and small white flowers with five petals. The gold example attests the motif but does not establish the arrangement at an outdoor stall.",
+        "model": "Paired leaves and small white blooms grow on cut branches in the jug. The overhead loops and the work in progress include contrasting flowers. The choice of additional plants, winding pattern and bindings are conjectural.",
+        "sources": [
+          "https://resources.metmuseum.org/resources/metpublications/pdf/The_Metropolitan_Museum_of_Art_Bulletin_v_24_no_9_May_1966.pdf#page=13",
+          "https://landscapeplants.oregonstate.edu/plants/myrtus-communis",
+          "https://www.uv.es/filmed/spp/myrtusengl.htm"
         ]
       },
       {

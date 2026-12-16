@@ -1,0 +1,214 @@
+// South slope, local metres. +Z points to the stage. Pöhlmann (2020),
+// p. 128 reports Papastamati's posthole grid. The later timber phase,
+// precise splay, floor levels and fittings are interpretive. Keeping the
+// straight runs inside the old arc leaves the neighbouring slope intact.
+import {MeshBuilder,boxC} from './geom.js';
+import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
+import {bearingToRotY} from '../geo/enu.js';
+import {mulberry32} from '../core/rng.js';
+
+import {dionysosSeatingPlan} from './dionysos-plan.js';
+export {dionysosSeatingPlan};
+const {bowlCenterZ,axes,cos,halfStair,orchestraY,half}=dionysosSeatingPlan();
+const tan=Math.tan(half);
+
+// Each strip is a plank or a stone course. Cut the ends to the actual
+// aisle lines and chamfer just the exposed nose instead of every edge.
+function strip(mb,x0,x1,u1,u0,z0,z1,top,depth,wear=.007){
+  const b=top-depth;
+  const a=[x0,b,-z0],c=[x1,b,-z0],d=[u1,b,-z1],e=[u0,b,-z1];
+  const f=[x0,top-wear,-z0],g=[x1,top-wear,-z0];
+  // Keep a shallow bevel. The ground sampler discards faces steeper
+  // than 39 degrees and a square-cut lip would expose the lower face.
+  const inset=1.6*wear,t=inset/(z1-z0);
+  const h=[x0+(u0-x0)*t,top,-z0-inset],i=[x1+(u1-x1)*t,top,-z0-inset];
+  const j=[u1,top,-z1],k=[u0,top,-z1];
+  mb.quadP(h,i,j,k);
+  mb.quadP(f,g,i,h);
+  mb.quadP(a,c,g,f);
+  mb.quadP(a,e,d,c);
+  mb.quadP(d,e,k,j);
+  mb.quadP(e,a,f,k);
+  mb.triP(f,h,k);
+  mb.quadP(c,d,j,g);
+  mb.triP(g,j,i);
+}
+
+function playingFloor(mb,p){
+  // The open south edge meets the stage apron at z=10.52 with a 35 mm
+  // change of level. The side returns carry the two entrances to the slope.
+  const r=p.tiers[0].rInner;
+  const corner=a=>[r*Math.cos(a),orchestraY,bowlCenterZ-r*Math.sin(a)];
+  const corners=[axes[0]-half,axes[1],axes[3],axes[4]+half].map(corner);
+  corners.push([-11.36,orchestraY,9.1],[-11.36,orchestraY,10.52],
+    [11.36,orchestraY,10.52],[11.36,orchestraY,9.1]);
+  for(let i=0;i<corners.length;i++){
+    const a=corners[i],b=corners[(i+1)%corners.length];
+    mb.triP([0,orchestraY,bowlCenterZ],a,b);
+    mb.quadP(a,[a[0],-1.20,a[2]],[b[0],-1.20,b[2]],b);
+  }
+}
+
+function staircase(m,rows,leg){
+  const w=halfStair;
+  let previous=orchestraY;
+  for(const row of rows){
+    const count=row.kind==='landing'?4:3,step=cos*row.depth/count;
+    for(let n=0;n<count;n++){
+      const y=previous+(row.seatTopY-previous)*(n+1)/count;
+      const start=cos*row.rInner+n*step;
+      strip(m.stairs,-w,w,w,-w,start,start+step,y,.09);
+      for(const sign of [-1,1])leg(sign*(w-.112),start+step*.5,y-.216,step-.005);
+      if(row.kind!=='landing')boxC(m.frame,0,y-.153,-start-.059,2*w,.126,.088);
+    }
+    previous=row.seatTopY;
+  }
+}
+
+// At a change in bank direction the two flights meet on a shared
+// centreline. The treads are cut in two so each nose follows its own row.
+function elbow(m,rows,sign,leg){
+  const w=halfStair/cos;
+  let previous=orchestraY;
+  for(const row of rows){
+    const count=row.kind==='landing'?4:3,step=cos*row.depth/count;
+    for(let n=0;n<count;n++){
+      const y=previous+(row.seatTopY-previous)*(n+1)/count;
+      const a=cos*row.rInner+n*step,b=a+step,f=sign*a*tan,g=sign*b*tan;
+      const lo=sign>0?-w:0,hi=sign>0?0:w;
+      strip(m.stairs,f+lo,f+hi,g+hi,g+lo,a,b,y,.09);
+      leg((f+g-sign*w)*.5,(a+b)/2,y-.216,step-.005);
+      if(row.kind!=='landing')strip(m.frame,f+lo,f+hi,g+hi-sign*(step-.08)*tan,
+        g+lo-sign*(step-.08)*tan,a,a+.08,y-.09,.126,.001);
+    }
+    previous=row.seatTopY;
+  }
+}
+
+// Flush square pegs need only their exposed end grain. A slight relief
+// keeps the dark wood clear of the face even at the far end of the bowl.
+function dowel(m,x,y,z){
+  const d=.015;
+  m.quadP([x-d,y-d,z],[x+d,y-d,z],[x+d,y+d,z],[x-d,y+d,z]);
+}
+
+// Trestles are cut to the hillside under each row. Their feet disappear
+// into the ground. End boards meet above the flat heads of the bearers.
+function bank(m,p,theta,index,ground,rnd){
+  const ct=Math.cos(theta),st=Math.sin(theta);
+  const localGround=(x,t)=>ground(x*st+t*ct,bowlCenterZ+x*ct-t*st);
+  const A=halfStair;
+  function leg(x,t,end,depth){
+    // At the upper break in slope the drawn 4.69 m grid can sit over
+    // a metre below the finer DEM. Extend those posts past both.
+    const low=localGround(x,t)-(end>8 ? 1.25 : .62);
+    if(end>low)boxC(m.frame,x,(low+end)*.5,-t,.135,end-low,.141,0,null,{top:false,bottom:false});
+    boxC(m.frame,x,end+.063,-t,.16,.126,depth);
+    return low;
+  }
+  staircase(m,p.rows,leg);
+  for(const sign of [-1,1]){
+    const corner=!(index===0&&sign===1||index===2&&sign===-1);
+    if(corner)elbow(m,p.rows,sign,leg);
+    for(const row of p.rows){
+      const a=row.rInner*cos,b=a+row.depth*cos,top=row.seatTopY;
+      const edge=t=>t*tan-(corner?A/cos:0);
+      const length=edge(a)-A,centre=(a+b)*.5;
+      const n=Math.ceil(length/(row.idx===0?1.32:2.31));
+      const bearing=[A];
+      for(let i=1;i<n;i++)bearing.push(A+length*i/n+(rnd()-.5)*.178);
+      bearing.push(edge(a));
+
+      if(row.idx){
+        let lastX,lastLow;
+        for(let i=0;i<=n;i++){
+          const x=sign*(bearing[i]+(i===0 ? .076 : i===n ? -.068 : 0));
+          const end=top-.202;
+          const low=leg(x,centre,end,b-a-.028);
+          if(i>0 && end-lastLow>1.21){
+            // Both ends must land on actual posts. Anchor to the front
+            // face so the strut is visible through the lower opening.
+            const span=Math.abs(x-lastX),rise=Math.min(end-lastLow-.81,1.09);
+            const angle=Math.atan2(rise,span)*sign;
+            m.frame.push().translate((x+lastX)/2,end-rise/2,-centre+.108).rotateZ(angle);
+            boxC(m.frame,0,0,0,Math.hypot(span,rise),.083,.091);
+            m.frame.pop();
+          }
+          lastX=x;
+          lastLow=low;
+        }
+      }
+      const count=row.idx===0?1:row.kind==='landing'?5:4;
+      for(let i=0;i<n;i++){
+        const left=bearing[i],right=bearing[i+1],terminal=i===n-1;
+        const rightAt=t=>terminal?edge(t):right;
+        for(let d=0;d<count;d++){
+          const start=a+(b-a)*d/count,stop=a+(b-a)*(d+1)/count;
+          const x=sign*left,u=sign*rightAt(start),v=sign*rightAt(stop);
+          const [x0,x1,u1,u0]=sign>0?[x,u,v,x]:[u,x,x,v];
+          if(!row.idx){
+            strip(m.stone,x0,x1,u1,u0,start,stop,top,.195,.012);
+            strip(m.base,x0,x1,u1,u0,start+.028,stop,top-.195,.78,.006);
+            continue;
+          }
+          const finish=rnd()<.088?m.repair:rnd()<.42?m.worn:m.planks;
+          strip(finish,x0,x1,u1,u0,start,stop,top,.076,.005+.005*rnd());
+        }
+        if(row.idx){
+          // Front edge of the row and dark square end grain at the tenons.
+          const x=sign*(left+right)/2;
+          boxC(m.frame,x,top-.148,-a-.038,right-left-.006,.144,.076);
+          if(row.kind!=='landing'){
+            // Separate footboard held on the underframe, open below.
+            // A staggered joint and a worn arris catch light at eye level.
+            const mb=i%3===0?m.repair:m.frame;
+            const width=right-left-.012;
+            boxC(mb,x,top-.322,-a-.032,width,.201,.052,.005);
+            for(const peg of [left+.09,right-.09])
+              dowel(m.pins,sign*peg,top-.309,-a-.003);
+          }
+          for(const peg of [left+.09,right-.09])
+            dowel(m.pins,sign*peg,top-.142,-a+.003);
+        }
+      }
+    }
+  }
+}
+
+function buildRail(m,{x,z,length,yaw,from,to,terminal}){
+  const n=Math.ceil(length/2.19),span=length/n,rise=(to-from)/n;
+  m.push().translate(x,0,z).rotateY(yaw);
+  for(let i=0;i<n;i++){
+    const start=i*span-length/2,level=from+rise*i;
+    const height=rise ? 1.8 : 1.2;
+    boxC(m,start,level-height/2,0,.108,height,.108);
+    m.push().translate(start+span/2,level+rise/2,0).rotateZ(Math.atan2(rise,span));
+    boxC(m,0,0,0,Math.hypot(span,rise),.093,.136,.009);
+    m.pop();
+  }
+  if(terminal)boxC(m,length/2,to-.596,0,.108,1.20,.108);
+  m.pop();
+}
+
+// Pass heightAt(east,south) returning metres above sea level. Nine batches
+// in mb share site-local coordinates and can be iterated as MeshBuilders
+// for the renderer or the bake. To place a vertex [u,v,w] in world space,
+// rotate about Y by bearingToRotY(spec.bearingDeg) then translate by
+// [spec.enu[0],heightAt(...spec.enu),spec.enu[1]].
+
+export function buildDionysosAuditorium(heightAt){
+  const p=dionysosSeatingPlan(),rnd=mulberry32(4060812);
+  const mb=Object.fromEntries(['earth','stone','base','planks','worn','repair','frame','stairs','pins'].map(key=>[key,new MeshBuilder()]));
+  const {enu:[x,z],bearingDeg}=MONUMENTS_406BCE.theatre_dionysus;
+  const y=heightAt(x,z),yaw=bearingToRotY(bearingDeg),c=Math.cos(yaw),s=Math.sin(yaw);
+  const ground=(u,v)=>heightAt(x+u*c+v*s,z-u*s+v*c)-y;
+  playingFloor(mb.earth,p);
+  for(let i=0;i<3;i++){
+    const theta=axes[i*2];
+    for(const m of Object.values(mb))m.push().translate(0,0,bowlCenterZ).rotateY(theta-Math.PI/2);
+    bank(mb,p,theta,i,ground,rnd);
+    for(const m of Object.values(mb))m.pop();
+  }
+  for(const rail of p.rails)buildRail(mb.frame,rail);
+  return {mb,plan:p};
+}

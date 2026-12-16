@@ -7,6 +7,7 @@ import {loadPhotographicSkyAssets,updateSkyFromSolarAltitude} from './webgpu_sky
 import {WEATHER_UNIFORMS as weather} from './weather_system.js';
 import {POLYCHROMY_LEVEL} from '../materials/marble.js';
 import {approachTexture,originX,originZ,planSpan} from '../city/house-approaches.js';
+import {getPbrSet} from '../materials/pbr_textures.js';
 import {createGLFinishes} from '../materials/gl-finish.js';
 import {loadIrradiance} from './gl-irradiance.js';
 import {createGLOptics} from './gl-optics.js';
@@ -27,14 +28,15 @@ async function plates(){
   })));
 }
 
-function landscape(textures,origin) {
+export function landscape(textures,origin,cliff=getPbrSet('marble_cliff_01'),plan=approachTexture()) {
   const m=new T.MeshStandardMaterial({roughness:.91});
   m.name='Attica · limestone, thyme and compacted earth';
   m.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,{arGravel:{value:textures.earth},arKarst:{value:textures.stone},arPlan:{value:approachTexture()},
+    Object.assign(s.uniforms,{arGravel:{value:textures.earth},arKarst:{value:textures.stone},arPlan:{value:plan},
+      arCliff:{value:cliff.map},arCracks:{value:cliff.armMap},
       arRoot:origin,arWet:weather.wetness,arBounds:{value:new T.Vector3(originX,originZ,planSpan)}});
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-      uniform sampler2D arGravel,arKarst,arPlan;
+      uniform sampler2D arGravel,arKarst,arPlan,arCliff,arCracks;
       uniform vec3 arRoot,arBounds;
       uniform float arWet;`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       {
@@ -45,21 +47,35 @@ function landscape(textures,origin) {
         float sunburn=texture2D(arGravel,p*.0029).g;
         float tuft=texture2D(arKarst,p*.053).g;
         vec2 chart=texture2D(arPlan,(p-arBounds.xy)/arBounds.z).rg;
-        vec2 rockUV=abs(n.x)>abs(n.z)?pos.zy:pos.xy;
-        vec3 rock=texture2D(arKarst,rockUV*.26).rgb;
+        // Blend both strikes on a bend. Each uses the same vertical datum
+        // and bedding angle, so an oblique wall cannot acquire a UV seam.
+        float face=smoothstep(.23,.77,abs(n.x)/(abs(n.x)+abs(n.z)+.0001));
+        float bed=pos.y+.068*p.x-.029*p.y+1.27*(tuft-.3);
+        vec2 south=vec2(pos.x,bed)*vec2(.092,.114);
+        vec2 east=vec2(-pos.z,bed)*vec2(.092,.114);
+        vec3 scan=mix(texture2D(arCliff,south).rgb,texture2D(arCliff,east).rgb,face);
+        vec2 mineral=mix(texture2D(arCracks,south).rg,texture2D(arCracks,east).rg,face);
+        float mass=texture2D(arKarst,vec2(pos.x+.51*pos.z,bed)*.022).g;
+        float trace=texture2D(arKarst,vec2(pos.x-.63*pos.z,bed)*vec2(.114,.29)).g;
+        float joint=clamp(1.-mineral.x,0.,1.);
+        float brightness=max(.07,textureLod(arCliff,vec2(.5),14.).g);
+        vec3 weathered=clamp(scan/brightness,vec3(.16),vec3(1.96));
+        vec3 rock=mix(vec3(.227,.172,.124),vec3(.484,.433,.378),smoothstep(.11,.53,mass));
+        rock*=mix(vec3(1.),weathered,.72)*(.79+.59*trace)*(1.-.49*joint);
         float town=1.-smoothstep(475.,990.,length(p-vec2(-100,-160)));
         float cliff=smoothstep(.08,.5,1.-n.y);
         vec3 grasses=mix(vec3(.108,.122,.055),vec3(.35,.257,.114),smoothstep(.18,.43,sunburn+.23*tuft));
         vec3 land=mix(grasses*(.67+1.3*soil.g),soil,clamp(.35*town+chart.g,0.,1.));
-        land=mix(land,rock*.7,cliff);
+        land=mix(land,rock,cliff);
         land=mix(land,vec3(.12,.126,.085)*(.6+sunburn*1.8),smoothstep(1200.,7600.,length(p)));
         diffuseColor.rgb=land*(1.-.41*chart.r)*(1.-arWet*.31);
-        roughnessFactor=mix(.92,.57,arWet);
-        float relief=dot(soil,vec3(.28,.62,.1));
+        roughnessFactor=mix(.92,mix(.70,.96,mineral.g),cliff)-.35*arWet;
+        float rockRelief=.024*weathered.g+.078*trace-.083*joint+.21*mass;
+        float relief=mix(.0025*dot(soil,vec3(.28,.62,.1)),rockRelief,cliff);
         vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition);
         vec3 r=cross(b,normal),t=cross(normal,a);
         float det=dot(a,r);
-        normal=normalize(normal-.0025*sign(det)*(dFdx(relief)*r+dFdy(relief)*t)/max(abs(det),1e-6));
+        normal=normalize(normal-sign(det)*(dFdx(relief)*r+dFdy(relief)*t)/max(abs(det),1e-6));
       }`);
   };
   return m;
@@ -208,8 +224,9 @@ export class AthensGLEngine {
     for(let q=o.parent;q;q=q.parent)context=(q.name||'')+'/'+context;
     if(!this.water.register(o,context)){
       const terrain=o.name.startsWith('terrain-core-')||o.name.startsWith('terrain-macro-');
+      const outcrop=o.name==='acropolis-south-cliff-terraced-sculpt';
       const target=source=>{
-        const m=terrain?this.terrain:this.finishes.convert(source,o,context);
+        const m=terrain||outcrop?this.terrain:this.finishes.convert(source,o,context);
         if(!this.readyMaterials.has(m)){
           if(this.params.get('gi')!=='0')this.gi.attach(m);
           this.readyMaterials.add(m);

@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {reviewRoute} from './city-scenes.mjs';
 import {locationProblems,technicalIssues} from './city-gate.mjs';
+import {matchesCamera} from './city-match.mjs';
 import {verifiedFrame} from './city-archive.mjs';
 import {inspectLocation,prepareWorld} from './city-geometry.mjs';
 import {sceneHistory} from './city-history.mjs';
@@ -14,7 +15,19 @@ const output=join(root,'out/city-loop');
 const read=file=>JSON.parse(readFileSync(file,'utf8'));
 const route=reviewRoute(new URLSearchParams('through=roads&people=0')).route;
 
-export function archivedViews(scene,base=join(root,'out/city-review')){
+export function matchingView(current,frame,older) {
+  // A route ID persists even if the camera moved. Compare the saved optical
+  // centres, directions, lenses and sun, within a single renderer only.
+  for(const report of older){
+    if(report.backend!==current.backend||report.width!==current.width||report.height!==current.height||
+       report.people!==false||report.visible!==true||report.citizens!==0||report.errors?.length||
+       report.failedResources?.length||!(Date.parse(report.date)<Date.parse(current.date)))continue;
+    const other=report.frames.find(v=>v.id===frame.id);
+    if(other&&frame.post===other.post&&matchesCamera(frame,other))return {round:report.round,frame:other};
+  }
+}
+
+export function archivedViews(scene,base=join(root,'out/city-review'),compare=false){
   const directory=join(base,scene.id);
   const warnings=[],candidates=[];
   for(const name of existsSync(directory)?readdirSync(directory):[]){
@@ -36,7 +49,18 @@ export function archivedViews(scene,base=join(root,'out/city-review')){
       const folder=join(directory,r.round);
       for(const frame of r.frames)verifiedFrame(folder,frame);
       return {round:r.round,date:r.date,backend:r.backend,warnings,issues:technicalIssues(scene,r),
-        frames:r.frames.map(f=>({id:f.id,hour:f.hour,label:f.subject||f.id}))};
+        frames:r.frames.map(f=>{
+          const meta={id:f.id,hour:f.hour,label:f.subject||f.id,fps:f.fps};
+          if(!compare)return meta;
+          const pair=matchingView(r,f,candidates);
+          if(pair){
+            try{
+              verifiedFrame(join(directory,pair.round),pair.frame);
+              meta.prior={round:pair.round,fps:pair.frame.fps};
+            }catch(error){warnings.push(error.message)}
+          }
+          return meta;
+        })};
     }catch(error){warnings.push(r.round+' · '+error.message)}
   }
   return {round:null,frames:[],warnings,issues:['Needs a complete city-only capture']};
@@ -74,7 +98,7 @@ async function main(){
   const world=await prepareWorld();
   const stops=sweep(route,first,scene=>{
     const geometry=inspectLocation(scene,world);
-    const archive=archivedViews(scene);
+    const archive=archivedViews(scene,undefined,process.argv.includes('--gallery'));
     const history=sceneHistory(scene);
     return {geometry,archive,findings:history.findings.length,open:locationProblems(scene)};
   },(result,next)=>{

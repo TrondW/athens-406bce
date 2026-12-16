@@ -31,11 +31,12 @@
         "view": "v003",
         "subject": "Access and daylight",
         "status": "interpretation",
-        "evidence": "The Acropolis Restoration Service guide proposes access from the south, east and west. The ODAP account treats the entrance position as uncertain.",
-        "model": "Two south doorways face the central bays beside the middle column. A smaller door opens onto each side terrace. The arrangement and the high openings with bronze grilles that admit light are conjectural.",
+        "evidence": "The Acropolis Restoration Service guide proposes access from the south, east and west. The ODAP account treats the entrance position as uncertain. For a local comparison, The Setting of the Periclean Parthenon records paired pivot sockets at the Parthenon and infers timber doors with metal fittings. The Odeion doors do not survive.",
+        "model": "Two south doors face the bays beside the middle column. Smaller doors face the side terraces. The paired leaves, bronze straps and ring pulls, high openings with grilles and pattern of paving are conjectural. The south and west stairs fit the terrain in the simulation. Their lengths and four low steps up to the colonnade are choices for this walkable exterior.",
         "sources": [
           "https://www.ysma.gr/wp-content/uploads/2018/07/EN_PERIPATOS-EKPAID.pdf#page=7",
-          "https://www.odap.gr/wp-content/uploads/ebooks/Strolling_Through_the_Athens_of_Travelers.pdf#page=256"
+          "https://www.odap.gr/wp-content/uploads/ebooks/Strolling_Through_the_Athens_of_Travelers.pdf#page=256",
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_hesperia_supplements/HS3.pdf#page=77"
         ]
       }
     ]

@@ -81,6 +81,8 @@ export function classifyFinish(source,mesh={},context='') {
   if(/fresco|plaster|mudbrick|limewash/.test(name))return 'plaster';
   if(/fieldstone|wall-socle|mossy|ashlarwall/.test(name))return 'rubble';
   if(/flagstone|paving|kerb|mosaic/.test(name))return 'paving';
+  if(name==='v6-sanctuary-dionysus-multi-zone-plaza')return 'street';
+  if(name==='athens-agora-beaten-earth-plaza-r36'||name==='athens-beaten-earth-gravel-plaza')return 'street';
   if(name==='athens-road-packed-earth')return 'street';
   if(/earth|loam|riverbank|meadow/.test(name))return 'earth';
   if(name.startsWith('athens-road-'))return 'road';
@@ -134,7 +136,9 @@ function nodeTexture(root,name) {
 
 function feature(source,mesh,kind) {
   if(has(mesh,'wallProfile',4)&&(kind==='wallStone'||kind==='plaster'))return 'fort';
-  if(kind==='street'&&has(mesh,'cartOffset',1)){
+  if(source.name==='v6-sanctuary-dionysus-multi-zone-plaza')return 'festivalCourt';
+  if(kind==='street'&&source.name!=='athens-road-packed-earth')return source.transparent?'promenade':'gravel';
+  if(kind==='street'){
     if(has(mesh,'marbleFines',1))return 'workshop';
     return has(mesh,'bedrock',2)?'bedrock':'track';
   }

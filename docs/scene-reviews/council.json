@@ -27,6 +27,30 @@
           "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=16&view=ktirio",
           "https://perseus-aa.github.io/items/aa_71.html"
         ]
+      },
+      {
+        "view": "v038",
+        "subject": "Sills, hearths and service equipment",
+        "status": "interpretation",
+        "evidence": "Thompson reports 15–36 cm openings under timber thresholds, a small ash-filled hearth made from an inverted jar in Room X and a possible depression in Room I. The report describes brown clay floors and traces of other furnishings. The hearths cannot be assigned securely to 406 BCE.",
+        "model": "The reconstructed front sills bridge openings 24 cm wide. A broken jar partly sunk into the clay holds cold ash in Room X. Room I has a shallow hollow. The six service stands and pottery illustrate food service. Their positions, colours and use in this building are conjectural.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=14",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=17",
+          "https://www.metmuseum.org/essays/the-symposium-in-ancient-greece"
+        ]
+      },
+      {
+        "view": "v040",
+        "subject": "Dining room V",
+        "status": "interpretation",
+        "evidence": "The raised strip around Room V had a pebble-studded cement surface and an opening toward the threshold. Its centre was plain cement. The Metropolitan Museum describes low tables, cushions and drinking equipment in Classical Greek dining rooms.",
+        "model": "Seven couches stand on the 5 cm raised strip. Four low tables with cups and jugs stand on the plain central surface. The specific textiles, table settings and number of tables are illustrative.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=14",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=16",
+          "https://www.metmuseum.org/essays/the-symposium-in-ancient-greece"
+        ]
       }
     ]
   }

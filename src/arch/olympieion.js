@@ -1,0 +1,189 @@
+// Peisistratid Olympieion, east towards local +Z. The two lowest steps
+// and rough drums are attested. Surviving positions, weathering, the lines
+// of the walls and the exposed fill are a proposal for the long hiatus.
+import {Float32BufferAttribute,Mesh,MeshStandardMaterial,DoubleSide} from 'three/webgpu';
+import {MeshBuilder,boxC} from './geom.js';
+import {ensureStoneUV} from './temple-distance.js';
+import {mulberry32} from '../core/rng.js';
+import {beatenEarthFloorMaterial} from '../materials/marble.js';
+
+const deck=.38;
+const shade=(v,warm=1)=>[v,v*warm,v*warm*warm,0];
+
+// Pack a row without a sliver at the end. Break bond between courses.
+function row(half,random,fn){
+  let a=-half;
+  while(a<half){
+    let b=a+1.54+.94*random();
+    if(half-b<.78)b=half;
+    fn((a+b)/2,b-a);
+    a=b;
+  }
+}
+
+// Dress only the exposed surfaces. The bed immediately under the joints
+// keeps heels out of cracks and masks daylight at the corners.
+function perimeter(m,{W,L},rng){
+  boxC(m,0,-1.17,0,W+1.08,2.34,L+1.08,0,shade(.62,.94));
+  for(const sign of [-1,1])for(const front of [true,false]){
+    const span=(front?W+1.08:L+1.08)/2;
+    const face=(front?L+1.08:W+1.08)/2;
+    m.push().rotateY(front?(sign===1?0:Math.PI):sign*Math.PI/2);
+    for(let i=0;i<4;i++){
+      row(span,rng,(u,w)=>{
+        const x=u-w/2+.007,r=u+w/2-.007,y=-i*.525-.008,b=y-.51;
+        const d=face+.018+.025*rng(),tone=.69+.30*rng();
+        const rim=[[x,b,face],[r,b,face],[r,y,face],[x,y,face]];
+        const panel=[[x+.025,b+.02,d],[r-.018,b+.03,d],[r-.023,y-.02,d],[x+.017,y-.025,d]];
+        m.quadP(...panel,shade(tone,.942));
+        for(let j=0;j<4;j++){
+          const k=(j+1)%4;
+          m.quadP(rim[j],rim[k],panel[k],panel[j],shade(j===2?tone:.63,.96));
+        }
+      });
+    }
+    m.pop();
+  }
+  for(const [w,l,depth,y] of [[W,L,.56,.19],[W-1.12,L-1.12,2.24,deck]]){
+    boxC(m,0,y-.101,0,w-.06,.178,l-.06,0,shade(.57,.93));
+    for(const sign of [-1,1])for(const front of [true,false]){
+      const span=(front?w:l-2*depth)/2;
+      const edge=(front?l:w)/2;
+      m.push().rotateY(front?(sign===1?0:Math.PI):sign*Math.PI/2);
+      row(span,rng,(u,length)=>{
+        const a=u-length/2+.004,b=u+length/2-.004;
+        const d=edge-.016,h=y-.004*rng(),base=y-.19,back=edge-depth;
+        const tone=.82+.20*rng();
+        m.quadP([a,h,d],[b,h,d],[b,h,back],[a,h,back],shade(tone,.96));
+        m.quadP([a,base,edge],[b,base,edge],[b,h-.016,edge],[a,h-.016,edge],shade(tone*.86,.95));
+        m.quadP([a,h-.016,edge],[b,h-.016,edge],[b,h,d],[a,h,d],shade(tone));
+        for(const x of [a,b]){
+          const p=[[x,base,edge],[x,h-.016,edge],[x,h,back],[x,base,back]];
+          m.quadP(...(x===b?p.reverse():p),shade(.63,.94));
+        }
+      });
+      m.pop();
+    }
+  }
+}
+
+// Each of the eight corners is cut independently. Spalls are deepest
+// along exposed upper arrises where no following course shields the stone.
+function courseStone(m,x,z,y,w,d,rng,exposed){
+  const u=w/2,v=d/2,c=()=>.014+rng()**3*.061;
+  const footprint=[[-u+c(),v],[u-c(),v],[u,v-c()],[u,-v+c()],
+    [u-c(),-v],[-u+c(),-v],[-u,-v+c()],[-u,v-c()]];
+  const tone=.76+rng()*.24;
+  const cap=footprint.map(([a,b])=>{
+    const loss=.012+(exposed ? .066 : .016)*rng()**4;
+    return [x+a*(1-loss/u),y+.52,z+b*(1-loss/v)];
+  });
+  const neck=footprint.map(([a,b])=>[x+a,y+.494-rng()**4*(exposed ? .115 : .018),z+b]);
+  const base=footprint.map(([a,b])=>[x+a*.981,y,z+b*.99]);
+  for(let i=0;i<8;i++){
+    const j=(i+1)%8;
+    m.quadP(base[i],base[j],neck[j],neck[i],shade(tone,.948));
+    m.quadP(neck[i],neck[j],cap[j],cap[i],shade(.97*tone,.96));
+    m.triP([x,y+.52,z],cap[i],cap[j],shade(tone,.98));
+  }
+}
+
+function drum(m,x,z,h,rng){
+  const n=32,phase=rng()*Math.PI*2,y=deck-.015;
+  // Preserve a dressing band around the bed. Break the outer edge with
+  // short irregular chips rather than shading a mathematically perfect disk.
+  const edges=Array.from({length:n},(_,i)=>{
+    const a=phase-i*2*Math.PI/n;
+    const point=(r,t)=>[x+Math.cos(a)*r,y+t,z+Math.sin(a)*r];
+    const loss=.012+.095*rng()**5;
+    return [point(1.153,0),point(1.19+.022*rng(),.07),
+      point(1.168+.024*rng(),h-.036-loss),point(1.15-loss,h+.015),point(.914,h+.015),point(.889,h-.007)];
+  });
+  const k=.83+.17*rng();
+  for(let i=0;i<n;i++){
+    const a=edges[i],b=edges[(i+1)%n];
+    for(let j=0;j<a.length-1;j++)
+      m.quadP(a[j],b[j],b[j+1],a[j+1],shade(k*[.61,.97,.94,1,.74][j],.947));
+    m.triP([x,y+h-.007,z],a[5],b[5],shade(k*.9,.954));
+  }
+}
+
+// Scatter in the lee of stones, with a clear path through the middle.
+// These low plants and chips are cosmetic, outside the walkable batch.
+function weathering(rubble,straw,x,z,rng){
+  const count=4+Math.floor(11*rng());
+  for(let i=0;i<count;i++){
+    const u=x+(rng()-.5)*.84,v=z+(rng()-.5)*.82,r=.016+.104*rng()**3;
+    const color=shade(.53+.56*rng(),.93);
+    const ring=Array.from({length:5},(_,j)=>{
+      const a=1.256637*j+.32*rng();
+      return [u+Math.sin(a)*r,deck-.012,v+Math.cos(a)*r*.76];
+    });
+    for(let j=0;j<5;j++)
+      rubble.triP(ring[j],ring[(j+1)%5],[u+r*.21,deck+r*.64,v-r*.065],color);
+  }
+  if(rng()<.46)return;
+  const height=.12+.26*rng();
+  for(let i=0;i<18;i++){
+    const a=i*2.4,c=Math.cos(a),s=Math.sin(a),t=.35+.65*rng(),r=height*(1-.75*t);
+    const p=(reach,y,width)=>[x+c*reach-s*width,deck+y,z+s*reach+c*width];
+    const A=p(r*.24,-.012,-.012),B=p(r*.24,-.012,.012);
+    const C=p(r*.51,t*height*.58,.008),D=p(r*.51,t*height*.58,-.008);
+    const tone=.5+rng()*.46;
+    straw.quadP(A,B,C,D,[.56*tone,.52*tone,.19*tone,0]);
+    straw.triP(D,C,p(r,t*height,0),[tone,.88*tone,.38*tone,0]);
+  }
+}
+
+function add(g,m,mat,name,walkable=false){
+  const geo=m.geometry(),aux=geo.getAttribute('aux');
+  if(mat.vertexColors){
+    const rgb=new Float32Array(aux.count*3);
+    for(let i=0;i<aux.count;i++){
+      rgb[3*i]=aux.getX(i);
+      rgb[3*i+1]=aux.getY(i);
+      rgb[3*i+2]=aux.getZ(i);
+    }
+    geo.setAttribute('color',new Float32BufferAttribute(rgb,3));
+  }
+  geo.deleteAttribute('aux');
+  ensureStoneUV(geo);
+  const mesh=new Mesh(geo,mat);
+  mesh.name='olympieion:'+name;
+  mesh.receiveShadow=mesh.castShadow=true;
+  if(walkable)Object.assign(mesh.userData,{walkable:true,noMerge:true});
+  g.add(mesh);
+}
+
+export function addArchaicOlympieion(g,spec,poros,limestone){
+  const rng=mulberry32(4060510),wear=mulberry32(406108);
+  const paving=new MeshBuilder(),stone=new MeshBuilder(),drums=new MeshBuilder();
+  const earth=new MeshBuilder(),straw=new MeshBuilder();
+  perimeter(paving,spec,rng);
+  const u=spec.W/2-2.8,v=spec.L/2-2.8;
+  earth.quadP([-u,deck,v],[u,deck,v],[u,deck,-v],[-u,deck,-v]);
+  const {offset,halfLength,width}=spec.courses;
+  for(const s of [-1,1])for(let i=0;i<3;i++){
+    row(halfLength,rng,(z,d)=>{
+      const count=z< -33||z>29?3:z< -22||z>15?2:1;
+      if(i>=count)return;
+      courseStone(stone,s*offset,z,deck+i*.52,width-i*.035,d-.013,rng,i===count-1);
+      if(!i&&wear()>.25)weathering(stone,straw,s*offset+(wear()>.5?1:-1)*.99,z,wear);
+    });
+  }
+  for(const [x,z,h] of spec.drums){
+    drum(drums,x,z,h,rng);
+    for(let i=0;i<6;i++){
+      const a=i*2.4+wear()*.74;
+      const q=x+1.52*Math.cos(a);
+      if(Math.abs(q)<u-.44)weathering(stone,straw,q,z+1.52*Math.sin(a),wear);
+    }
+  }
+  add(g,paving,poros,'archaic-foundations',true);
+  add(g,earth,beatenEarthFloorMaterial({tint:0x9b7956,ashSmears:0,dustAmount:.43}),'exposed-fill',true);
+  add(g,stone,poros,'incomplete-courses');
+  add(g,drums,limestone,'abandoned-drums');
+  const grass=new MeshStandardMaterial({side:DoubleSide,vertexColors:true,roughness:.94});
+  grass.name='olympieion:dry-grass';
+  add(g,straw,grass,'dry-grass');
+}

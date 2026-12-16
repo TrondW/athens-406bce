@@ -28,7 +28,7 @@ test('a failed study yields the renderer to the next stop and can be retried ind
 
 test('each supported study names the full set required to advance the render pass',()=>{
   const plans=locations.map(renderPlan).filter(Boolean);
-  assert.equal(plans.length,16);
+  assert.equal(plans.length,locations.length);
   assert.equal(new Set(plans.map(p=>p.prefix)).size,plans.length);
   for(const {frames} of plans)assert.equal(frames.length,new Set(frames).size);
   assert.equal(plans.find(p=>p.prefix==='tripods').frames.length,9);

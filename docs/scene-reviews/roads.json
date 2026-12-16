@@ -17,11 +17,21 @@
         ]
       },
       {
+        "view": "v091",
+        "subject": "Housing on Mouseion Hill",
+        "status": "interpretation",
+        "evidence": "The Western Hills survey documents dense Classical settlement on the heights and slopes of Koile and Melite, including a rock-cut two-storey house on the eastern slope of the Hill of the Muses.",
+        "model": "The view looks toward the Acropolis between houses from an open shoulder. The bedrock, loose chips and summer grasses suggest a worked rocky hillside. The exact household plots, exposed rock and sightline are reconstructed.",
+        "sources": [
+          "https://athenswesternhills.org/en/2018/12/05/5th-4th-c-bc/"
+        ]
+      },
+      {
         "view": "v092",
         "subject": "Accommodation beside the Piraeus road",
         "status": "interpretation",
         "evidence": "Thucydides 2.17 describes displaced people settling in the space between the Long Walls early in the war. Xenophon, Hellenica 2.2.20–23, places the dismantling of the walls at the surrender in 404 BCE.",
-        "model": "The two long stretches towards Piraeus stand in 406 BCE. Groups of shelters evoke wartime displacement. The sources do not establish the number, appearance or persistence of these particular shelters into that summer.",
+        "model": "The two long stretches towards Piraeus stand in 406 BCE. Groups of shelters evoke wartime displacement. The sources do not establish the number, appearance or persistence of these particular shelters into that summer. The road now continues across the model’s terrain boundary. Its profile and the patches of scrub on either side are interpretations.",
         "sources": [
           "https://www.clarehall.cam.ac.uk/wp-content/uploads/2022/09/Thucydides.pdf#page=54",
           "https://adfonteslibrary.org/work-xenophon-hellenica",
@@ -33,7 +43,7 @@
         "subject": "Itonian Gate and the Phaleric line",
         "status": "corrected",
         "evidence": "Thucydides 2.13 distinguishes the wall to Phaleron from the pair towards Piraeus. The Oxford Classical Dictionary describes the newer parallel wall as superseding the Phaleric line. Its precise condition in 406 BCE is uncertain.",
-        "model": "The caption now identifies the Itonian Gate on the southern road. The model begins the Phaleric line about 800 m west of the camera. Its continuous elevation is a reconstruction.",
+        "model": "The caption now identifies the Itonian Gate on the southern road. The model begins the Phaleric line about 800 m west of the camera. Its continuous elevation is a reconstruction. The pedestrian stair follows the steep modelled slope. Its form and the rocky banks are conjectural.",
         "sources": [
           "https://www.columbia.edu/cu/lweb/digital/collections/cul/texts/ldpd_7914460_001/pages/ldpd_7914460_001_00000128.html",
           "https://academic.oup.com/edited-volume/61673/chapter-abstract/549656714"

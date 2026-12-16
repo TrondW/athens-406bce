@@ -1,4 +1,5 @@
-import {roadsidePlots} from '../city/kerameikos-plots.js';
+import {maidenHeight} from '../arch/erechtheion-plan.js';
+import {roadsidePlots,kerameikosFurnishings} from '../city/kerameikos-plots.js';
 import {mountHermHeads} from '../streaming/doorway-herm.js';
 import { fantasy } from '../data/period.js';
 import { earlierHeroesPlan } from '../arch/eponymous-heroes.js';
@@ -257,8 +258,32 @@ const _gltfLoader = new GLTFLoader();
 const _scanGeoCache = new Map();
 const _caryatidMeshes = [];
 
+// All six supports must fit the same two planes, both before and after
+// the cast arrives. The three figures on the east bear on the other leg.
+// Reflect vertices and reverse winding once, keeping positive model scales.
+export function caryatidPair(source, height, scan=false) {
+  const west=scan?sharpenCaryatidSculptureGeometry(source):source.clone();
+  west.computeBoundingBox();
+  const {min,max}=west.boundingBox,scale=height/(max.y-min.y);
+  west.translate(0,-min.y,0).scale(scale,scale,scale);
+  const east=west.clone().scale(-1,1,1);
+  if(!east.index)east.setIndex(Array.from({length:east.attributes.position.count},(_,i)=>i));
+  const index=east.index.array;
+  for(let j=0;j<index.length;j+=3){
+    const swap=index[j];index[j]=index[j+1];index[j+1]=swap;
+  }
+  return {west,east};
+}
+
+let museumKorai;
+function useCaryatidScan(mesh){
+  mesh.geometry=museumKorai[mesh.userData.caryatidSide];
+  mesh.material=makeMuseumMarbleMaterial('smk-caryatid-pentelic',0xebd4ae);
+}
+
 export function registerCaryatidMesh(mesh) {
-  _caryatidMeshes.push(mesh);
+  if(museumKorai)useCaryatidScan(mesh);
+  else _caryatidMeshes.push(mesh);
 }
 
 let hermHeads;
@@ -2123,10 +2148,7 @@ function buildClassicalAthenianHerms() {
     { pos: [-66.5, -37.5], rot: 0.18 },
     { pos: [-52.0, -26.0], rot: 2.95 },
     // Dipylon Gate / Kerameikos Panathenaic Way (View 9!)
-    { pos: [-655.0, -755.0], rot: 0.78 },
-    { pos: [-645.0, -762.0], rot: 0.78 },
-    { pos: [-628.0, -730.0], rot: 0.78 },
-    { pos: [-618.0, -737.0], rot: 0.78 },
+    ...kerameikosFurnishings.herms,
   ];
 
   const n = hermSpecs.length;
@@ -3669,36 +3691,6 @@ function buildKerameikosHeroFuneraryMonuments() {
   return g;
 }
 
-// ---------------------------------------------------------------------------
-// Master export called by buildAcropolisLookDev() in athens_acropolis_detail.js
-// ---------------------------------------------------------------------------
-export function buildAcropolisSculptures() {
-  const root = new THREE.Group();
-  root.name = 'acropolis-hero-sculptures';
-  root.add(buildColossalAthenaPromachos());
-  root.add(buildParthenonPediments());
-  root.add(buildHephaisteionPediments());
-  root.add(buildAcropolisStatuaryAndHonorifics());
-  root.add(buildAcropolisBraziers());
-  root.add(buildAcropolisPlanterUrns());
-  root.add(buildAgoraHeroZeusStatue());
-  root.add(buildAgoraEponymousHeroesStatues());
-  root.add(buildAgoraTyrannicidesMonument());
-  root.add(buildKerameikosHeroFuneraryMonuments());
-  // The theatre portrait of Sophocles and the Lykeios type are both
-  // fourth-century works. Exclude their bases and inscriptions too.
-  if (fantasy) root.add(buildTheatreSophoclesMonument());
-  // 5 new live-verified Public Domain SMK museum 3D scans + Classical Exedrae & Dedication Bases
-  root.add(buildAthenaLemniaMonument());
-  if (fantasy) root.add(buildAgoraApolloLykeiosMonument());
-  root.add(buildClassicalAthenianHerms());
-  root.add(buildSanctuaryRecliningDionysus());
-  root.add(buildArmedAthenaVotive());
-  root.add(buildSanctuaryExedraeAndBases());
-  root.add(buildTallVotiveColumns());
-  root.add(buildStreetOfTheTripodsChoregicMonuments());
-  root.add(buildAcropolisSummitDedications());
-
 /**
  * Round 41 [09 Erechtheion Caryatid Drapery Sharpening]:
  * Enhances the SMK Royal Cast Collection Caryatid scan with discrete 1-ring mean-curvature
@@ -3805,15 +3797,42 @@ function sharpenCaryatidSculptureGeometry(srcGeo) {
   return geo;
 }
 
+// ---------------------------------------------------------------------------
+// Master export called by buildAcropolisLookDev() in athens_acropolis_detail.js
+// ---------------------------------------------------------------------------
+export function buildAcropolisSculptures() {
+  const root = new THREE.Group();
+  root.name = 'acropolis-hero-sculptures';
+  root.add(buildColossalAthenaPromachos());
+  root.add(buildParthenonPediments());
+  root.add(buildHephaisteionPediments());
+  root.add(buildAcropolisStatuaryAndHonorifics());
+  root.add(buildAcropolisBraziers());
+  root.add(buildAcropolisPlanterUrns());
+  root.add(buildAgoraHeroZeusStatue());
+  root.add(buildAgoraEponymousHeroesStatues());
+  root.add(buildAgoraTyrannicidesMonument());
+  root.add(buildKerameikosHeroFuneraryMonuments());
+  // The theatre portrait of Sophocles and the Lykeios type are both
+  // fourth-century works. Exclude their bases and inscriptions too.
+  if (fantasy) root.add(buildTheatreSophoclesMonument());
+  // 5 new live-verified Public Domain SMK museum 3D scans + Classical Exedrae & Dedication Bases
+  root.add(buildAthenaLemniaMonument());
+  if (fantasy) root.add(buildAgoraApolloLykeiosMonument());
+  root.add(buildClassicalAthenianHerms());
+  root.add(buildSanctuaryRecliningDionysus());
+  root.add(buildArmedAthenaVotive());
+  root.add(buildSanctuaryExedraeAndBases());
+  root.add(buildTallVotiveColumns());
+  root.add(buildStreetOfTheTripodsChoregicMonuments());
+  root.add(buildAcropolisSummitDedications());
+
   // Async upgrade all 6 Erechtheion Caryatids to real SMK Royal Cast Collection Caryatid C (KAS838) scan w/ chiseled drapery folds!
   loadMuseumScanGeometry('/external_assets/scans/caryatid.glb').then((scanGeo) => {
-    if (!scanGeo || !_caryatidMeshes.length) return;
-    const sharpGeo = sharpenCaryatidSculptureGeometry(scanGeo);
-    const carMat = makeMuseumMarbleMaterial('smk-caryatid-pentelic', 0xebd4ae);
-    for (const m of _caryatidMeshes) {
-      m.geometry = sharpGeo;
-      m.material = carMat;
-    }
+    if (!scanGeo) return;
+    museumKorai=caryatidPair(scanGeo,maidenHeight,true);
+    for(const m of _caryatidMeshes)useCaryatidScan(m);
+    _caryatidMeshes.length=0;
   });
 
   // Guarantee EVERY sculpture BufferGeometry has a valid `uv` attribute (0 WebGPU "uv not found" warnings!)

@@ -152,10 +152,10 @@ export const MONUMENTS_406BCE = {
     enu: [-31.46, 71.28],
     // The surveyed point is the sanctuary, not the centre of the west hall.
     // The porch position, spacing and elevation are interpretive.
-    westPorch: { enu: [-47, 75], terrace: 109.42, columns: 10, colH: 4.05 },
+    westPorch: { enu: [-46.97478, 74.27794], terrace: 109.42, columns: 10, colH: 4.05 },
     bearingDeg: 182.0,
     W: 26.0,
-    D: 8.0,
+    D: 9.445, // Four 5.925 m square rooms behind the porch.
     source: 'OSM way/144928406',
   },
 

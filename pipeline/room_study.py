@@ -2,6 +2,7 @@
 Use the original scanned prop albedos and authored surface assignments.
 Procedural finishes stand in for browser canvas/GLSL materials and decals.
 """
+import json
 import math
 from pathlib import Path
 import bpy
@@ -21,6 +22,7 @@ PALETTE={
     'FrescoWall':(.56,.465,.34), 'MudbrickWall':(.39,.263,.158),
     'SootyLimewashWall':(.359,.281,.199), 'ashlar':(.425,.362,.276),
     'flagstone':(.38,.297,.207), 'MosaicFloor':(.27,.226,.17),
+    'hillside':(.226,.241,.225), 'sea':(.143,.249,.315),
     'earth':(.254,.171,.106), 'basaltMill':(.083,.076,.072),
     'kilnBrick':(.235,.079,.033), 'charredWood':(.019,.012,.009),
     'charredEmberLog':(.026,.014,.007), 'darkRecess':(.017,.011,.008),
@@ -29,6 +31,7 @@ PALETTE={
     'sootTimber':(.044,.024,.014), 'vineStem':(.055,.03,.012),
     'wellWater':(.014,.044,.049), 'wineSurface':(.045,.006,.006),
     'crimsonCloth':(.19,.023,.017), 'saffronCloth':(.45,.243,.048),
+    'oliveGreen':(.102,.135,.046), 'egyptianBlue':(.038,.097,.157), 'madderCloth':(.242,.052,.031),
     'mantleBlue':(.019,.058,.135),
     'tapestryBlueCloth':(.019,.058,.135), 'tapestryCloth':(.38,.063,.032),
     'oliveLeafFallen':(.116,.117,.048), 'hempRope':(.23,.159,.086),
@@ -80,7 +83,30 @@ def material(entry,src,meta):
         link(split.outputs['Y'],slip.inputs['Fac'])
         link(slip.outputs['Color'],bsdf.inputs['Base Color'])
         bsdf.inputs['Roughness'].default_value=.25
-    elif name in ('wellWater','wineSurface','wetClay','atticRedFigure','atticBlackGloss'):
+    elif name=='MosaicFloor' and (src/'map.rgba').exists():
+        for key in ('map','bumpMap'):
+            w,h=json.loads((src/(key+'.json')).read_text())
+            img=bpy.data.images.new('River pebbles · '+key,w,h,alpha=False)
+            pixels=np.fromfile(src/(key+'.rgba'),dtype=np.uint8).astype(np.float32)/255
+            if key=='bumpMap':
+                img.colorspace_settings.name='Non-Color'
+            img.pixels.foreach_set(pixels)
+            img.pack()
+            tex=node('TexImage',-770,180 if key=='map' else -110)
+            tex.image=img
+            if key=='map':
+                link(tex.outputs['Color'],bsdf.inputs['Base Color'])
+            else:
+                bump=node('Bump',-365,-115)
+                bump.inputs['Distance'].default_value=.0025
+                link(tex.outputs['Color'],bump.inputs['Height'])
+                link(bump.outputs['Normal'],bsdf.inputs['Normal'])
+        bsdf.inputs['Roughness'].default_value=.92
+    elif name=='wellWater':
+        bsdf.inputs['IOR'].default_value=1.333
+        bsdf.inputs['Roughness'].default_value=.082
+        bsdf.inputs['Transmission Weight'].default_value=.48
+    elif name in ('wineSurface','wetClay','atticRedFigure','atticBlackGloss'):
         bsdf.inputs['Roughness'].default_value=.21
     elif name in ('lampFlame','emberGlow','fireboxCoreGlow'):
         bsdf.inputs['Emission Color'].default_value=(1,.19,.018,1)
@@ -141,6 +167,26 @@ def material(entry,src,meta):
             link(amplify.outputs[0],variation.inputs[2])
             tint=variation.outputs[0]
             height=detail.outputs['Color']
+        if name in ('earth','beatenEarthTavern','MosaicFloor'):
+            # The same mineral aggregate as the live hardpan shader, in metres.
+            pebbles=name=='MosaicFloor'
+            source=ROOT/'external_assets/pbr'/('gravel_floor' if pebbles else 'stony_dirt_path')/'diff.jpg'
+            if source.exists():
+                mineral=node('TexImage',-790,-825)
+                mineral.image=bpy.data.images.load(str(source),check_existing=True)
+                mineral.projection='BOX'
+                mineral.projection_blend=.2
+                frequency=node('VectorMath',-1110,-825)
+                frequency.operation='SCALE'
+                frequency.inputs['Scale'].default_value=.73 if pebbles else .348
+                link(coord.outputs['Object'],frequency.inputs[0])
+                link(frequency.outputs[0],mineral.inputs[0])
+                grain=node('MixRGB',-520,-785)
+                grain.inputs[0].default_value=.82 if pebbles else .46 if name=='beatenEarthTavern' else .29
+                link(tint,grain.inputs[1])
+                link(mineral.outputs['Color'],grain.inputs[2])
+                tint=grain.outputs[0]
+                height=mineral.outputs['Color']
         if name=='bakedBread':
             # Warm crust mottling at centimetre scale, finer pores and flour.
             noise.inputs['Scale'].default_value=19

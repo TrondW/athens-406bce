@@ -7,8 +7,9 @@ import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
 import {buildAthensFortifications} from '../src/city/themistoclean_wall.js';
 import {buildAthensRoadsAndWaterworks} from '../src/city/athens_roads.js';
 import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
+import {streetStep} from '../src/living/crowds.js';
 import {ANCIENT_ROADS,ANCIENT_STREAMS,HISTORIC_GATES,THEMISTOCLEAN_WALL_RING,
-  SACRED_REACH,gateCourt,distToPolylineWithTangent,LONG_WALLS,roadWidthAt} from '../src/city/athens_master_plan.js';
+  SACRED_REACH,gateCourt,distToPolylineWithTangent,LONG_WALLS,roadWidthAt,DIPYLON,SACRED_GATE} from '../src/city/athens_master_plan.js';
 
 const collision=new AthensCollisionWorld();
 let roads,obstacles,houses;
@@ -59,12 +60,73 @@ test('both street approaches and their inner courts clear eye-height rays and a 
   assert.deepEqual(gates.map(g=>g.id),['dipylon','sacred']);
   for(const gate of gates){
     const [x,z]=THEMISTOCLEAN_WALL_RING[gate.idx];
-    const adjacent=gate.id==='dipylon'?[road('demosion_sema').pts[1],road('panathenaic_way').pts[1]]:
+    const adjacent=gate.id==='dipylon'?[road('demosion_sema').pts[1]]:
       [road('sacred_way').pts[3],road('sacred_way').pts[1]];
     for(const [a,b] of adjacent){
       const t=22/Math.hypot(a-x,b-z);
       for(const offset of [-1.2,0,1.2])checkPassage([x,z],[x+t*(a-x),z+t*(b-z)],offset);
     }
+  }
+  // Enter through the open country end. Take either portal at the city end.
+  const p=DIPYLON,origin=p.point(0,-p.distance);
+  for(const offset of [-1.2,0,1.2]){
+    const turn=p.point(0,-11);
+    checkPassage(origin,turn,offset);
+    for(const lane of [-p.lane,p.lane]){
+      const approach=p.point(lane,-5);
+      checkPassage(turn,approach,offset);
+      checkPassage(approach,p.point(lane,7),offset);
+    }
+  }
+});
+
+test('the country end is open and only the city end has paired lintels, four leaves and a pier',()=>{
+  const p=DIPYLON;
+  const up=(x,z)=>new T.Raycaster(eye(p.point(x,z)),new T.Vector3(0,1,0),0,14).intersectObjects(obstacles,false);
+  assert.equal(up(0,-p.distance).length,0);
+  assert.equal(up(0,-7).length,0);
+  for(const side of [-1,1]){
+    const [hit]=up(side*p.lane,.4);
+    assert.ok(hit.distance>3.8&&hit.distance<5.5);
+  }
+  assert.equal(p.doors.length,4);
+  for(const b of p.supports){
+    const q=p.point(b.x,b.z);
+    assert.equal(collision.resolveCapsule(...q,feet(...q)).hitTag,'gate:dipylon-inner');
+    const direction=new T.Vector3(Math.cos(p.rotY),0,-Math.sin(p.rotY));
+    const ray=new T.Raycaster(eye(q).addScaledVector(direction,-b.w/2-.12),direction,0,.25);
+    assert.ok(ray.intersectObjects(obstacles,false).length,'missing support at '+q);
+  }
+});
+
+test('both directions of walking traffic follow the bays without clipping the new pier',()=>{
+  const r=road('panathenaic_way');
+  const length=Math.hypot(...r.pts[0].map((n,i)=>n-r.pts[1][i]));
+  const pre={road:r,total:length,cum:[0,length],closed:false};
+  for(const dir of [-1,1])for(const laneOffset of [-3.08,-.6,0,.6,3.08]){
+    for(let d=0;d<34;d+=.125){
+      const a=streetStep({pre,dir,u:d/length,speed:1/length,laneOffset},0);
+      const lane=a.lane??laneOffset;
+      const x=a.x-a.tz*lane,z=a.z+a.tx*lane;
+      assert.equal(collision.resolveCapsule(x,z,feet(x,z)).hitTag,null,'lane '+[dir,laneOffset,d]);
+    }
+  }
+});
+
+test('the Sacred Gate has one recessed opening and two open leaves beyond the court',()=>{
+  const outer=THEMISTOCLEAN_WALL_RING[gates[1].idx];
+  const p=SACRED_GATE;
+  const up=q=>new T.Raycaster(eye(q),new T.Vector3(0,1,0),0,12).intersectObjects(obstacles,false);
+  assert.equal(up(outer).length,0);
+  assert.equal(up(p.point(0,-3)).length,0);
+  assert.equal(p.doors.length,2);
+  for(const x of [-2,0,2]){
+    const [hit]=up(p.point(x,.32));
+    assert.ok(hit.distance>3.5&&hit.distance<5);
+  }
+  for(const b of p.supports){
+    const q=p.point(b.x,b.z);
+    assert.equal(collision.resolveCapsule(...q,feet(...q)).hitTag,'gate:sacred-inner');
   }
 });
 
@@ -89,14 +151,17 @@ function distance([x,z],house){
 }
 
 test('the returns are solid and clear the street, riverbanks and seeded house footprints',()=>{
-  assert.equal(houses.length,5285);
   const bank=ANCIENT_STREAMS.eridanos.width*.5+.9;
   for(const gate of gates){
     const street=road(gate.id==='dipylon'?'panathenaic_way':'sacred_way');
     const segments=gateCourt(gate);
-    assert.ok(segments.length>=4);
+    // The Dipylon returns are integral with the two inner towers.
+    assert.equal(segments.length,gate.id==='dipylon'?2:5);
     const [x,z]=THEMISTOCLEAN_WALL_RING[gate.idx];
     const nearby=houses.filter(h=>Math.hypot(h.cx-x,h.cz-z)<220);
+    // Detect changes to the seeded plots around these courts independently
+    // of construction elsewhere on the circuit.
+    assert.equal(nearby.filter(h=>Math.hypot(h.cx-x,h.cz-z)<50).length,gate.id==='dipylon'?8:6);
     if(gate.id==='sacred')for(let i=1;i<SACRED_REACH.length;i++){
       segments.push({a:SACRED_REACH[i-1],b:SACRED_REACH[i],width:bank*2,river:true});
     }

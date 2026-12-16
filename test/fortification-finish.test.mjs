@@ -8,6 +8,7 @@ import {HISTORIC_GATES} from '../src/city/athens_master_plan.js';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
 import {createGLFinishes} from '../src/materials/gl-finish.js';
 import {attachBouncedLight} from '../src/core/gl-irradiance.js';
+import {AthensCollisionWorld} from '../src/core/collision_world.js';
 
 let root,ring;
 const samples=[];
@@ -27,6 +28,25 @@ before(async()=>{
     globalThis.fetch=fetch;
     if(document===undefined)delete globalThis.document;else globalThis.document=document;
     if(Image===undefined)delete globalThis.Image;else globalThis.Image=Image;
+  }
+});
+
+test('tower chambers admit light on all four sides and their projecting feet block the walk',()=>{
+  const tower=samples[3],body=new T.Mesh(tower.geometry);
+  const ray=(x,z,dx,dz)=>new T.Raycaster(new T.Vector3(x,13,z),new T.Vector3(dx,0,dz),0,9);
+  for(const side of [-1,1]){
+    for(const x of [-1.45,1.45])assert.equal(ray(x,-4*side,0,side).intersectObject(body).length,0);
+    assert.equal(ray(-4*side,0,side,0).intersectObject(body).length,0);
+    assert.ok(ray(0,-4*side,0,side).intersectObject(body).length);
+  }
+  const world=new AthensCollisionWorld(),matrix=new T.Matrix4();
+  world.populateFortificationWalls();
+  for(let i=0;i<tower.count;i++){
+    tower.getMatrixAt(i,matrix);
+    for(const side of [-1,1]){
+      const {x,z}=new T.Vector3(0,0,side*3.25).applyMatrix4(matrix);
+      assert.equal(world.resolveCapsule(x,z,heightAt(x,z)+.18).hitTag,'tower:wall:themistoclean');
+    }
   }
 });
 

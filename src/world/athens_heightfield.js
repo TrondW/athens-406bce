@@ -4,6 +4,8 @@
 //   - Macro 30 x 30 km Attica basin grid (~29.3 m/px) for Hymettus, Penteli, Parnitha, Piraeus, Salamis
 // Coordinate frame: Local Acropolis ENU (+X East, +Y Up meters ASL, -Z North).
 
+import {dionysosSlopeHeight} from '../arch/dionysos-plan.js';
+import {cutErechtheionTerrace} from '../arch/erechtheion-plan.js';
 import {cutAsclepieionTerrace} from '../arch/asclepieion.js';
 
 export const SEA_LEVEL = 0.0;
@@ -14,13 +16,7 @@ let _macro = null; // Float32Array (N*N)
 let _coreN = 0, _coreHalf = 1200;
 let _macroN = 0, _macroHalf = 15000;
 
-/**
- * Sculpt the historically authentic concave Acropolis South Slope hillside amphitheatre bowl
- * for the 5th-century Theatre of Dionysus directly into the core DEM heightfield (`_core`)!
- * Excavates the flat orchestra terrace into the hillside and raises/blends natural earthen
- * flanks around both wings of the koilon so the theatre truly nests INTO the Acropolis slope
- * instead of sitting on top as standalone bleachers.
- */
+// The orchestra, stage and city terrain share the same reference height.
 function sculptTheatreOfDionysusBowl(data, N, halfExtent) {
   const cx = 92.11;
   const cz = 100.79;
@@ -57,9 +53,7 @@ function sculptTheatreOfDionysusBowl(data, N, halfExtent) {
 
       const curH = data[j * N + i];
 
-      // Unified seamless blend between the flat orchestra floor (`rad < 11.4m` + south extension to Skene)
-      // and the concave horseshoe Acropolis hillside bowl (`rad 11.4..29m`, natural rim berms `29..41m`) —
-      // zero `continue;` seam so terrain stays cleanly `-0.35..-0.82m` below ALL 16 tiers with zero dirt poke-through!
+      // Blend the excavation back into the hill beyond the upper benches.
       const rz = lz - 4.0;
       const rad = Math.hypot(lx * 0.94, rz);
       // Smooth 10m natural Acropolis hillside flank transition (replaces abrupt 4m 55° triangular wedge in S10!)
@@ -69,9 +63,10 @@ function sculptTheatreOfDionysusBowl(data, N, halfExtent) {
         : 0;
       const wTotal = Math.max(isBowl * (1 - smooth(29.0, 41.0, rad)), isOrchSouth);
       if (wTotal > 0.001) {
-        const seatSlopeH = baseH + Math.max(0, (rad - 11.4) * 0.56);
-        const rimBerms = smooth(29.2, 33.5, rad) * (1 - smooth(35.0, 41.0, rad)) * 1.45 * smooth(-2.0, -9.0, rz);
-        const targetH = rad < 11.4 ? (baseH - 0.15) : (seatSlopeH - 0.35 + rimBerms);
+        const relief = dionysosSlopeHeight(lx,lz);
+        const seatRise = relief + (Math.max(0,(rad-11.4)*.56)-relief) * smooth(31,36,rad);
+        const rimBerms = smooth(32.5, 35.0, rad) * (1 - smooth(35.0, 41.0, rad)) * 1.45 * smooth(-2.0, -9.0, rz);
+        const targetH = baseH - 0.15 + seatRise + rimBerms;
         data[j * N + i] = curH * (1 - wTotal) + targetH * wTotal;
       }
     }
@@ -105,6 +100,7 @@ export async function loadAthensTerrain(baseUrl = '') {
   // Carve the real concave Acropolis South Slope hillside bowl for the Theatre of Dionysus!
   sculptTheatreOfDionysusBowl(_core, _coreN, _coreHalf);
   cutAsclepieionTerrace(_core, _coreN, _coreHalf);
+  cutErechtheionTerrace(_core, _coreN, _coreHalf, heightAt);
   return _meta;
 }
 

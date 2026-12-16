@@ -4,11 +4,23 @@
     "yearBCE": 406,
     "findings": [
       {
+        "view": "v052",
+        "subject": "Academy road before Plato",
+        "status": "interpretation",
+        "evidence": "Aristophanes describes exercise and shaded walks at the Academy in the fifth century. The peristyle building in the Ministry guide dates to the second half of the fourth century. The Dromos passed through the public cemetery outside the Dipylon. Evidence near the gate suggests a corridor about 40 m across.",
+        "model": "This view follows the road northwest past the cemetery. The travelled strip is 16 m across, narrower than the documented corridor. The grove planting, exact memorial positions and road edges are interpretive. The view stops short of the Academy itself and omits the later peristyle.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/41012853.pdf#page=25",
+          "https://www.culture.gov.gr/DocLib/filladio_akplaton.pdf#page=24",
+          "https://iep.utm.edu/plato-academy/"
+        ]
+      },
+      {
         "view": "v054",
         "subject": "River valley and route to the Academy",
         "status": "interpretation",
         "evidence": "The site guide distinguishes the Dromos towards the Academy from the Sacred Way beside the Eridanos. The cemetery occupied the valley outside the gates.",
-        "model": "The cameras cover the river approaches in Kerameikos. The channel is open, with a reconstructed 5 m width and masonry banks. These views do not document the layout of the Academy itself.",
+        "model": "The bank views follow the Eridanos to its own outlet beside the Sacred Gate. The open channel, 5 m width and masonry banks are reconstructed.",
         "sources": [
           "https://www.odap.gr/wp-content/uploads/demo_products/026_KERAMEIKOS_ENG.pdf#page=2"
         ]

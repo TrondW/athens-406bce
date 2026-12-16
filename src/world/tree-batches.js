@@ -7,6 +7,10 @@ export function treeBatches(source,pad=2) {
   const geo=source.geometry;
   const triangles=(geo.index?.count??geo.attributes.position.count)/3;
   const {count,boundingSphere:parent}=source;
+  if(source.userData.treeTier){
+    filterStaticInstances(source,pad);
+    return [source];
+  }
   if(!source.castShadow&&count>=4&&count*triangles>=20000&&parent?.radius>32) {
     filterStaticInstances(source,pad);
     return [source];
@@ -69,7 +73,16 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
   const matrices=instanceMatrix.array.slice(), colors=instanceColor?.array.slice();
   const ids=Uint32Array.from({length:count},(_,i)=>i);
   const transform=new Matrix4(),frustum=new Frustum(),previous=new Matrix4();
-  const eye=Number.isFinite(maxDistance)?new Vector3():null,centre=eye&&new Vector3();
+  const tier=mesh.userData.treeTier;
+  const eye=tier||Number.isFinite(maxDistance)?new Vector3():null,centre=eye&&new Vector3();
+  // Use the untransformed root for the identifier, independent of batch
+  // order and floating origin. Stagger adjacent switches over 15 metres.
+  // Both trunk and crown have the same root but different bounding spheres.
+  const switchAt=tier&&Float32Array.from({length:count},(_,i)=>{
+    const x=matrices[16*i+12],z=matrices[16*i+14];
+    const seed=Math.sin(x*12.9898+z*78.233)*43758.5453;
+    return (118+15*(seed-Math.floor(seed)))**2;
+  });
   const sunMatrix=new Matrix4(),sunFrustum=new Frustum(),previousSun=new Matrix4();
   let lastSystem,lastDepth,lastTerrain,hadShadow=false;
   const bounds=Array.from({length:count},(_,i)=>{
@@ -98,11 +111,16 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
     // near details by their closest surface, in the same rebased frame as
     // the eye. Off-screen shadow casters still follow the light frustum.
     if(eye)eye.setFromMatrixPosition(camera.matrixWorld);
-    const scale=eye?mesh.matrixWorld.getMaxScaleOnAxis():1;
+    const scale=Number.isFinite(maxDistance)?mesh.matrixWorld.getMaxScaleOnAxis():1;
     let visible=0, dirty=false;
     for(let i=0;i<count;i++){
       if(!(cast&&sunFrustum.intersectsSphere(bounds[i]))){
-        if(eye&&centre.copy(bounds[i].center).applyMatrix4(mesh.matrixWorld).distanceToSquared(eye)>
+        if(tier){
+          centre.fromArray(matrices,i*16+12).applyMatrix4(mesh.matrixWorld);
+          const dx=centre.x-eye.x,dz=centre.z-eye.z;
+          if((dx*dx+dz*dz<switchAt[i])!==(tier==='near'))continue;
+        }
+        if(Number.isFinite(maxDistance)&&centre.copy(bounds[i].center).applyMatrix4(mesh.matrixWorld).distanceToSquared(eye)>
           (maxDistance+scale*bounds[i].radius)**2)continue;
         if(!frustum.intersectsSphere(bounds[i])||terrain?.occluded(bounds[i],mesh.matrixWorld))continue;
       }

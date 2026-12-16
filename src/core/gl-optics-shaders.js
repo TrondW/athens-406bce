@@ -58,11 +58,15 @@ export const atmosphere = geometry + /* glsl */`
         vec3 delta = viewAt(q)-p;
         float l2 = max(dot(delta,delta), 1e-8);
         float cosine = (dot(delta,n)-.002)*inversesqrt(l2);
-        total += max(cosine-.055,0.)*max(1.-l2/(radius*radius),0.);
+        // A thin pot foot or tread loses nearly all contrast at half
+        // resolution. Favor the first 10 cm of each contact without
+        // extending the dark fringe onto a wall behind it.
+        float contact = 1.-smoothstep(.0016,.0169,l2);
+        total += max(cosine-.055,0.)*(1.+.48*contact)*max(1.-l2/(radius*radius),0.);
       }
       dir = mat2(-.737369,.675490,-.675490,-.737369)*dir;
     }
-    return min(.49, total*.19*aoGain)*(1.-smoothstep(35.,75.,-p.z));
+    return min(.55, total*.204*aoGain)*(1.-smoothstep(35.,75.,-p.z));
   }
   float integrateAir(vec3 p, float jitter) {
     if (shaftGain <= 0.) return 0.;
@@ -251,14 +255,28 @@ export const present = meter + /* glsl */`
     }
     return mix(center.rgb,sum/weight,focusBlend);
   }
+  // Restore only low-contrast surface detail in the presentation pass.
+  // This never feeds back into history, bloom or the exposure meter. Use
+  // the stored log depth to suppress halos at silhouettes and near objects.
+  vec3 detailAt(vec2 uv,vec4 centre){
+    vec2 dx=vec2(pixel.x,0.),dy=vec2(0.,pixel.y);
+    vec4 a=texture(tLinear,uv-dx),b=texture(tLinear,uv+dx);
+    vec4 c=texture(tLinear,uv-dy),d=texture(tLinear,uv+dy);
+    vec4 gap=abs(vec4(a.a,b.a,c.a,d.a)-centre.a);
+    float nearest=max(max(gap.x,gap.y),max(gap.z,gap.w));
+    vec3 mean=(a.rgb+b.rgb+c.rgb+d.rgb)*.25;
+    float base=luminance(centre.rgb);
+    float local=(base-luminance(mean))/(.028+base);
+    float weight=(1.-smoothstep(.0012,.005,nearest))*(1.-smoothstep(.17,.48,abs(local)));
+    return centre.rgb*(1.+weight*clamp(.32*local,-.068,.068));
+  }
   void main() {
     vec2 d = vUv-.5;
     vec2 diag = normalize(1./pixel);
     float radius2 = dot(d*diag,d*diag)*4.;
     vec2 uv = .5 + d*(1.-radius2*lens);
     vec4 center = texture(tLinear,uv);
-    vec3 hdr = center.rgb;
-    if(focusBlend>0. && inspectionLens>0.) hdr = inspected(uv,center);
+    vec3 hdr = (focusBlend>0. && inspectionLens>0.) ? inspected(uv,center) : detailAt(uv,center);
     if (bloomGain > .0) {
       vec3 veil = textureLod(tPyramid,uv,.75).rgb*.48 +
                   textureLod(tPyramid,uv,2.2).rgb*.34 +

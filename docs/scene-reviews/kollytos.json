@@ -4,6 +4,17 @@
     "yearBCE": 406,
     "findings": [
       {
+        "view": "v066",
+        "subject": "Transport jars beside Koile road",
+        "status": "interpretation",
+        "evidence": "The Western Hills survey describes a busy commercial route to Piraeus. Lawall’s study of transport amphoras in the Agora documents retail reuse and tallies from about 430 to 400 BCE, including a set of five strokes on one shoulder.",
+        "model": "Four pointed jars rest between two rails beside the stair. Five short marks on one shoulder recall the Agora evidence. The location, wooden support, basket and rope are conjectural. No specific contents or reading of the marks is implied.",
+        "sources": [
+          "https://athenswesternhills.org/en/ancient-remains/",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148365.pdf"
+        ]
+      },
+      {
         "view": "v063",
         "subject": "Kollytos and Koile as separate neighbourhoods",
         "status": "interpretation",

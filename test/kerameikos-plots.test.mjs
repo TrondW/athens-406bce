@@ -2,7 +2,7 @@ import {test,before} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Mesh,Vector3,Raycaster} from 'three';
-import {burialPlots,roadsidePlots,roadsideMarkers,plotGeometry,roadsideAltars,touchesBurialPlot} from '../src/city/kerameikos-plots.js';
+import {burialPlots,roadsidePlots,roadsideMarkers,plotGeometry,roadsideAltars,touchesBurialPlot,kerameikosFurnishings} from '../src/city/kerameikos-plots.js';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
 import {ANCIENT_ROADS,distToPolylineWithTangent,roadWidthAt} from '../src/city/athens_master_plan.js';
 
@@ -32,6 +32,23 @@ test('the full public road clears every burial platform, marker and enclosure',(
     const p=g.attributes.position;
     for(let i=0;i<p.count;i++)clear(p.getX(i),p.getZ(i));
   }
+});
+
+test('furnishings clear the road, graves and walking area at both ends of the Dipylon',()=>{
+  const {benches,basins,carts,stall,herms,jars}=kerameikosFurnishings;
+  function clear(id,[x,z],r){
+    const road=ANCIENT_ROADS.find(r=>r.id===id);
+    const gap=distToPolylineWithTangent(x,z,road.pts).dist-roadWidthAt(road,x,z)/2-r;
+    assert.ok(gap>.35,'clearance '+gap+' m at '+[x,z]);
+    assert.equal(touchesBurialPlot(x,z,r),false);
+    for(const [u,v] of [...roadsideMarkers,...roadsideAltars])assert.ok(Math.hypot(u-x,v-z)>r+1);
+  }
+  for(const h of herms)clear('panathenaic_way',h.pos,.6);
+  clear('panathenaic_way',jars,2);
+  for(const b of benches)clear('demosion_sema',b,1.2);
+  for(const b of basins)clear('demosion_sema',b,.57);
+  for(const {x,z} of carts)clear('demosion_sema',[x,z],2.1);
+  clear('demosion_sema',[stall.x,stall.z],2.5);
 });
 
 test('burial beds follow the ground and every enclosure leaves a walkable opening',()=>{

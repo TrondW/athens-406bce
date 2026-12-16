@@ -8,6 +8,7 @@
 import * as THREE from 'three/webgpu';
 import {approachTexture, showApproaches, planSpan, originX, originZ} from '../city/house-approaches.js';
 import {terrainTiles} from './terrain-tiles.js';
+import {refineLongWallTerrain} from './long-wall-terrain.js';
 import {ANCIENT_ROADS,distToPolylineWithTangent,roadWidthAt} from '../city/athens_master_plan.js';
 import {groveTexture,groveSpan} from './grove-contact.js';
 import {
@@ -1384,14 +1385,18 @@ export function sampleAcropolisSouthCliffPoint(x, z) {
   // 0.8–2.0m crisp vertical fracture fluting running down the flat limestone faces (matches ac_tour_01.jpg!)
   const flute = Math.sin(strike * 2.4 + Math.cos(yRel * 0.18) * 0.8) * 0.28
     + Math.cos(strike * 4.6 - yRel * 0.14) * 0.14;
-  const buttress = (bastionLift - 0.62) - chimneyCut + flute;
+  // Short fractures break up the old full-height vertical fluting.
+  // Allow separate facets to recede at each change in the bedding.
+  const ledge = Math.sin(1.31 * strike + 3.79 * fl) * .56 +
+    Math.sin(.59 * strike - 2.17 * fl + .15 * yRel) * .35;
+  const buttress = (bastionLift - 0.55) - chimneyCut + flute * .48 + ledge;
 
   // Broad, smooth-bell overhang brow (spans 3–4 quads -> real under-ledge shadow with ZERO knife-edge sawtooth teeth!)
   const browBell = cpuSmoothstep(0.40, 0.68, fr) * (1.0 - cpuSmoothstep(0.68, 0.96, fr));
   const lipJut = browBell * 0.72 * terraceBlend;
 
   // Tuck cleanly -2.8m inside bedrock wherever w == 0 so boundaries merge seamlessly into terrain!
-  const proud = -2.8 * (1 - w) + (0.85 + buttress + lipJut) * w;
+  const proud = -2.8 * (1 - w) + (1.21 + buttress + lipJut) * w;
   return {
     x: x + outX * proud,
     y: baseY * (1 - w) + (yTerraced + buttress * 0.12) * w,
@@ -1492,7 +1497,7 @@ function buildAcropolisCliffCrags() {
   const buildTerracedAcropolisSouthCliff = () => {
     const x0 = -32, x1 = 156, z0 = 14, z1 = 92;
     // Crisp 196x82 flat-faced columnar plateau Acropolis cliff sculpt (~7.5K tris, castShadow=true, ultra-fast!)
-    const segX = 196, segZ = 82;
+    const segX = 296, segZ = 146;
     const nx = segX + 1, nz = segZ + 1;
     const pos = new Float32Array(nx * nz * 3);
     const uvArr = new Float32Array(nx * nz * 2);
@@ -1735,6 +1740,10 @@ export function buildAtticaCoreGeometry() {
   return buildTerrainGridGeometry({ halfExtent: 1200, segments: 512, cutoutHalf: 0 });
 }
 
+export function buildAtticaBasinGeometry() {
+  return refineLongWallTerrain(buildTerrainGridGeometry({ halfExtent: 15000, segments: 384, cutoutHalf: 1140 }));
+}
+
 export function buildAtticaTerrainGroup() {
   const group = new THREE.Group();
   group.name = 'attica-terrain-and-sea';
@@ -1754,7 +1763,7 @@ export function buildAtticaTerrainGroup() {
 
   // Macro 30 x 30 km Attica Basin skirt (384x384 -> smooth organic Phaleron coves & Salamis shoreline!)
   // Starts at 1,140m (well outside 380–680m CSM maxFar), so skipping shadow receive saves GPU bandwidth cleanly!
-  const macroGeo = buildTerrainGridGeometry({ halfExtent: 15000, segments: 384, cutoutHalf: 1140 });
+  const macroGeo = buildAtticaBasinGeometry();
   const macroMesh = new THREE.Mesh(macroGeo, terrainMat);
   macroMesh.name = 'terrain-macro-30km';
   macroMesh.castShadow = false;

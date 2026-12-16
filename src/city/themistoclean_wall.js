@@ -13,7 +13,8 @@ import { marbleMaterial } from '../materials/marble.js';
 import { bronzeMaterial } from '../materials/metal.js';
 import { getPbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, perturbWorldNormal, voronoiPatchNoise } from '../materials/pbr_textures.js';
 import { heightAt } from '../world/athens_heightfield.js';
-import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, ANCIENT_ROADS, gatePlan, gateCourt } from './athens_master_plan.js';
+import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, ANCIENT_ROADS, gatePlan, gateCourt, gateClosure, wallTowers } from './athens_master_plan.js';
+import {courtTower,courtDoors} from './kerameikos-gates.js';
 import {stoneFaces,stoneBed,coreWidth} from './kerameikos-stone.js';
 import { mulberry32 } from '../core/rng.js';
 
@@ -656,7 +657,7 @@ function pushContinuousRibbon(targetList, stations, nx, nz, {
  * The reconstructed upper works include plastered mudbrick and a
  * continuous parapet walk with terracotta coping.
  */
-function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map(), towerSpacing = 60, wallH = 7.2, thick = 3.2, name = 'wall', doubleBattlements = false, sharedMats }) {
+function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map(), wallH = 7.2, thick = 3.2, name = 'wall', doubleBattlements = false, sharedMats }) {
   const group = new THREE.Group();
   group.name = name;
 
@@ -713,6 +714,8 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     if (usable < 4) continue;
 
     // Build smooth continuous stations along the entire wall run from gate/corner to gate/corner
+    const towers=wallTowers(pts,i,startSkip,endSkip);
+    const meetsTower=(at,pad)=>towers.some(t=>Math.abs(t.at-at)<t.half+pad);
     const dStart = startSkip;
     const dEnd = totalLen - endSkip;
     const runLen = dEnd - dStart;
@@ -857,6 +860,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
         return nonIdx(g);
       };
       for (let md = mStart; md <= mEnd; md += merlonPitch) {
+        if(meetsTower(md,merlonW*.5+.14))continue;
         const y0 = sampleStationY(md - merlonW * 0.5);
         const y1 = sampleStationY(md + merlonW * 0.5);
         const yMid = (y0 + y1) * 0.5;
@@ -878,6 +882,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
         const bStart = dStart + 13.0;
         const bEnd = dEnd - 13.0;
         for (let bd = bStart; !kerameikos && bd <= bEnd; bd += counterfortPitch) {
+          if(meetsTower(bd,.78))continue;
           const by = sampleStationY(bd);
           const bxBase = p0[0] + tx * bd - nx * (halfT + 0.40);
           const bzBase = p0[1] + tz * bd - nz * (halfT + 0.40);
@@ -888,10 +893,16 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
 
         // Weathered timber wall-walk beam brackets & drainage corbels tucked gracefully beneath the overhanging cornice
         for (let cd = dStart + 2.6; cd <= dEnd - 2.6; cd += 2.6) {
+          if(meetsTower(cd,.12))continue;
           const cy = sampleStationY(cd);
           const cx = p0[0] + tx * cd - nx * (halfT + 0.24);
           const cz = p0[1] + tz * cd - nz * (halfT + 0.24);
           walkGeos.push(makeSlopedWallBox(0.24, 0.26, 0.58, cx, cy + yRampartTop - 0.20, cz, 0));
+          // Seat the continuous city-side handrail on uprights and joists.
+          const bx=p0[0]+tx*cd,bz=p0[1]+tz*cd;
+          const off=halfT+1.03;
+          walkGeos.push(makeSlopedWallBox(.128,.934,.126,bx+nx*off,cy+yRampartTop+.193,bz+nz*off,0));
+          walkGeos.push(makeSlopedWallBox(.16,.19,1.31,bx+nx*(halfT+.49),cy+yRampartTop-.45,bz+nz*(halfT+.49),0));
         }
       }
     }
@@ -919,22 +930,11 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       });
     }
 
-    // 7. Defensive square watchtowers spaced organically along wall runs (clear of gatehouses)
-    let distSinceTower = towerSpacing * 0.55;
-    for (let td = Math.max(0, startSkip) + 22; td < totalLen - Math.max(0, endSkip) - 22; td += 14) {
-      distSinceTower += 14;
-      if (distSinceTower >= towerSpacing) {
-        distSinceTower = 0;
-        const wx = p0[0] + tx * td;
-        const wz = p0[1] + tz * td;
-        // Sample tower footprint so watchtowers never float on sloped hills
-        const tY = Math.max(
-          heightAt(wx, wz),
-          heightAt(wx - nx * 3.4, wz - nz * 3.4),
-          heightAt(wx + nx * 3.4, wz + nz * 3.4),
-        );
-        towerTransforms.push({ x: wx, y: tY, z: wz, rotY });
-      }
+    for(const t of towers){
+      const foot=[heightAt(t.x,t.z)];
+      for(const a of [-t.half,t.half])for(const b of [-t.half,t.half])
+        foot.push(heightAt(t.x+a*tx+b*nx,t.z+a*tz+b*nz));
+      towerTransforms.push({...t,y:Math.max(...foot)});
     }
   }
 
@@ -975,15 +975,27 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
 
   const dummy = new THREE.Object3D();
 
-  // Instanced square defensive watchtowers with deep footings, corner quoins, arrow slits, timber eaves & pitched terracotta roofs
+  // One instanced masonry shell with openings on all four returns.
+  // The floor clears the wall walk and the roof clears the parapet.
   if (towerTransforms.length > 0) {
-    const tH = wallH + 6.8;
-    const tW = 7.0;
-    const tBodyParts = [
-      boxG(tW, tH + 4.0, tW, 0, tH * 0.5 - 4.0, 0),
-      boxG(tW + 0.45, 0.38, tW + 0.45, 0, tH - 2.35, 0), // top stone cornice
-      boxG(tW + 0.35, 0.32, tW + 0.35, 0, wallH * 0.65, 0), // mid stringcourse
+    const tH=wallH+9.50,tW=7,wy=tH-3.90,low=wy-.69,high=wy+.69;
+    const tBodyParts=[
+      boxG(tW,low+6,tW,0,(low-6)/2,0),
+      boxG(tW,tH-2-high,tW,0,(high+tH-2)/2,0),
+      boxG(tW+.45,.38,tW+.45,0,tH-2.35,0),
+      boxG(tW+.35,.32,tW+.35,0,wallH*.65,0),
     ];
+    const jamb=.46;
+    for(const f of [-1,1]){
+      const face=f*(tW-jamb)/2;
+      // Two open windows on the broad face and one at either side.
+      for(const [a,b] of [[-tW/2,-1.83],[-1.07,1.07],[1.83,tW/2]])
+        tBodyParts.push(boxG(b-a,1.38,jamb,(a+b)/2,wy,face));
+      for(const side of [-1,1]){
+        const end=tW/2-jamb;
+        tBodyParts.push(boxG(jamb,1.38,end-.38,face,wy,side*(end+.38)/2));
+      }
+    }
     // Corner quoins on watchtowers
     for (let c = 0; c < 10; c++) {
       const cy = -0.8 + c * 1.12;
@@ -997,18 +1009,14 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       }
     }
     const tBodyGeo = mergeGeometries(tBodyParts, false);
-    wallProfile(tBodyGeo,tH-2);
+    wallProfile(tBodyGeo,low);
 
-    // Recessed archer window slits & projecting timber eaves + 3D framed wooden shuttered tower windows!
-    const slitParts = [];
     const tTimberParts = [
+      boxG(tW-2*jamb,.075,tW-2*jamb,0,low+.0375,0),
       boxG(tW + 1.05, 0.26, tW + 1.05, 0, tH - 2.12, 0), // overhanging timber eave plate
     ];
     for (const side of [-1, 1]) {
       for (const wx of [-1.45, 1.45]) {
-        const wz = side * (tW * 0.5 + 0.03);
-        const wy = tH - 3.9;
-        slitParts.push(boxG(0.76, 1.38, 0.14, wx, wy, wz));
         // Framed cedar window casing + lintel/sill + paired side-hinged wooden defensive shutters swung open!
         tTimberParts.push(
           boxG(0.96, 0.14, 0.22, wx, wy + 0.74, side * (tW * 0.5 + 0.08)),
@@ -1020,20 +1028,15 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
           boxG(0.38, 1.32, 0.09, wx + 0.62, wy, side * (tW * 0.5 + 0.15), 0, -side * 0.28),
         );
       }
-      // Side face shuttered archer window
-      slitParts.push(boxG(0.14, 1.38, 0.76, side * (tW * 0.5 + 0.03), tH - 3.9, 0));
       tTimberParts.push(
         boxG(0.22, 0.14, 0.96, side * (tW * 0.5 + 0.08), tH - 3.16, 0),
         boxG(0.24, 0.14, 0.96, side * (tW * 0.5 + 0.09), tH - 4.64, 0),
         boxG(0.09, 1.32, 0.38, side * (tW * 0.5 + 0.15), tH - 3.9, -0.62, 0, -side * 0.28),
         boxG(0.09, 1.32, 0.38, side * (tW * 0.5 + 0.15), tH - 3.9, 0.62, 0, side * 0.28),
       );
-      // Projecting timber rafter tails under pyramid roof eaves
-      for (const rx of [-2.2, 0, 2.2]) {
-        tTimberParts.push(boxG(0.18, 0.18, tW + 1.45, rx, tH - 2.26, 0));
-      }
     }
-    const tSlitGeo = mergeGeometries(slitParts, false);
+    for(const rx of [-2.2,0,2.2])
+      tTimberParts.push(boxG(.18,.18,tW+1.45,rx,tH-2.26,0));
     const tTimberGeo = mergeGeometries(tTimberParts, false);
 
     // Authentic 5th-c. Athenian low-pitched classical tile garrison roof (shallow ~14° slope, ZERO medieval orange pyramid!)
@@ -1041,32 +1044,22 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     tRoofGeo.translate(0, tH - 2.02, 0);
 
     const tBodyIM = new THREE.InstancedMesh(tBodyGeo, porosMat, towerTransforms.length);
-    const tSlitIM = new THREE.InstancedMesh(tSlitGeo, darkSlitMat, towerTransforms.length);
     const tTimberIM = new THREE.InstancedMesh(tTimberGeo, timberMat, towerTransforms.length);
     const tRoofIM = new THREE.InstancedMesh(tRoofGeo, roofMat, towerTransforms.length);
     tBodyIM.castShadow = true; tBodyIM.receiveShadow = true;
-    tSlitIM.castShadow = false; tSlitIM.userData.castShadow = false;
     tTimberIM.castShadow = false; tTimberIM.userData.castShadow = false;
     tRoofIM.castShadow = false; tRoofIM.userData.castShadow = false;
 
-    // Vary watchtower heights (0.84..1.20×) & widths so towers NEVER read as identical clone boxes!
-    towerTransforms.forEach((t, idx) => {
-      const hHash = Math.sin(idx * 23.7 + t.x * 0.13) * 43758.5453;
-      const rH = hHash - Math.floor(hHash);
-      const wHash = Math.sin(idx * 41.3 + t.z * 0.17) * 43758.5453;
-      const rW = wHash - Math.floor(wHash);
-      const sY = 0.84 + rH * 0.36;
-      const sXZ = 0.93 + rW * 0.16;
+    towerTransforms.forEach((t,idx)=>{
       dummy.position.set(t.x, t.y, t.z);
       dummy.rotation.set(0, t.rotY, 0);
-      dummy.scale.set(sXZ, sY, sXZ);
+      dummy.scale.set(t.scale,t.sy,t.scale);
       dummy.updateMatrix();
       tBodyIM.setMatrixAt(idx, dummy.matrix);
-      tSlitIM.setMatrixAt(idx, dummy.matrix);
       tTimberIM.setMatrixAt(idx, dummy.matrix);
       tRoofIM.setMatrixAt(idx, dummy.matrix);
     });
-    group.add(tBodyIM, tSlitIM, tTimberIM, tRoofIM);
+    group.add(tBodyIM, tTimberIM, tRoofIM);
   }
 
   // Monumental Double-Tower Gatehouses (Dipylon, Sacred Gate, Piraeus Gate, etc.)
@@ -1096,7 +1089,8 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     const th = isMajor ? 15.0 : 12.2;
     let worstCornerGap = 0;
 
-    const dressed=['dipylon','sacred'].includes(gs.gate.id)?stoneFaces(95000+gs.gate.idx*100):null;
+    const closure=gateClosure(gs.gate);
+    const dressed=closure?stoneFaces(95000+gs.gate.idx*100):null;
     const backing=width=>dressed?coreWidth(width):width;
     // Flanking twin stone gate towers with per-corner terrain-seated 2-tier stepped stone plinths, ashlar courses & quoins
     for (const side of [-1, 1]) {
@@ -1142,49 +1136,54 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       plinthCap.castShadow = true;
       g.add(plinthCap);
 
-      // Main dressed ashlar tower shaft extending cleanly down into foundation plinth
-      const towerBot = Math.min(-2.5, lowerBot + 0.5);
-      const towerH = th - towerBot;
-      const tower = new THREE.Mesh(new THREE.BoxGeometry(tw, towerH, td), porosMat);
-      tower.position.set(tx, towerBot + towerH * 0.5, 0);
-      tower.castShadow = true;
-      tower.receiveShadow = true;
-      g.add(tower);
+      if(dressed){
+        courtTower(g,sharedMats,tx,tw,td,upperTop+.20,th,[-1.8,1.8]);
+      }else{
+        // Main dressed ashlar tower shaft extending cleanly down into foundation plinth
+        const towerBot = Math.min(-2.5, lowerBot + 0.5);
+        const towerH = th - towerBot;
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(tw, towerH, td), porosMat);
+        tower.position.set(tx, towerBot + towerH * 0.5, 0);
+        tower.castShadow = true;
+        tower.receiveShadow = true;
+        g.add(tower);
 
-      // Projecting alternating long/short stone corner quoins + stringcourses (clamped to exact tower roof height `th`)
-      const quoinBase = Math.max(0, lowerTop - 0.25);
-      addTowerQuoins(g, socleMat, tw, th - quoinBase, td, tx, quoinBase, 0);
+        // Projecting alternating long/short stone corner quoins + stringcourses (clamped to exact tower roof height `th`)
+        const quoinBase = Math.max(0, lowerTop - 0.25);
+        addTowerQuoins(g, socleMat, tw, th - quoinBase, td, tx, quoinBase, 0);
 
-      // Recessed 3D wooden shuttered tower windows (stone lintel & sill, cedar casing, paired open wooden shutters & bronze straps!)
-      for (const fz of [-1, 1]) {
-        for (const sx of [-1.8, 1.8]) {
-          const wy = th - 3.6;
-          const wz = fz * (td * 0.5 + 0.03);
-          const slit = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.65, 0.16), darkSlitMat);
-          slit.position.set(tx + sx, wy, wz);
-          g.add(slit);
-          const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.26, 0.34), socleMat);
-          lintel.position.set(tx + sx, wy + 0.94, fz * (td * 0.5 + 0.10));
-          g.add(lintel);
-          const sill = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.22, 0.36), socleMat);
-          sill.position.set(tx + sx, wy - 0.92, fz * (td * 0.5 + 0.12));
-          g.add(sill);
-          // Cedar timber window jambs & paired open defensive wooden shutters
-          for (const jx of [-0.46, 0.46]) {
-            const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.64, 0.20), timberMat);
-            jamb.position.set(tx + sx + jx, wy, fz * (td * 0.5 + 0.08));
-            g.add(jamb);
-            const shut = new THREE.Mesh(new THREE.BoxGeometry(0.44, 1.56, 0.09), timberMat);
-            shut.position.set(tx + sx + (jx < 0 ? -0.68 : 0.68), wy, fz * (td * 0.5 + 0.16));
-            shut.rotation.y = (jx < 0 ? 1 : -1) * fz * 0.30;
-            g.add(shut);
-            // Forged bronze shutter hinge strap
-            const strap = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.11), bronzeMat);
-            strap.position.set(tx + sx + (jx < 0 ? -0.64 : 0.64), wy + 0.42, fz * (td * 0.5 + 0.17));
-            strap.rotation.y = (jx < 0 ? 1 : -1) * fz * 0.30;
-            g.add(strap);
+        // Recessed 3D wooden shuttered tower windows (stone lintel & sill, cedar casing, paired open wooden shutters & bronze straps!)
+        for (const fz of [-1, 1]) {
+          for (const sx of [-1.8, 1.8]) {
+            const wy = th - 3.6;
+            const wz = fz * (td * 0.5 + 0.03);
+            const slit = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.65, 0.16), darkSlitMat);
+            slit.position.set(tx + sx, wy, wz);
+            g.add(slit);
+            const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.26, 0.34), socleMat);
+            lintel.position.set(tx + sx, wy + 0.94, fz * (td * 0.5 + 0.10));
+            g.add(lintel);
+            const sill = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.22, 0.36), socleMat);
+            sill.position.set(tx + sx, wy - 0.92, fz * (td * 0.5 + 0.12));
+            g.add(sill);
+            // Cedar timber window jambs & paired open defensive wooden shutters
+            for (const jx of [-0.46, 0.46]) {
+              const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.64, 0.20), timberMat);
+              jamb.position.set(tx + sx + jx, wy, fz * (td * 0.5 + 0.08));
+              g.add(jamb);
+              const shut = new THREE.Mesh(new THREE.BoxGeometry(0.44, 1.56, 0.09), timberMat);
+              shut.position.set(tx + sx + (jx < 0 ? -0.68 : 0.68), wy, fz * (td * 0.5 + 0.16));
+              shut.rotation.y = (jx < 0 ? 1 : -1) * fz * 0.30;
+              g.add(shut);
+              // Forged bronze shutter hinge strap
+              const strap = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.11), bronzeMat);
+              strap.position.set(tx + sx + (jx < 0 ? -0.64 : 0.64), wy + 0.42, fz * (td * 0.5 + 0.17));
+              strap.rotation.y = (jx < 0 ? 1 : -1) * fz * 0.30;
+              g.add(strap);
+            }
           }
         }
+
       }
 
       // Overhanging timber eave fascia + projecting rafter tails + 3D corrugated-tile hipped pyramid roof
@@ -1204,7 +1203,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       roof.castShadow = true;
       g.add(roof);
       // Low carved poros battlement cornice parapet rim framing the shallow roof eave
-      for (const fz of [-1, 1]) {
+      if(!dressed)for (const fz of [-1, 1]) {
         for (let mi = -2; mi <= 2; mi++) {
           const merl = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.72, 0.48), socleMat);
           merl.position.set(tx + mi * (tw * 0.21), th + 0.36, fz * (td * 0.5 + 0.08));
@@ -1240,6 +1239,16 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
           g.add(banner);
         }
       }
+    }
+
+    // Both Kerameikos courts open at the country end. Bypass the
+    // generic outer gallery, hardware and paving for these two gates.
+    if(closure){
+      group.add(g,courtDoors(closure,sharedMats,buildTiledPyramidRoofGeo));
+      fitted.push(dressed.finish('plinths-'+gs.gate.id,sharedMats.limestone));
+      gateAudit.push({id:gs.gate.id,worstCornerGap:Number(worstCornerGap.toFixed(3)),
+        hasThreshold:true,bollards:0,pivotSockets:closure.doors.length});
+      continue;
     }
 
     // Overhead bridge / lintel gallery spanning the gate passage + shadowed arch/lintel recess + crenellated battlements
@@ -1566,7 +1575,6 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       ringBoss.position.set(doorX - side * 0.32, doorBaseY + 2.34, doorZ - doorLen * 0.28);
       g.add(ringBoss);
     }
-    if(dressed)fitted.push(dressed.finish('plinths-'+gs.gate.id,sharedMats.limestone));
     gateAudit.push({ id: gs.gate.id, worstCornerGap: Number(worstCornerGap.toFixed(3)), hasThreshold: true, bollards: 4, pivotSockets: 2 });
     group.add(g);
   }
@@ -1924,7 +1932,6 @@ export function buildAthensFortifications() {
   root.add(buildFortificationPolyline(THEMISTOCLEAN_WALL_RING, {
     closed: true,
     gateIndices: gateMap,
-    towerSpacing: 56,
     wallH: 7.4,
     thick: 3.2,
     name: 'themistoclean-city-wall',
@@ -1933,13 +1940,13 @@ export function buildAthensFortifications() {
 
   // 2. North, Middle/South & Phaleric Long Walls stretching SW to Piraeus & Phaleron!
   root.add(buildFortificationPolyline(LONG_WALLS.north, {
-    closed: false, towerSpacing: 95, wallH: 8.2, thick: 3.6, name: 'long-wall-north', doubleBattlements: true, sharedMats,
+    closed: false, wallH: 8.2, thick: 3.6, name: 'long-wall-north', doubleBattlements: true, sharedMats,
   }));
   root.add(buildFortificationPolyline(LONG_WALLS.south, {
-    closed: false, towerSpacing: 95, wallH: 8.2, thick: 3.6, name: 'long-wall-south', doubleBattlements: true, sharedMats,
+    closed: false, wallH: 8.2, thick: 3.6, name: 'long-wall-south', doubleBattlements: true, sharedMats,
   }));
   root.add(buildFortificationPolyline(LONG_WALLS.phaleric, {
-    closed: false, towerSpacing: 120, wallH: 7.0, thick: 3.2, name: 'long-wall-phaleric', doubleBattlements: true, sharedMats,
+    closed: false, wallH: 7.0, thick: 3.2, name: 'long-wall-phaleric', doubleBattlements: true, sharedMats,
   }));
 
   // 3. Dense wartime 406 BCE pitched-canvas refugee camps with glowing campfires between the Long Walls & inner wall margins

@@ -17,4 +17,4 @@ export function stairSurface(profile,x,z){
 // Keep the walk destination and the survey lens together on the centre
 // track below the landing. World axes are east and south in metres.
 export const gatewayArrival={x:-191.54,z:-13.9,yaw:-1.36136,pitch:.21};
-export const riverArrival={x:518,z:476,yaw:-1.22,pitch:-.09};
+export const riverArrival={x:539,z:472,yaw:-1.51,pitch:-.118};

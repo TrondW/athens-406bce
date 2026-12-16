@@ -5,6 +5,7 @@
 import * as THREE from 'three/webgpu';
 import {layApproaches, showApproaches} from './house-approaches.js';
 import {doorstep, addDoorsteps, clearDoorsteps} from './threshold-crafts.js';
+import {overlapsSouthStoa} from '../arch/south-stoa.js';
 import {houseCharts, neutralWall} from './house-light.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
 import {
@@ -1878,7 +1879,7 @@ function buildMarbleNaiskosGeo() {
 }
 
 /** Build Outer Kerameikos Demosion Sema (State Cemetery) & Street of the Tombs monuments NW of Dipylon. */
-function buildKerameikosTombs() {
+export function buildKerameikosTombs() {
   const g = new THREE.Group();
   g.name = 'kerameikos-demosion-sema-tombs';
   const marble = marbleMaterial({ variant: 'pentelic' });
@@ -4178,14 +4179,17 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
       const woodHex = woodPalette[Math.floor(rnd() * woodPalette.length)];
       const clothHex = clothPalette[Math.floor(rnd() * clothPalette.length)];
 
-      placements[archIdx].push({
+      // Keep the established parcel sequence outside the Agora. A house
+      // crossing the stoa still consumes its palette and add-on draws.
+      const reserved=overlapsSouthStoa(x,z,rotY,halfW,halfL);
+      if (!reserved) placements[archIdx].push({
         x, y: yBase, z, rotY, scaleX, scaleY, scaleZ,
         wallHex, roofHex, woodHex, clothHex,
       });
 
       // Step 4: Architectural Stepped Stone Terrace Platform (`analemma`) on sloped hillside buildings (dh >= 0.65m)!
       const hasSteppedTerrace = terrain.dh >= 0.65;
-      if (hasSteppedTerrace) {
+      if (!reserved && hasSteppedTerrace) {
         basementSpots.push({
           x, y: yDoorWorld, z, rotY,
           scaleX: spec.W * scaleX + 1.8,
@@ -4214,7 +4218,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
         || Math.hypot(x + 710, z + 800) < 260         // Kerameikos & Dipylon
       );
       const terraceHalfZ = hasSteppedTerrace ? (halfL + 0.90 + 0.018 * (spec.L * scaleZ + 1.8) - 0.02) : (halfL + 0.06);
-      for (const fd of spec.frontDoors) {
+      if (!reserved) for (const fd of spec.frontDoors) {
         const doorWallZ = halfL + (fd.zOff || 0) * scaleZ + 0.06;
         const edgeZ = Math.max(terraceHalfZ, doorWallZ);
         const yDoor = yBase + fd.y * scaleY;
@@ -4233,7 +4237,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
           if (item) doorstepCandidates.push(item);
         }
       }
-      for (const rd of spec.rearDoors) {
+      if (!reserved) for (const rd of spec.rearDoors) {
         const doorWallZ = halfL + (rd.zOff || 0) * scaleZ + 0.06;
         const edgeZ = -Math.max(terraceHalfZ, doorWallZ);
         const yRearDoor = yBase + rd.y * scaleY;
@@ -4250,12 +4254,13 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
 
       // Step 6: Independently Rolled Composable Modular Architectural Add-On Layers across ALL city districts!
       if (!isLandmark) {
+        const add = (list,spot) => { if (!reserved) list.push(spot); };
         const nearHeroView = nearCityDistrict;
         const isArterialFront = roadInfo.clearance < 12.5 && roadInfo.road?.style !== 'lane';
         // Add-On 1: Rooftop Vine-Shaded Timber Pergola & Terracotta Potted Garden (~22% of terrace/low-front buildings)
         if ((spec.flatTerrace || archIdx === 0 || archIdx === 14) && (nearHeroView || sl > 0.025) && rnd() < 0.22) {
           const rp = terrain.toW((rnd() - 0.5) * halfW * 0.35, -halfL * 0.18);
-          addonPergolaSpots.push({
+          add(addonPergolaSpots,{
             x: rp[0], y: yBase + (spec.flatTerrace ? 4.15 : spec.roofY) * scaleY, z: rp[1],
             rotY: rotY + (rnd() < 0.5 ? 0 : Math.PI * 0.5),
             scale: 0.78 + rnd() * 0.28,
@@ -4266,7 +4271,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
         if (nearHeroView && spec.isTwoStory && archIdx !== 7 && archIdx !== 14 && rnd() < 0.26) {
           const sideSign = rnd() < 0.5 ? 1 : -1;
           const bp = terrain.toW(sideSign * (halfW - 0.04), -halfL + 1.95);
-          addonBalconySpots.push({
+          add(addonBalconySpots,{
             x: bp[0], y: yBase + 4.15 * scaleY, z: bp[1],
             rotY: rotY + (sideSign > 0 ? Math.PI * 0.5 : -Math.PI * 0.5),
             scale: 0.78 + rnd() * 0.16,
@@ -4277,7 +4282,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
         // (Excludes Pastas Loggia 15 & open-court 17 so portals NEVER float 2m in front of recessed walls like 06 bottom-right!)
         if (nearHeroView && (archIdx === 0 || archIdx === 1 || archIdx === 2 || archIdx === 4 || archIdx === 5) && rnd() < 0.14) {
           const pp = terrain.toW(doorLocalX, halfL - 0.02);
-          addonPortalSpots.push({
+          add(addonPortalSpots,{
             x: pp[0], y: yDoorWorld - 0.05, z: pp[1], rotY,
             scale: 0.90 + rnd() * 0.16,
           });
@@ -4285,7 +4290,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
         // Add-On 4a: Extra Clay Chimney Stack (~16% across districts)
         if (nearHeroView && rnd() < 0.16) {
           const cp = terrain.toW((rnd() - 0.5) * halfW * 0.85, (rnd() - 0.5) * halfL * 0.70);
-          addonChimneySpots.push({
+          add(addonChimneySpots,{
             x: cp[0], y: yBase + (spec.roofY + 0.35) * scaleY, z: cp[1],
             rotY: rotY + rnd() * Math.PI,
             scale: 0.85 + rnd() * 0.35,
@@ -4295,7 +4300,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
         // Add-On 4b: Rooftop Attic Dovecote Loft (~11% across districts)
         if (nearHeroView && rnd() < 0.11) {
           const dp = terrain.toW((rnd() - 0.5) * halfW * 0.65, -halfL * 0.32);
-          addonDovecoteSpots.push({
+          add(addonDovecoteSpots,{
             x: dp[0], y: yBase + (spec.roofY + 0.10) * scaleY, z: dp[1],
             rotY,
             scale: 0.82 + rnd() * 0.28,
@@ -4306,7 +4311,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
         if (nearHeroView && (archIdx === 1 || archIdx === 5) && terrain.dh < 0.85 && rnd() < (isArterialFront ? 0.36 : 0.16)) {
           const awLocalX = (spec.doorX < 0 ? 1 : -1) * halfW * 0.32;
           const ap = terrain.toW(awLocalX, halfL + 0.02);
-          addonAwningSpots.push({
+          add(addonAwningSpots,{
             x: ap[0], y: yDoorWorld, z: ap[1], rotY,
             scale: 0.84 + rnd() * 0.26,
             woodHex, clothHex,

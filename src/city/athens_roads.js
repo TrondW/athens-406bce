@@ -1,9 +1,12 @@
+import {suburbanVerge} from '../world/gymnasium-groves.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
+import {addIlissosMargins} from '../world/ilissos-margins.js';
 import { facadeGrid,lightFacade } from '../streaming/facade-light.js';
 import { koileSurface } from './koile.js';
 import { marbleRepairs } from './marble-workers.js';
 import { cartOffset, HALF_TRACK } from './cart-routes.js';
 import {tripodBowl,tripodLeg} from './tripod-bronze.js';
+import {healingApproach} from '../arch/asclepieion.js';
 import { chorusRelief } from './chorus_relief.js';
 import { fantasy } from '../data/period.js';
 // Ancient Road Network, Panathenaic Way, Stone Curbs, Eridanos & Ilissos Streams,
@@ -349,7 +352,10 @@ function buildCurbWallRibbonGeometry(pts, {
   const gPos = [];
   const gUvs = [];
   const gIdx = [];
-  const gProf = 4; // [curbLip, troughLeft, troughRight, roadLip]
+  // Koile's pronounced crossfall exposes the underside of the channel
+  // on the high side of the road. Return the lip into the roadbed.
+  const returned = profile?.id === 'koile_road';
+  const gProf = returned ? 6 : 4;
   let gDist = 0;
   for (let i = 0; i < dense.length; i++) {
     const [cx, cz] = dense[i];
@@ -378,6 +384,12 @@ function buildCurbWallRibbonGeometry(pts, {
     const ptsRow = s > 0
       ? [[o0, yLip, 0.0], [o1, yTrough, 0.35], [o2, yTrough, 0.65], [o3, yLip, 1.0]]
       : [[o3, yLip, 0.0], [o2, yTrough, 0.35], [o1, yTrough, 0.65], [o0, yLip, 1.0]];
+    if(returned){
+      const foot=off=>Math.min(yBase,heightAt(cx+rx*off,cz+rz*off))-.19;
+      const left=ptsRow[0][0],right=ptsRow[3][0];
+      ptsRow.unshift([left,foot(left),-.28]);
+      ptsRow.push([right,foot(right),1.28]);
+    }
     const uDist = gDist * 0.5;
     for (const [off, py, ux] of ptsRow) {
       gPos.push(cx + rx * off, py, cz + rz * off);
@@ -388,9 +400,14 @@ function buildCurbWallRibbonGeometry(pts, {
       const b0 = (i + 1) * gProf;
       for (let k = 0; k < gProf - 1; k++) {
         const p0 = a0 + k, p1 = a0 + k + 1, p2 = b0 + k, p3 = b0 + k + 1;
-        gIdx.push(p0, p2, p1, p1, p2, p3);
+        if(returned)gIdx.push(p0,p1,p2,p1,p3,p2);
+        else gIdx.push(p0,p2,p1,p1,p2,p3);
       }
     }
+  }
+  if(returned&&dense.length>1){
+    const end=(dense.length-1)*gProf;
+    for(let j=1;j<gProf-1;j++)gIdx.push(0,j+1,j,end,end+j,end+j+1);
   }
   const gutterGeo = new THREE.BufferGeometry();
   gutterGeo.setAttribute('position', new THREE.Float32BufferAttribute(gPos, 3));
@@ -1496,7 +1513,18 @@ function buildRoadCurbs(kerbMat) {
     // For Peripatos, curb the residential South/East/North lower loop (avoid overlapping upper cliff analemmata!)
     const ptsToCurb = isPeripatos ? LOWER_PERIPATOS : road.pts;
     const excludeGore = id === 'street_of_marble_workers' || id === 'west_melite_street';
-    const subRuns = splitPolylineExcludingRoads(ptsToCurb, otherRoads, isMajor ? 2.2 : 1.85, isMajor ? 5.0 : 4.2, excludeGore);
+    // Agora Picture Book 16, p. 8 dates the Way's open stone gutters to
+    // Hellenistic and Roman phases. Leave both gravel shoulders exposed
+    // through the square, from the northern entry to the southeast exit.
+    let sections=[ptsToCurb];
+    if(id==='panathenaic_way'){
+      const atZ=(i,z)=>{
+        const [a,b]=road.pts[i],[c,d]=road.pts[i+1];
+        return [a+(c-a)*(z-b)/(d-b),z];
+      };
+      sections=[[...road.pts.slice(0,3),atZ(2,-523)],[atZ(5,-294),...road.pts.slice(6)]];
+    }
+    const subRuns = sections.flatMap(section=>splitPolylineExcludingRoads(section, otherRoads, isMajor ? 2.2 : 1.85, isMajor ? 5.0 : 4.2, excludeGore));
     const hw = road.width * 0.5 + (isMajor ? 0.32 : isLane ? 0.20 : 0.24);
     for (const run of subRuns) {
       for (const side of [-1, 1]) {
@@ -1626,6 +1654,7 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
     const rockPbr = getPbrSet('aerial_ground_rock');
 
     // 1) Broad mottled Mediterranean olive-meadow, golden dry grass & worn earth patchwork draping outer Kerameikos
+    const dromos=ANCIENT_ROADS.find(r=>r.id==='demosion_sema');
     const buildDrapedGroundPatch = (x0, x1, z0, z1, nx, nz, yLift, sinkEdge = 0.22) => {
       const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, nx, nz);
       geo.rotateX(-Math.PI * 0.5);
@@ -1642,6 +1671,10 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
         // Tuck cleanly below grade inside the walled city & paved gate forecourts (south/east of NW Themistoclean Wall)
         const wallZ = -781.0 - Math.max(0, wx + 678.0) * 0.38;
         if (wz > wallZ - 4.0 && wx > -735.0) lift = -0.45;
+        // The old coarse meadow crossed the road at exactly the same
+        // height. Lower a strip under the full carriageway and both edges.
+        const verge=distToPolyline2D(wx,wz,dromos.pts)-dromos.width*.5;
+        if(verge<4.5)lift=Math.min(lift,-.16+.21*Math.max(0,(verge-1.5)/3));
         pos.setXYZ(i, wx, heightAt(wx, wz) + lift, wz);
       }
       geo.computeVertexNormals();
@@ -1692,7 +1725,7 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
     meadowMat.roughnessNode = clamp(dirtS.rough.mul(0.20).add(0.78), 0.86, 0.97);
     meadowMat.aoNode = clamp(float(0.68).add(dirtS.ao.mul(0.32)), 0.50, 1.0);
 
-    const kerMeadow = new THREE.Mesh(buildDrapedGroundPatch(-835, -555, -922, -748, 28, 18, 0.088, 0.24), meadowMat);
+    const kerMeadow = new THREE.Mesh(buildDrapedGroundPatch(-835, -555, -922, -748, 96, 60, 0.046, 0.24), meadowMat);
     kerMeadow.name = 'kerameikos-outer-meadow-patch';
     // This transparent detail layer overlays continuous Attic terrain.
     // Keep its normal and scree samples local to the cemetery in street mode.
@@ -3221,7 +3254,7 @@ function buildGroundedStoneStairFlightGeometry(x0, z0, x1, z1, width = 3.6, audi
  * Transforms the bare hillside beside the Theatre of Dionysus & Odeion of Pericles (V6)
  * into a terraced Classical sanctuary precinct hugging the foot of the Acropolis South Cliff.
  */
-function buildSouthSlopePeripatosTerrace(ceremonialMat, kerbMat) {
+export function buildSouthSlopePeripatosTerrace(ceremonialMat, kerbMat) {
   const g = new THREE.Group();
   g.name = 'peripatos-south-slope-terrace';
 
@@ -3257,11 +3290,15 @@ function buildSouthSlopePeripatosTerrace(ceremonialMat, kerbMat) {
   // 2. Dry-stone & dressed-poros Retaining Walls (`analemmata`) + Cliff-foot Rainwater Runoff Channel!
   //    Stops cleanly at [198, 72] BEFORE the East Peripatos stairs descend to Street of the Tripods (zero protruding strip in shot_100!)
   const wallParts = [];
-  const uphillWallPts = peripatosMainPts.slice(0, -1); // ends cleanly at [192, 74] clear of Tripods Street junction!
-  wallParts.push(buildCurbWallRibbonGeometry(uphillWallPts, {
-    lateralOffset: -3.05,
-    curbWidth: 0.86,
-    heightAbove: 1.12,
+  // Break both the stonework and its gutter above the sanctuary stairs.
+  const runs=[
+    [...peripatosMainPts.slice(0,3),...healingApproach.west],
+    [...healingApproach.east,...peripatosMainPts.slice(6,-1)],
+  ];
+  for(const run of runs)wallParts.push(buildCurbWallRibbonGeometry(run, {
+    lateralOffset: healingApproach.offset,
+    curbWidth: healingApproach.width,
+    heightAbove: healingApproach.height,
     buryDepth: 1.35,
     stepM: 4.5,
     gutterSide: 1, // carved drainage gutter channel along walkway foot of cliff wall!
@@ -3829,6 +3866,7 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
   const vergeMat = createRoadVergeMaterial();
   const earthPlazaMat = agoraPlazaEarthMaterial();
   root.add(buildRoadCurbs(kerbMat));
+  root.add(suburbanVerge(heightAt));
   root.add(buildRoadVergeStrips(vergeMat));
   root.add(buildTripodsAndPeripatosCurbBlocks(kerbMat));
   root.add(buildAgoraPerimeterPaving(mats.ceremonial, kerbMat, earthPlazaMat));
@@ -3897,6 +3935,7 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
     mesh.userData.castShadow = false;
     mesh.receiveShadow = true;
     root.add(mesh);
+    addIlissosMargins(root,mesh.geometry.attributes.position,heightAt);
   }
 
   // 3. Agora Great Drain (W09): level masonry-framed channel + live GPU planar reflector reflecting REAL Tholos & Metroon!

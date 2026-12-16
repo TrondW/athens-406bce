@@ -1,7 +1,7 @@
 // The bend between the southern hillside and the Agrai crossing. Keep the
 // open route on the upper bank. Below it, group shingle along old wash lines,
 // with sedges at the wet edge and straw on the dry shoulder.
-import {BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, IcosahedronGeometry,
+import {BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group,
   InstancedMesh, Mesh, MeshStandardMaterial, Object3D} from 'three/webgpu';
 import {ANCIENT_STREAMS,distToPolylineWithTangent} from '../city/athens_master_plan.js';
 import {approachTexture,originX,originZ,planSpan} from '../city/house-approaches.js';
@@ -119,7 +119,20 @@ export function shorePlan(soil){
         }
       }
     }
-    cells.push({stones,tufts,wood});
+    // Phaedrus 230b places flowering chaste tree by the river. Keep its
+    // low canopy out of the open path and vary the age of each pair.
+    const shrubs=[],patch=new RNG('ilissos/vitex/'+start);
+    for(const side of [-1,1])for(let j=0;j<2;j++){
+      const x=start+j*24+patch.range(4,19),offset=patch.range(2.25,4.6);
+      for(const age of [1,.62]){
+        const u=x+(age===1?0:patch.range(1.46,2.64));
+        const {z,ratio}=station(u);
+        put(shrubs,u,z+side*(river.width*.5+offset+patch.range(-.55,.55))*ratio,
+          {size:age*patch.range(1.21,1.88),yaw:patch.random()*tau,
+            color:patch.pick([0xdadbd0,0xe2e0c7,0xe4ede3,0xc3c8b3])});
+      }
+    }
+    cells.push({stones,tufts,wood,shrubs});
   }
   return cells;
 }
@@ -132,10 +145,80 @@ function coloredGeometry(pos,color,indices){
   return g;
 }
 
+// Only the exposed crown of a pebble is visible. The lower octagon
+// remains below grade even on the transverse slope near the bend.
+function shingle(){
+  const pos=[],indices=[];
+  for(let i=0;i<8;i++){
+    const a=i*tau/8;
+    pos.push(Math.sin(a),-.55,Math.cos(a));
+  }
+  for(let j=0;j<4;j++){
+    const a=j*tau/4+.1;
+    pos.push(.61*Math.sin(a),.68+.12*Math.sin(a),.63*Math.cos(a));
+    const i=j*2,k=8+j,t=8+(j+1)%4;
+    indices.push(i,i+1,k,k,i+1,t,i+1,(i+2)%8,t);
+  }
+  indices.push(8,9,10,8,10,11);
+  const geo=new BufferGeometry();
+  geo.setAttribute('position',new Float32BufferAttribute(pos,3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Branched Vitex agnus-castus. Five narrow leaflets radiate from one
+// petiole. The tip bears a tapering group of violet flowers.
+function vitex(seed){
+  const rng=new RNG(seed),pos=[],color=[],indices=[];
+  const vertex=(p,rgb)=>{pos.push(...p);color.push(...rgb);return pos.length/3-1};
+  function stalk(a,b,r1,r2,rgb){
+    const k=pos.length/3;
+    for(let j=0;j<3;j++){
+      const c=Math.cos(tau*j/3),s=Math.sin(tau*j/3);
+      vertex([a[0]+r1*c,a[1],a[2]+r1*s],rgb);
+      vertex([b[0]+r2*c,b[1],b[2]+r2*s],rgb);
+      const u=k+2*j,v=k+2*((j+1)%3);
+      indices.push(u,u+1,v,v,u+1,v+1);
+    }
+  }
+  for(let i=0;i<8;i++){
+    const a=i*2.4+rng.random()*.21,c=Math.cos(a),s=Math.sin(a);
+    const spread=rng.range(.22,.65),h=rng.range(.85,1.24)-.43*spread;
+    const branch=t=>[c*spread*t**.8,t*h-.05,s*spread*t**.8];
+    const wood=[.16,.105,.057];
+    stalk(branch(0),branch(.41),.023,.014,wood);
+    stalk(branch(.41),branch(1),.014,.006,wood);
+    for(let j=0;j<7;j++){
+      const t=.33+.111*j,base=branch(t),angle=a+j*2.4;
+      const factor=.62+.66*t;
+      const green=[.114*factor,.18*factor,.069*factor];
+      for(let k=-2;k<=2;k++){
+        const r=angle+k*.61,C=Math.cos(r),S=Math.sin(r);
+        const l=(.274-.025*Math.abs(k))*rng.range(.78,1.22);
+        const p=(u,v,y)=>[base[0]+C*u-S*v,base[1]+y,base[2]+S*u+C*v];
+        const n=vertex(base,green);
+        vertex(p(l*.53,.027,.078),green);
+        vertex(p(l,0,rng.range(-.03,.11)),green);
+        vertex(p(l*.46,-.031,.065),green);
+        indices.push(n,n+1,n+3,n+1,n+2,n+3);
+      }
+    }
+    const head=branch(1);
+    let last=head;
+    for(let j=1;j<=4;j++){
+      const point=[head[0]+c*.016*j,head[1]+.049*j,head[2]+s*.016*j];
+      stalk(last,point,.035-.005*j,.028-.006*j,[.31+.042*j,.189+.035*j,.42+.045*j]);
+      last=point;
+    }
+  }
+  return coloredGeometry(pos,color,indices);
+}
+
 function sedge(){
   const rng=new RNG('ilissos/sedge'),pos=[],color=[],indices=[];
-  for(let i=0;i<13;i++){
-    const a=i*2.4, c=Math.cos(a),s=Math.sin(a),b=i/13;
+  for(let i=0;i<11;i++){
+    const a=i*2.4, c=Math.cos(a),s=Math.sin(a),b=i/11;
     const width=rng.range(.008,.017),height=rng.range(.63,1.04)*(1-.45*b);
     const reach=rng.range(.52,.89)*b;
     let k=pos.length/3;
@@ -198,7 +281,7 @@ export function buildIlissosShore(soil,chart=approachTexture()){
   group.name='ilissos-shore';
   group.userData.streetDetailMaxDist=155;
   shadeShore(chart);
-  const pebble=new IcosahedronGeometry(1,0);
+  const pebble=shingle();
   const reeds=sedge();
   const stone=new MeshStandardMaterial({roughness:.81});
   stone.name='ilissos-pebble';
@@ -212,8 +295,10 @@ export function buildIlissosShore(soil,chart=approachTexture()){
     mesh.castShadow=mesh.receiveShadow=true;
     group.add(mesh);
   }
-  for(const {stones,tufts,wood} of shorePlan(soil)){
-    for(const [pieces,geo,material] of [[stones,pebble,stone],[tufts,reeds,leaf]]){
+  let cell=0;
+  for(const {stones,tufts,wood,shrubs} of shorePlan(soil)){
+    for(const [pieces,geo,material,name] of [[stones,pebble,stone,'shingle'],[tufts,reeds,leaf,'sedges'],
+      [shrubs,vitex('vitex/'+cell++),leaf,'vitex']]){
       if(!pieces.length)continue;
       const batch=new InstancedMesh(geo,material,pieces.length);
       pieces.forEach(({x,y,z,yaw,size,color,wet,flat},i)=>{
@@ -225,7 +310,7 @@ export function buildIlissosShore(soil,chart=approachTexture()){
         batch.setColorAt(i,tint.setHex(color).multiplyScalar(wet ? .63 : 1));
       });
       batch.computeBoundingSphere();
-      add(batch,material===stone?'shingle':'sedges');
+      add(batch,name);
     }
     if(wood.length)add(new Mesh(stranded(wood,soil),stem),'driftwood');
   }

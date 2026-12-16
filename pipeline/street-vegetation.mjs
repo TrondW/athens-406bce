@@ -47,15 +47,16 @@ export async function streetVegetation({emit,shots,center,root,temp,terrain,boun
     camera.updateMatrixWorld();
     return new T.Frustum().setFromProjectionMatrix(camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse));
   });
+  const eyes=shots.map(({eye})=>new T.Vector3(...eye).add(center));
   const stands=new Map();
   group.traverseVisible(m=>{
-    if(!m.isInstancedMesh||!m.material.map?.image?.bytes||!m.geometry.attributes.uv)return;
+    if(m.userData.treeTier==='far'||!m.isInstancedMesh||!m.material.map?.image?.bytes||!m.geometry.attributes.uv)return;
     const pose=new T.Matrix4();
     for(let i=0;i<m.count;i++){
       m.getMatrixAt(i,pose);
       pose.premultiply(m.matrixWorld);
       const base=new T.Vector3().setFromMatrixPosition(pose);
-      if(base.distanceTo(center)>125 || (bounds && !bounds.containsPoint(base)))continue;
+      if(!eyes.some(p=>base.distanceToSquared(p)<125*125) || (bounds && !bounds.containsPoint(base)))continue;
       // Keep a crown and its bark together even when only one crosses
       // the frustum edge. Both transforms come from the same plant.
       const key=base.toArray().join();

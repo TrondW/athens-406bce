@@ -23,6 +23,52 @@
         "sources": [
           "https://www.ysma.gr/en/monuments/erechtheion/"
         ]
+      },
+      {
+        "view": "porch",
+        "subject": "Stance of the six korai",
+        "status": "corrected",
+        "evidence": "The museum records a bent left knee for Kore B and a bent right knee for Kore E. The two groups of three stand in mirrored poses. The figures carry basket-shaped capitals.",
+        "model": "The six supports share a single scanned cast of Kore C. The east trio is reflected. The measured heights of B and E inform a common height of 2.317 m. The basket mouldings and individual faces are approximations.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/erechtheion-karyatid-kore-b",
+          "https://www.theacropolismuseum.gr/en/erechtheion-karyatid-kore-e",
+          "https://perseus-aa.github.io/items/aa_2157.html",
+          "https://etheses.whiterose.ac.uk/id/eprint/21534/1/CR%20O%27NEILL%20THESIS%201.pdf#page=47"
+        ]
+      },
+      {
+        "view": "v016",
+        "subject": "North porch and split levels",
+        "status": "corrected",
+        "evidence": "Lesk describes the lowest north step 3.24 m below the lowest east step. Four Ionic columns on the north face and a return on each side support a coffered ceiling.",
+        "model": "The lower porch uses the published column spacing, a 7.64 m order and a 3.714 m projection west of the main building. New terrain grading and the pattern and paint of the ceiling are reconstructions. The crypt and the opening above it remain unmodelled.",
+        "sources": [
+          "https://anasynthesis.co.uk/images/Alex_pdfs/lesk_phd_vol_i_text.pdf#page=48",
+          "https://perseus-aa.github.io/items/aa_44.html",
+          "https://www.ysma.gr/en/monuments/erechtheion/"
+        ]
+      },
+      {
+        "view": "gateway",
+        "subject": "Passage to the Pandroseion",
+        "status": "interpretation",
+        "evidence": "A small doorway in the north porch led to the sanctuary of Pandrosos. The marble jambs of the larger doorway bear rosettes.",
+        "model": "A clear 1.318 m opening links the lower court to the north porch. The west gateway, approach, door leaves, bracket details and bronze fittings are conjectural.",
+        "sources": [
+          "https://anasynthesis.co.uk/images/Alex_pdfs/lesk_phd_vol_i_text.pdf#page=48",
+          "https://upload.wikimedia.org/wikipedia/commons/4/41/Brochure_Series_of_Architectural_Illustration_%28IA_brochureseriesof02bostuoft%29.pdf#page=47"
+        ]
+      },
+      {
+        "view": "olive",
+        "subject": "Olive of Athena",
+        "status": "interpretation",
+        "evidence": "Pausanias 1.27.2 connects the olive with the contest for Attica and describes the adjacent sanctuary of Pandrosos. His account is much later than the period shown.",
+        "model": "The tree grows in the lower west court. The planting bed, offerings, branch pattern and size are scenic choices.",
+        "sources": [
+          "https://www-current.chs.harvard.edu/primary-source/a-pausanias-reader-in-progress-description-of-greece-scrolls-1-10/"
+        ]
       }
     ]
   }

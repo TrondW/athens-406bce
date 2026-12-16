@@ -4,26 +4,48 @@
     "yearBCE": 406,
     "findings": [
       {
-        "view": "v008",
+        "view": "v006",
         "subject": "Access to the healing precinct",
         "status": "interpretation",
         "evidence": "The founding monument of Telemachos records the arrival of the cult in 420/419 BCE. The south-slope guide places the approach to the sanctuary at its southwest side from the Peripatos.",
-        "model": "The route represents a path around the Acropolis. Its continuous 4.5 m width, surface and relationship to the entrance are approximations.",
+        "model": "The walk rounds the Acropolis. A break in the uphill retaining wall lets visitors reach the terrace from the stair. The road width, surface, cut and gateway position are approximations.",
         "sources": [
           "https://www.theacropolismuseum.gr/en/founding-stele-sanctuary-asklepios-telemachos-relief",
           "https://www.odap.gr/wp-content/uploads/demo_products/007___D_____heatro_Dionysou_W.pdf#page=2"
         ]
       },
       {
-        "view": "v009",
+        "view": "v007",
         "subject": "Early sanctuary and western portico",
         "status": "corrected",
         "evidence": "The Greek site guide dates a nearby Ionic stoa with four rear rooms to the last quarter of the fifth century. Camp treats its association with the original sanctuary as possible. The large Doric stoa dates to around 300 BCE.",
-        "model": "A single-storey Ionic porch with four rear rooms replaces the later Doric hall. Its ten columns, terrace cut, exact position, altar and draw basin are conjectural. The reconstruction leaves the functions of the rooms and their connection to the cult unresolved.",
+        "model": "A single-storey Ionic porch with four rear rooms replaces the later Doric hall. Its ten columns, terrace cut and exact position are conjectural. The reconstruction leaves the functions of the rooms and their connection to the cult unresolved.",
         "sources": [
           "https://www.odap.gr/wp-content/uploads/demo_products/007___D_____heatro_Dionysou_W.pdf#page=2",
           "https://ndl.ethernet.edu.et/bitstream/123456789/52060/1/15.JOHN%20M.%20CAMP.pdf#page=167",
           "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/AC46E16BAC4529C973D2D91B4399A19D/S0068245400000447a.pdf/div-class-title-ritual-spaces-and-performances-in-the-asklepieia-of-roman-greece-a-href-fn01-ref-type-fn-span-class-sup-1-span-a-div.pdf#page=8"
+        ]
+      },
+      {
+        "view": "v009",
+        "subject": "Rooms on the western terrace",
+        "status": "interpretation",
+        "evidence": "The archaeological guide describes four rooms with pebble floors and couches. The porch may have been added to an earlier building. Hedvig von Ehrenheim discusses how the doorway positions allow eleven couches in each room. Dining, lodging and a possible association with healing remain debated.",
+        "model": "The four rooms are approximately 5.93 m square. The second room demonstrates the eleven-couch arrangement and the others are partly set out. The door offsets, woodwork, textiles, floor colours and pottery are reconstructions.",
+        "sources": [
+          "https://www.odap.gr/wp-content/uploads/ebooks/Strolling_Through_the_Athens_of_Travelers.pdf#page=280",
+          "https://www.academia.edu/29755374/_Identifying_incubation_areas_in_pagan_and_Early_Christian_times_in_Proceedings_of_the_Danish_Institute_at_Athens_VI_2010_237_276"
+        ]
+      },
+      {
+        "view": "v008",
+        "subject": "Fountain and offering table",
+        "status": "interpretation",
+        "evidence": "The founding monument suggests a fountain, grove, altar and offering table inside the enclosure. An Archaic fountain survives on the western terrace. Evidence for the early altar and enclosure comes from the eastern terrace.",
+        "model": "The compact court brings the water and altar closer together than the archaeological evidence suggests. The draw basin, stone for a jug, offering table and two bowls illustrate activities in the enclosure. Their forms and positions are conjectural.",
+        "sources": [
+          "https://www.odap.gr/wp-content/uploads/ebooks/Strolling_Through_the_Athens_of_Travelers.pdf#page=279",
+          "https://www.theacropolismuseum.gr/en/founding-stele-sanctuary-asklepios-telemachos-relief"
         ]
       }
     ]

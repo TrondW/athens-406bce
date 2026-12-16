@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from 'three/webgpu';
 import {asclepieionPlan, cutAsclepieionTerrace} from '../src/arch/asclepieion.js';
+import {buildSouthSlopePeripatosTerrace} from '../src/city/athens_roads.js';
+import {SHOTS} from '../tools/city-views.mjs';
 import {buildAsclepieion} from '../src/world/athens_monuments.js';
 import {heightAt, loadAthensTerrain} from '../src/world/athens_heightfield.js';
 import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
@@ -11,7 +13,7 @@ import {buildAthensCrowds} from '../src/living/crowds.js';
 import {MONUMENTS_406BCE as sites} from '../src/data/monuments_406bce.js';
 
 const p = asclepieionPlan(), world = new AthensCollisionWorld();
-let hall, walk;
+let hall, walk, roads;
 const point = (x,z,y=0) => hall.localToWorld(new T.Vector3(x,y,z));
 function solid(x,z) {
   const q = point(x,z);
@@ -28,8 +30,10 @@ before(async () => {
     globalThis.Image = class {};
     hall = buildAsclepieion();
     hall.updateMatrixWorld(true);
+    roads=buildSouthSlopePeripatosTerrace(null,new T.MeshBasicMaterial({side:T.DoubleSide}));
+    roads.updateMatrixWorld(true);
     world.populateMonumentsAndProps();
-    walk = buildAthensCrowds(null,{monuments:hall},{people:false}).walkableHeightAt;
+    walk = buildAthensCrowds(null,{monuments:hall,roads},{people:false}).walkableHeightAt;
   } finally {
     globalThis.fetch = fetch;
     if (document === undefined) delete globalThis.document; else globalThis.document = document;
@@ -82,7 +86,7 @@ test('four open thresholds reach distinct rooms with matching wall and court col
       assert.ok(Math.abs(walk(foot.x,foot.z)-foot.y)<.05);
     }
   }
-  for(const {x,z} of [p.altar,p.spring,...p.enclosure]) {
+  for(const {x,z} of [p.altar,p.spring,p.trapeza,...p.enclosure]) {
     const q=point(x,z);
     near(walk(q.x,q.z),heightAt(q.x,q.z));
     assert.equal(world.resolveCapsule(q.x,q.z,walk(q.x,q.z)).hitTag,'monument:asclepieion-court');
@@ -108,18 +112,140 @@ test('the cut is local and the rendered rock clears the four floors and first ri
   const rock = new T.Mesh(core,new T.MeshBasicMaterial({side:T.DoubleSide}));
   const ray = new T.Raycaster();
   for(let x=-12.93;x<13;x+=.53) {
-    for(let z=-3.96;z<4;z+=.49) {
+    for(let z=-p.D/2+.04;z<p.D/2;z+=.49) {
       ray.set(point(x,z,50),new T.Vector3(0,-1,0));
       near(ray.intersectObject(rock)[0].distance,50+p.lift);
     }
-    const q=point(x,4.71);
+    const q=point(x,p.D/2+.71);
     ray.set(q,new T.Vector3(0,-1,0));
     const first=ray.intersectObject(rock)[0].distance-p.lift+p.rise;
     assert.ok(first>.12 && first<.20,String(first));
     if(Math.abs(x)>p.W/2-.9)continue; // side returns are solid
     for(let i=0;i<p.steps;i++){
-      const t=point(x,3.85+.35*i);
-      near(walk(t.x,t.z),t.y-p.rise*i);
+      const t=point(x,p.D/2-.15+.35*i);
+      // A mitred stone edge can fall by 3.5 mm. Check the actual
+      // rendered surface, including at a joint between tread stones.
+      ray.set(t.clone().add(new T.Vector3(0,1,0)),new T.Vector3(0,-1,0));
+      const surface=t.y+1-ray.intersectObject(hall.getObjectByName('Asclepieion:steps'))[0].distance;
+      assert.ok(Math.abs(surface-(t.y-p.rise*i))<=.00351);
+      assert.ok(Math.abs(walk(t.x,t.z)-surface)<.00125);
     }
+  }
+});
+
+test('square western rooms fit the couches and tables while keeping full-size visitors clear',()=>{
+  near(p.span,p.division-.23-(-p.D/2+.46));
+  assert.deepEqual(p.rooms.map((r,i)=>p.couches.filter(f=>f.room===i).length),[7,11,6,5]);
+  const objects=[...p.couches,...p.tables,...p.walls];
+  for(const [i,f] of objects.entries()){
+    for(const other of objects.slice(i+1)){
+      const dx=Math.abs(f.x-other.x)-(f.width+other.width)/2;
+      const dz=Math.abs(f.z-other.z)-(f.depth+other.depth)/2;
+      assert.ok(Math.max(dx,dz)>-.0001,'overlapping fittings '+i);
+    }
+  }
+  for(const f of [...p.couches,...p.tables]){
+    // Approach from the room. Starting at the centre of a bed can push
+    // a capsule into the back wall before the solver returns its last hit.
+    const inset=Math.min(f.width,f.depth)/2+.12;
+    assert.equal(solid(f.x+inset*Math.sin(f.angle),f.z+inset*Math.cos(f.angle)),
+      'monument:asclepieion-furniture');
+  }
+  for(const room of p.rooms){
+    for(let z=3.18;z>=-3;z-=.05){
+      const q=point(room.door,z),foot=walk(q.x,q.z);
+      assert.ok(Math.abs(foot-q.y)<.034);
+      assert.equal(world.resolveCapsule(q.x,q.z,foot).hitTag,null);
+    }
+  }
+});
+
+test('every bedpost rests on the pebble surface, with material and collision on the same plane',()=>{
+  const bed=hall.getObjectByName('Asclepieion:pebble'),wood=hall.getObjectByName('Asclepieion:shrine:boards');
+  assert.ok(bed.material.map?.isDataTexture&&bed.material.bumpMap?.isDataTexture);
+  const a=wood.geometry.attributes.position;
+  const feet=[];
+  for(let i=0;i<a.count;i++){
+    assert.ok(a.getY(i)>=-.00001);
+    if(a.getY(i)===0)feet.push([a.getX(i),a.getZ(i)]);
+  }
+  for(const f of p.couches){
+    const c=Math.cos(f.angle),s=Math.sin(f.angle);
+    for(const dx of [-.775,.775])for(const dz of [-.233,.233]){
+      const x=f.x+dx*c+dz*s,z=f.z+dz*c-dx*s;
+      const q=point(x,z,1),ray=new T.Raycaster(q,new T.Vector3(0,-1,0));
+      near(ray.intersectObject(bed)[0].distance,1);
+      near(q.y-walk(q.x,q.z),1);
+      const foot=feet.filter(([u,v])=>Math.abs(Math.hypot(u-x,v-z)-.039)<.0001);
+      assert.ok(foot.length>=10,'missing foot contact at '+[x,z]);
+    }
+  }
+});
+
+test('the offering table, drawstone and jug meet the walkable court and block the correct footprints',()=>{
+  const shelf=hall.getObjectByName('Asclepieion:shrine:pavement');
+  const clay=hall.getObjectByName('Asclepieion:shrine:clay');
+  for(const item of [p.trapeza,p.stand]){
+    const q=point(item.x,item.z,1);
+    const ray=new T.Raycaster(q,new T.Vector3(0,-1,0));
+    near(q.y-ray.intersectObject(shelf)[0].distance,walk(q.x,q.z)+item.height);
+    assert.equal(world.resolveCapsule(q.x,q.z,walk(q.x,q.z)).hitTag,
+      item===p.stand?'monument:asclepieion-pitcher':'monument:asclepieion-court');
+  }
+  for(const [x,z,s] of [[p.stand.x,p.stand.z,p.stand],
+    [p.trapeza.x-.214,p.trapeza.z+.05,p.trapeza],[p.trapeza.x+.237,p.trapeza.z-.01,p.trapeza]]){
+    const a=clay.geometry.attributes.position;
+    let bottom=Infinity;
+    for(let i=0;i<a.count;i++){
+      if(Math.hypot(a.getX(i)-x,a.getZ(i)-z)<.2)bottom=Math.min(bottom,a.getY(i));
+    }
+    near(bottom,s.height-p.lift);
+  }
+});
+
+test('the draw basin holds a continuous rippled surface below the rim',()=>{
+  const water=hall.getObjectByName('Asclepieion:draw-basin');
+  const pos=water.geometry.attributes.position;
+  const {x,z,width,depth,height}=p.spring;
+  near(water.position.x,x);
+  near(water.position.z,z);
+  let lo=Infinity,hi=-Infinity;
+  for(let i=0;i<pos.count;i++){
+    const y=water.position.y+pos.getZ(i)+p.lift;
+    lo=Math.min(lo,y);hi=Math.max(hi,y);
+    assert.ok(Math.abs(pos.getX(i))<=width/2-.138);
+    assert.ok(Math.abs(pos.getY(i))<=depth/2-.138);
+  }
+  assert.ok(hi<height-.065&&lo>height-.1&&hi-lo>.004);
+});
+
+test('the stair leads through a real break in the retaining wall and gutter',()=>{
+  const stone=roads.getObjectByName('peripatos-analemmata-walls');
+  for(let x=-36;x<=-26;x+=.25){
+    const ray=new T.Raycaster(new T.Vector3(x,109.78,85),new T.Vector3(0,0,-1),0,4);
+    const hit=ray.intersectObject(stone);
+    if(Math.abs(x+31)<3.4){
+      assert.equal(hit.length,0);
+      // The full-width ray clears a little more than the player's radius.
+      if(Math.abs(x+31)<3.1){
+        for(let z=86;z>=80;z-=.15)assert.equal(world.resolveCapsule(x,z,walk(x,z)).hitTag,null);
+      }
+    }else if(Math.abs(x+31)>4){
+      assert.ok(hit.length>0);
+      const q=hit[0].point;
+      assert.equal(world.resolveCapsule(x,q.z,heightAt(x,q.z)).hitTag,'monument:asclepieion-approach');
+    }
+  }
+});
+
+test('the four sanctuary views start at eye level and clear the walls, columns and furnishings',()=>{
+  for(const id of [6,7,8,9]){
+    const {posXZ:[x,z],dy,targetXZ:[u,v],tdy}=SHOTS.find(s=>s.id===id);
+    const feet=walk(x,z),eye=new T.Vector3(x,heightAt(x,z)+dy,z);
+    assert.ok(eye.y-feet>1.57&&eye.y-feet<1.73);
+    assert.equal(world.resolveCapsule(x,z,feet).hitTag,null);
+    const dir=new T.Vector3(u,heightAt(u,v)+tdy,v).sub(eye).normalize();
+    const hit=new T.Raycaster(eye,dir).intersectObjects([hall,roads])[0];
+    assert.ok(hit&&hit.distance>1.5,'camera obstruction at '+id);
   }
 });

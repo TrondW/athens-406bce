@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mx_noise_float, positionGeometry, sin, smoothstep, texture } from 'three/tsl';
 import { loadStallLight } from './stall-light.js';
+import {garlandStall} from './garland-stall.js';
 import { gardenMesh } from './market-garden.js';
 import { timberStand, loadContact } from './trestle.js';
 import { streetOlive,oliveBed } from '../world/sacred_olive.js';
@@ -221,73 +222,10 @@ export function market(group,floor,world,batch,post,reeds,tripodsGround=floor,go
   }
   festoon(street,front,f,25);
   festoon(street,back,f,22);
-  function table(b,x,z,w,d,h){
-    const y=floor(x,z)+h;
-    for(const dx of [-w*.41,w*.41])for(const dz of [-d*.41,d*.41]){
-      const fy=floor(x+dx,z+dz)-.09;
-      b.solid(new T.BoxGeometry(.067,y-fy-.058,.066).translate(x+dx,(fy+y-.058)/2,z+dz),0x60422a);
-      fence(x+dx,z+dz,.108,h);
-    }
-    for(let j=0;j<5;j++) {
-      // Use the board's own coordinates to bake rings around a knot,
-      // weathering on the edges and dark end grain into the vertex colors.
-      const board = new T.BoxGeometry(w,.058,d*.197,76,2,34).toNonIndexed();
-      const plank = new T.Color([0x82552f,0x996338,0x71472b][j%3]);
-      const tint = new T.Color();
-      b.solid(board.translate(x,y-.029,z+(j-2)*d*.2),(uv,i)=>{
-        const u=uv.getX(i),v=uv.getY(i);
-        const dx=u-.25-.1*j, r=Math.sqrt(dx*dx*12+(v-.59)**2);
-        const phase=81*v+4*s(u*3+j)+7*Math.exp(-r*3)+1.7*s(13*u+3*v);
-        const grain=1+.16*c(phase)+.11*s(phase*.53)+.061*c(phase*4);
-        const worn= v<.03||v>.97 ? 1.16 : 1;
-        const end=Math.abs(board.attributes.normal.getX(i))>.5 ? .63 : 1;
-        return tint.copy(plank).multiplyScalar(grain*end*worn*(1-.52*Math.exp(-r*10))).getHex();
-      });
-    }
-    return y;
-  }
-  // Cut stems with cupped, overlapping petals. A spray is a mix of buds,
-  // open heads and seed heads. Colours stand for cultivated market flowers.
-  function bouquet(b,x,y,z) {
-    for(let j=0;j<3;j++)b.spray(v(x+.063*s(j*2.4),y+.16,z+.063*c(j*2.4)),.135+b.rand()*.084);
-    for(let j=0;j<56;j++) {
-      const q=j*2.4, length=.22+b.rand()*.18, rad=Math.sqrt(j/56)*.22;
-      const base=v(x+s(q)*rad*.35,y+.145,z+c(q)*rad*.35);
-      const top=base.clone().add(v(rad*.9*s(q),length-.105*rad/.22,rad*.9*c(q)));
-      const up=top.clone().sub(base).normalize();
-      const side=v(c(q),0,-s(q)), cross=up.clone().cross(side);
-      const dir=a=>side.clone().multiplyScalar(s(a)).addScaledVector(cross,c(a));
-      const green=j%3?0x59602c:0x828345;
-      const stem=side.clone().multiplyScalar(.003);
-      b.blade(base,base.clone().add(stem),top.clone().add(stem),top,green,0,.07);
-      const leaf=base.clone().lerp(top,.46), tip=leaf.clone().addScaledVector(dir(q),.081).addScaledVector(up,.083);
-      const mid=leaf.clone().lerp(tip,.53).addScaledVector(up,.027);
-      b.blade(leaf,mid.clone().addScaledVector(dir(q+PI/2),.016),tip,mid.clone().addScaledVector(dir(q+PI/2),-.016),green,.04,.07);
-      const col=flowers[(j%3)*2%5], size=.017+b.rand()*.023;
-      const centre=top.clone().addScaledVector(up,.006);
-      const throat=new T.Color(col).multiplyScalar(.6).getHex();
-      const count=[6,10,8][j%3];
-      for(let k=0;k<count;k++){
-        const a=q+k*tau/count, tangent=dir(a+PI/2), width=size*2.68/count;
-        const petal=top.clone().addScaledVector(dir(a),size).addScaledVector(up,.008+.012*b.rand());
-        const m=top.clone().lerp(petal,.62).addScaledVector(up,-.005);
-        const l=m.clone().addScaledVector(tangent,width),r=m.clone().addScaledVector(tangent,-width);
-        const lip=petal.clone().addScaledVector(up,.003);
-        b.blade(top,l,m,r,throat,.07,.07);
-        b.blade(m,l,petal.clone().addScaledVector(tangent,width*.73),lip,col,.07,.07);
-        b.blade(m,lip,petal.clone().addScaledVector(tangent,-width*.73),r,col,.07,.07);
-      }
-      for(let k=0;k<8;k++){
-        const a=k*tau/8;
-        b.blade(centre,top.clone().addScaledVector(dir(a),size*.32),
-          top.clone().addScaledVector(dir(a+tau/8),size*.32),centre,j%2?0xda8718:0x582920,.07,.07);
-      }
-    }
-  }
   const reedMaterial=new T.MeshStandardNodeMaterial({vertexColors:true,roughness:.86});
   function basket(b,x,y,z,floral){
     // A solid lining keeps the silhouette beyond the close-up detail range.
-    const detailed=reeds && b===street;
+    const detailed=!!reeds;
     if(detailed){
       const shell=new T.Mesh(reeds,reedMaterial);
       shell.position.set(x,y,z);
@@ -310,17 +248,6 @@ export function market(group,floor,world,batch,post,reeds,tripodsGround=floor,go
         .map(([r,h])=>new T.Vector2(r,h)),48).translate(x,y,z);
       b.solid(liner,(uv,i)=>uv.getY(i)>.54?0x311f12:0x674328);
     }else b.solid(new T.CylinderGeometry(.208,.139,.157,32).translate(x,y+.081,z),0x5b4124);
-    if(b===street)return;
-    if(floral) {
-      bouquet(b,x,y,z);
-    } else {
-      for(let j=0;j<24;j++){
-        const rad=.033*Math.sqrt(j);
-        const px=x+rad*c(2.4*j),py=y+.306-j*.0055,pz=z+rad*s(2.4*j);
-        b.solid(new T.SphereGeometry(.043,9,7).scale(1,.93,1).translate(px,py,pz),[0xab3d1e,0xd87d31,0xaa5027,0xb33d22][j%4]);
-        b.solid(new T.CylinderGeometry(.008,.004,.015,6).translate(px,py+.041,pz),0x694526);
-      }
-    }
   }
   const timber=timberStand(group,floor,fence,supports);
   const stand=timber.position.y;
@@ -329,18 +256,7 @@ export function market(group,floor,world,batch,post,reeds,tripodsGround=floor,go
   street.pot(221.65,floor(221.65,59.81)-.045,59.81,.56,false);
   group.add(gardenMesh(stand,floor(221.65,59.81)));
   fence(221.65,59.81,.22,.7);
-  const low=table(agora,-357.74,-473.26,1.43,.62,.816);
-  basket(agora,-358.17,low,-473.26,true);
-  basket(agora,-357.62,low,-473.26,false);
-  agora.pot(-357.19,low,-473.28,.49,false,true);
-  const l=post(agora,-358.5,-473.7,2.67),t=post(agora,-356.84,-473.69,2.78);
-  festoon(agora,l,t,21);
-  for(let i=0;i<4;i++){
-    const p=l.clone().lerp(t,i/4);
-    p.y-=.09+.21*s(i*PI/4);
-    for(let j=0;j<7;j++)agora.spray(p.clone().add(v(0,-j*.085,.023*j)),.105,flowers);
-  }
-  basket(agora,-359.72,floor(-359.72,-471.69)-.016,-471.69,true);
+  agora.detail(garlandStall(floor,world));
   const tree=streetOlive(tripodsGround);
   group.add(tree);
   fence(tree.position.x,tree.position.z,.55,3.1);

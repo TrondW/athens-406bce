@@ -80,7 +80,9 @@ Run `npm run city:loop` to visit each location in order. It starts at the saved 
 
 ### Resume a Blender pass
 
-Run `npm run city:studies -- --round=daylight-1` for geometry checks at all 35 locations and sequential Blender renders at the 16 supported locations. Use a new name after changing the source. The rendering set comprises the four street locations from the market to Tripods, all eight enterable buildings, the theatre, Odeion, South Stoa I and Hephaisteion. The remaining locations get geometry checks. The separate Parthenon study is described above.
+Run `npm run city:studies -- --round=daylight-1` for geometry checks and sequential Blender renders at all 35 stops. A round is a named set of receipts. Reuse its name after an interruption and use a new name after a source change. The street exporter covers the Parthenon approach and 19 other outdoor sets. Eight building interiors and seven monument sets have their own camera and material passes. The separate Parthenon chamber study is described above.
+
+The district studies include the core heightfield, the basin beyond it and nearby houses, defenses, monuments and vegetation within each camera crop. The long southern route also includes the intervening ridge toward the Acropolis. The monument studies isolate one building. The South Slope and upper porches include the terrain. Vegetation, animated water, dirt and sky can differ from the game. Use **Game** in the gallery to inspect what the player actually saw. When an earlier capture uses the same backend, lens, sun, position and orientation, the comparison button toggles between captures and displays the timing for each.
 
 - To focus on a stretch, add `--from=grove --through=sculptors-atelier`. To limit new renders while checking that stretch, add `--render=grove,tripods`.
 - Each attempt writes to `out/city-loop/passes/<round>`. A failed attempt leaves the log and allows the next stop to run. Repeat the same command after a failure or interruption. The runner verifies that every expected PNG still decodes before skipping a finished render. Numbered study directories preserve older renders.
@@ -91,7 +93,7 @@ Use `npm run city:watch` during development to rerun the checks on source, histo
 
 Run `node pipeline/cart-study.mjs --market` for the arrival, table, vessel inspection and fixed-lens views of the market. Run `node pipeline/cart-study.mjs` for the next six angles at the copyist stop. Both studies share the packed earth, street layout, cart placement, trestle textures and glazed vessel finish. The inspection view samples the moving camera at one second. The studies omit people and the distant skyline.
 
-Run `node pipeline/facade-study.mjs --rooms` for a sequential Blender pass with three views per room. Run `npm run city:loop -- --gallery` to include available studies and historical game captures in a self-contained `out/city-loop/Athens.html`. ImageMagick is required for this export. Each page has a specific review prompt from `docs/city-notes.json`. Older game views retain their original round name. Inspect revised viewpoints independently of earlier compositions.
+Run `node pipeline/facade-study.mjs --rooms` for a sequential Blender pass with four views per room. Run `npm run city:loop -- --gallery` to include available studies and historical game captures in a self-contained `out/city-loop/Athens.html`. ImageMagick is required for this export. Each page has a specific review prompt from `docs/city-notes.json`. Older game views retain their original round name. Inspect revised viewpoints independently of earlier compositions.
 
 ## Repeat for one location at a time
 

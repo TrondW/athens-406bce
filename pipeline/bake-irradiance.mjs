@@ -21,8 +21,10 @@ import {hephaisteionLevel,hephaisteionPlan} from '../src/arch/hephaisteion.js';
 import {asclepieionPlan} from '../src/arch/asclepieion.js';
 import {ilissosPlan} from '../src/arch/ilissos.js';
 import {buildDionysosSkene} from '../src/arch/dionysos-skene.js';
-import {buildOdeionOfPericles} from '../src/world/athens_monuments.js';
-import {offlineMonument,visitMonument} from './monument-models.mjs';
+import {buildDionysosAuditorium} from '../src/arch/dionysos-auditorium.js';
+import {buildPnyx} from '../src/arch/pnyx.js';
+import {buildUnfinishedOlympieion,buildPropylaea,buildErechtheion,buildOdeionOfPericles} from '../src/world/athens_monuments.js';
+import {maidenGeometry,offlineMonument,visitMonument} from './monument-models.mjs';
 import {barrowPose} from '../src/city/barrow.js';
 import {buildParthenon,parthenonFloor,approaches,parthenon as p,chamberLamps} from '../src/arch/parthenon.js';
 import {parthenonBands,reliefFigures} from './parthenon-bands.mjs';
@@ -118,14 +120,42 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
     new WallExport().populateFortificationWalls();
   }
   for(const [key,t] of Object.entries(monuments)){
-    if(!t.enu||!within(...t.enu)||['pnyx_phase_1','dionysus_sanctuary','aiakeion'].includes(key)||(!city&&key==='parthenon'))continue;
+    if(!t.enu||!within(...t.enu)||['dionysus_sanctuary','aiakeion'].includes(key)||(!city&&key==='parthenon'))continue;
     const [x,z]=t.enu, width=t.W||2*t.radius, depth=t.L||t.D||2*t.radius;
+    if(key==='pnyx_phase_1'){
+      const base=pose(x,heightAt(x,z),z,bearingToRotY(t.bearingDeg));
+      const colors={earth,limestone:marble,rock:[.37,.34,.28],clay:[.37,.148,.072]};
+      for(const [name,part] of Object.entries(buildPnyx(heightAt).mb)){
+        if(!part.empty)mesh(part.geometry(),base,colors[name]??timber);
+      }
+      continue;
+    }
+    if(key==='olympieion_unfinished'){
+      visitMonument(offlineMonument(buildUnfinishedOlympieion),(label,g,m,finish)=>{
+        mesh(g,m,/earth|straw/.test(label+' '+finish)?earth:[.52,.418,.298]);
+      });
+      continue;
+    }
     if(key==='theatre_dionysus'){
       const base=pose(x,heightAt(x,z),z,bearingToRotY(t.bearingDeg));
+      for(const [name,part] of Object.entries(buildDionysosAuditorium(heightAt).mb)){
+        if(!part.empty)mesh(part.geometry(),base,name==='earth'?earth:name==='stone'||name==='base'?marble:timber);
+      }
       const colors={frame:timber,cedar:timber,plaster:marble,red:[.31,.05,.02],blue:[.04,.08,.14]};
       for(const [name,part] of Object.entries(buildDionysosSkene().mb)){
         if(!part.empty)mesh(part.geometry(),base,colors[name]??earth);
       }
+      continue;
+    }
+    if(key==='propylaea'||key==='erechtheion'){
+      const caryatidScan=key==='erechtheion'?await maidenGeometry():null;
+      const hall=offlineMonument(caryatidScan?()=>buildErechtheion({caryatidScan}):buildPropylaea);
+      visitMonument(hall,(label,g,m,finish)=>{
+        const name=label+' '+finish;
+        const color=/sacred-olive/.test(name)?[.088,.12,.049]:/bronze/.test(name)?[.13,.086,.046]:
+          /cedar|timber/.test(name)?timber:/blue/.test(name)?[.028,.072,.158]:/gold|gilt/.test(name)?gold:marble;
+        mesh(g,m,color);
+      });
       continue;
     }
     if(key==='odeion_pericles'){
@@ -173,7 +203,7 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
       const solid=(x,z,w,d,h,y=0)=>mesh(box,base.clone().multiply(pose(x,y+h/2,z,0,w,h,d)),marble);
       for(const w of hall.walls)solid(w.x,w.z,w.width,w.depth,hall.wallH);
       for(const col of hall.columns)solid(col.x,col.z,hall.diameter,hall.diameter,hall.colH);
-      for(const ob of [hall.altar,hall.spring,...hall.enclosure])solid(ob.x,ob.z,ob.width,ob.depth,ob.height);
+      for(const ob of [hall.altar,hall.spring,hall.trapeza,...hall.enclosure])solid(ob.x,ob.z,ob.width,ob.depth,ob.height);
       solid(0,0,hall.W,hall.D,.65,hall.wallH);
       continue;
     }
@@ -199,7 +229,7 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
       }
       continue;
     }
-    const H=key==='olympieion_unfinished'?3:t.colH||t.H||5;
+    const H=t.colH||t.H||5;
     mesh(box,pose(x,heightAt(x,z)+H*.5,z,bearingToRotY(t.bearingDeg||0),width*.86,H+2,depth*.86),marble);
   }
   if(summit){

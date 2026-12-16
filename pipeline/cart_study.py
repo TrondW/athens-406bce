@@ -171,6 +171,7 @@ for view in meta['shots']:
         camera.data.dof.aperture_fstop=5.6
         camera.data.dof.aperture_blades=9
     camera.data.clip_start=.035
+    camera.data.clip_end=35000
     camera.rotation_euler=(xyz(view['aim'])-camera.location).to_track_quat('-Z','Y').to_euler()
     shots.append(camera)
 bpy.ops.file.pack_all()

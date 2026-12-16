@@ -1,6 +1,39 @@
 // Kerameikos, conjectural late fifth-century precincts. See scene review.
 import {MeshBuilder,boxC} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
+import {ANCIENT_ROADS,roadWidthAt} from './athens_master_plan.js';
+
+// Stations along the two roads measured from the country end of the gate.
+// The furnishings are interpretive. Keep the entire travelled way clear,
+// including the approaches between the court and the first houses.
+function street(id){
+  const road=ANCIENT_ROADS.find(r=>r.id===id);
+  const [[x,z],[u,v]]=road.pts;
+  const len=Math.hypot(u-x,v-z),s=(u-x)/len,c=(v-z)/len;
+  return {
+    along:Math.atan2(s,c),across:Math.atan2(-c,s),
+    verge(d,offset){
+      const X=x+d*s,Z=z+d*c;
+      const w=offset+Math.sign(offset)*roadWidthAt(road,X,Z)/2;
+      return [X+c*w,Z-s*w];
+    }
+  };
+}
+const dromos=street('demosion_sema'),way=street('panathenaic_way');
+function roadside(d,offset,rotY=dromos.along+Math.PI){
+  const [x,z]=dromos.verge(d,offset);
+  return {x,z,rotY};
+}
+export const kerameikosFurnishings={
+  benches:[[32,-2.45],[60,-2.45],[92,-2.45],[68,2.45]].map(
+    ([d,w])=>[...dromos.verge(d,w),dromos.across]),
+  basins:[[43,-2.45],[82,-2.45],[61,2.45]].map(([d,w])=>dromos.verge(d,w)),
+  stall:roadside(21,-5.7,dromos.across+Math.PI),
+  carts:[roadside(37,-2.8),roadside(82,2.8)],
+  herms:[[29,-1.5],[35,1.5],[71,-1.5],[71,1.5]].map(
+    ([d,w])=>({pos:way.verge(d,w),rot:way.across+(w<0?Math.PI:0)})),
+  jars:way.verge(35,-2.5),
+};
 
 export const burialPlots=[
   { cx: -764, cz: -820, w: 11.2, d: 8.6, ry: 0.78, h: 0.84 },

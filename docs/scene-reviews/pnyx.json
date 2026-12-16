@@ -7,11 +7,21 @@
         "view": "v071",
         "subject": "Assembly terrace",
         "status": "corrected",
-        "evidence": "The first assembly met on the natural slope and faced north.",
-        "model": "Replaced the marble pulpit, tripods and stone benches with a low speaking terrace. Its dimensions and details are estimates.",
+        "evidence": "The first assembly faced north, with citizens sitting directly on the hillside. Excavators report the roughly 56 m central retaining wall, 11 m returns at either end and coarse local limestone. They reconstruct a terrace about 7 m deep at the centre.",
+        "model": "A battered limestone retaining wall with angled returns carries a terrace of packed earth and scattered rock. The upper assembly area remains open. Its profile adapts the excavators’ proposed section to the terrain. The wall height and extent of intact fill in 406 BCE remain uncertain.",
         "sources": [
           "https://ime.gr/projects/bouleuterion/en/katopsis/athens_pnyx.html",
           "https://www.ascsa.edu.gr/uploads/media/hesperia/146476.pdf"
+        ]
+      },
+      {
+        "view": "pnyx",
+        "subject": "Speaker and officials",
+        "status": "interpretation",
+        "evidence": "Kourouniotes and Thompson suggest that the speaker stood in the middle of the terrace, with officials seated to one side or behind. They found no surviving speaker’s platform from this phase.",
+        "model": "The low timber dais, two portable benches, writing tablets and water jug represent one possible assembly in preparation. Their forms and placement are conjectural. The comparison skyline still has the old stone pulpit and rows of seats.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146476.pdf#page=14"
         ]
       }
     ]

@@ -4,6 +4,17 @@
     "yearBCE": 406,
     "findings": [
       {
+        "view": "v083",
+        "subject": "Summer vegetation along the Ilissos",
+        "status": "interpretation",
+        "evidence": "In Phaedrus 230b–c, Plato describes a shaded place beside the Ilissos with grass, a plane tree and flowering chaste tree. This is a literary account of one setting. It cannot establish the planting or water level at this particular bend in 406 BCE.",
+        "model": "Small groups of Vitex agnus-castus with narrow leaflets and violet flowers rise above the sedges. Their distribution and the gravel bars, stranded twigs and water level are estimates. The bank follows the simulated channel.",
+        "sources": [
+          "https://www.gutenberg.org/files/1636/1636-h/1636-h.htm",
+          "https://plants.ces.ncsu.edu/plants/vitex-agnus-castus/"
+        ]
+      },
+      {
         "view": "v085",
         "subject": "Top step and Ionic colonnades",
         "status": "corrected",
