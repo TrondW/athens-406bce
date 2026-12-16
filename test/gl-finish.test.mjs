@@ -104,9 +104,11 @@ test('house palettes reuse the existing mesh-specific visibility chart',()=>{
   const converted=convert(block.material,block);
   assert.equal(converted.color.getHex(),0xffffff);
   assert.equal(compile(converted).uniforms.afChart.value,atlas);
+  assert.match(compile(converted).fragmentShader,/#define AF_HOUSE_WASH/);
   assert.equal(atlas.channel,0);
   const other=new T.Mesh(new T.BoxGeometry(),walls.material);
   assert.equal(compile(convert(other.material,other)).uniforms.afChart,undefined);
+  assert.doesNotMatch(compile(convert(other.material,other)).fragmentShader,/#define AF_HOUSE_WASH/);
 });
 
 test('preserve alpha, vertex paint, clipping and texture ownership across conversion',()=>{

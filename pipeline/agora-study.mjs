@@ -84,7 +84,8 @@ async function exportGroup(build){
   function append(building){
     visitMonument(building,(label,g,pose,key)=>{
       const name=key+' '+label;
-      const finish=/^monument:approach-stairs-south-stoa/.test(label)?'limestone':
+      const finish=/eleusinian/i.test(name)?'eleusinian':
+        /^monument:approach-stairs-south-stoa/.test(label)?'limestone':
         /propylaea:marble|approach-(?:stairs|cheeks)-(?:propylaea|athena-nike)|propylaea:roof/.test(name)?'marbleTrim':palette[label.split(':').at(-1).replace(/^(?:skene|ikria)-/,'')]??
         (/madder/.test(name)?'dadoRed':/blue/.test(name)?'egyptianBlue':/timber|beam|rafter|planks|stairs|pins|worn|repair/i.test(name)?'cedar':/roof|tile|antefix|terracotta/i.test(name)?'terracottaRoof':
          /bronze/.test(name)?'bronze':/poros/.test(name)?'palePoros':/pentelic/.test(name)?'marbleTrim':'limestone');

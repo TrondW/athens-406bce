@@ -8,7 +8,9 @@ import {terrainSurface} from '../world/ground-dressing.js';
 const up = new T.Vector3(0, 1, 0);
 const tau = Math.PI * 2;
 
-function leafMap() {
+let leafTexture;
+export function grapeLeafMap() {
+  if(leafTexture)return leafTexture;
   // Five toothed lobes, a short petiole and pale primary and secondary ribs.
   // An actual alpha map keeps the WebGL, WebGPU and sun silhouettes alike.
   const size = 192, pixels = new Uint8Array(4 * size * size);
@@ -50,6 +52,7 @@ function leafMap() {
   map.magFilter = T.LinearFilter;
   map.generateMipmaps = true;
   map.needsUpdate = true;
+  leafTexture=map;
   return map;
 }
 
@@ -231,7 +234,7 @@ export function buildVineyard(roads) {
   for (let i = 0; i < pos.count; i++) pos.setZ(i,Math.abs(pos.getX(i))*.23 - .13*pos.getY(i));
   blade.computeVertexNormals();
   batch('vine-leaves',leaves,blade,new T.MeshStandardNodeMaterial({
-    name:'grape-leaf',map:leafMap(),alphaTest:.35,side:T.DoubleSide,roughness:.87,
+    name:'grape-leaf',map:grapeLeafMap(),alphaTest:.35,side:T.DoubleSide,roughness:.87,
   }),true);
   const berry = new T.IcosahedronGeometry(1);
   berry.setAttribute('normal',berry.attributes.position.clone());

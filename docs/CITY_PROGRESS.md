@@ -6,7 +6,7 @@ The [city sweep](CITY_PLAN.md) follows the ordered catalog in `tools/city-scenes
 
 The route now starts its next visual pass at **01 · Parthenon**. Check the east and west sculpture groups from below, including the light on their reflected poses. Walk both approaches past the new working stones. Continue down the street, through the rooms, then around the remaining districts in numerical order. Keep a failed check open on the next visit.
 
-Every stop now has a Blender study and a game capture. Select Game or Blender in the gallery to change views. The same named angle is selected where it exists. The earlier capture button compares games only when resolution, renderer, eye, direction, field of view and sun time agree. A matched camera does not demonstrate that a scene is historically or visually complete.
+Every stop now has a Blender study and a game capture. Select Game or Blender in the gallery to change views. The same named angle is selected where it exists. The earlier capture button compares games only when resolution, renderer, eye, direction, field of view and sun time agree. A matched camera does not demonstrate that a scene is historically or visually complete. **Play city walk** cycles through the game views every five seconds. Press Escape to pause for inspection.
 
 ### Current circuit
 
@@ -19,7 +19,7 @@ Every stop now has a Blender study and a game capture. Select Game or Blender in
 
 ### WebGL 2 walkthroughs
 
-Each people-free walk includes 160 captures at 1440 × 810. One is a still study, leaving 159 timed views. The peak-frame target is 100 ms. Blender, the baker and tests ran during parts of these walks. Use matching camera pairs and a quiet machine to investigate individual stalls before attributing a speed change to a renderer edit.
+The first seven people-free walks each include 160 captures at 1440 × 810. One is a still study, leaving 159 timed views. The peak-frame target is 100 ms. Blender, the baker and tests ran during parts of the first six walks. The Saffron circuit ran with the offline renderers idle. Use matching camera pairs and a quiet machine to investigate individual stalls before attributing a speed change to a renderer edit.
 
 | Circuit | Median fps | Below 30 fps | Over 100 ms |
 | --- | ---: | ---: | ---: |
@@ -29,6 +29,11 @@ Each people-free walk includes 160 captures at 1440 × 810. One is a still study
 | Attica | 47.1 | 33 | 53 |
 | Marble | 48.5 | 33 | 59 |
 | Cypress | 46.0 | 36 | 67 |
+| Saffron | 52.6 | 2 | 15 |
+
+Saffron had 16 distinct timed views outside limits. The east front and south peristyle fell below 30 fps. The longest single interval on the Tripods lane was 483 ms. All 160 views returned depth samples and none reported an obstruction or a page error. Of 159 timed views, 153 matched the Cypress cameras. Six changed framing or time of day.
+
+After Saffron the route gained three eye-level details. The hearth sits inside the Agora enclosure, clear of the stele that cuts across the exterior view. The early Dipylon water supply has a low clay outlet and open drain. The materials and exact setting are interpretive. The Eridanos deck looks downstream across the planking. The two decks and the alignment of the channel are reconstructions. Preserve the older views when comparing the new circuit.
 
 Marble includes depth measurements on all 160 views. None triggered the severe central obstruction rule. Visual review still caught the tree cutting into the base in v028, the altitude of the trader camera and the dark stripe inside Room II. The depth flag alone cannot validate composition or physical support.
 

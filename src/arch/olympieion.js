@@ -1,7 +1,7 @@
 // Peisistratid Olympieion, east towards local +Z. The two lowest steps
 // and rough drums are attested. Surviving positions, weathering, the lines
 // of the walls and the exposed fill are a proposal for the long hiatus.
-import {Float32BufferAttribute,Mesh,MeshStandardMaterial,DoubleSide} from 'three/webgpu';
+import {DataTexture,Float32BufferAttribute,LinearFilter,LinearMipMapLinearFilter,Mesh,MeshStandardMaterial,DoubleSide,RedFormat} from 'three/webgpu';
 import {MeshBuilder,boxC,vnoise3} from './geom.js';
 import {ensureStoneUV} from './temple-distance.js';
 import {mulberry32} from '../core/rng.js';
@@ -188,6 +188,44 @@ function add(g,m,mat,name,walkable=false){
   return geo;
 }
 
+// The normal bias on the distant shadow map is larger than the depth
+// of the foot in the gravel. Record only ambient visibility at the bed,
+// leaving directional shadows to the sun. Compress empty strips using
+// the existing grid rows, without changing the walkable triangulation.
+function drumContact(drums,u,rows){
+  const pitch=24,width=Math.ceil(2*u*pitch),samples=[],edges=[0];
+  for(let j=1;j<rows.length;j++){
+    const a=rows[j-1],b=rows[j];
+    const near=drums.some(([,z])=>z>b-1.85&&z<a+1.85);
+    const count=near?Math.ceil((a-b)*pitch):2;
+    for(let i=0;i<count;i++)samples.push(a+(b-a)*(i+.5)/count);
+    edges.push(samples.length);
+  }
+  const height=samples.length,mask=new Uint8Array(width*height).fill(255);
+  for(const [cx,cz] of drums){
+    const start=Math.max(0,Math.floor((cx+u-1.85)*width/(2*u)));
+    const end=Math.min(width,Math.ceil((cx+u+1.85)*width/(2*u)));
+    for(let j=0;j<height;j++){
+      const z=samples[j]-cz;
+      if(Math.abs(z)>1.85)continue;
+      for(let i=start;i<end;i++){
+        const x=2*u*(i+.5)/width-u-cx;
+        const gap=Math.max(0,Math.hypot(x,z)-1.166);
+        const occlusion=.7*Math.exp(-gap/.085)+.12*Math.exp(-gap/.22);
+        mask[j*width+i]=Math.round(255*(1-occlusion));
+      }
+    }
+  }
+  const texture=new DataTexture(mask,width,height,RedFormat);
+  texture.name='Olympieion drum contact';
+  texture.channel=1;
+  texture.generateMipmaps=true;
+  texture.minFilter=LinearMipMapLinearFilter;
+  texture.magFilter=LinearFilter;
+  texture.needsUpdate=true;
+  return {texture,v:edges.map(j=>j/height)};
+}
+
 // The fill used to tile every two metres across an uninterrupted 102 m
 // field. Concentrate vertices at the foot of the walls. Warp the grain
 // in plan and vary the fines along a worn path, beneath the stones and
@@ -197,12 +235,15 @@ function exposedFill(g,spec,u,v){
   const mat=new MeshStandardMaterial({map,normalMap,roughnessMap,vertexColors:true,roughness:.97});
   mat.name='olympieion:earth';
   mat.normalScale.setScalar(.34);
-  const m=new MeshBuilder(),uv=[];
+  const m=new MeshBuilder(),uv=[],uv1=[];
   const {offset,halfLength}=spec.courses;
   const side=[1.4,3,5,7,offset-1.34,offset-.72,offset,offset+.72,offset+1.34,12.5,14,16,u];
   const xs=[...side.map(x=>-x).reverse(),0,...side];
-  for(let j=0;j<=50;j++)for(let i=0;i<xs.length;i++){
-    const x=xs[i],z=v*(1-j/25);
+  const rows=Array.from({length:51},(_,j)=>v*(1-j/25));
+  const contact=drumContact(spec.drums,u,rows);
+  mat.aoMap=contact.texture;
+  for(let j=0;j<rows.length;j++)for(let i=0;i<xs.length;i++){
+    const x=xs[i],z=rows[j];
     const dry=vnoise3(x*.16,41,z*.11),fleck=vnoise3(x*.56,6,z*.47);
     const rut=Math.exp(-((x-1.7*Math.sin(z*.093))**2)/3.8);
     const base=Math.min(u-Math.abs(x),v-Math.abs(z));
@@ -211,10 +252,12 @@ function exposedFill(g,spec,u,v){
     const grit=.58+.37*dry+.19*fleck+.26*rut-.18*Math.exp(-edge*1.9)+.15*Math.exp(-base);
     const k=m.v(x,deck,z,0,1,0,[grit,grit*(.9+.12*dry),grit*(.8+.21*fleck),0]);
     uv.push(.47*x+.19*z+.34*dry,.47*z-.19*x+.26*fleck);
+    uv1.push((x+u)/(2*u),contact.v[j]);
     if(i&&j)m.q(k-xs.length-1,k-xs.length,k,k-1);
   }
   const geo=add(g,m,mat,'exposed-fill',true);
   geo.setAttribute('uv',new Float32BufferAttribute(uv,2));
+  geo.setAttribute('uv1',new Float32BufferAttribute(uv1,2));
 }
 
 export function addArchaicOlympieion(g,spec,poros,limestone){

@@ -831,6 +831,9 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
         halfTopOut: bOut,
         halfTopIn: bIn,
         includeTop: true,
+        // The inner parapet overhangs its cornice by 40 mm. Close the
+        // underside so the sky cannot show through from the camp.
+        includeBottom: isLongWall && bSide > 0,
       });
       // Continuous terracotta sill coping along embrasure top of breastwork
       pushContinuousRibbon(copingGeos, stations, nx, nz, {

@@ -48,10 +48,10 @@ function ride({hdr=true,pcf=true}={}) {
     },
   };
   const optic=createGLOptics({renderer,scene,camera,sun});
-  function frame(dt=1/60) {
+  function frame(dt=1/60,stages) {
     const old=camera.projectionMatrix.clone(), inverse=camera.projectionMatrixInverse.clone();
     draws.length=0;
-    try { optic.render(dt); }
+    try { optic.render(dt,stages); }
     finally {
       assert.equal(destination,output);
       assert.equal(face,2);
@@ -64,6 +64,36 @@ function ride({hdr=true,pcf=true}={}) {
   }
   return {optic,scene,camera,sun,renderer,output,size,frame};
 }
+
+test('only profiled frames time the city and five post stages, including a direct-render fallback',t=>{
+  const {optic,frame,renderer,size}=ride();
+  let clock=0,reads=0;
+  t.mock.method(performance,'now',()=>{reads++;return clock;});
+  const render=renderer.render;
+  const times={city:12,atmosphere:5,resolve:4,pyramid:3,adapt:2,present:1};
+  renderer.render=function(object,view){
+    clock+=times[object.material?.name.slice(7)??'city'];
+    render.call(this,object,view);
+  };
+  const plain=frame(0);
+  assert.equal(reads,0);
+  const stages={};
+  const timed=frame(0,stages);
+  assert.deepEqual(stages,{...times,post:15});
+  assert.deepEqual(Object.keys(timed),Object.keys(plain));
+  for(const key of Object.keys(plain))assert.deepEqual(timed[key].projection,plain[key].projection);
+  const calls=reads;
+  optic.presentLast();
+  assert.equal(reads,calls);
+  assert.deepEqual(stages,{...times,post:15});
+  size.set(0,0);
+  assert.deepEqual(frame(0,stages),{});
+  assert.ok(Object.values(stages).every(t=>t===0));
+  optic.setEnabled(false);
+  assert.deepEqual(Object.keys(frame(0,stages)),['city']);
+  assert.deepEqual(stages,{city:12,post:0,atmosphere:0,resolve:0,pyramid:0,adapt:0,present:0});
+  optic.dispose();
+});
 
 test('WebGL post keeps illumination linear and reduces air, bloom and metering selectively',()=>{
   const {frame,output,sun,optic}=ride();

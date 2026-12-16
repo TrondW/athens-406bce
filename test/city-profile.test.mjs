@@ -4,7 +4,21 @@ import {
   BoxGeometry,DirectionalLight,InstancedMesh,Matrix4,Mesh,MeshBasicMaterial,PerspectiveCamera,Scene,
 } from 'three';
 import {createBatchPass,prepareGLBatch} from '../src/core/gl-batches.js';
-import {profileFrame} from '../tools/city-profile.js';
+import {profileFrame,stageTimes} from '../tools/city-profile.js';
+
+test('CPU submission summaries retain ordinary frames and distinguish the tail from the slowest draw',()=>{
+  const profile=stageTimes();
+  const stages={city:0,post:0,shadow:false};
+  assert.deepEqual(profile.summary(),{});
+  for(let i=20;i>=1;i--){
+    stages.city=i===20?84:i;
+    stages.post=i*.25;
+    profile.sample(stages);
+  }
+  assert.deepEqual(profile.summary(),{
+    city:{median:11,p95:19,worst:84},post:{median:2.75,p95:4.75,worst:5},
+  });
+});
 
 function fixture(){
   const worldRoot=new Scene(),camera=new PerspectiveCamera(60,1,.12,2000);

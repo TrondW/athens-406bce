@@ -59,6 +59,8 @@ test('steep slopes share rebased limestone colour and cavity maps with the relie
   assert.match(s.fragmentShader,/float bed=[^;]+\(fold-\.3\)/);
   assert.match(s.fragmentShader,/rockRelief/);
   assert.match(s.fragmentShader,/arRoot-vViewPosition/);
+  assert.match(s.fragmentShader,/rangeM\*column/);
+  assert.match(s.fragmentShader,/exp\(-airDepth\)/);
 });
 
 test('Dionysus gets worn stone underfoot with the path to the cistern',()=>{

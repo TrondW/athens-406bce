@@ -9,6 +9,7 @@ import {buildAthensCrowds} from '../src/living/crowds.js';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
 import {SHOTS} from '../tools/city-views.mjs';
 import {olympieionFloor} from '../src/arch/olympieion-plan.js';
+import {createGLFinishes} from '../src/materials/gl-finish.js';
 
 const spec=MONUMENTS_406BCE.olympieion_unfinished;
 let site,walk;
@@ -129,6 +130,29 @@ test('the retaining walls cast shadows without buried back faces below the expos
     const ray=new Raycaster(eye,new Vector3(0,1,0),0,.4);
     assert.equal(ray.intersectObject(podium).length,0);
   }
+});
+test('ambient contact follows each embedded drum foot without darkening the open path',()=>{
+  const fill=site.getObjectByName('olympieion:exposed-fill');
+  const mat=createGLFinishes().convert(fill.material,fill);
+  const atlas=mat.aoMap;
+  assert.equal(atlas,fill.material.aoMap);
+  assert.equal(atlas.channel,1);
+  const {data,width,height}=atlas.image;
+  assert.ok(data.length===width*height&&data.length<750000);
+  function ambient(x,z){
+    const eye=site.localToWorld(new Vector3(x,1,z));
+    const [hit]=new Raycaster(eye,new Vector3(0,-1,0)).intersectObject(fill);
+    const {x:u,y:v}=hit.uv1;
+    return data[Math.floor(v*height)*width+Math.floor(u*width)]/255;
+  }
+  for(const [x,z] of spec.drums)for(let i=0;i<8;i++){
+    const angle=i*Math.PI/4;
+    const read=r=>ambient(x+r*Math.cos(angle),z+r*Math.sin(angle));
+    assert.ok(read(1.17)<.44);
+    assert.ok(read(1.3)>.68&&read(1.3)<.89);
+    assert.ok(read(1.61)>.966);
+  }
+  for(let z=-49;z<=49;z++)assert.equal(ambient(0,z),1);
 });
 test('the southern view looks past an unfinished drum at standing eye height',()=>{
   const shot=SHOTS.find(v=>v.id===82);

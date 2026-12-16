@@ -1,6 +1,6 @@
 import {openCheckpoints,reusable} from './city-checkpoints.js';
 import { walkToMarket,walkToMyrto,ascendParthenon,visitEast } from './market-walk.js';
-import { profileFrame } from './city-profile.js';
+import { profileFrame,stageTimes } from './city-profile.js';
 import { stillCamera } from './market-camera.js';
 import { reviewRoute,roomCamera } from './city-scenes.mjs';
 
@@ -220,6 +220,7 @@ async function captureViews(game,engine,source,report,clock){
     // intervals. This includes driver stalls and is not a GPU timestamp.
     const cpu=[],stalls=[];
     const timed=params.has('profile') && v.id!=='study';
+    const stages=timed&&engine.stats?.stages?stageTimes():null;
     const draw=engine.renderFrame;
     const own=Object.hasOwn(engine,'renderFrame');
     const times=[await tick()];
@@ -228,6 +229,7 @@ async function captureViews(game,engine,source,report,clock){
       const result=draw.apply(this,args);
       const ms=performance.now()-start;
       cpu.push(ms);
+      stages?.sample(this.stats.stages);
       if(ms>50 && this.stats?.stages)stalls.push({ms,...this.stats.stages});
       return result;
     };
@@ -284,6 +286,7 @@ async function captureViews(game,engine,source,report,clock){
       cpu.sort((a,b)=>a-b);
       photo.submission={frames:cpu.length,median:cpu[Math.floor(cpu.length/2)],
         p95:cpu[Math.ceil(cpu.length*.95)-1],worst:cpu.at(-1)};
+      if(stages)photo.submission.stages=stages.summary();
       if(stalls.length)photo.submission.stalls=stalls;
     }
     if(v.subject)photo.subject=v.subject;

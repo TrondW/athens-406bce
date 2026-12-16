@@ -1,4 +1,4 @@
-import {Color,DoubleSide,Float32BufferAttribute,Group,Matrix4,Mesh,MeshStandardMaterial} from 'three/webgpu';
+import {Color,DoubleSide,Float32BufferAttribute,Group,Matrix4,Mesh,MeshStandardMaterial,Vector3} from 'three/webgpu';
 import {MeshBuilder,lathe,tube} from '../arch/geom.js';
 import {outsideCore} from '../world/southern-shoulders.js';
 import {campRow,campPoint} from './long-wall-camp.js';
@@ -32,15 +32,27 @@ function rod(m,a,b,r,tint){
 }
 
 function textile(m,n,k,f,shade){
+  // Sample the drape at the stitched corners. Lighting and soil stains
+  // continue across facets, with a crease only where two panels meet.
+  const grid=Array.from({length:n+1},(_,i)=>Array.from({length:k+1},(_,j)=>
+    new Vector3(...f(i/n,j/k))));
+  const du=new Vector3(),dv=new Vector3();
+  const corner=(i,j)=>{
+    const p=grid[i][j];
+    du.subVectors(grid[Math.min(n,i+1)][j],grid[Math.max(0,i-1)][j]);
+    dv.subVectors(grid[i][Math.min(k,j+1)],grid[i][Math.max(0,j-1)]);
+    const normal=du.cross(dv).normalize();
+    return m.v(p.x,p.y,p.z,normal.x,normal.y,normal.z,shade(i/n,j/k));
+  };
   for(let i=0;i<n;i++)for(let j=0;j<k;j++){
-    const a=i/n,b=(i+1)/n,c=j/k,d=(j+1)/k;
-    m.quadP(f(a,c),f(b,c),f(b,d),f(a,d),shade(i,j));
+    m.q(corner(i,j),corner(i+1,j),corner(i+1,j+1),corner(i,j+1));
   }
 }
 
 function household({linen,wood,pottery,rope},site,i,ground){
   const {half:w,depth:d,eave:e,peak:h,shade}=site;
   const cloth=palette[i%palette.length],reed=0x745537,bark=0x57412c,hemp=0xb99a67;
+  const hem=(u,v)=>.94-(.38+.08*Math.cos(12*u+i))*(1-v)**3+.024*Math.sin(18*u+i+2*v);
   const pole=(x,z,top,r=.053)=>rod(wood,[x,ground(x,z)-.09,z],[x,top,z],r,reed);
   const peg=(x,z,from)=>{
     const y=ground(x,z);
@@ -55,7 +67,7 @@ function household({linen,wood,pottery,rope},site,i,ground){
       const sag=(.085+.042*(i%3))*Math.sin(Math.PI*u)*Math.sin(Math.PI*v);
       return [s*w*(1-v),e+(h-e)*v+.052-sag,(2*u-1)*d];
     };
-    textile(linen,8,4,roof,(a,b)=>paint(cloth,(a===1+i%6?.84:1)*(.93+.028*b)));
+    textile(linen,8,4,roof,(u,v)=>paint(cloth,.93+.09*v-.07*Math.exp(-((8*u-1-i%6)**2))));
     for(const t of [-1,1]){
       pole(s*w,t*d,e+.036);
       rod(wood,[s*w,e,t*d],[0,h,t*d],.048,bark);
@@ -68,20 +80,20 @@ function household({linen,wood,pottery,rope},site,i,ground){
       const x=s*(w+fold*(1-v)),y=ground(x,z)-.064;
       return [x,y+(e+.052-y)*v,z];
     };
-    textile(linen,12,3,skirt,(a,b)=>paint(cloth,[.63,.83,.94][b]*(a%4===0?.91:1)));
+    textile(linen,12,3,skirt,(u,v)=>paint(cloth,hem(u,v)));
     const flap=(u,v)=>{
       const x=s*(w+(.62-.21*v-w)*u);
       const lo=ground(x,d)-.068;
       const top=e+.04+(h-e)*(1-Math.abs(x)/w);
       return [x,lo+(top-lo)*v,d+.03*Math.sin(12*u+4*v)];
     };
-    textile(linen,5,5,flap,(a,b)=>paint(cloth,(a===4?.64:.9)*(b===0?.69:1)));
+    textile(linen,5,5,flap,(u,v)=>paint(cloth,hem(u,v)*(1-.29*u**5)));
     linen.triP([0,h,d],[s*.41,h-(h-e)*.41/w,d],[0,h-.4,d],paint(cloth,.87));
   }
   textile(linen,8,2,(u,v)=>{
     const x=(2*u-1)*w,y=ground(x,-d)-.065;
     return [x,y+(e+.05-y)*v,-d];
-  },(a,b)=>paint(cloth,b?.85:.66));
+  },(u,v)=>paint(cloth,hem(u,v)*.91));
   linen.triP([-w,e,-d],[w,e,-d],[0,h+.06,-d],paint(cloth,.96));
   if(shade){
     const x=shade*(w+1.34),top=e+.37;
@@ -91,7 +103,7 @@ function household({linen,wood,pottery,rope},site,i,ground){
       const a=w-.66,b=e+.052+.66*(h-e)/w-.08;
       return [shade*(a+(w+1.34-a)*v),
         b+(top+.04-b)*v-.095*Math.sin(Math.PI*v),2.2*(u-.5)];
-    },(a,b)=>paint(palette[(i+2)%6],a===0||a===4?.64:1));
+    },(u,v)=>paint(palette[(i+2)%6],.96-.2*(2*u-1)**4+.036*v));
   }
   // A low earthen jar and an overturned bowl beside some of the doors.
   // Flat bases and hollow lips replace the two solid cylinders.

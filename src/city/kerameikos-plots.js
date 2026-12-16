@@ -1,7 +1,9 @@
 // Kerameikos, conjectural late fifth-century precincts. See scene review.
 import {MeshBuilder,boxC} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
-import {ANCIENT_ROADS,roadWidthAt} from './athens_master_plan.js';
+import {isV6MonumentExcluded} from './parcel-exclusions.js';
+import {mulberry32} from '../core/rng.js';
+import {ANCIENT_ROADS,roadWidthAt,isInsideThemistocleanWall} from './athens_master_plan.js';
 
 // Stations along the two roads measured from the country end of the gate.
 // The furnishings are interpretive. Keep the entire travelled way clear,
@@ -115,4 +117,79 @@ export function touchesBurialPlot(x,z,radius){
   };
   return burialPlots.some(p=>overlaps(p.cx,p.cz,p.ry,p.w+.65,p.d+.65))||
     roadsidePlots.some(p=>overlaps(p.x,p.z,p.rotY,7.5,4.9));
+}
+
+// Keep deterministic draws and scale indices independent of adjustments
+// to individual plots. Vegetation and render batches use the same poses.
+export function generateCemetery(){
+  const rnd=mulberry32(4060399);
+
+  const dromos = ANCIENT_ROADS.find((r) => r.id === 'demosion_sema');
+  const sacred = ANCIENT_ROADS.find((r) => r.id === 'sacred_way');
+  const spots = [];
+
+  for (const road of [dromos, sacred]) {
+    if (!road) continue;
+    for (let i = 0; i < road.pts.length - 1; i++) {
+      const [x0, z0] = road.pts[i], [x1, z1] = road.pts[i + 1];
+      const len = Math.hypot(x1 - x0, z1 - z0);
+      const dx = (x1 - x0) / len, dz = (z1 - z0) / len;
+      const rx = -dz, rz = dx;
+      const steps = Math.floor(len / 9.2);
+      for (let k = 0; k < steps; k++) {
+        const t = (k + 0.5) / steps;
+        const bx = x0 + (x1 - x0) * t, bz = z0 + (z1 - z0) * t;
+        if (isInsideThemistocleanWall(bx, bz)) continue;
+        for (const side of [-1, 1]) {
+          // Front monumental row hugging the Sacred Way & Demosion Sema + second terraced cemetery row behind
+          for (const row of [0, 1]) {
+            if (row === 1 && rnd() < 0.35) continue;
+            const dist = road.width * 0.5 + (row === 0 ? 4.2 + rnd() * 5.2 : 12.5 + rnd() * 14.0);
+            const tx = bx + rx * dist * side;
+            const tz = bz + rz * dist * side;
+            if (isV6MonumentExcluded(tx, tz, 2.0)) continue;
+            spots.push({
+              x: tx,
+              z: tz,
+              rotY: -Math.atan2(dz, dx) + (side > 0 ? Math.PI : 0) + (rnd() - 0.5) * 0.14,
+              isNaiskos: rnd() < 0.36,
+              tall: rnd() > 0.40,
+              hasLekythos: rnd() > 0.25,
+              hasLoutrophoros: rnd() > 0.45,
+            });
+          }
+        }
+      }
+    }
+  }
+
+  spots.forEach((s,i)=>{
+    s.sx=.78+(i%3)*.24;
+    s.sz=.78+(i%2)*.28;
+    s.sy=.85+((i*7)%3)*.16;
+    // The original first plot crossed the city curtain at the water
+    // passage. Place it in the next open interval beyond the river bend.
+    // Set the riverside pair of vases back on the verge by the Sacred Way.
+    if(Math.hypot(s.x+734.51,s.z+722.13)<.05){s.x=-790;s.z=-749;}
+    if(Math.hypot(s.x+751.93,s.z+729.75)<.05){s.x=-750;s.z=-735;}
+  });
+  // The rubble beside the enclosures continues the same random stream.
+  return {spots,rnd};
+}
+
+let generated;
+export function generatedKerameikosPlots(){
+  return generated??=generateCemetery().spots;
+}
+
+export function touchesGeneratedPlot(x,z,radius=0){
+  if(x>-650+radius||z>-685+radius)return false;
+  return generatedKerameikosPlots().some(p=>{
+    const dx=x-p.x,dz=z-p.z;
+    if(Math.abs(dx)>5+radius||Math.abs(dz)>5+radius)return false;
+    const c=Math.cos(p.rotY),s=Math.sin(p.rotY);
+    const u=Math.max(0,Math.abs(dx*c-dz*s)-3.2*p.sx);
+    const v=Math.max(0,Math.abs(dx*s+dz*c)-2.2*p.sz);
+    return Math.hypot(u,v)<=radius;
+  });
 }

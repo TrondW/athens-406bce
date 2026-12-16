@@ -12,7 +12,7 @@ import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {SHOTS} from '../tools/city-views.mjs';
 
 const world=new AthensCollisionWorld();
-let camp,far,ground;
+let camp,far,ground,south;
 before(async()=>{
   const {fetch,document,Image}=globalThis;
   try{
@@ -24,6 +24,7 @@ before(async()=>{
     const walls=buildAthensFortifications();
     walls.updateMatrixWorld(true);
     camp=walls.getObjectByName('long-walls:households');
+    south=walls.getObjectByName('long-wall-south');
     far=walls.getObjectByName('long-walls-refugee-shelters');
     const basin=buildAtticaBasinGeometry();
     const samples=new BufferAttribute(basin.attributes.position.array.subarray(385**2*3),3);
@@ -96,6 +97,29 @@ test('a walker can pass the front poles, but cannot step through the canvas',()=
   }
 });
 
+test('canvas drape and dust colours are continuous across each sewn panel',()=>{
+  const mesh=camp.getObjectByName('long-walls:linen');
+  const {position,normal,color}=mesh.geometry.attributes;
+  const corners=new Map();
+  let continuous=0;
+  for(let i=0;i<position.count;i++){
+    const key=new Vector3().fromBufferAttribute(position,i).toArray().join(',');
+    const n=new Vector3().fromBufferAttribute(normal,i);
+    const c=new Vector3().fromBufferAttribute(color,i);
+    assert.ok(Math.abs(n.length()-1)<1e-5);
+    if(!corners.has(key))corners.set(key,{n,c});
+    else{
+      const prev=corners.get(key);
+      // Distinct sheets meeting at a ridge retain a sharp crease.
+      if(n.dot(prev.n)<.9)continue;
+      assert.ok(n.distanceTo(prev.n)<1e-5);
+      assert.ok(c.distanceTo(prev.c)<1e-5);
+      continuous++;
+    }
+  }
+  assert.ok(continuous>6000);
+});
+
 test('the Long Walls view is clear at the eye and frames a foreground shelter',()=>{
   const shot=SHOTS.find(s=>s.id===92);
   const [x,z]=shot.posXZ,[u,v]=shot.targetXZ;
@@ -114,4 +138,11 @@ test('the Long Walls view is clear at the eye and frames a foreground shelter',(
   const ray=new Raycaster(camera.position,camera.getWorldDirection(new Vector3()));
   const [hit]=ray.intersectObject(camp,true);
   assert.ok(hit.distance>8&&hit.distance<42);
+  // Grazing views at the underside of the 40 mm inner overhang once
+  // saw the sky through a narrow strip above the drip course.
+  for(const [u,v] of [[607,146],[610,147],[613,148]]){
+    ray.setFromCamera({x:(u+.5)/720-1,y:1-(v+.5)/405},camera);
+    const [overhang]=ray.intersectObject(south,true);
+    assert.ok(overhang&&overhang.distance<45);
+  }
 });

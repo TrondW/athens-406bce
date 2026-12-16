@@ -82,7 +82,19 @@ export function landscape(textures,origin,cliff=getPbrSet('marble_cliff_01'),pla
         land*=1.+.65*patchTone+.22*(tuft-.478);
         land=mix(land,vec3(.493,.419,.336),.43*scatter*(1.-chart.g));
         land=mix(land,rock,cliff);
-        land=mix(land,vec3(.12,.126,.085)*(.6+sunburn*1.8),smoothstep(1200.,7600.,length(p)));
+        // Beyond the cultivated plain, expose limestone ribs above the
+        // scrub. The broad stone sample spans a whole spur and stays
+        // legible after the metre-scale maps have reached their last mip.
+        float basin=smoothstep(1200.,6400.,length(p));
+        if(basin>0.){
+          vec2 stratum=vec2(p.x+.51*p.y,pos.y*2.6+.18*p.y-.07*p.x);
+          float shelf=textureLod(arKarst,stratum*.00148,4.).g;
+          float slope=1.-n.y;
+          float bare=smoothstep(.035,.24,slope+.72*(shelf-.45)+.07*smoothstep(300.,900.,pos.y));
+          vec3 scrub=vec3(.074,.091,.055)*(.48+1.73*sunburn);
+          vec3 ridge=mix(scrub,vec3(.36,.31,.252)*(.45+1.25*shelf),bare);
+          land=mix(land,ridge,basin);
+        }
         diffuseColor.rgb=land*(1.-.41*chart.r)*(1.-arWet*.31);
         roughnessFactor=mix(.92,mix(.70,.96,mineral.g),cliff)-.35*arWet;
         float rockRelief=.024*weathered.g+.078*trace-.083*joint+.21*mass;
@@ -93,7 +105,22 @@ export function landscape(textures,origin,cliff=getPbrSet('marble_cliff_01'),pla
         vec3 r=cross(b,normal),t=cross(normal,a);
         float det=dot(a,r);
         normal=normalize(normal-sign(det)*(dFdx(relief)*r+dFdy(relief)*t)/max(abs(det),1e-6));
-      }`);
+      }`).replace('#include <fog_fragment>',`
+      #if defined(USE_FOG) && defined(FOG_EXP2)
+        // Keep the city fog at street distances. Thin the dusty boundary
+        // layer up the slopes, integrating an exponential density between
+        // the eye and the ridge. Preserve the denser rain and mist response.
+        float rangeM=length(vViewPosition);
+        float farWeight=smoothstep(700.,2400.,rangeM);
+        float heightM=-(vViewPosition*mat3(viewMatrix)).y;
+        float climb=max(0.,heightM)/850.;
+        float column=climb>.001?(1.-exp(-climb))/climb:1.-.5*climb;
+        float optical=fogDensity*mix(vFogDepth,rangeM*column,farWeight);
+        float airDepth=optical*optical/(1.+farWeight*1.29*optical);
+        gl_FragColor.rgb=mix(fogColor,gl_FragColor.rgb,exp(-airDepth));
+      #else
+        #include <fog_fragment>
+      #endif`);
   };
   return m;
 }
@@ -308,7 +335,7 @@ export class AthensGLEngine {
       const reflect=stages?performance.now():0;
       this.water.update(dt);
       const draw=stages?performance.now():0;
-      this.post.render(dt);
+      this.post.render(dt,stages);
       if(stages){
         stages.update=prepare-start;
         stages.prepare=reflect-prepare;

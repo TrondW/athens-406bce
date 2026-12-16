@@ -4,6 +4,29 @@
 // Excludes shadow passes, skinning cost and fragment overdraw.
 import {Frustum,Matrix4,Sphere} from '../node_modules/three/build/three.core.js';
 
+// Each series measures CPU submission time in ms across the whole timed
+// view, including ordinary frames. draw contains city and post. post spans
+// atmosphere, temporal resolve, the glow pyramid, eye adaptation and output.
+export function stageTimes(){
+  const names=['update','prepare','water','draw','city','post','atmosphere','resolve','pyramid','adapt','present'];
+  const samples=Object.fromEntries(names.map(name=>[name,[]]));
+  return {
+    sample(stages){
+      for(const key of names)if(Number.isFinite(stages[key]))samples[key].push(stages[key]);
+    },
+    summary(){
+      const result={};
+      for(const key of names){
+        const a=samples[key];
+        if(!a.length)continue;
+        a.sort((x,y)=>x-y);
+        result[key]={median:a[Math.floor(a.length/2)],p95:a[Math.ceil(a.length*.95)-1],worst:a.at(-1)};
+      }
+      return result;
+    },
+  };
+}
+
 function trianglesFor(o,g=o.geometry){
   const total=g.index?.count??g.attributes.position?.count??0;
   const start=Math.max(0,g.drawRange.start),end=Math.min(total,g.drawRange.start+g.drawRange.count);

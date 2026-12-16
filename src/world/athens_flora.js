@@ -48,6 +48,7 @@ import { RNG } from '../core/rng.js';
 import { bearingToRotY } from '../geo/enu.js';
 import { marbleMaterial } from '../materials/marble.js';
 import { insideKiln } from '../city/kerameikos-yard.js';
+import {clearSacredWayPlants} from '../city/sacred-way.js';
 
 const TAU = Math.PI * 2;
 
@@ -1947,6 +1948,18 @@ export function plantPatch(rng,kind,x,z,plant){
   const previous=rng.next;
   rng.next=new RNG(['attica',kind,x,z].join('/')).next;
   try{return plant()}finally{rng.next=previous}
+}
+
+// Two trees on the Areopagus approach were rooted under a tiled roof
+// and a party wall. Transplant the seeded trees to the open shoulders
+// after spacing so the surrounding grove keeps its positions and scale.
+export function clearAreopagusRoofs(cypresses,olives,ground){
+  function move(trees,fromX,fromZ,x,z,depth){
+    const tree=trees.find(t=>Math.abs(t.x-fromX)<.01&&Math.abs(t.z-fromZ)<.01);
+    if(tree)Object.assign(tree,{x,z,y:ground(x,z)-depth});
+  }
+  move(cypresses,-183.646,-175.733,-188,-170.5,.25);
+  move(olives,-158.102,-187.141,-153.5,-205,.37);
 }
 
 export function buildAtticaFlora(soil=heightAt) {
@@ -3884,6 +3897,8 @@ export function buildAtticaFlora(soil=heightAt) {
     }
   }
   clearStoaRoots(allTreeArrays);
+  for(const spots of allTreeArrays)clearSacredWayPlants(spots);
+  clearAreopagusRoofs(cypressesNoShadow,olivesBNoShadow,plantHeight);
   // 3) Clear stray dots in T04 open sand, T10 left lawn margin, T12 bare scree & T12 upper Theatre retaining wall foot (`x=65..130, z=60..88`)
   for (const arr of [flowerHeroSpots, cardFlowerSpots, cardMaquisSpots, cardLavenderSpots, shrub02HeroSpots, shrub03HeroSpots, lavender03HeroSpots]) {
     for (let i = arr.length - 1; i >= 0; i--) {
@@ -4581,11 +4596,14 @@ export function buildAtticaFlora(soil=heightAt) {
   for(const spots of [streetGrass02Spots,cardGrassSpots,cardMaquisSpots,
     cardLavenderSpots,cardFlowerSpots,streetShrub01Spots,shrub02HeroSpots,
     shrub03HeroSpots,lavender03HeroSpots,flowerHeroSpots]){
+    clearSacredWayPlants(spots);
     for(let i=spots.length-1;i>=0;i--){
       const {x,z}=spots[i];
       if(insideKiln(x,z))spots.splice(i,1);
     }
   }
+  clearSacredWayPlants(fern02HeroSpots);
+  clearSacredWayPlants(hero3DGrassSpots);
   plantOats(root, 'street-edge-grass-02', streetGrass02Spots, false, 21.3);
   // Use the same rooted maquis on verges. shrub_01 contains an 8 m row of sample plants.
   spawnPhotogramSpecies(root, {
@@ -5562,6 +5580,7 @@ export function buildAtticaFlora(soil=heightAt) {
       ...r41KeramStraw,
       ...r47GroundCarpets,
     ];
+    clearSacredWayPlants(allR47DryStraw);
     plantOats(root, 'r47-citywide-dry-straw', allR47DryStraw, true, 27.9);
   }
 

@@ -107,7 +107,7 @@ export const SHOTS = [
   {
     id: 12, batch: 1, district: 'Acropolis',
     name: 'Parthenon — North Peristyle Colonnade & Frieze',
-    posXZ: [-18, -38], dy: 3.2, targetXZ: [-5, -6], tdy: 7.5, fov: 48, hour: 15.8,
+    posXZ: [-18, -38], dy: 3.2, targetXZ: [-5, -6], tdy: 10.8, fov: 48, hour: 15.8,
   },
   {
     id: 13, batch: 1, district: 'Acropolis',
@@ -206,7 +206,7 @@ export const SHOTS = [
   {
     id: 31, batch: 2, district: 'Agora',
     name: 'Altar of the Twelve Gods & Sacred Peribolos',
-    posXZ: [-340, -478], dy: 2.8, targetXZ: [-348.6, -468.1], tdy: 2.4, fov: 45, hour: 16.0,
+    posXZ: [-335.8, -469], dy: 2.18, targetXZ: [-348.6, -468.09], tdy: 1.34, fov: 45, hour: 8.6,
   },
   {
     id: 32, batch: 2, district: 'Agora',

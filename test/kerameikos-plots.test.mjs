@@ -1,10 +1,13 @@
 import {test,before} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Mesh,Vector3,Raycaster} from 'three';
+import {Mesh,Vector3,Raycaster,Matrix4} from 'three';
+import {offlineMonument} from '../pipeline/monument-models.mjs';
+import {buildKerameikosTombs} from '../src/city/athens_neighborhoods.js';
+import {generatedKerameikosPlots,touchesGeneratedPlot} from '../src/city/kerameikos-plots.js';
 import {burialPlots,roadsidePlots,roadsideMarkers,plotGeometry,roadsideAltars,touchesBurialPlot,kerameikosFurnishings} from '../src/city/kerameikos-plots.js';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
-import {ANCIENT_ROADS,distToPolylineWithTangent,roadWidthAt} from '../src/city/athens_master_plan.js';
+import {ANCIENT_ROADS,ANCIENT_STREAMS,THEMISTOCLEAN_WALL_RING,distToPolylineWithTangent,roadWidthAt} from '../src/city/athens_master_plan.js';
 
 let geometries;
 before(async()=>{
@@ -14,6 +17,38 @@ before(async()=>{
     await loadAthensTerrain();
   }finally{globalThis.fetch=fetch;}
   geometries=plotGeometry(heightAt);
+});
+
+test('the generated tombs leave the riverbanks, wall passage and Sacred Way clear',()=>{
+  const group=offlineMonument(buildKerameikosTombs);
+  const seen=new Set(),m=new Matrix4(),v=new Vector3();
+  const plots=generatedKerameikosPlots();
+  const road=ANCIENT_ROADS.find(r=>r.id==='sacred_way');
+  const river=ANCIENT_STREAMS.eridanos;
+  group.traverse(mesh=>{
+    if(!mesh.name.startsWith('neighborhoods:kerameikos-perib:'))return;
+    for(let i=0;i<mesh.count;i++){
+      mesh.getMatrixAt(i,m);
+      const [x,,z]=v.setFromMatrixPosition(m).toArray();
+      const plot=plots.find(p=>Math.hypot(p.x-x,p.z-z)<.001);
+      assert.ok(plot);
+      seen.add(plot);
+      assert.ok(touchesGeneratedPlot(x,z));
+      if(distToPolylineWithTangent(x,z,river.pts).dist>10)continue;
+      // Sample each edge of the widest buried course in world space.
+      for(const sign of [-1,1])for(let k=-24;k<=24;k++)for(const [u,w] of [[sign,k/24],[k/24,sign]]){
+        v.set(u*3.2,0,w*2.2).applyMatrix4(m);
+        assert.ok(touchesGeneratedPlot(v.x,v.z,.001));
+        const gap=distToPolylineWithTangent(v.x,v.z,river.pts).dist-river.width*.5-.93;
+        assert.ok(gap>.55,'bank clearance '+gap+' m at '+[v.x,v.z]);
+        assert.ok(distToPolylineWithTangent(v.x,v.z,THEMISTOCLEAN_WALL_RING,true).dist>2.1);
+        assert.ok(distToPolylineWithTangent(v.x,v.z,road.pts).dist>road.width/2+.5);
+      }
+    }
+  });
+  assert.equal(seen.size,505);
+  for(const [x,z] of [[-751.93,-729.75],[-734.51,-722.13]])assert.equal(touchesGeneratedPlot(x,z,.5),false);
+  for(const [x,z] of [[-750,-735],[-790,-749]])assert.ok(touchesGeneratedPlot(x,z));
 });
 
 test('the full public road clears every burial platform, marker and enclosure',()=>{

@@ -11,6 +11,14 @@ const defaults = {
 const gain = (value, base) => value === true ? base :
   Number.isFinite(value) ? Math.max(0,value) : 0;
 
+// Profile mode only. CPU milliseconds spent submitting each stage include
+// driver waits. GPU work can finish asynchronously after a call returns.
+function mark(stages,key,start){
+  const end=performance.now();
+  stages[key]=end-start;
+  return end;
+}
+
 // Centred eight-point Halton pattern, in pixels.
 const samples = [
   [1/2,1/3], [1/4,2/3], [3/4,1/9], [1/8,4/9],
@@ -157,11 +165,17 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     setEnabled(on) { api.enabled=!!on; reset(); },
     setExposure(value) { settings.exposure=value; },
     reset,
-    render(dt=1/60) {
+    render(dt=1/60,stages) {
       if (disposed) throw new Error('Athens optics are disposed');
+      if(stages){
+        stages.city=stages.post=stages.atmosphere=stages.resolve=0;
+        stages.pyramid=stages.adapt=stages.present=0;
+      }
       if (!api.enabled) {
         reset();
+        const start=stages?performance.now():0;
         renderer.render(scene,camera);
+        if(stages)mark(stages,'city',start);
         return;
       }
       renderer.getDrawingBufferSize(size);
@@ -192,7 +206,10 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
         }
         renderer.setRenderTarget(city);
         renderer.autoClear=true;
+        const start=stages?performance.now():0;
         renderer.render(scene,camera);
+        const post=stages?mark(stages,'city',start):0;
+        let previousMark=post;
         renderer.autoClear=false;
         const s = uniforms;
         s.invProjection.value.copy(camera.projectionMatrixInverse);
@@ -204,21 +221,26 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
         s.aoGain.value = gain(settings.ssao,defaults.ssao);
         updateLight();
         draw(passes.atmosphere,air);
+        if(stages)previousMark=mark(stages,'atmosphere',previousMark);
         s.tPrevious.value = valid ? history[previous].texture : city.texture;
         s.reuse.value = reuse;
         draw(passes.resolve,history[write]);
+        if(stages)previousMark=mark(stages,'resolve',previousMark);
         s.tLinear.value = history[write].texture;
         draw(passes.pyramid,glow);
+        if(stages)previousMark=mark(stages,'pyramid',previousMark);
         s.tMeter.value = metered ? meters[previous].texture : glow.texture;
         s.adaptive.value = !!settings.adaptive;
         s.metered.value = metered && dt>0;
         s.dt.value = THREE.MathUtils.clamp(dt,0,.1);
         draw(passes.adapt,meters[write]);
+        if(stages)previousMark=mark(stages,'adapt',previousMark);
         s.tExposure.value = meters[write].texture;
         s.bloomGain.value = gain(settings.bloom,defaults.bloom);
         s.exposure.value = gain(settings.exposure,defaults.exposure);
         s.lens.value = Math.min(.06,gain(settings.distortion,defaults.distortion));
         draw(passes.present,output,face,level);
+        if(stages)stages.post=mark(stages,'present',previousMark)-post;
         oldViewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
         oldEye.copy(eye);
         oldAxis.copy(axis);

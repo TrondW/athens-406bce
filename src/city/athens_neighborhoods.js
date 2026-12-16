@@ -3,6 +3,8 @@
 // Grounded on Rodney S. Young's Industrial District excavations (Houses C & D) and
 // Chiara Piccoli's Classical Greek domestic shape grammars; rendered via WebGPU InstancedMesh + TSL.
 import * as THREE from 'three/webgpu';
+import {isV6MonumentExcluded} from './parcel-exclusions.js';
+import {generateCemetery} from './kerameikos-plots.js';
 import {skambonidaiPlot} from './skambonidai.js';
 import {layApproaches, showApproaches} from './house-approaches.js';
 import {doorstep, addDoorsteps, clearDoorsteps} from './threshold-crafts.js';
@@ -33,56 +35,6 @@ import {
   ANCIENT_ROADS,
 } from './athens_master_plan.js';
 import { mulberry32 } from '../core/rng.js';
-
-// V6 Round 2 Canonical Synchronized Monument & Aqueduct Footprint Exclusions
-// Keeps houses, contour terraces, suburban farmsteads & Kerameikos tombs cleanly clear of all V6 monuments!
-const V6_MONUMENT_EXCLUSIONS = [
-  { x: -165, z: -155, r: 24 }, // Areopagus Golden Rotunda
-  { x: -540, z: -310, r: 24 }, // Pnyx / Hill of the Nymphs Golden Tholos
-  { x: 285,  z: 55,   r: 24 }, // Kydathenaion Golden Rotunda
-  { x: -652, z: -708, r: 24 }, // Kerameikos Sacred Rotunda (raised V9 terrace)
-  { x: 340,  z: 265,  r: 26 }, // Ilissos Golden Rotunda
-  { x: 315,  z: 238,  r: 22 }, // Ilissos Rotunda & Aqueduct camera sightline clearing (Shot 12)
-  { x: -639, z: -7,   r: 64 }, // Pnyx Assembly (V5) democratic auditorium & sightline protection
-  { x: -596, z: -844, r: 34 }, // Academy Peristyle Gymnasium (18m NW of wall)
-  { x: -355, z: -408, r: 22 }, // Agora SW Nymphaeum
-  { x: -255.8, z: -275.2, r: 15.0 }, // SE Fountain House (Enneakrounos — zero kiln/stair clipping!)
-  { x: -512.0, z: -135.0, r: 12.5 }, // Melite hillside street intersection & Shot 06 sightline clearing
-  { x: 66,   z: 160,  r: 20 }, // Sanctuary of Dionysus Reflecting Court
-  { x: 92.1, z: 100.8, r: 44 }, // Carved Theatre of Dionysus hillside bowl (zero procedural house clipping!)
-  // Path-C Hero Enterable Street of the Tripods Houses & Workshops (zero procedural overlap!)
-  { x: 232.0, z: 42.5,  r: 9.8 }, // House of Nikias
-  { x: 235.5, z: 22.0,  r: 9.2 }, // Pottery Studio of Euphronios
-  { x: 238.5, z: 0.5,   r: 9.0 }, // Bakery of Kriton
-  { x: 211.5, z: 26.0,  r: 9.4 }, // Household of Lysistrata
-  { x: 214.0, z: 4.5,   r: 9.2 }, // Tripods Kapeleion Tavern
-  { x: 241.0, z: -22.0, r: 9.2 }, // Attic Olive-Oil Press
-  { x: 217.5, z: -18.5, r: 9.2 }, // Marble Sculptor Atelier
-  { x: 229.0, z: 62.5,  r: 9.8 }, // Choragos House South
-];
-
-const V6_AQUEDUCT_CORRIDORS = [
-  { ax: 245,  az: -110, bx: 485,  bz: 115,  halfW: 11 }, // Ilissos East Valley Aqueduct
-  { ax: -910, az: -835, bx: -690, bz: -655, halfW: 11 }, // Eridanos / Outer Kerameikos Aqueduct
-];
-
-function distToSegment2D(px, pz, ax, az, bx, bz) {
-  const vx = bx - ax, vz = bz - az;
-  const lenSq = vx * vx + vz * vz;
-  if (lenSq < 1e-6) return Math.hypot(px - ax, pz - az);
-  const t = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / lenSq));
-  return Math.hypot(px - (ax + vx * t), pz - (az + vz * t));
-}
-
-function isV6MonumentExcluded(x, z, pad = 0) {
-  for (const m of V6_MONUMENT_EXCLUSIONS) {
-    if (Math.hypot(x - m.x, z - m.z) < m.r + pad) return true;
-  }
-  for (const c of V6_AQUEDUCT_CORRIDORS) {
-    if (distToSegment2D(x, z, c.ax, c.az, c.bx, c.bz) < c.halfW + pad) return true;
-  }
-  return false;
-}
 
 // Round 55: Consolidated 4x4 (heavy >=600k body) / 3x3 (heavy wood/stairs) / 2x2 (light) Spatial Tiling
 // + Distant 18-tri Silhouette LODs + 145m Street Sub-Detail Culling -> cuts visible residential meshes ~384 -> ~190-230!
@@ -1886,46 +1838,7 @@ export function buildKerameikosTombs() {
   g.name = 'kerameikos-demosion-sema-tombs';
   const marble = marbleMaterial({ variant: 'pentelic' });
   const poros = marbleMaterial({ variant: 'poros' });
-  const rnd = mulberry32(4060399);
-
-  const dromos = ANCIENT_ROADS.find((r) => r.id === 'demosion_sema');
-  const sacred = ANCIENT_ROADS.find((r) => r.id === 'sacred_way');
-  const spots = [];
-
-  for (const road of [dromos, sacred]) {
-    if (!road) continue;
-    for (let i = 0; i < road.pts.length - 1; i++) {
-      const [x0, z0] = road.pts[i], [x1, z1] = road.pts[i + 1];
-      const len = Math.hypot(x1 - x0, z1 - z0);
-      const dx = (x1 - x0) / len, dz = (z1 - z0) / len;
-      const rx = -dz, rz = dx;
-      const steps = Math.floor(len / 9.2);
-      for (let k = 0; k < steps; k++) {
-        const t = (k + 0.5) / steps;
-        const bx = x0 + (x1 - x0) * t, bz = z0 + (z1 - z0) * t;
-        if (isInsideThemistocleanWall(bx, bz)) continue;
-        for (const side of [-1, 1]) {
-          // Front monumental row hugging the Sacred Way & Demosion Sema + second terraced cemetery row behind
-          for (const row of [0, 1]) {
-            if (row === 1 && rnd() < 0.35) continue;
-            const dist = road.width * 0.5 + (row === 0 ? 4.2 + rnd() * 5.2 : 12.5 + rnd() * 14.0);
-            const tx = bx + rx * dist * side;
-            const tz = bz + rz * dist * side;
-            if (isV6MonumentExcluded(tx, tz, 2.0)) continue;
-            spots.push({
-              x: tx,
-              z: tz,
-              rotY: -Math.atan2(dz, dx) + (side > 0 ? Math.PI : 0) + (rnd() - 0.5) * 0.14,
-              isNaiskos: rnd() < 0.36,
-              tall: rnd() > 0.40,
-              hasLekythos: rnd() > 0.25,
-              hasLoutrophoros: rnd() > 0.45,
-            });
-          }
-        }
-      }
-    }
-  }
+  const {spots,rnd}=generateCemetery();
 
   // Stepped ashlar peribolos tomb enclosure with deep buried skirt (-1.10m so corners NEVER float on sloped Kerameikos ground!), dressed wall & cornice coping
   const peribolosGeo = mergeGeometries([
@@ -1977,9 +1890,7 @@ export function buildKerameikosTombs() {
     let stIdx = 0, nIdx = 0, lIdx = 0, loIdx = 0;
     entries.forEach(({ item: s, origIdx: idx }, i) => {
       const y = heightAt(s.x, s.z);
-      const sx = 0.78 + (idx % 3) * 0.24;
-      const sz = 0.78 + (idx % 2) * 0.28;
-      const sy = 0.85 + ((idx * 7) % 3) * 0.16;
+      const {sx,sy,sz}=s;
       dummy.position.set(s.x, y, s.z);
       dummy.rotation.set(0, s.rotY, 0);
       dummy.scale.set(sx, sy, sz);

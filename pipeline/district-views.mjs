@@ -25,6 +25,10 @@ export function districtFinish(mesh){
   const key=mesh.material?.name||'',name=key+' '+mesh.name;
   if(mesh.name==='agora-myrtle-wreaths-and-flowers'&&mesh.geometry?.attributes?.color)return 'pigment';
   if(mesh.name==='eridanos-road-decks')return 'cedar';
+  if(mesh.name==='agora-v4-market-straw-chaff')return 'hempRope';
+  if(mesh.name==='agora-v4-clay-sherds')return 'terracottaPot';
+  if(mesh.name==='agora-v4-spilled-produce'&&mesh.geometry?.attributes?.color)return 'pigment';
+  if(/eleusinian/i.test(key))return 'eleusinian';
   if(mesh.name?.startsWith('dipylon-spring-')){
     const spring={stone:'palePoros',outlet:'smoothTerracotta',channel:'hearthPoros',flow:'wellWater',runoff:'wellWater'};
     const finish=spring[mesh.name.slice('dipylon-spring-'.length)];

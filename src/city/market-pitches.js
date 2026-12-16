@@ -2,6 +2,7 @@
 import {mulberry32} from '../core/rng.js';
 import {ANCIENT_ROADS,distToPolylineWithTangent} from './athens_master_plan.js';
 import {kerameikosFurnishings} from './kerameikos-plots.js';
+import {sacredPottery} from './sacred-way.js';
 
 export const stallBearings=[
   [4.6,3.3,2.94,2.44],
@@ -24,7 +25,7 @@ export function marketPitches(){
     { x: 118, z: 138, rotY: -0.32, type: 1 },
     { x: 132, z: 152, rotY: -0.58, type: 4 },
     { x: -692, z: -772, rotY: 0.78, type: 0 },
-    { x: -746, z: -744, rotY: 0.92, type: 0 },
+    { ...sacredPottery.stall },
     { ...kerameikosFurnishings.stall, type: 2 },
     { x: -724, z: -754, rotY: 1.15, type: 3 },
   ];

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from 'three/webgpu';
 import {buildVineyard} from '../src/city/vineyard.js';
+import {createGrapeVineLeafMaterial} from '../src/city/athens_living_props.js';
 import {buildAthensRoadsAndWaterworks} from '../src/city/athens_roads.js';
 import {heightAt, loadAthensTerrain} from '../src/world/athens_heightfield.js';
 import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
@@ -28,6 +29,27 @@ before(async () => {
     if (document === undefined) delete globalThis.document; else globalThis.document = document;
     if (Image === undefined) delete globalThis.Image; else globalThis.Image = Image;
   }
+});
+
+test('theatre trellises cut out the same vine silhouette in WebGPU and WebGL',()=>{
+  const source=createGrapeVineLeafMaterial();
+  const cards=new T.InstancedMesh(new T.PlaneGeometry(.58,.58),source,6);
+  const gl=createGLFinishes({pbr:null}).convert(source,cards);
+  assert.equal(source.map,garden.getObjectByName('Kerameikos:vine-leaves').material.map);
+  assert.equal(source.colorNode,null);
+  assert.equal(source.opacityNode,null);
+  assert.equal(gl.userData.glFinish,'leaf');
+  assert.equal(gl.map,source.map);
+  assert.equal(gl.alphaTest,source.alphaTest);
+  assert.ok(gl.alphaTest>0&&gl.alphaTest<1);
+  assert.equal(gl.side,T.DoubleSide);
+  assert.equal(gl.color.getHex(),source.color.getHex());
+  const {width:w,height:h,data}=gl.map.image;
+  const visible=i=>data[i*4+3]>255*gl.alphaTest;
+  for(const i of [0,w-1,w*(h-1),w*h-1])assert.ok(!visible(i));
+  let coverage=0;
+  for(let i=0;i<w*h;i++)if(visible(i))coverage++;
+  assert.ok(coverage>.18*w*h&&coverage<.35*w*h);
 });
 
 test('the two vineyard plots are repeatable and stay within the old trellis budget', () => {

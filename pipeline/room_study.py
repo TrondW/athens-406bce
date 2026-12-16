@@ -13,7 +13,7 @@ import numpy as np
 # the colonnade. Ceramic tableware has a polished slip over the fired body.
 PALETTE={
     'limewash':(.55,.47,.365), 'limestone':(.43,.36,.275),
-    'marbleTrim':(.66,.60,.46), 'palePoros':(.38,.29,.18),
+    'marbleTrim':(.66,.60,.46), 'palePoros':(.38,.29,.18), 'eleusinian':(.058,.065,.068),
     'terracottaRoof':(.26,.083,.036), 'terracottaPot':(.31,.096,.036),
     'smoothTerracotta':(.30,.085,.023), 'unfiredClay':(.36,.26,.16),
     'hearthPoros':(.16,.115,.081), 'ashGray':(.18,.16,.14),
@@ -43,7 +43,7 @@ PALETTE={
 
 
 ROOT=Path(__file__).resolve().parents[1]
-FINISHES={'limestone':'stone','flagstone':'stone','ashlar':'stone','palePoros':'stone','hearthPoros':'stone',
+FINISHES={'limestone':'stone','flagstone':'stone','ashlar':'stone','palePoros':'stone','hearthPoros':'stone','eleusinian':'stone',
           'limewash':'plaster','plasterWarm':'plaster','FrescoWall':'plaster','SootyLimewashWall':'plaster',
           'marbleTrim':'marble','wellheadWornRim':'marble','MudbrickWall':'earth','earth':'earth','atticSlope':'earth',
           'beatenEarthTavern':'earth','beatenEarthPottery':'earth','beatenEarthBakery':'earth'}

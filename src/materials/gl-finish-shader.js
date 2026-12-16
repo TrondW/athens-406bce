@@ -273,6 +273,25 @@ const surface = /* glsl */ `
     float streak=afLuma(texture2D(afPlate,vec2(p.x+p.z,p.y*.126)*2.9).rgb/meanColor);
     float runoff=side*smoothstep(.12,.55,1.-streak)*smoothstep(.1,.85,vAfUV.y);
     colorScale*=vec3(1.)-vec3(.18,.23,.32)*low-vec3(.12,.13,.14)*runoff;
+    #ifdef AF_HOUSE_WASH
+      // The stone plinth keeps most of the wall dry. Rain splash and
+      // abrasion expose the buff undercoat in islands just above it.
+      // Vary the patches in world metres even on repeated house meshes.
+      vec2 faceUV=vec2(vAfWorld.x*.931+vAfWorld.z*.676,vAfLocal.y);
+      vec2 patchUV=faceUV*vec2(.137,.245)+vec2(.37,-.22)*oblique.y;
+      float patchTone=afLuma(texture2D(afPlate,patchUV).rgb/meanColor)-1.;
+      float splash=1.-smoothstep(.55,1.68,vAfLocal.y+.36*patchTone+.24*grain);
+      float scour=.48*patchTone+.48*grain+.22*pores+.20*wash;
+      float exposed=side*smoothstep(.13,.26,.15*splash-scour)*(.11+.64*splash);
+      float chalk=side*smoothstep(.06,.38,scour+.14*stain);
+      colorScale*=1.+side*(.27*clamp(patchTone,-.45,.45)+.14*grain);
+      colorScale*=vec3(1.)-vec3(.11,.15,.20)*splash*side;
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.53,.386,.261),exposed);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.77,.71,.556),.13*chalk);
+      relief+=detail*(.0011*patchTone-.0028*exposed);
+      roughnessFactor+=.08*exposed+.04*chalk;
+      water+=afWet*.22*splash*side;
+    #endif
   }else if(afStyle==3||afStyle==12){ // rubbed edges, oxidised cast bronze
     float patina=clamp(.66*stain+.69*cavity-.52*wear,0.,.88);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.103,.081),patina);
@@ -798,6 +817,7 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
     }else{
       chart+='#ifndef USE_UV1\nattribute vec2 uv1;\n#endif';
       project='vAfChart=uv1;';
+      if(kind==='plaster')flags+='#define AF_HOUSE_WASH\n';
     }
   }
   // Three keys WebGL programs on material capabilities. Include only

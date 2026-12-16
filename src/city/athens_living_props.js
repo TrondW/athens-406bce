@@ -1,3 +1,4 @@
+import {floristShade,floristBasket,tiedSack,brokenReeds,clayFragment} from './flower-dressing.js';
 import {flowerDisplay,flowerVessels} from '../living/garland-stall.js';
 import {twelveGodsBasin} from '../arch/twelve-gods.js';
 import {fountainHouses,royalSeats,royalBasin} from './civic-fixtures.js';
@@ -6,6 +7,7 @@ import {marketPitches,stallBearings,marketAnimals,wayMarkers,agoraCounters} from
 import {linenRoof,rigStalls,potteryBench,skyphos,handledAmphora,potteryStock,cupPositions} from './market-frames.js';
 import {buildPottersYard} from './kerameikos-yard.js';
 import {dipylonSpring} from './dipylon-spring.js';
+import {sacredPottery} from './sacred-way.js';
 import {addWorkshopTables} from './melite-frontages.js';
 import {meliteStreet,workshopStore} from './marble-workers.js';
 import {kydathenaionTextiles} from './kydathenaion.js';
@@ -50,7 +52,7 @@ import { koileCargo } from './koile-load.js';
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { getPbrSet } from '../materials/pbr_textures.js';
 import { heightAt, normalAt } from '../world/athens_heightfield.js';
-import { buildVineyard } from './vineyard.js';
+import { buildVineyard, grapeLeafMap } from './vineyard.js';
 import { tripodsGround } from './athens_roads.js';
 import { waitForFloraModels } from '../world/athens_flora.js';
 import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, roadWidthAt, distToPolylineWithTangent, ANCIENT_ROADS, ANCIENT_STREAMS } from './athens_master_plan.js';
@@ -620,37 +622,18 @@ function createCalmWaterMaterial(shallowHex = 0x263b3e, deepHex = 0x152528, roug
   });
 }
 
-/** Alpha-cutout botanical grape-leaf foliage card TSL material (ZERO N64 solid origami triangles!). */
-function createGrapeVineLeafMaterial() {
-  const mat = new THREE.MeshStandardNodeMaterial({
+// Both renderers sample the vineyard's serrated leaves and veins.
+// A node-only opacity mask leaves solid rectangles on the GL trellises.
+export function createGrapeVineLeafMaterial() {
+  return new THREE.MeshStandardNodeMaterial({
+    name: 'athens-botanical-grape-leaf-tsl',
+    color: 0x647d38,
+    map: grapeLeafMap(),
     roughness: 0.82,
     metalness: 0.0,
     side: THREE.DoubleSide,
-    alphaTest: 0.44,
+    alphaTest: 0.35,
   });
-  mat.name = 'athens-botanical-grape-leaf-tsl';
-  const u = uv().x.sub(0.5).mul(2.0);
-  const v = uv().y.sub(0.5).mul(2.0);
-  const wp = positionWorld;
-
-  // Multi-lobed 5-point grapevine leaf cluster silhouette in UV space
-  const r = u.mul(u).add(v.mul(v)).sqrt();
-  const ang = sin(u.mul(7.5)).mul(cos(v.mul(7.5)));
-  const nLeaf = mx_noise_float(vec3(u.mul(5.2).add(wp.x.mul(1.7)), wp.y.mul(2.1), v.mul(5.2).add(wp.z.mul(1.7)))).mul(0.5).add(0.5);
-  const lobeR = float(0.76).add(ang.mul(0.16)).add(nLeaf.sub(0.5).mul(0.24));
-  const mask = float(1.0).sub(smoothstep(lobeR.sub(0.14), lobeR.add(0.06), r));
-
-  // Sun-dappled organic Mediterranean olive-vine greens + delicate leaf venation
-  const macro = mx_noise_float(wp.mul(1.4)).mul(0.5).add(0.5);
-  const vein = abs(u).mul(3.5).add(sin(v.mul(16.0).sub(abs(u).mul(8.0))).mul(0.18));
-  const veinMask = float(1.0).sub(smoothstep(0.0, 0.22, vein));
-  let col = mix(color(0x283d1a), color(0x4c662e), clamp(macro.mul(0.55).add(nLeaf.mul(0.45)), 0.0, 1.0));
-  col = mix(col, color(0x667c3d), veinMask.mul(0.32));
-
-  mat.colorNode = col;
-  mat.opacityNode = mask;
-  mat.normalNode = bumpMap(nLeaf.mul(0.6).add(veinMask.mul(0.4)), float(0.55));
-  return mat;
 }
 
 /** Subtle rising translucent frankincense smoke wisps TSL material (opacity <= 0.22, zero steam-pipe look!). */
@@ -812,7 +795,9 @@ function buildAgoraMarketStalls(propPools, marketGround) {
   g.name = 'agora-plethousa-market';
 
 
-  const ground = (x,z) => x>-410 && x<-240 && z>-530 && z<-290 ? marketGround(x,z) : propSurfaceY(x,z);
+  const ground = (x,z) => (x>-410 && x<-240 && z>-530 && z<-290)||
+    Math.hypot(x-sacredPottery.stall.x,z-sacredPottery.stall.z)<4
+    ? marketGround(x,z) : propSurfaceY(x,z);
   const turnedPole = (x,h,z) => nonIdx(new THREE.CylinderGeometry(.068,.084,h+.35,9)
     .translate(x,(h-.35)*.5,z));
   const basePosts = (w, d, hB, hF) => {
@@ -2086,7 +2071,7 @@ function buildUrbanCivicProps(dyers,ground,roads,propPools) {
     // Theatre of Dionysus & South Slope festival forecourt (View 6!)
     [72, 134, 3, 5], [116, 138, 3, 5], [138, 128, 2, 4], [84, 158, 2, 4], [122, 162, 2, 4],
     // Dipylon & Sacred Gates Kerameikos potteries (View 9!)
-    [-695, -778, 4, 7], [-745, -748, 4, 6], [...kerameikosFurnishings.jars, 3, 5],
+    [-695, -778, 4, 7], [-745, -748, 4, 6,sacredPottery.jars], [...kerameikosFurnishings.jars, 3, 5],
   ];
   for(const [cx,cz,np,na,feet] of jarClusters){
     addJarCluster(cx,cz,np,na);
@@ -2095,6 +2080,7 @@ function buildUrbanCivicProps(dyers,ground,roads,propPools) {
     const vessels=[...pithosSpots.slice(-np),...extraAmphSpots.slice(-na)];
     vessels.forEach((item,i)=>{
       [item.x,item.z]=feet[i];
+      if(feet===sacredPottery.jars)item.y=ground(item.x,item.z)-.009;
       item.tilt=0;
     });
   }
@@ -2146,7 +2132,7 @@ function buildUrbanCivicProps(dyers,ground,roads,propPools) {
   pithosIM.userData.castShadow = false;
   pithosIM.receiveShadow = true;
   pithosSpots.forEach((p, i) => {
-    dummy.position.set(p.x, propSurfaceY(p.x, p.z, -0.02), p.z);
+    dummy.position.set(p.x, p.y??propSurfaceY(p.x, p.z, -0.02), p.z);
     dummy.rotation.set(0, p.ry, 0);
     dummy.scale.set(p.sc, p.sc, p.sc);
     dummy.updateMatrix();
@@ -2160,7 +2146,7 @@ function buildUrbanCivicProps(dyers,ground,roads,propPools) {
   extraAmphIM.userData.castShadow = false;
   extraAmphIM.receiveShadow = true;
   extraAmphSpots.forEach((a, i) => {
-    dummy.position.set(a.x, propSurfaceY(a.x, a.z, -0.02), a.z);
+    dummy.position.set(a.x, a.y??propSurfaceY(a.x, a.z, -0.02), a.z);
     dummy.rotation.set(a.tilt, a.ry, 0);
     dummy.scale.set(a.sc, a.sc, a.sc);
     dummy.updateMatrix();
@@ -2650,7 +2636,7 @@ function buildAgoraPlazaEdgeAndSanctuaryProps(propPools) {
     const heroBarrels = [
       [-368.8, -482.2, 0.8], // Tucked right against V4 stone wellhead base!
       [78, 136, 0.5], [118, 142, 1.8],
-      [-700, -782, 0.9], [-746, -752, 2.2],
+      [-700, -782, 0.9], [...sacredPottery.store, 2.2],
     ];
     for (const [x, z, ry] of heroBarrels) {
       propPools.barrels.push({ x, y: propSurfaceY(x, z), z, ry, sc: 0.90 + rnd() * 0.12 });
@@ -2660,7 +2646,7 @@ function buildAgoraPlazaEdgeAndSanctuaryProps(propPools) {
       // V4 tucked beside wellhead & Stoa table (NO random lone vases on empty cobbles!)
       [-368.4, -483.4, 0.6], [-374.8, -479.2, 1.1],
       // V6 Theatre of Dionysus & V9 Kerameikos potteries
-      [74, 138, 0.5], [114, 140, 1.7], [-696, -776, 0.9], [-684.9, -804.3, 1.4], [-744, -750, 2.4],
+      [74, 138, 0.5], [114, 140, 1.7], [-696, -776, 0.9], [-684.9, -804.3, 1.4], [...sacredPottery.vase, 2.4],
     ];
     for (const [x, z, ry] of heroVases) {
       propPools.antiqueVases.push({ x, y: propSurfaceY(x, z), z, ry, sc: 0.92 + rnd() * 0.20 });
@@ -4045,7 +4031,7 @@ function buildKerameikosGardensVineyardsAndKilns(propPools, roads, ground) {
  * V4 OVERHAUL 3 — LUSH AGORA FLOWER & GARLAND SELLER STALLS, GRAPEVINE TAVERN PERGOLAS
  * & SCULPTED TERRACOTTA OLIVE/LAUREL PLANTERS (Views 3 & 4):
  */
-function buildAgoraLushFlowerStallAndPlanters(propPools) {
+function buildAgoraLushFlowerStallAndPlanters(propPools,marketGround) {
   const g = new THREE.Group();
   g.name = 'v4-agora-flower-stalls-and-planters';
 
@@ -4095,6 +4081,7 @@ function buildAgoraLushFlowerStallAndPlanters(propPools) {
       ...pole( 1.9, 2.66,  1.2),
       boxG(4.1, 0.10, 0.10, 0, 3.00, -1.2),
       boxG(4.1, 0.10, 0.10, 0, 2.60,  1.2),
+      ...(fsi===0 ? [-1.9,1.9].map(x=>boxG(.072,.069,Math.hypot(.4,2.4),x,2.814,0,Math.atan2(.4,2.4))) : []),
       // 3-tier stepped dark weathered cedar flower & pottery benches (ALL 3 tiers fully leg-supported — ZERO floating back shelf!)
       boxG(3.5, 0.10, 0.76, 0, 0.50,  0.72),
       boxG(3.5, 0.10, 0.70, 0, 0.86,  0.10),
@@ -4117,7 +4104,10 @@ function buildAgoraLushFlowerStallAndPlanters(propPools) {
     fg.add(frameMesh);
 
     // Sun-bleached woven linen catenary draped shade sail casting hard shadow across 11 foreground plaza!
-    const can = new THREE.Mesh(buildDrapedCanopyGeo(4.4, 3.0, 3.06, 2.66), heroFlowerCanopyMat);
+    const cloth=fsi===0 ? floristShade() : buildDrapedCanopyGeo(4.4,3.0,3.06,2.66);
+    const linen=fsi===0 ? heroFlowerCanopyMat.clone() : heroFlowerCanopyMat;
+    if(fsi===0)linen.vertexColors=true;
+    const can=new THREE.Mesh(cloth,linen);
     can.castShadow = castStallShadow; can.userData.castShadow = castStallShadow; can.receiveShadow = true;
     fg.add(can);
 
@@ -4165,7 +4155,7 @@ function buildAgoraLushFlowerStallAndPlanters(propPools) {
   // Grounded right around V4 market stalls & flower seller (castShadow = false, NO flat polygonal grey pads!)
   {
     const detRnd = mulberry32(406889);
-    const strawMat = new THREE.MeshStandardNodeMaterial({ color: 0x9b895c, roughness: 0.96, metalness: 0.0 });
+    const strawMat = new THREE.MeshStandardNodeMaterial({color:0xc8a168,roughness:.96,vertexColors:true,side:THREE.DoubleSide});
     const figOliveMat = new THREE.MeshStandardNodeMaterial({ color: 0x4b572c, roughness: 0.84, metalness: 0.0 });
     const gourdMat = new THREE.MeshStandardNodeMaterial({ color: 0x9e7144, roughness: 0.82, metalness: 0.0 });
     const strawGeos = [], produceDropGeos = [], sherdGeos = [];
@@ -4185,8 +4175,7 @@ function buildAgoraLushFlowerStallAndPlanters(propPools) {
         const rad = 0.6 + detRnd() * dc.r;
         const px = dc.x + Math.cos(a) * rad;
         const pz = dc.z + Math.sin(a) * rad;
-        const py = propSurfaceY(px, pz) + 0.020;
-        strawGeos.push(boxG(0.32 + detRnd() * 0.28, 0.022, 0.05 + detRnd() * 0.04, px, py, pz, 0, detRnd() * Math.PI, 0));
+        strawGeos.push(brokenReeds(px,pz,marketGround,detRnd(),detRnd(),detRnd()));
       }
       // Spilled olives/figs & broken terracotta amphora sherds
       for (let f = 0; f < 10; f++) {
@@ -4194,14 +4183,13 @@ function buildAgoraLushFlowerStallAndPlanters(propPools) {
         const rad = 0.9 + detRnd() * (dc.r * 0.85);
         const px = dc.x + Math.cos(a) * rad;
         const pz = dc.z + Math.sin(a) * rad;
-        const py = propSurfaceY(px, pz) + 0.038;
-        if (f < 6) {
-          const gF = nonIdx(new THREE.DodecahedronGeometry(0.052 + detRnd() * 0.040, 0));
-          gF.scale(1.15, 0.75, 1.0);
-          gF.translate(px, py, pz);
-          produceDropGeos.push(gF);
-        } else {
-          sherdGeos.push(boxG(0.14 + detRnd() * 0.12, 0.026, 0.10 + detRnd() * 0.08, px, py - 0.014, pz, 0.06, detRnd() * Math.PI, 0.05));
+        if(f<6){
+          const r=.011+.013*detRnd();
+          const fruit=nonIdx(new THREE.SphereGeometry(r,7,5));
+          fruit.scale(1.19,.84,1).rotateY(a);
+          produceDropGeos.push(fruit.translate(px,marketGround(px,pz)+.82*r,pz));
+        }else{
+          sherdGeos.push(clayFragment(px,pz,marketGround,detRnd(),detRnd(),detRnd()));
         }
       }
     }
@@ -4388,7 +4376,7 @@ function buildAgoraCraftSacksBasinsAndCurbs() {
     { x: 114.0, z: 142.0, ry: -0.40 },
     // V9 Dipylon Gate & Kerameikos potter's yard (ac_tour_05.jpg!)
     { x: -688.0, z: -769.0, ry: 0.72 },
-    { x: -741.5, z: -741.0, ry: 1.05 },
+    sacredPottery.sacks,
     { x: -681.3, z: -807.5, ry: 0.40 },
     { x: -720.0, z: -751.0, ry: -0.25 },
   ];
@@ -4413,7 +4401,7 @@ function buildAgoraCraftSacksBasinsAndCurbs() {
     { x: -380.0, z: -456.5, ry: 1.55 },
     { x: -367.5, z: -501.0, ry: 0.25 },
     { x: -695.0, z: -775.0, ry: 0.80 },
-    { x: -749.0, z: -747.5, ry: 0.95 },
+    sacredPottery.rack,
     { x: -727.5, z: -757.0, ry: 1.10 },
   ];
 
@@ -4436,7 +4424,7 @@ function buildAgoraCraftSacksBasinsAndCurbs() {
     { x: -386.5, z: -484.0, ry: 0.9 },
     { x: -352.0, z: -436.0, ry: 2.1 },
     { x: -690.0, z: -767.0, ry: 0.5 },
-    { x: -744.0, z: -740.0, ry: 1.2 },
+    sacredPottery.painted,
     { x: 84.0, z: 158.0, ry: 0.3 },
   ];
 
@@ -6270,7 +6258,7 @@ function buildHearthAndKilnSmokeWisps() {
  *     visible V4 stall wooden posts & public wellhead, low merchant crates & curved potsherds!
  *   - Central pedestrian walkway (x in [-362,-350], z in [-482,-472]) stays 100% clear!
  */
-function buildV4AgoraMarketFloorClutter(propPools) {
+function buildV4AgoraMarketFloorClutter(propPools,marketGround) {
   const g = new THREE.Group();
   g.name = 'v4-agora-market-floor-clutter';
   const rnd = mulberry32(406927);
@@ -6388,7 +6376,17 @@ function buildV4AgoraMarketFloorClutter(propPools) {
     [-365.7, -497.2, 1.04, 0.92, 0.88, 2.9, 0.06],
   ];
   for (const [x, z, sx, sy, sz, ry, sl] of sackSpots) {
-    sackGeos.push(makeSackGeo(sx, sy, sz, x, z, ry, sl));
+    if(x===-367.3&&z===-478.9){
+      const linen=burlapMat.clone();
+      linen.name='agora-burlap';
+      const sack=new THREE.Mesh(tiedSack(),linen);
+      sack.name='v4-agora:florist-burlap-sack';
+      sack.scale.set(sx,sy,sz);
+      sack.rotation.y=ry;
+      sack.position.set(x,marketGround(x,z)-.006,z);
+      sack.castShadow=sack.receiveShadow=true;
+      g.add(sack);
+    }else sackGeos.push(makeSackGeo(sx,sy,sz,x,z,ry,sl));
   }
 
   // 4. Open woven market baskets overflowing with olives/figs + 3 tipped baskets w/ spilled produce trails!
@@ -6718,7 +6716,7 @@ function supportedAmphora(x,z,turn,scale,ground) {
  * Uses exact `16.1h` solar projection (`sunDir = [-0.819, +0.573, +0.009]`) so `01`'s pergola throws crisp
  * AC Odyssey-style dappled hard shadows across the foreground cobbles without blocking ANY sightline!
  */
-function buildR38TripodsAndAgoraLife(propPools,ground) {
+function buildR38TripodsAndAgoraLife(propPools,ground,marketGround) {
   const g = new THREE.Group();
   g.name = 'r38-tripods-awning-and-agora-market-density';
 
@@ -7173,7 +7171,19 @@ function buildR38TripodsAndAgoraLife(propPools,ground) {
     [-371.8, -470.3, 1.05, 2], [-372.6, -489.3, 1.04, 0],
     [-364.2, -465.2, 0.96, 1], [222.55, 61.95, 0.96, 1], [222.95, 57.35, 0.94, 0],
   ]) {
-    addProduceBasket(x, propSurfaceY(x, z), z, sc, pi);
+    if((x===-366.9&&z===-478.2)||(x===-365.2&&z===-476.2)){
+      const {basket,crop}=floristBasket(pi===1?'olive':'pomegranate');
+      const y=marketGround(x,z)-.004;
+      basketGeos.push(nonIdx(basket.scale(sc,sc,sc).translate(x,y,z)));
+      const fruit=new THREE.Mesh(crop,new THREE.MeshStandardNodeMaterial({
+        color:pi===1?harvest.olive:harvest.pomegranate,vertexColors:true,roughness:.65,
+      }));
+      fruit.name='r38:market-produce-mounds-'+pi+'-florist';
+      fruit.position.set(x,y,z);
+      fruit.scale.setScalar(sc);
+      fruit.castShadow=fruit.receiveShadow=true;
+      g.add(fruit);
+    }else addProduceBasket(x,propSurfaceY(x,z),z,sc,pi);
   }
 
   // Merge all lean clutter batches (strictly castShadow = false!)
@@ -7764,7 +7774,7 @@ export function buildAthensLivingProps(roads) {
   root.userData.tripodsGround = ground;
   root.add(buildStreetOfTheTripodsHeroDressing(propPools, ground));
   root.add(buildKerameikosGardensVineyardsAndKilns(propPools, roads, roads ? ground : heightAt));
-  root.add(buildAgoraLushFlowerStallAndPlanters(propPools));
+  root.add(buildAgoraLushFlowerStallAndPlanters(propPools,marketGround));
   root.add(buildAgoraCraftSacksBasinsAndCurbs());
   const animalBatches = [];
   root.userData._animalWalkableY = null;
@@ -7788,10 +7798,10 @@ export function buildAthensLivingProps(roads) {
     }
   };
   root.add(buildTripodsAndAgoraAnimalsAndStreetClutter(propPools, root, animalBatches, ground));
-  root.add(buildV4AgoraMarketFloorClutter(propPools));
+  root.add(buildV4AgoraMarketFloorClutter(propPools,marketGround));
   root.add(buildHearthAndKilnSmokeWisps());
   root.add(buildR33LaundryLinesAndHangingLamps());
-  root.add(buildR38TripodsAndAgoraLife(propPools,ground));
+  root.add(buildR38TripodsAndAgoraLife(propPools,ground,marketGround));
   root.add(buildCitywideDistrictStreetDressing(propPools,marketGround));
   root.add(buildSoaringMediterraneanBirds());
   root.add(buildGoldenSunlitDustMotes());
