@@ -5,6 +5,7 @@
 import * as THREE from 'three/webgpu';
 import {layApproaches, showApproaches} from './house-approaches.js';
 import {doorstep, addDoorsteps, clearDoorsteps} from './threshold-crafts.js';
+import {addMeliteFrontages} from './melite-frontages.js';
 import {overlapsSouthStoa} from '../arch/south-stoa.js';
 import {houseCharts, neutralWall} from './house-light.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
@@ -3666,6 +3667,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
 
   const archetypes = buildHouseArchetypes();
   const koile = ANCIENT_ROADS.find(road=>road.id==='koile_road');
+  const agoraEntry=ANCIENT_ROADS.find(road=>road.id==='panathenaic_way').pts;
   houseCharts(archetypes);
 
   // Exact local footprint & architectural anchor metadata (incl. ALL front & rear doorways!) for all 18 archetypes
@@ -4141,6 +4143,32 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
         terrain = sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
       }
 
+      // Southeast Agora. The rear wall of this courtyard projected
+      // 2.35 m across the Way. Pull the whole block off the road and
+      // leave two metres between its corner and the neighbouring house.
+      if (archIdx === 14 && Math.hypot(x + 279.03, z + 338.90) < 1) {
+        x += 4.2*Math.sin(rotY) - 2.2*Math.cos(rotY);
+        z += 4.2*Math.cos(rotY) + 2.2*Math.sin(rotY);
+        terrain = sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
+      }
+
+      // Leave the full lane clear of the projecting cheek stones. In
+      // these three courts the approaches face the street, two from
+      // rear doors. Hold the opposite wall and all plot reservations
+      // fixed, then solve the stairs again on the shortened footprint.
+      const textileCourt = archIdx===12 && Math.hypot(x-244.38,z+328.61)<1;
+      const retreat = archIdx===6 && Math.hypot(x+204.04,z+605.65)<1 ? 2.52
+        : textileCourt ? -1.54
+        : archIdx===4 && Math.hypot(x+275.49,z+666.38)<1 ? -.84
+        : 0;
+      if(retreat){
+        x-=Math.sin(rotY)*retreat*.5;
+        z-=Math.cos(rotY)*retreat*.5;
+        scaleZ-=Math.abs(retreat)/spec.L;
+        halfL=spec.L*.5*scaleZ;
+        terrain=sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
+      }
+
       // The steep parcels above Koile turn downhill after their lot is
       // reserved. Fit the actual rotated masonry to the road, leaving
       // the uphill edge and the random sequence of adjacent lots intact.
@@ -4181,7 +4209,9 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
 
       // Keep the established parcel sequence outside the Agora. A house
       // crossing the stoa still consumes its palette and add-on draws.
-      const reserved=overlapsSouthStoa(x,z,rotY,halfW,halfL);
+      const reserved=overlapsSouthStoa(x,z,rotY,halfW,halfL)||
+        (x>-422&&x<-350&&z>-552&&z<-505&&
+         distToPolylineWithTangent(x,z,agoraEntry).dist<6+Math.hypot(halfW,halfL));
       if (!reserved) placements[archIdx].push({
         x, y: yBase, z, rotY, scaleX, scaleY, scaleZ,
         wallHex, roofHex, woodHex, clothHex,
@@ -4247,6 +4277,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
           edgeZ,
           faceSign: -1,
           yDoor: yRearDoor,
+          alongStreet: textileCourt,
           stairW: Math.max(1.66, Math.min(2.35, (rd.w || 1.72) * Math.min(1.08, scaleX))),
           isRear: true,
         });
@@ -4405,6 +4436,7 @@ export function buildAthensNeighborhoods({layoutOnly=false}={}) {
     terraces:{placements:basementSpots, geometry:buildSteppedTerracePlatformGeo},
   };
   addDoorsteps(root,doorsteps);
+  addMeliteFrontages(root,archetypes,placements);
 
   // Photographic 4K/2K Poly Haven CC0 WebGPU TSL PBR materials
   const socleMat = createStoneSocleMaterial();

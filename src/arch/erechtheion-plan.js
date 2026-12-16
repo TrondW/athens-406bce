@@ -6,6 +6,12 @@ import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {bearingToRotY} from '../geo/enu.js';
 
 export const maidenHeight=2.317;
+export const northWellEnabled=new URLSearchParams(globalThis.location?.search).get('northPorch')!=='closed';
+
+// Arrivals on the upper south approach and beyond the lower west jambs.
+// The tour and its walk review use the same eye lines.
+export const porchVisit=Object.freeze([-21.817,-49.728,.5823,.27]);
+export const oliveGateVisit=Object.freeze([-49.5,-63.41,-1.65,.075]);
 
 export function erechtheionPlan({W,L}=MONUMENTS_406BCE.erechtheion){
   const west=-L/2-6;
@@ -26,6 +32,9 @@ export function erechtheionPlan({W,L}=MONUMENTS_406BCE.erechtheion){
   }
   const north={x:wall+3.215,z,w:6.43,d:10.72,floor,height:7.64,columns,
     portal:1.318,passage:cella.back-1.81,wall,end:z+12.033/2};
+  // Lesk, pp. 20–21, places the opening at the southeast corner.
+  // Offset it within the second bay to clear the main roof overhang.
+  north.well={x:wall+1.51,z:z+(north.d-1.33)/5,roofHalf:.40,floorHalf:.565,rim:.655};
   const court={z:west,olive:[-.8,west+.4],gate:west-6,floor};
   const south={x:-W/2-2.05,z:-4.2,w:4.35,d:5.95,top:2.34,capital:.231};
   south.supports=[[-1.67,-2.43],[-1.67,-.81],[-1.67,.81],[-1.67,2.43],

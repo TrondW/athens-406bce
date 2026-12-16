@@ -1,3 +1,6 @@
+import {marketPitches,marketObstacles,marketAnimals,wayMarkers} from '../city/market-pitches.js';
+import {kerameikosFurnishings} from '../city/kerameikos-plots.js';
+import {meliteStreet} from '../city/marble-workers.js';
 import { audienceSightline } from './theatre-sightline.js';
 import { parthenonFloor } from '../arch/parthenon.js';
 import {surfaceRelief} from '../materials/relief.js';
@@ -345,20 +348,6 @@ export function streetStep(a, time) {
   return p;
 }
 
-function distToPolyline(x, z, pts) {
-  let best = Infinity;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const ax = pts[i][0], az = pts[i][1];
-    const bx = pts[i + 1][0], bz = pts[i + 1][1];
-    const dx = bx - ax, dz = bz - az;
-    const l2 = dx * dx + dz * dz || 1;
-    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2));
-    const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t));
-    if (d < best) best = d;
-  }
-  return best;
-}
-
 // The road centreline runs through the handcart and the offering steps.
 // Route foot traffic around their street side before local separation. A
 // continuous tangent also keeps the lateral offset from jumping at bends.
@@ -379,40 +368,6 @@ function precomputeRoad(road) {
   }
   const first = road.pts[0], last = road.pts.at(-1);
   return { road, cum, total, closed: Math.hypot(last[0] - first[0], last[1] - first[1]) < .1 };
-}
-
-/**
- * Deterministic mirror of Agora market stall positions from `athens_living_props.js`
- * (seed 4060930) so dedicated market vendors stand cleanly behind each stall counter
- * and shoppers browse in front without ever clipping into tables or poles!
- */
-function computeAgoraMarketStalls() {
-  const rnd = mulberry32(4060930);
-  const panathenaic = ANCIENT_ROADS.find((r) => r.id === 'panathenaic_way')?.pts || [];
-  const clusters = [
-    { cx: -355, cz: -455, rx: 32, rz: 22, count: 16, rot: 0.2 },
-    { cx: -340, cz: -380, rx: 38, rz: 30, count: 26, rot: 0.05 },
-    { cx: -290, cz: -340, rx: 30, rz: 24, count: 18, rot: -0.15 },
-    { cx: -375, cz: -335, rx: 24, rz: 18, count: 12, rot: 0.1 },
-  ];
-  const stalls = [];
-  for (const c of clusters) {
-    let tries = 0;
-    let added = 0;
-    while (added < c.count && tries < c.count * 10) {
-      tries++;
-      const x = c.cx + (rnd() - 0.5) * c.rx * 2;
-      const z = c.cz + (rnd() - 0.5) * c.rz * 2;
-      if (panathenaic.length && distToPolyline(x, z, panathenaic) < 11.2) continue;
-      if (Math.hypot(x + 334, z + 476) < 24.0) continue;
-      if (Math.hypot(x + 348.6, z + 468.1) < 16.0) continue;
-      if (Math.hypot(x + 355.0, z + 408.0) < 23.0) continue; // Strictly clear of Agora SW Nymphaeum pools!
-      if (stalls.some((s) => Math.hypot(x - s.x, z - s.z) < 6.2)) continue;
-      stalls.push({ x, z, rotY: c.rot + (rnd() - 0.5) * 0.28 });
-      added++;
-    }
-  }
-  return stalls;
 }
 
 /**
@@ -1762,6 +1717,7 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
     ) return false;
     return (
       obj.name.startsWith('road-') ||
+      obj.name === 'ilissos-gravel-margin' ||
       hasAncestorNamed(obj, 'agora-perimeter-paving') ||
       hasAncestorNamed(obj, 'peripatos-south-slope-stairs') ||
       hasAncestorNamed(obj, 'athens-steep-road-stairs') ||
@@ -1770,10 +1726,11 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
     );
   });
 
-  // 2. Stoa weathered flagstones & seamless Sanctuary of Dionysus limestone court
+  // 2. Stoa flagstones, the festival court and its approaches.
   registerRoot(walkableRoots.livingProps, (obj) => (
+    obj.name === 'kerameikos-earth-apron' ||
     obj.name === 'athens-weathered-flagstones' ||
-    obj.name === 'v6-sanctuary-dionysus-seamless-limestone-court'
+    obj.name === 'v6-sanctuary-dionysus-beaten-earth-court'
   ));
 
   // 3. Acropolis summit marble paving terraces & Panathenaic approach stairs
@@ -1988,19 +1945,21 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
   // (eliminates G05/05 green-robed citizen spawning inside Kydathenaion marble herm & 06 left herm clipping!)
   const cityHermPedestalObs = [
     // 22 Crossroads & Agora Herms (`athens_living_props.js` buildVotivesHermsAndAltars)
-    [-388, -495, 1.65], [-380, -492, 1.65], [-372, -498, 1.65], [-392, -488, 1.65],
-    [-424, -342, 1.65], [-270, -295, 1.65], [-348, -455, 1.65], [-235, -310, 1.65],
-    [-460, -245, 1.65], [-551, -108, 1.65], [-210, -220, 1.65], [161, -210, 1.65],
+    [-380.1, -496.2, 1.65], [-380, -492, 1.65], [-372, -498, 1.65], [-389, -486.5, 1.65],
+    [...meliteStreet.herms[0],1.65], [-270, -295, 1.65], [-348, -455, 1.65], [-235, -310, 1.65],
+    [-460, -245, 1.65], [...meliteStreet.herms[1],1.65], [-210, -220, 1.65], [161, -210, 1.65],
     [25, 365, 1.65], [-670, -760, 1.65], [220, 66, 1.65], [242, -80, 1.65],
     [24, -290, 1.65], [-182, -330, 1.65], [176, 168, 1.65], [-72, 168, 1.65],
     [-492, -166, 1.65], [-358, -606, 1.65],
     // Round 59: Large livestock (horses, donkeys, oxen) & Panathenaic merchant cart & hero pair exclusion zones so ZERO walkers collide!
-    [-437.5, -541.5, 4.4], [-442.2, -547.2, 3.2], [-430.2, -534.8, 3.4], [-431.5, -543.5, 4.2], [-440.9, -544.1, 2.2], [-438.3, -545.6, 2.2], [-694.0, -776.5, 4.8], [-699.4, -791.4, 2.55], [-693.8, -785.2, 2.75], [221.40, 55.55, 2.2],
-    [-707.2, -796.2, 2.85], [-705.8, -797.6, 2.85], [-287.6, -384.6, 2.45], [-290.5, -375.5, 2.65],
-    [-351.8, -458.5, 2.65], [-322.0, -418.0, 2.65], [-688.5, -798.5, 2.65], [-703.5, -795.0, 2.45],
+    [-435.4, -530.8, 4.4], [-442.6, -536.9, 3.2], [-431.8, -529.6, 3.4], [-428, -548, 4.2], [-694.0, -776.5, 4.8], [-697.8, -790.2, 2.55], [-693.8, -785.2, 2.75], [221.40, 55.55, 2.2],
+    [-705.2, -794.2, 2.85], [-703.8, -795.6, 2.85], [-287.6, -384.6, 2.45],
+    [-351.8, -458.5, 2.65], [-687.7, -802.4, 2.65], [-742.2, -828.9, 2.45],
     // 7 R46 District Roadside Herms (incl. G05/05 Kydathenaion [146.5,-226.2] & 06 Melite [-514.2,-128.4]!)
-    [-438.2, -555.4, 1.65], [-421.5, -535.5, 1.65], [-294.8, -386.8, 1.65],
-    [-330.2, -425.0, 1.65], [-514.2, -128.4, 1.65], [146.5, -226.2, 1.75], [-704.2, -790.5, 1.65],
+    ...wayMarkers.map(({x,z})=>[x,z,1.65]),
+    ...Object.values(marketAnimals).map(({x,z})=>[x,z,2.65]),
+    [-514.2, -128.4, 1.65], [146.5, -226.2, 1.75], [-704.2, -790.5, 1.65],
+    ...kerameikosFurnishings.herms.map(({pos})=>[...pos,1.65]),
     // Agora Flower Stall Herm
     [-362.5, -471.5, 1.65],
   ];
@@ -2044,8 +2003,10 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
 
   const standingAgents = [];
   const seatedAgents = [];
-  const marketStalls = computeAgoraMarketStalls();
-  group.userData.streetObstacleColliders = { marketStalls, herms: cityHermPedestalObs };
+  const marketStalls = marketPitches().stalls.filter(s=>s.x>-410&&s.x<-240);
+  group.userData.streetObstacleColliders = {
+    marketStalls:[...marketObstacles(marketStalls),kerameikosFurnishings.stall], herms:cityHermPedestalObs
+  };
 
   // Floor sampling and street solids also serve doors, birds, carts and
   // the player. Stop here before constructing actors or requesting scans.
@@ -2114,7 +2075,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
       [32.0, 115.0, 4.6], [45.0, 116.0, 4.6], [128.0, 91.0, 4.6], [145.0, 104.0, 4.6],
       [128.0, 105.0, 4.6], [-42.0, 89.0, 4.6], [20.0, 87.0, 4.6],
       [-378.0, -454.0, 4.6], [-358.0, -504.0, 4.6], [-366.0, -432.0, 4.6],
-      [-322.0, -348.0, 4.6], [-428.0, -332.0, 4.6], [-282.0, -308.0, 4.6], [-712.0, -762.0, 4.6],
+      [-322.0, -348.0, 4.6], [meliteStreet.arbor.x,meliteStreet.arbor.z,4.6], [-282.0, -308.0, 4.6], [-712.0, -762.0, 4.6],
     ];
     for (let pi = 0; pi < pergolas.length; pi++) {
       if (Math.hypot(x - pergolas[pi][0], z - pergolas[pi][1]) < pergolas[pi][2]) return false;
@@ -2126,8 +2087,8 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
       [220.0, 53.5, fantasy ? 4.4 : 2.1],  // Lysikrates Choregic Shrine plinth, step corners & tripod brazier (clears `A05` & `P02` background citizen!)
       [222.0, 58.0, 1.8],  // Tripods foreground handbarrow
       [223.75, 56.10, 3.4], // P05 Hero Philosopher strict unobstructed camera & shoulder-clearance zone!
-      [-437.5, -541.5, 4.4], [-430.2, -534.8, 3.4], [-431.5, -543.5, 4.2], [-441.4, -545.2, 2.4], [-438.3, -545.6, 2.4], [-434.8, -548.8, 4.2], [-694.0, -776.5, 4.8], [221.40, 55.55, 2.2], // A08 horse + A07 donkey + P09 fountain/walker clearance!
-      [-442.2, -547.2, 3.2], // A06 Pack Donkey strict clearance zone (ZERO background citizen overlap behind pannier!)
+      [-435.4, -530.8, 4.4], [-431.8, -529.6, 3.4], [-428, -548, 4.2], [-441.4, -545.2, 2.4], [-438.3, -545.6, 2.4], [-434.8, -548.8, 4.2], [-694.0, -776.5, 4.8], [221.40, 55.55, 2.2], // A08 horse + A07 donkey + P09 fountain/walker clearance!
+      [-442.6, -536.9, 3.2], // A06 Pack Donkey strict clearance zone (ZERO background citizen overlap behind pannier!)
       [234.5, -38.0, 2.4], // Tripods supply cart (north of hero houses)
       [223.41, 44.6, 3.8], // 02 Nikias doorway oblique camera lens buffer (ZERO left-edge photobombers!)
       [225.0, 40.2, 3.8],  // 02 Nikias doorway far-left street-edge clearance
@@ -2832,7 +2793,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
   // =========================================================================
   const SEATED_POOL = [10, 11, 14, 13];
   const benchSeats = [
-    [-389, -492, 1.75], [-387, -484, 1.75], [-385, -476, 1.75], [-383, -468, 1.75],
+    [-382, -489.1, 1.75], [-387, -484, 1.75], [-385, -476, 1.75], [-383, -468, 1.75],
     [-374, -502, 1.92], [-371, -511, 1.92],
     [-356, -478, 0.45], [-340, -460, -2.4],
     [-102, -20, 0.12], [-82, -22, 0.15], [-64, -24, 0.08], [-46, -24, 0.06],
@@ -2987,7 +2948,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
         while (posM < arcLenM - 0.18) {
           if (inGroup) {
             const ang = a0 + posM / tier.rMid;
-            if (!isNearAisle(ang, 0.017)) {
+            if (layout.seatFits(ang, tier)) {
               const rSeat = tier.rMid + curvOff(ang, tier.idx) - 0.26 + (rnd() - 0.5) * 0.04;
               const lx = Math.cos(ang) * rSeat;
               const lz = bowlCenterZ - Math.sin(ang) * rSeat;
@@ -3094,7 +3055,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
       const as = aisleStandSpecs[ai];
       const tier = tiers[Math.min(tiers.length - 1, as.t)];
       const ang = aStart + (as.af + as.lat) * tierSpan;
-      const rStep = tier.rInner + 0.34 + curvOff(ang, tier.idx);
+      const rStep = layout.stairRadius(ang, tier);
       const [wx, wz] = localToWorld(Math.cos(ang) * rStep, bowlCenterZ - Math.sin(ang) * rStep);
       if (Math.hypot(wx - 92.0, wz - 106.0) < 8.8) continue;
       const yawToOrch = Math.atan2(orchWx - wx, orchWz - wz);
@@ -3103,7 +3064,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
         archIdx: as.arch,
         x: wx,
         z: wz,
-        fixedY: thBaseY + tier.yTop + 0.04,
+        fixedY: fantasy ? thBaseY + tier.yTop + 0.04 : walkableHeightAt(wx,wz),
         yaw: yawToOrch + as.yawOff,
         pitch: (rnd() - 0.5) * 0.04,
         roll: (rnd() - 0.5) * 0.04,
@@ -3765,7 +3726,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
     [220.0, 53.5, 3.4], [222.0, 58.0, 2.2], [234.5, -38.0, 2.3],
     [copyistStand.x, copyistStand.z, 2.25], // Keep the approach to Damon open.
     [223.75, 56.10, 2.4], // P05 Hero Philosopher clearance (ZERO colliding yellow-tunic man interpenetrating left hand!)
-    [-437.5, -541.5, 4.4], [-430.2, -534.8, 3.4], [-431.5, -543.5, 4.2], [-440.9, -544.1, 2.2], [-438.3, -545.6, 2.2], [-694.0, -776.5, 4.8], [221.40, 55.55, 2.2], // A08 horse + A07 donkey + P09/A12 hero pair clearance!
+    [-435.4, -530.8, 4.4], [-431.8, -529.6, 3.4], [-428, -548, 4.2], [-440.9, -544.1, 2.2], [-438.3, -545.6, 2.2], [-694.0, -776.5, 4.8], [221.40, 55.55, 2.2], // A08 horse + A07 donkey + P09/A12 hero pair clearance!
     [223.41, 44.6, 3.8], // 02 Nikias doorway camera clearance
     [225.0, 40.2, 3.8],  // 02 Nikias doorway far-left street-edge clearance
     // 6 Tripods marble street benches (fixes G02 citizen clipping inside bench!)
@@ -4558,18 +4519,16 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true} = {}
         const [wx, wz] = thToW(Math.cos(ang) * rVal, thLayH.bowlCenterZ - Math.sin(ang) * rVal);
         const yawToOrch = Math.atan2(orchHx - wx, orchHz - wz);
         heroPlacements.push({
-          zone: 'theatre', hi, x: wx, z: wz, fixedY: thBaseYH + yOff,
+          zone: 'theatre', hi, x: wx, z: wz, fixedY: fantasy ? thBaseYH + yOff : walkableHeightAt(wx,wz),
           yaw: yawToOrch + yawOff, sc: 1.00, stride: 0.0, ph, chiton, him, skin, hair,
         });
       };
       const t1 = thLayH.tiers[1];
-      // 1. Right-center radial stair aisle step 1 (dCam=12.7m, ndc.x=+0.40, feet.y=-0.50 — Sophocles turning to audience)
-      addThHero(0, 0.32, t1.rInner + 0.34 + thLayH.curvOff(thLayH.aStart + 0.32 * thLayH.tierSpan, t1.idx), t1.yTop + 0.04, -0.75, 0xcabca4, 0x3b4e5e, 0xc4926c, 0x352c25, 0.80);
-      // 2. Left radial stair aisle step 1 (dCam=12.0m, ndc.x=-0.84, feet.y=-0.55 — Usher w/ wooden bakteria staff)
-      addThHero(5, 0.68, t1.rInner + 0.34 + thLayH.curvOff(thLayH.aStart + 0.68 * thLayH.tierSpan, t1.idx), t1.yTop + 0.04,  0.70, 0xbdb098, 0x764036, 0xb6815c, 0x5c554e, 2.10);
-      // 3. Front-right orchestra rim walkway (cleanly ON TOP of marble orchestra rim, ZERO step clipping & ZERO seated merge in P10!)
+      const stair = u => thLayH.stairRadius(thLayH.aStart + u * thLayH.tierSpan, t1);
+      addThHero(0, 0.32, stair(.32), t1.yTop + 0.04, -0.75, 0xcabca4, 0x3b4e5e, 0xc4926c, 0x352c25, 0.80);
+      addThHero(5, 0.68, stair(.68), t1.yTop + 0.04,  0.70, 0xbdb098, 0x764036, 0xb6815c, 0x5c554e, 2.10);
+      // The two remaining figures stand on the orchestra floor.
       addThHero(4, 0.32, 10.45, 0.22, -0.55, 0x9e4c3a, 0xd8c6a8, 0xd2a37f, 0x362216, 3.40);
-      // 4. Front-left orchestra rim walkway (dCam=11.2m, ndc.x=-0.58, feet.y=-0.72 — Athenian matron in draped chiton)
       addThHero(3, 0.60, 10.75, 0.14,  0.65, 0xcfc2ab, 0x515d46, 0xcc9d79, 0x221812, 4.70);
     }
 

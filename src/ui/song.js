@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import { people, scenes, endings, restoreStage, nextStage, speaker } from '../living/song.js';
 import { reading, sampleReading } from '../living/diction.js';
 import { expression } from '../living/acting.js';
+import {porchVisit,oliveGateVisit} from '../arch/erechtheion-plan.js';
 import { fantasy } from '../data/period.js';
 
 const saveKey = 'athens.song.1';
@@ -12,10 +13,10 @@ const stops = [
     [218.5, 62.5, -0.29, 0.045]],
   ['Acropolis', 'Six maidens',
     'Look up at the south porch of the Erechtheion. Six carved women support the roof. Work on this Ionic temple spanned 421–406 BCE. This scene imagines it newly finished.',
-    [-26, -44, 0.14, 0.19]],
+    porchVisit],
   ['Pandroseion', 'Athena’s gift',
     'In the founding myth Athena gave the city an olive tree. Look through the gate west of the Erechtheion. The tree belongs to the sanctuary tradition. The steps, flowers and shape of the canopy are imagined.',
-    [-46.6, -63.65, -1.67, 0.22]],
+    oliveGateVisit],
 ];
 
 const byId = id => document.getElementById(id);

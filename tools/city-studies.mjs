@@ -1,7 +1,7 @@
-import {districtViews,monumentViews} from '../pipeline/district-views.mjs';
 // A named pass owns a durable receipt per location. Repeating the same
 // command resumes interrupted work and retries failures without re-rendering
 // complete sets. Historical and artistic approval are always independent.
+import {districtViews,monumentViews} from '../pipeline/district-views.mjs';
 import {existsSync,mkdirSync,readFileSync,openSync,closeSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';

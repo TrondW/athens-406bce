@@ -1,6 +1,8 @@
 import {suburbanVerge} from '../world/gymnasium-groves.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
 import {addIlissosMargins} from '../world/ilissos-margins.js';
+import {buildAgraiBridge} from './agrai-bridge.js';
+import {agraiAbutment} from './agrai.js';
 import { facadeGrid,lightFacade } from '../streaming/facade-light.js';
 import { koileSurface } from './koile.js';
 import { marbleRepairs } from './marble-workers.js';
@@ -1522,7 +1524,10 @@ function buildRoadCurbs(kerbMat) {
         const [a,b]=road.pts[i],[c,d]=road.pts[i+1];
         return [a+(c-a)*(z-b)/(d-b),z];
       };
-      sections=[[...road.pts.slice(0,3),atZ(2,-523)],[atZ(5,-294),...road.pts.slice(6)]];
+      const north=road.pts.findIndex(([,z])=>z>=-551);
+      const south=road.pts.findIndex(([,z])=>z>=-294);
+      sections=[[...road.pts.slice(0,north),atZ(north-1,-551)],
+        [atZ(south-1,-294),...road.pts.slice(south)]];
     }
     const subRuns = sections.flatMap(section=>splitPolylineExcludingRoads(section, otherRoads, isMajor ? 2.2 : 1.85, isMajor ? 5.0 : 4.2, excludeGore));
     const hw = road.width * 0.5 + (isMajor ? 0.32 : isLane ? 0.20 : 0.24);
@@ -2315,10 +2320,16 @@ export function streamBankSections() {
         const rc = ch - Math.floor(ch);
         const off = ilissos.width * 0.5 - 0.10 + (rc - 0.25) * 1.10;
         const alongOff = (c - 1.2) * 0.85 + (r2 - 0.5) * 0.9;
-        const px = bx + rx * side * off + tx * alongOff;
-        const pz = bz + rz * side * off + tz * alongOff;
-        const py = heightAt(px, pz) + 0.01;
+        let px = bx + rx * side * off + tx * alongOff;
+        let pz = bz + rz * side * off + tz * alongOff;
         const rad = c === 0 ? (0.40 + r1 * 0.22) : (0.16 + rc * 0.18);
+        // Carry the cluster downstream of the stone seat. Its offset
+        // from the water and the spacing between stones stay unchanged.
+        if (agraiAbutment(px,pz,rad*1.4)) {
+          px += 3.65*tx;
+          pz += 3.65*tz;
+        }
+        const py = heightAt(px, pz) + 0.01;
         // Smooth water-worn natural river cobbles: displace & compute smooth vertex normals WHILE INDEXED, then toNonIndexed!
         const bRaw = new THREE.IcosahedronGeometry(rad, 2);
         roughenRiverBoulder(bRaw, i * 5.1 + c * 17.3 + side * 2.9);
@@ -2462,6 +2473,7 @@ function buildStreamEmbankments() {
           const along = clumpShift + (tIdx - (nTufts - 1) * 0.5) * 0.42 + (rt - 0.5) * 0.65;
           const px = bx + rx * side * off + tx * along;
           const pz = bz + rz * side * off + tz * along;
+          if (agraiAbutment(px,pz,.47)) continue;
           // Strictly exclude boulders so NO reed tuft ever spears through a river stone!
           let hitsBoulder = false;
           for (let bi = 0; bi < boulderPlaced.length; bi++) {
@@ -3141,10 +3153,8 @@ function buildStreamBridges(kerbMat) {
     g.add(span);
   }
 
-  // Stone footbridges at the Ilissos crossings. The Panathenaic Way has
-  // its own crossing above. No second road crosses at the old dry site.
+  // The Agrai timber crossing has separate walkable and support meshes.
   const bridges = [
-    { x: 645, z: 438, rotY: -0.5, w: 7.8, l: 14.5 },   // Road to Artemis Agrotera crossing Ilissos
     { x: 145, z: 685, rotY: 0.3, w: 7.8, l: 14.5 },    // Itonian/Phaleron Road crossing Ilissos
   ];
   for (const b of bridges) {
@@ -3189,6 +3199,7 @@ function buildRoadMilestones(kerbMat) {
     if (!road) continue;
     const spacing = road.style === 'ceremonial' ? 42.0 : 68.0;
     const dense = densifyPolyline(road.pts, spacing);
+    let lastMarker=dense[0];
     for (let i = 1; i < dense.length - 1; i++) {
       const [x, z] = dense[i];
       const [nx, nz] = dense[i + 1];
@@ -3199,6 +3210,13 @@ function buildRoadMilestones(kerbMat) {
       const off = roadWidthAt(road,x,z) * 0.5 + 0.92;
       const mx = x + rx * side * off;
       const mz = z + rz * side * off;
+      if(id==='street_of_marble_workers'){
+        // Several close bends around the workshops are needed to fit
+        // the grade. Keep a single boundary stone per long frontage.
+        if(Math.hypot(x-lastMarker[0],z-lastMarker[1])<spacing*.8)continue;
+        if(ANCIENT_ROADS.some(r=>distToPolyline2D(mx,mz,r.pts)<roadWidthAt(r,mx,mz)*.5+.54))continue;
+        lastMarker=dense[i];
+      }
       // Keep camera positions & junctions clear
       if (Math.hypot(mx - (-455), mz - (-558)) < 10.0) continue;
       if (Math.hypot(mx - (-512), mz - (-135)) < 8.0) continue;
@@ -3957,7 +3975,10 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
 
   root.add(buildStreamEmbankments());
   root.add(buildStreetOfTheTripods(frontLight));
-  root.add(buildStreamBridges(kerbMat));
+  const crossings=buildStreamBridges(kerbMat);
+  const agrai=buildAgraiBridge(heightAt);
+  crossings.add(agrai.walk);
+  root.add(crossings,agrai.frame);
   if (fantasy) root.add(buildIlissosRotundaPrecinct(mats.ceremonial, kerbMat, vergeMat));
   root.add(buildAgoraStonePathsAndRunnels(mats.ceremonial, kerbMat));
   root.add(buildRoadMilestones(kerbMat));

@@ -138,3 +138,39 @@ test('east, south and west approaches rise in walkable steps and the retaining f
     assert.equal(world.resolveCapsule(p.x,p.z,walk(p.x,p.z)).hitTag,'monument:erechtheion-terrace');
   }
 });
+
+test('the open coffer, tiled slope and grating share a vertical sightline above the north recess',()=>{
+  const {north:n}=plan,{x,z}=n.well;
+  const up=new Vector3(0,1,0),down=new Vector3(0,-1,0);
+  const trace=(hall,p,d)=>new Raycaster(p,d).intersectObject(hall)[0];
+  for(const a of [-.35,0,.35])for(const b of [-.35,0,.35]){
+    const eye=at(x+a,n.floor+1.2,z+b);
+    assert.equal(trace(hall,eye,up),undefined);
+  }
+  const well=at(x,n.floor+1,z);
+  assert.equal(trace(hall,well,down).object.name,'erechtheion:north-grate');
+  const through=trace(hall,at(x+.05,n.floor+1,z+.05),down);
+  assert.equal(through.object.name,'erechtheion:north-recess');
+  near(through.point.y,base+n.floor-.113);
+  assert.ok(heightAt(through.point.x,through.point.z)<through.point.y);
+  assert.equal(world.resolveCapsule(well.x,well.z,base+n.floor).hitTag,'monument:erechtheion-well');
+  const neighbour=at(x,n.floor+1,z-(n.d-1.33)/5);
+  assert.equal(trace(hall,neighbour,up).object.name,'erechtheion:north-coffer-lids');
+  const compare=offlineMonument(()=>buildErechtheion({caryatidScan,northOpening:false}));
+  compare.updateMatrixWorld(true);
+  assert.equal(trace(compare,well,up).object.name,'erechtheion:north-coffer-lids');
+  near(trace(compare,well,down).point.y,base+n.floor);
+  assert.equal(compare.getObjectByName('erechtheion:north-wellhead'),undefined);
+});
+
+test('both north door rings have a hollow centre and a solid lower arc',()=>{
+  const {north:n}=plan;
+  const rings=hall.getObjectByName('erechtheion:north-fittings');
+  const direction=at(-1,0,0).sub(at(0,0,0)).normalize();
+  for(const sign of [-1,1]){
+    const hit=y=>new Raycaster(at(n.wall+.7,n.floor+y,n.z+sign*.24),direction,.05,.45)
+      .intersectObject(rings)[0];
+    assert.equal(hit(1.44-.083),undefined);
+    assert.ok(hit(1.44-.166));
+  }
+});

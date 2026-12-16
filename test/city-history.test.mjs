@@ -7,6 +7,7 @@ import { AthensCollisionWorld } from '../src/core/collision_world.js';
 import { MONUMENTS_406BCE } from '../src/data/monuments_406bce.js';
 import { bearingToRotY } from '../src/geo/enu.js';
 import { heightAt } from '../src/world/athens_heightfield.js';
+import { olympieionFloor } from '../src/arch/olympieion-plan.js';
 import { HISTORIC_GATES, THEMISTOCLEAN_WALL_RING as circuit, gatePlan, isInsideThemistocleanWall, distToPolylineWithTangent } from '../src/city/athens_master_plan.js';
 
 test('unreviewed, unsourced and unresolved reconstructions remain flagged independently of frame rates',()=>{
@@ -89,7 +90,7 @@ test('the wall clears the entire Olympieion podium, with a path between the inco
   world.populateMonumentsAndProps();
   world.populateFortificationWalls();
   const site=MONUMENTS_406BCE.olympieion_unfinished;
-  const [x,z]=site.enu,t=bearingToRotY(site.bearingDeg),y=heightAt(x,z)+4;
+  const [x,z]=site.enu,t=bearingToRotY(site.bearingDeg),y=olympieionFloor(site,heightAt);
   const at=(u,v)=>[x+u*Math.cos(t)+v*Math.sin(t),z-u*Math.sin(t)+v*Math.cos(t)];
   for(let v=-56;v<=56;v++){
     assert.equal(world.resolveCapsule(...at(0,v),y).hitTag,null);

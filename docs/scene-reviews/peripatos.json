@@ -31,10 +31,11 @@
         "subject": "Rooms on the western terrace",
         "status": "interpretation",
         "evidence": "The archaeological guide describes four rooms with pebble floors and couches. The porch may have been added to an earlier building. Hedvig von Ehrenheim discusses how the doorway positions allow eleven couches in each room. Dining, lodging and a possible association with healing remain debated.",
-        "model": "The four rooms are approximately 5.93 m square. The second room demonstrates the eleven-couch arrangement and the others are partly set out. The door offsets, woodwork, textiles, floor colours and pottery are reconstructions.",
+        "model": "The four rooms are approximately 5.93 m square. The second room demonstrates the eleven-couch arrangement and the others are partly set out. A strapped oil flask and sponge follow fifth-century Attic cup imagery. Their presence in these rooms, the door offsets, woodwork, textiles, floor colours and pottery are reconstructions.",
         "sources": [
           "https://www.odap.gr/wp-content/uploads/ebooks/Strolling_Through_the_Athens_of_Travelers.pdf#page=280",
-          "https://www.academia.edu/29755374/_Identifying_incubation_areas_in_pagan_and_Early_Christian_times_in_Proceedings_of_the_Danish_Institute_at_Athens_VI_2010_237_276"
+          "https://www.academia.edu/29755374/_Identifying_incubation_areas_in_pagan_and_Early_Christian_times_in_Proceedings_of_the_Danish_Institute_at_Athens_VI_2010_237_276",
+          "https://www.metmuseum.org/art/collection/search/670452"
         ]
       },
       {
@@ -42,10 +43,13 @@
         "subject": "Fountain and offering table",
         "status": "interpretation",
         "evidence": "The founding monument suggests a fountain, grove, altar and offering table inside the enclosure. An Archaic fountain survives on the western terrace. Evidence for the early altar and enclosure comes from the eastern terrace.",
-        "model": "The compact court brings the water and altar closer together than the archaeological evidence suggests. The draw basin, stone for a jug, offering table and two bowls illustrate activities in the enclosure. Their forms and positions are conjectural.",
+        "model": "The compact court brings water and altar closer together than the evidence suggests. Its small basin is an interpretive fixture distinct from the surviving deep square spring house. The jug stand, bronze dipper and cake in an offering bowl suggest daily use. The dipper follows a fifth-century example of uncertain Greek or Etruscan origin. These objects are not claimed as finds from the site.",
         "sources": [
           "https://www.odap.gr/wp-content/uploads/ebooks/Strolling_Through_the_Athens_of_Travelers.pdf#page=279",
-          "https://www.theacropolismuseum.gr/en/founding-stele-sanctuary-asklepios-telemachos-relief"
+          "https://www.theacropolismuseum.gr/en/founding-stele-sanctuary-asklepios-telemachos-relief",
+          "https://hydriaproject.info/en/case-studies/the-water-works-in-ancient-athens-acropolis-hill/waterworks",
+          "https://www.metmuseum.org/art/collection/search/251093",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/148477.pdf#page=25"
         ]
       }
     ]

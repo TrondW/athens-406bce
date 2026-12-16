@@ -92,7 +92,7 @@
         "status": "corrected",
         "subject": "Column feet",
         "evidence": "The west room has four Ionic columns. Doric shafts usually have no separate moulded base.",
-        "model": "Four circular bases in the west and 23 lower Doric shafts in the east now sit on individual bearing stones. Their dimensions and joint pattern are reconstructed.",
+        "model": "Four circular bases in the west and 23 lower Doric shafts in the east sit on individual bearing stones. The 46 outer drums and 12 porch drums bear directly on fitted blocks. Their dimensions and joints are reconstructed. The model keeps the beds level and omits the slight curvature of the original stylobate.",
         "sources": [
           "https://www.ysma.gr/en/monuments/parthenon/",
           "https://www.metmuseum.org/essays/architecture-in-ancient-greece"
@@ -149,6 +149,17 @@
           "https://perseus-aa.github.io/items/aa_62.html"
         ],
         "view": "sanctuary"
+      },
+      {
+        "status": "interpretation",
+        "subject": "Masonry in the western court",
+        "evidence": "The Acropolis Museum records a square wooden fitting, 11 cm wide and 6 cm deep, and a 3 cm diameter aligning pin from a Parthenon column. The Acropolis Restoration Service illustrates centring sockets, lifting bosses and the direct seating of the bottom drum.",
+        "model": "The loose drums illustrate a fitted socket and an empty one. These smaller drums, the work area, the timber bearers and the stair connecting the sloping game terrain to the western façade are conjectural. The temple is shown complete.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/node/23902",
+          "https://learnmore.ancienttemple.ysma.gr/constructing-the-temple/?lang=en"
+        ],
+        "view": "v011"
       }
     ]
   }

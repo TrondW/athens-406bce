@@ -2,7 +2,7 @@
 // Thompson (Hesperia 1, pp.100–104) describe the angle of the returns,
 // block beddings, terrace width and trampled filling. The timberwork is
 // hypothetical. Nothing survives of the speaker's platform itself.
-import {MeshBuilder,boxC,lathe,tube} from './geom.js';
+import {MeshBuilder,boxC,lathe,surface,tube} from './geom.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {bearingToRotY} from '../geo/enu.js';
 import {mulberry32} from '../core/rng.js';
@@ -206,6 +206,35 @@ function waterJug(m,p){
   m.wax.pop();
 }
 
+// A single seat pad set down by the water jug. In Aristophanes' Knights
+// the sausage seller offers Demos a cushion he has sewn for the Pnyx.
+// A pinched seam joins the stuffed upper face and compressed underside.
+function cushion(m,p){
+  const b=p.benches[1];
+  for(const mb of [m.cloth,m.linen])
+    mb.push().translate(b.x,p.floor+.469,b.z).rotateY(b.yaw).translate(.329,0,-.003).rotateY(-.05);
+  const ends=[0,.058,.092,.113,.125,.875,.887,.908,.942,1];
+  for(let i=0;i<ends.length-1;i++){
+    const mb=i%2?m.linen:m.cloth;
+    const from=ends[i],to=ends[i+1],warp=t=>from+(to-from)*t;
+    for(const upper of [true,false]){
+      const sample=(t,v,q)=>{
+        const u=warp(t),x=u*2-1,z=v*2-1;
+        const round=Math.sqrt(Math.max(0,(1-x**4)*(1-z**4)));
+        const seam=.031+.006*Math.sin(9*x+3*z)+.009*(x*z)**4;
+        const pinch=.007*round*(1-round)*Math.sin(32*x+5*z)*Math.cos(11*z);
+        const hollow=.011*Math.exp(-6*((x-.18)**2+(z+.21)**2));
+        q[0]=.283*x*(1-.056*z**8)+.004*Math.sin(5*z+6*x);
+        q[1]=upper?seam+(.058-hollow)*round+pinch:seam*Math.max(0,1-round*1.38);
+        q[2]=.205*z*(1-.059*x**8)+.004*Math.sin(9*x+2*z);
+      };
+      const aux=(t,v)=>[warp(t)*.566,v*.41,0,0];
+      surface(mb,sample,i===4?20:2,16,{flip:upper,aux});
+    }
+  }
+  for(const mb of [m.cloth,m.linen])mb.pop();
+}
+
 function scatteredStone(m,p,rand){
   // Irregular exposed rock and pressed-in limestone chips cluster at the
   // sides, leaving a worn approach through the middle of the assembly.
@@ -232,13 +261,14 @@ function scatteredStone(m,p,rand){
 // then translate by [east,heightAt(east,south),south] from pnyx_phase_1.
 export function buildPnyx(heightAt){
   const plan=pnyxPlan(heightAt),rand=mulberry32(4061223);
-  const mb=Object.fromEntries(['earth','limestone','rock','cedar','worn','pins','clay','wax'].map(k=>[k,new MeshBuilder()]));
+  const mb=Object.fromEntries(['earth','limestone','rock','cedar','worn','pins','clay','wax','cloth','linen'].map(k=>[k,new MeshBuilder()]));
   terrace(mb.earth,plan);
   retainingWall(mb.limestone,plan,rand);
   platform(mb,plan);
   for(const bench of plan.benches)seat(mb,plan,bench);
   papers(mb,plan);
   waterJug(mb,plan);
+  cushion(mb,plan);
   scatteredStone(mb.rock,plan,rand);
   return {plan,mb};
 }

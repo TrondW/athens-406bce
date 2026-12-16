@@ -23,6 +23,15 @@ const geometry = /* glsl */`
   float decodeZ(float d) { return exp2(d*22.0-6.0); }
 `;
 
+// Optional survey readback. Quantize view depth to centimetres over
+// 655 m. Use RGBA8 even on GPUs without floating-point colour targets.
+export const surveyDepth=geometry+/* glsl */`
+  void main(){
+    float cm=clamp(floor(-viewAt(vUv).z*100.+.5),0.,65535.);
+    gl_FragColor=vec4(floor(cm/256.),mod(cm,256.),0.,255.)/255.;
+  }
+`;
+
 // One half-resolution buffer carries ambient occlusion, illuminated fog and
 // surface depth. Both effects stop at the first solid surface along each ray.
 export const atmosphere = geometry + /* glsl */`

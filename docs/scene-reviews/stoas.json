@@ -7,11 +7,25 @@
         "view": "v025",
         "subject": "Royal Stoa",
         "status": "corrected",
-        "evidence": "The fifth-century arrangement had eight columns in front and four inside.",
-        "model": "The new Doric shafts have sixteen flutes. The internal upper tier follows a proposed reconstruction.",
+        "evidence": "The fifth-century arrangement had eight columns in front and four inside. One step survives below the stylobate. Slabs 0.79 m wide ran along three sides of the clay floor and supported seating. The passage to the Stoa of Zeus was narrow.",
+        "model": "The internal upper tier and 3.20 m outer shaft height follow the proportions of Shear’s restored elevation. Seat profiles and the 0.22 m rise are estimates. Moving the map centre 3.20 m along the axis separates the south wall from the northern wing of Zeus.",
         "sources": [
           "https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=3",
+          "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=1&view=ktirio",
           "https://perseus-aa.github.io/items/aa_74.html"
+        ]
+      },
+      {
+        "view": "v025",
+        "subject": "Lithos and northern law porch",
+        "status": "corrected",
+        "evidence": "Shear records a worn limestone slab measuring 2.95 by 0.95 m and a northern extension with 0.33 m columns on individual supports. The base of a group of adjoining stelai survives. A decree of 409/8 orders the republication of a law of Draco in front of the stoa.",
+        "model": "Adopted the proposed date around 410 for the northern porch. The southern addition is omitted. The roof form, position of the displayed tablets and height of the Lithos are interpretive. The ruled fields suggest writing without claiming a transcription.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=11",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=19",
+          "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=1&view=ktirio",
+          "https://atticinscriptions.com/inscription/IGI3/104"
         ]
       },
       {
@@ -19,9 +33,11 @@
         "subject": "Stoa of Zeus",
         "status": "corrected",
         "evidence": "Six columns stood across each wing. The paintings of Euphranor belong to the fourth century.",
-        "model": "Restored both returns, seven inner Ionic columns and the exterior rhythm. Removed the copied picture gallery.",
+        "model": "Both returns, the seven inner Ionic columns and the central hall now stand on a continuous four-course platform. The dark lowest step and alternating marble colours follow published reconstructions. The 0.24 m rise and earth grading around it are estimates. No later painting cycle appears here.",
         "sources": [
           "https://www.ascsa.edu.gr/uploads/media/hesperia/146486.pdf#page=31",
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_hesperia_supplements/HS8.pdf#page=437",
+          "https://www.athens-agora.gr/project/?lang_id=en&pid=11&view=ktirio",
           "https://perseus-aa.github.io/items/aa_77.html"
         ]
       },
@@ -29,8 +45,8 @@
         "view": "poikile",
         "subject": "Painted Stoa",
         "status": "corrected",
-        "evidence": "Excavated supports establish a cylindrical bearing above a limestone block.",
-        "model": "Added the bearing and smooth Ionic interior shafts. The overall length and panel arrangement remain estimates.",
+        "evidence": "Excavated supports establish a cylindrical bearing above a limestone block. Shear measures a 0.317 m tread and a 0.245 m riser. The western end had an extra step.",
+        "model": "Three courses face the square and four turn the west corner. The wall paintings now have continuous wooden supports. The overall length, panel arrangement, surface art and the earth slope beyond the lowest course remain interpretive.",
         "sources": [
           "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf",
           "https://perseus-aa.github.io/items/aa_78.html"

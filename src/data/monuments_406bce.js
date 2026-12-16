@@ -176,11 +176,13 @@ export const MONUMENTS_406BCE = {
     name: 'Royal Stoa (Stoa Basileios — Site of Euthyphro)',
     district: 'Agora (NW)',
     completed: 'c. 500 / mid-5th c. BCE',
-    enu: [-383.37, -509.36],
+    // The map polygon centre put the south wall across the north wing
+    // of Zeus. Fit the two surveyed plans 3.20 m farther up this axis.
+    enu: [-382.17, -512.33],
     bearingDeg: 112.0, // Opens ESE onto Panathenaic Way
     W: 17.72,
     D: 7.18,
-    source: 'OSM way/145662887 + ASCSA',
+    source: 'OSM way/145662887 + ASCSA, local registration adjusted 3.20 m',
   },
   stoa_zeus: {
     stoaPlan: 'zeus',
@@ -205,21 +207,27 @@ export const MONUMENTS_406BCE = {
     source: 'OSM node/8262155401 + ASCSA',
   },
   old_bouleuterion_metroon: {
+    council: 'archives',
     name: 'Old Bouleuterion / Metroon (State Archives)',
     district: 'Agora (W)',
     completed: 'c. 500 BCE',
     enu: [-413.31, -413.84],
-    bearingDeg: 99.8,
+    bearingDeg: 189.8, // Doorways face the square south of the two halls.
+    H: 6.4,
     W: 23.3,
     L: 23.8,
     source: 'OSM way/145662909 + ASCSA',
   },
   new_bouleuterion: {
+    council: 'chamber',
     name: 'New Bouleuterion (Council of 500)',
     district: 'Agora (W)',
     completed: 'c. 412 BCE',
-    enu: [-428.56, -404.01],
-    bearingDeg: 99.7,
+    // Place the eastern passage west of the old foundations. The
+    // centroid of the mapped remains put the two buildings in conflict.
+    enu: [-436.28, -409.70],
+    bearingDeg: 189.7,
+    H: 7.2,
     W: 17.5,
     L: 22.5,
     source: 'OSM way/145662894 + ASCSA',
@@ -290,14 +298,14 @@ export const MONUMENTS_406BCE = {
     source: 'OSM way/145662899 + ASCSA',
   },
   state_prison: {
-    name: 'State Prison (Desmoterion)',
+    name: 'Poros Building (possible State Prison)',
     district: 'SW of Agora (Industrial Dist.)',
     completed: 'c. 450 BCE',
     enu: [-477.02, -247.17],
-    bearingDeg: 102.6,
-    W: 17.0,
-    L: 40.0,
-    source: 'OSM way/145662930 + ASCSA',
+    bearingDeg: 5.3,
+    W: 16.50,
+    L: 37.56,
+    source: 'OSM way/145662930 centre, Crosby, Hesperia 20 (1951) p. 170 n. 53. Bearing inferred.',
   },
   simon_shoemaker: {
     name: 'House & Shop of Simon the Shoemaker',

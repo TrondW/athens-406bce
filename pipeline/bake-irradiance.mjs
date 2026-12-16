@@ -8,22 +8,19 @@ import {HERO_ENTERABLE_BUILDINGS,buildEnterableShell} from '../src/streaming/int
 import {MeshBasicMaterial} from 'three/webgpu';
 import {BoxGeometry,Matrix4,Vector3,Color} from 'three';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
-import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
+import {buildSouthCliffGeometry,buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
 import {buildAthensRoadsAndWaterworks,tripodsGround} from '../src/city/athens_roads.js';
 import {MONUMENTS_406BCE as monuments} from '../src/data/monuments_406bce.js';
 import {bearingToRotY} from '../src/geo/enu.js';
 import {computeAthensSkyState} from '../src/geo/ephemeris.js';
 import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
-import {zeusSection,zeusRoof,zeusBase} from '../src/arch/zeus-roof.js';
-import {southStoaPlan,southStoaBase} from '../src/arch/south-stoa.js';
 import {hephaisteionLevel,hephaisteionPlan} from '../src/arch/hephaisteion.js';
-import {asclepieionPlan} from '../src/arch/asclepieion.js';
 import {ilissosPlan} from '../src/arch/ilissos.js';
 import {buildDionysosSkene} from '../src/arch/dionysos-skene.js';
 import {buildDionysosAuditorium} from '../src/arch/dionysos-auditorium.js';
 import {buildPnyx} from '../src/arch/pnyx.js';
-import {buildUnfinishedOlympieion,buildPropylaea,buildErechtheion,buildOdeionOfPericles} from '../src/world/athens_monuments.js';
+import {buildPorosBuilding,buildRoyalStoa,buildZeusStoa,buildPaintedStoa,buildSouthStoa,buildAsclepieion,buildUnfinishedOlympieion,buildCouncilHall,buildAgoraTholos,buildPropylaea,buildErechtheion,buildOdeionOfPericles} from '../src/world/athens_monuments.js';
 import {maidenGeometry,offlineMonument,visitMonument} from './monument-models.mjs';
 import {barrowPose} from '../src/city/barrow.js';
 import {buildParthenon,parthenonFloor,approaches,parthenon as p,chamberLamps} from '../src/arch/parthenon.js';
@@ -50,6 +47,14 @@ console.log('House placements',placements.reduce((n,l)=>n+l.length,0));
 const ground=(x,z)=>heightAt(...summitPoint(x,z));
 const base=Math.max(ground(0,0)+1.55,...[-.5,0,.5].flatMap(x=>[-.5,0,.5].map(z=>ground(x*(p.W+4),z*(p.L+4))+.45)));
 const profile=approaches(base,heightAt), temple=monuments.parthenon;
+// Use the actual porches and entrances in the tracer. A filled-in bounding
+// box shades the whole space below a colonnade or a clerestory.
+const civicSites={
+  state_prison:buildPorosBuilding,royal_stoa:buildRoyalStoa,stoa_zeus:buildZeusStoa,stoa_poikile:buildPaintedStoa,
+  south_stoa_i:buildSouthStoa,asclepieion:buildAsclepieion,tholos:buildAgoraTholos,
+  old_bouleuterion_metroon:()=>buildCouncilHall(monuments.old_bouleuterion_metroon),
+  new_bouleuterion:()=>buildCouncilHall(monuments.new_bouleuterion)
+};
 const sun=computeAthensSkyState({localSolarHour:15.25}).sun.dir;
 const regions=[
   // centre X, centre Z, width/depth (m), receiving texels, volume resolution and step Y
@@ -84,6 +89,7 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
     }
   }
   const within=(x,z,margin=24)=>Math.abs(x-cx)<=W/2+margin&&Math.abs(z-cz)<=D/2+margin;
+  if(city||summit)mesh(buildSouthCliffGeometry(),new Matrix4(),[.397,.341,.275]);
   const step=city?8:1.5, pad=city?40:21;
   for(let x=ox-pad;x<ox+W+pad;x+=step)for(let z=oz-pad;z<oz+D+pad;z+=step){
     const pt=(u,v)=>new Vector3(u,heightAt(u,v)-.055,v);
@@ -124,7 +130,7 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
     const [x,z]=t.enu, width=t.W||2*t.radius, depth=t.L||t.D||2*t.radius;
     if(key==='pnyx_phase_1'){
       const base=pose(x,heightAt(x,z),z,bearingToRotY(t.bearingDeg));
-      const colors={earth,limestone:marble,rock:[.37,.34,.28],clay:[.37,.148,.072]};
+      const colors={earth,limestone:marble,rock:[.37,.34,.28],clay:[.37,.148,.072],cloth:[.25,.046,.026],linen:[.56,.45,.28]};
       for(const [name,part] of Object.entries(buildPnyx(heightAt).mb)){
         if(!part.empty)mesh(part.geometry(),base,colors[name]??timber);
       }
@@ -139,7 +145,7 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
     if(key==='theatre_dionysus'){
       const base=pose(x,heightAt(x,z),z,bearingToRotY(t.bearingDeg));
       for(const [name,part] of Object.entries(buildDionysosAuditorium(heightAt).mb)){
-        if(!part.empty)mesh(part.geometry(),base,name==='earth'?earth:name==='stone'||name==='base'?marble:timber);
+        if(!part.empty)mesh(part.geometry(),base,(name==='orchestra'||name==='earth')?earth:name==='stone'||name==='base'?marble:timber);
       }
       const colors={frame:timber,cedar:timber,plaster:marble,red:[.31,.05,.02],blue:[.04,.08,.14]};
       for(const [name,part] of Object.entries(buildDionysosSkene().mb)){
@@ -158,6 +164,15 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
       });
       continue;
     }
+    if(Object.hasOwn(civicSites,key)){
+      const hall=offlineMonument(civicSites[key]);
+      visitMonument(hall,(label,g,m,finish)=>{
+        const name=finish+' '+label;
+        mesh(g,m,/timber|cedar|boards|rafters|doorways/i.test(name)?timber:/terracotta|cinnabar|tile/i.test(name)?
+          [.42,.155,.068]:/poros|plasterBrick/.test(name)?[.55,.438,.322]:marble);
+      });
+      continue;
+    }
     if(key==='odeion_pericles'){
       visitMonument(offlineMonument(buildOdeionOfPericles),(_,g,m,finish)=>{
         const color=finish==='stone:terracotta'?[.42,.17,.078]:finish==='stone:timber'?timber:
@@ -167,46 +182,6 @@ for(const [id,cx,cz,W,D,w,h,nx,ny,nz,dy] of regions){
       continue;
     }
     if(!(width>0&&depth>0))continue;
-    if(key==='stoa_zeus'){
-      const p=zeusSection(t),roof=zeusRoof(p);
-      const base=pose(x,zeusBase(t,p,heightAt),z,bearingToRotY(t.bearingDeg));
-      const solid=(u,v,w,d,h,b=0)=>mesh(box,base.clone().multiply(pose(u,b+h/2,v,0,w,h,d)),marble);
-      for(const part of ['stone','timber','pan'])
-        mesh(roof[part],base,part==='timber'?timber:part==='pan'?[.42,.17,.078]:marble);
-      solid(0,0,p.W,p.D,3.5,p.floor-3.5);
-      solid(0,-p.D/2+.32,p.W,.65,p.doric,p.step);
-      for(const s of [-1,1]){
-        solid(s*(p.W/2-.32),0,.65,p.D,p.doric,p.step);
-        solid(s*p.span,(p.D+p.depth)/2,p.width,p.depth,3.5,p.floor-3.5);
-        solid(s*(p.W/2-.31),p.D/2+(p.depth-2.90)/2,.62,p.depth-2.20,p.doric,p.step);
-      }
-      for(const [u,v] of p.order.columns)solid(u,v,.786,.786,p.doric,p.step);
-      for(const u of p.order.inner.xs)solid(u,0,.686,.686,p.ionic,p.floor);
-      continue;
-    }
-    if(key==='south_stoa_i'){
-      const p=southStoaPlan(t),y=southStoaBase(t,heightAt)+p.floor;
-      const base=pose(x,y,z,bearingToRotY(t.bearingDeg));
-      const solid=(u,v,w,d,h,b=0)=>mesh(box,base.clone().multiply(pose(u,b+h/2,v,0,w,h,d)),marble);
-      for(const w of p.walls)solid(w.x,w.z,w.width,w.depth,p.wallH);
-      for(const door of p.doors)solid(door.x,door.z,door.across?door.t:door.span,
-        door.across?door.span:door.t,p.wallH-p.doorH,p.doorH);
-      for(const [u,v] of p.columns)solid(u,v,p.exterior.diameter,p.exterior.diameter,p.exterior.height);
-      for(const u of p.inner.xs)solid(u,p.inner.z,p.inner.diameter,p.inner.diameter,p.inner.height);
-      solid(0,0,p.W,p.D,.73,p.wallH);
-      solid(0,0,p.W,p.D,3.5,-3.5);
-      continue;
-    }
-    if(key==='asclepieion'){
-      const hall=asclepieionPlan(), [sx,sz]=hall.enu;
-      const base=pose(sx,t.westPorch.terrace+hall.lift,sz,bearingToRotY(t.bearingDeg));
-      const solid=(x,z,w,d,h,y=0)=>mesh(box,base.clone().multiply(pose(x,y+h/2,z,0,w,h,d)),marble);
-      for(const w of hall.walls)solid(w.x,w.z,w.width,w.depth,hall.wallH);
-      for(const col of hall.columns)solid(col.x,col.z,hall.diameter,hall.diameter,hall.colH);
-      for(const ob of [hall.altar,hall.spring,hall.trapeza,...hall.enclosure])solid(ob.x,ob.z,ob.width,ob.depth,ob.height);
-      solid(0,0,hall.W,hall.D,.65,hall.wallH);
-      continue;
-    }
     if(key==='hephaisteion'){
       const p=hephaisteionPlan('open'),base=pose(x,hephaisteionLevel(heightAt),z,bearingToRotY(t.bearingDeg));
       const solid=(x,z,w,d,h,y=0)=>mesh(box,base.clone().multiply(pose(x,y+h/2,z,0,w,h,d)),marble);

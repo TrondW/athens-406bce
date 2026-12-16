@@ -390,3 +390,54 @@ test('Nike, the stone inlays and the recessed figures survive the single-draw ca
   assert.equal(base.attributes.position.getY(0),position.getY(0));
   base.dispose();sculpture.dispose();
 });
+
+test('all outside and porch drums bear on one flush stone, even at the contracted corners',async()=>{
+  const {Mesh,Raycaster,Vector3}=await import('three');
+  const dressed=new Mesh(temple.mb.dressed.geometry());
+  const probe=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,.04);
+  for(const [name,d,y,n] of [['columns',plan.D,0,46],['porchColumns',plan.pD,plan.floorY,12]]){
+    const {geometry,matrices}=temple.inst.get(name);
+    assert.equal(matrices.length,n);
+    geometry.computeBoundingBox();
+    for(const m of matrices){
+      // Check the actual bottom plane at the centre and just inside the
+      // outer rim, accounting for the four possible abacus orientations.
+      for(let j=0;j<=8;j++){
+        const a=j*Math.PI/4,r=j===8?0:d*.487;
+        const foot=new Vector3(Math.cos(a)*r,geometry.boundingBox.min.y,Math.sin(a)*r).applyMatrix4(m);
+        assert.ok(Math.abs(foot.y-y)<1e-5,'tilted foot on '+name);
+        probe.ray.origin.copy(foot);
+        probe.ray.origin.y+=.02;
+        const hit=probe.intersectObject(dressed,false)[0];
+        assert.ok(hit && Math.abs(hit.point.y-y)<1e-5,'missing seat at '+foot.toArray());
+        assert.ok(hit.face.normal.y>.999,'bevel or joint below the drum');
+        assert.ok(Math.abs(parthenonFloor(profile,...summitPoint(foot.x,foot.z))-profile.base-y)<1e-5);
+      }
+      const top=new Vector3(0,geometry.boundingBox.max.y,0).applyMatrix4(m);
+      assert.ok(Math.abs(top.y-parthenon.colH)<1e-5);
+    }
+  }
+  dressed.geometry.dispose();
+});
+
+test('west stair sides and high retaining face stop a walker but leave the treads and stone ledge open',()=>{
+  const {axis,half}=profile.flights[0];
+  const at=(x,z)=>summitPoint(x,z);
+  for(const z of [-38,-41,-44,-46]){
+    const mid=at(axis,z);
+    const y=parthenonFloor(profile,...mid);
+    assert.equal(world.resolveCapsule(...mid,y).hitTag,null);
+    for(const side of [-1,1]){
+      const wall=at(axis+side*(half+.2),z);
+      assert.equal(world.resolveCapsule(...wall,y).hitTag,'monument:parthenon-stair-side');
+      const near=at(axis+side*(half+.58),z);
+      const ground=heightAt(...near);
+      assert.equal(world.resolveCapsule(...near,ground).hitTag,'monument:parthenon-stair-side');
+    }
+  }
+  const face=at(-7,-37.24),ledge=at(-7,-36.53);
+  assert.equal(world.resolveCapsule(...face,heightAt(...face)).hitTag,'monument:parthenon-podium');
+  const y=parthenonFloor(profile,...ledge);
+  assert.ok(Math.abs(y-profile.base+1.53)<1e-6);
+  assert.equal(world.resolveCapsule(...ledge,y).hitTag,null);
+});

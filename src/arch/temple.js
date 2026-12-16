@@ -101,6 +101,8 @@ export function crepidoma(B, W, L, o = {}) {
     // core
     box(mb, [-w / 2 + 0.25, y0, -l / 2 + 0.25], [w / 2 - 0.25, y1 - 0.02, l / 2 - 0.25], 0, [0.2, 0, 0, 0], { top: k === 0 ? undefined : false });
     if (detail < 0.35) { box(mb, [-w / 2, y0, -l / 2], [w / 2, y1, l / 2], 0.02, [0, 0.6, 0.15, 0]); continue; }
+    // A fitted stylobate supplies its own perimeter in the dressed mesh.
+    if(k===0 && o.stylobateDepth)continue;
     // perimeter blocks (stone courses)
     const sides = [
       { a: [-w / 2, l / 2], b: [w / 2, l / 2] }, { a: [w / 2, l / 2], b: [w / 2, -l / 2] },
@@ -150,7 +152,8 @@ export function crepidoma(B, W, L, o = {}) {
     if (A.braziers !== false) for (const s of [-1, 1]) B.info.braziers.push({ pos: [s * w * 0.25, fy, l / 2 + t - 0.9], dir: [0, 0, 1], size: 0.9, tag: 'terrace-podium', needsStand: true });
   }
   // top paving of the stylobate (inside the colonnade)
-  box(mb, [-W / 2 + 0.8, -0.03, -L / 2 + 0.8], [W / 2 - 0.8, 0.0, L / 2 - 0.8], 0, [0.05, 0, 0, 5.18]);
+  const inset=o.stylobateDepth??.8;
+  box(mb, [-W / 2 + inset, -0.03, -L / 2 + inset], [W / 2 - inset, 0.0, L / 2 - inset], 0, [0.05, 0, 0, 5.18]);
   B.occBox([-w / 2, fy - 1, -l / 2], [w / 2, 0, l / 2]);
 }
 
@@ -319,7 +322,7 @@ export function peripteralTemple(o = {}) {
   // The ground sampler must never pick up roof or entablature triangles.
   if (o.walkableFloor) B.mb.paving = new MeshBuilder();
   const paving = B.mb.paving ?? B.marble;
-  crepidoma(B, W, L, { paving, steps: o.steps ?? 3, stepH: o.stepH ?? 0.5, tread: o.tread ?? 0.7, seed, detail, foundation: o.foundation ?? 4, arcade: o.arcade });
+  crepidoma(B, W, L, { paving, stylobateDepth:o.stylobateDepth, steps: o.steps ?? 3, stepH: o.stepH ?? 0.5, tread: o.tread ?? 0.7, seed, detail, foundation: o.foundation ?? 4, arcade: o.arcade });
   const crepH = (o.steps ?? 3) * (o.stepH ?? 0.5);
   if (o.stairs) {
     const zf = L / 2 + (o.steps ?? 3) * (o.tread ?? 0.7);
@@ -338,6 +341,12 @@ export function peripteralTemple(o = {}) {
     const tilt = 0.0035;
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.sign(z) * tilt * (Math.abs(z) > az - 0.1 ? 1 : 0), rot, Math.sign(x) * tilt * (Math.abs(x) > ax - 0.1 ? 1 : 0), 'XYZ'));
     m4.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(1, 1 + (r - 0.5) * 0.0015, 1));
+    if(o.stylobateDepth){
+      // Retain the inward offset of the capital. Incline the axis without
+      // rotating either bearing plane away from the stone touching it.
+      m4.elements[1]=m4.elements[9]=0;
+      m4.elements[5]=1;
+    }
     B.addInstance('columns', colGeo.geometry, m4);
     B.occCyl(x, z, D / 2, 0, colH);
   }
@@ -423,7 +432,8 @@ export function peripteralTemple(o = {}) {
   // ---------------------------------------------------------------- cella + porches
   // cella platform (2 low steps)
   box(paving, [-cw / 2 - 0.6, 0, zPorchB - D * 0.8], [cw / 2 + 0.6, floorY * 0.5, zPorchF + D * 0.8], 0.02, [0.1, 0.8, 0.1, 5.15]);
-  box(paving, [-cw / 2 - 0.2, floorY * 0.5, zPorchB - D * 0.6], [cw / 2 + 0.2, floorY, zPorchF + D * 0.6], 0.02, [0.1, 0.8, 0.1, 5.15]);
+  const porchBed=o.stylobateDepth?floorY-.0052:floorY;
+  box(paving, [-cw / 2 - 0.2, floorY * 0.5, zPorchB - D * 0.6], [cw / 2 + 0.2, porchBed, zPorchF + D * 0.6], o.stylobateDepth ? .003 : .02, [0.1, 0.8, 0.1, 5.15]);
   const wallTop = ceilY;
   cella(B, { cw, z0, z1, t, h: wallTop, floorY, doorW, doorH: Math.min(colH * 0.85, wallTop - floorY - 1.5), frontAntae: plan.frontAntae ?? porchDepth - 0.4 * D,
     backAntae: plan.backAntae ?? porchDepth - 0.4 * D, solidBack: o.solidBack,

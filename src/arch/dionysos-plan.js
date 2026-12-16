@@ -6,6 +6,12 @@ const half=.18*tierSpan,cos=Math.cos(half);
 const axes=aisleFracs.map(f=>aStart+f*tierSpan);
 const halfStair=.705,orchestraY=.225;
 
+// The side approaches and stage share the inner edge of the retaining
+// wall. The collision boxes also use these dimensions.
+export const dionysosTerrace=Object.freeze({
+  half:16.8,front:10.5,rear:26.25,base:-6,sideThickness:.41,endOverlap:.17,
+});
+
 // Radius is measured on the mitre between two straight banks. At a
 // bank's midpoint each course is nearer the orchestra by a factor cos(h).
 export function dionysosSeatingPlan(){
@@ -30,10 +36,21 @@ export function dionysosSeatingPlan(){
   r+=.9;
   // Keep optional spectator placement in the same coordinate frame as
   // the seating. An observer sits 26 cm forward of the old radial centre.
-  const curvOff=(a,i)=>{
+  const bankScale=a=>{
     const mid=a<axes[1]?axes[0]:a<axes[3]?axes[2]:axes[4];
+    return cos/Math.cos(a-mid);
+  };
+  const curvOff=(a,i)=>{
     const r=rows[i].rMid-(rows[i].kind==='landing'?0:.26);
-    return r*(cos/Math.cos(a-mid)-1);
+    return r*(bankScale(a)-1);
+  };
+  // The second of three treads is centred on the row in each bank.
+  // Measure the aisle margin in metres so the first rows retain room
+  // for a shoulder even where the flights converge.
+  const stairRadius=(a,tier)=>tier.rMid*bankScale(a);
+  const seatFits=(a,tier)=>{
+    const r=(tier.rMid-.26)*bankScale(a);
+    return axes.every(axis=>Math.abs(r*Math.sin(a-axis))>halfStair+.27);
   };
   // A plain timber handrail follows each exposed drop. Endpoints include
   // the rail height. Collision uses the same plan and footprint as the mesh.
@@ -59,7 +76,7 @@ export function dionysosSeatingPlan(){
     rail(mid,high);
     rail(high,rim[i]);
   }
-  return {rails,aStart,aEnd,tierSpan,bowlCenterZ,aisleFracs,curvOff,tiers,diazoma,rows,
+  return {rails,aStart,aEnd,tierSpan,bowlCenterZ,aisleFracs,curvOff,stairRadius,seatFits,tiers,diazoma,rows,
     rimR:r,rimY:y,axes,cos,halfStair,orchestraY,half};
 }
 

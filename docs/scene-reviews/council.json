@@ -4,11 +4,35 @@
     "yearBCE": 406,
     "findings": [
       {
+        "view": "v032",
+        "subject": "Old council house and state archives",
+        "status": "corrected",
+        "evidence": "The earlier hall measured about 23.30 m east to west and 23.80 m north to south at the foundations. Excavators proposed a southern lobby with two entrances and two steps. A partly colonnaded entrance is another reconstruction. The building may have held records and the cult of the Mother of the Gods by 406 BCE.",
+        "model": "The lobby opens south through paired timber doors. The inner archive doors remain closed. The two end benches, framing, paint, roof height and extra treads on the sloping edge are conjectural.",
+        "sources": [
+          "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=7&view=ktirio",
+          "https://perseus-aa.github.io/items/aa_59.html",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146486.pdf#page=128"
+        ]
+      },
+      {
+        "view": "v032",
+        "subject": "New council house",
+        "status": "corrected",
+        "evidence": "The new hall was west of the old one and slightly higher. The long axis of its 22.5 by 17.5 m foundations runs north to south. Thompson proposed entries at the north and south ends of an eastern passage. The approach became more monumental in the Hellenistic period.",
+        "model": "The new building is shifted west from the mapped centroid to clear the old walls. Its closed doors face north and south near the east edge. The high windows, door positions and roof are interpretive. Neither façade carries a later porch.",
+        "sources": [
+          "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=9&view=ktirio",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146486.pdf#page=156",
+          "https://www.researchgate.net/publication/323739491_Situating_Deliberative_Rhetoric_in_Ancient_Greece_The_Bouleuterion_as_a_Venue_for_Oratorical_Performance"
+        ]
+      },
+      {
         "view": "v033",
         "subject": "Tholos entrance",
         "status": "corrected",
         "evidence": "The eastern propylon belongs to the Augustan phase. The Classical building had a door to the east and a kitchen to the north.",
-        "model": "Removed the porch and turned the entrance toward the square. The service wing is schematic. The round hall remains closed.",
+        "model": "The east entrance has two timber leaves on a projecting stone sill without the Augustan propylon. The bronze fittings, circular stair, windows and outline of the kitchen are conjectural. The round hall remains closed.",
         "sources": [
           "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=14&view=ktirio",
           "https://perseus-aa.github.io/items/aa_85.html"

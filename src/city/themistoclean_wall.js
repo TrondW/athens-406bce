@@ -16,6 +16,7 @@ import { heightAt } from '../world/athens_heightfield.js';
 import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, ANCIENT_ROADS, gatePlan, gateCourt, gateClosure, wallTowers } from './athens_master_plan.js';
 import {courtTower,courtDoors} from './kerameikos-gates.js';
 import {stoneFaces,stoneBed,coreWidth} from './kerameikos-stone.js';
+import {beamSpacing,deckRebate,galleryFinish} from './kerameikos-walk.js';
 import { mulberry32 } from '../core/rng.js';
 
 function nonIdx(g) {
@@ -746,6 +747,9 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     // The phase-2 repair is securely attested only in the Kerameikos.
     // Limit the fitted faces to the western approach and Dipylou run.
     const kerameikos=closed && [gate0,gate1].some(g=>g?.id==='sacred'||g?.id==='dipylon');
+    const gallery=closed&&gate0?.id==='dipylon'
+      ? galleryFinish(stations,halfT,yRampartTop,towers)
+      : null;
     if(!isLongWall){
       const half=halfT+.29;
       const core=kerameikos?coreWidth(2*half)*.5:half;
@@ -871,7 +875,11 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
         // Merlon body (extends slightly into breastwork so sloped walls have zero gaps)
         rampartGeos.push(makeSlopedWallBox(merlonW, merlonH + 0.24, 0.74, mx, yMid + yBreastTop + merlonH * 0.5 - 0.08, mz, slopePitch));
 
-        // Three-tier pitched terracotta saddle coping tiles with bold overhang crowning each merlon (crisp battlement shadow!)
+        if(gallery){
+          gallery.saddle(md,merlonW,bCenterN,yBreastTop+merlonH-yRampartTop);
+          continue;
+        }
+        // Simpler caps on the distant sectors.
         copingGeos.push(makeSlopedWallBox(merlonW + 0.30, 0.15, 1.12, mx, yMid + yBreastTop + merlonH + 0.06, mz, slopePitch));
         copingGeos.push(makeSlopedWallBox(merlonW + 0.22, 0.13, 0.74, mx, yMid + yBreastTop + merlonH + 0.19, mz, slopePitch));
         copingGeos.push(makeSlopedWallBox(merlonW + 0.16, 0.11, 0.34, mx, yMid + yBreastTop + merlonH + 0.30, mz, slopePitch));
@@ -892,7 +900,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
         }
 
         // Weathered timber wall-walk beam brackets & drainage corbels tucked gracefully beneath the overhanging cornice
-        for (let cd = dStart + 2.6; cd <= dEnd - 2.6; cd += 2.6) {
+        for (let cd = dStart + beamSpacing; cd <= dEnd - beamSpacing; cd += beamSpacing) {
           if(meetsTower(cd,.12))continue;
           const cy = sampleStationY(cd);
           const cx = p0[0] + tx * cd - nx * (halfT + 0.24);
@@ -909,9 +917,15 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
 
     // 6. Continuous inner patrol walkway timber deck & rail (city-facing +n side only, clean outer masonry face!)
     if (!isLongWall) {
+      if(gallery){
+        const {timber,stone,tiles}=gallery.finish();
+        walkGeos.push(timber);
+        socleGeos.push(stone);
+        copingGeos.push(tiles);
+      }
       pushContinuousRibbon(walkGeos, stations, nx, nz, {
         y0Offset: yRampartTop - 0.36,
-        y1Offset: yRampartTop - 0.16,
+        y1Offset: yRampartTop - 0.16 - (gallery ? deckRebate : 0),
         halfBotOut: -(halfT - 0.10),
         halfBotIn: halfT + 1.12,
         halfTopOut: -(halfT - 0.10),
@@ -1059,6 +1073,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       tTimberIM.setMatrixAt(idx, dummy.matrix);
       tRoofIM.setMatrixAt(idx, dummy.matrix);
     });
+    for(const im of [tBodyIM,tTimberIM,tRoofIM])im.userData.staticPlacements=true;
     group.add(tBodyIM, tTimberIM, tRoofIM);
   }
 
@@ -1905,6 +1920,7 @@ function buildLongWallsRefugeeShelters(sharedMats) {
     im.castShadow = false;
     im.userData.castShadow = false;
   }
+  for(const im of [canvasIM,timberIM,clayIM,ringIM,tripodIM])im.userData.staticPlacements=true;
   group.add(canvasIM, timberIM, clayIM, ringIM, tripodIM, emberIM, flameIM);
   return group;
 }

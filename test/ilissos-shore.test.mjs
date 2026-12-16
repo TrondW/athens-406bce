@@ -8,8 +8,9 @@ import {terrainSurface} from '../src/world/ground-dressing.js';
 import {ANCIENT_STREAMS,distToPolylineWithTangent} from '../src/city/athens_master_plan.js';
 import {originX,originZ,planSpan} from '../src/city/house-approaches.js';
 import {shorePlan,shadeShore,buildIlissosShore} from '../src/world/ilissos-shore.js';
-import {ilissosMargins} from '../src/world/ilissos-margins.js';
+import {ilissosMargins,ilissosShinglePositions} from '../src/world/ilissos-margins.js';
 import {riverArrival} from '../src/world/gateway.js';
+import {agraiAbutment} from '../src/city/agrai.js';
 
 const chart=()=>({image:{width:1024,data:new Uint8Array(2*1024*1024)}});
 
@@ -41,17 +42,21 @@ test('seeded bank layers sit on the actual terrain and leave the water channel o
   const plan=shorePlan(soil);
   assert.deepEqual(plan,shorePlan(soil));
   const water=ANCIENT_STREAMS.ilissos;
-  let dry=0,wet=0;
+  let dry=0,wet=0,atBridge=0;
   for(const cell of plan){
-    assert.equal(cell.shrubs.length,8);
-    for(const {x,z} of [...cell.stones,...cell.tufts,...cell.wood,...cell.shrubs]){
+    assert.equal(cell.shrubs.length,cell===plan.at(-1)?12:8);
+    for(const {x,z,size} of [...cell.stones,...cell.tufts,...cell.wood,...cell.shrubs]){
       const gap=distToPolylineWithTangent(x,z,water.pts).dist-water.width*.5;
       assert.ok(gap>.18);
+      if(x>628){
+        assert.ok(!agraiAbutment(x,z,size));
+        atBridge++;
+      }
       if(gap<1)wet++;
       if(gap>6&&Math.hypot(x-riverArrival.x,z-riverArrival.z)<10)dry++;
     }
   }
-  assert.ok(wet>250&&dry>30);
+  assert.ok(wet>250&&dry>30&&atBridge>70);
   const bank=buildIlissosShore(soil,chart());
   let triangles=0;
   const matrix=new Matrix4();
@@ -92,8 +97,16 @@ test('both banks run from below water to dry ground without seams between batche
   }
   const margins=ilissosMargins(new Float32BufferAttribute(p,3),soil);
   assert.ok(margins.length>=3);
+  let pebbles=0;
   let previous;
   for(const geo of margins){
+    const scatter=ilissosShinglePositions(geo);
+    assert.deepEqual(scatter,ilissosShinglePositions(geo));
+    for(const {x,y,z,size} of scatter){
+      assert.ok(y-soil(x,z)<.32&&y-soil(x,z)>-.037);
+      assert.ok(size>.02&&size<.18);
+      pebbles++;
+    }
     const {position,normal,color,uv}=geo.attributes;
     const n=position.count/2;
     assert.equal(position.count,color.count);
@@ -116,6 +129,7 @@ test('both banks run from below water to dry ground without seams between batche
     previous=position;
     geo.dispose();
   }
+  assert.ok(pebbles>250&&pebbles<1400);
 });
 
 test('the approach frames both sides of a clear path through the upper bank',()=>{

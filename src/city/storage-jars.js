@@ -112,7 +112,7 @@ export function storageJars(first,second){
     const mesh=new InstancedMesh(pithosGeometry(style===1),material,items.length);
     mesh.name='agora:storage-pithoi-'+(style?'sealed':'open');
     mesh.receiveShadow=true;
-    mesh.userData.castShadow=false;
+    mesh.castShadow=true;
     const pose=new Object3D();
     for(const [i,item] of items.entries()){
       const {x,y,z,rx=0,ry=0,rz=0,sc=1,sx=sc,sy=sc,sz=sc}=item;

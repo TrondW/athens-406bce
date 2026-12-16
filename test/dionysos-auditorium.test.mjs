@@ -1,14 +1,18 @@
 import {before,test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {Vector3} from 'three';
+import {Mesh,PerspectiveCamera,PlaneGeometry,Raycaster,Vector3} from 'three';
 import {buildPericleanTheatreOfDionysus,getTheatreTierLayout} from '../src/world/athens_monuments.js';
 import {buildDionysosAuditorium} from '../src/arch/dionysos-auditorium.js';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
 import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
 import {terrainSurface} from '../src/world/ground-dressing.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
+import {StreetWalkerController} from '../src/core/walker_controller.js';
+import {FloatingOrigin} from '../src/geo/enu.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
+import {classifyFinish} from '../src/materials/gl-finish.js';
+import {selectLocation} from '../tools/city-scenes.mjs';
 
 let theatre,walk,ground;
 const world=new AthensCollisionWorld(),plan=getTheatreTierLayout();
@@ -76,13 +80,79 @@ test('optional spectator positions land on the actual straight seats in every ro
   }
 });
 
+test('a shoulder clears each stair edge and standing figures use the centre tread',()=>{
+  const stairs=theatre.getObjectByName('theatre:ikria-stairs');
+  const down=new Vector3(0,-1,0);
+  for(const tier of plan.tiers){
+    for(const axis of plan.axes){
+      for(const offset of [-.011,0,.011]){
+        const a=axis+offset;
+        assert.equal(plan.seatFits(a,tier),false);
+        const r=plan.stairRadius(a,tier);
+        const previous=plan.rows[tier.idx-1]?.seatTopY??plan.orchestraY;
+        const y=previous+(tier.seatTopY-previous)*2/3;
+        assert.ok(Math.abs(level(point(a,r))-y)<.01);
+        // Test the edges of the sole against the mesh. A 10 cm lookup
+        // cell in the footstep cache can straddle the riser.
+        for(const toe of [-.11,.11]){
+          const foot=point(a,r+toe);
+          foot.y+=y+.33;
+          const hit=new Raycaster(foot,down,0,.4).intersectObject(stairs)[0];
+          assert.ok(Math.abs(hit?.distance-.33)<.01);
+        }
+      }
+    }
+    for(let f=.04;f<.97;f+=.007){
+      const a=plan.aStart+plan.tierSpan*f;
+      if(!plan.seatFits(a,tier))continue;
+      const r=tier.rMid+plan.curvOff(a,tier.idx)-.26;
+      for(const axis of plan.axes)
+        assert.ok(Math.abs(r*Math.sin(a-axis))>=plan.halfStair+.26);
+    }
+  }
+});
+
+class Walker extends StreetWalkerController { _bindEvents() {} }
+const rig=()=>new Walker({
+  camera:new PerspectiveCamera(),floatingOrigin:new FloatingOrigin(),setViewMode(){},
+},{target:new Vector3()},{getWalkableY:walk,collisionWorld:world,showAvatar:false});
+
+test('at film and display rates a walker reaches the back rail via all five flights',()=>{
+  for(const hz of [24,60])for(const a of plan.axes){
+    const w=rig(),start=point(a,8),end=point(a,plan.rimR);
+    w.enterAt(start.x,start.z,Math.atan2(start.x-end.x,start.z-end.z),0);
+    w.keys.add('w');
+    for(let k=0;k<hz*7;k++){
+      w.update(1/hz);
+      if(w.lastCollision.hitTag)break;
+    }
+    assert.equal(w.lastCollision.hitTag,'monument:theatre-rail');
+    assert.ok(Math.abs(w._feetY-theatre.position.y-plan.rimY)<.01);
+  }
+});
+
+test('the auditorium walk starts on the crosswalk with a clear view of the stage',()=>{
+  const w=rig();
+  w.enterAt(...selectLocation('theatre').views.find(v=>v.id==='auditorium').walk);
+  assert.ok(Math.abs(w._feetY-theatre.position.y-plan.diazoma.yFloor)<.01);
+  const ray=new Raycaster(w.worldPos,w.lookDir,0,50);
+  const first=ray.intersectObject(theatre,true)[0];
+  assert.ok(first?.object.name.startsWith('theatre:skene-'),first?.object.name);
+  assert.ok(first.distance>20);
+});
+
 test('the polygonal orchestra clears the coarse terrain triangles across its interior',()=>{
-  const g=theatre.getObjectByName('theatre:orchestra').geometry;
+  const orchestra=theatre.getObjectByName('theatre:orchestra');
+  assert.equal(orchestra.material,theatre.getObjectByName('theatre:skene-earth').material);
+  assert.equal(classifyFinish(orchestra.material,orchestra),'earth');
+  const g=orchestra.geometry;
   const {position,normal}=g.attributes;
   let faces=0;
   for(let i=0;i<g.index.count;i+=3){
     const ia=g.index.getX(i);
-    if(normal.getY(ia)<.99)continue;
+    // The flat orchestra is a fan from the centre. Sloping entrance
+    // strips in the same earth batch deliberately sink into the hill.
+    if(normal.getY(ia)<.99 || Math.abs(position.getX(ia))>.01)continue;
     const ib=g.index.getX(i+1),ic=g.index.getX(i+2);
     faces++;
     for(let u=0;u<=50;u++)for(let v=0;v<=50-u;v++){
@@ -98,6 +168,54 @@ test('the polygonal orchestra clears the coarse terrain triangles across its int
   }
 });
 
+test('both side entrances climb onto the orchestra without a lip or a hollow',()=>{
+  for(const sign of [-1,1])for(const z of [3.6,4,4.5,5,5.6,6.4,7,7.7,8.5,9.2,10.2]){
+    let previous=level(at(sign*10.5,z));
+    for(let x=10.5;x<=22.8;x+=.045){
+      const p=at(x*sign,z),y=level(p);
+      assert.ok(Math.abs(y-previous)<.16,'step at '+x*sign+', '+z);
+      assert.ok(p.y+y-ground(p.x,p.z)>-.038,'ground at '+x*sign+', '+z);
+      assert.equal(hit(p,y),null);
+      previous=y;
+    }
+  }
+});
+
+test('the uphill edges of both entrances clear the actual ridge between mesh vertices',()=>{
+  const g=theatre.getObjectByName('theatre:orchestra').geometry;
+  const v=i=>new Vector3().fromBufferAttribute(g.attributes.position,g.index.getX(i));
+  const sides=new Set();
+  for(let i=0;i<g.index.count;i+=3){
+    const a=v(i),b=v(i+1),c=v(i+2);
+    if([a,b,c].some(p=>Math.abs(p.x)<11.3||Math.abs(p.x)>23.5||p.z<3||p.z>10.5))continue;
+    sides.add(Math.sign(a.x));
+    const ab=b.sub(a),ac=c.sub(a);
+    assert.ok(new Vector3().crossVectors(ab,ac).normalize().y>.78);
+    for(let j=0;j<=10;j++)for(let k=0;k+j<=10;k++){
+      const q=a.clone().addScaledVector(ab,j/10).addScaledVector(ac,k/10);
+      const p=at(q.x,q.z);
+      assert.ok(p.y+q.y-ground(p.x,p.z)>.02);
+    }
+  }
+  assert.equal(sides.size,2);
+});
+
+test('the three lower faces of the stage terrace block access through the masonry',()=>{
+  for(const [x,z] of [[-16.83,19],[16.83,19],[0,26.3],[-11,26.3],[11,26.3]]){
+    const p=at(x,z);
+    assert.equal(hit(p,ground(p.x,p.z)-p.y),'monument:theatre-retaining');
+    assert.equal(hit(p,.19),null);
+  }
+});
+
+test('the walker includes the beaten-earth festival court on the sanctuary approach',()=>{
+  const court=new Mesh(new PlaneGeometry(2,2).rotateX(-Math.PI/2));
+  court.name='v6-sanctuary-dionysus-beaten-earth-court';
+  court.position.set(99,heightAt(99,136)+.09,136);
+  const {walkableHeightAt}=buildAthensCrowds(null,{livingProps:court},{people:false});
+  assert.ok(Math.abs(walkableHeightAt(99,136)-court.position.y)<.001);
+});
+
 test('bake and renderer share all nine batches, with trestles buried below the drawn surface',()=>{
   const {mb}=buildDionysosAuditorium(heightAt);
   let buried=0;
@@ -111,7 +229,8 @@ test('bake and renderer share all nine batches, with trestles buried below the d
     for(let i=0;i<position.count;i++){
       const point=at(position.getX(i),position.getZ(i));
       const y=point.y+position.getY(i);
-      if(mesh.userData.walkable && normal.getY(i)>.78)
+      const shoulder=key==='earth' && Math.abs(position.getX(i))>11.3 && position.getZ(i)>=1;
+      if(mesh.userData.walkable && normal.getY(i)>.78 && !shoulder)
         assert.ok(y-ground(point.x,point.z)>.02,key);
       // Only the side vertices remain on the posts. Their end caps are
       // buried in the hill or inside the bearers.

@@ -1,7 +1,7 @@
 // Classical west front, looking from the Pandroseion. Shear, Hesperia,
 // p. 414 and Perseus aa_44. The spacing and dimensions of the supports are
 // independent of the reconstructed grille pattern and the scenic recess.
-import { Group, Mesh, InstancedMesh, Matrix4 } from 'three';
+import { Group, Mesh, InstancedMesh, Matrix4, BufferGeometry, Float32BufferAttribute } from 'three';
 import { MeshBuilder, box, boxC, ellipsoid, lathe, tube } from './geom.js';
 import { columnGeometry } from './orders.js';
 
@@ -181,7 +181,7 @@ export function eastWindows(z,stone,wood,bronze){
   return g;
 }
 
-export function northSoffit(n,stone,blue,ochre){
+export function northSoffit(n,stone,blue,ochre,open){
   const ribs=new MeshBuilder(),panels=new MeshBuilder(),fillets=new MeshBuilder();
   const h=n.floor+n.height,x0=n.x-n.w/2,z0=n.z-n.d/2;
   const dx=(n.w-.61)/3,dz=(n.d-1.33)/5;
@@ -194,6 +194,7 @@ export function northSoffit(n,stone,blue,ochre){
       boxC(ribs,x+s*(dx-.206)/2,.187,z,.201,.285,dz-.009,.008);
       boxC(ribs,x,.187,z+s*(dz-.206)/2,dx-.414,.285,.201,.008);
     }
+    if(open && i===0 && j===3)continue;
     boxC(ribs,x,.251,z,dx-.40,.16,dz-.40,.01);
     boxC(fillets,x,.164,z,dx-.52,.026,dz-.52,.005);
     boxC(panels,x,.145,z,dx-.614,.032,dz-.614,.008);
@@ -244,7 +245,11 @@ export function northPortal({north:n,cella},stone,wood,bronze){
     metal.push().translate(x,1.44,.161);
     ellipsoid(metal,.077,.077,.039,12,6);
     boxC(metal,0,0,.064,.045,.045,.092,.009);
-    tube(metal,t=>[.083*Math.sin(2*Math.PI*t),.083*(Math.cos(2*Math.PI*t)-1),.081],.013,24,7);
+    tube(metal,(t,p)=>{
+      p[0]=.083*Math.sin(2*Math.PI*t);
+      p[1]=.083*(Math.cos(2*Math.PI*t)-1);
+      p[2]=.081;
+    },.013,24,7);
     metal.pop();
   }
   boxC(metal,0,h/2,.192,.077,h,.09,.007);
@@ -305,5 +310,88 @@ export function maidenSoffit(south,stone,poly){
   g.position.set(south.x,south.top+maidenHeight+south.capital,south.z);
   g.add(carved(ribs,stone,'caryatid-soffit'),carved(lids,poly.pedimentBlue,'caryatid-coffer-lids'),
     carved(ochre,poly.atticOchre,'caryatid-coffer-ochre'),carved(stars,poly.weatheredGilt,'caryatid-coffer-stars'));
+  return g;
+}
+
+// Remove a rectangular shaft from the triangles of one porch layer.
+// Pass the still-inside polygon to the next edge. The outside fragments
+// are disjoint and retain the source UVs, normals and material.
+function cutShaft(mesh,x,z,half){
+  const source=mesh.geometry;
+  if(!source.boundingBox)source.computeBoundingBox();
+  const {min,max}=source.boundingBox;
+  if(min.x>=x+half||max.x<=x-half||min.z>=z+half||max.z<=z-half)return;
+  const attrs=Object.entries(source.attributes);
+  const output=attrs.map(()=>[]);
+  const p=attrs.findIndex(([name])=>name==='position');
+  const vertex=i=>attrs.map(([,a])=>Array.from(a.array.subarray(i*a.itemSize,(i+1)*a.itemSize)));
+  const mix=(a,b,t)=>a.map((v,i)=>v.map((n,j)=>n+(b[i][j]-n)*t));
+  const emit=poly=>{
+    for(let i=2;i<poly.length;i++)for(const v of [poly[0],poly[i-1],poly[i]]){
+      v.forEach((a,j)=>output[j].push(...a));
+    }
+  };
+  const planes=[[0,x-half,1],[0,x+half,-1],[2,z-half,1],[2,z+half,-1]];
+  const n=source.index?.count??source.attributes.position.count;
+  for(let i=0;i<n;i+=3){
+    let poly=[i,i+1,i+2].map(k=>vertex(source.index?source.index.getX(k):k));
+    for(const [axis,value,sign] of planes){
+      if(poly.length<3)break;
+      const inside=[],outside=[];
+      let a=poly.at(-1),u=(a[p][axis]-value)*sign;
+      for(const b of poly){
+        const v=(b[p][axis]-value)*sign;
+        if(u*v<0){
+          const edge=mix(a,b,u/(u-v));
+          inside.push(edge);
+          outside.push(edge);
+        }
+        if(v>=0)inside.push(b);
+        if(v<=0)outside.push(b);
+        a=b;u=v;
+      }
+      emit(outside);
+      poly=inside;
+    }
+  }
+  const geo=new BufferGeometry();
+  attrs.forEach(([name,a],i)=>geo.setAttribute(name,new Float32BufferAttribute(output[i],a.itemSize)));
+  mesh.geometry=geo;
+  source.dispose();
+}
+
+// The well head and grate are conjectural. The narrow reveal terminates
+// at shallow bedrock in the game, without modelling an underground route.
+export function openNorthPorch(n,steps,courses,roof,stone,bronze,dark){
+  const {x,z,roofHalf:r,floorHalf:a,rim}=n.well;
+  const u=x-n.x,v=z-n.z;
+  cutShaft(steps,u,v,a);
+  for(const mesh of courses)cutShaft(mesh,u,v,r+.047);
+  // The ridge runs along the north axis. Its local X points west.
+  for(const mesh of roof.children)if(mesh.isMesh)cutShaft(mesh,-v,u,r+.047);
+
+  const frame=new MeshBuilder(),curb=new MeshBuilder(),bars=new MeshBuilder(),rock=new MeshBuilder();
+  const ring=(builder,x0,z0,x1,z1,inner,y0,y1,b)=>{
+    for(const side of [-1,1]){
+      const lo=side<0?x0:inner,hi=side<0?-inner:x1;
+      box(builder,[lo,y0,z0],[hi,y1,z1],b);
+      box(builder,[-inner,y0,side<0?z0:inner],[inner,y1,side<0?-inner:z1],b);
+    }
+  };
+  const y=n.height;
+  const top=y+1.68+1.25*(1-(v-r-.1)/(n.d/2+.42))+.085;
+  ring(frame,-1.07,-.73,.46,.73,r,y+.16,y+.331,.006);
+  ring(frame,-r-.068,-r-.068,r+.068,r+.068,r,y+.33,top,.003);
+  ring(frame,-r-.092,-r-.092,r+.092,r+.092,r-.006,top,top+.052,.005);
+  ring(curb,-rim,-rim,rim,rim,a,-.119,.084,.005);
+  ring(curb,-rim+.021,-rim+.021,rim-.021,rim-.021,a,.084,.39,.004);
+  ring(curb,-rim,-rim,rim,rim,a-.012,.39,.46,.006);
+  box(rock,[-a,-.135,-a],[a,-.113,a],0);
+  for(let i=-5;i<=5;i++)boxC(bars,i*.10,.076,0,.021,.032,2*a,.003);
+  for(const dz of [-.39,0,.39])boxC(bars,0,.049,dz,2*a,.024,.033,.003);
+  const g=new Group();
+  g.position.set(x,n.floor,z);
+  g.add(carved(frame,stone,'north-shaft'),carved(curb,stone,'north-wellhead'),
+    carved(bars,bronze,'north-grate'),carved(rock,dark,'north-recess'));
   return g;
 }

@@ -4,6 +4,18 @@
     "yearBCE": 406,
     "findings": [
       {
+        "view": "v058",
+        "subject": "Potters’ firing yard",
+        "status": "interpretation",
+        "evidence": "Greek updraft kilns used a stoking channel, lower chamber, perforated floor and vented cover. Stissi reports two kilns over two metres across at one Athenian workshop. Smaller kilns were common.",
+        "model": "Two covered kilns have internal diameters of about 2.2 and 2.5 m. A smaller one between firings exposes its perforated floor. The grouped workshop, siting, masonry, vaulted throats, temporary covers, drying bays and tank are conjectural.",
+        "sources": [
+          "https://www.colorado.edu/classics/2018/06/14/ancient-greek-ceramic-kilns",
+          "https://pure.uva.nl/ws/files/86389821/639_30_91460_1_10_20201124.pdf#page=4",
+          "https://eprints.gla.ac.uk/267801/1/267801.pdf#page=47"
+        ]
+      },
+      {
         "view": "v049",
         "subject": "Family tombs",
         "status": "corrected",

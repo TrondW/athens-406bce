@@ -12,6 +12,8 @@ import {terrainSurface} from '../src/world/ground-dressing.js';
 import {buildIlissosShore} from '../src/world/ilissos-shore.js';
 import {buildAtticaBasinGeometry,buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
 import {buildAthensRoadsAndWaterworks,tripodsGround} from '../src/city/athens_roads.js';
+import {addMeliteFrontages} from '../src/city/melite-frontages.js';
+import {offlineMonument} from './monument-models.mjs';
 import {buildAthensNeighborhoods,buildKerameikosTombs} from '../src/city/athens_neighborhoods.js';
 import {buildAthensLivingProps,waitForPropModels} from '../src/city/athens_living_props.js';
 import {buildFestival} from '../src/living/festival.js';
@@ -25,6 +27,7 @@ import {computeAthensSkyState,DEFAULT_DATE_406BCE} from '../src/geo/ephemeris.js
 import {HERO_ENTERABLE_BUILDINGS,buildEnterableShell,waitForInteriorAssets} from '../src/streaming/interior_streamer.js';
 import {reviewRoute} from '../tools/city-scenes.mjs';
 import {reliefFigures} from './parthenon-bands.mjs';
+import {chamberLamps} from '../src/arch/parthenon.js';
 import {readCast} from '../src/arch/parthenon-cast.js';
 import {districtViews,districtFinish,districtDetails} from './district-views.mjs';
 import {buildAthens406BCEMonuments} from '../src/world/athens_monuments.js';
@@ -62,9 +65,10 @@ try{
   globalThis.createImageBitmap=async blob=>({bytes:Buffer.from(await blob.arrayBuffer())});
   const loadErrors=[];
   GLTFLoader.prototype.load=function(url,ready,progress,fail){
-    if(!/^\/external_assets\/pbr\/models\/props\/(ceramic_vase_02|ceramic_pot|wine_barrel_01)\.glb$/.test(url))
-      if(!/^\/external_assets\/pbr\/models\/(coastal_cliff|rock_face|boulder|coast_land_rocks)_\d{2}\.glb$/.test(url))
-        return ready({scene:new T.Group()});
+    if(!/^\/external_assets\/scans\/(athena_promachos|sophocles_theatre|apollo_lykeios)\.glb$/.test(url)&&
+       !/^\/external_assets\/pbr\/models\/props\/(ceramic_vase_02|ceramic_pot|wine_barrel_01)\.glb$/.test(url)&&
+       !/^\/external_assets\/pbr\/models\/(coastal_cliff|rock_face|boulder|coast_land_rocks)_\d{2}\.glb$/.test(url))
+      return ready({scene:new T.Group()});
     const data=readFileSync(join(root,url));
     this.parse(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'',ready,e=>{loadErrors.push(e);fail(e)});
   };
@@ -164,6 +168,15 @@ if(districtDetails[sceneId]){
 if(district)for(const id of Object.keys(districtViews[sceneId])){
   if(!shots.some(v=>v.id===id))throw Error('Missing camera '+id);
 }
+function templeLighting(){
+  const temple=monuments.getObjectByName('Parthenon:east-Athena').parent;
+  const xyz=p=>new T.Vector3(...p).applyMatrix4(temple.matrixWorld).applyMatrix4(local).toArray();
+  // Same portal spill and reflected court light as the isolated naos study.
+  return {lamps:chamberLamps.map(p=>[xyz(p),p[2]>0?36:40]),panels:[
+    [xyz([-.7,6.7,23.9]),xyz([0,5,0]),340,[.58,.77,1],3.15,5.7],
+    [xyz([-5.18,6.35,3.8]),xyz([0,6,0]),74,[1,.82,.623],1.5,3.95],
+  ]};
+}
 const temp=mkdtempSync(join(tmpdir(),'athens-cart-'));
 const parts=[];
 const packed=a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength);
@@ -174,7 +187,10 @@ function emit(g,pose,material,label,clip=false){
   if(!g.attributes.normal)g.computeVertexNormals();
   const {position,normal,color,uv,earth,slip}=g.attributes;
   let index=g.index?Uint32Array.from(g.index.array):Uint32Array.from({length:position.count},(_,i)=>i);
-  if(clip&&!bounds.containsBox(box.clone().applyMatrix4(pose))){
+  if(pose.determinant()<0){
+    for(let i=0;i<index.length;i+=3){const a=index[i];index[i]=index[i+1];index[i+1]=a}
+  }
+  if(clip&&material!=='cultFigure'&&!bounds.containsBox(box.clone().applyMatrix4(pose))){
     // The city-wide meshes remain welded. Compact only complete triangles
     // that intersect the study area, keeping the original vertex normals.
     const area={containsPoint:p=>localCrops.some(b=>b.containsPoint(p))};
@@ -198,7 +214,7 @@ function emit(g,pose,material,label,clip=false){
   }
   const blocks=[position.array,normal.array,index];
   const part={label,material,vertices:position.count,faces:index.length/3};
-  if(['pigment','trestle','garden','olive','goat'].includes(material)){
+  if(['pigment','trestle','garden','olive','goat','vineLeaf'].includes(material)){
     part.paint=true;
     if(color.itemSize===3&&color.array instanceof Float32Array&&!color.normalized)blocks.push(color.array);
     else {
@@ -206,6 +222,9 @@ function emit(g,pose,material,label,clip=false){
       for(let j=0;j<color.count;j++)rgb.set([color.getX(j),color.getY(j),color.getZ(j)],3*j);
       blocks.push(rgb);
     }
+  }
+  if(material==='cultFigure'){
+    part.finish=true;blocks.push(g.attributes.finish.array);
   }
   if(material==='garden'){
     part.tissue=true;
@@ -215,7 +234,7 @@ function emit(g,pose,material,label,clip=false){
     part.paint=part.uv=part.slip=true;
     blocks.push(earth.array,uv.array,slip.array);
   }
-  if(material.startsWith('tree-')||material==='hydria'||material==='trestle'||material==='olive'||(material==='atticRedFigure'&&uv)){
+  if(material.startsWith('tree-')||material==='vineLeaf'||material==='hydria'||material==='trestle'||material==='olive'||(material==='atticRedFigure'&&uv)){
     part.uv=true;blocks.push(uv.array);
   }
   writePart(part,blocks);
@@ -226,10 +245,51 @@ function writePart(entry,blocks){
   writeFileSync(join(temp,parts.length+'.bin'),Buffer.concat(blocks.map(packed)));
   parts.push(entry);
 }
+// Thousands of leaves and grapes share the same topology. Bake instance
+// transforms into a single coloured mesh per organ for Cycles.
+function vineyard(m){
+  if(m.name==='Kerameikos:vine-roots')return;
+  const leaf=m.name==='Kerameikos:vine-leaves';
+  const {position,normal,uv}=m.geometry.attributes,n=position.count;
+  const g=new T.BufferGeometry(),matrix=new T.Matrix4(),basis=new T.Matrix3();
+  const v=new T.Vector3(),tint=new T.Color(),N=m.count*n;
+  const points=new Float32Array(3*N),normals=new Float32Array(3*N),colors=new Float32Array(3*N);
+  const tex=leaf?new Float32Array(2*N):null;
+  const indices=m.geometry.index?.array??Array.from({length:n},(_,i)=>i);
+  const faces=new Uint32Array(m.count*indices.length);
+  for(let i=0;i<m.count;i++){
+    m.getMatrixAt(i,matrix);
+    basis.getNormalMatrix(matrix);
+    m.getColorAt(i,tint);
+    for(let j=0;j<n;j++){
+      const k=3*(i*n+j);
+      v.fromBufferAttribute(position,j).applyMatrix4(matrix).toArray(points,k);
+      v.fromBufferAttribute(normal,j).applyNormalMatrix(basis).toArray(normals,k);
+      tint.toArray(colors,k);
+    }
+    if(leaf)tex.set(uv.array,2*i*n);
+    for(let j=0;j<indices.length;j++)faces[i*indices.length+j]=indices[j]+i*n;
+  }
+  g.setIndex(new T.BufferAttribute(faces,1));
+  g.setAttribute('position',new T.BufferAttribute(points,3));
+  g.setAttribute('normal',new T.BufferAttribute(normals,3));
+  g.setAttribute('color',new T.BufferAttribute(colors,3));
+  if(leaf){
+    g.setAttribute('uv',new T.BufferAttribute(tex,2));
+    const {width,height,data}=m.material.map.image;
+    writeFileSync(join(temp,'vine.rgba'),data);
+    writeFileSync(join(temp,'vine.json'),JSON.stringify([width,height,m.material.alphaTest]));
+  }
+  emit(g,m.matrixWorld,leaf?'vineLeaf':'pigment',m.name);
+}
 function collect(group,finish,clip=false){
   group.updateMatrixWorld(true);
   group.traverseVisible(m=>{
     if(!m.isMesh)return;
+    if(m.isInstancedMesh&&m.parent?.name==='Kerameikos:vineyards'){
+      if(sceneId==='kerameikos')vineyard(m);
+      return;
+    }
     const material=finish(m);
     if(!material)return;
     if(m.isInstancedMesh){
@@ -266,6 +326,11 @@ try{
   }
   if(district||sceneId==='grove'||sceneId==='tripods')await streetVegetation({emit,shots,center,root,temp,terrain,bounds});
   const {archetypes,placements,terraces,stairTiers}=buildAthensNeighborhoods({layoutOnly:true});
+  if(sceneId==='melite'){
+    const facades=new T.Group();
+    offlineMonument(()=>addMeliteFrontages(facades,archetypes,placements));
+    collect(facades,districtFinish);
+  }
   const pose=q=>new T.Matrix4().makeRotationY(q.rotY).scale(new T.Vector3(q.scaleX,q.scaleY,q.scaleZ))
     .setPosition(q.x,q.y,q.z);
   for(const [i,batch] of placements.entries()){
@@ -368,7 +433,7 @@ try{
     if(!parts.some(p=>p.label.startsWith(key)))throw Error('Missing street component '+key);
   }
   if(!district&&!parts.some(p=>p.material==='limewash'&&!p.label))throw Error('Missing shell plaster');
-  writeFileSync(join(temp,'street.json'),JSON.stringify({sceneId,shots,parts,center:center.toArray(),motif:[motif.width,motif.height]}));
+  writeFileSync(join(temp,'street.json'),JSON.stringify({sceneId,shots,parts,temple:sceneId==='parthenon'?templeLighting():null,center:center.toArray(),motif:[motif.width,motif.height]}));
   console.log(parts.length,'parts',parts.reduce((n,p)=>n+p.faces,0),'triangles',shots.length,'shots');
   if(!process.argv.includes('--check')){
     const draft=process.argv.includes('--draft');

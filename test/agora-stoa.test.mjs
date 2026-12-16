@@ -1,19 +1,52 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { agoraStoa, stoaInterior } from '../src/arch/agora-stoa.js';
+import { agoraStoa, stoaInterior, royalPorch } from '../src/arch/agora-stoa.js';
 import { columnGeometry } from '../src/arch/orders.js';
 import { MONUMENTS_406BCE as sites } from '../src/data/monuments_406bce.js';
 import { AthensCollisionWorld } from '../src/core/collision_world.js';
 import { bearingToRotY } from '../src/geo/enu.js';
 
 import {readFileSync} from 'node:fs';
-import {Raycaster,Vector3} from 'three';
+import {Group,Raycaster,Vector3} from 'three';
 import {zeusBase,zeusSection} from '../src/arch/zeus-roof.js';
-import {buildZeusStoa} from '../src/world/athens_monuments.js';
+import {buildZeusStoa,buildRoyalStoa,buildPaintedStoa} from '../src/world/athens_monuments.js';
+import {buildAthensCrowds} from '../src/living/crowds.js';
+import {clearStoaRoots} from '../src/world/stoa-clearance.js';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
 
 const ids = ['royal_stoa','stoa_zeus','stoa_poikile'];
 const near = (x,y) => assert.ok(Math.abs(x-y)<1e-5, x+' should equal '+y);
+
+test('tree roots clear occupied bays while the court and adjacent walks keep their exact plantings',()=>{
+  const local=(site,u,v)=>{
+    const a=bearingToRotY(site.bearingDeg);
+    return {x:site.enu[0]+Math.cos(a)*u+Math.sin(a)*v,
+      z:site.enu[1]-Math.sin(a)*u+Math.cos(a)*v};
+  };
+  const court=local(sites.stoa_zeus,0,11),lane={x:-382,z:-500},far={x:198,z:44};
+  const trees=[{x:-372,z:-546},court,{x:-277.42,z:-280.51},lane,{x:-316,z:-296}];
+  const shade=[local(sites.royal_stoa,4.8,6),far,local(sites.stoa_zeus,16,10)];
+  clearStoaRoots([trees,shade]);
+  assert.deepEqual(trees,[court,lane]);
+  assert.deepEqual(shade,[far]);
+});
+
+async function withTerrain(build){
+  const {fetch,document,Image}=globalThis;
+  try{
+    globalThis.fetch=async path=>new Response(readFileSync(new URL('..'+path,import.meta.url)));
+    await loadAthensTerrain();
+    const ctx=new Proxy({},{get:()=>()=>ctx});
+    globalThis.document={createElement:()=>({getContext:()=>ctx})};
+    globalThis.Image=class {};
+    return build();
+  }finally{
+    for(const [k,v] of Object.entries({fetch,document,Image})){
+      if(v===undefined)delete globalThis[k];
+      else globalThis[k]=v;
+    }
+  }
+}
 
 test('Basileios has the post-Persian Doric sets and 16 flutes', () => {
   const p = agoraStoa(sites.royal_stoa);
@@ -100,21 +133,7 @@ test('each reconstructed support blocks the walker and camera while the adjacent
 
 test('Zeus has a high Ionic beam and continuous pitched coffers over both open returns',async()=>{
   const spec=sites.stoa_zeus,p=zeusSection(spec);
-  const {fetch,document,Image}=globalThis;
-  let hall;
-  try{
-    globalThis.fetch=async path=>new Response(readFileSync(new URL('..'+path,import.meta.url)));
-    await loadAthensTerrain();
-    const ctx=new Proxy({},{get:()=>()=>ctx});
-    globalThis.document={createElement:()=>({getContext:()=>ctx})};
-    globalThis.Image=class {};
-    hall=buildZeusStoa();
-  }finally{
-    for(const [k,v] of Object.entries({fetch,document,Image})){
-      if(v===undefined)delete globalThis[k];
-      else globalThis[k]=v;
-    }
-  }
+  const hall=await withTerrain(buildZeusStoa);
   near(hall.position.y,zeusBase(spec,p,heightAt));
   hall.position.set(0,0,0);
   hall.rotation.set(0,0,0);
@@ -158,4 +177,64 @@ test('Zeus has a high Ionic beam and continuous pitched coffers over both open r
       assert.ok(Math.abs(heights[0]-heights[1])<.005);
     }
   }
+});
+
+test('north terraces support all shafts and meet the hillside without missing or double risers',async()=>{
+  const monuments=await withTerrain(()=>new Group().add(buildRoyalStoa(),buildZeusStoa(),buildPaintedStoa()));
+  monuments.updateMatrixWorld(true);
+  const [royal,zeus,painted]=monuments.children;
+  const {walkableHeightAt:height}=buildAthensCrowds(null,{monuments},{people:false});
+  function walk(hall,x,z){
+    const p=hall.localToWorld(new Vector3(x,0,z));
+    return height(p.x,p.z)-p.y;
+  }
+  const ray=new Raycaster();
+  for(const [i,id] of ids.entries()){
+    const hall=monuments.children[i],plan=agoraStoa(sites[id]);
+    const platform=hall.getObjectByName('monument:'+plan.id+'-stylobate');
+    assert.equal(platform.userData.walkable,true);
+    assert.equal(platform.userData.noMerge,true);
+    for(const [x,z] of plan.columns){
+      ray.set(hall.localToWorld(new Vector3(x,.34,z)),new Vector3(0,-1,0));
+      const hit=ray.intersectObject(platform)[0];
+      assert.ok(hit,id+' unsupported column at '+[x,z]);
+      near(hit.point.y-hall.position.y,.30);
+    }
+    for(const x of plan.inner.xs)near(walk(hall,x,0),.325);
+  }
+  // Include both of Zeus's projecting wings, the main hall and the
+  // sloping western approach at the Poikile.
+  for(const [hall,x,front,step,rise,n] of [
+    [royal,-4.1,3.59,.35,.22,2],
+    [zeus,-16.48,11.225,.36,.24,4],[zeus,16.48,11.225,.36,.24,4],
+    [zeus,1.51,5.365,.36,.24,4],[painted,1,6.25,.317,.245,3],
+  ]){
+    // A worn joint can sit 3.5 mm below the flat of the tread.
+    for(let i=0;i<n;i++)assert.ok(Math.abs(walk(hall,x,front+(i-.5)*step)-(.30-rise*i))<.0036);
+    let last=.325;
+    for(let z=1.25;z<front+5.1;z+=.047){
+      const y=walk(hall,x,z);
+      assert.ok(Math.abs(y-last)<.257,`${hall.name} drop at ${x}, ${z}: ${last} to ${y}`);
+      last=y;
+    }
+  }
+  near(walk(painted,-20.79,4),-.435);
+  near(walk(royal,1.59,4.15),.154);
+  near(walk(royal,6.87,5.43),.08);
+  // The Royal south wall and the north wing of Zeus formerly crossed.
+  for(const z of [-3.59,0,3.59]){
+    const p=zeus.worldToLocal(royal.localToWorld(new Vector3(-8.86,0,z)));
+    assert.ok(p.x>sites.stoa_zeus.W/2+1,'keep the passage between the stoas open');
+  }
+  const world=new AthensCollisionWorld();
+  world.populateMonumentsAndProps();
+  const hit=(x,z)=>{
+    const p=royal.localToWorld(new Vector3(x,0,z));
+    return world.resolveCapsule(p.x,p.z,height(p.x,p.z)).hitTag;
+  };
+  for(const [x,z] of royalPorch.columns)assert.equal(hit(x,z),'monument:royal_stoa-porch');
+  assert.equal(hit(4.14,5.1),'monument:royal_stoa-laws');
+  assert.equal(hit(4.06,-2.49),'monument:royal_stoa-bench');
+  assert.equal(hit(5.50,4.6),null);
+  assert.equal(hit(0,2.87),null);
 });

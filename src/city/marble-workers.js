@@ -4,13 +4,41 @@
 // Each reconstructed repair has its own edge, reach and residual fines.
 import {Float32BufferAttribute} from 'three/webgpu';
 
+// The workshop props are reconstructed dressing. Share their locations
+// with collision and crowd avoidance. Keep the vine frame, table and the
+// little group of tools outside the road at its narrowest point.
+export const meliteStreet={
+  herms:[[-420.4,-343],[-547.8,-106.1]],
+  arbor:{x:-420.8,z:-330.4,ry:1.34},
+  cart:{x:-534.4,z:-137.2,rotY:-.76},
+};
+
+// Seed stations are stable even when the travelled road bends. Pair the
+// larger pithos with three smaller jars against the shop or stair return,
+// rather than scattering a new cluster at each point of the bent line.
+const stores=[
+  [[-428.8,-340.1,.2]],
+  [[-461.5,-304.3,.04],[-472,-277.6,1.13]],
+  [[-491.6,-249.9,-.11],[-484.2,-180.3,-.4]],
+  [[-510.6,-157.9,-.72],[-531,-124,-.71]],
+  [[-569.7,-103.9,-1.38],[-630,-81.6,-1.47]],
+];
+export function workshopStore(segment,stop){
+  const p=stores[segment]?.[stop];
+  if(!p)return;
+  const [x,z,yaw]=p,c=Math.cos(yaw),s=Math.sin(yaw);
+  return [[0,0],[.61,.11],[-.66,.07],[-.25,-.53]].map(([u,v])=>({
+    x:x+u*s+v*c,z:z+u*c-v*s,
+  }));
+}
+
 const repairs=[
-  // Segment, station along it, lateral offset, half-axes and density.
-  [2,70.8,1.2,6.7,1.55,.94],
-  [2,56,-1.45,3.4,1.15,.74],
-  [2,33,.5,8.5,2.35,.86],
-  [1,64,-1.1,5.2,1.47,.81],
-  [3,48.5,1.1,5.1,1.78,.88],
+  // Station relative to the Melite fork, offset, half-axes and density.
+  [-11.2,1.2,6.7,1.55,.94],
+  [-26,-1.45,3.4,1.15,.74],
+  [-51,.5,8.5,2.35,.86],
+  [-90,-1.1,5.2,1.47,.81],
+  [48.5,1.1,5.1,1.78,.88],
 ];
 
 // Project across the actual road mesh. The interpolation is continuous
@@ -18,7 +46,12 @@ const repairs=[
 export function marbleRepairs(geometry,road){
   const pos=geometry.getAttribute('position');
   const field=new Float32Array(pos.count);
-  for(const [segment,station,offset,length,width,density] of repairs){
+  for(const [distance,offset,length,width,density] of repairs){
+    let segment=road.widening.segment,station=distance;
+    while(station<0&&segment>0){
+      const [x,z]=road.pts[segment--],[u,v]=road.pts[segment];
+      station+=Math.hypot(u-x,v-z);
+    }
     const [u,v]=road.pts[segment],[endU,endV]=road.pts[segment+1];
     const n=Math.hypot(endU-u,endV-v),a=(endU-u)/n,b=(endV-v)/n;
     const x=u+station*a-offset*b,z=v+station*b+offset*a;

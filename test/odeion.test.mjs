@@ -8,6 +8,7 @@ import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {odeionLevel,odeionPlan} from '../src/arch/odeion.js';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
+import {SHOTS} from '../tools/city-views.mjs';
 
 const spec=MONUMENTS_406BCE.odeion_pericles,plan=odeionPlan(spec);
 const world=new AthensCollisionWorld();
@@ -65,6 +66,40 @@ test('one south colonnade bears on the top step and carries the lintels and porc
   for(const x of [-3.075,3.075]){
     const [hit]=new T.Raycaster(vec(x,2,36),vec(0,0,-1)).intersectObject(site);
     assert.ok(hit.point.z>hall.max.z&&hit.point.z<hall.max.z+.65);
+  }
+});
+
+test('the three game views frame the whole roof, the south porch and both doors',()=>{
+  const local=placement.clone().invert();
+  const point=([x,z],h)=>vec(x,heightAt(x,z)+h,z).applyMatrix4(local);
+  for(const {id,posXZ,dy,targetXZ,tdy,fov} of SHOTS.slice(0,3)){
+    const camera=new T.PerspectiveCamera(fov,16/9,.05,3500);
+    camera.position.copy(point(posXZ,dy));
+    camera.lookAt(point(targetXZ,tdy));
+    camera.updateMatrixWorld(true);
+    const framed=p=>{
+      const q=p.clone().project(camera);
+      assert.ok(Math.abs(q.x)<.93&&Math.abs(q.y)<.93&&q.z>0&&q.z<1,'shot '+id);
+    };
+    if(id===1){
+      const roof=site.getObjectByName('Odeion:slopes');
+      const positions=roof.geometry.attributes.position;
+      for(let i=0;i<positions.count;i++)
+        framed(vec().fromBufferAttribute(positions,i).applyMatrix4(roof.matrixWorld));
+    }else if(id===2){
+      assert.ok(camera.position.z>plan.L/2);
+      for(const x of plan.columns)for(const y of [0,7.5])framed(vec(x,y,plan.axis));
+    }else{
+      const [x,z]=posXZ,feet=walk(x,z);
+      assert.ok(Math.abs(heightAt(x,z)+dy-feet-1.64)<.025);
+      assert.equal(world.resolveCapsule(x,z,feet).hitTag,null);
+      for(const x of [-plan.bay/2,plan.bay/2]){
+        for(const y of [.25,4.97])framed(vec(x,y,plan.back+.25));
+        const ray=new T.Raycaster(camera.position,vec(x,2.2,plan.back+.25).sub(camera.position).normalize());
+        const hit=ray.intersectObject(site,true)[0];
+        assert.ok(hit.point.z>plan.back&&hit.point.z<plan.back+.65);
+      }
+    }
   }
 });
 

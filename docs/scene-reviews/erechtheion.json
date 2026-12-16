@@ -42,7 +42,7 @@
         "subject": "North porch and split levels",
         "status": "corrected",
         "evidence": "Lesk describes the lowest north step 3.24 m below the lowest east step. Four Ionic columns on the north face and a return on each side support a coffered ceiling.",
-        "model": "The lower porch uses the published column spacing, a 7.64 m order and a 3.714 m projection west of the main building. New terrain grading and the pattern and paint of the ceiling are reconstructions. The crypt and the opening above it remain unmodelled.",
+        "model": "The lower porch uses the published column spacing, a 7.64 m order and a 3.714 m projection west of the main building. New terrain grading and the pattern and paint of the ceiling are reconstructions. The full crypt remains unmodelled.",
         "sources": [
           "https://anasynthesis.co.uk/images/Alex_pdfs/lesk_phd_vol_i_text.pdf#page=48",
           "https://perseus-aa.github.io/items/aa_44.html",
@@ -68,6 +68,29 @@
         "model": "The tree grows in the lower west court. The planting bed, offerings, branch pattern and size are scenic choices.",
         "sources": [
           "https://www-current.chs.harvard.edu/primary-source/a-pausanias-reader-in-progress-description-of-greece-scrolls-1-10/"
+        ]
+      },
+      {
+        "view": "porch",
+        "subject": "Dedications on the summit approach",
+        "status": "corrected",
+        "evidence": "The Lateran portrait type of Sophocles is generally dated to about 330 BCE. An earlier bronze tripod from the Acropolis attests to vessel dedications in the sanctuary.",
+        "model": "Six bronze offering bowls replace copies of the much later theatre portrait in the 406 BCE scene. The bowl profiles, pedestals and their positions are conjectural.",
+        "sources": [
+          "https://archeologie.kreas.ff.cuni.cz/en/collection/lateran-type-sophocles/",
+          "https://www.theacropolismuseum.gr/en/hermes-athena-herakles-and-flute-player-tripod"
+        ]
+      },
+      {
+        "view": "v016",
+        "subject": "Aperture in the north porch",
+        "status": "interpretation",
+        "evidence": "Lesk places a pavement opening at the southeast corner below an omitted coffer. Earlier survey accounts describe a lining between the ceiling and the roof. The association with the marks of Poseidon’s trident is an interpretation.",
+        "model": "The open roof and missing coffer align with a shallow floor recess. The dimensions, stone curb, bronze grate and colour are conjectural. Use northPorch=closed to compare a continuous floor and ceiling. No passage below the stonework is modelled.",
+        "sources": [
+          "https://anasynthesis.co.uk/images/Alex_pdfs/lesk_phd_vol_i_text.pdf#page=48",
+          "https://upload.wikimedia.org/wikipedia/commons/3/39/The_Acropolis_of_Athens_%28IA_gri_33125014983122%29.pdf#page=252",
+          "https://www.ysma.gr/en/monuments/erechtheion/"
         ]
       }
     ]

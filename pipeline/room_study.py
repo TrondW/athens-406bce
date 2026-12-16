@@ -22,7 +22,7 @@ PALETTE={
     'FrescoWall':(.56,.465,.34), 'MudbrickWall':(.39,.263,.158),
     'SootyLimewashWall':(.359,.281,.199), 'ashlar':(.425,.362,.276),
     'flagstone':(.38,.297,.207), 'MosaicFloor':(.27,.226,.17),
-    'hillside':(.226,.241,.225), 'sea':(.143,.249,.315),
+    'karst':(.365,.311,.243), 'hillside':(.168,.124,.071), 'sea':(.143,.249,.315),
     'earth':(.254,.171,.106), 'basaltMill':(.083,.076,.072),
     'kilnBrick':(.235,.079,.033), 'charredWood':(.019,.012,.009),
     'charredEmberLog':(.026,.014,.007), 'darkRecess':(.017,.011,.008),
@@ -45,7 +45,7 @@ PALETTE={
 ROOT=Path(__file__).resolve().parents[1]
 FINISHES={'limestone':'stone','flagstone':'stone','ashlar':'stone','palePoros':'stone','hearthPoros':'stone',
           'limewash':'plaster','plasterWarm':'plaster','FrescoWall':'plaster','SootyLimewashWall':'plaster',
-          'marbleTrim':'marble','wellheadWornRim':'marble','MudbrickWall':'earth','earth':'earth',
+          'marbleTrim':'marble','wellheadWornRim':'marble','MudbrickWall':'earth','earth':'earth','atticSlope':'earth',
           'beatenEarthTavern':'earth','beatenEarthPottery':'earth','beatenEarthBakery':'earth'}
 
 
@@ -61,12 +61,34 @@ def material(entry,src,meta):
         return n
     link=tree.links.new
     bsdf=tree.nodes.get('Principled BSDF')
-    color=PALETTE.get(name,(.34,.24,.15))
+    color=PALETTE.get('earth' if name=='atticSlope' else name,(.34,.24,.15))
     bsdf.inputs['Base Color'].default_value=(*color,1)
     bsdf.inputs['Roughness'].default_value=.79
     if name in ('bronze','gold','wroughtIron'):
         bsdf.inputs['Metallic'].default_value=.83
         bsdf.inputs['Roughness'].default_value=.32
+    elif name=='cultFigure':
+        # The cast stores continuous ivory weights and a separate inlay mask.
+        ivory=node('Attribute',-720,210)
+        ivory.attribute_name='Ivory'
+        inlay=node('Attribute',-720,-140)
+        inlay.attribute_name='Inlay'
+        tone=node('MixRGB',-465,220)
+        tone.inputs[1].default_value=(.82,.465,.108,1)
+        tone.inputs[2].default_value=(.77,.682,.515,1)
+        link(ivory.outputs['Fac'],tone.inputs[0])
+        stone=node('MixRGB',-220,160)
+        stone.inputs[2].default_value=(.135,.128,.094,1)
+        link(tone.outputs[0],stone.inputs[1])
+        link(inlay.outputs['Fac'],stone.inputs[0])
+        link(stone.outputs[0],bsdf.inputs['Base Color'])
+        for channel,m,b,y in [('Metallic',-.81,.845,-20),('Roughness',.171,.301,-190)]:
+            value=node('Math',-445,y)
+            value.operation='MULTIPLY_ADD'
+            link(ivory.outputs['Fac'],value.inputs[0])
+            value.inputs[1].default_value=m
+            value.inputs[2].default_value=b
+            link(value.outputs[0],bsdf.inputs[channel])
     elif entry.get('slip'):
         # Vitrified slip and reserved clay bands follow the vessel's turned
         # profile. The painted figures remain a browser-only canvas texture.
@@ -167,10 +189,10 @@ def material(entry,src,meta):
             link(amplify.outputs[0],variation.inputs[2])
             tint=variation.outputs[0]
             height=detail.outputs['Color']
-        if name in ('earth','beatenEarthTavern','MosaicFloor'):
+        if name in ('earth','beatenEarthTavern','MosaicFloor','karst','hillside','atticSlope'):
             # The same mineral aggregate as the live hardpan shader, in metres.
             pebbles=name=='MosaicFloor'
-            source=ROOT/'external_assets/pbr'/('gravel_floor' if pebbles else 'stony_dirt_path')/'diff.jpg'
+            source=ROOT/'external_assets/pbr'/('gravel_floor' if pebbles else 'marble_cliff_01' if name=='karst' else 'stony_dirt_path')/'diff.jpg'
             if source.exists():
                 mineral=node('TexImage',-790,-825)
                 mineral.image=bpy.data.images.load(str(source),check_existing=True)
@@ -178,15 +200,41 @@ def material(entry,src,meta):
                 mineral.projection_blend=.2
                 frequency=node('VectorMath',-1110,-825)
                 frequency.operation='SCALE'
-                frequency.inputs['Scale'].default_value=.73 if pebbles else .348
+                frequency.inputs['Scale'].default_value=.73 if pebbles else .166 if name=='karst' else .348
                 link(coord.outputs['Object'],frequency.inputs[0])
                 link(frequency.outputs[0],mineral.inputs[0])
                 grain=node('MixRGB',-520,-785)
-                grain.inputs[0].default_value=.82 if pebbles else .46 if name=='beatenEarthTavern' else .29
+                grain.inputs[0].default_value=.82 if pebbles else .58 if name=='karst' else .46 if name=='beatenEarthTavern' else .29
                 link(tint,grain.inputs[1])
                 link(mineral.outputs['Color'],grain.inputs[2])
                 tint=grain.outputs[0]
                 height=mineral.outputs['Color']
+        if name=='atticSlope':
+            # Continue the cliff texture onto steep triangles in the coarse
+            # heightfield, using the live renderer's slope intervals.
+            path=ROOT/'external_assets/pbr/marble_cliff_01/diff.jpg'
+            if path.exists():
+                cliff=node('TexImage',-765,-1270)
+                cliff.image=bpy.data.images.load(str(path),check_existing=True)
+                cliff.projection='BOX'
+                cliff.projection_blend=.2
+                scale=node('VectorMath',-1070,-1260)
+                scale.operation='SCALE'
+                scale.inputs['Scale'].default_value=.166
+                link(coord.outputs['Object'],scale.inputs[0])
+                link(scale.outputs[0],cliff.inputs[0])
+                up=node('SeparateXYZ',-800,-1640)
+                link(node('NewGeometry',-1060,-1640).outputs['Normal'],up.inputs[0])
+                mask=node('MapRange',-580,-1600)
+                mask.interpolation_type='SMOOTHSTEP'
+                mask.inputs[1].default_value=.50
+                mask.inputs[2].default_value=.92
+                link(up.outputs['Z'],mask.inputs[0])
+                cover=node('MixRGB',-285,-1130)
+                link(mask.outputs[0],cover.inputs[0])
+                link(cliff.outputs['Color'],cover.inputs[1])
+                link(tint,cover.inputs[2])
+                tint=height=cover.outputs[0]
         if name=='bakedBread':
             # Warm crust mottling at centimetre scale, finer pores and flour.
             noise.inputs['Scale'].default_value=19
@@ -241,7 +289,7 @@ def material(entry,src,meta):
         link(tint,bsdf.inputs['Base Color'])
         bump=node('Bump',-205,-85)
         bump.inputs['Strength'].default_value=.53
-        bump.inputs['Distance'].default_value=.0012 if name=='bakedBread' else .003 if wood else .007
+        bump.inputs['Distance'].default_value=.0012 if name=='bakedBread' else .003 if wood else .048 if name=='karst' else .017 if name=='atticSlope' else .007
         link(height,bump.inputs['Height'])
         link(bump.outputs['Normal'],bsdf.inputs['Normal'])
     return mat

@@ -1,7 +1,7 @@
 import {test,before} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Box3,Matrix4,Vector3} from 'three';
+import {Box3,DoubleSide,Matrix4,Mesh,MeshBasicMaterial,Raycaster,Vector3} from 'three';
 import {kydathenaionTextiles,textileLanding} from '../src/city/kydathenaion.js';
 import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
 import {ANCIENT_ROADS,roadWidthAt} from '../src/city/athens_master_plan.js';
@@ -11,12 +11,14 @@ import {districtFinish} from '../pipeline/district-views.mjs';
 
 const group=kydathenaionTextiles();
 group.updateMatrixWorld(true);
+let layout;
 
 before(async()=>{
   const {fetch}=globalThis;
   try{
     globalThis.fetch=async path=>new Response(readFileSync(new URL('..'+path,import.meta.url)));
     await loadAthensTerrain();
+    layout=buildAthensNeighborhoods({layoutOnly:true});
   }finally{
     if(fetch===undefined)delete globalThis.fetch;
     else globalThis.fetch=fetch;
@@ -24,7 +26,7 @@ before(async()=>{
 });
 
 test('the spinning basket stands on a real tread and clears the central 1.1 metres',()=>{
-  const {stairTiers}=buildAthensNeighborhoods({layoutOnly:true});
+  const {stairTiers}=layout;
   const tier=stairTiers.find(t=>t.placements.some(p=>Math.hypot(p.x-textileLanding.x,p.z-textileLanding.z)<.0001));
   assert.ok(tier);
   const a=tier.placements.find(p=>Math.hypot(p.x-textileLanding.x,p.z-textileLanding.z)<.0001);
@@ -57,8 +59,8 @@ test('the rail and textiles stay against the house on the landward side of the l
     const pos=mesh.geometry.attributes.position;
     for(let i=0;i<pos.count;i++){
       point.fromBufferAttribute(pos,i);
-      assert.ok(point.x>1.18);
-      if(mesh.material.map)assert.ok(point.z>.16);
+      assert.ok(point.z<-.83);
+      if(mesh.material.map)assert.ok(point.x>-.57);
       point.applyMatrix4(mesh.matrixWorld);
       const {x,z}=point;
       for(const r of segments){
@@ -68,6 +70,51 @@ test('the rail and textiles stay against the house on the landward side of the l
         assert.ok(d>roadWidthAt(r.road,x,z)/2+.04);
       }
     }
+  }
+});
+
+test('the three rail brackets penetrate the house facade by 1 to 3 cm',()=>{
+  const {placements,archetypes}=layout;
+  const a=placements[12].find(o=>Math.hypot(o.x-244.4,o.z+328.6)<2);
+  const wall=new Mesh(archetypes[12].socle,new MeshBasicMaterial({side:DoubleSide}));
+  wall.position.set(a.x,a.y,a.z);
+  wall.rotation.y=a.rotY;
+  wall.scale.set(a.scaleX,a.scaleY,a.scaleZ);
+  wall.updateMatrixWorld(true);
+  const rail=group.getObjectByName('Kydathenaion:timber-rail');
+  const inward=new Vector3(-1,0,0).transformDirection(group.matrixWorld);
+  for(const u of [1.305,2.865,4.217]){
+    const eye=group.localToWorld(new Vector3(0,-.25,.35-u));
+    const ray=new Raycaster(eye,inward,0,1);
+    const face=ray.intersectObject(wall)[0];
+    const contacts=ray.intersectObject(rail);
+    const penetration=contacts.at(-1)?.distance-face?.distance;
+    assert.ok(penetration>.01 && penetration<.03,'bracket at '+u+' bears '+penetration+' m');
+  }
+});
+
+test('four flights keep the full road and an extra 30 cm clear at the edge',()=>{
+  const {stairTiers}=layout;
+  const segments=streetSegments(ANCIENT_ROADS);
+  for(const [x,z] of [[-202,-600],[-209,-600],[248,-333],[-269,-666]]){
+    const near=o=>Math.hypot(o.x-x,o.z-z)<2;
+    const tier=stairTiers.find(t=>t.placements.some(near));
+    const p=tier.placements.find(near);
+    const matrix=new Matrix4().makeRotationY(p.rotY)
+      .scale(new Vector3(p.scaleX,p.scaleY,p.scaleZ)).setPosition(p.x,p.y,p.z);
+    const pos=tier.geometry().attributes.position;
+    const point=new Vector3();
+    let margin=Infinity;
+    for(let i=0;i<pos.count;i++){
+      point.fromBufferAttribute(pos,i).applyMatrix4(matrix);
+      for(const r of segments){
+        const dx=point.x-r.x,dz=point.z-r.z;
+        const t=Math.max(0,Math.min(1,(dx*r.dx+dz*r.dz)*r.inv));
+        const d=Math.hypot(dx-t*r.dx,dz-t*r.dz);
+        if(d<10)margin=Math.min(margin,d-roadWidthAt(r.road,point.x,point.z)/2);
+      }
+    }
+    assert.ok(margin>.30 && margin<2.0,'flight at '+x+', '+z+' has '+margin+' m to the edge');
   }
 });
 

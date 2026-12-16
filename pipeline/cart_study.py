@@ -41,6 +41,26 @@ def painted(name):
         pigment=node('VertexColor',-480,280)
         pigment.layer_name='earth'
         base=pigment.outputs['Color']
+        if name=='vineLeaf':
+            w,h,cutoff=json.loads((src/'vine.json').read_text())
+            pixels=np.fromfile(src/'vine.rgba',dtype=np.uint8).astype(np.float32)/255
+            leaf=bpy.data.images.new('Vine shoots',w,h,alpha=True)
+            leaf.colorspace_settings.name='Non-Color'
+            leaf.pixels.foreach_set(pixels)
+            leaf.pack()
+            tex=node('TexImage',-740,90)
+            tex.image=leaf
+            mix=node('MixRGB',-235,350)
+            mix.blend_type='MULTIPLY'
+            mix.inputs[0].default_value=1
+            link(base,mix.inputs[1])
+            link(tex.outputs['Color'],mix.inputs[2])
+            base=mix.outputs[0]
+            threshold=node('Math',-290,80)
+            threshold.operation='GREATER_THAN'
+            threshold.inputs[1].default_value=cutoff
+            link(tex.outputs['Alpha'],threshold.inputs[0])
+            link(threshold.outputs[0],shader.inputs['Alpha'])
         if name=='goat':
             goat_coat(tree,shader)
         if name=='trestle':
@@ -79,7 +99,7 @@ def add_paint(mesh,field,n):
 
 mats={}
 for i,entry in enumerate(meta['parts']):
-    name=entry['material']
+    name='atticSlope' if entry['label']=='Attica terrain' else entry['material']
     n=entry['vertices']
     with open(src/(str(i)+'.bin'),'rb') as handle:
         def read(rows,cols,dtype='<f4'):
@@ -91,6 +111,11 @@ for i,entry in enumerate(meta['parts']):
         mesh.update()
         if entry.get('paint'):
             add_paint(mesh,'earth',n)
+        if entry.get('finish'):
+            data=read(n,2)
+            for layer,values in [('Ivory',data[:,0]),('Inlay',data[:,1]==0)]:
+                attr=mesh.attributes.new(layer,'FLOAT','POINT')
+                attr.data.foreach_set('value',np.ascontiguousarray(values,dtype=np.float32))
         if entry.get('tissue'):
             tissue=read(n,1).ravel()
             if not 0<tissue.max()<=.35 or tissue.min()<0:
@@ -118,7 +143,7 @@ for i,entry in enumerate(meta['parts']):
     elif name not in mats:
         if name.startswith('tree-'):
             mats[name]=tree_material(name,src)
-        elif name in ('pigment','hydria','offering','trestle','garden','goat'):
+        elif name in ('pigment','hydria','offering','trestle','garden','goat','vineLeaf'):
             mats[name]=painted(name)
         else:
             mats[name]=material({'name':'beatenEarthTavern' if name=='road' else name,
@@ -128,6 +153,24 @@ for i,entry in enumerate(meta['parts']):
     obj=bpy.data.objects.new(mesh.name,mesh)
     scene.collection.objects.link(obj)
 
+if meta.get('temple'):
+    for centre,power in meta['temple']['lamps']:
+        bpy.ops.object.light_add(type='POINT',location=xyz(centre))
+        lamp=bpy.context.object.data
+        lamp.name='Chamber lamp'
+        lamp.energy=power
+        lamp.color=(1,.44,.145)
+        lamp.shadow_soft_size=.14
+    for loc,aim,power,rgb,width,height in meta['temple']['panels']:
+        bpy.ops.object.light_add(type='AREA',location=xyz(loc))
+        panel=bpy.context.object
+        panel.rotation_euler=(xyz(aim)-panel.location).to_track_quat('-Z','Y').to_euler()
+        panel.data.name='Court spill'
+        panel.data.shape='RECTANGLE'
+        panel.data.energy=power
+        panel.data.color=rgb
+        panel.data.size=width
+        panel.data.size_y=height
 scene.world=bpy.data.worlds.new('Attic sky')
 if not scene.world.node_tree:
     scene.world.use_nodes=True

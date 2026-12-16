@@ -7,6 +7,8 @@ import {buildUnfinishedOlympieion} from '../src/world/athens_monuments.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
+import {SHOTS} from '../tools/city-views.mjs';
+import {olympieionFloor} from '../src/arch/olympieion-plan.js';
 
 const spec=MONUMENTS_406BCE.olympieion_unfinished;
 let site,walk;
@@ -70,6 +72,78 @@ test('nine separate limestone drums have irregular shoulders, a dressing band an
     assert.ok(Math.abs(height(x+1,z)-floor.y-h)<.001);
     assert.ok(Math.abs(height(x+.1,z+.08)-floor.y-h+.022)<.001);
   }
+});
+test('the camera clears each low drum and follows the actual stepped profile of both walls',()=>{
+  const floor=olympieionFloor(spec,heightAt);
+  assert.ok(Math.abs(floor-site.position.y-.38)<.001);
+  function arm(x,z,h){
+    const segment=[-2.5,2.5].flatMap(offset=>site.localToWorld(
+      new Vector3(x+offset,.38+h,z)).toArray());
+    return world.raycastCameraArm(...segment,.05);
+  }
+  for(const [x,z,h] of spec.drums){
+    assert.ok(arm(x,z,h-.1)<1);
+    assert.equal(arm(x,z,h+.08),1);
+  }
+  const blocks=site.getObjectByName('olympieion:incomplete-courses');
+  for(const x of [-spec.courses.offset,spec.courses.offset]){
+    for(const [z,h] of [[-37,1.56],[-27,1.04],[0,.52],[19,1.04],[36,1.56]]){
+      // A ray can land on the chamfer of a single dressed stone.
+      const top=Math.max(...[-.16,0,.16].map(d=>{
+        const pos=site.localToWorld(new Vector3(x,4,z+d));
+        const hit=new Raycaster(pos,new Vector3(0,-1,0)).intersectObject(blocks)[0];
+        return hit?.point.y??-Infinity;
+      }));
+      assert.ok(Math.abs(top-floor-h)<.001);
+      assert.ok(arm(x,z,h-.1)<1);
+      assert.equal(arm(x,z,h+.08),1);
+    }
+  }
+});
+test('soil varies along the worn path without lifting or folding the walking surface',()=>{
+  const fill=site.getObjectByName('olympieion:exposed-fill');
+  assert.equal(fill.userData.castShadow,false);
+  assert.ok(fill.receiveShadow);
+  const {normal,position,color,uv}=fill.geometry.attributes;
+  assert.ok(fill.material.map&&fill.material.normalMap&&fill.material.roughnessMap&&fill.material.vertexColors);
+  assert.equal(uv.count,position.count);
+  assert.equal(color.count,position.count);
+  let low=Infinity,high=-Infinity;
+  const warp=new Set();
+  for(let i=0;i<position.count;i++){
+    assert.ok(normal.getY(i)>.99);
+    assert.ok(Math.abs(position.getY(i)-.38)<.0001);
+    low=Math.min(low,color.getX(i));
+    high=Math.max(high,color.getX(i));
+    const x=position.getX(i),z=position.getZ(i);
+    warp.add(Math.round(100*(uv.getX(i)-.47*x-.19*z)));
+  }
+  assert.ok(high-low>.42&&warp.size>12);
+});
+
+test('the retaining walls cast shadows without buried back faces below the exposed soil',()=>{
+  const podium=site.getObjectByName('olympieion:archaic-foundations');
+  assert.ok(podium.castShadow);
+  for(const x of [-16,-8,0,8,16])for(const z of [-49,0,49]){
+    const eye=site.localToWorld(new Vector3(x,.012,z));
+    const ray=new Raycaster(eye,new Vector3(0,1,0),0,.4);
+    assert.equal(ray.intersectObject(podium).length,0);
+  }
+});
+test('the southern view looks past an unfinished drum at standing eye height',()=>{
+  const shot=SHOTS.find(v=>v.id===82);
+  const [x,z]=shot.posXZ,[tx,tz]=shot.targetXZ;
+  const eye=new Vector3(x,heightAt(x,z)+shot.dy,z);
+  const aim=new Vector3(tx,heightAt(tx,tz)+shot.tdy,tz);
+  const feet=walk(x,z),rise=eye.y-feet;
+  assert.ok(rise>1.5&&rise<1.76);
+  assert.equal(world.resolveCapsule(x,z,feet).hitTag,null);
+  const local=site.worldToLocal(eye.clone());
+  assert.ok(local.x<0&&Math.abs(local.x)<spec.W/2&&Math.abs(local.z)<spec.L/2);
+  const ray=new Raycaster(eye,aim.clone().sub(eye).normalize(),0,eye.distanceTo(aim));
+  assert.equal(ray.intersectObject(site,true).length,0);
+  const nearest=Math.min(...spec.drums.map(([u,v])=>Math.hypot(local.x-u,local.z-v)));
+  assert.ok(nearest>4&&nearest<7);
 });
 test('stone, weathering and grass stay batched separately from the walking surface',()=>{
   let tris=0,count=0;

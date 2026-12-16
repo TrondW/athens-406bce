@@ -78,6 +78,10 @@ Use `--tour` with the release command below. For an already packed scene, render
 
 Run `npm run city:loop` to visit each location in order. It starts at the saved cursor, wraps at the southern roads, and ends after one full circuit. Use `npm run city:loop -- --from=market` to start elsewhere. Each visit writes a record in `out/city-loop/locations` and advances `cursor.json`. When a check fails the error is recorded and the next location still runs. The final report is `out/city-loop/survey.json`. The acceptance decision is independent of this cursor.
 
+Record a named comparison with `node tools/city-survey.mjs city-limestone --against=city-bedrock`, replacing the two round names with the current and preceding passes. The report separates camera changes from paired timings. Keep the archive beside this report. The standalone `Athens.html` gallery embeds the photographs and uses the latest valid matching comparison for each angle.
+
+With `profile=1` the WebGL survey also samples the resolved camera’s depth after timing, before moving to the next stop. The centre 16 × 9 samples record the median distance and the fraction inside 0.5, 2 and 5 m. Check close obstructions against the actual photograph. A detail shot may intentionally fill the frame. Depth is unavailable on earlier passes and on other backends.
+
 ### Resume a Blender pass
 
 Run `npm run city:studies -- --round=daylight-1` for geometry checks and sequential Blender renders at all 35 stops. A round is a named set of receipts. Reuse its name after an interruption and use a new name after a source change. The street exporter covers the Parthenon approach and 19 other outdoor sets. Eight building interiors and seven monument sets have their own camera and material passes. The separate Parthenon chamber study is described above.

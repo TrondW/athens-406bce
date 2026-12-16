@@ -9,7 +9,7 @@ import * as THREE from 'three/webgpu';
 import {approachTexture, showApproaches, planSpan, originX, originZ} from '../city/house-approaches.js';
 import {terrainTiles} from './terrain-tiles.js';
 import {refineLongWallTerrain} from './long-wall-terrain.js';
-import {ANCIENT_ROADS,distToPolylineWithTangent,roadWidthAt} from '../city/athens_master_plan.js';
+import {ANCIENT_ROADS,ANCIENT_STREAMS,distToPolylineWithTangent,roadWidthAt} from '../city/athens_master_plan.js';
 import {groveTexture,groveSpan} from './grove-contact.js';
 import {
   color, vec2, vec3, float, texture, positionLocal, positionWorld, normalWorld, cameraPosition, cameraViewMatrix,
@@ -1407,6 +1407,76 @@ export function sampleAcropolisSouthCliffPoint(x, z) {
   };
 }
 
+// Geometry shared by the live crags, Cycles studies and diffuse tracer.
+// Keep the clipped grid in world space, including its overhang at the foot.
+export function buildSouthCliffGeometry() {
+  const x0 = -32, x1 = 156, z0 = 14, z1 = 92;
+  const segX = 296, segZ = 146;
+  const nx = segX + 1, nz = segZ + 1;
+  const pos = new Float32Array(nx * nz * 3);
+  const uvArr = new Float32Array(nx * nz * 2);
+  const weights = new Float32Array(nx * nz);
+  const frArr = new Float32Array(nx * nz);
+
+  for (let j = 0; j < nz; j++) {
+    const tz = j / segZ;
+    const z = z0 + tz * (z1 - z0);
+    for (let i = 0; i < nx; i++) {
+      const tx = i / segX;
+      const x = x0 + tx * (x1 - x0);
+      const idx = j * nx + i;
+
+      const pt = sampleAcropolisSouthCliffPoint(x, z);
+      weights[idx] = pt.w;
+      frArr[idx] = pt.fr;
+
+      pos[idx * 3] = pt.x;
+      pos[idx * 3 + 1] = pt.y;
+      pos[idx * 3 + 2] = pt.z;
+      uvArr[idx * 2] = tx;
+      uvArr[idx * 2 + 1] = tz;
+    }
+  }
+
+  // 1 gentle XZ-only relaxation pass STRICTLY on diagonal riser-to-ledge brow quads (`fr in 0.54..0.92`)
+  // Eliminates diagonal quad sawtooth teeth on ledge lips while leaving vertical >=70° faces 100% crisp!
+  const tmp = new Float32Array(pos.length);
+  tmp.set(pos);
+  for (let j = 1; j < nz - 1; j++) {
+    for (let i = 1; i < nx - 1; i++) {
+      const idx = j * nx + i;
+      if (weights[idx] < 0.05) continue;
+      const fr = frArr[idx];
+      if (fr < 0.54 || fr > 0.92) continue;
+      const k = idx * 3;
+      const kL = (idx - 1) * 3, kR = (idx + 1) * 3;
+      const kD = (idx - nx) * 3, kU = (idx + nx) * 3;
+      const a = 0.24;
+      pos[k]     = tmp[k]     * (1 - a) + (tmp[kL]     + tmp[kR]     + tmp[kD]     + tmp[kU])     * (a * 0.25);
+      pos[k + 2] = tmp[k + 2] * (1 - a) + (tmp[kL + 2] + tmp[kR + 2] + tmp[kD + 2] + tmp[kU + 2]) * (a * 0.25);
+    }
+  }
+
+  const indices = [];
+  for (let j = 0; j < segZ; j++) {
+    for (let i = 0; i < segX; i++) {
+      const a = j * nx + i;
+      const b = a + 1;
+      const c = a + nx;
+      const d = c + 1;
+      if (weights[a] < 0.008 && weights[b] < 0.008 && weights[c] < 0.008 && weights[d] < 0.008) continue;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
 function buildAcropolisCliffCrags() {
   const group = new THREE.Group();
   group.name = 'attic-limestone-cliff-crags';
@@ -1491,83 +1561,10 @@ function buildAcropolisCliffCrags() {
     }
   };
 
-  // 1 & 2. HIGH-RES 0.92m-RESOLUTION 3D IRREGULAR FRACTURED ACROPOLIS SOUTH & SE CLIFF SCULPT (~8.1K tris, castShadow=true!)
-  //        Uses `sampleAcropolisSouthCliffPoint`: spatially varying 2.6–7.0m tilted strata + fault blocks + angular karst
-  //        buttresses & chimneys (ZERO uniform horizontal staircase, ZERO floating chips!).
-  const buildTerracedAcropolisSouthCliff = () => {
-    const x0 = -32, x1 = 156, z0 = 14, z1 = 92;
-    // Crisp 196x82 flat-faced columnar plateau Acropolis cliff sculpt (~7.5K tris, castShadow=true, ultra-fast!)
-    const segX = 296, segZ = 146;
-    const nx = segX + 1, nz = segZ + 1;
-    const pos = new Float32Array(nx * nz * 3);
-    const uvArr = new Float32Array(nx * nz * 2);
-    const weights = new Float32Array(nx * nz);
-    const frArr = new Float32Array(nx * nz);
-
-    for (let j = 0; j < nz; j++) {
-      const tz = j / segZ;
-      const z = z0 + tz * (z1 - z0);
-      for (let i = 0; i < nx; i++) {
-        const tx = i / segX;
-        const x = x0 + tx * (x1 - x0);
-        const idx = j * nx + i;
-
-        const pt = sampleAcropolisSouthCliffPoint(x, z);
-        weights[idx] = pt.w;
-        frArr[idx] = pt.fr;
-
-        pos[idx * 3] = pt.x;
-        pos[idx * 3 + 1] = pt.y;
-        pos[idx * 3 + 2] = pt.z;
-        uvArr[idx * 2] = tx;
-        uvArr[idx * 2 + 1] = tz;
-      }
-    }
-
-    // 1 gentle XZ-only relaxation pass STRICTLY on diagonal riser-to-ledge brow quads (`fr in 0.54..0.92`)
-    // Eliminates diagonal quad sawtooth teeth on ledge lips while leaving vertical >=70° faces 100% crisp!
-    const tmp = new Float32Array(pos.length);
-    tmp.set(pos);
-    for (let j = 1; j < nz - 1; j++) {
-      for (let i = 1; i < nx - 1; i++) {
-        const idx = j * nx + i;
-        if (weights[idx] < 0.05) continue;
-        const fr = frArr[idx];
-        if (fr < 0.54 || fr > 0.92) continue;
-        const k = idx * 3;
-        const kL = (idx - 1) * 3, kR = (idx + 1) * 3;
-        const kD = (idx - nx) * 3, kU = (idx + nx) * 3;
-        const a = 0.24;
-        pos[k]     = tmp[k]     * (1 - a) + (tmp[kL]     + tmp[kR]     + tmp[kD]     + tmp[kU])     * (a * 0.25);
-        pos[k + 2] = tmp[k + 2] * (1 - a) + (tmp[kL + 2] + tmp[kR + 2] + tmp[kD + 2] + tmp[kU + 2]) * (a * 0.25);
-      }
-    }
-
-    const indices = [];
-    for (let j = 0; j < segZ; j++) {
-      for (let i = 0; i < segX; i++) {
-        const a = j * nx + i;
-        const b = a + 1;
-        const c = a + nx;
-        const d = c + 1;
-        if (weights[a] < 0.008 && weights[b] < 0.008 && weights[c] < 0.008 && weights[d] < 0.008) continue;
-        indices.push(a, c, b, b, c, d);
-      }
-    }
-
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
-    geo.setIndex(indices);
-    geo.computeVertexNormals();
-    const mesh = new THREE.Mesh(geo, karstMat);
-    mesh.name = 'acropolis-south-cliff-terraced-sculpt';
-    mesh.castShadow = true;
-    mesh.userData.castShadow = true;
-    mesh.receiveShadow = true;
-    return mesh;
-  };
-  group.add(buildTerracedAcropolisSouthCliff());
+  const south = new THREE.Mesh(buildSouthCliffGeometry(), karstMat);
+  south.name = 'acropolis-south-cliff-terraced-sculpt';
+  south.castShadow = south.userData.castShadow = south.receiveShadow = true;
+  group.add(south);
 
   // Legacy floating South/SE pancake crags REMOVED (replaced by the continuous real 3D terraced cliff sculpt above!)
   const southCliffGrid = [];
@@ -1644,7 +1641,7 @@ function buildAcropolisCliffCrags() {
     { x0: -998, x1: -922, z0: -155, z1: 55, count: 28, sMin: 1.0, sMax: 2.5 },
     { x0: -1028, x1: -956, z0: -430, z1: -280, count: 22, sMin: 1.0, sMax: 2.4 },
     // Ilissos River mossy banks, Diochares/Lyceum road verges & Itonian Gate approach boulders (shot_085, 086, 089, 093!)
-    { x0: 445, x1: 775, z0: 375, z1: 540, count: 32, sMin: 0.9, sMax: 2.2 },
+    { x0: 445, x1: 775, z0: 375, z1: 540, count: 32, sMin: 0.9, sMax: 2.2, stream: ANCIENT_STREAMS.ilissos },
     { x0: 765, x1: 1020, z0: -225, z1: -95, count: 24, sMin: 0.9, sMax: 2.1 },
     { x0: 60,  x1: 245, z0: 635, z1: 745, count: 22, sMin: 1.0, sMax: 2.2 },
   ];
@@ -1671,6 +1668,7 @@ function buildAcropolisCliffCrags() {
         x: bx,
         y: by + sy * 0.14 - sl * s * 0.45,
         z: bzCoord,
+        stream: bz.stream,
         rx: (rnd() - 0.5) * 0.24,
         ry: rnd() * Math.PI * 2,
         rz: (rnd() - 0.5) * 0.24,
@@ -1716,8 +1714,11 @@ function buildAcropolisCliffCrags() {
   boulderGeo.computeBoundingSphere();
   const extent=boulderGeo.boundingSphere.radius+boulderGeo.boundingSphere.center.length();
   const clear=boulders.filter(rock=>{
-    const {x,z,sx,sy,sz}=rock;
+    const {x,z,sx,sy,sz,stream}=rock;
     const reach=extent*Math.max(sx,sy,sz);
+    // The stream builder supplies the low, water-worn rocks. Keep the
+    // much larger hillside outcrops off the channel without reseeding.
+    if(stream&&distToPolylineWithTangent(x,z,stream.pts).dist<.5*stream.width+reach)return false;
     for(const road of approaches){
       const margin=roadWidthAt(road,x,z)*.5+.46; // 24 cm offset + half the 44 cm kerb
       if(distToPolylineWithTangent(x,z,road.pts).dist>margin+reach)continue;

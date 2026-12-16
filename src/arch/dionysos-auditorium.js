@@ -7,7 +7,7 @@ import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {bearingToRotY} from '../geo/enu.js';
 import {mulberry32} from '../core/rng.js';
 
-import {dionysosSeatingPlan} from './dionysos-plan.js';
+import {dionysosSeatingPlan,dionysosTerrace as apron} from './dionysos-plan.js';
 export {dionysosSeatingPlan};
 const {bowlCenterZ,axes,cos,halfStair,orchestraY,half}=dionysosSeatingPlan();
 const tan=Math.tan(half);
@@ -34,18 +34,60 @@ function strip(mb,x0,x1,u1,u0,z0,z1,top,depth,wear=.007){
   mb.triP(g,j,i);
 }
 
-function playingFloor(mb,p){
+function playingFloor(mb,p,ground,drawn){
   // The open south edge meets the stage apron at z=10.52 with a 35 mm
   // change of level. The side returns carry the two entrances to the slope.
   const r=p.tiers[0].rInner;
   const corner=a=>[r*Math.cos(a),orchestraY,bowlCenterZ-r*Math.sin(a)];
   const corners=[axes[0]-half,axes[1],axes[3],axes[4]+half].map(corner);
-  corners.push([-11.36,orchestraY,9.1],[-11.36,orchestraY,10.52],
-    [11.36,orchestraY,10.52],[11.36,orchestraY,9.1]);
+  corners.push([-11.36,orchestraY,9.1],[-11.36,orchestraY,apron.front+.02],
+    [11.36,orchestraY,apron.front+.02],[11.36,orchestraY,9.1]);
   for(let i=0;i<corners.length;i++){
     const a=corners[i],b=corners[(i+1)%corners.length];
     mb.triP([0,orchestraY,bowlCenterZ],a,b);
     mb.quadP(a,[a[0],-1.20,a[2]],[b[0],-1.20,b[2]],b);
+  }
+  // The two side entrances cross the slope between the ends of the
+  // stands and the stage terrace. Feather the fill into the hillside
+  // over five metres, leaving a nearly level mouth beside the stage.
+  const smooth=x=>{
+    const t=Math.max(0,Math.min(1,x));
+    return t*t*(3-2*t);
+  };
+  for(const sign of [-1,1]){
+    const [cornerX,,cornerZ]=corners[0];
+    function surface(x,z){
+      const dem=ground(sign*x,z),face=drawn(sign*x,z);
+      // Match the actual sloping edge of the polygon rather than
+      // approximating its end with a constant width.
+      const inside=cornerX+(11.36-cornerX)*Math.min(1,Math.max(0,(z-cornerZ)/(9.1-cornerZ)));
+      const u=x===11.36?inside:x;
+      // Turn the north edge under the wing trestles. The walking line
+      // immediately outside their rails crosses two coarse DEM triangles.
+      const margin=Math.min(smooth((22.5-x)/5.6),smooth((z-1)/2),smooth((15.6-z)/5.1));
+      const verge=Math.min(smooth((26-x)/2),smooth((z-1)/1.25),smooth((15.6-z)/2));
+      const crown=.177+.014*Math.sin(1.27*x+.9*z);
+      const base=Math.min(dem,face)-.09;
+      // Ease the steep diagonal on the east bank. On the raw grid the
+      // rise here exceeds a metre per metre and the walker misses a face.
+      const eastBank=1.68+.45*(x-19.75)-.59*(z-5.25);
+      // Leave enough fill above the ridge where the two diagonal grids
+      // cross between sampled vertices.
+      const path=Math.max(dem,face,sign>0?eastBank:face)+.12;
+      const y=base+(path-base)*verge+Math.max(0,crown-path)*margin;
+      return [sign*u,x===11.36&&z>=cornerZ?orchestraY:y,z];
+    }
+    const xs=[11.36,12,13,14,15,16,apron.half,17.02,17.5,18.25,19,19.75,20.5,21.25,22,22.5,23,23.5,24,24.5,25,25.5,26];
+    const zs=[1,1.65,2.25,2.7,cornerZ,3.55,4,4.65,5.25,6,7,8,9.1,9.9,apron.front,11,11.6,12.2,12.8,13.4,14,14.6,15.1,15.6];
+    for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){
+      const a=xs[i-1],b=xs[i],u=zs[j-1],v=zs[j];
+      if(u>=apron.front && a<apron.half)continue;
+      const left=sign>0?a:b,right=sign>0?b:a;
+      // Split along the same diagonal as the core terrain. The reverse
+      // cut dips below the ridge across the east entrance.
+      if(sign>0)mb.quadP(surface(right,u),surface(left,u),surface(left,v),surface(right,v));
+      else mb.quadP(surface(left,u),surface(left,v),surface(right,v),surface(right,u));
+    }
   }
 }
 
@@ -202,7 +244,18 @@ export function buildDionysosAuditorium(heightAt){
   const {enu:[x,z],bearingDeg}=MONUMENTS_406BCE.theatre_dionysus;
   const y=heightAt(x,z),yaw=bearingToRotY(bearingDeg),c=Math.cos(yaw),s=Math.sin(yaw);
   const ground=(u,v)=>heightAt(x+u*c+v*s,z-u*s+v*c)-y;
-  playingFloor(mb.earth,p);
+  // At the east entrance the coarse surface can be 45 cm above the
+  // bilinear DEM. Reproduce the core mesh's actual NE–SW triangle split
+  // here without requiring a second terrain buffer in the light bake.
+  const drawn=(u,v)=>{
+    const step=2400/512;
+    const a=(x+u*c+v*s)/step,b=(z-u*s+v*c)/step;
+    const i=Math.floor(a),j=Math.floor(b),t=a-i,w=b-j;
+    const h=(dx,dz)=>heightAt((i+dx)*step,(j+dz)*step)-y;
+    return t+w<=1 ? h(0,0)*(1-t-w)+h(1,0)*t+h(0,1)*w
+      : h(1,1)*(t+w-1)+h(1,0)*(1-w)+h(0,1)*(1-t);
+  };
+  playingFloor(mb.earth,p,ground,drawn);
   for(let i=0;i<3;i++){
     const theta=axes[i*2];
     for(const m of Object.values(mb))m.push().translate(0,0,bowlCenterZ).rotateY(theta-Math.PI/2);

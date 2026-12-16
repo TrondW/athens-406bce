@@ -4,13 +4,14 @@
 import {BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group,
   InstancedMesh, Mesh, MeshStandardMaterial, Object3D} from 'three/webgpu';
 import {ANCIENT_STREAMS,distToPolylineWithTangent} from '../city/athens_master_plan.js';
+import {agraiAbutment} from '../city/agrai.js';
 import {approachTexture,originX,originZ,planSpan} from '../city/house-approaches.js';
 import {RNG} from '../core/rng.js';
 
 const river=ANCIENT_STREAMS.ilissos;
 const bend=river.pts[3];
 const tau=Math.PI*2;
-const left=482,right=626;
+const left=482,right=626,upperBank=665;
 const edge=(x,z)=>distToPolylineWithTangent(x,z,river.pts).dist-river.width*.5;
 function station(x) {
   const [u,v]=river.pts[x<bend[0]?4:2];
@@ -23,10 +24,10 @@ function station(x) {
 export function shadeShore(chart){
   const {width:n,data}=chart.image;
   const step=planSpan/n;
-  for(let i=Math.floor((left-originX)/step);i<=(right-originX)/step;i++){
+  for(let i=Math.floor((left-originX)/step);i<=(upperBank-originX)/step;i++){
     const x=originX+(i+.5)*step;
     const {z,ratio}=station(x);
-    const fade=Math.max(0,Math.min(1,(x-left)/14,(right-x)/14));
+    const fade=Math.max(0,Math.min(1,(x-left)/14,(upperBank-x)/14));
     for(let j=Math.floor((z-originZ-25)/step);j<=(z-originZ+25)/step;j++){
       const p=originZ+(j+.5)*step;
       const wet=edge(x,p);
@@ -130,6 +131,30 @@ export function shorePlan(soil){
         put(shrubs,u,z+side*(river.width*.5+offset+patch.range(-.55,.55))*ratio,
           {size:age*patch.range(1.21,1.88),yaw:patch.random()*tau,
             color:patch.pick([0xdadbd0,0xe2e0c7,0xe4ede3,0xc3c8b3])});
+      }
+    }
+    if(start+48===right){
+      // Carry the last bank batch up to the crossing. The lower plants
+      // flank the approach, leaving both stair feet and the span open.
+      const growth=new RNG('ilissos/agrai');
+      function deposit(pool,x,side,offset,fields){
+        const at=station(x),z=at.z+side*(river.width*.5+offset)*at.ratio;
+        if(!agraiAbutment(x,z,fields.size))put(pool,x,z,fields);
+      }
+      for(const [x,side,offset,size] of [[624.3,-1,3.48,.82],[626.4,-1,3.97,1.24],
+        [635.4,1,2.76,1.55],[637.15,1,3.54,.91]]){
+        deposit(shrubs,x,side,offset,{size,yaw:tau*growth.random(),color:0xdcdcca});
+      }
+      for(const [cx,side,strip] of [[625,-1,3.1],[629,-1,1.36],[633,1,.87],[637,1,2.48],
+        [639,-1,1.4],[650,-1,1.85],[652,1,3.1],[657,1,.94]]){
+        for(let i=0;i<10;i++){
+          const [u,v]=growth.disk();
+          const x=cx+1.19*u,offset=strip+.52*v+.2*u;
+          deposit(stones,x,side,offset,{size:growth.range(.026,.105),flat:growth.range(.44,.68),
+            wet:offset<1,yaw:tau*growth.random(),color:growth.pick([0x8b8067,0xb39c79,0x766d5e])});
+          if(i<6)deposit(tufts,x+.23,side,offset+.36,{size:growth.range(.27,.71),
+            yaw:tau*growth.random(),color:strip>2?0xb39966:0x737346});
+        }
       }
     }
     cells.push({stones,tufts,wood,shrubs});

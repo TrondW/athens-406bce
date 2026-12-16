@@ -6,6 +6,7 @@
 import {BufferAttribute, Mesh, ShapeUtils, Vector2} from 'three';
 import {MeshBuilder, box, ellipsoid, extrudeOutline, lathe, tube} from '../arch/geom.js';
 import {rosette} from '../arch/ornament.js';
+import {decreeBase} from './summit-votives.js';
 import {mulberry32} from '../core/rng.js';
 
 const words='ΤΟ ΔΕ ΦΣΕΦΙΣΜΑ ΤΟΔΕ ΚΑΙ ΤΟΝ ΗΟΡΚΟΝ ΑΝΑΓΡΑΦΣΑΙ ΑΘΕΝΕΣΙ ΜΕΝ ΤΟΝ ΓΡΑΜΜΑΤΕΑ ΤΕΣ ΒΟΛΕΣ ΕΣΤΕΛΕΙ ΛΙΘΙΝΕΙ ΚΑΙ ΚΑΤΑΘΕΝΑΙ ΕΣ ΠΟΛΙΝ ΤΕΛΕΣΙ ΤΟΙΣ ΧΑΛΚΙΔΕΟΝ';
@@ -144,8 +145,9 @@ export function decreeGeometry(){
 export function acropolisDecree(material,ground){
   const stele=new Mesh(decreeGeometry(),material);
   stele.name='acropolis:decree';
-  stele.position.set(-68,ground(-68,-18)-.12,-18);
-  stele.rotation.y=-.58;
+  const {pos:[x,z],rot}=decreeBase;
+  stele.position.set(x,ground(x,z)-.12,z);
+  stele.rotation.y=rot;
   stele.castShadow=stele.receiveShadow=true;
   return stele;
 }

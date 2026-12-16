@@ -45,6 +45,29 @@
           "https://dspace.library.uu.nl/bitstream/handle/1874/40231/wijma.pdf#page=51",
           "https://powo.science.kew.org/taxon/urn%3Alsid%3Aipni.org%3Anames%3A610675-1/general-information"
         ]
+      },
+      {
+        "view": "v021",
+        "subject": "Northwest Agora entrance and the Altar of the Twelve Gods",
+        "status": "corrected",
+        "evidence": "The 1970 excavation locates the Royal Stoa at the junction of the Way with the street along the west side of the square. The excavation account of the altar places the processional street on its north and east sides. The narrow alley between the Royal Stoa and Zeus could not have carried this avenue.",
+        "model": "The street now approaches north of the two western stoas, then turns southeast past the east side of the altar. The Eridanos crossing remains in place. Two generated house sites at the northwest junction are left clear. Bend radii, lane width, trees and stall sites are inferred.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=3",
+          "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_hesperia_supplements/HS8.pdf#page=112",
+          "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=3&view=ktirio"
+        ]
+      },
+      {
+        "view": "v021",
+        "subject": "Lighting on the Panathenaic Way",
+        "status": "interpretation",
+        "evidence": "In Clouds, Aristophanes jokes that moonlight saves an Athenian the cost of buying torches for a night out. The Met records small fifth-century Attic terracotta oil lamps with projecting nozzles. Neither establishes fixed roadside lighting here.",
+        "model": "Two permanent bronze lamp posts along this section of the Way are omitted from the 406 BCE reconstruction.",
+        "sources": [
+          "https://classics.mit.edu/Aristophanes/clouds.html",
+          "https://www.metmuseum.org/art/collection/search/244722"
+        ]
       }
     ]
   }

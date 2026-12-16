@@ -78,11 +78,11 @@ test('olive sprays and fillets attach to their poles and clear the procession',(
 });
 
 test('dyers spread cloth directly on usable ground without bridging the street or an apron',()=>{
-  const clear={x:-329.91,z:-451.97,rotY:.27};
+  const clear={x:-323,z:-451.97,rotY:.27};
   const sizes=[[2.7,1.36]];
   const floor=(x,z)=>55+.02*(z+450)+.003*Math.sin(x*2);
   const one=dyersRugs([clear],sizes,floor,roads);
-  const group=dyersRugs([clear,{x:-338,z:-444,rotY:.2},{x:-374.5,z:-458,rotY:2.28}],sizes,floor,roads);
+  const group=dyersRugs([clear,{x:-331,z:-444,rotY:.2},{x:-374.5,z:-458,rotY:2.28}],sizes,floor,roads);
   assert.ok(one.index.count>1000);
   assert.deepEqual(one.attributes.position.array,group.attributes.position.array);
   validate(one);
@@ -92,4 +92,73 @@ test('dyers spread cloth directly on usable ground without bridging the street o
     assert.ok(gap(x,z)>.5);
     assert.ok(lift>.0018&&lift<.0102);
   }
+});
+
+import {agoraSurface,parkedCarts,cartFeet,parkedPose,roadsideSeats,supplyCargo} from '../src/city/procession-dressing.js';
+import {terrainSurface} from '../src/world/ground-dressing.js';
+import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
+
+test('five loaded supply carts meet their tyres and props off the processional road',()=>{
+  const soil=terrainSurface(buildAtticaCoreGeometry().attributes.position,heightAt);
+  const floor=agoraSurface(roads,soil);
+  const up=new T.Vector3(0,1,0);
+  for(const cart of parkedCarts){
+    const pose=parkedPose(cart,floor);
+    for(const contact of cartFeet){
+      const p=new T.Vector3(...contact).applyMatrix4(pose);
+      const lift=p.y-floor(p.x,p.z);
+      assert.ok(lift<.0001&&lift>-.006);
+    }
+    for(const dx of [-1.13,1.13])for(const dz of [-1.38,3.4]){
+      const p=new T.Vector3(dx,.82,dz).applyMatrix4(pose);
+      assert.ok(gap(p.x,p.z)>.5);
+    }
+    const item=supplyCargo(pose,.34,.42,-.6,.86);
+    assert.ok(new T.Vector3(item.x,item.y,item.z).applyMatrix4(pose.clone().invert()).distanceTo(new T.Vector3(.34,.9,.42))<1e-6);
+    assert.ok(up.clone().applyQuaternion(item.quaternion).distanceTo(up.clone().transformDirection(pose))<1e-6);
+  }
+  for(const {x,z} of roadsideSeats){
+    assert.ok(gap(x,z)>1.5);
+    for(const {x0,x1,z0,z1} of spans)assert.ok(Math.min(Math.hypot(x-x0,z-z0),Math.hypot(x-x1,z-z1))>2);
+  }
+});
+
+import {AthensCollisionWorld} from '../src/core/collision_world.js';
+import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
+import {buildAthensCrowds} from '../src/living/crowds.js';
+import {cameras,SHOTS} from '../tools/city-views.mjs';
+
+test('the Way enters north of the royal porch and passes east of the altar with seven clear walking lines',()=>{
+  const collision=new AthensCollisionWorld();
+  collision.populateMonumentsAndProps();
+  collision.populateNeighborhoodHouses(buildAthensNeighborhoods({layoutOnly:true}).houseColliders);
+  const {walkableHeightAt:walk,group}=buildAthensCrowds(null,{roads},{people:false});
+  collision.populateStreetObstacles(group.userData.streetObstacleColliders);
+  const line=road.pts;
+  const offset=([x,z],[u,v])=>{
+    const d=Math.hypot(u-x,v-z);
+    return [(z-v)/d,(u-x)/d];
+  };
+  for(const side of [-4.75,-3,-1.7,0,1.7,3,4.75]){
+    let previous,passedRoyal=false,passedAltar=false;
+    for(let n=2;n<line.length-2&&line[n][1]<-350;n++){
+      const [x,z]=line[n],[u,v]=line[n+1];
+      const count=Math.ceil(Math.hypot(u-x,v-z)*5);
+      const left=offset(line[n-1],line[n+1]),right=offset(line[n],line[n+2]);
+      for(let j=0;j<count;j++){
+        const t=j/count;
+        const a=x+(u-x)*t+side*(left[0]*(1-t)+right[0]*t);
+        const b=z+(v-z)*t+side*(left[1]*(1-t)+right[1]*t);
+        const y=walk(a,b);
+        assert.equal(collision.resolveCapsule(a,b,y).hitTag,null,'collision at '+a+','+b);
+        if(previous!==undefined)assert.ok(Math.abs(y-previous)<.10,'step at '+a+','+b);
+        previous=y;
+        if(Math.abs(a+382.17)<.2&&b<-521)passedRoyal=true;
+        if(Math.abs(b+468.09)<.2&&a>-343)passedAltar=true;
+      }
+    }
+    assert.ok(passedRoyal&&passedAltar);
+  }
+  const viewpoints=[cameras.bazaar,...SHOTS.filter(v=>[21,22,29].includes(v.id)).map(v=>v.posXZ)];
+  for(const [x,z] of viewpoints)assert.equal(collision.resolveCapsule(x,z,walk(x,z)).hitTag,null);
 });

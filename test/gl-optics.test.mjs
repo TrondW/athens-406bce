@@ -191,3 +191,29 @@ test('inspection and close drive focus on the presentation pass without blurring
   assert.equal(frame().present.params.focusBlend,0);
   optic.dispose();
 });
+
+test('optional review measures the central field after rendering and preserves the draw target',()=>{
+  for(const hdr of [true,false]){
+    const {optic,renderer,output,frame}=ride({hdr});
+    assert.equal(optic.surveyDepth(),null);
+    assert.ok(!frame().surveyDepth);
+    renderer.readRenderTargetPixels=(target,x,y,w,h,bytes)=>{
+      assert.equal(target.texture.type,T.UnsignedByteType);
+      assert.equal(renderer.getRenderTarget(),target);
+      for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+        const cm=i<16?49:i<24?159:i<32?308:800;
+        bytes.set([cm>>8,cm&255,0,255],4*(w*j+i));
+      }
+    };
+    assert.deepEqual(optic.surveyDepth(),{samples:144,median:3.08,underHalf:0,underTwo:.5,underFive:1});
+    assert.equal(renderer.getRenderTarget(),output);
+    assert.equal(renderer.getActiveCubeFace(),2);
+    assert.equal(renderer.getActiveMipmapLevel(),1);
+    assert.ok(frame().resolve.params.reuse);
+    renderer.readRenderTargetPixels=()=>{throw Error('readback failure')};
+    assert.throws(()=>optic.surveyDepth(),/readback failure/);
+    assert.equal(renderer.getRenderTarget(),output);
+    optic.dispose();
+    assert.equal(optic.surveyDepth(),null);
+  }
+});

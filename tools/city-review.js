@@ -277,6 +277,7 @@ async function captureViews(game,engine,source,report,clock){
     }
     if(params.has('profile')){
       photo.work=profileFrame(engine);
+      if(engine.post?.surveyDepth)photo.depth=engine.post.surveyDepth();
       if(engine.stats?.visibility)photo.work.terrain={...engine.stats.visibility};
     }
     if(cpu.length){

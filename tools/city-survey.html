@@ -92,7 +92,7 @@ dialog::backdrop{background:#070807ed}dialog img{display:block;max-width:none}di
   <div id="sheetGrid"></div>
 </dialog>
 <script>
-const {data,total,missing,record}=/*REPORT*/null;
+const {data,total,missing,record,against}=/*REPORT*/null;
 const el=id=>document.getElementById(id);
 if(record){el('historyLink').href=record;el('historyLink').hidden=false}
 const flagged=data.filter(s=>s.issues.length);
@@ -114,9 +114,9 @@ function show(scene,n=0){
   if(scene!==place||n!==view)el('compare').setAttribute('aria-pressed','false');
   el('compare').hidden=!current.before;
   const earlier=current.before&&el('compare').getAttribute('aria-pressed')==='true';
-  el('compare').textContent=earlier?'Back to '+scene.round:'First survey';
+  el('compare').textContent=earlier?'Back to '+scene.round:'Compare with '+against;
   const v=earlier?{...current.before,id:current.id}:current;
-  const match=current.before?(current.before.same?' · matched camera':' · different camera or hour'):'';
+  const match=current.before?(current.before.same?' · matched camera':' · different view or capture settings'):'';
   const note=scene.note||'';
   el('note').textContent=note;
   el('reference').hidden=!note;
@@ -196,7 +196,7 @@ function show(scene,n=0){
   for(const b of row.children)b.setAttribute('aria-current',String(b===button));
   if(button.offsetLeft-row.offsetLeft<row.scrollLeft||button.offsetLeft-row.offsetLeft+button.offsetWidth>row.scrollLeft+row.clientWidth)
     row.scrollLeft=button.offsetLeft-row.offsetLeft-(row.clientWidth-button.offsetWidth)/2;
-  el('round').textContent='1440 × 810  ·  '+(earlier?'circuit':scene.round);
+  el('round').textContent='1440 × 810  ·  '+(earlier?against:scene.round);
   el('details').hidden=!!earlier;
   el('hero').title=earlier?'First survey · click for native size':'Click for native size';
   el('cost').textContent=v.triangles?(v.triangles/1e6).toFixed(1)+'M triangles¹':'';

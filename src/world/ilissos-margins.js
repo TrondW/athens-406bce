@@ -3,7 +3,7 @@
 // the bends. The wet toe projects into the water, while the dry shoulder
 // sinks below the terrain. Work in short sections for frustum culling.
 import {BufferGeometry,Float32BufferAttribute,Mesh,MeshStandardMaterial,IcosahedronGeometry,
-  Object3D,InstancedMesh,Color} from 'three/webgpu';
+  Object3D,InstancedMesh,Color,DataTexture,LinearFilter} from 'three/webgpu';
 import {getPbrSet} from '../materials/pbr_textures.js';
 import {mulberry32} from '../core/rng.js';
 
@@ -37,17 +37,17 @@ export function ilissosMargins(p,soil){
         };
         rows[side].push([
           point(-width-.27,-.18,.28),
-          point(-width*.77,.018,.45),
-          point(-width*.25,rise,.69),
-          point(0,.045+rise*.64,.87),
-          point(reach*.46,.032+.064*rng(),1,true),
-          point(reach,-.115,1.16,true),
+          point(-width*.77,.018,.43),
+          point(-width*.25,rise,.65),
+          point(0,.045+rise*.64,.79),
+          point(reach*.46,.022+.042*rng(),.83,true),
+          point(reach,-.073,.88,true),
         ]);
       }
     }
   }
   for(let start=0;start<rows[0].length-1;start+=chunk*3){
-    const pos=[],colors=[],uv=[],indices=[];
+    const pos=[],colors=[],uv=[],moisture=[],indices=[];
     for(const side of [0,1]){
       const bank=rows[side];
       for(let i=start;i<=Math.min(start+chunk*3,bank.length-1);i++){
@@ -57,6 +57,7 @@ export function ilissosMargins(p,soil){
           pos.push(x,y,z);
           colors.push(a*1.07,a*.97,a*.85);
           uv.push((x*.91-z*.39)*.56,(x*.39+z*.91)*.56);
+          moisture.push((j+.5)/row.length,.5);
           if(i>start&&j>0){
             const b=k-row.length;
             if(side===0)indices.push(b-1,k-1,k,b-1,k,b);
@@ -69,6 +70,7 @@ export function ilissosMargins(p,soil){
     geo.setAttribute('position',new Float32BufferAttribute(pos,3));
     geo.setAttribute('color',new Float32BufferAttribute(colors,3));
     geo.setAttribute('uv',new Float32BufferAttribute(uv,2));
+    geo.setAttribute('uv1',new Float32BufferAttribute(moisture,2));
     geo.setIndex(indices);
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
@@ -102,8 +104,15 @@ export function ilissosShinglePositions(g){
 }
 
 export function addIlissosMargins(group,positions,soil){
-  const {map,normalMap,roughnessMap}=getPbrSet('gravel_floor');
-  const mat=new MeshStandardMaterial({map,normalMap,roughnessMap,roughness:.9,vertexColors:true});
+  const {map,normalMap}=getPbrSet('gravel_floor');
+  // One texel per cross-section vertex. Let the damp toe catch the
+  // grazing sun while the dusty shoulder scatters it like the upland soil.
+  const ramp=[111,148,204,232,241,247];
+  const roughnessMap=new DataTexture(new Uint8Array(ramp.flatMap(r=>[r,r,r,255])),ramp.length,1);
+  roughnessMap.channel=1;
+  roughnessMap.minFilter=roughnessMap.magFilter=LinearFilter;
+  roughnessMap.needsUpdate=true;
+  const mat=new MeshStandardMaterial({map,normalMap,roughnessMap,roughness:.99,vertexColors:true});
   mat.name='ilissos-gravel-earth';
   mat.normalScale.set(.46,.46);
   const pebble=new IcosahedronGeometry(1,0),stone=new MeshStandardMaterial({roughness:.76});

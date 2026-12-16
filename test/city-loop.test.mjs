@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {sweep} from '../tools/city-loop.mjs';
+import {sweep,matchingView} from '../tools/city-loop.mjs';
 import {reviewRoute} from '../tools/city-scenes.mjs';
 import {sightline,prepareWorld,inspectLocation} from '../tools/city-geometry.mjs';
 import {loomWarp} from '../src/streaming/loom.js';
@@ -52,7 +52,6 @@ test('each weaver’s weight is tied to an unbroken fan of threads under the clo
   }
 });
 
-import {matchingView} from '../tools/city-loop.mjs';
 
 test('the game comparison refuses shifted angles, incomplete or mismatched earlier passes',()=>{
   const frame={id:'lane',hour:11,fov:47,eye:[22,2,25],direction:[0,0,0,1],post:true};

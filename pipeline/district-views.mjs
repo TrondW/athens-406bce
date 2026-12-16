@@ -1,20 +1,20 @@
 // Locations that need the surrounding town and terrain in their view.
 // IDs are shared with the walk and the historic game capture catalogue.
 export const districtViews={
-  parthenon:{approach:'West approach',paving:'Court paving',v011:'West front'},
-  garlands:{flowers:'Wreaths at the stall',thaleia:'The garland table',trader:'Market shade',v027:'Behind the counter'},
-  procession:{agora:'Panathenaic Way',v022:'Crossing the Agora'},
-  stoas:{poikile:'Painted Stoa',v024:'Stoa of Zeus'},
-  melite:{v062:'Street of the marble workers'},
+  parthenon:{approach:'West approach',paving:'Court paving',v010:'East front',v011:'West front',v014:'Looking through the colonnade'},
+  garlands:{flowers:'Wreaths at the stall',thaleia:'The garland table',trader:'Market shade',v027:'Behind the counter',v029:'Pottery and shade'},
+  procession:{agora:'Panathenaic Way',v021:'Northern entrance',v022:'Crossing the Agora'},
+  stoas:{poikile:'Painted Stoa',v024:'Stoa of Zeus',v025:'Royal Stoa'},
+  melite:{v062:'Street of the marble workers',v080:'Outside the Poros Building',v099:'Workshop table'},
   kollytos:{v065:'Koile road',v066:'Road to the gate'},
-  kydathenaion:{v067:'Kydathenaion'},
+  kydathenaion:{v067:'Kydathenaion',v069:'House stairs',v070:'Street bend'},
   pnyx:{pnyx:'Assembly hill',v071:'The audience slope',bema:'The speaking platform',bench:'Officials’ benches'},
   walls:{v041:'Outside the circuit',v042:'Inside the circuit'},
   dipylon:{v045:'Gate approach',v046:'From the city'},
-  kerameikos:{v049:'The tomb road',v051:'Beyond the city'},
+  kerameikos:{v049:'The tomb road',v051:'Beyond the city',v058:'Kiln yard'},
   academy:{v052:'The Academy road'},
   olympieion:{v081:'The unfinished precinct',v082:'Across the platform',drums:'Unfinished drums'},
-  ilissos:{ilissos:'Ilissos valley',v083:'River approach'},
+  ilissos:{ilissos:'Ilissos valley',v083:'River approach',v084:'The crossing'},
   lyceum:{v090:'Eastern road'},
   roads:{v091:'Mouseion Hill',v092:'Between the Long Walls',v093:'Itonian Gate'},
 };
@@ -23,6 +23,15 @@ export const districtViews={
 // select solids. Exact near-field foliage comes from streetVegetation.
 export function districtFinish(mesh){
   const key=mesh.material?.name||'',name=key+' '+mesh.name;
+  if(mesh.name?.startsWith('Melite:')){
+    const materials={foundation:'limestone',timber:'cedar',iron:'wroughtIron',
+      pottery:'terracottaPot',marble:'marbleTrim',straw:'hempRope'};
+    const finish=materials[mesh.name.split(':')[1]];
+    if(finish)return finish;
+  }
+  if(mesh.name==='Parthenon:east-Athena')return mesh.geometry?.attributes.finish?'cultFigure':'gold';
+  if(mesh.name==='Parthenon:wick')return 'lampFlame';
+  if(/^Parthenon:(tiles|roof|interior)$|^parthenon-ped:/.test(mesh.name))return 'marbleTrim';
   if(/smoke|flame|dust-mote|splash|billboard|grass-card|grass-cards|birds|lens|embers|contact-ao-shadows|shadow-card|caustic|wildflower-cards|grape-leaf|maquis-cards|incense|lavender-cards/i.test(name))return;
   if(mesh.material?.transparent&&mesh.material.opacity<.35)return;
   if(/themistoclean-wall-socle|themistoclean-gate-ashlar/.test(key))return 'palePoros';
@@ -58,11 +67,11 @@ export function districtFinish(mesh){
 export const monumentViews={
   theatre:{stage:'From the orchestra',backstage:'Backstage',rig:'Stage rigging',audience:'Audience seating'},
   odeion:{facade:'South facade',porch:'South porch',tiles:'Edge of the roof',door:'Main doors'},
-  council:{portico:'South Stoa I',room:'Dining room V',terrace:'Approach to the terrace'},
+  council:{lobby:'Old council house',portico:'South Stoa I',room:'Dining room V',terrace:'Approach to the terrace'},
   hephaistos:{east:'Eastern steps',porch:'East porch',hall:'Cult chamber'},
   peripatos:{porch:'Ionic portico',room:'Room II',court:'Draw basin'},
   propylaea:{approach:'Western ramp',aisle:'Ionic aisle',north:'Northern hall'},
-  erechtheion:{maidens:'Porch of the Maidens',grille:'Western grille',tree:'Sacred olive',north:'North columns'},
+  erechtheion:{maidens:'Porch of the Maidens',grille:'Western grille',tree:'Sacred olive',north:'North columns',grate:'North pavement opening',light:'Open coffer'},
 };
 
 // Angles in the same local coordinate system as the builders. Heights are

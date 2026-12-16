@@ -4,9 +4,22 @@ The [city sweep](CITY_PLAN.md) follows the ordered catalog in `tools/city-scenes
 
 ## Return circuit · December 15, 2026
 
-The return pass reached all 35 stops. The next close visual review is **14 · Thaleia’s garland stall**. Compare the cut stems, painted bowls and cord shadows from the street and from behind the counter. Revisit the theatre at 15 and Odeion at 16 in the running city. Their isolated renders omit neighbouring buildings and the sloped ground.
+The route now starts its next visual pass at **01 · Parthenon**. Check the east and west sculpture groups from below, including the light on their reflected poses. Walk both approaches past the new working stones. Continue down the street, through the rooms, then around the remaining districts in numerical order. Keep a failed check open on the next visit.
 
-The offline gallery contains 154 earlier game frames and 85 Blender studies. Use the comparison button in the eight interiors to check the first entrance and room views. The older game frames retain their original geometry and timing. The camera checks cover 160 viewpoints and eight entrances across 5,285 house placements. Live frame time, motion, visual quality and historical approval remain separate.
+Every stop now has a Blender study and a game capture. Select Game or Blender in the gallery to change views. The same named angle is selected where it exists. The earlier capture button compares games only when resolution, renderer, eye, direction, field of view and sun time agree. A matched camera does not demonstrate that a scene is historically or visually complete.
+
+### Current circuit
+
+- **01 and 18–19 · Summit** — Fitted outer and porch shafts to the top course, checked the Ionic bases, corrected the relief winding on reflected pediment casts and recomputed column visibility in Blender. Reworked the gate approaches and the Erechtheion levels. The interpretation of the lost Athena remains open.
+- **14–17 · Market and south slope** — Fitted wreaths, ceramics, canvases and cart loads. Resurveyed all five theatre aisles and the Odeion. The Asclepieion now has views into the porch, water court and couch room. Compare the south cliff behind the seating against the surrounding slope.
+- **20–23 · Agora** — Rerouted the processional street around the stoas. Separated the roofs of the council houses, kept the south entrance accessible and removed six generated house overlaps inside South Stoa I. Check the law tablets, the steps and the tight spaces between shops with people disabled.
+- **24–27 · Streets and hills** — Reset the Poros Building on its long axis, fitted house thresholds in Melite, cleared four residential flights from the lane, and rebuilt the assembly slope and platform. Test the route to the Pnyx with the foreground cypresses in leaf.
+- **28–31 · Gates and workshops** — Checked the wall footings, gate passages, pottery kiln, vineyard shoots and the Dromos. The named kiln and west gate captures had previously looked into nearby surfaces.
+- **32–35 · Outer country** — Restored an unfinished Olympieion precinct, anchored the Ilissos steps, and fitted a conjectural timber crossing at Agrai. Check the dry river shoulders, the far edge of the basin and the passage between the Long Walls.
+
+Three full people-free WebGL 2 captures at 1440 × 810 recorded 160 frames each, including a fixed study without timing. The terrain, bedrock and limestone passes recorded median rates of 47.5, 50.6 and 46.1 fps. Respectively 30, 21 and 45 of 159 measurements missed 30 fps. Other work was running on the same computer. Review the slowest frames individually. The data do not establish a performance gain.
+
+### Earlier details
 
 - **01 · East chamber** — Compared the dry floor with a proposed shallow basin in two fixed-camera Cycles renders. The opt-in WebGL material reflects the room at grazing angles. WebGPU uses an indirect light probe. The interpretation of the cult figure remains open.
 - **02 · Market** — Replaced the isolated still in the gallery with four views of the current street. Shared the timber, glaze and petal finishes with the lighting study. The phone lens had cropped the lip of the vessel. The projection test now checks every vertex against the view and the caption area.

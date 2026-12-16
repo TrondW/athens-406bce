@@ -2,12 +2,12 @@
 // and rough drums are attested. Surviving positions, weathering, the lines
 // of the walls and the exposed fill are a proposal for the long hiatus.
 import {Float32BufferAttribute,Mesh,MeshStandardMaterial,DoubleSide} from 'three/webgpu';
-import {MeshBuilder,boxC} from './geom.js';
+import {MeshBuilder,boxC,vnoise3} from './geom.js';
 import {ensureStoneUV} from './temple-distance.js';
 import {mulberry32} from '../core/rng.js';
-import {beatenEarthFloorMaterial} from '../materials/marble.js';
+import {getPbrSet} from '../materials/pbr_textures.js';
+import {olympieionCourses,olympieionDeck as deck,courseHeight} from './olympieion-plan.js';
 
-const deck=.38;
 const shade=(v,warm=1)=>[v,v*warm,v*warm*warm,0];
 
 // Pack a row without a sliver at the end. Break bond between courses.
@@ -29,7 +29,9 @@ function perimeter(m,{W,L},rng){
     const span=(front?W+1.08:L+1.08)/2;
     const face=(front?L+1.08:W+1.08)/2;
     m.push().rotateY(front?(sign===1?0:Math.PI):sign*Math.PI/2);
-    for(let i=0;i<4;i++){
+    // Only three facing courses project above the bank. The continuous
+    // bed behind them runs down another 76 cm below grade.
+    for(let i=0;i<3;i++){
       row(span,rng,(u,w)=>{
         const x=u-w/2+.007,r=u+w/2-.007,y=-i*.525-.008,b=y-.51;
         const d=face+.018+.025*rng(),tone=.69+.30*rng();
@@ -45,7 +47,10 @@ function perimeter(m,{W,L},rng){
     m.pop();
   }
   for(const [w,l,depth,y] of [[W,L,.56,.19],[W-1.12,L-1.12,2.24,deck]]){
-    boxC(m,0,y-.101,0,w-.06,.178,l-.06,0,shade(.57,.93));
+    // Keep the walking bed under the joints, but omit its hidden bottom
+    // face. Back faces just beneath the fill cause stripes in the wide
+    // shadow map at low sun angles.
+    boxC(m,0,y-.101,0,w-.06,.178,l-.06,0,shade(.57,.93),{bottom:false});
     for(const sign of [-1,1])for(const front of [true,false]){
       const span=(front?w:l-2*depth)/2;
       const edge=(front?l:w)/2;
@@ -76,7 +81,7 @@ function courseStone(m,x,z,y,w,d,rng,exposed){
   const tone=.76+rng()*.24;
   const cap=footprint.map(([a,b])=>{
     const loss=.012+(exposed ? .066 : .016)*rng()**4;
-    return [x+a*(1-loss/u),y+.52,z+b*(1-loss/v)];
+    return [x+a*(1-loss/u),y+courseHeight,z+b*(1-loss/v)];
   });
   const neck=footprint.map(([a,b])=>[x+a,y+.494-rng()**4*(exposed ? .115 : .018),z+b]);
   const base=footprint.map(([a,b])=>[x+a*.981,y,z+b*.99]);
@@ -84,7 +89,7 @@ function courseStone(m,x,z,y,w,d,rng,exposed){
     const j=(i+1)%8;
     m.quadP(base[i],base[j],neck[j],neck[i],shade(tone,.948));
     m.quadP(neck[i],neck[j],cap[j],cap[i],shade(.97*tone,.96));
-    m.triP([x,y+.52,z],cap[i],cap[j],shade(tone,.98));
+    m.triP([x,y+courseHeight,z],cap[i],cap[j],shade(tone,.98));
   }
 }
 
@@ -135,14 +140,40 @@ function weathering(rubble,straw,x,z,rng){
   }
 }
 
+// Low leaves shelter against stone where the taller grasses have dried.
+// Give each rosette a tight centre, folded leaves and a few brown tips.
+function rosette(m,x,z,rng){
+  const size=.11+.17*rng(),phase=rng()*6.28;
+  for(let j=0;j<7;j++){
+    const a=phase+2.4*j,c=Math.cos(a),s=Math.sin(a),lift=.22+.62*j/6;
+    const reach=(1-.63*lift)*size*(.73+.36*rng()),h=lift*size;
+    const width=size*(.075+.062*rng()),dry=j<2&&rng()<.76;
+    const p=(d,y,w)=>[x+c*d-s*w,deck+y,z+s*d+c*w];
+    const base=p(0,-.009,0),tip=p(reach,h*.7,0);
+    const ridge=p(.63*reach,h,0),t=.66+.47*rng();
+    const tone=dry?[.51,.35,.104]:[.19,.232,.073];
+    for(const side of [-1,1]){
+      const lip=p(.53*reach,.8*h,side*width);
+      const color=k=>[t*tone[0]*k,t*tone[1]*k,t*tone[2]*k,0];
+      const k=side<0?.79:1;
+      const ring=side>0?[base,lip,tip]:[tip,lip,base];
+      m.triP(ring[0],ring[1],ridge,color(k*(side>0?.61:1)));
+      m.triP(ridge,ring[1],ring[2],color(k*(side>0?1:.61)));
+    }
+  }
+}
+
 function add(g,m,mat,name,walkable=false){
   const geo=m.geometry(),aux=geo.getAttribute('aux');
   if(mat.vertexColors){
     const rgb=new Float32Array(aux.count*3);
+    const stone=name==='incomplete-courses'||name==='abandoned-drums';
     for(let i=0;i<aux.count;i++){
-      rgb[3*i]=aux.getX(i);
-      rgb[3*i+1]=aux.getY(i);
-      rgb[3*i+2]=aux.getZ(i);
+      // Darken the foot and leave the cut upper shoulder sun-bleached.
+      const foot=stone?Math.min(1,.61+Math.max(0,geo.attributes.position.getY(i)-deck)*2.1):1;
+      rgb[3*i]=aux.getX(i)*foot;
+      rgb[3*i+1]=aux.getY(i)*foot;
+      rgb[3*i+2]=aux.getZ(i)*foot;
     }
     geo.setAttribute('color',new Float32BufferAttribute(rgb,3));
   }
@@ -150,29 +181,62 @@ function add(g,m,mat,name,walkable=false){
   ensureStoneUV(geo);
   const mesh=new Mesh(geo,mat);
   mesh.name='olympieion:'+name;
-  mesh.receiveShadow=mesh.castShadow=true;
+  mesh.receiveShadow=true;
+  mesh.castShadow=mesh.userData.castShadow=name!=='exposed-fill';
   if(walkable)Object.assign(mesh.userData,{walkable:true,noMerge:true});
   g.add(mesh);
+  return geo;
+}
+
+// The fill used to tile every two metres across an uninterrupted 102 m
+// field. Concentrate vertices at the foot of the walls. Warp the grain
+// in plan and vary the fines along a worn path, beneath the stones and
+// at the perimeter. Reuse the gravel maps already loaded by the roads.
+function exposedFill(g,spec,u,v){
+  const {map,normalMap,roughnessMap}=getPbrSet('gravel_floor');
+  const mat=new MeshStandardMaterial({map,normalMap,roughnessMap,vertexColors:true,roughness:.97});
+  mat.name='olympieion:earth';
+  mat.normalScale.setScalar(.34);
+  const m=new MeshBuilder(),uv=[];
+  const {offset,halfLength}=spec.courses;
+  const side=[1.4,3,5,7,offset-1.34,offset-.72,offset,offset+.72,offset+1.34,12.5,14,16,u];
+  const xs=[...side.map(x=>-x).reverse(),0,...side];
+  for(let j=0;j<=50;j++)for(let i=0;i<xs.length;i++){
+    const x=xs[i],z=v*(1-j/25);
+    const dry=vnoise3(x*.16,41,z*.11),fleck=vnoise3(x*.56,6,z*.47);
+    const rut=Math.exp(-((x-1.7*Math.sin(z*.093))**2)/3.8);
+    const base=Math.min(u-Math.abs(x),v-Math.abs(z));
+    let edge=Math.hypot(Math.max(0,Math.abs(Math.abs(x)-offset)-.61),Math.max(0,Math.abs(z)-halfLength));
+    for(const [cx,cz] of spec.drums)edge=Math.min(edge,Math.max(0,Math.hypot(x-cx,z-cz)-1.18));
+    const grit=.58+.37*dry+.19*fleck+.26*rut-.18*Math.exp(-edge*1.9)+.15*Math.exp(-base);
+    const k=m.v(x,deck,z,0,1,0,[grit,grit*(.9+.12*dry),grit*(.8+.21*fleck),0]);
+    uv.push(.47*x+.19*z+.34*dry,.47*z-.19*x+.26*fleck);
+    if(i&&j)m.q(k-xs.length-1,k-xs.length,k,k-1);
+  }
+  const geo=add(g,m,mat,'exposed-fill',true);
+  geo.setAttribute('uv',new Float32BufferAttribute(uv,2));
 }
 
 export function addArchaicOlympieion(g,spec,poros,limestone){
-  const rng=mulberry32(4060510),wear=mulberry32(406108);
+  const rng=mulberry32(4060510),wear=mulberry32(406108),growth=mulberry32(406082);
   const paving=new MeshBuilder(),stone=new MeshBuilder(),drums=new MeshBuilder();
-  const earth=new MeshBuilder(),straw=new MeshBuilder();
+  const straw=new MeshBuilder();
   perimeter(paving,spec,rng);
   const u=spec.W/2-2.8,v=spec.L/2-2.8;
-  earth.quadP([-u,deck,v],[u,deck,v],[u,deck,-v],[-u,deck,-v]);
-  const {offset,halfLength,width}=spec.courses;
-  for(const s of [-1,1])for(let i=0;i<3;i++){
-    row(halfLength,rng,(z,d)=>{
-      const count=z< -33||z>29?3:z< -22||z>15?2:1;
-      if(i>=count)return;
-      courseStone(stone,s*offset,z,deck+i*.52,width-i*.035,d-.013,rng,i===count-1);
-      if(!i&&wear()>.25)weathering(stone,straw,s*offset+(wear()>.5?1:-1)*.99,z,wear);
+  for(const {x,start,end,tier,width,covered} of olympieionCourses(spec)){
+    row((end-start)*.5,rng,(center,d)=>{
+      const z=(start+end)*.5+center;
+      courseStone(stone,x,z,deck+tier*courseHeight,width,d-.013,rng,!covered(z));
+      if(!tier&&wear()>.25)weathering(stone,straw,x+(wear()>.5?1:-1)*.99,z,wear);
+      if(!tier&&growth()<.29)rosette(straw,x+(growth()>.5?1:-1)*.81,z-.47,growth);
     });
   }
   for(const [x,z,h] of spec.drums){
     drum(drums,x,z,h,rng);
+    for(const side of [-1,1]){
+      const a=(side<0?Math.PI:0)+.51+growth()*.77;
+      rosette(straw,x+1.384*Math.cos(a),z+1.384*Math.sin(a),growth);
+    }
     for(let i=0;i<6;i++){
       const a=i*2.4+wear()*.74;
       const q=x+1.52*Math.cos(a);
@@ -180,10 +244,11 @@ export function addArchaicOlympieion(g,spec,poros,limestone){
     }
   }
   add(g,paving,poros,'archaic-foundations',true);
-  add(g,earth,beatenEarthFloorMaterial({tint:0x9b7956,ashSmears:0,dustAmount:.43}),'exposed-fill',true);
+  exposedFill(g,spec,u,v);
   add(g,stone,poros,'incomplete-courses');
   add(g,drums,limestone,'abandoned-drums');
   const grass=new MeshStandardMaterial({side:DoubleSide,vertexColors:true,roughness:.94});
   grass.name='olympieion:dry-grass';
+  grass.userData.groundFlora=true;
   add(g,straw,grass,'dry-grass');
 }

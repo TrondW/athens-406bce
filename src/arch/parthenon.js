@@ -57,12 +57,44 @@ function roomLevel(x,z) {
 }
 export const coffers=[[-.72,-8.9,1.19],[.64,-8.9,1.33],[-3.95,-9.3,1.8],[4.15,-9.2,1.98]];
 const rise = .18, tread = .39, lip = p.L / 2;
+const cheekOffset=.205,capHalfWidth=.224,capHeight=.26;
+const podiumDepth=2.25,faceProjection=.145,podiumTop=-parthenon.stepH*parthenon.steps;
+
+// Same centre, four midpoints and corners as the render footprint.
+export function parthenonBase(terrain){
+  let top=terrain(...p.enu)+1.55;
+  for(const i of [-.5,0,.5])for(const j of [-.5,0,.5]){
+    top=Math.max(top,terrain(...summitPoint((p.W+4)*i,(p.L+4)*j))+.45);
+  }
+  return top;
+}
+
+// Side faces of the stair bed rise several metres above the west court.
+// Use continuous planes to avoid snagging the walker at each riser.
+export function* parthenonEdges(terrain){
+  const base=parthenonBase(terrain);
+  const projection=podiumDepth+faceProjection;
+  yield {x:0,z:0,w:p.W/2+projection,d:lip+projection,low:base+podiumTop-parthenon.foundation,
+    high:base+podiumTop,tag:'podium'};
+  for(const {axis,sign,rows,half,bottom} of approaches(base,terrain).flights){
+    for(const side of [-1,1]){
+      const x=axis+side*(half+cheekOffset);
+      const last=rows.findLastIndex((y,i)=>{
+        const z=sign*(lip+tread*(i+.5));
+        return base+y+capHeight>terrain(...summitPoint(x,z))+.2;
+      });
+      if(last<0)continue;
+      const d=(last+1)*tread/2;
+      yield {x,z:sign*(lip+d),w:capHalfWidth,d,low:base+bottom,high:base+rows[0]+capHeight,tag:'stair-side'};
+    }
+  }
+}
 
 export function approaches(base, heightAt) {
   const flights = [-1,1].map(sign => {
     const axis = sign<0 ? westBay : 0, half = sign<0 ? 1.94 : 4.2;
     const rows = [];
-    let bottom = -1.53;
+    let bottom = podiumTop;
     for (let i=0; i<96; i++) {
       const y = -rise*(i+1);
       const z = sign*(lip+tread*(i+1));
@@ -92,16 +124,17 @@ export function parthenonFloor(profile, x, z) {
   for (let i=0;i<parthenon.steps;i++) {
     if (u<=p.W/2+i*parthenon.tread && d<=lip+i*parthenon.tread) return profile.base-i*parthenon.stepH;
   }
+  // The exposed euthynteria continues beyond the lowest marble step.
+  if(u<=p.W/2+podiumDepth+faceProjection && d<=lip+podiumDepth+faceProjection)return profile.base+podiumTop;
   return null;
 }
 
 export function buildParthenon(profile) {
-  const B = peripteralTemple(parthenon);
+  const B = peripteralTemple({...parthenon,stylobateDepth:p.W-2*plan.ax});
   const m = B.mb.dressed = new MeshBuilder();
   retainingWall(m);
-  paving(m,p.W-1.6,p.L-1.6,0,(x,z)=>x<plan.cw/2+.48 && z<plan.zPorchF+plan.D*.79);
-  paving(m,plan.cw+.32,2*(plan.zPorchF+plan.D*.6)-.08,plan.floorY,
-    (x,z)=>z<plan.z1-.2);
+  stylobate(m);
+  porchPaving(m);
 
   for (const {sign,axis,half,rows,bottom} of profile.flights) {
     m.push();
@@ -123,9 +156,9 @@ export function buildParthenon(profile) {
         left=end;
       }
       for (const side of [-1,1]) {
-        const x=side*(half+.205);
-        box(m,[x-.205,bottom,z],[x+.205,y+.12,z+tread],.014,[.18,.45,.22,3.04]);
-        box(m,[x-.224,y+.115,z],[x+.224,y+.26,z+tread],.016,[.08,.72,.18,0]);
+        const x=side*(half+cheekOffset);
+        box(m,[x-cheekOffset,bottom,z],[x+cheekOffset,y+.12,z+tread],.014,[.18,.45,.22,3.04]);
+        box(m,[x-capHalfWidth,y+.115,z],[x+capHalfWidth,y+capHeight,z+tread],.016,[.08,.72,.18,0]);
       }
     });
     m.pop();
@@ -137,6 +170,59 @@ export function buildParthenon(profile) {
   chambers(B);
   treasury(B);
   return B;
+}
+
+// Continue the stylobate across the foot of each drum. The stones are
+// flush with their neighbours. Corner blocks turn with the row and are
+// shared by both elevations, even at the contracted end bays.
+function stylobate(m){
+  const {ax,az,D,xs,zs}=plan;
+  const half=p.W/2-ax;
+  const insideX=ax-half,insideZ=az-half;
+  const stone=(x0,z0,x1,z1,bearing)=>{
+    const tone=(hash3(x0,z0,246)-.5)*.067;
+    const res=bearing?16:8;
+    box(m,[x0+.002,-parthenon.stepH,z0+.002],[x1-.002,-.0052,z1-.002],.003,[.08,.46,.04,0]);
+    slabTop(m,x0,z0,x1,z1,0,res,res,bearing?D/2:0,tone);
+  };
+  for(const side of [-1,1]){
+    const x=side*ax,z=side*az;
+    for(const [i,a] of xs.entries()){
+      stone(a-half,z-half,a+half,z+half,true);
+      if(i)stone(xs[i-1]+half,z-half,a-half,z+half,false);
+    }
+    for(let i=1;i<zs.length;i++){
+      const a=zs[i];
+      stone(x-half,zs[i-1]+half,x+half,a-half,false);
+      if(i<zs.length-1)stone(x-half,a-half,x+half,a+half,true);
+    }
+  }
+  paving(m,insideX*2,insideZ*2,0,(x,z)=>x<plan.cw/2+.48 && z<plan.zPorchF+plan.D*.79);
+}
+
+// Each inner porch has six Doric supports directly on its own paving.
+// The corner blocks run all the way out to the top platform arris.
+function porchPaving(m){
+  const {pxs,pD,D,floorY,zPorchF,cw,z1}=plan;
+  const half=cw/2+.2-pxs.at(-1);
+  const rear=zPorchF-D*.6;
+  const depth=rear-z1+.2;
+  const n=Math.ceil(depth/1.06);
+  for(const side of [-1,1]){
+    m.push();
+    if(side<0)m.rotateY(Math.PI);
+    for(const [i,x] of pxs.entries()){
+      const a=x-half,b=x+half,z=zPorchF+D*.6;
+      const tone=(hash3(x,side,761)-.5)*.066;
+      slabTop(m,a,rear,b,z,floorY,16,16,pD/2,tone);
+      if(i)slabTop(m,pxs[i-1]+half,rear,a,z,floorY,8,8);
+    }
+    for(let j=1;j<=n;j++)for(let i=0;i<14;i++){
+      const dx=(cw+.4)/14,a=-cw/2-.2+dx*i;
+      slabTop(m,a,rear-depth*j/n,a+dx,rear-depth*(j-1)/n,floorY);
+    }
+    m.pop();
+  }
 }
 
 // A fine top grid holds the Blender visibility samples. Keep square corners
@@ -231,14 +317,14 @@ function roomPaving(m){
 // Alternate headers along the slope. The game and the light study now use
 // one bonded podium instead of two interpenetrating solid foundations.
 function retainingWall(m) {
-  const x=p.W/2+2.25,z=p.L/2+2.25;
+  const x=p.W/2+podiumDepth,z=p.L/2+podiumDepth;
   // A recessed backing keeps daylight out of the joints between courses.
   box(m,[-x+.05,-6.51,-z+.05],[x-.05,-1.54,z-.05],0,[.9,.01,.1,0]);
   for(let face=0;face<4;face++){
     m.push();m.rotateY(face*Math.PI/2);
-    const end=(face%2?z:x)+.145+(face%2?-.465:0), depth=face%2?x:z;
+    const end=(face%2?z:x)+faceProjection+(face%2?-.465:0), depth=face%2?x:z;
     for(let j=0;j<10;j++){
-      const y=-1.53-.49*j, nose=depth+.145;
+      const y=podiumTop-.49*j, nose=depth+faceProjection;
       let a=-end;
       for(let i=0;a<end;i++){
         const r=hash3(j,i,face);

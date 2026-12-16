@@ -15,6 +15,18 @@
         ]
       },
       {
+        "view": "v084",
+        "subject": "Crossing to Agrai",
+        "status": "interpretation",
+        "evidence": "Plato’s Phaedrus describes a crossing of the Ilissos. In a much later account, Pausanias crosses into Agrai. Evidence for a bridge by the stadium does not establish the existence of a timber bridge at this bend in 406 BCE.",
+        "model": "A narrow timber deck on a central trestle and stone abutments replaces the unsupported stone slab. The location, width, stairs, handrails and construction are conjectural.",
+        "sources": [
+          "https://www.gutenberg.org/files/1636/1636-h/1636-h.htm",
+          "https://distantreader.org/stacks/journals-ojs/grbs/grbs-12081.pdf#page=18",
+          "https://ora.ox.ac.uk/objects/uuid%3Aedb6cac4-ff85-4635-9e66-f92524b7226c/files/ma3ab6bbb9a170885bbe1273044f6ae27#page=39"
+        ]
+      },
+      {
         "view": "v085",
         "subject": "Top step and Ionic colonnades",
         "status": "corrected",

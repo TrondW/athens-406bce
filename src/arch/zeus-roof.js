@@ -2,8 +2,7 @@
 // The pitch and width of the pans derive from finds. The column heights
 // are limits in his restoration. The joints and coffer grid are conjectural.
 import {MeshBuilder,boxC} from './geom.js';
-import {agoraStoa} from './agora-stoa.js';
-import {bearingToRotY} from '../geo/enu.js';
+import {agoraStoa,northStoaBase} from './agora-stoa.js';
 
 export function zeusSection({W,D,stoaPlan}) {
   const order=agoraStoa({W,D,stoaPlan});
@@ -23,16 +22,9 @@ export function zeusSection({W,D,stoaPlan}) {
     spring,frieze,runs,step,floor,tile:.67};
 }
 
-// Nine terrain samples, including the projecting wings and site margins,
-// on the identical footprint used by makeSiteGroup.
-export function zeusBase({enu:[x,z],bearingDeg,W,D},section,heightAt){
-  const a=bearingToRotY(bearingDeg),c=Math.cos(a),s=Math.sin(a);
-  let y=heightAt(x,z)+.50;
-  for(const sx of [-.5,0,.5])for(const sz of [-.5,0,.5]){
-    const u=sx*(W+2.5),v=sz*(D+section.depth+2.5);
-    y=Math.max(y,heightAt(x+c*u+s*v,z-s*u+c*v)+.42);
-  }
-  return y;
+// Offline lighting and the walkable model share a single ground datum.
+export function zeusBase(site,section,heightAt){
+  return northStoaBase(site,heightAt);
 }
 
 function member(m,a,b,width,height,bevel=0) {

@@ -9,7 +9,11 @@ export function prepareGLBatch(mesh){
   // Only immutable placements with per-instance matrices and optional colours.
   // Flocks, traffic, individual actors and particle systems own their buffers.
   const chamber=/^Parthenon:(?:eastLower|eastUpper|westIonic)$/.test(mesh.name);
-  if(!chamber&&!/^(?:neighborhoods:arch\d+-(?:roof|wall|wood|socle):|attica-.*-(?:bark|foliage)-|Parthenon:(?:columns|porchColumns)$)/.test(mesh.name))return;
+  // A cemetery tile can extend past the far gate, and a single flight
+  // type occurs on several streets. Keep the streamed distance intact.
+  const masonry=/^neighborhoods:(?:kerameikos-[^:]+|entry-stairs-(?:contour|\d+step)):/.test(mesh.name);
+  const colonnade=/^(?:Hephaisteion:columns|[^:]+:(?:exterior|interior)-columns)$/.test(mesh.name);
+  if(!mesh.userData.staticPlacements&&!colonnade&&!masonry&&!chamber&&!/^(?:neighborhoods:arch\d+-(?:roof|wall|wood|socle):|attica-.*-(?:bark|foliage)-|Parthenon:(?:columns|porchColumns)$)/.test(mesh.name))return;
   const g=mesh.geometry;
   if(mesh.morphTexture||mesh.instanceMatrix.count!==mesh.count||
     Object.values(g.attributes).some(a=>a.isInstancedBufferAttribute||a.data?.isInstancedInterleavedBuffer))return;

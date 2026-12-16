@@ -1,38 +1,19 @@
 // Household textile work by the eastern lane. The c. 460 BCE Attic
 // pyxis in the Met (06.1117a, b, collection 247535) shows a spindle over a
 // kalathos. This address and the airing rail are interpretive.
-import {Group,Mesh,MeshStandardMaterial,DoubleSide,BufferAttribute,DataTexture,
-  RepeatWrapping,LinearMipmapLinearFilter} from 'three/webgpu';
+import {Group,Mesh,MeshStandardMaterial,DoubleSide} from 'three/webgpu';
 import {MeshBuilder,boxC,surface,tube} from '../arch/geom.js';
+import {plainWeave,wovenMaterial} from '../arch/woven-cloth.js';
 import {addDoorsteps} from './threshold-crafts.js';
-import {mulberry32} from '../core/rng.js';
 
-// Survey point on the solved 12-step rear flight, not the front door.
-// The stepped cheek takes up x=.830 to .989. Keep all cloth behind the
-// road edge, which narrows to z=.46 at the right end of the rail.
+// Survey point on the 12-step rear flight after it turns along the lane.
+// The doorway lies 35 cm along the flight and the wall is to its left.
 export const textileLanding={
-  x:248.66496658656712,y:83.33847831799952,z:-333.0719725901249,
-  rotY:2.6366934644434226,scaleX:.8829787234042553,scaleY:.914205214404941,
+  x:247.96682589077844,y:83.3211411760866,z:-332.53234348705166,
+  rotY:1.0658971376485258,scaleX:.8829787234042553,scaleY:.8683491852307305,
 };
 
 const railZ=.267,railY=-.094;
-function grain(){
-  const n=128,bytes=new Uint8Array(4*n*n),rnd=mulberry32(406067);
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-    const i=(x+y*n)*4;
-    const warp=Math.sin(Math.PI*x/4),weft=Math.sin(Math.PI*y/4);
-    const knot=warp*weft;
-    const shade=200+37*knot+17*rnd()-19*Math.abs(Math.cos(x*Math.PI/2));
-    bytes[i]=bytes[i+1]=bytes[i+2]=shade;
-    bytes[i+3]=255;
-  }
-  const map=new DataTexture(bytes,n,n);
-  map.wrapS=map.wrapT=RepeatWrapping;
-  map.generateMipmaps=true;
-  map.minFilter=LinearMipmapLinearFilter;
-  map.needsUpdate=true;
-  return map;
-}
 
 function hanging(cloth,border,x,width,length,seed){
   const coord=(u,v,p,relief=0)=>{
@@ -85,25 +66,15 @@ export function kydathenaionTextiles(){
   group.name='Kydathenaion household';
   group.position.set(a.x,a.y,a.z);
   group.rotation.y=a.rotY;
-  const wool=new MeshBuilder(),linen=new MeshBuilder(),wood=new MeshBuilder(),weave=grain();
+  const wool=new MeshBuilder(),linen=new MeshBuilder(),wood=new MeshBuilder(),weave=plainWeave();
+  for(const m of [wool,linen,wood])m.push().translate(-.73,0,.35).rotateY(Math.PI/2);
   fixture(wood);
   hanging(wool,linen,1.50,1.208,1.304,.86);
   hanging(linen,wool,3.021,.944,.947,2.66);
+  for(const m of [wool,linen,wood])m.pop();
   function attach(mb,name,color,cloth){
     const g=mb.geometry();
-    const aux=g.attributes.aux,uv=new Float32Array(aux.count*2);
-    for(let i=0;i<aux.count;i++){
-      uv[i*2]=aux.getX(i)*14;
-      uv[i*2+1]=aux.getY(i)*14;
-    }
-    g.setAttribute('uv',new BufferAttribute(uv,2));
-    g.deleteAttribute('aux');
-    const mat=new MeshStandardMaterial({color,roughness:.91,side:DoubleSide});
-    if(cloth){
-      mat.map=weave;
-      mat.bumpMap=weave;
-      mat.bumpScale=.0012;
-    }
+    const mat=cloth?wovenMaterial(g,color,weave):new MeshStandardMaterial({color,roughness:.91,side:DoubleSide});
     const mesh=new Mesh(g,mat);
     mesh.name='Kydathenaion:'+name;
     mesh.castShadow=true;

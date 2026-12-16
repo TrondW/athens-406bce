@@ -56,6 +56,7 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     logTolerance:u(hdr ? .0015 : .0045),threshold:u(hdr ? 1 : .67),
   };
   const passes = {};
+  let survey;
   for(const name of ['atmosphere','resolve','pyramid','adapt','present']) {
     passes[name] = new THREE.ShaderMaterial({
       name:'Athens '+name,uniforms,
@@ -110,6 +111,41 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     uniforms:{
       focusDistance:uniforms.focusDistance,focusBlend:uniforms.focusBlend,
       inspectionLens:uniforms.inspectionLens,
+    },
+    // Review only, after the timed window and the beauty pass. The
+    // current depth includes actual tree silhouettes, doors and props.
+    // The centre third deliberately excludes the near road and roofline.
+    surveyDepth(){
+      if(disposed||!valid||!api.enabled)return null;
+      const w=48,h=27;
+      if(!survey){
+        survey=target('survey-depth',{type:THREE.UnsignedByteType});
+        survey.setSize(w,h);
+        passes.surveyDepth=new THREE.ShaderMaterial({
+          name:'Athens surveyDepth',uniforms,
+          vertexShader:shaders.fullscreen,fragmentShader:shaders.surveyDepth,
+          depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.NoBlending,
+        });
+      }
+      const output=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel();
+      const bytes=new Uint8Array(w*h*4);
+      try{
+        draw(passes.surveyDepth,survey);
+        renderer.readRenderTargetPixels(survey,0,0,w,h,bytes);
+      }finally{
+        renderer.setRenderTarget(output,face,level);
+        quad.material=passes.present;
+      }
+      const centre=[];
+      for(let y=h/3;y<2*h/3;y++)for(let x=w/3;x<2*w/3;x++){
+        const i=(y*w+x)*4;
+        if(bytes[i+3]!==255)return null;
+        centre.push((bytes[i]*256+bytes[i+1])*.01);
+      }
+      centre.sort((a,b)=>a-b);
+      const fraction=distance=>centre.filter(z=>z<distance).length/centre.length;
+      return {samples:centre.length,median:centre[centre.length>>1],
+        underHalf:fraction(.5),underTwo:fraction(2),underFive:fraction(5)};
     },
     // Re-present the resolved image for a canvas readback. A zero-delta
     // rerender would replace the TAA result and reset eye adaptation.
@@ -204,6 +240,7 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     dispose() {
       if (disposed) return;
       disposed=true;
+      survey?.dispose();
       for(const rt of [city,air,glow,...history,...meters]) rt.dispose();
       for(const material of Object.values(passes)) material.dispose();
       quad.dispose();

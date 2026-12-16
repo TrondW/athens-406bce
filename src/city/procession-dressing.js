@@ -92,11 +92,12 @@ export function dyersRugs(dyers,sizes,ground,roads){
 // Distances measured along the road centreline. Keep the timber feet
 // outside its shoulders and away from the drain and the carts' swept path.
 export function agoraCrossings(){
-  return [[2,-13,0xd4a030],[3,18,0x3b5878],[3,44,0xa23c34],[3,82,0xd4a030],[4,25,0x3b5878]]
-    .map(([segment,t,col])=>{
+  return [[-412,13,0xd4a030],[-356,11,0x3b5878],[-336,8,0xa23c34],[-331,8,0xd4a030],[-310,25,0x3b5878]]
+    .map(([xStart,t,col])=>{
+      const segment=way.pts.findIndex(([x])=>x===xStart);
       const [a,b]=way.pts[segment],[c,d]=way.pts[segment+1];
       const length=Math.hypot(c-a,d-b),dx=(c-a)/length,dz=(d-b)/length;
-      const x=(t<0?c:a)+dx*t,z=(t<0?d:b)+dz*t;
+      const x=a+dx*t,z=b+dz*t;
       const r=roadWidthAt(way,x,z)/2+.9;
       return {x0:x-r*dz,z0:z+r*dx,x1:x+r*dz,z1:z-r*dx,h:4.2,col,agora:true};
     });
@@ -200,4 +201,59 @@ export function agoraFestoons(spans,floor){
     }
   }
   return {leaves:foliage.finish(),ribbons:ties.finish()};
+}
+
+// Pitches measured along the same two straight runs as the olive sprays.
+// The longer carts leave room for the ends of the shafts as well as wheels.
+function pitch(segment,t,side,yaw=0){
+  const [x,z]=way.frontages[segment],[u,v]=way.frontages[segment+1];
+  const d=Math.hypot(u-x,v-z),a=(u-x)/d,b=(v-z)/d;
+  return {x:x+t*a-side*b,z:z+t*b+side*a,rotY:Math.atan2(a,b)+yaw,agora:true};
+}
+export const parkedCarts=[
+  pitch(3,13,-8.2,-.09),pitch(3,87,8.2,.03),pitch(4,26,-10.4,-.31),
+  pitch(4,17,8.2,.11),pitch(3,49.45,7.82,.08),
+];
+export const roadsideSeats=[[3,39,7.5],[3,73,7.5],[3,94,7.5],[4,19,-7.5]]
+  .map(args=>{
+    const {x,z,rotY}=pitch(...args);
+    return {x,z,ry:rotY-PI/2,agora:true};
+  });
+
+// The raised gravel verge and old market apron both cross the surrounding
+// terrain. Set the wheel contacts on whichever surface is actually visible.
+export function agoraSurface(roads,soil){
+  const faces=['road-panathenaic_way','athens-road-moss-verges','agora-perimeter-paving']
+    .map(name=>roads?.getObjectByName(name)).filter(Boolean);
+  const ray=new T.Raycaster(vec(0,0,0),vec(0,-1,0),0,1);
+  return (x,z)=>{
+    const y=soil(x,z);
+    ray.ray.origin.set(x,y+1,z);
+    return ray.intersectObjects(faces,true)[0]?.point.y??y;
+  };
+}
+
+// 620 mm axle height less the 640 mm iron band and its 22 mm section.
+export const cartFeet=[[-.94,-.042,0],[.94,-.042,0],[0,-.042,1.72]];
+export function parkedPose({x,z,rotY},ground){
+  const pivot=vec(x,ground(x,z),z);
+  const q=new T.Quaternion().setFromAxisAngle(up,rotY);
+  for(let i=0;i<4;i++){
+    const [left,right,rest]=cartFeet.map(pt=>{
+      const p=vec(...pt).applyQuaternion(q);
+      return ground(x+p.x,z+p.z)-p.y;
+    });
+    const centre=(left+right)*.5;
+    pivot.y=centre-.003;
+    const normal=vec((left-right)/1.88,1,(centre-rest)/1.72).normalize();
+    q.multiply(new T.Quaternion().setFromUnitVectors(up,normal)).normalize();
+  }
+  return new T.Matrix4().compose(pivot,q,vec(1,1,1));
+}
+
+export function supplyCargo(pose,x,z,angle,sc){
+  const p=vec(x,.90,z).applyMatrix4(pose);
+  const quaternion=new T.Quaternion().setFromRotationMatrix(pose)
+    .multiply(new T.Quaternion().setFromAxisAngle(up,angle));
+  return {x:p.x,y:p.y,z:p.z,quaternion,sc};
 }

@@ -1,3 +1,4 @@
+import {honorifics,votives,votiveWidth,steleCluster,choregicSpots,summitUrns,summitBraziers} from './summit-votives.js';
 import {maidenHeight} from '../arch/erechtheion-plan.js';
 import {roadsidePlots,kerameikosFurnishings} from '../city/kerameikos-plots.js';
 import {mountHermHeads} from '../streaming/doorway-herm.js';
@@ -774,6 +775,24 @@ export const pedimentCasts = {
   oratorScroll: 'sophocles_theatre',
   warrior: 'apollo_lykeios',
 };
+// Negative instance scales reverse front faces without changing the draw's
+// winding mode. Reflect the mesh instead, keeping the original scan intact.
+const reflectedCasts=new WeakMap();
+export function reflectedCast(source){
+  if(reflectedCasts.has(source))return reflectedCasts.get(source);
+  const g=source.clone().scale(-1,1,1);
+  if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i));
+  const indices=g.index.array;
+  for(let i=0;i<indices.length;i+=3){
+    const tmp=indices[i];indices[i]=indices[i+1];indices[i+1]=tmp;
+  }
+  if(!g.attributes.normal)g.computeVertexNormals();
+  const tangent=g.attributes.tangent;
+  if(tangent)for(let i=0;i<tangent.count;i++)tangent.setW(i,-tangent.getW(i));
+  reflectedCasts.set(source,g);
+  return g;
+}
+
 export function buildParthenonPediments(materials) {
   const t0 = performance.now();
   const s = MONUMENTS_406BCE.parthenon;
@@ -835,8 +854,8 @@ export function buildParthenonPediments(materials) {
 
   // Collect instances per (typeId, matIdx) across BOTH East (+Z) & West (-Z) pediments!
   const buckets = new Map();
-  const pushInst = (typeId, matIdx, matrix) => {
-    const key = `${TYPE_ALIAS[typeId] || 'koreStraps'}|${matIdx}`;
+  const pushInst = (typeId, matIdx, matrix, mirrored) => {
+    const key = `${TYPE_ALIAS[typeId] || 'koreStraps'}|${matIdx}${mirrored?'|reflected':''}`;
     if (!buckets.has(key)) buckets.set(key, []);
     buckets.get(key).push(matrix);
   };
@@ -874,26 +893,25 @@ export function buildParthenonPediments(materials) {
       const f = layout[i];
       // Slight scale boost (+4%) and crisp forward z-placement on horizontal geison ledge
       const sc = f.s * 1.02;
-      const sx = f.mirror ? -sc : sc;
-      const sy = sc;
       const sz = sc * (f.layer === 1 ? 0.65 : 0.92);
       P.set(f.u, 0.02, Math.max(0.14, f.z));
       E.set(0, f.yaw || 0, f.roll || 0, 'YXZ');
       Q.setFromEuler(E);
-      Sc.set(sx, sy, sz);
+      Sc.set(sc, sc, sz);
       M.compose(P, Q, Sc);
       const worldLocal = endM.clone().multiply(M);
 
       // Central Athena in purest gleaming Parian marble; flanking deities with subtle polychrome variety
       const matIdx = i === 0 ? 0 : (i % 5 === 0 ? 1 : i % 7 === 0 ? 2 : 0);
-      pushInst(f.id, matIdx, worldLocal);
+      pushInst(f.id, matIdx, worldLocal, f.mirror);
     }
   }
 
   let totalFigs = 0;
   for (const [key, mats] of buckets) {
-    const [typeId, matIdxStr] = key.split('|');
-    const geo = getSculptedFigureGeometry(typeId);
+    const [typeId, matIdxStr, reflected] = key.split('|');
+    const orient=g=>reflected?reflectedCast(g):g;
+    const geo = orient(getSculptedFigureGeometry(typeId));
     const mat = pedMats[Number(matIdxStr)];
     const im = new THREE.InstancedMesh(geo, mat, mats.length);
     for (let i = 0; i < mats.length; i++) im.setMatrixAt(i, mats[i]);
@@ -905,7 +923,7 @@ export function buildParthenonPediments(materials) {
     if(cast){
       const install=geometry=>{
         if(!geometry)return;
-        im.geometry=geometry;
+        im.geometry=orient(geometry);
         im.material=materials?.marbles[0] ?? makeMuseumMarbleMaterial('smk-pediment-marble',0xe6d9bf);
         im.computeBoundingSphere();
       };
@@ -924,7 +942,7 @@ export function buildParthenonPediments(materials) {
 // ---------------------------------------------------------------------------
 // 3. SCULPTED VOTIVE PEDESTAL STATUES & FLUTED HONORIFIC COLUMNS
 // ---------------------------------------------------------------------------
-function buildAcropolisStatuaryAndHonorifics() {
+export function buildAcropolisStatuaryAndHonorifics() {
   const g = new THREE.Group();
   g.name = 'acropolis-sculpted-statues';
 
@@ -937,11 +955,11 @@ function buildAcropolisStatuaryAndHonorifics() {
   // Reusable fluted Ionic & Doric column geometries + 4 distinct weathered Classical pedestal architectures!
   const { geometry: ionicColGeo, info: ionicInfo } = columnGeometry({ order: 'ionic', height: 4.8, detail: 0.65 });
   const { geometry: doricColGeo, info: doricInfo } = columnGeometry({ order: 'doric', height: 4.5, detail: 0.65 });
-  const honPedGeo = pedestalGeometry({ w: 1.35, d: 1.35, h: 1.35 });
+  const honPedGeo=pedestalGeometry({w:1.35,d:1.35,h:1.35});
   // 1) Stepped rectangular Attic poros plinth w/ deep -1.45m slope-grounding euthynteria skirt (h=1.55m)
   const votSteppedGeo = mergeSimpleGeos([
     new THREE.BoxGeometry(1.74, 1.45, 1.74).translate(0, -0.71, 0),
-    pedestalGeometry({ w: 1.34, d: 1.34, h: 1.55 }),
+    pedestalGeometry({w:1.34,d:1.34,h:1.55}),
   ]);
   // 2) Carved cylindrical drum / altar pedestal w/ deep -1.45m drum skirt, torus base & cornice cap (h=1.42m)
   const votRoundGeo = mergeSimpleGeos([
@@ -969,52 +987,6 @@ function buildAcropolisStatuaryAndHonorifics() {
   const porosBaseMat = marbleMaterial({ variant: 'poros', tint: 0x9b8d76, roughness: 0.92 });
   const limestoneBaseMat = marbleMaterial({ variant: 'poros', tint: 0x8d8578, roughness: 0.91 });
   const agedMarbleBaseMat = marbleMaterial({ variant: 'poros', tint: 0xa69984, roughness: 0.89 });
-
-  // A) Tall fluted Ionic/Doric honorific votive columns (pruned clutter near V2 foreground!)
-  const honorifics = [
-    { pos: [-124, -15], rot: 0.55,  order: 'ionic', fig: 'kore',        finish: 'marble' },
-    { pos: [-116, -36], rot: 2.35,  order: 'doric', fig: 'sophocles',   finish: 'bronze' },
-    { pos: [-86, -46],  rot: 2.15,  order: 'ionic', fig: 'athenaLemnia',finish: 'patina' },
-    { pos: [-58, -16],  rot: -0.65, order: 'doric', fig: 'kore',        finish: 'marble' },
-    { pos: [-48, -44],  rot: 2.50,  order: 'ionic', fig: 'athenaArmed', finish: 'patina' },
-    { pos: [33, -18],   rot: 1.20,  order: 'ionic', fig: 'athenaArmed', finish: 'bronze' },
-    { pos: [37, 4],     rot: 1.55,  order: 'doric', fig: 'sophocles',   finish: 'patina' },
-    { pos: [24, -48],   rot: 2.40,  order: 'ionic', fig: 'kore',        finish: 'marble' },
-  ];
-
-  // B) Curated 406 BCE Acropolis Votive Sanctuary — 8 distinct museum scans on 4 heavily weathered base types!
-  //    Foreground votives trimmed another ~33% in R20 so 10 Acropolis reads as a grand living sacred sanctuary
-  //    with worshippers around Athena Promachos & Panathenaic Way (NOT a crowded statue showroom!).
-  const votives = [
-    // Propylaea inner exit onto the Acropolis sanctuary
-    { pos: [-127, -29], rot: 1.35,  fig: 'sophocles',    finish: 'bronze', scale: 1.22, base: 'stepped', pedH: 1.00 },
-    { pos: [-126, -19], rot: 1.85,  fig: 'kore',         finish: 'marble', scale: 1.24, base: 'round',   pedH: 0.95 },
-
-    // Cluster 1 — SW Forecourt / Brauroneion Precinct (single understated midground votive; foreground cleared for worshippers!)
-    { pos: [-78, -23],  rot: -0.95, fig: 'athenaLemnia', finish: 'patina', scale: 1.28, base: 'tall',    pedH: 0.94 },
-
-    // Cluster 2 — NW Panathenaic Terrace & Pandroseion Approach (foreground cleared for Panathenaic Way pilgrims!)
-    { pos: [-75, -40],  rot: 2.65,  fig: 'hoplite',      finish: 'bronze', scale: 1.34, base: 'stepped', pedH: 0.94 },
-
-    // Cluster 3 — Mid-South Sanctuary before Chalkotheke
-    { pos: [-56, -26],  rot: -1.45, fig: 'seatedHestia', finish: 'bronze', scale: 1.36, base: 'low',     pedH: 0.98 },
-    { pos: [-49, -15],  rot: -0.65, fig: 'sophocles',    finish: 'patina', scale: 1.26, base: 'stepped', pedH: 0.96 },
-
-    // Cluster 4 — Mid-North Precinct before Erechtheion & Great Altar
-    { pos: [-53, -42],  rot: 2.25,  fig: 'kore',         finish: 'marble', scale: 1.24, base: 'round',   pedH: 0.96 },
-    { pos: [-38, -44],  rot: 2.15,  fig: 'athenaArmed',  finish: 'patina', scale: 1.30, base: 'tall',    pedH: 0.94 },
-
-    // Cluster 5 — Parthenon West Forecourt Approach
-    { pos: [-49, -6],   rot: -1.10, fig: 'sophocles',    finish: 'patina', scale: 1.28, base: 'round',   pedH: 1.04 },
-    { pos: [-40, -22],  rot: -1.25, fig: 'athenaArmed',  finish: 'bronze', scale: 1.28, base: 'stepped', pedH: 1.04 },
-    { pos: [-46, 20],   rot: -1.55, fig: 'kore',         finish: 'marble', scale: 1.26, base: 'stepped', pedH: 1.00 },
-
-    // Along North sanctuary terrace overlooking Erechtheion & Great Altar
-    { pos: [-26, -42],  rot: 0.15,  fig: 'kore',         finish: 'marble', scale: 1.24, base: 'round',   pedH: 0.96 },
-    { pos: [-18, -44],  rot: -0.35, fig: 'zeus',         finish: 'bronze', scale: 1.30, base: 'stepped', pedH: 1.04 },
-    { pos: [-6, -45],   rot: -0.25, fig: 'sophocles',    finish: 'bronze', scale: 1.26, base: 'low',     pedH: 1.00 },
-    { pos: [28, -32],   rot: 1.45,  fig: 'athenaLemnia', finish: 'marble', scale: 1.28, base: 'round',   pedH: 1.00 },
-  ];
 
   const ionicColMats = [];
   const doricColMats = [];
@@ -1071,7 +1043,7 @@ function buildAcropolisStatuaryAndHonorifics() {
     const [x, z] = v.pos;
     const y = heightAt(x, z) - 0.15;
     const pedSy = v.pedH || 1.0;
-    const pedSxz = 0.92 + ((vi * 17) % 5) * 0.04;
+    const pedSxz=votiveWidth(vi);
     const baseKind = v.base || 'stepped';
     const topH = (baseHeightByType[baseKind] || 1.55) * pedSy;
     Q.setFromAxisAngle(Y, v.rot);
@@ -1096,14 +1068,9 @@ function buildAcropolisStatuaryAndHonorifics() {
       new THREE.BoxGeometry(0.68, 1.72, 0.20).translate(0, 1.18, 0),
       new THREE.ConeGeometry(0.46, 0.26, 4).rotateY(Math.PI * 0.25).scale(1.05, 1.0, 0.42).translate(0, 2.16, 0),
     ]);
-    const steleCluster = [
-      [-85.0, -43.0, 2.30, 0.92], [-77.0, -43.2, 2.60, 1.06],
-      [-65.5, -20.2, -1.05, 0.96], [-51.5, -17.2, -0.85, 0.92],
-      [-61.0, -45.0, 2.42, 1.04], [-40.5, -22.0, -1.15, 1.00],
-    ];
     const stIM = new THREE.InstancedMesh(steleGeo, steleMat, steleCluster.length);
     stIM.name = 'acropolis:votive-cluster-stelai';
-    stIM.castShadow = false; stIM.userData.castShadow = false; stIM.receiveShadow = true;
+    stIM.castShadow = stIM.userData.castShadow = stIM.receiveShadow = true;
     for (let i = 0; i < steleCluster.length; i++) {
       const [sx, sz, srot, ssc] = steleCluster[i];
       Q.setFromAxisAngle(Y, srot);
@@ -1130,11 +1097,11 @@ function buildAcropolisStatuaryAndHonorifics() {
     g.add(im);
   };
 
-  addInst(honPedGeo, agedMarbleBaseMat, honPedMats, 'acropolis:honorific-pedestals', false);
-  addInst(votSteppedGeo, porosBaseMat, votSteppedMats, 'acropolis:votive-stepped-poros', false);
-  addInst(votRoundGeo, limestoneBaseMat, votRoundMats, 'acropolis:votive-round-drums', false);
-  addInst(votLowGeo, agedMarbleBaseMat, votLowMats, 'acropolis:votive-low-orthostates', false);
-  addInst(votTallGeo, porosBaseMat, votTallMats, 'acropolis:votive-tall-pillars', false);
+  addInst(honPedGeo, agedMarbleBaseMat, honPedMats, 'acropolis:honorific-pedestals', true);
+  addInst(votSteppedGeo, porosBaseMat, votSteppedMats, 'acropolis:votive-stepped-poros', true);
+  addInst(votRoundGeo, limestoneBaseMat, votRoundMats, 'acropolis:votive-round-drums', true);
+  addInst(votLowGeo, agedMarbleBaseMat, votLowMats, 'acropolis:votive-low-orthostates', true);
+  addInst(votTallGeo, porosBaseMat, votTallMats, 'acropolis:votive-tall-pillars', true);
   addInst(ionicColGeo, agedMarbleBaseMat, ionicColMats, 'acropolis:honorific-ionic-cols', true);
   addInst(doricColGeo, porosBaseMat, doricColMats, 'acropolis:honorific-doric-cols', true);
 
@@ -1143,7 +1110,8 @@ function buildAcropolisStatuaryAndHonorifics() {
   const smkBronzeMat = makeMuseumBronzeMaterial('smk-votive-bronze', { patina: 0.22 });
   const smkPatinaMat = makeMuseumBronzeMaterial('smk-votive-patina', { patina: 0.44 });
 
-  // Map each of our 8 distinct votive archetypes to its real museum-scanned SMK GLB on disk!
+  // A footed bronze vessel sits directly on its support.
+  const basin=buildGadroonedBowlGeo().translate(0,.225,0);
   const scanUrlByFig = {
     kore:         '/external_assets/scans/kore_acropolis.glb',
     sophocles:    '/external_assets/scans/sophocles_theatre.glb',
@@ -1163,29 +1131,39 @@ function buildAcropolisStatuaryAndHonorifics() {
 
   for (const [key, list] of figBuckets) {
     const [figId, finish] = key.split('|');
-    const geo = getSculptedFigureGeometry(fallbackByFig[figId] || figId);
-    const im = new THREE.InstancedMesh(geo, matMap[finish] || matMarble, list.length);
+    const geo = figId==='basin'?basin:getSculptedFigureGeometry(fallbackByFig[figId] || figId);
+    const mat = figId==='basin' ? (finish==='patina' ? smkPatinaMat : smkBronzeMat) : matMap[finish] || matMarble;
+    const im = new THREE.InstancedMesh(geo, mat, list.length);
     for (let i = 0; i < list.length; i++) im.setMatrixAt(i, list[i]);
     im.instanceMatrix.needsUpdate = true;
     im.computeBoundingSphere();
-    // Keep secondary votive statues non-shadow-casting to save ~280k rendered shadow tris (Promachos & columns cast shadows!)
-    im.castShadow = false;
-    im.userData.castShadow = false;
+    // Low-poly vessels can cast shadows even before the figure scans load.
+    im.castShadow = im.userData.castShadow = figId==='basin';
     im.receiveShadow = true;
-    im.name = `acropolis:statue-${key}`;
+    im.name = figId==='basin'?'acropolis:votive-basin-'+finish:`acropolis:statue-${key}`;
     g.add(im);
     if (!byFigMeshes.has(figId)) byFigMeshes.set(figId, []);
     byFigMeshes.get(figId).push({ im, finish });
   }
 
-  // Async upgrade all 8 votive figure archetypes to their distinct real SMK 3D museum scans!
+  // Each cast has its own registration. Adjust only this instance set,
+  // leaving the source scan unchanged for the rest of the city.
   for (const [figId, entries] of byFigMeshes.entries()) {
     const url = scanUrlByFig[figId];
     if (!url) continue;
     loadMuseumScanGeometry(url).then((scanGeo) => {
       if (!scanGeo) return;
+      if(!scanGeo.boundingBox)scanGeo.computeBoundingBox();
       for (const { im, finish } of entries) {
         im.geometry = scanGeo;
+        const seat = new THREE.Matrix4().makeTranslation(0,-scanGeo.boundingBox.min.y,0);
+        const pose = new THREE.Matrix4();
+        for(let i=0;i<im.count;i++){
+          im.getMatrixAt(i,pose);
+          im.setMatrixAt(i,pose.multiply(seat));
+        }
+        im.instanceMatrix.needsUpdate = true;
+        im.computeBoundingSphere();
         im.material = finish === 'marble' ? smkMarbleMat : (finish === 'patina' ? smkPatinaMat : smkBronzeMat);
       }
     });
@@ -1195,11 +1173,8 @@ function buildAcropolisStatuaryAndHonorifics() {
   const tripodBowlGeo = buildGadroonedBowlGeo();
   const tripodLegsGeo = buildLionTripodGeo(1.18);
   const choregicBronze = makeMuseumBronzeMaterial('choregic-tripod-bronze', { patina: 0.22 });
-  const choregicPedGeo = pedestalGeometry({ w: 1.48, d: 1.48, h: 1.95 });
-  const choregicSpots = [
-    { pos: [-96, -15], rot: 0.35 },
-    { pos: [-84, -46], rot: 2.75 },
-  ];
+  const choregicPedGeo=pedestalGeometry({w:1.48,d:1.48,h:1.95});
+  tripodLegsGeo.computeBoundingBox();
   for (const sp of choregicSpots) {
     const [tx, tz] = sp.pos;
     const ty = heightAt(tx, tz) - 0.14;
@@ -1217,13 +1192,13 @@ function buildAcropolisStatuaryAndHonorifics() {
     tg.add(ped);
 
     const legs = new THREE.Mesh(tripodLegsGeo, choregicBronze);
-    legs.position.set(0, 1.95 + 1.48, 0);
+    legs.position.set(0,1.95-1.26*tripodLegsGeo.boundingBox.min.y,0);
     legs.scale.setScalar(1.26);
     legs.castShadow = true; legs.receiveShadow = true;
     tg.add(legs);
 
     const bowl = new THREE.Mesh(tripodBowlGeo, choregicBronze);
-    bowl.position.set(0, 1.95 + 1.50, 0);
+    bowl.position.set(0,legs.position.y+.02,0);
     bowl.scale.setScalar(1.28);
     bowl.castShadow = true; bowl.receiveShadow = true;
     tg.add(bowl);
@@ -1510,28 +1485,15 @@ function buildAcropolisBraziers() {
   const coalMat = makeCoalMaterial();
   const flameMat = makeFlameMaterial();
 
-  // Halved, restrained classical sanctuary braziers (eliminates white-box & brazier clutter across Acropolis V2!)
-  const specs = [
-    // Flanking Athena Promachos pedestal (2 restrained tripods instead of 4 boxy piers!)
-    { pos: [-96.2, -35.8], dia: 1.05, stand: 'tripod' },
-    { pos: [-86.8, -28.0], dia: 1.05, stand: 'tripod' },
-    // Flanking Propylaea inner & outer Panathenaic approach
-    { pos: [-131.5, -28.5], dia: 1.15, stand: 'pier' },
-    { pos: [-155.5, -18.5], dia: 1.15, stand: 'pier' },
-    // Flanking V1 Acropolis West Approach ramp balustrade
-    { pos: [-194.5, 24.0], dia: 1.20, stand: 'pier' },
-    { pos: [-173.0, 12.0], dia: 1.15, stand: 'pier' },
-    // Flanking Parthenon West & East entrance approach
-    { pos: [-54.2, 0.9], dia: 1.15, stand: 'pier' },
-    { pos: [32.0, -1.0], dia: 1.15, stand: 'pier' },
-    // Great Altar of Athena & Erechtheion sanctuary
-    { pos: [12.0, -52.5], dia: 1.10, stand: 'tripod' },
-    { pos: [-15.0, -56.0], dia: 1.00, stand: 'tripod' },
-    // Dionysian Sanctuary forecourt terrace flanking Theatre of Dionysus (V6!)
-    { pos: [68.0, 146.5], dia: 1.10, stand: 'tripod' },
-    { pos: [112.0, 146.5], dia: 1.10, stand: 'tripod' },
+  // Keep the original variation index for the two forecourt tripods.
+  const specs = [...summitBraziers,
+    {pos:[68,146.5], dia:1.1, stand:'tripod'},
+    {pos:[112,146.5], dia:1.1, stand:'tripod'},
   ];
-
+  const padGeo = new THREE.LatheGeometry([
+    [0,-1],[.542,-1],[.542,-.51],[.534,-.43],[.534,-.07],[.518,0],[0,0]
+  ].map(([r,y])=>new THREE.Vector2(r,y)),32);
+  const padMats = [];
   const bowlMats = [], tripodMats = [], pierMats = [], coalMats = [], flameMats = [];
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3();
   const Y = new THREE.Vector3(0, 1, 0);
@@ -1539,10 +1501,18 @@ function buildAcropolisBraziers() {
   for (let i = 0; i < specs.length; i++) {
     const sp = specs[i];
     const [x, z] = sp.pos;
-    const baseY = heightAt(x, z) - 0.12;
+    const datum = heightAt(x,z);
+    const baseY = datum + (sp.pad ?? -.12);
     const D = sp.dia;
-    Q.setFromAxisAngle(Y, (i * 1.17) % (Math.PI * 2));
+    const variation=i<4?i:i+2;
+    Q.setFromAxisAngle(Y, (variation * 1.17) % (Math.PI * 2));
 
+    // At the summit the feet of each portable tripod rest on a small
+    // level stone. Its lower edge disappears into the uneven paving.
+    if(sp.pad){
+      P.set(x,baseY,z); S.set(D,sp.pad+.14,D);
+      M.compose(P,Q,S); padMats.push(M.clone());
+    }
     let y = baseY;
     if (sp.stand === 'pier') {
       P.set(x, y, z); S.set(D * 0.92, 1.0, D * 0.92);
@@ -1561,7 +1531,7 @@ function buildAcropolisBraziers() {
     coalMats.push(M.clone());
 
     P.set(x, y + 0.24 * D, z);
-    const fScale = D * (0.92 + (i % 3) * 0.12);
+    const fScale = D * (0.92 + (variation % 3) * 0.12);
     S.set(fScale, fScale, fScale);
     M.compose(P, Q, S);
     flameMats.push(M.clone());
@@ -1586,6 +1556,7 @@ function buildAcropolisBraziers() {
     addBatch(geo,mat,summit,name,cast);
     addBatch(geo,mat,forecourt,name+'-theatre',cast);
   };
+  addInst(padGeo, marble, padMats, 'acropolis:brazier-pads');
   addInst(pierGeo, marble, pierMats, 'acropolis:brazier-piers');
   addInst(tripodGeo, tripodBronze, tripodMats, 'acropolis:brazier-tripods');
   addInst(bowlGeo, bowlBronze, bowlMats, 'acropolis:brazier-bowls');
@@ -1804,25 +1775,7 @@ function buildAcropolisPlanterUrns() {
     metalness: 0.0,
   });
 
-  const spots = [
-    { pos: [-128, -27], kind: 'urn', h: 1.05 },
-    { pos: [-128, -21], kind: 'urn', h: 1.05 },
-    { pos: [-103, -19], kind: 'urn', h: 1.10 },
-    // Removed immediate V2 bottom-center white planter urn [-96, -39] right in front of Athena Promachos!
-    { pos: [-82, -26], kind: 'urn', h: 1.05 },
-    { pos: [-64, -30], kind: 'krater', h: 1.15 },
-    { pos: [-45, -18], kind: 'urn', h: 1.10 },
-    { pos: [-41, -10], kind: 'krater', h: 1.15 },
-    { pos: [-24, -44], kind: 'urn', h: 1.05 },
-    { pos: [29, -4], kind: 'urn', h: 1.15 },
-    { pos: [29, -14], kind: 'urn', h: 1.15 },
-    { pos: [18, -56], kind: 'krater', h: 1.10 },
-    { pos: [5, -56], kind: 'krater', h: 1.10 },
-    { pos: [-74, -58], kind: 'krater', h: 1.15 },
-    { pos: [-42, -62], kind: 'urn', h: 1.05 },
-    { pos: [58, -26], kind: 'krater', h: 1.10 },
-  ];
-
+  const spots = summitUrns;
   const pedMats = [], urnMats = [], kraterMats = [], plantMats = [];
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3();
   const Y = new THREE.Vector3(0, 1, 0);

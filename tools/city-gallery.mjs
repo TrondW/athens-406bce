@@ -24,9 +24,12 @@ export function gallery(root,output,stops,summary){
       const jpeg=execFileSync('magick',[path,'-resize',width+'x>','-strip','-quality','86','jpeg:-'],{maxBuffer:5e6});
       return 'data:image/jpeg;base64,'+jpeg.toString('base64');
     };
-    const add=(path,label,source='Blender study',width=1250)=>{
+    const add=(path,label,source='Blender study',width=1250,view)=>{
       const url=encode(path,width);
-      if(url)frames.push({label,source,url});
+      if(!url)return;
+      const entry={label,source,url,view};
+      frames.push(entry);
+      return entry;
     };
     const detail=(file,label)=>add(join(output,'details',file+'.png'),label,'Blender detail');
     if(id==='parthenon'&&['dry','water'].every(k=>existsSync(join(output,'basin',k+'.png')))){
@@ -78,7 +81,7 @@ export function gallery(root,output,stops,summary){
     if(framesByPlace){
       const folder=latestStudy(output,id,Object.keys(framesByPlace).map(k=>k+'.png'));
       const caption=Object.hasOwn(districtViews,id)?'Blender district study':['grove','tripods'].includes(id)?'Blender street study':'Isolated Blender study';
-      if(folder)for(const [key,label] of Object.entries(framesByPlace))add(join(folder,key+'.png'),label,caption);
+      if(folder)for(const [key,label] of Object.entries(framesByPlace))add(join(folder,key+'.png'),label,caption,1250,key);
     }
     if(id==='tripods')detail('choregic','Bronze tripod');
     if(id==='walls')detail('kerameikos-stone','Kerameikos masonry');
@@ -96,8 +99,8 @@ export function gallery(root,output,stops,summary){
     for(const f of archive?.frames||[]){
       const path=round=>join(root,'out/city-review',id,round,f.id+'.jpg');
       const label=(round,fps)=>archive.backend+' · '+round+rate(fps);
-      add(path(archive.round),f.label,label(archive.round,f.fps),1280);
-      const latest=frames.at(-1);
+      const latest=add(path(archive.round),f.label,label(archive.round,f.fps),1280,f.id);
+      if(!latest)continue;
       latest.game=true;
       if(f.prior){
         const prior=encode(path(f.prior.round),1280);

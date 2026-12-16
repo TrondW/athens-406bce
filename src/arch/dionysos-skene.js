@@ -3,6 +3,7 @@
 // by Diazoma. Bay sizes, doors and paint are reconstructions for 406 BCE.
 import {Matrix4,Quaternion,Vector3} from 'three';
 import {MeshBuilder,box,boxC,cylinder,hash3,tube} from './geom.js';
+import {dionysosTerrace as apron} from './dionysos-plan.js';
 
 export function dionysosSkenePlan(){
   const front=18.4,rear=23.6,half=10.8,opening=1.5,floor=.19;
@@ -18,7 +19,12 @@ export function dionysosSkenePlan(){
   }
   barriers.push({x:pivot.x,z:pivot.z,w:2.06,d:.76});
   barriers.push({x:-7.7,z:24.34,w:3.37,d:.69}); // costume rail
-  return {front,rear,half,opening,floor,bay,pivot,barriers};
+  const retaining=[{x:0,z:apron.rear,w:2*(apron.half+apron.endOverlap),d:.46}];
+  for(const sign of [-1,1])retaining.push({
+    x:sign*apron.half,z:(apron.front+apron.rear)/2,
+    w:apron.sideThickness,d:apron.rear-apron.front,
+  });
+  return {front,rear,half,opening,floor,bay,pivot,barriers,retaining,apron};
 }
 
 function spar(mb,a,b,w,d=w){
@@ -33,24 +39,25 @@ function spar(mb,a,b,w,d=w){
 function terrace(m,p){
   // The south lip of the orchestra used to float 3 m above the slope.
   // A bed of fill carries it, with a clear 35 mm step down to packed earth.
-  box(m.fill,[-16.8,-6,10.5],[16.8,p.floor-.12,26.25]);
-  box(m.earth,[-16.8,p.floor-.12,10.5],[16.8,p.floor,26.25],.014);
+  const {half,front,rear,base,endOverlap,sideThickness}=p.apron;
+  box(m.fill,[-half,base,front],[half,p.floor-.12,rear]);
+  box(m.earth,[-half,p.floor-.12,front],[half,p.floor,rear],.014);
   // Return the retaining wall at both ends. Vary joints and face setbacks
   // in successive courses so the shoring reads from the sanctuary below.
   for(let row=0;row<11;row++){
     const top=p.floor-row*.53;
     for(const side of [-1,0,1]){
-      const start=side?10.5:-16.97,end=side?26.25:16.97;
+      const start=side ? front : -half-endOverlap,end=side ? rear : half+endOverlap;
       let a=start;
       for(let i=0;a<end;i++){
         const n=hash3(406+side,i,row);
         let b=a+1.08+n*.92;
         if(i===0 && row%2)b-=.45;
         if(end-b<.55)b=end;
-        const h=row===0?.23:.18+n*.02;
+        const h=row===0 ? .23 : .18+n*.02;
         const y=top-.271;
-        if(!side)boxC(m.poros,(a+b)/2,y,26.25,(b-a)-.011,.518,h*2,.014);
-        else boxC(m.poros,side*16.8,y,(a+b)/2,.41,.518,(b-a)-.011,.014);
+        if(!side)boxC(m.poros,(a+b)/2,y,rear,(b-a)-.011,.518,h*2,.014);
+        else boxC(m.poros,side*half,y,(a+b)/2,sideThickness,.518,(b-a)-.011,.014);
         a=b;
       }
     }

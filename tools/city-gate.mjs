@@ -26,6 +26,10 @@ export function technicalIssues(scene,r){
   for(const view of scene.views){
     const f=frames.find(v=>v?.id===view.id);
     if(!f?.post || !Number.isFinite(f.hour)||f.hour<0||f.hour>=24)issues.push(view.id+' missing post or hour');
+    // A large near surface could be intentional in a detail shot. Only
+    // flag wide historical views or an almost completely covered lens.
+    if(Number.isFinite(f?.depth?.median)&&(f.depth.underHalf>.85||(/^v[0-9]{3}$/.test(view.id)&&f.depth.underTwo>.65)))
+      issues.push(view.id+' inspect central obstruction at '+f.depth.median.toFixed(2)+' m');
     if(view.id==='study')continue;
     if(f?.worst>100)issues.push(view.id+' hitch '+peak(f.worst)+' ms');
     if(!(f?.ms>=2000&&f.frames>0&&f.p95>0&&f.frames*1000/f.ms>=30))issues.push(view.id+' below 30 fps or unmeasured');

@@ -10,6 +10,8 @@ import {terrainSurface} from '../src/world/ground-dressing.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {offlineMonument} from '../pipeline/monument-models.mjs';
+import {districtFinish} from '../pipeline/district-views.mjs';
+import {selectLocation} from '../tools/city-scenes.mjs';
 
 let assembly,walk,ground,p;
 const world=new AthensCollisionWorld();
@@ -121,4 +123,39 @@ test('the uphill face of the uppermost stones closes the gap above the earth fil
   }
   // A few of the rays fall into the narrow joints between blocks.
   assert.ok(hits>93,'only '+hits+' of 101 rays met a stone back');
+});
+
+test('the pad rests on the seat and its woven edge clears both the jug and the bench lip',()=>{
+  const b=p.benches[1],center=at(b.x,b.z);
+  const jug=assembly.getObjectByName('pnyx:pottery');
+  jug.geometry.computeBoundingBox();
+  let contacts=0;
+  for(const [name,finish] of [['cloth','madderCloth'],['linen','linenSack']]){
+    const mesh=assembly.getObjectByName('pnyx:'+name);
+    assert.equal(districtFinish(mesh),finish);
+    const {position,normal,uv}=mesh.geometry.attributes;
+    assert.ok(uv.array.every(Number.isFinite));
+    assert.ok(normal.array.every(Number.isFinite));
+    for(let i=0;i<position.count;i++){
+      const x=position.getX(i),z=position.getZ(i),y=position.getY(i)-p.floor;
+      const depth=(x-b.x)*Math.sin(b.yaw)+(z-b.z)*Math.cos(b.yaw);
+      assert.ok(Math.abs(depth)<.228 && x>jug.geometry.boundingBox.max.x);
+      assert.ok(y>.4689 && y<.57);
+      if(y<.4691)contacts++;
+    }
+  }
+  assert.ok(contacts>75);
+  assert.equal(world.resolveCapsule(center.x,center.z,center.y+p.floor).hitTag,'monument:pnyx-bench');
+});
+
+test('the eastern approach looks across the dais without obstructions',()=>{
+  const [x,z,yaw,pitch]=selectLocation('pnyx').views.find(v=>v.id==='pnyx').walk;
+  const eye=new Vector3(x,walk(x,z)+1.68,z);
+  const aim=at(0,p.bema.z);
+  aim.y+=p.floor+2*p.bema.step+.02;
+  const ray=aim.clone().sub(eye);
+  const direction=new Vector3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+  assert.ok(ray.angleTo(direction)<.08);
+  const sight=new Raycaster(eye,ray.clone().normalize(),0,ray.length());
+  assert.equal(sight.intersectObject(assembly,true).length,0);
 });

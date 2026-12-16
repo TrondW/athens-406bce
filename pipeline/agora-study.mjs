@@ -9,8 +9,8 @@ import * as T from 'three/webgpu';
 import {maidenGeometry,offlineMonument,visitMonument} from './monument-models.mjs';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
 import {bearingToRotY} from '../src/geo/enu.js';
-import {buildAtticaCoreGeometry,buildAtticaBasinGeometry} from '../src/world/athens_terrain_mesh.js';
-import {buildAsclepieion,buildPropylaea,buildErechtheion,buildSouthStoa,buildOdeionOfPericles,buildPericleanTheatreOfDionysus} from '../src/world/athens_monuments.js';
+import {buildSouthCliffGeometry,buildAtticaCoreGeometry,buildAtticaBasinGeometry} from '../src/world/athens_terrain_mesh.js';
+import {buildAsclepieion,buildCouncilHall,buildAgoraTholos,buildPropylaea,buildErechtheion,buildSouthStoa,buildOdeionOfPericles,buildPericleanTheatreOfDionysus} from '../src/world/athens_monuments.js';
 import {getSculptedFigureGeometry} from '../src/world/athens_sculptures.js';
 import {buildHephaisteion,hephaisteionPlan} from '../src/arch/hephaisteion.js';
 import {loadAthensTerrain} from '../src/world/athens_heightfield.js';
@@ -64,27 +64,39 @@ async function exportGroup(build){
     await loadAthensTerrain();
   }finally{globalThis.fetch=fetch}
   const hall=offlineMonument(build);
-  if(sceneId!=='council'){
-    hall.updateMatrixWorld(true);
-    const worldToSite=hall.matrixWorld.clone().invert();
-    emit('Attica terrain','earth',buildAtticaCoreGeometry(),worldToSite);
-    emit('Attica basin','hillside',buildAtticaBasinGeometry(),worldToSite);
-    emit('Phaleron','sea',new T.PlaneGeometry(64000,64000).rotateX(-Math.PI/2),worldToSite);
-  }
+  hall.updateMatrixWorld(true);
+  const worldToSite=hall.matrixWorld.clone().invert();
+  emit('Attica terrain','earth',buildAtticaCoreGeometry(),worldToSite);
+  if(['peripatos','theatre','odeion'].includes(sceneId))
+    emit('South cliff','karst',buildSouthCliffGeometry(),worldToSite);
+  emit('Attica basin','hillside',buildAtticaBasinGeometry(),worldToSite);
+  emit('Phaleron','sea',new T.PlaneGeometry(64000,64000).rotateX(-Math.PI/2),worldToSite);
   const palette={poros:'palePoros',plaster:'limewash',lintels:'cedar',boards:'darkTimber',
     ochre:sceneId==='theatre'?'pigmentOchre':'dadoRed',linen:'linenSack',clay:'smoothTerracotta',pavement:'flagstone',bronze:'bronze',
-    earth:'earth',fill:'palePoros',cedar:'cedar',frame:'darkTimber',pegs:'darkTimber',red:'dadoRed',
+    earth:'earth',orchestra:'earth',fill:'palePoros',cedar:'cedar',frame:'darkTimber',pegs:'darkTimber',red:'dadoRed',
     blue:'tapestryBlueCloth',rope:'hempRope',pebble:'MosaicFloor',pottery:'terracottaPot',ash:'ashGray',slip:'atticBlackGloss',
     'draw-basin':'wellWater','painted-bands':'dadoRed','doorways-and-beams':'cedar',fasciae:'marbleTrim',
     ionic:'marbleTrim','sacred-olive':'olive','coffer-stars':'gold','coffer-blue':'egyptianBlue',
     'triglyphs-blue':'egyptianBlue',madder:'dadoRed'};
-  visitMonument(hall,(label,g,pose,key)=>{
-    const name=key+' '+label;
-    const finish=/propylaea:marble|approach-stairs-propylaea|propylaea:roof/.test(name)?'marbleTrim':palette[label.split(':').at(-1).replace(/^(?:skene|ikria)-/,'')]??
-      (/madder/.test(name)?'dadoRed':/blue/.test(name)?'egyptianBlue':/timber|beam|rafter|planks|stairs|pins|worn|repair/i.test(name)?'cedar':/roof|tile|antefix|terracotta/i.test(name)?'terracottaRoof':
-       /bronze/.test(name)?'bronze':/poros/.test(name)?'palePoros':/pentelic/.test(name)?'marbleTrim':'limestone');
-    emit(label,finish,g,pose);
-  },{local:true});
+  function append(building){
+    visitMonument(building,(label,g,pose,key)=>{
+      const name=key+' '+label;
+      const finish=/propylaea:marble|approach-stairs-propylaea|propylaea:roof/.test(name)?'marbleTrim':palette[label.split(':').at(-1).replace(/^(?:skene|ikria)-/,'')]??
+        (/madder/.test(name)?'dadoRed':/blue/.test(name)?'egyptianBlue':/timber|beam|rafter|planks|stairs|pins|worn|repair/i.test(name)?'cedar':/roof|tile|antefix|terracotta/i.test(name)?'terracottaRoof':
+         /bronze/.test(name)?'bronze':/poros/.test(name)?'palePoros':/pentelic/.test(name)?'marbleTrim':'limestone');
+      emit(label,finish,g,pose.premultiply(worldToSite));
+    });
+  }
+  append(hall);
+  if(sceneId==='council'){
+    if(parts.filter(p=>p.label.endsWith('-columns')).length!==67)throw Error('Incomplete stoa');
+    const old=offlineMonument(()=>buildCouncilHall(MONUMENTS_406BCE.old_bouleuterion_metroon));
+    append(old);
+    append(offlineMonument(()=>buildCouncilHall(MONUMENTS_406BCE.new_bouleuterion)));
+    append(offlineMonument(buildAgoraTholos));
+    const local=(...p)=>new T.Vector3(...p).applyMatrix4(old.matrixWorld).applyMatrix4(worldToSite).toArray();
+    shot('lobby','Old council house',local(5.68,1.62,9.81),local(-4.82,1.42,5.14),57,11,3.3);
+  }
 }
 async function peripatos(){
   await exportGroup(buildAsclepieion);
@@ -113,6 +125,8 @@ async function erechtheion(){
   shot('maidens','Maiden porch',[-15.7,1.072,-.2],[-8.35,3.42,-4.3],45,11);
   shot('grille','West grille',[3.9,-1.53,-13.7],[-.3,2.7,-9.25],54,14);
   shot('tree','Sacred olive',[.28,-1.53,-20.16],[-.8,-.51,-15.85],65,14);
+  shot('grate','North pavement opening',[7.96,-1.53,-5.68],[6.66,-3.05,-5.07],62,11.75,1.4);
+  shot('light','Open coffer',[7.96,-1.53,-5.68],[6.66,5.75,-5.07],62,11.75,.72);
   shot('north','North columns',[9.5,-1.53,-4.07],[5.15,.1,-7],62,13);
 }
 async function odeion(){
@@ -134,7 +148,6 @@ async function theatre(){
 async function southStoa(){
   await exportGroup(buildSouthStoa);
   if(parts.some(p=>p.material==='MosaicFloor'))exportPebbles();
-  if(parts.filter(p=>p.label.endsWith('-columns')).length!==67)throw Error('Incomplete stoa');
   shot('portico','Two colonnades',[-39.12,2,.31],[-9,1.53,1.2],51,6.8,1.36);
   shot('room','Dining room V',[-16.62,1.94,-2.78],[-15.79,1.08,-5.44],59,10.2,5.9);
   shot('terrace','Approach',[-48,1.1,20],[-19,2.3,5],39,6.7);

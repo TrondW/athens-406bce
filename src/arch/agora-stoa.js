@@ -3,8 +3,41 @@
 // Excavation reports and the limits of each restoration are in ARCHITECTURE_AUDIT.
 import { MeshBuilder, boxC, lathe } from './geom.js';
 import { atticBase, buildColumn, ionicCapital } from './orders.js';
+import { bearingToRotY } from '../geo/enu.js';
 
 const axes = (n, pitch) => Array.from({length:n}, (_,i) => (i - (n - 1) / 2) * pitch);
+
+// Keep the paving 60 mm clear of the highest point at the actual rear
+// wall. The former bounding rectangle sampled several metres uphill of
+// Zeus's rear wall and put the stylobate two metres above the square.
+export function northStoaBase({enu:[x,z],bearingDeg,W,D},heightAt){
+  const a=bearingToRotY(bearingDeg),c=Math.cos(a),s=Math.sin(a);
+  let max=-Infinity;
+  const n=Math.ceil(W/1.5);
+  for(let i=0;i<=n;i++)for(const v of [-D/2,0,D/2]){
+    const u=W*(i/n-.5);
+    max=Math.max(max,heightAt(x+c*u+s*v,z-s*u+c*v));
+  }
+  return max-.24;
+}
+
+// Shear 1971, pp. 244, 248. Poros strips 0.79 m wide along three sides.
+// The surviving supports are a later repair. Seat profile is provisional.
+export function royalBenches({W,D}){
+  return [
+    {x:0,z:-D/2+1.045,w:W-1.30,d:.79},
+    ...[-1,1].map(s=>({x:s*(W/2-1.045),z:-.07,w:.79,d:D-3.02})),
+  ];
+}
+
+// Northern porch only, probably in place by 406. The measured spacings
+// between the front piers are unequal. Position and return length fitted
+// to Shear 1971 fig. 1. The southern porch belongs to the next phase.
+export const royalPorch={
+  columns:[[3.47,6.55],[5.737,6.55],[7.90,6.55],[3.47,4.77],[7.90,4.77]],
+  diameter:.33,
+  lawBase:{x:3.98,z:5.10,w:.43,d:2.43},
+};
 
 export function agoraStoa({ stoaPlan, W, D }) {
   if (!stoaPlan) return null;

@@ -14,11 +14,35 @@
         ]
       },
       {
+        "view": "v080",
+        "subject": "Poros Building and open corridor",
+        "status": "corrected",
+        "evidence": "Crosby gives an overall length of 37.56 m and southern width of 16.50 m. Five western rooms and three eastern rooms faced an open corridor. Convex and concave tiles roofed the rooms. The court lay to the south. A late fifth-century gutter ran down the corridor.",
+        "model": "Replaced the east-west hall across the road with two roofed ranges, a separate northeast annex and a clear route through the northern entrance to the court. The inferred 5.3° bearing fits the seeded neighbourhood. The elevation change is exaggerated by the terrain mesh. The function of the building remains uncertain.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=36",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=38",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=41",
+          "https://www.agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+16&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+16.pdf#page=20"
+        ]
+      },
+      {
+        "view": "v077",
+        "subject": "Street-facing house thresholds",
+        "status": "interpretation",
+        "evidence": "Young describes stone socles beneath mudbrick, substantial thresholds and remains of door bedding in houses in the industrial district.",
+        "model": "Cut stone faces follow the existing plinths and stop at each doorway. The plank seams, ring pulls, studs, window screens, small vessels and exact colours are conjectural. The number of street-facing windows remains uncertain.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=57",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=73"
+        ]
+      },
+      {
         "view": "v062",
         "subject": "Street of the Marble Workers",
         "status": "corrected",
         "evidence": "Young’s excavation report gives a usual width of about 4 m, a local widening before the bend and a narrowing to about 2.80 m near Piraeus Street. The flanking wall lines persisted from the Greek into the late Roman period.",
-        "model": "The road widens from 4 m to 4.72 m before the reconstructed southwest-to-west turn. It narrows to 2.80 m at the north end. The extra width, 42 m widening, 32 m northern transition and continuation beyond the excavated stretch are estimates.",
+        "model": "The road curves around Simon’s shop and the west side of the Poros Building. It widens from 4 m to 4.72 m before the reconstructed southwest-to-west turn and narrows to 2.80 m at the north end. The bends, 42 m widening and 32 m northern transition are estimates. A continuous route for carts is a gameplay concession.",
         "sources": [
           "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=29",
           "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=30"

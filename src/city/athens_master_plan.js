@@ -115,6 +115,36 @@ export const LOWER_PERIPATOS=[
   [206.4,51],[208.5,56],[209.35,60],[209,63],...southRim,
 ];
 
+// Retain the original survey stations for seeded lot and stall placement.
+// Shear's 1970 excavation report places the Royal Stoa at the junction
+// with the western street. Pass north of both western stoas, retaining
+// the existing Eridanos crossing. Hesperia Supplement 8, p. 112 places
+// the way north and east of the Altar of the Twelve Gods. The exact bends
+// and the separation from the stalls are inferred.
+const panathenaicFrontages=[
+  [-678,-781],[-575,-670],[-465,-565],[-368,-482],[-310,-405],
+  [-255,-320],[-210,-220],[-215,-120],[-235,-45],[-185,-18],
+];
+const northwestEntrance=[
+  [-449,-551.31],[-435,-539.6],[-425,-533.5],[-412,-531.1],
+  [-394,-530.5],[-384,-530],[-376,-527.5],[-366,-521],[-356,-510],
+  [-345,-497],[-339,-485],[-336,-473],[-334,-460],[-331,-444],
+  [-326,-430],[-319,-418],
+];
+
+// Retain the original seed stations for lots and stalls. The travelled
+// route has to pass east of Simon's shop, then west of the Poros Building.
+// Its bends are fitted between the actual stair feet on the opposite side.
+const marbleLots=[[-418,-365],[-445,-315],[-462,-245],[-495,-170],
+  [-555,-105],[-645,-80],[-765,-170],[-945,-355]];
+const marbleApproach=[
+  [-420.16,-361],[-427,-328.4],[-432,-326],
+  [-445,-315],[-456,-284],[-462,-277],[-469,-273],[-482,-269.65],
+  [-486.1,-268.8],[-487.2,-267.45],[-486.94,-257.1],[-489,-236.5],
+  [-489.6,-230.2],[-489.55,-227],[-488.1,-225.3],[-478,-219],
+  [-476.7,-215],[-477,-211],
+];
+
 /** Archaeologically anchored arterial & secondary street network of Classical Athens. */
 export const ANCIENT_ROADS = [
   {
@@ -122,11 +152,8 @@ export const ANCIENT_ROADS = [
     name: 'Panathenaic Way',
     width: 11.0,
     style: 'ceremonial',
-    pts: [
-      [-678, -781], [-575, -670], [-465, -565], [-368, -482],
-      [-310, -405], [-255, -320], [-210, -220], [-215, -120],
-      [-235, -45], [-185, -18],
-    ],
+    frontages:panathenaicFrontages,
+    pts:[...panathenaicFrontages.slice(0,3),...northwestEntrance,...panathenaicFrontages.slice(4)],
   },
   {
     id: 'demosion_sema',
@@ -159,12 +186,14 @@ export const ANCIENT_ROADS = [
     width: 4, northNeck: {width:2.8, length:32}, parcelWidth:4.8,
     // Young describes a widening before the southwest-to-west turn.
     // Its amount and site on this reconstructed alignment are estimates.
-    widening:{segment:3, centre:59, halfLength:21, extra:.72},
+    widening:{segment:marbleApproach.length, centre:59, halfLength:21, extra:.72},
     style: 'arterial',
-    pts: [
-      [-418, -365], [-445, -315], [-462, -245], [-495, -170],
-      [-555, -105], [-645, -80], [-765, -170], [-945, -355],
-    ],
+    frontages:marbleLots,
+    // Keep to the gap between the stair foot and the opposing house
+    // on the westward run. The steps reach up to 3.3 m beyond the facade.
+    pts:[...marbleApproach,[-495,-170],[-555,-105],[-579,-97.25],[-585,-96.5],
+      [-597,-93.32],[-600,-93.32],[-603.7,-96.25],[-609,-94.2],[-620,-89],[-627,-87.9],[-630,-85],
+      [-645,-84],[-669,-98],[-765,-170],[-945,-355]],
   },
   {
     id: 'koile_road',
@@ -482,6 +511,8 @@ export function roadWidthAt(road,x,z) {
 // The lot generator is sequential. Keep its original western parcel
 // boundaries independent of the alignment of the two extramural roads.
 const parcelRoads=ANCIENT_ROADS.filter(r=>r.id!=='peiraic_road').map(r=>{
+  if(r.id==='street_of_marble_workers')return {...r,pts:marbleLots};
+  if(r.id==='panathenaic_way')return {...r,pts:r.frontages};
   if(r.id==='koile_road')return {...r,pts:[...r.pts.slice(0,4),r.pts.at(-2),[-1050,410]]};
   if(r.id==='piraeus_highway')return {...r,pts:[[-945,-355],...r.pts.slice(-6)]};
   return r;

@@ -145,7 +145,10 @@ test('Koile has a worn rock face cut into the walking surface and clear of the t
 
 test('the local widening precedes the Melite bend and leaves the old building reserve intact',()=>{
   const r=ANCIENT_ROADS.find(r=>r.id==='street_of_marble_workers');
-  const [x,z]=r.pts[3], [u,v]=r.pts[4], len=Math.hypot(u-x,v-z);
+  const segment=r.widening.segment;
+  const [x,z]=r.pts[segment], [u,v]=r.pts[segment+1], len=Math.hypot(u-x,v-z);
+  assert.deepEqual([x,z],[-495,-170]);
+  assert.deepEqual([u,v],[-555,-105]);
   for(const [station,expected] of [[0,4],[38,4],[48.5,4.36],[59,4.72],[69.5,4.36],[80,4],[len,4]]){
     const cx=x+station*(u-x)/len, cz=z+station*(v-z)/len;
     assert.ok(Math.abs(roadWidthAt(r,cx,cz)-expected)<1e-6);

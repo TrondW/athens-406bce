@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {locations} from '../tools/city-scenes.mjs';
+import {districtDetails,districtFinish,districtViews} from '../pipeline/district-views.mjs';
+import {locations,reviewRoute} from '../tools/city-scenes.mjs';
 import {PNG} from 'pngjs';
 import {completeFrame} from '../tools/city-frame.mjs';
 import {resume,renderPlan,studySelection} from '../tools/city-studies.mjs';
@@ -59,4 +60,27 @@ test('resume rejects an interrupted image or a corrupt chunk even if a file is l
   bytes[64]^=1;
   writeFileSync(file,bytes);
   assert.equal(completeFrame(file),false);
+});
+
+test('each district study has either a city camera or a local building lens',()=>{
+  const {route}=reviewRoute(new URLSearchParams('through=roads&people=0'));
+  for(const [id,names] of Object.entries(districtViews)){
+    const scene=route.find(s=>s.id===id);
+    const lenses=districtDetails[id]?.lenses??[];
+    for(const lens of lenses)assert.ok(Object.hasOwn(names,lens[0]));
+    for(const key of Object.keys(names)){
+      const hits=[...scene.views.map(v=>v.id),...lenses.map(v=>v[0])].filter(v=>v===key);
+      assert.equal(hits.length,1,id+' / '+key);
+    }
+  }
+});
+
+test('cycles distinguishes structural shadow batches from projected shadows',()=>{
+  const material=(name,key,extra)=>districtFinish({name,material:{name:key,...extra}});
+  assert.equal(material('themistoclean-city-wall:batched-shadow','themistoclean-wall-mudbrick'),'MudbrickWall');
+  assert.equal(material('themistoclean-city-wall:batched-shadow','themistoclean-wall-socle'),'palePoros');
+  assert.equal(material('stoa:contact-ao-shadows','ashlar'),undefined);
+  assert.equal(material('court','athens-v6-sanctuary-dionysus-multi-zone-plaza'),'beatenEarthTavern');
+  assert.equal(material('screen','poros',{transparent:true,opacity:.1}),undefined);
+  assert.equal(material('hut','refugee-weathered-canvas'),'linenSack');
 });

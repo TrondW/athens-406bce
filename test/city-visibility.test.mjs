@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BoxGeometry,InstancedMesh,Matrix4,PerspectiveCamera,MeshStandardMaterial,Color,Texture,ShaderLib} from 'three';
 import {treeBatches,selectForGL} from '../src/world/tree-batches.js';
+import {prepareGLBatch} from '../src/core/gl-batches.js';
 import {landscape} from '../src/core/gl-engine.js';
 import {createGLFinishes} from '../src/materials/gl-finish.js';
 
@@ -67,4 +68,42 @@ test('Dionysus gets worn stone underfoot with the path to the cistern',()=>{
   assert.match(s.fragmentShader,/#define AF_FESTIVAL_COURT/);
   assert.match(s.fragmentShader,/#define AF_GRAVEL/);
   assert.doesNotMatch(s.vertexShader,/attribute float cartOffset/);
+});
+
+test('Vessels, steps, columns, towers and shelter batches select placements for each eye and the sun independently',()=>{
+  const eye=new PerspectiveCamera(64,1,.1,400);
+  const sun=eye.clone();
+  sun.rotation.y=Math.PI;sun.updateMatrixWorld();
+  for(const kind of ['kerameikos-lekythos','kerameikos-lekythos-trim','kerameikos-stele','entry-stairs-12step','entry-stairs-contour','Hephaisteion:columns','South Stoa I:exterior-columns','tower','shelter']){
+    const g=new BoxGeometry(1,1,1,16,16,16);
+    const m=new InstancedMesh(g,new MeshStandardMaterial(),4);
+    m.userData.staticPlacements=kind==='tower'||kind==='shelter';
+    m.name=m.userData.staticPlacements?'':kind.includes(':')?kind:'neighborhoods:'+kind+':q1_1';
+    const depths=[18,-295,85,-15];
+    depths.forEach((z,i)=>m.setMatrixAt(i,new Matrix4().makeTranslation(0,0,z)));
+    m.castShadow=kind==='kerameikos-stele'||kind==='tower';
+    prepareGLBatch(m);
+    const list=(view,shadow)=>{
+      selectForGL(m,view,shadow);
+      return Array.from({length:m.count},(_,i)=>m.instanceMatrix.array[16*i+14]);
+    };
+    assert.deepEqual(list(eye,null),[-295,-15]);
+    assert.deepEqual(list(sun,null),[18,85]);
+    assert.deepEqual(list(eye,sun),m.castShadow?depths:[-295,-15]);
+    assert.deepEqual(list(eye,null),[-295,-15]);
+  }
+});
+
+test('a rejected grove does not displace another street or change its species',async()=>{
+  const {plantPatch}=await import('../src/world/athens_flora.js');
+  const {RNG}=await import('../src/core/rng.js');
+  const rng=new RNG(406),first=rng.next;
+  const grove=(x,z,n)=>plantPatch(rng,'grove',x,z,()=>Array.from({length:n},()=>rng.next()));
+  const a=grove(19,-8,24);
+  grove(-23,0,11);
+  assert.deepEqual(grove(19,-8,24),a);
+  assert.notDeepEqual(grove(-19,8,24),a);
+  assert.throws(()=>plantPatch(rng,'courtyard',20,65,()=>{throw Error('missing ground')}));
+  assert.equal(rng.next,first);
+  assert.equal(rng.random(),new RNG(406).random());
 });

@@ -1,12 +1,13 @@
 // An interpretive scene on the commercial road from Piraeus. A carpenter's
 // rack supports pointed transport jars. Nothing is set in the wheel tracks.
-import {Group,Mesh,MeshStandardMaterial,DoubleSide} from 'three/webgpu';
-import {MeshBuilder,lathe,tube,boxC} from '../arch/geom.js';
+import {Group,Mesh,MeshStandardMaterial,DoubleSide,Float32BufferAttribute} from 'three/webgpu';
+import {MeshBuilder,lathe,tube,boxC,vnoise3} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
 import {koileLoad,koilePoint} from './koile.js';
 
 const tau=Math.PI*2,rail=.64;
 const jars=[[-.755,.99,.22],[-.26,.925,-.32],[.229,1.025,-.74],[.742,.954,.45]];
+const fired=[[1,.91,.78],[1.12,1.29,1.37],[.8,.72,.71],[1.03,1.04,.92]];
 
 function transportJar({clay,paint,wood,cord},index){
   const [x,scale,yaw]=jars[index];
@@ -56,7 +57,7 @@ function rack(m,ground){
       for(let j=0;j<3;j++)tube(cord,(t,p)=>{
         const angle=t*tau;
         p[0]=u+.072*Math.sin(angle);p[1]=rail-.208+.014*j;p[2]=v+.076*Math.cos(angle);
-      },.008,14,5);
+      },.008,12,4);
     }
     boxC(wood,0,rail-.31,s*.186,2.18,.067,.048,.004);
   }
@@ -66,7 +67,43 @@ function rack(m,ground){
     p[0]=-1.09+.045*Math.sin(a)+.018*j;
     p[1]=.455+(.227+.01*j)*Math.cos(a);
     p[2]=.237+(.087+.01*j)*Math.sin(a);
-  },.0105,23,5);
+  },.0105,22,4);
+}
+
+// Swept into the corner by the stair. Each fragment retains a shallow
+// curve from the wall of a vessel. Sink its low edge into the actual soil.
+function fragments(clay,ground){
+  for(const [x,z,size,yaw] of [[-1.53,-.19,.127,.35],[-1.72,-.14,.087,1.63],
+    [-1.35,.043,.064,-.66],[-1.87,-.24,.046,.14],[-1.54,.084,.031,-1.1],
+    [-1.18,-.27,.075,.58],[-1.97,.01,.047,-.32],[-1.41,-.31,.043,1.6]]){
+    const c=Math.cos(yaw),s=Math.sin(yaw),thickness=Math.min(.012,.15*size);
+    const point=(u,v,t)=>{
+      const a=x+size*(u*c+v*s),b=z+size*(v*c-u*s);
+      return [a,ground(a,b)+size*(.052+.19*u*u+.06*v)+t,b];
+    };
+    const rim=[[-1,-.2],[-.33,.65],[.45,.41],[.92,-.12],[.14,-.57]];
+    const center=point(0,0,0);
+    for(let i=0;i<rim.length;i++){
+      const a=rim[i],b=rim[(i+1)%rim.length];
+      const l=point(...a,0),r=point(...b,0);
+      clay.triP(center,l,r);
+      clay.quadP(l,point(...a,-thickness),point(...b,-thickness),r);
+      clay.triP(point(0,0,-thickness),point(...b,-thickness),point(...a,-thickness));
+    }
+  }
+}
+
+function clayColors(geo,ends){
+  const p=geo.attributes.position,color=[];
+  let jar=0;
+  for(let i=0;i<p.count;i++){
+    if(i===ends[jar])jar++;
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    const firing=.86+.23*vnoise3(x*9,y*6,z*9)+.08*vnoise3(x*31,y*20,z*31);
+    const shoulder=jar<jars.length?Math.min(1,.73+.96*(y-.36)):.77;
+    for(const k of fired[jar]??fired[0])color.push(k*firing*shoulder);
+  }
+  geo.setAttribute('color',new Float32BufferAttribute(color,3));
 }
 
 function basket({cord,cloth,stone},grade){
@@ -134,13 +171,18 @@ export function koileCargo(soil){
   };
   const m=Object.fromEntries(Object.keys(parts).map(k=>[k,new MeshBuilder()]));
   rack(m,ground);
-  jars.forEach((_,i)=>transportJar(m,i));
+  const ends=jars.map((_,i)=>{
+    transportJar(m,i);
+    return m.clay.count;
+  });
+  fragments(m.clay,ground);
   basket(m,ground);
   cheek(m.stone);
   for(const [key,[finish,color]] of Object.entries(parts)){
     const geo=m[key].geometry();
     ensureStoneUV(geo);
-    const mat=new MeshStandardMaterial({color,roughness:key==='clay' ? .74 : .9,side:DoubleSide});
+    if(key==='clay')clayColors(geo,ends);
+    const mat=new MeshStandardMaterial({color,vertexColors:key==='clay',roughness:key==='clay' ? .74 : .9,side:DoubleSide});
     mat.name='koile:'+finish;
     const mesh=new Mesh(geo,mat);
     mesh.name=mat.name;

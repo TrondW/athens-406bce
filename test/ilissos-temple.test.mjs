@@ -9,6 +9,8 @@ import {LONG_WALLS} from '../src/city/athens_master_plan.js';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
 import {bearingToRotY} from '../src/geo/enu.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
+import {buildIlissosTemple} from '../src/world/athens_monuments.js';
+import {buildAthensCrowds} from '../src/living/crowds.js';
 
 const s=MONUMENTS_406BCE.artemis_agrotera;
 const options=ilissosOptions(s),p=options.plan;
@@ -23,6 +25,42 @@ before(async()=>{
   world.populateFortificationWalls();
 });
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,a+' vs '+b);
+
+test('the graded approach, all three temple steps and the chamber carry the walker',()=>{
+  const {document,Image}=globalThis;
+  let temple;
+  try{
+    globalThis.document={createElement:()=>({getContext:()=>null})};
+    globalThis.Image=class {};
+    temple=buildIlissosTemple();
+  }finally{
+    if(document===undefined)delete globalThis.document;else globalThis.document=document;
+    if(Image===undefined)delete globalThis.Image;else globalThis.Image=Image;
+  }
+  temple.updateMatrixWorld(true);
+  const walk=buildAthensCrowds(null,{monuments:temple},{people:false}).walkableHeightAt;
+  for(const x of [-.065,0,.065]){
+    let previous=temple.position.y;
+    for(let z=-3;z<=13;z+=.05){
+      const point=temple.localToWorld(new Vector3(x,0,z));
+      const y=walk(point.x,point.z);
+      assert.ok(Math.abs(y-previous)<(z<7.25 ? .281 : .20),'unexpected step at '+[x,z,y,previous]);
+      assert.equal(world.resolveCapsule(point.x,point.z,y).hitTag,null);
+      previous=y;
+    }
+    for(const z of [-1,.15,2,4,6.1,6.51,6.85,7.4,8.18]){
+      const point=temple.localToWorld(new Vector3(x,.25,z));
+      const [top]=new Raycaster(point,new Vector3(0,-1,0)).intersectObject(temple);
+      assert.ok(Math.abs(top.point.y-walk(point.x,point.z))<.025,'floor at '+[x,z]);
+    }
+  }
+  // The open bronze leaves leave roughly 92 cm between the two faces.
+  // A 76 cm capsule can pass the centre, with limited shoulder room.
+  for(const side of [-1,1]){
+    const point=temple.localToWorld(new Vector3(.19*side,0,0));
+    assert.equal(world.resolveCapsule(point.x,point.z,point.y).hitTag,'monument:ilissos-door');
+  }
+});
 test('measured room and asymmetric vestibule fit the two four-column elevations',()=>{
   const building=prostyleTemple(options);
   const columns=building.inst.get('columns').matrices;
