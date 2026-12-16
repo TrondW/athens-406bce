@@ -1,6 +1,7 @@
 import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {completeFrame} from './city-frame.mjs';
 import {sceneHistory} from './city-history.mjs';
 
 function latestStudy(base,id,required){
@@ -9,7 +10,7 @@ function latestStudy(base,id,required){
   return readdirSync(base).filter(name=>suffix.test(name))
     .sort((a,b)=>Number(suffix.exec(b)[1]||1)-Number(suffix.exec(a)[1]||1))
     .map(name=>join(base,name))
-    .find(folder=>required.every(name=>existsSync(join(folder,name))));
+    .find(folder=>required.every(name=>completeFrame(join(folder,name))));
 }
 
 export function gallery(root,output,stops,summary){
@@ -17,10 +18,14 @@ export function gallery(root,output,stops,summary){
   const book=stops.map(stop=>{
     const {id,title,geometry,archive,error,open}=stop;
     const frames=[];
-    const add=(path,label,source='Blender study',width=1250)=>{
+    const encode=(path,width)=>{
       if(!existsSync(path))return;
       const jpeg=execFileSync('magick',[path,'-resize',width+'x>','-strip','-quality','86','jpeg:-'],{maxBuffer:5e6});
-      frames.push({label,source,url:'data:image/jpeg;base64,'+jpeg.toString('base64')});
+      return 'data:image/jpeg;base64,'+jpeg.toString('base64');
+    };
+    const add=(path,label,source='Blender study',width=1250)=>{
+      const url=encode(path,width);
+      if(url)frames.push({label,source,url});
     };
     const detail=(file,label)=>add(join(output,'details',file+'.png'),label,'Blender detail');
     if(id==='parthenon'&&['dry','water'].every(k=>existsSync(join(output,'basin',k+'.png')))){
@@ -44,8 +49,42 @@ export function gallery(root,output,stops,summary){
     if(cart)for(const [file,label] of Object.entries({conversation:'Approach',portrait:'Wares',damon:'Shade',myrto:'Lane',fountain:'Cart',v100:'Street'}))
       add(join(cart,file+'.png'),label);
     const room=latestStudy(join(output,'rooms'),id,['threshold.png','inside.png','reverse.png']);
-    if(room)for(const [key,label] of [['inside','Interior'],['threshold','Threshold'],['reverse','Return'],['detail','Work surface']])
-      add(join(room,key+'.png'),label);
+    if(room){
+      const detailLabel={
+        'house-of-nikias':'Loom weights','choragos-house-south':'Folded mantle',
+        'weavers-house':'Warp and weft','pottery-of-euphronios':'Throwing clay',
+        'tripods-kapeleion':'Serving counter','bakery-of-kriton':'Kneading board',
+        'olive-press-house':'Woven mats','sculptors-atelier':'Carving bench',
+      };
+      for(const [key,label] of [['inside','Interior'],['threshold','Threshold'],['reverse','Return'],['detail',detailLabel[id]]]){
+        const path=join(room,key+'.png');
+        if(!completeFrame(path))continue;
+        add(path,label);
+        // The first two shots are defined by the walk. Reverse and detail
+        // lenses can move between studies, so do not pair those views.
+        const baseline=join(output,'rooms',id,key+'.png');
+        if(key!=='inside'&&key!=='threshold'||path===baseline||!completeFrame(baseline))continue;
+        const prior=encode(baseline,1250);
+        if(prior!==frames.at(-1).url)frames.at(-1).prior=prior;
+      }
+    }
+    const framesByPlace={
+      grove:{tree:'Olive crown',shade:'Under the branches',kids:'At the roots',goat:'Roadside shade'},
+      tripods:{lane:'Approach',street:'Choregic avenue',uphill:'The bend',wreath:'Victory wreath',
+        steps:'Lower steps',offerings:'Painted vessels',house:'At the door',v075:'First monument',v076:'Upper street'},
+      theatre:{stage:'From the orchestra',backstage:'Backstage',rig:'Stage rigging'},
+      odeion:{facade:'South facade',porch:'South porch',tiles:'Edge of the roof'},
+      council:{portico:'South Stoa I',room:'Dining room V',terrace:'Approach to the terrace'},
+      hephaistos:{east:'Eastern steps',porch:'East porch',hall:'Cult chamber'},
+    }[id];
+    if(framesByPlace){
+      const folder=latestStudy(output,id,Object.keys(framesByPlace).map(k=>k+'.png'));
+      const caption=['grove','tripods'].includes(id)?'Blender street study':'Isolated Blender study';
+      if(folder)for(const [key,label] of Object.entries(framesByPlace))add(join(folder,key+'.png'),label,caption);
+    }
+    if(id==='tripods')detail('choregic','Bronze tripod');
+    if(id==='walls')detail('kerameikos-stone','Kerameikos masonry');
+    if(id==='stoas')detail('zeus','Stoa of Zeus');
     if(id==='garlands')detail('pithoi','Ceramic storage');
     if(id==='ilissos')detail('ilissos','Ionic temple');
     if(id==='kollytos')add(join(output,'thresholds/koile.png'),'Wheel grooves','Blender geometry');

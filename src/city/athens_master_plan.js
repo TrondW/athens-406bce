@@ -134,6 +134,9 @@ export const ANCIENT_ROADS = [
     // Young, Hesperia 20 (1951), pp. 163–164. The 32 m transition
     // at the north end is an interpolation, not an excavated length.
     width: 4, northNeck: {width:2.8, length:32}, parcelWidth:4.8,
+    // Young describes a widening before the southwest-to-west turn.
+    // Its amount and site on this reconstructed alignment are estimates.
+    widening:{segment:3, centre:59, halfLength:21, extra:.72},
     style: 'arterial',
     pts: [
       [-418, -365], [-445, -315], [-462, -245], [-495, -170],
@@ -378,7 +381,16 @@ export function roadWidthAt(road,x,z) {
   const dx=bx-ax,dz=bz-az;
   const {width,length}=road.northNeck;
   const t=Math.min(1,Math.max(0,((x-ax)*dx+(z-az)*dz)/(Math.hypot(dx,dz)*length)));
-  return width+(road.width-width)*t*t*(3-2*t);
+  const nominal=width+(road.width-width)*t*t*(3-2*t);
+  if(!road.widening)return nominal;
+  const {segment,centre,halfLength,extra}=road.widening;
+  const [u,v]=road.pts[segment], [u1,v1]=road.pts[segment+1];
+  const a=u1-u,b=v1-v,len=Math.hypot(a,b);
+  // Measure along the tangent so opposite verges share one station.
+  // Exclude distant segments whose projections fall in the same span.
+  if(Math.abs((z-v)*a-(x-u)*b)>len*12)return nominal;
+  const f=Math.max(0,1-Math.abs(((x-u)*a+(z-v)*b)/len-centre)/halfLength);
+  return nominal+extra*f*f*(3-2*f);
 }
 
 // Building lots retain the original model’s reserve, with room for gutters

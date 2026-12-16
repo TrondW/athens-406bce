@@ -7,7 +7,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fantasy } from '../data/period.js';
 
 import { offerings, votiveWares } from './offerings.js';
-import { market } from './market.js';
+import {oliveGravel} from './olive-gravel.js';
+import {market,kidPlacements} from './market.js';
 import { fillet } from './fillet.js';
 import { tripodSites } from '../city/athens_roads.js';
 import { prizeIvy } from './prize-ivy.js';
@@ -114,6 +115,7 @@ function batch(seed) {
     }
   }
 
+  function detail(g){if(g)geos.push(g)}
   function mesh(name, detail=null) {
     if(detail)geos.push(detail);
     if(pos.length) {
@@ -135,7 +137,7 @@ function batch(seed) {
     m.receiveShadow=m.castShadow=true;
     return m;
   }
-  return {rand,solid,blade,spray,garland,pot,mesh};
+  return {rand,solid,blade,spray,garland,pot,mesh,detail};
 }
 
 export function sanctuaryGarden(x,z) {
@@ -177,6 +179,7 @@ export function buildFestival(floor, world, reeds=null, tripodsGround=null) {
       world.addCylinder({cx:x,cz:z,radius:.46,minY:y-.1,maxY:y+.68,tag:'rehearsal:pottery',blocksCamera:false});
     }
   }
+  if(tripodsGround)street.detail(oliveGravel(tripodsGround,kidPlacements));
   const prize=tripodSites().find(site=>site.prize);
   group.add(street.mesh('Tripods:offerings',prize && prizeIvy(prize)));
   const stage=batch(414);
@@ -215,14 +218,16 @@ export function buildFestival(floor, world, reeds=null, tripodsGround=null) {
   const ground=floor(93.65,101.8);
   let elapsed=10;
   petals.visible=false;
+  const goats=[];
   return {
-    group, ready: market(group,floor,world,batch,post,reeds),
+    group, ready: market(group,floor,world,batch,post,reeds,tripodsGround??floor,goats),
     finish(ending, play) {
       tributes[0].visible=ending==='sisters';
       tributes[1].visible=ending==='patron';
       elapsed=play ? 0 : 10;
     },
     update(t,dt) {
+      for(const kid of goats)if(kid.visible)kid.userData.poseAt(t);
       petals.visible=elapsed<6;
       if (!petals.visible) return;
       elapsed+=dt;

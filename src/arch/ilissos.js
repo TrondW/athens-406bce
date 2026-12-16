@@ -16,9 +16,11 @@ export function ilissosPlan(s){
   const cw=innerWidth+2*t;
   return {xs:[-ax,-middle/2,middle/2,ax],zP:end,z0,z1,cw,t,frontAntae:pronaos,
     backAntae:0,solidBack:true,returnWidth:.5*D,doorW:Math.min(cw*.36,colH*.42),
-    // The carved band is about 47 cm high. Reserve the dentil course
-    // in ionicRun when splitting the remaining height.
-    cornice:{mitred:true,hF:.47,hA:.333,hC:entablature-.47-.333-.19*D}};
+    // Miles, Hesperia 49 (1980), fig. 2 K and p. 322. The bed moulding
+    // under the geison has depth : height 1 : 1.28. Its absolute size
+    // here retains the allotted space above the 47 cm sculptural field.
+    cornice:{mitred:true,cymaBed:{height:.19*D,depth:.19*D/1.28},
+      hF:.47,hA:.333,hC:entablature-.47-.333-.19*D}};
 }
 
 export function ilissosOptions(spec){

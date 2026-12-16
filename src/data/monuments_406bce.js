@@ -260,10 +260,13 @@ export const MONUMENTS_406BCE = {
     name: 'South Stoa I (15-Room Civic Dining Stoa)',
     district: 'Agora (S)',
     completed: 'c. 420 BCE',
-    enu: [-295.84, -285.41],
-    bearingDeg: 358.0, // Opens North onto Agora square
-    W: 80.45,
+    // Extend west from the midpoint of the surviving east return on
+    // way/383426709. The fragment centroid overlapped the fountain.
+    enu: [-306.35, -290.18],
+    bearingDeg: 10.5, // Parallel to the mapped rear wall, facing the square
+    W: 80.47,
     D: 14.89,
+    stoaPlan: 'south',
     source: 'OSM way/383426709 + ASCSA',
   },
   se_fountain_house: {

@@ -6,6 +6,12 @@ import { MONUMENTS_406BCE as sites } from '../src/data/monuments_406bce.js';
 import { AthensCollisionWorld } from '../src/core/collision_world.js';
 import { bearingToRotY } from '../src/geo/enu.js';
 
+import {readFileSync} from 'node:fs';
+import {Raycaster,Vector3} from 'three';
+import {zeusBase,zeusSection} from '../src/arch/zeus-roof.js';
+import {buildZeusStoa} from '../src/world/athens_monuments.js';
+import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
+
 const ids = ['royal_stoa','stoa_zeus','stoa_poikile'];
 const near = (x,y) => assert.ok(Math.abs(x-y)<1e-5, x+' should equal '+y);
 
@@ -89,5 +95,67 @@ test('each reconstructed support blocks the walker and camera while the adjacent
     const mid = (x+p.columns[2][0])/2;
     const y=cs[0].minY + 3;
     assert.equal(w.resolveCapsule(...at(mid,z), y).hitTag,null,id);
+  }
+});
+
+test('Zeus has a high Ionic beam and continuous pitched coffers over both open returns',async()=>{
+  const spec=sites.stoa_zeus,p=zeusSection(spec);
+  const {fetch,document,Image}=globalThis;
+  let hall;
+  try{
+    globalThis.fetch=async path=>new Response(readFileSync(new URL('..'+path,import.meta.url)));
+    await loadAthensTerrain();
+    const ctx=new Proxy({},{get:()=>()=>ctx});
+    globalThis.document={createElement:()=>({getContext:()=>ctx})};
+    globalThis.Image=class {};
+    hall=buildZeusStoa();
+  }finally{
+    for(const [k,v] of Object.entries({fetch,document,Image})){
+      if(v===undefined)delete globalThis[k];
+      else globalThis[k]=v;
+    }
+  }
+  near(hall.position.y,zeusBase(spec,p,heightAt));
+  hall.position.set(0,0,0);
+  hall.rotation.set(0,0,0);
+  hall.updateMatrixWorld(true);
+  const part=name=>hall.getObjectByName(spec.name+':'+name);
+  for(const [key,height] of [['exterior',4.323],['interior',6.174]]){
+    const geo=part(key+'-columns').geometry;
+    geo.computeBoundingBox();
+    near(geo.boundingBox.max.y,height);
+  }
+  near(p.tile,.67);
+  near(p.ridge-p.floor,6.674);
+  const ray=new Raycaster();
+  function ceiling(x,z) {
+    ray.set(new Vector3(x,3,z),new Vector3(0,1,0));
+    const hit=ray.intersectObject(hall,true)[0];
+    assert.equal(hit?.object.name,part('roof-timber').name,'timber overhead at '+[x,z]);
+    return hit.point.y;
+  }
+  near(ceiling(1.5,0),p.floor+p.ionic);
+  for(const s of [-1,1]){
+    const low=ceiling(1.5,3.21*s),high=ceiling(1.5,1.09*s);
+    near((high-low)/(3.21-1.09),1/4.7);
+    assert.ok(ceiling(s*p.span,8.42)>6.45);
+    for(const x of [12,13,14,15,16,17,18,19]){
+      assert.ok(ceiling(s*x,3.84)>5.9);
+    }
+  }
+  // Sample either side of each diagonal joint from above. The roof
+  // planes meet without a hole or a second roof buried beneath a wing.
+  for(const side of [-1,1])for(const dir of [-1,1]){
+    for(const along of [.15,.44,.73]){
+      const x=side*(p.span+dir*(p.width/2+.46)*along);
+      const z=-dir*(p.D/2+.46)*along;
+      const heights=[-.015,.015].map(dz=>{
+        ray.set(new Vector3(x,10,z+dz),new Vector3(0,-1,0));
+        const hits=ray.intersectObject(part('roof-pan'),false);
+        assert.equal(hits.length,1,'one roof plane at '+[x,z+dz]);
+        return hits[0].point.y;
+      });
+      assert.ok(Math.abs(heights[0]-heights[1])<.005);
+    }
   }
 });

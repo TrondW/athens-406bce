@@ -1,8 +1,13 @@
+import {gatewayPlan} from '../arch/propylaea.js';
+import {dionysosSkenePlan} from '../arch/dionysos-skene.js';
+import {hephaisteionPlan,hephaisteionLevel} from '../arch/hephaisteion.js';
 import {ilissosPlan} from '../arch/ilissos.js';
 import {workshopFixtures,wheel,mill} from '../streaming/workshop-layout.js';
 import {sanctuary} from '../arch/naos.js';
+import {southStoaPlan,southStoaBase} from '../arch/south-stoa.js';
 import { agoraStoa } from '../arch/agora-stoa.js';
 import { asclepieionPlan } from '../arch/asclepieion.js';
+import { earlierHeroesPlan } from '../arch/eponymous-heroes.js';
 import { summitPoint } from '../world/parthenon-axis.js';
 import { doorSwing } from '../arch/temple.js';
 import { plan as temple, partitionZ, westColumns, eastColumns, chamberLamps, coffers } from '../arch/parthenon.js';
@@ -276,6 +281,11 @@ export class AthensCollisionWorld {
 
   /** Populate solid temple cellas, Stoa back walls, Tholos, Rotundas, Choragic Shrine & Tripods props. */
   populateMonumentsAndProps() {
+    if (!fantasy) {
+      const site = earlierHeroesPlan(heightAt);
+      this.addOBB({cx:site.cx, cz:site.cz, halfW:site.width/2, halfD:site.length/2,
+        minY:site.bottomY, maxY:site.topY, tag:'monument:eponymous-heroes'});
+    }
     for (const [id, m] of Object.entries(MONUMENTS_406BCE)) {
       if (!m || !m.enu) continue;
       const [mx, mz] = m.enu;
@@ -297,16 +307,32 @@ export class AthensCollisionWorld {
         continue;
       }
 
-      // Propylaea: open central ceremonial gateway + solid flanking north & south marble wings!
+      // Five traversable bays with the Ionic colonnade to the west.
       if (id === 'propylaea') {
-        const spec = { x: mx, z: mz, rotY };
-        this._addLocalOBB(spec, -7.8, 0, 4.0, 9.5, gy - 2.0, gy + 12.0, 'monument:propylaea-wing');
-        this._addLocalOBB(spec,  7.8, 0, 4.0, 9.5, gy - 2.0, gy + 12.0, 'monument:propylaea-wing');
+        const spec={x:mx,z:mz,rotY},gate=gatewayPlan();
+        const solid=(x,z,w,d,tag)=>this._addLocalOBB(spec,x,z,w/2,d/2,
+          gy-2,gy+12,'monument:propylaea-'+tag,{blocksCamera:true});
+        for(const side of [-1,1])solid(side*10.56,0,2.47,19,'wing');
+        for(const {x,w} of gate.piers)solid(x,gate.z,w,gate.depth+.16,'pier');
+        const column=(x,z,r)=>this._addLocalCyl(spec,x,z,r,gy-2,gy+12,
+          'monument:propylaea-column',{blocksCamera:true});
+        for(const z of [-9,9])for(const x of gate.facades)column(x,z,.76);
+        for(const z of gate.ionic)for(const x of [-2.4,2.4])column(x,z,.7);
         continue;
       }
 
-      // Theatre of Dionysus & Pnyx are open amphitheatres / assembly terraces — keep freely walkable!
-      if (id === 'theatre_dionysus' || id === 'pnyx_phase_1' || id === 'dionysus_sanctuary' || id === 'aiakeion') {
+      // Keep the orchestra and aisles open. The timber stage has real
+      // walls, inward-opening leaves and a route through to the rear.
+      if (id === 'theatre_dionysus') {
+        if (!fantasy) {
+          const site={x:mx,z:mz,rotY};
+          for(const b of dionysosSkenePlan().barriers)
+            this._addLocalOBB(site,b.x,b.z,b.w/2,b.d/2,gy-.12,gy+4.9,'monument:theatre-skene');
+        }
+        continue;
+      }
+
+      if (id === 'pnyx_phase_1' || id === 'dionysus_sanctuary' || id === 'aiakeion') {
         continue;
       }
 
@@ -332,6 +358,27 @@ export class AthensCollisionWorld {
           ground,floor+p.colH,'monument:asclepieion-column',{blocksCamera:true});
         for (const ob of [...p.enclosure,p.spring,p.altar]) this._addLocalOBB(spec,ob.x,ob.z,
           ob.width/2,ob.depth/2,ground-.35,ground+ob.height,'monument:asclepieion-court');
+        continue;
+      }
+
+      if (id==='south_stoa_i') {
+        const p=southStoaPlan(m),spec={x:mx,z:mz,rotY};
+        const floor=southStoaBase(m,heightAt)+p.floor,top=floor+p.wallH;
+        const solid=(x,z,w,d,tag,cap=top,localYaw=0)=>this._addLocalOBB(spec,x,z,w/2,d/2,
+          floor-.38,cap,'monument:south_stoa_i-'+tag,{localYaw,blocksCamera:true});
+        for(const w of p.walls)solid(w.x,w.z,w.width,w.depth,'wall');
+        for(const {x,z,span,across,t} of p.doors){
+          const reach=across?0:span/2;
+          for(const s of [-1,1]){
+            const u=s*(span/2+.04);
+            solid(across?x:x+u,across?z-u:z-reach/2,.08,t+reach,'door',floor+p.doorH,across?Math.PI/2:0);
+          }
+        }
+        for(const b of p.couches)solid(b.x,b.z,b.width,b.depth,'couch',floor+.65,b.angle);
+        const shaft=(x,z,r)=>this._addLocalCyl(spec,x,z,r,floor-.38,top,
+          'monument:south_stoa_i-column',{blocksCamera:true});
+        for(const [x,z] of p.columns)shaft(x,z,p.exterior.diameter/2);
+        for(const x of p.inner.xs)shaft(x,p.inner.z,p.inner.radius);
         continue;
       }
 
@@ -411,6 +458,28 @@ export class AthensCollisionWorld {
         continue;
       }
 
+      if(id==='hephaisteion'){
+        const p=hephaisteionPlan(),site={x:mx,z:mz,rotY};
+        const floor=hephaisteionLevel(heightAt),top=floor+p.colH;
+        for(const wall of p.walls)this._addLocalOBB(site,wall.x,wall.z,wall.width/2,
+          wall.depth/2,gy-2,top,'monument:hephaisteion-wall');
+        for(const leaf of p.doors){
+          this.addOBB({cx:mx+leaf.x*Math.cos(rotY)+leaf.z*Math.sin(rotY),
+            cz:mz-leaf.x*Math.sin(rotY)+leaf.z*Math.cos(rotY),
+            halfW:leaf.width/2,halfD:leaf.depth/2,rotY:rotY+leaf.rotY,
+            minY:floor,maxY:top,tag:'monument:hephaisteion-door'});
+        }
+        const col=(x,z,d)=>this._addLocalCyl(site,x,z,d/2,gy-1,top,
+          'monument:hephaisteion-col',{blocksCamera:true});
+        for(const [x,z] of p.positions)col(x,z,p.D);
+        for(const x of p.pxs)for(const z of [p.zPorchF,p.zPorchB])col(x,z,p.pD);
+        for(const [x,z] of p.inner)col(x,z,p.innerD);
+        const d=p.dais;
+        this._addLocalOBB(site,d.x,d.z,d.width/2,d.depth/2,floor,top,
+          'monument:hephaisteion-dais',{blocksCamera:true});
+        continue;
+      }
+
       if(id==='artemis_agrotera'){
         const p=ilissosPlan(m),site={x:mx,z:mz,rotY};
         const wall=(x,z,hw,hd)=>this._addLocalOBB(site,x,z,hw,hd,gy-2,gy+h,'monument:ilissos-wall');
@@ -433,7 +502,7 @@ export class AthensCollisionWorld {
 
       // Peripteral temples: solid inner marble cella (54% W x 60% L) PLUS perimeter column cylinders
       // so approach stairs & peristyle stay walkable while players weave cleanly between solid marble columns!
-      const isTemple = id === 'erechtheion' || id === 'hephaisteion'
+      const isTemple = id === 'erechtheion'
         || id === 'athena_nike' || id === 'olympieion' || id === 'temple_ares';
       const scaleW = isTemple ? 0.54 : 0.88;
       const scaleL = isTemple ? 0.60 : 0.88;
@@ -447,19 +516,17 @@ export class AthensCollisionWorld {
         maxY: gy + h,
         tag: `monument:${id}`,
       });
-      if (id === 'hephaisteion' || id === 'erechtheion') {
+      if (id === 'erechtheion') {
         const spec = { x: mx, z: mz, rotY };
-        if (id === 'erechtheion') {
-          const z = -L / 2 - 6;
-          for (const side of [-1, 1]) {
-            this._addLocalOBB(spec, side * 5.5, z, .26, 6, gy - 4, gy + 4, 'pandroseion:wall');
-            this._addLocalOBB(spec, side * 3.5, z - 6, 2.17, .32, gy - 4, gy + 4, 'pandroseion:gate');
-          }
-          this._addLocalCyl(spec, -.8, z + .4, 1.75, gy - 4, gy + 6, 'pandroseion:olive');
+        const z = -L / 2 - 6;
+        for (const side of [-1, 1]) {
+          this._addLocalOBB(spec, side * 5.5, z, .26, 6, gy - 4, gy + 4, 'pandroseion:wall');
+          this._addLocalOBB(spec, side * 3.5, z - 6, 2.17, .32, gy - 4, gy + 4, 'pandroseion:gate');
         }
+        this._addLocalCyl(spec, -.8, z + .4, 1.75, gy - 4, gy + 6, 'pandroseion:olive');
         const nX = 6;
-        const nZ = id === 'hephaisteion' ? 13 : 8;
-        const colR = id === 'hephaisteion' ? 0.52 : 0.44;
+        const nZ = 8;
+        const colR = 0.44;
         const spanW = W * 0.46;
         const spanL = L * 0.46;
         for (let ix = 0; ix < nX; ix++) {

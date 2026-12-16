@@ -13,6 +13,17 @@
           "https://pergamos.lib.uoa.gr/uoa/dl/object/2320619/file.pdf#page=63",
           "https://wilcoxcollection.ku.edu/s/wilcox/item/11607"
         ]
+      },
+      {
+        "view": "v049",
+        "subject": "Stone precincts beside the road to the Academy",
+        "status": "corrected",
+        "evidence": "Humphreys documents stone enclosures in late fifth-century Attica, including one dated around 420 BCE on the Sacred Way. This is a regional parallel for the cemetery walls.",
+        "model": "Removed two overlapping enclosures and shifted grave platforms, stelai and altars clear of the road. The remaining precincts have stepped stone courses and earth beds fitted to the slope. Their positions, entrances and masonry details are conjectural.",
+        "sources": [
+          "https://www.cambridge.org/core/journals/journal-of-hellenic-studies/article/abs/family-tombs-and-tomb-cult-in-ancient-athens-tradition-or-traditionalism/CBEB3BC9D9132B20AFE9106F35FB4D66",
+          "https://www.odap.gr/wp-content/uploads/demo_products/026_KERAMEIKOS_ENG.pdf#page=2"
+        ]
       }
     ]
   }

@@ -18,9 +18,21 @@
         "subject": "Street of the Marble Workers",
         "status": "corrected",
         "evidence": "Young’s excavation report gives a usual width of about 4 m, a local widening before the bend and a narrowing to about 2.80 m near Piraeus Street. The flanking wall lines persisted from the Greek into the late Roman period.",
-        "model": "The carriageway now spans 4 m and narrows to 2.80 m at the north end. The 32 m transition and continuation beyond the excavated stretch are estimates. The model omits the local widening.",
+        "model": "The road widens from 4 m to 4.72 m before the reconstructed southwest-to-west turn. It narrows to 2.80 m at the north end. The extra width, 42 m widening, 32 m northern transition and continuation beyond the excavated stretch are estimates.",
         "sources": [
-          "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=29"
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=29",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=30"
+        ]
+      },
+      {
+        "view": "v062",
+        "subject": "Marble working waste in the street",
+        "status": "interpretation",
+        "evidence": "Young records marble chips in this district in the fifth and fourth centuries BCE. Shear reports a separate fifth-century Agora road resurfaced with chips in packed marble dust.",
+        "model": "Five irregular lighter repairs follow the road grade. Their locations and wear are conjectural. The packing technique is an analogy with Agora Road V.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=137",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147592.pdf#page=68"
         ]
       }
     ]

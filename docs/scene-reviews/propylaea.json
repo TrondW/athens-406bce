@@ -16,12 +16,34 @@
       {
         "status": "open",
         "subject": "Gateway and Nike bastion",
-        "evidence": "The sanctuary and gateway occupy different building phases.",
-        "model": "Check the main gateway, the incomplete wings and the Nike parapet against the fifth-century phase.",
+        "evidence": "YSMA describes a north hall, a south porch without a hall and two unbuilt east wings. The Acropolis Museum dates the three-sided Nike parapet to around 410 BCE and records reliefs on its outer faces.",
+        "model": "Keep the review open. Check the gateway roof and ceiling heights, the north hall windows and the truncated south porch against the fifth-century plan. The Nike parapet repeats generic metope reliefs and needs a separate study of the surviving slabs.",
         "sources": [
-          "https://www.ysma.gr/en/monuments/propylaia/"
+          "https://www.ysma.gr/en/monuments/propylaia/",
+          "https://www.theacropolismuseum.gr/en/athena-nike-temple-parapet-south-west-corner-slab-athena-and-nike"
         ],
         "view": "v017"
+      },
+      {
+        "status": "corrected",
+        "subject": "Five openings across the Propylaia",
+        "view": "v017",
+        "evidence": "Three pairs of Ionic columns occupied the deeper west hall. The transverse wall had five doors with a wider central passage.",
+        "model": "Restored the missing cross-wall, placed all three pairs west of it and opened all five routes to walkers. Door dimensions, trim and positions are fitted to the existing footprint. Door leaves are omitted.",
+        "sources": [
+          "https://www.ysma.gr/en/monuments/propylaia/",
+          "https://www.theacropolismuseum.gr/en/node/16471"
+        ]
+      },
+      {
+        "status": "corrected",
+        "subject": "Rail above the Nike parapet",
+        "view": "v017",
+        "evidence": "The surviving sockets in the top of the marble slabs indicate a metal railing.",
+        "model": "Replaced the heavy stone coping with a low rail over three sides. Its height, profile, metal finish and post spacing are estimates.",
+        "sources": [
+          "https://www.theacropolismuseum.gr/en/athena-nike-temple-parapet-south-west-corner-slab-athena-and-nike"
+        ]
       }
     ]
   }

@@ -1,7 +1,9 @@
 import {filterStaticInstances} from '../world/tree-batches.js';
 import { facadeGrid,lightFacade } from '../streaming/facade-light.js';
 import { koileSurface } from './koile.js';
+import { marbleRepairs } from './marble-workers.js';
 import { cartOffset, HALF_TRACK } from './cart-routes.js';
+import {tripodBowl,tripodLeg} from './tripod-bronze.js';
 import { chorusRelief } from './chorus_relief.js';
 import { fantasy } from '../data/period.js';
 // Ancient Road Network, Panathenaic Way, Stone Curbs, Eridanos & Ilissos Streams,
@@ -412,7 +414,7 @@ function wheelContact(dust) {
 
 // Road and apron vertices are authored in the same city coordinates.
 // Compaction follows the ribbon while grit runs across its boundaries.
-function createStreetMaterial(rockCut=false) {
+function createStreetMaterial({rockCut=false,workshop=false}={}) {
   const mat=new THREE.MeshStandardNodeMaterial({
     roughness:.91, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2,
   });
@@ -445,6 +447,19 @@ function createStreetMaterial(rockCut=false) {
   mat.colorNode=mix(clay,vec3(.48,.409,.321),pebble.mul(loose).mul(.62)).mul(wet.mul(.39).oneMinus());
   const dry=mask.g.sub(.68).mul(.10).add(.934).sub(wear.mul(.112)).sub(polish.mul(.059));
   mat.roughnessNode=mix(dry,float(.51).sub(rut.mul(.24)),wet);
+  if(workshop){
+    // The pale levelling course shows through in islands. Water darkens
+    // the powder, and compacted grit catches less relief in the tracks.
+    const fines=attribute('marbleFines','float');
+    const patch=smoothstep(.11,.73,fines.add(drift.mul(.23)).add(dust.mul(.22)))
+      .mul(smoothstep(.005,.18,fines));
+    const dusting=vec3(.56,.498,.403).mul(sand.mul(.18).add(dust.mul(.11)).add(1)
+      .add(pebble.mul(.29)).sub(cavity.mul(.26)).sub(rut.mul(.18)));
+    mat.colorNode=mix(mat.colorNode,dusting.mul(wet.mul(.43).oneMinus()),patch);
+    mat.roughnessNode=mix(mat.roughnessNode,float(.88).sub(wear.mul(.16)).sub(wet.mul(.38)),patch);
+    mat.normalNode=surfaceRelief(relief.mul(patch.mul(wear).mul(.32).oneMinus())
+      .add(pebble.mul(patch).mul(.0016)),1,.33);
+  }
   if(rockCut){
     // Exposed shoulders bleach. Fines and water remain in the hollow.
     const bed=attribute('bedrock','vec2');
@@ -1231,7 +1246,7 @@ function buildRoadVergeStrips(vergeMat) {
 export function tripodsGround(roads, positions = roads.parent?.getObjectByName('terrain-core-2400m-0')?.geometry.attributes.position) {
   const earth = terrainSurface(positions, heightAt);
   const faces = [];
-  const region = new THREE.Box3(new THREE.Vector3(214, -Infinity, -19), new THREE.Vector3(237, Infinity, 60));
+  const region = new THREE.Box3(new THREE.Vector3(213, -Infinity, -19), new THREE.Vector3(237, Infinity, 63));
   const box = new THREE.Box3(), tri = new THREE.Triangle();
   for (const name of ['road-street_of_tripods', 'athens-road-junction-aprons', 'athens-road-moss-verges']) {
     roads.getObjectByName(name)?.traverse(m => {
@@ -2491,11 +2506,8 @@ function buildFlutedShaftGeo(rBot, rTop, height, nFlutes = 12) {
   return geo.toNonIndexed();
 }
 
-/**
- * Build a museum-grade gadrooned lathe-sculpted Classical bronze victory tripod cauldron (`lebes`)
- * supported on 3 curved lion-paw legs with stretcher ring & 3 upright ornate ring handles (`ota`).
- */
-function appendSculptedBronzeTripod(bronzeParts, goldParts, x, yBase, z, sc = 1.0) {
+// Bronze cauldron with three bowed legs and ring handles.
+function appendSculptedBronzeTripod(bronzeParts, goldParts, x, yBase, z, sc = 1.0, detail = false) {
   const addB = (geo) => bronzeParts.push((geo.index ? geo.toNonIndexed() : geo));
   const addG = (geo) => goldParts.push((geo.index ? geo.toNonIndexed() : geo));
 
@@ -2531,27 +2543,7 @@ function appendSculptedBronzeTripod(bronzeParts, goldParts, x, yBase, z, sc = 1.
     pawKnuckle.translate(x + ca * (legRingR + 0.09 * sc), yBase + 0.06 * sc, z + sa * (legRingR + 0.09 * sc));
     addG(pawKnuckle);
 
-    // 4-segment gracefully curved S-bow bronze leg sweeping from lion-paw foot up to cauldron rim
-    const legCurve = [
-      [legRingR + 0.02 * sc, 0.08 * sc],
-      [legRingR - 0.06 * sc, 0.42 * sc],
-      [legRingR - 0.02 * sc, 0.84 * sc],
-      [legRingR + 0.10 * sc, 1.24 * sc],
-      [legRingR + 0.16 * sc, 1.44 * sc],
-    ];
-    for (let s = 0; s < legCurve.length - 1; s++) {
-      const [r0, y0] = legCurve[s];
-      const [r1, y1] = legCurve[s + 1];
-      const p0 = new THREE.Vector3(ca * r0, y0, sa * r0);
-      const p1 = new THREE.Vector3(ca * r1, y1, sa * r1);
-      const dv = new THREE.Vector3().subVectors(p1, p0);
-      const segLen = dv.length();
-      const seg = new THREE.CylinderGeometry((0.042 - s * 0.004) * sc, (0.052 - s * 0.004) * sc, segLen + 0.03 * sc, 8);
-      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dv.clone().normalize());
-      seg.applyQuaternion(q);
-      seg.translate(x + (p0.x + p1.x) * 0.5, yBase + (p0.y + p1.y) * 0.5, z + (p0.z + p1.z) * 0.5);
-      addB(seg);
-    }
+    addB(tripodLeg(detail).scale(sc,sc,sc).rotateY(-ang).translate(x,yBase,z));
 
     // Diagonal bronze cross-brace from leg knee to central omphalos stem
     const brace = new THREE.CylinderGeometry(0.022 * sc, 0.022 * sc, 0.44 * sc, 6);
@@ -2564,70 +2556,24 @@ function appendSculptedBronzeTripod(bronzeParts, goldParts, x, yBase, z, sc = 1.
 
     // Ornate upright Classical ring handle (`ous`) crowning each leg at cauldron rim!
     const hR = 0.58 * sc;
-    const hY = yBase + 1.56 * sc;
-    const ring = new THREE.TorusGeometry(0.16 * sc, 0.028 * sc, 7, 16);
+    const hY = yBase + 1.696 * sc;
+    const ring = new THREE.TorusGeometry(0.16 * sc, 0.024 * sc, detail?10:7, detail?36:16);
     ring.rotateY(-ang + Math.PI * 0.5);
     ring.translate(x + ca * hR, hY, z + sa * hR);
     addG(ring);
     // Sculpted palmette/scroll attachment boss below ring handle
     const boss = new THREE.SphereGeometry(0.065 * sc, 8, 6).scale(1.0, 1.25, 0.65);
     boss.rotateY(-ang + Math.PI * 0.5);
-    boss.translate(x + ca * hR, hY - 0.16 * sc, z + sa * hR);
+    boss.translate(x + ca * hR, yBase + 1.465 * sc, z + sa * hR);
     addG(boss);
   }
 
-  // 3. Gadrooned Lathe-Sculpted Bronze Cauldron (`lebes`) — real fluted gadroon ribs around belly!
-  const profile = [
-    [0.00, 0.86],
-    [0.18, 0.88],
-    [0.36, 0.96],
-    [0.50, 1.08],
-    [0.58, 1.24],
-    [0.59, 1.38],
-    [0.54, 1.47],
-    [0.62, 1.51], // everted beaded lip
-    [0.55, 1.53],
-    [0.48, 1.44],
-    [0.36, 1.18],
-    [0.00, 1.06],
-  ];
-  const nGad = 18;
-  const nSegs = nGad * 2;
-  const cPos = [];
-  const cUvs = [];
-  const cIdx = [];
-  for (let j = 0; j < profile.length; j++) {
-    const [r0, y0] = profile[j];
-    // Apply bold embossed gadroon fluting along the exterior cauldron belly (rows 2..6)
-    const gadAmp = (j >= 2 && j <= 6) ? 0.048 : 0.0;
-    for (let i = 0; i <= nSegs; i++) {
-      const ang = (i / nSegs) * Math.PI * 2;
-      const lobe = Math.cos(ang * nGad) * gadAmp;
-      const r = Math.max(0, (r0 + lobe) * sc);
-      cPos.push(x + Math.cos(ang) * r, yBase + y0 * sc, z + Math.sin(ang) * r);
-      cUvs.push(i / nSegs, j / (profile.length - 1));
-    }
+  addB(tripodBowl(detail).scale(sc,sc,sc).translate(x,yBase,z));
+  // The two narrow bands seat into the turned lip and shoulder.
+  for(const [r,h,t] of [[.606,1.504,.016],[.572,1.395,.012]]){
+    addG(new THREE.TorusGeometry(r*sc,t*sc,6,detail?72:24)
+      .rotateX(Math.PI*.5).translate(x,yBase+h*sc,z));
   }
-  const cStride = nSegs + 1;
-  for (let j = 0; j < profile.length - 1; j++) {
-    for (let i = 0; i < nSegs; i++) {
-      const a = j * cStride + i;
-      const b = a + 1;
-      const c = (j + 1) * cStride + i;
-      const d = c + 1;
-      cIdx.push(a, b, c, b, d, c);
-    }
-  }
-  const cauldronGeo = new THREE.BufferGeometry();
-  cauldronGeo.setAttribute('position', new THREE.Float32BufferAttribute(cPos, 3));
-  cauldronGeo.setAttribute('uv', new THREE.Float32BufferAttribute(cUvs, 2));
-  cauldronGeo.setIndex(cIdx);
-  cauldronGeo.computeVertexNormals();
-  addB(cauldronGeo);
-
-  // Gleaming gilded-bronze beaded rim moulding & lower belly laurel band on cauldron
-  addG(new THREE.TorusGeometry(0.58 * sc, 0.036 * sc, 8, 24).rotateX(Math.PI * 0.5).translate(x, yBase + 1.50 * sc, z));
-  addG(new THREE.TorusGeometry(0.56 * sc, 0.022 * sc, 6, 24).rotateX(Math.PI * 0.5).translate(x, yBase + 1.36 * sc, z));
 }
 
 /**
@@ -2918,7 +2864,7 @@ function appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, 
   pushM(new THREE.BoxGeometry(1.76, 0.18, 1.76).translate(0, 2.54, 0));
   pushT(new THREE.BoxGeometry(1.36, 0.12, 1.36).translate(0, 2.68, 0));
 
-  appendSculptedBronzeTripod(bronzeParts, goldParts, x, y + 2.74, z, 0.92);
+  appendSculptedBronzeTripod(bronzeParts, goldParts, x, y + 2.74, z, 0.92, prize);
 }
 
 // Keep the main dedication in object space for Blender and the street.
@@ -3760,12 +3706,15 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
     // Carry the same grade and mesh density through the gates as on the urban streets.
     const yOff = road.style === 'ceremonial' ? 0.088 : road.style === 'arterial' ? 0.082 : 0.074;
     const cut=road.id==='koile_road';
-    const step=cut ? 1.55 : isHeroStreet ? 2.6 : isLongWallHwy ? 2.8 : 4.2;
+    const workshop=road.id==='street_of_marble_workers';
+    const step=workshop ? 1.45 : cut ? 1.55 : isHeroStreet ? 2.6 : isLongWallHwy ? 2.8 : 4.2;
     const ribbon = buildDrapedRibbonGeometry(pts,road.width,yOff,step,true,road);
     const geo = cut ? koileSurface(ribbon,road,heightAt) : ribbon;
     // Ceremonial width does not imply paving. Reserve cut stone for
     // separately modelled precincts, steps, kerbs and thresholds.
-    const roadMat = cut ? createStreetMaterial(true) : road.id === 'peripatos' ? peripatosEarthMat : mats.street;
+    if(workshop)marbleRepairs(geo,road);
+    const roadMat = cut||workshop ? createStreetMaterial({rockCut:cut,workshop})
+      : road.id === 'peripatos' ? peripatosEarthMat : mats.street;
     const offsets = new Float32Array(geo.attributes.uv.count);
     const {uv,position}=geo.attributes;
     for(let i=0;i<offsets.length;i++) offsets[i]=cartOffset(road,uv.getX(i),

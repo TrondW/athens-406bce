@@ -17,11 +17,14 @@
       {
         "view": "v038",
         "subject": "South Stoa I",
-        "status": "open",
-        "evidence": "Excavation reports distinguish dining rooms and a possible anteroom along the rear.",
-        "model": "The second colonnade and dining rooms are still absent. Check the plan before building them.",
+        "status": "corrected",
+        "evidence": "Thompson (Hesperia 37, 1968, pp. 44–52, figs. 2–5 and pl. 17) reports five column beddings at 3.49 m intervals. The proposed restoration has 45 outer and 22 inner columns, 15 rooms and a narrow anteroom serving Room VIII. The interrupted raised border in Room V fits seven couches.",
+        "model": "The hall follows that restoration. Smooth Doric columns face the square. The inner Ionic order, open doors, textiles and couch designs are conjectural. Only Room V shows the raised border and couches. The eastern return anchors the building to the mapped remains so it clears the fountain. The lost western end, terrace steps and roof are estimates. The later staircase and uncertain upper storey are omitted.",
         "sources": [
-          "https://www.ascsa.edu.gr/archives/uploads/ASCSA_AR_86_1966-67.pdf#page=23",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=9",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=16",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf#page=50",
+          "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=16&view=ktirio",
           "https://perseus-aa.github.io/items/aa_71.html"
         ]
       }

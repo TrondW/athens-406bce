@@ -76,7 +76,7 @@ The east entrance to the round dining hall had a projecting porch in the model, 
 
 - **Pnyx I.** The [phase summary](https://ime.gr/projects/bouleuterion/en/katopsis/athens_pnyx.html) and [excavation report](https://www.ascsa.edu.gr/uploads/media/hesperia/146476.pdf) place the audience on the natural north-facing slope. The default scene now leaves that slope open. The speaking terrace and retaining wall are schematic. The older marble pulpit, rows of stone seats, tripods and lettering are confined to the fantasy view.
 - **Olympieion.** The [project chronology](https://academic.oup.com/edited-volume/61673/chapter-abstract/549687547) places 406 BCE well inside a break in construction. The default scene removes the active work yard, cranes and suspended stone. The incomplete courses, rough drums, height of the platform and approach steps are artistic choices.
-- **Odeion of Pericles.** The [excavation discussion](https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_agora/Agora_XXVIII.pdf#page=117) and [south slope guide](https://www.ysma.gr/wp-content/uploads/2018/07/EN_PERIPATOS-EKPAID.pdf#page=7) provide a starting point for the great roof. Its pitch, upper lantern and exterior portico remain open questions in the model.
+- **Odeion of Pericles.** The [excavation discussion](https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_agora/Agora_XXVIII.pdf#page=117) and [south slope guide](https://www.ysma.gr/wp-content/uploads/2018/07/EN_PERIPATOS-EKPAID.pdf#page=7) provide a starting point for the great roof. The default reconstruction uses one south porch and a continuous pyramidal roof. The pitch and treatment of daylight are conjectural. The wraparound portico and lantern remain in the fantasy view.
 
 ### Southeast circuit
 
@@ -87,10 +87,10 @@ The original wall crossed the foundations of the Olympieion. [Fowden, p. 300](ht
 | Scene | Evidence to resolve before historical approval |
 | --- | --- |
 | `council` | The Tholos is an exterior model. Its six interior supports and the junction with the kitchen need a plan before the hall is opened. |
-| `stoas` | The Zeus roof still uses a flat coffered soffit and generic heights. Thompson, pp. 35–36, argues for an inclined wooden ceiling with taller internal supports. Reconstruct the section before revising the roof. Check the generic relief plaques, bench traces and step counts separately. |
-| Southern Agora | South Stoa I lacks its rear dining rooms and second colonnade. Reconcile the [fifteen dining rooms plus lateral anteroom](https://www.ascsa.edu.gr/archives/uploads/ASCSA_AR_86_1966-67.pdf#page=23) with the [sixteen-space description](https://perseus-aa.github.io/items/aa_71.html). The [Southeast Fountain House](https://www.ascsa.edu.gr/uploads/media/hesperia/146786.pdf#page=11) identification and nine bronze spouts remain uncertain. |
+| `stoas` | The Zeus roof follows Thompson’s proposed inclined ceiling and taller inner supports. Coffering and timber joints remain conjectural. Check the generic relief plaques, bench traces and step counts separately. |
+| Southern Agora | South Stoa I has two colonnades and models the [fifteen dining rooms plus lateral anteroom](https://www.ascsa.edu.gr/archives/uploads/ASCSA_AR_86_1966-67.pdf#page=23) as the [sixteen spaces](https://perseus-aa.github.io/items/aa_71.html). The [Southeast Fountain House](https://www.ascsa.edu.gr/uploads/media/hesperia/146786.pdf#page=11) identification and nine bronze spouts remain uncertain. |
 | Agora square | A fifth-century notice monument is plausible, but [the surviving Eponymous Heroes enclosure occupied a different site](https://www.ascsa.edu.gr/uploads/media/hesperia/147592.pdf#page=60). Treat the current placing and form as hypothetical. |
-| `hephaistos` | The six-by-thirteen Doric perimeter checks out. [The internal count is uncertain](https://perseus-aa.github.io/items/aa_82.html). Verify each porch, the cult group and planting date independently. |
+| `hephaistos` | The six-by-thirteen order and two columns in each porch are in place. The chamber opens without an interior order by default. The [older restoration](https://perseus-aa.github.io/items/aa_82.html) remains selectable. The bronze figures still need purpose-built sculpture. The later planting is excluded from the historical view. |
 
 ## Repeat at each location
 

@@ -477,6 +477,14 @@ const street = /* glsl */ `
   roughnessFactor=mix(.934+.10*grit-.112*wear-.059*polish,.51-.24*rut,wet);
   float height=afGrain.z*(.44*sand+loose*(.66*chipped-.81*cavity))
               +.004*dust-.0045*rut-.0017*polish;
+  #ifdef AF_WORKSHOP
+    float powder=vAfDetail.y;
+    float repaired=smoothstep(.11,.73,powder+.23*drift+.22*dust)*smoothstep(.005,.18,powder);
+    vec3 dusting=vec3(.56,.498,.403)*(1.+.18*sand+.11*dust+.29*pebble-.26*cavity-.18*rut);
+    diffuseColor.rgb=mix(diffuseColor.rgb,dusting*(1.-.43*wet),repaired);
+    roughnessFactor=mix(roughnessFactor,.88-.16*wear-.38*wet,repaired);
+    height=height*(1.-.32*repaired*wear)+.0016*pebble*repaired;
+  #endif
   #ifdef AF_BEDROCK
     float rock=smoothstep(.16,.81,vAfDetail.y+.18*drift);
     float groove=vAfDetail.z;
@@ -648,6 +656,7 @@ const featureLayout={
   fort:['attribute vec4 wallProfile; varying vec4 vAfWall;', 'vec4(0.)',
     'vAfWall=vec4(wallProfile.xyz*24.-vec3(8.,0.,0.),wallProfile.w*2.-1.);'],
   track:['attribute float cartOffset;', 'vec4(cartOffset,0.,0.,0.)'],
+  workshop:['attribute float cartOffset; attribute float marbleFines;', 'vec4(cartOffset,marbleFines,0.,0.)'],
   bedrock:['attribute float cartOffset; attribute vec2 bedrock;', 'vec4(cartOffset,bedrock,0.)'],
   aux:['attribute vec4 aux;', 'aux'],
   // Visibility filtering compacts the matrix buffer independently for the
@@ -709,6 +718,7 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
   }
   let chart='',project='',flags='';
   if(data==='fort')flags+='#define AF_FORT\n';
+  if(data==='workshop')flags+='#define AF_WORKSHOP\n';
   if(data==='bedrock')flags+='#define AF_BEDROCK\n';
   if(data==='aux'||data==='ashlar'||data==='course')flags+='#define AF_COURSES\n';
   if(data==='shaft')flags+='#define AF_COURSES\n#define AF_SHAFT\n';
@@ -810,6 +820,8 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
           diffuseColor.rgb*=clamp(vec3(.23)+grain*vec3(6.7,8.,10.),vec3(.32),vec3(2.15));
           diffuseColor.rgb*=1.-.26*afWet;
           roughnessFactor=mix(.91,.55,afWet);
+        }else if(vAfUV.y>0. && vAfUV.x>.5 && !gl_FrontFacing){
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.44,.46,.35),.31);
         }`);
     }else if(basic){
       apply=transparent;

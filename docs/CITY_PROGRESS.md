@@ -4,11 +4,22 @@ The [city sweep](CITY_PLAN.md) follows the ordered catalog in `tools/city-scenes
 
 ## Return circuit · December 15, 2026
 
-The creative pass returned to the Parthenon after the southern roads. The next location is **04 · the street olive**. Check the shadows of its lower leaves over the packed road and the separation between the goat silhouettes and the curb. The geometry watcher tracks a separate cursor. It revisits every location on edits without recording a visual approval.
+The return pass reached all 35 stops. The next close visual review is **14 · Thaleia’s garland stall**. Compare the cut stems, painted bowls and cord shadows from the street and from behind the counter. Revisit the theatre at 15 and Odeion at 16 in the running city. Their isolated renders omit neighbouring buildings and the sloped ground.
+
+The offline gallery contains 154 earlier game frames and 85 Blender studies. Use the comparison button in the eight interiors to check the first entrance and room views. The older game frames retain their original geometry and timing. The camera checks cover 160 viewpoints and eight entrances across 5,285 house placements. Live frame time, motion, visual quality and historical approval remain separate.
 
 - **01 · East chamber** — Compared the dry floor with a proposed shallow basin in two fixed-camera Cycles renders. The opt-in WebGL material reflects the room at grazing angles. WebGPU uses an indirect light probe. The interpretation of the cult figure remains open.
 - **02 · Market** — Replaced the isolated still in the gallery with four views of the current street. Shared the timber, glaze and petal finishes with the lighting study. The phone lens had cropped the lip of the vessel. The projection test now checks every vertex against the view and the caption area.
 - **03 · Copyist street** — Rebuilt the six street views with the same trestle and stall. Matched the wicker load to the slope of the deck on all ten handcarts. Lowered the handles 4 mm to clear the flat base of the basket.
+- **04–05 · Street olive and Tripods** — Fitted the olive roots, resting goats, pottery, cut stems and tripod feet to the sloping street. Rebuilt the leaf canopy and added fallen leaves and stone chips. Reframed the wreath and moved the goat camera clear of the trunk. The Blender export now loads the neighbouring trees and the road beyond the bend.
+- **06–08 · Choragos, Nikias and weaver** — Hung a folded mantle over the couch, separated the cloth shader from the wall hangings and rebuilt both looms with suspended weights, threads and dyed bands.
+- **09–13 · Workshops and tavern** — Shaped the wet vessel and its trimmings. Replaced the solid tavern counter with pegged joinery around four covered jars. Seated the pin and scoop on the bakery board. Tucked the binding ends into seven olive-press mats. Roughened the faces of the stone blanks while keeping the bearing surfaces level.
+- **15–18 · South slope to gateway** — Opened the timber stage house and cleared the five entrances to the seating. Replaced the Odeion lantern and wraparound portico with a continuous roof and southern porch. The second review found coincident porch and parapet faces, now joined at the corners. The Propylaia now has a five-opening cross-wall and six Ionic shafts to its west.
+- **20–24 · Agora and Melite** — Moved the conjectural early Eponymous Heroes monument clear of the road. Reconstructed the Stoa of Zeus section, South Stoa I and the porches and chamber of the Hephaisteion. The default chamber is open. The older two-tier interpretation is selectable with `?hephaisteion=stevens`. A widening and patches of marble aggregate break up the road in Melite.
+- **28–35 · Walls to the southern roads** — Added coursed masonry near the gates and stepped six burial enclosures into the slope. Removed the duplicated enclosures that crossed the Dromos. A continuous moulding replaces the generic dentils over the Ilissos frieze. Four boulders no longer intrude on the eastern roads.
+
+The C++ bake ran at 768 samples and five diffuse bounces for all three regions. The theatre stage and Odeion use production geometry. City-scale receivers still rely on simplified envelopes for several other buildings. After the roof and drapery checks the city and summit fields were baked again. The Athena cast, gateway wings and ceiling, and Ilissos relief are still open historical findings.
+
 
 ## City circuit · December 15, 2026
 

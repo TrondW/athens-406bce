@@ -13,6 +13,8 @@ import {computeAthensSkyState, DEFAULT_DATE_406BCE} from '../src/geo/ephemeris.j
 import {AthensInteriorStreamer, HERO_ENTERABLE_BUILDINGS, buildEnterableShell} from '../src/streaming/interior_streamer.js';
 import {heightAt} from '../src/world/athens_heightfield.js';
 import {locations, roomCamera} from '../tools/city-scenes.mjs';
+import {press,atelier,wheel} from '../src/streaming/workshop-layout.js';
+import {board} from '../src/streaming/bakery-board.js';
 import {studyDirectory} from './study-directory.mjs';
 
 // Run GLTFLoader's normal transform, material and instancing pipeline, with
@@ -77,6 +79,23 @@ export function roomShots(scene,spec,shell,local){
   return shots;
 }
 
+// Separate close studies keep the three navigation views comparable. Each
+// camera looks at one working surface in the local frame of the open room.
+export function roomDetail(spec){
+  const back=-spec.d/2;
+  const [eye,aim,vfov]={
+    'choragos-house-south':[[.92,1.53,back+2.17],[-.21,.86,back+.94],38],
+    'house-of-nikias':[[-1.82,1.22,back+2.36],[-2.62,1.14,back+.26],53],
+    'weavers-house':[[1.3,1.35,back+3.1],[0,1.39,back+1.18],45],
+    'pottery-of-euphronios':[[wheel.x+.62,1.23,wheel.z+.77],[wheel.x,wheel.top+.13,wheel.z],34],
+    'tripods-kapeleion':[[-2.66,1.48,back+3.64],[-1.57,.88,back+1.88],49],
+    'bakery-of-kriton':[[board.x-.99,1.59,board.z+.32],[board.x,board.y+.045,board.z+.036],38],
+    'olive-press-house':[[.95,1.23,press.z+1.24],[0,.799,press.z],40],
+    'sculptors-atelier':[[.54,1.33,atelier.z+1.22],[-.027,1.12,atelier.z],40],
+  }[spec.id];
+  return {id:'detail',eye,aim,vfov,focus:new Vector3(...eye).distanceTo(new Vector3(...aim))};
+}
+
 async function roomScene(scene,spec){
   const mats=new Proxy({},{get:(t,name)=>t[name]??=name.startsWith('get')
     ?()=>mats[name.slice(3)]:new MeshBasicMaterial({name})});
@@ -108,7 +127,7 @@ async function roomScene(scene,spec){
   collect('terrain',new Mesh(ground,mats.earth),local,surfaces);
   const sky=computeAthensSkyState({...DEFAULT_DATE_406BCE,localSolarHour:scene.views[0].hour});
   const sun=new Vector3(...sky.sun.dir).transformDirection(local);
-  const shots=roomShots(scene,spec,shell,local);
+  const shots=[...roomShots(scene,spec,shell,local),roomDetail(spec)];
   const meta={room:spec.id,width:spec.w,windows:shell.openings,front:spec.d/2,stair:shell.stairPlan.mode,floorY:shell.floorY,
     court:['andron_courtyard','weaver_oikia','sculptor_atelier'].includes(spec.archetype),
     hour:scene.views[0].hour,sun:sun.toArray(),shots,

@@ -214,19 +214,40 @@ export function ionicRun(B, run, o) {
       else { mb.push(); mb.translate(s, (yF0 + yF1) / 2, fA - 0.02 * D); rosette(mb, hF * 0.3, 8, { detail: detail > 0.5 ? 'hi' : 'low' }); mb.pop(); }
     }
   }
-  // egg & dart + dentils
-  const yD = yF1;
-  if (detail >= 0.4) { mb.push(); mb.translate(sF0, yD, fA - 0.02 * D); eggAndDart(mb, sF1 - sF0, 0.07 * D, { detail: detail > 0.7 ? 'hi' : 'low' }); mb.pop(); }
-  const yDen = yD + 0.07 * D, dh = 0.12 * D, dw = 0.08 * D, dsp = 0.13 * D;
-  // Solid backing behind the cut egg-and-dart course.
-  if(o.mitred)box(mb,[sF0,yD,fA-dA],[sF1,yDen,fA-.04*D],0,[.4,0,.2,0]);
-  box(mb, [sF0, yDen, fA - dA * 0.6], [sF1, yDen + dh, fA + 0.02 * D], 0, [0.4, 0, 0.2, 0]);
-  if (detail >= 0.3) {
-    const sD0 = owner ? -fA - 0.08 * D : sF0 + 0.1 * D, sD1 = owner ? L + fA + 0.08 * D : sF1 - 0.1 * D;
-    for (let s = sD0 + dw / 2; s < sD1 - dw / 2; s += dsp) box(mb, [s - dw / 2, yDen, fA], [s + dw / 2, yDen + dh, fA + 0.1 * D], 0.004 * D, [0.15, 0.3, 0.2, 0]);
+  let yC;
+  if(o.cymaBed){
+    const {height,depth}=o.cymaBed;
+    yC=yF1+height;
+    const base=fA-.02*D;
+    // Continuous cyma reversa. Carry each course to the diagonal mitre,
+    // including at the ends where the axis span belongs to the return.
+    // The sampled curve approximates Miles fig. 2 K after Stuart.
+    box(mb,[sF0,yF1,fA-dA],[sF1,yC,base-.005],0,[.4,0,.2,0]);
+    const profile=[[0,0],[.015,.12],[.054,.21],[.126,.29],[.215,.35],
+      [.35,.412],[.512,.473],[.646,.534],[.754,.603],[.842,.68],
+      [.911,.76],[.959,.846],[.99,.932],[1,1]];
+    let left,right;
+    for(const [u,v] of profile){
+      const face=base+depth*u,y=yF1+v*height;
+      const a=[-face,y,face],b=[L+face,y,face];
+      if(left)mb.quadP(left,right,b,a,[.13,.18,.35,0]);
+      left=a;right=b;
+    }
+  }else{
+    // egg & dart + dentils
+    const yD = yF1;
+    if (detail >= 0.4) { mb.push(); mb.translate(sF0, yD, fA - 0.02 * D); eggAndDart(mb, sF1 - sF0, 0.07 * D, { detail: detail > 0.7 ? 'hi' : 'low' }); mb.pop(); }
+    const yDen = yD + 0.07 * D, dh = 0.12 * D, dw = 0.08 * D, dsp = 0.13 * D;
+    // Solid backing behind the cut egg-and-dart course.
+    if(o.mitred)box(mb,[sF0,yD,fA-dA],[sF1,yDen,fA-.04*D],0,[.4,0,.2,0]);
+    box(mb, [sF0, yDen, fA - dA * 0.6], [sF1, yDen + dh, fA + 0.02 * D], 0, [0.4, 0, 0.2, 0]);
+    if (detail >= 0.3) {
+      const sD0 = owner ? -fA - 0.08 * D : sF0 + 0.1 * D, sD1 = owner ? L + fA + 0.08 * D : sF1 - 0.1 * D;
+      for (let s = sD0 + dw / 2; s < sD1 - dw / 2; s += dsp) box(mb, [s - dw / 2, yDen, fA], [s + dw / 2, yDen + dh, fA + 0.1 * D], 0.004 * D, [0.15, 0.3, 0.2, 0]);
+    }
+    yC = yDen + dh;
   }
   // corona + sima
-  const yC = yDen + dh;
   const sC0 = owner ? -fA - ov : -fA + dA, sC1 = owner ? L + fA + ov : L + fA - dA;
   box(mb, [sC0, yC, fA - dA], [sC1, yC + hC * 0.55, fA + ov], bev, [0.05, 0.2, 0.9, 0]);
   const yS = yC + hC * 0.55;

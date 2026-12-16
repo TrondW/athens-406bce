@@ -372,11 +372,15 @@ test('the fresh cuttings sit inside both openings and keep their stem bases stil
   assert.ok(g.index.count<80000);
   for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite));
   for(const id of [0,5]){
+    // The fixture is a plane. Compute the neck centre from its known
+    // gradient, independently of the placement solver.
     const [x,z,h]=offerings[id];
+    const axis=new T.Vector3(.05,1,-.2).normalize();
+    const fill=new T.Vector3(x,slope(x,z)-.0135,z).addScaledVector(axis,h-.054);
     let stems=0,leaves=0;
     for(let i=0;i<p.count;i++){
-      const r=Math.hypot(x-p.getX(i),z-p.getZ(i));
-      const y=p.getY(i)-(slope(x,z)+h-.021);
+      const r=Math.hypot(fill.x-p.getX(i),fill.z-p.getZ(i));
+      const y=p.getY(i)-(fill.y+.054);
       if(r>.6)continue;
       if(y<0)assert.ok(r<(id===0?.08:.17));
       if(y<-.099){

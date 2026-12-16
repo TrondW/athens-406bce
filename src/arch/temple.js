@@ -3,7 +3,7 @@
 // width along X, length along Z. Returns a Building (call .finalize({position, rotY}) to place it).
 import * as THREE from 'three';
 import { Building } from './build.js';
-import { box, boxC, lathe, sweep, rectPath, extrudeOutline, surface, ellipsoid, lerp, clamp, hash3 } from './geom.js';
+import { MeshBuilder, box, boxC, lathe, sweep, rectPath, extrudeOutline, surface, ellipsoid, lerp, clamp, hash3 } from './geom.js';
 import { columnGeometry, columnInfo, ORDER_DEFAULTS } from './orders.js';
 import { Run, doricRun, ionicRun, pediment, tiledRoof } from './entablature.js';
 import { wreath, rosette, shield } from './ornament.js';
@@ -91,7 +91,7 @@ export function arcadeFacade(B, o) {
  * Top of the top step is y = 0; steps go down. W × L = stylobate size.
  */
 export function crepidoma(B, W, L, o = {}) {
-  const mb = B.marble;
+  const mb = o.paving ?? B.marble;
   const steps = o.steps ?? 3, sh = o.stepH ?? 0.5, tr = o.tread ?? 0.7;
   const seed = o.seed ?? 0, detail = o.detail ?? 1;
   const blockL = o.blockL ?? 1.9;
@@ -128,7 +128,7 @@ export function crepidoma(B, W, L, o = {}) {
   // euthynteria / foundation going into the ground
   const w = W + 2 * tr * steps, l = L + 2 * tr * steps;
   const fy = -steps * sh;
-  box(mb, [-w / 2 - 0.15, fy - (o.foundation ?? 3), -l / 2 - 0.15], [w / 2 + 0.15, fy, l / 2 + 0.15], 0.03, [0.2, 0.2, 0.4, 3.06]);
+  box(B.marble, [-w / 2 - 0.15, fy - (o.foundation ?? 3), -l / 2 - 0.15], [w / 2 + 0.15, fy, l / 2 + 0.15], 0.03, [0.2, 0.2, 0.4, 3.06]);
   // (r5) arcaded terrace walls on the visible faces of a tall podium (hill sanctuary, refs 1/3/9)
   if (o.arcade && (o.foundation ?? 3) > 4) {
     const A = o.arcade, t = A.depth ?? 2.2;
@@ -256,7 +256,7 @@ function cella(B, o) {
     }
   }
   // interior: floor + dark ceiling skin
-  box(mi, [-hw + t, floorY - 0.02, z0 + t], [hw - t, floorY + (o.westDoor ? .012 : 0), z1 - t], 0, [0.4, 0, 0, 5.15]);
+  box(mi, [-hw + t, floorY - 0.02, z0 + t], [hw - t, floorY + (o.westDoor || o.solidBack ? .012 : 0), z1 - t], 0, [0.4, 0, 0, 5.15]);
   B.occBox([-hw, floorY, z0 - extB], [-hw + t, h, z1 + ext]);
   B.occBox([hw - t, floorY, z0 - extB], [hw, h, z1 + ext]);
   for (const [zw, dir] of [[z1, 1], [z0, -1]]) {
@@ -311,11 +311,15 @@ export function peripteralTemple(o = {}) {
   const order = o.order || 'doric';
   const B = new Building(o.name || 'temple', { detail: o.detail ?? 1, seed: o.seed ?? 1, variant: o.variant, tint: o.tint, overrides: o.overrides, roofTint: o.roofTint, interiorDark: o.interiorDark });
   const detail = B.detail;
-  const { W, L, nf, ns, colH, ci, D, ax, az, xs, zs, positions, cw, porchN, t, floorY, porchDepth, zPorchF, zPorchB, z0, z1, pD, pxs, doorW } = peripteralPlan(o);
+  const plan = o.plan ?? peripteralPlan(o);
+  const { W, L, nf, ns, colH, ci, D, ax, az, xs, zs, positions, cw, porchN, t, floorY, porchDepth, zPorchF, zPorchB, z0, z1, pD, pxs, doorW } = plan;
   const pitch = ((o.pitch ?? 14.5) * PI) / 180;
   const seed = o.seed ?? 1;
   // ---------------------------------------------------------------- crepidoma + stairs
-  crepidoma(B, W, L, { steps: o.steps ?? 3, stepH: o.stepH ?? 0.5, tread: o.tread ?? 0.7, seed, detail, foundation: o.foundation ?? 4, arcade: o.arcade });
+  // The ground sampler must never pick up roof or entablature triangles.
+  if (o.walkableFloor) B.mb.paving = new MeshBuilder();
+  const paving = B.mb.paving ?? B.marble;
+  crepidoma(B, W, L, { paving, steps: o.steps ?? 3, stepH: o.stepH ?? 0.5, tread: o.tread ?? 0.7, seed, detail, foundation: o.foundation ?? 4, arcade: o.arcade });
   const crepH = (o.steps ?? 3) * (o.stepH ?? 0.5);
   if (o.stairs) {
     const zf = L / 2 + (o.steps ?? 3) * (o.tread ?? 0.7);
@@ -418,10 +422,12 @@ export function peripteralTemple(o = {}) {
   // beams over the front/back aisles are added after the porch positions are known
   // ---------------------------------------------------------------- cella + porches
   // cella platform (2 low steps)
-  box(B.marble, [-cw / 2 - 0.6, 0, zPorchB - D * 0.8], [cw / 2 + 0.6, floorY * 0.5, zPorchF + D * 0.8], 0.02, [0.1, 0.8, 0.1, 5.15]);
-  box(B.marble, [-cw / 2 - 0.2, floorY * 0.5, zPorchB - D * 0.6], [cw / 2 + 0.2, floorY, zPorchF + D * 0.6], 0.02, [0.1, 0.8, 0.1, 5.15]);
+  box(paving, [-cw / 2 - 0.6, 0, zPorchB - D * 0.8], [cw / 2 + 0.6, floorY * 0.5, zPorchF + D * 0.8], 0.02, [0.1, 0.8, 0.1, 5.15]);
+  box(paving, [-cw / 2 - 0.2, floorY * 0.5, zPorchB - D * 0.6], [cw / 2 + 0.2, floorY, zPorchF + D * 0.6], 0.02, [0.1, 0.8, 0.1, 5.15]);
   const wallTop = ceilY;
-  cella(B, { cw, z0, z1, t, h: wallTop, floorY, doorW, doorH: Math.min(colH * 0.85, wallTop - floorY - 1.5), frontAntae: porchDepth - 0.4 * D, backAntae: porchDepth - 0.4 * D, westDoor: o.westDoor, dark: !!o.darkCella });
+  cella(B, { cw, z0, z1, t, h: wallTop, floorY, doorW, doorH: Math.min(colH * 0.85, wallTop - floorY - 1.5), frontAntae: plan.frontAntae ?? porchDepth - 0.4 * D,
+    backAntae: plan.backAntae ?? porchDepth - 0.4 * D, solidBack: o.solidBack,
+    antaCapY: plan.antaCapY, westDoor: o.westDoor, dark: !!o.darkCella });
   // porch columns + architrave + frieze band over them
   const pH = colH - floorY;
   const pGeo = columnGeometry({ order, height: pH, diameter: pD, detail: detail * 0.8, decorated: false });
@@ -434,11 +440,12 @@ export function peripteralTemple(o = {}) {
     });
     // architrave over porch columns spanning wall to wall
     const dir = zp > 0 ? 1 : -1;
-    box(B.marble, [-cw / 2, colH, zp - 0.55 * pD], [cw / 2, colH + hA, zp + 0.55 * pD], 0.015, [0.05, 0, 0.5, 0]);
+    const halfBeam = dir > 0 && plan.spanFront ? deckX : cw / 2;
+    box(B.marble, [-halfBeam, colH, zp - 0.55 * pD], [halfBeam, colH + hA, zp + 0.55 * pD], 0.015, [0.05, 0, 0.5, 0]);
     // continuous frieze around the cella top (Parthenon frieze band) with shield/rosette rhythm
-    box(B.marble, [-cw / 2, colH + hA, zp - 0.55 * pD], [cw / 2, ceilY, zp + 0.55 * pD], 0.015, [0.15, 0, 0.5, 3.04]);
-    B.occBox([-cw / 2, colH, zp - 0.55 * pD], [cw / 2, ceilY, zp + 0.55 * pD]);
-    if (detail > 0.4) {
+    box(B.marble, [-halfBeam, colH + hA, zp - 0.55 * pD], [halfBeam, ceilY, zp + 0.55 * pD], 0.015, [0.15, 0, 0.5, 3.04]);
+    B.occBox([-halfBeam, colH, zp - 0.55 * pD], [halfBeam, ceilY, zp + 0.55 * pD]);
+    if (detail > 0.4 && o.porchPlaques !== false) {
       for (let i = 0; i < porchN - 1; i++) {
         const x = (pxs[i] + pxs[i + 1]) / 2;
         const tgt = (o.gild ?? 0) > 0 ? B.gold : B.marble;

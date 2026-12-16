@@ -11,7 +11,7 @@ const walks = {
   study:cameras.jar,
   offerings:[219.03,57.35,-.035,-.53],
   steps:[221.75,56.12,.86,-.24],
-  wreath:[217.47,56.71,-.68,.11],
+  wreath:[216.9,57.41,-.68,.24],
   // Keep these at eye height. The old elevated views hide the door leaves,
   // the depth behind the screen, and most of the second row inside the stoa.
   brauron:[-108,-23,3.08,.13],

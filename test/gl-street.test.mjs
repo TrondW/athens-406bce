@@ -44,7 +44,7 @@ test('the Tripods junction and road share hardpan, distinct from steps, overpass
   }
   for(const r of ANCIENT_ROADS){
     const m=mesh('road-'+r.id);
-    if(r.id==='koile_road')assert.equal(m.material.name,'athens-road-packed-earth');
+    if(['koile_road','street_of_marble_workers'].includes(r.id))assert.equal(m.material.name,road.material.name);
     else if(r.id!=='peripatos')assert.equal(m.material,road.material);
     const {cartOffset:offset,uv,position}=m.geometry.attributes;
     for(let i=0;i<uv.count;i++)assert.ok(Math.abs(offset.getX(i)-cartOffset(r,uv.getX(i),roadWidthAt(r,position.getX(i),position.getZ(i))))<1e-5,r.id);
@@ -96,13 +96,19 @@ test('the north end of Marble Workers narrows beside the Agora, keeping wheels o
   const {position:p,cartOffset:offset}=mesh('road-'+id).geometry.attributes;
   const span=i=>Math.hypot(p.getX(i+1)-p.getX(i-1),p.getZ(i+1)-p.getZ(i-1));
   assert.ok(Math.abs(span(2)-2.8)<.0001);
-  assert.ok(Math.abs(span(2+5*12)-4)<.0001);
+  let widest=0,firstFull=Infinity;
+  const [x0,z0]=road.pts[0];
   for(let i=2;i<p.count;i+=5){
     const width=roadWidthAt(road,p.getX(i),p.getZ(i));
     assert.ok(Math.abs(span(i)-width)<.0001);
+    if(width===4)firstFull=Math.min(firstFull,Math.hypot(p.getX(i)-x0,p.getZ(i)-z0));
+    widest=Math.max(widest,width);
+    assert.ok(width<=road.parcelWidth);
     assert.ok(Math.abs(lane)+HALF_TRACK+.2<width*.5);
     assert.ok(Math.abs(offset.getX(i+1)-offset.getX(i-1)-width)<.0001);
   }
+  assert.ok(firstFull>=32&&firstFull<33.5);
+  assert.ok(widest>4.71&&widest<=4.72);
   const [x,z]=road.pts[0];
   assert.equal(queryNearestRoad(x,z).clearance,-1.4);
   assert.equal(queryRoadReserve(x,z).clearance,-2.4);
@@ -137,14 +143,64 @@ test('Koile has a worn rock face cut into the walking surface and clear of the t
   assert.equal(b.getY(b.count-5),0);
 });
 
-test('Koile carries the exposed rock and groove weights in WebGL and WebGPU',()=>{
-  const road=mesh('road-koile_road');
+test('the local widening precedes the Melite bend and leaves the old building reserve intact',()=>{
+  const r=ANCIENT_ROADS.find(r=>r.id==='street_of_marble_workers');
+  const [x,z]=r.pts[3], [u,v]=r.pts[4], len=Math.hypot(u-x,v-z);
+  for(const [station,expected] of [[0,4],[38,4],[48.5,4.36],[59,4.72],[69.5,4.36],[80,4],[len,4]]){
+    const cx=x+station*(u-x)/len, cz=z+station*(v-z)/len;
+    assert.ok(Math.abs(roadWidthAt(r,cx,cz)-expected)<1e-6);
+    for(const lateral of [-2.8,2.8]){
+      const wx=cx-lateral*(v-z)/len,wz=cz+lateral*(u-x)/len;
+      assert.ok(Math.abs(roadWidthAt(r,wx,wz)-expected)<1e-6);
+    }
+    if(station===59){
+      assert.ok(Math.abs(queryNearestRoad(cx,cz).clearance+2.36)<1e-6);
+      assert.ok(Math.abs(queryRoadReserve(cx,cz).clearance+2.4)<1e-6);
+    }
+  }
+});
+
+test('five repairs sit above the terrain and clear the Melite junction apron',()=>{
+  const road=mesh('road-street_of_marble_workers');
+  const {marbleFines:f,position:p}=road.geometry.attributes;
+  assert.equal(f.count,p.count);
+  assert.ok(f.array.every(x=>x>=0&&x<=1));
+  let inside=false,patches=0;
+  for(let i=0;i<p.count;i+=5){
+    const high=Math.max(f.getX(i+1),f.getX(i+2),f.getX(i+3))>.1;
+    if(high&&!inside)patches++;
+    inside=high;
+    if(high)assert.ok(p.getZ(i+2)>-265&&p.getZ(i+2)<-110);
+  }
+  assert.equal(patches,5);
+  assert.ok(!mesh('road-west_melite_street').geometry.attributes.marbleFines);
+  const floor=terrainSurface(buildAtticaCoreGeometry().attributes.position,heightAt);
+  const apron=mesh('athens-road-junction-aprons');
+  apron.updateWorldMatrix(true,false);
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,.51);
+  for(let i=0;i<p.count;i++){
+    if(i%5===0||i%5===4||f.getX(i)<.1)continue;
+    const x=p.getX(i),z=p.getZ(i),y=p.getY(i);
+    assert.ok(y>floor(x,z));
+    ray.ray.origin.set(x,y+.5,z);
+    assert.equal(ray.intersectObject(apron).length,0);
+  }
+});
+
+for(const [id,attr,type,flag] of [
+  ['koile_road','bedrock','vec2','AF_BEDROCK'],
+  ['street_of_marble_workers','marbleFines','float','AF_WORKSHOP'],
+])test(id+' carries '+attr+' in WebGL and WebGPU',()=>{
+  const road=mesh('road-'+id);
   const {convert}=createGLFinishes({textures:{earth:new T.Texture()}});
-  const gl=convert(road.material,road);
   const shader={...ShaderLib.standard,uniforms:{}};
-  gl.onBeforeCompile(shader);
-  assert.match(shader.vertexShader,/attribute vec2 bedrock;/);
-  assert.match(shader.fragmentShader,/#define AF_BEDROCK/);
+  convert(road.material,road).onBeforeCompile(shader);
+  assert.ok(shader.vertexShader.includes('attribute '+type+' '+attr+';'));
+  assert.ok(shader.fragmentShader.includes('#define '+flag));
+  const plain={...ShaderLib.standard,uniforms:{}};
+  const other=mesh('road-west_melite_street');
+  convert(other.material,other).onBeforeCompile(plain);
+  assert.ok(!plain.fragmentShader.includes('#define '+flag));
   const renderer=new T.WebGPURenderer({canvas:{width:1440,height:810,style:{},addEventListener(){}}});
   renderer.backend.device={limits:{maxUniformBufferBindingSize:65536}};
   renderer.hasFeature=renderer.hasCompatibility=()=>false;
@@ -152,6 +208,7 @@ test('Koile carries the exposed rock and groove weights in WebGL and WebGPU',()=
   b.camera=new T.PerspectiveCamera();
   b.scene=new T.Scene();
   b.build();
-  assert.match(b.vertexShader,/bedrock/);
+  assert.ok(b.vertexShader.includes(attr));
+  assert.match(b.fragmentShader,/dpdx\(/);
   assert.doesNotMatch(b.vertexShader+b.fragmentShader,/\b(?:undefined|NaN|Infinity)\b/);
 });

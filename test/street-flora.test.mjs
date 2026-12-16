@@ -7,7 +7,54 @@ import {createGLFinishes} from '../src/materials/gl-finish.js';
 import {attachBouncedLight} from '../src/core/gl-irradiance.js';
 import {originX,originZ,planSpan} from '../src/city/house-approaches.js';
 import {groveSpan} from '../src/world/grove-contact.js';
-import {sacredOlive} from '../src/world/sacred_olive.js';
+import {sacredOlive,streetOlive,oliveBed} from '../src/world/sacred_olive.js';
+
+test('the street olive keeps opposing leaves pinned to the shoots in one shadow draw',()=>{
+  const tree=streetOlive(()=>0);
+  const {position,normal,uv}=tree.geometry.attributes;
+  assert.ok(tree.castShadow && tree.receiveShadow && tree.userData.noMerge);
+  assert.equal(tree.geometry.groups.length,0);
+  assert.ok(tree.geometry.index.count/3<106000);
+  const {convert}=createGLFinishes({pbr:()=>({map:new T.Texture(),normalMap:new T.Texture()})});
+  const shader={...T.ShaderLib.standard,uniforms:{}};
+  convert(tree.material,tree).onBeforeCompile(shader);
+  assert.match(shader.fragmentShader,/vAfUV.x>.5 && !gl_FrontFacing/);
+  const point=i=>new T.Vector3().fromBufferAttribute(position,i);
+  let pairs=0,area=0;
+  for(let i=0;i<position.count;i++){
+    if(uv.getY(i)<=0)continue;
+    assert.ok(point(i).equals(point(i+4)));
+    for(const j of [i,i+4]){
+      const length=point(j).distanceTo(point(j+2));
+      const width=point(j+1).distanceTo(point(j+3));
+      assert.ok(length>.05 && length<.11 && width>.009 && width<.036);
+      area+=length*width*.5;
+      assert.ok(uv.getY(j)*.06<.00001 && uv.getY(j+2)<.24);
+      assert.ok(normal.getY(j)>0 && uv.getX(j)===1);
+    }
+    pairs++;
+    i+=7;
+  }
+  // The first draft had only 14 m² of leaf surface, exposing bare tips
+  // against the sky and casting almost no dappled shade on the street.
+  assert.ok(pairs>18000 && area>40);
+});
+
+test('loose leaves follow the verge while the grass sprouts below grade',()=>{
+  const ground=(x,z)=>87-.13*(x-215.74)-.18*(z-60.39);
+  let leaves=0,shoots=0;
+  const gap=p=>p.y-ground(p.x,p.z);
+  oliveBed({blade(a,b,c,d,color,start,end){
+    if(end===0){
+      for(const p of [a,b,c,d])assert.ok(gap(p)>.0009 && gap(p)<.0111);
+      leaves++;
+    }else if(!start){
+      assert.ok(gap(a)<0 && gap(b)<0);
+      shoots++;
+    }
+  }},streetOlive(ground),ground);
+  assert.ok(leaves>=140 && shoots>=300);
+});
 
 test('the market olive keeps pigment after renaming, with grain confined to wood and continuous seams',()=>{
   const tree=sacredOlive(0,0);

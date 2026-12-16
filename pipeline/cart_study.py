@@ -13,11 +13,13 @@ draft='--draft' in sys.argv
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from room_study import xyz,material,ROOT
 from market_finishes import burnished_hydria, transmission, trestle
+from street_vegetation import tree_material
+from street_finishes import olive_materials, goat_coat
 meta=json.loads((src/'street.json').read_text())
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.file_preview_type='NONE'
 scene=bpy.context.scene
-scene['study']='Street geometry only. Procedural finishes and local context. No residents, distant skyline, audio, or live timing.'
+scene['study']=meta.get('study','Clipped street geometry and procedural finishes. No residents or live timing.')
 scene['origin_x_y_z']=meta['center']
 
 
@@ -39,6 +41,8 @@ def painted(name):
         pigment=node('VertexColor',-480,280)
         pigment.layer_name='earth'
         base=pigment.outputs['Color']
+        if name=='goat':
+            goat_coat(tree,shader)
         if name=='trestle':
             trestle(tree,shader,pigment,ROOT/'external_assets/pbr/rough_wood')
             return mat
@@ -102,13 +106,25 @@ for i,entry in enumerate(meta['parts']):
             raise ValueError('Unexpected vertex attributes on '+mesh.name)
     mesh.polygons.foreach_set('use_smooth',np.ones(len(f),dtype=bool))
     mesh.normals_split_custom_set_from_vertices(np.column_stack((no[:,0],-no[:,2],no[:,1])).tolist())
-    if name not in mats:
-        if name in ('pigment','hydria','offering','trestle','garden'):
+    if name=='olive':
+        # The olive uses one draw in the game. The three UV domains
+        # identify bark, blades and twigs without guessing from colour.
+        v=tex[:,1].reshape(-1,3)
+        if not ((v<0).all(axis=1)|(v>0).all(axis=1)|(v==0).all(axis=1)).all():
+            raise ValueError('Mixed surface on olive triangle')
+        for finish in olive_materials(ROOT):
+            mesh.materials.append(finish)
+        mesh.polygons.foreach_set('material_index',np.where(v[:,0]<0,0,np.where(v[:,0]>0,1,2)).astype(np.int32))
+    elif name not in mats:
+        if name.startswith('tree-'):
+            mats[name]=tree_material(name,src)
+        elif name in ('pigment','hydria','offering','trestle','garden','goat'):
             mats[name]=painted(name)
         else:
             mats[name]=material({'name':'beatenEarthTavern' if name=='road' else name,
                                  'slip':name=='atticRedFigure' and entry.get('uv')},src,{'room':'copyist'})
-    mesh.materials.append(mats[name])
+    if name!='olive':
+        mesh.materials.append(mats[name])
     obj=bpy.data.objects.new(mesh.name,mesh)
     scene.collection.objects.link(obj)
 
@@ -116,8 +132,12 @@ scene.world=bpy.data.worlds.new('Attic sky')
 if not scene.world.node_tree:
     scene.world.use_nodes=True
 sky=scene.world.node_tree.nodes['Background']
-sky.inputs['Color'].default_value=(.52,.715,1,1)
-sky.inputs['Strength'].default_value=.86
+dome=scene.world.node_tree.nodes.new('ShaderNodeTexSky')
+dome.sun_disc=False
+if hasattr(dome,'dust_density'):
+    dome.dust_density=1.65
+scene.world.node_tree.links.new(dome.outputs[0],sky.inputs['Color'])
+sky.inputs['Strength'].default_value=.12
 bpy.ops.object.light_add(type='SUN')
 sun=bpy.context.object
 sun.data.energy=7.8
@@ -129,6 +149,7 @@ scene.render.resolution_y=396 if draft else 648
 scene.render.resolution_percentage=100
 scene.cycles.samples=4 if draft else 12
 scene.cycles.diffuse_bounces=5
+scene.cycles.transparent_max_bounces=24
 scene.cycles.use_denoising=True
 scene.cycles.sample_clamp_indirect=5
 scene.view_settings.view_transform='AgX'
@@ -155,11 +176,16 @@ for view in meta['shots']:
 bpy.ops.file.pack_all()
 for i,camera in enumerate(shots):
     scene.camera=camera
+    scene.view_settings.exposure=meta['shots'][i].get('exposure',.24)
     sun.location=xyz(camera['sun_xyz'])*10
     sun.rotation_euler=(-sun.location).to_track_quat('-Z','Y').to_euler()
+    direction=sun.location.normalized()
+    dome.sun_elevation=math.asin(direction.z)
+    dome.sun_rotation=math.atan2(direction.x,direction.y)
     scene.render.filepath='//'+camera.name+'.png'
-    if not draft and camera.data.dof.use_dof:
-        scene.cycles.samples=28
+    if not draft:
+        scene.cycles.samples=28 if camera.data.dof.use_dof else meta['shots'][i].get('samples',12)
     if i==0:
-        bpy.ops.wm.save_as_mainfile(filepath=str(folder/('Market.blend' if meta['sceneId']=='market' else 'Cart.blend')),compress=True)
+        label='Cart' if meta['sceneId']=='copyist' else meta['sceneId'].title()
+        bpy.ops.wm.save_as_mainfile(filepath=str(folder/(label+'.blend')),compress=True)
     bpy.ops.render.render(write_still=True)

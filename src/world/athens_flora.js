@@ -14,6 +14,7 @@
 //   - Per-instance color variation across all instanced species
 
 import * as THREE from 'three/webgpu';
+import { fantasy } from '../data/period.js';
 import { treeBatches } from './tree-batches.js';
 import { groundSprays, oatTussock } from './street-flora.js';
 import { distantTrunk, secondaryBark } from './tree-roots.js';
@@ -3119,9 +3120,8 @@ export function buildAtticaFlora(soil=heightAt) {
     if (i % 2 === 0) addWildflower(x + rng.range(-1.6, 1.6), z + rng.range(-1.6, 1.6), 0.80, 1.34, false, true);
   }
 
-  // Excavated Garden of Hephaestus (ASCSA archaeological planting-pit rows flanking South, North & West sides
-  // of the Hephaisteion [-464.66, -455.53], PLUS ceremonial terracotta sanctuary planters framing the East terrace
-  // flanks visible in Shot 17: sculpted flared Attic terracotta pots w/ myrtle, pomegranate, laurel & rosemary!)
+  // The formal garden belongs to a later phase (Pounder, Hesperia,
+  // p. 242). Keep its layout in the optional fantasy reconstruction.
   {
     const heph = MONUMENTS_406BCE.hephaisteion;
     const hRot = bearingToRotY(heph.bearingDeg || 100.62);
@@ -3163,28 +3163,36 @@ export function buildAtticaFlora(soil=heightAt) {
       }
     }
     if (potSpots.length > 0) {
-      // Sculpted flanged Attic terracotta planting pot (LatheGeometry with tapered body, rolled rim & recessed collar, valid UVs!)
-      const potProfile = [
-        new THREE.Vector2(0.01, -0.18),
-        new THREE.Vector2(0.32, -0.18),
-        new THREE.Vector2(0.36, 0.02),
-        new THREE.Vector2(0.44, 0.30),
-        new THREE.Vector2(0.50, 0.42),
-        new THREE.Vector2(0.54, 0.48),
-        new THREE.Vector2(0.49, 0.54),
-        new THREE.Vector2(0.42, 0.52),
-        new THREE.Vector2(0.38, 0.36),
-        new THREE.Vector2(0.01, 0.34),
-      ];
-      const potGeo = new THREE.LatheGeometry(potProfile, 16);
-      potGeo.computeVertexNormals();
-      const potMat = marbleMaterial({ variant: 'terracotta', seed: 9.4 });
-      const potIM = new THREE.InstancedMesh(potGeo, potMat, potSpots.length);
-      potIM.name = 'garden-of-hephaestus-terracotta-pots';
-      potIM.castShadow = false;
-      potIM.userData.castShadow = false;
-      potIM.receiveShadow = true;
-      potIM.userData.streetDetailMaxDist = FLORA_UNDERGROWTH_MAX_DIST;
+      // Continue sampling the same placements in both periods. Later
+      // districts share this random stream, including the flower variants.
+      const gardenBatches = [cardMaquisSpots, flowerHeroSpots, cardFlowerSpots,
+        shrub02HeroSpots, hero3DGrassSpots, lavender03HeroSpots, cardLavenderSpots];
+      const starts = gardenBatches.map(batch => batch.length);
+      let potIM;
+      if (fantasy) {
+        // Sculpted flanged Attic terracotta planting pot (LatheGeometry with tapered body, rolled rim & recessed collar, valid UVs!)
+        const potProfile = [
+          new THREE.Vector2(0.01, -0.18),
+          new THREE.Vector2(0.32, -0.18),
+          new THREE.Vector2(0.36, 0.02),
+          new THREE.Vector2(0.44, 0.30),
+          new THREE.Vector2(0.50, 0.42),
+          new THREE.Vector2(0.54, 0.48),
+          new THREE.Vector2(0.49, 0.54),
+          new THREE.Vector2(0.42, 0.52),
+          new THREE.Vector2(0.38, 0.36),
+          new THREE.Vector2(0.01, 0.34),
+        ];
+        const potGeo = new THREE.LatheGeometry(potProfile, 16);
+        potGeo.computeVertexNormals();
+        const potMat = marbleMaterial({ variant: 'terracotta', seed: 9.4 });
+        potIM = new THREE.InstancedMesh(potGeo, potMat, potSpots.length);
+        potIM.name = 'garden-of-hephaestus-terracotta-pots';
+        potIM.castShadow = false;
+        potIM.userData.castShadow = false;
+        potIM.receiveShadow = true;
+        potIM.userData.streetDetailMaxDist = FLORA_UNDERGROWTH_MAX_DIST;
+      }
       const dummy = new THREE.Object3D();
       for (let i = 0; i < potSpots.length; i++) {
         const pt = potSpots[i];
@@ -3192,7 +3200,7 @@ export function buildAtticaFlora(soil=heightAt) {
         dummy.rotation.set(0, rng.range(0, TAU), 0);
         dummy.scale.set(pt.sc, pt.sc, pt.sc);
         dummy.updateMatrix();
-        potIM.setMatrixAt(i, dummy.matrix);
+        potIM?.setMatrixAt(i, dummy.matrix);
         // Myrtle, scarlet-blooming pomegranate/oleander & fragrant laurel/rosemary growing directly out of each terracotta pot!
         if (pt.kind === 0) {
           addGroundBotanical(cardMaquisSpots, pt.x, pt.z, 1.05 * pt.sc, 1.38 * pt.sc, 0.24 * pt.sc, { maxSlope: 0.42, pad: 0.15, tint: [0.76, 1.02, 0.66] });
@@ -3203,7 +3211,8 @@ export function buildAtticaFlora(soil=heightAt) {
           addLavenderBush(pt.x, pt.z, 0.90 * pt.sc, 1.24 * pt.sc, 0.42);
         }
       }
-      root.add(finalizeFloraTileMesh(potIM, 1.0));
+      if (potIM) root.add(finalizeFloraTileMesh(potIM, 1.0));
+      else gardenBatches.forEach((batch, i) => { batch.length = starts[i]; });
     }
   }
 

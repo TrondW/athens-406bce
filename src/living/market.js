@@ -4,11 +4,13 @@ import {surfaceRelief} from '../materials/relief.js';
 import * as T from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { attribute, bumpMap, cos, mx_noise_float, positionGeometry, sin, smoothstep, texture, time, vec3 } from 'three/tsl';
+import { mx_noise_float, positionGeometry, sin, smoothstep, texture } from 'three/tsl';
 import { loadStallLight } from './stall-light.js';
 import { gardenMesh } from './market-garden.js';
 import { timberStand, loadContact } from './trestle.js';
-import { sacredOlive } from '../world/sacred_olive.js';
+import { streetOlive,oliveBed } from '../world/sacred_olive.js';
+import {createMarketGoats} from './market-goats.js';
+export {goatMaterial,kidPlacements,createMarketGoats} from './market-goats.js';
 
 const {sin:s,cos:c,PI} = Math, tau=2*PI;
 const v = (x,y,z)=>new T.Vector3(x,y,z);
@@ -94,25 +96,7 @@ export function hydriaGeometry() {
   return vessel;
 }
 
-export function goatMaterial(){
-  const mat=new T.MeshStandardNodeMaterial({roughness:.87});
-  const p=positionGeometry, head=smoothstep(.28,.52,p.y);
-  const chewing=sin(time.mul(4.8)).mul(smoothstep(.1,.63,sin(time.mul(.68))));
-  const lift=sin(time.mul(.86)).mul(.078).add(chewing.mul(.016)).mul(head);
-  const turn=sin(time.mul(.54)).mul(.32).add(sin(time.mul(1.33)).mul(.11)).mul(head);
-  const x=p.x.add(.285), h=p.y.sub(.33);
-  const breathe=sin(time.mul(2.45)).mul(.007).mul(smoothstep(.09,.39,p.y)).mul(head.oneMinus());
-  mat.positionNode=vec3(x.mul(cos(turn)).add(p.z.mul(sin(turn))).add(lift.mul(h)).sub(.285),
-    p.y.sub(x.mul(lift)).add(breathe),p.z.mul(cos(turn)).sub(x.mul(sin(turn))));
-  const fluff=mx_noise_float(p.mul(vec3(148,53,184)));
-  mat.colorNode=attribute('color','vec3').mul(fluff.mul(.32).add(1));
-  mat.normalNode=bumpMap(fluff,.0016);
-  return mat;
-}
-
-export const kidPlacements=[[216.82,58.59,.67,.97],[-357.63,-472.31,2.73,.86],[214.64,60.93,1.42,.72]];
-
-export function market(group,floor,world,batch,post,reeds) {
+export function market(group,floor,world,batch,post,reeds,tripodsGround=floor,goats=[]) {
   const street=batch(37), agora=batch(845);
   const fence=(x,z,r,h)=>{
     const y=floor(x,z);
@@ -357,18 +341,10 @@ export function market(group,floor,world,batch,post,reeds) {
     for(let j=0;j<7;j++)agora.spray(p.clone().add(v(0,-j*.085,.023*j)),.105,flowers);
   }
   basket(agora,-359.72,floor(-359.72,-471.69)-.016,-471.69,true);
-  const tree=sacredOlive(0,0);
-  tree.position.set(215.74,floor(215.74,60.39)-.44,60.39);
-  tree.rotation.y=2.48;
-  tree.scale.set(.95,1.04,.93);
-  tree.name='Tripods:street-olive';
-  tree.userData.streetDetailMaxDist=142;
+  const tree=streetOlive(tripodsGround);
   group.add(tree);
-  fence(215.74,60.39,.55,3.1);
-  for(let i=0;i<53;i++){
-    const r=.41+street.rand()*.77,q=i*2.4,x=215.74+r*s(q),z=60.39+r*c(q);
-    street.spray(v(x,floor(x,z)-.014,z),.19+.16*street.rand(),i%3?null:flowers);
-  }
+  fence(tree.position.x,tree.position.z,.55,3.1);
+  oliveBed(street,tree,tripodsGround);
   group.add(street.mesh('Tripods:fruit-vendor'),agora.mesh('Agora:garland-stall'));
   const ready=[];
   if(typeof window!=='undefined' && typeof window.Image==='function') {
@@ -401,18 +377,10 @@ export function market(group,floor,world,batch,post,reeds) {
     }));
     ready.push(new GLTFLoader().loadAsync('/external_assets/market/kid.glb').then(gltf=>{
       const geo=gltf.scene.getObjectByProperty('isMesh',true).geometry;
-      const mat=goatMaterial();
-      for(const [x,z,yaw,size] of kidPlacements){
-        const kid=new T.Mesh(geo,mat);
-        kid.position.set(x,floor(x,z)-.008,z);
-        kid.name='Market:goat';
-        kid.rotation.y=yaw;
-        kid.scale.setScalar(size);
-        kid.castShadow=kid.receiveShadow=true;
-        kid.userData.noMerge=true;
-        kid.userData.streetDetailMaxDist=54;
+      for(const kid of createMarketGoats(geo,floor,tripodsGround)){
         group.add(kid);
-        fence(x,z,size*.396,size*.77);
+        goats.push(kid);
+        fence(kid.position.x,kid.position.z,kid.scale.x*.396,kid.scale.x*.77);
       }
     }));
   }

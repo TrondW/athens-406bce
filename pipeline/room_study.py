@@ -29,6 +29,7 @@ PALETTE={
     'sootTimber':(.044,.024,.014), 'vineStem':(.055,.03,.012),
     'wellWater':(.014,.044,.049), 'wineSurface':(.045,.006,.006),
     'crimsonCloth':(.19,.023,.017), 'saffronCloth':(.45,.243,.048),
+    'mantleBlue':(.019,.058,.135),
     'tapestryBlueCloth':(.019,.058,.135), 'tapestryCloth':(.38,.063,.032),
     'oliveLeafFallen':(.116,.117,.048), 'hempRope':(.23,.159,.086),
     'woolThrow':(.264,.105,.048), 'strawDetritus':(.21,.137,.048),
@@ -140,6 +141,26 @@ def material(entry,src,meta):
             link(amplify.outputs[0],variation.inputs[2])
             tint=variation.outputs[0]
             height=detail.outputs['Color']
+        if name=='bakedBread':
+            # Warm crust mottling at centimetre scale, finer pores and flour.
+            noise.inputs['Scale'].default_value=19
+            lo.color=(.125,.029,.006,1)
+            hi.color=(.73,.441,.193,1)
+            grain=node('TexNoise',-865,-585)
+            grain.inputs['Scale'].default_value=255
+            grain.inputs['Detail'].default_value=3.5
+            link(coord.outputs['Object'],grain.inputs['Vector'])
+            height=grain.outputs['Fac']
+            powder=node('ValToRGB',-620,-575)
+            light=powder.color_ramp.elements
+            light[0].position=.53
+            light[1].position=.74
+            link(height,powder.inputs[0])
+            flour=node('MixRGB',-205,-520)
+            flour.inputs[2].default_value=(.81,.717,.555,1)
+            link(powder.outputs['Color'],flour.inputs[0])
+            link(tint,flour.inputs[1])
+            tint=flour.outputs[0]
         if name in ('FrescoWall','tapestryBlueCloth','tapestryCloth'):
             # Match the dado height and the indigo/ochre hanging bands.
             wall=name=='FrescoWall'
@@ -174,7 +195,7 @@ def material(entry,src,meta):
         link(tint,bsdf.inputs['Base Color'])
         bump=node('Bump',-205,-85)
         bump.inputs['Strength'].default_value=.53
-        bump.inputs['Distance'].default_value=.003 if wood else .007
+        bump.inputs['Distance'].default_value=.0012 if name=='bakedBread' else .003 if wood else .007
         link(height,bump.inputs['Height'])
         link(bump.outputs['Normal'],bsdf.inputs['Normal'])
     return mat
@@ -268,6 +289,11 @@ def study_room(src,folder,meta,parts):
         camera.name=shot['id']
         camera.data.lens=36*504/(2*896*math.tan(math.radians(shot['vfov'])/2))
         camera.data.clip_start=.035
+        if shot.get('focus'):
+            camera.data.dof.use_dof=True
+            camera.data.dof.focus_distance=shot['focus']
+            camera.data.dof.aperture_fstop=8
+            camera.data.dof.aperture_blades=9
         camera.rotation_euler=(xyz(shot['aim'])-camera.location).to_track_quat('-Z','Y').to_euler()
         shots.append(camera)
     scene.camera=shots[0]
@@ -276,5 +302,8 @@ def study_room(src,folder,meta,parts):
     bpy.ops.wm.save_as_mainfile(filepath=str(folder/'room.blend'),compress=True)
     for camera in shots:
         scene.camera=camera
+        if meta['room']=='bakery-of-kriton' and camera.name=='detail':
+            scene.view_settings.exposure=3.32
+        scene.cycles.samples=20 if camera.data.dof.use_dof else 8
         scene.render.filepath='//'+camera.name+'.png'
         bpy.ops.render.render(write_still=True)

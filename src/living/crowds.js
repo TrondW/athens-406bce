@@ -1738,7 +1738,9 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
         maxX: tmpBox.max.x + 0.25,
         minZ: tmpBox.min.z - 0.25,
         maxZ: tmpBox.max.z + 0.25,
-        maxLift: highClimb ? 4.8 : 1.55,
+        // Long level terraces can exceed the usual lift on the downhill
+        // side. Only explicitly marked walking surfaces may opt in.
+        maxLift: highClimb ? (obj.userData.walkableMaxLift ?? 4.8) : 1.55,
         skipDownward: highClimb && obj.isInstancedMesh,
       });
     });

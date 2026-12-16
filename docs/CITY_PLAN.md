@@ -78,6 +78,15 @@ Use `--tour` with the release command below. For an already packed scene, render
 
 Run `npm run city:loop` to visit each location in order. It starts at the saved cursor, wraps at the southern roads, and ends after one full circuit. Use `npm run city:loop -- --from=market` to start elsewhere. Each visit writes a record in `out/city-loop/locations` and advances `cursor.json`. When a check fails the error is recorded and the next location still runs. The final report is `out/city-loop/survey.json`. The acceptance decision is independent of this cursor.
 
+### Resume a Blender pass
+
+Run `npm run city:studies -- --round=daylight-1` for geometry checks at all 35 locations and sequential Blender renders at the 16 supported locations. Use a new name after changing the source. The rendering set comprises the four street locations from the market to Tripods, all eight enterable buildings, the theatre, Odeion, South Stoa I and Hephaisteion. The remaining locations get geometry checks. The separate Parthenon study is described above.
+
+- To focus on a stretch, add `--from=grove --through=sculptors-atelier`. To limit new renders while checking that stretch, add `--render=grove,tripods`.
+- Each attempt writes to `out/city-loop/passes/<round>`. A failed attempt leaves the log and allows the next stop to run. Repeat the same command after a failure or interruption. The runner verifies that every expected PNG still decodes before skipping a finished render. Numbered study directories preserve older renders.
+- Use one runner per round. Once it finishes, run `npm run city:loop -- --from=parthenon --gallery` to refresh all live geometry checks and the portable review. The two walking angles in each room can toggle to the earliest available matching view. Reverse angles and close studies have independent lenses.
+- This is a bounded local rendering process. It runs until the end of the selected stretch. It does not schedule a future session, edit models, publish, or approve locations.
+
 Use `npm run city:watch` during development to rerun the checks on source, history or capture changes. Keep the process open for updates. A sweep probes standing positions against static collisions, open door paths every 8 cm and elevated camera axes against terrain every 25 cm. It checks the most recent complete, visible, city-only capture for each location, validating JPEG headers and any stored hashes. It cannot measure frame rate on changed code, canopy obstruction or contact with moving objects. The offline ground reference for outside cameras is the heightfield. Recheck stairs, roofs, foliage and animals in the running game.
 
 Run `node pipeline/cart-study.mjs --market` for the arrival, table, vessel inspection and fixed-lens views of the market. Run `node pipeline/cart-study.mjs` for the next six angles at the copyist stop. Both studies share the packed earth, street layout, cart placement, trestle textures and glazed vessel finish. The inspection view samples the moving camera at one second. The studies omit people and the distant skyline.

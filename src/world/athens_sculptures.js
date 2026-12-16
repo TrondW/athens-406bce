@@ -1,5 +1,7 @@
+import {roadsidePlots} from '../city/kerameikos-plots.js';
 import {mountHermHeads} from '../streaming/doorway-herm.js';
 import { fantasy } from '../data/period.js';
+import { earlierHeroesPlan } from '../arch/eponymous-heroes.js';
 import {acropolisDecree} from './acropolis-decree.js';
 import {filterStaticInstances} from './tree-batches.js';
 // WebGPU + TSL Classical Acropolis Sculptures & Architectural Props
@@ -3182,34 +3184,37 @@ function buildHephaisteionPediments() {
   return hGrp;
 }
 
-/** B) Monument of the Eponymous Heroes — 10 sculpted dark-patinated bronze tribal hero statues mounted cleanly atop the Agora enclosure! */
-function buildAgoraEponymousHeroesStatues() {
+/** Ten tribal heroes. Individual poses and materials are conjectural. */
+export function buildAgoraEponymousHeroesStatues(marble = marbleMaterial({ variant: 'pentelic', tint: 0xdcccb0 })) {
   const g = new THREE.Group();
   g.name = 'agora-eponymous-heroes-10-bronzes';
-  const cx = -382.0, cz = -442.0, rotY = 0.14, len = 10.6;
-  const baseY = heightAt(cx, cz) + 2.02;
-  g.position.set(cx, baseY, cz);
-  g.rotation.y = rotY;
+  const {cx,cz,topY,bays} = fantasy ? {
+    cx:-382, cz:-442, topY:heightAt(-382,-442)+2.02,
+    bays:Array.from({length:10},(_,i)=>(i-4.5)*1.06),
+  } : earlierHeroesPlan(heightAt);
+  g.position.set(cx, topY, cz);
+  g.rotation.y = fantasy ? .14 : 0;
 
   const bronzeMat = makeMuseumBronzeMaterial('eponymous-10-heroes-bronze', { patina: 0.34 });
-  const marble = marbleMaterial({ variant: 'pentelic', tint: 0xdcccb0 });
-  const types = ['warrior', 'oratorScroll', 'athenaMini', 'warrior', 'oratorScroll', 'warrior', 'athenaMini', 'oratorScroll', 'warrior', 'oratorScroll'];
+  const stride = fantasy ? 'athenaMini' : 'pedStride';
+  const types = ['warrior', 'oratorScroll', stride, 'warrior', 'oratorScroll', 'warrior', stride, 'oratorScroll', 'warrior', 'oratorScroll'];
   const plinthGeos = [];
   const buckets = new Map();
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
   const P = new THREE.Vector3(), Sc = new THREE.Vector3();
 
-  for (let i = 0; i < 10; i++) {
-    // 10 tribal hero statues evenly spaced along the 10.6m marble cornice, slightly staggered off tripod centers
-    const hz = -len * 0.45 + (i / 9) * (len * 0.90);
-    const hx = (i % 2 === 0 ? 0.18 : -0.18);
-    plinthGeos.push(new THREE.BoxGeometry(0.46, 0.14, 0.46).translate(hx, 0.07, hz));
+  for (const [i,hz] of bays.entries()) {
+    const hx = fantasy ? (i % 2 === 0 ? 0.18 : -0.18) : 0;
+    const size = fantasy ? .46 : .80;
+    plinthGeos.push(new THREE.BoxGeometry(size, 0.14, size).translate(hx, 0.07, hz));
     const tId = types[i];
     if (!buckets.has(tId)) buckets.set(tId, []);
-    P.set(hx, 0.14, hz);
-    E.set(0, Math.PI * 0.5 + (i % 2 === 0 ? -0.18 : 0.18), 0);
+    const geometry = getSculptedFigureGeometry(tId);
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    const sc = !fantasy && tId === 'pedStride' ? .81 : .82 + (i % 3)*.03;
+    P.set(hx, .14-geometry.boundingBox.min.y*sc, hz);
+    E.set(0, Math.PI * 0.5 + (fantasy ? (i%2 ? .18 : -.18) : .10*Math.sin(i*2.5)), 0);
     Q.setFromEuler(E);
-    const sc = 0.82 + (i % 3) * 0.03;
     Sc.set(sc, sc, sc);
     M.compose(P, Q, Sc);
     buckets.get(tId).push(M.clone());
@@ -3574,25 +3579,7 @@ function buildKerameikosHeroFuneraryMonuments() {
   }
   const sphinxGeo = mergeSimpleGeos(sphinxParts);
 
-  // Curated Hero Kerameikos Family Periboloi flanking Shot 09 (`[-738,-818]` -> `[-678,-772]`) & Shot 23!
-  // Round 49 [crop_06]: Restored heroPlots[0] back into crop_06's upper-left golden framing (`[-718.2, -814.8]`)
-  // on a commanding +1.05m raised moulded ashlar Doric pier (`3.0m` tall) so the lofted bronze Charging Bull rises
-  // majestically ABOVE & 100% CLEAR of the green roadside festoon garland against the Attic sky!
-  const heroPlots = [
-    // Left-foreground Hero Peribolos (Tomb of Dionysios of Kollytos — Lofted Charging Bronze Bull + Relief Naiskos + Fluted Lekythos!)
-    { x: -718.2, z: -814.8, rotY: -0.82, hero: 'bull', bullLift: 1.05 },
-    // Right-foreground Hero Peribolos (Tomb of Hegeso — Carved Relief Naiskos + Fluted Lekythos + Winged Sphinx!)
-    { x: -725.5, z: -796.5, rotY: -2.72, hero: 'sphinx', bullLift: 0.0 },
-    // Left-midground Hero Peribolos (Family Precinct w/ Relief Naiskos + Fluted Lekythos + Winged Sphinx!)
-    { x: -700.5, z: -801.5, rotY: -0.82, hero: 'sphinx', bullLift: 0.0 },
-    // Right-midground Hero Peribolos (Charging Bull Pillar + Relief Stele + Fluted Lekythos approaching Dipylon Gate!)
-    { x: -707.0, z: -781.5, rotY: -2.72, hero: 'bull', bullLift: 0.45 },
-    // Additional V9 Demosion Sema Hero Precincts visible in Shot 23!
-    { x: -746.0, z: -838.0, rotY: -0.82, hero: 'bull', bullLift: 0.35 },
-    { x: -754.0, z: -816.0, rotY: -2.72, hero: 'sphinx', bullLift: 0.0 },
-  ];
-
-  for (const hp of heroPlots) {
+  for (const hp of roadsidePlots) {
     const pg = new THREE.Group();
     const gy = heightAt(hp.x, hp.z);
     pg.position.set(hp.x, gy, hp.z);

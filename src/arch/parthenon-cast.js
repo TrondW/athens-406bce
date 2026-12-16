@@ -6,6 +6,24 @@ import {pandoraRelief} from './pandora.js';
 import {sanctuary,plinthTop,pandoraPosition} from './naos.js';
 export const castPosition=[0,plinthTop,sanctuary.centre];
 
+// The Giustiniani cast has a diagonal sweep across the legs. Let some
+// of the gold folds fall straighter over the supporting right leg, with
+// a lower return over the ankle. The Varvakeion copy informs the stance,
+// not an exact pattern for the lost drapery (Newton, JHS 2, 1881).
+function settleDrapery(pos,finish){
+  const ease=q=>q<=0?0:q>=1?1:q*q*(3-2*q);
+  for(let i=0;i<pos.length;i+=3){
+    const x=pos[i],y=pos[i+1],z=pos[i+2];
+    if(y<=.70||y>=5.85||x<=-1||x>=.78||z<=-.14)continue;
+    const w=ease(1-2*finish[2*(i/3)])*ease((x+1)/.43)*ease((.78-x)/.54)*ease((z+.14)/.55)*
+      ease((y-.70)/.79)*ease((5.85-y)/1.48);
+    pos[i]-=.151*(y-2.82)*w;
+    pos[i+1]-=.15*w*ease((3.4-y)/1.8);
+    const fold=pos[i]+.045*Math.sin(1.64*y)+.03*y;
+    pos[i+2]+=.024*w*Math.sin(13.5*fold+.39*Math.sin(10*fold));
+  }
+}
+
 export function readCast(bytes){
   const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   if(data.byteLength<12||data.getUint32(0)!==0x4b323535)throw Error('Missing Pallas cast');
@@ -20,6 +38,7 @@ export function readCast(bytes){
   }
   const indices=new Uint16Array(bytes.buffer.slice(bytes.byteOffset+offset,bytes.byteOffset+bytes.length));
   if(indices.some(i=>i>=n))throw Error('Invalid cast index');
+  settleDrapery(pos,finish);
   const geometry=new BufferGeometry();
   geometry.setAttribute('position',new BufferAttribute(pos,3));
   geometry.setAttribute('finish',new BufferAttribute(finish,2));

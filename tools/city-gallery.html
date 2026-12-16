@@ -50,7 +50,7 @@ let index=0,current=0;
 const two=n=>String(n).padStart(2,'0');
 for(const [i,s] of book.entries())el('place').add(new Option(two(i+1)+'   /   '+s.title,s.id));
 el('status').textContent=summary.stops+' locations · '+summary.archived+' earlier views · '+summary.approved+' signed off';
-function show(k){
+function show(k,prior=false){
   const frames=book[index].frames;
   const toggle=el('compare');
   toggle.hidden=true;
@@ -67,8 +67,13 @@ function show(k){
       toggle.onclick=()=>show(next);
     }
   }
-  el('hero').src=f.url;el('hero').alt=book[index].title+' · '+f.label;el('hero').className='';
-  el('caption').textContent=f.source+'   /   '+f.label;
+  if(f.prior){
+    toggle.hidden=false;
+    toggle.textContent=prior?'Show revised room':'Show first study';
+    toggle.onclick=()=>show(current,!prior);
+  }
+  el('hero').src=prior?f.prior:f.url;el('hero').alt=book[index].title+' · '+f.label;el('hero').className='';
+  el('caption').textContent=(prior?'First Blender study':f.source)+'   /   '+f.label;
   const thumbs=Array.from(el('strip').children);
   for(const [j,b] of thumbs.entries())b.setAttribute('aria-pressed',String(j===current));
   const active=thumbs[current],strip=el('strip');

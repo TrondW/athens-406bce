@@ -8,6 +8,7 @@
 import * as THREE from 'three/webgpu';
 import {approachTexture, showApproaches, planSpan, originX, originZ} from '../city/house-approaches.js';
 import {terrainTiles} from './terrain-tiles.js';
+import {ANCIENT_ROADS,distToPolylineWithTangent,roadWidthAt} from '../city/athens_master_plan.js';
 import {groveTexture,groveSpan} from './grove-contact.js';
 import {
   color, vec2, vec3, float, texture, positionLocal, positionWorld, normalWorld, cameraPosition, cameraViewMatrix,
@@ -1677,6 +1678,13 @@ function buildAcropolisCliffCrags() {
   }
 
   const dummy = new THREE.Object3D();
+  const cragMatrix = (it) => {
+    dummy.position.set(it.x, it.y, it.z);
+    dummy.rotation.set(it.rx, it.ry, it.rz);
+    dummy.scale.set(it.sx, it.sy, it.sz);
+    dummy.updateMatrix();
+    return dummy.matrix;
+  };
   const spawnCragBatch = (geo, list, batchName, doCast) => {
     if (!list.length) return;
     const im = new THREE.InstancedMesh(geo, karstMat, list.length);
@@ -1685,12 +1693,7 @@ function buildAcropolisCliffCrags() {
     im.userData.castShadow = doCast;
     im.receiveShadow = true;
     for (let i = 0; i < list.length; i++) {
-      const it = list[i];
-      dummy.position.set(it.x, it.y, it.z);
-      dummy.rotation.set(it.rx, it.ry, it.rz);
-      dummy.scale.set(it.sx, it.sy, it.sz);
-      dummy.updateMatrix();
-      im.setMatrixAt(i, dummy.matrix);
+      im.setMatrixAt(i, cragMatrix(list[i]));
     }
     im.instanceMatrix.needsUpdate = true;
     group.add(im);
@@ -1699,7 +1702,29 @@ function buildAcropolisCliffCrags() {
   // Keep castShadow = false & userData.castShadow = false on all crag/boulder instanced batches (zero CSM overhead!)
   spawnCragBatch(ledgeGeo, [...heroLedges, ...fastLedges], 'acropolis-cliff-ledges', false);
   spawnCragBatch(buttressGeo, [...heroButtresses, ...fastButtresses], 'acropolis-cliff-buttresses', false);
-  spawnCragBatch(boulderGeo, boulders, 'attica-grounded-limestone-boulders', false);
+  // Keep the eastern and southern approaches open through the full
+  // width of both kerbs. Test the scaled rock, since a centre beyond
+  // the edge can still put a metre of stone in the carriageway.
+  // Filter after distribution so no other district changes its seed.
+  const approaches=ANCIENT_ROADS.filter(r=>['lyceum_road','olympieion_road','itonian_road'].includes(r.id));
+  const point=new THREE.Vector3(),vertices=boulderGeo.attributes.position;
+  boulderGeo.computeBoundingSphere();
+  const extent=boulderGeo.boundingSphere.radius+boulderGeo.boundingSphere.center.length();
+  const clear=boulders.filter(rock=>{
+    const {x,z,sx,sy,sz}=rock;
+    const reach=extent*Math.max(sx,sy,sz);
+    for(const road of approaches){
+      const margin=roadWidthAt(road,x,z)*.5+.46; // 24 cm offset + half the 44 cm kerb
+      if(distToPolylineWithTangent(x,z,road.pts).dist>margin+reach)continue;
+      const transform=cragMatrix(rock);
+      for(let i=0;i<vertices.count;i++){
+        point.fromBufferAttribute(vertices,i).applyMatrix4(transform);
+        if(distToPolylineWithTangent(point.x,point.z,road.pts).dist<margin)return false;
+      }
+    }
+    return true;
+  });
+  spawnCragBatch(boulderGeo, clear, 'attica-grounded-limestone-boulders', false);
 
   return group;
 }

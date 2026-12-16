@@ -7,6 +7,7 @@
     "test": "node --test test/*.test.mjs",
     "serve": "node tools/serve.mjs",
     "city:loop": "node tools/city-loop.mjs",
+    "city:studies": "node tools/city-studies.mjs",
     "city:watch": "node tools/city-watch.mjs",
     "render": "node tools/render.mjs",
     "bake:gi": "node pipeline/bake-irradiance.mjs"

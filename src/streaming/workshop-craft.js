@@ -1,6 +1,7 @@
 import {BoxGeometry, CylinderGeometry, LatheGeometry, TorusGeometry, TubeGeometry,
   CatmullRomCurve3, Vector2, Vector3, Shape, ExtrudeGeometry, BufferGeometry,
   Float32BufferAttribute, DodecahedronGeometry} from 'three/webgpu';
+import {quarryBlank} from './rough-marble.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {press,atelier,wheel} from './workshop-layout.js';
 
@@ -38,17 +39,39 @@ export function olivePress(){
     clay.push(cord([[x,.19,z+.79],[1.34*x,.231,z+.82],[1.34*x,.231,z+.94],[x,.19,z+.97]],.018,10));
   }
 
-  // Compressed fibre mats. Distinct selvages, a darker seam and slightly
-  // staggered stitching break the even horizontal pitch at close range.
+  // The face of each pack stays flat under load. Compress the side wall
+  // and its bindings together so they follow the same uneven perimeter.
   for(let i=0;i<packs;i++){
     const x=.008*Math.cos(i*1.53), cz=z+.005*Math.sin(i*1.7), y=bed+i*pitch, r=.401+.011*Math.sin(i*2.24);
-    cloth.push(lathe([[0,0],[r-.024,0],[r-.004,.012],[r,.034],[r-.003,.061],[r-.024,pitch],[0,pitch]],x,y,cz,36));
-    for(const dy of [.015,.035,.055])rope.push(ring(r-(dy===.035?.002:.008),.008,x,y+dy,cz));
-    dark.push(ring(r-.02,.007,x,y+.073,cz));
-    for(let j=0;j<36;j++){
-      const a=(j+i*.31)*pi/18;
-      const stitch=new CylinderGeometry(.0046,.0046,.062,4).rotateZ(-.21).translate(0,0,r+.003);
-      rope.push(stitch.rotateY(a).translate(x,y+.037,cz));
+    const shape=g=>{
+      const p=g.attributes.position;
+      for(let k=0;k<p.count;k++){
+        const a=Math.atan2(p.getX(k),p.getZ(k)),h=p.getY(k);
+        const bulge=.008*Math.sin(3*a+2.3*i)+.004*Math.sin(7*a-1.7*i);
+        const scale=1+bulge/r;
+        const sag=.003*Math.sin(5*a+i)*Math.sin(pi*Math.min(1,h/pitch));
+        p.setXYZ(k,x+scale*p.getX(k),y+h+sag,cz+scale*p.getZ(k));
+      }
+      return g;
+    };
+    cloth.push(shape(lathe([[0,0],[r-.024,0],[r-.004,.012],[r,.034],[r-.003,.061],[r-.024,pitch],[0,pitch]],0,0,0,36)));
+    for(const dy of [.015,.035,.055])rope.push(shape(ring(r-(dy===.035?.002:.008),.008,0,dy,0)));
+    dark.push(shape(ring(r-.022,.005,0,.073,0)));
+    // Tuck both ends into the fibre. Reverse the stitch across short
+    // stretches of worn edging to show a few hand-laced repairs.
+    const bind=(a,lean,extra=0)=>{
+      const path=[[.009,-.019],[.017,.001],[.034,.009+extra],[.055,.004],[.066,-.019]].map(([h,dr])=>{
+        const theta=a+lean*(h-.037);
+        return new Vector3((r+dr)*Math.sin(theta),h,(r+dr)*Math.cos(theta));
+      });
+      rope.push(shape(new TubeGeometry(new CatmullRomCurve3(path),5,.0042,3)));
+    };
+    const count=32+i%4;
+    for(let j=0;j<count;j++){
+      const a=(j+.36*i+.08*Math.sin(2.7*j+i))*2*pi/count;
+      const repair=(i===2&&j<=2)||(i===5&&j>=27&&j<=30);
+      bind(a,repair?1.92:.67+.43*Math.sin(1.3*j+.56*i));
+      if(repair)bind(a,-1.92,.003);
     }
   }
   cedar.push(new CylinderGeometry(.436,.436,.085,36).translate(0,cover+.0425,z));
@@ -233,8 +256,8 @@ export function carvingBench(){
   }
   for(let i=0;i<5;i++){
     const x=-2.555+i*.512;
-    marble.push(box(.476,.37,.64,x,floor+.333,-3.45));
-    if(i===0||i===1||i===4)marble.push(box(.442,.336,.604,x,floor+.686,-3.45));
+    marble.push(quarryBlank(.476,.37,.64,x,floor+.333,-3.45,107+i));
+    if(i===0||i===1||i===4)marble.push(quarryBlank(.442,.336,.604,x,floor+.686,-3.45,214+i));
     shadows.push([x,floor,-3.45,.82,1.15]);
   }
   return {materials:{palePoros:poros,marbleTrim:marble,cedar,darkTimber:timber,
@@ -250,31 +273,69 @@ export function pottersWheel(){
     [.096,.348],[.096,top-.059],[0,top-.059]],x,0,z)];
   const head=lathe([[0,-.101],[.126,-.101],[.151,-.085],[r-.044,-.085],
     [r-.004,-.071],[r,-.057],[r,-.014],[r-.008,-.004],[r-.02,0],[0,0]],x,top,z,48);
-  // Continuous inner wall and clay foot. Subtle throwing ridges run all
-  // the way round the leather-soft shoulder of the unfinished pot.
-  const profile=[[0,0],[.099,0],[.104,.013],[.09,.023]];
-  for(let i=0;i<=56;i++){
-    const f=i/56,y=.03+f*.303;
-    const clay=.087+.077*Math.sin(pi*f)**1.17+.006*f+.00155*Math.sin(f*82);
-    profile.push([clay,y]);
+  // A thumb-compressed foot, lifted shoulder and rounded lip. Keep the
+  // wall thickness through the turn and carry each throwing line through
+  // the seam. The high shoulder is still slightly off centre on the wheel.
+  const profile=[[0,0],[.105,0],[.107,.004],[.105,.009],[.096,.014],[.09,.022]];
+  const n=96;
+  const rise=f=>.029+f*.30;
+  const body=f=>.089+.079*Math.pow(Math.sin(pi*f),1.24)*(1.16-.35*f)-.005*f;
+  for(let i=0;i<=n;i++)profile.push([body(i/n),rise(i/n)]);
+  profile.push([.085,.335],[.09,.34],[.091,.345],[.089,.349],[.085,.351],
+    [.08,.350],[.076,.347],[.074,.343],[.073,.336]);
+  for(let i=n;i>=0;i-=2)profile.push([body(i/n)-.012,rise(i/n)]);
+  profile.push([.053,.023],[0,.021]);
+  const vase=lathe(profile,x,top,z,64);
+  const pos=vase.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const dx=pos.getX(i)-x,dz=pos.getZ(i)-z,a=Math.atan2(dz,dx);
+    const h=Math.max(0,pos.getY(i)-top),f=h/.351;
+    const w=Math.max(0,Math.min(1,(h-.026)*40,(.339-h)*40));
+    const ridge=w*(.00125*Math.sin(273*h+2*Math.sin(34*h)+a)+.00042*Math.cos(553*h+a));
+    const radius=Math.hypot(dx,dz)+ridge+.0022*f*Math.sin(a*2+.67);
+    pos.setXYZ(i,x+radius*Math.cos(a)+.003*f*f,
+      top+h+.0018*f**5*Math.sin(a*3),z+radius*Math.sin(a));
   }
-  profile.push([.098,.342],[.097,.346],[.083,.346],[.082,.333]);
-  for(let i=54;i>=0;i-=3){
-    const f=i/56;
-    profile.push([.075+.077*Math.sin(pi*f)**1.17+.006*f,.03+f*.303]);
+  vase.computeVertexNormals();
+  // Average the coincident normals at the wrapped seam after shaping.
+  const normals=vase.attributes.normal, stride=profile.length;
+  for(let i=0;i<stride;i++){
+    const j=i+64*stride;
+    const v=new Vector3().fromBufferAttribute(normals,i)
+      .add(new Vector3().fromBufferAttribute(normals,j)).normalize();
+    for(const k of [i,j])normals.setXYZ(k,v.x,v.y,v.z);
   }
-  profile.push([0,.023]);
-  const vase=lathe(profile,x,top,z,40);
-  // Clay cuttings curl on the rim. Keep the whole strip above the disc
-  // rather than pitching a torus through the wood.
   const curls=[];
-  for(const [angle,r,size,arc] of [[.18,.254,.028,4.1],[.48,.304,.022,3.7],[1.96,.228,.033,4.62],[2.24,.278,.018,5.1]]){
-    const chip=new TorusGeometry(size,.0038,6,15,arc);
-    chip.scale(1,.68,1).rotateZ(-angle).rotateX(pi/2);
-    curls.push(chip.translate(x+Math.cos(angle)*r,top+.0038,z+Math.sin(angle)*r));
+  // Uneven bands of wet slip dragged under the hand. Flatten the ends
+  // and vary the width as the disc carries excess material around.
+  for(const [base,start,turn,width] of [[.107,.22,6.29,.024],[.135,1.26,4.3,.012],
+    [.16,2.56,4.97,.006],[.181,.93,2.5,.014],[.208,3.68,1.89,.006]]){
+    const ribbon=new TorusGeometry(base,.001,6,64,turn);
+    const p=ribbon.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const f=(i%65)/64,a=start+f*turn,t=pi*2*Math.floor(i/65)/6;
+      const q=.07+.93*Math.sin(pi*f)**.54;
+      const r=base+.008*f+.003*Math.sin(a*3)+
+        width*q*(.81+.16*Math.sin(a*7)+.08*Math.cos(a*11))*Math.cos(t);
+      p.setXYZ(i,x+r*Math.sin(a),top+.00135*q*(1+Math.sin(t)),z+r*Math.cos(a));
+    }
+    ribbon.computeVertexNormals();
+    curls.push(ribbon);
   }
-  for(const r of [.132,.159,.182,.214])
-    curls.push(new TorusGeometry(r,.0014,4,48,pi*1.79).rotateZ(r*41).rotateX(pi/2).translate(x,top+.0028,z));
+  // Shaved ribbons thin towards each broken end and curl over themselves.
+  for(const [a,d,size,turn] of [[.22,.259,.033,6.86],[.63,.29,.016,3.52],[2.08,.243,.041,5.51]]){
+    const curl=new TorusGeometry(size,.004,6,28,turn);
+    const p=curl.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const f=(i%29)/28,u=a+f*turn,t=pi*2*Math.floor(i/29)/6;
+      const w=.001+.004*Math.sin(f*pi)**.48;
+      const r=size*(.38+.83*f)+Math.cos(t)*w*.62;
+      p.setXYZ(i,x+d*Math.cos(a)+r*Math.sin(u),
+        top+w*(1+Math.sin(t))+.008*(1-f)**4,z+d*Math.sin(a)+r*.76*Math.cos(u));
+    }
+    curl.computeVertexNormals();
+    curls.push(curl);
+  }
   return {stone,timber,head,vase,curls};
 }
 

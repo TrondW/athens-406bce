@@ -134,7 +134,10 @@ function nodeTexture(root,name) {
 
 function feature(source,mesh,kind) {
   if(has(mesh,'wallProfile',4)&&(kind==='wallStone'||kind==='plaster'))return 'fort';
-  if(kind==='street'&&has(mesh,'cartOffset',1))return has(mesh,'bedrock',2)?'bedrock':'track';
+  if(kind==='street'&&has(mesh,'cartOffset',1)){
+    if(has(mesh,'marbleFines',1))return 'workshop';
+    return has(mesh,'bedrock',2)?'bedrock':'track';
+  }
   if(kind==='ivory')return 'finish';
   if(source.name==='Acropolis • worn court paving')return 'court';
   if(source.name==='Chambers · rubbed stone'&&has(mesh,'aux',4))return 'chamber';

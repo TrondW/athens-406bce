@@ -114,3 +114,36 @@ test('rotated fixtures block the walking capsule without blocking the doorway or
     for(let i=0;i<=30;i++)assert.equal(sample(0,2.2+.1*i).hitCount,0);
   }
 });
+
+test('each dry olive mat has tucked binding ends and a raised edge between them',()=>{
+  const {materials:m}=olivePress();
+  const mats=m.linenSack.map(g=>new Mesh(g,material));
+  const stitches=m.hempRope.filter(g=>g.type==='TubeGeometry'&&!g.parameters.closed);
+  const boxes=mats.map(({geometry})=>bounds(geometry));
+  const count=mats.map(()=>0);
+  for(const g of stitches){
+    const {position}=g.attributes;
+    const {tubularSegments:n,radialSegments:s}=g.parameters;
+    // Average each cross section, excluding the closing UV seam.
+    const centre=t=>{
+      const v=new Vector3();
+      for(let j=0;j<s;j++)v.add(new Vector3().fromBufferAttribute(position,t*(s+1)+j));
+      return v.divideScalar(s);
+    };
+    const start=centre(0);
+    const pack=boxes.findIndex(box=>box.containsPoint(start));
+    assert.ok(pack>=0);
+    count[pack]++;
+    const inset=t=>{
+      const pt=centre(t);
+      const origin=new Vector3(0,pt.y,press.z);
+      const dir=pt.clone().sub(origin);
+      const dist=dir.length();
+      const wall=new Raycaster(origin,dir.normalize()).intersectObject(mats[pack])[0];
+      return wall.distance-dist;
+    };
+    assert.ok(inset(0)>.004 && inset(n)>.004,'both cut ends lie inside the fibre');
+    assert.ok(inset(Math.floor(n/2))<0,'the binding wraps over the exposed edge');
+  }
+  assert.ok(count.every(n=>n>=30));
+});

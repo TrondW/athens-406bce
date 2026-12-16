@@ -113,11 +113,13 @@
       {
         "status": "open",
         "subject": "Athena Parthenos",
-        "evidence": "The lost sculpture held Nike and stood beside a shield.",
-        "model": "The revised cast bears a winged Nike and stands on an 8.065 m pedestal with a relief of Pandora. The Pallas and Hebe casts remain substitutes. The headdress, left arm and the full assemblage of attributes still need review.",
+        "evidence": "Newton describes the Varvakeion copy with its weight on the right leg, its left leg bent and its garment reaching the feet. Pausanias 1.24.7 also describes an ankle-length garment. Scholars differ over the precise interpretation of the costume.",
+        "model": "The gold drapery now falls straighter over the supporting leg. Its lower sweep remains an interpretation of the Giustiniani cast. A winged Nike and Pandora relief accompany the figure on the 8.065 m pedestal. Pallas and Hebe remain substitutes. The headdress, left arm and other attributes still need review.",
         "sources": [
           "https://www.ysma.gr/en/monuments/parthenon/",
-          "https://www.ascsa.edu.gr/uploads/media/hesperia/147073.pdf"
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147073.pdf",
+          "https://www.cambridge.org/core/journals/journal-of-hellenic-studies/article/abs/statuette-of-athene-parthenos/37DF80DA80F3C969E506BBBC46ED8346",
+          "https://d2aohiyo3d3idm.cloudfront.net/publications/virtuallibrary/0892360798.pdf#page=32"
         ],
         "view": "sanctuary"
       },

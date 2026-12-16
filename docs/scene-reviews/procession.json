@@ -16,11 +16,13 @@
       {
         "view": "v022",
         "subject": "Eponymous Heroes",
-        "status": "open",
-        "evidence": "The excavated stone enclosure occupies a later location.",
-        "model": "Review the earlier position and form of the notice monument.",
+        "status": "interpretation",
+        "evidence": "Aristophanes attests the Eponymous Heroes and public notices by the late fifth century. The surviving enclosure is fourth-century. Shear proposed a 9.70 × 2.35 m north–south foundation under the west end of the later Middle Stoa as the earlier site. Its identification is uncertain and no superstructure has been identified.",
+        "model": "One unfenced pedestal replaces the two western enclosures. We place the foundation 8 m from the Aiakeion’s northwest corner, slightly east of due north to clear the road edge. Ten bronze figures share a level cap above wooden notices. The exact bearing from the corner, elevation, materials, poses and board arrangement are conjectural.",
         "sources": [
-          "https://www.ascsa.edu.gr/uploads/media/hesperia/147592.pdf#page=60"
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147592.pdf#page=60",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147592.pdf#page=61",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147592.pdf#page=63"
         ]
       }
     ]

@@ -1,5 +1,5 @@
-// node pipeline/cart-study.mjs [--market] [--draft] [--check]
-// Export the architecture-only copyist route using runtime batch transforms.
+// node pipeline/cart-study.mjs [--scene=market|copyist|grove|tripods] [--draft] [--check]
+// Export a people-free street route using runtime batch transforms.
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -16,12 +16,13 @@ import {buildFestival} from '../src/living/festival.js';
 import {readReeds} from '../src/living/reeds.js';
 import {stillCamera} from '../tools/market-camera.js';
 import {hydriaView} from '../src/living/market-arrival.js';
-import {hydriaGeometry} from '../src/living/market.js';
+import {hydriaGeometry,createMarketGoats} from '../src/living/market.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {brushwork} from '../src/living/offerings.js';
 import {computeAthensSkyState,DEFAULT_DATE_406BCE} from '../src/geo/ephemeris.js';
 import {HERO_ENTERABLE_BUILDINGS,buildEnterableShell,waitForInteriorAssets} from '../src/streaming/interior_streamer.js';
 import {reviewRoute} from '../tools/city-scenes.mjs';
+import {streetVegetation} from './street-vegetation.mjs';
 import {studyDirectory} from './study-directory.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
@@ -77,10 +78,12 @@ festival.group.updateMatrixWorld(true);
 
 const center=new T.Vector3(222,ground(222,58),58);
 const local=new T.Matrix4().makeTranslation(-center.x,-center.y,-center.z);
-const bounds=new T.Box3(new T.Vector3(82,-30,-148),new T.Vector3(410,225,106));
-const market=process.argv.includes('--market');
+const bounds=new T.Box3(new T.Vector3(82,-30,-148),new T.Vector3(410,225,260));
+const sceneId=process.argv.find(s=>s.startsWith('--scene='))?.slice(8)||
+  (process.argv.includes('--market')?'market':'copyist');
+if(!['market','copyist','grove','tripods'].includes(sceneId))throw Error('Unknown street study '+sceneId);
 const origin=new T.Vector3(221.995,festival.group.getObjectByName('Tripods:wood').position.y,59.99);
-const sceneId=market?'market':'copyist';
+
 const shots=reviewRoute(new URLSearchParams({scene:sceneId,people:'0'})).route[0].views.map(v=>{
   let eye,aim,focus,vfov=v.fov??56;
   if(v.id==='study'||v.id==='hydria'){
@@ -134,9 +137,14 @@ function emit(g,pose,material,label,clip=false){
   }
   const blocks=[position.array,normal.array,index];
   const part={label,material,vertices:position.count,faces:index.length/3};
-  if(['pigment','trestle','garden'].includes(material)){
+  if(['pigment','trestle','garden','olive','goat'].includes(material)){
     part.paint=true;
-    blocks.push(color.array);
+    if(color.itemSize===3&&color.array instanceof Float32Array&&!color.normalized)blocks.push(color.array);
+    else {
+      const rgb=new Float32Array(color.count*3);
+      for(let j=0;j<color.count;j++)rgb.set([color.getX(j),color.getY(j),color.getZ(j)],3*j);
+      blocks.push(rgb);
+    }
   }
   if(material==='garden'){
     part.tissue=true;
@@ -146,7 +154,7 @@ function emit(g,pose,material,label,clip=false){
     part.paint=part.uv=part.slip=true;
     blocks.push(earth.array,uv.array,slip.array);
   }
-  if(material==='hydria'||material==='trestle'||(material==='atticRedFigure'&&uv)){
+  if(material.startsWith('tree-')||material==='hydria'||material==='trestle'||material==='olive'||(material==='atticRedFigure'&&uv)){
     part.uv=true;blocks.push(uv.array);
   }
   writePart(part,blocks);
@@ -169,7 +177,7 @@ function collect(group,finish,clip=false){
         m.getMatrixAt(i,mat);
         mat.premultiply(m.matrixWorld);
         const p=new T.Vector3().setFromMatrixPosition(mat);
-        if(Math.hypot(p.x-222,p.z-58)>33)continue;
+        if(!shots.some(s=>Math.hypot(p.x-center.x-s.eye[0],p.z-center.z-s.eye[2])<42))continue;
         let g=m.geometry;
         if(m.instanceColor&&material==='pigment'){
           g=g.clone();
@@ -185,6 +193,7 @@ function collect(group,finish,clip=false){
 }
 try{
   emit(terrain,new T.Matrix4(),'earth','Attica terrain',true);
+  if(sceneId==='grove'||sceneId==='tripods')await streetVegetation({emit,shots,center,root,temp,terrain,bounds});
   const {archetypes,placements,terraces,stairTiers}=buildAthensNeighborhoods({layoutOnly:true});
   const pose=q=>new T.Matrix4().makeRotationY(q.rotY).scale(new T.Vector3(q.scaleX,q.scaleY,q.scaleZ))
     .setPosition(q.x,q.y,q.z);
@@ -210,7 +219,7 @@ try{
       if(/bronze|wreath/.test(m.name))return 'bronze';
       return 'marbleTrim';
     }
-    if(m.material.name==='athens-road-kerb-pbr')return 'limestone';
+    if(/tripods-(weathered-curb|loose-curb|stone-gutter)/.test(m.name)||m.material.name==='athens-road-kerb-pbr')return 'limestone';
     if(/athens-road|athens-beaten-earth/.test(m.material.name))return 'road';
   },true);
   const cartFinishes=[
@@ -241,16 +250,36 @@ try{
   });
   collect(festival.group,m=>{
     if(!m.name.startsWith('Tripods:'))return;
+    if(m.name==='Tripods:street-olive')return 'olive';
     if(m.name==='Tripods:wood')return 'trestle';
     if(m.name==='Tripods:market-garden')return 'garden';
     if(m.name==='Tripods:painted-offerings')return 'offering';
     return m.geometry.attributes.color?'pigment':'cedar';
   });
+  const bytes=readFileSync(join(root,'external_assets/market/kid.glb'));
+  const file=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+  const goatGeo=file.scene.getObjectByProperty('isMesh',true).geometry;
+  for(const goat of createMarketGoats(goatGeo,floor,ground)){
+    if(!bounds.containsPoint(goat.position))continue;
+    goat.userData.poseAt(1);
+    goat.updateMatrixWorld(true);
+    const pose=goat.geometry.clone(),point=new T.Vector3();
+    const vertices=pose.attributes.position;
+    for(let i=0;i<vertices.count;i++){
+      goat.getVertexPosition(i,point);
+      vertices.setXYZ(i,point.x,point.y,point.z);
+    }
+    pose.morphAttributes={};
+    pose.computeBoundingBox();
+    pose.computeVertexNormals();
+    emit(pose,goat.matrixWorld,'goat',goat.name);
+  }
   const jar=new T.Matrix4().makeRotationY(-1.01).setPosition(origin);
   emit(hydriaGeometry(),jar,'hydria','Orpheus Painter');
   const motif=brushwork().image;
   writeFileSync(join(temp,'motif.bin'),motif.data);
-  const required=['athens-wooden-handbarrows','athens-handbarrows-iron-strapping','tripods-prize-stone',
+  if(parts.filter(p=>p.material==='goat').length!==2)throw Error('Expected both street goats');
+  const required=['Tripods:street-olive','athens-wooden-handbarrows','athens-handbarrows-iron-strapping','tripods-prize-stone',
     'athens-wicker-baskets-tall','agora:storage-pithoi-sealed','polyhaven-attic-red-figure-vases','polyhaven-terracotta-cooking-pots',
     'Doorway:herm-head','Street:herm-heads','road-street_of_tripods','Tripods:market-garden','Tripods:painted-offerings','Tripods:wood'];
   for(const key of required){
@@ -261,7 +290,7 @@ try{
   console.log(parts.length,'parts',parts.reduce((n,p)=>n+p.faces,0),'triangles',shots.length,'shots');
   if(!process.argv.includes('--check')){
     const draft=process.argv.includes('--draft');
-    const folder=studyDirectory(join(root,'out/city-loop'),(market?'market':'cart')+(draft?'-draft':''));
+    const folder=studyDirectory(join(root,'out/city-loop'),(sceneId==='copyist'?'cart':sceneId)+(draft?'-draft':''));
     const blender=process.env.BLENDER||(process.platform==='darwin'?'/Applications/Blender.app/Contents/MacOS/Blender':'blender');
     execFileSync(blender,['-b','-t','8','--factory-startup','--disable-autoexec','--python-exit-code','1',
       '--python',join(root,'pipeline/cart_study.py'),'--',temp,folder,...(draft?['--draft']:[])],{stdio:'inherit'});

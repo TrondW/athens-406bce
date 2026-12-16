@@ -66,3 +66,25 @@ test('the Phaleric curtain blocks passage through the rendered wall along its fu
     }
   }
 });
+
+test('Ilissos preserves a continuous moulding above the full 47 cm frieze on all four sides',()=>{
+  const temple=prostyleTemple(options);
+  const mesh=new Mesh(temple.marble.geometry(),new MeshBasicMaterial({side:DoubleSide}));
+  const {hF,hA,hC,cymaBed:{height,depth}}=p.cornice;
+  near(hF,.47);
+  near(depth/height,1/1.28);
+  near(hA+hF+height+hC,s.entablature);
+  const base=s.colH+hA+hF;
+  for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const ray=new Raycaster(new Vector3(),new Vector3(-u,0,-v));
+    function face(offset,y){
+      ray.ray.origin.set(10*u+offset*v,y,10*v-offset*u);
+      return 10-ray.intersectObject(mesh)[0].distance;
+    }
+    const z=face(0,base-.02);
+    near(face(0,base-.45),z);
+    for(const [t,d] of [[.12,.015],[.473,.512],[.932,.99]]){
+      for(const x of [-1.4,-.2,.01,.54,1.3])near(face(x,base+t*height),z+d*depth);
+    }
+  }
+});

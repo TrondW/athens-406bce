@@ -8,6 +8,8 @@ import {buildAtticaCoreGeometry, buildAtticaTerrainGroup} from '../src/world/ath
 import {buildAthensRoadsAndWaterworks, tripodsGround} from '../src/city/athens_roads.js';
 import {buildAthensLivingProps} from '../src/city/athens_living_props.js';
 import {buildFestival} from '../src/living/festival.js';
+import {oliveGravel} from '../src/living/olive-gravel.js';
+import {kidPlacements} from '../src/living/market.js';
 import {offerings} from '../src/living/offerings.js';
 
 const city = new T.Group();
@@ -66,6 +68,30 @@ function gap({x,y,z}) {
   return y - ray.intersectObjects(supports)[0].point.y;
 }
 
+test('all nine street olive roots emerge from the sloping verge, with their tips buried', () => {
+  const ground=city.getObjectByName('athens-406bce-living-props').userData.tripodsGround;
+  const tree=buildFestival((x,z)=>ground(x,z)+.3,{addCylinder(){}},null,ground)
+    .group.getObjectByName('Tripods:street-olive');
+  tree.updateWorldMatrix(true,false);
+  const {position}=tree.geometry.attributes;
+  const point=i=>new T.Vector3().fromBufferAttribute(position,i).applyMatrix4(tree.matrixWorld);
+  // After the trunk, each root has ten rings and a duplicated UV seam.
+  const heights=[];
+  for(let i=0;i<9;i++){
+    const ring=45*23+13*10*i;
+    const tip=point(ring),knee=point(ring+6*13);
+    heights.push(ground(tip.x,tip.z));
+    assert.ok(Math.abs(gap(tip)-(tip.y-heights.at(-1)))<.0001);
+    for(let j=0;j<13;j++){
+      const v=point(ring+j);
+      const depth=ground(v.x,v.z)-v.y;
+      assert.ok(depth>.09 && depth<.16);
+    }
+    assert.ok(knee.y-ground(knee.x,knee.z)>.2);
+  }
+  assert.ok(Math.max(...heights)-Math.min(...heights)>.25);
+});
+
 test('one solid bevelled curb leaves a clear landing in front of the victory tripod', () => {
   const name = 'tripods-weathered-curb-blocks';
   assert.equal(components(name).length, 1);
@@ -92,6 +118,22 @@ test('the headless bake and live street seat all six painted offerings on the sa
   const pots = (support, walk) => buildFestival(walk, {addCylinder(){}}, null, support)
     .group.getObjectByName('Tripods:painted-offerings').geometry.attributes.position.array;
   assert.deepEqual(pots(baked,heightAt), pots(live,(x,z) => heightAt(x,z)+.07));
+  const ware=buildFestival(heightAt,{addCylinder(){}},null,live)
+    .group.getObjectByName('Tripods:painted-offerings').geometry;
+  const {position,uv}=ware.attributes;
+  // Use independent downward raycasts against the game meshes. Every
+  // lowest ring has 64 segments and a closing UV seam.
+  const feet=offerings.map(()=>[]);
+  for(let i=0;i<position.count;i++){
+    const t=uv.getY(i)*offerings.length;
+    if(t%1>.0081)continue;
+    feet[Math.floor(t)].push(gap(new T.Vector3().fromBufferAttribute(position,i)));
+  }
+  for(const ring of feet){
+    assert.equal(ring.length,65);
+    assert.ok(Math.max(...ring)<.0005,'visible gap at the downhill edge');
+    assert.ok(Math.min(...ring)>-.01,'foot buried in the verge');
+  }
 });
 
 test('all 27 bronze feet contact the local grade around their flared rims', () => {
@@ -209,5 +251,22 @@ test('all wicker loads sit squarely on the cart boards and clear both side rails
       checked++;
     }
     assert.equal(checked,i%2===0?1:2,'cart '+i+' missing its basket');
+  }
+});
+
+test('limestone chips have buried skirts, exposed crowns and a clear resting area',()=>{
+  const ground=city.getObjectByName('athens-406bce-living-props').userData.tripodsGround;
+  const {position:p,normal}=oliveGravel(ground,kidPlacements).attributes;
+  assert.deepEqual(p.array,oliveGravel(ground,kidPlacements).attributes.position.array);
+  assert.ok(p.count>2000&&p.count<20000);
+  assert.equal(p.count%9,0);
+  for(let i=0;i<p.count;i+=9){
+    // A sector contains one top triangle, then its two side triangles.
+    const height=j=>p.getY(j)-ground(p.getX(j),p.getZ(j));
+    assert.ok(height(i+3)<0&&height(i+4)<0);
+    assert.ok(height(i+2)>.001&&height(i+2)<.055);
+    assert.ok(normal.getY(i)>0);
+    for(const [x,z,,s] of kidPlacements)
+      assert.ok(Math.hypot(x-p.getX(i+3),z-p.getZ(i+3))>=.69*s);
   }
 });

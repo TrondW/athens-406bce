@@ -40,13 +40,25 @@
       },
       {
         "view": "v085",
+        "subject": "Moulding above the Ionic frieze",
+        "status": "corrected",
+        "evidence": "Miles reproduces Stuart’s section of the cornice in figure 2, profiles K and M. The table on page 322 gives a depth to height ratio of 1 to 1.28 for the cyma reversa beneath the projecting cornice.",
+        "model": "A continuous curved marble moulding replaces the row of dentils and egg-and-dart above the frieze. Its profile approximates K. The 103 mm height is a reconstruction within the existing entablature. The four corners join on a diagonal.",
+        "sources": [
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147912.pdf#page=13",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147912.pdf#page=14"
+        ]
+      },
+      {
+        "view": "v085",
         "subject": "Sculpted Ionic frieze",
         "status": "open",
         "evidence": "Parts of six slabs survive from a continuous frieze attributed to this building. The Perseus catalogue gives a height of 0.47 m and relief of 45 mm. Slabs B and C show seated and standing figures. The complete sequence and its meaning remain uncertain.",
-        "model": "The band above the architrave is the right height but still plain. Model the relief from the documented slabs and distinguish any proposed placement or continuation from the surviving carving.",
+        "model": "The 0.47 m field below the curved moulding is still plain. Reconstruct the attested carving from measured slabs. The possible adjacency of B and C does not establish their position on the building. Leave the lost continuation unspecified.",
         "sources": [
           "https://perseus-aa.github.io/items/aa_2006.html",
-          "https://www.journals.uchicago.edu/doi/10.2307/503796"
+          "https://www.journals.uchicago.edu/doi/10.2307/503796",
+          "https://www.ascsa.edu.gr/uploads/media/hesperia/147912.pdf#page=4"
         ]
       }
     ]

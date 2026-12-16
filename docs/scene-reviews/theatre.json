@@ -12,6 +12,39 @@
         "sources": [
           "https://wilcoxcollection.ku.edu/s/wilcox/item/14659"
         ]
+      },
+      {
+        "view": "theatre",
+        "subject": "Fifth-century stage house",
+        "status": "corrected",
+        "evidence": "Diazoma describes a timber frame with earthen infill before the fourth-century stone building and side stages. Other studies treat the fifth-century structure as temporary. The later colonnaded façade belongs to a further remodelling.",
+        "model": "A low timber skene with plastered infill and one central opening faces the orchestra. Rear access, the flat roof deck, pigment patterns, retaining courses and the costume rail are reconstructions. The former paired porticoes, wings and tiled gables remain in the comparison skyline.",
+        "sources": [
+          "https://diazoma.gr/en/theaters/theatre-of-dionysos/",
+          "https://www.cambridge.org/core/books/greek-tragedy-after-the-fifth-century/theatre-performance-after-the-fifth-century/5271167C3C4968B4D9A7AD9D1596D556",
+          "https://www.logeion.upatras.gr/sites/logeion.upatras.gr/files/pdffiles/LOGEION_10_2020_02_Pohlmann.pdf"
+        ]
+      },
+      {
+        "view": "auditorium",
+        "subject": "Reserved front seats",
+        "status": "interpretation",
+        "evidence": "Diazoma dates stone front seats of honour to the period of the wooden theatre. The monumental radial seating visible today dates largely to the fourth century BCE. The precise fifth-century outline is disputed.",
+        "model": "Plain stone slabs replace the elaborate wooden armchairs in the front row. The remaining benches retain their timber surfaces. The existing curve of the auditorium, stone risers and circular orchestra remain approximate and require a separate review against the early postholes.",
+        "sources": [
+          "https://diazoma.gr/en/theaters/theatre-of-dionysos/",
+          "https://www.logeion.upatras.gr/sites/logeion.upatras.gr/files/pdffiles/LOGEION_10_2020_02_Pohlmann.pdf#page=4"
+        ]
+      },
+      {
+        "view": "theatre",
+        "subject": "Stage crane",
+        "status": "interpretation",
+        "evidence": "Late fifth-century plays used a stage crane. A recent study reconstructs a pivoting, counterweighted beam behind the skene with a near-horizontal resting position.",
+        "model": "The earlier unsupported beam now rests on a timber fork with a bronze axle. The short end carries a bound ballast block. Location, proportions, materials and the suspended loop are estimates.",
+        "sources": [
+          "https://www.cambridge.org/core/books/technologies-of-the-marvellous-in-ancient-greek-religion/greek-tragedy-and-mechanical-epiphany/DDCDC34C7134E21C2A7AA1231998D137"
+        ]
       }
     ]
   }

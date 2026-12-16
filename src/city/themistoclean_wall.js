@@ -14,6 +14,7 @@ import { bronzeMaterial } from '../materials/metal.js';
 import { getPbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, perturbWorldNormal, voronoiPatchNoise } from '../materials/pbr_textures.js';
 import { heightAt } from '../world/athens_heightfield.js';
 import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, LONG_WALLS, ANCIENT_ROADS, gatePlan, gateCourt } from './athens_master_plan.js';
+import {stoneFaces,stoneBed,coreWidth} from './kerameikos-stone.js';
 import { mulberry32 } from '../core/rng.js';
 
 function nonIdx(g) {
@@ -650,11 +651,10 @@ function pushContinuousRibbon(targetList, stations, nx, nz, {
 }
 
 /**
- * Build a historically accurate 479/406 BCE continuous terrain-following fortified curtain wall
- * (Kerameikos Themistoclean Wall: continuous coursed limestone ashlar socle + stone water-table
- * stringcourse + unbroken sun-dried mudbrick/lime-stucco emplekton superstructure + continuous
- * parapet walkway with stepped crenellated merlons & terracotta saddle coping + towers & gates).
- * ZERO modern precast segmented bays, ZERO vertical pilasters, ZERO cartoon base spheres!
+ * Build the terrain-following curtain. Near the Sacred Gate the masonry
+ * follows the phase-2 interpretation in Theocharaki (2011), p. 112.
+ * The reconstructed upper works include plastered mudbrick and a
+ * continuous parapet walk with terracotta coping.
  */
 function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map(), towerSpacing = 60, wallH = 7.2, thick = 3.2, name = 'wall', doubleBattlements = false, sharedMats }) {
   const group = new THREE.Group();
@@ -670,14 +670,17 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
   const towerTransforms = [];
   const gateSpecs = [];
 
-  const socleH = 3.75;         // Bold 3.75m battered coursed limestone ashlar socle (~44% of wall height!)
+  // Keep the existing crown alignment and the distant Long Walls. A
+  // lower stone bed replaces the high band on the urban circuit.
+  const fitted=[];
+  const socleH = isLongWall ? 3.75 : stoneBed;
   const stringH = 0.44;        // Prominent projecting stone water-table stringcourse casting a crisp horizontal shadow band
   const corniceH = 0.42;       // Deep overhanging stone parapet drip cornice under battlements
   const breastH = 0.88;        // Continuous mudbrick/stucco breastwork wall
   const merlonH = 1.48;        // Bold stepped Classical battlements (epalxeis) with crisp shadow relief
   const yStringBot = socleH;
-  const yStringTop = socleH + stringH;
-  const yRampartTop = yStringTop + (wallH - 0.95);
+  const yStringTop = isLongWall ? socleH + stringH : socleH;
+  const yRampartTop = wallH + 3.24; // Existing crown datum in metres above local grade.
   const yCorniceTop = yRampartTop + corniceH;
   const yBreastTop = yCorniceTop + breastH;
   const halfT = thick * 0.5;
@@ -737,36 +740,53 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       stations = next;
     }
 
-    // 1. Stepped battered coursed limestone ashlar socle (bold stepped base plinth + upper ashlar batter for real 3D relief!)
-    pushContinuousRibbon(socleGeos, stations, nx, nz, {
-      y0Offset: -4.8,
-      y1Offset: 1.45,
-      halfBotOut: halfT + 0.64,
-      halfBotIn: halfT + 0.32,
-      halfTopOut: halfT + 0.44,
-      halfTopIn: halfT + 0.22,
-      includeTop: true,
-    });
-    pushContinuousRibbon(socleGeos, stations, nx, nz, {
-      y0Offset: 1.35,
-      y1Offset: yStringBot,
-      halfBotOut: halfT + 0.34,
-      halfBotIn: halfT + 0.20,
-      halfTopOut: halfT + 0.20,
-      halfTopIn: halfT + 0.10,
-      includeTop: true,
-    });
+    // The phase-2 repair is securely attested only in the Kerameikos.
+    // Limit the fitted faces to the western approach and Dipylou run.
+    const kerameikos=closed && [gate0,gate1].some(g=>g?.id==='sacred'||g?.id==='dipylon');
+    if(!isLongWall){
+      const half=halfT+.29;
+      const core=kerameikos?coreWidth(2*half)*.5:half;
+      pushContinuousRibbon(socleGeos,stations,nx,nz,{
+        y0Offset:-4.8,y1Offset:socleH,
+        halfBotOut:core,halfTopOut:core,halfBotIn:core,halfTopIn:core,
+      });
+      if(kerameikos){
+        const stone=stoneFaces(40600+i*1024);
+        stone.curtain(stations,half);
+        fitted.push(stone.finish('curtain-'+i,sharedMats.limestone));
+      }
+    }else{
+      // Retain the distant Long Walls profile.
+      pushContinuousRibbon(socleGeos, stations, nx, nz, {
+        y0Offset: -4.8,
+        y1Offset: 1.45,
+        halfBotOut: halfT + 0.64,
+        halfBotIn: halfT + 0.32,
+        halfTopOut: halfT + 0.44,
+        halfTopIn: halfT + 0.22,
+        includeTop: true,
+      });
+      pushContinuousRibbon(socleGeos, stations, nx, nz, {
+        y0Offset: 1.35,
+        y1Offset: yStringBot,
+        halfBotOut: halfT + 0.34,
+        halfBotIn: halfT + 0.20,
+        halfTopOut: halfT + 0.20,
+        halfTopIn: halfT + 0.10,
+        includeTop: true,
+      });
 
-    // 2. Bold overhanging stone water-shedding stringcourse (casts horizontal shadow line separating pale stone socle & mudbrick!)
-    pushContinuousRibbon(socleGeos, stations, nx, nz, {
-      y0Offset: yStringBot,
-      y1Offset: yStringTop,
-      halfBotOut: halfT + 0.38,
-      halfBotIn: halfT + 0.14,
-      halfTopOut: halfT + 0.30,
-      halfTopIn: halfT + 0.12,
-      includeTop: true,
-    });
+      // Cap the two stepped courses.
+      pushContinuousRibbon(socleGeos, stations, nx, nz, {
+        y0Offset: yStringBot,
+        y1Offset: yStringTop,
+        halfBotOut: halfT + 0.38,
+        halfBotIn: halfT + 0.14,
+        halfTopOut: halfT + 0.30,
+        halfTopIn: halfT + 0.12,
+        includeTop: true,
+      });
+    }
 
     // 3. Sun-dried mudbrick/lime-stucco (emplekton) superstructure
     pushContinuousRibbon(rampartGeos, stations, nx, nz, {
@@ -853,17 +873,15 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
         copingGeos.push(makeSlopedWallBox(merlonW + 0.16, 0.11, 0.34, mx, yMid + yBreastTop + merlonH + 0.30, mz, slopePitch));
       }
 
-      // Round 46 [crop_16 / 21 V8]: Authentic spaced battered fieldstone socle counterforts (every 26m along lower stone base ONLY!)
-      // — eliminates the modern segmented concrete-fence vertical pilaster stripes & dark corrugated horizontal bars while preserving ancient relief!
       if (!isLongWall && bSide === -1) {
         const counterfortPitch = 26.0;
         const bStart = dStart + 13.0;
         const bEnd = dEnd - 13.0;
-        for (let bd = bStart; bd <= bEnd; bd += counterfortPitch) {
+        for (let bd = bStart; !kerameikos && bd <= bEnd; bd += counterfortPitch) {
           const by = sampleStationY(bd);
           const bxBase = p0[0] + tx * bd - nx * (halfT + 0.40);
           const bzBase = p0[1] + tz * bd - nz * (halfT + 0.40);
-          // Stepped lower battered stone counterfort pier rising cleanly through ashlar socle to stringcourse
+          // Projecting base on the remaining sectors.
           socleGeos.push(makeSlopedWallBox(1.52, socleH + 1.8, 0.78, bxBase, by + (socleH - 1.8) * 0.5, bzBase, 0));
           socleGeos.push(makeSlopedWallBox(1.66, 0.34, 0.90, bxBase, by + yStringTop - 0.04, bzBase, 0));
         }
@@ -1078,6 +1096,8 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     const th = isMajor ? 15.0 : 12.2;
     let worstCornerGap = 0;
 
+    const dressed=['dipylon','sacred'].includes(gs.gate.id)?stoneFaces(95000+gs.gate.idx*100):null;
+    const backing=width=>dressed?coreWidth(width):width;
     // Flanking twin stone gate towers with per-corner terrain-seated 2-tier stepped stone plinths, ashlar courses & quoins
     for (const side of [-1, 1]) {
       const tx = side * offset;
@@ -1096,17 +1116,22 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       const lowerBot = Math.min(-3.8, minCornerRel - 2.6);
       const lowerTop = Math.max(1.08, maxCornerRel + 0.42);
       const lowerH = lowerTop - lowerBot;
-      const upperH = 1.48;
+      const upperH = dressed ? .72 : 1.48;
       const upperTop = lowerTop + upperH;
       if (lowerBot > minCornerRel) worstCornerGap = Math.max(worstCornerGap, lowerBot - minCornerRel);
 
       // 2-tier stepped ashlar stone plinth base seating tower deeply into sloped terrain (0 floating corners!)
-      const plinthLower = new THREE.Mesh(new THREE.BoxGeometry(tw + 1.62, lowerH, td + 1.62), socleMat);
+      if(dressed){
+        const foot=Math.max(lowerBot,minCornerRel-.45);
+        dressed.plinth(tx,tw/2+.81,td/2+.81,foot,lowerTop,toWorldXZ,y);
+        dressed.plinth(tx,tw/2+.42,td/2+.42,lowerTop,upperTop,toWorldXZ,y);
+      }
+      const plinthLower = new THREE.Mesh(new THREE.BoxGeometry(backing(tw + 1.62), lowerH, backing(td + 1.62)), socleMat);
       plinthLower.position.set(tx, (lowerBot + lowerTop) * 0.5, 0);
       plinthLower.receiveShadow = true;
       g.add(plinthLower);
 
-      const plinthUpper = new THREE.Mesh(new THREE.BoxGeometry(tw + 0.84, upperH, td + 0.84), socleMat);
+      const plinthUpper = new THREE.Mesh(new THREE.BoxGeometry(backing(tw + 0.84), upperH, backing(td + 0.84)), socleMat);
       plinthUpper.position.set(tx, lowerTop + upperH * 0.5, 0);
       plinthUpper.castShadow = true;
       plinthUpper.receiveShadow = true;
@@ -1541,6 +1566,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       ringBoss.position.set(doorX - side * 0.32, doorBaseY + 2.34, doorZ - doorLen * 0.28);
       g.add(ringBoss);
     }
+    if(dressed)fitted.push(dressed.finish('plinths-'+gs.gate.id,sharedMats.limestone));
     gateAudit.push({ id: gs.gate.id, worstCornerGap: Number(worstCornerGap.toFixed(3)), hasThreshold: true, bollards: 4, pivotSockets: 2 });
     group.add(g);
   }
@@ -1593,7 +1619,8 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     m.name = `${name}:batched-${b.castShadow ? 'shadow' : 'fast'}`;
     group.add(m);
   }
-
+  // Each small sector retains its indexed faces and its own culling bounds.
+  for(const mesh of fitted)group.add(mesh);
   return group;
 }
 
@@ -1881,6 +1908,7 @@ export function buildAthensFortifications() {
   const gateMap = new Map(HISTORIC_GATES.map((g) => [g.idx, g]));
   const sharedMats = {
     socleMat: createWallStoneSocleMaterial(),
+    limestone: marbleMaterial({variant:'limestone',vertexColors:true,coursing:0}),
     mudbrickMat: createWallMudbrickMaterial(),
     porosMat: createGateAshlarMaterial(),
     thresholdMat: marbleMaterial({ variant: 'pentelic', tint: 0xcfc2ab, roughness: 0.84 }),

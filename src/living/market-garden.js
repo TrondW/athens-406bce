@@ -1,3 +1,4 @@
+import {offeringSeat,offerings} from './offerings.js';
 import {surfaceRelief} from '../materials/relief.js';
 // Small botanical details are built once and stay together in a single
 // indexed draw. The stems bend in the breeze. Cut petals remain on the boards.
@@ -27,10 +28,13 @@ export function gardenMesh(tableY,groundY) {
   return plants(tableY,groundY,null);
 }
 
-export function votiveCuttings(floor,offerings) {
+export function votiveCuttings(floor,positions=offerings) {
   const stems=[0,5].map(i=>{
-    const [x,z,h]=offerings[i];
-    return [x,floor(x,z)+h-.021,z];
+    // Position-only layouts retain the foot profile of the vessel at this slot.
+    const [x,z,h,turn,form=offerings[i][4]]=positions[i];
+    // The water stays horizontal, centred on the tilted neck at fill height.
+    const level=v(0,h-.054,0).applyMatrix4(offeringSeat(floor,[x,z,h,turn,form]));
+    return [level.x,level.y+.054,level.z];
   });
   return plants(0,0,stems);
 }

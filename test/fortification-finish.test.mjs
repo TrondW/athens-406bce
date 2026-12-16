@@ -80,6 +80,14 @@ test('WebGL keeps terrain contact and oriented joints on masonry only, including
   const texture=()=>new T.Texture();
   const {convert}=createGLFinishes({textures:{stone:texture(),plaster:texture()},
     pbr:()=>({map:texture(),armMap:texture()})});
+  // The fitted blocks carry real bevels and a quarry tint. A second
+  // rectangular joint pattern would run straight across the wedges.
+  const fitted=ring.getObjectByName('Kerameikos:limestone-curtain-20');
+  const facade=convert(fitted.material,fitted);
+  const stone={...ShaderLib.standard,uniforms:{}};
+  facade.onBeforeCompile(stone);
+  assert.equal(facade.vertexColors,true);
+  assert.doesNotMatch(stone.fragmentShader,/#define AF_FORT/);
   const styles=[13,14,15,15,16];
   const ready=new Set();
   for(const [i,m] of samples.entries()){
@@ -107,7 +115,8 @@ test('WebGPU builds the gate, tower, coping and both curtain finishes from real 
   const renderer=new T.WebGPURenderer({canvas:{width:720,height:405,style:{},addEventListener(){}}});
   renderer.backend.device={limits:{maxUniformBufferBindingSize:65536}};
   renderer.hasFeature=renderer.hasCompatibility=()=>false;
-  for(const m of samples){
+  const facing=ring.getObjectByName('Kerameikos:limestone-curtain-0');
+  for(const m of [...samples,facing]){
     const b=renderer.backend.createNodeBuilder(m,renderer);
     b.camera=new T.PerspectiveCamera();
     b.scene=new T.Scene();
@@ -116,4 +125,63 @@ test('WebGPU builds the gate, tower, coping and both curtain finishes from real 
     assert.equal(b.vertexShader.includes('wallProfile'),!!m.geometry.attributes.wallProfile);
     assert.doesNotMatch(b.vertexShader+b.fragmentShader,/\b(?:undefined|NaN|Infinity)\b/);
   }
+});
+
+test('the Kerameikos bed is filled by seeded trimmed masonry, wedges and occasional reused blocks',async()=>{
+  const {courseBlocks,stoneBed}=await import('../src/city/kerameikos-stone.js');
+  for(const length of [8.22,11.22,58.71,178.32]){
+    const blocks=courseBlocks(length,-.43,stoneBed,406);
+    assert.deepEqual(blocks,courseBlocks(length,-.43,stoneBed,406));
+    let area=0;
+    for(const {outline,kind,depth} of blocks){
+      assert.ok(depth>0&&depth<.035);
+      assert.equal(outline.length===3,kind==='wedge');
+      const u=outline.reduce((a,p)=>a+p[0],0)/outline.length;
+      const v=outline.reduce((a,p)=>a+p[1],0)/outline.length;
+      for(let i=0;i<outline.length;i++){
+        const [x,y]=outline[i],[X,Y]=outline[(i+1)%outline.length];
+        const triangle=((X-x)*(v-y)-(Y-y)*(u-x))/2;
+        assert.ok(triangle>0,'inverted face');
+        area+=triangle;
+      }
+    }
+    assert.ok(Math.abs(area-length*(stoneBed+.43))<1e-8);
+  }
+});
+
+test('Kerameikos facings stay inside the gate footings and leave the upper wall clear',async()=>{
+  const {stoneBed}=await import('../src/city/kerameikos-stone.js');
+  const {THEMISTOCLEAN_WALL_RING:pts,gatePlan}=await import('../src/city/athens_master_plan.js');
+  const sections=ring.children.filter(m=>m.name.startsWith('Kerameikos:limestone-'));
+  assert.equal(sections.length,5);
+  let triangles=0;
+  for(const m of sections){
+    const {limestone,wedge,poros}=m.userData.masonry;
+    assert.ok(limestone>wedge&&wedge>0&&poros>0);
+    const {position:p,normal:n,color}=m.geometry.attributes;
+    triangles+=m.geometry.index.count/3;
+    assert.equal(color.count,p.count);
+    assert.equal(m.geometry.attributes.uv.count,p.count);
+    assert.equal(m.material.vertexColors,true);
+    assert.equal(m.material.name,'stone:limestone');
+    assert.ok(n.array.every(Number.isFinite));
+    const name=m.name.split('-').at(-1);
+    let check;
+    if(m.name.includes('plinths')){
+      const gate=HISTORIC_GATES.find(g=>g.id===name);
+      const {tw,td,offset}=gatePlan(gate);
+      const [x,z]=pts[gate.idx],[a,b]=pts[(gate.idx+1)%pts.length];
+      const length=Math.hypot(a-x,b-z),tx=(a-x)/length,tz=(b-z)/length;
+      check=(X,Z)=>Math.abs(Math.abs((X-x)*tx+(Z-z)*tz)-offset)<=tw/2+.811&&
+        Math.abs((X-x)*tz-(Z-z)*tx)<=td/2+.811;
+    }else{
+      const i=Number(name),[x,z]=pts[i],[a,b]=pts[(i+1)%pts.length];
+      const len=Math.hypot(a-x,b-z);
+      check=(X,Z)=>Math.abs((X-x)*(b-z)-(Z-z)*(a-x))/len<=1.891;
+    }
+    for(let j=0;j<p.count;j++)assert.ok(check(p.getX(j),p.getZ(j)),m.name);
+  }
+  assert.ok(triangles<60000);
+  assert.ok(stoneBed>1.70&&stoneBed<2);
+  assert.equal(root.getObjectByName('long-wall-north').children.some(m=>m.name.startsWith('Kerameikos:')),false);
 });

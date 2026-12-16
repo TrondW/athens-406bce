@@ -1,3 +1,4 @@
+import {roadsideMarkers,plotGeometry,roadsideAltars,touchesBurialPlot} from './kerameikos-plots.js';
 import {mountHermHeads} from '../streaming/doorway-herm.js';
 import {storageJars} from './storage-jars.js';
 import {barrowPose,barrowCargo} from './barrow.js';
@@ -9,6 +10,8 @@ import {barrowPose,barrowCargo} from './barrow.js';
 //   - Acropolis Votive Statues, Inscribed Decree Stelai, Sacrificial Braziers, & Street-Corner Herms
 import * as THREE from 'three/webgpu';
 import { fantasy } from '../data/period.js';
+import { earlierHeroesPlan } from '../arch/eponymous-heroes.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
   color, vec2, vec3, vec4, float, uv, attribute, positionLocal, positionGeometry, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix, transformNormalByViewMatrix, time,
@@ -564,7 +567,7 @@ function createLeukomataDecreeMaterial() {
     .mul(smoothstep(0.12, 0.15, v)).mul(float(1.0).sub(smoothstep(0.85, 0.88, v)));
   // Crisp horizontal rows of painted Greek letters
   const lineWave = smoothstep(0.58, 0.80, sin(v.mul(115.0)).mul(0.5).add(0.5));
-  const wordBreak = smoothstep(0.24, 0.42, mx_noise_float(vec3(u.mul(20.0), v.mul(52.0), float(1.7))).mul(0.5).add(0.5));
+  const wordBreak = smoothstep(0.24, 0.42, mx_noise_float(vec3(u.mul(20.0), v.mul(52.0), wp.z.mul(0.73))).mul(0.5).add(0.5));
   const inkMask = inMargins.mul(lineWave).mul(wordBreak);
   const rubricBand = smoothstep(0.78, 0.83, v).mul(float(1.0).sub(smoothstep(0.85, 0.89, v))).mul(inMargins);
 
@@ -2332,8 +2335,7 @@ function buildUrbanCivicProps() {
     // Agora Metroon / Bouleuterion & South Stoa archives (View 3!)
     [-396, -418, 1.65], [-398, -406, 1.68], [-352, -342, 0.25], [-305, -298, 0.02],
     // Kerameikos Demosion Sema casualty lists & grave stelai (View 9!)
-    [-695, -802, 0.78], [-712, -818, 0.78], [-730, -836, 0.78], [-748, -854, 0.78],
-    [-686, -826, -2.35], [-704, -844, -2.35], [-722, -862, -2.35], [-740, -880, -2.35],
+    ...roadsideMarkers,
     // Theatre of Dionysus choregic decree stelai (View 6!)
     [76, 142, 0.15], [90, 154, 0.05], [106, 156, -0.12], [118, 142, -0.18], [130, 146, -0.25], [68, 152, 0.35],
   ];
@@ -2678,7 +2680,7 @@ function buildAgoraPlazaEdgeAndSanctuaryProps(propPools) {
     [-106, -34, 0.15], [-68, -32, 0.10], [-20, -40, -0.12], // Acropolis Panathenaic Way (V2!)
     [-369, -472, 1.68], [-356, -472, 0.20],                  // Agora forecourt (V4!)
     [82, 144, 0.25], [116, 146, -0.22],                      // Theatre of Dionysus (V6!)
-    [-718, -824, 0.78], [-736, -844, 0.78],                  // Kerameikos tombs (V9!)
+    ...roadsideAltars,
   ];
   const altarIM = new THREE.InstancedMesh(altarStoneGeo, marble, altarSpots.length);
   const garlandIM = new THREE.InstancedMesh(garlandGeo, garlandMat, altarSpots.length);
@@ -2760,9 +2762,50 @@ function buildAgoraPlazaEdgeAndSanctuaryProps(propPools) {
   return g;
 }
 
+// A conjectural, unfenced support for the earlier civic notice monument.
+// Keep the courses level as the ground falls away towards the north.
+export function buildEarlierHeroesBase(poros, marble, boards, timber) {
+  const {cx,cz,width,length,bottomY,grade,topY,bays} = earlierHeroesPlan(heightAt);
+  const g = new THREE.Group();
+  g.name = 'monument-eponymous-heroes';
+  g.position.set(cx,grade,cz);
+  const add = (name, parts, material) => {
+    const mesh = new THREE.Mesh(mergeGeometries(parts,false),material);
+    mesh.name = 'eponymous-' + name;
+    mesh.castShadow = mesh.receiveShadow = true;
+    g.add(mesh);
+  };
+  const stone = [], caps = [], tablets = [], cleats = [];
+  function course(parts,w,d,lo,hi,n) {
+    const span = d/n;
+    for (let i=0; i<n; i++) {
+      // Meeting bevels reveal joints without daylight between the blocks.
+      const block = new RoundedBoxGeometry(w,hi-lo,span,1,.011);
+      parts.push(block.translate(0,(lo+hi)/2,(i+.5)*span-d/2));
+    }
+  }
+  course(stone,width,length,bottomY-grade,.16,6);
+  course(stone,1.45,9.24,.16,.33,7);
+  course(stone,1.12,9,.33,1.53,10);
+  course(caps,1.32,9.18,1.53,topY-grade,6);
+  for (const [i,z] of bays.entries()) {
+    const h = .82+.035*(i%3), w = .61+.04*((i+1)%4);
+    const y = 1.39-h/2;
+    tablets.push(boxG(.044,h,w,.582,y,z));
+    for (const edge of [-1,1]) {
+      cleats.push(boxG(.064,.035,w+.04,.592,y+edge*(h+.035)/2,z));
+    }
+  }
+  add('courses',stone,poros);
+  add('coping',caps,marble);
+  add('notices',tablets,boards);
+  add('cleats',cleats,timber);
+  return g;
+}
+
 /**
  * Build Iconic Civic, Sacred & Everyday Living-World Landmarks:
- *   1. Monument of the Eponymous Heroes (Agora V3/V4): stepped marble enclosure, bronze railings, hero plinths & whitewashed leukomata decree boards
+ *   1. Monument of the Eponymous Heroes and public notices
  *   2. Classical Stone Fountain House (Krene) (Agora V4 & Theatre V6): marble basin, bronze lion-head spouts, animated shimmering water jets & rippling reflective pool
  *   3. Panathenaic Festival Garlands & Draped Street Banners (V2 Acropolis, V3/V4 Agora, V6 Theatre, V9 Dipylon)
  *   4. Acropolis Mason's Wooden Timber Crane (Polyspastos) & Suspended Marble Column Drum (V2 East/North Erechtheion maintenance edge)
@@ -2861,9 +2904,7 @@ function buildIconicCivicAndSacredLandmarks() {
     return nonIdx(cyl);
   };
 
-  // ---- 1. MONUMENT OF THE EPONYMOUS HEROES (AGORA V3/V4) ----
-  // Authentic carved Pentelic marble orthostate pedestal, bronze perimeter fence, framed whitewashed leukomata
-  // decree boards, and sculpted Classical bronze votive tripods on carved marble plinths (ZERO bowling-pin cones!).
+  // Keep the former fenced pedestals for the optional fantasy scene only.
   const buildEponymousHeroes = (cx, cz, rotY, len = 10.6, numPanels = 8) => {
     const grp = new THREE.Group();
     grp.name = 'monument-eponymous-heroes';
@@ -2936,9 +2977,12 @@ function buildIconicCivicAndSacredLandmarks() {
 
     g.add(grp);
   };
-  // Historic Monument of the Eponymous Heroes (V3 west Agora) + V4 Royal Stoa civic decree enclosure (100% clear of stalls!)
-  buildEponymousHeroes(-382.0, -442.0, 0.14, 10.6, 8);
-  buildEponymousHeroes(-377.5, -469.5, 1.62, 4.6, 4);
+  if (fantasy) {
+    buildEponymousHeroes(-382.0, -442.0, 0.14, 10.6, 8);
+    buildEponymousHeroes(-377.5, -469.5, 1.62, 4.6, 4);
+  } else {
+    g.add(buildEarlierHeroesBase(poros,marble,leukomataMat,timber));
+  }
 
   // ---- 2. CLASSICAL STONE FOUNTAIN HOUSE (KRENE) — DORIC PEDIMENT, SCULPTED LION SPOUTS & FROTHY STREAMS (V4 & V6) ----
   const buildFountainHouse = (cx, cz, rotY) => {
@@ -3999,6 +4043,7 @@ function buildKerameikosGardensVineyardsAndKilns(propPools, roads) {
         dummy.rotation.set(0, yaw, 0);
         dummy.scale.set((len / steps) / 3.55, 0.92 + rnd() * 0.16, 1);
         dummy.updateMatrix();
+        if(touchesBurialPlot(wx,wz,Math.hypot(1.83*dummy.scale.x,.39)))continue;
         wallMats.push(dummy.matrix.clone());
       }
     }
@@ -4015,64 +4060,16 @@ function buildKerameikosGardensVineyardsAndKilns(propPools, roads) {
     const peribolosStone = marbleMaterial({ variant: 'poros', tint: 0x7a6f5f, roughness: 0.92 });
     const peribolosCap = marbleMaterial({ variant: 'poros', tint: 0x8f8472, roughness: 0.88 });
     const peribolosGravel = marbleMaterial({ variant: 'poros', tint: 0x6c5e4c, roughness: 0.96 });
-    const peribolosPlots = [
-      // Right-of-Demosion-Sema family precincts (visible foreground & midground right in 12_dipylon_wall_v9!)
-      { cx: -744, cz: -840, w: 12.5, d: 9.2, ry: 0.78, h: 0.92 },
-      { cx: -764, cz: -820, w: 11.2, d: 8.6, ry: 0.78, h: 0.84 },
-      { cx: -726, cz: -820, w: 10.6, d: 8.4, ry: 0.78, h: 0.88 },
-      { cx: -754, cz: -796, w: 11.8, d: 8.2, ry: 0.76, h: 0.82 },
-      { cx: -782, cz: -802, w: 10.4, d: 7.8, ry: 0.74, h: 0.78 },
-      // Left-of-Demosion-Sema public & hero tomb plots (foreground/midground left in 12_dipylon_wall_v9!)
-      { cx: -718, cz: -862, w: 12.0, d: 8.8, ry: 0.78, h: 0.88 },
-      { cx: -700, cz: -842, w: 11.4, d: 8.2, ry: 0.78, h: 0.84 },
-      { cx: -738, cz: -876, w: 10.8, d: 7.6, ry: 0.76, h: 0.76 },
-    ];
-    const pWallGeos = [];
-    const pCapGeos = [];
-    const pBedGeos = [];
-    for (const pl of peribolosPlots) {
-      const cy = heightAt(pl.cx, pl.cz);
-      const c = Math.cos(pl.ry), s = Math.sin(pl.ry);
-      const addSeg = (geos, lx, ly, lz, sx, sy, sz) => {
-        const wx = pl.cx + lx * c + lz * s;
-        const wz = pl.cz - lx * s + lz * c;
-        const wy = heightAt(wx, wz);
-        const geo = nonIdx(new THREE.BoxGeometry(sx, sy, sz));
-        geo.rotateY(pl.ry);
-        geo.translate(wx, wy + ly, wz);
-        geos.push(geo);
-      };
-      const hw = pl.w * 0.5, hd = pl.d * 0.5, t = 0.54;
-      // 3-sided + gated front stone peribolos retaining wall rooted -0.55m into earth
-      addSeg(pWallGeos, 0, pl.h * 0.5 - 0.25, -hd, pl.w + t, pl.h + 0.55, t);
-      addSeg(pCapGeos,  0, pl.h + 0.06,       -hd, pl.w + t + 0.16, 0.14, t + 0.16);
-      addSeg(pWallGeos, -hw, pl.h * 0.5 - 0.25, 0, t, pl.h + 0.55, pl.d);
-      addSeg(pCapGeos,  -hw, pl.h + 0.06,       0, t + 0.16, 0.14, pl.d + 0.16);
-      addSeg(pWallGeos,  hw, pl.h * 0.5 - 0.25, 0, t, pl.h + 0.55, pl.d);
-      addSeg(pCapGeos,   hw, pl.h + 0.06,       0, t + 0.16, 0.14, pl.d + 0.16);
-      // Front flanking low curb cheeks leaving a 2.8m ceremonial entrance gap
-      const wingW = Math.max(2.2, (pl.w - 2.8) * 0.5);
-      for (const side of [-1, 1]) {
-        const lx = side * (hw - wingW * 0.5);
-        addSeg(pWallGeos, lx, pl.h * 0.42 - 0.25, hd, wingW, pl.h * 0.84 + 0.55, t);
-        addSeg(pCapGeos,  lx, pl.h * 0.84 + 0.05, hd, wingW + 0.14, 0.12, t + 0.14);
-      }
-      // Dark weathered crushed-gravel burial terrace bed inside plot
-      const bed = nonIdx(new THREE.BoxGeometry(pl.w - 0.5, 0.36, pl.d - 0.5));
-      bed.rotateY(pl.ry);
-      bed.translate(pl.cx, cy - 0.08, pl.cz);
-      pBedGeos.push(bed);
-    }
-    const addPM = (geos, mat, name) => {
-      if (!geos.length) return;
-      const m = new THREE.Mesh(mergeGeometries(geos, false), mat);
-      m.name = name;
-      m.castShadow = false; m.userData.castShadow = false; m.receiveShadow = true;
+    const finishes=[peribolosStone,peribolosCap,peribolosGravel];
+    const names=['peribolos-walls','peribolos-caps','gravel-beds'];
+    plotGeometry(heightAt).forEach((geo,i)=>{
+      const m=new THREE.Mesh(geo,finishes[i]);
+      m.name='kerameikos-tomb-'+names[i];
+      m.castShadow=false;
+      m.userData.castShadow=false;
+      m.receiveShadow=true;
       g.add(m);
-    };
-    addPM(pWallGeos, peribolosStone, 'kerameikos-tomb-peribolos-walls');
-    addPM(pCapGeos, peribolosCap, 'kerameikos-tomb-peribolos-caps');
-    addPM(pBedGeos, peribolosGravel, 'kerameikos-tomb-gravel-beds');
+    });
   }
 
   // ---- 3. SUBURBAN KERAMEIKOS POTTERY KILN COMPOUND (Walled Work Yard + Clay Apron + 3 Domed Kilns + Drying Racks!) ----
