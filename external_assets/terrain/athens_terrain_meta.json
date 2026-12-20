@@ -1,0 +1,35 @@
+{
+  "origin_lat": 37.9715,
+  "origin_lon": 23.7267,
+  "source": "Copernicus DEM GLO-30 (ESA/DLR/Airbus) + 406 BCE Paleotopography Conditioning",
+  "macro": {
+    "file": "/external_assets/terrain/athens_macro_30km.bin",
+    "gridN": 1025,
+    "halfExtentM": 15000.0,
+    "pixelM": 29.296875,
+    "minM": -9.88,
+    "maxM": 1103.94
+  },
+  "core": {
+    "file": "/external_assets/terrain/athens_core_2400m.bin",
+    "gridN": 1025,
+    "halfExtentM": 1200.0,
+    "pixelM": 2.34375,
+    "minM": 37.81,
+    "maxM": 158.65
+  },
+  "verified_elevations_m": {
+    "Parthenon (0, 0)": 153.48,
+    "Propylaea (-140, 2)": 142.87,
+    "Classical Agora (-380, -370)": 57.77,
+    "Hephaisteion (-480, -455)": 63.25,
+    "Areopagus (-280, -70)": 107.08,
+    "Pnyx Phase I (-520, 45)": 98.48,
+    "Mouseion Hill (-610, 480)": 118.04,
+    "Olympieion Platform (580, 240)": 78.72,
+    "Mount Lycabettus (1460, -1120)": 254.9,
+    "Mount Hymettus Ridge (7900, 1500)": 904.71,
+    "Piraeus Mounichia (-5500, 4050)": -2.5,
+    "Phaleron Bay Sea (-2500, 6200)": -2.5
+  }
+}
