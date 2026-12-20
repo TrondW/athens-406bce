@@ -1,0 +1,3235 @@
+{
+  "roads-f085/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Use the South Stoa I rear alignment and the Aiakeion and fountain controls. South Stoa centre residuals are 2.6 and 3.8 m in the two Agora comparisons. Earlier study in docs/RECONSTRUCTION.md. Fit the southern frontage to the South Stoa I axis. Two published plans place the stoa centre 2.62 and 3.79 m away.",
+    "digest": "2cf401199839f14d"
+  },
+  "roads-f085/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Maintain six to seven metres opposite the shop doors, with north–south domestic lanes on the uphill side. End the western approach before the unverified Great Drain crossing. Earlier study in docs/RECONSTRUCTION.md. Use a gravel street 6 m across with a western passage and flanking lanes. Omit later stairs and poros drain.",
+    "digest": "a338e84257a14282"
+  },
+  "roads-f085/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/district-streets.js",
+    "note": "Scene interpretation. Maintain six to seven metres opposite the shop doors, with north–south domestic lanes on the uphill side. End the western approach before the unverified Great Drain crossing.",
+    "digest": "17d6910f6a4dccd3"
+  },
+  "agora-south-road/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Rear edge of South Stoa I, constrained by the Aiakeion and southeast fountain house. Earlier study in docs/RECONSTRUCTION.md. Modelled south of the stoa at local offset 13 m. Use the western and eastern junctions as inferred endpoints.",
+    "digest": "0f85b1564f60b1bd"
+  },
+  "agora-south-road/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Treat six metres as an average. Excavated cross sections vary. No raised walk along the entire road. Earlier study in docs/RECONSTRUCTION.md. Preserve access around the west end. The nominal opening is too wide and needs new foundation controls.",
+    "digest": "7b322e572b07c45a"
+  },
+  "agora-south-road/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/district-streets.js",
+    "note": "Scene interpretation. Treat six metres as an average. Excavated cross sections vary. No raised walk along the entire road.",
+    "digest": "1388c162d239aaf5"
+  },
+  "agora-east-lane/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Thompson plates 16–17, rectified to the South Stoa I rear bearing. The stoa is a held-out check on both Agora plans. Earlier study in docs/RECONSTRUCTION.md. Lane centre tied to the stoa long axis at 2.5 m in the block frame.",
+    "digest": "5e6d592cbf50779e"
+  },
+  "agora-east-lane/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Three metre passage terminating on South Road. Omit the late corridor through the stoa. Earlier study in docs/RECONSTRUCTION.md. Allow 3 m between plots. Fit a second connection uphill at the existing terrace. Preserve the east door approaches.",
+    "digest": "f0f47f7cf5553b3c"
+  },
+  "agora-east-lane/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/district-streets.js",
+    "note": "Scene interpretation. Three metre passage terminating on South Road. Omit the late corridor through the stoa.",
+    "digest": "7623557053dcc9d9"
+  },
+  "agora-west-lane/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Thompson plates 16–17, rectified to the South Stoa I rear bearing. The stoa is a held-out check on both Agora plans. Earlier study in docs/RECONSTRUCTION.md. Lane centre tied to the stoa long axis at -22.5 m in the block frame.",
+    "digest": "6d658c77e5bcd79c"
+  },
+  "agora-west-lane/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Use the transverse descent beside the restored west pair. Continuation to the southern link is inferred. Earlier study in docs/RECONSTRUCTION.md. Allow 3 m between plots. Fit a second connection uphill at the existing terrace. Preserve the west door approaches.",
+    "digest": "64c5381b7412f950"
+  },
+  "agora-west-lane/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/district-streets.js",
+    "note": "Scene interpretation. Use the transverse descent beside the restored west pair. Continuation to the southern link is inferred.",
+    "digest": "d20d2dc4a0eff88b"
+  },
+  "roads-f042/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "The South Road fork and triangular sanctuary constrain the upper endpoint. Use the same local projection as the Agora survey. Uncertainty rises toward Kollytos. Earlier study in docs/RECONSTRUCTION.md. Southwest Agora junction to the western fork near the hillside.",
+    "digest": "e3345feec0c3baa0"
+  },
+  "roads-f042/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Preserve an unpaved four-metre route on the west shoulder with gravel and pebbles, flanked by natural drainage. Leave access to the smaller climbing lanes. Earlier study in docs/RECONSTRUCTION.md. Use an irregular 4 m stony earth route. No continuous sidewalks.",
+    "digest": "ff320814faae0d76"
+  },
+  "roads-f042/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/district-streets.js",
+    "note": "Scene interpretation. Preserve an unpaved four-metre route on the west shoulder with gravel and pebbles, flanked by natural drainage. Leave access to the smaller climbing lanes.",
+    "digest": "75a0bab594da7c61"
+  },
+  "agora-areopagus-route/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Link from South Road around the modeled west shoulder, with substantial extrapolation under modern streets. Earlier study in docs/RECONSTRUCTION.md. Linked to the same western route as Ficuciello [42].",
+    "digest": "b870a51aa2c7b8c2"
+  },
+  "agora-areopagus-route/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Keep the four metre constriction open and avoid projecting the steepest local gradient along the entire street. Earlier study in docs/RECONSTRUCTION.md. Check the western shoulder and keep crossings of the drainage zone separate.",
+    "digest": "f3fbdbb9b90b7318"
+  },
+  "agora-areopagus-route/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/district-streets.js",
+    "note": "Scene interpretation. Keep the four metre constriction open and avoid projecting the steepest local gradient along the entire street.",
+    "digest": "0c4d8570cedfa18e"
+  },
+  "roads-f041/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "From the Areopagus road fork through the Dörpfeld valley, joining the southern traverse. The walking scene puts the far junction about 53 m farther northeast. Earlier study in docs/RECONSTRUCTION.md. Join the western fork to the southwest Acropolis junction by the natural valley.",
+    "digest": "2af9a794c0144989"
+  },
+  "roads-f041/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Preserve an irregular four-metre earth route with wheel wear and uphill domestic branches. Keep tiled drains separate until their phase is known. Earlier study in docs/RECONSTRUCTION.md. Use a 3.8 m earthen route without later tile drains.",
+    "digest": "5ed16991a5618590"
+  },
+  "roads-f041/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/district-streets.js",
+    "note": "Scene interpretation. Preserve an irregular four-metre earth route with wheel wear and uphill domestic branches. Keep tiled drains separate until their phase is known.",
+    "digest": "2616054073a17da0"
+  },
+  "roads-f027/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Link the junction southwest of the Acropolis with the belt below Nymphe and the Dionysos sanctuary. The conduit is a local tie only. Earlier study in docs/RECONSTRUCTION.md. From the southwest Acropolis fork to the existing south approach.",
+    "digest": "8b5854997414683f"
+  },
+  "roads-f027/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Leave the cross-slope interval between house ends and the sanctuaries open, with slope runoff beside it. Stop before the later theatre route. Earlier study in docs/RECONSTRUCTION.md. Limit the segment to the western traverse. Do not extend through the theatre.",
+    "digest": "8ae971e125856035"
+  },
+  "roads-f027/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Leave the cross-slope interval between house ends and the sanctuaries open, with slope runoff beside it. Stop before the later theatre route. Earlier study in src/city/district-streets.js. Southern traverse implemented as a fitted route, with reservations, walking checks and map overlay.",
+    "digest": "acf2855cf0be667b"
+  },
+  "roads-f086/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Use the South Road and Panathenaic crossing and the Eleusinion locality farther south. The eastern turn of the aqueduct route is a hypothesis. Earlier study in docs/RECONSTRUCTION.md. From the Panathenaic crossing north of the Eleusinion. Eastern limit inferred.",
+    "digest": "fb33046c7f4025b9"
+  },
+  "roads-f086/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Allow earthen passage beside the early conduit. The observed narrowing from about six to four metres occurred over time. Do not derive a 406 width by linear interpolation. Earlier study in docs/RECONSTRUCTION.md. Use a 5.2 m corridor. The plan models the approach only.",
+    "digest": "763c69b84848249e"
+  },
+  "roads-f086/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/district-streets.js",
+    "note": "Scene interpretation. Allow earthen passage beside the early conduit. The observed narrowing from about six to four metres occurred over time. Do not derive a 406 width by linear interpolation.",
+    "digest": "466f3e2410f73403"
+  },
+  "roads-f038/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Follow the valley between the Muses and Pnyx. Check the exposed Koile road near −685 east, 189 south. The western outlet between the Long Walls has the poorest control. Earlier study in docs/RECONSTRUCTION.md. Use the fork southwest of the Acropolis and the existing valley alignment. The later cross-wall gates cannot determine the early axis.",
+    "digest": "41ee6b330698e12d"
+  },
+  "roads-f038/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Use the limestone bed and northern drain. Follow existing wheel channels around 1.4 m apart, opening the road from local 3.5 m pinches to broad junctions only where justified. Earlier study in docs/RECONSTRUCTION.md. Interpolate the 4.4 m approach. Check the variable width, incised wheel tracks and drains against individual exposures before closing the full valley build.",
+    "digest": "eabe6798bef19581"
+  },
+  "roads-f087/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "The short entrance at the southwest junction is the strongest tie. Follow the lower Areopagus shoulder south of the residential strip with increasing uncertainty eastward. Earlier study in docs/RECONSTRUCTION.md. Use the eastern tail of the Melite terrace as the provisional southern boundary of the residential strip. The approach is a separate connector.",
+    "digest": "dd4c0783c33d2aa1"
+  },
+  "roads-f049/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Fit Th108 to Artemis Aristoboule on the Heptachalkon diagram. Young fixes the eastern industrial crossing. The walking scene starts 122 m south of this gate hypothesis. Read around (157,724) and (557,867) on figure 66. Two controls fix a similarity without providing an independent residual. Earlier study in docs/ROAD_EVIDENCE.md. Fit the Peiraic Gate to the crossing at Marble Workers via the Melite alignment. The route between controls remains interpretive.",
+    "digest": "a2ca5a6728704bcc"
+  },
+  "roads-f049/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Trace the direct road to Marble Workers with an approximate 6 m opening at the junction. End verified cart travel west of the Great Drain. Leave the later 8.6 m bridge out. Earlier study in docs/ROAD_EVIDENCE.md. Use a 6 m corridor approaching the workshops. Stop west of the drain and omit the fourth-century bridge.",
+    "digest": "aa6055fdef5d145b"
+  },
+  "roads-f049/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Trace the direct road to Marble Workers with an approximate 6 m opening at the junction. End verified cart travel west of the Great Drain. Leave the later 8.6 m bridge out. Earlier study in src/city/peiraic-street.js. The western approach uses the same trace for street clearance, movement checks and mapping. No secure cart crossing established.",
+    "digest": "8f1f716b49e8e2ef"
+  },
+  "agora-piraeus/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Run from the walking scene gate to the Marble Workers crossing. Continue by lighter wear as far as the west bank of the Great Drain. The inferred endpoint at (−403, −291.6) allows room for the modelled coping.",
+    "digest": "385134261fadb441"
+  },
+  "agora-piraeus/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Keep the approach level at the crossing. Leave a break before South Road. Young pp. 150–151 and 163–164 places the 8.60 m bridge in the early fourth century. No earlier crossing is reconstructed. The inferred access to the Mikion door turns south on the western side of the plot.",
+    "digest": "2febc8d0dfc8de5b"
+  },
+  "agora-piraeus/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/peiraic-street.js",
+    "note": "Scene interpretation. Keep the approach level at the crossing. Leave a break before South Road. Young pp. 150–151 and 163–164 places the 8.60 m bridge in the early fourth century. No earlier crossing is reconstructed. The inferred access to the Mikion door turns south on the western side of the plot.",
+    "digest": "71265cb7d0b34dd2"
+  },
+  "agora-marble-workers/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Between western entry, Poros Building and C/D. End this comparison where the course ascends west. Earlier study in docs/INDUSTRIAL_HOUSES.md. Constrain the two house fronts to the existing street bend. Their vertical datum differs from the excavation levels.",
+    "digest": "f21e51a6bbfebfec"
+  },
+  "agora-marble-workers/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Narrow under the western approach and retain the southern bend. The model road beyond the comparison segment is conjectural. Earlier study in docs/INDUSTRIAL_HOUSES.md. Keep the approach to the square open. Branch pedestrian wear to the foot of each stair landing.",
+    "digest": "0a8b03d329f2e6f2"
+  },
+  "agora-marble-workers/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/athens_master_plan.js",
+    "note": "Scene interpretation. Narrow under the western approach and retain the southern bend. The model road beyond the comparison segment is conjectural. Earlier study in src/city/district-streets.js. Added three threshold approaches to the inherited street. Its western continuation is conjectural.",
+    "digest": "cbe883bc43b0d836"
+  },
+  "agora-north-block/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Thompson plates 16–17, rectified to the South Stoa I rear bearing. The stoa is a held-out check on both Agora plans. Earlier study in docs/RECONSTRUCTION.md. Fit the northwest corner at (−21, 17) relative to South Stoa I. Absolute registration has metre-scale uncertainty.",
+    "digest": "bc663bd8bb08d57f"
+  },
+  "agora-north-block/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "The built units cover 22 × 23 m. Keep the less certain southern strip outside the four roofs. Earlier study in docs/RECONSTRUCTION.md. Model 22 × 23 m of the approximate 22 × 25 m group. Keep the common wall and four courts. Omit secondary annexes.",
+    "digest": "65e60d9d975b24f9"
+  },
+  "agora-north-block/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/areopagus-block.js",
+    "note": "Scene interpretation. The built units cover 22 × 23 m. Keep the less certain southern strip outside the four roofs.",
+    "digest": "28380acae461088c"
+  },
+  "agora-north-ne/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Thompson plates 16–17, rectified to the South Stoa I rear bearing. The stoa is a held-out check on both Agora plans. Earlier study in docs/RECONSTRUCTION.md. Relative placement within the fitted four-house block, registered to the side lane and central wall.",
+    "digest": "d3106cf346cf7082"
+  },
+  "agora-north-ne/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "The lobby screens the eastern entrance. Keep one western porch support and no continuous colonnade. Earlier study in docs/RECONSTRUCTION.md. Fit the eastern 11 × 11.10 m unit and provide a single porch post on the west of its court.",
+    "digest": "a2156e4cd07b0d08"
+  },
+  "agora-north-ne/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/areopagus-block.js",
+    "note": "Scene interpretation. The lobby screens the eastern entrance. Keep one western porch support and no continuous colonnade.",
+    "digest": "66d48c803a194b5b"
+  },
+  "agora-north-se/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Thompson plates 16–17, rectified to the South Stoa I rear bearing. The stoa is a held-out check on both Agora plans. Earlier study in docs/RECONSTRUCTION.md. Relative placement within the fitted four-house block, registered to the side lane and central wall.",
+    "digest": "00603518c5bd503a"
+  },
+  "agora-north-se/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Retain the eastern entrance above the lane pit. Grouped room depths and missing porch are inferred. Earlier study in docs/RECONSTRUCTION.md. Fit the eastern 11 × 11.90 m unit with a separate court. Omit an operating pit at the threshold.",
+    "digest": "e48deebd1cff2d6c"
+  },
+  "agora-north-se/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/areopagus-block.js",
+    "note": "Scene interpretation. Retain the eastern entrance above the lane pit. Grouped room depths and missing porch are inferred.",
+    "digest": "6051463c98d9462e"
+  },
+  "agora-north-nw/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Thompson plates 16–17, rectified to the South Stoa I rear bearing. The stoa is a held-out check on both Agora plans. Earlier study in docs/RECONSTRUCTION.md. Relative placement within the fitted four-house block, registered to the side lane and central wall.",
+    "digest": "e961e710ee809c49"
+  },
+  "agora-north-nw/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "West entry and offset court follow the published restoration. Modern cuts compromised the northern rooms. Earlier study in docs/RECONSTRUCTION.md. Keep its independent west entrance and conjectural interior subdivisions separate from the eastern house.",
+    "digest": "a51556b60346b0a7"
+  },
+  "agora-north-nw/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/areopagus-block.js",
+    "note": "Scene interpretation. West entry and offset court follow the published restoration. Modern cuts compromised the northern rooms.",
+    "digest": "b40c1ab8ce861f12"
+  },
+  "agora-north-sw/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Thompson plates 16–17, rectified to the South Stoa I rear bearing. The stoa is a held-out check on both Agora plans. Earlier study in docs/RECONSTRUCTION.md. Relative placement within the fitted four-house block, registered to the side lane and central wall.",
+    "digest": "4583731b24cc67c1"
+  },
+  "agora-north-sw/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Retain the unsplit enclosure. Five jar beds, grills and loomweights are separate contexts, with no permanent loom inferred. Earlier study in docs/RECONSTRUCTION.md. Retain the early unit, five jar settings, two grills and a west room with nine loomweights. Object positions are illustrative.",
+    "digest": "36dfa496e6d7ab78"
+  },
+  "agora-north-sw/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/areopagus-block.js",
+    "note": "Scene interpretation. Retain the unsplit enclosure. Five jar beds, grills and loomweights are separate contexts, with no permanent loom inferred.",
+    "digest": "2f84ad185acf855c"
+  },
+  "agora-industrial-c/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid. Earlier study in docs/INDUSTRIAL_HOUSES.md. Fitted near the Marble Workers bend with local origin (−474.5, −205), rotation −0.49 rad. No absolute elevation match.",
+    "digest": "da944d34cd68e7e8"
+  },
+  "agora-industrial-c/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Irregular five-point envelope, twelve numbered spaces, inner court and separate north shop door. Room 8 and eastern bend are restored. Earlier study in docs/INDUSTRIAL_HOUSES.md. Keep the pre-drain outline, court and direct street door to C12. C3 and C9 remain deeper than the excavated rooms.",
+    "digest": "20ac37bddf586615"
+  },
+  "agora-industrial-c/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/industrial-houses.js",
+    "note": "Scene interpretation. Irregular five-point envelope, twelve numbered spaces, inner court and separate north shop door. Room 8 and eastern bend are restored.",
+    "digest": "5efa13db8c86144c"
+  },
+  "agora-industrial-d/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid. Earlier study in docs/INDUSTRIAL_HOUSES.md. Fitted near the Marble Workers bend with local origin (−474.5, −205), rotation −0.49 rad. No absolute elevation match.",
+    "digest": "49b2c07a9516260f"
+  },
+  "agora-industrial-d/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Keep the six-space plan with short entry from the square, southern court and separate southeastern outlet. Earlier study in docs/INDUSTRIAL_HOUSES.md. Fit Young’s north house to the shared wall, preserving the D3–D4 connection and an open return south of D5.",
+    "digest": "a2f7506f4559def6"
+  },
+  "agora-industrial-d/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/industrial-houses.js",
+    "note": "Scene interpretation. Keep the six-space plan with short entry from the square, southern court and separate southeastern outlet.",
+    "digest": "02077541c6663a74"
+  },
+  "agora-industrial-c-drain/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid. Earlier study in docs/INDUSTRIAL_HOUSES.md. Locate both levels in C6 east of the court. The external discharge is unregistered.",
+    "digest": "f6f95f3e53f856e9"
+  },
+  "agora-industrial-c-drain/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Lower inverted tile run under room 6. A separate high course lies near its north wall. No later street drain or reconstructed outfall. Earlier study in docs/INDUSTRIAL_HOUSES.md. Distinguish the lower inverted tiles from the higher room drain. A functioning outfall depends on the street grade.",
+    "digest": "0e89512fff661b83"
+  },
+  "east-z2/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Align the long west side to the inner curtain and fit the entrance to the dry southwest bank. Model origin is 8.00 m east and 21.58 m south of the ToposText point, which falls outside this wall trace. Earlier study in docs/KERAMEIKOS_Z.md. Place inside the curtain, 28.8 m south of the gazetteer point. The road and river order needs correction.",
+    "digest": "76844934c7bf3b6c"
+  },
+  "east-z2/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "The polygon records the built hypothesis around Hof 2. Entrance, returns, nine room openings, timber work and roof slopes are fitted. A metric tracing of Knigge’s Z2 plate remains necessary. Earlier study in docs/KERAMEIKOS_Z.md. Use the large single court and four conjectural wings. Exclude later mosaics, second court and workshop finds.",
+    "digest": "717a4a6685faacb2"
+  },
+  "east-z2/build": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "src/city/kerameikos-z.js",
+    "note": "Scene interpretation. The polygon records the built hypothesis around Hof 2. Entrance, returns, nine room openings, timber work and roof slopes are fitted. A metric tracing of Knigge’s Z2 plate remains necessary.",
+    "digest": "7899c4c8c19dca79"
+  },
+  "agora-industrial-j/date": {
+    "owner": "agora-chronology",
+    "status": "done",
+    "note": "Young p. 237 links the pit fill to mid-century construction of the larger building. Independent domestic use likely ended before 406.",
+    "file": "data/survey/agora.json",
+    "digest": "bc9662114db947a0"
+  },
+  "agora-ne-west-shops/date": {
+    "owner": "agora-chronology",
+    "status": "done",
+    "note": "Shear 1971 pp. 265–266 describes a post-Persian range persisting to the Sullan destruction. The later industrial floor cannot be transferred to 406.",
+    "file": "data/survey/agora.json",
+    "digest": "6072c92e8c3e2979"
+  },
+  "east-eridanos/date": {
+    "owner": "east-chronology",
+    "status": "done",
+    "note": "The existing river precedes formal later works and is consistent with the Classical road relationship. Only the presence of water in the corridor is accepted for 406.",
+    "file": "data/survey/east.json",
+    "digest": "aa9e5f9d6fedabd6"
+  },
+  "east-leokoriou/date": {
+    "owner": "east-chronology",
+    "status": "done",
+    "note": "Ficuciello’s sequence includes an Archaic approach at Astingos and a Classical surface above. The route is compatible at the gateway, with the widening and fork still unphased.",
+    "file": "data/survey/east.json",
+    "digest": "6e1b6f9b482b68c4"
+  },
+  "hills-pnyx-central/date": {
+    "owner": "hills-chronology",
+    "status": "done",
+    "note": "The excavators place reorientation near 400 and discuss conditions in 404. Keep the ramps out of the 406 phase I reconstruction.",
+    "file": "data/survey/hills.json",
+    "digest": "61541b25705ba262"
+  },
+  "hills-muses-antaiou/date": {
+    "owner": "hills-chronology",
+    "status": "done",
+    "note": "The excavator assigns the fountain to the latter fourth century. Fifth-century pottery in a shaft may date the supply tunnel alone.",
+    "file": "data/survey/hills.json",
+    "digest": "685f29a928285314"
+  },
+  "hills-kollytos-conduit/date": {
+    "owner": "hills-chronology",
+    "status": "done",
+    "note": "Kreuz p. 40 distinguishes a sixth-century antecedent. The accepted element is the earlier supply corridor alone. The detailed rebuilt network is later.",
+    "file": "data/survey/hills.json",
+    "digest": "0c2d7cd00cd9f7a2"
+  },
+  "hills-kollytos-amyneion/date": {
+    "owner": "hills-chronology",
+    "status": "done",
+    "note": "Kreuz pp. 41–42 distinguishes early activity from predominantly fifth-century and later structures. Allow a cult place in this district, with its exact perimeter and attribution still open.",
+    "file": "data/survey/hills.json",
+    "digest": "7575debfb4195691"
+  },
+  "roads-f011/date": {
+    "owner": "roads-chronology",
+    "status": "done",
+    "note": "Costaki and Theocharaki p. 60 identify Phalerou among the arteries underlying the first gates. Accept only the early approach. The station ruts and gate shape remain later or uncertain.",
+    "file": "data/survey/roads.json",
+    "digest": "f9acc7dfb05ae5ba"
+  },
+  "agora-north-annexes/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "Neither attachment to an adjacent roof nor independent occupation in 406 is established by the restoration.",
+    "digest": "fd1c235fbe9c7f04"
+  },
+  "agora-north-pit-court/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "A late fifth-century fill may precede or follow summer 406. It cannot date an exposed opening.",
+    "digest": "46afe4f6a2ed9925"
+  },
+  "agora-north-pit-lane/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "The contemporary fill range leaves the covering date uncertain.",
+    "digest": "c12ddc8df81dd2f6"
+  },
+  "agora-ne-east/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Shear 1971 p. 266 places the later house about 50 m west of the rising Way. Register the group there against the modeled ascent. Shear 1973 figs. 4–5 set relative order only.",
+    "digest": "fc9c63b67a7ba4af"
+  },
+  "agora-ne-west/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Shear 1971 p. 266 places the later house about 50 m west of the rising Way. Register the group there against the modeled ascent. Shear 1973 figs. 4–5 set relative order only.",
+    "digest": "ebf42a612694d79a"
+  },
+  "agora-ne-west-tank/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "Ceramics date the quarrying broadly to the end of the century. The new tank need not exist in 406.",
+    "digest": "b3b503c18da2f045"
+  },
+  "agora-ne-centre/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Shear 1971 p. 266 places the later house about 50 m west of the rising Way. Register the group there against the modeled ascent. Shear 1973 figs. 4–5 set relative order only.",
+    "digest": "e740bcfd97c56088"
+  },
+  "agora-ne-alley/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "An earlier alignment relative to fourth-century amalgamation does not date initial use.",
+    "digest": "52138cd6d6507451"
+  },
+  "agora-industrial-a/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "digest": "25f3e1cef67a04df"
+  },
+  "agora-industrial-b/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "digest": "6405e26ec69e0575"
+  },
+  "agora-industrial-e/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "digest": "965326955c0ef7df"
+  },
+  "agora-industrial-f/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "digest": "3e2012b4c5f0fcad"
+  },
+  "agora-industrial-g/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "Early polygonal blocks may be residual. The working floor belongs to a later installation.",
+    "digest": "d7d881baf29f6892"
+  },
+  "agora-industrial-h/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "Marble dust in a floor close to fourth-century grade is insufficient to put a sculptor here in 406.",
+    "digest": "ca13d34ce07b231c"
+  },
+  "agora-industrial-k/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "digest": "a97372f64239f71c"
+  },
+  "agora-industrial-k-well/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Northeast space of K, opposite the north part of C. Relative well offset inferred.",
+    "digest": "e04d140886c8e684"
+  },
+  "agora-industrial-l/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "digest": "ffcedb44e5df2ed7"
+  },
+  "agora-industrial-m/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "Pottery in wall backing can date construction but cannot establish continued use in 406.",
+    "digest": "9cc277853a49f7fc"
+  },
+  "agora-industrial-no/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "Well closure late in the century is insufficient to phase the reused west wall or count houses.",
+    "digest": "77a705d3d1805bd9"
+  },
+  "agora-poros/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Registry centre, OSM way 145662930. Approximate bearings. The published plan leaves a large residual on this building.",
+    "digest": "8db734c72b015028"
+  },
+  "agora-poros-annex/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "The north wall belongs to fifth-century operations. The working surface could be later than 406.",
+    "digest": "54c939d04c183cf2"
+  },
+  "agora-corner-house/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Northwest quadrant of the fitted Piraeus crossing. Young pl. 58b fixes street side but no full plot.",
+    "digest": "ef40b6723480f36c"
+  },
+  "agora-industrial-square/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "digest": "0a49b14316b07b47"
+  },
+  "agora-industrial-lane/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "digest": "19a8b5ad9f9e1f09"
+  },
+  "agora-early-cut/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "digest": "f6a05b93f87364d5"
+  },
+  "agora-east-stair-alley/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "Earlier than Hellenistic construction is too broad to establish 406.",
+    "digest": "cb49bf7fcf99e55d"
+  },
+  "agora-nymphs-alley/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "Wear is undated and Roman patching complicates the fifth or fourth-century retaining wall.",
+    "digest": "5406b21d92cedc9d"
+  },
+  "agora-melite-line/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "The Roman through-routing cannot be assigned to the fifth century.",
+    "digest": "334fc9e419597d32"
+  },
+  "agora-mikion/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Shear 1969 fig. 1, opposite the sanctuary. Fit the 19.75 m corner line to the modeled road fork. The scene shifts this junction southeast of the published restoration.",
+    "digest": "7f6edb75ba7b2dab"
+  },
+  "agora-mikion-six/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "Remodeling postdates material of the 420s. Separation and completion by 406 remain uncertain.",
+    "digest": "dc651486bffdbe14"
+  },
+  "agora-mikion-alley/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "Later drain alignment cannot independently date the lane.",
+    "digest": "3d46a8f2acd5e8c0"
+  },
+  "agora-triangle/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Opposite the marble house at the modeled fork. Align two arms with the south frontage.",
+    "digest": "4f830df5fa71ca10"
+  },
+  "agora-sw-entry/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Western approach at the Tholos and Simon sector projected toward the crossing.",
+    "digest": "e0f4d82112be968a"
+  },
+  "agora-sw-base/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Use the western entrance near the Tholos on the 400 BCE restoration as a search zone.",
+    "digest": "2ecfb792329945d0"
+  },
+  "agora-simon-shop/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Existing Agora boundary landmark west of the model approach. Use the horos and pottery association, without identifying the occupant.",
+    "digest": "5af02565b1f59e46"
+  },
+  "agora-simon-well/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "The point identifies the modeled property only. Match the later shaft to the 1933 yard plan.",
+    "digest": "6080086ac92d5b5b"
+  },
+  "agora-strategeion/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Below the Tholos on the west side of the approach. Fit the eastern range to the modeled route.",
+    "digest": "ba50655a877e8af3"
+  },
+  "agora-gamma-court/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Between the Strategeion and the shoe finds, on the western shoulder of the entrance. Approximate reading on Shear 1984 fig. 2.",
+    "digest": "d13e6f49add39374"
+  },
+  "agora-delta-gravel/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Open ground east of the workshop sector, south of Gamma. Approximate reading on Shear 1984 fig. 2.",
+    "digest": "92960bfb52a2ce85"
+  },
+  "agora-poikile-street/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Use the west end and rear line of the fitted Stoa Poikile. The modeled Eridanos is covered here. Check brook and stoa registration together.",
+    "digest": "1b3ab391636781f1"
+  },
+  "agora-poikile-alley/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Use the west end and rear line of the fitted Stoa Poikile. The modeled Eridanos is covered here. Check brook and stoa registration together.",
+    "digest": "5c14d72b304ce493"
+  },
+  "agora-poikile-rubble/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Use the west end and rear line of the fitted Stoa Poikile. The modeled Eridanos is covered here. Check brook and stoa registration together.",
+    "digest": "965ae44ea0d5b605"
+  },
+  "agora-poikile-commercial/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "A fourth-century earliest floor in one room cannot date the entire row. Separate northern sections require a phase join.",
+    "digest": "e977c1a8bd0f39ee"
+  },
+  "agora-poikile-water/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Use the west end and rear line of the fitted Stoa Poikile. The modeled Eridanos is covered here. Check brook and stoa registration together.",
+    "digest": "cead33e01ddca435"
+  },
+  "agora-ne-crossing/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Shear 1973 fig. 3 below the NE Complex, registered via later basilica in Shear 1975 fig. 1. The street width and corner shifts remain uncertain.",
+    "digest": "34f11360043aa71c"
+  },
+  "agora-ne-west-shops/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Shear 1973 fig. 3 below the NE Complex, registered via later basilica in Shear 1975 fig. 1. The street width and corner shifts remain uncertain.",
+    "digest": "5825256b8c29c052"
+  },
+  "agora-ne-east-shops/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Shear 1973 fig. 3 below the NE Complex, registered via later basilica in Shear 1975 fig. 1. The street width and corner shifts remain uncertain.",
+    "digest": "25105d3e073df8a3"
+  },
+  "agora-east-shop-street/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Under the eastern part of the later Roman stoa. Read the location from Shear 1975 fig. 1 and use figs. 4–5 to separate phases. Northern wall probes give a frontage, not a surveyed road axis.",
+    "digest": "b2bb5dc4ca7921b7"
+  },
+  "agora-east-first-shops/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Under the eastern part of the later Roman stoa. Read the location from Shear 1975 fig. 1 and use figs. 4–5 to separate phases. Northern wall probes give a frontage, not a surveyed road axis.",
+    "digest": "8794030db2d3011c"
+  },
+  "agora-east-second-shops/date": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "Pottery around the century boundary cannot establish a finished adjoining building by summer 406.",
+    "digest": "9e4eec7a180fc2c8"
+  },
+  "agora-east-well/locate": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Under the eastern part of the later Roman stoa. Read the location from Shear 1975 fig. 1 and use figs. 4–5 to separate phases. Northern wall probes give a frontage, not a surveyed road axis.",
+    "digest": "0cd902f66409c4b0"
+  },
+  "east-theta/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "The museum marker covers the whole excavation. Θ is in its southwest part, south of Road I beside II. The survey point does not give the house centre.",
+    "digest": "77daf9e709696466"
+  },
+  "east-theta-south/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The published plan includes early Hellenistic restoration. The foundation relationships leave the entrance arrangement of 406 open.",
+    "digest": "d79bd257d79b563c"
+  },
+  "east-theta-andron/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The assigned fifth to fourth century range straddles the target. The date of laying this floor cannot be narrowed from the room sequence.",
+    "digest": "be3ee0973b382388"
+  },
+  "east-theta-grave/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The last quarter of the fifth century includes both sides of 406. A possible pre-house interment cannot date the finished house precisely.",
+    "digest": "bb1327ac4337cdc1"
+  },
+  "east-kappa/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Museum locality only. On the combined drawing follow the west frontage of II to the fragment north of Μ.",
+    "digest": "62ee417eb702aaf8"
+  },
+  "east-mu/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "Classical identification permits a fourth-century attribution as well. The early material underlying the limit does not date construction.",
+    "digest": "fb65f19ecc14e3a1"
+  },
+  "east-lambda/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "An early third-century foundation offering is evidence against the later house in 406. The independent masonry may be older but remains undated within the wider sequence.",
+    "digest": "c1b7f25fa221bb51"
+  },
+  "east-sigma/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The shared Classical and Hellenistic caption cannot assign the tessellation or walls to the fifth century.",
+    "digest": "c419878b3e7380c6"
+  },
+  "east-omicron/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The catalogue groups these dining floors across several centuries without an independent construction date for Ο.",
+    "digest": "eca4ffc9e33a62ba"
+  },
+  "east-under-a/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Sector 1, south of I. Use later room 9 in the eastern wing of Α to locate the test inside the museum search area.",
+    "digest": "636453d525a0c6ca"
+  },
+  "east-under-e/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The excavator’s tentative fifth-century date is consistent with the target, but an independent deposit for initial use is lacking.",
+    "digest": "e546031a86f238aa"
+  },
+  "east-nma-blocks/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Museum excavation south of the Dionysus precinct. At site scale constrain blocks between the two ascending streets rather than aligning them to modern streets.",
+    "digest": "03076c68f8bba098"
+  },
+  "east-nma-i/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "The junction at Θ and the eastern exposure belong to this cross-slope road. The point locates the museum, with no survey of either carriageway edge.",
+    "digest": "3c16fa291191812a"
+  },
+  "east-nma-ii/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Use the Θ junction, west boundary of Sector 2 and entrance-stair trench for alignment. Museum marker only pending rectification of those cuts.",
+    "digest": "d3655cac5b58f7fa"
+  },
+  "east-metro-i/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "The metro control covers the excavated eastern ascent. The connection to the sanctuary lies beyond the station envelope.",
+    "digest": "96843abdb8cf1014"
+  },
+  "east-metro-pipe/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Reference the utility to the trench on the Metro ascent. Fragments southeast of Sector 1 are a separate observation.",
+    "digest": "faab68561071847b"
+  },
+  "east-metro-iv/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Search the station area along modern Makrygianni toward Vyronos. This point does not connect the separated excavation windows.",
+    "digest": "bcc69f6b86ff82dc"
+  },
+  "east-phalirou-edge/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "Roadside masonry broadly dated Classical to Roman cannot isolate the fifth-century edge or its repairs.",
+    "digest": "cec3edb32ba3e7d8"
+  },
+  "east-phalirou-poros/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The preliminary fifth-century attribution lacks the occupation limits needed to place a building here in 406.",
+    "digest": "b324c47f03a9b18e"
+  },
+  "east-faleron-five/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "Earlier than the Hellenistic houses still allows fourth-century construction. The Classical group lacks the narrower date needed here.",
+    "digest": "588866137f0effae"
+  },
+  "east-z2-floor/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The sherd range may extend past 400. The cover above those sherds cannot securely be laid by 406.",
+    "digest": "00a1df5eed88ff41"
+  },
+  "east-y/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Use the Y gazetteer point east of Z. The inner face of the moving curtain and proximity to the gate constrain a local search, with no measured plot corners.",
+    "digest": "6e11f41b40e4ef7d"
+  },
+  "east-y-well/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Shared Y site control. The well can serve as an internal datum across phases once the plans are registered.",
+    "digest": "9e4cd7c9ee901b7b"
+  },
+  "east-gate-alley/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "Fifth-century drainage precedes Imperial repairs. The possible extension of Y right to the wall leaves continuous access in 406 unresolved.",
+    "digest": "352c9524038c1e35"
+  },
+  "east-gate-oikos/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The deposit and early curtain relationship support a fifth-century locus. A surviving independent sacred building in 406 cannot be established.",
+    "digest": "221998a32a6938a9"
+  },
+  "east-gate-bay/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "Spatial separation alone provides no synchronism with the neighbouring early phase.",
+    "digest": "0c482e3f252b30be"
+  },
+  "east-gate-roadbed/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Fit the northwest exit to the model gate, 10.5 m from its modern control, and set the river on its northeast side. Only the first 36 m of the proposed centreline is shown.",
+    "digest": "7d3949ae4284280e"
+  },
+  "east-gate-ford/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The excavated ford has a broad Classical attribution. The possible timber crossing, the interior stone bridge and a later deflection of the river cannot be combined into a dated 406 bridge.",
+    "digest": "7bec3335c5a6c976"
+  },
+  "east-gate-sluices/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "A fifth to fourth century range crosses the rebuilding horizon. Neither a working mechanism nor the full arrangement is dated to the target.",
+    "digest": "a9221e546d95426a"
+  },
+  "east-gate-altar/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The 410–400 interval spans 406. The offering and the later defences provide no exact date for erecting the base.",
+    "digest": "a8ae55d7fafc0ac6"
+  },
+  "east-academy-road/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Start the fitted route at Dipylon, about 7 m from the mapped gate. The outer end marks a scene bend and has no independent excavated fix.",
+    "digest": "46c6ac0365905c0e"
+  },
+  "east-bath-cisterns/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Search below and beside the northwest exit of Dipylon. The marker fixes the gateway only.",
+    "digest": "e1af03f60dddd981"
+  },
+  "east-kilns-west/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "The later Spartan memorial fixes the western frontage beyond the gate. Seek the firing chambers north of the earlier exploration zone.",
+    "digest": "505e0bad883fe674"
+  },
+  "east-oil-room/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "Proximity to a kiln does not establish contemporaneity with fifth-century production. A dated construction or use deposit is needed.",
+    "digest": "81e45356b9ccff69"
+  },
+  "east-dipylon-houses/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The index spans Classical and later activity. It does not isolate a household demonstrably occupied before 400.",
+    "digest": "f9c04e63623d4fdd"
+  },
+  "east-ker-burial/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Search the northwest excavation extension beyond the gate between Iera Odos and Peiraios. The gate point is a regional anchor only.",
+    "digest": "651e0e5658eae7e5"
+  },
+  "east-ker-tombs/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The older plots predate the reuse. Neither their surviving perimeter nor the sill has a secure 406 horizon.",
+    "digest": "827dd61424361a13"
+  },
+  "east-rho/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "Fifth-century pottery and a broadly Classical wall are compatible with an early phase. The pottery cannot determine whether this wall was standing in 406.",
+    "digest": "7b68dd8ab8f8a016"
+  },
+  "east-eumenes/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The catalogue provides only a Classical period. Neither a fifth-century floor nor demolition before 406 can be established from it.",
+    "digest": "52283e2708e3e7b9"
+  },
+  "east-erechtheiou/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "A real gate and ancient road remains do not establish the date of the intervening alignment. The target surface remains unconfirmed.",
+    "digest": "b3b9b695dd1e5e2d"
+  },
+  "east-syngrou/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Use the station as a district anchor only. Search east to Syngrou at Hatzichristou and Vourvachi.",
+    "digest": "a2b9bf0085c96a55"
+  },
+  "east-tripodon/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The excavations cover multiple street phases. The Classical context has no sufficiently narrow date for its water channel or frontage.",
+    "digest": "c03468a89bc5f6b4"
+  },
+  "east-stratonos/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Subtract 17 m east coordinate from the Rangavas point to approximate the reported west offset. The church reference, street angle and south side introduce uncertainty.",
+    "digest": "0766ef9543437c9f"
+  },
+  "east-mesogaia/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Reference the rescue trench to Syntagma station. The relevant section is north of the ancient river near Amalias.",
+    "digest": "5d91b8a65d20463d"
+  },
+  "east-eridanos/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Use the station for the bed below the later baths. Follow the reported drainage west towards Mitropoleos and Ermou in future survey. The modeled line is displaced here.",
+    "digest": "5e18a37a1d3d6a15"
+  },
+  "east-bronze/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Reference the entire Syntagma rescue area outside the wall. The three installations have no separate fixes on this map.",
+    "digest": "f23642fdb40c2afc"
+  },
+  "east-kappa-stones/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The letter forms support the century but do not anchor in situ use of all three markers by the target year.",
+    "digest": "5b2effd3d850f4b7"
+  },
+  "east-acharnai/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Use the square as control for the excavation centre and the mapped gate farther south for direction. The scene gate is too far west to interpolate between these points.",
+    "digest": "5875ca892e8d4bfd"
+  },
+  "east-hermou/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The index gives no construction horizon for the installations. Their extent is insufficient to infer fifth-century activity.",
+    "digest": "4560f675fae10b0c"
+  },
+  "east-marathonos/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The earlier production association predates the target. The deposit does not establish either continued or renewed use in 406.",
+    "digest": "edbf881cadc1d87e"
+  },
+  "east-prophetou/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "The rescue index supplies a product class but no datable working horizon.",
+    "digest": "6682b1d4b7a4b9e5"
+  },
+  "east-palamediou/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "Kapetanaki’s examples include forms around 440–430 and others from the early fourth century. This range includes 406 but the discard and workshop dates remain open.",
+    "digest": "34582d4062fb7b02"
+  },
+  "east-leokoriou/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Use the gate near Leokoriou and Dipylou for the southern route only. The debated gate name is unnecessary for this control.",
+    "digest": "0f8469ac20e9983e"
+  },
+  "east-achilleos/date": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "Undated road traces and displaced later sculpture provide no secure fifth-century carriageway.",
+    "digest": "0d14808a3e7b0b21"
+  },
+  "east-salaminos/locate": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Use the Salaminos 35 excavation locality within the specified city block. This anchor does not settle the public status of the graves.",
+    "digest": "ea17eaef3bdb1013"
+  },
+  "hills-koile-gully/locate": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Use the later saddle crossing and Koile gazetteer point to constrain the eastern reach. The western bends approximate the topographic sketch in Lalonde fig. 1. The largest independent registration discrepancy is about 54 m. The terrain road misses the two eastern pins by 40 and 25 m.",
+    "digest": "f37e6290b061b79f"
+  },
+  "hills-koile-north-drain/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "A drain beside cumulative wheel wear can have repeated periods of recutting. No sealed fifth-century lining is identified.",
+    "digest": "768517d60493fc7c"
+  },
+  "hills-koile-convergence/locate": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Project the western fanning of routes in Lalonde fig. 1 between the lower valley and approach to the plain. Move the junction with future wall controls, independently of the southern Melitides hypothesis.",
+    "digest": "83e7dc61af807652"
+  },
+  "hills-koile-high/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "The name assignment in Thompson and Scranton n. 48 depends on Judeich’s proposed gate. No road section fixes this upper branch independently in 406.",
+    "digest": "b1d28e95f252ff62"
+  },
+  "hills-koile-frontages/locate": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "The survey axis marks frontage searches on both sides. The two scene rooms stand farther south by the modeled road on the rising Muses side. They represent the observed building method, without identifying a specific excavated property.",
+    "digest": "a347359e3acea834"
+  },
+  "hills-koile-depots/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "The surviving cuts alone cannot establish warehouse use or date their largest extent.",
+    "digest": "7d6ae949ea974e9d"
+  },
+  "hills-koile-square/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "The inscriptions behind this identification date after 406. The earlier use of the physical terrace remains open.",
+    "digest": "59939ccbb9c5afd2"
+  },
+  "hills-koile-basin/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "An analogy with a cistern mouth dates neither the rim nor a lining.",
+    "digest": "abef5efe9405f09e"
+  },
+  "hills-pnyx-west/locate": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Begin west of the assembly crest on the plateau between the descending gullies. The control is topographic, using the Pnyx pin and regional contours. No transfer of Burnouf’s numbered plots.",
+    "digest": "01c1fb5c74945fb0"
+  },
+  "hills-pnyx-seven/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "Burials overlie the cuts. That order supplies neither a residential start date nor evidence of continuous use in 406.",
+    "digest": "47cd2e9c931d6d68"
+  },
+  "hills-pnyx-eight/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "A stair type shared by other houses provides no independent upper date. The cut burial is secondary.",
+    "digest": "ec396d1a641197b4"
+  },
+  "hills-pnyx-east/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "The route probably existed in the first assembly phase. A particular rock-walled dwelling on its edge still requires separate dating.",
+    "digest": "5e2790a507d06924"
+  },
+  "hills-pnyx-pan/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "The published Classical span includes the fourth century. The residential levels and the cave relief cannot automatically be synchronized.",
+    "digest": "8e56275fc9256968"
+  },
+  "hills-pnyx-east-road/locate": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "From the modern Pan vicinity southwest towards the modeled southeast assembly entrance. The first bend and final connection are hypothetical. The path ends outside the assembly earthwork.",
+    "digest": "130d9b62ff633522"
+  },
+  "hills-pnyx-mid/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "A relationship to the later wall cannot be used as a date for the wheel cuts.",
+    "digest": "5e677be1eaed0d43"
+  },
+  "hills-pnyx-west-stoa/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "Priority to the stoa and defense works permits a fourth-century origin as well as an earlier one.",
+    "digest": "35781f224bbb1f98"
+  },
+  "hills-muses-rock-house/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "The broad Classical house attribution cannot fix the order of cutting, reservoir alterations and the built frontage by 406. No prisoner identification follows.",
+    "digest": "8fba1d99b78363eb"
+  },
+  "hills-muses-benches/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "Neither the cult interpretation nor the adjacent tomb certifies the date of the seats.",
+    "digest": "674e4aebae64949a"
+  },
+  "hills-muses-steps/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "The tomb cannot serve as a dating control for both stair cuts.",
+    "digest": "5c10d2f4c024b873"
+  },
+  "hills-west-render/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "The protecting collapse postdates the finish but supplies no calendar date.",
+    "digest": "ece391cc61f8a23f"
+  },
+  "hills-west-nw/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "Form alone fails to distinguish an industrial cutting from hydraulic work.",
+    "digest": "3bb5c42b89cd35a9"
+  },
+  "hills-nymphs-road/locate": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Between the Melite and Marble Workers scene streets, skirt the south side of the Zeus spur. The saddle is schematic in Lalonde fig. 1. No western fork is fixed by this fit.",
+    "digest": "44b34e7536eb342b"
+  },
+  "hills-nymphs-five/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "The adjacent archaic horoi date boundary marking. Neither supplies a dated construction event for rooms E.",
+    "digest": "15ddcec231db3fc6"
+  },
+  "hills-nymphs-platform/locate": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Align the turn west along D with the modern shrine point. Set B 2 m north of the path and A another 1.39 m north. Set the head of stair C about 12 m east. Local distances follow Lalonde pp. 85–86.",
+    "digest": "2d72a0ee07774b65"
+  },
+  "hills-nymphs-split/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "An independent date and a connection with the saddle line remain unverified.",
+    "digest": "5ca7b0317a3cea4e"
+  },
+  "hills-nymphs-ridge/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "Wheel markings outlasting their original route cannot date its construction.",
+    "digest": "4fa0e02f00b0e815"
+  },
+  "hills-melite-main/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "The proposed crossings connect exposures of different dates. A single route through all of them in 406 is still conjectural.",
+    "digest": "59fa6f3e2749c9e9"
+  },
+  "hills-heptachalkon-53/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "Early shrine evidence predates the target. The fate of the frontage after Persian destruction does not establish the 406 route.",
+    "digest": "8cc1735b9ebe70e6"
+  },
+  "hills-heptachalkon-54/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "Use by the fourth century is secure in Ficuciello n. 687. Earlier origin is possible but unsupported in the exposed surfaces.",
+    "digest": "70131f6eb4801445"
+  },
+  "hills-heptachalkon-56/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "Perpendicularity to the Piraeus axis gives an orientation but no building date.",
+    "digest": "980b4274b28f34a4"
+  },
+  "hills-kollytos-main/locate": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Use the modeled connection between the west approach and Areopagus pass. The later Iobacchoi pin lies 5.6 m on the Areopagus side of this alignment. The Amyneion point is 10.9 m from the centerline.",
+    "digest": "cb870e9809597d2c"
+  },
+  "hills-kollytos-block/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "Early finds support occupation but cannot confirm the lot division visible on the composite plan.",
+    "digest": "255f6604440d90bb"
+  },
+  "hills-kollytos-conduit/locate": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Under the excavated valley road. Search for the earlier trunk separately from cisterns r9–r11 and the uphill supply on the Pnyx side.",
+    "digest": "eb8c19312c157e77"
+  },
+  "hills-kollytos-triangle/locate": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Fit the wedge on the Areopagus side of the road beneath the later Iobacchoi hall, with its 19 × 11 m extent used only as a scale check. Ignore the alternative Herakles pin on the Nymphs.",
+    "digest": "569e4bb4c2755178"
+  },
+  "hills-kollytos-amyneion/locate": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Place the search point south of the triangle on the eastern side of the valley route. Confirm the offset from the passage before drawing an irregular enclosure.",
+    "digest": "046b446feec97b74"
+  },
+  "hills-kollytos-small/locate": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Place opposite the triangular enclosure on the Pnyx side of the local road frame. The four corners are a model envelope. The 2 × 2.50 m shrine is the stronger dimension.",
+    "digest": "18046e4fa04d5dc6"
+  },
+  "hills-kollytos-t/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "The plan variants do not resolve a particular craft or an early operating date.",
+    "digest": "63f0e48bb778feb7"
+  },
+  "hills-kollytos-press/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "Dörpfeld pp. 169–171 discusses changes in floor level and sides. The illustrated installation has no unambiguous sealed 406 surface.",
+    "digest": "d5e35a7abfc72964"
+  },
+  "hills-kollytos-east-house/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "Contiguity on a multi-period plan cannot establish contemporaneity with the neighboring house or a fifth-century predecessor.",
+    "digest": "fc77bea0cf403ebd"
+  },
+  "hills-kollytos-south-house/date": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "The composite plan lacks a securely associated floor deposit for this unit.",
+    "digest": "cd4d0f5318b571b1"
+  },
+  "roads-f001/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Ring of slope sanctuaries around the Acropolis, tied loosely to the Propylaia, Dionysos and Asklepieion. The southern traverse is least secure.",
+    "digest": "cb0de00962e269d7"
+  },
+  "roads-f002/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The account of 415 supports access by 406. The earliest stratified road at Tripodon 32 may be fourth century, so the full alignment remains open.",
+    "digest": "0ef3cfd18b86839d"
+  },
+  "roads-f003/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Fourth-century properties flank this lane. There is no dated 406 connection to the upper path.",
+    "digest": "959d6596ec968b69"
+  },
+  "roads-f004/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The neighbouring monument postdates 406 and supplies no date for the turn.",
+    "digest": "047e70e1060e3c48"
+  },
+  "roads-f005/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "From Lysikratous toward Th56 west of the later Olympieion propylon. The later arch gives an intermediate topographic check only.",
+    "digest": "24361718259c2283"
+  },
+  "roads-f006/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The exposed road is Byzantine. The suggested procession and fifth-century precursor lack independent dating.",
+    "digest": "664cc6d9de105111"
+  },
+  "roads-f007/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The crossing predates the baths. The proposed fourth-century or earlier range cannot isolate 406.",
+    "digest": "7702016f7357c1e6"
+  },
+  "roads-f008/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "An early route to the gateway is possible. Neither fragment independently establishes its 406 surface.",
+    "digest": "93aef7793c9d5e1e"
+  },
+  "roads-f009/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Classical use of the area spans the target. Correlate the earliest road beds with the occupation before reconstructing either frontage.",
+    "digest": "069ca6e9ffb28ff3"
+  },
+  "roads-f010/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Align the Vourvachi exposure just inside the fitted Th58–67 reach, parallel to Syngrou. The endpoints mark a local corridor.",
+    "digest": "038b97f7d6beb82a"
+  },
+  "roads-f011/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Locate the Akropoli station end east of Weiler. Carry the candidate axis to the Phalirou and Donta crossing, distinct from Iosif ton Rogon.",
+    "digest": "4a35cd9b71b1ca36"
+  },
+  "roads-f012/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The bath complex supplies only a later limit. Neither the age nor the ranking of this arm is secure.",
+    "digest": "87ae1865f2c28f39"
+  },
+  "roads-f013/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Search the Vyronos crossing of Dionysiou Areopagitou south of the Lysikrates locality. The road continues north toward the older settlement.",
+    "digest": "629680fe44a980dc"
+  },
+  "roads-f014/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Early cult activity does not date a specific path beside the enlarged theatre.",
+    "digest": "92a623a343d70cb2"
+  },
+  "roads-f015/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Read the southeast diagonal from the Dionysos slope toward Weiler and the station. The figure 64 fit is checked at the museum block against figure 10. Scale is 0.524 m per pixel, clockwise turn 1.26 degrees. ToposText ties at Herodes (241,455), Dionysos (780,536), Erechtheiou (376,1206) close within 6 m. Check at Nymphe is about 11 m.",
+    "digest": "b1c618cedec2b30e"
+  },
+  "roads-f016/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Late Classical use need not reach the late fifth century. Resolve the earliest K and Lambda wall relationships first.",
+    "digest": "87c029ece8d98a58"
+  },
+  "roads-f017/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The path could predate the fourth-century expansion without being in use in 406.",
+    "digest": "668efe665e69754e"
+  },
+  "roads-f018/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "A Roman street at the lower end does not establish the earlier upper ramp.",
+    "digest": "81f8bcf4858d68bf"
+  },
+  "roads-f019/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The proposed lane depends on a later Classical or Hellenistic arrangement and lacks its own early horizon.",
+    "digest": "35f7321ae8d77e52"
+  },
+  "roads-f020/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Only Roman surfaces are demonstrated along this axis. Repairs to their edges cannot establish fifth-century traffic.",
+    "digest": "96c03b32d28c0076"
+  },
+  "roads-f021/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Archaic occupation of nearby plots does not establish the age of this boundary street.",
+    "digest": "61372d9a0a7226ed"
+  },
+  "roads-f022/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Several building phases share the area. No contemporary pair of street edges fixes the lane in 406.",
+    "digest": "0e9bee01b19d4672"
+  },
+  "roads-f023/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The pre-theatre condition spans several centuries and lacks a specific late-fifth-century pavement.",
+    "digest": "b02318511dbde4bb"
+  },
+  "roads-f024/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Use the southwest bastion, slope and Propylaia as controls. The start is approximate on the later theatre plan.",
+    "digest": "41b65610cd9ce2f3"
+  },
+  "roads-f025/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Pre-Herodes access is plausible. Separate phases of the shrine entrance could alter the street edge.",
+    "digest": "2aae326ae9fac914"
+  },
+  "roads-f026/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The later building sets a terminus for possible earlier access without assigning it specifically to 406.",
+    "digest": "297f29515a89eb50"
+  },
+  "roads-f028/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Only block spacing suggests this lane. No surface or stratified edge resolves its age.",
+    "digest": "399151aab21a7224"
+  },
+  "roads-f030/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Classical phases exist at the houses. Their precise relation to the first lane surface is unsettled.",
+    "digest": "9bf438dd4dd88fba"
+  },
+  "roads-f031/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The long use span includes Classical deposits without a secure fifth-century construction date.",
+    "digest": "399b5ebeba9c8a98"
+  },
+  "roads-f032/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "A pre-Roman subdivision is certain enough for comparison. A late-fifth-century road requires earlier stratified margins.",
+    "digest": "c1a37409a8439407"
+  },
+  "roads-f033/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Classical or Late Classical dating does not distinguish a 406 surface or guarantee a contemporary fountain.",
+    "digest": "0d47229b01c8a1d7"
+  },
+  "roads-f034/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The neighbourhood date is broader than the exposed road fragments. Establish a common surface before joining them.",
+    "digest": "72f24bda93b9c29b"
+  },
+  "roads-f035/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The workshop is younger than 406. The earliest conduit and occupation require a separate correlation.",
+    "digest": "5e2a62615a5c4b9f"
+  },
+  "roads-f036/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The fifth-century neighbouring building is promising. It does not settle the date of both road beds or their channels.",
+    "digest": "c8dd6f87c703f42d"
+  },
+  "roads-f037/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Use the southern slope diagram and the independently located Th89–90 entrance at Erechtheiou 25. The bend from Kavalloti is approximate.",
+    "digest": "19e2d047c4cee2ac"
+  },
+  "roads-f039/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The rock marks cannot independently establish when the spur became passable.",
+    "digest": "39973d69b802f21f"
+  },
+  "roads-f043/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The old street junction supports circulation but cannot date the whole reconstruction beneath Thiseio.",
+    "digest": "78d416d4e2ee62b1"
+  },
+  "roads-f044/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Southwest from the Pan locality to the southeast assembly entrance, following the hill survey. The last turn and the original stair spacing are uncertain.",
+    "digest": "7c0d3914205bf79b"
+  },
+  "roads-f045/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Use the industrial district fork and northeast entrance to the assembly hill. The ascent beyond the excavated street is extrapolated.",
+    "digest": "8d9c539c9b631135"
+  },
+  "roads-f046/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "There is no independent fifth-century excavation sequence for this approach.",
+    "digest": "1b0cf4bd837eaa02"
+  },
+  "roads-f047/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Tie the southwest boundary stone and Tholos to the crossing, then the Poros Building and houses C and D. This shares the industrial block anchors in the Agora survey.",
+    "digest": "12de5a3a58ba0ab0"
+  },
+  "roads-f048/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "The Melite approach skirts the south side of the Zeus spur toward the Nymphs saddle. The alignment shares the western hills survey. The through continuation is unknown.",
+    "digest": "383f8187a4acf794"
+  },
+  "roads-f050/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The reported split supplies a junction but no dated phase for 406.",
+    "digest": "d9e9172791d4baf0"
+  },
+  "roads-f051/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Travlos proposed the crossing. No dated road exposure establishes the line.",
+    "digest": "0ec47e0ffb7ded23"
+  },
+  "roads-f052/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Dating of the shrine does not determine the first use of the road or conduit.",
+    "digest": "81038f2165e60917"
+  },
+  "roads-f053/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The Late Archaic shrines could precede settlement on a more regular pattern. Their orientation cannot prove the street existed in 406.",
+    "digest": "734618d654bea0a4"
+  },
+  "roads-f054/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The three published exposures begin in the fourth century. An earlier alignment has no independent support.",
+    "digest": "092f460c00c69717"
+  },
+  "roads-f055/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The relevant corner is Hellenistic. A preceding fifth-century parallel is unproven.",
+    "digest": "c5cd54edbf219771"
+  },
+  "roads-f056/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The dated corner at the north end is later. The sequence under the crossing remains open.",
+    "digest": "30da64f94764ddc8"
+  },
+  "roads-f057/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "An Archaic sacred enclosure offers an orientation but no independent road date or width.",
+    "digest": "82c26188270ecbf4"
+  },
+  "roads-f058/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "The Sacred Gate and Tritopatreion limit the best supported section. The urban reach beneath modern rail works and westward extrapolation have lower confidence.",
+    "digest": "923341fdce386531"
+  },
+  "roads-f060/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The Classical cemetery establishes use in the wider period. Publication of the earliest surviving approach must distinguish pre-406 limits.",
+    "digest": "11b02d33cf4ff550"
+  },
+  "roads-f061/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The use sequence spans Classical and Hellenistic activity without identifying the first serviceable surface in 406.",
+    "digest": "c4a768e490fc155d"
+  },
+  "roads-f062/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "From the Thriasian Gate to the northwest Agora, use Shear figure 2 with the altar and Royal Stoa as local controls. The upper Acropolis ascent is approximate.",
+    "digest": "c95eb3ffbe9ade0d"
+  },
+  "roads-f063/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The long Classical to Roman sequence leaves both original edges and the earliest surviving surface unresolved.",
+    "digest": "6bb181d9de5b4b6a"
+  },
+  "roads-f064/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "The northwest junction, Royal Stoa, Stoa of Zeus and Tholos on the Shear fit bound the route. The southwest marker defines the fork.",
+    "digest": "908e0c56ff3f2fac"
+  },
+  "roads-f065/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Near the market use the west end of the Poikile and excavated shops. The outer trajectory to Leokoriou and beyond is a conditional tie to Th5.",
+    "digest": "32f2d0e7b5c3a70d"
+  },
+  "roads-f066/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The building beside the curve gives alignment but no date for the first traversable surface.",
+    "digest": "27e5d1d7b2ead0ac"
+  },
+  "roads-f067/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The conduit could belong to either side of 406. Recheck which surface physically abuts its first course.",
+    "digest": "6ff30640eefaa95f"
+  },
+  "roads-f068/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "An Archaic or Classical date for the building does not automatically apply to the adjoining lane and pipe cover.",
+    "digest": "ec02a7a97a771df9"
+  },
+  "roads-f069/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The Classical conduit can belong to a different renewal from the paving. No distinct fifth-century surface has been isolated.",
+    "digest": "cfa8cae2c550c4ba"
+  },
+  "roads-f071/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "A residential phase is Classical. The diagnostic drain is early fourth century and cannot fix a 406 road surface.",
+    "digest": "2bdbd54c002cb750"
+  },
+  "roads-f072/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The presence of a channel does not correlate the first use with the dated conduit next door.",
+    "digest": "c9e66730a848aedd"
+  },
+  "roads-f073/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Use the shops north of the Agora and the junction at Agiou Theklas. The intermediate route across Ermou is interpolated.",
+    "digest": "e210ede5a2616acc"
+  },
+  "roads-f074/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The successive Classical through Byzantine deposits have no securely isolated 406 junction in the cited plan.",
+    "digest": "4d70fb90f5af70c9"
+  },
+  "roads-f075/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The Hellenistic roadside building and the later defenses do not date the suggested northeast exit.",
+    "digest": "adf00b5eb4e5adc3"
+  },
+  "roads-f076/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Search southeast of Karytsi, inward from the Th36–40 wall sector. Only the short north–south passage is represented.",
+    "digest": "6a92e00134f9836c"
+  },
+  "roads-f077/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The lowest road metal is not assigned closely enough to establish a usable fifth-century surface.",
+    "digest": "4a9b27b913db4882"
+  },
+  "roads-f078/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Metalworking near the end of the fifth century could overlap 406. It cannot date all surfaces or the later seven-metre width.",
+    "digest": "6570e540ec39b856"
+  },
+  "roads-f079/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "An earlier street sealed by Hadrianic works can be many centuries younger than 406. House and road levels must be correlated.",
+    "digest": "ee60ce55d4297a54"
+  },
+  "roads-f080/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Pre-Hellenistic use spans both the fifth and fourth centuries. Earlier frontage relationships do not independently date every phase of this width.",
+    "digest": "901b03756e280d90"
+  },
+  "roads-f081/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The probable alignment cannot provide a chronological bracket for the suggested branch.",
+    "digest": "d60ddbc89003e048"
+  },
+  "roads-f082/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Road accumulation and a trench crossing are distinct construction events. No evidence presented dates a bridge to 406.",
+    "digest": "4d4e93e6e523a7ab"
+  },
+  "roads-f083/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "At the Agora share the shop street through the later Stoa of Attalos footprint. Continue only toward the site of the Roman market. The eastern projection is approximate.",
+    "digest": "1cd45b6ab14527f7"
+  },
+  "roads-f088/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The exposed connection serves a later neighbourhood. A fifth-century predecessor remains possible but unverified.",
+    "digest": "008b0a5633227db4"
+  },
+  "roads-f089/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The landscape can accommodate circulation across multiple periods. It supplies no road construction date.",
+    "digest": "f3e1bb5bf26c94f0"
+  },
+  "roads-f091/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Roman surfacing is secure. Whether the movement corridor itself existed in 406 is unresolved.",
+    "digest": "8b51717cc1d79e48"
+  },
+  "roads-f092/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The second half of the fifth to early fourth century straddles 406. No individual renewal is fixed to the year.",
+    "digest": "ed0c57c79effba95"
+  },
+  "roads-f093/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "Later civic projects could have established the building alignment. No first surface is dated securely enough.",
+    "digest": "154600d495dbd0ba"
+  },
+  "roads-f094/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Register figure 62 at the Aiolou gate and check the northwest trend with the Kotzia excavation locality, near 158 east and 1143 north. The outer continuation is approximate.",
+    "digest": "3a53f081528abbb3"
+  },
+  "roads-f095/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Set the intersection at the Kotzia excavation, about 85 m north of the Aiolou gate. The older line follows the general direction of Streit.",
+    "digest": "4c0649ff2c222c0e"
+  },
+  "roads-f096/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The repeated label 95 around figure 63 and absent independent dating prevent secure assignment of a third road.",
+    "digest": "1323c44e670ccaa1"
+  },
+  "roads-academy/locate": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Connect Dipylon to the Demosion Sema vicinity and Academy excavation locality as a broad corridor. The first seventy metres have much firmer control than the outer journey.",
+    "digest": "4f6e103d89a56213"
+  },
+  "roads-inner-curtain/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The reported groups of three to six surfaces need separate correlations with the wall phases before assigning a 406 inner road.",
+    "digest": "3a18acfe40a25538"
+  },
+  "roads-parthenonos/date": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "The drainage example is topographic. No dated surface or construction sequence assigns the alley to the end of the fifth century.",
+    "digest": "cf63ccfa96ef92bd"
+  },
+  "agora-ne-east/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "12.60 × 12.10 m envelope. Keep the northern road free. Four court wings and room openings are hypotheses. Exclude the late extension.",
+    "digest": "a546423cea405e39"
+  },
+  "agora-ne-west/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Three eastern rooms with an off-centre door in the 4.30 × 2.70 m room. Retain the southeast court well. Omit the earliest hearth and late tank.",
+    "digest": "02ec36a0e0abfe5f"
+  },
+  "agora-ne-centre/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Reserve the terrace between east and west houses for separate early lots. The combined mosaic house cannot supply their walls.",
+    "digest": "eedc678e77e51216"
+  },
+  "agora-industrial-a/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Resolve the reported 1.50 m offset to the east jamb. Restore 1.25 m clear opening, 3.90 m east room and low rubble wall on the original line. Depth assumed.",
+    "digest": "45a235d08d09f7c8"
+  },
+  "agora-industrial-b/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Two speculative wings and an open yard represent the retained property. Preserve over 21.50 m beside the old lane. A clearance strip replaces exact sharing with C. Terrain levels differ from the section.",
+    "digest": "ef073152e53d787e"
+  },
+  "agora-industrial-e/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "The 5.50 × 7.80 m enclosure faces the gap north of D. Its single entrance is conjectural. Preserve the common boundary with F.",
+    "digest": "816fc8b0ad6450da"
+  },
+  "agora-industrial-f/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Model one three-sided, plastered trough in a small open enclosure. Its shape is idealized. Omit the later individual vats.",
+    "digest": "e8556373c69dea24"
+  },
+  "agora-industrial-k/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Preserve four spaces and northeast well. The east screen and precise partition offsets are restored. Use a 1.50 m opening in the north and no NW to SW connection.",
+    "digest": "7099393833e309e5"
+  },
+  "agora-industrial-k-well/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Curved ceramic lining symbolizes the shaft at the surface. No assumed water depth or lifting rig.",
+    "digest": "c7b663148d3e8067"
+  },
+  "agora-industrial-l/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Retain 7.60 m along the lane and an inferred short return. The far wall and front door are hypotheses. Do not extrapolate the four footings into a balcony.",
+    "digest": "cac0c083ed5bdf2d"
+  },
+  "agora-poros/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "37.56 × 16.50 m control envelope. Follow the separate modeled corridor, tapered yard and poros masonry. Its public purpose is disputed.",
+    "digest": "0c421849c0c462c7"
+  },
+  "agora-corner-house/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Only the east wall has a phase tie. The entire short bay and its opening illustrate one possible closure. Keep the later south extension and stairs absent.",
+    "digest": "628925811c9528ea"
+  },
+  "agora-industrial-square/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "An 8 m gap between E and D reconciles 7.60 and 8.20 m observations. The reserved area is crossed by a worn path with no defined curb.",
+    "digest": "9fd2e746cbe1fa3a"
+  },
+  "agora-industrial-lane/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Between C and K/L, narrowing toward A. Stop at the northern door. Wear indicates part of the free width.",
+    "digest": "ae4f4f79a663811f"
+  },
+  "agora-early-cut/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Search alignment for the older cutting beside A. No claim that all reaches were cut alike, covered or flowing.",
+    "digest": "0c18dfe453be474a"
+  },
+  "agora-mikion/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Preserve the acute plot and south projection of room 4, 8 m southeast run and 0.55 m socle. Omit the 8–10 subdivisions, conglomerate orthostates and later cisterns.",
+    "digest": "e96f6c1f8f924c11"
+  },
+  "agora-triangle/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Open polyline, approximately 8.67 m and 2.40 m. Preserve the northeast corner. Do not close the lost southern apex.",
+    "digest": "d6fa848ac3f4ee59"
+  },
+  "agora-sw-entry/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Use the earlier cobbled reach and marble-chip renewal. The later arch does not constrain the fifth-century approach.",
+    "digest": "e86f7ed37934a717"
+  },
+  "agora-sw-base/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Carry a 9.80 × 2.25 m test footprint only after tying the packing cut to the early cobbles.",
+    "digest": "d40a6b4cc8588d38"
+  },
+  "agora-simon-shop/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "The scene court and roof are generic. The southern limit remains unexcavated. Refine the rooms against the later market foundations.",
+    "digest": "c2aec4e36bd586c2"
+  },
+  "agora-simon-well/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "The water clock supplies a depositional context. Do not place two working mouths or identify the water user.",
+    "digest": "e2e78e4e13d4888e"
+  },
+  "agora-strategeion/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "27 × 20 m trapezoid with poros outer walls and three eastern rubble partitions on wider bearings. Wing depths, central court, eastern doorways and elevation inferred. Eastward drains omitted pending room phasing.",
+    "digest": "2dccc02bc2e595b1"
+  },
+  "agora-gamma-court/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Reserve a common court with several buildings as a search hypothesis. Do not assign all three to 406.",
+    "digest": "dbfc449a857bbe7a"
+  },
+  "agora-delta-gravel/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Keep the gravel zone free of infill. Exclude fourth-century piping.",
+    "digest": "48e9c3f42d0d0ec6"
+  },
+  "agora-poikile-street/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Short gravel wear line west of the annex. River crossing unresolved.",
+    "digest": "b8eac0d7b6131c04"
+  },
+  "agora-poikile-alley/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Keep the narrow rear passage clear, with an inferred 1.16 m wear line inside it.",
+    "digest": "2828f786b6767405"
+  },
+  "agora-poikile-rubble/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Truncated wall and return. Lengths and upper fabric are illustrative. No house count.",
+    "digest": "8e2a76c57dae06cf"
+  },
+  "agora-poikile-water/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Twenty buried ceramic sections, nominally 0.25 m in diameter and 0.65 m long. Collars, bands, service covers and crossing slabs fitted. Approximate 0.50 m fall to the street, burial depth assumed. No later branch.",
+    "digest": "e422acaf6a4b5aba"
+  },
+  "agora-ne-crossing/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "West and east shopfronts face south. The approach from the north stops at the modeled north edge.",
+    "digest": "67365601021da11e"
+  },
+  "agora-ne-west-shops/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Sample three independent rooms across the west corner. Widths in the 3.50–4 m range. Door positions and total count inferred. No metalworking in this phase.",
+    "digest": "477db142b5c7ffc6"
+  },
+  "agora-ne-east-shops/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Retain a 23.55 m frontage and one 3.30 × 3.40 m clear shop. Double row, north limit and other doors are inferred. Omit Hellenistic metalworking.",
+    "digest": "8458e9f2e5954e7e"
+  },
+  "agora-east-shop-street/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Project the frontage toward the square as a wear line. Omit the later marble surface.",
+    "digest": "e3287e79a3dc31d4"
+  },
+  "agora-east-first-shops/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Use an estimated 17.25 m range with median wall and north access. Keep the east wall forward of the shortened late phase. Room-to-room divisions uncertain.",
+    "digest": "4c1b304c03950705"
+  },
+  "agora-east-well/plan": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "data/survey/agora.json",
+    "note": "Seek U 13:1 near the later Room 6. The point represents a room search zone. Omit the collapse deposit and shaft from the surface.",
+    "digest": "f9b2eeb266803337"
+  },
+  "east-theta/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Use the court and the 7–8 suite as relative anchors. The illustrated southern wall group constrains circulation, but access from the south and completion by 406 remain hypotheses.",
+    "digest": "01978c392b45c7eb"
+  },
+  "east-kappa/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Trace the surviving wall fragments independently of the footprint of later construction. Use assemblage 17 as a subsurface reference with small finds at catalogue scale.",
+    "digest": "7a3fc1e91e96bba1"
+  },
+  "east-under-a/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Record walls below the chippings as a separate stratum. Refrain from closing the walls as rooms until their continuations are located.",
+    "digest": "8a59ff49937f1bd4"
+  },
+  "east-nma-blocks/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Use stepped lots and small internal courts as a neighbourhood model. Separate low stone bases from unfired earth walls and distinguish compacted floors from hard yard finishes.",
+    "digest": "8dce055df414a310"
+  },
+  "east-nma-i/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Preserve the east–west connection between the ascents. Retain 3.5–4.5 m as a range through time and keep wider resurfacing and sewers out of the early model.",
+    "digest": "cf6dac286ea9b38e"
+  },
+  "east-nma-ii/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Reserve a climbing lane approximately 4 m across at the documented section. Its later southern bends need separate registration.",
+    "digest": "bf96dd38e6792048"
+  },
+  "east-metro-i/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Draw a compacted lane climbing from the junction with I towards the precinct. Hold the reconstructed meeting with II apart from the observed segments.",
+    "digest": "9295ee1beca53c23"
+  },
+  "east-metro-pipe/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Use 0.57 m cylindrical modules, 0.108 m across, below the route. Keep pipe direction and joints schematic where fragments end.",
+    "digest": "b46dd6a07458c44c"
+  },
+  "east-metro-iv/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Hold a north–south corridor east of the ascending lanes. Preserve a distinction between the excavated wheelway and the proposed Phaleron route beyond it.",
+    "digest": "1c9d67197df39e03"
+  },
+  "east-y/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Plot low rubble segments and the well as separate observations. The foundations are too incomplete to close a house or assign a dining function.",
+    "digest": "c320c49872e5228b"
+  },
+  "east-y-well/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Reserve a construction cut just under 3 m wide within the Y search area. The aperture, curb and visibility need their own measurements.",
+    "digest": "1f1c9db267204945"
+  },
+  "east-gate-roadbed/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Build the upper carriageway on the early bank. The buried 0.30 m stone preparation over red levelling clay remains a section detail. The 420s repairs do not locate both road edges in 406.",
+    "digest": "7fc14edd34673ea6"
+  },
+  "east-academy-road/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Use a 16 m approach as a model assumption. Reserve the western ditch and omit the later broadening and monumental tomb fronts.",
+    "digest": "d36ce5acce6214c9"
+  },
+  "east-bath-cisterns/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Diagram the feed under the road and three linked cylinders Z18, Z21 and Z19, rising 0.37 m overall. Preserve the waterproof linings without reconstructing the later surface works.",
+    "digest": "71641055afab530c"
+  },
+  "east-kilns-west/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Reserve space for pottery manufacture beside the road. Date successive firing chambers independently before setting operational roofs or flues.",
+    "digest": "1fb446a7f05d69ce"
+  },
+  "east-ker-burial/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Preserve a below-grade burial landscape. The dimensions of the open excavation should not become a hollow in the occupied city.",
+    "digest": "531b26cb5b0f90b8"
+  },
+  "east-syngrou/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Keep the two marker findspots apart by the reported approximate 40 m. Set aside cult space for investigation without inferring the boundary between the stones.",
+    "digest": "0178d975bbc44e07"
+  },
+  "east-stratonos/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Preserve a boundary marker findspot. Test the street bearing from the adjoining cuts before adding a kerb or wall.",
+    "digest": "743c206d75fe600e"
+  },
+  "east-mesogaia/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Use a 7 m section only at the crossing of the excavation window. Separate the eastbound continuation from the attested segment and avoid assuming stone surfacing.",
+    "digest": "d3a7f77aa1d681e2"
+  },
+  "east-eridanos/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Reserve an open channel south of the Mesogaia frontage. A continuous conduit or exact interpolated bends require independent evidence.",
+    "digest": "75cda55b78e5ce7c"
+  },
+  "east-bronze/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Retain an industrial land-use observation. Resolve furnace floors and phase associations before distributing sheds or showing simultaneous casting.",
+    "digest": "f2c1a25a05bc84dc"
+  },
+  "east-acharnai/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Protect flanking burials beside the principal northbound road. The two more local streets and later kiln yards need separate phases.",
+    "digest": "8bbfe998ed9690a7"
+  },
+  "east-leokoriou/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Reserve a wheel-worn compacted approach about 5 m wide. The two onward branches and the later 11 m exposure do not provide a uniform width.",
+    "digest": "ae53f23ed908273f"
+  },
+  "east-salaminos/plan": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "data/survey/east.json",
+    "note": "Hold the elongated funerary plots open in any radial road reconstruction. No state monument or continuous row of houses is warranted.",
+    "digest": "8c14b48b2ff4a5cd"
+  },
+  "hills-koile-gully/plan": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Restore a rough longitudinal cut, one or two cart streams depending on the available ledge. Vary rock exposure and wheel wear. The c. 1.4 m gauge is consistent with the existing paired ruts. The rendered 4.6 m road is an alternative local fit tied to the modeled curtain. Do not count both traces as roads.",
+    "digest": "35148a9abdbfe243"
+  },
+  "hills-koile-convergence/plan": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Keep an apron where tracks disperse. The reported 20 m refers to the combined spread. Retain earthen shoulders and avoid projecting this width through a gate or up the gully.",
+    "digest": "531f7daa9c96b8fa"
+  },
+  "hills-koile-frontages/plan": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Set adjacent hewn returns against an uphill rock face, maintain a web between rooms, and take up crossfall with separate level sills. A 5.84 × 5.80 m bay and a 6 × 6.60 m bay have separate flights. Their dimensions, tiled roofs, door positions and render are trial restorations.",
+    "digest": "5b3fc898dd768e74"
+  },
+  "hills-pnyx-west/plan": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Fit short rows locally to available bedrock. Reserve access on changes of terrace and leave the assembly clear. Two trial rows of three bays test this technique west of the assembly. None is assigned to a particular household or grave. A room count over the entire hill cannot set parcel density.",
+    "digest": "798ab551775266e5"
+  },
+  "hills-pnyx-east-road/plan": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Keep this a narrow foot ascent. Alternating short rock treads and stretches of ground track preserve house access. The 1.22 m surface and riser counts are modeled from local slope. No cart traffic.",
+    "digest": "4e661b4c33dc40fd"
+  },
+  "hills-nymphs-road/plan": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Wear follows an uneven 2.45 m passage with discontinuous rock shoulders. Treat this as one saddle connection, distinct from cart wear on the lower Koile route. Retain access to the northern precinct.",
+    "digest": "01f7d6b9ab4e804f"
+  },
+  "hills-nymphs-platform/plan": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Connect the lower street to the spur with short treads. Two rock remnants mark the inscription positions, with no speculative letters. Leave the upper runoff course open. No connection to a city drain has been assumed.",
+    "digest": "c964c2bbb6c74d88"
+  },
+  "hills-kollytos-main/plan": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Keep 3.8 m of earth through the fitted shrine group. Branch on both sides. Avoid a formal piazza and a continuous raised footway. The DEM does not reproduce a uniform 5 percent longitudinal grade.",
+    "digest": "edf4f62014072585"
+  },
+  "hills-kollytos-conduit/plan": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Keep only a buried predecessor as a working hypothesis. No exposed fourth-century distribution pipes, basin chain or late sewer. A specific invert remains unregistered.",
+    "digest": "0c5441040cd00ac3"
+  },
+  "hills-kollytos-triangle/plan": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Restore a polygonal enclosure with southern access and open center. Model a 3.88 × 3.90 m naiskos with 1.28 m threshold opening, 0.30 m sill and a separate stone setting. The wall repairs, roof and exterior heights are estimates. No hall or assigned deity.",
+    "digest": "118bedd6ad203d33"
+  },
+  "hills-kollytos-amyneion/plan": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Study the simple recessed gate and an open votive area. No Imperial column pair. Avoid transferring the later association’s furniture.",
+    "digest": "d663a9eadc4c62b0"
+  },
+  "hills-kollytos-small/plan": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "data/survey/hills.json",
+    "note": "Keep the round stone separate from the naiskos. Open the wall toward the road. No named deity or larger lesche. The entrance, circular base profile and roof are trial forms.",
+    "digest": "892b56cb550e312c"
+  },
+  "roads-f001/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Follow the natural shelves. Interrupt the footprint where rock and shrines restrict movement. Leave the later theatre aisle and distance marker out.",
+    "digest": "8785a06771293c19"
+  },
+  "roads-f005/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Approach the gate north of the Archaic temple footprint. Keep the gate passage, shrine boundaries and cemetery distinct.",
+    "digest": "04585e018e35fbde"
+  },
+  "roads-f010/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Give the street about 3 m between edges and allow gravel renewals. Leave the central brick drain and the western house to their later phases.",
+    "digest": "5b9dd86e56a6423e"
+  },
+  "roads-f011/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Keep a southbound way available. Wheel tracks and the later 6–7 m minimum concern a subsequent surface.",
+    "digest": "e524cc71a167f383"
+  },
+  "roads-f013/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Allow 2.95 m at the crossing widening toward 3.5 m. Reserve the west shoulder for a separately dated conduit.",
+    "digest": "9200c5a65d5967bd"
+  },
+  "roads-f015/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Retain a 5.5 m Classical interval at Weiler and the poros footing as a junction constraint. Do not identify its function or import the narrower Roman street.",
+    "digest": "46df47fc2c01592b"
+  },
+  "roads-f024/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Keep a climbing pedestrian connection between cult enclosures toward the Nike bastion. Do not specify unmeasured stair heights or Roman paving.",
+    "digest": "ad442eaaf407beed"
+  },
+  "roads-f037/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Keep a southeast approach over 4.8 m across where recorded. Allow renewed compact surfaces and roadside plots. Exclude the fourth-century conduit.",
+    "digest": "ac37d9cc39bafc28"
+  },
+  "roads-f044/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Test the two flights against the rock-cut dwellings. Allow one-metre pedestrian pinch points and keep carts below the ascent.",
+    "digest": "5e8e5ac42cd6565e"
+  },
+  "roads-f045/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Represent contraction of the original 4–5 m road by workshops. Keep only restricted passage below the assembly approach and omit the later twin ramp arrangement.",
+    "digest": "133e54ceb7b11f7e"
+  },
+  "roads-f047/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Narrow to about 2.8 m near the crossing and retain the rise restricting carts. Keep workshop waste at the margin and distinguish the branch toward the saddle.",
+    "digest": "1276c0c4d36118a5"
+  },
+  "roads-f048/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Use the two inscribed stones and rock cuts to test a route past cult access. Do not reconstruct a continuous surveyed deme boundary or a fixed width.",
+    "digest": "162b04118cfa1d92"
+  },
+  "roads-f058/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Keep pedestrian and cart traffic on the south bank with a separate water aperture north of the road. Show local reused stone and allow the tomb-road fork.",
+    "digest": "4a9c373a8dfdaaa5"
+  },
+  "roads-f062/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Allow a broad gravel approach near ten metres, with variation across the Agora and local renewals. Avoid projecting the later 29 m widening or Roman paving back into 406.",
+    "digest": "7d635a954f45f9bc"
+  },
+  "roads-f064/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Preserve approaches to civic buildings and space alongside the drainage run. Let the road diverge slightly from the drain near the boundary stone.",
+    "digest": "d77fdc0601629a31"
+  },
+  "roads-f065/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Use about 3.5–4 m near the shop doors, opening toward the approximately five-metre early suburban reach. Keep later narrowing out.",
+    "digest": "c429b2049fe8cc61"
+  },
+  "roads-f073/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Keep a broad commercial entrance about seven metres at the square, tapering locally toward five metres. Allow the northwest branch and exclude the later basilica closure.",
+    "digest": "f6f7326825b5bff8"
+  },
+  "roads-f076/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Preserve the successive worn surfaces and early movement. The 3.35–3.40 m envelope derives from younger edges and cannot define 406.",
+    "digest": "f9fc5bfc1bada53f"
+  },
+  "roads-f083/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Retain five to six metres of compacted street beside the earlier southern shops. Keep the Ionic porticoes and speculative extension to Tripods out.",
+    "digest": "21081a045c8fc570"
+  },
+  "roads-f087/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Use the irregular domestic fronts to limit the road. Keep the two transverse alley mouths open, with no assumed uniform width or paving.",
+    "digest": "39c6ffda2589e9be"
+  },
+  "roads-f094/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Keep a five-metre approach with local 3.3–3.4 m constraints, crossing the older northeast diagonal. Do not copy the later bridge span.",
+    "digest": "acee79e2c83055c4"
+  },
+  "roads-f095/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Maintain a 4.5–4.8 m oblique crossing where supported. Stop the southwest extension outside the curtain pending a separate gate determination.",
+    "digest": "11af2eca755fa57a"
+  },
+  "roads-academy/plan": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "data/survey/roads.json",
+    "note": "Retain a public apron over forty metres wide near the gate, narrowing toward an eighteen-metre passage. Distinguish the worn cart route from gathering space. The expansion date and far bends remain inferential.",
+    "digest": "18c260fc7e9e6d33"
+  },
+  "agora-ne-east/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. 12.60 × 12.10 m envelope. Keep the northern road free. Four court wings and room openings are hypotheses. Exclude the late extension.",
+    "digest": "6ffedde28633ca34"
+  },
+  "agora-ne-west/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. Three eastern rooms with an off-centre door in the 4.30 × 2.70 m room. Retain the southeast court well. Omit the earliest hearth and late tank.",
+    "digest": "5a217a6301dac232"
+  },
+  "agora-ne-centre/build": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Reserve the terrace between east and west houses for separate early lots. The combined mosaic house cannot supply their walls. Shear 1971 p. 266 places the later house about 50 m west of the rising Way. Register the group there against the modeled ascent. Shear 1973 figs. 4–5 set relative order only.",
+    "digest": "93a5592973ebcece"
+  },
+  "agora-industrial-a/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. Resolve the reported 1.50 m offset to the east jamb. Restore 1.25 m clear opening, 3.90 m east room and low rubble wall on the original line. Depth assumed.",
+    "digest": "cc7fa84919c6101d"
+  },
+  "agora-industrial-b/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. Two speculative wings and an open yard represent the retained property. Preserve over 21.50 m beside the old lane. A clearance strip replaces exact sharing with C. Terrain levels differ from the section.",
+    "digest": "17f46cf7d29997e5"
+  },
+  "agora-industrial-e/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. The 5.50 × 7.80 m enclosure faces the gap north of D. Its single entrance is conjectural. Preserve the common boundary with F.",
+    "digest": "255b1b0139e7a5f3"
+  },
+  "agora-industrial-f/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. Model one three-sided, plastered trough in a small open enclosure. Its shape is idealized. Omit the later individual vats.",
+    "digest": "949c7ce6e0771b6a"
+  },
+  "agora-industrial-k/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. Preserve four spaces and northeast well. The east screen and precise partition offsets are restored. Use a 1.50 m opening in the north and no NW to SW connection.",
+    "digest": "b5760871834d9283"
+  },
+  "agora-industrial-k-well/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. Curved ceramic lining symbolizes the shaft at the surface. No assumed water depth or lifting rig.",
+    "digest": "2ef415fac7725653"
+  },
+  "agora-industrial-l/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. Retain 7.60 m along the lane and an inferred short return. The far wall and front door are hypotheses. Do not extrapolate the four footings into a balcony.",
+    "digest": "3c19d2fd10666886"
+  },
+  "agora-poros/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/world/athens_monuments.js",
+    "note": "Scene interpretation. 37.56 × 16.50 m control envelope. Follow the separate modeled corridor, tapered yard and poros masonry. Its public purpose is disputed.",
+    "digest": "a7c2105a4b4421b5"
+  },
+  "agora-corner-house/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. Only the east wall has a phase tie. The entire short bay and its opening illustrate one possible closure. Keep the later south extension and stairs absent.",
+    "digest": "ef54d1073fe811e2"
+  },
+  "agora-industrial-square/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-layout.js",
+    "note": "Scene interpretation. An 8 m gap between E and D reconciles 7.60 and 8.20 m observations. The reserved area is crossed by a worn path with no defined curb.",
+    "digest": "97fff0e38f6fa63f"
+  },
+  "agora-industrial-lane/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-layout.js",
+    "note": "Scene interpretation. Between C and K/L, narrowing toward A. Stop at the northern door. Wear indicates part of the free width.",
+    "digest": "38898532f1e974cd"
+  },
+  "agora-early-cut/build": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Search alignment for the older cutting beside A. No claim that all reaches were cut alike, covered or flowing. Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "digest": "509d9c0e24f26442"
+  },
+  "agora-mikion/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. Preserve the acute plot and south projection of room 4, 8 m southeast run and 0.55 m socle. Omit the 8–10 subdivisions, conglomerate orthostates and later cisterns.",
+    "digest": "b439802f7d9990c2"
+  },
+  "agora-sw-entry/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/athens_master_plan.js",
+    "note": "Scene interpretation. Use the earlier cobbled reach and marble-chip renewal. The later arch does not constrain the fifth-century approach.",
+    "digest": "a9b2101efa7b1839"
+  },
+  "agora-simon-shop/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/world/athens_monuments.js",
+    "note": "Scene interpretation. The scene court and roof are generic. The southern limit remains unexcavated. Refine the rooms against the later market foundations.",
+    "digest": "badd0af7edb129b6"
+  },
+  "agora-simon-well/build": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. The water clock supplies a depositional context. Do not place two working mouths or identify the water user. The point identifies the modeled property only. Match the later shaft to the 1933 yard plan.",
+    "digest": "73ebf4efdfa9a6b2"
+  },
+  "agora-strategeion/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. 27 × 20 m trapezoid with poros outer walls and three eastern rubble partitions on wider bearings. Wing depths, central court, eastern doorways and elevation inferred. Eastward drains omitted pending room phasing.",
+    "digest": "e396290467c10e1c"
+  },
+  "agora-gamma-court/build": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Reserve a common court with several buildings as a search hypothesis. Do not assign all three to 406. Between the Strategeion and the shoe finds, on the western shoulder of the entrance. Approximate reading on Shear 1984 fig. 2.",
+    "digest": "adebd2da8acca455"
+  },
+  "agora-poikile-street/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-layout.js",
+    "note": "Scene interpretation. Short gravel wear line west of the annex. River crossing unresolved.",
+    "digest": "e5510369ae7e118b"
+  },
+  "agora-poikile-alley/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-layout.js",
+    "note": "Scene interpretation. Keep the narrow rear passage clear, with an inferred 1.16 m wear line inside it.",
+    "digest": "0fd8e3a67f37a742"
+  },
+  "agora-poikile-rubble/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. Truncated wall and return. Lengths and upper fabric are illustrative. No house count.",
+    "digest": "0f8f3c6be0800f0f"
+  },
+  "agora-poikile-water/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. Twenty buried ceramic sections, nominally 0.25 m in diameter and 0.65 m long. Collars, bands, service covers and crossing slabs fitted. Approximate 0.50 m fall to the street, burial depth assumed. No later branch.",
+    "digest": "28fd3cdbf8598b82"
+  },
+  "agora-ne-crossing/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-layout.js",
+    "note": "Scene interpretation. West and east shopfronts face south. The approach from the north stops at the modeled north edge.",
+    "digest": "6854d858480ffb90"
+  },
+  "agora-ne-west-shops/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. Sample three independent rooms across the west corner. Widths in the 3.50–4 m range. Door positions and total count inferred. No metalworking in this phase.",
+    "digest": "021b54455afc7eac"
+  },
+  "agora-ne-east-shops/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. Retain a 23.55 m frontage and one 3.30 × 3.40 m clear shop. Double row, north limit and other doors are inferred. Omit Hellenistic metalworking.",
+    "digest": "9d86e8a5143d33ec"
+  },
+  "agora-east-shop-street/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-layout.js",
+    "note": "Scene interpretation. Project the frontage toward the square as a wear line. Omit the later marble surface.",
+    "digest": "6fdb167882d46f6a"
+  },
+  "agora-east-first-shops/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/agora-quarters.js",
+    "note": "Scene interpretation. Use an estimated 17.25 m range with median wall and north access. Keep the east wall forward of the shortened late phase. Room-to-room divisions uncertain.",
+    "digest": "ae4fb320c5a11a43"
+  },
+  "agora-east-well/build": {
+    "owner": "agora-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Seek U 13:1 near the later Room 6. The point represents a room search zone. Omit the collapse deposit and shaft from the surface. Under the eastern part of the later Roman stoa. Read the location from Shear 1975 fig. 1 and use figs. 4–5 to separate phases. Northern wall probes give a frontage, not a surveyed road axis.",
+    "digest": "9f0364e63c1d5841"
+  },
+  "east-theta/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Use the court and the 7–8 suite as relative anchors. The illustrated southern wall group constrains circulation, but access from the south and completion by 406 remain hypotheses. The museum marker covers the whole excavation. Θ is in its southwest part, south of Road I beside II. The survey point does not give the house centre.",
+    "digest": "994d7347b1e521b6"
+  },
+  "east-kappa/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Trace the surviving wall fragments independently of the footprint of later construction. Use assemblage 17 as a subsurface reference with small finds at catalogue scale. Museum locality only. On the combined drawing follow the west frontage of II to the fragment north of Μ.",
+    "digest": "2504fb30935a96dd"
+  },
+  "east-under-a/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Record walls below the chippings as a separate stratum. Refrain from closing the walls as rooms until their continuations are located. Sector 1, south of I. Use later room 9 in the eastern wing of Α to locate the test inside the museum search area.",
+    "digest": "995d29513ec2576a"
+  },
+  "east-nma-blocks/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Use stepped lots and small internal courts as a neighbourhood model. Separate low stone bases from unfired earth walls and distinguish compacted floors from hard yard finishes. Museum excavation south of the Dionysus precinct. At site scale constrain blocks between the two ascending streets rather than aligning them to modern streets.",
+    "digest": "810724cebe204edf"
+  },
+  "east-nma-i/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Preserve the east–west connection between the ascents. Retain 3.5–4.5 m as a range through time and keep wider resurfacing and sewers out of the early model. The junction at Θ and the eastern exposure belong to this cross-slope road. The point locates the museum, with no survey of either carriageway edge.",
+    "digest": "88dda341f56bd7d9"
+  },
+  "east-nma-ii/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Reserve a climbing lane approximately 4 m across at the documented section. Its later southern bends need separate registration. Use the Θ junction, west boundary of Sector 2 and entrance-stair trench for alignment. Museum marker only pending rectification of those cuts.",
+    "digest": "b12eaf96de4987c1"
+  },
+  "east-metro-i/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Draw a compacted lane climbing from the junction with I towards the precinct. Hold the reconstructed meeting with II apart from the observed segments. The metro control covers the excavated eastern ascent. The connection to the sanctuary lies beyond the station envelope.",
+    "digest": "43c3d89e1594d9bc"
+  },
+  "east-metro-pipe/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Use 0.57 m cylindrical modules, 0.108 m across, below the route. Keep pipe direction and joints schematic where fragments end. Reference the utility to the trench on the Metro ascent. Fragments southeast of Sector 1 are a separate observation.",
+    "digest": "cde22eb369f808f4"
+  },
+  "east-metro-iv/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Hold a north–south corridor east of the ascending lanes. Preserve a distinction between the excavated wheelway and the proposed Phaleron route beyond it. Search the station area along modern Makrygianni toward Vyronos. This point does not connect the separated excavation windows.",
+    "digest": "ecb64af03853d807"
+  },
+  "east-y/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Plot low rubble segments and the well as separate observations. The foundations are too incomplete to close a house or assign a dining function. Use the Y gazetteer point east of Z. The inner face of the moving curtain and proximity to the gate constrain a local search, with no measured plot corners.",
+    "digest": "34312da0824cb175"
+  },
+  "east-y-well/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Reserve a construction cut just under 3 m wide within the Y search area. The aperture, curb and visibility need their own measurements. Shared Y site control. The well can serve as an internal datum across phases once the plans are registered.",
+    "digest": "158e6323de93e0d2"
+  },
+  "east-gate-roadbed/build": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "src/city/athens_roads.js",
+    "note": "Scene interpretation. Build the upper carriageway on the early bank. The buried 0.30 m stone preparation over red levelling clay remains a section detail. The 420s repairs do not locate both road edges in 406.",
+    "digest": "9d5fcac3bb5c2846"
+  },
+  "east-academy-road/build": {
+    "owner": "east-survey",
+    "status": "done",
+    "file": "src/city/athens_roads.js",
+    "note": "Scene interpretation. Use a 16 m approach as a model assumption. Reserve the western ditch and omit the later broadening and monumental tomb fronts.",
+    "digest": "fed1d17a53978f49"
+  },
+  "east-bath-cisterns/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Diagram the feed under the road and three linked cylinders Z18, Z21 and Z19, rising 0.37 m overall. Preserve the waterproof linings without reconstructing the later surface works. Search below and beside the northwest exit of Dipylon. The marker fixes the gateway only.",
+    "digest": "c8a08892e44b6411"
+  },
+  "east-kilns-west/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Reserve space for pottery manufacture beside the road. Date successive firing chambers independently before setting operational roofs or flues. The later Spartan memorial fixes the western frontage beyond the gate. Seek the firing chambers north of the earlier exploration zone.",
+    "digest": "af14f853d359e834"
+  },
+  "east-mesogaia/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Use a 7 m section only at the crossing of the excavation window. Separate the eastbound continuation from the attested segment and avoid assuming stone surfacing. Reference the rescue trench to Syntagma station. The relevant section is north of the ancient river near Amalias.",
+    "digest": "bf1517300ed913f3"
+  },
+  "east-eridanos/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Reserve an open channel south of the Mesogaia frontage. A continuous conduit or exact interpolated bends require independent evidence. Use the station for the bed below the later baths. Follow the reported drainage west towards Mitropoleos and Ermou in future survey. The modeled line is displaced here.",
+    "digest": "cb0ae0466ac0439f"
+  },
+  "east-bronze/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Retain an industrial land-use observation. Resolve furnace floors and phase associations before distributing sheds or showing simultaneous casting. Reference the entire Syntagma rescue area outside the wall. The three installations have no separate fixes on this map.",
+    "digest": "fcc620349f7e7c35"
+  },
+  "east-acharnai/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Protect flanking burials beside the principal northbound road. The two more local streets and later kiln yards need separate phases. Use the square as control for the excavation centre and the mapped gate farther south for direction. The scene gate is too far west to interpolate between these points.",
+    "digest": "f233da51ccff8136"
+  },
+  "east-leokoriou/build": {
+    "owner": "east-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Reserve a wheel-worn compacted approach about 5 m wide. The two onward branches and the later 11 m exposure do not provide a uniform width. Use the gate near Leokoriou and Dipylou for the southern route only. The debated gate name is unnecessary for this control.",
+    "digest": "4e15aea874f25f5f"
+  },
+  "hills-koile-gully/build": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "src/city/koile.js",
+    "note": "Scene interpretation. Restore a rough longitudinal cut, one or two cart streams depending on the available ledge. Vary rock exposure and wheel wear. The c. 1.4 m gauge is consistent with the existing paired ruts. The rendered 4.6 m road is an alternative local fit tied to the modeled curtain. Do not count both traces as roads.",
+    "digest": "f97720c7a5747949"
+  },
+  "hills-koile-convergence/build": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Keep an apron where tracks disperse. The reported 20 m refers to the combined spread. Retain earthen shoulders and avoid projecting this width through a gate or up the gully. Project the western fanning of routes in Lalonde fig. 1 between the lower valley and approach to the plain. Move the junction with future wall controls, independently of the southern Melitides hypothesis.",
+    "digest": "8148786219ff5a93"
+  },
+  "hills-koile-frontages/build": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "src/city/hill-sites.js",
+    "note": "Scene interpretation. Set adjacent hewn returns against an uphill rock face, maintain a web between rooms, and take up crossfall with separate level sills. A 5.84 × 5.80 m bay and a 6 × 6.60 m bay have separate flights. Their dimensions, tiled roofs, door positions and render are trial restorations.",
+    "digest": "b9da29915aa2395f"
+  },
+  "hills-pnyx-west/build": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "src/city/hill-sites.js",
+    "note": "Scene interpretation. Fit short rows locally to available bedrock. Reserve access on changes of terrace and leave the assembly clear. Two trial rows of three bays test this technique west of the assembly. None is assigned to a particular household or grave. A room count over the entire hill cannot set parcel density.",
+    "digest": "fd08287f37d72c57"
+  },
+  "hills-pnyx-east-road/build": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "src/city/hill-sites.js",
+    "note": "Scene interpretation. Keep this a narrow foot ascent. Alternating short rock treads and stretches of ground track preserve house access. The 1.22 m surface and riser counts are modeled from local slope. No cart traffic.",
+    "digest": "270fcc461f298cb3"
+  },
+  "hills-nymphs-road/build": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "src/city/hill-sites.js",
+    "note": "Scene interpretation. Wear follows an uneven 2.45 m passage with discontinuous rock shoulders. Treat this as one saddle connection, distinct from cart wear on the lower Koile route. Retain access to the northern precinct.",
+    "digest": "b62059ed58c083a9"
+  },
+  "hills-nymphs-platform/build": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "src/city/hill-sites.js",
+    "note": "Scene interpretation. Connect the lower street to the spur with short treads. Two rock remnants mark the inscription positions, with no speculative letters. Leave the upper runoff course open. No connection to a city drain has been assumed.",
+    "digest": "741c8b04e23e387c"
+  },
+  "hills-kollytos-main/build": {
+    "owner": "hills-survey",
+    "status": "done",
+    "file": "src/city/district-streets.js",
+    "note": "Scene interpretation. Keep 3.8 m of earth through the fitted shrine group. Branch on both sides. Avoid a formal piazza and a continuous raised footway. The DEM does not reproduce a uniform 5 percent longitudinal grade.",
+    "digest": "b82c5a3f1ed2d245"
+  },
+  "hills-kollytos-conduit/build": {
+    "owner": "hills-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Keep only a buried predecessor as a working hypothesis. No exposed fourth-century distribution pipes, basin chain or late sewer. A specific invert remains unregistered. Under the excavated valley road. Search for the earlier trunk separately from cisterns r9–r11 and the uphill supply on the Pnyx side.",
+    "digest": "77c24d4c4dcc87de"
+  },
+  "roads-f001/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/peripatos-route.js",
+    "note": "Individual ascents and interrupted shelf segments in the walking model. Follow the natural shelves. Interrupt the footprint where rock and shrines restrict movement. Leave the later theatre aisle and distance marker out.",
+    "digest": "9b8793512f474c9c"
+  },
+  "roads-f005/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Approach the gate north of the Archaic temple footprint. Keep the gate passage, shrine boundaries and cemetery distinct.",
+    "digest": "126e20eb7181425c"
+  },
+  "roads-f010/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Give the street about 3 m between edges and allow gravel renewals. Leave the central brick drain and the western house to their later phases.",
+    "digest": "e715622ca5f073b9"
+  },
+  "roads-f011/build": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Keep a southbound way available. Wheel tracks and the later 6–7 m minimum concern a subsequent surface. Locate the Akropoli station end east of Weiler. Carry the candidate axis to the Phalirou and Donta crossing, distinct from Iosif ton Rogon.",
+    "digest": "5df42b553f2fd2ec"
+  },
+  "roads-f013/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Allow 2.95 m at the crossing widening toward 3.5 m. Reserve the west shoulder for a separately dated conduit.",
+    "digest": "93dbfb03e304009d"
+  },
+  "roads-f015/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Retain a 5.5 m Classical interval at Weiler and the poros footing as a junction constraint. Do not identify its function or import the narrower Roman street.",
+    "digest": "253d862807ff9eea"
+  },
+  "roads-f024/build": {
+    "owner": "roads-survey",
+    "status": "blocked",
+    "note": "No independent fitted mesh. Keep a climbing pedestrian connection between cult enclosures toward the Nike bastion. Do not specify unmeasured stair heights or Roman paving. Use the southwest bastion, slope and Propylaia as controls. The start is approximate on the later theatre plan.",
+    "digest": "7d6635f3c4a68b4d"
+  },
+  "roads-f037/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Keep a southeast approach over 4.8 m across where recorded. Allow renewed compact surfaces and roadside plots. Exclude the fourth-century conduit.",
+    "digest": "0decd309b67d8b55"
+  },
+  "roads-f038/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Use the limestone bed and northern drain. Follow existing wheel channels around 1.4 m apart, opening the road from local 3.5 m pinches to broad junctions only where justified.",
+    "digest": "4ab6ed256ad8cf1f"
+  },
+  "roads-f044/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/hill-sites.js",
+    "note": "Scene interpretation. Test the two flights against the rock-cut dwellings. Allow one-metre pedestrian pinch points and keep carts below the ascent.",
+    "digest": "569432d7dc2ecddf"
+  },
+  "roads-f045/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Represent contraction of the original 4–5 m road by workshops. Keep only restricted passage below the assembly approach and omit the later twin ramp arrangement.",
+    "digest": "a23f15b64b1b34ec"
+  },
+  "roads-f047/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Narrow to about 2.8 m near the crossing and retain the rise restricting carts. Keep workshop waste at the margin and distinguish the branch toward the saddle.",
+    "digest": "2b3adb971830cad4"
+  },
+  "roads-f048/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/hill-sites.js",
+    "note": "Scene interpretation. Use the two inscribed stones and rock cuts to test a route past cult access. Do not reconstruct a continuous surveyed deme boundary or a fixed width.",
+    "digest": "ecf6dfdfe0c7e6fe"
+  },
+  "roads-f058/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Keep pedestrian and cart traffic on the south bank with a separate water aperture north of the road. Show local reused stone and allow the tomb-road fork.",
+    "digest": "31216da0dd7f4ab5"
+  },
+  "roads-f062/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Allow a broad gravel approach near ten metres, with variation across the Agora and local renewals. Avoid projecting the later 29 m widening or Roman paving back into 406.",
+    "digest": "3ae8fb0e1509931c"
+  },
+  "roads-f064/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Preserve approaches to civic buildings and space alongside the drainage run. Let the road diverge slightly from the drain near the boundary stone.",
+    "digest": "6e546aa994f59db0"
+  },
+  "roads-f065/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Use about 3.5–4 m near the shop doors, opening toward the approximately five-metre early suburban reach. Keep later narrowing out.",
+    "digest": "f8c38258ae92de85"
+  },
+  "roads-f073/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Keep a broad commercial entrance about seven metres at the square, tapering locally toward five metres. Allow the northwest branch and exclude the later basilica closure.",
+    "digest": "1cf712a1429993f5"
+  },
+  "roads-f076/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Preserve the successive worn surfaces and early movement. The 3.35–3.40 m envelope derives from younger edges and cannot define 406.",
+    "digest": "3b36bca32cb1b172"
+  },
+  "roads-f083/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Retain five to six metres of compacted street beside the earlier southern shops. Keep the Ionic porticoes and speculative extension to Tripods out.",
+    "digest": "6da910bbc80cdab7"
+  },
+  "roads-f087/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Use the irregular domestic fronts to limit the road. Keep the two transverse alley mouths open, with no assumed uniform width or paving.",
+    "digest": "303e8ff2ff11c959"
+  },
+  "roads-f094/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Keep a five-metre approach with local 3.3–3.4 m constraints, crossing the older northeast diagonal. Do not copy the later bridge span.",
+    "digest": "12b839481a8ac631"
+  },
+  "roads-f095/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Maintain a 4.5–4.8 m oblique crossing where supported. Stop the southwest extension outside the curtain pending a separate gate determination.",
+    "digest": "a0b59bc93b0550bf"
+  },
+  "roads-academy/build": {
+    "owner": "roads-survey",
+    "status": "done",
+    "file": "src/city/survey-fortifications.js",
+    "note": "Surface in the geographic study only. Retain a public apron over forty metres wide near the gate, narrowing toward an eighteen-metre passage. Distinguish the worn cart route from gathering space. The expansion date and far bends remain inferential.",
+    "digest": "ae095f38b8a6d68a"
+  },
+  "agora-industrial-c-drain/build": {
+    "owner": "agora-survey",
+    "status": "done",
+    "file": "src/city/industrial-houses.js",
+    "note": "Scene interpretation. Lower inverted tile run under room 6. A separate high course lies near its north wall. No later street drain or reconstructed outfall.",
+    "digest": "9231560d637b5ec8"
+  },
+  "agora-industrial-c/review": {
+    "owner": "agora-retest",
+    "status": "blocked",
+    "note": "R-0039 received by agora-retest, no subagents. Independent 30/60 Hz C12 and C1 retest now stops at closed doors, 0.470 m to axes. See docs/coordination/INDUSTRIAL-ACCESS-CRITIC.md and earlier INDUSTRIAL-RETEST.md. agora-survey, retain B/C axis gap 1.05–1.94 m and C3/C9 depth holds. Reconcile Young upper fig. 11 and Nevett fig. 8, verify roof runoff and retest both moving field modes, traffic and lighting.",
+    "digest": "fd7b49c5beee6890"
+  },
+  "agora-industrial-d/review": {
+    "owner": "agora-retest",
+    "status": "blocked",
+    "note": "R-0039 acknowledged by agora-retest. Independent replay in docs/coordination/INDUSTRIAL-ACCESS-CRITIC.md. D1 and old D point cleared. Centred D southeast route works both ways at 30/60 Hz with just 9.4 mm total lateral margin at local x 17.23. Both 20 mm offsets contact a wall. agora-survey, retain first-period plan and drainage holds in INDUSTRIAL-RETEST.md. Verify figures and section, replay turns, oblique routes and traffic in both field modes.",
+    "digest": "3f471cf32d809d21"
+  },
+  "agora-industrial-c-drain/review": {
+    "owner": "agora-retest",
+    "status": "blocked",
+    "note": "R-0039 acknowledged by agora-retest. docs/coordination/INDUSTRIAL-ACCESS-CRITIC.md rechecked the earlier INDUSTRIAL-RETEST.md probe. C6 ends remain 2.063 and 1.634 m below inferred lane. The movement correction supplies no outfall proof. agora-survey, establish both sections through the wall and earlier roadway, check Young upper fig. 11 and rendered grade in both moving modes. Keep later inlet excluded.",
+    "digest": "986fc56fdd0ae853"
+  }
+}

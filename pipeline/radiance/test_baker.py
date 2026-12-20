@@ -74,6 +74,17 @@ class Radiance(unittest.TestCase):
         for a,b in zip(got,expected):
             self.assertAlmostEqual(a,b,delta=tol)
 
+    def test_floor_contacts_use_nearest_hit_and_ignore_distant_ceilings(self):
+        def visibility(faces, threads=1):
+            src = scene(faces, [(ZERO, UP)], dims=ZERO)
+            return self.bake(src, 768, 0, threads, '--contact')[0]
+        self.vector(visibility(plane(1)), ONE)
+        self.vector(visibility(plane(.01)), ZERO)
+        partial = visibility(plane(.26))
+        self.assertTrue(.3 < partial[0] < .7)
+        self.assertEqual(partial, visibility(plane(.75) + plane(.26), 2))
+        self.bake(scene(receivers=[(ZERO, UP)]), 768, 0, 1, '--contact', fail=True)
+
     def test_open_sky_normalization_and_no_first_sun(self):
         sky = (.35, .7, 1.1)
         tint = (.65, .45, .20)

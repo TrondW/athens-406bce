@@ -1,3 +1,7 @@
+import {householdPebbles} from './household-pebbles.js';
+import {nikiasLoom} from './nikias-loom.js';
+import {sampleRail,chestStock,woolBasket,workingLoom} from './loom-stock.js';
+import {loomWarp,loomWeb,warpBundles,shedRod,basketWool,hangingYarn} from './loom.js';
 // Predictive Enterable House & Workshop Interior Streamer + LRU Cache for Athens 406 BCE.
 // Scales cleanly to all 6,037 houses by keeping at most `MAX_CACHED` (8) museum-grade walk-in 3D
 // interiors in GPU memory at once, predictively pre-building interiors ahead of the protagonist's
@@ -6,16 +10,48 @@
 // smooth spline-lathed Classical Attic Red-Figure & Black-Gloss ceramics, fluted Doric peristyles,
 // rough-hewn cedar shelving, carved terracotta eaves/rafters, recessed latticed windows,
 // pebble-mosaic Andron floors, frescoed Pompeian-red walls, and zero-recompile warm hearth lighting.
+import {reedTray} from './reed-tray.js';
+import {laidHemp,ropeCharts} from './hemp-rope.js';
+import {workCloth} from './work-cloth.js';
+import {courtOpening,daylightSurfaces,rainExposure,rainFrame,roomLightWeight,setDaylight,windowDaylight} from './room-light.js';
+import {SKY_UNIFORMS} from '../core/webgpu_sky.js';
+import {WEATHER_UNIFORMS} from '../core/weather_system.js';
+import {board,bakeryBoard,buildRusticBreadGeo,kneadingBowl,cuttingBoard,linerHeight,basketLining,grainSack} from './bakery-board.js';
+import {fieldstoneRing,openHearth,cinderMaps,breadOvenBase,stokingArch,firingSoot,coalBed,altarFire,breadPeel,flueCollar,firewoodStack} from './hearth-masonry.js';
 import * as THREE from 'three/webgpu';
-import {andronPlan, wallLyre} from './andron.js';
+import {andronPlan, andronSeating, basketContents, sandals, rosette, lampStand, lampBracket, votiveOwl, wallLyre, wallHanging, dyedWool, klineCovers, rehearsalMantle, supperTable, sideTable, sideTableParts, symposiumService, wellhead, wellRope} from './andron.js';
 import {addCourtyardRoof} from '../city/courtyard-roof.js';
+import {workshopBase} from '../materials/attic-earth.js';
+import {fantasy} from '../data/period.js';
+import {hewnHouseGeometry} from '../city/hewn-house.js';
 import {facadeGrid, lightFacade} from './facade-light.js';
+import {doorway,frontOpenings,press,atelier,wheel,mill,weave,tavern,tavernService,court,painter,worktable,floorStock,grainBins,drying,slipTray,clayBucket,firingChamber,portico,isOpenCourt,interiorRise} from './workshop-layout.js';
+import {olivePress,pressWear,jarCover,carvingBench,pottersWheel,hopperStone,mealScoop,lebes,whiskBroom} from './workshop-craft.js';
+import {pinaxSprig,shoulderGarland,oliveWreath} from './doorway-garlands.js';
+import {loadDoorwayHerm} from './doorway-herm.js';
+import {shopAwning} from './shop-awning.js';
+import {porchLayout} from './porch-layout.js';
+import {poseDoor,swingDoor,windowShutter,panelledLeaf,ringPull,railFittings,hingePins,doorLining,doorStop,hangingLamp} from './door-fittings.js';
+import {HERO_ENTERABLE_BUILDINGS,computeBuildingElevation} from './hero-buildings.js';
+import {tieBeams,trussFrame,rafterLoads,suspension,onionBraid,hangingBasket} from './rafter-stock.js';
+import {entrancePegs,costumePegs,potteryRack,measuringRack,workshopRack,herbBundle,dipper} from './wall-rack.js';
+import {paintersCup,paintersBrushes} from './painter-bench.js';
+import {cedarChest,dryingFrame,banquette,threeLegTable,squareStool,wallShelves,wallCupboard,timberBoard,endGrain} from './timber-fittings.js';
+import {workshopPeople} from './workshop-people.js';
+import {courtOlive} from './court-olive.js';
+import {grapeLeafMap} from '../city/vineyard.js';
+import {vineRoot,porchVine,tavernVine} from './grapevine.js';
+import {thrownVessel,oilLamp} from './attic-ware.js';
+import {ornament,paintVessels,paintedClay} from './red-figure.js';
+import {liquidSurface,wellWater,lentilStew} from './liquids.js';
+import {firedClay,throwingClay,loomWeightFinish,storageJar,sherd,kilnWasters} from './fired-clay.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as MarbleMats from '../materials/marble.js';
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { heightAt } from '../world/athens_heightfield.js';
-import { createCitizenPbrPartMaterial, createHeroCitizenMaterial, loadCitizenPbrParts, loadCitizenScanGeometry } from '../living/crowds.js';
+import { createCitizenPbrPartMaterial, loadCitizenPbrParts } from '../living/crowds.js';
 
 const {
   marbleMaterial,
@@ -36,6 +72,7 @@ const _glbTemplates = new Map(); // id -> { scene: Group, size: Vector3 }
 const _glbPromises = new Map();  // id -> Promise<template | null>
 let _manifestPromise = null;
 let _manifestData = null;
+let _doorwayHerm = null;
 
 // Strictly 100% visually-verified authentic 406 BCE CC0 Poly Haven models (ZERO barrels, steamer chests, medieval goblets, modern stools, or candles!)
 const CORE_INTERIOR_GLBS = [
@@ -50,13 +87,11 @@ const CORE_INTERIOR_GLBS = [
   'wooden_bowl_01',
   'wooden_bowl_02',
   'wooden_crate_01',
-  'wicker_basket_01',
   'wicker_basket_02',
   'throw_pillows_01',
   'brass_vase_02',
   'brass_vase_03',
   'brass_vase_04',
-  'brass_pan_01',
   'planter_pot_clay',
   'ceramic_pot',
   'ceramic_vase_01',
@@ -66,10 +101,8 @@ const CORE_INTERIOR_GLBS = [
   'carved_wooden_plate',
   'wooden_cutting_board',
   'wooden_spoon',
-  'wooden_axe_02',
   'trowel_01',
   'fish_knife',
-  'dead_tree_trunk_02',
   'dry_branches_medium_01',
   'food_pomegranate_01',
   'food_apple_01',
@@ -274,7 +307,7 @@ export function drainPendingGlbMounts(maxCount = 2) {
  * Lazy-loaded on demand per visible shell / opened interior so cold boot (`__READY`) NEVER stalls on 34+ hidden interiors!
  */
 export async function waitForInteriorAssets() {
-  await loadPropManifest();
+  await Promise.all([loadPropManifest(), _doorwayHerm]);
   for (let pass = 0; pass < 4; pass++) {
     const pending = [..._glbPromises.values(), ..._artisanPromises.values()];
     if (pending.length === 0) break;
@@ -290,12 +323,6 @@ export async function waitForInteriorAssets() {
 
 const _artisanMatCache = new Map();
 
-/**
- * Mount a static 28k-tri Hero-LOD polychrome Athenian artisan inside a workshop interior (`04`/`05`/`06`).
- * Reuses `@theatre-world`'s `createHeroCitizenMaterial` & `loadCitizenScanGeometry` (soles grounded at y = 0,
- * `castShadow = false` so interior shadow casters stay strictly 0, subtle `interiorEmissiveLift` so faces
- * catch firelight / window key light cleanly and never drop into black shadow).
- */
 function placeInteriorArtisan(parent, {
   id,
   url,
@@ -310,7 +337,7 @@ function placeInteriorArtisan(parent, {
   skinHex = 0xc4906c,
   hairHex = 0x1e1612,
   interiorEmissiveLift = 0.06,
-}) {
+},onMount) {
   const mount = (parts) => {
     if (!parts || !parts.length || parent.userData._disposed) return;
     const grp = new THREE.Group();
@@ -342,6 +369,7 @@ function placeInteriorArtisan(parent, {
       grp.add(mesh);
     }
     parent.add(grp);
+    onMount();
   };
   const p = loadCitizenPbrParts(url).then((parts) => {
     mount(parts);
@@ -363,16 +391,37 @@ function placeGlbProp(parent, modelId, opts = {}) {
     sx = null, sy = null, sz = null,
     fallbackId = null,
     materialOverride = null,
+    castShadow = false,
   } = opts;
 
   const mountTemplate = (tpl) => {
     if (!tpl || parent.userData._disposed) return;
+    // Mount repeated stock in one draw per material. Include the
+    // template's centering transform before positioning each scan.
+    if(opts.instances){
+      const matrix=new THREE.Matrix4(),size=new THREE.Vector3();
+      tpl.scene.updateMatrixWorld(true);
+      tpl.scene.traverse(part=>{
+        if(!part.isMesh)return;
+        const batch=new THREE.InstancedMesh(part.geometry,part.material,opts.instances.length);
+        batch.name='interior-stock:'+modelId;
+        batch.userData.sharedAsset=true;
+        batch.castShadow=batch.userData.castShadow=castShadow;
+        batch.receiveShadow=true;
+        for(const [i,pose] of opts.instances.entries()){
+          const {x,y,z,ry,scale:s}=pose;
+          matrix.makeRotationY(ry).scale(size.setScalar(s)).setPosition(x,y,z);
+          batch.setMatrixAt(i,matrix.multiply(part.matrixWorld));
+        }
+        parent.add(batch);
+      });
+      return;
+    }
     const inst = tpl.scene.clone(true);
     inst.traverse((o) => {
       if (o.isMesh) {
         if (materialOverride) o.material = materialOverride;
-        o.castShadow = false;
-        o.userData.castShadow = false;
+        o.castShadow = o.userData.castShadow = castShadow;
         o.receiveShadow = true;
         o.userData.sharedAsset = true;
       }
@@ -419,7 +468,7 @@ function normalizeGeo(g) {
     out.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(count * 2), 2));
   }
   for (const attr of Object.keys(out.attributes)) {
-    if (attr !== 'position' && attr !== 'normal' && attr !== 'uv') {
+    if (attr !== 'position' && attr !== 'normal' && attr !== 'uv' && attr !== 'roomRain') {
       out.deleteAttribute(attr);
     }
   }
@@ -501,6 +550,10 @@ function mergeStaticGroupMeshes(group, { exclude = null, excludeMaterials = null
     if (firstName) mergedMesh.name = firstName;
     mergedMesh.castShadow = b.cast;
     mergedMesh.userData.castShadow = b.cast;
+    // The house and room builders merge finished static parts here.
+    // A view through a door may need only a small part of this draw.
+    if (!b.walkable && !b.mat.transparent && merged.attributes.position.count>=18000)
+      mergedMesh.userData.staticFittings = true;
     mergedMesh.receiveShadow = b.recv;
     if (b.walkable) mergedMesh.userData.walkable = true;
     mergedMesh.renderOrder = b.renderOrder;
@@ -635,68 +688,42 @@ function handleTubeG(p0, p1, p2, radius, x, y, z, ry = 0) {
 // 3. MUSEUM-GRADE CLASSICAL ATTIC CERAMICS & OAK WINE CASK SCULPTORS
 // ============================================================================
 
-/** Panathenaic / Attic Red-Figure Neck Amphora with twin arched handles (supports natural lean via rx/rz!). */
-function buildAtticAmphoraGeos(x, y, z, h = 0.62, ry = 0, rx = 0, rz = 0) {
+// Neck amphora with twin arched handles. Keep the complete ring foot on the shelf.
+function buildAtticAmphoraGeos(x, y, z, h = 0.62, ry = 0) {
   const sc = h / 0.62;
   const xform = (g) => {
-    if (rx) g.rotateX(rx);
-    if (rz) g.rotateZ(rz);
     if (ry) g.rotateY(ry);
     g.translate(x, y, z);
     return normalizeGeo(g);
   };
-  const body = xform(splineLatheG([
-    [0.088 * sc, 0.00],
-    [0.095 * sc, 0.03 * sc],
-    [0.068 * sc, 0.07 * sc],
-    [0.142 * sc, 0.21 * sc],
-    [0.175 * sc, 0.34 * sc],
-    [0.155 * sc, 0.43 * sc],
-    [0.078 * sc, 0.49 * sc],
-    [0.074 * sc, 0.57 * sc],
-    [0.106 * sc, 0.61 * sc],
-    [0.098 * sc, 0.62 * sc],
-    [0.068 * sc, 0.59 * sc],
-  ], 20, 20, 0, 0, 0, 0));
+  const body = xform(thrownVessel('amphora',sc));
   const rH = 0.014 * sc;
   const hL = xform(handleTubeG(
     [-0.145 * sc, 0.41 * sc, 0],
-    [-0.185 * sc, 0.53 * sc, 0],
-    [-0.080 * sc, 0.56 * sc, 0],
+    [-0.219 * sc, 0.53 * sc, 0],
+    [-0.068 * sc, 0.56 * sc, 0],
     rH, 0, 0, 0, 0
   ));
   const hR = xform(handleTubeG(
     [0.145 * sc, 0.41 * sc, 0],
-    [0.185 * sc, 0.53 * sc, 0],
-    [0.080 * sc, 0.56 * sc, 0],
+    [0.219 * sc, 0.53 * sc, 0],
+    [0.068 * sc, 0.56 * sc, 0],
     rH, 0, 0, 0, 0
   ));
   return [body, hL, hR];
 }
 
-/** Pointed-base Attic Transport Wine Amphora leaning in a woven straw/reed protective sleeve! */
-function addStrawSleeveAmphora(x, y, z, h, ry, tiltX, tiltZ, terraGeos, strawGeos, ropeGeos) {
+// Pointed-base transport amphora in a woven sleeve.
+function addStrawSleeveAmphora(x, y, z, h, ry, terraGeos, strawGeos, ropeGeos) {
   const sc = h / 0.84;
   const xform = (g) => {
-    if (tiltX) g.rotateX(tiltX);
-    if (tiltZ) g.rotateZ(tiltZ);
     if (ry) g.rotateY(ry);
     g.translate(x, y, z);
     return normalizeGeo(g);
   };
-  const body = xform(splineLatheG([
-    [0.035 * sc, 0.00],
-    [0.085 * sc, 0.14 * sc],
-    [0.165 * sc, 0.36 * sc],
-    [0.172 * sc, 0.54 * sc],
-    [0.125 * sc, 0.64 * sc],
-    [0.068 * sc, 0.70 * sc],
-    [0.066 * sc, 0.80 * sc],
-    [0.092 * sc, 0.83 * sc],
-    [0.060 * sc, 0.82 * sc],
-  ], 18, 18, 0, 0, 0, 0));
-  const hL = xform(handleTubeG([-0.142 * sc, 0.57 * sc, 0], [-0.165 * sc, 0.72 * sc, 0], [-0.072 * sc, 0.78 * sc, 0], 0.015 * sc, 0, 0, 0, 0));
-  const hR = xform(handleTubeG([ 0.142 * sc, 0.57 * sc, 0], [ 0.165 * sc, 0.72 * sc, 0], [ 0.072 * sc, 0.78 * sc, 0], 0.015 * sc, 0, 0, 0, 0));
+  const body = xform(thrownVessel('transport',sc));
+  const hL = xform(handleTubeG([-0.142 * sc, 0.57 * sc, 0], [-0.207 * sc, 0.72 * sc, 0], [-0.059 * sc, 0.78 * sc, 0], 0.015 * sc, 0, 0, 0, 0));
+  const hR = xform(handleTubeG([ 0.142 * sc, 0.57 * sc, 0], [ 0.207 * sc, 0.72 * sc, 0], [ 0.059 * sc, 0.78 * sc, 0], 0.015 * sc, 0, 0, 0, 0));
   terraGeos.push(body, hL, hR);
   // Woven straw/reed sleeve hugging lower belly + twin hemp binding cords
   const sleeve = xform(splineLatheG([
@@ -705,14 +732,54 @@ function addStrawSleeveAmphora(x, y, z, h, ry, tiltX, tiltZ, terraGeos, strawGeo
     [0.184 * sc, 0.38 * sc],
     [0.182 * sc, 0.50 * sc],
     [0.168 * sc, 0.52 * sc],
-  ], 10, 16, 0, 0, 0, 0));
+  ], 10, 24, 0, 0, 0, 0));
   strawGeos.push(sleeve);
   for (const bandY of [0.20 * sc, 0.46 * sc]) {
-    const t = new THREE.TorusGeometry(bandY > 0.3 ? 0.184 * sc : 0.142 * sc, 0.011 * sc, 6, 14);
+    const t = new THREE.TorusGeometry(bandY > 0.3 ? 0.184 * sc : 0.142 * sc, 0.011 * sc, 8, 36);
     t.rotateX(Math.PI * 0.5);
     t.translate(0, bandY, 0);
-    ropeGeos.push(xform(t));
+    ropeGeos.push(t.rotateY(ry).translate(x,y,z));
   }
+}
+
+// Slotted cedar rack. Each point passes freely between two parallel rails.
+// A pair of cleats catches the lower rope binding on the woven sleeve.
+export function amphoraRack(x,z){
+  const dark=[],timber=[],pottery=[],reed=[],rope=[];
+  const top=.323,side=.235;
+  const beam=(w,h,d,x1,y,z1)=>new RoundedBoxGeometry(w,h,d,1,.003)
+    .translate(x+x1,y,z+z1);
+  for(const sign of [-1,1]){
+    dark.push(beam(.08,.074,1.56,sign*side,top-.037,0));
+    for(const end of [-1,1])
+      dark.push(beam(.078,top-.074,.078,sign*side,(top-.074)/2,end*.731));
+  }
+  for(const pos of [-.75,-.25,.25,.75])
+    dark.push(beam(.39,.054,.057,0,top-.044,pos));
+  const jars=[[.86,.25],[.88,-.87],[.84,.55]];
+  for(const [i,[h,angle]] of jars.entries()){
+    const sc=h/.84,dz=(i-1)*.5;
+    const inner=.145*sc,width=.195-inner;
+    for(const sign of [-1,1]){
+      timber.push(beam(width,.056,.298,sign*(inner+width/2),top-.028,dz));
+      for(const end of [-1,1])
+        timber.push(cylG(.009,.009,.053,8,x+sign*side,top-.024,z+dz+end*.11));
+    }
+    addStrawSleeveAmphora(x,top-.191*sc,z+dz,h,angle,pottery,reed,rope);
+  }
+  return {dark,timber,pottery,reed,rope};
+}
+
+// Horizontal loops are attached to the shoulder at both ends. The
+// raised outer arc leaves a finger opening even on a shallow kylix.
+function cupHandles(scale,xform,deep){
+  const points=deep?[[.064,.099,.027],[.09,.102,.028],[.104,.11,0]]:
+    [[.077,.094,.035],[.107,.094,.036],[.127,.105,0]];
+  const path=[...points,...points.slice(0,2).reverse().map(([x,y,z])=>[x,y,-z])];
+  return [-1,1].map(sign=>{
+    const curve=new THREE.CatmullRomCurve3(path.map(([x,y,z])=>new THREE.Vector3(x*sign,y,z)));
+    return xform(new THREE.TubeGeometry(curve,12,.0055,6).scale(scale,scale,scale));
+  });
 }
 
 /** Classical Attic Black-Gloss Kylix (shallow broad two-handled Greek symposium wine cup — replaces medieval goblets!). */
@@ -727,20 +794,15 @@ function buildAtticKylixGeos(x, y, z, sc = 1.0, ry = 0, tipZ = 0) {
     g.translate(x, y, z);
     return normalizeGeo(g);
   };
-  const body = xform(splineLatheG([
-    [0.044 * sc, 0.00],
-    [0.046 * sc, 0.012 * sc],
-    [0.014 * sc, 0.022 * sc],
-    [0.013 * sc, 0.058 * sc],
-    [0.072 * sc, 0.076 * sc],
-    [0.104 * sc, 0.108 * sc],
-    [0.096 * sc, 0.110 * sc],
-    [0.066 * sc, 0.082 * sc],
-    [0.004 * sc, 0.068 * sc],
-  ], 14, 18, 0, 0, 0, 0));
-  const hL = xform(handleTubeG([-0.082 * sc, 0.084 * sc, 0], [-0.132 * sc, 0.098 * sc, 0], [-0.098 * sc, 0.108 * sc, 0], 0.006 * sc, 0, 0, 0, 0));
-  const hR = xform(handleTubeG([ 0.082 * sc, 0.084 * sc, 0], [ 0.132 * sc, 0.098 * sc, 0], [ 0.098 * sc, 0.108 * sc, 0], 0.006 * sc, 0, 0, 0, 0));
-  return [body, hL, hR];
+  const body=xform(thrownVessel('kylix',sc));
+  return [body,...cupHandles(sc,xform,false)];
+}
+
+export function wineCup(x,y,z,scale,angle){
+  const cup=buildAtticKylixGeos(x,y,z,scale,angle);
+  // The wine meets the inner face of the bowl on a 170 mm circle.
+  const wine=liquidSurface(.0852*scale,28).rotateY(angle).translate(x,y+.1*scale,z);
+  return {cup,wine};
 }
 
 /** Classical Attic Skyphos (deep two-handled Greek drinking cup — replaces medieval chalices!). */
@@ -748,25 +810,33 @@ function buildAtticSkyphosGeos(x, y, z, sc = 1.0, ry = 0, tipZ = 0) {
   const xform = (g) => {
     if (tipZ) {
       g.translate(0, -0.05 * sc, 0);
-      g.rotateZ(tipZ);
+      if(Math.abs(tipZ)>1)g.rotateX(Math.sign(tipZ)*1.305);
+      else g.rotateZ(tipZ);
       g.translate(0, 0.05 * sc, 0);
     }
     if (ry) g.rotateY(ry);
     g.translate(x, y, z);
     return normalizeGeo(g);
   };
-  const body = xform(splineLatheG([
-    [0.042 * sc, 0.00],
-    [0.045 * sc, 0.014 * sc],
-    [0.068 * sc, 0.065 * sc],
-    [0.074 * sc, 0.118 * sc],
-    [0.066 * sc, 0.120 * sc],
-    [0.056 * sc, 0.065 * sc],
-    [0.005 * sc, 0.022 * sc],
-  ], 12, 16, 0, 0, 0, 0));
-  const hL = xform(handleTubeG([-0.068 * sc, 0.102 * sc, 0], [-0.104 * sc, 0.112 * sc, 0], [-0.072 * sc, 0.116 * sc, 0], 0.006 * sc, 0, 0, 0, 0));
-  const hR = xform(handleTubeG([ 0.068 * sc, 0.102 * sc, 0], [ 0.104 * sc, 0.112 * sc, 0], [ 0.072 * sc, 0.116 * sc, 0], 0.006 * sc, 0, 0, 0, 0));
+  const body = xform(thrownVessel('skyphos',sc));
+  const [hL,hR]=cupHandles(sc,xform,true);
+  // The overturned cup rests on its side, with both handles horizontal.
+  if(Math.abs(tipZ)>1){
+    const parts=[body,hL,hR];
+    let bottom=Infinity;
+    for(const geo of parts){
+      geo.computeBoundingBox();
+      bottom=Math.min(bottom,geo.boundingBox.min.y);
+    }
+    for(const geo of parts)geo.translate(0,y-bottom,0);
+  }
   return [body, hL, hR];
+}
+
+export function nestedCups(x,y,z,scale=1,yaw=0){
+  // The upper cup seats on the inner taper of the lower one at r = 63 mm.
+  return [...buildAtticSkyphosGeos(x,y,z,1.05*scale,yaw+.2),
+    ...buildAtticSkyphosGeos(x,y+.0446*scale,z,.96*scale,yaw-.4)];
 }
 
 /** Classical Attic Kantharos (iconic high-handled stemmed black-gloss Dionysiac tavern wine cup — replaces tall copper tumblers!). */
@@ -776,18 +846,7 @@ function buildAtticKantharosGeos(x, y, z, sc = 1.0, ry = 0) {
     g.translate(x, y, z);
     return normalizeGeo(g);
   };
-  const body = xform(splineLatheG([
-    [0.044 * sc, 0.00],
-    [0.048 * sc, 0.010 * sc],
-    [0.014 * sc, 0.022 * sc],
-    [0.013 * sc, 0.052 * sc],
-    [0.056 * sc, 0.074 * sc],
-    [0.070 * sc, 0.132 * sc],
-    [0.076 * sc, 0.144 * sc],
-    [0.068 * sc, 0.144 * sc],
-    [0.058 * sc, 0.082 * sc],
-    [0.005 * sc, 0.068 * sc],
-  ], 14, 16, 0, 0, 0, 0));
+  const body = xform(thrownVessel('kantharos',sc));
   // Tall sweeping vertical loop handles rising gracefully above the rim!
   const hL = xform(handleTubeG([-0.058 * sc, 0.082 * sc, 0], [-0.106 * sc, 0.168 * sc, 0], [-0.072 * sc, 0.140 * sc, 0], 0.0065 * sc, 0, 0, 0, 0));
   const hR = xform(handleTubeG([ 0.058 * sc, 0.082 * sc, 0], [ 0.106 * sc, 0.168 * sc, 0], [ 0.072 * sc, 0.140 * sc, 0], 0.0065 * sc, 0, 0, 0, 0));
@@ -801,200 +860,87 @@ function buildAtticChytraGeos(x, y, z, sc = 1.0, ry = 0) {
     g.translate(x, y, z);
     return normalizeGeo(g);
   };
-  const body = xform(splineLatheG([
-    [0.095 * sc, 0.00],
-    [0.102 * sc, 0.022 * sc],
-    [0.148 * sc, 0.095 * sc],
-    [0.156 * sc, 0.165 * sc],
-    [0.118 * sc, 0.228 * sc],
-    [0.132 * sc, 0.258 * sc],
-    [0.118 * sc, 0.262 * sc],
-    [0.102 * sc, 0.215 * sc],
-    [0.095 * sc, 0.120 * sc],
-  ], 16, 18, 0, 0, 0, 0));
+  const body = xform(thrownVessel('chytra',sc));
   const hL = xform(handleTubeG([-0.142 * sc, 0.165 * sc, 0], [-0.192 * sc, 0.220 * sc, 0], [-0.126 * sc, 0.252 * sc, 0], 0.012 * sc, 0, 0, 0, 0));
   const hR = xform(handleTubeG([ 0.142 * sc, 0.165 * sc, 0], [ 0.192 * sc, 0.220 * sc, 0], [ 0.126 * sc, 0.252 * sc, 0], 0.012 * sc, 0, 0, 0, 0));
   return [body, hL, hR];
 }
 
 /** Authentic 406 BCE Classical Greek Hemispherical Bronze Cauldron (`Lebes`) on Low Tripod Stand with Twin Pendant Ring Handles! */
-function buildBronzeLebesGeos(x, y, z, sc = 1.0, ry = 0) {
-  const geos = [];
-  const cosR = Math.cos(ry), sinR = Math.sin(ry);
-  const loc = (lx, ly, lz) => [x + lx * cosR + lz * sinR, y + ly, z - lx * sinR + lz * cosR];
-  // Low bronze tripod ring stand (3 slender legs + circular ring collar)
-  const standRing = new THREE.TorusGeometry(0.145 * sc, 0.012 * sc, 8, 18);
-  standRing.rotateX(Math.PI * 0.5);
-  standRing.translate(x, y + 0.088 * sc, z);
-  geos.push(normalizeGeo(standRing));
-  for (let li = 0; li < 3; li++) {
-    const a = ry + (li / 3) * Math.PI * 2 + 0.3;
-    geos.push(cylG(0.010 * sc, 0.013 * sc, 0.10 * sc, 7, x + Math.cos(a) * 0.148 * sc, y + 0.048 * sc, z + Math.sin(a) * 0.148 * sc, 0, a, 0.12));
-  }
-  // Hemispherical hammered bronze basin with rolled shoulder lip
-  geos.push(splineLatheG([
-    [0.012 * sc, 0.055 * sc],
-    [0.115 * sc, 0.082 * sc],
-    [0.195 * sc, 0.155 * sc],
-    [0.215 * sc, 0.235 * sc],
-    [0.192 * sc, 0.278 * sc],
-    [0.206 * sc, 0.292 * sc],
-    [0.184 * sc, 0.294 * sc],
-    [0.172 * sc, 0.235 * sc],
-    [0.010 * sc, 0.095 * sc],
-  ], 16, 20, x, y, z, ry));
-  // Twin pendant bronze ring handles hanging from spool attachments on opposite shoulders!
-  for (const s of [-1, 1]) {
-    const [rx, ryy, rz] = loc(s * 0.215 * sc, 0.232 * sc, 0);
-    const ring = new THREE.TorusGeometry(0.042 * sc, 0.008 * sc, 7, 14);
-    ring.rotateY(ry + Math.PI * 0.5);
-    ring.translate(rx, ryy, rz);
-    geos.push(normalizeGeo(ring));
-  }
-  return geos;
+function buildBronzeLebesGeos(x,y,z,scale,yaw){
+  const {bowl,handles,collar,legs}=lebes(x,y,z,scale,yaw);
+  return [bowl,...handles,collar,...legs];
+}
+
+// A shared depth and shelf plane for all four vessels in the right bay.
+export function andronShelf(hd){
+  const y=2.11,z=-hd+.253;
+  const shelf=new RoundedBoxGeometry(1.42,.06,.414,1,.005).translate(3.12,y-.03,z);
+  const brackets=[2.62,3.62].map(x=>boxG(.07,.16,.307,x,y-.14,z-.055));
+  const jar=buildAtticAmphoraGeos(2.623,y,z,.58,.35);
+  const cauldron=buildBronzeLebesGeos(3.023,y,z,.72,-.4);
+  const pitcher=buildAtticOinochoeGeos(3.371,y,z+.021,.32,-.55);
+  const cup=buildAtticKylixGeos(3.659,y,z-.01,.87,.4);
+  const shadows=[[2.623,y,z,.34,.34],[3.023,y,z,.30,.30],
+    [3.371,y,z+.021,.24,.24],[3.659,y,z-.01,.22,.22]];
+  return {shelf,brackets,jar,cauldron,pitcher,cup,shadows};
 }
 
 /** Classical Greek 3-Legged Mortised Cedar Amphora Tripod Stand (`Hypostaton`) cradling a pointed Attic Red-Figure Wine Amphora! */
 function addAmphoraTripodStand(x, y, z, ry, darkWoodGeos, redFigGeos, ropeGeos) {
   const ringY = y + 0.42;
-  const ring = new THREE.TorusGeometry(0.165, 0.022, 8, 16);
+  const ring = new THREE.TorusGeometry(0.208, 0.022, 8, 28);
   ring.rotateX(Math.PI * 0.5);
   ring.translate(x, ringY, z);
   darkWoodGeos.push(normalizeGeo(ring));
   for (let i = 0; i < 3; i++) {
     const a = ry + (i / 3) * Math.PI * 2;
-    const lx = x + Math.cos(a) * 0.18;
-    const lz = z + Math.sin(a) * 0.18;
+    const lx = x + Math.cos(a) * 0.242;
+    const lz = z + Math.sin(a) * 0.242;
     const leg = new THREE.BoxGeometry(0.046, 0.48, 0.046);
     leg.rotateZ(0.18);
     leg.rotateY(-a);
-    leg.translate(lx, y + 0.23, lz);
+    leg.translate(lx, y + 0.2403, lz);
     darkWoodGeos.push(normalizeGeo(leg));
   }
-  // Pointed Attic Red-Figure amphora cradled upright inside the timber ring collar with braided rope tie
+  // A recessed circular footboard ties the three splayed legs together.
+  darkWoodGeos.push(cylG(.249,.241,.028,24,x,y+.126,z));
   redFigGeos.push(...buildAtticAmphoraGeos(x, y + 0.14, z, 0.82, ry + 0.45));
-  const collar = new THREE.TorusGeometry(0.175, 0.012, 6, 14);
+  const collar = new THREE.TorusGeometry(0.216, 0.012, 6, 24);
   collar.rotateX(Math.PI * 0.5);
   collar.translate(x, ringY + 0.02, z);
-  ropeGeos.push(normalizeGeo(collar));
+  ropeGeos.push(collar);
 }
 
-/** Authentic 406 BCE Pinched-Spout Attic Terracotta Oil Lamp (`Lychnos`) with tiny glowing oil wick (ZERO candles!). */
-function addAtticOilLamp(x, y, z, ry, sc, terraGeos, emberGeos) {
-  const cosR = Math.cos(ry), sinR = Math.sin(ry);
-  const toW = (lx, ly, lz) => [x + lx * cosR + lz * sinR, y + ly, z - lx * sinR + lz * cosR];
-  // Low round wheel-thrown oil reservoir
-  terraGeos.push(splineLatheG([
-    [0.036 * sc, 0.00],
-    [0.056 * sc, 0.016 * sc],
-    [0.058 * sc, 0.034 * sc],
-    [0.042 * sc, 0.046 * sc],
-    [0.024 * sc, 0.044 * sc],
-    [0.020 * sc, 0.024 * sc],
-  ], 10, 14, x, y, z, ry));
-  // Projecting wick nozzle & rear finger-ring handle
-  const [nx, ny, nz] = toW(0, 0.026 * sc, 0.056 * sc);
-  terraGeos.push(cylG(0.014 * sc, 0.018 * sc, 0.052 * sc, 8, nx, ny, nz, Math.PI * 0.5, ry, 0));
-  const [hx, hy, hz] = toW(0, 0.032 * sc, -0.056 * sc);
-  const ring = new THREE.TorusGeometry(0.016 * sc, 0.0045 * sc, 6, 10);
-  ring.rotateY(ry + Math.PI * 0.5);
-  ring.translate(hx, hy, hz);
-  terraGeos.push(normalizeGeo(ring));
-  // Tiny warm oil-wick glow droplet at nozzle tip (NO tall candle!)
-  if (emberGeos) {
-    const [wx, wy, wz] = toW(0, 0.044 * sc, 0.072 * sc);
-    const wick = new THREE.OctahedronGeometry(0.013 * sc, 0);
-    wick.scale(0.85, 1.35, 0.85);
-    wick.translate(wx, wy, wz);
-    emberGeos.push(normalizeGeo(wick));
-  }
+function addAtticOilLamp(x,y,z,ry,scale,terraGeos,lampGeos){
+  const {body,handle,nozzle,flame}=oilLamp();
+  const place=part=>part.scale(scale,scale,scale).rotateY(ry).translate(x,y,z);
+  terraGeos.push(place(body),place(handle),place(nozzle));
+  lampGeos.push(place(flame));
 }
 
-/** Authentic Plain Mortised Classical Greek Wooden Storage Chest (`Kibotos` — replaces pirate/steamer `treasure_chest`!). */
-function addGreekKibotosChest(x, y, z, ry, w, h, d, woodGeos, darkWoodGeos, bronzeGeos) {
-  const cosR = Math.cos(ry), sinR = Math.sin(ry);
-  const loc = (lx, ly, lz) => [x + lx * cosR + lz * sinR, y + ly, z - lx * sinR + lz * cosR];
-  const footH = 0.09;
-  const bodyH = h - footH - 0.06;
-  // 4 mortised corner post feet + lower base rail
-  for (const fx of [-w * 0.44, w * 0.44]) {
-    for (const fz of [-d * 0.42, d * 0.42]) {
-      const [px, py, pz] = loc(fx, (footH + bodyH) * 0.5, fz);
-      darkWoodGeos.push(boxG(0.075, footH + bodyH, 0.075, px, py, pz, 0, ry, 0));
-    }
-  }
-  // Recessed cedar plank chest body + subtly overhanging gabled/beveled wooden lid
-  const [bx, by, bz] = loc(0, footH + bodyH * 0.5, 0);
-  woodGeos.push(boxG(w - 0.06, bodyH - 0.03, d - 0.06, bx, by, bz, 0, ry, 0));
-  const [lx, ly, lz] = loc(0, footH + bodyH + 0.025, 0);
-  darkWoodGeos.push(boxG(w + 0.06, 0.055, d + 0.06, lx, ly, lz, 0, ry, 0));
-  // Subtle recessed panel moulding strips & small forged bronze lock-plate
-  const [px1, py1, pz1] = loc(0, footH + bodyH * 0.84, d * 0.5 - 0.01);
-  const [px2, py2, pz2] = loc(0, footH + bodyH * 0.16, d * 0.5 - 0.01);
-  darkWoodGeos.push(
-    boxG(w - 0.12, 0.04, 0.025, px1, py1, pz1, 0, ry, 0),
-    boxG(w - 0.12, 0.04, 0.025, px2, py2, pz2, 0, ry, 0),
-  );
-  if (bronzeGeos) {
-    const [kx, ky, kz] = loc(0, footH + bodyH - 0.05, d * 0.5 + 0.005);
-    bronzeGeos.push(boxG(0.09, 0.07, 0.014, kx, ky, kz, 0, ry, 0));
-  }
-}
-
-/** Authentic 406 BCE Rough-Hewn Mortised Square-Leg Greek Workshop Stool (`Diphros` — replaces turned modern stool!). */
-function addGreekWorkshopStool(x, y, z, ry, h, woodGeos, darkWoodGeos) {
-  const cosR = Math.cos(ry), sinR = Math.sin(ry);
-  const loc = (lx, ly, lz) => [x + lx * cosR + lz * sinR, y + ly, z - lx * sinR + lz * cosR];
-  const sw = 0.42, sd = 0.34;
-  // Thick hand-adzed plank seat
-  const [tx, ty, tz] = loc(0, h - 0.025, 0);
-  woodGeos.push(boxG(sw, 0.05, sd, tx, ty, tz, 0, ry, 0));
-  // 4 slightly splayed mortised square legs + low stretcher rungs
-  for (const sx of [-1, 1]) {
-    for (const sz of [-1, 1]) {
-      const [lx, ly, lz] = loc(sx * (sw * 0.37), (h - 0.04) * 0.5, sz * (sd * 0.35));
-      const leg = new THREE.BoxGeometry(0.048, h - 0.03, 0.048);
-      leg.rotateZ(-sx * 0.07);
-      leg.rotateX(sz * 0.06);
-      if (ry) leg.rotateY(ry);
-      leg.translate(lx, ly, lz);
-      darkWoodGeos.push(normalizeGeo(leg));
-    }
-  }
-  const [r1x, r1y, r1z] = loc(0, h * 0.34, sd * 0.36);
-  const [r2x, r2y, r2z] = loc(0, h * 0.34, -sd * 0.36);
-  darkWoodGeos.push(
-    boxG(sw * 0.72, 0.036, 0.032, r1x, r1y, r1z, 0, ry, 0),
-    boxG(sw * 0.72, 0.036, 0.032, r2x, r2y, r2z, 0, ry, 0),
-  );
+// Fit all of the joinery in the same frame as the work surface.
+function addFurniture(parts,x,y,z,yaw,wood,dark,bronze){
+  const place=part=>part.rotateY(yaw).translate(x,y,z);
+  wood.push(...parts.wood.map(place));
+  dark.push(...parts.dark.map(place));
+  if(parts.bronze)bronze.push(...parts.bronze.map(place));
 }
 
 /** Classical Attic Bell/Volute Wine Krater (wide mixing bowl for Symposium Andron & studio!). */
 function buildAtticKraterGeos(x, y, z, h = 0.46, ry = 0) {
   const sc = h / 0.46;
-  const body = splineLatheG([
-    [0.115 * sc, 0.00],
-    [0.120 * sc, 0.035 * sc],
-    [0.072 * sc, 0.08 * sc],
-    [0.082 * sc, 0.12 * sc],
-    [0.175 * sc, 0.22 * sc],
-    [0.195 * sc, 0.34 * sc],
-    [0.215 * sc, 0.42 * sc],
-    [0.238 * sc, 0.455 * sc],
-    [0.218 * sc, 0.46 * sc],
-    [0.185 * sc, 0.42 * sc],
-    [0.145 * sc, 0.26 * sc],
-  ], 22, 24, x, y, z, ry);
+  const body = thrownVessel('krater',sc).rotateY(ry).translate(x,y,z);
   const rH = 0.015 * sc;
   const hL = handleTubeG(
     [-0.180 * sc, 0.28 * sc, 0],
-    [-0.255 * sc, 0.38 * sc, 0],
+    [-0.306 * sc, 0.38 * sc, 0],
     [-0.200 * sc, 0.42 * sc, 0],
     rH, x, y, z, ry
   );
   const hR = handleTubeG(
     [0.180 * sc, 0.28 * sc, 0],
-    [0.255 * sc, 0.38 * sc, 0],
+    [0.306 * sc, 0.38 * sc, 0],
     [0.200 * sc, 0.42 * sc, 0],
     rH, x, y, z, ry
   );
@@ -1004,20 +950,11 @@ function buildAtticKraterGeos(x, y, z, h = 0.46, ry = 0) {
 /** Classical Attic Oinochoe Wine Pitcher (replaces Victorian pink-rose porcelain creamer!). */
 function buildAtticOinochoeGeos(x, y, z, h = 0.34, ry = 0) {
   const sc = h / 0.34;
-  const body = splineLatheG([
-    [0.062 * sc, 0.00],
-    [0.068 * sc, 0.025 * sc],
-    [0.105 * sc, 0.13 * sc],
-    [0.108 * sc, 0.20 * sc],
-    [0.062 * sc, 0.26 * sc],
-    [0.056 * sc, 0.31 * sc],
-    [0.076 * sc, 0.34 * sc],
-    [0.052 * sc, 0.33 * sc],
-  ], 18, 20, x, y, z, ry);
+  const body = thrownVessel('oinochoe',sc).rotateY(ry).translate(x,y,z);
   const handle = handleTubeG(
     [-0.098 * sc, 0.20 * sc, 0],
-    [-0.145 * sc, 0.36 * sc, 0],
-    [-0.062 * sc, 0.33 * sc, 0],
+    [-0.193 * sc, 0.36 * sc, 0],
+    [-0.055 * sc, 0.33 * sc, 0],
     0.011 * sc, x, y, z, ry
   );
   return [body, handle];
@@ -1026,38 +963,13 @@ function buildAtticOinochoeGeos(x, y, z, h = 0.34, ry = 0) {
 /** Classical Attic Hydria (broad-shouldered water jar with pouring neck & side handles). */
 function buildAtticHydriaGeos(x, y, z, h = 0.48, ry = 0) {
   const sc = h / 0.48;
-  const body = splineLatheG([
-    [0.075 * sc, 0.00],
-    [0.082 * sc, 0.03 * sc],
-    [0.155 * sc, 0.20 * sc],
-    [0.172 * sc, 0.30 * sc],
-    [0.132 * sc, 0.35 * sc],
-    [0.068 * sc, 0.38 * sc],
-    [0.064 * sc, 0.44 * sc],
-    [0.098 * sc, 0.475 * sc],
-    [0.065 * sc, 0.465 * sc],
-  ], 20, 22, x, y, z, ry);
-  const rH = 0.012 * sc;
-  const h1 = handleTubeG([-0.16 * sc, 0.27 * sc, 0], [-0.21 * sc, 0.31 * sc, 0], [-0.15 * sc, 0.33 * sc, 0], rH, x, y, z, ry);
-  const h2 = handleTubeG([ 0.16 * sc, 0.27 * sc, 0], [ 0.21 * sc, 0.31 * sc, 0], [ 0.15 * sc, 0.33 * sc, 0], rH, x, y, z, ry);
-  return [body, h1, h2];
-}
-
-/** Giant Ribbed Attic Terracotta Wine / Olive-Oil Pithos (thick rolled lip + raised clay bands). */
-function buildPithosGeo(x, y, z, sc = 1.0) {
-  return splineLatheG([
-    [0.15 * sc, 0.00],
-    [0.24 * sc, 0.12 * sc],
-    [0.37 * sc, 0.36 * sc],
-    [0.41 * sc, 0.56 * sc],
-    [0.38 * sc, 0.74 * sc],
-    [0.27 * sc, 0.90 * sc],
-    [0.25 * sc, 0.98 * sc],
-    [0.32 * sc, 1.04 * sc],
-    [0.32 * sc, 1.09 * sc],
-    [0.22 * sc, 1.09 * sc],
-    [0.20 * sc, 0.96 * sc],
-  ], 22, 22, x, y, z);
+  const body = thrownVessel('hydria',sc).rotateY(ry).translate(x,y,z);
+  // Horizontal lifting grips and a separate pouring handle at the rear.
+  const grips=[-1,1].map(side=>handleTubeG([side*.147*sc,.285*sc,-.067*sc],
+    [side*.262*sc,.326*sc,0],[side*.147*sc,.285*sc,.067*sc],.012*sc,x,y,z,ry));
+  const rear=handleTubeG([0,.327*sc,-.141*sc],[0,.472*sc,-.246*sc],
+    [0,.445*sc,-.057*sc],.014*sc,x,y,z,ry);
+  return [body,...grips,rear];
 }
 
 /** Authentic Hooped Oak Wine / Grain Cask (replaces modern red hazmat & blue plastic drums!). */
@@ -1109,60 +1021,10 @@ function addHoopedOakCask(x, y, z, h, rMid, woodGeos, ironGeos, horizontal = fal
   }
 }
 
-/** Rough-Hewn Weathered Cedar Open-Backed Wall Shelving on Carved Corbel Brackets (replaces IKEA Kallax!). */
-function addRoughCedarWallShelves(cx, wallInnerZ, width, deckYs, woodGeos, darkWoodGeos, parent = null, shadowMat = null) {
-  const shelfDepth = 0.44;
-  const shelfZ = wallInnerZ + shelfDepth * 0.5 + 0.02;
-  const topY = deckYs[deckYs.length - 1] + 0.18;
-  // 2 slender vertical timber wall battens + carved triangular corbel brackets under each plank
-  const postXs = [-width * 0.42, 0, width * 0.42];
-  for (const px of postXs) {
-    darkWoodGeos.push(boxG(0.08, topY - 0.20, 0.06, cx + px, 0.20 + (topY - 0.20) * 0.5, wallInnerZ + 0.04));
-  }
-  for (const dy of deckYs) {
-    // Thick weathered cedar plank shelf (`0.055m` thick, top surface EXACTLY at `dy`!)
-    woodGeos.push(boxG(width, 0.055, shelfDepth, cx, dy - 0.0275, shelfZ));
-    // Soft downward-feathered ambient shadow band beneath each shelf plank (breaks flat wall light for 7.5+ chiaroscuro!)
-    if (parent && shadowMat) {
-      addWallDecal(parent, cx, dy - 0.22, wallInnerZ + 0.026, width + 0.08, 0.38, 0, shadowMat);
-    }
-    // Carved timber corbel brackets tucked beneath each plank
-    for (const px of postXs) {
-      darkWoodGeos.push(
-        boxG(0.075, 0.16, 0.34, cx + px, dy - 0.13, wallInnerZ + 0.20),
-        boxG(0.065, 0.10, 0.18, cx + px, dy - 0.24, wallInnerZ + 0.11),
-      );
-    }
-  }
-}
-
-/** Build an organically gnarled, wedge-split charred oak burning billet with jagged fractured ends & glowing ember cracks. */
-function buildCharredBurningLogGeo(r, len, bend = 0.028, seed = 1) {
-  const radSegs = 9;
-  const lenSegs = 9;
-  const g = new THREE.CylinderGeometry(r * 0.72, r * 1.12, len, radSegs, lenSegs, false);
-  const pos = g.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    let vx = pos.getX(i);
-    const vy = pos.getY(i);
-    let vz = pos.getZ(i);
-    const t = (vy + len * 0.5) / len; // 0..1 along log length
-    const ang = Math.atan2(vz, vx);
-    // Split wedge cross-section: flat cleaved inner faces + rough gnarled curved bark back
-    const wedge = ang < -0.25 ? 0.54 + 0.24 * Math.abs(Math.cos(ang * 1.5)) : 1.0;
-    const barkRough = 1.0 + 0.20 * Math.sin(ang * 3.0 + seed * 1.7 + t * 6.5) + 0.11 * Math.cos(ang * 5.0 - t * 9.5 + seed);
-    const burnPinch = 1.0 - 0.22 * Math.sin(t * Math.PI); // burned-thin & pitted in the hot fire core!
-    vx *= barkRough * burnPinch * wedge;
-    vz *= barkRough * burnPinch * wedge;
-    // Jagged fractured/charred log ends (no flat saw-cut toy cylinder caps!)
-    const endMask = Math.pow(Math.abs(t * 2.0 - 1.0), 3.0);
-    const jagY = endMask * len * 0.08 * Math.sin(ang * 2.4 + seed * 3.1);
-    vx += Math.sin(t * Math.PI) * bend;
-    vz += Math.cos(t * Math.PI * 1.3 + seed) * bend * 0.65;
-    pos.setXYZ(i, vx, vy + jagY, vz);
-  }
-  g.computeVertexNormals();
-  return g;
+function addRoughCedarWallShelves(cx, wallInnerZ, width, deckYs, woodGeos, darkWoodGeos, parent, shadowMat) {
+  addFurniture(wallShelves(width,deckYs),cx,0,wallInnerZ,0,woodGeos,darkWoodGeos);
+  if(parent&&shadowMat)for(const y of deckYs)
+    addWallDecal(parent,cx,y-.22,wallInnerZ+.026,width+.08,.38,0,shadowMat);
 }
 
 /** Build an unfinished, visibly half-thrown potter's vessel (raw finger-throw ribs, open mouth, handle-less). */
@@ -1208,117 +1070,6 @@ function buildHalfThrownPotGeo(x, y, z, scale = 1.0, variant = 0, ry = 0) {
   return g;
 }
 
-/** Realistic Charred Split Oak Firewood Logs (w/ glowing ember gradients) + Craggy Coal Core + Powdery Wood-Ash Ring. */
-function addAuthenticEmberHearth(x, baseY, z, radius, darkWoodGeos, charcoalGeos, emberGeos, ashGeos = null, splitEndGeos = null, charredLogGeos = null) {
-  // 1. Powdery grey-charcoal wood-ash bed & irregular perimeter ash ring
-  if (ashGeos) {
-    const ashBed = new THREE.CylinderGeometry(radius * 0.92, radius * 1.06, 0.036, 14);
-    ashBed.translate(x, baseY + 0.018, z);
-    ashGeos.push(normalizeGeo(ashBed));
-    for (let ai = 0; ai < 7; ai++) {
-      const a = (ai / 7) * Math.PI * 2 + 0.45;
-      const d = radius * (0.56 + (ai % 2) * 0.22);
-      const r = radius * (0.19 + (ai % 3) * 0.04);
-      const mound = new THREE.DodecahedronGeometry(r, 0);
-      mound.scale(1.32, 0.34, 1.12);
-      mound.rotateY(a);
-      mound.translate(x + Math.cos(a) * d, baseY + r * 0.16, z + Math.sin(a) * d);
-      ashGeos.push(normalizeGeo(mound));
-    }
-  }
-  // 2. Craggy blackened charcoal lumps & burned bark chunks nestled in the ash
-  for (let ci = 0; ci < 10; ci++) {
-    const a = (ci / 10) * Math.PI * 2 + 0.25;
-    const dist = radius * (0.28 + (ci % 3) * 0.17);
-    const cr = radius * (0.17 + ((ci * 3) % 3) * 0.045);
-    const lump = new THREE.DodecahedronGeometry(cr, 0);
-    lump.scale(1.24, 0.42, 0.94);
-    lump.rotateY(a);
-    lump.translate(x + Math.cos(a) * dist, baseY + cr * 0.24, z + Math.sin(a) * dist);
-    charcoalGeos.push(normalizeGeo(lump));
-  }
-  // 3. Recessed deep-crimson/orange glowing coal core nestled low between charcoal & gnarled logs (no bright pink lumps!)
-  for (let ei = 0; ei < 9; ei++) {
-    const a = ei * 0.92 + 0.15;
-    const dist = ei < 2 ? radius * 0.08 * ei : radius * (0.16 + (ei % 3) * 0.13);
-    const er = radius * (ei === 0 ? 0.22 : 0.13 + (ei % 2) * 0.04);
-    const coal = new THREE.DodecahedronGeometry(er, 0);
-    coal.scale(1.16, 0.40, 0.92);
-    coal.rotateY(a);
-    coal.translate(x + Math.cos(a) * dist, baseY + 0.046 + (ei < 3 ? 0.016 : 0.0), z + Math.sin(a) * dist);
-    emberGeos.push(normalizeGeo(coal));
-  }
-  // 4. 5 gnarled, split charred oak logs perched organically over the glowing coals (ZERO straight synthetic cylinders!)
-  const useEmberLogs = Array.isArray(charredLogGeos);
-  for (let li = 0; li < 5; li++) {
-    const a = li * 1.24 + 0.22;
-    const logLen = radius * (1.28 + (li % 2) * 0.22);
-    const logR = Math.min(0.048, radius * (0.105 + (li % 2) * 0.016));
-    const lx = x + Math.cos(a) * radius * 0.19;
-    const ly = baseY + 0.082 + (li % 3) * 0.028;
-    const lz = z + Math.sin(a) * radius * 0.19;
-    if (useEmberLogs) {
-      const logGeo = buildCharredBurningLogGeo(logR, logLen, (li % 2 === 0 ? 1 : -1) * 0.022, li * 7 + 3);
-      logGeo.rotateX(Math.PI * 0.5 - 0.19 - (li % 2) * 0.06);
-      logGeo.rotateY(a);
-      logGeo.rotateZ((li % 3 - 1) * 0.10);
-      logGeo.translate(lx, ly, lz);
-      charredLogGeos.push(normalizeGeo(logGeo));
-    } else {
-      const targetArr = li % 2 === 0 ? charcoalGeos : darkWoodGeos;
-      targetArr.push(
-        cylG(logR * 0.82, logR, logLen, 7, lx, ly, lz, Math.PI * 0.5 - 0.18, a, 0.08)
-      );
-      if (splitEndGeos && li === 1) {
-        const ex = lx + Math.sin(a) * (logLen * 0.48);
-        const ez = lz + Math.cos(a) * (logLen * 0.48);
-        splitEndGeos.push(cylG(logR * 0.74, logR * 0.78, 0.016, 7, ex, ly - 0.045, ez, Math.PI * 0.5 - 0.18, a, 0.08));
-      }
-    }
-  }
-}
-
-/**
- * Bespoke 406 BCE Classical Greek Warm Soot-Weathered Attic Poros Fieldstone Hearth Ring (`06` Tavern).
- * Smoothly rounded, organically weathered irregular poros boulders (ZERO blue-black low-poly prisms!)
- * seated tightly in powdery ash so warm firelight grazes their rough limestone grain naturally.
- */
-function addClassicalFieldstoneHearthRing(cx, baseY, cz, outerR, ringH, hearthStoneGeos, charcoalGeos, ashGeos, seed = 17) {
-  let s = seed * 971 + 43;
-  const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-  const stoneCount = 14;
-  const midR = outerR * 0.82;
-  // Soft powdery ash apron grounding the stone ring cleanly into the floor
-  ashGeos.push(cylG(outerR * 0.96, outerR * 1.06, 0.032, 16, cx, baseY + 0.015, cz));
-
-  for (let i = 0; i < stoneCount; i++) {
-    const ang = (i / stoneCount) * Math.PI * 2 + (rnd() - 0.5) * 0.10;
-    const rad = midR + (rnd() - 0.5) * 0.035;
-    const sx = cx + Math.cos(ang) * rad;
-    const sz = cz + Math.sin(ang) * rad;
-    const wS = (2 * Math.PI * midR / stoneCount) * (0.52 + rnd() * 0.14);
-    const hS = ringH * (0.44 + rnd() * 0.14);
-    const dS = outerR * (0.17 + rnd() * 0.05);
-    // Smoothly rounded, slightly flattened organic poros cobble (Icosahedron detail=1 — natural curved boulder silhouette!)
-    const rock = new THREE.IcosahedronGeometry(1.0, 1);
-    const pos = rock.attributes.position;
-    for (let vi = 0; vi < pos.count; vi++) {
-      let vx = pos.getX(vi), vy = pos.getY(vi), vz = pos.getZ(vi);
-      // Slightly flatten top and bottom so cobbles seat firmly and catch warm upward grazing light
-      if (vy > 0.55) vy = 0.55 + (vy - 0.55) * 0.45;
-      if (vy < -0.55) vy = -0.55 + (vy + 0.55) * 0.35;
-      const n = 1.0 + 0.12 * Math.sin(vx * 3.1 + i * 2.1 + seed) + 0.09 * Math.cos(vz * 3.7 - vy * 2.4 + i);
-      pos.setXYZ(vi, vx * wS * n, vy * hS * n, vz * dS * n);
-    }
-    rock.rotateX((rnd() - 0.5) * 0.10);
-    rock.rotateZ((rnd() - 0.5) * 0.08);
-    rock.rotateY(-ang + Math.PI * 0.5 + (rnd() - 0.5) * 0.12);
-    rock.translate(sx, baseY + hS * 0.72, sz);
-    rock.computeVertexNormals();
-    hearthStoneGeos.push(normalizeGeo(rock));
-  }
-}
-
 /**
  * Archaeologically Authentic 406 BCE Classical Greek Olynthian Hopper-Rubber Grain Mill (`Myle`).
  * Excavated at Olynthus and the Athenian Agora — replaces anachronistic Roman Pompeian hourglass `mola`!
@@ -1327,7 +1078,7 @@ function addClassicalFieldstoneHearthRing(cx, baseY, cz, outerR, ringH, hearthSt
  * pivoted cedar grinding lever-arm (`kope`) anchored to a rear timber pivot post!
  */
 function addOlynthianHopperMill(cx, baseY, cz, ry, {
-  stoneGeos, basaltGeos, woodGeos, darkWoodGeos, ironGeos, scrollGeos, doughGeos,
+  stoneGeos, basaltGeos, woodGeos, darkWoodGeos, ironGeos, scrollGeos, doughGeos, strawGeos,
 }) {
   const cosR = Math.cos(ry), sinR = Math.sin(ry);
   const loc = (lx, ly, lz) => [cx + lx * cosR + lz * sinR, baseY + ly, cz - lx * sinR + lz * cosR];
@@ -1345,7 +1096,7 @@ function addOlynthianHopperMill(cx, baseY, cz, ry, {
   pushBox(stoneGeos, tblW + 0.24, 0.14, tblD + 0.24, 0, 0.07, 0);
   for (const lx of [-tblW * 0.42, tblW * 0.42]) {
     for (const lz of [-tblD * 0.38, tblD * 0.38]) {
-      pushBox(darkWoodGeos, 0.11, tblH - 0.14, 0.11, lx, 0.14 + (tblH - 0.14) * 0.5, lz);
+      pushBox(darkWoodGeos, 0.11, tblH - 0.21, 0.11, lx, 0.14 + (tblH - 0.21) * 0.5, lz);
     }
   }
   pushBox(darkWoodGeos, tblW * 0.84, 0.08, 0.07, 0, 0.34, -tblD * 0.38);
@@ -1369,16 +1120,13 @@ function addOlynthianHopperMill(cx, baseY, cz, ry, {
     pushBox(basaltGeos, 0.024, 0.014, 0.42, bedX + gi * 0.078, bedTopY + 0.004, bedZ, 0, 0.18, 0);
   }
 
-  // 3. Carved Rectangular Volcanic Basalt Upper Hopper-Stone (`onos`, 0.46 x 0.34 x 0.145m) with Recessed V-Funnel!
-  const hopX = bedX + 0.04, hopZ = bedZ;
-  const hopY = bedTopY;
-  pushBox(basaltGeos, 0.46, 0.045, 0.34, hopX, hopY + 0.022, hopZ);
-  pushBox(basaltGeos, 0.46, 0.115, 0.075, hopX, hopY + 0.098, hopZ - 0.132,  0.22, 0, 0);
-  pushBox(basaltGeos, 0.46, 0.115, 0.075, hopX, hopY + 0.098, hopZ + 0.132, -0.22, 0, 0);
-  pushBox(basaltGeos, 0.085, 0.115, 0.32, hopX - 0.188, hopY + 0.098, hopZ, 0, 0, -0.18);
-  pushBox(basaltGeos, 0.085, 0.115, 0.32, hopX + 0.188, hopY + 0.098, hopZ, 0, 0,  0.18);
-  // Golden wheat grain heaped inside the carved basalt V-hopper!
-  pushBox(scrollGeos, 0.28, 0.062, 0.17, hopX, hopY + 0.088, hopZ);
+  // The recessed hopper opens directly onto the lower stone. The former
+  // solid bottom and floating rectangular load closed the entire grain path.
+  const hopX = bedX+.04, hopZ = bedZ, hopY = bedTopY;
+  const hopper = hopperStone();
+  const mount = piece => piece.rotateY(ry).translate(...loc(hopX, hopY, hopZ));
+  basaltGeos.push(mount(hopper.stone));
+  hopper.grain.forEach((part,i) => (i%3 ? scrollGeos : strawGeos).push(mount(part)));
 
   // 4. Stout Rear-Left Timber Pivot Post + Long Horizontal Pivoted Cedar Grinding Lever-Arm (`kope`, 1.54m)!
   const pivX = -tblW * 0.44;
@@ -1393,66 +1141,31 @@ function addOlynthianHopperMill(cx, baseY, cz, ry, {
   // Ergonomic vertical turned wooden working handle gripped at the free end of the lever-arm
   pushCyl(darkWoodGeos, 0.024, 0.028, 0.24, 10, pivX + 1.42, leverY + 0.09, pivZ + 0.32);
 
-  // 5. Small carved cedar flour scoop resting beside the meal tray
-  pushCyl(woodGeos, 0.011, 0.012, 0.13, 6, -0.36, tblH + 0.024, 0.22, Math.PI * 0.5, 0.55, 0);
-  pushCyl(woodGeos, 0.036, 0.030, 0.09, 8, -0.30, tblH + 0.032, 0.18, Math.PI * 0.5, 0.55, 0);
+  const scoop=mealScoop();
+  for(const part of [scoop.bowl,scoop.handle])
+    woodGeos.push(part.rotateY(ry).translate(cx,baseY+tblH,cz));
 }
 
-/** Sculpted pair of kicked-off Classical Athenian leather sandals (`sandalia`) tucked casually beside furniture! */
-function addGreekSandalsPair(cx, baseY, cz, ry, darkWoodGeos, ropeGeos) {
-  const cosR = Math.cos(ry), sinR = Math.sin(ry);
-  const pairs = [
-    { ox: -0.095, oz: 0.015, dy: 0.14 },
-    { ox:  0.095, oz: -0.035, dy: -0.26 },
-  ];
-  for (const p of pairs) {
-    const sx = cx + p.ox * cosR + p.oz * sinR;
-    const sz = cz - p.ox * sinR + p.oz * cosR;
-    const yaw = ry + p.dy;
-    const cs = Math.cos(yaw), sn = Math.sin(yaw);
-    darkWoodGeos.push(
-      boxG(0.112, 0.022, 0.295, sx, baseY + 0.011, sz, 0, yaw, 0),
-      boxG(0.096, 0.016, 0.082, sx + sn * 0.105, baseY + 0.019, sz + cs * 0.105, -0.14, yaw, 0),
-    );
-    ropeGeos.push(
-      boxG(0.106, 0.018, 0.024, sx + sn * 0.055, baseY + 0.031, sz + cs * 0.055, 0, yaw + 0.25, 0),
-      boxG(0.104, 0.018, 0.024, sx - sn * 0.020, baseY + 0.035, sz - cs * 0.020, 0, yaw - 0.28, 0),
-      boxG(0.090, 0.042, 0.018, sx - sn * 0.122, baseY + 0.036, sz - cs * 0.122, 0, yaw, 0),
-    );
-  }
+function addHandWhiskBroom(x,y,z,yaw,reach,lean,woodGeos,ropeGeos,strawGeos){
+  const {handle,switches,bindings}=whiskBroom(x,y,z,yaw,reach,lean);
+  woodGeos.push(handle);
+  ropeGeos.push(...bindings);
+  strawGeos.push(...switches);
 }
 
-/** Bound Mediterranean twig whisk broom (`saron`) leaning organically against a workshop baseboard! */
-function addHandWhiskBroom(cx, baseY, cz, ry, tiltZ, woodGeos, ropeGeos, strawGeos) {
-  const handle = new THREE.CylinderGeometry(0.013, 0.015, 1.02, 7);
-  handle.translate(0, 0.72, 0);
-  handle.rotateZ(tiltZ);
-  handle.rotateY(ry);
-  handle.translate(cx, baseY, cz);
-  woodGeos.push(normalizeGeo(handle));
-
-  const bind = new THREE.CylinderGeometry(0.032, 0.038, 0.06, 8);
-  bind.translate(0, 0.24, 0);
-  bind.rotateZ(tiltZ);
-  bind.rotateY(ry);
-  bind.translate(cx, baseY, cz);
-  ropeGeos.push(normalizeGeo(bind));
-
-  const brush = new THREE.CylinderGeometry(0.034, 0.115, 0.25, 9);
-  brush.scale(1.25, 1.0, 0.58);
-  brush.translate(0, 0.12, 0);
-  brush.rotateZ(tiltZ);
-  brush.rotateY(ry);
-  brush.translate(cx, baseY, cz);
-  strawGeos.push(normalizeGeo(brush));
+// Find the bearing point after rotation and scale. A fixed offset let
+// straw float above the earth and buried the tips of broken clay.
+function seatInstance(mesh,index,dummy,level){
+  dummy.updateMatrix();
+  const e=dummy.matrix.elements,p=mesh.geometry.attributes.position;
+  let foot=Infinity;
+  for(let i=0;i<p.count;i++)
+    foot=Math.min(foot,e[1]*p.getX(i)+e[5]*p.getY(i)+e[9]*p.getZ(i));
+  e[13]=level-foot;
+  mesh.setMatrixAt(index,dummy.matrix);
 }
 
-/**
- * Lightweight Instanced Floor-Edge & Work-Area Detritus (`castShadow = false`, 3-4 tiny InstancedMeshes per room!).
- * Populates room baseboards, corners & work zones with 20-35 small lived-in bits: dried straw wisps,
- * cleaved oak wood chips, charcoal flecks & curved terracotta potsherds.
- */
-function addFloorEdgeDetritus(parent, archetype, hw, hd, platY, mats, seed = 101) {
+function addFloorEdgeDetritus(parent, archetype, hw, hd, mats, seed = 101) {
   let s = seed * 1009 + 57;
   const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
   const dummy = new THREE.Object3D();
@@ -1465,11 +1178,10 @@ function addFloorEdgeDetritus(parent, archetype, hw, hd, platY, mats, seed = 101
     im.receiveShadow = true;
     for (let i = 0; i < items.length; i++) {
       const it = items[i];
-      dummy.position.set(it.x, it.y, it.z);
-      dummy.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0);
+      dummy.position.set(it.x, 0, it.z);
+      dummy.rotation.set(it.rx || 0, it.ry || 0, 0, 'YXZ');
       dummy.scale.set(it.sx || 1, it.sy || 1, it.sz || 1);
-      dummy.updateMatrix();
-      im.setMatrixAt(i, dummy.matrix);
+      seatInstance(im,i,dummy,isOpenCourt(archetype)?.02:0);
     }
     im.instanceMatrix.needsUpdate = true;
     parent.add(im);
@@ -1482,8 +1194,7 @@ function addFloorEdgeDetritus(parent, archetype, hw, hd, platY, mats, seed = 101
       const u = rnd();
       const x = THREE.MathUtils.lerp(zSpec.x0, zSpec.x1, u) + (rnd() - 0.5) * (zSpec.jx || 0.22);
       const z = THREE.MathUtils.lerp(zSpec.z0, zSpec.z1, u) + (rnd() - 0.5) * (zSpec.jz || 0.22);
-      const y = (zSpec.y ?? 0) + 0.006;
-      out.push({ x, y, z });
+      out.push({ x, z });
     }
     return out;
   };
@@ -1494,10 +1205,13 @@ function addFloorEdgeDetritus(parent, archetype, hw, hd, platY, mats, seed = 101
   const shardItems = [];
 
   if (archetype === 'andron_courtyard') {
+    // The dining platform is swept. Straw collects along the walls of
+    // the open forecourt and inside the curb, all on the same paving.
+    const z0=-hd+portico[archetype].depth+.46;
     const zones = [
-      { x0: -hw + 0.24, x1: -hw + 0.72, z0: -hd + 0.5, z1: 2.8, y: 0, jx: 0.20, jz: 0.30 },
-      { x0:  hw - 0.72, x1:  hw - 0.24, z0: -hd + 0.5, z1: 2.8, y: 0, jx: 0.20, jz: 0.30 },
-      { x0: -2.55, x1: -1.45, z0: 0.35, z1: 1.55, y: 0, jx: 0.28, jz: 0.28 },
+      { x0: -hw + 0.24, x1: -hw + 0.72, z0, z1: 2.8, jx: 0.20, jz: 0.30 },
+      { x0:  hw - 0.72, x1:  hw - 0.24, z0, z1: 2.8, jx: 0.20, jz: 0.30 },
+      { x0: -2.01, x1: -1.45, z0: 0.35, z1: 1.55, jx: 0.28, jz: 0.28 },
     ];
     for (const p of edgePts(16, zones)) {
       strawItems.push({ ...p, ry: rnd() * Math.PI * 2, rx: (rnd() - 0.5) * 0.14, sx: 0.75 + rnd() * 0.75, sy: 1, sz: 0.75 + rnd() * 0.6 });
@@ -1506,73 +1220,73 @@ function addFloorEdgeDetritus(parent, archetype, hw, hd, platY, mats, seed = 101
   } else if (archetype === 'pottery_workshop') {
     // Strictly tucked into back corners, beneath workbench & behind pithoi (ZERO center-floor matchsticks!)
     const sZones = [
-      { x0: -hw + 0.18, x1: -hw + 0.88, z0: -hd + 0.22, z1: -1.10, y: 0, jx: 0.22, jz: 0.24 },
-      { x0:  hw - 0.92, x1:  hw - 0.20, z0:  0.35,      z1:  2.05, y: 0, jx: 0.22, jz: 0.24 },
-      { x0: -1.85,      x1: -0.45,      z0: -hd + 0.25, z1: -hd + 0.72, y: 0, jx: 0.22, jz: 0.18 },
+      { x0: -hw + 0.18, x1: -hw + 0.88, z0: -hd + 0.22, z1: -1.10, jx: 0.22, jz: 0.24 },
+      { x0:  hw - 0.92, x1:  hw - 0.20, z0:  0.35,      z1:  2.05, jx: 0.22, jz: 0.24 },
+      { x0: -1.85,      x1: -0.45,      z0: -hd + 0.25, z1: -hd + 0.72, jx: 0.22, jz: 0.18 },
     ];
     for (const p of edgePts(22, sZones)) {
       strawItems.push({ ...p, ry: rnd() * Math.PI * 2, sx: 0.80 + rnd() * 0.55, sy: 1, sz: 0.80 + rnd() * 0.50 });
     }
     const cZones = [
-      { x0: hw - 3.15, x1: hw - 1.55, z0: -hd + 1.85, z1: -hd + 3.05, y: 0, jx: 0.28, jz: 0.28 },
+      { x0: hw - 3.15, x1: hw - 1.55, z0: -hd + 1.85, z1: -hd + 3.05, jx: 0.28, jz: 0.28 },
     ];
     for (const p of edgePts(16, cZones)) {
-      chipItems.push({ ...p, y: p.y + 0.005, ry: rnd() * Math.PI * 2, rx: (rnd() - 0.5) * 0.22, sx: 0.75 + rnd() * 0.65, sy: 0.8 + rnd() * 0.5, sz: 0.75 + rnd() * 0.65 });
+      chipItems.push({ ...p, ry: rnd() * Math.PI * 2, rx: (rnd() - 0.5) * 0.22, sx: 0.75 + rnd() * 0.65, sy: 0.8 + rnd() * 0.5, sz: 0.75 + rnd() * 0.65 });
     }
-    for (const p of edgePts(14, [{ x0: hw - 2.75, x1: hw - 1.35, z0: -hd + 1.95, z1: -hd + 3.15, y: 0, jx: 0.28, jz: 0.28 }])) {
-      coalItems.push({ ...p, y: p.y + 0.007, ry: rnd() * Math.PI * 2, sx: 0.75 + rnd() * 0.70, sy: 0.5 + rnd() * 0.45, sz: 0.75 + rnd() * 0.70 });
+    for (const p of edgePts(14, [{ x0: hw - 2.75, x1: hw - 1.35, z0: -hd + 1.95, z1: -hd + 3.15, jx: 0.28, jz: 0.28 }])) {
+      coalItems.push({ ...p, ry: rnd() * Math.PI * 2, sx: 0.75 + rnd() * 0.70, sy: 0.5 + rnd() * 0.45, sz: 0.75 + rnd() * 0.70 });
     }
     for (const p of edgePts(16, [
-      { x0: -1.85, x1: -0.25, z0: -0.45, z1: 1.15, y: 0, jx: 0.28, jz: 0.28 },
-      { x0: -hw + 0.3, x1: 1.1, z0: -hd + 0.35, z1: -hd + 1.05, y: 0, jx: 0.24, jz: 0.20 },
+      { x0: -1.85, x1: -0.25, z0: -0.45, z1: 1.15, jx: 0.28, jz: 0.28 },
+      { x0: -hw + 0.3, x1: 1.1, z0: -hd + 0.35, z1: -hd + 1.05, jx: 0.24, jz: 0.20 },
     ])) {
-      shardItems.push({ ...p, y: p.y + 0.005, ry: rnd() * Math.PI * 2, rx: (rnd() - 0.5) * 0.20, sx: 0.80 + rnd() * 0.70, sy: 0.9, sz: 0.80 + rnd() * 0.70 });
+      shardItems.push({ ...p, ry: rnd() * Math.PI * 2, rx: (rnd() - 0.5) * 0.20, sx: 0.80 + rnd() * 0.70, sy: 0.9, sz: 0.80 + rnd() * 0.70 });
     }
   } else if (archetype === 'bakery') {
     // Strictly clustered around grain sacks, under kneading table & corners!
     const sZones = [
-      { x0: -hw + 0.22, x1: -hw + 1.65, z0: -hd + 0.45, z1: -0.65, y: 0, jx: 0.26, jz: 0.24 },
-      { x0:  hw - 1.45, x1:  hw - 0.22, z0: -0.25,      z1:  1.75, y: 0, jx: 0.24, jz: 0.26 },
-      { x0:  hw - 1.65, x1:  hw - 0.35, z0: -hd + 0.28, z1: -hd + 0.92, y: 0, jx: 0.24, jz: 0.20 },
+      { x0: -hw + 0.22, x1: -hw + 1.65, z0: -hd + 0.45, z1: -0.65, jx: 0.26, jz: 0.24 },
+      { x0:  hw - 1.45, x1:  hw - 0.22, z0: -0.25,      z1:  1.75, jx: 0.24, jz: 0.26 },
+      { x0:  hw - 1.65, x1:  hw - 0.35, z0: -hd + 0.28, z1: -hd + 0.92, jx: 0.24, jz: 0.20 },
     ];
     for (const p of edgePts(24, sZones)) {
       strawItems.push({ ...p, ry: rnd() * Math.PI * 2, sx: 0.80 + rnd() * 0.55, sy: 1, sz: 0.80 + rnd() * 0.50 });
     }
     const ovZones = [
-      { x0: -1.35, x1: 0.85, z0: -hd + 2.35, z1: -hd + 3.18, y: 0, jx: 0.26, jz: 0.24 },
+      { x0: -1.35, x1: 0.85, z0: -hd + 2.35, z1: -hd + 3.18, jx: 0.26, jz: 0.24 },
     ];
     for (const p of edgePts(18, ovZones)) {
-      chipItems.push({ ...p, y: p.y + 0.005, ry: rnd() * Math.PI * 2, rx: (rnd() - 0.5) * 0.22, sx: 0.75 + rnd() * 0.65, sy: 0.8 + rnd() * 0.5, sz: 0.75 + rnd() * 0.65 });
+      chipItems.push({ ...p, ry: rnd() * Math.PI * 2, rx: (rnd() - 0.5) * 0.22, sx: 0.75 + rnd() * 0.65, sy: 0.8 + rnd() * 0.5, sz: 0.75 + rnd() * 0.65 });
     }
-    for (const p of edgePts(16, [{ x0: -1.25, x1: 0.75, z0: -hd + 2.35, z1: -hd + 3.15, y: 0, jx: 0.26, jz: 0.24 }])) {
-      coalItems.push({ ...p, y: p.y + 0.007, ry: rnd() * Math.PI * 2, sx: 0.70 + rnd() * 0.65, sy: 0.5 + rnd() * 0.45, sz: 0.70 + rnd() * 0.65 });
+    for (const p of edgePts(16, [{ x0: -1.25, x1: 0.75, z0: -hd + 2.35, z1: -hd + 3.15, jx: 0.26, jz: 0.24 }])) {
+      coalItems.push({ ...p, ry: rnd() * Math.PI * 2, sx: 0.70 + rnd() * 0.65, sy: 0.5 + rnd() * 0.45, sz: 0.70 + rnd() * 0.65 });
     }
   } else if (archetype === 'tavern') {
     // Strictly tucked in wall corners, beneath the right masonry bench & under patron tables (ZERO open-floor matchsticks!)
     const sZones = [
-      { x0: -hw + 0.20, x1: -hw + 1.15, z0: -hd + 0.55, z1:  1.45, y: 0, jx: 0.22, jz: 0.24 },
-      { x0:  hw - 1.15, x1:  hw - 0.22, z0: -2.85,      z1: -0.35, y: 0, jx: 0.20, jz: 0.26 }, // along right banquette bench base!
-      { x0:  1.45,      x1:  2.55,      z0:  0.48,      z1:  1.38, y: 0, jx: 0.22, jz: 0.22 }, // tucked beneath right patron table!
-      { x0: -2.95,      x1: -1.95,      z0:  0.75,      z1:  1.58, y: 0, jx: 0.22, jz: 0.22 }, // tucked beneath left patron table!
+      { x0: -hw + 0.20, x1: -hw + 1.15, z0: -hd + 0.55, z1:  1.45, jx: 0.22, jz: 0.24 },
+      { x0:  hw - 1.15, x1:  hw - 0.22, z0: -2.85,      z1: -0.35, jx: 0.20, jz: 0.26 }, // along right banquette bench base!
+      { x0:  1.45,      x1:  2.55,      z0:  0.48,      z1:  1.38, jx: 0.22, jz: 0.22 }, // tucked beneath right patron table!
+      { x0: -2.95,      x1: -1.95,      z0:  0.75,      z1:  1.58, jx: 0.22, jz: 0.22 }, // tucked beneath left patron table!
     ];
     for (const p of edgePts(24, sZones)) {
       strawItems.push({ ...p, ry: rnd() * Math.PI * 2, sx: 0.80 + rnd() * 0.55, sy: 1, sz: 0.80 + rnd() * 0.50 });
     }
     // Small oak wood splinters & embers strictly hugging the firewood pile beside the hearth (`fpX - 0.78`, ZERO planks across open floor!)
     const fpZones = [
-      { x0: -2.25, x1: -1.55, z0: -0.55, z1: 0.35, y: 0, jx: 0.22, jz: 0.22 },
+      { x0: -2.25, x1: -1.55, z0: -0.55, z1: 0.35, jx: 0.22, jz: 0.22 },
     ];
     for (const p of edgePts(14, fpZones)) {
-      chipItems.push({ ...p, y: p.y + 0.005, ry: rnd() * Math.PI * 2, rx: (rnd() - 0.5) * 0.22, sx: 0.70 + rnd() * 0.65, sy: 0.8 + rnd() * 0.5, sz: 0.70 + rnd() * 0.65 });
+      chipItems.push({ ...p, ry: rnd() * Math.PI * 2, rx: (rnd() - 0.5) * 0.22, sx: 0.70 + rnd() * 0.65, sy: 0.8 + rnd() * 0.5, sz: 0.70 + rnd() * 0.65 });
     }
-    for (const p of edgePts(14, [{ x0: -1.95, x1: -1.15, z0: -0.58, z1: 0.38, y: 0, jx: 0.24, jz: 0.24 }])) {
-      coalItems.push({ ...p, y: p.y + 0.007, ry: rnd() * Math.PI * 2, sx: 0.65 + rnd() * 0.65, sy: 0.5 + rnd() * 0.45, sz: 0.65 + rnd() * 0.65 });
+    for (const p of edgePts(14, [{ x0: -1.95, x1: -1.15, z0: -0.58, z1: 0.38, jx: 0.24, jz: 0.24 }])) {
+      coalItems.push({ ...p, ry: rnd() * Math.PI * 2, sx: 0.65 + rnd() * 0.65, sy: 0.5 + rnd() * 0.45, sz: 0.65 + rnd() * 0.65 });
     }
     for (const p of edgePts(8, [
-      { x0: -hw + 0.28, x1: -hw + 1.05, z0: 0.2, z1: 1.5, y: 0, jx: 0.20, jz: 0.20 },
-      { x0:  hw - 1.05, x1:  hw - 0.28, z0: 0.2, z1: 1.5, y: 0, jx: 0.20, jz: 0.20 },
+      { x0: -hw + 0.28, x1: -hw + 1.05, z0: 0.2, z1: 1.5, jx: 0.20, jz: 0.20 },
+      { x0:  hw - 1.05, x1:  hw - 0.28, z0: 0.2, z1: 1.5, jx: 0.20, jz: 0.20 },
     ])) {
-      shardItems.push({ ...p, y: p.y + 0.005, ry: rnd() * Math.PI * 2, sx: 0.75 + rnd() * 0.65, sy: 0.9, sz: 0.75 + rnd() * 0.65 });
+      shardItems.push({ ...p, ry: rnd() * Math.PI * 2, sx: 0.75 + rnd() * 0.65, sy: 0.9, sz: 0.75 + rnd() * 0.65 });
     }
   }
 
@@ -1586,92 +1300,67 @@ function addFloorEdgeDetritus(parent, archetype, hw, hd, platY, mats, seed = 101
   const strawGeo = new THREE.TubeGeometry(strawCurve, 5, 0.0042, 4, false);
   const chipGeo  = new THREE.BoxGeometry(0.058, 0.011, 0.022);
   const coalGeo  = new THREE.DodecahedronGeometry(0.028, 0);
-  const shardGeo = new THREE.CylinderGeometry(0.062, 0.054, 0.013, 5, 1, false, 0, Math.PI * 0.80);
-  shardGeo.rotateX(Math.PI * 0.5);
-
   buildInst(strawGeo, mats.strawDetritus, strawItems);
   buildInst(chipGeo,  mats.darkTimber,    chipItems);
   buildInst(coalGeo,  mats.charredWood,   coalItems);
-  buildInst(shardGeo, mats.terracottaPot, shardItems);
+  if(shardItems.length)buildInst(sherd(seed,.071,0),mats.terracottaPot,shardItems);
 }
 
-/**
- * Add an organic heap/stack of IRREGULAR CLEAVED OAK FIREWOOD WEDGES (curved dark bark back +
- * angled weathered tan split faces — NEVER identical white-ended dowel cylinders!).
- */
-function addIrregularSplitFirewood(cx, baseY, cz, ry, count, spreadW, logLen, darkWoodGeos, splitEndGeos, seed = 1) {
-  const cosR = Math.cos(ry), sinR = Math.sin(ry);
-  const toW = (lx, ly, lz) => [cx + lx * cosR + lz * sinR, baseY + ly, cz - lx * sinR + lz * cosR];
-  const makeWedge = (r, len, isBark) => {
-    const sh = new THREE.Shape();
-    if (isBark) {
-      // Curved rough bark outer arc
-      sh.moveTo(-r * 0.92, 0.0);
-      sh.quadraticCurveTo(0, r * 0.88, r * 0.92, 0.0);
-      sh.lineTo(r * 0.72, -r * 0.08);
-      sh.quadraticCurveTo(0, r * 0.62, -r * 0.72, -r * 0.08);
-      sh.closePath();
-    } else {
-      // Irregular cleaved triangular oak heartwood core
-      sh.moveTo(-r * 0.80, -r * 0.04);
-      sh.lineTo(0.04 * r, -r * 0.78);
-      sh.lineTo(r * 0.78, -r * 0.02);
-      sh.quadraticCurveTo(0, r * 0.64, -r * 0.80, -r * 0.04);
-      sh.closePath();
-    }
-    const g = new THREE.ExtrudeGeometry(sh, { depth: len, bevelEnabled: false, curveSegments: 4 });
-    g.translate(0, 0, -len * 0.5);
-    return g;
+function stackFuel(parent,woodGeos,splitGeos,mats,x,z,ry,cols,tiers,length,seed){
+  const stack=firewoodStack(cols,tiers,length,seed);
+  const place=part=>part.rotateY(ry).translate(x,0,z);
+  woodGeos.push(...stack.bark.map(place));
+  splitGeos.push(...stack.wood.map(place));
+  addSurfaceDecal(parent,x,.004,z,cols*.135,length+.145,ry,mats.contactShadow);
+}
+
+export function tavernCounter(z) {
+  const stone=[],wood=[],dark=[],jars=[],lids=[];
+  const board=(group,w,h,d,x,y,v,r=.007)=>{
+    group.push(group===stone?new RoundedBoxGeometry(w,h,d,1,r).translate(x,y,z+v):
+      timberBoard(w,h,d,x,y,z+v,r));
   };
-  let s = seed * 997 + 31;
-  const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-  for (let i = 0; i < count; i++) {
-    const tier = i < Math.ceil(count * 0.45) ? 0 : (i < Math.ceil(count * 0.80) ? 1 : 2);
-    const tierSpread = spreadW * (1.0 - tier * 0.24);
-    const lx = (rnd() - 0.5) * tierSpread;
-    const rad = 0.052 + rnd() * 0.032;
-    const len = logLen * (0.76 + rnd() * 0.36);
-    const ly = rad * 0.62 + tier * 0.095 + rnd() * 0.022;
-    const lz = (rnd() - 0.5) * 0.14;
-    const yaw = ry + (rnd() - 0.5) * 0.42;
-    const roll = rnd() * Math.PI * 2;
-    const pitch = (rnd() - 0.5) * 0.14;
-    const [wx, wy, wz] = toW(lx, ly, lz);
-
-    const bark = makeWedge(rad, len, true);
-    bark.rotateZ(roll); bark.rotateX(pitch); bark.rotateY(yaw); bark.translate(wx, wy, wz);
-    darkWoodGeos.push(normalizeGeo(bark));
-
-    const core = makeWedge(rad * 0.94, len * 0.985, false);
-    core.rotateZ(roll); core.rotateX(pitch); core.rotateY(yaw); core.translate(wx, wy, wz);
-    splitEndGeos.push(normalizeGeo(core));
+  for(let i=0;i<4;i++)board(wood,5.04,.084,.242,0,1.038,(i-1.5)*.246);
+  for(const side of [-1,1]){
+    board(dark,4.86,.115,.116,0,.9385,side*.366);
+    for(const x of [-2.26,-.76,.76,2.26]){
+      board(stone,.265,.115,.222,x,.0575,side*.366);
+      board(wood,.137,.766,.144,x,.498,side*.366);
+      for(const y of [.196,.809]){
+        dark.push(cylG(.014,.014,.012,10,x,y,z+side*.441,Math.PI/2));
+      }
+    }
   }
-}
-
-/** Authentic 406 BCE Classical Greek 3-Legged Cedar Dining/Tavern Table (`Trapeza` — replaces modern 4-leg square stretcher tables!). */
-function addGreekTrapezaTable(x, y, z, ry, w, d, h, woodGeos, darkWoodGeos) {
-  const cosR = Math.cos(ry), sinR = Math.sin(ry);
-  const loc = (lx, ly, lz) => [x + lx * cosR + lz * sinR, y + ly, z - lx * sinR + lz * cosR];
-  // Thick hand-adzed plank tabletop with subtle side apron rails
-  const [tx, ty, tz] = loc(0, h - 0.03, 0);
-  woodGeos.push(boxG(w, 0.06, d, tx, ty, tz, 0, ry, 0));
-  const [ax, ay, az] = loc(0, h - 0.08, 0);
-  darkWoodGeos.push(boxG(w * 0.84, 0.055, d * 0.78, ax, ay, az, 0, ry, 0));
-  // 3 Authentic Classical Greek splayed tapered cedar legs (2 at one end, 1 centered at opposite end!)
-  const legPts = [
-    [-w * 0.36, -d * 0.32,  0.08,  0.07],
-    [-w * 0.36,  d * 0.32,  0.08, -0.07],
-    [ w * 0.37,  0.0,      -0.09,  0.00],
-  ];
-  for (const [lx, lz, rz, rx] of legPts) {
-    const leg = new THREE.CylinderGeometry(0.036, 0.024, h - 0.05, 8);
-    leg.rotateZ(rz);
-    leg.rotateX(rx);
-    if (ry) leg.rotateY(ry);
-    const [wx, wy, wz] = loc(lx, (h - 0.05) * 0.5, lz);
-    leg.translate(wx, wy, wz);
-    darkWoodGeos.push(normalizeGeo(leg));
+  for(const x of [-2.26,-.76,.76,2.26]){
+    board(dark,.112,.113,.6,x,.9395,0);
+    board(dark,.093,.075,.6,x,.196,0);
   }
+  // Paired small vessels in the centre, larger jars on either side.
+  // Each has its own low stone seat and a fitted, knobbed clay cover.
+  const places=[[-1.53,.016,1,.18],[-.327,-.075,.79,-.54],[.332,.04,.71,.32],[1.52,-.035,.935,-.22]];
+  for(const [x,v,s,angle] of places){
+    board(stone,.51*s,.105,.51*s,x,.0525,v,.014);
+    const body=([r,y])=>[r*s,y*s];
+    jars.push(latheG([
+      [.003,0],[.153,0],[.171,.009],[.171,.032],[.16,.042],[.189,.066],
+      [.236,.123],[.278,.217],[.301,.304],[.307,.375],[.298,.448],
+      [.281,.498],[.245,.552],[.186,.593],[.156,.605],[.151,.635],
+      [.17,.639],[.177,.65],[.17,.667],[.136,.667],[.131,.638],[.134,.61]
+    ].map(body),32,x,.105,z+v));
+    for(const [radius,y] of [[.30,.305],[.297,.45],[.285,.487]])
+      jars.push(normalizeGeo(new THREE.TorusGeometry(radius*s,.008*s,5,32)
+        .rotateX(Math.PI/2).translate(x,.105+y*s,z+v)));
+    for(const sign of [-1,1]){
+      const handle=[[.241,.548],[.410,.618],[.299,.406]]
+        .map(([r,y])=>[sign*r*s,y*s,0]);
+      jars.push(handleTubeG(...handle,.021*s,x,.105,z+v,angle));
+    }
+    lids.push(latheG([
+      [.002,.667],[.181,.667],[.183,.68],[.16,.69],[.056,.707],
+      [.03,.716],[.029,.734],[.046,.742],[.044,.756],[.002,.762]
+    ].map(body),28,x,.105,z+v));
+  }
+  return {stone,wood,dark,jars,lids,places};
 }
 
 /**
@@ -1682,7 +1371,7 @@ function addGreekTrapezaTable(x, y, z, ry, w, d, h, woodGeos, darkWoodGeos) {
  *  - 'tavern_cubby'  : Flush dark-cedar recessed tavern cubby w/ stacked black-gloss skyphoi & bronze wine strainer
  *  - 'potter_shelf'  : Rough weathered cedar potter's wall shelf holding drying lekythoi oil-flasks & slip jar
  */
-function addFlushWallAlcove(x, y, z, ry, style, { woodGeos, darkWoodGeos, darkInsideGeos, terraGeos, unfiredClayGeos, blackGlossGeos, bronzeGeos, emberGeos }) {
+function addFlushWallAlcove(x, y, z, ry, style, { woodGeos, darkWoodGeos, terraGeos, unfiredClayGeos, blackGlossGeos, bronzeGeos, lampGeos }) {
   const cosR = Math.cos(ry), sinR = Math.sin(ry);
   const loc = (lx, ly, lz) => [x + lx * cosR + lz * sinR, y + ly, z - lx * sinR + lz * cosR];
   const abox = (bw, bh, bd, lx, ly, lz) => {
@@ -1711,45 +1400,30 @@ function addFlushWallAlcove(x, y, z, ry, style, { woodGeos, darkWoodGeos, darkIn
     return;
   }
 
-  const nw = style === 'tavern_cubby' ? 0.72 : (style === 'hearth_cubby' ? 0.56 : 0.62);
+  const nw = style === 'tavern_cubby' ? 0.78 : (style === 'hearth_cubby' ? 0.56 : 0.62);
   const nh = style === 'tavern_cubby' ? 0.52 : (style === 'hearth_cubby' ? 0.58 : 0.68);
-  // Deep flush dark-shadowed rectangular recess set right against the plaster wall (NO white protruding stone arch!)
-  darkInsideGeos.push(abox(nw, nh, 0.035, 0, 0, 0.02));
-  // Slim weathered cedar timber lintel & worn wood shelf sill ONLY (no chunky white plaster/marble frame!)
-  darkWoodGeos.push(
-    abox(nw + 0.16, 0.065, 0.14, 0,  nh * 0.5 + 0.032, 0.07),
-    abox(nw + 0.10, 0.048, 0.18, 0, -nh * 0.5 - 0.024, 0.09),
-  );
-  const shelfY = -nh * 0.5;
-  if (style === 'timber_shrine') {
-    // Bronze household votive statuette + black-gloss offering kylix
-    const [fx, fy, fz] = loc(-0.11, shelfY, 0.09);
-    bronzeGeos.push(splineLatheG([
-      [0.048, 0.00], [0.044, 0.04], [0.034, 0.15], [0.046, 0.23],
-      [0.022, 0.26], [0.030, 0.30], [0.020, 0.34], [0.004, 0.35],
-    ], 10, 12, fx, fy, fz, ry));
-    const [kx, ky, kz] = loc(0.14, shelfY, 0.11);
-    blackGlossGeos.push(...buildAtticKylixGeos(kx, ky, kz, 0.88, 0.4));
+  const shelfY=-nh/2;
+  addFurniture(wallCupboard(nw,nh),x,y+shelfY,z,ry,woodGeos,darkWoodGeos);
+  if (style === 'timber_shrine'||style === 'choragos_shrine') {
+    const [fx, fy, fz] = loc(-.13,shelfY,.149);
+    if(style==='choragos_shrine'){
+      const {bowl,handles,collar,legs}=lebes(fx,fy,fz,.392,.22,true);
+      bronzeGeos.push(bowl,...handles,collar,...legs);
+    }else bronzeGeos.push(...votiveOwl().map(g=>g.rotateY(ry+.16).translate(fx,fy,fz)));
+    const [kx, ky, kz] = loc(.14,shelfY,.15);
+    blackGlossGeos.push(...buildAtticKylixGeos(kx,ky,kz,.88,ry+.4));
   } else if (style === 'hearth_cubby') {
-    // Rustic clay salt-crock jar + pinched terracotta oil lamp
-    const [jx, jy, jz] = loc(0.11, shelfY, 0.10);
-    terraGeos.push(splineLatheG([
-      [0.055, 0.00], [0.092, 0.09], [0.088, 0.18], [0.064, 0.22], [0.074, 0.24], [0.052, 0.23],
-    ], 10, 14, jx, jy, jz, ry));
-    const [lx, ly, lz] = loc(-0.12, shelfY, 0.12);
-    addAtticOilLamp(lx, ly, lz, ry + 0.4, 1.05, terraGeos, emberGeos);
+    const [jx,jy,jz]=loc(.11,shelfY,.151);
+    terraGeos.push(thrownVessel('chytra').scale(.62,.88,.62).translate(jx,jy,jz));
+    const [lx,ly,lz]=loc(-.12,shelfY,.142);
+    addAtticOilLamp(lx,ly,lz,ry+.4,1.05,terraGeos,lampGeos);
   } else if (style === 'tavern_cubby') {
-    // Stacked black-gloss skyphoi cups & terracotta pitcher inside tavern wall cubby
-    const [c1x, c1y, c1z] = loc(-0.18, shelfY, 0.10);
-    const [c2x, c2y, c2z] = loc(-0.16, shelfY + 0.11, 0.10);
-    const [c3x, c3y, c3z] = loc( 0.04, shelfY, 0.12);
-    const [px, py, pz] = loc(0.20, shelfY, 0.10);
-    blackGlossGeos.push(
-      ...buildAtticSkyphosGeos(c1x, c1y, c1z, 0.92, 0.2),
-      ...buildAtticSkyphosGeos(c2x, c2y, c2z, 0.88, -0.5, 0.14),
-      ...buildAtticSkyphosGeos(c3x, c3y, c3z, 0.94, 0.8),
-    );
-    terraGeos.push(...buildAtticOinochoeGeos(px, py, pz, 0.28, -0.4));
+    const [c1x,c1y,c1z]=loc(-.241,shelfY,.145);
+    const [c2x,c2y,c2z]=loc(-.019,shelfY,.151);
+    const [px,py,pz]=loc(.205,shelfY,.142);
+    blackGlossGeos.push(...nestedCups(c1x,c1y,c1z,.91,ry-.27),
+      ...buildAtticSkyphosGeos(c2x,c2y,c2z,.94,ry+.8));
+    terraGeos.push(...buildAtticOinochoeGeos(px,py,pz,.28,ry+Math.PI-.32));
   }
 }
 
@@ -1785,184 +1459,24 @@ function getSideWindowLayout(archetype, d) {
   };
 }
 
-/** Add beveled interior plaster-and-timber window architraves matching each archetype's exact side-window layout! */
-function addInteriorWindowArchitraves(hw, d, archetype, { trimGeos, darkWoodGeos }) {
-  const layout = getSideWindowLayout(archetype, d);
-  const useStoneSill = archetype === 'andron_courtyard' || archetype === 'weaver_oikia';
-  for (const side of [-1, 1]) {
-    const ix = side * (hw - 0.06);
-    const wins = side < 0 ? layout.left : layout.right;
-    for (const win of wins) {
-      const cy = win.sill + win.h * 0.5;
-      if (useStoneSill) {
-        trimGeos.push(boxG(0.14, 0.075, win.w + 0.24, ix - side * 0.02, win.sill - 0.035, win.z));
-      } else {
-        darkWoodGeos.push(boxG(0.14, 0.075, win.w + 0.24, ix - side * 0.02, win.sill - 0.035, win.z));
-      }
-      darkWoodGeos.push(
-        boxG(0.08, 0.11, win.w + 0.30, ix - side * 0.01, win.sill + win.h + 0.055, win.z),
-        boxG(0.07, win.h + 0.04, 0.085, ix, cy, win.z - win.w * 0.5 - 0.04),
-        boxG(0.07, win.h + 0.04, 0.085, ix, cy, win.z + win.w * 0.5 + 0.04),
-      );
+// A timber lining wraps the reveal back to the finished face. The side
+// and entrance walls share the same sill and head, including on the
+// window a visitor sees when turning around to return to the street.
+function addInteriorWindowArchitraves(hw,hd,sides,front,stone,trim,dark){
+  function frame({w,h,sill},box){
+    const y=sill+h/2;
+    (stone?trim:dark).push(box(w+.24,.075,.14,0,sill-.035,.08));
+    dark.push(box(w+.30,.11,.114,0,sill+h+.055,.076));
+    for(const sign of [-1,1]){
+      dark.push(box(.085,h,.091,sign*(w/2+.04),y,.063));
     }
   }
-}
-
-/** Add a weathered cedar wall peg-rack holding a draped pleated linen apron/tunic, coiled hemp rope, botanical dried herbs & bronze ladle! */
-function addWallPegRack(parent, x, y, z, ry, { darkWoodGeos, woodGeos, ropeGeos, bronzeGeos, mats, hasApron = true, hasHerbs = true, hasRope = true, hasUtensil = false }) {
-  const cosR = Math.cos(ry), sinR = Math.sin(ry);
-  const loc = (lx, ly, lz) => [x + lx * cosR + lz * sinR, y + ly, z - lx * sinR + lz * cosR];
-  const [rx, ry0, rz] = loc(0, 0, 0.04);
-  darkWoodGeos.push(boxG(1.18, 0.11, 0.055, rx, ry0, rz, 0, ry, 0));
-  const pegXs = [-0.44, -0.15, 0.15, 0.44];
-  for (const px of pegXs) {
-    const [wx, wy, wz] = loc(px, 0, 0.095);
-    woodGeos.push(cylG(0.014, 0.019, 0.11, 7, wx, wy, wz, Math.PI * 0.5 - 0.22, ry, 0));
+  for(const side of [-1,1]){
+    for(const win of side<0?sides.left:sides.right)
+      frame(win,(w,h,d,u,y,v)=>boxG(d,h,w,side*(hw-v),y,win.z+u));
   }
-  // Draped pleated hanging linen apron / workshop tunic hanging naturally from peg 0
-  if (hasApron && mats && mats.linenApron) {
-    const clothGeo = new THREE.PlaneGeometry(0.46, 0.86, 8, 10);
-    const pos = clothGeo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const u = pos.getX(i);
-      const v = pos.getY(i);
-      const t = Math.max(0, Math.min(1, (0.43 - v) / 0.86));
-      const gather = 0.22 + 0.78 * Math.pow(t, 0.55);
-      const foldZ = Math.sin(u * 26.0 + t * 2.2) * (0.018 + 0.028 * t) + t * 0.04;
-      pos.setXYZ(i, u * gather, v, foldZ);
-    }
-    clothGeo.computeVertexNormals();
-    const apron = new THREE.Mesh(clothGeo, mats.linenApron);
-    const [ax, ay, az] = loc(-0.36, -0.44, 0.11);
-    apron.position.set(ax, ay, az);
-    apron.rotation.y = ry;
-    apron.castShadow = false;
-    apron.userData.castShadow = false;
-    apron.receiveShadow = true;
-    parent.add(apron);
-  }
-  // Alpha-cutout botanical hanging dried-herb bunch on peg 2 (ZERO cucumber capsules!)
-  if (hasHerbs && mats && mats.driedHerbCard) {
-    const [hx, hy, hz] = loc(0.15, -0.26, 0.13);
-    for (let bi = 0; bi < 2; bi++) {
-      const card = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.48), mats.driedHerbCard);
-      card.position.set(hx, hy, hz);
-      card.rotation.y = ry + bi * Math.PI * 0.46 + 0.12;
-      card.castShadow = false;
-      card.userData.castShadow = false;
-      parent.add(card);
-    }
-    if (ropeGeos) {
-      const [tx, ty, tz] = loc(0.15, -0.04, 0.12);
-      ropeGeos.push(cylG(0.014, 0.014, 0.06, 7, tx, ty, tz));
-    }
-  }
-  // Coiled hemp cord on peg 3
-  if (hasRope && ropeGeos) {
-    for (let ci = 0; ci < 3; ci++) {
-      const [cx, cy, cz] = loc(0.44, -0.14 - ci * 0.01, 0.11 + ci * 0.016);
-      const coil = new THREE.TorusGeometry(0.11 - ci * 0.012, 0.013, 6, 14);
-      coil.rotateY(ry + (ci - 1) * 0.08);
-      coil.translate(cx, cy, cz);
-      ropeGeos.push(normalizeGeo(coil));
-    }
-  }
-  // Dangling forged bronze ladle/skimmer on peg 1
-  if (hasUtensil && bronzeGeos) {
-    const [ux, uy, uz] = loc(-0.14, -0.26, 0.12);
-    bronzeGeos.push(
-      cylG(0.009, 0.009, 0.44, 6, ux, uy, uz),
-      splineLatheG([[0.005, 0], [0.062, 0.018], [0.074, 0.046], [0.066, 0.048]], 6, 12, ux, uy - 0.22, uz + 0.02, ry),
-    );
-  }
-}
-
-/**
- * Add realistic hanging dried-herb bundles, braided garlic/onion garlands, alpha-cutout lobate grapevine swags,
- * and open woven-reed hanging baskets — ALL visibly tied by thick braided hemp cords looped around the cedar roof beams!
- * (ZERO smooth green cucumbers, ZERO pearl beads, ZERO detached floating basket lids, ZERO triangle vines!)
- */
-function addHangingRafterBundle(parent, x, rafterY, z, { ropeGeos, bronzeGeos, mats, kind = 'herbs', dropLen = 0.50 }) {
-  const tieTopY = rafterY + 0.12; // wraps visibly AROUND the top of the cedar tie-beam!
-  const bottomY = rafterY - dropLen;
-
-  if (kind === 'vine_swag' && mats && mats.grapeVineSwag) {
-    // Lush draped alpha-cutout Mediterranean lobate grapevine garland slung between two visible rope loops on the truss!
-    const span = 1.65;
-    for (const endX of [x - span * 0.46, x + span * 0.46]) {
-      ropeGeos.push(cylG(0.015, 0.015, 0.28, 7, endX, rafterY + 0.01, z));
-    }
-    for (let layer = 0; layer < 2; layer++) {
-      const g = new THREE.PlaneGeometry(span, 0.48, 12, 3);
-      const pos = g.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const px = pos.getX(i);
-        const u = px / (span * 0.5); // -1..1
-        const sag = (1.0 - u * u) * 0.24;
-        const waveZ = Math.sin(u * 4.5 + layer * 2.1) * 0.06 + (layer ? 0.04 : -0.04);
-        pos.setXYZ(i, px, pos.getY(i) - sag, waveZ);
-      }
-      g.computeVertexNormals();
-      const swag = new THREE.Mesh(g, mats.grapeVineSwag);
-      swag.position.set(x, rafterY - 0.24, z);
-      swag.rotation.y = layer * 0.12;
-      swag.castShadow = false;
-      swag.userData.castShadow = false;
-      parent.add(swag);
-    }
-    return;
-  }
-
-  // Thick visibly-looped braided hemp suspension cord descending cleanly from AROUND the cedar truss beam
-  const cordLen = tieTopY - bottomY;
-  ropeGeos.push(
-    cylG(0.014, 0.014, cordLen, 7, x, bottomY + cordLen * 0.5, z),
-    normalizeGeo(new THREE.TorusGeometry(0.11, 0.015, 6, 12).rotateY(Math.PI * 0.5).translate(x, rafterY + 0.02, z)),
-  );
-
-  if (kind === 'herbs' && mats && mats.driedHerbCard) {
-    // 3 crossed alpha-cutout botanical bundles of thin drooping dried Mediterranean herb stems & tiny leaves
-    for (let i = 0; i < 3; i++) {
-      const card = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.62), mats.driedHerbCard);
-      card.position.set(x, bottomY - 0.24, z);
-      card.rotation.y = (i / 3) * Math.PI + 0.2;
-      card.castShadow = false;
-      card.userData.castShadow = false;
-      parent.add(card);
-    }
-    ropeGeos.push(cylG(0.024, 0.024, 0.045, 8, x, bottomY + 0.02, z));
-  } else if (kind === 'garlic' && mats && mats.garlicBraidCard) {
-    // 2 crossed alpha-cutout braided papery garlic & onion garlands (ZERO white pearl spheres!)
-    for (let i = 0; i < 2; i++) {
-      const card = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.64), mats.garlicBraidCard);
-      card.position.set(x, bottomY - 0.26, z);
-      card.rotation.y = i * Math.PI * 0.48 + 0.25;
-      card.castShadow = false;
-      card.userData.castShadow = false;
-      parent.add(card);
-    }
-  } else if (kind === 'basket' && mats && mats.wovenWicker) {
-    // Sculpted OPEN woven-reed hanging storage basket suspended by 3 thick visible hemp cords (NO detached floating lid!)
-    const rimY = bottomY - 0.26;
-    const basketGeo = splineLatheG([
-      [0.14, 0.00], [0.20, 0.05], [0.23, 0.16], [0.21, 0.25], [0.23, 0.27], [0.19, 0.27], [0.17, 0.06], [0.01, 0.05],
-    ], 14, 18, x, rimY - 0.26, z);
-    const bMesh = new THREE.Mesh(basketGeo, mats.wovenWicker);
-    bMesh.castShadow = false;
-    bMesh.userData.castShadow = false;
-    bMesh.receiveShadow = true;
-    parent.add(bMesh);
-    for (let ci = 0; ci < 3; ci++) {
-      const a = (ci / 3) * Math.PI * 2 + 0.4;
-      const rx = Math.cos(a) * 0.20, rz = Math.sin(a) * 0.20;
-      ropeGeos.push(handleTubeG([x, bottomY, z], [x + rx * 0.55, bottomY - 0.13, z + rz * 0.55], [x + rx, rimY, z + rz], 0.012, 0, 0, 0));
-    }
-  } else if (kind === 'utensil' && bronzeGeos) {
-    bronzeGeos.push(
-      cylG(0.011, 0.011, 0.48, 6, x, bottomY - 0.18, z),
-      splineLatheG([[0.008, 0], [0.11, 0.016], [0.135, 0.055], [0.125, 0.058]], 7, 14, x, bottomY - 0.42, z),
-    );
-  }
+  for(const win of front.slice(1))
+    frame(win,(w,h,d,u,y,v)=>boxG(w,h,d,win.x+u,y,hd-v));
 }
 
 /** Add subtle vertical wall decal (soot plume above hearth/lamp OR aged plaster repair patch on bare upper walls). */
@@ -2013,11 +1527,12 @@ function addBuildingWeatheringDecals(parent, spec, hw, hd, h, doorW, mats) {
   const leftCx = -hw + frontWingW * 0.5;
   const rightCx = hw - frontWingW * 0.5;
 
-  // 1. Ragged rising-damp & street-splash grime band right above the stone orthostate cap (`y = 0.84..1.42m`)
-  addWallDecal(parent, leftCx,  1.12, hd + 0.043, frontWingW - 0.12, 0.58, 0, mats.risingDampGrime);
-  addWallDecal(parent, rightCx, 1.12, hd + 0.043, frontWingW - 0.12, 0.58, 0, mats.risingDampGrime);
-  addWallDecal(parent, -hw - 0.043, 1.12, 0, hd * 1.92, 0.58, -Math.PI * 0.5, mats.risingDampGrime);
-  addWallDecal(parent,  hw + 0.043, 1.12, 0, hd * 1.92, 0.58,  Math.PI * 0.5, mats.risingDampGrime);
+  // Keep splash staining anchored to the top of the actual stone.
+  const wetLine=(fantasy||spec.id==='choragos-house-south')?1.12:.58;
+  addWallDecal(parent, leftCx,  wetLine, hd + 0.043, frontWingW - 0.12, 0.58, 0, mats.risingDampGrime);
+  addWallDecal(parent, rightCx, wetLine, hd + 0.043, frontWingW - 0.12, 0.58, 0, mats.risingDampGrime);
+  addWallDecal(parent, -hw - 0.043, wetLine, 0, hd * 1.92, 0.58, -Math.PI * 0.5, mats.risingDampGrime);
+  addWallDecal(parent,  hw + 0.043, wetLine, 0, hd * 1.92, 0.58,  Math.PI * 0.5, mats.risingDampGrime);
 
   // 2. Localized rainwater drip & dust streaks ONLY directly beneath exterior front window sills (`y = 2.02 -> 1.66m`)
   addWallDecal(parent, leftCx,  1.66, hd + 0.045, 1.24, 0.68, 0, mats.sillDripWeath);
@@ -2043,7 +1558,7 @@ function addSurfaceDecal(parent, x, y, z, sx, sz, ry, mat, renderOrder = 3) {
   parent.add(m);
 }
 
-/** Add a perspective-skewed parallelogram floor sunlight patch with crisp mullion grid bars (ZERO radial fog halo!). */
+/** Spread indirect window light along the floor toward the opening. */
 function addSkewedFloorSunPatch(parent, x, y, z, sx, sz, skewX, ry, mat, renderOrder = 4) {
   const g = new THREE.PlaneGeometry(sx, sz);
   g.rotateX(-Math.PI * 0.5);
@@ -2077,6 +1592,16 @@ function addWindowLightShaft(parent, x, y, z, length, width, rotY, tiltZ, mat) {
   parent.add(m);
 }
 
+// Join a real side window to its reflection on the floor. With a fixed
+// tilt the earlier cards rose towards the centre of the room instead.
+function workshopShaft(parent,hw,window,side,x,z,mat){
+  const dx=side*(hw-.05)-x,dz=window.z-z;
+  const y=.015,dy=window.sill+window.h/2-y;
+  const reach=Math.hypot(dx,dz);
+  addWindowLightShaft(parent,x+dx/2,y+dy/2,z+dz/2,Math.hypot(dy,reach),
+    window.h*.96,Math.atan2(-dz,dx),-Math.atan2(reach,dy),mat);
+}
+
 /** Add faint vertical translucent rising incense / woodsmoke wisps above an altar or hearth! */
 function addRisingSmokeWisp(parent, x, baseY, z, height, width, mat, seed = 0, driftX = 0.0) {
   for (let i = 0; i < 2; i++) {
@@ -2100,244 +1625,83 @@ function addRisingSmokeWisp(parent, x, baseY, z, height, width, mat, seed = 0, d
   }
 }
 
-/** Add realistic curved broken terracotta amphora/bowl potsherds (`ostraka`, 0.11-0.19m warm clay — ZERO tiny black ant specks!). */
-function addBrokenPotteryShards(cx, y, cz, count, spread, terraGeos, unfiredClayGeos, seed = 1) {
-  for (let i = 0; i < count; i++) {
-    const a = (i * 2.39996 + seed) % (Math.PI * 2);
-    const r = Math.sqrt((i + 0.45) / count) * spread;
-    const sx = cx + Math.cos(a) * r;
-    const sz = cz + Math.sin(a) * r;
-    const rad = 0.095 + (i % 3) * 0.032;
-    const sh = new THREE.CylinderGeometry(rad, rad * 0.92, 0.016, 6, 1, false, 0, Math.PI * (0.55 + (i % 2) * 0.25));
-    sh.rotateX(Math.PI * 0.42);
-    sh.rotateZ(0.12 + (i % 3) * 0.16);
-    sh.rotateY(a * 1.7);
-    sh.translate(sx, y + 0.014, sz);
-    (i % 3 === 0 && unfiredClayGeos ? unfiredClayGeos : terraGeos).push(normalizeGeo(sh));
+// Carry the outline through the mesh so a fallen leaf stays narrow even
+// in an untextured study. The curled margins lift off the paving while
+// the centre vein and stalk follow the existing olive-leaf atlas.
+function fallenOliveLeaf(seed){
+  const points=[],uv=[],index=[];
+  const bend=Math.sin(seed*1.21),length=.074+.009*Math.cos(seed*.764);
+  for(let i=0;i<=6;i++){
+    const t=i/6,swelling=Math.sin(Math.PI*t),s=t-.5;
+    const lift=.0024*(1+Math.abs(bend))*Math.pow(2*s,4);
+    const stripe=.5+.056*s;
+    for(let j=-1;j<=1;j++){
+      const u=.078+t*.844,v=stripe-j*(.012+.233*swelling);
+      const shape=swelling*(1+.094*j*bend);
+      points.push(length*s,lift+Math.abs(j)*.0019*swelling*(1+j*bend*.72),
+        j*(.00042+.0102*shape)+.0032*bend*swelling);
+      uv.push(u,v);
+      if(i&&j> -1){
+        const k=points.length/3-1;
+        index.push(k-4,k-3,k-1,k-1,k-3,k);
+      }
+    }
   }
+  const leaf=new THREE.BufferGeometry();
+  leaf.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+  leaf.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  leaf.setIndex(index);
+  leaf.computeVertexNormals();
+  return leaf;
 }
 
-/** Add scattered curled silvery-olive fallen leaves across a courtyard floor! */
 function addFallenOliveLeaves(cx, y, cz, count, rx, rz, leafGeos, seed = 11) {
   for (let i = 0; i < count; i++) {
     const h1 = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453;
     const h2 = Math.sin(i * 93.9898 + seed * 19.123) * 28461.1234;
     const u = (h1 - Math.floor(h1)) * 2 - 1;
     const v = (h2 - Math.floor(h2)) * 2 - 1;
-    const lf = new THREE.PlaneGeometry(0.095, 0.048);
-    lf.rotateX(-Math.PI * 0.5 + ((i % 3) - 1) * 0.10);
-    lf.rotateY(u * Math.PI * 3.0);
-    lf.translate(cx + u * rx, y + 0.008, cz + v * rz);
+    const lf=fallenOliveLeaf(i+seed);
+    lf.rotateY(u*Math.PI*3+v*.47);
+    lf.translate(cx+u*rx,y-.002,cz+v*rz);
     leafGeos.push(normalizeGeo(lf));
   }
 }
 
-/**
- * Add 3D branching asymmetric Mediterranean climbing ivy (heavy bushy base, irregular woody branching arms,
- * crisp alpha-cutout multi-leaf cards — ZERO flat vertical zigzag ladders & ~75% fewer triangles!).
- */
-function addClimbingIvyCluster(parent, x, yBase, z, climbH, spread, axis, faceSign, vineWoodGeos, ivyClusterMat, seed = 1) {
-  let s = seed * 1013 + 7;
-  const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-  const toP = (lat, py, out) => axis === 'z'
-    ? new THREE.Vector3(x + lat, py, z + faceSign * out)
-    : new THREE.Vector3(x + faceSign * out, py, z + lat);
-
-  // 1. Thick gnarly main woody climbing trunk + 2 uneven spreading side branches
-  const branches = [
-    { lat0: 0, lat1: (rnd() - 0.5) * spread * 0.55, hFrac: 1.0, r: 0.022 },
-    { lat0: -0.14, lat1: -spread * (0.48 + rnd() * 0.32), hFrac: 0.68, r: 0.015 },
-    { lat0:  0.12, lat1:  spread * (0.42 + rnd() * 0.30), hFrac: 0.52, r: 0.014 },
-  ];
-  const cardGeos = [];
-  for (let bi = 0; bi < branches.length; bi++) {
-    const br = branches[bi];
-    const pts = [];
-    for (let k = 0; k <= 5; k++) {
-      const t = k / 5;
-      const py = yBase + t * climbH * br.hFrac;
-      const lat = THREE.MathUtils.lerp(br.lat0, br.lat1, Math.pow(t, 0.85)) + Math.sin(t * 5.2 + seed + bi * 2.3) * 0.14;
-      const out = 0.035 + (1.0 - t) * 0.065 + Math.sin(t * Math.PI) * 0.04;
-      pts.push(toP(lat, py, out));
-    }
-    const curve = new THREE.CatmullRomCurve3(pts);
-    vineWoodGeos.push(normalizeGeo(new THREE.TubeGeometry(curve, 8, br.r, 5, false)));
-
-    // Heavier, denser 3D-angled alpha-cutout ivy foliage cards near the base, tapering organically upward!
-    const numCards = bi === 0 ? 7 : 4;
-    for (let ci = 0; ci < numCards; ci++) {
-      const t = (ci + 0.35) / numCards;
-      const p = curve.getPoint(Math.min(0.96, t));
-      const baseBoost = 1.38 - 0.58 * t; // lush heavy foliage at base, delicate tendrils at top!
-      const cw = (0.46 + rnd() * 0.24) * baseBoost;
-      const ch = (0.42 + rnd() * 0.22) * baseBoost;
-      const card = new THREE.PlaneGeometry(cw, ch);
-      card.rotateX((rnd() - 0.5) * 0.55 - 0.18);
-      card.rotateY((axis === 'x' ? Math.PI * 0.5 : 0) + (rnd() - 0.5) * 0.72);
-      card.rotateZ((rnd() - 0.5) * 0.55);
-      const outJ = 0.05 + (1.0 - t) * 0.08;
-      if (axis === 'z') {
-        card.translate(p.x + (rnd() - 0.5) * 0.16, p.y, p.z + faceSign * outJ);
-      } else {
-        card.translate(p.x + faceSign * outJ, p.y, p.z + (rnd() - 0.5) * 0.16);
-      }
-      cardGeos.push(normalizeGeo(card));
-    }
+function mountVine(group,plant,mats,x,y,z,cast){
+  for(const [geometry,material] of [[plant.foliage,mats.grapeLeafCard],[plant.grapes,mats.grapeFruit]]){
+    const mesh=new THREE.Mesh(geometry,material);
+    mesh.position.set(x,y,z);
+    mesh.receiveShadow=true;
+    mesh.castShadow=mesh.userData.castShadow=cast;
+    group.add(mesh);
   }
-  const merged = safeMerge(cardGeos);
-  if (merged && ivyClusterMat) {
-    const m = new THREE.Mesh(merged, ivyClusterMat);
-    m.castShadow = false;
-    m.userData.castShadow = false;
-    m.receiveShadow = true;
-    parent.add(m);
+  return plant.branches.translate(x,y,z);
+}
+
+function mountFloorStock(parent,stock,reed){
+  for(const {id,pose} of stock){
+    if(id!=='reedTray'){
+      placeGlbProp(parent,id,pose);
+      continue;
+    }
+    const {base,mat,bands,hoops,ribs}=reedTray();
+    const {x,y,z,scale,ry}=pose;
+    for(const part of [base,mat,...bands,...hoops,...ribs])
+      reed.push(part.scale(scale,scale,scale).rotateY(ry).translate(x,y,z));
   }
 }
 
-/** Sculpted 3D Gravity-Draped Hanging Wool Tapestry (vertical cloth folds, top-rod sag & gentle curl — NEVER a flat vector rectangle!). */
-function buildHangingTapestryGeo(w, h) {
-  const g = new THREE.PlaneGeometry(w, h, 14, 16);
-  const pos = g.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const px = pos.getX(i);
-    const py = pos.getY(i);
-    const u = px / (w * 0.5); // -1..1
-    const t = Math.max(0, Math.min(1, (h * 0.5 - py) / h)); // 0 at top rod, 1 at hem
-    // Subtle catenary sag between bronze rod rings along top edge
-    const rodSag = Math.abs(Math.sin(u * Math.PI * 2.5)) * 0.022 * (1.0 - t * 0.5);
-    // Natural gravity-draped vertical wool folds deepening softly toward the bottom hem
-    const foldZ = (Math.sin(u * 9.5 + 0.4) * 0.024 + Math.cos(u * 5.2 - 0.8) * 0.016) * (0.25 + 0.75 * t);
-    const bottomCurl = Math.pow(t, 3.0) * 0.022;
-    const edgePinch = 1.0 - 0.018 * Math.sin(t * Math.PI);
-    pos.setXYZ(i, px * edgePinch, py - rodSag, foldZ + bottomCurl);
+export function breadBasket(){
+  const loaves=[];
+  for(const [x,z,a] of [[-.103,-.084,.42],[.102,-.082,-.28],[-.103,.083,.88],[.101,.084,-.69]]){
+    const lower=buildRusticBreadGeo(x,linerHeight,z,.092,.067,.07,a);
+    lower.computeBoundingBox();
+    const top=lower.boundingBox.max.y-.00045;
+    const upper=buildRusticBreadGeo(x,top,z,.09,.07+.008*a,.068,-a,false,true);
+    loaves.push(lower,upper);
   }
-  g.computeVertexNormals();
-  return normalizeGeo(g);
-}
-
-/** Add a rustic hand-formed Attic sourdough loaf (`artos`) or flatbread (`maza`) with organic irregularity (NOT orange cheese wheels!). */
-function buildRusticBreadGeo(x, y, z, rx, ryH, rz, rotY = 0, flat = false) {
-  const g = new THREE.SphereGeometry(1.0, 14, 10);
-  const pos = g.attributes.position;
-  const uv = g.attributes.uv;
-  for (let i = 0; i < pos.count; i++) {
-    let px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
-    if (py < 0) py *= 0.16;
-    const bump = 1.0 + 0.06 * Math.sin(px * 4.1 + pz * 3.3 + rotY) + 0.035 * Math.cos(pz * 6.2);
-    // Physical 3D diagonal baker's lamé expansion score grooves on upper dome (catches grazing hearth light!)
-    let slashDip = 0.0;
-    let earLift = 0.0;
-    if (py > 0.30) {
-      const topMask = THREE.MathUtils.smoothstep(py, 0.32, 0.72);
-      const d1 = (px * 0.78 + pz * 0.62);
-      const d2 = (px * 0.78 + pz * 0.62 - 0.38);
-      const d3 = (px * 0.78 + pz * 0.62 + 0.38);
-      const groove = (d) => Math.exp(-(d * d) / 0.011);
-      const ear = (d) => Math.exp(-((d - 0.11) * (d - 0.11)) / 0.014);
-      if (flat) {
-        // Cross-scored Attic `maza` flatbread
-        slashDip = topMask * 0.11 * Math.max(groove(px * 1.15), groove(pz * 1.15));
-      } else {
-        slashDip = topMask * 0.13 * Math.max(groove(d1), groove(d2) * 0.78, groove(d3) * 0.78);
-        earLift = topMask * 0.09 * Math.max(ear(d1), ear(d2) * 0.65);
-      }
-    }
-    const finalY = (py + 0.16) * ryH * (1.0 + earLift - slashDip);
-    pos.setXYZ(i, px * rx * bump, finalY, pz * rz * bump);
-    // Clean top-down planar UVs so golden crust, floury crown & diagonal slash scoring map squarely onto the top dome!
-    uv.setXY(i, THREE.MathUtils.clamp(0.5 + px * 0.46, 0.02, 0.98), THREE.MathUtils.clamp(0.5 + pz * 0.46, 0.02, 0.98));
-  }
-  g.computeVertexNormals();
-  if (rotY) g.rotateY(rotY);
-  g.translate(x, y, z);
-  return normalizeGeo(g);
-}
-
-/**
- * Low-tri matte terracotta kiln waster heap (`ostraka` — broken amphora bellies, tilted misfired neck/rim,
- * curved wall fragments & scorched overfired sherds) piled organically beside the updraft kiln mouth (`04`)!
- */
-function addKilnWasterPile(cx, baseY, cz, terraGeos, unfiredClayGeos, charcoalGeos, seed = 47) {
-  let s = seed * 1013 + 71;
-  const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-  // 1. Irregular jagged matte-terracotta broken vessel base chunks (ZERO smooth grey pillow dome!)
-  for (let bi = 0; bi < 4; bi++) {
-    const ba = bi * 1.55 + 0.35;
-    const chunk = new THREE.CylinderGeometry(0.13 + rnd() * 0.05, 0.11 + rnd() * 0.04, 0.085, 6, 1, false, 0, Math.PI * (0.72 + rnd() * 0.35));
-    chunk.scale(1.0, 0.65, 0.45);
-    chunk.rotateX(Math.PI * 0.46 + (rnd() - 0.5) * 0.35);
-    chunk.rotateY(ba);
-    chunk.translate(cx + Math.cos(ba) * 0.11, baseY + 0.028, cz + Math.sin(ba) * 0.11);
-    terraGeos.push(normalizeGeo(chunk));
-  }
-
-  // 2. Cracked misfired tilted amphora neck & partial shoulder nestled in the waster pile!
-  const neckWaster = splineLatheG([
-    [0.092, 0.00], [0.068, 0.04], [0.052, 0.11], [0.064, 0.16], [0.054, 0.16], [0.044, 0.09],
-  ], 10, 12, 0, 0, 0);
-  neckWaster.rotateZ(1.08);
-  neckWaster.rotateY(0.75);
-  neckWaster.translate(cx - 0.10, baseY + 0.078, cz + 0.05);
-  terraGeos.push(normalizeGeo(neckWaster));
-
-  // 3. Collapsed half-bowl misfired rim fragment perched at an angle on the opposite slope
-  const rimShard = new THREE.CylinderGeometry(0.115, 0.088, 0.075, 8, 1, true, 0, Math.PI * 1.15);
-  rimShard.rotateX(0.62);
-  rimShard.rotateZ(-0.48);
-  rimShard.rotateY(-0.95);
-  rimShard.translate(cx + 0.14, baseY + 0.062, cz - 0.04);
-  terraGeos.push(normalizeGeo(rimShard));
-
-  // 4. 22 layered matte terracotta, pale biscuit & over-fired charred curved potsherds (`ostraka`) fanning into a natural low heap
-  for (let i = 0; i < 22; i++) {
-    const a = rnd() * Math.PI * 2;
-    const dist = Math.pow(rnd(), 0.72) * 0.42;
-    const sx = cx + Math.cos(a) * dist;
-    const sz = cz + Math.sin(a) * dist;
-    const moundH = Math.max(0.0, 0.085 * (1.0 - dist / 0.44));
-    const r = 0.062 + rnd() * 0.072;
-    const h = 0.058 + rnd() * 0.064;
-    const arc = Math.PI * (0.38 + rnd() * 0.42);
-    const sh = new THREE.CylinderGeometry(r, r * (0.82 + rnd() * 0.24), h, 5, 1, false, 0, arc);
-    sh.scale(1.0, 1.0, 0.26 + rnd() * 0.20);
-    sh.rotateX(Math.PI * 0.42 + (rnd() - 0.5) * 0.65);
-    sh.rotateZ((rnd() - 0.5) * 0.75);
-    sh.rotateY(rnd() * Math.PI * 2);
-    sh.translate(sx, baseY + moundH + 0.012, sz);
-    const target = i % 7 === 0 ? charcoalGeos : (i % 5 === 0 ? unfiredClayGeos : terraGeos);
-    target.push(normalizeGeo(sh));
-  }
-}
-
-/** Sculpted folded & softly draped Attic woven wool blanket throw draped across a `kline` couch! */
-function addDrapedWoolThrow(parent, cx, topY, cz, ry, mat) {
-  const g = new THREE.PlaneGeometry(0.68, 1.18, 8, 12);
-  const pos = g.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const px = pos.getX(i);
-    const py = pos.getY(i);
-    let lx = px;
-    let ly = 0;
-    let lz = 0;
-    if (py < 0.18) {
-      lz = py * 1.05;
-      ly = 0.032 + Math.sin(px * 14.0 + py * 5.0) * 0.008;
-    } else {
-      const drop = py - 0.18;
-      lz = 0.18 * 1.05 + Math.sin(Math.min(1, drop / 0.14) * Math.PI * 0.5) * 0.11;
-      ly = 0.032 - drop * 0.92;
-      lx += Math.sin(drop * 8.0 + px * 9.0) * 0.015;
-    }
-    pos.setXYZ(i, lx, ly, lz);
-  }
-  g.computeVertexNormals();
-  const m = new THREE.Mesh(g, mat);
-  m.position.set(cx, topY, cz);
-  m.rotation.y = ry;
-  m.castShadow = false;
-  m.userData.castShadow = false;
-  m.receiveShadow = true;
-  parent.add(m);
+  return {liner:basketLining(),loaves};
 }
 
 /** Sculpted 16-flute Classical Doric stone column (plinth + fluted entasis shaft + necking + echinus + abacus). */
@@ -2392,69 +1756,6 @@ function buildFlutedDoricColumnGeos(x, baseY, z, totalH, baseR = 0.19) {
   return geos;
 }
 
-/**
- * Solid Thick-Walled Carved 20-Flute Classical Marble Wellhead (`Puteal`).
- * Uses strictly outward-facing winding (outer base -> fluted body -> moulded cyma rim -> flat lip -> inner bore)
- * so BackFace culling NEVER creates inside-out flaring gaps!
- */
-function buildFlutedWellheadGeos(x, y, z, r = 0.54, h = 0.84) {
-  const bodyGeos = [];
-  const rimGeos = [];
-  // 1. Solid outer moulded base + crisp stepped Attic carved stone collar (stops just below the darker worn flat rim lip!)
-  bodyGeos.push(latheG([
-    [r * 1.22, 0.00],
-    [r * 1.22, 0.08],
-    [r * 1.13, 0.12],
-    [r * 1.05, 0.17],
-    [r * 1.00, 0.19],
-    // Crisp stepped Attic cornice neck (replaces bulbous balloon donut with chiseled classical stone profile!)
-    [r * 0.98, h - 0.12],
-    [r * 1.05, h - 0.095],
-    [r * 1.11, h - 0.055],
-    [r * 1.12, h - 0.022],
-    [r * 1.07, h - 0.020],
-  ], 32, x, y, z));
-
-  // 2. Darker water-patinated & rope-worn flat top rim lip + chamfered outer edge + inner bore descending cleanly to water!
-  rimGeos.push(latheG([
-    [r * 1.125, h - 0.024],
-    [r * 1.125, h - 0.006],
-    [r * 1.105, h + 0.002],
-    // Flat rope-worn top rim lip (`0.13m` wide) with subtle chamfer into the darker damp inner bore!
-    [r * 0.785, h + 0.002],
-    [r * 0.755, h - 0.028],
-    [r * 0.750, 0.25],
-  ], 32, x, y, z));
-
-  // 3. Crisp 20-flute carved poros drum + carved horizontal torus molding rings at base & neck!
-  const drumH = h - 0.31;
-  const radSegs = 60;
-  const flutes = 20;
-  const outer = new THREE.CylinderGeometry(r * 1.00, r * 1.04, drumH, radSegs, 5, true);
-  const pos = outer.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const px = pos.getX(i);
-    const py = pos.getY(i);
-    const pz = pos.getZ(i);
-    const ang = Math.atan2(pz, px);
-    const t = (py + drumH * 0.5) / drumH;
-    const mask = THREE.MathUtils.smoothstep(t, 0.04, 0.12) * (1.0 - THREE.MathUtils.smoothstep(t, 0.88, 0.96));
-    const wave = Math.abs(Math.sin(ang * flutes * 0.5));
-    const sc = 1.0 - 0.068 * mask * (1.0 - wave);
-    pos.setXYZ(i, px * sc, py, pz * sc);
-  }
-  outer.computeVertexNormals();
-  outer.translate(x, y + 0.19 + drumH * 0.5, z);
-  bodyGeos.push(normalizeGeo(outer));
-  // Carved horizontal poros torus molding collars framing the fluted drum
-  bodyGeos.push(
-    normalizeGeo(new THREE.TorusGeometry(r * 1.04, 0.024, 8, 32).rotateX(Math.PI * 0.5).translate(x, y + 0.20, z)),
-    normalizeGeo(new THREE.TorusGeometry(r * 1.01, 0.022, 8, 32).rotateX(Math.PI * 0.5).translate(x, y + h - 0.13, z)),
-  );
-
-  return { bodyGeos, rimGeos };
-}
-
 /** Exact extruded triangular gable pediment prism. */
 function gableTriangleG(w, ridgeH, thickness, x, baseY, z) {
   const shape = new THREE.Shape();
@@ -2464,55 +1765,6 @@ function gableTriangleG(w, ridgeH, thickness, x, baseY, z) {
   shape.closePath();
   const g = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
   g.translate(x, baseY, z - thickness * 0.5);
-  return normalizeGeo(g);
-}
-
-/** Smooth catenary-sagging draped woven cloth awning (`skene`) with scalloped hanging valance. */
-function buildAwningClothGeo(width, depth, hBack, hFront, sag = 0.14) {
-  const segX = 10;
-  const segZ = 6;
-  const positions = [];
-  const uvs = [];
-  const pushQuad = (a, b, c, d, ua, ub, uc, ud) => {
-    positions.push(...a, ...b, ...c, ...a, ...c, ...d);
-    uvs.push(...ua, ...ub, ...uc, ...ua, ...uc, ...ud);
-  };
-  const pt = (ix, iz) => {
-    const u = ix / segX;
-    const v = iz / segZ;
-    const px = (u - 0.5) * width;
-    const pz = v * depth;
-    const baseY = THREE.MathUtils.lerp(hBack, hFront, v);
-    const cat = Math.sin(v * Math.PI) * sag + Math.sin(u * Math.PI * 3) * 0.015 * v;
-    return [px, baseY - cat, pz];
-  };
-  for (let ix = 0; ix < segX; ix++) {
-    for (let iz = 0; iz < segZ; iz++) {
-      const p00 = pt(ix, iz);
-      const p10 = pt(ix + 1, iz);
-      const p11 = pt(ix + 1, iz + 1);
-      const p01 = pt(ix, iz + 1);
-      const u0 = ix / segX, u1 = (ix + 1) / segX;
-      const v0 = iz / segZ, v1 = (iz + 1) / segZ;
-      pushQuad(p00, p01, p11, p10, [u0, v0], [u0, v1], [u1, v1], [u1, v0]);
-      pushQuad(p00, p10, p11, p01, [u0, v0], [u1, v0], [u1, v1], [u0, v1]);
-    }
-  }
-  for (let ix = 0; ix < segX; ix++) {
-    const u0 = ix / segX, u1 = (ix + 1) / segX;
-    const top0 = pt(ix, segZ);
-    const top1 = pt(ix + 1, segZ);
-    const drop0 = 0.22 + Math.abs(Math.sin(u0 * Math.PI * 6)) * 0.06;
-    const drop1 = 0.22 + Math.abs(Math.sin(u1 * Math.PI * 6)) * 0.06;
-    const bot0 = [top0[0], top0[1] - drop0, top0[2] + 0.02];
-    const bot1 = [top1[0], top1[1] - drop1, top1[2] + 0.02];
-    pushQuad(top0, bot0, bot1, top1, [u0, 0], [u0, 1], [u1, 1], [u1, 0]);
-    pushQuad(top0, top1, bot1, bot0, [u0, 0], [u1, 0], [u1, 1], [u0, 1]);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  g.computeVertexNormals();
   return normalizeGeo(g);
 }
 
@@ -2563,7 +1815,7 @@ function buildTurnedLegGeo(h, x, baseY, z) {
 function buildDomedKilnOrOven(
   x, y, z, ry, radius, domeH, podiumH,
   stoneGeos, brickGeos, terraGeos, darkWoodGeos, charcoalGeos, emberGeos, darkInsideGeos,
-  { ashGeos = null, splitEndGeos = null, charredLogGeos = null, isKiln = false } = {}
+  {ashGeos,splitEndGeos,charredLogGeos,isKiln=false}
 ) {
   const cosR = Math.cos(ry);
   const sinR = Math.sin(ry);
@@ -2579,52 +1831,12 @@ function buildDomedKilnOrOven(
 
   // 1. Heavy dressed limestone/masonry hearth podium
   if (podiumH > 0.5) {
-    // TRUE 3D OPEN RECESSED STONE FIREWOOD VAULT (left pier, right pier, back wall, top lintel & hearth slab — ZERO black sticker!)
-    const podW = radius * 2.28;
-    const podD = radius * 2.15;
-    const vaultW = radius * 1.14;
-    const vaultH = podiumH * 0.72;
-    const pierW = (podW - vaultW) * 0.5;
-    const vaultD = 0.88;
-    const backD = podD - vaultD;
-
-    // Rear solid masonry mass behind the firewood vault
-    stoneGeos.push(archBox(podW, podiumH, backD, 0, podiumH * 0.5, -podD * 0.5 + backD * 0.5));
-    // Left & right front stone piers framing the open firewood cavity
-    stoneGeos.push(
-      archBox(pierW, podiumH, vaultD, -podW * 0.5 + pierW * 0.5, podiumH * 0.5, podD * 0.5 - vaultD * 0.5),
-      archBox(pierW, podiumH, vaultD,  podW * 0.5 - pierW * 0.5, podiumH * 0.5, podD * 0.5 - vaultD * 0.5),
-    );
-    // Thick dressed stone lintel spanning over the open firewood vault + low hearth floor sill inside
-    const lintelH = podiumH - vaultH;
-    stoneGeos.push(
-      archBox(vaultW + 0.08, lintelH, vaultD + 0.04, 0, vaultH + lintelH * 0.5, podD * 0.5 - vaultD * 0.5 + 0.01),
-      archBox(vaultW + 0.04, 0.055, vaultD, 0, 0.0275, podD * 0.5 - vaultD * 0.5),
-      // Projecting bevelled upper hearth table slab
-      archBox(radius * 2.40, 0.10, radius * 2.28, 0, podiumH + 0.045, 0),
-    );
-    // Irregular cleaved oak firewood wedges stacked organically inside the open stone vault + organic ash mounds (NO cylinder pyramid, NO flat grey slab!)
-    const [vx, vy, vz] = toW(0, 0.055, podD * 0.5 - vaultD * 0.44);
-    if (ashGeos) {
-      for (let ai = 0; ai < 6; ai++) {
-        const ax = (ai - 2.5) * 0.16;
-        const az = podD * 0.5 - vaultD * (0.28 + (ai % 2) * 0.26);
-        const [awx, awy, awz] = toW(ax, 0.068, az);
-        const mnd = new THREE.DodecahedronGeometry(0.14 + (ai % 3) * 0.03, 0);
-        mnd.scale(1.4, 0.22, 1.2);
-        mnd.translate(awx, awy, awz);
-        ashGeos.push(normalizeGeo(mnd));
-      }
-    }
-    if (splitEndGeos) {
-      addIrregularSplitFirewood(vx, vy + 0.02, vz, ry, 11, vaultW * 0.78, 0.66, darkWoodGeos, splitEndGeos, 17);
-    }
-    // Subtle dark-ember glow tucked deep in the back-left of the vault beneath the wood
-    const [gx, gy, gz] = toW(-vaultW * 0.28, 0.075, podD * 0.5 - vaultD * 0.78);
-    emberGeos.push(
-      cylG(0.09, 0.12, 0.035, 8, gx, gy, gz),
-      cylG(0.07, 0.09, 0.03, 8, gx + 0.19 * cosR, gy, gz - 0.19 * sinR),
-    );
+    const base=breadOvenBase(radius,podiumH);
+    const move=g=>g.rotateY(ry).translate(x,y,z);
+    stoneGeos.push(...base.stone.map(move));
+    darkInsideGeos.push(...base.lining.map(move));
+    darkWoodGeos.push(...base.bark.map(move));
+    (splitEndGeos??darkWoodGeos).push(...base.wood.map(move));
   } else if (podiumH > 0.1) {
     // Low stone plinth base for the Classical updraft pottery kiln (`kaminos`)
     stoneGeos.push(
@@ -2648,10 +1860,12 @@ function buildDomedKilnOrOven(
   domePts.push([radius * (isKiln ? 0.31 : 0.25), domeH + flueH]);
   domePts.push([radius * (isKiln ? 0.36 : 0.29), domeH + flueH + 0.05]);
   domePts.push([radius * 0.20, domeH + flueH + 0.05]);
-  brickGeos.push(latheG(domePts, 24, x, domeBase, z));
+  const dome=latheG(domePts,64,0,0,0);
 
   // Terracotta flue collar (pottery kiln gets a ribbed updraft chimney rim + spyhole bung!)
-  terraGeos.push(cylG(radius * (isKiln ? 0.37 : 0.32), radius * (isKiln ? 0.31 : 0.26), isKiln ? 0.20 : 0.14, 16, x, domeBase + domeH + flueH + 0.08, z));
+  const flue=flueCollar(radius,isKiln);
+  terraGeos.push(flue.clay.translate(x,domeBase+domeH+flueH,z));
+  darkInsideGeos.push(flue.lining.translate(x,domeBase+domeH+flueH,z));
   if (isKiln) {
     // Side terracotta vent/spyhole collar on kiln shoulder
     const [sx, sy, sz] = toW(-radius * 0.62, domeBase - y + domeH * 0.56, radius * 0.58);
@@ -2662,42 +1876,27 @@ function buildDomedKilnOrOven(
   // 3. Projecting semicircular vaulted brick fire-tunnel (`praefurnium`) on local +Z face
   const tunnelDepth = isKiln ? 0.98 : 0.66;
   const mouthZ = radius * (isKiln ? 1.14 : 1.02);
-  const mouthW = radius * (isKiln ? 0.68 : 0.72);
-  const mouthH = Math.min(0.68, domeH * 0.52);
-  const pierH = mouthH * (isKiln ? 0.54 : 0.62);
   if (isKiln) {
+    const mouthW=radius*.68;
     // Projecting stone firebox hearth apron under the kiln stoking tunnel
     stoneGeos.push(archBox(mouthW + 0.68, Math.max(0.18, podiumH), tunnelDepth + 0.34, 0, Math.max(0.18, podiumH) * 0.5, mouthZ + 0.06));
   }
-  brickGeos.push(
-    archBox(0.19, pierH, tunnelDepth, -mouthW * 0.52, domeBase - y + pierH * 0.5, mouthZ, 0),
-    archBox(0.19, pierH, tunnelDepth,  mouthW * 0.52, domeBase - y + pierH * 0.5, mouthZ, 0),
-  );
-  // 9 crisp semicircular radial brick voussoirs rotating cleanly in the oven's local plane (REMOVED stark black C-band!)
-  const archR = mouthW * 0.52;
-  for (let vi = 0; vi < 9; vi++) {
-    const a = -Math.PI * 0.47 + (vi / 8) * Math.PI * 0.94;
-    const vx = Math.sin(a) * archR;
-    const vy = pierH + Math.cos(a) * archR * 0.82;
-    brickGeos.push(archBox(0.15, 0.19, tunnelDepth + 0.03, vx, domeBase - y + vy, mouthZ + 0.02, -a));
-  }
-  // Smoky soot-darkened inner firebox vault backing cleanly IN FRONT of the outer dome shell (kills uniform peach dome glow!)
-  const backZ = mouthZ - tunnelDepth * 0.10;
-  darkInsideGeos.push(
-    archBox(mouthW * 0.88, pierH + archR * 0.18, 0.14, 0, domeBase - y + (pierH + archR * 0.18) * 0.5, backZ, 0),
-  );
-  // Rounded upper smoky dome backing inside the arch opening
-  const backArch = new THREE.CylinderGeometry(archR * 0.82, archR * 0.82, 0.14, 14, 1, false, 0, Math.PI);
-  backArch.rotateX(Math.PI * 0.5);
-  backArch.rotateZ(Math.PI * 0.5);
-  backArch.scale(1.0, 0.80, 1.0);
-  if (ry) backArch.rotateY(ry);
-  const [bax, bay, baz] = toW(0, domeBase - y + pierH, backZ);
-  backArch.translate(bax, bay, baz);
-  darkInsideGeos.push(normalizeGeo(backArch));
+  const arch=stokingArch(radius,domeH,isKiln);
+  const soot=firingSoot(dome,arch,ry);
+  const mount=g=>g.rotateY(ry).translate(x,domeBase,z);
+  brickGeos.push(dome.translate(x,domeBase,z),...arch.bricks.map(mount));
+  darkInsideGeos.push(...arch.lining.map(mount));
+  stoneGeos.push(...arch.stone.map(mount));
+  const bed=coalBed(arch);
+  ashGeos.push(mount(bed.ash));
+  charcoalGeos.push(...bed.charcoal.map(mount));
+  emberGeos.push(...bed.embers.map(mount));
+  charredLogGeos.push(...bed.fuel.map(mount));
+  // The source sits in the hot air above the fire, clear of the top
+  // billet. At the old height the brightest log reached the point
+  // light's near-distance clamp and lost the grain and ash fissures.
+  return {light:toW(0,domeBase-y+.278,arch.front-.015),soot};
 
-  const [ex, ey, ez] = toW(0, 0.02, mouthZ + (isKiln ? 0.18 : 0.10));
-  addAuthenticEmberHearth(ex, domeBase + ey, ez, mouthW * 0.44, darkWoodGeos, charcoalGeos, emberGeos, ashGeos, splitEndGeos, charredLogGeos);
 }
 
 /** Add realistic 3D recessed window opening framing + mullions + sill corbels + paneled shutters (ZERO cartoon green eggs!). */
@@ -2728,10 +1927,10 @@ function addRecessedWindowAssembly({
   );
   // 3. Recessed timber jamb casing lining the full 0.42m wall thickness
   darkWoodGeos.push(
-    placeBox(0.08, winH, wallThick + 0.02, -winW * 0.5 + 0.04, 0, 0),
-    placeBox(0.08, winH, wallThick + 0.02,  winW * 0.5 - 0.04, 0, 0),
-    placeBox(winW - 0.12, 0.07, wallThick + 0.02, 0,  winH * 0.5 - 0.035, 0),
-    placeBox(winW - 0.12, 0.06, wallThick + 0.02, 0, -winH * 0.5 + 0.03, 0),
+    placeBox(.08,winH,wallThick+.12,-winW*.5+.04,0,-.05),
+    placeBox(.08,winH,wallThick+.12, winW*.5-.04,0,-.05),
+    placeBox(winW-.16,.07,wallThick+.12,0, winH*.5-.035,-.05),
+    placeBox(winW-.16,.06,wallThick+.12,0,-winH*.5+.03,-.05),
   );
   // 4. Recessed turned cedar lattice mullions inset deep inside the shadow box
   const latticeZ = -0.04;
@@ -2744,164 +1943,25 @@ function addRecessedWindowAssembly({
     placeBox(winW - 0.10, 0.042, 0.05, 0, -winH * 0.25, latticeZ),
   );
 
-  // 5. Two Paneled Cedar Shutters with outer stiles/rails, recessed panel & forged bronze strap hinges!
-  const shutW = winW * 0.47;
-  const shutH = winH - 0.06;
-  const addShutter = (side, swingAng) => {
-    const hingeU = side * (winW * 0.5 + 0.01);
-    const hingeW = outFace + 0.03;
-    const alpha = Math.abs(swingAng);
-    const cosA = Math.cos(alpha);
-    const sinA = Math.sin(alpha);
-    const ry = (alongX ? -side : side) * alpha * faceSign;
-    const shBox = (bw, bh, bd, offAlong, offV, offNorm) => {
-      const du = side * offAlong * cosA - side * offNorm * sinA;
-      const dw = offAlong * sinA + offNorm * cosA;
-      return placeBox(bw, bh, bd, hingeU + du, offV, hingeW + dw, ry);
-    };
-    woodGeos.push(
-      shBox(shutW, shutH, 0.045, shutW * 0.5, 0, 0),
-      shBox(shutW, 0.09, 0.068, shutW * 0.5,  shutH * 0.5 - 0.045, 0.01),
-      shBox(shutW, 0.09, 0.068, shutW * 0.5, -shutH * 0.5 + 0.045, 0.01),
-      shBox(shutW, 0.08, 0.068, shutW * 0.5,  0.0, 0.01),
-    );
-    bronzeGeos.push(
-      shBox(shutW * 0.58, 0.045, 0.075, shutW * 0.30,  shutH * 0.34, 0.014),
-      shBox(shutW * 0.58, 0.045, 0.075, shutW * 0.30, -shutH * 0.34, 0.014),
-    );
+  const mount=piece=>{
+    if(!alongX)piece.rotateY(faceSign*Math.PI/2);
+    return alongX?piece.translate(cx,cy,wallZ+outFace)
+      :piece.translate(wallZ+faceSign*outFace,cy,cx);
   };
-  addShutter(-1, shutterAngL);
-  addShutter( 1, shutterAngR);
+  for(const side of [-1,1]){
+    const angle=side<0?shutterAngL:shutterAngR;
+    const hand=alongX?side:-faceSign*side;
+    const leaf=windowShutter(winW,winH,hand,Math.abs(angle));
+    woodGeos.push(...leaf.wood.map(mount));
+    bronzeGeos.push(...leaf.pins.map(mount),...leaf.hinges.map(mount));
+  }
 }
 
 // ============================================================================
 // 4. MUSEUM-GRADE PROCEDURAL CANVAS TEXTURES (ATTIC RED-FIGURE, TAPESTRY, BREAD)
 // ============================================================================
 function createAtticCraftTextures() {
-  // 1. Museum-Grade Fired Attic Red-Figure / Black-Gloss Ceramic Texture (lustrous vitrified black slip + crisp reserved terracotta figure frieze, meander & basal rays!)
-  const rc = document.createElement('canvas');
-  rc.width = 512; rc.height = 512;
-  const rctx = rc.getContext('2d');
-  const rbc = document.createElement('canvas');
-  rbc.width = 512; rbc.height = 512;
-  const rbctx = rbc.getContext('2d');
-  // Deep lustrous vitrified Attic black-gloss slip base across neck, body & foot
-  rctx.fillStyle = '#14110f';
-  rctx.fillRect(0, 0, 512, 512);
-  rbctx.fillStyle = '#868686';
-  rbctx.fillRect(0, 0, 512, 512);
-
-  // Upper shoulder terracotta radiating tongue/ovolo collar (`y = 92..126`)
-  for (let x = 0; x < 512; x += 24) {
-    rctx.fillStyle = '#d9763c';
-    rctx.beginPath();
-    rctx.ellipse(x + 12, 110, 8, 14, 0, 0, Math.PI * 2);
-    rctx.fill();
-    rctx.fillStyle = '#14110f';
-    rctx.beginPath();
-    rctx.ellipse(x + 12, 110, 4.2, 9.5, 0, 0, Math.PI * 2);
-    rctx.fill();
-  }
-  // Crisp upper & lower Attic Greek-Key meander frieze bands (`y = 142..168` and `y = 338..364`)
-  for (const by of [142, 338]) {
-    rctx.fillStyle = '#df7d42';
-    rctx.fillRect(0, by, 512, 26);
-    rctx.fillStyle = '#14110f';
-    rctx.fillRect(0, by + 3, 512, 3);
-    rctx.fillRect(0, by + 20, 512, 3);
-    for (let x = 0; x < 512; x += 32) {
-      rctx.fillRect(x + 3, by + 7, 22, 3);
-      rctx.fillRect(x + 22, by + 7, 3, 12);
-      rctx.fillRect(x + 10, by + 16, 15, 3);
-      rctx.fillRect(x + 10, by + 11, 3, 8);
-    }
-    rbctx.fillStyle = '#747474';
-    rbctx.fillRect(0, by, 512, 26);
-  }
-  // Central Master Euphronios Red-Figure Belly Frieze (`y = 172..334`):
-  // Luminous reserved Attic terracotta figures (athletes / symposium draped citizens & classical palmettes) against glossy jet-black slip!
-  for (let panel = 0; panel < 4; panel++) {
-    const px = panel * 128;
-    // Reserved terracotta Classical standing draped figure + raised offering arm + hoplite shield / krater motif
-    rctx.fillStyle = '#e27f42';
-    // Head profile & neck
-    rctx.beginPath(); rctx.ellipse(px + 42, 206, 9.5, 11.5, -0.1, 0, Math.PI * 2); rctx.fill();
-    rctx.fillRect(px + 38, 215, 8, 8);
-    // Draped chiton/himation torso & flowing skirt
-    rctx.beginPath();
-    rctx.moveTo(px + 28, 223);
-    rctx.lineTo(px + 58, 224);
-    rctx.lineTo(px + 64, 318);
-    rctx.lineTo(px + 24, 318);
-    rctx.closePath();
-    rctx.fill();
-    // Extended arm holding terracotta phiale/kylix or spear
-    rctx.strokeStyle = '#e27f42';
-    rctx.lineWidth = 7;
-    rctx.lineCap = 'round';
-    rctx.beginPath();
-    rctx.moveTo(px + 54, 232);
-    rctx.lineTo(px + 76, 224);
-    rctx.stroke();
-    // Terracotta shield or lotus-palmette framing each figure
-    if (panel % 2 === 0) {
-      rctx.beginPath(); rctx.arc(px + 94, 256, 24, 0, Math.PI * 2); rctx.fill();
-      rctx.strokeStyle = '#14110f'; rctx.lineWidth = 3;
-      rctx.beginPath(); rctx.arc(px + 94, 256, 17, 0, Math.PI * 2); rctx.stroke();
-      rctx.fillStyle = '#14110f';
-      rctx.beginPath(); rctx.arc(px + 94, 256, 6, 0, Math.PI * 2); rctx.fill();
-    } else {
-      // Classic Attic red-figure palmette fan between figures
-      rctx.fillStyle = '#df7b3e';
-      for (let k = -3; k <= 3; k++) {
-        rctx.save();
-        rctx.translate(px + 96, 286);
-        rctx.rotate(k * 0.25);
-        rctx.beginPath(); rctx.ellipse(0, -34, 5.5, 24, 0, 0, Math.PI * 2); rctx.fill();
-        rctx.restore();
-      }
-      rctx.strokeStyle = '#df7b3e'; rctx.lineWidth = 3.5;
-      rctx.beginPath(); rctx.arc(px + 84, 294, 10, 0, Math.PI * 1.7); rctx.stroke();
-      rctx.beginPath(); rctx.arc(px + 108, 294, 10, 0, Math.PI * 1.7); rctx.stroke();
-    }
-    // Crisp Euphronios black-slip relief-line interior hair cap & himation drapery folds!
-    rctx.fillStyle = '#14110f';
-    rctx.beginPath(); rctx.arc(px + 40, 202, 8.5, Math.PI * 0.85, Math.PI * 2.05); rctx.fill();
-    rctx.strokeStyle = '#181412';
-    rctx.lineWidth = 2.2;
-    for (let fi = 0; fi < 5; fi++) {
-      rctx.beginPath();
-      rctx.moveTo(px + 30 + fi * 6, 232 + fi * 3);
-      rctx.quadraticCurveTo(px + 34 + fi * 6, 274, px + 28 + fi * 7, 315);
-      rctx.stroke();
-    }
-    // Diagonal himation sash across chest
-    rctx.lineWidth = 3.0;
-    rctx.beginPath(); rctx.moveTo(px + 28, 232); rctx.lineTo(px + 58, 258); rctx.stroke();
-  }
-  // Lower terracotta reserved basal rays (`aktines`, `y = 374..438`) rising cleanly from foot
-  rctx.fillStyle = '#d47038';
-  for (let x = 0; x < 512; x += 32) {
-    rctx.beginPath();
-    rctx.moveTo(x + 4, 438);
-    rctx.lineTo(x + 16, 376);
-    rctx.lineTo(x + 28, 438);
-    rctx.closePath();
-    rctx.fill();
-  }
-  // Subtle wheel-throwing lathe striations in albedo + bump so clearcoat highlights shimmer along hand-thrown ribs!
-  for (let y = 0; y < 512; y += 4) {
-    rctx.fillStyle = y % 8 === 0 ? 'rgba(255,220,185,0.035)' : 'rgba(0,0,0,0.03)';
-    rctx.fillRect(0, y, 512, 1);
-    rbctx.fillStyle = y % 8 === 0 ? 'rgba(164,164,164,0.34)' : 'rgba(96,96,96,0.30)';
-    rbctx.fillRect(0, y, 512, 2);
-  }
-  const redFigTex = new THREE.CanvasTexture(rc);
-  redFigTex.colorSpace = THREE.SRGBColorSpace;
-  redFigTex.wrapS = THREE.RepeatWrapping;
-  redFigTex.anisotropy = 8;
-  const redFigBumpTex = new THREE.CanvasTexture(rbc);
-  redFigBumpTex.wrapS = THREE.RepeatWrapping;
+  const redFigure=paintedClay();
 
   // 2. Museum-Grade Classical Greek Woven Tapestry (NO bullseye dartboard! Rich Attic meander + palmette + linen weave)
   const tc = document.createElement('canvas');
@@ -2969,20 +2029,11 @@ function createAtticCraftTextures() {
     // Soft sun-fade & dust wash over top/center
     ctx.fillStyle = 'rgba(210,196,170,0.22)';
     ctx.fillRect(0, 0, 256, 384);
-    // Vertical drapery fold shadow bands matching 3D geometry folds
-    for (let x = 0; x < 256; x += 2) {
-      const f = Math.sin((x / 256) * Math.PI * 6.0 + 0.4);
-      ctx.fillStyle = f > 0 ? `rgba(255,244,224,${(f * 0.06).toFixed(3)})` : `rgba(28,18,12,${(-f * 0.14).toFixed(3)})`;
-      ctx.fillRect(x, 0, 2, 384);
-    }
     // Slubby hand-spun wool fiber noise & subtle bottom-edge age wear
     for (let i = 0; i < 1200; i++) {
       ctx.fillStyle = rn() > 0.5 ? 'rgba(235,222,195,0.09)' : 'rgba(42,30,20,0.08)';
       ctx.fillRect(rn() * 256, rn() * 384, 2 + rn() * 7, 1.5);
     }
-    // Delicate knotted wool fringe ticks along bottom hem
-    ctx.fillStyle = '#bfb092';
-    for (let x = 12; x < 246; x += 6) ctx.fillRect(x, 368, 3, 15);
   };
   ageTapestry(tctx, 7711);
   const tapTex = new THREE.CanvasTexture(tc);
@@ -3093,14 +2144,21 @@ function createAtticCraftTextures() {
   const ac = document.createElement('canvas');
   ac.width = 256; ac.height = 256;
   const actx = ac.getContext('2d');
-  const stripes = ['#d6c7ae', '#8f3b28', '#d6c7ae', '#ba8338', '#d6c7ae', '#3a4f63'];
-  const sw = 256 / stripes.length;
-  for (let i = 0; i < stripes.length; i++) {
-    actx.fillStyle = stripes[i];
-    actx.fillRect(i * sw, 0, sw + 1, 256);
+  actx.fillStyle='#d6c7ae';
+  actx.fillRect(0,0,256,256);
+  // Narrow dyed borders and intermittent thicker threads in the flax.
+  for(const [x,width,dye] of [[35,23,'#914934'],[120,12,'#b38448'],[192,18,'#505f69']]){
+    actx.fillStyle=dye;
+    for(const [u,w] of [[x,width],[x-5,2],[x+width+4,1],[x+width+7,1]])
+      actx.fillRect(u,0,w,256);
   }
-  actx.fillStyle = 'rgba(40,30,20,0.08)';
-  for (let y = 0; y < 256; y += 4) actx.fillRect(0, y, 256, 1);
+  let yarn=517;
+  const fibre=()=>((yarn=yarn*16807%2147483647)-1)/2147483646;
+  for(let i=0;i<1250;i++){
+    actx.fillStyle=fibre()>.49?'rgba(40,30,20,.065)':'rgba(255,247,217,.085)';
+    const span=4+fibre()*52,warp=fibre()>.27;
+    actx.fillRect(fibre()*256,fibre()*256,warp?1:span,warp?span:1);
+  }
   const awningTex = new THREE.CanvasTexture(ac);
   awningTex.colorSpace = THREE.SRGBColorSpace;
   awningTex.wrapS = THREE.RepeatWrapping;
@@ -3305,40 +2363,6 @@ function createAtticCraftTextures() {
   }
   const potteryFloorStreaksTex = new THREE.CanvasTexture(psC);
   potteryFloorStreaksTex.colorSpace = THREE.SRGBColorSpace;
-
-  // 5a-4. Crisp Architectural Open-Compluvium Mediterranean Sunlight Rectangle (`03` sunlit vs shaded peristyle contrast!)
-  const csrC = document.createElement('canvas');
-  csrC.width = 256; csrC.height = 256;
-  const csrCtx = csrC.getContext('2d');
-  // Feathered architectural roof-eave aperture rectangle (crisp ~16px penumbra, zero hard pixel edges)
-  csrCtx.save();
-  csrCtx.filter = 'blur(8px)';
-  const csrg = csrCtx.createLinearGradient(28, 28, 228, 228);
-  csrg.addColorStop(0.0, 'rgba(255,244,214,0.88)');
-  csrg.addColorStop(0.55, 'rgba(255,238,200,0.96)');
-  csrg.addColorStop(1.0, 'rgba(255,232,188,0.80)');
-  csrCtx.fillStyle = csrg;
-  csrCtx.beginPath();
-  csrCtx.moveTo(30, 34);
-  csrCtx.lineTo(226, 28);
-  csrCtx.lineTo(232, 222);
-  csrCtx.lineTo(24, 228);
-  csrCtx.closePath();
-  csrCtx.fill();
-  // Subtle diagonal roof-tile & Doric column shadow notches across the upper-left/right corners
-  csrCtx.globalCompositeOperation = 'destination-out';
-  csrCtx.fillStyle = 'rgba(0,0,0,0.42)';
-  csrCtx.beginPath();
-  csrCtx.moveTo(18, 24); csrCtx.lineTo(86, 24); csrCtx.lineTo(44, 118); csrCtx.lineTo(18, 92);
-  csrCtx.closePath();
-  csrCtx.fill();
-  csrCtx.beginPath();
-  csrCtx.moveTo(196, 24); csrCtx.lineTo(242, 24); csrCtx.lineTo(242, 112); csrCtx.lineTo(212, 96);
-  csrCtx.closePath();
-  csrCtx.fill();
-  csrCtx.restore();
-  const courtyardSunRectTex = new THREE.CanvasTexture(csrC);
-  courtyardSunRectTex.colorSpace = THREE.SRGBColorSpace;
 
   // 5b. Glistening Swirled Wet Grey Clay Slip Wheelhead Decal (smooth concentric thrown slip rings — ZERO scattered dot speckles!)
   const wsC = document.createElement('canvas');
@@ -3918,251 +2942,6 @@ function createAtticCraftTextures() {
   const hearthSmokeTex = new THREE.CanvasTexture(hsC);
   hearthSmokeTex.colorSpace = THREE.SRGBColorSpace;
 
-  // 7a-3. Sunlit Mediterranean Silvery-Olive Foliage Canopy Card (`03` courtyard olive tree & laurel garlands — airy lance-shaped silvery-sage leaves, NEVER a dark blob!)
-  const ofC = document.createElement('canvas');
-  ofC.width = 256; ofC.height = 192;
-  const ofCtx = ofC.getContext('2d');
-  let ofsd = 7919;
-  const ofrn = () => { ofsd = (ofsd * 16807) % 2147483647; return (ofsd - 1) / 2147483646; };
-  // Slender woody olive twigs radiating outward
-  ofCtx.strokeStyle = '#6c5a42';
-  ofCtx.lineWidth = 2.6;
-  for (const [x1, y1, x2, y2] of [[128, 178, 56, 54], [128, 178, 126, 30], [128, 178, 200, 58], [94, 118, 36, 98], [164, 116, 222, 102]]) {
-    ofCtx.beginPath(); ofCtx.moveTo(x1, y1); ofCtx.lineTo(x2, y2); ofCtx.stroke();
-  }
-  // 58 slender lance-shaped silvery-olive leaves with bright sunlit sage/silvery undersides & generous sky gaps!
-  const oliveCols = ['#7e8d62', '#95a377', '#6c7b51', '#aeb992', '#869569'];
-  for (let i = 0; i < 58; i++) {
-    const a = (i / 58) * Math.PI * 2 + (ofrn() - 0.5) * 0.4;
-    const rad = 18 + Math.sqrt(ofrn()) * 88;
-    const lx = 128 + Math.cos(a) * rad * 1.15;
-    const ly = 96 + Math.sin(a) * rad * 0.78;
-    if (lx < 16 || lx > 240 || ly < 14 || ly > 176) continue;
-    ofCtx.save();
-    ofCtx.translate(lx, ly);
-    ofCtx.rotate(a + (ofrn() - 0.5) * 0.9);
-    ofCtx.fillStyle = oliveCols[i % oliveCols.length];
-    ofCtx.beginPath();
-    ofCtx.ellipse(0, 0, 14 + ofrn() * 7, 3.8 + ofrn() * 2.0, 0, 0, Math.PI * 2);
-    ofCtx.fill();
-    ofCtx.strokeStyle = 'rgba(218,224,196,0.45)';
-    ofCtx.lineWidth = 1.0;
-    ofCtx.beginPath(); ofCtx.moveTo(-10, 0); ofCtx.lineTo(10, 0); ofCtx.stroke();
-    ofCtx.restore();
-  }
-  const oliveFoliageTex = new THREE.CanvasTexture(ofC);
-  oliveFoliageTex.colorSpace = THREE.SRGBColorSpace;
-
-  // 7b. Loose, Airy Alpha-Cutout Hanging Dried Mediterranean Herb Stems (sparse drooping woody twigs w/ 65% open air — ZERO solid green cone!)
-  const hbC = document.createElement('canvas');
-  hbC.width = 256; hbC.height = 384;
-  const hbCtx = hbC.getContext('2d');
-  let hsd = 5113;
-  const hrn = () => { hsd = (hsd * 16807) % 2147483647; return (hsd - 1) / 2147483646; };
-  for (let st = 0; st < 9; st++) {
-    const spread = (st / 8 - 0.5) * 1.0;
-    const topX = 128 + spread * 18;
-    const knotX = 128 + spread * 10;
-    const botX = 128 + spread * 188 + (hrn() - 0.5) * 34;
-    const botY = 230 + hrn() * 136;
-    hbCtx.strokeStyle = st % 2 === 0 ? '#55442d' : '#464a30';
-    hbCtx.lineWidth = 2.6 + hrn() * 1.0;
-    hbCtx.beginPath();
-    hbCtx.moveTo(topX, 16 + hrn() * 14);
-    hbCtx.quadraticCurveTo(knotX, 78, botX, botY);
-    hbCtx.stroke();
-    // Sparse tiny sun-dried rosemary/thyme/sage leaves with wide open transparent gaps between twigs!
-    const numL = 6 + Math.floor(hrn() * 4);
-    for (let li = 1; li <= numL; li++) {
-      const t = 0.28 + (li / numL) * 0.70;
-      const lx = (1 - t) * (1 - t) * topX + 2 * (1 - t) * t * knotX + t * t * botX;
-      const ly = (1 - t) * (1 - t) * 24 + 2 * (1 - t) * t * 78 + t * t * botY;
-      const side = (li + st) % 2 === 0 ? 1 : -1;
-      hbCtx.save();
-      hbCtx.translate(lx + side * (5 + hrn() * 5), ly);
-      hbCtx.rotate(side * (0.45 + hrn() * 0.65));
-      hbCtx.fillStyle = (li + st) % 3 === 0 ? '#5a5b3b' : ((li + st) % 3 === 1 ? '#444b30' : '#6b593c');
-      hbCtx.beginPath();
-      hbCtx.ellipse(0, 0, 7 + hrn() * 4, 2.4 + hrn() * 1.4, 0, 0, Math.PI * 2);
-      hbCtx.fill();
-      hbCtx.restore();
-    }
-  }
-  hbCtx.fillStyle = '#8b6f47';
-  hbCtx.fillRect(114, 62, 28, 12);
-  const driedHerbTex = new THREE.CanvasTexture(hbC);
-  driedHerbTex.colorSpace = THREE.SRGBColorSpace;
-
-  // 7c. Warm Golden-Russet / Copper-Skinned Braided Shallot & Onion Bunch (earthy tan/copper skins + straw braid — ZERO white pearl beads!)
-  const gbC = document.createElement('canvas');
-  gbC.width = 192; gbC.height = 384;
-  const gbCtx = gbC.getContext('2d');
-  // Thick earthy dry-straw braid stem
-  gbCtx.strokeStyle = '#856b40';
-  gbCtx.lineWidth = 10;
-  gbCtx.beginPath(); gbCtx.moveTo(96, 10); gbCtx.lineTo(96, 290); gbCtx.stroke();
-  gbCtx.strokeStyle = '#5c4626';
-  gbCtx.lineWidth = 2;
-  for (let y = 16; y < 275; y += 16) {
-    gbCtx.beginPath(); gbCtx.moveTo(88, y); gbCtx.lineTo(104, y + 12); gbCtx.stroke();
-    gbCtx.beginPath(); gbCtx.moveTo(104, y); gbCtx.lineTo(88, y + 12); gbCtx.stroke();
-  }
-  // 5 clustered coppery-ochre & russet Mediterranean onions/shallots (earthy warm brown-gold, NEVER white pearls!)
-  const bulbSpecs = [
-    [-20, 128, 22, -0.35],
-    [ 22, 152, 24,  0.32],
-    [-16, 194, 26, -0.22],
-    [ 18, 226, 23,  0.28],
-    [  0, 264, 25,  0.06],
-  ];
-  for (const [ox, by, r, rot] of bulbSpecs) {
-    gbCtx.save();
-    gbCtx.translate(96 + ox, by);
-    gbCtx.rotate(rot);
-    const bg = gbCtx.createRadialGradient(-4, 2, 2, 0, 2, r * 1.15);
-    bg.addColorStop(0, '#b98b54');
-    bg.addColorStop(0.55, '#8f6034');
-    bg.addColorStop(1, '#58371c');
-    gbCtx.fillStyle = bg;
-    gbCtx.beginPath();
-    gbCtx.moveTo(0, -r * 1.18);
-    gbCtx.bezierCurveTo(r * 0.95, -r * 0.35, r * 1.05, r * 0.72, 0, r * 0.96);
-    gbCtx.bezierCurveTo(-r * 1.05, r * 0.72, -r * 0.95, -r * 0.35, 0, -r * 1.18);
-    gbCtx.fill();
-    // Fine papery vertical skin ridges & wispy brown root hairs
-    gbCtx.strokeStyle = 'rgba(54,30,14,0.55)';
-    gbCtx.lineWidth = 1.4;
-    gbCtx.beginPath(); gbCtx.moveTo(-r * 0.35, -r * 0.55); gbCtx.quadraticCurveTo(-r * 0.52, r * 0.2, -r * 0.18, r * 0.85); gbCtx.stroke();
-    gbCtx.beginPath(); gbCtx.moveTo( r * 0.35, -r * 0.55); gbCtx.quadraticCurveTo( r * 0.52, r * 0.2,  r * 0.18, r * 0.85); gbCtx.stroke();
-    gbCtx.strokeStyle = '#624b2c'; gbCtx.lineWidth = 1.4;
-    for (let k = -2; k <= 2; k++) {
-      gbCtx.beginPath(); gbCtx.moveTo(k * 3, r * 0.94); gbCtx.lineTo(k * 5, r * 1.42); gbCtx.stroke();
-    }
-    gbCtx.restore();
-  }
-  const garlicBraidTex = new THREE.CanvasTexture(gbC);
-  garlicBraidTex.colorSpace = THREE.SRGBColorSpace;
-
-  // 7d. Weathered Dark-Olive Twisted Tavern Grapevine, Dried-Herb & Muted Dusty-Wine Grape Swag (ZERO neon-green or bright-pink cutouts!)
-  const gvC = document.createElement('canvas');
-  gvC.width = 512; gvC.height = 256;
-  const gvCtx = gvC.getContext('2d');
-  let gvs = 6311;
-  const gvr = () => { gvs = (gvs * 16807) % 2147483647; return (gvs - 1) / 2147483646; };
-  // Intertwined gnarled dark-brown woody vine canes & coiled tendrils
-  for (const [yOff, lw, col] of [[0, 7.5, '#3b2b1d'], [7, 4.5, '#4c3825'], [-4, 3.2, '#2d2015']]) {
-    gvCtx.strokeStyle = col;
-    gvCtx.lineWidth = lw;
-    gvCtx.lineCap = 'round';
-    gvCtx.beginPath();
-    gvCtx.moveTo(14, 62 + yOff);
-    gvCtx.bezierCurveTo(145, 134 + yOff, 365, 134 + yOff, 498, 62 + yOff);
-    gvCtx.stroke();
-  }
-  const drawNaturalOliveLeaf = (ctx, x, y, len, wid, rot, col1, col2) => {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-    const lg = ctx.createLinearGradient(0, -len * 0.5, 0, len * 0.6);
-    lg.addColorStop(0, col1); lg.addColorStop(1, col2);
-    ctx.fillStyle = lg;
-    ctx.beginPath();
-    ctx.moveTo(0, -len * 0.45);
-    ctx.bezierCurveTo(wid, -len * 0.15, wid * 0.85, len * 0.35, 0, len * 0.65);
-    ctx.bezierCurveTo(-wid * 0.85, len * 0.35, -wid, -len * 0.15, 0, -len * 0.45);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(24,28,16,0.48)'; ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.moveTo(0, -len * 0.38); ctx.lineTo(0, len * 0.56); ctx.stroke();
-    ctx.restore();
-  };
-  // Layered smoky dark-olive & sun-dried sage foliage sprigs + tiny dried herb stems (ZERO bright neon green!)
-  const leafCols = [
-    ['#3c4728', '#232c17'],
-    ['#485130', '#2b331c'],
-    ['#545232', '#34331d'],
-    ['#343f23', '#1e2613'],
-  ];
-  for (let i = 0; i < 64; i++) {
-    const u = i / 63;
-    const lx = 26 + u * 460 + (gvr() - 0.5) * 20;
-    const sag = Math.sin(u * Math.PI) * 58;
-    const ly = 64 + sag + (gvr() - 0.42) * 44;
-    const len = 18 + gvr() * 18;
-    const wid = 7 + gvr() * 7;
-    const [c1, c2] = leafCols[i % leafCols.length];
-    drawNaturalOliveLeaf(gvCtx, lx, ly, len, wid, (gvr() - 0.5) * 2.2, c1, c2);
-  }
-  // Fine dangling dried-herb twigs & woody tendrils beneath the cane
-  gvCtx.strokeStyle = 'rgba(66,52,32,0.75)';
-  gvCtx.lineWidth = 1.5;
-  for (let ti = 0; ti < 16; ti++) {
-    const u = (ti + 0.5) / 16;
-    const tx = 44 + u * 424 + (gvr() - 0.5) * 14;
-    const ty = 78 + Math.sin(u * Math.PI) * 56;
-    gvCtx.beginPath();
-    gvCtx.moveTo(tx, ty);
-    gvCtx.quadraticCurveTo(tx + (gvr() - 0.5) * 22, ty + 24, tx + (gvr() - 0.5) * 28, ty + 46 + gvr() * 22);
-    gvCtx.stroke();
-  }
-  // 3 shadowed, muted dusty-wine / deep-burgundy grape clusters nestled organically under leaves (ZERO pink/magenta!)
-  for (const gx of [146, 262, 376]) {
-    const u = gx / 512;
-    const gy = 92 + Math.sin(u * Math.PI) * 50;
-    for (let b = 0; b < 15; b++) {
-      const row = Math.floor(b / 3);
-      const bx = gx + ((b % 3) - 1) * (8.5 - row * 1.4) + (gvr() - 0.5) * 3.5;
-      const by = gy + row * 8.2 + (gvr() - 0.5) * 3.2;
-      const bg = gvCtx.createRadialGradient(bx - 1.5, by - 1.5, 0.8, bx, by, 5.2);
-      bg.addColorStop(0, b % 3 === 0 ? '#42222d' : '#321822');
-      bg.addColorStop(1, '#1b0b12');
-      gvCtx.fillStyle = bg;
-      gvCtx.beginPath(); gvCtx.arc(bx, by, 5.0, 0, Math.PI * 2); gvCtx.fill();
-    }
-  }
-  const grapeVineTex = new THREE.CanvasTexture(gvC);
-  grapeVineTex.colorSpace = THREE.SRGBColorSpace;
-
-  const drawLobateLeaf = (ctx, x, y, r, rot, col1, col2) => {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-    const lg = ctx.createRadialGradient(0, 0, 2, 0, 0, r);
-    lg.addColorStop(0, col1); lg.addColorStop(1, col2);
-    ctx.fillStyle = lg;
-    ctx.beginPath();
-    ctx.moveTo(0, -r * 0.25);
-    ctx.quadraticCurveTo(r * 0.65, -r * 0.65, r * 0.95, -r * 0.15);
-    ctx.quadraticCurveTo(r * 0.55, r * 0.10, r * 0.72, r * 0.62);
-    ctx.quadraticCurveTo(r * 0.22, r * 0.45, 0, r);
-    ctx.quadraticCurveTo(-r * 0.22, r * 0.45, -r * 0.72, r * 0.62);
-    ctx.quadraticCurveTo(-r * 0.55, r * 0.10, -r * 0.95, -r * 0.15);
-    ctx.quadraticCurveTo(-r * 0.65, -r * 0.65, 0, -r * 0.25);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(28,44,18,0.45)'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(0, -r * 0.1); ctx.lineTo(0, r * 0.85); ctx.stroke();
-    ctx.restore();
-  };
-
-  // 7e. Alpha-Cutout Mediterranean Climbing Ivy Cluster Texture (dense natural multi-leaf sprigs for exterior walls!)
-  const ivC = document.createElement('canvas');
-  ivC.width = 256; ivC.height = 256;
-  const ivCtx = ivC.getContext('2d');
-  let ivs = 8231;
-  const ivr = () => { ivs = (ivs * 16807) % 2147483647; return (ivs - 1) / 2147483646; };
-  // Branching thin woody twigs inside cluster
-  ivCtx.strokeStyle = '#4a3a26'; ivCtx.lineWidth = 3;
-  for (let b = 0; b < 5; b++) {
-    ivCtx.beginPath();
-    ivCtx.moveTo(128, 228);
-    ivCtx.quadraticCurveTo(128 + (b - 2) * 34, 130, 128 + (b - 2) * 52, 26 + ivr() * 44);
-    ivCtx.stroke();
-  }
-  for (let i = 0; i < 24; i++) {
-    const a = ivr() * Math.PI * 2;
-    const d = Math.pow(ivr(), 0.55) * 96;
-    const lx = 128 + Math.cos(a) * d;
-    const ly = 128 + Math.sin(a) * d;
-    drawLobateLeaf(ivCtx, lx, ly, 18 + ivr() * 16, ivr() * Math.PI * 2, i % 3 === 0 ? '#486030' : '#364b24', '#233417');
-  }
-  const ivyClusterTex = new THREE.CanvasTexture(ivC);
-  ivyClusterTex.colorSpace = THREE.SRGBColorSpace;
-
   // 7f. Rich Warm Criss-Cross Woven Reed Basket Texture (`wovenWicker`)
   const wkC = document.createElement('canvas');
   wkC.width = 256; wkC.height = 256;
@@ -4289,7 +3068,7 @@ function createAtticCraftTextures() {
   const tavernShaftTex = new THREE.CanvasTexture(tsC);
   tavernShaftTex.colorSpace = THREE.SRGBColorSpace;
 
-  // 8. Authentic 406 BCE Painted Plaster Red-Ochre (`Miltos`) Kapeleion Tavern Wine-Price Dipinto!
+  // 8. An imagined storekeeper’s marks beside a small painted jug.
   //    Brushed directly onto the limewashed plaster wall (transparent alpha — ZERO modern framed pub blackboard!)
   const mC = document.createElement('canvas');
   mC.width = 512; mC.height = 384;
@@ -4301,32 +3080,32 @@ function createAtticCraftTextures() {
   dBg.addColorStop(1.0, 'rgba(166,148,118,0.0)');
   mCtx.fillStyle = dBg;
   mCtx.fillRect(0, 0, 512, 384);
-  // Hand-brushed terracotta red-ochre (`miltos`) Attic Greek tavern dipinto header & wine prices
+  // Red ochre on limewash.
   mCtx.fillStyle = 'rgba(128,44,32,0.82)';
   mCtx.strokeStyle = 'rgba(128,44,32,0.68)';
   mCtx.lineWidth = 3;
-  // Simple painted Attic kantharos/amphora vignette above header
+  // A small painted vessel above the marks.
   mCtx.beginPath();
   mCtx.ellipse(256, 46, 16, 20, 0, 0, Math.PI * 2);
   mCtx.fill();
   mCtx.fillRect(249, 20, 14, 10);
   mCtx.beginPath(); mCtx.arc(236, 42, 8, 0.5, 5.2); mCtx.stroke();
   mCtx.beginPath(); mCtx.arc(276, 42, 8, -2.1, 2.6); mCtx.stroke();
-  mCtx.font = 'bold 31px Georgia, serif';
-  mCtx.textAlign = 'center';
-  mCtx.fillText('ΚΑΠΗΛΕΙΟΝ ΤΡΙΠΟΔΩΝ', 256, 102);
-  // Hand-painted wavy vine-rule separator
-  mCtx.beginPath();
-  mCtx.moveTo(64, 118);
-  for (let x = 76; x <= 448; x += 24) mCtx.lineTo(x, 118 + (x % 48 === 0 ? -3 : 3));
-  mCtx.stroke();
-  mCtx.fillStyle = 'rgba(116,42,30,0.78)';
-  mCtx.font = 'bold 25px Georgia, serif';
-  mCtx.textAlign = 'left';
-  mCtx.fillText('ΟΙΝΟΣ ΧΙΟΣ', 48, 170);       mCtx.fillText('ΙΙ  ΟΒΟΛΟΙ', 320, 170);
-  mCtx.fillText('ΟΙΝΟΣ ΑΤΤΙΚΟΣ', 48, 218);   mCtx.fillText('Ι   ΟΒΟΛΟΣ', 320, 218);
-  mCtx.fillText('ΟΙΝΟΣ ΘΑΣΙΟΣ', 48, 266);    mCtx.fillText('ΙΙΙ ΟΒΟΛΟΙ', 320, 266);
-  mCtx.fillText('ΑΡΤΟΣ · ΕΛΑΙΑΙ', 48, 322);  mCtx.fillText('ΗΜΙΟΒΟΛΙΟΝ', 302, 322);
+  // A second hand or refill leaves a slightly different stroke. These
+  // clusters imply repeated use without inventing a retail price list.
+  for(const [start,base,count,lean] of [[161,154,4,8],[286,151,2,-4],[157,223,3,6],[270,226,5,11],[176,304,2,4]]){
+    for(let i=0;i<count;i++){
+      const x=start+i*23+3*Math.sin(i*23+base);
+      const y=base+5*Math.sin(x*.31);
+      mCtx.strokeStyle=i%3===0?'rgba(133,50,29,.63)':'rgba(96,34,16,.74)';
+      mCtx.lineWidth=4+1.3*Math.sin(x);
+      mCtx.beginPath();
+      mCtx.moveTo(x+lean,y-43+4*Math.sin(x*.3));
+      mCtx.lineTo(x+lean*.6-2,y-16);
+      mCtx.lineTo(x,y);
+      mCtx.stroke();
+    }
+  }
   // Organic plaster flake abrasion across the dipinto so it reads as aged hand-painted wall lettering
   mCtx.globalCompositeOperation = 'destination-out';
   let dpsd = 6733;
@@ -4958,35 +3737,20 @@ function createAtticCraftTextures() {
   halfWovenClothTex.colorSpace = THREE.SRGBColorSpace;
   halfWovenClothTex.anisotropy = 4;
 
-  // Soft Feathered Warm Mediterranean Window Sunlight Patch (natural oblique penumbra — NEVER a glowing white light-box panel!)
-  const spSunC = document.createElement('canvas');
-  spSunC.width = 256; spSunC.height = 256;
-  const spSunCtx = spSunC.getContext('2d');
-  const spGrad = spSunCtx.createLinearGradient(0, 12, 0, 246);
-  spGrad.addColorStop(0.00, 'rgba(255,228,172,0.0)');
-  spGrad.addColorStop(0.18, 'rgba(255,226,168,0.72)');
-  spGrad.addColorStop(0.68, 'rgba(255,216,154,0.62)');
-  spGrad.addColorStop(0.92, 'rgba(248,202,138,0.22)');
-  spGrad.addColorStop(1.00, 'rgba(242,194,128,0.0)');
-  spSunCtx.fillStyle = spGrad;
-  spSunCtx.fillRect(14, 10, 228, 236);
-  // Generous feathered left/right window-jamb penumbra
-  spSunCtx.globalCompositeOperation = 'destination-in';
-  const spHoriz = spSunCtx.createLinearGradient(8, 0, 248, 0);
-  spHoriz.addColorStop(0.00, 'rgba(0,0,0,0)');
-  spHoriz.addColorStop(0.18, 'rgba(0,0,0,1)');
-  spHoriz.addColorStop(0.82, 'rgba(0,0,0,1)');
-  spHoriz.addColorStop(1.00, 'rgba(0,0,0,0)');
-  spSunCtx.fillStyle = spHoriz;
-  spSunCtx.fillRect(0, 0, 256, 256);
-  // Softly blurred wooden window-mullion grid shadows
-  spSunCtx.globalCompositeOperation = 'destination-out';
-  spSunCtx.fillStyle = 'rgba(0,0,0,0.48)';
-  for (const mx of [86, 160]) spSunCtx.fillRect(mx, 10, 15, 236);
-  for (const my of [86, 164]) spSunCtx.fillRect(14, my, 228, 15);
-  spSunCtx.globalCompositeOperation = 'source-over';
-  const windowSunPatchTex = new THREE.CanvasTexture(spSunC);
-  windowSunPatchTex.colorSpace = THREE.SRGBColorSpace;
+  // Only soft reflected sky remains in this texture. The actual window
+  // bars, awning, columns and moving doors shape the direct sunlight.
+  const wash=document.createElement('canvas');
+  wash.width=wash.height=128;
+  const sky=wash.getContext('2d');
+  const falloff=sky.createRadialGradient(64,64,0,64,64,64);
+  falloff.addColorStop(0,'rgba(255,235,201,.66)');
+  falloff.addColorStop(.32,'rgba(255,233,196,.57)');
+  falloff.addColorStop(.73,'rgba(252,224,185,.21)');
+  falloff.addColorStop(1,'rgba(248,215,174,0)');
+  sky.fillStyle=falloff;
+  sky.fillRect(0,0,128,128);
+  const windowSunPatchTex=new THREE.CanvasTexture(wash);
+  windowSunPatchTex.colorSpace=THREE.SRGBColorSpace;
 
   // Warm Intimate Oil-Lamp Tabletop & Banquette Amber Bounce Pool (`06` dark right table cluster — zero extra PointLights!)
   const olpC = document.createElement('canvas');
@@ -5001,20 +3765,6 @@ function createAtticCraftTextures() {
   olpCtx.fillRect(0, 0, 128, 128);
   const oilLampPoolTex = new THREE.CanvasTexture(olpC);
   oilLampPoolTex.colorSpace = THREE.SRGBColorSpace;
-
-  // Blazing Inner Kiln & Bread-Oven Firebox Mouth Core Glow (lifts firebox mouth highlights to ~0.95 luminance!)
-  const fgC = document.createElement('canvas');
-  fgC.width = 256; fgC.height = 256;
-  const fgCtx = fgC.getContext('2d');
-  const fgg = fgCtx.createRadialGradient(128, 152, 10, 128, 144, 118);
-  fgg.addColorStop(0.00, 'rgba(255,244,196,0.98)');
-  fgg.addColorStop(0.32, 'rgba(255,176,68,0.88)');
-  fgg.addColorStop(0.68, 'rgba(255,96,18,0.44)');
-  fgg.addColorStop(1.00, 'rgba(220,52,8,0.0)');
-  fgCtx.fillStyle = fgg;
-  fgCtx.fillRect(0, 0, 256, 256);
-  const fireboxCoreGlowTex = new THREE.CanvasTexture(fgC);
-  fireboxCoreGlowTex.colorSpace = THREE.SRGBColorSpace;
 
   // Silky Upper-Wall & Ceiling-Corner Chiaroscuro Shadow Vignette (`04`/`06` top corners -> ~0.07-0.10 without crushing blacks!)
   const ucC = document.createElement('canvas');
@@ -5162,13 +3912,14 @@ function createAtticCraftTextures() {
   const clayStainedClothTex = makeTactileLinenTex('clay');
 
   return {
+    linenWeaveBumpTex,
     palePoros: new THREE.MeshStandardNodeMaterial({ map: palePorosTex, bumpMap: palePorosBump, bumpScale: 0.024, roughness: 0.91, metalness: 0.0 }),
     wellheadWornRim: new THREE.MeshStandardNodeMaterial({ map: wellRimTex, bumpMap: palePorosBump, bumpScale: 0.028, roughness: 0.90, metalness: 0.0 }),
     // Warm soot-blackened Attic poros fieldstones for tavern hearth ring (ZERO cool blue-black facets!)
     hearthPoros: new THREE.MeshStandardNodeMaterial({ map: wellRimTex, color: 0x9c8b73, bumpMap: palePorosBump, bumpScale: 0.032, roughness: 0.94, metalness: 0.0 }),
     halfPaintedKylix: new THREE.MeshPhysicalNodeMaterial({ map: halfPaintedKylixTex, roughness: 0.28, metalness: 0.04, clearcoat: 0.68, clearcoatRoughness: 0.18, side: THREE.DoubleSide }),
     halfPaintedKrater: new THREE.MeshPhysicalNodeMaterial({ map: halfPaintedKraterTex, roughness: 0.28, metalness: 0.04, clearcoat: 0.72, clearcoatRoughness: 0.16 }),
-    halfWovenCloth: new THREE.MeshStandardNodeMaterial({ map: halfWovenClothTex, alphaTest: 0.25, roughness: 0.94, metalness: 0.0, side: THREE.DoubleSide }),
+    halfWovenCloth: new THREE.MeshStandardNodeMaterial({ map: halfWovenClothTex, bumpMap: linenWeaveBumpTex, bumpScale: .004, alphaTest: 0.25, roughness: 0.94, metalness: 0.0, side: THREE.DoubleSide }),
     sketchOstrakon: new THREE.MeshStandardNodeMaterial({ map: sketchOstrakonTex, roughness: 0.90, metalness: 0.0, side: THREE.DoubleSide }),
     benchPigmentStains: new THREE.MeshStandardNodeMaterial({ map: benchPigmentStainsTex, transparent: true, opacity: 0.34, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, roughness: 0.88, metalness: 0.0 }),
     benchSlipDrips: new THREE.MeshStandardNodeMaterial({ map: benchSlipDripsTex, transparent: true, opacity: 0.32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, roughness: 0.82, metalness: 0.0, side: THREE.DoubleSide }),
@@ -5176,30 +3927,17 @@ function createAtticCraftTextures() {
     upperCornerShade: new THREE.MeshStandardNodeMaterial({ map: upperCornerShadeTex, transparent: true, opacity: 0.84, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 1.0, metalness: 0.0 }),
     wellWetRing: new THREE.MeshStandardNodeMaterial({ map: wellWetRingTex, transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.22, metalness: 0.04 }),
     columnBaseGrime: new THREE.MeshStandardNodeMaterial({ map: columnBaseGrimeTex, transparent: true, opacity: 0.46, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.96, metalness: 0.0 }),
-    windowSunPatch: new THREE.MeshBasicNodeMaterial({ map: windowSunPatchTex, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
-    tavernWindowSunPatch: new THREE.MeshBasicNodeMaterial({ map: windowSunPatchTex, transparent: true, opacity: 0.34, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
-    tavernFloorSunPool: new THREE.MeshBasicNodeMaterial({ map: windowSunPatchTex, color: 0xffebb4, transparent: true, opacity: 0.86, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
-    andronSunSlash: new THREE.MeshBasicNodeMaterial({ map: oilLampPoolTex, color: 0xffe8be, transparent: true, opacity: 0.24, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
-    courtyardSunPatch: new THREE.MeshBasicNodeMaterial({ map: courtyardSunRectTex, color: 0xffefcc, transparent: true, opacity: 0.34, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
+    tavernFloorSunPool: new THREE.MeshBasicNodeMaterial({ map: windowSunPatchTex, color: 0xffebb4, transparent: true, opacity: 0.33, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
+    andronSunSlash: new THREE.MeshBasicNodeMaterial({ map: windowSunPatchTex, transparent: true, opacity: 0.055, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
+    courtyardSunPatch: new THREE.MeshBasicNodeMaterial({ map: windowSunPatchTex, color: 0xffefcc, transparent: true, opacity: 0.25, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
     peristyleEaveShade: new THREE.MeshStandardNodeMaterial({ map: underShelfShadowTex, color: 0x3b3126, transparent: true, opacity: 0.36, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 1.0, metalness: 0.0 }),
-    courtyardWallBounce: new THREE.MeshBasicNodeMaterial({ map: oilLampPoolTex, color: 0xffe4b8, transparent: true, opacity: 0.36, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
-    windowFloorSunPatch: new THREE.MeshBasicNodeMaterial({ map: windowSunPatchTex, transparent: true, opacity: 0.48, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
+    courtyardWallBounce: new THREE.MeshBasicNodeMaterial({ map: windowSunPatchTex, transparent: true, opacity: 0.048, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
+    windowFloorSunPatch: new THREE.MeshBasicNodeMaterial({ map: windowSunPatchTex, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
     oilLampPool: new THREE.MeshBasicNodeMaterial({ map: oilLampPoolTex, transparent: true, opacity: 0.34, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
     tavernRightTableGlow: new THREE.MeshBasicNodeMaterial({ map: oilLampPoolTex, color: 0xffb862, transparent: true, opacity: 0.20, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
-    potteryLeftBounce: new THREE.MeshBasicNodeMaterial({ map: oilLampPoolTex, color: 0xffd28c, transparent: true, opacity: 0.56, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
-    kilnRimHalo: new THREE.MeshBasicNodeMaterial({ map: oilLampPoolTex, color: 0xff9e44, transparent: true, opacity: 0.34, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
     ovenFireBounce: new THREE.MeshBasicNodeMaterial({ map: oilLampPoolTex, color: 0xc8884c, transparent: true, opacity: 0.075, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide }),
-    fireboxCoreGlow: new THREE.MeshBasicNodeMaterial({ map: fireboxCoreGlowTex, transparent: true, opacity: 0.88, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
     kilnBouncePool: new THREE.MeshBasicNodeMaterial({ map: kilnBounceTex, transparent: true, opacity: 0.14, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
-    atticRedFigure: new THREE.MeshPhysicalNodeMaterial({
-      map: redFigTex,
-      bumpMap: redFigBumpTex,
-      bumpScale: 0.008,
-      roughness: 0.24,
-      metalness: 0.04,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.14,
-    }),
+    atticRedFigure: new THREE.MeshStandardNodeMaterial(redFigure),
     atticBlackGloss: new THREE.MeshPhysicalNodeMaterial({
       color: 0x171412,
       roughness: 0.20,
@@ -5207,10 +3945,10 @@ function createAtticCraftTextures() {
       clearcoat: 0.92,
       clearcoatRoughness: 0.11,
     }),
-    tapestry: new THREE.MeshStandardNodeMaterial({ map: tapTex, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide }),
-    tapestryBlue: new THREE.MeshStandardNodeMaterial({ map: tapBlueTex, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide }),
-    burlapSack: new THREE.MeshStandardNodeMaterial({ map: burlapTex, roughness: 0.96, metalness: 0.0 }),
-    awning: new THREE.MeshStandardNodeMaterial({ map: awningTex, roughness: 0.92, metalness: 0.0 }),
+    tapestry: new THREE.MeshStandardNodeMaterial({ map: tapTex, bumpMap: linenWeaveBumpTex, bumpScale: .004, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide }),
+    tapestryBlue: new THREE.MeshStandardNodeMaterial({ map: tapBlueTex, bumpMap: linenWeaveBumpTex, bumpScale: .004, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide }),
+    burlapSack: new THREE.MeshStandardNodeMaterial({ map: burlapTex, bumpMap: linenWeaveBumpTex, bumpScale: .003, roughness: 0.96, metalness: 0.0 }),
+    awning: new THREE.MeshStandardNodeMaterial({map:awningTex,bumpMap:linenWeaveBumpTex,bumpScale:.002,roughness:.92,side:THREE.DoubleSide}),
     bakedBread: new THREE.MeshStandardNodeMaterial({ map: breadTex, bumpMap: breadBump, bumpScale: 0.022, roughness: 0.87, metalness: 0.0 }),
     dustFlourPatch: new THREE.MeshStandardNodeMaterial({ map: flourPatchTex, transparent: true, opacity: 0.30, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.98, metalness: 0.0 }),
     brightFlourDust: new THREE.MeshStandardNodeMaterial({ map: brightFlourDustTex, color: 0xf4ecdc, transparent: true, opacity: 0.72, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, roughness: 0.98, metalness: 0.0, side: THREE.DoubleSide }),
@@ -5220,9 +3958,10 @@ function createAtticCraftTextures() {
     ovenAshSpill: new THREE.MeshStandardNodeMaterial({ map: ovenAshSpillTex, transparent: true, opacity: 0.32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.98, metalness: 0.0 }),
     wornTrafficPath: new THREE.MeshStandardNodeMaterial({ map: wornTrafficPathTex, transparent: true, opacity: 0.26, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.96, metalness: 0.0 }),
     charredEmberLog: new THREE.MeshStandardNodeMaterial({
+      color: 0xb7b4ae,
       map: charredLogAlbedoTex,
       emissiveMap: charredLogEmissiveTex,
-      emissive: new THREE.Color(0xff5212),
+      emissive: new THREE.Color(0xffca89),
       emissiveIntensity: 3.8,
       bumpMap: charredLogBumpTex,
       bumpScale: 0.042,
@@ -5244,17 +3983,11 @@ function createAtticCraftTextures() {
     smoothTerracotta: new THREE.MeshStandardNodeMaterial({ map: smoothTerraTex, roughness: 0.78, metalness: 0.02 }),
     incenseWisp: new THREE.MeshStandardNodeMaterial({ map: incenseWispTex, transparent: true, opacity: 0.42, depthWrite: false, roughness: 1.0, side: THREE.DoubleSide }),
     hearthSmokeWisp: new THREE.MeshBasicNodeMaterial({ map: hearthSmokeTex, color: 0xe6dac4, transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide }),
-    oliveCanopyCard: new THREE.MeshStandardNodeMaterial({ map: oliveFoliageTex, alphaTest: 0.34, roughness: 0.78, metalness: 0.0, side: THREE.DoubleSide }),
-    wetWheelClay: new THREE.MeshPhysicalNodeMaterial({ color: 0x9b8364, roughness: 0.16, metalness: 0.02, clearcoat: 0.88, clearcoatRoughness: 0.12 }),
-    driedHerbCard: new THREE.MeshStandardNodeMaterial({ map: driedHerbTex, alphaTest: 0.38, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide }),
-    garlicBraidCard: new THREE.MeshStandardNodeMaterial({ map: garlicBraidTex, alphaTest: 0.38, roughness: 0.88, metalness: 0.0, side: THREE.DoubleSide }),
-    grapeVineSwag: new THREE.MeshStandardNodeMaterial({ map: grapeVineTex, color: 0xd8cdb8, alphaTest: 0.38, roughness: 0.90, metalness: 0.0, side: THREE.DoubleSide }),
-    ivyClusterCard: new THREE.MeshStandardNodeMaterial({ map: ivyClusterTex, alphaTest: 0.38, roughness: 0.80, metalness: 0.0, side: THREE.DoubleSide }),
     wovenWicker: new THREE.MeshStandardNodeMaterial({ map: wovenWickerTex, roughness: 0.93, metalness: 0.0, side: THREE.DoubleSide }),
     windowLightShaft: new THREE.MeshBasicNodeMaterial({
       map: lightShaftTex,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.18,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
@@ -5272,7 +4005,7 @@ function createAtticCraftTextures() {
       map: tavernShaftTex,
       color: 0xffe4a8,
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.17,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
@@ -5287,64 +4020,17 @@ function createAtticCraftTextures() {
     risingDampGrime: new THREE.MeshStandardNodeMaterial({ map: risingDampTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.98, metalness: 0.0 }),
     sillDripWeath: new THREE.MeshStandardNodeMaterial({ map: sillDripTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.96, metalness: 0.0 }),
     spalledPlaster: new THREE.MeshStandardNodeMaterial({ map: spalledPlasterTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1, roughness: 0.96, metalness: 0.0 }),
-    linenApron: new THREE.MeshStandardNodeMaterial({ map: linenApronTex, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide }),
-    woolThrow: new THREE.MeshStandardNodeMaterial({ map: woolThrowTex, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide }),
-    flourDustedCloth: new THREE.MeshStandardNodeMaterial({ map: flourDustedClothTex, bumpMap: linenWeaveBumpTex, bumpScale: 0.018, roughness: 0.96, metalness: 0.0, side: THREE.DoubleSide }),
-    wineStainedCloth: new THREE.MeshStandardNodeMaterial({ map: wineStainedClothTex, bumpMap: linenWeaveBumpTex, bumpScale: 0.018, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide }),
-    clayStainedCloth: new THREE.MeshStandardNodeMaterial({ map: clayStainedClothTex, bumpMap: linenWeaveBumpTex, bumpScale: 0.018, roughness: 0.94, metalness: 0.0, side: THREE.DoubleSide }),
+    linenApron: new THREE.MeshStandardNodeMaterial({ map: linenApronTex, bumpMap:linenWeaveBumpTex,bumpScale:.003,roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide }),
+    woolThrow: new THREE.MeshStandardNodeMaterial({ map: woolThrowTex, bumpMap: linenWeaveBumpTex, bumpScale: .004, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide }),
+    flourDustedCloth: new THREE.MeshStandardNodeMaterial({ map: flourDustedClothTex, bumpMap: linenWeaveBumpTex, bumpScale: .004, roughness: 0.96, metalness: 0.0, side: THREE.DoubleSide }),
+    wineStainedCloth: new THREE.MeshStandardNodeMaterial({ map: wineStainedClothTex, bumpMap: linenWeaveBumpTex, bumpScale: .004, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide }),
+    clayStainedCloth: new THREE.MeshStandardNodeMaterial({ map: clayStainedClothTex, bumpMap: linenWeaveBumpTex, bumpScale: .004, roughness: 0.94, metalness: 0.0, side: THREE.DoubleSide }),
   };
 }
 
-/**
- * Tactile subdivided 3D draped flax-linen cloth resting casually on a workbench / dough trough / stone bar top
- * (`-Z` local) and cascading softly down over the front edge (`+Z` local) with natural gravity pleats & undulating hem.
- * Explicitly preserves `uv` + `uv1` and guards against missing materials.
- */
-function addTactileDrapedCloth(parent, x, y, z, ry, wCloth, dTop, dropH, mat, seed = 1, humpH = 0.0) {
+function addTactileDrapedCloth(parent,{x,z,ry},y,w,depth,drop,mat,seed){
   if (!mat) throw new Error('addTactileDrapedCloth called with undefined material');
-  const segU = 16;
-  const segV = 18;
-  const geo = new THREE.PlaneGeometry(1, 1, segU, segV);
-  const pos = geo.attributes.position;
-  const rBend = 0.022;
-  for (let i = 0; i < pos.count; i++) {
-    const u = pos.getX(i); // [-0.5, +0.5]
-    const v = 0.5 - pos.getY(i); // [0..1] from back (-Z) -> edge -> hanging hem (-Y)
-    let lx, ly, lz;
-    if (v <= 0.52) {
-      const t = v / 0.52;
-      lx = u * wCloth * (1.0 + 0.03 * Math.sin(t * Math.PI + seed));
-      lz = -dTop * (1.0 - t);
-      let wrinkle = 0.008 * Math.sin(u * 15.0 + seed) * Math.sin(t * Math.PI)
-        + 0.004 * Math.cos(u * 27.0 - t * 6.0);
-      let hump = 0.0;
-      if (humpH > 0.0 && t < 0.78) {
-        const tu = u * 2.0; // [-1..1]
-        const tv = (t - 0.34) / 0.44;
-        const r2 = tu * tu * 0.85 + tv * tv;
-        if (r2 < 1.0) {
-          const dome = Math.cos(Math.sqrt(r2) * Math.PI * 0.5);
-          hump = humpH * dome * dome;
-        }
-      }
-      ly = 0.006 + wrinkle + hump;
-    } else if (v <= 0.62) {
-      const a = ((v - 0.52) / 0.10) * (Math.PI * 0.5);
-      lx = u * wCloth;
-      lz = Math.sin(a) * rBend;
-      ly = 0.006 - (1.0 - Math.cos(a)) * rBend;
-    } else {
-      const s = (v - 0.62) / 0.38;
-      const fold = (0.022 * Math.sin(u * 18.0 + seed) + 0.011 * Math.cos(u * 31.0 - seed * 0.7)) * (0.25 + 0.75 * s);
-      const hemWave = 0.024 * Math.sin(u * 11.0 + seed * 1.3) + 0.012 * Math.cos(u * 19.0);
-      lx = u * wCloth * (1.0 - 0.07 * s + 0.03 * Math.sin(u * 9.0 + seed) * s);
-      lz = rBend + 0.010 * s + fold;
-      ly = 0.006 - rBend - s * (dropH + hemWave);
-    }
-    pos.setXYZ(i, lx, ly, lz);
-  }
-  geo.computeVertexNormals();
-  geo.setAttribute('uv1', geo.attributes.uv.clone());
+  const geo=workCloth(w,depth,drop,seed);
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'tactile-draped-cloth';
   mesh.position.set(x, y, z);
@@ -5358,102 +4044,7 @@ function addTactileDrapedCloth(parent, x, y, z, ry, wCloth, dTop, dropH, mat, se
 // ============================================================================
 // 5. HERO ENTERABLE CLASSICAL ATTIC HOUSES & WORKSHOPS (8 BUILDINGS)
 // ============================================================================
-export const HERO_ENTERABLE_BUILDINGS = [
-  {
-    id: 'house-of-nikias',
-    name: 'House of Nikias — Courtyard Oikia & Andron',
-    archetype: 'andron_courtyard',
-    x: 232.0, z: 42.5, rotY: -1.42, // Door faces west onto Street of the Tripods
-    w: 11.4, d: 10.6, h: 4.5,
-    stuccoTint: 0xddd0ba,
-  },
-  {
-    id: 'pottery-of-euphronios',
-    name: 'Red-Figure Pottery Workshop',
-    archetype: 'pottery_workshop',
-    x: 235.5, z: 22.0, rotY: -1.42,
-    w: 10.2, d: 9.4, h: 4.2,
-    stuccoTint: 0xd6c4aa,
-  },
-  {
-    id: 'bakery-of-kriton',
-    name: 'Bakery & Stone Mill of Kriton',
-    archetype: 'bakery',
-    x: 238.5, z: 0.5, rotY: -1.40,
-    w: 9.8, d: 9.0, h: 4.1,
-    stuccoTint: 0xd3bca0,
-  },
-  {
-    id: 'weavers-house',
-    name: 'Household of Lysistrata — Courtyard & Loom',
-    archetype: 'weaver_oikia',
-    x: 211.5, z: 26.0, rotY: 1.72, // Door faces east onto Street of the Tripods
-    w: 10.4, d: 9.6, h: 4.3,
-    stuccoTint: 0xdfd5c4,
-  },
-  {
-    id: 'tripods-kapeleion',
-    name: 'Kapeleion Wine Tavern of the Tripods',
-    archetype: 'tavern',
-    x: 214.0, z: 4.5, rotY: 1.72,
-    w: 10.6, d: 9.2, h: 4.2,
-    stuccoTint: 0xd2bca0,
-  },
-  {
-    id: 'olive-press-house',
-    name: 'Attic Olive-Oil & Perfume Press',
-    archetype: 'olive_press',
-    x: 241.0, z: -22.0, rotY: -1.38,
-    w: 10.2, d: 9.4, h: 4.1,
-    stuccoTint: 0xd8c8ae,
-  },
-  {
-    id: 'sculptors-atelier',
-    name: 'Marble Sculptor’s Courtyard Atelier',
-    archetype: 'sculptor_atelier',
-    x: 217.5, z: -18.5, rotY: 1.74,
-    w: 10.4, d: 9.4, h: 4.3,
-    stuccoTint: 0xdcd1be,
-  },
-  {
-    id: 'choragos-house-south',
-    name: 'Choragos House — Sanctuary & Tripods Corner',
-    archetype: 'andron_courtyard',
-    x: 229.0, z: 62.5, rotY: -1.55,
-    w: 11.2, d: 10.4, h: 4.5,
-    stuccoTint: 0xdfd3be,
-  },
-];
-
-/**
- * Compute deterministic floor elevation cleanly ABOVE ALL 9 footprint samples (4 corners + 4 mid-edges + center + doorway)!
- * Guarantees ZERO hillside grass or dirt EVER bleeds through the floor of ANY sloped interior (especially `tripods-kapeleion`!).
- */
-function computeBuildingElevation(spec) {
-  const hw = spec.w * 0.50;
-  const hd = spec.d * 0.50;
-  const cosR = Math.cos(spec.rotY);
-  const sinR = Math.sin(spec.rotY);
-  const toWorld = (lx, lz) => [
-    spec.x + lx * cosR + lz * sinR,
-    spec.z - lx * sinR + lz * cosR,
-  ];
-
-  const [doorWx, doorWz] = toWorld(0, hd + 0.85);
-  const hDoor = heightAt(doorWx, doorWz);
-  let maxFootprintH = hDoor;
-
-  for (const fx of [-1, 0, 1]) {
-    for (const fz of [-1, 0, 1]) {
-      const [wx, wz] = toWorld(fx * hw, fz * hd);
-      const h = heightAt(wx, wz);
-      if (h > maxFootprintH) maxFootprintH = h;
-    }
-  }
-  const floorY = maxFootprintH + 0.36;
-  const doorDrop = Math.max(0.42, floorY - hDoor);
-  return { floorY, hDoor, doorDrop };
-}
+export {HERO_ENTERABLE_BUILDINGS};
 
 /**
  * Deterministic architectural stair plan shared by BOTH `buildEnterableShell()` (3D geometry)
@@ -5468,7 +4059,7 @@ function computeEnterableStairPlan(spec) {
   const { floorY, hDoor, doorDrop } = computeBuildingElevation(spec);
   const hw = spec.w * 0.5;
   const hd = spec.d * 0.5;
-  const doorW = 2.08;
+  const doorW = doorway.width;
   const cosR = Math.cos(spec.rotY);
   const sinR = Math.sin(spec.rotY);
   const toWorld = (lx, lz) => [
@@ -5607,7 +4198,7 @@ function createSharedInteriorMaterials() {
     if (!m) {
       m = MarbleMats.rawMudbrickWallMaterial({
         tint: 0x8d7e69,
-        socleH: 0.86,
+        socleH: workshopBase,
         wallH,
         yOffset: 0.0,
         claySplatter: isPottery ? 0.72 : 0.30,
@@ -5648,19 +4239,25 @@ function createSharedInteriorMaterials() {
     return m;
   };
 
-  const getMosaicFloor = (roomW, roomD, seed = undefined) => {
+  const getMosaicFloor = (roomW, roomD, seed = 0, petals = 8) => {
     if (!hasMosaicBuilder) return flagstone;
-    const key = `${roomW.toFixed(2)}x${roomD.toFixed(2)}:${seed ?? 'default'}`;
+    const key = `${roomW.toFixed(2)}x${roomD.toFixed(2)}:${seed}:${petals}`;
     let m = mosaicCache.get(key);
     if (!m) {
-      m = seed !== undefined
-        ? MarbleMats.atticMosaicFloorMaterial({ roomW, roomD, seed })
-        : MarbleMats.atticMosaicFloorMaterial({ roomW, roomD });
+      m = seed===2||seed===3 ? householdPebbles(roomW,roomD,seed) :
+        MarbleMats.atticMosaicFloorMaterial({ roomW, roomD, seed, petals });
       mosaicCache.set(key, m);
     }
     return m;
   };
 
+  const cutWood=endGrain();
+  // Start with the unpainted graph. The node material applies its vertex
+  // tint automatically, as does the standard material in the GL pass.
+  const kilnBrick=plasterBrickMaterial({tint:0xb47656}).clone();
+  kilnBrick.vertexColors=true;
+  const cinders=cinderMaps();
+  const wool=dyedWool();
   return {
     plasterWarm,
     hasFrescoShader: hasFrescoBuilder,
@@ -5703,8 +4300,6 @@ function createSharedInteriorMaterials() {
     upperCornerShade: craft.upperCornerShade,
     wellWetRing: craft.wellWetRing,
     columnBaseGrime: craft.columnBaseGrime,
-    windowSunPatch: craft.windowSunPatch,
-    tavernWindowSunPatch: craft.tavernWindowSunPatch,
     tavernFloorSunPool: craft.tavernFloorSunPool,
     andronSunSlash: craft.andronSunSlash,
     courtyardSunPatch: craft.courtyardSunPatch,
@@ -5713,22 +4308,19 @@ function createSharedInteriorMaterials() {
     windowFloorSunPatch: craft.windowFloorSunPatch,
     oilLampPool: craft.oilLampPool,
     tavernRightTableGlow: craft.tavernRightTableGlow,
-    potteryLeftBounce: craft.potteryLeftBounce,
-    kilnRimHalo: craft.kilnRimHalo,
     ovenFireBounce: craft.ovenFireBounce,
-    fireboxCoreGlow: craft.fireboxCoreGlow,
     kilnBouncePool: craft.kilnBouncePool,
     ashlar: ashlarWallMaterial({ tint: 0xc0b094 }),
     basaltMill: new THREE.MeshStandardNodeMaterial({ color: 0x454442, roughness: 0.88, metalness: 0.04 }),
-    kilnBrick: plasterBrickMaterial({ tint: 0xb47656 }),
+    kilnBrick,
     marbleTrim: marbleMaterial({ variant: 'pentelic', tint: 0xded3be }),
     flagstone,
     terracottaRoof: terracottaRoofMaterial({ tint: 0xb26743 }),
-    terracottaPot: marbleMaterial({ variant: 'terracotta', tint: 0xb6643e }),
+    terracottaPot: firedClay(),
     smoothTerracotta: craft.smoothTerracotta,
     // Authentic warm buff / ochre-tan leather-hard greenware clay & glistening warm wet throwing clay (NEVER cold blue-grey!)
     unfiredClay: new THREE.MeshStandardNodeMaterial({ color: 0xa89274, roughness: 0.96, metalness: 0.0 }),
-    wetClay: new THREE.MeshStandardNodeMaterial({ color: 0x967e5f, roughness: 0.22, metalness: 0.03 }),
+    wetClay: throwingClay(),
     charredEmberLog: craft.charredEmberLog,
     wetGreySlipWheel: craft.wetGreySlipWheel,
     ovenAshSpill: craft.ovenAshSpill,
@@ -5737,18 +4329,22 @@ function createSharedInteriorMaterials() {
     atticBlackGloss: craft.atticBlackGloss,
     cedar: marbleMaterial({ variant: 'timber', tint: 0x765032 }),
     darkTimber: marbleMaterial({ variant: 'timber', tint: 0x4b311d }),
+    doorCedar: marbleMaterial({ variant: 'timber', tint: 0x765032, cutBoards: true }),
+    doorFrame: marbleMaterial({ variant: 'timber', tint: 0x4b311d, cutBoards: true }),
     // Weathered split-oak heartwood (warm aged tan-brown, NEVER bright white cylinder dots!)
-    splitWoodEnd: new THREE.MeshStandardNodeMaterial({ color: 0x8d6943, roughness: 0.92, metalness: 0.0 }),
+    splitWoodEnd: new THREE.MeshStandardNodeMaterial({ map:cutWood,bumpMap:cutWood,bumpScale:.00067,roughness:.92 }),
     charredWood: new THREE.MeshStandardNodeMaterial({ color: 0x26201c, roughness: 0.95, metalness: 0.02 }),
     ashGray: new THREE.MeshStandardNodeMaterial({ color: 0x767068, roughness: 0.98, metalness: 0.0 }),
-    hempRope: new THREE.MeshStandardNodeMaterial({ color: 0x8f7450, roughness: 0.95, metalness: 0.0 }),
+    hearthAsh: new THREE.MeshStandardNodeMaterial({map:cinders.dust,roughness:.997}),
+    hempRope: laidHemp(),
     wroughtIron: new THREE.MeshStandardNodeMaterial({ color: 0x35312e, roughness: 0.62, metalness: 0.72 }),
     // Smoky soot-darkened inner oven/kiln fire-chamber & flush alcove shadow backing
     darkRecess: new THREE.MeshStandardNodeMaterial({ color: 0x1e1612, roughness: 0.98, metalness: 0.0 }),
-    wellWater: new THREE.MeshStandardNodeMaterial({ color: 0x132f36, roughness: 0.10, metalness: 0.15 }),
-    wineSurface: new THREE.MeshStandardNodeMaterial({ color: 0x380c10, roughness: 0.14, metalness: 0.08 }),
-    crimsonCloth: new THREE.MeshStandardNodeMaterial({ color: 0x7a2620, roughness: 0.94, metalness: 0.0 }),
-    saffronCloth: new THREE.MeshStandardNodeMaterial({ color: 0xb68532, roughness: 0.92, metalness: 0.0 }),
+    wellWater: wellWater(),
+    wineSurface: new THREE.MeshStandardNodeMaterial({ color: 0x380c10, roughness: 0.14 }),
+    stew: lentilStew(),
+    crimsonCloth: new THREE.MeshStandardNodeMaterial(wool(0x7a2620,.94)),
+    saffronCloth: new THREE.MeshStandardNodeMaterial(wool(0xb68532,.92)),
     linenSack: craft.burlapSack,
     bakedBread: craft.bakedBread,
     rawDough: new THREE.MeshStandardNodeMaterial({ color: 0xd8cbb2, roughness: 0.96, metalness: 0.0 }),
@@ -5772,12 +4368,14 @@ function createSharedInteriorMaterials() {
     strawDetritus: new THREE.MeshStandardNodeMaterial({ color: 0x6b5836, roughness: 0.96, metalness: 0.0 }),
     incenseWisp: craft.incenseWisp,
     hearthSmokeWisp: craft.hearthSmokeWisp,
-    oliveCanopyCard: craft.oliveCanopyCard,
-    wetWheelClay: craft.wetWheelClay,
-    driedHerbCard: craft.driedHerbCard,
-    garlicBraidCard: craft.garlicBraidCard,
-    grapeVineSwag: craft.grapeVineSwag,
-    ivyClusterCard: craft.ivyClusterCard,
+    oliveGreen:new THREE.MeshStandardNodeMaterial({
+      color:0x819063,roughness:.72,vertexColors:true,side:THREE.DoubleSide,
+    }),
+    grapeLeafCard:new THREE.MeshStandardNodeMaterial({
+      name:'grape-leaf',map:grapeLeafMap(),color:0x738046,alphaTest:.35,roughness:.87,
+      vertexColors:true,side:THREE.DoubleSide,
+    }),
+    grapeFruit:new THREE.MeshStandardNodeMaterial({color:0x542d3a,vertexColors:true,roughness:.64}),
     wovenWicker: craft.wovenWicker,
     windowLightShaft: craft.windowLightShaft,
     courtyardSunShaft: craft.courtyardSunShaft,
@@ -5797,12 +4395,13 @@ function createSharedInteriorMaterials() {
     flourDustedCloth: craft.flourDustedCloth,
     wineStainedCloth: craft.wineStainedCloth,
     clayStainedCloth: craft.clayStainedCloth,
-    // Bright incandescent charcoal-ember core (lifts kiln/oven firebox mouths cleanly to ~0.95 highlight luminance!)
+    // Dark crust reflects the firelight. Heat shows through the fissures.
     emberGlow: new THREE.MeshStandardNodeMaterial({
-      color: 0x6a2208,
-      emissive: 0xff7e18,
+      color: 0x341608,
+      emissiveMap: cinders.glow,
+      emissive: 0xff8a36,
       emissiveIntensity: 4.4,
-      roughness: 0.84,
+      roughness: 0.97,
     }),
     // Warm soft oil-lamp wick amber glow (never stark white cones)
     lampFlame: new THREE.MeshStandardNodeMaterial({
@@ -5814,6 +4413,9 @@ function createSharedInteriorMaterials() {
     awningCloth: craft.awning,
     tapestryCloth: craft.tapestry,
     tapestryBlueCloth: craft.tapestryBlue,
+    // The mantle has a separate woven border in its geometry. A second
+    // border projected from a wall hanging would cut across the folds.
+    mantleBlue: new THREE.MeshStandardNodeMaterial({...wool(0x264466,.94),side:THREE.DoubleSide}),
     bronze: bronzeMaterial(),
     gold: goldMaterial(),
   };
@@ -5839,8 +4441,9 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
   const hd = d * 0.5;
   const wt = 0.42;
   const doorW = stairPlan.doorW;
-  const doorH = 2.58;
+  const doorH = doorway.height;
   const isParallelStair = stairPlan.mode === 'parallel';
+  const porch=porchLayout(spec,stairPlan);
 
   const wallGeos = [];
   const stoneGeos = [];
@@ -5857,9 +4460,24 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
   const ironGeos = [];
   const lampGeos = [];
   const vineWoodGeos = [];
+  const sprigLeaves=[],fillets=[],saffron=[];
+  function addTwig({stem,leaves},mount){
+    vineWoodGeos.push(mount(stem));
+    sprigLeaves.push(...leaves.map(mount));
+  }
   const ropeGeos = [];
   const strawGeos = [];
   const bSeed = Math.abs(Math.round(spec.x * 7 + spec.z * 13));
+
+  // Keep the Choragos facade and its per-vertex lighting in the original
+  // order, including when exporting the shell for the offline bake.
+  // Elsewhere collect only the exposed dressing. Keep the true threshold,
+  // door linings, walking planes, column seats and fitted ironwork intact.
+  const charted=frontLight||spec.id==='choragos-house-south';
+  const facing=charted?stoneGeos:[];
+  const surround=charted?trimGeos:[];
+  const plain=!charted&&!fantasy;
+  const joinery=plain?[]:surround;
 
   // 1. Flush battered limestone foundation socle BELOW floor (`y <= -0.015`) — aligned flush with the
   //    orthostate outer plane (`w + 0.22 × d + 0.22`) and overlapped 1cm into the orthostate bottom (`y = -0.025`)
@@ -5870,44 +4488,58 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
   const xJambOuter = doorW * 0.5 + 0.30;
   const frontSocleW = Math.max(0.25, (hw + 0.11) - xJambOuter);
   const frontSocleCX = xJambOuter + frontSocleW * 0.5;
-  stoneGeos.push(
-    boxG(frontSocleW, 0.805, 0.14, -frontSocleCX, 0.3775, hd + 0.04),
-    boxG(frontSocleW, 0.805, 0.14,  frontSocleCX, 0.3775, hd + 0.04),
-    boxG(w + 0.22, 0.805, 0.14, 0, 0.3775, -hd - 0.04),
-    boxG(0.14, 0.805, d + 0.22, -hw - 0.04, 0.3775, 0),
-    boxG(0.14, 0.805, d + 0.22,  hw + 0.04, 0.3775, 0),
-  );
-  // Beveled stone cap moulding atop orthostate socle (strictly gapped clear of doorway!) + upper stone geison cornice
-  const frontCapW = frontSocleW + 0.04;
-  const frontCapCX = xJambOuter + frontCapW * 0.5;
-  trimGeos.push(
-    boxG(frontCapW, 0.08, 0.20, -frontCapCX, 0.80, hd + 0.06),
-    boxG(frontCapW, 0.08, 0.20,  frontCapCX, 0.80, hd + 0.06),
-    boxG(w + 0.30, 0.08, 0.20, 0, 0.80, -hd - 0.06),
-    boxG(0.20, 0.08, d + 0.30, -hw - 0.06, 0.80, 0),
-    boxG(0.20, 0.08, d + 0.30,  hw + 0.06, 0.80, 0),
-    boxG(w + 0.44, 0.16, 0.28, 0, h - 0.08,  hd + 0.07),
-    boxG(w + 0.44, 0.16, 0.28, 0, h - 0.08, -hd - 0.07),
-    boxG(0.28, 0.16, d + 0.44, -hw - 0.07, h - 0.08, 0),
-    boxG(0.28, 0.16, d + 0.44,  hw + 0.07, h - 0.08, 0),
-  );
+  if(plain){
+    // Keep the top 30 cm above the floor. The wall below it is
+    // stepped down into the ground with the sloping street.
+    const y=.1375,depth=.45,offset=.11-depth/2;
+    facing.push(
+      boxG(frontSocleW,.325,depth,-frontSocleCX,y,hd+offset),
+      boxG(frontSocleW,.325,depth, frontSocleCX,y,hd+offset),
+      boxG(w+.22,.325,depth,0,y,-hd-offset),
+      boxG(depth,.325,d-.68,-hw-offset,y,0),
+      boxG(depth,.325,d-.68, hw+offset,y,0),
+    );
+  }else{
+    facing.push(
+      boxG(frontSocleW, 0.805, 0.14, -frontSocleCX, 0.3775, hd + 0.04),
+      boxG(frontSocleW, 0.805, 0.14,  frontSocleCX, 0.3775, hd + 0.04),
+      boxG(w + 0.22, 0.805, 0.14, 0, 0.3775, -hd - 0.04),
+      boxG(0.14, 0.805, d + 0.22, -hw - 0.04, 0.3775, 0),
+      boxG(0.14, 0.805, d + 0.22,  hw + 0.04, 0.3775, 0),
+    );
+    // Beveled stone cap moulding atop orthostate socle (strictly gapped clear of doorway!) + upper stone geison cornice
+    const frontCapW = frontSocleW + 0.04;
+    const frontCapCX = xJambOuter + frontCapW * 0.5;
+    surround.push(
+      boxG(frontCapW, 0.08, 0.20, -frontCapCX, 0.80, hd + 0.06),
+      boxG(frontCapW, 0.08, 0.20,  frontCapCX, 0.80, hd + 0.06),
+      boxG(w + 0.30, 0.08, 0.20, 0, 0.80, -hd - 0.06),
+      boxG(0.20, 0.08, d + 0.30, -hw - 0.06, 0.80, 0),
+      boxG(0.20, 0.08, d + 0.30,  hw + 0.06, 0.80, 0),
+      boxG(w + 0.44, 0.16, 0.28, 0, h - 0.08,  hd + 0.07),
+      boxG(w + 0.44, 0.16, 0.28, 0, h - 0.08, -hd - 0.07),
+      boxG(0.28, 0.16, d + 0.44, -hw - 0.07, h - 0.08, 0),
+      boxG(0.28, 0.16, d + 0.44,  hw + 0.07, h - 0.08, 0),
+    );
+
+  }
 
   // 2. Monumental Classical Doorway (`Thyra`) Portal + Chamfered Threshold + Bronze Pivot Sockets + Ergonomic Attic Stairs!
   const { stepRise, stepTread, stepCount, landingDepth } = stairPlan;
   const footBottomY = -(stairPlan.totalDrop + 1.35);
 
   // Chamfered low Pentelic marble threshold slab (`top = +0.024m`, zero tripping lip!) + rounded stone door-stop (`lithos`)
+  const stop=doorStop(hd);
   stoneGeos.push(
     boxG(doorW + 0.06, 0.036, 0.48, 0, 0.006, hd - 0.04),
     boxG(doorW + 0.12, 0.022, 0.54, 0, -0.006, hd - 0.02),
-    // Carved rounded stone door-stop block (`lithos`) holding the left cedar leaf open!
-    boxG(0.22, 0.20, 0.24, -doorW * 0.5 + 0.26, 0.10, hd - 0.78, 0, 0.18, 0),
+    stop,
   );
-  // Forged bronze threshold door-pivot sockets (`strofeis`) set into the marble sill beneath both door hinge pivots
-  bronzeGeos.push(
-    cylG(0.052, 0.058, 0.018, 10, -doorW * 0.5 + 0.04, 0.028, hd - 0.12),
-    cylG(0.052, 0.058, 0.018, 10,  doorW * 0.5 - 0.04, 0.028, hd - 0.12),
-  );
+  for(const side of [-1,1]){
+    const {strips,sockets}=doorLining(side,hd);
+    darkWoodGeos.push(...strips);
+    bronzeGeos.push(...sockets);
+  }
 
   if (!isParallelStair) {
     // 2A. EAST-SIDE FRONT-FACING DRESSED PENTELIC / LIMESTONE ENTRY STAIRCASE (2–4 ergonomic <= 0.19m steps)
@@ -5949,11 +4581,6 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
 
     // Flanking grounded stone stoop plinth ledges beside the stairs so Herm, street bench, amphorae & planters
     // rest 100% flush on solid dressed stone (ZERO floating or overhanging exterior props!)
-    const isCommShell =
-      spec.archetype === 'pottery_workshop' ||
-      spec.archetype === 'bakery' ||
-      spec.archetype === 'tavern' ||
-      spec.archetype === 'olive_press';
     const addStoopLedge = (xMin, xMax, depthM) => {
       const lw = xMax - xMin;
       if (lw < 0.25) return;
@@ -5962,14 +4589,7 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       trimGeos.push(boxG(lw + 0.04, 0.07, depthM + 0.04, lcx, -0.055, hd + depthM * 0.5));
       stoneGeos.push(boxG(lw, subH, depthM, lcx, -0.09 - subH * 0.5, hd + depthM * 0.5));
     };
-    const cheekOuter = stairPlan.landingHalfW + 0.22;
-    if (isCommShell) {
-      addStoopLedge(-2.55, -cheekOuter, 0.68);
-      addStoopLedge( cheekOuter,  2.55, 0.68);
-    } else {
-      addStoopLedge(-hw + 0.22, -cheekOuter, 0.72);
-      addStoopLedge( cheekOuter,  3.36, 0.72);
-    }
+    for(const ledge of porch.ledges)addStoopLedge(...ledge);
   } else {
     // 2B. WEST-SIDE UPHILL CLASSICAL ATTIC PARALLEL-FLIGHT TERRACE STAIRCASE (`2.05–2.50m` slope!)
     //     Upper porch landing with carved limestone balustrade + 11–12 ergonomic <= 0.19m steps hugging the front
@@ -6065,78 +4685,80 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
   } else {
     addSurfaceDecal(g, stairPlan.flightStartX + stairPlan.stairDir * 0.16, -stepRise + 0.008, hd + 0.68, 0.34, 1.15, 0.03, mats.thresholdDustDecal);
   }
-  // Subtle instanced street-dust pebbles & fallen olive leaves collected cleanly in doorway jamb corners
+  // Accumulate grit and curled leaves outside the moving leaves of the
+  // door. Keep each piece entirely on the sill or on the landing beyond
+  // its lower lip. A little clearance separates overlapping silhouettes.
   {
-    const thDummy = new THREE.Object3D();
-    let tsd = bSeed * 313 + 71;
-    const trnd = () => { tsd = (tsd * 16807) % 2147483647; return (tsd - 1) / 2147483646; };
-    const leafGeo = new THREE.PlaneGeometry(0.088, 0.044);
-    leafGeo.rotateX(-Math.PI * 0.5);
-    const leafIM = new THREE.InstancedMesh(leafGeo, mats.oliveLeafFallen, 14);
-    leafIM.castShadow = false;
-    leafIM.userData.castShadow = false;
-    leafIM.receiveShadow = true;
-    for (let li = 0; li < 14; li++) {
-      const sideS = li % 2 === 0 ? -1 : 1;
-      const lx = sideS * (doorW * 0.24 + trnd() * 0.46);
-      const lz = hd - 0.12 + trnd() * Math.min(0.95, landingDepth - 0.12);
-      const ly = lz <= hd + 0.20 ? 0.030 : 0.008;
-      thDummy.position.set(lx, ly, lz);
-      thDummy.rotation.set((trnd() - 0.5) * 0.08, trnd() * Math.PI * 2, 0);
-      thDummy.scale.set(0.8 + trnd() * 0.55, 1, 0.8 + trnd() * 0.5);
-      thDummy.updateMatrix();
-      leafIM.setMatrixAt(li, thDummy.matrix);
+    const dummy=new THREE.Object3D(),placed=[];
+    let state=bSeed*313+71;
+    const rnd=()=>((state=state*16807%2147483647)-1)/2147483646;
+    function scatter(geometry,material,count,leaf){
+      const mesh=new THREE.InstancedMesh(geometry,material,count);
+      mesh.castShadow=mesh.userData.castShadow=false;
+      mesh.receiveShadow=true;
+      for(let i=0;i<count;i++){
+        const side=i%2?1:-1,radius=leaf?.055:.028;
+        const onSill=i<count*.26;
+        const lower=onSill?.003:.26,upper=onSill?.2:Math.min(.96,landingDepth-.08);
+        let x,z;
+        for(let k=0;k<32;k++){
+          x=side*(.44+rnd()*.46);
+          z=lower+radius+rnd()*(upper-lower-2*radius);
+          if(placed.every(p=>(x-p.x)**2+(z-p.z)**2>(radius+p.radius)**2))break;
+        }
+        placed.push({x,z,radius});
+        dummy.position.set(x,0,hd+z);
+        dummy.rotation.set((rnd()-.5)*(leaf?.08:3),rnd()*Math.PI*2,0,'YXZ');
+        dummy.scale.set(.75+rnd()*(leaf?.58:.84),leaf?1:.41+rnd()*.30,.77+rnd()*.66);
+        seatInstance(mesh,i,dummy,onSill?.024:0);
+      }
+      g.add(mesh);
     }
-    leafIM.instanceMatrix.needsUpdate = true;
-    g.add(leafIM);
-
-    const gritGeo = new THREE.DodecahedronGeometry(0.017, 0);
-    const gritIM = new THREE.InstancedMesh(gritGeo, mats.ashGray, 12);
-    gritIM.castShadow = false;
-    gritIM.userData.castShadow = false;
-    gritIM.receiveShadow = true;
-    for (let gi = 0; gi < 12; gi++) {
-      const sideS = gi % 2 === 0 ? -1 : 1;
-      const gx = sideS * (doorW * 0.28 + trnd() * 0.52);
-      const gz = hd + 0.04 + trnd() * Math.min(0.92, landingDepth - 0.16);
-      const gy = gz <= hd + 0.20 ? 0.031 : 0.009;
-      thDummy.position.set(gx, gy, gz);
-      thDummy.rotation.set(trnd() * 2, trnd() * 3, 0);
-      thDummy.scale.set(0.75 + trnd() * 0.85, 0.45 + trnd() * 0.35, 0.75 + trnd() * 0.80);
-      thDummy.updateMatrix();
-      gritIM.setMatrixAt(gi, thDummy.matrix);
-    }
-    gritIM.instanceMatrix.needsUpdate = true;
-    g.add(gritIM);
+    scatter(fallenOliveLeaf(bSeed),mats.oliveLeafFallen,14,true);
+    scatter(new THREE.DodecahedronGeometry(.017,0),mats.ashGray,12,false);
   }
   // Subtle vertical hand-grasp edge wear hugging the INNER reveal of the right jamb ONLY
   addWallDecal(g, doorW * 0.5 + 0.008, 1.32, hd + 0.14, 0.22, 0.76, -Math.PI * 0.5, mats.handGrimeDecal);
-  trimGeos.push(
-    // 2-fascia stepped marble doorway architrave jambs + inner stone reveal linings + 2-tier moulded base plinths
-    boxG(0.32, doorH + 0.14, 0.58, -doorW * 0.5 - 0.16, doorH * 0.5 + 0.02, hd + 0.01),
-    boxG(0.32, doorH + 0.14, 0.58,  doorW * 0.5 + 0.16, doorH * 0.5 + 0.02, hd + 0.01),
-    boxG(0.06, doorH + 0.04, 0.44, -doorW * 0.5 - 0.03, doorH * 0.5 + 0.01, hd - 0.20),
-    boxG(0.06, doorH + 0.04, 0.44,  doorW * 0.5 + 0.03, doorH * 0.5 + 0.01, hd - 0.20),
-    boxG(0.42, 0.26, 0.68, -doorW * 0.5 - 0.18, 0.13, hd + 0.04),
-    boxG(0.42, 0.26, 0.68,  doorW * 0.5 + 0.18, 0.13, hd + 0.04),
-    boxG(0.48, 0.10, 0.74, -doorW * 0.5 - 0.18, 0.05, hd + 0.05),
-    boxG(0.48, 0.10, 0.74,  doorW * 0.5 + 0.18, 0.05, hd + 0.05),
-    // Carved scroll console brackets (`ankones`) supporting projecting lintel cornice
-    boxG(0.22, 0.44, 0.26, -doorW * 0.5 - 0.36, doorH - 0.06, hd + 0.20),
-    boxG(0.22, 0.44, 0.26,  doorW * 0.5 + 0.36, doorH - 0.06, hd + 0.20),
-    // Projecting 3-tier moulded door lintel + dentil course + cornice cap
-    boxG(doorW + 0.96, 0.22, 0.68, 0, doorH + 0.13, hd + 0.06),
-    boxG(doorW + 1.18, 0.12, 0.84, 0, doorH + 0.30, hd + 0.14),
-    boxG(doorW + 1.32, 0.09, 0.92, 0, doorH + 0.40, hd + 0.18),
-  );
-  for (let dx = -doorW * 0.5 - 0.42; dx <= doorW * 0.5 + 0.42; dx += 0.19) {
-    trimGeos.push(boxG(0.10, 0.09, 0.14, dx, doorH + 0.22, hd + 0.42));
+  if(plain){
+    // A timber portal beneath the earthen wall with stone shoes at
+    // splash level. The lintel carries the lamp at hd + .166.
+    for(const side of [-1,1]){
+      const x=side*(doorW*.5+.15);
+      stoneGeos.push(boxG(.30,.195,.49,x,.0925,hd+.018));
+      joinery.push(boxG(.26,doorH-.19,.46,x,(doorH+.19)/2,hd-.012));
+    }
+    joinery.push(boxG(doorW+.86,.205,.57,0,doorH+.1025,hd-.014));
+  }else{
+    surround.push(
+      boxG(0.32, doorH + 0.14, 0.58, -doorW * 0.5 - 0.16, doorH * 0.5 + 0.02, hd + 0.01),
+      boxG(0.32, doorH + 0.14, 0.58,  doorW * 0.5 + 0.16, doorH * 0.5 + 0.02, hd + 0.01),
+    );
+    trimGeos.push(
+      boxG(0.06, doorH + 0.04, 0.44, -doorW * 0.5 - 0.03, doorH * 0.5 + 0.01, hd - 0.20),
+      boxG(0.06, doorH + 0.04, 0.44,  doorW * 0.5 + 0.03, doorH * 0.5 + 0.01, hd - 0.20),
+    );
+    surround.push(
+      boxG(0.42, 0.26, 0.68, -doorW * 0.5 - 0.18, 0.13, hd + 0.04),
+      boxG(0.42, 0.26, 0.68,  doorW * 0.5 + 0.18, 0.13, hd + 0.04),
+      boxG(0.48, 0.10, 0.74, -doorW * 0.5 - 0.18, 0.05, hd + 0.05),
+      boxG(0.48, 0.10, 0.74,  doorW * 0.5 + 0.18, 0.05, hd + 0.05),
+      // Carved scroll console brackets (`ankones`) supporting projecting lintel cornice
+      boxG(0.22, 0.44, 0.26, -doorW * 0.5 - 0.36, doorH - 0.06, hd + 0.20),
+      boxG(0.22, 0.44, 0.26,  doorW * 0.5 + 0.36, doorH - 0.06, hd + 0.20),
+      // Projecting 3-tier moulded door lintel + dentil course + cornice cap
+      boxG(doorW + 0.96, 0.22, 0.68, 0, doorH + 0.13, hd + 0.06),
+      boxG(doorW + 1.18, 0.12, 0.84, 0, doorH + 0.30, hd + 0.14),
+      boxG(doorW + 1.32, 0.09, 0.92, 0, doorH + 0.40, hd + 0.18),
+    );
+    for (let dx = -doorW * 0.5 - 0.42; dx <= doorW * 0.5 + 0.42; dx += 0.19) {
+      trimGeos.push(boxG(0.10, 0.09, 0.14, dx, doorH + 0.22, hd + 0.42));
+    }
+
   }
 
   // 3. Hollow 4-Wall Classical Shell with TRUE 0.42m-DEEP CUT-OUT WINDOW OPENINGS & Asymmetric Lived-In Shutters!
-  const winW = 1.06;
-  const winH = 1.14;
-  const winSillY = 2.02;
+  const front=frontOpenings(spec);
+  const {w:winW,h:winH,sill:winSillY}=front[1];
   const winHeadY = winSillY + winH;
   const winCY = winSillY + winH * 0.5;
 
@@ -6146,7 +4768,7 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     const xMin = Math.min(xInner, xOuter);
     const xMax = Math.max(xInner, xOuter);
     const spanW = xMax - xMin;
-    const wcx = (xMin + xMax) * 0.5;
+    const wcx=front[side<0?1:2].x;
     const wz = hd - wt * 0.5;
 
     wallGeos.push(
@@ -6162,7 +4784,7 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     // Deliberately asymmetric left vs right shutter opening angles (kills mirror-image symmetry on `02`!)
     addRecessedWindowAssembly({
       cx: wcx, cy: winCY, wallZ: wz, wallThick: wt, faceSign: 1,
-      winW, winH, trimGeos, woodGeos, darkWoodGeos, bronzeGeos,
+      winW, winH, trimGeos:joinery, woodGeos, darkWoodGeos, bronzeGeos,
       shutterAngL: side < 0 ? (-0.18 - vOff) : (-0.74 - vOff * 0.4),
       shutterAngR: side < 0 ? (0.86 - vOff * 0.4) : (0.26 + vOff),
       alongX: true,
@@ -6200,7 +4822,7 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       const sv = ((bSeed + wi * 3 + (side > 0 ? 2 : 0)) % 6) * 0.065;
       addRecessedWindowAssembly({
         cx: win.z, cy: win.sill + win.h * 0.5, wallZ: wx, wallThick: wt, faceSign: side,
-        winW: win.w, winH: win.h, trimGeos, woodGeos, darkWoodGeos, bronzeGeos,
+        winW: win.w, winH: win.h, trimGeos:joinery, woodGeos, darkWoodGeos, bronzeGeos,
         shutterAngL: -0.32 - sv,
         shutterAngR: 0.36 + (0.38 - sv),
         alongX: false,
@@ -6215,10 +4837,8 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
   addSideWallWithWindows(1);
 
   // 4. REAL 3D CLASSICAL GREEK TERRACOTTA ROOFS & OVERHANGING EAVES (CLEAN FLUSH PROFILE — ZERO DOMINO POSTS!)
-  const hasOpenCourt =
-    spec.archetype === 'andron_courtyard' ||
-    spec.archetype === 'weaver_oikia' ||
-    spec.archetype === 'sculptor_atelier';
+  const hasOpenCourt=isOpenCourt(spec.archetype);
+  let gable;
 
   if (hasOpenCourt) {
     const cw = w * 0.45;
@@ -6313,6 +4933,11 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     );
 
     const wallSlopeH = ridgeH * (hw / halfSpan);
+    // Any ray clearing the pediment from below this height meets the
+    // outer fascia or tiles. Bound the rise from the wall to the bottom
+    // of the fascia, even for an eye 2 m beyond the opposite wall.
+    const fasciaRise=eave*ridgeH/halfSpan-.09;
+    gable={ceiling:eaveY+ridgeH+.35,clearEyeY:h-(d+2)*fasciaRise/(eave-.04)-.16};
     wallGeos.push(
       gableTriangleG(w, wallSlopeH, wt, 0, h,  hd - wt * 0.5),
       gableTriangleG(w, wallSlopeH, wt, 0, h, -hd + wt * 0.5),
@@ -6369,35 +4994,11 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       );
     }
 
-    // Exposed interior roof trusses — distinct carpentry per building archetype!
-    for (let z = -hd + 1.45; z <= hd - 1.45; z += (isTavern ? 1.75 : 1.95)) {
-      if (isPottery) {
-        // Rough workshop double-collar tie truss (dark adzed tie-beam + upper collar beam, NO classical king-post!)
-        darkWoodGeos.push(
-          boxG(w - wt * 1.9, 0.22, 0.18, 0, h - 0.12, z),
-          boxG((w - wt * 1.9) * 0.58, 0.14, 0.14, 0, h + 0.62, z),
-          boxG(0.14, 0.72, 0.14, -1.65, h + 0.28, z),
-          boxG(0.14, 0.72, 0.14,  1.65, h + 0.28, z),
-        );
-      } else if (isTavern) {
-        // Low cozy smoke-mellowed tavern tie-beams with diagonal wall-bracket knee braces!
-        darkWoodGeos.push(
-          boxG(w - wt * 1.9, 0.22, 0.20, 0, h - 0.22, z),
-          boxG(0.85, 0.13, 0.14, -hw + wt + 0.34, h - 0.54, z, 0, 0,  0.68),
-          boxG(0.85, 0.13, 0.14,  hw - wt - 0.34, h - 0.54, z, 0, 0, -0.68),
-        );
-        woodGeos.push(
-          boxG(0.14, wallSlopeH - 0.14, 0.14, 0, h + (wallSlopeH - 0.14) * 0.48, z),
-        );
-      } else {
-        // Soot-blackened bakery king-post truss (or standard gable truss)
-        rafterTarget.push(
-          boxG(w - wt * 1.9, 0.20, 0.18, 0, h - 0.10, z),
-          boxG(0.16, wallSlopeH - 0.18, 0.16, 0, h + (wallSlopeH - 0.18) * 0.5, z),
-          boxG(1.35, 0.11, 0.11, -0.72, h + 0.44, z, 0, 0,  0.52),
-          boxG(1.35, 0.11, 0.11,  0.72, h + 0.44, z, 0, 0, -0.52),
-        );
-      }
+    const ridgeBottom=eaveY+ridgeH-.16-.11;
+    for(const beam of tieBeams(spec)){
+      const {tie,braces}=trussFrame(spec,beam,ridgeBottom);
+      const timbers=isTavern?darkWoodGeos:rafterTarget;
+      timbers.push(tie,...braces);
     }
   }
 
@@ -6427,119 +5028,54 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
   }
   // Classical 3-chain hanging hammered-bronze vestibule oil lamp (`lychnos kremastos`) suspended from inner doorway lintel (`02` depth layering!)
   {
-    const lx = 0.0, lz = hd - 0.16, hookY = doorH - 0.02, bowlY = doorH - 0.56;
-    bronzeGeos.push(
-      cylG(0.026, 0.020, 0.05, 8, lx, hookY - 0.025, lz), // ceiling hook boss
-      normalizeGeo(new THREE.TorusGeometry(0.032, 0.008, 6, 12).translate(lx, hookY - 0.06, lz)),
-      // Hammered bronze flared hanging lamp bowl & twin spout nozzles
-      splineLatheG([
-        [0.030, 0.00], [0.095, 0.022], [0.138, 0.062], [0.150, 0.088],
-        [0.128, 0.090], [0.105, 0.058], [0.022, 0.028],
-      ], 10, 16, lx, bowlY, lz),
-      cylG(0.018, 0.026, 0.075, 8, lx - 0.145, bowlY + 0.068, lz, 0, 0, Math.PI * 0.44),
-      cylG(0.018, 0.026, 0.075, 8, lx + 0.145, bowlY + 0.068, lz, 0, 0, -Math.PI * 0.44),
-    );
-    // 3 slender bronze suspension chains fanning from top hook down to the lamp rim
-    for (let ci = 0; ci < 3; ci++) {
-      const a = (ci / 3) * Math.PI * 2 + 0.35;
-      const bx = lx + Math.cos(a) * 0.132, bz = lz + Math.sin(a) * 0.132;
-      bronzeGeos.push(handleTubeG([lx, hookY - 0.06, lz], [(lx + bx) * 0.5, (hookY + bowlY) * 0.5, (lz + bz) * 0.5], [bx, bowlY + 0.085, bz], 0.0055, 0, 0, 0));
-    }
-    lampGeos.push(
-      cylG(0.006, 0.016, 0.048, 8, lx - 0.172, bowlY + 0.096, lz),
-      cylG(0.006, 0.016, 0.048, 8, lx + 0.172, bowlY + 0.096, lz),
-    );
-    const lGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.56), mats.oilLampPool);
-    lGlow.position.set(lx, bowlY + 0.08, lz + 0.02);
-    lGlow.castShadow = false; lGlow.userData.castShadow = false;
-    g.add(lGlow);
+    const {boss,eye,bowl,chains,flames,spouts,y,z}=hangingLamp(doorH,hd);
+    bronzeGeos.push(boss,eye,bowl,...chains,...spouts);
+    lampGeos.push(...flames);
+    // Exterior vestibule lamp uses actual flame emissives only (matching wall sconce & porch lamp),
+    // avoiding the un-dimmed interior tavern oilLampPool fog quad in bright daylight.
   }
 
   // Off-centre Classical Athenian plain painted terracotta votive `pinax` + dried olive sprig on LEFT doorway cheek (ZERO cartoon face!)
   {
-    const apX = -doorW * 0.5 - 0.66;
-    const apY = 2.02;
-    const apZ = hd + 0.032;
+    const apX = -1.78;
+    const apY = 1.99;
+    const apZ = hd + .026;
     darkWoodGeos.push(
       boxG(0.42, 0.50, 0.055, apX, apY, apZ),
       boxG(0.48, 0.055, 0.095, apX, apY + 0.26, apZ + 0.02),
     );
     const pinaxMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.43), mats.gorgoneionPlaque);
-    pinaxMesh.position.set(apX, apY, apZ + 0.032);
+    pinaxMesh.position.set(apX, apY, apZ + .0285);
     pinaxMesh.castShadow = false;
     pinaxMesh.userData.castShadow = false;
     pinaxMesh.receiveShadow = true;
     g.add(pinaxMesh);
-    vineWoodGeos.push(
-      handleTubeG([apX - 0.26, apY + 0.28, apZ + 0.05], [apX + 0.04, apY + 0.33, apZ + 0.07], [apX + 0.30, apY + 0.23, apZ + 0.05], 0.012, 0, 0, 0),
-    );
-    const boughCard = new THREE.Mesh(new THREE.PlaneGeometry(0.52, 0.24), mats.ivyClusterCard);
-    boughCard.position.set(apX + 0.04, apY + 0.30, apZ + 0.084);
-    boughCard.rotation.z = -0.16;
-    boughCard.castShadow = false;
-    boughCard.userData.castShadow = false;
-    g.add(boughCard);
+    addTwig(pinaxSprig(bSeed),part=>part.translate(apX,apY,apZ));
   }
-  const isCommercial =
-    spec.archetype === 'pottery_workshop' ||
-    spec.archetype === 'bakery' ||
-    spec.archetype === 'tavern' ||
-    spec.archetype === 'olive_press';
+  for(const {x,y,z,w,d,h} of porch.pads)trimGeos.push(boxG(w,h,d,x,y-h/2,z));
+  for(const {id,pose} of porch.scans)furnish(g,id,pose);
+  const {broom}=porch;
+  if(broom)addHandWhiskBroom(broom.x,0,broom.z,0,broom.reach,broom.lean,woodGeos,ropeGeos,strawGeos);
 
-  // Grounded exterior doorway props (strictly placed on solid stone stoop ledges or upper terrace landings —
-  // ZERO floating props over stair flights or high west-side retaining walls!)
-  const closedSide = isParallelStair ? -stairPlan.stairDir : -1;
-  if (!isParallelStair) {
-    furnish(g, 'potted_plant_02', { x: doorW * 0.5 + 0.96, y: -0.02, z: hd + 0.48, ry: 0.65 + (bSeed % 5) * 0.3, scale: 1.04 });
-    if (isCommercial) {
-      terraGeos.push(...buildAtticAmphoraGeos(-doorW * 0.5 - 0.92, -0.02, hd + 0.46, 0.66, 0.4, 0.0, 0.12));
-    }
-    // Bound twig street broom (`saron`) leaning casually against the right doorway cheek/jamb (`02`!)
-    addHandWhiskBroom(doorW * 0.5 + 0.40, 0.0, hd + 0.44, 0.25, 0.14, woodGeos, ropeGeos, strawGeos);
-  } else {
-    furnish(g, 'potted_plant_02', { x: closedSide * 1.38, y: 0.0, z: hd + 1.04, ry: 0.65 + (bSeed % 5) * 0.3, scale: 1.02 });
-    if (isCommercial) {
-      terraGeos.push(...buildAtticAmphoraGeos(closedSide * 1.38, 0.0, hd + 0.42, 0.66, 0.4, 0.0, 0.10));
-    }
-    addHandWhiskBroom(stairPlan.stairDir * (doorW * 0.5 + 0.22), 0.0, hd + 0.26, 0.22, 0.12, woodGeos, ropeGeos, strawGeos);
-  }
-
-  if (isCommercial) {
-    const awW = Math.min(w - 1.4, 6.2);
-    const awD = 1.80;
-    const awningMesh = new THREE.Mesh(
-      buildAwningClothGeo(awW, awD, 3.54, 3.12, 0.13),
-      mats.awningCloth
-    );
-    awningMesh.position.set(0, 0, hd + 0.04);
-    awningMesh.castShadow = false;
-    awningMesh.userData.castShadow = false;
-    awningMesh.receiveShadow = true;
+  if(porch.jar){
+    const {x,y,z}=porch.jar;
+    terraGeos.push(...buildAtticAmphoraGeos(x,y,z,.66,.4));
+    const {cloth,wood,iron,rope,sign}=shopAwning(spec);
+    const awningMesh=new THREE.Mesh(cloth,mats.awningCloth);
+    awningMesh.position.z=hd;
+    awningMesh.castShadow=awningMesh.userData.castShadow=true;
+    awningMesh.receiveShadow=true;
     g.add(awningMesh);
-    woodGeos.push(
-      boxG(awW + 0.24, 0.08, 0.08, 0, 3.54, hd + 0.06),
-      boxG(awW + 0.24, 0.07, 0.07, 0, 3.12, hd + awD + 0.02),
-    );
-    for (const px of [-awW * 0.46, awW * 0.46]) {
-      woodGeos.push(cylG(0.045, 0.052, 2.10, 8, px, 2.64, hd + awD * 0.5, 1.05, 0, 0));
-      ironGeos.push(boxG(0.10, 0.12, 0.10, px, 2.12, hd + 0.06));
-    }
-    ironGeos.push(boxG(0.04, 0.04, 0.72, hw * 0.54, 2.86, hd + 0.38));
-    darkWoodGeos.push(boxG(0.56, 0.38, 0.06, hw * 0.54, 2.60, hd + 0.56, 0, 0.15, 0));
+    const mount=g=>g.translate(0,0,hd);
+    woodGeos.push(...wood.map(mount));
+    ironGeos.push(...iron.map(mount),...sign.iron.map(mount));
+    ropeGeos.push(...rope.map(mount));
+    darkWoodGeos.push(...sign.wood.map(mount));
+    bronzeGeos.push(...sign.bronze.map(mount));
   } else {
-    let bx = -hw * 0.58;
-    let benchZ = hd + 0.36;
-    let benchBaseY = -0.02;
-    let legDrop = 0.0;
-    if (isParallelStair) {
-      // Ground the street bench flush onto real Street of the Tripods cobbles beside the retaining podium!
-      bx = closedSide * Math.min(hw - 1.25, 3.35);
-      benchZ = hd + 0.68;
-      const [bwx, bwz] = stairPlan.toWorld(bx, benchZ);
-      benchBaseY = heightAt(bwx, bwz) - floorY;
-      legDrop = 0.55;
-    }
-    trimGeos.push(
+    const {x:bx,z:benchZ,y:benchBaseY}=porch.bench;
+    const legDrop=isParallelStair?.55:0;
+    surround.push(
       boxG(1.75, 0.11, 0.52, bx, benchBaseY + 0.50, benchZ),
       boxG(0.16, 0.48 + legDrop, 0.46, bx - 0.68, benchBaseY + 0.24 - legDrop * 0.5, benchZ),
       boxG(0.16, 0.48 + legDrop, 0.46, bx + 0.68, benchBaseY + 0.24 - legDrop * 0.5, benchZ),
@@ -6553,14 +5089,9 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     benchCushion.userData.castShadow = false;
     benchCushion.receiveShadow = true;
     g.add(benchCushion);
-    furnish(g, 'throw_pillows_01', { x: bx + 0.56, y: benchBaseY + 0.62, z: benchZ - 0.08, ry: -0.35, scale: 0.68 });
-    // Terracotta herb planter tucked beside the exterior stone street bench (grounded on stoop or cobbles!)
-    furnish(g, 'potted_plant_02', { x: bx + (isParallelStair ? closedSide * 1.08 : -1.12), y: benchBaseY, z: benchZ + 0.02, ry: 0.8, scale: 0.92 });
 
-    // AUTHENTIC 406 BCE ATHENIAN DOORWAY HERM (`Hermes Propylaios` pillar beside the entrance, doorway sightline 100% clear!):
-    const hermX = isParallelStair ? closedSide * 1.40 : -1.98;
-    const hermBaseY = isParallelStair ? 0.0 : -0.02;
-    const hermZ = hd + 0.42;
+    // Doorway herm. The form follows the square street pillars of Thuc. 6.27.
+    const {x:hermX,y:hermBaseY,z:hermZ}=porch.herm;
     // Stepped weathered poros base plinth
     porosGeos.push(
       boxG(0.44, 0.12, 0.42, hermX, hermBaseY + 0.06, hermZ),
@@ -6579,109 +5110,52 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     shaftGeo.computeVertexNormals();
     shaftGeo.translate(hermX, hermBaseY + 0.20 + 0.52, hermZ);
     porosGeos.push(normalizeGeo(shaftGeo));
-    // Iconic carved projecting square shoulder arm-tenons (`kerykeion` sockets) & moulded neck collar
+    // Rectangular shoulder projections and neck seat.
+    const seatY = hermBaseY + 1.26, seatHeight = 0.045;
     porosGeos.push(
       boxG(0.068, 0.082, 0.072, hermX - 0.148, hermBaseY + 1.06, hermZ),
       boxG(0.068, 0.082, 0.072, hermX + 0.148, hermBaseY + 1.06, hermZ),
-      boxG(0.24,  0.045, 0.21,  hermX,         hermBaseY + 1.26, hermZ),
+      boxG(0.24, seatHeight, 0.21, hermX, seatY, hermZ),
     );
-    // Sculpted Classical marble bust (`marble_bust_01`) seated squarely atop the weathered Herm collar!
-    furnish(g, 'marble_bust_01', { x: hermX, y: hermBaseY + 1.27, z: hermZ, ry: 0.22, scale: 0.72 });
-    // Small draped votive olive-leaf offering garland & faded crimson fillet ribbon across the Herm shoulders
-    for (const [gx, gy, grz] of [[-0.08, 1.12, 0.32], [0.0, 1.07, 0.02], [0.08, 1.12, -0.30]]) {
-      const gc = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.14), mats.ivyClusterCard);
-      gc.position.set(hermX + gx, hermBaseY + gy, hermZ + 0.118);
-      gc.rotation.z = grz;
-      gc.castShadow = false;
-      gc.userData.castShadow = false;
-      g.add(gc);
+    if (!geometryOnly) {
+      _doorwayHerm ??= loadDoorwayHerm().catch(error => {
+        console.warn('Unable to load the doorway carving', error);
+        return null;
+      });
+      _doorwayHerm.then(template => {
+        if (!template || g.userData._disposed) return;
+        const head = template.clone();
+        head.position.set(hermX, seatY + seatHeight / 2, hermZ);
+        g.add(head);
+      });
     }
-    const filletL = new THREE.Mesh(boxG(0.022, 0.22, 0.008, hermX - 0.09, hermBaseY + 0.98, hermZ + 0.112, 0, 0,  0.10), mats.crimsonCloth);
-    const filletR = new THREE.Mesh(boxG(0.020, 0.18, 0.008, hermX + 0.08, hermBaseY + 1.00, hermZ + 0.112, 0, 0, -0.14), mats.crimsonCloth);
-    filletL.castShadow = false; filletL.userData.castShadow = false;
-    filletR.castShadow = false; filletR.userData.castShadow = false;
-    g.add(filletL, filletR);
-    // At the market the old position buried the wick in the stair cheek.
-    // Rest the entire reservoir on its 28 cm coping, clear of the plinth.
-    if(spec.id==='choragos-house-south' && !isParallelStair){
-      const x=-(stairPlan.landingHalfW+.12), z=hd+landingDepth*.58;
-      addAtticOilLamp(x,.295,z,-.62,1.05,terraGeos,lampGeos);
-      addContactShadowDecals(g,[[x,.297,z,.153,.153]],mats.contactShadow);
-    }else{
-      addAtticOilLamp(hermX + 0.12, hermBaseY + 0.12, hermZ + 0.16, 0.45, 1.05, terraGeos, lampGeos);
-    }
+    const wrap=part=>part.translate(hermX,hermBaseY,hermZ);
+    const garland=shoulderGarland(bSeed);
+    vineWoodGeos.push(...garland.hooks.map(wrap));
+    for(const twig of garland.sprigs)addTwig(twig,wrap);
+    fillets.push(...garland.ribbons.map(wrap));
+    // The lamp sits entirely on the coping, clear of the shaft.
+    const {lamp}=porch;
+    addAtticOilLamp(lamp.x,lamp.y,lamp.z,-.62,1.05,terraGeos,lampGeos);
 
-    // RIGHT WALL PLANE STORYTELLING (`02`): Forged bronze wall hook holding a woven Choragic olive-laurel victory wreath (`stephanos`)
-    const wrX = doorW * 0.5 + 1.38;
-    const wrY = 1.78;
-    bronzeGeos.push(
-      cylG(0.014, 0.018, 0.10, 7, wrX, wrY + 0.22, hd + 0.05, Math.PI * 0.5, 0, 0),
-      normalizeGeo(new THREE.TorusGeometry(0.028, 0.008, 6, 10).translate(wrX, wrY + 0.21, hd + 0.095)),
-    );
-    vineWoodGeos.push(normalizeGeo(new THREE.TorusGeometry(0.21, 0.022, 7, 16).translate(wrX, wrY, hd + 0.065)));
-    for (let wi = 0; wi < 6; wi++) {
-      const a = (wi / 6) * Math.PI * 2 + 0.25;
-      const wc = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.22), mats.ivyClusterCard);
-      wc.position.set(wrX + Math.cos(a) * 0.20, wrY + Math.sin(a) * 0.20, hd + 0.088 + (wi % 2) * 0.012);
-      wc.rotation.z = a + 0.6;
-      wc.castShadow = false;
-      wc.userData.castShadow = false;
-      g.add(wc);
-    }
-    // Twin trailing faded crimson/ochre festival ribbons hanging beneath the victory wreath
-    const ribL = new THREE.Mesh(boxG(0.026, 0.28, 0.008, wrX - 0.04, wrY - 0.30, hd + 0.072, 0, 0,  0.14), mats.crimsonCloth);
-    const ribR = new THREE.Mesh(boxG(0.024, 0.24, 0.008, wrX + 0.05, wrY - 0.28, hd + 0.072, 0, 0, -0.18), mats.saffronCloth);
-    ribL.castShadow = false; ribL.userData.castShadow = false;
-    ribR.castShadow = false; ribR.userData.castShadow = false;
-    g.add(ribL, ribR);
-
-    // Break up large empty cream doorway wall (`02`): warm fired terracotta water jar + pitcher + grounded wicker basket (cleanly spaced clear of potted plant!)
-    if (!isParallelStair) {
-      furnish(g, 'ceramic_vase_01',  { x: doorW * 0.5 + 1.38, y: -0.02, z: hd + 0.40, ry:  0.42, scale: 0.76 });
-      furnish(g, 'ceramic_vase_04',  { x: doorW * 0.5 + 1.64, y: -0.02, z: hd + 0.52, ry: -0.65, scale: 0.56 });
-      furnish(g, 'wicker_basket_02', { x: doorW * 0.5 + 1.98, y: -0.02, z: hd + 0.46, ry: -0.52, scale: 0.94 });
-    } else {
-      furnish(g, 'ceramic_vase_01',  { x: closedSide * 0.98, y: 0.0, z: hd + 1.14, ry:  0.42, scale: 0.72 });
-      furnish(g, 'wicker_basket_02', { x: closedSide * 1.40, y: 0.0, z: hd + 0.76, ry: -0.52, scale: 0.86 });
-    }
+    // Keep the entire wreath in the bay between the jamb and the sill.
+    const wrX=2.02,wrY=1.76;
+    const hang=part=>part.translate(wrX,wrY,hd);
+    const wreath=oliveWreath(bSeed);
+    bronzeGeos.push(hang(wreath.pin),hang(wreath.eye));
+    for(const twig of wreath.sprigs)addTwig(twig,hang);
+    fillets.push(...wreath.ribbons[0].map(hang));
+    saffron.push(...wreath.ribbons[1].map(hang));
 
     // LEFT WALL PLANE: Weathered Attic owner inscription on House of Nikias (`ΟΙΚΙΑ ΝΙΚΙΟΥ ΧΟΡΗΓΟΥ · ΤΡΙΠΟΔΩΝ Δ`)!
     if (spec.id === 'house-of-nikias') {
       addWallDecal(g, -doorW * 0.5 - 1.54, 1.40, hd + 0.044, 1.32, 0.42, 0, mats.nikiasInscription);
 
-      // WEATHERED CEDAR GRAPEVINE SHADE PERGOLA / TRELLIS overhanging both upper porch wall planes (`castShadow = true`!)
-      // Casts genuine dappled Mediterranean afternoon trellis shadows across the large flat cream wall planes on `02`!
-      const pgY = 3.46;
-      const pgSpan = Math.min(w - 0.9, 8.6);
-      const pgDepth = 1.18;
-      // Longitudinal cedar front rail + wall ledger + 4 diagonal wall knee-brackets
-      pergolaGeos.push(
-        boxG(pgSpan, 0.11, 0.11, 0, pgY, hd + pgDepth - 0.06),
-        boxG(pgSpan, 0.10, 0.08, 0, pgY + 0.04, hd + 0.04),
-      );
-      for (const bkx of [-pgSpan * 0.46, -doorW * 0.5 - 0.72, doorW * 0.5 + 0.72, pgSpan * 0.46]) {
-        pergolaGeos.push(
-          boxG(0.10, 0.10, pgDepth, bkx, pgY - 0.04, hd + pgDepth * 0.5),
-          boxG(0.08, 0.78, 0.08, bkx, pgY - 0.34, hd + 0.32, 0.72, 0, 0),
-        );
-      }
-      // 11 spaced weathered cedar pergola cross-slats casting crisp rhythmic afternoon shadows across the stucco!
-      const slatCount = 11;
-      for (let si = 0; si < slatCount; si++) {
-        const sx = -pgSpan * 0.47 + (si / (slatCount - 1)) * (pgSpan * 0.94);
-        pergolaGeos.push(boxG(0.075, 0.065, pgDepth + 0.14, sx, pgY + 0.07, hd + pgDepth * 0.52));
-      }
-      // Draped Mediterranean grapevines & trailing tendrils hanging organically across the cedar shade pergola!
-      for (const vx of [-2.45, -0.95, 1.35, 2.75]) {
-        const sw = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.54), mats.grapeVineSwag);
-        sw.position.set(vx, pgY - 0.18, hd + pgDepth - 0.04);
-        sw.rotation.y = (vx > 0 ? -0.10 : 0.10);
-        sw.castShadow = false;
-        sw.userData.castShadow = false;
-        g.add(sw);
-      }
-      // 3D branching climbing vine climbing up the outer right edge of the porch to feed the grapevine pergola!
-      addClimbingIvyCluster(g, doorW * 0.5 + 2.28, 0.08, hd + 0.06, pgY - 0.10, 1.15, 'z', 1, vineWoodGeos, mats.ivyClusterCard, 41);
+      const root=stairPlan.toWorld(vineRoot.x,hd+vineRoot.z);
+      const plant=porchVine(heightAt(...root)-floorY);
+      for(const piece of [...plant.frame,...plant.slats,...plant.braces])
+        pergolaGeos.push(piece.translate(0,0,hd));
+      vineWoodGeos.push(mountVine(g,plant,mats,0,0,hd,true));
     }
   }
 
@@ -6699,46 +5173,24 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     shellFloorMat
   );
   floorMesh.receiveShadow = true;
+  floorMesh.userData.roomContact=spec.id+'/floor';
+  rainExposure(floorMesh.geometry,spec);
   floorMesh.castShadow = false;
   floorMesh.userData.castShadow = false;
   g.add(floorMesh);
 
-  // Leap (b) Exterior Doorway Prop Contact Shadows (bench, amphora, potted plant, wicker basket, broom)
-  // (Exterior wall damp band & drip streaks are owned solely by `src/materials/marble.js` — ZERO decal stacking or barcode combs!)
-  const extShadows = [];
-  if (!isParallelStair) {
-    extShadows.push(
-      [ doorW * 0.5 + 0.96, -0.015, hd + 0.48, 0.54, 0.54],
-      [ doorW * 0.5 + 1.38, -0.015, hd + 0.40, 0.48, 0.48],
-      [ doorW * 0.5 + 1.64, -0.015, hd + 0.52, 0.42, 0.42],
-      [ doorW * 0.5 + 1.98, -0.015, hd + 0.46, 0.76, 0.76],
-      [ doorW * 0.5 + 0.40,  0.004, hd + 0.44, 0.36, 0.36],
-    );
-    if (isCommercial) {
-      extShadows.push([-doorW * 0.5 - 0.92, -0.015, hd + 0.46, 0.68, 0.68]);
-    } else {
-      extShadows.push(
-        [-1.98, -0.015, hd + 0.42, 0.78, 0.74],
-        [-hw * 0.58, -0.015, hd + 0.36, 2.05, 0.78],
-      );
-    }
-  } else {
-    extShadows.push(
-      [closedSide * 1.38, 0.004, hd + 1.04, 0.56, 0.56],
-      [stairPlan.stairDir * (doorW * 0.5 + 0.22), 0.004, hd + 0.26, 0.34, 0.34],
-    );
-    if (isCommercial) {
-      extShadows.push([closedSide * 1.38, 0.004, hd + 0.42, 0.66, 0.66]);
-    } else {
-      extShadows.push(
-        [closedSide * 1.40, 0.004, hd + 0.42, 0.74, 0.72],
-        [closedSide * 0.98, 0.004, hd + 1.14, 0.50, 0.50],
-        [closedSide * 1.40, 0.004, hd + 0.76, 0.70, 0.70],
-      );
-    }
-  }
-  addContactShadowDecals(g, extShadows, mats.contactShadow);
+  addContactShadowDecals(g,porch.shadows,mats.contactShadow);
 
+  if(!charted){
+    const finish=spec.archetype==='andron_courtyard'?.49:.73;
+    const bed=safeMerge(facing);
+    if(plain){
+      bed.userData.houseCourses=facing.map((_,index)=>index*36);
+      darkWoodGeos.push(hewnHouseGeometry(safeMerge(joinery),{seed:bSeed+2,timber:true,quality:.34}));
+    }
+    stoneGeos.push(hewnHouseGeometry(bed,{seed:bSeed,quality:finish}));
+    if(surround.length)trimGeos.push(hewnHouseGeometry(safeMerge(surround),{seed:bSeed+1,quality:finish}));
+  }
   const wallMat = geometryOnly ? mats.limewash : plasterWallMaterial({ tint: spec.stuccoTint || 0xddd0ba });
   const addM = (geos, mat, cast = false) => {
     const merged = safeMerge(geos);
@@ -6747,8 +5199,14 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     m.castShadow = cast;
     m.userData.castShadow = cast;
     m.receiveShadow = true;
-    if(frontLight && [wallMat,mats.limestone,mats.palePoros,mats.marbleTrim].includes(mat))
-      lightFacade(m,facadeGrid(merged,hd),frontLight);
+    if(frontLight && [wallMat,mats.limestone,mats.palePoros,mats.marbleTrim].includes(mat)){
+      const previous=geos===stoneGeos?()=>{
+        const original=boxG(.22,.20,.24,-doorW*.5+.26,.10,hd-.78,0,.18,0);
+        const slab=safeMerge(geos.map(piece=>piece===stop?original:piece));
+        return {reference:facadeGrid(slab,hd),front:hd};
+      }:null;
+      lightFacade(m,facadeGrid(merged,hd),frontLight,previous);
+    }
     g.add(m);
   };
   addM(stoneGeos, mats.limestone, true);
@@ -6756,8 +5214,9 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
   addM(wallGeos, wallMat, true);
   addM(trimGeos, mats.marbleTrim, false);
   addM(courtTrimCastGeos, mats.marbleTrim, true); // courtyard Doric columns & peristyle architrave cast crisp sun shadows!
-  addM(woodGeos, mats.cedar, false);
-  addM(darkWoodGeos, mats.darkTimber, false);
+  // The shutters and lattices cast through the real apertures.
+  addM(woodGeos, mats.cedar, true);
+  addM(darkWoodGeos, mats.darkTimber, true);
   addM(pergolaGeos, mats.darkTimber, true); // exterior grapevine pergola casts real afternoon trellis shadows across 02 walls!
   addM(sootWoodGeos, mats.sootTimber, false);
   addM(roofGeos, mats.terracottaRoof, true);
@@ -6766,70 +5225,51 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
   addM(ironGeos, mats.wroughtIron, false);
   addM(lampGeos, mats.lampFlame, false);
   addM(vineWoodGeos, mats.vineStem, false);
-  addM(ropeGeos, mats.hempRope, false);
+  addM(sprigLeaves,mats.oliveLeafFallen,false);
+  addM(fillets,mats.crimsonCloth,false);
+  addM(saffron,mats.saffronCloth,false);
+  addM(ropeCharts(ropeGeos), mats.hempRope, false);
   addM(strawGeos, mats.strawDetritus, false);
 
   // 6. Framed Recessed-Panel Bronze-Studded Cedar Double Door Leaves (`thyra`) with Weathered Bronze Hinge Straps!
   const makeDoorLeaf = (side) => {
     const pivot = new THREE.Group();
-    pivot.position.set(side * (doorW * 0.5 - 0.04), 0.04, hd - 0.12);
-    const leafW = doorW * 0.48;
+    pivot.position.set(side*(doorW*.5-doorway.hinge),.04,hd-doorway.inset);
+    const leafW = doorway.leaf;
     const leafH = doorH - 0.08;
     const cx = -side * (leafW * 0.5);
 
-    const doorWoodFrame = [
-      boxG(0.13, leafH, 0.115, cx - leafW * 0.5 + 0.065, leafH * 0.5, 0),
-      boxG(0.13, leafH, 0.115, cx + leafW * 0.5 - 0.065, leafH * 0.5, 0),
-      boxG(leafW, 0.16, 0.115, cx, leafH - 0.08, 0),
-      boxG(leafW, 0.16, 0.115, cx, leafH * 0.48, 0),
-      boxG(leafW, 0.22, 0.115, cx, 0.11, 0),
-    ];
-    const doorWoodPanel = [
-      boxG(leafW - 0.06, leafH - 0.06, 0.055, cx, leafH * 0.5, 0),
-      boxG(0.05, leafH - 0.28, 0.072, cx, leafH * 0.5, 0), // central vertical recessed-panel mullion rib
-    ];
-    const leafM = new THREE.Mesh(safeMerge(doorWoodFrame), mats.darkTimber);
-    leafM.castShadow = false; leafM.userData.castShadow = false; leafM.receiveShadow = true;
-    const panelM = new THREE.Mesh(safeMerge(doorWoodPanel), mats.cedar);
-    panelM.castShadow = false; panelM.userData.castShadow = false; panelM.receiveShadow = true;
+    const {frame:doorWoodFrame,boards:doorWoodPanel}=panelledLeaf(
+      cx,leafW,leafH,spec.archetype==='andron_courtyard',spec.x*.83+spec.z*1.23);
+    const leafM = new THREE.Mesh(safeMerge(doorWoodFrame), geometryOnly ? mats.darkTimber : mats.doorFrame);
+    leafM.castShadow=leafM.userData.castShadow=leafM.receiveShadow=true;
+    const panelM = new THREE.Mesh(safeMerge(doorWoodPanel), geometryOnly ? mats.cedar : mats.doorCedar);
+    panelM.castShadow=panelM.userData.castShadow=panelM.receiveShadow=true;
+    leafM.userData.cutBoards=panelM.userData.cutBoards=true;
     pivot.add(leafM, panelM);
 
-    const doorBronze = [];
-    for (const ry of [0.14, leafH * 0.48, leafH - 0.10]) {
-      for (let bi = -2; bi <= 2; bi++) {
-        // Forged bronze dome-head stud bosses on BOTH outer & inner faces so open doors catch crisp highlights!
-        doorBronze.push(
-          cylG(0.024, 0.030, 0.032, 8, cx + bi * (leafW * 0.19), ry,  0.064, Math.PI * 0.5, 0, 0),
-          cylG(0.024, 0.030, 0.032, 8, cx + bi * (leafW * 0.19), ry, -0.064, Math.PI * 0.5, 0, 0),
-        );
-      }
-      // Weathered forged bronze horizontal strap hinges & pintle pivot collars along outer hinge stile (both faces!)
-      const strapW = leafW * 0.52;
-      const strapX = -side * (strapW * 0.5);
-      doorBronze.push(
-        boxG(strapW, 0.060, 0.024, strapX, ry,  0.066),
-        boxG(strapW, 0.060, 0.024, strapX, ry, -0.066),
-        cylG(0.038, 0.038, 0.105, 10, -side * 0.02, ry, 0),
-      );
+    const doorBronze=hingePins(leafH);
+    for(const y of [.14,leafH*.48,leafH-.10]){
+      const {straps,cap,bosses}=railFittings(spec,side,leafW,y);
+      doorBronze.push(...straps,cap,...bosses);
     }
     const knockerX = -side * (leafW * 0.72);
-    doorBronze.push(
-      cylG(0.082, 0.090, 0.034, 14, knockerX, 1.38,  0.060, Math.PI * 0.5, 0, 0),
-      cylG(0.072, 0.080, 0.030, 14, knockerX, 1.38, -0.060, Math.PI * 0.5, 0, 0),
-      normalizeGeo(new THREE.TorusGeometry(0.090, 0.019, 8, 14).translate(knockerX, 1.30,  0.086)),
-      normalizeGeo(new THREE.TorusGeometry(0.076, 0.016, 6, 12).translate(knockerX, 1.30, -0.078)),
-    );
+    for(const face of [-1,1]){
+      const {plate,stem,eye,ring,rivets}=ringPull(spec,knockerX,face);
+      doorBronze.push(plate,stem,eye,ring,...rivets);
+    }
     const bronzeM = new THREE.Mesh(safeMerge(doorBronze), mats.bronze);
+    bronzeM.receiveShadow = true;
     bronzeM.castShadow = false;
     bronzeM.userData.castShadow = false;
     pivot.add(bronzeM);
 
     // Subtle slender vertical hand-push patina along the inner stile of the RIGHT door leaf (`02`!)
     if (side > 0) {
-      const grimeGeo = new THREE.PlaneGeometry(0.22, 0.72);
-      for (const gz of [0.064, -0.064]) {
+      const grimeGeo = new THREE.PlaneGeometry(.114,.72);
+      for (const gz of [.0584,-.0584]) {
         const gm = new THREE.Mesh(grimeGeo, mats.handGrimeDecal);
-        gm.position.set(knockerX - 0.04, 1.32, gz);
+        gm.position.set(-leafW+.065, 1.32, gz);
         gm.castShadow = false;
         gm.userData.castShadow = false;
         pivot.add(gm);
@@ -6851,7 +5291,8 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     excludeMaterials: new Set([mats.lampFlame, mats.emberGlow]),
   });
 
-  return { group: g, floorY, stairRun: stairPlan.stairRun, stairPlan, leftDoor, rightDoor };
+  return { group: g, floorY, stairRun: stairPlan.stairRun, stairPlan, leftDoor, rightDoor,
+    openings:{...sideWinLayout,front,inset:wt*.5,court:courtOpening(spec),gable} };
 }
 
 // ============================================================================
@@ -6879,6 +5320,7 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
   const hearthStoneGeos = [];
   const basaltGeos = [];
   const brickGeos = [];
+  let kilnSoot;
   const terraGeos = [];
   const doliumGeos = [];
   const unfiredClayGeos = [];
@@ -6888,6 +5330,7 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
   const clothCrimson = [];
   const clothSaffron = [];
   const linenGeos = [];
+  const reedGeos = [];
   const ropeGeos = [];
   const strawGeos = [];
   const breadGeos = [];
@@ -6906,11 +5349,129 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
   const pigmentRedGeos = [];
   const pigmentBlackGeos = [];
   const wineSurfGeos = [];
+  function addOpenFire(x,y,z,stew){
+    const poses=fieldstoneRing(stew).map(p=>({...p,x:p.x+x,y,z:p.z+z}));
+    placeGlbProp(g,'stone_01',{instances:poses,castShadow:!stew});
+    const fire=openHearth(stew),place=g=>g.translate(x,y,z);
+    ashGeos.push(place(fire.ash));
+    charcoalGeos.push(...fire.charcoal.map(place));
+    emberGeos.push(...fire.embers.map(place));
+    charredLogGeos.push(...fire.fuel.map(place));
+  }
+  // Transform the whole rack once, including both halves of each handle
+  // and the cord in the plane of the plaque.
+  const mountRack=(x,y,z,yaw,rack,finish)=>{
+    const mount=part=>part.rotateY(yaw).translate(x,y,z);
+    const surface=(part,material)=>{
+      const mesh=new THREE.Mesh(mount(part),material);
+      mesh.receiveShadow=true;
+      mesh.castShadow=mesh.userData.castShadow=false;
+      g.add(mesh);
+    };
+    const {timber,linen,coil,herbs,ladle,painted,clay,gauges}=rack;
+    darkWoodGeos.push(mount(timber.board));
+    woodGeos.push(...timber.pegs.map(mount));
+    bronzeGeos.push(...timber.heads.map(mount));
+    if(linen){
+      surface(linen.cloth,finish);
+      linenGeos.push(mount(linen.loop));
+    }
+    if(coil)ropeGeos.push(...coil.turns.map(mount),mount(coil.tail));
+    if(ladle)bronzeGeos.push(mount(ladle.ring),mount(ladle.handle),mount(ladle.bowl));
+    if(herbs){
+      ropeGeos.push(...herbs.binds.map(mount));
+      woodGeos.push(...herbs.stems.map(mount));
+      oliveLeafGeos.push(...herbs.leaves.map(mount));
+    }
+    if(gauges){
+      woodGeos.push(mount(gauges.scale),...gauges.arms.map(mount));
+      darkWoodGeos.push(...gauges.cleats.map(mount),...gauges.marks.map(mount));
+      bronzeGeos.push(mount(gauges.collar));
+      for(const {tile,tie} of gauges.pieces){
+        terraGeos.push(mount(tile));
+        ropeGeos.push(mount(tie));
+      }
+    }
+    if(painted){
+      blackGlossGeos.push(mount(painted.body),...painted.handles.map(mount));
+      surface(painted.tondo,mats.halfPaintedKylix);
+      terraGeos.push(mount(clay.body),mount(clay.tondo),...clay.handles.map(mount),mount(rack.plaque));
+      ropeGeos.push(mount(rack.tie));
+      surface(rack.face,finish);
+    }
+  };
+
+  const entrance=entrancePegs(spec);
+  if(entrance){
+    const {x,y,hat,mantle,tablet,sieve}=entrance;
+    mountRack(x,y,hd-.05,Math.PI,entrance);
+    const hang=part=>part.rotateY(Math.PI).translate(x,y,hd-.05);
+    if(hat){
+      reedGeos.push(hang(hat.brim));
+      clothCrimson.push(hang(hat.band));
+      ropeGeos.push(hang(hat.tie));
+    }
+    if(mantle){
+      const cloth={linen:linenGeos,saffron:clothSaffron,madder:clothCrimson};
+      cloth[mantle.item].push(hang(mantle.body));
+      (mantle.item==='madder'?clothSaffron:clothCrimson).push(hang(mantle.border));
+    }
+    if(sieve){
+      woodGeos.push(hang(sieve.hoop));
+      reedGeos.push(...sieve.mesh.map(hang));
+      ropeGeos.push(hang(sieve.tie));
+    }
+    if(tablet){
+      woodGeos.push(hang(tablet.board));
+      scrollGeos.push(hang(tablet.face));
+      pigmentRedGeos.push(...tablet.ink.map(hang));
+      ropeGeos.push(hang(tablet.tie));
+    }
+  }
+  const bulbs=[];
+  for(const load of rafterLoads(spec)){
+    const {kind,x,beam,drop}=load;
+    const y=beam.y-drop,z=beam.z;
+    if(kind==='vine'){
+      for(const sign of [-1,1])ropeGeos.push(...suspension({...load,x:x+sign*.758,drop:.214}));
+      darkWoodGeos.push(mountVine(g,tavernVine(),mats,x,beam.y-.214,z,false));
+      continue;
+    }
+    ropeGeos.push(...suspension(load));
+    const mount=part=>part.translate(x,y,z);
+    if(kind==='basket'){
+      const {body,hoops,cords}=hangingBasket();
+      reedGeos.push(mount(body),...hoops.map(mount));
+      ropeGeos.push(...cords.map(mount));
+    }else if(kind==='onions'){
+      const {onions,cords}=onionBraid(x+z);
+      ropeGeos.push(...cords.map(mount));
+      for(const bulb of onions)bulbs.push({
+        ...bulb,x:x+bulb.x,y:y+bulb.y,z:z+bulb.z,
+      });
+    }else if(kind==='herbs'){
+      const {stems,binds,leaves}=herbBundle(x+z);
+      const hang=part=>mount(part.translate(-.15,0,-.109).scale(1.52,1.52,1.52));
+      woodGeos.push(...stems.map(hang));
+      ropeGeos.push(...binds.map(hang));
+      oliveLeafGeos.push(...leaves.map(hang));
+    }else if(kind==='dipper'){
+      const {ring,handle,bowl}=dipper();
+      for(const part of [ring,handle,bowl])
+        bronzeGeos.push(mount(part.translate(.15,-.013,-.105).scale(1.23,1.23,1.23).rotateY(x)));
+    }
+  }
+  if(bulbs.length)placeGlbProp(g,'yellow_onion',{instances:bulbs});
+
+  let workshop;
   let hearthLocal = [0.0, 1.35, -hd * 0.25];
   let hearthIntensity = 14.5;
   let hearthColor = 0xff822e;
   let sunPatchLocal = null;
   let sunPatchIntensity = 0;
+  // A table lamp is 95 mm above the wood. At that distance Three's
+  // inverse falloff is already clamped to 100, even before flicker.
+  const lampIntensity=.29;
   let sunPatchColor = 0xfff2d2;
 
   // 1. Per-Archetype Authentic 406 BCE Interior Wall Architecture (BREAKS CLONED ROOM SHELLS!)
@@ -6922,39 +5483,31 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
   const isAristocratic = archetype === 'andron_courtyard' || archetype === 'weaver_oikia';
   const sideWinLayout = getSideWindowLayout(archetype, d);
 
-  // Build exact interior wall lining geometry cleanly cut around THIS archetype's unique side windows!
-  const buildWallLiningGeos = () => {
-    const zMin = -hd + 0.04;
-    const zMax = hd - 0.04;
-    const geos = [boxG(w - 0.88, topH, 0.04, 0, topH * 0.5, -hd + 0.03)];
-    for (const side of [-1, 1]) {
-      const sx = side * (hw - 0.03);
-      const wins = (side < 0 ? sideWinLayout.left : sideWinLayout.right).slice().sort((a, b) => a.z - b.z);
-      if (!wins.length) {
-        geos.push(boxG(0.04, topH, zMax - zMin, sx, topH * 0.5, 0));
-        continue;
-      }
-      let cursor = zMin;
-      for (const win of wins) {
-        const wStart = win.z - win.w * 0.5;
-        const wEnd = win.z + win.w * 0.5;
-        if (wStart - cursor > 0.04) {
-          geos.push(boxG(0.04, topH, wStart - cursor, sx, topH * 0.5, (cursor + wStart) * 0.5));
-        }
-        geos.push(
-          boxG(0.04, win.sill, win.w, sx, win.sill * 0.5, win.z),
-          boxG(0.04, topH - (win.sill + win.h), win.w, sx, win.sill + win.h + (topH - (win.sill + win.h)) * 0.5, win.z),
-        );
-        cursor = wEnd;
-      }
-      if (zMax - cursor > 0.04) {
-        geos.push(boxG(0.04, topH, zMax - cursor, sx, topH * 0.5, (cursor + zMax) * 0.5));
-      }
+  const front=frontOpenings(spec);
+  // The 90 mm lining beds directly against the masonry. Keep the inside
+  // faces at the measurements used by the furnishings and painted bands.
+  const liningGeos=[boxG(w-.88,topH,.09,0,topH/2,-hd+.005)];
+  function lineWall(lo,hi,holes,box){
+    let cursor=lo;
+    const span=(a,b,base,top)=>{
+      if(b>a&&top>base)liningGeos.push(box(b-a,top-base,(a+b)/2,(base+top)/2));
+    };
+    for(const {u,w,h,sill} of holes){
+      const a=u-w/2,b=u+w/2;
+      span(cursor,a,0,topH);
+      span(a,b,0,sill);
+      span(a,b,sill+h,topH);
+      cursor=b;
     }
-    return geos;
-  };
-
-  const liningGeos = buildWallLiningGeos();
+    span(cursor,hi,0,topH);
+  }
+  for(const side of [-1,1]){
+    const windows=side<0?sideWinLayout.left:sideWinLayout.right;
+    lineWall(-hd+.04,hd-.04,windows.map(win=>({...win,u:win.z})),
+      (width,height,u,y)=>boxG(.09,height,width,side*(hw-.005),y,u));
+  }
+  lineWall(-hw-.02,hw+.02,front.map(win=>({...win,u:win.x})).sort((a,b)=>a.u-b.u),
+    (width,height,u,y)=>boxG(width,height,.09,u,y,hd-.005));
   const household = archetype === 'andron_courtyard' ? andronPlan(spec.id) : null;
   let liningMat = mats.plasterWarm;
   if (isAristocratic) {
@@ -6966,16 +5519,30 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
   }
   const fm = new THREE.Mesh(safeMerge(liningGeos), liningMat);
   fm.name = `interior-wall-lining:${archetype}`;
+  // Keep the dimensions on the mesh. Rooms with a shared plaster graph
+  // may have different spans. The last component is the smoke load.
+  fm.userData.roomFinish = [hw-.05, hd-.05, topH,
+    archetype==='bakery'?.94:archetype==='tavern'?.52:archetype==='pottery_workshop'?.48:.22];
   fm.castShadow = false;
   fm.userData.castShadow = false;
   fm.receiveShadow = true;
   g.add(fm);
 
   // Per-archetype architectural wall articulation (NEVER identical white marble pilasters across 04/05/06!)
-  addInteriorWindowArchitraves(hw, d, archetype, { trimGeos, darkWoodGeos });
+  addInteriorWindowArchitraves(hw,hd,sideWinLayout,front,isAristocratic,trimGeos,darkWoodGeos);
+  // Return the coursing to the inner jambs, clear of both moving leaves.
+  darkWoodGeos.push(boxG(doorway.width+.44,.16,.19,0,doorway.height+.08,hd-.041));
+  for(const sign of [-1,1]){
+    darkWoodGeos.push(boxG(.135,doorway.height,.17,sign*(doorway.width+.135)/2,doorway.height/2,hd-.041));
+    const start=doorway.width/2+.135,span=hw-start,centre=sign*(start+span/2);
+    if(isAristocratic)trimGeos.push(boxG(span,.05,.075,centre,1.05,hd-.05),
+      boxG(span,.04,.065,centre,1.25,hd-.05));
+    if(archetype==='pottery_workshop')stoneGeos.push(boxG(span,.07,.09,centre,workshopBase,hd-.05));
+  }
   const plateY = archetype === 'tavern' ? h - 0.24 : topH - 0.07;
   darkWoodGeos.push(
     boxG(w - 0.84, 0.14, 0.14, 0, plateY, -hd + 0.08),
+    boxG(w - 0.84, 0.14, 0.14, 0, plateY,  hd - 0.08),
     boxG(0.14, 0.14, d - 0.84, -hw + 0.08, plateY, 0),
     boxG(0.14, 0.14, d - 0.84,  hw - 0.08, plateY, 0),
   );
@@ -7000,15 +5567,15 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
       );
     }
   } else if (archetype === 'pottery_workshop') {
-    // 04 Pottery: rugged dressed stone socle ledge (`y = 0.86m`) + 3 rough-hewn dark timber wall posts (ZERO white marble pilasters!)
+    // Inside, the ledge and the post feet meet the stone at the same height.
     stoneGeos.push(
-      boxG(w - 0.84, 0.07, 0.09, 0, 0.86, -hd + 0.05),
-      boxG(0.09, 0.07, d - 0.84, -hw + 0.05, 0.86, 0),
-      boxG(0.09, 0.07, d - 0.84,  hw - 0.05, 0.86, 0),
+      boxG(w - 0.84, 0.07, 0.09, 0, workshopBase, -hd + 0.05),
+      boxG(0.09, 0.07, d - 0.84, -hw + 0.05, workshopBase, 0),
+      boxG(0.09, 0.07, d - 0.84,  hw - 0.05, workshopBase, 0),
     );
     for (const px of [-w * 0.36, 0.22, w * 0.36]) {
       darkWoodGeos.push(
-        boxG(0.16, topH - 0.86, 0.13, px, 0.86 + (topH - 0.86) * 0.5, -hd + 0.08),
+        boxG(0.16, topH - workshopBase, 0.13, px, workshopBase + (topH - workshopBase) * 0.5, -hd + 0.08),
         boxG(0.22, 0.12, 0.16, px, topH - 0.18, -hd + 0.09),
       );
     }
@@ -7016,7 +5583,7 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     addWallDecal(g, 0.0,         topH - 0.52, -hd + 0.068, w - 0.96, 1.12,  0,            mats.upperCornerShade);
     addWallDecal(g, -hw + 0.068, topH - 0.52, -0.35,       d - 1.40, 1.12,  Math.PI * 0.5, mats.upperCornerShade);
     addWallDecal(g,  hw - 0.068, topH - 0.68, -0.35,       d - 1.40, 1.38, -Math.PI * 0.5, mats.upperCornerShade);
-    // Subtle clay-slip splatters along lower side walls behind kick-wheel & workbench (removed polka-dot back wall decal!)
+    // Subtle clay-slip splatters along lower side walls behind wheel & workbench (removed polka-dot back wall decal!)
     addWallDecal(g, -hw + 0.065, 0.58, 0.45, 1.55, 0.92, Math.PI * 0.5, mats.claySlipPatch);
     addWallDecal(g,  hw - 0.065, 0.64, 1.05, 1.45, 0.88, -Math.PI * 0.5, mats.claySlipPatch);
   } else if (archetype === 'bakery') {
@@ -7056,87 +5623,67 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
   if (archetype === 'andron_courtyard') {
     const { rehearsal, tableX: tblX, lampX, couchX } = household;
     // A. Toned-Down Pale Weathered Poros Limestone Courtyard Wellhead (`Puteal`, shifted left & compact so axis opens cleanly to the Andron!)
-    const wellX = -2.32;
-    const wellZ = 0.80;
-    const wellParts = buildFlutedWellheadGeos(wellX, 0, wellZ, 0.38, 0.64);
+    const [wellX,wellZ] = court.well;
+    const wellParts=wellhead(wellX,wellZ);
     porosGeos.push(...wellParts.bodyGeos);
     wellRimGeos.push(...wellParts.rimGeos);
     const waterDisc = new THREE.Mesh(
-      cylG(0.28, 0.28, 0.04, 20, wellX, 0.42, wellZ),
+      liquidSurface(.2863,40).translate(wellX,.44,wellZ),
       mats.wellWater
     );
     waterDisc.castShadow = false;
     waterDisc.userData.castShadow = false;
     g.add(waterDisc);
-    // Braided hemp rope coiled naturally atop the weathered rim & dipping down into the cool water
-    for (let ci = 0; ci < 3; ci++) {
-      const coil = new THREE.TorusGeometry(0.11 - ci * 0.018, 0.012, 6, 12);
-      coil.rotateX(Math.PI * 0.5);
-      coil.translate(wellX + 0.20, 0.652 + ci * 0.020, wellZ + 0.18);
-      ropeGeos.push(normalizeGeo(coil));
-    }
-    ropeGeos.push(
-      handleTubeG([wellX + 0.18, 0.655, wellZ + 0.15], [wellX + 0.12, 0.67, wellZ + 0.06], [wellX + 0.05, 0.42, wellZ + 0.02], 0.011, 0, 0, 0),
-    );
-    placeGlbProp(g, 'wooden_bucket_01', { x: wellX + 0.56, y: 0.0, z: wellZ + 0.28, ry: 0.72, scale: 0.94 });
+    ropeGeos.push(wellRope(wellX,wellZ));
+    placeGlbProp(g,'wooden_bucket_01',{x:wellX+.56,y:.02,z:wellZ+.28,ry:.72,scale:.94});
     // Classical Greek bronze cauldron (`lebes`) on tripod stand w/ ring handles + wet terracotta hydria beside wellhead!
-    bronzeGeos.push(...buildBronzeLebesGeos(wellX - 0.46, 0.0, wellZ + 0.54, 0.92, 0.4));
-    terraGeos.push(...buildAtticHydriaGeos(wellX - 0.56, 0.0, wellZ + 0.34, 0.44, 0.5));
-    // Lived-in sunlit doorway vestibule (`02` sightline through open double doors):
-    // Classical cedar tripod amphora stand (`hypostaton`), fruit-filled wicker basket, potted herbs & alpha-cutout dried olive leaves!
-    addAmphoraTripodStand(-0.92, 0.0, 3.45, 0.42, darkWoodGeos, redFigGeos, ropeGeos);
-    placeGlbProp(g, 'wicker_basket_02', { x: 0.72, y: 0.0, z: 3.36, ry: -0.45, scale: 0.84 });
-    placeGlbProp(g, 'food_pomegranate_01', { x: 0.70, y: 0.28, z: 3.35, ry: 0.3, scale: 1.05 });
-    placeGlbProp(g, 'food_apple_01', { x: 0.78, y: 0.28, z: 3.39, ry: 1.1, scale: 1.02 });
-    placeGlbProp(g, 'potted_plant_02', { x: 0.86, y: 0.0, z: 2.66, ry: -1.1, scale: 0.94 });
+    bronzeGeos.push(...buildBronzeLebesGeos(wellX + .16, .02, wellZ + .764, 0.92, 0.4));
+    terraGeos.push(...buildAtticHydriaGeos(wellX - .292, .02, wellZ + .62, 0.44, 0.5));
+    const {jar:[jx,jz,jarAngle],basket:[bx,bz,yaw,scale]}=household.entrance;
+    addAmphoraTripodStand(jx,.02,jz,jarAngle,darkWoodGeos,rehearsal?terraGeos:redFigGeos,ropeGeos);
+    placeGlbProp(g,'wicker_basket_02',{castShadow:true,x:bx,y:.02,z:bz,ry:yaw,scale});
+    const basket=g=>g.scale(scale,scale,scale).rotateY(yaw).translate(bx,.02,bz);
+    const contents=basketContents(rehearsal);
+    if(rehearsal){
+      scrollGeos.push(...contents.rolls.map(basket));
+      ropeGeos.push(...contents.cords.map(basket));
+    }else{
+      linenGeos.push(basket(contents.liner));
+      for(const [id,x,z,angle] of contents.fruit){
+        const fruit=new THREE.Vector3(x,contents.top,z).multiplyScalar(scale)
+          .applyAxisAngle(new THREE.Vector3(0,1,0),yaw);
+        placeGlbProp(g,id,{x:bx+fruit.x,y:.02+fruit.y,z:bz+fruit.z,ry:angle,scale:.89});
+      }
+      placeGlbProp(g,'potted_plant_02',{x:1.26,y:.02,z:2.93,ry:-1.1,scale:.94});
+    }
     addFallenOliveLeaves(0.0, 0.024, 3.65, 22, 1.25, 1.35, oliveLeafGeos, 97);
     // Wet water-splash ring & darkened flagstone sheen around the courtyard wellhead & wooden water bucket (`<= 30%` opacity!)
     addSurfaceDecal(g, wellX + 0.14, 0.023, wellZ + 0.08, 1.88, 1.68, 0.25, mats.wellWetRing, 3);
-    // Lush terracotta potted Mediterranean plants & dwarf olive tree framed CLEANLY INSIDE `03`'s camera frustum (`sx = 11%` left, `sx = 90%` right)!
-    placeGlbProp(g, 'potted_plant_02', { x: wellX - 0.62, y: 0.02, z: wellZ - 0.36, ry:  0.85, scale: 0.92 });
-    placeGlbProp(g, 'potted_plant_02', { x:  3.32,        y: 0.02, z: -0.35,        ry: -1.15, scale: 1.24 });
-    placeGlbProp(g, 'potted_plant_02', { x:  3.68,        y: 0.02, z:  0.25,        ry:  1.95, scale: 0.92 });
-    // Potted dwarf Mediterranean olive tree in a ribbed terracotta planter framed cleanly in the far-left courtyard (`-3.45, -0.45`, `sx = 11%`!)
-    // Gnarled curving organic trunk + 5 spreading branches + airy sunlit silvery-olive canopy (`mats.oliveCanopyCard` — NEVER a dark blob!)
+    const planters=floorStock(spec);
+    mountFloorStock(g,planters,reedGeos);
+    // Plant the young olive in a clay jar. At Nikias's house two cut
+    // sprigs hang from the pins at either end of the rear weaving.
     {
-      const ox = -3.45, oz = -0.45;
-      terraGeos.push(buildPithosGeo(ox, 0.02, oz, 0.54));
-      darkWoodGeos.push(
-        handleTubeG([ox, 0.52, oz], [ox - 0.06, 0.88, oz + 0.05], [ox + 0.04, 1.24, oz - 0.02], 0.054, 0, 0, 0),
-        handleTubeG([ox + 0.03, 1.18, oz - 0.01], [ox + 0.24, 1.44, oz + 0.14], [ox + 0.48, 1.66, oz + 0.18], 0.026, 0, 0, 0),
-        handleTubeG([ox + 0.02, 1.20, oz - 0.02], [ox - 0.20, 1.48, oz - 0.12], [ox - 0.38, 1.74, oz - 0.18], 0.024, 0, 0, 0),
-        handleTubeG([ox + 0.04, 1.22, oz - 0.02], [ox + 0.10, 1.56, oz - 0.22], [ox + 0.22, 1.86, oz - 0.32], 0.022, 0, 0, 0),
-        handleTubeG([ox + 0.01, 1.16, oz + 0.02], [ox - 0.16, 1.38, oz + 0.20], [ox - 0.28, 1.58, oz + 0.32], 0.020, 0, 0, 0),
-        handleTubeG([ox + 0.04, 1.24, oz - 0.01], [ox + 0.30, 1.58, oz - 0.08], [ox + 0.46, 1.82, oz - 0.10], 0.018, 0, 0, 0),
-      );
-      for (const [dx, dy, dz, ry, sc] of [
-        [ 0.04, 1.68, -0.02, 0.35, 1.12],
-        [ 0.42, 1.66,  0.14, 1.15, 0.96],
-        [-0.32, 1.72, -0.14, 2.05, 0.94],
-        [ 0.18, 1.84, -0.26, 0.80, 0.92],
-        [-0.22, 1.56,  0.26, 1.65, 0.88],
-        [ 0.40, 1.80, -0.08, 2.55, 0.86],
-        [-0.08, 1.82,  0.10, 0.95, 0.90],
-      ]) {
-        const c1 = new THREE.Mesh(new THREE.PlaneGeometry(0.66 * sc, 0.48 * sc), mats.oliveCanopyCard);
-        c1.position.set(ox + dx, dy, oz + dz);
-        c1.rotation.set(0.22, ry, 0.14);
-        c1.castShadow = false; c1.userData.castShadow = false; c1.receiveShadow = true;
-        const c2 = c1.clone();
-        c2.rotation.set(-0.18, ry + Math.PI * 0.5, -0.12);
-        g.add(c1, c2);
-      }
+      const [ox,oz]=court.tree;
+      const [x,w]=household.hangings[0];
+      const rod=rehearsal?null:{x,w,y:3.50,z:-hd+.116};
+      const {branches,foliage,earth}=courtOlive(ox,oz,spec.id,rod);
+      terraGeos.push(storageJar(ox,.02,oz,.54));
+      darkWoodGeos.push(branches);
+      darkInsideGeos.push(earth);
+      const tree=new THREE.Mesh(foliage,mats.oliveGreen);
+      tree.receiveShadow=true;
+      tree.name='Court olive';
+      g.add(tree);
       addContactShadowDecals(g, [
         [ox,   0.020, oz,    0.88, 0.88, 0.0],
-        [3.32, 0.020, -0.35, 0.82, 0.82, 0.0],
-        [3.68, 0.020,  0.25, 0.68, 0.68, 0.0],
+        ...planters.map(({pose:{x,y,z,ry},w,d})=>[x,y,z,w+.24,d+.24,ry]),
       ], mats.contactShadow);
     }
 
     // B. Sculpted Domestic Altar of Zeus Herkeios in warm veined Pentelic marble & weathered poros (`trimGeos` + `stoneGeos` matching courtyard flags!)
     //    with carved recessed panel mouldings, stepped cyma base/cornice, volute bolsters w/ bronze rosettes & bronze libation phiale!
-    const altX = 2.08;
-    const altZ = 0.44;
+    const [altX,altZ] = court.altar;
     trimGeos.push(
       // Stepped Pentelic marble plinth & moulded cyma base matching sunlit columns & peristyle steps
       boxG(0.74, 0.075, 0.74, altX, 0.038, altZ),
@@ -7149,32 +5696,29 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
       boxG(0.085, 0.43, 0.085, altX + 0.20, 0.382, altZ + 0.20),
       // Upper horizontal moulded architrave rails & stepped crowning cornice
       boxG(0.50, 0.042, 0.50, altX, 0.578, altZ),
-      boxG(0.58, 0.048, 0.58, altX, 0.624, altZ),
+      boxG(0.58, 0.051, 0.58, altX, 0.6245, altZ),
       boxG(0.66, 0.068, 0.66, altX, 0.684, altZ),
       // Sculpted lateral volute bolsters (`pulvini`) crowning the altar table
-      cylG(0.054, 0.054, 0.64, 14, altX - 0.275, 0.738, altZ, Math.PI * 0.5, 0, 0),
-      cylG(0.054, 0.054, 0.64, 14, altX + 0.275, 0.738, altZ, Math.PI * 0.5, 0, 0),
+      cylG(0.054, 0.054, 0.64, 24, altX - 0.275, 0.763, altZ, Math.PI * 0.5, 0, 0),
+      cylG(0.054, 0.054, 0.64, 24, altX + 0.275, 0.763, altZ, Math.PI * 0.5, 0, 0),
     );
-    // Warm weathered poros inner recessed shaft core + carved central offering wreath medallion relief on camera-facing (+Z) face!
+    // The offering relief is cut into the face of the recessed shaft.
     stoneGeos.push(
       boxG(0.42, 0.41, 0.42, altX, 0.382, altZ),
-      normalizeGeo(new THREE.TorusGeometry(0.115, 0.018, 8, 18).translate(altX, 0.39, altZ + 0.214)),
-      boxG(0.18, 0.022, 0.024, altX, 0.255, altZ + 0.214),
+      rosette(.133).translate(altX,.39,altZ+.21),
     );
-    bronzeGeos.push(
-      // Patinated bronze volute end-rosettes on camera-facing bolster ends + small bronze libation `phiale` dish resting on front-left altar lip
-      cylG(0.036, 0.040, 0.016, 12, altX - 0.275, 0.738, altZ + 0.324, Math.PI * 0.5, 0, 0),
-      cylG(0.036, 0.040, 0.016, 12, altX + 0.275, 0.738, altZ + 0.324, Math.PI * 0.5, 0, 0),
-      latheG([[0.042, 0.00], [0.072, 0.014], [0.082, 0.026], [0.072, 0.027], [0.038, 0.008]], 14, altX - 0.16, 0.720, altZ + 0.22),
-      // Compact Classical Greek bronze altar fire-pan (`eschara` — no giant sink, no shiny bronze O-ring!)
-      latheG([
-        [0.15, 0.00], [0.18, 0.02], [0.23, 0.05], [0.25, 0.08],
-        [0.27, 0.095], [0.23, 0.095], [0.20, 0.06], [0.15, 0.025],
-      ], 16, altX, 0.722, altZ),
-    );
+    for(const side of [-1,1])for(const end of [-1,1]){
+      bronzeGeos.push(rosette(.045).rotateY(end<0?Math.PI:0)
+        .translate(altX+side*.275,.763,altZ+end*.32));
+    }
+    const fire=altarFire();
+    const offer=piece=>piece.translate(altX,.718,altZ);
+    bronzeGeos.push(offer(fire.dish),offer(fire.pan));
+    ashGeos.push(offer(fire.ash));
+    emberGeos.push(...fire.embers.map(offer));
+    charcoalGeos.push(...fire.charcoal.map(offer));
+    charredLogGeos.push(...fire.fuel.map(offer));
     addSurfaceDecal(g, altX, 0.024, altZ, 1.08, 1.08, 0.2, mats.columnBaseGrime, 3);
-    addAuthenticEmberHearth(altX, 0.76, altZ, 0.17, darkWoodGeos, charcoalGeos, emberGeos, ashGeos, splitEndGeos);
-    // Removed translucent grey smoke column above altar (read as a ghost pillar in front of the right kline!)
     // Scattered dried olive-brown alpha-cutout fallen leaves cleanly ON TOP of `03`'s `y = 0.020` sunlit courtyard flagstones!
     addFallenOliveLeaves(-0.35, 0.024, 1.25, 34, 2.85, 1.65, oliveLeafGeos, 19);
     addFallenOliveLeaves(-1.65, 0.024, 0.25, 14, 1.15, 0.95, oliveLeafGeos, 43);
@@ -7187,26 +5731,15 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     addSurfaceDecal(g, -1.35, 0.024, 0.92, 1.35, 1.65, -0.48, mats.wornTrafficPath, 2);
     addSurfaceDecal(g,  0.00, 0.024, -0.68, 3.85, 0.72,  0.00, mats.thresholdDustDecal, 2);
     // Classical Athenian household wall detail on upper back plaster (`03`): twin forged-bronze wall lamp sconces + sunlit silvery-olive laurel swag above tapestry + crisp afternoon sunlight slash!
-    for (const sx of [-2.88, 3.22]) {
-      bronzeGeos.push(
-        boxG(0.065, 0.28, 0.032, sx, 2.58, -hd + 0.06),
-        boxG(0.028, 0.028, 0.20, sx, 2.60, -hd + 0.15),
-        boxG(0.024, 0.18, 0.024, sx, 2.52, -hd + 0.11, -0.65, 0, 0),
-        cylG(0.064, 0.044, 0.030, 12, sx, 2.62, -hd + 0.23),
-      );
-      addAtticOilLamp(sx, 2.64, -hd + 0.23, sx < 0 ? 0.4 : -0.4, 1.05, terraGeos, emberGeos);
+    for(const sx of [-2.02,2.02]){
+      bronzeGeos.push(...lampBracket().map(part=>part.translate(sx,2.64,-hd+.05)));
+      addAtticOilLamp(sx,2.64,-hd+.229,sx<0?.4:-.4,1.05,terraGeos,lampGeos);
     }
-    for (const [gx, gy, grz] of rehearsal ? [] : [[-0.58, 3.30, -0.18], [0.0, 3.34, 0.02], [0.58, 3.30, 0.18]]) {
-      const gar = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.34), mats.oliveCanopyCard);
-      gar.position.set(gx, gy, -hd + 0.11);
-      gar.rotation.z = grz;
-      gar.castShadow = false; gar.userData.castShadow = false; gar.receiveShadow = true;
-      g.add(gar);
-    }
-    // Crisp warm Mediterranean afternoon sunlight slash across the upper-right back wall & central mosaic border!
+    // Keep the reflected courtyard light faint and broad. The real
+    // colonnade already breaks the sun across the plaster and mosaic.
     addWallDecal(g, 0.65, 2.25, -hd + 0.068, 3.85, 2.15, 0, mats.andronSunSlash);
     addSurfaceDecal(g, 0.25, 0.170, -2.55, 3.45, 2.05, 0.18, mats.andronSunSlash, 4);
-    // Sharpen open-compluvium sunlit courtyard floor vs shaded roofed peristyle eave contrast (`03` Mediterranean sun relief!)
+    // Low-frequency bounce below the courtyard opening.
     addSurfaceDecal(g, -0.15, 0.028,  1.05, 4.45, 2.95, 0.06, mats.courtyardSunPatch, 4);
     addSurfaceDecal(g, -3.65, 0.025,  0.85, 1.85, 4.25, 0.00, mats.peristyleEaveShade, 2);
     addSurfaceDecal(g,  3.55, 0.025,  0.95, 1.95, 4.25, 0.00, mats.peristyleEaveShade, 2);
@@ -7219,34 +5752,33 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     addWallDecal(g,  hw - 0.070, 1.92, -0.45, 1.45, 0.95, -Math.PI * 0.5, mats.andronSunSlash);
 
     // C. Raised Classical ANDRON Dining Hall with Pebble-Mosaic Floor (`atticMosaicFloorMaterial`)!
-    const andronW = w - 1.15;
-    const andronD = 3.55;
+    const {depth:andronD,rise,inset,border}=portico[archetype];
+    const andronW=w-inset;
     const andronZ = -hd + andronD * 0.5 + 0.05;
-    const platY = 0.16;
     trimGeos.push(
-      boxG(andronW, platY, andronD, 0, platY * 0.5, andronZ),
-      boxG(andronW + 0.08, 0.045, 0.14, 0, platY - 0.015, andronZ + andronD * 0.5 + 0.04),
+      boxG(andronW, rise, andronD, 0, rise * 0.5, andronZ),
+      boxG(andronW + 0.08, 0.045, 0.14, 0, rise - 0.015, andronZ + andronD * 0.5 + 0.04),
     );
-    const mosGeo = new THREE.PlaneGeometry(andronW - 0.24, andronD - 0.24);
+    const platY=rise+.008;
+    const mosGeo = new THREE.PlaneGeometry(andronW-2*border, andronD-2*border);
     mosGeo.rotateX(-Math.PI * 0.5);
-    const mosaicMat = mats.getMosaicFloor(andronW - 0.24, andronD - 0.24);
-    const mosaicMesh = new THREE.Mesh(mosGeo, mosaicMat);
-    mosaicMesh.position.set(0, platY + 0.008, andronZ);
+    const design=[andronW-2*border,andronD-2*border,rehearsal?2:0,rehearsal?6:8];
+    const mosaicMesh = new THREE.Mesh(mosGeo, mats.getMosaicFloor(...design));
+    mosaicMesh.userData.roomFinish = design;
+    mosaicMesh.userData.roomContact=spec.id+'/mosaic';
+    mosaicMesh.position.set(0, platY, andronZ);
     mosaicMesh.receiveShadow = true;
     mosaicMesh.castShadow = false;
     mosaicMesh.userData.castShadow = false;
     g.add(mosaicMesh);
 
-    // Solid-pot Mediterranean herb planters along the sunlit peristyle colonnade (axis `x ∈ [-1.55, +1.55]` to Andron stays 100% OPEN!)
-    placeGlbProp(g, 'potted_plant_02', { x: -3.08, y: platY, z: -1.86, ry:  1.55, scale: 1.06 });
-    placeGlbProp(g, 'potted_plant_02', { x:  3.04, y: platY, z: -1.94, ry: -0.92, scale: 0.92 });
+    const {couches:klinai,plants,stool,chest}=andronSeating(spec);
+    for(const [x,z,ry,scale] of plants)placeGlbProp(g,'potted_plant_02',{x,y:platY,z,ry,scale});
     const lmX = -2.62, lmZ = -hd + 0.26, lmRy = 0.04, lmW = 1.06, lmH = 1.84;
     const wb03X = -1.78, wb03Z = -0.76;
     if (!rehearsal) {
-      // 3 foreground CC0 scanned potted plants flanking the left & right Doric columns along the colonnade!
-      placeGlbProp(g, 'potted_plant_02', { x: -2.02, y: 0.02,  z: -1.52, ry:  0.55, scale: 1.18 });
-      placeGlbProp(g, 'potted_plant_02', { x:  1.98, y: 0.02,  z: -1.48, ry: -1.25, scale: 1.12 });
-      placeGlbProp(g, 'potted_plant_02', { x:  2.52, y: 0.14,  z: -0.68, ry: -1.75, scale: 1.04 });
+      // The inner two pots used to be buried in the dining platform.
+      placeGlbProp(g,'potted_plant_02',{x:2.52,y:.14,z:-.68,ry:-1.75,scale:1.04});
       // AUTHENTIC 406 BCE WALL-LEANING UPRIGHT GREEK WARP-WEIGHTED WEAVING LOOM (`Histos`)!
       // Leans physically back (`0.13 rad`) against the sunlit back portico wall (`x = -2.62, z = -hd + 0.26`, cleanly BELOW the shrine alcove & LEFT of the pilaster, ZERO freestanding railing look!)
       const lmCos = Math.cos(lmRy), lmSin = Math.sin(lmRy);
@@ -7271,52 +5803,42 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
         lmRod(0.020, lmW + 0.12, 0.72,  0.04),       // lower heddle rod
         lmRod(0.018, lmW + 0.08, 0.52,  0.07),       // lower shed rod
       );
-      // Taller richly woven Attic wool cloth (72% woven cloth + 48 fine vertical warp threads!)
-      const loomClothM = new THREE.Mesh(new THREE.PlaneGeometry(lmW - 0.10, 1.48), mats.halfWovenCloth);
-      loomClothM.position.set(...lmLoc(0, 1.04, -0.01));
-      loomClothM.rotation.order = 'YXZ';
-      loomClothM.rotation.y = lmRy;
-      loomClothM.rotation.x = -0.13;
-      loomClothM.castShadow = false;
-      loomClothM.userData.castShadow = false;
-      loomClothM.receiveShadow = true;
+      const textile=nikiasLoom(lmW);
+      const mount=part=>part.rotateY(lmRy).translate(...lmLoc(0,0,0));
+      const loomClothM=new THREE.Mesh(safeMerge(textile.cloth.map(mount)),mats.halfWovenCloth);
+      loomClothM.castShadow=loomClothM.userData.castShadow=false;
+      loomClothM.receiveShadow=true;
       g.add(loomClothM);
-      // 12 Small Staggered Pyramidal Terracotta Loom-Weights (`agnuthes`) tensioning the 48 fine warp threads!
-      for (let wi = 0; wi < 12; wi++) {
-        const wx = -lmW * 0.42 + (wi / 11) * (lmW * 0.84);
-        const wy = 0.22 + (wi % 2) * 0.04;
-        terraGeos.push(latheG([[0.022, 0], [0.026, 0.030], [0.011, 0.078]], 6, ...lmLoc(wx, wy, 0.09)));
-      }
+      clothCrimson.push(...textile.stripes.map(mount));
+      terraGeos.push(...textile.weights.map(loomWeightFinish).map(mount));
+      linenGeos.push(...textile.warp.map(mount),...textile.ties.map(mount));
       // Authentic 406 BCE Woven Wool Basket (`Kalathos`) brimming with unspun cream & madder-dyed wool skeins + wooden drop-spindle (`atraktos`) by left column!
-      placeGlbProp(g, 'wicker_basket_02', { x: wb03X, y: 0.02, z: wb03Z, ry: 0.35, scale: 0.94 });
-      const woolPuff = (ox, oy, oz, rx, ry, rz, arr) => {
-        const sp = new THREE.IcosahedronGeometry(1.0, 1);
-        sp.scale(rx, ry, rz);
-        sp.translate(wb03X + ox, oy, wb03Z + oz);
-        arr.push(normalizeGeo(sp));
-      };
-      woolPuff(-0.04, 0.33, -0.02, 0.125, 0.088, 0.115, linenGeos);
-      woolPuff( 0.06, 0.34,  0.04, 0.110, 0.080, 0.100, clothCrimson);
-      woolPuff(-0.01, 0.39,  0.02, 0.095, 0.068, 0.090, linenGeos);
-      // Leaning cedar drop-spindle (`atraktos`) with terracotta whorl resting naturally across the wool basket rim!
-      woodGeos.push(cylG(0.008, 0.006, 0.36, 7, wb03X + 0.08, 0.39, wb03Z + 0.07, 0.25, 0.42, -0.72));
-      terraGeos.push(cylG(0.026, 0.018, 0.024, 10, wb03X + 0.02, 0.34, wb03Z + 0.04, 0.25, 0.42, -0.72));
+      placeGlbProp(g, 'wicker_basket_02', {castShadow:true, x: wb03X, y: 0.02, z: wb03Z, ry: 0.35, scale: 0.94 });
+      const place=geo=>geo.scale(.94,.94,.94).rotateY(.35).translate(wb03X,.02,wb03Z);
+      const filling=basketWool(true);
+      linenGeos.push(...filling.raw.map(place));
+      clothCrimson.push(...filling.madder.map(place));
+      woodGeos.push(place(filling.spindle));
+      terraGeos.push(place(filling.whorl));
     }
 
     // Open-sky sunlit courtyard: gentle warm altar glow so pale poros altar crown never blows out hot orange!
     hearthLocal = [altX, 1.24, altZ];
     hearthIntensity = 3.2;
     hearthColor = 0xffb26b;
-    // The sponsor's lyre occupies the clear panel between the blue cloths.
-    for (const [x, width, height] of household.hangings) {
-      const cloth = new THREE.Mesh(buildHangingTapestryGeo(width, height),
-        rehearsal ? mats.tapestryBlueCloth : mats.tapestryCloth);
-      cloth.position.set(x, 3.48 - height / 2, -hd + .122);
-      cloth.castShadow = cloth.userData.castShadow = false;
-      cloth.receiveShadow = true;
-      g.add(cloth);
-      darkWoodGeos.push(cylG(.028, .028, width + .22, 8, x, 3.50, -hd + .122, 0, 0, Math.PI / 2));
-    }
+    // Both the rear and side rods are pinned to the interior plaster.
+    const hang=(x,y,z,yaw,width,height,mat)=>{
+      const {cloth,rod,pins,rings,fringe}=wallHanging(width,height,x);
+      const seat=part=>part.rotateY(yaw).translate(x,y,z);
+      const fabric=new THREE.Mesh(seat(cloth),mat);
+      fabric.castShadow=fabric.userData.castShadow=fabric.receiveShadow=true;
+      g.add(fabric);
+      darkWoodGeos.push(seat(rod));
+      bronzeGeos.push(...[...pins,...rings].map(seat));
+      linenGeos.push(...fringe.map(seat));
+    };
+    for(const [x,width,height] of household.hangings)
+      hang(x,3.50,-hd+.116,0,width,height,rehearsal?mats.tapestryBlueCloth:mats.tapestryCloth);
     if (rehearsal) {
       const lyre = wallLyre(-hd + .05);
       darkWoodGeos.push(...lyre.wood.map(normalizeGeo));
@@ -7324,30 +5846,37 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
       scrollGeos.push(...lyre.strings.map(normalizeGeo));
     }
     // Left bay: Flush rectangular household shrine alcove w/ weathered cedar lintel & bronze votive (NO white arched mini-oven!)
-    addFlushWallAlcove(-3.12, 2.34, -hd + 0.05, 0, 'timber_shrine', {
-      woodGeos, darkWoodGeos, darkInsideGeos, terraGeos, unfiredClayGeos, blackGlossGeos, bronzeGeos, emberGeos,
+    addFlushWallAlcove(-3.12, 2.34, -hd + 0.05, 0, rehearsal?'choragos_shrine':'timber_shrine', {
+      woodGeos, darkWoodGeos, terraGeos, unfiredClayGeos, blackGlossGeos, bronzeGeos, lampGeos,
     });
-    // Right bay: Asymmetric weathered cedar corbel shelf with clustered Attic Red-Figure amphora, small oinochoe & kylix!
-    woodGeos.push(boxG(1.42, 0.06, 0.36, 3.12, 2.08, -hd + 0.22));
-    darkWoodGeos.push(
-      boxG(0.07, 0.16, 0.28, 2.62, 1.97, -hd + 0.18),
-      boxG(0.07, 0.16, 0.28, 3.62, 1.97, -hd + 0.18),
-    );
-    redFigGeos.push(...buildAtticAmphoraGeos(2.78, 2.11, -hd + 0.22, 0.58, 0.35));
-    blackGlossGeos.push(
-      ...buildAtticOinochoeGeos(3.26, 2.11, -hd + 0.24, 0.32, -0.55),
-      ...buildAtticKylixGeos(3.56, 2.11, -hd + 0.20, 0.95, 0.4, 0.0),
-    );
+    const wallShadows=[];
+    if(chest){
+      const [x,z,w,d,h,yaw]=chest;
+      addFurniture(cedarChest(w,h,d),x,platY,z,yaw,woodGeos,darkWoodGeos,bronzeGeos);
+      const rack=costumePegs(),rackX=3.109,rackY=2.633;
+      mountRack(rackX,rackY,-hd+.05,0,rack);
+      const hang=part=>part.translate(rackX,rackY,-hd+.05);
+      clothSaffron.push(hang(rack.gold.body),hang(rack.scarlet.border));
+      clothCrimson.push(hang(rack.scarlet.body),hang(rack.gold.border),hang(rack.hat.band));
+      reedGeos.push(hang(rack.hat.brim));
+      ropeGeos.push(hang(rack.hat.tie));
+      const jarX=x-.34*Math.cos(yaw),jarZ=z+.34*Math.sin(yaw);
+      redFigGeos.push(...ornament(buildAtticAmphoraGeos(jarX,platY+h,jarZ,.58,.35),'garland'));
+      wallShadows.push([x,platY,z,w+.22,d+.22,yaw],[jarX,platY+h,jarZ,.34,.34]);
+    }else{
+      const display=andronShelf(hd);
+      woodGeos.push(display.shelf);
+      darkWoodGeos.push(...display.brackets);
+      redFigGeos.push(...display.jar);
+      blackGlossGeos.push(...display.pitcher,...display.cup);
+      bronzeGeos.push(...display.cauldron);
+      wallShadows.push(...display.shadows);
+    }
     // Clean airy open-sky Mediterranean sunbeams slanting from peristyle compluvium (ZERO fuzzy white bokeh spots over back cream plaster!)
     addWindowLightShaft(g, -0.65, 2.05, -0.85, 3.45, 1.55, 0.15, -0.52, mats.courtyardSunShaft);
     addWindowLightShaft(g,  0.95, 1.85,  0.55, 3.25, 1.45, -0.12, -0.48, mats.courtyardSunShaft);
 
-    // E. 3 Sculpted Lathe-Turned Cedar KLINAI Couches + Pillowed Wool Mattresses + Folded Draped Wool Throws!
-    const klinai = [
-      { x: couchX, z: -hd + 0.88, ry: 0.02, hasThrow: !rehearsal, throwOff: 0.48 },
-      { x: -hw + 0.96, z: -hd + 2.36, ry: Math.PI * 0.5 - 0.03, hasThrow: false, throwOff: 0 },
-      { x:  hw - 0.96, z: -hd + 2.42, ry: -Math.PI * 0.5 + 0.04, hasThrow: true, throwOff: -0.35 },
-    ];
+    // Turn each frame, headboard and mantle together.
     const wool = rehearsal ? clothSaffron : clothCrimson;
     const piping = rehearsal ? clothCrimson : clothSaffron;
     for (const k of klinai) {
@@ -7371,35 +5900,53 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
       const [hx1, hy1, hz1] = loc(-0.98, legH + 0.24, 0);
       const [hx2, hy2, hz2] = loc(-1.08, legH + 0.44, 0);
       darkWoodGeos.push(
-        boxG(0.11, 0.36, 0.86, hx1, hy1, hz1, 0, k.ry, 0.34),
+        // Incline the board along the couch before turning the whole
+        // piece, so both shoulders meet the cylindrical head rail.
+        new THREE.BoxGeometry(.11,.36,.86).rotateZ(.34).rotateY(k.ry).translate(hx1,hy1,hz1),
         cylG(0.075, 0.075, 0.88, 12, hx2, hy2, hz2, Math.PI * 0.5, k.ry, 0),
       );
       const [bfx, bfy, bfz] = loc(-1.08, legH + 0.44, 0.46);
       bronzeGeos.push(cylG(0.068, 0.078, 0.06, 12, bfx, bfy, bfz, Math.PI * 0.5, k.ry, 0));
 
-      const [mx, my, mz] = loc(0.04, legH + 0.19, 0);
-      wool.push(buildKlineMattressGeo(1.90, 0.18, 0.80, mx, my, mz, k.ry));
-      const [vx, vy, vz] = loc(0.04, legH - 0.04, 0.43);
-      wool.push(boxG(1.86, 0.22, 0.03, vx, vy, vz, 0, k.ry, 0));
-      const [gx, gy, gz] = loc(0.04, legH - 0.13, 0.44);
-      piping.push(boxG(1.86, 0.04, 0.032, gx, gy, gz, 0, k.ry, 0));
+      const covers=klineCovers(k.x+k.z);
+      const dress=geo=>geo.rotateY(k.ry).translate(k.x,platY,k.z);
+      wool.push(...covers.wool.map(dress));
+      piping.push(...covers.trim.map(dress));
 
       const [px, py, pz] = loc(-0.62, legH + 0.27, 0);
       placeGlbProp(g, 'throw_pillows_01', { x: px, y: py, z: pz, ry: k.ry + Math.PI * 0.5 + 0.14, scale: 0.84 });
 
       // Draped folded woven Attic wool throw casually laid across foot of couch!
-      if (k.hasThrow) {
-        const [tx, ty, tz] = loc(k.throwOff, legH + 0.30, 0.08);
-        addDrapedWoolThrow(g, tx, ty, tz, k.ry + 0.09, mats.woolThrow);
+      if (rehearsal && k === klinai[0]) {
+        const mantle = rehearsalMantle();
+        const place = geo => geo.rotateY(k.ry).translate(k.x, platY, k.z);
+        const blue = new THREE.Mesh(place(mantle.blue), mats.mantleBlue);
+        blue.name = 'Choragos folded mantle';
+        blue.receiveShadow = blue.castShadow = true;
+        g.add(blue);
+        clothSaffron.push(normalizeGeo(place(mantle.saffron)),
+          ...mantle.fringe.map(thread => normalizeGeo(place(thread))));
+        clothCrimson.push(normalizeGeo(place(mantle.red)));
+      } else if (k.hasThrow) {
+        // The blanket follows the same cushion crown and front rail as
+        // the sponsor’s mantle, with a shorter span and a different hem.
+        const throwCloth=rehearsalMantle(k===klinai[0]?.236:-.16,k===klinai[0]?.537:.411);
+        const place=geo=>geo.rotateY(k.ry).translate(k.x,platY,k.z);
+        const blanket=new THREE.Mesh(place(throwCloth.blue),mats.woolThrow);
+        blanket.receiveShadow=true;
+        blanket.name='Folded hearth blanket';
+        g.add(blanket);
+        clothSaffron.push(place(throwCloth.saffron),...throwCloth.fringe.map(place));
+        clothCrimson.push(place(throwCloth.red));
       }
     }
 
     // F. Symposium Table (`small_wooden_table_01`) + Attic Red-Figure Krater, Black-Gloss Kylikes/Skyphoi, Stacked Papyrus Scrolls & Bronze Mirror/Casket!
     const tblZ = -hd + 2.04;
-    const tblScale = 0.84;
-    const tblTopY = platY + 0.72 * tblScale;
-    placeGlbProp(g, 'small_wooden_table_01', { x: tblX, y: platY, z: tblZ, ry: -0.06, scale: tblScale });
-    bronzeGeos.push(...buildBronzeLebesGeos(3.12, 2.11, -hd + 0.22, 0.72, -0.4));
+    const {scale:tblScale,height:tblHeight,yaw:tblYaw}=supperTable;
+    const tblTopY = platY + tblHeight * tblScale;
+    const service=symposiumService(tblX,tblTopY,tblZ);
+    placeGlbProp(g, 'small_wooden_table_01', {castShadow:true, x: tblX, y: platY, z: tblZ, ry: tblYaw, scale: tblScale });
     if (rehearsal) {
       // A partly opened roll and ink cup in place of the symposium service.
       const rollX = tblX - .025;
@@ -7411,128 +5958,83 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
       darkWoodGeos.push(cylG(.003, .004, .185, 7, tblX+.238, tblTopY+.005, tblZ+.058, Math.PI/2, -.33));
       blackGlossGeos.push(...buildAtticSkyphosGeos(tblX+.295, tblTopY, tblZ-.128, .73, -.21));
     } else {
-      redFigGeos.push(...buildAtticKraterGeos(tblX - 0.04, tblTopY, tblZ - 0.04, 0.40, 0.45));
-      // Authentic Classical Greek vessels: black-gloss trefoil wine pitcher (`oinochoe`), kantharos, kylikes + bronze `lebes` on shelf!
-      placeGlbProp(g, 'carved_wooden_plate', { x: tblX + 0.14, y: tblTopY, z: tblZ + 0.14, ry: 0.45, scale: 0.82 });
-      placeGlbProp(g, 'food_pomegranate_01', { x: tblX + 0.12, y: tblTopY + 0.024, z: tblZ + 0.15, ry: 0.6, scale: 0.96 });
-      placeGlbProp(g, 'food_apple_01',       { x: tblX + 0.20, y: tblTopY + 0.024, z: tblZ + 0.12, ry: 1.2, scale: 0.94 });
+      const {krater,pitcher,kylix,skyphos,plate,pomegranate,apple}=service;
+      redFigGeos.push(...buildAtticKraterGeos(krater.x,tblTopY,krater.z,.378,.45));
       blackGlossGeos.push(
-        ...buildAtticOinochoeGeos(tblX + 0.26, tblTopY, tblZ - 0.14, 0.28, -0.82),
-        ...buildAtticKantharosGeos(tblX + 0.34, tblTopY, tblZ + 0.04, 0.98, 0.5),
-        ...buildAtticKylixGeos(tblX - 0.36, tblTopY, tblZ + 0.06, 1.05, 0.35),
-        ...buildAtticSkyphosGeos(tblX - 0.20, tblTopY, tblZ + 0.16, 1.00, -0.50),
-        ...buildAtticKylixGeos(tblX + 0.18, tblTopY, tblZ + 0.18, 0.96, 1.2, 0.0),
+        ...buildAtticOinochoeGeos(pitcher.x,tblTopY,pitcher.z,.28,-.82),
+        ...buildAtticKylixGeos(kylix.x,tblTopY,kylix.z,.94,.35),
+        ...buildAtticSkyphosGeos(skyphos.x,tblTopY,skyphos.z,.82,-.50),
       );
-      placeGlbProp(g, 'carved_wooden_plate', { x: tblX + 0.34, y: tblTopY, z: tblZ + 0.06, ry: 0.42, scale: 0.84 });
-      placeGlbProp(g, 'food_pomegranate_01', { x: tblX + 0.31, y: tblTopY + 0.025, z: tblZ + 0.05, ry: 0.2, scale: 1.0 });
-      placeGlbProp(g, 'food_apple_01',       { x: tblX + 0.38, y: tblTopY + 0.025, z: tblZ + 0.09, ry: 1.1, scale: 1.0 });
+      placeGlbProp(g,'carved_wooden_plate',{...plate,ry:.42,scale:.76});
+      placeGlbProp(g,'food_pomegranate_01',{...pomegranate,ry:.2,scale:.89});
+      placeGlbProp(g,'food_apple_01',{...apple,ry:1.1,scale:.90});
     }
-    // Authentic pinched-spout Attic terracotta oil lamp on the symposium table (NO candle!)
-    addAtticOilLamp(tblX - 0.40, tblTopY, tblZ - 0.15, 0.65, 1.10, terraGeos, emberGeos);
+    addAtticOilLamp(service.lamp.x,tblTopY,service.lamp.z,.65,1.10,terraGeos,lampGeos);
 
-    // Side low cedar table beside the right kline holding stacked papyrus scrolls, polished bronze hand mirror & small bronze-bound casket!
-    const stX = 2.08;
-    const stZ = -hd + 1.18;
-    darkWoodGeos.push(
-      boxG(0.66, 0.045, 0.46, stX, platY + 0.56, stZ, 0, -0.18, 0),
-      boxG(0.05, 0.54, 0.05, stX - 0.26, platY + 0.27, stZ - 0.16),
-      boxG(0.05, 0.54, 0.05, stX + 0.26, platY + 0.27, stZ - 0.16),
-      boxG(0.05, 0.54, 0.05, stX - 0.26, platY + 0.27, stZ + 0.16),
-      boxG(0.05, 0.54, 0.05, stX + 0.26, platY + 0.27, stZ + 0.16),
-    );
-    // 4 stacked rolled papyrus scrolls (`biblia`) with dark cedar end-knobs
-    for (const [ox, oy, oz, ry] of [[-0.14, 0.022, -0.06, 0.24], [-0.12, 0.022, 0.03, 0.16], [-0.13, 0.062, -0.01, 0.38]]) {
-      scrollGeos.push(cylG(0.022, 0.022, 0.28, 10, stX + ox, platY + 0.582 + oy, stZ + oz, Math.PI * 0.5, ry, 0));
-      darkWoodGeos.push(cylG(0.008, 0.008, 0.32, 6, stX + ox, platY + 0.582 + oy, stZ + oz, Math.PI * 0.5, ry, 0));
-    }
-    // Polished bronze hand mirror + small cedar cosmetic casket on side table
-    bronzeGeos.push(
-      cylG(0.088, 0.088, 0.010, 14, stX + 0.14, platY + 0.59, stZ + 0.09),
-      cylG(0.011, 0.014, 0.14, 8, stX + 0.19, platY + 0.59, stZ + 0.18, Math.PI * 0.5, -0.52, 0),
-      boxG(0.04, 0.03, 0.01, stX + 0.14, platY + 0.65, stZ - 0.02),
-    );
-    woodGeos.push(boxG(0.22, 0.12, 0.16, stX + 0.14, platY + 0.64, stZ - 0.10, 0, -0.25, 0));
+    const {x:stX,yaw:stYaw,height:stHeight}=sideTable,stZ=-hd+sideTable.inset;
+    const desk=sideTableParts(rehearsal);
+    const seat=geo=>geo.rotateY(stYaw).translate(stX,platY,stZ);
+    darkWoodGeos.push(...[desk.deck,...desk.legs,...desk.rods,...desk.dark].map(seat));
+    scrollGeos.push(...desk.rolls.map(seat));
+    bronzeGeos.push(...desk.bronze.map(seat));
+    woodGeos.push(...desk.cedar.map(seat));
+    const deskShadow=(x,z,w,d)=>[stX+x*Math.cos(stYaw)+z*Math.sin(stYaw),platY+stHeight,
+      stZ-x*Math.sin(stYaw)+z*Math.cos(stYaw),w,d,stYaw];
 
-    // Iconic Classical Greek X-frame stool (`diphros okladias`) skewed casually beside the symposium table!
-    placeGlbProp(g, 'folding_wooden_stool', { x: -1.42, y: platY, z: tblZ + 0.34, ry: 0.68, scale: 1.0 });
+    // Folding stool beside the score or within reach of the symposium table.
+    placeGlbProp(g,'folding_wooden_stool',{castShadow:true,x:stool[0],y:platY,z:stool[1],ry:stool[2],scale:1});
 
-    // Bronze fluted candelabra lamp-stand (`lychnouchos`) topped with an authentic bronze/terracotta oil lamp bowl (NO candle!)
-    const lampZ = -hd + household.lampDepth;
-    bronzeGeos.push(
-      latheG([
-        [0.24, 0.00], [0.22, 0.05], [0.14, 0.12], [0.06, 0.22],
-        [0.038, 0.75], [0.055, 0.82], [0.034, 0.88], [0.032, 1.38],
-        [0.14, 1.46], [0.16, 1.50], [0.12, 1.50],
-      ], 14, lampX, platY, lampZ),
-    );
-    addAtticOilLamp(lampX, platY + 1.50, lampZ, -0.6, 1.25, terraGeos, emberGeos);
+    const lampZ=-hd+household.lampDepth;
+    bronzeGeos.push(lampStand().translate(lampX,platY,lampZ));
+    addAtticOilLamp(lampX, platY + 1.50, lampZ, -0.6, 1.25, terraGeos, lampGeos);
 
-    if (!rehearsal) {
-      // Side Walls (Asymmetric!): 3D Draped Indigo Tapestry cleanly clear of left window (>0.55m wall gap!),
-      // plus aged plaster repair patches & lamp soot plume on upper walls (removed cropped right-edge beige apron roll!)
-      const tapMeshL = new THREE.Mesh(buildHangingTapestryGeo(0.86, 1.66), mats.tapestryBlueCloth);
-      tapMeshL.position.set(-hw + 0.11, 2.38, -hd + 0.96);
-      tapMeshL.rotation.y = Math.PI * 0.5;
-      tapMeshL.castShadow = false;
-      tapMeshL.userData.castShadow = false;
-      tapMeshL.receiveShadow = true;
-      g.add(tapMeshL);
-      darkWoodGeos.push(cylG(0.024, 0.024, 0.98, 8, -hw + 0.11, 3.24, -hd + 0.96, Math.PI * 0.5, 0, 0));
-    }
+    if(!rehearsal)hang(-hw+.116,3.24,-hd+.96,Math.PI/2,.86,1.66,mats.tapestryBlueCloth);
 
-    // Zero misplaced wall smudges in 03 (candelabra stands 2.2m forward of back wall — no smoke hits the plaster!)
-    // Kicked-off Classical Greek leather sandals (`sandalia`) tucked casually beside the central kline + baseboard detritus!
-    addGreekSandalsPair(couchX - .60, platY, -hd + 1.48, 0.32, darkWoodGeos, ropeGeos);
-    addFloorEdgeDetritus(g, 'andron_courtyard', hw, hd, platY, mats, 103);
+    const pair=sandals(couchX-.60,platY,-hd+1.48,.32);
+    darkWoodGeos.push(...pair.sole);
+    ropeGeos.push(...pair.straps);
+    addFloorEdgeDetritus(g, 'andron_courtyard', hw, hd, mats, 103);
 
-    // Courtyard perimeter: sculpted terracotta amphorae, wicker basket, plain Greek wooden `kibotos` chest (NO pirate chest!), marble bust!
-    redFigGeos.push(...buildAtticAmphoraGeos(-hw + 0.85, 0.0, 2.35, 0.84, 0.42));
-    placeGlbProp(g, 'wicker_basket_02', { x: hw - 0.96, y: 0.0, z: 2.75, ry: -0.62, scale: 0.92 });
-    placeGlbProp(g, 'brass_vase_02', { x: hw - 0.90, y: platY, z: -hd + 0.62, ry: 0.25, scale: 1.0 });
-    addGreekKibotosChest(-hw + 1.02, 0.0, 3.55, 0.24, 0.96, 0.54, 0.52, woodGeos, darkWoodGeos, bronzeGeos);
+    // Courtyard perimeter: sculpted terracotta amphorae, wicker basket, wooden chest and a water jar on a stone stand.
+    redFigGeos.push(...buildAtticAmphoraGeos(-hw + 0.85, 0.02, 2.35, 0.84, 0.42));
+    placeGlbProp(g, 'wicker_basket_02', { x: hw - 0.96, y: 0.02, z: 2.75, ry: -0.62, scale: 0.92 });
+    if(!rehearsal)placeGlbProp(g, 'brass_vase_02', { x: hw - 0.90, y: platY, z: -hd + 0.62, ry: 0.25, scale: 1.0 });
+    addFurniture(cedarChest(.96,.54,.52),-hw+1.02,.02,3.55,.24, woodGeos, darkWoodGeos, bronzeGeos);
     trimGeos.push(boxG(0.46, 0.92, 0.46, -hw + 0.85, platY + 0.46, -hd + 0.62));
-    placeGlbProp(g, 'marble_bust_01', { x: -hw + 0.85, y: platY + 0.92, z: -hd + 0.62, ry: 0.55, scale: 0.95 });
+    redFigGeos.push(...buildAtticHydriaGeos(-hw + .85, platY + .92, -hd + .62, rehearsal ? .422 : .39, .55));
     // Leap (b): Grounded single-draw-call Contact Shadows beneath EVERY kline, table, stool, wellhead, altar, amphora stand & basket!
     addContactShadowDecals(g, [
-      [ couchX,     platY + 0.008, -hd + 0.88, 2.25, 1.15, 0.02],
-      [-hw + 0.96,  platY + 0.008, -hd + 2.36, 2.25, 1.15, Math.PI * 0.5 - 0.03],
-      [ hw - 0.96,  platY + 0.008, -hd + 2.42, 2.25, 1.15, -Math.PI * 0.5 + 0.04],
-      [ tblX,       platY + 0.008, tblZ,       1.22, 0.92, -0.06],
-      [-1.42,       platY + 0.008, tblZ + 0.34, 0.68, 0.62, 0.68],
-      [ stX,        platY + 0.008, stZ,        0.82, 0.82, 0.0],
-      [ lampX,      platY + 0.008, lampZ,      0.62, 0.62, 0.0],
-      [-hw + 0.85,  platY + 0.008, -hd + 0.62, 0.76, 0.76, 0.0],
+      ...pair.shadows,
+      ...klinai.map(k=>[k.x,platY,k.z,2.25,1.15,k.ry]),
+      [ tblX,       platY, tblZ,       1.22, 0.92, -0.06],
+      [stool[0],platY,stool[1],.68,.62,stool[2]],
+      [ stX,        platY, stZ,        0.82, 0.62, stYaw],
+      deskShadow(-.174,0,.162,.391), deskShadow(.134,-.103,.303,.253),
+      rehearsal?deskShadow(.119,.102,.29,.20):deskShadow(.034,.096,.215,.217),
+      [ lampX,      platY, lampZ,      0.62, 0.62, 0.0],
+      [-hw + 0.85,  platY, -hd + 0.62, 0.76, 0.76, 0.0],
       // Grounded shelf & symposium tabletop contact-AO blobs (`03` back display shelf, side table & symposium krater/pitcher!)
-      [ 2.78,       2.11,          -hd + 0.22, 0.34, 0.34, 0.0],
-      [ 3.12,       2.11,          -hd + 0.22, 0.30, 0.30, 0.0],
-      [ 3.26,       2.11,          -hd + 0.24, 0.24, 0.24, 0.0],
-      [ 3.56,       2.11,          -hd + 0.20, 0.22, 0.22, 0.0],
+      ...wallShadows,
       ...(rehearsal ? [
         [tblX-.025, tblTopY, tblZ, .5, .33, 0],
         [tblX+.295, tblTopY, tblZ-.128, .16, .16, 0],
-      ] : [
-        [tblX-.04, tblTopY, tblZ-.04, .34, .34, 0],
-        [tblX+.26, tblTopY, tblZ-.14, .22, .22, 0],
-      ]),
-      [-3.08,       platY + 0.008, -1.86,      0.66, 0.66, 0.0],
-      [ 3.04,       platY + 0.008, -1.94,      0.62, 0.62, 0.0],
+        [service.lamp.x,tblTopY,service.lamp.z,.12,.12],
+      ] : service.shadows),
+      ...plants.map(([x,z,,scale])=>[x,platY,z,.62*scale,.62*scale]),
       // Grounded courtyard contact shadows seated cleanly ON TOP of `03`'s `y = 0.020` flagstone floor & `0.14` stylobate!
       ...(rehearsal ? [] : [
-        [-2.02,       0.020,         -1.52,      0.78, 0.78, 0.0],
-        [ 1.98,       0.020,         -1.48,      0.76, 0.76, 0.0],
         [ 2.52,       0.140,         -0.68,      0.60, 0.60, 0.0],
-        [ lmX,        platY + 0.008,  lmZ + 0.08, 1.18, 0.44, lmRy],
+        [ lmX,        platY,  lmZ + 0.08, 1.18, 0.44, lmRy],
         [ wb03X,      0.020,          wb03Z,     0.82, 0.82, 0.0],
       ]),
       [ wellX,      0.020,         wellZ,      1.26, 1.26, 0.0],
       [ wellX + 0.56, 0.020,       wellZ + 0.28, 0.58, 0.58, 0.0],
-      [ wellX - 0.52, 0.020,       wellZ + 0.44, 0.64, 0.64, 0.0],
+      [wellX+.16,.02,wellZ+.764,.54,.54],[wellX-.292,.02,wellZ+.62,.47,.47],
       [ altX,       0.020,         altZ,       1.02, 1.02, 0.0],
       [-hw + 0.85,  0.020,         2.35,       0.68, 0.68, 0.0],
       [ hw - 0.96,  0.020,         2.75,       0.74, 0.74, 0.0],
-      [-0.92,       0.020,         3.45,       0.68, 0.68, 0.0],
-      [ 0.72,       0.020,         3.36,       0.62, 0.62, 0.0],
-      [ 0.86,       0.020,         2.66,       0.66, 0.66, 0.0],
+      [jx,.02,jz,.72,.72],[bx,.02,bz,.74,.63,yaw],
+      ...(rehearsal?[]:[[1.26,.02,2.93,.56,.56]]),
       [-hw + 1.02,  0.020,         3.55,       1.22, 0.78, 0.24],
     ], mats.contactShadow);
 
@@ -7555,158 +6057,65 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     placeGlbProp(g, 'ceramic_vase_01', { x: -2.06, y: 1.45, z: shelfZ - 0.02, ry: -0.50, scale: 0.54 });
     placeGlbProp(g, 'wooden_bowl_02',  { x: -1.42, y: 1.45, z: shelfZ + 0.02, ry:  0.30, scale: 0.62 });
     placeGlbProp(g, 'ceramic_vase_04', { x: -1.04, y: 1.45, z: shelfZ + 0.02, ry: -0.65, scale: 0.50 });
-    linenGeos.push(cylG(0.036, 0.042, 0.26, 8, -1.42, 2.186, shelfZ + 0.06, 0.05, 0.28, Math.PI * 0.5));
+    linenGeos.push(cylG(.04,.04,.26,16,-1.42,2.19,shelfZ+.06,0,0,Math.PI/2));
     redFigGeos.push(...buildAtticKraterGeos(-0.60, 1.45, shelfZ, 0.42, 0.25));
     blackGlossGeos.push(
       ...buildAtticOinochoeGeos(-0.16, 1.45, shelfZ + 0.03, 0.34, 0.7),
-      ...buildAtticSkyphosGeos(  0.18, 1.45, shelfZ + 0.04, 1.05, 0.2),
-      ...buildAtticSkyphosGeos(  0.20, 1.56, shelfZ + 0.04, 0.96, -0.4, 0.16), // nested/stacked drying cups!
+      ...nestedCups(.18,1.45,shelfZ+.04),
     );
     placeGlbProp(g, 'ceramic_pot',     { x:  0.68, y: 1.45, z: shelfZ,        ry:  0.75, scale: 0.52 });
 
     // Middle shelf (2.15m): asymmetric lustrous clearcoat Red-Figure & Black-Gloss masterpieces mixed with CC0 scanned ceramics!
     redFigGeos.push(
       ...buildAtticAmphoraGeos(-2.96, 2.15, shelfZ, 0.56, -0.25),
-      ...buildAtticKraterGeos( -2.38, 2.15, shelfZ + 0.02, 0.40, 0.55),
-      ...buildAtticAmphoraGeos(-0.92, 2.15, shelfZ, 0.54, 0.85),
+      ...ornament(buildAtticKraterGeos(-2.38, 2.15, shelfZ + 0.02, 0.40, 0.55),'garland'),
+      ...ornament(buildAtticAmphoraGeos(-0.92, 2.15, shelfZ, 0.54, 0.85),'owl'),
       ...buildAtticHydriaGeos(  0.44, 2.15, shelfZ + 0.02, 0.46, -0.35),
     );
     placeGlbProp(g, 'ceramic_vase_01', { x: -1.86, y: 2.15, z: shelfZ - 0.01, ry: -0.70, scale: 0.52 });
     blackGlossGeos.push(
-      ...buildAtticKylixGeos(-0.34, 2.15, shelfZ + 0.04, 1.08, 0.3),
-      ...buildAtticKylixGeos(-0.14, 2.15, shelfZ - 0.02, 1.02, -0.6),
+      ...buildAtticKylixGeos(-0.43, 2.15, shelfZ + 0.04, 1.08, 0.3),
+      ...buildAtticKylixGeos(-0.094, 2.15, shelfZ - 0.02, 1.02, -0.6),
     );
 
-    // Top shelf (2.82m): CC0 scanned ceramics (`planter_pot_clay`, `ceramic_vase_01`, `ceramic_vase_04`) + lustrous fired Panathenaic Red-Figure Amphorae!
+    // A different painted panel faces the aisle on each upper amphora.
     placeGlbProp(g, 'planter_pot_clay', { x: -3.02, y: 2.82, z: shelfZ,        ry:  0.45, scale: 0.76 });
     redFigGeos.push(
-      ...buildAtticAmphoraGeos(-2.50, 2.82, shelfZ, 0.62, 0.4),
-      ...buildAtticAmphoraGeos(-2.04, 2.82, shelfZ + 0.02, 0.54, -0.5, 0.0, -0.07),
-      ...buildAtticAmphoraGeos( 0.24, 2.82, shelfZ, 0.64, 0.8),
+      ...ornament(buildAtticAmphoraGeos(-2.50, 2.82, shelfZ, 0.62, 0.4),'owl'),
+      ...buildAtticAmphoraGeos(-2.04, 2.82, shelfZ + 0.02, 0.54, -0.5),
+      ...ornament(buildAtticAmphoraGeos(0.24, 2.82, shelfZ, 0.64, 0.8),'garland'),
     );
     placeGlbProp(g, 'ceramic_vase_01',  { x: -0.78, y: 2.82, z: shelfZ,        ry:  0.25, scale: 0.64 });
     placeGlbProp(g, 'ceramic_vase_04',  { x: -0.26, y: 2.82, z: shelfZ + 0.02, ry:  0.65, scale: 0.66 });
 
     // Blank upper-right wall above kiln: Rough cedar potter's drying shelf (NO copy-pasted white arched niche!)
     addFlushWallAlcove(2.14, 2.36, -hd + 0.05, 0, 'potter_shelf', {
-      woodGeos, darkWoodGeos, darkInsideGeos, terraGeos, unfiredClayGeos, blackGlossGeos, bronzeGeos, emberGeos,
+      woodGeos, darkWoodGeos, terraGeos, unfiredClayGeos, blackGlossGeos, bronzeGeos, lampGeos,
     });
-    // Authentic Ancient Greek Workshop Peg-Rails holding Hanging Attic Kylikes & Painted Terracotta Votive Pinakes (`04`)!
-    const addHangingKylixAndPinaxRack = (rx, ry, rz, rotY, pinaxMat) => {
-      const cosR = Math.cos(rotY), sinR = Math.sin(rotY);
-      const loc = (lx, ly, lz) => [rx + lx * cosR + lz * sinR, ry + ly, rz - lx * sinR + lz * cosR];
-      const [bx, by, bz] = loc(0, 0, 0.025);
-      darkWoodGeos.push(boxG(0.98, 0.065, 0.045, bx, by, bz, 0, rotY, 0));
-      for (const px of [-0.34, -0.02, 0.30]) {
-        const [kx, ky, kz] = loc(px, 0, 0.068);
-        woodGeos.push(cylG(0.011, 0.014, 0.075, 6, kx, ky, kz, Math.PI * 0.5, rotY, 0));
-      }
-      // 2 Attic Kylikes hanging vertically by one handle off the wooden pegs (circular tondo facing outward!)
-      const hangKylix = (px, targetArr, tondoMat = null) => {
-        const [hx, hy, hz] = loc(px, -0.14, 0.078);
-        const bowl = splineLatheG([
-          [0.036, 0.00], [0.014, 0.022], [0.068, 0.045], [0.102, 0.078],
-          [0.094, 0.080], [0.058, 0.052], [0.004, 0.038],
-        ], 10, 16, 0, 0, 0);
-        bowl.rotateX(Math.PI * 0.5);
-        if (rotY) bowl.rotateY(rotY);
-        bowl.translate(hx, hy, hz);
-        targetArr.push(normalizeGeo(bowl));
-        // Upper hanging loop handle hooked over the peg
-        const loop = new THREE.TorusGeometry(0.032, 0.007, 6, 10, Math.PI * 1.2);
-        if (rotY) loop.rotateY(rotY);
-        loop.translate(hx, hy + 0.115, hz);
-        targetArr.push(normalizeGeo(loop));
-        if (tondoMat) {
-          const td = new THREE.Mesh(new THREE.CircleGeometry(0.090, 18), tondoMat);
-          const [tx, ty, tz] = loc(px, -0.14, 0.138);
-          td.position.set(tx, ty, tz);
-          td.rotation.y = rotY;
-          td.castShadow = false;
-          td.userData.castShadow = false;
-          td.receiveShadow = true;
-          g.add(td);
-        }
-      };
-      hangKylix(-0.34, blackGlossGeos, mats.halfPaintedKylix);
-      hangKylix(-0.02, terraGeos, null);
-      // Hanging painted terracotta workshop `pinax` plaque dangling from twin hemp cords on the 3rd peg!
-      const [px0, py0, pz0] = loc(0.30, -0.22, 0.065);
-      const pSlab = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.30, 0.018), mats.terracottaPot);
-      pSlab.position.set(px0, py0, pz0);
-      pSlab.rotation.y = rotY;
-      pSlab.castShadow = false; pSlab.userData.castShadow = false; pSlab.receiveShadow = true;
-      g.add(pSlab);
-      const pFace = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.28), pinaxMat);
-      const [fx, fy, fz] = loc(0.30, -0.22, 0.076);
-      pFace.position.set(fx, fy, fz);
-      pFace.rotation.y = rotY;
-      pFace.castShadow = false; pFace.userData.castShadow = false; pFace.receiveShadow = true;
-      g.add(pFace);
-      const [rxL, ryL, rzL] = loc(0.26, -0.04, 0.068);
-      const [rxR, ryR, rzR] = loc(0.34, -0.04, 0.068);
-      ropeGeos.push(
-        cylG(0.005, 0.005, 0.10, 5, rxL, ryL, rzL, 0, rotY, -0.35),
-        cylG(0.005, 0.005, 0.10, 5, rxR, ryR, rzR, 0, rotY,  0.35),
-      );
-    };
-    // Back-wall workshop peg-rail between main shelves & kiln + right-wall peg-rail beneath the sunlit window!
-    addHangingKylixAndPinaxRack(1.48, 1.88, -hd + 0.05, 0, mats.gorgoneionPlaque);
-    addHangingKylixAndPinaxRack(hw - 0.05, 1.76, 0.24, -Math.PI * 0.5, mats.sketchOstrakon);
-    // Wooden wall peg-rack on left wall with draped clay-smudged linen potter's apron, thin-stem dried herbs & coiled cord!
-    addWallPegRack(g, -hw + 0.05, 2.02, -hd + 1.55, Math.PI * 0.5, {
-      darkWoodGeos, woodGeos, ropeGeos, bronzeGeos, mats, hasApron: true, hasHerbs: true, hasRope: true, hasUtensil: false,
-    });
-    // Hanging alpha-cutout dried-herb bundles, open woven hanging basket & bronze ladle visibly tied by thick hemp cords around the roof trusses!
-    const pBeamY = h - 0.14;
-    addHangingRafterBundle(g, -2.25, pBeamY, -1.30, { ropeGeos, bronzeGeos, mats, kind: 'basket', dropLen: 0.42 });
-    addHangingRafterBundle(g,  0.35, pBeamY, -1.30, { ropeGeos, bronzeGeos, mats, kind: 'herbs', dropLen: 0.44 });
-    addHangingRafterBundle(g, -0.95, pBeamY, -3.25, { ropeGeos, bronzeGeos, mats, kind: 'utensil', dropLen: 0.42 });
-    addHangingRafterBundle(g,  1.45, pBeamY, -3.25, { ropeGeos, bronzeGeos, mats, kind: 'herbs', dropLen: 0.46 });
-    // Crisp diagonal window sunbeam + skewed mullion parallelogram on floor + warm reflected Mediterranean window bounce across the left shelf wall!
-    addWindowLightShaft(g, -hw + 1.35, 1.80,  d * 0.11, 2.95, 1.05, 0.0, -0.58, mats.windowLightShaft);
-    addWindowLightShaft(g,  hw - 1.40, 1.98, -d * 0.14, 3.45, 1.55, 0.0,  0.56, mats.windowLightShaft);
+    mountRack(1.48,1.88,-hd+.05,0,potteryRack(),mats.gorgoneionPlaque);
+    mountRack(hw-.05,1.76,.24,-Math.PI/2,potteryRack(),mats.sketchOstrakon);
+    mountRack(-hw+.05,2.02,-hd+1.55,Math.PI/2,workshopRack({phase:1}),mats.clayStainedCloth);
+    // Daylight follows the right window. Keep the far wall under the
+    // same illumination as the shelves and vessels standing against it.
+    workshopShaft(g,hw,sideWinLayout.right[0],1,.88,.22,mats.windowLightShaft);
     addSkewedFloorSunPatch(g, 0.88, 0.014, 0.22, 1.66, 1.32, -0.44, 0.06, mats.windowFloorSunPatch, 4);
-    addWallDecal(g, -2.55, 1.95, -hd + 0.080, 4.95, 2.95, 0, mats.potteryLeftBounce);
-    addWallDecal(g, -hw + 0.080, 1.72, -1.45, 4.35, 2.65, Math.PI * 0.5, mats.potteryLeftBounce);
-    sunPatchLocal = [0.95, 0.86, 0.24];
-    sunPatchIntensity = 17.0;
+    sunPatchLocal = [.95, 1.76, .24];
+    sunPatchIntensity = 9.5;
     sunPatchColor = 0xfff0cc;
-    // Mounted cedar potter's caliper & measuring-rule rack on right upper wall (ZERO misplaced wall smudges!)
-    const trX = hw - 0.06, trY = 2.08, trZ = -hd + 0.95;
-    darkWoodGeos.push(boxG(0.05, 0.09, 1.02, trX, trY, trZ));
-    woodGeos.push(
-      boxG(0.03, 0.04, 0.74, trX - 0.04, trY + 0.14, trZ - 0.04, 0.04, 0, 0), // notched potter's gauge rule
-      handleTubeG([trX - 0.05, trY - 0.02, trZ + 0.25], [trX - 0.05, trY - 0.22, trZ + 0.36], [trX - 0.05, trY - 0.38, trZ + 0.27], 0.011, 0, 0, 0),
-      handleTubeG([trX - 0.05, trY - 0.02, trZ + 0.25], [trX - 0.05, trY - 0.22, trZ + 0.14], [trX - 0.05, trY - 0.38, trZ + 0.23], 0.011, 0, 0, 0),
-    );
-    terraGeos.push(
-      boxG(0.02, 0.16, 0.12, trX - 0.05, trY - 0.22, trZ - 0.26), // hanging slip color-test plaque
-      boxG(0.02, 0.14, 0.11, trX - 0.05, trY - 0.24, trZ - 0.10),
-    );
+    mountRack(hw-.05,2.08,-hd+.95,-Math.PI/2,measuringRack());
 
-    // Two-Tier Slatted Wooden Potter's Drying Rack holding 9 Unfired Buff-Tan Leather-Hard Amphorae, Hydriai & Bowls!
+    // Eight vessels drying beside the kiln.
     const dbX = 0.62, dbZ = -hd + 1.08;
     const rackCos = Math.cos(0.10), rackSin = Math.sin(0.10);
     const rLoc = (lx, ly, lz) => [dbX + lx * rackCos + lz * rackSin, ly, dbZ - lx * rackSin + lz * rackCos];
-    for (const [px, pz] of [[-0.64, -0.26], [0.64, -0.26], [-0.64, 0.26], [0.64, 0.26]]) {
-      const [ux, uy, uz] = rLoc(px, 0.39, pz);
-      darkWoodGeos.push(boxG(0.068, 0.78, 0.068, ux, uy, uz, 0, 0.10, 0));
-    }
-    for (const tierY of [0.10, 0.64]) {
-      for (const rz of [-0.24, 0.24]) {
-        const [bx, by, bz] = rLoc(0, tierY - 0.03, rz);
-        darkWoodGeos.push(boxG(1.36, 0.052, 0.062, bx, by, bz, 0, 0.10, 0));
-      }
-      for (let si = -3; si <= 3; si++) {
-        const [sx, sy, sz] = rLoc(si * 0.19, tierY + 0.014, 0);
-        woodGeos.push(boxG(0.15, 0.030, 0.62, sx, sy, sz, 0, 0.10, 0));
-      }
-    }
+    const frame=dryingFrame();
+    const fitRack=part=>part.rotateY(.10).translate(dbX,0,dbZ);
+    darkWoodGeos.push(...frame.posts.map(fitRack),...frame.rails.map(fitRack));
+    woodGeos.push(...frame.slats.map(fitRack));
     // Lower drying deck (y = 0.13m) & upper drying deck (y = 0.67m) brimming with buff-tan unfired greenware!
     unfiredClayGeos.push(
       ...buildAtticAmphoraGeos(...rLoc(-0.44, 0.13, -0.04), 0.48,  0.35),
-      ...buildAtticHydriaGeos( ...rLoc(-0.04, 0.13,  0.05), 0.40, -0.55),
+      ...buildAtticHydriaGeos( ...rLoc( 0.014, 0.13, -.056), 0.40, -0.55),
       ...buildAtticKraterGeos( ...rLoc( 0.38, 0.13, -0.04), 0.32,  0.80),
       // Upper drying rack tier (clearly visible at eye-level right beside the kiln!)
       ...buildAtticAmphoraGeos(...rLoc(-0.48, 0.67,  0.02), 0.54, -0.30),
@@ -7717,99 +6126,93 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
 
     // Floor storage beneath shelves (ribbed terracotta pithos, wicker basket, leaning amphora, plain wooden crate)
     terraGeos.push(
-      buildPithosGeo(-2.95, 0.0, -hd + 0.62, 0.90),
-      ...buildAtticAmphoraGeos(-3.55, 0.0, -hd + 0.72, 0.76, 0.55, 0.0, 0.18), // leaning naturally in corner!
+      storageJar(-2.95, 0.0, -hd + 0.62, 0.90),
+      ...buildAtticAmphoraGeos(-3.55, 0.0, -hd + 0.72, 0.76, 0.55),
     );
     placeGlbProp(g, 'wicker_basket_02', { x: -1.78, y: 0.0, z: -hd + 0.68, ry: 0.42, scale: 0.92 });
     placeGlbProp(g, 'wooden_crate_01', { x: -0.68, y: 0.0, z: -hd + 0.58, ry: -0.14, scale: 0.90 });
 
-    // B. Authentic Attic Potter's Kick-Wheel (`Trochos`) + Properly Scaled `0.34m` Wet Clay Pelike + Clay-Dust & Slip Splashes!
-    const whX = -1.08;
-    const whZ = 0.52;
-    darkWoodGeos.push(
-      boxG(0.92, 0.10, 0.92, whX, 0.05, whZ),
-      boxG(0.10, 0.66, 0.10, whX - 0.36, 0.38, whZ - 0.36),
-      boxG(0.10, 0.66, 0.10, whX + 0.36, 0.38, whZ - 0.36),
-      boxG(0.10, 0.66, 0.10, whX - 0.36, 0.38, whZ + 0.36),
-      boxG(0.10, 0.66, 0.10, whX + 0.36, 0.38, whZ + 0.36),
-      boxG(0.84, 0.09, 0.10, whX, 0.62, whZ - 0.36),
-      boxG(0.84, 0.09, 0.10, whX, 0.62, whZ + 0.36),
-      boxG(0.10, 0.09, 0.84, whX - 0.36, 0.62, whZ),
-      boxG(0.10, 0.09, 0.84, whX + 0.36, 0.62, whZ),
-      // Integrated cedar potter's bench-seat + wooden clay-splash kickboard behind the wheel frame so Master Potter sits right AT the wheel!
-      boxG(0.84, 0.06, 0.34, whX - 0.02, 0.48, whZ - 0.54),
-      boxG(0.08, 0.48, 0.28, whX - 0.38, 0.24, whZ - 0.54),
-      boxG(0.08, 0.48, 0.28, whX + 0.34, 0.24, whZ - 0.54),
-      boxG(0.82, 0.68, 0.04, whX,        0.36, whZ - 0.36),
-    );
-    woodGeos.push(
-      cylG(0.46, 0.48, 0.09, 24, whX, 0.24, whZ),
-      cylG(0.38, 0.40, 0.07, 24, whX, 0.78, whZ),
-    );
-    ironGeos.push(cylG(0.035, 0.04, 0.76, 10, whX, 0.41, whZ));
-    // Real CC0 Photogrammetry hand-thrown glistening WET throwing-clay vessel mid-throw on the spinning wheelhead (`wetWheelClay` specular sheen!)
-    placeGlbProp(g, 'ceramic_vase_02', { x: whX, y: 0.816, z: whZ, ry: 0.35, scale: 0.44, materialOverride: mats.wetWheelClay });
-    // Glistening wet grey clay slip filled inside the potter's wooden throwing bowl + curled wet clay shavings/trimmings scattered around the wheel!
-    wetClayGeos.push(
-      cylG(0.088, 0.082, 0.016, 14, whX + 0.48, 0.722, whZ - 0.24),
-    );
-    for (let ci = 0; ci < 14; ci++) {
-      const ca = (ci / 14) * Math.PI * 2 + 0.3;
-      const onDeck = ci < 5;
-      const cr = onDeck ? (0.28 + (ci % 3) * 0.05) : (0.56 + (ci % 4) * 0.14);
-      const sh = new THREE.TorusGeometry(0.026 + (ci % 3) * 0.008, 0.0065, 5, 10, Math.PI * 1.35);
-      sh.rotateX(Math.PI * 0.5 + ((ci % 3) - 1) * 0.25);
-      sh.rotateZ(ca);
-      sh.translate(whX + Math.cos(ca) * cr, onDeck ? 0.822 : 0.010, whZ + Math.sin(ca) * cr);
-      (ci % 2 === 0 ? wetClayGeos : unfiredClayGeos).push(normalizeGeo(sh));
+    // Leave the rim clear for hand-turning from the stool, or by an assistant.
+    const {x:whX, z:whZ, top:wheelY, seatOffset} = wheel;
+    const trochos = pottersWheel();
+    porosGeos.push(...trochos.stone);
+    darkWoodGeos.push(...trochos.timber);
+    woodGeos.push(trochos.head);
+    const vessel = new THREE.Mesh(trochos.vase, mats.wetClay);
+    vessel.castShadow = vessel.receiveShadow = true;
+    g.add(vessel);
+    addFurniture(squareStool(.406),whX,0,whZ-seatOffset,.04, woodGeos, darkWoodGeos);
+    // A shallow slip bowl on its own low, supported block.
+    const {x:slipX,z:slipZ}=slipTray;
+    porosGeos.push(new RoundedBoxGeometry(.274,.24,.274,2,.019)
+      .rotateY(.22).translate(slipX,.12,slipZ));
+    terraGeos.push(latheG([[0,0],[.068,0],[.093,.018],[.125,.072],[.121,.078],[.109,.078],[.074,.02],[0,.02]],
+      22,slipX,.24,slipZ));
+    wetClayGeos.push(cylG(.096,.087,.018,22,slipX,.28,slipZ));
+    wetClayGeos.push(...trochos.curls);
+    for (let ci = 0; ci < 9; ci++) {
+      const ca = ci*2.39996;
+      const cr = .58+(ci%4)*.14;
+      const sh = new THREE.TorusGeometry(.021+(ci%3)*.008, .005, 5, 12, Math.PI*1.35);
+      sh.rotateZ(ca).rotateX(Math.PI*.5);
+      sh.translate(whX+Math.cos(ca)*cr,.005,whZ+Math.sin(ca)*cr);
+      unfiredClayGeos.push(normalizeGeo(sh));
     }
-    // Swirled wet grey clay slip coating the spinning wheelhead + ONE subtle soft grey-ochre smear strictly under the kick-wheel
+    // Swirled wet grey clay slip coating the spinning wheelhead + ONE subtle soft grey-ochre smear strictly under the wheel
     // + organic terracotta slip-splash & wet-clay streaks across the sunlit center floor connecting wheel, drying board, kiln & workbench!
-    addSurfaceDecal(g, whX, 0.818, whZ, 0.74, 0.74, 0.4, mats.wetGreySlipWheel, 4);
+    addSurfaceDecal(g, whX, wheelY+.00035, whZ, 0.74, 0.74, 0.4, mats.wetGreySlipWheel, 4);
     addSurfaceDecal(g, whX, 0.009, whZ + 0.04, 1.62, 1.42, 0.28, mats.claySlipPatch, 3);
     addSurfaceDecal(g, 0.35, 0.011, 0.62, 3.15, 2.55, -0.32, mats.potteryFloorStreaks, 3);
-    // Subtle darker foot-worn traffic paths connecting doorway -> kick-wheel -> kiln mouth & painter's workbench!
+    // Subtle darker foot-worn traffic paths connecting doorway -> wheel -> kiln mouth & painter's workbench!
     addSurfaceDecal(g, -0.18, 0.003,  1.88, 1.48, 3.65,  0.22, mats.wornTrafficPath, 1);
     addSurfaceDecal(g,  0.72, 0.003, -0.25, 1.42, 3.45, -0.58, mats.wornTrafficPath, 1);
     addSurfaceDecal(g,  0.88, 0.003,  1.45, 1.25, 2.45, -0.78, mats.wornTrafficPath, 1);
-    // Low drying plank beside the kick-wheel holding 3 real CC0 Photogrammetry drying clay vessels + forged-iron trimming scoop (`trowel_01`)!
-    woodGeos.push(boxG(0.92, 0.036, 0.38, whX + 1.02, 0.018, whZ - 0.66, 0, -0.28, 0));
-    placeGlbProp(g, 'ceramic_vase_02',  { x: whX + 0.74, y: 0.036, z: whZ - 0.56, ry:  0.40, scale: 0.36 });
-    placeGlbProp(g, 'planter_pot_clay', { x: whX + 1.04, y: 0.036, z: whZ - 0.68, ry: -0.60, scale: 0.56 });
-    placeGlbProp(g, 'ceramic_vase_02',  { x: whX + 1.32, y: 0.036, z: whZ - 0.78, ry:  1.10, scale: 0.30 });
-    placeGlbProp(g, 'trowel_01',        { x: whX + 0.48, y: 0.036, z: whZ - 0.52, ry:  0.82, scale: 0.88 });
+    // Set the drying board on cedar sleepers beyond the central route
+    // from the door to the shelves. All three bases sit on the same board.
+    const dryingContacts=[];
+    const {x:dx,z:dz,yaw:turn,height:top,width:dw,depth:dd}=drying;
+    const stage=(geo,u,y,v)=>geo.translate(u,y,v).rotateY(turn).translate(dx,0,dz);
+    woodGeos.push(stage(new RoundedBoxGeometry(dw,.036,dd,1,.006),0,top-.018,0));
+    for(const u of [-.313,.313])
+      darkWoodGeos.push(stage(new RoundedBoxGeometry(.098,top-.036,.353,1,.006),u,(top-.036)/2,0));
+    for(const [id,u,v,ry,scale] of [['ceramic_vase_02',-.294,.022,.4,.36],
+        ['planter_pot_clay',.014,-.021,-.6,.56],['ceramic_vase_02',.309,.013,1.1,.30]]){
+      const x=dx+u*Math.cos(turn)+v*Math.sin(turn),z=dz-u*Math.sin(turn)+v*Math.cos(turn);
+      placeGlbProp(g,id,{x,y:top,z,ry,scale});
+      dryingContacts.push([x,top,z,.46*scale,.46*scale]);
+    }
     unfiredClayGeos.push(
       // Extra half-thrown open krater on duckboard & raw wedged clay lump on floor beside wheel
-      buildHalfThrownPotGeo(dbX - 0.24, 0.084, dbZ + 0.16, 0.88, 1, 0.2),
+      buildHalfThrownPotGeo(...rLoc(-.204,.13,.153),.86,1,.2),
       boxG(0.24, 0.14, 0.19, whX - 0.62, 0.07, whZ + 0.76, 0.04, 0.42, -0.03),
     );
-    // Warm curved broken terracotta & raw clay potsherds (`ostraka` — ZERO tiny black ant specks!)
-    addBrokenPotteryShards(whX + 0.95, 0.0, whZ - 0.75, 8, 0.72, terraGeos, unfiredClayGeos, 41);
-    // Potter's wet slip-water bowl + real CC0 Photogrammetry rustic plank stool (`wooden_stool_01`), wooden bucket & open woven clay-tool basket!
-    woodGeos.push(boxG(0.38, 0.05, 0.38, whX + 0.48, 0.65, whZ - 0.24));
-    placeGlbProp(g, 'wooden_bowl_01',   { x: whX + 0.48, y: 0.675, z: whZ - 0.24, ry:  0.35, scale: 0.44 });
+    for(let i=0;i<8;i++){
+      const a=i*2.39996+41,r=Math.sqrt((i+.45)/8)*.72;
+      const fragment=sherd(i+41,.067+.029*(i%3),a*1.7);
+      const pieces=i%3===0?unfiredClayGeos:terraGeos;
+      pieces.push(fragment.translate(whX+.95+Math.cos(a)*r,0,whZ-.75+Math.sin(a)*r));
+    }
     placeGlbProp(g, 'wooden_stool_01',  { x: whX - 0.86, y: 0.0,   z: whZ + 0.34, ry:  0.58, scale: 0.98 });
-    placeGlbProp(g, 'wooden_bucket_01', { x: whX + 0.68, y: 0.0,   z: whZ + 0.46, ry: -0.45, scale: 1.02 });
-    placeGlbProp(g, 'wicker_basket_01', { x: 0.48,       y: 0.0,   z: 1.44,       ry: -0.35, scale: 0.36 });
+    placeGlbProp(g,'wooden_bucket_01',{...clayBucket,y:0,ry:-.45,scale:1.02});
+    placeGlbProp(g,'wicker_basket_02',{x:1.076,y:0,z:1.44,ry:-.35,scale:.63});
     // Real CC0 Photogrammetry coarse terracotta two-handled `chytra` water/slip pot & open clay basin!
     placeGlbProp(g, 'ceramic_pot',      { x: whX - 0.88, y: 0.0,   z: whZ - 0.44, ry:  0.62, scale: 0.72 });
     placeGlbProp(g, 'planter_pot_clay', { x: dbX - 0.92, y: 0.0,   z: dbZ + 0.42, ry: -0.35, scale: 0.96 });
 
     // C. Master Painter's Work-in-Progress Red-Figure Painting Station (`WoodenTable_01`):
     //    Half-painted red-figure kylix propped on clay chuck, draped slip-stained rag, black-gloss slip pots, fanned reed brushes, trimming knife & oil lamp!
-    const wbX = 2.02;
-    const wbZ = 1.08;
-    const wbSc = 0.88;
-    const wbTopY = 0.84 * wbSc;
-    placeGlbProp(g, 'WoodenTable_01', { x: wbX, y: 0.0, z: wbZ, ry: Math.PI * 0.5 - 0.06, scale: wbSc });
+    const {x:wbX,z:wbZ} = painter;
+    const {pose,height:wbTopY,edge}=worktable(true);
+    placeGlbProp(g,'WoodenTable_01',pose);
     // Tactile clay-and-slip-stained raw flax-linen wiping cloth draped over the camera-facing front-left bench lip!
-    addTactileDrapedCloth(g, wbX - 0.32, wbTopY, wbZ + 0.54, -Math.PI * 0.5 - 0.06, 0.44, 0.32, 0.34, mats.clayStainedCloth, 44);
+    addTactileDrapedCloth(g,edge(.54),wbTopY,.44,.21,.34,mats.clayStainedCloth,44);
     // Real CC0 Photogrammetry rough-carved wooden slip bowl & forged-iron potter's incising/trimming knife (`fish_knife`) laid flat on bench!
     placeGlbProp(g, 'wooden_bowl_01', { x: wbX + 0.18, y: wbTopY,         z: wbZ - 0.24, ry: 0.40, scale: 0.28 });
-    placeGlbProp(g, 'fish_knife',     { x: wbX - 0.18, y: wbTopY + 0.012, z: wbZ - 0.28, rx: Math.PI * 0.5, rz: 0.52, scale: 0.84 });
+    placeGlbProp(g, 'fish_knife',     { x: wbX - 0.18, y: wbTopY + .00886, z: wbZ - 0.28, rx: Math.PI * 0.5, rz: 0.52, scale: 0.84 });
     // Miltos-red, yellow-ochre & black-gloss pigment stains on the painting bench top + subtle vertical slip drips down its front edge!
     addSurfaceDecal(g, wbX - 0.04, wbTopY + 0.004, wbZ + 0.14, 0.64, 1.02, 0.06, mats.benchPigmentStains, 3);
-    addWallDecal(g, wbX - 0.355, wbTopY - 0.085, wbZ + 0.14, 0.84, 0.16, -Math.PI * 0.5 - 0.06, mats.benchSlipDrips);
+    const stain=edge(.14,.079);
+    addWallDecal(g,stain.x,wbTopY-.097,stain.z,.84,.103,stain.ry,mats.benchSlipDrips);
     redFigGeos.push(...buildAtticAmphoraGeos(wbX - 0.14, wbTopY, wbZ - 0.64, 0.52, 0.48));
     blackGlossGeos.push(...buildAtticOinochoeGeos(wbX + 0.18, wbTopY, wbZ - 0.48, 0.30, -0.75));
     // Prominent Work-in-Progress Half-Painted Red-Figure Bell Krater right in prime foreground view on the painting bench!
@@ -7822,24 +6225,11 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     addSurfaceDecal(g, wbX - 0.14, wbTopY + 0.003, wbZ - 0.64, 0.36, 0.36, 0, mats.contactShadow, 3);
     addSurfaceDecal(g, wbX + 0.18, wbTopY + 0.003, wbZ - 0.48, 0.24, 0.24, 0, mats.contactShadow, 3);
 
-    // 1. Half-Painted Red-Figure Kylix propped gently (`26°`) on a low raw-clay chuck so its half-painted interior tondo faces the camera!
-    const kx = wbX - 0.03, kz = wbZ - 0.12;
-    unfiredClayGeos.push(cylG(0.062, 0.070, 0.028, 12, kx, wbTopY + 0.014, kz));
-    // Sculpted terracotta kylix bowl exterior + handles tilted subtly toward the camera (`-X / +Z`)
-    const kylixShell = splineLatheG([
-      [0.048, 0.000], [0.022, 0.014], [0.018, 0.048], [0.055, 0.064],
-      [0.122, 0.088], [0.136, 0.114], [0.128, 0.114], [0.112, 0.090],
-    ], 12, 20, 0, 0, 0);
-    kylixShell.rotateZ(0.42);
-    kylixShell.rotateY(-0.35);
-    kylixShell.translate(kx, wbTopY + 0.024, kz);
-    terraGeos.push(normalizeGeo(kylixShell));
-    // Half-painted red-figure interior tondo disc mapped cleanly inside the tilted kylix bowl!
-    const tondoGeo = new THREE.CircleGeometry(0.126, 24);
-    tondoGeo.rotateX(-Math.PI * 0.5);
-    const tondoMesh = new THREE.Mesh(tondoGeo, mats.halfPaintedKylix);
-    tondoMesh.position.set(kx - 0.042, wbTopY + 0.118, kz + 0.015);
-    tondoMesh.rotation.set(0.14, -0.35, 0.42);
+    const kx=wbX-.065,kz=wbZ-.146;
+    const study=paintersCup(kx,wbTopY,kz);
+    unfiredClayGeos.push(study.chuck);
+    terraGeos.push(study.body,...study.handles);
+    const tondoMesh=new THREE.Mesh(study.tondo,mats.halfPaintedKylix);
     tondoMesh.castShadow = false;
     tondoMesh.userData.castShadow = false;
     tondoMesh.receiveShadow = true;
@@ -7867,30 +6257,15 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
       pArr.push(cylG(0.056, 0.052, 0.010, 12, bx, wbTopY + 0.032, bz));
     }
 
-    // 3. Six Fine Reed & Horsehair Painting Brushes (3 fanned taller out of terracotta rinse cup + 3 resting beside kylix!) + Potter's Rib & Sea-Sponge!
-    const rcX = wbX + 0.16, rcZ = wbZ + 0.14;
-    terraGeos.push(splineLatheG([[0.042, 0], [0.058, 0.046], [0.054, 0.098], [0.045, 0.098], [0.038, 0.025]], 8, 12, rcX, wbTopY, rcZ));
-    // Leaning paintbrushes sticking prominently diagonally out of the rinse cup & fanned beside the half-painted kylix
-    woodGeos.push(
-      boxG(0.11, 0.010, 0.065, wbX + 0.09, wbTopY + 0.006, wbZ + 0.28, 0, 0.42, 0),                           // curved cedar potter's rib
-      cylG(0.0052, 0.0074, 0.34, 6, rcX - 0.025, wbTopY + 0.155, rcZ - 0.010,  0.24, 0.15,  0.34),            // tall wash brush in rinse cup
-      cylG(0.0048, 0.0068, 0.31, 6, rcX + 0.018, wbTopY + 0.145, rcZ + 0.015, -0.22, 0.10, -0.28),            // second fine brush fanned right
-      cylG(0.0044, 0.0062, 0.29, 6, rcX - 0.006, wbTopY + 0.140, rcZ - 0.024, -0.32, 0.05,  0.14),            // third detail brush fanned back
-      cylG(0.0054, 0.0072, 0.27, 6, wbX - 0.06,  wbTopY + 0.012, wbZ + 0.11,  Math.PI * 0.5,  0.36, 0),       // fine-line brush on bench
-      cylG(0.0048, 0.0068, 0.25, 6, wbX - 0.04,  wbTopY + 0.012, wbZ + 0.17,  Math.PI * 0.5,  0.54, 0),       // wash brush on bench
-      cylG(0.0052, 0.0068, 0.24, 6, wbX + 0.02,  wbTopY + 0.012, wbZ + 0.06,  Math.PI * 0.5, -0.42, 0),       // relief-line quill brush
-    );
-    // Dark horsehair & black-slip/miltos-dipped brush tips catching window highlights!
-    pigmentBlackGeos.push(
-      cylG(0.0024, 0.0064, 0.046, 6, rcX - 0.082, wbTopY + 0.305, rcZ + 0.026,  0.24, 0.15,  0.34),
-      cylG(0.0024, 0.0060, 0.042, 6, rcX + 0.064, wbTopY + 0.282, rcZ - 0.022, -0.22, 0.10, -0.28),
-      cylG(0.0024, 0.0062, 0.040, 6, wbX - 0.108, wbTopY + 0.012, wbZ + 0.232, Math.PI * 0.5,  0.36, 0),
-      cylG(0.0022, 0.0058, 0.038, 6, wbX - 0.104, wbTopY + 0.012, wbZ + 0.276, Math.PI * 0.5,  0.54, 0),
-      cylG(0.0024, 0.0058, 0.036, 6, wbX + 0.068, wbTopY + 0.012, wbZ + 0.162, Math.PI * 0.5, -0.42, 0),
-    );
-    pigmentRedGeos.push(
-      cylG(0.0022, 0.0058, 0.040, 6, rcX - 0.024, wbTopY + 0.272, rcZ - 0.072, -0.32, 0.05,  0.14),
-    );
+    const {brushes,rinse}=paintersBrushes(wbX,wbTopY,wbZ);
+    terraGeos.push(rinse);
+    woodGeos.push(new RoundedBoxGeometry(.11,.010,.065,1,.005)
+      .rotateY(.42).translate(wbX+.203,wbTopY+.005,wbZ+.278));
+    for(const {reed,binding,hair,red} of brushes){
+      woodGeos.push(reed);
+      ropeGeos.push(binding);
+      (red?pigmentRedGeos:pigmentBlackGeos).push(hair);
+    }
     // 4. Curved Terracotta Trial Sketch `Ostrakon` propped visibly beside the pigment dishes!
     const ostGeo = new THREE.PlaneGeometry(0.17, 0.14, 4, 2);
     const oPos = ostGeo.attributes.position;
@@ -7900,40 +6275,34 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     }
     ostGeo.computeVertexNormals();
     const ostMesh = new THREE.Mesh(ostGeo, mats.sketchOstrakon);
-    ostMesh.position.set(wbX - 0.04, wbTopY + 0.036, wbZ + 0.36);
-    ostMesh.rotation.set(-1.12, -0.45, 0.18);
+    ostGeo.rotateX(-Math.PI/2).rotateY(-.43);
+    ostGeo.computeBoundingBox();
+    ostMesh.position.set(wbX+.148,wbTopY-ostGeo.boundingBox.min.y,wbZ-.845);
     ostMesh.castShadow = false;
     ostMesh.userData.castShadow = false;
     ostMesh.receiveShadow = true;
     g.add(ostMesh);
-    addSurfaceDecal(g, wbX - 0.04, wbTopY + 0.003, wbZ + 0.36, 0.22, 0.18, -0.45, mats.contactShadow, 3);
+    addSurfaceDecal(g, wbX+.148,wbTopY+.003,wbZ-.845, 0.22, 0.18, -0.45, mats.contactShadow, 3);
 
     const sponge = new THREE.DodecahedronGeometry(0.055, 1);
     sponge.scale(1.2, 0.72, 1.0);
-    sponge.translate(wbX + 0.14, wbTopY + 0.038, wbZ + 0.36);
+    sponge.translate(wbX+.305,wbTopY+.038,wbZ+.174);
     clothSaffron.push(normalizeGeo(sponge));
     // Pinched-spout Attic terracotta oil lamp (NO candle!)
-    addAtticOilLamp(wbX - 0.16, wbTopY, wbZ + 0.78, -0.5, 1.18, terraGeos, emberGeos);
+    addAtticOilLamp(wbX - 0.16, wbTopY, wbZ + 0.78, -0.5, 1.18, terraGeos, lampGeos);
 
     // D. Classical Greek Updraft Pottery Kiln (`Kaminos`) with Projecting Brick Firebox Tunnel, Wall Soot Streaks, Ash Pile & Firewood!
-    const kilnX = hw - 1.38;
-    const kilnZ = -hd + 1.54;
-    buildDomedKilnOrOven(
-      kilnX, 0.0, kilnZ, -0.52,
-      1.02, 1.44, 0.22,
-      stoneGeos, brickGeos, terraGeos, darkWoodGeos, charcoalGeos, emberGeos, darkInsideGeos,
+    const {x:kilnX,z:kilnZ,r,yaw} = firingChamber(spec);
+    const chamber=buildDomedKilnOrOven(
+      kilnX, 0.0, kilnZ, yaw,
+      r, 1.44, 0.22,
+      hearthStoneGeos, brickGeos, terraGeos, darkWoodGeos, charcoalGeos, emberGeos, darkInsideGeos,
       { ashGeos, splitEndGeos, charredLogGeos, isKiln: true }
     );
-    // Deep fiery orange kiln key (`0xff6a1a` at ~22) preserving full brick texture & orange rim light on kiln dome while firebox mouth glows near-white hot!
-    hearthLocal = [kilnX - 0.62, 0.68, kilnZ + 0.96];
-    hearthIntensity = 22.0;
-    hearthColor = 0xff6a1a;
-    // Blazing inner kiln firebox mouth core glow (~0.95 luminance tucked inside the brick arch!) + subtle <= 0.14 orange floor bounce
-    const kilnCore = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.54), mats.fireboxCoreGlow);
-    kilnCore.position.set(kilnX - 0.54, 0.54, kilnZ + 0.92);
-    kilnCore.rotation.y = -0.52;
-    kilnCore.castShadow = false; kilnCore.userData.castShadow = false;
-    g.add(kilnCore);
+    hearthLocal = chamber.light;
+    kilnSoot = chamber.soot;
+    hearthIntensity = 3.6;
+    hearthColor = 0xff8b39;
     addSurfaceDecal(g, kilnX - 0.86, 0.012, kilnZ + 1.24, 2.25, 1.95, -0.45, mats.kilnBouncePool, 4);
     // Rich tapered charcoal-umber soot plume strictly rising above the updraft pottery kiln chimney flue, ceiling beams & firebox mouth arch!
     const sootM = new THREE.Mesh(new THREE.PlaneGeometry(2.15, 2.35), mats.kilnFlueSoot);
@@ -7941,61 +6310,39 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     sootM.castShadow = false;
     sootM.userData.castShadow = false;
     g.add(sootM);
-    // Overhead ceiling-beam soot stain directly above the kiln chimney vent + tight soot scorch right over the arched kiln mouth keystone!
+    // Overhead stain directly above the kiln chimney vent.
     const ceilSootM = new THREE.Mesh(new THREE.PlaneGeometry(1.95, 1.65), mats.kilnFlueSoot);
     ceilSootM.rotation.x = Math.PI * 0.5;
     ceilSootM.position.set(kilnX - 0.12, h - 0.24, kilnZ - 0.15);
     ceilSootM.castShadow = false; ceilSootM.userData.castShadow = false;
     g.add(ceilSootM);
-    const mouthSootM = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.56), mats.kilnFlueSoot);
-    mouthSootM.position.set(kilnX - 0.84, 1.04, kilnZ + 1.45);
-    mouthSootM.rotation.y = -0.52;
-    mouthSootM.castShadow = false; mouthSootM.userData.castShadow = false;
-    g.add(mouthSootM);
     // Floor-edge workshop detritus (wood chips, clay potsherds, straw sweepings, kiln coal flecks) + leaning whisk broom!
-    addHandWhiskBroom(-hw + 0.24, 0.0, -hd + 2.48, 0.22, -0.14, woodGeos, ropeGeos, strawGeos);
-    addFloorEdgeDetritus(g, 'pottery_workshop', hw, hd, 0, mats, 104);
+    addHandWhiskBroom(-hw+.24,0,-hd+2.48,Math.PI/2,.19,-.13,woodGeos, ropeGeos, strawGeos);
+    addFloorEdgeDetritus(g, 'pottery_workshop', hw, hd, mats, 104);
     // Raked-out powdery grey wood-ash halo, soft matte terracotta kiln waster heap (`ostraka`) & cleaved firewood outside kiln firebox!
     addSurfaceDecal(g, kilnX - 0.85, 0.008, kilnZ + 1.18, 1.65, 1.45, -0.4, mats.ashRingPatch, 3);
-    const wasterX = kilnX - 1.24, wasterZ = kilnZ + 1.56;
-    addKilnWasterPile(wasterX, 0.0, wasterZ, terraGeos, unfiredClayGeos, charcoalGeos, 47);
-    addBrokenPotteryShards(kilnX - 0.95, 0.0, kilnZ + 1.35, 7, 0.68, terraGeos, unfiredClayGeos, 73);
-    addIrregularSplitFirewood(kilnX - 1.48, 0.0, kilnZ + 0.78, 0.35, 7, 0.68, 0.62, darkWoodGeos, splitEndGeos, 31);
-    placeGlbProp(g, 'dry_branches_medium_01', { x: kilnX - 1.24, y: 0.0,   z: kilnZ + 1.18, ry: 0.45, scale: 0.88 });
-    placeGlbProp(g, 'dead_tree_trunk_02',     { x: kilnX - 1.44, y: 0.0,   z: kilnZ + 1.05, ry: 0.18, scale: 0.84 });
-    placeGlbProp(g, 'wooden_axe_02',          { x: kilnX - 1.56, y: 0.015, z: kilnZ + 1.12, ry: 0.65, rz: 0.22, scale: 1.04 });
-
-    // E. Left-side Clay-Slaking Terracotta Pithos, Staved Clay-Soaking Tub & Plain Greek Wooden `Kibotos` Chest (ZERO barrels/pirate chests!)
-    terraGeos.push(buildPithosGeo(-hw + 0.76, 0.0, -0.52, 0.96));
-    placeGlbProp(g, 'wooden_bucket_02', { x: -hw + 0.78, y: 0.0, z: 0.48, ry: 1.2, scale: 1.14 });
+    const wasterX=kilnX-1.3,wasterZ=kilnZ+1.68;
+    const scatter=piece=>piece.translate(wasterX,0,wasterZ);
+    const wasters=kilnWasters();
+    terraGeos.push(...wasters.terra.map(scatter));
+    unfiredClayGeos.push(...wasters.clay.map(scatter));
+    charcoalGeos.push(...wasters.char.map(scatter));
+    stackFuel(g,darkWoodGeos,splitEndGeos,mats,kilnX-1.69,kilnZ+.76,-.52,4,2,.46,31);
+    terraGeos.push(storageJar(-hw + 0.76, 0.0, -0.52, 0.96));
     placeGlbProp(g, 'planter_pot_clay', { x: -hw + 1.46, y: 0.0, z: -0.06, ry: 0.55, scale: 1.02 });
-    addGreekKibotosChest(-hw + 1.12, 0.0, -2.08, 0.22, 0.92, 0.52, 0.48, woodGeos, darkWoodGeos, bronzeGeos);
+    addFurniture(cedarChest(.92,.52,.48),-hw+1.12,0,-2.08,.22, woodGeos, darkWoodGeos, bronzeGeos);
     unfiredClayGeos.push(...buildAtticAmphoraGeos(-hw + 1.12, 0.52, -2.08, 0.48, 0.6));
-    // Workshop potter (28k-tri PDM 1.0 Hero-LOD `hero_sophocles`, seated right AT his kick-wheel bench!):
-    // Seated at `(-1.10, -0.22, +0.06, ry = +0.24)` directly against the wheel back-rail & wooden splash apron so his
-    // torso, beard & hands lean right over the spinning clay pot (`y = 0.82..1.15m`) while the wheel frame cleanly occludes his seated legs!
-    if(people)placeInteriorArtisan(g, {
-      id: 'potter-euphronios',
-      url: '/external_assets/scans/citizens/hero_sophocles.glb',
-      propKind: 'none',
-      x: -1.10, y: -0.22, z: 0.06, ry: 0.24, scale: 1.0,
-      chitonHex: 0xa69378,
-      himationHex: 0x566470,
-      skinHex: 0xa26c46,
-      hairHex: 0x453324,
-      interiorEmissiveLift: 0.038,
-    });
-    // Subtle warm kiln-mouth figure-ground bounce strictly ON the back shelf plaster wall behind the potter's kiln-facing shoulder (ZERO mid-air orb!)
-    addWallDecal(g, -0.78, 1.15, -hd + 0.078, 2.25, 1.85, 0, mats.kilnRimHalo);
     // Leap (b): Complete Grounded Contact-AO Blobs beneath EVERY floor AND shelf prop in `04` (zero floating vessels!)
     addContactShadowDecals(g, [
-      [-1.10,         0.0,  0.02,        0.84, 0.62, 0.0], // Master Potter bench grounded contact shadow behind kick-wheel!
+      [whX, 0, whZ-seatOffset, .68, .56, .04],
+      [slipX, 0, slipZ, .52, .52],
+      [whX, wheelY, whZ, .314, .314],
       [ whX,          0.0, whZ,          1.46, 1.46, 0.0],
-      [ whX + 1.02,   0.0, whZ - 0.66,   1.12, 0.58, -0.28],
+      [dx,0,dz,1.19,.62,turn],...dryingContacts,
       [ whX - 0.86,   0.0, whZ + 0.34,   0.78, 0.62, 0.58],
-      [ whX + 0.68,   0.0, whZ + 0.46,   0.58, 0.58, 0.0],
+      [clayBucket.x,0,clayBucket.z,.58,.58],
       [ whX - 0.88,   0.0, whZ - 0.44,   0.64, 0.64, 0.0],
-      [ 0.48,         0.0, 1.44,         0.68, 0.56, -0.35],
+      [1.076,0,1.44,.68,.56,-.35],
       [ wbX,          0.0, wbZ,          2.08, 1.12, Math.PI * 0.5 - 0.06],
       [ kilnX,        0.0, kilnZ,        2.48, 2.48, -0.52],
       [ wasterX,      0.0, wasterZ,      1.08, 0.94,  0.35],
@@ -8030,21 +6377,17 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
   // ==========================================================================
   } else if (archetype === 'bakery') {
     // A. Monumental Brick-Arched Domed Attic Bread Oven (`Klibanos`) with OPEN Firewood Vault, Split Oak Logs & Lit Ash!
-    const ovX = -0.35;
-    const ovZ = -hd + 1.52;
-    buildDomedKilnOrOven(
-      ovX, 0.0, ovZ, 0.0,
-      1.10, 1.18, 0.92,
-      stoneGeos, brickGeos, terraGeos, darkWoodGeos, charcoalGeos, emberGeos, darkInsideGeos,
+    const {x:ovX,z:ovZ,r,yaw} = firingChamber(spec);
+    const chamber=buildDomedKilnOrOven(
+      ovX, 0.0, ovZ, yaw,
+      r, 1.18, 0.92,
+      hearthStoneGeos, brickGeos, terraGeos, darkWoodGeos, charcoalGeos, emberGeos, darkInsideGeos,
       { ashGeos, splitEndGeos, charredLogGeos, isKiln: false }
     );
-    hearthLocal = [ovX, 1.36, ovZ + 1.08];
-    hearthIntensity = 32.0;
-    // Blazing inner bread-oven firebox mouth core glow (~0.95 luminance right inside the domed brick arch!)
-    const ovCore = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.64), mats.fireboxCoreGlow);
-    ovCore.position.set(ovX, 1.32, ovZ + 0.96);
-    ovCore.castShadow = false; ovCore.userData.castShadow = false;
-    g.add(ovCore);
+    hearthLocal = chamber.light;
+    kilnSoot = chamber.soot;
+    hearthIntensity = 2.55;
+    hearthColor = 0xff8b39;
     // Warm hearth bounce pool spilling across the floor in front of the bread-oven hearth apron!
     addSurfaceDecal(g, ovX, 0.012, ovZ + 1.52, 2.45, 1.95, 0.05, mats.kilnBouncePool, 4);
     // Warm amber-orange oven-firelight upward bounce tinting the underside of the upper timber rafters & upper-right wall (`05` -> 8.5!)
@@ -8055,88 +6398,38 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     g.add(ovRafterBounce);
     addWallDecal(g,  2.45, 2.82, -hd + 0.072, 4.45, 2.35, 0, mats.ovenFireBounce);
     addWallDecal(g,  hw - 0.072, 2.75, -1.65, 3.85, 2.25, -Math.PI * 0.5, mats.ovenFireBounce);
-    // Rising smoke soot plume STRICTLY centered behind & above the bread oven flue + tight charcoal soot scorch right on the front face above the brick oven arch!
+    // Smoke stain on the masonry behind the flue.
     const ovSoot = new THREE.Mesh(new THREE.PlaneGeometry(1.62, 1.95), mats.kilnFlueSoot);
     ovSoot.position.set(ovX, 2.72, -hd + 0.075);
     ovSoot.castShadow = false;
     ovSoot.userData.castShadow = false;
     g.add(ovSoot);
-    const ovMouthSoot = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.48), mats.kilnFlueSoot);
-    ovMouthSoot.position.set(ovX, 1.88, ovZ + 1.49);
-    ovMouthSoot.castShadow = false; ovMouthSoot.userData.castShadow = false;
-    g.add(ovMouthSoot);
     // Raked powdery grey-charcoal wood-ash spill fanning cleanly out from the bread-oven firebox mouth onto the beaten-earth floor!
     addSurfaceDecal(g, ovX, 0.011, ovZ + 1.38, 2.35, 1.65, 0.08, mats.ovenAshSpill, 3);
-    for (const [ax, az, ar] of [[-0.22, 1.12, 0.16], [0.18, 1.18, 0.14], [-0.04, 1.30, 0.13]]) {
-      const m = new THREE.DodecahedronGeometry(ar, 0);
-      m.scale(1.45, 0.20, 1.20);
-      m.translate(ovX + ax, 0.018, ovZ + az);
-      ashGeos.push(normalizeGeo(m));
-    }
     // Darker foot-worn traffic paths connecting doorway -> bread oven mouth, Olynthian mill & kneading table!
     addSurfaceDecal(g, -0.22, 0.003,  1.25, 1.55, 4.15,  0.08, mats.wornTrafficPath, 1);
     addSurfaceDecal(g, -1.18, 0.003,  1.42, 1.25, 2.85,  0.52, mats.wornTrafficPath, 1);
     addSurfaceDecal(g,  0.86, 0.003,  1.15, 1.28, 2.95, -0.46, mats.wornTrafficPath, 1);
-    placeGlbProp(g, 'dry_branches_medium_01', { x: ovX - 0.68, y: 0.0,   z: ovZ + 1.28, ry:  0.52, scale: 0.78 });
-    placeGlbProp(g, 'dead_tree_trunk_02',     { x: ovX + 0.96, y: 0.0,   z: ovZ + 1.18, ry: -0.35, scale: 0.72 });
-    placeGlbProp(g, 'wooden_axe_02',          { x: ovX + 0.92, y: 0.015, z: ovZ + 1.38, ry: -0.45, rz: -0.22, scale: 1.04 });
-    placeGlbProp(g, 'planter_pot_clay',       { x: ovX - 1.32, y: 0.0,   z: ovZ + 0.85, ry:  0.42, scale: 0.78 });
-    addIrregularSplitFirewood(ovX + 0.68, 0.0, ovZ + 1.36, -0.42, 3, 0.36, 0.54, darkWoodGeos, splitEndGeos, 53);
+    placeGlbProp(g,'dry_branches_medium_01',{x:ovX-.94,y:0,z:ovZ+1.57,ry:.52,scale:.69});
+    stackFuel(g,darkWoodGeos,splitEndGeos,mats,ovX+1.095,ovZ+1.55,1.37,3,2,.48,53);
 
-    // Connected single-piece CARVED WEATHERED CEDAR WOOD BAKER'S PEEL (replaces pitch-black iron square!)
-    const peelTiltZ = -0.15;
-    const peelTiltX = 0.09;
-    const peelBaseX = ovX + 1.48;
-    const peelBaseY = 0.03;
-    const peelBaseZ = ovZ + 1.04;
-    const peelBlade = new THREE.BoxGeometry(0.32, 0.44, 0.026);
-    // Taper leading corners subtly for an authentic broad wooden bread peel blade
-    const pbPos = peelBlade.attributes.position;
-    for (let i = 0; i < pbPos.count; i++) {
-      if (pbPos.getY(i) < 0) pbPos.setX(i, pbPos.getX(i) * 0.86);
-    }
-    peelBlade.computeVertexNormals();
-    peelBlade.translate(0, 0.22, 0);
-    peelBlade.rotateZ(peelTiltZ);
-    peelBlade.rotateX(peelTiltX);
-    peelBlade.translate(peelBaseX, peelBaseY, peelBaseZ);
-    woodGeos.push(normalizeGeo(peelBlade));
-    const peelHandle = new THREE.CylinderGeometry(0.022, 0.026, 1.92, 8);
-    peelHandle.translate(0, 0.42 + 0.96, 0);
-    peelHandle.rotateZ(peelTiltZ);
-    peelHandle.rotateX(peelTiltX);
-    peelHandle.translate(peelBaseX, peelBaseY, peelBaseZ);
-    darkWoodGeos.push(normalizeGeo(peelHandle));
-    // Tactile powdery wheat-flour dusting coating the working center face of the leaning cedar bread peel paddle!
-    const peelFlourGeo = new THREE.PlaneGeometry(0.28, 0.38);
-    peelFlourGeo.translate(0, 0.22, 0.016);
-    peelFlourGeo.rotateZ(peelTiltZ);
-    peelFlourGeo.rotateX(peelTiltX);
-    peelFlourGeo.translate(peelBaseX, peelBaseY, peelBaseZ);
-    const peelFlourMesh = new THREE.Mesh(peelFlourGeo, mats.brightFlourDust);
+    const peel=breadPeel(r,.92);
+    woodGeos.push(peel.blade.translate(ovX,0,ovZ));
+    darkWoodGeos.push(peel.handle.translate(ovX,0,ovZ));
+    const peelFlourMesh = new THREE.Mesh(peel.flour.translate(ovX,0,ovZ), mats.brightFlourDust);
     peelFlourMesh.castShadow = false; peelFlourMesh.userData.castShadow = false; peelFlourMesh.receiveShadow = true;
     g.add(peelFlourMesh);
 
     // Blank upper-left back wall bay (left of oven): Flush dark-cedar hearth cubby (NO white arched mini-oven!) + Peg-Rack w/ Apron!
     addFlushWallAlcove(-2.38, 2.30, -hd + 0.05, 0, 'hearth_cubby', {
-      woodGeos, darkWoodGeos, darkInsideGeos, terraGeos, unfiredClayGeos, blackGlossGeos, bronzeGeos, emberGeos,
+      woodGeos, darkWoodGeos, terraGeos, unfiredClayGeos, blackGlossGeos, bronzeGeos, lampGeos,
     });
-    addWallPegRack(g, -3.56, 2.02, -hd + 0.05, 0, {
-      darkWoodGeos, woodGeos, ropeGeos, bronzeGeos, mats, hasApron: true, hasHerbs: true, hasRope: false, hasUtensil: true,
-    });
-    // Hanging braided papery garlic garland, thin-stem dried herbs & open woven bread basket visibly tied around the cedar trusses!
-    const bBeamY = h - 0.14;
-    addHangingRafterBundle(g, -2.05, bBeamY, -1.10, { ropeGeos, bronzeGeos, mats, kind: 'garlic', dropLen: 0.40 });
-    addHangingRafterBundle(g,  0.95, bBeamY, -1.10, { ropeGeos, bronzeGeos, mats, kind: 'basket', dropLen: 0.42 });
-    addHangingRafterBundle(g,  2.45, bBeamY, -1.10, { ropeGeos, bronzeGeos, mats, kind: 'herbs', dropLen: 0.44 });
-    addHangingRafterBundle(g, -1.45, bBeamY, -3.05, { ropeGeos, bronzeGeos, mats, kind: 'herbs', dropLen: 0.44 });
-    // Crisp volumetric golden sunbeams + back-left wall mullion patch + crisp skewed floor mullion parallelogram (beam shifted cleanly clear of Kriton's beard/chest!)
-    addWindowLightShaft(g, -hw + 1.18, 2.12, -d * 0.24, 3.25, 1.08, 0.0, -0.52, mats.windowLightShaft);
-    addWindowLightShaft(g,  hw - 1.40, 2.08,  d * 0.18, 3.10, 0.92, 0.0,  0.52, mats.windowLightShaft);
-    addWallDecal(g, -2.52, 1.46, -hd + 0.082, 1.92, 1.48, 0, mats.windowSunPatch);
+    mountRack(-3.56,2.02,-hd+.05,0,workshopRack({phase:2,hasRope:false,hasUtensil:true}),mats.flourDustedCloth);
+    // Soft skylight on the limewash away from the heat of the oven.
+    workshopShaft(g,hw,sideWinLayout.left[0],-1,-1.78,-.82,mats.windowLightShaft);
     addSkewedFloorSunPatch(g, -1.78, 0.014, -0.82, 1.68, 1.34, 0.42, -0.06, mats.windowFloorSunPatch, 4);
-    sunPatchLocal = [-2.35, 1.18, -1.55];
-    sunPatchIntensity = 14.5;
+    sunPatchLocal = [-2.35, 2.12, -1.14];
+    sunPatchIntensity = 8.2;
     sunPatchColor = 0xfff2d2;
     // Tight rising soot plume strictly aligned directly above the left wall oil-lamp cubby (`x = -2.38`),
     // plus forged-iron baker's fire-rake (`skalistron`) hung horizontally on cedar brackets! (ZERO off-axis plaster blobs!)
@@ -8154,66 +6447,55 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
 
     // B. Archaeologically Authentic 406 BCE Olynthian Hopper-Rubber Grain Mill (`Myle`) on Milling Table!
     //    Replaces anachronistic Roman Pompeian hourglass `mola` (rotary querns appear >= 3rd c. BCE)!
-    const millX = -hw + 1.54;
-    const millZ = 0.26;
-    addOlynthianHopperMill(millX, 0.0, millZ, 0.28, {
-      stoneGeos, basaltGeos, woodGeos, darkWoodGeos, ironGeos, scrollGeos, doughGeos,
+    const millX = -w/2 + mill.inset;
+    const millZ = mill.z;
+    addOlynthianHopperMill(millX, 0.0, millZ, mill.yaw, {
+      stoneGeos, basaltGeos, woodGeos, darkWoodGeos, ironGeos, scrollGeos, doughGeos, strawGeos,
     });
     // Compact soft feathered wheat-flour dusting around Olynthian mill base & open grain sacks + tactile powdery flour coating the dark basalt millstones, hopper rim & cedar mill deck!
     addSurfaceDecal(g, millX + 0.24, 0.009, millZ - 0.06, 1.38, 1.18, 0.35, mats.dustFlourPatch, 3);
     addSurfaceDecal(g, -hw + 1.86,   0.009, -1.76,        1.08, 0.94, -0.25, mats.dustFlourPatch, 3);
     addSurfaceDecal(g, millX + 0.06, 0.764, millZ + 0.04, 1.16, 0.68, 0.28, mats.brightFlourDust, 4);
     addSurfaceDecal(g, millX + 0.04, 0.860, millZ - 0.02, 0.78, 0.52, 0.28, mats.brightFlourDust, 4);
-    addSurfaceDecal(g, millX + 0.08, 1.016, millZ - 0.02, 0.50, 0.38, 0.28, mats.brightFlourDust, 4);
     addSurfaceDecal(g, millX + 0.14, 0.146, millZ + 0.12, 1.32, 0.84, 0.28, mats.brightFlourDust, 3);
     // Floor-edge bakery detritus (straw chaff, split oak wood chips, oven charcoal flecks) + leaning whisk broom!
-    addHandWhiskBroom(hw - 0.28, 0.0, -hd + 1.05, -0.35, 0.14, woodGeos, ropeGeos, strawGeos);
-    addFloorEdgeDetritus(g, 'bakery', hw, hd, 0, mats, 105);
+    addHandWhiskBroom(hw-.28,0,-hd+1.05,-Math.PI/2,.23,.14,woodGeos, ropeGeos, strawGeos);
+    addFloorEdgeDetritus(g, 'bakery', hw, hd, mats, 105);
 
     // C. Kneading Counter (`WoodenTable_01`) + Rough-Carved Wooden Dough Trough w/ Flour-Dusted Draped Cloth + Rustic Loaves, Flatbreads, Scoring Knife & Scoop!
-    const btX = 1.92;
-    const btZ = 0.65;
-    const btSc = 0.88;
-    const btTopY = 0.84 * btSc;
-    placeGlbProp(g, 'WoodenTable_01', { x: btX, y: 0.0, z: btZ, ry: Math.PI * 0.5 + 0.05, scale: btSc });
+    const {x:btX,z:btZ}=board;
+    const {pose,height:btTopY,edge}=worktable(false);
+    placeGlbProp(g,'WoodenTable_01',pose);
     addSurfaceDecal(g, btX, btTopY + 0.004, btZ, 0.58, 1.35, 0.08, mats.dustFlourPatch, 3);
     addSurfaceDecal(g, btX - 0.52, 0.009, btZ + 0.08, 1.22, 1.02, -0.25, mats.dustFlourPatch, 3);
-    woodGeos.push(boxG(0.58, 0.028, 1.34, btX + 0.02, btTopY + 0.014, btZ - 0.06, 0, 0.06, 0));
+    woodGeos.push(boxG(board.w, .028, board.d, btX+.02, btTopY+.014, btZ-.06, 0, board.yaw, 0));
     // Tactile hero centerpiece: Real CC0 Photogrammetry rough-carved wooden dough trough (`wooden_bowl_01`) holding rising wheat dough,
     // half-covered by a wrinkled flour-dusted flax-linen proofing cloth cascading organically down the camera-facing `-X` counter lip!
-    placeGlbProp(g, 'wooden_bowl_01', { x: btX - 0.02, y: btTopY + 0.028, z: btZ - 0.56, ry: 0.25, scale: 0.72 });
-    doughGeos.push(buildRusticBreadGeo(btX - 0.01, btTopY + 0.056, btZ - 0.55, 0.145, 0.082, 0.132, 0.4, false));
-    addTactileDrapedCloth(g, btX - 0.34, btTopY, btZ - 0.52, -Math.PI * 0.5 + 0.05, 0.48, 0.42, 0.38, mats.flourDustedCloth, 55, 0.145);
+    const {bowl,dough}=kneadingBowl();
+    placeGlbProp(g,'wooden_bowl_01',bowl);
+    doughGeos.push(dough);
+    addTactileDrapedCloth(g,edge(-.52),btTopY,.40,.115,.32,mats.flourDustedCloth,55);
     // Varied asymmetric rustic hand-formed flour-dusted Attic hearth loaves (`artos`) & scored flatbreads (`maza`) — NOT identical orange cheese wheels!
     breadGeos.push(
-      buildRusticBreadGeo(btX - 0.12, btTopY + 0.028, btZ - 0.24, 0.115, 0.072, 0.102, 0.35, false),
-      buildRusticBreadGeo(btX + 0.14, btTopY + 0.028, btZ - 0.26, 0.105, 0.066, 0.122, -0.52, false),
-      buildRusticBreadGeo(btX - 0.08, btTopY + 0.028, btZ - 0.02, 0.125, 0.042, 0.118, 0.80, true),  // broad Attic flatbread (`maza`)
-      buildRusticBreadGeo(btX - 0.06, btTopY + 0.068, btZ,        0.112, 0.036, 0.108, -0.20, true), // stacked second flatbread!
-      buildRusticBreadGeo(btX + 0.15, btTopY + 0.028, btZ + 0.20, 0.118, 0.076, 0.098, 0.18, false),
-      buildRusticBreadGeo(btX - 0.12, btTopY + 0.028, btZ + 0.38, 0.102, 0.064, 0.114, 1.15, false),
+      buildRusticBreadGeo(btX - 0.12, btTopY + 0.028, btZ - 0.24, 0.115, 0.072, 0.102, 0.35, false, true),
+      buildRusticBreadGeo(btX + 0.14, btTopY + 0.028, btZ - 0.26, 0.105, 0.066, 0.122, -0.52, false, true),
+      buildRusticBreadGeo(btX - 0.08, btTopY + 0.028, btZ - 0.02, 0.125, 0.042, 0.118, 0.80, true, true),  // broad Attic flatbread (`maza`)
+      buildRusticBreadGeo(btX - 0.06, btTopY + 0.068, btZ,        0.112, 0.036, 0.108, -0.20, true, true), // stacked second flatbread!
+      buildRusticBreadGeo(btX + 0.15, btTopY + 0.028, btZ + 0.20, 0.118, 0.076, 0.098, 0.18, false, true),
+      buildRusticBreadGeo(btX - 0.12, btTopY + 0.028, btZ + 0.38, 0.102, 0.064, 0.114, 1.15, false, true),
     );
-    // Carved cedar rolling pin + wooden flour scoop!
-    woodGeos.push(
-      cylG(0.024, 0.024, 0.38, 10, btX - 0.14, btTopY + 0.032, btZ - 0.86, Math.PI * 0.5, 0.42, 0),
-      // Wooden flour scoop resting beside the grain bowl
-      cylG(0.011, 0.012, 0.14, 6, btX + 0.06, btTopY + 0.03, btZ + 0.64, Math.PI * 0.5, -0.6, 0),
-      cylG(0.038, 0.032, 0.09, 8, btX + 0.13, btTopY + 0.038, btZ + 0.58, Math.PI * 0.5, -0.6, 0),
-    );
+    const kneading=bakeryBoard();
+    woodGeos.push(...kneading.timber);
+    doughGeos.push(kneading.flour);
     placeGlbProp(g, 'wooden_bowl_02', { x: btX + 0.14, y: btTopY, z: btZ + 0.78, ry: 0.5, scale: 0.80 });
-    placeGlbProp(g, 'yellow_onion', { x: btX + 0.24, y: btTopY, z: btZ + 0.52, ry: 0.4, scale: 1.15 });
-    placeGlbProp(g, 'yellow_onion', { x: btX + 0.16, y: btTopY, z: btZ + 0.44, ry: 1.8, scale: 1.05 });
+    placeGlbProp(g, 'yellow_onion', { x: btX + 0.24, y: board.y, z: btZ + 0.50, ry: 0.4, scale: 1.15 });
+    placeGlbProp(g, 'yellow_onion', { x: btX + 0.16, y: board.y, z: btZ + 0.41, ry: 1.8, scale: 1.05 });
     // Real CC0 Photogrammetry two-handled earthenware `ceramic_pot` chytra beside Olynthian mill + terracotta pitcher on counter!
-    placeGlbProp(g, 'ceramic_pot', { x: millX + 0.92, y: 0.0, z: millZ + 0.42, ry: -0.50, scale: 0.74 });
     terraGeos.push(
-      ...buildAtticOinochoeGeos(btX + 0.22, btTopY, btZ - 0.78, 0.28, -0.78),
+      ...buildAtticOinochoeGeos(btX+.293,btTopY,btZ-.927,.28,.72),
     );
-    placeGlbProp(g, 'wooden_cutting_board', { x: btX - 0.06, y: btTopY,         z: btZ - 0.94, ry: 0.16, scale: 1.0 });
-    placeGlbProp(g, 'fish_knife',           { x: btX - 0.04, y: btTopY + 0.036, z: btZ - 0.92, rx: Math.PI * 0.5, rz: -0.42, scale: 0.85 });
-    placeGlbProp(g, 'wooden_spoon',         { x: btX - 0.16, y: btTopY + 0.03,  z: btZ - 0.90, ry: 0.72, scale: 1.0 });
-    placeGlbProp(g, 'brass_pan_01',         { x: btX - 0.22, y: btTopY,         z: btZ + 0.56, ry: 0.85, scale: 0.86 });
-    // Authentic pinched-spout Attic terracotta oil lamp (NO candle!)
-    addAtticOilLamp(btX - 0.18, btTopY, btZ + 0.90, -0.45, 1.18, terraGeos, emberGeos);
+    for(const [id,pose] of cuttingBoard(btX-.08,btTopY,btZ-.966,.16,false))placeGlbProp(g,id,pose);
+    addAtticOilLamp(btX - 0.18, btTopY, btZ + 0.90, -0.45, 1.18, terraGeos, lampGeos);
 
     // D. Asymmetric Cedar Wall Shelves + Giant Terracotta Grain Pithos (ZERO oak wine barrel!) + Bread-Filled Wicker Basket!
     const bshX = hw - 1.08;
@@ -8233,137 +6515,68 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
       buildRusticBreadGeo(bshX - 0.12, 2.78, bshZ + 0.03, 0.110, 0.038, 0.105, 0.6, true),
       buildRusticBreadGeo(bshX + 0.36, 2.74, bshZ - 0.02, 0.108, 0.066, 0.100, 0.9, false),
     );
-    placeGlbProp(g, 'wooden_crate_01', { x: bshX + 0.08, y: 0.0, z: -hd + 0.62, ry: -0.18, scale: 0.90 });
 
     // Giant ribbed Attic terracotta grain pithos + wide wooden dough/water tub (ZERO oak barrel!)
-    terraGeos.push(buildPithosGeo(-hw + 0.72, 0.0, -1.85, 0.98));
-    placeGlbProp(g, 'wooden_bucket_02', { x: -hw + 0.78, y: 0.0, z: -0.96, ry: 1.15, scale: 1.12 });
-    // Open wide-weave CC0 Photogrammetry wicker bread basket (`wicker_basket_01`, 0.63x0.195x0.48m) overflowing with crusty hearth loaves!
-    const bskX = btX - 0.82, bskZ = btZ + 0.22;
-    placeGlbProp(g, 'wicker_basket_01', { x: bskX, y: 0.0, z: bskZ, ry: 0.38, scale: 0.44 });
-    breadGeos.push(
-      buildRusticBreadGeo(bskX - 0.11, 0.125, bskZ - 0.05, 0.112, 0.068, 0.102,  0.5, false),
-      buildRusticBreadGeo(bskX + 0.10, 0.130, bskZ + 0.04, 0.108, 0.066, 0.098, -0.4, false),
-      buildRusticBreadGeo(bskX - 0.02, 0.138, bskZ + 0.08, 0.102, 0.060, 0.095,  0.9, false),
-      buildRusticBreadGeo(bskX + 0.01, 0.192, bskZ - 0.02, 0.116, 0.040, 0.108,  0.2, true),
-    );
-    placeGlbProp(g, 'wooden_stool_01', { x: btX - 0.86, y: 0.0, z: btZ - 0.38, ry: 0.92, scale: 0.96 });
+    terraGeos.push(storageJar(-hw + 0.72, 0.0, -1.85, 0.98));
+    const rack=floorStock(spec);
+    mountFloorStock(g,rack,reedGeos);
+    const basket=rack.find(piece=>piece.id==='reedTray');
+    const {liner,loaves}=breadBasket();
+    const place=part=>part.rotateY(basket.pose.ry).translate(basket.pose.x,0,basket.pose.z);
+    linenGeos.push(place(liner));
+    breadGeos.push(...loaves.map(place));
     placeGlbProp(g, 'trowel_01',       { x: -hw + 2.34, y: 0.0, z: -1.42,     ry: 0.40, scale: 0.92 });
 
     // Authentic slubby unbleached linen/hemp flour sacks (NO knit-sweater grid!) — one open revealing pale milled wheat flour!
-    for (const [sx, sz, sc, ry, openTop] of [
-      [-hw + 1.48, -1.78, 0.96, 0.25, false],
-      [-hw + 2.08, -1.96, 0.84, -0.45, true],
-    ]) {
-      linenGeos.push(splineLatheG(openTop ? [
-        [0.24 * sc, 0.00], [0.32 * sc, 0.14 * sc], [0.30 * sc, 0.42 * sc],
-        [0.24 * sc, 0.56 * sc], [0.27 * sc, 0.62 * sc], [0.21 * sc, 0.62 * sc], [0.18 * sc, 0.48 * sc],
-      ] : [
-        [0.24 * sc, 0.00], [0.33 * sc, 0.13 * sc], [0.30 * sc, 0.40 * sc],
-        [0.20 * sc, 0.58 * sc], [0.095 * sc, 0.68 * sc], [0.16 * sc, 0.77 * sc], [0.05 * sc, 0.79 * sc],
-      ], 14, 16, sx, 0.0, sz, ry));
-      if (openTop) {
-        doughGeos.push(cylG(0.20 * sc, 0.21 * sc, 0.04, 14, sx, 0.54 * sc, sz));
-      } else {
-        ropeGeos.push(normalizeGeo(new THREE.TorusGeometry(0.10 * sc, 0.016, 6, 14).rotateX(Math.PI * 0.5).translate(sx, 0.67 * sc, sz)));
-      }
+    for(const {inset,z,scale,ry,open} of grainBins){
+      const {cloth,rope,flour}=grainSack(open);
+      const place=part=>part.scale(scale,scale,scale).rotateY(ry).translate(-hw+inset,0,z);
+      linenGeos.push(place(cloth));
+      ropeGeos.push(...rope.map(place));
+      if(flour)doughGeos.push(place(flour));
     }
-    placeGlbProp(g, 'wicker_basket_02', { x: -hw + 2.66, y: 0.0, z: -1.70, ry: 0.55, scale: 0.86 });
-    // Master Baker Kriton (28k-tri PDM 1.0 Hero-LOD `hero_philosopher`, bare muscular chest & right arm):
-    // Grounded warm-brown `chitonHex` (`0x6e543a`) + `propKind: 'wood'` eliminates ALL bright-white seam sparkle dots along beard/chest edge!
-    if(people)placeInteriorArtisan(g, {
-      id: 'baker-kriton',
-      url: '/external_assets/scans/citizens/hero_philosopher.glb',
-      propKind: 'wood',
-      x: -1.76, y: 0.0, z: -0.44, ry: 0.78, scale: 1.0,
-      chitonHex: 0x6e543a,
-      himationHex: 0x72573c,
-      skinHex: 0xc08a66,
-      hairHex: 0x443224,
-      interiorEmissiveLift: 0.032,
-    });
     // Leap (b): Complete Grounded Contact-AO Blobs beneath EVERY floor, table & shelf prop in `05`!
     addContactShadowDecals(g, [
-      ...(people ? [[-1.76, 0.0, -.44, .76, .76, 0]] : []),
       [ ovX,          0.0, ovZ,          2.96, 2.56, 0.0],
+      [ovX+peel.x-.09,0,ovZ+peel.z,.38,.14],
       [ millX,        0.0, millZ,        1.82, 1.28, 0.28],
-      [ millX + 0.92, 0.0, millZ + 0.42, 0.56, 0.56, 0.0],
-      [ ovX - 1.32,   0.0, ovZ + 0.85,   0.56, 0.56, 0.0],
+      ...rack.map(({pose:{x,z,ry},w,d})=>[x,0,z,w+.20,d+.19,ry]),
       [ btX,          0.0, btZ,          2.16, 1.16, Math.PI * 0.5 + 0.05],
-      [ btX - 0.86,   0.0, btZ - 0.38,   0.78, 0.62, 0.92],
-      [ bskX,         0.0, bskZ,         0.82, 0.82, 0.0],
       [-hw + 0.72,    0.0, -1.85,        1.10, 1.10, 0.0],
-      [-hw + 0.78,    0.0, -0.96,        0.84, 0.84, 0.0],
-      [-hw + 1.48,    0.0, -1.78,        0.86, 0.86, 0.0],
-      [-hw + 2.08,    0.0, -1.96,        0.78, 0.78, 0.0],
-      [-hw + 2.66,    0.0, -1.70,        0.74, 0.74, 0.0],
-      [ bshX + 0.08,  0.0, -hd + 0.62,   0.96, 0.78, -0.18],
+      ...grainBins.map(({inset,z,scale,ry})=>[-hw+inset,0,z,.88*scale,.87*scale,ry]),
       // Shelf vessel & basket contact-AO blobs (`y = 1.45, 2.12, 2.74`) + kneading-table vessels
       [ bshX - 0.42, 1.45, bshZ, 0.36, 0.32, 0], [ bshX + 0.42, 1.45, bshZ, 0.34, 0.30, 0],
       [ bshX - 0.46, 2.12, bshZ, 0.34, 0.30, 0], [ bshX + 0.24, 2.12, bshZ, 0.34, 0.30, 0], [ bshX + 0.66, 2.12, bshZ, 0.26, 0.24, 0],
       [ bshX - 0.42, 2.74, bshZ, 0.28, 0.26, 0], [ bshX - 0.14, 2.74, bshZ, 0.28, 0.26, 0], [ bshX + 0.36, 2.74, bshZ, 0.28, 0.26, 0],
-      [ btX + 0.22, btTopY, btZ - 0.78, 0.24, 0.24, 0], [ btX + 0.14, btTopY, btZ + 0.78, 0.28, 0.28, 0],
+      [bowl.x,bowl.y,bowl.z,.27,.27,0],
+      [btX-.08,btTopY,btZ-.966,.54,.32,.16],
+      [btX+.293,btTopY,btZ-.927,.20,.20,0], [ btX + 0.14, btTopY, btZ + 0.78, 0.28, 0.28, 0],
     ], mats.contactShadow);
 
   // ==========================================================================
   // ARCHETYPE 4: KAPELEION WINE TAVERN OF THE TRIPODS (`06`)
-  //   - KILLED Victorian pub counter & brass foot rail -> Plastered Stone/Brick Masonry Counter w/ Embedded Terracotta Dolia!
+  //   - Pegged cedar workbench with covered jars on individual stone seats.
   //   - KILLED ALL Gallic oak barrels, medieval goblets, modern turned stools & table candles!
   //   - Moved firepit OFF center w/ glowing embers, powdery ash ring & woodsmoke wisps (ZERO cones!)
   //   - Asymmetric shelf clusters, amphorae leaning in wooden racks & straw sleeves, carved Greek wall menu tablet,
   //     spilled wine stains, ceiling-hung grapevine & herb/garlic swags & wicker baskets!
   // ==========================================================================
   } else if (archetype === 'tavern') {
-    // A. Authentic 406 BCE Individually-Coursed Limestone Masonry `Kapeleion` Counter with EXPOSED Embedded Terracotta `Dolia`!
-    //    (ZERO stretched flat orange panel, ZERO Victorian wood pub counter or brass foot rail!)
-    const barZ = -hd + 1.88;
-    stoneGeos.push(
-      boxG(4.92, 0.14, 0.90, 0, 0.07, barZ), // stepped stone base plinth
-      boxG(4.78, 0.84, 0.66, 0, 0.56, barZ - 0.06), // core masonry body
-    );
-    // 4 Dressed Limestone Masonry Piers dividing the front face into 3 recessed stone-coursed bays showing the embedded terracotta dolia bellies!
-    for (const px of [-2.26, -0.76, 0.76, 2.26]) {
-      stoneGeos.push(
-        boxG(0.34, 0.42, 0.86, px, 0.35, barZ),
-        boxG(0.32, 0.42, 0.84, px, 0.77, barZ),
-      );
-    }
-    // Staggered ashlar masonry courses & recessed dark arches exposing smooth hand-thrown terracotta dolia bellies w/ horizontal rope-cordon bands!
-    for (const bayX of [-1.51, 0.0, 1.51]) {
-      stoneGeos.push(
-        boxG(1.18, 0.24, 0.14, bayX, 0.26, barZ + 0.33),
-        boxG(1.18, 0.18, 0.14, bayX, 0.89, barZ + 0.33),
-      );
-      darkInsideGeos.push(boxG(1.14, 0.44, 0.06, bayX, 0.59, barZ + 0.28));
-      // Smooth hand-thrown terracotta dolium belly (ZERO vertical barrel staves!) + 2 raised horizontal terracotta rope-cordon bands!
-      doliumGeos.push(
-        splineLatheG([
-          [0.20, 0.00], [0.35, 0.22], [0.39, 0.46], [0.34, 0.68], [0.24, 0.82],
-        ], 14, 20, bayX, 0.16, barZ + 0.04),
-        normalizeGeo(new THREE.TorusGeometry(0.382, 0.014, 6, 20).rotateX(Math.PI * 0.5).translate(bayX, 0.50, barZ + 0.04)),
-        normalizeGeo(new THREE.TorusGeometry(0.355, 0.013, 6, 20).rotateX(Math.PI * 0.5).translate(bayX, 0.72, barZ + 0.04)),
-      );
-    }
-    // Thick overhanging weathered Pentelic marble / limestone counter slab (`y = 0.98..1.08m`)
-    trimGeos.push(boxG(5.04, 0.10, 0.98, 0, 1.03, barZ));
-    // 3 Bold Raised Rolled Smooth Terracotta `Dolia` Jar Mouths protruding clearly above the stone counter slab (dark wine & ladle inside!)
-    for (const dx of [-1.51, 0.0, 1.51]) {
-      doliumGeos.push(splineLatheG([
-        [0.24, 0.00], [0.29, 0.05], [0.31, 0.13], [0.23, 0.13], [0.21, 0.02],
-      ], 12, 20, dx, 1.06, barZ - 0.02));
-      wineSurfGeos.push(cylG(0.215, 0.215, 0.015, 16, dx, 1.15, barZ - 0.02));
-    }
-    // Wooden wine ladle resting visibly across the center embedded dolium rim!
-    woodGeos.push(
-      cylG(0.011, 0.013, 0.48, 6, 0.14, 1.21, barZ + 0.01, 0.18, 0.45, Math.PI * 0.42),
-      cylG(0.046, 0.038, 0.048, 10, -0.02, 1.17, barZ - 0.02),
-    );
-    // Single subtle muted damp wine ring strictly on the marble counter slab (deleted all open-floor red blotches!)
+    const barZ = -hd + tavern.counterInset;
+    const counter=tavernCounter(barZ);
+    stoneGeos.push(...counter.stone);
+    woodGeos.push(...counter.wood);
+    darkWoodGeos.push(...counter.dark);
+    doliumGeos.push(...counter.jars);
+    terraGeos.push(...counter.lids);
+    // Decant from a mixing bowl set behind the front row of drinking cups.
+    redFigGeos.push(...buildAtticKraterGeos(-1.83,1.08,barZ-.13,.405,.24));
+    wineSurfGeos.push(liquidSurface(.147,28).rotateY(.24).translate(-1.83,1.3885,barZ-.13));
+    blackGlossGeos.push(...buildAtticOinochoeGeos(-1.38,1.08,barZ-.218,.286,-.42));
     addSurfaceDecal(g, -0.78, 1.084, barZ + 0.22, 0.48, 0.38, 0.5, mats.wineStainPatch, 3);
     // 2 rustic Greek barstools tucked asymmetrically in front of the masonry counter (cleanly clearing the counter patron at x=+0.52!) + open woven counter basket
-    placeGlbProp(g, 'wooden_stool_01',      { x: -1.04, y: 0.0, z: barZ + 0.88, ry:  0.48, scale: 0.96 });
-    placeGlbProp(g, 'folding_wooden_stool', { x:  1.44, y: 0.0, z: barZ + 0.92, ry: -0.38, scale: 1.00 });
-    placeGlbProp(g, 'wicker_basket_01',     { x:  2.14, y: 0.0, z: barZ + 0.82, ry: -0.32, scale: 0.36 });
+    const seats=floorStock(spec);
+    mountFloorStock(g,seats,reedGeos);
 
     // B. Asymmetric Tavern Wine Wall Shelves (BROKEN 5+5 symmetry!) + Recessed Arched Niche + Carved Wood Greek Menu Tablet!
     addRoughCedarWallShelves(0, -hd + 0.06, 5.2, [1.65, 2.38], woodGeos, darkWoodGeos, g, mats.underShelfShadow);
@@ -8371,8 +6584,8 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     // Lower wine shelf (1.65m): lively tavern clusters with gaps & stacked cups
     redFigGeos.push(
       ...buildAtticAmphoraGeos(-2.24, 1.65, tshZ, 0.58, 0.35),
-      ...buildAtticAmphoraGeos(-1.74, 1.65, tshZ + 0.02, 0.52, -0.45, 0.0, 0.06),
-      ...buildAtticKraterGeos(  0.22, 1.65, tshZ, 0.44, 0.2),
+      ...ornament(buildAtticAmphoraGeos(-1.74, 1.65, tshZ + 0.02, 0.52, -0.45),'garland'),
+      ...ornament(buildAtticKraterGeos(0.22, 1.65, tshZ, 0.44, 0.2),'owl'),
       ...buildAtticAmphoraGeos( 1.96, 1.65, tshZ, 0.56, 0.65),
     );
     blackGlossGeos.push(
@@ -8385,108 +6598,84 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     placeGlbProp(g, 'brass_vase_02', { x: -2.18, y: 2.38, z: tshZ, ry: 0.45, scale: 0.90 });
     terraGeos.push(
       ...buildAtticHydriaGeos(-1.46, 2.38, tshZ, 0.48, -0.3),
-      ...buildAtticAmphoraGeos(0.56, 2.38, tshZ, 0.56, 0.5, 0.0, -0.05),
+      ...buildAtticAmphoraGeos(0.56, 2.38, tshZ, 0.56, 0.5),
     );
-    redFigGeos.push(...buildAtticAmphoraGeos(-0.98, 2.38, tshZ + 0.02, 0.58, 0.25));
+    redFigGeos.push(...ornament(buildAtticAmphoraGeos(-0.98, 2.38, tshZ + 0.02, 0.58, 0.25),'owl'));
     placeGlbProp(g, 'wooden_bowl_01', { x: -0.08, y: 2.38, z: tshZ + 0.02, ry: 0.4, scale: 0.55 });
     placeGlbProp(g, 'wooden_bowl_02', { x:  1.42, y: 2.38, z: tshZ, ry: -0.2, scale: 0.68 });
     placeGlbProp(g, 'brass_vase_03',  { x:  2.16, y: 2.38, z: tshZ, ry: -0.35, scale: 0.90 });
 
     // Upper-left back wall bay: Flush dark-cedar tavern wall cubby w/ stacked skyphoi & pitcher (NO copy-pasted white arched niche!)
     addFlushWallAlcove(-3.62, 2.28, -hd + 0.05, 0, 'tavern_cubby', {
-      woodGeos, darkWoodGeos, darkInsideGeos, terraGeos, unfiredClayGeos, blackGlossGeos, bronzeGeos, emberGeos,
+      woodGeos, darkWoodGeos, terraGeos, unfiredClayGeos, blackGlossGeos, bronzeGeos, lampGeos,
     });
-    // Upper-right back wall bay: Authentic 406 BCE Red-Ochre (`Miltos`) Painted Plaster Dipinto Wine List (ZERO modern pub blackboard or wood frame!)
-    const menuX = 3.56, menuY = 2.24, menuZ = -hd + 0.074;
-    const menuMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 0.88), mats.tavernMenuBoard);
+    // Red ochre tallies on the back wall.
+    const menuX = 3.56, menuY = 2.24, menuZ = -hd + .051;
+    const menuMesh = new THREE.Mesh(new THREE.PlaneGeometry(.64, .48), mats.tavernMenuBoard);
     menuMesh.position.set(menuX, menuY, menuZ);
     menuMesh.castShadow = false;
     menuMesh.userData.castShadow = false;
     menuMesh.receiveShadow = true;
     g.add(menuMesh);
 
-    // Asymmetric Smoked-Tavern Hanging Bundles: 1 weathered dark-olive twisted grapevine swag + braided garlic & dried herb bundles + woven basket (ZERO bright-green symmetrical party banners!)
-    const tBeamY = h - 0.24;
-    addHangingRafterBundle(g, -1.95, tBeamY, -hd + 3.15, { ropeGeos, bronzeGeos, mats, kind: 'herbs',  dropLen: 0.34 });
-    addHangingRafterBundle(g, -1.28, tBeamY, -hd + 3.18, { ropeGeos, bronzeGeos, mats, kind: 'garlic', dropLen: 0.38 });
-    addHangingRafterBundle(g,  1.55, tBeamY, -hd + 3.20, { ropeGeos, bronzeGeos, mats, kind: 'vine_swag', dropLen: 0.34 });
-    addHangingRafterBundle(g, -0.28, tBeamY, -hd + 3.20, { ropeGeos, bronzeGeos, mats, kind: 'garlic', dropLen: 0.36 });
-    addHangingRafterBundle(g,  2.85, tBeamY, -hd + 3.20, { ropeGeos, bronzeGeos, mats, kind: 'basket', dropLen: 0.40 });
-    addHangingRafterBundle(g, -2.55, tBeamY, -hd + 1.45, { ropeGeos, bronzeGeos, mats, kind: 'herbs',  dropLen: 0.42 });
-    addHangingRafterBundle(g,  0.75, tBeamY, -hd + 1.45, { ropeGeos, bronzeGeos, mats, kind: 'utensil', dropLen: 0.40 });
-    addHangingRafterBundle(g, -0.85, tBeamY, -hd + 4.95, { ropeGeos, bronzeGeos, mats, kind: 'herbs',  dropLen: 0.42 });
-    // Gossamer feathered golden morning window shaft (low near window -> soft mid-air dust-mote peak -> bright ~2.5x floor pool beside hearth, ZERO opaque slab!)
-    addWindowLightShaft(g, -hw + 1.86, 1.46, -1.12, 4.85, 1.74,  0.08, -0.78, mats.tavernWindowShaft);
+    // The open window lights the air and floor beside the hearth.
+    workshopShaft(g,hw,sideWinLayout.left[0],-1,-2.02,-.82,mats.tavernWindowShaft);
     addSkewedFloorSunPatch(g, -2.02, 0.015, -0.82, 2.25, 1.72, 0.44, -0.06, mats.tavernFloorSunPool, 4);
-    addWallDecal(g, -3.26, 1.60, -hd + 0.082, 2.35, 1.72, 0, mats.tavernWindowSunPatch);
-    addWallDecal(g, -hw + 0.068, 1.24, -1.42, 1.42, 1.08, Math.PI * 0.5, mats.tavernWindowSunPatch);
-    sunPatchLocal = [-2.02, 0.98, -0.56];
-    sunPatchIntensity = 21.5;
+    sunPatchLocal = [-2.12, 1.93, -.98];
+    sunPatchIntensity = 10.8;
     sunPatchColor = 0xffecb4;
     // Tight subtle smoke wisp STRICTLY above the left-side wall oil-lamp cubby (`x = -3.12`) — ZERO smudges above the wine shelves!
     addWallDecal(g, -3.12, 2.66, -hd + 0.075, 0.46, 0.64, 0, mats.sootStreakPatch);
-    addWallPegRack(g, -hw + 0.05, 2.02, -hd + 1.25, Math.PI * 0.5, {
-      darkWoodGeos, woodGeos, ropeGeos, bronzeGeos, mats, hasApron: true, hasHerbs: false, hasRope: true, hasUtensil: true,
-    });
+    mountRack(-hw+.05,2.02,-hd+1.25,Math.PI/2,workshopRack({phase:3,hasHerbs:false,hasUtensil:true}),mats.wineStainedCloth);
 
     // Authentic Wine Service on the Masonry Bar Top (`y = 1.08m`) — Tactile wine-stained draped bar cloth, clustered drinking cups (2 wine-filled + 1 tipped), hammered bronze oinochoe, cutting board w/ knife & fruit!
-    addTactileDrapedCloth(g, -0.62, 1.08, barZ + 0.49, 0.0, 0.42, 0.34, 0.36, mats.wineStainedCloth, 63);
+    addTactileDrapedCloth(g,{x:-.62,z:barZ+.49,ry:0},1.08,.42,.102,.36,mats.wineStainedCloth,63);
+    for(const [x,z,scale,angle] of [[-1.304,.16,1.04,.4],[-.819,.055,.96,1.15]]){
+      const {cup,wine}=wineCup(x,1.08,barZ+z,scale,angle);
+      blackGlossGeos.push(...cup);
+      wineSurfGeos.push(wine);
+    }
     blackGlossGeos.push(
-      ...buildAtticKylixGeos(  -1.28, 1.08, barZ + 0.16, 1.04,  0.40),
       ...buildAtticSkyphosGeos(-1.04, 1.08, barZ + 0.24, 1.02, -0.30),
-      ...buildAtticKylixGeos(  -0.84, 1.08, barZ + 0.15, 0.96,  1.15),
-      ...buildAtticSkyphosGeos(-0.72, 1.08, barZ + 0.28, 0.96,  0.55, 1.38), // gently tipped empty drinking cup on the counter!
-      ...buildAtticSkyphosGeos(-0.36, 1.08, barZ + 0.24, 0.98, -0.75),
-    );
-    wineSurfGeos.push(
-      cylG(0.082, 0.074, 0.008, 14, -1.28, 1.08 + 0.100, barZ + 0.16),
-      cylG(0.076, 0.068, 0.008, 14, -0.84, 1.08 + 0.094, barZ + 0.15),
+      ...buildAtticSkyphosGeos(-.634,1.08,barZ+.275, 0.96,  0.55, 1.38), // gently tipped empty drinking cup on the counter!
+      ...buildAtticSkyphosGeos(-.414,1.08,barZ+.15, 0.98, -0.75),
     );
     placeGlbProp(g, 'brass_vase_04',        { x: -0.20, y: 1.08,  z: barZ + 0.20, ry: -0.58, scale: 0.72 });
-    placeGlbProp(g, 'wooden_cutting_board', { x:  1.14, y: 1.08,  z: barZ + 0.14, ry:  0.18, scale: 1.00 });
-    placeGlbProp(g, 'fish_knife',           { x:  1.18, y: 1.116, z: barZ + 0.17, rx: Math.PI * 0.5, rz: 0.45, scale: 0.84 });
-    placeGlbProp(g, 'food_pomegranate_01',  { x:  1.06, y: 1.11,  z: barZ + 0.12, ry:  0.40, scale: 1.05 });
-    placeGlbProp(g, 'food_apple_01',        { x:  1.24, y: 1.11,  z: barZ + 0.15, ry:  1.10, scale: 1.05 });
-    placeGlbProp(g, 'yellow_onion',         { x:  0.94, y: 1.08,  z: barZ + 0.18, ry:  0.70, scale: 1.15 });
+    for(const [id,pose] of cuttingBoard(1.14,1.08,barZ+.14,.18,true))placeGlbProp(g,id,pose);
+    placeGlbProp(g,'yellow_onion',{x:.802,y:1.08,z:barZ+.18,ry:.70,scale:1.15});
     bronzeGeos.push(...buildBronzeLebesGeos(-2.64, 0.0, barZ + 0.56, 1.12, 0.3));
-    breadGeos.push(buildRusticBreadGeo(1.36, 1.105, barZ + 0.12, 0.085, 0.048, 0.078, 0.3, false));
-    addAtticOilLamp(0.18, 1.08, barZ + 0.22, 0.35, 1.15, terraGeos, emberGeos);
+    breadGeos.push(buildRusticBreadGeo(1.536,1.08,barZ+.094,.085,.048,.078,.3,false,true));
+    addAtticOilLamp(0.18, 1.08, barZ + 0.22, 0.35, 1.15, terraGeos, lampGeos);
 
-    // C. ZERO Oak Barrels! Replace with Giant Ribbed Attic Wine Pithoi, Wooden Slotted Amphora Rack & Leaning Straw-Sleeved Amphorae!
-    // Left flank: Slotted cedar wine-amphora lean-rack holding 3 pointed-base transport amphorae in woven straw sleeves + giant pithos!
-    const rkX = -hw + 0.78, rkZ = -hd + 1.38;
-    darkWoodGeos.push(
-      boxG(0.68, 0.08, 1.56, rkX, 0.44, rkZ),
-      boxG(0.08, 0.56, 0.08, rkX - 0.28, 0.28, rkZ - 0.72),
-      boxG(0.08, 0.56, 0.08, rkX + 0.28, 0.28, rkZ - 0.72),
-      boxG(0.08, 0.56, 0.08, rkX - 0.28, 0.28, rkZ + 0.72),
-      boxG(0.08, 0.56, 0.08, rkX + 0.28, 0.28, rkZ + 0.72),
-    );
-    addStrawSleeveAmphora(rkX + 0.04, 0.04, rkZ - 0.48, 0.86, 0.25, 0.06, -0.18, terraGeos, linenGeos, ropeGeos);
-    addStrawSleeveAmphora(rkX + 0.02, 0.04, rkZ + 0.02, 0.88, -0.35, -0.05, -0.22, terraGeos, linenGeos, ropeGeos);
-    addStrawSleeveAmphora(rkX + 0.05, 0.04, rkZ + 0.52, 0.84, 0.55, 0.10, -0.16, terraGeos, linenGeos, ropeGeos);
-    terraGeos.push(buildPithosGeo(-hw + 0.88, 0.0, -hd + 2.68, 0.94));
+    const rkX=-hw+tavern.rack[0],rkZ=-hd+tavern.rack[1];
+    const rack=amphoraRack(rkX,rkZ);
+    darkWoodGeos.push(...rack.dark);
+    woodGeos.push(...rack.timber);
+    terraGeos.push(...rack.pottery);
+    reedGeos.push(...rack.reed);
+    ropeGeos.push(...rack.rope);
+    // Loose amphorae nest in low wood rings. The vessel point touches
+    // the floor while its woven sleeve rests on the rim of the stand.
+    function looseJar(x,z,h,angle){
+      const sc=h/.84;
+      const base=latheG([[.136,0],[.137,.008],[.121,.042],[.113,.059],
+        [.076,.059],[.065,.046],[.062,0]],24,0,0,0);
+      woodGeos.push(base.scale(sc,sc,sc).translate(x,0,z));
+      addStrawSleeveAmphora(x,0,z,h,angle,terraGeos,reedGeos,ropeGeos);
+    }
+    terraGeos.push(storageJar(-hw + 0.88, 0.0, -hd + 2.68, 0.94));
 
     // Right back corner: Single giant ribbed terracotta wine pithos tucked cleanly behind the masonry banquette bench!
-    terraGeos.push(buildPithosGeo(hw - 0.74, 0.0, -hd + 0.56, 0.96));
-    addStrawSleeveAmphora(hw - 1.38, 0.02, -hd + 0.64, 0.80, -0.55, 0.12, 0.18, terraGeos, linenGeos, ropeGeos);
+    terraGeos.push(storageJar(hw - 0.74, 0.0, -hd + 0.56, 0.96));
+    looseJar(hw-1.38,-hd+.64,.80,-.55);
     woodGeos.push(cylG(0.011, 0.012, 0.58, 6, hw - 0.74, 0.98, -hd + 0.56, 0.15, 0.4, 1.32));
 
-    // D. Built-in Low Plastered-Limestone Tavern Masonry Bench (`Banquette`) 100% VISIBLY FRAMED along the RIGHT wall (`z = -3.02..-0.34`)!
-    const bnX = hw - 0.34, bnZ = -1.68, bnLen = 2.68, bnH = 0.50, bnD = 0.62;
-    stoneGeos.push(
-      boxG(bnD, bnH - 0.06, bnLen, bnX, (bnH - 0.06) * 0.5, bnZ), // plastered limestone masonry bench body
-      boxG(bnD + 0.08, 0.08, bnLen + 0.08, bnX - 0.03, 0.04, bnZ), // stepped stone plinth kerb
-      boxG(bnD + 0.04, 0.22, 0.12, bnX - 0.01, bnH + 0.08, bnZ - bnLen * 0.5 + 0.06), // low carved stone end-cheek
-      boxG(bnD + 0.04, 0.22, 0.12, bnX - 0.01, bnH + 0.08, bnZ + bnLen * 0.5 - 0.06),
-    );
-    woodGeos.push(
-      boxG(bnD + 0.06, 0.055, bnLen - 0.16, bnX - 0.02, bnH - 0.025, bnZ), // worn cedar plank seat top
-      boxG(0.055, 0.30, bnLen - 0.12, hw - 0.08, bnH + 0.24, bnZ), // rustic cedar backrest rail along wall
-    );
-    addDrapedWoolThrow(g, bnX - 0.04, bnH + 0.02, bnZ - 0.32, -Math.PI * 0.5 + 0.05, mats.woolThrow);
-    placeGlbProp(g, 'throw_pillows_01', { x: bnX + 0.04, y: bnH + 0.01, z: bnZ + 0.62, ry: -Math.PI * 0.5 - 0.2, scale: 0.72 });
-    placeGlbProp(g, 'wicker_basket_02', { x: bnX - 0.64, y: 0.0, z: bnZ + 1.05, ry: 0.45, scale: 0.84 });
+    const {x:bnX,z:bnZ,height:bnH,length:bnLen,stone,wood,dark,pillows,throwEdge}=banquette(hw);
+    stoneGeos.push(...stone);
+    woodGeos.push(...wood);
+    darkWoodGeos.push(...dark);
+    addTactileDrapedCloth(g,throwEdge,bnH,.69,.566,.354,mats.woolThrow,76);
+    placeGlbProp(g,'throw_pillows_01',pillows);
     terraGeos.push(...buildAtticChytraGeos(bnX - 0.62, 0.0, bnZ - 0.88, 1.10, 0.45));
 
     // 3 Lived-In Tavern `Trapeza` Tables (2 foreground patron tables + 1 low banquette bench-side table)
@@ -8512,85 +6701,46 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
       addSurfaceDecal(g, ox, oy + 0.003, oz, 0.22, 0.22, 0, mats.contactShadow, 3);
     };
 
-    const patronTables = [
-      { tx: -2.14, tz:  1.12, ry:  0.16, tw: 1.12, td: 0.68, tTopY: 0.68, kind: 'left' },
-      { tx:  1.94, tz:  0.90, ry: -0.14, tw: 1.12, td: 0.68, tTopY: 0.68, kind: 'right' },
-      { tx:  3.26, tz: -1.52, ry: -0.06, tw: 0.92, td: 0.56, tTopY: 0.60, kind: 'bench' },
-    ];
+    const patronTables = tavern.tables;
     for (const pt of patronTables) {
       const { tx, tz, ry, tw, td, tTopY, kind } = pt;
       if (kind === 'bench') {
-        addGreekTrapezaTable(tx, 0.0, tz, ry, tw, td, tTopY, woodGeos, darkWoodGeos);
+        addFurniture(threeLegTable(tw,td,tTopY),tx,0,tz,ry, woodGeos, darkWoodGeos);
       } else {
         // Real CC0 Photogrammetry rustic worn plank table (`wooden_table_02` @ 0.85 -> exact 0.965x0.680x0.600m!)
         placeGlbProp(g, 'wooden_table_02', { x: tx, y: 0.0, z: tz, ry, scale: 0.85 });
       }
-      if (kind === 'left') {
-        placeGlbProp(g, 'wooden_stool_01',      { x: tx - 0.44, y: 0.0, z: tz + 0.62, ry:  0.44, scale: 0.96 });
-        placeGlbProp(g, 'folding_wooden_stool', { x: tx + 0.46, y: 0.0, z: tz + 0.54, ry: -0.25, scale: 1.00 });
-        // Back stool tucked casually aside by the left wall so the standing elder patron has >= 0.34m clean floor clearance!
-        placeGlbProp(g, 'wooden_stool_02',      { x: -3.26,     y: 0.0, z: 0.76,      ry:  0.34, scale: 0.92 });
-      } else if (kind === 'right') {
-        placeGlbProp(g, 'wooden_stool_02',      { x: tx - 0.48, y: 0.0, z: tz + 0.64, ry:  0.82, scale: 0.96 });
-        placeGlbProp(g, 'wooden_stool_01',      { x: tx - 0.18, y: 0.0, z: tz - 0.66, ry: -0.35, scale: 0.94 });
-      } else {
-        // Bench-side table pairs naturally with the built-in masonry banquette + one casual stool opposite!
-        placeGlbProp(g, 'wooden_stool_02',      { x: tx - 0.62, y: 0.0, z: tz + 0.08, ry:  1.42, scale: 0.90 });
+      // Work in the table's own coordinates. Each guest has a cup, and
+      // the loaf sits in the shallow hollow of a shared wooden plate.
+      const {cup,guest,plate,jug,olives,lamp,fruit}=tavernService(pt);
+      for(const vessel of [cup,guest]){
+        const {x,y,z,scale,angle}=vessel;
+        if(vessel===guest&&kind!=='left'){
+          blackGlossGeos.push(...buildAtticSkyphosGeos(x,y,z,scale,angle,kind==='right'?1.38:0));
+        }else{
+          const drink=wineCup(x,y,z,scale,angle);
+          blackGlossGeos.push(...drink.cup);
+          wineSurfGeos.push(drink.wine);
+        }
+        addSurfaceDecal(g,x,y+.003,z,.16*scale,.16*scale,0,mats.contactShadow,3);
       }
-
-      // 1. Wine-filled Attic Kylikes (`buildAtticKylixGeos` + glossy dark-claret `wineSurfGeos` disc inside each upright cup!)
-      const cupSpecs = kind === 'bench'
-        ? [[-0.22, -0.06, 0.96, 0.45], [0.16, 0.09, 0.94, 1.25]]
-        : [[-0.24, 0.08, 1.02, 0.65], [0.18, -0.14, 0.98, 1.10]];
-      for (const [cx, cz, sc, cry] of cupSpecs) {
-        blackGlossGeos.push(...buildAtticKylixGeos(tx + cx, tTopY, tz + cz, sc, cry));
-        wineSurfGeos.push(cylG(0.082 * sc, 0.074 * sc, 0.008, 16, tx + cx, tTopY + 0.098 * sc, tz + cz));
-        addSurfaceDecal(g, tx + cx, tTopY + 0.003, tz + cz, 0.16 * sc, 0.16 * sc, 0, mats.contactShadow, 3);
-      }
-      if (kind !== 'bench') {
-        blackGlossGeos.push(
-          ...buildAtticSkyphosGeos(tx - 0.02, tTopY, tz + 0.17, 0.96, -0.45, kind === 'right' ? 1.38 : 0.0),
-          ...buildAtticKantharosGeos(tx + 0.30, tTopY, tz - 0.02, 1.04, kind === 'right' ? -0.95 : -0.55),
-        );
-      }
-
-      // 2. Hammered Bronze `brass_vase_04` (left foreground) or Terracotta Wine Jug (`oinochoe`) w/ grounded contact & damp wine ring!
-      const jx = kind === 'left' ? tx + 0.24 : (kind === 'right' ? tx - 0.32 : tx + 0.24);
-      const jz = kind === 'left' ? tz - 0.14 : (kind === 'right' ? tz - 0.12 : tz - 0.10);
-      if (kind === 'left') {
-        placeGlbProp(g, 'brass_vase_04', { x: jx, y: tTopY, z: jz, ry: -0.65, scale: 0.68 });
-      } else {
-        terraGeos.push(...buildAtticOinochoeGeos(jx, tTopY, jz, kind === 'bench' ? 0.28 : 0.32, 0.55));
-      }
-      addSurfaceDecal(g, jx, tTopY + 0.003, jz, 0.26, 0.26, 0.2, mats.contactShadow, 3);
-      addSurfaceDecal(g, jx + 0.02, tTopY + 0.004, jz + 0.01, 0.24, 0.24, 0.4, mats.wineStainPatch, 4);
-
-      // 3. Golden-Brown Scored Attic Hearth Bread Loaf (`buildRusticBreadGeo`) resting clearly on a carved wooden plate + shallow olive bowl!
-      const bx = kind === 'left' ? tx - 0.02 : (kind === 'right' ? tx - 0.04 : tx - 0.02);
-      const bz = kind === 'left' ? tz - 0.04 : (kind === 'right' ? tz + 0.06 : tz + 0.05);
-      placeGlbProp(g, 'carved_wooden_plate', { x: bx, y: tTopY, z: bz, ry: 0.4, scale: 0.88 });
-      breadGeos.push(
-        buildRusticBreadGeo(bx - 0.01, tTopY + 0.024, bz - 0.01, 0.092, 0.056, 0.082, kind === 'right' ? -0.45 : 0.65, false),
-      );
-      if (kind !== 'bench') {
-        // Secondary torn bread chunk + pomegranate/apple beside the loaf
-        breadGeos.push(buildRusticBreadGeo(bx + 0.08, tTopY + 0.022, bz + 0.04, 0.048, 0.032, 0.042, 1.2, false));
-        placeGlbProp(g, kind === 'right' ? 'food_pomegranate_01' : 'food_apple_01', { x: bx - 0.10, y: tTopY + 0.024, z: bz + 0.05, ry: 0.5, scale: 0.96 });
-      }
-      // Shallow terracotta olive bowl (left/bench) or carved wooden bowl (`wooden_bowl_02`, right)
-      const olx = kind === 'left' ? tx + 0.28 : (kind === 'right' ? tx + 0.22 : tx - 0.24);
-      const olz = kind === 'left' ? tz + 0.14 : (kind === 'right' ? tz + 0.14 : tz + 0.12);
-      if (kind === 'right') {
-        placeGlbProp(g, 'wooden_bowl_02', { x: olx, y: tTopY, z: olz, ry: 0.6, scale: 0.44 });
-        addSurfaceDecal(g, olx, tTopY + 0.003, olz, 0.22, 0.22, 0, mats.contactShadow, 3);
-      } else {
-        addOliveBowl(olx, tTopY, olz);
-      }
-
-      // Pinched-spout Attic terracotta oil lamp (ZERO candles!) + subtle flat warm tabletop glow strictly beneath vessels (ZERO hovering mid-air cloud!)
-      const lampX = tx + (kind === 'right' ? -0.22 : -0.34);
-      const lampZ = tz + (kind === 'right' ?  0.04 : (kind === 'bench' ? -0.14 : -0.15));
-      addAtticOilLamp(lampX, tTopY, lampZ, kind === 'right' ? 0.65 : -0.4, kind === 'right' ? 1.22 : 1.18, terraGeos, emberGeos);
+      const scan=(id,item)=>placeGlbProp(g,id,{
+        x:item.x,y:item.y,z:item.z,scale:item.scale,ry:item.angle,
+      });
+      if(kind==='left')scan('brass_vase_04',jug);
+      else terraGeos.push(...buildAtticOinochoeGeos(jug.x,jug.y,jug.z,jug.scale,jug.angle));
+      addSurfaceDecal(g,jug.x,tTopY+.003,jug.z,.26,.26,.2,mats.contactShadow,3);
+      addSurfaceDecal(g,jug.x+.02,tTopY+.004,jug.z+.01,.24,.24,.4,mats.wineStainPatch,4);
+      scan('carved_wooden_plate',plate);
+      breadGeos.push(buildRusticBreadGeo(plate.x,tTopY+.009,plate.z,.091,.056,.082,
+        kind==='right'?-.45:.65,false));
+      addSurfaceDecal(g,plate.x,tTopY+.003,plate.z,.37,.37,0,mats.contactShadow,3);
+      if(fruit)scan(kind==='right'?'food_pomegranate_01':'food_apple_01',fruit);
+      if(kind==='right'){
+        scan('wooden_bowl_02',olives);
+        addSurfaceDecal(g,olives.x,tTopY+.003,olives.z,.22,.22,0,mats.contactShadow,3);
+      }else addOliveBowl(olives.x,tTopY,olives.z);
+      addAtticOilLamp(lamp.x,tTopY,lamp.z,lamp.angle,lamp.scale,terraGeos,lampGeos);
       if (kind === 'right') {
         addSurfaceDecal(g, tx + 0.02, tTopY + 0.005, tz + 0.02, tw * 1.02, td * 1.02, ry, mats.tavernRightTableGlow, 4);
       } else if (kind === 'bench') {
@@ -8598,107 +6748,27 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
       }
     }
     // Second warm terracotta oil lamp on the right masonry banquette cheek + gentle amber wall/floor oil-lamp fill for far-right corner!
-    addAtticOilLamp(bnX - 0.06, bnH + 0.19, bnZ + bnLen * 0.5 - 0.06, -1.4, 1.24, terraGeos, emberGeos);
+    addAtticOilLamp(bnX - 0.06, bnH + 0.19, bnZ + bnLen * 0.5 - 0.06, -1.4, 1.24, terraGeos, lampGeos);
     addWallDecal(g, hw - 0.068, bnH + 0.52, bnZ + 0.65, 1.65, 1.15, -Math.PI * 0.5, mats.oilLampPool);
     addWallDecal(g, hw - 0.068, 1.15, 0.72, 2.00, 1.45, -Math.PI * 0.5, mats.tavernRightTableGlow);
     addSurfaceDecal(g, 2.12, 0.011, 0.96, 2.20, 1.90, -0.22, mats.tavernRightTableGlow, 3);
-    // Leaning straw-sleeved wine amphora tucked beside the masonry bench end
-    addStrawSleeveAmphora(hw - 0.92, 0.02, -0.78, 0.78, -0.45, 0.08, 0.16, terraGeos, linenGeos, ropeGeos);
+    looseJar(...tavern.benchJar);
 
-    // Kapeleion Tavern Keeper (28k-tri PDM 1.0 Hero-LOD `hero_woman_hebe`, belted Attic chiton, bare arms, holding
-    // burnished bronze `oinochoe` wine pitcher & raised `phiale` cup cleanly above the `1.08m` stone dolia counter!):
-    // `0.41m` behind stone counter (`z = -2.51`) & `0.48m` clear of back shelves (`z = -3.40`); face catches BOTH
-    // golden left-window sun key (`ndotl=0.86`, 24 intensity) AND warm hearth firelight (`ndotl=0.97`, 20.5 intensity)!
-    if(people)placeInteriorArtisan(g, {
-      id: 'tavern-keeper',
-      url: '/external_assets/scans/citizens/hero_woman_hebe.glb',
-      propKind: 'bronze',
-      x: -0.96, y: 0.0, z: -2.92, ry: 0.14, scale: 1.02,
-      chitonHex: 0xc2b39a,
-      himationHex: 0x7a382e,
-      skinHex: 0xb07c58,
-      hairHex: 0x3a281d,
-      interiorEmissiveLift: 0.03,
-    });
-    // Tavern Patron #1 — Standing at the Center-Right of the Stone Dolia Counter (OUT of the window beam core -> ZERO white highlight blowout!
-    // `minClear = 0.32m` from counter, `0.47m` from right folding stool; warm balanced lighting `ndotSun = 0.82` @ 2.96m + `ndotHearth = 0.99` @ 2.20m!):
-    if(people)placeInteriorArtisan(g, {
-      id: 'tavern-patron-counter',
-      url: '/external_assets/scans/citizens/hero_demosthenes.glb',
-      propKind: 'scroll',
-      x: 0.52, y: 0.0, z: -1.46, ry: -0.78, scale: 1.0,
-      chitonHex: 0xc6b89f,
-      himationHex: 0x3a4d5c,
-      skinHex: 0xaa7450,
-      hairHex: 0x3c2a1e,
-      interiorEmissiveLift: 0.03,
-    });
-    // Tavern Patron #2 — Distinguished Athenian Elder with `bakteria` Walking Staff at the Left Patron Table (`hero_elder_staff`,
-    // `minClear = 0.34m` from left table/hearth/firewood, face warmly lit by hearth `ndotHearth=0.93` & 3/4 to camera, 0 shadow casters!):
-    if(people)placeInteriorArtisan(g, {
-      id: 'tavern-patron-table',
-      url: '/external_assets/scans/citizens/hero_elder_staff.glb',
-      propKind: 'wood',
-      x: -2.42, y: 0.0, z: 0.12, ry: 1.48, scale: 0.99,
-      chitonHex: 0xc8baa2,
-      himationHex: 0x6b5c3b,
-      skinHex: 0xb47e58,
-      hairHex: 0x56483c,
-      interiorEmissiveLift: 0.04,
-    });
-    if(people)addContactShadowDecals(g, [
-      [-0.96, 0.0, -2.92, 0.72, 0.72, 0.0],
-      [ 0.52, 0.0, -1.46, 0.74, 0.74, 0.0],
-      [-2.42, 0.0,  0.12, 0.74, 0.74, 0.0],
-    ], mats.contactShadow);
-    // E. Mid-Ground Off-Center Tavern Tightly-Packed Sooty-Grey Scanned Fieldstone Hearth Ring (`stone_01` uniform scale, overlapping ring — ZERO outward sausages!)
-    //    + Vivid Glowing Ember Bed + Split Charred Oak Logs on Ash Bed + Hammered Bronze Tripod Cauldron + Visible Rising Woodsmoke Wisp!
-    const fpX = -1.16, fpZ = -0.22;
-    hearthLocal = [fpX, 0.88, fpZ];
-    hearthIntensity = 22.0;
-    hearthColor = 0xff7220;
-    // Recessed powdery ash & charcoal bed inside the tight scanned sooty-grey stone ring
-    ashGeos.push(cylG(0.39, 0.44, 0.055, 16, fpX, 0.028, fpZ));
-    charcoalGeos.push(cylG(0.32, 0.36, 0.050, 14, fpX, 0.060, fpZ));
-    // 14 uniformly-scaled real CC0 scanned `stone_01` fieldstones packed tightly tangentially (`r = 0.42m`, 50% overlap, sooty grey `0x524f4b`)!
-    for (let si = 0; si < 14; si++) {
-      const a = (si / 14) * Math.PI * 2;
-      const r = 0.42 + ((si * 13) % 3 - 1) * 0.012;
-      const sx = fpX + Math.cos(a) * r;
-      const sz = fpZ + Math.sin(a) * r;
-      const sc = 0.195 + ((si * 7) % 3) * 0.014; // STRICT UNIFORM SCALE!
-      placeGlbProp(g, 'stone_01', {
-        x: sx, y: -0.022, z: sz,
-        ry: -a - Math.PI * 0.5 + ((si % 2) ? 0.08 : -0.08),
-        scale: sc,
-      });
-    }
-    // Vivid incandescent glowing orange-red ember bed + bright glowing coals peeking cleanly between the charred split oak logs!
-    const fpCore = new THREE.Mesh(new THREE.CircleGeometry(0.33, 20), mats.fireboxCoreGlow);
-    fpCore.rotation.x = -Math.PI * 0.5;
-    fpCore.position.set(fpX, 0.098, fpZ);
-    fpCore.castShadow = false; fpCore.userData.castShadow = false;
-    g.add(fpCore);
-    for (let ei = 0; ei < 14; ei++) {
-      const ea = (ei / 14) * Math.PI * 2 + 0.2;
-      const er = 0.06 + (ei % 4) * 0.062;
-      const coal = new THREE.DodecahedronGeometry(0.032 + (ei % 3) * 0.008, 0);
-      coal.scale(1.15, 0.55, 1.0);
-      coal.translate(fpX + Math.cos(ea) * er, 0.095 + (ei % 2) * 0.016, fpZ + Math.sin(ea) * er);
-      emberGeos.push(normalizeGeo(coal));
-    }
-    addAuthenticEmberHearth(fpX, 0.07, fpZ, 0.34, darkWoodGeos, charcoalGeos, emberGeos, ashGeos, splitEndGeos, charredLogGeos);
-    // Classical 406 BCE hammered bronze cauldron (`lebes`) perched atop 3 tall forged-iron hearth tripod legs straddling the glowing charred split logs!
+    const [fpX,fpZ] = tavern.hearth;
+    // Reflect the coal bed from below the stew. A point above the
+    // cauldron lit its contents pink and washed out the shelf pots.
+    hearthLocal = [fpX-.084,.274,fpZ+.095];
+    hearthIntensity = 1.78;
+    hearthColor = 0xff8037;
+    addOpenFire(fpX,0,fpZ,true);
     const calX = fpX + 0.02, calZ = fpZ - 0.02;
-    for (let li = 0; li < 3; li++) {
-      const a = 0.45 + (li / 3) * Math.PI * 2;
-      const topX = calX + Math.cos(a) * 0.145, topZ = calZ + Math.sin(a) * 0.145;
-      const botX = calX + Math.cos(a) * 0.255, botZ = calZ + Math.sin(a) * 0.255;
-      ironGeos.push(handleTubeG([botX, 0.05, botZ], [(botX + topX) * 0.5, 0.18, (botZ + topZ) * 0.5], [topX, 0.28, topZ], 0.011, 0, 0, 0));
-    }
-    ironGeos.push(normalizeGeo(new THREE.TorusGeometry(0.15, 0.011, 7, 18).rotateX(Math.PI * 0.5).translate(calX, 0.275, calZ)));
-    bronzeGeos.push(...buildBronzeLebesGeos(calX, 0.20, calZ, 0.96, 0.45));
-    wineSurfGeos.push(cylG(0.162, 0.156, 0.010, 14, calX, 0.448, calZ));
+    const {bowl,handles,collar,legs}=lebes(calX,0,calZ,.96,.45,true);
+    ironGeos.push(collar,...legs);
+    bronzeGeos.push(bowl,...handles);
+    const stew=new THREE.Mesh(liquidSurface(.1692,36).rotateY(.45),mats.stew);
+    stew.position.set(calX,.4525,calZ);
+    stew.receiveShadow=true;
+    g.add(stew);
     addSurfaceDecal(g, fpX, 0.012, fpZ, 2.05, 1.95, 0.25, mats.kilnBouncePool, 4);
     addSurfaceDecal(g, fpX, 0.010, fpZ, 1.75, 1.65, 0.35, mats.ashRingPatch, 3);
     // Darker trampled packed-earth tavern floor paths, hearthside ash spill & subtle damp wine-drip stains beneath counter & tables!
@@ -8707,15 +6777,15 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     addSurfaceDecal(g,  1.22, 0.003, -0.35, 1.45, 2.85, -0.42, mats.wornTrafficPath, 1);
     addSurfaceDecal(g, -0.35, 0.004,  1.65, 2.25, 1.75,  0.22, mats.wornTrafficPath, 1);
     addSurfaceDecal(g, fpX + 0.15, 0.008, fpZ + 0.38, 1.55, 1.35, 0.42, mats.ovenAshSpill, 2);
-    // Delicate gossamer curling woodsmoke wisp rising softly from the cauldron & fading cleanly below the mid-shelf (opacity 0.15 — ZERO opaque white ribbon!)
-    addRisingSmokeWisp(g, fpX + 0.02, 0.44, fpZ - 0.02, 1.52, 0.56, mats.hearthSmokeWisp, 1.6, 0.26);
-    addIrregularSplitFirewood(fpX - 0.44, 0.0, fpZ - 0.62, 0.55, 2, 0.36, 0.44, darkWoodGeos, splitEndGeos, 71);
-    placeGlbProp(g, 'dry_branches_medium_01', { x: fpX - 0.34, y: 0.0, z: fpZ - 0.56, ry: 0.85, scale: 0.72 });
-    placeGlbProp(g, 'dead_tree_trunk_02',     { x: fpX - 0.56, y: 0.0, z: fpZ - 0.68, ry: 0.42, scale: 0.68 });
+    addRisingSmokeWisp(g,calX,stew.position.y,calZ,1.52,.56,mats.hearthSmokeWisp,1.6,.26);
+    stackFuel(g,darkWoodGeos,splitEndGeos,mats,fpX-.57,fpZ-.57,.53,2,1,.416,71);
+    placeGlbProp(g,'dry_branches_medium_01',{x:fpX-.95,y:0,z:fpZ-.39,ry:.85,scale:.47});
     placeGlbProp(g, 'ceramic_pot',            { x: fpX + 0.66, y: 0.0, z: fpZ - 0.22, ry: 0.55, scale: 0.58 });
-    // Kicked-off Greek leather sandals beside the left patron table + instanced tavern floor-edge detritus!
-    addGreekSandalsPair(-1.82, 0.0, 1.38, -0.42, darkWoodGeos, ropeGeos);
-    addFloorEdgeDetritus(g, 'tavern', hw, hd, 0, mats, 106);
+    // In the clear space between the stool feet and the table leg.
+    const pair=sandals(-2.10,0,1.58,.04);
+    darkWoodGeos.push(...pair.sole);
+    ropeGeos.push(...pair.straps);
+    addFloorEdgeDetritus(g, 'tavern', hw, hd, mats, 106);
     // Subtle dark damp wine-drip stains beside the amphora rack, beneath the counter barstools & beside both foreground tables!
     addSurfaceDecal(g, rkX + 0.44, 0.009, rkZ + 0.16, 0.72, 0.64,  0.35, mats.wineStainPatch, 3);
     addSurfaceDecal(g, -0.52,      0.009, barZ + 0.96, 0.85, 0.68, 0.18, mats.wineStainPatch, 3);
@@ -8723,27 +6793,23 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     addSurfaceDecal(g,  1.56,      0.009,  0.94,      0.74, 0.62, -0.45, mats.wineStainPatch, 3);
     // Leap (b): Complete Grounded Contact-AO Blobs beneath EVERY floor, bar & wine-shelf prop in `06`!
     addContactShadowDecals(g, [
+      ...pair.shadows,
       [ 0.0,          0.0, barZ,         5.48, 1.38, 0.0],
+      ...counter.places.flatMap(([x,z,s])=>[[x,0,barZ+z,.92*s,.92*s],
+        [x,.105,barZ+z,.49*s,.49*s]]),
+      ...[-2.26,-.76,.76,2.26].flatMap(x=>[-.366,.366].map(z=>[x,0,barZ+z,.54,.48])) ,
       [ bnX,          0.0, bnZ,          1.06, 3.08, 0.0],
-      [ bnX - 0.64,   0.0, bnZ + 1.05,   0.72, 0.72, 0.0],
       [ bnX - 0.62,   0.0, bnZ - 0.88,   0.56, 0.56, 0.0],
       [-2.64,         0.0, barZ + 0.56,  0.64, 0.64, 0.0],
       [-2.14,         0.0,  1.12,        1.52, 1.08,  0.16],
       [ 1.94,         0.0,  0.90,        1.52, 1.08, -0.14],
       [ 3.26,         0.0, -1.52,        1.26, 0.90, -0.06],
-      [-2.58,         0.0,  1.74,        0.72, 0.58,  0.44],
-      [-1.68,         0.0,  1.66,        0.66, 0.66, -0.25],
-      [ 1.46,         0.0,  1.54,        0.72, 0.58,  0.82],
-      [ 1.76,         0.0,  0.24,        0.68, 0.56, -0.35],
-      [ 2.64,         0.0, -1.44,        0.68, 0.56,  1.42],
-      [-1.04,         0.0, barZ + 0.88,  0.76, 0.60,  0.48],
-      [ 1.44,         0.0, barZ + 0.92,  0.68, 0.68, -0.38],
-      [ 2.14,         0.0, barZ + 0.82,  0.68, 0.56, -0.32],
+      ...seats.map(({pose:{x,z,ry},w,d})=>[x,0,z,w+.22,d+.18,ry]),
       [ rkX,          0.0, rkZ,          1.08, 1.92, 0.0],
       [-hw + 0.88,    0.0, -hd + 2.68,   1.06, 1.06, 0.0],
       [ hw - 0.74,    0.0, -hd + 0.56,   1.06, 1.06, 0.0],
       [ hw - 1.38,    0.0, -hd + 0.64,   0.64, 0.64, 0.0],
-      [ hw - 0.92,    0.0, -0.78,        0.64, 0.64, 0.0],
+      [tavern.benchJar[0],0,tavern.benchJar[1],.64,.64,0],
       [ fpX,          0.0, fpZ,          1.42, 1.42, 0.0],
       [ fpX + 0.66,   0.0, fpZ - 0.22,   0.56, 0.56, 0.0],
       // Back-wall wine-shelf vessel contact-AO blobs (`y = 1.65, 2.38`) + masonry bar-top vessels (`y = 1.08`)
@@ -8751,22 +6817,26 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
       [ 0.22, 1.65, tshZ, 0.34, 0.30, 0], [ 1.96, 1.65, tshZ, 0.36, 0.30, 0],
       [-2.18, 2.38, tshZ, 0.32, 0.28, 0], [-1.46, 2.38, tshZ, 0.34, 0.28, 0], [-0.98, 2.38, tshZ, 0.36, 0.30, 0],
       [ 0.56, 2.38, tshZ, 0.34, 0.28, 0], [ 1.42, 2.38, tshZ, 0.30, 0.26, 0], [ 2.16, 2.38, tshZ, 0.32, 0.28, 0],
-      [-1.26, 1.08, barZ + 0.16, 0.22, 0.22, 0], [-0.14, 1.08, barZ + 0.14, 0.24, 0.24, 0], [1.14, 1.08, barZ + 0.14, 0.44, 0.32, 0],
+      ...[[-1.304,.16],[-1.04,.24],[-.819,.055],[-.634,.275],[-.414,.15],[-.20,.20]]
+        .map(([x,v])=>[x,1.08,barZ+v,.205,.205]),
+      [1.14,1.08,barZ+.14,.54,.32,.18],[.802,1.08,barZ+.18,.12,.12,0],[1.536,1.08,barZ+.094,.17,.16,0],
     ], mats.contactShadow);
 
   // ==========================================================================
   // ARCHETYPE 5: WEAVER'S COURTYARD OIKIA (`weaver_oikia`)
   // ==========================================================================
   } else if (archetype === 'weaver_oikia') {
-    const portW = w - 1.25;
-    const portD = 3.1;
+    const {depth:portD,rise,inset,border}=portico[archetype];
+    const portW=w-inset;
     const portZ = -hd + portD * 0.5 + 0.05;
-    trimGeos.push(boxG(portW, 0.14, portD, 0, 0.07, portZ));
-    const mosGeo = new THREE.PlaneGeometry(portW - 0.22, portD - 0.22);
+    trimGeos.push(boxG(portW,rise,portD,0,rise*.5,portZ));
+    const mosGeo = new THREE.PlaneGeometry(portW-2*border,portD-2*border);
     mosGeo.rotateX(-Math.PI * 0.5);
-    const mosMat = mats.getMosaicFloor(portW - 0.22, portD - 0.22, 3);
-    const mosMesh = new THREE.Mesh(mosGeo, mosMat);
-    mosMesh.position.set(0, 0.148, portZ);
+    const design=[portW-2*border,portD-2*border,3,8];
+    const mosMesh = new THREE.Mesh(mosGeo, mats.getMosaicFloor(...design));
+    mosMesh.userData.roomFinish = design;
+    mosMesh.userData.roomContact=spec.id+'/mosaic';
+    mosMesh.position.set(0,rise+.008,portZ);
     mosMesh.receiveShadow = true;
     mosMesh.castShadow = false;
     mosMesh.userData.castShadow = false;
@@ -8777,75 +6847,199 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
       cylG(0.06, 0.07, 2.55, 10, -1.25, 1.42, lmZ),
       cylG(0.06, 0.07, 2.55, 10,  1.25, 1.42, lmZ),
       cylG(0.065, 0.065, 2.86, 10, 0, 2.60, lmZ, 0, 0, Math.PI * 0.5),
-      cylG(0.042, 0.042, 2.56, 10, 0, 1.56, lmZ + 0.05, 0, 0, Math.PI * 0.5),
+      cylG(shedRod.radius, shedRod.radius, 2.56, 10, 0, shedRod.y, lmZ + shedRod.z, 0, 0, Math.PI * 0.5),
     );
-    const loomCloth = new THREE.Mesh(new THREE.PlaneGeometry(2.26, 1.64), mats.tapestryCloth);
-    loomCloth.position.set(0, 1.76, lmZ + 0.02);
-    loomCloth.castShadow = false;
-    loomCloth.userData.castShadow = false;
-    g.add(loomCloth);
-    for (let wi = -5; wi <= 5; wi++) {
-      terraGeos.push(latheG([[0.042, 0], [0.052, 0.05], [0.022, 0.13]], 8, wi * 0.20, 0.72, lmZ + 0.03));
+    for (const [name,geometry] of Object.entries(loomWeb(lmZ))) {
+      // Both faces of every yarn are visible as the cloth turns over the beam.
+      const material = mats[name].clone();
+      material.side = THREE.DoubleSide;
+      material.vertexColors = true;
+      // The three yarn colours already form the decorative pattern.
+      // Applying the hanging's printed border again breaks the weave.
+      material.bumpMap = mats.flourDustedCloth.bumpMap;
+      material.bumpScale = .004;
+      const loomCloth = new THREE.Mesh(geometry, material);
+      loomCloth.name = 'weaver-loom-' + name;
+      loomCloth.castShadow = loomCloth.receiveShadow = true;
+      g.add(loomCloth);
+    }
+    // A narrow fan of wool runs down from the textile to each clay
+    // weight. Embed the tips in the cloth and the cord in the neck.
+    for(const [i,{knot,foot,ends}] of loomWarp(lmZ).entries()){
+      const [x,y,z]=knot;
+      const weight=latheG([[0,0],[.037,0],[.042,.009],[.035,.043],
+        [.017,.103],[.014,.112],[.018,.119],[.013,.124],[0,.124]],9,...foot);
+      terraGeos.push(loomWeightFinish(weight,i));
+      ropeGeos.push(cylG(.018,.018,.012,8,x,y-.006,z));
+      linenGeos.push(...warpBundles(knot,ends));
     }
 
-    placeGlbProp(g, 'wicker_basket_02', { x: -1.85, y: 0.14, z: lmZ + 0.55, ry: 0.5, scale: 0.92 });
-    placeGlbProp(g, 'wicker_basket_02', { x:  1.78, y: 0.14, z: lmZ + 0.62, ry: -0.4, scale: 0.86 });
-    addGreekKibotosChest(2.65, 0.14, -hd + 0.68, -0.25, 0.96, 0.54, 0.50, woodGeos, darkWoodGeos, bronzeGeos);
-    placeGlbProp(g, 'small_wooden_table_01', { x: 2.25, y: 0.0, z: 0.95, ry: -0.35, scale: 0.95 });
-    redFigGeos.push(...buildAtticHydriaGeos(2.15, 0.68, 0.92, 0.44, 0.8));
-    addAtticOilLamp(2.52, 0.68, 1.06, 0.2, 1.15, terraGeos, emberGeos);
-    addGreekWorkshopStool(1.52, 0.0, 1.25, 0.6, 0.46, woodGeos, darkWoodGeos);
-    addClassicalFieldstoneHearthRing(-1.35, 0.0, 0.78, 0.48, 0.18, hearthStoneGeos, charcoalGeos, ashGeos, 83);
-    addAuthenticEmberHearth(-1.35, 0.06, 0.78, 0.34, darkWoodGeos, charcoalGeos, emberGeos, ashGeos, splitEndGeos, charredLogGeos);
-    addFallenOliveLeaves(0.0, 0.004, 1.55, 28, 2.2, 1.2, oliveLeafGeos, 53);
+    const deck=.148, floor=.02;
+    const {rack,hanks}=hangingYarn(-hd+.05);
+    darkWoodGeos.push(...rack);
+    hanks.forEach((hank,i)=>[linenGeos,clothCrimson,clothSaffron,linenGeos][i].push(...hank));
+
+    const shadows=[[-1.25,deck,lmZ,.41,.38],[1.25,deck,lmZ,.41,.38],
+      [0,deck,lmZ,2.86,.45]];
+    const samples=sampleRail(-hd+.05);
+    darkWoodGeos.push(...samples.timber);
+    clothSaffron.push(samples.long,samples.saffron);
+    clothCrimson.push(samples.short,samples.madder);
+    // Soft occlusion from the hanging samples on the limewash behind them.
+    addWallDecal(g,2.44,2.03,-hd+.054,1.08,1.59,0,mats.contactShadow);
+    addWallDecal(g,3.04,2.16,-hd+.054,.72,1.32,0,mats.contactShadow);
+    linenGeos.push(...samples.fringe);
+    const work=workingLoom(lmZ,deck,weave.baskets[1]);
+    woodGeos.push(...work.timber);
+    ropeGeos.push(work.cord);
+    clothCrimson.push(work.feed);
+    for(const [x,dz,ry,scale] of weave.baskets){
+      const z=lmZ+dz;
+      const place=geo=>geo.scale(scale,scale,scale).rotateY(ry).translate(x,deck,z);
+      if(x<0){
+        placeGlbProp(g,'wicker_basket_02',{castShadow:true,x,y:deck,z,ry,scale});
+        const {raw,spindle,whorl}=basketWool(false);
+        linenGeos.push(...raw.map(place));
+        woodGeos.push(place(spindle));
+        terraGeos.push(place(whorl));
+        shadows.push([x-.10,deck,z,.72,.65,ry],[x+.17,deck,z,.45,.44,ry]);
+      }else{
+        const {reed,bands,coils,loose}=woolBasket();
+        linenGeos.push(place(loose));
+        reedGeos.push(...reed.map(place));
+        ropeGeos.push(...bands.map(place));
+        coils.forEach((coil,i)=>(i<7?clothSaffron:clothCrimson).push(place(coil)));
+        shadows.push([x,deck,z,.48,.48]);
+      }
+    }
+    const [cx,chestInset,angle]=weave.chest,cz=-hd+chestInset;
+    addFurniture(cedarChest(.96,.54,.50),cx,deck,cz,angle,woodGeos,darkWoodGeos,bronzeGeos);
+    const stock=chestStock();
+    const onLid=part=>part.rotateY(angle).translate(cx,deck+.54,cz);
+    linenGeos.push(...stock.linen.map(onLid));
+    clothCrimson.push(onLid(stock.rolls[0]));
+    clothSaffron.push(onLid(stock.rolls[1]));
+    ropeGeos.push(...stock.ties.map(onLid));
+    const shoes=sandals(-.98,deck,lmZ+.56,-.52);
+    darkWoodGeos.push(...shoes.sole);
+    ropeGeos.push(...shoes.straps);
+    shadows.push(...shoes.shadows);
+    // Keep every foot off the raised surround of the court. The lamp
+    // and hydria now sit on the actual scaled top of the scanned table.
+    const [tx,tz]=weave.table,[sx,sz]=weave.stool,top=floor+supperTable.height*.95;
+    placeGlbProp(g,'small_wooden_table_01',{castShadow:true,x:tx,y:floor,z:tz,ry:-.35,scale:.95});
+    redFigGeos.push(...buildAtticHydriaGeos(tx-.10,top,tz-.03,.44,.8));
+    addAtticOilLamp(tx+.27,top,tz+.11,.2,1.15,terraGeos,lampGeos);
+    addFurniture(squareStool(.46),sx,floor,sz,.6,woodGeos,darkWoodGeos);
+    const [hx,hz]=weave.hearth;
+    addOpenFire(hx,floor,hz,false);
+    addSurfaceDecal(g,hx,floor+.006,hz,1.68,1.53,.21,mats.ashRingPatch,3);
+    addSurfaceDecal(g,hx+.28,floor+.004,hz+.23,1.45,1.19,.63,mats.ovenAshSpill,2);
+    addSurfaceDecal(g,-.27,floor+.003,.64,1.63,3.54,.18,mats.wornTrafficPath,1);
+    addFallenOliveLeaves(0,.024,1.55,28,2.2,1.2,oliveLeafGeos,53);
+    shadows.push([cx,deck,cz,1.38,.84,angle],[tx,floor,tz,1.45,.91,-.35],
+      [tx-.10,top,tz-.03,.37,.35],[tx+.27,top,tz+.11,.19,.16],
+      [sx,floor,sz,.75,.64,.6],[hx,floor,hz,1.44,1.44]);
+    addContactShadowDecals(g,shadows,mats.contactShadow);
+    // A small open hearth lights the left side of the court. The old
+    // default placed the flame in mid-air directly in front of the loom.
+    hearthLocal=[hx,.67,hz];
+    hearthIntensity=4.8;
+    hearthColor=0xff9d56;
 
   // ==========================================================================
   // ARCHETYPE 6 & 7: OLIVE OIL PRESS & SCULPTOR'S ATELIER
   // ==========================================================================
-  } else {
-    trimGeos.push(
-      boxG(2.25, 0.72, 1.38, 0.0, 0.36, -0.55),
-      boxG(1.15, 0.14, 1.15, 0.0, 0.79, -0.55),
-      cylG(0.46, 0.50, 0.42, 18, -2.05, 0.21, 0.75),
-    );
-    if (archetype === 'sculptor_atelier') {
-      placeGlbProp(g, 'marble_bust_01', { x: 0.0, y: 0.86, z: -0.55, ry: 0.25, scale: 1.35 });
-    } else {
-      darkWoodGeos.push(
-        boxG(4.8, 0.28, 0.28, 0.25, 1.65, -0.55, 0, 0, -0.14),
-        boxG(0.28, 2.35, 0.28, -2.05, 1.18, -0.55),
-      );
-      clothSaffron.push(cylG(0.42, 0.44, 0.36, 16, 0.0, 1.04, -0.55));
+  } else if (archetype === 'olive_press') {
+    workshop = olivePress();
+    // Storage grouped along the back wall. The sealed and open jars have
+    // the same proportions as the existing turned pithoi.
+    for (const [i, [x, z, scale]] of press.jars.entries()) {
+      terraGeos.push(storageJar(x, 0, z, scale));
+      if (i !== 2) {
+        doliumGeos.push(cylG(.276*scale, .306*scale, .044, 24, x, 1.09*scale+.02, z),
+          cylG(.046, .055, .044, 12, x, 1.09*scale+.062, z));
+      } else darkInsideGeos.push(cylG(.212*scale, .208*scale, .012, 20, x, .975*scale, z));
+      if(i===0||i===4){
+        const {cloth,ties}=jarCover(x,z,scale,i===0 ? .56 : -.39);
+        linenGeos.push(cloth);
+        ropeGeos.push(...ties);
+      }
+      workshop.shadows.push([x, 0, z, 1.12*scale, 1.12*scale]);
     }
-    for (let pi = 0; pi < 4; pi++) {
-      terraGeos.push(buildPithosGeo(-2.15 + pi * 1.25, 0.0, -hd + 0.76, 0.94));
+    addRoughCedarWallShelves(-1.42,-hd+.06,3.62,[1.58],woodGeos,darkWoodGeos,g,mats.underShelfShadow);
+    for (const [x, height, yaw] of [[-2.86,.36,.52], [-2.52,.29,-.36], [-1.73,.26,1.2], [-.4,.38,.36]]) {
+      terraGeos.push(...buildAtticOinochoeGeos(x, 1.58, -hd+.34, height, yaw));
+      workshop.shadows.push([x,1.58,-hd+.34,height*.74,height*.68]);
     }
-    addRoughCedarWallShelves(0, -hd + 0.06, 4.6, [1.85], woodGeos, darkWoodGeos);
-    redFigGeos.push(...buildAtticAmphoraGeos(-1.35, 1.85, -hd + 0.28, 0.58, 0.3));
-    terraGeos.push(...buildAtticHydriaGeos(-0.18, 1.85, -hd + 0.28, 0.48, -0.2));
-    redFigGeos.push(...buildAtticAmphoraGeos(1.28, 1.85, -hd + 0.28, 0.56, 0.6));
-
-    placeGlbProp(g, 'WoodenTable_01', { x: 2.25, y: 0.0, z: 0.95, ry: Math.PI * 0.5, scale: 0.86 });
-    terraGeos.push(
-      ...buildAtticChytraGeos(2.22, 0.72, 0.65, 1.05, 0.5),
-      ...buildAtticOinochoeGeos(2.28, 0.72, 1.25, 0.28, -0.4),
-    );
-    addAtticOilLamp(2.18, 0.72, 1.62, 0.2, 1.15, terraGeos, emberGeos);
-    terraGeos.push(buildPithosGeo(-hw + 0.82, 0.0, 1.65, 0.94));
-    placeGlbProp(g, 'wooden_bucket_01', { x: -1.45, y: 0.0, z: 1.55, ry: 0.2, scale: 1.05 });
-    placeGlbProp(g, 'wooden_crate_01', { x: hw - 1.02, y: 0.0, z: -1.45, ry: 0.3, scale: 0.94 });
-    placeGlbProp(g, 'folding_wooden_stool', { x: 1.38, y: 0.0, z: 1.15, ry: -0.5, scale: 1.02 });
+    mountRack(1.56,2.31,-hd+.05,0,workshopRack({phase:4,hasUtensil:true}),mats.linenApron);
+    const [tx,tz,tw,td,ty] = press.table;
+    addFurniture(threeLegTable(tw,td,ty),tx,0,tz,Math.PI/2, woodGeos, darkWoodGeos);
+    terraGeos.push(...buildAtticOinochoeGeos(tx-.05,ty,tz+.5,.375,-.82),
+      ...buildAtticChytraGeos(tx+.1,ty,tz-.01,.77,.4));
+    addAtticOilLamp(tx+.18, ty, tz-.49, 0, 1.1, terraGeos, lampGeos);
+    workshop.shadows.push([tx,0,tz,1.3,2.45],[tx-.05,ty,tz+.5,.38,.38],
+      [tx+.1,ty,tz-.01,.44,.44],[tx+.18,ty,tz-.49,.18,.18]);
+    addFallenOliveLeaves(-2.36,.003,1.26,23,.74,.6,oliveLeafGeos,103);
+    // Summer is outside the pressing season. A few dry olive leaves
+    // remain in the lee of the fixed stone shoes and around the drain.
+    addFallenOliveLeaves(press.pivot+.48,.003,press.z+.5,13,.19,.31,oliveLeafGeos,63);
+    addFallenOliveLeaves(.59,.003,press.z+.74,7,.17,.23,oliveLeafGeos,84);
+    hearthLocal = [tx+.18, ty+.095, tz-.41];
+    hearthIntensity = lampIntensity;
+    sunPatchLocal = [-1.07,1.95,1.67];
+    sunPatchIntensity = 7.4;
+    sunPatchColor = 0xffefce;
+  } else if (archetype === 'sculptor_atelier') {
+    workshop = carvingBench(-hd+.05);
+    const [tx,tz,tw,td,ty] = atelier.table;
+    const y = atelier.floor, deck = y+ty;
+    addFurniture(threeLegTable(tw,td,ty),tx,y,tz,Math.PI/2, woodGeos, darkWoodGeos);
+    terraGeos.push(...buildAtticOinochoeGeos(tx+.1,deck,tz-.27,.34,-.4),
+      ...buildAtticChytraGeos(tx-.15,deck,tz+.2,.75,-.2));
+    addAtticOilLamp(tx-.2,deck,tz+.65,0,1.1,terraGeos,lampGeos);
+    workshop.shadows.push([tx,y,tz,1.1,2.38],[tx+.1,deck,tz-.27,.34,.34],
+      [tx-.15,deck,tz+.2,.44,.44],[tx-.2,deck,tz+.65,.154,.154]);
+    mountRack(1.32,2.03,-hd+.05,0,workshopRack({phase:5,hasHerbs:false}),mats.linenApron);
+    addHandWhiskBroom(-3.84,y,-hd+.39,0,.34,.137,woodGeos, ropeGeos, strawGeos);
+    hearthLocal = [tx-.2, deck+.095, tz+.73];
+    hearthIntensity = lampIntensity;
   }
 
-  const addM = (geos, mat) => {
+  const artisans=new Set();
+  if(people)for(const actor of workshopPeople(spec)){
+    placeInteriorArtisan(g,actor,()=>{
+      artisans.add(actor.id);
+      const span=.76*actor.scale;
+      addContactShadowDecals(g,[[actor.x,0,actor.z,span,span,actor.ry]],mats.contactShadow);
+    });
+  }
+
+  // Direct sunlight crosses the open court as the day advances. Carry
+  // silhouettes from the structural timber, stonework and large vessels
+  // into the sun pass, leaving thread, scrolls, decals and lights out.
+  const courtCasters=isOpenCourt(archetype)?new Set([
+    mats.cedar,mats.darkTimber,mats.marbleTrim,mats.palePoros,mats.ashlar,
+    mats.wellheadWornRim,mats.atticRedFigure,mats.terracottaPot,
+  ]):null;
+  if(archetype==='andron_courtyard'){
+    courtCasters.add(mats.crimsonCloth);
+    courtCasters.add(mats.saffronCloth);
+  }
+  const addM = (geos, mat, colors) => {
     const merged = safeMerge(geos);
     if (!merged) return;
+    if(colors)merged.setAttribute('color',colors);
     const m = new THREE.Mesh(merged, mat);
-    m.castShadow = false;
-    m.userData.castShadow = false;
+    m.castShadow = m.userData.castShadow = courtCasters?.has(mat) ?? false;
     m.receiveShadow = true;
     g.add(m);
   };
+  if (workshop) {
+    for (const [name, geos] of Object.entries(workshop.materials)) addM(name==='hempRope'?ropeCharts(geos):geos, mats[name]);
+    addContactShadowDecals(g, workshop.shadows, mats.contactShadow);
+    addWallDecal(g, 0, plateY-.65, -hd+.064, w-.98, 1.36, 0, mats.upperCornerShade);
+  }
   addM(dadoGeos, mats.dadoRed);
   addM(trimGeos, mats.marbleTrim);
   addM(stoneGeos, mats.ashlar);
@@ -8853,20 +7047,21 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
   addM(wellRimGeos, mats.wellheadWornRim);
   addM(hearthStoneGeos, mats.hearthPoros);
   addM(basaltGeos, mats.basaltMill);
-  addM(brickGeos, mats.kilnBrick);
+  addM(brickGeos, mats.kilnBrick, kilnSoot);
   addM(woodGeos, mats.cedar);
   addM(darkWoodGeos, mats.darkTimber);
   addM(splitEndGeos, mats.splitWoodEnd);
   addM(terraGeos, mats.terracottaPot);
   addM(doliumGeos, mats.smoothTerracotta);
   addM(unfiredClayGeos, mats.unfiredClay);
-  addM(redFigGeos, mats.atticRedFigure);
+  addM(paintVessels(redFigGeos), mats.atticRedFigure);
   addM(blackGlossGeos, mats.atticBlackGloss);
   addM(wetClayGeos, mats.wetClay);
   addM(clothCrimson, mats.crimsonCloth);
   addM(clothSaffron, mats.saffronCloth);
   addM(linenGeos, mats.linenSack);
-  addM(ropeGeos, mats.hempRope);
+  addM(reedGeos, mats.wovenWicker);
+  addM(ropeCharts(ropeGeos), mats.hempRope);
   addM(strawGeos, mats.strawDetritus);
   addM(breadGeos, mats.bakedBread);
   addM(doughGeos, mats.rawDough);
@@ -8874,7 +7069,7 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
   addM(ironGeos, mats.wroughtIron);
   addM(charcoalGeos, mats.charredWood);
   addM(charredLogGeos, mats.charredEmberLog);
-  addM(ashGeos, mats.ashGray);
+  addM(ashGeos, mats.hearthAsh);
   addM(darkInsideGeos, mats.darkRecess);
   addM(emberGeos, mats.emberGlow);
   addM(lampGeos, mats.lampFlame);
@@ -8897,6 +7092,8 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     ]),
   });
 
+  if(archetype==='olive_press')pressWear(g,mats);
+
   // Transform exact per-archetype hearth focal coordinate into world space for warm hearth PointLight falloff!
   const cosR = Math.cos(spec.rotY);
   const sinR = Math.sin(spec.rotY);
@@ -8915,12 +7112,21 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
       spec.z - sx * sinR + sz * cosR
     );
   }
-  return { group: g, hearthWorld, hearthIntensity, hearthColor, sunPatchWorld, sunPatchIntensity, sunPatchColor };
+  const daylight=daylightSurfaces(g,mats);
+  // The combined stone, timber and bronze batches still have coordinates
+  // in the room's frame. Leave decals, scans and turned ware alone.
+  const weathered=new Set([mats.cedar,mats.darkTimber,mats.marbleTrim,mats.ashlar,
+    mats.kilnBrick,mats.dadoRed,mats.bronze]);
+  const opening=rainFrame(spec);
+  for(const m of g.children)if(m.isMesh&&!m.isInstancedMesh&&weathered.has(m.material))
+    m.userData.rainFrame=opening;
+  return { group: g, artisans, daylight, hearthWorld, hearthIntensity, hearthColor, sunPatchWorld, sunPatchIntensity, sunPatchColor };
 }
 
 function disposeGroup(group) {
   group.userData._disposed = true;
   group.traverse((obj) => {
+    if(obj.isInstancedMesh)obj.dispose();
     if (obj.geometry && !obj.userData.sharedAsset) {
       obj.geometry.dispose();
     }
@@ -8985,12 +7191,27 @@ function mergeStaticShellsIntoPrecinct(entries, rootGroup, mats) {
 
   for (const b of buckets.values()) {
     if (b.items.length < 2) continue;
+    // One opaque draw per material, ordered along the street. A doorway can
+    // see a short run of these houses without needing every other frontage.
+    const vertices = b.items.reduce((n,{obj}) =>
+      n + (obj.geometry.index?.count ?? obj.geometry.attributes.position.count), 0);
+    const sections = !b.walkable && !b.mat.transparent && vertices >= 18000 ? [] : null;
+    if (sections) b.items.sort((a,b)=>a.parent.position.z-b.parent.position.z);
     const geos = [];
     for (let i = 0; i < b.items.length; i++) {
       const { obj, mat4 } = b.items[i];
       const cloned = obj.geometry.clone();
       cloned.applyMatrix4(mat4);
-      geos.push(normalizeGeo(cloned));
+      const g = normalizeGeo(cloned);
+      if (sections) {
+        // Bound the transformed float positions, including overhanging leaves,
+        // timber and clay, rather than approximating with the wall footprint.
+        g.computeBoundingSphere();
+        g.boundingSphere.radius += .02;
+        const start = sections.at(-1)?.end ?? 0;
+        sections.push({start,end:start+g.attributes.position.count,bound:g.boundingSphere});
+      }
+      geos.push(g);
     }
     const merged = mergeGeometries(geos, false);
     for (let i = 0; i < geos.length; i++) geos[i].dispose();
@@ -9004,6 +7225,7 @@ function mergeStaticShellsIntoPrecinct(entries, rootGroup, mats) {
     }
     const m = new THREE.Mesh(merged, b.mat);
     m.name = `enterable-shell-precinct:${b.mat.name || 'static'}`;
+    if (sections) m.userData.facadeSections = sections;
     m.castShadow = b.cast;
     m.userData.castShadow = b.cast;
     m.receiveShadow = b.recv;
@@ -9022,7 +7244,7 @@ function mergeStaticShellsIntoPrecinct(entries, rootGroup, mats) {
 // 8. ATHENS INTERIOR STREAMER (8-SLOT LRU CACHE + ZERO-RECOMPILE LIGHT POOL)
 // ============================================================================
 export class AthensInteriorStreamer {
-  constructor(worldRoot, { people=true, frontLight=null, maxCached = 8, prefetchDist = 22, activeDist = 16, evictDist = 48 } = {}) {
+  constructor(worldRoot, { enabled=true, people=true, frontLight=null, maxCached = 8, prefetchDist = 22, activeDist = 16, evictDist = 48 } = {}) {
     this.worldRoot = worldRoot;
     this.people=people;
     this.frontLight=frontLight;
@@ -9066,7 +7288,7 @@ export class AthensInteriorStreamer {
       insideBuilding: null,
     };
 
-    this._initHeroBuildings();
+    if(enabled)this._initHeroBuildings();
   }
 
   waitForAssets() {
@@ -9193,7 +7415,7 @@ export class AthensInteriorStreamer {
       shortName: best.spec.name.split('—')[0].trim(),
       archetype: best.spec.archetype,
       dist: bestD,
-      isOpen: best.forceOpen || best.doorOpenT > 0.45,
+      isOpen:best.forceOpen,
       doorWorldX: best.doorWorldX,
       doorWorldZ: best.doorWorldZ,
     };
@@ -9231,11 +7453,7 @@ export class AthensInteriorStreamer {
     if (!e) return null;
     e.forceOpen = Boolean(open);
     e.manualClosed = !open;
-    if (instant) {
-      e.doorOpenT = open ? 1.0 : 0.0;
-      e.shell.leftDoor.rotation.y = e.doorOpenT * 1.50;
-      e.shell.rightDoor.rotation.y = -e.doorOpenT * 1.26;
-    }
+    if(instant)poseDoor(e,open?1:0);
     if (open) this._ensureCached(e, true);
     return e;
   }
@@ -9258,14 +7476,8 @@ export class AthensInteriorStreamer {
       if (score < bestScore) { bestScore = score; best = e; }
     }
     if (best) {
-      const currentlyOpen = best.forceOpen || best.doorOpenT > 0.45;
-      if (currentlyOpen) {
-        best.forceOpen = false;
-        best.manualClosed = true;
-      } else {
-        best.forceOpen = true;
-        best.manualClosed = false;
-      }
+      best.forceOpen=!best.forceOpen;
+      best.manualClosed=!best.forceOpen;
       this._ensureCached(best, true);
       if (this._onDoorEvent) {
         this._onDoorEvent({
@@ -9283,9 +7495,8 @@ export class AthensInteriorStreamer {
     const entry = this.entries.find((e) => e.spec.id === id);
     if (!entry) return null;
     entry.forceOpen = true;
-    entry.doorOpenT = 1.0;
-    entry.shell.leftDoor.rotation.y = 1.50;
-    entry.shell.rightDoor.rotation.y = -1.26;
+    entry.manualClosed=false;
+    poseDoor(entry,1);
     this._ensureCached(entry, true);
     // Synchronously attach all already-loaded GLBs so interiors (03/04) are 100% furnished on the very first frame!
     drainPendingGlbMounts(999);
@@ -9311,7 +7522,10 @@ export class AthensInteriorStreamer {
 
       // 1. Inside building room footprint (with wall-thickness overlap across threshold)
       if (Math.abs(lx) <= hw + 0.18 && Math.abs(lz) <= hd + 0.14) {
-        return e.floorY;
+        return e.floorY+interiorRise(e.spec,lx,lz,plan?.doorW??doorway.width);
+      }
+      if(plan && lz<=hd+.31 && Math.abs(lx)<=plan.doorW*.5+.14 && lz>hd+.14){
+        return e.floorY+interiorRise(e.spec,lx,lz,plan.doorW);
       }
 
       if (!plan) continue;
@@ -9387,13 +7601,14 @@ export class AthensInteriorStreamer {
     if (mountNow && !item.mounted) {
       this.root.add(item.group);
       item.mounted = true;
+      entry.activeArtisans=item.artisans;
     }
     return item;
   }
 
   update(worldPos, velocity, lookDir, timeSec, dt) {
     this._tick++;
-    const stepDt = Math.min(Math.max(dt, 0.001), 0.1);
+    const stepDt = Math.min(Math.max(dt, 0), 0.1);
     // Spread async GLB prop mounts across frames (max 2/frame) so door-open frames never hitch on a burst of new GPU textures!
     drainPendingGlbMounts(2);
 
@@ -9409,6 +7624,7 @@ export class AthensInteriorStreamer {
     let nearestDist = Infinity;
     let insideBuilding = null;
     const activeLights = [];
+    const daylight=windowDaylight(SKY_UNIFORMS.dayFactor.value,WEATHER_UNIFORMS.rainIntensity.value);
 
     for (let i = 0; i < this.entries.length; i++) {
       const e = this.entries[i];
@@ -9432,6 +7648,14 @@ export class AthensInteriorStreamer {
         insideBuilding = e.spec.name;
       }
 
+      // Manually opened leaves close again once the walker has left the
+      // building behind. Use the new angle for light and visibility too.
+      if(dDoor>14&&!isInsideObb){
+        e.forceOpen=false;
+        e.manualClosed=false;
+      }
+      swingDoor(e,stepDt,locX,locZ-e.spec.d*.5);
+
       // Mount an interior ONLY when player is close enough to see inside / enter (`<= 16m` center or `<= 12m` door)
       // or the door is explicitly open — prevents invisible closed buildings 35m down the street from triggering
       // mid-walk WebGPU shader compilation stalls while keeping all interior & doorway views 100% immediate!
@@ -9442,28 +7666,30 @@ export class AthensInteriorStreamer {
       if (shouldMount) {
         const item = this._ensureCached(e, true);
         mountedCount++;
-        const isInsideThis = dPlayer < Math.max(e.spec.w, e.spec.d) * 0.56;
+        const weight=roomLightWeight(e.spec,locX,locZ,dDoor,e.doorOpenT);
         // Once boot precompile finishes, hide closed-door interior props when outside so 250+ unseen room
         // meshes don't burn CPU/GPU on the street; stays mounted in scene so opening door (`E` or <5m) is 0.02ms!
         const isReady = typeof window !== 'undefined' && Boolean(window.__READY);
-        const canSeeInside = !isReady || isInsideThis || e.forceOpen || e.doorOpenT > 0.02 || dDoor < 6.5;
+        const canSeeInside = !isReady || weight>0 || e.forceOpen || e.doorOpenT > 0.02 || dDoor < 6.5;
         if (item.group) item.group.visible = canSeeInside;
+        if(canSeeInside&&item.daylight)setDaylight(item.daylight,daylight);
+        e.activeArtisans=canSeeInside?item.artisans:null;
         activeLights.push({
           d: dPlayer,
           pos: item.hearthWorld,
           intensity: item.hearthIntensity ?? 14.5,
           color: item.hearthColor ?? 0xff822e,
-          distance: isInsideThis ? 6.0 : 7.4,
-          decay: isInsideThis ? 2.30 : 2.25,
+          distance: 7.4-1.4*weight,
+          decay: 2.25+.05*weight,
           phase: i,
           flicker: true,
         });
-        // When inside a roofed workshop (`04`/`05`/`06`), dedicate `lightPool[1]` to the crisp golden window sunlight landing patch (ZERO pipeline recompiles!)
-        if (isInsideThis && item.sunPatchWorld && item.sunPatchIntensity > 0) {
+        // Reuse the second light for daylight near an open workshop.
+        if (weight*daylight>0 && item.sunPatchWorld && item.sunPatchIntensity > 0) {
           activeLights.push({
             d: dPlayer + 0.01,
             pos: item.sunPatchWorld,
-            intensity: item.sunPatchIntensity,
+            intensity: item.sunPatchIntensity*weight*daylight,
             color: item.sunPatchColor ?? 0xfff2d2,
             distance: 3.6,
             decay: 2.20,
@@ -9480,6 +7706,7 @@ export class AthensInteriorStreamer {
           if (existing.mounted) {
             this.root.remove(existing.group);
             existing.mounted = false;
+            e.activeArtisans=null;
           }
           if (dPlayer > this.evictDist && (!existing.prewarmed || this.cache.size > this.maxCached)) {
             disposeGroup(existing.group);
@@ -9488,16 +7715,6 @@ export class AthensInteriorStreamer {
         }
       }
 
-      // Manual-first doors: closed doors stay solidly shut until player presses E / F / Gamepad X!
-      // Gently auto-close open doors once the player walks > 14m away down the street.
-      if (dDoor > 14.0 && !isInsideObb) {
-        e.forceOpen = false;
-        e.manualClosed = false;
-      }
-      const targetOpen = e.forceOpen ? 1.0 : 0.0;
-      e.doorOpenT += (targetOpen - e.doorOpenT) * Math.min(1, stepDt * 7.5);
-      e.shell.leftDoor.rotation.y = e.doorOpenT * 1.50;
-      e.shell.rightDoor.rotation.y = -e.doorOpenT * 1.26;
     }
 
     activeLights.sort((a, b) => a.d - b.d);

@@ -1,0 +1,26 @@
+{
+  "epoch": "Summer 406 BCE",
+  "agentGuide": {
+    "readBeforeDesign": "docs/HISTORICAL_BIBLE.md",
+    "register": "data/history/athens.json",
+    "geography": "docs/Athens.geojson",
+    "inspect": "node tools/history.mjs RECORD_ID",
+    "check": "npm run history:check",
+    "instructions": "Inspect the relevant evidence and limitations before design. Preserve locked inputs, publish the date, location, function and form separately, and log conflicting interpretations for independent review."
+  },
+  "crs": {"input": "WGS84", "lat": 37.9715, "lon": 23.7267, "elev": 0, "scale": "metres", "axes": "X east, Y up, Z south", "export": "RFC 7946 longitude, latitude"},
+  "rules": [
+    {"id":"chronology","text":"Check each material phase independently. A continuing site does not establish that a surviving doorway, drain or use already existed. Hold unresolved and excluded phases off the construction list.","url":"https://www.theacropolismuseum.gr/en/buildings/house-th"},
+    {"id":"circuit","text":"Use Theocharaki’s Themistoklean circuit. Separate the later cross-wall, Valerian and post-Herulian lines. The estimate of about 6400 m is a check, not a target for stretching the survey.","url":"https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17"},
+    {"id":"long-walls","text":"Preserve the recorded southern curtain at Tavros and Moschato. End the two trade routes by the city gates at Piraeus. Show the earlier Phaleric line as conjectural.","url":"https://topostext.org/place/380237FLW3"},
+    {"id":"ports","text":"Distinguish Kantharos, Zea and Mounichia. Keep Phaleron an open roadstead. Ramp counts and quay lengths in the model are illustrative. Do not import the fourth-century fleet capacity.","url":"https://en.unipress.dk/udgivelser/t/the-ancient-harbours-of-the-piraeus-volume-iii-1-2/"},
+    {"id":"water","text":"Distinguish excavated beds and later relocated remains from interpolated reaches. Avoid continuous deep summer flow. Give private courts and streets plausible runoff paths.","url":"https://www.efada.gr/en-us/Archaeological-Sites-Monuments/Eleusis/Archaeological-Site-of-Eleusis/ancient-bridge-over-the-kifissos-river-part-of-ancient-iera-odos-eleonas-metro-station-municipality-of-egaleo"},
+    {"id":"construction","text":"Separate rubble or dressed bearing courses from earthen superstructure. At House C the brick corner supports a thickness of 75 mm. Young restored the other dimensions. Vary the external base with street grade. Do not backdate the later Great Drain rebuilding.","url":"https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=73"},
+    {"id":"neighbours","text":"Preserve the shared walls, court organisation and storage associations of the Areopagus block. Portable cooking, loom weights and jar settings support activities at a site. Their distribution elsewhere is inferred.","url":"https://www.ascsa.edu.gr/uploads/media/hesperia/147341.pdf#page=10"},
+    {"id":"privacy","text":"Use controlled entrances to screen domestic courts. Give customers direct access to a shop without routing public movement through private rooms.","url":"https://doi.org/10.1017/9780511979262.005"},
+    {"id":"shops","text":"In the northern Agora respect the separate 3.50 to 4 m bays in the published range. Do not project later metalworking into the fifth century.","url":"https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=26"},
+    {"id":"market","text":"Leave space for temporary market stalls, groups of sellers by commodity and access between them. The literary evidence does not locate a specific stall.","url":"https://warwick.ac.uk/fac/arts/classics/intranets/staff/rowan/bsanumismatics/an_ancient_shopping_center_picture_guide_book.pdf#page=5"},
+    {"id":"society","text":"Allow mixed household, wage and enslaved labour, residents from elsewhere, craft production and sales. A property footprint cannot establish an occupant’s wealth, citizenship or status.","url":"https://www.cambridge.org/core/journals/annales-histoire-sciences-sociales-english-edition/article/what-do-we-really-know-about-athenian-society/DF36DF0B855586709F75B8B401E14FC0"},
+    {"id":"vegetation","text":"Place irrigated shade and gathered water selectively. Reserve worn lanes and thresholds. Seeded grasses are a seasonal hypothesis. Avoid attributing an individual modern tree to the ancient city.","url":"https://www.agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+8&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+8.pdf"}
+  ]
+}

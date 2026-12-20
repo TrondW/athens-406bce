@@ -1,3 +1,4 @@
+import {ilissosDimensions} from '../arch/ilissos.js';
 // The roofed Chalkotheke is disputed. La Follette's 1986 re-examination
 // places construction in the fourth century. Keep Stevens's earlier dating
 // as an explicit comparison, including its collisions, labels and planting.
@@ -125,14 +126,16 @@ export const MONUMENTS_406BCE = {
     source: 'OSM way/10973697 + Papastamati-von Moock',
   },
   dionysus_sanctuary: {
-    name: 'Sanctuary & New Temple of Dionysus Eleuthereus',
+    name: 'Sanctuary of Dionysus Eleuthereus and Archaic temple',
     district: 'South Slope',
-    completed: 'Late 5th c. BCE',
-    enu: [107.02, 166.77],
-    bearingDeg: 70.0,
-    W: 10.5,
-    L: 22.0,
-    source: 'OSM way/144928408',
+    completed: 'Late Archaic temple, built by 480 BCE',
+    // Provisional centre, 6 m north of the former later-temple anchor.
+    // The published separation need not be a centre-to-centre measure.
+    enu: [107.02, 160.77],
+    bearingDeg: 90,
+    W: 8,
+    L: 13.5,
+    source: 'Greek Ministry of Culture, Parthenon Alive, Sanctuary of Dionysus Eleuthereus, Archaic Temple. Fitted to vicinity of OSM way/144928408.',
   },
   odeion_pericles: {
     name: 'Odeion of Pericles (Pyramidal Hypostyle Hall)',
@@ -149,9 +152,12 @@ export const MONUMENTS_406BCE = {
     district: 'South Slope',
     completed: '420/419 BCE',
     enu: [-31.46, 71.28],
+    // The surveyed point is the sanctuary, not the centre of the west hall.
+    // The porch position, spacing and elevation are interpretive.
+    westPorch: { enu: [-46.97478, 74.27794], terrace: 109.42, columns: 10, colH: 4.05 },
     bearingDeg: 182.0,
     W: 26.0,
-    D: 8.0,
+    D: 9.445, // Four 5.925 m square rooms behind the porch.
     source: 'OSM way/144928406',
   },
 
@@ -159,7 +165,9 @@ export const MONUMENTS_406BCE = {
   hephaisteion: {
     name: 'Hephaisteion (Temple of Hephaestus & Athena Ergane)',
     district: 'Agora (Kolonos)',
-    completed: '415 BCE',
+    // Miles and Lynch, Hesperia 93 (2024), pp. 191–250. The chronology of
+    // the building remains disputed. This date belongs to the bronze pair.
+    completed: 'Fifth century BCE, cult images installed about 416/415 BCE',
     enu: [-464.66, -455.53],
     bearingDeg: 100.62, // Faces East overlooking Agora
     W: 13.75,
@@ -172,11 +180,13 @@ export const MONUMENTS_406BCE = {
     name: 'Royal Stoa (Stoa Basileios — Site of Euthyphro)',
     district: 'Agora (NW)',
     completed: 'c. 500 / mid-5th c. BCE',
-    enu: [-383.37, -509.36],
+    // The map polygon centre put the south wall across the north wing
+    // of Zeus. Fit the two surveyed plans 3.20 m farther up this axis.
+    enu: [-382.17, -512.33],
     bearingDeg: 112.0, // Opens ESE onto Panathenaic Way
     W: 17.72,
     D: 7.18,
-    source: 'OSM way/145662887 + ASCSA',
+    source: 'OSM way/145662887 + ASCSA, local registration adjusted 3.20 m',
   },
   stoa_zeus: {
     stoaPlan: 'zeus',
@@ -201,21 +211,27 @@ export const MONUMENTS_406BCE = {
     source: 'OSM node/8262155401 + ASCSA',
   },
   old_bouleuterion_metroon: {
+    council: 'archives',
     name: 'Old Bouleuterion / Metroon (State Archives)',
     district: 'Agora (W)',
     completed: 'c. 500 BCE',
     enu: [-413.31, -413.84],
-    bearingDeg: 99.8,
+    bearingDeg: 189.8, // Doorways face the square south of the two halls.
+    H: 6.4,
     W: 23.3,
     L: 23.8,
     source: 'OSM way/145662909 + ASCSA',
   },
   new_bouleuterion: {
+    council: 'chamber',
     name: 'New Bouleuterion (Council of 500)',
     district: 'Agora (W)',
     completed: 'c. 412 BCE',
-    enu: [-428.56, -404.01],
-    bearingDeg: 99.7,
+    // Place the eastern passage west of the old foundations. The
+    // centroid of the mapped remains put the two buildings in conflict.
+    enu: [-436.28, -409.70],
+    bearingDeg: 189.7,
+    H: 7.2,
     W: 17.5,
     L: 22.5,
     source: 'OSM way/145662894 + ASCSA',
@@ -238,9 +254,10 @@ export const MONUMENTS_406BCE = {
     completed: '522 BCE',
     enu: [-348.60, -468.09],
     bearingDeg: 72.6,
-    W: 9.35,
-    L: 9.85,
-    source: 'OSM way/145662889 + ASCSA',
+    // Local +Z is the eastward entrance axis. The long side faces west.
+    W: 9.85,
+    L: 9.35,
+    source: 'OSM way/145662889 + Gadbery, Hesperia 61 (1992), p. 459, fig. 11',
   },
   aiakeion: {
     name: 'Aiakeion (Walled Open Enclosure)',
@@ -256,14 +273,19 @@ export const MONUMENTS_406BCE = {
     name: 'South Stoa I (15-Room Civic Dining Stoa)',
     district: 'Agora (S)',
     completed: 'c. 420 BCE',
-    enu: [-295.84, -285.41],
-    bearingDeg: 358.0, // Opens North onto Agora square
-    W: 80.45,
+    // Extend west from the midpoint of the surviving east return on
+    // way/383426709. The fragment centroid overlapped the fountain.
+    enu: [-306.35, -290.18],
+    bearingDeg: 10.5, // Parallel to the mapped rear wall, facing the square
+    W: 80.47,
     D: 14.89,
+    stoaPlan: 'south',
     source: 'OSM way/383426709 + ASCSA',
   },
   se_fountain_house: {
-    name: 'Southeast Fountain House (Enneakrounos)',
+    // The identification with Enneakrounos and the restoration of nine
+    // spouts are disputed. The historical register uses the site name.
+    name: 'Southeast Fountain House',
     district: 'Agora (SE)',
     completed: 'c. 520 BCE',
     enu: [-255.84, -275.25],
@@ -283,14 +305,14 @@ export const MONUMENTS_406BCE = {
     source: 'OSM way/145662899 + ASCSA',
   },
   state_prison: {
-    name: 'State Prison (Desmoterion)',
+    name: 'Poros Building (possible State Prison)',
     district: 'SW of Agora (Industrial Dist.)',
     completed: 'c. 450 BCE',
     enu: [-477.02, -247.17],
-    bearingDeg: 102.6,
-    W: 17.0,
-    L: 40.0,
-    source: 'OSM way/145662930 + ASCSA',
+    bearingDeg: 5.3,
+    W: 16.50,
+    L: 37.56,
+    source: 'OSM way/145662930 centre, Crosby, Hesperia 20 (1951) p. 170 n. 53. Bearing inferred.',
   },
   simon_shoemaker: {
     name: 'House & Shop of Simon the Shoemaker',
@@ -338,15 +360,13 @@ export const MONUMENTS_406BCE = {
     source: 'OSM way/146815833 + Travlos',
   },
   artemis_agrotera: {
-    name: 'Temple of Artemis Agrotera (Callicrates)',
+    name: 'Ilissos temple, traditionally linked to Artemis Agrotera',
     district: 'Agrai (S Bank of Ilissos)',
-    completed: 'c. 440 BCE',
+    completed: 'Later fifth century BCE, exact date disputed',
     enu: [767.68, 436.04],
     bearingDeg: 65.6,
-    W: 7.4,
-    L: 14.2,
-    colH: 4.48,
-    source: 'OSM way/479255983 + Travlos',
+    ...ilissosDimensions,
+    source: 'Dinsmoor, table of Greek temples, Ilissus. Shear, Kallikrates, pp. 389–392.',
   },
 };
 
@@ -401,7 +421,7 @@ export const CAMERA_BOOKMARKS = [
   },
   {
     id: 7,
-    name: 'Aerial Golden Age Athens & Saronic Gulf (Hymettus → Piraeus)',
+    name: 'Aerial Golden Age Athens (Acropolis and inland city)',
     pos: [520, 480, 620],
     target: [-180, 95, -180],
     fov: 48,
@@ -422,5 +442,21 @@ export const CAMERA_BOOKMARKS = [
     target: [-565, 62, -665],
     fov: 44,
     solarHour: 16.1,
+  },
+  {
+    id: 10, name: 'Piraeus (Kantharos · eastern emporion)',
+    pos: [-7472, 68, 3108], target: [-7288, 4, 3032], fov: 47, solarHour: 16.3,
+  },
+  {
+    id: 11, name: 'Zea (Eastern shipsheds and slipways)',
+    pos: [-6794, 30, 3897], target: [-6662, 3, 3815], fov: 39, solarHour: 16.2,
+  },
+  {
+    id: 12, name: 'Mounichia (Naval harbour and moles)',
+    pos: [-5540, 133, 4080], target: [-5825, 3, 3790], fov: 50, solarHour: 9.0,
+  },
+  {
+    id: 13, name: 'Phaleron (Delta beach and open roadstead)',
+    pos: [-2825, 14, 4377], target: [-2920, 1, 4340], fov: 49, solarHour: 9.6,
   },
 ];

@@ -7,6 +7,7 @@ import { AthensCollisionWorld } from '../src/core/collision_world.js';
 import { MONUMENTS_406BCE } from '../src/data/monuments_406bce.js';
 import { bearingToRotY } from '../src/geo/enu.js';
 import { heightAt } from '../src/world/athens_heightfield.js';
+import { olympieionFloor } from '../src/arch/olympieion-plan.js';
 import { HISTORIC_GATES, THEMISTOCLEAN_WALL_RING as circuit, gatePlan, isInsideThemistocleanWall, distToPolylineWithTangent } from '../src/city/athens_master_plan.js';
 
 test('unreviewed, unsourced and unresolved reconstructions remain flagged independently of frame rates',()=>{
@@ -25,14 +26,18 @@ test('the alternative Chalkotheke hypothesis restores the landmark and its physi
   const probe=`
     globalThis.location={search:process.argv[1]};
     const {MONUMENTS_406BCE:sites}=await import('./src/data/monuments_406bce.js');
+    const {westBay}=await import('./src/world/parthenon-axis.js');
+    const {plan}=await import('./src/arch/parthenon.js');
     const {AthensCollisionWorld}=await import('./src/core/collision_world.js');
     const world=new AthensCollisionWorld();
     world.populateMonumentsAndProps();
-    console.log(JSON.stringify([!!sites.chalkotheke,[...world.grid.values()].flat().some(c=>c.tag==='monument:chalkotheke')]));
+    const bay=sites.chalkotheke?4:3;
+    const aligned=Math.abs(westBay-(plan.xs[bay]+plan.xs[bay+1])/2)<1e-7;
+    console.log(JSON.stringify([!!sites.chalkotheke,[...world.grid.values()].flat().some(c=>c.tag==='monument:chalkotheke'),aligned]));
   `;
   for(const [query,expected] of [['',false],['?chalkotheke=early',true]]){
     const result=execFileSync(process.execPath,['--input-type=module','-e',probe,query],{encoding:'utf8',cwd:new URL('..',import.meta.url)});
-    assert.deepEqual(JSON.parse(result),[expected,expected]);
+    assert.deepEqual(JSON.parse(result),[expected,expected,true]);
   }
 });
 
@@ -89,7 +94,7 @@ test('the wall clears the entire Olympieion podium, with a path between the inco
   world.populateMonumentsAndProps();
   world.populateFortificationWalls();
   const site=MONUMENTS_406BCE.olympieion_unfinished;
-  const [x,z]=site.enu,t=bearingToRotY(site.bearingDeg),y=heightAt(x,z)+4;
+  const [x,z]=site.enu,t=bearingToRotY(site.bearingDeg),y=olympieionFloor(site,heightAt);
   const at=(u,v)=>[x+u*Math.cos(t)+v*Math.sin(t),z-u*Math.sin(t)+v*Math.cos(t)];
   for(let v=-56;v<=56;v++){
     assert.equal(world.resolveCapsule(...at(0,v),y).hitTag,null);

@@ -70,7 +70,7 @@ dialog::backdrop{background:#070807ed}dialog img{display:block;max-width:none}di
     <button id="next" title="Next view (→)" aria-label="Next view">→</button>
   </div>
   <a id="expand" title="Inspect at native size"><img id="hero" width="1440" height="810" alt=""></a>
-  <div class="timing" aria-live="polite"><span id="pose"></span><span id="cost"></span><span id="fps"></span><span id="p95"></span><span id="worst"></span></div>
+  <div class="timing" aria-live="polite"><span id="pose"></span><span id="cost"></span><span id="fps"></span><span id="p95"></span><span id="worst"></span><span id="depth"></span></div>
   <div id="strip" role="group" aria-label="Views at this location"></div>
   <div id="studies"></div>
   <details id="visits" hidden><summary>Compare market timings</summary>
@@ -92,7 +92,7 @@ dialog::backdrop{background:#070807ed}dialog img{display:block;max-width:none}di
   <div id="sheetGrid"></div>
 </dialog>
 <script>
-const {data,total,missing,record}=/*REPORT*/null;
+const {data,total,missing,record,against}=/*REPORT*/null;
 const el=id=>document.getElementById(id);
 if(record){el('historyLink').href=record;el('historyLink').hidden=false}
 const flagged=data.filter(s=>s.issues.length);
@@ -114,9 +114,9 @@ function show(scene,n=0){
   if(scene!==place||n!==view)el('compare').setAttribute('aria-pressed','false');
   el('compare').hidden=!current.before;
   const earlier=current.before&&el('compare').getAttribute('aria-pressed')==='true';
-  el('compare').textContent=earlier?'Back to '+scene.round:'First survey';
+  el('compare').textContent=earlier?'Back to '+scene.round:'Compare with '+against;
   const v=earlier?{...current.before,id:current.id}:current;
-  const match=current.before?(current.before.same?' · matched camera':' · different camera or hour'):'';
+  const match=current.before?(current.before.same?' · matched camera':' · different view or capture settings'):'';
   const note=scene.note||'';
   el('note').textContent=note;
   el('reference').hidden=!note;
@@ -159,6 +159,7 @@ function show(scene,n=0){
     el('strip').replaceChildren(...scene.views.map((f,i)=>{
       const btn=document.createElement('button'),img=new Image(),label=document.createElement('span');
       img.alt=''; img.src=f.image; label.textContent=f.id;
+      if(f.subject)btn.title=f.subject;
       btn.append(img,label);
       btn.onclick=()=>show(scene,i);
       btn.classList.toggle('bad',limit(f));
@@ -186,7 +187,14 @@ function show(scene,n=0){
     for(const m of scene.actions)add(m.name+' · '+m.fps.toFixed(1)+' fps · '+Math.round(m.worst)+' ms peak',limit(m));
     const cold=scene.views.filter(f=>f.firstTick>100||f.settlePeak>100);
     for(const f of cold)add(f.id+' · first callback '+Math.round(f.firstTick)+' ms · settling peak '+Math.round(f.settlePeak)+' ms',true);
-    for(const f of scene.views.filter(item=>item.submission))add(f.id+' · CPU time in renderFrame, median '+f.submission.median.toFixed(1)+' ms · p95 '+f.submission.p95.toFixed(1)+' ms');
+    for(const f of scene.views.filter(item=>item.submission)){
+      const {median,p95,stages}=f.submission;
+      let line=f.id+' · CPU time in renderFrame, median '+median.toFixed(1)+' ms · p95 '+p95.toFixed(1)+' ms';
+      if(Number.isFinite(stages?.city?.p95)&&Number.isFinite(stages?.post?.p95))
+        line+=' · city p95 '+stages.city.p95.toFixed(1)+' ms · post p95 '+stages.post.p95.toFixed(1)+' ms';
+      add(line);
+    }
+    if(scene.views.some(f=>f.submission?.stages))add('CPU intervals include driver waits. Stage percentiles are independent and cannot be added.');
     add('¹ Estimated triangles submitted in the camera frustum. Excludes shadow passes and fragment work.');
     add('Target 30 fps or above, with no frame over 100 ms. Visual review is separate.');
     if(missing.length)add('Awaiting '+missing.join(', '));
@@ -196,12 +204,16 @@ function show(scene,n=0){
   for(const b of row.children)b.setAttribute('aria-current',String(b===button));
   if(button.offsetLeft-row.offsetLeft<row.scrollLeft||button.offsetLeft-row.offsetLeft+button.offsetWidth>row.scrollLeft+row.clientWidth)
     row.scrollLeft=button.offsetLeft-row.offsetLeft-(row.clientWidth-button.offsetWidth)/2;
-  el('round').textContent='1440 × 810  ·  '+(earlier?'circuit':scene.round);
+  el('round').textContent='1440 × 810  ·  '+(earlier?against:scene.round);
   el('details').hidden=!!earlier;
   el('hero').title=earlier?'First survey · click for native size':'Click for native size';
   el('cost').textContent=v.triangles?(v.triangles/1e6).toFixed(1)+'M triangles¹':'';
   el('cost').title='Estimated submissions in the camera frustum. Excludes shadow passes.';
-  el('pose').textContent=(earlier?'First survey · ':'')+v.id+'   ·   '+clock(v.hour)+'   ·   '+(n+1)+' / '+scene.views.length+match;
+  const depth=v.depth;
+  el('depth').textContent=Number.isFinite(depth?.median)?'Centre '+depth.median.toFixed(1)+' m':'';
+  el('depth').title=Number.isFinite(depth?.underTwo)?
+    'Median distance in the central third. '+Math.round(100*depth.underTwo)+'% of samples are within two metres.':'';
+  el('pose').textContent=(earlier?'First survey · ':'')+(v.subject||v.id)+'   ·   '+clock(v.hour)+'   ·   '+(n+1)+' / '+scene.views.length+match;
   el('hero').alt=scene.title+' — '+v.id+(earlier?' in first survey':'');
   el('hero').src=el('expand').href=v.image;
   el('fps').textContent=v.fps==null?'Still study':v.fps.toFixed(1)+' fps';

@@ -2,6 +2,7 @@
 // the middle of its bounding box, which includes any jug, scroll or staff.
 // Values are in metres, in the model's bind space after sandal alignment.
 import {BufferGeometry, Float32BufferAttribute, MathUtils, Vector3, Quaternion} from 'three/webgpu';
+import {sheetTier} from './surface-tier.js';
 const {sin,cos,PI,abs,pow,sqrt}=Math;
 const {lerp,smoothstep}=MathUtils;
 const fits = {
@@ -16,7 +17,7 @@ export function tailor(model) {
   if (!Object.hasOwn(fits,model)) return null;
   const [x,z,shoulder,waist,hem,style]=fits[model], female=style>=3;
   const detailed = style===0 || style===3;
-  const p=[],uv=[],pigment=[],idx=[];
+  const p=[],uv=[],pigment=[],idx=[],panels=[];
   const tau=PI*2;
   // Dye and the woven border are interpolated separately from cavity shade.
   const tunic=female?1:0, wrap=female?0:1, gilt=2, leather=3, inset=4;
@@ -25,6 +26,7 @@ export function tailor(model) {
   const bronze=5, chased=6;
   let mantle=false;
   function panel(cols,rows,point,flip=false) {
+    if(cols>=48&&rows>=16)panels.push({start:idx.length,cols,rows,flip,dye:true});
     const offset=p.length/3;
     for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
       const [px,py,pz,shade,band]=point(i/cols,j/rows,i,j);
@@ -254,6 +256,7 @@ export function tailor(model) {
   g.setAttribute('color',new Float32BufferAttribute(pigment,3));
   g.setAttribute('uv',new Float32BufferAttribute(uv,2));
   g.setIndex(idx);
+  sheetTier(g,panels);
   g.computeVertexNormals();
   g.computeBoundingBox();
   g.computeBoundingSphere();

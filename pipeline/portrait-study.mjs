@@ -35,7 +35,7 @@ const parts=doc.meshes[0].primitives.map(p=>{
 const source=path=>Uint8Array.from(readFileSync(join(root,'src/data',path+'.bin'))).buffer;
 refinePortrait(parts,filename,readVisibility(source('portrait_light')),
   myrto&&process.argv.includes('--original') ? null : source(character),null,
-  myrto||process.argv.includes('--original')?null:source('copyist_hand'));
+  process.argv.includes('--original')?null:source(character+'_hand'));
 if(!process.argv.includes('--original')&&!parts.find(p=>p.slotName==='mat_hair').rawMaterial.userData.portrait.combed)throw Error('Stale haircut');
 const label=process.env.STUDY || 'tailoring';
 if(!/^[a-z0-9-]{1,40}$/.test(label))throw Error('Invalid study name');

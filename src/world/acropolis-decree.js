@@ -3,97 +3,17 @@
 // are conjectural, not a facsimile or a proposed findspot.
 // IG I³ 40, lines 57–61, normalized to unspaced capitals, with restorations.
 // https://www.atticinscriptions.com/inscription/IGI3/40?text_type=greek
-import {BufferAttribute, Mesh, ShapeUtils, Vector2} from 'three';
+import {BufferAttribute,Mesh} from 'three';
+import {carveLetters,pitch,lead} from '../arch/attic-lettering.js';
 import {MeshBuilder, box, ellipsoid, extrudeOutline, lathe, tube} from '../arch/geom.js';
 import {rosette} from '../arch/ornament.js';
+import {decreeBase} from './summit-votives.js';
 import {mulberry32} from '../core/rng.js';
 
 const words='ΤΟ ΔΕ ΦΣΕΦΙΣΜΑ ΤΟΔΕ ΚΑΙ ΤΟΝ ΗΟΡΚΟΝ ΑΝΑΓΡΑΦΣΑΙ ΑΘΕΝΕΣΙ ΜΕΝ ΤΟΝ ΓΡΑΜΜΑΤΕΑ ΤΕΣ ΒΟΛΕΣ ΕΣΤΕΛΕΙ ΛΙΘΙΝΕΙ ΚΑΙ ΚΑΤΑΘΕΝΑΙ ΕΣ ΠΟΛΙΝ ΤΕΛΕΣΙ ΤΟΙΣ ΧΑΛΚΙΔΕΟΝ';
 const letters=words.replaceAll(' ','');
-const columns=15, pitch=.053, lead=.065, front=.16, top=2.23;
+const columns=15, front=.16, top=2.23;
 const gridWidth=pitch*columns, bottom=top-lead*(letters.length/columns);
-
-// Connected stroke endpoints on a nine-unit grid. Each stroke tapers
-// towards both ends so the chisel can leave little bridges at corners.
-const alphabet={
-  Α:'1135597591 3575', Β:'11151969877515 75836111', Γ:'111989',
-  Δ:'11599111', Ε:'8919151181 1565', Η:'111519 919599 1595',
-  Θ:'143171949779391714 4555', Ι:'5159', Κ:'111519 991591', Λ:'115991',
-  Μ:'1119549991', Ν:'11199199', Ο:'143171949779391714', Π:'11199991',
-  Ρ:'11151969877515', Σ:'9919551191', Τ:'195999 5159',
-  Φ:'51535859 58171453949758', Χ:'115599 195591',
-};
-
-// Clip each stroke at the bisector of its junction with the next. Separate
-// the cutouts by a sliver of stone so that even acute letters triangulate.
-function grooves(letter,point,width){
-  const rays={};
-  const strokes=[];
-  for(const path of alphabet[letter].split(' ')){
-    for(let i=2;i<path.length;i+=2){
-      const a=path.slice(i-2,i),b=path.slice(i,i+2);
-      const axis=point(b).sub(point(a)).normalize();
-      (rays[a]??=[]).push(axis);
-      (rays[b]??=[]).push(axis.clone().negate());
-      strokes.push([a,b,axis]);
-    }
-  }
-  return strokes.map(([a,b,axis])=>{
-    const n=new Vector2(-axis.y,axis.x);
-    const length=point(b).distanceTo(point(a));
-    const w=Math.min(width,length*.34);
-    function corner(key,u,side){
-      let t=rays[key].length>1?.17:1.12;
-      for(const v of rays[key]){
-        const d=1-u.dot(v);
-        if(d>.0001)t=Math.max(t,side*n.dot(v)/d);
-      }
-      return point(key).addScaledVector(u,Math.min(.479*length,w*t+.00014)).addScaledVector(n,side*w);
-    }
-    const back=axis.clone().negate();
-    return [point(a).addScaledVector(axis,.00012),corner(a,axis,-1),corner(b,back,-1),
-      point(b).addScaledVector(back,.00012),corner(b,back,1),corner(a,axis,1)];
-  });
-}
-
-function inscription(m,colors,rnd) {
-  const x0=-gridWidth/2;
-  for(let i=0;i<letters.length;i++){
-    const x=x0+(i%columns)*pitch,y=top-(1+Math.floor(i/columns))*lead;
-    const bounds=[[x,y],[x+pitch,y],[x+pitch,y+lead],[x,y+lead]].map(a=>new Vector2(...a));
-
-    const sx=.0038+rnd()*.00038,sy=.00464+rnd()*.00045;
-    const ox=x+pitch*.5+(rnd()-.5)*.0024,oy=y+lead*.5+(rnd()-.5)*.0028;
-    const cuts=grooves(letters[i],pair=>new Vector2(ox+(Number(pair[0])-5)*sx,
-      oy+(Number(pair[1])-5)*sy),.00215+.00064*rnd());
-    const tris=ShapeUtils.triangulateShape(bounds,cuts);
-    const rim=[...bounds,...cuts.flat()];
-    const base=m.count;
-    for(const p of rim)m.v(p.x,p.y,front,0,0,1);
-    for(const [a,b,c] of tris)m.t(base+a,base+b,base+c);
-    // Each groove has a valley and two differently lit sides. Leave no
-    // plane underneath the carving. It stays solid at grazing angles.
-    for(const cut of cuts){
-      const depth=.0018+rnd()*.0011;
-      const a=cut[1].clone().lerp(cut[5],.5);
-      const b=cut[2].clone().lerp(cut[4],.5);
-      const valley=[a,a,b,b,b,a];
-      const tint=.12+.14*rnd();
-      for(let j=0;j<6;j++){
-        const k=(j+1)%6;
-        const p=cut[j],q=cut[k],u=valley[j],v=valley[k];
-        const start=m.count;
-        const P=[p.x,p.y,front],Q=[q.x,q.y,front],U=[u.x,u.y,front-depth];
-        if(u===v)m.triP(P,Q,U,[.55,0,0,0]);
-        else m.quadP(P,Q,[v.x,v.y,front-depth],U,[.55,0,0,0]);
-        for(let n=start;n<m.count;n++){
-          const gain=n-start<2?tint+.23:tint*.46;
-          colors[n]=[gain,gain*.79,gain*.58];
-        }
-      }
-    }
-  }
-}
 
 export function decreeGeometry(){
   const m=new MeshBuilder(),colors=[],rnd=mulberry32(406018);
@@ -114,7 +34,7 @@ export function decreeGeometry(){
   panel(-.471,top,.471,2.631);
   panel(-.471,bottom,-gridWidth/2,top);
   panel(gridWidth/2,bottom,.471,top);
-  inscription(m,colors,rnd);
+  carveLetters(m,letters,rnd,colors,front,top,columns);
   course(.492,.175,2.64,2.667,.004,[.32,.05,0,0]);
   course(.516,.194,2.667,2.71);
   course(.567,.229,2.71,2.783,.009);
@@ -144,8 +64,9 @@ export function decreeGeometry(){
 export function acropolisDecree(material,ground){
   const stele=new Mesh(decreeGeometry(),material);
   stele.name='acropolis:decree';
-  stele.position.set(-68,ground(-68,-18)-.12,-18);
-  stele.rotation.y=-.58;
+  const {pos:[x,z],rot}=decreeBase;
+  stele.position.set(x,ground(x,z)-.12,z);
+  stele.rotation.y=rot;
   stele.castShadow=stele.receiveShadow=true;
   return stele;
 }

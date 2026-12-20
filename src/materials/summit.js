@@ -2,7 +2,7 @@ import {courtBounds} from '../world/summit-contact.js';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { abs, cameraViewMatrix, clamp, float, luminance, mix, normalWorldGeometry,
   positionGeometry, positionLocal, smoothstep, texture, transformNormalByViewMatrix, vec2, vec3 } from 'three/tsl';
-import { getPbrSet, perturbWorldNormal } from './pbr_textures.js';
+import { getNodePbrSet, perturbWorldNormal } from './pbr_textures.js';
 import { summitPoint, westBay } from '../world/parthenon-axis.js';
 import { WEATHER_UNIFORMS } from '../core/weather_system.js';
 
@@ -10,8 +10,8 @@ import { WEATHER_UNIFORMS } from '../core/weather_system.js';
 // origin shift. Use it for continuous dust deposits, and change the cut of
 // the stone across joints with a small amount of block-local coordinates.
 export function courtStone(shelter) {
-  const rock=getPbrSet('rock_boulder_dry');
-  const dirt=getPbrSet('stony_dirt_path');
+  const rock=getNodePbrSet('rock_boulder_dry');
+  const dirt=getNodePbrSet('stony_dirt_path');
   const block=positionGeometry.xz;
   const p=positionLocal.xz;
   const uv=p.mul(.32).add(block.mul(.17));

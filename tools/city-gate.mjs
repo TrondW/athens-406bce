@@ -16,6 +16,7 @@ const peak=ms=>ms>100&&ms<100.05?'100+':Number(ms).toFixed(1);
 // These are necessary conditions. The signed-off judgement about the
 // appearance, sound and play of each scene lives with the review notes.
 export function technicalIssues(scene,r){
+  if(r.scout)return ['Visual survey only. Capture timings and required walks.'];
   const issues=[];
   if(r.scene!==scene.id || !validName(r.round))issues.push('Wrong location or round');
   if(r.visible!==true)issues.push('Capture the whole pass with the tab visible');
@@ -26,6 +27,10 @@ export function technicalIssues(scene,r){
   for(const view of scene.views){
     const f=frames.find(v=>v?.id===view.id);
     if(!f?.post || !Number.isFinite(f.hour)||f.hour<0||f.hour>=24)issues.push(view.id+' missing post or hour');
+    // A large near surface could be intentional in a detail shot. Only
+    // flag wide historical views or an almost completely covered lens.
+    if(Number.isFinite(f?.depth?.median)&&(f.depth.underHalf>.85||(/^v[0-9]{3}$/.test(view.id)&&f.depth.underTwo>.65)))
+      issues.push(view.id+' inspect central obstruction at '+f.depth.median.toFixed(2)+' m');
     if(view.id==='study')continue;
     if(f?.worst>100)issues.push(view.id+' hitch '+peak(f.worst)+' ms');
     if(!(f?.ms>=2000&&f.frames>0&&f.p95>0&&f.frames*1000/f.ms>=30))issues.push(view.id+' below 30 fps or unmeasured');
@@ -70,6 +75,7 @@ export function technicalIssues(scene,r){
     }
   }
   if (scene.id==='copyist'){
+    if(r.people===false&&r.architectureOnly===true)return [...issues,'Verify dialogue and cart walk separately with people enabled'];
     const v=r.visit;
     for(const id of ['damon','myrto']){
       const t=v?.[id];
@@ -111,19 +117,24 @@ export function decision(scene,review,archive){
   return reasons;
 }
 
+export function locationProblems(scene){
+  const notes=join(root,'docs','scene-reviews',scene.id+'.json');
+  const review=existsSync(notes)?read(notes):null;
+  const problems=decision(scene,review,name=>{
+    const folder=join(root,'out','city-review',scene.id,name);
+    const path=join(folder,'capture.json');
+    if(!existsSync(path)||scene.views.some(v=>!existsSync(join(folder,v.id+'.jpg'))))return null;
+    const report=read(path);
+    for(const frame of report.frames)verifiedFrame(folder,frame);
+    return report;
+  });
+  problems.push(...sceneHistory(scene).problems);
+  return problems;
+}
+
 export function currentLocation(){
   for(const [i,scene] of locations.entries()){
-    const notes=join(root,'docs','scene-reviews',scene.id+'.json');
-    const review=existsSync(notes)?read(notes):null;
-    const problems=decision(scene,review,name=>{
-      const folder=join(root,'out','city-review',scene.id,name);
-      const path=join(folder,'capture.json');
-      if(!existsSync(path)||scene.views.some(v=>!existsSync(join(folder,v.id+'.jpg'))))return null;
-      const report=read(path);
-      for(const frame of report.frames)verifiedFrame(folder,frame);
-      return report;
-    });
-    problems.push(...sceneHistory(scene).problems);
+    const problems=locationProblems(scene);
     if(problems.length)return {index:i+1,total:locations.length,scene:scene.id,problems};
   }
   return {total:locations.length,scene:null,problems:['Verify the final city walk and optional skyline']};

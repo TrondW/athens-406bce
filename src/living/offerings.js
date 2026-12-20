@@ -81,6 +81,36 @@ export function brushwork(){
   return motif;
 }
 
+// A split in the UV chart must not be visible as a stripe in the glaze.
+// Both the body and grip are deformed after their regular lathe/sweep.
+function closeSeam(g,start,end,step,count){
+  g.computeVertexNormals();
+  const n=g.attributes.normal,normal=new T.Vector3(),other=new T.Vector3();
+  for(let i=0;i<count;i++){
+    const a=start+i*step,b=end+i*step;
+    normal.fromBufferAttribute(n,a).add(other.fromBufferAttribute(n,b)).normalize();
+    n.setXYZ(a,normal.x,normal.y,normal.z);
+    n.setXYZ(b,normal.x,normal.y,normal.z);
+  }
+}
+
+// The festival sampler includes 12 mm of walking clearance. Estimate the
+// local tangent at the diameter of the actual ring, then bed its highest
+// point 1.5 mm into the soil. The vase, slip and grips stay rigid.
+export function offeringSeat(floor,[x,z,h,,form]){
+  const r=forms[form][0][0]*1.16*h;
+  const normal=new T.Vector3(floor(x-r,z)-floor(x+r,z),2*r,floor(x,z-r)-floor(x,z+r)).normalize();
+  const rotation=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),normal);
+  let y=Infinity;
+  const p=new T.Vector3();
+  for(let i=0;i<12;i++){
+    const angle=tau*i/12;
+    p.set(r*sin(angle),.004*h,r*cos(angle)).applyQuaternion(rotation);
+    y=Math.min(y,floor(x+p.x,z+p.z)-p.y);
+  }
+  return new T.Matrix4().makeRotationFromQuaternion(rotation).setPosition(x,y-.012-.0015,z);
+}
+
 function thrown(form,height){
   const shape=forms[form], foot=shape[0][0], rim=shape.at(-1)[0];
   const wall=new T.CatmullRomCurve3(shape.map(([r,y])=>new T.Vector3(r,y,0))).getPoints(35);
@@ -88,6 +118,8 @@ function thrown(form,height){
     ...wall.map(p=>[p.x,p.y]),[rim+.008,.963],[rim+.008,.99],[rim,1],[rim-.032,1],
     [rim-.048,.986],[rim-.052,.961],...wall.slice(13,-1).reverse().map(p=>[p.x-.029,p.y]),[.001,.27]];
   const g=new T.LatheGeometry(outline.map(([r,t])=>new T.Vector2(r*height,t*height)),64);
+  g.userData.innerLip=6+wall.length+3;
+  g.userData.profile=wall;
   const {position:p,uv}=g.attributes;
   for(let i=0;i<p.count;i++){
     const u=uv.getX(i),a=u*tau,t=p.getY(i)/height;
@@ -96,16 +128,46 @@ function thrown(form,height){
     p.setXYZ(i,p.getX(i)+d*sin(a)-height*lip,p.getY(i)+height*.002*sin(4*a)*t,p.getZ(i)+d*cos(a));
     uv.setXY(i,u,t);
   }
-  g.computeVertexNormals();
+  closeSeam(g,0,p.count-outline.length,1,outline.length);
   g.userData.ringCount=outline.length;
   return g;
 }
 
+// Slice the same thrown and seated inner wall used for the pottery.
+// A level circle centred on the neck leaves a visible dry annulus in the
+// flared bowl. At a slope the high and low sides intersect different rows.
+export function offeringWater(floor,[x,z,h,turn=0,form]){
+  const seat=offeringSeat(floor,[x,z,h,turn,form]);
+  const g=thrown(form,h).rotateY(turn).applyMatrix4(seat);
+  const p=g.attributes.position,{ringCount,innerLip}=g.userData;
+  const level=new T.Vector3(0,h-.054,0).applyMatrix4(seat);
+  const count=g.parameters.segments;
+  let y=level.y;
+  // Keep the meniscus below even the downhill edge of the lip.
+  for(let i=0;i<count;i++)y=Math.min(y,p.getY(i*ringCount+innerLip)-.005);
+  const center=new T.Vector3(0,h-.054+(y-level.y)/seat.elements[5],0).applyMatrix4(seat);
+  const boundary=[];
+  const a=new T.Vector3(),b=new T.Vector3();
+  for(let i=0;i<count;i++){
+    const end=(i+1)*ringCount-1;
+    let j=i*ringCount+innerLip;
+    while(j<end&&p.getY(j)>y+.0015)j++;
+    a.fromBufferAttribute(p,j-1);
+    b.fromBufferAttribute(p,j);
+    const contact=a.lerp(b,(y+.0015-a.y)/(b.y-a.y));
+    // Tuck the edge 2 mm into the wall to cover its triangulated facets.
+    const out=contact.clone().sub(center).setY(0).normalize();
+    boundary.push(contact.clone().addScaledVector(out,.002));
+  }
+  g.dispose();
+  return {level,center,boundary};
+}
+
 export function offeringForms(floor){
   const pieces=[];
-  for(const [i,[x,z,h,angle,form,red,black]] of offerings.entries()){
+  for(const [i,[,,h,angle,form,red,black]] of offerings.entries()){
     const clay=new T.Color(red),slip=new T.Color(black);
-    const ground=floor(x,z)-.021;
+    const pose=offeringSeat(floor,offerings[i]);
     function add(g,handle=false){
       const {position:p,uv}=g.attributes;
       const colors=new Float32Array(p.count*3),dark=new Float32Array(p.count*3);
@@ -124,27 +186,40 @@ export function offeringForms(floor){
       }
       g.setAttribute('earth',new T.BufferAttribute(colors,3));
       g.setAttribute('slip',new T.BufferAttribute(dark,3));
-      pieces.push(g.rotateY(angle).translate(x,ground,z));
+      pieces.push(g.rotateY(angle).applyMatrix4(pose));
     }
-    add(thrown(form,h));
+    const body=thrown(form,h);
+    const profile=body.userData.profile;
+    add(body);
     if(handles[form])for(const side of (form==='pitcher'||form==='oil')?[1]:[-1,1]){
       const path=handles[form].map(([r,t])=>new T.Vector3(side*r*h,t*h,0));
       const loop=new T.TubeGeometry(new T.CatmullRomCurve3(path),21,.024*h,10,false);
       const {position:p,normal:n,uv}=loop.attributes;
+      const point=new T.Vector3(),normal=new T.Vector3();
       for(let j=0;j<p.count;j++){
         const t=uv.getX(j),u=uv.getY(j);
         const volume=.024*h*(.7*Math.exp(-13*Math.min(t,1-t))+.14*sin(2*tau*u));
-        p.setXYZ(j,p.getX(j)+n.getX(j)*volume,p.getY(j)+n.getY(j)*volume,p.getZ(j)+n.getZ(j)*volume);
+        point.fromBufferAttribute(p,j).addScaledVector(normal.fromBufferAttribute(n,j),volume);
+        // Press the grip into the outer clay. A circular tube cut off at
+        // the centreline can pierce the inside of a tapered neck.
+        const y=point.y/h;
+        let row=1;
+        while(row<profile.length-1&&profile[row].y<y)row++;
+        const a=profile[row-1],b=profile[row];
+        const r=h*(a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y)-.011);
+        const join=side*Math.sqrt(Math.max(0,r*r-point.z**2));
+        if(t===0||t===1||side*(point.x-join)<0)point.x=join;
+        p.setXYZ(j,point.x,point.y,point.z);
       }
-      loop.computeVertexNormals();
+      const stride=loop.parameters.radialSegments+1;
+      closeSeam(loop,0,stride-1,stride,p.count/stride);
       add(loop,true);
     }
   }
   return mergeGeometries(pieces);
 }
 
-export function votiveWares(floor){
-  const geometry=offeringForms(floor);
+export function paintedSlip(){
   const material=new T.MeshStandardNodeMaterial({side:T.DoubleSide});
   const slip=texture(brushwork(),uv()).r;
   const dark=attribute('slip','vec3'), clay=attribute('earth','vec3');
@@ -154,6 +229,12 @@ export function votiveWares(floor){
   material.colorNode=mix(clay,dark,rubbed).mul(pores.mul(.12).add(firing.mul(.23)).add(1));
   material.roughnessNode=pores.mul(.09).add(.72).sub(rubbed.mul(.33));
   material.normalNode=bumpMap(pores,.00043);
+  return material;
+}
+
+export function votiveWares(floor){
+  const geometry=offeringForms(floor);
+  const material=paintedSlip();
   const mesh=new T.Mesh(geometry,material);
   mesh.name='Tripods:painted-offerings';
   mesh.userData.streetDetailMaxDist=112;

@@ -11,6 +11,65 @@ Keep architecture reviews free of residents while developing the cast separately
 - `src/living/portrait.js` measures eye and shoe landmarks, adds contact shading, and adjusts the silhouettes. `src/living/acting.js` drives surface displacements including blinks, breathing, jaw, gaze and fingers. The people already have procedural animation. The fundamental limitation is that moving vertices based on their height and depth can accidentally pull a toe when the forearm moves or separate a hand from an object.
 - Street paths advance at approximately 0.91 to 1.25 m/s. The baseline foot swing runs from a separate shader clock. Even at steady speed the foot moves on the ground. Two draped models have about 0.52 metres of existing fore/aft shoe separation, so applying the same additive walk as a standing character exaggerates their stride. Several groups labelled as a procession on the Acropolis have fixed positions in the simulation. A walking pose cannot make them progress along a path.
 
+## WebGL 2 character study · December 16, 2026
+
+The WebGL 2 material conversion now retains the citizen part and its per-instance dye, eye, complexion and hair attributes. The shadow pass uses the same pose as the colour pass. The street camera reports its actual view mode to crowd selection. Inspect eyes in both a close conversation and a full-body shot. The iris highlight should shrink with distance.
+
+In the Umber study Damon and Myrto both orient toward the visitor and return to their previous pose. The walk registered nine footsteps. The 5.38 m approach measured 27.2 fps and the 5.35 m return 28.0 fps. The camera turning across the street (v100) measured 22.3 fps. These measurements predate the narrower actor selection. Keep promotion, ground contact, gaze transitions and silhouette changes under review.
+
+### Repeated walk with the city populated
+
+Thyme uses the paving under each sandal, the fitted grips on the jug and walking stick, and softer eye reflections in shade. It predates the correction for the dialogue camera's eye height. All three visits register nine footsteps, both conversations and a return to the previous orientation. The movie is a separate take after the timed runs, with audio from the game.
+
+| Visit | Sun | To Myrto | To Damon | Slowest return frame |
+| --- | --- | ---: | ---: | ---: |
+| Thyme 1 | 15:15 | 22.5 fps | 12.6 fps | 300 ms |
+| Thyme 2 | 15:15 | 22.1 fps | 18.6 fps | 250 ms |
+| Thyme 3 | 09:15 | 18.2 fps | 31.3 fps | 67 ms |
+| Linen 1 | 15:15 | 20.6 fps | 24.6 fps | 83 ms |
+| Linen 2 | 15:15 | 22.5 fps | 16.2 fps | 133 ms |
+| Verdigris film 1 | 15:15 | 22.5 fps | 18.2 fps | 265 ms |
+| Verdigris film 2 | 15:15 | 24.4 fps | 20.2 fps | 83 ms |
+| Myrtle cast | 15:15 | 13.1 fps | 20.4 fps | 133 ms |
+| Iris centre | 15:15 | 18.9 fps | 18.9 fps | 67 ms |
+| Anemone cast | 15:15 | 24.1 fps | 24.9 fps | 67 ms |
+| Juniper film | 15:15 | 22.1 fps | 20.2 fps | 67 ms |
+| Juniper people | 15:15 | 20.0 fps | 23.4 fps | 83 ms |
+| Juniper court | 15:15 | 18.3 fps | 17.5 fps | 83 ms |
+| Juniper callbacks | 15:15 | 21.3 fps | 26.3 fps | 67 ms |
+
+Linen includes the dialogue camera height correction. On the second visit the visitor walked 5.41 m to Myrto and 5.49 m back. Even when a still portrait looks stable, the populated return leg can fall well below 30 fps.
+
+Both Verdigris visits registered nine footfalls, reached both conversations and returned control without a cart collision. For the second visit, the path measures 5.43 m out and 5.41 m back. The independent 17.87 s screen recording includes game ambience and footfalls. Its audio and picture end 12 ms apart. The viewing copy raises the game audio by 16 dB and retains the H.264 picture. On-screen dialogue is hidden in the recording.
+
+Myrtle cast sampled 28 views at six locations with the latest street geometry. Both conversations and a nine-step walk completed without collisions. The median cached frame skipped 183,382 actor triangles on the way out and 89,606 on the return. This did not deliver smooth movement. Recheck the wrist during speech and the 1,267 ms stall on Kydathenaion v069. The populated wall v044 averaged 32.5 fps with a 51.5 ms peak.
+
+Iris centre includes the new wrist motion and actor selection. Both conversations focused and restored. The 5.47 m and 5.38 m legs registered nine footsteps in total and no collisions. Reusing a shadow map still left 43.6 ms of median city submission on the way out. Review the jug hand against the handle in close-up. Kydathenaion v069 ran at 46.1 fps with a 50.2 ms peak, but v070 still reached 183 ms.
+
+Anemone cast recorded 30 views at six locations. Both conversations restored the street pose and the visitor took nine steps over 5.38 m out and 5.31 m back. The median still view ran at 25.6 fps. At the trader it fell to 10.2 fps with 3.37 million character triangles. This visit predates the final pitcher and the narrower bounds for stationary speakers.
+
+The renderer now packs discontiguous visible actors into shared streams for skin, clothing, gaze and hair. The shadow pass can retain additional people. A separate replay of 1,800 moving frames compared stationary-body bounds with the earlier sphere. The mean saving at v027 was 60,193 character triangles per frame, with median selection time rising from 0.098 to 0.134 ms. At v028 the saving was 28,470. These CPU measurements do not predict frame rate.
+
+Juniper film uses the new bronze pitcher and refitted grip. The 5.41 m approach and 5.34 m return logged nine steps and zero collisions. Both characters turned and returned to their previous stance. The first still took an unusually long time at 10.5 fps and the approach peaked at 100.5 ms. The separate 17.865 s movie in `out/cinema/Athens-Market-Walk.mp4` keeps the captured 1440 × 810 picture and raises the game ambience and steps by 16 dB. Audio ends 31 ms before picture. The jar beside Simos moved after this recording.
+
+For each moving leg, `passes.fresh` records frames when the engine refreshed the sun map. `passes.cached` covers frames reusing it. The median time to submit the city on the second afternoon approach was 43.0 ms on refresh and 37.5 ms on reuse. These are CPU timings that include waits on the graphics driver. Timing the shadow refresh alone would miss much of the cost.
+
+Check the iris direction again when a conversation starts. A head can turn toward the walker while the eyes miss the lower camera chosen for a close view. Look for backward shoe motion, wrists moving through handles, and a second copy of a promoted walker at the edge of the frame. The cast still uses procedural poses on static source meshes.
+
+In Juniper People, the first close-up of Damon had a 16.42 s pause before measurement. The sample then contained only one frame lasting 3.885 s, with 3.117 s in the update stage. Its framing differs from Juniper Film. Keep this failure in the survey but exclude it from matched comparisons. The approach measured 5.40 m and the return 5.38 m. Both conversations focused and released, with nine footfalls and no collisions. Neither walk met the speed target.
+
+The subsequent Juniper Court visit recorded 77 conversation frames in two seconds. At v027, Menon's white tunic beside the goat now covers his thigh throughout the sampled gesture. The arm and fingers keep their motion. Inspect the other shoulder at v029 when the mantle is absent.
+
+Juniper Callbacks tracked 910 frames across all six stills and the walk, including the time spent settling. The first conversation produced 65 measured frames. The earlier stall did not recur in either repeat and its cause remains open. During the visit, the 95th percentile of city submission time was 50.0 ms, against 3.7 ms for updates and 1.7 ms for preparation. These measurements include any waits on the graphics driver.
+
+### Theatre audience · December 16, 2026
+
+The upper benches now select skin detail for each spectator. A seated body must project below 54 pixels before switching to the lighter mesh. At 60 pixels the full mesh returns. The front rows and clothing are unchanged. A Blender surface comparison of the four resting skin meshes bounded the difference at 19.86 mm. This does not bound pose deformation or foreshortening during movement.
+
+In a replay of the same 875 upper seats, 183 visible spectators used the lighter skin in the orchestra view. The change saved 498,138 triangles in four additional draws. The sanctuary saved 185,734 triangles and the other four cameras kept their previous counts. A zoom and origin-shift sweep checked 57,514 visible seat instances for missing spectators and mismatches in pose, color and detail.
+
+The six populated views in Anemone Benches loaded without errors. From the orchestra the renderer submitted 6.60 million character triangles at 26.0 fps, compared with 7.20 million and 22.3 fps in Juniper Crossing. A separate initial test with the lower threshold hit a 3,065 ms stall at the sanctuary. On the final visit the longest frame there was 117 ms. All six views still fell below 30 fps. Profile the front rows and clothing independently before changing any more distance thresholds.
+
 ## The first experiment
 
 The additional `gait=1` option is for character reviews with `people=1`. Removing it restores the reference crowd. The player, seated audience and named conversation controls retain their own animation.

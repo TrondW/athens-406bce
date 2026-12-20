@@ -33,6 +33,13 @@ test('the 100 ms limit uses the measured interval without rounding it down',()=>
   assert.deepEqual(technicalIssues(scene,run),['opening hitch 100+ ms']);
 });
 
+test('a scout is never accepted as a performance benchmark',()=>{
+  const r=archive('visual');
+  assert.deepEqual(technicalIssues(scene,r),[]);
+  r.scout=true;
+  assert.match(technicalIssues(scene,r)[0],/Visual survey only/);
+});
+
 test('reject missing assets, a slow view, missed steps and a stalled turn',()=>{
   const r=archive('first');
   assert.deepEqual(technicalIssues(scene,r),[]);
@@ -74,6 +81,8 @@ import {matchesCamera,compareSurvey} from '../tools/city-match.mjs';
 test('camera comparisons exclude reframing, new lighting and still studies',()=>{
   const a={eye:[0,1.63,0],direction:[0,1,0,0],hour:9,fov:55};
   assert.ok(matchesCamera(a,{...a,direction:[0,-1,0,0]}));
+  assert.ok(matchesCamera(a,{...a,renderScale:1}));
+  assert.ok(!matchesCamera(a,{...a,renderScale:.79}));
   for(const change of [{hour:9.5},{eye:[.09,1.63,0]},{direction:[1,0,0,0]},{fov:62},{direction:[]}]){
     assert.ok(!matchesCamera(a,{...a,...change}));
   }

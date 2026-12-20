@@ -1,10 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {DoubleSide, Mesh, MeshBasicMaterial, Raycaster, Vector3} from 'three/webgpu';
+import {ShaderLib} from 'three';
+import {DoubleSide, Mesh, MeshBasicMaterial, MeshBasicNodeMaterial, Raycaster, Vector3} from 'three/webgpu';
 import {PNG} from 'pngjs';
 import {buildHouseArchetypes} from '../src/city/athens_neighborhoods.js';
 import {gutter, houseCharts, neutralWall, sheetSize} from '../src/city/house-light.js';
+import {createGLFinishes} from '../src/materials/gl-finish.js';
 
 const houses = buildHouseArchetypes();
 const charts = houseCharts(houses);
@@ -60,6 +62,13 @@ test('every shuttered window is supported, unobstructed and uses one lamp ID acr
       const a=point(i), u=point(i+1).sub(a), v=point(i+5).sub(a);
       const normalOut = new Vector3().fromBufferAttribute(normal,i);
       const label = 'House '+id+' opening at '+a.toArray();
+      // The view-dependent reveal projects onto the wall tangent and
+      // world up. Reversing either axis would expose the opposite jamb.
+      const right=new Vector3(normalOut.z,0,-normalOut.x);
+      assert.ok(u.clone().normalize().dot(right)>.99999,label);
+      assert.ok(v.clone().normalize().y>.99999,label);
+      assert.equal(uv.getX(i+1)-uv.getX(i),1,label);
+      assert.equal(uv.getY(i+5)-uv.getY(i),1,label);
       for (const x of [.25,.5,.75]) for (const y of [.14,.5,.86]) {
         const point = a.clone().addScaledVector(u,x).addScaledVector(v,y);
         const front = new Raycaster(point,normalOut,.001,.182);
@@ -70,4 +79,45 @@ test('every shuttered window is supported, unobstructed and uses one lamp ID acr
     }
   }
   assert.ok(windows>130);
+});
+
+test('the window reveal follows the rebased camera and the lamp cycle in GL',()=>{
+  const origin={value:new Vector3(1024,0,-1024)},night={value:.5};
+  const adapter=createGLFinishes({pbr:null,origin,night});
+  const mat=new MeshBasicNodeMaterial();
+  mat.name='athens-warm-recess-tsl';
+  const shell=adapter.convert(mat,new Mesh(houses[1].recess,mat));
+  const shader={...ShaderLib.basic,uniforms:{}};
+  shell.onBeforeCompile(shader);
+  assert.equal(shell.userData.glFinish,'recess');
+  assert.equal(shader.uniforms.afStyle.value,1);
+  assert.equal(shader.uniforms.afOrigin,origin);
+  assert.equal(shader.uniforms.afNight,night);
+  assert.match(shader.fragmentShader,/vAfWorld\s*\+\s*afOrigin\s*-\s*cameraPosition/);
+  const frag=shader.fragmentShader;
+  assert.ok(frag.indexOf('chartX=dFdx(uvw)')<frag.indexOf('if(n>0. && pixel<.2)'));
+  assert.match(frag,/float afPores\(vec2 q\)/);
+  assert.match(frag,/depth=clamp\(min\(side.x,side.y\),0\.,\.196\)/);
+  assert.match(frag,/vec2 cloth=mouth\+slope\*\(\.28\+\.095\*phase\)/);
+  assert.match(frag,/lamplight\*=1\.-\.67\*linen\*nearDetail/);
+  adapter.dispose();
+});
+
+test('oblique window rays recover real width and height across both scaled wall axes',()=>{
+  for(const [width,height] of [[1.24,1.12],[.73,1.43],[1.53,.86]]){
+    for(const yaw of [-2.7,-.89,0,1.31,Math.PI]){
+      const horizontal=new Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+      const point=(u,v)=>horizontal.clone().multiplyScalar(width*u).setY(height*v);
+      const u=.004,v=.002,r=-.006,s=.009;
+      const dx=point(u,v),dy=point(r,s),area=Math.abs(u*s-r*v);
+      const spanX=dx.clone().multiplyScalar(s).addScaledVector(dy,-v).length();
+      const spanY=dy.clone().multiplyScalar(u).addScaledVector(dx,-r).length();
+      for(const [metres,span] of [[width,spanX],[height,spanY]]){
+        const slope=1.75*area/span;
+        assert.ok(Math.abs(.196*slope*metres-.196*1.75)<1e-10);
+        assert.ok(.28*slope>.196*slope);
+        assert.ok(.5/(slope*8)<.196,'an oblique surface ray hits the jamb before the cloth');
+      }
+    }
+  }
 });

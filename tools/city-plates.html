@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Athens</title>
+<style>
+:root {
+  --ink:#f5f1e8; --muted:#b4b3ac; --brass:#e3bd82; --line:#383a39;
+  --gutter:clamp(16px,3.1vw,64px); --small:11px;
+  font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:#0d0f0f; color:var(--ink); font-variant-numeric:tabular-nums;
+}
+* { box-sizing:border-box }
+body { margin:0 }
+[hidden] { display:none!important }
+button,a { color:inherit; font:inherit; text-decoration:none; -webkit-tap-highlight-color:transparent }
+button { background:none; border:0; padding:0; cursor:pointer }
+button:focus-visible,a:focus-visible { outline:2px solid var(--brass); outline-offset:3px }
+svg { flex:none; width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round }
+main { height:100vh; height:100dvh; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto auto; padding-bottom:env(safe-area-inset-bottom) }
+header,.brand,.status,.caption,.actions,.full { display:flex; align-items:center }
+header,.caption { padding-inline:var(--gutter); justify-content:space-between; gap:22px }
+header { min-height:clamp(52px,7vh,76px); padding-block:10px; border-bottom:1px solid #ffffff0b }
+.brand { gap:14px; min-width:0 }
+.brand svg { width:29px; height:29px; color:var(--brass); stroke-width:1.4 }
+h1,h2 { font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; font-weight:400; margin:0 }
+h1 { font-size:clamp(18px,1.6vw,25px); letter-spacing:.005em; line-height:1.15 }
+.status { gap:19px; color:var(--muted); font-size:12px; white-space:nowrap }
+#spec { letter-spacing:.05em }
+#count { color:var(--ink) }
+#meter { width:clamp(66px,7vw,146px); height:2px; background:var(--line) }
+#meter span { display:block; height:100%; background:var(--brass); transition:width .4s ease }
+#stage { min-height:0; position:relative; background:#070808; overflow:hidden; display:grid; place-items:center; touch-action:pan-y pinch-zoom }
+#stage img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; animation:reveal .32s ease-out; user-select:none }
+@keyframes reveal { from { opacity:0 } to { opacity:1 } }
+#empty { text-align:center; margin:22px; max-width:34rem }
+#emptyTitle { font:400 clamp(24px,3vw,44px)/1.15 Georgia,serif; color:#ddd8cd }
+#message { color:var(--brass); font-size:var(--small); text-transform:uppercase; letter-spacing:.17em; margin:16px 0 0 }
+#stage[data-state=failed] #message { color:#e7aa92 }
+.caption { padding-block:clamp(13px,2.1vh,26px); border-top:1px solid #ffffff0b }
+.details { min-width:0; display:flex; align-items:center; gap:clamp(14px,2vw,36px) }
+.ordinal { flex:none; color:#979a96; letter-spacing:.045em; font-size:13px; white-space:nowrap }
+#number { color:var(--brass) }
+.ordinal i { display:inline-block; margin:0 10px; width:1px; height:12px; background:#5b5e59; transform:skew(-17deg); vertical-align:-1px }
+h2 { font-size:clamp(23px,2.1vw,36px); line-height:1.15; text-wrap:balance }
+#subject { margin:5px 0 0; color:var(--muted); font-size:clamp(12px,1vw,15px) }
+.actions { flex:none; gap:9px }
+.circle,.full { transition:background .18s,color .18s,border-color .18s }
+.circle { width:43px; height:43px; display:grid; place-items:center; border:1px solid #494b48; border-radius:50% }
+.full { gap:9px; padding:11px; font-size:13px; margin-right:clamp(0px,1vw,20px); color:var(--muted) }
+.full svg { width:16px; height:16px }
+#expand { position:absolute; top:16px; right:var(--gutter); background:#090b0c9e; border-color:#ffffff38; color:white; width:38px; height:38px }
+#closeIcon,.immersive #expandIcon { display:none }
+.immersive #closeIcon { display:block }
+.immersive header,.immersive .caption,.immersive #rail { display:none }
+.immersive #stage { grid-row:1/-1 }
+.immersive main { padding:0 }
+#rail {
+  position:relative; display:flex; gap:9px; overflow-x:auto; overscroll-behavior-x:contain;
+  padding:5px var(--gutter) clamp(13px,2vh,26px); scroll-padding-inline:var(--gutter);
+  scrollbar-width:thin; scrollbar-color:#444640 transparent;
+}
+#rail::-webkit-scrollbar { height:4px }
+#rail::-webkit-scrollbar-thumb { background:#444640 }
+.tile { position:relative; flex:none; width:clamp(96px,9vw,166px); aspect-ratio:2.14;
+  border-radius:3px; background:#191c1c; overflow:hidden; text-align:left;
+  box-shadow:inset 0 0 0 1px #ffffff0f; transition:background .15s }
+.tile img { display:block; width:100%; height:100%; object-fit:cover; opacity:.64; transition:opacity .18s }
+.tile span { position:absolute; left:0; right:0; bottom:0; color:#ecebe7; padding:13px 8px 5px; font-size:var(--small);
+  letter-spacing:.065em; background:linear-gradient(transparent,#000b); text-shadow:0 1px 3px #000 }
+.tile:not([data-state=ready])::after { position:absolute; inset:0; display:grid; place-items:center; color:#afb1a9; font-size:18px; content:"···"; letter-spacing:.1em }
+.tile[data-state=failed]::after { content:"!"; color:#edaf95 }
+.tile[aria-current=true] { outline:2px solid var(--brass); outline-offset:2px }
+.tile[aria-current=true] img { opacity:1 }
+.tile[aria-current=true]:focus-visible { outline-color:white }
+@media (hover:hover) {
+  .circle:hover,#expand:hover { background:var(--ink); color:#131513; border-color:var(--ink) }
+  .full:hover { color:var(--brass) }
+  .tile:hover { background:#252928 }
+  .tile:hover img { opacity:1 }
+}
+@media (max-width:840px) {
+  #spec,.ordinal,.full span { display:none }
+  .actions { gap:6px }
+  .circle { width:39px; height:39px }
+  .full { margin:0; padding:11px }
+}
+@media (max-width:600px) {
+  header,.caption { gap:12px }
+  .brand { gap:9px }
+  .brand svg { width:23px; height:23px }
+  .status { font-size:11px; gap:0 }
+  #meter { display:none }
+  .caption { align-items:flex-start }
+  h2 { font-size:21px }
+  #subject { margin-top:4px }
+  #expand { top:10px; width:34px; height:34px }
+  #rail { gap:8px }
+  .tile { width:100px }
+}
+@media (max-width:420px) {
+  .caption { flex-wrap:wrap }
+  .details { width:100% }
+  .actions { width:100%; justify-content:flex-end }
+  .full { margin-right:auto; padding-left:0 }
+  .full span { display:inline }
+}
+@media (max-height:530px) {
+  main { grid-template-rows:minmax(0,1fr) auto auto }
+  header,#subject { display:none }
+  .caption { padding-block:7px; flex-wrap:nowrap; align-items:center }
+  h2 { font-size:19px }
+  .actions,.details { width:auto }
+  .full span { display:none }
+  #rail { padding-bottom:8px }
+  .tile { width:80px }
+}
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg aria-hidden="true" viewBox="0 0 34 34"><path d="M2 11 17 4l15 7H2Zm2 3h26M7 16v10m6-10v10m8-10v10m6-10v10M4 28h26M2 31h30"/></svg>
+      <h1 id="title"></h1>
+    </div>
+    <div class="status">
+      <span id="spec"></span>
+      <div id="meter" aria-hidden="true"><span></span></div>
+      <span id="count" role="status"></span>
+    </div>
+  </header>
+  <section id="stage" aria-labelledby="sceneTitle">
+    <div id="empty"><div id="emptyTitle"></div><p id="message" role="status"></p></div>
+    <button hidden id="expand" class="circle" aria-label="Expand image" title="Expand image (F)" aria-keyshortcuts="F">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="expandIcon" d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/><path id="closeIcon" d="m6 6 12 12M6 18 18 6"/></svg>
+    </button>
+  </section>
+  <section class="caption" aria-label="Selected location">
+    <div class="details">
+      <div class="ordinal"><span id="number"></span><i></i><span id="total"></span></div>
+      <div aria-live="polite" aria-atomic="true"><h2 id="sceneTitle"></h2><p id="subject"></p></div>
+    </div>
+    <div class="actions">
+      <a id="full" class="full" hidden target="_blank" rel="noopener" aria-label="Open full-size image in a new tab" title="View full size">
+        <span>Full size</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 3h6v6m0-6L8 12M7 4H3v13h13v-4"/></svg>
+      </a>
+      <button class="circle" id="prev" title="Previous location (←)" aria-label="Previous location" aria-keyshortcuts="ArrowLeft">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      </button>
+      <button class="circle" id="next" title="Next location (→)" aria-label="Next location" aria-keyshortcuts="ArrowRight">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </button>
+    </div>
+  </section>
+  <nav id="rail" aria-label="Locations"></nav>
+</main>
+<script id="plates" type="application/json">__PLATES__</script>
+<script>
+(() => {
+  'use strict';
+  const byId=id=>document.getElementById(id);
+  const data=JSON.parse(byId('plates').textContent);
+  // A file URL can have an opaque origin. A hidden copy reports its data
+  // to its owner without reading a sibling file via fetch or touching the UI.
+  const token=new URL(location.href).searchParams.get('_plateRead');
+  if(token && parent!==window){
+    parent.postMessage({token,plates:data},'*');
+    return;
+  }
+  const rail=byId('rail'),stage=byId('stage'),zoom=byId('expand'),link=byId('full');
+  const pad=n=>String(n).padStart(2,'0');
+  const ready=s=>s.state==='ready'&&!!s.url;
+  const text=(id,value)=>{if(byId(id).textContent!==value)byId(id).textContent=value};
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let scenes=[],index=-1,current=null,image=null,timer,busy=false;
+  const buttons=new Map();
+
+  function immersive(on){
+    document.body.classList.toggle('immersive',on);
+    zoom.hidden=!on&&(!current||!ready(current));
+    const label=on?'Exit expanded view':'Expand image';
+    zoom.setAttribute('aria-label',label);
+    zoom.title=label+(on?' (Esc)':' (F)');
+    if(!on)reveal(false);
+  }
+  function reveal(smooth){
+    const button=buttons.get(current?.id);
+    if(!button || !rail.clientWidth)return;
+    const margin=12, left=button.offsetLeft-rail.scrollLeft;
+    if(left<margin || left+button.offsetWidth>rail.clientWidth-margin)
+      rail.scrollTo({left:button.offsetLeft+(button.offsetWidth-rail.clientWidth)/2,
+        behavior:smooth&&!reduced.matches?'smooth':'auto'});
+  }
+  function show(s){
+    image?.remove();
+    image=null;
+    const viewable=ready(s);
+    link.hidden=!viewable;
+    if(viewable)link.setAttribute('href',s.url);
+    else link.removeAttribute('href');
+    zoom.hidden=!viewable&&!document.body.classList.contains('immersive');
+    stage.dataset.state=s.state;
+    text('emptyTitle',s.title);
+    text('message',viewable?'Loading image':s.state==='failed'?'Render failed':'Awaiting render');
+    byId('empty').hidden=false;
+    if(!viewable)return;
+    const photo=new Image();
+    image=photo;
+    photo.alt=s.subject && s.subject!==s.title?s.title+' — '+s.subject:s.title;
+    photo.decoding='async';
+    photo.fetchPriority='high';
+    photo.draggable=false;
+    photo.onload=()=>{
+      if(image!==photo)return;
+      byId('empty').hidden=true;
+      stage.prepend(photo);
+    };
+    photo.onerror=()=>{if(image===photo)text('message','Image unavailable')};
+    photo.src=s.url;
+  }
+  function select(i,manual=false){
+    if(!scenes.length)return;
+    const old=current;
+    index=(i+scenes.length)%scenes.length;
+    current=scenes[index];
+    const changed=old?.id!==current.id;
+    if(changed && old){
+      const prev=buttons.get(old.id);
+      if(prev){prev.tabIndex=-1;prev.removeAttribute('aria-current')}
+    }
+    const active=buttons.get(current.id);
+    active.tabIndex=0;
+    active.setAttribute('aria-current','true');
+    text('number',pad(index+1));
+    text('sceneTitle',current.title);
+    const subject=current.subject||'';
+    byId('subject').hidden=!subject||subject===current.title;
+    text('subject',subject);
+    if(changed || old?.state!==current.state || old?.url!==current.url)show(current);
+    if(manual){
+      const hash='#'+encodeURIComponent(current.id);
+      try{history.replaceState(null,'',hash)}catch{location.hash=hash}
+      if(rail.contains(document.activeElement))active.focus({preventScroll:true});
+    }
+    if(changed||manual)reveal(manual);
+  }
+  function update(info){
+    const wanted=current?.id||location.hash.slice(1);
+    scenes=info.scenes;
+    const n=scenes.length,complete=scenes.filter(ready).length;
+    const pending=scenes.some(s=>s.state==='pending');
+    document.title=info.title;
+    text('title',info.title);
+    text('spec',info.width+' px  ·  '+info.samples+' samples');
+    text('total',pad(n));
+    text('count',complete+' of '+n+' ready');
+    byId('meter').firstElementChild.style.width=(n?100*complete/n:0)+'%';
+    for(const [id,button] of buttons)if(!scenes.some(s=>s.id===id)){
+      button.remove();
+      buttons.delete(id);
+    }
+    scenes.forEach((s,i)=>{
+      let button=buttons.get(s.id);
+      if(!button){
+        button=document.createElement('button');
+        button.className='tile';
+        button.tabIndex=-1;
+        button.onclick=()=>select(scenes.findIndex(item=>item.id===s.id),true);
+        buttons.set(s.id,button);
+      }
+      if(rail.children[i]!==button)rail.insertBefore(button,rail.children[i]||null);
+      const label=pad(i+1)+' · '+s.title+(ready(s)?'':' ('+s.state+')');
+      if(button.title===label && button.dataset.url===(s.url||''))return;
+      button.title=label;
+      button.setAttribute('aria-label',label);
+      button.dataset.state=s.state;
+      button.dataset.url=s.url||'';
+      const num=document.createElement('span');
+      num.textContent=pad(i+1);
+      button.replaceChildren(num);
+      if(ready(s)){
+        const thumb=new Image();
+        thumb.alt='';
+        thumb.loading='lazy';
+        thumb.decoding='async';
+        thumb.fetchPriority='low';
+        thumb.src=s.url;
+        button.prepend(thumb);
+      }
+    });
+    const id=scenes.findIndex(s=>s.id===wanted||encodeURIComponent(s.id)===wanted);
+    select(id<0?Math.max(0,scenes.findIndex(ready)):id);
+    if(!n){text('message','Awaiting renders');link.hidden=true;zoom.hidden=true}
+    return pending;
+  }
+
+  byId('prev').onclick=()=>select(index-1,true);
+  byId('next').onclick=()=>select(index+1,true);
+  zoom.onclick=()=>immersive(!document.body.classList.contains('immersive'));
+  window.addEventListener('keydown',event=>{
+    if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+    const keys={ArrowLeft:index-1,ArrowRight:index+1,Home:0,End:scenes.length-1};
+    if(Object.hasOwn(keys,event.key)){event.preventDefault();select(keys[event.key],true)}
+    else if(event.key==='Escape')immersive(false);
+    else if(event.key.toLowerCase()==='f'&&!zoom.hidden)zoom.click();
+  });
+  rail.addEventListener('wheel',event=>{
+    if(event.ctrlKey||Math.abs(event.deltaX)>=Math.abs(event.deltaY)||rail.scrollWidth<=rail.clientWidth)return;
+    event.preventDefault();
+    rail.scrollLeft+=event.deltaY*(event.deltaMode===1?18:1);
+  },{passive:false});
+  let start;
+  stage.addEventListener('pointerdown',e=>{start=e.isPrimary&&e.pointerType==='touch'?[e.clientX,e.clientY]:null});
+  stage.addEventListener('pointerup',e=>{
+    if(!start)return;
+    const dx=e.clientX-start[0],dy=e.clientY-start[1];
+    start=null;
+    if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*2)select(index+(dx<0?1:-1),true);
+  });
+  stage.addEventListener('pointercancel',()=>{start=null});
+  window.addEventListener('resize',()=>reveal(false));
+
+  function readLocal(){
+    return new Promise((resolve,reject)=>{
+      const frame=document.createElement('iframe'),url=new URL(location.href);
+      const key=String(Date.now());
+      url.hash='';
+      url.searchParams.set('_plateRead',key);
+      frame.hidden=true;
+      frame.setAttribute('aria-hidden','true');
+      frame.src=url.href;
+      function finish(value){
+        clearTimeout(limit);
+        window.removeEventListener('message',receive);
+        frame.remove();
+        if(value)resolve(value);else reject();
+      }
+      function receive(e){
+        if(e.source===frame.contentWindow&&e.data?.token===key)finish(e.data.plates);
+      }
+      const limit=setTimeout(()=>finish(null),10000);
+      window.addEventListener('message',receive);
+      document.body.append(frame);
+    });
+  }
+  async function readHTTP(){
+    const request=new AbortController();
+    const limit=setTimeout(()=>request.abort(),10000);
+    try{
+      const response=await fetch(location.href,{cache:'no-store',signal:request.signal});
+      if(!response.ok)throw Error();
+      const page=new DOMParser().parseFromString(await response.text(),'text/html');
+      return JSON.parse(page.getElementById('plates').textContent);
+    }finally{clearTimeout(limit)}
+  }
+  let pending=update(data);
+  function schedule(delay){
+    clearTimeout(timer);
+    if(pending&&!document.hidden&&!busy)timer=setTimeout(refresh,delay);
+  }
+  async function refresh(){
+    busy=true;
+    try{
+      const fresh=await (location.protocol==='file:'?readLocal():readHTTP());
+      if(Array.isArray(fresh.scenes)&&fresh.scenes.length)pending=update(fresh);
+    }catch{
+      // Keep the current image if an index rewrite is still in progress.
+    }finally{
+      busy=false;
+      schedule(10000);
+    }
+  }
+  document.addEventListener('visibilitychange',()=>schedule(100));
+  schedule(10000);
+})();
+</script>
+</body>
+</html>

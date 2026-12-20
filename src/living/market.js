@@ -4,11 +4,14 @@ import {surfaceRelief} from '../materials/relief.js';
 import * as T from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { attribute, bumpMap, cos, mx_noise_float, positionGeometry, sin, smoothstep, texture, time, vec3 } from 'three/tsl';
+import { mx_noise_float, positionGeometry, sin, smoothstep, texture } from 'three/tsl';
 import { loadStallLight } from './stall-light.js';
+import {garlandStall} from './garland-stall.js';
 import { gardenMesh } from './market-garden.js';
 import { timberStand, loadContact } from './trestle.js';
-import { sacredOlive } from '../world/sacred_olive.js';
+import { streetOlive,oliveBed } from '../world/sacred_olive.js';
+import {createMarketGoats} from './market-goats.js';
+export {goatMaterial,kidPlacements,createMarketGoats} from './market-goats.js';
 
 const {sin:s,cos:c,PI} = Math, tau=2*PI;
 const v = (x,y,z)=>new T.Vector3(x,y,z);
@@ -20,14 +23,17 @@ export function hydriaGeometry() {
   // measured on a 650px-wide reference. Project only the front view. There
   // is no back view in this image, so continue the black slip around the rear.
   const profile = [
-    [79,604],[85,596],[86,580],[80,574],[62,570],[61,551],
+    [79,604],[84,601],[85,596],[85,591],[86,587],[86,580],[83,577],[80,574],[67,572],[62,570],[61,563],[61,551],
     [76,545],[110,520],[141,492],[161,458],[180,420],[189,396],
     [193,386],[195,372],[198,350],[200,321],[199,290],[194,262],
     [188,238],[173,218],[146,202],[115,193],[81,186],[70,177],
-    [63,164],[59,156],[58,126],[64,105],[97,101],[103,97],[103,86],
+    [63,164],[59,156],[58,126],[64,105],[92,102],[97,101],[103,97],[103,91],[103,86],
     [100,83],[68,83],[63,86],[54,106],[50,164],[60,185],[116,212],[1,271]
   ];
-  const scale=.4249/521;
+  // The Met records 42.49 cm height and 31 cm diameter (17.230.15).
+  // Scale the horizontal plane after shaping the grips. Keep the photograph
+  // in its own coordinate system, including the three-quarter turn at the rim.
+  const scale=.4249/521, radial=.31/(2*200*scale);
   const outline=profile.map(([r,h])=>new T.Vector2(r*scale,(604-h)*scale));
   // Duplicate vertices on the meridians. No triangle should interpolate
   // from the last visible figure all the way across the museum image.
@@ -37,14 +43,14 @@ export function hydriaGeometry() {
     const {uv,position:p}=body.attributes;
     for(let i=0;i<uv.count;i++){
       const a=start+uv.getX(i)*PI,j=i%profile.length,[r,h]=profile[j];
-      const x=328+(j>19?.74:.933)*r*s(a);
+      const x=328+(h<218?.74:.933)*r*s(a);
       const y=h+(.13+.000065*h)*r*Math.abs(c(a));
-      if(j>=32)uv.setXY(i,.455+.023*s(a),.253+.011*c(a));
+      if(j>=profile.length-7)uv.setXY(i,.455+.023*s(a),.253+.011*c(a));
       else if(rear){
-        uv.setXY(i,.49+.084*s(a),.249+.03*c((j-11)*.27));
+        uv.setXY(i,.49+.084*s(a),.249+.03*c((h-396)*.012));
       }else uv.setXY(i,x/650,1-y/650);
       // Very small lateral runout of the thrown body. Preserve foot height.
-      const d=.00054*s(3*a+h*.018)+.00026*c(5*a-h*.045);
+      const d=(.00054*s(3*a+h*.018)+.00026*c(5*a-h*.045))*Math.min(1,(604-h)/15);
       p.setXYZ(i,p.getX(i)+d*s(a),p.getY(i),p.getZ(i)+d*c(a));
     }
     return body;
@@ -84,30 +90,71 @@ export function hydriaGeometry() {
   const attr=base.attributes.uv;
   for(let i=0;i<attr.count;i++)attr.setXY(i,.47+.044*attr.getX(i),.257+.009*attr.getY(i));
   const vessel=mergeGeometries(pieces,false);
+  vessel.scale(radial,1,radial);
   // The last row of a lathe can inherit the length of the final profile
   // segment. Offset all transfer probes by the same physical distance.
   vessel.normalizeNormals();
   return vessel;
 }
 
-export function goatMaterial(){
-  const mat=new T.MeshStandardNodeMaterial({roughness:.87});
-  const p=positionGeometry, head=smoothstep(.28,.52,p.y);
-  const chewing=sin(time.mul(4.8)).mul(smoothstep(.1,.63,sin(time.mul(.68))));
-  const lift=sin(time.mul(.86)).mul(.078).add(chewing.mul(.016)).mul(head);
-  const turn=sin(time.mul(.54)).mul(.32).add(sin(time.mul(1.33)).mul(.11)).mul(head);
-  const x=p.x.add(.285), h=p.y.sub(.33);
-  const breathe=sin(time.mul(2.45)).mul(.007).mul(smoothstep(.09,.39,p.y)).mul(head.oneMinus());
-  mat.positionNode=vec3(x.mul(cos(turn)).add(p.z.mul(sin(turn))).add(lift.mul(h)).sub(.285),
-    p.y.sub(x.mul(lift)).add(breathe),p.z.mul(cos(turn)).sub(x.mul(sin(turn))));
-  const fluff=mx_noise_float(p.mul(vec3(148,53,184)));
-  mat.colorNode=attribute('color','vec3').mul(fluff.mul(.32).add(1));
-  mat.normalNode=bumpMap(fluff,.0016);
-  return mat;
+// The flower jar stands on the visible road apron. The bunch is authored
+// in the coordinate system of the table, which can sit below that apron.
+// Leave the mouth below its first leaves and seat the foot on the paving.
+export function flowerJar(floor,ground=floor){
+  const x=221.65,z=59.81;
+  const bottom=ground(x,z)-.016,rim=floor(x,z,'stall')+.476,h=rim-bottom;
+  const red=0xba5b32,slip=0x281d19,russet=0x873820,pale=0xd88e53;
+  // Pairs of closely spaced courses give the brushed bands a clean edge.
+  const rows=[
+    [.001,.014,slip],[.065,.013,slip],[.075,0,slip],[.086,.009,slip],
+    [.087,.054,slip],[.083,.063,slip],[.072,.069,slip],[.071,.076,red],
+    [.078,.096,red],[.093,.132,red],[.109,.170,slip],[.110,.174,slip],
+    [.111,.177,red],[.116,.188,red],[.117,.191,slip],[.122,.204,slip],
+    [.123,.207,red],[.137,.25,red],[.15,.31,red],[.16,.377,red],
+    [.166,.455,red],[.167,.468,red],[.167,.471,slip],[.168,.484,slip],
+    [.168,.487,pale],[.168,.493,pale],[.168,.496,slip],[.168,.516,slip],
+    [.168,.519,red],[.166,.567,red],[.16,.631,red],[.16,.634,slip],
+    [.157,.654,slip],[.156,.657,pale],[.155,.665,pale],[.155,.668,slip],
+    [.153,.68,slip],[.152,.683,red],[.142,.716,red],[.13,.744,red],
+    [.108,.777,red],[.092,.796,red],[.085,.808,red],[.084,.811,slip],
+    [.079,.834,slip],[.078,.846,slip],[.078,.849,russet],[.079,.915,russet],
+    [.081,.941,russet],[.082,.944,slip],[.094,.95,slip],[.097,.961,slip],
+    [.097,.988,slip],[.094,.997,slip],[.089,1,slip],[.074,1,slip],
+    [.071,.993,slip],[.070,.957,slip],[.067,.94,slip],[.001,.935,slip],
+  ];
+  const body=new T.LatheGeometry(rows.map(([r,t])=>new T.Vector2(r,h*t)),48);
+  const {position:p}=body.attributes,paint=new T.Color(),color=new Float32Array(3*p.count);
+  for(let i=0;i<p.count;i++){
+    const row=i%rows.length,[r,t,base]=rows[row],a=tau*body.attributes.uv.getX(i);
+    const radius=r+.00061*s(3*a+3*t)+.00047*c(5*a+4*t);
+    p.setXYZ(i,radius*s(a),h*t+.00077*s(2*a+11*t)*t,radius*c(a));
+    const foot=.49+.51*T.MathUtils.smoothstep(t,.034,.164);
+    const shade=1+.065*c(4*a+20*t)+.046*s(117*t+.21*s(7*a));
+    paint.setHex(base).multiplyScalar(shade*foot*(row>55?.46:1)).toArray(color,i*3);
+  }
+  body.setAttribute('color',new T.BufferAttribute(color,3));
+  const parts=[body];
+  for(const side of [-1,1]){
+    const path=[[.077,.899],[.134,.938],[.181,.878],[.183,.742],[.149,.669]];
+    const loop=tube(path.map(([r,t])=>v(r*side,h*t,0)),.012,18,9);
+    const {position:p,normal:n,uv}=loop.attributes,pigment=new Float32Array(p.count*3);
+    for(let i=0;i<p.count;i++){
+      const t=uv.getX(i),join=Math.exp(-Math.min(t,1-t)*13);
+      const d=.012*(.64*join+.06*c(2*tau*uv.getY(i)));
+      p.setXYZ(i,p.getX(i)+d*n.getX(i),p.getY(i)+d*n.getY(i),p.getZ(i)+d*n.getZ(i));
+      paint.setHex(slip).multiplyScalar(1-.39*join).toArray(pigment,i*3);
+    }
+    loop.setAttribute('color',new T.BufferAttribute(pigment,3));
+    parts.push(loop);
+  }
+  const g=mergeGeometries(parts).rotateY(.29).translate(x,bottom,z);
+  g.attributes.uv.array.fill(0);
+  return g.toNonIndexed();
 }
 
-export function market(group,floor,world,batch,post,reeds) {
+export function market(group,floor,world,batch,post,reeds,tripodsGround=floor,goats=[]) {
   const street=batch(37), agora=batch(845);
+  const foundation=(x,z)=>floor(x,z,'stall');
   const fence=(x,z,r,h)=>{
     const y=floor(x,z);
     world.addCylinder({cx:x,cz:z,radius:r,minY:y-.05,maxY:y+h,tag:'market',blocksCamera:false});
@@ -116,7 +163,7 @@ export function market(group,floor,world,batch,post,reeds) {
   // A peeled pole is bowed slightly and retains the grain around the
   // circumference. Lashings sit proud of it and follow a continuous helix.
   function stake(b,x,z,top){
-    const base=floor(x,z),h=top-base;
+    const base=foundation(x,z),h=top-base;
     const pole=new T.CylinderGeometry(.055,.081,h+.24,22,18).toNonIndexed();
     const {uv,position:p}=pole.attributes;
     const tint=new T.Color(),pigments=new Float32Array(3*p.count);
@@ -147,7 +194,7 @@ export function market(group,floor,world,batch,post,reeds) {
   // Weave a shade between four supports. Stretched selvages sag less than
   // the centre and the hanging edge flutters independently of the tensioned roof.
   function awning(b,x,z,w,d,height,rise,tint) {
-    const y=floor(x,z)+height;
+    const y=foundation(x,z)+height;
     const anchor=(i,j)=>stake(b,x+i*w,z+j*d,y+rise*i+.09*j);
     const a=anchor(0,0), r=anchor(1,0), e=anchor(0,1), f=anchor(1,1);
     for(const [u,t] of [[a,e],[a,r],[e,f],[r,f]]) {
@@ -231,73 +278,10 @@ export function market(group,floor,world,batch,post,reeds) {
   }
   festoon(street,front,f,25);
   festoon(street,back,f,22);
-  function table(b,x,z,w,d,h){
-    const y=floor(x,z)+h;
-    for(const dx of [-w*.41,w*.41])for(const dz of [-d*.41,d*.41]){
-      const fy=floor(x+dx,z+dz)-.09;
-      b.solid(new T.BoxGeometry(.067,y-fy-.058,.066).translate(x+dx,(fy+y-.058)/2,z+dz),0x60422a);
-      fence(x+dx,z+dz,.108,h);
-    }
-    for(let j=0;j<5;j++) {
-      // Use the board's own coordinates to bake rings around a knot,
-      // weathering on the edges and dark end grain into the vertex colors.
-      const board = new T.BoxGeometry(w,.058,d*.197,76,2,34).toNonIndexed();
-      const plank = new T.Color([0x82552f,0x996338,0x71472b][j%3]);
-      const tint = new T.Color();
-      b.solid(board.translate(x,y-.029,z+(j-2)*d*.2),(uv,i)=>{
-        const u=uv.getX(i),v=uv.getY(i);
-        const dx=u-.25-.1*j, r=Math.sqrt(dx*dx*12+(v-.59)**2);
-        const phase=81*v+4*s(u*3+j)+7*Math.exp(-r*3)+1.7*s(13*u+3*v);
-        const grain=1+.16*c(phase)+.11*s(phase*.53)+.061*c(phase*4);
-        const worn= v<.03||v>.97 ? 1.16 : 1;
-        const end=Math.abs(board.attributes.normal.getX(i))>.5 ? .63 : 1;
-        return tint.copy(plank).multiplyScalar(grain*end*worn*(1-.52*Math.exp(-r*10))).getHex();
-      });
-    }
-    return y;
-  }
-  // Cut stems with cupped, overlapping petals. A spray is a mix of buds,
-  // open heads and seed heads. Colours stand for cultivated market flowers.
-  function bouquet(b,x,y,z) {
-    for(let j=0;j<3;j++)b.spray(v(x+.063*s(j*2.4),y+.16,z+.063*c(j*2.4)),.135+b.rand()*.084);
-    for(let j=0;j<56;j++) {
-      const q=j*2.4, length=.22+b.rand()*.18, rad=Math.sqrt(j/56)*.22;
-      const base=v(x+s(q)*rad*.35,y+.145,z+c(q)*rad*.35);
-      const top=base.clone().add(v(rad*.9*s(q),length-.105*rad/.22,rad*.9*c(q)));
-      const up=top.clone().sub(base).normalize();
-      const side=v(c(q),0,-s(q)), cross=up.clone().cross(side);
-      const dir=a=>side.clone().multiplyScalar(s(a)).addScaledVector(cross,c(a));
-      const green=j%3?0x59602c:0x828345;
-      const stem=side.clone().multiplyScalar(.003);
-      b.blade(base,base.clone().add(stem),top.clone().add(stem),top,green,0,.07);
-      const leaf=base.clone().lerp(top,.46), tip=leaf.clone().addScaledVector(dir(q),.081).addScaledVector(up,.083);
-      const mid=leaf.clone().lerp(tip,.53).addScaledVector(up,.027);
-      b.blade(leaf,mid.clone().addScaledVector(dir(q+PI/2),.016),tip,mid.clone().addScaledVector(dir(q+PI/2),-.016),green,.04,.07);
-      const col=flowers[(j%3)*2%5], size=.017+b.rand()*.023;
-      const centre=top.clone().addScaledVector(up,.006);
-      const throat=new T.Color(col).multiplyScalar(.6).getHex();
-      const count=[6,10,8][j%3];
-      for(let k=0;k<count;k++){
-        const a=q+k*tau/count, tangent=dir(a+PI/2), width=size*2.68/count;
-        const petal=top.clone().addScaledVector(dir(a),size).addScaledVector(up,.008+.012*b.rand());
-        const m=top.clone().lerp(petal,.62).addScaledVector(up,-.005);
-        const l=m.clone().addScaledVector(tangent,width),r=m.clone().addScaledVector(tangent,-width);
-        const lip=petal.clone().addScaledVector(up,.003);
-        b.blade(top,l,m,r,throat,.07,.07);
-        b.blade(m,l,petal.clone().addScaledVector(tangent,width*.73),lip,col,.07,.07);
-        b.blade(m,lip,petal.clone().addScaledVector(tangent,-width*.73),r,col,.07,.07);
-      }
-      for(let k=0;k<8;k++){
-        const a=k*tau/8;
-        b.blade(centre,top.clone().addScaledVector(dir(a),size*.32),
-          top.clone().addScaledVector(dir(a+tau/8),size*.32),centre,j%2?0xda8718:0x582920,.07,.07);
-      }
-    }
-  }
   const reedMaterial=new T.MeshStandardNodeMaterial({vertexColors:true,roughness:.86});
   function basket(b,x,y,z,floral){
     // A solid lining keeps the silhouette beyond the close-up detail range.
-    const detailed=reeds && b===street;
+    const detailed=!!reeds;
     if(detailed){
       const shell=new T.Mesh(reeds,reedMaterial);
       shell.position.set(x,y,z);
@@ -320,49 +304,19 @@ export function market(group,floor,world,batch,post,reeds) {
         .map(([r,h])=>new T.Vector2(r,h)),48).translate(x,y,z);
       b.solid(liner,(uv,i)=>uv.getY(i)>.54?0x311f12:0x674328);
     }else b.solid(new T.CylinderGeometry(.208,.139,.157,32).translate(x,y+.081,z),0x5b4124);
-    if(b===street)return;
-    if(floral) {
-      bouquet(b,x,y,z);
-    } else {
-      for(let j=0;j<24;j++){
-        const rad=.033*Math.sqrt(j);
-        const px=x+rad*c(2.4*j),py=y+.306-j*.0055,pz=z+rad*s(2.4*j);
-        b.solid(new T.SphereGeometry(.043,9,7).scale(1,.93,1).translate(px,py,pz),[0xab3d1e,0xd87d31,0xaa5027,0xb33d22][j%4]);
-        b.solid(new T.CylinderGeometry(.008,.004,.015,6).translate(px,py+.041,pz),0x694526);
-      }
-    }
   }
-  const timber=timberStand(group,floor,fence,supports);
+  const timber=timberStand(group,foundation,fence,supports);
   const stand=timber.position.y;
   basket(street,222.862,stand,59.97,false);
   basket(street,222.421,stand,59.97,true);
-  street.pot(221.65,floor(221.65,59.81)-.045,59.81,.56,false);
-  group.add(gardenMesh(stand,floor(221.65,59.81)));
+  street.detail(flowerJar(floor,tripodsGround));
+  group.add(gardenMesh(stand,foundation(221.65,59.81)));
   fence(221.65,59.81,.22,.7);
-  const low=table(agora,-357.74,-473.26,1.43,.62,.816);
-  basket(agora,-358.17,low,-473.26,true);
-  basket(agora,-357.62,low,-473.26,false);
-  agora.pot(-357.19,low,-473.28,.49,false,true);
-  const l=post(agora,-358.5,-473.7,2.67),t=post(agora,-356.84,-473.69,2.78);
-  festoon(agora,l,t,21);
-  for(let i=0;i<4;i++){
-    const p=l.clone().lerp(t,i/4);
-    p.y-=.09+.21*s(i*PI/4);
-    for(let j=0;j<7;j++)agora.spray(p.clone().add(v(0,-j*.085,.023*j)),.105,flowers);
-  }
-  basket(agora,-359.72,floor(-359.72,-471.69)-.016,-471.69,true);
-  const tree=sacredOlive(0,0);
-  tree.position.set(215.74,floor(215.74,60.39)-.44,60.39);
-  tree.rotation.y=2.48;
-  tree.scale.set(.95,1.04,.93);
-  tree.name='Tripods:street-olive';
-  tree.userData.streetDetailMaxDist=142;
+  agora.detail(garlandStall(floor,world));
+  const tree=streetOlive(tripodsGround);
   group.add(tree);
-  fence(215.74,60.39,.55,3.1);
-  for(let i=0;i<53;i++){
-    const r=.41+street.rand()*.77,q=i*2.4,x=215.74+r*s(q),z=60.39+r*c(q);
-    street.spray(v(x,floor(x,z)-.014,z),.19+.16*street.rand(),i%3?null:flowers);
-  }
+  fence(tree.position.x,tree.position.z,.55,3.1);
+  oliveBed(street,tree,tripodsGround);
   group.add(street.mesh('Tripods:fruit-vendor'),agora.mesh('Agora:garland-stall'));
   const ready=[];
   if(typeof window!=='undefined' && typeof window.Image==='function') {
@@ -393,20 +347,12 @@ export function market(group,floor,world,batch,post,reeds) {
       const ambient=shells.length===2 && loadStallLight([jar,plants,timber,...shells]);
       return Promise.all([loadContact(timber),ambient]);
     }));
-    ready.push(new GLTFLoader().loadAsync('/external_assets/market/kid.glb').then(gltf=>{
+    if(goats)ready.push(new GLTFLoader().loadAsync('/external_assets/market/kid.glb').then(gltf=>{
       const geo=gltf.scene.getObjectByProperty('isMesh',true).geometry;
-      const mat=goatMaterial();
-      for(const [x,z,yaw,size] of [[216.82,58.59,.67,.97],[-357.63,-472.31,2.73,.86],[214.64,60.93,1.42,.72]]){
-        const kid=new T.Mesh(geo,mat);
-        kid.position.set(x,floor(x,z)-.008,z);
-        kid.name='Market:goat';
-        kid.rotation.y=yaw;
-        kid.scale.setScalar(size);
-        kid.castShadow=kid.receiveShadow=true;
-        kid.userData.noMerge=true;
-        kid.userData.streetDetailMaxDist=54;
+      for(const kid of createMarketGoats(geo,floor,tripodsGround)){
         group.add(kid);
-        fence(x,z,size*.396,size*.77);
+        goats.push(kid);
+        fence(kid.position.x,kid.position.z,kid.scale.x*.396,kid.scale.x*.77);
       }
     }));
   }

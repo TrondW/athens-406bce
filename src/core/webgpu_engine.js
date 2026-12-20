@@ -625,6 +625,8 @@ export class AthensWebGPUEngine {
     shadow.normalBias = street ? 0.014 : this.sunLight.shadow.normalBias;
   }
 
+  get viewMode() { return this._viewMode; }
+
   setViewMode(mode) {
     const next = mode === 'street' ? 'street' : 'lookout';
     if (this._viewMode === next) return;

@@ -60,8 +60,10 @@ async function review({round,views,hour,movie,refresh=true}) {
   };
   const start = performance.now();
   await status('Loading',{views});
-  const people=Object.keys(views).some(id=>['conversation','portrait','damon','myrto'].includes(id));
-  if (!game?.__READY || refresh || game.__ATHENS.cityStats.people!==people) {
+  const ids=Object.keys(views);
+  const people=ids.some(id=>['conversation','portrait','damon','myrto'].includes(id));
+  const animals=people||ids.some(id=>['goat','kids','flock','takeoff'].includes(id));
+  if (!game?.__READY || refresh || game.__ATHENS.cityStats.people!==people || game.__ATHENS.cityStats.animals!==animals) {
     if(game?.__READY) {
       game.__setLoopPaused(true);
       game.__ATHENS.renderer.dispose();
@@ -70,7 +72,7 @@ async function review({round,views,hour,movie,refresh=true}) {
     frame.style.height=movie?'810px':'';
     await new Promise(resolve => {
       frame.onload=resolve;
-      frame.src='/?review='+encodeURIComponent(round)+(people?'&people=1':'');
+      frame.src='/?'+new URLSearchParams({review:round,people:people?'1':'0',animals:animals?'1':'0'});
     });
     game=frame.contentWindow;
     let line='';

@@ -4,10 +4,20 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "athens": "node tools/athens.mjs",
     "test": "node --test test/*.test.mjs",
+    "history:build": "node tools/reconstruct.mjs atlas",
+    "history:check": "node tools/history.mjs && node tools/reconstruct.mjs check && node --test test/terrain-provenance.test.mjs test/historical-register.test.mjs",
+    "reconstruct": "node tools/reconstruct.mjs",
     "serve": "node tools/serve.mjs",
+    "city:loop": "node tools/city-loop.mjs",
+    "city:studies": "node tools/city-studies.mjs",
+    "city:plates": "node tools/city-plates.mjs",
+    "city:watch": "node tools/city-watch.mjs",
     "render": "node tools/render.mjs",
-    "bake:gi": "node pipeline/bake-irradiance.mjs"
+    "bake:gi": "node pipeline/bake-irradiance.mjs",
+    "bake:rooms": "node pipeline/bake-room-contacts.mjs",
+    "bake:market": "node pipeline/bake-market-contacts.mjs"
   },
   "dependencies": {
     "astronomy-engine": "^2.1.19",

@@ -4,7 +4,9 @@ import {readFileSync} from 'node:fs';
 import * as T from 'three/webgpu';
 import {float} from 'three/tsl';
 import {readCast} from '../src/arch/parthenon-cast.js';
-import {castMaterial,chestMaterial,floorLight} from '../src/materials/parthenon.js';
+import {readSanctuaryProbe} from '../src/arch/naos-probe.js';
+import {basinGeometry} from '../src/arch/naos-basin.js';
+import {castMaterial,chestMaterial,floorLight,stillWater} from '../src/materials/parthenon.js';
 
 test('temple finishes compile with the cast mask, stone bake and fallback floor',()=>{
   const image=globalThis.Image,doc=globalThis.document;
@@ -27,6 +29,9 @@ test('temple finishes compile with the cast mask, stone bake and fallback floor'
     const b=compile(new T.Mesh(cast,castMaterial()));
     assert.match(b.vertexShader,/finish/);
     compile(new T.Mesh(new T.BoxGeometry(),chestMaterial()));
+    const water=basinGeometry().water;
+    const probe=readSanctuaryProbe(readFileSync(new URL('../src/data/naos-radiance.bin',import.meta.url)));
+    for(const sky of [null,probe])compile(new T.Mesh(water,stillWater(sky)));
     for(const useBake of [false,true]){
       const g=new T.PlaneGeometry(10,10).rotateX(-Math.PI/2);
       if(useBake)g.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(1),3));

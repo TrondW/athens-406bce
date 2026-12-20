@@ -10,7 +10,10 @@ const PI = Math.PI;
 
 function hullGeometry(spec, seed) {
   const { L, B, D, T, sheerBow, sheerStern, fullness = 0.55, kind = WK.HULL } = spec;
-  const NT = 18, M = 12;
+  // Concentrates cross-section rings near the visible freeboard/waterline while keeping full smooth draft.
+  const NT = 12;
+  const PHIS = [0, 0.115 * PI, 0.26 * PI, 0.5 * PI, 0.74 * PI, 0.885 * PI, PI];
+  const M = PHIS.length - 1;
   const pos = [], aW = [];
   const sec = [];
   for (let i = 0; i <= NT; i++) {
@@ -23,14 +26,12 @@ function hullGeometry(spec, seed) {
     const g = D - T + (e > 0 ? sheerBow : sheerStern) * Math.pow(Math.abs(e), 2.2);
     const row = [];
     for (let j = 0; j <= M; j++) {
-      const phi = (PI * j) / M;
+      const phi = PHIS[j];
       const x = -w * Math.cos(phi);
       const y = g - (g + k) * Math.pow(Math.sin(phi), 0.75);
       pos.push(x, y, z);
-      const lateral = Math.abs(phi - PI / 2) < 1e-6 ? 0 : 1;
       aW.push(z, y, seed, kind);
       row.push([x, y, z]);
-      void lateral;
     }
     sec.push({ z, w, g, k, row });
   }
@@ -75,30 +76,225 @@ function sweep(b, pts, r0, r1, kind, seed) {
     }
   }
 }
-/** lathed standing person (8 sides, elliptical rings), cloth below the neck, skin (or bronze helmet) above */
-const PERSON = [[0, 0.16, 0.13], [0.25, 0.15, 0.115], [0.5, 0.125, 0.09], [0.68, 0.14, 0.09], [0.78, 0.17, 0.095], [0.8, 0.06, 0.06], [0.84, 0.06, 0.065], [0.86, 0.085, 0.095], [0.96, 0.08, 0.085], [1.0, 0.03, 0.03]];
-function person(b, px, py, pz, h, yaw, seed, helmet = false) {
-  const f = h / 1.7, c = Math.cos(yaw), s = Math.sin(yaw), n = 8;
-  const ring = ([fy, rx, rz]) => Array.from({ length: n }, (_, i) => {
-    const t = (i / n) * PI * 2, x = Math.cos(t) * rx * 1.7 * f, z = Math.sin(t) * rz * 1.7 * f;
-    return [px + x * c + z * s, py + fy * h, pz - x * s + z * c];
-  });
-  const R = PERSON.map(ring);
-  for (let k = 0; k < R.length - 1; k++) {
-    const kind = k < 5 ? WK.CLOTH : helmet && k >= 6 ? WK.BRONZE : WK.SKIN;
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n, A = R[k][i], B2 = R[k][j], C = R[k + 1][j], D = R[k + 1][i];
-      const w = (p) => [p[0] + p[2], p[1], seed, kind];
-      const nrm = faceN(A, B2, C), mx = (A[0] + B2[0]) / 2 - px, mz = (A[2] + B2[2]) / 2 - pz;
-      if (nrm[0] * mx + nrm[2] * mz < 0) b.quad(A, D, C, B2, null, { aW: [w(A), w(D), w(C), w(B2)] });
-      else b.quad(A, B2, C, D, null, { aW: [w(A), w(B2), w(C), w(D)] });
+/** smooth-shaded parallel-transported tube along a 3D polyline with outward CCW winding */
+function smoothTube(b, pts, radii, sides, kind, seed) {
+  const n = pts.length;
+  if (n < 2) return;
+  const base = b.vcount;
+  let prevS = null;
+  for (let k = 0; k < n; k++) {
+    const p = pts[k];
+    const p0 = pts[Math.max(0, k - 1)], p1 = pts[Math.min(n - 1, k + 1)];
+    const dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
+    const dl = Math.hypot(dx, dy, dz) || 1;
+    const dn = [dx / dl, dy / dl, dz / dl];
+    let s;
+    if (!prevS) {
+      s = Math.abs(dn[1]) < 0.9 ? [dn[2], 0, -dn[0]] : [1, 0, 0];
+    } else {
+      const dot = prevS[0] * dn[0] + prevS[1] * dn[1] + prevS[2] * dn[2];
+      s = [prevS[0] - dn[0] * dot, prevS[1] - dn[1] * dot, prevS[2] - dn[2] * dot];
+    }
+    const sl = Math.hypot(s[0], s[1], s[2]) || 1;
+    s = [s[0] / sl, s[1] / sl, s[2] / sl];
+    prevS = s;
+    const u = [dn[1] * s[2] - dn[2] * s[1], dn[2] * s[0] - dn[0] * s[2], dn[0] * s[1] - dn[1] * s[0]];
+    const r = Array.isArray(radii) ? radii[Math.min(k, radii.length - 1)] : radii;
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      const nx = s[0] * ca + u[0] * sa, ny = s[1] * ca + u[1] * sa, nz = s[2] * ca + u[2] * sa;
+      const vx = p[0] + nx * r, vy = p[1] + ny * r, vz = p[2] + nz * r;
+      b.vert([vx, vy, vz], [nx, ny, nz], { aW: [vx + vz, vy, seed, kind] });
     }
   }
-  // arms hanging from the shoulders (break the peg silhouette)
-  for (const sx of [-1, 1]) {
-    const W = (x, y, z) => [px + x * c + z * s, py + y, pz - x * s + z * c];
-    sweep(b, [W(sx * 0.27 * f, 0.76 * h, 0), W(sx * 0.31 * f, 0.6 * h, 0.03 * f), W(sx * 0.29 * f, 0.44 * h, 0.06 * f)], 0.055 * f, 0.045 * f, WK.CLOTH, seed);
+  for (let k = 0; k < n - 1; k++) {
+    const r0 = base + k * sides, r1 = base + (k + 1) * sides;
+    for (let i = 0; i < sides; i++) {
+      const i1 = (i + 1) % sides;
+      b.tri(r0 + i, r0 + i1, r1 + i1);
+      b.tri(r0 + i, r1 + i1, r1 + i);
+    }
   }
+}
+
+/** smooth-shaded elliptical lathe section with crisp material seams and outward CCW winding */
+function smoothEllipticalBand(b, rings, sides, kind, seed, W) {
+  const m = rings.length;
+  const base = b.vcount;
+  for (let j = 0; j < m; j++) {
+    const [fy, rx, rz, ox = 0, oz = 0] = rings[j];
+    const prev = rings[Math.max(0, j - 1)], next = rings[Math.min(m - 1, j + 1)];
+    const drx = next[1] - prev[1], drz = next[2] - prev[2], dy = next[0] - prev[0];
+    const dR = (drx + drz) * 0.5;
+    const nl = Math.hypot(dy, dR) || 1;
+    const nr = dy / nl, ny = -dR / nl;
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      const lx = ox + ca * rx, lz = oz + sa * rz;
+      const p = W(lx, fy, lz);
+      // Outward elliptical normal rotated into world frame
+      const erx = ca / Math.max(rx, 1e-4), erz = sa / Math.max(rz, 1e-4);
+      const el = Math.hypot(erx, erz) || 1;
+      const lnx = (erx / el) * nr, lnz = (erz / el) * nr;
+      const n = W(lnx, ny, lnz, true);
+      b.vert(p, n, { aW: [p[0] + p[2], p[1], seed, kind] });
+    }
+  }
+  for (let j = 0; j < m - 1; j++) {
+    const r0 = base + j * sides, r1 = base + (j + 1) * sides;
+    for (let i = 0; i < sides; i++) {
+      const i1 = (i + 1) % sides;
+      b.tri(r0 + i, r1 + i, r1 + i1);
+      b.tri(r0 + i, r1 + i1, r0 + i1);
+    }
+  }
+}
+
+// Classical Attic mariner tunic palette (unbleached linen, muted ochre, faded madder rust, warm wool brown)
+const SAILOR_TUNICS = [
+  { kind: WK.CANVAS, seed: 0.21, pilos: WK.ROPE },   // unbleached linen + dark wool felt pilos
+  { kind: WK.CLOTH,  seed: 0.072, pilos: WK.SPAR },  // muted ochre + brown felt pilos
+  { kind: WK.CLAY,   seed: 0.34, pilos: WK.CANVAS }, // faded madder rust + pale felt pilos
+  { kind: WK.SPAR,   seed: 0.48, pilos: WK.CANVAS }, // warm wool brown + pale felt pilos
+];
+
+// 5 natural working postures (scaled in metre-equivalents for a 1.72 m adult, grounded at y = 0)
+const SAILOR_POSES = [
+  // 0: Rigging / stay handler — leaning slightly forward-right, right hand high on line, left braced
+  {
+    leanX: 0.03, leanZ: 0.07, hipY: 0.47,
+    legL: [[-0.14, -0.015, 0.12], [-0.13, 0.25, 0.10], [-0.10, 0.49, 0.02]],
+    legR: [[0.15, -0.015, -0.10], [0.14, 0.25, -0.05], [0.10, 0.49, 0.0]],
+    armL: [[-0.19, 0.77, 0.04], [-0.27, 0.65, 0.13], [-0.14, 0.69, 0.26]],
+    armR: [[0.19, 0.78, 0.04], [0.28, 0.85, 0.16], [0.18, 0.97, 0.27]],
+  },
+  // 1: Deck hand coiling / hauling line — torso pitched forward, both elbows bent in front of waist
+  {
+    leanX: 0.0, leanZ: 0.12, hipY: 0.46,
+    legL: [[-0.16, -0.015, 0.08], [-0.16, 0.24, 0.13], [-0.10, 0.48, 0.02]],
+    legR: [[0.16, -0.015, -0.07], [0.15, 0.24, 0.03], [0.10, 0.48, 0.0]],
+    armL: [[-0.19, 0.75, 0.10], [-0.25, 0.60, 0.19], [-0.08, 0.56, 0.29]],
+    armR: [[0.19, 0.75, 0.10], [0.26, 0.62, 0.20], [0.10, 0.60, 0.29]],
+  },
+  // 2: Lookout / helmsman pointing — left hand akimbo on hip, right arm raised pointing ahead
+  {
+    leanX: -0.02, leanZ: 0.02, hipY: 0.48,
+    legL: [[-0.13, -0.015, -0.05], [-0.13, 0.25, -0.01], [-0.10, 0.50, 0.0]],
+    legR: [[0.15, -0.015, 0.11], [0.14, 0.25, 0.10], [0.10, 0.50, 0.02]],
+    armL: [[-0.19, 0.78, 0.0], [-0.31, 0.65, -0.02], [-0.15, 0.56, 0.04]],
+    armR: [[0.19, 0.78, 0.01], [0.29, 0.78, 0.18], [0.25, 0.86, 0.38]],
+  },
+  // 3: Cargo / cordage carrier — slight counterbalance tilt, right hand up to shoulder, left out for balance
+  {
+    leanX: -0.04, leanZ: 0.03, hipY: 0.48,
+    legL: [[-0.13, -0.015, 0.13], [-0.13, 0.25, 0.11], [-0.10, 0.50, 0.02]],
+    legR: [[0.13, -0.015, -0.12], [0.13, 0.25, -0.05], [0.10, 0.50, -0.01]],
+    armL: [[-0.19, 0.77, 0.01], [-0.28, 0.62, 0.08], [-0.21, 0.54, 0.21]],
+    armR: [[0.19, 0.78, 0.01], [0.32, 0.80, 0.08], [0.19, 0.88, 0.04]],
+  },
+  // 4: Crouching deck worker — full adult proportions, bent knees & forward work posture (never a shrunken clone)
+  {
+    leanX: 0.01, leanZ: 0.15, hipY: 0.36,
+    legL: [[-0.15, -0.015, 0.14], [-0.16, 0.22, 0.22], [-0.10, 0.39, 0.02]],
+    legR: [[0.15, -0.015, -0.14], [0.16, 0.16, -0.02], [0.10, 0.39, 0.0]],
+    armL: [[-0.19, 0.64, 0.13], [-0.25, 0.49, 0.22], [-0.09, 0.39, 0.32]],
+    armR: [[0.19, 0.64, 0.13], [0.26, 0.51, 0.22], [0.11, 0.42, 0.32]],
+  },
+];
+
+/** Classical Attic mariner in belted chitoniskos/exomis, dark hair or conical felt pilos, and bent working limbs */
+function person(b, px, py, pz, h, yaw, seed, helmet = false, variant = 0) {
+  const f = h / 1.72, c = Math.cos(yaw), s = Math.sin(yaw);
+  const W = (lx, ly, lz, dir = false) => dir
+    ? [lx * c + lz * s, ly, -lx * s + lz * c]
+    : [px + lx * c + lz * s, py + ly, pz - lx * s + lz * c];
+  const pose = SAILOR_POSES[variant % SAILOR_POSES.length];
+  const style = SAILOR_TUNICS[(variant + Math.floor(seed * 7)) % SAILOR_TUNICS.length];
+  const exomis = !helmet && ((variant + Math.floor(seed * 11)) % 2 === 1);
+  const hasPilos = !helmet && ((variant + Math.floor(seed * 13)) % 2 === 0);
+  const dy = (pose.hipY - 0.47) * h; // vertical torso drop for crouching pose
+  const ox = (t) => pose.leanX * f * t;
+  const oz = (t) => pose.leanZ * f * t;
+  const P = (pt) => W(pt[0] * f, pt[1] * h, pt[2] * f);
+
+  // Two distinct bent bare legs planted firmly on deck Y
+  smoothTube(b, pose.legL.map(P), [0.042 * f, 0.052 * f, 0.066 * f], 3, WK.SKIN, seed);
+  smoothTube(b, pose.legR.map(P), [0.042 * f, 0.052 * f, 0.066 * f], 3, WK.SKIN, seed);
+
+  // Belted short tunic (chitoniskos / exomis): flared skirt hem -> cinched waist -> dark leather belt -> chest -> broad sloped shoulders
+  const skirt = [
+    [0.42 * h + dy, 0.168 * f, 0.122 * f, ox(0.05), oz(0.05)],
+    [0.54 * h + dy, 0.132 * f, 0.095 * f, ox(0.32), oz(0.32)],
+  ];
+  const belt = [
+    [0.54 * h + dy, 0.135 * f, 0.098 * f, ox(0.32), oz(0.32)],
+    [0.59 * h + dy, 0.140 * f, 0.102 * f, ox(0.45), oz(0.45)],
+  ];
+  const chest = [
+    [0.59 * h + dy, 0.138 * f, 0.100 * f, ox(0.45), oz(0.45)],
+    [0.72 * h + dy, 0.176 * f, 0.110 * f, ox(0.76), oz(0.76)],
+    [0.80 * h + dy, 0.214 * f, 0.106 * f, ox(0.95), oz(0.95)],
+    [0.835 * h + dy, 0.066 * f, 0.066 * f, ox(1.0), oz(1.0)],
+  ];
+  smoothEllipticalBand(b, skirt, 7, style.kind, style.seed, W);
+  smoothEllipticalBand(b, belt, 7, WK.ROPE, seed, W);
+  smoothEllipticalBand(b, chest, 7, style.kind, style.seed, W);
+
+  // Neck and rounded sun-tanned head
+  const hx = ox(1.05), hz = oz(1.05);
+  const head = [
+    [0.825 * h + dy, 0.056 * f, 0.056 * f, ox(1.0), oz(1.0)],
+    [0.880 * h + dy, 0.062 * f, 0.066 * f, hx, hz],
+    [0.940 * h + dy, 0.088 * f, 0.098 * f, hx, hz],
+    [0.978 * h + dy, 0.082 * f, 0.092 * f, hx, hz],
+  ];
+  smoothEllipticalBand(b, head, 6, WK.SKIN, seed, W);
+
+  // Headgear: bronze helmet (tholos guard), conical felt pilos sailor cap, or dark Mediterranean hair cap
+  if (helmet) {
+    const helm = [
+      [0.955 * h + dy, 0.094 * f, 0.106 * f, hx, hz],
+      [1.010 * h + dy, 0.080 * f, 0.090 * f, hx, hz],
+      [1.055 * h + dy, 0.020 * f, 0.025 * f, hx, hz],
+    ];
+    smoothEllipticalBand(b, helm, 6, WK.BRONZE, seed, W);
+  } else if (hasPilos) {
+    const pilos = [
+      [0.958 * h + dy, 0.102 * f, 0.108 * f, hx, hz],
+      [1.015 * h + dy, 0.068 * f, 0.072 * f, hx, hz - 0.01 * f],
+      [1.072 * h + dy, 0.015 * f, 0.015 * f, hx, hz - 0.02 * f],
+    ];
+    smoothEllipticalBand(b, pilos, 6, style.pilos, seed, W);
+  } else {
+    const hair = [
+      [0.958 * h + dy, 0.090 * f, 0.100 * f, hx, hz - 0.008 * f],
+      [1.005 * h + dy, 0.076 * f, 0.084 * f, hx, hz - 0.006 * f],
+      [1.028 * h + dy, 0.022 * f, 0.024 * f, hx, hz],
+    ];
+    smoothEllipticalBand(b, hair, 6, WK.ROPE, seed, W);
+  }
+
+  // Distinct bent working arms: short tunic sleeve on covered shoulder(s), bare sun-tanned forearm (exomis leaves right shoulder bare)
+  const armL = pose.armL.map(P);
+  const armR = pose.armR.map(P);
+  const tuck = (a, e) => [e[0] + (a[0] - e[0]) * 0.14, e[1] + (a[1] - e[1]) * 0.14, e[2] + (a[2] - e[2]) * 0.14];
+  smoothTube(b, [armL[0], armL[1]], [0.056 * f, 0.048 * f], 3, style.kind, style.seed);
+  smoothTube(b, [tuck(armL[0], armL[1]), armL[2]], [0.045 * f, 0.036 * f], 3, WK.SKIN, seed);
+  smoothTube(b, [armR[0], armR[1]], [0.054 * f, 0.046 * f], 3, exomis ? WK.SKIN : style.kind, exomis ? seed : style.seed);
+  smoothTube(b, [tuck(armR[0], armR[1]), armR[2]], [0.044 * f, 0.035 * f], 3, WK.SKIN, seed);
+}
+
+/** linearly interpolate deck height and half-beam at ship-local z */
+function deckAt(sec, z) {
+  for (let i = 0; i < sec.length - 1; i++) {
+    const a = sec[i], b = sec[i + 1];
+    if (z <= b.z || i === sec.length - 2) {
+      const t = Math.max(0, Math.min(1, (z - a.z) / ((b.z - a.z) || 1)));
+      return { y: a.g + (b.g - a.g) * t - 0.4, w: a.w + (b.w - a.w) * t };
+    }
+  }
+  const m = sec[Math.round(sec.length / 2)];
+  return { y: m.g - 0.4, w: m.w };
 }
 function faceN(a, b, c) {
   const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
@@ -199,7 +395,7 @@ export function buildShip(woodB, sailB, mat, o, rng) {
     sweep(lw, [[0, sb.g - 0.6, -L / 2 + 0.4], [0, sb.g + 0.8, -L / 2 - 0.5], [0, sb.g + 2.2, -L / 2 - 0.4], [0, sb.g + 3.2, -L / 2 + 0.5], [0, sb.g + 3.5, -L / 2 + 1.2]], 0.2, 0.07, WK.HULL, seed);
     // outriggers (parexeiresia) along both sides
     for (const side of [-1, 1]) {
-      for (let i = 3; i < sec.length - 4; i++) {
+      for (let i = 2; i < sec.length - 3; i++) {
         const a = sec[i], b2 = sec[i + 1];
         const xo = side * (a.w + 0.55), xb = side * (b2.w + 0.55);
         const p0 = [side * a.w, a.g - 0.05, a.z], p1 = [xo, a.g - 0.05, a.z], p2 = [xb, b2.g - 0.05, b2.z], p3 = [side * b2.w, b2.g - 0.05, b2.z];
@@ -211,7 +407,7 @@ export function buildShip(woodB, sailB, mat, o, rng) {
         if (side > 0) lw.quad(q3, q2, q1, q0, null, { aW: [wp(q3), wp(q2), wp(q1), wp(q0)] }); else lw.quad(q3, q0, q1, q2, null, { aW: [wp(q3), wp(q0), wp(q1), wp(q2)] });
       }
       // painted eye near the bow
-      const e = sec[sec.length - 3];
+      const e = sec[sec.length - 2];
       const ex = side * (e.w + 0.03), ez = e.z + 0.4, ey = 0.55;
       const pE = [[ex, ey - 0.25, ez - 0.45], [ex, ey - 0.25, ez + 0.45], [ex, ey + 0.25, ez + 0.45], [ex, ey + 0.25, ez - 0.45]];
       const we = (u, v) => [u, v, seed, WK.EYE];
@@ -227,7 +423,7 @@ export function buildShip(woodB, sailB, mat, o, rng) {
           let q;
           if (o.oarsOut) q = [side * (B / 2 + ox + len * 0.82), h - len * 0.5 + 0.2, z + rng.range(-0.3, 0.3)];
           else q = [side * (B / 2 + ox + 0.4), h + len * 0.85, z - len * 0.4];
-          spar(lw, p, q, 0.05, WK.OAR, seed, 4);
+          spar(lw, p, q, 0.05, WK.OAR, seed, 3);
         }
       }
     }
@@ -241,31 +437,42 @@ export function buildShip(woodB, sailB, mat, o, rng) {
     // deck house / cargo for merchants
     if (o.type === 'merchant') {
       const hz = -L * 0.3;
-      const y0 = sec[4].g - 0.4;
+      const y0 = deckAt(sec, hz).y;
       boxW(lw, 0, y0, hz, B * 0.22, 0.9, 1.4, WK.DECK, seed);
       for (let k = 0; k < 6; k++) boxW(lw, rng.range(-B * 0.25, B * 0.25), y0, rng.range(-L * 0.05, L * 0.2), 0.3, 0.55, 0.3, WK.NATURAL, seed); // amphorae/bales
     }
   }
-  // crew / passengers: draped figures on deck
+  // crew / passengers: Classical Attic mariners distributed cleanly across deck stations
   const nCrew = o.crew ?? (o.type === 'tholos' ? 7 : o.type === 'merchant' ? rng.int(1, 3) : o.type === 'boat' ? rng.int(0, 2) : 0);
+  const zMin = sec[2].z, zMax = sec[sec.length - 3].z;
+  const poseBase = Math.floor(seed * 5);
   for (let k = 0; k < nCrew; k++) {
-    const i = Math.min(sec.length - 3, 3 + Math.floor(rng.random() * (sec.length - 6)));
-    const sc = sec[i];
-    const px = rng.range(-0.5, 0.5) * sc.w, pz = sc.z + rng.range(-0.3, 0.3), py = sc.g - 0.4;
-    const seated = rng.chance(0.3);
-    const hgt = rng.range(1.6, 1.8) * (seated ? 0.62 : 1);
+    const frac = nCrew === 1 ? 0.5 : (k + 0.5) / nCrew;
+    let pz = zMin + frac * (zMax - zMin) + rng.range(-0.45, 0.45);
+    pz = Math.max(zMin, Math.min(zMax, pz));
+    const dk = deckAt(sec, pz);
+    let px = rng.range(-0.48, 0.48) * dk.w;
+    // Keep clear of mast and merchant deckhouse
+    if (o.sailState !== 'none' && Math.abs(pz - mastZ) < 0.45 && Math.abs(px) < 0.45) px = (px < 0 ? -1 : 1) * 0.52;
+    if (o.type === 'merchant' && pz < -L * 0.3 + 1.65 && Math.abs(px) < B * 0.22 + 0.38) {
+      px = (k % 2 === 0 ? 1 : -1) * Math.min(dk.w * 0.62, B * 0.22 + 0.42);
+    }
+    const py = dk.y;
+    const hgt = rng.range(1.66, 1.78);
     const ps = (seed + k * 0.173) % 1;
-    const f = hgt / 1.7;
-    // r5: lathed human figure (robe flaring to the hem, shoulders, neck, head) in dyed wool + skin
+    const f = hgt / 1.72;
     const guard = o.type === 'tholos' && k % 2 === 0;
-    person(lw, px, py, pz, hgt, rng.range(0, PI * 2), ps, guard);
+    const crouching = !guard && rng.chance(0.22);
+    const variant = crouching ? 4 : (poseBase + k) % 4;
+    const yaw = (k === 0 ? -0.55 : k === nCrew - 1 ? 0.65 : 1.75) + rng.range(-0.55, 0.55);
+    person(lw, px, py, pz, hgt, yaw, ps, guard, variant);
     // tholos guard: a spear with a bronze tip
     if (guard) spar(lw, [px + 0.22 * f, py, pz], [px + 0.26 * f, py + hgt * 1.35, pz], 0.022, WK.SPAR, seed, 4);
   }
   // steering oars at the stern quarters
   for (const side of [-1, 1]) {
-    const s4 = sec[2];
-    spar(lw, [side * (s4.w + 0.1), s4.g + 0.6, s4.z + 0.3], [side * (s4.w + 0.5), -spec.T * 0.9, s4.z - L * 0.1], 0.08, WK.SPAR, seed, 5);
+    const s4 = sec[Math.max(1, Math.round(sec.length * 0.14))];
+    spar(lw, [side * (s4.w + 0.1), s4.g + 0.6, s4.z + 0.3], [side * (s4.w + 0.5), -spec.T * 0.9, s4.z - L * 0.1], 0.08, WK.SPAR, seed, 4);
   }
   // mast, yard, sail
   if (o.sailState !== 'none') {
@@ -285,7 +492,7 @@ export function buildShip(woodB, sailB, mat, o, rng) {
       sail(ls, yardW * 0.86, sailH * 0.92, yy - 0.1, mz + 0.12, 0.25, o.sailKind ?? 0, seed, yaw, 18, 10, o.type === 'tholos' ? 0.16 : 0.1);
     } else {
       // furled under the yard
-      spar(lw, [-hw * 0.9 * cy + mz * sy, yy - 0.28, hw * 0.9 * sy + mz * cy], [hw * 0.9 * cy + mz * sy, yy - 0.28, -hw * 0.9 * sy + mz * cy], 0.22, WK.CANVAS, seed, 6);
+      spar(lw, [-hw * 0.9 * cy + mz * sy, yy - 0.28, hw * 0.9 * sy + mz * cy], [hw * 0.9 * cy + mz * sy, yy - 0.28, -hw * 0.9 * sy + mz * cy], 0.22, WK.CANVAS, seed, 5);
     }
     // stays
     const top = [0, y0 + mastH, mz];
@@ -323,23 +530,51 @@ export function shipMatrix(x, y, z, rotY, heel = 0, pitch = 0) {
   return m;
 }
 
-/** a standing amphora (lathe of 8 sides) into the wood builder (terracotta coloured via NATURAL / CANVAS kinds) */
+/** smooth standing Classical Attic transport amphora (14-sided smooth lathe + rolled lip + curved paired handles) */
 export function amphora(B, x, y, z, s, seed) {
-  const prof = [[0.02, 0], [0.09, 0.1], [0.2, 0.32], [0.24, 0.5], [0.22, 0.66], [0.1, 0.82], [0.065, 0.92], [0.085, 0.98], [0.06, 1.0]];
-  const n = 8;
+  // Exact base Y=0, toe radius 0.02, rack collar fit at h=0.32, ovoid belly max 0.24 at h=0.50,
+  // rounded shoulder, concave neck, and projecting rolled lip rim.
+  const prof = [
+    [0.020, 0.00],
+    [0.198, 0.32],
+    [0.240, 0.50],
+    [0.208, 0.66],
+    [0.082, 0.79],
+    [0.068, 0.91],
+    [0.090, 0.965],
+    [0.060, 1.00],
+  ];
+  const n = 14;
   const kind = seed < 0.6 ? WK.CLAY : WK.NATURAL;
-  for (let j = 0; j < prof.length - 1; j++) {
-    const [r0, h0] = prof[j], [r1, h1] = prof[j + 1];
+  const base = B.wood.vcount;
+  for (let j = 0; j < prof.length; j++) {
+    const [r, h] = prof[j];
+    const prev = prof[Math.max(0, j - 1)], next = prof[Math.min(prof.length - 1, j + 1)];
+    const dr = next[0] - prev[0], dh = next[1] - prev[1];
+    const nl = Math.hypot(dh, dr) || 1;
+    const nr = dh / nl, ny = -dr / nl;
     for (let i = 0; i < n; i++) {
-      const a0 = (i / n) * PI * 2, a1 = ((i + 1) / n) * PI * 2;
-      const P = (r, h, a) => [x + Math.cos(a) * r * s, y + h * s, z + Math.sin(a) * r * s];
-      const p00 = P(r0, h0, a0), p10 = P(r0, h0, a1), p11 = P(r1, h1, a1), p01 = P(r1, h1, a0);
-      const w = (p) => [p[0] + p[2], p[1], seed, kind];
-      const am = (a0 + a1) / 2;
-      const nn = faceN(p00, p10, p11);
-      if (nn[0] * Math.cos(am) + nn[2] * Math.sin(am) < 0) B.wood.quad(p00, p01, p11, p10, null, { aW: [w(p00), w(p01), w(p11), w(p10)] });
-      else B.wood.quad(p00, p10, p11, p01, null, { aW: [w(p00), w(p10), w(p11), w(p01)] });
+      const a = (i / n) * PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      const vx = x + ca * r * s, vy = y + h * s, vz = z + sa * r * s;
+      B.wood.vert([vx, vy, vz], [ca * nr, ny, sa * nr], { aW: [vx + vz, vy, seed, kind] });
     }
+  }
+  for (let j = 0; j < prof.length - 1; j++) {
+    const r0 = base + j * n, r1 = base + (j + 1) * n;
+    for (let i = 0; i < n; i++) {
+      const i1 = (i + 1) % n;
+      B.wood.tri(r0 + i, r1 + i, r1 + i1);
+      B.wood.tri(r0 + i, r1 + i1, r0 + i1);
+    }
+  }
+  // Paired curved strap handles from upper shoulder into the concave neck just below the rolled lip
+  const yaw = seed * PI;
+  const hr = 0.017 * s;
+  for (const side of [-1, 1]) {
+    const a = yaw + (side < 0 ? PI : 0);
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const H = (r, h) => [x + ca * r * s, y + h * s, z + sa * r * s];
+    smoothTube(B.wood, [H(0.175, 0.67), H(0.184, 0.81), H(0.132, 0.895), H(0.058, 0.91)], [hr * 1.1, hr, hr * 0.95, hr], 3, kind, seed);
   }
 }
 

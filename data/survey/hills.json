@@ -1,0 +1,1301 @@
+[
+  {
+    "id": "hills-koile-gully",
+    "shape": "line",
+    "geometry": [
+      [
+        -571.1,
+        177.6
+      ],
+      [
+        -685.4,
+        188.7
+      ],
+      [
+        -801.1,
+        185.2
+      ],
+      [
+        -864.2,
+        197.4
+      ],
+      [
+        -927,
+        203.4
+      ],
+      [
+        -987.5,
+        225.1
+      ],
+      [
+        -1048.4,
+        253
+      ]
+    ],
+    "precision": "fitted",
+    "uncertainty": 65,
+    "locate": "Use the later saddle crossing and Koile gazetteer point to constrain the eastern reach. The western bends approximate the topographic sketch in Lalonde fig. 1. The largest independent registration discrepancy is about 54 m. The terrain road misses the two eastern pins by 40 and 25 m.",
+    "plan": "Restore a rough longitudinal cut, one or two cart streams depending on the available ledge. Vary rock exposure and wheel wear. The c. 1.4 m gauge is consistent with the existing paired ruts. The rendered 4.6 m road is an alternative local fit tied to the modeled curtain. Do not count both traces as roads.",
+    "sources": [
+      {
+        "title": "G. V. Lalonde, Hesperia 75 (2006), Western Athens by A. Hooton",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/25067976.pdf#page=2",
+        "locator": "Fig. 1. See tools/western-hills.mjs for digitization, gazetteer controls and independent residuals."
+      }
+    ],
+    "buildFile": "src/city/koile.js"
+  },
+  {
+    "id": "hills-koile-north-drain",
+    "shape": "line",
+    "geometry": [
+      [
+        -685.4,
+        188.7
+      ],
+      [
+        -801.1,
+        185.2
+      ],
+      [
+        -864.2,
+        197.4
+      ],
+      [
+        -927,
+        203.4
+      ],
+      [
+        -987.5,
+        225.1
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 65,
+    "locate": "Use the north edge of the ravine corridor. The line marks a search axis for both cart road and gutter because a half-metre offset cannot be recovered at map scale.",
+    "plan": "Test a roughly 0.5 m wide and deep open cut. Interrupt it at gullies and leave the outfall unknown. Do not join it to the supply tunnel.",
+    "date": "A drain beside cumulative wheel wear can have repeated periods of recutting. No sealed fifth-century lining is identified.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "G. V. Lalonde, Hesperia 75 (2006), Western Athens by A. Hooton",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/25067976.pdf#page=2",
+        "locator": "Fig. 1. See tools/western-hills.mjs for digitization, gazetteer controls and independent residuals."
+      }
+    ]
+  },
+  {
+    "id": "hills-koile-convergence",
+    "shape": "point",
+    "geometry": [
+      [
+        -987.5,
+        225.1
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 100,
+    "locate": "Project the western fanning of routes in Lalonde fig. 1 between the lower valley and approach to the plain. Move the junction with future wall controls, independently of the southern Melitides hypothesis.",
+    "plan": "Keep an apron where tracks disperse. The reported 20 m refers to the combined spread. Retain earthen shoulders and avoid projecting this width through a gate or up the gully.",
+    "sources": [
+      {
+        "title": "G. V. Lalonde, Hesperia 75 (2006), Western Athens by A. Hooton",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/25067976.pdf#page=2",
+        "locator": "Fig. 1. See tools/western-hills.mjs for digitization, gazetteer controls and independent residuals."
+      },
+      {
+        "title": "O. Dakoura-Vogiatzoglou, The Water Supply Network on the Western Hills of Athens (2017)",
+        "url": "https://www.academia.edu/42253023/The_Water_Supply_Network_on_the_Western_Hills_of_Athens_The_Kallirrhoe_Fountain_on_the_Pnyx_and_the_Antaiou_Street_Fountain_in_Petralona",
+        "locator": "pp. 97–106, figs. 20–43, notes 47, 49 and 60"
+      }
+    ]
+  },
+  {
+    "id": "hills-koile-high",
+    "shape": "line",
+    "geometry": [
+      [
+        -601.6,
+        133.5
+      ],
+      [
+        -688.8,
+        188.2
+      ],
+      [
+        -780.6,
+        267.5
+      ],
+      [
+        -868.7,
+        337.7
+      ],
+      [
+        -945.6,
+        374.1
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 90,
+    "locate": "Approximate the southern fan in the regional registration. The low-confidence Melitides proposal at Miniak and Arakynthou lies substantially farther south. End before a conjectural gate.",
+    "plan": "Study an elevated cart line diverging from the shared saddle, with separate grade and wear. Do not route traffic through the later gate XIV.",
+    "date": "The name assignment in Thompson and Scranton n. 48 depends on Judeich’s proposed gate. No road section fixes this upper branch independently in 406.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "G. V. Lalonde, Hesperia 75 (2006), Western Athens by A. Hooton",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/25067976.pdf#page=2",
+        "locator": "Fig. 1. See tools/western-hills.mjs for digitization, gazetteer controls and independent residuals."
+      },
+      {
+        "title": "ToposText • Melitides Gate proposal",
+        "url": "https://topostext.org/place/380237FMlG",
+        "locator": "Gazetteer point 380237FMlG. Search control, no parcel boundaries."
+      }
+    ]
+  },
+  {
+    "id": "hills-koile-frontages",
+    "shape": "line",
+    "geometry": [
+      [
+        -685.4,
+        188.7
+      ],
+      [
+        -801.1,
+        185.2
+      ],
+      [
+        -864.2,
+        197.4
+      ],
+      [
+        -927,
+        203.4
+      ],
+      [
+        -987.5,
+        225.1
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 100,
+    "locate": "The survey axis marks frontage searches on both sides. The two scene rooms stand farther south by the modeled road on the rising Muses side. They represent the observed building method, without identifying a specific excavated property.",
+    "plan": "Set adjacent hewn returns against an uphill rock face, maintain a web between rooms, and take up crossfall with separate level sills. A 5.84 × 5.80 m bay and a 6 × 6.60 m bay have separate flights. Their dimensions, tiled roofs, door positions and render are trial restorations.",
+    "sources": [
+      {
+        "title": "G. V. Lalonde, Hesperia 75 (2006), Western Athens by A. Hooton",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/25067976.pdf#page=2",
+        "locator": "Fig. 1. See tools/western-hills.mjs for digitization, gazetteer controls and independent residuals."
+      }
+    ],
+    "buildFile": "src/city/hill-sites.js"
+  },
+  {
+    "id": "hills-koile-depots",
+    "shape": "point",
+    "geometry": [
+      [
+        -987.5,
+        225.1
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 130,
+    "locate": "Use the western foot where the road broadens. The search zone overlaps the cart junction. There are no independent depot corners.",
+    "plan": "Preserve the possibility of deep unpartitioned pads facing the track and a tall cut back. Seek sockets, post bases or thresholds before inserting columns and loading floors.",
+    "date": "The surviving cuts alone cannot establish warehouse use or date their largest extent.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "G. V. Lalonde, Hesperia 75 (2006), Western Athens by A. Hooton",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/25067976.pdf#page=2",
+        "locator": "Fig. 1. See tools/western-hills.mjs for digitization, gazetteer controls and independent residuals."
+      }
+    ]
+  },
+  {
+    "id": "hills-koile-square",
+    "locate": "Unlocated. A terrace relative to the Koile road does not distinguish the competing agora proposals. The position of the road itself is disputed.",
+    "plan": "Test a cross-section linking bench, narrow rooms, broad stairs and drain cover slabs. Avoid an invented formal market perimeter.",
+    "date": "The inscriptions behind this identification date after 406. The earlier use of the physical terrace remains open.",
+    "decision": "unresolved"
+  },
+  {
+    "id": "hills-koile-basin",
+    "locate": "Unlocated. Burnouf 15 places the hollow on the north side but gives no defensible tie to the registered road.",
+    "plan": "Keep a longitudinal trough with an expanded circular end and rim. Verify any outlet and look for waterproofing or residues before selecting a function.",
+    "date": "An analogy with a cistern mouth dates neither the rim nor a lining.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Dipylon, Athens Western Hills, Historical Maps",
+        "url": "https://athenswesternhills.org/en/3068-2/",
+        "locator": "Discussion of the spatial discrepancies in the 1849 map"
+      }
+    ]
+  },
+  {
+    "id": "hills-koile-cross-wall",
+    "shape": "point",
+    "geometry": [
+      [
+        -571.1,
+        177.6
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 25,
+    "locate": "Later gate XIV at the saddle. Use the gazetteer location only as a reference on the older road.",
+    "plan": "Exclude portal, towers and court. Maintain an open route through the saddle without a second city wall.",
+    "sources": [
+      {
+        "title": "ToposText • Diateichisma gate",
+        "url": "https://topostext.org/place/380237GDiG",
+        "locator": "Gazetteer point 380237GDiG. Search control, no parcel boundaries."
+      }
+    ]
+  },
+  {
+    "id": "hills-koile-c3",
+    "shape": "point",
+    "geometry": [
+      [
+        -571.1,
+        177.6
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 70,
+    "locate": "Search south of the saddle crossing at the later curtain and tower joint. The marker denotes the crossing, not a house centroid.",
+    "plan": "Retain the plastered polygonal masonry as a comparative section. Pottery below the floor excludes the domestic unit as well as its reuse in the tower."
+  },
+  {
+    "id": "hills-koile-andron",
+    "shape": "point",
+    "geometry": [
+      [
+        -571.1,
+        177.6
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 75,
+    "locate": "Use the saddle locality to search north of the church in the reported trench. The 30 m offset refers to a tower, not to this point.",
+    "plan": "Record a 2.45 m pebble surface with a strip at least 0.30 m wide raised by 0.02 m. The pottery beneath excludes that pavement from the model."
+  },
+  {
+    "id": "hills-koile-pots",
+    "locate": "Unlocated within the later cemetery west of the Muses. The 1861 account gives a district context rather than a kiln centre.",
+    "plan": "Keep wasters, molds and graves as later evidence. No firing chamber can be registered from this account."
+  },
+  {
+    "id": "hills-pnyx-west",
+    "shape": "point",
+    "geometry": [
+      [
+        -791.7,
+        10.8
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 105,
+    "locate": "Begin west of the assembly crest on the plateau between the descending gullies. The control is topographic, using the Pnyx pin and regional contours. No transfer of Burnouf’s numbered plots.",
+    "plan": "Fit short rows locally to available bedrock. Reserve access on changes of terrace and leave the assembly clear. Two trial rows of three bays test this technique west of the assembly. None is assigned to a particular household or grave. A room count over the entire hill cannot set parcel density.",
+    "sources": [
+      {
+        "title": "G. V. Lalonde, Hesperia 75 (2006), Western Athens by A. Hooton",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/25067976.pdf#page=2",
+        "locator": "Fig. 1. See tools/western-hills.mjs for digitization, gazetteer controls and independent residuals."
+      },
+      {
+        "title": "Dipylon, Athens Western Hills, Historical Maps",
+        "url": "https://athenswesternhills.org/en/3068-2/",
+        "locator": "Discussion of the spatial discrepancies in the 1849 map"
+      },
+      {
+        "title": "ToposText • Pnyx",
+        "url": "https://topostext.org/place/380237BPny",
+        "locator": "Gazetteer point 380237BPny. Search control, no parcel boundaries."
+      }
+    ],
+    "buildFile": "src/city/hill-sites.js"
+  },
+  {
+    "id": "hills-pnyx-seven",
+    "locate": "Unlocated at plot scale. Search the southwest spur between the ravines. Fig. 1 on p. 74 is a local diagram and its placement on the 1849 sheet cannot be registered reliably.",
+    "plan": "Use an angled stair at the south corner, an open first space, rooms along two sides and an offset secondary space. Keep the detached corner and neighboring cuts separate in study. Omit all graves.",
+    "date": "Burials overlie the cuts. That order supplies neither a residential start date nor evidence of continuous use in 406.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Dipylon, Athens Western Hills, Historical Maps",
+        "url": "https://athenswesternhills.org/en/3068-2/",
+        "locator": "Discussion of the spatial discrepancies in the 1849 map"
+      }
+    ]
+  },
+  {
+    "id": "hills-pnyx-eight",
+    "locate": "Unlocated at plot scale. Across the valley from 7, southwest end of the higher row. No identifiable external control in fig. 2.",
+    "plan": "Test the corner approach and raised platform with a small inner compartment. Do not import the later grave, its contents or a hypothetical cult installation.",
+    "date": "A stair type shared by other houses provides no independent upper date. The cut burial is secondary.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Dipylon, Athens Western Hills, Historical Maps",
+        "url": "https://athenswesternhills.org/en/3068-2/",
+        "locator": "Discussion of the spatial discrepancies in the 1849 map"
+      }
+    ]
+  },
+  {
+    "id": "hills-pnyx-east",
+    "shape": "line",
+    "geometry": [
+      [
+        -532,
+        -50
+      ],
+      [
+        -539,
+        -41
+      ],
+      [
+        -550,
+        -31
+      ],
+      [
+        -551,
+        -12
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 35,
+    "locate": "Search either side of [44] between the Pan junction and the eastern spur. Registered to the model path as a test corridor, not an ancient lot.",
+    "plan": "Measure where a stair changes into a room sill. Compare individual rock benches with the Pan house group before assigning a second row.",
+    "date": "The route probably existed in the first assembly phase. A particular rock-walled dwelling on its edge still requires separate dating.",
+    "decision": "unresolved"
+  },
+  {
+    "id": "hills-pnyx-pan",
+    "shape": "point",
+    "geometry": [
+      [
+        -532.5,
+        -55.5
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 45,
+    "locate": "Point is the Pan cave. Search northward along Apostolou Pavlou, not inside the cave. Separate the cliff from modern path cutbacks.",
+    "plan": "Test a partial upper floor only where beam pockets and a return share a level. Allow a rear half-room in rock beside a built street front.",
+    "date": "The published Classical span includes the fourth century. The residential levels and the cave relief cannot automatically be synchronized.",
+    "decision": "unresolved"
+  },
+  {
+    "id": "hills-pnyx-east-road",
+    "shape": "line",
+    "geometry": [
+      [
+        -521,
+        -53
+      ],
+      [
+        -532,
+        -50
+      ],
+      [
+        -539,
+        -41
+      ],
+      [
+        -550,
+        -31
+      ],
+      [
+        -551,
+        -12
+      ],
+      [
+        -553,
+        2
+      ],
+      [
+        -550,
+        19
+      ],
+      [
+        -557,
+        33
+      ],
+      [
+        -568,
+        41
+      ],
+      [
+        -584,
+        44
+      ]
+    ],
+    "precision": "fitted",
+    "uncertainty": 35,
+    "locate": "From the modern Pan vicinity southwest towards the modeled southeast assembly entrance. The first bend and final connection are hypothetical. The path ends outside the assembly earthwork.",
+    "plan": "Keep this a narrow foot ascent. Alternating short rock treads and stretches of ground track preserve house access. The 1.22 m surface and riser counts are modeled from local slope. No cart traffic.",
+    "sources": [
+      {
+        "title": "Kourouniotes and Thompson, The Pnyx in Athens, Hesperia 1 (1932)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/146476.pdf#page=24",
+        "locator": "pp. 112–113 and pl. II on the transition from the first assembly area to its successor"
+      }
+    ],
+    "buildFile": "src/city/hill-sites.js"
+  },
+  {
+    "id": "hills-pnyx-central",
+    "shape": "point",
+    "geometry": [
+      [
+        -650.2,
+        0
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 80,
+    "locate": "Use the Pnyx locality only. The phase II ramp fork is relative to the assembly retaining wall, not the pin itself.",
+    "plan": "Exclude both the pair of ramps and their phase III replacement from the phase I approach. A possible underlying path is a different question.",
+    "date": "The excavators place reorientation near 400 and discuss conditions in 404. Keep the ramps out of the 406 phase I reconstruction.",
+    "decision": "excluded",
+    "sources": [
+      {
+        "title": "Kourouniotes and Thompson, The Pnyx in Athens, Hesperia 1 (1932)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/146476.pdf#page=24",
+        "locator": "pp. 112–113 and pl. II on the transition from the first assembly area to its successor"
+      }
+    ]
+  },
+  {
+    "id": "hills-pnyx-mid",
+    "locate": "Unlocated. Burnouf’s turn 12 relates to an undated mid-slope street. The later wall bend has no match on the fifth-century scene.",
+    "plan": "Test a curving stair arriving at a contour road. Keep the wheel grooves independent from the stair until a shared junction is verified.",
+    "date": "A relationship to the later wall cannot be used as a date for the wheel cuts.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Dipylon, Athens Western Hills, Historical Maps",
+        "url": "https://athenswesternhills.org/en/3068-2/",
+        "locator": "Discussion of the spatial discrepancies in the 1849 map"
+      }
+    ]
+  },
+  {
+    "id": "hills-pnyx-west-stoa",
+    "shape": "point",
+    "geometry": [
+      [
+        -650.2,
+        0
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 110,
+    "locate": "Use the assembly pin as a landmark for the southwest brow, west of the later stoas. No exact earlier wall returns have been recovered from this control.",
+    "plan": "Treat crossed drain cuttings and interrupted beddings independently. Avoid continuous rows across the southwest corner on the strength of one cutting.",
+    "date": "Priority to the stoa and defense works permits a fourth-century origin as well as an earlier one.",
+    "decision": "unresolved"
+  },
+  {
+    "id": "hills-pnyx-w1",
+    "locate": "Unlocated in the 406 plan. Tower W1 is a much later reference on the northwest crest.",
+    "plan": "Use the household ceramics only in the demolition history. Exclude the tower and any inferred house outline."
+  },
+  {
+    "id": "hills-pnyx-w6",
+    "locate": "Unlocated in the 406 plan. The angle at W6 and the East Stoa provide relative positions in a later complex.",
+    "plan": "Document the group of bedrock rooms and the tableware separately. The demolition deposit cannot recover a 406 frontage."
+  },
+  {
+    "id": "hills-muses-rock-house",
+    "shape": "point",
+    "geometry": [
+      [
+        -521.9,
+        238.6
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 20,
+    "locate": "Use the gazetteer location on the Acropolis-facing rock. Tie any measured replacement to surviving door edges. Wartime strengthening changed the interior.",
+    "plan": "Study the 15 m face, A with its threshold drain, B with end niche, C with adjoining circular chamber tapering above 4.75 m diameter. Show the northern 1.25 × 2 m opening. Leave the external floor count open and omit iron prison bars.",
+    "date": "The broad Classical house attribution cannot fix the order of cutting, reservoir alterations and the built frontage by 406. No prisoner identification follows.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Dipylon, wartime reinforcement of the rock chambers",
+        "url": "https://athenswesternhills.org/en/2018/12/05/1940-2/",
+        "locator": "1940, concrete supports"
+      }
+    ]
+  },
+  {
+    "id": "hills-muses-benches",
+    "shape": "point",
+    "geometry": [
+      [
+        -717.3,
+        304.1
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 25,
+    "locate": "Gazetteer control on the Eptathronon outcrop. Confirm seat edges against Curtius and Kaupert’s section before fitting their alignment. The name and pin carry no fifth-century date.",
+    "plan": "Preserve seven places along one side and the higher platform reached by steps. Keep the facing partition separate from any roof assumption.",
+    "date": "Neither the cult interpretation nor the adjacent tomb certifies the date of the seats.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText • Heptathronon",
+        "url": "https://topostext.org/place/380237EEpt",
+        "locator": "Gazetteer point 380237EEpt and Binder’s reference to Curtius and Kaupert, Blatt VI no. 4"
+      }
+    ]
+  },
+  {
+    "id": "hills-muses-steps",
+    "shape": "point",
+    "geometry": [
+      [
+        -620.4,
+        200.5
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 65,
+    "locate": "The point marks the photographer’s position at the so-called Kimoneia. Search upslope from the rock tomb for both flights in Burnouf 13. Neither a tread nor the occupant of the tomb can be identified from this reference.",
+    "plan": "Distinguish the steep lower incision from the broader oblique flight above. Do not infer a single uniform gradient.",
+    "date": "The tomb cannot serve as a dating control for both stair cuts.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Dipylon, Athens Western Hills, Historical Maps",
+        "url": "https://athenswesternhills.org/en/3068-2/",
+        "locator": "Discussion of the spatial discrepancies in the 1849 map"
+      },
+      {
+        "title": "Schuppi, Kimoneia 3, 17 November 2017",
+        "url": "https://commons.wikimedia.org/wiki/File:Kimoneia_3.JPG",
+        "locator": "Summary, camera location only"
+      }
+    ]
+  },
+  {
+    "id": "hills-muses-valavani",
+    "locate": "Unlocated. Valavani 10 is an address for a waste deposit with no coordinates for the production area.",
+    "plan": "Exclude the waste and leave the workshop unidentified. A kiln needs a floor, flue or firing structure."
+  },
+  {
+    "id": "hills-muses-antaiou",
+    "locate": "Compare the map pin with the cave at Antaiou and Gennaiou Kolokotroni in Petralona described in the excavation report. Disregard the map service’s conflicting regional label. The coordinate for the archaeological site gives no ends of the earlier water tunnel.",
+    "plan": "Separate an earlier tunnel 1.60 × 0.53 m from the later 7.50 m basin. The three openings, marble parapet and west court belong in a later study.",
+    "date": "The excavator assigns the fountain to the latter fourth century. Fifth-century pottery in a shaft may date the supply tunnel alone.",
+    "decision": "excluded",
+    "sources": [
+      {
+        "title": "O. Dakoura-Vogiatzoglou, The Water Supply Network on the Western Hills of Athens (2017)",
+        "url": "https://www.academia.edu/42253023/The_Water_Supply_Network_on_the_Western_Hills_of_Athens_The_Kallirrhoe_Fountain_on_the_Pnyx_and_the_Antaiou_Street_Fountain_in_Petralona",
+        "locator": "pp. 97–106, figs. 20–43, notes 47, 49 and 60"
+      },
+      {
+        "title": "OpenStreetMap contributors, Koile fountain via Mapcarta",
+        "url": "https://mapcarta.com/N9741756155",
+        "locator": "Archaeological site node 9741756155, coordinates only"
+      }
+    ],
+    "shape": "point",
+    "geometry": [
+      [
+        -1190.6,
+        447.3
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 30
+  },
+  {
+    "id": "hills-west-render",
+    "locate": "Unlocated. The eastern corner of the western elevation near stair 14 is insufficient for an independent site fix.",
+    "plan": "Record a thin colored surface over rock in a sheltered interior corner. No inferred pigment recipe or citywide color assignment.",
+    "date": "The protecting collapse postdates the finish but supplies no calendar date.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Dipylon, Athens Western Hills, Historical Maps",
+        "url": "https://athenswesternhills.org/en/3068-2/",
+        "locator": "Discussion of the spatial discrepancies in the 1849 map"
+      }
+    ]
+  },
+  {
+    "id": "hills-west-nw",
+    "locate": "Unlocated. The northwestern hollow 16 has no secure control independent of Burnouf’s distorted sheet.",
+    "plan": "Compare its rounded terminus and longitudinal cut with 15. Keep the two cavities separate, without invented water or vats.",
+    "date": "Form alone fails to distinguish an industrial cutting from hydraulic work.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Dipylon, Athens Western Hills, Historical Maps",
+        "url": "https://athenswesternhills.org/en/3068-2/",
+        "locator": "Discussion of the spatial discrepancies in the 1849 map"
+      }
+    ]
+  },
+  {
+    "id": "hills-nymphs-road",
+    "shape": "line",
+    "geometry": [
+      [
+        -623,
+        -227
+      ],
+      [
+        -637,
+        -216
+      ],
+      [
+        -663,
+        -206
+      ],
+      [
+        -690,
+        -195
+      ],
+      [
+        -717,
+        -184
+      ],
+      [
+        -735,
+        -175
+      ],
+      [
+        -753,
+        -160.9
+      ]
+    ],
+    "precision": "fitted",
+    "uncertainty": 50,
+    "locate": "Between the Melite and Marble Workers scene streets, skirt the south side of the Zeus spur. The saddle is schematic in Lalonde fig. 1. No western fork is fixed by this fit.",
+    "plan": "Wear follows an uneven 2.45 m passage with discontinuous rock shoulders. Treat this as one saddle connection, distinct from cart wear on the lower Koile route. Retain access to the northern precinct.",
+    "sources": [
+      {
+        "title": "G. V. Lalonde, Hesperia 75 (2006), Western Athens by A. Hooton",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/25067976.pdf#page=2",
+        "locator": "Fig. 1. See tools/western-hills.mjs for digitization, gazetteer controls and independent residuals."
+      },
+      {
+        "title": "ToposText • Zeus precinct, Hill of the Nymphs",
+        "url": "https://topostext.org/place/380237SZeu",
+        "locator": "Gazetteer point 380237SZeu. Search control, no parcel boundaries."
+      }
+    ],
+    "buildFile": "src/city/hill-sites.js"
+  },
+  {
+    "id": "hills-nymphs-five",
+    "shape": "point",
+    "geometry": [
+      [
+        -642.3,
+        -227.5
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 35,
+    "locate": "Search below the marked spur at fig. 3 E. The pin indicates the shrine area. The five rooms lie lower and west of the staircase.",
+    "plan": "Test five separately cut shallow rooms with a common roadside orientation. Inspect jambs and thresholds before grouping into a house or row of shops.",
+    "date": "The adjacent archaic horoi date boundary marking. Neither supplies a dated construction event for rooms E.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText • Zeus precinct, Hill of the Nymphs",
+        "url": "https://topostext.org/place/380237SZeu",
+        "locator": "Gazetteer point 380237SZeu. Search control, no parcel boundaries."
+      }
+    ]
+  },
+  {
+    "id": "hills-nymphs-platform",
+    "shape": "line",
+    "geometry": [
+      [
+        -623,
+        -227
+      ],
+      [
+        -626.5,
+        -228
+      ],
+      [
+        -630.3,
+        -230
+      ],
+      [
+        -642.3,
+        -225
+      ],
+      [
+        -648,
+        -223
+      ]
+    ],
+    "precision": "fitted",
+    "uncertainty": 20,
+    "locate": "Align the turn west along D with the modern shrine point. Set B 2 m north of the path and A another 1.39 m north. Set the head of stair C about 12 m east. Local distances follow Lalonde pp. 85–86.",
+    "plan": "Connect the lower street to the spur with short treads. Two rock remnants mark the inscription positions, with no speculative letters. Leave the upper runoff course open. No connection to a city drain has been assumed.",
+    "sources": [
+      {
+        "title": "ToposText • Zeus precinct, Hill of the Nymphs",
+        "url": "https://topostext.org/place/380237SZeu",
+        "locator": "Gazetteer point 380237SZeu. Search control, no parcel boundaries."
+      }
+    ],
+    "buildFile": "src/city/hill-sites.js"
+  },
+  {
+    "id": "hills-nymphs-split",
+    "locate": "The Zeus precinct is a landmark on the east side of the observatory. Search the southern edge of the outcrop for paired stair and wheel tracks. Burnouf 10 cannot be distinguished here from other small ascents.",
+    "plan": "Try a stepped path beside a scored road in section. Preserve a change of level rather than assuming equal surfaces.",
+    "date": "An independent date and a connection with the saddle line remain unverified.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Dipylon, Athens Western Hills, Historical Maps",
+        "url": "https://athenswesternhills.org/en/3068-2/",
+        "locator": "Discussion of the spatial discrepancies in the 1849 map"
+      },
+      {
+        "title": "ToposText • Zeus precinct",
+        "url": "https://topostext.org/place/380237SZeu",
+        "locator": "Gazetteer control 380237SZeu, hill only"
+      }
+    ],
+    "shape": "point",
+    "geometry": [
+      [
+        -642.3,
+        -227.5
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 80
+  },
+  {
+    "id": "hills-nymphs-ridge",
+    "locate": "Unlocated. The quarry break and former slaughterhouse cannot be recovered from the diagram alone.",
+    "plan": "Retain separated segments either side of the lost rock. Test alternative directions at the fork without restoring a gate.",
+    "date": "Wheel markings outlasting their original route cannot date its construction.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Dipylon, Athens Western Hills, Historical Maps",
+        "url": "https://athenswesternhills.org/en/3068-2/",
+        "locator": "Discussion of the spatial discrepancies in the 1849 map"
+      }
+    ]
+  },
+  {
+    "id": "hills-melite-main",
+    "shape": "line",
+    "geometry": [
+      [
+        -525,
+        -35
+      ],
+      [
+        -512,
+        -120
+      ],
+      [
+        -504,
+        -210
+      ],
+      [
+        -535,
+        -318
+      ],
+      [
+        -570,
+        -405
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 85,
+    "locate": "The modeled valley fork and west edge of the Agora define a search corridor via the east foot of the hills. Do not snap it to the road labeled Melite Terrace.",
+    "plan": "Test a wheeled passage of at least 4 m near the exposure. Stop any junction restoration at the last observed frontage. Do not carry a Pompeion entrance backward in time.",
+    "date": "The proposed crossings connect exposures of different dates. A single route through all of them in 406 is still conjectural.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "G. V. Lalonde, Hesperia 75 (2006), Western Athens by A. Hooton",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/25067976.pdf#page=2",
+        "locator": "Fig. 1. See tools/western-hills.mjs for digitization, gazetteer controls and independent residuals."
+      }
+    ]
+  },
+  {
+    "id": "hills-heptachalkon-53",
+    "shape": "point",
+    "geometry": [
+      [
+        -843.5,
+        -532.8
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 40,
+    "locate": "Gazetteer anchor at 29 Poulopoulou between Aktaiou and Ephestiou. This medium-confidence point locates only one shrine in the proposed scheme.",
+    "plan": "Test the shrine walls and the underlying coroplast debris as separate phases. The two early squares offer alignment clues. No corner of street [53] is thereby fixed.",
+    "date": "Early shrine evidence predates the target. The fate of the frontage after Persian destruction does not establish the 406 route.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText • Poulopoulou 29 shrine",
+        "url": "https://topostext.org/place/380237XP29",
+        "locator": "Gazetteer point 380237XP29. Search control, no parcel boundaries."
+      }
+    ]
+  },
+  {
+    "id": "hills-heptachalkon-54",
+    "shape": "point",
+    "geometry": [
+      [
+        -843.5,
+        -532.8
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 155,
+    "locate": "Use 29 Poulopoulou as a neighborhood reference only. Check exposures at nos. 17–21 and both Amphiktyonos addresses in Deltion 21 fig. 15, 22 fig. 12 and 29 fig. 31.",
+    "plan": "Maintain a northwest to southeast working axis and the local 3.5–5 m range. Avoid fixing a postern on the extrapolation.",
+    "date": "Use by the fourth century is secure in Ficuciello n. 687. Earlier origin is possible but unsupported in the exposed surfaces.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText • Poulopoulou 29 shrine",
+        "url": "https://topostext.org/place/380237XP29",
+        "locator": "Gazetteer point 380237XP29. Search control, no parcel boundaries."
+      }
+    ]
+  },
+  {
+    "id": "hills-heptachalkon-55",
+    "locate": "Unlocated as a Classical street. Recover the later corner at Aktaiou 6–8 and Heptachalkou from Deltion 49 fig. 5, alongside Poulopoulou 18 in Deltion 24 fig. 26.",
+    "plan": "Retain the Hellenistic right angle for comparison with [54] and [56]. It does not justify regularizing the 406 blocks."
+  },
+  {
+    "id": "hills-heptachalkon-56",
+    "locate": "Unlocated. The likely northeast to southwest trace between Irakleidon and Vasilis is separate from wall and channel indications in the Amphiktyonos block.",
+    "plan": "Require a second pavement exposure before linking these elements or extending the channel through [55].",
+    "date": "Perpendicularity to the Piraeus axis gives an orientation but no building date.",
+    "decision": "unresolved"
+  },
+  {
+    "id": "hills-kollytos-main",
+    "shape": "line",
+    "geometry": [
+      [
+        -525,
+        -35
+      ],
+      [
+        -494,
+        -11
+      ],
+      [
+        -466,
+        16
+      ],
+      [
+        -427,
+        60
+      ],
+      [
+        -395,
+        82
+      ],
+      [
+        -353,
+        98
+      ]
+    ],
+    "precision": "fitted",
+    "uncertainty": 22,
+    "locate": "Use the modeled connection between the west approach and Areopagus pass. The later Iobacchoi pin lies 5.6 m on the Areopagus side of this alignment. The Amyneion point is 10.9 m from the centerline.",
+    "plan": "Keep 3.8 m of earth through the fitted shrine group. Branch on both sides. Avoid a formal piazza and a continuous raised footway. The DEM does not reproduce a uniform 5 percent longitudinal grade.",
+    "sources": [
+      {
+        "title": "ToposText • Iobacchoi clubhouse",
+        "url": "https://topostext.org/place/380237SIob",
+        "locator": "Gazetteer point 380237SIob. Search control, no parcel boundaries."
+      }
+    ],
+    "buildFile": "src/city/district-streets.js"
+  },
+  {
+    "id": "hills-kollytos-block",
+    "shape": "line",
+    "geometry": [
+      [
+        -494,
+        -11
+      ],
+      [
+        -466,
+        16
+      ],
+      [
+        -427,
+        60
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 65,
+    "locate": "Search both sides of the excavated central valley line. The composite plan in Kreuz fig. 3 records many periods on one sheet.",
+    "plan": "Place the early sacred boundaries first. Test disconnected fragments behind them with cross lanes left open wherever returns are uncertain.",
+    "date": "Early finds support occupation but cannot confirm the lot division visible on the composite plan.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText • Iobacchoi clubhouse",
+        "url": "https://topostext.org/place/380237SIob",
+        "locator": "Gazetteer point 380237SIob. Search control, no parcel boundaries."
+      }
+    ]
+  },
+  {
+    "id": "hills-kollytos-conduit",
+    "shape": "line",
+    "geometry": [
+      [
+        -494,
+        -11
+      ],
+      [
+        -466,
+        16
+      ],
+      [
+        -427,
+        60
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 40,
+    "locate": "Under the excavated valley road. Search for the earlier trunk separately from cisterns r9–r11 and the uphill supply on the Pnyx side.",
+    "plan": "Keep only a buried predecessor as a working hypothesis. No exposed fourth-century distribution pipes, basin chain or late sewer. A specific invert remains unregistered.",
+    "date": "Kreuz p. 40 distinguishes a sixth-century antecedent. The accepted element is the earlier supply corridor alone. The detailed rebuilt network is later.",
+    "decision": "compatible",
+    "sources": [
+      {
+        "title": "O. Dakoura-Vogiatzoglou, The Water Supply Network on the Western Hills of Athens (2017)",
+        "url": "https://www.academia.edu/42253023/The_Water_Supply_Network_on_the_Western_Hills_of_Athens_The_Kallirrhoe_Fountain_on_the_Pnyx_and_the_Antaiou_Street_Fountain_in_Petralona",
+        "locator": "pp. 97–106, figs. 20–43, notes 47, 49 and 60"
+      }
+    ]
+  },
+  {
+    "id": "hills-kollytos-triangle",
+    "shape": "polygon",
+    "geometry": [
+      [
+        -488.5,
+        -9.8
+      ],
+      [
+        -469.3,
+        -13
+      ],
+      [
+        -469.8,
+        8.2
+      ]
+    ],
+    "precision": "fitted",
+    "uncertainty": 20,
+    "locate": "Fit the wedge on the Areopagus side of the road beneath the later Iobacchoi hall, with its 19 × 11 m extent used only as a scale check. Ignore the alternative Herakles pin on the Nymphs.",
+    "plan": "Restore a polygonal enclosure with southern access and open center. Model a 3.88 × 3.90 m naiskos with 1.28 m threshold opening, 0.30 m sill and a separate stone setting. The wall repairs, roof and exterior heights are estimates. No hall or assigned deity.",
+    "sources": [
+      {
+        "title": "ToposText • Iobacchoi clubhouse",
+        "url": "https://topostext.org/place/380237SIob",
+        "locator": "Gazetteer point 380237SIob. Search control, no parcel boundaries."
+      },
+      {
+        "title": "W. Dörpfeld, Die Ausgrabungen am Westabhange der Akropolis II, AM 20 (1895)",
+        "url": "https://philipharland.com/greco-roman-associations/wp-content/uploads/D%C3%B6rpfeld-1895-Die-Ausgrabungen-Am-Westabhange-Der-Akropolis-II-Iobacchoi-building.pdf",
+        "locator": "pp. 163–171, figs. 1–6. Use surveyed relationships separately from the excavator’s cult attribution."
+      }
+    ],
+    "buildFile": "src/city/hill-sites.js"
+  },
+  {
+    "id": "hills-kollytos-amyneion",
+    "shape": "point",
+    "geometry": [
+      [
+        -449.9,
+        17.8
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 20,
+    "locate": "Place the search point south of the triangle on the eastern side of the valley route. Confirm the offset from the passage before drawing an irregular enclosure.",
+    "plan": "Study the simple recessed gate and an open votive area. No Imperial column pair. Avoid transferring the later association’s furniture.",
+    "date": "Kreuz pp. 41–42 distinguishes early activity from predominantly fifth-century and later structures. Allow a cult place in this district, with its exact perimeter and attribution still open.",
+    "decision": "compatible",
+    "sources": [
+      {
+        "title": "A. Körte, Das Heiligtum des Amynos (1896)",
+        "url": "https://philipharland.com/greco-roman-associations/wp-content/uploads/Koerte-1896-Amyneion-excavation-MDAIA.pdf",
+        "locator": "p. 287, Wilberg plan reference and dating argument"
+      }
+    ]
+  },
+  {
+    "id": "hills-kollytos-small",
+    "shape": "polygon",
+    "geometry": [
+      [
+        -491,
+        5.8
+      ],
+      [
+        -486.2,
+        0.8
+      ],
+      [
+        -479.3,
+        7.5
+      ],
+      [
+        -484.1,
+        12.4
+      ]
+    ],
+    "precision": "fitted",
+    "uncertainty": 20,
+    "locate": "Place opposite the triangular enclosure on the Pnyx side of the local road frame. The four corners are a model envelope. The 2 × 2.50 m shrine is the stronger dimension.",
+    "plan": "Keep the round stone separate from the naiskos. Open the wall toward the road. No named deity or larger lesche. The entrance, circular base profile and roof are trial forms.",
+    "sources": [
+      {
+        "title": "ToposText • Iobacchoi clubhouse",
+        "url": "https://topostext.org/place/380237SIob",
+        "locator": "Gazetteer point 380237SIob. Search control, no parcel boundaries."
+      }
+    ],
+    "buildFile": "src/city/hill-sites.js"
+  },
+  {
+    "id": "hills-kollytos-t",
+    "shape": "point",
+    "geometry": [
+      [
+        -488.7,
+        -13.3
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 35,
+    "locate": "Search the strip north of the later hall for T. The center represents a composite group of divisions. Scale and rotation are approximate. The independent Amyneion check misses by 12.3 m.",
+    "plan": "Keep the roadside range as a single unresolved frontage in the plan. Verify partitions, independent thresholds and occupational debris before restoring three workshops.",
+    "date": "The plan variants do not resolve a particular craft or an early operating date.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText • Iobacchoi clubhouse",
+        "url": "https://topostext.org/place/380237SIob",
+        "locator": "Gazetteer point 380237SIob. Search control, no parcel boundaries."
+      },
+      {
+        "title": "P.-A. Kreuz, Neighbourhood Dynamics (2023)",
+        "url": "https://www.degruyterbrill.com/document/doi/10.1515/9783111248097-003/pdf?licenseType=open-access#page=5",
+        "locator": "Fig. 3 and pp. 40–43. Single-anchor comparison in tools/western-hills.mjs against the later hall, checked against the Amyneion."
+      }
+    ]
+  },
+  {
+    "id": "hills-kollytos-press",
+    "shape": "point",
+    "geometry": [
+      [
+        -474.5,
+        0
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 25,
+    "locate": "Use the northwest corner of the old triangular precinct relative to the later club. The point locates the excavation area, not the pressing surface.",
+    "plan": "Separate the light-coated work surface from a possible receiving basin. Do not infer an entire workshop or a Dionysiac cult from that interpretation.",
+    "date": "Dörpfeld pp. 169–171 discusses changes in floor level and sides. The illustrated installation has no unambiguous sealed 406 surface.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText • Iobacchoi clubhouse",
+        "url": "https://topostext.org/place/380237SIob",
+        "locator": "Gazetteer point 380237SIob. Search control, no parcel boundaries."
+      },
+      {
+        "title": "W. Dörpfeld, Die Ausgrabungen am Westabhange der Akropolis II, AM 20 (1895)",
+        "url": "https://philipharland.com/greco-roman-associations/wp-content/uploads/D%C3%B6rpfeld-1895-Die-Ausgrabungen-Am-Westabhange-Der-Akropolis-II-Iobacchoi-building.pdf",
+        "locator": "pp. 163–171, figs. 1–6. Use surveyed relationships separately from the excavator’s cult attribution."
+      }
+    ]
+  },
+  {
+    "id": "hills-kollytos-g",
+    "locate": "Unlocated as an earlier lot. The composite map places G next to H at the northern end of the trench.",
+    "plan": "Record the mortgage stones and polygonal wall segments only in the later unit. They cannot supply a fifth-century owner or footprint."
+  },
+  {
+    "id": "hills-kollytos-h",
+    "locate": "Unlocated as a 406 property. H is paired with G near the north end of the valley excavation.",
+    "plan": "Retain the 31 m frontage for a study of later consolidation. Do not assume the parcel always had that depth or span."
+  },
+  {
+    "id": "hills-kollytos-aristodemos",
+    "locate": "Use the court on the Pnyx side below the minor sacred enclosure. The supposed owner and the earlier parcel remain unconfirmed. Scale and rotation are approximate. The independent Amyneion check misses by 12.3 m.",
+    "plan": "Exclude both the peristyle house and a speculative public plaza. Compare the later orthostates separately from the reused inscription.",
+    "shape": "point",
+    "geometry": [
+      [
+        -470.7,
+        33.1
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 40,
+    "sources": [
+      {
+        "title": "P.-A. Kreuz, Neighbourhood Dynamics (2023)",
+        "url": "https://www.degruyterbrill.com/document/doi/10.1515/9783111248097-003/pdf?licenseType=open-access#page=5",
+        "locator": "Fig. 3 and pp. 40–43. Single-anchor comparison in tools/western-hills.mjs against the later hall, checked against the Amyneion."
+      }
+    ]
+  },
+  {
+    "id": "hills-kollytos-fountain",
+    "locate": "Search at the south end of the later Aristodemos frontage for the small fountain foundation. The marker cannot separate waterworks of different phases. Scale and rotation are approximate. The independent Amyneion check misses by 12.3 m.",
+    "plan": "Keep a section showing rock and terracotta supply elements distinct from the fountain masonry. Exclude the reconstructed later façade.",
+    "sources": [
+      {
+        "title": "O. Dakoura-Vogiatzoglou, The Water Supply Network on the Western Hills of Athens (2017)",
+        "url": "https://www.academia.edu/42253023/The_Water_Supply_Network_on_the_Western_Hills_of_Athens_The_Kallirrhoe_Fountain_on_the_Pnyx_and_the_Antaiou_Street_Fountain_in_Petralona",
+        "locator": "pp. 97–106, figs. 20–43, notes 47, 49 and 60"
+      },
+      {
+        "title": "P.-A. Kreuz, Neighbourhood Dynamics (2023)",
+        "url": "https://www.degruyterbrill.com/document/doi/10.1515/9783111248097-003/pdf?licenseType=open-access#page=5",
+        "locator": "Fig. 3 and pp. 40–43. Single-anchor comparison in tools/western-hills.mjs against the later hall, checked against the Amyneion."
+      }
+    ],
+    "shape": "point",
+    "geometry": [
+      [
+        -460.4,
+        42.4
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 40
+  },
+  {
+    "id": "hills-kollytos-greek",
+    "locate": "Match the later peristyle in fig. 10 to the Areopagus side of fig. 3. The reference is the court group, not a corner or a fifth-century predecessor. Scale and rotation are approximate. The independent Amyneion check misses by 12.3 m.",
+    "plan": "Compare its north portico, northwest dining room, short returns and recessed entrance only in the later phase. No mosaic or reconstructed upper floor.",
+    "shape": "point",
+    "geometry": [
+      [
+        -395.6,
+        18.9
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 45,
+    "sources": [
+      {
+        "title": "P.-A. Kreuz, Neighbourhood Dynamics (2023)",
+        "url": "https://www.degruyterbrill.com/document/doi/10.1515/9783111248097-003/pdf?licenseType=open-access#page=5",
+        "locator": "Fig. 3 and pp. 40–43. Single-anchor comparison in tools/western-hills.mjs against the later hall, checked against the Amyneion."
+      }
+    ]
+  },
+  {
+    "id": "hills-kollytos-east-house",
+    "locate": "Use the Greek Mosaic house as reference and search directly east. There is no independently controlled centroid for this adjacent house. Scale and rotation are approximate. The independent Amyneion check misses by 12.3 m.",
+    "plan": "Check the courtyard edge against original trench levels before treating it as evidence for a colonnaded room or shared boundary.",
+    "date": "Contiguity on a multi-period plan cannot establish contemporaneity with the neighboring house or a fifth-century predecessor.",
+    "decision": "unresolved",
+    "shape": "point",
+    "geometry": [
+      [
+        -395.6,
+        18.9
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 70,
+    "sources": [
+      {
+        "title": "P.-A. Kreuz, Neighbourhood Dynamics (2023)",
+        "url": "https://www.degruyterbrill.com/document/doi/10.1515/9783111248097-003/pdf?licenseType=open-access#page=5",
+        "locator": "Fig. 3 and pp. 40–43. Single-anchor comparison in tools/western-hills.mjs against the later hall, checked against the Amyneion."
+      }
+    ]
+  },
+  {
+    "id": "hills-kollytos-south-house",
+    "locate": "Search south of the Greek Mosaic house. The marker locates the neighboring later court. No independent position or phase for this property. Scale and rotation are approximate. The independent Amyneion check misses by 12.3 m.",
+    "plan": "Keep the southern lot separate from both the mosaic property and the street shrine. Recover a foundation trench before supplying a shared wall.",
+    "date": "The composite plan lacks a securely associated floor deposit for this unit.",
+    "decision": "unresolved",
+    "shape": "point",
+    "geometry": [
+      [
+        -395.6,
+        18.9
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 70,
+    "sources": [
+      {
+        "title": "P.-A. Kreuz, Neighbourhood Dynamics (2023)",
+        "url": "https://www.degruyterbrill.com/document/doi/10.1515/9783111248097-003/pdf?licenseType=open-access#page=5",
+        "locator": "Fig. 3 and pp. 40–43. Single-anchor comparison in tools/western-hills.mjs against the later hall, checked against the Amyneion."
+      }
+    ]
+  },
+  {
+    "id": "hills-kollytos-parrot",
+    "locate": "Search the large southern house group on the Pnyx side. The placement refers to the later complex, not a pavement edge. Scale and rotation are approximate. The independent Amyneion check misses by 12.3 m.",
+    "plan": "Keep the limestone orthostates and the much later bird pavement in separate phases. Neither appears in the target assembly.",
+    "shape": "point",
+    "geometry": [
+      [
+        -446.7,
+        63.3
+      ]
+    ],
+    "precision": "area",
+    "uncertainty": 45,
+    "sources": [
+      {
+        "title": "P.-A. Kreuz, Neighbourhood Dynamics (2023)",
+        "url": "https://www.degruyterbrill.com/document/doi/10.1515/9783111248097-003/pdf?licenseType=open-access#page=5",
+        "locator": "Fig. 3 and pp. 40–43. Single-anchor comparison in tools/western-hills.mjs against the later hall, checked against the Amyneion."
+      }
+    ]
+  }
+]

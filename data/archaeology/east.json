@@ -1,0 +1,1259 @@
+{
+  "sources": [
+    {
+      "id": "east-catalogue",
+      "title": "S. Eleftheratou (ed.), Το Μουσείο και η Ανασκαφή, exhibition catalogue, Athens 2006",
+      "url": "https://www.academia.edu/8768166/%CE%A3%CF%84%CE%B1%CE%BC%CE%B1%CF%84%CE%AF%CE%B1_%CE%95%CE%BB%CE%B5%CF%85%CE%B8%CE%B5%CF%81%CE%AC%CF%84%CE%BF%CF%85_%CE%B5%CF%80%CE%B9%CE%BC_%CE%A4%CE%BF_%CE%9C%CE%BF%CF%85%CF%83%CE%B5%CE%AF%CE%BF_%CE%BA%CE%B1%CE%B9_%CE%B7_%CE%91%CE%BD%CE%B1%CF%83%CE%BA%CE%B1%CF%86%CE%AE_%CE%95%CF%85%CF%81%CE%AE%CE%BC%CE%B1%CF%84%CE%B1_%CE%B1%CF%80%CF%8C_%CF%84%CE%BF_%CF%87%CF%8E%CF%81%CE%BF_%CE%B1%CE%BD%CE%AD%CE%B3%CE%B5%CF%81%CF%83%CE%B7%CF%82_%CF%84%CE%BF%CF%85_%CE%9D%CE%AD%CE%BF%CF%85_%CE%9C%CE%BF%CF%85%CF%83%CE%B5%CE%AF%CE%BF%CF%85_%CF%84%CE%B7%CF%82_%CE%91%CE%BA%CF%81%CF%8C%CF%80%CE%BF%CE%BB%CE%B7%CF%82_%CE%9A%CE%B1%CF%84%CE%AC%CE%BB%CE%BF%CE%B3%CE%BF%CF%82_%CE%88%CE%BA%CE%B8%CE%B5%CF%83%CE%B7%CF%82_%CE%91%CE%B8%CE%AE%CE%BD%CE%B1_2006"
+    },
+    {
+      "id": "east-eleftheratou",
+      "title": "S. Eleftheratou, The “Makriyiannis Plot”, in H. Saradi (ed.), Byzantine Athens, 2021, pp. 74–103",
+      "url": "https://www.academia.edu/46928071/The_Makriyiannis_Plot_Transformations_of_the_Urban_Landscape_during_Late_Antiquity_in_H_Saradi_ed_Byzantine_Athens_Athens_2021_74_103"
+    },
+    {
+      "id": "east-th-museum",
+      "title": "Acropolis Museum, House Θ",
+      "url": "https://www.theacropolismuseum.gr/en/buildings/house-th"
+    },
+    {
+      "id": "east-lambda-museum",
+      "title": "Acropolis Museum, Due to a disaster, Cistern III",
+      "url": "https://www.theacropolismuseum.gr/en/exhibits/due-disaster"
+    },
+    {
+      "id": "east-mak99",
+      "title": "Eleftheratou and Saraga, 1997–99 museum excavation, AD 54, pp. 45–56, AGO summary",
+      "url": "https://chronique.efa.gr/?id=8637&r=report"
+    },
+    {
+      "id": "east-mak00",
+      "title": "Eleftheratou and Saraga, 2000 museum excavation, AD 55, pp. 49–56, AGO summary",
+      "url": "https://chronique.efa.gr/?id=1705&r=report"
+    },
+    {
+      "id": "east-mak04",
+      "title": "Eleftheratou, 2004 museum excavation, AD 56–59, pp. 147–152, AGO summary",
+      "url": "https://chronique.efa.gr/?id=2116&r=report"
+    },
+    {
+      "id": "east-mak05",
+      "title": "Eleftheratou, 2005 museum excavation, AGO 4021",
+      "url": "https://chronique.efa.gr/?id=4021&r=report"
+    },
+    {
+      "id": "east-mak07",
+      "title": "Eleutheratou, 2007 museum excavation, AGO 5206",
+      "url": "https://chronique.efa.gr/?id=5206&r=report"
+    },
+    {
+      "id": "east-phalirou",
+      "title": "A. Kokkoliou, Phalirou roadworks, AD 51, pp. 49–50, via BCH 125.2 (2001), p. 797",
+      "url": "https://chronique.efa.gr/?id=9220&r=report"
+    },
+    {
+      "id": "east-faleron",
+      "title": "Aleksaki Mantzouka, Michalopoulos and Charami, 5 Faleron Street, AGO 8552",
+      "url": "https://chronique.efa.gr/?id=8552&r=report"
+    },
+    {
+      "id": "east-binder",
+      "title": "J. Binder, The Monuments and Sites of Athens, annotated topographical catalogue and excavation chronicle, Dipylon",
+      "url": "https://dipylon.org/pdfjs/web/Judith_Binder_Monuments.html.pdf"
+    },
+    {
+      "id": "east-z-topos",
+      "title": "ToposText and J. Binder, Building Z, gazetteer entry 380237BBlZ",
+      "url": "https://topostext.org/place/380237BBlZ"
+    },
+    {
+      "id": "east-y-topos",
+      "title": "ToposText and J. Binder, Building Y, gazetteer entry 380237BBlY",
+      "url": "https://topostext.org/place/380237BBlY"
+    },
+    {
+      "id": "east-z-strata",
+      "title": "Funde im inneren Kerameikos, Reichert sample, pp. 5–7, stratigraphy of Building Z",
+      "url": "https://reichert-verlag.de/media/pdf/9783954902903_sample.pdf"
+    },
+    {
+      "id": "east-z-entrance",
+      "title": "More Than Meets the Eye, CAMWS 2015 abstract on Building Z",
+      "url": "https://camws.org/sites/default/files/meeting2015/Abstracts2015/263.BuildingZ.pdf"
+    },
+    {
+      "id": "east-ker78",
+      "title": "U. Knigge, Kerameikos 1978 campaign, BCH summary, AGO 21199",
+      "url": "https://chronique.efa.gr/?id=21199&r=report"
+    },
+    {
+      "id": "east-ker79",
+      "title": "U. Knigge, Kerameikos 1979 campaign, BCH summary, AGO 20728",
+      "url": "https://chronique.efa.gr/?id=20728&r=report"
+    },
+    {
+      "id": "east-ker82",
+      "title": "U. Knigge, Kerameikos 1982 campaign, BCH summary, AGO 20240",
+      "url": "https://chronique.efa.gr/?id=20240&r=report"
+    },
+    {
+      "id": "east-ker91",
+      "title": "U. Knigge, Kerameikos 1991 campaign, BCH summary, AGO 16551",
+      "url": "https://chronique.efa.gr/?id=16551&r=report"
+    },
+    {
+      "id": "east-ker92",
+      "title": "German Institute, Kerameikos 1992 campaign, BCH summary, AGO 16391",
+      "url": "https://chronique.efa.gr/?id=16391&r=report"
+    },
+    {
+      "id": "east-peiraios",
+      "title": "Ch. Stoupa, 78 Peiraios Street, AGO 2176",
+      "url": "https://chronique.efa.gr/?id=2176&r=report"
+    },
+    {
+      "id": "east-tripod",
+      "title": "Tripodon excavation, BCH 118.2 (1994), p. 702, AGO 13675",
+      "url": "https://chronique.efa.gr/?id=13675&r=report"
+    },
+    {
+      "id": "east-tripod91",
+      "title": "Tripodon excavation, BCH 116.2 (1992), p. 840, AGO 16442",
+      "url": "https://chronique.efa.gr/?id=16442&r=report"
+    },
+    {
+      "id": "east-syntagma",
+      "title": "A. Pariente, Syntagma Metro work, BCH 118.2 (1994), p. 702, AGO 13677",
+      "url": "https://chronique.efa.gr/?id=13677&r=report"
+    },
+    {
+      "id": "east-kotzia",
+      "title": "ToposText, Kotzia Square excavation, 380237XKot",
+      "url": "https://topostext.org/place/380237XKot"
+    },
+    {
+      "id": "east-houses75",
+      "title": "Athens housing and Hermou workshops, ArchDelt 30 (1975), pp. 17–27, BCH summary, AGO 19893",
+      "url": "https://chronique.efa.gr/?id=19893&r=report"
+    },
+    {
+      "id": "east-ker90",
+      "title": "U. Knigge, Kerameikos 1990, BCH summary, AGO 16547",
+      "url": "https://chronique.efa.gr/?id=16547&r=report"
+    },
+    {
+      "id": "east-ker95",
+      "title": "German Institute, Sacred Gate campaign 1995, AGO 13886",
+      "url": "https://chronique.efa.gr/?id=13886&r=report"
+    },
+    {
+      "id": "east-ker02",
+      "title": "J. Stroszeck, Dromos investigation reported in Kerameikos 2002, AGO 9040",
+      "url": "https://chronique.efa.gr/?id=9040&r=report"
+    },
+    {
+      "id": "east-ker04",
+      "title": "W.-D. Niemeier and J. Stroszeck, 2003 excavations reported in Kerameikos 2004, AGO 8629",
+      "url": "https://chronique.efa.gr/?id=8629&r=report"
+    },
+    {
+      "id": "east-ker05",
+      "title": "W.-D. Niemeier and T. Mattern, Sacred Gate 2005, AGO 86",
+      "url": "https://chronique.efa.gr/?id=86&r=report"
+    },
+    {
+      "id": "east-ker12",
+      "title": "J. Stroszeck, Kerameikos 2012, AGO 2976",
+      "url": "https://chronique.efa.gr/?id=2976&r=report"
+    },
+    {
+      "id": "east-ker13",
+      "title": "J. Stroszeck, Kerameikos 2013, AGO 4288",
+      "url": "https://chronique.efa.gr/?id=4288&r=report"
+    },
+    {
+      "id": "east-ker21",
+      "title": "J. Stroszeck, Kerameikos 2021, AGO 17197",
+      "url": "https://chronique.efa.gr/?id=17197&r=report"
+    },
+    {
+      "id": "east-kotzia85",
+      "title": "Kotzia Square rescue excavations, Route d’Acharnes, AGO 19197",
+      "url": "https://chronique.efa.gr/?id=19197&r=report"
+    }
+  ],
+  "finds": [
+    {
+      "id": "east-theta",
+      "name": "House Θ, earliest residence",
+      "area": "Makrygianni",
+      "kind": "house",
+      "period": "Late fifth century BCE, c. 420–400 foundation range",
+      "fit": "compatible",
+      "location": "SW museum site, Hatzichristou properties at NMA-I × NMA-II, south side of I.",
+      "evidence": "A small courtyard served rooms including andron 7 and antechamber 8. Dressed limestone in polygonal joints survives in the foundations of the southern group. Repeated installations had ritual deposits.",
+      "limits": "A grave in passage 9 may predate residential use, so this may still be a building site in 406. Do not import the third-century BCE yard laundry, Roman enlargement or brick-banded sixth-century CE walls.",
+      "sources": [
+        "east-th-museum",
+        "east-mak04",
+        "east-mak05",
+        "east-catalogue",
+        "east-eleftheratou"
+      ],
+      "locator": "AGO 2116 figs. 1–2, 4021 fig. 2, catalogue figs. 4–5 and pp. 52–53, Eleftheratou 2021 pp. 75–76"
+    },
+    {
+      "id": "east-theta-south",
+      "name": "House Θ, southern approach and room 10",
+      "area": "Makrygianni",
+      "kind": "context",
+      "period": "Classical to Hellenistic",
+      "fit": "uncertain",
+      "location": "Southern limit of the museum excavation beneath a sixth-century CE room, just south of Θ rooms 7–8.",
+      "evidence": "Elongated space 9 immediately west of 10 may have led inward from a street south of the house. Room 10 opens towards the banquet suite.",
+      "limits": "The trench stops short of the property line. Show any reconstructed doorway as inferred. Exclude the marble and terracotta star floor of c. 100 BCE.",
+      "sources": [
+        "east-mak05"
+      ],
+      "locator": "AGO 4021 fig. 2, rooms 7–10"
+    },
+    {
+      "id": "east-theta-andron",
+      "name": "House Θ, andron and vestibule",
+      "area": "Makrygianni",
+      "kind": "context",
+      "period": "Fifth–fourth centuries BCE",
+      "fit": "uncertain",
+      "location": "Rooms 7–8 north of the proposed southern entrance group.",
+      "evidence": "Distinct panels of pebble and marble in the dining room, raised perimeter at the reclining couches, adjoining antechamber.",
+      "limits": "The floor belongs to a range spanning 406. Make the decorative surface switchable and keep it separate from the much later mosaic in room 10.",
+      "sources": [
+        "east-th-museum",
+        "east-mak04",
+        "east-mak05",
+        "east-catalogue"
+      ],
+      "locator": "2006 figs. 5–6 and pp. 106–107, AGO 2116 fig. 2 and 4021 fig. 2"
+    },
+    {
+      "id": "east-theta-grave",
+      "name": "Grave under the Θ access route",
+      "area": "Makrygianni",
+      "kind": "context",
+      "period": "Final quarter of fifth century BCE",
+      "fit": "uncertain",
+      "location": "Within the excavated corridor of House Θ.",
+      "evidence": "A disturbed tile burial held burnt bone and vessels, a ring, loom weights and knucklebones. The excavator relates it tentatively to the sequence before the house.",
+      "limits": "Buried context, neither street furniture nor household inventory. The date does not fix a construction year.",
+      "sources": [
+        "east-mak05"
+      ],
+      "locator": "AGO 4021 figs. 1–3"
+    },
+    {
+      "id": "east-kappa",
+      "name": "House Κ",
+      "area": "Makrygianni",
+      "kind": "house",
+      "period": "Classical walls and c. 425 BCE ritual assemblage",
+      "fit": "compatible",
+      "location": "North of the Μ investigation on the west side of museum Road II.",
+      "evidence": "Fragmentary walls sealed under later activity. Ritual deposit NMA 17 includes small oil vessels and miniature unpainted cooking pots, including pieces NMA 409 and 401.",
+      "limits": "Deposit constrains occupation, not overall footprint or ceiling height. Keep the offering under the floor and the later drain out of this phase.",
+      "sources": [
+        "east-mak04",
+        "east-catalogue"
+      ],
+      "locator": "AGO 2116, western investigations, 2006 fig. 4 and pp. 52–55, NMA 17"
+    },
+    {
+      "id": "east-mu",
+      "name": "House Μ",
+      "area": "Makrygianni",
+      "kind": "house",
+      "period": "Classical",
+      "fit": "uncertain",
+      "location": "West of NMA-II, south of the Κ investigation.",
+      "evidence": "The western limit was clarified over much older Middle Helladic remains. The excavator identifies a house.",
+      "limits": "Resolve the excavated boundary with the phase plan before extending party walls. The early room below it is unrelated.",
+      "sources": [
+        "east-mak04",
+        "east-catalogue"
+      ],
+      "locator": "AGO 2116, western investigations, 2006 fig. 4"
+    },
+    {
+      "id": "east-lambda",
+      "name": "House Λ, earliest north wall",
+      "area": "Makrygianni",
+      "kind": "house",
+      "period": "Classical–Hellenistic fabric, multiple subsequent phases",
+      "fit": "uncertain",
+      "location": "West part of museum site, northwest of Sector 4, next to the 1980 trench. Identification by Cistern III.",
+      "evidence": "Large worked limestone blocks form a polygonal north wall. The house above the cistern has a foundation offering in the early third century BCE and a destruction assemblage around 86 BCE.",
+      "limits": "The wall date is broad. Do not assign the shop hypothesis, tokens, beehives or cistern equipment to 406.",
+      "sources": [
+        "east-mak00",
+        "east-catalogue",
+        "east-lambda-museum"
+      ],
+      "locator": "AGO 1705, final paragraph, catalogue fig. 4 and figs. 17–18, Museum Cistern III"
+    },
+    {
+      "id": "east-sigma",
+      "name": "House Σ, dining floor",
+      "area": "Makrygianni",
+      "kind": "house",
+      "period": "Classical–Hellenistic",
+      "fit": "uncertain",
+      "location": "House Σ on the southern portion of the multi-phase museum plan.",
+      "evidence": "The excavation catalogue singles out a mosaic andron. Fragments of a Classical dining floor east of later NMA-III are a potential match.",
+      "limits": "Verify that correspondence and precise floor phase on the excavation drawings. Count no second house for the unidentified floor until then.",
+      "sources": [
+        "east-catalogue",
+        "east-mak04"
+      ],
+      "locator": "2006 fig. 4 and pp. 14–15, AGO 2116 southern excavations"
+    },
+    {
+      "id": "east-omicron",
+      "name": "House Ο, dining floor",
+      "area": "Makrygianni",
+      "kind": "house",
+      "period": "Classical–Hellenistic",
+      "fit": "uncertain",
+      "location": "Makrygianni excavation, Ο on the colour-coded general plan.",
+      "evidence": "A mosaic was found in the banquet room of a further identified house, one of only three named examples in the catalogue’s account of these phases.",
+      "limits": "Register the phase and geometry separately. The description does not date this pavement to the fifth century or establish its motif.",
+      "sources": [
+        "east-catalogue"
+      ],
+      "locator": "2006 fig. 4 and pp. 14–15"
+    },
+    {
+      "id": "east-under-a",
+      "name": "Walls beneath Roman House Α",
+      "area": "Makrygianni",
+      "kind": "block",
+      "period": "Late fifth century BCE",
+      "fit": "compatible",
+      "location": "Sector 1, east wing of the later House Α, below room 9 south of Road I.",
+      "evidence": "Walls under a deposit of marble chippings establish building activity on this parcel.",
+      "limits": "Function unresolved. Do not use the marble workshop or Roman peristyle to reconstruct the earlier plan.",
+      "sources": [
+        "east-mak00",
+        "east-mak04"
+      ],
+      "locator": "AGO 1705 fig. 2 room 9, AGO 2116 fig. 6"
+    },
+    {
+      "id": "east-under-e",
+      "name": "Polygonal construction under the later hall",
+      "area": "Makrygianni",
+      "kind": "block",
+      "period": "Probably fifth century BCE",
+      "fit": "uncertain",
+      "location": "Sector 3, beneath rooms near the north retaining wall of the much later Building Ε.",
+      "evidence": "Tests below later floors reached a wall built with substantial dressed limestone blocks in polygonal arrangement.",
+      "limits": "A wall alone cannot identify use, and the apsidal or round hall overhead belongs to a later horizon.",
+      "sources": [
+        "east-mak00"
+      ],
+      "locator": "AGO 1705, Sector 3 soundings near Ε"
+    },
+    {
+      "id": "east-under-a-prime",
+      "name": "Room beneath the later casting pits",
+      "area": "Makrygianni",
+      "kind": "context",
+      "period": "Fourth century BCE",
+      "fit": "excluded",
+      "location": "South of the museum in the later House Α′ area, below a Roman foundry.",
+      "evidence": "An isolated room with two pits on its west contained associated cooking and table wares.",
+      "limits": "Both this domestic phase and the later bronze casting are too late to furnish a 406 household.",
+      "sources": [
+        "east-mak07"
+      ],
+      "locator": "AGO 5206 item 2, figs. 3–4"
+    },
+    {
+      "id": "east-nma-blocks",
+      "name": "Terraced domestic blocks",
+      "area": "Makrygianni",
+      "kind": "block",
+      "period": "Late fifth century BCE onward",
+      "fit": "compatible",
+      "location": "Slope south of the Dionysus precinct, between the two climbing local roads.",
+      "evidence": "Irregular blocks step in both axes. Narrow entrances connect small courts and surrounding rooms. Unfired brick rested on stone bases. Clay and compacted soil dominate room floors, with harder pebbled or terracotta court surfaces.",
+      "limits": "Shared Classical–Hellenistic description. Treat upper floors, separate workshop doors and plaster or mosaic floors as case-specific. The combined plan contains 17 roads across many dates.",
+      "sources": [
+        "east-catalogue",
+        "east-eleftheratou"
+      ],
+      "locator": "2006 pp. 12–15 fig. 4, 2021 p. 74 fig. 1"
+    },
+    {
+      "id": "east-nma-i",
+      "name": "NMA-I transverse road",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Earliest segment late fifth century BCE",
+      "fit": "compatible",
+      "location": "East to west across museum land, north of Θ, towards the western quarters and Agora.",
+      "evidence": "The southwest extension crosses II. Removal of an eastern section moved the known origin earlier than the preliminary fourth-century attribution. A reported width is 3.5–4.5 m.",
+      "limits": "Widths vary with phase. Do not assume the later broadening, large sewer or a straight continuation through unexcavated blocks.",
+      "sources": [
+        "east-mak99",
+        "east-mak04",
+        "east-catalogue",
+        "east-eleftheratou"
+      ],
+      "locator": "AGO 8637 fig. 20 and 2116 fig. 1, 2006 fig. 4, 2021 note 22"
+    },
+    {
+      "id": "east-nma-ii",
+      "name": "NMA-II western ascent",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Oldest alignment late fifth century BCE",
+      "fit": "compatible",
+      "location": "Intersection with I at Θ, extending north past the west of Sector 2 to the museum entrance stairs.",
+      "evidence": "An uphill road, about 4 m wide in the preliminary account, continued north between buildings. It approached the same sanctuary as METRO-I.",
+      "limits": "Do not transfer later flanking walls or a drain incorporating Roman sculpture to 406. Road edges evolved, especially south of the junction.",
+      "sources": [
+        "east-mak99",
+        "east-mak04",
+        "east-mak05",
+        "east-mak07",
+        "east-catalogue"
+      ],
+      "locator": "AGO 8637 fig. 20, 2116 western trenches, 4021 fig. 4, 5206 fig. 6, 2006 fig. 4"
+    },
+    {
+      "id": "east-metro-i",
+      "name": "METRO-I eastern ascent",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Fifth century BCE onward",
+      "fit": "compatible",
+      "location": "Acropolis Metro trench to the Dionysus precinct, east of NMA-II and distinct from METRO-IV.",
+      "evidence": "Converges with the second climb outside the sanctuary and meets NMA-I. The local streets were unpaved, subject to wheel wear and generally lacked sidewalks.",
+      "limits": "Verify actual ruts per segment. Do not transfer offsets and drains from later widening or the eastern bath at the junction.",
+      "sources": [
+        "east-catalogue",
+        "east-eleftheratou",
+        "east-binder"
+      ],
+      "locator": "2006 figs. 4, 8 and cat. 22, 2021 p. 74, Binder 579"
+    },
+    {
+      "id": "east-metro-pipe",
+      "name": "METRO-I water conduit",
+      "area": "Makrygianni",
+      "kind": "water",
+      "period": "Second half of fifth century BCE",
+      "fit": "compatible",
+      "location": "Along the Metro ascent. Other fragments found southeast of Sector 1.",
+      "evidence": "The catalogued cylindrical terracotta supply sections measure 0.57 m long and 0.108 m across. A longer run was found in the Metro excavation.",
+      "limits": "Buried water supply, distinct from the large later waste drains. Do not automatically join all finds to one line.",
+      "sources": [
+        "east-catalogue",
+        "east-mak00"
+      ],
+      "locator": "2006 cat. 22, M 2564 A–Γ and M 2565 A–B, AGO 1705 southeast extension"
+    },
+    {
+      "id": "east-metro-iv",
+      "name": "METRO-IV cross-town artery",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Late fifth century BCE urban network",
+      "fit": "compatible",
+      "location": "Near present Makrygianni Street, crossing NMA-I east of the uphill lanes.",
+      "evidence": "Links the Acharnian direction in the north through the eastern city towards Phaleron. A separate excavated stretch lies near Dionysiou Areopagitou and Vyronos.",
+      "limits": "The connected route is interpretive between exposures. Museum NMA-IV is a different street of later date.",
+      "sources": [
+        "east-catalogue",
+        "east-eleftheratou",
+        "east-binder"
+      ],
+      "locator": "2006 pp. 12–13 fig. 4, 2021 p. 74, Binder 579B"
+    },
+    {
+      "id": "east-nma-iii",
+      "name": "NMA-III, later southern street",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "End of fourth century BCE to late third century CE",
+      "fit": "excluded",
+      "location": "Southern museum plot, west of a fragmentary andron.",
+      "evidence": "Removal of its surfaces established the lower bound on street use. Subsequently absorbed by an expanding residence.",
+      "limits": "Do not use as a partition of the 406 parcels. Far later interventions also covered many earlier lanes.",
+      "sources": [
+        "east-mak04",
+        "east-eleftheratou"
+      ],
+      "locator": "AGO 2116 southern trenches, Eleftheratou 2021 p. 75 note 21"
+    },
+    {
+      "id": "east-nma-iv",
+      "name": "NMA-IV, later cross lane",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Third century BCE to fourth century CE",
+      "fit": "excluded",
+      "location": "North side of Sector 2, running east from Road II.",
+      "evidence": "East–west lane about 3 m wide, also the south limit of Sector 3 in the excavation.",
+      "limits": "Keep off the 406 layout. The north–south Phaleron route METRO-IV is separately numbered.",
+      "sources": [
+        "east-mak00"
+      ],
+      "locator": "AGO 1705, Sectors 2–3"
+    },
+    {
+      "id": "east-phalirou-edge",
+      "name": "Phalirou road edge",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Classical into Roman",
+      "fit": "uncertain",
+      "location": "Beginning of modern Phalirou Street.",
+      "evidence": "Roadside retaining fabric was exposed in service works on the likely route towards the sea gate and Phaleron.",
+      "limits": "The local segment is attested. An unbroken straight road and named gate are reconstructions.",
+      "sources": [
+        "east-phalirou",
+        "east-binder"
+      ],
+      "locator": "Kokkoliou AD 51 pp. 49–50, Binder 579–580"
+    },
+    {
+      "id": "east-phalirou-poros",
+      "name": "Phalirou corner building",
+      "area": "Makrygianni",
+      "kind": "block",
+      "period": "Probably fifth century BCE",
+      "fit": "uncertain",
+      "location": "At Hatzichristou and Phalirou.",
+      "evidence": "Roadworks exposed a poros building near the sea-bound route.",
+      "limits": "No secure domestic identification. Protect the footprint from default housing pending plan recovery.",
+      "sources": [
+        "east-phalirou"
+      ],
+      "locator": "AGO 9220, first paragraph"
+    },
+    {
+      "id": "east-faleron-five",
+      "name": "5 Faleron Street, early domestic remains",
+      "area": "Makrygianni",
+      "kind": "house",
+      "period": "Classical",
+      "fit": "uncertain",
+      "location": "5 Faleron Street, southeast of an exposed ancient road edge.",
+      "evidence": "Five walls and crushed stone predate the Hellenistic group. The road survives in a 6.20 by 0.60 m exposure with repairs.",
+      "limits": "The exposure is not the road width. Three houses sharing a court and twelve rooms are Hellenistic, with a villa occupying the later frontage.",
+      "sources": [
+        "east-faleron"
+      ],
+      "locator": "AGO 8552, excavation overview and Classical phase"
+    },
+    {
+      "id": "east-z2",
+      "name": "Building Z2, courtyard residence",
+      "area": "Kerameikos",
+      "kind": "house",
+      "period": "c. 420/410–400 BCE",
+      "fit": "compatible",
+      "location": "Inside the wall immediately south of the Sacred Gate, west of Y. ToposText site point 37.978030 N, 23.718300 E.",
+      "evidence": "A large court (Hof 2) surrounded by rooms. The first reports describe rectangular rooms on stone socles supporting mudbrick and a western foundation of polygonal limestone for the Classical complex. Entrance orientation reportedly continued from Z1.",
+      "limits": "Use Knigge’s Z2 drawing for dimensions. The site point is not a corner. Resolve attribution of individual footings between Z1 and Z2. Never import the plan or occupational interpretation of Z3.",
+      "sources": [
+        "east-z-topos",
+        "east-z-strata",
+        "east-ker78",
+        "east-z-entrance"
+      ],
+      "locator": "Reichert pp. 6–7 nn. 37–40 citing Knigge 2005, Der Bau Z pp. 28–48, Beilage 4 and pp. 146–167. AGO 21199 figs. 22–23"
+    },
+    {
+      "id": "east-z2-floor",
+      "name": "Building Z2, disputed court surface",
+      "area": "Kerameikos",
+      "kind": "context",
+      "period": "Stratigraphic ambiguity around 400 BCE",
+      "fit": "uncertain",
+      "location": "Hof 2, layer 10 over a robber pit in the earlier building.",
+      "evidence": "A continuous poros layer overlies fragments whose possible date extends into the early fourth century. The publication treats this as an unresolved detail.",
+      "limits": "Do not render an unquestioned cut-slab court or redate the entire house from the sherds.",
+      "sources": [
+        "east-z-strata"
+      ],
+      "locator": "Reichert p. 7, PS 2 and 4.250, notes 39–40"
+    },
+    {
+      "id": "east-z1",
+      "name": "Building Z1, rooms O1 and P1",
+      "area": "Kerameikos",
+      "kind": "house",
+      "period": "Predecessor destroyed around 420 BCE",
+      "fit": "excluded",
+      "location": "Same plot as Z2 south of the gate. Remains above a much earlier Eridanos channel.",
+      "evidence": "Early red wall finish reported. Rooms O1 and P1 had fine ceramics, including a prize amphora at P1’s south wall. O1 measured 3 by 2.20–2.70 m and P1 3 by 2.70 m.",
+      "limits": "Do not transfer rooms, vessels or a supposed dining function into Z2. The early report does not tie the finish to a specific room.",
+      "sources": [
+        "east-ker79",
+        "east-ker82",
+        "east-z-strata",
+        "east-z-entrance"
+      ],
+      "locator": "AGO 20728, 20240 fig. 11, Reichert pp. 5–6 notes 28–32, Knigge Beilage 3"
+    },
+    {
+      "id": "east-z3",
+      "name": "Building Z3, later two-court complex",
+      "area": "Kerameikos",
+      "kind": "block",
+      "period": "Third quarter of fourth century BCE",
+      "fit": "excluded",
+      "location": "On reused foundations of Z2.",
+      "evidence": "Two entrances and courts, a narrow corridor and roughly 22 rooms including a line of elongated southern spaces characterize a distinct rebuilding.",
+      "limits": "Keep this conspicuous published plan, mosaics and disputed commercial activities out of the fifth-century residence.",
+      "sources": [
+        "east-z-strata"
+      ],
+      "locator": "Reichert p. 7, Bau Z 3, notes 41–46"
+    },
+    {
+      "id": "east-y",
+      "name": "Building Y1, earliest occupation",
+      "area": "Kerameikos",
+      "kind": "block",
+      "period": "Second half of fifth century BCE",
+      "fit": "compatible",
+      "location": "East of Z and south of the Sacred Gate. ToposText locality 37.977960 N, 23.718510 E.",
+      "evidence": "Low rubble wall remnants and foundations over abandoned alluvial ground. Ceramics below the floor and in the well construction trench anchor the date.",
+      "limits": "Even at the end of excavation Y1 lacked a coherent plan. Do not substitute later banqueting rooms. Cross-check the structure called Y in the 2005 gate report before identifying the two.",
+      "sources": [
+        "east-y-topos",
+        "east-ker90",
+        "east-ker91",
+        "east-ker92",
+        "east-ker05"
+      ],
+      "locator": "AGO 16547 §3, 16551 Y1, 16391 first section, 86 second sector"
+    },
+    {
+      "id": "east-y-well",
+      "name": "Building Y1, well",
+      "area": "Kerameikos",
+      "kind": "water",
+      "period": "Second half of fifth century BCE onward",
+      "fit": "compatible",
+      "location": "Within the Y excavation behind the gate.",
+      "evidence": "Foundation trench nearly 3 m across yielded dating material for the first building. The well survived multiple rebuilding campaigns.",
+      "limits": "The trench measurement is not the well mouth diameter. Verify the curb and exposure by phase.",
+      "sources": [
+        "east-ker91"
+      ],
+      "locator": "AGO 16551, Y1 well paragraph"
+    },
+    {
+      "id": "east-y2",
+      "name": "Y2 banquet complex",
+      "area": "Kerameikos",
+      "kind": "block",
+      "period": "Early fourth century BCE",
+      "fit": "excluded",
+      "location": "North of a large peristyle court, in the Y excavation.",
+      "evidence": "Two formal rooms around 5 by 6 m, stucco, off-centre entries and rain collection off a colonnaded court belong to the successor.",
+      "limits": "No peristyle template for Y1 or neighbouring residences. Later use as a dining establishment is an interpretation.",
+      "sources": [
+        "east-ker90",
+        "east-ker91",
+        "east-ker92"
+      ],
+      "locator": "AGO 16547 fig. 7, 16551 Y2 and 16391 Y2–3"
+    },
+    {
+      "id": "east-gate-alley",
+      "name": "Passage between Y–Z and gate curtain",
+      "area": "Kerameikos",
+      "kind": "street",
+      "period": "Fifth-century drain, disputed street sequence",
+      "fit": "uncertain",
+      "location": "Immediately north of Y and Z and south of the Sacred Gate curtain.",
+      "evidence": "A drain from the Agora follows the south side of the Sacred Way then this passage, turns south and reaches a void beneath the fortifications.",
+      "limits": "The 1995 campaign suggests earlier fabric may run all the way to the curtain, narrowing or delaying the through route. Remove Imperial repairs from the reconstruction.",
+      "sources": [
+        "east-ker91",
+        "east-ker95"
+      ],
+      "locator": "AGO 16551 fig. 1 and 13886, outer dromos"
+    },
+    {
+      "id": "east-gate-oikos",
+      "name": "Sacred Way frontage at the gate entrance",
+      "area": "Kerameikos",
+      "kind": "context",
+      "period": "Early gate phase with fifth-century BCE deposit",
+      "fit": "uncertain",
+      "location": "At the southeast curtain by the entrance, facing the Sacred Way.",
+      "evidence": "A 15 m frontage, polygonal northeast wall above an earlier one and a pit with bone, ceramics and lamps. The curtain jogs to the northeast to skirt it.",
+      "limits": "The excavators suggest a sacred building over a burial enclosure. Their designation Y must be reconciled with earlier Y1 plans before creating a separate structure.",
+      "sources": [
+        "east-ker05",
+        "east-ker95"
+      ],
+      "locator": "AGO 86, second sector, compare 13886"
+    },
+    {
+      "id": "east-gate-bay",
+      "name": "Wide opening parallel to the gate frontage",
+      "area": "Kerameikos",
+      "kind": "block",
+      "period": "Undated adjoining structure",
+      "fit": "uncertain",
+      "location": "Parallel to the possible sacred building at the Sacred Way entrance, 1.30 m apart.",
+      "evidence": "A 2.55 m opening occupies most of a second facade facing the road.",
+      "limits": "Only part was exposed. Neither an associated workshop nor a private dwelling can yet be claimed.",
+      "sources": [
+        "east-ker05"
+      ],
+      "locator": "AGO 86, final paragraph"
+    },
+    {
+      "id": "east-gate-roadbed",
+      "name": "First Sacred Way roadbed",
+      "area": "Kerameikos",
+      "kind": "street",
+      "period": "479/478 BCE construction beneath a later surface",
+      "fit": "compatible",
+      "location": "Northwest of the Sacred Gate.",
+      "evidence": "A preserved road level rests above 30 cm of stone and a levelling bed of red clay embedding reused blocks, some funerary.",
+      "limits": "Render the contemporary upper surface only. Reused sculpture below grade should stay buried. The second phase date underwent revision.",
+      "sources": [
+        "east-ker05",
+        "east-ker04"
+      ],
+      "locator": "AGO 86 sector 1 and 8629 §1b"
+    },
+    {
+      "id": "east-gate-ford",
+      "name": "Sacred Way divided crossing",
+      "area": "Kerameikos",
+      "kind": "street",
+      "period": "Classical",
+      "fit": "uncertain",
+      "location": "Eridanos crossing at the Sacred Gate.",
+      "evidence": "The carriageway crossed a ford while pedestrians took a different route, possibly a wooden bridge.",
+      "limits": "An excavated separation does not prove timber geometry or exact construction year. Avoid copying this sidewalk treatment to the whole city.",
+      "sources": [
+        "east-ker92"
+      ],
+      "locator": "AGO 16391, Sacred Way section"
+    },
+    {
+      "id": "east-gate-sluices",
+      "name": "Eridanos relief channels",
+      "area": "Kerameikos",
+      "kind": "water",
+      "period": "Fifth–fourth centuries BCE",
+      "fit": "uncertain",
+      "location": "Inside the Sacred Gate passage.",
+      "evidence": "Two underground outlets built from large blocks, one preserving traces interpreted as provision for a sluice.",
+      "limits": "Model water handling below grade with the mechanism flagged as conjectural. Phases extend beyond 406.",
+      "sources": [
+        "east-ker95"
+      ],
+      "locator": "AGO 13886, inner dromos"
+    },
+    {
+      "id": "east-gate-altar",
+      "name": "Sacred Way altar enclosure",
+      "area": "Kerameikos",
+      "kind": "context",
+      "period": "Associated material c. 410–400 BCE",
+      "fit": "uncertain",
+      "location": "At the later outer defensive works facing the Sacred Way.",
+      "evidence": "Walls on three sides frame a limestone base. A tile in the southwest corner sealed animal remains and red-figure material.",
+      "limits": "Reserve a possible cult frontage rather than a house. Confirm installation date and omit later defensive relocation.",
+      "sources": [
+        "east-ker04"
+      ],
+      "locator": "AGO 8629 §1c fig. 18"
+    },
+    {
+      "id": "east-academy-road",
+      "name": "Dipylon approach and road to the Academy",
+      "area": "Kerameikos",
+      "kind": "street",
+      "period": "Fifth-century BCE surfaces onward",
+      "fit": "compatible",
+      "location": "Outside the Dipylon, northwest towards the Academy.",
+      "evidence": "Successive road horizons and an early ditch on the west constrain the approach. The later 40 m breadth follows a fourth-century widening.",
+      "limits": "Reconstruct a narrower earlier approach pending the cross-section. Do not backdate later grave frontages or infer permanent stands from postholes.",
+      "sources": [
+        "east-ker02",
+        "east-ker04",
+        "east-binder"
+      ],
+      "locator": "AGO 9040 first section and 8629 §2, Binder 565 citing AA 1974 fig. 27"
+    },
+    {
+      "id": "east-bath-cisterns",
+      "name": "Round Bath, first water system",
+      "area": "Kerameikos",
+      "kind": "water",
+      "period": "Second half of fifth century BCE",
+      "fit": "compatible",
+      "location": "In front of the Dipylon, supplied from beneath the outgoing road.",
+      "evidence": "Cylinders excavated in clay, linked at depth by taper-roofed passages and sealed with waterproof mortar. Floors step up from Z18 through Z21 to Z19, a total of 0.37 m. Feed enters Z18.",
+      "limits": "Probable settling arrangement. Do not include the different fourth-century system, well mouth Z20 or potter’s basin Z22 in this phase.",
+      "sources": [
+        "east-ker12",
+        "east-ker13"
+      ],
+      "locator": "AGO 2976 figs. 2–7 and 4288 Round bath section"
+    },
+    {
+      "id": "east-kilns-west",
+      "name": "West roadside pottery workshops",
+      "area": "Kerameikos",
+      "kind": "workshop",
+      "period": "Fifth century BCE",
+      "fit": "compatible",
+      "location": "West of Kerameikos Street in the zone previously opened in the 1940s.",
+      "evidence": "The 2021 investigation records workshops with ceramic kilns concentrated to the north of the area.",
+      "limits": "Check individual firing periods before depicting active production. Do not confuse these with much later kilns occupying the bath or Y.",
+      "sources": [
+        "east-ker21",
+        "east-ker13"
+      ],
+      "locator": "AGO 17197 figs. 1–2 and 4288 Z22"
+    },
+    {
+      "id": "east-oil-room",
+      "name": "Possible oil-processing room",
+      "area": "Kerameikos",
+      "kind": "workshop",
+      "period": "Date unresolved in the summary",
+      "fit": "uncertain",
+      "location": "South of Kerameikos Street, west of the later Lakedaimonian tombs, beside a kiln.",
+      "evidence": "Nearly rectangular 57 m² building entered from the south. Its perimeter had 67 square tiles 0.33 m across. A central stone basin received water by a small channel.",
+      "limits": "Production of oil and wooden benches holding amphoras are hypotheses. Do not assign the date of the neighbouring excavation zone automatically.",
+      "sources": [
+        "east-ker21"
+      ],
+      "locator": "AGO 17197 figs. 3–4"
+    },
+    {
+      "id": "east-dipylon-houses",
+      "name": "Domestic traces northeast of the Dipylon",
+      "area": "Kerameikos",
+      "kind": "block",
+      "period": "Classical and later",
+      "fit": "uncertain",
+      "location": "Northeast of the Dipylon, German excavation area.",
+      "evidence": "The excavation chronicle indexes a group of residential remains here in more than one period.",
+      "limits": "Retrieve the cited sections to resolve actual units. Keep as a single area of investigation and avoid inventing house count or alignment.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "Excavations 1956–61, Kerameikos, AA 1965 cols. 284–285"
+    },
+    {
+      "id": "east-ker-burial",
+      "name": "Mass burial north of excavation park",
+      "area": "Kerameikos",
+      "kind": "context",
+      "period": "c. 430–426 BCE",
+      "fit": "compatible",
+      "location": "Between Iera Odos and Peiraios, northwest extension of the excavations.",
+      "evidence": "A mass grave constrains the burial landscape beyond the park.",
+      "limits": "Protect the burial area from dense contemporary infill. The grave is earlier, not an exposed pit or evidence for a building in 406.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "481B citing Baziotopoulou-Valavani 2002 figs. 1–3"
+    },
+    {
+      "id": "east-ker-tombs",
+      "name": "Classical enclosure under later sanctuary",
+      "area": "Kerameikos",
+      "kind": "context",
+      "period": "Classical with later reuse",
+      "fit": "uncertain",
+      "location": "Street of Tombs, later sanctuary of Apollo Paian.",
+      "evidence": "Earlier grave boundaries persist under later precinct walls, including wall 3. A sill also indicates southern access to a grave plot.",
+      "limits": "Confirm wall dates independently before assigning the doorway to 406. Avoid backdating the full sanctuary.",
+      "sources": [
+        "east-ker13"
+      ],
+      "locator": "AGO 4288, walls 3, 4 and 6"
+    },
+    {
+      "id": "east-peiraios-78",
+      "name": "78 Peiraios workshop group",
+      "area": "Kerameikos",
+      "kind": "workshop",
+      "period": "Later fourth to early third centuries BCE",
+      "fit": "excluded",
+      "location": "78 Peiraios Street, foundry near centre of plot.",
+      "evidence": "Five kilns and bronze casting remains including a mould fragment. Kiln K4 contained some older pottery.",
+      "limits": "The fifth-century sherds in a later installation do not justify an active 406 kiln or foundry.",
+      "sources": [
+        "east-peiraios"
+      ],
+      "locator": "AGO 2176 figs. 1–3"
+    },
+    {
+      "id": "east-rho",
+      "name": "House wall Ρ",
+      "area": "South slope",
+      "kind": "house",
+      "period": "Classical wall with fifth-century BCE sherds",
+      "fit": "uncertain",
+      "location": "Under Dionysiou Areopagitou between Parthenonos and Erechtheiou.",
+      "evidence": "The 1955 excavation recorded a polygonal wall of Acropolis limestone with red-figure pottery.",
+      "limits": "This is one wall, not the adjoining courtyard house Ω. Confirm occupational span before adding any upper works.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "1955 Akropolis South Slope, Meliades Praktika 1955 fig. 1α and pl. 3 Ρ"
+    },
+    {
+      "id": "east-omega",
+      "name": "House Ω on Dionysiou Areopagitou",
+      "area": "South slope",
+      "kind": "house",
+      "period": "Fourth century BCE to c. 100 BCE",
+      "fit": "excluded",
+      "location": "Same excavation sector as Ρ, separate building.",
+      "evidence": "At least ten rooms around a courtyard with an open reservoir. Mixed-size stone bases supported sun-dried bricks. Loom weights and burnt weaving equipment were recovered.",
+      "limits": "Useful local comparison only. Do not date this plan by the pottery at Ρ or confuse it with the late Roman Areopagus Ω.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "1955 South Slope, Praktika 1955 pl. 3 Ω, pp. 45–46"
+    },
+    {
+      "id": "east-eumenes",
+      "name": "House by the later Stoa of Eumenes",
+      "area": "South slope",
+      "kind": "house",
+      "period": "Classical",
+      "fit": "uncertain",
+      "location": "East end of the later Stoa of Eumenes.",
+      "evidence": "A Classical dwelling is recorded near this later landmark.",
+      "limits": "Catalogue-level notice. Resolve the 1967 excavation before modelling. Omit the Hellenistic stoa itself.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "134, Daux BCH 92 (1968) p. 724"
+    },
+    {
+      "id": "east-erechtheiou",
+      "name": "South slope descent",
+      "area": "South slope",
+      "kind": "street",
+      "period": "Ancient, phase unresolved",
+      "fit": "uncertain",
+      "location": "Kavalloti and Erechtheiou towards the gate at 25 Erechtheiou.",
+      "evidence": "Reported remains support a route downhill from the Acropolis south slope separate from Phalirou.",
+      "limits": "Verify chronology and offsets from Stavropoullos. Do not merge the two southern exits at the wall.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "581, Stavropoullos 1965 nos. 19–20 figs. 21 and 25"
+    },
+    {
+      "id": "east-syngrou",
+      "name": "Boundary markers on Syngrou",
+      "area": "South slope",
+      "kind": "context",
+      "period": "c. 450–425 BCE",
+      "fit": "compatible",
+      "location": "Syngrou at Hatzichristou and Vourvachi, roughly 40 m between findspots.",
+      "evidence": "Two inscribed sanctuary boundary markers suggest non-residential space amid the eastern approaches.",
+      "limits": "Do not identify the sanctuary or draw a 40 m property boundary from findspots alone.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "560–561, IG I³ 1076 and 1071 bis"
+    },
+    {
+      "id": "east-tripodon",
+      "name": "Tripodon road and drainage",
+      "area": "Plaka",
+      "kind": "street",
+      "period": "Classical context, multiple road levels",
+      "fit": "uncertain",
+      "location": "Conservation society building on present Tripodon Street.",
+      "evidence": "Successive road surfaces with a rain collector, large Classical masonry and a tripod base survived at this point.",
+      "limits": "One observation across two reports. A retaining wall is possible, a Prytaneion identification remains unresolved. Do not include the Early Byzantine oil presses.",
+      "sources": [
+        "east-tripod",
+        "east-tripod91"
+      ],
+      "locator": "BCH 116.2 p. 840 and 118.2 p. 702"
+    },
+    {
+      "id": "east-stratonos",
+      "name": "Street boundary marker",
+      "area": "Plaka",
+      "kind": "context",
+      "period": "Mid-fifth century BCE",
+      "fit": "compatible",
+      "location": "South side of Stratonos, 17 m west of Agios Nikolaos Rangavas.",
+      "evidence": "An inscribed boundary stone is catalogued here for an unnamed road.",
+      "limits": "Use as a control to investigate. A findspot alone establishes neither the line nor the width of a street.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "611, IG I³ 1110 and Oikonomides fig. 2"
+    },
+    {
+      "id": "east-mesogaia",
+      "name": "Road out to the Mesogaia",
+      "area": "Syntagma",
+      "kind": "street",
+      "period": "Classical section on a long-lived road",
+      "fit": "compatible",
+      "location": "Syntagma station and Amalias, north of the Eridanos bed.",
+      "evidence": "The rescue report identifies a 7 m Classical road from the direction of Diochares Gate east towards the Mesogaia.",
+      "limits": "Width applies to the exposure only. Repeated surfaces make a wholly paved fifth-century reconstruction unsafe.",
+      "sources": [
+        "east-syntagma",
+        "east-binder"
+      ],
+      "locator": "AGO 13677 §1 and Binder 573–574"
+    },
+    {
+      "id": "east-eridanos",
+      "name": "Eastern Eridanos channel",
+      "area": "Syntagma",
+      "kind": "water",
+      "period": "Ancient course, multiperiod",
+      "fit": "uncertain",
+      "location": "South of later station baths, below Syntagma towards Mitropoleos and part of Ermou.",
+      "evidence": "The river separates the northern road from land to its south. Its reported route continues towards the Kerameikos.",
+      "limits": "Retain open stream space. Do not infer continuous masonry, later covering or an exact ancient course along a modern centreline.",
+      "sources": [
+        "east-syntagma"
+      ],
+      "locator": "AGO 13677 §1 river description"
+    },
+    {
+      "id": "east-bronze",
+      "name": "Extramural bronze working",
+      "area": "Syntagma",
+      "kind": "workshop",
+      "period": "Fifth century BCE to first century CE, group range",
+      "fit": "compatible",
+      "location": "Syntagma rescue zone beyond the city wall.",
+      "evidence": "Three bronze workshops are reported at this exposed site. Craft installations predate an Imperial bath complex.",
+      "limits": "Do not assume simultaneous operation of all three or project bath walls over early installations.",
+      "sources": [
+        "east-syntagma"
+      ],
+      "locator": "AGO 13677 §1 workshop description"
+    },
+    {
+      "id": "east-kappa-stones",
+      "name": "Kappa boundary stones",
+      "area": "Syntagma",
+      "kind": "context",
+      "period": "Fifth century BCE",
+      "fit": "uncertain",
+      "location": "Royal Stables site north of Syntagma Square.",
+      "evidence": "Three inscribed markers may constrain land use.",
+      "limits": "A tribal meeting location is conjectural. Do not create a hall or plot limits from the markings.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "494, IG I³ 1100"
+    },
+    {
+      "id": "east-acharnai",
+      "name": "Acharnian road and cemetery verge",
+      "area": "Acharnian approach",
+      "kind": "street",
+      "period": "c. 480 BCE onward",
+      "fit": "compatible",
+      "location": "Centre of Kotzia Square outside the gate by Sophokleous and Aiolou.",
+      "evidence": "The northbound artery was in use throughout the fifth century. Burial plots flank it on both sides.",
+      "limits": "Avoid continuous domestic frontage outside the gate. Two other exposed streets need independent phasing.",
+      "sources": [
+        "east-kotzia",
+        "east-kotzia85",
+        "east-binder"
+      ],
+      "locator": "ToposText modern description, AGO 19197, Binder 570–572"
+    },
+    {
+      "id": "east-kotzia-kilns",
+      "name": "Kotzia Square kilns",
+      "area": "Acharnian approach",
+      "kind": "workshop",
+      "period": "Late third to fourth centuries CE",
+      "fit": "excluded",
+      "location": "Over the earlier cemetery on the Acharnian route.",
+      "evidence": "A large group of kilns and waste deposits succeeded cemetery use.",
+      "limits": "Do not use this production area to populate the fifth-century BCE roadsides.",
+      "sources": [
+        "east-kotzia",
+        "east-kotzia85"
+      ],
+      "locator": "AGO 19197 and ToposText final paragraphs"
+    },
+    {
+      "id": "east-lykourgou",
+      "name": "Omonia roadside kilns",
+      "area": "Acharnian approach",
+      "kind": "workshop",
+      "period": "Late Classical",
+      "fit": "excluded",
+      "location": "Between Lykourgou, Apellou and Evpolidou, south of Omonia.",
+      "evidence": "Kilns are recorded on both sides of the road to Acharnai.",
+      "limits": "Later horizon than 406. Keep distinct from the much later Kotzia kilns.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "485, Alexandri 1968 no. 13 fig. 6"
+    },
+    {
+      "id": "east-menandrou",
+      "name": "7–9 Menandrou house",
+      "area": "Northwestern quarters",
+      "kind": "house",
+      "period": "Fourth century BCE",
+      "fit": "excluded",
+      "location": "Between Evripidou and Sapphous.",
+      "evidence": "Adjacent rescue plots exposed figured mosaic floors of one house.",
+      "limits": "Use both plans together for later comparison. Do not duplicate this residence or move its motifs earlier.",
+      "sources": [
+        "east-binder",
+        "east-houses75"
+      ],
+      "locator": "478, Alexandri 1967 fig. 47 and 1975 fig. 5"
+    },
+    {
+      "id": "east-sarri",
+      "name": "9 Sarri house",
+      "area": "Northwestern quarters",
+      "kind": "house",
+      "period": "Third century BCE",
+      "fit": "excluded",
+      "location": "9 Sarri Street.",
+      "evidence": "A house is catalogued with both a mosaic and painted walls.",
+      "limits": "Hellenistic decoration provides no basis for a 406 facade on this plot.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "479, Alexandri 1969 no. 55 pl. 60b"
+    },
+    {
+      "id": "east-hermou",
+      "name": "Hermou craft area",
+      "area": "Northwestern quarters",
+      "kind": "workshop",
+      "period": "Ancient, exact phase unresolved",
+      "fit": "uncertain",
+      "location": "Hermou widening opposite the Kerameikos.",
+      "evidence": "More than 200 m² of work installations survived.",
+      "limits": "The exposure is an area of activity, not evidence for one room or one date. Inspect the original report.",
+      "sources": [
+        "east-houses75"
+      ],
+      "locator": "AGO 19893, ArchDelt 30 (1975) pp. 17–27"
+    },
+    {
+      "id": "east-marathonos",
+      "name": "Red-figure pottery deposit",
+      "area": "Northwestern quarters",
+      "kind": "workshop",
+      "period": "Archaic–Classical study group",
+      "fit": "uncertain",
+      "location": "2 Marathonos at Leonidou.",
+      "evidence": "The deposit suggests pottery production in this area and has been linked to Brygos.",
+      "limits": "A deposit does not locate a kiln or prove operation in 406. Do not attach a named proprietor.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "482, Baziotopoulou-Valavani 1994 fig. 1 no. 9"
+    },
+    {
+      "id": "east-prophetou",
+      "name": "18 Prophetou Daniel kilns",
+      "area": "Northwestern quarters",
+      "kind": "workshop",
+      "period": "Ancient, date unresolved in index",
+      "fit": "uncertain",
+      "location": "18 Prophetou Daniel off Konstantinoupoleos.",
+      "evidence": "Kiln remains and moulds for architectural terracottas are indexed together.",
+      "limits": "Confirm class of products and date against the rescue report before generating a roof-tile yard.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "483, Karagiorga-Stathakopoulou 1978 no. 28"
+    },
+    {
+      "id": "east-palamediou",
+      "name": "Stamped amphoriskos workshop",
+      "area": "Northwestern quarters",
+      "kind": "workshop",
+      "period": "Ancient, date unresolved in index",
+      "fit": "uncertain",
+      "location": "Palamediou between Monastiriou and Platonos.",
+      "evidence": "Black-glazed small amphoras are associated with production on this street.",
+      "limits": "Product identification alone cannot fix active dates or reconstruct the workshop shell.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "484, Kapetanaki AAA 6 (1973) figs. 1–15"
+    },
+    {
+      "id": "east-leokoriou",
+      "name": "Fork towards Kolonos and Academy",
+      "area": "Northwestern quarters",
+      "kind": "street",
+      "period": "Ancient alignments, multiple phases",
+      "fit": "uncertain",
+      "location": "From Leokoriou and Dipylou towards Lenormant and Kodratou, western fork at 84 Lenormant.",
+      "evidence": "A separate road from the Dipylon approach divided towards the Academy and Kolonos Hippios. Excavation on its Academy arm gives at least 11 m in phase two.",
+      "limits": "The second-phase width is not a fifth-century standard. Confirm phase before assigning offsets.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "566–568, Alexandri 1973 fig. 1 and Karagiorga-Stathakopoulou 1978 no. 41"
+    },
+    {
+      "id": "east-achilleos",
+      "name": "Connector between Academy roads",
+      "area": "Northwestern quarters",
+      "kind": "street",
+      "period": "Ancient, phase unresolved",
+      "fit": "uncertain",
+      "location": "North of Achilleos Street.",
+      "evidence": "East–west cross street links the Dipylon and Leokoriou approaches.",
+      "limits": "Keep as a possible link pending a date and plan for the excavated segment.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "608, Alexandri AAA 2 (1969) pp. 257–259, 266"
+    },
+    {
+      "id": "east-salaminos",
+      "name": "35 Salaminos burial plots",
+      "area": "Northwestern quarters",
+      "kind": "context",
+      "period": "Classical, including fifth-century BCE burials",
+      "fit": "compatible",
+      "location": "Plataion, Leonidou, Salaminos and Sphakterias block.",
+      "evidence": "Long rectangular stone structures mark graves along the suburban routes.",
+      "limits": "Public cemetery attribution is contested. Reserve burial space and do not infer a state monument.",
+      "sources": [
+        "east-binder"
+      ],
+      "locator": "476T, Stoupa AD 52 pp. 52–56 and AR 1997–98 fig. 11"
+    }
+  ]
+}

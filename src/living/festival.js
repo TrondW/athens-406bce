@@ -1,14 +1,19 @@
+import {dressRehearsal} from './rehearsal.js';
 import { votiveCuttings } from './market-garden.js';
 // Small, local batches. All ornament is an interpretation of a fictional
 // rehearsal. The cloth can move freely below its tie, while stems stay rooted.
 import * as THREE from 'three/webgpu';
-import { sin, time, positionLocal, uv, vec3 } from 'three/tsl';
+import {festivalWind} from './festival-wind.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { fantasy } from '../data/period.js';
 
 import { offerings, votiveWares } from './offerings.js';
-import { market } from './market.js';
+import {oliveGravel} from './olive-gravel.js';
+import {market,kidPlacements} from './market.js';
+import {garlandGrain} from './garland-stall.js';
 import { fillet } from './fillet.js';
+import { tripodSites } from '../city/athens_roads.js';
+import { prizeIvy } from './prize-ivy.js';
 
 const tau = Math.PI * 2;
 const { sin: sn, cos: cs } = Math;
@@ -112,7 +117,9 @@ function batch(seed) {
     }
   }
 
-  function mesh(name) {
+  function detail(g){if(g)geos.push(g)}
+  function mesh(name, detail=null) {
+    if(detail)geos.push(detail);
     if(pos.length) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
@@ -122,20 +129,21 @@ function batch(seed) {
       geos.push(g);
     }
     const material = new THREE.MeshStandardNodeMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.77});
-    const breeze = time.mul(2.65).add(positionLocal.x.mul(1.6)).add(positionLocal.y.mul(5.2));
-    const sway = sin(breeze).mul(.09).add(sin(breeze.mul(.57)).mul(.18));
-    material.positionNode = positionLocal.add(vec3(sway.mul(.5),sway.mul(.15),sway).mul(uv().y));
-    const m = new THREE.Mesh(mergeGeometries(geos,false),material);
+    festivalWind(material);
+    if(name==='Agora:garland-stall')garlandGrain(material);
+    // A standalone display already owns a single indexed geometry. Keep
+    // its shared wind attributes and the lower resolution petal index.
+    const m = new THREE.Mesh(geos.length===1?geos[0]:mergeGeometries(geos,false),material);
     m.name=name;
     m.userData.noMerge=true;
     m.userData.streetDetailMaxDist=112;
     m.receiveShadow=m.castShadow=true;
     return m;
   }
-  return {rand,solid,blade,spray,garland,pot,mesh};
+  return {rand,solid,blade,spray,garland,pot,mesh,detail};
 }
 
-export function sanctuaryGarden(x,z) {
+export function sanctuaryGarden(x,z,gateZ=z-6.4) {
   const garden=batch(406);
   for(let i=0;i<74;i++) {
     const a=i*2.4, r=.62+garden.rand()*.91;
@@ -144,17 +152,26 @@ export function sanctuaryGarden(x,z) {
   for (const side of [-1,1]) {
     garden.pot(side*2.18,.16,z-4.86,.82,true,true);
     garden.pot(side*2.72,.16,z-4.51,.44,false);
-    garden.garland(v(side*1.68,2.18,z-6.7),v(side*5.24,2.18,z-6.7),.48,[0x94392c,0xe8d0a5]);
+    // Project both pegs beyond the coping. The cord rests on the
+    // stems, just inside the enlarged heads, clear of the jamb.
+    const anchors=[2.118,5.25].map(u=>{
+      const shape=[[.041,0],[.041,.034],[.021,.04],[.021,.214],
+        [.045,.223],[.046,.235],[.031,.249],[0,.255]];
+      const peg=new THREE.LatheGeometry(shape.map(([r,h])=>new THREE.Vector2(r,h)),12);
+      garden.solid(peg.rotateX(-Math.PI/2).translate(u*side,2.108,gateZ-.321),0x61472d);
+      return v(side*u,2.145,gateZ-.514);
+    });
+    garden.garland(...anchors,.48,[0x94392c,0xe8d0a5]);
   }
   return garden.mesh('Pandroseion:offerings');
 }
 
-export function buildFestival(floor, world, reeds=null) {
+export function buildFestival(floor, world, reeds=null, tripodsGround=null, {animals=true}={}) {
   const group = new THREE.Group();
   group.name = 'Choral rehearsal';
   const street = batch(97);
   function post(b,x,z,h) {
-    const base = floor(x,z);
+    const base = floor(x,z,b===street?'stall':undefined);
     b.solid(new THREE.CylinderGeometry(.054,.081,h+.32,10).translate(x,base+h*.5-.04,z),0x795132);
     for (const y of [.23,h-.08,h+.06]) b.solid(new THREE.CylinderGeometry(.085,.085,.06,10).translate(x,base+y,z),0xc08c48);
     world.addCylinder({cx:x,cz:z,radius:.09,minY:base,maxY:base+h,tag:'rehearsal:post'});
@@ -164,17 +181,23 @@ export function buildFestival(floor, world, reeds=null) {
   street.garland(west,east,1.02);
   street.garland(east,post(street,224.45,49.36,5.19),.79);
   if(!fantasy) {
-    group.add(votiveWares(floor));
-    group.add(votiveCuttings(floor,offerings));
+    // The pots and stems use the same support. Their existing 21 mm inset
+    // includes walking clearance, which the physical surface does not have.
+    const seat=tripodsGround ? (x,z)=>tripodsGround(x,z)+.012 : floor;
+    group.add(votiveWares(seat));
+    group.add(votiveCuttings(seat,offerings));
     for(const [x,z] of [[218.61,54.82],[219.81,55.42]]) {
       const y=floor(x,z);
       world.addCylinder({cx:x,cz:z,radius:.46,minY:y-.1,maxY:y+.68,tag:'rehearsal:pottery',blocksCamera:false});
     }
   }
-  group.add(street.mesh('Tripods:offerings'));
+  if(tripodsGround)street.detail(oliveGravel(tripodsGround,animals?kidPlacements:[]));
+  const prize=tripodSites().find(site=>site.prize);
+  group.add(street.mesh('Tripods:offerings',prize && prizeIvy(prize)));
   const stage=batch(414);
   const a=post(stage,88.8,98.7,4.2), b=post(stage,97.45,97.65,4.24);
   stage.garland(a,b,.8,[0xe7c173,0xece5d9]);
+  if(!fantasy)dressRehearsal(stage,world);
   group.add(stage.mesh('Theatre:fillets'));
   const tributes = ['sisters','patron'].map((ending,i) => {
     const batchEnd=batch(511+i);
@@ -208,14 +231,16 @@ export function buildFestival(floor, world, reeds=null) {
   const ground=floor(93.65,101.8);
   let elapsed=10;
   petals.visible=false;
+  const goats=animals?[]:null;
   return {
-    group, ready: market(group,floor,world,batch,post,reeds),
+    group, ready: market(group,floor,world,batch,post,reeds,tripodsGround??floor,goats),
     finish(ending, play) {
       tributes[0].visible=ending==='sisters';
       tributes[1].visible=ending==='patron';
       elapsed=play ? 0 : 10;
     },
     update(t,dt) {
+      if(goats)for(const kid of goats)if(kid.visible)kid.userData.poseAt(t);
       petals.visible=elapsed<6;
       if (!petals.visible) return;
       elapsed+=dt;

@@ -18,8 +18,14 @@ import {treeBatches} from '../src/world/tree-batches.js';
 test('city route covers every legacy view once and includes all walking and interior checks',()=>{
   assert.equal(new Set(locations.map(s=>s.id)).size,locations.length);
   const views=locations.flatMap(s=>s.views);
-  assert.deepEqual(views.filter(v=>v.posXZ).map(v=>Number(v.id.slice(1))).sort((a,b)=>a-b),
+  assert.deepEqual(views.filter(v=>v.posXZ&&v.batch).map(v=>Number(v.id.slice(1))).sort((a,b)=>a-b),
     Array.from({length:100},(_,i)=>i+1));
+  const details=views.filter(v=>v.posXZ&&!v.batch);
+  assert.deepEqual(details.map(v=>v.id),['hearth','outlet','crossing']);
+  for(const v of details){
+    assert.ok([...v.posXZ,...v.targetXZ,v.dy,v.tdy,v.hour,v.fov].every(Number.isFinite));
+    assert.ok(v.fov>=30&&v.fov<=60&&v.hour>6&&v.hour<19);
+  }
   assert.equal(new Set(views.filter(v=>v.room).map(v=>v.room)).size,8);
   assert.throws(()=>selectLocation('../bad'));
   for(const name of Object.keys(cameras))assert.ok(views.some(v=>v.id===name),name);
@@ -282,6 +288,36 @@ test('a promoted actor leaves no duplicate, and returning actors keep their gest
   batch.draw(null);visible([0,1,2,3,4,5]);
 });
 
+test('street draws keep incoming shadows without shrinking the district that streams them',async()=>{
+  const {StreetBatch}=await import('../src/living/street-batch.js');
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial(),3);
+  const other={count:3,userData:{}};
+  mesh.userData._pbrSiblings=[other];
+  mesh.boundingSphere=new T.Sphere(new T.Vector3(30,0,-6),83);
+  const batch=new StreetBatch(mesh,new T.InstancedBufferAttribute(new Float32Array(12),4),[]);
+  for(const [i,x] of [-7.4,0,7.4].entries())
+    new T.Matrix4().makeTranslation(x,0,-6).toArray(batch.poses,i*16);
+  const camera=new T.PerspectiveCamera(50,16/9,.04,250);
+  camera.position.y=1.68;
+  camera.updateMatrixWorld();
+  const view=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(
+    camera.projectionMatrix,camera.matrixWorldInverse));
+  for(const sign of [1,-1,1]){
+    const sun=new T.Vector3(sign,1,0).normalize();
+    batch.draw(view,2.6/sun.y,sun);
+    assert.equal(mesh.count,2);
+    assert.equal(other.count,2);
+    assert.equal(mesh.boundingSphere,other.boundingSphere);
+    assert.equal(mesh.userData.streamingSphere.radius,83);
+    assert.equal(other.userData.streamingSphere.radius,83);
+    assert.ok(mesh.boundingSphere.containsPoint(new T.Vector3(7.4*sign,2,-6)));
+    assert.ok(!mesh.boundingSphere.containsPoint(new T.Vector3(-7.4*sign,2,-6)));
+  }
+  batch.draw(null);
+  assert.equal(mesh.count,3);
+  assert.ok(mesh.boundingSphere.radius>8);
+});
+
 test('all eight threshold cameras stand on the porch, clear of the downhill wall',async()=>{
   const {roomCamera}=await import('../tools/city-scenes.mjs');
   const {HERO_ENTERABLE_BUILDINGS:houses}=await import('../src/streaming/interior_streamer.js');
@@ -372,12 +408,18 @@ test('the fresh cuttings sit inside both openings and keep their stem bases stil
   assert.ok(g.index.count<80000);
   for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite));
   for(const id of [0,5]){
+    // The fixture is a plane. Compute the neck centre from its known
+    // gradient, independently of the placement solver.
     const [x,z,h]=offerings[id];
+    const axis=new T.Vector3(.05,1,-.2).normalize();
+    const fill=new T.Vector3(x,slope(x,z)-.0135,z).addScaledVector(axis,h-.054);
     let stems=0,leaves=0;
     for(let i=0;i<p.count;i++){
-      const r=Math.hypot(x-p.getX(i),z-p.getZ(i));
-      const y=p.getY(i)-(slope(x,z)+h-.021);
+      const r=Math.hypot(fill.x-p.getX(i),fill.z-p.getZ(i));
+      const y=p.getY(i)-(fill.y+.054);
       if(r>.6)continue;
+      // Water follows the wider inside wall. Check the stems independently.
+      if(uv.getX(i)<0){assert.equal(uv.getY(i),0);continue;}
       if(y<0)assert.ok(r<(id===0?.08:.17));
       if(y<-.099){
         assert.equal(uv.getY(i),0);
@@ -386,5 +428,33 @@ test('the fresh cuttings sit inside both openings and keep their stem bases stil
       if(y>.08&&uv.getY(i)>0)leaves++;
     }
     assert.ok(stems>=40&&leaves>1200);
+  }
+});
+
+test('both level water surfaces meet the inner clay wall around the full meniscus',async()=>{
+  const {votiveCuttings}=await import('../src/living/market-garden.js');
+  for(const floor of [()=>0,(x,z)=>.2*(z-55)-.05*(x-219)]){
+    const ware=votiveWares(floor);
+    const {position:p,normal:n,uv}=votiveCuttings(floor).geometry.attributes;
+    const vertices=[];
+    for(let i=0;i<p.count;i++)if(uv.getX(i)<0)vertices.push(i);
+    assert.equal(vertices.length,2*129);
+    for(const start of [0,129]){
+      const center=new T.Vector3().fromBufferAttribute(p,vertices[start]);
+      assert.ok(n.getY(vertices[start])>.999);
+      for(let k=0;k<64;k++){
+        const i=vertices[start+1+k];
+        assert.ok(Math.abs(p.getY(i)-center.y)<1e-5);
+        const edge=new T.Vector3().fromBufferAttribute(p,vertices[start+65+k]);
+        const next=new T.Vector3().fromBufferAttribute(p,vertices[start+65+(k+1)%64]);
+        const midpoint=edge.lerp(next,.5);
+        const origin=center.clone().setY(midpoint.y);
+        const ray=new T.Raycaster(origin,midpoint.clone().sub(origin).normalize());
+        const hits=ray.intersectObject(ware);
+        const inset=midpoint.distanceTo(origin)-hits[0].distance;
+        assert.ok(inset>0&&inset<.003,'dry annulus or excessive penetration '+inset);
+        assert.ok(hits[1].distance>midpoint.distanceTo(origin),'water protrudes beyond the outside wall');
+      }
+    }
   }
 });

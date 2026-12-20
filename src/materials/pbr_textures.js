@@ -60,6 +60,8 @@ export const SKY_ASSETS = {
 const _baseCache = new Map();
 const _repeatCache = new Map();
 const _clonesByBase = new Map();
+let useNodeGraphs = true;
+let graphInputs;
 
 function makePlaceholderCanvas(rgba) {
   const c = document.createElement('canvas');
@@ -125,61 +127,99 @@ async function mapSource(img,kind) {
   }
 }
 
+// A single 4K JPEG can require 64 MiB of decoded pixels before resizing.
+// Share four slots across preloading and on-demand material creation. The
+// placeholder and repeat variants are available immediately, even in line.
+const mapQueue = [];
+const maxActiveMaps = 4;
+let activeMaps = 0;
+
+async function decodeMap(url, kind) {
+  if (activeMaps < maxActiveMaps) activeMaps++;
+  else await new Promise(resolve => mapQueue.push(resolve));
+  try {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.decoding = 'async';
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = url;
+    });
+    img.onload = img.onerror = null;
+    const source = await mapSource(img, kind);
+    // A load event can precede decoding. For unscaled images wait here
+    // instead of making the first render decode a whole district at once.
+    if (source === img) await img.decode?.();
+    return { source, flipY: source === img };
+  } finally {
+    // Hand the reserved slot directly to the oldest waiter on either
+    // success or failure, including image construction and resize errors.
+    const next = mapQueue.shift();
+    if (next) next();
+    else activeMaps--;
+  }
+}
+
 function loadTexTracked(url, kind, isColor) {
   const tex = new THREE.Texture(getPlaceholder(kind));
   configureTexture(tex, isColor, 1, 1);
 
-  const done = new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.decoding = 'async';
-    img.onload = async () => {
-      const source=await mapSource(img,kind);
-      tex.flipY = source===img;
-      tex.image = source;
-      tex.needsUpdate = true;
-      const clones = _clonesByBase.get(tex);
-      if (clones) {
-        for (const cl of clones) {
-          cl.flipY = tex.flipY;
-          cl.image = source;
-          cl.needsUpdate = true;
-        }
+  const done = decodeMap(url, kind).then(({source, flipY}) => {
+    tex.flipY = flipY;
+    tex.image = source;
+    tex.needsUpdate = true;
+    const clones = _clonesByBase.get(tex);
+    if (clones) {
+      for (const cl of clones) {
+        cl.flipY = flipY;
+        cl.image = source;
+        cl.needsUpdate = true;
       }
-      resolve(tex);
-    };
-    img.onerror = (err) => {
-      console.warn(`[pbr_textures] Failed to load ${url}:`, err?.message || err);
-      resolve(tex);
-    };
-    img.src = url;
+    }
+    return tex;
+  }, err => {
+    console.warn(`[pbr_textures] Failed to load ${url}:`, err?.message || err);
+    return tex;
   });
 
   return { tex, done };
 }
 
-function getBaseSet(name) {
+// These GLSL finishes use the photographed colour and packed surface map.
+// The cliff has its own relief, while fitting the roof and road uses the
+// built geometry. The replaced TSL graphs still bind all three inputs.
+const deferredNormals = new Set(['marble_cliff_01', 'clay_roof_tiles_03', 'cobblestone_floor_03']);
+
+function getBaseSet(name, deferNormal = false) {
   if (_baseCache.has(name)) return _baseCache.get(name);
   const dir = `${PBR_BASE}/${name}`;
   const diff = loadTexTracked(`${dir}/diff.jpg`, 'diff', true);
-  const nor = loadTexTracked(`${dir}/nor_gl.jpg`, 'nor', false);
+  let nor, ready;
+  const normal = () => nor ??= loadTexTracked(`${dir}/nor_gl.jpg`, 'nor', false);
+  if (!deferNormal) normal();
   const arm = loadTexTracked(`${dir}/arm.jpg`, 'arm', false);
 
-  // Reuse `arm.tex` (G = roughness) instead of downloading 31 redundant 2K/4K `rough.jpg` files (~25% less boot I/O & VRAM!)
+  // Reading a normal, making a repeat variant or requesting full readiness
+  // promotes the same cached set. Only the city preload can wait for less.
   const set = {
     name,
     map: diff.tex,
-    normalMap: nor.tex,
+    get normalMap() { return normal().tex; },
     roughnessMap: arm.tex,
     armMap: arm.tex,
-    ready: Promise.all([diff.done, nor.done, arm.done]).then(() => set),
+    get ready() { return ready ??= Promise.all([diff.done, normal().done, arm.done]).then(() => set); },
   };
-  _baseCache.set(name, set);
-  return set;
+  const preload = deferNormal ? Promise.all([diff.done, arm.done]).then(() => set) : set.ready;
+  const entry = { set, preload };
+  _baseCache.set(name, entry);
+  return entry;
 }
 
 function cloneWithRepeat(baseTex, isColor, rx, ry) {
-  const cloned = new THREE.Texture(baseTex.image);
+  // UV repeat lives on the texture, while decoded pixels and the WebGL
+  // allocation are shared across repeat transforms of a single plate.
+  const cloned = baseTex.clone();
   configureTexture(cloned, isColor, rx, ry);
   cloned.flipY = baseTex.flipY;
   let list = _clonesByBase.get(baseTex);
@@ -201,7 +241,7 @@ function cloneWithRepeat(baseTex, isColor, rx, ry) {
 export function getPbrSet(name, repeat = 1) {
   const rx = Array.isArray(repeat) ? Number(repeat[0] ?? 1) : Number(repeat ?? 1);
   const ry = Array.isArray(repeat) ? Number(repeat[1] ?? rx) : rx;
-  const base = getBaseSet(name);
+  const base = getBaseSet(name).set;
   if (Math.abs(rx - 1) < 1e-4 && Math.abs(ry - 1) < 1e-4) {
     return base;
   }
@@ -223,8 +263,27 @@ export function getPbrSet(name, repeat = 1) {
 
 /** Preload all core 2K Poly Haven PBR texture sets and return a Promise resolving when loaded. */
 export function loadAllPbrSets(names = PBR_ASSET_NAMES) {
-  const sets = names.map((n) => getBaseSet(n));
-  return Promise.all(sets.map((s) => s.ready)).then(() => sets);
+  return Promise.all(names.map(name => getBaseSet(name).set.ready));
+}
+
+// WebGL replaces the TSL graphs before they reach the renderer. Keep the
+// texture inputs valid for graph construction without decoding their JPEGs.
+// MeshStandardMaterial maps and all sampled GLSL inputs use getPbrSet directly.
+export function getNodePbrSet(name) {
+  if (useNodeGraphs || (_baseCache.has(name) && !deferredNormals.has(name))) return getPbrSet(name);
+  if (!graphInputs) {
+    const map = new THREE.Texture(getPlaceholder('diff'));
+    const normalMap = new THREE.Texture(getPlaceholder('nor'));
+    const armMap = new THREE.Texture(getPlaceholder('arm'));
+    graphInputs = {map,normalMap,armMap,roughnessMap:armMap};
+  }
+  return {...graphInputs,name};
+}
+
+export function preloadCitySurfaces(webgpu, glNames = PBR_ASSET_NAMES) {
+  useNodeGraphs = webgpu;
+  if (webgpu) return loadAllPbrSets();
+  return Promise.all(glNames.map(name => getBaseSet(name, deferredNormals.has(name)).preload));
 }
 
 /** Compute normalized world-space triplanar blend weights from geometric normal. */

@@ -5,7 +5,7 @@
 // front (+Z) a=(-x,+z)→b=(+x,+z), right side (+X) +z→-z, back (-Z) +x→-x, left side -z→+z).
 import * as THREE from 'three';
 import { box, quadOut, surface, lathe, sweep, extrudeOutline, ellipsoid, lerp, clamp, smooth, hash3, vnoise3 } from './geom.js';
-import { plaque, antefix, palmetteAcroterion, griffinGeometry, victoryGeometry, eggAndDart, rosette, template } from './ornament.js';
+import { plaque, antefix, marbleAntefix, lionHeadRelief, palmetteAcroterion, griffinGeometry, victoryGeometry, eggAndDart, rosette, template } from './ornament.js';
 import { seg } from './orders.js';
 
 export class Run {
@@ -175,6 +175,64 @@ export function doricRun(B, run, o) {
   return { yTop: yG0 + hG, corona: [cS0, cS1] };
 }
 
+// At Agrai the fascia steps are only 16 mm deep. Carry the whole
+// architrave around each diagonal mitre, with a short eased arris at
+// each step. Separate chamfered boxes gave every narrow underside a
+// hard downward normal and left coincident faces at the bedding joints.
+function mitredIonicBed(mb,L,y0,hA,hF,fA,dA,D,owner,{height,depth}){
+  const back=fA-dA,first=fA-.06*D,step=.03*D;
+  let left,right;
+  function line(y,z,ny,nz,cavity,wear=0,end=z){
+    const aux=[cavity,wear,.43,0];
+    const a=mb.v(-end,y,z,0,ny,nz,aux);
+    const b=mb.v(L+end,y,z,0,ny,nz,aux);
+    if(left!==undefined)mb.q(left,right,b,a);
+    left=a;
+    right=b;
+  }
+  line(y0,back,-1,0,.22);
+  line(y0,first-.005,-1,0,.15);
+  line(y0+.005,first,-.37,1,.12,.7);
+  line(y0+.016,first,0,1,.08);
+  let face=first;
+  for(const [i,t] of [.26,.58,1].entries()){
+    const next=i===2?fA+.02*D:face+step;
+    const y=y0+(hA-.08*D)*t;
+    line(y-.016,face,0,1,.1);
+    line(y-.005,face,-.28,1,.26);
+    line(y+.001,next-.004,-.71,1,.31,.18);
+    line(y+.006,next,-.33,1,.12,.62);
+    line(y+.016,next,0,1,.1);
+    face=next;
+  }
+  const top=y0+hA;
+  line(top-.014,face,0,1,.1);
+  line(top-.005,face,.14,1,.09,.32);
+  line(top,face-.005,.25,1,.09,.66);
+  // The end friezes span the full width. The side slabs return to
+  // their outer edges rather than stopping at the inner faces.
+  const setback=fA-.02*D;
+  const base=owner?setback:fA,end=owner?fA:setback;
+  line(top,base+.002,1,0,.18,0,end+.002);
+  line(top+.002,base,.12,1,.16,.18,end);
+  line(top+.016,base,0,1,.10,0,end);
+  line(top+hF-.018,base,0,1,.10,0,end);
+  // Cyma reversa, sampled from Miles fig. 2 K after Stuart. Estimate
+  // the tangent across each sample so facets do not break the highlight.
+  const profile=[[0,0],[.015,.12],[.054,.21],[.126,.29],[.215,.35],
+    [.35,.412],[.512,.473],[.646,.534],[.754,.603],[.842,.68],
+    [.911,.76],[.959,.846],[.99,.932],[1,1]];
+  for(const [i,[u,v]] of profile.entries()){
+    const [u0,v0]=profile[Math.max(0,i-1)];
+    const [u1,v1]=profile[Math.min(profile.length-1,i+1)];
+    line(top+hF+v*height,base+u*depth,(u0-u1)*depth,(v1-v0)*height,.13,.18,end+u*depth);
+  }
+  const yC=top+hF+height;
+  // The corona above provides the lid.
+  mb.quadP([L+back,y0,back],[-back,y0,back],[-back,yC,back],[L+back,yC,back],[.2,0,.2,0]);
+  return yC;
+}
+
 /**
  * Ionic entablature along a run: three fasciae, continuous frieze (with optional gilded plaques /
  * rosettes), egg-and-dart, dentils, corona, sima.
@@ -190,21 +248,26 @@ export function ionicRun(B, run, o) {
   const sA0 = owner ? -fA : -fA + dA, sA1 = owner ? L + fA : L + fA - dA;
   const bev = 0.01 * D;
   run.frame(mb); run.frame(mg);
-  // fasciae
-  const fh = [0.26, 0.32, 0.42].map((k) => k * (hA - 0.08 * D));
-  let y = y0;
-  for (let i = 0; i < 3; i++) {
-    const face = fA - 0.03 * D * (2 - i);
-    const ext = owner ? face - fA : 0;
-    box(mb, [sA0 - ext, y, fA - dA], [sA1 + ext, y + fh[i], face], bev * 0.6, [0.08 + 0.1 * i, 0, 0.5, 0]);
-    y += fh[i];
-  }
-  // crowning cyma
-  box(mb, [sA0, y, fA - dA], [sA1, y0 + hA, fA + 0.02 * D], bev, [0.2, 0.2, 0.3, 0]);
-  // frieze
   const yF0 = y0 + hA, yF1 = yF0 + hF;
   const sF0 = owner ? -fA : -fA + dA, sF1 = owner ? L + fA : L + fA - dA;
-  box(mb, [sF0, yF0, fA - dA], [sF1, yF1, fA - 0.02 * D], bev * 0.4, [0.1, 0, 0.6, 0]);
+  let yC;
+  if(o.cymaBed){
+    yC=mitredIonicBed(mb,L,y0,hA,hF,fA,dA,D,owner,o.cymaBed);
+  }else{
+    // fasciae
+    const fh = [0.26, 0.32, 0.42].map((k) => k * (hA - 0.08 * D));
+    let y = y0;
+    for (let i = 0; i < 3; i++) {
+      const face = fA - 0.03 * D * (2 - i);
+      const ext = owner ? face - fA : 0;
+      box(mb, [sA0 - ext, y, fA - dA], [sA1 + ext, y + fh[i], face], bev * 0.6, [0.08 + 0.1 * i, 0, 0.5, 0]);
+      y += fh[i];
+    }
+    // crowning cyma
+    box(mb, [sA0, y, fA - dA], [sA1, y0 + hA, fA + 0.02 * D], bev, [0.2, 0.2, 0.3, 0]);
+    // frieze
+    box(mb, [sF0, yF0, fA - dA], [sF1, yF1, fA - 0.02 * D], bev * 0.4, [0.1, 0, 0.6, 0]);
+  }
   if (o.frieze === 'plaques' || o.frieze === 'rosettes') {
     const sp = o.plaqueSpacing ?? 1.6 * D;
     const n = Math.max(1, Math.floor((sF1 - sF0) / sp));
@@ -214,17 +277,21 @@ export function ionicRun(B, run, o) {
       else { mb.push(); mb.translate(s, (yF0 + yF1) / 2, fA - 0.02 * D); rosette(mb, hF * 0.3, 8, { detail: detail > 0.5 ? 'hi' : 'low' }); mb.pop(); }
     }
   }
-  // egg & dart + dentils
-  const yD = yF1;
-  if (detail >= 0.4) { mb.push(); mb.translate(sF0, yD, fA - 0.02 * D); eggAndDart(mb, sF1 - sF0, 0.07 * D, { detail: detail > 0.7 ? 'hi' : 'low' }); mb.pop(); }
-  const yDen = yD + 0.07 * D, dh = 0.12 * D, dw = 0.08 * D, dsp = 0.13 * D;
-  box(mb, [sF0, yDen, fA - dA * 0.6], [sF1, yDen + dh, fA + 0.02 * D], 0, [0.4, 0, 0.2, 0]);
-  if (detail >= 0.3) {
-    const sD0 = owner ? -fA - 0.08 * D : sF0 + 0.1 * D, sD1 = owner ? L + fA + 0.08 * D : sF1 - 0.1 * D;
-    for (let s = sD0 + dw / 2; s < sD1 - dw / 2; s += dsp) box(mb, [s - dw / 2, yDen, fA], [s + dw / 2, yDen + dh, fA + 0.1 * D], 0.004 * D, [0.15, 0.3, 0.2, 0]);
+  if(!o.cymaBed){
+    // egg & dart + dentils
+    const yD = yF1;
+    if (detail >= 0.4) { mb.push(); mb.translate(sF0, yD, fA - 0.02 * D); eggAndDart(mb, sF1 - sF0, 0.07 * D, { detail: detail > 0.7 ? 'hi' : 'low' }); mb.pop(); }
+    const yDen = yD + 0.07 * D, dh = 0.12 * D, dw = 0.08 * D, dsp = 0.13 * D;
+    // Solid backing behind the cut egg-and-dart course.
+    if(o.mitred)box(mb,[sF0,yD,fA-dA],[sF1,yDen,fA-.04*D],0,[.4,0,.2,0]);
+    box(mb, [sF0, yDen, fA - dA * 0.6], [sF1, yDen + dh, fA + 0.02 * D], 0, [0.4, 0, 0.2, 0]);
+    if (detail >= 0.3) {
+      const sD0 = owner ? -fA - 0.08 * D : sF0 + 0.1 * D, sD1 = owner ? L + fA + 0.08 * D : sF1 - 0.1 * D;
+      for (let s = sD0 + dw / 2; s < sD1 - dw / 2; s += dsp) box(mb, [s - dw / 2, yDen, fA], [s + dw / 2, yDen + dh, fA + 0.1 * D], 0.004 * D, [0.15, 0.3, 0.2, 0]);
+    }
+    yC = yDen + dh;
   }
   // corona + sima
-  const yC = yDen + dh;
   const sC0 = owner ? -fA - ov : -fA + dA, sC1 = owner ? L + fA + ov : L + fA - dA;
   box(mb, [sC0, yC, fA - dA], [sC1, yC + hC * 0.55, fA + ov], bev, [0.05, 0.2, 0.9, 0]);
   const yS = yC + hC * 0.55;
@@ -235,7 +302,8 @@ export function ionicRun(B, run, o) {
     for (let i = 0; i <= 6; i++) { const t = i / 6; prof.push([ov - 0.02 * D + 0.06 * D * (t - Math.sin(t * Math.PI * 2) * 0.12) + 0.04 * D * Math.sin(t * Math.PI), t * sh * 0.85, 0.1, 0]); }
     prof.push([ov + 0.06 * D, sh, 0.1, 0.4, true], [-dA, sh, 0, 0]);
     mb.push(); mb.translate(0, yS, 0);
-    sweep(mb, prof.map(([a, b, c, d, e]) => [a + fA, b, c, d, e]), [[sC0, 0], [sC1, 0]], 0, { outward: -1, caps: true, streak: 0.2 });
+    const endInset=owner&&o.mitred ? .025*D : 0;
+    sweep(mb, prof.map(([a, b, c, d, e]) => [a + fA, b, c, d, e]), [[sC0+endInset, 0], [sC1-endInset, 0]], 0, { outward: -1, caps: true, streak: 0.2 });
     mb.pop();
     if (o.gild > 0) box(mg, [sC0, yS + sh - 0.02 * D, fA + ov + 0.04 * D], [sC1, yS + sh + 0.002 * D, fA + ov + 0.065 * D], 0, [0.2, 0.3, 0, 0]);
   }
@@ -246,7 +314,7 @@ export function ionicRun(B, run, o) {
 /**
  * Pediment over an owner run: tympanum (recessed), raking geison + raking sima, acroteria.
  * o: { yBase (top of horizontal geison), fA, ov, D, pitch (rad), hR, simaH, set back mR,
- *      acroteria: 'palmette'|'nike'|'none', corners: 'griffin'|'palmette'|'none', acroScale, detail, gild, pediments[] }
+ *      acroteria: 'palmette'|'marblePalmette'|'nike'|'none', corners: 'griffin'|'palmette'|'nike'|'none', acroScale, detail, gild, pediments[] }
  */
 export function pediment(B, run, o) {
   const mb = B.marble, mg = B.gold;
@@ -261,7 +329,8 @@ export function pediment(B, run, o) {
   // o.recess: extra set-back of the tympanum behind the frieze face → deeper pediment floor so the
   // sculpture stands in depth layers (ref 5). The horizontal geison (soffit depth 0.5 D) is solid under it.
   const zT = fA - mR - Math.min(o.recess ?? 0, 0.4 * D);
-  const tri = [[-fA + 0.02, 0], [L + fA - 0.02, 0], [L / 2, Hp + 0.02]];
+  const toe = o.returnWidth ? -fA - ov : -fA + 0.02;
+  const tri = [[toe, 0], [L - toe, 0], [L / 2, Hp + 0.02]];
   mb.push(); mb.translate(0, yBase, zT - 0.6 * D);
   // (r5) tympanum reads as a shadowed recess behind the sculpture (statues r3 request): grime cavity 0.3
   extrudeOutline(mb, tri, 0.6 * D, { aux: [0.3, 0, 0.45, 3.05], auxSide: [0.2, 0.2, 0.2, 0] });
@@ -274,30 +343,49 @@ export function pediment(B, run, o) {
     });
   }
   // raking geison + sima (two slopes)
+  const back = zT - 0.5 * D;
+  // A square cut normal to the slope pokes out at the eave and leaves a
+  // V-shaped gap at the apex. Shearing before rotation makes both cuts
+  // plumb and preserves the stone's thickness normal to the roof.
+  const mitre = o.returnWidth && new THREE.Matrix4().makeShear(0, 0, tanp, 0, 0, 0);
   for (const side of [-1, 1]) {
     const sx = side < 0 ? -fA - ov : L + fA + ov;
     const len = half / Math.cos(pitch);
+    if (mitre) {
+      // The terminal course seats the sloping cornice on the horizontal
+      // return. A shallow reveal keeps the bedding joint legible.
+      const w = o.returnWidth;
+      mb.push();
+      mb.translate(sx, yBase, back);
+      mb.scale(-side, 1, 1);
+      extrudeOutline(mb, [[0, 0], [w, 0], [w, w * tanp]], fA + ov - back - 0.012 * D,
+        { aux: [0.05, 0.3, 0.6, 0] });
+      mb.pop();
+    }
     mb.push();
     mb.translate(sx, yBase, 0);
     mb.rotateZ(side < 0 ? pitch : Math.PI - pitch);
     if (side > 0) mb.rotateX(Math.PI); // keep +Z outward and "up" above the slope
-    const zIn = side > 0 ? -(zT - 0.5 * D) : zT - 0.5 * D, zOut = side > 0 ? -(fA + ov) : fA + ov;
-    box(mb, [0, 0, Math.min(zIn, zOut)], [len + 0.02, hR, Math.max(zIn, zOut)], 0.012 * D, [0.05, 0.2, 0.8, 0]);
+    if (mitre) mb.apply(mitre);
+    const zIn = side > 0 ? -back : back, zOut = side > 0 ? -(fA + ov) : fA + ov;
+    box(mb, [0, 0, Math.min(zIn, zOut)], [mitre ? len : len + 0.02, hR, Math.max(zIn, zOut)], 0.012 * D, [0.05, 0.2, 0.8, 0]);
     // raking sima: cyma recta swept along the slope
     const prof = [[0, 0, 0.2, 0, true]];
     for (let i = 0; i <= 6; i++) { const t = i / 6; prof.push([0.05 * D * Math.sin(t * Math.PI * 0.9) + 0.06 * D * t, t * simaH * 0.85, 0.1, 0]); }
     prof.push([0.13 * D, simaH, 0.1, 0.5, true], [-0.7 * D, simaH, 0, 0]);
     mb.push();
     mb.translate(0, hR, 0);
-    const zf = side > 0 ? -(fA + ov) : fA + ov;
     if (side > 0) { mb.scale(1, 1, -1); }
-    sweep(mb, prof.map(([a, b, c, d, e]) => [a + (fA + ov) - 0.04 * D, b, c, d, e]), [[0, 0], [len, 0]], 0, { outward: -1, caps: true, streak: 0.2 });
+    // Stop at the upright return under each Nike so the sloping stone
+    // cannot project through the carved face on the long side.
+    const start = !mitre && o.corners === 'nike' ? (hR + simaH) * tanp : 0;
+    sweep(mb, prof.map(([a, b, c, d, e]) => [a + (fA + ov) - 0.04 * D, b, c, d, e]), [[start, 0], [len, 0]], 0, { outward: -1, caps: true, streak: 0.2 });
     mb.pop();
-    void zf;
     if (o.gild > 0) {
       mg.push(); mg.translate(sx, yBase, 0); mg.rotateZ(side < 0 ? pitch : Math.PI - pitch); if (side > 0) mg.rotateX(Math.PI);
+      if (mitre) mg.apply(mitre);
       const zG = side > 0 ? -(fA + ov + 0.09 * D) : fA + ov + 0.09 * D;
-      box(mg, [0, hR + simaH - 0.025 * D, Math.min(zG, zG + (side > 0 ? -0.03 * D : 0.03 * D))], [len, hR + simaH + 0.004 * D, Math.max(zG, zG + (side > 0 ? -0.03 * D : 0.03 * D))], 0, [0.2, 0.3, 0, 0]);
+      box(mg, [start, hR + simaH - 0.025 * D, Math.min(zG, zG + (side > 0 ? -0.03 * D : 0.03 * D))], [len, hR + simaH + 0.004 * D, Math.max(zG, zG + (side > 0 ? -0.03 * D : 0.03 * D))], 0, [0.2, 0.3, 0, 0]);
       mg.pop();
     }
     mb.pop();
@@ -307,23 +395,24 @@ export function pediment(B, run, o) {
   const apexY = yBase + Hp + hR / Math.cos(pitch) + simaH * 0.6;
   if (o.acroteria && o.acroteria !== 'none') {
     const h = Math.max(1.0, 1.55 * D) * scale;
-    mg.push(); mg.translate(L / 2, apexY - 0.05, fA + ov * 0.35);
+    const apex = o.acroteria === 'marblePalmette' ? mb : mg;
+    apex.push(); apex.translate(L / 2, apexY - 0.05, fA + ov * 0.35);
     if (o.acroteria === 'nike') {
       // gilded group: palmette stele behind a winged Victory on a moulded plinth (bulky cluster, ref 5)
       box(mg, [-0.34 * h, 0, -0.22 * h], [0.34 * h, 0.12 * h, 0.22 * h], 0.012 * h, [0.1, 0.4, 0.2, 0]);
       mg.push(); mg.translate(0, 0.1 * h, -0.14 * h); mg.scale(0.8); palmetteAcroterion(mg, h, { detail: o.detail }); mg.pop();
       mg.translate(0, 0.1 * h, 0.02 * h); mg.merge(victoryGeometry(h * 0.95, o.detail), null, [0.15, 0.2, 0.2, 0]);
     }
-    else palmetteAcroterion(mg, h, { detail: o.detail });
+    else palmetteAcroterion(apex, h, { detail: o.detail });
     if (o.apexGroup) {
       // flanking seated griffins make the apex group read as a bulky gilded cluster (ref 5)
       for (const s of [-1, 1]) {
-        mg.push(); mg.translate(s * h * 0.42, -0.02, -0.05 * h); mg.rotateY(s * 1.1);
-        mg.merge(griffinGeometry(h * 0.62, o.detail), null, [0.15, 0.2, 0.2, 0]);
-        mg.pop();
+        apex.push(); apex.translate(s * h * 0.42, -0.02, -0.05 * h); apex.rotateY(s * 1.1);
+        apex.merge(griffinGeometry(h * 0.62, o.detail), null, [0.15, 0.2, 0.2, 0]);
+        apex.pop();
       }
     }
-    mg.pop();
+    apex.pop();
   }
   // small palmette antefixes along the raking sima crest
   if (o.rakingAntefixes) {
@@ -347,6 +436,20 @@ export function pediment(B, run, o) {
     const h = Math.max(0.8, 1.1 * D) * scale;
     for (const side of [-1, 1]) {
       const sx = side < 0 ? -fA - ov * 0.45 : L + fA + ov * 0.45;
+      if (o.corners === 'nike') {
+        // A level stone bed overlaps the sloping sima. The pose, scale and
+        // slight turn out toward the long flank are a reconstruction.
+        const seat = yBase + (hR + simaH) / Math.cos(pitch) + ov * 0.55 * tanp;
+        const top = seat + 0.21 * h * tanp + 0.045;
+        mb.push();
+        mb.translate(sx, top, fA + ov * 0.35);
+        box(mb, [-0.21*h, seat - top - 0.21*h*tanp - 0.035, -0.19*h],
+          [0.21*h, 0, 0.19*h], 0.012, [0.12, 0.3, 0.2, 0]);
+        mb.rotateY(side * 0.32);
+        mb.merge(victoryGeometry(h, 0.38), null, [0.15, 0.2, 0.2, 0]);
+        mb.pop();
+        continue;
+      }
       mg.push(); mg.translate(sx, yBase + hR + simaH * 0.4, fA + ov * 0.35);
       if (o.corners === 'griffin') { mg.rotateY(side < 0 ? -0.5 : 0.5); mg.merge(griffinGeometry(h, o.detail), null, [0.15, 0.2, 0.2, 0]); }
       else { mg.scale(0.7); palmetteAcroterion(mg, h, { detail: o.detail * 0.6 }); }
@@ -354,13 +457,14 @@ export function pediment(B, run, o) {
     }
   }
   mb.pop(); mg.pop(); B.mb.dome.pop();
-  return { Hp, apexY, half };
+  return { Hp, apexY, half, back };
 }
 
 /**
  * Tiled marble roof with ridge along Z.  Building-local.
  * o: { xo: half width at eaves (outer edge), z0, z1 (extent), yEaves, pitch, tileW (cover tile spacing),
- *      courseL (pan course length), antefixes: bool (flank antefixes at eaves), ridgePalmettes, detail, gild }
+ *      courseL (pan course length), antefixes: bool (flank antefixes at eaves),
+ *      eaves: optional measured cover rows and marble antefix centres, ridgePalmettes, detail, gild }
  */
 export function tiledRoof(B, o) {
   const mb = B.mb.roof || B.marble, mg = B.gold, mbM = B.marble;
@@ -369,6 +473,11 @@ export function tiledRoof(B, o) {
   const yRidge = yEaves + xo * tanp;
   const tw = o.tileW ?? 0.76, cl = o.courseL ?? 0.84;
   const thick = 0.18;
+  const divisions = Math.floor((z1 - z0) / tw);
+  const covers = o.eaves?.covers ?? Array.from({ length: divisions - 1 }, (_, i) => ({
+    z: z0 + (z1 - z0) * ((i + 1) / divisions), w: 0.13, h: 0.12, start: 0,
+  }));
+  const edges = [{ z: z0, w: 0, start: 0 }, ...covers, { z: z1, w: 0, start: 0 }];
   for (const side of [-1, 1]) {
     // underlay slab (sloped box)
     mb.push();
@@ -378,7 +487,6 @@ export function tiledRoof(B, o) {
     const sl = xo / cosp;
     box(mb, [0, -thick, z0], [sl + 0.05, 0, z1], 0, [0.1, 0, 0.3, 0]);
     const nC = Math.max(2, Math.floor(sl / cl));
-    const nT = Math.floor((z1 - z0) / tw);
     const det = o.detail ?? 1;
     if (det < 0.3) {
       // far LOD: continuous pan courses + ridges
@@ -387,23 +495,24 @@ export function tiledRoof(B, o) {
         quadOut(mb, [x0, 0.045, z1], [x0, 0.045, z0], [x1, 0.0, z0], [x1, 0.0, z1], [0, 1, 0], [0.15, 0, 0.2, 0]);
         quadOut(mb, [x0, 0.0, z1], [x0, 0.0, z0], [x0, 0.045, z0], [x0, 0.045, z1], [-1, 0, 0], [0.5, 0.2, 0.1, 0]);
       }
-      const w = 0.13, h = 0.12;
-      for (let t = 1; t < nT; t++) {
-        const z = z0 + (z1 - z0) * (t / nT), a = [0.25, 0.3, 0.1, 0];
-        quadOut(mb, [0, 0, z - w], [sl, 0, z - w], [sl, h, z - w * 0.3], [0, h, z - w * 0.3], [0, 1, -1], a);
-        quadOut(mb, [0, h, z - w * 0.3], [sl, h, z - w * 0.3], [sl, h, z + w * 0.3], [0, h, z + w * 0.3], [0, 1, 0], a);
-        quadOut(mb, [0, h, z + w * 0.3], [sl, h, z + w * 0.3], [sl, 0, z + w], [0, 0, z + w], [0, 1, 1], a);
+      for (const { z, w, h, start } of covers) {
+        const a = [0.25, 0.3, 0.1, 0];
+        quadOut(mb, [start, 0, z - w], [sl, 0, z - w], [sl, h, z - w * 0.3], [start, h, z - w * 0.3], [0, 1, -1], a);
+        quadOut(mb, [start, h, z - w * 0.3], [sl, h, z - w * 0.3], [sl, h, z + w * 0.3], [start, h, z + w * 0.3], [0, 1, 0], a);
+        quadOut(mb, [start, h, z + w * 0.3], [sl, h, z + w * 0.3], [sl, 0, z + w], [start, 0, z + w], [0, 1, 1], a);
       }
     } else {
       // (r5) individual tiles: every pan has its own tone (aux.x) and a grime gutter along the cover
       // tiles; every cover tile is a separate ridged piece with a lip at each course, so the roof reads
       // as a dense tile grid from far above (ref 4) and holds at 4K
-      const w = 0.13, h = 0.12, lip = 0.045, gw = 0.06;
-      const zs = []; for (let t = 0; t <= nT; t++) zs.push(z0 + (z1 - z0) * (t / nT));
+      const lip = 0.045, gw = 0.06;
       for (let c = 0; c < nC; c++) {
         const x0 = c * (sl / nC), x1 = (c + 1) * (sl / nC);
-        for (let t = 0; t < nT; t++) {
-          const za = zs[t] + (t > 0 ? w * 0.9 : 0), zb = zs[t + 1] - (t < nT - 1 ? w * 0.9 : 0);
+        for (let t = 0; t < edges.length - 1; t++) {
+          // Meet adjacent pans directly where the shorter covers stop.
+          const a = edges[t], b = edges[t+1];
+          const za = a.z + (x0 >= a.start ? a.w * 0.9 : 0);
+          const zb = b.z - (x0 >= b.start ? b.w * 0.9 : 0);
           const r = hash3(c * 131 + side * 7, t, 913);
           const patch = vnoise3(c * 0.22 + side * 5.3, t * 0.13, 1.7);            // lichen-darkened tile colonies
           const tone = 0.04 + 0.2 * r * r + 0.3 * Math.max(0, patch - 0.45) + (hash3(c, t * 3 + side, 77) > 0.93 ? 0.25 : 0);
@@ -417,11 +526,12 @@ export function tiledRoof(B, o) {
           quadOut(mb, [x0, 0.0, za], [x0, 0.0, zb], [x0, lip, zb], [x0, lip, za], [-1, 0, 0], [0.55, 0.3, 0.1, 0]);
         }
         // cover tiles of this course
-        for (let t = 1; t < nT; t++) {
-          const z = zs[t];
+        for (let t = 1; t <= covers.length; t++) {
+          const { z, w, h, start } = covers[t-1];
+          if (x1 <= start) continue;
           const r = hash3(c * 17 + side, t * 5, 431);
           const a = [0.08 + 0.18 * r, 0.35, 0.1, 0];
-          const hh = h * (0.94 + 0.12 * r), xa = x0 + 0.01, xb = x1 + 0.03;
+          const hh = h * (0.94 + 0.12 * r), xa = Math.max(start, x0 + 0.01), xb = x1 + 0.03;
           quadOut(mb, [xa, lip, z - w], [xb, 0.0, z - w], [xb, hh, z - w * 0.35], [xa, hh + lip, z - w * 0.35], [0, 1, -1], a);
           quadOut(mb, [xa, hh + lip, z - w * 0.35], [xb, hh, z - w * 0.35], [xb, hh, z + w * 0.35], [xa, hh + lip, z + w * 0.35], [0, 1, 0], a);
           quadOut(mb, [xa, hh + lip, z + w * 0.35], [xb, hh, z + w * 0.35], [xb, 0.0, z + w], [xa, lip, z + w], [0, 1, 1], a);
@@ -432,10 +542,35 @@ export function tiledRoof(B, o) {
     }
     mb.pop();
     // antefixes along the eaves
-    if (o.antefixes) {
+    if (o.antefixes && o.eaves) {
+      for (const z of o.eaves.ornaments) {
+        mbM.push();
+        mbM.translate(side * xo, yEaves - 0.01, z);
+        mbM.rotateY(side * Math.PI / 2);
+        marbleAntefix(mbM);
+        mbM.pop();
+      }
+      // Orlandos, pp. 260–266, and Penrose, pl. 17. A shallower palmette
+      // continues the row on each corner base beside a decorative lion.
+      for (const end of [-1, 1]) {
+        const z = end < 0 ? covers[0].z : covers.at(-1).z;
+        const length = Math.abs((end < 0 ? z0 : z1) - z) + 0.14;
+        mbM.push();
+        mbM.translate(side * xo, yEaves - 0.01, z);
+        mbM.rotateY(side * Math.PI / 2);
+        mbM.scale(-side * end, 1, 1);
+        box(mbM, [-0.2, -0.012, -0.54], [length, 0.498, 0.013], 0.01, [0.1, 0.3, 0.2, 0]);
+        mbM.push();
+        mbM.scale(1, 1, 0.6);
+        marbleAntefix(mbM);
+        mbM.pop();
+        mbM.translate(length - 0.47, 0.245, 0);
+        lionHeadRelief(mbM);
+        mbM.pop();
+      }
+    } else if (o.antefixes) {
       const tgt = o.gild > 0.5 ? mg : mbM;
-      for (let t = 1; t < nT; t++) {
-        const z = z0 + (z1 - z0) * (t / nT);
+      for (const { z } of covers) {
         tgt.push();
         tgt.translate(side * (xo + 0.02), yEaves - 0.04, z);
         tgt.rotateY(side > 0 ? Math.PI / 2 : -Math.PI / 2);

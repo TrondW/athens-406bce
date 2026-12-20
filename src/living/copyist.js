@@ -1,6 +1,7 @@
 // Blender exports relative to the eyes so recentering the sandals cannot
 // shift the cut. Retain the underlying cap and a single instanced draw.
 import {BufferGeometry,Float32BufferAttribute} from 'three/webgpu';
+import {strandTier} from './surface-tier.js';
 
 export function readCut(buffer, signature) {
   const data = new DataView(buffer);
@@ -45,5 +46,6 @@ export function fitCut(cap,rig,cut) {
     mesh.setAttribute(k,new Float32BufferAttribute(values,size));
   mesh.computeBoundingSphere();
   mesh.computeBoundingBox();
+  strandTier(mesh,cap.index.count,base+cut.band);
   return mesh;
 }

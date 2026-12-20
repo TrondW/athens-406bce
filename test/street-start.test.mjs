@@ -1,7 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PerspectiveCamera,Vector3} from 'three/webgpu';
+import {DirectionalLight,PerspectiveCamera,Vector3} from 'three/webgpu';
 import {AthensWebGPUEngine} from '../src/core/webgpu_engine.js';
+import {AthensGLEngine} from '../src/core/gl-engine.js';
+
+test('both renderers publish street and lookout transitions to the crowd manager',()=>{
+  for(const Engine of [AthensGLEngine,AthensWebGPUEngine]){
+    const engine=Object.assign(Object.create(Engine.prototype),{
+      camera:new PerspectiveCamera(),sunLight:new DirectionalLight(),
+    });
+    for(const mode of ['lookout','street','street','lookout']){
+      engine.setViewMode(mode);
+      assert.equal(engine.viewMode,mode);
+    }
+  }
+});
 
 test('startup refreshes the crowd in each direction and restores the playable view',async()=>{
   for(const aspect of [16/9,9/19.5]){

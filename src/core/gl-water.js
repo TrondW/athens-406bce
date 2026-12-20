@@ -1,8 +1,10 @@
-// A single reflected view shared by nearby reaches of the same elevation.
+// A single reflected view shared by nearby reaches on the same plane.
 // Coordinates inside the renderer follow the floating origin. Waves and
 // bathymetry are always addressed in absolute metres.
 import * as THREE from 'three';
 import { seaDepthTexture, waterFinish, waterKind } from './gl-water-finish.js';
+import { atticaGround } from '../world/attica-ground.js';
+import { getCoreGrid } from '../world/athens_heightfield.js';
 
 const up = new THREE.Vector3(0, 1, 0);
 const plane = new THREE.Plane(), clip = new THREE.Vector4(), corner = new THREE.Vector4();
@@ -11,11 +13,15 @@ const forward = new THREE.Vector3();
 // Reflect both direction and up to retain the player's head roll. Replace
 // the GL near plane (z + w = 0) with the water plane in reflected eye space.
 export function mirrorWaterCamera(camera, mirror, level) {
+  if (typeof level === 'number') plane.set(up, -level);
+  else plane.copy(level);
+  const normal = plane.normal;
   mirror.position.setFromMatrixPosition(camera.matrixWorld);
-  if (mirror.position.y <= level + .025) return false;
-  mirror.position.y = 2 * level - mirror.position.y;
-  mirror.up.setFromMatrixColumn(camera.matrixWorld, 1).reflect(up);
-  forward.setFromMatrixColumn(camera.matrixWorld, 2).negate().reflect(up);
+  const height = plane.distanceToPoint(mirror.position);
+  if (height <= .025) return false;
+  mirror.position.addScaledVector(normal, -2 * height);
+  mirror.up.setFromMatrixColumn(camera.matrixWorld, 1).reflect(normal);
+  forward.setFromMatrixColumn(camera.matrixWorld, 2).negate().reflect(normal);
   mirror.lookAt(forward.add(mirror.position));
   mirror.near = camera.near;
   mirror.far = camera.far;
@@ -24,7 +30,8 @@ export function mirrorWaterCamera(camera, mirror, level) {
 
   const p = mirror.projectionMatrix.copy(camera.projectionMatrix);
   const inverse = mirror.projectionMatrixInverse.copy(p).invert();
-  plane.set(up, .008 - level).applyMatrix4(mirror.matrixWorldInverse);
+  plane.constant += .008;
+  plane.applyMatrix4(mirror.matrixWorldInverse);
   clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
   corner.set(Math.sign(clip.x), Math.sign(clip.y), 1, 1).applyMatrix4(inverse);
   const distance = clip.dot(corner);
@@ -51,9 +58,81 @@ function channels(geometry) {
       v.fromBufferAttribute(points, index ? index.getX(i+j) : i+j);
     }
     const box = new THREE.Box3().setFromPoints([triangle.a, triangle.b, triangle.c]);
-    reaches.push({ triangle, box });
+    reaches.push({ triangle, box, first:i });
   }
   return reaches;
+}
+
+// Each paired triangle spans two level cross sections A B C / B D C.
+// Retain a separate sample at each bank and the midpoint. Carry the
+// entire cross section on both vertices so interpolation only depends
+// on distance downstream, including on the expanded Eridanos segments.
+export function channelDepths(geometry,ground) {
+  const {attributes:{position:p,uv},index} = geometry;
+  const count = index?.count ?? p.count;
+  if (!uv || count%6) return null;
+  const sample = new THREE.BufferAttribute(new Float32Array(3*p.count),3);
+  const at = i => index ? index.getX(i) : i;
+  function section(left,right,copy) {
+    if (uv.getX(left)!==0 || uv.getX(right)!==1 || uv.getY(left)!==uv.getY(right)) return false;
+    const x=p.getX(left), z=p.getZ(left), u=p.getX(right), v=p.getZ(right);
+    const y=p.getY(left);
+    const near=y-ground(x,z), mid=y-ground((x+u)/2,(z+v)/2), far=y-ground(u,v);
+    sample.setXYZ(left,near,mid,far);
+    sample.setXYZ(right,near,mid,far);
+    if (!index) sample.setXYZ(copy,near,mid,far);
+    return true;
+  }
+  for (let i=0; i<count; i+=6) {
+    if (!section(at(i),at(i+1),i+3) || !section(at(i+2),at(i+4),i+5)) return null;
+  }
+  return sample;
+}
+
+// Use the same smooth normals as the water shader so a step over a
+// triangle boundary doesn't tip the entire reflected city at once.
+const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+const normalMatrix = new THREE.Matrix3();
+function reachNormal(mesh, {triangle,first}, localPoint, normal) {
+  const {attributes:{normal:n},index} = mesh.geometry;
+  if (n) {
+    a.fromBufferAttribute(n,index ? index.getX(first) : first);
+    b.fromBufferAttribute(n,index ? index.getX(first+1) : first+1);
+    c.fromBufferAttribute(n,index ? index.getX(first+2) : first+2);
+    triangle.getInterpolation(localPoint,a,b,c,normal);
+  } else triangle.getNormal(normal);
+  normal.applyNormalMatrix(normalMatrix.getNormalMatrix(mesh.matrixWorld));
+  if (normal.y < 0) normal.negate();
+  if (normal.y < .9) normal.copy(up);
+  return normal;
+}
+
+// A tangent to a short drop can miss the longer pool ahead by metres.
+// Fit just the longitudinal grade, pinned at the nearest wet point. The
+// smooth angular weight avoids switching planes as a triangle leaves the
+// view. The local tangent remains authoritative if few samples qualify.
+const samplePoint = new THREE.Vector3();
+function fitChannelPlane({reaches,mesh}, surface, anchor, eye, back) {
+  const n = surface.normal, length = Math.hypot(n.x,n.z);
+  if (!reaches || length <= .0015) return;
+  const dx = n.x/length, dz = n.z/length;
+  let weight = 4, sum = weight*length/n.y; // one local sample at 2 m
+  for (const {triangle} of reaches) {
+    const p = triangle.getMidpoint(samplePoint).applyMatrix4(mesh.matrixWorld);
+    const r2 = p.distanceToSquared(eye);
+    if (r2 >= 55*55) continue;
+    const along = (p.x-anchor.x)*dx + (p.z-anchor.z)*dz;
+    const fall = anchor.y-p.y;
+    const cosine = -p.sub(eye).dot(back)/Math.sqrt(Math.max(.001,r2));
+    const fade = (1-r2/(55*55))/(1+r2/(14*14));
+    const w = fade*fade*THREE.MathUtils.smoothstep(cosine,0,.86);
+    sum += w*along*fall;
+    weight += w*along*along;
+  }
+  const grade = THREE.MathUtils.lerp(length/n.y, THREE.MathUtils.clamp(sum/weight,0,.25),
+    THREE.MathUtils.smoothstep(length,.0015,.009));
+  const fitted = samplePoint.set(grade*dx,1,grade*dz).normalize();
+  if (fitted.dot(eye)-fitted.dot(anchor) > .025) surface.setFromNormalAndCoplanarPoint(fitted,anchor);
 }
 
 // Select near coastal water by intersecting screen rays with the sea. The
@@ -88,30 +167,49 @@ function isVisible(mesh, scene) {
   return false;
 }
 
-export function createGLWater({ renderer, scene, camera, sun, worldRoot }) {
+export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) {
   const hdr = renderer.extensions?.has('EXT_color_buffer_float') || renderer.extensions?.has('EXT_color_buffer_half_float');
-  const target = new THREE.WebGLRenderTarget(1, 1, {
+  const size = new THREE.Vector2();
+  function targetSize() {
+    renderer.getDrawingBufferSize?.(size);
+    const scale = Math.min(.5, 768 / Math.max(1, size.x, size.y));
+    return [Math.max(1, Math.round(size.x * scale)), Math.max(1, Math.round(size.y * scale))];
+  }
+  const [initWidth, initHeight] = targetSize();
+  const target = new THREE.WebGLRenderTarget(initWidth, initHeight, {
     type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType,
+    depthTexture: new THREE.DepthTexture(initWidth, initHeight, THREE.UnsignedIntType),
     colorSpace: THREE.LinearSRGBColorSpace,
     generateMipmaps: false,
   });
   target.texture.name = 'Athens · reflected radiance';
+  renderer.initRenderTarget?.(target);
   const mirror = new THREE.PerspectiveCamera();
   const origin = worldRoot.position;
   const uniforms = {
     uWaterOrigin: {value:origin}, uWaterTime: {value:0}, uWaterDay: {value:1},
-    uWaterVP: {value:new THREE.Matrix4()}, uWaterLevel: {value:0}, uWaterCoverage: {value:0},
+    uWaterVP: {value:new THREE.Matrix4()}, uWaterPlane: {value:new THREE.Vector4()}, uWaterCoverage: {value:0},
+    uMirrorDepth: {value:null}, uMirrorInvZ: {value:0}, uMirrorEye: {value:new THREE.Vector3()},
     uWaterMap: {value:null}, uWaterDepth: {value:null}, uHasWaterDepth: {value:false},
     uWaterSky: {value:null}, uHasWaterSky: {value:false}, uWaterSkyGain: {value:1},
     uWaterSkyRotation: {value:new THREE.Matrix3()},
   };
   const surfaces = new Map(), finishes = new Map();
+  // Kept alive until dispose() so precompiled default shadow depth programs stay
+  // referenced in Three's WebGLPrograms cache (usedTimes >= 1).
+  const warmDepth = new THREE.MeshDepthMaterial();
+  const shadowSideMap = {
+    [THREE.FrontSide]: THREE.BackSide,
+    [THREE.BackSide]: THREE.FrontSide,
+    [THREE.DoubleSide]: THREE.DoubleSide,
+  };
   const stats = { captures:0, active:false, source:null, level:null, width:0, height:0, calls:0, triangles:0 };
   const vp = new THREE.Matrix4(), localVP = new THREE.Matrix4(), inverse = new THREE.Matrix4();
   const frustum = new THREE.Frustum(), box = new THREE.Box3(), sphere = new THREE.Sphere();
   const eye = new THREE.Vector3(), local = new THREE.Vector3(), point = new THREE.Vector3();
+  const waterPlane = new THREE.Plane(), hit = new THREE.Vector3(), anchor = new THREE.Vector3();
   const lastEye = new THREE.Vector3(), lastOrigin = new THREE.Vector3(), lastDir = new THREE.Vector3();
-  const direction = new THREE.Vector3(), size = new THREE.Vector2();
+  const direction = new THREE.Vector3();
   let active, elapsed = 0, rendering = false, disposed = false;
 
   function register(mesh) {
@@ -125,9 +223,21 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot }) {
       uniforms.uHasWaterDepth.value = !!uniforms.uWaterDepth.value;
     }
     const reaches = kind === 'river' || kind === 'drain' ? channels(mesh.geometry) : null;
-    surfaces.set(mesh,{mesh,kind,source,reaches,cast:mesh.castShadow,receive:mesh.receiveShadow});
-    if (!finishes.has(kind)) finishes.set(kind,waterFinish(kind,uniforms));
-    mesh.material = finishes.get(kind);
+    const geometry = mesh.geometry;
+    const depths = reaches && getCoreGrid().data && channelDepths(geometry,atticaGround);
+    const profiled = depths ? geometry.clone().setAttribute('channelDepth',depths) : null;
+    if (profiled) mesh.geometry = profiled;
+    surfaces.set(mesh,{mesh,kind,source,reaches,geometry,profiled,cast:mesh.castShadow,receive:mesh.receiveShadow});
+    // The ribbon's first pair spans the banks. U covers the width and V
+    // advances once per ten metres, even in disconnected Eridanos runs.
+    const width = reaches?.length ? reaches[0].triangle.a.distanceTo(reaches[0].triangle.b) : 0;
+    const key = kind + width.toFixed(2) + (depths ? '-profile' : '');
+    if (!finishes.has(key)) {
+      const material = waterFinish(kind,{...uniforms,uChannelWidth:{value:width}},sky);
+      if (depths) material.defines.WATER_PROFILE = 1;
+      finishes.set(key,material);
+    }
+    mesh.material = finishes.get(key);
     mesh.castShadow = false;
     mesh.receiveShadow = kind !== 'sea';
     return true;
@@ -138,7 +248,7 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot }) {
     for (const entry of surfaces.values()) {
       const {mesh,kind,reaches} = entry;
       // Small vessels use the environment term and never request a view.
-      if (mesh.isInstancedMesh || (!reaches && kind !== 'sea' && kind !== 'pool') ||
+      if (mesh.isInstancedMesh || (!reaches && kind !== 'sea' && kind !== 'pool' && kind !== 'basin') ||
           !camera.layers.test(mesh.layers) || !isVisible(mesh,scene)) continue;
       mesh.updateWorldMatrix(true,false);
       if (kind === 'sea') {
@@ -151,7 +261,7 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot }) {
       if (!geometry.boundingBox) geometry.computeBoundingBox();
       box.copy(geometry.boundingBox).applyMatrix4(matrixWorld);
       const limit = reaches ? 115 : 46;
-      if (box.min.y >= eye.y || box.distanceToPoint(eye) > Math.min(limit,distance) ||
+      if (box.distanceToPoint(eye) > Math.min(limit,distance) ||
           !frustum.intersectsBox(box)) continue;
       if (!reaches) {
         if (box.max.y + .025 >= eye.y) continue;
@@ -165,14 +275,21 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot }) {
       for (const reach of reaches) {
         if (reach.box.distanceToPoint(local)*scale > Math.min(limit,distance) ||
             !frustum.intersectsBox(reach.box)) continue;
-        reach.triangle.closestPointToPoint(local,point).applyMatrix4(matrixWorld);
+        reach.triangle.closestPointToPoint(local,hit);
+        point.copy(hit).applyMatrix4(matrixWorld);
         const range = point.distanceTo(eye);
-        if (range >= distance || range >= limit || point.y + .025 >= eye.y) continue;
+        if (range >= distance || range >= limit) continue;
+        const normal = reachNormal(mesh,reach,hit,forward);
+        const offset = -point.dot(normal);
+        if (eye.dot(normal) + offset <= .025) continue;
         distance = range;
+        waterPlane.set(normal,offset);
+        anchor.copy(point);
         best = {entry,level:point.y,range};
       }
       frustum.setFromProjectionMatrix(vp);
     }
+    if (best && !best.entry.reaches) waterPlane.set(up,-best.level);
     return best;
   }
 
@@ -233,58 +350,260 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot }) {
     uniforms.uWaterCoverage.value = 0;
   }
 
+  function syncSkyUniforms() {
+    uniforms.uWaterDay.value = Math.min(1.35, .035 + .32*(sun?.intensity ?? 3));
+    const plate = scene.background ?? scene.userData.athensSky;
+    const photo = plate?.mapping === THREE.EquirectangularReflectionMapping;
+    uniforms.uHasWaterSky.value = photo;
+    uniforms.uWaterSky.value = photo ? plate : null;
+    uniforms.uWaterSkyGain.value = scene.backgroundIntensity ?? 1;
+    uniforms.uWaterSkyRotation.value.setFromMatrix4(inverse.makeRotationFromEuler(scene.backgroundRotation)).transpose();
+  }
+
   function update(dt = 0) {
     if (disposed || rendering || !surfaces.size) return;
     stats.calls = stats.triangles = 0;
     elapsed += dt;
     uniforms.uWaterTime.value += dt;
-    uniforms.uWaterDay.value = Math.min(1.35, .035 + .32*(sun?.intensity ?? 3));
-    const sky = scene.background;
-    const photo = sky?.mapping === THREE.EquirectangularReflectionMapping;
-    uniforms.uHasWaterSky.value = photo;
-    uniforms.uWaterSky.value = photo ? sky : null;
-    uniforms.uWaterSkyGain.value = scene.backgroundIntensity ?? 1;
-    uniforms.uWaterSkyRotation.value.setFromMatrix4(inverse.makeRotationFromEuler(scene.backgroundRotation)).transpose();
+    syncSkyUniforms();
     camera.updateWorldMatrix(true,false);
     eye.setFromMatrixPosition(camera.matrixWorld);
     direction.setFromMatrixColumn(camera.matrixWorld,2);
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     const best = closestWater();
     if (!best) return reset();
-    renderer.getDrawingBufferSize(size);
-    const scale = Math.min(.5, 768/Math.max(size.x,size.y));
-    const width = Math.max(1, Math.round(size.x*scale)), height = Math.max(1, Math.round(size.y*scale));
+    // Let post.render() allocate sun.shadow.map with a comparison depth format
+    // before the first planar reflection pass suppresses shadow updates (Three.js r185
+    // setValueT1Array leaves emptyShadowTexture without compareFunction).
+    if (sun?.castShadow && renderer.shadowMap.enabled && !sun.shadow.map) return reset();
+    const [width, height] = targetSize();
     const movement = eye.distanceTo(lastEye), turn = direction.dot(lastDir);
     const interval = movement < .006 && turn > .99999 ? 1/6 : best.range > 35 ? 1/12 : 1/24;
     if (active === best.entry && lastOrigin.equals(origin) &&
         width === target.width && height === target.height && turn > .99 && movement < .4 &&
         Math.abs(stats.level-best.level) < .08 && elapsed < interval) return;
-    if (!mirrorWaterCamera(camera,mirror,best.level)) return reset();
-    target.setSize(width,height);
+    fitChannelPlane(best.entry,waterPlane,anchor,eye,direction);
+    if (!mirrorWaterCamera(camera,mirror,waterPlane)) return reset();
+    if (target.width !== width || target.height !== height) target.setSize(width,height);
     capture(best.entry.kind === 'sea');
     active = best.entry;
     elapsed = 0;
     lastEye.copy(eye); lastDir.copy(direction); lastOrigin.copy(origin);
-    uniforms.uWaterLevel.value = best.level;
+    const {normal,constant} = waterPlane;
+    uniforms.uWaterPlane.value.set(normal.x,normal.y,normal.z,constant);
+    uniforms.uMirrorInvZ.value = mirror.projectionMatrixInverse.elements[11];
+    uniforms.uMirrorEye.value.copy(mirror.position);
     uniforms.uWaterVP.value.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse);
     uniforms.uWaterMap.value = target.texture;
+    uniforms.uMirrorDepth.value = target.depthTexture;
     uniforms.uWaterCoverage.value = 1;
     Object.assign(stats,{captures:stats.captures+1,active:true,source:active.mesh.name || active.source.name,level:best.level,width,height});
+  }
+
+  function warmTarget() {
+    if (disposed) return;
+    const [width, height] = targetSize();
+    if (target.width !== width || target.height !== height) target.setSize(width, height);
+    renderer.initRenderTarget?.(target);
+  }
+
+  function meshFlags(mesh) {
+    const g = mesh.geometry, a = g?.attributes, m = g?.morphAttributes;
+    const morphAttr = m?.position || m?.normal || m?.color;
+    const morphCount = morphAttr ? morphAttr.length : 0;
+    const bits =
+      (mesh.isInstancedMesh ? 1 : 0) |
+      (mesh.isInstancedMesh && mesh.instanceColor ? 2 : 0) |
+      (mesh.isInstancedMesh && mesh.morphTexture ? 4 : 0) |
+      (mesh.isSkinnedMesh ? 8 : 0) |
+      (a?.normal ? 16 : 0) |
+      (a?.color?.itemSize === 4 ? 32 : 0) |
+      (a?.tangent ? 64 : 0) |
+      (m?.position ? 128 : 0) |
+      (m?.normal ? 256 : 0) |
+      (m?.color ? 512 : 0) |
+      (mesh.isBatchedMesh ? 1024 : 0) |
+      (mesh.isBatchedMesh && mesh._colorsTexture ? 2048 : 0) |
+      (a?.position ? 4096 : 0);
+    return morphCount ? bits + ':' + morphCount : String(bits);
+  }
+
+  function compileKey(mat, mesh) {
+    return mat.uuid + ':' + meshFlags(mesh);
+  }
+
+  function warmShaders(extraMeshes = null) {
+    if (disposed || rendering) return;
+    // Preserve the frame-0 sun.shadow.map guard so we never compile or render
+    // a reflection pass before post.render() allocates the comparison shadow map.
+    if (sun?.castShadow && renderer.shadowMap.enabled && !sun.shadow.map) return;
+    warmTarget();
+    // Register any water meshes currently hidden by spatial streaming so every
+    // waterFinish variant (river, drain, sea, pool, trough, clay, jet, splash,
+    // basin) compiles during loading rather than mid-walk.
+    worldRoot.traverse(obj => {
+      if (obj.isMesh && !surfaces.has(obj)) register(obj);
+    });
+    const previous = renderer.getRenderTarget();
+    const face = renderer.getActiveCubeFace?.() ?? 0;
+    const mip = renderer.getActiveMipmapLevel?.() ?? 0;
+    const { autoUpdate, needsUpdate } = renderer.shadowMap;
+    const xr = renderer.xr.enabled;
+    const savedCalls = stats.calls, savedTriangles = stats.triangles;
+    try {
+      // 1. Precompile one representative mesh per unique waterFinish material
+      //    (plus all converted scene meshes, including streamer-hidden districts)
+      //    against the HDR offscreen target so their program cache key matches
+      //    post.render() and water.capture() (LinearSRGBColorSpace, NoToneMapping).
+      if (typeof renderer.compile === 'function') {
+        const reps = [], seen = new Set();
+        const consider = mesh => {
+          if (!mesh?.isMesh || !mesh.geometry || !mesh.material) return;
+          const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          if (!mats.every(mat => mat && !mat.isNodeMaterial)) return;
+          let fresh = false;
+          for (const mat of mats) {
+            const key = compileKey(mat, mesh);
+            if (!seen.has(key)) {
+              seen.add(key);
+              fresh = true;
+            }
+          }
+          if (fresh) reps.push(mesh);
+        };
+        for (const { mesh } of surfaces.values()) consider(mesh);
+        if (extraMeshes) for (const mesh of extraMeshes) consider(mesh);
+        if (reps.length) {
+          renderer.shadowMap.autoUpdate = renderer.shadowMap.needsUpdate = false;
+          renderer.xr.enabled = false;
+          renderer.setRenderTarget(target);
+          renderer.compile({
+            traverseVisible() {},
+            traverse(fn) { for (let i = 0; i < reps.length; i++) fn(reps[i]); },
+          }, camera, scene);
+        }
+        // 2. Precompile shadow-pass depth programs (customDepthMaterial for
+        //    animated citizens, wind-swayed canopies/foliage and doves, plus
+        //    Three's built-in MeshDepthMaterial variants for off-frustum or
+        //    streamer-gated casters). Match WebGLShadowMap.render()'s cache key:
+        //    scene.fog = null, offscreen target (LinearSRGBColorSpace), and
+        //    getDepthMaterial()'s side/alphaTest/map/alphaMap/displacementMap.
+        if (sun?.castShadow && renderer.shadowMap.enabled && extraMeshes) {
+          const depthJobs = [], seenDepth = new Set();
+          const isVSM = renderer.shadowMap.type === THREE.VSMShadowMap;
+          for (const mesh of extraMeshes) {
+            if (!mesh?.isMesh || !mesh.geometry || !mesh.material || surfaces.has(mesh)) continue;
+            if (mesh.name?.startsWith('terrain-core-') || mesh.name?.startsWith('terrain-macro-')) continue;
+            const custom = mesh.customDepthMaterial;
+            const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+            const flags = meshFlags(mesh);
+            for (const mat of mats) {
+              if (!mat || mat.isNodeMaterial) continue;
+              if (!custom && !mesh.castShadow && mat.transparent) continue;
+              const side = mat.shadowSide != null
+                ? mat.shadowSide
+                : (isVSM ? mat.side : (shadowSideMap[mat.side] ?? THREE.BackSide));
+              const alphaTest = mat.alphaToCoverage === true ? 0.5 : (mat.alphaTest || 0);
+              const map = mat.map || null;
+              const alphaMap = mat.alphaMap || null;
+              const displacementMap = mat.displacementMap || null;
+              const wireframe = !!mat.wireframe;
+              const depthMat = custom || warmDepth;
+              const key = [
+                custom ? custom.uuid : 'depth',
+                side,
+                alphaTest > 0 ? 1 : 0,
+                map ? (map.channel ?? 0) : -1,
+                alphaMap ? (alphaMap.channel ?? 0) : -1,
+                displacementMap ? (displacementMap.channel ?? 0) : -1,
+                wireframe ? 1 : 0,
+                flags,
+              ].join(':');
+              if (seenDepth.has(key)) continue;
+              seenDepth.add(key);
+              depthJobs.push({ mesh, depthMat, side, alphaTest, map, alphaMap, displacementMap, wireframe });
+            }
+          }
+          if (depthJobs.length) {
+            renderer.shadowMap.autoUpdate = renderer.shadowMap.needsUpdate = false;
+            renderer.xr.enabled = false;
+            renderer.setRenderTarget(target);
+            const savedFog = scene.fog;
+            scene.fog = null;
+            try {
+              renderer.compile({
+                traverseVisible() {},
+                traverse(fn) {
+                  for (let i = 0; i < depthJobs.length; i++) {
+                    const { mesh, depthMat, side, alphaTest, map, alphaMap, displacementMap, wireframe } = depthJobs[i];
+                    const prevMat = mesh.material;
+                    const prevSide = depthMat.side, prevAT = depthMat.alphaTest, prevMap = depthMat.map;
+                    const prevAM = depthMat.alphaMap, prevDM = depthMat.displacementMap, prevWF = depthMat.wireframe;
+                    depthMat.side = side;
+                    depthMat.alphaTest = alphaTest;
+                    depthMat.map = map;
+                    depthMat.alphaMap = alphaMap;
+                    depthMat.displacementMap = displacementMap;
+                    depthMat.wireframe = wireframe;
+                    mesh.material = depthMat;
+                    try {
+                      fn(mesh);
+                    } finally {
+                      mesh.material = prevMat;
+                      depthMat.side = prevSide;
+                      depthMat.alphaTest = prevAT;
+                      depthMat.map = prevMap;
+                      depthMat.alphaMap = prevAM;
+                      depthMat.displacementMap = prevDM;
+                      depthMat.wireframe = prevWF;
+                    }
+                  }
+                },
+              }, camera, scene);
+            } finally {
+              scene.fog = savedFog;
+            }
+          }
+        }
+      }
+      // 3. Execute one real planar reflection capture into target with a level
+      //    reference plane below the eye so the oblique mirror camera, target
+      //    FBO/depth attachments, atticSky reflection pass and unoccluded upward
+      //    reflection path are warmed before the player approaches water.
+      syncSkyUniforms();
+      camera.updateWorldMatrix(true, false);
+      eye.setFromMatrixPosition(camera.matrixWorld);
+      waterPlane.set(up, -(eye.y - 1.5));
+      if (mirrorWaterCamera(camera, mirror, waterPlane)) {
+        capture(false);
+      }
+    } finally {
+      renderer.shadowMap.autoUpdate = autoUpdate;
+      renderer.shadowMap.needsUpdate = needsUpdate;
+      renderer.xr.enabled = xr;
+      renderer.setRenderTarget(previous, face, mip);
+      stats.calls = savedCalls;
+      stats.triangles = savedTriangles;
+      reset();
+    }
   }
 
   function dispose() {
     if (disposed) return;
     disposed = true;
     reset();
-    for (const {mesh,source,cast,receive} of surfaces.values()) {
+    for (const {mesh,source,cast,receive,geometry,profiled} of surfaces.values()) {
+      if (profiled && mesh.geometry === profiled) mesh.geometry = geometry;
+      profiled?.dispose();
       mesh.material = source;
       mesh.castShadow = cast;
       mesh.receiveShadow = receive;
     }
     for (const material of finishes.values()) material.dispose();
+    warmDepth.dispose();
     target.dispose();
     surfaces.clear();
     finishes.clear();
   }
-  return { register, update, reset, dispose, stats };
+  return { register, update, reset, warmTarget, warmShaders, dispose, stats };
 }

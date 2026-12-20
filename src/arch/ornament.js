@@ -52,6 +52,68 @@ export function antefix(mb, h, t = null, detail = 1) {
   mb.merge(tpl);
 }
 
+// Acropolis Museum 3392. A thirteen-petal fan above paired scrolls on a
+// low foot. The slight outward rake follows Orlandos, Hesperia Suppl. 8.
+export function marbleAntefix(mb) {
+  mb.merge(template('marble-antefix-3392', m => {
+    const stone = [0.13, 0.34, 0.24, 0];
+    box(m, [-0.154, 0, -0.165], [0.154, 0.045, 0.075], 0.006, stone);
+    m.rotateX(Math.atan2(0.02, 0.52));
+    const fan = (petal, radius) => {
+      const angle = Math.PI * petal / 13;
+      return [0.17 * radius * Math.cos(angle), 0.14 + 0.35 * radius * Math.sin(angle)];
+    };
+    const outline = [[0.135, 0.036]];
+    for (let i = 0; i < 13; i++) {
+      outline.push(fan(i, 0.78), fan(i + 0.28, 0.96), fan(i + 0.5, 1), fan(i + 0.72, 0.96));
+    }
+    outline.push(fan(13, 0.78), [-0.135, 0.036]);
+    extrudeOutline(m, outline, 0.055, { aux: stone });
+    // Facets taper into the backing at the valleys between successive lobes.
+    const root = [0, 0.14, 0.054];
+    for (let i = 0; i < 13; i++) {
+      const a = [...fan(i, 0.78), 0.054], b = [...fan(i + 1, 0.78), 0.054];
+      const crest = [...fan(i + 0.5, 0.69), 0.071], tip = [...fan(i + 0.5, 1), 0.054];
+      m.triP(root, a, crest, stone);
+      m.triP(root, crest, b, stone);
+      m.triP(crest, a, tip, stone);
+      m.triP(crest, tip, b, stone);
+    }
+    for (const side of [-1, 1]) {
+      spiralRibbon(m, side * 0.069, 0.091, 0.055, 0.059, 1.4, 0.22, side,
+        0.012, 0.012, 16, side === 1 ? Math.PI : 0);
+    }
+  }));
+}
+
+// The Parthenon's corner lions were solid (Acropolis Museum 20712).
+// Carve the mane, paired brows, muzzle and open mouth into one continuous
+// surface. Depths are interpretive. The edges sink into the sima block.
+export function lionHeadRelief(mb,resolution=48) {
+  mb.merge(template('parthenon-lion:'+resolution, m => {
+    const carve = (u, v, out) => {
+      const x = u * 2 - 1, y = v * 2 - 1, ax = Math.abs(x), r = Math.hypot(x, y);
+      const lobe = (cx, cy, w, h) => Math.exp(-(((ax - cx) / w) ** 2 + ((y - cy) / h) ** 2));
+      const locks = Math.cos(19 * Math.atan2(ax, y) + 1.8 * Math.sin(13 * r));
+      const mane = (0.048 + 0.019 * locks) * smooth(0.48, 0.78, r);
+      const head = 0.105 * lobe(0, 0, 0.69, 0.82) + 0.037 * lobe(0.55, 0.58, 0.15, 0.18);
+      const brow = 0.051 * lobe(0.32, 0.29 + 0.28 * ax, 0.26, 0.11);
+      const sockets = lobe(0.33, 0.2 + 0.09 * ax, 0.18, 0.11);
+      const eyes = 0.04 * lobe(0.33, 0.22, 0.083, 0.05);
+      const nose = 0.06 * lobe(0, 0.1, 0.14, 0.32) + 0.09 * lobe(0, -0.095, 0.23, 0.11)
+        - 0.04 * lobe(0.13, -0.11, 0.05, 0.035);
+      const muzzle = 0.092 * lobe(0.2, -0.22, 0.205, 0.17) + 0.055 * lobe(0, -0.63, 0.32, 0.14);
+      const mouth = lobe(0, -0.44, 0.32, 0.095);
+      const teeth = 0.047 * lobe(0.235, -0.38, 0.044, 0.11);
+      const depth = head + mane + brow + eyes + nose + muzzle + teeth - 0.038 * sockets - 0.058 * mouth;
+      out[0] = 0.225 * x;
+      out[1] = 0.213 * y;
+      out[2] = smooth(1, 0.91, r) * Math.max(0.019, depth);
+    };
+    surface(m, carve, resolution, resolution, { aux: [0.16, 0.32, 0.16, 0] });
+  }));
+}
+
 /** ribbon spiral helper in the XY plane (z = depth), used by palmettes / lyres */
 function spiralRibbon(mb, cx, cy, z, r0, turns, k, dir, width, thick, n = 40, start = Math.PI / 2) {
   const pts = [];

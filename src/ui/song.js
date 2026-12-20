@@ -1,8 +1,9 @@
-import {jarVisit} from '../living/market-arrival.js';
+import {hydriaView,jarVisit} from '../living/market-arrival.js';
 import * as THREE from 'three/webgpu';
 import { people, scenes, endings, restoreStage, nextStage, speaker } from '../living/song.js';
 import { reading, sampleReading } from '../living/diction.js';
 import { expression } from '../living/acting.js';
+import {porchVisit,oliveGateVisit} from '../arch/erechtheion-plan.js';
 import { fantasy } from '../data/period.js';
 
 const saveKey = 'athens.song.1';
@@ -12,10 +13,10 @@ const stops = [
     [218.5, 62.5, -0.29, 0.045]],
   ['Acropolis', 'Six maidens',
     'Look up at the south porch of the Erechtheion. Six carved women support the roof. Work on this Ionic temple spanned 421–406 BCE. This scene imagines it newly finished.',
-    [-26, -44, 0.14, 0.19]],
+    porchVisit],
   ['Pandroseion', 'Athena’s gift',
     'In the founding myth Athena gave the city an olive tree. Look through the gate west of the Erechtheion. The tree belongs to the sanctuary tradition. The steps, flowers and shape of the canopy are imagined.',
-    [-46.6, -63.65, -1.67, 0.22]],
+    oliveGateVisit],
 ];
 
 const byId = id => document.getElementById(id);
@@ -77,6 +78,7 @@ export class Song {
       }
     }
     this.inspecting = null;
+    this.panel.classList.remove('inspecting');
     byId('source-photo').hidden = true;
     this.actor = this.cameraStart = this.lesson = this.playback = null;
     this.open = false;
@@ -192,6 +194,7 @@ export class Song {
 
   inspectJar() {
     this.inspecting = this.jar;
+    this.panel.classList.add('inspecting');
     this.orbit = 0;
     this.startCloseup();
     const source = byId('source-photo');
@@ -348,18 +351,13 @@ export class Song {
   }
 
   frameJar(dt) {
-    this.orbit += dt;
-    const yaw = -1.097 + .125 * Math.sin(this.orbit * .51);
-    const target = this.inspecting.position.clone();
-    target.y += .224;
-    const eye = target.clone().add(new THREE.Vector3(.685 * Math.sin(yaw), .114, .685 * Math.cos(yaw)));
-    const wide = window.innerWidth > 880 || window.innerHeight <= 500;
-    const shift = wide ? .105 * this.engine.camera.aspect : 0;
-    target.x += shift * Math.cos(yaw);
-    target.z -= shift * Math.sin(yaw);
-    if (!wide) target.y -= .415;
-    // Focus on the painted front of the vessel, in front of its centre.
-    this.compose(dt, eye, target, .557, wide ? 53 : 82);
+    // Pause secondary motion without resetting the current inspection angle.
+    // Keep the deliberate entrance transition and responsive framing intact.
+    if (!this.walker.reducedMotion) this.orbit += dt;
+    const wide = window.innerWidth > 880 || (window.innerHeight <= 520 && window.innerWidth > window.innerHeight);
+    const view = hydriaView(this.orbit,this.engine.camera.aspect,wide);
+    const at = offset => new THREE.Vector3(...offset).add(this.inspecting.position);
+    this.compose(dt, at(view.eye), at(view.target), view.focus, view.vfov);
   }
 
   compose(dt, eye, target, distance, fov) {

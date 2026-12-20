@@ -1,16 +1,26 @@
 import {trialGait,soleOffset} from './gait.js';
 // Fit the animation to the *exported* landmarks. The mesh origin is the centre
 // of the bounding box (including the staff, pitcher etc.), not the spine.
-import { Vector3, Float32BufferAttribute, MathUtils } from 'three/webgpu';
+import { Triangle, Vector3, Float32BufferAttribute, MathUtils } from 'three/webgpu';
 
 import { beardMask, facialHair } from './groom.js';
 import { tailor } from './drape.js';
 import { readCut, fitCut } from './copyist.js';
 import { addLocks } from './locks.js';
 import { copyistRoll,fitGrip } from './papyrus.js';
+import { fittedPitcher } from './pitcher.js';
 
 const smooth = MathUtils.smoothstep;
 const bell = x => Math.exp(-x * x);
+
+// Height of the closed lip seam relative to the eyes, in metres. Fitted
+// across the centre and both sides of the turned, smiling portrait. The
+// broader cheek and beard masks below stay in the original scan space.
+const lipSeams={
+  hero_sophocles:-.068,hero_demosthenes:-.0665,hero_philosopher:-.069,
+  hero_elder_staff:-.069,hero_woman_chiton:-.061,hero_woman_hebe:-.0585,
+  hero_woman_veil:-.063,hero_woman_weaver:-.0625,
+};
 
 export function readVisibility(buffer) {
   const data = new DataView(buffer), result = new Map();
@@ -48,6 +58,43 @@ function fitEyes(eyes) {
   const front = new Vector3(-side.z, 0, side.x).normalize();
   const up = new Vector3().crossVectors(front, side);
   return { center, side, front, up, spacing };
+}
+
+// Both corneas use the same UV island. Recover each point and surface
+// normal in the scanned pose after centring the actor on their sandals.
+export function corneaSamples(geometry,u,v) {
+  const {attributes:{position,normal,uv},index}=geometry;
+  if (!uv || !normal) return [];
+  const point=new Vector3(u,v,0), tri=new Triangle(), weights=new Vector3();
+  const tmp=new Vector3(), hits=[];
+  for (let i=0; i<(index?.count??position.count); i+=3) {
+    const a=index?.getX(i)??i,b=index?.getX(i+1)??i+1,c=index?.getX(i+2)??i+2;
+    tri.a.set(uv.getX(a),uv.getY(a),0);
+    tri.b.set(uv.getX(b),uv.getY(b),0);
+    tri.c.set(uv.getX(c),uv.getY(c),0);
+    if (!tri.getBarycoord(point,weights) || Math.min(weights.x,weights.y,weights.z)<0) continue;
+    const origin=new Vector3(),direction=new Vector3();
+    for (const [j,w] of [[a,weights.x],[b,weights.y],[c,weights.z]]) {
+      origin.addScaledVector(tmp.fromBufferAttribute(position,j),w);
+      direction.addScaledVector(tmp.fromBufferAttribute(normal,j),w);
+    }
+    hits.push({origin,direction:direction.normalize()});
+  }
+  return hits;
+}
+
+// The pupils have a common resting turn and often a slight downward tilt.
+export function pupilRay(part) {
+  const rig=part?.rawMaterial.userData.portrait;
+  if (!rig) return null;
+  const hits=corneaSamples(part.geometry,.5,.5);
+  if (hits.length!==2) return null;
+  const origin=hits[0].origin.lerp(hits[1].origin,.5);
+  const direction=hits[0].direction.add(hits[1].direction).normalize();
+  if (direction.z<=0) return null;
+  // Same neck pivot as perform() and acmPose().
+  const pivot=new Vector3(...rig.eye).sub(new Vector3(0,.084,.078));
+  return {pivot, offset:origin.sub(pivot), direction};
 }
 
 // Relax the angular cheek and jaw contours without rounding over the
@@ -99,8 +146,11 @@ export function refinePortrait(parts, url, visibility, hairData, contact, grip) 
   const point = new Vector3();
   const groom = url.endsWith('hero_demosthenes.glb');
   const myrto = url.endsWith('hero_woman_hebe.glb');
+  const carry=myrto?'pitcher':url.endsWith('hero_elder_staff.glb')?'stick':
+    url.endsWith('hero_philosopher.glb')?'roll':null;
+  const bronze=myrto?parts.find(p=>p.slotName==='mat_prop_bronze'):null;
   let refitted=false;
-  if(groom && grip){
+  if((groom || bronze?.geometry.index) && grip){
     try{fitGrip(skin,grip,signature);refitted=true}
     catch(e){console.warn('Using original grip',e)}
   }
@@ -113,6 +163,7 @@ export function refinePortrait(parts, url, visibility, hairData, contact, grip) 
   }
   const bearded = Boolean(find('mat_beard'));
   const lip = woman ? -0.055 : -0.067;
+  const seam = lipSeams[url.split('/').pop().split('.')[0]] ?? lip;
   const smile = url.includes('hebe') ? 0.0044 : url.includes('demosthenes') ? 0.0042 : 0.0014;
   // Use existing colour channels for contact light, cheek warmth and stubble.
   // Eyelid and jaw weights use bind coordinates so no extra vertex streams are needed.
@@ -128,7 +179,9 @@ export function refinePortrait(parts, url, visibility, hairData, contact, grip) 
       const mouth = bell(x / 0.023) * bell((y - lip) / 0.009) * nearFace;
       if (colors) {
         // Indirect contact at the bridge of the nose, under the chin and between fingers.
-        const hand=refitted && a.getY(i)<1.1 && a.getZ(i)>(a.getX(i)<0?.151:.045);
+        const hand=refitted && a.getY(i)<1.1 && (myrto
+          ? a.getX(i)<soleCenter.x && a.getZ(i)>soleCenter.z+.155
+          : a.getZ(i)>(a.getX(i)<0?.151:.045));
         const ao = light && !hand ? light[i] / 255 : 1;
         const nostril = bell((ax - 0.010) / 0.006) * bell((y - lip - 0.022) / 0.005) * nearFace;
         const beard = (1 - smooth(y + 0.66 * ax, -0.054, -0.030)) * smooth(y, -0.14, -0.097);
@@ -187,8 +240,8 @@ export function refinePortrait(parts, url, visibility, hairData, contact, grip) 
     g.computeBoundingSphere();
     rawMaterial.userData.portrait = {
       eye: [center.x - soleCenter.x, center.y, center.z - soleCenter.z],
-      lip, spacing, up: up.toArray(), side: side.toArray(), front: front.toArray(),
-      hero: isHero, longDrape: woman, groomed: groom,
+      lip: seam, spacing, up: up.toArray(), side: side.toArray(), front: front.toArray(),
+      hero: isHero, longDrape: woman, groomed: groom,carry,
     };
   }
   if (trialGait){
@@ -196,6 +249,7 @@ export function refinePortrait(parts, url, visibility, hairData, contact, grip) 
     for(const part of parts)part.rawMaterial.userData.portrait.stagger=dz;
   }
   if (isHero) {
+    if(bronze && refitted)bronze.geometry=fittedPitcher(bronze.geometry);
     if (groom) {
       const paper=parts.find(part=>part.slotName==='mat_prop_papyrus');
       const wood=parts.find(part=>part.slotName==='mat_prop_wood');

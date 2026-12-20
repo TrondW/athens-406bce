@@ -1,110 +1,75 @@
+import {districtStreets} from './district-streets.js';
+import {hashString} from '../core/rng.js';
+import {fieldWidths} from './field-paths.js';
+import {ilissosBoulders} from '../world/ilissos-boulders.js';
+import {densifyPolyline,distToPolyline2D,splitPolylineExcludingRoads,fitStreetBends,
+  earthWalkways,stoneWalkways,dionysusPassage,dipylon,sacred,cemetery,bankAprons,marketPaths,terraceCurbs} from './road-sections.js';
+import {addRiverBars} from '../world/river-bars.js';
+import {openDrain,drainMasonry,westKerb} from '../world/agora-drain.js';
+import {suburbanVerge} from '../world/gymnasium-groves.js';
+import {atticaGround} from '../world/attica-ground.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
+import {MeshBuilder,boxC} from '../arch/geom.js';
+import {ensureStoneUV} from '../arch/temple-distance.js';
+import {addIlissosMargins,ilissosSedge} from '../world/ilissos-margins.js';
+import {seatIlissos} from '../world/ilissos-bed.js';
+import {ilissosFord} from '../world/ilissos-ford.js';
+import {eridanosBed,coveredChannel,openChannel} from '../world/eridanos-bed.js';
+import {channelJoints,portalStones,wetCourse,wetStoneRoughness} from '../world/eridanos-masonry.js';
+import {fullWidthSteps,cartwaySteps} from './gate-flights.js';
+import {sanctuaryStairs} from './agrai-ascent.js';
+import {buildAgraiBridge} from './agrai-bridge.js';
+import {agraiAbutment,ilissosCrossings,eastRingCrossing} from './agrai.js';
 import { facadeGrid,lightFacade } from '../streaming/facade-light.js';
+import {westernClimb,climbStones,westernMargins} from './way-ascent.js';
+import {addWesternDescent} from './peripatos-turn.js';
+import {retainNorthRim,addNorthBank} from './peripatos-north.js';
+import { koileSurface } from './koile.js';
+import { marbleRepairs } from './marble-workers.js';
 import { cartOffset, HALF_TRACK } from './cart-routes.js';
+import {tripodBowl,tripodLeg} from './tripod-bronze.js';
+import {streetDedications} from './choregic-sites.js';
+import {dressedTread,retainingStone,slopeSurface,shelfPath,shelfOffset,stoneObstacle} from './peripatos-stone.js';
+import {tripodsLanding} from './tripods-landing.js';
+import {slopeWalks,slopeWalls,slopeFlights} from './peripatos-route.js';
 import { chorusRelief } from './chorus_relief.js';
 import { fantasy } from '../data/period.js';
 // Ancient Road Network, Panathenaic Way, Stone Curbs, Eridanos & Ilissos Streams,
 // Stone-Lined Embankments, Bridges, Great Drain, and the 5th-Century Street of the Tripods.
 import * as THREE from 'three/webgpu';
 import {
-  color, vec2, vec3, float, uv, attribute, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix,
+  color, vec2, vec3, float, uv, attribute, positionWorld, positionGeometry, normalWorldGeometry, cameraPosition, cameraViewMatrix,
   transformNormalByViewMatrix, texture, time,
   mix, smoothstep, clamp, abs, fract, floor, sin, cos, exp, pow, dot, normalize, bumpMap,
   mx_noise_float, mx_fractal_noise_float,
 } from 'three/tsl';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { marbleMaterial, agoraPlazaEarthMaterial } from '../materials/marble.js';
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
-import { getPbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, sampleStochasticPbr, voronoiPatchNoise, perturbWorldNormal } from '../materials/pbr_textures.js';
-import { heightAt } from '../world/athens_heightfield.js';
-import { ANCIENT_ROADS, ANCIENT_STREAMS, LOWER_PERIPATOS } from './athens_master_plan.js';
+import { getPbrSet, getNodePbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, sampleStochasticPbr, voronoiPatchNoise, perturbWorldNormal } from '../materials/pbr_textures.js';
+import { heightAt,ilissosLevel } from '../world/athens_heightfield.js';
+import { terrainSurface } from '../world/ground-dressing.js';
+import { ANCIENT_ROADS, ANCIENT_STREAMS, LOWER_PERIPATOS, RING_CROSSING, roadWidthAt, roadTrace } from './athens_master_plan.js';
 import { createRiverWaterMaterial } from '../core/webgpu_water.js';
 import { WEATHER_UNIFORMS } from '../core/weather_system.js';
+import { surfaceRelief } from '../materials/relief.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 
-/** Resample a polyline to dense points spaced at most `stepM` meters apart. */
-function densifyPolyline(pts, stepM = 8.0) {
-  const dense = [];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [x0, z0] = pts[i];
-    const [x1, z1] = pts[i + 1];
-    const len = Math.hypot(x1 - x0, z1 - z0);
-    const n = Math.max(1, Math.ceil(len / stepM));
-    for (let k = 0; k < n; k++) {
-      const t = k / n;
-      dense.push([x0 + (x1 - x0) * t, z0 + (z1 - z0) * t]);
-    }
-  }
-  dense.push(pts[pts.length - 1]);
-  return dense;
-}
+// Preserve the surveyed urban alignments and follow the visible
+// triangle faces where each route crosses onto the coarser basin.
+const routeElevation=(x,z)=>atticaGround(x,z,heightAt);
 
-/** Compute minimum distance from (px, pz) to a polyline. */
-function distToPolyline2D(px, pz, pts) {
-  let best = Infinity;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [ax, az] = pts[i];
-    const [bx, bz] = pts[i + 1];
-    const vx = bx - ax, vz = bz - az;
-    const len2 = vx * vx + vz * vz;
-    if (len2 < 1e-6) {
-      const d = Math.hypot(px - ax, pz - az);
-      if (d < best) best = d;
-      continue;
-    }
-    const t = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / len2));
-    const d = Math.hypot(px - (ax + vx * t), pz - (az + vz * t));
-    if (d < best) best = d;
-  }
-  return best;
+// Ease the Acharnian shoulder under the stone steps and the outer
+// verge at both turns on the workshop street. Keep the surveyed
+// widths and both wheel tracks. Only the buried skirts rise.
+function acharnianShoulder(road,x,z){
+  if(road?.id!=='acharnian_road')return 0;
+  return 1-THREE.MathUtils.smoothstep(Math.hypot(x+325.8,z+562.4),11,19);
 }
-
-/** True if (x, z) lies inside the narrow Melite Y-fork gore between street_of_marble_workers & west_melite_street (G03!). */
-function isInsideMeliteGore(x, z) {
-  // Fork apex [-555, -105], extending ~34m SE between [-555,-105]->[-495,-170] and [-555,-105]->[-365,-220]
-  const dx = x - (-555), dz = z - (-105);
-  const d = Math.hypot(dx, dz);
-  if (d > 35.5) return false;
-  if (d < 4.5) return true;
-  // Direction vectors along the two diverging arms from [-555, -105]
-  // Arm A (marble_workers): (60, -65) -> unit (0.6783, -0.7348)
-  // Arm B (west_melite):   (190, -115) -> unit (0.8555, -0.5178)
-  const ux = dx / d, uz = dz / d;
-  // Point is between Arm A and Arm B (with small angular pad) if cross(A, u) >= -0.08 and cross(u, B) >= -0.08
-  const crossAU = 0.6783 * uz - (-0.7348) * ux;
-  const crossUB = ux * (-0.5178) - uz * 0.8555;
-  return crossAU >= -0.06 && crossUB >= -0.06;
-}
-
-/**
- * Split a polyline into clean sub-polylines excluding points that fall inside crossing roads
- * (within `road.width * 0.5 + extraPad`) or the fused Melite Y-gore, so curbs & verges NEVER slice across streets!
- */
-function splitPolylineExcludingRoads(pts, exclRoads, extraPad = 1.4, stepM = 3.5, excludeMeliteGore = false) {
-  const dense = densifyPolyline(pts, stepM);
-  const runs = [];
-  let cur = [];
-  for (let i = 0; i < dense.length; i++) {
-    const [x, z] = dense[i];
-    let blocked = excludeMeliteGore && isInsideMeliteGore(x, z);
-    if (!blocked) {
-      for (let r = 0; r < exclRoads.length; r++) {
-        const er = exclRoads[r];
-        if (distToPolyline2D(x, z, er.pts) < er.width * 0.5 + extraPad) {
-          blocked = true;
-          break;
-        }
-      }
-    }
-    if (blocked) {
-      if (cur.length >= 2) runs.push(cur);
-      cur = [];
-    } else {
-      cur.push([x, z]);
-    }
-  }
-  if (cur.length >= 2) runs.push(cur);
-  return runs;
+function turnApron(road,x,z){
+  if(road?.id!=='street_of_marble_workers')return 0;
+  const radius=Math.min(Math.hypot(x+440.04,z+319.20),Math.hypot(x+910.56,z+319.61));
+  return 1-THREE.MathUtils.smoothstep(radius,4.2,7.6);
 }
 
 /**
@@ -112,10 +77,11 @@ function splitPolylineExcludingRoads(pts, exclRoads, extraPad = 1.4, stepM = 3.5
  * Uses modest `+0.075–0.090m` street elevation with `-0.45m` ground-buried bevelled side skirts and feathered
  * start/end earth ramps so paved stone stays crisp without burying street props/animals or creating step lips!
  */
-function buildDrapedRibbonGeometry(pts, width, yOffset = 0.085, stepM = 4.5, skirt = true) {
-  const dense = densifyPolyline(pts, stepM);
+function buildDrapedRibbonGeometry(pts, width, yOffset = 0.085, stepM = 4.5, skirt = true, road = null) {
   const cols = skirt ? 5 : 2;
   const skirtW = Math.min(0.78, width * 0.16);
+  const dense=fitStreetBends(densifyPolyline(pts,stepM),road,width*.5+skirtW,true);
+  const field=skirt&&road ? fieldWidths(dense,road) : null;
 
   const positions = new Float32Array(dense.length * cols * 3);
   const uvs = new Float32Array(dense.length * cols * 2);
@@ -132,8 +98,8 @@ function buildDrapedRibbonGeometry(pts, width, yOffset = 0.085, stepM = 4.5, ski
     const inv = 1 / (Math.hypot(dx, dz) || 1);
     dx *= inv; dz *= inv;
     // Perpendicular right vector
-    const rx = -dz, rz = dx;
-    const hw = width * 0.5;
+    const [,,,rx=-dz,rz=dx]=dense[i];
+    const hw = field?.[i] ?? (road ? roadWidthAt(road,x,z) : width) * 0.5;
 
     // Feather start & end caps smoothly into earth on paved roads/aprons (zero abrupt floating ends!)
     const endRamp = (skirt && dense.length >= 3 && (i === 0 || i === dense.length - 1)) ? -0.12 : yOffset;
@@ -142,19 +108,20 @@ function buildDrapedRibbonGeometry(pts, width, yOffset = 0.085, stepM = 4.5, ski
     const rxp = x + rx * hw, rzp = z + rz * hw;
 
     // Sample left, center, right so the road sits flush at modest +0.075..0.09m without burying props/animals
-    const yC = heightAt(x, z);
-    const yL = Math.max(heightAt(lx, lz), yC - 0.60) + endRamp;
-    const yR = Math.max(heightAt(rxp, rzp), yC - 0.60) + endRamp;
+    const yC = routeElevation(x, z);
+    const yL = Math.max(routeElevation(lx, lz), yC - 0.60) + endRamp;
+    const yR = Math.max(routeElevation(rxp, rzp), yC - 0.60) + endRamp;
     // Subtle physical dished central wheel-rut & rainwater drainage trough (-1.4cm gentle center dish!)
-    const yMid = Math.max(yC + endRamp - 0.014, (yL + yR) * 0.5 - 0.018);
+    const yMid = road?.interurban && x< -2000 ? yC + endRamp :
+      Math.max(yC + endRamp - 0.014, (yL + yR) * 0.5 - 0.018);
 
     const base = i * cols;
     const vCoord = dist * 0.1;
     if (skirt) {
       const olx = x - rx * (hw + skirtW), olz = z - rz * (hw + skirtW);
       const orx = x + rx * (hw + skirtW), orz = z + rz * (hw + skirtW);
-      const yOL = Math.min(heightAt(olx, olz) - 0.45, yL - 0.45);
-      const yOR = Math.min(heightAt(orx, orz) - 0.45, yR - 0.45);
+      const yOL = Math.min(routeElevation(olx, olz), yL) - .45 + .438*acharnianShoulder(road,x,z);
+      const yOR = Math.min(routeElevation(orx, orz), yR) - .45 + .438*turnApron(road,x,z);
 
       positions[base * 3] = olx; positions[base * 3 + 1] = yOL; positions[base * 3 + 2] = olz;
       positions[(base + 1) * 3] = lx; positions[(base + 1) * 3 + 1] = yL; positions[(base + 1) * 3 + 2] = lz;
@@ -193,6 +160,19 @@ function buildDrapedRibbonGeometry(pts, width, yOffset = 0.085, stepM = 4.5, ski
   geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
+  if(skirt&&road){
+    // The half-metre drop at the skirt is buried. Including the face
+    // normal of that return in the sunlit gravel makes both road edges
+    // read as continuous dark lines, most visibly at unkerbed junctions.
+    const normals=geo.attributes.normal,inner=new THREE.Vector3(),n=new THREE.Vector3();
+    for(let i=0;i<normals.count;i+=cols){
+      inner.fromBufferAttribute(normals,i+2);
+      for(const k of [0,1,3,4]){
+        n.fromBufferAttribute(normals,i+k).lerp(inner,k===0||k===4?.93:.75).normalize();
+        normals.setXYZ(i+k,n.x,n.y,n.z);
+      }
+    }
+  }
   return geo;
 }
 
@@ -202,7 +182,13 @@ function buildDrapedRibbonGeometry(pts, width, yOffset = 0.085, stepM = 4.5, ski
  * ABOVE the highest terrain bulge (`maxBed + liftAboveBed`), guaranteeing ZERO terrain triangles or fin seams
  * ever poke through the water surface in W01, W02, or W09!
  */
-function buildLevelChannelWaterGeometry(pts, width, liftAboveBed = 0.34, stepM = 2.4) {
+function channelLevel(x,z,rx,rz,hw,lift){
+  let bed=-Infinity;
+  for(const f of [-1,-.5,0,.5,1])bed=Math.max(bed,heightAt(x+rx*hw*f,z+rz*hw*f));
+  return bed+lift;
+}
+
+function buildLevelChannelWaterGeometry(pts,width,liftAboveBed,stepM,stage) {
   const dense = densifyPolyline(pts, stepM);
   const positions = new Float32Array(dense.length * 2 * 3);
   const uvs = new Float32Array(dense.length * 2 * 2);
@@ -218,12 +204,7 @@ function buildLevelChannelWaterGeometry(pts, width, liftAboveBed = 0.34, stepM =
     const inv = 1 / (Math.hypot(dx, dz) || 1);
     dx *= inv; dz *= inv;
     const rx = -dz, rz = dx;
-    let maxBed = -1e9;
-    for (const f of [-1.0, -0.5, 0.0, 0.5, 1.0]) {
-      const sy = heightAt(x + rx * hw * f, z + rz * hw * f);
-      if (sy > maxBed) maxBed = sy;
-    }
-    const yW = maxBed + liftAboveBed;
+    const yW=stage?stage(x):channelLevel(x,z,rx,rz,hw,liftAboveBed);
     const lx = x - rx * hw, lz = z - rz * hw;
     const rxp = x + rx * hw, rzp = z + rz * hw;
     const base = i * 2;
@@ -251,15 +232,27 @@ function buildLevelChannelWaterGeometry(pts, width, liftAboveBed = 0.34, stepM =
  * and optionally appends a recessed carved stone rainwater gutter channel along the road-facing edge (`gutterSide`).
  */
 function buildCurbWallRibbonGeometry(pts, {
-  lateralOffset = 0, curbWidth = 0.58, heightAbove = 0.36, buryDepth = 0.65, stepM = 7.0,
+  profile=null, lateralOffset = 0, curbWidth = 0.58, heightAbove = 0.36, buryDepth = 0.65, stepM = 7.0,
+  waterLevel=null,stairTop=null,
   gutterSide = 0, // -1 = gutter on -rx side of curb, +1 = gutter on +rx side of curb, 0 = none
 }) {
-  const dense = densifyPolyline(pts, stepM);
+  const grade=profile?routeElevation:waterLevel?atticaGround:heightAt;
+  const reach=lateralOffset+Math.sign(lateralOffset)*(curbWidth*.5+.03);
+  const dense=fitStreetBends(westernMargins(densifyPolyline(pts,stepM),profile),profile,reach);
+  // The footway on the Acharnian climb continues past the turning
+  // wagon. Carry the curb and gutter around its outer edge together.
+  function curbOffset(x,z){
+    const extension=lateralOffset<0?-.86*acharnianShoulder(profile,x,z):0;
+    const width=profile ? roadWidthAt(profile,x,z)-profile.width : 0;
+    return lateralOffset+extension+Math.sign(lateralOffset)*width*.5;
+  }
   const hw = curbWidth * 0.5;
   const bevel = Math.min(0.09, curbWidth * 0.16);
   const bevelDrop = Math.min(0.07, heightAbove * 0.22);
   // 6 profile points per cross-section: [A_bot, A_shoulder, A_topBevel, B_topBevel, B_shoulder, B_bot]
-  const nProf = 6;
+  const wash=waterLevel&&wetCourse(lateralOffset);
+  const outline=wash?.outline??[0,1,2,3,4,5];
+  const nProf=outline.length;
   const positions = [];
   const uvs = [];
   const indices = [];
@@ -274,25 +267,29 @@ function buildCurbWallRibbonGeometry(pts, {
     let dx = next[0] - prev[0], dz = next[1] - prev[1];
     const inv = 1 / (Math.hypot(dx, dz) || 1);
     dx *= inv; dz *= inv;
-    const rx = -dz, rz = dx;
+    const [,,climb,rx=-dz,rz=dx]=dense[i];
 
     // Subtle hand-dressed limestone block undulation & chamfered shoulder so curbs never look like machine knife-edges!
     const jitterH = Math.sin(dist * 1.45 + cx * 0.17) * 0.024 + Math.cos(dist * 3.1 - cz * 0.13) * 0.012;
     const jitterW = Math.sin(dist * 1.9 + cz * 0.21) * 0.022;
-    const hwLoc = hw + jitterW;
+    const hwLoc = stairTop ? hw : hw + jitterW;
     const bevLoc = Math.max(bevel, hwLoc * 0.24);
-    const xMid = cx + rx * lateralOffset;
-    const zMid = cz + rz * lateralOffset;
+    const offset=curbOffset(cx,cz);
+    const xMid = cx + rx * offset;
+    const zMid = cz + rz * offset;
     const xA = xMid - rx * hwLoc, zA = zMid - rz * hwLoc;
     const xAi = xMid - rx * (hwLoc - bevLoc), zAi = zMid - rz * (hwLoc - bevLoc);
     const xBi = xMid + rx * (hwLoc - bevLoc), zBi = zMid + rz * (hwLoc - bevLoc);
     const xB = xMid + rx * hwLoc, zB = zMid + rz * hwLoc;
-    const yC = heightAt(cx, cz);
+    const yC = grade(cx, cz);
     // Sample inner, center & outer edges so sloped hills (e.g. Eridanos Aqueduct bank in W02) NEVER bury the stone curb!
-    const yBase = Math.max(heightAt(xMid, zMid), heightAt(xA, zA), heightAt(xB, zB), yC - 0.50);
-    const yTop = yBase + heightAbove + jitterH;
+    const yBase = Math.max(grade(xMid, zMid), grade(xA, zA), grade(xB, zB), climb ? -Infinity : yC - 0.50);
+    const level=waterLevel?.(cx,cz,rx,rz)??-Infinity;
+    const turn=lateralOffset>0?turnApron(profile,cx,cz):0;
+    const yTop=stairTop?stairTop(xMid,zMid):Math.max(yBase+heightAbove+jitterH-.34*turn,level+.15);
     const yShoulder = yTop - Math.max(bevelDrop, 0.075);
-    const yBot = yBase - buryDepth;
+    const yBot = (climb ? Math.min(yBase,climb(xA,zA),climb(xB,zB)) : profile&&Math.max(Math.abs(cx),Math.abs(cz))>1150
+      ? Math.min(yBase,atticaGround(xA,zA),atticaGround(xB,zB)):yBase) - buryDepth;
 
     const uDist = dist * 0.5;
     positions.push(
@@ -312,12 +309,13 @@ function buildCurbWallRibbonGeometry(pts, {
       1.00, uDist,
     );
 
+    wash?.section(positions,uvs,level,yBot,yShoulder,dist);
     if (i < dense.length - 1) {
       const a0 = i * nProf;
       const b0 = (i + 1) * nProf;
       for (let k = 0; k < nProf - 1; k++) {
-        const p0 = a0 + k, p1 = a0 + k + 1, p2 = b0 + k, p3 = b0 + k + 1;
-        // Outward-facing CCW winding on ALL 5 faces (left wall, bevel, top coping +Y, bevel, right wall)!
+        const a=outline[k],b=outline[k+1];
+        const p0=a0+a,p1=a0+b,p2=b0+a,p3=b0+b;
         indices.push(p0, p1, p2, p1, p3, p2);
       }
     }
@@ -334,6 +332,7 @@ function buildCurbWallRibbonGeometry(pts, {
   const curbGeo = new THREE.BufferGeometry();
   curbGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   curbGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  wash?.finish(curbGeo);
   curbGeo.setIndex(indices);
   curbGeo.computeVertexNormals();
   const curbNonIdx = curbGeo.toNonIndexed();
@@ -343,7 +342,9 @@ function buildCurbWallRibbonGeometry(pts, {
   const gPos = [];
   const gUvs = [];
   const gIdx = [];
-  const gProf = 4; // [curbLip, troughLeft, troughRight, roadLip]
+  // Return the exposed lip into the roadbed on both sides, including
+  // at the ends of each run where the gutter meets a crossing.
+  const gProf = 6;
   let gDist = 0;
   for (let i = 0; i < dense.length; i++) {
     const [cx, cz] = dense[i];
@@ -353,17 +354,21 @@ function buildCurbWallRibbonGeometry(pts, {
     let dx = next[0] - prev[0], dz = next[1] - prev[1];
     const inv = 1 / (Math.hypot(dx, dz) || 1);
     dx *= inv; dz *= inv;
-    const rx = -dz, rz = dx;
+    const [,,climb,rx=-dz,rz=dx]=dense[i];
 
     // Offsets moving from curb face inward toward road center along gutterSide
     const s = gutterSide;
-    const o0 = lateralOffset + s * (hw - 0.02);
-    const o1 = o0 + s * 0.14;
-    const o2 = o0 + s * 0.34;
-    const o3 = o0 + s * 0.48;
-    const yC = heightAt(cx, cz);
+    const o0 = curbOffset(cx,cz) + s * (hw - 0.02);
+    // The long mitre on the western climb locates the kerb, but using
+    // its full vector for the channel too stretched the 48 cm lip past
+    // 60 cm. Dress the inside corner back to the width of the trough.
+    const across = climb && s>0 ? s / Math.max(1,Math.hypot(rx,rz)) : s;
+    const o1 = o0 + across * 0.14;
+    const o2 = o0 + across * 0.34;
+    const o3 = o0 + across * 0.48;
+    const yC = grade(cx, cz);
     const xM = cx + rx * o1, zM = cz + rz * o1;
-    const yBase = Math.max(heightAt(xM, zM), yC - 0.75);
+    const yBase = Math.max(grade(xM, zM), climb ? -Infinity : yC - 0.75);
     // Round 52: Seat carved stone rainwater gutter cleanly ABOVE the modest +0.075-0.09m road ribbon
     // and NEVER higher than its parent curb (`heightAbove + 0.01`), eliminating moire & floating gutter slabs!
     const yLip = yBase + Math.min(0.132, Math.max(0.102, heightAbove + 0.01));
@@ -372,6 +377,11 @@ function buildCurbWallRibbonGeometry(pts, {
     const ptsRow = s > 0
       ? [[o0, yLip, 0.0], [o1, yTrough, 0.35], [o2, yTrough, 0.65], [o3, yLip, 1.0]]
       : [[o3, yLip, 0.0], [o2, yTrough, 0.35], [o1, yTrough, 0.65], [o0, yLip, 1.0]];
+    const ground=climb||grade;
+    const foot=off=>Math.min(yBase,ground(cx+rx*off,cz+rz*off))-.19;
+    const left=ptsRow[0][0],right=ptsRow[3][0];
+    ptsRow.unshift([left,foot(left),-.28]);
+    ptsRow.push([right,foot(right),1.28]);
     const uDist = gDist * 0.5;
     for (const [off, py, ux] of ptsRow) {
       gPos.push(cx + rx * off, py, cz + rz * off);
@@ -382,16 +392,24 @@ function buildCurbWallRibbonGeometry(pts, {
       const b0 = (i + 1) * gProf;
       for (let k = 0; k < gProf - 1; k++) {
         const p0 = a0 + k, p1 = a0 + k + 1, p2 = b0 + k, p3 = b0 + k + 1;
-        gIdx.push(p0, p2, p1, p1, p2, p3);
+        // ptsRow always advances along the same transverse vector.
+        // Its cross product with the road tangent faces the sky.
+        gIdx.push(p0,p1,p2,p1,p3,p2);
       }
     }
+  }
+  if(dense.length>1){
+    const end=(dense.length-1)*gProf;
+    for(let j=1;j<gProf-1;j++)gIdx.push(0,j+1,j,end,end+j,end+j+1);
   }
   const gutterGeo = new THREE.BufferGeometry();
   gutterGeo.setAttribute('position', new THREE.Float32BufferAttribute(gPos, 3));
   gutterGeo.setAttribute('uv', new THREE.Float32BufferAttribute(gUvs, 2));
   gutterGeo.setIndex(gIdx);
   gutterGeo.computeVertexNormals();
-  return mergeGeometries([curbNonIdx, gutterGeo.toNonIndexed()], false);
+  const result=mergeGeometries([curbNonIdx, gutterGeo.toNonIndexed()], false);
+  result.userData.gutterStart=curbNonIdx.attributes.position.count;
+  return result;
 }
 
 // Distance to the modelled wheels across this road section, in metres.
@@ -406,18 +424,84 @@ function wheelContact(dust) {
   };
 }
 
+// Road and apron vertices are authored in the same city coordinates.
+// Compaction follows the ribbon while grit runs across its boundaries.
+// Keep only the fixed depth allowance at shared edges. A slope bias
+// pulls an almost edge-on ribbon metres in front of its actual surface
+// (the Sacred Way used to shine through the Eridanos court wall).
+function createStreetMaterial({rockCut=false,workshop=false}={}) {
+  const mat=new THREE.MeshStandardNodeMaterial({
+    roughness:.91, polygonOffset:true, polygonOffsetFactor:0, polygonOffsetUnits:-2,
+  });
+  mat.name='athens-road-packed-earth';
+  const p=positionGeometry.xz;
+  const soil=getNodePbrSet('stony_dirt_path'), fines=getNodePbrSet('gravel_floor');
+  const cloud=(scale,h)=>mx_noise_float(vec3(p.mul(scale),h)).mul(.65);
+  const wash=cloud(.15,1.2), drift=cloud(.62,7.3), dust=cloud(2.5,11.4);
+  const gritUV=vec2(p.x.mul(.321).sub(p.y.mul(.143)),p.x.mul(.143).add(p.y.mul(.321)))
+    .add(vec2(drift,wash).mul(.047));
+  const mask=texture(soil.armMap,gritUV);
+  const cavity=mask.r.oneMinus();
+  const chipped=clamp(texture(soil.map,gritUV).g.div(.046).sub(1),-.74,2);
+  const pebble=smoothstep(.36,1.44,chipped);
+  const edge=abs(uv().x.sub(.5).mul(2).add(drift.mul(.27)).add(dust.mul(.061)));
+  const path=smoothstep(.14,.82,edge).oneMinus().mul(wash.mul(.32).add(.71).add(dust.mul(.18)));
+  const margin=smoothstep(.48,.92,edge);
+  const {rut,polish}=wheelContact(drift.add(.5));
+  const wear=clamp(path.mul(.78).add(rut.mul(.58)).add(polish.mul(.33)),0,1);
+  const loose=clamp(margin.mul(.31).add(.42).add(dust.mul(.42)).sub(wear.mul(.32)),.12,.92);
+  const sand=clamp(texture(fines.map,p.mul(.58)).g.div(.25).sub(1),-.68,1.15);
+  const clay=mix(vec3(.31,.204,.125),vec3(.462,.344,.235),wash.add(.5))
+    .mul(drift.mul(.15).add(1).add(dust.mul(.067)).add(sand.mul(.38).mul(wear.mul(.52).oneMinus())))
+    .mul(chipped.mul(.35).sub(cavity.mul(.29)).mul(loose).add(1).sub(path.mul(.115)).sub(rut.mul(.165)));
+  const wet=clamp(WEATHER_UNIFORMS.wetness.mul(path.mul(.25).add(.72).add(rut.mul(.46))
+    .add(cavity.mul(.31)).sub(dust.mul(.42))),0,1);
+  const relief=sand.mul(.44).add(loose.mul(chipped.mul(.66).sub(cavity.mul(.81)))).mul(.0021)
+    .add(dust.mul(.004)).sub(rut.mul(.0045)).sub(polish.mul(.0017));
+  mat.normalNode=surfaceRelief(relief,1,.33);
+  mat.colorNode=mix(clay,vec3(.48,.409,.321),pebble.mul(loose).mul(.62)).mul(wet.mul(.39).oneMinus());
+  const dry=mask.g.sub(.68).mul(.10).add(.934).sub(wear.mul(.112)).sub(polish.mul(.059));
+  mat.roughnessNode=mix(dry,float(.51).sub(rut.mul(.24)),wet);
+  if(workshop){
+    // The pale levelling course shows through in islands. Water darkens
+    // the powder, and compacted grit catches less relief in the tracks.
+    const fines=attribute('marbleFines','float');
+    const patch=smoothstep(.11,.73,fines.add(drift.mul(.23)).add(dust.mul(.22)))
+      .mul(smoothstep(.005,.18,fines));
+    const dusting=vec3(.56,.498,.403).mul(sand.mul(.18).add(dust.mul(.11)).add(1)
+      .add(pebble.mul(.29)).sub(cavity.mul(.26)).sub(rut.mul(.18)));
+    mat.colorNode=mix(mat.colorNode,dusting.mul(wet.mul(.43).oneMinus()),patch);
+    mat.roughnessNode=mix(mat.roughnessNode,float(.88).sub(wear.mul(.16)).sub(wet.mul(.38)),patch);
+    mat.normalNode=surfaceRelief(relief.mul(patch.mul(wear).mul(.32).oneMinus())
+      .add(pebble.mul(patch).mul(.0016)),1,.33);
+  }
+  if(rockCut){
+    // Exposed shoulders bleach. Fines and water remain in the hollow.
+    const bed=attribute('bedrock','vec2');
+    const groove=bed.y;
+    const rock=smoothstep(.33,.91,bed.x.add(drift.mul(.39)).add(dust.mul(.21))
+      .add(sand.mul(.17)).sub(groove.mul(.17))).mul(smoothstep(.015,.28,bed.x));
+    const tone=vec3(.423,.337,.246).mul(wash.mul(.26).add(dust.mul(.16))
+      .add(sand.mul(.28)).add(chipped.mul(.08)).sub(cavity.mul(.09)).add(1));
+    mat.colorNode=mix(mat.colorNode,tone.mul(wet.mul(groove.mul(.14).add(.32)).oneMinus()),rock);
+    mat.roughnessNode=mix(mat.roughnessNode,float(.84).sub(groove.mul(.18)).sub(wet.mul(.31)),rock);
+    mat.normalNode=surfaceRelief(relief.mul(rock.mul(.38).oneMinus()),1,.33);
+  }
+  return mat;
+}
+
 function createRoadMaterial(style) {
   const isCeremonial = style === 'ceremonial';
   const isArterial = style === 'arterial';
-  const cobble3Pbr = getPbrSet('cobblestone_floor_03');
-  const cobble4Pbr = getPbrSet('cobblestone_floor_04');
-  const dustPbr = getPbrSet('aerial_ground_rock');
+  const cobble3Pbr = getNodePbrSet('cobblestone_floor_03');
+  const cobble4Pbr = getNodePbrSet('cobblestone_floor_04');
+  const dustPbr = getNodePbrSet('aerial_ground_rock');
 
   const mat = new THREE.MeshStandardNodeMaterial({
     roughness: isCeremonial ? 0.56 : 0.72,
     metalness: 0.0,
     polygonOffset: true,
-    polygonOffsetFactor: -1,
+    polygonOffsetFactor: 0,
     polygonOffsetUnits: -2,
   });
   mat.name = `athens-road-${style}-pbr`;
@@ -650,15 +734,15 @@ function createRoadMaterial(style) {
  * for the open Classical Agora plaza & Kerameikos rutted cemetery/kiln tracks (ZERO uniform cobble carpet!).
  */
 function createBeatenEarthPlazaMaterial(withCart=false) {
-  const dustPbr = getPbrSet('stony_dirt_path');
+  const dustPbr = getNodePbrSet('stony_dirt_path');
   // Pure crushed limestone gravel (`gravel_floor`, ZERO `cobblestone_floor_04` cells -> kills P0-2 cobble-scales on S09 Peripatos embankment!)
-  const gravelPbr = getPbrSet('gravel_floor');
+  const gravelPbr = getNodePbrSet('gravel_floor');
 
   const mat = new THREE.MeshStandardNodeMaterial({
     roughness: 0.93,
     metalness: 0.0,
     polygonOffset: true,
-    polygonOffsetFactor: -1,
+    polygonOffsetFactor: 0,
     polygonOffsetUnits: -2,
   });
   mat.name = 'athens-beaten-earth-gravel-plaza';
@@ -782,14 +866,14 @@ function createBeatenEarthPlazaMaterial(withCart=false) {
  * (`old_stone_wall_02` + `marble_cliff_01` triplanar blend with dressed kerb-block joints).
  */
 function createWeatheredKerbMaterial() {
-  const stonePbr = getPbrSet('old_stone_wall_02');
-  const marblePbr = getPbrSet('marble_01');
+  const stonePbr = getNodePbrSet('old_stone_wall_02');
+  const marblePbr = getNodePbrSet('marble_01');
   const mat = new THREE.MeshStandardNodeMaterial({
     color: 0xffffff,
     roughness: 0.82,
     metalness: 0.0,
     polygonOffset: true,
-    polygonOffsetFactor: -2,
+    polygonOffsetFactor: 0,
     polygonOffsetUnits: -3,
   });
   mat.name = 'athens-road-kerb-pbr';
@@ -840,19 +924,24 @@ function createWeatheredKerbMaterial() {
  * Photographic 4K Poly Haven PBR Mossy Damp Limestone Stream-Bank Material
  * (`mossy_stone_wall` + `old_stone_wall_02`) for the Eridanos, Ilissos & Agora Great Drain embankments.
  */
-function createMossyBankMaterial() {
-  const mossyPbr = getPbrSet('mossy_stone_wall');
-  const stonePbr = getPbrSet('old_stone_wall_02');
+function createMossyBankMaterial(joints=null) {
+  const mossyPbr = getNodePbrSet('mossy_stone_wall');
+  const stonePbr = getNodePbrSet('old_stone_wall_02');
   const mat = new THREE.MeshStandardNodeMaterial({
     color: 0xffffff,
     roughness: 0.72,
     metalness: 0.0,
   });
   mat.name = 'athens-mossy-stream-bank-pbr';
+  mat.vertexColors=true;
+  if(joints){
+    mat.aoMap=mat.bumpMap=joints;
+    mat.roughnessMap=wetStoneRoughness();
+    mat.bumpScale=.56;
+  }
 
   const wp = positionWorld;
   const nW = normalWorldGeometry;
-  const uCross = uv().x; // 0..1 across curb cross-section (edges = lower damp waterline, 0.34..0.66 = top)
   const vAlong = uv().y;
 
   // Crisp meter-scale dressed limestone masonry on stream banks & Agora Great Drain walls (kills blurry low-res wall in S12!)
@@ -861,19 +950,14 @@ function createMossyBankMaterial() {
   const vPatch = voronoiPatchNoise(vec2(wp.x, wp.z).mul(0.24), 0.88);
   const nMacro = mx_fractal_noise_float(wp.mul(0.18), 2, 2.0, 0.5).mul(0.5).add(0.5);
 
-  // Restrict glossy wet waterline strictly to the LOWER waterline strip (`uCross < 0.14`) so Eridanos/Ilissos waterlines stay
-  // glistening wet (W01/W02/W09) while the ENTIRE exposed upper Great Drain retaining wall in S12 (`0-100%`) renders crisp,
-  // matte coursed Attic limestone masonry with ZERO sunlit mirror glare washout and ZERO discontinuity at Bouleuterion shadow `X=72.3%`!
-  const edgeDamp = float(1.0).sub(smoothstep(0.08, 0.15, uCross.min(float(1.0).sub(uCross))));
+  const edgeDamp = float(1).sub(joints?texture(mat.roughnessMap).g:
+    smoothstep(.27,.72,attribute('color','vec3').g));
   const mossMask = clamp(smoothstep(0.38, 0.82, vPatch.cellId).mul(0.28).add(edgeDamp.mul(0.62)), 0.0, 0.82);
 
-  // Crisp dressed embankment ashlar block joints (0.42m courses x 0.92m staggered blocks — consistent across 0-100% of S12!)
+  // Follow the coping over a change of grade. Loose boulders have
+  // spherical UVs and should never receive cut joints.
   const cRow = floor(wp.y.div(0.42));
-  const cFrac = fract(wp.y.div(0.42));
-  const cJoint = smoothstep(0.0, 0.075, cFrac).mul(smoothstep(0.0, 0.075, float(1.0).sub(cFrac)));
-  const blockFrac = fract(vAlong.mul(1.85).add(fract(cRow.mul(0.5)).mul(0.5)));
-  const vBlockJoint = smoothstep(0.0, 0.065, blockFrac).mul(smoothstep(0.0, 0.065, float(1.0).sub(blockFrac)));
-  const blockJoint = cJoint.min(vBlockJoint);
+  const blockJoint = joints?texture(joints).r:float(1);
   const blockTone = smoothstep(float(-0.34), float(0.34), mx_noise_float(vec3(floor(vAlong.mul(1.85)).mul(2.1), cRow.mul(3.7), float(1.9))));
 
   // Warm sunlit weathered Attic limestone embankment blocks with crisp mortar joints & restrained riparian waterline moss!
@@ -888,8 +972,8 @@ function createMossyBankMaterial() {
   // Restrained olive-moss tucked only along damp lower waterline crevices
   const lushBankMoss = edgeDamp.mul(smoothstep(0.42, 0.80, vPatch.cellHash2)).mul(0.60);
   col = mix(col, mix(color(0x3f5228), color(0x586b34), nMacro), lushBankMoss.mul(0.48));
-  // Rich glossy wet capillary waterline soak strictly along lower water-facing masonry (uCross < 0.14!)
-  col = mix(col, col.mul(vec3(0.40, 0.42, 0.38)), edgeDamp.mul(0.84));
+  // Both cut and loose stone carry the deeper stain in their vertex colour.
+  col = mix(col, col.mul(vec3(0.40, 0.42, 0.38)), edgeDamp.mul(.21));
 
   const ao = pow(clamp(mix(stone.ao, mossy.ao, mossMask.mul(0.45)), 0.26, 1.0), float(1.12));
   col = col.mul(float(0.78).add(ao.mul(0.26)));
@@ -912,7 +996,7 @@ function createMossyBankMaterial() {
  * onto bone-dry beige sand — instead transitioning organically across glistening dark wet river pebbles!
  */
 function createWetRiverbankApronMaterial() {
-  const dirtPbr = getPbrSet('stony_dirt_path');
+  const dirtPbr = getNodePbrSet('stony_dirt_path');
   const mat = new THREE.MeshStandardNodeMaterial({
     roughness: 0.11,
     metalness: 0.02,
@@ -966,14 +1050,14 @@ function createStreamMaterial() {
  * Quake-2 geometric border between cobblestones and hillside grass! (3 texture bindings <= 10).
  */
 function createRoadVergeMaterial() {
-  const dirtPbr = getPbrSet('stony_dirt_path');
+  const dirtPbr = getNodePbrSet('stony_dirt_path');
   const mat = new THREE.MeshStandardNodeMaterial({
     roughness: 0.92,
     metalness: 0.0,
     transparent: true,
     depthWrite: false,
     polygonOffset: true,
-    polygonOffsetFactor: -2,
+    polygonOffsetFactor: 0,
     polygonOffsetUnits: -4,
   });
   mat.name = 'athens-road-verge-earth-shoulder';
@@ -1033,9 +1117,10 @@ function createRoadVergeMaterial() {
 
 /** Build a terrain-draped overlapping shoulder apron straddling the road-to-terrain edge (`side` = -1 or +1). */
 function buildOffsetVergeRibbonGeometry(pts, {
-  innerOffset = 0, vergeWidth = 2.2, side = 1, yOffset = 0.25, stepM = 5.5,
+  profile=null, innerOffset = 0, vergeWidth = 2.2, side = 1, yOffset = 0.25, stepM = 5.5, tripods = false,
 }) {
-  const dense = densifyPolyline(pts, stepM);
+  const dense=fitStreetBends(westernMargins(densifyPolyline(pts,stepM),profile),
+    profile,side*(innerOffset+vergeWidth));
   const cols = 3; // [inner cobble overlap, exact road edge seam, outer terrain fade]
   const positions = new Float32Array(dense.length * cols * 3);
   const uvs = new Float32Array(dense.length * cols * 2);
@@ -1050,19 +1135,25 @@ function buildOffsetVergeRibbonGeometry(pts, {
     let dx = next[0] - prev[0], dz = next[1] - prev[1];
     const inv = 1 / (Math.hypot(dx, dz) || 1);
     dx *= inv; dz *= inv;
-    const rx = -dz, rz = dx;
+    const [,,climb,rx=-dz,rz=dx]=dense[i];
 
-    const o0 = side * innerOffset;
-    const o1 = side * (innerOffset + vergeWidth * 0.28);
-    const o2 = side * (innerOffset + vergeWidth);
+    const inner=innerOffset+(profile ? (roadWidthAt(profile,x,z)-profile.width)*.5 : 0);
+    const o0 = side * inner;
+    const o1 = side * (inner + vergeWidth * 0.28);
+    const o2 = side * (inner + vergeWidth);
     const x0 = x + rx * o0, z0 = z + rz * o0;
     const x1 = x + rx * o1, z1 = z + rz * o1;
     const x2 = x + rx * o2, z2 = z + rz * o2;
-    const yC = heightAt(x, z);
-    // Inner edge hugs cobblestone top (+yOffset), mid edge smoothly bridges down, outer edge melts flush into DEM (+0.025m)
-    const y0 = Math.max(heightAt(x0, z0), yC - 0.8) + yOffset;
-    const y1 = Math.max(heightAt(x1, z1) + 0.055, y0 - 0.14);
-    const y2 = heightAt(x2, z2) + 0.025;
+    const yC = routeElevation(x, z);
+    // The translucent shoulder beside the dedication was high enough to see
+    // several cm of each foot through it. Taper the soil down to grade here,
+    // keeping the inner edge on the cobbles and blending back along the road.
+    const landing = tripods ? 1 - THREE.MathUtils.smoothstep(Math.hypot(x-220,z-53.5), 8, 16)
+      : side>0 ? turnApron(profile,x,z) : 0;
+    // At the western climb each shoulder sits on its own cross-slope.
+    const y0 = climb ? Math.max(routeElevation(x0,z0),climb(x0,z0))+.066 : Math.max(routeElevation(x0, z0), yC - 0.8) + yOffset;
+    const y1 = climb ? climb(x1,z1)+.031 : Math.max(routeElevation(x1, z1) + 0.055 - .042*landing, y0 - 0.14);
+    const y2 = climb ? climb(x2,z2)-.012 : routeElevation(x2, z2) + 0.025 - .023*landing;
 
     const base = i * cols;
     const vCoord = dist * 0.1;
@@ -1113,9 +1204,9 @@ function buildRoadVergeStrips(vergeMat) {
   for (const id of vergeRoadIds) {
     const road = ANCIENT_ROADS.find((r) => r.id === id);
     if (!road) continue;
-    const pts = id === 'street_of_tripods' ? [[218, 62], ...road.pts.slice(1)] : road.pts;
+    const pts = roadTrace(road);
     const otherRoads = [
-      ...ANCIENT_ROADS.filter((r) => r.id !== id && r.id !== 'piraeus_highway'),
+      ...ANCIENT_ROADS.filter((r) => r.id !== id && !r.interurban),
       // Exclude Eridanos & Ilissos stream channels so NO road curb ever slices diagonally across riverbanks (W01!)
       { width: ANCIENT_STREAMS.eridanos.width + 2.8, pts: ANCIENT_STREAMS.eridanos.pts },
       { width: ANCIENT_STREAMS.ilissos.width + 2.8, pts: ANCIENT_STREAMS.ilissos.pts },
@@ -1131,31 +1222,19 @@ function buildRoadVergeStrips(vergeMat) {
     for (const run of subRuns) {
       for (const side of [-1, 1]) {
         parts.push(buildOffsetVergeRibbonGeometry(run, {
-          innerOffset: innerOff,
+          profile: road, innerOffset: innerOff,
           vergeWidth: vWidth,
           side,
           yOffset: 0.098,
           stepM: isHeroEdge ? 3.2 : 5.0,
+          tripods: id === 'street_of_tripods',
         }));
       }
     }
   }
 
-  // Also feather the upper Peripatos sacred walkway edges along South Slope!
-  const peripatosSacredPts = [
-    [-172, 48], [-142, 72], [-104, 83], [-64, 85], [-31, 86],
-    [4, 86], [34, 84], [54, 80], [72, 74], [94, 71],
-    [118, 72], [138, 76], [162, 78], [192, 74], [218, 62],
-  ];
-  for (const side of [-1, 1]) {
-    parts.push(buildOffsetVergeRibbonGeometry(peripatosSacredPts, {
-      innerOffset: 2.05,
-      vergeWidth: 2.35,
-      side,
-      yOffset: 0.095,
-      stepM: 3.5,
-    }));
-  }
+  const slope=slopeSurface();
+  for(const {pts,width,upper} of slopeWalks)parts.push(shelfPath(slope,pts,width,upper,true));
 
   const merged = mergeGeometries(parts, false);
   const mesh = new THREE.Mesh(merged, vergeMat || createRoadVergeMaterial());
@@ -1165,6 +1244,52 @@ function buildRoadVergeStrips(vergeMat) {
   mesh.renderOrder = 1;
   g.add(mesh);
   return g;
+}
+
+// Work in city coordinates, before the floating origin is applied. Only the
+// road, apron and shoulder triangles near these props are needed. The usual
+// walking clearance would leave small objects hanging several cm above them.
+export function tripodsGround(roads, positions = roads.parent?.getObjectByName('terrain-core-2400m-0')?.geometry.attributes.position) {
+  const earth = terrainSurface(positions, heightAt);
+  // This sampler also underlies the gate yards and the other paved
+  // streets. Trace only the local strip, preserving the full triangles
+  // that pass across a boundary, including the outer edge of the region.
+  const grid = new Map(), cell = x => Math.floor(x / 8);
+  const region = new THREE.Box3(new THREE.Vector3(210, -Infinity, -75), new THREE.Vector3(241, Infinity, 63));
+  const box = new THREE.Box3(), tri = new THREE.Triangle();
+  for (const name of ['road-street_of_tripods', 'athens-road-junction-aprons', 'athens-road-moss-verges']) {
+    roads.getObjectByName(name)?.traverse(m => {
+      if (!m.isMesh) return;
+      const {index, attributes: {position}} = m.geometry;
+      const read = (p, i) => p.fromBufferAttribute(position, index ? index.getX(i) : i);
+      for (let i = 0; i < (index ?? position).count; i += 3) {
+        read(tri.a, i); read(tri.b, i + 1); read(tri.c, i + 2);
+        box.makeEmpty().expandByPoint(tri.a).expandByPoint(tri.b).expandByPoint(tri.c);
+        if (!region.intersectsBox(box)) continue;
+        const face = tri.clone();
+        for (let x = cell(box.min.x); x <= cell(box.max.x); x++) {
+          for (let z = cell(box.min.z); z <= cell(box.max.z); z++) {
+            const key = x + ',' + z;
+            if (!grid.has(key)) grid.set(key, []);
+            grid.get(key).push(face);
+          }
+        }
+      }
+    });
+  }
+  const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+  const hit = new THREE.Vector3();
+  return (x, z) => {
+    let y = earth(x, z);
+    if (!Number.isFinite(y)) y = heightAt(x, z);
+    const faces = grid.get(cell(x) + ',' + cell(z));
+    if (!faces) return y;
+    ray.origin.set(x, y + 1, z);
+    for (const {a,b,c} of faces) {
+      if (ray.intersectTriangle(a, b, c, false, hit)) y = Math.max(y, hit.y);
+    }
+    return y;
+  };
 }
 
 /**
@@ -1188,11 +1313,14 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
     }
     // Keep the entire hero Street of the Tripods enterable-building zone (z = -28..54) clear of stray jutting curb blocks (G02!)
     if (x > 214 && x < 242 && z > -28 && z < 54) return true;
+    // The diagonal approach crosses the margin of the first choral dedication.
+    // Keep the same clear apron as the pedestrian route around the steps.
+    if (Math.hypot(x - 220, z - 53.5) < (fantasy ? 4.4 : 2.1)) return true;
     return false;
   };
 
   const blocks = [];
-  const sampleEdgeBlocks = (pts, halfW, stepM, seedBase) => {
+  const sampleEdgeBlocks = (pts, halfW, stepM, seedBase, shelf = false) => {
     const dense = densifyPolyline(pts, stepM);
     for (let i = 0; i < dense.length - 1; i++) {
       const [x0, z0] = dense[i];
@@ -1209,12 +1337,38 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
         const r2 = h2 - Math.floor(h2);
         // Natural ancient gaps (~24% open earth/grass pockets so it never looks like a rigid modern curb!)
         if (r1 < 0.24) continue;
-        const mx = (x0 + x1) * 0.5 + rx * (side * (halfW + 0.06 + (r2 - 0.5) * 0.14));
-        const mz = (z0 + z1) * 0.5 + rz * (side * (halfW + 0.06 + (r2 - 0.5) * 0.14));
+        const across=side*(halfW+.06+(r2-.5)*.14);
+        const offset=shelf?shelfOffset((x0+x1)*.5,across):across;
+        const mx=(x0+x1)*.5+rx*offset;
+        const mz=(z0+z1)*.5+rz*offset;
         if (isNearDoor(mx, mz)) continue;
         // Keep foreground bottom-left of `01_tripods_street_eye` clear of stretched curb blocks
         // (we place sculpted fluted column drum & displaced Doric capital fragments there instead!)
         if (mx > 212 && mx < 221 && mz > 55.5 && mz < 64.5) continue;
+        // East bend. The two vendors have worn breaks through the
+        // course. Mix long repairs with sunken stones and short,
+        // turned fragments. Keep every piece within its own bay.
+        if(!shelf&&mz< -94&&mz> -139){
+          const [ax,az]=side>0?[237.75,-106.98]:[219.67,-115.96];
+          const station=Math.abs((mx-ax)*ux+(mz-az)*uz);
+          if(Math.abs(station-1.86)<.63)continue;
+          const r3=(Math.sin(i*67.42+side*18.79)+1)*.5;
+          const cut=r3<.32;
+          const seat=(along,across,length,width,lift,turn)=>{
+            const x=mx+ux*along+rx*side*across,z=mz+uz*along+rz*side*across;
+            blocks.push({x,z,y:heightAt(x,z)+lift-.145,ry:yaw+turn,
+              rx:(r1-.6)*.153,rz:(r2-.5)*.23,sx:width,sy:.33,sz:length});
+          };
+          if(cut){
+            seat(-.31,.012,.59,.28+.105*r2,.065+.074*r2,.18*(r1-.68));
+            seat(.24,.087+.18*r3,.31+.22*r3,.22,.043+.039*r1,(r2-.5)*1.34);
+          }else{
+            const length=.48+.71*r2;
+            seat((len-length)*.65*(r3-.66),.105*(r3-.56),length,.28+.15*r2,
+              .038+.149*(r3-.32)/.68,(r1-.63)*.28);
+          }
+          continue;
+        }
         const my = heightAt(mx, mz);
         blocks.push({
           x: mx,
@@ -1234,11 +1388,13 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
   const tripods = ANCIENT_ROADS.find((r) => r.id === 'street_of_tripods');
   if (tripods) {
     // Focus rich hand-laid stone blocks along the entire visible Tripods promenade & beyond
-    const tPts = [[218, 62], [225, 55], [245, -85], [165, -215]];
+    const tPts = roadTrace(tripods).slice(0,4);
     sampleEdgeBlocks(tPts, tripods.width * 0.5 + 0.10, 1.35, 17.3);
   }
-  // Also scatter weathered limestone edge stones along the East Peripatos -> Tripods shoulder
-  sampleEdgeBlocks([[162, 78], [192, 74], [218, 62]], 2.65, 1.65, 51.9);
+  // The fixed parapets and gutter end here. Continue in loose stones
+  // along both edges of the narrowing gravel down to the flagstone apron.
+  const shelf=slopeWalks.find(w=>w.upper);
+  sampleEdgeBlocks(shelf.pts.slice(-4),shelf.width/2,1.65,51.9,true);
 
   // Round 43 [01]: Continuous flush line of abutted half-embedded Attic poros cut-stone kerbstones
   // tracing the exact left grass-to-cobble seam in `01_tripods_street_eye` (aligned along the seam tangent,
@@ -1297,12 +1453,16 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
 
   if (!blocks.length) return g;
 
-  // Slightly chamfered dressed limestone block (rooted deep below grade so zero block ever hovers!)
-  const bParts = [
-    new THREE.BoxGeometry(1.0, 1.0, 1.0).translate(0, -0.18, 0).toNonIndexed(),
-    new THREE.BoxGeometry(0.84, 0.16, 0.90).translate(0, 0.36, 0).toNonIndexed(),
-  ];
-  const blockGeo = mergeGeometries(bParts, false);
+  // Cut a bevel into a single stone. A second box on top reads as a detached
+  // slab when the lower part disappears into the sloping shoulder.
+  const blockGeo = new THREE.BoxGeometry(1, 1, 1, 1, 2, 1).toNonIndexed();
+  const bp = blockGeo.attributes.position;
+  for (let i = 0; i < bp.count; i++) {
+    const h = bp.getY(i);
+    bp.setXYZ(i, bp.getX(i) * (h > 0 ? .84 : 1), h > 0 ? .44 : h < 0 ? -.68 : .32,
+      bp.getZ(i) * (h > 0 ? .92 : 1));
+  }
+  blockGeo.computeVertexNormals();
   const im = new THREE.InstancedMesh(blockGeo, kerbMat, blocks.length);
   im.name = 'tripods-weathered-curb-blocks';
   im.castShadow = false;
@@ -1313,7 +1473,11 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i];
     dummy.position.set(b.x, b.y, b.z);
-    dummy.rotation.set(b.rx, b.ry, b.rz);
+    // Follow the grade along the long axis. A level buried block otherwise
+    // protrudes on its downhill end while disappearing uphill.
+    const dx = Math.sin(b.ry) * b.sz * .5, dz = Math.cos(b.ry) * b.sz * .5;
+    const rise = heightAt(b.x + dx, b.z + dz) - heightAt(b.x - dx, b.z - dz);
+    dummy.rotation.set(b.rx - Math.atan2(rise, b.sz), b.ry, b.rz, 'YXZ');
     dummy.scale.set(b.sx, b.sy, b.sz);
     dummy.updateMatrix();
     im.setMatrixAt(i, dummy.matrix);
@@ -1323,30 +1487,6 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
   im.computeBoundingSphere();
   g.add(im);
 
-  // Carved Attic rainwater drainage gutter along Street of the Tripods (seated flush at cobble margin,
-  // cleanly gapped past hero enterable buildings & West-side stair corridors so zero slabs jut out in G02!)
-  {
-    const gutterMat = marbleMaterial({ variant: 'mossyAshlar', tint: 0x766c5c, roughness: 0.92 });
-    const gutterRuns = [
-      [[240.5, -24.0], [244.5, -62.0], [245.0, -85.0]],
-    ];
-    for (const gutterPts of gutterRuns) {
-      for (const side of [-1, 1]) {
-        const gutGeo = buildCurbWallRibbonGeometry(gutterPts, {
-          lateralOffset: side * 2.88,
-          curbWidth: 0.28,
-          heightAbove: 0.19,
-          buryDepth: 0.55,
-          stepM: 3.5,
-          gutterSide: -side,
-        });
-        const gutM = new THREE.Mesh(gutGeo, gutterMat);
-        gutM.name = `tripods-stone-gutter-${side > 0 ? 'E' : 'W'}`;
-        gutM.castShadow = false; gutM.userData.castShadow = false; gutM.receiveShadow = true;
-        g.add(gutM);
-      }
-    }
-  }
   return g;
 }
 
@@ -1371,7 +1511,8 @@ function buildRoadCurbs(kerbMat) {
     const isLane = road.style === 'lane';
     const isPeripatos = id === 'peripatos';
     const otherRoads = [
-      ...ANCIENT_ROADS.filter((r) => r.id !== id && r.id !== 'piraeus_highway'),
+      ...ANCIENT_ROADS.filter((r) => r.id !== id && !r.interurban),
+      ...(isPeripatos?[dionysusPassage]:[]),
       // Exclude Eridanos & Ilissos stream channels so NO road curb ever slices diagonally across riverbanks (W01!)
       { width: ANCIENT_STREAMS.eridanos.width + 2.8, pts: ANCIENT_STREAMS.eridanos.pts },
       { width: ANCIENT_STREAMS.ilissos.width + 2.8, pts: ANCIENT_STREAMS.ilissos.pts },
@@ -1379,17 +1520,40 @@ function buildRoadCurbs(kerbMat) {
     // For Peripatos, curb the residential South/East/North lower loop (avoid overlapping upper cliff analemmata!)
     const ptsToCurb = isPeripatos ? LOWER_PERIPATOS : road.pts;
     const excludeGore = id === 'street_of_marble_workers' || id === 'west_melite_street';
-    const subRuns = splitPolylineExcludingRoads(ptsToCurb, otherRoads, isMajor ? 2.2 : 1.85, isMajor ? 5.0 : 4.2, excludeGore);
+    // Agora Picture Book 16, p. 8 dates the Way's open stone gutters to
+    // Hellenistic and Roman phases. Leave both gravel shoulders exposed
+    // through the square, from the northern entry to the southeast exit.
+    let sections=[ptsToCurb];
+    if(id==='panathenaic_way'){
+      const atZ=(i,z)=>{
+        const [a,b]=road.pts[i],[c,d]=road.pts[i+1];
+        return [a+(c-a)*(z-b)/(d-b),z];
+      };
+      const north=road.pts.findIndex(([,z])=>z>=-551);
+      const south=road.pts.findIndex(([,z])=>z>=-294);
+      sections=[[...road.pts.slice(0,north),atZ(north-1,-551)],
+        [atZ(south-1,-294),...road.pts.slice(south)]];
+    }
+    const subRuns = sections.flatMap(section=>splitPolylineExcludingRoads(section, otherRoads, isMajor ? 2.2 : 1.85, isMajor ? 5.0 : 4.2, excludeGore));
     const hw = road.width * 0.5 + (isMajor ? 0.32 : isLane ? 0.20 : 0.24);
     for (const run of subRuns) {
       for (const side of [-1, 1]) {
-        parts.push(buildCurbWallRibbonGeometry(run, {
-          lateralOffset: side * hw,
+        // The lower ring begins and ends on a bend. On its inner
+        // side, stop one section short of the turn so the gutter
+        // cannot run across the approach from the unkerbed arm.
+        let edge=run;
+        if(isPeripatos&&side>0){
+          if(run===subRuns[0])edge=edge.slice(1);
+          if(run===subRuns.at(-1))edge=edge.slice(0,-1);
+          if(edge.length<2)continue;
+        }
+        parts.push(buildCurbWallRibbonGeometry(edge, {
+          profile: road, lateralOffset: side * hw,
           curbWidth: isMajor ? 0.62 : isLane ? 0.34 : 0.44,
           heightAbove: isMajor ? 0.18 : isLane ? 0.11 : 0.14,
           buryDepth: 0.68,
           stepM: isMajor ? 5.5 : 4.5,
-          gutterSide: isLane ? 0 : -side,
+          gutterSide: isLane || road.northNeck ? 0 : -side,
         }));
       }
     }
@@ -1398,12 +1562,12 @@ function buildRoadCurbs(kerbMat) {
   // 2. Weathered stone Agora perimeter curb framing the open Classical Agora square
   //    (segments placed cleanly around west, south, east & north borders without crossing Panathenaic Way!)
   const agoraPerimeterSegments = [
-    // West border (in front of Stoa of Zeus, Bouleuterion & Tholos — shifted cleanly east of Agora Great Drain!)
-    [[-392, -498], [-395.5, -450], [-397.2, -402], [-397.2, -354], [-394.5, -322]],
+    ...westKerb,
     // South border (along Aiakeion, South Stoa I & SE Fountain House)
     [[-392, -315], [-348, -304], [-295, -298], [-258, -295]],
-    // East edge of open Agora square (S to N up to Panathenaic SE exit)
-    [[-248, -308], [-254, -352], [-268, -400], [-286, -445]],
+    // Stop beside the eastern shoulder, before the Way curves past
+    // the Mint. The last 18 m cut across three walking lines.
+    [[-250.46, -326], [-254, -352], [-268, -400], [-286, -445]],
     // North border (below Stoa Poikile, west & east of Panathenaic entry)
     [[-350, -526], [-318, -518], [-290, -492]],
   ];
@@ -1418,6 +1582,16 @@ function buildRoadCurbs(kerbMat) {
   }
 
   const merged = mergeGeometries(parts, false);
+  // Mark only these surveyed ribbons, never the stairs, individual
+  // Tripods blocks or bridge decks that also use the kerb material.
+  const channel=new Uint8Array(merged.attributes.position.count);
+  let cursor=0;
+  for(const part of parts){
+    const end=cursor+part.attributes.position.count;
+    if(part.userData.gutterStart!=null)channel.fill(1,cursor+part.userData.gutterStart,end);
+    cursor=end;
+  }
+  merged.setAttribute('channel',new THREE.BufferAttribute(channel,1));
   const mesh = new THREE.Mesh(merged, kerbMat);
   mesh.castShadow = false;
   mesh.userData.castShadow = false;
@@ -1432,22 +1606,6 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
   g.name = 'agora-perimeter-paving';
   const earthMat = earthPlazaMat || ceremonialMat;
 
-  // Authentic 406 BCE Classical Agora compacted beaten-earth & gravel floor + worn Kerameikos cart tracks!
-  const earthWalkways = [
-    // West Agora civic beaten-earth & gravel terrace (in front of Stoa of Zeus, Bouleuterion & Tholos)
-    { pts: [[-396, -502], [-402, -450], [-408, -402], [-408, -354], [-402, -318]], width: 11.5 },
-    // Open V4 Agora central beaten-earth & gravel market floor bridging Stoa of Zeus -> Altar of Twelve Gods -> Royal Stoa
-    { pts: [[-386, -508], [-378, -482], [-370, -456]], width: 22.0 },
-    // South Agora compacted earth promenade (along Aiakeion & South Stoa I)
-    { pts: [[-396, -312], [-348, -301], [-295, -295], [-254, -292]], width: 9.0 },
-    // North Agora compacted earth promenade (below Stoa Poikile)
-    { pts: [[-356, -528], [-318, -520], [-286, -494]], width: 8.5 },
-    // Kerameikos sweeping worn dirt cart-roads & tomb-plot tracks branching off Demosion Sema & Sacred Way (V9 / 12!)
-    { pts: [[-706, -802], [-746, -826], [-784, -854], [-822, -882]], width: 5.8 },
-    { pts: [[-742, -748], [-768, -772], [-794, -798], [-820, -822]], width: 4.8 },
-    { pts: [[-688, -804], [-654, -818], [-612, -834], [-568, -854]], width: 5.6 },
-    { pts: [[-726, -826], [-752, -812], [-776, -800]], width: 3.8 },
-  ];
   for (const w of earthWalkways) {
     const geo = buildDrapedRibbonGeometry(w.pts, w.width, 0.072, 4.5);
     const mesh = new THREE.Mesh(geo, earthMat);
@@ -1457,16 +1615,7 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
     g.add(mesh);
   }
 
-  const walkways = [
-    // V6 Sanctuary of Dionysus processional flagstone terrace (linking Odeion portico, skene forecourt & Dionysus altar)
-    { pts: [[68, 178], [108, 174], [148, 170], [186, 166]], width: 11.5 },
-    { pts: [[118, 152], [118, 188], [118, 212]], width: 8.5 },
-    // V9 Dipylon & Sacred Gate outer flagstone forecourt aprons bridging the Demosion Sema & Sacred Way!
-    { pts: [[-708, -792], [-680, -760], [-652, -732]], width: 14.0 },
-    { pts: [[-768, -724], [-740, -695], [-710, -668]], width: 12.0 },
-    { pts: [[-755, -710], [-718, -746], [-692, -774]], width: 8.2 },
-  ];
-  for (const w of walkways) {
+  for(const w of stoneWalkways){
     const geo = buildDrapedRibbonGeometry(w.pts, w.width, 0.082, 4.5);
     const mesh = new THREE.Mesh(geo, ceremonialMat);
     mesh.castShadow = false;
@@ -1477,20 +1626,27 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
 
   // Low stepped dressed-stone terrace curbs framing the V6 Sanctuary of Dionysus forecourt & Dipylon outer apron
   if (kerbMat) {
-    const terraceCurbs = [
-      // V6 Sanctuary of Dionysus south & west retaining terrace border
-      [[66, 184], [108, 180], [150, 176], [188, 172]],
-      [[68, 156], [68, 182]],
-      // V9 Dipylon outer terrace curb along cemetery boundary
-      [[-762, -718], [-726, -754], [-698, -782]],
-    ];
-    const curbParts = terraceCurbs.map((seg) => buildCurbWallRibbonGeometry(seg, {
-      lateralOffset: 0,
-      curbWidth: 0.68,
-      heightAbove: 0.36,
-      buryDepth: 0.72,
-      stepM: 5.5,
-    }));
+    // Leave a break where the Peripatos crosses the approach to the
+    // sanctuary. A continuous raised edge blocked both wagon tracks.
+    const crossing=[dionysusPassage,...ANCIENT_ROADS.filter(r=>
+      r.id==='peripatos'||r.id==='olympieion_road')];
+    const curbParts=terraceCurbs.flatMap(({pts,width})=>
+      splitPolylineExcludingRoads(pts,crossing,.82,2).map(seg=>buildCurbWallRibbonGeometry(seg,{
+        lateralOffset:0,curbWidth:width,heightAbove:.36,buryDepth:.72,stepM:5.5,
+      })));
+    // Fit the cemetery edging to the actual apron. An independent line
+    // continued through the Sacred Way and ended in an isolated beam
+    // on the bank. Leave whole openings at the road and both forecourts.
+    const gaps=[sacred,dipylon,ANCIENT_ROADS.find(r=>r.id==='sacred_way')];
+    const offset=cemetery.width*.5;
+    for(const {source,pts:bank} of bankAprons){
+      if(source!==cemetery)continue;
+      for(const part of splitPolylineExcludingRoads(bank,gaps,offset+1.25,1)){
+        curbParts.push(buildCurbWallRibbonGeometry(part,{
+          lateralOffset:-offset,curbWidth:.58,heightAbove:.23,buryDepth:.48,
+        }));
+      }
+    }
     const curbMesh = new THREE.Mesh(mergeGeometries(curbParts, false), kerbMat);
     curbMesh.castShadow = false;
     curbMesh.userData.castShadow = false;
@@ -1500,10 +1656,11 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
 
   // Kerameikos Plain Mottled Wild-Grass Meadow & Dark Tilled Vineyard Soil Patchwork (breaks up flat beige earth in V9/12!)
   {
-    const dirtPbr = getPbrSet('stony_dirt_path');
-    const rockPbr = getPbrSet('aerial_ground_rock');
+    const dirtPbr = getNodePbrSet('stony_dirt_path');
+    const rockPbr = getNodePbrSet('aerial_ground_rock');
 
     // 1) Broad mottled Mediterranean olive-meadow, golden dry grass & worn earth patchwork draping outer Kerameikos
+    const dromos=ANCIENT_ROADS.find(r=>r.id==='demosion_sema');
     const buildDrapedGroundPatch = (x0, x1, z0, z1, nx, nz, yLift, sinkEdge = 0.22) => {
       const geo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, nx, nz);
       geo.rotateX(-Math.PI * 0.5);
@@ -1520,6 +1677,10 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
         // Tuck cleanly below grade inside the walled city & paved gate forecourts (south/east of NW Themistoclean Wall)
         const wallZ = -781.0 - Math.max(0, wx + 678.0) * 0.38;
         if (wz > wallZ - 4.0 && wx > -735.0) lift = -0.45;
+        // The old coarse meadow crossed the road at exactly the same
+        // height. Lower a strip under the full carriageway and both edges.
+        const verge=distToPolyline2D(wx,wz,dromos.pts)-dromos.width*.5;
+        if(verge<4.5)lift=Math.min(lift,-.16+.21*Math.max(0,(verge-1.5)/3));
         pos.setXYZ(i, wx, heightAt(wx, wz) + lift, wz);
       }
       geo.computeVertexNormals();
@@ -1530,7 +1691,9 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
       roughness: 0.94,
       metalness: 0.0,
       polygonOffset: true,
-      polygonOffsetFactor: -1,
+      // At a grazing angle, slope bias projected the meadow through the
+      // Sacred Way despite 22 mm of clearance beneath the wheel tracks.
+      polygonOffsetFactor: 0,
       polygonOffsetUnits: -1,
     });
     meadowMat.name = 'kerameikos-mediterranean-meadow-patchwork';
@@ -1570,7 +1733,7 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
     meadowMat.roughnessNode = clamp(dirtS.rough.mul(0.20).add(0.78), 0.86, 0.97);
     meadowMat.aoNode = clamp(float(0.68).add(dirtS.ao.mul(0.32)), 0.50, 1.0);
 
-    const kerMeadow = new THREE.Mesh(buildDrapedGroundPatch(-835, -555, -922, -748, 28, 18, 0.088, 0.24), meadowMat);
+    const kerMeadow = new THREE.Mesh(buildDrapedGroundPatch(-835, -555, -922, -748, 96, 60, 0.046, 0.24), meadowMat);
     kerMeadow.name = 'kerameikos-outer-meadow-patch';
     // This transparent detail layer overlays continuous Attic terrain.
     // Keep its normal and scree samples local to the cemetery in street mode.
@@ -1631,6 +1794,11 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
 function buildErgonomicStairFlightGeometry(pts, width = 3.6, opts = {}) {
   const {
     isStreet = false,
+    renderedSlope = null,
+    obstacles = null,
+    entryHeight = -Infinity,
+    exitSurface = null,
+    maxGrade = null,
     baseYOff = 0.085,
     cheekHeight = isStreet ? 0.085 : 0.22,
     cheekWidth = isStreet ? 0.28 : 0.36,
@@ -1662,8 +1830,19 @@ function buildErgonomicStairFlightGeometry(pts, width = 3.6, opts = {}) {
     const yC = heightAt(x, z);
     const yL = heightAt(x - rx * (hw + cheekWidth), z - rz * (hw + cheekWidth));
     const yR = heightAt(x + rx * (hw + cheekWidth), z + rz * (hw + cheekWidth));
-    const yMinCross = Math.min(yC, yL, yR);
-    const yTarget = Math.max(yC, (yL + yR) * 0.5) + baseYOff;
+    let yMinCross = Math.min(yC, yL, yR);
+    let yTarget = Math.max(yC, (yL + yR) * 0.5) + baseYOff;
+    if(renderedSlope){
+      // On the south cliff the high side can fall between DEM samples.
+      // Check the entire tread, using both the visible rock and the
+      // walker's underlying elevation. Keep the flank buried on both sides.
+      for(let j=-5;j<=5;j++){
+        const lat=Math.abs(j)===5?Math.sign(j)*(hw+cheekWidth):hw*j*.25;
+        const u=x+rx*lat,v=z+rz*lat,y=renderedSlope(u,v);
+        yMinCross=Math.min(yMinCross,y);
+        if(Math.abs(j)<=4)yTarget=Math.max(yTarget,Math.max(y,heightAt(u,v))+baseYOff);
+      }
+    }
     stations.push({ s: totalLen, x, z, tx, tz, rx, rz, yC, yL, yR, yMinCross, yTarget });
   }
   if (totalLen < 2.2) return null;
@@ -1677,6 +1856,18 @@ function buildErgonomicStairFlightGeometry(pts, width = 3.6, opts = {}) {
     for (let i = 1; i < stations.length - 1; i++) stations[i].yTarget = sm[i];
   }
 
+  if(maxGrade){
+    stations[0].yTarget=Math.max(entryHeight+.048,stations[0].yTarget);
+    // Anticipate the rock bulge below the theatre rim. The masonry
+    // retaining cheeks carry the fill on the downhill side.
+    for(const path of [stations,[...stations].reverse()]){
+      let prev;
+      for(const a of path){
+        if(prev)a.yTarget=Math.max(a.yTarget,prev.yTarget-maxGrade*Math.abs(a.s-prev.s));
+        prev=a;
+      }
+    }
+  }
   const sampleAt = (sQuery) => {
     const sq = Math.max(0, Math.min(totalLen, sQuery));
     let lo = 0, hi = stations.length - 1;
@@ -1720,14 +1911,23 @@ function buildErgonomicStairFlightGeometry(pts, width = 3.6, opts = {}) {
     );
   };
 
-  const emitStoneSlab = (s0, s1, yTop0, yTop1, halfW, buryExtra = 0.85, nosingFwd = 0) => {
+  const emitStoneSlab = (s0, s1, yTop0, yTop1, halfW, buryExtra = 0.85, nosingFwd = 0, fall = 0) => {
     const st0 = sampleAt(s0);
     const st1 = sampleAt(s1);
     const yBot = Math.min(st0.yMinCross, st1.yMinCross) - buryExtra;
     const p = (st, lat, py) => [st.x + st.rx * lat, py, st.z + st.rz * lat];
 
+    if(renderedSlope){
+      const start=nosingFwd<0?sampleAt(s0-.022):st0;
+      const end=nosingFwd>0?sampleAt(s1+.022):st1;
+      dressedTread(pushQuad,start,end,yTop0,yTop1,halfW,nosingFwd,fall);
+      // Leave the backing below the individual flags on twisted aprons.
+      const bed=fall ? .021 : .014;
+      yTop0-=bed;
+      yTop1-=bed;
+    }
     const L0T = p(st0, -halfW, yTop0), R0T = p(st0, halfW, yTop0);
-    const L1T = p(st1, -halfW, yTop1), R1T = p(st1, halfW, yTop1);
+    const L1T = p(st1, -halfW, yTop1-halfW*fall), R1T = p(st1, halfW, yTop1+halfW*fall);
     const L0B = p(st0, -halfW, yBot),  R0B = p(st0, halfW, yBot);
     const L1B = p(st1, -halfW, yBot),  R1B = p(st1, halfW, yBot);
 
@@ -1738,14 +1938,23 @@ function buildErgonomicStairFlightGeometry(pts, width = 3.6, opts = {}) {
     const v0 = s0 * 0.5, v1 = s1 * 0.5;
 
     // Top (+Y), Start (-fwd), End (+fwd), Left (-right), Right (+right)
-    pushQuad(L0T, R0T, R1T, L1T, [0, v0], [wM * 0.5, v0], [wM * 0.5, v1], [0, v1]);
+    if(fall){
+      let near=L0T,far=L1T;
+      for(let j=1;j<=6;j++){
+        const u=wM*j/12,v=u-wM/12,lat=2*u-halfW;
+        const a=p(st0,lat,yTop0),b=p(st1,lat,yTop1+lat*fall);
+        pushQuad(near,a,b,far,[v,v0],[u,v0],[u,v1],[v,v1]);
+        near=a;
+        far=b;
+      }
+    }else pushQuad(L0T, R0T, R1T, L1T, [0, v0], [wM * 0.5, v0], [wM * 0.5, v1], [0, v1]);
     pushQuad(L0B, R0B, R0T, L0T, [0, 0], [wM * 0.5, 0], [wM * 0.5, h0 * 0.5], [0, h0 * 0.5]);
     pushQuad(R1B, L1B, L1T, R1T, [0, 0], [wM * 0.5, 0], [wM * 0.5, h1 * 0.5], [0, h1 * 0.5]);
     pushQuad(L1B, L0B, L0T, L1T, [v1, 0], [v0, 0], [v0, h0 * 0.5], [v1, h1 * 0.5]);
     pushQuad(R0B, R1B, R1T, R0T, [v0, 0], [v1, 0], [v1, h1 * 0.5], [v0, h0 * 0.5]);
 
     // Optional subtle dressed stone nosing cap (2.2cm overhang, 5.5cm thick) on step treads
-    if (nosingFwd !== 0) {
+    if (nosingFwd !== 0&&!renderedSlope) {
       const capH = 0.055;
       const n0 = nosingFwd < 0 ? Math.max(0, s0 - 0.022) : s0;
       const n1 = nosingFwd > 0 ? Math.min(totalLen, s1 + 0.022) : s1;
@@ -1853,11 +2062,42 @@ function buildErgonomicStairFlightGeometry(pts, width = 3.6, opts = {}) {
 
   // 4. Smooth flush beveled exit landing apron (curS -> totalLen), inserting 1 ergonomic step if needed!
   const stEnd = sampleAt(totalLen);
-  const yEndFlush = stEnd.yTarget - 0.025;
+  // Use both corners of the lower path. The high-side allowance for a
+  // level tread would otherwise carry through to a 28 cm step into soil.
+  const edge=lat=>exitSurface(stEnd.x+stEnd.rx*lat,stEnd.z+stEnd.rz*lat);
+  const fall=exitSurface?(edge(hw)-edge(-hw))/width:0;
+  const yEndFlush=exitSurface?Math.max(...[-hw,0,hw].map(w=>edge(w)-w*fall))+.059:stEnd.yTarget-.025;
   let remExit = totalLen - curS;
-  while (Math.abs(yEndFlush - curY) >= 0.17 && remExit >= 0.72) {
+  while (Math.abs(yEndFlush - curY) >= 0.17 && remExit >= (exitSurface ? .36 : .72)) {
     const sign = yEndFlush >= curY ? 1 : -1;
-    const riser = Math.max(0.17, Math.min(0.20, Math.abs(yEndFlush - curY)));
+    let riser = Math.max(0.17, Math.min(0.20, Math.abs(yEndFlush - curY)));
+    if(exitSurface&&sign<0){
+      const {x,z,rx,rz}=sampleAt(curS);
+      const high=Math.max(...[-hw,0,hw].map(w=>exitSurface(x+rx*w,z+rz*w)));
+      riser=Math.min(riser,curY-high-.025);
+      // A tread would intersect the gravel here. Carry the landing
+      // forward until a full riser clears the high side of the path.
+      if(riser<.17){
+        if(remExit<.72)break;
+        emitStoneSlab(curS,curS+.36,curY,curY,hw,cheekBury);
+        curS+=.36;
+        profile.push({s:curS,yTop:curY});
+        remExit=totalLen-curS;
+        continue;
+      }
+      // Once we can return to the trail at its natural pitch, pitch
+      // the remaining flags directly from the foot of the last riser.
+      if(curY-riser-yEndFlush<=.26*remExit||remExit<.72){
+        curY-=riser;
+        profile.push({s:curS,yTop:curY});
+        if(audit){
+          audit.steps++;
+          audit.minRiser=Math.min(audit.minRiser,riser);
+          audit.maxRiser=Math.max(audit.maxRiser,riser);
+        }
+        break;
+      }
+    }
     const tread = 0.36;
     const nextS = curS + tread;
     const newY = curY + sign * riser;
@@ -1876,7 +2116,7 @@ function buildErgonomicStairFlightGeometry(pts, width = 3.6, opts = {}) {
     flightSteps++;
   }
   if (totalLen - curS > 0.08) {
-    emitStoneSlab(curS, totalLen, curY, yEndFlush, hw, cheekBury, 0);
+    emitStoneSlab(curS, totalLen, curY, yEndFlush, hw, cheekBury, 0, fall);
     profile.push({ s: totalLen, yTop: yEndFlush });
   }
   if (flightSteps === 0) return null;
@@ -1902,7 +2142,10 @@ function buildErgonomicStairFlightGeometry(pts, width = 3.6, opts = {}) {
     const taperOut = Math.min(1, (totalLen - s) / Math.max(0.6, exitLen));
     const endTaper = Math.min(taperIn, taperOut);
     const yStepEnv = evalProfileTop(s);
-    const yCheekTop = Math.max(yStepEnv + cheekHeight * endTaper, st.yTarget + 0.02);
+    const tall=maxGrade?Math.min(.58,Math.max(0,.35*(yStepEnv-st.yMinCross-.58))):0;
+    const yCheekTop = exitSurface && i===nCheekSegs ?
+      yEndFlush+Math.abs(fall)*(hw+cheekWidth)+.031 :
+      Math.max(yStepEnv + (cheekHeight+tall) * endTaper, st.yTarget + 0.02);
     cheekStations.push({ st, yTop: yCheekTop, s });
   }
 
@@ -1920,6 +2163,8 @@ function buildErgonomicStairFlightGeometry(pts, width = 3.6, opts = {}) {
       const yBotA = Math.min(a.st.yMinCross, side < 0 ? a.st.yL : a.st.yR) - cheekBury;
       const yBotB = Math.min(b.st.yMinCross, side < 0 ? b.st.yL : b.st.yR) - cheekBury;
       const pt = (cs, lat, py) => [cs.st.x + cs.st.rx * lat, py, cs.st.z + cs.st.rz * lat];
+      if(obstacles)obstacles.push(stoneObstacle(pt(a,cCenterLat,a.yTop),pt(b,cCenterLat,b.yTop),
+        Math.min(yBotA,yBotB),cHalfW,'peripatos:stair-wall'));
       const yShA = a.yTop - 0.05;
       const yShB = b.yTop - 0.05;
 
@@ -1967,28 +2212,50 @@ function buildErgonomicStairFlightGeometry(pts, width = 3.6, opts = {}) {
  * `0.34–0.42m` treads, `-0.85m` cheek curbs, smooth flush entry/exit landings) on every sloped city street
  * (Peripatos, Melite, Koile, South Slope, Acropolis approaches), strictly clear of road junctions!
  */
-function buildSteepRoadStairs(kerbMat) {
+function buildSteepRoadStairs(kerbMat,roads) {
   const g = new THREE.Group();
   g.name = 'athens-steep-road-stairs';
   const flightGeos = [];
   const audit = { flights: 0, steps: 0, minRiser: 99, maxRiser: 0, minTread: 99, maxTread: 0, minCheekBury: 99 };
 
   for (const road of ANCIENT_ROADS) {
-    if (road.id === 'piraeus_highway') continue;
+    if (road.interurban) continue;
     const otherRoads = ANCIENT_ROADS.filter((r) => r.id !== road.id);
     const dense = densifyPolyline(road.pts, 3.2);
     const minSlope = road.style === 'lane' ? 0.145 : 0.165;
     const stairW = Math.min(road.width * 0.86, 6.4);
+    if(road.id==='olympieion_road'){
+      flightGeos.push(...sanctuaryStairs(roads,road,audit));
+      continue;
+    }
+    if(road.id==='panathenaic_way')flightGeos.push(climbStones(road,audit));
 
     // Group contiguous steep, junction-free segments into unbroken multi-point stair runs
     const runs = [];
     let curRun = [];
     const isBlockedPoint = (sx, sz) => {
+      // The western collector crosses the Eridanos obliquely. Stop
+      // short of the stone ramp and its edge blocks on both banks.
+      if(road.id===RING_CROSSING.road){
+        const {yaw,x,z,ramps}=RING_CROSSING;
+        const v=(sx-x)*Math.sin(yaw)+(sz-z)*Math.cos(yaw);
+        const toe=ANCIENT_STREAMS.eridanos.width*.5+.9+ramps[v>0?1:0];
+        if(Math.abs(v)<toe+road.width*.5)return true;
+      }
+      // The last and first legs share one retained descent. Keep the
+      // approach on gravel. A separate level stair across its crossfall
+      // would leave an abrupt drop along the outside walking lane.
+      if(road.id==='peripatos'&&sx< -170&&sz> -80&&sz<25)return true;
+      // Keep the gravel route across the Agora continuous for carts. The
+      // cross-slope near South Stoa I used to raise a stair cheek through
+      // the middle of this road even with the roadside gutters removed.
+      // The western climb has its own contour steps beside the cart lane.
+      if (road.id === 'panathenaic_way' && ((sz > -555 && sz < -290) || sz > -210)) return true;
       // Keep clear of Theatre/Odeion Sanctuary court & Propylaea monumental ramp
       if (sx > 60 && sx < 215 && sz > 110 && sz < 195) return true;
       if (sx > -205 && sx < -158 && sz > -34 && sz < -4) return true;
       for (let r = 0; r < otherRoads.length; r++) {
-        if (distToPolyline2D(sx, sz, otherRoads[r].pts) < otherRoads[r].width * 0.5 + 5.8) return true;
+        if (distToPolyline2D(sx, sz, otherRoads[r].pts) < roadWidthAt(otherRoads[r],sx,sz) * 0.5 + 5.8) return true;
       }
       return false;
     };
@@ -2012,7 +2279,23 @@ function buildSteepRoadStairs(kerbMat) {
     if (curRun.length >= 2) runs.push(curRun);
 
     for (const run of runs) {
-      const geo = buildErgonomicStairFlightGeometry(run, stairW, {
+      const width = road.id==='itonian_road' ? 5 : road.northNeck ? Math.min(...run.map(([x,z])=>roadWidthAt(road,x,z)*.86)) : stairW;
+      if(['street_of_marble_workers','peripatos','acharnian_road'].includes(road.id)){
+        const flight=cartwaySteps(roads,road,run,audit);
+        if(flight)flightGeos.push(flight);
+        continue;
+      }
+      if(['itonian_road','north_ring_street','west_melite_street'].includes(road.id)){
+        const flight=fullWidthSteps(roads,road,run,width,audit);
+        if(!flight)continue;
+        const {treads,cheek}=flight;
+        flightGeos.push(treads);
+        for(const side of [-1,1])flightGeos.push(buildCurbWallRibbonGeometry(run,{
+          lateralOffset:side*(width*.5+.14),curbWidth:.28,stepM:.62,stairTop:cheek,buryDepth:.85,
+        }));
+        continue;
+      }
+      const geo = buildErgonomicStairFlightGeometry(run, width, {
         isStreet: true,
         baseYOff: 0.085,
         cheekHeight: 0.085, // low flush street cheek curb so walking laterally onto side house stairs is <= 0.18m!
@@ -2027,9 +2310,16 @@ function buildSteepRoadStairs(kerbMat) {
   g.userData.stairAudit = audit;
   if (!flightGeos.length) return g;
 
+  // Give the other flights a neutral profile so that all can share
+  // this walkable draw and the same shadow and visibility decisions.
+  for(const geometry of flightGeos)if(!geometry.attributes.stepProfile){
+    geometry.setAttribute('stepProfile',new THREE.BufferAttribute(
+      new Float32Array(4*geometry.attributes.position.count),4));
+  }
   const merged = flightGeos.length === 1 ? flightGeos[0] : mergeGeometries(flightGeos, false);
   const mesh = new THREE.Mesh(merged, kerbMat);
   mesh.name = 'athens-steep-road-stairs-mesh';
+  mesh.userData.surveyLift = 3; // includes treads on the retained northern rim
   mesh.castShadow = false;
   mesh.userData.castShadow = false;
   mesh.userData.walkable = true;
@@ -2041,37 +2331,56 @@ function buildSteepRoadStairs(kerbMat) {
 // Keep each continuous channel wall intact. Group the loose stones by
 // distance along the watercourse, so the two rivers on opposite sides of
 // the city don't share a single frustum test. Positions stay in world metres.
-export function streamBankSections() {
+export function streamBankSections(iliStage=ilissosLevel) {
   const sections = [];
   let parts = [];
-  function finishSection() {
+  function finishSection(dressedBank=false) {
     if (!parts.length) return;
     const geometry = mergeGeometries(parts, false);
+    geometry.userData.dressedBank=dressedBank;
     geometry.computeBoundingSphere();
     sections.push(geometry);
     parts = [];
   }
-  const crossingRoads = ANCIENT_ROADS.filter((r) => r.id !== 'piraeus_highway');
+  const crossingRoads = ANCIENT_ROADS.filter((r) => !r.interurban);
 
-  // Eridanos: thick, solid, bevel-capped dressed-stone masonry embankments strictly framing the 4.94m canal (`inner = ±2.44m`, `outer = ±3.40m`)
-  // Matched with Eridanos water split (`extraPad = -1.2`) so curbs & water extend seamlessly behind W01 camera (`x = -443.5`) -> ZERO cutaway or water seam!
+  // The collector spans both banks. Carry the masonry and water through
+  // the opening on the same grid so the two ribbons turn together.
   const eridanos = ANCIENT_STREAMS.eridanos;
-  const eriRuns = splitPolylineExcludingRoads(eridanos.pts, crossingRoads, -1.2, 2.0);
+  // Both crossings of the collector have a deck. Keep the banks
+  // continuous below them, closing at the mouths of the covered reach.
+  const bankCuts=crossingRoads.filter(r=>r.id!=='panathenaic_way'&&
+    r.id!==RING_CROSSING.road);
+  const eriRuns=openChannel(splitPolylineExcludingRoads(eridanos.pts,bankCuts,-1.2,2.0));
+  const eridanosLevel=eridanosBed().stage;
   for (const run of eriRuns) {
     for (const side of [-1, 1]) {
       parts.push(buildCurbWallRibbonGeometry(run, {
         lateralOffset: side * (eridanos.width * 0.5 + 0.42),
+        waterLevel: eridanosLevel,
         curbWidth: 0.96,
         heightAbove: 0.82,
         buryDepth: 2.20,
         stepM: 2.4,
       }));
     }
-    finishSection();
+    finishSection(true);
   }
 
   const boulderPlaced = [];
-  const roughenRiverBoulder = (geo, seed) => {
+  // The primitive has a separate vertex at every face corner, including
+  // the longitude seam. Weld the two source forms once, displace the
+  // shared points, then restore the per-corner UVs for the merged banks.
+  const forms = [];
+  function riverBoulder(radius, detail, seed) {
+    if (!forms[detail]) {
+      const rock = new THREE.IcosahedronGeometry(1, detail);
+      const uv = rock.attributes.uv;
+      rock.deleteAttribute('normal').deleteAttribute('uv');
+      forms[detail] = { form: mergeVertices(rock), uv };
+    }
+    const {form,uv} = forms[detail];
+    const geo = form.clone().scale(radius,radius,radius);
     const pos = geo.attributes.position;
     for (let vi = 0; vi < pos.count; vi++) {
       const vx = pos.getX(vi), vy = pos.getY(vi), vz = pos.getZ(vi);
@@ -2080,15 +2389,32 @@ export function streamBankSections() {
       pos.setXYZ(vi, vx * disp, vy * disp, vz * disp);
     }
     geo.computeVertexNormals();
-    return geo;
-  };
+    return geo.toNonIndexed().setAttribute('uv',uv);
+  }
+
+  // Measure the damp lower face against the river and the darker foot
+  // against the gravel. Spherical UVs have no relation to either level.
+  function bankStain(geo,bed,water,seed){
+    const p=geo.attributes.position,colors=new Uint8Array(p.count*3);
+    const tone=.767+.135*Math.sin(seed*1.83),warmth=.049*Math.sin(seed*4.23);
+    for(let i=0;i<p.count;i++){
+      const y=p.getY(i);
+      const dry=THREE.MathUtils.smoothstep(y-water,-.025,.22);
+      const grit=THREE.MathUtils.smoothstep(y-bed,-.03,.16);
+      const value=255*tone*(.53+.47*dry)*(.69+.31*grit);
+      colors[3*i]=Math.round(value*(.83+.17*dry+warmth));
+      colors[3*i+1]=Math.round(value);
+      colors[3*i+2]=Math.round(value*(.90+.15*dry-warmth));
+    }
+    geo.setAttribute('color',new THREE.BufferAttribute(colors,3,true));
+  }
 
   // Organic angular mossy river-stone clusters tucked strictly along Eridanos embankment corners (ZERO smooth mid-stream potatoes!)
   const boulderPts = densifyPolyline(eridanos.pts, 6.2);
   for (let i = 0; i < boulderPts.length - 1; i++) {
     if (i % 32 === 0) finishSection();
     const [bx, bz] = boulderPts[i];
-    if (bx < -760 || bx > -250) continue;
+    if (bx < -760 || bx > -250 || coveredChannel(bx)) continue;
     let onRoad = false;
     for (let r = 0; r < crossingRoads.length; r++) {
       if (distToPolyline2D(bx, bz, crossingRoads[r].pts) < crossingRoads[r].width * 0.5 + 2.4) {
@@ -2113,72 +2439,41 @@ export function streamBankSections() {
       const rc = ch - Math.floor(ch);
       // Hug right against the wet inner stone masonry wall (`eridanos.width * 0.5 - 0.14..0.38`)
       const off = eridanos.width * 0.5 - 0.12 - rc * 0.28;
-      const along = (c - 1) * 0.65 + (rc - 0.5) * 0.45;
+      // At the Panathenaic outlet the first stones sit below the bend,
+      // downstream of the pier and its projecting coping.
+      const along = (c - 1) * 0.65 + (rc - 0.5) * 0.45 + (coveredChannel(bx+2.75)?3.75:0);
       const px = bx + rx * side * off + tx * along;
       const pz = bz + rz * side * off + tz * along;
-      const py = heightAt(px, pz) + 0.08;
+      const py = atticaGround(px, pz) + 0.08;
       const rad = (c === 0 ? 0.34 : 0.16 + rc * 0.14);
-      const bRaw = new THREE.IcosahedronGeometry(rad, 1);
-      const bGeo = roughenRiverBoulder(bRaw.index ? bRaw.toNonIndexed() : bRaw, i * 3.7 + c * 11.3);
+      const seed=i*3.7+c*11.3;
+      const bGeo = riverBoulder(rad, 1, seed);
       bGeo.scale(1.08 + rc * 0.42, 0.46 + r1 * 0.26, 0.84 + r2 * 0.38);
       bGeo.rotateY((r1 + c * 0.43) * Math.PI * 2);
       bGeo.rotateX((rc - 0.5) * 0.35);
       bGeo.translate(px, py, pz);
+      bankStain(bGeo,py,eridanosLevel(px),seed);
       parts.push(bGeo);
       boulderPlaced.push({ x: px, z: pz, r: rad * 1.4 });
     }
   }
 
-  // Pastoral Ilissos River (W07): varied angular limestone rock clusters & river cobbles along BOTH banks (ZERO smooth oval pancakes!)
-  const ilissos = ANCIENT_STREAMS.ilissos;
-  const iliPts = densifyPolyline(ilissos.pts, 4.8);
-  for (let i = 0; i < iliPts.length - 1; i++) {
-    if (i % 40 === 0) finishSection();
-    const [bx, bz] = iliPts[i];
-    let onRoad = false;
-    for (let r = 0; r < crossingRoads.length; r++) {
-      if (distToPolyline2D(bx, bz, crossingRoads[r].pts) < crossingRoads[r].width * 0.5 + 2.0) {
-        onRoad = true;
-        break;
-      }
-    }
-    if (onRoad) continue;
-    const [nx0, nz0] = iliPts[i + 1];
-    const len = Math.hypot(nx0 - bx, nz0 - bz) || 1;
-    const rx = -(nz0 - bz) / len, rz = (nx0 - bx) / len;
-    const tx = (nx0 - bx) / len, tz = (nz0 - bz) / len;
-    for (const side of [-1, 1]) {
-      const h1 = Math.sin(i * 31.1 + side * 17.3 + bx * 0.13) * 43758.5453;
-      const r1 = h1 - Math.floor(h1);
-      const h2 = Math.sin(i * 61.7 + side * 9.1 + bz * 0.19) * 43758.5453;
-      const r2 = h2 - Math.floor(h2);
-      if (r1 < 0.48) continue;
-      const nCluster = r1 > 0.74 ? 4 : 2;
-      for (let c = 0; c < nCluster; c++) {
-        const ch = Math.sin(i * 43.3 + c * 29.7 + side * 11.1) * 43758.5453;
-        const rc = ch - Math.floor(ch);
-        const off = ilissos.width * 0.5 - 0.10 + (rc - 0.25) * 1.10;
-        const alongOff = (c - 1.2) * 0.85 + (r2 - 0.5) * 0.9;
-        const px = bx + rx * side * off + tx * alongOff;
-        const pz = bz + rz * side * off + tz * alongOff;
-        const py = heightAt(px, pz) + 0.01;
-        const rad = c === 0 ? (0.40 + r1 * 0.22) : (0.16 + rc * 0.18);
-        // Smooth water-worn natural river cobbles: displace & compute smooth vertex normals WHILE INDEXED, then toNonIndexed!
-        const bRaw = new THREE.IcosahedronGeometry(rad, 2);
-        roughenRiverBoulder(bRaw, i * 5.1 + c * 17.3 + side * 2.9);
-        const bGeo = bRaw.index ? bRaw.toNonIndexed() : bRaw;
-        bGeo.scale(1.05 + rc * 0.58, 0.44 + r1 * 0.28, 0.80 + r2 * 0.48);
-        bGeo.rotateY((r1 + c * 0.51) * Math.PI * 2);
-        bGeo.rotateZ((rc - 0.5) * 0.32);
-        bGeo.translate(px, py, pz);
-        parts.push(bGeo);
-        boulderPlaced.push({ x: px, z: pz, r: rad * 1.4 });
-      }
-    }
+  // Loose Ilissos limestone. Keep the same station breaks used by
+  // visibility filtering, including when a whole stretch has no rocks.
+  let previous=-1;
+  for(const {x,z,rad,sx,sy,sz,ry,rz,seed,distance,section} of ilissosBoulders()){
+    if(section!==previous)finishSection();
+    previous=section;
+    const y=atticaGround(x,z)+.01;
+    const rock=riverBoulder(rad,2,seed);
+    rock.scale(sx,sy,sz).rotateY(ry).rotateZ(rz).translate(x,y,z);
+    bankStain(rock,y,iliStage(distance),seed);
+    parts.push(rock);
+    boulderPlaced.push({x,z,r:rad*1.4});
   }
 
-  // Agora Great Drain: solid bevel-capped stone curb walls framing the open Agora masonry drain channel (`inner = ±1.06m`, `outer = ±1.66m`)
-  const drain = ANCIENT_STREAMS.greatDrain;
+  // Coping centres are 1.26 m either side of the Great Drain axis.
+  const drain = openDrain;
   finishSection();
   for (const side of [-1, 1]) {
     parts.push(buildCurbWallRibbonGeometry(drain.pts, {
@@ -2186,87 +2481,51 @@ export function streamBankSections() {
       curbWidth: 0.60,
       heightAbove: 0.62,
       buryDepth: 1.20,
-      stepM: 4.5,
+      waterLevel:(x,z,rx,rz)=>channelLevel(x,z,rx,rz,drain.surfaceWidth*.5,.24),
+      stepM: 3,
     }));
   }
 
-  finishSection();
+  finishSection(true);
   return {sections, boulderPlaced};
 }
 
-function buildStreamEmbankments() {
+function buildStreamEmbankments(river) {
   const g = new THREE.Group();
   g.name = 'athens-stream-embankments';
   const mossyBankMat = createMossyBankMaterial();
-  const {sections, boulderPlaced} = streamBankSections();
+  const dressed = createMossyBankMaterial(channelJoints());
+  // The seated ribbon also includes the two transitions to the outer
+  // basin. Its longitudinal coordinate advances one unit per ten metres.
+  const {position,uv:chart}=river.attributes;
+  let k=0;
+  const {sections, boulderPlaced} = streamBankSections(distance=>{
+    const u=distance*.1;
+    while(k+4<position.count&&chart.getY(k+2)<u)k+=2;
+    while(k>0&&chart.getY(k)>u)k-=2;
+    const t=THREE.MathUtils.clamp((u-chart.getY(k))/(chart.getY(k+2)-chart.getY(k)),0,1);
+    return THREE.MathUtils.lerp(position.getY(k),position.getY(k+2),t);
+  });
   for (const geometry of sections) {
-    const mesh = new THREE.Mesh(geometry, mossyBankMat);
+    const mesh = new THREE.Mesh(geometry, geometry.userData.dressedBank?dressed:mossyBankMat);
+    // Test sixteen large Ilissos stones together without splitting the
+    // draw or changing the full bank bounds used for reflections.
+    if (!geometry.userData.dressedBank) mesh.userData.occlusionTriangles = 16 * 180;
     mesh.castShadow = false;
     mesh.userData.castShadow = false;
     mesh.receiveShadow = true;
     g.add(mesh);
   }
-  const crossingRoads = ANCIENT_ROADS.filter((r) => r.id !== 'piraeus_highway');
+  const crossingRoads = ANCIENT_ROADS.filter((r) => !r.interurban);
 
-  // Lush 3D Mediterranean riparian reeds & sedge clusters hugging the wet banks of Eridanos (W02) & Ilissos (W07 & T04)!
-  // Soft backlit MeshLambertNodeMaterial with warm olive-gold sky-fill eliminates black unlit backsides (`P1-3`)!
   const reedMat = new THREE.MeshLambertNodeMaterial({
-    reflectivity: 0.0,
+    vertexColors: true,
     side: THREE.DoubleSide,
   });
   reedMat.name = 'athens-riparian-reeds-tsl';
-  const rPos = positionWorld;
-  const rV = uv().y;
-  const rN = mx_noise_float(rPos.mul(1.8)).mul(0.5).add(0.5);
-  const reedCol = mix(color(0x465b2c), mix(color(0x6c8240), color(0xa69c5c), rN), smoothstep(float(0.12), float(0.95), rV));
-  reedMat.colorNode = reedCol;
-  reedMat.emissiveNode = reedCol.mul(mix(float(0.26), float(0.42), rV));
-
-  // P1-2 FIX (T20): Graceful PARABOLIC fountain-arching 24-blade riparian sedge/Phragmites tuft (drooping outward & downward -> ZERO stiff straight toothpick spikes in T04!)
-  const tuftBlades = [];
-  for (let b = 0; b < 24; b++) {
-    const a = (b / 24) * Math.PI * 2 + ((b * 13) % 7) * 0.16;
-    const h = 0.38 + ((b * 37) % 11) * 0.068;
-    const droop = 0.42 + ((b * 19) % 7) * 0.095;
-    const w = 0.012 + (b % 3) * 0.003;
-    const ox = Math.cos(a) * (0.02 + (b % 5) * 0.038);
-    const oz = Math.sin(a) * (0.02 + (b % 5) * 0.038);
-    const px = -Math.sin(a) * w, pz = Math.cos(a) * w;
-    const dx = Math.cos(a), dz = Math.sin(a);
-    const p1x = ox + dx * droop * 0.30, p1y = h * 0.56, p1z = oz + dz * droop * 0.30;
-    const p2x = ox + dx * droop * 0.84, p2y = h * 0.88, p2z = oz + dz * droop * 0.84;
-    const p3x = ox + dx * droop * 1.52, p3y = h * 0.54, p3z = oz + dz * droop * 1.52;
-    const bGeo = new THREE.BufferGeometry();
-    bGeo.setAttribute('position', new THREE.Float32BufferAttribute([
-      ox - px, 0, oz - pz,
-      ox + px, 0, oz + pz,
-      p1x + px * 0.78, p1y, p1z + pz * 0.78,
-      ox - px, 0, oz - pz,
-      p1x + px * 0.78, p1y, p1z + pz * 0.78,
-      p1x - px * 0.78, p1y, p1z - pz * 0.78,
-
-      p1x - px * 0.78, p1y, p1z - pz * 0.78,
-      p1x + px * 0.78, p1y, p1z + pz * 0.78,
-      p2x + px * 0.45, p2y, p2z + pz * 0.45,
-      p1x - px * 0.78, p1y, p1z - pz * 0.78,
-      p2x + px * 0.45, p2y, p2z + pz * 0.45,
-      p2x - px * 0.45, p2y, p2z - pz * 0.45,
-
-      p2x - px * 0.45, p2y, p2z - pz * 0.45,
-      p2x + px * 0.45, p2y, p2z + pz * 0.45,
-      p3x, p3y, p3z,
-    ], 3));
-    bGeo.setAttribute('uv', new THREE.Float32BufferAttribute([
-      0, 0, 1, 0, 1, 0.44,
-      0, 0, 1, 0.44, 0, 0.44,
-      0, 0.44, 1, 0.44, 1, 0.80,
-      0, 0.44, 1, 0.80, 0, 0.80,
-      0, 0.80, 1, 0.80, 0.5, 1.0,
-    ], 2));
-    bGeo.computeVertexNormals();
-    tuftBlades.push(bGeo);
-  }
-  const reedTuftGeo = mergeGeometries(tuftBlades, false);
+  reedMat.userData.groundFlora = true;
+  reedMat.emissiveNode = attribute('color','vec3').mul(mix(float(.075), float(.24), uv().y));
+  const reedTuftGeo = ilissosSedge();
   const reedSpots = [];
   for (const sKey of ['eridanos', 'ilissos']) {
     const st = ANCIENT_STREAMS[sKey];
@@ -2306,6 +2565,7 @@ function buildStreamEmbankments() {
           const along = clumpShift + (tIdx - (nTufts - 1) * 0.5) * 0.42 + (rt - 0.5) * 0.65;
           const px = bx + rx * side * off + tx * along;
           const pz = bz + rz * side * off + tz * along;
+          if (agraiAbutment(px,pz,.47)) continue;
           // Strictly exclude boulders so NO reed tuft ever spears through a river stone!
           let hitsBoulder = false;
           for (let bi = 0; bi < boulderPlaced.length; bi++) {
@@ -2317,7 +2577,7 @@ function buildStreamEmbankments() {
             }
           }
           if (hitsBoulder) continue;
-          reedSpots.push({ x: px, y: heightAt(px, pz) - 0.02, z: pz, ry: (r1 + rt * 0.6) * Math.PI * 2, sc: 0.48 + rt * 0.92 });
+          reedSpots.push({ x: px, y: atticaGround(px, pz) - 0.02, z: pz, ry: (r1 + rt * 0.6) * Math.PI * 2, sc: 0.48 + rt * 0.92 });
         }
       }
     }
@@ -2383,11 +2643,8 @@ function buildFlutedShaftGeo(rBot, rTop, height, nFlutes = 12) {
   return geo.toNonIndexed();
 }
 
-/**
- * Build a museum-grade gadrooned lathe-sculpted Classical bronze victory tripod cauldron (`lebes`)
- * supported on 3 curved lion-paw legs with stretcher ring & 3 upright ornate ring handles (`ota`).
- */
-function appendSculptedBronzeTripod(bronzeParts, goldParts, x, yBase, z, sc = 1.0) {
+// Bronze cauldron with three bowed legs and ring handles.
+function appendSculptedBronzeTripod(bronzeParts, goldParts, x, yBase, z, sc = 1.0, detail = false) {
   const addB = (geo) => bronzeParts.push((geo.index ? geo.toNonIndexed() : geo));
   const addG = (geo) => goldParts.push((geo.index ? geo.toNonIndexed() : geo));
 
@@ -2423,27 +2680,7 @@ function appendSculptedBronzeTripod(bronzeParts, goldParts, x, yBase, z, sc = 1.
     pawKnuckle.translate(x + ca * (legRingR + 0.09 * sc), yBase + 0.06 * sc, z + sa * (legRingR + 0.09 * sc));
     addG(pawKnuckle);
 
-    // 4-segment gracefully curved S-bow bronze leg sweeping from lion-paw foot up to cauldron rim
-    const legCurve = [
-      [legRingR + 0.02 * sc, 0.08 * sc],
-      [legRingR - 0.06 * sc, 0.42 * sc],
-      [legRingR - 0.02 * sc, 0.84 * sc],
-      [legRingR + 0.10 * sc, 1.24 * sc],
-      [legRingR + 0.16 * sc, 1.44 * sc],
-    ];
-    for (let s = 0; s < legCurve.length - 1; s++) {
-      const [r0, y0] = legCurve[s];
-      const [r1, y1] = legCurve[s + 1];
-      const p0 = new THREE.Vector3(ca * r0, y0, sa * r0);
-      const p1 = new THREE.Vector3(ca * r1, y1, sa * r1);
-      const dv = new THREE.Vector3().subVectors(p1, p0);
-      const segLen = dv.length();
-      const seg = new THREE.CylinderGeometry((0.042 - s * 0.004) * sc, (0.052 - s * 0.004) * sc, segLen + 0.03 * sc, 8);
-      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dv.clone().normalize());
-      seg.applyQuaternion(q);
-      seg.translate(x + (p0.x + p1.x) * 0.5, yBase + (p0.y + p1.y) * 0.5, z + (p0.z + p1.z) * 0.5);
-      addB(seg);
-    }
+    addB(tripodLeg(detail).scale(sc,sc,sc).rotateY(-ang).translate(x,yBase,z));
 
     // Diagonal bronze cross-brace from leg knee to central omphalos stem
     const brace = new THREE.CylinderGeometry(0.022 * sc, 0.022 * sc, 0.44 * sc, 6);
@@ -2456,70 +2693,24 @@ function appendSculptedBronzeTripod(bronzeParts, goldParts, x, yBase, z, sc = 1.
 
     // Ornate upright Classical ring handle (`ous`) crowning each leg at cauldron rim!
     const hR = 0.58 * sc;
-    const hY = yBase + 1.56 * sc;
-    const ring = new THREE.TorusGeometry(0.16 * sc, 0.028 * sc, 7, 16);
+    const hY = yBase + 1.696 * sc;
+    const ring = new THREE.TorusGeometry(0.16 * sc, 0.024 * sc, detail?10:7, detail?36:16);
     ring.rotateY(-ang + Math.PI * 0.5);
     ring.translate(x + ca * hR, hY, z + sa * hR);
     addG(ring);
     // Sculpted palmette/scroll attachment boss below ring handle
     const boss = new THREE.SphereGeometry(0.065 * sc, 8, 6).scale(1.0, 1.25, 0.65);
     boss.rotateY(-ang + Math.PI * 0.5);
-    boss.translate(x + ca * hR, hY - 0.16 * sc, z + sa * hR);
+    boss.translate(x + ca * hR, yBase + 1.465 * sc, z + sa * hR);
     addG(boss);
   }
 
-  // 3. Gadrooned Lathe-Sculpted Bronze Cauldron (`lebes`) — real fluted gadroon ribs around belly!
-  const profile = [
-    [0.00, 0.86],
-    [0.18, 0.88],
-    [0.36, 0.96],
-    [0.50, 1.08],
-    [0.58, 1.24],
-    [0.59, 1.38],
-    [0.54, 1.47],
-    [0.62, 1.51], // everted beaded lip
-    [0.55, 1.53],
-    [0.48, 1.44],
-    [0.36, 1.18],
-    [0.00, 1.06],
-  ];
-  const nGad = 18;
-  const nSegs = nGad * 2;
-  const cPos = [];
-  const cUvs = [];
-  const cIdx = [];
-  for (let j = 0; j < profile.length; j++) {
-    const [r0, y0] = profile[j];
-    // Apply bold embossed gadroon fluting along the exterior cauldron belly (rows 2..6)
-    const gadAmp = (j >= 2 && j <= 6) ? 0.048 : 0.0;
-    for (let i = 0; i <= nSegs; i++) {
-      const ang = (i / nSegs) * Math.PI * 2;
-      const lobe = Math.cos(ang * nGad) * gadAmp;
-      const r = Math.max(0, (r0 + lobe) * sc);
-      cPos.push(x + Math.cos(ang) * r, yBase + y0 * sc, z + Math.sin(ang) * r);
-      cUvs.push(i / nSegs, j / (profile.length - 1));
-    }
+  addB(tripodBowl(detail).scale(sc,sc,sc).translate(x,yBase,z));
+  // The two narrow bands seat into the turned lip and shoulder.
+  for(const [r,h,t] of [[.606,1.504,.016],[.572,1.395,.012]]){
+    addG(new THREE.TorusGeometry(r*sc,t*sc,6,detail?72:24)
+      .rotateX(Math.PI*.5).translate(x,yBase+h*sc,z));
   }
-  const cStride = nSegs + 1;
-  for (let j = 0; j < profile.length - 1; j++) {
-    for (let i = 0; i < nSegs; i++) {
-      const a = j * cStride + i;
-      const b = a + 1;
-      const c = (j + 1) * cStride + i;
-      const d = c + 1;
-      cIdx.push(a, b, c, b, d, c);
-    }
-  }
-  const cauldronGeo = new THREE.BufferGeometry();
-  cauldronGeo.setAttribute('position', new THREE.Float32BufferAttribute(cPos, 3));
-  cauldronGeo.setAttribute('uv', new THREE.Float32BufferAttribute(cUvs, 2));
-  cauldronGeo.setIndex(cIdx);
-  cauldronGeo.computeVertexNormals();
-  addB(cauldronGeo);
-
-  // Gleaming gilded-bronze beaded rim moulding & lower belly laurel band on cauldron
-  addG(new THREE.TorusGeometry(0.58 * sc, 0.036 * sc, 8, 24).rotateX(Math.PI * 0.5).translate(x, yBase + 1.50 * sc, z));
-  addG(new THREE.TorusGeometry(0.56 * sc, 0.022 * sc, 6, 24).rotateX(Math.PI * 0.5).translate(x, yBase + 1.36 * sc, z));
 }
 
 /**
@@ -2810,7 +3001,7 @@ function appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, 
   pushM(new THREE.BoxGeometry(1.76, 0.18, 1.76).translate(0, 2.54, 0));
   pushT(new THREE.BoxGeometry(1.36, 0.12, 1.36).translate(0, 2.68, 0));
 
-  appendSculptedBronzeTripod(bronzeParts, goldParts, x, y + 2.74, z, 0.92);
+  appendSculptedBronzeTripod(bronzeParts, goldParts, x, y + 2.74, z, 0.92, prize);
 }
 
 // Keep the main dedication in object space for Blender and the street.
@@ -2820,7 +3011,39 @@ export function prizeParts(){
   appendChoregicPedestal(marble,trim,bronze,gilt,0,0,0,0,1.8,true);
   return [marble,trim,bronze,gilt].map((pieces,i)=>{
     const g=mergeGeometries(pieces,false);
-    return i<2?facadeGrid(g,-6,{detail:true}):g;
+    if(i>=2)return g;
+    const surface=facadeGrid(g,-6,{detail:true});
+    const {position:p,normal:n}=surface.attributes;
+    const tones=new Float32Array(p.count*3).fill(1);
+    // Five-millimetre bedding joints lie below the resolution of the
+    // lighting grid. Shade the recessed core and the two hidden returns
+    // of each joint so they cannot flash white at grazing angles.
+    for(let k=0;k<p.count;k++){
+      const y=p.getY(k),r=Math.max(Math.abs(p.getX(k)),Math.abs(p.getZ(k)));
+      const bed=Math.min(Math.abs(y-.8075),Math.abs(y-2.1105));
+      if(i===1&&Math.abs(r-.692)<1e-5&&y>.71&&y<2.21)tones.fill(.37,3*k,3*k+3);
+      if(i===0&&bed<.0026&&r<.701&&Math.abs(n.getY(k))>.99)tones.fill(.23,3*k,3*k+3);
+    }
+    surface.setAttribute('color',new THREE.BufferAttribute(tones,3));
+    return surface;
+  });
+}
+
+// Keep the offering and the masonry on the same site, even on sloping terrain.
+// The foundation uses the DEM rather than the walkable paving on top of it.
+export function tripodSites(terrain = heightAt) {
+  return streetDedications().map(({x,z,yaw,shrine,prize}) => {
+    const rFoot = shrine ? 1.68 : 1.15;
+    const yC = terrain(x, z);
+    const yMin = Math.min(
+      yC,
+      terrain(x - rFoot, z - rFoot), terrain(x + rFoot, z - rFoot),
+      terrain(x - rFoot, z + rFoot), terrain(x + rFoot, z + rFoot),
+    );
+    // Seat crepidoma snugly at street grade while extending solid foundation deeply below downhill outer corner (ZERO G05 undercut!)
+    const y = Math.min(yC - 0.04, yMin + 0.30);
+    const extraDrop = Math.max(1.15, (y - yMin) + 1.45);
+    return {x,y,z,yaw,shrine,extraDrop,prize};
   });
 }
 
@@ -2828,80 +3051,27 @@ export function prizeParts(){
 function buildStreetOfTheTripods(frontLight) {
   const g = new THREE.Group();
   g.name = 'street-of-the-tripods';
-  const road = ANCIENT_ROADS.find((r) => r.id === 'street_of_tripods');
-  if (!road) return g;
 
   const marble = marbleMaterial({ variant: 'pentelic', tint: 0xe2d8c5 });
   const trimMarble = marbleMaterial({ variant: 'pentelic', tint: 0xcfc2aa });
   const bronze = bronzeMaterial();
   const gold = goldMaterial();
 
-  // Keep pedestals strictly clear of all 8 hero enterable Tripods buildings & their doorways!
-  const heroBuildings = [
-    [232.0, 42.5, 7.6], [235.5, 22.0, 7.2], [238.5, 0.5, 7.0], [211.5, 26.0, 7.4],
-    [214.0, 4.5, 7.2], [241.0, -22.0, 7.2], [217.5, -18.5, 7.2], [229.0, 62.5, 7.8],
-  ];
-  const isClearOfHeroHouses = (x, z) => {
-    for (const [hx, hz, hr] of heroBuildings) {
-      if (Math.hypot(x - hx, z - hz) < hr) return false;
-    }
-    return true;
-  };
-
-  const pts = [[218, 62], ...road.pts.slice(1)];
-  const spots = [];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [x0, z0] = pts[i], [x1, z1] = pts[i + 1];
-    const len = Math.hypot(x1 - x0, z1 - z0);
-    const dx = (x1 - x0) / len, dz = (z1 - z0) / len;
-    const rx = -dz, rz = dx;
-    const yaw = Math.atan2(dx, dz);
-    const count = Math.max(2, Math.floor(len / 14));
-    for (let k = 0; k < count; k++) {
-      const t = (k + 0.5) / count;
-      const side = (i + k) % 2 === 0 ? 1 : -1;
-      const lat = 4.6 * side;
-      const sx = x0 + (x1 - x0) * t + rx * lat;
-      const sz = z0 + (z1 - z0) * t + rz * lat;
-      if (!isClearOfHeroHouses(sx, sz)) continue;
-      spots.push({
-        x: sx,
-        z: sz,
-        yaw,
-        shrine: fantasy && k % 3 === 1 && i <= 1,
-      });
-    }
-  }
-
   const marbleParts = [];
   const trimParts = [];
   const goldParts = [];
   const bronzeParts = [];
 
-  for (const sp of spots) {
-    const { x, z, yaw, shrine } = sp;
-    const rFoot = shrine ? 1.68 : 1.15;
-    const yC = heightAt(x, z);
-    const yMin = Math.min(
-      yC,
-      heightAt(x - rFoot, z - rFoot), heightAt(x + rFoot, z - rFoot),
-      heightAt(x - rFoot, z + rFoot), heightAt(x + rFoot, z + rFoot),
-    );
-    const yMax = Math.max(
-      yC,
-      heightAt(x - rFoot, z - rFoot), heightAt(x + rFoot, z - rFoot),
-      heightAt(x - rFoot, z + rFoot), heightAt(x + rFoot, z + rFoot),
-    );
-    // Seat crepidoma snugly at street grade while extending solid foundation deeply below downhill outer corner (ZERO G05 undercut!)
-    const y = Math.min(yC - 0.04, yMin + 0.30);
-    const extraDrop = Math.max(1.15, (y - yMin) + 1.45);
+  for (const {x,y,z,yaw,shrine,extraDrop,prize} of tripodSites()) {
     if (shrine) {
       appendLysikratesChoregicShrine(marbleParts, trimParts, bronzeParts, goldParts, x, y, z, yaw, extraDrop);
-    } else if(!fantasy && Math.hypot(x-220,z-53.5)<.15) {
+    } else if(prize) {
       const materials=[marble,trimMarble,bronze,gold];
       const labels=['stone','moulding','wreath','gilding'];
       for(const [i,geo] of prizeParts().entries()){
-        const piece=new THREE.Mesh(geo,materials[i]);
+        const material=i<2?materials[i].clone():materials[i];
+        if(i<2)material.vertexColors=true;
+        const piece=new THREE.Mesh(geo,material);
         piece.name='tripods-prize-'+labels[i];
         piece.position.set(x,y,z);
         piece.rotation.y=yaw;
@@ -2938,17 +3108,124 @@ function buildStreetOfTheTripods(frontLight) {
   return g;
 }
 
-/** Build arched stone culvert crossings & footbridges with abutments, voussoirs & coped parapets where ancient roads cross Eridanos & Ilissos. */
+function bridgePlank(w,h,d,index,skew=0){
+  // Cut the top arris in the same solid. Closed seams at the plank
+  // edges keep the walking surface continuous down to centimetres.
+  const part=new THREE.BoxGeometry(w,h,d,1,2,1).toNonIndexed();
+  const {position:p,normal:n,uv:chart}=part.attributes;
+  const colors=new Float32Array(p.count*3);
+  const long=w>d?0:2,stretch=Math.hypot(1,skew);
+  const tone=new THREE.Color(0xaf8461).multiplyScalar(.84+.16*Math.cos(index*5.13));
+  for(let k=0;k<p.count;k++){
+    const v=p.getY(k),bevel=v>0?.013:0;
+    // Four millimetres over 6.5 keeps the bevel above the walk
+    // sampler's upward-normal cutoff, including between planks.
+    const X=p.getX(k)*(1-stretch*bevel/w),Y=v===0?h/2-.004:v,Z=p.getZ(k)*(1-bevel/d);
+    p.setXYZ(k,X,Y,Z);
+    const endGrain=Math.abs(n.getComponent(k,long));
+    // Project in metres after the plan shear. Transverse boards follow
+    // the bank, while the fibres of a joist run diagonally under them.
+    const along=endGrain?Y:long===0?X+skew*Z:Z*stretch+X*skew/stretch;
+    const across=endGrain?(long===0?Z*stretch:X):(long===0?Z:X/stretch)+Y;
+    chart.setXY(k,across*.76+index*.283,along*.61+.093*index);
+    const factor=(1-.32*endGrain)*(v<0?.76:1);
+    colors[3*k]=tone.r*factor;colors[3*k+1]=tone.g*factor;colors[3*k+2]=tone.b*factor;
+  }
+  part.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  part.computeVertexNormals();
+  return part;
+}
+
+// Conjectural timber crossings. The river stays open beneath each
+// street, with the full carriageway carried across on low ramps.
+function fitRoadSpan(axis,timber,stoneParts,ramps,capParts){
+  const {x,z,yaw,point,skew,half}=axis;
+  const grade=(u,v)=>heightAt(...point(u+skew*v,v));
+  const natural=axis.bank!==undefined;
+  const end=(axis.bank??ANCIENT_STREAMS.eridanos.width*.5)+.9;
+  const slope=THREE.MathUtils.clamp((grade(0,end)-grade(0,-end))/(2*end),-.095,.095);
+  const fall=natural?THREE.MathUtils.clamp((grade(half,0)-grade(-half,0))/(2*half),-.095,.095):0;
+  let seat=-Infinity;
+  for(const side of [-1,1])for(const u of [-half,0,half])for(const d of [0,end-.96,end]){
+    const v=side*d;
+    if(natural){
+      seat=Math.max(seat,grade(u,v)+.66-slope*v-fall*u);
+      continue;
+    }
+    if(!d)continue;
+    // The lower joist end also has to clear the high side of the water
+    // section. Project back to the channel axis at this bearing.
+    const [cx]=point(u+skew*v,0);
+    const level=eridanosBed().stage(cx);
+    seat=Math.max(seat,Math.max(grade(u,v)+.91,level+.30)-slope*v);
+  }
+  const beam=.402,board=.098,deck=seat+beam+board;
+  // Shear in plan as well as elevation. The ends meet the banks square,
+  // while the long edges lie exactly parallel to the road.
+  function fit(parts,geo,profile){
+    const pos=geo.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const u=pos.getX(i),v=pos.getZ(i);
+      pos.setXYZ(i,u+skew*v,profile(u,pos.getY(i),v),v);
+    }
+    geo.computeVertexNormals();
+    parts.push(geo.rotateY(yaw).translate(x,0,z));
+  }
+  const plane=(u,y,v)=>y+slope*v+fall*u;
+  function wood(u,y,v,w,h,d){
+    fit(timber,bridgePlank(w,h,d,timber.length,skew).translate(u,y,v),plane);
+  }
+  // Size the timbers and spaces across the road. Measuring along the
+  // bank crushed the east ring's outside beams to just 16 cm wide.
+  const width=half*2,stretch=Math.hypot(1,skew);
+  const spread=width/stretch-.50;
+  const bays=2*Math.ceil((spread/.76-1)/2)+1,pitch=spread*stretch/bays;
+  const breadth=stretch*(end*stretch>5.5?.388:.342);
+  for(let i=0;i<=bays;i++)wood((i-bays/2)*pitch,seat+beam/2,0,breadth,beam,end*2-.05);
+  const count=natural?56:38,depth=2*end/count;
+  for(let i=0;i<count;i++){
+    // Stagger the joints over alternate beams, keeping individual boards
+    // shorter than the full width of the oblique crossing.
+    const joint=(i%2?1.5:-1.5)*pitch;
+    for(const side of [-1,1]){
+      const edge=side*(half+.018*Math.sin(3.73*i));
+      // A fraction of a millimetre below the bevel closes float-rounding
+      // cracks where the oblique ends meet at city-scale coordinates.
+      wood((edge+joint)*.5,deck-board/2,(i+.5)*depth-end,Math.abs(edge-joint)+.0003,board,depth+.0003);
+    }
+  }
+  for(const side of [-1,1]){
+    wood(side*(half-.133*stretch),deck+.08,0,.214*stretch,.16,2*end);
+    const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d,1,1,1).toNonIndexed();
+    fit(stoneParts,box(width+.16,1.44,.94).translate(0,seat-.72,side*(end-.47)),
+      (u,y,v)=>natural&&y<seat?grade(u,v)-.42:plane(u,y,v));
+    const length=axis.ramps[side>0?1:0];
+    const toe=side*(end+length);
+    const top=(u,v)=>{
+      const t=(Math.abs(v)-end)/length;
+      return plane(u,deck,side*end)*(1-t)+(grade(u,toe)+.04)*t;
+    };
+    fit(ramps,box(width,1,length).translate(0,0,side*(end+length/2)),
+      (u,y,v)=>y>0?top(u,v):grade(u,v)-.28);
+    // Low edge blocks return along the sloping cheek of each ramp.
+    const blocks=Math.ceil(length*stretch*1.5),run=length/blocks;
+    for(const edge of [-1,1])for(let i=0;i<blocks;i++){
+      const v=side*(end+(i+.5)*run);
+      fit(capParts,box(.4*stretch,1,run-.008/stretch).translate(edge*half,0,v),
+        (u,y,v)=>top(u,v)+(y>0?.142:-.21));
+    }
+  }
+}
+
+/** Crossing structures for the Eridanos and Ilissos. */
 function buildStreamBridges(kerbMat) {
   const g = new THREE.Group();
   g.name = 'athens-stream-bridges';
   // Warm weathered Attic poros stone masonry + aged Pentelic coping (reuses shared uniform marbleMaterial pipeline: 0 extra shader compiles!)
   const stone = marbleMaterial({ variant: 'poros', tint: 0xb2a084, roughness: 0.90 });
   const capStone = marbleMaterial({ variant: 'pentelic', tint: 0xcabca4, roughness: 0.86 });
-  const darkVault = new THREE.MeshStandardNodeMaterial({ color: 0x4e4234, emissive: 0x261f16, emissiveIntensity: 0.48, roughness: 0.92, metalness: 0.0, side: THREE.DoubleSide });
   const stoneParts = [];
   const capParts = [];
-  const vaultParts = [];
 
   const pushPart = (arr, geo, bx, by, bz, rotY) => {
     const gOut = geo.index ? geo.toNonIndexed() : geo;
@@ -2957,114 +3234,74 @@ function buildStreamBridges(kerbMat) {
     arr.push(gOut);
   };
 
-  // 1a. Clean square dressed-limestone roadside culvert parapets where Eridanos passes under Panathenaic Way (-453.9, -555.5)
-  //     Strictly square & horizontal along road edges (±5.85m) — ZERO tilted loose blocks dipping into water!
+  portalStones(stoneParts,capParts);
+
+  // An interpretive timber crossing on the open reach, separate from the
+  // Panathenaic road. Locate it from the river axis and allow room to step
+  // down beside the existing road curb on the south bank.
   {
-    const cx = -453.9, cz = -555.5;
-    const cy = heightAt(cx, cz);
-    const yaw = Math.atan2(97, 83);
-    const roadHalfW = 5.85;
-    const spanZ = 7.2;
-    for (const side of [-1, 1]) {
-      const fx = side * roadHalfW;
-      pushPart(stoneParts, new THREE.BoxGeometry(0.74, 1.45, spanZ + 2.0).translate(fx, -0.08, 0), cx, cy, cz, yaw);
-      pushPart(capParts, new THREE.BoxGeometry(0.92, 0.16, spanZ + 2.2).translate(fx, 0.68, 0), cx, cy, cz, yaw);
-      for (const ez of [-1, 1]) {
-        pushPart(stoneParts, new THREE.BoxGeometry(1.10, 1.65, 1.05).translate(fx + side * 0.20, -0.14, ez * (spanZ * 0.5 + 0.85)), cx, cy, cz, yaw);
-        pushPart(capParts, new THREE.BoxGeometry(1.26, 0.18, 1.20).translate(fx + side * 0.20, 0.72, ez * (spanZ * 0.5 + 0.85)), cx, cy, cz, yaw);
+    const river=ANCIENT_STREAMS.eridanos;
+    const bx=-432.9;
+    const i=river.pts.findIndex(([x])=>x<bx);
+    const [ax,az]=river.pts[i-1], [cx,cz]=river.pts[i];
+    const bz=az+(cz-az)*(bx-ax)/(cx-ax);
+    const yaw=-Math.atan2(az-cz,ax-cx),c=Math.cos(yaw),s=Math.sin(yaw);
+    const grade=(u,v)=>heightAt(bx+u*c+v*s,bz-u*s+v*c);
+    const bank=river.width/2+.42;
+    const end=bank+.48, half=1.32;
+    // Carry the beams on stone seats over the highest bank coping.
+    let seat=grade(0,0)+.89;
+    for(const side of [-1,1])for(const x of [-half,0,half])
+      seat=Math.max(seat,grade(x,side*bank)+.89);
+    const beam=.266, board=.091, deck=seat+beam+board;
+    const timber=[];
+    function wood(x,y,z,w,h,d,index){
+      pushPart(timber,bridgePlank(w,h,d,index).translate(x,y,z),bx,0,bz,yaw);
+    }
+    for(let k=0;k<5;k++)wood((k-2)*.565,seat+beam/2,0,.205,beam,2*end-.08,k);
+    const count=25,depth=2*end/count;
+    for(let k=0;k<count;k++){
+      const variation=.014*Math.sin(k*4.1);
+      wood(variation*.23,deck-board/2,end-(k+.5)*depth,half*2+variation,board,depth,k+5);
+    }
+    for(const side of [-1,1]){
+      wood(side*(half-.092),deck+.069,0,.137,.138,2*end,side+33);
+      const landing=side*end;
+      const bottom=grade(0,landing)-.60;
+      pushPart(stoneParts,new THREE.BoxGeometry(2*half+.24,seat-bottom,.96)
+        .translate(0,(seat+bottom)*.5,side*bank),bx,0,bz,yaw);
+      // Seven tread blocks and the deck provide eight low rises. Calculate
+      // each flight from its own landing, preserving the open water below.
+      const tread=.34, low=grade(0,landing+side*7*tread);
+      for(let j=1;j<=7;j++){
+        const z=landing+side*(j-.5)*tread;
+        const top=deck+(low-deck)*j/8;
+        const foot=grade(0,z)-.21;
+        pushPart(stoneParts,new THREE.BoxGeometry(half*2+.04,top-foot,tread)
+          .translate(0,(top+foot)*.5,z),bx,0,bz,yaw);
       }
     }
-  }
-
-  // 1b. Authentic Classical Semicircular Stone Arch Footbridge spanning squarely across Eridanos (-434.0, -553.0)
-  //     True curved radial voussoir arch ring, solid dressed spandrel masonry & deep shadowed inner arch barrel vault over water!
-  {
-    const bx = -434.0, bz = -553.0;
-    const by = heightAt(bx, bz);
-    // Eridanos runs E-W ([-290,-535]->[-490,-560]); local +Z spans strictly perpendicular (N-S) across the 5.0m canal!
-    const bYaw = Math.atan2(-0.124, 0.992);
-    const bw = 3.4, bl = 9.8;
-    const archR = 2.40;
-    const yCenter = -0.55; // springline at z=±2.25 sits at y=+0.28m; crown intrados reaches y=+1.85m clear above water!
-    const yDeckBot = 2.18;
-
-    // Grounded square dressed-stone bank abutments rooted deeply into BOTH Eridanos banks + molded springline impost plinths
-    for (const end of [-1, 1]) {
-      const az = end * 3.55;
-      pushPart(stoneParts, new THREE.BoxGeometry(bw + 0.54, 3.15, 2.50).translate(0, 0.62, az), bx, by, bz, bYaw);
-      pushPart(capParts, new THREE.BoxGeometry(bw + 0.72, 0.16, 2.66).translate(0, 0.36, az), bx, by, bz, bYaw);
-    }
-
-    // True curved 11-block radial stone arch ring (proud carved voussoirs + raised keystone) & dark shadowed inner barrel soffit!
-    const nVous = 11;
-    const aStart = 0.14 * Math.PI;
-    const aEnd = 0.86 * Math.PI;
-    const dAng = (aEnd - aStart) / nVous;
-    for (let vi = 0; vi < nVous; vi++) {
-      const ang = aStart + (vi + 0.5) * dAng;
-      const isKey = vi === Math.floor(nVous / 2);
-      const thick = isKey ? 0.48 : 0.40;
-      const rMid = archR + thick * 0.5;
-      const arcSegLen = rMid * dAng * 1.12;
-      const vy = yCenter + Math.sin(ang) * rMid;
-      const vz = -Math.cos(ang) * rMid;
-      // Radial voussoir block rotated around X so its long radial face follows the semicircular arch!
-      const vBox = new THREE.BoxGeometry(bw + (isKey ? 0.22 : 0.12), thick, arcSegLen);
-      vBox.rotateX(ang - Math.PI * 0.5);
-      vBox.translate(0, vy, vz);
-      pushPart(isKey ? capParts : stoneParts, vBox, bx, by, bz, bYaw);
-
-      // Deep shadowed recessed inner arch barrel vault segment lining the underside of the stone arch!
-      const rIn = archR - 0.03;
-      const iy = yCenter + Math.sin(ang) * rIn;
-      const iz = -Math.cos(ang) * rIn;
-      const sBox = new THREE.BoxGeometry(bw - 0.16, 0.12, rIn * dAng * 1.16);
-      sBox.rotateX(ang - Math.PI * 0.5);
-      sBox.translate(0, iy, iz);
-      pushPart(vaultParts, sBox, bx, by, bz, bYaw);
-    }
-
-    // Solid dressed-stone spandrel masonry filling the triangular haunches between arch extrados & horizontal deck!
-    const spandrelCols = [0.85, 1.30, 1.75, 2.20];
-    for (const end of [-1, 1]) {
-      for (const szAbs of spandrelCols) {
-        const yExtrados = yCenter + Math.sqrt(Math.max(0.01, (archR + 0.26) ** 2 - szAbs * szAbs));
-        const fillH = Math.max(0.18, yDeckBot - yExtrados + 0.12);
-        const yMid = yExtrados + fillH * 0.5 - 0.06;
-        pushPart(stoneParts, new THREE.BoxGeometry(bw, fillH, 0.52).translate(0, yMid, end * szAbs), bx, by, bz, bYaw);
+    const {map,normalMap,roughnessMap}=getPbrSet('rough_wood');
+    const timberMat=new THREE.MeshStandardNodeMaterial({
+      map,normalMap,roughnessMap,roughness:.96,vertexColors:true,
+    });
+    timberMat.normalScale.setScalar(.47);
+    const span=new THREE.Mesh(mergeGeometries(timber,false),timberMat);
+    span.name='eridanos-timber-footbridge';
+    span.userData.walkable=true;
+    span.receiveShadow=true;
+    g.add(span);
+    for(const [river,axes] of [['eridanos',[RING_CROSSING,eastRingCrossing]],['ilissos',ilissosCrossings]]){
+      const decks=[],ramps=[];
+      for(const axis of axes)fitRoadSpan(axis,decks,stoneParts,ramps,capParts);
+      for(const [name,parts,mat] of [['decks',decks,timberMat],['ramps',ramps,stone]]){
+        const walk=new THREE.Mesh(mergeGeometries(parts,false),mat);
+        walk.name=river+'-road-'+name;
+        walk.userData.surveyLift=3; // Cast from above both ramp crowns.
+        walk.userData.walkable=true;
+        walk.receiveShadow=true;
+        g.add(walk);
       }
-    }
-
-    // Clean horizontal dressed-limestone bridge deck, molded Pentelic cornice band & low parapets w/ bollards
-    pushPart(stoneParts, new THREE.BoxGeometry(bw, 0.28, bl - 0.4).translate(0, 2.30, 0), bx, by, bz, bYaw);
-    pushPart(capParts, new THREE.BoxGeometry(bw + 0.34, 0.16, bl).translate(0, 2.50, 0), bx, by, bz, bYaw);
-    for (const side of [-1, 1]) {
-      const rx = side * (bw * 0.44);
-      pushPart(stoneParts, new THREE.BoxGeometry(0.40, 0.58, bl).translate(rx, 2.84, 0), bx, by, bz, bYaw);
-      pushPart(capParts, new THREE.BoxGeometry(0.56, 0.14, bl + 0.18).translate(rx, 3.18, 0), bx, by, bz, bYaw);
-      for (const ez of [-1, 1]) {
-        pushPart(capParts, new THREE.BoxGeometry(0.66, 0.88, 0.66).translate(rx, 2.94, ez * (bl * 0.5 + 0.06)), bx, by, bz, bYaw);
-      }
-    }
-  }
-
-  // 2. Classic arched/slab stone footbridges at Agora N, Sacred Gate, and Ilissos crossings
-  const bridges = [
-    { x: -375, z: -538, rotY: 0.4, w: 9.0, l: 10.5 },  // Panathenaic Way / Agora N crossing Eridanos
-    { x: -725, z: -725, rotY: 0.7, w: 8.2, l: 11.5 },  // Sacred Gate Eridanos culvert bridge
-    { x: 645, z: 438, rotY: -0.5, w: 7.8, l: 14.5 },   // Road to Artemis Agrotera crossing Ilissos
-    { x: 145, z: 685, rotY: 0.3, w: 7.8, l: 14.5 },    // Itonian/Phaleron Road crossing Ilissos
-  ];
-  for (const b of bridges) {
-    const y = heightAt(b.x, b.z);
-    pushPart(stoneParts, new THREE.BoxGeometry(b.w, 1.35, b.l).translate(0, 1.05, 0), b.x, y, b.z, b.rotY);
-    for (const end of [-1, 1]) {
-      pushPart(stoneParts, new THREE.BoxGeometry(b.w + 0.6, 2.2, 2.2).translate(0, 0.2, end * (b.l * 0.5 - 0.8)), b.x, y, b.z, b.rotY);
-    }
-    for (const side of [-1, 1]) {
-      const rx = side * (b.w * 0.45);
-      pushPart(stoneParts, new THREE.BoxGeometry(0.52, 0.95, b.l).translate(rx, 2.15, 0), b.x, y, b.z, b.rotY);
-      pushPart(capParts, new THREE.BoxGeometry(0.68, 0.16, b.l + 0.18).translate(rx, 2.68, 0), b.x, y, b.z, b.rotY);
     }
   }
 
@@ -3080,19 +3317,11 @@ function buildStreamBridges(kerbMat) {
     m.receiveShadow = true;
     g.add(m);
   }
-  if (vaultParts.length) {
-    const m = new THREE.Mesh(mergeGeometries(vaultParts, false), darkVault);
-    m.name = 'athens-culvert-mouths';
-    g.add(m);
-  }
   return g;
 }
 
-/**
- * Build instanced Classical Athenian carved limestone Milestones & Road Boundary Pillars (`Horoi`)
- * spaced gracefully along Panathenaic Way, Demosion Sema, Sacred Way & arterial streets (1 draw call!).
- */
-function buildRoadMilestones(kerbMat) {
+// Conjectural boundary stones on six main approaches.
+function buildRoadMilestones() {
   const g = new THREE.Group();
   g.name = 'athens-road-milestones';
   const spots = [];
@@ -3102,6 +3331,7 @@ function buildRoadMilestones(kerbMat) {
     if (!road) continue;
     const spacing = road.style === 'ceremonial' ? 42.0 : 68.0;
     const dense = densifyPolyline(road.pts, spacing);
+    let lastMarker=dense[0];
     for (let i = 1; i < dense.length - 1; i++) {
       const [x, z] = dense[i];
       const [nx, nz] = dense[i + 1];
@@ -3109,29 +3339,89 @@ function buildRoadMilestones(kerbMat) {
       const len = Math.hypot(dx, dz) || 1;
       const rx = -dz / len, rz = dx / len;
       const side = (i % 2 === 0) ? 1 : -1;
-      const off = road.width * 0.5 + 0.92;
+      const off = roadWidthAt(road,x,z) * 0.5 + 0.92;
       const mx = x + rx * side * off;
       const mz = z + rz * side * off;
+      if(id==='street_of_marble_workers'){
+        // Several close bends around the workshops are needed to fit
+        // the grade. Keep a single boundary stone per long frontage.
+        if(Math.hypot(x-lastMarker[0],z-lastMarker[1])<spacing*.8)continue;
+        if(ANCIENT_ROADS.some(r=>distToPolyline2D(mx,mz,r.pts)<roadWidthAt(r,mx,mz)*.5+.54))continue;
+        lastMarker=dense[i];
+      }
       // Keep camera positions & junctions clear
       if (Math.hypot(mx - (-455), mz - (-558)) < 10.0) continue;
       if (Math.hypot(mx - (-512), mz - (-135)) < 8.0) continue;
-      spots.push({ x: mx, y: heightAt(mx, mz), z: mz, rotY: Math.atan2(dx, dz) });
+      // Keep the original stations along the open gravel shoulders.
+      // Elsewhere leave half the plinth beyond the dressed kerb. At a
+      // bend, meet the setbacks of BOTH runs, including the sharp turn
+      // below the western approach where one normal points into the road.
+      const market=id==='panathenaic_way'&&z>-551&&z<-294;
+      const margin=market ? .63 : road.style==='ceremonial' ? 1.11 : .91;
+      let u=mx,v=mz,angle=Math.atan2(dx,dz);
+      if(distToPolyline2D(mx,mz,road.pts)<roadWidthAt(road,mx,mz)*.5+margin){
+        const [px,pz]=dense[i-1];
+        const span=Math.hypot(x-px,z-pz);
+        const a=(x-px)/span,b=(z-pz)/span;
+        const reach=side*(roadWidthAt(road,x,z)*.5+margin)/(1+a*rz-b*rx);
+        u=x+reach*(rx-b);
+        v=z+reach*(rz+a);
+        angle=Math.atan2(rz+a,b-rx);
+      }
+      // Use the opposite verge at the prison and the river wall.
+      if((id==='street_of_marble_workers'&&x===-489&&z===-236.5)||
+         (id==='sacred_way'&&x===-580)){
+        u=x+rx*off;
+        v=z+rz*off;
+      }
+      // A short shift along the same street clears the gate cheeks,
+      // both Eridanos portals, the grain field and the Koile junction.
+      let along=0;
+      if((x===-835&&z===310)||(x===545&&z===295)||(x===-725&&z===-732))along=12;
+      if(id==='panathenaic_way'){
+        if(x===-575&&z===-670)along=-1; // Leave the fitted household lane open.
+        if(x===-465)along=-16;
+        if(x===-449)along=-12;
+        if(x===-210&&z===-220){u=-218;v=-224.35;} // Melite crossroads
+        // Keep the face turned towards the bend. The shoulder just
+        // uphill seats all four corners deeper and separates the long
+        // shadow of the shaft from the tip of the open stone channel.
+        if(x===-235&&z===-45)along=2.4;
+      }
+      if(id==='demosion_sema'&&Math.abs(x+804.67)<.1)along=1.5;
+      if(id==='street_of_marble_workers'&&x===-495)along=6.05;
+      u+=along*rz;
+      v-=along*rx;
+      // Conjectural stones must give way to through traffic at new junctions.
+      if(!fantasy&&districtStreets.some(r=>distToPolyline2D(u,v,r.pts)<r.width/2+.54))continue;
+      spots.push({x:u,y:routeElevation(u,v),z:v,rotY:angle});
     }
   }
   if (!spots.length) return g;
 
-  const parts = [
-    new THREE.BoxGeometry(0.66, 0.52, 0.56).translate(0, -0.04, 0).toNonIndexed(), // rooted stepped plinth
-    new THREE.BoxGeometry(0.42, 1.38, 0.34).translate(0, 0.88, 0).toNonIndexed(),  // inscribed limestone horos stele shaft
-    new THREE.BoxGeometry(0.54, 0.14, 0.44).translate(0, 1.62, 0).toNonIndexed(),  // molded Attic cornice cap
-    new THREE.BoxGeometry(0.36, 0.12, 0.28).translate(0, 1.74, 0).toNonIndexed(),  // top pediment crown
+  // Use one bed level for each joint. Omit the hidden faces where
+  // an inset course meets the wider stone above or beneath it.
+  const courses=[
+    [.66,.56,-.30,.22,.014],
+    [.42,.34,.22,1.55,.008,{bottom:false,top:false}],
+    [.54,.44,1.55,1.69,.011],
+    [.36,.28,1.69,1.80,.007,{bottom:false}],
   ];
-  const geo = mergeGeometries(parts, false);
-  const im = new THREE.InstancedMesh(geo, kerbMat, spots.length);
+  const pillar=new MeshBuilder();
+  for(const [w,d,lo,hi,b,faces] of courses)boxC(pillar,0,(lo+hi)/2,0,w,hi-lo,d,b,null,faces);
+  g.userData.stoneObstacles=spots.flatMap(({x,y,z,rotY})=>courses.map(([w,d,lo,hi])=>({
+    cx:x,cz:z,rotY,halfW:w/2,halfD:d/2,minY:y+lo,maxY:y+hi,
+    tag:'prop:road-horos',blocksCamera:false,
+  })));
+  // Each shaft is cut from a single stone. The kerb material draws
+  // additional 52 cm masonry joints across its face.
+  const geo=pillar.geometry();
+  ensureStoneUV(geo);
+  const stone=marbleMaterial({variant:'pentelic',tint:0xcabca4,roughness:.86,coursing:0});
+  const im = new THREE.InstancedMesh(geo, stone, spots.length);
   im.name = 'athens-horoi-milestones-im';
-  im.castShadow = false;
-  im.userData.castShadow = false;
-  im.receiveShadow = true;
+  im.userData.staticPlacements=true;
+  im.castShadow=im.userData.castShadow=im.receiveShadow=true;
   const dummy = new THREE.Object3D();
   for (let i = 0; i < spots.length; i++) {
     const s = spots[i];
@@ -3150,10 +3440,24 @@ function buildRoadMilestones(kerbMat) {
  * Build a solid terrain-hugging strictly ergonomic carved limestone stair flight connecting (x0, z0) -> (x1, z1),
  * with `0.17–0.20m` risers × `0.34–0.42m` treads, flush entry/exit landings & `-0.85m` grounded cheek curbs!
  */
-function buildGroundedStoneStairFlightGeometry(x0, z0, x1, z1, width = 3.6, audit = null) {
-  return buildErgonomicStairFlightGeometry([[x0, z0], [x1, z1]], width, {
+function buildGroundedStoneStairFlightGeometry({pts,width,maxGrade}, renderedSlope, audit, obstacles, shelf, trails) {
+  const [[x,z],[x1,z1]]=pts;
+  const ray=new THREE.Raycaster(new THREE.Vector3(x,200,z),new THREE.Vector3(0,-1,0));
+  const t=width*.5/Math.hypot(x1-x,z1-z);
+  const entryHeight=Math.max(...[-1,0,1].map(a=>{
+    ray.ray.origin.set(x+a*t*(z1-z),200,z+a*t*(x-x1));
+    return ray.intersectObject(shelf,false)[0]?.point.y??-Infinity;
+  }));
+  return buildErgonomicStairFlightGeometry(pts, width, {
+    maxGrade,
+    obstacles,entryHeight,
+    exitSurface(x,z){
+      ray.ray.origin.set(x,200,z);
+      return Math.max(heightAt(x,z),renderedSlope(x,z),ray.intersectObjects(trails,false)[0]?.point.y??-Infinity);
+    },
     isStreet: false,
-    baseYOff: 0.085,
+    baseYOff: .23,
+    renderedSlope,
     cheekHeight: 0.22,
     cheekWidth: 0.36,
     cheekBury: 0.85,
@@ -3167,32 +3471,21 @@ function buildGroundedStoneStairFlightGeometry(x0, z0, x1, z1, width = 3.6, audi
  * Transforms the bare hillside beside the Theatre of Dionysus & Odeion of Pericles (V6)
  * into a terraced Classical sanctuary precinct hugging the foot of the Acropolis South Cliff.
  */
-function buildSouthSlopePeripatosTerrace(ceremonialMat, kerbMat) {
+export function buildSouthSlopePeripatosTerrace(ceremonialMat, kerbMat) {
   const g = new THREE.Group();
   g.name = 'peripatos-south-slope-terrace';
 
-  // 1. Stone-paved Upper Peripatos Sacred Walkway hugging the Acropolis South Cliff foot:
-  //    Acropolis W Approach -> Asclepieion Terrace -> Theatre Upper Rim -> Theatre-Odeion Saddle -> Street of Tripods!
-  const peripatosMainPts = [
-    [-172, 48], [-142, 72], [-104, 83], [-64, 85], [-31, 86],
-    [4, 86], [34, 84], [54, 80], [72, 74], [94, 71],
-    [118, 72], [138, 76], [162, 78], [192, 74], [218, 62],
-  ];
-  // Branching paved promenade terrace descending the Theatre-Odeion saddle & West Theatre terraces into Sanctuary court
-  const saddlePromenadePts = [[136.5, 76], [136.5, 96], [136.5, 114], [136.5, 130]];
-  const westTerraceWalkPts = [[52, 82], [49, 98], [53, 114], [64, 128]];
-  const asclepieionApronPts = [[-46, 84], [-31, 84], [-16, 84]];
-
-  const walkways = [
-    { name: 'road-peripatos-sacred-walkway', pts: peripatosMainPts, width: 5.2, yOff: 0.085, stepM: 4.0 },
-    { name: 'road-peripatos-saddle-promenade', pts: saddlePromenadePts, width: 4.4, yOff: 0.082, stepM: 3.8 },
-    { name: 'road-peripatos-west-terrace', pts: westTerraceWalkPts, width: 3.8, yOff: 0.082, stepM: 3.8 },
-    { name: 'road-asclepieion-terrace-apron', pts: asclepieionApronPts, width: 7.2, yOff: 0.085, stepM: 3.8 },
-  ];
   // Authentic Peripatos compacted Attic gravel & beaten-earth sacred footpath (kills cracked-clay/cobble pattern on tilted S09 slope!)
   const peripatosPathMat = createBeatenEarthPlazaMaterial();
-  for (const w of walkways) {
-    const mesh = new THREE.Mesh(buildDrapedRibbonGeometry(w.pts, w.width, w.yOff, w.stepM, true), peripatosPathMat);
+  const slope=slopeSurface();
+  for (const w of slopeWalks) {
+    const upper=w.upper;
+    const path=shelfPath(slope,w.pts,w.width,upper);
+    const mesh=new THREE.Mesh(path,peripatosPathMat);
+    if(upper){
+      mesh.userData.walkable=true;
+      mesh.userData.walkableMaxLift=3.6;
+    }
     mesh.name = w.name;
     mesh.castShadow = false;
     mesh.userData.castShadow = false;
@@ -3200,67 +3493,12 @@ function buildSouthSlopePeripatosTerrace(ceremonialMat, kerbMat) {
     g.add(mesh);
   }
 
-  // 2. Dry-stone & dressed-poros Retaining Walls (`analemmata`) + Cliff-foot Rainwater Runoff Channel!
-  //    Stops cleanly at [198, 72] BEFORE the East Peripatos stairs descend to Street of the Tripods (zero protruding strip in shot_100!)
-  const wallParts = [];
-  const uphillWallPts = peripatosMainPts.slice(0, -1); // ends cleanly at [192, 74] clear of Tripods Street junction!
-  wallParts.push(buildCurbWallRibbonGeometry(uphillWallPts, {
-    lateralOffset: -3.05,
-    curbWidth: 0.86,
-    heightAbove: 1.12,
-    buryDepth: 1.35,
-    stepM: 4.5,
-    gutterSide: 1, // carved drainage gutter channel along walkway foot of cliff wall!
-  }));
-
-  // Downhill terraced parapet retaining wall along South edge of Peripatos (gapped cleanly at stair heads & ending cleanly at [201, 74]!)
-  const downhillWallRuns = [
-    [[-168, 52], [-140, 76], [-104, 87], [-64, 89], [-36, 90]],
-    [[-26, 90], [4, 90], [34, 88], [48, 85]],
-    [[58, 82], [72, 77], [94, 74], [118, 75], [132, 78]],
-    [[141, 79], [162, 81], [188, 78]],
-  ];
-  for (const seg of downhillWallRuns) {
-    wallParts.push(buildCurbWallRibbonGeometry(seg, {
-      lateralOffset: 0,
-      curbWidth: 0.72,
-      heightAbove: 0.62,
-      buryDepth: 1.30,
-      stepM: 4.5,
-    }));
-  }
-
-  // Stepped South Slope Sanctuary & Garden Retaining Terraces (`analemmata`) flanking Theatre of Dionysus (V6!)
-  const slopeTerraceWalls = [
-    // West South-Slope stepped terraces (left of Theatre in V6!)
-    [[12, 95], [29, 96], [45, 97]],
-    [[16, 109], [33, 110], [49, 111]],
-    [[22, 123], [39, 124], [55, 125]],
-    // Theatre-Odeion Saddle stepped garden terraces (right of Theatre, left of Odeion in V6 — flanking saddle stairs!)
-    [[122, 85], [132.5, 85]],
-    [[140.5, 85], [150, 85]],
-    [[122, 99], [132.5, 99]],
-    [[140.5, 99], [148, 99]],
-    [[123, 113], [132.5, 113]],
-    [[140.5, 113], [146, 113]],
-    // Asclepieion lower sanctuary retaining wall
-    [[-52, 98], [-35, 98]],
-    [[-27, 98], [-8, 98]],
-  ];
-  for (const seg of slopeTerraceWalls) {
-    wallParts.push(buildCurbWallRibbonGeometry(seg, {
-      lateralOffset: 0,
-      curbWidth: 0.78,
-      heightAbove: 0.92,
-      buryDepth: 1.45,
-      stepM: 4.0,
-    }));
-  }
-
-  const wallMesh = new THREE.Mesh(mergeGeometries(wallParts, false), kerbMat);
-  wallMesh.name = 'peripatos-analemmata-walls';
-  wallMesh.castShadow = false;
-  wallMesh.userData.castShadow = false;
+  const obstacles=g.userData.stoneObstacles=[];
+  const shelf=g.getObjectByName(slopeWalks[0].name);
+  const stone=retainingStone(slope,slopeWalls,obstacles,shelf);
+  const wallMesh=new THREE.Mesh(stone,kerbMat);
+  wallMesh.name='peripatos-analemmata-walls';
+  wallMesh.castShadow=wallMesh.userData.castShadow=true;
   wallMesh.receiveShadow = true;
   g.add(wallMesh);
 
@@ -3268,23 +3506,19 @@ function buildSouthSlopePeripatosTerrace(ceremonialMat, kerbMat) {
   const stairGroup = new THREE.Group();
   stairGroup.name = 'peripatos-south-slope-stairs';
   const peripatosAudit = { flights: 0, steps: 0, minRiser: 99, maxRiser: 0, minTread: 99, maxTread: 0, minCheekBury: 99 };
+  const trails=slopeWalks.slice(1).map(w=>g.getObjectByName(w.name));
   const stairFlights = [
-    // Hero Theatre-Odeion Saddle Stairway (upper Peripatos -> Sanctuary Path A & Odeion West Portico in V6!)
-    buildGroundedStoneStairFlightGeometry(136.5, 78, 136.5, 122, 3.8, peripatosAudit),
-    // West Theatre Terrace Stairway (upper Peripatos -> West Dionysian vine arcade in V6!)
-    buildGroundedStoneStairFlightGeometry(51.5, 83, 55.5, 118, 3.3, peripatosAudit),
-    // Asclepieion Sanctuary Approach Stairway
-    buildGroundedStoneStairFlightGeometry(-31, 88, -31, 108, 3.8, peripatosAudit),
-    // East Peripatos -> Street of the Tripods connector stairs (gentle 4-step rhythmic approach!)
-    buildGroundedStoneStairFlightGeometry(202, 72, 217, 63, 3.6, peripatosAudit),
+    ...slopeFlights.map(flight=>buildGroundedStoneStairFlightGeometry(flight,slope,peripatosAudit,obstacles,shelf,trails)),
+    // Keep the final approach and the Peripatos cart crossing flush.
+    tripodsLanding(heightAt),
   ].filter(Boolean);
   stairGroup.userData.stairAudit = peripatosAudit;
   if (stairFlights.length) {
     // Reuse shared weathered limestone kerbMat (eliminates duplicate shader compile on cold boot!)
     const stairMesh = new THREE.Mesh(mergeGeometries(stairFlights, false), kerbMat);
     stairMesh.name = 'peripatos-stone-stair-flights';
-    stairMesh.castShadow = false;
-    stairMesh.userData.castShadow = false;
+    stairMesh.castShadow = true;
+    stairMesh.userData.castShadow = true;
     stairMesh.userData.walkable = true;
     stairMesh.receiveShadow = true;
     stairGroup.add(stairMesh);
@@ -3551,24 +3785,13 @@ function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
   const g = new THREE.Group();
   g.name = 'agora-stone-paths-and-runnels';
 
-  const paths = [
-    // Agora West market stone walkway crossing open plaza in Shot 08 -> stalls & Stoa of Zeus!
-    { pts: [[-334, -418], [-352, -432], [-370, -448], [-388, -464]], width: 2.6 },
-    // North market spur linking walkway to the flower/pottery stall row
-    { pts: [[-350, -430], [-358, -448], [-364, -464]], width: 2.1 },
-    // Shot 11 (`crop_08`) walkway west of foreground poultry & donkey cart
-    { pts: [[-300, -396], [-292, -378], [-285, -360]], width: 2.2 },
-    // G08 Agora Western Civic Plaza smooth draped approach leading cleanly flush to Tholos Great Drain bridge!
-    { pts: [[-376, -390], [-389, -387], [-398.2, -384.8]], width: 3.3 },
-  ];
-
   // Crisp curb-parallel 2-course running-bond dressed limestone slabs (`uvGrid: 2` -> ZERO diagonal tile skew in S12/Shot 08!)
   const warmPaverMat = marbleMaterial({ variant: 'pentelic', tint: 0xd0c2a8, roughness: 0.88, uvGrid: 2 });
   const stoneParts = [];
   const kerbParts = [];
   const bridgeParts = [];
 
-  for (const p of paths) {
+  for (const p of marketPaths) {
     // Flush terrain-draped dressed limestone walkway ribbon + flanking dressed border kerbs (ZERO untextured bevel or razor seam!)
     stoneParts.push(buildDrapedRibbonGeometry(p.pts, p.width, 0.044, 3.0, true).toNonIndexed());
     if (kerbMat) {
@@ -3592,26 +3815,7 @@ function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
     g.add(kMesh);
   }
 
-  // Dressed limestone Great Drain cover-slab footbridges in front of Agora Tholos & Bouleuterion (G08!)
-  for (const [bx, bz, bw, bl] of [
-    [-402.5, -384.0, 3.8, 3.4], // Tholos front entry bridge across Great Drain
-    [-401.5, -404.0, 3.4, 3.2], // Bouleuterion front entry bridge across Great Drain
-  ]) {
-    const by = heightAt(bx, bz);
-    const nSlabs = 3;
-    for (let s = 0; s < nSlabs; s++) {
-      const sz = bz + (s - 1) * (bl / nSlabs);
-      const bridgeSlab = new THREE.BoxGeometry(bw, 0.42, bl / nSlabs - 0.06).toNonIndexed();
-      bridgeSlab.translate(bx, by + 0.04, sz);
-      bridgeParts.push(bridgeSlab);
-    }
-    // Low grounded stone kerb cheeks flanking Great Drain crossing
-    for (const ez of [-1, 1]) {
-      const curb = new THREE.BoxGeometry(bw + 0.24, 0.56, 0.26).toNonIndexed();
-      curb.translate(bx, by + 0.08, bz + ez * (bl * 0.5 + 0.10));
-      bridgeParts.push(curb);
-    }
-  }
+  drainMasonry(bridgeParts);
 
   const mergedMesh = new THREE.Mesh(mergeGeometries(stoneParts, false), warmPaverMat);
   mergedMesh.name = 'agora-limestone-paths-and-runnels';
@@ -3633,31 +3837,52 @@ function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
   return g;
 }
 
-export function buildAthensRoadsAndWaterworks(frontLight=null) {
+export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOnly=false}={}) {
   const root = new THREE.Group();
   root.name = 'athens-roads-and-waterworks';
 
-  const mats = {
+  const plain = tripodsSurfaceOnly ? new THREE.MeshBasicMaterial() : null;
+  const mats = plain ? { street: plain } : {
     ceremonial: createRoadMaterial('ceremonial'),
-    arterial: createRoadMaterial('arterial'),
-    lane: createRoadMaterial('lane'),
+    street: createStreetMaterial(),
   };
 
-  const peripatosEarthMat = createBeatenEarthPlazaMaterial(true);
-  for (const road of ANCIENT_ROADS) {
-    const pts = road.id === 'street_of_tripods' ? [[218, 62], ...road.pts.slice(1)] : road.pts;
-    const isLongWallHwy = road.id === 'piraeus_highway';
+  const peripatosEarthMat = plain || createBeatenEarthPlazaMaterial(true);
+  let northBank;
+  for (const road of fantasy?ANCIENT_ROADS:[...ANCIENT_ROADS,...districtStreets]) {
+    if (tripodsSurfaceOnly && road.id !== 'street_of_tripods') continue;
+    const pts = roadTrace(road);
+    const isLongWallHwy = road.interurban;
     const isHeroStreet = road.id === 'street_of_tripods' || road.id === 'peripatos';
-    // Modest stratified road offsets (+0.074..0.088m, skirt -0.45m) so cobbles sit crisp without burying street props/animals (01!)
-    const yOff = isLongWallHwy ? 0.38 : (road.style === 'ceremonial' ? 0.088 : road.style === 'arterial' ? 0.082 : 0.074);
-    const geo = buildDrapedRibbonGeometry(pts, road.width, yOff, isHeroStreet ? 2.6 : (isLongWallHwy ? 6.0 : 4.2), true);
-    // Keep Peripatos hillside terrace strictly compacted Attic earth/gravel (NEVER overlapping cobblestones on S09 embankment!)
-    const roadMat = road.id === 'peripatos' ? peripatosEarthMat : (mats[road.style] || mats.arterial);
+    // Carry the same grade and mesh density through the gates as on the urban streets.
+    const yOff = road.style === 'ceremonial' ? 0.088 : road.style === 'arterial' ? 0.082 : 0.074;
+    const cut=road.id==='koile_road';
+    const workshop=road.id==='street_of_marble_workers';
+    const step=districtStreets.includes(road)?1.45:workshop ? 1.45 : cut ? 1.55 : isHeroStreet ? 2.6 : isLongWallHwy ? 2.8 : 4.2;
+    const ribbon = buildDrapedRibbonGeometry(pts,road.width,yOff,step,true,road);
+    const geo = cut ? koileSurface(ribbon,road,heightAt) : westernClimb(ribbon,road);
+    if(road.id==='peripatos')northBank=retainNorthRim(geo,road);
+    // Ceremonial width does not imply paving. Reserve cut stone for
+    // separately modelled precincts, steps, kerbs and thresholds.
+    if(workshop)marbleRepairs(geo,road);
+    const roadMat = cut||workshop ? createStreetMaterial({rockCut:cut,workshop})
+      : road.id === 'peripatos' ? peripatosEarthMat : mats.street;
     const offsets = new Float32Array(geo.attributes.uv.count);
-    for(let i=0;i<offsets.length;i++) offsets[i]=cartOffset(road,geo.attributes.uv.getX(i));
+    // Keep strides in metres as the ribbon bends, widens and crosses
+    // corners. Stagger the origin so neighbouring streets cannot tile in sync.
+    const stations=new Float32Array(offsets.length*2),phase=hashString(road.id)/4294967296*25.6;
+    const {uv,position}=geo.attributes;
+    for(let i=0;i<offsets.length;i++){
+      const w=roadWidthAt(road,position.getX(i),position.getZ(i)),u=uv.getX(i);
+      offsets[i]=cartOffset(road,u,w);
+      stations[2*i]=(u-.5)*w/.88;
+      stations[2*i+1]=uv.getY(i)*10+phase;
+    }
+    geo.setAttribute('roadStation',new THREE.BufferAttribute(stations,2));
     geo.setAttribute('cartOffset',new THREE.BufferAttribute(offsets,1));
     const mesh = new THREE.Mesh(geo, roadMat);
     mesh.name = `road-${road.id}`;
+    if(road.id==='peripatos'&&northBank)mesh.userData.surveyLift=3;
     mesh.castShadow = false;
     mesh.userData.castShadow = false;
     mesh.userData.walkable = true;
@@ -3665,7 +3890,7 @@ export function buildAthensRoadsAndWaterworks(frontLight=null) {
     root.add(mesh);
   }
 
-  // Seamless cobbled Y-gore fusion apron at Melite (eliminates G03 V-trench seam completely!) + urban junction discs
+  // Earth aprons cover the Melite fork and the urban junctions.
   {
     const jParts = [];
 
@@ -3709,7 +3934,7 @@ export function buildAthensRoadsAndWaterworks(frontLight=null) {
       jParts.push(goreGeo.toNonIndexed());
     }
 
-    // 2. Flush cobbled circular junction blending discs at major urban Y/T forks
+    // 2. Flush circular junction discs at major urban Y/T forks
     const junctions = [
       [-555, -105, 5.4], // G03 Melite apex
       [-495, -170, 4.8], // Koile Road × street_of_marble_workers
@@ -3745,7 +3970,7 @@ export function buildAthensRoadsAndWaterworks(frontLight=null) {
       jGeo.computeVertexNormals();
       jParts.push(jGeo.toNonIndexed());
     }
-    const jMesh = new THREE.Mesh(mergeGeometries(jParts, false), mats.arterial);
+    const jMesh = new THREE.Mesh(mergeGeometries(jParts, false), mats.street);
     jMesh.name = 'athens-road-junction-aprons';
     jMesh.castShadow = false;
     jMesh.userData.castShadow = false;
@@ -3754,26 +3979,32 @@ export function buildAthensRoadsAndWaterworks(frontLight=null) {
     root.add(jMesh);
   }
 
+  // Reuse the same intersections and shoulder triangles for offline placement.
+  if (tripodsSurfaceOnly) {
+    root.add(buildRoadVergeStrips(plain));
+    return root;
+  }
+
   // Raised weathered stone curb edges along Panathenaic Way, ceremonial avenues, neighborhood lanes & Agora perimeter
   const kerbMat = createWeatheredKerbMaterial();
   const vergeMat = createRoadVergeMaterial();
   const earthPlazaMat = agoraPlazaEarthMaterial();
   root.add(buildRoadCurbs(kerbMat));
+  root.add(suburbanVerge(heightAt));
   root.add(buildRoadVergeStrips(vergeMat));
   root.add(buildTripodsAndPeripatosCurbBlocks(kerbMat));
   root.add(buildAgoraPerimeterPaving(mats.ceremonial, kerbMat, earthPlazaMat));
   const peripatosTerrace = buildSouthSlopePeripatosTerrace(mats.ceremonial, kerbMat);
-  const steepRoadStairs = buildSteepRoadStairs(kerbMat);
+  const steepRoadStairs = buildSteepRoadStairs(kerbMat,root);
   root.add(peripatosTerrace);
   root.add(steepRoadStairs);
+  addWesternDescent(root,steepRoadStairs,ANCIENT_ROADS.find(r=>r.id==='peripatos'),
+    kerbMat,peripatosTerrace.userData.stoneObstacles);
+  addNorthBank(root,northBank,kerbMat,peripatosTerrace.userData.stoneObstacles);
 
   // Open Classical Eridanos & Ilissos Streams + Agora Great Drain with REAL-TIME GPU PLANAR REFLECTIONS (distance-gated!)
-  const panathenaicRoad = ANCIENT_ROADS.find((r) => r.id === 'panathenaic_way');
-  const sacredWayRoad = ANCIENT_ROADS.find((r) => r.id === 'sacred_way');
-  const streamCrossings = [panathenaicRoad, sacredWayRoad].filter(Boolean);
 
-  // 1. Eridanos Masonry Canal (W01 & W02): split into East (`x >= -560`, live W01 bridge-arch planar reflector!) and West (`x < -560`,
-  //    live W02 Kerameikos aqueduct-pier & house planar reflector!), matched `extraPad = -1.2` -> ZERO cutaway/seam in W01 & live reflections in BOTH W01 & W02!
+  // Use the same two covered reaches as the masonry banks.
   {
     const s = ANCIENT_STREAMS.eridanos;
     const eriEastOrigin = [-434.0, heightAt(-434.0, -553.0) + 0.36, -553.0];
@@ -3788,12 +4019,12 @@ export function buildAthensRoadsAndWaterworks(frontLight=null) {
     eriWestRefl.rotation.x = -Math.PI * 0.5;
     root.add(eriWestRefl);
 
-    const runs = splitPolylineExcludingRoads(s.pts, streamCrossings, -1.2, 1.5);
+    const runs=openChannel([densifyPolyline(s.pts,2)]);
     const eastGeos = [];
     const westGeos = [];
     for (const pts of runs) {
       const midX = pts[Math.floor(pts.length * 0.5)][0];
-      const geo = buildLevelChannelWaterGeometry(pts, s.width - 0.04, 0.36, 2.2).toNonIndexed();
+      const geo = buildLevelChannelWaterGeometry(pts,s.width-.04,.36,2.2,eridanosBed().stage).toNonIndexed();
       if (midX < -540) westGeos.push(geo);
       else eastGeos.push(geo);
     }
@@ -3821,7 +4052,8 @@ export function buildAthensRoadsAndWaterworks(frontLight=null) {
     iliRefl.rotation.x = -Math.PI * 0.5;
     root.add(iliRefl);
 
-    const mesh = new THREE.Mesh(buildDrapedRibbonGeometry(s.pts, s.width, 0.145, 3.5, false), iliMat);
+    const ribbon=buildDrapedRibbonGeometry(s.pts,s.width,.145,3.5,false);
+    const mesh=new THREE.Mesh(seatIlissos(ribbon,ilissosLevel,atticaGround),iliMat);
     mesh.name = 'stream-ilissos';
     mesh.castShadow = false;
     mesh.userData.castShadow = false;
@@ -3831,14 +4063,14 @@ export function buildAthensRoadsAndWaterworks(frontLight=null) {
 
   // 3. Agora Great Drain (W09): level masonry-framed channel + live GPU planar reflector reflecting REAL Tholos & Metroon!
   {
-    const s = ANCIENT_STREAMS.greatDrain;
+    const s = openDrain;
     const drainOrigin = [-401.0, heightAt(-401.0, -372.0) + 0.24, -372.0];
     const { material: drainMat, reflectorTarget: drainRefl } = createRiverWaterMaterial({ usePlanarReflector: true, mode: 'drain', reflOrigin: drainOrigin });
     drainRefl.position.set(drainOrigin[0], drainOrigin[1], drainOrigin[2]);
     drainRefl.rotation.x = -Math.PI * 0.5;
     root.add(drainRefl);
 
-    const drainGeo = buildLevelChannelWaterGeometry(s.pts, s.width + 0.04, 0.24, 3.0);
+    const drainGeo = buildLevelChannelWaterGeometry(s.pts,s.surfaceWidth,.24,3);
     const drainMesh = new THREE.Mesh(drainGeo, drainMat);
     drainMesh.name = 'agora-great-drain';
     drainMesh.castShadow = false;
@@ -3846,12 +4078,18 @@ export function buildAthensRoadsAndWaterworks(frontLight=null) {
     root.add(drainMesh);
   }
 
-  root.add(buildStreamEmbankments());
+  const river=root.getObjectByName('stream-ilissos').geometry;
+  const banks=buildStreamEmbankments(river);
+  root.add(banks);
+  const shingle=addIlissosMargins(root,river.attributes.position,atticaGround);
+  addRiverBars(root,atticaGround,shingle,banks.getObjectByName('athens-riparian-reeds'));
   root.add(buildStreetOfTheTripods(frontLight));
-  root.add(buildStreamBridges(kerbMat));
+  const crossings=buildStreamBridges(kerbMat);
+  const agrai=buildAgraiBridge(heightAt);
+  crossings.add(agrai.walk,ilissosFord(root.getObjectByName('stream-ilissos'),heightAt));
+  root.add(crossings,agrai.frame);
   if (fantasy) root.add(buildIlissosRotundaPrecinct(mats.ceremonial, kerbMat, vergeMat));
   root.add(buildAgoraStonePathsAndRunnels(mats.ceremonial, kerbMat));
-  root.add(buildRoadMilestones(kerbMat));
 
   root.userData.roadStairAudit = {
     streetStairs: steepRoadStairs.userData.stairAudit,
@@ -3866,11 +4104,22 @@ export function buildAthensRoadsAndWaterworks(frontLight=null) {
       if(sharedPaving.has(obj.material)&&!obj.geometry.hasAttribute('cartOffset')){
         const offLane=new Float32Array(obj.geometry.attributes.position.count).fill(cartOffset(null,0));
         obj.geometry.setAttribute('cartOffset',new THREE.BufferAttribute(offLane,1));
+        if(obj.material===mats.street){
+          const pos=obj.geometry.attributes.position,station=new Float32Array(2*pos.count);
+          for(let i=0;i<pos.count;i++){
+            station[i*2]=pos.getX(i);
+            station[i*2+1]=pos.getZ(i);
+          }
+          obj.geometry.setAttribute('roadStation',new THREE.BufferAttribute(station,2));
+        }
       }
       obj.castShadow = false;
       obj.userData.castShadow = false;
     }
   });
 
+  // These freestanding shafts cast over the carriageway. Add them after
+  // the ground strips have opted out of the directional depth pass.
+  root.add(buildRoadMilestones());
   return root;
 }

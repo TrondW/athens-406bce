@@ -71,3 +71,80 @@ test('a close seat restores the full batch, a long lens holds detail, and clothi
   place(52);
   assert.equal(skin.geometry,source);
 });
+
+test('near and distant spectators keep their own skin, motion and clothing through a zoom and turn',()=>{
+  const key='citizen_seated_man',row=seats.get(key+'/mat_skin'),n=25;
+  const group=new T.Group(),cloth=new T.BoxGeometry(),material=new T.MeshBasicMaterial();
+  const master=new T.InstancedMesh(cloth,material,n);
+  master.name='citizens:theatre-seated_man';
+  for(let i=0;i<n;i++)master.setMatrixAt(i,new T.Matrix4().makeTranslation(i/100,0,i%3===0?-8:-44));
+  master.computeBoundingSphere();
+  const full=new T.BufferGeometry();
+  full.setAttribute('position',new T.BufferAttribute(new Float32Array(3*row.vertices),3));
+  full.setIndex(new T.BufferAttribute(new Uint16Array(3*row.faces),1));
+  const skin=new T.InstancedMesh(full,material,n);
+  skin.name=master.name+':mat_skin';
+  skin.instanceMatrix=master.instanceMatrix;
+  skin.boundingSphere=master.boundingSphere;
+  skin.userData.streetDetailMaxDist=185;
+  const motion=new T.InstancedBufferAttribute(new Float32Array(n*4),4);
+  const dye=new T.InstancedBufferAttribute(new Float32Array(n*3),3);
+  for(let i=0;i<n;i++){motion.setW(i,.25+i);dye.setX(i,i+.5)}
+  full.setAttribute('aCitMotion',motion);full.setAttribute('aCitSkin',dye);
+  group.add(master,skin);
+  const audience=[master,skin];
+  master.userData._pbrSiblings=[skin];
+  const camera=new T.PerspectiveCamera(50,16/9);
+  const choose=seatDetail(master,seats,key,audience);
+  assert.equal(audience.length,3);
+  const back=audience[2];
+  assert.equal(back.count,0);
+  assert.equal(back.parent,group);
+  assert.equal(back.material,skin.material);
+  assert.equal(back.userData.streetDetailMaxDist,185);
+  const verify=(z,nearCount)=>{
+    choose(0,0,z,camera,810);
+    assert.equal(master.geometry,cloth);
+    assert.equal(master.count,n);
+    assert.equal(skin.count+back.count,n);
+    let near=0;
+    const found=new Set();
+    for(const m of [skin,back]){
+      if(m.geometry.index===full.index)near+=m.count;
+      else assert.equal(m.geometry.index,row.geometry.index);
+      for(let j=0;j<m.count;j++){
+        const i=Math.round(m.instanceMatrix.array[16*j+12]*100);
+        assert.equal(m.geometry.attributes.aCitMotion.getW(j),motion.getW(i));
+        assert.equal(m.geometry.attributes.aCitSkin.getX(j),dye.getX(i));
+        if(nearCount===9)assert.equal(m.geometry.index===full.index,i%3===0);
+        found.add(i);
+      }
+    }
+    assert.equal(near,nearCount);
+    assert.equal(found.size,n);
+  };
+  verify(0,9);
+  const version=back.instanceMatrix.version;
+  verify(0,9);
+  assert.equal(back.instanceMatrix.version,version);
+  motion.setW(7,-1);motion.needsUpdate=true;
+  dye.setX(3,.125);dye.needsUpdate=true;
+  verify(0,9);
+  assert.ok(back.instanceMatrix.version>version);
+  // Move the distant row through 57, 63, 57 and 52 projected pixels.
+  // The near row stays full even when the camera is past it.
+  verify(-21,9);
+  verify(-23,n);
+  verify(-21,n);
+  verify(-19,9);
+  camera.zoom=3;camera.updateProjectionMatrix();
+  verify(0,n);
+  assert.equal(skin.instanceMatrix,master.instanceMatrix);
+  camera.zoom=1;camera.updateProjectionMatrix();
+  verify(80,0);
+  assert.equal(skin.instanceMatrix,master.instanceMatrix);
+  camera.rotateY(Math.PI);camera.updateMatrixWorld();
+  verify(0,n);
+  camera.rotateY(-Math.PI);camera.updateMatrixWorld();
+  verify(0,9);
+});

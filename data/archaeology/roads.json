@@ -1,0 +1,1575 @@
+{
+  "sources": [
+    {
+      "id": "roads-fic",
+      "title": "Laura Ficuciello, Le strade di Atene, SATAA 4 (2008), chapter 2, pp. 65–199",
+      "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf"
+    },
+    {
+      "id": "roads-young",
+      "title": "Rodney S. Young, An Industrial District of Ancient Athens, Hesperia 20 (1951), pp. 135–288",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf"
+    },
+    {
+      "id": "roads-wall",
+      "title": "Anna Maria Theocharaki, The Ancient Circuit Wall of Athens, Hesperia 80 (2011), pp. 71–156",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf"
+    },
+    {
+      "id": "roads-companion",
+      "title": "Leda Costaki and Anna Maria Theocharaki, City Streets, Walls, and Gates, Cambridge Companion to Ancient Athens (2021), pp. 47–62",
+      "url": "https://doi.org/10.1017/9781108614054.005"
+    },
+    {
+      "id": "roads-western",
+      "title": "Dipylon Society, Athens Western Hills, Ancient Remains, Ancient Roads",
+      "url": "https://athenswesternhills.org/en/ancient-remains/"
+    },
+    {
+      "id": "roads-oxford",
+      "title": "Robin Osborne, Dipylon, Oxford Classical Dictionary (2015)",
+      "url": "https://doi.org/10.1093/acrefore/9780199381135.013.2244"
+    },
+    {
+      "id": "roads-panathenaic",
+      "title": "Ancient Agora and Kerameikos, The Panathenaic Way, archaeological site guide",
+      "url": "https://agorakerameikos.gr/en/archeological-sites/the-panathenaic-way/"
+    },
+    {
+      "id": "roads-dai",
+      "title": "German Archaeological Institute, Der Kerameikos von Athen und seine Straßen, project 1872",
+      "url": "https://www.dainst.org/en/research/projects/noslug/1872?cHash=992901c271f877f71e0e6cf22aae60cb&tx_wfdaiprojects_projects%5Bnav%5D=open&tx_wfdaiprojects_projects%5Bsection%5D=space"
+    },
+    {
+      "id": "roads-shear",
+      "title": "T. Leslie Shear Jr., The Athenian Agora, Excavations of 1980–1982, Hesperia 53 (1984), fig. 2",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=3"
+    }
+  ],
+  "finds": [
+    {
+      "id": "roads-f001",
+      "name": "Peripatos",
+      "area": "Acropolis",
+      "kind": "street",
+      "period": "Gradual formation, possible 460s BCE works",
+      "fit": "compatible",
+      "location": "Between high sanctuaries and lower plots",
+      "evidence": "A ring path served the sanctuaries on the slopes. The theatre enlargement diverted its southern section.",
+      "limits": "The surviving distance inscription and theatre aisle are fourth century. Keep the original south line conjectural.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [1], §2.1, fig. 5"
+    },
+    {
+      "id": "roads-f002",
+      "name": "Tripods corridor",
+      "area": "East Acropolis",
+      "kind": "street",
+      "period": "Fifth-century access, later monumental frontages",
+      "fit": "uncertain",
+      "location": "From the old civic centre past modern Tripodon 16 and Lysikratous Square to Dionysos",
+      "evidence": "Excavated dedications constrain the line. A fifth-century gateway is reported in testimony about 415. The reconstructed carriageway is 6–7 m wide.",
+      "limits": "At Tripodon 32 the stratified road may begin only in the fourth century. Earlier open space, exact gateway position and northern continuation are uncertain.",
+      "sources": [
+        "roads-fic",
+        "roads-companion"
+      ],
+      "locator": "Ficuciello [2], §2.2, figs. 6–8, nn. 420, 440"
+    },
+    {
+      "id": "roads-f003",
+      "name": "Ragkava ascent",
+      "area": "East Acropolis",
+      "kind": "street",
+      "period": "Late fourth-century flanking buildings",
+      "fit": "uncertain",
+      "location": "From Tripodon 32 uphill toward the Peripatos",
+      "evidence": "The excavated segment climbs three entrance steps and runs 15 m southwest, 3.75 m across.",
+      "limits": "Its western connection and fifth-century use are unverified.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [3], §2.3, fig. 9"
+    },
+    {
+      "id": "roads-f004",
+      "name": "Southern ascent from Tripods",
+      "area": "East Acropolis",
+      "kind": "street",
+      "period": "Undated origin",
+      "fit": "uncertain",
+      "location": "Turn west just north of the later Lysikrates monument",
+      "evidence": "A second side street opens off Tripods toward the slope.",
+      "limits": "Only the lower connection is securely located. Avoid the later monument.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [4], §2.3, n. 457"
+    },
+    {
+      "id": "roads-f005",
+      "name": "Old civic centre to the Olympieion",
+      "area": "Olympieion",
+      "kind": "street",
+      "period": "Pre-wall route, altered under Hadrian",
+      "fit": "compatible",
+      "location": "Lysikratous vicinity to gate west of the Olympieion propylon",
+      "evidence": "Preexisting circulation constrained the placement of an early gate. A necropolis and the Archaic temple foundations constrain the eastern sector.",
+      "limits": "The modern street is an alignment clue. Neither the Hestia name nor the whole inner course is secure.",
+      "sources": [
+        "roads-fic",
+        "roads-wall",
+        "roads-companion"
+      ],
+      "locator": "Ficuciello [5], §2.4, nn. 462–465 and Theocharaki pp. 106–108, Th56"
+    },
+    {
+      "id": "roads-f006",
+      "name": "Valley descent to Agrai",
+      "area": "Ilissos",
+      "kind": "street",
+      "period": "Possible early precursor, Byzantine road levels",
+      "fit": "uncertain",
+      "location": "Northwest–southeast near the southern Olympieion shrines and ford",
+      "evidence": "Sacred enclosures bound a possible corridor to the river.",
+      "limits": "The excavated surface is Byzantine. The attribution to a processional way remains contested.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [6], §2.5, pp. 78–79"
+    },
+    {
+      "id": "roads-f007",
+      "name": "Makri and Tziraion crossing",
+      "area": "South Acropolis",
+      "kind": "street",
+      "period": "Fourth century BCE or earlier",
+      "fit": "uncertain",
+      "location": "Block between Dionysiou Areopagitou, Makri, Tziraion and Diakou",
+      "evidence": "A roughly 3.5 m passage with two channels crossed the proposed Phaleron branch at right angles.",
+      "limits": "Later baths erased the crossing. Dating does not isolate 406.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [7], §2.6, n. 495"
+    },
+    {
+      "id": "roads-f008",
+      "name": "Syngrou approach",
+      "area": "South Acropolis",
+      "kind": "street",
+      "period": "Pre-modern, uncertain phase",
+      "fit": "uncertain",
+      "location": "Between Syngrou, D’Anzè David, Tziraion and Diakou",
+      "evidence": "Two segments run north–south toward the road entering the wall.",
+      "limits": "Its connection to the Makri crossing and the Itonian gate name are proposals.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [8], §2.6, p. 80"
+    },
+    {
+      "id": "roads-f009",
+      "name": "Diakou route to Iosif ton Rogon",
+      "area": "South Acropolis",
+      "kind": "street",
+      "period": "Classical to later occupation",
+      "fit": "uncertain",
+      "location": "South of modern Athanasiou Diakou from Makrygianni toward Syngrou",
+      "evidence": "Trenches show a link from the Phaleron route toward the proposed gateway with side approaches from both directions.",
+      "limits": "The narrow surviving width belongs to the last phase. The residences near the gate are later.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [9], §2.7, nn. 500–501"
+    },
+    {
+      "id": "roads-f010",
+      "name": "Vourvachi inter-gate passage",
+      "area": "South wall",
+      "kind": "street",
+      "period": "Early fifth century BCE onward",
+      "fit": "compatible",
+      "location": "Roughly parallel to Syngrou between Iosif ton Rogon and Vourvachi",
+      "evidence": "At least six principal surfaces indicate repeated renewal of a 3 m northeast–southwest street.",
+      "limits": "Omit the fourth-century central brick channel and later western house. A raised walk remains speculative.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [10], §2.8, pp. 81–82"
+    },
+    {
+      "id": "roads-f011",
+      "name": "Phaleron axis",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Possible early alignment, Late Classical and later ruts",
+      "fit": "uncertain",
+      "location": "Akropoli station along Makrygianni toward Phalirou and Donta",
+      "evidence": "Multiple wheel-marked surfaces give a later width of at least 6–7 m. A long occupation sequence lies along the southern approach.",
+      "limits": "The exact gate by Donta and its name are unresolved. The late width should not set all phases.",
+      "sources": [
+        "roads-fic",
+        "roads-companion"
+      ],
+      "locator": "Ficuciello [11], §2.9, fig. 10 and nn. 504–512"
+    },
+    {
+      "id": "roads-f012",
+      "name": "Northeast spur across Makri",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Pre-bath junction of uncertain date",
+      "fit": "uncertain",
+      "location": "Makri–Tziraion block at the intersection with route 7",
+      "evidence": "A transverse street could have led toward the Olympieion road.",
+      "limits": "Uncertain whether this was the principal continuation of the Phaleron axis or a branch.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [12], §2.9, nn. 510–511"
+    },
+    {
+      "id": "roads-f013",
+      "name": "Vyronos link to the old civic centre",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Fifth century BCE to Roman",
+      "fit": "compatible",
+      "location": "Dionysiou Areopagitou 12 at Vyronos",
+      "evidence": "North–south roadway near 2.95 m at the crossing, expanding to 3.5 m northward. A conduit follows its western edge.",
+      "limits": "Treat the complete link to the Phaleron axis and the date of the conduit separately.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [13], §2.10, fig. 11"
+    },
+    {
+      "id": "roads-f014",
+      "name": "Southeast sanctuary bypass",
+      "area": "Dionysos",
+      "kind": "street",
+      "period": "Early shrine nearby, later realignment",
+      "fit": "uncertain",
+      "location": "Along southern edge of sanctuary toward Olympieion",
+      "evidence": "The route follows the enclosure toward an eastern junction near Hagia Paraskevi.",
+      "limits": "The western bend depends on the later theatre and enclosure. Reconstructing the original line requires an earlier phase plan.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [14], §2.11, fig. 8"
+    },
+    {
+      "id": "roads-f015",
+      "name": "East sanctuary descent",
+      "area": "Dionysos",
+      "kind": "street",
+      "period": "Classical to Byzantine",
+      "fit": "compatible",
+      "location": "Southeast from Dionysos past Weiler to Akropoli station",
+      "evidence": "The Classical passage at Weiler was about 5.5 m wide. Intersecting streets meet by a small rectangular poros foundation.",
+      "limits": "Do not substitute the 3.5 m Roman restriction. Shrine or fountain identification remains open.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [15], §2.12, figs. 8, 10"
+    },
+    {
+      "id": "roads-f016",
+      "name": "Western Weiler diagonal",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Late Classical to early Byzantine",
+      "fit": "uncertain",
+      "location": "West of the Weiler building",
+      "evidence": "A long stretch trends northeast–southwest, about 5 m wide.",
+      "limits": "The dated use does not establish that width or a road here by 406.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [16], §2.13, fig. 10"
+    },
+    {
+      "id": "roads-f017",
+      "name": "West enclosure path",
+      "area": "Dionysos",
+      "kind": "street",
+      "period": "Possibly predates late fourth-century theatre expansion",
+      "fit": "uncertain",
+      "location": "Along western side of Dionysos enclosure",
+      "evidence": "The enlarged seating and retaining wall appear to have changed this line.",
+      "limits": "Avoid routing the fifth-century path against the later theatre wall.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [17], §2.14.1, fig. 64"
+    },
+    {
+      "id": "roads-f018",
+      "name": "Asklepieion ramp alignment",
+      "area": "Dionysos",
+      "kind": "street",
+      "period": "Proposed earlier path, Roman strata downhill",
+      "fit": "uncertain",
+      "location": "Between Asklepieion and theatre toward Mitsaion and Zitrou",
+      "evidence": "A ramp could have reached the Peripatos. Excavation to the south exposed 24.5 m of a 4 m road.",
+      "limits": "The lower surfaces are Roman. Continuity uphill is hypothetical.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [18], §2.14.2, n. 527"
+    },
+    {
+      "id": "roads-f019",
+      "name": "Lane west of the Nikias dedication site",
+      "area": "South slope",
+      "kind": "street",
+      "period": "Later Classical or Hellenistic evidence",
+      "fit": "uncertain",
+      "location": "Between the theatre area and the site of the later Eumenes stoa",
+      "evidence": "The orientation of a later dedication suggests north–south access.",
+      "limits": "An open area is another interpretation. Do not backdate this dedication.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [19], §2.14.3, n. 529"
+    },
+    {
+      "id": "roads-f020",
+      "name": "Kallisperi drain lane",
+      "area": "South slope",
+      "kind": "street",
+      "period": "Roman road surfaces only",
+      "fit": "uncertain",
+      "location": "Dionysiou Areopagitou 35 and Kallisperi 16",
+      "evidence": "A channel under the centre of a roughly 4 m street separates two houses.",
+      "limits": "Repeated edge repairs and an older cross street suggest a possible predecessor, without a date for 406.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [20], §2.14.4, n. 532"
+    },
+    {
+      "id": "roads-f021",
+      "name": "East boundary of Kallisperi residential block",
+      "area": "South slope",
+      "kind": "street",
+      "period": "Mixed phases from Archaic onward",
+      "fit": "uncertain",
+      "location": "South of Dionysiou Areopagitou toward the south curtain",
+      "evidence": "Domestic remains and the proposed postern suggest an access axis east of the houses.",
+      "limits": "The house phases cannot date the continuation through the wall.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [21], §2.14.4, nn. 533–534"
+    },
+    {
+      "id": "roads-f022",
+      "name": "West boundary of Kallisperi residential block",
+      "area": "South slope",
+      "kind": "street",
+      "period": "Mixed phases",
+      "fit": "uncertain",
+      "location": "From residential remains north toward the later Eumenes stoa site",
+      "evidence": "A second proposed north–south boundary delimits the domestic strip west of route 21.",
+      "limits": "Recover actual plot widths from the excavation drawing before laying out parallel streets.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [22], §2.14.4, n. 533"
+    },
+    {
+      "id": "roads-f023",
+      "name": "Western portico site access",
+      "area": "South slope",
+      "kind": "street",
+      "period": "Pre-Roman alignment suggested",
+      "fit": "uncertain",
+      "location": "At later junction of Eumenes stoa and Herodes theatre",
+      "evidence": "A lane toward Classical buildings was eventually cut by the theatre works.",
+      "limits": "The surviving adaptation around the portico cannot locate fifth-century edges.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [23], §2.14.5, n. 537"
+    },
+    {
+      "id": "roads-f024",
+      "name": "Southwest summit approach",
+      "area": "Acropolis",
+      "kind": "street",
+      "period": "Early route with long use",
+      "fit": "compatible",
+      "location": "At foot of Athena Nike bastion",
+      "evidence": "The ascent passed between cult areas of Ge and Demeter on one side and Aphrodite and Peitho on the other.",
+      "limits": "Slope and destinations constrain access better than the grade or stair count.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [24], §2.14.5, n. 539"
+    },
+    {
+      "id": "roads-f025",
+      "name": "Nymphe sanctuary lane",
+      "area": "South slope",
+      "kind": "street",
+      "period": "Before Roman theatre construction",
+      "fit": "uncertain",
+      "location": "At west side of Nymphe enclosure toward the future theatre centre",
+      "evidence": "The sanctuary entrance faced this road past houses and terrace walls.",
+      "limits": "An alignment under the later theatre is inferred. Separate sanctuary phases.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [25], §2.14.5, n. 538"
+    },
+    {
+      "id": "roads-f026",
+      "name": "Westernmost theatre-site lane",
+      "area": "South slope",
+      "kind": "street",
+      "period": "Pre-Herodes route proposed",
+      "fit": "uncertain",
+      "location": "West margin of the later Odeion of Herodes",
+      "evidence": "The topographic reconstruction places an earlier uphill lane along this edge.",
+      "limits": "Its alignment around the completed Roman building cannot be adopted.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [26], §2.14.5, n. 540"
+    },
+    {
+      "id": "roads-f027",
+      "name": "Southern traverse",
+      "area": "South slope",
+      "kind": "street",
+      "period": "Post-Persian water line and later street works",
+      "fit": "compatible",
+      "location": "East–west below the slope toward the southwest Acropolis junction",
+      "evidence": "A water conduit and a gap in the building line indicate a cross-slope passage.",
+      "limits": "The later monumental route and an extension through Dionysos are not established in 406.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [27], §2.15, fig. 12"
+    },
+    {
+      "id": "roads-f028",
+      "name": "Proposed intermediate cross street",
+      "area": "South slope",
+      "kind": "street",
+      "period": "Undated hypothesis",
+      "fit": "uncertain",
+      "location": "Between the southeastern sanctuary bypass and the Kallisperi north passage",
+      "evidence": "Block spacing led to a proposal for another east–west lane.",
+      "limits": "No directly exposed width or line. Keep this as a hypothesis.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [28], §2.16, pp. 94–95"
+    },
+    {
+      "id": "roads-f029",
+      "name": "Kallisperi north cross street",
+      "area": "South slope",
+      "kind": "street",
+      "period": "Fourth century BCE",
+      "fit": "excluded",
+      "location": "Kallisperi 16 at Dionysiou Areopagitou",
+      "evidence": "About 4 m wide, renewed margins and conduits cut through a domestic area.",
+      "limits": "Recorded phase begins after the target. Avoid its later narrowed section.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [29], §2.16, n. 547"
+    },
+    {
+      "id": "roads-f030",
+      "name": "Kallisperi house lane",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Classical to Roman",
+      "fit": "uncertain",
+      "location": "Between houses K and Lambda at the western Weiler diagonal",
+      "evidence": "Roughly 4 m east–west street with a central channel separated two blocks.",
+      "limits": "Check actual fifth-century phases. Roman consolidation eliminated access from the east.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [30], §2.17, fig. 10"
+    },
+    {
+      "id": "roads-f031",
+      "name": "Southern Kallisperi parallel",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Classical to Byzantine",
+      "fit": "uncertain",
+      "location": "Western Museum plot south of route 30",
+      "evidence": "A short east–west passage between houses joins the diagonal route west of Weiler.",
+      "limits": "The exposed junction alone cannot establish an orthogonal district in 406.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [31], §2.18, fig. 10"
+    },
+    {
+      "id": "roads-f032",
+      "name": "M and N house lane",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Earlier than Roman block consolidation",
+      "fit": "uncertain",
+      "location": "Beside the later Building Phi site",
+      "evidence": "A short east–west street met route 16 between houses M and N.",
+      "limits": "Roman replacement of the plots is a terminus, not a fifth-century date.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [32], §2.19, fig. 10"
+    },
+    {
+      "id": "roads-f033",
+      "name": "Station diagonal",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Classical or Late Classical",
+      "fit": "uncertain",
+      "location": "Akropoli station and Acropolis Museum excavation",
+      "evidence": "About 10 m of northeast–southwest street was found near a small paved junction and possible fountain.",
+      "limits": "Verify the phases of each joining street separately.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [33], §2.20, fig. 10"
+    },
+    {
+      "id": "roads-f034",
+      "name": "Southern station cross street",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Classical neighbourhood",
+      "fit": "uncertain",
+      "location": "Museum site south of route 33",
+      "evidence": "A discontinuous east–west line with irregular bends divided residential blocks.",
+      "limits": "Do not infer a rigid grid or a specific year from this plan.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [34], §2.21, fig. 10"
+    },
+    {
+      "id": "roads-f035",
+      "name": "East Weiler lane",
+      "area": "Makrygianni",
+      "kind": "street",
+      "period": "Classical, Hellenistic and Roman changes",
+      "fit": "uncertain",
+      "location": "East of and parallel to the western Weiler passage",
+      "evidence": "A north–south route had a central conduit and later served a marble workshop.",
+      "limits": "The workshop is Hellenistic. Verify the channel phase before adding it.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [35], §2.22, fig. 10"
+    },
+    {
+      "id": "roads-f036",
+      "name": "Vourvachi diagonal",
+      "area": "South Acropolis",
+      "kind": "street",
+      "period": "Early fifth-century building beside one section",
+      "fit": "uncertain",
+      "location": "Rovertou Galli at Erechtheiou through Chatzichristou toward Vourvachi",
+      "evidence": "A 7 m exposure up to 3 m wide contrasts with a 4.7 m segment between a building and sacred ground farther east.",
+      "limits": "These are separate observations. Verify continuity and channel dates.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [36], §2.23, nn. 550–552"
+    },
+    {
+      "id": "roads-f037",
+      "name": "Erechtheiou approach to the South Gate",
+      "area": "South wall",
+      "kind": "street",
+      "period": "Early fifth century BCE to Roman",
+      "fit": "compatible",
+      "location": "Propylaion, Kavalloti and Erechtheiou to Erechtheiou 25",
+      "evidence": "Nine or more surfaces accumulated along the southeast-directed approach in a developing residential quarter. Width exceeds 4.8 m.",
+      "limits": "Do not include the fourth-century conduit. Gate identification and precise outlines remain open.",
+      "sources": [
+        "roads-fic",
+        "roads-wall",
+        "roads-companion"
+      ],
+      "locator": "Ficuciello [37], §2.24, pp. 98–99 and Theocharaki Th89–90, p. 108"
+    },
+    {
+      "id": "roads-f038",
+      "name": "Koile valley road",
+      "area": "Koile",
+      "kind": "street",
+      "period": "Archaic and Classical through route",
+      "fit": "compatible",
+      "location": "From the junction southwest of the Acropolis through the valley between Pnyx and the hill of the Muses",
+      "evidence": "Limestone roadbed, local paving, wheel channels about 1.4 m apart and a deep northern drain. Width varies from about 3.5 to 8.5 m.",
+      "limits": "The later cross-wall gates cannot anchor a fifth-century model. Widen at measured junctions only.",
+      "sources": [
+        "roads-fic",
+        "roads-companion",
+        "roads-western"
+      ],
+      "locator": "Ficuciello [38], §2.25, pp. 99–101 and Companion map 4.2"
+    },
+    {
+      "id": "roads-f039",
+      "name": "Southern feeder of Koile",
+      "area": "Koile",
+      "kind": "street",
+      "period": "Undated rock traces",
+      "fit": "uncertain",
+      "location": "Northern flank of the Muses hill",
+      "evidence": "Wheel marks converge on a level widening of the main route from the south.",
+      "limits": "Follow the local rock cuts. An onward link to the Phaleric Wall remains hypothetical.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [39], §2.25, p. 100"
+    },
+    {
+      "id": "roads-f040",
+      "name": "Diateichisma service road",
+      "area": "Pnyx",
+      "kind": "street",
+      "period": "Hellenistic military phase",
+      "fit": "excluded",
+      "location": "Pnyx crest between later gates",
+      "evidence": "A cart route accompanied the cross-wall on the ridge.",
+      "limits": "Exclude the defensive road. Earlier movement along the ridge is possible.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [40], §2.26, fig. 13"
+    },
+    {
+      "id": "roads-f041",
+      "name": "Kollytos valley passage",
+      "area": "Kollytos",
+      "kind": "street",
+      "period": "Old route with later drainage",
+      "fit": "compatible",
+      "location": "Dörpfeld area west of Areopagus to the southwest Acropolis junction",
+      "evidence": "A roughly 4 m earthen route with wheel wear linked Areopagus Street to the southern traverse. Lanes climbed off the valley.",
+      "limits": "The ancient street name is debated and tiled drains belong to later phases.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [41], §2.27, fig. 14"
+    },
+    {
+      "id": "roads-f042",
+      "name": "Areopagus Street",
+      "area": "Areopagus",
+      "kind": "street",
+      "period": "Archaic and Classical",
+      "fit": "compatible",
+      "location": "Southwest Agora boundary past triangular sanctuary toward Pnyx fork",
+      "evidence": "Foundations constrain an irregular roughly 4 m route beside natural drainage. Earth, gravel and pebbles formed its surface without sidewalks.",
+      "limits": "Keep wheeled approaches separate from uphill pedestrian movements. No later Middle Stoa narrowing.",
+      "sources": [
+        "roads-fic",
+        "roads-young"
+      ],
+      "locator": "Ficuciello [42], §2.28, figs. 15–16 and Young pp. 145–151, 164"
+    },
+    {
+      "id": "roads-f043",
+      "name": "Melite Street",
+      "area": "Melite",
+      "kind": "street",
+      "period": "Old junction, incomplete chronology",
+      "fit": "uncertain",
+      "location": "Southwest Areopagus to Thiseio, west of Hephaisteion",
+      "evidence": "A short excavated stretch at least 4 m wide showed wheel wear. The reconstructed route crosses Piraeus Street before continuing north.",
+      "limits": "The line under modern Thiseio and extension toward the Dipylon require control points.",
+      "sources": [
+        "roads-fic",
+        "roads-young"
+      ],
+      "locator": "Ficuciello [43], §2.29, pp. 109–110 and Young p. 150"
+    },
+    {
+      "id": "roads-f044",
+      "name": "Eastern assembly ascent",
+      "area": "Pnyx",
+      "kind": "street",
+      "period": "Classical access",
+      "fit": "compatible",
+      "location": "Apostolou Pavlou and Aiginitou to the southeast assembly entrance",
+      "evidence": "Narrow stretches roughly a metre wide and two stair flights pass rock-cut Classical dwellings.",
+      "limits": "A through cart lane would misrepresent the climb. Model each stair from the local cuts.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [44], §2.30.1, fig. 18"
+    },
+    {
+      "id": "roads-f045",
+      "name": "Northeastern approach to the assembly",
+      "area": "Pnyx",
+      "kind": "street",
+      "period": "Reduced by mid-fifth century BCE",
+      "fit": "compatible",
+      "location": "Former valley line southwest from Marble Workers toward Pnyx",
+      "evidence": "The older 4–5 m corridor became a restricted passage through the industrial district. An approach survived farther uphill.",
+      "limits": "Do not preserve the whole early road width or copy the ca. 400 BCE twin ramps.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [45], §2.30.2, pp. 110–112"
+    },
+    {
+      "id": "roads-f046",
+      "name": "Western ascent hypothesis",
+      "area": "Pnyx",
+      "kind": "street",
+      "period": "Undated",
+      "fit": "uncertain",
+      "location": "Along the general axis of modern Pnykos",
+      "evidence": "A western approach parallel to the other ascents has been proposed.",
+      "limits": "Insufficient excavation. Keep off the confirmed circulation layer.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [46], §2.30.3, p. 112"
+    },
+    {
+      "id": "roads-f047",
+      "name": "Street of the Marble Workers",
+      "area": "Industrial district",
+      "kind": "street",
+      "period": "Sixth to fifth centuries BCE onward",
+      "fit": "compatible",
+      "location": "Southwest Agora at the Tholos boundary marker through the workshop district",
+      "evidence": "Young records narrowing toward Piraeus Street to about 2.8 m and a rise impeding carts north of the crossing. Fifth-century workshops left marble waste.",
+      "limits": "Its continuation toward the Nymphs saddle is distinct from the direct road west to the gate. The name is conventional.",
+      "sources": [
+        "roads-fic",
+        "roads-young"
+      ],
+      "locator": "Ficuciello [47], §2.31, fig. 21 and Young pp. 160–167"
+    },
+    {
+      "id": "roads-f048",
+      "name": "Nymphs–Pnyx saddle route",
+      "area": "Western Hills",
+      "kind": "street",
+      "period": "Late Archaic boundary stones",
+      "fit": "compatible",
+      "location": "Otryneon alignment west from the workshop street",
+      "evidence": "Rock cuttings, access to Zeus and two late Archaic inscriptions provide controls along a saddle route.",
+      "limits": "No stratified section secures the original road surface. Its status as a deme boundary is debated.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [48], §2.32, pp. 117–119, IG I³ 1055 A–B"
+    },
+    {
+      "id": "roads-f049",
+      "name": "Piraeus Street",
+      "area": "Melite",
+      "kind": "street",
+      "period": "Fifth-century road, disputed extension date",
+      "fit": "compatible",
+      "location": "Peiraic Gate by Irakleidon, Artemis Aristoboule junction, Thiseio and Marble Workers",
+      "evidence": "An oblique gate followed the older line. The reported crossing width is about 6 m. Young documents fifth-century road west of the drain.",
+      "limits": "Stop at the workshop junction. Young dates the 8.60 m bridge to the early fourth century. An earlier crossing is debated.",
+      "sources": [
+        "roads-fic",
+        "roads-young"
+      ],
+      "locator": "Ficuciello [49], §2.33, figs. 15, 22 and Young pp. 150–151, 164"
+    },
+    {
+      "id": "roads-f050",
+      "name": "Peiraic outer branch",
+      "area": "Peiraic Gate",
+      "kind": "street",
+      "period": "Undated in the synthesis",
+      "fit": "uncertain",
+      "location": "Near Poulopoulou 43 and 45–47 at Dimophontos",
+      "evidence": "A roughly 5 m southwest branch splits at right angles shortly beyond the gate.",
+      "limits": "A connection to the exterior of the northern Long Wall is plausible. Verify its date and course independently.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [50], §2.33.2, p. 121 and n. 667"
+    },
+    {
+      "id": "roads-f051",
+      "name": "Akamantos diagonal",
+      "area": "Melite",
+      "kind": "street",
+      "period": "Undated conjecture",
+      "fit": "uncertain",
+      "location": "Toward the proposed Demiai gates from Thiseio",
+      "evidence": "Travlos suggested an additional route near the modern Akamantos alignment.",
+      "limits": "No secure excavation control for the full route or its association with executions.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [51], §2.34, n. 682"
+    },
+    {
+      "id": "roads-f052",
+      "name": "Artemis Aristoboule side street",
+      "area": "Melite",
+      "kind": "street",
+      "period": "Undated in surveyed excerpt",
+      "fit": "uncertain",
+      "location": "Nileos and Irakleidon beside Artemis sanctuary",
+      "evidence": "Excavation identified a short roughly 4 m lane with conduit in front of the sanctuary, joining Piraeus Street.",
+      "limits": "Its destination at a particular gate is inferred.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [52], §2.34, fig. 22"
+    },
+    {
+      "id": "roads-f053",
+      "name": "Shrine alignment",
+      "area": "Heptachalkon",
+      "kind": "street",
+      "period": "Late Archaic shrines",
+      "fit": "uncertain",
+      "location": "Parallel to Piraeus Street at reconstructed junctions with routes 56 and 57",
+      "evidence": "Two small square shrines align with a proposed street.",
+      "limits": "Shrine orientations constrain a hypothesis. They do not prove completed street edges.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [53], §2.35, figs. 23, 66"
+    },
+    {
+      "id": "roads-f054",
+      "name": "Amphiktyonos route",
+      "area": "Heptachalkon",
+      "kind": "street",
+      "period": "Documented from fourth century BCE",
+      "fit": "uncertain",
+      "location": "Between Amphiktyonos, Vasilis and Poulopoulou",
+      "evidence": "Three exposures record 3.5 to 5 m widths parallel to Piraeus Street.",
+      "limits": "An earlier line and eventual postern are unverified.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [54], §2.35, n. 687"
+    },
+    {
+      "id": "roads-f055",
+      "name": "Northern parallel",
+      "area": "Heptachalkon",
+      "kind": "street",
+      "period": "Hellenistic frontage",
+      "fit": "uncertain",
+      "location": "Near Poulopoulou 10 and 18 and Aktaiou",
+      "evidence": "A corner building and similarly oriented structures suggest a street parallel to Piraeus Street.",
+      "limits": "The documented building phase is later. No matching fifth-century frontage is assumed.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [55], §2.35, n. 688"
+    },
+    {
+      "id": "roads-f056",
+      "name": "Irakleidon cross street",
+      "area": "Heptachalkon",
+      "kind": "street",
+      "period": "Mixed evidence",
+      "fit": "uncertain",
+      "location": "Between Irakleidon and Vasilis",
+      "evidence": "A northeast–southwest road crosses the Piraeus alignment at right angles.",
+      "limits": "The extension to the Hellenistic corner and dating of the earlier junction remain uncertain.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [56], §2.35, n. 689"
+    },
+    {
+      "id": "roads-f057",
+      "name": "Second shrine cross axis",
+      "area": "Heptachalkon",
+      "kind": "street",
+      "period": "Late Archaic indirect clue",
+      "fit": "uncertain",
+      "location": "Across route 53 at a proposed shrine corner",
+      "evidence": "The second small shrine constrains a possible transverse axis in a relatively regular quarter.",
+      "limits": "No measured width for 406. Verify any roadway against the trench record.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [57], §2.35, figs. 23, 66"
+    },
+    {
+      "id": "roads-f058",
+      "name": "Sacred Way",
+      "area": "Kerameikos",
+      "kind": "street",
+      "period": "Fifth-century bank road",
+      "fit": "compatible",
+      "location": "Left bank of Eridanos to Sacred Gate and Eleusis",
+      "evidence": "Pedestrians and carts followed the south bank, with the water passage north of the road through the gate. Reused sculpture formed part of an early road surface.",
+      "limits": "Separate later river diversions and the junction toward the Dipylon. The inner approach was disturbed by rail works.",
+      "sources": [
+        "roads-fic",
+        "roads-companion",
+        "roads-oxford"
+      ],
+      "locator": "Ficuciello [58], §2.36, figs. 25–27 and Companion p. 50"
+    },
+    {
+      "id": "roads-f059",
+      "name": "Transverse river road and bridge",
+      "area": "Kerameikos",
+      "kind": "street",
+      "period": "Fourth century BCE",
+      "fit": "excluded",
+      "location": "North from the Sacred Way across the Eridanos outside the wall",
+      "evidence": "A bridge and side road linked the outbound corridors before a subsequent westward shift.",
+      "limits": "Exclude this bridge and its successor from 406.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [59], §2.36.4, n. 716"
+    },
+    {
+      "id": "roads-f060",
+      "name": "Street of the Tombs",
+      "area": "Kerameikos",
+      "kind": "street",
+      "period": "Classical cemetery route",
+      "fit": "uncertain",
+      "location": "Southwest fork near the Tritopatreion",
+      "evidence": "A branch follows the river bend while the Sacred Way continues northwest.",
+      "limits": "Test pre-406 frontage limits individually. Later enclosures and a proposed bridge are not anchors.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [60], §2.36.4, fig. 26"
+    },
+    {
+      "id": "roads-f061",
+      "name": "Old Academy cart route",
+      "area": "Academy",
+      "kind": "street",
+      "period": "Classical and Hellenistic cemetery context",
+      "fit": "uncertain",
+      "location": "Near Sacred Way and Peiraios, northwest parallel to the avenue",
+      "evidence": "Wheel ruts and at least five surfaces mark a separate route about 5 m wide amid cemetery plots.",
+      "limits": "Do not merge this road into the broad Dipylon avenue. Verify the first used surface.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [61], §2.36.5, fig. 28"
+    },
+    {
+      "id": "roads-f062",
+      "name": "Panathenaic Way",
+      "area": "Agora",
+      "kind": "street",
+      "period": "Fifth-century surface, successive renewals",
+      "fit": "compatible",
+      "location": "Dipylon to northwest Agora entrance and southeast ascent to Acropolis",
+      "evidence": "Over thirty surfaces on the northwest approach and early gravel beds constrain the corridor. A width near 10 m is reported for early phases.",
+      "limits": "The visible diagonal and 29 m widening cannot be fixed to 406. Avoid the Roman paved ascent.",
+      "sources": [
+        "roads-fic",
+        "roads-panathenaic",
+        "roads-companion",
+        "roads-shear"
+      ],
+      "locator": "Ficuciello [62], §2.37.4–6, figs. 29–31, EFA site account and Shear fig. 2"
+    },
+    {
+      "id": "roads-f063",
+      "name": "Peiraios suburban cross-route",
+      "area": "Outer Kerameikos",
+      "kind": "street",
+      "period": "Classical to Roman",
+      "fit": "uncertain",
+      "location": "Peiraios 82 at Salaminos northwest of Dipylon",
+      "evidence": "Worn surfaces indicate cross traffic along a different suburban route toward Piraeus.",
+      "limits": "Original margins unknown. The final 3 m width cannot be used for 406.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [63], §2.38, n. 817"
+    },
+    {
+      "id": "roads-f064",
+      "name": "West Road",
+      "area": "Agora",
+      "kind": "street",
+      "period": "Established by late Archaic period",
+      "fit": "compatible",
+      "location": "From northwest Dromos junction before Royal Stoa to Tholos",
+      "evidence": "The drainage line runs along the west side of the square. An in-situ boundary stone defines the fork at Marble Workers.",
+      "limits": "Retain access to civic buildings. The drain axis alone cannot fix either road edge.",
+      "sources": [
+        "roads-fic",
+        "roads-shear"
+      ],
+      "locator": "Ficuciello [64], §2.39, fig. 39 and n. 818, Agora I 5510. Shear fig. 2"
+    },
+    {
+      "id": "roads-f065",
+      "name": "Kolonos Hippios route",
+      "area": "Northwest Agora",
+      "kind": "street",
+      "period": "Archaic and early fifth-century levels",
+      "fit": "compatible",
+      "location": "Between the Poikile and proposed Aphrodite sanctuary toward Metaxourgeio",
+      "evidence": "Urban width around 3.5–4 m beside shops. Suburban early fifth-century levels around 5 m wide.",
+      "limits": "Do not use the 2.6 m Byzantine constriction. Keep the gate name provisional.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [65], §2.40, figs. 39–40 and n. 840"
+    },
+    {
+      "id": "roads-f066",
+      "name": "Agiou Philippou axis",
+      "area": "Northwest Agora",
+      "kind": "street",
+      "period": "Undated",
+      "fit": "uncertain",
+      "location": "At Agiou Philippou near the northwest Agora entrance",
+      "evidence": "A winding northeast–southwest street ran beside the foundations of a large structure.",
+      "limits": "The extension to Acharnai and southern junction at the procession route are proposals. Width unknown.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [66], §2.41, nn. 845–849"
+    },
+    {
+      "id": "roads-f067",
+      "name": "Avissynias branch",
+      "area": "Northwest Agora",
+      "kind": "street",
+      "period": "Fifth–fourth century BCE channel",
+      "fit": "uncertain",
+      "location": "Avissynias Square near proposed Herakles sanctuary",
+      "evidence": "A northwest–southeast fork from route 66 had a poros channel on the south and two associated surfaces.",
+      "limits": "The broad conduit date does not fix the street edge or identify the sanctuary.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [67], §2.42, n. 850"
+    },
+    {
+      "id": "roads-f068",
+      "name": "Christokopidou lane",
+      "area": "Psyrri",
+      "kind": "street",
+      "period": "Late Archaic or Classical neighbouring building",
+      "fit": "uncertain",
+      "location": "Between Christokopidou and Arionos",
+      "evidence": "A 2.65 m lane ran alongside an eastern structure. Amphorae protected a double-U conduit.",
+      "limits": "Check pipe chronology separately. Building foundations alone cannot date every street layer.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [68], §2.43, immediately before fig. 42"
+    },
+    {
+      "id": "roads-f069",
+      "name": "Aischylou diagonal",
+      "area": "Psyrri",
+      "kind": "street",
+      "period": "Classical conduit",
+      "fit": "uncertain",
+      "location": "Aischylou 31 at route 72",
+      "evidence": "A short 5 m paved section has polygonal margins and a northeast–southwest bearing.",
+      "limits": "The proposed link between gates and the date of paving are uncertain. Do not generalise the paving.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [69], §2.44, fig. 42"
+    },
+    {
+      "id": "roads-f070",
+      "name": "Sachtouri lane",
+      "area": "Psyrri",
+      "kind": "street",
+      "period": "Hellenistic and later",
+      "fit": "excluded",
+      "location": "Sachtouri 5",
+      "evidence": "A 16 m long, 3 m wide east–west stretch preserved five successive surfaces.",
+      "limits": "The earliest reported surface is too late for the 406 model.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [70], §2.45, Sachtouri 5"
+    },
+    {
+      "id": "roads-f071",
+      "name": "Northwest residential branch",
+      "area": "Psyrri",
+      "kind": "street",
+      "period": "Classical residential context, early fourth-century drain",
+      "fit": "uncertain",
+      "location": "Agiou Theklas at route 73",
+      "evidence": "An approximately 4 m street through a residential block branched northwest without sidewalks.",
+      "limits": "The gate destination and a pre-406 surface need confirmation. Avoid the fourth-century drain.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [71], §2.46, fig. 43"
+    },
+    {
+      "id": "roads-f072",
+      "name": "Aischylou cross lane",
+      "area": "Psyrri",
+      "kind": "street",
+      "period": "Uncertain chronology",
+      "fit": "uncertain",
+      "location": "Aischylou 31",
+      "evidence": "A lane with a central channel meets route 69 at right angles.",
+      "limits": "No secure width. Avoid extending an inferred line between distant trenches.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [72], §2.47, fig. 42"
+    },
+    {
+      "id": "roads-f073",
+      "name": "Northern approaches from the Agora",
+      "area": "Northeast Agora",
+      "kind": "street",
+      "period": "Classical commercial frontage",
+      "fit": "compatible",
+      "location": "From the square through shops toward Agiou Theklas north of Ermou",
+      "evidence": "A 7 m approach near the Agora and a section just over 5 m farther north constrain a branching commercial street.",
+      "limits": "The junctions beyond the trenches require interpolation. Do not add the later 4 m constriction or basilica closure.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [73], §2.48, fig. 43, nn. 855–859"
+    },
+    {
+      "id": "roads-f074",
+      "name": "Karamanou fork",
+      "area": "Northern city",
+      "kind": "street",
+      "period": "Classical to Byzantine",
+      "fit": "uncertain",
+      "location": "Vyssis and Voreou by the altar of Zeus Phratrios and Athena Phratria",
+      "evidence": "A 3 m northeast–southwest street reaches a fork near the altar.",
+      "limits": "No isolated 406 surface. Use a local junction, not a straight line to a named gate.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [74], §2.49, fig. 44"
+    },
+    {
+      "id": "roads-f075",
+      "name": "Northeast gate approach",
+      "area": "Northern city",
+      "kind": "street",
+      "period": "Classical through Roman roadside buildings",
+      "fit": "uncertain",
+      "location": "From Karamanou past Agion Theodoron toward Dragatsaniou",
+      "evidence": "Oriented structures and street fragments suggest northeastward circulation.",
+      "limits": "The surviving Hellenistic building and later defenses cannot establish a fifth-century gate.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [75], §2.50, pp. 167–168"
+    },
+    {
+      "id": "roads-f076",
+      "name": "Karytsi north–south street",
+      "area": "Eastern city",
+      "kind": "street",
+      "period": "Early fifth century BCE onward",
+      "fit": "compatible",
+      "location": "Southeast of Karytsi Square",
+      "evidence": "Seven surfaces indicate repeated use of a north–south passage on the east side of the city.",
+      "limits": "Only later edges support the 3.35–3.40 m figure. Do not assign that width to 406.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [76], §2.51, p. 168"
+    },
+    {
+      "id": "roads-f077",
+      "name": "Adrianou northward route",
+      "area": "Plaka",
+      "kind": "street",
+      "period": "Undated first layout",
+      "fit": "uncertain",
+      "location": "Adrianou 103–150 to Flessa and Mitropoleos Square",
+      "evidence": "Road metal and successive western margins run slightly east of the modern alignment. A possible northern continuation has two channels.",
+      "limits": "The Acharnian destination and early width remain inferred.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [77], §2.52, fig. 45"
+    },
+    {
+      "id": "roads-f078",
+      "name": "Eridanos and Mesogaia approach",
+      "area": "Eastern city",
+      "kind": "street",
+      "period": "Late fifth-century activity, later rebuild",
+      "fit": "uncertain",
+      "location": "From proposed Poikile vicinity toward Syntagma and Amalias",
+      "evidence": "Excavations outside the wall revealed many rutted surfaces by a late fifth to early fourth-century metalworking district.",
+      "limits": "The entire inner bank alignment is conjectural. Do not apply the later 7 m road to 406.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [78], §2.53, nn. 875–888"
+    },
+    {
+      "id": "roads-f079",
+      "name": "Lane under the later library",
+      "area": "Monastiraki",
+      "kind": "street",
+      "period": "Pre-Hadrianic",
+      "fit": "uncertain",
+      "location": "Under the southern part of the propylon of Hadrian’s Library",
+      "evidence": "An east–west street is shown between two houses parallel to the route farther south.",
+      "limits": "Check house and street phases before dating this line to the fifth century.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [79], §2.54, fig. 48"
+    },
+    {
+      "id": "roads-f080",
+      "name": "Northern edge street",
+      "area": "Northern Agora",
+      "kind": "street",
+      "period": "Pre-Hellenistic street, later realignments",
+      "fit": "uncertain",
+      "location": "From the altar vicinity eastward between Adrianou and the modern railway",
+      "evidence": "A broad passage about 7.5 m across bounded the square near commercial buildings and the court area.",
+      "limits": "Outer extension to the Diochares Gate is proposed. Verify the date of the measured width.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [80], §2.55, n. 900"
+    },
+    {
+      "id": "roads-f081",
+      "name": "Eastern Adrianou fork",
+      "area": "Plaka",
+      "kind": "street",
+      "period": "Undated",
+      "fit": "uncertain",
+      "location": "From Venizelou Palaiologou toward Flessa and Nikodimou",
+      "evidence": "A proposed branch from route 80 follows the Adrianou direction.",
+      "limits": "The ultimate gate or postern north of Lamachou is unresolved.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [81], §2.55, nn. 909–911"
+    },
+    {
+      "id": "roads-f082",
+      "name": "Lamachou exit",
+      "area": "Eastern wall",
+      "kind": "street",
+      "period": "Multiple phases, uncertain earliest date",
+      "fit": "uncertain",
+      "location": "Nikodimou and Lamachou to Amalias",
+      "evidence": "An eastern extramural segment had thirteen superposed surfaces. A narrow passage also crossed a defensive ditch.",
+      "limits": "The ditch and crossing are separate chronological questions. No moat bridge should be assumed for 406.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [82], §2.56, nn. 915–917"
+    },
+    {
+      "id": "roads-f083",
+      "name": "Broad commercial street",
+      "area": "Eastern Agora",
+      "kind": "street",
+      "period": "Fifth century BCE onward",
+      "fit": "compatible",
+      "location": "Eastward from Agora toward the site of the future Roman market",
+      "evidence": "The Classical roadway 5–6 m across fronted shops to its south. Later Ionic porticoes displaced these buildings.",
+      "limits": "Use the earlier shop edges. The long extension to Tripods is disputed.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [83], §2.57, figs. 50–52"
+    },
+    {
+      "id": "roads-f084",
+      "name": "Pantainos library site lane",
+      "area": "Eastern Agora",
+      "kind": "street",
+      "period": "Roman",
+      "fit": "excluded",
+      "location": "Between the future library and southeast stoa",
+      "evidence": "An elevated east–west street measured 3–4 m across and carried a later terracotta conduit.",
+      "limits": "Only Roman levels were recorded. Exclude this arrangement.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [84], §2.58, figs. 55–56"
+    },
+    {
+      "id": "roads-f085",
+      "name": "South Road",
+      "area": "South Agora",
+      "kind": "street",
+      "period": "Archaic and Classical road",
+      "fit": "compatible",
+      "location": "Between South Stoa I and houses at the northern foot of Areopagus",
+      "evidence": "A roughly 6–7 m road served houses and shops to the south. North–south lanes divided the residential strip toward Apollodorou.",
+      "limits": "Avoid later house encroachment and an unverified connection across the drain to Piraeus Street.",
+      "sources": [
+        "roads-fic",
+        "roads-young",
+        "roads-shear"
+      ],
+      "locator": "Ficuciello [85], §2.59, figs. 57–59 and Young p. 150, Shear fig. 2"
+    },
+    {
+      "id": "roads-f086",
+      "name": "Aqueduct street",
+      "area": "Eleusinion",
+      "kind": "street",
+      "period": "Sixth century BCE onward",
+      "fit": "compatible",
+      "location": "From Panathenaic Way east along north of Eleusinion",
+      "evidence": "An unpaved corridor near an early aqueduct progressively narrowed from about 6 to 4 m.",
+      "limits": "The eastern destination is uncertain and the dimensions cannot be interpolated by year.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [86], §2.60, fig. 61"
+    },
+    {
+      "id": "roads-f087",
+      "name": "Apollodorou street",
+      "area": "Areopagus",
+      "kind": "street",
+      "period": "Late Archaic and Classical",
+      "fit": "compatible",
+      "location": "Northeastern slope of Areopagus south of the residential strip",
+      "evidence": "A northwest–southeast street followed a domestic quarter opposite South Road. A short stretch at the junction survives.",
+      "limits": "Its width at the excavated entrance remains unknown. Use local slope and plot fronts as constraints.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [87], §2.61, pp. 191–192"
+    },
+    {
+      "id": "roads-f088",
+      "name": "Upper South Road",
+      "area": "Areopagus",
+      "kind": "street",
+      "period": "Late Antique frontage, uncertain earlier use",
+      "fit": "uncertain",
+      "location": "From Apollodorou toward Panathenaic Way near Eleusinion",
+      "evidence": "A roughly 4 m branch was exposed in association with terraced houses.",
+      "limits": "The identified domestic context is later. Verify earlier levels independently.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [88], §2.61, n. 971"
+    },
+    {
+      "id": "roads-f089",
+      "name": "Pass between Areopagus and Acropolis",
+      "area": "Areopagus",
+      "kind": "street",
+      "period": "Undated hypothesis",
+      "fit": "uncertain",
+      "location": "Between the steep slopes toward the Muses junction",
+      "evidence": "The natural depression suggests a path from the western edge of the Panathenaic route.",
+      "limits": "Topographic inference only. Neither the entire route nor the court entrance is excavated.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [89], §2.62, p. 192"
+    },
+    {
+      "id": "roads-f090",
+      "name": "Hypapanti street",
+      "area": "Eleusinion",
+      "kind": "street",
+      "period": "First–second centuries CE",
+      "fit": "excluded",
+      "location": "South side of the sanctuary off Panathenaic Way",
+      "evidence": "An unpaved 3.5 m road accompanied a Roman stoa and water conduit.",
+      "limits": "The exposed line is Roman. Do not close a hypothetical fifth-century ring with it.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [90], §2.63, figs. 60–61"
+    },
+    {
+      "id": "roads-f091",
+      "name": "Areos–Athinas axis",
+      "area": "Monastiraki",
+      "kind": "street",
+      "period": "Roman surfaced crossing",
+      "fit": "uncertain",
+      "location": "Opposite western edge of later Roman Agora at Areos and Poikilis",
+      "evidence": "A 4.4 m rutted intersection paved with poros provides a later control.",
+      "limits": "The route’s earlier presence and extensions uphill and north are unproven.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [91], §2.64, figs. 51, 55"
+    },
+    {
+      "id": "roads-f092",
+      "name": "Vlachava segment and proposed Panos line",
+      "area": "Monastiraki",
+      "kind": "street",
+      "period": "Second half of fifth to early fourth century BCE",
+      "fit": "uncertain",
+      "location": "Vlachava 6 and possible projection beneath the later Roman Agora",
+      "evidence": "Excavation identified a short north–south surface. A drainage line and access ramp farther south are possible alignment clues.",
+      "limits": "Width unknown. A continuous route to the northern wall cannot be assumed.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [92], §2.65, n. 986"
+    },
+    {
+      "id": "roads-f093",
+      "name": "Aiolou approach",
+      "area": "Monastiraki",
+      "kind": "street",
+      "period": "Undated origin",
+      "fit": "uncertain",
+      "location": "Near Aiolou 65 heading toward the Acharnian gate area",
+      "evidence": "A short road and the alignment of later buildings suggest north–south movement.",
+      "limits": "The later building projects might themselves have created this line.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [93], §2.66, Aiolou 65"
+    },
+    {
+      "id": "roads-f094",
+      "name": "Northwest branch toward Acharnai",
+      "area": "Kotzia",
+      "kind": "street",
+      "period": "First half of fifth century BCE onward",
+      "fit": "compatible",
+      "location": "From Aiolou and Sophokleous through Kotzia Square",
+      "evidence": "A northwest–southeast approach ran about 5 m across, locally 3.3–3.4 m, crossing the older diagonal.",
+      "limits": "Later bridge widths are inappropriate. Do not extrapolate the gate name to every northern exit.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [94], §2.67, figs. 62–63"
+    },
+    {
+      "id": "roads-f095",
+      "name": "Older northeast diagonal",
+      "area": "Kotzia",
+      "kind": "street",
+      "period": "Late sixth century BCE onward",
+      "fit": "compatible",
+      "location": "On the general axis of Streït through Kotzia Square",
+      "evidence": "A 4.5–4.8 m road ran southwest–northeast across the line toward Acharnai.",
+      "limits": "A separate opening west of the Acharnian gate is possible but not secured.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [95], §2.67, fig. 63"
+    },
+    {
+      "id": "roads-f096",
+      "name": "Northern edge trace",
+      "area": "Kotzia",
+      "kind": "street",
+      "period": "Undated",
+      "fit": "uncertain",
+      "location": "West of the Aiolou route in the Kotzia intersection area",
+      "evidence": "An eastern edge suggests another north–south street beyond a transverse branch.",
+      "limits": "Verify against the original plan. The text repeats number 95 where the section groups three axes and an earlier note mentions 96.",
+      "sources": [
+        "roads-fic"
+      ],
+      "locator": "Ficuciello [96], §2.64 n. 985 and 2.67, fig. 63"
+    },
+    {
+      "id": "roads-f097",
+      "name": "Outer curtain road",
+      "area": "City wall",
+      "kind": "street",
+      "period": "Hellenistic fortification layout",
+      "fit": "excluded",
+      "location": "Between wall and forward defenses, including Th4 and Th27",
+      "evidence": "Seventeen documented exposures, 4.5–6 m breadth and wheel tracks at two sites belong to the perimeter system.",
+      "limits": "Exclude this later package from 406. Treat internal fragments and any earlier maintenance paths separately.",
+      "sources": [
+        "roads-fic",
+        "roads-wall"
+      ],
+      "locator": "Ficuciello [97], §2.67, fig. 62 and Theocharaki, Appendix 1, Ring Roads, Th4 and Th27"
+    },
+    {
+      "id": "roads-academy",
+      "name": "Outer Kerameikos avenue to the Academy",
+      "area": "Kerameikos",
+      "kind": "street",
+      "period": "Proposed expansion in last quarter of fifth century BCE",
+      "fit": "compatible",
+      "location": "Northwest from the Dipylon to the Academy",
+      "evidence": "The excavators report over 40 m of public space outside the gate, still broad 70 m out, narrowing to 18 m at the outer passage. This was also a space for events.",
+      "limits": "The fifth-century date of the expansion is a proposal. Do not project the full clear width to the Academy or add the ca. 350 BCE markers.",
+      "sources": [
+        "roads-dai",
+        "roads-fic",
+        "roads-oxford"
+      ],
+      "locator": "DAI, Space & Time, Aussehen der Straße and Funktion der Straße. Ficuciello [62], §2.37.7"
+    },
+    {
+      "id": "roads-inner-curtain",
+      "name": "Inner curtain road fragments",
+      "area": "City wall",
+      "kind": "street",
+      "period": "Mixed and undated wall-associated surfaces",
+      "fit": "uncertain",
+      "location": "Inside the city wall, including Aiolou and Sophokleous",
+      "evidence": "Nine locations preserve short routes parallel to the wall with three to six surfaces in the recorded sequences.",
+      "limits": "Do not infer a complete circuit in 406. Keep the northern residential collector in a different category.",
+      "sources": [
+        "roads-wall",
+        "roads-fic"
+      ],
+      "locator": "Theocharaki, Appendix 1, Ring Roads, Th9, Th12–13, Th16, Th27, Th34, Th43, Th99, T101. Ficuciello fig. 62"
+    },
+    {
+      "id": "roads-parthenonos",
+      "name": "Parthenonos drainage alley",
+      "area": "South Acropolis",
+      "kind": "street",
+      "period": "Undated in synthesis",
+      "fit": "uncertain",
+      "location": "Parthenonos 19–25",
+      "evidence": "Excavation cited as an example of a narrow passage carrying runoff downhill. Such passages can distinguish a drain from a street traversable by carts.",
+      "limits": "Verify the dating, surface and direction on the excavation plan before adopting this specific alley.",
+      "sources": [
+        "roads-companion"
+      ],
+      "locator": "Costaki and Theocharaki p. 51, n. 5 and Web Map 4.1, citing ArchDelt 29 (1973–1974) B, pp. 44–47"
+    }
+  ]
+}

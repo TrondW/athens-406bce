@@ -2,9 +2,22 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {BoxGeometry,Vector3} from 'three/webgpu';
-import {facadeGrid,surfaceKey,readFrontLight} from '../src/streaming/facade-light.js';
+import {facadeGrid,facadeValues,surfaceKey,readFrontLight} from '../src/streaming/facade-light.js';
 import {animalBase} from '../src/city/athens_living_props.js';
 import {prizeParts} from "../src/city/athens_roads.js";
+
+test('only neutral interior vertices can move without invalidating the street transfer',()=>{
+  const reference=new BoxGeometry(.22,.20,.24).translate(0,.10,-.78).toNonIndexed();
+  const field=new Uint8Array(2*reference.attributes.position.count).fill(255);
+  const lookup=new Map([[surfaceKey(reference),field]]);
+  const old=()=>({reference,front:0});
+  const moved=reference.clone().translate(.2,0,-.12);
+  assert.equal(facadeValues(moved,lookup,old),field);
+  assert.equal(facadeValues(reference.clone().translate(0,0,.72),lookup,old),undefined);
+  field[5]=246;
+  assert.equal(facadeValues(moved,lookup,old),undefined);
+  assert.equal(facadeValues(reference,lookup,old),field);
+});
 
 test('the plaster grid preserves the winding, UVs, bounds and surface area of the original box',()=>{
   const source=new BoxGeometry(4,2,.4).translate(0,1,5).toNonIndexed();

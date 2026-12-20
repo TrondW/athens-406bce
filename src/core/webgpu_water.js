@@ -7,7 +7,7 @@
 //   - Pure physical Schlick Fresnel (`F0 = 0.02`, zero steep-angle over-reflection in W04 foreground)
 //   - Razor-sharp 1-2px pinpoint micro-facet GGX liquid-diamond solar glints (ZERO soft white blobs!)
 //   - Bridge-arch shadow-masked river caustics (W01), crystal clear wet-stone aqueduct/drain optics (W08/W09)
-//   - 512x512 DEM-baked Euclidean coastline bathymetry + crystal golden-sand shallow coves + strictly
+//   - Mesh-aligned coastline bathymetry + crystal golden-sand shallow coves + strictly
 //     submerged Posidonia seagrass + crisp multi-band lacy surf foam + visible non-periodic Etesian ocean
 //     swells + deep Mediterranean sapphire + seamless outward alpha dissolve into live 4K PureSky HDRI!
 import * as THREE from 'three/webgpu';
@@ -210,7 +210,7 @@ export function createWetStoneBasinMaterial({
 }
 
 // ===========================================================================
-// 3. REAL DEM-BAKED 512x512 COASTLINE BATHYMETRY TEXTURE (58m CELL ACCURACY!)
+// 3. COASTLINE BATHYMETRY TEXTURE
 // ===========================================================================
 export function buildSeaBathymetryTexture(macroElevFn, {
   halfExtent = 15000,
@@ -221,53 +221,20 @@ export function buildSeaBathymetryTexture(macroElevFn, {
   const cellM = (halfExtent * 2) / (N - 1);
   const elev = new Float32Array(N * N);
   const distCells = new Float32Array(N * N);
-  const landMask = new Float32Array(N * N);
   const INF = 1e6;
 
   for (let j = 0; j < N; j++) {
     const z = -halfExtent + j * cellM;
     for (let i = 0; i < N; i++) {
       const x = -halfExtent + i * cellM;
-      let y = macroElevFn(x, z);
-      // Mirror buildTerrainGridGeometry's Phaleron lagoon-berm fill so bathymetry matches the ACTUAL rendered beach mesh!
-      if (x > -3850 && x < -2550 && z > 2800 && z < 4100 && y < 0.45 && y > -1.4) {
-        y = Math.max(y, 0.48);
-      }
-      elev[j * N + i] = y;
+      // The height field already resolves the Halipedon and the harbour
+      // necks. Applying the old lagoon fill here closes navigable water.
+      elev[j * N + i] = macroElevFn(x, z);
     }
-  }
-
-  // Mirror buildTerrainGridGeometry's 5-pass Gaussian coastal smoothing so `shoreProx = 1.0` locks PIXEL-EXACT to the rendered shoreline!
-  const tmpElev = new Float32Array(N * N);
-  for (let pass = 0; pass < 5; pass++) {
-    for (let j = 0; j < N; j++) {
-      for (let i = 0; i < N; i++) {
-        const idx = j * N + i;
-        const yc = elev[idx];
-        if (yc > -14.0 && yc < 16.0 && i > 0 && i < N - 1 && j > 0 && j < N - 1) {
-          const w = 1.0 - Math.min(1.0, Math.abs(yc) / 16.0);
-          const avg = (
-            elev[(j - 1) * N + i] +
-            elev[(j + 1) * N + i] +
-            elev[j * N + i - 1] +
-            elev[j * N + i + 1] +
-            elev[(j - 1) * N + i - 1] * 0.5 +
-            elev[(j - 1) * N + i + 1] * 0.5 +
-            elev[(j + 1) * N + i - 1] * 0.5 +
-            elev[(j + 1) * N + i + 1] * 0.5
-          ) / 6.0;
-          tmpElev[idx] = yc * (1.0 - w * 0.65) + avg * (w * 0.65);
-        } else {
-          tmpElev[idx] = yc;
-        }
-      }
-    }
-    elev.set(tmpElev);
   }
 
   for (let i = 0; i < N * N; i++) {
     const isLand = elev[i] > seaLevel + 0.02;
-    landMask[i] = isLand ? 1.0 : 0.0;
     distCells[i] = isLand ? 0.0 : INF;
   }
 
@@ -1214,7 +1181,7 @@ export function createCalmTroughWaterMaterial({
 
 // ===========================================================================
 // 10. FACTORY 5: SARONIC GULF / PHALERON BAY / SALAMIS AEGEAN SEA MATERIAL
-//     - 512x512 DEM bathymetry + sub-meter `shoreProx` channel -> crisp animated lacy white surf
+//     - Coastal bathymetry + `shoreProx` channel -> crisp animated lacy white surf
 //       & receding swash foam hugging EVERY Phaleron cove, sandbar & Salamis beach!
 //     - Pure luminous golden sand + crystal turquoise in shallow coves (`< 1.4m`), Posidonia seagrass
 //       strictly underwater in deeper shelf water (`> 1.5m` & `> 95m` offshore — zero murky puddles!)
@@ -1243,9 +1210,10 @@ export function createAegeanSeaOpticalMaterial(seaBathymetryTex, { halfExtent = 
   const viewDir = normalize(toCam);
   const t = time.mul(0.45);
 
-  // Sample 512x512 DEM coastline bathymetry over [-halfExtent, +halfExtent]^2
-  const invSpan = float(1.0 / (halfExtent * 2.0));
-  const bathyUV = clamp(vec2(wp.x, wp.z).add(halfExtent).mul(invSpan), float(0.001), float(0.999));
+  // Samples include both domain edges. Address the corresponding
+  // texel centres to avoid a half-cell jump in coastal swash.
+  const size=seaBathymetryTex.image.width;
+  const bathyUV=vec2(wp.x,wp.z).mul((size-1)/(size*halfExtent*2)).add(.5);
   const bathy = texture(seaBathymetryTex, bathyUV);
 
   const inDomX = float(1.0).sub(smoothstep(float(halfExtent * 0.94), float(halfExtent * 1.0), abs(wp.x)));

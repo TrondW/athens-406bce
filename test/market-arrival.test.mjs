@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Vector3} from 'three/webgpu';
-import {copyistStand,jarVisit,marketArrival} from '../src/living/market-arrival.js';
+import {copyistStand,jarVisit,marketArrival,hydriaView} from '../src/living/market-arrival.js';
+import {hydriaGeometry} from '../src/living/market.js';
 import {speaker} from '../src/living/song.js';
 import {cameras} from '../tools/city-views.mjs';
 
@@ -42,4 +43,22 @@ test('the journal returns to the same clear view used to inspect the jar',()=>{
   assert.ok(direction.dot(camera.getWorldDirection(new Vector3()))>.99);
   assert.deepEqual(cameras.jar,jarVisit);
   assert.deepEqual(cameras.hydria,jarVisit);
+});
+
+test('the entire painted jar clears the viewport and the portrait caption throughout inspection',()=>{
+  const vessel=hydriaGeometry().rotateY(-1.01).attributes.position;
+  const pt=new Vector3();
+  for(const [aspect,wide] of [[16/9,true],[4/3,true],[9/16,false],[9/20,false]]){
+    for(let time=0;time<=13;time+=.5){
+      const shot=hydriaView(time,aspect,wide);
+      const camera=new PerspectiveCamera(shot.vfov,aspect,.035,20);
+      camera.position.fromArray(shot.eye);
+      camera.lookAt(new Vector3(...shot.target));camera.updateMatrixWorld();
+      for(let i=0;i<vessel.count;i++){
+        pt.fromBufferAttribute(vessel,i).project(camera);
+        assert.ok(Math.abs(pt.x)<.96&&Math.abs(pt.y)<.96&&Math.abs(pt.z)<1);
+        if(!wide)assert.ok(pt.y>.10);
+      }
+    }
+  }
 });

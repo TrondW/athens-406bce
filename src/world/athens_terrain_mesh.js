@@ -1,3 +1,7 @@
+import {buildPortModel} from './port-model.js';
+import {refineHarbours,basinSampler} from './harbour-terrain.js';
+import {carveAtticRivers,buildAtticRivers} from './attic-rivers.js';
+import {terraceCut,refineNorthTerrain} from './house-terraces.js';
 // WebGPU + TSL Georeferenced Attica Terrain (Core 2.4km + Macro 30km), Sculpted 3D Attic Limestone
 // Cliff Crag Buttresses & Saronic Gulf Aegean Sea.
 // Samples real 4K/2K CC0 Poly Haven photographic PBR maps (`stony_dirt_path` 4K, `marble_cliff_01` 2K,
@@ -6,8 +10,16 @@
 // with dual-scale anti-tiling horizontal-stratified Attic limestone cliffs, rich Mediterranean hillside
 // woodland ground cover, worn cart tracks, sharp mountain ridges, and animated Aegean Sea waves.
 import * as THREE from 'three/webgpu';
+import { slopeWalks } from '../city/peripatos-route.js';
+import { hash3, vnoise3 } from '../arch/geom.js';
 import {approachTexture, showApproaches, planSpan, originX, originZ} from '../city/house-approaches.js';
+import {eridanosBed} from './eridanos-bed.js';
+import {terrainSurface} from './ground-dressing.js';
 import {terrainTiles} from './terrain-tiles.js';
+import {filterStaticCasters} from './tree-batches.js';
+import {weatheredTalus} from './limestone-talus.js';
+import {refineLongWallTerrain} from './long-wall-terrain.js';
+import {ANCIENT_ROADS,ANCIENT_STREAMS,distToPolylineWithTangent,roadTrace,roadWidthAt} from '../city/athens_master_plan.js';
 import {groveTexture,groveSpan} from './grove-contact.js';
 import {
   color, vec2, vec3, float, texture, positionLocal, positionWorld, normalWorld, cameraPosition, cameraViewMatrix,
@@ -16,7 +28,7 @@ import {
   fract, floor, step, select,
   mx_noise_float, mx_fractal_noise_float,
 } from 'three/tsl';
-import { heightAt, normalAt, slopeAt, SEA_LEVEL } from './athens_heightfield.js';
+import { getCoreGrid, heightAt, normalAt, slopeAt, SEA_LEVEL } from './athens_heightfield.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 import {
   buildSeaBathymetryTexture,
@@ -25,7 +37,7 @@ import {
   createBasinWaterMaterial,
 } from '../core/webgpu_water.js';
 import {
-  getPbrSet, sampleCliffTriplanarPbr, sampleAntiTileGroundPbr,
+  getNodePbrSet, sampleCliffTriplanarPbr, sampleAntiTileGroundPbr,
   sampleStochasticPbr, sampleStochasticColor, applyHorizontalPomUv, heightBlendWeight, voronoiPatchNoise, perturbWorldNormal,
 } from '../materials/pbr_textures.js';
 import { marbleMaterial } from '../materials/marble.js';
@@ -37,44 +49,53 @@ function cpuSmoothstep(e0, e1, x) {
   return t * t * (3 - 2 * t);
 }
 
-/** Exact 30km macro terrain elevation (shared between buildTerrainGridGeometry & DEM coastline bathymetry baker!). */
-function macroTerrainElevationAt(x, z) {
-  let y = heightAt(x, z);
-  // Organically sculpted Attica / Saronic Gulf & Eleusis Bay coastline with sweeping bays,
-  // rocky limestone headlands, and a distant Salamis/Aegina island silhouette (ZERO straight sea line!)
-  const nwProj = -x * 0.66 - z * 0.75;
-  const alongCoast = -x * 0.75 + z * 0.66;
-  const coastWarp = Math.sin(alongCoast * 0.00052 + 0.55) * 820.0
-    + Math.cos(alongCoast * 0.00128 - 0.85) * 360.0
-    + Math.sin(alongCoast * 0.00275 + 1.65) * 145.0;
-  const coastProj = nwProj + coastWarp;
-  if (coastProj > 3500) {
-    const seaT = Math.min(1, Math.max(0, (coastProj - 3500) / 2700));
-    const smoothSeaT = seaT * seaT * (3 - 2 * seaT);
-    y = y * (1 - smoothSeaT) + (-18.0) * smoothSeaT;
-    // Distant Salamis / Aegean island silhouette rising gently out of the far gulf (western flank)
-    const islU = (alongCoast - 2200) / 3600;
-    const islV = (coastProj - 10800) / 1700;
-    const islR2 = islU * islU + islV * islV;
-    if (islR2 < 1.0) {
-      const islDome = (1.0 - islR2) * (1.0 - islR2);
-      const islRidge = 0.65 + 0.35 * Math.sin(alongCoast * 0.0021 + coastProj * 0.0014);
-      y = Math.max(y, -4.0 + islDome * islRidge * 148.0);
+// Shore controls and the DEM are shared with walking and bathymetry.
+const macroTerrainElevationAt=heightAt;
+
+// The cliff sculpt displaces steep points in X and Z as well as Y.
+// Let slope-side stonework reconstruct just the adjacent terrain faces.
+export function writeCorePoint(positions,idx,x,z){
+  let px = x;
+  let pz = z;
+  let y = terraceCut(x, z, coreVertex(x, z));
+
+  if (y > 110.0 && y < 152.5) {
+    // Geometrically terrace & facet steep Acropolis limestone escarpments directly in the core mesh!
+    const acDist = Math.hypot((x + 12) / 215, (z - 4) / 145);
+    const theatreDist = Math.hypot((x - 93) * 0.94, z - 104);
+    if (acDist < 1.18 && theatreDist > 36.5) {
+      const sl = slopeAt(x, z, 2.5);
+      const wCliff = cpuSmoothstep(0.26, 0.52, sl)
+        * cpuSmoothstep(110.0, 118.0, y)
+        * cpuSmoothstep(152.8, 149.2, y);
+      if (wCliff > 0.01) {
+        // Irregular phase-warped bedding + non-uniform bastions/chimneys synced with sculpt mesh
+        const yRel = y - 130.0;
+        const dip = x * 0.055 - z * 0.035 + 2.2 * Math.sin(x * 0.017 - 0.5);
+        const warp = 1.65 * Math.sin(x * 0.036 + z * 0.028) + 0.85 * Math.cos(x * 0.082 - z * 0.064);
+        const yEff = yRel + dip + warp;
+        const phi = yEff * 0.21 + 0.34 * Math.sin(yEff * 0.26 + x * 0.022) + 0.20 * Math.cos(yEff * 0.42 - z * 0.026);
+        const fl = Math.floor(phi);
+        const fr = phi - fl;
+        const yStep = y + ((fl + cpuSmoothstep(0.66, 0.97, fr)) - phi) * 4.0;
+        const terraceAmt = (0.60 + 0.30 * (0.5 + 0.5 * Math.sin(x * 0.038 - z * 0.028))) * wCliff;
+        y = y * (1 - terraceAmt) + yStep * terraceAmt;
+
+        const nrm = normalAt(x, z, 2.5);
+        const hLen = Math.hypot(nrm[0], nrm[2]) || 1;
+        const outX = nrm[0] / hLen;
+        const outZ = nrm[2] / hLen;
+        const strike = x * 0.92 + z * 0.39 + Math.sin(yRel * 0.11 + x * 0.03) * 3.8;
+        const jut = (Math.sin(strike * 0.085 + 0.7 * Math.sin(strike * 0.031)) * 1.35) * wCliff;
+        px += outX * jut;
+        pz += outZ * jut;
+      }
     }
   }
-  // Sculpt crisp 2-layer jagged Mediterranean mountain ridge silhouettes & spur gullies on distant Attica ranges:
-  if (y > 68.0) {
-    const distR = Math.hypot(x, z);
-    const mW = cpuSmoothstep(68.0, 210.0, y);
-    const farSpineW = cpuSmoothstep(6800.0, 11200.0, distR);
-    const foothillW = cpuSmoothstep(2800.0, 5200.0, distR) * (1.0 - farSpineW * 0.55);
-    const r1 = 1.0 - Math.abs(Math.sin(x * 0.00052 + z * 0.00041 + 1.15 * Math.cos(z * 0.00031 - x * 0.00021)));
-    const r2 = 1.0 - Math.abs(Math.sin(x * 0.00095 - z * 0.00078 + 0.95 * Math.sin(x * 0.00058 + z * 0.00044)));
-    const peakSculpt = (r1 * r1 * r1 * 95.0 + r2 * r2 * 44.0) - 24.0;
-    const twoLayerLift = foothillW * (r2 * r2 * 38.0 - 10.0) + farSpineW * (r1 * r1 * 88.0 + r2 * r2 * 32.0);
-    y += mW * (peakSculpt + twoLayerLift);
-  }
-  return y;
+
+  positions[idx * 3] = px;
+  positions[idx * 3 + 1] = y;
+  positions[idx * 3 + 2] = pz;
 }
 
 /** Build a PlaneGeometry (XZ) sampled from heightAt(x, z), optionally cutting out an inner square. */
@@ -89,87 +110,13 @@ function buildTerrainGridGeometry({ halfExtent, segments, cutoutHalf = 0 }) {
     for (let i = 0; i < N; i++) {
       const x = -halfExtent + i * step;
       const idx = j * N + i;
-      let px = x;
-      let pz = z;
-      let y = cutoutHalf > 0 ? macroTerrainElevationAt(x, z) : heightAt(x, z);
-
-      if (cutoutHalf === 0 && y > 110.0 && y < 152.5) {
-        // Geometrically terrace & facet steep Acropolis limestone escarpments directly in the core mesh!
-        const acDist = Math.hypot((x + 12) / 215, (z - 4) / 145);
-        const theatreDist = Math.hypot((x - 93) * 0.94, z - 104);
-        if (acDist < 1.18 && theatreDist > 36.5) {
-          const sl = slopeAt(x, z, 2.5);
-          const wCliff = cpuSmoothstep(0.26, 0.52, sl)
-            * cpuSmoothstep(110.0, 118.0, y)
-            * cpuSmoothstep(152.8, 149.2, y);
-          if (wCliff > 0.01) {
-            // Irregular phase-warped bedding + non-uniform bastions/chimneys synced with sculpt mesh
-            const yRel = y - 130.0;
-            const dip = x * 0.055 - z * 0.035 + 2.2 * Math.sin(x * 0.017 - 0.5);
-            const warp = 1.65 * Math.sin(x * 0.036 + z * 0.028) + 0.85 * Math.cos(x * 0.082 - z * 0.064);
-            const yEff = yRel + dip + warp;
-            const phi = yEff * 0.21 + 0.34 * Math.sin(yEff * 0.26 + x * 0.022) + 0.20 * Math.cos(yEff * 0.42 - z * 0.026);
-            const fl = Math.floor(phi);
-            const fr = phi - fl;
-            const yStep = y + ((fl + cpuSmoothstep(0.66, 0.97, fr)) - phi) * 4.0;
-            const terraceAmt = (0.60 + 0.30 * (0.5 + 0.5 * Math.sin(x * 0.038 - z * 0.028))) * wCliff;
-            y = y * (1 - terraceAmt) + yStep * terraceAmt;
-
-            const nrm = normalAt(x, z, 2.5);
-            const hLen = Math.hypot(nrm[0], nrm[2]) || 1;
-            const outX = nrm[0] / hLen;
-            const outZ = nrm[2] / hLen;
-            const strike = x * 0.92 + z * 0.39 + Math.sin(yRel * 0.11 + x * 0.03) * 3.8;
-            const jut = (Math.sin(strike * 0.085 + 0.7 * Math.sin(strike * 0.031)) * 1.35) * wCliff;
-            px += outX * jut;
-            pz += outZ * jut;
-          }
-        }
-      }
-
-      positions[idx * 3] = px;
-      positions[idx * 3 + 1] = y;
-      positions[idx * 3 + 2] = pz;
+      if(cutoutHalf>0){
+        positions[idx * 3] = x;
+        positions[idx * 3 + 1] = macroTerrainElevationAt(x,z);
+        positions[idx * 3 + 2] = z;
+      }else writeCorePoint(positions,idx,x,z);
       uvs[idx * 2] = i / segments;
       uvs[idx * 2 + 1] = j / segments;
-    }
-  }
-
-  // Smooth 5-pass Gaussian coastal shoreline smoothing on macro terrain (`|y| < 16m`):
-  // Rounds off jagged DEM corners & heals isolated shallow beach-berm lagoon depressions around Phaleron Bay (W10!)
-  if (cutoutHalf > 0) {
-    const tmpY = new Float32Array(N * N);
-    for (let pass = 0; pass < 5; pass++) {
-      for (let j = 0; j < N; j++) {
-        for (let i = 0; i < N; i++) {
-          const idx = j * N + i;
-          let yc = positions[idx * 3 + 1];
-          // Fill tiny isolated inland lagoon depression right behind Phaleron beach berm (W10 foreground puddle!)
-          const vx = positions[idx * 3];
-          const vz = positions[idx * 3 + 2];
-          if (pass === 0 && vx > -3850 && vx < -2550 && vz > 2800 && vz < 4100 && yc < 0.45 && yc > -1.4) {
-            yc = Math.max(yc, 0.48);
-            positions[idx * 3 + 1] = yc;
-          }
-          if (yc > -14.0 && yc < 16.0 && i > 0 && i < N - 1 && j > 0 && j < N - 1) {
-            const w = 1.0 - Math.min(1.0, Math.abs(yc) / 16.0);
-            const avg = (
-              positions[((j - 1) * N + i) * 3 + 1] +
-              positions[((j + 1) * N + i) * 3 + 1] +
-              positions[(j * N + i - 1) * 3 + 1] +
-              positions[(j * N + i + 1) * 3 + 1] +
-              positions[((j - 1) * N + i - 1) * 3 + 1] * 0.5 +
-              positions[((j - 1) * N + i + 1) * 3 + 1] * 0.5 +
-              positions[((j + 1) * N + i - 1) * 3 + 1] * 0.5 +
-              positions[((j + 1) * N + i + 1) * 3 + 1] * 0.5
-            ) / 6.0;
-            tmpY[idx] = yc * (1.0 - w * 0.65) + avg * (w * 0.65);
-          } else {
-            tmpY[idx] = yc;
-          }
-        }
-      }
-      for (let k = 0; k < N * N; k++) positions[k * 3 + 1] = tmpY[k];
     }
   }
 
@@ -207,10 +154,10 @@ function createAtticaTerrainMaterial() {
 
   // 10 material texture bindings (3 stony_dirt_path + 3 rock_boulder_dry + 1 flower_scattered_dirt + 1 gravel_floor + 1 shelter + 1 settlement)
   // (+ CSM/PMREM <= 14 total fragment texture bindings, safely under WebGPU's 16-slot limit!)
-  const groundRockPbr = getPbrSet('stony_dirt_path');         // 4K lin mean (0.082, 0.050, 0.028)
-  const cliffPbr = getPbrSet('rock_boulder_dry');             // 2K real CC0 dry weathered limestone rock scan (lin mean 0.401, 0.340, 0.273)
-  const flowerDirtPbr = getPbrSet('flower_scattered_dirt');   // 2K diff-only lin mean (0.161, 0.086, 0.054)
-  const gravelPbr = getPbrSet('gravel_floor');                // 2K diff-only lin mean (0.386, 0.260, 0.152)
+  const groundRockPbr = getNodePbrSet('stony_dirt_path');         // 4K lin mean (0.082, 0.050, 0.028)
+  const cliffPbr = getNodePbrSet('rock_boulder_dry');             // 2K real CC0 dry weathered limestone rock scan (lin mean 0.401, 0.340, 0.273)
+  const flowerDirtPbr = getNodePbrSet('flower_scattered_dirt');   // 2K diff-only lin mean (0.161, 0.086, 0.054)
+  const gravelPbr = getNodePbrSet('gravel_floor');                // 2K diff-only lin mean (0.386, 0.260, 0.152)
 
   // Use `positionLocal` (exact un-rebased ENU coords!) for ALL world-space biomes, rivers, walls & zones so
   // FloatingOrigin rebasing at V8 (`[740,390]`), V7 (`[520,620]`), V5 (`[-654,-34]`) & V9 (`[-785,-895]`) NEVER shifts biomes!
@@ -1205,7 +1152,7 @@ function createAegeanSeaMaterial() {
   const bathyTex = buildSeaBathymetryTexture(macroTerrainElevationAt, {
     halfExtent: 15000,
     seaLevel: SEA_LEVEL,
-    size: 512,
+    size: 1537,
   });
   return createAegeanSeaOpticalMaterial(bathyTex, { halfExtent: 15000 });
 }
@@ -1282,7 +1229,8 @@ function buildSculptedLimestoneGeometry({ detail = 2, sx = 1.0, sy = 0.60, sz = 
     pos.setXYZ(i, px, py, pz);
   }
 
-  // Keep smooth indexed vertex normals so triplanar 2K limestone normal maps carry micro-facets without low-poly flat triangles!
+  // Keep the fracture planes on ledges and buttresses. Field stones
+  // receive their shared edge normals after the clearance pass.
   baseGeo.computeVertexNormals();
   baseGeo.computeBoundingSphere();
   return baseGeo;
@@ -1320,6 +1268,29 @@ const _CLIFF_BASTIONS = [
   { pos: 125, w:  9.2, h: 2.00 },
 ];
 
+// Warped Voronoi joints in the plane of the exposed face. Let adjacent
+// limestone blocks erode to different depths, then cut into both sides
+// of each joint where the distances to the two nearest centres converge.
+function fractureDepth(strike, yRel) {
+  const u = .19 * strike - .043 * yRel + .21 * (vnoise3(.22 * strike, .10 * yRel, 47) - .5);
+  const v = .26 * yRel - .024 * strike + .16 * (vnoise3(.12 * strike, .22 * yRel, 77) - .5);
+  const gx = Math.floor(u), gy = Math.floor(v);
+  let near = Infinity, next = Infinity, offset = 0;
+  for (let j = gy - 1; j <= gy + 1; j++) {
+    for (let i = gx - 1; i <= gx + 1; i++) {
+      const x = u - i - (.12 + .76 * hash3(i, j, 880));
+      const y = v - j - (.12 + .76 * hash3(i, j, 37));
+      const d = x*x + y*y;
+      if (d < near) {
+        next = near;
+        near = d;
+        offset = hash3(i, j, 93) - .5;
+      } else if (d < next) next = d;
+    }
+  }
+  return .77 * Math.min(1, (next - near) * 4) - .45 + .87 * offset;
+}
+
 export function sampleAcropolisSouthCliffPoint(x, z) {
   const x0 = -32, x1 = 156, z0 = 14, z1 = 92;
   const tx = (x - x0) / (x1 - x0);
@@ -1333,20 +1304,23 @@ export function sampleAcropolisSouthCliffPoint(x, z) {
     * cpuSmoothstep(0.24, 0.48, sl)
     * cpuSmoothstep(113.0, 120.0, baseY)
     * cpuSmoothstep(152.8, 149.2, baseY)
-    * cpuSmoothstep(36.0, 41.5, theatreDist);
+    * cpuSmoothstep(36.0, 41.5, theatreDist)
+    // Recess the crags into the core above the Peripatos. The retaining
+    // wall and its gutter extend beyond the gravel on the uphill side.
+    * (z < 62 ? 1 : cpuSmoothstep(4.8, 8.1, distToPolylineWithTangent(x, z, slopeWalks[0].pts).dist));
 
   const nrm = normalAt(x, z, 2.0);
   const hLen = Math.hypot(nrm[0], nrm[2]) || 1;
   const outX = nrm[0] / hLen;
   const outZ = nrm[2] / hLen;
 
-  // Monotonic C∞ phase-warped bedding centered at y=130m (organic 3.0m..7.2m irregular beds + gentle dip)
-  // Clean 3-quad riser span (`0.66..0.97`) keeps faces >=70° while eliminating 1-quad diagonal sawtooth teeth!
+  // The bedding dips gently, with local variations in the joint heights.
   const yRel = baseY - 130.0;
   const dip = x * 0.055 - z * 0.035 + 2.2 * Math.sin(x * 0.017 - 0.5);
   const warp = 1.65 * Math.sin(x * 0.036 + z * 0.028)
     + 0.85 * Math.cos(x * 0.082 - z * 0.064)
-    + 0.30 * Math.sin(x * 0.15 + z * 0.12);
+    + 0.30 * Math.sin(x * 0.15 + z * 0.12)
+    + 2.17 * (vnoise3(.12*x, .23*z, 87) - .5);
   const yEff = yRel + dip + warp;
   const phi = yEff * 0.21
     + 0.34 * Math.sin(yEff * 0.26 + x * 0.022)
@@ -1355,12 +1329,10 @@ export function sampleAcropolisSouthCliffPoint(x, z) {
   const fr = phi - fl;
   const stepRise = cpuSmoothstep(0.66, 0.97, fr);
   const yStep = baseY + ((fl + stepRise) - phi) * 4.3;
-  const terraceBlend = 0.66 + 0.28 * cpuSmoothstep(-0.35, 0.55, Math.sin(x * 0.038 - z * 0.028 + 0.4));
+  const terraceBlend = .11 + .25 * vnoise3(x*.078, yRel*.081, z*.12);
   const yTerraced = baseY * (1 - terraceBlend) + yStep * terraceBlend;
 
-  // Irregular geological strike coordinate -> FLAT-FACED PLATEAU bastions with tight chamfered edges
-  // (clamped smoothstep plateau, NOT rounded Gaussian wax pillows!) + 0.8–2.0m vertical fracture fluting!
-  // Frozen at clean R16 cliff geometry per Opus Round 17 verdict (#381).
+  // Keep the original large buttresses and deep fissures.
   const strike = x * 0.92 + z * 0.39
     + Math.sin(yRel * 0.10 + x * 0.032) * 3.0
     + Math.cos(x * 0.044 - z * 0.034) * 1.9;
@@ -1380,25 +1352,116 @@ export function sampleAcropolisSouthCliffPoint(x, z) {
     const plat = (1.0 - cpuSmoothstep(0.64, 1.06, ad)) * b.h;
     if (plat > bastionLift) bastionLift = plat;
   }
-  // 0.8–2.0m crisp vertical fracture fluting running down the flat limestone faces (matches ac_tour_01.jpg!)
-  const flute = Math.sin(strike * 2.4 + Math.cos(yRel * 0.18) * 0.8) * 0.28
-    + Math.cos(strike * 4.6 - yRel * 0.14) * 0.14;
-  const buttress = (bastionLift - 0.62) - chimneyCut + flute;
+  const grain = .68 * (vnoise3(.82*x + .34*z, .73*yRel, 71) - .5);
+  const shear = .68 * (vnoise3(.24*strike, .16*fl, .08*yRel) - .5);
+  const relief = .52 + 1.09 * (vnoise3(.12*strike, .084*yRel, 134) - .5);
+  const buttress = (bastionLift - .55) * relief - .34 * chimneyCut
+    + shear + fractureDepth(strike, yRel) + grain;
 
-  // Broad, smooth-bell overhang brow (spans 3–4 quads -> real under-ledge shadow with ZERO knife-edge sawtooth teeth!)
   const browBell = cpuSmoothstep(0.40, 0.68, fr) * (1.0 - cpuSmoothstep(0.68, 0.96, fr));
-  const lipJut = browBell * 0.72 * terraceBlend;
+  const lipJut = browBell * 0.78 * terraceBlend;
 
   // Tuck cleanly -2.8m inside bedrock wherever w == 0 so boundaries merge seamlessly into terrain!
-  const proud = -2.8 * (1 - w) + (0.85 + buttress + lipJut) * w;
+  const proud = -2.8 * (1 - w) + (1.21 + buttress + lipJut) * w;
   return {
     x: x + outX * proud,
     y: baseY * (1 - w) + (yTerraced + buttress * 0.12) * w,
     z: z + outZ * proud,
     w,
     fr,
-    isShelf: w > 0.55 && terraceBlend > 0.60 && fr > 0.10 && fr < 0.52,
+    isShelf: w > 0.55 && terraceBlend > 0.22 && fr > 0.10 && fr < 0.52,
   };
+}
+
+// Plants need the same relaxed triangles as the live cliff. Standalone
+// builders may request those faces without building the terrain group.
+const cliffByGrid=new WeakMap();
+export function southCliffSurface(){
+  return cliffByGrid.get(getCoreGrid().data)??buildSouthCliffGeometry();
+}
+
+// Geometry shared by the live crags, Cycles studies and diffuse tracer.
+// Keep the clipped grid in world space, including its overhang at the foot.
+export function buildSouthCliffGeometry() {
+  const x0 = -32, x1 = 156, z0 = 14, z1 = 92;
+  const segX = 296, segZ = 97;
+  const nx = segX + 1, nz = segZ + 1;
+  const pos = new Float32Array(nx * nz * 3);
+  const uvArr = new Float32Array(nx * nz * 2);
+  const weights = new Float32Array(nx * nz);
+  const frArr = new Float32Array(nx * nz);
+
+  // Space each column by its run and rise. Uniform steps in plan put up
+  // to 6.24 metres of nearly vertical rock between consecutive vertices.
+  const distance = new Float64Array(nz);
+  const pitch = (z1 - z0) / segZ;
+  for (let i = 0; i < nx; i++) {
+    const tx = i / segX, x = x0 + tx * (x1 - x0);
+    let h = heightAt(x, z0);
+    for (let j = 1; j < nz; j++) {
+      const y = heightAt(x, z0 + j * pitch);
+      distance[j] = distance[j - 1] + pitch + .76 * Math.abs(y - h);
+      h = y;
+    }
+    let k = 1;
+    for (let j = 0; j < nz; j++) {
+      const u = j / segZ * distance[segZ];
+      while (k < segZ && distance[k] < u) k++;
+      const t = (u - distance[k - 1]) / (distance[k] - distance[k - 1]);
+      const z = z0 + (k - 1 + t) * pitch;
+      const tz = (z - z0) / (z1 - z0);
+      const idx = j * nx + i;
+
+      const pt = sampleAcropolisSouthCliffPoint(x, z);
+      weights[idx] = pt.w;
+      frArr[idx] = pt.fr;
+
+      pos[idx * 3] = pt.x;
+      pos[idx * 3 + 1] = pt.y;
+      pos[idx * 3 + 2] = pt.z;
+      uvArr[idx * 2] = tx;
+      uvArr[idx * 2 + 1] = tz;
+    }
+  }
+
+  // Relax projecting lips horizontally and keep the bed heights intact.
+  const tmp = new Float32Array(pos.length);
+  tmp.set(pos);
+  for (let j = 1; j < nz - 1; j++) {
+    for (let i = 1; i < nx - 1; i++) {
+      const idx = j * nx + i;
+      if (weights[idx] < 0.05) continue;
+      const fr = frArr[idx];
+      if (fr < 0.54 || fr > 0.92) continue;
+      const k = idx * 3;
+      const kL = (idx - 1) * 3, kR = (idx + 1) * 3;
+      const kD = (idx - nx) * 3, kU = (idx + nx) * 3;
+      const a = 0.24;
+      pos[k]     = tmp[k]     * (1 - a) + (tmp[kL]     + tmp[kR]     + tmp[kD]     + tmp[kU])     * (a * 0.25);
+      pos[k + 2] = tmp[k + 2] * (1 - a) + (tmp[kL + 2] + tmp[kR + 2] + tmp[kD + 2] + tmp[kU + 2]) * (a * 0.25);
+    }
+  }
+
+  const indices = [];
+  for (let j = 0; j < segZ; j++) {
+    for (let i = 0; i < segX; i++) {
+      const a = j * nx + i;
+      const b = a + 1;
+      const c = a + nx;
+      const d = c + 1;
+      if (weights[a] < 0.008 && weights[b] < 0.008 && weights[c] < 0.008 && weights[d] < 0.008) continue;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  const grid=getCoreGrid().data;
+  if(grid)cliffByGrid.set(grid,geo);
+  return geo;
 }
 
 function buildAcropolisCliffCrags() {
@@ -1408,7 +1471,7 @@ function buildAcropolisCliffCrags() {
   const rnd = mulberry32(4061993);
   const karstMat = marbleMaterial({ variant: 'limestone', seed: 4.06 });
 
-  // Ultra-lean smooth-indexed stratified limestone geometries (320t / 320t / 80t — 4x fewer tris, crisp 2K normal relief!)
+  // Use the coarse, unweathered stone as the placement envelope.
   const ledgeGeo = buildSculptedLimestoneGeometry({ detail: 2, sx: 1.24, sy: 0.54, sz: 0.92, strataSteps: 4.5, seed: 31 });
   const buttressGeo = buildSculptedLimestoneGeometry({ detail: 2, sx: 0.96, sy: 0.78, sz: 0.86, strataSteps: 3.8, seed: 73 });
   const boulderGeo = buildSculptedLimestoneGeometry({ detail: 1, sx: 0.92, sy: 0.58, sz: 0.84, strataSteps: 2.6, seed: 109 });
@@ -1444,11 +1507,13 @@ function buildAcropolisCliffCrags() {
    */
   const addEmbeddedCrag = (wx, wz, {
     kind = 'ledge',
+    bedding = null,
     scaleX = 8.5,
     scaleY = 4.8,
     scaleZ = 7.2,
     inwardSink = 0.42,
     vertSink = 0.24,
+    lean = 0, roll = 0,
     maxTop = 149.2,
     minSlope = 0.07,
     castShadow = false,
@@ -1469,13 +1534,18 @@ function buildAcropolisCliffCrags() {
 
     // Align broad face roughly along cliff contour with organic geological variation
     const yaw = Math.atan2(outX, outZ) + (rnd() - 0.5) * 0.55;
-    const tiltX = (rnd() - 0.5) * 0.08;
-    const tiltZ = (rnd() - 0.5) * 0.10;
+    const tiltX = (rnd() - 0.5) * 0.08 + lean;
+    const tiltZ = (rnd() - 0.5) * 0.10 + roll;
 
     const halfH = scaleY * (kind === 'ledge' ? 0.54 : 0.78);
     const py = Math.min(wy - halfH * vertSink, maxTop - halfH);
 
-    const entry = { x: px, y: py, z: pz, rx: tiltX, ry: yaw, rz: tiltZ, sx: scaleX, sy: scaleY, sz: scaleZ };
+    // On the steep SW face, lay the broad bed along the dip of the
+    // cliff. Keep the same random draws for the remaining outcrops.
+    const entry = bedding ? {
+      x:wx, y:wy-bedding.sink, z:wz, rx:bedding.dip, ry:Math.atan2(outX,outZ), rz:0,
+      sx:bedding.width, sy:bedding.thickness, sz:bedding.length, order:'YXZ',
+    } : { x: px, y: py, z: pz, rx: tiltX, ry: yaw, rz: tiltZ, sx: scaleX, sy: scaleY, sz: scaleZ };
     if (kind === 'ledge') {
       if (castShadow) heroLedges.push(entry);
       else fastLedges.push(entry);
@@ -1485,83 +1555,10 @@ function buildAcropolisCliffCrags() {
     }
   };
 
-  // 1 & 2. HIGH-RES 0.92m-RESOLUTION 3D IRREGULAR FRACTURED ACROPOLIS SOUTH & SE CLIFF SCULPT (~8.1K tris, castShadow=true!)
-  //        Uses `sampleAcropolisSouthCliffPoint`: spatially varying 2.6–7.0m tilted strata + fault blocks + angular karst
-  //        buttresses & chimneys (ZERO uniform horizontal staircase, ZERO floating chips!).
-  const buildTerracedAcropolisSouthCliff = () => {
-    const x0 = -32, x1 = 156, z0 = 14, z1 = 92;
-    // Crisp 196x82 flat-faced columnar plateau Acropolis cliff sculpt (~7.5K tris, castShadow=true, ultra-fast!)
-    const segX = 196, segZ = 82;
-    const nx = segX + 1, nz = segZ + 1;
-    const pos = new Float32Array(nx * nz * 3);
-    const uvArr = new Float32Array(nx * nz * 2);
-    const weights = new Float32Array(nx * nz);
-    const frArr = new Float32Array(nx * nz);
-
-    for (let j = 0; j < nz; j++) {
-      const tz = j / segZ;
-      const z = z0 + tz * (z1 - z0);
-      for (let i = 0; i < nx; i++) {
-        const tx = i / segX;
-        const x = x0 + tx * (x1 - x0);
-        const idx = j * nx + i;
-
-        const pt = sampleAcropolisSouthCliffPoint(x, z);
-        weights[idx] = pt.w;
-        frArr[idx] = pt.fr;
-
-        pos[idx * 3] = pt.x;
-        pos[idx * 3 + 1] = pt.y;
-        pos[idx * 3 + 2] = pt.z;
-        uvArr[idx * 2] = tx;
-        uvArr[idx * 2 + 1] = tz;
-      }
-    }
-
-    // 1 gentle XZ-only relaxation pass STRICTLY on diagonal riser-to-ledge brow quads (`fr in 0.54..0.92`)
-    // Eliminates diagonal quad sawtooth teeth on ledge lips while leaving vertical >=70° faces 100% crisp!
-    const tmp = new Float32Array(pos.length);
-    tmp.set(pos);
-    for (let j = 1; j < nz - 1; j++) {
-      for (let i = 1; i < nx - 1; i++) {
-        const idx = j * nx + i;
-        if (weights[idx] < 0.05) continue;
-        const fr = frArr[idx];
-        if (fr < 0.54 || fr > 0.92) continue;
-        const k = idx * 3;
-        const kL = (idx - 1) * 3, kR = (idx + 1) * 3;
-        const kD = (idx - nx) * 3, kU = (idx + nx) * 3;
-        const a = 0.24;
-        pos[k]     = tmp[k]     * (1 - a) + (tmp[kL]     + tmp[kR]     + tmp[kD]     + tmp[kU])     * (a * 0.25);
-        pos[k + 2] = tmp[k + 2] * (1 - a) + (tmp[kL + 2] + tmp[kR + 2] + tmp[kD + 2] + tmp[kU + 2]) * (a * 0.25);
-      }
-    }
-
-    const indices = [];
-    for (let j = 0; j < segZ; j++) {
-      for (let i = 0; i < segX; i++) {
-        const a = j * nx + i;
-        const b = a + 1;
-        const c = a + nx;
-        const d = c + 1;
-        if (weights[a] < 0.008 && weights[b] < 0.008 && weights[c] < 0.008 && weights[d] < 0.008) continue;
-        indices.push(a, c, b, b, c, d);
-      }
-    }
-
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
-    geo.setIndex(indices);
-    geo.computeVertexNormals();
-    const mesh = new THREE.Mesh(geo, karstMat);
-    mesh.name = 'acropolis-south-cliff-terraced-sculpt';
-    mesh.castShadow = true;
-    mesh.userData.castShadow = true;
-    mesh.receiveShadow = true;
-    return mesh;
-  };
-  group.add(buildTerracedAcropolisSouthCliff());
+  const south = new THREE.Mesh(buildSouthCliffGeometry(), karstMat);
+  south.name = 'acropolis-south-cliff-terraced-sculpt';
+  south.castShadow = south.userData.castShadow = south.receiveShadow = true;
+  group.add(south);
 
   // Legacy floating South/SE pancake crags REMOVED (replaced by the continuous real 3D terraced cliff sculpt above!)
   const southCliffGrid = [];
@@ -1574,17 +1571,29 @@ function buildAcropolisCliffCrags() {
     // East cliff below Belvedere
     [116, -34], [128, -14], [132, 6],
     // West / SW cliff ledges strictly west of the South Cliff sculpt (below Nike Bastion & Kimonian wall, V1)
-    [-166, 20], [-146, 34], [-126, 46], [-102, 56], [-78, 62],
+    [-166, 20],
+    // Dip in radians and recess in metres, fitted to the displaced
+    // cliff triangles. The underside stays buried along the entire lip.
+    [-146, 34, {width:4.8,thickness:3.8,length:9,dip:1.02,sink:2.8}],
+    [-126, 46, {width:4.8,thickness:2.8,length:9,dip:.86,sink:3.8}],
+    [-102, 56, {width:6.4,thickness:2.8,length:7,dip:1.10,sink:4.0}],
+    [-78, 62, {width:6.4,thickness:2.8,length:9,dip:1.26,sink:3.1}],
   ];
   for (let i = 0; i < rimReinforceArcs.length; i++) {
-    const [cx, cz] = rimReinforceArcs[i];
+    const [cx, cz, bedding] = rimReinforceArcs[i];
+    // West of the Apollo cave the old horizontal lip hung 5.3 m above
+    // the bank. Follow the dip of the exposed slope down to bedrock.
+    const northwest = i === 0;
     addEmbeddedCrag(cx, cz, {
-      kind: i % 2 === 0 ? 'ledge' : 'buttress',
+      bedding,
+      kind: northwest || i % 2 === 1 ? 'buttress' : 'ledge',
       scaleX: 10.0 + rnd() * 2.6,
-      scaleY: 4.8 + rnd() * 1.4,
-      scaleZ: 8.2 + rnd() * 1.8,
-      inwardSink: 0.46,
-      vertSink: 0.26,
+      scaleY: (4.8 + rnd() * 1.4) * (northwest ? 3 : 1),
+      scaleZ: (8.2 + rnd() * 1.8) * (northwest ? .82 : 1),
+      inwardSink: northwest ? .65 : .46,
+      vertSink: northwest ? .25 : .26,
+      lean: northwest ? .39 : 0,
+      roll: northwest ? .28 : 0,
       maxTop: 148.5,
       minSlope: 0.08,
       castShadow: false,
@@ -1638,7 +1647,7 @@ function buildAcropolisCliffCrags() {
     { x0: -998, x1: -922, z0: -155, z1: 55, count: 28, sMin: 1.0, sMax: 2.5 },
     { x0: -1028, x1: -956, z0: -430, z1: -280, count: 22, sMin: 1.0, sMax: 2.4 },
     // Ilissos River mossy banks, Diochares/Lyceum road verges & Itonian Gate approach boulders (shot_085, 086, 089, 093!)
-    { x0: 445, x1: 775, z0: 375, z1: 540, count: 32, sMin: 0.9, sMax: 2.2 },
+    { x0: 445, x1: 775, z0: 375, z1: 540, count: 32, sMin: 0.9, sMax: 2.2, stream: ANCIENT_STREAMS.ilissos },
     { x0: 765, x1: 1020, z0: -225, z1: -95, count: 24, sMin: 0.9, sMax: 2.1 },
     { x0: 60,  x1: 245, z0: 635, z1: 745, count: 22, sMin: 1.0, sMax: 2.2 },
   ];
@@ -1665,6 +1674,7 @@ function buildAcropolisCliffCrags() {
         x: bx,
         y: by + sy * 0.14 - sl * s * 0.45,
         z: bzCoord,
+        stream: bz.stream,
         rx: (rnd() - 0.5) * 0.24,
         ry: rnd() * Math.PI * 2,
         rz: (rnd() - 0.5) * 0.24,
@@ -1677,6 +1687,13 @@ function buildAcropolisCliffCrags() {
   }
 
   const dummy = new THREE.Object3D();
+  const cragMatrix = (it) => {
+    dummy.position.set(it.x, it.y, it.z);
+    dummy.rotation.set(it.rx, it.ry, it.rz, it.order ?? 'XYZ');
+    dummy.scale.set(it.sx, it.sy, it.sz);
+    dummy.updateMatrix();
+    return dummy.matrix;
+  };
   const spawnCragBatch = (geo, list, batchName, doCast) => {
     if (!list.length) return;
     const im = new THREE.InstancedMesh(geo, karstMat, list.length);
@@ -1685,23 +1702,94 @@ function buildAcropolisCliffCrags() {
     im.userData.castShadow = doCast;
     im.receiveShadow = true;
     for (let i = 0; i < list.length; i++) {
-      const it = list[i];
-      dummy.position.set(it.x, it.y, it.z);
-      dummy.rotation.set(it.rx, it.ry, it.rz);
-      dummy.scale.set(it.sx, it.sy, it.sz);
-      dummy.updateMatrix();
-      im.setMatrixAt(i, dummy.matrix);
+      im.setMatrixAt(i, cragMatrix(list[i]));
     }
     im.instanceMatrix.needsUpdate = true;
+    if(doCast)filterStaticCasters(im,.035);
     group.add(im);
   };
 
-  // Keep castShadow = false & userData.castShadow = false on all crag/boulder instanced batches (zero CSM overhead!)
+  // Keep the much larger cliff batches out of the shadow pass.
   spawnCragBatch(ledgeGeo, [...heroLedges, ...fastLedges], 'acropolis-cliff-ledges', false);
   spawnCragBatch(buttressGeo, [...heroButtresses, ...fastButtresses], 'acropolis-cliff-buttresses', false);
-  spawnCragBatch(boulderGeo, boulders, 'attica-grounded-limestone-boulders', false);
+  // The lower Peripatos, Panathenaic steps and city gates all cross talus.
+  // Filter after distribution so no other district changes its seed. Only
+  // near a road do we check each point on the final weathered silhouette.
+  const approaches=ANCIENT_ROADS.map(road=>({road,pts:roadTrace(road),
+    margin:(road.width+(road.widening?.extra??0))*.5+.46}));
+  const talus=weatheredTalus(boulderGeo);
+  const point=new THREE.Vector3(),vertices=talus.attributes.position;
+  const extent=talus.boundingSphere.radius+talus.boundingSphere.center.length();
+  const clear=boulders.filter(rock=>{
+    const {x,z,sx,sy,sz,stream}=rock;
+    const reach=extent*Math.max(sx,sy,sz);
+    // The stream builder supplies the low, water-worn rocks. Keep the
+    // much larger hillside outcrops off the channel without reseeding.
+    if(stream&&distToPolylineWithTangent(x,z,stream.pts).dist<.5*stream.width+reach)return false;
+    for(const {road,pts,margin} of approaches){
+      if(distToPolylineWithTangent(x,z,pts).dist>margin+reach)continue;
+      const transform=cragMatrix(rock);
+      for(let i=0;i<vertices.count;i++){
+        point.fromBufferAttribute(vertices,i).applyMatrix4(transform);
+        const edge=roadWidthAt(road,point.x,point.z)*.5+.46; // offset plus half the kerb
+        if(distToPolylineWithTangent(point.x,point.z,pts).dist<edge)return false;
+      }
+    }
+    return true;
+  });
+  // The field stones sit just above the grade on the downhill side.
+  // Let the sun catch those gaps. Only light-visible stones cast.
+  spawnCragBatch(talus, clear, 'attica-grounded-limestone-boulders', true);
 
   return group;
+}
+
+// The offline light bake samples the same triangles without constructing
+// textures or sea. Both builds sample the basin at the outer rim.
+export function buildAtticaCoreGeometry() {
+  return refineNorthTerrain(buildTerrainGridGeometry({ halfExtent: 1200, segments: 512, cutoutHalf: 0 }));
+}
+
+// Fifteen 78.125 m basin cells separate the origin from the first
+// visible triangle. The city and basin overlap for another 28.125 m.
+export const basinEdge=15*30000/384, corePitch=2400/512, rimStart=basinEdge-8*corePitch;
+const basinByGrid=new WeakMap();
+export function buildAtticaBasinGeometry() {
+  const geo=refineLongWallTerrain(buildTerrainGridGeometry({ halfExtent: 15000, segments: 384, cutoutHalf: 1140 }));
+  const port=refineHarbours(geo,macroTerrainElevationAt);
+  const grid=getCoreGrid().data;
+  const surface=carveAtticRivers(geo,basinSampler(geo,heightAt),port);
+  if(grid)basinByGrid.set(grid,surface);
+  return geo;
+}
+
+// The final column of the Long Walls patch still belongs to the finer
+// mesh. The coarse face on the other side was cut out completely.
+export function basinSurface(x,z){
+  const grid=getCoreGrid().data;
+  if(!grid)return heightAt(x,z);
+  if(!basinByGrid.has(grid))buildAtticaBasinGeometry();
+  return basinByGrid.get(grid)(x===-basinEdge?x-1e-9:x,z);
+}
+
+// Lift the inner lip above the coarse triangles. Lower the outer lip
+// just beneath them. The uppermost visible face thus changes within
+// the overlap without exposing either cut edge.
+export function coreVertex(x,z){
+  const y=heightAt(x,z),r=Math.max(Math.abs(x),Math.abs(z));
+  if(r<=rimStart)return z<-495&&z>-956?eridanosBed().vertex(x,z,y):y;
+  if(!getCoreGrid().data)return y;
+  const below=basinSurface(x,z);
+  // At a bend of the coarser grid, the line between two fine vertices
+  // can cut across the ridge. Allow for half the tangent second
+  // difference so adjacent triangles clear the bend between samples.
+  const alongX=Math.abs(x)<Math.abs(z);
+  const dx=alongX?corePitch:0,dz=alongX?0:corePitch;
+  const bend=basinSurface(x+dx,z+dz)+basinSurface(x-dx,z-dz)-2*below;
+  const crest=below+.05-Math.min(0,bend)*.5;
+  const foot=below-.05-Math.max(0,bend)*.5;
+  const inner=y+Math.max(0,crest-y)*cpuSmoothstep(rimStart,basinEdge,r);
+  return inner+(foot-inner)*cpuSmoothstep(basinEdge,1200,r);
 }
 
 export function buildAtticaTerrainGroup() {
@@ -1712,7 +1800,8 @@ export function buildAtticaTerrainGroup() {
 
   // High-res core 2.4 x 2.4 km (Acropolis, Agora, Slopes, Pnyx, Areopagus, Olympieion)
   // Render after buildings/roads (`renderOrder = 4`) so GPU early-Z/HSR rejects ~90% of occluded terrain pixels in streets!
-  const coreGeo = buildTerrainGridGeometry({ halfExtent: 1200, segments: 512, cutoutHalf: 0 });
+  const macroGeo = buildAtticaBasinGeometry();
+  const coreGeo = buildAtticaCoreGeometry();
   const coreMesh = new THREE.Mesh(coreGeo, terrainMat);
   coreMesh.name = 'terrain-core-2400m';
   coreMesh.castShadow = false;
@@ -1722,15 +1811,24 @@ export function buildAtticaTerrainGroup() {
   group.add(...terrainTiles(coreMesh,512));
 
   // Macro 30 x 30 km Attica Basin skirt (384x384 -> smooth organic Phaleron coves & Salamis shoreline!)
-  // Starts at 1,140m (well outside 380–680m CSM maxFar), so skipping shadow receive saves GPU bandwidth cleanly!
-  const macroGeo = buildTerrainGridGeometry({ halfExtent: 15000, segments: 384, cutoutHalf: 1140 });
+  // Shadows follow the camera beyond the core grid. The four inner
+  // quadrants contain the fortified roads, camps and shore settlements.
   const macroMesh = new THREE.Mesh(macroGeo, terrainMat);
   macroMesh.name = 'terrain-macro-30km';
   macroMesh.castShadow = false;
   macroMesh.userData.castShadow = false;
   macroMesh.receiveShadow = false;
   macroMesh.renderOrder = 5;
-  group.add(...terrainTiles(macroMesh,384));
+  const basin=terrainTiles(macroMesh,384);
+  for(const tile of basin){
+    const {min,max}=tile.geometry.boundingBox;
+    if(min.x<1200&&max.x>-1200&&min.z<1200&&max.z>-1200){
+      tile.receiveShadow=tile.userData.receiveShadow=true;
+    }
+  }
+  group.add(...basin);
+  group.add(buildPortModel(basinSurface));
+  group.add(buildAtticRivers(macroGeo,createMediterraneanStreamWaterMaterial()));
 
   // Sculpted 3D stratified Attic limestone cliff crag buttresses, ledges & grounded talus boulders
   group.add(buildAcropolisCliffCrags());

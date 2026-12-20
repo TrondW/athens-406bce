@@ -38,7 +38,8 @@ for(const report of reports)await archive(report);
 
 async function archive(report){
   const scene=selectLocation(report.scene), round=report.round;
-  const base=fileURLToPath(new URL('../out/city-review/'+scene.id+'/',import.meta.url));
+  const archiveName=report.scout?'city-scout':'city-review';
+  const base=fileURLToPath(new URL('../out/'+archiveName+'/'+scene.id+'/',import.meta.url));
   await mkdir(base,{recursive:true});
   const temp=await mkdtemp(join(base,'.staging-'));
   try{

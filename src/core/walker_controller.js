@@ -21,6 +21,7 @@ import * as THREE from 'three/webgpu';
 import { uniform } from 'three/tsl';
 import { loadCitizenPbrParts, createCitizenPbrPartMaterial, HERO_CITIZEN_ARCHETYPES } from '../living/crowds.js';
 import { heightAt } from '../world/athens_heightfield.js';
+import { ATTIC_WALK_LIMITS } from '../geo/attic-coast.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 import { WalkingCamera, stepLength } from './walking-camera.js';
 
@@ -70,6 +71,7 @@ export class StreetWalkerController {
     orbitControls,
     {
       getWalkableY = null,
+      seaLevel = -Infinity,
       getInteriorFloorY = null,
       getNearestDoor = null,
       getSurfaceType = null,
@@ -82,6 +84,7 @@ export class StreetWalkerController {
     this.engine = engine;
     this.controls = orbitControls;
     this.getWalkableY = getWalkableY;
+    this.seaLevel = seaLevel;
     this.getInteriorFloorY = getInteriorFloorY;
     this.getNearestDoor = getNearestDoor;
     this.getSurfaceType = getSurfaceType;
@@ -488,10 +491,13 @@ export class StreetWalkerController {
         y = Math.max(y, iy);
       }
     }
-    return y;
+    // The sea extends into the southwest corner of the playable map.
+    // Transfer support from the bottom to buoyancy at shoulder depth.
+    return Math.max(y, this.seaLevel - 1.31);
   }
 
   _surfaceTypeAt(wx, wz) {
+    if (this._feetY < this.seaLevel - .025) return 'water';
     if (this.getSurfaceType) return this.getSurfaceType(wx, wz);
     if (this.getInteriorFloorY) {
       const iy = this.getInteriorFloorY(wx, wz);
@@ -933,7 +939,7 @@ export class StreetWalkerController {
       const camLx = pivLx - this.lookDir.x * this._currentArmDist;
       const camLz = pivLz - this.lookDir.z * this._currentArmDist;
       const [cwx, cwz] = this.engine.floatingOrigin.localToWorldXZ(camLx, camLz);
-      const minCamY = this._groundYAt(cwx, cwz) + 0.42;
+      const minCamY = Math.max(this.seaLevel + .32, this._groundYAt(cwx, cwz) + 0.42);
       const camLy = Math.max(minCamY, pivLy - this.lookDir.y * this._currentArmDist + 0.16 * (this._currentArmDist / Math.max(0.1, this._desiredArmDist)));
 
       // Cleanly hide protagonist mesh when squeezed <= 1.18m against a wall so wall compression becomes crisp 1st-person (ZERO giant skull blocking screen!)
@@ -952,7 +958,7 @@ export class StreetWalkerController {
     if (this._avatarGroup) this._avatarGroup.visible = false;
     this._lastArmFraction = 1.0;
     const head = this._head;
-    const eyeX = lx + head.x, eyeY = this.worldPos.y + head.y, eyeZ = lz + head.z;
+    const eyeX = lx + head.x, eyeY = Math.max(this.seaLevel + .26, this.worldPos.y + head.y), eyeZ = lz + head.z;
     this.engine.camera.position.set(eyeX, eyeY, eyeZ);
     this.controls.target.set(
       eyeX + this.lookDir.x * 8,
@@ -1061,11 +1067,13 @@ export class StreetWalkerController {
       this.isCrouching = false;
     }
 
-    const isSprinting = wantsSprint && !this.isCrouching;
+    const immersion = THREE.MathUtils.smoothstep(this.seaLevel - this._feetY, .015, 1.28);
+    if (immersion > .45) this.isCrouching = false;
+    const isSprinting = wantsSprint && !this.isCrouching && immersion < .12;
     const baseMaxSpeed = isSprinting
       ? this.sprintSpeed
       : (this.isCrouching ? this.crouchSpeed : (altHeld ? this.strollSpeed : this.walkSpeed));
-    const maxSpeed = baseMaxSpeed * analogScale;
+    const maxSpeed = THREE.MathUtils.lerp(baseMaxSpeed, Math.min(1.25,baseMaxSpeed), immersion) * analogScale;
 
     const targetVx = inX * maxSpeed;
     const targetVz = inZ * maxSpeed;
@@ -1259,9 +1267,10 @@ export class StreetWalkerController {
         }
       }
 
-      // Soft world boundary keep-in (30km Attica map)
-      curX = THREE.MathUtils.clamp(curX, -3800, 3800);
-      curZ = THREE.MathUtils.clamp(curZ, -3800, 3800);
+      // Keep the complete Long Walls and harbour approaches accessible.
+      const {west,east,north,south}=ATTIC_WALK_LIMITS;
+      curX = THREE.MathUtils.clamp(curX, west, east);
+      curZ = THREE.MathUtils.clamp(curZ, north, south);
       this.worldPos.x = curX;
       this.worldPos.z = curZ;
     } else if (this.collisionWorld) {
@@ -1298,6 +1307,7 @@ export class StreetWalkerController {
       this._coyoteTimer = Math.max(0, this._coyoteTimer - clampedDt);
     }
 
+    if (this.seaLevel - groundY > .72) this._jumpBufferTimer = 0;
     if (this._jumpBufferTimer > 0) {
       this._jumpBufferTimer = Math.max(0, this._jumpBufferTimer - clampedDt);
       if (this._isGrounded || this._coyoteTimer > 0) {
@@ -1337,7 +1347,7 @@ export class StreetWalkerController {
     let bob = 0;
     const grounded = startedGrounded && this._isGrounded;
     const actualSpeed = Math.min(horizSpeed, Math.hypot(this.worldPos.x - startX, this.worldPos.z - startZ) / clampedDt);
-    const distance = grounded && actualSpeed > .001 ? actualSpeed * clampedDt : 0;
+    const distance = grounded && actualSpeed > .001 ? actualSpeed * clampedDt * (1 - immersion) : 0;
     if (distance > 0) {
       const speed = distance / clampedDt;
       this.bobPhase += Math.PI * distance / stepLength(speed, this.isCrouching);

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23d8a952'/></svg>" />
+  <title>Western gates · Athens 406 BCE</title>
+  <script type="importmap">
+  {"imports":{"three":"/node_modules/three/build/three.module.js","three/webgpu":"/node_modules/three/build/three.webgpu.js","three/tsl":"/node_modules/three/build/three.tsl.js","three/addons/":"/node_modules/three/examples/jsm/","astronomy-engine":"/node_modules/astronomy-engine/esm/astronomy.js"}}
+  </script>
+  <style>
+  body{background:#15211d;color:#f8f1df;max-width:960px;margin:2vh auto;padding:0 1em;font:15px/1.5 system-ui}
+  main{display:flex;align-items:center;gap:1em}h1{font-size:20px;font-weight:500}
+  iframe{display:block;width:100%;border:0;aspect-ratio:16/9}
+  output{color:#9cd7bb}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+  td,th{text-align:right;padding:.2em;border-bottom:1px solid #384640}td:first-child,th:first-child{text-align:left}
+  .bad{color:#efc486}button{margin-left:auto;color:inherit;border:1px solid #b3bdb4;background:none;padding:.4em 1em;cursor:pointer}
+  </style>
+</head>
+<body>
+<main><h1>Western gates</h1><output>Preparing the walk…</output><button>Pause</button></main>
+<iframe title="Street-level walk"></iframe>
+<p>Each route follows the player’s walking controls out and back. The channel probe follows the submerged bed for inspection only. The bank margin runs from the walking axis to the outer edge of the modelled bank.</p>
+<table><thead><tr><th>Route</th><th>Walked</th><th>Airborne frames</th><th>Bank margin</th><th>Contacts</th><th>Return</th></tr></thead><tbody></tbody></table>
+<script type="module">
+import {followGateRoute,gateRoutes} from './west-gates-route.js';
+const frame=document.querySelector('iframe'),status=document.querySelector('output'),button=document.querySelector('button');
+const set=text=>status.textContent=text;
+const next=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+let paused=false;
+button.onclick=()=>{paused=!paused;button.textContent=paused?'Continue':'Pause';frame.contentWindow.__setLoopPaused?.(paused)};
+async function run(){
+  const query=new URLSearchParams(location.search),study=query.has('survey');
+  const populated=!study&&query.has('inhabited');
+  const flags=new URLSearchParams({review:'city-west',renderer:'webgl',people:+populated,animals:+populated});
+  if(study)flags.set('survey',1);
+  if(query.has('hour'))flags.set('hour',query.get('hour'));
+  const routes=study?(await import('./survey-gates-route.js')).studyRoutes(true):gateRoutes(true);
+  if(study)document.querySelector('h1').textContent='Gate study · geographic fit';
+  frame.src='/?'+flags;
+  await new Promise(resolve=>frame.onload=resolve);
+  const game=frame.contentWindow;
+  while(!game.__READY){
+    const message=game.document.getElementById('loading-text')?.textContent;
+    if(message?.startsWith('Boot error'))throw Error(message);
+    set(message||'Loading the city…');
+    await new Promise(r=>setTimeout(r,250));
+  }
+  const actor=game.__WALKER,{people,animals}=game.__ATHENS.cityStats;
+  if(people!==populated||animals!==populated)throw Error('Unexpected population settings');
+  game.__setHudVisible(false);
+  game.__ATHENS.renderer.setPixelRatio(1);
+  const mode=study?'Study':populated?'Inhabited':'Architecture';
+  game.__setLoopPaused(paused);
+  const count=Number(new URLSearchParams(location.search).get('last'));
+  const circuits=Number.isSafeInteger(count)&&count>0?routes.slice(-count):routes;
+  for(const [route,pts] of circuits){
+    const {advance,record,targets}=followGateRoute(actor,pts,.24);
+    let start=performance.now(),last=0,still=0;
+    while(true){
+      await next();
+      if(paused)continue;
+      const done=advance();
+      if(record.moved-last<.0001)still++;
+      else still=0;
+      last=record.moved;
+      set([mode,route,record.turn?'return':'outward',last.toFixed(1)+' m'].join(' · '));
+      if(done||still>120||performance.now()-start>240000)break;
+    }
+    actor.keys.delete('w');
+    const row=document.querySelector('tbody').insertRow();
+    const contacts=Object.entries(record.contacts).map(([tag,c])=>tag+' × '+c.hits).join(', ');
+    if(contacts||targets.length||record.air)row.className='bad';
+    for(const cell of [route,record.moved.toFixed(1)+' m',record.air,record.margin.toFixed(2)+' m',contacts||'None',targets.length?'Stopped':'Complete'])row.insertCell().textContent=cell;
+  }
+  game.__setLoopPaused(true);
+  set(mode+' · Walk finished');
+  button.disabled=true;
+}
+run().catch(error=>set(String(error)));
+</script>
+</body></html>

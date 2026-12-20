@@ -12,6 +12,16 @@ export const expression = uniform(new Vector4());
 
 const fall = (a, b, x) => float(1).sub(smoothstep(a, b, x));
 
+// Material names alone do not determine a grip. The gold fasteners
+// share a draw with the jug and the two teachers carry different rolls.
+export function heldObject(rig,slot){
+  if(slot==='mat_skin')return rig.carry;
+  if(rig.carry==='pitcher'&&slot==='mat_prop_bronze')return rig.carry;
+  if(rig.carry==='stick'&&slot==='mat_prop_wood')return rig.carry;
+  if(rig.carry==='roll'&&(slot==='mat_prop_wood'||slot==='mat_prop_papyrus'))return rig.carry;
+  return null;
+}
+
 // Bind-space distances stay on the face as it turns. Fade the smallest
 // pigment marks when the camera covers several millimetres per pixel.
 export function skinResponse(rig, base, fine, medium) {
@@ -61,6 +71,7 @@ export function lipDepth(rig, motion, albedo) {
 
 export function perform(rig, slot, motion, playerPhase, gaze = null, gaitEnabled = trialGait) {
   const p = positionGeometry, phase = motion.y;
+  const carried=heldObject(rig,slot);
   const drape = rig.longDrape && (slot === 'mat_chiton' || slot === 'mat_himation');
   const trial = gaitEnabled && !playerPhase && !gaze;
   const gait = trial ? stridePose(motion,p,rig.stagger??0,drape) : null;
@@ -150,7 +161,7 @@ export function perform(rig, slot, motion, playerPhase, gaze = null, gaitEnabled
     const hip = smoothstep(.1,.99,p.y).mul(fall(1,1.71,p.y));
     dx = dx.add(hip.mul(lean));
     dy = dy.add(offset.x.mul(lean).mul(body).mul(1.12));
-    if (!trial) dz = dz.add(leg.mul(lr).mul(lean).mul(1.48));
+    if (!trial&&!gaze) dz = dz.add(leg.mul(lr).mul(lean).mul(1.48));
     if (rig.tailored) {
       // A short tunic for workers, a mantle for others. All the vertices
       // in the optional panel share the same mask, including its clasp.
@@ -195,13 +206,14 @@ export function perform(rig, slot, motion, playerPhase, gaze = null, gaitEnabled
         breath.mul(.003).add(lean.mul(elbow.x).mul(.56)),swing.mul(swing).mul(.014)));
       arms={weight,orient,target:translated.add(orient(p.sub(elbow)))};
     } else if (isSkin || slot.startsWith('mat_prop')) {
+      const bodyMotion=vec3(dx,dy,dz);
       // The projecting forearm is distinguishable from the torso by depth.
       // Use a rigid elbow rotation for the hand and the carried object.
       const extend = smoothstep(.125,.24,p.z).mul(fall(1.32,1.51,p.y));
       const ease = sin(time.mul(1.45).add(phase.mul(4))).mul(.067);
       // The staggered sandals of a veiled figure also project ahead of
       // the torso. Her forearm rotation must never pull her toes along.
-      const forearm=trial ? extend.mul(smoothstep(.58,.76,p.y)) : extend;
+      const forearm=extend.mul(smoothstep(.58,.76,p.y));
       const angle = forearm.mul(identity.mul(.54).add(ease).add(speaking.mul(.24)).add(beat.mul(.12)));
       const zArm = p.z.sub(.074),yArm=p.y.sub(1.048);
       dy = dy.add(zArm.mul(sin(angle))).add(yArm.mul(cos(angle).sub(1)));
@@ -226,6 +238,89 @@ export function perform(rig, slot, motion, playerPhase, gaze = null, gaitEnabled
       dx=dx.add(free.mul(beat.mul(.023).add(.019).add(identity.mul(.045))));
       dz=dz.add(free.mul(breath.mul(.023).add(.042).add(speaking.mul(.055))));
       dy=dy.add(free.mul(speaking.mul(.045).add(.019)));
+      let sleeve;
+      if(isSkin){
+        // Short tunics have a wider stance. Below the belt use depth to
+        // separate the forearm and its load from the advancing thigh.
+        if(rig.longDrape){
+          const armReach=max(smoothstep(.186,.236,abs(offset.x)),smoothstep(.060,.123,p.z));
+          sleeve=max(armReach,smoothstep(.91,1.03,p.y)).mul(smoothstep(.63,.78,p.y));
+        }else{
+          sleeve=max(smoothstep(.064,.082,p.z),smoothstep(.969,.991,p.y)).mul(smoothstep(.74,.85,p.y));
+        }
+        const adjusted=mix(bodyMotion,vec3(dx,dy,dz),sleeve);
+        dx=adjusted.x;
+        dy=adjusted.y;
+        dz=adjusted.z;
+      }
+      if(carried){
+        // A carried object and the whole forearm move together. The
+        // transition to torso motion takes place above the elbow.
+        const look=gaze?gaze.x:float(0);
+        const rotate=(v,a)=>vec3(v.x.mul(cos(a)).add(v.z.mul(sin(a))),v.y,
+          v.z.mul(cos(a)).sub(v.x.mul(sin(a))));
+        let anchor,pivot,yaw,pitch,weight;
+        if(carried==='stick'){
+          weight=isSkin?fall(-.244,-.164,p.x).mul(smoothstep(-.034,.035,p.z))
+            .mul(smoothstep(.82,1,p.y)).mul(fall(1.224,1.382,p.y)):float(1);
+          anchor=vec3(-.316,.015,.345);
+          const fulcrum=vec3(-.255,1.134,.05);
+          yaw=sin(time.mul(.89).add(phase)).mul(.046).add(.19).add(look.mul(.042));
+          pitch=swing.mul(-.137).add(shift.mul(.014));
+          const planted=fulcrum.add(rotate(anchor.sub(fulcrum),yaw));
+          const lift=max(0,gait?mix(cos(walk),sin(fract(motion.x).sub(.029).mul(-2*Math.PI)),gait.walking):cos(walk));
+          let y=lift.mul(lift).mul(.061).mul(speed).sub(.001);
+          const z=planted.z.add(swing.mul(.21));
+          if(gaze){
+            const feet=attribute('aCitSoles','vec4');
+            y=y.add(feet.x).add(planted.x.mul(feet.z)).add(z.mul(feet.w));
+          }
+          pivot=vec3(planted.x,y,z);
+          if(!isSkin)anchor=vec3(-.34,.015,.375);
+        }else{
+          anchor=carried==='pitcher'?vec3(-.102,.976,.348):vec3(-.139,.979,.264);
+          const arm=fall(-.113,-.061,p.x).mul(smoothstep(-.042,.022,p.z));
+          const hand=fall(-.051,-.019,p.x).mul(smoothstep(.071,.206,p.z));
+          weight=isSkin?max(arm,hand).mul(smoothstep(.881,.938,p.y)).mul(fall(1.112,1.285,p.y)):
+            step(1.22,p.y).oneMinus();
+          yaw=sin(time.mul(1.07).add(phase)).mul(.082).add(look.mul(.14));
+          pitch=shift.mul(-.043).sub(.058).sub(speaking.mul(.067)).add(swing.mul(.061));
+          pivot=anchor.add(vec3(lean.mul(.65).sub(.022).add(look.mul(.025)),
+            shift.mul(.013).add(speaking.mul(.044)).add(beat.mul(.016)),
+            speaking.mul(.025).add(.035).add(swing.mul(.03))));
+          if(carried==='pitcher'&&isSkin){
+            // Preserve the open hand from wrist to fingertips. The nearer
+            // thigh has similar lateral reach but stays behind this elbow.
+            const open=step(0,p.x);
+            const base=mix(vec3(dx,dy,dz),bodyMotion,open);
+            dx=base.x;dy=base.y;dz=base.z;
+            const inset=fall(.915,1.044,p.y).mul(.034);
+            weight=mix(weight,smoothstep(.196,.204,p.x.sub(inset)).mul(smoothstep(.795,.828,p.y))
+              .mul(fall(1.01,1.18,p.y)),open);
+            const elbow=vec3(.245,1.052,-.056);
+            const shoulder=sin(phase.mul(4.49)).mul(.112).mul(rest).add(look.mul(.139))
+              .sub(swing.mul(.055)).add(beat.mul(.021));
+            const inhale=sin(time.mul(1.86).add(phase));
+            const armLean=sin(phase.mul(7.21)).mul(.043).add(shift.mul(.021)).add(inhale.mul(.003)).mul(rest);
+            const delta=vec3(armLean.mul(.95).add(.007).add(swing.mul(.008)),
+              inhale.mul(.002).add(armLean.mul(.109)).sub(.007).add(shift.mul(.007)).add(swing.mul(swing).mul(.024))
+                .add(speaking.mul(.023)).add(beat.mul(.01)),
+              speed.mul(.002).add(.016).sub(swing.mul(.049)));
+            anchor=mix(anchor,elbow,open);
+            pivot=mix(pivot,rotate(elbow,shoulder).add(delta),open);
+            yaw=mix(yaw,shoulder.add(.09).add(speaking.mul(.104)).add(emphasis.mul(.056)),open);
+            pitch=mix(pitch,sin(time.mul(1.23).add(phase)).mul(-.072).sub(.083).sub(speaking.mul(.175))
+              .sub(beat.mul(.14)).add(swing.mul(.18)).sub(identity.mul(.12)),open);
+          }
+        }
+        const orient=v=>{
+          const q=rotate(v,yaw);
+          return vec3(q.x,q.y.mul(cos(pitch)).sub(q.z.mul(sin(pitch))),
+            q.y.mul(sin(pitch)).add(q.z.mul(cos(pitch))));
+        };
+        if(isSkin&&!rig.longDrape)weight=weight.mul(sleeve);
+        arms={weight,orient,target:pivot.add(orient(p.sub(anchor)))};
+      }
     }
     const x = dot(offset, uniform(vec3(...rig.side))), y = dot(offset, uniform(vec3(...rig.up)));
     const z = dot(offset, uniform(vec3(...rig.front)));
@@ -268,6 +363,11 @@ export function perform(rig, slot, motion, playerPhase, gaze = null, gaitEnabled
       const brow = face.mul(fall(.004,.018,abs(y.sub(.015)))).mul(fall(.015,.032,abs(abs(x).sub(.031))));
       dy = dy.add(brow.mul(.0029).mul(float(1).sub(lr.mul(.27))).mul(emphasis));
     }
+  }
+  if(gaze&&(slot==='mat_skin'||slot==='mat_leather')){
+    const feet=attribute('aCitSoles','vec4');
+    const grade=mix(feet.x,feet.y,step(0,p.x)).add(dot(p.xz,feet.zw));
+    dy=dy.add(grade.mul(fall(.11,.56,p.y)));
   }
   const delta=vec3(dx,dy,dz);
   const move=arms ? mix(delta,arms.target.sub(p),arms.weight) : delta;

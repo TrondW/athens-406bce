@@ -2,6 +2,7 @@
 // the actor's two eye centres. The same jaw and head transforms animate both.
 import { BufferGeometry, Float32BufferAttribute, Vector3, MathUtils } from 'three/webgpu';
 import { mulberry32 } from '../core/rng.js';
+import {strandTier} from './surface-tier.js';
 
 const { smoothstep } = MathUtils;
 const { abs, max, min, sin, cos, sqrt } = Math;
@@ -94,6 +95,7 @@ export function facialHair(geometry, rig) {
   for(const [id,values,size] of [['position',pos,3],['normal',norm,3],['color',colors,3],['uv',tex,2]])
     g.setAttribute(id,new Float32BufferAttribute(values,size));
   g.setIndex(index);
+  strandTier(g);
   g.computeBoundingBox();
   g.computeBoundingSphere();
   return { geometry:g, slotName:'mat_beard',rawMaterial:{ userData:{ portrait:{...rig,facialHair:true} } } };

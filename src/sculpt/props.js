@@ -402,9 +402,10 @@ export function pedestalGeometry({ w = 1.0, d = 1.0, h = 1.6, seed = 1, plinth =
   const pb = profileBuilder();
   const k = (v) => v * s;
   pb.up(k(0.14), k(0.12)).up(k(0.1), k(0.03)).torus(k(0.06), k(0.035)).cove(k(0.06), k(0.02), k(0.05)).up(k(0.015), k(0.02)).cyma(k(0.015), 0, k(0.03));
-  const dieTop = h - k(0.32);
+  // Leave exactly the height of the five cap courses above the die.
+  // A 0.32 allowance left 1/32 of the pedestal height as empty air.
+  const dieTop = h - k(0.06 + 0.02 + 0.07 + 0.09 + 0.03);
   pb.up(0, dieTop - pb.y);
-  pb.cyma(0, k(0.05), k(0.06)).up(k(0.05), k(0.02)).cyma(k(0.05), k(0.12), k(0.07)).up(k(0.13), k(0.09)).up(k(0.1), k(0.03)).up(k(0.1), 0.0);
-  const g = mouldedBlock(pb.pts, w / 2 - 0.0, d / 2 - 0.0);
-  return g;
+  pb.cyma(0, k(0.05), k(0.06)).up(k(0.05), k(0.02)).cyma(k(0.05), k(0.12), k(0.07)).up(k(0.13), k(0.09)).up(k(0.1), k(0.03));
+  return mouldedBlock(pb.pts, w / 2, d / 2);
 }

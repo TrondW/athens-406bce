@@ -2,11 +2,12 @@ import {summitPoint,summitLocal,westYaw,westBay} from '../src/world/parthenon-ax
 // Walk using the same input flags, acceleration, ground following and
 // collision resolution as the game. Collect frames outside the timing sample.
 import {marketArrival} from '../src/living/market-arrival.js';
+import {walkStages} from './city-profile.js';
 function movement(game,tick){
   const walker=game.__WALKER, song=game.__SONG;
   const at=()=>walker.worldPos.clone();
   const stage=song.stage;
-  const result={entered:false,returned:false,footsteps:[]};
+  const result={footsteps:[]};
   const dwell=async ms=>{ const t=await tick(); while(await tick()-t<ms){} };
   async function move(key,limit,finished) {
     const start=at(), times=[await tick()], path=[];
@@ -17,6 +18,7 @@ function movement(game,tick){
     };
     const info=game.__ATHENS?.renderer?.info, memory=info?.memory;
     const allocations=[],stages=[];
+    const passes=game.__ATHENS?.stats?.stages?walkStages():null;
     // Limit instrumentation to the walk. Keep labels and sizes, never
     // shader text or renderer objects, in the archived profile.
     const create=info?.createProgram,own=info&&Object.hasOwn(info,'createProgram');
@@ -24,19 +26,34 @@ function movement(game,tick){
       stages.push([program.name||'unnamed',program.stage,program.code.length]);
       return create.call(this,program);
     };
-    let programs=memory?.programs, textures=memory?.textures;
-    let inputLost=false;
+    // WebGL exposes an unordered array of live programs instead of the
+    // WebGPU creation hook. A release and a creation can cancel out in
+    // the net count. Track identity too, without querying the driver.
+    const seen=!create&&Array.isArray(info?.programs)?new Set(info.programs):null;
+    const programCount=()=>seen?info.programs.length:memory?.programs??0;
+    let programs=programCount(),textures=memory?.textures??0,geometries=memory?.geometries??0;
+    let inputLost=false,reducedFrames=0;
     walker.keys.add(key);
     try {
       while(times.at(-1)-times[0]<limit){
         const t=await tick(), p=at();
+        if(game.__ATHENS?.post?.renderScale<1)reducedFrames++;
+        passes?.sample(game.__ATHENS.stats.stages);
         if(!walker.keys.has(key))inputLost=true;
         if(walker.lastCollision.hitTag)collisions.add(walker.lastCollision.hitTag);
-        if(memory && (stages.length||memory.programs!==programs||memory.textures!==textures)){
+        if(seen)for(const program of info.programs){
+          if(seen.has(program))continue;
+          seen.add(program);
+          // One linked GL program, with no source length available.
+          stages.push([program.name||program.type||'unnamed','linked',null]);
+        }
+        const count=programCount(),tex=memory?.textures??0,geo=memory?.geometries??0;
+        if(stages.length||count!==programs||tex!==textures||geo!==geometries){
           allocations.push({ms:t-times[0],yaw:walker.yaw,stages:stages.splice(0),
-            programs:memory.programs-programs,textures:memory.textures-textures});
-          programs=memory.programs;
-          textures=memory.textures;
+            programs:count-programs,textures:tex-textures,geometries:geo-geometries});
+          programs=count;
+          textures=tex;
+          geometries=geo;
         }
         times.push(t);
         path.push([t-times[0],p.x,p.y,p.z]);
@@ -53,14 +70,27 @@ function movement(game,tick){
     const gaps=times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b);
     const ms=times.at(-1)-times[0];
     await dwell(350);
-    return {key,path,allocations,inputLost,collisions:[...collisions],displacement:at().distanceTo(start),ms,fps:gaps.length*1000/ms,
+    return {key,path,allocations,reducedFrames,passes:passes?.summary(),inputLost,collisions:[...collisions],displacement:at().distanceTo(start),ms,fps:gaps.length*1000/ms,
       p95:gaps[Math.ceil(gaps.length*.95)-1],worst:gaps.at(-1)};
   }
   return {walker,song,stage,result,at,dwell,move};
 }
 
+// Ease the recorded look along the street. The timing pass below always
+// uses the player's arrow key at full speed, including the stop.
+export async function marketPan(walker,tick){
+  const yaw=walker.yaw,pitch=walker.pitch,start=await tick();
+  for(let t=0;t<1;){
+    t=Math.min(1,(await tick()-start)/3350);
+    const u=t*t*t*(10+t*(-15+6*t));
+    walker.yaw=yaw+1.47*u;
+    walker.pitch=pitch+(.024-pitch)*u;
+  }
+}
+
 export async function walkToMarket(game,tick,status,filming=false){
   const {walker,song,stage,result,at,dwell,move}=movement(game,tick);
+  result.entered=false;result.returned=false;
   const aim=()=>{
     const p=at(), delta=song.jar.position.clone().sub(p);
     delta.y+=.225;
@@ -77,15 +107,23 @@ export async function walkToMarket(game,tick,status,filming=false){
   await dwell(250);
   result.entered=!!(song.talk() && song.inspecting);
   if (song.open) {
-    await dwell(1100);
+    await dwell(filming?1620:1100);
     song.close();
     await dwell(450);
   }
   status('Leaving the seller');
   result.returned=!song.open&&!song.inspecting&&stage===song.stage;
-  result.retreat=await move('s',2400,()=>aim()>4.2);
+  // Stop the film a little closer to the flowers. This separates the
+  // hanging ribbon from the rim of the more distant bronze tripod.
+  result.retreat=await move('s',2400,()=>aim()>(filming?3.55:4.2));
   status('Turning back toward the avenue');
   const yaw=walker.yaw;
+  if(filming){
+    await marketPan(walker,tick);
+    await dwell(1080);
+    result.turn={rotation:walker.yaw-yaw};
+    return result;
+  }
   result.turn=await move('arrowleft',1750,()=>Math.abs(walker.yaw-yaw)>1.35);
   result.turn.rotation=walker.yaw-yaw;
   result.passed=Math.abs(result.turn.rotation)>1.2&&result.footsteps.length>=2&&result.entered&&result.returned&&result.approach.displacement>2.4&&
@@ -158,8 +196,8 @@ export async function walkToMyrto(game,tick,status,filming=false) {
   return result;
 }
 
-// Keep the original approach sample comparable. Time the trip through the
-// bronze doors and back to the porch separately, without resetting position.
+// Follow the stair axis straight through both rows of columns. Time the trip
+// through the bronze doors and back to the porch without resetting position.
 export async function ascendParthenon(game,tick,status,filming=false){
   const {walker,at,dwell,move,result}=movement(game,tick);
   game.__enterWalk(...summitPoint(westBay,-64),westYaw,.303);
@@ -168,20 +206,21 @@ export async function ascendParthenon(game,tick,status,filming=false){
   if(filming)await dwell(1050);
   const start=at();
   let phase=0;
-  // Pass between the two rows on a diagonal, the same W+D turn
-  // a player can make. Release the side key before the inner threshold.
   try{
     result.climb=await move('w',16500,()=>{
       const p=at(), [x,z]=summitLocal(p.x,p.z);
       if(!phase&&z>-49){phase=1;status('Marble stairs')}
       if(phase===1&&z>-35){phase=2;status('Under the west portico')}
-      if(z>-33.93 && x>.15)walker.keys.add('d');
-      else walker.keys.delete('d');
+      // Only the alternative early hall requires a turn after the stairs.
+      if(westBay!==0){
+        if(z>-33.93 && x>.15)walker.keys.add('d');
+        else walker.keys.delete('d');
+      }
       const t=Math.max(0,Math.min(1,(z+46)/13));
       walker.pitch=.303-.256*t*t*(3-2*t);
       return z>=-27.55;
     });
-  }finally{walker.keys.delete('d')}
+  }finally{if(westBay!==0)walker.keys.delete('d')}
   const end=at();
   [result.offset,result.station]=summitLocal(end.x,end.z);
   result.rise=end.y-start.y;
@@ -220,7 +259,12 @@ export async function ascendParthenon(game,tick,status,filming=false){
 export async function visitEast(game,tick,status,filming=false){
   const {walker,at,dwell,move,result}=movement(game,tick);
   const station=()=>{const p=at();return summitLocal(p.x,p.z)[1]};
-  const pitch=z=>Math.atan2(2.65,z-.6);
+  // Lead the gaze while the feet are still moving. At the old stopping
+  // mark the crest had already passed out of the portrait before the tilt.
+  const pitch=z=>{
+    const t=Math.min(1,Math.max(0,(23-z)/13));
+    return Math.atan2(2.65,z-.6)+(filming?.179*t*t*(3-2*t):0);
+  };
   game.__enterWalk(...summitPoint(0,34),westYaw+Math.PI,pitch(34));
   await dwell(1350);
   status('East porch');
@@ -237,7 +281,7 @@ export async function visitEast(game,tick,status,filming=false){
   if(filming){
     const initial=walker.pitch,t=await tick();
     for(let k=0;k<1;){
-      k=Math.min(1,(await tick()-t)/2270);
+      k=Math.min(1,(await tick()-t)/1490);
       walker.pitch=initial+(.491-initial)*k*k*(3-2*k);
     }
     await dwell(1520);

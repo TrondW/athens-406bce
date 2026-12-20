@@ -1,3 +1,59 @@
+// Refit a whole conversation after the seeded placements. Keeping its
+// original offsets and headings keeps both speakers facing each other.
+export function fitStreetGroups(groups,layout,canPlaceAt,reserved=[]){
+  if(!layout?.houseColliders&&!reserved.length)return;
+  const cells=new Map(),key=(i,j)=>4096*i+j;
+  const cell=x=>Math.floor(x/24);
+  // Index only cells in range of a candidate group or its 15 m search.
+  for(const group of groups)for(const a of group){
+    const i=cell(a.x??a.cx),j=cell(a.z??a.cz);
+    for(let u=i-1;u<=i+1;u++)for(let v=j-1;v<=j+1;v++)cells.set(key(u,v),[]);
+  }
+  function index(plot){
+    const {cx,cz,halfW,halfD}=plot;
+    // Include the full wandering circuit even in the neighbouring cell.
+    const r=halfW+halfD+6;
+    for(let i=cell(cx-r);i<=cell(cx+r);i++)for(let j=cell(cz-r);j<=cell(cz+r);j++){
+      cells.get(key(i,j))?.push(plot);
+    }
+  }
+  for(const p of reserved)index(p);
+  for(const p of layout?.houseColliders??[]){
+    index(p);
+    if(p.fixtures)for(const f of p.fixtures)index(f);
+  }
+  for(const p of layout?.stairBases??[])index(p);
+  const moved=[];
+  function clear(a,u,v,search){
+    const x=(a.x??a.cx)+u,z=(a.z??a.cz)+v;
+    const r=a.kind==='wander'?a.wanderR:0;
+    const list=cells.get(key(cell(x),cell(z)));
+    if(list)for(const {cx,cz,halfW,halfD,rotY} of list){
+      const dx=x-cx,dz=z-cz;
+      const c=Math.cos(rotY),s=Math.sin(rotY);
+      const pad=.52+r*(Math.abs(c)+Math.abs(s));
+      if(Math.abs(dx*c-dz*s)<halfW+pad&&Math.abs(dx*s+dz*c)<halfD+pad)return false;
+    }
+    if(!search)return true;
+    if(!canPlaceAt(x,z,1.54))return false;
+    return !moved.some(p=>Math.hypot(p.x-x,p.z-z)<1.45+r+p.r);
+  }
+  for(const group of groups){
+    if(group.every(a=>clear(a,0,0,false)))continue;
+    search:for(let i=1;i<=30;i++)for(let j=0;j<24;j++){
+      const angle=j*Math.PI/12;
+      const u=.5*i*Math.cos(angle),v=.5*i*Math.sin(angle);
+      if(!group.every(a=>clear(a,u,v,true)))continue;
+      for(const a of group){
+        if(a.x!==undefined){a.x+=u;a.z+=v}
+        if(a.cx!==undefined){a.cx+=u;a.cz+=v}
+        moved.push({x:a.x??a.cx,z:a.z??a.cz,r:a.kind==='wander'?a.wanderR:0});
+      }
+      break search;
+    }
+  }
+}
+
 // Move the southern listener from the Agora conversation to the loose
 // flowers. Only do this after the seeded population has been laid out, so
 // leaving an aisle for Thaleia does not reshuffle the rest of the city.

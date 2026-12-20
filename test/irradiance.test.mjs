@@ -3,12 +3,84 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DataUtils,InstancedMesh,BoxGeometry,MeshStandardMaterial,PerspectiveCamera,DirectionalLight} from 'three';
 import {decodeRegion} from '../src/core/irradiance-data.js';
-import {packFields} from '../src/core/gl-irradiance.js';
+import {packFields,attachBouncedLight} from '../src/core/gl-irradiance.js';
+import {asclepieionPlan} from '../src/arch/asclepieion.js';
+import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
+import {bearingToRotY} from '../src/geo/enu.js';
 import {AthensGLEngine} from '../src/core/gl-engine.js';
 import {prepareInstanceStorage} from '../src/core/webgpu_engine.js';
 
 const files=['city','summit','tripods'].map(id=>new Uint8Array(readFileSync(new URL('../src/data/irradiance/'+id+'.bin',import.meta.url))).buffer);
 const regions=files.map(decodeRegion);
+
+// Independent CPU reference for the shader. The missing part of a
+// receiver's weight is filled from directional probes, not redistributed
+// to a distant corner with a tiny spatial weight.
+function receivers(r,x,y,z,slope=[0,0]){
+  const sx=r.step[0]*(r.nx-1)/r.w,sz=r.step[2]*(r.nz-1)/r.h;
+  const u=(x-r.origin[0])/sx-.5,v=(z-r.origin[2])/sz-.5;
+  const eligible=d=>{
+    const t=Math.max(0,Math.min(1,(Math.abs(d)-.065)/.355));
+    return 1-t*t*(3-2*t);
+  };
+  const clamp=(a,n)=>Math.max(0,Math.min(n-1,a));
+  let mixedHeight=0,weight=0,red=0;
+  for(const i of [Math.floor(u),Math.floor(u)+1])for(const j of [Math.floor(v),Math.floor(v)+1]){
+    const a=clamp(i,r.w),b=clamp(j,r.h);
+    const k=4*(b*r.w+a),h=DataUtils.fromHalfFloat(r.light[k+3]);
+    const w=(1-Math.abs(i-u))*(1-Math.abs(j-v));
+    const plane=y+(a-u)*sx*slope[0]+(b-v)*sz*slope[1];
+    mixedHeight+=w*h;
+    weight+=w*eligible(plane-h);
+    red+=w*eligible(plane-h)*DataUtils.fromHalfFloat(r.light[k]);
+  }
+  return {weight,red,legacy:eligible(y-mixedHeight)};
+}
+
+test('a cliff and the terrace below cannot cast a fictitious dark band across Room II',()=>{
+  const site=MONUMENTS_406BCE.asclepieion,p=asclepieionPlan();
+  const theta=bearingToRotY(p.bearingDeg),u=p.rooms[1].x;
+  const floor=site.westPorch.terrace+p.lift;
+  let oldPeak=0;
+  for(let v=-3.85;v<.71;v+=.035){
+    const x=p.enu[0]+Math.cos(theta)*u+Math.sin(theta)*v;
+    const z=p.enu[1]-Math.sin(theta)*u+Math.cos(theta)*v;
+    const {weight,legacy}=receivers(regions[0],x,floor,z);
+    oldPeak=Math.max(oldPeak,legacy);
+    assert.equal(weight,0);
+  }
+  assert.ok(oldPeak>.99,'profile must exercise the former dark stripe');
+});
+
+test('flat and sloping receivers keep bilinear irradiance while mismatched corners defer to probes',()=>{
+  const grid=(heights)=>({w:2,h:2,nx:2,nz:2,step:[16,1,16],origin:[0,0,0],
+    light:heights.flatMap((y,i)=>[DataUtils.toHalfFloat(i/4),0,0,DataUtils.toHalfFloat(y)])});
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' != '+b);
+  const flat=grid([3,3,3,3]);
+  near(receivers(flat,8,3,8).red,.375);
+  near(receivers(flat,15.8,3,15.7).red,.75);
+  const hill=grid([3,4,5,6]);
+  const sloped=receivers(hill,8,4.5,8,[1/8,2/8]);
+  near(sloped.weight,1);
+  near(sloped.red,.375);
+  const lip=receivers(grid([15,3,3,3]),8,3,8);
+  near(lip.weight,.75);
+  near(lip.red,.375);
+});
+
+test('the GL receiver path samples four layer-bounded texels only for upward surfaces',()=>{
+  const m=new MeshStandardMaterial(),shader={uniforms:{},fragmentShader:'#include <common>\n#include <lights_fragment_end>'};
+  attachBouncedLight(m,{});
+  m.onBeforeCompile(shader);
+  const src=shader.fragmentShader;
+  assert.equal((src.match(/agReceiver\(ivec3\(/g)??[]).length,4);
+  assert.equal((src.match(/texelFetch\(agFloor,/g)??[]).length,1);
+  assert.doesNotMatch(src,/textureLod\(agFloor/);
+  assert.match(src,/abs\(planeY-l\.a\)/);
+  assert.match(src,/min\(a\+1,ivec2\(g\.lm\.xy\)-1\)/);
+  assert.ok(src.indexOf('if(n.y<=.68)return probes;')<src.indexOf('vec4 lo=mix(agReceiver'));
+  m.dispose();
+});
 
 test('all three production bakes have valid signed directional light and terrain heights',()=>{
   let texels=0,total=0;
@@ -26,8 +98,8 @@ test('all three production bakes have valid signed directional light and terrain
     }
     assert.ok(r.probes.some((x,i)=>i%16>=4&&i%4!==3&&DataUtils.fromHalfFloat(x)<-.005));
   }
-  assert.equal(texels,103148);
-  assert.equal(total,90215);
+  assert.equal(texels,122156);
+  assert.equal(total,112215);
 });
 
 test('terrain-relative probe coefficients and ground atlas occupy disjoint GPU tiles',()=>{
@@ -77,4 +149,19 @@ test('a culled instance batch exceeding the WebGPU uniform limit retains its mat
   mesh.count=1500;
   prepareInstanceStorage(mesh,65536);
   assert.equal(mesh.instanceMatrix,prepared);
+});
+
+test('Tripods field covers the full footprint and stairs of all eight enterable workshops and houses',async()=>{
+  const {HERO_ENTERABLE_BUILDINGS}=await import('../src/streaming/interior_streamer.js');
+  const {origin,step,nx,nz,w,h}=regions[2];
+  assert.ok(Math.abs((nx-1)*step[0]/w-.5)<.0001);
+  assert.ok(Math.abs((nz-1)*step[2]/h-.5)<.0001);
+  for(const s of HERO_ENTERABLE_BUILDINGS){
+    for(const u of [-s.w/2,s.w/2])for(const v of [-s.d/2,s.d/2+4]){
+      const x=s.x+Math.cos(s.rotY)*u+Math.sin(s.rotY)*v;
+      const z=s.z-Math.sin(s.rotY)*u+Math.cos(s.rotY)*v;
+      assert.ok(x>origin[0]&&x<origin[0]+step[0]*(nx-1),s.id);
+      assert.ok(z>origin[2]&&z<origin[2]+step[2]*(nz-1),s.id);
+    }
+  }
 });

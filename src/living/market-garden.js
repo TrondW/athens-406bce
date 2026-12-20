@@ -1,4 +1,6 @@
+import {offeringWater,offerings} from './offerings.js';
 import {surfaceRelief} from '../materials/relief.js';
+import {sheetTier} from './surface-tier.js';
 // Small botanical details are built once and stay together in a single
 // indexed draw. The stems bend in the breeze. Cut petals remain on the boards.
 import * as T from 'three/webgpu';
@@ -27,10 +29,11 @@ export function gardenMesh(tableY,groundY) {
   return plants(tableY,groundY,null);
 }
 
-export function votiveCuttings(floor,offerings) {
+export function votiveCuttings(floor,positions=offerings) {
   const stems=[0,5].map(i=>{
-    const [x,z,h]=offerings[i];
-    return [x,floor(x,z)+h-.021,z];
+    // Position-only layouts retain the foot profile of the vessel at this slot.
+    const [x,z,h,turn,form=offerings[i][4]]=positions[i];
+    return offeringWater(floor,[x,z,h,turn,form]);
   });
   return plants(0,0,stems);
 }
@@ -38,7 +41,7 @@ export function votiveCuttings(floor,offerings) {
 function plants(tableY,groundY,stems) {
   let seed=406;
   const rand=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
-  const coords=[],pigments=[],wind=[],indices=[],tissue=[],blades=[];
+  const coords=[],pigments=[],wind=[],indices=[],tissue=[],blades=[],sheets=[];
   function point(p,col,amplitude=0,phase=0,transmission=0,across=0,along=0){
     coords.push(p.x,p.y,p.z);
     pigments.push(col.r,col.g,col.b);
@@ -51,6 +54,7 @@ function plants(tableY,groundY,stems) {
   // Sample a ruled or parametric surface. Smooth normals connect cells
   // within the same petal. Distinct petals never share an edge.
   function grid(rows,cols,sample,closed=false,reverse=false) {
+    sheets.push({start:indices.length,rows,cols,wrap:closed,flip:reverse});
     const first=coords.length/3, width=cols+(closed?0:1);
     for(let i=0;i<=rows;i++)for(let j=0;j<width;j++){
       sample(i/rows,j/cols,i,j);
@@ -130,6 +134,16 @@ function plants(tableY,groundY,stems) {
     }
     if(loose)return;
     const radius=size*(kind===1?.221:.175);
+    if(stems){
+      // A green cup wraps the back of each flower where the angled
+      // corolla meets its stalk, visible when looking down at the urn.
+      grid(4,8,(t,u)=>{
+        const a=tau*u, r=radius*(.34+.93*s(t*1.96));
+        const p=root.clone().addScaledVector(side,r*c(a)).addScaledVector(right,r*s(a))
+          .addScaledVector(axis,radius*(t-1)*1.14);
+        point(p,color(0x43502c).multiplyScalar(.77+.31*t),amplitude,phase);
+      },true);
+    }
     grid(3,12,(t,u)=>{
       const a=tau*u, r=radius*(1-.955*t*t);
       const p=root.clone().addScaledVector(side,r*c(a)).addScaledVector(right,r*s(a)).addScaledVector(axis,radius*(.25+.92*t+.16*rand()));
@@ -183,16 +197,24 @@ function plants(tableY,groundY,stems) {
       bloom(top,axis,(kind===0?.029:.018)+rand()*.014,kind,phase,amp);
     }
   }
-  function cutting(x,y,z,spread,branches,flowering) {
-    const v0=v(x,y,z);
+  function cutting({level,center,boundary},spread,branches,flowering) {
+    const v0=level.clone().addScaledVector(up,.054),y=v0.y;
     const leafDark=color(0x182719),leafSun=color(0x828648);
     // The water surface sits below the throat and the lower ends of the
     // stems sit several centimetres below it. The opening stays visible.
     const fill=flowering?.158:.075;
-    grid(2,36,(t,u)=>{
-      const a=u*tau,r=fill*(.001+.999*t);
-      point(v(x+r*c(a),y-.054+.002*t**5,z+r*s(a)),color(0x201a13));
-    },true);
+    // A continuous, level surface with a fine raised edge at the clay.
+    // Negative phase marks its stationary, glossier vertices in this batch.
+    const n=boundary.length,base=coords.length/3;
+    point(center,color(0x372d22),0,-1);
+    for(let i=0;i<n;i++){
+      const inner=base+1+i,next=base+1+(i+1)%n;
+      const p=center.clone().lerp(boundary[i],.963);
+      p.y=center.y;
+      point(p,color(0x251f19),0,-1);
+      indices.push(base,inner,next,inner,inner+n,next,next,inner+n,next+n);
+    }
+    for(const p of boundary)point(p,color(0x171511),0,-1);
     for(let i=0;i<branches;i++){
       const phi=i*2.39996+rand()*.22;
       const lateral=v(c(phi),0,-s(phi));
@@ -205,8 +227,10 @@ function plants(tableY,groundY,stems) {
       const stem=t=>foot.clone().addScaledVector(up,(.102+height)*t+.037*s(t*PI))
         .addScaledVector(out,reach*spread*(.4*t+.65*t*t))
         .addScaledVector(lateral,.025*t*s(4*t+phi));
-      grid(8,5,(t,u)=>{
-        const rad=.00225-.00154*t;
+      grid(10,6,(t,u)=>{
+        // Keep the projecting stalk legible edge-on against the pale
+        // stone. Thicken its neck slightly where it enters the flower.
+        const rad=flowering?.0038-.0012*t+.00069*t**8:.0028-.00116*t;
         const p=stem(t).addScaledVector(lateral,rad*c(tau*u)).addScaledVector(out,rad*s(tau*u));
         point(p,color(0x544327).lerp(color(0x858841),t),sway*t*t,phase);
       },true);
@@ -255,8 +279,8 @@ function plants(tableY,groundY,stems) {
   }
 
   if(stems) {
-    cutting(...stems[0],.163,9,false);
-    cutting(...stems[1],.247,15,true);
+    cutting(stems[0],.163,9,false);
+    cutting(stems[1],.247,15,true);
   }else{
     bundle(222.421,tableY+.144,59.97,43,.213);
     bundle(221.65,groundY+.469,59.81,26,.165);
@@ -274,21 +298,25 @@ function plants(tableY,groundY,stems) {
     geo.setAttribute('blade',new T.Float32BufferAttribute(blades,2));
   }
   geo.setIndex(indices);
+  sheetTier(geo,sheets);
   geo.computeVertexNormals();
   const mat=new T.MeshStandardNodeMaterial({vertexColors:true,roughness:.74,side:T.DoubleSide});
   const sway=attribute('uv','vec2');
   const breeze=sin(time.mul(1.3).add(sway.x)).mul(.42).add(sin(time.mul(2.2)).mul(.58));
   mat.positionNode=positionGeometry.add(vec3(.42,.12,1).mul(breeze.mul(sway.y)));
   const pores=mx_noise_float(positionGeometry.mul(510));
-  // Skin has a waxy sheen broken up by pitting. Petals scatter light
-  // broadly. The rind uses a negative wind phase and zero displacement.
-  const rind=float(1).sub(smoothstep(-.96,-.03,sway.x));
-  const spots=mx_noise_float(positionGeometry.mul(139));
-  mat.roughnessNode=mix(float(.76),spots.mul(.119).add(.385),rind);
-  const freckles=smoothstep(.33,.54,pores).mul(rind);
-  mat.colorNode=vec3(1).sub(vec3(.32,.48,.53).mul(freckles));
+  // Negative phase marks stationary surfaces in each draw. Still water
+  // picks up the sky at grazing angles. Only fruit has a pitted rind.
+  const still=float(1).sub(smoothstep(-.96,-.03,sway.x));
   let relief=pores;
-  if(!stems){
+  if(stems){
+    mat.roughnessNode=mix(float(.76),float(.13),still);
+    relief=pores.mul(still.oneMinus());
+  }else{
+    const spots=mx_noise_float(positionGeometry.mul(139));
+    mat.roughnessNode=mix(float(.76),spots.mul(.119).add(.385),still);
+    const freckles=smoothstep(.33,.54,pores).mul(still);
+    mat.colorNode=vec3(1).sub(vec3(.32,.48,.53).mul(freckles));
     // Local coordinates follow the bending blade. Petal folds radiate
     // from the throat. A leaf branches out from a raised central rib.
     const blade=attribute('blade','vec2');

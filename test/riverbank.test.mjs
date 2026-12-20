@@ -27,7 +27,43 @@ test('channel sections preserve all the stone and can cull distant banks from th
     total+=position.count/3;
     if(frustum.intersectsSphere(bound))drawn+=position.count/3;
   }
-  assert.equal(total,286976);
-  assert.equal(boulderPlaced.length,1492);
+  // Neither covered reach should carry loose stone into the street.
+  // Keep the open reaches, Ilissos and Great Drain accounted separately.
+  const eridanos=103,ilissos=1428;
+  for(const {x,z} of boulderPlaced)if(z<0){
+    assert.ok(x<-414||x>-318);
+    assert.ok(x<=-470||x>=-437.2);
+  }
+  assert.equal(boulderPlaced.length,eridanos+ilissos);
+  // Seven strips per bank including the two capillary courses. Each
+  // open run has four end caps with four triangles per cap.
+  const sides=(1234+70)*2*7*2,ends=4*4*4;
+  assert.equal(total,sides+ends+eridanos*80+ilissos*180);
   assert.ok(drawn<total/2,drawn+' triangles');
+});
+
+test('the same Ilissos stones darken when covered, without repainting the Eridanos',()=>{
+  const {sections:dry}=streamBankSections(()=>-1);
+  const {sections:wet}=streamBankSections(()=>1);
+  let stones=0;
+  for(const [i,g] of dry.entries()){
+    const {position:p,color:base}=g.attributes;
+    const {position:q,color:flood}=wet[i].attributes;
+    assert.deepEqual(p.array,q.array);
+    if(g.userData.dressedBank||p.getZ(0)<0){
+      assert.deepEqual(flood.array,base.array);
+      continue;
+    }
+    for(let j=0;j<p.count;j+=540){
+      let high=j,low=j;
+      for(let k=j;k<j+540;k++){
+        if(p.getY(k)>p.getY(high))high=k;
+        if(p.getY(k)<p.getY(low))low=k;
+        assert.ok(flood.getY(k)<base.getY(k)*.55);
+      }
+      assert.ok(base.getY(high)>base.getY(low));
+      stones++;
+    }
+  }
+  assert.equal(stones,1428);
 });

@@ -1,0 +1,121 @@
+[
+  {
+    "id": "pnyx_phase_1",
+    "lat": 37.9715,
+    "lon": 23.7193,
+    "url": "https://topostext.org/place/380237BPny",
+    "maxOffsetM": 13
+  },
+  {
+    "id": "olympieion_unfinished",
+    "lat": 37.9694,
+    "lon": 23.7337,
+    "url": "https://topostext.org/place/380237SOly",
+    "maxOffsetM": 37
+  },
+  {
+    "id": "tholos",
+    "lat": 37.974874,
+    "lon": 23.721934,
+    "url": "https://topostext.org/place/380237BTho",
+    "maxOffsetM": 1
+  },
+  {
+    "id": "hephaisteion",
+    "lat": 37.9756,
+    "lon": 23.7214,
+    "url": "https://topostext.org/place/380237SHep",
+    "maxOffsetM": 2
+  },
+  {
+    "id": "theatre_dionysus",
+    "lat": 37.9703,
+    "lon": 23.7278,
+    "url": "https://topostext.org/place/380237BDio",
+    "maxOffsetM": 33
+  },
+  {
+    "id": "royal_stoa",
+    "lat": 37.976123,
+    "lon": 23.722336,
+    "url": "https://topostext.org/place/380237BRoS",
+    "maxOffsetM": 2
+  },
+  {
+    "id": "stoa_poikile",
+    "lat": 37.97635,
+    "lon": 23.72265,
+    "url": "https://topostext.org/place/380237BSPo",
+    "maxOffsetM": 8
+  },
+  {
+    "id": "parthenon",
+    "lat": 37.97156,
+    "lon": 23.72663,
+    "url": "https://topostext.org/place/380237SAth",
+    "maxOffsetM": 7
+  },
+  {
+    "id": "erechtheion",
+    "lat": 37.97209,
+    "lon": 23.72641,
+    "url": "https://topostext.org/place/380237SEre",
+    "maxOffsetM": 3
+  },
+  {
+    "id": "athena_nike",
+    "lat": 37.97154,
+    "lon": 23.72487,
+    "url": "https://topostext.org/place/380237SANi",
+    "maxOffsetM": 9
+  },
+  {
+    "id": "asclepieion",
+    "lat": 37.9708,
+    "lon": 23.7268,
+    "url": "https://topostext.org/place/380237SAsk",
+    "maxOffsetM": 41
+  },
+  {
+    "id": "propylaea",
+    "lat": 37.97176,
+    "lon": 23.72522,
+    "url": "https://topostext.org/place/380237BPro",
+    "maxOffsetM": 15
+  },
+  {
+    "id": "new_bouleuterion",
+    "lat": 37.975183,
+    "lon": 23.7218,
+    "url": "https://topostext.org/place/380237BBol",
+    "maxOffsetM": 6
+  },
+  {
+    "id": "altar_twelve_gods",
+    "lat": 37.975865,
+    "lon": 23.72278,
+    "url": "https://topostext.org/place/380237SATG",
+    "maxOffsetM": 17
+  },
+  {
+    "id": "mint",
+    "lat": 37.973972,
+    "lon": 23.723994,
+    "url": "https://topostext.org/place/380237BMin",
+    "maxOffsetM": 4
+  },
+  {
+    "id": "south_stoa_i",
+    "lat": 37.9741,
+    "lon": 23.72346,
+    "url": "https://topostext.org/place/380237BSSt",
+    "maxOffsetM": 22
+  },
+  {
+    "id": "stoa_zeus",
+    "lat": 37.975843,
+    "lon": 23.722163,
+    "url": "https://topostext.org/place/380237BSZe",
+    "maxOffsetM": 2
+  }
+]

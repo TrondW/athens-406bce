@@ -26,3 +26,21 @@ test('all three hydria grips are smooth across the texture closure, including th
   }
   assert.ok(count>=3*33);
 });
+
+test('the 42.49 cm painted hydria spans 31 cm across the thrown body without its three grips',()=>{
+  const geometry=hydriaGeometry();
+  geometry.computeBoundingBox();
+  const {min,max}=geometry.boundingBox;
+  // The side handles extend along X. Check the diameter perpendicular
+  // to them, where the clay body is the outermost part of the vessel.
+  assert.ok(Math.abs(max.z-min.z-.31)<.0001);
+  assert.ok(max.x-min.x>.38);
+  assert.equal(min.y,0);
+  const p=geometry.attributes.position;
+  let lip=0;
+  for(let i=0;i<p.count;i++){
+    if(Math.abs(p.getY(i)-.4249)<.00001)lip++;
+    if(p.getY(i)===0)assert.ok(Math.abs(Math.hypot(p.getX(i),p.getZ(i))-.155*79/200)<.00001);
+  }
+  assert.ok(lip>150);
+});

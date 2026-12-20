@@ -128,16 +128,43 @@ def material(key):
         wire(mask.outputs['Fac'],mix.inputs[0])
         wire(color.outputs[0],mix.inputs[1])
         mix.inputs[2].default_value=(.77,.682,.515,1)
-        wire(mix.outputs[0],surface.inputs['Base Color'])
+        stone=node('Attribute',-340,1660)
+        stone.attribute_name='Inlay'
+        colour=node('MixRGB',130,880)
+        wire(stone.outputs['Fac'],colour.inputs[0])
+        wire(mix.outputs[0],colour.inputs[1])
+        colour.inputs[2].default_value=(.135,.128,.094,1)
+        wire(colour.outputs[0],surface.inputs['Base Color'])
         metalness=node('Math',-80,1125)
         metalness.operation='MULTIPLY_ADD'
         wire(mask.outputs['Fac'],metalness.inputs[0])
         metalness.inputs[1].default_value=-.81
         metalness.inputs[2].default_value=.845
         wire(metalness.outputs[0],surface.inputs['Metallic'])
-        surface.inputs['Roughness'].default_value=.31
+        # Burnished gold and carved ivory break up highlights differently.
+        tool=node('Math',-325,1380)
+        tool.operation='MULTIPLY_ADD'
+        wire(grain(8.1,-615,1360),tool.inputs[0])
+        tool.inputs[1].default_value=.128
+        tool.inputs[2].default_value=.239
+        finish=node('Math',-70,1380)
+        finish.operation='MULTIPLY_ADD'
+        wire(mask.outputs['Fac'],finish.inputs[0])
+        finish.inputs[1].default_value=.171
+        wire(tool.outputs[0],finish.inputs[2])
+        wire(finish.outputs[0],surface.inputs['Roughness'])
     if key=='tiles':
         surface.inputs['Roughness'].default_value=.287
+        if any('stoneFinish' in item for item in data['meshes']):
+            block=node('Attribute',-265,1080)
+            block.attribute_name='Stone tint'
+            tint_mix=node('MixRGB',-60,675)
+            tint_mix.blend_type='MULTIPLY'
+            tint_mix.inputs[0].default_value=1
+            wire(tint.outputs[0],tint_mix.inputs[1])
+            wire(block.outputs['Color'],tint_mix.inputs[2])
+            wire(tint_mix.outputs[0],surface.inputs['Base Color'])
+            wire(block.outputs['Alpha'],surface.inputs['Roughness'])
     if key=='distance':
         surface.inputs['Emission Color'].default_value=(.29,.405,.565,1)
         surface.inputs['Emission Strength'].default_value=.7
@@ -215,6 +242,19 @@ for entry in data['meshes']:
         weights=np.frombuffer(raw,dtype='<f4',count=count,offset=offset).reshape(-1,2)
         attr=me.attributes.new('Ivory','FLOAT','POINT')
         attr.data.foreach_set('value',weights[:,0].copy())
+        inlay=me.attributes.new('Inlay','FLOAT','POINT')
+        inlay.data.foreach_set('value',(weights[:,1]==0).astype(np.float32))
+    if 'stoneFinish' in entry:
+        offset,count=entry['stoneFinish']
+        aux=np.frombuffer(raw,dtype='<f4',count=count,offset=offset).reshape(-1,4)
+        if len(aux)!=len(verts): raise ValueError('Mismatched chamber finish')
+        # Cycles already traces contact occlusion. Transfer the stone colour
+        # and roughness only, so the physical shadow is counted once.
+        rgba=np.empty_like(aux)
+        rgba[:,:3]=1+aux[:,3:4]*np.array([.82,1.,1.19])
+        rgba[:,3]=.287+.15*aux[:,2]
+        attr=me.attributes.new('Stone tint','FLOAT_COLOR','POINT')
+        attr.data.foreach_set('color',rgba.ravel())
     me.shade_smooth()
     me.normals_split_custom_set_from_vertices(normals.tolist())
     me.materials.append(mat)
@@ -224,16 +264,20 @@ for entry in data['meshes']:
         layer(name).objects.link(obj)
         objects.setdefault(name,[]).append(obj)
 cameras={}
+west_axis=data['profile']['flights'][0]['axis']
 shots={
     'corner':((33,57,.6),(7.2,31,10.6),30),
     'bearing':((5.21,-16.22,1.34),(5.48,-12.51,1.04),27),
     'attic':((.12,21.16,1.31),(3.47,19.74,.824),31),
-    'sanctuary':((.40,-17.4,2.14),(0,-.5,4.42),23.6),
+    'sanctuary':((.58,-18.40,2.14),(0,-.5,5.45),20.9),
+    'victory':((-3.86,-6.65,8.03),(-1.43,-1.2,9.12),20.7),
+    'pandora':((-1.969,-5.06,1.95),(-.07,-2.4,1.326),41),
+    'aisle':((4.91,-9.65,2.14),(-.71,-.6,5.58),13.9),
     'treasury':((.1,27.8,2.04),(0,17,3.5),28),
     'west':((32,82,-3.0),(1,31,6.95),30),
     'frieze':((-17,51,4.3),(-2,34,12.6),43),
     'porch':((11.89,31.9,1.66),(12.42,4,2.95),28),
-    'ascent':((4.3,63,-4.9),(1.6,34,7.35),23),
+    'ascent':((west_axis,63,-4.9),(west_axis,34,7.35),23),
 }
 for name,(position,target,lens) in shots.items():
     cam=bpy.data.cameras.new(name)
@@ -267,12 +311,12 @@ def setup(target, key, lamp, size):
     target.camera=cameras.get(key)
     if target.camera is None: raise ValueError('Unknown Parthenon camera '+key)
     if 'assemble' in args:
-        size={'bearing':1600,'attic':1600,'frieze':1920,'sanctuary':1920,'treasury':1660,'porch':1720}.get(key,size)
-        target.cycles.samples={'bearing':48,'attic':48,'frieze':36,'sanctuary':64,'treasury':48,'porch':32,'approach':24}.get(key,samples)
+        size={'bearing':1600,'attic':1600,'frieze':1920,'sanctuary':1920,'victory':1720,'pandora':1680,'aisle':1720,'treasury':1660,'porch':1720}.get(key,size)
+        target.cycles.samples={'bearing':48,'attic':48,'frieze':36,'sanctuary':64,'victory':48,'pandora':48,'aisle':52,'treasury':48,'porch':32,'approach':24}.get(key,samples)
     target.render.resolution_x=size
     target.render.resolution_y=round(size*9/16 if matched else size/2.15)
     target.render.filepath='//'+key+'.png'
-    target.view_settings.exposure={'attic':4.45,'bearing':2.48,'treasury':3.15,'sanctuary':1.44}.get(key,0)
+    target.view_settings.exposure={'attic':4.45,'bearing':2.48,'treasury':3.15,'sanctuary':1.44,'victory':1.67,'pandora':2.04,'aisle':1.53}.get(key,0)
     env=target.world.node_tree.nodes
     dome=env.get(sky.name)
     dome.sun_elevation=math.radians(23)
@@ -282,7 +326,7 @@ def setup(target, key, lamp, size):
     lamp.data.energy=5.23 if front else 5.65
     env['Background'].inputs[1].default_value=.095 if front else .077
     ray=Vector((.46,-.88,-.535) if front else (-.84,-.54,-.425))
-    if key in ('sanctuary','bearing'):
+    if key in ('sanctuary','bearing','victory','pandora','aisle'):
         ray=Vector((.17,1,-.35)).normalized()
         dome.sun_elevation=math.asin(-ray.z)
         dome.sun_rotation=math.atan2(-ray.x,-ray.y)
@@ -325,7 +369,7 @@ def bake():
     verts,faces=[],[]
     count=0
     for item in data['meshes']:
-        if item['label'] not in ('marble','dressed','columns','porchColumns','westIonic','eastLower','eastUpper','interior','timber','bronze','tiles','Forecourt','roof'):
+        if item['label'] not in ('marble','dressed','columns','porchColumns','westIonic','eastLower','eastUpper','interior','timber','bronze','tiles','Forecourt','roof','East chamber · Athena'):
             continue
         V,F=arr(item['verts']),arr(item['tris'],'<i4')
         for trs in item['instances']:
@@ -382,6 +426,13 @@ def reliefs():
         bm=bmesh.new()
         bm.from_mesh(mesh)
         bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=.0002)
+        if name=='oratorScroll':
+            # KAS633 includes a separate rectangular display base. Cut the
+            # figure clear of this support before using it as a wall relief.
+            cut=bmesh.ops.bisect_plane(bm,geom=[*bm.verts,*bm.edges,*bm.faces],
+                plane_co=(0,.117,0),plane_no=(0,1,0),clear_inner=True,dist=.00001)
+            boundary=[e for e in cut['geom_cut'] if isinstance(e,bmesh.types.BMEdge) and e.is_boundary]
+            if boundary: bmesh.ops.holes_fill(bm,edges=boundary)
         bm.to_mesh(mesh)
         bm.free()
         obj=bpy.data.objects.new('Carving',mesh)
@@ -399,7 +450,10 @@ def reliefs():
         model.to_mesh_clear()
         bpy.data.objects.remove(obj,do_unlink=True)
         bpy.data.meshes.remove(mesh)
-    (out.parents[1]/'src'/'data'/'parthenon-relief.bin').write_bytes(b'MET1'+b''.join(blocks))
+    # Write the complete nine-cast library including the equestrian scenes.
+    import runpy
+    casts = runpy.run_path(str(Path(__file__).with_name('metope_casts.py')))
+    casts['write_casts'](b''.join(blocks))
 if 'reliefs' in args:
     reliefs()
 if 'assemble' not in args:

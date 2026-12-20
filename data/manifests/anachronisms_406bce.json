@@ -1,116 +1,347 @@
 {
   "target_year": "Summer 406 BCE",
-  "purpose": "Strict historical guardrail. No monument listed here may be placed in the 406 BCE scene.",
+  "purpose": "Exclude the listed later phases from the default Summer 406 BCE scene. Dates refer to the specified structures or phases. Earlier uses and alternative chronologies are identified where the evidence allows. A later footprint alone cannot establish earlier land use.",
   "excluded_monuments": [
     {
       "name": "Stoa of Attalos",
-      "actual_date": "159-138 BCE",
-      "what_stood_in_406bce": "Open eastern Agora edge with modest Classical shops, craft stalls, and early lawcourt spaces"
+      "actual_date": "Reign of Attalos II, 159–138 BCE",
+      "what_stood_in_406bce": "The eastern edge of the Agora included buildings interpreted as lawcourts beneath the later stoa’s north end. Their remains span the fifth and fourth centuries BCE. The precise 406 layout and any rows of shops remain uncertain.",
+      "sources": [
+        {
+          "title": "John McK. Camp II, The Athenian Agora, a short guide to the excavations",
+          "url": "https://www.agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+16&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+16.pdf",
+          "locator": "Nos. 22–23, figs. 47, 50–51, Stoa of Attalos and Lawcourts"
+        }
+      ]
     },
     {
       "name": "Middle Stoa & South Stoa II",
-      "actual_date": "180-150 BCE",
-      "what_stood_in_406bce": "Uninterrupted open Agora civic square shaded by Cimon's plane trees"
+      "actual_date": "Middle Stoa c. 180–140 BCE and South Stoa II in the second half of the second century BCE",
+      "what_stood_in_406bce": "The Middle Stoa had yet to divide the Agora square. South Stoa I already stood along the southern side. These building phases do not establish the distribution of shade trees.",
+      "sources": [
+        {
+          "title": "John McK. Camp II, The Athenian Agora, a short guide to the excavations",
+          "url": "https://www.agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+16&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+16.pdf",
+          "locator": "Nos. 14 and 17–19, figs. 31–32, 38–41, South Stoa I and South Square"
+        }
+      ]
     },
     {
       "name": "Odeon of Agrippa & Transplanted Temple of Ares",
-      "actual_date": "c. 15 BCE",
-      "what_stood_in_406bce": "Open central Agora orchestra/market plaza (Temple of Ares still stood in rural Pallene)"
+      "actual_date": "Odeon c. 15 BCE and temple reassembled in the Agora in the late first century BCE",
+      "what_stood_in_406bce": "Both footprints lay in the central Agora. The temple reused fifth-century fabric, probably from the sanctuary of Athena Pallenis. The original dedication remains uncertain. Keep the square open here without fixing an orchestra boundary.",
+      "sources": [
+        {
+          "title": "John McK. Camp II, The Athenian Agora, a short guide to the excavations",
+          "url": "https://www.agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+16&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+16.pdf",
+          "locator": "Nos. 24–25, figs. 52–57, Odeion of Agrippa and Temple of Ares"
+        },
+        {
+          "title": "Foundation of the Hellenic World, Temple of Ares",
+          "url": "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=30&view=ktirio",
+          "locator": "Proposed origins at Acharnai and Pallene"
+        }
+      ]
     },
     {
       "name": "Lycurgan Stone Theatre of Dionysus",
-      "actual_date": "c. 330 BCE",
-      "what_stood_in_406bce": "5th-c. Periclean timber-and-earth theatre: rectilinear/trapezoidal wooden ikria (~5k-7k seats), ~24-26m earth orchestra, temporary wooden skene on breccia foundations"
+      "actual_date": "Monumental stone rebuilding mainly c. 338–326 BCE",
+      "what_stood_in_406bce": "The earlier theatre used timber seating on the slope, a beaten-earth orchestra and a wooden stage building. A rectilinear arrangement is plausible. The seating capacity, orchestra outline and stage configuration in 406 remain uncertain.",
+      "sources": [
+        {
+          "title": "Parthenon Alive, Wooden Theatre of Dionysus",
+          "url": "https://parthenonalive.culture.gov.gr/exhibit/wooden-theatre-dionysus",
+          "locator": "Auditorium, orchestra and removable stage building"
+        },
+        {
+          "title": "Parthenon Alive, Theatre of Dionysus",
+          "url": "https://parthenonalive.culture.gov.gr/exhibit/theatre-dionysus",
+          "locator": "Fourth-century construction under Lykourgos"
+        }
+      ]
     },
     {
       "name": "Pnyx Phase II & Phase III (south-facing bowl)",
-      "actual_date": "404/403 BCE (II); 330 BCE (III)",
-      "what_stood_in_406bce": "Pnyx Phase I: citizens sit on bare bedrock facing NNE downhill toward Agora; orator at lower north retaining wall facing SSW uphill"
+      "actual_date": "Phase II around 400 BCE and Phase III from the mid-fourth century BCE, with disputed transition dates",
+      "what_stood_in_406bce": "The model follows Phase I, with people seated on the natural slope facing north towards the Agora. The attribution of the reversal to a particular year and the exact position of the earlier speaker’s platform are uncertain.",
+      "sources": [
+        {
+          "title": "Foundation of the Hellenic World, Athens – Pnyx",
+          "url": "https://ime.gr/projects/bouleuterion/en/katopsis/athens_pnyx.html",
+          "locator": "Construction phases I–III and change in orientation"
+        },
+        {
+          "title": "The Pnyx in Athens, Hesperia",
+          "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/146476.pdf#page=24",
+          "locator": "p. 113, first speaker’s platform and transition to the second period"
+        }
+      ]
     },
     {
       "name": "Completed Temple of Olympian Zeus (Olympieion)",
-      "actual_date": "174 BCE / 131 CE",
-      "what_stood_in_406bce": "Colossal unfinished Peisistratid poros foundation platform (~108x41m) strewn with unfluted drums"
+      "actual_date": "Antiochos IV resumed work in 174 BCE. Hadrian dedicated the temple in the early 130s CE.",
+      "what_stood_in_406bce": "The sanctuary held the unfinished remains of the Peisistratid temple project. The extent of visible masonry and the distribution of loose blocks or drums in 406 are uncertain.",
+      "sources": [
+        {
+          "title": "ODAP, Olympieion",
+          "url": "https://www.odap.gr/wp-content/uploads/demo_products/011_Olumpeio.pdf#page=2",
+          "locator": "The temple of Olympian Zeus, Peisistratid, Seleucid and Hadrianic campaigns"
+        }
+      ]
     },
     {
       "name": "Tower of the Winds",
-      "actual_date": "c. 50 BCE",
-      "what_stood_in_406bce": "Dense Classical urban housing and commercial lanes east of the Agora"
+      "actual_date": "Second or first century BCE, disputed",
+      "what_stood_in_406bce": "The site lies east of the Classical Agora. The tower provides no evidence for the density or orientation of buildings on this plot in 406.",
+      "sources": [
+        {
+          "title": "ODAP, Strolling Through the Athens of Travelers",
+          "url": "https://www.odap.gr/wp-content/uploads/ebooks/Strolling_Through_the_Athens_of_Travelers.pdf#page=398",
+          "locator": "Horologion of Andronikos of Kyrrhos, dating discussion and note 34"
+        }
+      ]
     },
     {
       "name": "Roman Agora & Gate of Athena Archegetis",
-      "actual_date": "19-11 BCE",
-      "what_stood_in_406bce": "Dense Classical residential and commercial blocks"
+      "actual_date": "Second half of the first century BCE, with the western gate dedicated in 11/10 BCE",
+      "what_stood_in_406bce": "The district east of the Agora preceded the Roman market. Street lines and individual buildings within the later enclosure require independent Classical evidence.",
+      "sources": [
+        {
+          "title": "ODAP, The Roman Agora of Athens",
+          "url": "https://www.odap.gr/wp-content/uploads/demo_products/012_Romaiki_Agora_Athens_ENG.pdf#page=2",
+          "locator": "Inscription on the western gateway and funding by Caesar and Augustus"
+        }
+      ]
     },
     {
       "name": "Library of Hadrian",
-      "actual_date": "132 CE",
-      "what_stood_in_406bce": "Dense Classical urban blocks north of the Acropolis"
+      "actual_date": "Hadrianic, c. 132 CE",
+      "what_stood_in_406bce": "The site lay north of the Acropolis. The library’s perimeter does not establish a Classical block boundary. The earlier subdivisions and uses remain uncertain.",
+      "sources": [
+        {
+          "title": "ODAP, Archaeological sites and museums catalogue",
+          "url": "https://www.odap.gr/wp-content/uploads/2024/11/greek-digital-ODAP-TURISM-CATALOGUE-book-low.pdf#page=119",
+          "locator": "Βιβλιοθήκη Αδριανού, Athens"
+        },
+        {
+          "title": "Acropolis Museum, Hadrian",
+          "url": "https://www.theacropolismuseum.gr/en/node/1380",
+          "locator": "Hadrian’s building projects in Athens"
+        }
+      ]
     },
     {
       "name": "Odeon of Herodes Atticus",
-      "actual_date": "161 CE",
-      "what_stood_in_406bce": "Natural rocky SW Acropolis slope, small shrines, and access roads"
+      "actual_date": "160s CE",
+      "what_stood_in_406bce": "The southwest slope of the Acropolis preceded the auditorium. The Roman building does not establish the earlier ground profile or the positions of paths and shrines.",
+      "sources": [
+        {
+          "title": "Parthenon Alive, Odeion of Herodes Atticus",
+          "url": "https://parthenonalive.culture.gov.gr/exhibit/odeion-herodes-atticus",
+          "locator": "Date, patron and setting west of the Stoa of Eumenes"
+        }
+      ]
     },
     {
       "name": "Stoa of Eumenes",
-      "actual_date": "197-159 BCE",
-      "what_stood_in_406bce": "Unterraced natural south Acropolis slope"
+      "actual_date": "Second century BCE, c. 170–160 BCE",
+      "what_stood_in_406bce": "The south slope already supported activity around the theatre and sanctuaries. Omit the stoa’s artificial terrace, massive retaining works and later links to the odeon. Earlier local cuts and fills remain possible.",
+      "sources": [
+        {
+          "title": "Parthenon Alive, Stoa of Eumenes",
+          "url": "https://parthenonalive.culture.gov.gr/exhibit/stoa-eumenes",
+          "locator": "Slope excavation, terrace fill and retaining wall"
+        },
+        {
+          "title": "ODAP, South Slope of the Acropolis, Theatre of Dionysos",
+          "url": "https://www.odap.gr/wp-content/uploads/demo_products/007___D_____heatro_Dionysou_W.pdf#page=2",
+          "locator": "South slope plan, sanctuaries and earlier activity"
+        }
+      ]
     },
     {
       "name": "Hadrian's Arch & Hadrian's Aqueduct",
-      "actual_date": "125-140 CE",
-      "what_stood_in_406bce": "Extramural road; underground Peisistratid terracotta water pipes"
+      "actual_date": "Arch in the early 130s CE and aqueduct c. 125–140 CE",
+      "what_stood_in_406bce": "The earlier Olympieion precinct lay nearby. The arch and aqueduct were separate projects. Neither fixes the course of a Classical street or a water pipe beneath the arch.",
+      "sources": [
+        {
+          "title": "ODAP, Olympieion",
+          "url": "https://www.odap.gr/wp-content/uploads/demo_products/011_Olumpeio.pdf#page=2",
+          "locator": "Gateway at the northwest corner of the enclosure"
+        },
+        {
+          "title": "EYDAP, Sustainability Report 2020",
+          "url": "https://www.eydap.gr/userfiles/Presentations/viosimi_anaptyxi_2020_en.pdf#page=205",
+          "locator": "p. 205, Hadrian’s Aqueduct"
+        }
+      ]
     },
     {
       "name": "Choragic Monument of Lysicrates",
       "actual_date": "335/334 BCE",
-      "what_stood_in_406bce": "Street of the Tripods lined with simpler 5th-c. bronze tripods on plain stone bases"
+      "what_stood_in_406bce": "Fifth-century victors dedicated tripods on simple rectangular bases along the route and near the theatre. Their number and exact positions, including any dedication on this plot, remain uncertain.",
+      "sources": [
+        {
+          "title": "ODAP, Strolling Through the Athens of Travelers",
+          "url": "https://www.odap.gr/wp-content/uploads/ebooks/Strolling_Through_the_Athens_of_Travelers.pdf#page=246",
+          "locator": "Street of the Tripods, earlier bases and dated inscription of Lysicrates"
+        }
+      ]
     },
     {
       "name": "Marble Panathenaic Stadium",
-      "actual_date": "c. 330 BCE (earth) / 140 CE (marble)",
-      "what_stood_in_406bce": "Unmodified natural ravine south of the Ilissos River"
+      "actual_date": "Earthen stadium c. 330 BCE and marble rebuilding in 140–143 CE",
+      "what_stood_in_406bce": "The hollow between Agra and Ardittos predates the stadium. Retain the landform without projecting the later track, banks or horseshoe seating back to 406. Earlier local use remains uncertain.",
+      "sources": [
+        {
+          "title": "Panathenaic Stadium, Ancient Stadium",
+          "url": "https://www.panathenaicstadium.gr/en/archaio-panathinaiko-stadio/",
+          "locator": "The ancient Panathenaic Stadium, Lycurgus and Herodes Atticus"
+        }
+      ]
     },
     {
       "name": "Philopappos Monument",
-      "actual_date": "114-116 CE",
-      "what_stood_in_406bce": "Bare rocky crest of Mouseion Hill inside the Themistoclean Wall"
+      "actual_date": "c. 114–116 CE",
+      "what_stood_in_406bce": "The summit of Mouseion Hill predates the Roman tomb. Its earlier ground cover and the use of this exact plot remain uncertain.",
+      "sources": [
+        {
+          "title": "ODAP, Strolling Through the Athens of Travelers",
+          "url": "https://www.odap.gr/wp-content/uploads/ebooks/Strolling_Through_the_Athens_of_Travelers.pdf#page=242",
+          "locator": "The Philopappos monument, summit location and dating inscriptions"
+        }
+      ]
     },
     {
       "name": "Southwest Fountain House (Agora)",
-      "actual_date": "350-325 BCE",
-      "what_stood_in_406bce": "Open road junction southwest of the Aiakeion"
+      "actual_date": "c. 350–325 BCE",
+      "what_stood_in_406bce": "The southwestern edge of the Classical Agora was already marked by boundary stones. The exact relationship between earlier traffic and the later fountain house footprint remains uncertain.",
+      "sources": [
+        {
+          "title": "John McK. Camp II, The Athenian Agora, a short guide to the excavations",
+          "url": "https://www.agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+16&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+16.pdf",
+          "locator": "Agora boundary stones, figs. 23–24, and no. 12, fig. 30, Southwest Fountain House"
+        }
+      ]
     },
     {
       "name": "4th-c. Temple of Apollo Patroos",
-      "actual_date": "340-325 BCE",
-      "what_stood_in_406bce": "Open sacred precinct and altar over 480 BCE Persian-destroyed Archaic ruins"
+      "actual_date": "Traditionally late fourth century BCE, revised to the very late fourth or early third century BCE",
+      "what_stood_in_406bce": "The west side of the Agora already contained the Stoa of Zeus. The later shrine cannot establish the form, dedication or position of any preceding altar on its plot.",
+      "sources": [
+        {
+          "title": "John McK. Camp II, The Athenian Agora, a short guide to the excavations",
+          "url": "https://www.agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+16&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+16.pdf",
+          "locator": "Nos. 3–4, figs. 9–11, Stoa of Zeus and traditional dating of the temple"
+        },
+        {
+          "title": "Mark L. Lawall, The Temple of Apollo Patroos Dated by an Amphora Stamp",
+          "url": "https://www.ascsa.edu.gr/publications/hesperia/article/78/3/387-403",
+          "locator": "Hesperia 78 (2009), pp. 387–403, Thasian stamp and construction date"
+        }
+      ]
     },
     {
       "name": "Hellenistic Metroon & Relocated Eponymous Heroes (opp. Metroon)",
-      "actual_date": "330 BCE / mid-2nd c. BCE",
-      "what_stood_in_406bce": "Square Old Bouleuterion serves as Metroon/archives; 5th-c. Eponymous Heroes stands further south near Tholos"
+      "actual_date": "Metroon in the mid-second century BCE and surviving Heroes enclosure from c. 330 BCE",
+      "what_stood_in_406bce": "The Old Bouleuterion occupied part of the later Metroon site. Its archival arrangements in 406 are uncertain. Literary references place the Eponymous Heroes in Athens by c. 425 BCE, but their original location is debated.",
+      "sources": [
+        {
+          "title": "John McK. Camp II, The Athenian Agora, a short guide to the excavations",
+          "url": "https://www.agathe.gr/file?field=PDF&id=Agora%3APublication%3AAgora+Picture+Book+16&path=%2FAgora%2FPDFs%2FPicture+Books%2FAgora+Picture+Book+16.pdf",
+          "locator": "Nos. 7–9, figs. 17–22, council buildings, Metroon and Eponymous Heroes"
+        }
+      ]
     },
     {
       "name": "Pompeion (Kerameikos)",
-      "actual_date": "c. 400 BCE",
-      "what_stood_in_406bce": "Open marshaling ground with temporary wooden sheds between Dipylon and Sacred Gates"
+      "actual_date": "Classical building c. 400 BCE. The site guide places it between 403 and 394 BCE. Earlier work is possible.",
+      "what_stood_in_406bce": "Processions already assembled in the gate district. A possible reference around 420/419 BCE could concern planning or an earlier structure. Late fifth-century foundation work is plausible. Neither the completed court nor specific timber sheds are secure for 406.",
+      "sources": [
+        {
+          "title": "ODAP, Kerameikos",
+          "url": "https://www.odap.gr/wp-content/uploads/demo_products/026_KERAMEIKOS_ENG.pdf#page=3",
+          "locator": "Pompeion, no. 8, chronology between the Thirty and Conon"
+        },
+        {
+          "title": "Pausanias in Athens, University College London",
+          "url": "https://discovery.ucl.ac.uk/1317915/1/299925.pdf#page=39",
+          "locator": "Pompeion discussion, inscription and foundation pottery after Hoepfner 1976, pp. 112 ff."
+        }
+      ]
     },
     {
       "name": "Chalkotheke Northern Doric Portico",
-      "actual_date": "Early 4th c. BCE",
-      "what_stood_in_406bce": "Plain rectangular Chalkotheke hall (~43x16m) without northern colonnade"
+      "actual_date": "Northern portico in the early fourth century BCE. The date of the hall is disputed.",
+      "what_stood_in_406bce": "The default scene follows La Follette’s argument that hall and portico belong to one fourth-century project. The alternative chronology places a plain hall here in the fifth century. Only the optional early reconstruction shows that hall. Both omit the portico.",
+      "sources": [
+        {
+          "title": "La Follette, The Chalkotheke on the Athenian Akropolis",
+          "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147731.pdf#page=12",
+          "locator": "Hesperia 55 (1986), conclusions on the original portico and fourth-century building"
+        },
+        {
+          "title": "Parthenon Alive, Chalkotheke",
+          "url": "https://parthenonalive.culture.gov.gr/exhibit/chalkotheke",
+          "locator": "Alternative fifth-century hall and subsequent Doric portico"
+        }
+      ]
     },
     {
       "name": "Skeuotheke (Arsenal) of Philo (Piraeus)",
-      "actual_date": "347-330 BCE",
-      "what_stood_in_406bce": "Timber/stone storage sheds and open naval yards around Zea Harbor"
+      "actual_date": "Fourth century BCE, specifications c. 347 BCE and construction continuing into the later fourth century",
+      "what_stood_in_406bce": "Zea already served the fleet. Earlier storage and ship facilities must be assessed independently of Philo’s specification. The position and construction of a predecessor on this plot are uncertain.",
+      "sources": [
+        {
+          "title": "The Arsenal in Piraeus and the Ancient Building Rules",
+          "url": "https://www.journals.uchicago.edu/doi/pdf/10.1086/358349#page=1",
+          "locator": "Opening discussion of the date and purpose of the Arsenal Inscription"
+        },
+        {
+          "title": "Piraeus Port Authority, History",
+          "url": "https://www.olp.gr/en/organisation-en/history",
+          "locator": "Ancient Times, naval development and the Arsenal at Zea"
+        }
+      ]
     },
     {
       "name": "Beule Gate, Pedestal of Agrippa, Temple of Roma & Augustus",
-      "actual_date": "178 BCE - 3rd c. CE",
-      "what_stood_in_406bce": "Steep Panathenaic ramp into Propylaea; open votive court east of Parthenon"
+      "actual_date": "Hellenistic pedestal later rededicated to Agrippa, Augustan temple after 27 BCE and late third-century CE gate",
+      "what_stood_in_406bce": "The Classical approach led up to the Propylaia. The precinct east of the Parthenon predates the Roman shrine. Its votive layout cannot be inferred from that later monument.",
+      "sources": [
+        {
+          "title": "Parthenon Alive, Beulé Gate",
+          "url": "https://parthenonalive.culture.gov.gr/exhibit/beule-gate",
+          "locator": "Late Roman wall and gateway"
+        },
+        {
+          "title": "Acropolis Restoration Service, Monument of Agrippa",
+          "url": "https://www.ysma.gr/en/monuments/monument-of-agrippa/",
+          "locator": "Hellenistic attribution and later inscription"
+        },
+        {
+          "title": "Parthenon Alive, Temple of Rome and Augustus",
+          "url": "https://parthenonalive.culture.gov.gr/exhibit/temple-rome-and-augustus",
+          "locator": "Augustan date and probable position east of the Parthenon"
+        }
+      ]
+    },
+    {
+      "name": "New Temple of Dionysus Eleuthereus & later four-column porch",
+      "actual_date": "Later temple assigned to the fourth century BCE and four-column porch to a subsequent phase",
+      "what_stood_in_406bce": "The sanctuary already contained the east-facing Archaic temple with two columns between the projecting side walls of the porch. The model follows the later dating for the second temple south of it. The earlier shrine’s exact state of repair in 406 is uncertain.",
+      "sources": [
+        {
+          "title": "Parthenon Alive, Sanctuary of Dionysus Eleuthereus, Archaic Temple",
+          "url": "https://parthenonalive.culture.gov.gr/exhibit/sanctuary-dionysus-eleuthereus-archaic-temple",
+          "locator": "East-facing cella and distyle-in-antis porch, materials and date"
+        },
+        {
+          "title": "Parthenon Alive, Sanctuary of Dionysus",
+          "url": "https://parthenonalive.culture.gov.gr/exhibit/sanctuary-dionysus",
+          "locator": "Lycurgan works, later temple and probable added tetrastyle porch"
+        }
+      ]
     }
   ]
 }

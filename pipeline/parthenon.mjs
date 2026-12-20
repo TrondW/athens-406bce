@@ -1,6 +1,6 @@
-import {castPosition,readCast} from '../src/arch/parthenon-cast.js';
+import {castPosition,readCast,templeCast} from '../src/arch/parthenon-cast.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {readFigures} from '../src/arch/parthenon-relief.js';
+import {parthenonBands,reliefFigures} from './parthenon-bands.mjs';
 import {summitPoint,westYaw} from '../src/world/parthenon-axis.js';
 // Export the actual local meshes, including instanced shaft matrices and
 // the game's two different pediment compositions, without a WebGPU context.
@@ -11,7 +11,6 @@ import * as T from 'three';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
 import {parthenon as p,chamberLamps,buildParthenon,approaches} from '../src/arch/parthenon.js';
 import {buildParthenonPediments,pedimentCasts} from '../src/world/athens_sculptures.js';
-import {addDoricPolychromyBands} from '../src/world/athens_monuments.js';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const output=path.join(root,'out/parthenon');
@@ -40,11 +39,14 @@ function emit(label,material,g,instances=[new T.Matrix4()]){
   const indices=g.index?new Uint32Array(g.index.array):Uint32Array.from({length:pos.count},(_,i)=>i);
   meshes.push({label,material,verts:array(pos.array),normals:array(g.attributes.normal.array),
     tris:array(indices),instances:instances.map(m=>m.toArray())});
+  if(label==='tiles')meshes.at(-1).stoneFinish=array(g.attributes.aux.array);
 }
 for(const [key,mb] of Object.entries(B.mb)) if(!mb.empty)emit(key,key==='dressed'?'marble':key,mb.geometry());
 for(const [key,part] of B.inst)emit(key,part.matKey,part.geometry,part.matrices);
 const mat=name=>Object.assign(new T.MeshBasicMaterial(),{name});
-const statue=readCast(fs.readFileSync(path.join(root,'src/data/parthenon-cast.bin')));
+const figures=reliefFigures();
+const castPath=process.argv.includes('--draft-cast')?'out/cinema/naos/study.bin':'src/data/parthenon-cast.bin';
+const statue=templeCast(readCast(fs.readFileSync(path.join(root,castPath))),figures);
 emit('East chamber · Athena','cast',statue,[new T.Matrix4().makeTranslation(...castPosition)]);
 meshes.at(-1).finish=array(statue.attributes.finish.array);
 const scans={};
@@ -55,11 +57,7 @@ for(const [key,name] of Object.entries(pedimentCasts)){
 }
 const ped=buildParthenonPediments({scans,blue:mat('blue'),marbles:['parian','ochre','redstone'].map(mat)});
 ped.position.set(0,0,0);ped.rotation.set(0,0,0);
-const colors={stoaBlue:'blue',stoaRed:'madder',eggAndDart:'ochre',weatheredGilt:'gold',parian:'parian',gold:'gold',bronze:'bronze'};
-const materials=Object.fromEntries(Object.entries(colors).map(([key,value])=>[key,mat(value)]));
-const file=path.join(root,'src/data/parthenon-relief.bin');
-const figures=fs.existsSync(file)?readFigures(fs.readFileSync(file)):null;
-addDoricPolychromyBands(ped,p.W,p.L,p.colH,8,17,13.5,{materials,figures,emblems:false});
+ped.add(parthenonBands(figures));
 ped.updateMatrixWorld(true);
 ped.traverse(obj=>{
   if(!obj.isMesh)return;

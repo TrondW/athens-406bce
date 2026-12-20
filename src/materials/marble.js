@@ -5,8 +5,9 @@
 // `spallingPlasterMaterial`, `plasterBrickMaterial`, `ashlarWallMaterial`, `mossyAshlarMaterial`,
 // `flagstoneMaterial`).
 import * as THREE from 'three/webgpu';
+import {brickCourse,mudbrickWidth} from './attic-earth.js';
 import {
-  Fn, color, vec2, vec3, vec4, float, uniform, attribute, texture, uv, time,
+  Fn, color, vec2, vec3, vec4, float, uniform, attribute, texture, uv, normalMap, time,
   positionWorld, positionLocal, normalWorld, normalWorldGeometry, normalLocal, normalView, cameraPosition, cameraViewMatrix,
   transformNormalByViewMatrix,
   mix, smoothstep, clamp, abs, fract, floor, sin, cos, pow, exp, length, min, max, dot, normalize, reflect, step, select, fwidth, dFdx, dFdy, sqrt, atan,
@@ -15,7 +16,7 @@ import {
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 import { WEATHER_UNIFORMS } from '../core/weather_system.js';
 import {
-  getPbrSet, sampleTriplanarPbr, sampleDominantPlanarPbr, sampleAntiTilePlanarPbr, sampleStochasticTriplanarPbr, sampleStochasticPbr,
+  getNodePbrSet, sampleTriplanarPbr, sampleDominantPlanarPbr, sampleAntiTilePlanarPbr, sampleStochasticTriplanarPbr, sampleStochasticPbr,
   sampleCliffTriplanarPbr, applyHorizontalPomUv, heightBlendWeight, voronoiPatchNoise, perturbWorldNormal, rotateUV,
 } from './pbr_textures.js';
 
@@ -438,8 +439,8 @@ function applyRealTimeWeathering({
   const uvNode = uv();
   const uBox = uvNode.x;
   const vBox = uvNode.y;
-  const dPdx = dFdx(wp);
-  const dPdy = dFdy(wp);
+  const dPdx = dFdx(positionWorld);
+  const dPdy = dFdy(positionWorld);
   const dUdx = dFdx(uBox);
   const dUdy = dFdy(uBox);
   const dVdx = dFdx(vBox);
@@ -633,7 +634,7 @@ export function dressedPoros() {
   // 43% and 57% height the photo has no horizontal mortar. The bed joint
   // offsets alternate rows by half a block. Derivatives come from the
   // unfolded face so the texture stays sharp either side of a joint.
-  const pbr = getPbrSet('sandstone_blocks_04');
+  const pbr = getNodePbrSet('sandstone_blocks_04');
   const along = select(a.w.greaterThan(0.5), a.z, a.x);
   const wall = vec2(along.div(cH.mul(2.25)), a.y.div(cH));
   const coord = mix(a.xz.div(1.35), wall, isVert);
@@ -685,6 +686,7 @@ function quantizeStoneHex(hex) {
 export function marbleMaterial(o = {}) {
   const variantName = o.variant && VARIANTS[o.variant] ? o.variant : 'pentelic';
   const v = VARIANTS[variantName];
+  const cutBoards = variantName === 'timber' && o.cutBoards === true;
   const rawTintHex = o.tint != null ? (typeof o.tint === 'number' ? o.tint : o.tint.getHex?.() ?? 0xffffff) : null;
   const tintHex = quantizeStoneHex(rawTintHex);
   const darkOverride = o.overrides?.dark != null ? Math.round(o.overrides.dark * 4) / 4 : null;
@@ -694,7 +696,7 @@ export function marbleMaterial(o = {}) {
   const effCoursing = o.coursing != null ? o.coursing : v.coursing;
   const uvGridCourses = o.uvGrid ? (typeof o.uvGrid === 'number' ? o.uvGrid : 2) : 0;
   // Drop `seed` from cacheKey & shader constants: `positionWorld` is already unique across the 30km city!
-  const cacheKey = `${variantName}:${tintHex ?? 'none'}:${darkOverride ?? 'd'}:${roughOverride ?? 'r'}:${o.vertexColors ? 1 : 0}:${o.conicalUv ? 1 : 0}:${effCoursing}:${uvGridCourses}:${side}`;
+  const cacheKey = `${variantName}:${tintHex ?? 'none'}:${darkOverride ?? 'd'}:${roughOverride ?? 'r'}:${o.vertexColors ? 1 : 0}:${o.conicalUv ? 1 : 0}:${effCoursing}:${uvGridCourses}:${side}${cutBoards ? ':cut' : ''}`;
   if (_cache.has(cacheKey)) return _cache.get(cacheKey);
 
   const baseRough = roughOverride ?? v.rough;
@@ -705,8 +707,14 @@ export function marbleMaterial(o = {}) {
     side,
   });
   mat.name = `stone:${variantName}`;
+  // The node graph uses uniforms, leaving material.color at white. Carry
+  // the same cached values to WebGL without changing the default palette.
+  if(tintHex!=null)mat.userData.stoneTint=tintHex;
+  if(roughOverride!=null)mat.userData.stoneRough=roughOverride;
 
-  const wp = positionWorld;
+  // Hinged leaves carry their wear around with them. Lighting, including
+  // room GI and hearth distance, continues to use the world-space position.
+  const wp = cutBoards ? positionLocal : positionWorld;
   const archCoord = readSafeArchCoord();
   const nW = side === THREE.DoubleSide
     ? normalize(normalView.transformNormalByInverseViewMatrix(cameraViewMatrix))
@@ -770,7 +778,7 @@ export function marbleMaterial(o = {}) {
   // Continuous slope-aligned UV + 12x8 quantized per-tile hash + deep trough AO + 1.85 normal relief
   // =========================================================================
   if (v.mode === 'terracotta') {
-    const roofPbr = getPbrSet('clay_roof_tiles_03');
+    const roofPbr = getNodePbrSet('clay_roof_tiles_03');
     const indoors = INTERIOR_GI_UNIFORMS.roofEnclosed;
     const outdoorMask = float(1.0).sub(indoors);
     const isRoof = smoothstep(float(0.22), float(0.48), nW.y).mul(outdoorMask);
@@ -951,8 +959,22 @@ export function marbleMaterial(o = {}) {
   // Per-plank world-space grain shift, weathered silver-grey sun-bleached seat tops vs
   // dark oiled cedar undersides, knots/splits & broad organic wear clouds (ZERO repeated brown stripes!)
   // =========================================================================
+  else if (cutBoards) {
+    // The door's stiles, rails and recessed boards already have their own
+    // metric UV charts. Keep colour, surface relief and joint wear in register.
+    const wood = getNodePbrSet('rough_wood');
+    const grain = uv();
+    const rgb = texture(wood.map, grain).rgb;
+    const arm = texture(wood.armMap, grain);
+    const value = clamp(dot(rgb, vec3(0.299, 0.587, 0.114)).div(0.1337), 0.21, 1.74);
+    col = baseCol.mul(value.mul(0.64).add(0.36)).mul(arm.r.mul(0.46).add(0.54));
+    roughNode = clamp(uBaseRough.add(arm.g.sub(0.67).mul(0.32)), 0.63, 0.97);
+    aoFactor = aoFactor.mul(mix(float(0.74), float(1.0), arm.r));
+    const relief = normalMap(texture(wood.normalMap, grain), vec2(0.58, 0.58));
+    normalDeltaW = relief.transformNormalByInverseViewMatrix(cameraViewMatrix).sub(nW).mul(fHi);
+  }
   else if (v.mode === 'timber') {
-    const woodPbr = getPbrSet('rough_wood');
+    const woodPbr = getNodePbrSet('rough_wood');
 
     // Per-plank deterministic ID & grain shift so adjacent Theatre ikria benches, beams & shutters NEVER repeat
     const plankAxisA = select(abs(nW.y).greaterThan(0.5), floor(wp.z.mul(3.2).add(wp.x.mul(0.25))), floor(wp.y.mul(3.4).add(wp.z.mul(0.25))));
@@ -1021,7 +1043,7 @@ export function marbleMaterial(o = {}) {
   // soft vertical rainwater/varnish streaks, ochre/grey lichen blotches & deep recess AO!
   // =========================================================================
   else if (v.mode === 'karst') {
-    const cliffPbr = getPbrSet('rock_boulder_dry');
+    const cliffPbr = getNodePbrSet('rock_boulder_dry');
     // 2-octave crisp rock normal (~4.1m + internal ~0.55m in sampleCliffTriplanarPbr) + pure horizontal side triplanar (0 vertical smear!)
     const triA = sampleCliffTriplanarPbr(cliffPbr, wp, nW, 0.24, 1.72);
     // Close-range sharp fractured limestone micro-detail (reuses same 3 bindings, fades beyond 220m)
@@ -1212,8 +1234,8 @@ export function marbleMaterial(o = {}) {
   else if (v.mode === 'plaster' || v.mode === 'spalling' || v.mode === 'plasterBrick') {
     const isSpalling = v.mode === 'spalling';
     const isBrick = v.mode === 'plasterBrick';
-    const limePbr = getPbrSet('beige_wall_001');           // 2K clean Mediterranean limewash, lin mean (0.3440, 0.2555, 0.1876)
-    const clayPbr = getPbrSet('clay_plaster');             // 2K hand-troweled clay plaster, lin mean (0.1713, 0.1005, 0.0457)
+    const limePbr = getNodePbrSet('beige_wall_001');           // 2K clean Mediterranean limewash, lin mean (0.3440, 0.2555, 0.1876)
+    const clayPbr = getNodePbrSet('clay_plaster');             // 2K hand-troweled clay plaster, lin mean (0.1713, 0.1005, 0.0457)
 
     // Per-house deterministic hash (~16m cells so separate Tripods Street houses NEVER match in tone, damp height,
     // wear intensity, or rain-streak pattern, while a single ~11m facade stays cohesive!)
@@ -1398,7 +1420,7 @@ export function marbleMaterial(o = {}) {
       normalDeltaW = triLime.normalDelta.add(trowelNormalW).mul(fMid).add(gritNormalW).mul(plasterSunCalm);
     } else {
       // EXPLICIT SPALLING PLASTER / PLASTER-OVER-BRICK VARIANTS (100% C1-continuous organic peel edges — ZERO Voronoi polygons!)
-      const underPbr = isBrick ? getPbrSet('damaged_plaster') : getPbrSet('plastered_stone_wall');
+      const underPbr = isBrick ? getNodePbrSet('damaged_plaster') : getNodePbrSet('plastered_stone_wall');
       const triLime = sampleStochasticTriplanarPbr(limePbr, wp, nW, 0.52, v.bump * 0.95, 0.20);
       const triUnder = sampleStochasticTriplanarPbr(underPbr, wp.add(vec3(7.1, 2.3, 13.7)), nW, isBrick ? 0.42 : 0.34, v.bump * 1.15, 0.14);
 
@@ -1442,7 +1464,7 @@ export function marbleMaterial(o = {}) {
   // strong per-tile tilt/bevel normals, dusty corner/wall drifts, and dark grime under tables!
   // =========================================================================
   else if (v.mode === 'terracottaFloor') {
-    const tilePbr = getPbrSet('terracotta_floor_tiles'); // 2K exact 9x9 grid, ONLY 3 texture fetches!
+    const tilePbr = getNodePbrSet('terracotta_floor_tiles'); // 2K exact 9x9 grid, ONLY 3 texture fetches!
 
     const roomCellX = floor(wp.x.div(13.5));
     const roomCellZ = floor(wp.z.div(13.5));
@@ -1588,8 +1610,8 @@ export function marbleMaterial(o = {}) {
   // =========================================================================
   else if (v.mode === 'ashlar' || v.mode === 'mossyAshlar') {
     const isMossyWall = v.mode === 'mossyAshlar';
-    const wallA = getPbrSet('old_stone_wall_02');
-    const wallB = isMossyWall ? getPbrSet('mossy_stone_wall') : getPbrSet('rustic_stone_wall_02');
+    const wallA = getNodePbrSet('old_stone_wall_02');
+    const wallB = isMossyWall ? getNodePbrSet('mossy_stone_wall') : getNodePbrSet('rustic_stone_wall_02');
 
     const triA = sampleAntiTilePlanarPbr(wallA, wp, nW, 0.34, v.bump * 0.92, { rotate: false, patchScale: 0.92 });
     const triB = sampleAntiTilePlanarPbr(wallB, wp.add(vec3(9.4, 3.1, 17.2)), nW, isMossyWall ? 0.36 : 0.32, v.bump * 0.96, { rotate: false, patchScale: 0.90 });
@@ -1667,8 +1689,8 @@ export function marbleMaterial(o = {}) {
   // per-slab UV offset & scale hash, ±8% per-slab tone variation & thin packed-earth grime joints (NOT black bars!)
   // =========================================================================
   else if (v.mode === 'flagstone') {
-    const paveA = getPbrSet('cobblestone_floor_03'); // 3 bindings
-    const jointDirtPbr = getPbrSet('stony_dirt_path'); // +3 bindings = 6 <= 10!
+    const paveA = getNodePbrSet('cobblestone_floor_03'); // 3 bindings
+    const jointDirtPbr = getNodePbrSet('stony_dirt_path'); // +3 bindings = 6 <= 10!
     const isHoriz = smoothstep(0.45, 0.78, abs(nW.y));
 
     // Near-field (<= 25m) parallax shift for recessed flagstone joints (gives true recessed stone depth at 1:1!)
@@ -1796,9 +1818,9 @@ export function marbleMaterial(o = {}) {
   // =========================================================================
   else {
     const isPoros = v.mode === 'poros';
-    const stonePbr = getPbrSet(isPoros ? 'sandstone_blocks_04' : 'marble_01');
+    const stonePbr = getNodePbrSet(isPoros ? 'sandstone_blocks_04' : 'marble_01');
     // Real 4K photoscanned Attic soil & grit packed into horizontal `10` Acropolis flagstone joints (`6 <= 10` bindings!)
-    const plazaSoilPbr = isPoros ? getPbrSet('stony_dirt_path') : null;
+    const plazaSoilPbr = isPoros ? getNodePbrSet('stony_dirt_path') : null;
 
     const isFineMarble = variantName === 'parian' || variantName === 'pentelic' || variantName === 'polished';
     const realSeamW = isFineMarble ? Math.min(v.seamW, 0.0042) : Math.min(v.seamW, 0.0085);
@@ -2443,7 +2465,8 @@ export function atticMosaicFloorMaterial(o = {}) {
   const borderWidth = Number(o.borderWidth ?? 0.62);
   const side = o.side ?? THREE.FrontSide;
   const seed = Number(o.seed ?? 0);
-  const cacheKey = `atticMosaic:${roomW.toFixed(2)}x${roomD.toFixed(2)}:${borderWidth.toFixed(2)}:${side}:${Math.round(seed * 10)}`;
+  const petals = o.petals===6 ? 6 : 8;
+  const cacheKey = `atticMosaic:${roomW.toFixed(2)}x${roomD.toFixed(2)}:${borderWidth.toFixed(2)}:${side}:${Math.round(seed * 10)}:${petals}`;
   if (_cache.has(cacheKey)) return _cache.get(cacheKey);
 
   const mat = new THREE.MeshStandardNodeMaterial({
@@ -2453,7 +2476,7 @@ export function atticMosaicFloorMaterial(o = {}) {
   });
   mat.name = `attic-mosaic:${roomW.toFixed(1)}x${roomD.toFixed(1)}`;
 
-  const stonePbr = getPbrSet('marble_01'); // 3 bindings only (map, armMap, normalMap)
+  const stonePbr = getNodePbrSet('marble_01'); // 3 bindings only (map, armMap, normalMap)
   const wp = positionWorld;
   const nW = normalize(normalWorld);
   const sunDir = SKY_UNIFORMS.sunDir;
@@ -2573,13 +2596,13 @@ export function atticMosaicFloorMaterial(o = {}) {
   const waveCurve = sin(ang.mul(12.0).add(waveT.mul(2.4))).mul(0.32).add(0.50);
   const waveFill = step(waveT, waveCurve).mul(medWaveBand);
 
-  // 8-Petal Classical Attic Rosette with terracotta & Aegean blue-grey alternating petals + dark slate outlines
-  const petalCos8 = cos(ang.mul(8.0));
-  const petalOuter = float(0.22).add(petalCos8.mul(0.5).add(0.5).mul(0.36));
+  // Switch pebble colours in the valleys between petals. The six-lobed
+  // rosette uses ochre in place of the red of the eight-lobed version.
+  const petalOuter = float(0.40).add(cos(ang.mul(petals)).mul(0.18));
   const inPetal = step(rNorm, petalOuter).mul(step(float(0.16), rNorm)).mul(medCoreField);
   const petalBorder = step(abs(rNorm.sub(petalOuter)), float(0.036)).mul(step(float(0.16), rNorm)).mul(medCoreField);
-  const petalAlt = step(float(0.0), sin(ang.mul(4.0)));
-  const petalCol = mix(terraPeb, aegeanPeb, petalAlt.mul(0.82));
+  const petalAlt = step(float(0.0), cos(ang.mul(petals*.5)));
+  const petalCol = mix(petals===6?goldOchrePeb:terraPeb, aegeanPeb, petalAlt.mul(0.82));
   const innerBossRing = step(float(0.13), rNorm).mul(step(rNorm, float(0.18)));
   const centerBoss = step(rNorm, float(0.13));
 
@@ -2689,7 +2712,7 @@ export function classicalFrescoWallMaterial(o = {}) {
   });
   mat.name = `classical-fresco:${dadoHex.toString(16)}`;
 
-  const clayPbr = getPbrSet('clay_plaster'); // Lean 3 bindings with authentic hand-troweled lime/clay plaster normal relief!
+  const clayPbr = getNodePbrSet('clay_plaster'); // Lean 3 bindings with authentic hand-troweled lime/clay plaster normal relief!
 
   const wp = positionWorld.add(vec3(float(seed * 11.3), float(0.0), float(seed * 6.7)));
   const nW = side === THREE.DoubleSide
@@ -2916,7 +2939,7 @@ export function beatenEarthFloorMaterial(o = {}) {
   });
   mat.name = `beaten-earth:${baseHex.toString(16)}`;
 
-  const earthPbr = getPbrSet('stony_dirt_path'); // Lean 3 bindings, 4 fetches total!
+  const earthPbr = getNodePbrSet('stony_dirt_path'); // Lean 3 bindings, 4 fetches total!
   const wp = positionWorld.add(vec3(float(seed * 9.7), float(0.0), float(seed * 5.3)));
   const nW = normalize(normalWorld);
   const dist = cameraPosition.sub(positionWorld).length();
@@ -3019,7 +3042,7 @@ export function beatenEarthFloorMaterial(o = {}) {
 
 /**
  * Authentic 406 BCE Sun-Dried Attic Mudbrick (`plinthos`) Workshop Wall (for `04` Pottery Studio):
- * - Dressed stone socle (`0..socleH`) below large irregular desaturated khaki-grey sun-dried clay *plinthoi* (~50×13.5cm)
+ * - Dressed stone socle (`0..socleH`) below large irregular desaturated khaki-grey sun-dried clay *plinthoi* (see attic-earth.js)
  * - Fat smeared earth-straw mortar + broad weathered hand-slapped mud-plaster skim coat covering ~50% of the wall
  *   (breaks up any "modern fired brick veneer" grid!), lower clay-slip splatters & rising kiln smoke darkening!
  * - Lean 3 texture bindings (`old_stone_wall_02`, 3 planar fetches!).
@@ -3039,8 +3062,8 @@ export function rawMudbrickWallMaterial(o = {}) {
   const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.92, metalness: 0.0, side });
   mat.name = `raw-mudbrick:${brickHex.toString(16)}`;
 
-  const stonePbr = getPbrSet('old_stone_wall_02'); // 3 bindings
-  const plasterPbr = getPbrSet('clay_plaster');    // +3 bindings = 6 <= 10!
+  const stonePbr = getNodePbrSet('old_stone_wall_02'); // 3 bindings
+  const plasterPbr = getNodePbrSet('clay_plaster');    // +3 bindings = 6 <= 10!
   const wp = positionWorld.add(vec3(float(seed * 7.1), float(0.0), float(seed * 4.3)));
   const nW = side === THREE.DoubleSide
     ? normalize(normalView.transformNormalByInverseViewMatrix(cameraViewMatrix))
@@ -3100,13 +3123,13 @@ export function rawMudbrickWallMaterial(o = {}) {
   const rubDomeY = rBestDiff.y.negate().mul(0.40).mul(float(1.0).sub(rubMortar));
   const socleNormDelta = wallTanW.mul(rubDomeS).add(vec3(float(0.0), rubDomeY, float(0.0)));
 
-  // Authentic desaturated sun-dried Attic mudbrick (`plinthos`, ~10.5cm x 38..46cm) — ZERO modern orange fired-brick!
+  // Unfired brick and clay joints. See attic-earth.js for dimensions.
   // Same-hue nearly flush mud mortar + ~60% weathered mud-plaster skim coat so brick peeks where plaster fell away!
   const bedWave = sin(wallS.mul(1.35).add(nMacro.mul(3.4))).mul(0.015);
-  const rowF = yRel.add(bedWave).div(0.105);
+  const rowF = yRel.sub(socleH).add(bedWave).div(brickCourse);
   const rowI = floor(rowF);
   const rowFrac = fract(rowF);
-  const rowUnitW = float(0.38).add(hash21(rowI, float(11.3)).mul(0.08));
+  const rowUnitW = float(mudbrickWidth-.015).add(hash21(rowI, float(11.3)).mul(.03));
   const rowStagger = fract(rowI.mul(0.5)).mul(rowUnitW).add(hash21(rowI, float(27.9)).sub(0.5).mul(0.08));
   const colF = wallS.add(rowStagger).div(rowUnitW);
   const colI = floor(colF);
@@ -3295,7 +3318,7 @@ export function sootyLimewashWallMaterial(o = {}) {
   const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.88, metalness: 0.0, side });
   mat.name = `sooty-limewash:${wallHex.toString(16)}`;
 
-  const clayPbr = getPbrSet('clay_plaster'); // Lean 3 bindings, 3 planar fetches!
+  const clayPbr = getNodePbrSet('clay_plaster'); // Lean 3 bindings, 3 planar fetches!
   const wp = positionWorld.add(vec3(float(seed * 8.3), float(0.0), float(seed * 5.9)));
   const nW = side === THREE.DoubleSide
     ? normalize(normalView.transformNormalByInverseViewMatrix(cameraViewMatrix))
@@ -3416,9 +3439,9 @@ export function agoraPlazaEarthMaterial(o = {}) {
   if (_cache.has(cacheKey)) return _cache.get(cacheKey);
 
   // Strictly 9 texture bindings (3 stony_dirt_path + 3 gravel_floor + 3 cobblestone_floor_04 <= 10!)
-  const dirtPbr = getPbrSet('stony_dirt_path');
-  const gravelPbr = getPbrSet('gravel_floor');
-  const cobblePbr = getPbrSet('cobblestone_floor_04');
+  const dirtPbr = getNodePbrSet('stony_dirt_path');
+  const gravelPbr = getNodePbrSet('gravel_floor');
+  const cobblePbr = getNodePbrSet('cobblestone_floor_04');
 
   const mat = new THREE.MeshStandardNodeMaterial({
     roughness: 0.90,

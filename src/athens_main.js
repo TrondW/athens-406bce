@@ -1,3 +1,8 @@
+import {buildPhaleronApproach} from './city/phaleron-approach.js';
+import {buildSurveyFortifications,buildSacredWayExtension,reserveSurveyCorridors} from './city/survey-fortifications.js';
+import {atticaGround} from './world/attica-ground.js';
+import {ATTIC_WALK_LIMITS as walkBounds} from './geo/attic-coast.js';
+import { loadSanctuaryProbe } from './arch/naos-probe.js';
 import { loadCast } from './arch/parthenon-cast.js';
 import { chamberVisibility } from './arch/parthenon.js';
 import { loadReliefs } from './arch/parthenon-relief.js';
@@ -13,20 +18,23 @@ import { fantasy } from './data/period.js';
 // Living Golden Age Athens (Summer 406 BCE) — Shared city entry point
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import {createGroundDressing} from './world/ground-dressing.js';
-import { loadAthensTerrain, heightAt } from './world/athens_heightfield.js';
+import {createGroundDressing,terrainSurface} from './world/ground-dressing.js';
+import {plantingClearance} from './world/house-clearance.js';
+import { loadAthensTerrain, heightAt, SEA_LEVEL } from './world/athens_heightfield.js';
 import { buildAtticaTerrainGroup } from './world/athens_terrain_mesh.js';
 import { buildAthens406BCEMonuments } from './world/athens_monuments.js';
 import { buildAcropolisLookDev, waitForAcropolisAssets } from './world/athens_acropolis_detail.js';
 import { waitForMuseumScans } from './world/athens_sculptures.js';
 import { waitForFloraModels } from './world/athens_flora.js';
+import { shadeBoulderSoil,shadeGroveSoil } from './world/street-flora.js';
+import { buildIlissosShore } from './world/ilissos-shore.js';
 import { buildAthensFortifications } from './city/themistoclean_wall.js';
 import { buildAthensRoadsAndWaterworks } from './city/athens_roads.js';
 import { buildAthensNeighborhoods } from './city/athens_neighborhoods.js';
 import { buildAthensLivingProps, waitForPropModels } from './city/athens_living_props.js';
 import { queryNearestRoad } from './city/athens_master_plan.js';
 import { buildAthensCrowds, waitForCitizenScans } from './living/crowds.js';
-import { buildAthensLivingTraffic } from './living/living_traffic.js';
+import { cityPopulation } from './living/population.js';
 import { buildAthensMicroScatterAndDecals } from './world/athens_micro_scatter.js';
 import { StreetWalkerController } from './core/walker_controller.js';
 import { AthensCollisionWorld } from './core/collision_world.js';
@@ -38,12 +46,16 @@ import { AthensInteriorStreamer } from './streaming/interior_streamer.js';
 import { AthensCityStreamer } from './streaming/city_streamer.js';
 import { CAMERA_BOOKMARKS } from './data/monuments_406bce.js';
 import { POLYCHROMY_LEVEL } from './materials/marble.js';
-import { loadAllPbrSets } from './materials/pbr_textures.js';
+import { preloadCitySurfaces } from './materials/pbr_textures.js';
+import { glSurfaceSets } from './materials/gl-finish.js';
 import { enuToWGS84 } from './geo/enu.js';
 
 const P = new URLSearchParams(location.search);
+if (P.get('review')?.startsWith('city-')) performance.setResourceTimingBufferSize?.(2048);
 // The character build remains available without changing the city or the save.
-const people = P.get('people') === '1';
+const surveyMode=P.get('survey')==='1';
+const population = surveyMode?{people:false,animals:false}:cityPopulation(P);
+const { people, animals } = population;
 document.body.classList.toggle('architecture',!people);
 const loadingEl = document.getElementById('loading');
 const loadingTextEl = document.getElementById('loading-text');
@@ -105,14 +117,14 @@ async function boot() {
     const _mark = (k) => { _bt[k] = Number((performance.now() - _bt0).toFixed(1)); };
     window.__BOOT_TIMINGS = _bt;
     setLoading(12, 'Tracing the hills of Attica…');
-    // Kick off async PBR texture downloads immediately so 2K/4K JPEGs decode in parallel with WebGPU init & geometry builds!
-    const pbrPromise = loadAllPbrSets();
+    const useGPU=(P.get('renderer')==='webgpu'||P.get('hdr')==='1')&&!!navigator.gpu;
+    const pbrPromise = preloadCitySurfaces(useGPU,glSurfaceSets);
     const reeds = loadReeds();
     const frontLight = loadFrontLight();
     const templeLight = loadParthenonLight();
     const metopes = loadReliefs();
     const pallas = loadCast();
-    const useGPU=(P.get('renderer')==='webgpu'||P.get('hdr')==='1')&&!!navigator.gpu;
+    const templeSky = loadSanctuaryProbe();
     const Engine=useGPU?(await import('./core/webgpu_engine.js')).AthensWebGPUEngine:
       (await import('./core/gl-engine.js')).AthensGLEngine;
     const engine = new Engine({
@@ -124,6 +136,18 @@ async function boot() {
       // Device validation failures can invalidate entire frames without
       // throwing a page exception. Capture even those from the first draw.
       const errors=window.__REVIEW_GPU_ERRORS=new Set();
+      // Three logs WebGL link failures without raising a page error.
+      // Include those in survey exports too, even if only one visible
+      // material (for example the assembly terrace) failed to render.
+      if(engine.renderer.isWebGLRenderer){
+        engine.renderer.debug.onShaderError=(gl,program,vertex,fragment)=>{
+          const logs=[gl.getProgramInfoLog(program),gl.getShaderInfoLog(vertex),
+            gl.getShaderInfoLog(fragment)].filter(Boolean).join('\n');
+          const message='WebGL program failed to link. '+(logs||'No driver diagnostics.');
+          if(errors.size<10)errors.add(message.slice(0,512));
+          console.error(message);
+        };
+      }
       engine.renderer.backend?.device?.addEventListener('uncapturederror',event=>{
         if(errors.size<10)errors.add(event.error.message.slice(0,512));
       });
@@ -132,9 +156,12 @@ async function boot() {
     _mark('engineAndTerrainInit');
 
     setLoading(36, 'Raising the city walls…');
-    engine.addWorld(buildAtticaTerrainGroup());
+    const terrainGroup=buildAtticaTerrainGroup();
+    engine.addWorld(terrainGroup,{outsideTemple:true});
+    const soil=terrainSurface(terrainGroup.getObjectByName('terrain-core-2400m-0')?.geometry.attributes.position,heightAt);
     _mark('buildTerrain');
-    const monumentsGroup = buildAthens406BCEMonuments(await templeLight,await metopes,await pallas);
+    const monumentsGroup = buildAthens406BCEMonuments(await templeLight,await metopes,await pallas,soil,await templeSky,
+      {waterBasin:P.get('naos')==='water',reserveSurveyCorridors:surveyMode?reserveSurveyCorridors:undefined});
     engine.addWorld(monumentsGroup);
     const updateTemple=chamberVisibility(monumentsGroup);
     let insideTemple=false;
@@ -145,17 +172,26 @@ async function boot() {
     });
     _mark('buildMonuments');
     const acropolisGroup = buildAcropolisLookDev();
-    engine.addWorld(acropolisGroup);
+    engine.addWorld(acropolisGroup,{outsideTemple:true});
     _mark('buildAcropolis');
-    engine.addWorld(buildAthensFortifications());
-    const roadsGroup = buildAthensRoadsAndWaterworks(await frontLight);
-    engine.addWorld(roadsGroup);
+    if(!surveyMode)engine.addWorld(buildAthensFortifications(soil),{outsideTemple:true});
+    const roadsGroup = surveyMode?buildSurveyFortifications((x,z)=>atticaGround(x,z,soil)):buildAthensRoadsAndWaterworks(await frontLight);
+    if(!surveyMode)roadsGroup.add(buildSacredWayExtension(soil,roadsGroup.getObjectByName('road-sacred_way')));
+    if(!surveyMode&&P.get('phaleron')==='1'){
+      roadsGroup.add(buildPhaleronApproach(soil,roadsGroup.getObjectByName('road-itonian_road')));
+    }
+    engine.addWorld(roadsGroup,{outsideTemple:true});
     _mark('buildWallsAndRoads');
-    const { group: cityGroup, houseCount } = buildAthensNeighborhoods();
-    engine.addWorld(cityGroup);
+    const { group: cityGroup, houseCount } = surveyMode?{group:new THREE.Group(),houseCount:0}:buildAthensNeighborhoods();
+    if(!useGPU){
+      shadeGroveSoil();
+      shadeBoulderSoil(terrainGroup.getObjectByName('attica-grounded-limestone-boulders'));
+    }
+    engine.addWorld(buildIlissosShore(soil),{outsideTemple:true});
+    engine.addWorld(cityGroup,{outsideTemple:true});
     _mark('buildNeighborhoods');
-    const livingPropsGroup = buildAthensLivingProps();
-    engine.addWorld(livingPropsGroup);
+    const livingPropsGroup = surveyMode?new THREE.Group():buildAthensLivingProps(roadsGroup, population);
+    engine.addWorld(livingPropsGroup,{outsideTemple:true});
     _mark('buildLivingProps');
     const { group: crowdGroup, citizenCount, walkableHeightAt, residents, stepResidents, prepareCrowdView } = buildAthensCrowds(engine, {
       roads: roadsGroup,
@@ -163,58 +199,70 @@ async function boot() {
       livingProps: livingPropsGroup,
       monuments: monumentsGroup,
       neighborhoods: cityGroup,
-    }, {people});
+    }, population);
     if(people)engine.addWorld(crowdGroup);
-    const dove = await fetch('/src/data/rock-dove.bin');
-    if (!dove.ok) throw Error('Missing flock asset');
-    const livingTraffic = buildAthensLivingTraffic(engine, walkableHeightAt, await dove.arrayBuffer());
-    engine.addWorld(livingTraffic.group);
-    const microScatter = useGPU?buildAthensMicroScatterAndDecals(engine, walkableHeightAt):null;
+    let livingTraffic;
+    if (animals) {
+      const [{ buildAthensLivingTraffic }, dove] = await Promise.all([
+        import('./living/living_traffic.js'), fetch('/src/data/rock-dove.bin'),
+      ]);
+      if (!dove.ok) throw Error('Missing flock asset');
+      livingTraffic = buildAthensLivingTraffic(engine, walkableHeightAt, await dove.arrayBuffer());
+      engine.addWorld(livingTraffic.group);
+    }
+    const microScatter = useGPU&&!surveyMode?buildAthensMicroScatterAndDecals(engine, walkableHeightAt):null;
     if(microScatter)engine.addWorld(microScatter.group);
     _mark('buildCrowds');
-    engine.cityStats = { houseCount, citizenCount, people };
+    engine.cityStats = { houseCount, citizenCount, people, animals };
     engine.groundAudit = cityGroup.userData?.groundAudit || null;
     engine.monumentGroundAudit = monumentsGroup.userData?.monumentGroundAudit || null;
 
     // 100% Procedural WebAudio Mediterranean Soundscape (auto-starts on first gesture, M toggles mute)
-    const audio = new AthensAudioEngine({people});
+    const audio = new AthensAudioEngine(population);
 
     // Scalable Predictive Interior Streamer (LRU-cached enterable Classical Attic houses & workshops!)
-    const interiorStreamer = new AthensInteriorStreamer(engine.worldRoot, { maxCached: 8, people, frontLight:await frontLight });
+    const interiorStreamer = new AthensInteriorStreamer(engine.worldRoot, { enabled:!surveyMode, maxCached: 8, people, frontLight:await frontLight });
+    engine.setRooms?.(interiorStreamer.entries);
     interiorStreamer.onDoorEvent(({ action, source }) => {
       audio.playDoorSound(action === 'open', source);
     });
 
     // Citywide Spatial-Hashed 2.5D Solid Collision & 3rd-Person Spring-Arm Raycast Engine
     const collisionWorld = new AthensCollisionWorld();
-    collisionWorld.populateNeighborhoodHouses(cityGroup.userData?.houseColliders, interiorStreamer.entries);
-    collisionWorld.populateEnterableBuildings(interiorStreamer.entries);
-    collisionWorld.populateMonumentsAndProps();
-    collisionWorld.populateStreetObstacles(crowdGroup.userData?.streetObstacleColliders);
-    collisionWorld.populateFortificationWalls();
+    if(surveyMode)roadsGroup.userData.populateCollision(collisionWorld);
+    else {
+      collisionWorld.populateNeighborhoodHouses(cityGroup.userData?.houseColliders, interiorStreamer.entries);
+      collisionWorld.populateNeighborhoodHouses(cityGroup.userData?.siteBases);
+      collisionWorld.populateEnterableBuildings(interiorStreamer.entries);
+      collisionWorld.populateMonumentsAndProps(population);
+      collisionWorld.populateStreetObstacles(crowdGroup.userData?.streetObstacleColliders);
+      collisionWorld.populateFortificationWalls();
+    }
     for (const r of residents.values()) {
       collisionWorld.addCylinder({ cx: r.x, cz: r.z, radius: .28, minY: r.y, maxY: r.y + r.head, tag: 'resident:' + r.id, blocksCamera: false });
     }
     // The awning, low pot and worktop sit on different elevations.
     // Record the actual support points for the matched Cycles study.
     const marketLevels = new Map();
-    const marketFloor = window.__REVIEW_GPU_ERRORS ? (x,z)=>{
-      const y=walkableHeightAt(x,z);
-      if(atStand(x,z))marketLevels.set(x+','+z,[x,z,y]);
+    const marketFloor = window.__REVIEW_GPU_ERRORS ? (x,z,support)=>{
+      const y=walkableHeightAt(x,z,support);
+      const key=x+','+z;
+      if(atStand(x,z)&&(support==='stall'||!marketLevels.has(key)))marketLevels.set(key,[x,z,y]);
       return y;
     } : walkableHeightAt;
-    const festival = buildFestival(marketFloor, collisionWorld, await reeds);
+    const festival = surveyMode?{group:new THREE.Group(),update(){},ready:Promise.resolve()}:buildFestival(marketFloor, collisionWorld, await reeds, livingPropsGroup.userData.tripodsGround, population);
     if(marketLevels.size)window.__MARKET_LEVELS=[...marketLevels.values()];
-    engine.addWorld(festival.group);
+    engine.addWorld(festival.group,{outsideTemple:true});
     engine.onUpdate(festival.update);
     monumentsGroup.traverse((o) => {
       if (o.userData?.treeColliders) collisionWorld.populateTreeTrunks(o.userData.treeColliders);
     });
-    collisionWorld.addDynamicProvider(() => livingTraffic.getDynamicColliders());
-    console.log(`[collisions] indexed ${collisionWorld.staticCount} solid colliders (+${livingTraffic.cartCount} dynamic ox-carts) across Athens`);
+    if (livingTraffic) collisionWorld.addDynamicProvider(() => livingTraffic.getDynamicColliders());
+    console.log(`[collisions] indexed ${collisionWorld.staticCount} solid colliders (+${livingTraffic?.cartCount ?? 0} dynamic ox-carts) across Athens`);
 
-    const dressing=!useGPU&&P.get('debris')!=='0'?createGroundDressing({root:engine.worldRoot,
-      heightAt,walkableHeightAt,collisionWorld,entries:interiorStreamer.entries,seed:406}):null;
+    const dressing=!surveyMode&&!useGPU&&P.get('debris')!=='0'?createGroundDressing({root:engine.worldRoot,vacant:plantingClearance(),
+      heightAt,walkableHeightAt,collisionWorld,entries:interiorStreamer.entries,seed:406,
+      contacts:engine.terrain.userData.grassContacts}):null;
     if(dressing){
       engine.onUpdate(()=>dressing.update(engine.camera.position.x-engine.worldRoot.position.x,
         engine.camera.position.z-engine.worldRoot.position.z));
@@ -268,6 +316,7 @@ async function boot() {
     // Grounded Street-Level First/Third-Person Walker Controller (Keyboard-First + Mouse + Gamepad + Solid Collisions!)
     const walker = new StreetWalkerController(engine, controls, {
       showAvatar: people,
+      seaLevel: SEA_LEVEL,
       getWalkableY: walkableHeightAt,
       getInteriorFloorY: (wx, wz) => interiorStreamer.getInteriorFloorY(wx, wz),
       getNearestDoor: (pos, maxDist) => interiorStreamer.getNearestDoorInfo(pos, maxDist),
@@ -450,7 +499,7 @@ async function boot() {
     const setSolarTime = (h) => {
       const wrapped = ((Number(h) % 24) + 24) % 24;
       engine.setSolarHour(wrapped);
-      if (timeSlider) timeSlider.value = String(wrapped.toFixed(1));
+      if (timeSlider) timeSlider.value = wrapped.toFixed(2);
       if (timeLabel) timeLabel.textContent = formatHour(wrapped);
       syncLightingPresetHighlight(wrapped);
     };
@@ -659,7 +708,9 @@ async function boot() {
     let loopPaused = false;
 
     // Expose deterministic hooks for headless WebGPU visual verification, street walking & interior streaming
+    engine.getHour = () => engine.dateSpec?.localSolarHour ?? 12.0;
     window.__ATHENS = engine;
+    window.__getHour = engine.getHour;
     window.__WALKER = walker;
     window.__SONG = story;
     window.__COLLISIONS = collisionWorld;
@@ -738,12 +789,29 @@ async function boot() {
     // Default to eye-level Street Walk on Street of the Tripods when opening `/` interactively
     // (unless `?view=` or `?walk=0` is explicitly requested by verification suites or Orbit links!)
     const startInWalk = P.get('walk') === '1' || (!P.has('view') && P.get('walk') !== '0');
+    // A street atlas link supplies a horizontal position and aim only.
+    // Use the ordinary walker to resolve its ground, eye and collisions.
+    const spot=P.get('spot')?.split(',').map(v=>v.trim()?Number(v):NaN);
+    const atSpot=spot?.length===4 && spot.every(Number.isFinite) &&
+      spot[0]>=walkBounds.west && spot[0]<=walkBounds.east &&
+      spot[1]>=walkBounds.north && spot[1]<=walkBounds.south &&
+      Math.abs(spot[2])<=4*Math.PI && spot[3]>=-1.25 && spot[3]<=1.18;
     const summit = P.get('start') === 'parthenon';
     const eastDoor = summit && P.get('door') === 'east';
     if (startInWalk) {
       activeFastTravelId = summit ? 'parthenon' : 'tripods';
-      if (!P.has('hour') && !P.has('shot') && !P.has('view')) setSolarTime(eastDoor?9:15.25);
-      if (eastDoor) walker.enterAt(...summitPoint(0,34),westYaw+Math.PI,.08);
+      if (!P.has('hour') && !P.has('shot') && !P.has('view')) {
+        // The late sun reaches below the awning and throws the olive
+        // shadow across the wall. Preserve the story and summit hours.
+        setSolarTime(eastDoor?9:(summit||people?15.25:17.75));
+      }
+      if (atSpot) {
+        activeFastTravelId=null;
+        walker.enterAt(...spot);
+      } else if(surveyMode){
+        activeFastTravelId=null;
+        walker.enterAt(-634,-748,.82,.035);
+      } else if (eastDoor) walker.enterAt(...summitPoint(0,34),westYaw+Math.PI,.08);
       else if (summit) {
         const { x, z, yaw, pitch } = WALK_FAST_TRAVEL.find(stop => stop.id === 'parthenon');
         walker.enterAt(x, z, yaw, pitch);
@@ -782,7 +850,7 @@ async function boot() {
     walker.update(0.016);
     cityStreamer.reIndex();
     cityStreamer.update(walker.worldPos, walker.velocity, walker.lookDir, engine.time, 0.016);
-    livingTraffic.update(engine.time, 0.016, walker.worldPos, walker.active);
+    livingTraffic?.update(engine.time, 0.016, walker.worldPos, walker.active);
     microScatter?.update(walker.worldPos, walker.active);
 
     setLoading(84, 'Lighting the streets…');
@@ -968,8 +1036,8 @@ async function boot() {
 
       cityStreamer.update(walker.worldPos, walker.velocity, walker.lookDir, engine.time, dt);
       story.update(dt, hudVisible && !mapOverlay.isOpen && !helpOpen);
-      if(people)stepResidents(engine.time, dt, walker.worldPos, Boolean(story.playback || story.lesson));
-      livingTraffic.update(engine.time, dt, walker.worldPos, walker.active);
+      if(people)stepResidents(engine.time, dt, walker.worldPos, Boolean(story.playback || story.lesson), story.actor);
+      livingTraffic?.update(engine.time, dt, walker.worldPos, walker.active);
       microScatter?.update(walker.worldPos, walker.active);
       engine.renderFrame(dt, controls);
 
@@ -983,6 +1051,7 @@ async function boot() {
         altitudeAboveGround: cStats.altitudeAboveGround,
         rainIntensity: WEATHER_UNIFORMS.rainIntensity.value,
       });
+      mapOverlay.updateGuide(walker.worldPos,walker.lookDir,hudVisible&&walker.active&&!helpOpen);
       if (mapOverlay.isOpen) {
         mapOverlay.render(walker.worldPos, walker.lookDir);
       }

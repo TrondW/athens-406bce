@@ -4,7 +4,7 @@ import {join} from 'node:path';
 
 // The browser exports baseline JPEGs. Inspect the SOF header itself,
 // independent of the reported size or the size of an embedded thumbnail.
-export function frameDigest(bytes){
+export function frameDigest(bytes,width=1440,height=810){
   if(bytes.length<12000||bytes.readUInt16BE(0)!==0xffd8||bytes.readUInt16BE(bytes.length-2)!==0xffd9)
     throw Error('Blank or truncated capture');
   let p=2;
@@ -17,7 +17,7 @@ export function frameDigest(bytes){
     if(size<2||p+size>bytes.length)break;
     if([0xc0,0xc1,0xc2].includes(marker)&&size>=8){
       const h=bytes.readUInt16BE(p+3),w=bytes.readUInt16BE(p+5);
-      if(w!==1440||h!==810)throw Error('Unexpected capture dimensions '+w+' × '+h);
+      if(w!==width||h!==height)throw Error('Unexpected capture dimensions '+w+' × '+h);
       return createHash('sha256').update(bytes).digest('hex');
     }
     p+=size;

@@ -1,3 +1,4 @@
+import {cityPopulation} from '../src/living/population.js';
 import {gatewayArrival,riverArrival} from '../src/world/gateway.js';
 const at=({x,z,yaw,pitch})=>[x,z,yaw,pitch];
 // One active location at a time. Each legacy shot belongs to exactly one location.
@@ -6,31 +7,44 @@ import { cameras, SHOTS } from './city-views.mjs';
 const walks = {
   ...cameras,
   propylaea:at(gatewayArrival), hephaisteion:[-430,-450,1.41,.06],
-  pnyx:[-632,4,-1.38,.03], kerameikos:[-664,-762,.64,.02],
-  ilissos:at(riverArrival), auditorium:[100,146,.17,.05],
+  // Stand at the eastern approach looking across the speaking terrace.
+  pnyx:[-628.427,-17,.516,-.139], kerameikos:[-664,-762,.64,.02],
+  // The crosswalk looks down over the orchestra to the timber skene.
+  ilissos:at(riverArrival), auditorium:[92.396,86.744,-3.06,-.18],
   study:cameras.jar,
   offerings:[219.03,57.35,-.035,-.53],
   steps:[221.75,56.12,.86,-.24],
-  wreath:[217.47,56.71,-.68,.11],
+  wreath:[216.9,57.41,-.68,.24],
   // Keep these at eye height. The old elevated views hide the door leaves,
   // the depth behind the screen, and most of the second row inside the stoa.
   brauron:[-108,-23,3.08,.13],
-  screen:[-36.72,-68.28,-2.24,.398],
+  screen:[-36.72,-68.28,-2.2538,.7394],
   poikile:[-368.3,-530.6,-.49,.14],
   sanctuary:[132.4,166.1,1.51,.194],
+};
+// Grounded detail cameras supplement the fixed set of 100 numbered views.
+// Heights are offsets from the terrain, including any raised paving or deck.
+const details={
+  stoas:{id:'hearth',subject:'Inside the altar enclosure',
+    posXZ:[-345.93,-470.94],dy:1.76,targetXZ:[-348.60,-468.09],tdy:.82,fov:40,hour:8.6},
+  dipylon:{id:'outlet',subject:'Water at the inner gate',
+    posXZ:[-658.266,-768.4807],dy:1.69,targetXZ:[-658.2998,-770.7958],tdy:.34,fov:43,hour:9.8},
+  academy:{id:'crossing',subject:'From the timber crossing',
+    posXZ:[-486,-574.72],dy:3.794,targetXZ:[-504,-589],tdy:.95,fov:54,hour:16.2},
 };
 const place = (id,title,shots=[],extra=[])=>({id,title,views:[
   ...extra.map(name=>({id:name,walk:walks[name],hour:15.25})),
   ...shots.map(n=>({...SHOTS.find(v=>v.id===n),id:'v'+String(n).padStart(3,'0')})),
+  ...(details[id]?[details[id]]:[]),
 ]});
 const room = (id,title)=>({id,title,views:['threshold','inside'].map(label=>({
   id:label,room:id,hour:15.25,
 }))});
 export const locations = [
   place('parthenon','Parthenon',[10,11,12,13,14,96],['parthenon','approach','paving','flock','takeoff']),
-  place('market','Tripods · the painted jar and flower seller',[],['opening','jar','hydria','study']),
+  place('market','Tripods · the painted jar and flower stall',[],['opening','jar','hydria','study']),
   place('copyist','Damon and Myrto',[100],['conversation','portrait','damon','myrto','fountain']),
-  place('grove','Goats under the street olive',[],['goat','shade','tree','kids']),
+  place('grove','Street olive and limestone verge',[],['goat','shade','tree','kids']),
   place('tripods','Choregic avenue and bend',[75,76],['street','lane','uphill','house','offerings','steps','wreath']),
   room('choragos-house-south','House of the choragos'),
   room('house-of-nikias','House of Nikias'),
@@ -38,7 +52,7 @@ export const locations = [
   room('pottery-of-euphronios','Red-figure workshop'),
   room('tripods-kapeleion','Wine tavern'),
   room('bakery-of-kriton','Bakery and stone mill'),
-  room('olive-press-house','Oil and perfume press'),
+  room('olive-press-house','Olive press and storage jars'),
   room('sculptors-atelier','Sculptor’s courtyard'),
   place('garlands','Thaleia’s garland stall',[27,28,29,30],['flowers','trader','thaleia','bazaar']),
   place('theatre','Theatre and sanctuary of Dionysus',[4,5,97],['theatre','auditorium','sanctuary']),
@@ -90,5 +104,42 @@ export function itinerary(first,last=first,also=[]) {
 export function roomCamera(entry,view){
   const {x,z,rotY,landingDepth,depth}=entry;
   const offset=view==='threshold' ? depth/2+landingDepth*.67 : 2.2;
-  return [x+Math.sin(rotY)*offset,z+Math.cos(rotY)*offset,rotY,-.11];
+  const angles=view==='inside'&&({
+    'pottery-of-euphronios':[.38,-.31],
+    'olive-press-house':[0,-.21],
+    'sculptors-atelier':[0,-.20],
+  })[entry.id];
+  const [yaw,pitch]=angles||[0,-.11];
+  return [x+Math.sin(rotY)*offset,z+Math.cos(rotY)*offset,rotY+yaw,pitch];
+}
+
+// Keep the same archive slots for the two visits. A street visit never
+// interacts with the residents or supplies evidence for a dialogue review.
+export function reviewRoute(params){
+  const first=params.get('scene')||'parthenon';
+  const route=itinerary(first,params.get('through')||first,params.getAll('also'));
+  const population=cityPopulation(params,route.length===1&&first==='copyist');
+  // The cart study needs the moving ox team even on a street without residents.
+  if(params.get('cart')==='1'&&!params.has('animals'))population.animals=true;
+  const {people,animals}=population;
+  if(!animals){
+    const subjects={goat:'Limestone verge',kids:'Olive roots',shade:'Under the branches',tree:'Olive crown',
+      flock:'West court paving',takeoff:'Across the west court'};
+    for(const [index,stop] of route.entries()){
+      if(stop.id!=='grove'&&stop.id!=='parthenon')continue;
+      route[index]={...stop,views:stop.views.map(v=>subjects[v.id]?{...v,subject:subjects[v.id]}:v)};
+    }
+  }
+  if(!people){
+    const index=route.findIndex(s=>s.id==='copyist');
+    if(index>=0){
+      const stop=route[index];
+      const subjects=['Southern approach','Painted wares','Shade and street','Road to the dedication','Tribute and cart','Street frontage'];
+      const angles=[walks.conversation,[220.45,61.94,-.782,-.36],[220.07,62.21,-.29,-.12],
+        [220.38,56.92,-.56,-.12],[217.25,60.20,-.745,-.048]];
+      route[index]={...stop,title:'The cart and the dedication',views:stop.views.map((v,i)=>
+        ({...v,subject:subjects[i],...(angles[i]?{walk:angles[i]}:{})}))};
+    }
+  }
+  return {first,route,people,animals};
 }

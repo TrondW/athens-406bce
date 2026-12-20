@@ -318,6 +318,29 @@ struct Lighting {
         return light;
     }
 
+    // A short cosine-weighted visibility integral for receivers too fine
+    // for the city probes. Leave sky, direct sun and the longer bounce
+    // paths to the existing light field and real-time shadow pass.
+    V contact(U index,V p,V normal) const {
+        U seed=mix(index^0xbe0b743au);
+        const float shift[2]={float(seed>>8)*(1.f/16777216),
+                              float(mix(seed)>>8)*(1.f/16777216)};
+        Frame frame(normal);
+        p+=normal*bias(p);
+        float blocked=0;
+        constexpr float reach=.82f;
+        for(U s=0;s<table.count;s++){
+            Path sample{&table.points[s*table.dims],shift};
+            float t=reach;
+            if(tree.intersect(Ray(p,frame.cosine(sample[0],sample[1])),t)){
+                const float q=t/reach;
+                blocked+=1-q*q*(3-2*q);
+            }
+        }
+        const float v=std::clamp(1-blocked/table.count,0.f,1.f);
+        return {v,v,v};
+    }
+
     template<bool volume>
     Probe integrate(U index,V p,V normal) const {
         float shift[2+4*maxDepth];
@@ -352,8 +375,9 @@ U number(const char* s,U min,U max){
 }
 
 int bake(int argc,char** argv){
-    if(argc<3 || argc>6){
-        std::cerr<<"Usage: baker scene.bin light.bin [samples=768] [bounces=5] [threads]\n";
+    const bool contact=argc==7 && std::string(argv[6])=="--contact";
+    if(argc<3 || (argc>6&&!contact)){
+        std::cerr<<"Usage: baker scene.bin light.bin [samples=768] [bounces=5] [threads] [--contact]\n";
         return 2;
     }
     auto start=Clock::now();
@@ -373,6 +397,7 @@ int bake(int argc,char** argv){
     require(h.faces<=8000000 && h.w<=16384 && h.h<=16384 &&
             h.nx<=1024 && h.ny<=1024 && h.nz<=1024,"scene dimensions out of range");
     U pixels=h.w*h.h,volume=h.nx*h.ny*h.nz;
+    require(!contact||(!volume&&!depth),"contact maps require surfaces only and zero bounces");
     require(pixels<=16777216 && volume<=4194304 && (volume||pixels),"invalid receiver count");
     // v2 stores the terrain grid in ATI1 only. ATO1 keeps its original
     // lightmap/probe payload, with the version indicating the sampling frame.
@@ -417,7 +442,7 @@ int bake(int argc,char** argv){
             for(U job=a;job<b;job++){
                 if(job<active.size()){
                     U i=active[job]; const auto& s=receivers[i];
-                    atlas[i]=light.integrate<false>(i,s.p,s.n).c;
+                    atlas[i]=contact?light.contact(i,s.p,s.n):light.integrate<false>(i,s.p,s.n).c;
                 } else {
                     U i=job-U(active.size());
                     U x=i%h.nx,y=(i/h.nx)%h.ny,z=i/(h.nx*h.ny);

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Athens at street level · 406 BCE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#181915;color:#ece8dc;font:16px/1.5 system-ui,sans-serif}
+main{width:min(94%,1440px,141vh);margin:0 auto;padding:18px 0 32px}header,footer,aside,nav{display:flex;align-items:center;gap:14px}
+header{justify-content:space-between;margin-bottom:12px}header span,#index{font-size:11px;letter-spacing:.19em;text-transform:uppercase;color:#e3bb85}
+h1{font:normal clamp(24px,4vw,38px)/1.2 Georgia,serif;margin:0}figure{margin:0;position:relative;aspect-ratio:16/9;overflow:hidden;background:#22231d;--split:37%}
+figure img,#earlier{display:block;position:absolute;width:100%;height:100%;inset:0}#earlier{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+figure img{transform-origin:var(--focus,50% 50%)}figure.zoom img{transform:scale(2)}
+#zoom{font-size:12px;min-width:7.5em;padding:.32em .6em}#zoom[aria-pressed=true]{color:#191916;background:#e3bb85;border-color:#e3bb85}
+figure div{position:absolute;inset:0 auto 0 var(--split);width:1px;background:white}
+figure div:after{content:'‹  ›';white-space:pre;position:absolute;top:50%;transform:translate(-50%,-50%);color:#171917;background:#fffdf6ed;border:1px solid #fff;border-radius:50%;width:39px;height:39px;text-align:center;line-height:34px;font-size:22px}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:2px solid #e3bb85}aside{justify-content:space-between;font-size:12px;color:#c9c6bd;margin-top:7px}
+button{cursor:pointer;font:inherit;background:none;color:inherit;border:1px solid #6f6f66;padding:.22em .66em}
+button:hover,button:focus-visible{color:white;border-color:#fff}footer{margin:16px 0;justify-content:space-between}p{max-width:75ch;margin:0;color:#d9d5ca;font-size:15px}
+nav{gap:5px;display:grid;grid-template-columns:repeat(12,1fr)}nav button{padding:0;opacity:.64;border:0}nav img{display:block;width:100%}
+nav button[aria-current=true]{outline:2px solid #e3bb85;opacity:1}nav button:hover{opacity:1}small{display:block;color:#b2b2a8;font-size:12px;margin-top:17px}
+@media(max-width:740px){nav{grid-template-columns:repeat(6,1fr)}p{font-size:13px}footer{align-items:start}header span{font-size:9px}aside{font-size:11px}#middle{display:none}}
+</style>
+<main>
+<header><section><span>Athens &nbsp; / &nbsp; Summer 406 BCE</span><h1></h1></section><section><span id="index"></span> <button type="button" id="zoom" aria-pressed="false">2× detail</button></section></header>
+<figure>
+<img id="new" alt=""><section id="earlier"><img id="old" alt=""></section><div></div>
+<input type="range" min="0" max="100" value="37" aria-label="Show more of the earlier view">
+</figure>
+<aside><span id="before"></span><span id="middle"></span><span id="after"></span></aside>
+<footer><button id="prev" aria-label="Previous scene">←</button><p aria-live="polite"></p><button id="next" aria-label="Next scene">→</button></footer>
+<nav aria-label="Choose a scene"></nav>
+<small>Drag to compare the same camera and sunlight. Choose 2× detail or double-click a spot to enlarge it. Use the arrows to change scenes. These are 1440 × 810 WebGL 2 captures. Moving subjects can change position between takes.</small>
+</main>
+<script>
+const frames=/* frames */[];
+const $=s=>document.querySelector(s),nav=$('nav'),slider=$('input'),figure=$('figure'),zoom=$('#zoom');
+let current=0;
+function magnify(on,point){
+  const [x,y]=point||frames[current].focus||[.5,.5];
+  // Align both full photos inside a stationary wipe. Keep the edges of
+  // the frame filled even if the selected detail is near a corner.
+  const origin=v=>Math.min(100,Math.max(0,(2*v-.5)*100))+'%';
+  figure.style.setProperty('--focus',origin(x)+' '+origin(y));
+  figure.classList.toggle('zoom',on);
+  zoom.setAttribute('aria-pressed',String(on));
+}
+zoom.onclick=()=>magnify(!figure.classList.contains('zoom'));
+slider.ondblclick=e=>{
+  const r=figure.getBoundingClientRect();
+  magnify(!figure.classList.contains('zoom'),[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]);
+};
+function render(i){
+  current=(i+frames.length)%frames.length;
+  const shot=frames[current];
+  magnify(figure.classList.contains('zoom'));
+  $('h1').textContent=shot.title;
+  $('#index').textContent=String(current+1).padStart(2,'0')+'  /  '+frames.length;
+  $('#new').src=shot.after.src;$('#old').src=shot.before.src;
+  $('#new').alt=shot.title+' after';$('#old').alt=shot.title+' before';
+  $('#before').textContent='Earlier · '+shot.before.round;
+  $('#after').textContent='Later · '+shot.after.round;
+  $('#middle').textContent=shot.id+'   /   '+Math.floor(shot.hour)+':'+String(Math.round(60*(shot.hour%1))).padStart(2,'0')+' solar time';
+  $('p').textContent=shot.note;
+  for(const [j,button] of [...nav.children].entries())button.setAttribute('aria-current',j===current?'true':'false');
+}
+frames.forEach((f,i)=>{
+  const b=document.createElement('button'),img=new Image();
+  b.title=f.title;img.alt=f.title;img.src=f.after.src;b.append(img);
+  b.onclick=()=>render(i);nav.append(b);
+});
+slider.oninput=()=>$('figure').style.setProperty('--split',slider.value+'%');
+$('#prev').onclick=()=>render(current-1);$('#next').onclick=()=>render(current+1);
+document.onkeydown=e=>{
+  if(e.key==='Escape')magnify(false);
+  if(e.target===slider)return;
+  if(e.key==='ArrowLeft')render(current-1);
+  if(e.key==='ArrowRight')render(current+1);
+};
+if(frames.length)render(0);
+</script>
+</html>

@@ -1,0 +1,16 @@
+{
+  "id": "summit",
+  "spp": 768,
+  "bounces": 5,
+  "triangles": 1873891,
+  "texels": 28512,
+  "probes": 29565,
+  "input": "6a56fdf0b0db322d4bf4c736034041cbfc514946822f70d0661ea30a94dce0ad",
+  "implementation": {
+    "pipeline/radiance/baker.cpp": "c5883217e98c3c58fae034059cac6310050e132b6f088c9a664290eb949338a7",
+    "pipeline/bake-irradiance.mjs": "427d1d263e6a9006385ffd3d6a08dddc008836a6a6c0afc8837dc91addc319be",
+    "pipeline/probe-gaps.mjs": "566d4cf2b24b0b96689f99d9a0029aa26deba91ea0a8b156abaafa8b928aa2af",
+    "src/core/irradiance-data.js": "87582c68b7d15e9a06f4e54b98510404f8c0b409f0f0fc242a37db970b4d18bc"
+  },
+  "asset": "1520c2e792c7d627b64d1b801546f2561e16e0b313593f87a6a6ece81ceeb45d"
+}

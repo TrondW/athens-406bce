@@ -203,7 +203,7 @@ test('the suspension filters repeated stair risers in both directions', () => {
   }
 });
 
-test('Parthenon west climb, diagonal between columns and two doorways stay traversable', async () => {
+test('Parthenon west climb leads straight between both rows and both doorways stay traversable', async () => {
   const fetch = globalThis.fetch;
   try {
     globalThis.fetch = async url => new Response(readFileSync(new URL('..' + url, import.meta.url)));
@@ -215,7 +215,8 @@ test('Parthenon west climb, diagonal between columns and two doorways stay trave
   const profile = approaches(base, heightAt);
   const collisionWorld = new AthensCollisionWorld();
   collisionWorld.populateMonumentsAndProps();
-  const getWalkableY = (x, z) => parthenonFloor(profile, x, z) ?? heightAt(x, z);
+  // Like the live walker, stay on grade over the buried courses at the toe.
+  const getWalkableY = (x, z) => Math.max(heightAt(x, z), parthenonFloor(profile, x, z) ?? -Infinity);
   for (const hz of [24, 30, 60, 120]) {
     const { w, camera } = rig({ collisionWorld, getWalkableY });
     const pos = () => summitLocal(w.worldPos.x, w.worldPos.z);
@@ -233,8 +234,7 @@ test('Parthenon west climb, diagonal between columns and two doorways stay trave
     w.enterAt(...summitPoint(westBay,-64), westYaw, .303);
     const start = w._feetY;
     walk('w', (x, z) => {
-      if (z > -33.93 && x > .15) w.keys.add('d');
-      else w.keys.delete('d');
+      assert.ok(Math.abs(x) < 1e-5, 'west climb drifted off the doorway axis');
       return z >= -27.55;
     });
     assert.ok(Math.abs(pos()[0]) < .4 && w._feetY - start > 6);
@@ -248,4 +248,31 @@ test('Parthenon west climb, diagonal between columns and two doorways stay trave
     walk('s', (_, z) => z >= 28.9);
     assert.ok(pos()[1] > 28.5 && pos()[1] < 30.5);
   }
+});
+
+test('entering the gulf transfers support at shoulder depth and keeps both lenses dry',()=>{
+  const {w,camera,steps}=rig({seaLevel:0,getWalkableY:(_,z)=>Math.max(-18,z*.3)});
+  w.keys.add('w');
+  tick(w,60*8);
+  assert.ok(w.worldPos.z< -9);
+  close(w.worldPos.y,.37,.002);
+  assert.ok(steps.some(([type])=>type==='water'));
+  const count=steps.length;
+  w.isCrouching=true;
+  w._jumpBufferTimer=.13;
+  tick(w,120);
+  close(w.velocity.length(),1.25);
+  close(w.worldPos.y,.37,.002);
+  assert.ok(camera.position.y>=.26);
+  assert.equal(steps.length,count);
+  w.enterAt(-3300,-3500,0,.85);
+  w.thirdPerson=true;
+  tick(w,30);
+  assert.ok(camera.position.y>=.32);
+  w.thirdPerson=false;
+  w.enterAt(0,-2);
+  w.keys.clear();w.keys.add('s');
+  tick(w,120);
+  assert.ok(w.worldPos.z>0);
+  close(w.velocity.length(),w.walkSpeed);
 });

@@ -1,6 +1,12 @@
+// Earlier recordings always had animals, including architecture passes.
+export function samePopulation(a,b){
+  return a.people===b.people&&(a.animals??true)===(b.animals??true);
+}
+
 // The two signs of an orientation quaternion represent the same rotation.
 // Keep reshoots separate from changes to a scene's framing and solar time.
 export function matchesCamera(a,b){
+  if((a.renderScale??1)!==(b.renderScale??1))return false;
   if(a.hour!==b.hour || !Number.isFinite(a.hour) || !(Math.abs(a.fov-b.fov)<.01))return false;
   if(a.eye?.length!==3||b.eye?.length!==3||a.direction?.length!==4||b.direction?.length!==4)return false;
   if(!a.eye.every((x,i)=>Math.abs(x-b.eye[i])<.002))return false;

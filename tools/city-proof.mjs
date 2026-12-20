@@ -1,4 +1,4 @@
-import {matchesCamera} from './city-match.mjs';
+import {samePopulation,matchesCamera} from './city-match.mjs';
 import {verifiedFrame} from './city-archive.mjs';
 // A portable, offline comparison. Use the actual archived WebGPU files.
 // node tools/city-proof.mjs market start fired [morning reflect]
@@ -30,7 +30,7 @@ for(let i=0;i<names.length;i+=2){
   const a=archive(names[i]), b=archive(names[i+1]);
   const views=scene.views.map(v=>{
     const before=photos.get(a.round).get(v.id),after=photos.get(b.round).get(v.id);
-    const matched=matchesCamera(before,after);
+    const matched=samePopulation(a,b)&&matchesCamera(before,after);
     return {id:v.id,before,after,matched};
   });
   const walk=b.walk;

@@ -9,7 +9,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {refinePortrait} from '../src/living/portrait.js';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
-export function standingParts(key){
+export function standingParts(key,{contact,grip}={}){
   const path=join(root,'external_assets/scans/citizens',key+'.glb');
   const file=readFileSync(path),start=28+file.readUInt32LE(12);
   const doc=JSON.parse(file.toString('utf8',20,start-8));
@@ -35,7 +35,7 @@ export function standingParts(key){
   });
   const floor=Math.min(...parts.map(p=>p.geometry.boundingBox.min.y));
   if(Math.abs(floor)>.0005)for(const p of parts)p.geometry.translate(0,-floor,0);
-  refinePortrait(parts,path);
+  refinePortrait(parts,path,null,null,contact,grip);
   return parts;
 }
 

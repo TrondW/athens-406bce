@@ -46,6 +46,18 @@ export function flutedShaft(mb, y0, y1, o) {
   const vArr = [...vs].filter((v) => v >= 0 && v <= 1).sort((a, b) => a - b);
   const R0 = o.R0, taper = o.taper, ent = o.entasis ?? 0.012, apo = o.apo ?? 0;
   const depthFrac = o.depth ?? (o.fillet > 0 ? 0.42 : 0.2);
+  // A circular flute through the two arrises with a fixed central
+  // depth. Intersect each radial sample with that arc. The slope stays
+  // finite at the edges even at small projected column diameters.
+  let arc;
+  if(o.circularFlutes&&!o.fillet){
+    const half=Math.sin(pitch/2),depth=2*half*depthFrac;
+    const sag=depth-(1-Math.cos(pitch/2));
+    if(sag>0&&sag<half){
+      const radius=(half*half+sag*sag)/(2*sag);
+      arc={radius,centre:1-depth+radius};
+    }
+  }
   const grooveFn = (y) => {
     let d = 0;
     for (const g of o.grooves || []) d = Math.max(d, 1 - Math.abs(y - g) / 0.012);
@@ -68,7 +80,10 @@ export function flutedShaft(mb, y0, y1, o) {
         const k = lerp(st.k0, st.k1, u);
         const ang = a0 + k * pitch;
         let r = R;
-        if (st.kind === 'flute') {
+        if(arc){
+          const a=(k-.5)*pitch,offset=arc.centre*Math.sin(a);
+          r=R*(arc.centre*Math.cos(a)-Math.sqrt(Math.max(0,arc.radius**2-offset**2)));
+        }else if (st.kind === 'flute') {
           const kk = (k - st.k0) / (st.k1 - st.k0); // 0..1 across the flute
           const chord = 2 * R * Math.sin(((st.k1 - st.k0) * pitch) / 2);
           let depth = chord * depthFrac;
@@ -315,7 +330,7 @@ export function buildColumn(mb, o = {}) {
   flutedShaft(mb, y, shaftTop, {
     R0, taper, entasis: o.entasis ?? 0.012, flutes, fillet: order === 'doric' ? 0 : 0.2,
     detail, apo: order === 'doric' ? 0 : 0.04, fadeEnds: order === 'doric' ? 0 : 0.28 * D, grooves,
-    footBevel: o.footBevel, jointOffset: o.jointOffset ?? 0, streak: 0.65,
+    circularFlutes:o.circularFlutes, footBevel: o.footBevel, jointOffset: o.jointOffset ?? 0, streak: 0.65,
   });
   let ch = 0;
   if (o.capital === false) {

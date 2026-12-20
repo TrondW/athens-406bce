@@ -1,0 +1,16 @@
+{
+  "id": "tripods",
+  "spp": 768,
+  "bounces": 5,
+  "triangles": 694452,
+  "texels": 39744,
+  "probes": 46200,
+  "input": "2816e35f09c9c4139f4885bfd0c434aa3f4169b5515b197ce7c8b3b7d42ed0d4",
+  "implementation": {
+    "pipeline/radiance/baker.cpp": "c5883217e98c3c58fae034059cac6310050e132b6f088c9a664290eb949338a7",
+    "pipeline/bake-irradiance.mjs": "427d1d263e6a9006385ffd3d6a08dddc008836a6a6c0afc8837dc91addc319be",
+    "pipeline/probe-gaps.mjs": "566d4cf2b24b0b96689f99d9a0029aa26deba91ea0a8b156abaafa8b928aa2af",
+    "src/core/irradiance-data.js": "87582c68b7d15e9a06f4e54b98510404f8c0b409f0f0fc242a37db970b4d18bc"
+  },
+  "asset": "953d64da1143004bd697394f4c638278e75f2ac6db6f20cd586d48ef3abe7251"
+}

@@ -1,9 +1,13 @@
+import {sanctuary,plinthTop} from '../src/arch/naos.js';
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {approaches,buildParthenon,parthenonFloor,plan,parthenon} from '../src/arch/parthenon.js';
-import {readVisibility} from '../src/arch/parthenon-light.js';
+import {applyParthenonLight,readVisibility} from '../src/arch/parthenon-light.js';
+import {ensureStoneUV} from '../src/arch/temple-distance.js';
+import {distantDoric} from '../src/core/gl-distant-columns.js';
+import {Group,Mesh,MeshStandardMaterial,Vector3} from 'three';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
 import {summitPoint,summitLocal,westBay} from '../src/world/parthenon-axis.js';
 
@@ -30,7 +34,12 @@ test('each rendered shaft has a collider at its real centre, including the contr
     const [x,z]=summitPoint(m.elements[12],m.elements[14]);
     assert.ok(cylinders.some(c=>Math.hypot(c.cx-x,c.cz-z)<1e-5));
   }
-  assert.ok(Math.abs((plan.xs[4]+plan.xs[5])/2-westBay)<1e-7);
+});
+test('the west flight lines up with the middle pair of columns and the doorway',()=>{
+  const west=profile.flights.find(f=>f.sign<0);
+  assert.equal(west.axis,westBay);
+  assert.equal(west.axis,0);
+  assert.ok(Math.abs((plan.xs[3]+plan.xs[4])/2-west.axis)<1e-7);
 });
 test('neither aisle cuts through a column, floats at the toe or steps through a ledge',()=>{
   for(const {sign,rows,half,axis} of profile.flights){
@@ -60,6 +69,47 @@ test('Blender visibility binds to the shipped stone and both instanced column me
   assert.equal(readVisibility(bytes,counts.reverse()),null);
 });
 
+test('the distant peristyle preserves the surface-weighted colour of the baked columns',()=>{
+  const group=new Group(),stone=new MeshStandardMaterial({vertexColors:true});
+  for(const key of ['dressed','columns','porchColumns','tiles']){
+    const geometry=temple.inst.get(key)?.geometry.clone()??temple.mb[key].geometry();
+    const part=new Mesh(geometry,stone);
+    part.name='Parthenon:'+key;
+    group.add(part);
+  }
+  applyParthenonLight(group,readFileSync(new URL('../src/data/parthenon-light.bin',import.meta.url)),stone);
+  const mesh=group.getObjectByName('Parthenon:columns');
+  ensureStoneUV(mesh.geometry);
+  const near=mesh.geometry,far=distantDoric(mesh).geometry;
+  assert.deepEqual(Object.keys(far.attributes),Object.keys(near.attributes));
+  assert.equal(far.index.count/3,252);
+  function mean(g){
+    const {position:p,normal:n,color:c}=g.attributes,ix=g.index.array;
+    const a=new Vector3(),b=new Vector3(),v=new Vector3(),sum=new Vector3();
+    let weight=0;
+    for(let i=0;i<ix.length;i+=3){
+      a.fromBufferAttribute(p,ix[i]);
+      b.fromBufferAttribute(p,ix[i+1]);
+      v.fromBufferAttribute(p,ix[i+2]);
+      const area=b.sub(a).cross(v.sub(a)).length();
+      for(let j=i;j<i+3;j++){
+        const id=ix[j];
+        if(Math.abs(n.getY(id))>.85)continue;
+        sum.addScaledVector(v.fromBufferAttribute(c,id),area);
+        weight+=area;
+      }
+    }
+    return sum.divideScalar(weight);
+  }
+  const original=mean(near),reduced=mean(far);
+  assert.ok(original.x<.93&&original.z<original.x);
+  assert.ok(original.distanceTo(reduced)<.01,'distant white flash at the tier change');
+  const {position:p,color:c}=far.attributes;
+  for(let i=0;i<p.count;i++)if(p.getY(i)<.001){
+    assert.ok(c.getX(i)<reduced.x-.04&&c.getZ(i)<c.getX(i),'warm occlusion at the foot');
+  }
+});
+
 test('west Ionic columns and the two eastern tiers stay on opposite sides of the partition',()=>{
   const instances=name=>temple.inst.get(name).matrices.map(m=>m.elements);
   const west=instances('westIonic'), lower=instances('eastLower'), upper=instances('eastUpper');
@@ -70,16 +120,21 @@ test('west Ionic columns and the two eastern tiers stay on opposite sides of the
   assert.deepEqual(lower.map(m=>[m[12],m[14]]),upper.map(m=>[m[12],m[14]]));
 });
 
-test('all six compact relief models have finite vertices and valid faces',async()=>{
+test('all nine compact relief models have finite vertices and valid faces',async()=>{
   const {readFigures}=await import('../src/arch/parthenon-relief.js');
   const bytes=readFileSync(new URL('../src/data/parthenon-relief.bin',import.meta.url));
   const figures=readFigures(bytes);
-  assert.equal(figures.length,6);
+  assert.equal(figures.length,9);
   for(const g of figures){
     assert.ok(g.attributes.position.array.every(Number.isFinite));
     assert.ok(g.index.count%3===0&&g.index.array.every(i=>i<g.attributes.position.count));
   }
   assert.throws(()=>readFigures(bytes.subarray(0,-1)));
+  const corrupt=Buffer.from(bytes);
+  corrupt.writeFloatLE(NaN,12);
+  assert.throws(()=>readFigures(corrupt),/Invalid carving data/);
+  figures[4].computeBoundingBox();
+  assert.ok(figures[4].boundingBox.min.y>.11,'remove the museum plinth before relief compression');
 });
 
 test('a result with stills alone cannot pass the Parthenon gate',async()=>{
@@ -154,8 +209,98 @@ test('both doors admit a walking capsule and both chambers retain their walls an
     }
   }
   for(const [x,z,part] of [[0,-7.2,'partition'],[-3.41,-19.95,'inner'],[6.74,6.74,'inner'],
-    [0,2.41,'plinth'],[-2.05,-10.3,'lamp'],[3.48,3.14,'lamp'],[4.15,-9.2,'chest']])
+    [0,2.41,'plinth'],[-2.05,-10.3,'lamp'],[4.65,3.7,'lamp'],[3.87,2.47,'plinth'],[4.15,-9.2,'chest']])
     assert.equal(hit(x,z),'monument:parthenon-'+part);
+});
+
+test('both leaves clear the outer wings and the pedestal from the east steps',async()=>{
+  const {Mesh,Raycaster,Vector3}=await import('three');
+  const {SHOTS}=await import('../tools/city-views.mjs');
+  const {posXZ:[x,z],dy}=SHOTS.find(s=>s.id===14);
+  const [u,v]=summitLocal(x,z);
+  const eye=new Vector3(u,heightAt(x,z)+dy-profile.base,v);
+  const bronze=new Mesh(temple.mb.bronze.geometry());
+  // Stop just beyond the doors. The wing tips and corners of the dais
+  // give the widest rays from this approach, far outside the central aisle.
+  for(const side of [-1,1]){
+    for(const point of [[3.82,9.30,1.25],[3.98,4,2.42],[4.0325,1.65,2.65]]){
+      const target=new Vector3(side*point[0],point[1],point[2]);
+      const ray=new Raycaster(eye,target.sub(eye).normalize(),0,20);
+      assert.equal(ray.intersectObject(bronze).length,0,'door obscures '+[side,point]);
+    }
+    const a=parthenon.eastSwing,r=plan.doorW*.46;
+    const leafX=side*(plan.doorW/2-r*Math.cos(a)+.07*Math.sin(a));
+    const leafZ=plan.z1-plan.t-.1-r*Math.sin(a)-.07*Math.cos(a);
+    const feet=profile.base+plan.floorY;
+    assert.equal(world.resolveCapsule(...summitPoint(leafX,leafZ),feet).hitTag,'monument:parthenon-door');
+    assert.equal(world.resolveCapsule(...summitPoint(side*1.47,leafZ),feet).hitTag,null);
+  }
+  bronze.geometry.dispose();
+  bronze.material.dispose();
+});
+
+test('the outer Doric echinus flares evenly without an egg-and-dart relief',()=>{
+  const {position:p}=temple.inst.get('columns').geometry.attributes;
+  // Examine horizontal sections between the annulets and abacus. The
+  // shaft below is fluted and the slab above is square.
+  const rings=new Map();
+  for(let i=0;i<p.count;i++){
+    const y=p.getY(i),drop=(parthenon.colH-y)/plan.D;
+    if(drop<=.171||drop>=.389)continue;
+    if(!rings.has(y))rings.set(y,[]);
+    rings.get(y).push(Math.hypot(p.getX(i),p.getZ(i)));
+  }
+  assert.ok(rings.size>5);
+  let last=0;
+  for(const [,radii] of [...rings].sort(([a],[b])=>a-b)){
+    assert.ok(radii.length>=40);
+    assert.ok(Math.max(...radii)-Math.min(...radii)<1e-5);
+    assert.ok(radii[0]>last);
+    last=radii[0];
+  }
+});
+
+test('both stair returns are bonded across risers and support every coping',async()=>{
+  const {DoubleSide,Raycaster}=await import('three');
+  const stairs=new Mesh(temple.mb.dressed.geometry());
+  stairs.material.side=DoubleSide;
+  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,.19);
+  for(const {rows,axis,sign,half} of profile.flights)for(const side of [-1,1]){
+    // A ray outside the continuous stair bed should cross the coping
+    // and immediately meet its supporting block without a visible gap.
+    for(const [i,y] of rows.entries()){
+      ray.ray.origin.set(axis+side*(half+.394),y+.28,sign*(parthenon.L/2+(i+.5)*.39));
+      const hits=ray.intersectObject(stairs,false);
+      assert.ok(hits.some(h=>Math.abs(h.point.y-y-.26)<1e-5&&h.face.normal.y>.99));
+      for(const facing of [-1,1])assert.ok(hits.some(h=>
+        Math.abs(h.point.y-y-.115)<1e-5&&facing*h.face.normal.y>.99));
+    }
+  }
+  const {axis,half}=profile.flights[0];
+  const {position:p,normal:n}=stairs.geometry.attributes,index=stairs.geometry.index.array;
+  // On the exposed west flight, compare the two full courses at eye
+  // level. End joints must alternate and no face may span two courses.
+  for(const side of [-1,1]){
+    const joints=new Map();
+    for(let i=0;i<index.length;i+=3){
+      const ids=index.subarray(i,i+3);
+      if(!ids.every(k=>n.getX(k)*side>.999&&Math.abs((p.getX(k)-axis)*side-half-.41)<.004))continue;
+      const z=Array.from(ids,k=>-p.getZ(k)-parthenon.L/2);
+      if(Math.max(...z)<2.5)continue;
+      const ys=Array.from(ids,k=>p.getY(k));
+      assert.ok(Math.max(...ys)-Math.min(...ys)<.54,'full-height post in a stair wall');
+      const top=Math.max(...ys);
+      if(top< -5.05||top> -4.2||Math.max(...z)>7)continue;
+      if(!joints.has(top))joints.set(top,new Set());
+      joints.get(top).add(Math.max(...z));
+    }
+    assert.equal(joints.size,2);
+    const [a,b]=[...joints.values()].map(row=>[...row].filter(z=>z>3));
+    assert.ok(a.length>=2&&b.length>=2);
+    for(const x of a)for(const y of b)assert.ok(Math.abs(x-y)>.4,'aligned joints');
+  }
+  stairs.geometry.dispose();
+  stairs.material.dispose();
 });
 
 test('riser faces sit clear of the backing masonry on both staircases',async()=>{
@@ -208,9 +353,9 @@ test('the cast sits on the dais, clears the beams and retains two finishes and c
   const cast=readCast(bytes);
   cast.computeBoundingBox();
   const {min,max}=cast.boundingBox;
-  assert.ok(min.x+x>-2.79 && max.x+x<2.79 && min.z+z>-1.25 && max.z+z<2.5);
-  assert.ok(Math.abs(min.y+y-1.59)<.002 && max.y+y>9.7 && max.y+y<9.97);
-  assert.ok(cast.index.count%3===0 && cast.index.count<=3*55000);
+  assert.ok(Math.max(Math.abs(min.x+x),Math.abs(max.x+x))<sanctuary.halfWidth && min.z+z>-1.45 && max.z+z<2.65);
+  assert.ok(Math.abs(min.y+y-plinthTop)<.002 && Math.abs(max.y+y-12.014)<.003);
+  assert.ok(cast.index.count%3===0 && cast.index.count<=3*89000);
   const a=cast.attributes.finish;
   assert.equal(a.count,cast.attributes.position.count);
   assert.ok(a.array.every(k=>k>=0&&k<=1));
@@ -236,14 +381,14 @@ test('every inner shaft rests on one dressed block, with its capital bearing aga
   const {Mesh,Raycaster,Vector3}=await import('three');
   const floor=new Mesh(temple.mb.tiles.geometry());
   const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,1);
-  for(const [name,top,r] of [['westIonic',9.74,.725],['eastLower',5.86,.545],['eastUpper',10.19,.365]]){
+  for(const [name,top,r] of [['westIonic',9.74,.725],['eastLower',6.76,.545],['eastUpper',12.61,.365]]){
     const {geometry,matrices}=temple.inst.get(name);
     geometry.computeBoundingBox();
     for(const {elements:m} of matrices){
       const [x,base,z]=m.slice(12,15);
       assert.ok(Math.abs(geometry.boundingBox.max.y+base-top)<1e-5);
       assert.ok(Math.abs(geometry.boundingBox.min.y)<1e-5);
-      if(name==='eastUpper'){assert.equal(base,6.35);continue}
+      if(name==='eastUpper'){assert.equal(base,7.41);continue}
       for(let j=0;j<8;j++){
         const u=x+r*Math.cos(j*Math.PI/4),v=z+r*Math.sin(j*Math.PI/4);
         ray.ray.origin.set(u,1,v);
@@ -287,4 +432,218 @@ test('far columns retain the stone lighting and return to full detail under zoom
   assert.ok(children.every(o=>o.visible));
   far.dispose();
   geometry.dispose();
+});
+
+test('each inner column has one contact patch confined to the dressed face of its slab',()=>{
+  const {position,aux}=temple.mb.tiles.geometry().attributes;
+  const seats=[];
+  for(const [key,radius,half] of [['eastLower',.545,.74],['westIonic',1.06*.6825,.877]]){
+    for(const {elements:m} of temple.inst.get(key).matrices){
+      seats.push({x:m[12],z:m[14],y:m[13],radius,half,tones:new Set(),centre:0,edge:0});
+    }
+  }
+  assert.equal(seats.length,27);
+  for(let i=0;i<position.count;i++){
+    const foot=aux.getZ(i),tone=aux.getW(i);
+    assert.ok(foot>=0&&foot<=1&&tone>=-.083&&tone<=.043);
+    if(!foot)continue;
+    const x=position.getX(i),z=position.getZ(i);
+    const found=seats.filter(s=>Math.abs(x-s.x)<s.half&&Math.abs(z-s.z)<s.half);
+    assert.equal(found.length,1);
+    const s=found[0],distance=Math.hypot(x-s.x,z-s.z);
+    assert.ok(Math.abs(position.getY(i)-s.y)<1e-5);
+    assert.ok(distance<s.radius+.14801);
+    if(distance<s.radius){assert.equal(foot,1);s.centre++}
+    else if(foot<1)s.edge++;
+    s.tones.add(tone);
+  }
+  for(const s of seats){
+    assert.equal(s.tones.size,1);
+    assert.ok(s.centre>0&&s.edge>0);
+  }
+  assert.equal(new Set(seats.map(s=>[...s.tones][0])).size,27);
+});
+
+test('the east roof clears the crest and closes against both walls above the portico',async()=>{
+  const {DoubleSide,Mesh,MeshBasicMaterial,Raycaster,Vector3}=await import('three');
+  const material=new MeshBasicMaterial({side:DoubleSide});
+  const shell=['interior','marble','gold'].map(key=>new Mesh(temple.mb[key].geometry(),material));
+  const ray=new Raycaster(new Vector3(),new Vector3(0,1,0),0,4);
+  for(const x of [-2.25,.04,1.17])for(const z of [-.13,.65,1.1]){
+    ray.ray.origin.set(x,10,z);
+    const hit=ray.intersectObjects(shell,false)[0];
+    assert.ok(hit && hit.point.y>=sanctuary.ceiling-.342 && hit.point.y<=sanctuary.ceiling+.002);
+    assert.ok(hit.point.y-sanctuary.pavement-sanctuary.crest>1.2);
+  }
+  for(const sign of [-1,1]){
+    ray.ray.direction.set(sign,0,0);
+    for(const y of [12.85,12.939,12.99,13.12,13.33]){
+      ray.ray.origin.set(8.31*sign,y,7.6);
+      const hit=ray.intersectObjects(shell,false)[0];
+      assert.ok(hit && Math.abs(Math.abs(hit.point.x)-(plan.cw/2-plan.t))<.031,'open wall at '+[sign,y]);
+    }
+  }
+  for(const m of shell)m.geometry.dispose();
+  material.dispose();
+});
+
+test('a visitor can circle the full pedestal in either direction without touching the lamps',()=>{
+  for(const sign of [-1,1]){
+    const path=[[0,12],[0,5.4],[5.58,5.4],[5.58,-2.6],[0,-2.6]];
+    for(let j=1;j<path.length;j++){
+      const [x,z]=path[j-1],[u,v]=path[j];
+      const steps=Math.ceil(Math.hypot(u-x,v-z)/.08);
+      for(let k=0;k<=steps;k++){
+        const point=[sign*(x+(u-x)*k/steps),z+(v-z)*k/steps];
+        const coords=summitPoint(...point);
+        const y=parthenonFloor(profile,...coords);
+        assert.ok(Math.abs(y-profile.base-sanctuary.pavement)<.002,'step on path at '+point);
+        assert.equal(world.resolveCapsule(...coords,y).hitTag,null,'walking path at '+point);
+      }
+    }
+  }
+});
+
+test('Nike, the stone inlays, locks and recessed figures survive the single-draw cast',async()=>{
+  const {shoulderLocks}=await import('../src/arch/athena-hair.js');
+  const {castPosition,readCast,templeCast}=await import('../src/arch/parthenon-cast.js');
+  const {reliefFigures}=await import('../pipeline/parthenon-bands.mjs');
+  const base=readCast(readFileSync(new URL('../src/data/parthenon-cast.bin',import.meta.url)));
+  const sculpture=templeCast(base,reliefFigures());
+  const {position,finish}=sculpture.attributes;
+  assert.equal(position.count,finish.count);
+  assert.ok(sculpture.index.count>base.index.count && sculpture.index.array.every(i=>i<position.count));
+  const locks=shoulderLocks(),hairStart=position.count-locks.attributes.position.count;
+  let inlays=0,feathers=0,field=0,roundel=0,foot=Infinity;
+  let recesses=0,highlights=0;
+  assert.ok(sculpture.index.count<3*155000);
+  // The assembled ornament omits only exact coincidences at turned poles.
+  const ix=sculpture.index.array;
+  const same=(a,b)=>position.getX(a)===position.getX(b)&&position.getY(a)===position.getY(b)
+    &&position.getZ(a)===position.getZ(b);
+  for(let i=base.index.count;i<ix.length;i+=3){
+    const a=ix[i],b=ix[i+1],c=ix[i+2];
+    assert.ok(!same(a,b)&&!same(b,c)&&!same(a,c));
+  }
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i)+castPosition[0],y=position.getY(i)+castPosition[1],z=position.getZ(i)+castPosition[2];
+    if(finish.getY(i)===0){
+      assert.ok(y>10.26 && y<10.49 && x>0 && x<.56 && finish.getX(i)===1);
+      inlays++;
+    }
+    if(x< -3.33 && y>8.65)feathers++;
+    if(i>=hairStart){
+      const k=i-hairStart;
+      for(const axis of ['getX','getY','getZ'])assert.equal(position[axis](i),locks.attributes.position[axis](k));
+      assert.ok(Math.abs(x)<.8&&y>plinthTop+6.6&&y<plinthTop+8.1);
+      assert.equal(finish.getX(i),0);
+      assert.equal(finish.getY(i),locks.attributes.finish.getY(k));
+    }else if(i>=base.attributes.position.count&&y>=plinthTop-.002){
+      assert.ok(x>.8&&x<sanctuary.halfWidth);
+      assert.ok(y<plinthTop+4.5&&Math.abs(z-sanctuary.centre)<sanctuary.halfDepth);
+      assert.equal(finish.getX(i),0);
+      assert.ok(finish.getY(i)>0&&finish.getY(i)<=1);
+      if(finish.getY(i)<.60)recesses++;
+      if(finish.getY(i)>.90)highlights++;
+      foot=Math.min(foot,y);
+      roundel++;
+    }else if(i>=base.attributes.position.count){
+      assert.ok(y>sanctuary.pavement+.42 && y<plinthTop-.231 && z>2.35 && z<2.5);
+      field++;
+    }
+  }
+  assert.ok(inlays>100 && feathers>70 && field>5000);
+  assert.ok(roundel>17000&&Math.abs(foot-plinthTop)<.001);
+  // Both the chased field and the high points of the relief have to
+  // survive merging. A bright backing makes the small figures disappear.
+  assert.ok(recesses>roundel*.2&&highlights>roundel*.2);
+  assert.equal(base.attributes.position.getY(0),position.getY(0));
+  base.dispose();sculpture.dispose();locks.dispose();
+});
+
+test('all outside and porch drums bear on one flush stone, even at the contracted corners',async()=>{
+  const {Mesh,Raycaster,Vector3}=await import('three');
+  const dressed=new Mesh(temple.mb.dressed.geometry());
+  const probe=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,.04);
+  for(const [name,d,y,n] of [['columns',plan.D,0,46],['porchColumns',plan.pD,plan.floorY,12]]){
+    const {geometry,matrices}=temple.inst.get(name);
+    assert.equal(matrices.length,n);
+    geometry.computeBoundingBox();
+    for(const m of matrices){
+      // Check the actual bottom plane at the centre and just inside the
+      // outer rim, accounting for the four possible abacus orientations.
+      for(let j=0;j<=8;j++){
+        const a=j*Math.PI/4,r=j===8?0:d*.487;
+        const foot=new Vector3(Math.cos(a)*r,geometry.boundingBox.min.y,Math.sin(a)*r).applyMatrix4(m);
+        assert.ok(Math.abs(foot.y-y)<1e-5,'tilted foot on '+name);
+        probe.ray.origin.copy(foot);
+        probe.ray.origin.y+=.02;
+        const hit=probe.intersectObject(dressed,false)[0];
+        assert.ok(hit && Math.abs(hit.point.y-y)<1e-5,'missing seat at '+foot.toArray());
+        assert.ok(hit.face.normal.y>.999,'bevel or joint below the drum');
+        assert.ok(Math.abs(parthenonFloor(profile,...summitPoint(foot.x,foot.z))-profile.base-y)<1e-5);
+      }
+      const top=new Vector3(0,geometry.boundingBox.max.y,0).applyMatrix4(m);
+      assert.ok(Math.abs(top.y-parthenon.colH)<1e-5);
+    }
+  }
+  dressed.geometry.dispose();
+});
+
+test('west stair sides and high retaining face stop a walker but leave the treads and stone ledge open',()=>{
+  const {axis,half}=profile.flights[0];
+  const at=(x,z)=>summitPoint(x,z);
+  for(const z of [-38,-41,-44,-46]){
+    const mid=at(axis,z);
+    const y=parthenonFloor(profile,...mid);
+    assert.equal(world.resolveCapsule(...mid,y).hitTag,null);
+    for(const side of [-1,1]){
+      const wall=at(axis+side*(half+.2),z);
+      assert.equal(world.resolveCapsule(...wall,y).hitTag,'monument:parthenon-stair-side');
+      const near=at(axis+side*(half+.58),z);
+      const ground=heightAt(...near);
+      assert.equal(world.resolveCapsule(...near,ground).hitTag,'monument:parthenon-stair-side');
+    }
+  }
+  const face=at(-7,-37.24),ledge=at(-7,-36.53);
+  assert.equal(world.resolveCapsule(...face,heightAt(...face)).hitTag,'monument:parthenon-podium');
+  const y=parthenonFloor(profile,...ledge);
+  assert.ok(Math.abs(y-profile.base+1.53)<1e-6);
+  assert.equal(world.resolveCapsule(...ledge,y).hitTag,null);
+});
+
+test('marble at the hill contact darkens below the dry courses without changing the visibility data',async()=>{
+  const {Group,Mesh,MeshBasicMaterial}=await import('three');
+  const {applyParthenonLight}=await import('../src/arch/parthenon-light.js');
+  const group=new Group();
+  group.position.y=profile.base;
+  for(const name of ['dressed','columns','porchColumns','tiles']){
+    const geometry=temple.mb[name]?.geometry()??temple.inst.get(name).geometry.clone();
+    const m=new Mesh(geometry);
+    m.name='Parthenon:'+name;
+    group.add(m);
+  }
+  const bytes=readFileSync(new URL('../src/data/parthenon-light.bin',import.meta.url));
+  const stone=new MeshBasicMaterial({vertexColors:true});
+  const g=group.children[0].geometry;
+  applyParthenonLight(group,bytes,stone,()=>NaN);
+  const dry=g.attributes.color;
+  assert.ok(dry.array.every(Number.isFinite));
+  const tiles=group.children[3].geometry.attributes.color;
+  applyParthenonLight(group,bytes,stone,heightAt);
+  assert.deepEqual(group.children[3].geometry.attributes.color.array,tiles.array);
+  const {position:p,color,aux}=g.attributes;
+  const tint=new Set();
+  let affected=0;
+  for(let i=0;i<p.count;i++){
+    if(p.getY(i)>-.4)assert.equal(color.getX(i),dry.getX(i));
+    if(color.getZ(i)<dry.getZ(i)-.025){
+      const h=profile.base+p.getY(i)-heightAt(...summitPoint(p.getX(i),p.getZ(i)));
+      assert.ok(h<.92);
+      assert.ok(color.getX(i)/dry.getX(i)>color.getZ(i)/dry.getZ(i));
+      affected++;
+      tint.add(aux.getW(i));
+    }
+  }
+  assert.ok(affected>500&&tint.size>80);
 });

@@ -7,6 +7,7 @@
 //   4. Spatialized gentle Agora marketplace murmur near [-340, -440]
 //   5. Soft flowing stream / fountain trickle near Eridanos, Ilissos & Enneakrounos
 //   6. Warm cedar door swing + cast-bronze latch click on [E]
+import { ATTIC_SPRINGS } from '../geo/attic-waters.js';
 import { ANCIENT_STREAMS } from '../city/athens_master_plan.js';
 
 const AGORA_CENTER_X = -340;
@@ -14,7 +15,7 @@ const AGORA_CENTER_Z = -440;
 
 const FOUNTAIN_POINTS = [
   { x: -255.84, z: -275.25, radius: 42 }, // Southeast Fountain House (Enneakrounos)
-  { x: -135.0,  z:  -92.0,  radius: 36 }, // Klepsydra spring (NW Acropolis slope)
+  { ...ATTIC_SPRINGS.find(s=>s.id==='klepsydra'), radius: 36 }, // Klepsydra spring (NW Acropolis slope)
   { x:  232.0,  z:   42.5,  radius: 10 }, // Courtyard well in House of Nikias (very subtle)
 ];
 
@@ -97,8 +98,9 @@ function createWhiteNoiseBuffer(ctx, durationSec = 2.0) {
 }
 
 export class AthensAudioEngine {
-  constructor({people=true}={}) {
+  constructor({people=true, animals=true}={}) {
     this.people=people;
+    this.animals=animals;
     this.ctx = null;
     this.supported = typeof window !== 'undefined'
       && Boolean(window.AudioContext || window.webkitAudioContext);
@@ -203,94 +205,98 @@ export class AthensAudioEngine {
       breezeSrc.start();
       breezeLfo.start();
 
-      // 2. Subtle Attic Summer Cicada Shimmer (4.6 kHz filtered shimmer + rhythmic 13.5 Hz Mediterranean pulse)
-      const cicadaSrc = ctx.createBufferSource();
-      cicadaSrc.buffer = this._whiteBuf;
-      cicadaSrc.loop = true;
+      if (this.animals) {
+        // 2. Subtle Attic Summer Cicada Shimmer (4.6 kHz filtered shimmer + rhythmic 13.5 Hz Mediterranean pulse)
+        const cicadaSrc = ctx.createBufferSource();
+        cicadaSrc.buffer = this._whiteBuf;
+        cicadaSrc.loop = true;
 
-      const cicadaBp = ctx.createBiquadFilter();
-      cicadaBp.type = 'bandpass';
-      cicadaBp.frequency.value = 4650;
-      cicadaBp.Q.value = 7.5;
+        const cicadaBp = ctx.createBiquadFilter();
+        cicadaBp.type = 'bandpass';
+        cicadaBp.frequency.value = 4650;
+        cicadaBp.Q.value = 7.5;
 
-      const cicadaHp = ctx.createBiquadFilter();
-      cicadaHp.type = 'highpass';
-      cicadaHp.frequency.value = 3600;
+        const cicadaHp = ctx.createBiquadFilter();
+        cicadaHp.type = 'highpass';
+        cicadaHp.frequency.value = 3600;
 
-      // Gentle rhythmic flutter + slow swell so it feels natural, never harsh
-      const pulseGain = ctx.createGain();
-      pulseGain.gain.value = 0.62;
-      const pulseLfo = ctx.createOscillator();
-      pulseLfo.type = 'sine';
-      pulseLfo.frequency.value = 13.8;
-      const pulseDepth = ctx.createGain();
-      pulseDepth.gain.value = 0.28;
-      pulseLfo.connect(pulseDepth);
-      pulseDepth.connect(pulseGain.gain);
+        // Gentle rhythmic flutter + slow swell so it feels natural, never harsh
+        const pulseGain = ctx.createGain();
+        pulseGain.gain.value = 0.62;
+        const pulseLfo = ctx.createOscillator();
+        pulseLfo.type = 'sine';
+        pulseLfo.frequency.value = 13.8;
+        const pulseDepth = ctx.createGain();
+        pulseDepth.gain.value = 0.28;
+        pulseLfo.connect(pulseDepth);
+        pulseDepth.connect(pulseGain.gain);
 
-      const swellGain = ctx.createGain();
-      swellGain.gain.value = 0.65;
-      const swellLfo = ctx.createOscillator();
-      swellLfo.type = 'sine';
-      swellLfo.frequency.value = 0.16;
-      const swellDepth = ctx.createGain();
-      swellDepth.gain.value = 0.30;
-      swellLfo.connect(swellDepth);
-      swellDepth.connect(swellGain.gain);
+        const swellGain = ctx.createGain();
+        swellGain.gain.value = 0.65;
+        const swellLfo = ctx.createOscillator();
+        swellLfo.type = 'sine';
+        swellLfo.frequency.value = 0.16;
+        const swellDepth = ctx.createGain();
+        swellDepth.gain.value = 0.30;
+        swellLfo.connect(swellDepth);
+        swellDepth.connect(swellGain.gain);
 
-      this._cicadaGain = ctx.createGain();
-      this._cicadaGain.gain.value = 0.015;
+        this._cicadaGain = ctx.createGain();
+        this._cicadaGain.gain.value = 0.015;
 
-      cicadaSrc.connect(cicadaBp);
-      cicadaBp.connect(cicadaHp);
-      cicadaHp.connect(pulseGain);
-      pulseGain.connect(swellGain);
-      swellGain.connect(this._cicadaGain);
-      this._cicadaGain.connect(this._masterGain);
-      cicadaSrc.start();
-      pulseLfo.start();
-      swellLfo.start();
+        cicadaSrc.connect(cicadaBp);
+        cicadaBp.connect(cicadaHp);
+        cicadaHp.connect(pulseGain);
+        pulseGain.connect(swellGain);
+        swellGain.connect(this._cicadaGain);
+        this._cicadaGain.connect(this._masterGain);
+        cicadaSrc.start();
+        pulseLfo.start();
+        swellLfo.start();
+      }
 
-      // 3. Spatialized Gentle Agora Murmur (dual vocal-formant bandpass layers)
-      const agoraSrc = ctx.createBufferSource();
-      agoraSrc.buffer = this._pinkBuf;
-      agoraSrc.loop = true;
-      agoraSrc.playbackRate.value = 0.94;
+      if (this.people) {
+        // 3. Spatialized Gentle Agora Murmur (dual vocal-formant bandpass layers)
+        const agoraSrc = ctx.createBufferSource();
+        agoraSrc.buffer = this._pinkBuf;
+        agoraSrc.loop = true;
+        agoraSrc.playbackRate.value = 0.94;
 
-      const f1 = ctx.createBiquadFilter();
-      f1.type = 'bandpass';
-      f1.frequency.value = 390;
-      f1.Q.value = 3.2;
+        const f1 = ctx.createBiquadFilter();
+        f1.type = 'bandpass';
+        f1.frequency.value = 390;
+        f1.Q.value = 3.2;
 
-      const f2 = ctx.createBiquadFilter();
-      f2.type = 'bandpass';
-      f2.frequency.value = 920;
-      f2.Q.value = 3.8;
+        const f2 = ctx.createBiquadFilter();
+        f2.type = 'bandpass';
+        f2.frequency.value = 920;
+        f2.Q.value = 3.8;
 
-      const chatterLfo = ctx.createOscillator();
-      chatterLfo.type = 'sine';
-      chatterLfo.frequency.value = 0.42;
-      const chatterDepth = ctx.createGain();
-      chatterDepth.gain.value = 95;
-      chatterLfo.connect(chatterDepth);
-      chatterDepth.connect(f2.frequency);
+        const chatterLfo = ctx.createOscillator();
+        chatterLfo.type = 'sine';
+        chatterLfo.frequency.value = 0.42;
+        const chatterDepth = ctx.createGain();
+        chatterDepth.gain.value = 95;
+        chatterLfo.connect(chatterDepth);
+        chatterDepth.connect(f2.frequency);
 
-      const agoraMix = ctx.createGain();
-      agoraMix.gain.value = 1.0;
+        const agoraMix = ctx.createGain();
+        agoraMix.gain.value = 1.0;
 
-      this._agoraGain = ctx.createGain();
-      this._agoraGain.gain.value = 0.0;
-      this._agoraPan = this._createPanner();
+        this._agoraGain = ctx.createGain();
+        this._agoraGain.gain.value = 0.0;
+        this._agoraPan = this._createPanner();
 
-      agoraSrc.connect(f1);
-      agoraSrc.connect(f2);
-      f1.connect(agoraMix);
-      f2.connect(agoraMix);
-      agoraMix.connect(this._agoraGain);
-      this._agoraGain.connect(this._agoraPan);
-      this._agoraPan.connect(this._masterGain);
-      agoraSrc.start();
-      chatterLfo.start();
+        agoraSrc.connect(f1);
+        agoraSrc.connect(f2);
+        f1.connect(agoraMix);
+        f2.connect(agoraMix);
+        agoraMix.connect(this._agoraGain);
+        this._agoraGain.connect(this._agoraPan);
+        this._agoraPan.connect(this._masterGain);
+        agoraSrc.start();
+        chatterLfo.start();
+      }
 
       // 4. Spatialized Flowing Stream / Fountain Trickle (Eridanos, Ilissos, Enneakrounos)
       const waterSrc = ctx.createBufferSource();
@@ -396,13 +402,14 @@ export class AthensAudioEngine {
     this._breezeGain.gain.setTargetAtTime(breezeTarget, now, 0.25);
     this._breezeFilter.frequency.setTargetAtTime(insideInterior ? 240 : 420 + ridgeBoost * 240, now, 0.25);
 
-    // 2. Attic summer cicadas: warm afternoon peak, quieter at dawn/dusk, muffled indoors & high aerial
-    const sunWarmth = Math.max(0.18, Math.sin(Math.max(0, Math.min(1, (solarHour - 6.0) / 13.0)) * Math.PI));
     const groundProximity = Math.max(0, 1.0 - Math.max(0, altitudeAboveGround - 12) / 95);
-    const cicadaTarget = insideInterior
-      ? 0.0028
-      : 0.017 * sunWarmth * groundProximity * (1.0 - Math.min(1, rainIntensity * 0.9));
-    this._cicadaGain.gain.setTargetAtTime(cicadaTarget, now, 0.30);
+    if (this._cicadaGain) {
+      const sunWarmth = Math.max(0.18, Math.sin(Math.max(0, Math.min(1, (solarHour - 6.0) / 13.0)) * Math.PI));
+      const cicadaTarget = insideInterior
+        ? 0.0028
+        : 0.017 * sunWarmth * groundProximity * (1.0 - Math.min(1, rainIntensity * 0.9));
+      this._cicadaGain.gain.setTargetAtTime(cicadaTarget, now, 0.30);
+    }
 
     // 5. Dynamic Attic Rainfall Ambience (silenced when clear; warmly low-pass muffled inside roofed houses!)
     if (this._rainGain && this._rainFilter) {
@@ -411,14 +418,16 @@ export class AthensAudioEngine {
       this._rainFilter.frequency.setTargetAtTime(insideInterior ? 620 : 1850, now, 0.25);
     }
 
-    // 3. Spatialized Agora marketplace murmur near [-340, -440]
-    const dAgora = Math.hypot(wx - AGORA_CENTER_X, wz - AGORA_CENTER_Z);
-    const agoraT = Math.max(0, 1.0 - dAgora / 175.0);
-    const agoraTarget = !this.people ? 0 : (insideInterior ? 0.25 : 1.0) * agoraT * agoraT * 0.14 * groundProximity;
-    this._agoraGain.gain.setTargetAtTime(agoraTarget, now, 0.25);
-    if (agoraTarget > 0.001) {
-      const pan = computeStereoPan(wx, wz, lookDir, AGORA_CENTER_X, AGORA_CENTER_Z);
-      this._agoraPan.pan.setTargetAtTime(pan, now, 0.18);
+    if (this._agoraGain) {
+      // 3. Spatialized Agora marketplace murmur near [-340, -440]
+      const dAgora = Math.hypot(wx - AGORA_CENTER_X, wz - AGORA_CENTER_Z);
+      const agoraT = Math.max(0, 1.0 - dAgora / 175.0);
+      const agoraTarget = (insideInterior ? 0.25 : 1.0) * agoraT * agoraT * 0.14 * groundProximity;
+      this._agoraGain.gain.setTargetAtTime(agoraTarget, now, 0.25);
+      if (agoraTarget > 0.001) {
+        const pan = computeStereoPan(wx, wz, lookDir, AGORA_CENTER_X, AGORA_CENTER_Z);
+        this._agoraPan.pan.setTargetAtTime(pan, now, 0.18);
+      }
     }
 
     // 4. Spatialized flowing stream / fountain trickle (Eridanos, Ilissos, Enneakrounos, Klepsydra)
@@ -485,7 +494,16 @@ export class AthensAudioEngine {
     const filter = ctx.createBiquadFilter();
     const env = ctx.createGain();
 
-    if (surfaceType === 'dirt') {
+    if (surfaceType === 'water') {
+      // Spread the splash across the step and leave off the dry heel tap.
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(620 * pitchJitter, now);
+      filter.frequency.exponentialRampToValueAtTime(2800 * pitchJitter, now + .14);
+      filter.Q.value = .82;
+      env.gain.setValueAtTime(.0001, now);
+      env.gain.linearRampToValueAtTime(.102 * volScale, now + .034);
+      env.gain.exponentialRampToValueAtTime(.0001, now + .23);
+    } else if (surfaceType === 'dirt') {
       // Soft granular dirt/gravel crunch
       filter.type = 'bandpass';
       filter.frequency.setValueAtTime(980 * pitchJitter, now);
@@ -514,7 +532,8 @@ export class AthensAudioEngine {
     src.connect(filter);
     filter.connect(env);
     env.connect(this._masterGain);
-    src.start(now, offset, 0.12);
+    src.start(now, offset, surfaceType === 'water' ? .24 : .12);
+    if (surfaceType === 'water') return;
 
     // Subtle low heel thump for physical grounded weight
     const osc = ctx.createOscillator();

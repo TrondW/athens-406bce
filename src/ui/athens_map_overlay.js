@@ -1,13 +1,26 @@
+import {guideTarget} from './research-guide.js';
+import {ATTIC_PORTS} from '../geo/attic-coast.js';
+import {fortificationGates,fortificationRing} from '../geo/fortification-survey.js';
+import {phaleronApproach} from '../city/phaleron-approach.js';
+import {surveyRoads,surveyLongWalls,sacredWayExtension} from '../city/survey-fortifications.js';
+const phaleronMode=new URLSearchParams(globalThis.location?.search).get('phaleron')==='1';
+const studyMode=new URLSearchParams(globalThis.location?.search).get('survey')==='1';
+import {zPoint} from '../city/kerameikos-z.js';
+import {districtStreets,stoaFrame} from '../city/district-streets.js';
+import {residentialPaths} from '../city/residential-paths.js';
+import {eastBankWalk} from '../city/east-bank-walk.js';
+// Use the visible lane, leaving solver endpoints intact for the access audit.
+const visiblePaths=eastBankWalk(residentialPaths);
 import {riverArrival} from '../world/gateway.js';
 import { fantasy } from '../data/period.js';
 // Interactive Stylized 406 BCE Classical Athens Map Overlay (`N` key or Map button).
-// Draws the authentic Themistoclean Wall circuit, Long Walls, Eridanos & Ilissos rivers,
+// Draws the interpreted Themistoclean Wall circuit, Long Walls, Eridanos & Ilissos rivers,
 // arterial archaeological roads, major monuments & live protagonist position/heading cone.
 // Click anywhere on the map to fast-travel straight into First-Person Street Walk mode!
 import {
   THEMISTOCLEAN_WALL_RING,
   LONG_WALLS,
-  ANCIENT_ROADS,
+  ANCIENT_ROADS,roadTrace,
   ANCIENT_STREAMS,
 } from '../city/athens_master_plan.js';
 
@@ -24,11 +37,30 @@ const MAP_LANDMARKS = [
   { id: 'melite',       label: 'Melite Hillside',       x: -512, z: -135, yaw:  0.40, kind: 'minor' },
 ];
 
-// Map bounds in ENU meters (+X East, -Z North -> screen Y increases South (+Z)!)
-const MIN_X = -1080;
-const MAX_X =  820;
-const MIN_Z = -960;
-const MAX_Z =  720;
+// The geographic study omits the neighbourhood meshes. Their excavation
+// records and guide pins remain available in the independent research atlas.
+if(!fantasy&&!studyMode){
+  const [x,z]=stoaFrame(2.5,23);
+  const [courtX,courtZ]=zPoint(5.72,2.5);
+  MAP_LANDMARKS.push({id:'kerameikos-z',label:'Z2 courtyard',x:courtX,z:courtZ,yaw:-.69,kind:'minor',align:'right'});
+  MAP_LANDMARKS.push({id:'industrial-cd',label:'Houses C & D',x:-477,z:-211,yaw:-2.14,kind:'minor',align:'right'});
+  MAP_LANDMARKS.push({id:'north-block',label:'Areopagus houses',x,z,yaw:1.39,kind:'minor'});
+}
+
+// Map bounds in metres (+X east, +Z south). Keep the walking city's historic
+// framing. Fit the separate survey at one scale in both axes, with enough
+// breathing room for the 24 px player cone beyond the outermost gates.
+const MAP_WIDTH=720, MAP_HEIGHT=540;
+function studyBounds(){
+  const xs=fortificationRing.map(p=>p[0]),zs=fortificationRing.map(p=>p[1]);
+  const west=Math.min(...xs),east=Math.max(...xs),north=Math.min(...zs),south=Math.max(...zs);
+  const margin=32;
+  const metresPerPixel=Math.max((east-west)/(MAP_WIDTH-2*margin),(south-north)/(MAP_HEIGHT-2*margin));
+  const x=(west+east)/2,z=(north+south)/2;
+  const dx=MAP_WIDTH*metresPerPixel/2,dz=MAP_HEIGHT*metresPerPixel/2;
+  return [x-dx,x+dx,z-dz,z+dz];
+}
+const [MIN_X,MAX_X,MIN_Z,MAX_Z]=studyMode?studyBounds():[-1080,820,-960,720];
 
 export class AthensMapOverlay {
   constructor({ onFastTravel = null, onClose = null } = {}) {
@@ -45,6 +77,7 @@ export class AthensMapOverlay {
   }
 
   stepSelection(delta) {
+    if(this.inAtlas)return;
     const n = MAP_LANDMARKS.length;
     this.selectedIndex = ((this.selectedIndex + delta) % n + n) % n;
     this.render(this._lastPlayerPos, this._lastLookDir);
@@ -52,6 +85,7 @@ export class AthensMapOverlay {
   }
 
   confirmSelection() {
+    if(this.inAtlas)return;
     const lm = MAP_LANDMARKS[this.selectedIndex];
     if (!lm) return null;
     this.setOpen(false);
@@ -82,31 +116,101 @@ export class AthensMapOverlay {
     const closeBtn = document.createElement('button');
     closeBtn.textContent = 'Close (N / Esc)';
     closeBtn.addEventListener('click', () => this.setOpen(false));
-    hdr.append(title, closeBtn);
+    const research=document.createElement('button');
+    research.textContent='Research atlas';
+    research.onclick=()=>this.showAtlas(!this.inAtlas);
+    const switchMode=document.createElement('a');
+    const url=new URL(location.href);
+    if(studyMode)url.searchParams.delete('survey');else url.searchParams.set('survey','1');
+    url.searchParams.delete('spot');
+    switchMode.href=url.toString();
+    switchMode.textContent=studyMode?'Return to city':'3D wall study';
+    switchMode.style.cssText='color:#e6bc6a;font:13px system-ui';
+    hdr.style.flexWrap='wrap';hdr.style.gap='8px';
+    hdr.append(title,research,switchMode);
+    if(!studyMode){
+      const footpath=document.createElement('a'),target=new URL(location.href);
+      if(phaleronMode)target.searchParams.delete('phaleron');else target.searchParams.set('phaleron','1');
+      footpath.href=target.href;
+      footpath.textContent=phaleronMode?'Hide hypothetical Phaleron path':'Try hypothetical Phaleron path';
+      footpath.style.cssText=switchMode.style.cssText;
+      hdr.append(footpath);
+    }
+    hdr.append(closeBtn);
+    card.style.maxHeight='94dvh';card.style.overflow='auto';
+    const ports=document.createElement('div');
+    ports.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0;font:13px system-ui';
+    ports.textContent=studyMode?'Geographic study · inferred connectors':'Harbours';
+    for(const [id,{viewpoint:[x,z],center:[u,v]}] of Object.entries(ATTIC_PORTS)){
+      const button=document.createElement('button');
+      button.textContent=id[0].toUpperCase()+id.slice(1);
+      button.onclick=()=>{this.setOpen(false);this.onFastTravel?.(x,z,Math.atan2(x-u,z-v))};
+      ports.append(button);
+    }
+    const reset=document.createElement('button');
+    reset.textContent='Clear pin';reset.hidden=true;
+    reset.onclick=()=>{this.pin=null;reset.hidden=true;this.pinLabel.hidden=true};
+    ports.append(reset);
+    const frame=document.createElement('iframe');
+    frame.title='Athens historical register and street map';
+    frame.style.cssText='width:100%;height:79dvh;border:none;display:none';
+    this.pinLabel=document.createElement('button');
+    this.pinLabel.hidden=true;
+    this.pinLabel.style.cssText='position:fixed;z-index:19;top:12%;left:50%;transform:translateX(-50%);background:#142321e8;color:#ffe4a9;padding:9px 15px;border:1px solid #bda16f;border-radius:6px;font:13px system-ui;max-width:84vw';
+    this.pinLabel.onclick=()=>{this.setOpen(true);this.showAtlas(true)};
+    document.body.appendChild(this.pinLabel);
+    window.addEventListener('message',e=>{
+      if(!this.isOpen||!this.inAtlas||e.origin!==location.origin||e.source!==frame.contentWindow)return;
+      if(e.data?.type==='athens-close'){this.showAtlas(false);return}
+      const pin=guideTarget(e.data,studyMode);
+      if(!pin)return;
+      this.pin=pin;
+      reset.hidden=false;
+      this.setOpen(false);
+    });
+    this.showAtlas=on=>{
+      this.inAtlas=on;
+      if(on&&!frame.getAttribute('src'))frame.src='/docs/Reconstruction.html'+(this.pin?'#'+this.pin.id:'');
+      research.textContent=on?'Travel map':'Research atlas';
+      frame.style.display=on?'block':'none';canvas.style.display=on?'none':'block';
+      card.style.width=on?'95vw':'min(760px,90vw)';
+      if(on)frame.focus();else research.focus();
+    };
 
     const canvas = document.createElement('canvas');
-    canvas.width = 720;
-    canvas.height = 540;
+    canvas.width = MAP_WIDTH;
+    canvas.height = MAP_HEIGHT;
     canvas.style.cssText = 'width:100%;height:auto;display:block;border-radius:8px;cursor:crosshair;border:1px solid rgba(216,169,82,0.25);';
     canvas.addEventListener('click', (ev) => {
       const rect = canvas.getBoundingClientRect();
-      const nx = (ev.clientX - rect.left) / rect.width;
-      const ny = (ev.clientY - rect.top) / rect.height;
+      // The canvas has a symmetric CSS border outside its drawing surface.
+      const left=rect.left+canvas.clientLeft,top=rect.top+canvas.clientTop;
+      const width=rect.width-2*canvas.clientLeft,height=rect.height-2*canvas.clientTop;
+      const nx = (ev.clientX - left) / width;
+      const ny = (ev.clientY - top) / height;
       const wx = MIN_X + nx * (MAX_X - MIN_X);
       const wz = MIN_Z + ny * (MAX_Z - MIN_Z);
-      // Snap to landmark pin if clicked within 45m
-      let target = { x: wx, z: wz, yaw: 0 };
-      for (const lm of MAP_LANDMARKS) {
-        if (Math.hypot(lm.x - wx, lm.z - wz) < 48) {
-          target = lm;
-          break;
+      // Snap to landmark pin if clicked within 48m
+      let target=MAP_LANDMARKS.find(lm=>Math.hypot(lm.x-wx,lm.z-wz)<48);
+      // On a phone a single CSS pixel can span both jambs. After the usual
+      // landmarks, recognise only a gate's rounded or truncated client pixel.
+      if(studyMode&&!target&&Number.isInteger(ev.clientX)&&Number.isInteger(ev.clientY)){
+        for(const {point:[x,z]} of fortificationGates){
+          const u=left+width*(x-MIN_X)/(MAX_X-MIN_X);
+          const v=top+height*(z-MIN_Z)/(MAX_Z-MIN_Z);
+          const matches=quantize=>ev.clientX===quantize(u)&&ev.clientY===quantize(v);
+          if(matches(Math.round)||matches(Math.floor)){
+            target={x,z};
+            break;
+          }
         }
       }
+      target??={x:wx,z:wz};
       this.setOpen(false);
       if (this.onFastTravel) this.onFastTravel(target.x, target.z, target.yaw || 0);
     });
 
-    card.append(hdr, canvas);
+    card.append(hdr,ports,canvas,frame);
     wrap.appendChild(card);
     wrap.addEventListener('click', (e) => {
       if (e.target === wrap) this.setOpen(false);
@@ -122,6 +226,7 @@ export class AthensMapOverlay {
     const prev = this.isOpen;
     this.isOpen = Boolean(open);
     if (this._el) this._el.style.display = this.isOpen ? 'grid' : 'none';
+    if(!this.isOpen&&this.inAtlas)this.showAtlas(false);
     if (prev && !this.isOpen && this.onClose) this.onClose();
   }
 
@@ -130,8 +235,21 @@ export class AthensMapOverlay {
     return this.isOpen;
   }
 
+  updateGuide(pos,dir,visible) {
+    if(!this.pin)return;
+    this.pinLabel.hidden=!visible||this.isOpen;
+    if(this.pinLabel.hidden)return;
+    const x=this.pin.x-pos.x,z=this.pin.z-pos.z;
+    const distance=Math.hypot(x,z);
+    const angle=Math.atan2(dir.x*z-dir.z*x,dir.x*x+dir.z*z);
+    const arrow=['↑','↗','→','↘','↓','↙','←','↖'][(8+Math.round(angle*4/Math.PI))%8];
+    const range=distance<1000?Math.round(distance)+' m':(distance/1000).toFixed(2)+' km';
+    const line=(distance<4?'●':arrow)+' '+this.pin.name+' · '+range+' · '+this.pin.basis;
+    if(this.pinLabel.textContent!==line)this.pinLabel.textContent=line;
+  }
+
   render(playerPos, lookDir) {
-    if (!this.isOpen || !this._ctx) return;
+    if (!this.isOpen || !this._ctx || this.inAtlas) return;
     this._lastPlayerPos = playerPos;
     this._lastLookDir = lookDir;
     const ctx = this._ctx;
@@ -150,11 +268,11 @@ export class AthensMapOverlay {
     // Subtle cartographic graticule
     ctx.strokeStyle = 'rgba(216,169,82,0.08)';
     ctx.lineWidth = 1;
-    for (let gx = -1000; gx <= 800; gx += 200) {
+    for (let gx = Math.ceil(MIN_X/200)*200; gx <= MAX_X; gx += 200) {
       const px = toX(gx);
       ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
     }
-    for (let gz = -800; gz <= 600; gz += 200) {
+    for (let gz = Math.ceil(MIN_Z/200)*200; gz <= MAX_Z; gz += 200) {
       const py = toY(gz);
       ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke();
     }
@@ -174,22 +292,28 @@ export class AthensMapOverlay {
     drawPoly(ANCIENT_STREAMS.ilissos.pts, 'rgba(92,162,216,0.55)', 3.6);
 
     // Ancient Roads
-    for (const r of ANCIENT_ROADS) {
-      drawPoly(r.pts, r.style === 'ceremonial' ? 'rgba(232,196,120,0.55)' : 'rgba(204,182,142,0.28)', r.style === 'ceremonial' ? 2.6 : 1.4);
+    if(!fantasy)for(const r of studyMode?[]:visiblePaths){
+      if(r.width>=1.35)drawPoly(r.pts,'rgba(204,182,142,0.21)',.74);
+    }
+    for (const r of studyMode?surveyRoads:fantasy?ANCIENT_ROADS:[...ANCIENT_ROADS,...districtStreets,sacredWayExtension,...(phaleronMode?[phaleronApproach]:[])]) {
+      drawPoly(roadTrace(r), r.style === 'ceremonial' ? 'rgba(232,196,120,0.55)' : 'rgba(204,182,142,0.28)', r.style === 'ceremonial' ? 2.6 : 1.4);
     }
 
     // Themistoclean Wall Circuit & Long Walls
     ctx.fillStyle = 'rgba(182,140,84,0.09)';
     ctx.beginPath();
-    THEMISTOCLEAN_WALL_RING.forEach(([x, z], idx) => {
+    const ring=studyMode?fortificationRing:THEMISTOCLEAN_WALL_RING;
+    const walls=studyMode?surveyLongWalls:LONG_WALLS;
+    ring.forEach(([x, z], idx) => {
       if (idx === 0) ctx.moveTo(toX(x), toY(z));
       else ctx.lineTo(toX(x), toY(z));
     });
     ctx.closePath();
     ctx.fill();
-    drawPoly(THEMISTOCLEAN_WALL_RING, '#d8a952', 2.4, true);
-    drawPoly(LONG_WALLS.north, 'rgba(216,169,82,0.55)', 1.6);
-    drawPoly(LONG_WALLS.south, 'rgba(216,169,82,0.55)', 1.6);
+    drawPoly(ring, '#d8a952', 2.4, true);
+    drawPoly(walls.north, 'rgba(216,169,82,0.55)', 1.6);
+    drawPoly(walls.south, 'rgba(216,169,82,0.55)', 1.6);
+    drawPoly(walls.phaleric, 'rgba(216,169,82,0.55)', 1.6);
 
     // Acropolis plateau highlight
     ctx.fillStyle = 'rgba(244,224,174,0.24)';

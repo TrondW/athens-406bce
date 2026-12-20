@@ -1,12 +1,22 @@
 # Athens · Summer 406 BCE
 
+[Agent instructions](AGENTS.md) · [Shared research and handoffs](docs/coordination/README.md) · [Task board](docs/coordination/Board.html) · [Independent critics](docs/coordination/CRITICS.md)
+
+Run `npm run athens -- status` for live assignments and `npm run athens -- board` to refresh the offline task board.
+
+For agents outside this checkout, `python3 tools/athens-handoff.py` builds a dated reading copy in `out/coordination/Athens-Agent-Handoff.zip`. Refresh after changes. A failed check leaves the previous copy intact. Use `python3 tools/athens-handoff.py --review` to share the failures separately in `Athens-Review.zip`. Keep assignments and verdicts in the original checkout.
+
 Explore a reconstruction of Athens on foot, from the Street of the Tripods to the Agora and the Acropolis. The city uses Three.js r185 with WebGL 2 by default. [Lighting and rendering](docs/REALISM.md) covers the offline C++ bake, walking camera and optional WebGPU output.
+
+[Reconstruction atlas](docs/Reconstruction.html) · [Archaeological inventory and work queue](docs/RECONSTRUCTION.md) · [Street evidence](docs/ROAD_EVIDENCE.md) · [Domestic construction](docs/DOMESTIC_MATERIALS.md) · [Summer vegetation](docs/URBAN_FLORA.md)
 
 [Architectural record](http://localhost:8080/out/city-review/Architecture-latest.html) · [Parthenon walks and Cycles studies](http://localhost:8080/out/parthenon/Parthenon.html) · [City survey](http://localhost:8080/out/city-review/Athens-latest.html)
 
 [Historical evidence and remaining questions](docs/ARCHITECTURE_AUDIT.md) · [Review workflow](docs/CITY_PLAN.md) · [Pedestrian research](docs/PEOPLE.md)
 
-[Earlier market captures](docs/visual-review/market.html) · [Earlier visual review](docs/visual-review/early.html)
+[Inside the Parthenon in 360°](docs/visual-review/Sanctuary.html) · [Earlier market captures](docs/visual-review/market.html) · [Earlier visual review](docs/visual-review/early.html)
+
+The 360° study opens offline in a browser. Drag to turn, scroll or pinch to zoom and use 1–3 to move between the nave, pedestal and north aisle. The panoramas are Blender renders of the temple viewed from standing height.
 
 ## Run locally
 
@@ -17,13 +27,13 @@ npm ci
 npm run serve
 ```
 
-Open [localhost:8080](http://localhost:8080/) in Chrome. Allow time for the first load and shader compilation. WebGL limits the 3D surface to 2.07 megapixels by default. Core surface maps use up to 2048 pixels on the long edge for colour and normals and 1024 for packed occlusion, roughness and metalness. Ultra preserves their original resolution. Use [higher resolution](http://localhost:8080/?quality=ultra) for a limit of 8.29 megapixels on fast GPUs.
+Open [localhost:8080](http://localhost:8080/) in Chrome. Allow time for the first load and shader compilation. WebGL limits the 3D surface to 2.07 megapixels by default. Core surface maps use up to 2048 pixels on the long edge for colour and normals and 1024 for packed occlusion, roughness and metalness. During slow walks the renderer can reduce internal resolution while retaining full-size output and temporal history. It returns to native rendering when still or inspecting a vessel. Use `?dynamic=0` to keep the internal resolution fixed. Ultra preserves the original texture resolution and disables motion scaling. Use [higher resolution](http://localhost:8080/?quality=ultra) for a limit of 8.29 megapixels on fast GPUs.
 
 ### Architecture and characters
 
-By default, the streets, workshops and theatre open without people. The two walk cameras, historical stops, doors, objects, animals and sculpture remain available. For the summit, start in the [western court](http://localhost:8080/?start=parthenon) or at the [east doorway](http://localhost:8080/?start=parthenon&door=east). The east entrance opens at 09:00 unless an hour is supplied.
+The architectural view opens [at the flower stall at 17:45](http://localhost:8080/?hour=17.75) with people and live animals disabled. [Earlier afternoon light](http://localhost:8080/?hour=15.25) reaches deeper into the street. The two walk cameras, historical stops, doors, market displays and sculpture remain available. Choose [animals only](http://localhost:8080/?animals=1) for wildlife and working animals, or [people only](http://localhost:8080/?people=1&animals=0) to visit the residents without animals. For the summit, start in the [western court](http://localhost:8080/?start=parthenon) or at the [east doorway](http://localhost:8080/?start=parthenon&door=east). The east entrance opens at 09:00 unless an hour is supplied.
 
-[Story mode](http://localhost:8080/?people=1) loads the residents, theatre audience and player avatar. [Experimental pedestrian movement](http://localhost:8080/?people=1&gait=1) adds the separate character trial. Switching to the architectural view leaves the previous story save intact. See the [character study](docs/PEOPLE.md) and [city review plan](docs/CITY_PLAN.md).
+[Story mode](http://localhost:8080/?people=1) loads the residents, theatre audience, player avatar and animals. [Experimental pedestrian movement](http://localhost:8080/?people=1&gait=1) adds the separate character trial. Switching to the architectural view leaves the previous story save intact. See the [character study](docs/PEOPLE.md) and [city review plan](docs/CITY_PLAN.md).
 
 ### A painted jar in the market
 

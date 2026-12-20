@@ -1,10 +1,287 @@
 # Athens scene log
 
-The next action is on the first location still open in [the plan](CITY_PLAN.md). The ordered camera list lives in `tools/city-scenes.mjs`. All later locations are queued.
+The [city sweep](CITY_PLAN.md) follows the ordered catalog in `tools/city-scenes.mjs`. The cursor advances after each stop. An unresolved motion, visual or historical review stays open for the return visit.
+
+## Streets, homes and the Attic plain · December 17, 2026
+
+The Attica rounds cover the walkable square from −3,800 to +3,800 metres on each axis. The street survey uses the player’s standing dimensions and the live ground and collision queries. It took 1,806,400 samples in 816 sectors, at intervals of 2 m in the central 2 km square, then 5 m and 10 m. Each sector supplies a clear camera position when one is available. The 09:00 atlas combines 816 sector views, 307 road views, a shop and 42 quarter turns around 14 difficult positions. It includes three views afloat and two wading. The 35 authored locations have a separate set of 163 daylight and 163 low-sun photographs at 1440 × 810. All surveys used WebGL 2 with people and animals off.
+
+The newest road plan has 88,227 sampled cross sections. There are 24 abrupt gaps between the nearest free samples. Eight short detours connect those stretches. The validated paths total 21,180.47 m in 88,397 links on 17 roads. The probe found 1,614,167 clear positions including 10,428 water positions. Each road has at least one connected path under the survey rules. A route can pass this check while still feeling steep in play.
+
+The Contour archive provides the reference for close views of masonry. Poros revisited all 1,166 views. Four rounds of retakes checked stairs, exposed terrace edges and seams between floors. Juniper returned to all 1,166 positions after planting. The importer checks every digest, direction, ground position and eye level. In the atlas choose **Gardens and wild plants** for 24 stops from the curbs of North Ring Street to the Long Walls, **Hewn stone** for an 18-stop route from the green door to the summit, **Field notes** for the wider landscape or **Four directions** for a turn in place. **Walk here** opens that location in the game.
+
+### Gardens, roadsides and water
+
+The planting pass adds 844 young olives in open plots within the walls. The earlier 8,164 trees keep their positions. Grasses, flowering mallows and low herbs gather beside stairs, beneath windows and around the edges of courtyards. The garden plots also carry lavender and Mediterranean scrub. A second planting on the same street may grow differently under a tree, on a sunny terrace or beside a worn path. Terrain color follows moisture and foot traffic. A moving 48 m contact map shades the soil at the roots of nearby clumps.
+
+The Juniper pass found two problems with the 77,156 initial house plantings. A herb in a cultivated vineyard appeared to float above the worked earth, and a strip of tall grass narrowed the view through an alley. The planting plan now checks the distance between facing foundations and leaves the vineyard rows open. It keeps 63,060 residential plant groups in three batches. Ivy takes root in a small patch of soil and moss. Low scrub has tapering leaves connected to the woody shoots. Beach grass begins above the wet shingle.
+
+The first ivy pass displaced an outdoor pottery shelf and drying cloth. The revised plan reserves all 1,215 work sites before fitting 3,087 climbers to the remaining supports. The grape canes follow the shade frames. The youngest olives leave the view toward the Acropolis clear from Mouseion. The road worker avoids the Dipylon fountain and drain. On the Ilissos and Eridanos, rushes and flowering herbs form irregular stands above the shingle. A separate channel mask keeps the green ground cover out of the riverbed. These placements are artistic choices for a summer landscape.
+
+### Hand-cut stone and plaster
+
+The builders fit walls, shutters, doors and their collision surfaces before shaping the exposed masonry. All 18 neighbourhood templates use a second set of close meshes. Foundations have deeper chips, the coping projects by slightly different amounts from stone to stone and each jamb has separate blocks. The stone courses wrap onto the returns. The finer residential stonework has smaller cuts. The monumental buildings retain their own profiles. Seven of the eight enterable fronts use the new treatment. The Choragos house retains the original faces that carry its five baked light fields.
+
+The closest inspection points include the green door at s291, the sill at s131, the corner at s308, the underside of the gable at s115 and the raised rooms at s130. The gable, parapet and stacked walls now meet under one coat of lime. The WebGL material uses that continuous coat to mask wear on hidden edges. The nearby blocks preserve the original wall light coordinates. The renderer draws the simpler geometry again when an entire batch recedes.
+
+The joints on the two sides of a flight are staggered. The smallest steps have a lower side wall. On high flights an exposed corner may lose stone on both sides of the coping. At the blue door at s136 the gravel now reaches the stair. A broad dark strip here had made several grounded flights appear to float. The revised soil edge narrows at both ends. On the Street of Marble Workers, the slopes of two triangles in a single bevel differed enough for only one half to catch sunlight. The two setbacks at each corner now keep their ratio down the wall. At s173 a quarter turn exposed solid panels of smoke against the sky. The WebGL woodsmoke now uses the height and drift of each puff, with fading edges.
+
+### Repairs found through walking
+
+The former Peripatos passed through the Odeion and two residential plots. The revised route bends around the hall and keeps the south stairs clear of houses. Eight sites stay open in the corrected layout. The northern path now rests on a graded shelf with a low stone edge. The Olympieion approach and the western gateway crossings follow the visible ground. The bench at Nikias and the herm at the Kollytos junction leave space to turn. Cart routes and grounded furniture use the revised surfaces.
+
+The Itonian gate uses staggered joints with extra vertices at each measured change of grade. Moving the original vertices instead caused a 19 cm height mismatch. Both stairs now have tests across the stones and along five walking lines. The tread chart supplies the distance to the lip, riser and back edge for wear, dust and a different cut of stone on each course.
+
+### Material and street detail
+
+The house work pass includes outdoor workbenches and pottery shelves, shutters, drying cloth, patched limewash and shaded window recesses. All 601 oven domes now use fired clay, with a hollow arch and open flue. Fourteen stair footings needed deeper support. The other entry stairs keep their original ground contact. Stone beds and bevels continue around the sides. The market, sanctuary, theatre and workshop changes include shop stock, woven goods, tools, offerings, jar surfaces, the press and loom.
+
+The two roads to Piraeus have different working areas for timber and the harvest. The barley shares a deterministic layout with the soil and distant field cover. The stems lean with the wind and settle into the soil as the detailed geometry recedes. The coast has a wet strandline, moving swash, shingle and driftwood. Deep water changes the camera height, footstep sounds and speed. The new craft, farm and domestic details are artistic interpretations.
+
+### Playback
+
+Sparse element buffers keep the source vertices while skipping hidden runs of stone, fittings and recesses. The renderer prepares the motion targets before movement. A fast turn that overruns twice in succession can now reach the existing two-thirds resolution sooner. The output and temporal history stay at full resolution. Static terrace batches now account for the actual width, height and depth of each platform when checking visibility. The new test checks camera and shadow visibility independently. The timing target for each leg remains at least 30 fps and a longest frame of at most 100 ms. The table includes successful and failed legs from successive runs. Fixed cameras and walking legs are assessed separately.
+
+| Round | Approach or climb | Retreat or west entry | Turn or west exit | East entry | East exit |
+|---|---:|---:|---:|---:|---:|
+| Market, Cloth | 21.8 | 25.9 | 18.8 | — | — |
+| Market, Loom | 31.9 | 30.5 | 26.7 | — | — |
+| Parthenon, Portico | 26.6 | 35.2 | 49.8 | 39.5 | 45.5 |
+| Market, Flax | 30.5 | 31.0 | 23.4 | — | — |
+| Parthenon, Flutes | 24.9 | 43.0 | 41.7 | 41.5 | 43.8 |
+| Market, Iris | 28.6 | 34.6 | 30.0 | — | — |
+
+The table gives average fps at 1440 × 810. Cloth overlapped other test work. Loom ran separately. All eight movement legs in Loom and Portico completed without collisions or lost input. The Portico west entry reached 150.2 ms for one frame. In Flutes the climb hit 250.1 ms and the west entry 133.4 ms. The Iris turn met the target with a longest interval of 50.1 ms. The approach averaged 28.57 fps. No input or collision issues were recorded on the Iris walk. Static connectivity, continuous play and visual approval are separate tests. Narrow gaps, other headings, alternate weather and unvisited interiors remain outside the photographic sample.
+
+### Checks and limits
+
+The combined test run passed all 1,430 JavaScript and seven baker checks. The geometry circuit covered 35 stops, 163 cameras, eight doors and 5,273 houses. It reported no geometry issues or archive warnings. The independent visual review still withholds approval. Repeated residential surfaces, abrupt changes between gravel and soil, abrupt branch joints and uneven motion remain visible. The 09:00 atlas and comparison gallery retain these views for inspection.
+
+## Shadow range, street detail and movement · December 17, 2026
+
+The Olive passes used the quiet city with both population switches off. Each complete WebGL 2 survey covers 35 locations and 163 camera positions. The daylight views retain the catalogued hours. Their evening counterparts share 17:45. The recorded images have post-processing enabled at 1440 × 810. A survey records no performance samples.
+
+The approach to Athena now tilts up as the walker comes nearer. The upper colonnade stays in frame on the approach. In the market film, the retreat ends closer to the flowers, so the front ribbon clears the bronze tripod. The filmed turn eases to a stop. The benchmark still uses the original full-speed turn and retreat.
+
+The exterior pass adds distant directional shadows from the hills, houses and tree crowns, plus scattered herbs, workshop grit, worn ruts and loose verge material. Two overlaid planting patterns had produced parallel dotted lines in Melite. The later pass breaks those lines into groups near buildings and preserves the clear fork. On Mouseion Hill the shoulder of the Acropolis no longer carries three suspended crags. On the Ilissos, shorter ripples and a softer response to direct specular light reveal detail in the solar reflection. The camp now has bedding, an open kitchen, guy ropes and earth banked against the tent skirts.
+
+The weaver’s loom carries unfinished work and the floor visibility map was regenerated under the changes. The South Stoa and the rooms behind the Ionic porch have varied bedding, serving pieces and local shading beneath the furnishings. The theatre has pinned curtains, a trestle, drum and pipes. These details are artistic interpretations. The scene histories retain their existing qualifications.
+
+| Market walk at 17:45 | Approach | Retreat | Turn | Result |
+| --- | ---: | ---: | ---: | --- |
+| Attic Stride | 37.5 | 28.0 | 20.5 | Miss |
+| Olive Stride | 32.3 | 35.6 | 30.7 | Pass |
+| Olive Street | 31.8 | 23.8 | 28.6 | Miss |
+| Olive Avenue | 30.9 | 35.8 | 33.9 | Pass |
+| Olive Wreath | 37.5 | 40.7 | 41.3 | Pass |
+| Olive Daphne | 19.7 | 42.7 | 38.2 | Miss |
+| Olive Myrtle | 35.6 | 42.3 | 36.3 | Pass |
+
+| Parthenon at 09:00 | West stair | West entry | West exit | East entry | East exit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Attic Porch | 29.6 | 25.9 | 31.9 | 26.3 | 22.1 |
+| Olive Porch | 34.3 | 30.7 | 32.1 | 31.4 | 26.9 |
+| Olive Column | 26.9 | 29.6 | 33.4 | 34.8 | 25.1 |
+| Olive Return | 27.6 | 32.3 | 32.0 | 28.5 | 33.4 |
+| Olive Cache | 26.0 | 29.5 | 35.4 | 28.5 | 33.2 |
+| Olive Summit | 25.3 | 32.0 | 38.8 | 25.6 | 35.1 |
+| Olive Portico | 25.6 | 21.8 | 17.9 | 25.4 | 27.4 |
+| Olive Shafts | 20.0 | 7.1 | 20.7 | 19.1 | 21.7 |
+| Olive Temenos | 22.3 | 23.6 | 25.1 | 25.9 | 26.7 |
+| Olive Naos | 29.2 | 22.2 | 21.5 | 4.3 | 12.3 |
+| Olive Colonnade | 25.6 | 24.0 | 30.3 | 27.3 | 20.8 |
+| Olive Stream | 33.2 | 33.7 | 28.5 | 31.2 | 21.8 |
+| Olive Poros | 32.5 | 31.5 | 37.8 | 23.6 | 29.5 |
+| Olive Architrave | 23.9 | 48.2 | 46.3 | 47.6 | 49.1 |
+| Olive Marblehall | 22.1 | 44.8 | 48.3 | 43.2 | 43.3 |
+| Olive Ridge | 23.2 | 49.1 | 46.4 | 31.4 | 29.6 |
+
+Values are frames per second, with adaptive render resolution enabled during movement. These are successive development runs. The camera controls, hours and route are matched. Both the code and the machine load varied. No revised temple run passed all legs at a minimum of 30 fps with no frame over 100 ms. The Olive Summit ascent had a 533 ms stall and the east entry reached 601 ms. That east exit ran at 35.1 fps with a 66.7 ms peak. At the stationary east door, v014 ranged from 11.6 to 56.0 fps. Keep both the slower and faster results. Look for GPU or submission stalls separately from visibility errors. Zero recorded input losses or collisions on the timed routes do not settle motion quality.
+
+Portico drew the opaque temple shell ahead of most other surfaces. Shafts also packed the visible columns at the front of each instance buffer, retaining the full light caster set for the shadow pass. That test included an 850 ms pause on the climb. The new packing is retained because it avoids a second submission of hidden columns on every shadow update. Restoring the ordinary material order for Temenos, we tried dropping internal dimensions to two thirds of native under sustained load. The climb used this smaller source on 229 of 239 frames and still fell below 23 fps. Both the special draw order and the smaller source were removed. The 79% motion setting remains. No single timing change establishes a cause for the stalls.
+
+Olive Naos used the retained render settings and encountered the largest interruption. The east route stalled for 5,516.6 ms during entry. The renderer spent 5,476.8 ms submitting the city, including any driver waits. The reported texture count did not change. At this point the logger could not track linked WebGL programs or geometry allocations. Only 11.85 m of the inward route finished before the timed limit. The partial return covered 7.12 m. Retain the results for both legs as failures.
+
+Olive Colonnade completed the full temple route. Only the west exit met both limits. The east exit had nine intervals above 100 ms, including a 950 ms pause with 936.4 ms inside the city draw. Olive Daphne reached the jar, returned and turned without a collision or lost input. The approach missed both limits at 19.7 fps with a 150 ms peak. The earlier passes illustrate how much timing can vary.
+
+Olive Stream sent only the changed range of placement matrices and colours to the GPU. The climb passed but four other legs missed the timing limits, with a maximum gap of 550 ms on the east exit. The profiler now reads the WebGL program list and geometry count at frame boundaries. Earlier allocation logs cannot rule out a new WebGL program.
+
+Olive Myrtle completed the market walk at 35.6 to 42.3 fps. No interval exceeded 50.1 ms. The updated counters detected four additional geometries and three textures on approach and two geometries during the turn. No new linked program appeared. The turn submitted a median of 3.11 million triangles with cached shadows, rising to 5.39 million when the sun map refreshed.
+
+Olive Poros completed both temple routes. The climb and west entry passed. The west exit missed with one interval at 116.8 ms. East entry had six consecutive intervals over 100 ms and peaked at 416.6 ms, with a 387.4 ms city submission on a cached frame. East exit ran at 29.48 fps. Both newly observed linked programs appeared on the climb. None of the three failing legs had observable resource count changes. The timings include driver waits and cannot identify their cause.
+
+When the entire lens is inside the Parthenon and misses the only opening, the primary view omits eight outdoor groups. Both the camera and the near plane must clear the masonry. Shadow refreshes and reflections retain the exterior. Architrave cut median cached east entry submissions from 276 draws and 1,967,817 triangles to 88 draws and 957,379 triangles. It passed west entry and both eastern legs, but the climb peaked at 166.1 ms and the west exit at 148.2 ms. Marblehall passed both western chamber legs and the east entry. Its climb peaked at 233.6 ms and east exit at 116.7 ms. Both walks reached the requested end positions with no lost input or recorded collisions.
+
+Ridge checks low geometry against the minimum height of every intersected terrain cell. A large sphere previously let some long walls render through the summit. Median cached submissions during the climb were 298 draws and 2,201,824 triangles. The climb missed the average frame target despite an 85.1 ms peak. West entry and exit passed at 49.14 and 46.40 fps. East entry had two intervals above 100 ms, peaking at 134 ms. East exit had five, peaking at 150.6 ms. The route finished with no lost input or collisions. The median cached east entry draw used 923,284 triangles and 84 draw calls. The reduction in geometry is repeatable. Smooth motion is still unproven.
+
+The civic pass added directional marks between the Agora stalls, contact under the Pnyx benches, shade in the colonnade and pottery on the south serving tables. In the unfinished temple yard, the front slabs already penetrated the fill by 25 mm. Their apparent separation in evening light prompted a tapered contact with shaded grit. High grilles, stone sills and a painted base enliven the blank face of the Old Bouleuterion. They are conjectural. The bread stand has scuffed earth, screened windows and worn stair edges. The rebuilt archive shades the two interior faces that could look sunlit through the grilles. Detailed secondary tree shadows now extend to 72 m. The distant crowns begin to blend in at 56 m and take over by 70 m, including in the elevated view. Door shadows respond to leaf rotation even in a quiet room. The team regrouped isolated leaf sprays in two tree species. Do not mark a site approved on the evidence of static captures and geometry alone.
+
+The House of Nikias keeps its formal couches and rosette. The choragos has a rehearsal space with a costume rail and a single couch. The weaver has an open floor with a narrow lozenge border. The two contact maps for the rehearsal room reproduced on a second bake.
+
+The Pnyx terrace now shares the hillside soil texture and normal map while keeping its own wear and contact shading. A new distant pine profile carries the canopy on visible forks. Cypresses now have broader lower branches and visible trunks. A worn trail passes the street bench and steps in Kydathenaion. In Tripods, the road edge has varied curb stones and clusters of sheltered fragments close to the stalls. The comparison viewer checks that all 36 before and after views match in position, direction, lens and time.
+
+At the Agora pergola, five cone placeholders became bunches of grapes on branching stems. Twelve legs support the table and two independent benches at each of five sites. The nine frames and grape leaves now cast shadows. In Kerameikos, broken clods mark the bases of vine stakes. The field shader follows the planted rows, leaving pale paths between the banks and clear soil in the farmyard. The two targeted checks revisit six views in Kerameikos and six at the Academy in both lights. At the walls the exposed limestone has rounded edges and continuous shading across the UV seams.
+
+In Kollytos and Pnyx a few windows have projecting cloth shades or folded textiles on a drying rail. Stone courses follow the scale of each terrace. On the sloping foundation at Kollytos v066 the first grain projection left dark diagonal stripes. The new projection follows the wall. Compacted tracks and pale dust at the edges use the existing landings and routes. At the pottery stall a smaller handled amphora and a covered jar flank the striped pot. Its canvas has a woven border. The theatre fires have individual moving tongues and the large storage jars have a second raised cordon. The olive’s central limb now shares the bole’s top ring and bark coordinates. These details are interpretive.
+
+The light fields were regenerated for the city, summit and Tripods. The final city input contains 4,287,340 triangles including the revised council walls. The Tripods region and the separate Agora contact field reproduced their earlier bytes. The weaver’s mosaic was rebaked with the dressed loom. The production build passed 1,309 project tests, seven baker tests and the full geometry sweep across 35 locations, 163 cameras, eight doors and 5,281 houses. No visual approval was inferred from these results.
+
+## Architecture and evening light · December 17, 2026
+
+Two WebGL 2 surveys, Attic Scout and Attic Finish, visited all 35 locations with residents and live animals off. Each captured 163 views. The first review exposed plain stall cloth, flat fort walls and a boulder that lacked a cast shadow. The second shows the woven bands following each awning hem, separate limestone courses under the limewashed walls and contact below that rock. At the flower stall, the low sun revealed a fixed pattern along the edges of the olive shadow. Filtering in shadow texels removed it from the plaster and steps.
+
+Attic Gold revisited 66 views at 17:45. All 229 Finish and Gold frames used the full 1440 × 810 source, with post-processing, no captured errors and no missing resources. The bright river reflection at v083 still loses some highlight detail. The long walls, exposed roads and outskirts remain sparse. The two bronze votives that share museum scans with residents now have separate request labels in review mode.
+
+The surveys are visual records only. The separate Attic Stride market walk at 17:45 returned from the jar without advancing the story. The approach, retreat and turn averaged 37.5, 28.0 and 20.5 fps. Respectively 0 of 40, 25 of 28 and 13 of 15 frames used reduced internal resolution. The earlier fixed-size return measured 11.0 fps. Startup and stall times varied sharply, so the difference cannot be attributed entirely to resolution.
+
+At 09:00, Attic Porch cleared the west stair, both doors and both return paths without collisions or input loss. The 7.59 m climb ran at 29.6 fps. West entry and exit measured 25.9 and 31.9 fps. East entry and exit measured 26.3 and 22.1 fps. The v011 and v014 stills measured 10.9 and 14.6 fps. Keep the motion review open. Check the summit through the columns and the street turn during the next pass. The unpopulated surveys say nothing about story-mode performance.
+
+## Populated return visits · December 16, 2026
+
+Iris Road and Iris Centre recorded 16 and 31 timed views. Neither produced console or resource errors. At 12 matching cameras the Road median rose from 31.1 fps in Myrtle Cast to 37.7 fps. At 20 matching cameras Centre rose from 20.3 to 30.1 fps. Nineteen of the 31 Centre views still missed a frame rate or hitch limit. Keep these routes separate from the eight architecture passes below.
+
+At the loom, the renderer submitted zero character triangles inside the empty room, down from 992,213. The threshold fell from 1,087,589 to 108,926 and improved from 14.4 to 30.5 fps. The hillside steps and roadside camp now sit on their ground. The wagon in v070 shows both wheels resting on the road, lashings and loaded jars. Check the flat rear plank and streetside plaster on the next visit. At the garlands, v027 still submitted 4.68 million character triangles. Both legs of the copyist walk ran at 18.9 fps.
+
+Iris Cart recorded 22 views at five populated sites. It waited 65.6 s for the moving cart, then measured v070 at 39.0 fps with an 83.4 ms peak. The wheel bottoms and road shadow are visible at close range. The olive press ran at 50.5 fps at the door and 45.5 fps inside, with a 117 ms peak inside. In the sacred approach v020, the dark marks on the column shafts largely disappeared. The loom room still submitted 155,400 character triangles on this pass and its threshold dropped to 22.6 fps. The eight garland views all missed the 30 fps limit. In total 13 of 22 missed at least one limit. The adjusted market roofs, ox motion and actor compaction landed after this load.
+
+Anemone Cast shows the cloth covering the rail at v029 and the new soil below the drum at v082. The copyist walk reached 24.1 fps outbound and 24.9 fps returning. At the loom both views cleared 30 fps. Seven of the eight flower market views still fell below that limit.
+
+Changes after that shoot include individually selected distant skins in large Agora groups, the wagon tailgate, street shadows, festival counter collisions, vessel contact on the four dining tables and a newly baked atelier floor. The new pitcher's outline required moving the tavern keeper back 45 mm and turning her to the customer. Check both her hand and Myrto's after the refit. In a replay of the v027 camera, 23 of 156 ordinary shoppers retained the close skin and 133 used the distant one. This saved 483,863 triangles in eight additional draws. Check the live view and turns for missing or changing faces before interpreting the savings as a speedup.
+
+Juniper Crossing revisited six populated sites after the workshop bake. All 24 views rendered without console or resource errors. Seventeen missed the speed or hitch limit. The loom and tavern thresholds both ran at 26.3 fps. Inside, the separate weights, supported marble chips and clearance beside the tavern counter are visible. At Simon's shop all five speakers stand clear of the stairs and turn toward the group. At v027 submitted character triangles fell from 4,775,918 in Myrtle Cast to 2,930,695. The stall still ran at 17.0 fps. At v070 the wagon reached the trigger after 52.95 seconds. The rear gate now has three fitted planks, and both wheels meet the road at 29.5 fps.
+
+The 29 views in Juniper Stone cover the Parthenon, theatre, Kerameikos and Ilissos after the summit bake. All matched the cameras in Anemone City. Median frame rate rose from 34.8 to 45.6 fps across those poses. Eight of 29 still missed a timing limit. At v014 the visible figure now has a small gilt bed where the feet meet the palm. Its form is an interpretation. The east chamber crossings each exceeded 100 ms at least once. Retain the comparison with the full circuit because isolated shots can run faster. At v059 the road surface is now continuous across the verge. Check the shallow water reflections from both banks in motion.
+
+Juniper People covered 42 populated views at eight locations. The median was 23.9 fps. Thirty fell below 30 fps and 20 had a frame longer than 100 ms. The two groups overlap, leaving 31 views outside at least one limit. The 24 matching views against Anemone Cast moved from 22.1 to 22.3 fps. The median submitted geometry fell from 8.96 to 8.09 million triangles. All six theatre views still fell below 30 fps. The orchestra measured 25.0 fps and 6.59 million character triangles. The first conversation stalled and is documented in [the cast log](PEOPLE.md). There were no console or resource errors.
+
+At the tavern, the isolated hand at the left edge of the frame has disappeared. Check the approach again at full speed. The inside view reached 37.5 fps but the threshold ran at 22.5 fps with a 267.5 ms peak.
+
+The south stoa hides the Aiakeion from v038. Two extra cameras close to the stair found ivy hanging in front of the closed doors. Juniper Ivy repeats both Juniper Court angles. The doors and all of the steps are clear, with shorter trails of ivy under the stone coping. Five stalls now stand back from the enclosure and the nearest browsing groups have more space. The stair and side views still ran at 20.6 and 22.0 fps. These two cameras are supplementary and do not count toward the 163 views. The matched v010 view also shows a gradual transition from the distant sea into haze at the far edge of the scene.
+
+Juniper Gates rechecked the walls, Dipylon, Kerameikos and Academy without people. The renderer now skips objects hidden behind intact sections of the city wall, using the actual faces on both sides of openings. All 24 cameras matched Anemone City. Median submitted geometry fell from 3.16 to 2.72 million triangles. Median frame rate rose from 45.4 to 47.5 fps. Six views missed at least one timing limit and no resource or console errors were recorded. The view through the gateway at v047 still ran at 27.0 fps. Recheck it while moving through the gate with the cart in view.
+
+The extended collision tests exposed three overlaps at Simon's street and the Zeus precinct. The shop now has its own narrower retaining courses and a new position for the three baskets. At the summit the stoneworkers' drums and blocks stand 4.10 m farther west. The nearest point is over 1.4 m clear of the projecting stonework. All 35 focused tests passed, including 81 walking positions behind the precinct.
+
+These changes follow the Juniper Ivy captures. The next visit should inspect the shop from the road, the Zeus court from the rear and both edges of the Aiakeion stair. The light tracer now uses the same four court profiles as the renderer and includes the workpieces and their timber supports. The summit field has 28,512 texels and 29,565 probes, and the city field has 53,900 texels and 36,450 probes. Both use 768 samples and five diffuse bounces.
+
+## Street and indoor reviews · December 16, 2026
+
+Eight city passes cover 35 locations, 163 frames and eight enterable buildings. Each includes one untimed hydria study. All use the people-free 1440 × 810 WebGL 2 route. A view can miss both timing thresholds. The last column counts it once. This table excludes moving legs and conversations.
+
+| Pass | Median fps | Under 30 fps | Peak above 100 ms | Either limit missed |
+| --- | ---: | ---: | ---: | ---: |
+| Daybreak | 50.3 | 15 | 34 | 35 |
+| Tamarisk | 50.6 | 9 | 27 | 27 |
+| Cypress | 46.6 | 11 | 34 | 38 |
+| Ochre | 44.4 | 24 | 50 | 52 |
+| Laurel | 45.9 | 18 | 37 | 39 |
+| Marjoram | 45.8 | 9 | 17 | 21 |
+| Myrtle City | 46.7 | 11 | 21 | 28 |
+| Anemone City | 43.6 | 18 | 39 | 43 |
+
+The separate Anemone Summit repeat covered the Parthenon, garland stalls, sacred approach and Olympieion. All 28 camera and sun settings matched Anemone City. The median rose from 34.7 to 48.3 fps and the median submitted geometry fell from 4.86 to 4.37 million triangles. The east chamber v014 rose from 2.3 to 41.8 fps, the west stair v096 from 2.3 to 56.6 and the valley v082 from 27.0 to 31.7. These repeats do not replace any of the full circuit results. The west climb and outward east crossing still paused for 200 and 183 ms respectively.
+
+Of the 28 still views, the flower stall had a 100.2 ms peak and the potter’s canopy v029 ran at 25.5 fps with a 267 ms peak. In v029 the Stoa of Zeus columns now use 81,500 triangles, down from 179,950. The closer trader retains the full shaft profiles. A lower triangle count did not resolve the slow frame at the potter’s stall.
+
+Anemone City matched all 162 timed cameras in Myrtle City. All locations stayed visible, with no resource or console errors. Sixteen locations cleared the technical checks. The largest hitch occurred looking into the east chamber at v014. The longest frame took 1,716 ms. In v096 the median city submission alone took 397 ms, up from 17 ms on the earlier pass with almost the same triangle count. Other work ran on the same machine. Keep these measurements separate from the repeat visits. At v082 the worn drum and the sweep of fines across the gravel are visible against the distant Acropolis. The frame rate reached 27.0 fps.
+
+The city loaded before the renderer learned to trim both ends of long indexed sectors. Replaying the 163 cameras against the walls, curbs, embankments and tripod strips lowered the total for those batches from 30,187,714 triangles to 19,995,434. The test used the terrain and camera frustum with no shadow refresh. It does not establish a 34% saving for the whole city. The original geometry remains available to the light, reflected view and walking queries.
+
+Myrtle City recorded no loading or console errors. Sixteen locations cleared every technical check. All 162 timed cameras matched Marjoram. Of these, 119 cleared both passes, 15 recovered, 22 newly missed a limit, and six missed both visits. The 1.32 s Kerameikos interruption did not recur. The same gate view ran at 41.0 fps with a peak of 50 ms. At the city wall v044, the median submission took 18.6 ms but the slowest took 441 ms, despite almost the same triangle count as the earlier 54 fps pass.
+
+Check the repeat failures at Theatre v005 and theatre, council v032, Hephaisteion v036, Melite v099 and Olympieion v082. The two visits at Olympieion stayed below 24 fps. All five temple crossing legs were collision free, with a 200 ms pause on the inward east crossing. All three market movements stayed above 33 fps and below 67 ms. The rebuilt Nike hand, hemp, rotating door grain, headboards, olive, wicker, household paths and fired clay finishes came after this city loaded. Revisit them in the game. No final visual approvals have been recorded.
+
+Marjoram cleared the technical flags at 19 of 35 locations. None has passed the full visual review. The new paving raised or lowered the eye at 16 timed poses by 5.6–9.3 cm. At the 146 unchanged cameras the median was 45.93 fps in Laurel and 46.0 fps in Marjoram. Median triangle submissions fell from 4,636,338 to 4,409,765. The worst interruption at Kerameikos v049 lasted 1.32 s. Of that, city submission consumed 1,196 ms and preparation 109 ms. The shadow map was reused. Check that view again before attributing the delay to any one mesh.
+
+Laurel has 13 locations without technical flags. All 162 timed cameras match Ochre. The median number of submitted triangles fell from 4.88 to 4.68 million. The same view could run smoothly on one circuit and stall for multiple frames on the next. Treat the differences as observations on a shared workstation. Record first use, sustained movement and repeats under light system load separately.
+
+- **Summit and theatre** — The west and east chamber paths are clear, but the west climb and outward east crossing still stall. Check Athena’s shoulder locks, the north outcrop and the western approach at another solar angle. Historic precision of the figure remains open.
+- **Market and rooms** — The corrected loom pattern, oven fuel and pottery wheel read from their approach and interior views. Contact fields cover the furnished floors and the central Agora. Check the drinking cups, lamp supports and sacks in motion. Verify the changing cast in a separate populated review.
+- **Hills and gates** — Melite v062 no longer shows the stretched diagonal grain on the ochre house. Check the stone plinths separately. The repaired v069 terrace edge and the Sacred Way depth correction are visible in Laurel. Repeat the Olympieion, river and city wall stutters. Inspect the new riverbank ground cover at dusk.
+
+Run `node tools/city-details.mjs myrtle-city attic-film` to compare twelve named views from the local archive. The tool checks the original JPEGs and only pairs equivalent camera and lighting records. Preserve round names when reviewing work that landed after Marjoram loaded. Every new lighting or motion change needs a fresh visit.
+
+### Review after the seventh circuit
+
+The last capture of the summit predates the local repair where two vessels had been cut from the small figure of Nike. Its pose and the four shoulder locks remain interpretations. The summit was rebaked at 768 samples with five diffuse bounces. The room contact fields now include the headboards in their corrected orientation. WebGL door grain follows each moving cedar plank. The optional WebGPU wood projector still needs the same moving-door check.
+
+The new cart code fits both wheels to the paving and turns within the free space at route ends. Review the marble workers’ wagon in motion beside the houses on v070. Look for finger compression at Myrto’s left wrist, highlights down the flutes at v020, slivers in the cooking-pot handles, and contact where the long Itonian flight approaches the gate at v093. Revisit these details before assigning any visual score.
+
+### Morning follow-up
+
+Copper revisited eight locations at 09:15 without residents. Of 45 timed views, five fell under 30 fps and 16 missed one or both timing limits. The two slowest frames were the trader and Thaleia cameras facing the flower stall. Both were empty of people. In that light the bright joints on the north wall and the partly buried stairs at Agrai were easier to find. Retest those exact angles after the repairs. The [populated street study](PEOPLE.md) has its own timings.
+
+The later contact bake sampled 704,384 points in the central market with 768 rays per point. It includes the updated amphora racks and the two forecourt altars. Rebuild room contacts after changing the gathered loom cords, and market contacts after moving the stalls or their stock. Recheck both in motion.
+
+## Return circuit · December 15, 2026
+
+The route now starts its next visual pass at **01 · Parthenon**. Check the east and west sculpture groups from below, including the light on their reflected poses. Walk both approaches past the new working stones. Continue down the street, through the rooms, then around the remaining districts in numerical order. Keep a failed check open on the next visit.
+
+Every stop now has a Blender study and a game capture. Select Game or Blender in the gallery to change views. The same named angle is selected where it exists. The earlier capture button compares games only when resolution, renderer, eye, direction, field of view and sun time agree. A matched camera does not demonstrate that a scene is historically or visually complete. **Play city walk** cycles through the game views every five seconds. Press Escape to pause for inspection.
+
+### Current circuit
+
+- **01 and 18–19 · Summit** — Fitted outer and porch shafts to the top course, checked the Ionic bases, corrected the relief winding on reflected pediment casts and recomputed column visibility in Blender. Reworked the gate approaches and the Erechtheion levels. The interpretation of the lost Athena remains open.
+- **14–17 · Market and south slope** — Fitted wreaths, ceramics, canvases and cart loads. Resurveyed all five theatre aisles and the Odeion. The Asclepieion now has views into the porch, water court and couch room. Compare the south cliff behind the seating against the surrounding slope.
+- **20–23 · Agora** — Rerouted the processional street around the stoas. Separated the roofs of the council houses, kept the south entrance accessible and removed six generated house overlaps inside South Stoa I. Check the law tablets, the steps and the tight spaces between shops with people disabled.
+- **24–27 · Streets and hills** — Reset the Poros Building on its long axis, fitted house thresholds in Melite, cleared four residential flights from the lane, and rebuilt the assembly slope and platform. Test the route to the Pnyx with the foreground cypresses in leaf.
+- **28–31 · Gates and workshops** — Checked the wall footings, gate passages, pottery kiln, vineyard shoots and the Dromos. The named kiln and west gate captures had previously looked into nearby surfaces.
+- **32–35 · Outer country** — Restored an unfinished Olympieion precinct, anchored the Ilissos steps, and fitted a conjectural timber crossing at Agrai. Check the dry river shoulders, the far edge of the basin and the passage between the Long Walls.
+
+### WebGL 2 walkthroughs
+
+The first seven people-free walks each include 160 captures at 1440 × 810. One is a still study, leaving 159 timed views. The peak-frame target is 100 ms. Blender, the baker and tests ran during parts of the first six walks. The Saffron circuit ran with the offline renderers idle. Use matching camera pairs and a quiet machine to investigate individual stalls before attributing a speed change to a renderer edit.
+
+| Circuit | Median fps | Below 30 fps | Over 100 ms |
+| --- | ---: | ---: | ---: |
+| Terrain | 47.5 | 30 | 71 |
+| Bedrock | 50.6 | 21 | 48 |
+| Limestone | 46.1 | 45 | 71 |
+| Attica | 47.1 | 33 | 53 |
+| Marble | 48.5 | 33 | 59 |
+| Cypress | 46.0 | 36 | 67 |
+| Saffron | 52.6 | 2 | 15 |
+
+Saffron had 16 distinct timed views outside limits. The east front and south peristyle fell below 30 fps. The longest single interval on the Tripods lane was 483 ms. All 160 views returned depth samples and none reported an obstruction or a page error. Of 159 timed views, 153 matched the Cypress cameras. Six changed framing or time of day.
+
+After Saffron the route gained three eye-level details. The hearth sits inside the Agora enclosure, clear of the stele that cuts across the exterior view. The early Dipylon water supply has a low clay outlet and open drain. The materials and exact setting are interpretive. The Eridanos deck looks downstream across the planking. The two decks and the alignment of the channel are reconstructions. Preserve the older views when comparing the new circuit.
+
+Marble includes depth measurements on all 160 views. None triggered the severe central obstruction rule. Visual review still caught the tree cutting into the base in v028, the altitude of the trader camera and the dark stripe inside Room II. The depth flag alone cannot validate composition or physical support.
+
+The latest city irradiance bake used 5,277 house placements and the rebuilt civic geometry. The three fields together contain 122,156 lightmap texels and 112,215 probe locations. Each field uses 768 samples and five diffuse bounces. Some distant structures are simplified. Small movable objects still need local shadow checks. In the Blender archive the fourth Royal Stoa render was black, although it was a complete PNG. New receipts and gallery selection reject frames whose RGB channels contain only black and dither.
+
+### Earlier details
+
+- **01 · East chamber** — Compared the dry floor with a proposed shallow basin in two fixed-camera Cycles renders. The opt-in WebGL material reflects the room at grazing angles. WebGPU uses an indirect light probe. The interpretation of the cult figure remains open.
+- **02 · Market** — Replaced the isolated still in the gallery with four views of the current street. Shared the timber, glaze and petal finishes with the lighting study. The phone lens had cropped the lip of the vessel. The projection test now checks every vertex against the view and the caption area.
+- **03 · Copyist street** — Rebuilt the six street views with the same trestle and stall. Matched the wicker load to the slope of the deck on all ten handcarts. Lowered the handles 4 mm to clear the flat base of the basket.
+- **04–05 · Street olive and Tripods** — Fitted the olive roots, resting goats, pottery, cut stems and tripod feet to the sloping street. Rebuilt the leaf canopy and added fallen leaves and stone chips. Reframed the wreath and moved the goat camera clear of the trunk. The Blender export now loads the neighbouring trees and the road beyond the bend.
+- **06–08 · Choragos, Nikias and weaver** — Hung a folded mantle over the couch, separated the cloth shader from the wall hangings and rebuilt both looms with suspended weights, threads and dyed bands.
+- **09–13 · Workshops and tavern** — Shaped the wet vessel and its trimmings. Replaced the solid tavern counter with pegged joinery around four covered jars. Seated the pin and scoop on the bakery board. Tucked the binding ends into seven olive-press mats. Roughened the faces of the stone blanks while keeping the bearing surfaces level.
+- **15–18 · South slope to gateway** — Opened the timber stage house and cleared the five entrances to the seating. Replaced the Odeion lantern and wraparound portico with a continuous roof and southern porch. The second review found coincident porch and parapet faces, now joined at the corners. The Propylaia now has a five-opening cross-wall and six Ionic shafts to its west.
+- **20–24 · Agora and Melite** — Moved the conjectural early Eponymous Heroes monument clear of the road. Reconstructed the Stoa of Zeus section, South Stoa I and the porches and chamber of the Hephaisteion. The default chamber is open. The older two-tier interpretation is selectable with `?hephaisteion=stevens`. A widening and patches of marble aggregate break up the road in Melite.
+- **28–35 · Walls to the southern roads** — Added coursed masonry near the gates and stepped six burial enclosures into the slope. Removed the duplicated enclosures that crossed the Dromos. A continuous moulding replaces the generic dentils over the Ilissos frieze. Four boulders no longer intrude on the eastern roads.
+
+The C++ bake ran at 768 samples and five diffuse bounces for all three regions. The theatre stage and Odeion use production geometry. City-scale receivers still rely on simplified envelopes for several other buildings. After the roof and drapery checks the city and summit fields were baked again. The Athena cast, gateway wings and ceiling, and Ilissos relief are still open historical findings.
+
+
+## City circuit · December 15, 2026
+
+The first complete offline circuit covered 35 stops and 160 camera definitions. We inspected 154 earlier city-only frames. The copyist street had no earlier city-only record. All six of its camera slots now work independently of dialogue. The Blender studies show geometry and lighting choices. They cannot establish new game performance.
+
+- **01–05** · Corrected contact and proportion on the hydria, rebuilt the market light fields, seated the cart on the road, and widened the framing around the olive. The historical street uses compacted earth with separate wear at cart routes.
+- **06–13** · Rendered the eight rooms in sequence. Revised the water jars, suspended warp weights, clay wheel, tavern marks, hopper mill, press and carving bench. The detailed light field includes all eight exterior shells.
+- **14–23** · Removed iron-hooped storage barrels from the historical streets. Reframed the theatre court, east Odeion, cliff and bastion. The shrine chronology and the shape of several rooflines remain under review.
+- **24–30** · Sampled the actual doorsteps before seating pots, wool baskets and stone work. Rebuilt the vineyard with individually grounded trunks and gave gate and curtain masonry local contact shading.
+- **31–35** · Separated the Eridanos passage from the gateway. Replaced the late arch with a timber crossing and corrected the proportions and eaves of the Ilissos temple. Realigned the Mouseion view, separated the Peiraic and Koile routes, and checked both road edges and the centre against the gate towers, wall lines and houses. Inspect vegetation and distant road repetition on the return circuit.
+
+The individual passages below retain the original capture history. For current issues use `npm run city:loop` and the per-location records, then repeat the full visible survey against the latest build.
 
 ## 01 · Parthenon — in progress
 
 The [first scene in the plan](CITY_PLAN.md) is the Parthenon. Use `/?start=parthenon` for the playing view. The story still opens on Tripods. Keep the market work below as the next location.
+
+**West Centre · 16 Dec 2026.** The default flight moved 4.31 m to the doorway axis. The optional early Chalkotheke keeps the side bay to clear its foundation. Both are reconstructions. Rebuilt stone visibility and summit lighting (768 samples, five bounces). All 11 cameras match Juniper Stone. The [west view](../out/city-review/parthenon/west-centre/v011.jpg) and [walk](../out/city-review/parthenon/west-centre/Walk-Audio.mp4) show a straight passage through both rows. The separate WebGL 2 climb rose 7.59 m at 60 fps, peaking at 17.7 ms. All five legs cleared collision and input checks. This architecture pass excludes citizens and does not close the visual or historical review.
 
 - **Portico** captured the existing eleven shots. A 24-step limit left a ledge under the western approach. The standing camera at the west end showed a floating brazier. The old collision proxy used a regular grid and ignored the inner rows.
 - **Courses** brought the steps down to grade. The new platform follows the terrain. The gate now checks the ascent with real player movement in addition to the stills. Earlier still-only rounds predate that check.
@@ -26,9 +303,15 @@ The [first scene in the plan](CITY_PLAN.md) is the Parthenon. Use `/?start=parth
 - **Still open** at 01. The first frame took 41.5 seconds. The evening paving and east elevation peaked at 100.8 and 115.2 ms respectively. Improve the procession poses, variation between the carved panels, contact in the lamplit chamber and motion coverage from the east door. Keep the current [three-way comparison and walkthrough](http://localhost:8080/out/parthenon/Parthenon.html) as the baseline. The last recording is a separate 20.19 s traversal, with a 49 ms difference between the track ends. The measured route ends back on the porch.
 - Rebuild the review with `node tools/city-proof.mjs parthenon portico threshold-3 naos-1 pentelic-1 hearth-1 threshold-1` and `node tools/parthenon-review.mjs threshold-3 portico threshold-1`. The linked Blender source is `out/parthenon/Parthenon.blend`. Save edits to a separate copy before running the release command again.
 
+### East sanctuary and roof
+
+The [new studies](http://localhost:8080/out/parthenon/Parthenon.html#east) follow [the historical audit](SANCTUARY_EVIDENCE.md). The packed Blender file has 23 linked scenes. The new cameras are `victory`, `pandora` and `aisle`. The chamber has a higher ceiling, a wider pedestal with a narrative relief and a new bearing arm for Nike. The sculpture combines two SMK casts. The gable now meets the rake at all four corners and both ridge ends close against the cap tiles.
+
+The summit bake covers 1,787,459 triangles at 768 paths per active texel and five diffuse bounces. A separate sky-return panorama supplies reflections on the sculpture. Doorway visibility now omits hidden shafts, sculpture and chests on eligible frames. Frame times still require a new foreground run. The archived `lion-east` and `stone-walk` videos predate these changes.
+
 ### Chamber floors and historical review
 
-The [architectural record](ARCHITECTURE_AUDIT.md) explains the 406 BCE reconstruction. Each eastern tier now has 23 Doric supports. The first drums meet separate bearing stones along the two aisles and the return. The four western Ionic bases stand on bedding slabs. Compare the [two chambers and their column feet](http://localhost:8080/out/parthenon/Parthenon.html#bases). The Blender release contains 20 linked scene setups and eight rendered studies. The sanctuary figure is a substitute for the lost Athena.
+The [architectural record](ARCHITECTURE_AUDIT.md) explains the 406 BCE reconstruction. Each eastern tier now has 23 Doric supports. The first drums meet separate bearing stones along the two aisles and the return. The four western Ionic bases stand on bedding slabs. Compare the [two chambers and their column feet](http://localhost:8080/out/parthenon/Parthenon.html#bases). The original floor studies used the earlier statue. Their measurements remain archived below.
 
 | Pass | Western climb | East entry and exit | Conditions |
 | --- | ---: | ---: | --- |
@@ -53,6 +336,19 @@ The [illustrated audit](http://localhost:8080/out/city-review/Architecture-lates
 In [the southeast circuit comparison](http://localhost:8080/out/city-review/Architecture-latest.html#olympieion/v081/2), switch to the earlier model to see the wall crossing the sanctuary. Moving the wall cleared the platform and the path between the courses. Gate collision checks now sample the passage between each pair of towers. The position of the wall remains an interpretation.
 
 The [combined survey](http://localhost:8080/out/city-review/Athens-latest.html) draws on several runs. All 154 frames across 34 sites were captured with people off and without recorded browser or resource errors. One camera is an untimed Blender match. Of 153 timed views, 32 missed at least one timing target. A wall view peaked at 683 ms and the Erechtheion porch at 1,033 ms. Of the 145 frames with earlier counterparts, 106 matched camera position, orientation, field of view and hour. The median on that subset rose from 23.9 to 42.5 fps. Changes to crowd visibility, geometry and system load all affect these figures.
+
+### WebGL 2 and Cycles review
+
+The [morning and afternoon review](http://localhost:8080/out/parthenon/Parthenon.html) pairs a western climb at 52.8 fps with a morning entry from the east at 50.3 fps. Both movies have audio and people remain off. The morning run averaged 55.1–60 fps at the eleven cameras. View v012 and the west entry peaked at 100.1 and 101.2 ms, just outside the limit. Keep this scene open.
+
+In the [56-view survey](http://localhost:8080/out/city-review/Athens-marble-portable.html), six of 55 timed cameras missed a target. The Ilissos, Tripods and Erechtheion passed their timed views. The market and grove still had long frames.
+
+The subsequent Cycles review covers the raised bearing stones, moulded bases, four sets of carved panels and the revised summit light field. The light bake includes 1,727,757 triangles and traces 768 paths at each of 28,512 texels and 29,565 directional probes. The nine sculpture models are reused. The [historical audit](ARCHITECTURE_AUDIT.md) records the uncertainties. Recheck the new panels in motion from the four corners. The two recordings above predate the floor finishes and narrative metopes.
+
+```sh
+node tools/city-survey.mjs rooms-02 --name=marble parthenon=lion-east market=olive-shore grove=olive-shore tripods=olive-shore ilissos=olive-shore --portable
+node tools/parthenon-review.mjs lion-east pallas stone-walk lion-east stone-walk marble-portable
+```
 
 ## 02 · Tripods flower market — queued for further refinement
 

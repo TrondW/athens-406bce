@@ -1,10 +1,12 @@
 // The interior has no sky view. Approximate the two great openings and
 // clustered oil lamps locally so no city-wide point lights are needed.
-import { MeshStandardNodeMaterial } from 'three/webgpu';
-import {attribute,cameraPosition,clamp,float,mix,modelWorldMatrixInverse,
+import { MeshBasicNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu';
+import {atan,asin,attribute,cameraPosition,clamp,float,mix,modelWorldMatrixInverse,
   normalLocal,positionLocal,pow,reflect,smoothstep,texture,vec2,vec3,vec4} from 'three/tsl';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
-import { getPbrSet } from './pbr_textures.js';
+import { getNodePbrSet } from './pbr_textures.js';
+import { sanctuary } from '../arch/naos.js';
+import {castPosition} from '../arch/parthenon-cast.js';
 import { chamberLamps } from '../arch/parthenon.js';
 
 function reflectedRay(n=normalLocal.normalize()){
@@ -12,13 +14,41 @@ function reflectedRay(n=normalLocal.normalize()){
   return reflect(positionLocal.sub(localEye).normalize(),n);
 }
 
-export function castMaterial(){
+// Intersect the eye ray with the walls before sampling the sky return.
+// This keeps the doorway fixed in place from the pedestal to the crest.
+// The raw equirectangular image has +X to the left, +Y at its upper pole.
+function roomReflection(map,ray,point=positionLocal){
+  const {lo,hi,centre,scale}=map.userData.room;
+  const far=vec3(...hi).sub(point).div(ray.max(.00001));
+  const near=point.sub(vec3(...lo)).div(ray.negate().max(.00001));
+  const t=far.min(near);
+  const dir=point.add(ray.mul(t.x.min(t.y).min(t.z))).sub(vec3(...centre)).normalize();
+  const uv=vec2(float(.5).sub(atan(dir.x,dir.z.add(.000001)).div(2*Math.PI)),
+                asin(dir.y.clamp(-1,1)).div(Math.PI).add(.5));
+  const value=texture(map,uv).rgb;
+  return value.mul(value).mul(scale*1.82);
+}
+
+// WebGPU samples the chamber probe in its cast-local volume. WebGL
+// replaces this material with a view of the moving reflection camera.
+export function stillWater(probe){
+  const mat=new MeshBasicNodeMaterial({transparent:true,depthWrite:false});
+  mat.name='Sanctuary · shallow water';
+  const ray=reflectedRay();
+  const point=positionLocal.sub(vec3(...castPosition));
+  mat.colorNode=probe?roomReflection(probe,ray,point):vec3(.07,.05,.035);
+  mat.opacityNode=pow(float(1).sub(clamp(ray.y,0,1)),5).mul(.9796).add(.0204);
+  return mat;
+}
+
+export function castMaterial(probe=null){
   const mat=new MeshStandardNodeMaterial();
   mat.name='Pallas · gold and ivory';
   const mask=attribute('finish','vec2');
   const ivory=mask.x,ao=mask.y.mul(.87).add(.13);
   const gold=vec3(.825,.44,.101);
-  const albedo=mix(gold,vec3(.81,.709,.535),ivory);
+  const sheet=mix(gold,vec3(.81,.709,.535),ivory);
+  const albedo=mix(vec3(.43,.55,.53),sheet,smoothstep(0,.001,mask.y));
   mat.colorNode=albedo.mul(ao);
   mat.roughnessNode=mix(.295,.49,ivory);
   mat.metalnessNode=mix(.86,.025,ivory);
@@ -28,10 +58,12 @@ export function castMaterial(){
   const opening=pow(clamp(r.z,0,1),12).mul(float(1).sub(smoothstep(.035,.24,r.x.abs())));
   const marble=pow(clamp(r.dot(vec3(-.745,.18,.642)),0,1),13);
   const lit=clamp(n.dot(vec3(-.61,.241,.755)),0,1);
-  const glints=opening.mul(1.48).add(marble.mul(.78)).mul(mix(1,.054,ivory));
+  const cool=vec3(.84,.909,1);
+  const windowLight=probe?roomReflection(probe,r):cool.mul(opening.mul(1.48).add(marble.mul(.78)));
+  const glints=windowLight.mul(mix(1,.054,ivory));
   const bounce=lit.mul(mix(.16,.305,ivory)).add(.043);
   const floor=clamp(n.y.negate(),0,1).mul(vec3(.097,.041,.015));
-  const window=vec3(.84,.909,1).mul(glints.add(bounce)).mul(SKY_UNIFORMS.dayFactor);
+  const window=glints.add(cool.mul(bounce)).mul(SKY_UNIFORMS.dayFactor);
   mat.emissiveNode=albedo.mul(window.add(floor)).mul(ao.mul(ao));
   return mat;
 }
@@ -40,7 +72,7 @@ export function chestMaterial(){
   const mat=new MeshStandardNodeMaterial();
   mat.name='Coffers · timber';
   const p=positionLocal;
-  const grain=texture(getPbrSet('rough_wood').map,vec2(p.x.add(p.z),p.y.mul(1.65).add(p.z.mul(.13)))).rgb;
+  const grain=texture(getNodePbrSet('rough_wood').map,vec2(p.x.add(p.z),p.y.mul(1.65).add(p.z.mul(.13)))).rgb;
   mat.colorNode=grain.mul(vec3(1.08,.59,.315));
   mat.roughness=.53;
   return mat;
@@ -53,16 +85,18 @@ export function floorLight(mesh,flicker){
   mat.name='Chambers · rubbed stone';
   const p=positionLocal;
   const contact=mesh.geometry.hasAttribute('color')?attribute('color','vec3'):vec3(1);
-  const slab=getPbrSet('marble_01'),uv=p.xz.mul(.31);
+  const slab=getNodePbrSet('marble_01'),uv=p.xz.mul(.31);
   const grain=texture(slab.map,uv).rgb;
   const rough=texture(slab.armMap,uv).g;
   const ripple=texture(slab.normalMap,uv).xy.sub(.5).mul(.108);
   const r=reflectedRay(normalLocal.add(vec3(ripple.x,0,ripple.y)).normalize());
   const edge=clamp(normalLocal.xz.length().mul(2.23),0,1);
-  const dry=clamp(rough.mul(.47).add(edge),0,1);
+  const bed=mesh.geometry.hasAttribute('aux')?attribute('aux','vec4'):vec4(0);
+  const surface=vec3(1).add(vec3(.82,1,1.19).mul(bed.w)).sub(vec3(.36,.39,.44).mul(bed.z));
+  const dry=clamp(rough.mul(.47).add(edge).add(bed.z.mul(.34)),0,1);
   const stone=grain.mul(.54).add(.067).mul(vec3(.82,.76,.707));
   mat.roughnessNode=dry.mul(.44).add(.162);
-  mat.colorNode=stone.mul(contact).mul(float(1).sub(edge.mul(.58)));
+  mat.colorNode=stone.mul(contact).mul(surface).mul(float(1).sub(edge.mul(.58)));
   mat.aoNode=contact.g;
   // The reflected radiance of a flame depends on its *angular* size.
   // Broaden and dim the lobe on the rougher parts of the same stone.
@@ -78,7 +112,7 @@ export function floorLight(mesh,flicker){
   }
   // Convolve the tall gilt form as a broad vertical source. The angular
   // estimate is local to the east aisle and fades out behind the dais.
-  const axis=vec2(0,.6).sub(p.xz);
+  const axis=vec2(0,sanctuary.centre).sub(p.xz);
   const along=clamp(r.xz.dot(axis).div(axis.dot(axis).add(.005).sqrt()),0,1);
   const breadth=pow(along,24);
   const shine=breadth.mul(gloss).mul(smoothstep(2.45,4.5,p.z));

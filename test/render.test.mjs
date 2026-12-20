@@ -82,7 +82,9 @@ test('the animated portrait, lyre performance and olive generate WGSL', () => {
   const festival = buildFestival(() => 0, { addCylinder() {} });
   festival.group.traverse(obj => { if (obj.isMesh) build(obj); });
   build(sacredOlive(0, 0));
-  build(new T.Mesh(geometry,goatMaterial()));
+  const goat=geometry.clone();
+  goat.setAttribute('coatRoughness',new T.Float32BufferAttribute(new Float32Array(goat.attributes.position.count).fill(.87),1));
+  build(new T.Mesh(goat,goatMaterial()));
 });
 
 test('measured jar and all five fittings have finite positions and valid indices',()=>{

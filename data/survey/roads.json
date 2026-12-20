@@ -1,0 +1,4196 @@
+[
+  {
+    "id": "roads-f001",
+    "geometry": [
+      [
+        -211,
+        24
+      ],
+      [
+        -165,
+        -88
+      ],
+      [
+        -62,
+        -132
+      ],
+      [
+        83,
+        -118
+      ],
+      [
+        167,
+        -55
+      ],
+      [
+        159,
+        50
+      ],
+      [
+        81,
+        65
+      ],
+      [
+        -34,
+        89
+      ],
+      [
+        -117,
+        64
+      ],
+      [
+        -211,
+        24
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 42,
+    "locate": "Ring of slope sanctuaries around the Acropolis, tied loosely to the Propylaia, Dionysos and Asklepieion. The southern traverse is least secure.",
+    "plan": "Follow the natural shelves. Interrupt the footprint where rock and shrines restrict movement. Leave the later theatre aisle and distance marker out.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BPro",
+        "url": "https://topostext.org/place/380237BPro",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237BDio",
+        "url": "https://topostext.org/place/380237BDio",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f002",
+    "geometry": [
+      [
+        214,
+        -185
+      ],
+      [
+        253,
+        -97
+      ],
+      [
+        284,
+        18
+      ],
+      [
+        285,
+        47
+      ],
+      [
+        215,
+        115
+      ],
+      [
+        139,
+        183
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 42,
+    "locate": "Lysikrates locality at 285 east, 47 south is a later fixed landmark. The arc toward the sanctuary goes outside the Periklean Odeion.",
+    "plan": "Allow festival access at the reported 415 entrance. The long carriageway and trophy frontages require separate, later phases.",
+    "date": "The account of 415 supports access by 406. The earliest stratified road at Tripodon 32 may be fourth century, so the full alignment remains open.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237ALys",
+        "url": "https://topostext.org/place/380237ALys",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237BDio",
+        "url": "https://topostext.org/place/380237BDio",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f003",
+    "geometry": [
+      [
+        260,
+        -58
+      ],
+      [
+        248,
+        -49
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 58,
+    "locate": "Approximate Tripodon 32 sector north of Lysikratous Square. Only the published local direction and length have been transferred.",
+    "plan": "Keep the three entrance steps and southwest run about 15 m long and 3.75 m wide together on a later comparison plan.",
+    "date": "Fourth-century properties flank this lane. There is no dated 406 connection to the upper path.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237ALys",
+        "url": "https://topostext.org/place/380237ALys",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f004",
+    "geometry": [
+      [
+        284,
+        19
+      ],
+      [
+        248,
+        20
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 50,
+    "locate": "Place the lower turn north of the Lysikrates locality and leave the uphill end open.",
+    "plan": "Reserve a possible short west-facing access. Do not terrace the whole slope on the evidence of a single street mouth.",
+    "date": "The neighbouring monument postdates 406 and supplies no date for the turn.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237ALys",
+        "url": "https://topostext.org/place/380237ALys",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f005",
+    "geometry": [
+      [
+        285,
+        47
+      ],
+      [
+        376,
+        93
+      ],
+      [
+        468,
+        147
+      ],
+      [
+        589,
+        178
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 55,
+    "locate": "From Lysikratous toward Th56 west of the later Olympieion propylon. The later arch gives an intermediate topographic check only.",
+    "plan": "Approach the gate north of the Archaic temple footprint. Keep the gate passage, shrine boundaries and cemetery distinct.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237ALys",
+        "url": "https://topostext.org/place/380237ALys",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237FHGa",
+        "url": "https://topostext.org/place/380237FHGa",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237FHip",
+        "url": "https://topostext.org/place/380237FHip",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      },
+      {
+        "title": "L. Costaki and A. M. Theocharaki, City Streets, Walls, and Gates (2021)",
+        "url": "https://doi.org/10.1017/9781108614054.005",
+        "locator": "Map 4.1 and pp. 59–60, roads predating the gates and disputed gate names"
+      }
+    ]
+  },
+  {
+    "id": "roads-f006",
+    "geometry": [
+      [
+        637,
+        291
+      ],
+      [
+        704,
+        364
+      ],
+      [
+        763,
+        425
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 110,
+    "locate": "Valley search between the Olympieion and the proposed Artemis Agrotera site. The ford and early contours are uncertain.",
+    "plan": "Keep a possible approach to the Ilissos visible as a study corridor. The recorded paving must stay out of the Classical surface.",
+    "date": "The exposed road is Byzantine. The suggested procession and fifth-century precursor lack independent dating.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237SOly",
+        "url": "https://topostext.org/place/380237SOly",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237SArt",
+        "url": "https://topostext.org/place/380237SArt",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f007",
+    "geometry": [
+      [
+        316,
+        268
+      ],
+      [
+        348,
+        324
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 60,
+    "locate": "Use the later Makri Street peristyle locality as a block control near Tziraion, well east of the Weiler block.",
+    "plan": "Allow a cross passage about 3.5 m wide and separate the two channel traces. Do not assemble the later baths into the junction.",
+    "date": "The crossing predates the baths. The proposed fourth-century or earlier range cannot isolate 406.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BMRP",
+        "url": "https://topostext.org/place/380237BMRP",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f008",
+    "geometry": [
+      [
+        389,
+        269
+      ],
+      [
+        389,
+        351
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 75,
+    "locate": "Search one block east of the Makri crossing toward the Syngrou axis. Both fragments fall short of a continuous gate approach.",
+    "plan": "Preserve two north–south exposures on the trench plan and test their direction against the Iosif ton Rogon entrance.",
+    "date": "An early route to the gateway is possible. Neither fragment independently establishes its 406 surface.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BMRP",
+        "url": "https://topostext.org/place/380237BMRP",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237FIto",
+        "url": "https://topostext.org/place/380237FIto",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f009",
+    "geometry": [
+      [
+        245,
+        310
+      ],
+      [
+        307,
+        367
+      ],
+      [
+        376,
+        404
+      ],
+      [
+        416,
+        433
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 60,
+    "locate": "Use the later Makrygiannis domus locality to control the Diakou sector and Th58 to limit the eastern projection.",
+    "plan": "Retain room for streets from either side south of Diakou. The narrow last surface and adjacent later houses do not define the early approach.",
+    "date": "Classical use of the area spans the target. Correlate the earliest road beds with the occupation before reconstructing either frontage.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BMkd",
+        "url": "https://topostext.org/place/380237BMkd",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237FIto",
+        "url": "https://topostext.org/place/380237FIto",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      }
+    ]
+  },
+  {
+    "id": "roads-f010",
+    "geometry": [
+      [
+        401,
+        407
+      ],
+      [
+        364,
+        434
+      ],
+      [
+        330,
+        454
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 42,
+    "locate": "Align the Vourvachi exposure just inside the fitted Th58–67 reach, parallel to Syngrou. The endpoints mark a local corridor.",
+    "plan": "Give the street about 3 m between edges and allow gravel renewals. Leave the central brick drain and the western house to their later phases.",
+    "sources": [
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      },
+      {
+        "title": "ToposText, locality 380237FIto",
+        "url": "https://topostext.org/place/380237FIto",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f011",
+    "geometry": [
+      [
+        244,
+        286
+      ],
+      [
+        238,
+        365
+      ],
+      [
+        221,
+        445
+      ],
+      [
+        185,
+        541
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 65,
+    "locate": "Locate the Akropoli station end east of Weiler. Carry the candidate axis to the Phalirou and Donta crossing, distinct from Iosif ton Rogon.",
+    "plan": "Keep a southbound way available. Wheel tracks and the later 6–7 m minimum concern a subsequent surface.",
+    "date": "Costaki and Theocharaki p. 60 identify Phalerou among the arteries underlying the first gates. Accept only the early approach. The station ruts and gate shape remain later or uncertain.",
+    "decision": "compatible",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FHal",
+        "url": "https://topostext.org/place/380237FHal",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=84",
+        "locator": "Fig. 10, Makrygianni excavations and passage numbers"
+      },
+      {
+        "title": "L. Costaki and A. M. Theocharaki, City Streets, Walls, and Gates (2021)",
+        "url": "https://doi.org/10.1017/9781108614054.005",
+        "locator": "Map 4.1 and pp. 59–60, roads predating the gates and disputed gate names"
+      }
+    ]
+  },
+  {
+    "id": "roads-f012",
+    "geometry": [
+      [
+        307,
+        333
+      ],
+      [
+        341,
+        309
+      ],
+      [
+        374,
+        287
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 70,
+    "locate": "Locate the northeast arm across the Makri block at the crossing of [7]. The arm toward Zeus is extrapolated.",
+    "plan": "Test the right-angle crossing on a pre-bath plan. Stop at the edge of the exposed block.",
+    "date": "The bath complex supplies only a later limit. Neither the age nor the ranking of this arm is secure.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BMRP",
+        "url": "https://topostext.org/place/380237BMRP",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f013",
+    "geometry": [
+      [
+        285,
+        57
+      ],
+      [
+        278,
+        142
+      ],
+      [
+        273,
+        220
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 45,
+    "locate": "Search the Vyronos crossing of Dionysiou Areopagitou south of the Lysikrates locality. The road continues north toward the older settlement.",
+    "plan": "Allow 2.95 m at the crossing widening toward 3.5 m. Reserve the west shoulder for a separately dated conduit.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237ALys",
+        "url": "https://topostext.org/place/380237ALys",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f014",
+    "geometry": [
+      [
+        82,
+        205
+      ],
+      [
+        141,
+        212
+      ],
+      [
+        218,
+        207
+      ],
+      [
+        275,
+        203
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 50,
+    "locate": "South edge of the Dionysos enclosure, eastward to the Vyronos corridor. The western turn depends on the enclosure phase.",
+    "plan": "Test the line against earlier sanctuary limits and leave the later monumental curve unbuilt.",
+    "date": "Early cult activity does not date a specific path beside the enlarged theatre.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BDio",
+        "url": "https://topostext.org/place/380237BDio",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f015",
+    "geometry": [
+      [
+        144,
+        193
+      ],
+      [
+        178,
+        237
+      ],
+      [
+        217,
+        262
+      ],
+      [
+        244,
+        286
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 35,
+    "locate": "Read the southeast diagonal from the Dionysos slope toward Weiler and the station. The figure 64 fit is checked at the museum block against figure 10. Scale is 0.524 m per pixel, clockwise turn 1.26 degrees. ToposText ties at Herodes (241,455), Dionysos (780,536), Erechtheiou (376,1206) close within 6 m. Check at Nymphe is about 11 m.",
+    "plan": "Retain a 5.5 m Classical interval at Weiler and the poros footing as a junction constraint. Do not identify its function or import the narrower Roman street.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BDio",
+        "url": "https://topostext.org/place/380237BDio",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=84",
+        "locator": "Fig. 10, Makrygianni excavations and passage numbers"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      },
+      {
+        "title": "ToposText, locality 380237BOde",
+        "url": "https://topostext.org/place/380237BOde",
+        "locator": "WGS84 position for the comparison of Ficuciello figure 64 to the southern slope"
+      },
+      {
+        "title": "ToposText, locality 380237FSou",
+        "url": "https://topostext.org/place/380237FSou",
+        "locator": "WGS84 position for the comparison of Ficuciello figure 64 to the southern slope"
+      },
+      {
+        "title": "ToposText, locality 380237SNy2",
+        "url": "https://topostext.org/place/380237SNy2",
+        "locator": "WGS84 position for the comparison of Ficuciello figure 64 to the southern slope"
+      }
+    ]
+  },
+  {
+    "id": "roads-f016",
+    "geometry": [
+      [
+        176,
+        240
+      ],
+      [
+        157,
+        273
+      ],
+      [
+        123,
+        327
+      ],
+      [
+        89,
+        383
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 40,
+    "locate": "The western Weiler diagonal in figures 10 and 64 is the local reference for branches [30–32]. Its southern continuation is approximate.",
+    "plan": "Show the later five-metre passage on the comparison plan with separate openings for cross lanes.",
+    "date": "Late Classical use need not reach the late fifth century. Resolve the earliest K and Lambda wall relationships first.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=84",
+        "locator": "Fig. 10, Makrygianni excavations and passage numbers"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f017",
+    "geometry": [
+      [
+        43,
+        203
+      ],
+      [
+        44,
+        153
+      ],
+      [
+        49,
+        108
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 40,
+    "locate": "Search the western side of Dionysos between the sanctuary and the earlier theatre footprint.",
+    "plan": "Leave a possible uphill approach west of the shrine. Do not force its upper section against a later seating retaining wall.",
+    "date": "The path could predate the fourth-century expansion without being in use in 406.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BDio",
+        "url": "https://topostext.org/place/380237BDio",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f018",
+    "geometry": [
+      [
+        -14,
+        106
+      ],
+      [
+        -9,
+        188
+      ],
+      [
+        -7,
+        282
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 55,
+    "locate": "The proposed ramp runs downhill from the Asklepieion sector between the shrine and Dionysos. The Zitrou evidence lies farther south.",
+    "plan": "Treat the ramp and the Roman 24.5 m exposure as two tests. No continuous four-metre incline can be assumed.",
+    "date": "A Roman street at the lower end does not establish the earlier upper ramp.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BDio",
+        "url": "https://topostext.org/place/380237BDio",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f019",
+    "geometry": [
+      [
+        -34,
+        141
+      ],
+      [
+        -34,
+        188
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 48,
+    "locate": "Search west of the later Nikias dedication below the theatre. The direction is suggested by architectural orientation.",
+    "plan": "Leave an open interval as an alternative to a narrow uphill lane. Exclude the later dedicatory architecture.",
+    "date": "The proposed lane depends on a later Classical or Hellenistic arrangement and lacks its own early horizon.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BDio",
+        "url": "https://topostext.org/place/380237BDio",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f020",
+    "geometry": [
+      [
+        -27,
+        244
+      ],
+      [
+        -27,
+        290
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 45,
+    "locate": "Anchor the Kallisperi 16 sector below the site of the later Eumenes colonnade on figure 64.",
+    "plan": "Record two domestic boundaries and the axial drain on the Roman plan. An earlier cross-route must be checked independently.",
+    "date": "Only Roman surfaces are demonstrated along this axis. Repairs to their edges cannot establish fifth-century traffic.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f021",
+    "geometry": [
+      [
+        -51,
+        228
+      ],
+      [
+        -53,
+        342
+      ],
+      [
+        -55,
+        430
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 70,
+    "locate": "Eastern flank of the Kallisperi houses. Projection to the Mitsaion postern remains particularly weak.",
+    "plan": "Check access to the house strip from the east and stop before the curtain. No extra gate is justified.",
+    "date": "Archaic occupation of nearby plots does not establish the age of this boundary street.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f022",
+    "geometry": [
+      [
+        -81,
+        235
+      ],
+      [
+        -79,
+        326
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 58,
+    "locate": "Western edge of the domestic strip below the later portico, west of [21]. The drawing allows several frontage lines.",
+    "plan": "Reconstruct possible house access only after measuring surviving side walls. Do not duplicate [21] at a fixed interval.",
+    "date": "Several building phases share the area. No contemporary pair of street edges fixes the lane in 406.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f023",
+    "geometry": [
+      [
+        -139,
+        134
+      ],
+      [
+        -138,
+        205
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 60,
+    "locate": "Search the future junction of the Eumenes colonnade and Herodes theatre, east of the later auditorium.",
+    "plan": "Preserve room for approach to the Classical occupation beneath the later works. Do not wrap the lane around the Roman theatre.",
+    "date": "The pre-theatre condition spans several centuries and lacks a specific late-fifth-century pavement.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BOde",
+        "url": "https://topostext.org/place/380237BOde",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f024",
+    "geometry": [
+      [
+        -219,
+        136
+      ],
+      [
+        -217,
+        83
+      ],
+      [
+        -195,
+        52
+      ],
+      [
+        -174,
+        23
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 35,
+    "locate": "Use the southwest bastion, slope and Propylaia as controls. The start is approximate on the later theatre plan.",
+    "plan": "Keep a climbing pedestrian connection between cult enclosures toward the Nike bastion. Do not specify unmeasured stair heights or Roman paving.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BPro",
+        "url": "https://topostext.org/place/380237BPro",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237BOde",
+        "url": "https://topostext.org/place/380237BOde",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f025",
+    "geometry": [
+      [
+        -223,
+        183
+      ],
+      [
+        -218,
+        144
+      ],
+      [
+        -205,
+        103
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 36,
+    "locate": "The Nymphe sanctuary locality checks the lower end of a proposed lane west of the precinct. The upper projection reaches the later auditorium.",
+    "plan": "Preserve the sanctuary entrance and test the relation of terraces and house thresholds before cutting into the hillside.",
+    "date": "Pre-Herodes access is plausible. Separate phases of the shrine entrance could alter the street edge.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237SNy2",
+        "url": "https://topostext.org/place/380237SNy2",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237BOde",
+        "url": "https://topostext.org/place/380237BOde",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f026",
+    "geometry": [
+      [
+        -244,
+        164
+      ],
+      [
+        -247,
+        104
+      ],
+      [
+        -233,
+        61
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 58,
+    "locate": "Search west of the later Herodes theatre. The auditorium supplies an approximate negative limit only.",
+    "plan": "Test a terraced uphill lane against the earlier houses and stop where the Roman construction removed the surface.",
+    "date": "The later building sets a terminus for possible earlier access without assigning it specifically to 406.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BOde",
+        "url": "https://topostext.org/place/380237BOde",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f027",
+    "geometry": [
+      [
+        -390,
+        135
+      ],
+      [
+        -304,
+        164
+      ],
+      [
+        -241,
+        180
+      ],
+      [
+        -110,
+        200
+      ],
+      [
+        18,
+        210
+      ],
+      [
+        68,
+        206
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 55,
+    "locate": "Link the junction southwest of the Acropolis with the belt below Nymphe and the Dionysos sanctuary. The conduit is a local tie only.",
+    "plan": "Leave the cross-slope interval between house ends and the sanctuaries open, with slope runoff beside it. Stop before the later theatre route.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237SNy2",
+        "url": "https://topostext.org/place/380237SNy2",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237BDio",
+        "url": "https://topostext.org/place/380237BDio",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f028",
+    "geometry": [
+      [
+        -88,
+        228
+      ],
+      [
+        -39,
+        231
+      ],
+      [
+        18,
+        231
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 75,
+    "locate": "Search the spacing between the sanctuary bypass and Kallisperi north street. This is an interpolation between two other proposals.",
+    "plan": "Test whether a residential strip could be entered from either side without inserting a through street.",
+    "date": "Only block spacing suggests this lane. No surface or stratified edge resolves its age.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f029",
+    "geometry": [
+      [
+        -85,
+        253
+      ],
+      [
+        -31,
+        256
+      ],
+      [
+        35,
+        254
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 45,
+    "locate": "Cross-street near Dionysiou Areopagitou and Kallisperi 16 on the southern slope diagram.",
+    "plan": "Retain the roughly four-metre cut and repeated channel repairs for comparison after 406. Keep the earlier house plot continuous unless excavation shows otherwise.",
+    "sources": [
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f030",
+    "geometry": [
+      [
+        35,
+        259
+      ],
+      [
+        96,
+        257
+      ],
+      [
+        165,
+        258
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 35,
+    "locate": "K and Lambda boundary on the museum plan, meeting the diagonal [16] from the west. Figure 64 gives only the broad orientation.",
+    "plan": "Test the four-metre interval and central channel between the blocks separately. Remove the Roman consolidation from the earlier access study.",
+    "date": "Classical phases exist at the houses. Their precise relation to the first lane surface is unsettled.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=84",
+        "locator": "Fig. 10, Makrygianni excavations and passage numbers"
+      }
+    ]
+  },
+  {
+    "id": "roads-f031",
+    "geometry": [
+      [
+        39,
+        293
+      ],
+      [
+        105,
+        292
+      ],
+      [
+        145,
+        292
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 38,
+    "locate": "Read the next western arm south of [30] terminating at the Weiler diagonal.",
+    "plan": "Keep the short east–west junction local to the two blocks. Do not extend it across the entire museum excavation.",
+    "date": "The long use span includes Classical deposits without a secure fifth-century construction date.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=84",
+        "locator": "Fig. 10, Makrygianni excavations and passage numbers"
+      }
+    ]
+  },
+  {
+    "id": "roads-f032",
+    "geometry": [
+      [
+        66,
+        327
+      ],
+      [
+        122,
+        327
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 38,
+    "locate": "Locate the M and N house interval at the third west arm of the diagonal, beside the subsequent Phi site.",
+    "plan": "Reserve potential domestic access on both sides before combining parcels into the Roman building.",
+    "date": "A pre-Roman subdivision is certain enough for comparison. A late-fifth-century road requires earlier stratified margins.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=84",
+        "locator": "Fig. 10, Makrygianni excavations and passage numbers"
+      }
+    ]
+  },
+  {
+    "id": "roads-f033",
+    "geometry": [
+      [
+        212,
+        286
+      ],
+      [
+        220,
+        280
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 45,
+    "locate": "A short northeast–southwest reach near the station junction. The plotted ten metres express scale and direction, not surveyed endpoints.",
+    "plan": "Keep the poros footing separate from the road and check the local paving against each of the joining tracks.",
+    "date": "Classical or Late Classical dating does not distinguish a 406 surface or guarantee a contemporary fountain.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=84",
+        "locator": "Fig. 10, Makrygianni excavations and passage numbers"
+      }
+    ]
+  },
+  {
+    "id": "roads-f034",
+    "geometry": [
+      [
+        153,
+        315
+      ],
+      [
+        190,
+        311
+      ],
+      [
+        213,
+        317
+      ],
+      [
+        234,
+        315
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 55,
+    "locate": "Place the discontinuous line on the residential side south of the station diagonal.",
+    "plan": "Preserve small deviations at corners. Leave intervening gaps unresolved instead of extending a regular quarter grid.",
+    "date": "The neighbourhood date is broader than the exposed road fragments. Establish a common surface before joining them.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=84",
+        "locator": "Fig. 10, Makrygianni excavations and passage numbers"
+      }
+    ]
+  },
+  {
+    "id": "roads-f035",
+    "geometry": [
+      [
+        211,
+        251
+      ],
+      [
+        197,
+        299
+      ],
+      [
+        179,
+        349
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 55,
+    "locate": "East of [16] within the Weiler excavation. Comparison of figures 10 and 64 supports the general diagonal only.",
+    "plan": "Separate a possible central drain from the later stoneworking access. Avoid a continuous shopfront based on Hellenistic use.",
+    "date": "The workshop is younger than 406. The earliest conduit and occupation require a separate correlation.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=84",
+        "locator": "Fig. 10, Makrygianni excavations and passage numbers"
+      }
+    ]
+  },
+  {
+    "id": "roads-f036",
+    "geometry": [
+      [
+        -133,
+        272
+      ],
+      [
+        29,
+        324
+      ],
+      [
+        172,
+        358
+      ],
+      [
+        326,
+        443
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 78,
+    "locate": "A corridor between the Galli and Erechtheiou junction, Chatzichristou and Vourvachi. The two exposures are separated.",
+    "plan": "Model the 7 m exposure with its three-metre maximum separately from the 4.7 m approach between building and sacred plot. The line between is hypothetical.",
+    "date": "The fifth-century neighbouring building is promising. It does not settle the date of both road beds or their channels.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237SKNB",
+        "url": "https://topostext.org/place/380237SKNB",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f037",
+    "geometry": [
+      [
+        -181,
+        301
+      ],
+      [
+        -155,
+        365
+      ],
+      [
+        -137,
+        426
+      ],
+      [
+        -123,
+        472
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 38,
+    "locate": "Use the southern slope diagram and the independently located Th89–90 entrance at Erechtheiou 25. The bend from Kavalloti is approximate.",
+    "plan": "Keep a southeast approach over 4.8 m across where recorded. Allow renewed compact surfaces and roadside plots. Exclude the fourth-century conduit.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FSou",
+        "url": "https://topostext.org/place/380237FSou",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      },
+      {
+        "title": "L. Costaki and A. M. Theocharaki, City Streets, Walls, and Gates (2021)",
+        "url": "https://doi.org/10.1017/9781108614054.005",
+        "locator": "Map 4.1 and pp. 59–60, roads predating the gates and disputed gate names"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=216",
+        "locator": "Fig. 64, southern slope street diagram, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f038",
+    "geometry": [
+      [
+        -390,
+        135
+      ],
+      [
+        -482,
+        155
+      ],
+      [
+        -571.1,
+        177.6
+      ],
+      [
+        -685.4,
+        188.7
+      ],
+      [
+        -801.1,
+        185.2
+      ],
+      [
+        -864.2,
+        197.4
+      ],
+      [
+        -927,
+        203.4
+      ],
+      [
+        -987.5,
+        225.1
+      ],
+      [
+        -1048.4,
+        253
+      ],
+      [
+        -1110,
+        310
+      ],
+      [
+        -1186,
+        413
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 95,
+    "locate": "Follow the valley between the Muses and Pnyx. Check the exposed Koile road near −685 east, 189 south. The western outlet between the Long Walls has the poorest control.",
+    "plan": "Use the limestone bed and northern drain. Follow existing wheel channels around 1.4 m apart, opening the road from local 3.5 m pinches to broad junctions only where justified.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237XKoi",
+        "url": "https://topostext.org/place/380237XKoi",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Dipylon, Athens Western Hills",
+        "url": "https://athenswesternhills.org/en/ancient-remains/",
+        "locator": "Ancient roads and fortifications, including later phases"
+      },
+      {
+        "title": "Judith Binder, Monuments of Athens",
+        "url": "https://dipylon.org/pdfjs/web/Judith_Binder_Monuments.html.pdf#page=173",
+        "locator": "Themistoklean City Wall 29–31 and Part II no. 585, alternative outlets"
+      },
+      {
+        "title": "L. Costaki and A. M. Theocharaki, City Streets, Walls, and Gates (2021)",
+        "url": "https://doi.org/10.1017/9781108614054.005",
+        "locator": "Map 4.1 and pp. 59–60, roads predating the gates and disputed gate names"
+      },
+      {
+        "title": "G. V. Lalonde, Hesperia 75 (2006), Western Athens by A. Hooton",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/25067976.pdf#page=2",
+        "locator": "Fig. 1. See tools/western-hills.mjs for digitization, gazetteer controls and independent residuals."
+      }
+    ]
+  },
+  {
+    "id": "roads-f039",
+    "geometry": [
+      [
+        -951,
+        301
+      ],
+      [
+        -973,
+        259
+      ],
+      [
+        -987.5,
+        225.1
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 85,
+    "locate": "At the western widening in the shared Koile gully survey. The arm climbing the Muses is a candidate southern feeder and stops short of the upper pass.",
+    "plan": "Keep wheel tracks converging into the level widening. End the feeder uphill before the conjectural link to the Phaleric curtain.",
+    "date": "The rock marks cannot independently establish when the spur became passable.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237XKoi",
+        "url": "https://topostext.org/place/380237XKoi",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Dipylon, Athens Western Hills",
+        "url": "https://athenswesternhills.org/en/ancient-remains/",
+        "locator": "Ancient roads and fortifications, including later phases"
+      },
+      {
+        "title": "G. V. Lalonde, Hesperia 75 (2006), Western Athens by A. Hooton",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/25067976.pdf#page=2",
+        "locator": "Fig. 1. See tools/western-hills.mjs for digitization, gazetteer controls and independent residuals."
+      }
+    ]
+  },
+  {
+    "id": "roads-f040",
+    "geometry": [
+      [
+        -572,
+        178
+      ],
+      [
+        -636,
+        67
+      ],
+      [
+        -692,
+        -79
+      ],
+      [
+        -740,
+        -180
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 75,
+    "locate": "The Gate XIV locality is an interior saddle in 406. Follow the later ridge fortification only for the Hellenistic comparison.",
+    "plan": "Remove its service road as a military feature from the fifth-century network. Early civilian hillside access needs separate evidence.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237GDiG",
+        "url": "https://topostext.org/place/380237GDiG",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Dipylon, Athens Western Hills",
+        "url": "https://athenswesternhills.org/en/ancient-remains/",
+        "locator": "Ancient roads and fortifications, including later phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f041",
+    "geometry": [
+      [
+        -525,
+        -35
+      ],
+      [
+        -494,
+        -11
+      ],
+      [
+        -466,
+        16
+      ],
+      [
+        -427,
+        60
+      ],
+      [
+        -395,
+        82
+      ],
+      [
+        -390,
+        135
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 42,
+    "locate": "From the Areopagus road fork through the Dörpfeld valley, joining the southern traverse. The walking scene puts the far junction about 53 m farther northeast.",
+    "plan": "Preserve an irregular four-metre earth route with wheel wear and uphill domestic branches. Keep tiled drains separate until their phase is known.",
+    "sources": [
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=222",
+        "locator": "Fig. 65, the Agora and its approaches in several phases."
+      },
+      {
+        "title": "Dipylon, Athens Western Hills",
+        "url": "https://athenswesternhills.org/en/ancient-remains/",
+        "locator": "Ancient roads and fortifications, including later phases"
+      }
+    ],
+    "buildFile": "src/city/district-streets.js"
+  },
+  {
+    "id": "roads-f042",
+    "geometry": [
+      [
+        -388,
+        -284
+      ],
+      [
+        -388,
+        -264
+      ],
+      [
+        -392,
+        -251
+      ],
+      [
+        -407,
+        -224
+      ],
+      [
+        -432,
+        -183
+      ],
+      [
+        -474,
+        -114
+      ],
+      [
+        -509,
+        -64
+      ],
+      [
+        -525,
+        -35
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 34,
+    "locate": "The South Road fork and triangular sanctuary constrain the upper endpoint. Use the same local projection as the Agora survey. Uncertainty rises toward Kollytos.",
+    "plan": "Preserve an unpaved four-metre route on the west shoulder with gravel and pebbles, flanked by natural drainage. Leave access to the smaller climbing lanes.",
+    "sources": [
+      {
+        "title": "T. L. Shear Jr., The Athenian Agora (1984)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=3",
+        "locator": "Fig. 2, restored Agora around 400 BCE. See tools/map-registration.mjs."
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=222",
+        "locator": "Fig. 65, the Agora and its approaches in several phases."
+      },
+      {
+        "title": "R. S. Young, An Industrial District of Ancient Athens (1951)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=11",
+        "locator": "Figs. 3–5, streets and junctions in the excavated industrial quarter"
+      }
+    ],
+    "buildFile": "src/city/district-streets.js"
+  },
+  {
+    "id": "roads-f043",
+    "geometry": [
+      [
+        -503,
+        -69
+      ],
+      [
+        -540,
+        -182
+      ],
+      [
+        -579,
+        -312
+      ],
+      [
+        -605,
+        -352
+      ],
+      [
+        -577,
+        -466
+      ],
+      [
+        -556,
+        -583
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 85,
+    "locate": "Search between the southwest Areopagus and the west side of the Hephaisteion. Use the Peiraic crossing as a hypothesis. The northern tail is poorly located.",
+    "plan": "Carry the wheel-worn four-metre fragment only as far as its trench allows. Leave its approach to the Dipylon open.",
+    "date": "The old street junction supports circulation but cannot date the whole reconstruction beneath Thiseio.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=222",
+        "locator": "Fig. 65, the Agora and its approaches in several phases."
+      },
+      {
+        "title": "R. S. Young, An Industrial District of Ancient Athens (1951)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=11",
+        "locator": "Figs. 3–5, streets and junctions in the excavated industrial quarter"
+      }
+    ]
+  },
+  {
+    "id": "roads-f044",
+    "geometry": [
+      [
+        -521,
+        -53
+      ],
+      [
+        -532,
+        -50
+      ],
+      [
+        -539,
+        -41
+      ],
+      [
+        -550,
+        -31
+      ],
+      [
+        -551,
+        -12
+      ],
+      [
+        -553,
+        2
+      ],
+      [
+        -550,
+        19
+      ],
+      [
+        -557,
+        33
+      ],
+      [
+        -568,
+        41
+      ],
+      [
+        -584,
+        44
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 35,
+    "locate": "Southwest from the Pan locality to the southeast assembly entrance, following the hill survey. The last turn and the original stair spacing are uncertain.",
+    "plan": "Test the two flights against the rock-cut dwellings. Allow one-metre pedestrian pinch points and keep carts below the ascent.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BPny",
+        "url": "https://topostext.org/place/380237BPny",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Dipylon, Athens Western Hills",
+        "url": "https://athenswesternhills.org/en/ancient-remains/",
+        "locator": "Ancient roads and fortifications, including later phases"
+      },
+      {
+        "title": "Kourouniotes and Thompson, The Pnyx in Athens, Hesperia 1 (1932)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/146476.pdf#page=24",
+        "locator": "pp. 112–113 and pl. II on the transition from the first assembly area to its successor"
+      }
+    ],
+    "buildFile": "src/city/hill-sites.js"
+  },
+  {
+    "id": "roads-f045",
+    "geometry": [
+      [
+        -475,
+        -215
+      ],
+      [
+        -491,
+        -175
+      ],
+      [
+        -535,
+        -117
+      ],
+      [
+        -581,
+        -69
+      ],
+      [
+        -605,
+        -42
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 42,
+    "locate": "Use the industrial district fork and northeast entrance to the assembly hill. The ascent beyond the excavated street is extrapolated.",
+    "plan": "Represent contraction of the original 4–5 m road by workshops. Keep only restricted passage below the assembly approach and omit the later twin ramp arrangement.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BPny",
+        "url": "https://topostext.org/place/380237BPny",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Dipylon, Athens Western Hills",
+        "url": "https://athenswesternhills.org/en/ancient-remains/",
+        "locator": "Ancient roads and fortifications, including later phases"
+      },
+      {
+        "title": "R. S. Young, An Industrial District of Ancient Athens (1951)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=11",
+        "locator": "Figs. 3–5, streets and junctions in the excavated industrial quarter"
+      }
+    ]
+  },
+  {
+    "id": "roads-f046",
+    "geometry": [
+      [
+        -712,
+        -141
+      ],
+      [
+        -685,
+        -74
+      ],
+      [
+        -675,
+        -35
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 90,
+    "locate": "Search on the western side of the assembly near the Pnykos axis. The west end of the hill and Nymphs ridge delimit a broad sector.",
+    "plan": "Leave a possible approach on the study overlay and avoid a permanent cut or staircase.",
+    "date": "There is no independent fifth-century excavation sequence for this approach.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BPny",
+        "url": "https://topostext.org/place/380237BPny",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237SNym",
+        "url": "https://topostext.org/place/380237SNym",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Dipylon, Athens Western Hills",
+        "url": "https://athenswesternhills.org/en/ancient-remains/",
+        "locator": "Ancient roads and fortifications, including later phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f047",
+    "geometry": [
+      [
+        -420.16,
+        -361
+      ],
+      [
+        -427,
+        -328.4
+      ],
+      [
+        -445,
+        -315
+      ],
+      [
+        -456,
+        -284
+      ],
+      [
+        -469,
+        -273
+      ],
+      [
+        -486,
+        -269
+      ],
+      [
+        -489,
+        -236
+      ],
+      [
+        -488,
+        -225
+      ],
+      [
+        -478,
+        -219
+      ],
+      [
+        -477,
+        -211
+      ],
+      [
+        -495,
+        -170
+      ],
+      [
+        -555,
+        -105
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 22,
+    "locate": "Tie the southwest boundary stone and Tholos to the crossing, then the Poros Building and houses C and D. This shares the industrial block anchors in the Agora survey.",
+    "plan": "Narrow to about 2.8 m near the crossing and retain the rise restricting carts. Keep workshop waste at the margin and distinguish the branch toward the saddle.",
+    "sources": [
+      {
+        "title": "R. S. Young, An Industrial District of Ancient Athens (1951)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=11",
+        "locator": "Figs. 3–5, streets and junctions in the excavated industrial quarter"
+      },
+      {
+        "title": "ToposText, locality 380237BTho",
+        "url": "https://topostext.org/place/380237BTho",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "T. L. Shear Jr., The Athenian Agora (1984)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=3",
+        "locator": "Fig. 2, restored Agora around 400 BCE. See tools/map-registration.mjs."
+      }
+    ]
+  },
+  {
+    "id": "roads-f048",
+    "geometry": [
+      [
+        -623,
+        -227
+      ],
+      [
+        -637,
+        -216
+      ],
+      [
+        -663,
+        -206
+      ],
+      [
+        -690,
+        -195
+      ],
+      [
+        -717,
+        -184
+      ],
+      [
+        -735,
+        -175
+      ],
+      [
+        -753,
+        -160.9
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 50,
+    "locate": "The Melite approach skirts the south side of the Zeus spur toward the Nymphs saddle. The alignment shares the western hills survey. The through continuation is unknown.",
+    "plan": "Use the two inscribed stones and rock cuts to test a route past cult access. Do not reconstruct a continuous surveyed deme boundary or a fixed width.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237SZeu",
+        "url": "https://topostext.org/place/380237SZeu",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237SNym",
+        "url": "https://topostext.org/place/380237SNym",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237BPny",
+        "url": "https://topostext.org/place/380237BPny",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Dipylon, Athens Western Hills",
+        "url": "https://athenswesternhills.org/en/ancient-remains/",
+        "locator": "Ancient roads and fortifications, including later phases"
+      },
+      {
+        "title": "G. V. Lalonde, Hesperia 75 (2006), Western Athens by A. Hooton",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/25067976.pdf#page=2",
+        "locator": "Fig. 1. See tools/western-hills.mjs for digitization, gazetteer controls and independent residuals."
+      }
+    ],
+    "buildFile": "src/city/hill-sites.js"
+  },
+  {
+    "id": "roads-f049",
+    "geometry": [
+      [
+        -940,
+        -477
+      ],
+      [
+        -833,
+        -438
+      ],
+      [
+        -727,
+        -398
+      ],
+      [
+        -692,
+        -385
+      ],
+      [
+        -607,
+        -354
+      ],
+      [
+        -506,
+        -331
+      ],
+      [
+        -445,
+        -315
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 42,
+    "locate": "Fit Th108 to Artemis Aristoboule on the Heptachalkon diagram. Young fixes the eastern industrial crossing. The walking scene starts 122 m south of this gate hypothesis. Read around (157,724) and (557,867) on figure 66. Two controls fix a similarity without providing an independent residual.",
+    "plan": "Trace the direct road to Marble Workers with an approximate 6 m opening at the junction. End verified cart travel west of the Great Drain. Leave the later 8.6 m bridge out.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FPir",
+        "url": "https://topostext.org/place/380237FPir",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237SAAb",
+        "url": "https://topostext.org/place/380237SAAb",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      },
+      {
+        "title": "R. S. Young, An Industrial District of Ancient Athens (1951)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=11",
+        "locator": "Figs. 3–5, streets and junctions in the excavated industrial quarter"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=226",
+        "locator": "Fig. 66, Heptachalkon hypothesis. Two-point comparison from Th108 to Artemis Aristoboule, about 0.62 m per pixel."
+      }
+    ]
+  },
+  {
+    "id": "roads-f050",
+    "geometry": [
+      [
+        -964,
+        -492
+      ],
+      [
+        -1009,
+        -456
+      ],
+      [
+        -1040,
+        -428
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 72,
+    "locate": "Approximate Poulopoulou and Dimophontos outside the Peiraic opening. Treat the southwest arm as a fork from the extramural approach.",
+    "plan": "Show a provisional five-metre branch. Do not connect it through the Long Walls on the evidence of the short excavated limb.",
+    "date": "The reported split supplies a junction but no dated phase for 406.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FPir",
+        "url": "https://topostext.org/place/380237FPir",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      }
+    ]
+  },
+  {
+    "id": "roads-f051",
+    "geometry": [
+      [
+        -652,
+        -331
+      ],
+      [
+        -782,
+        -315
+      ],
+      [
+        -904,
+        -306
+      ],
+      [
+        -970,
+        -349
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 95,
+    "locate": "Akamantos is a broad direction toward the northwest slope of the Nymphs. Th98 constrains the curtain without proving a gate.",
+    "plan": "Search for surface remnants within the modern corridor. Do not open a Demian gateway or assign an execution route from this reconstruction.",
+    "date": "Travlos proposed the crossing. No dated road exposure establishes the line.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Judith Binder, Monuments of Athens",
+        "url": "https://dipylon.org/pdfjs/web/Judith_Binder_Monuments.html.pdf#page=173",
+        "locator": "Themistoklean City Wall 29–31 and Part II no. 585, alternative outlets"
+      },
+      {
+        "title": "ToposText, locality 380237SNym",
+        "url": "https://topostext.org/place/380237SNym",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      }
+    ]
+  },
+  {
+    "id": "roads-f052",
+    "geometry": [
+      [
+        -710,
+        -335
+      ],
+      [
+        -692,
+        -385
+      ],
+      [
+        -679,
+        -425
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 38,
+    "locate": "Tie the street in front of Artemis Aristoboule to the shrine locality and the Peiraic approach. The end beyond the shrine is approximate.",
+    "plan": "Preserve a short passage about four metres wide with a distinct conduit. Do not extend it to a gate before tying the remaining blocks.",
+    "date": "Dating of the shrine does not determine the first use of the road or conduit.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237SAAb",
+        "url": "https://topostext.org/place/380237SAAb",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=226",
+        "locator": "Fig. 66, Heptachalkon hypothesis. Two-point comparison from Th108 to Artemis Aristoboule, about 0.62 m per pixel."
+      }
+    ]
+  },
+  {
+    "id": "roads-f053",
+    "geometry": [
+      [
+        -898,
+        -546
+      ],
+      [
+        -776,
+        -500
+      ],
+      [
+        -671,
+        -461
+      ],
+      [
+        -604,
+        -435
+      ],
+      [
+        -497,
+        -394
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 64,
+    "locate": "Reconstruct the shrine line north of [49] using the Heptachalkon diagram. Only the reported shrine positions constrain this hypothesis.",
+    "plan": "Keep [56] and [57] as possible corners. Model the shrine clearances independently from the hypothetical edges of the road.",
+    "date": "The Late Archaic shrines could precede settlement on a more regular pattern. Their orientation cannot prove the street existed in 406.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237SAAb",
+        "url": "https://topostext.org/place/380237SAAb",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=226",
+        "locator": "Fig. 66, Heptachalkon hypothesis. Two-point comparison from Th108 to Artemis Aristoboule, about 0.62 m per pixel."
+      }
+    ]
+  },
+  {
+    "id": "roads-f054",
+    "geometry": [
+      [
+        -875,
+        -606
+      ],
+      [
+        -749,
+        -559
+      ],
+      [
+        -646,
+        -519
+      ],
+      [
+        -581,
+        -494
+      ],
+      [
+        -477,
+        -455
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 72,
+    "locate": "Read the middle parallel on the diagram between Amphiktyonos, Vasilis and Poulopoulou. The drawn continuations span gaps between three investigations.",
+    "plan": "Show the 3.5–5 m widths at their exposures only. Do not create a postern where the projection reaches the curtain.",
+    "date": "The three published exposures begin in the fourth century. An earlier alignment has no independent support.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237SAAb",
+        "url": "https://topostext.org/place/380237SAAb",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=226",
+        "locator": "Fig. 66, Heptachalkon hypothesis. Two-point comparison from Th108 to Artemis Aristoboule, about 0.62 m per pixel."
+      },
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      }
+    ]
+  },
+  {
+    "id": "roads-f055",
+    "geometry": [
+      [
+        -835,
+        -651
+      ],
+      [
+        -727,
+        -610
+      ],
+      [
+        -621,
+        -571
+      ],
+      [
+        -555,
+        -546
+      ],
+      [
+        -451,
+        -504
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 80,
+    "locate": "The northern parallel by Poulopoulou 10 and 18 is inferred between the Kerameikos and the Piraeus approach.",
+    "plan": "Keep the corner building and its related frontages in a later layer. Do not fill an entire block from the line of one return.",
+    "date": "The relevant corner is Hellenistic. A preceding fifth-century parallel is unproven.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237SAAb",
+        "url": "https://topostext.org/place/380237SAAb",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=226",
+        "locator": "Fig. 66, Heptachalkon hypothesis. Two-point comparison from Th108 to Artemis Aristoboule, about 0.62 m per pixel."
+      },
+      {
+        "title": "Kerameikos, archaeological site guide",
+        "url": "https://www.tap.gr/tapadb/components/com_jshopping/files/demo_products/026_KERAMEIKOS_ENG.pdf",
+        "locator": "Site plan, features 3–6 and the Eridanos, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f056",
+    "geometry": [
+      [
+        -697,
+        -387
+      ],
+      [
+        -671,
+        -461
+      ],
+      [
+        -646,
+        -519
+      ],
+      [
+        -621,
+        -571
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 58,
+    "locate": "Use the first shrine junction on [53] and the Irakleidon crossing. The northern reach to [55] is a projection.",
+    "plan": "Test the transverse street at the Peiraic line. Allow an irregular corner even if the diagram shows matching right angles.",
+    "date": "The dated corner at the north end is later. The sequence under the crossing remains open.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237SAAb",
+        "url": "https://topostext.org/place/380237SAAb",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=226",
+        "locator": "Fig. 66, Heptachalkon hypothesis. Two-point comparison from Th108 to Artemis Aristoboule, about 0.62 m per pixel."
+      }
+    ]
+  },
+  {
+    "id": "roads-f057",
+    "geometry": [
+      [
+        -635,
+        -364
+      ],
+      [
+        -604,
+        -435
+      ],
+      [
+        -581,
+        -494
+      ],
+      [
+        -555,
+        -546
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 70,
+    "locate": "Use the second small shrine on [53] as the local orientation clue east of [56]. Both far endpoints are diagrammatic.",
+    "plan": "Reserve a transverse possibility without assuming that all four parallels were simultaneously joined.",
+    "date": "An Archaic sacred enclosure offers an orientation but no independent road date or width.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237SAAb",
+        "url": "https://topostext.org/place/380237SAAb",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=226",
+        "locator": "Fig. 66, Heptachalkon hypothesis. Two-point comparison from Th108 to Artemis Aristoboule, about 0.62 m per pixel."
+      }
+    ]
+  },
+  {
+    "id": "roads-f058",
+    "geometry": [
+      [
+        -557,
+        -623
+      ],
+      [
+        -638,
+        -679
+      ],
+      [
+        -715,
+        -728
+      ],
+      [
+        -779,
+        -765
+      ],
+      [
+        -817,
+        -787
+      ],
+      [
+        -919,
+        -845
+      ],
+      [
+        -1087,
+        -940
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 45,
+    "locate": "The Sacred Gate and Tritopatreion limit the best supported section. The urban reach beneath modern rail works and westward extrapolation have lower confidence.",
+    "plan": "Keep pedestrian and cart traffic on the south bank with a separate water aperture north of the road. Show local reused stone and allow the tomb-road fork.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FSac",
+        "url": "https://topostext.org/place/380237FSac",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237STri",
+        "url": "https://topostext.org/place/380237STri",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Kerameikos, archaeological site guide",
+        "url": "https://www.tap.gr/tapadb/components/com_jshopping/files/demo_products/026_KERAMEIKOS_ENG.pdf",
+        "locator": "Site plan, features 3–6 and the Eridanos, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f059",
+    "geometry": [
+      [
+        -755,
+        -755
+      ],
+      [
+        -748,
+        -778
+      ],
+      [
+        -737,
+        -799
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 46,
+    "locate": "Study the extramural Eridanos between the Sacred Gate and Tritopatreion. The later bridge is a local context only.",
+    "plan": "Exclude both the fourth-century crossing and its westward replacement from the 406 passage network.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FSac",
+        "url": "https://topostext.org/place/380237FSac",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237STri",
+        "url": "https://topostext.org/place/380237STri",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Kerameikos, archaeological site guide",
+        "url": "https://www.tap.gr/tapadb/components/com_jshopping/files/demo_products/026_KERAMEIKOS_ENG.pdf",
+        "locator": "Site plan, features 3–6 and the Eridanos, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f060",
+    "geometry": [
+      [
+        -817,
+        -787
+      ],
+      [
+        -860,
+        -777
+      ],
+      [
+        -941,
+        -723
+      ],
+      [
+        -1005,
+        -671
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 48,
+    "locate": "The Tritopatreion point and Street of Tombs locality constrain the initial southwest fork. Further continuation to the port is projected.",
+    "plan": "Preserve the branch beside the river bend. Assign each family enclosure and any water crossing to a distinct phase.",
+    "date": "The Classical cemetery establishes use in the wider period. Publication of the earliest surviving approach must distinguish pre-406 limits.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237STri",
+        "url": "https://topostext.org/place/380237STri",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237XStr",
+        "url": "https://topostext.org/place/380237XStr",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Kerameikos, archaeological site guide",
+        "url": "https://www.tap.gr/tapadb/components/com_jshopping/files/demo_products/026_KERAMEIKOS_ENG.pdf",
+        "locator": "Site plan, features 3–6 and the Eridanos, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f061",
+    "geometry": [
+      [
+        -839,
+        -866
+      ],
+      [
+        -919,
+        -976
+      ],
+      [
+        -990,
+        -1074
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 105,
+    "locate": "Search the old cart passage between Peiraios and Iera Odos southwest of the major Academy avenue. The points give orientation only.",
+    "plan": "Keep the five-metre carriageway and repeated surfaces separate from the broad public route. Avoid passing through surviving grave plots.",
+    "date": "The use sequence spans Classical and Hellenistic activity without identifying the first serviceable surface in 406.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FDip",
+        "url": "https://topostext.org/place/380237FDip",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Kerameikos, archaeological site guide",
+        "url": "https://www.tap.gr/tapadb/components/com_jshopping/files/demo_products/026_KERAMEIKOS_ENG.pdf",
+        "locator": "Site plan, features 3–6 and the Eridanos, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f062",
+    "geometry": [
+      [
+        -677,
+        -788
+      ],
+      [
+        -585,
+        -699
+      ],
+      [
+        -470,
+        -601
+      ],
+      [
+        -388,
+        -523
+      ],
+      [
+        -345,
+        -485
+      ],
+      [
+        -294,
+        -406
+      ],
+      [
+        -246,
+        -315
+      ],
+      [
+        -222,
+        -258
+      ],
+      [
+        -180,
+        -163
+      ],
+      [
+        -187,
+        -66
+      ],
+      [
+        -155,
+        -23
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 30,
+    "locate": "From the Thriasian Gate to the northwest Agora, use Shear figure 2 with the altar and Royal Stoa as local controls. The upper Acropolis ascent is approximate.",
+    "plan": "Allow a broad gravel approach near ten metres, with variation across the Agora and local renewals. Avoid projecting the later 29 m widening or Roman paving back into 406.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FDip",
+        "url": "https://topostext.org/place/380237FDip",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237BRoS",
+        "url": "https://topostext.org/place/380237BRoS",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237BPro",
+        "url": "https://topostext.org/place/380237BPro",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "T. L. Shear Jr., The Athenian Agora (1984)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=3",
+        "locator": "Fig. 2, restored Agora around 400 BCE. See tools/map-registration.mjs."
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=222",
+        "locator": "Fig. 65, the Agora and its approaches in several phases."
+      }
+    ]
+  },
+  {
+    "id": "roads-f063",
+    "geometry": [
+      [
+        -813,
+        -1054
+      ],
+      [
+        -915,
+        -960
+      ],
+      [
+        -987,
+        -901
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 110,
+    "locate": "Search near Peiraios 82 and Salaminos northwest of Dipylon, distinct from the inner Panathenaic road.",
+    "plan": "Place a short crossing corridor for comparison. The last three-metre section provides no early curb line.",
+    "date": "The long Classical to Roman sequence leaves both original edges and the earliest surviving surface unresolved.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FDip",
+        "url": "https://topostext.org/place/380237FDip",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Kerameikos, archaeological site guide",
+        "url": "https://www.tap.gr/tapadb/components/com_jshopping/files/demo_products/026_KERAMEIKOS_ENG.pdf",
+        "locator": "Site plan, features 3–6 and the Eridanos, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-f064",
+    "geometry": [
+      [
+        -388,
+        -523
+      ],
+      [
+        -380,
+        -494
+      ],
+      [
+        -382,
+        -451
+      ],
+      [
+        -393,
+        -409
+      ],
+      [
+        -403,
+        -378
+      ],
+      [
+        -420,
+        -361
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 17,
+    "locate": "The northwest junction, Royal Stoa, Stoa of Zeus and Tholos on the Shear fit bound the route. The southwest marker defines the fork.",
+    "plan": "Preserve approaches to civic buildings and space alongside the drainage run. Let the road diverge slightly from the drain near the boundary stone.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BRoS",
+        "url": "https://topostext.org/place/380237BRoS",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237BTho",
+        "url": "https://topostext.org/place/380237BTho",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "T. L. Shear Jr., The Athenian Agora (1984)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=3",
+        "locator": "Fig. 2, restored Agora around 400 BCE. See tools/map-registration.mjs."
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=222",
+        "locator": "Fig. 65, the Agora and its approaches in several phases."
+      }
+    ]
+  },
+  {
+    "id": "roads-f065",
+    "geometry": [
+      [
+        -385,
+        -529
+      ],
+      [
+        -384,
+        -544
+      ],
+      [
+        -382,
+        -564
+      ],
+      [
+        -419,
+        -653
+      ],
+      [
+        -476,
+        -761
+      ],
+      [
+        -527,
+        -855
+      ],
+      [
+        -598,
+        -980
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 54,
+    "locate": "Near the market use the west end of the Poikile and excavated shops. The outer trajectory to Leokoriou and beyond is a conditional tie to Th5.",
+    "plan": "Use about 3.5–4 m near the shop doors, opening toward the approximately five-metre early suburban reach. Keep later narrowing out.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FHir",
+        "url": "https://topostext.org/place/380237FHir",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      },
+      {
+        "title": "T. L. Shear Jr., The Athenian Agora (1984)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=3",
+        "locator": "Fig. 2, restored Agora around 400 BCE. See tools/map-registration.mjs."
+      },
+      {
+        "title": "L. Costaki and A. M. Theocharaki, City Streets, Walls, and Gates (2021)",
+        "url": "https://doi.org/10.1017/9781108614054.005",
+        "locator": "Map 4.1 and pp. 59–60, roads predating the gates and disputed gate names"
+      }
+    ]
+  },
+  {
+    "id": "roads-f066",
+    "geometry": [
+      [
+        -402,
+        -555
+      ],
+      [
+        -374,
+        -601
+      ],
+      [
+        -337,
+        -635
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 75,
+    "locate": "Search on the Agiou Philippou axis outside the northwestern entrance. The nearby foundations constrain only one side.",
+    "plan": "Preserve a possible winding lane. Leave the Panathenaic connection and any distant Acharnai destination open.",
+    "date": "The building beside the curve gives alignment but no date for the first traversable surface.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BRoS",
+        "url": "https://topostext.org/place/380237BRoS",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=222",
+        "locator": "Fig. 65, the Agora and its approaches in several phases."
+      }
+    ]
+  },
+  {
+    "id": "roads-f067",
+    "geometry": [
+      [
+        -354,
+        -618
+      ],
+      [
+        -310,
+        -577
+      ],
+      [
+        -263,
+        -538
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 70,
+    "locate": "Use the Avissynias district east of [66]. The projected fork is less secure than the short conduit.",
+    "plan": "Keep the two surfaces and the southern poros channel distinct. Avoid restoring a sanctuary entrance from this evidence.",
+    "date": "The conduit could belong to either side of 406. Recheck which surface physically abuts its first course.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BRoS",
+        "url": "https://topostext.org/place/380237BRoS",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=222",
+        "locator": "Fig. 65, the Agora and its approaches in several phases."
+      }
+    ]
+  },
+  {
+    "id": "roads-f068",
+    "geometry": [
+      [
+        -389,
+        -673
+      ],
+      [
+        -387,
+        -642
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 88,
+    "locate": "Search around Christokopidou and Arionos between the Leokoriou gate and the market. Figure 41 controls the local relationship only.",
+    "plan": "Keep the eastern structure and narrow 2.65 m lane adjacent. Preserve the double U channel and protective amphorae for separate phase review.",
+    "date": "An Archaic or Classical date for the building does not automatically apply to the adjoining lane and pipe cover.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FHir",
+        "url": "https://topostext.org/place/380237FHir",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237BRoS",
+        "url": "https://topostext.org/place/380237BRoS",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f069",
+    "geometry": [
+      [
+        -278,
+        -822
+      ],
+      [
+        -259,
+        -842
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 88,
+    "locate": "Search Aischylou 31 in the inner quarter south of the Sapphous bend. The crossing in figure 42 determines the local orientation.",
+    "plan": "Mark the short paved reach and its polygonal edge locally. Avoid turning a small exposure into a continuous paved street between gates.",
+    "date": "The Classical conduit can belong to a different renewal from the paving. No distinct fifth-century surface has been isolated.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      }
+    ]
+  },
+  {
+    "id": "roads-f070",
+    "geometry": [
+      [
+        -437,
+        -858
+      ],
+      [
+        -421,
+        -858
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 80,
+    "locate": "Use Sachtouri south of Th12 at Evripidou for the search sector. Only the reported sixteen-metre length has been carried across.",
+    "plan": "Keep all five successive surfaces and their three-metre corridor out of the 406 network. This is a Hellenistic and later lane.",
+    "sources": [
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      }
+    ]
+  },
+  {
+    "id": "roads-f071",
+    "geometry": [
+      [
+        -211,
+        -602
+      ],
+      [
+        -260,
+        -650
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 75,
+    "locate": "Search the residential branch off the Agiou Theklas line. Figure 43 gives the northwest departure but no reliable gate destination.",
+    "plan": "Keep the four-metre passage flush with the ground and distinguish the later drain phase. Stop short of projecting through the entire block.",
+    "date": "A residential phase is Classical. The diagnostic drain is early fourth century and cannot fix a 406 road surface.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=222",
+        "locator": "Fig. 65, the Agora and its approaches in several phases."
+      }
+    ]
+  },
+  {
+    "id": "roads-f072",
+    "geometry": [
+      [
+        -280,
+        -845
+      ],
+      [
+        -256,
+        -820
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 88,
+    "locate": "The lane crosses the [69] study segment at Aischylou 31. The two directions share a single excavation control.",
+    "plan": "Preserve the right-angle junction with space for the axial channel. Do not infer a fixed width or extension to another trench.",
+    "date": "The presence of a channel does not correlate the first use with the dated conduit next door.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      }
+    ]
+  },
+  {
+    "id": "roads-f073",
+    "geometry": [
+      [
+        -247,
+        -493
+      ],
+      [
+        -233,
+        -535
+      ],
+      [
+        -211,
+        -602
+      ],
+      [
+        -184,
+        -668
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 48,
+    "locate": "Use the shops north of the Agora and the junction at Agiou Theklas. The intermediate route across Ermou is interpolated.",
+    "plan": "Keep a broad commercial entrance about seven metres at the square, tapering locally toward five metres. Allow the northwest branch and exclude the later basilica closure.",
+    "sources": [
+      {
+        "title": "T. L. Shear Jr., The Athenian Agora (1984)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=3",
+        "locator": "Fig. 2, restored Agora around 400 BCE. See tools/map-registration.mjs."
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=222",
+        "locator": "Fig. 65, the Agora and its approaches in several phases."
+      }
+    ]
+  },
+  {
+    "id": "roads-f074",
+    "geometry": [
+      [
+        12,
+        -696
+      ],
+      [
+        36,
+        -722
+      ],
+      [
+        56,
+        -744
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 110,
+    "locate": "Vyssis and Voreou near Karamanou, well north of the library locality and south of the Aiolou gate. Figure 44 gives the fork.",
+    "plan": "Retain the three-metre northeast approach only near the altar. Do not identify this site with the cult place on the west side of the Agora.",
+    "date": "The successive Classical through Byzantine deposits have no securely isolated 406 junction in the cited plan.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BHli",
+        "url": "https://topostext.org/place/380237BHli",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237FAch",
+        "url": "https://topostext.org/place/380237FAch",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f075",
+    "geometry": [
+      [
+        36,
+        -722
+      ],
+      [
+        176,
+        -779
+      ],
+      [
+        297,
+        -834
+      ],
+      [
+        387,
+        -921
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 115,
+    "locate": "Project northeast from Karamanou through the Agion Theodoron sector toward Th32. The hypothesized exit is geographically tied but uncertain.",
+    "plan": "Treat the road fragments as separate controls, avoiding a straight uninterrupted road imposed by later building orientations.",
+    "date": "The Hellenistic roadside building and the later defenses do not date the suggested northeast exit.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FNor",
+        "url": "https://topostext.org/place/380237FNor",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      }
+    ]
+  },
+  {
+    "id": "roads-f076",
+    "geometry": [
+      [
+        395,
+        -714
+      ],
+      [
+        398,
+        -667
+      ],
+      [
+        398,
+        -614
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 85,
+    "locate": "Search southeast of Karytsi, inward from the Th36–40 wall sector. Only the short north–south passage is represented.",
+    "plan": "Preserve the successive worn surfaces and early movement. The 3.35–3.40 m envelope derives from younger edges and cannot define 406.",
+    "sources": [
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      },
+      {
+        "title": "ToposText, locality 380237FDic",
+        "url": "https://topostext.org/place/380237FDic",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f077",
+    "geometry": [
+      [
+        211,
+        -296
+      ],
+      [
+        215,
+        -349
+      ],
+      [
+        221,
+        -430
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 80,
+    "locate": "Search between Adrianou and Mitropoleos, east of the later Roman market. The Benizelos house locality gives a modern positional check.",
+    "plan": "Keep successive western margins separate from the two channels farther north. Do not infer a through road to the Acharnian gate.",
+    "date": "The lowest road metal is not assigned closely enough to establish a usable fifth-century surface.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BBen",
+        "url": "https://topostext.org/place/380237BBen",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237XRAg",
+        "url": "https://topostext.org/place/380237XRAg",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f078",
+    "geometry": [
+      [
+        -351,
+        -545
+      ],
+      [
+        -202,
+        -528
+      ],
+      [
+        -38,
+        -506
+      ],
+      [
+        167,
+        -486
+      ],
+      [
+        410,
+        -456
+      ],
+      [
+        515,
+        -455
+      ],
+      [
+        764,
+        -466
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 130,
+    "locate": "The Syntagma excavation and the projected Eridanos bank provide separate study sectors. The long link through the northern town is conjectural.",
+    "plan": "Give priority to the rutted work district outside the wall. Do not cut a gate where the unverified inner-bank continuation intersects the proposed curtain.",
+    "date": "Metalworking near the end of the fifth century could overlap 406. It cannot date all surfaces or the later seven-metre width.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237XSyn",
+        "url": "https://topostext.org/place/380237XSyn",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=222",
+        "locator": "Fig. 65, the Agora and its approaches in several phases."
+      }
+    ]
+  },
+  {
+    "id": "roads-f079",
+    "geometry": [
+      [
+        -150,
+        -419
+      ],
+      [
+        -113,
+        -421
+      ],
+      [
+        -75,
+        -421
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 55,
+    "locate": "Search under the southern part of the later Hadrian library entrance in the western part of its footprint. Figure 48 supplies the house relationship.",
+    "plan": "Preserve the east–west opening between two plots as an alternative to a continuous frontage. The later propylon is only a location reference.",
+    "date": "An earlier street sealed by Hadrianic works can be many centuries younger than 406. House and road levels must be correlated.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BHli",
+        "url": "https://topostext.org/place/380237BHli",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f080",
+    "geometry": [
+      [
+        -339,
+        -485
+      ],
+      [
+        -300,
+        -495
+      ],
+      [
+        -247,
+        -493
+      ],
+      [
+        -235,
+        -493
+      ],
+      [
+        -207,
+        -490
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 24,
+    "locate": "Use the same near-Agora alignment as the northeast crossing survey, tied to Shear by the altar and later basilica. Leave the outer extension unresolved.",
+    "plan": "Keep the passage open near the early commercial buildings. Test the later measured 7.5 m interval against the earlier shops before fixing edges.",
+    "date": "Pre-Hellenistic use spans both the fifth and fourth centuries. Earlier frontage relationships do not independently date every phase of this width.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "T. L. Shear Jr., The Athenian Agora (1984)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=3",
+        "locator": "Fig. 2, restored Agora around 400 BCE. See tools/map-registration.mjs."
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=222",
+        "locator": "Fig. 65, the Agora and its approaches in several phases."
+      }
+    ]
+  },
+  {
+    "id": "roads-f081",
+    "geometry": [
+      [
+        34,
+        -421
+      ],
+      [
+        123,
+        -386
+      ],
+      [
+        218,
+        -351
+      ],
+      [
+        341,
+        -281
+      ],
+      [
+        456,
+        -193
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 105,
+    "locate": "Search east of the later library toward Flessa and Nikodimou. The Benizelos locality is a register check on the Adrianou sector alone.",
+    "plan": "Retain an eastern fork as an orientation study and leave its outer end short of the defenses. No postern should be opened on this line alone.",
+    "date": "The probable alignment cannot provide a chronological bracket for the suggested branch.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BBen",
+        "url": "https://topostext.org/place/380237BBen",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237BHli",
+        "url": "https://topostext.org/place/380237BHli",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      }
+    ]
+  },
+  {
+    "id": "roads-f082",
+    "geometry": [
+      [
+        491,
+        -169
+      ],
+      [
+        527,
+        -72
+      ],
+      [
+        612,
+        -63
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 85,
+    "locate": "Follow the Th50–52 sector from Nikodimou toward Lamachou and Amalias. The moat control in Theocharaki figure 7 is independent of the proposed crossing.",
+    "plan": "Separate the thirteen road beds outside the fortification from the short ditch passage. Preserve the wall until an opening can be dated.",
+    "date": "Road accumulation and a trench crossing are distinct construction events. No evidence presented dates a bridge to 406.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      },
+      {
+        "title": "ToposText, locality 380237FDic",
+        "url": "https://topostext.org/place/380237FDic",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f083",
+    "geometry": [
+      [
+        -319,
+        -418
+      ],
+      [
+        -260,
+        -422
+      ],
+      [
+        -225,
+        -414
+      ],
+      [
+        -206,
+        -411
+      ],
+      [
+        -167,
+        -401
+      ],
+      [
+        -114,
+        -372
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 30,
+    "locate": "At the Agora share the shop street through the later Stoa of Attalos footprint. Continue only toward the site of the Roman market. The eastern projection is approximate.",
+    "plan": "Retain five to six metres of compacted street beside the earlier southern shops. Keep the Ionic porticoes and speculative extension to Tripods out.",
+    "sources": [
+      {
+        "title": "T. L. Shear Jr., The Athenian Agora (1984)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=3",
+        "locator": "Fig. 2, restored Agora around 400 BCE. See tools/map-registration.mjs."
+      },
+      {
+        "title": "ToposText, locality 380237BSAt",
+        "url": "https://topostext.org/place/380237BSAt",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237BAth",
+        "url": "https://topostext.org/place/380237BAth",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f084",
+    "geometry": [
+      [
+        -229,
+        -319
+      ],
+      [
+        -205,
+        -319
+      ],
+      [
+        -169,
+        -317
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 45,
+    "locate": "Locate the comparison lane against the later Pantainos library on the southeast side of the Agora.",
+    "plan": "The raised street and terracotta conduit are Roman. Do not reproduce the three-to-four-metre gap as a Classical access.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BPnt",
+        "url": "https://topostext.org/place/380237BPnt",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f085",
+    "geometry": [
+      [
+        -388,
+        -284
+      ],
+      [
+        -366,
+        -284
+      ],
+      [
+        -352.97,
+        -285.6
+      ],
+      [
+        -330.84,
+        -281.5
+      ],
+      [
+        -306.26,
+        -276.94
+      ],
+      [
+        -271.36,
+        -270.47
+      ],
+      [
+        -253,
+        -263
+      ],
+      [
+        -236,
+        -258.5
+      ],
+      [
+        -221.8,
+        -258
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 14,
+    "locate": "Use the South Stoa I rear alignment and the Aiakeion and fountain controls. South Stoa centre residuals are 2.6 and 3.8 m in the two Agora comparisons.",
+    "plan": "Maintain six to seven metres opposite the shop doors, with north–south domestic lanes on the uphill side. End the western approach before the unverified Great Drain crossing.",
+    "sources": [
+      {
+        "title": "T. L. Shear Jr., The Athenian Agora (1984)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=3",
+        "locator": "Fig. 2, restored Agora around 400 BCE. See tools/map-registration.mjs."
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=222",
+        "locator": "Fig. 65, the Agora and its approaches in several phases."
+      },
+      {
+        "title": "R. S. Young, An Industrial District of Ancient Athens (1951)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=11",
+        "locator": "Figs. 3–5, streets and junctions in the excavated industrial quarter"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/district-streets.js"
+  },
+  {
+    "id": "roads-f086",
+    "geometry": [
+      [
+        -221.8,
+        -258
+      ],
+      [
+        -196,
+        -258
+      ],
+      [
+        -174,
+        -267
+      ],
+      [
+        -152,
+        -288
+      ],
+      [
+        -137,
+        -312
+      ],
+      [
+        -127,
+        -329.34
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 32,
+    "locate": "Use the South Road and Panathenaic crossing and the Eleusinion locality farther south. The eastern turn of the aqueduct route is a hypothesis.",
+    "plan": "Allow earthen passage beside the early conduit. The observed narrowing from about six to four metres occurred over time. Do not derive a 406 width by linear interpolation.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237SEle",
+        "url": "https://topostext.org/place/380237SEle",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "T. L. Shear Jr., The Athenian Agora (1984)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=3",
+        "locator": "Fig. 2, restored Agora around 400 BCE. See tools/map-registration.mjs."
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=222",
+        "locator": "Fig. 65, the Agora and its approaches in several phases."
+      }
+    ],
+    "buildFile": "src/city/district-streets.js"
+  },
+  {
+    "id": "roads-f087",
+    "geometry": [
+      [
+        -388,
+        -284
+      ],
+      [
+        -378,
+        -267
+      ],
+      [
+        -371,
+        -248
+      ],
+      [
+        -365,
+        -220
+      ],
+      [
+        -322,
+        -215
+      ],
+      [
+        -265,
+        -211
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 36,
+    "locate": "The short entrance at the southwest junction is the strongest tie. Follow the lower Areopagus shoulder south of the residential strip with increasing uncertainty eastward.",
+    "plan": "Use the irregular domestic fronts to limit the road. Keep the two transverse alley mouths open, with no assumed uniform width or paving.",
+    "sources": [
+      {
+        "title": "T. L. Shear Jr., The Athenian Agora (1984)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=3",
+        "locator": "Fig. 2, restored Agora around 400 BCE. See tools/map-registration.mjs."
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=222",
+        "locator": "Fig. 65, the Agora and its approaches in several phases."
+      },
+      {
+        "title": "ToposText, locality 380237VHoC",
+        "url": "https://topostext.org/place/380237VHoC",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f088",
+    "geometry": [
+      [
+        -265,
+        -211
+      ],
+      [
+        -227,
+        -214
+      ],
+      [
+        -191,
+        -229
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 55,
+    "locate": "Project from the upper house frontage toward the processional way near the Eleusinion. The terrace arrangement is a late control only.",
+    "plan": "Show the four-metre arm with the Late Antique houses in a separate study. Do not back-project their retaining walls.",
+    "date": "The exposed connection serves a later neighbourhood. A fifth-century predecessor remains possible but unverified.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237SEle",
+        "url": "https://topostext.org/place/380237SEle",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237VHoC",
+        "url": "https://topostext.org/place/380237VHoC",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f089",
+    "geometry": [
+      [
+        -390,
+        135
+      ],
+      [
+        -321,
+        69
+      ],
+      [
+        -283,
+        27
+      ],
+      [
+        -258,
+        -12
+      ],
+      [
+        -242,
+        -51
+      ],
+      [
+        -232,
+        -89
+      ],
+      [
+        -215,
+        -120
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 75,
+    "locate": "The low ground between the Areopagus and Acropolis suggests the pass. The southern junction is approximate and the north end stops before a conjectural court entrance.",
+    "plan": "Test pedestrian slope and rock obstruction only. Refrain from paving or opening a gateway based on a depression alone.",
+    "date": "The landscape can accommodate circulation across multiple periods. It supplies no road construction date.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BPro",
+        "url": "https://topostext.org/place/380237BPro",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=222",
+        "locator": "Fig. 65, the Agora and its approaches in several phases."
+      }
+    ]
+  },
+  {
+    "id": "roads-f090",
+    "geometry": [
+      [
+        -205,
+        -205
+      ],
+      [
+        -156,
+        -191
+      ],
+      [
+        -112,
+        -186
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 48,
+    "locate": "The known Roman route occupies the high side south of the Eleusinion, distinguishable from the earlier aqueduct street north of it.",
+    "plan": "Keep the 3.5 m road, stoa and water line together in the later comparison. Do not infer a Classical southern link from this phase.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237SEle",
+        "url": "https://topostext.org/place/380237SEle",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f091",
+    "geometry": [
+      [
+        -139,
+        -359
+      ],
+      [
+        -136,
+        -321
+      ],
+      [
+        -137,
+        -282
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 48,
+    "locate": "Use the later Roman market west gate as a control for the crossing of Areos and Poikilis.",
+    "plan": "Map the rutted 4.4 m poros crossing on its own Roman horizon. Do not extend its paving uphill or north through earlier blocks.",
+    "date": "Roman surfacing is secure. Whether the movement corridor itself existed in 406 is unresolved.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BAth",
+        "url": "https://topostext.org/place/380237BAth",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237XRAg",
+        "url": "https://topostext.org/place/380237XRAg",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f092",
+    "geometry": [
+      [
+        -39,
+        -669
+      ],
+      [
+        -38,
+        -644
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 110,
+    "locate": "Search around Vlachava 6, west of Aiolou. Only the short north–south segment is plotted. The proposed Panos continuation lies far to the south.",
+    "plan": "Retain a street fragment with undetermined margins. Avoid joining it to the remote ramp and drainage evidence as one straight axis.",
+    "date": "The second half of the fifth to early fourth century straddles 406. No individual renewal is fixed to the year.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237BHli",
+        "url": "https://topostext.org/place/380237BHli",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237FAch",
+        "url": "https://topostext.org/place/380237FAch",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-f093",
+    "geometry": [
+      [
+        98,
+        -844
+      ],
+      [
+        113,
+        -899
+      ],
+      [
+        130,
+        -965
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 85,
+    "locate": "Search near Aiolou 65, south of the Aiolou and Sophokleous intersection. The gate is a separate bound on the proposed direction.",
+    "plan": "Retain a northbound fragment and avoid extending the axis through untested earlier parcels.",
+    "date": "Later civic projects could have established the building alignment. No first surface is dated securely enough.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FAch",
+        "url": "https://topostext.org/place/380237FAch",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      }
+    ]
+  },
+  {
+    "id": "roads-f094",
+    "geometry": [
+      [
+        176,
+        -1054
+      ],
+      [
+        166,
+        -1090
+      ],
+      [
+        158,
+        -1138
+      ],
+      [
+        117,
+        -1194
+      ],
+      [
+        83,
+        -1246
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 42,
+    "locate": "Register figure 62 at the Aiolou gate and check the northwest trend with the Kotzia excavation locality, near 158 east and 1143 north. The outer continuation is approximate.",
+    "plan": "Keep a five-metre approach with local 3.3–3.4 m constraints, crossing the older northeast diagonal. Do not copy the later bridge span.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FAch",
+        "url": "https://topostext.org/place/380237FAch",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237XKot",
+        "url": "https://topostext.org/place/380237XKot",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=199",
+        "locator": "Figs. 62–63, Aiolou and Sophokleous road junctions and the Kotzia excavation"
+      },
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      }
+    ]
+  },
+  {
+    "id": "roads-f095",
+    "geometry": [
+      [
+        87,
+        -1095
+      ],
+      [
+        128,
+        -1120
+      ],
+      [
+        158,
+        -1138
+      ],
+      [
+        213,
+        -1188
+      ]
+    ],
+    "shape": "line",
+    "precision": "fitted",
+    "uncertainty": 40,
+    "locate": "Set the intersection at the Kotzia excavation, about 85 m north of the Aiolou gate. The older line follows the general direction of Streit.",
+    "plan": "Maintain a 4.5–4.8 m oblique crossing where supported. Stop the southwest extension outside the curtain pending a separate gate determination.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237XKot",
+        "url": "https://topostext.org/place/380237XKot",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237FAch",
+        "url": "https://topostext.org/place/380237FAch",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=199",
+        "locator": "Figs. 62–63, Aiolou and Sophokleous road junctions and the Kotzia excavation"
+      }
+    ]
+  },
+  {
+    "id": "roads-f096",
+    "geometry": [
+      [
+        120,
+        -1130
+      ],
+      [
+        118,
+        -1177
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 65,
+    "locate": "Use the western portion of the Kotzia road cluster. Figure 62 gives a possible margin west of the main crossing, not a complete centreline.",
+    "plan": "Preserve the eastern edge as a search clue. Reconcile the numbering in the original report before adding another road.",
+    "date": "The repeated label 95 around figure 63 and absent independent dating prevent secure assignment of a third road.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237XKot",
+        "url": "https://topostext.org/place/380237XKot",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=199",
+        "locator": "Figs. 62–63, Aiolou and Sophokleous road junctions and the Kotzia excavation"
+      }
+    ]
+  },
+  {
+    "id": "roads-f097",
+    "geometry": [
+      [
+        -605,
+        -843
+      ],
+      [
+        -558,
+        -867
+      ],
+      [
+        -522,
+        -878
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 45,
+    "locate": "Representative reach outside Th4–5 on the northwestern circuit. Other exposures including Th27 are spatially separate. No full outer ring is traced.",
+    "plan": "Keep the Hellenistic 4.5–6 m perimeter system out of 406. Treat early moat-side traffic at Kerameikos on its own stratigraphy.",
+    "sources": [
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      },
+      {
+        "title": "ToposText, locality 380237FHir",
+        "url": "https://topostext.org/place/380237FHir",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  },
+  {
+    "id": "roads-academy",
+    "geometry": [
+      [
+        -677,
+        -788
+      ],
+      [
+        -714,
+        -848
+      ],
+      [
+        -800,
+        -991
+      ],
+      [
+        -870,
+        -1121
+      ],
+      [
+        -1110,
+        -1455
+      ],
+      [
+        -1410,
+        -1877
+      ],
+      [
+        -1731,
+        -2275
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 105,
+    "locate": "Connect Dipylon to the Demosion Sema vicinity and Academy excavation locality as a broad corridor. The first seventy metres have much firmer control than the outer journey.",
+    "plan": "Retain a public apron over forty metres wide near the gate, narrowing toward an eighteen-metre passage. Distinguish the worn cart route from gathering space. The expansion date and far bends remain inferential.",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FDip",
+        "url": "https://topostext.org/place/380237FDip",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237GDem",
+        "url": "https://topostext.org/place/380237GDem",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "ToposText, locality 380237SAca",
+        "url": "https://topostext.org/place/380237SAca",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "Kerameikos, archaeological site guide",
+        "url": "https://www.tap.gr/tapadb/components/com_jshopping/files/demo_products/026_KERAMEIKOS_ENG.pdf",
+        "locator": "Site plan, features 3–6 and the Eridanos, multiple phases"
+      }
+    ]
+  },
+  {
+    "id": "roads-inner-curtain",
+    "geometry": [
+      [
+        128,
+        -1043
+      ],
+      [
+        170,
+        -1038
+      ],
+      [
+        203,
+        -1024
+      ]
+    ],
+    "shape": "line",
+    "precision": "area",
+    "uncertainty": 45,
+    "locate": "Represent an interior segment near Th25–27 at Aiolou and Sophokleous. This is one example among the nine locations, independent of the later outer road.",
+    "plan": "Limit access to local lengths immediately inside the defense and distinguish the successive surface renewals. No continuous city circuit is inferred.",
+    "date": "The reported groups of three to six surfaces need separate correlations with the wall phases before assigning a 406 inner road.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, locality 380237FAch",
+        "url": "https://topostext.org/place/380237FAch",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      },
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      },
+      {
+        "title": "Laura Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=199",
+        "locator": "Figs. 62–63, Aiolou and Sophokleous road junctions and the Kotzia excavation"
+      }
+    ]
+  },
+  {
+    "id": "roads-parthenonos",
+    "geometry": [
+      [
+        -48,
+        474
+      ]
+    ],
+    "shape": "point",
+    "precision": "area",
+    "uncertainty": 48,
+    "locate": "The Th85 group on Parthenonos 19–25 fixes the approximate block near the southern curtain. Direction is omitted in the absence of a registered section.",
+    "plan": "Test the measured fall from house drain to downhill outlet before deciding whether this is a pedestrian passage, a gutter or both. Do not reserve cart width.",
+    "date": "The drainage example is topographic. No dated surface or construction sequence assigns the alley to the end of the fifth century.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "A. M. Theocharaki, The Ancient Circuit Wall of Athens (2011)",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17",
+        "locator": "Fig. 1 and table 1. See docs/FORTIFICATION_SURVEY.md for the six-point fit and withheld controls."
+      },
+      {
+        "title": "ToposText, locality 380237FSou",
+        "url": "https://topostext.org/place/380237FSou",
+        "locator": "WGS84 latitude and longitude of the modern reference locality, used only as a positional check"
+      }
+    ]
+  }
+]

@@ -1,0 +1,1201 @@
+{
+  "sources": [
+    {
+      "id": "agora-young",
+      "title": "R. S. Young, An Industrial District of Ancient Athens, Hesperia 20 (1951), 135–288",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf"
+    },
+    {
+      "id": "agora-thompson54",
+      "title": "H. A. Thompson, Excavations in the Athenian Agora, 1953, Hesperia 23 (1954), 31–67",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/146723.pdf"
+    },
+    {
+      "id": "agora-thompson59",
+      "title": "H. A. Thompson, Activities in the Athenian Agora, 1958, Hesperia 28 (1959), 91–108",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147341.pdf"
+    },
+    {
+      "id": "agora-thompson68",
+      "title": "H. A. Thompson, Activity in the Athenian Agora, 1966–1967, Hesperia 37 (1968), 36–72",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147537.pdf"
+    },
+    {
+      "id": "agora-lalonde",
+      "title": "G. V. Lalonde, A Fifth Century Hieron Southwest of the Athenian Agora, Hesperia 37 (1968)",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147686.pdf"
+    },
+    {
+      "id": "agora-shear69",
+      "title": "T. L. Shear Jr., The Athenian Agora, Excavations of 1968, Hesperia 38 (1969), 382–417",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147673.pdf"
+    },
+    {
+      "id": "agora-shear73",
+      "title": "T. L. Shear Jr., The Athenian Agora, Excavations of 1971, Hesperia 42 (1973), 121–179",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147544.pdf"
+    },
+    {
+      "id": "agora-shear75",
+      "title": "T. L. Shear Jr., The Athenian Agora, Excavations of 1973–1974, Hesperia 44 (1975)",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147506.pdf"
+    },
+    {
+      "id": "agora-miller",
+      "title": "S. G. Miller, Menon’s Cistern, Hesperia 43 (1974)",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147456.pdf"
+    },
+    {
+      "id": "agora-graffiti",
+      "title": "M. Lang, Graffiti and Dipinti, Athenian Agora XXI (1976), F 86",
+      "url": "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_agora/Agora_XXI.pdf#page=43"
+    },
+    {
+      "id": "agora-simon",
+      "title": "Foundation of the Hellenic World, House of Simon, Reconstruction decisions",
+      "url": "https://www.athens-agora.gr/project/index.php?lang_id=en&pid=17&view=ekdpar"
+    },
+    {
+      "id": "agora-nevett",
+      "title": "L. C. Nevett, Gender Relations in the Classical Greek Household, The Archaeological Evidence, BSA 90 (1995), 363–381",
+      "url": "https://doi.org/10.1017/S0068245400016257"
+    },
+    {
+      "id": "agora-season2006",
+      "title": "ASCSA, Athenian Agora excavation summary, 2006",
+      "url": "https://agathe.gr/file?field=PDF&id=Agora%3AReport%3A2006+Excavations&path=%2FAgora%2FPDFs%2FReports%2F2006+Excavations.pdf"
+    },
+    {
+      "id": "agora-season2007",
+      "title": "ASCSA, Athenian Agora excavation summary, 2007",
+      "url": "https://www.agathe.gr/file?field=PDF&id=Agora%3AReport%3A2007+Excavations&path=%2FAgora%2FPDFs%2FReports%2F2007+Excavations.pdf"
+    },
+    {
+      "id": "agora-season2009",
+      "title": "ASCSA, Athenian Agora excavation summary, 2009",
+      "url": "https://www.agathe.gr/file?field=PDF&id=Agora%3AReport%3A2009+Excavations&path=%2FAgora%2FPDFs%2FReports%2F2009+Excavations.pdf"
+    },
+    {
+      "id": "agora-season2010",
+      "title": "ASCSA, Athenian Agora excavation summary, 2010",
+      "url": "https://www.agathe.gr/file?field=PDF&id=Agora%3AReport%3A2010+Excavations&path=%2FAgora%2FPDFs%2FReports%2F2010+Excavations.pdf"
+    },
+    {
+      "id": "agora-season2021",
+      "title": "ASCSA, Athenian Agora excavation summary, 2021",
+      "url": "https://www.agathe.gr/file?field=PDF&id=Agora%3AReport%3A2021+Excavations&path=%2FAgora%2FPDFs%2FReports%2F2021+Excavations.pdf"
+    },
+    {
+      "id": "agora-shear84",
+      "title": "T. L. Shear Jr., The Athenian Agora, Excavations of 1980–1982, Hesperia 53 (1984)",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf"
+    }
+  ],
+  "finds": [
+    {
+      "id": "agora-north-block",
+      "name": "Four-house block below the Areopagus",
+      "area": "Areopagus north foot",
+      "kind": "block",
+      "period": "Second quarter of fifth century BCE onward",
+      "fit": "compatible",
+      "location": "Between two uphill lanes south of the Agora’s South Street. Plate 16 locates it against South Stoa I.",
+      "evidence": "Approximately 25 × 22 m with an axial north–south party wall. Likely four units at first. Main bases include closely fitted, tool-marked polygonal Acropolis limestone. Partition bases use clay-bedded rubble. Sun-dried brick above, rolled clay inside and cobbles in some courts.",
+      "limits": "Plate 17 restores lost walls. Do not count the block in addition to its four units. Stucco, fixed hearths and upper floors are unconfirmed. The southwest split is secondary.",
+      "sources": [
+        "agora-thompson59",
+        "agora-nevett"
+      ],
+      "locator": "Thompson pp. 99–102, pls. 16–17, 19b, 20. Nevett p. 376, fig. 7 shows a later reading."
+    },
+    {
+      "id": "agora-north-ne",
+      "name": "Northeast house with a single porch support",
+      "area": "Areopagus north foot",
+      "kind": "house",
+      "period": "Fifth to fourth centuries BCE",
+      "fit": "compatible",
+      "location": "Northeast corner of the four-house block. Faces the eastern lane.",
+      "evidence": "Entry lobby with staggered openings interrupts views into the court. One support midway along the court’s west porch. The two eastern units are reported as 11 × 11.10 and 11 × 11.90 m.",
+      "limits": "Read the paired dimensions against the scale bar before assigning them. A small fourth-century deposit with ivory objects and coins postdates 406. No evidence for an encircling colonnade.",
+      "sources": [
+        "agora-thompson59",
+        "agora-nevett"
+      ],
+      "locator": "Thompson pp. 100–101, 103, pls. 17, 20–21. Nevett p. 376, fig. 7."
+    },
+    {
+      "id": "agora-north-se",
+      "name": "Southeast house on the eastern lane",
+      "area": "Areopagus north foot",
+      "kind": "house",
+      "period": "Fifth to fourth centuries BCE",
+      "fit": "compatible",
+      "location": "South of the northeast unit, east of the common spine, beside the lane pit.",
+      "evidence": "The reconstructed plan has an east entry, a passage leading inward, small rooms around a court and a common boundary with the unit north of it. The pit south of the entry anchors the door side.",
+      "limits": "Wall continuations and a porch drawn by analogy carry less weight than the adjacent northeast porch. Keep a clear lane frontage.",
+      "sources": [
+        "agora-thompson59"
+      ],
+      "locator": "pp. 100–101, pls. 16–17, 21a"
+    },
+    {
+      "id": "agora-north-nw",
+      "name": "Northwest house overlooking the western lane",
+      "area": "Areopagus north foot",
+      "kind": "house",
+      "period": "Fifth to fourth centuries BCE",
+      "fit": "compatible",
+      "location": "West of the spine, north end of the block.",
+      "evidence": "Thompson restores a western street entrance and an asymmetric group of rooms adjoining a court on the shared wall side.",
+      "limits": "Northern remains suffered especially from modern foundations. Separate restored partitions from surviving socles. No secure room uses.",
+      "sources": [
+        "agora-thompson59"
+      ],
+      "locator": "pp. 99–101, pls. 16–17, 19b"
+    },
+    {
+      "id": "agora-north-sw",
+      "name": "Southwest house with storage and cooking finds",
+      "area": "Areopagus north foot",
+      "kind": "house",
+      "period": "Fifth-century BCE block, later subdivision",
+      "fit": "compatible",
+      "location": "South of northwest house along the west lane. Includes the area subsequently split into two units.",
+      "evidence": "Five jar beddings cluster in a square store. Immediately north lay clay grills, round Ø 0.33 m and rectangular 0.19 × 0.235 m. Nine loomweights came from a street room midway down the west frontage.",
+      "limits": "Date the individual objects and subdivision separately before placing furniture. A fieldstone substrate could support a dining floor but does not identify an andron.",
+      "sources": [
+        "agora-thompson59"
+      ],
+      "locator": "pp. 100–101, n. 21, pls. 17, 22e. Grills P 26165 and P 26166."
+    },
+    {
+      "id": "agora-north-annexes",
+      "name": "Southern hillside annexes",
+      "area": "Areopagus north foot",
+      "kind": "block",
+      "period": "Classical occupation, unit boundaries unresolved",
+      "fit": "uncertain",
+      "location": "Cut into the slope immediately south of the main four-unit group.",
+      "evidence": "Two smaller sets of rooms step into the hill along the southern edge. The restored plan shows their relationship to the narrow streets.",
+      "limits": "Independent dwellings and extensions of the two adjacent homes are competing interpretations. Avoid adding two counted households.",
+      "sources": [
+        "agora-thompson59"
+      ],
+      "locator": "p. 100, pls. 16–17"
+    },
+    {
+      "id": "agora-north-pit-court",
+      "name": "Stone-lined pit in northeast court",
+      "area": "Areopagus north foot",
+      "kind": "context",
+      "period": "Filled late fifth century BCE",
+      "fit": "uncertain",
+      "location": "Within northeast house court.",
+      "evidence": "Internal opening 0.82 × 1.30 m, depth 0.60 m. Unplastered stone lining, darkened bottom, pottery-bearing fill.",
+      "limits": "Possible waste pit. Do not show a water cistern or assume the pit remained open in 406.",
+      "sources": [
+        "agora-thompson59"
+      ],
+      "locator": "pp. 101–102, pl. 21b"
+    },
+    {
+      "id": "agora-north-pit-lane",
+      "name": "Stone-lined pit at southeast door",
+      "area": "Areopagus north foot",
+      "kind": "context",
+      "period": "Filled late fifth century BCE",
+      "fit": "uncertain",
+      "location": "Eastern side lane, just south of the southeast house entrance.",
+      "evidence": "Internal dimensions 1.10 × 1.70 m and 1.15 m deep. Unplastered, eventually filled with earth and potsherds.",
+      "limits": "Function and year of closure uncertain. Keep walking surface continuous unless a cover can be justified.",
+      "sources": [
+        "agora-thompson59"
+      ],
+      "locator": "pp. 101–102, pl. 21a"
+    },
+    {
+      "id": "agora-east-lane",
+      "name": "Eastern lane below South Stoa I",
+      "area": "Areopagus north foot",
+      "kind": "street",
+      "period": "Fifth century BCE and later",
+      "fit": "compatible",
+      "location": "Along the east frontage of the four-house block, reaching the south road opposite the middle of the stoa.",
+      "evidence": "About 3 m across. Gravel with rough stone steps on steep sections. Buried terracotta drains belong to different periods. No reported wheel ruts.",
+      "limits": "Thompson revised his 1959 claim. The stoa stair overlies the original floor and doorway sockets. End this lane at South Street in 406 without a stepped passage through the stoa.",
+      "sources": [
+        "agora-thompson59",
+        "agora-thompson68"
+      ],
+      "locator": "1959 pp. 99–100, pl. 16. Revised 1968 p. 46, fig. 2."
+    },
+    {
+      "id": "agora-west-lane",
+      "name": "Western lane and service trench",
+      "area": "Areopagus north foot",
+      "kind": "street",
+      "period": "Fifth century BCE and later",
+      "fit": "compatible",
+      "location": "Between the west pair of houses and the next block, rising south from the road behind the stoa.",
+      "evidence": "Approximately 3 m wide. Gravel and local steps, with a trench interpreted as carrying a supply line from higher ground.",
+      "limits": "Pipe date and exact source unresolved. Earlier unlined pit belongs to pre-Persian use. Avoid a through cart route.",
+      "sources": [
+        "agora-thompson59"
+      ],
+      "locator": "pp. 99–101, pls. 16–17"
+    },
+    {
+      "id": "agora-south-road",
+      "name": "South Street behind South Stoa I",
+      "area": "Areopagus north foot",
+      "kind": "street",
+      "period": "Pre-Classical route, late fifth-century BCE surfaces",
+      "fit": "compatible",
+      "location": "East–west along the Agora’s south edge, from the southwest junction toward the Panathenaic Way.",
+      "evidence": "Gravel road varying from 5 to 10 m, about 6 m typical. Near west end some 1.5 m lateral strips on rough masonry curbs. Local clay and gravel fills accommodate new buildings.",
+      "limits": "Do not project the strips along its entire length. The large poros aqueduct and later open gutter date to the fourth century. Southwest entry stair barriers belong to the second century BCE.",
+      "sources": [
+        "agora-thompson68",
+        "agora-thompson59"
+      ],
+      "locator": "1968 pp. 56–58, fig. 3, pl. 16. 1959 p. 99, pl. 16."
+    },
+    {
+      "id": "agora-north-two-room",
+      "name": "Two-room house across eastern lane",
+      "area": "Areopagus north foot",
+      "kind": "house",
+      "period": "Early fourth to third century BCE",
+      "fit": "excluded",
+      "location": "East side of lane across from the four-house block’s southeast corner.",
+      "evidence": "5.80 × 10.40 m. Crosswall and internal door separate two equal rooms. Successive floor renewals.",
+      "limits": "Nearby construction resembles the earlier homes, but the excavator dates this building after 406. Keep its footprint out of the fifth-century layer.",
+      "sources": [
+        "agora-thompson59"
+      ],
+      "locator": "Thompson 1959, p. 103 (PDF page 13), opening paragraph, pls. 16, 20c."
+    },
+    {
+      "id": "agora-north-poros",
+      "name": "Hillside poros building, proposed meeting room",
+      "area": "Areopagus north foot",
+      "kind": "context",
+      "period": "Fourth century BCE",
+      "fit": "excluded",
+      "location": "Mid-slope above the four-house block, on its own east–west alignment.",
+      "evidence": "Southwest corner cut into slope, four poros footing blocks and one orthostate. Three housings about 1.65 m apart may have seated bench supports.",
+      "limits": "Function speculative. Distinct from the earlier large Poros Building west of the hill.",
+      "sources": [
+        "agora-thompson59"
+      ],
+      "locator": "pp. 98–99, pl. 16"
+    },
+    {
+      "id": "agora-ne-east",
+      "name": "Eastern court house above the Agora",
+      "area": "Northeast Areopagus terrace",
+      "kind": "house",
+      "period": "Built c. 475–450 BCE, altered late fourth century BCE",
+      "fit": "compatible",
+      "location": "East end of Shear’s three-house terrace beneath the northeast corner of the later Roman complex. Street along north.",
+      "evidence": "All four outer walls define about 12.60 m east–west by 12.10 m north–south. North and east sides preserve blue Acropolis limestone in polygonal masonry. Likely mudbrick on a low socle. Court with small surrounding rooms.",
+      "limits": "Partitions survive only as fragments. Omit later conglomerate and poros orthostates, northeast room encroaching on the street and late pyre. Figure 4 shows a much later state.",
+      "sources": [
+        "agora-shear73"
+      ],
+      "locator": "pp. 147, 150–151, figs. 4–5, nn. 65–68"
+    },
+    {
+      "id": "agora-ne-west",
+      "name": "Western house with hearth and well",
+      "area": "Northeast Areopagus terrace",
+      "kind": "house",
+      "period": "Early fifth century BCE, rebuilt after 480, late fifth-century alterations",
+      "fit": "compatible",
+      "location": "Westernmost of the 1971 group, along the north-facing rock scarp.",
+      "evidence": "An irregular court has a stone-lined well at southeast. Polygonal wall fabric and compact clay floors. The middle east room measures 2.70 × 4.30 m. Its doorway is south of centre. Lowest floor has a central mudbrick hearth 0.82 × 0.57 × 0.095 m.",
+      "limits": "Only eastern rooms securely restorable. Hearth survival to 406, dining use and a five-couch furnishing scheme are uncertain.",
+      "sources": [
+        "agora-shear73"
+      ],
+      "locator": "pp. 147, 150, figs. 4–5, pl. 31a"
+    },
+    {
+      "id": "agora-ne-west-tank",
+      "name": "Western house terrace cut and tank",
+      "area": "Northeast Areopagus terrace",
+      "kind": "water",
+      "period": "Closing years of fifth century BCE",
+      "fit": "uncertain",
+      "location": "Southeast room in the western house, against the enlarged southern terrace.",
+      "evidence": "Cutback into the hill and poros wall. Quarry waste raised northern floors. Plastered tank measures 2.13 × 1.32 m and at least 0.45 m deep.",
+      "limits": "Change may fall after 406. Function as a production basin unproven. Model a separate state from the earlier floor and hearth.",
+      "sources": [
+        "agora-shear73"
+      ],
+      "locator": "p. 150, fig. 5, n. 63"
+    },
+    {
+      "id": "agora-ne-centre",
+      "name": "Early plots below the central mosaic house",
+      "area": "Northeast Areopagus terrace",
+      "kind": "block",
+      "period": "Second quarter of fifth century BCE, later merger",
+      "fit": "compatible",
+      "location": "Between east and west houses, beneath central court of later plan.",
+      "evidence": "Fifth-century rebuilding left sparse walls. An earlier wall and gutter below the later court suggest at least two plots before consolidation.",
+      "limits": "Occupation is supported but plot geometry is fragmentary. Do not substitute the large dining house plan.",
+      "sources": [
+        "agora-shear73"
+      ],
+      "locator": "pp. 150–152, 154, fig. 5"
+    },
+    {
+      "id": "agora-ne-alley",
+      "name": "Earlier terraced alley alignment",
+      "area": "Northeast Areopagus terrace",
+      "kind": "street",
+      "period": "Before later Classical consolidation",
+      "fit": "uncertain",
+      "location": "Beneath the later central court, west of the passage by the east house.",
+      "evidence": "A stone gutter by an earlier wall suggests a prior street alignment about 7 m farther west than the lane in the restored late plan.",
+      "limits": "Only a local alignment survives. Verify occupation date and lateral extent before joining it to another street.",
+      "sources": [
+        "agora-shear73"
+      ],
+      "locator": "pp. 151–152, figs. 4–5"
+    },
+    {
+      "id": "agora-ne-mosaic",
+      "name": "Combined central property with mosaic dining floor",
+      "area": "Northeast Areopagus terrace",
+      "kind": "house",
+      "period": "Developed form c. 325 BCE",
+      "fit": "excluded",
+      "location": "Between west and east houses on the 1971 terrace, across earlier plots.",
+      "evidence": "The later complex spans about 25 × 19 m. Southeast dining room with 4.40 m sides and raised couch border. A second decorated room lies on the west.",
+      "limits": "The floor sequence and pyre indicate later remodeling. Do not backdate this frequently illustrated interior to the fifth century.",
+      "sources": [
+        "agora-shear73"
+      ],
+      "locator": "pp. 152–154, figs. 4–5, pl. 31b, nn. 72–73"
+    },
+    {
+      "id": "agora-industrial-a",
+      "name": "House A at the end of the lane",
+      "area": "Industrial district west of Areopagus",
+      "kind": "house",
+      "period": "Mid fifth century BCE, altered c. 400 BCE",
+      "fit": "compatible",
+      "location": "Built across the valley lane, abutting the east wall of B. Ditch to east, M opposite.",
+      "evidence": "North wall just under 6 m, 1.25 m doorway set 1.50 m west of the northeast corner. Strong limestone corner, rubble socle standing 0.45 m above grade. Narrow west passage, east room 3.90 m wide and smoothed red clay floor.",
+      "limits": "Keep the original east line. The built drain later clipped this wall, raised the floor and introduced mixed checkerboard masonry. Southern extent unresolved.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 188–195, figs. 7–9, pls. 65–66"
+    },
+    {
+      "id": "agora-industrial-b",
+      "name": "House B above the valley roadway",
+      "area": "Industrial district west of Areopagus",
+      "kind": "house",
+      "period": "First half of fifth century BCE",
+      "fit": "compatible",
+      "location": "West of the lane, between C to north and A to southeast.",
+      "evidence": "East retaining wall runs over 21.50 m. Floor 0.90 m above former road. Brick begins about 0.30 m above that interior level. Polygonal limestone below, with a rougher buried inner face. Shared wall with C.",
+      "limits": "External yellow clay floor may mark a yard. A garden is conjectural. Post-drain subdivision, displaced channels and Roman overbuild obscure room layout.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 195–201, figs. 7, 10, pl. 67a"
+    },
+    {
+      "id": "agora-industrial-c",
+      "name": "House C at the westward bend",
+      "area": "Industrial district west of Areopagus",
+      "kind": "house",
+      "period": "Before mid fifth century BCE through fourth century",
+      "fit": "compatible",
+      "location": "Between B and D. Northwest entrance on the bend, east frontage to drainage lane.",
+      "evidence": "Approximate lengths E 18.40, W 15.90, N 17.10, S 14.40 m. Western angles about 96°. Stone bases 0.45 m thick. A 2 m corridor serves rooms 10–11 and the east-offset earthen court, 6.25 × 5 m along its axes. Ten rooms besides court and passage.",
+      "limits": "Use upper plan of fig. 11 only. Southeast corner obscured. Court well date and room functions uncertain. Omit later pebble floors, extension into corridor and hypothetical colonnade.",
+      "sources": [
+        "agora-young",
+        "agora-nevett"
+      ],
+      "locator": "Young pp. 202–210, 226–228, fig. 11 upper. Nevett pp. 376–377, fig. 8."
+    },
+    {
+      "id": "agora-industrial-c-drain",
+      "name": "House C roof-tile drains",
+      "area": "Industrial district west of Areopagus",
+      "kind": "water",
+      "period": "Fifth-century fabric with subsequent modifications",
+      "fit": "compatible",
+      "location": "Room 6 east of House C court, discharging toward the roadway.",
+      "evidence": "Two elevations. Inverted roof tiles beneath the floor by the south partition may channel court runoff. A separate higher drain lies near the north wall.",
+      "limits": "Follow the lane slope. The later built drain inlet is evidence for continuity, not an element of the fifth-century outlet. Well and cistern fittings require separate dating.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 205–207, fig. 11"
+    },
+    {
+      "id": "agora-industrial-d",
+      "name": "House D between bend and open square",
+      "area": "Industrial district west of Areopagus",
+      "kind": "house",
+      "period": "Probably before mid fifth century BCE, later converted",
+      "fit": "compatible",
+      "location": "Immediately north of C, south of small square, flanked by main street and former drain lane.",
+      "evidence": "Irregular envelope at most 13.50 m east–west by 10.40 m north–south. Southern court 4.30 × 4.80 m with front passage 1.20 m wide and southeast exit. Room 3 north of court 5.20 × 4.60 m on axes. Mudbrick, stone bases, clay floors.",
+      "limits": "Do not add later communication to C, workshop conversion or reuse the Geometric well in room 6. Burned hollow covered by a new floor before drain construction.",
+      "sources": [
+        "agora-young",
+        "agora-nevett"
+      ],
+      "locator": "Young pp. 217–219, 221–224, n. 98, fig. 11 upper. Nevett p. 376."
+    },
+    {
+      "id": "agora-industrial-e",
+      "name": "House E on the street retaining wall",
+      "area": "Industrial district west of Areopagus",
+      "kind": "house",
+      "period": "Fifth century BCE before built drain",
+      "fit": "compatible",
+      "location": "North of the small square, sharing its north boundary with F.",
+      "evidence": "Rectangular plan 5.50 m east–west by 7.80 m north–south. West side founded on a street retaining wall. East base in limestone by an older gutter. Two floor remnants at different heights.",
+      "limits": "Could be part of F. No reliable partitions or column bases. Floor fragments do not prove two storeys.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 228–229, fig. 7"
+    },
+    {
+      "id": "agora-industrial-f",
+      "name": "Workshop F with sunken vat",
+      "area": "Industrial district west of Areopagus",
+      "kind": "workshop",
+      "period": "Mid fifth century BCE onward",
+      "fit": "compatible",
+      "location": "North of E between the street and drainage line.",
+      "evidence": "Early rubble enclosure 3.90 m internally north–south and 3.25 m across at south. A plastered trough about 0.36 m wide and 0.40 m deep appears continuous around three sides, leaving 2.55 m of central floor at south.",
+      "limits": "Distinguish later individual vats A–G. Southern growth uncertain. Pigment in underlying fill cannot establish what the occupants processed.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 229–233, fig. 14, pl. 74c"
+    },
+    {
+      "id": "agora-industrial-vat-north",
+      "name": "Deep tank north of Workshop F",
+      "area": "Industrial district west of Areopagus",
+      "kind": "workshop",
+      "period": "After construction of south branch c. 400 BCE or later",
+      "fit": "excluded",
+      "location": "Immediately north across a poros dividing wall from F.",
+      "evidence": "Waterproof tank 3.40 × 1.53 m with connecting trough at a higher level. Its east side depends on the built drain wall.",
+      "limits": "Later installation. No evidence to extend F’s early continuous trough across this partition.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "p. 233, pl. 74d"
+    },
+    {
+      "id": "agora-industrial-g",
+      "name": "Workshop G on the west side",
+      "area": "Industrial district west of Areopagus",
+      "kind": "workshop",
+      "period": "Possible fifth-century core, fourth-century marble work",
+      "fit": "uncertain",
+      "location": "West side of the Street of the Marble Workers opposite the workshop strip.",
+      "evidence": "About 10.10 m of east street edge recorded in foundation packing. Fine polygonal work may predate the paved yard. Only the eastern part was cleared.",
+      "limits": "The securely identified marble-working phase is fourth-century. Keep the shed, paved work yard and conjectured sculptor out of a definite 406 reconstruction.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 234–236, figs. 1, 5"
+    },
+    {
+      "id": "agora-industrial-h",
+      "name": "Piraeus frontage H",
+      "area": "Industrial district west of Areopagus",
+      "kind": "workshop",
+      "period": "Fourth century BCE or earlier",
+      "fit": "uncertain",
+      "location": "South side of Piraeus Street at the divergence of street and drain, west of the later bridge.",
+      "evidence": "A strip of floor at the north edge contains marble fragments and powder. The Greek street limit is identifiable below the Roman property.",
+      "limits": "The floor elevation matches a fourth-century level and most of the building is concealed. Do not derive an entire sculptor’s shop from the strip.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "p. 229, pl. 57c"
+    },
+    {
+      "id": "agora-industrial-j",
+      "name": "House J below the Poros Building",
+      "area": "Industrial district west of Areopagus",
+      "kind": "house",
+      "period": "Probably early fifth century BCE, apparently vacated mid-century",
+      "fit": "uncertain",
+      "location": "East side of the old lane between K and the Poros Building.",
+      "evidence": "West wall survives for 5.30 m. A possible partition lies 3.90 m east. South wall preserves 5.40 m and a 1.20 m doorway.",
+      "limits": "Pit fill suggests abandonment when the larger building was erected. Its possible reuse as an annex is unresolved. Exclude an active independent home pending review.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 236–238, fig. 7, pl. 75a"
+    },
+    {
+      "id": "agora-industrial-k",
+      "name": "House K in the rock cutting",
+      "area": "Industrial district west of Areopagus",
+      "kind": "house",
+      "period": "Third quarter of fifth century BCE, conversion early fourth century",
+      "fit": "compatible",
+      "location": "East side of lane opposite C and D, south of J.",
+      "evidence": "West frontage 8.60 m. Four spaces including possible northeast court with well. Northern entry about 1.50 m wide near east scarp. Limestone bases 0.45 m thick and 0.60 m high supporting mudbrick. East–west walls butt into earlier north–south runs.",
+      "limits": "Retain separate southern rooms. Marble-chip bins, closed well and later tiled basin array postdate the domestic layout. East closure uncertain.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 238–245, figs. 7, 16–17, pls. 75–78"
+    },
+    {
+      "id": "agora-industrial-k-well",
+      "name": "Tile-lined well in House K",
+      "area": "Industrial district west of Areopagus",
+      "kind": "water",
+      "period": "Fifth century BCE, filled early fourth",
+      "fit": "compatible",
+      "location": "Northeast space of House K.",
+      "evidence": "Late fifth-century water jars at bottom. Curved well lining reconstructed from fragments with a square lifting hole. Surviving tile 0.573 m tall and chord 0.89 m.",
+      "limits": "Do not interpret tile chord as well diameter. No surviving evidence for a roofed lifting apparatus.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 242–243, n. 118, pl. 77a, A 1370"
+    },
+    {
+      "id": "agora-industrial-l",
+      "name": "House L with four roadside post settings",
+      "area": "Industrial district west of Areopagus",
+      "kind": "house",
+      "period": "Pre-drain, fifth century BCE",
+      "fit": "compatible",
+      "location": "Opposite C, immediately south of K on the rising east side.",
+      "evidence": "At least 7.60 m of west wall. Polygonal limestone abutting scarp. Four sockets in sloping rock beyond the frontage indicate timber supports, filled when the built drain was installed.",
+      "limits": "Span, height and use of that timber structure unknown. Omit speculative balcony and later terrazzo and clay-processing apparatus.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 246–249, fig. 7, pls. 79–80"
+    },
+    {
+      "id": "agora-industrial-m",
+      "name": "Early room east of the ditch at M",
+      "area": "Industrial district west of Areopagus",
+      "kind": "house",
+      "period": "Probably early fifth century BCE",
+      "fit": "uncertain",
+      "location": "Opposite A, east of the earlier channel.",
+      "evidence": "A west wall 7.70 m long turns east at both ends toward the hillside. Earlier ceramics came from behind the wall.",
+      "limits": "The early room may have been a workshop. Its survival in 406 is uncertain. Later covered shaft and tank do not define the early plan.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 250–252, figs. 7, 18"
+    },
+    {
+      "id": "agora-industrial-no",
+      "name": "Earlier occupation beneath Roman Houses N and O",
+      "area": "Industrial district west of Areopagus",
+      "kind": "block",
+      "period": "Fifth to fourth centuries BCE",
+      "fit": "uncertain",
+      "location": "Hillside just west of Areopagus Street, beneath later N and O.",
+      "evidence": "Earlier masonry partly retained in the later west wall. Additional wall fragments at bedrock and wells filled at the end of the fifth century.",
+      "limits": "Number and plans of Classical dwellings unknown. Do not transpose the atria, upper floors or wells of the later Roman occupation.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 252–253, 272–276, figs. 1, 24"
+    },
+    {
+      "id": "agora-poros",
+      "name": "Large Poros Building west of the Areopagus",
+      "area": "Industrial district west of Areopagus",
+      "kind": "block",
+      "period": "Mid to late fifth century BCE onward",
+      "fit": "compatible",
+      "location": "South of Piraeus Street, east of the early channel, across from F and E.",
+      "evidence": "Length 37.56 m, width 16.50 m at south. Five western and three eastern rooms along a corridor. South yard 11.60 m deep tapering from 15.60 to 14.80 m. Poros, polygonal limestone and 0.45 m rubble partitions probably carrying mudbrick.",
+      "limits": "Use as a parcel constraint. Prison and commercial identifications are debated. Northern access likely, secondary approach from square unproven.",
+      "sources": [
+        "agora-young",
+        "agora-season2006"
+      ],
+      "locator": "Young pp. 168–175, n. 53, figs. 5–6, pls. 59–60. 2006 summary, discussion of the Strategeion."
+    },
+    {
+      "id": "agora-poros-annex",
+      "name": "Northeast annex and marble floors",
+      "area": "Industrial district west of Areopagus",
+      "kind": "workshop",
+      "period": "Mid fifth-century BCE north wall, stone working from end of century",
+      "fit": "uncertain",
+      "location": "Projects north and east from the large Poros Building, facing Piraeus Street.",
+      "evidence": "Differently aligned complex of about 12 × 8 m as excavated. Footing chips and pottery date the north wall. Marble powder and working debris accumulated over the area.",
+      "limits": "Relationship to main structure unknown. Eastern limit and four-room restoration tentative. Avoid assuming fully active marble work by 406.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 170, 175–178, fig. 5, pl. 62b"
+    },
+    {
+      "id": "agora-corner-house",
+      "name": "House northwest of Marble Workers crossing",
+      "area": "Industrial district west of Areopagus",
+      "kind": "house",
+      "period": "Fifth century BCE with fourth-century extension",
+      "fit": "compatible",
+      "location": "Northwest corner at Piraeus Street and Street of the Marble Workers.",
+      "evidence": "Fifth-century east wall faces north–south route. A marked rise from the lower route to Piraeus Street can be inferred from road levels.",
+      "limits": "Omit later southward extension of about 2 m. No intact stair flight. Other edges need independent control.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 164–165, pl. 58b"
+    },
+    {
+      "id": "agora-piraeus",
+      "name": "Piraeus Street at industrial district",
+      "area": "Industrial district west of Areopagus",
+      "kind": "street",
+      "period": "Fifth century BCE and later",
+      "fit": "compatible",
+      "location": "Across the valley from the west towards the southwest Agora intersection, north of the Poros Building and H.",
+      "evidence": "Through route crossing the Street of the Marble Workers. Layers of compacted road material and adjacent walls constrain the approach to the crossing.",
+      "limits": "The 8.60 m dimension comes from a later bridge. Width of this street in 406 should vary with the early building lines. Many exposures stop at Roman layers.",
+      "sources": [
+        "agora-young",
+        "agora-shear69"
+      ],
+      "locator": "Young pp. 149–153, fig. 4. Shear pp. 382–384, fig. 1."
+    },
+    {
+      "id": "agora-marble-workers",
+      "name": "Street of the Marble Workers and west bend",
+      "area": "Industrial district west of Areopagus",
+      "kind": "street",
+      "period": "Early fifth century BCE at the bend",
+      "fit": "compatible",
+      "location": "Southwest from the market across Piraeus Street. Curves west between House D and the hillside, passing C.",
+      "evidence": "About 4 m on main run, narrowing near the crossing to roughly 2.80 m. Six road layers at bend. West arm rises toward Hill of the Nymphs, diverging from the low lane.",
+      "limits": "Descriptive modern name. Exact gate connection unverified. Omit later curved conglomerate parapet, fourth-century channel and Roman relocation over the drain.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 160–165, figs. 1, 5, 7"
+    },
+    {
+      "id": "agora-industrial-square",
+      "name": "Small square at fork",
+      "area": "Industrial district west of Areopagus",
+      "kind": "street",
+      "period": "Fifth century BCE",
+      "fit": "compatible",
+      "location": "About 50 m south of Piraeus crossing. Gap between D and E facing southwest end of Poros Building.",
+      "evidence": "Open space separates main arm and lower access lane. The report gives 7.60 m in the street account and 8.20 m between houses in the House E account.",
+      "limits": "Check the measurement axes on plan. A level change is likely. No ramp or stair survives to fix its form.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 161, 218 n. 99, 228, figs. 5, 7"
+    },
+    {
+      "id": "agora-industrial-lane",
+      "name": "Dead-end lane at A",
+      "area": "Industrial district west of Areopagus",
+      "kind": "street",
+      "period": "Mid to late fifth century BCE",
+      "fit": "compatible",
+      "location": "From the small square down the gap between B–D on west and J–L on east, ending at A.",
+      "evidence": "Irregular strip approaching 5 m between C and L. Adjacent doorways and frontage lines imply pedestrian access sharing space with water discharge. A had already closed the route south.",
+      "limits": "Full width is not clear walking width. Lost surfacing and an uncertain east edge south of L. Do not send carts through to Melite.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 161–162, 187–191, figs. 7, 11 upper"
+    },
+    {
+      "id": "agora-early-cut",
+      "name": "Rock-cut channel before the masonry drain",
+      "area": "Industrial district west of Areopagus",
+      "kind": "water",
+      "period": "In place by mid fifth century BCE",
+      "fit": "compatible",
+      "location": "East of A and west of M, converging northward with the line of the later built drain.",
+      "evidence": "Bedrock cut measured locally 1.40 m across and 3.50 m deep. Older fill also observed near E. This bypass explains the building lot across the valley.",
+      "limits": "The cut dimensions do not establish visible water depth. Walling, covers and bank access unverified. No perennial stream inferred.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 190–191, 253–255, figs. 7, 18"
+    },
+    {
+      "id": "agora-south-drain",
+      "name": "Built south branch and corbelled crossing",
+      "area": "Industrial district west of Areopagus",
+      "kind": "water",
+      "period": "Around 400 BCE or shortly afterward in Young’s chronology",
+      "fit": "excluded",
+      "location": "Valley floor between A and M, skirting C and D then beside the Poros Building, under Piraeus Street.",
+      "evidence": "Masonry channel conforms to the existing house plots. At Piraeus Street a corbelled section of poros and conglomerate carries the road for 8.60 m.",
+      "limits": "Conservative exclusion for 406 based on associated fills, not a precise construction year. This applies only to the south branch and its bridge. Use the rock cutting and older lane.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 151–153, 255–258, figs. 4, 19–22"
+    },
+    {
+      "id": "agora-east-stair-alley",
+      "name": "Alley toward rock-cut ascent",
+      "area": "Industrial district west of Areopagus",
+      "kind": "street",
+      "period": "Pre-Hellenistic passage, first date uncertain",
+      "fit": "uncertain",
+      "location": "Leaves lower lane near north end of B, passing north of the older cemetery and crossing Areopagus Street toward a rock-cut stair.",
+      "evidence": "A lateral drain tracks a plausible pedestrian connection from valley to hill. Later wall beddings cut across the channel at the bottom.",
+      "limits": "Drain line alone is insufficient to fix a fifth-century surface, width or continuity to the top.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "p. 166, figs. 1, 5"
+    },
+    {
+      "id": "agora-nymphs-alley",
+      "name": "Hillside alley west of C",
+      "area": "Industrial district west of Areopagus",
+      "kind": "street",
+      "period": "Possible fifth or fourth century BCE",
+      "fit": "uncertain",
+      "location": "South from western branch above the bend, just east of an unfinished chamber tomb on Hill of the Nymphs.",
+      "evidence": "Tile drain, worn bedrock and stretches of western retaining wall indicate pedestrian access toward southern house plots.",
+      "limits": "The wall was repaired in Roman times. Do not force a junction across the higher slope without survey.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 166, 253, fig. 1"
+    },
+    {
+      "id": "agora-melite-line",
+      "name": "Melite Street corridor",
+      "area": "Industrial district west of Areopagus",
+      "kind": "street",
+      "period": "Possible Classical route",
+      "fit": "uncertain",
+      "location": "West of the industrial valley, between Hill of the Nymphs and west of Hephaisteion.",
+      "evidence": "A recorded short stretch and a north–south drain trace support a corridor toward the Pnyx gap, outside the market.",
+      "limits": "Most of the proposed alignment lies under modern development. Later obstacles at other streets do not prove compulsory use by carts in 406.",
+      "sources": [
+        "agora-young"
+      ],
+      "locator": "pp. 167–168, fig. 3 and n. 51. The figure represents a Roman context."
+    },
+    {
+      "id": "agora-mikion",
+      "name": "Marble-working house called Mikion and Menon",
+      "area": "Southwest Agora",
+      "kind": "house",
+      "period": "Second quarter of fifth century BCE, remodeled after the 420s",
+      "fit": "compatible",
+      "location": "Acute corner opposite the triangular sanctuary at the South Street junction. Agora grid F 16.",
+      "evidence": "Corner span 19.75 m. Southeast wall preserves 8 m of 0.55 m high polygonal limestone under likely mudbrick. Smooth interior, projecting rougher street face. Marble-working debris in successive floors. Light partitions between rooms 8–10 and 5–7, floors raised 0.20–0.25 m in second phase.",
+      "limits": "First remodeling may straddle 406. Preserve projecting room 4 corner. Later squared conglomerate and court cisterns postdate 406. Inscribed objects identify users at different times.",
+      "sources": [
+        "agora-shear69",
+        "agora-miller"
+      ],
+      "locator": "Shear pp. 383–391, figs. 1–2, pls. 101–102. Miller fig. 1, F 16:8."
+    },
+    {
+      "id": "agora-mikion-six",
+      "name": "Possible separate shop by the marble workers",
+      "area": "Southwest Agora",
+      "kind": "workshop",
+      "period": "Late fifth-century BCE phase II",
+      "fit": "uncertain",
+      "location": "Room 6 adjoining rooms 5 and 7 of Mikion complex.",
+      "evidence": "North wall aligns with new 5/7 divider. No demonstrated doorway into either adjacent room. Independent access from the street is plausible.",
+      "limits": "Could belong to another house. Keep the attribution and frontage provisional, counting the parcel only once.",
+      "sources": [
+        "agora-shear69"
+      ],
+      "locator": "pp. 386–387, fig. 1"
+    },
+    {
+      "id": "agora-mikion-alley",
+      "name": "Narrow passage at the marble workshop corner",
+      "area": "Southwest Agora",
+      "kind": "street",
+      "period": "Classical block, successive street levels",
+      "fit": "uncertain",
+      "location": "At the acute northeast corner of Mikion’s block where Piraeus and South Streets meet.",
+      "evidence": "Narrow lane joining the broader crossroads. The early acute footprint provides an alignment constraint opposite the sanctuary.",
+      "limits": "Later drain positions and wall shifts complicate exact offsets and width.",
+      "sources": [
+        "agora-shear69"
+      ],
+      "locator": "pp. 383–387, fig. 1, pl. 101"
+    },
+    {
+      "id": "agora-triangle",
+      "name": "Triangular sanctuary at the junction",
+      "area": "Southwest Agora",
+      "kind": "context",
+      "period": "Last three decades of fifth century BCE",
+      "fit": "compatible",
+      "location": "South margin of South Street near the fork, opposite the marble house.",
+      "evidence": "North wall approximately 8.67 m, east return 2.40 m preserved. Northeast inscribed boundary stone faces street. Clay floor about 0.83 m above adjacent fifth-century road, with local roadside curbing.",
+      "limits": "Reserve from housing. Exact year the stone was buried by resurfacing unclear. Function, cult and lost southern apex uncertain.",
+      "sources": [
+        "agora-lalonde",
+        "agora-thompson68",
+        "agora-shear69"
+      ],
+      "locator": "Lalonde pp. 124–129, figs. 1–2, pl. 35. Thompson fig. 8. Shear fig. 1."
+    },
+    {
+      "id": "agora-sw-entry",
+      "name": "Areopagus Street entering the square",
+      "area": "Southwest Agora",
+      "kind": "street",
+      "period": "Archaic to mid second century BCE on early line",
+      "fit": "compatible",
+      "location": "Northeast from Piraeus junction toward centre of Agora. Branch to western civic buildings.",
+      "evidence": "Early coarse cobbles over heavy packing, resurfacing with Pentelic chips around 430 BCE. Beneath later Middle Stoa. Route bends around a long base at the square entrance.",
+      "limits": "Follow the earlier, more easterly line. The westward diversion and steps belong to the Hellenistic reorganization.",
+      "sources": [
+        "agora-shear69",
+        "agora-season2007",
+        "agora-thompson68"
+      ],
+      "locator": "Shear pp. 415–416. 2007 Section Gamma. Thompson p. 57."
+    },
+    {
+      "id": "agora-sw-base",
+      "name": "Long entrance foundation",
+      "area": "Southwest Agora",
+      "kind": "context",
+      "period": "About 430 to mid fourth century BCE",
+      "fit": "compatible",
+      "location": "Across part of the southwest approach at the market mouth.",
+      "evidence": "9.80 × 2.25 m base footprint, founded through previous cobbling. Grading fill east, renewed road surface west.",
+      "limits": "Account for the obstruction. Identification as an earlier monument of the Eponymous Heroes is a proposal. Avoid duplicate statuary.",
+      "sources": [
+        "agora-shear69"
+      ],
+      "locator": "p. 416, discussion of rectangular monument"
+    },
+    {
+      "id": "agora-areopagus-route",
+      "name": "Areopagus Street along the western shoulder",
+      "area": "Southwest Agora",
+      "kind": "street",
+      "period": "Classical route, later revetment",
+      "fit": "compatible",
+      "location": "Southwest from Piraeus crossing toward the gap between Areopagus and Pnyx.",
+      "evidence": "About 4 m in the constriction. Road bends around a projecting spur. Rise as much as 4 m in first 50 m south of junction.",
+      "limits": "Do not apply the gradient uniformly. Detour lies partly under modern street. Existing checkerboard retaining wall need not belong to 406.",
+      "sources": [
+        "agora-young",
+        "agora-shear69"
+      ],
+      "locator": "Young pp. 145–149. Shear pp. 382–383, 395–396, fig. 3."
+    },
+    {
+      "id": "agora-simon-shop",
+      "name": "Shoemaker’s yard, conventionally called Simon’s",
+      "area": "Southwest Agora",
+      "kind": "workshop",
+      "period": "Late fifth to early fourth century BCE",
+      "fit": "compatible",
+      "location": "Just outside the southwest market boundary near the horos, under the later Middle Stoa’s northwest corner.",
+      "evidence": "Irregular yard and small rooms. Iron hobnails and small bone rings in later Classical levels. Black-glazed cup foot P 22998 bears the name Simon.",
+      "limits": "Neither occupant nor literary connection to Socrates is established. Southern extent incompletely excavated. Avoid importing a complete plan from a comparative house.",
+      "sources": [
+        "agora-thompson54",
+        "agora-graffiti",
+        "agora-simon"
+      ],
+      "locator": "Thompson pp. 51–55, fig. 1, pl. 13b. Agora XXI F 86, pl. 14. FHW reconstruction notes."
+    },
+    {
+      "id": "agora-simon-well",
+      "name": "Later well by the boundary houses",
+      "area": "Southwest Agora",
+      "kind": "water",
+      "period": "Latter fifth century BCE",
+      "fit": "compatible",
+      "location": "Southwest boundary complex of small yards and rooms, within the area explored in 1933.",
+      "evidence": "Later of two sequential wells yielded a terracotta water clock. Another shaft with early pottery had already closed around the Persian destruction.",
+      "limits": "Use only the later well as potentially working. Exact users and relation to the shoemaker uncertain. Do not show both wells operating.",
+      "sources": [
+        "agora-thompson54"
+      ],
+      "locator": "pp. 51–52, pl. 13b"
+    },
+    {
+      "id": "agora-strategeion",
+      "name": "Building traditionally called the Strategeion",
+      "area": "Southwest Agora",
+      "kind": "block",
+      "period": "First half of fifth century BCE onward",
+      "fit": "compatible",
+      "location": "South of Tholos. Western edge let into Kolonos Agoraios, eastern foundations over filled gully.",
+      "evidence": "Poros ashlar perimeter. Clay-bedded fieldstone partitions 0.40–0.45 m on bases about 0.60 m across. Individual terracotta drains run east. Interior floors over marble waste.",
+      "limits": "Commercial use proposed. Neither private ownership nor an office of generals is certain. Feature dates must be checked against room phases.",
+      "sources": [
+        "agora-season2006",
+        "agora-season2007"
+      ],
+      "locator": "2006 Strategeion area plan and excavation summary. 2007 Section Gamma, fig. 4."
+    },
+    {
+      "id": "agora-gamma-court",
+      "name": "Small buildings around the Gamma court",
+      "area": "Southwest Agora",
+      "kind": "block",
+      "period": "Fifth and fourth centuries BCE, later rebuilding",
+      "fit": "compatible",
+      "location": "Between the so-called Strategeion and cobbler complex, west of the original entrance route.",
+      "evidence": "Irregular early rubble buildings. Renewed excavation identifies three structures grouped around a common court.",
+      "limits": "Precise date of three-building arrangement unresolved. The short tile-lined shaft and its fourth-century contents cannot furnish all three buildings for 406.",
+      "sources": [
+        "agora-season2007",
+        "agora-season2009",
+        "agora-season2010"
+      ],
+      "locator": "2007 and 2009 Section Gamma, latter figs. 1–5. 2010 Section Delta."
+    },
+    {
+      "id": "agora-gamma-shaft",
+      "name": "Unfinished tile-lined court shaft",
+      "area": "Southwest Agora",
+      "kind": "water",
+      "period": "First half of fourth century BCE",
+      "fit": "excluded",
+      "location": "Common yard of the small Gamma buildings.",
+      "evidence": "Shaft about 3 m deep with no water or use deposit. Fill includes loomweights and a Panathenaic vessel fragment naming Dieitrephes, 384/3 BCE.",
+      "limits": "Treat as a later abandoned work. This evidence cannot support a working fifth-century well.",
+      "sources": [
+        "agora-season2009"
+      ],
+      "locator": "Section Gamma, figs. 2–5"
+    },
+    {
+      "id": "agora-delta-gravel",
+      "name": "Open gravel area south of Gamma",
+      "area": "Southwest Agora",
+      "kind": "context",
+      "period": "Classical levels",
+      "fit": "compatible",
+      "location": "West of future Middle Stoa, south of the Gamma courtyards.",
+      "evidence": "Shallow gravel with sparse evidence for occupation and low retaining walls.",
+      "limits": "Reserve space between built plots. Absence of surviving architecture does not demonstrate a formal plaza or cultivated garden. Exclude later terracotta drains.",
+      "sources": [
+        "agora-season2010"
+      ],
+      "locator": "Section Delta, pp. 3–4"
+    },
+    {
+      "id": "agora-poikile-street",
+      "name": "Road beside the west end of the Painted Stoa",
+      "area": "Northern Agora",
+      "kind": "street",
+      "period": "Mid fifth century BCE onward",
+      "fit": "compatible",
+      "location": "North from the northwest entrance, west of the Painted Stoa and shop row.",
+      "evidence": "Gravel surfaces stacked through many periods. The street defines the western frontage of shops and connects with the route in front of the western civic buildings.",
+      "limits": "The line shifted west and varied in width. Do not backdate Hellenistic gate architecture or Byzantine street edges.",
+      "sources": [
+        "agora-shear84",
+        "agora-season2010"
+      ],
+      "locator": "Shear figs. 1–4, discussion of north–south street, pp. 43–45. 2010 Section BZ."
+    },
+    {
+      "id": "agora-poikile-alley",
+      "name": "Rear service alley of the Painted Stoa",
+      "area": "Northern Agora",
+      "kind": "street",
+      "period": "Mid fifth century BCE onward",
+      "fit": "compatible",
+      "location": "Between the north wall of the stoa and modest private structures immediately behind it.",
+      "evidence": "An approximately 1.35 m gap in the later row appears equally narrow in the earlier rubble-wall phase. Walls parallel the stoa. Water pipe beneath.",
+      "limits": "Use as foot passage with the earlier rubble edge, not the later shop masonry. No demonstrated access to rear rooms.",
+      "sources": [
+        "agora-shear84"
+      ],
+      "locator": "pp. 43–44, 48–49, figs. 3–4"
+    },
+    {
+      "id": "agora-poikile-rubble",
+      "name": "Rubble buildings behind the Painted Stoa",
+      "area": "Northern Agora",
+      "kind": "block",
+      "period": "Mid fifth century BCE and later",
+      "fit": "compatible",
+      "location": "North edge of the service alley, under the Roman annex.",
+      "evidence": "Two wall remnants at right angles constrain the southern frontage and show that private construction adopted the stoa orientation.",
+      "limits": "No complete room or independent house count. Avoid copying later commercial partitions.",
+      "sources": [
+        "agora-shear84"
+      ],
+      "locator": "p. 48, fig. 4"
+    },
+    {
+      "id": "agora-poikile-commercial",
+      "name": "Commercial row along northbound road",
+      "area": "Northern Agora",
+      "kind": "block",
+      "period": "Late fifth or early fourth century BCE",
+      "fit": "uncertain",
+      "location": "North of the western end of the Painted Stoa. Sections BE and BZ, east side of street.",
+      "evidence": "At least six adjoining rooms with separate street access. Southern room 7.45 × 4.38 m, centre door about 1.89 m. Ashlar on public faces, small-stone partition and repeatedly refreshed clay floor.",
+      "limits": "Southern first floor was dated early fourth century. Work farther north suggests late fifth century. Reconcile per room before applying the full row or measured door to 406.",
+      "sources": [
+        "agora-shear84",
+        "agora-season2007",
+        "agora-season2009",
+        "agora-season2010",
+        "agora-season2021"
+      ],
+      "locator": "Shear pp. 43–45, n. 86. 2007 BZ North plan 1, 2009 BZ, 2010 BZ plan 2, 2021 plan 1."
+    },
+    {
+      "id": "agora-poikile-water",
+      "name": "Early supply pipe behind the Painted Stoa",
+      "area": "Northern Agora",
+      "kind": "water",
+      "period": "Second quarter of fifth century BCE",
+      "fit": "compatible",
+      "location": "Beneath central axis of rear alley, descending west across the northbound street.",
+      "evidence": "Twenty terracotta sections over about 12 m, nominally 0.65 m long and 0.25 m diameter. Collared joints, oval access near upstream ends. Limestone slabs protect the crossing.",
+      "limits": "Keep buried. The smaller pipe turning south is fourth-century. Destination and commissioner of the longer western alignment remain interpretive.",
+      "sources": [
+        "agora-shear84",
+        "agora-season2009"
+      ],
+      "locator": "Shear pp. 48–49, fig. 4, pl. 14. 2009 BH North fig. 11."
+    },
+    {
+      "id": "agora-ne-crossing",
+      "name": "Northeast commercial crossroads",
+      "area": "Northern Agora",
+      "kind": "street",
+      "period": "Archaic and Classical phases",
+      "fit": "compatible",
+      "location": "Between two private buildings later covered by the Northeast Complex colonnade and basilica.",
+      "evidence": "A road running north out of the square met the street skirting the market’s north edge. Shopfronts face south.",
+      "limits": "No automatic link through the later basilica or direct extrapolation from Roman colonnades.",
+      "sources": [
+        "agora-shear73"
+      ],
+      "locator": "p. 138, fig. 3"
+    },
+    {
+      "id": "agora-ne-west-shops",
+      "name": "Western frontage at the northeast crossing",
+      "area": "Northern Agora",
+      "kind": "block",
+      "period": "Early fabric under Augustan colonnade",
+      "fit": "uncertain",
+      "location": "West of the northbound road at the northeast market crossing.",
+      "evidence": "Excavation beneath the colonnade revealed part of a private building across from the better documented eastern row.",
+      "limits": "Trace and check the 1970 campaign before transferring dimensions or construction date from the neighboring row.",
+      "sources": [
+        "agora-shear73"
+      ],
+      "locator": "p. 138, fig. 3, n. 44"
+    },
+    {
+      "id": "agora-ne-east-shops",
+      "name": "Eastern shops beneath later Northeast Basilica",
+      "area": "Northern Agora",
+      "kind": "block",
+      "period": "Late sixth century BCE, remodeled late fifth century",
+      "fit": "compatible",
+      "location": "East of northeast crossroads, facing south over market edge.",
+      "evidence": "Estimated 23–24 m frontage. One complete room 3.30 × 3.40 m with street and northwest doors. Yellow poros base 0.65 m high, likely mudbrick above. Polygonal inner walls and renewed clay floors.",
+      "limits": "Double row partly restored. Southeast open court and residence farther north hypothetical. Marble and metal debris is confined to later phases.",
+      "sources": [
+        "agora-shear73"
+      ],
+      "locator": "pp. 138–141, fig. 3, pl. 29b"
+    },
+    {
+      "id": "agora-east-shop-street",
+      "name": "Early street east of the market",
+      "area": "East of the Agora",
+      "kind": "street",
+      "period": "Late fifth century BCE",
+      "fit": "compatible",
+      "location": "On northern face of shop row under later Roman Stoa, toward the future Roman market.",
+      "evidence": "A shared street wall constrains an eastward route close to the course of the Roman marble street.",
+      "limits": "Street width and other side are unestablished here. Omit Roman paving, colonnade and gate.",
+      "sources": [
+        "agora-shear75"
+      ],
+      "locator": "pp. 346–348, figs. 4–5"
+    },
+    {
+      "id": "agora-east-first-shops",
+      "name": "Eastern shop building beneath Roman Stoa",
+      "area": "East of the Agora",
+      "kind": "block",
+      "period": "Construction c. 430–420 BCE",
+      "fit": "compatible",
+      "location": "Eastern portion, rooms 1–5, originally extending into 6 and 7.",
+      "evidence": "Early south wall on bedrock has 0.70 m poros uprights on 0.50 m base. Clay-set rubble under partitions, long median wall, successive earth floors. Original east wall 3.20 m farther east than final alignment.",
+      "limits": "Use trenches and lower layers rather than the mid-fourth-century plan as drawn. Higher conglomerate uprights and lime-bound pebble flooring are later.",
+      "sources": [
+        "agora-shear75"
+      ],
+      "locator": "pp. 346–353, figs. 4–5, pls. 77–79"
+    },
+    {
+      "id": "agora-east-second-shops",
+      "name": "Western shop building beneath Roman Stoa",
+      "area": "East of the Agora",
+      "kind": "block",
+      "period": "Near end of fifth century BCE",
+      "fit": "uncertain",
+      "location": "Rooms 6–11 adjacent to eastern group and incorporating its westernmost portion.",
+      "evidence": "The southern base uses 29 yellow poros headers. A block is cut back over the earlier well. Fieldstones bedded in clay survive beneath later partitions.",
+      "limits": "Construction relative to 406 unresolved. Do not double-count rooms 6 and 7, or assume they already formed a courtyard.",
+      "sources": [
+        "agora-shear75"
+      ],
+      "locator": "pp. 348–352, figs. 4–5"
+    },
+    {
+      "id": "agora-east-well",
+      "name": "Room 6 well U 13:1",
+      "area": "East of the Agora",
+      "kind": "water",
+      "period": "Late fifth century BCE, closed c. 380 BCE",
+      "fit": "compatible",
+      "location": "In room 6 on the south side of the eastward shop row.",
+      "evidence": "Unlined shaft reaches 17.42 m in soft wet clay. Early table amphoras near the bottom, then mudbrick debris and collapse. Later wall accommodates its opening.",
+      "limits": "Chronology of collapse unclear. Tavern and wine-shop debris from the later dump cannot be allocated to specific 406 rooms.",
+      "sources": [
+        "agora-shear75"
+      ],
+      "locator": "pp. 355–357, deposit U 13:1, pl. 80h–j"
+    }
+  ]
+}

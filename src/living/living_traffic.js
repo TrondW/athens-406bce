@@ -1,16 +1,21 @@
 // Living Traffic & Reactive Wildlife for Golden Age Athens (Summer 406 BCE):
 //   1. 6 Rolling Wooden Attic Supply Carts & Tethered Pack Oxen cruising arterial roads
-//      with real rotating 8-spoke wooden wheels, cobblestone suspension & GTA-style player braking!
+//      with independent wheel rotation, crossfall and braking for pedestrians.
 //   2. 48 Reactive Mediterranean Pigeons / Rock Doves pecking across Agora, Tripods & Acropolis
 //      that startle into flapping flight and scatter away when the walking player approaches!
 import * as THREE from 'three/webgpu';
+import {MeshBuilder,boxC,lathe} from '../arch/geom.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   vec3, positionLocal, positionGeometry, instancedBufferAttribute, attribute, sin, cos, abs, smoothstep, mix,
 } from 'three/tsl';
-import { doveGeometry, flightFeathers, glide } from './flock.js';
+import { doveAnimation, doveGeometry, flightFeathers, glide } from './flock.js';
+import {cartPath,advanceCart,cartPose,seatMovingCart,tireRadius} from './cart-motion.js';
+import {fitOxLegs,oxStride} from './ox-stride.js';
 import { CART_ROUTES, HALF_TRACK } from '../city/cart-routes.js';
+import { tiedSack } from '../city/flower-dressing.js';
+import { handledAmphora } from '../city/market-frames.js';
 import { ANCIENT_ROADS } from '../city/athens_master_plan.js';
 import { heightAt } from '../world/athens_heightfield.js';
 import { marbleMaterial } from '../materials/marble.js';
@@ -29,36 +34,11 @@ function normGeo(g) {
   return out;
 }
 
-function precomputeRoadPolyline(road) {
-  const pts = road.pts;
-  const cum = [0];
-  let total = 0;
-  for (let i = 0; i < pts.length - 1; i++) {
-    total += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
-    cum.push(total);
-  }
-  return { pts, cum, total };
-}
-
-function sampleRoadAt(pre, u) {
-  const target = Math.max(0, Math.min(pre.total, u * pre.total));
-  let i = 0;
-  while (i < pre.cum.length - 2 && pre.cum[i + 1] < target) i++;
-  const seg = Math.max(1e-4, pre.cum[i + 1] - pre.cum[i]);
-  const t = (target - pre.cum[i]) / seg;
-  const x = pre.pts[i][0] + (pre.pts[i + 1][0] - pre.pts[i][0]) * t;
-  const z = pre.pts[i][1] + (pre.pts[i + 1][1] - pre.pts[i][1]) * t;
-  const dx = pre.pts[i + 1][0] - pre.pts[i][0];
-  const dz = pre.pts[i + 1][1] - pre.pts[i][1];
-  const inv = 1 / (Math.hypot(dx, dz) || 1);
-  return { x, z, tx: dx * inv, tz: dz * inv };
-}
-
 /** Build reusable 8-spoke wooden Attic cart wheel geometry (radius = 0.56m, centered at origin, axle along X). */
 function buildSpokedWheelGeometry(radius = 0.56) {
   const parts = [];
   // Outer wooden rim & iron tire band
-  parts.push(normGeo(new THREE.TorusGeometry(radius, 0.048, 7, 18).rotateY(Math.PI * 0.5)));
+  parts.push(normGeo(new THREE.TorusGeometry(radius, 0.048, 7, 32).rotateY(Math.PI * 0.5)));
   // Central wooden hub
   parts.push(normGeo(new THREE.CylinderGeometry(0.09, 0.09, 0.18, 10).rotateZ(Math.PI * 0.5)));
   // 8 radial wooden spokes
@@ -93,40 +73,82 @@ function buildCartBodyGeometry() {
       box(0.07, 0.52, 0.07, sx, 0.88, z);
     }
   }
-  box(1.46, 0.44, 0.08, 0, 0.88, -1.14);
+  // Three rear boards fitted between the side rails. Upright cleats
+  // bear on the deck and pin each board just inside its end grain.
+  const gate=new MeshBuilder(),tones=[.87,1.13,.98];
+  for(let row=0;row<3;row++){
+    const y=.745+row*.144;
+    boxC(gate,0,y,-1.107,1.347,.130,.048,.006,[tones[row],0,0]);
+    for(const x of [-.593,.593]){
+      gate.push().translate(x,y,-1.085).rotateX(-Math.PI/2);
+      lathe(gate,[[.011,0,.38],[.013,.086,.38],[.017,.089,.55],[.014,.095,.71]],
+        8,{capTop:true,aux:[.67,0,0]});
+      gate.pop();
+    }
+  }
+  for(const x of [-.593,.593])boxC(gate,x,.90,-1.149,.085,.44,.038,.005,[.65,0,0]);
+  const trim=gate.geometry().toNonIndexed();
+  const start=parts.reduce((n,g)=>n+g.attributes.position.count,0);
+  parts.push(normGeo(trim));
   // Forward drafting shafts + wooden ox yoke bar
-  box(0.08, 0.08, 2.15, -0.44, 0.78, 2.05, -0.08, 0, 0);
-  box(0.08, 0.08, 2.15,  0.44, 0.78, 2.05, -0.08, 0, 0);
+  // Rise from the deck at z=1 to the mortises on the yoke at z=2.95.
+  for(const side of [-1,1])box(.08,.08,2.15,.44*side,.886,2.05,-.205);
   box(1.18, 0.11, 0.11,  0.00, 1.08, 2.95);
-  return mergeGeometries(parts, false);
+  const body=mergeGeometries(parts,false);
+  const color=new Float32Array(body.attributes.position.count*3).fill(1);
+  const {aux}=trim.attributes;
+  for(let i=0;i<aux.count;i++){
+    const tone=aux.getX(i)+.21*aux.getY(i);
+    color.fill(tone,3*(i+start),3*(i+start+1));
+  }
+  body.setAttribute('color',new THREE.BufferAttribute(color,3));
+  return body;
 }
 
-/** Build cargo load (grain sacks + Attic terracotta wine amphorae seated snugly inside the cart bed). */
+// Bed is 1.48 × 2.35 m. Keep the shoulders of the three tied sacks
+// behind the two jars, inside the rail posts and clear of the shafts.
 function buildCartCargoGeometry() {
-  const parts = [];
-  // 3 stacked burlap grain sacks
-  const sack1 = new THREE.SphereGeometry(0.42, 10, 8);
-  sack1.scale(1.15, 0.62, 1.45);
-  sack1.translate(-0.24, 0.90, -0.35);
-  parts.push(normGeo(sack1));
-  const sack2 = new THREE.SphereGeometry(0.38, 10, 8);
-  sack2.scale(1.05, 0.58, 1.35);
-  sack2.translate(0.28, 0.88, -0.20);
-  parts.push(normGeo(sack2));
-  const sack3 = new THREE.SphereGeometry(0.36, 10, 8);
-  sack3.scale(1.10, 0.55, 1.25);
-  sack3.translate(0.0, 1.18, -0.30);
-  parts.push(normGeo(sack3));
-  // 2 strapped Attic wine amphorae in front half
-  for (const ax of [-0.30, 0.30]) {
-    const amp = new THREE.CylinderGeometry(0.16, 0.10, 0.68, 9);
-    amp.translate(ax, 1.02, 0.56);
-    parts.push(normGeo(amp));
-    const neck = new THREE.CylinderGeometry(0.07, 0.09, 0.18, 8);
-    neck.translate(ax, 1.42, 0.56);
-    parts.push(normGeo(neck));
+  const bed=.68;
+  const sack=tiedSack(true);
+  const bundles=[
+    sack.clone().scale(1.03,1.09,1.16).rotateY(.16).translate(-.322,bed,-.713),
+    sack.clone().scale(.98,.94,1.08).rotateY(2.76).translate(.327,bed,-.672),
+    sack.scale(1.38,1.21,1.03).rotateY(-.084).translate(.003,bed,-.014),
+  ];
+  const clay=[];
+  const vessel=handledAmphora();
+  for(const side of [-1,1]){
+    const x=side*.31,z=.604,scale=side<0?.89:.923;
+    const jar=vessel.clone();
+    const {position}=jar.attributes,tints=[];
+    for(let i=0;i<position.count;i++){
+      const y=position.getY(i);
+      // Fire-darkened foot and lip, dust collected under the belly.
+      const shade=y<.035?.46:y<.22?.68:y>.896?.67:1;
+      tints.push(shade,shade*(side<0?1.09:.96),shade*(side<0?1.14:.87));
+    }
+    jar.setAttribute('color',new THREE.Float32BufferAttribute(tints,3));
+    const plug=new THREE.CylinderGeometry(.083,.067,.083,14).translate(0,.921,0);
+    const tan=new Float32Array(plug.attributes.position.count*3);
+    for(let i=0;i<tan.length;i+=3)tan.set([.36,.57,.76],i);
+    plug.setAttribute('color',new THREE.Float32BufferAttribute(tan,3));
+    clay.push(mergeGeometries([jar,plug]).scale(scale,scale,scale).translate(x,bed,z));
+    // Pass a tie through the outer handle and take a turn under
+    // the top rail. Keep each descending strand off the jar shoulder.
+    const h=bed+.748*scale,eye=.31+.168*scale;
+    const knots=[
+      [eye,h,0],[eye+.018,h,.03],[eye+.043,h-.018,.042],
+      [.642,1.05,.045],[.660,.991,.042],[.688,.989,.036],[.729,.989,.021],
+      [.748,1.000,.011],[.746,1.088,-.019],[.739,1.112,-.027],
+      [.699,1.153,-.033],[.515,h-.053,-.054],[eye+.041,h-.02,-.044],[eye+.018,h,-.03],
+    ].map(([u,y,v])=>new THREE.Vector3(side*u,y,z+v));
+    const tie=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(knots,true),36,.011,5,true);
+    const fiber=new Float32Array(tie.attributes.position.count*3);
+    for(let i=0;i<fiber.length;i+=3)fiber.set([.5,.39,.28],i);
+    tie.setAttribute('color',new THREE.Float32BufferAttribute(fiber,3));
+    bundles.push(tie);
   }
-  return mergeGeometries(parts, false);
+  return {cloth:mergeGeometries(bundles),pottery:mergeGeometries(clay)};
 }
 
 /** Build compact sculpted Attic draft ox silhouette harnessed ahead of cart (warm hide PBR). */
@@ -171,26 +193,30 @@ function buildDraftOxGeometry() {
 export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
   const group = new THREE.Group();
   group.name = 'athens-living-traffic-and-fauna';
-  const groundY = (x, z) => (walkableHeightAt ? walkableHeightAt(x, z) : heightAt(x, z));
+  const groundY=walkableHeightAt||heightAt;
 
   // -------------------------------------------------------------------------
   // 1. 6 Rolling 406 BCE Wooden Supply Ox-Carts on Major Arterial Roads
   // -------------------------------------------------------------------------
   const timberMat = marbleMaterial({ variant: 'timber', tint: 0x7b5636 });
-  const cargoMat = marbleMaterial({ variant: 'poros', tint: 0xb98d5c, coursing: 0.0 });
+  const sackMat = new THREE.MeshStandardNodeMaterial({color:0xbda886,vertexColors:true,roughness:.94});
+  sackMat.name='athens-traffic:burlap';
+  const clayMat = new THREE.MeshStandardNodeMaterial({color:0xb7643d,vertexColors:true,roughness:.72});
+  clayMat.name='athens-traffic:pottery';
   const oxMat = new THREE.MeshStandardNodeMaterial({ color: 0x6b472d, roughness: 0.88, metalness: 0.0 });
   oxMat.name = 'athens-traffic:draft-ox';
 
+  const bodyMat = marbleMaterial({variant:'timber',tint:0x7b5636,vertexColors:true});
   const bodyGeo = buildCartBodyGeometry();
   const cargoGeo = buildCartCargoGeometry();
-  const oxGeo = buildDraftOxGeometry();
+  const oxGeo = buildDraftOxGeometry().translate(0,0,-2.72);
+  const fallbackSoles=fitOxLegs(oxGeo);
   const wheelGeo = buildSpokedWheelGeometry(0.56);
 
   // Swap primitive draft ox with the real sculpted PBR `/external_assets/pbr/models/animals/ox_draft.glb`
   // once loaded (already cached in browser memory by `athens_living_props.js` -> near-instant & zero extra VRAM!)
   const trafficGltfLoader = new GLTFLoader();
-  let sculptedOxTemplate = null;
-  const swapCartToSculptedOx = (cart, template) => {
+  const swapCartToSculptedOx = (cart,template,soleMap) => {
     if (!template || !cart?.root) return;
     const oxClone = template.clone(true);
     oxClone.position.set(0, 0, 2.72);
@@ -201,6 +227,12 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
     }
     cart.root.add(oxClone);
     cart.oxMesh = oxClone;
+    cart.stride=null;
+    oxClone.traverse(mesh=>{
+      const soles=soleMap.get(mesh.geometry);
+      if(soles)cart.stride=oxStride(mesh,soles,groundY,cart.phase,oxClone.scale.x);
+    });
+    cart.stride?.(cart.root,cart.curSpeed);
   };
   trafficGltfLoader.load(
     '/external_assets/pbr/models/animals/ox_draft.glb',
@@ -214,8 +246,14 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
       root.name = 'athens-traffic:sculpted-ox-root';
       const inner = gltf.scene;
       inner.position.set(-cx, -minY, -cz);
+      const soleMap=new Map();
       inner.traverse((o) => {
         if (o.isMesh) {
+          const soles=fitOxLegs(o.geometry);
+          if(soles){
+            o.updateMorphTargets();
+            soleMap.set(o.geometry,soles.map(p=>p.add(inner.position)));
+          }
           o.castShadow = true;
           o.receiveShadow = true;
           const mats = Array.isArray(o.material) ? o.material : [o.material];
@@ -227,8 +265,7 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
         }
       });
       root.add(inner);
-      sculptedOxTemplate = root;
-      for (const c of activeCarts) swapCartToSculptedOx(c, sculptedOxTemplate);
+      for (const c of activeCarts) swapCartToSculptedOx(c,root,soleMap);
     },
     undefined,
     () => {}
@@ -239,36 +276,43 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
     const cfg = CART_ROUTES[i];
     const road = ANCIENT_ROADS.find((r) => r.id === cfg.roadId);
     if (!road) continue;
-    const pre = precomputeRoadPolyline(road);
+    const pre=cartPath(road);
 
     const cartRoot = new THREE.Group();
     cartRoot.name = `athens-traffic:ox-cart-${i}`;
     cartRoot.userData.streetDetailMaxDist = 210;
 
-    const bodyMesh = new THREE.Mesh(bodyGeo, timberMat);
+    const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
     bodyMesh.castShadow = true;
     bodyMesh.receiveShadow = true;
     cartRoot.add(bodyMesh);
 
-    const cargoMesh = new THREE.Mesh(cargoGeo, cargoMat);
-    cargoMesh.castShadow = false;
+    const cargoMesh = new THREE.Mesh(cargoGeo.cloth,sackMat);
+    cargoMesh.name='athens-traffic:tied-sacks';
+    cargoMesh.castShadow = true;
     cargoMesh.receiveShadow = true;
     cartRoot.add(cargoMesh);
 
     const oxMesh = new THREE.Mesh(oxGeo, oxMat);
+    oxMesh.position.z=2.72;
     oxMesh.castShadow = true;
     oxMesh.receiveShadow = true;
     cartRoot.add(oxMesh);
 
     const wheelL = new THREE.Mesh(wheelGeo, timberMat);
     wheelL.position.set(-HALF_TRACK, 0.56, 0.05);
-    wheelL.castShadow = false;
+    wheelL.castShadow = wheelL.userData.castShadow = true;
     cartRoot.add(wheelL);
 
     const wheelR = new THREE.Mesh(wheelGeo, timberMat);
     wheelR.position.set(HALF_TRACK, 0.56, 0.05);
-    wheelR.castShadow = false;
+    wheelR.castShadow = wheelR.userData.castShadow = true;
     cartRoot.add(wheelR);
+
+    const amphorae = new THREE.Mesh(cargoGeo.pottery,clayMat);
+    amphorae.name='athens-traffic:amphorae';
+    amphorae.castShadow=amphorae.receiveShadow=true;
+    cartRoot.add(amphorae);
 
     group.add(cartRoot);
     activeCarts.push({
@@ -278,12 +322,15 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
       oxMesh,
       pre,
       u: cfg.u0,
+      turn:0,
       dir: cfg.dir,
       baseSpeed: cfg.speed,
       curSpeed: cfg.speed,
       lane: cfg.lane,
-      wheelRot: 0,
-      phase: i * 2.1,
+      previous:[new THREE.Vector3(),new THREE.Vector3()],
+      previousForward:new THREE.Vector3(),
+      phase:i/CART_ROUTES.length,
+      stride:oxStride(oxMesh,fallbackSoles,groundY,i/CART_ROUTES.length,1),
     });
   }
 
@@ -363,8 +410,12 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
   pWingIM.castShadow = true;
   pWingIM.receiveShadow = true;
   pWingIM.frustumCulled = false;
-  // Share instanceMatrix by reference so bodies & wings move in 100% lockstep!
-  pWingIM.instanceMatrix = pBodyIM.instanceMatrix;
+  // Keep the simulation in bird order even when the GL eye and reflection
+  // draw different subsets. WebGPU uses the shared source buffers directly.
+  const transforms = pBodyIM.instanceMatrix;
+  pWingIM.instanceMatrix = transforms;
+  doveAnimation.set(pBodyIM,{transforms,pose});
+  doveAnimation.set(pWingIM,{transforms,pose,beat});
 
   const pCol = new THREE.Color();
   const pPalette = [0xf3f6fa, 0xc7cdd9, 0xf1dccb, 0xb8bfca, 0xfff9eb];
@@ -378,7 +429,8 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
 
   group.add(pBodyIM, pWingIM);
 
-  const dummy = new THREE.Object3D();
+  const dummy = new THREE.Object3D(),rim=new THREE.Vector3();
+  const ahead=new THREE.Vector3(),tangent=new THREE.Vector3(),delta=new THREE.Vector3();
 
   const update = (t, dt, playerWorldPos = null, isWalkActive = false) => {
     const stepDt = Math.min(Math.max(dt, 0), 0.08);
@@ -389,11 +441,7 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
     // 1. Advance rolling wooden ox-carts with rotating wheels & automatic player-braking
     for (let i = 0; i < activeCarts.length; i++) {
       const c = activeCarts[i];
-      const p0 = sampleRoadAt(c.pre, c.u);
-      const fwdX = p0.tx * c.dir;
-      const fwdZ = p0.tz * c.dir;
-      const wx = p0.x - p0.tz * c.lane;
-      const wz = p0.z + p0.tx * c.lane;
+      const {x:wx,z:wz,tx:fwdX,tz:fwdZ}=cartPose(c);
 
       // Brake smoothly if the walking player steps within 6.8m ahead of the ox-cart!
       let targetSpeed = c.baseSpeed;
@@ -411,26 +459,26 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
       c.curSpeed += (targetSpeed - c.curSpeed) * Math.min(1, stepDt * 3.5);
 
       if (stepDt > 0 && c.curSpeed > 0.005) {
-        c.u += (c.curSpeed * stepDt * c.dir) / Math.max(10, c.pre.total);
-        if (c.u > 0.94) { c.u = 0.94; c.dir = -1; }
-        else if (c.u < 0.06) { c.u = 0.06; c.dir = 1; }
-        c.wheelRot += (c.curSpeed * stepDt) / 0.56;
+        advanceCart(c,c.curSpeed*stepDt);
       }
 
-      const p = sampleRoadAt(c.pre, c.u);
-      const x = p.x - p.tz * c.lane;
-      const z = p.z + p.tx * c.lane;
-      const y = groundY(x, z);
-      const yAhead = groundY(x + p.tx * c.dir * 2.2, z + p.tz * c.dir * 2.2);
-      const pitch = -Math.atan2(yAhead - y, 2.2) * 0.72;
-      const yaw = Math.atan2(p.tx * c.dir, p.tz * c.dir);
-      const cobbleBounce = Math.sin(c.wheelRot * 4.0 + c.phase) * 0.012 * (c.curSpeed / Math.max(0.1, c.baseSpeed));
-
-      c.root.position.set(x, y + cobbleBounce, z);
-      c.root.rotation.set(pitch, yaw, 0);
-      c.wheelL.rotation.x = c.wheelRot;
-      c.wheelR.rotation.x = c.wheelRot;
-      c.oxMesh.position.y = Math.abs(Math.sin(t * 3.6 + c.phase)) * 0.025 * (c.curSpeed / Math.max(0.1, c.baseSpeed));
+      const {x,z,tx,tz}=cartPose(c);
+      seatMovingCart(c.root,x,z,tx,tz,groundY);
+      // Roll by the signed distance each band would slip if it stayed
+      // locked to the shafts. Measuring at the rim includes the change in
+      // pitch, while projecting onto the mean heading rejects lateral drag.
+      ahead.set(0,0,1).applyQuaternion(c.root.quaternion);
+      tangent.addVectors(ahead,c.previousForward).normalize();
+      for(let k=0;k<2;k++){
+        const wheel=k?c.wheelR:c.wheelL,prev=c.previous[k];
+        rim.copy(wheel.position);
+        rim.y-=tireRadius;
+        rim.applyQuaternion(c.root.quaternion).add(c.root.position);
+        if(stepDt)wheel.rotation.x+=delta.subVectors(rim,prev).dot(tangent)/tireRadius;
+        prev.copy(rim);
+      }
+      c.previousForward.copy(ahead);
+      if(c.stride)c.phase=c.stride(c.root,c.curSpeed);
     }
 
     // 2. Update 48 reactive pecking / startling-to-flight Mediterranean pigeons
@@ -470,9 +518,9 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
       dummy.rotation.set(0,yaw,0);
       dummy.scale.setScalar(1);
       dummy.updateMatrix();
-      pBodyIM.setMatrixAt(i,dummy.matrix);
+      dummy.matrix.toArray(transforms.array,16*i);
     }
-    pBodyIM.instanceMatrix.needsUpdate=true;
+    transforms.needsUpdate=true;
     pose.needsUpdate=true;
     beat.needsUpdate=true;
   };

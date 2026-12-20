@@ -119,7 +119,7 @@ test('keyboard and gamepad playthrough, both endings, camera and sound cues', ()
   story.stop(2);
   press('Enter');
   assert.equal(story.note.hidden,false);
-  assert.equal(walker.worldPos.x,-46.6);
+  assert.deepEqual([walker.worldPos.x,walker.worldPos.z],[-49.5,-63.41]);
 });
 
 test('finite geometry and vertex-aligned data', () => {

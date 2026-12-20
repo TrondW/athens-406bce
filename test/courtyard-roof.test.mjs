@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DoubleSide,MeshBasicMaterial,Raycaster,Vector3} from 'three/webgpu';
+import {DoubleSide,MeshBasicMaterial,Raycaster,Triangle,Vector2,Vector3} from 'three/webgpu';
 import {HERO_ENTERABLE_BUILDINGS,buildEnterableShell} from '../src/streaming/interior_streamer.js';
 
 for(const spec of HERO_ENTERABLE_BUILDINGS) {
@@ -12,6 +12,8 @@ for(const spec of HERO_ENTERABLE_BUILDINGS) {
     group.rotation.set(0,0,0);
     group.updateMatrixWorld();
     const roof=group.children.filter(m=>m.material===mats.terracottaRoof);
+    const paving=group.children.find(m=>m.material===mats.flagstone);
+    const rain=paving.geometry.attributes.roomRain;
     const bearing=group.children.filter(m=>m.material===mats.darkTimber||m.material===mats.terracottaRoof);
     assert.equal(roof.length,1);
     const {w,d,h}=spec;
@@ -23,6 +25,13 @@ for(const spec of HERO_ENTERABLE_BUILDINGS) {
       ray.set(new Vector3(x,h+1,z),down);
       const clear=Math.abs(x)<w*.225 && z>-d*.21 && z<(pastas?d/2-.298:d*.21);
       assert.equal(ray.intersectObjects(roof,false).length===0,clear,'roof at '+x+', '+z);
+      const hit=ray.intersectObject(paving,false)[0];
+      if(hit){
+        const {face:{a,b,c},barycoord}=hit;
+        const point=Triangle.getInterpolatedAttribute(rain,a,b,c,barycoord,new Vector2());
+        const edge=Math.max(Math.abs(point.x),Math.abs(point.y))-.25;
+        if(Math.abs(edge)>.00002)assert.equal(edge<0,clear,'rain at '+x+', '+z);
+      }
     }
     // Shoot inward then upward as seen from below. Even between rafters,
     // no light can enter through the joint between the wall and roof.

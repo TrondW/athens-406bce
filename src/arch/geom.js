@@ -279,6 +279,14 @@ export function surface(mb, f, nu, nv, opts = {}) {
     const ua = opts.closedU ? u - eps : Math.max(0, u - eps), ub = opts.closedU ? u + eps : Math.min(1, u + eps);
     const va = Math.max(0, v - eps), vb = Math.min(1, v + eps);
     f(ua, v, pu0); f(ub, v, pu1); f(u, va, pv0); f(u, vb, pv1);
+    // Where a closed ring tapers to one point, its angular tangent
+    // vanishes. Take that direction on the adjacent ring instead,
+    // preserving the radial slope and the patch's winding.
+    if (opts.closedU && (v === 0 || v === 1) &&
+        pu0[0] === pu1[0] && pu0[1] === pu1[1] && pu0[2] === pu1[2]) {
+      const ring = v === 0 ? vb : va;
+      f(ua, ring, pu0); f(ub, ring, pu1);
+    }
     const tx = pu1[0] - pu0[0], ty = pu1[1] - pu0[1], tz = pu1[2] - pu0[2];
     const bx = pv1[0] - pv0[0], by = pv1[1] - pv0[1], bz = pv1[2] - pv0[2];
     let nx = ty * bz - tz * by, ny = tz * bx - tx * bz, nz = tx * by - ty * bx;
@@ -420,10 +428,21 @@ export function cylinder(mb, r0, r1, y0, y1, segs, opts = {}) {
 
 /** UV-sphere-ish ellipsoid */
 export function ellipsoid(mb, rx, ry, rz, nu = 10, nv = 7, aux = null) {
-  surface(mb, (u, v, o) => {
-    const th = u * Math.PI * 2, ph = v * Math.PI;
-    o[0] = rx * Math.sin(ph) * Math.sin(th); o[1] = -ry * Math.cos(ph); o[2] = rz * Math.sin(ph) * Math.cos(th);
-  }, nu, nv, { aux, closedU: true });
+  // At either pole the longitude tangent vanishes. The gradient of
+  // the ellipsoid still has a direction there, even on tiny carvings.
+  // Keep the surface grid and seam in the same order as surface().
+  const auxF = typeof aux === 'function' ? aux : null;
+  for (let j = 0; j <= nv; j++) {
+    const v = j / nv, ph = v * Math.PI;
+    const s = Math.sin(ph), c = Math.cos(ph);
+    for (let i = 0; i <= nu; i++) {
+      const u = i / nu, th = u * Math.PI * 2;
+      const x = Math.sin(th), z = Math.cos(th);
+      const k = mb.v(rx * s * x, -ry * c, rz * s * z,
+        ry * rz * s * x, -rx * rz * c, rx * ry * s * z, auxF ? auxF(u, v) : aux);
+      if (i && j) mb.q(k - nu - 2, k - nu - 1, k, k - 1);
+    }
+  }
 }
 
 /** tube along a 3D curve c(t) with radius r(t). */

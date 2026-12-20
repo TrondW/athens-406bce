@@ -23,6 +23,23 @@ test('paths aim at a front-facing verge and skip those already at the road',()=>
   assert.equal(vergeTarget({...door,z:-12},segments),null);
 });
 
+test('only front entrances turn to a side lane and a direct road always wins',()=>{
+  const main={...door,front:true};
+  const side=streetSegments([eastRoad]),both=streetSegments([northRoad,eastRoad]);
+  assert.equal(vergeTarget(door,side),null);
+  assert.equal(vergeTarget({...main,rotY:-Math.PI/2},side),null);
+  assert.deepEqual(vergeTarget(main,both),vergeTarget(door,both));
+  const dest=vergeTarget(main,side);
+  assert.equal(dest.x,10);
+  assert.ok(dest.z>2&&dest.z<3);
+  const path=draw([house],[main],[eastRoad]);
+  assert.equal(path.paths,1);
+  assert.ok(path.sample(dest.x,dest.z)>125);
+  assert.equal(path.sample(12,dest.z),0);
+  const wall={cx:5,cz:2.2,halfW:.6,halfD:.7,rotY:0};
+  assert.equal(draw([house,wall],[main],[eastRoad]).paths,0);
+});
+
 test('paths respect the margin of the road and rotate with the stairs',()=>{
   const north=draw();
   const east=draw([{...house,cx:-4,cz:0,rotY:Math.PI/2}],[{...door,rotY:Math.PI/2}],[eastRoad]);
@@ -52,4 +69,26 @@ test('zero border prevents streaking beyond the plan when sampled with clamp-to-
   for(let i=0;i<160;i++) for(const j of [0,159]) {
     for(const index of [i*160+j,j*160+i]) assert.equal(data[index*2]+data[index*2+1],0);
   }
+});
+
+test('destination paths meet the worn court within its own bounds',()=>{
+  const size=160,span=40,data=new Uint8Array(size*size*2);
+  const lane={width:1.48,pts:[[-10,7],[0,8],[10,7]]};
+  const paths=drawApproaches(data,size,span,-20,-20,[house],[door],[],[lane]);
+  const sample=(x,z)=>data[2*((z+20)*4*size+(x+20)*4)+1];
+  assert.equal(paths,1);
+  for(const [x,z] of [[-.5,6],[-.75,7],[0,8],[-10,7],[10,7]])assert.ok(sample(x,z)>100);
+  assert.equal(sample(10,4),0);
+  assert.equal(sample(-12,7),0);
+});
+
+test('opposed landings share a worn passage away from roads and fade before masonry',()=>{
+  const front={...door,front:true},other={...front,z:6,rotY:Math.PI};
+  const a=draw([], [front,other],[]);
+  assert.ok(a.sample(0,3)>95);
+  assert.ok(a.sample(0,0)>170);
+  assert.equal(a.sample(3,3),0);
+  assert.deepEqual(draw([],[other,front],[]).data,a.data);
+  const blocked=draw([{...house,cz:3,halfD:.56}],[front,other],[]);
+  assert.equal(blocked.sample(0,3),0);
 });

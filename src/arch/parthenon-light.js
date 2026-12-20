@@ -1,4 +1,5 @@
 import { BufferAttribute } from 'three';
+import { summitPoint } from '../world/parthenon-axis.js';
 
 export async function loadParthenonLight(){
   try {
@@ -22,7 +23,33 @@ export function readVisibility(bytes,counts){
   return start===bytes.length ? sets : null;
 }
 
-export function applyParthenonLight(group,bytes,stone){
+// The west foundation meets the hill several metres below the column
+// bases. Sample the hill at each lower course so the warm film of soil
+// follows the rising grade around the corners. No lightmap coordinates
+// or vertex addresses change as a result of this colour treatment.
+function finishCourt(geometry,rgb,base,soil){
+  const {position:p,aux}=geometry.attributes;
+  if(!aux)return;
+  for(let i=0;i<p.count;i++){
+    const w=aux.getW(i),y=p.getY(i);
+    // Small signed quarry tints are distinct from the course codes.
+    const tone=Math.abs(w)<.1?w:0;
+    let dust=0;
+    if(soil&&y<-.4){
+      const x=p.getX(i),z=p.getZ(i);
+      const height=base+y-soil(...summitPoint(x,z));
+      const runoff=.68+.14*Math.sin(1.61*x+.37*z)+.09*Math.sin(2.9*z-x);
+      // A horizontally displaced cliff can return no regular grid sample.
+      const low=Number.isFinite(height)?Math.max(0,Math.min(1,1-height/runoff)):0;
+      dust=low*low*(3-2*low);
+    }
+    rgb[3*i]*=1+.79*tone-.161*dust;
+    rgb[3*i+1]*=1+tone-.218*dust;
+    rgb[3*i+2]*=1+1.32*tone-.308*dust;
+  }
+}
+
+export function applyParthenonLight(group,bytes,stone,soil){
   if(!bytes)return;
   const parts=['dressed','columns','porchColumns','tiles'].map(name=>group.getObjectByName('Parthenon:'+name));
   const blocks=readVisibility(bytes,parts.map(o=>o.geometry.attributes.position.count));
@@ -37,6 +64,7 @@ export function applyParthenonLight(group,bytes,stone){
       rgb[i*3+1]=1-.956*depth;
       rgb[i*3+2]=1-depth;
     }
+    if(k===0)finishCourt(obj.geometry,rgb,group.position.y,soil);
     if(obj.isInstancedMesh)obj.geometry=obj.geometry.clone();
     obj.geometry.setAttribute('color',new BufferAttribute(rgb,3));
     obj.material=stone;

@@ -7,12 +7,12 @@ import {shelter,groveTexture} from '../src/world/grove-contact.js';
 // Bounds measured from the six paired GLB accessors, in metres. The
 // texture assets are optional in a fresh checkout.
 const crowns={
-  stone_pine:[[-5.65,6.71,-6.55],[7.45,10.26,6.82]],
-  plane_tree_a:[[-3.07,4.5,-3.92],[4.25,10.25,8.24]],
-  plane_tree_b:[[-4.1,3.91,-4.99],[5.06,9.29,1.93]],
-  olive_tree_a:[[-2.64,1.53,-3.18],[3.08,5.34,2.99]],
-  olive_tree_b:[[-3.34,1.82,-2.07],[3.67,5.68,4.87]],
-  cypress:[[-.87,.68,-.88],[.83,12.89,.97]],
+  'attica-stone-pines':[[-5.65,6.71,-6.55],[7.45,10.26,6.82]],
+  'attica-planes-a':[[-3.07,4.5,-3.92],[4.25,10.25,8.24]],
+  'attica-planes-b':[[-4.1,3.91,-4.99],[5.06,9.29,1.93]],
+  'attica-olives-searsia':[[-2.64,1.53,-3.18],[3.08,5.34,2.99]],
+  'attica-olives-island':[[-3.34,1.82,-2.07],[3.67,5.68,4.87]],
+  'attica-cypresses':[[-.87,.68,-.88],[.83,12.89,.97]],
 };
 
 test('distant branches reach each actual canopy, with outward-facing bark and centred roots',()=>{
@@ -21,7 +21,7 @@ test('distant branches reach each actual canopy, with outward-facing bark and ce
   const bark={min:{y:-1.25}};
   for(const [name,[min,max]] of Object.entries(crowns)){
     const crown=new Box3(new Vector3(...min),new Vector3(...max));
-    const g=distantTrunk(bark,crown);
+    const g=distantTrunk(bark,crown,name);
     const {position,normal,uv}=g.attributes;
     assert.equal(position.count,normal.count);
     assert.equal(position.count,uv.count);

@@ -88,8 +88,25 @@ export function readFrontLight(buffer) {
   return lookup;
 }
 
-export function lightFacade(mesh,grid,lookup){
+// The street transfer excludes loose interior fittings. Reuse a prior
+// receiver chart only when every changed vertex is outside the sampled
+// strip and has a completely neutral pair in the original field.
+export function facadeValues(grid,lookup,previous){
   const values=lookup.get(surfaceKey(grid));
+  if(values||!previous)return values;
+  const {reference,front}=previous();
+  const field=lookup.get(surfaceKey(reference));
+  const a=grid.attributes.position,b=reference.attributes.position;
+  if(!field||a.count!==b.count||field.length!==2*a.count)return;
+  for(let i=0;i<a.count;i++){
+    if(a.getX(i)===b.getX(i)&&a.getY(i)===b.getY(i)&&a.getZ(i)===b.getZ(i))continue;
+    if(a.getZ(i)>=front-.48||b.getZ(i)>=front-.48||field[2*i]!==255||field[2*i+1]!==255)return;
+  }
+  return field;
+}
+
+export function lightFacade(mesh,grid,lookup,previous){
+  const values=facadeValues(grid,lookup,previous);
   if(!values||values.length!==grid.attributes.position.count*2){
     console.warn('Stale house lighting',mesh.material.name);
     return;

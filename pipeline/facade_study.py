@@ -24,7 +24,9 @@ for i,entry in enumerate(meta['entries']):
     n=entry['vertices']
     raw=(src/(str(i)+'.bin')).read_bytes()
     p,no=np.frombuffer(raw,'<f4',count=n*6).reshape(2,n,3)
-    f=np.frombuffer(raw,'<u4',offset=n*24).reshape(-1,3)
+    f=np.frombuffer(raw,'<u4',offset=n*24,count=entry['faces']*3).reshape(-1,3)
+    if entry.get('image') or entry.get('slip'):
+        entry['uv']=np.frombuffer(raw,'<f4',offset=n*24+f.nbytes).reshape(n,2)
     parts.append((entry,p,no,f))
 
 
@@ -126,7 +128,13 @@ def study():
     bpy.ops.render.render(write_still=True)
 
 
-if '--bake' in sys.argv:
+if '--rooms' in sys.argv:
+    if '--bake' in sys.argv or prize or not meta.get('room'):
+        raise ValueError('Room previews are separate from permanent receiver data')
+    sys.path.insert(0,str(root/'pipeline'))
+    from room_study import study_room
+    study_room(src,folder,meta,parts)
+elif '--bake' in sys.argv:
     bake()
 else:
     study()

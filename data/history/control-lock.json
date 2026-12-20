@@ -1,0 +1,206 @@
+[
+  {
+    "id": "circuit-dipylon",
+    "lat": 37.9786,
+    "lon": 23.719,
+    "url": "https://topostext.org/place/380237FDip"
+  },
+  {
+    "id": "circuit-eriai",
+    "lat": 37.9792,
+    "lon": 23.7207,
+    "url": "https://topostext.org/place/380237FHir"
+  },
+  {
+    "id": "circuit-acharnian",
+    "lat": 37.981,
+    "lon": 23.7287,
+    "url": "https://topostext.org/place/380237FAch"
+  },
+  {
+    "id": "circuit-northeast",
+    "lat": 37.9798,
+    "lon": 23.7311,
+    "url": "https://topostext.org/place/380237FNor"
+  },
+  {
+    "id": "circuit-diochares",
+    "lat": 37.97484,
+    "lon": 23.73225,
+    "url": "https://topostext.org/place/380237FDic"
+  },
+  {
+    "id": "circuit-olympieion",
+    "lat": 37.9699,
+    "lon": 23.7334,
+    "url": "https://topostext.org/place/380237FHip"
+  },
+  {
+    "id": "circuit-itonian",
+    "lat": 37.9676,
+    "lon": 23.73143,
+    "url": "https://topostext.org/place/380237FIto"
+  },
+  {
+    "id": "circuit-phaleric",
+    "lat": 37.96663,
+    "lon": 23.7288,
+    "url": "https://topostext.org/place/380237FHal"
+  },
+  {
+    "id": "circuit-south",
+    "lat": 37.96725,
+    "lon": 23.7253,
+    "url": "https://topostext.org/place/380237FSou"
+  },
+  {
+    "id": "circuit-melitides",
+    "lat": 37.9665,
+    "lon": 23.7158,
+    "url": "https://topostext.org/place/380237FMlG"
+  },
+  {
+    "id": "circuit-piraeus",
+    "lat": 37.9758,
+    "lon": 23.716,
+    "url": "https://topostext.org/place/380237FPir"
+  },
+  {
+    "id": "circuit-sacred",
+    "lat": 37.97806,
+    "lon": 23.71856,
+    "url": "https://topostext.org/place/380237FSac"
+  },
+  {
+    "id": "circuit-diomeian",
+    "lat": 37.96847,
+    "lon": 23.73369,
+    "url": "https://topostext.org/place/380237FDio"
+  },
+  {
+    "id": "circuit-ridge",
+    "lat": 37.9699,
+    "lon": 23.7202,
+    "url": "https://topostext.org/place/380237GDiG"
+  },
+  {
+    "id": "long-wall-380237flw1",
+    "lat": 37.96235,
+    "lon": 23.7026,
+    "url": "https://topostext.org/place/380237FLW1"
+  },
+  {
+    "id": "long-wall-380237flw2",
+    "lat": 37.96197,
+    "lon": 23.70144,
+    "url": "https://topostext.org/place/380237FLW2"
+  },
+  {
+    "id": "long-wall-380237flw3",
+    "lat": 37.95635,
+    "lon": 23.6843,
+    "url": "https://topostext.org/place/380237FLW3"
+  },
+  {
+    "id": "coast-citygate",
+    "lat": 37.9475,
+    "lon": 23.6512,
+    "url": "https://topostext.org/place/379237FCit"
+  },
+  {
+    "id": "coast-eetioneia",
+    "lat": 37.9465,
+    "lon": 23.6344,
+    "url": "https://topostext.org/place/379236XEet"
+  },
+  {
+    "id": "coast-kantharos",
+    "lat": 37.942,
+    "lon": 23.642,
+    "url": "https://topostext.org/place/379236UKan"
+  },
+  {
+    "id": "coast-zea",
+    "lat": 37.9384,
+    "lon": 23.6504,
+    "url": "https://topostext.org/place/379237HZea"
+  },
+  {
+    "id": "coast-zeus",
+    "lat": 37.9351,
+    "lon": 23.6508,
+    "url": "https://topostext.org/place/379237SZMe"
+  },
+  {
+    "id": "coast-grotto",
+    "lat": 37.93616,
+    "lon": 23.65285,
+    "url": "https://topostext.org/place/379237BSer"
+  },
+  {
+    "id": "coast-mounichia",
+    "lat": 37.938,
+    "lon": 23.658,
+    "url": "https://topostext.org/place/379237HMou"
+  },
+  {
+    "id": "coast-artemis",
+    "lat": 37.9356,
+    "lon": 23.6592,
+    "url": "https://topostext.org/place/379237SMou"
+  },
+  {
+    "id": "coast-kastella",
+    "lat": 37.94065,
+    "lon": 23.65589,
+    "url": "https://mapcarta.com/es/29634048"
+  },
+  {
+    "id": "coast-koumoundourou",
+    "lat": 37.9344,
+    "lon": 23.65745,
+    "url": "https://mapcarta.com/12852286"
+  },
+  {
+    "id": "coast-phaleron",
+    "lat": 37.9373,
+    "lon": 23.7062,
+    "url": "https://topostext.org/place/379237DPha"
+  },
+  {
+    "id": "coast-delta",
+    "lat": 37.93362,
+    "lon": 23.69362,
+    "url": "https://mapcarta.com/N3131565722"
+  },
+  {
+    "id": "coast-kolias",
+    "lat": 37.8945,
+    "lon": 23.717,
+    "url": "https://topostext.org/place/379236LKol"
+  },
+  {
+    "id": "water-klepsydra",
+    "lat": 37.97207,
+    "lon": 23.72512,
+    "url": "https://topostext.org/place/380237WKle"
+  },
+  {
+    "id": "water-eleonas-crossing",
+    "lat": 37.9879,
+    "lon": 23.694,
+    "url": "https://topostext.org/place/380237XEle"
+  },
+  {
+    "id": "water-eridanos-gate",
+    "lat": 37.9784,
+    "lon": 23.7182,
+    "url": "https://topostext.org/place/380237WEri"
+  },
+  {
+    "id": "water-agrai-stream",
+    "lat": 37.968,
+    "lon": 23.734,
+    "url": "https://topostext.org/place/380237WIli"
+  }
+]

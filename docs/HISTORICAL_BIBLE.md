@@ -1,0 +1,72 @@
+# Historical bible · Athens
+
+**Summer 406 BCE** governs the default city. Before designing, look up the place, then identify what the evidence establishes about its date, location, construction and use. A measured drain can pass through a conjectural courtyard. Keep those two claims separate.
+
+[Open the evidence guide](Reconstruction.html#bible) · [Explore the map](Reconstruction.html) · [Machine-readable register](../data/history/athens.json) · [GIS](Athens.geojson) · [Work and independent reviews](coordination/Board.html)
+
+## How an agent uses this record
+
+1. Start with the [shared instructions](../AGENTS.md), [dated rules](../data/history/principles.json) and [open decisions](coordination/HISTORY.md). Get the task and its critic on the [shared desk](coordination/README.md). Search the register by ID, place or material. Check nearby sites, the source page or plate and any competing interpretation. Record the IDs in the brief.
+2. Reserve the documented footprint, approach, water, slope and boundary first. Draw possible connections separately. An unplaced record stays searchable. Never turn a modern street address, image, literary reference or an estimated search radius into a precise ancient address.
+3. Apply the [exclusions](../data/manifests/anachronisms_406bce.json). A use or structure that may have existed by the target date still needs a dated phase. A replacement suggested in this list is a hypothesis. Mark disputed variants separately in the interface. Keep an unresolved phase out of the build queue.
+4. Document the constraint, construction decision, uncertainty, and tests for the actual site. Edit the relevant input below. Rebuild, review the diff, check the dependent routes, ground, occlusion, labels and light. Register a correction through the owner. A separate critic must be able to reproduce it.
+5. If dates or coordinates conflict, retain both observations and the size of the mismatch. State how the default resolves it, or put the dependent work on hold. Changing a lock or increasing a tolerance to accommodate the model requires new source evidence and an independent registration review.
+
+Run these commands from the Athens checkout.
+
+```sh
+node tools/athens.mjs status
+node tools/athens.mjs facts Klepsydra
+node tools/history.mjs water-klepsydra
+node tools/reconstruct.mjs show agora-industrial-c
+npm run history:check
+node tools/athens.mjs check
+```
+
+After an authorised source edit, coordinate one export using `npm run history:build`. Re-run the checks. `node tools/history.mjs --write` refreshes only the data and GIS and can leave the browser snapshot behind. The checker detects that disagreement. `npm run bake:gi -- --check-inputs` compares the full light transport input with the last recorded bake. Run a fresh bake when actual receivers or occluders change.
+
+## Where each fact lives
+
+| Question | Authoritative inputs and interpretation |
+| --- | --- |
+| What is known about a place? | [Excavation records](../data/archaeology/) hold raw bibliography and place descriptions. [Survey files](../data/survey/) add phase decisions, source locators, geometry and limits. [The journal](../data/archaeology/work.json) tracks work separately. A submitted stage is a proposal until reviewed. |
+| Which dates and identifications are disputed? | [Dated exclusions](../data/manifests/anachronisms_406bce.json), [monument references](../tools/monument-references.mjs), [scene findings](scene-reviews/) and the [architecture audit](ARCHITECTURE_AUDIT.md). A scene study pin marks a camera or modeled household. The objects it discusses may have been found elsewhere. |
+| What fixes the origin and heights? | [Transform](../src/geo/enu.js), [terrain provenance](../data/history/terrain.json), [elevation audit](TERRAIN_EVIDENCE.md) and [modern comparison](MODERN_RUINS.md). Preserve the original datum, units, acquisition method, licence and file digest. |
+| Where are the fixed points? | [Monument ties](../data/history/monument-ties.json) and [gate, wall, water and coast locks](../data/history/control-lock.json) store the exact published coordinates. The compiler checks the reference separately from the visible scene. |
+| Where can people move? | [Fortification survey](FORTIFICATION_SURVEY.md), [street evidence](ROAD_EVIDENCE.md), [residential access](RESIDENTIAL_ACCESS.md) and [service routes](HOUSEHOLD_ROUTES.md). Trampled paths are estimates. The walking scene and 3D wall study have distinct circuits. |
+| How does the port work? | [Attic coast and ports](ATTIC_COAST.md), [river courses](ATTIC_WATERS.md), [independent mesh comparisons](HYDROLOGY.md). Distinguish the city gates at Piraeus, three harbour basins and Phaleron's open roadstead. Verify all water crossings, working quays and dry viewpoints. |
+| How were homes and workshops made? | [Domestic materials](DOMESTIC_MATERIALS.md), [Agora quarters](AGORA_QUARTERS.md), [western hills](WESTERN_HILLS.md), [fitted houses and catalogue](RECONSTRUCTION.md). Record the observed fabric separately from the restored courses, roof, timber, plaster and furnishings. |
+| How did people use the spaces? | [Daily life](DAILY_LIFE.md), [courtyard evidence](COURT_LIFE.md), [neighbourhood review](coordination/LIFE.md), [vegetation evidence](URBAN_FLORA.md). The proposed use of each infill lot stays outside the excavation record. |
+
+The [compiler](../tools/history.mjs) joins these inputs by stable place ID. The generated register contains the rules, terrain manifest, exclusions, control list, sites and source index. Follow each site's source IDs within the same snapshot. Cite the URL, edition, page, plate or figure in subsequent work. Generated reference numbers can change with the source order.
+
+## Coordinates and precision
+
+The plan uses metres east along X, up along Y and **south along Z**. The project origin is 37.9715° N, 23.7267° E with reference elevation zero. Pass latitude then longitude to the local transform. Exchange GeoJSON as longitude then latitude. Keep the original place identifier. A local linearisation is used even at the coast. [Independent projection and terrain tests](HYDROLOGY.md) quantify its limitations.
+
+| Atlas label | Permitted use |
+| --- | --- |
+| Published locality | Preserve the given coordinates and source exactly. Distinguish a representative site point, entrance, headland, modern landmark and centre of an ancient footprint. |
+| Plan fit | Use the indicated transform, other control points, residuals and local offset. A room dimension can be secure while the block rotation remains provisional. |
+| Approximate search area | Show the evidence in its neighbourhood. The radius is a working estimate. Never infer a parcel boundary or statistical confidence interval from it. |
+| Scene hypothesis | This shows a model, view or comparison. It confers no independent historical authority. |
+| No defensible position | Keep evidence available in search without a marker or navigation target. Record the missing control or dating evidence. |
+| Measured | Reserved for verified survey coordinates. Require a registered primary source, locator, original coordinate system, transformation and residual. No current ancient site pin has this designation. |
+
+The atlas shows a dashed displacement to the scene point where available. For example, the [Dipylon](Reconstruction.html#circuit-dipylon) comparison is about 7.2 m and the [Asklepieion](Reconstruction.html#monument-asclepieion) comparison is about 40.8 m. Those offsets measure disagreement between two positions. They cannot establish which physical part of a complex the published point denotes. Do not shift the whole sanctuary to erase the number.
+
+**Terrain and scans.** Two modern Copernicus radar surface tiles supply the terrain. Resampling, grading, coastal edits and visible rock alter the surface. The EGM2008 source, zero scene sea plane and a configured but inactive −1.5 m sea-level offset must be distinguished. There is no ancient vertical tie. No LiDAR point cloud has been ingested. The survey descriptions for the Acropolis, Erechtheion and Hephaisteion and the edited drone model are leads. Before use, identify restored or modern fabric and verify scale, orientation and vertical and horizontal error against withheld control points. Reproduce saved grids with `pipeline/.venv/bin/python pipeline/verify_terrain.py`.
+
+**Modern remains.** Run `node tools/ruin-comparison.mjs` to build the independent local layer from the hashed GIS cache. Compare with the dated GIS in a separate layer. Keep © OpenStreetMap contributors and the ODbL terms with the modern dataset. Preserve its original vertices, including open ends. A modern boundary may include a later addition, conservation work or a labelled precinct.
+
+## Decisions that affect the design
+
+- The [circuit study](Reconstruction.html#circuit-trace) interpolates between excavated sections. Its 60 vertices give about 6.12 km in plan. The older walking circuit is about 5.15 km. [Theocharaki's plan and phase discussion](https://www.ascsa.edu.gr/uploads/media/hesperia/hesp.80.1.0071.pdf#page=17) are the basis of the comparison. Do not force either line to match a perimeter estimate. Use **N → 3D wall study** to compare.
+- The [Kephisos at Eleonas](Reconstruction.html#water-eleonas-crossing) is tied to a [published excavation locality](https://topostext.org/place/380237XEle). The approach stops near the channel. Moved bridge remains do not fix its exact original crossing. At the Great Drain, [Young's excavation](https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=16) constrains the date of the later crossing. Leave the gap in the earlier route.
+- The [Archaic temple of Dionysus](https://parthenonalive.culture.gov.gr/exhibit/sanctuary-dionysus-eleuthereus-archaic-temple) has a limestone base, poros above and two columns between the side walls. Its east-facing 8 × 13.5 m plan supersedes the later four-column reconstruction. The [later temple](https://parthenonalive.culture.gov.gr/exhibit/sanctuary-dionysus) is excluded. The earlier centre is still a fit.
+- At [House C](Reconstruction.html#agora-industrial-c), a preserved brick corner constrains thickness. Compare the [published section](https://www.ascsa.edu.gr/uploads/media/hesperia/146745.pdf#page=73) before choosing dimensions. Avoid copying a restored brick length, regular stone podium or continuous tiled floor to other houses.
+- Keep the [north Agora water line](Reconstruction.html#agora-poikile-water), [adjacent rubble](Reconstruction.html#agora-poikile-rubble) and [trapezoidal building south of the Tholos](Reconstruction.html#agora-strategeion) distinct. The last has a disputed use. Neither its plan nor its proximity to the council proves it housed generals.
+
+## What enforcement covers
+
+[Regression tests](../test/historical-register.test.mjs) deliberately introduce swapped axes, displaced controls, wrong phases, unsupported measurement claims, broken citations and undeclared LiDAR. Checks compare the live source, registry, GIS and embedded site data and verify every proposed service destination. A passing test establishes internal agreement. Source interpretation, actual geometry, path clearance, daylight, movement, material appearance and historical plausibility still require separate inspection. Record unresolved issues on the [board](coordination/README.md), including a reproduction and the missing evidence.

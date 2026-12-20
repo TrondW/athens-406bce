@@ -33,7 +33,7 @@ def visibility():
     # the costume variant hides it. Its own folds still darken each other.
     base,base_tri,full,full_tri=[],[],[],[]
     for name,(p,n,c,tex,f) in parts.items():
-        if name not in ('mat_skin',costume,'mat_hair','mat_beard','mat_prop_papyrus','mat_prop_wood'):
+        if name not in ('mat_skin',costume,'mat_hair','mat_beard','mat_prop_papyrus','mat_prop_wood','mat_prop_bronze'):
             continue
         subset=f[c[f[:,0],1]<.5] if name==costume else f
         base_tri.extend((subset+len(base)).tolist())

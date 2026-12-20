@@ -16,8 +16,14 @@ export function ensureStoneUV(geometry) {
   geometry.setAttribute('uv',new BufferAttribute(coords,2));
 }
 
+// Only geometry produced here can substitute for an authored shaft in
+// the WebGL batch pass. Clones and unrelated replacement meshes stay out.
+const shaftSources=new WeakMap();
+export const shaftSource=geometry=>shaftSources.get(geometry)??geometry;
+
 export function distantShaft(near,height,diameter) {
   const low=columnGeometry({order:'doric',height,diameter,detail:0,decorated:false}).geometry.clone();
+  shaftSources.set(low,near);
   const source=near.attributes;
   if(!source.color){
     if(source.uv)ensureStoneUV(low);

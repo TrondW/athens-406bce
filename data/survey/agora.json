@@ -1,0 +1,2290 @@
+[
+  {
+    "id": "agora-north-block",
+    "precision": "fitted",
+    "uncertainty": 12,
+    "locate": "Thompson plates 16–17, rectified to the South Stoa I rear bearing. The stoa is a held-out check on both Agora plans.",
+    "plan": "The built units cover 22 × 23 m. Keep the less certain southern strip outside the four roofs.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/areopagus-block.js",
+    "geometry": [
+      [
+        -330.1,
+        -277.29
+      ],
+      [
+        -308.46,
+        -273.28
+      ],
+      [
+        -312.66,
+        -250.67
+      ],
+      [
+        -334.29,
+        -254.68
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-north-ne",
+    "precision": "fitted",
+    "uncertainty": 12,
+    "locate": "Thompson plates 16–17, rectified to the South Stoa I rear bearing. The stoa is a held-out check on both Agora plans.",
+    "plan": "The lobby screens the eastern entrance. Keep one western porch support and no continuous colonnade.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/areopagus-block.js",
+    "geometry": [
+      [
+        -319.28,
+        -275.29
+      ],
+      [
+        -308.46,
+        -273.28
+      ],
+      [
+        -310.49,
+        -262.37
+      ],
+      [
+        -321.3,
+        -264.37
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-north-se",
+    "precision": "fitted",
+    "uncertainty": 12,
+    "locate": "Thompson plates 16–17, rectified to the South Stoa I rear bearing. The stoa is a held-out check on both Agora plans.",
+    "plan": "Retain the eastern entrance above the lane pit. Grouped room depths and missing porch are inferred.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/areopagus-block.js",
+    "geometry": [
+      [
+        -321.3,
+        -264.37
+      ],
+      [
+        -310.49,
+        -262.37
+      ],
+      [
+        -312.66,
+        -250.67
+      ],
+      [
+        -323.47,
+        -252.67
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-north-nw",
+    "precision": "fitted",
+    "uncertainty": 12,
+    "locate": "Thompson plates 16–17, rectified to the South Stoa I rear bearing. The stoa is a held-out check on both Agora plans.",
+    "plan": "West entry and offset court follow the published restoration. Modern cuts compromised the northern rooms.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/areopagus-block.js",
+    "geometry": [
+      [
+        -330.1,
+        -277.29
+      ],
+      [
+        -319.28,
+        -275.29
+      ],
+      [
+        -321.25,
+        -264.67
+      ],
+      [
+        -332.06,
+        -266.67
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-north-sw",
+    "precision": "fitted",
+    "uncertainty": 12,
+    "locate": "Thompson plates 16–17, rectified to the South Stoa I rear bearing. The stoa is a held-out check on both Agora plans.",
+    "plan": "Retain the unsplit enclosure. Five jar beds, grills and loomweights are separate contexts, with no permanent loom inferred.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/areopagus-block.js",
+    "geometry": [
+      [
+        -332.06,
+        -266.67
+      ],
+      [
+        -321.25,
+        -264.67
+      ],
+      [
+        -323.47,
+        -252.67
+      ],
+      [
+        -334.29,
+        -254.68
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-north-annexes",
+    "precision": "area",
+    "uncertainty": 13,
+    "locate": "South of the common spine in plate 17.",
+    "plan": "Keep the stepped rock strip distinct from four counted households.",
+    "date": "Neither attachment to an adjacent roof nor independent occupation in 406 is established by the restoration.",
+    "decision": "unresolved",
+    "geometry": [
+      [
+        -324.02,
+        -249.72
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-north-pit-court",
+    "precision": "area",
+    "uncertainty": 12,
+    "locate": "Search in the northeast court. Its centre here represents the search area.",
+    "plan": "Retain the 0.82 × 1.30 m cavity as a buried context.",
+    "date": "A late fifth-century fill may precede or follow summer 406. It cannot date an exposed opening.",
+    "decision": "unresolved",
+    "geometry": [
+      [
+        -314.75,
+        -268.45
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-north-pit-lane",
+    "precision": "area",
+    "uncertainty": 12,
+    "locate": "East lane immediately south of the southeast entrance.",
+    "plan": "No hole in the walk surface. Test the 1.10 × 1.70 m cut against the threshold survey.",
+    "date": "The contemporary fill range leaves the covering date uncertain.",
+    "decision": "unresolved",
+    "geometry": [
+      [
+        -310.27,
+        -255.31
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-east-lane",
+    "precision": "fitted",
+    "uncertainty": 13,
+    "locate": "Thompson plates 16–17, rectified to the South Stoa I rear bearing. The stoa is a held-out check on both Agora plans.",
+    "plan": "Three metre passage terminating on South Road. Omit the late corridor through the stoa.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/district-streets.js",
+    "geometry": [
+      [
+        -306.26,
+        -276.94
+      ],
+      [
+        -311.18,
+        -250.39
+      ],
+      [
+        -312,
+        -220
+      ]
+    ]
+  },
+  {
+    "id": "agora-west-lane",
+    "precision": "fitted",
+    "uncertainty": 13,
+    "locate": "Thompson plates 16–17, rectified to the South Stoa I rear bearing. The stoa is a held-out check on both Agora plans.",
+    "plan": "Use the transverse descent beside the restored west pair. Continuation to the southern link is inferred.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/district-streets.js",
+    "geometry": [
+      [
+        -330.84,
+        -281.5
+      ],
+      [
+        -335.76,
+        -254.95
+      ],
+      [
+        -346.5,
+        -220
+      ]
+    ]
+  },
+  {
+    "id": "agora-south-road",
+    "precision": "fitted",
+    "uncertainty": 12,
+    "locate": "Rear edge of South Stoa I, constrained by the Aiakeion and southeast fountain house.",
+    "plan": "Treat six metres as an average. Excavated cross sections vary. No raised walk along the entire road.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/district-streets.js",
+    "geometry": [
+      [
+        -388,
+        -284
+      ],
+      [
+        -366,
+        -284
+      ],
+      [
+        -352.97,
+        -285.6
+      ],
+      [
+        -330.84,
+        -281.5
+      ],
+      [
+        -306.26,
+        -276.94
+      ],
+      [
+        -271.36,
+        -270.47
+      ],
+      [
+        -253,
+        -263
+      ],
+      [
+        -236,
+        -258.5
+      ],
+      [
+        -221.8,
+        -258
+      ]
+    ]
+  },
+  {
+    "id": "agora-north-two-room",
+    "precision": "area",
+    "uncertainty": 0,
+    "locate": "No separate 406 registration. This is an out-of-period comparator.",
+    "plan": "Nearby construction resembles the earlier homes, but the excavator dates this building after 406. Keep its footprint out of the fifth-century layer."
+  },
+  {
+    "id": "agora-north-poros",
+    "precision": "area",
+    "uncertainty": 0,
+    "locate": "No separate 406 registration. This is an out-of-period comparator.",
+    "plan": "Function speculative. Distinct from the earlier large Poros Building west of the hill."
+  },
+  {
+    "id": "agora-ne-east",
+    "precision": "fitted",
+    "uncertainty": 32,
+    "locate": "Shear 1971 p. 266 places the later house about 50 m west of the rising Way. Register the group there against the modeled ascent. Shear 1973 figs. 4–5 set relative order only.",
+    "plan": "12.60 × 12.10 m envelope. Keep the northern road free. Four court wings and room openings are hypotheses. Exclude the late extension.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 40 (1971), excavations of 1970",
+        "locator": "p. 266, location of the overlying house in relation to the Panathenaic Way",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=26"
+      },
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-quarters.js",
+    "geometry": [
+      [
+        -248.8,
+        -215.7
+      ],
+      [
+        -236.22,
+        -214.91
+      ],
+      [
+        -236.99,
+        -202.83
+      ],
+      [
+        -249.56,
+        -203.62
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-ne-west",
+    "precision": "fitted",
+    "uncertainty": 32,
+    "locate": "Shear 1971 p. 266 places the later house about 50 m west of the rising Way. Register the group there against the modeled ascent. Shear 1973 figs. 4–5 set relative order only.",
+    "plan": "Three eastern rooms with an off-centre door in the 4.30 × 2.70 m room. Retain the southeast court well. Omit the earliest hearth and late tank.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 40 (1971), excavations of 1970",
+        "locator": "p. 266, location of the overlying house in relation to the Panathenaic Way",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=26"
+      },
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-quarters.js",
+    "geometry": [
+      [
+        -291,
+        -215.3
+      ],
+      [
+        -280.8,
+        -215.61
+      ],
+      [
+        -280.41,
+        -202.46
+      ],
+      [
+        -290.61,
+        -202.16
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-ne-west-tank",
+    "precision": "area",
+    "uncertainty": 33,
+    "locate": "Shear 1971 p. 266 places the later house about 50 m west of the rising Way. Register the group there against the modeled ascent. Shear 1973 figs. 4–5 set relative order only.",
+    "plan": "Locate within the southeast room only after the late terrace cutting.",
+    "date": "Ceramics date the quarrying broadly to the end of the century. The new tank need not exist in 406.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 40 (1971), excavations of 1970",
+        "locator": "p. 266, location of the overlying house in relation to the Panathenaic Way",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=26"
+      }
+    ],
+    "geometry": [
+      [
+        -282.99,
+        -205.04
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-ne-centre",
+    "precision": "area",
+    "uncertainty": 33,
+    "locate": "Shear 1971 p. 266 places the later house about 50 m west of the rising Way. Register the group there against the modeled ascent. Shear 1973 figs. 4–5 set relative order only.",
+    "plan": "Reserve the terrace between east and west houses for separate early lots. The combined mosaic house cannot supply their walls.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 40 (1971), excavations of 1970",
+        "locator": "p. 266, location of the overlying house in relation to the Panathenaic Way",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=26"
+      }
+    ],
+    "geometry": [
+      [
+        -266,
+        -209
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-ne-alley",
+    "precision": "area",
+    "uncertainty": 34,
+    "locate": "Shear 1971 p. 266 places the later house about 50 m west of the rising Way. Register the group there against the modeled ascent. Shear 1973 figs. 4–5 set relative order only.",
+    "plan": "Test the earlier gutter about seven metres west of the later alley. Omit the later through route.",
+    "date": "An earlier alignment relative to fourth-century amalgamation does not date initial use.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 40 (1971), excavations of 1970",
+        "locator": "p. 266, location of the overlying house in relation to the Panathenaic Way",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=26"
+      }
+    ],
+    "geometry": [
+      [
+        -257,
+        -208
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-ne-mosaic",
+    "precision": "area",
+    "uncertainty": 0,
+    "locate": "No separate 406 registration. This is an out-of-period comparator.",
+    "plan": "The floor sequence and pyre indicate later remodeling. Do not backdate this frequently illustrated interior to the fifth century."
+  },
+  {
+    "id": "agora-industrial-a",
+    "precision": "fitted",
+    "uncertainty": 28,
+    "locate": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "plan": "Resolve the reported 1.50 m offset to the east jamb. Restore 1.25 m clear opening, 3.90 m east room and low rubble wall on the original line. Depth assumed.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-quarters.js",
+    "geometry": [
+      [
+        -480.46,
+        -163.32
+      ],
+      [
+        -475.21,
+        -160.52
+      ],
+      [
+        -478.17,
+        -154.96
+      ],
+      [
+        -483.42,
+        -157.76
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-industrial-b",
+    "precision": "fitted",
+    "uncertainty": 26,
+    "locate": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "plan": "Two speculative wings and an open yard represent the retained property. Preserve over 21.50 m beside the old lane. A clearance strip replaces exact sharing with C. Terrain levels differ from the section.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-quarters.js",
+    "geometry": [
+      [
+        -481.03,
+        -188.08
+      ],
+      [
+        -470.3,
+        -182.36
+      ],
+      [
+        -480.46,
+        -163.32
+      ],
+      [
+        -491.19,
+        -169.04
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-industrial-c",
+    "precision": "fitted",
+    "uncertainty": 22,
+    "locate": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "plan": "Irregular five-point envelope, twelve numbered spaces, inner court and separate north shop door. Room 8 and eastern bend are restored.",
+    "buildFile": "src/city/industrial-houses.js",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "geometry": [
+      [
+        -474.5,
+        -205
+      ],
+      [
+        -458.87,
+        -198.07
+      ],
+      [
+        -462.29,
+        -192.88
+      ],
+      [
+        -469.81,
+        -183.29
+      ],
+      [
+        -481.98,
+        -190.97
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-industrial-c-drain",
+    "precision": "fitted",
+    "uncertainty": 23,
+    "locate": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "plan": "Lower inverted tile run under room 6. A separate high course lies near its north wall. No later street drain or reconstructed outfall.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/industrial-houses.js",
+    "geometry": [
+      [
+        -467.13,
+        -192.93
+      ],
+      [
+        -463.48,
+        -190.98
+      ]
+    ]
+  },
+  {
+    "id": "agora-industrial-d",
+    "precision": "fitted",
+    "uncertainty": 22,
+    "locate": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "plan": "Keep the six-space plan with short entry from the square, southern court and separate southeastern outlet.",
+    "buildFile": "src/city/industrial-houses.js",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "geometry": [
+      [
+        -469.25,
+        -202.67
+      ],
+      [
+        -466.59,
+        -207.65
+      ],
+      [
+        -464.59,
+        -206.58
+      ],
+      [
+        -462.21,
+        -211.04
+      ],
+      [
+        -453.19,
+        -206.22
+      ],
+      [
+        -455.56,
+        -201.77
+      ],
+      [
+        -454.68,
+        -201.3
+      ],
+      [
+        -456.33,
+        -198.21
+      ],
+      [
+        -461.34,
+        -200.88
+      ],
+      [
+        -462.08,
+        -199.5
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-industrial-e",
+    "precision": "fitted",
+    "uncertainty": 26,
+    "locate": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "plan": "The 5.50 × 7.80 m enclosure faces the gap north of D. Its single entrance is conjectural. Preserve the common boundary with F.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-quarters.js",
+    "geometry": [
+      [
+        -452.13,
+        -223.57
+      ],
+      [
+        -447.28,
+        -220.98
+      ],
+      [
+        -450.95,
+        -214.1
+      ],
+      [
+        -455.8,
+        -216.68
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-industrial-f",
+    "precision": "fitted",
+    "uncertainty": 27,
+    "locate": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "plan": "Model one three-sided, plastered trough in a small open enclosure. Its shape is idealized. Omit the later individual vats.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-quarters.js",
+    "geometry": [
+      [
+        -450.08,
+        -227.4
+      ],
+      [
+        -446.82,
+        -225.66
+      ],
+      [
+        -448.87,
+        -221.83
+      ],
+      [
+        -452.13,
+        -223.57
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-industrial-vat-north",
+    "precision": "area",
+    "uncertainty": 0,
+    "locate": "No separate 406 registration. This is an out-of-period comparator.",
+    "plan": "Later installation. No evidence to extend F’s early continuous trough across this partition."
+  },
+  {
+    "id": "agora-industrial-g",
+    "precision": "area",
+    "uncertainty": 35,
+    "locate": "West of the main street across from the workshop band.",
+    "plan": "Investigate the surviving 10.10 m foundation line before enclosing a workshop.",
+    "date": "Early polygonal blocks may be residual. The working floor belongs to a later installation.",
+    "decision": "unresolved",
+    "geometry": [
+      [
+        -501,
+        -243
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-industrial-h",
+    "precision": "area",
+    "uncertainty": 32,
+    "locate": "South curb of Piraeus Street west of the crossing.",
+    "plan": "Maintain the curb and investigate floor scraps beneath later occupation.",
+    "date": "Marble dust in a floor close to fourth-century grade is insufficient to put a sculptor here in 406.",
+    "decision": "unresolved",
+    "geometry": [
+      [
+        -459,
+        -312
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-industrial-j",
+    "precision": "area",
+    "uncertainty": 31,
+    "locate": "North of K and south of the Poros Building.",
+    "plan": "The short walls and south door may survive in an annex. Avoid counting an independent dwelling.",
+    "date": "Young p. 237 links the pit fill to mid-century construction of the larger building. Independent domestic use likely ended before 406.",
+    "decision": "excluded",
+    "geometry": [
+      [
+        -447.74,
+        -202.06
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-industrial-k",
+    "precision": "fitted",
+    "uncertainty": 26,
+    "locate": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "plan": "Preserve four spaces and northeast well. The east screen and precise partition offsets are restored. Use a 1.50 m opening in the north and no NW to SW connection.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-quarters.js",
+    "geometry": [
+      [
+        -453.13,
+        -197.57
+      ],
+      [
+        -445.72,
+        -193.62
+      ],
+      [
+        -449.77,
+        -186.03
+      ],
+      [
+        -457.18,
+        -189.98
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-industrial-k-well",
+    "precision": "fitted",
+    "uncertainty": 26,
+    "locate": "Northeast space of K, opposite the north part of C. Relative well offset inferred.",
+    "plan": "Curved ceramic lining symbolizes the shaft at the surface. No assumed water depth or lifting rig.",
+    "buildFile": "src/city/agora-quarters.js",
+    "geometry": [
+      [
+        -449.05,
+        -193.78
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-industrial-l",
+    "precision": "fitted",
+    "uncertainty": 27,
+    "locate": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "plan": "Retain 7.60 m along the lane and an inferred short return. The far wall and front door are hypotheses. Do not extrapolate the four footings into a balcony.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-quarters.js",
+    "geometry": [
+      [
+        -458.25,
+        -189.67
+      ],
+      [
+        -451.44,
+        -186.04
+      ],
+      [
+        -455.02,
+        -179.33
+      ],
+      [
+        -461.83,
+        -182.96
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-industrial-m",
+    "precision": "area",
+    "uncertainty": 34,
+    "locate": "East of the early cutting facing A.",
+    "plan": "Keep the 7.70 m west frontage as a search constraint. The later tank carries no early shop plan.",
+    "date": "Pottery in wall backing can date construction but cannot establish continued use in 406.",
+    "decision": "unresolved",
+    "geometry": [
+      [
+        -472.21,
+        -156.18
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-industrial-no",
+    "precision": "area",
+    "uncertainty": 38,
+    "locate": "Uphill from the little roadside plots, west of Areopagus Street.",
+    "plan": "Look below the later N and O houses for isolated footings. No complete Classical boundary.",
+    "date": "Well closure late in the century is insufficient to phase the reused west wall or count houses.",
+    "decision": "unresolved",
+    "geometry": [
+      [
+        -430,
+        -204
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-poros",
+    "precision": "fitted",
+    "uncertainty": 22,
+    "locate": "Registry centre, OSM way 145662930. Approximate bearings. The published plan leaves a large residual on this building.",
+    "plan": "37.56 × 16.50 m control envelope. Follow the separate modeled corridor, tapered yard and poros masonry. Its public purpose is disputed.",
+    "buildFile": "src/world/athens_monuments.js",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "geometry": [
+      [
+        -483.5,
+        -266.63
+      ],
+      [
+        -467.07,
+        -265.11
+      ],
+      [
+        -470.54,
+        -227.71
+      ],
+      [
+        -486.97,
+        -229.23
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-poros-annex",
+    "precision": "area",
+    "uncertainty": 24,
+    "locate": "Project the Poros Building axis to the northeast annex.",
+    "plan": "Do not force the four-room restoration or count a separate workshop.",
+    "date": "The north wall belongs to fifth-century operations. The working surface could be later than 406.",
+    "decision": "unresolved",
+    "geometry": [
+      [
+        -468,
+        -270
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-corner-house",
+    "precision": "fitted",
+    "uncertainty": 27,
+    "locate": "Northwest quadrant of the fitted Piraeus crossing. Young pl. 58b fixes street side but no full plot.",
+    "plan": "Only the east wall has a phase tie. The entire short bay and its opening illustrate one possible closure. Keep the later south extension and stairs absent.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-quarters.js",
+    "geometry": [
+      [
+        -455.5,
+        -329.2
+      ],
+      [
+        -448.1,
+        -328.31
+      ],
+      [
+        -448.87,
+        -321.97
+      ],
+      [
+        -456.26,
+        -322.87
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-piraeus",
+    "precision": "fitted",
+    "uncertainty": 28,
+    "locate": "Run from the walking scene gate to the Marble Workers crossing. Continue by lighter wear as far as the west bank of the Great Drain. The inferred endpoint at (−403, −291.6) allows room for the modelled coping.",
+    "plan": "Keep the approach level at the crossing. Leave a break before South Road. Young pp. 150–151 and 163–164 places the 8.60 m bridge in the early fourth century. No earlier crossing is reconstructed. The inferred access to the Mikion door turns south on the western side of the plot.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/peiraic-street.js",
+    "geometry": [
+      [
+        -945,
+        -355
+      ],
+      [
+        -924,
+        -351
+      ],
+      [
+        -915,
+        -351
+      ],
+      [
+        -894,
+        -355
+      ],
+      [
+        -810,
+        -365
+      ],
+      [
+        -760,
+        -366
+      ],
+      [
+        -701,
+        -360.6
+      ],
+      [
+        -671,
+        -350
+      ],
+      [
+        -637,
+        -345
+      ],
+      [
+        -615,
+        -348
+      ],
+      [
+        -583,
+        -337
+      ],
+      [
+        -546,
+        -338
+      ],
+      [
+        -496,
+        -329
+      ],
+      [
+        -445,
+        -315
+      ],
+      [
+        -422.5,
+        -298
+      ],
+      [
+        -407,
+        -292.8
+      ],
+      [
+        -403,
+        -291.6
+      ]
+    ]
+  },
+  {
+    "id": "agora-marble-workers",
+    "precision": "fitted",
+    "uncertainty": 24,
+    "locate": "Between western entry, Poros Building and C/D. End this comparison where the course ascends west.",
+    "plan": "Narrow under the western approach and retain the southern bend. The model road beyond the comparison segment is conjectural.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/athens_master_plan.js",
+    "geometry": [
+      [
+        -420.16,
+        -361
+      ],
+      [
+        -427,
+        -328.4
+      ],
+      [
+        -432,
+        -326
+      ],
+      [
+        -445,
+        -315
+      ],
+      [
+        -456,
+        -284
+      ],
+      [
+        -462,
+        -277
+      ],
+      [
+        -469,
+        -273
+      ],
+      [
+        -482,
+        -269.65
+      ],
+      [
+        -486.1,
+        -268.8
+      ],
+      [
+        -487.2,
+        -267.45
+      ],
+      [
+        -486.94,
+        -257.1
+      ],
+      [
+        -489,
+        -236.5
+      ],
+      [
+        -489.6,
+        -230.2
+      ],
+      [
+        -489.55,
+        -227
+      ],
+      [
+        -488.1,
+        -225.3
+      ],
+      [
+        -478,
+        -219
+      ],
+      [
+        -476.7,
+        -215
+      ],
+      [
+        -477,
+        -211
+      ],
+      [
+        -495,
+        -170
+      ],
+      [
+        -555,
+        -105
+      ]
+    ]
+  },
+  {
+    "id": "agora-industrial-square",
+    "precision": "fitted",
+    "uncertainty": 26,
+    "locate": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "plan": "An 8 m gap between E and D reconciles 7.60 and 8.20 m observations. The reserved area is crossed by a worn path with no defined curb.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-layout.js",
+    "geometry": [
+      [
+        -458.45,
+        -218.1
+      ],
+      [
+        -449.42,
+        -213.28
+      ],
+      [
+        -453.19,
+        -206.22
+      ],
+      [
+        -462.21,
+        -211.04
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-industrial-lane",
+    "precision": "fitted",
+    "uncertainty": 28,
+    "locate": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "plan": "Between C and K/L, narrowing toward A. Stop at the northern door. Wear indicates part of the free width.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-layout.js",
+    "geometry": [
+      [
+        -446.25,
+        -218.27
+      ],
+      [
+        -450.26,
+        -209.3
+      ],
+      [
+        -453.5,
+        -199.74
+      ],
+      [
+        -459.96,
+        -191.35
+      ],
+      [
+        -466.1,
+        -181
+      ],
+      [
+        -472.55,
+        -171.09
+      ],
+      [
+        -476.68,
+        -162.32
+      ]
+    ]
+  },
+  {
+    "id": "agora-early-cut",
+    "precision": "fitted",
+    "uncertainty": 32,
+    "locate": "Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
+    "plan": "Search alignment for the older cutting beside A. No claim that all reaches were cut alike, covered or flowing.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "geometry": [
+      [
+        -448.06,
+        -213.56
+      ],
+      [
+        -457.75,
+        -193.8
+      ],
+      [
+        -466.44,
+        -181.43
+      ],
+      [
+        -474.5,
+        -160.8
+      ],
+      [
+        -476.97,
+        -155.32
+      ]
+    ]
+  },
+  {
+    "id": "agora-south-drain",
+    "precision": "area",
+    "uncertainty": 0,
+    "locate": "No separate 406 registration. This is an out-of-period comparator.",
+    "plan": "Conservative exclusion for 406 based on associated fills, not a precise construction year. This applies only to the south branch and its bridge. Use the rock cutting and older lane."
+  },
+  {
+    "id": "agora-east-stair-alley",
+    "precision": "area",
+    "uncertainty": 36,
+    "locate": "Opposite the north end of B on the uphill side.",
+    "plan": "Check the transverse drain and rock-cut steps separately. No fixed surface width.",
+    "date": "Earlier than Hellenistic construction is too broad to establish 406.",
+    "decision": "unresolved",
+    "geometry": [
+      [
+        -456.91,
+        -176.35
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-nymphs-alley",
+    "precision": "area",
+    "uncertainty": 42,
+    "locate": "Uphill from the western fork toward the unfinished chamber tomb.",
+    "plan": "Retain the possible side passage without projecting it to a named destination.",
+    "date": "Wear is undated and Roman patching complicates the fifth or fourth-century retaining wall.",
+    "decision": "unresolved",
+    "geometry": [
+      [
+        -543,
+        -102
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-melite-line",
+    "precision": "area",
+    "uncertainty": 65,
+    "locate": "No reliable registration between the Nymphs hill and the western flank of Kolonos Agoraios.",
+    "plan": "Recover the isolated stretch before joining either end.",
+    "date": "The Roman through-routing cannot be assigned to the fifth century.",
+    "decision": "unresolved"
+  },
+  {
+    "id": "agora-mikion",
+    "precision": "fitted",
+    "uncertainty": 28,
+    "locate": "Shear 1969 fig. 1, opposite the sanctuary. Fit the 19.75 m corner line to the modeled road fork. The scene shifts this junction southeast of the published restoration.",
+    "plan": "Preserve the acute plot and south projection of room 4, 8 m southeast run and 0.55 m socle. Omit the 8–10 subdivisions, conglomerate orthostates and later cisterns.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-quarters.js",
+    "geometry": [
+      [
+        -418.1,
+        -276.3
+      ],
+      [
+        -420.45,
+        -280.94
+      ],
+      [
+        -412.13,
+        -288.41
+      ],
+      [
+        -402.43,
+        -289.06
+      ],
+      [
+        -400.48,
+        -285.23
+      ],
+      [
+        -407.62,
+        -281.61
+      ],
+      [
+        -403.39,
+        -277.36
+      ],
+      [
+        -406.49,
+        -274.95
+      ],
+      [
+        -410.16,
+        -279.2
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-mikion-six",
+    "precision": "area",
+    "uncertainty": 28,
+    "locate": "Shear 1969 fig. 1, opposite the sanctuary. Fit the 19.75 m corner line to the modeled road fork. The scene shifts this junction southeast of the published restoration.",
+    "plan": "Study the possible independent frontage beside 5 and 7. Do not insert a link through the party wall.",
+    "date": "Remodeling postdates material of the 420s. Separation and completion by 406 remain uncertain.",
+    "decision": "unresolved",
+    "geometry": [
+      [
+        -414,
+        -279.27
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-mikion-alley",
+    "precision": "area",
+    "uncertainty": 30,
+    "locate": "Shear 1969 fig. 1, opposite the sanctuary. Fit the 19.75 m corner line to the modeled road fork. The scene shifts this junction southeast of the published restoration.",
+    "plan": "Investigate the passage at the acute northeast angle.",
+    "date": "Later drain alignment cannot independently date the lane.",
+    "decision": "unresolved",
+    "geometry": [
+      [
+        -400.48,
+        -285.23
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-triangle",
+    "precision": "fitted",
+    "uncertainty": 24,
+    "locate": "Opposite the marble house at the modeled fork. Align two arms with the south frontage.",
+    "plan": "Open polyline, approximately 8.67 m and 2.40 m. Preserve the northeast corner. Do not close the lost southern apex.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "geometry": [
+      [
+        -397,
+        -281.5
+      ],
+      [
+        -388.4,
+        -280.4
+      ],
+      [
+        -388.7,
+        -278.02
+      ]
+    ]
+  },
+  {
+    "id": "agora-sw-entry",
+    "precision": "fitted",
+    "uncertainty": 21,
+    "locate": "Western approach at the Tholos and Simon sector projected toward the crossing.",
+    "plan": "Use the earlier cobbled reach and marble-chip renewal. The later arch does not constrain the fifth-century approach.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/athens_master_plan.js",
+    "geometry": [
+      [
+        -420.16,
+        -361
+      ],
+      [
+        -427,
+        -328.4
+      ],
+      [
+        -432,
+        -326
+      ],
+      [
+        -445,
+        -315
+      ]
+    ]
+  },
+  {
+    "id": "agora-sw-base",
+    "precision": "area",
+    "uncertainty": 22,
+    "locate": "Use the western entrance near the Tholos on the 400 BCE restoration as a search zone.",
+    "plan": "Carry a 9.80 × 2.25 m test footprint only after tying the packing cut to the early cobbles.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "geometry": [
+      [
+        -415.73,
+        -350.12
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-areopagus-route",
+    "precision": "fitted",
+    "uncertainty": 23,
+    "locate": "Link from South Road around the modeled west shoulder, with substantial extrapolation under modern streets.",
+    "plan": "Keep the four metre constriction open and avoid projecting the steepest local gradient along the entire street.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/district-streets.js",
+    "geometry": [
+      [
+        -388,
+        -284
+      ],
+      [
+        -388,
+        -264
+      ],
+      [
+        -392,
+        -251
+      ],
+      [
+        -407,
+        -224
+      ],
+      [
+        -432,
+        -183
+      ],
+      [
+        -474,
+        -114
+      ],
+      [
+        -509,
+        -64
+      ],
+      [
+        -525,
+        -35
+      ]
+    ]
+  },
+  {
+    "id": "agora-simon-shop",
+    "precision": "fitted",
+    "uncertainty": 25,
+    "locate": "Existing Agora boundary landmark west of the model approach. Use the horos and pottery association, without identifying the occupant.",
+    "plan": "The scene court and roof are generic. The southern limit remains unexcavated. Refine the rooms against the later market foundations.",
+    "buildFile": "src/world/athens_monuments.js",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "geometry": [
+      [
+        -435.47,
+        -341.54
+      ],
+      [
+        -429.46,
+        -335.53
+      ],
+      [
+        -436.53,
+        -328.46
+      ],
+      [
+        -442.54,
+        -334.47
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-simon-well",
+    "precision": "area",
+    "uncertainty": 25,
+    "locate": "The point identifies the modeled property only. Match the later shaft to the 1933 yard plan.",
+    "plan": "The water clock supplies a depositional context. Do not place two working mouths or identify the water user.",
+    "geometry": [
+      [
+        -436,
+        -335
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-strategeion",
+    "precision": "fitted",
+    "uncertainty": 25,
+    "locate": "Below the Tholos on the west side of the approach. Fit the eastern range to the modeled route.",
+    "plan": "27 × 20 m trapezoid with poros outer walls and three eastern rubble partitions on wider bearings. Wing depths, central court, eastern doorways and elevation inferred. Eastward drains omitted pending room phasing.",
+    "sources": [
+      {
+        "title": "Camp, Hesperia 76 (2007), excavations of 2002–2007",
+        "locator": "pp. 657–660. Trapezoid on the slope, function debated",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/25068038.pdf#page=31"
+      },
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-quarters.js",
+    "geometry": [
+      [
+        -453.3,
+        -368.2
+      ],
+      [
+        -426.47,
+        -365.18
+      ],
+      [
+        -428.7,
+        -345.31
+      ],
+      [
+        -452.06,
+        -347.93
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-gamma-court",
+    "precision": "area",
+    "uncertainty": 24,
+    "locate": "Between the Strategeion and the shoe finds, on the western shoulder of the entrance. Approximate reading on Shear 1984 fig. 2.",
+    "plan": "Reserve a common court with several buildings as a search hypothesis. Do not assign all three to 406.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "geometry": [
+      [
+        -430.39,
+        -337.33
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-gamma-shaft",
+    "precision": "area",
+    "uncertainty": 0,
+    "locate": "No separate 406 registration. This is an out-of-period comparator.",
+    "plan": "Treat as a later abandoned work. This evidence cannot support a working fifth-century well."
+  },
+  {
+    "id": "agora-delta-gravel",
+    "precision": "area",
+    "uncertainty": 24,
+    "locate": "Open ground east of the workshop sector, south of Gamma. Approximate reading on Shear 1984 fig. 2.",
+    "plan": "Keep the gravel zone free of infill. Exclude fourth-century piping.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "geometry": [
+      [
+        -410.05,
+        -341.13
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-poikile-street",
+    "precision": "fitted",
+    "uncertainty": 24,
+    "locate": "Use the west end and rear line of the fitted Stoa Poikile. The modeled Eridanos is covered here. Check brook and stoa registration together.",
+    "plan": "Short gravel wear line west of the annex. River crossing unresolved.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-layout.js",
+    "geometry": [
+      [
+        -384,
+        -530
+      ],
+      [
+        -383.53,
+        -543.62
+      ],
+      [
+        -382.56,
+        -554.67
+      ],
+      [
+        -381.91,
+        -562.05
+      ]
+    ]
+  },
+  {
+    "id": "agora-poikile-alley",
+    "precision": "fitted",
+    "uncertainty": 21,
+    "locate": "Use the west end and rear line of the fitted Stoa Poikile. The modeled Eridanos is covered here. Check brook and stoa registration together.",
+    "plan": "Keep the narrow rear passage clear, with an inferred 1.16 m wear line inside it.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-layout.js",
+    "geometry": [
+      [
+        -382.56,
+        -554.67
+      ],
+      [
+        -376.48,
+        -554.14
+      ],
+      [
+        -360.14,
+        -552.71
+      ]
+    ]
+  },
+  {
+    "id": "agora-poikile-rubble",
+    "precision": "fitted",
+    "uncertainty": 23,
+    "locate": "Use the west end and rear line of the fitted Stoa Poikile. The modeled Eridanos is covered here. Check brook and stoa registration together.",
+    "plan": "Truncated wall and return. Lengths and upper fabric are illustrative. No house count.",
+    "shape": "line",
+    "buildFile": "src/city/agora-quarters.js",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "geometry": [
+      [
+        -379.39,
+        -559.32
+      ],
+      [
+        -379.75,
+        -555.27
+      ],
+      [
+        -373.57,
+        -554.73
+      ]
+    ]
+  },
+  {
+    "id": "agora-poikile-commercial",
+    "precision": "area",
+    "uncertainty": 24,
+    "locate": "Use the west end and rear line of the fitted Stoa Poikile. The modeled Eridanos is covered here. Check brook and stoa registration together.",
+    "plan": "Leave the wall line unresolved north of the west end.",
+    "date": "A fourth-century earliest floor in one room cannot date the entire row. Separate northern sections require a phase join.",
+    "decision": "unresolved",
+    "geometry": [
+      [
+        -391,
+        -550
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-poikile-water",
+    "precision": "fitted",
+    "uncertainty": 23,
+    "locate": "Use the west end and rear line of the fitted Stoa Poikile. The modeled Eridanos is covered here. Check brook and stoa registration together.",
+    "plan": "Twenty buried ceramic sections, nominally 0.25 m in diameter and 0.65 m long. Collars, bands, service covers and crossing slabs fitted. Approximate 0.50 m fall to the street, burial depth assumed. No later branch.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-quarters.js",
+    "geometry": [
+      [
+        -382.56,
+        -554.67
+      ],
+      [
+        -370.55,
+        -553.62
+      ]
+    ]
+  },
+  {
+    "id": "agora-ne-crossing",
+    "precision": "fitted",
+    "uncertainty": 25,
+    "locate": "Shear 1973 fig. 3 below the NE Complex, registered via later basilica in Shear 1975 fig. 1. The street width and corner shifts remain uncertain.",
+    "plan": "West and east shopfronts face south. The approach from the north stops at the modeled north edge.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 44 (1975), excavations of 1973–74",
+        "locator": "Figs. 1, 4–5. Stoa east of the square and Classical shops below it",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147506.pdf#page=2"
+      },
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-layout.js",
+    "geometry": [
+      [
+        -339,
+        -485
+      ],
+      [
+        -300,
+        -495
+      ],
+      [
+        -247,
+        -493
+      ],
+      [
+        -235,
+        -492.7
+      ],
+      [
+        -207,
+        -490
+      ]
+    ]
+  },
+  {
+    "id": "agora-ne-west-shops",
+    "precision": "fitted",
+    "uncertainty": 25,
+    "locate": "Shear 1973 fig. 3 below the NE Complex, registered via later basilica in Shear 1975 fig. 1. The street width and corner shifts remain uncertain.",
+    "plan": "Sample three independent rooms across the west corner. Widths in the 3.50–4 m range. Door positions and total count inferred. No metalworking in this phase.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 40 (1971), excavations of 1970",
+        "locator": "pp. 265–266, pl. 52a D. Earliest levels under the Augustan colonnade",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=25"
+      },
+      {
+        "title": "Shear, Hesperia 44 (1975), excavations of 1973–74",
+        "locator": "Figs. 1, 4–5. Stoa east of the square and Classical shops below it",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147506.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-quarters.js",
+    "decision": "compatible",
+    "date": "Shear 1971 pp. 265–266 describes a post-Persian range persisting to the Sullan destruction. The later industrial floor cannot be transferred to 406.",
+    "geometry": [
+      [
+        -251.6,
+        -504.4
+      ],
+      [
+        -239.28,
+        -503.35
+      ],
+      [
+        -239.63,
+        -499.25
+      ],
+      [
+        -251.95,
+        -500.29
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-ne-east-shops",
+    "precision": "fitted",
+    "uncertainty": 25,
+    "locate": "Shear 1973 fig. 3 below the NE Complex, registered via later basilica in Shear 1975 fig. 1. The street width and corner shifts remain uncertain.",
+    "plan": "Retain a 23.55 m frontage and one 3.30 × 3.40 m clear shop. Double row, north limit and other doors are inferred. Omit Hellenistic metalworking.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 44 (1975), excavations of 1973–74",
+        "locator": "Figs. 1, 4–5. Stoa east of the square and Classical shops below it",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147506.pdf#page=2"
+      },
+      {
+        "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
+        "locator": "Figs. 1–2, excavation plan and restoration circa 400 BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147938.pdf#page=2"
+      },
+      {
+        "title": "Gadbery, Hesperia 61 (1992), Sanctuary of the Twelve Gods",
+        "locator": "Fig. 1, end of the fifth century BCE",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148235.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-quarters.js",
+    "geometry": [
+      [
+        -232.2,
+        -506.8
+      ],
+      [
+        -208.74,
+        -504.8
+      ],
+      [
+        -209.37,
+        -497.35
+      ],
+      [
+        -232.84,
+        -499.35
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-east-shop-street",
+    "precision": "fitted",
+    "uncertainty": 30,
+    "locate": "Under the eastern part of the later Roman stoa. Read the location from Shear 1975 fig. 1 and use figs. 4–5 to separate phases. Northern wall probes give a frontage, not a surveyed road axis.",
+    "plan": "Project the frontage toward the square as a wear line. Omit the later marble surface.",
+    "shape": "line",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 44 (1975), excavations of 1973–74",
+        "locator": "Figs. 1, 4–5. Stoa east of the square and Classical shops below it",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147506.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-layout.js",
+    "geometry": [
+      [
+        -319,
+        -418
+      ],
+      [
+        -260,
+        -422
+      ],
+      [
+        -225,
+        -413.6
+      ],
+      [
+        -206,
+        -411
+      ],
+      [
+        -167,
+        -401
+      ]
+    ]
+  },
+  {
+    "id": "agora-east-first-shops",
+    "precision": "fitted",
+    "uncertainty": 28,
+    "locate": "Under the eastern part of the later Roman stoa. Read the location from Shear 1975 fig. 1 and use figs. 4–5 to separate phases. Northern wall probes give a frontage, not a surveyed road axis.",
+    "plan": "Use an estimated 17.25 m range with median wall and north access. Keep the east wall forward of the shortened late phase. Room-to-room divisions uncertain.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 44 (1975), excavations of 1973–74",
+        "locator": "Figs. 1, 4–5. Stoa east of the square and Classical shops below it",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147506.pdf#page=2"
+      }
+    ],
+    "buildFile": "src/city/agora-quarters.js",
+    "geometry": [
+      [
+        -226.8,
+        -409.5
+      ],
+      [
+        -209.64,
+        -407.71
+      ],
+      [
+        -210.53,
+        -399.26
+      ],
+      [
+        -227.68,
+        -401.05
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "agora-east-second-shops",
+    "precision": "area",
+    "uncertainty": 30,
+    "locate": "Under the eastern part of the later Roman stoa. Read the location from Shear 1975 fig. 1 and use figs. 4–5 to separate phases. Northern wall probes give a frontage, not a surveyed road axis.",
+    "plan": "Reserve the western extension until the shortening and replacement sequence is registered.",
+    "date": "Pottery around the century boundary cannot establish a finished adjoining building by summer 406.",
+    "decision": "unresolved",
+    "geometry": [
+      [
+        -232,
+        -405
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "agora-east-well",
+    "precision": "area",
+    "uncertainty": 29,
+    "locate": "Under the eastern part of the later Roman stoa. Read the location from Shear 1975 fig. 1 and use figs. 4–5 to separate phases. Northern wall probes give a frontage, not a surveyed road axis.",
+    "plan": "Seek U 13:1 near the later Room 6. The point represents a room search zone. Omit the collapse deposit and shaft from the surface.",
+    "sources": [
+      {
+        "title": "Shear, Hesperia 44 (1975), excavations of 1973–74",
+        "locator": "Figs. 1, 4–5. Stoa east of the square and Classical shops below it",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147506.pdf#page=2"
+      }
+    ],
+    "geometry": [
+      [
+        -226.05,
+        -406.05
+      ]
+    ],
+    "shape": "point"
+  }
+]

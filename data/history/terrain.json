@@ -1,0 +1,571 @@
+{
+  "version": 1,
+  "epoch": "Summer 406 BCE",
+  "reference": {
+    "origin": {
+      "lat": 37.9715,
+      "lon": 23.7267,
+      "elev": 0
+    },
+    "axes": [
+      "east",
+      "up",
+      "south"
+    ],
+    "units": "m",
+    "horizontalCRS": "EPSG:4326",
+    "verticalCRS": "EPSG:3855",
+    "verticalDatum": "EGM2008",
+    "gridAlignment": "RasterPixelIsPoint",
+    "stepArcsec": 1,
+    "sceneSeaM": 0,
+    "configuredSeaOffsetM": -1.5,
+    "appliesSeaOffset": false,
+    "ancientVerticalTie": false,
+    "sourceKind": "modern-radar-dsm",
+    "acquisitionYears": [
+      2011,
+      2015
+    ],
+    "productAccuracy": {
+      "absoluteLE90BelowM": 4,
+      "absoluteCE90BelowM": 6,
+      "appliesToScene": false
+    },
+    "missingQualityLayers": [
+      "EDM",
+      "FLM",
+      "HEM",
+      "WBM"
+    ],
+    "ingestedLidar": false
+  },
+  "assets": [
+    {
+      "id": "config",
+      "path": "data/manifests/world_config.json",
+      "role": "reference",
+      "bytes": 1728,
+      "sha256": "de9430bcd0dbd6bd3b40db0403cd984819d473a66133385978904c4f89f52b18"
+    },
+    {
+      "id": "fetch",
+      "path": "pipeline/fetch_athens_geodata.py",
+      "role": "acquisition",
+      "bytes": 9650,
+      "sha256": "a80628a32cb9a67f28cd6f30393a67d14082cd7d3e735ef362b086afa16011dc"
+    },
+    {
+      "id": "builder",
+      "path": "pipeline/build_athens_terrain.py",
+      "role": "conditioning",
+      "bytes": 17401,
+      "sha256": "94cdd6f3bd03413c33057468312e62f48b9fe77141b09ce7e0bd4ff515948e64"
+    },
+    {
+      "id": "n38",
+      "path": "external_assets/dem/Copernicus_DSM_COG_10_N38_00_E023_00_DEM.tif",
+      "role": "modern-dsm",
+      "bytes": 32409679,
+      "sha256": "c289c4a9b2c5c8b5b07e475129134bbb6b64b3ccb86d23eca3428b8e7f5bce28",
+      "source": "cop-dem",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N38_00_E023_00_DEM/Copernicus_DSM_COG_10_N38_00_E023_00_DEM.tif",
+      "width": 3600,
+      "height": 3600,
+      "overviewCount": 3,
+      "sampleType": "Float32",
+      "geoTiffTiepoint": [
+        0.0,
+        0.0,
+        0.0,
+        23.0,
+        39.0,
+        0.0
+      ],
+      "geoTiffScale": [
+        0.0002777777777777778,
+        0.0002777777777777778,
+        0.0
+      ],
+      "geoKeyDirectory": [
+        1,
+        1,
+        0,
+        7,
+        1024,
+        0,
+        1,
+        2,
+        1025,
+        0,
+        1,
+        2,
+        2048,
+        0,
+        1,
+        4326,
+        2049,
+        34737,
+        7,
+        0,
+        2054,
+        0,
+        1,
+        9102,
+        2057,
+        34736,
+        1,
+        1,
+        2059,
+        34736,
+        1,
+        0
+      ],
+      "compressionTag": 8,
+      "predictorTag": 3,
+      "minM": -9.238614082336426,
+      "maxM": 1737.7291259765625,
+      "nonfinite": 0
+    },
+    {
+      "id": "n37",
+      "path": "external_assets/dem/Copernicus_DSM_COG_10_N37_00_E023_00_DEM.tif",
+      "role": "modern-dsm",
+      "bytes": 13025727,
+      "sha256": "c8b33e52681e6d15c4217472e9db7c54fab88f9ccf3b7d9ad177b611891e1d74",
+      "source": "cop-dem",
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N37_00_E023_00_DEM/Copernicus_DSM_COG_10_N37_00_E023_00_DEM.tif",
+      "width": 3600,
+      "height": 3600,
+      "overviewCount": 3,
+      "sampleType": "Float32",
+      "geoTiffTiepoint": [
+        0.0,
+        0.0,
+        0.0,
+        23.0,
+        38.0,
+        0.0
+      ],
+      "geoTiffScale": [
+        0.0002777777777777778,
+        0.0002777777777777778,
+        0.0
+      ],
+      "geoKeyDirectory": [
+        1,
+        1,
+        0,
+        7,
+        1024,
+        0,
+        1,
+        2,
+        1025,
+        0,
+        1,
+        2,
+        2048,
+        0,
+        1,
+        4326,
+        2049,
+        34737,
+        7,
+        0,
+        2054,
+        0,
+        1,
+        9102,
+        2057,
+        34736,
+        1,
+        1,
+        2059,
+        34736,
+        1,
+        0
+      ],
+      "compressionTag": 8,
+      "predictorTag": 3,
+      "minM": -11.478230476379395,
+      "maxM": 1133.4957275390625,
+      "nonfinite": 0
+    },
+    {
+      "id": "macro",
+      "path": "external_assets/terrain/athens_macro_30km.bin",
+      "role": "conditioned-heightfield",
+      "bytes": 4202500,
+      "sha256": "c53ed3ac98356711871f8cc3af29a3e97fb663ff0708c34386c877cc75742d87",
+      "inputs": [
+        "n38",
+        "n37",
+        "config",
+        "builder"
+      ],
+      "sampleType": "float32le",
+      "gridN": 1025,
+      "halfExtentM": 15000,
+      "spacingM": 29.296875,
+      "nonfinite": 0,
+      "minM": -9.883379936218262,
+      "maxM": 1103.9427490234375,
+      "rebuildSHA256": "c53ed3ac98356711871f8cc3af29a3e97fb663ff0708c34386c877cc75742d87",
+      "unequalCells": 0,
+      "maxRebuildDeltaM": 0.0,
+      "above1m": 361611,
+      "above5m": 9983,
+      "deltaQuantilesM": [
+        -26.596,
+        -2.5,
+        -0.111,
+        0.346,
+        8.653
+      ],
+      "landmarks": [
+        {
+          "name": "Lykabettos",
+          "x": 1460,
+          "z": -1120,
+          "sourceM": 254.9,
+          "conditionedM": 254.9
+        },
+        {
+          "name": "Eleonas crossing",
+          "x": -2873,
+          "z": -1820,
+          "sourceM": 32.047,
+          "conditionedM": 32.035
+        },
+        {
+          "name": "Mounichia (legacy label)",
+          "x": -5500,
+          "z": 4050,
+          "sourceM": 0.0,
+          "conditionedM": -2.5
+        },
+        {
+          "name": "Phaleron probe",
+          "x": -2500,
+          "z": 6200,
+          "sourceM": 0.0,
+          "conditionedM": -2.5
+        },
+        {
+          "name": "Kastella crest",
+          "x": -6222,
+          "z": 3424,
+          "sourceM": 87.419,
+          "conditionedM": 81.794
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "path": "external_assets/terrain/athens_core_2400m.bin",
+      "role": "conditioned-heightfield",
+      "bytes": 4202500,
+      "sha256": "7a2c4490a326a17b36bcd1184c64f158964c520f752427df360a56aa900f79e6",
+      "inputs": [
+        "n38",
+        "n37",
+        "config",
+        "builder"
+      ],
+      "sampleType": "float32le",
+      "gridN": 1025,
+      "halfExtentM": 1200,
+      "spacingM": 2.34375,
+      "nonfinite": 0,
+      "minM": 37.81025314331055,
+      "maxM": 158.64727783203125,
+      "rebuildSHA256": "7a2c4490a326a17b36bcd1184c64f158964c520f752427df360a56aa900f79e6",
+      "unequalCells": 0,
+      "maxRebuildDeltaM": 0.0,
+      "above1m": 405824,
+      "above5m": 29367,
+      "deltaQuantilesM": [
+        -12.604,
+        -3.797,
+        -0.299,
+        1.3,
+        35.969
+      ],
+      "landmarks": [
+        {
+          "name": "Parthenon",
+          "x": 0,
+          "z": 0,
+          "sourceM": 156.368,
+          "conditionedM": 153.485
+        },
+        {
+          "name": "Agora",
+          "x": -380,
+          "z": -370,
+          "sourceM": 58.09,
+          "conditionedM": 57.769
+        },
+        {
+          "name": "Areopagus",
+          "x": -280,
+          "z": -70,
+          "sourceM": 107.262,
+          "conditionedM": 107.079
+        },
+        {
+          "name": "Pnyx",
+          "x": -520,
+          "z": 45,
+          "sourceM": 99.039,
+          "conditionedM": 98.478
+        },
+        {
+          "name": "Philopappos",
+          "x": -610,
+          "z": 480,
+          "sourceM": 117.7,
+          "conditionedM": 118.035
+        },
+        {
+          "name": "Olympieion",
+          "x": 580,
+          "z": 240,
+          "sourceM": 79.602,
+          "conditionedM": 78.72
+        },
+        {
+          "name": "Sacred Gate",
+          "x": -755,
+          "z": -775,
+          "sourceM": 44.809,
+          "conditionedM": 45.271
+        }
+      ]
+    },
+    {
+      "id": "grid-meta",
+      "path": "external_assets/terrain/athens_terrain_meta.json",
+      "role": "derived-metadata",
+      "bytes": 1049,
+      "sha256": "5a247c34ab3532ee4dcf9ff2ddfc0262306657970dfa1a93040b57bb630a65c5",
+      "inputs": [
+        "core",
+        "macro"
+      ]
+    },
+    {
+      "id": "macro-preview",
+      "path": "external_assets/terrain/debug_attica_relief.png",
+      "role": "preview",
+      "bytes": 1070024,
+      "sha256": "4610bad0c51a55cff7a1d046a1bdf37e5d645f3abf8cfcb2881c31af86620b32",
+      "inputs": [
+        "macro"
+      ]
+    },
+    {
+      "id": "core-preview",
+      "path": "external_assets/terrain/debug_core_relief.png",
+      "role": "preview",
+      "bytes": 439984,
+      "sha256": "300599b238c7ba8d8c126495bde6b4e345ea198c04cb70a6999c437b3d2c2f62",
+      "inputs": [
+        "core"
+      ]
+    },
+    {
+      "id": "osm-ruins",
+      "path": "external_assets/gis/osm_athens_ruins.json",
+      "role": "modern-map",
+      "bytes": 382151,
+      "sha256": "dd8b5722702cb0fe0f49779423dcaf72eb7f91ca940d88823ca723dd1361254f",
+      "source": "osm",
+      "timestamp": "2026-12-05T22:30:15Z"
+    },
+    {
+      "id": "osm-enu",
+      "path": "external_assets/gis/osm_athens_enu.json",
+      "role": "projected-map",
+      "bytes": 147055,
+      "sha256": "93eda9263f76cce1166ca4a6f28e4cde1728179a866973c72ca3f21169781b76",
+      "inputs": [
+        "osm-ruins",
+        "fetch",
+        "config"
+      ],
+      "count": 183
+    }
+  ],
+  "sources": [
+    {
+      "id": "cop-dem",
+      "title": "Copernicus Data Space Ecosystem, Copernicus DEM",
+      "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+      "note": "Product definition, data quality, coordinate reference, attribution and DOI 10.5270/ESA-c5d3d65."
+    },
+    {
+      "id": "aws",
+      "title": "Registry of Open Data on AWS, Copernicus Digital Elevation Model",
+      "url": "https://registry.opendata.aws/copernicus-dem/",
+      "note": "Cloud-optimised GeoTIFF distribution used by the fetch script. The two object URLs carry no release identifier."
+    },
+    {
+      "id": "osm",
+      "title": "OpenStreetMap contributors, copyright and license",
+      "url": "https://www.openstreetmap.org/copyright",
+      "note": "ODbL. Modern Overpass annotations are independent of the heightfields."
+    },
+    {
+      "id": "eurosdr",
+      "title": "van der Heide et al., Point Cloud Dialects in Europe, EuroSDR 78 (2026), §3.10",
+      "url": "https://www.eurosdr.net/sites/default/files/uploaded_files/pub78_pointclouddialects_2026-02.pdf#page=42",
+      "note": "The review found no open national point cloud for Greece. Its cited island dataset covers Santorini."
+    },
+    {
+      "id": "ysma",
+      "title": "Acropolis Restoration Service, Geometric documentation",
+      "url": "https://www.ysma.gr/en/documentation/geometric-documentation/",
+      "note": "Context for surveys of extant structures."
+    },
+    {
+      "id": "walls",
+      "title": "YSMA, 3D Scan of the Walls of Acropolis",
+      "url": "https://acropolis-gis.ysma.gr/acropolis-walls-object-movie-tour",
+      "note": "71 exterior and 30 interior acquisitions tied to EGSA 87. Nominal exterior spacing about 1 cm, interior and rock below 5 cm."
+    },
+    {
+      "id": "erechtheion",
+      "title": "YSMA, 3D Scan of the Erechtheion",
+      "url": "https://acropolis-gis.ysma.gr/erechtheion-object-movie-tour",
+      "note": "1,207 acquisitions, about five billion points. Submillimetre nominal instrument precision applies to the scanner only."
+    },
+    {
+      "id": "hephaisteion",
+      "title": "Papadopoulos and Sneed, Athenian Agora 2023, Preliminary Report, p. 4, fig. 4",
+      "url": "https://www.agathe.gr/file?field=PDF&id=Agora%3AReport%3A2023+Excavations&path=%2FAgora%2FPDFs%2FReports%2F2023+Excavations.pdf#page=4",
+      "note": "Kayen and colleagues combined terrestrial LiDAR with UAV structure from motion for the Hephaisteion."
+    },
+    {
+      "id": "parthenon",
+      "title": "aumakua, Parthenon – Acropolis, Athens Greece, Zenodo 10319004",
+      "url": "https://zenodo.org/records/10319004",
+      "note": "A hand-edited mesh made from drone video. Survey controls and terrain heights are unverified."
+    },
+    {
+      "id": "numpy",
+      "title": "NumPy 2.2.6 release notes",
+      "url": "https://numpy.org/devdocs/release/2.2.6-notes.html",
+      "note": "This version supports Python 3.10 through 3.13. Use the project pipeline environment for the read-only replay."
+    }
+  ],
+  "constraints": [
+    {
+      "id": "source",
+      "source": "cop-dem",
+      "text": "Use radar relief for basin form. Treat urban heights as a mixture of modern buildings, vegetation, edited water and terrain."
+    },
+    {
+      "id": "spacing",
+      "source": "cop-dem",
+      "text": "The 2.34375 m core grid interpolates the same 1 arcsecond surface as the 29.296875 m basin grid. Do not infer new observations."
+    },
+    {
+      "id": "datum",
+      "source": "cop-dem",
+      "text": "The source has EGM2008 heights. The model sea plane and local terrain grades do not constitute a conversion to an ancient datum."
+    },
+    {
+      "id": "survey",
+      "source": "eurosdr",
+      "text": "No georeferenced Athens LiDAR ground points have been ingested into these heightfields. Require documented control and phase separation before use."
+    },
+    {
+      "id": "phase",
+      "source": "osm",
+      "text": "Modern mapped ruins require independent dating and identification before assigning any part to 406 BCE."
+    },
+    {
+      "id": "coverage",
+      "source": "aws",
+      "text": "Hash both tiles and require contiguous north–south registration. Verify that each sample falls within the source before resampling."
+    }
+  ],
+  "biases": [
+    {
+      "asset": "config",
+      "text": "The relative sea level offset of −1.5 m is passed into the builder but unused. The scene sea plane is Y = 0."
+    },
+    {
+      "asset": "macro",
+      "text": "Filtering suppresses some modern roofs and also low relief. The hand-placed Mounichia protection mask centres on a zero DSM sample."
+    },
+    {
+      "asset": "macro",
+      "text": "A Phaleron taper subtracts up to 2.4 m. All raw cells at or below 0.25 m are forced to at most −2.5 m. This creates simulated underwater relief."
+    },
+    {
+      "asset": "core",
+      "text": "An analytic summit and west ramp replace part of the Acropolis. The Agora receives up to 65 percent of a fitted visual grade."
+    },
+    {
+      "asset": "core",
+      "text": "The baked river incisions predate the revised western Eridanos line. Residual troughs can survive underneath the runtime surface."
+    },
+    {
+      "asset": "grid-meta",
+      "text": "The legacy verified_elevations_m values sample the generated grids. They have no independent survey basis."
+    }
+  ],
+  "scans": [
+    {
+      "source": "walls",
+      "site": "Acropolis circuit and rock",
+      "method": "terrestrial scanning",
+      "access": "survey-description",
+      "ingested": false
+    },
+    {
+      "source": "erechtheion",
+      "site": "Erechtheion",
+      "method": "terrestrial scanning",
+      "access": "survey-description",
+      "ingested": false
+    },
+    {
+      "source": "hephaisteion",
+      "site": "Hephaisteion",
+      "method": "terrestrial lidar and UAV photogrammetry",
+      "access": "published-figure",
+      "ingested": false
+    },
+    {
+      "source": "parthenon",
+      "site": "Parthenon and surroundings",
+      "method": "drone video photogrammetry with sculpted edits",
+      "access": "visual-mesh-only",
+      "ingested": false
+    }
+  ],
+  "replay": {
+    "command": "pipeline/.venv/bin/python pipeline/verify_terrain.py",
+    "environment": {
+      "python": "3.14.7",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "pillow": "13.0.0",
+      "tifffile": "2026.11.26",
+      "imagecodecs": "2026.11.11"
+    },
+    "delta": "conditioned minus resampled DSM in metres",
+    "deltaPercentiles": [
+      0,
+      5,
+      50,
+      95,
+      100
+    ],
+    "landmarkPrecisionM": 0.001
+  }
+}

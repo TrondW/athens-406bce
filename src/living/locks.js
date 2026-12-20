@@ -3,6 +3,7 @@
 import { BufferGeometry, Float32BufferAttribute, Vector3, Mesh, MeshBasicMaterial, DoubleSide, Raycaster } from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mulberry32 } from '../core/rng.js';
+import {sheetTier} from './surface-tier.js';
 
 // Fit the woven band to the individual hair cap. Shoot inwards so the band
 // sits on top of the hair even where the skull flattens near the temples.
@@ -40,7 +41,7 @@ function fillet(g, rig, p, n, u, c, idx) {
 // At the hairline the scan is almost smooth. Lay two staggered rows of
 // overlapping waves directly on that surface, with a finer raised strand
 // following the crest. The ribbon sits in the parting between the rows.
-function crown(g,rig,longHair,random,p,n,u,c,idx) {
+function crown(g,rig,longHair,random,p,n,u,c,idx,sheets) {
   const cap = new Mesh(g,new MeshBasicMaterial({side:DoubleSide}));
   const origin=new Vector3(...rig.eye), up=new Vector3(...rig.up);
   const front=new Vector3(...rig.front), right=new Vector3(...rig.side);
@@ -67,6 +68,7 @@ function crown(g,rig,longHair,random,p,n,u,c,idx) {
     const fall=longHair?0:.007+random()*.01;
     for(let layer=0;layer<(longHair?2:4);layer++){
       const first=p.length/3,steps=9,sides=layer?3:6;
+      sheets.push({start:g.index.count+idx.length,cols:sides,rows:steps,wrap:true,flip:true});
       for(let k=0;k<=steps;k++){
         const t=k/steps, m=sin(PI*t), wave=(t-.26)*PI*1.54*sweep+.1*layer;
         mid.copy(start).addScaledVector(across,dir*((t-.47)*length+curl*.42*sin(wave)))
@@ -98,7 +100,7 @@ export function addLocks(g, rig, beard, longHair, ribbon) {
   const p = [], n = [], u = [], c = [], idx = [];
   const root = new Vector3(), outward = new Vector3(), flow = new Vector3(), side = new Vector3();
   const radial = new Vector3(), center = new Vector3();
-  const used = new Set(), segments = 6, sides = 5;
+  const used = new Set(), segments = 6, sides = 5,sheets=[];
   const maxCount = beard ? 145 : longHair ? 190 : 260;
   const cell = beard ? 0.008 : 0.010;
   for (let sample = 0; sample < 3600 && used.size < maxCount; sample++) {
@@ -122,6 +124,7 @@ export function addLocks(g, rig, beard, longHair, ribbon) {
     const radius = (beard ? 0.0025 : longHair ? 0.0036 : 0.0043) * (0.68 + random() * 0.66);
     const len = (beard ? 0.011 : longHair ? 0.030 : 0.018) * (0.78 + random() * 0.58);
     const start = p.length / 3;
+    sheets.push({start:g.index.count+idx.length,cols:sides,rows:segments,wrap:true,flip:true});
     for (let i = 0; i <= segments; i++) {
       const t = i / segments, arch = Math.sin(t * Math.PI);
       const bend = Math.sin((t * 1.75 + seed) * Math.PI) * radius * (longHair ? 0.30 : 0.75);
@@ -141,7 +144,7 @@ export function addLocks(g, rig, beard, longHair, ribbon) {
       }
     }
   }
-  if (!beard) crown(g,rig,longHair,random,p,n,u,c,idx);
+  if (!beard) crown(g,rig,longHair,random,p,n,u,c,idx,sheets);
   if (ribbon) fillet(g,rig,p,n,u,c,idx);
   if (!p.length) return g;
   const locks = new BufferGeometry();
@@ -154,6 +157,7 @@ export function addLocks(g, rig, beard, longHair, ribbon) {
   base.setAttribute('color', new Float32BufferAttribute(new Float32Array(position.count * 3).fill(1), 3));
   base.setIndex(g.index);
   const result = mergeGeometries([base, locks]);
+  sheetTier(result,sheets);
   result.computeBoundingBox();
   result.computeBoundingSphere();
   return result;

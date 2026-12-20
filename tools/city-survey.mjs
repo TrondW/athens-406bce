@@ -1,6 +1,6 @@
 import {architectureReport} from './architecture-review.mjs';
 import {sceneHistory} from './city-history.mjs';
-import {matchesCamera,compareSurvey} from './city-match.mjs';
+import {samePopulation,matchesCamera,compareSurvey} from './city-match.mjs';
 import {verifiedFrame} from './city-archive.mjs';
 // Assemble the requested survey only. Never mix in later captures from
 // another build without naming each replacement on the command line.
@@ -20,9 +20,12 @@ const notes=new Map(readFileSync(new URL('../docs/CITY_SURVEY.md',import.meta.ur
 const replacements=new Map();
 const name=args.find(x=>x.startsWith('--name='))?.slice(7)??base;
 if(!valid(name))throw Error('Invalid report name');
+const against=args.find(x=>x.startsWith('--against='))?.slice(10)??'circuit';
+if(!valid(against))throw Error('Invalid comparison round');
+if(portable&&args.some(x=>x.startsWith('--against=')))throw Error('Two-round comparisons need the local archive');
 const visits=args.find(x=>x.startsWith('--visits='))?.slice(9).split(',')??[];
 if(!visits.every(valid)||new Set(visits).size!==visits.length)throw Error('Supply distinct market rounds');
-for(const item of args.filter(x=>x!=='--portable'&&!x.startsWith('--name=')&&!x.startsWith('--visits='))){
+for(const item of args.filter(x=>x!=='--portable'&&!x.startsWith('--against=')&&!x.startsWith('--name=')&&!x.startsWith('--visits='))){
   const [key,round]=item.split('=');
   if(!valid(round))throw Error('Use location=round');
   replacements.set(selectLocation(key).id,round);
@@ -71,9 +74,13 @@ for(const [i,scene] of locations.entries()){
   const record=JSON.parse(readFileSync(file,'utf8'));
   if(record.scene!==scene.id||record.round!==round)throw Error('Mismatched scene record');
   const issues=technicalIssues(scene,record);
-  const previous=join(root,scene.id,'circuit','capture.json');
-  const baseline=round!=='circuit'&&!portable&&existsSync(previous)?
+  const previous=join(root,scene.id,against,'capture.json');
+  const baseline=round!==against&&!portable&&existsSync(previous)?
     JSON.parse(readFileSync(previous,'utf8')):null;
+  if(baseline&&(baseline.scene!==scene.id||baseline.round!==against))throw Error('Mismatched comparison record');
+  const comparable=baseline&&baseline.visible===true&&record.visible===true&&
+    baseline.width===record.width&&baseline.height===record.height&&baseline.backend===record.backend&&
+    samePopulation(baseline,record);
   const views=scene.views.filter(v=>record.frames.some(f=>f.id===v.id)).map(v=>{
     const frame=record.frames.find(f=>f.id===v.id);
     const file=v.id+'.jpg';
@@ -85,12 +92,14 @@ for(const [i,scene] of locations.entries()){
     if(fps!=null&&(fps<30||worst>100))failed++;
     const old=baseline?.frames.find(f=>f.id===id);
     let before=null;
-    if(old&&existsSync(join(root,scene.id,'circuit',file))){
-      verifiedFrame(join(root,scene.id,'circuit'),old);
-      const same=matchesCamera(old,frame);
-      before={image:[scene.id,'circuit',file].join('/'),same,triangles:old.work?.triangles,fps:old.fps,p95:old.p95,worst:old.worst,hour:old.hour};
+    if(old&&existsSync(join(root,scene.id,against,file))){
+      verifiedFrame(join(root,scene.id,against),old);
+      const same=comparable&&matchesCamera(old,frame);
+      // Before the live visibility snapshot, only eyeTriangles excluded
+      // occluded solids. Keep both sides on the same definition.
+      before={image:[scene.id,against,file].join('/'),same,triangles:old.work?.eyeTriangles??old.work?.triangles,fps:old.fps,p95:old.p95,worst:old.worst,hour:old.hour};
     }
-    return {id,hour,fps,p95,worst,image,before,triangles:frame.work?.triangles,firstTick:frame.firstTick,settlePeak:frame.settlePeak,submission:frame.submission};
+    return {id,subject:frame.subject,hour,fps,p95,worst,image,before,triangles:frame.work?.eyeTriangles??frame.work?.triangles,depth:frame.depth,firstTick:frame.firstTick,settlePeak:frame.settlePeak,submission:frame.submission};
   });
   const actions=[];
   for(const [name,m] of Object.entries(record.ascent??record.walk??record.visit??{})){
@@ -130,7 +139,7 @@ for(const [i,scene] of locations.entries()){
       start:run.timings?.firstFrameDone,turnPeak:turn.worst,created,labels,visible:run.visible===true,
       interruptions:run.interrupted?.length??0};
   });
-  data.push({id:scene.id,index:i+1,title:scene.title,history:sceneHistory(scene),round,views,issues,actions,links,repeats,note:notes.get(scene.id)});
+  data.push({id:scene.id,index:i+1,title:record.title??scene.title,history:sceneHistory(scene),round,views,issues,actions,links,repeats,note:notes.get(scene.id)});
   console.log([i+1,scene.id,round,views.length,Math.min(...views.filter(v=>v.fps!==null).map(v=>v.fps)).toFixed(1),issues.join(', ')].join('\t'));
 }
 if(!data.length)throw Error('No captures found');
@@ -138,7 +147,7 @@ const template=readFileSync(new URL('./city-survey.html',import.meta.url),'utf8'
 if(!portable)architectureReport(data,root,name,locations.length);
 const record=!portable&&existsSync(join(root,'Architecture-'+name+'.html'))?'Architecture-'+name+'.html':null;
 const out=join(root,'Athens-'+name+(portable?'-portable':'')+'.html');
-const json=JSON.stringify({data,total:locations.length,missing,record}).replaceAll('<','\\u003c');
+const json=JSON.stringify({data,total:locations.length,missing,record,against}).replaceAll('<','\\u003c');
 writeFileSync(out,template.replace('/*REPORT*/null',()=>json));
 const clean=data.filter(s=>!s.issues.length).length;
 console.log(data.length,'locations,',data.flatMap(s=>s.views).length,'views,',failed,'of',measured,'timed poses outside limits,',clean,clean===1?'location':'locations','without technical flags');

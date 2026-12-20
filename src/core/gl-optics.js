@@ -5,11 +5,32 @@ import * as shaders from './gl-optics-shaders.js';
 // Non-negative gains may also be switched off with false. Lens distortion
 // is expressed as a fraction of the image radius at the corners.
 const defaults = {
-  taa: true, ssao: .94, shafts: .68, adaptive: true,
+  taa: true, ssao: .94, contact: .43, shafts: .68, adaptive: true,
   bloom: .048, distortion: .015, exposure: 1,
+  air:1, contrast:1, dynamic:true,
 };
 const gain = (value, base) => value === true ? base :
   Number.isFinite(value) ? Math.max(0,value) : 0;
+
+// Profile mode only. CPU milliseconds spent submitting each stage include
+// driver waits. GPU work can finish asynchronously after a call returns.
+function mark(stages,key,start){
+  const end=performance.now();
+  stages[key]=end-start;
+  return end;
+}
+
+// r185 resets these per render, including the fullscreen passes. Copy
+// after the city while fresh shadow draws still count toward this frame.
+function markCity(stages,renderer,start){
+  const end=mark(stages,'city',start);
+  const info=renderer.info;
+  if(info?.autoReset && info.render){
+    stages.cityTriangles=info.render.triangles;
+    stages.cityCalls=info.render.calls;
+  }
+  return end;
+}
 
 // Centred eight-point Halton pattern, in pixels.
 const samples = [
@@ -36,6 +57,19 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     depthBuffer:true,depthTexture:new THREE.DepthTexture(1,1,THREE.UnsignedIntType),
   });
   const air = target('visibility');
+  // Keep the full-size buffers alive. Reallocating the eye and depth
+  // targets whenever the walker stops can block the GPU command queue.
+  // The smaller pair is allocated by WebGL only on its first actual use.
+  const movingCity = target('moving-radiance',{
+    depthBuffer:true,depthTexture:new THREE.DepthTexture(1,1,THREE.UnsignedIntType),
+  });
+  const movingAir = target('moving-visibility');
+  // A sustained overrun on the first moving target gets one more step.
+  // Never resize an attached render target in the middle of a walk.
+  const fastCity = target('fast-radiance',{
+    depthBuffer:true,depthTexture:new THREE.DepthTexture(1,1,THREE.UnsignedIntType),
+  });
+  const fastAir = target('fast-visibility');
   const history = [target('history-a'),target('history-b')];
   const glow = target('halation',{
     generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,
@@ -43,18 +77,23 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
   const meters = ['exposure-a','exposure-b'].map(name=>target(name,{type:THREE.UnsignedByteType}));
   const u = value => ({value});
   const uniforms = {
-    pixel:u(new THREE.Vector2()),invProjection:u(new THREE.Matrix4()),
+    pixel:u(new THREE.Vector2()),sourcePixel:u(new THREE.Vector2()),invProjection:u(new THREE.Matrix4()),
     tDepth:u(city.depthTexture),tScene:u(city.texture),tAir:u(air.texture),
     tPyramid:u(glow.texture),tMeter:u(null),tExposure:u(null),
     tPrevious:u(null),tLinear:u(null),tShadow:u(null),
     oldClipFromView:u(new THREE.Matrix4()),viewToShadow:u(new THREE.Matrix4()),
+    sampleShift:u(new THREE.Vector2()),
     sunView:u(new THREE.Vector3()),sunlight:u(new THREE.Color()),
-    aoGain:u(0),shaftGain:u(0),bloomGain:u(0),lens:u(0),exposure:u(1),
+    viewUp:u(new THREE.Vector3()), skyFill:u(new THREE.Color()),
+    airGain:u(0),contrastGain:u(0),
+    aoGain:u(0),contactGain:u(0),shaftGain:u(0),bloomGain:u(0),lens:u(0),exposure:u(1),
+    focusDistance:u(2),focusBlend:u(0),inspectionLens:u(0),
     dt:u(0),phase:u(0),farPlane:u(0),focalPixels:u(0),
     reuse:u(false),metered:u(false),adaptive:u(true),
     logTolerance:u(hdr ? .0015 : .0045),threshold:u(hdr ? 1 : .67),
   };
   const passes = {};
+  let survey;
   for(const name of ['atmosphere','resolve','pyramid','adapt','present']) {
     passes[name] = new THREE.ShaderMaterial({
       name:'Athens '+name,uniforms,
@@ -72,30 +111,82 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
   const size = new THREE.Vector2();
   const projection = new THREE.Matrix4(), inverse = new THREE.Matrix4();
   const oldViewProjection = new THREE.Matrix4();
+  const lastJitter = new THREE.Vector2(), jitter = new THREE.Vector2();
   const oldEye = new THREE.Vector3(), eye = new THREE.Vector3();
   const oldAxis = new THREE.Vector3(), axis = new THREE.Vector3();
   const targetPosition = new THREE.Vector3();
   let valid=false, lastTAA=false, metered=false, frame=0, previous=0, disposed=false;
+  let slow=0,fast=0,reduced=0,turning=0;
   function reset() {
     valid=false;
     metered=false;
     frame=0;
+    slow=fast=turning=0;
+    reduced=0;
   }
   function resize(w,h) {
     city.setSize(w,h);
     air.setSize(Math.ceil(w/2),Math.ceil(h/2));
+    movingCity.setSize(Math.round(w*.79),Math.round(h*.79));
+    movingAir.setSize(Math.ceil(movingCity.width/2),Math.ceil(movingCity.height/2));
+    fastCity.setSize(Math.round(w*2/3),Math.round(h*2/3));
+    fastAir.setSize(Math.ceil(fastCity.width/2),Math.ceil(fastCity.height/2));
     glow.setSize(Math.ceil(w/4),Math.ceil(h/4));
     for(const rt of history) rt.setSize(w,h);
     reset();
   }
+  function motionBudget(dt,reuse,w,h){
+    // Ignore idle sway, a single long frame, inspection, camera cuts and
+    // small windows. Keep the output and reprojected history native.
+    const sweep=axis.distanceToSquared(oldAxis);
+    const moving=eye.distanceToSquared(oldEye)>(.28*dt)**2 || sweep>(.13*dt)**2;
+    if(!settings.dynamic||!reuse||!moving||uniforms.focusBlend.value>0||w*h<850000){
+      reduced=0;
+      slow=fast=turning=0;
+      return reduced;
+    }
+    // A half turn may finish before the walking budget responds. Only
+    // move directly to the fast target after two slow frames in a row
+    // sweeping over 86 degrees per second. Keep native history on a stop.
+    turning=dt>.036&&sweep>(1.5*dt)**2?turning+1:0;
+    if(turning>=2&&w*h>=1100000){
+      reduced=2;
+      slow=fast=0;
+    }else if(reduced){
+      // Keep full-size temporal history. Ignore occasional shadow-map
+      // spikes, and recover one level at a time during sustained motion.
+      fast=dt<.023?fast+1:0;
+      slow=dt>.036?slow+1:Math.max(0,slow-.5);
+      if(fast>=20){reduced--;slow=fast=0}
+      else if(reduced===1&&slow>=7&&w*h>=1100000){reduced=2;slow=fast=0}
+    }else{
+      slow=dt>1/30?slow+1:Math.max(0,slow-1);
+      if(slow>=3){reduced=1;slow=0}
+    }
+    return reduced;
+  }
   function updateLight() {
+    uniforms.viewUp.value.set(0,1,0).transformDirection(camera.matrixWorldInverse);
+    if(scene.fog)uniforms.skyFill.value.copy(scene.fog.color);
+    const weather=settings.weather;
+    const mist=weather?.mistBoost?.value??0,rain=weather?.rainIntensity?.value??0;
+    uniforms.airGain.value=scene.fog?gain(settings.air,defaults.air)*(1+mist*2.6+rain):0;
+    uniforms.contrastGain.value=gain(settings.contrast,defaults.contrast);
     const shadow = sun?.shadow;
     const depth = shadow?.map?.depthTexture;
     const available = sun?.visible && sun.castShadow && renderer.shadowMap.enabled &&
       depth?.compareFunction != null && sun.intensity > 0;
     uniforms.tShadow.value = available ? depth : null;
-    uniforms.shaftGain.value = available ? gain(settings.shafts,defaults.shafts) : 0;
-    if (!available) return;
+    uniforms.shaftGain.value = available ? gain(settings.shafts,defaults.shafts)*(1+.6*mist-.72*rain) : 0;
+    // Keep moonlit surfaces and reflections independent of this direct
+    // sunlight term. The sun's shadow map still handles offscreen casters.
+    uniforms.contactGain.value = available ? gain(settings.contact,defaults.contact) *
+      THREE.MathUtils.smoothstep(sun.intensity,.3,3.1) : 0;
+    if (!available) {
+      uniforms.sunView.value.set(0,0,0);
+      uniforms.sunlight.value.setScalar(0);
+      return;
+    }
     uniforms.viewToShadow.value.multiplyMatrices(shadow.matrix,camera.matrixWorld);
     const direction = uniforms.sunView.value;
     sun.getWorldPosition(direction);
@@ -105,20 +196,96 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
 
   const api = {
     enabled:options.enabled !== false, hdr, settings,
+    get renderScale(){return reduced===2 ? 2/3 : reduced ? .79 : 1},
+    // City, depth and visibility buffers otherwise allocate during the
+    // first sustained turn. Prepare only reachable scales at the actual
+    // drawing-buffer size during the loading-screen shader pass.
+    warmMotionTargets(){
+      if(disposed||!api.enabled||!settings.dynamic||!settings.taa||!renderer.initRenderTarget)return;
+      renderer.getDrawingBufferSize(size);
+      const {x:w,y:h}=size;
+      if(w*h<850000)return;
+      if(city.width!==w||city.height!==h)resize(w,h);
+      renderer.initRenderTarget(movingCity);
+      renderer.initRenderTarget(movingAir);
+      if(w*h>=1100000){
+        renderer.initRenderTarget(fastCity);
+        renderer.initRenderTarget(fastAir);
+      }
+    },
+    // Song animates the same focus controls on the two renderer backends.
+    uniforms:{
+      focusDistance:uniforms.focusDistance,focusBlend:uniforms.focusBlend,
+      inspectionLens:uniforms.inspectionLens,
+    },
+    // Review only, after the timed window and the beauty pass. The
+    // current depth includes actual tree silhouettes, doors and props.
+    // The centre third deliberately excludes the near road and roofline.
+    surveyDepth(){
+      if(disposed||!valid||!api.enabled)return null;
+      const w=48,h=27;
+      if(!survey){
+        survey=target('survey-depth',{type:THREE.UnsignedByteType});
+        survey.setSize(w,h);
+        passes.surveyDepth=new THREE.ShaderMaterial({
+          name:'Athens surveyDepth',uniforms,
+          vertexShader:shaders.fullscreen,fragmentShader:shaders.surveyDepth,
+          depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.NoBlending,
+        });
+      }
+      const output=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel();
+      const bytes=new Uint8Array(w*h*4);
+      try{
+        draw(passes.surveyDepth,survey);
+        renderer.readRenderTargetPixels(survey,0,0,w,h,bytes);
+      }finally{
+        renderer.setRenderTarget(output,face,level);
+        quad.material=passes.present;
+      }
+      const centre=[];
+      for(let y=h/3;y<2*h/3;y++)for(let x=w/3;x<2*w/3;x++){
+        const i=(y*w+x)*4;
+        if(bytes[i+3]!==255)return null;
+        centre.push((bytes[i]*256+bytes[i+1])*.01);
+      }
+      centre.sort((a,b)=>a-b);
+      const fraction=distance=>centre.filter(z=>z<distance).length/centre.length;
+      return {samples:centre.length,median:centre[centre.length>>1],
+        underHalf:fraction(.5),underTwo:fraction(2),underFive:fraction(5)};
+    },
+    // Re-present the resolved image for a canvas readback. A zero-delta
+    // rerender would replace the TAA result and reset eye adaptation.
+    presentLast(){
+      if(disposed||!valid||!api.enabled)return false;
+      draw(passes.present,renderer.getRenderTarget(),renderer.getActiveCubeFace(),renderer.getActiveMipmapLevel());
+      return true;
+    },
     setEnabled(on) { api.enabled=!!on; reset(); },
     setExposure(value) { settings.exposure=value; },
     reset,
-    render(dt=1/60) {
+    render(dt=1/60,stages) {
       if (disposed) throw new Error('Athens optics are disposed');
+      if(stages){
+        stages.city=stages.post=stages.atmosphere=stages.resolve=0;
+        stages.pyramid=stages.adapt=stages.present=0;
+        if('cityTriangles' in stages)stages.cityTriangles=stages.cityCalls=0;
+      }
       if (!api.enabled) {
         reset();
+        const start=stages?performance.now():0;
         renderer.render(scene,camera);
+        if(stages)markCity(stages,renderer,start);
         return;
       }
       renderer.getDrawingBufferSize(size);
       const {x:w,y:h} = size;
       if (w<1 || h<1) return;
-      if (city.width!==w || city.height!==h) resize(w,h);
+      if (city.width!==w || city.height!==h) {
+        resize(w,h);
+        // A change in pixel ratio, viewport or fullscreen state invalidates
+        // the preflight allocations. Reserve them before movement resumes.
+        api.warmMotionTargets();
+      }
       camera.updateMatrixWorld();
       eye.setFromMatrixPosition(camera.matrixWorld);
       axis.setFromMatrixColumn(camera.matrixWorld,2);
@@ -135,42 +302,66 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
         // A zero-time render is also used for stills after hour changes.
         // Meter directly and avoid depending on the previous capture.
         const reuse = dt>0 && valid && !!settings.taa && lastTAA;
+        const low=motionBudget(dt,reuse,w,h);
+        const sceneTarget=low===2?fastCity:low?movingCity:city;
+        const airTarget=low===2?fastAir:low?movingAir:air;
+        const sw=sceneTarget.width,sh=sceneTarget.height;
+        jitter.set(0,0);
         if (reuse) {
           const [dx,dy] = samples[frame%samples.length];
-          camera.projectionMatrix.elements[8] += dx*2/w;
-          camera.projectionMatrix.elements[9] += dy*2/h;
+          jitter.set(dx/sw,dy/sh);
+          camera.projectionMatrix.elements[8] += jitter.x*2;
+          camera.projectionMatrix.elements[9] += jitter.y*2;
           camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
         }
-        renderer.setRenderTarget(city);
+        renderer.setRenderTarget(sceneTarget);
         renderer.autoClear=true;
+        const start=stages?performance.now():0;
         renderer.render(scene,camera);
+        const post=stages?markCity(stages,renderer,start):0;
+        let previousMark=post;
         renderer.autoClear=false;
         const s = uniforms;
         s.invProjection.value.copy(camera.projectionMatrixInverse);
         s.oldClipFromView.value.multiplyMatrices(oldViewProjection,camera.matrixWorld);
+        // Resolve the sample into the unjittered pixel. The previous
+        // projection and the current depth both include their own shifts.
+        if(reuse)s.sampleShift.value.subVectors(lastJitter,jitter);
+        else s.sampleShift.value.set(0,0);
         s.farPlane.value = camera.far;
-        s.focalPixels.value = camera.projectionMatrix.elements[5]*h*.5;
-        s.pixel.value.set(1/w,1/h);
+        s.tScene.value=sceneTarget.texture;
+        s.tDepth.value=sceneTarget.depthTexture;
+        s.tAir.value=airTarget.texture;
+        s.focalPixels.value = camera.projectionMatrix.elements[5]*sh*.5;
+        s.pixel.value.set(1/sw,1/sh);
+        s.sourcePixel.value.copy(s.pixel.value);
         s.phase.value = reuse ? (frame*.61803398875)%1 : 0;
         s.aoGain.value = gain(settings.ssao,defaults.ssao);
         updateLight();
-        draw(passes.atmosphere,air);
+        draw(passes.atmosphere,airTarget);
+        s.pixel.value.set(1/w,1/h);
+        if(stages)previousMark=mark(stages,'atmosphere',previousMark);
         s.tPrevious.value = valid ? history[previous].texture : city.texture;
         s.reuse.value = reuse;
         draw(passes.resolve,history[write]);
+        if(stages)previousMark=mark(stages,'resolve',previousMark);
         s.tLinear.value = history[write].texture;
         draw(passes.pyramid,glow);
+        if(stages)previousMark=mark(stages,'pyramid',previousMark);
         s.tMeter.value = metered ? meters[previous].texture : glow.texture;
         s.adaptive.value = !!settings.adaptive;
         s.metered.value = metered && dt>0;
         s.dt.value = THREE.MathUtils.clamp(dt,0,.1);
         draw(passes.adapt,meters[write]);
+        if(stages)previousMark=mark(stages,'adapt',previousMark);
         s.tExposure.value = meters[write].texture;
         s.bloomGain.value = gain(settings.bloom,defaults.bloom);
         s.exposure.value = gain(settings.exposure,defaults.exposure);
         s.lens.value = Math.min(.06,gain(settings.distortion,defaults.distortion));
         draw(passes.present,output,face,level);
+        if(stages)stages.post=mark(stages,'present',previousMark)-post;
         oldViewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+        lastJitter.copy(jitter);
         oldEye.copy(eye);
         oldAxis.copy(axis);
         lastTAA=!!settings.taa;
@@ -191,7 +382,8 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     dispose() {
       if (disposed) return;
       disposed=true;
-      for(const rt of [city,air,glow,...history,...meters]) rt.dispose();
+      survey?.dispose();
+      for(const rt of [city,air,movingCity,movingAir,fastCity,fastAir,glow,...history,...meters]) rt.dispose();
       for(const material of Object.values(passes)) material.dispose();
       quad.dispose();
     },

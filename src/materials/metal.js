@@ -11,7 +11,7 @@ import {
   mx_noise_float,
 } from 'three/tsl';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
-import { getPbrSet, sampleDominantPlanarPbr, perturbWorldNormal } from './pbr_textures.js';
+import { getNodePbrSet, sampleDominantPlanarPbr, perturbWorldNormal } from './pbr_textures.js';
 
 const _cache = new Map();
 
@@ -103,7 +103,7 @@ function makeMetal(key, {
   const fHi = float(1.0).sub(smoothstep(float(18.0), float(150.0), dist));
 
   // Lean 3-fetch dominant-planar photographic metal micro-grain (constant normalStrength -> 100% shared WGSL!)
-  const metalPbr = getPbrSet('metal_plate');
+  const metalPbr = getNodePbrSet('metal_plate');
   const tri = sampleDominantPlanarPbr(metalPbr, wp, nW, 0.95, 0.58);
   const nPat = mx_noise_float(wp.mul(1.8).add(vec3(4.1, 1.7, 2.9))).mul(0.5).add(0.5);
   // Zero-loop fast hand-hammered classical bronze micro-facet modulation

@@ -1,6 +1,8 @@
 // Original Blender mesh from pipeline/weave.py. Share one indexed mesh
 // between baskets. Position units are 10 microns, pigment bytes are sRGB.
 import * as T from 'three/webgpu';
+import {wickerTier} from './surface-tier.js';
+
 export function readReeds(bytes) {
   const data = new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   const n = data.getUint32(4,true), triangles = data.getUint32(8,true);
@@ -23,6 +25,7 @@ export function readReeds(bytes) {
   mesh.setIndex(new T.BufferAttribute(indices,1));
   mesh.computeVertexNormals();
   mesh.computeBoundingSphere();
+  wickerTier(mesh);
   return mesh;
 }
 

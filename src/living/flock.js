@@ -2,6 +2,10 @@
 // tenths of a millimetre, using the same grounded +Z-forward frame as walkers.
 import { BufferGeometry, Float32BufferAttribute, Color } from 'three/webgpu';
 
+// The WebGL bridge reads the same live channels as the node materials.
+// Keep them outside userData so they are never serialized with the scene.
+export const doveAnimation=new WeakMap();
+
 export function doveGeometry(buffer) {
   const data=new DataView(buffer);
   if(buffer.byteLength<8 || data.getUint32(0)!==0x444f5631) throw Error('Invalid rock dove');

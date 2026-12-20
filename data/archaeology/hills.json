@@ -1,0 +1,988 @@
+{
+  "sources": [
+    {
+      "id": "hills-burnouf",
+      "title": "Émile Burnouf, 1849 survey, published 1856, pp. 64–88",
+      "url": "https://athenswesternhills.org/wp-content/uploads/Burnouf_text-73-100.pdf"
+    },
+    {
+      "id": "hills-map",
+      "title": "Dipylon, Émile Burnouf, 1849 map and University of Lorraine archive links",
+      "url": "https://dipylon.org/en/2018/06/10/emile-burnouf/"
+    },
+    {
+      "id": "hills-scranton",
+      "title": "H. A. Thompson and R. L. Scranton, Stoas and City Walls on the Pnyx, Hesperia 12 (1943), 269–383",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/146915.pdf"
+    },
+    {
+      "id": "hills-leka",
+      "title": "E. Leka, Western Hills account in Strolling Through the Athens of Travelers, Hellenic Parliament, pp. 227–235",
+      "url": "https://www.hellenicparliament.gr/UserFiles/8c3e9046-78fb-48f4-bd82-bbba28ca1ef5/Strolling_Through_the_Athens_of_Travelers.pdf#page=231"
+    },
+    {
+      "id": "hills-classical",
+      "title": "Dipylon, Athens Western Hills, Classical habitation",
+      "url": "https://athenswesternhills.org/en/2018/12/05/5th-4th-c-bc/"
+    },
+    {
+      "id": "hills-dipylon",
+      "title": "Dipylon, Athens Western Hills, Ancient remains and cartographic method",
+      "url": "https://athenswesternhills.org/en/ancient-remains/"
+    },
+    {
+      "id": "hills-binder",
+      "title": "J. Binder, Athenian monuments, topographical catalogue and excavation chronology",
+      "url": "https://dipylon.org/pdfjs/web/Judith_Binder_Monuments.html.pdf"
+    },
+    {
+      "id": "hills-ficuciello",
+      "title": "L. Ficuciello, Le strade di Atene (2008), catalogue of excavated street segments",
+      "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf"
+    },
+    {
+      "id": "hills-kreuz",
+      "title": "P.-A. Kreuz, Neighbourhood Dynamics, Neighbourhood Character and the Persistence of Shared Infrastructure (2023), pp. 35 ff.",
+      "url": "https://www.degruyterbrill.com/document/doi/10.1515/9783111248097-003/pdf?licenseType=open-access"
+    },
+    {
+      "id": "hills-graham",
+      "title": "H. A. Thompson, Activity in the Athenian Agora 1960–1965, Hesperia 35 (1966), reporting J. W. Graham’s work",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147312.pdf"
+    },
+    {
+      "id": "hills-lalonde",
+      "title": "G. V. Lalonde, IG I³ 1055 B and the Boundary of Melite and Kollytos, Hesperia 75 (2006)",
+      "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/25067976.pdf"
+    },
+    {
+      "id": "hills-tt-house",
+      "title": "ToposText 380237BPrS, Prison of Sokrates (traditional name)",
+      "url": "https://topostext.org/place/380237BPrS"
+    },
+    {
+      "id": "hills-tt-road",
+      "title": "ToposText 380237XKoi, Koile Road",
+      "url": "https://topostext.org/place/380237XKoi"
+    },
+    {
+      "id": "hills-tt-gate",
+      "title": "ToposText 380237GDiG, Gate XIV",
+      "url": "https://topostext.org/place/380237GDiG"
+    },
+    {
+      "id": "hills-tt-pan",
+      "title": "ToposText 380237CPan, Pan Cave",
+      "url": "https://topostext.org/place/380237CPan"
+    },
+    {
+      "id": "hills-tt-amynos",
+      "title": "ToposText 380237SAmy, Amyneion",
+      "url": "https://topostext.org/place/380237SAmy"
+    },
+    {
+      "id": "hills-tt-heracles",
+      "title": "ToposText 380237SHAl, Herakles Alexikakos?",
+      "url": "https://topostext.org/place/380237SHAl"
+    }
+  ],
+  "finds": [
+    {
+      "id": "hills-koile-gully",
+      "name": "Koile valley cart road",
+      "area": "Koile",
+      "kind": "street",
+      "period": "Archaic corridor, major Classical use",
+      "fit": "compatible",
+      "location": "Pnyx–Muses saddle west towards the Long Walls. Gazetteer point 37.969800 N, 23.718900 E.",
+      "evidence": "About 500 m of surviving alignment. The carriageway cuts limestone, varies between 3.5 and 8.5 m and has tracks spaced about 1.4 m apart. Bypasses relieve single-lane stretches.",
+      "limits": "The 1943 report instead relates the ancient name to the high branch. Centuries of wear contributed to deep ruts. The point locates the area only.",
+      "sources": [
+        "hills-ficuciello",
+        "hills-scranton",
+        "hills-leka",
+        "hills-tt-road"
+      ],
+      "locator": "[38], pp. 99–102 • pp. 313–316, fig. 27 • p. 231 • 380237XKoi"
+    },
+    {
+      "id": "hills-koile-north-drain",
+      "name": "Channel below the central Pnyx",
+      "area": "Koile",
+      "kind": "water",
+      "period": "Undated component of a long-lived road",
+      "fit": "uncertain",
+      "location": "North edge of lower Koile carriageway, fed from the Pnyx.",
+      "evidence": "Approximately 0.5 m deep and similarly wide, lined in places. Rock gullies interrupt both the channel and wheel marks. Smaller gutters join the downhill drainage.",
+      "limits": "Separate cumulative wear, repair and infill. The lower outfall remains untraced.",
+      "sources": [
+        "hills-scranton",
+        "hills-burnouf",
+        "hills-ficuciello"
+      ],
+      "locator": "p. 315 • pp. 79–80 • [38]"
+    },
+    {
+      "id": "hills-koile-convergence",
+      "name": "Western widening and cart junction",
+      "area": "Koile",
+      "kind": "street",
+      "period": "Classical route, undated extremities",
+      "fit": "compatible",
+      "location": "At the western limit of the Hill of the Muses.",
+      "evidence": "Wheel tracks converge on a flatter area where branches arrive from both slopes. The larger width estimate of about 20 m refers to this convergence.",
+      "limits": "The precise number of through lanes and outlines of the approaches in 406 remain uncertain.",
+      "sources": [
+        "hills-leka",
+        "hills-ficuciello"
+      ],
+      "locator": "p. 231 • [38], pp. 100–101"
+    },
+    {
+      "id": "hills-koile-high",
+      "name": "Muses high branch",
+      "area": "Koile",
+      "kind": "street",
+      "period": "Ancient, incompletely dated",
+      "fit": "uncertain",
+      "location": "Left-hand fork heading west from the saddle above the lower ravine.",
+      "evidence": "The upper alignment runs along the Muses side and joins the road network toward the western exits.",
+      "limits": "Check against [39] and dispersal of tracks in the 1849 map. The gate name depends on disputed topography.",
+      "sources": [
+        "hills-scranton",
+        "hills-ficuciello",
+        "hills-burnouf"
+      ],
+      "locator": "p. 313 and n. 48 • [38]–[39] • p. 80"
+    },
+    {
+      "id": "hills-koile-frontages",
+      "name": "Rock-cut residential terraces",
+      "area": "Koile",
+      "kind": "block",
+      "period": "5th–4th centuries BCE",
+      "fit": "compatible",
+      "location": "Both sides of the Koile valley.",
+      "evidence": "House cuttings alternate with steps and side lanes. Rock can form a rear wall and a pedestal between adjacent rooms. Retain level floors, distinct terrace heights and oblique access from below.",
+      "limits": "Burnouf counts roughly 800 rooms across six survey areas including the Areopagus. Treat that total as a survey of visible spaces across phases, never a household census.",
+      "sources": [
+        "hills-leka",
+        "hills-scranton",
+        "hills-burnouf",
+        "hills-map"
+      ],
+      "locator": "p. 233 • p. 315 • pp. 71–75, figs. 1–2 • 1849 plan"
+    },
+    {
+      "id": "hills-koile-depots",
+      "name": "Large roadside cuttings near the plain",
+      "area": "Koile",
+      "kind": "block",
+      "period": "Classical district, individual dates unknown",
+      "fit": "uncertain",
+      "location": "Western foot of the hills at the port approach.",
+      "evidence": "Large level areas bounded by tall cut faces flank the way near the exit. Storage and commerce could account for the scale.",
+      "limits": "Partitions, roofing and assignment to warehouses or porticoes need separate support.",
+      "sources": [
+        "hills-burnouf",
+        "hills-leka"
+      ],
+      "locator": "p. 74 • p. 231 n. 11"
+    },
+    {
+      "id": "hills-koile-square",
+      "name": "Proposed local market terrace",
+      "area": "Koile",
+      "kind": "context",
+      "period": "Possible Classical use, later written evidence",
+      "fit": "uncertain",
+      "location": "Plateau across the Koile road.",
+      "evidence": "Slab-covered drain, bench-lined space, broad stairs and small south-front units suggest collective use.",
+      "limits": "An agora attribution is disputed. The inscriptions cited for this proposal postdate 406, and a different location is possible.",
+      "sources": [
+        "hills-leka",
+        "hills-ficuciello"
+      ],
+      "locator": "p. 231 n. 12 • [38] n. 567"
+    },
+    {
+      "id": "hills-koile-basin",
+      "name": "Burnouf 15, long bedrock basin",
+      "area": "Koile",
+      "kind": "water",
+      "period": "Undated",
+      "fit": "uncertain",
+      "location": "Immediately north of the main Koile route.",
+      "evidence": "Elongated cutting with an enlarged round end and a cut rim comparable to those of cistern mouths.",
+      "limits": "Industrial use is also possible. No evidence here for filling, lining or covers in 406.",
+      "sources": [
+        "hills-burnouf",
+        "hills-map"
+      ],
+      "locator": "p. 85, plan 15"
+    },
+    {
+      "id": "hills-koile-cross-wall",
+      "name": "Gate XIV and cross-wall",
+      "area": "Koile",
+      "kind": "context",
+      "period": "Late 4th century BCE or later",
+      "fit": "excluded",
+      "location": "Saddle at Agios Dimitrios Loumbardiaris, approximately 37.969900 N, 23.720200 E.",
+      "evidence": "Later fortification interrupts the older route and housing. Trench exposed the southern half of a gateway.",
+      "limits": "Dates and ancient name are contested. Neither the gate nor its court should shape 406 circulation.",
+      "sources": [
+        "hills-scranton",
+        "hills-tt-gate",
+        "hills-leka",
+        "hills-dipylon"
+      ],
+      "locator": "pp. 317–324, figs. 28–34 • 380237GDiG • pp. 225–227 • Walls"
+    },
+    {
+      "id": "hills-koile-c3",
+      "name": "House reused under tower C3",
+      "area": "Koile",
+      "kind": "house",
+      "period": "After mid-4th century BCE",
+      "fit": "excluded",
+      "location": "South of the later gate on the Muses slope, where tower and curtain meet.",
+      "evidence": "Finished polygonal limestone under plaster became part of the curtain foundation. Ceramics below the floor date the house.",
+      "limits": "The reuse and the earlier house both postdate 406. Avoid applying this masonry as a local default.",
+      "sources": [
+        "hills-scranton"
+      ],
+      "locator": "pp. 322–323, fig. 33 and p. 333"
+    },
+    {
+      "id": "hills-koile-andron",
+      "name": "Dining room truncated by the cross-wall",
+      "area": "Koile",
+      "kind": "house",
+      "period": "Mid-4th century BCE or later",
+      "fit": "excluded",
+      "location": "Trench north of Agios Dimitrios, about 30 m below the tower.",
+      "evidence": "Pebble floor 2.45 m across with a raised 2 cm rim at least 30 cm wide. Mudbrick debris overlies the surface.",
+      "limits": "Ceramics under the pavement preclude using this room in 406. The bordering street levels are younger still.",
+      "sources": [
+        "hills-scranton"
+      ],
+      "locator": "pp. 311–312, figs. 24–26 and p. 333"
+    },
+    {
+      "id": "hills-koile-pots",
+      "name": "West slope kiln debris and molds",
+      "area": "Koile",
+      "kind": "workshop",
+      "period": "Hellenistic and Roman context",
+      "fit": "excluded",
+      "location": "West Muses, along the later cemetery.",
+      "evidence": "Pervanoglou recovered pottery production evidence including waste and molds in a zone also used for burials.",
+      "limits": "Do not turn this later industrial landscape or graves cut in abandoned houses into a 406 street.",
+      "sources": [
+        "hills-leka"
+      ],
+      "locator": "pp. 233–235, nn. 19–22"
+    },
+    {
+      "id": "hills-pnyx-west",
+      "name": "Western plateau street rows",
+      "area": "Pnyx",
+      "kind": "block",
+      "period": "Classical occupation with later intrusions",
+      "fit": "compatible",
+      "location": "Behind the assembly hill, west of its crest.",
+      "evidence": "Aligned groups of rectangular room cuttings occur across the plateau. The survey counted about 200 rooms on the Pnyx as a whole.",
+      "limits": "Burnouf 7 and 8 belong to this wider survey. Use the count once, without assuming that all rooms coexisted.",
+      "sources": [
+        "hills-classical",
+        "hills-burnouf",
+        "hills-map"
+      ],
+      "locator": "Classical period • pp. 72–76 • 1849 plan"
+    },
+    {
+      "id": "hills-pnyx-seven",
+      "name": "Burnouf 7, so-called House of Four Tombs",
+      "area": "Pnyx",
+      "kind": "house",
+      "period": "Unphased domestic cuts and later burials",
+      "fit": "uncertain",
+      "location": "Pnyx spur between two ravines, falling southwest.",
+      "evidence": "South corner entrance reached by steps, rooms around a first open space, with another space on the right.",
+      "limits": "Neighboring rooms could be separate units. Remove funerary reuse from any proposed domestic phase.",
+      "sources": [
+        "hills-burnouf",
+        "hills-map",
+        "hills-leka"
+      ],
+      "locator": "p. 76, plan 7 • pp. 233–235"
+    },
+    {
+      "id": "hills-pnyx-eight",
+      "name": "Burnouf 8, high corner-entry house",
+      "area": "Pnyx",
+      "kind": "house",
+      "period": "Undated bedrock plan",
+      "fit": "uncertain",
+      "location": "Southwestern end of the northern group across from Burnouf 7.",
+      "evidence": "Largest plan in a group with steps at the corner entries. A small internal room is cut by a burial.",
+      "limits": "Reject the hypothetical domestic cult room based on the burial alone. Date and wall heights need verification.",
+      "sources": [
+        "hills-burnouf",
+        "hills-map",
+        "hills-leka"
+      ],
+      "locator": "p. 76, plan 8 • p. 233"
+    },
+    {
+      "id": "hills-pnyx-east",
+      "name": "East Road houses",
+      "area": "Pnyx",
+      "kind": "block",
+      "period": "Classical, exact phases unresolved",
+      "fit": "uncertain",
+      "location": "Southwest of the Pan cave junction along the approach to the southeast Pnyx entrance.",
+      "evidence": "The ascending route passes rock-walled dwellings. Compare the northeast house documented by Lauter-Bufe and Lauter and the small irregular platforms on Burnouf’s eastern spur.",
+      "limits": "The three observations could overlap. Locate individual rooms against the 1971 plan before assigning properties.",
+      "sources": [
+        "hills-ficuciello",
+        "hills-binder",
+        "hills-burnouf"
+      ],
+      "locator": "[44], fig. 18 • no. 250, citing figs. 1–3 and pl. 61 • pp. 73–75"
+    },
+    {
+      "id": "hills-pnyx-pan",
+      "name": "Apostolou Pavlou two-level dwellings",
+      "area": "Pnyx",
+      "kind": "block",
+      "period": "5th–4th centuries BCE",
+      "fit": "uncertain",
+      "location": "North of the Pan sanctuary. The cave, not a house, is indexed around 37.972000 N, 23.720640 E.",
+      "evidence": "Two-level domestic remains are reported here. Check rock faces and beam sockets for the upper floor outline.",
+      "limits": "Do not extend a two-storey elevation uniformly through the quarter or conflate the cave with the dwellings. Check overlap with the East Road group.",
+      "sources": [
+        "hills-classical",
+        "hills-tt-pan"
+      ],
+      "locator": "Classical period • 380237CPan"
+    },
+    {
+      "id": "hills-pnyx-east-road",
+      "name": "Stepped East Road",
+      "area": "Pnyx",
+      "kind": "street",
+      "period": "Approach probably spans all three assembly phases",
+      "fit": "compatible",
+      "location": "From Apostolou Pavlou and Aiginitou southwest along the eastern Pnyx to the southeast access.",
+      "evidence": "Steps and drainage channels cut into the rock. The way skirts domestic platforms.",
+      "limits": "The crossing beneath the modern street remains inferred. Do not copy the later central ramp of phase III.",
+      "sources": [
+        "hills-ficuciello",
+        "hills-tt-pan"
+      ],
+      "locator": "[42], [44], fig. 18 • 380237CPan"
+    },
+    {
+      "id": "hills-pnyx-central",
+      "name": "Central fork and ramps",
+      "area": "Pnyx",
+      "kind": "street",
+      "period": "Phase II, around 400 BCE, and phase III",
+      "fit": "uncertain",
+      "location": "Approach [45] to the central assembly hill.",
+      "evidence": "The road reaches the division into two ramps of phase II. Phase III supersedes them with a new entrance.",
+      "limits": "Phase II may be later than 406. A proposed further western line [46] is even less certain.",
+      "sources": [
+        "hills-ficuciello"
+      ],
+      "locator": "[45]–[46], figs. 19–20"
+    },
+    {
+      "id": "hills-pnyx-mid",
+      "name": "Mid-slope rutted street and Burnouf 12",
+      "area": "Pnyx",
+      "kind": "street",
+      "period": "Mixed or undated",
+      "fit": "uncertain",
+      "location": "Pnyx hillside beside the bend of the later cross-wall.",
+      "evidence": "A wheeled route curves with the slope, with a curved stair reaching a main street on that side.",
+      "limits": "Check the relation to later fortifications before connecting either feature to Koile.",
+      "sources": [
+        "hills-burnouf",
+        "hills-map"
+      ],
+      "locator": "pp. 80–82, plan 12"
+    },
+    {
+      "id": "hills-pnyx-west-stoa",
+      "name": "Housing cuts under the West Stoa line",
+      "area": "Pnyx",
+      "kind": "block",
+      "period": "Predates later stoa and fortification works",
+      "fit": "uncertain",
+      "location": "Western brow southwest of the assembly.",
+      "evidence": "Beddings intersect earlier cuts assigned to houses and drains. More could survive near the southwest corner.",
+      "limits": "Relative priority to the later wall does not securely date these houses to 406.",
+      "sources": [
+        "hills-scranton"
+      ],
+      "locator": "pp. 273 and 307, fig. 3, pl. XVI"
+    },
+    {
+      "id": "hills-pnyx-w1",
+      "name": "Northwest tower W1 house deposits",
+      "area": "Pnyx",
+      "kind": "block",
+      "period": "Later Hellenistic occupation",
+      "fit": "excluded",
+      "location": "Northwest end of the hill near the later tower.",
+      "evidence": "Domestic pottery from demolished houses includes the material grouped as specimens b and c in the wall study.",
+      "limits": "The destruction assemblage dates the later occupied phase. No secure 406 plan is recovered here.",
+      "sources": [
+        "hills-scranton"
+      ],
+      "locator": "pp. 358–361, White Poros Wall pottery"
+    },
+    {
+      "id": "hills-pnyx-w6",
+      "name": "Western tower W6 house group",
+      "area": "Pnyx",
+      "kind": "block",
+      "period": "Hellenistic phase",
+      "fit": "excluded",
+      "location": "Behind the southwest angle tower west of the East Stoa.",
+      "evidence": "Extensive bedrock cuts held houses demolished during work on the wall. Tableware records domestic use.",
+      "limits": "Keep later demolition deposits and terraces distinct from undated older cuttings.",
+      "sources": [
+        "hills-scranton"
+      ],
+      "locator": "pp. 344–345 and 358–361, pottery a, d, e"
+    },
+    {
+      "id": "hills-muses-rock-house",
+      "name": "Three-chamber rock house, traditionally “Prison of Socrates”",
+      "area": "Hill of the Muses",
+      "kind": "house",
+      "period": "Classical attribution, undated alterations",
+      "fit": "uncertain",
+      "location": "Acropolis-facing slope, approximately 37.969350 N, 23.720760 E.",
+      "evidence": "Surveyed cliff face roughly 15 m long by 8 m high, with joist sockets for a built frontage. Southern room A is 4.70 m wide with a drain at the door. Corridor B has an end niche and access to A. Room C has an approximately 1.25 × 2 m northern door, shallow pitched ceiling and link to a 4.75 m round chamber tapering upward.",
+      "limits": "Confirm phases of openings and reservoir. The frontage may have had two or three floors. The traditional name supplies no evidence for a prison or occupant.",
+      "sources": [
+        "hills-burnouf",
+        "hills-classical",
+        "hills-leka",
+        "hills-tt-house"
+      ],
+      "locator": "pp. 77–78, figs. 3–7 • Classical period • p. 235 n. 24 • 380237BPrS"
+    },
+    {
+      "id": "hills-muses-benches",
+      "name": "Seven-seat enclosure",
+      "area": "Hill of the Muses",
+      "kind": "context",
+      "period": "Undated cutting",
+      "fit": "uncertain",
+      "location": "Above quarries near the so-called Kimon tomb, north side of the Muses.",
+      "evidence": "Seven stone seats on one wall, a partition opposite, then a higher enclosure reached by a stair to the left.",
+      "limits": "Courtyard, gathering place and cult interpretations compete. Preserve open space provisionally.",
+      "sources": [
+        "hills-burnouf",
+        "hills-map",
+        "hills-binder",
+        "hills-leka"
+      ],
+      "locator": "p. 77, plan 9 • no. 248 • pp. 229–231"
+    },
+    {
+      "id": "hills-muses-steps",
+      "name": "Steps near the so-called Kimon tomb",
+      "area": "Hill of the Muses",
+      "kind": "street",
+      "period": "Undated paths",
+      "fit": "uncertain",
+      "location": "Above the south side of Koile road by the rock tomb.",
+      "evidence": "A steep flight in a cut contrasts with a broad diagonal stair at gentler pitch higher up.",
+      "limits": "Do not assume a common date with the tomb. Check for surviving treads before fixing rise and run.",
+      "sources": [
+        "hills-burnouf",
+        "hills-map"
+      ],
+      "locator": "p. 82, plan 13"
+    },
+    {
+      "id": "hills-muses-valavani",
+      "name": "Valavani kiln waste",
+      "area": "Hill of the Muses",
+      "kind": "workshop",
+      "period": "4th century BCE",
+      "fit": "excluded",
+      "location": "10 Valavani, just outside the wall at the western foot of the hill.",
+      "evidence": "Pottery waste establishes nearby production.",
+      "limits": "The dump alone cannot locate a workshop building or justify a fifth-century kiln here.",
+      "sources": [
+        "hills-binder"
+      ],
+      "locator": "no. 249, Deltion 34 B1, 18 no. 11"
+    },
+    {
+      "id": "hills-muses-antaiou",
+      "name": "Antaiou possible spring house",
+      "area": "Hill of the Muses",
+      "kind": "water",
+      "period": "Tentatively 4th century BCE",
+      "fit": "uncertain",
+      "location": "Antaiou Street, southwest slope.",
+      "evidence": "A cave with a cut niche is interpreted as a water installation.",
+      "limits": "Confirm dating and use before populating this part of the slope.",
+      "sources": [
+        "hills-binder"
+      ],
+      "locator": "no. 241, citing Camp 1980 pp. 160–162"
+    },
+    {
+      "id": "hills-west-render",
+      "name": "Room with surviving yellowish finish",
+      "area": "Western escarpment",
+      "kind": "house",
+      "period": "Undated surface observed in 1849",
+      "fit": "uncertain",
+      "location": "East corner of Burnouf’s western hill, near the area of stair 14.",
+      "evidence": "A collapse protected a patch of yellow-toned coating applied directly to rock inside a room corner.",
+      "limits": "No composition or date follows from its appearance. Avoid extrapolating a citywide pigment.",
+      "sources": [
+        "hills-burnouf",
+        "hills-map"
+      ],
+      "locator": "pp. 72 and 82, vicinity of plan 14"
+    },
+    {
+      "id": "hills-west-nw",
+      "name": "Burnouf 16, northwest slope cavity",
+      "area": "Western escarpment",
+      "kind": "water",
+      "period": "Undated",
+      "fit": "uncertain",
+      "location": "Northwest hill of the 1849 plan.",
+      "evidence": "Rounded end on an elongated bedrock cut resembling the larger hollow beside Koile.",
+      "limits": "Water storage and industrial uses remain alternatives.",
+      "sources": [
+        "hills-burnouf",
+        "hills-map"
+      ],
+      "locator": "p. 85, plan 16"
+    },
+    {
+      "id": "hills-nymphs-road",
+      "name": "Nymphs–Pnyx route",
+      "area": "Melite and Hill of the Nymphs",
+      "kind": "street",
+      "period": "Probable ancient route with Archaic shrine access",
+      "fit": "compatible",
+      "location": "Otryneon corridor, connecting the Marble Workers street to the saddle.",
+      "evidence": "Rock dressing and tracks suggest the alignment. West of the saddle the road divides through house cuttings toward the lower Koile route.",
+      "limits": "The archaeological trace is discontinuous. Neither the forking geometry nor its role as a deme boundary is fixed.",
+      "sources": [
+        "hills-ficuciello",
+        "hills-lalonde"
+      ],
+      "locator": "[48] • pp. 83–85, 106, figs. 1–3"
+    },
+    {
+      "id": "hills-nymphs-five",
+      "name": "Five roadside rooms",
+      "area": "Melite and Hill of the Nymphs",
+      "kind": "block",
+      "period": "Undated",
+      "fit": "uncertain",
+      "location": "Northeastern spur of the Hill of the Nymphs, past the approach to the Zeus precinct.",
+      "evidence": "Five small partially rock-cut rooms face the road just below the boundary markings.",
+      "limits": "Test commercial, domestic and votive uses. A mortgage notice cannot be inferred from the single-word boundary.",
+      "sources": [
+        "hills-ficuciello",
+        "hills-lalonde"
+      ],
+      "locator": "[48] n. 638 • pp. 91–92, fig. 3 E"
+    },
+    {
+      "id": "hills-nymphs-platform",
+      "name": "Zeus precinct access",
+      "area": "Melite and Hill of the Nymphs",
+      "kind": "street",
+      "period": "Archaic sanctuary context",
+      "fit": "compatible",
+      "location": "South edge of the northeastern spur, north of Nymphs–Pnyx Street.",
+      "evidence": "Stair C links the road to path D. Two boundary texts lie roughly 12 m west of the stair, the nearer about 2 m north of the path. A cut runoff channel serves the precinct.",
+      "limits": "Only the upper portion of the drainage is clear. Keep the hypothesized connection to a main collector provisional.",
+      "sources": [
+        "hills-lalonde",
+        "hills-ficuciello"
+      ],
+      "locator": "pp. 83–85, fig. 3 A–D • [48] n. 639"
+    },
+    {
+      "id": "hills-nymphs-split",
+      "name": "Burnouf 10, divided street",
+      "area": "Melite and Hill of the Nymphs",
+      "kind": "street",
+      "period": "Undated",
+      "fit": "uncertain",
+      "location": "Southern rim of the rock east of the observatory.",
+      "evidence": "A narrow paired way places a scored carriage surface beside a stepped pedestrian line.",
+      "limits": "Check against [48] before drawing a separate street.",
+      "sources": [
+        "hills-burnouf",
+        "hills-map",
+        "hills-ficuciello"
+      ],
+      "locator": "p. 81, plan 10 • [48]"
+    },
+    {
+      "id": "hills-nymphs-ridge",
+      "name": "Burnouf 3, crest road",
+      "area": "Melite and Hill of the Nymphs",
+      "kind": "street",
+      "period": "Undated",
+      "fit": "uncertain",
+      "location": "Northwestern height near the old slaughterhouse fissure.",
+      "evidence": "Scored sections continue beyond the break in the rock. The road splits on top and lacks the valley’s large side drain.",
+      "limits": "The gate served and exact continuation across the fissure are speculative.",
+      "sources": [
+        "hills-burnouf",
+        "hills-map"
+      ],
+      "locator": "pp. 69, 80, 88, plan 3"
+    },
+    {
+      "id": "hills-melite-main",
+      "name": "Melite cross-city route",
+      "area": "Melite and Hill of the Nymphs",
+      "kind": "street",
+      "period": "Ancient road segment, inferred continuity",
+      "fit": "uncertain",
+      "location": "North from the east foot of the Pnyx, between the hill chain and the western edge of the Agora.",
+      "evidence": "Dörpfeld exposed a wheeled stretch at least 4 m wide. A northward line would cross the Marble Workers and Peiraieus roads.",
+      "limits": "The junction under Apostolou Pavlou and route toward the later Pompeion forecourt are hypotheses.",
+      "sources": [
+        "hills-ficuciello"
+      ],
+      "locator": "[42]–[43], [47]–[48]"
+    },
+    {
+      "id": "hills-heptachalkon-53",
+      "name": "Heptachalkon shrine alignments",
+      "area": "Melite and Hill of the Nymphs",
+      "kind": "context",
+      "period": "Late Archaic traces",
+      "fit": "uncertain",
+      "location": "Near hypothetical intersections of [53] with [56] and [57].",
+      "evidence": "Two early square shrines match the later local orientation. The one at 29 Poulopoulou overlay a figurine-makers’ dump.",
+      "limits": "Destruction during the Persian invasion is reported for the latter. These are clues to earlier axes, not proof of a surviving 406 grid.",
+      "sources": [
+        "hills-ficuciello",
+        "hills-binder"
+      ],
+      "locator": "[53]–[57], figs. 23 and 66 • no. 264 and chronology for 29 Poulopoulou"
+    },
+    {
+      "id": "hills-heptachalkon-54",
+      "name": "Three parallel-road exposures",
+      "area": "Melite and Hill of the Nymphs",
+      "kind": "street",
+      "period": "Attested from 4th century BCE to Roman period",
+      "fit": "uncertain",
+      "location": "Amphiktyonos 17 at Vasilis, Amphiktyonos 14 and Poulopoulou 17–21.",
+      "evidence": "Exposures grouped as [54] describe a 3.5–5 m route running northwest–southeast parallel to the Peiraieus route.",
+      "limits": "No fifth-century surface secured here. Do not connect to a conjectural postern as fact.",
+      "sources": [
+        "hills-ficuciello"
+      ],
+      "locator": "[54], n. 687, fig. 66"
+    },
+    {
+      "id": "hills-heptachalkon-55",
+      "name": "Northern frontage and corner",
+      "area": "Melite and Hill of the Nymphs",
+      "kind": "block",
+      "period": "Hellenistic",
+      "fit": "excluded",
+      "location": "Poulopoulou 10 and 18, Aktaiou 6–8 at Heptachalkou.",
+      "evidence": "Building alignment and one corner suggest the northern parallel street [55] and a possible cross lane.",
+      "limits": "Use to test later development. Leave the 406 parcels undetermined.",
+      "sources": [
+        "hills-ficuciello"
+      ],
+      "locator": "[55], n. 688"
+    },
+    {
+      "id": "hills-heptachalkon-56",
+      "name": "Irakleidon cross lane",
+      "area": "Melite and Hill of the Nymphs",
+      "kind": "street",
+      "period": "Individual dating uncertain, largely later evidence nearby",
+      "fit": "uncertain",
+      "location": "Irakleidon 32 toward Vasilis. Possible extension to Amphiktyonos 8.",
+      "evidence": "A transverse street aligns with walls and a channel further northeast.",
+      "limits": "The continuation and establishment date of the orthogonal scheme require deeper sections.",
+      "sources": [
+        "hills-ficuciello"
+      ],
+      "locator": "[56], nn. 689–690"
+    },
+    {
+      "id": "hills-kollytos-main",
+      "name": "Valley carriageway, proposed Stenopos Kollytos",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "street",
+      "period": "Archaic and Classical corridor",
+      "fit": "compatible",
+      "location": "Between Pnyx and Areopagus, from route [42] toward the south Acropolis road [27].",
+      "evidence": "Earth surface, about 4 m wide, around 5% grade. Wheel wear and isolated guard stones distinguish it from steep lateral footways.",
+      "limits": "Ancient name uncertain. Allow uneven edges and avoid paving, continuous sidewalks and a later tiled drain.",
+      "sources": [
+        "hills-kreuz",
+        "hills-ficuciello"
+      ],
+      "locator": "pp. 38–40, figs. 3–4 • [41]–[42], fig. 14"
+    },
+    {
+      "id": "hills-kollytos-block",
+      "name": "Earlier occupation under the named houses",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "block",
+      "period": "Archaic–Classical, fragmentary",
+      "fit": "uncertain",
+      "location": "Parcels on both sides of Dörpfeld’s main street.",
+      "evidence": "Fragments on the composite plan and finds suggest earlier settlement. Uphill side passages divide the parcels around more readily identifiable sacred enclosures.",
+      "limits": "Entrances are rarely marked. Date walls individually before connecting them. The later large houses cannot be used as 406 footprints.",
+      "sources": [
+        "hills-kreuz",
+        "hills-ficuciello"
+      ],
+      "locator": "pp. 38–44, fig. 3 • [41], fig. 14"
+    },
+    {
+      "id": "hills-kollytos-conduit",
+      "name": "Main street water systems",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "water",
+      "period": "Archaic predecessor, mostly 4th century BCE and later remains",
+      "fit": "uncertain",
+      "location": "Under the main street and side alleys.",
+      "evidence": "A deep supply line relates to the southern Acropolis branch. Numerous wells of differing life spans and ambiguous pits are mapped.",
+      "limits": "Separate an earlier conduit from replacements. Avoid showing all shafts in use or making every vat a domestic cistern.",
+      "sources": [
+        "hills-kreuz",
+        "hills-ficuciello"
+      ],
+      "locator": "p. 40 nn. 32–38, fig. 3 • [41]"
+    },
+    {
+      "id": "hills-kollytos-triangle",
+      "name": "Triangular roadside precinct",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "context",
+      "period": "Archaic origin, later alterations",
+      "fit": "compatible",
+      "location": "East of the main street, between two lateral routes.",
+      "evidence": "Polygonal enclosure, southern access and south-facing shrine define a triangular gap in the residential fabric.",
+      "limits": "Dedication to Herakles is disputed. Omit later infilling and the Roman association hall that reached across the side street.",
+      "sources": [
+        "hills-kreuz",
+        "hills-tt-heracles"
+      ],
+      "locator": "pp. 40–41, figs. 3, 5–6 • 380237SHAl"
+    },
+    {
+      "id": "hills-kollytos-amyneion",
+      "name": "Amyneion precinct",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "context",
+      "period": "Archaic activity, date of foundation disputed",
+      "fit": "uncertain",
+      "location": "South of the triangular precinct around 37.971340 N, 23.721580 E.",
+      "evidence": "Irregular precinct with recessed entrance facing the through street and many votives.",
+      "limits": "Verify the contested early date separately. Omit the Imperial projecting two-column entrance.",
+      "sources": [
+        "hills-kreuz",
+        "hills-tt-amynos"
+      ],
+      "locator": "pp. 41–42, fig. 7 • 380237SAmy"
+    },
+    {
+      "id": "hills-kollytos-small",
+      "name": "Anonymous roadside shrine",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "context",
+      "period": "Archaic to 4th century BCE",
+      "fit": "compatible",
+      "location": "Across the valley road from the triangular precinct.",
+      "evidence": "About 2 × 2.5 m naiskos, round altar or base and small rectangular enclosure. A boundary stone was found at the southwest corner.",
+      "limits": "Dating of the markers is debated. The replacement lesche is later than 406.",
+      "sources": [
+        "hills-kreuz",
+        "hills-binder",
+        "hills-lalonde"
+      ],
+      "locator": "p. 42, figs. 8–9 • nos. 234–235 • p. 91 n. 21"
+    },
+    {
+      "id": "hills-kollytos-t",
+      "name": "Building T",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "workshop",
+      "period": "Unresolved",
+      "fit": "uncertain",
+      "location": "North of the triangular precinct.",
+      "evidence": "A possible workshop range on the street. Compare Dörpfeld’s building with Travlos’s proposed three units.",
+      "limits": "Neither a specific craft nor the number of simultaneous workshops is secure.",
+      "sources": [
+        "hills-kreuz"
+      ],
+      "locator": "p. 44 n. 75, Dörpfeld pl. 14 and Travlos fig. 351"
+    },
+    {
+      "id": "hills-kollytos-press",
+      "name": "Possible pressing installation",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "workshop",
+      "period": "Unresolved",
+      "fit": "uncertain",
+      "location": "Northwest of the later Bakcheion.",
+      "evidence": "An installation has been read as a wine press and associated with the nearby precinct.",
+      "limits": "Check form and stratigraphy independently of the older Dionysian identification.",
+      "sources": [
+        "hills-binder"
+      ],
+      "locator": "no. 239, Dörpfeld 1895 figs. 5–6"
+    },
+    {
+      "id": "hills-kollytos-g",
+      "name": "House G",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "house",
+      "period": "4th century BCE",
+      "fit": "excluded",
+      "location": "Northern end of the excavation beside H.",
+      "evidence": "Small unit with polygonal wall sections and mortgage texts IG II² 2761 A–B.",
+      "limits": "The texts and house are later evidence. Do not transfer the named person to 406.",
+      "sources": [
+        "hills-kreuz"
+      ],
+      "locator": "p. 42 nn. 55–56, fig. 3"
+    },
+    {
+      "id": "hills-kollytos-h",
+      "name": "House H",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "house",
+      "period": "Later than House G",
+      "fit": "excluded",
+      "location": "Northern main street beside G.",
+      "evidence": "Large property with 31 m street frontage.",
+      "limits": "Length need not equal earlier plot width. Successive building phases may have combined properties.",
+      "sources": [
+        "hills-kreuz"
+      ],
+      "locator": "p. 42 n. 55, fig. 3"
+    },
+    {
+      "id": "hills-kollytos-aristodemos",
+      "name": "So-called House of Aristodemos",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "house",
+      "period": "4th century BCE through Late Roman",
+      "fit": "excluded",
+      "location": "Pnyx side of main street, at the proposed Enneakrounos square.",
+      "evidence": "Large, repeatedly altered house with orthostate frontage and inscribed stone IG II² 2659. Graham’s work challenges the proposed public square.",
+      "limits": "The inscription could have been reused. Neither a monumental fountain plaza nor this later peristyle is a secure 406 solution.",
+      "sources": [
+        "hills-graham",
+        "hills-kreuz"
+      ],
+      "locator": "p. 52 • pp. 40–42 nn. 57–59"
+    },
+    {
+      "id": "hills-kollytos-fountain",
+      "name": "Small roadside water building",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "water",
+      "period": "4th century BCE or later",
+      "fit": "excluded",
+      "location": "Just south of the Aristodemos plot.",
+      "evidence": "Limited remains might represent a local fountain. Isolated Archaic fountain blocks lack associated foundations here.",
+      "limits": "Do not equate the building with the earlier water supply.",
+      "sources": [
+        "hills-graham",
+        "hills-kreuz"
+      ],
+      "locator": "p. 52 • p. 40 n. 38"
+    },
+    {
+      "id": "hills-kollytos-greek",
+      "name": "House of the Greek Mosaics",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "house",
+      "period": "About 300 BCE into Roman period",
+      "fit": "excluded",
+      "location": "East of the road under the western Areopagus.",
+      "evidence": "Recessed entry, court with deeper north portico and narrower side returns, northwest dining suite with pebble wheel, lozenges and intersected circles.",
+      "limits": "The ceramic date rules out this whole arrangement for 406. Graham saw no clear evidence for a second floor.",
+      "sources": [
+        "hills-graham",
+        "hills-kreuz",
+        "hills-binder"
+      ],
+      "locator": "pp. 52–53, pl. 17 • pp. 42–43, fig. 10 • no. 232"
+    },
+    {
+      "id": "hills-kollytos-east-house",
+      "name": "Eastern neighbor of the Greek Mosaics",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "house",
+      "period": "Poorly dated",
+      "fit": "uncertain",
+      "location": "Directly east of the House of the Greek Mosaics.",
+      "evidence": "Additional house identified on the plan, possibly with a colonnaded court.",
+      "limits": "No detailed study in the cited synthesis. Establish contemporaneity before carrying over any adjoining wall.",
+      "sources": [
+        "hills-kreuz"
+      ],
+      "locator": "fig. 3 and p. 43"
+    },
+    {
+      "id": "hills-kollytos-south-house",
+      "name": "Southern neighbor of the Greek Mosaics",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "house",
+      "period": "Poorly dated",
+      "fit": "uncertain",
+      "location": "Just south of the House of the Greek Mosaics.",
+      "evidence": "Another domestic plan is reported adjacent to the better known excavation.",
+      "limits": "Recheck limits against field notebooks. No individual floor or roof detail is secured by the summary.",
+      "sources": [
+        "hills-kreuz"
+      ],
+      "locator": "fig. 3 and p. 43"
+    },
+    {
+      "id": "hills-kollytos-parrot",
+      "name": "House of the Parrot Mosaic",
+      "area": "Kollytos · Dörpfeld area",
+      "kind": "house",
+      "period": "4th–3rd century BCE, Imperial renovation",
+      "fit": "excluded",
+      "location": "Southern property on the Pnyx side of the street.",
+      "evidence": "Large Acropolis limestone orthostates remain around the dining room. A bird mosaic covers part of the earlier floor.",
+      "limits": "The masonry itself postdates 406. The mosaic is a still later second-century CE intervention.",
+      "sources": [
+        "hills-graham",
+        "hills-kreuz",
+        "hills-binder"
+      ],
+      "locator": "p. 53, pl. 18 • p. 42 n. 60 • no. 233"
+    }
+  ]
+}

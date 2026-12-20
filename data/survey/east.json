@@ -1,0 +1,1409 @@
+[
+  {
+    "id": "east-theta",
+    "precision": "area",
+    "uncertainty": 115,
+    "locate": "The museum marker covers the whole excavation. Θ is in its southwest part, south of Road I beside II. The survey point does not give the house centre.",
+    "plan": "Use the court and the 7–8 suite as relative anchors. The illustrated southern wall group constrains circulation, but access from the south and completion by 406 remain hypotheses.",
+    "sources": [
+      {
+        "title": "Acropolis Museum locality, Religious Greece",
+        "url": "https://www.religiousgreece.gr/en/attractions/acropolis-museum",
+        "locator": "Published visitor point 37.968461, 23.728522. Control for the excavation area only."
+      },
+      {
+        "title": "S. Eleftheratou, Acropolis Museum excavation, AD 60 B1 (2005)",
+        "url": "https://www.aegeussociety.org/wp-content/uploads/2022/04/AD_060_B_1_2005.pdf#page=59",
+        "locator": "pp. 41–42, figs. 1–3, southern rooms and tile grave"
+      }
+    ],
+    "geometry": [
+      [
+        160,
+        337
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-theta-south",
+    "precision": "area",
+    "uncertainty": 115,
+    "locate": "Tie the southern limit to passage 9 and the north face of space 10 in the trench, south of the andron. Museum-wide control only.",
+    "plan": "Draw 1082 north and 1136 west of 10, with 985 projected east. Keep the southern end open on the study drawing where excavation stopped.",
+    "date": "The published plan includes early Hellenistic restoration. The foundation relationships leave the entrance arrangement of 406 open.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Acropolis Museum locality, Religious Greece",
+        "url": "https://www.religiousgreece.gr/en/attractions/acropolis-museum",
+        "locator": "Published visitor point 37.968461, 23.728522. Control for the excavation area only."
+      },
+      {
+        "title": "S. Eleftheratou, Acropolis Museum excavation, AD 60 B1 (2005)",
+        "url": "https://www.aegeussociety.org/wp-content/uploads/2022/04/AD_060_B_1_2005.pdf#page=59",
+        "locator": "pp. 41–42, figs. 1–3, southern rooms and tile grave"
+      }
+    ],
+    "geometry": [
+      [
+        160,
+        337
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-theta-andron",
+    "precision": "area",
+    "uncertainty": 115,
+    "locate": "Locate 7 and 8 inward from spaces 9 and 10 on the Θ drawing. The museum marker is shared across all four spaces.",
+    "plan": "Restore an off-centre approach via 8 only as a hypothesis. Separate the couch platform and interior panels from the much later pavement in 10.",
+    "date": "The assigned fifth to fourth century range straddles the target. The date of laying this floor cannot be narrowed from the room sequence.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Acropolis Museum locality, Religious Greece",
+        "url": "https://www.religiousgreece.gr/en/attractions/acropolis-museum",
+        "locator": "Published visitor point 37.968461, 23.728522. Control for the excavation area only."
+      },
+      {
+        "title": "S. Eleftheratou, Acropolis Museum excavation, AD 60 B1 (2005)",
+        "url": "https://www.aegeussociety.org/wp-content/uploads/2022/04/AD_060_B_1_2005.pdf#page=59",
+        "locator": "pp. 41–42, figs. 1–3, southern rooms and tile grave"
+      }
+    ],
+    "geometry": [
+      [
+        160,
+        337
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-theta-grave",
+    "precision": "area",
+    "uncertainty": 115,
+    "locate": "The grave lies in the strip called passage 9, within the southern museum trench. The reference point is for the entire site.",
+    "plan": "Preserve the disturbed 0.70 × 0.33 m tile cover in section only. Its extent cannot determine the width of passage 9.",
+    "date": "The last quarter of the fifth century includes both sides of 406. A possible pre-house interment cannot date the finished house precisely.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Acropolis Museum locality, Religious Greece",
+        "url": "https://www.religiousgreece.gr/en/attractions/acropolis-museum",
+        "locator": "Published visitor point 37.968461, 23.728522. Control for the excavation area only."
+      },
+      {
+        "title": "S. Eleftheratou, Acropolis Museum excavation, AD 60 B1 (2005)",
+        "url": "https://www.aegeussociety.org/wp-content/uploads/2022/04/AD_060_B_1_2005.pdf#page=59",
+        "locator": "pp. 41–42, figs. 1–3, southern rooms and tile grave"
+      }
+    ],
+    "geometry": [
+      [
+        160,
+        337
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-kappa",
+    "precision": "area",
+    "uncertainty": 110,
+    "locate": "Museum locality only. On the combined drawing follow the west frontage of II to the fragment north of Μ.",
+    "plan": "Trace the surviving wall fragments independently of the footprint of later construction. Use assemblage 17 as a subsurface reference with small finds at catalogue scale.",
+    "sources": [
+      {
+        "title": "Acropolis Museum locality, Religious Greece",
+        "url": "https://www.religiousgreece.gr/en/attractions/acropolis-museum",
+        "locator": "Published visitor point 37.968461, 23.728522. Control for the excavation area only."
+      }
+    ],
+    "geometry": [
+      [
+        160,
+        337
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-mu",
+    "precision": "area",
+    "uncertainty": 115,
+    "locate": "Place the search immediately south of Κ along II. Both share the museum reference point until the western trench can be registered.",
+    "plan": "Mark the securely exposed western boundary only on the local plan. Earlier room edges below cannot close this parcel.",
+    "date": "Classical identification permits a fourth-century attribution as well. The early material underlying the limit does not date construction.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Acropolis Museum locality, Religious Greece",
+        "url": "https://www.religiousgreece.gr/en/attractions/acropolis-museum",
+        "locator": "Published visitor point 37.968461, 23.728522. Control for the excavation area only."
+      }
+    ],
+    "geometry": [
+      [
+        160,
+        337
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-lambda",
+    "precision": "area",
+    "uncertainty": 125,
+    "locate": "Use Cistern III as an internal trench label northwest of Sector 4, adjoining the older cut. Site-wide reference only.",
+    "plan": "Separate the north polygonal foundation from the overlying building. Exclude the commercial fit-out and vessel group.",
+    "date": "An early third-century foundation offering is evidence against the later house in 406. The independent masonry may be older but remains undated within the wider sequence.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Acropolis Museum locality, Religious Greece",
+        "url": "https://www.religiousgreece.gr/en/attractions/acropolis-museum",
+        "locator": "Published visitor point 37.968461, 23.728522. Control for the excavation area only."
+      }
+    ],
+    "geometry": [
+      [
+        160,
+        337
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-sigma",
+    "precision": "area",
+    "uncertainty": 120,
+    "locate": "Search the southern museum plots for Σ. The later III provides a local comparison for a possible floor match only.",
+    "plan": "Maintain one dining-room observation pending a join between the floor fragment and the named plan. Leave the rest of the building open.",
+    "date": "The shared Classical and Hellenistic caption cannot assign the tessellation or walls to the fifth century.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Acropolis Museum locality, Religious Greece",
+        "url": "https://www.religiousgreece.gr/en/attractions/acropolis-museum",
+        "locator": "Published visitor point 37.968461, 23.728522. Control for the excavation area only."
+      }
+    ],
+    "geometry": [
+      [
+        160,
+        337
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-omicron",
+    "precision": "area",
+    "uncertainty": 120,
+    "locate": "Ο is a label on the composite museum plan. Require a phase-specific tie to the banquet-room fragment before refining the point.",
+    "plan": "Bound the evidence to a decorated dining space. Its motif and court arrangement are untraced.",
+    "date": "The catalogue groups these dining floors across several centuries without an independent construction date for Ο.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Acropolis Museum locality, Religious Greece",
+        "url": "https://www.religiousgreece.gr/en/attractions/acropolis-museum",
+        "locator": "Published visitor point 37.968461, 23.728522. Control for the excavation area only."
+      }
+    ],
+    "geometry": [
+      [
+        160,
+        337
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-under-a",
+    "precision": "area",
+    "uncertainty": 110,
+    "locate": "Sector 1, south of I. Use later room 9 in the eastern wing of Α to locate the test inside the museum search area.",
+    "plan": "Record walls below the chippings as a separate stratum. Refrain from closing the walls as rooms until their continuations are located.",
+    "sources": [
+      {
+        "title": "Acropolis Museum locality, Religious Greece",
+        "url": "https://www.religiousgreece.gr/en/attractions/acropolis-museum",
+        "locator": "Published visitor point 37.968461, 23.728522. Control for the excavation area only."
+      }
+    ],
+    "geometry": [
+      [
+        160,
+        337
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-under-e",
+    "precision": "area",
+    "uncertainty": 110,
+    "locate": "Locate the test relative to the later northern retaining structure of Ε in Sector 3. The map uses the whole excavation.",
+    "plan": "Keep a local detail of interlocking limestone only. The later apsidal limits cannot supply missing corners.",
+    "date": "The excavator’s tentative fifth-century date is consistent with the target, but an independent deposit for initial use is lacking.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Acropolis Museum locality, Religious Greece",
+        "url": "https://www.religiousgreece.gr/en/attractions/acropolis-museum",
+        "locator": "Published visitor point 37.968461, 23.728522. Control for the excavation area only."
+      }
+    ],
+    "geometry": [
+      [
+        160,
+        337
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-under-a-prime",
+    "precision": "area",
+    "locate": "No 406 registration. Α′ lies on a different parcel from the Sector 1 test under Α.",
+    "plan": "Keep the isolated room, two pits and later industrial installation outside the fifth-century layer."
+  },
+  {
+    "id": "east-nma-blocks",
+    "precision": "area",
+    "uncertainty": 125,
+    "locate": "Museum excavation south of the Dionysus precinct. At site scale constrain blocks between the two ascending streets rather than aligning them to modern streets.",
+    "plan": "Use stepped lots and small internal courts as a neighbourhood model. Separate low stone bases from unfired earth walls and distinguish compacted floors from hard yard finishes.",
+    "sources": [
+      {
+        "title": "Acropolis Museum locality, Religious Greece",
+        "url": "https://www.religiousgreece.gr/en/attractions/acropolis-museum",
+        "locator": "Published visitor point 37.968461, 23.728522. Control for the excavation area only."
+      }
+    ],
+    "geometry": [
+      [
+        160,
+        337
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-nma-i",
+    "precision": "area",
+    "uncertainty": 125,
+    "locate": "The junction at Θ and the eastern exposure belong to this cross-slope road. The point locates the museum, with no survey of either carriageway edge.",
+    "plan": "Preserve the east–west connection between the ascents. Retain 3.5–4.5 m as a range through time and keep wider resurfacing and sewers out of the early model.",
+    "sources": [
+      {
+        "title": "Acropolis Museum locality, Religious Greece",
+        "url": "https://www.religiousgreece.gr/en/attractions/acropolis-museum",
+        "locator": "Published visitor point 37.968461, 23.728522. Control for the excavation area only."
+      }
+    ],
+    "geometry": [
+      [
+        160,
+        337
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-nma-ii",
+    "precision": "area",
+    "uncertainty": 120,
+    "locate": "Use the Θ junction, west boundary of Sector 2 and entrance-stair trench for alignment. Museum marker only pending rectification of those cuts.",
+    "plan": "Reserve a climbing lane approximately 4 m across at the documented section. Its later southern bends need separate registration.",
+    "sources": [
+      {
+        "title": "Acropolis Museum locality, Religious Greece",
+        "url": "https://www.religiousgreece.gr/en/attractions/acropolis-museum",
+        "locator": "Published visitor point 37.968461, 23.728522. Control for the excavation area only."
+      }
+    ],
+    "geometry": [
+      [
+        160,
+        337
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-metro-i",
+    "precision": "area",
+    "uncertainty": 120,
+    "locate": "The metro control covers the excavated eastern ascent. The connection to the sanctuary lies beyond the station envelope.",
+    "plan": "Draw a compacted lane climbing from the junction with I towards the precinct. Hold the reconstructed meeting with II apart from the observed segments.",
+    "sources": [
+      {
+        "title": "Acropolis metro station, geographic control",
+        "url": "https://en.wikipedia.org/wiki/Acropolis_metro_station",
+        "locator": "Station coordinates 37.968679, 23.729600. Modern station envelope only."
+      }
+    ],
+    "geometry": [
+      [
+        255,
+        313
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-metro-pipe",
+    "precision": "area",
+    "uncertainty": 120,
+    "locate": "Reference the utility to the trench on the Metro ascent. Fragments southeast of Sector 1 are a separate observation.",
+    "plan": "Use 0.57 m cylindrical modules, 0.108 m across, below the route. Keep pipe direction and joints schematic where fragments end.",
+    "sources": [
+      {
+        "title": "Acropolis metro station, geographic control",
+        "url": "https://en.wikipedia.org/wiki/Acropolis_metro_station",
+        "locator": "Station coordinates 37.968679, 23.729600. Modern station envelope only."
+      }
+    ],
+    "geometry": [
+      [
+        255,
+        313
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-metro-iv",
+    "precision": "area",
+    "uncertainty": 145,
+    "locate": "Search the station area along modern Makrygianni toward Vyronos. This point does not connect the separated excavation windows.",
+    "plan": "Hold a north–south corridor east of the ascending lanes. Preserve a distinction between the excavated wheelway and the proposed Phaleron route beyond it.",
+    "sources": [
+      {
+        "title": "Acropolis metro station, geographic control",
+        "url": "https://en.wikipedia.org/wiki/Acropolis_metro_station",
+        "locator": "Station coordinates 37.968679, 23.729600. Modern station envelope only."
+      }
+    ],
+    "geometry": [
+      [
+        255,
+        313
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-nma-iii",
+    "precision": "area",
+    "locate": "Omit map registration for the later road in the southern museum plot.",
+    "plan": "Retain the lane as a stratigraphic reference when comparing dining floors. Leave the classical frontage undivided here."
+  },
+  {
+    "id": "east-nma-iv",
+    "precision": "area",
+    "locate": "No early geometry. The cross lane between Sectors 2 and 3 branches from II.",
+    "plan": "Omit the 3 m cross street. The distinct METRO-IV corridor remains a separate registration."
+  },
+  {
+    "id": "east-phalirou-edge",
+    "precision": "area",
+    "uncertainty": 155,
+    "locate": "Midway between the metro marker and the Falirou gate, for area search only. The station is a broad search control for the beginning of Phalirou south of Makrygianni. The length of the retaining face remains unregistered.",
+    "plan": "Use the road edge to test a southeast continuation. Register the face before drawing a gate axis or property lines.",
+    "date": "Roadside masonry broadly dated Classical to Roman cannot isolate the fifth-century edge or its repairs.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Acropolis metro station, geographic control",
+        "url": "https://en.wikipedia.org/wiki/Acropolis_metro_station",
+        "locator": "Station coordinates 37.968679, 23.729600. Modern station envelope only."
+      },
+      {
+        "title": "ToposText, Phaleric gate, Dontas and Falirou",
+        "url": "https://topostext.org/place/380237FHal",
+        "locator": "Place coordinate 37.96663, 23.7288"
+      }
+    ],
+    "geometry": [
+      [
+        220,
+        427
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-phalirou-poros",
+    "precision": "area",
+    "uncertainty": 155,
+    "locate": "Midway between the metro marker and the Falirou gate, for area search only. Search south of the station near the Hatzichristou crossing of Phalirou. No parcel-scale tie yet.",
+    "plan": "Flag the poros foundation as an obstacle to any proposed parcel. Building use and full extent are open.",
+    "date": "The preliminary fifth-century attribution lacks the occupation limits needed to place a building here in 406.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Acropolis metro station, geographic control",
+        "url": "https://en.wikipedia.org/wiki/Acropolis_metro_station",
+        "locator": "Station coordinates 37.968679, 23.729600. Modern station envelope only."
+      },
+      {
+        "title": "ToposText, Phaleric gate, Dontas and Falirou",
+        "url": "https://topostext.org/place/380237FHal",
+        "locator": "Place coordinate 37.96663, 23.7288"
+      }
+    ],
+    "geometry": [
+      [
+        220,
+        427
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-faleron-five",
+    "precision": "area",
+    "uncertainty": 165,
+    "locate": "Midway between the metro marker and the Falirou gate, for area search only. Use 5 Phalirou southeast of the exposed edge as the parcel reference within a wide station search area.",
+    "plan": "Trace five early walls and a 6.20 × 0.60 m observation strip. Separate the later shared court and villa in any plan comparison.",
+    "date": "Earlier than the Hellenistic houses still allows fourth-century construction. The Classical group lacks the narrower date needed here.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Acropolis metro station, geographic control",
+        "url": "https://en.wikipedia.org/wiki/Acropolis_metro_station",
+        "locator": "Station coordinates 37.968679, 23.729600. Modern station envelope only."
+      },
+      {
+        "title": "ToposText, Phaleric gate, Dontas and Falirou",
+        "url": "https://topostext.org/place/380237FHal",
+        "locator": "Place coordinate 37.96663, 23.7288"
+      }
+    ],
+    "geometry": [
+      [
+        220,
+        427
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-z2",
+    "precision": "fitted",
+    "uncertainty": 27,
+    "locate": "Align the long west side to the inner curtain and fit the entrance to the dry southwest bank. Model origin is 8.00 m east and 21.58 m south of the ToposText point, which falls outside this wall trace.",
+    "plan": "The polygon records the built hypothesis around Hof 2. Entrance, returns, nine room openings, timber work and roof slopes are fitted. A metric tracing of Knigge’s Z2 plate remains necessary.",
+    "sources": [
+      {
+        "title": "ToposText, Sacred Gate",
+        "url": "https://topostext.org/place/380237FSac",
+        "locator": "Place coordinate 37.978060, 23.718560"
+      },
+      {
+        "title": "L. Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=131",
+        "locator": "pp. 129–132, §58, fig. 25a–b and n. 709"
+      }
+    ],
+    "buildFile": "src/city/kerameikos-z.js",
+    "geometry": [
+      [
+        -731.27,
+        -714.33
+      ],
+      [
+        -727.84,
+        -711.49
+      ],
+      [
+        -729.81,
+        -709.1
+      ],
+      [
+        -724.54,
+        -704.73
+      ],
+      [
+        -726.77,
+        -702.04
+      ],
+      [
+        -718.76,
+        -695.4
+      ],
+      [
+        -726.32,
+        -686.28
+      ],
+      [
+        -743.03,
+        -700.12
+      ]
+    ],
+    "shape": "polygon"
+  },
+  {
+    "id": "east-z2-floor",
+    "precision": "fitted",
+    "uncertainty": 27,
+    "locate": "Hof 2 test at local (2,3) within the reconstructed court is a search point. The robber cut has no independently registered outline.",
+    "plan": "Preserve the robber cut, layer 10 and poros cover as a sequence in section. The visible yard remains compacted earth.",
+    "date": "The sherd range may extend past 400. The cover above those sherds cannot securely be laid by 406.",
+    "decision": "unresolved",
+    "geometry": [
+      [
+        -730.45,
+        -699.63
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-z1",
+    "precision": "area",
+    "locate": "Earlier structure below Z2. No separate fifth-century target outline is projected.",
+    "plan": "Retain O1 and P1 dimensions and painted remains as evidence of earlier work. Do not rebuild these rooms beside their successor."
+  },
+  {
+    "id": "east-z3",
+    "precision": "area",
+    "locate": "Same property as Z2, outside the target interval. No second footprint registered.",
+    "plan": "Keep the elongated rooms, two courts, entrances and pavement decoration in the later comparative plan."
+  },
+  {
+    "id": "east-y",
+    "precision": "area",
+    "uncertainty": 28,
+    "locate": "Use the Y gazetteer point east of Z. The inner face of the moving curtain and proximity to the gate constrain a local search, with no measured plot corners.",
+    "plan": "Plot low rubble segments and the well as separate observations. The foundations are too incomplete to close a house or assign a dining function.",
+    "sources": [
+      {
+        "title": "ToposText, Sacred Gate",
+        "url": "https://topostext.org/place/380237FSac",
+        "locator": "Place coordinate 37.978060, 23.718560"
+      }
+    ],
+    "geometry": [
+      [
+        -720,
+        -717
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-y-well",
+    "precision": "area",
+    "uncertainty": 28,
+    "locate": "Shared Y site control. The well can serve as an internal datum across phases once the plans are registered.",
+    "plan": "Reserve a construction cut just under 3 m wide within the Y search area. The aperture, curb and visibility need their own measurements.",
+    "geometry": [
+      [
+        -720,
+        -717
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-y2",
+    "precision": "area",
+    "locate": "The successor on the Y site is omitted from the target map.",
+    "plan": "Keep the two dining spaces and roof-water collection as a later phase diagram. Suppress their use as templates in Y1."
+  },
+  {
+    "id": "east-gate-alley",
+    "precision": "fitted",
+    "uncertainty": 30,
+    "locate": "Fit the dashed passage between reconstructed Z2 and the gate curtain. This is only the north section of the local access path.",
+    "plan": "Keep a short earthen approach and the branch to the Sacred Way. The buried drain need not imply a traversable lane all the way past Y.",
+    "date": "Fifth-century drainage precedes Imperial repairs. The possible extension of Y right to the wall leaves continuous access in 406 unresolved.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, Sacred Gate",
+        "url": "https://topostext.org/place/380237FSac",
+        "locator": "Place coordinate 37.978060, 23.718560"
+      },
+      {
+        "title": "L. Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=131",
+        "locator": "pp. 129–132, §58, fig. 25a–b and n. 709"
+      }
+    ],
+    "geometry": [
+      [
+        -729.08,
+        -715.61
+      ],
+      [
+        -726.22,
+        -712.38
+      ],
+      [
+        -723.44,
+        -706.33
+      ],
+      [
+        -722.9,
+        -704.14
+      ],
+      [
+        -723.36,
+        -702.22
+      ]
+    ],
+    "shape": "line"
+  },
+  {
+    "id": "east-gate-oikos",
+    "precision": "area",
+    "uncertainty": 36,
+    "locate": "Use the excavated inward jog beside the southeast curtain to seek the 15 m frontage. Control lies in the gateway.",
+    "plan": "Compare pit, earlier footing and northeast return with the Y plans before adding any walls. Reserve a shared occupancy question for both reports.",
+    "date": "The deposit and early curtain relationship support a fifth-century locus. A surviving independent sacred building in 406 cannot be established.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, Sacred Gate",
+        "url": "https://topostext.org/place/380237FSac",
+        "locator": "Place coordinate 37.978060, 23.718560"
+      }
+    ],
+    "geometry": [
+      [
+        -715,
+        -728
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-gate-bay",
+    "precision": "area",
+    "uncertainty": 40,
+    "locate": "Search for the parallel frontage a reported 1.30 m from the possible oikos. Use the same gate marker.",
+    "plan": "Keep a 2.55 m clear opening on the partial facade in the evidence drawing. Resist attaching a dwelling or shop behind it.",
+    "date": "Spatial separation alone provides no synchronism with the neighbouring early phase.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, Sacred Gate",
+        "url": "https://topostext.org/place/380237FSac",
+        "locator": "Place coordinate 37.978060, 23.718560"
+      }
+    ],
+    "geometry": [
+      [
+        -715,
+        -728
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-gate-roadbed",
+    "precision": "fitted",
+    "uncertainty": 22,
+    "locate": "Fit the northwest exit to the model gate, 10.5 m from its modern control, and set the river on its northeast side. Only the first 36 m of the proposed centreline is shown.",
+    "plan": "Build the upper carriageway on the early bank. The buried 0.30 m stone preparation over red levelling clay remains a section detail. The 420s repairs do not locate both road edges in 406.",
+    "sources": [
+      {
+        "title": "ToposText, Sacred Gate",
+        "url": "https://topostext.org/place/380237FSac",
+        "locator": "Place coordinate 37.978060, 23.718560"
+      },
+      {
+        "title": "L. Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=131",
+        "locator": "pp. 129–132, §58, fig. 25a–b and n. 709"
+      }
+    ],
+    "buildFile": "src/city/athens_roads.js",
+    "geometry": [
+      [
+        -725,
+        -732
+      ],
+      [
+        -758,
+        -746.46
+      ]
+    ],
+    "shape": "line"
+  },
+  {
+    "id": "east-gate-ford",
+    "precision": "area",
+    "uncertainty": 48,
+    "locate": "Use the gate as a search reference for multiple river crossings. The precise transverse road over the river has moved with channel phases.",
+    "plan": "Preserve separation of pedestrian and wheel traffic as a possibility. Keep the main Sacred Way on dry ground. The stone bridge towards Dipylon requires independent dating.",
+    "date": "The excavated ford has a broad Classical attribution. The possible timber crossing, the interior stone bridge and a later deflection of the river cannot be combined into a dated 406 bridge.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, Sacred Gate",
+        "url": "https://topostext.org/place/380237FSac",
+        "locator": "Place coordinate 37.978060, 23.718560"
+      },
+      {
+        "title": "L. Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=131",
+        "locator": "pp. 129–132, §58, fig. 25a–b and n. 709"
+      },
+      {
+        "title": "J. Stroszeck, Kerameikos, AtheNea (2014)",
+        "url": "https://www.dainst.org/fileadmin/Media/Publikationen__PDFs_/DAI_Athen_AtheNea_2014.pdf#page=53",
+        "locator": "p. 53, fig. 3, bridge in the direction of the Dipylon"
+      }
+    ],
+    "geometry": [
+      [
+        -715,
+        -728
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-gate-sluices",
+    "precision": "area",
+    "uncertainty": 25,
+    "locate": "Search beneath the passage between the towers. The model road and stream use distinct openings along the same curtain.",
+    "plan": "Show the two buried block outlets in section once the inlet elevations are tied. Omit operating gates and the later surface treatment.",
+    "date": "A fifth to fourth century range crosses the rebuilding horizon. Neither a working mechanism nor the full arrangement is dated to the target.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, Sacred Gate",
+        "url": "https://topostext.org/place/380237FSac",
+        "locator": "Place coordinate 37.978060, 23.718560"
+      },
+      {
+        "title": "L. Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=131",
+        "locator": "pp. 129–132, §58, fig. 25a–b and n. 709"
+      }
+    ],
+    "geometry": [
+      [
+        -715,
+        -728
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-gate-altar",
+    "precision": "area",
+    "uncertainty": 65,
+    "locate": "Locate outside the gate by the later defensive additions. The gate reference deliberately avoids projecting a later wall alignment.",
+    "plan": "Retain the limestone support, three framing sides and southwest tile context as a cult candidate on the roadside.",
+    "date": "The 410–400 interval spans 406. The offering and the later defences provide no exact date for erecting the base.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, Sacred Gate",
+        "url": "https://topostext.org/place/380237FSac",
+        "locator": "Place coordinate 37.978060, 23.718560"
+      }
+    ],
+    "geometry": [
+      [
+        -715,
+        -728
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-academy-road",
+    "precision": "fitted",
+    "uncertainty": 40,
+    "locate": "Start the fitted route at Dipylon, about 7 m from the mapped gate. The outer end marks a scene bend and has no independent excavated fix.",
+    "plan": "Use a 16 m approach as a model assumption. Reserve the western ditch and omit the later broadening and monumental tomb fronts.",
+    "sources": [
+      {
+        "title": "ToposText, Dipylon",
+        "url": "https://topostext.org/place/380237FDip",
+        "locator": "Place coordinate 37.978600, 23.719000"
+      }
+    ],
+    "buildFile": "src/city/athens_roads.js",
+    "geometry": [
+      [
+        -678,
+        -781
+      ],
+      [
+        -830,
+        -935
+      ]
+    ],
+    "shape": "line"
+  },
+  {
+    "id": "east-bath-cisterns",
+    "precision": "area",
+    "uncertainty": 70,
+    "locate": "Search below and beside the northwest exit of Dipylon. The marker fixes the gateway only.",
+    "plan": "Diagram the feed under the road and three linked cylinders Z18, Z21 and Z19, rising 0.37 m overall. Preserve the waterproof linings without reconstructing the later surface works.",
+    "sources": [
+      {
+        "title": "ToposText, Dipylon",
+        "url": "https://topostext.org/place/380237FDip",
+        "locator": "Place coordinate 37.978600, 23.719000"
+      }
+    ],
+    "geometry": [
+      [
+        -677,
+        -788
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-kilns-west",
+    "precision": "area",
+    "uncertainty": 100,
+    "locate": "The later Spartan memorial fixes the western frontage beyond the gate. Seek the firing chambers north of the earlier exploration zone.",
+    "plan": "Reserve space for pottery manufacture beside the road. Date successive firing chambers independently before setting operational roofs or flues.",
+    "sources": [
+      {
+        "title": "ToposText, Lakedaimonian tomb",
+        "url": "https://topostext.org/place/380237GLak",
+        "locator": "Place coordinate 37.979, 23.71817"
+      }
+    ],
+    "geometry": [
+      [
+        -749,
+        -832
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-oil-room",
+    "precision": "area",
+    "uncertainty": 90,
+    "locate": "Use the 403 memorial as a later survey anchor and search immediately west along the southwest frontage. Omit the memorial from 406.",
+    "plan": "Keep 57 m², south entrance, 67 edge tiles of 0.33 m and the water-fed basin together on one local plan. Separate wooden fittings from recorded installations.",
+    "date": "Proximity to a kiln does not establish contemporaneity with fifth-century production. A dated construction or use deposit is needed.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, Lakedaimonian tomb",
+        "url": "https://topostext.org/place/380237GLak",
+        "locator": "Place coordinate 37.979, 23.71817"
+      }
+    ],
+    "geometry": [
+      [
+        -749,
+        -832
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-dipylon-houses",
+    "precision": "area",
+    "uncertainty": 110,
+    "locate": "Reference the northeast quadrant of the gate excavation. The point is a gate control shared across multiple trenches.",
+    "plan": "Hold open a residential zone until the reports separate foundations into plots. Avoid selecting a speculative frontage angle.",
+    "date": "The index spans Classical and later activity. It does not isolate a household demonstrably occupied before 400.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, Dipylon",
+        "url": "https://topostext.org/place/380237FDip",
+        "locator": "Place coordinate 37.978600, 23.719000"
+      }
+    ],
+    "geometry": [
+      [
+        -677,
+        -788
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-ker-burial",
+    "precision": "area",
+    "uncertainty": 235,
+    "locate": "Search the northwest excavation extension beyond the gate between Iera Odos and Peiraios. The gate point is a regional anchor only.",
+    "plan": "Preserve a below-grade burial landscape. The dimensions of the open excavation should not become a hollow in the occupied city.",
+    "sources": [
+      {
+        "title": "ToposText, Sacred Gate",
+        "url": "https://topostext.org/place/380237FSac",
+        "locator": "Place coordinate 37.978060, 23.718560"
+      }
+    ],
+    "geometry": [
+      [
+        -715,
+        -728
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-ker-tombs",
+    "precision": "area",
+    "uncertainty": 75,
+    "locate": "Use the cemetery street as a shared anchor. Reconcile the later sanctuary plan with wall 3 and the southern threshold.",
+    "plan": "Map earlier enclosure segments separately from the sanctuary. Keep the position of the access sill conditional on its associated wall phase.",
+    "date": "The older plots predate the reuse. Neither their surviving perimeter nor the sill has a secure 406 horizon.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, Street of Tombs",
+        "url": "https://topostext.org/place/380237XStr",
+        "locator": "Place coordinate 37.978500, 23.716900"
+      }
+    ],
+    "geometry": [
+      [
+        -861,
+        -777
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-peiraios-78",
+    "precision": "area",
+    "locate": "The later installation at 78 Peiraios is omitted from the target map.",
+    "plan": "Preserve the five-kiln group as a single later casting complex. Earlier residual sherds cannot support a replacement fifth-century furnace."
+  },
+  {
+    "id": "east-rho",
+    "precision": "area",
+    "uncertainty": 180,
+    "locate": "Search south of the later Odeion along Dionysiou Areopagitou between the two street junctions. The theatre is only a locality control.",
+    "plan": "Isolate the observed Acropolis limestone masonry from Ω. Reserve its polygonal face for a measured wall detail once the 1955 plan is tied.",
+    "date": "Fifth-century pottery and a broadly Classical wall are compatible with an early phase. The pottery cannot determine whether this wall was standing in 406.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, Odeion of Herodes",
+        "url": "https://topostext.org/place/380237BOde",
+        "locator": "Place coordinate 37.9708, 23.7245"
+      }
+    ],
+    "geometry": [
+      [
+        -193,
+        78
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-omega",
+    "precision": "area",
+    "locate": "No target geometry for Ω in the 1955 trench. Keep the block separate from Ρ and from the Roman namesake.",
+    "plan": "Store the reservoir, workshop assemblage and courtyard rooms as later evidence for local materials only."
+  },
+  {
+    "id": "east-eumenes",
+    "precision": "area",
+    "uncertainty": 150,
+    "locate": "Search at the eastern end of the later stoa. The place coordinate represents the stoa as a whole.",
+    "plan": "Preserve a house observation pending the plan of the 1967 cut. No walls of the stoa belong in this layer.",
+    "date": "The catalogue provides only a Classical period. Neither a fifth-century floor nor demolition before 406 can be established from it.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, Stoa of Eumenes",
+        "url": "https://topostext.org/place/380237BEum",
+        "locator": "Place coordinate 37.970500, 23.726000"
+      }
+    ],
+    "geometry": [
+      [
+        -62,
+        111
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-erechtheiou",
+    "precision": "area",
+    "uncertainty": 220,
+    "locate": "Hold the southern gate at 25 Erechtheiou as the lower anchor. The higher observation near Kavalloti is not tied to it metrically.",
+    "plan": "Test an independent route up the slope. Keep the alignment at the gate and the observation farther north distinct from the Phalirou road.",
+    "date": "A real gate and ancient road remains do not establish the date of the intervening alignment. The target surface remains unconfirmed.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, South Gate, Erechtheiou",
+        "url": "https://topostext.org/place/380237FSou",
+        "locator": "Place coordinate 37.96725, 23.7253"
+      }
+    ],
+    "geometry": [
+      [
+        -123,
+        472
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-syngrou",
+    "precision": "area",
+    "uncertainty": 300,
+    "locate": "Use the station as a district anchor only. Search east to Syngrou at Hatzichristou and Vourvachi.",
+    "plan": "Keep the two marker findspots apart by the reported approximate 40 m. Set aside cult space for investigation without inferring the boundary between the stones.",
+    "sources": [
+      {
+        "title": "Acropolis metro station, geographic control",
+        "url": "https://en.wikipedia.org/wiki/Acropolis_metro_station",
+        "locator": "Station coordinates 37.968679, 23.729600. Modern station envelope only."
+      }
+    ],
+    "geometry": [
+      [
+        255,
+        313
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-tripodon",
+    "precision": "area",
+    "uncertainty": 225,
+    "locate": "Search north up Tripodon from the later monument. Its point anchors the street name and does not identify the society plot.",
+    "plan": "Maintain a single road observation with distinct surface lifts, collector and masonry. Confirm the use of the wall independently from the tripod base.",
+    "date": "The excavations cover multiple street phases. The Classical context has no sufficiently narrow date for its water channel or frontage.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, Lysikrates monument",
+        "url": "https://topostext.org/place/380237ALys",
+        "locator": "Place coordinate 37.971080, 23.729940"
+      }
+    ],
+    "geometry": [
+      [
+        285,
+        47
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-stratonos",
+    "precision": "area",
+    "uncertainty": 32,
+    "locate": "Subtract 17 m east coordinate from the Rangavas point to approximate the reported west offset. The church reference, street angle and south side introduce uncertainty.",
+    "plan": "Preserve a boundary marker findspot. Test the street bearing from the adjoining cuts before adding a kerb or wall.",
+    "sources": [
+      {
+        "title": "ToposText, Agios Nikolaos Rangavas",
+        "url": "https://topostext.org/place/380237ENRa",
+        "locator": "Place coordinate 37.972400, 23.729100"
+      }
+    ],
+    "geometry": [
+      [
+        194,
+        -100
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-mesogaia",
+    "precision": "area",
+    "uncertainty": 110,
+    "locate": "Reference the rescue trench to Syntagma station. The relevant section is north of the ancient river near Amalias.",
+    "plan": "Use a 7 m section only at the crossing of the excavation window. Separate the eastbound continuation from the attested segment and avoid assuming stone surfacing.",
+    "sources": [
+      {
+        "title": "Syntagma station, geographic control",
+        "url": "https://en.wikipedia.org/wiki/Syntagma_metro_station",
+        "locator": "Station coordinate 37.97528, 23.73528. Modern station envelope only."
+      }
+    ],
+    "geometry": [
+      [
+        754,
+        -420
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-eridanos",
+    "precision": "area",
+    "uncertainty": 125,
+    "locate": "Use the station for the bed below the later baths. Follow the reported drainage west towards Mitropoleos and Ermou in future survey. The modeled line is displaced here.",
+    "plan": "Reserve an open channel south of the Mesogaia frontage. A continuous conduit or exact interpolated bends require independent evidence.",
+    "date": "The existing river precedes formal later works and is consistent with the Classical road relationship. Only the presence of water in the corridor is accepted for 406.",
+    "decision": "compatible",
+    "sources": [
+      {
+        "title": "Syntagma station, geographic control",
+        "url": "https://en.wikipedia.org/wiki/Syntagma_metro_station",
+        "locator": "Station coordinate 37.97528, 23.73528. Modern station envelope only."
+      }
+    ],
+    "geometry": [
+      [
+        754,
+        -420
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-bronze",
+    "precision": "area",
+    "uncertainty": 125,
+    "locate": "Reference the entire Syntagma rescue area outside the wall. The three installations have no separate fixes on this map.",
+    "plan": "Retain an industrial land-use observation. Resolve furnace floors and phase associations before distributing sheds or showing simultaneous casting.",
+    "sources": [
+      {
+        "title": "Syntagma station, geographic control",
+        "url": "https://en.wikipedia.org/wiki/Syntagma_metro_station",
+        "locator": "Station coordinate 37.97528, 23.73528. Modern station envelope only."
+      }
+    ],
+    "geometry": [
+      [
+        754,
+        -420
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-kappa-stones",
+    "precision": "area",
+    "uncertainty": 240,
+    "locate": "Locate the Royal Stables plot to the north within a broad station search. The point is not a stone location.",
+    "plan": "Treat the three inscribed objects as separate finds. Attribute no structure, enclosure or political institution without associated walls.",
+    "date": "The letter forms support the century but do not anchor in situ use of all three markers by the target year.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Syntagma station, geographic control",
+        "url": "https://en.wikipedia.org/wiki/Syntagma_metro_station",
+        "locator": "Station coordinate 37.97528, 23.73528. Modern station envelope only."
+      }
+    ],
+    "geometry": [
+      [
+        754,
+        -420
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-acharnai",
+    "precision": "area",
+    "uncertainty": 75,
+    "locate": "Use the square as control for the excavation centre and the mapped gate farther south for direction. The scene gate is too far west to interpolate between these points.",
+    "plan": "Protect flanking burials beside the principal northbound road. The two more local streets and later kiln yards need separate phases.",
+    "sources": [
+      {
+        "title": "GeoNames, Kotzia Square",
+        "url": "https://www.geonames.org/12572217/kotzia-square.html",
+        "locator": "Square coordinate 37.98177, 23.72792"
+      },
+      {
+        "title": "ToposText, Acharnian gate",
+        "url": "https://topostext.org/place/380237FAch",
+        "locator": "Place coordinate 37.981000, 23.728700"
+      }
+    ],
+    "geometry": [
+      [
+        107,
+        -1140
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-kotzia-kilns",
+    "precision": "area",
+    "locate": "Omit the late industrial occupation at the square from the early road map.",
+    "plan": "Preserve graves as the prior landscape and keep the kiln batteries and waste dumps out of the target layer."
+  },
+  {
+    "id": "east-lykourgou",
+    "precision": "area",
+    "locate": "Later installations south of Omonia. No fifth-century kiln geometry registered.",
+    "plan": "Retain the observations on each side of the road as a later activity group distinct from that in Kotzia Square."
+  },
+  {
+    "id": "east-menandrou",
+    "precision": "area",
+    "locate": "Two adjoining plots south of Sapphous belong to one later property. Omit 406 geometry.",
+    "plan": "Join both finds for a fourth-century pavement study and avoid attributing either pattern to earlier houses."
+  },
+  {
+    "id": "east-sarri",
+    "precision": "area",
+    "locate": "No target geometry for the later domestic decoration at 9 Sarri.",
+    "plan": "Keep the painted finish and mosaic associated as evidence from a Hellenistic house only."
+  },
+  {
+    "id": "east-hermou",
+    "precision": "area",
+    "uncertainty": 220,
+    "locate": "Use the gate as a district control and search along the modern Hermou widening opposite the excavations. No property corner is known.",
+    "plan": "Keep 200 m² as the minimum exposed work area. Separate installations by cutting sequence before estimating building size.",
+    "date": "The index gives no construction horizon for the installations. Their extent is insufficient to infer fifth-century activity.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, Sacred Gate",
+        "url": "https://topostext.org/place/380237FSac",
+        "locator": "Place coordinate 37.978060, 23.718560"
+      }
+    ],
+    "geometry": [
+      [
+        -715,
+        -728
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-marathonos",
+    "precision": "area",
+    "uncertainty": 270,
+    "locate": "Use the Salaminos and Leonidou block for a street-scale search along Leonidou to Marathonos 2.",
+    "plan": "Locate the pottery deposit before testing possible firing sites. Avoid assigning a specific painter, kiln type or workshop layout.",
+    "date": "The earlier production association predates the target. The deposit does not establish either continued or renewed use in 406.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, 35 Salaminos",
+        "url": "https://topostext.org/place/380237GDem",
+        "locator": "Place coordinate 37.9816, 23.7168"
+      }
+    ],
+    "geometry": [
+      [
+        -870,
+        -1121
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-prophetou",
+    "precision": "area",
+    "locate": "No secure control for 18 Prophetou Daniel relative to the period map. Keep the address as the search key.",
+    "plan": "Separate kiln remnants from moulds in the excavation plan. Check for an associated firing floor before reconstructing a roof-tile yard.",
+    "date": "The rescue index supplies a product class but no datable working horizon.",
+    "decision": "unresolved"
+  },
+  {
+    "id": "east-palamediou",
+    "precision": "area",
+    "locate": "The ditch lay west of the Academy road between Monastiriou and Platonos. The report has no fixed corner tied to this scene, so no location is plotted.",
+    "plan": "Register the cache as 168 small vessels and 94 bases in ditch fill. Separate the activity it implies from a still unlocated kiln and building.",
+    "date": "Kapetanaki’s examples include forms around 440–430 and others from the early fourth century. This range includes 406 but the discard and workshop dates remain open.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "Kapetanaki, AAA 6 (1973)",
+        "url": "https://www.aegeussociety.org/wp-content/uploads/2022/04/AAA_006_01.pdf#page=153",
+        "locator": "pp. 150 ff., figs. 1 and 3, deposit and vessel dates"
+      }
+    ]
+  },
+  {
+    "id": "east-leokoriou",
+    "precision": "area",
+    "uncertainty": 55,
+    "locate": "Use the gate near Leokoriou and Dipylou for the southern route only. The debated gate name is unnecessary for this control.",
+    "plan": "Reserve a wheel-worn compacted approach about 5 m wide. The two onward branches and the later 11 m exposure do not provide a uniform width.",
+    "date": "Ficuciello’s sequence includes an Archaic approach at Astingos and a Classical surface above. The route is compatible at the gateway, with the widening and fork still unphased.",
+    "decision": "compatible",
+    "sources": [
+      {
+        "title": "ToposText, Gate V at Leokoriou and Dipylou",
+        "url": "https://topostext.org/place/380237FHir",
+        "locator": "Place coordinate 37.9792, 23.7207"
+      },
+      {
+        "title": "L. Ficuciello, Le strade di Atene (2008)",
+        "url": "https://unora.unior.it/retrieve/8e307c8b-fe97-48f2-955c-814956bb1bbc/L._Ficuciello_Le_strade_di_Atene_compres.pdf#page=159",
+        "locator": "pp. 158–159, §65 and nn. 830–835"
+      }
+    ],
+    "geometry": [
+      [
+        -527,
+        -855
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-achilleos",
+    "precision": "area",
+    "uncertainty": 145,
+    "locate": "Use the Marathonos 61 locality adjoining the ancient cross street as a broad control. The garden identification is unnecessary.",
+    "plan": "Keep the transverse connector as an isolated possibility between the two outward roads. Resolve any junction offsets from the rescue drawing.",
+    "date": "Undated road traces and displaced later sculpture provide no secure fifth-century carriageway.",
+    "decision": "unresolved",
+    "sources": [
+      {
+        "title": "ToposText, Marathonos 61 locality",
+        "url": "https://topostext.org/place/380237BGEp",
+        "locator": "Place coordinate 37.9847, 23.717"
+      }
+    ],
+    "geometry": [
+      [
+        -852,
+        -1465
+      ]
+    ],
+    "shape": "point"
+  },
+  {
+    "id": "east-salaminos",
+    "precision": "area",
+    "uncertainty": 50,
+    "locate": "Use the Salaminos 35 excavation locality within the specified city block. This anchor does not settle the public status of the graves.",
+    "plan": "Hold the elongated funerary plots open in any radial road reconstruction. No state monument or continuous row of houses is warranted.",
+    "sources": [
+      {
+        "title": "ToposText, 35 Salaminos",
+        "url": "https://topostext.org/place/380237GDem",
+        "locator": "Place coordinate 37.9816, 23.7168"
+      }
+    ],
+    "geometry": [
+      [
+        -870,
+        -1121
+      ]
+    ],
+    "shape": "point"
+  }
+]

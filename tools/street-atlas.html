@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Athens · Street atlas</title>
+<style>
+:root{color-scheme:dark;--ink:#fcf4df;--gold:#e6b77b;--muted:#a4aaa3;--line:#394039}
+*{box-sizing:border-box}body{margin:0;background:#111613;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{margin:auto;max-width:1760px;padding:3.4vw 4vw}header,footer,nav,.bar{display:flex;align-items:center;justify-content:space-between;gap:1em}
+header{border-bottom:1px solid var(--line);padding-bottom:1.5rem;margin-bottom:2rem}
+h1,h2{font:normal clamp(31px,3.7vw,64px)/1.1 Georgia,serif;margin:.18em 0;letter-spacing:-.035em}
+h2{font-size:clamp(26px,2.5vw,42px);margin:.3em 0}
+small,legend,.caption{font:600 11px/1.45 system-ui;text-transform:uppercase;letter-spacing:.18em;color:var(--gold)}
+#stats{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right}
+#stats strong{font-size:20px;letter-spacing:.02em;color:var(--ink);font-weight:450}
+.layout{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(316px,1fr);gap:clamp(18px,2.5vw,52px)}
+img{width:100%;aspect-ratio:16/9;display:block;background:#272d27}
+figure{margin:0}figcaption{padding:17px 0;display:flex;align-items:center;justify-content:space-between;gap:6px}
+button,select,input,a{border:1px solid #465043;border-radius:2px;background:#1c241e;color:var(--ink);padding:.72em .93em;font:inherit}
+button,select,a{cursor:pointer}button:hover,a:hover,button:focus-visible{background:#3b4339;border-color:#bea576}
+a{white-space:nowrap;background:var(--gold);color:#1a211b;border:0;font-weight:600;text-decoration:none}a:hover{background:#f7d3a8}
+nav{gap:8px}nav button{font-size:19px;line-height:1;padding:11px 15px}
+#map{width:100%;aspect-ratio:1;display:block;cursor:crosshair;margin-top:12px}
+#info,#region,p,footer{color:var(--muted);font-size:14px}#info{font-variant-numeric:tabular-nums}
+footer{border-top:1px solid var(--line);margin-top:1.7em;padding-top:1.5em}
+#strip{display:flex;gap:6px;overflow:hidden}#strip button{padding:0;flex:1;border:1.5px solid transparent;opacity:.62}#strip button:hover,#strip button[aria-current=true]{opacity:1;border-color:var(--gold)}
+aside .bar{gap:8px}aside .bar>*{min-width:0}select{flex:1}input{width:38%}
+#count{color:var(--gold);font-variant-numeric:tabular-nums;font-size:14px}
+#scale{padding:.35em .7em;background:none;font-size:13px}
+#help{margin:.4em 0}#search{margin-bottom:1em}
+#legend{font-size:13px;margin:.7em 0}
+#legend::before{content:"";display:inline-block;vertical-align:middle;width:2em;border-top:2px dashed #9cc9bd;margin-right:.5em}
+#route-issues{margin:.7em 0;color:var(--muted)}
+#route-issues summary{cursor:pointer;color:var(--gold);font-weight:600}
+#route-issues ul{padding:0;list-style:none;max-height:15rem;overflow:auto}
+#route-issues button{width:100%;text-align:left;padding:.4em .6em;margin:.12em 0;font-size:13px}
+#bearings{display:flex;gap:6px;flex-wrap:wrap;margin:.35em 0 1em}
+#bearings:empty{display:none}#bearings button{font-size:13px;padding:.35em .75em}
+#bearings button[aria-current=true]{background:#e6b77b;color:#151b17}
+#empty{padding:4em 1em;text-align:center;background:#1c2521}
+@media(max-width:880px){main{padding:25px 4vw}.layout{grid-template-columns:1fr}header{margin-bottom:1em}#stats{font-size:12px}#stats strong{font-size:15px}aside{max-width:520px;width:100%;margin:auto}footer{display:block}}
+@media(max-width:550px){header,figcaption{display:block}#stats{text-align:left;margin-top:10px}nav{justify-content:flex-start;margin-top:13px}#strip button:nth-child(n+6){display:none}#count{margin-right:auto}#stats br{display:none}#stats strong{display:block}}
+</style></head>
+<body><main>
+<header><div><small>Summer 406 BCE &nbsp; / &nbsp; On foot</small><h1>Athens street atlas</h1></div><div id="stats"></div></header>
+<div class="layout">
+<section><p id="empty" hidden role="status">No matching views. Try another district or clear the search.</p>
+<figure><img id="photo" alt=""><figcaption>
+<div><span class="caption" id="place"></span><h2 id="title"></h2><div id="info"></div></div>
+<nav><span id="count"></span><button id="prev" aria-label="Previous view">←</button><button id="next" aria-label="Next view">→</button><a id="play" target="_blank" rel="noopener">Walk here ↗</a></nav>
+</figcaption></figure>
+<div id="bearings" role="group" aria-label="Look around this position"></div>
+<div id="strip"></div>
+</section>
+<aside><div class="bar" id="search">
+<select aria-label="Route or district" id="filter"><option value="">All views</option><option value="green">Gardens and wild plants</option><option value="stone">Hewn stone</option><option value="selection">Field notes</option><option value="sectors">All sectors</option><option value="roads">All roads</option><option value="coast">Gulf and shore</option></select>
+<input type="search" id="find" aria-label="Find a view" placeholder="Find s210">
+</div><div class="bar"><small id="region">Attica</small><button id="scale">Show city</button></div>
+<canvas id="map" width="1040" height="1040" aria-label="Map of the inspected views. Select a point to see its photograph."></canvas>
+<p id="legend" hidden>Dashed lines show inferred district streets, local approaches and field paths. The base network also includes reconstructed sections.</p>
+<details id="route-issues" hidden><summary id="route-issue-count"></summary><ul id="route-issue-list"></ul></details>
+<p id="help">Select a point or use the arrow keys to follow the route. North is up. The gold arrow gives the direction of view.</p></aside>
+</div>
+<footer><span id="note"></span><span>Walk here opens the running local game.</span></footer>
+</main>
+<script>
+const atlas=/*ATLAS*/null;
+const el=id=>document.getElementById(id);
+if(!atlas){
+  el('stats').textContent='Run the street survey and import its JSON to build a local atlas.';
+}else{
+ const {shots,roads,wall,hour,totals,paths,routes=[],alignments=[]}=atlas;
+ el('legend').hidden=!alignments.includes('inferred');
+ const checks=new Map(routes.map(r=>[r.id,r]));
+ const map=el('map'),c=map.getContext('2d'),filter=el('filter'),find=el('find');
+ const number=n=>n.toLocaleString('en-US');
+ const baseId=s=>s.id.replace(/-q[123]$/,'');
+ const isSector=s=>/^s\d+$/.test(baseId(s));
+ const turns=new Map();
+ for(const s of shots){
+   const key=baseId(s);
+   if(!turns.has(key))turns.set(key,[]);
+   turns.get(key).push(s);
+ }
+ const around=shots.filter(s=>turns.get(baseId(s)).length>1);
+ if(around.length)filter.add(new Option('Four directions','turns'));
+ const title=s=>s.replaceAll('_',' ').replace(/\b[a-z]/g,m=>m.toUpperCase()).replace('Street Of','Street of');
+ const stamp=String(Math.floor(hour)).padStart(2,'0')+'∶'+String(Math.round(hour%1*60)).padStart(2,'0');
+ const tour=['shop','s131','s223','s072','itonian_road-010','street_of_tripods-002','east_kydathenaion_street-004','north_ring_street-021','peripatos-007','peripatos-014','olympieion_road-001','s109','s190','s210','s211','s227','s311','s106','panathenaic_way-012','koile_road-005','sacred_way-019','piraeus_highway-025','peiraic_road-019','s650','s754','s801','s625'];
+ const stonework=new Map([
+   ['s291','Limestone framing the green door'],
+   ['s134','Door stones and corner pier'],
+   ['s131','Limestone above green shutters'],
+   ['s194','The plastered courtyard'],
+   ['s115','A terrace below the workshop'],
+   ['s225','Stepped lane by the ochre house'],
+   ['s173','The uphill stair'],
+   ['s208-q3','Wear along the nosings'],
+   ['s223','Stone courses at eye level'],
+   ['s202','The foot of the stair'],
+   ['s308','The exposed terrace corner'],
+   ['s308-q1','Lintel and doorway'],
+   ['s308-q3','A sill in the shade'],
+   ['s244','The stair return'],
+   ['s561','Farm enclosure'],
+   ['north_ring_street-019','Crossfall on North Ring Street'],
+   ['itonian_road-010','Itonian Gate'],
+   ['s211-q3','The summit paving']
+ ]);
+ const gardens=new Map([
+   ["north_ring_street-021", "Flowering herbs in a curb recess"],
+   ["east_kydathenaion_street-004", "The pottery shelf and the shaded verge"],
+   ["s311", "Under the tree by the blue shutters"],
+   ["s134", "Ivy beside the blue shutters"],
+   ["s291", "Grass along the curb"],
+   ["s067", "The edge of the work area"],
+   ["s130", "Grass across an open court"],
+   ["s327", "Paths across the slope"],
+   ["s157", "Growth beneath a terrace"],
+   ["s208-q3", "The edge of the path"],
+   ["s024", "The edge of the house plot"],
+   ["s168", "Young olives among older trees"],
+   ["s230", "Light through the canopy"],
+   ["s305", "Low shrubs and grass"],
+   ["west_melite_street-011", "The climb past the terrace"],
+   ["koile_road-009", "Across the roadside"],
+   ["olympieion_road-001", "The approach to the sanctuary"],
+   ["lyceum_road-012", "The avenue ahead"],
+   ["s279", "Reeds along the shallows"],
+   ["s564", "Herbs and summer grasses"],
+   ["sacred_way-019", "The road into open country"],
+   ["s418", "Scrub across a hillside"],
+   ["s740", "Barley and low growth"],
+   ["piraeus_highway-025", "Herbs along the highway"]
+ ]);
+ const tours=new Map([['green',gardens],['stone',stonework]]);
+ const groups=[['Roads',s=>!isSector(s)&&s.id!=='shop'],['Districts',isSector]];
+ for(const [label,pick] of groups){
+   const group=document.createElement('optgroup');group.label=label;
+   const areas=new Set(shots.filter(pick).map(s=>s.area));
+   if(label==='Roads')for(const route of routes)areas.add(route.id);
+   for(const area of [...areas].sort())group.append(new Option(title(area)+(checks.get(area)?.cameras===0?' (no camera)':''),area));
+   filter.append(group);
+ }
+ const failedRoutes=routes.filter(r=>!r.connected);
+ el('route-issues').hidden=!failedRoutes.length;
+ el('route-issue-count').textContent=failedRoutes.length+' routes require review';
+ for(const r of failedRoutes){
+   const li=document.createElement('li'),b=document.createElement('button');
+   b.textContent=r.id+(Number.isInteger(r.closed)?' · '+r.closed+'/'+r.samples+' blocked stations':' · disconnected')+
+     (r.cameras===0?' · no valid camera':'');
+   b.onclick=()=>{filter.value=r.id;find.value='';apply()};
+   li.append(b);el('route-issue-list').append(li);
+ }
+ const nSectors=new Set(shots.filter(isSector).map(baseId)).size;
+ el('stats').innerHTML='<strong>'+number(shots.length)+' views &nbsp;·&nbsp; '+nSectors+' sectors &nbsp;·&nbsp; '+roads.length+' roads</strong><br>'+stamp+' solar time &nbsp; / &nbsp; Architecture and landscape';
+ el('note').textContent=number(totals.samples)+' terrain samples and '+number(totals.road_samples)+' road stations. These views sample the playable area at selected headings.';
+ if(routes.length===roads.length){
+   const length=routes.reduce((m,r)=>m+r.metres,0)/1000;
+   const connected=routes.filter(r=>r.connected).length;
+   el('note').textContent=number(totals.samples)+' terrain samples · '+number(totals.road_samples)+' road stations · '+length.toFixed(2)+' km checked · '+connected+' of '+routes.length+' roads connected';
+ }
+ const ordered=Array.from(turns.values()).flat();
+ let current=shots.find(s=>s.id===location.hash.slice(1))??shots[0],list=ordered,extent=1120,drawn=[];
+ const point=(x,z)=>[520+x*502/extent,520+z*502/extent];
+ function redraw(){
+   const line=(pts,color,width)=>{
+     c.beginPath();for(const [x,z] of pts)c.lineTo(...point(x,z));c.lineWidth=width;c.strokeStyle=color;c.stroke();
+   };
+   const grid=extent>1200?1000:250;
+   c.fillStyle='#1c2521';c.fillRect(0,0,1040,1040);
+   for(let i=-4;i<=4;i++){
+     line([[i*grid,-extent],[i*grid,extent]],'#2b3531',1);
+     line([[-extent,i*grid],[extent,i*grid]],'#2b3531',1);
+   }
+   line([...wall,wall[0]],'#96866d',3.5);
+   c.fillStyle='#303731';c.fill();
+   for(const [i,path] of roads.entries()){
+     const failed=routes[i]&&!routes[i].connected;
+     const selected=routes[i]?.id===filter.value;
+     if(alignments[i]==='inferred'){
+       c.setLineDash(extent>1200?[5,4]:[10,7]);
+       line(path,failed?'#e2a675':'#9cc9bd',selected?6:3.5);
+       c.setLineDash([]);
+     }else line(path,failed?'#e2a675':'#546059',selected?6:2.8);
+   }
+   for(const path of paths)line(path,'#db975d',4);
+   drawn=[];
+   for(const s of list){
+     const [x,y]=point(s.x,s.z);
+     if(x<0||y<0||x>1040||y>1040)continue;
+     drawn.push({x,y,s});
+     c.fillStyle=s.surface!=='land'?'#79c0c5':isSector(s)?'#a1b5a4':'#e2c79d';
+     c.beginPath();c.arc(x,y,extent>1200?4:6,0,Math.PI*2);c.fill();
+   }
+   if(current){
+     const [x,y]=point(current.x,current.z);
+     c.save();c.translate(x,y);c.rotate(-current.yaw);
+     c.lineWidth=5;c.strokeStyle='#141912';c.fillStyle='#ffc36d';
+     c.beginPath();c.moveTo(0,-42);c.lineTo(19,17);c.lineTo(0,9);c.lineTo(-19,17);c.closePath();c.stroke();c.fill();c.restore();
+   }
+   c.font='26px system-ui';c.fillStyle='#dce9d7';c.fillText('N ↑',26,43);
+   el('region').textContent=(extent>1200?'Attica':'Athens')+'  /  '+grid+' m grid';
+   el('scale').textContent=extent>1200?'Show city':'Show Attica';
+ }
+ function select(s){
+   el('empty').hidden=!!s;
+   const checked=checks.get(filter.value)||[...checks.values()].find(r=>r.id.toLowerCase().replaceAll('_',' ')===find.value.trim().toLowerCase().replaceAll('_',' '));
+   el('empty').textContent=checked&&!checked.connected&&checked.cameras===0?
+     checked.id+' · No valid camera. '+checked.closed+'/'+checked.samples+' stations blocked; continuity failed.':
+     'No matching views. Try another district or clear the search.';
+   document.querySelector('figure').hidden=!s;
+   el('bearings').replaceChildren();
+   el('strip').replaceChildren();
+   current=s;
+   if(!s){redraw();return}
+   const i=list.indexOf(s);
+   if(Math.max(Math.abs(s.x),Math.abs(s.z))>extent)extent=3900;
+   el('photo').src=s.id+'.jpg';
+   el('title').textContent=s.id==='shop'?'Melite pottery shop':title(s.area);
+   const caption=tours.get(filter.value)?.get(s.id);
+   if(caption)el('title').textContent=caption;
+   el('photo').alt=el('title').textContent+' at '+stamp;
+   el('place').textContent=(isSector(s)?'Sector ':s.id==='shop'?'Shop detail':'Road ')+ (s.id==='shop'?'':s.id.replaceAll('_',' '));
+   el('info').textContent=[s.surface==='land'?'On foot':s.surface==='afloat'?'Afloat in the gulf':'Wading',Math.abs(s.x).toFixed(0)+' m '+(s.x<0?'W':'E'),Math.abs(s.z).toFixed(0)+' m '+(s.z<0?'N':'S'),s.y.toFixed(1)+' m eye elevation'].join('   ·   ');
+   const check=checks.get(s.area);
+   if(check&&!isSector(s)){
+     if(check.alignment==='inferred')el('place').textContent+='  /  Inferred alignment';
+     el('place').textContent+='  /  '+number(Math.round(check.metres))+' m · '+
+       (check.connected?check.detours?check.detours+' local detour'+(check.detours===1?'':'s'):'Clear route':'Needs review');
+   }
+   el('count').textContent=(i+1)+' / '+number(list.length);
+   const origin=location.protocol==='file:'?'http://localhost:8080':location.origin;
+   const yaw=Math.atan2(Math.sin(s.yaw),Math.cos(s.yaw));
+   el('play').href=origin+'/?people=0&animals=0&hour='+hour+'&spot='+[s.x,s.z,yaw,s.pitch].map(n=>n.toFixed(6)).join(',');
+   const nearby=turns.get(baseId(s));
+   if(nearby.length>1)for(const p of nearby){
+     const b=document.createElement('button');
+     const bearing=(Math.round(-p.yaw*180/Math.PI)%360+360)%360;
+     b.textContent=['N','NE','E','SE','S','SW','W','NW'][Math.round(bearing/45)%8]+' '+bearing+'°';
+     b.setAttribute('aria-current',String(p===s));
+     b.onclick=()=>{
+       if(!list.includes(p)){filter.value='turns';find.value=baseId(s);list=nearby}
+       select(p);
+     };
+     el('bearings').append(b);
+   }
+   const len=Math.min(innerWidth<=550?5:7,list.length);
+   for(let j=0;j<len;j++){
+     const item=list[(list.length+i+j-Math.floor(len/2))%list.length],b=document.createElement('button'),img=new Image();
+     img.src=item.id+'.jpg';img.alt=item.id;b.title=item.id;b.append(img);b.setAttribute('aria-current',String(item===s));
+     b.onclick=()=>select(item);el('strip').append(b);
+   }
+   redraw();
+   if(location.protocol!=='file:'){
+     const url=new URL(location.href);
+     if(tours.has(filter.value))url.searchParams.set('route',filter.value);
+     else url.searchParams.delete('route');
+     url.hash=s.id;
+     history.replaceState(null,'',url);
+   }
+ }
+ function apply(){
+   const q=find.value.trim().toLowerCase().replaceAll('_',' '),f=filter.value;
+   const route=f==='selection'?tour:tours.has(f)?[...tours.get(f).keys()]:null;
+   const base=route?route.map(id=>shots.find(s=>s.id===id)).filter(Boolean):ordered;
+   const picks=base.filter(s=>(!f||route||(f==='turns'&&turns.get(baseId(s)).length>1)||s.area===f||(f==='sectors'&&isSector(s))||(f==='roads'&&!isSector(s)&&s.id!=='shop')||(f==='coast'&&s.surface!=='land'))&&
+       (s.id.replaceAll('_',' ').includes(q)||title(s.area).toLowerCase().includes(q)||(tours.get(f)?.get(s.id)||'').toLowerCase().includes(q)));
+   list=picks;
+   extent=list.some(s=>Math.max(Math.abs(s.x),Math.abs(s.z))>1120)?3900:1120;
+   const selectedRoute=routes.findIndex(r=>r.id===f||!f&&r.id.toLowerCase().replaceAll('_',' ')===q);
+   if(selectedRoute>=0&&roads[selectedRoute].some(([x,z])=>Math.max(Math.abs(x),Math.abs(z))>1120))extent=3900;
+   select(list[0]);
+ }
+ filter.onchange=()=>{find.value='';apply()};
+ find.oninput=apply;
+ const move=d=>{if(list.length)select(list[(list.indexOf(current)+d+list.length)%list.length])};
+ el('prev').onclick=()=>move(-1);el('next').onclick=()=>move(1);
+ el('scale').onclick=()=>{extent=extent>1200?1120:3900;redraw()};
+ map.onclick=e=>{
+   const scale=1040/map.clientWidth,x=e.offsetX*scale,y=e.offsetY*scale;
+   let best=60,pick;
+   for(const p of drawn){const d=Math.hypot(x-p.x,y-p.y);if(d<best){pick=p.s;best=d}}
+   if(pick)select(pick);
+ };
+ addEventListener('keydown',e=>{
+   if(e.target.matches('input,select'))return;
+   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+ });
+ const requested=new URLSearchParams(location.search).get('route');
+ if(tours.has(requested)){
+   const start=current;
+   filter.value=requested;
+   apply();
+   if(list.includes(start))select(start);
+ }else select(current);
+}
+</script></body></html>

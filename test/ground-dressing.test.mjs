@@ -21,7 +21,9 @@ test('a module worker produces the same drift in a transferred tile, independent
   `;
   const worker=new NodeWorker(new URL('data:text/javascript,'+encodeURIComponent(source)));
   try {
-    for(const tile of [workshop,{...workshop,ix:-24,iz:-13},workshop]){
+    const street={...workshop,ix:-11,iz:-31,edges:true,stubble:true,footings:[{cx:-200,cz:-603,halfW:4,halfD:4,rotY:-.1}]};
+    assert.ok(buildGroundTile(street).spring.length>0);
+    for(const tile of [workshop,street,{...workshop,ix:-24,iz:-13},{ix:40,iz:-8,seed:406,stubble:true},workshop]){
       worker.postMessage(tile);
       const [output]=await once(worker,'message');
       assert.deepEqual(output,buildGroundTile(tile));
