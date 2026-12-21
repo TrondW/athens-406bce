@@ -38,7 +38,9 @@ export function northBases(ground){
     // against the uphill cut. A single high pad creates a staircase
     // taller than the wall base and obstructs the neighbouring lane.
     const edge=ground(...housePoint(x===0?x:u,door));
-    const floorY=Math.min(edge+(id==='agora-north-sw'?.78:.57),Math.max(...heights)+.15);
+    // refineNorthTerrain cuts the uphill interior below floorY, so keep the
+    // doorway threshold at 1-2 low Classical steps (0.30-0.34 m) above lane grade.
+    const floorY=Math.min(edge+(id==='agora-north-sw'?.34:.30),Math.max(...heights)+.15);
     return {id,cx,cz,floorY,west:x===0,north:z===0,halfW:(u-x)/2,halfD:(v-z)/2,rotY:blockYaw,
       minY:Math.min(...heights)-.48,maxY:floorY+4.1};
   });
@@ -120,9 +122,19 @@ export function buildNorthBlock(ground){
       const steps=Math.max(1,Math.ceil((base-outside+.065)/.185)-1);
       for(let i=0;i<steps;i++){
         const y=base+.065-(i+1)*(base+.065-outside)/(steps+1);
+        const treadX=x+direction*(.30+(i+.5)*.97/steps);
+        const treadD=.97/steps+.004;
         // Overlap the square tread edges under the riser. A bevel here
         // breaks the walking sampler at the joint between two steps.
-        boxC(tread(),x+direction*(.30+(i+.5)*.97/steps),y-.63,door,.97/steps+.004,1.26,1.51,0);
+        boxC(tread(),treadX,y-.63,door,treadD,1.26,1.51,0);
+        if(steps>=3){
+          // Stepped flanking cheek walls (parotids) keep steep lane flights enclosed.
+          const cheekTop=y+(i===steps-1?.13:.21);
+          const cheekBot=y-1.26;
+          for(const side of [-1,1]){
+            boxC(tread(),treadX,(cheekTop+cheekBot)*.5,door+side*.83,treadD,cheekTop-cheekBot,.15,.01);
+          }
+        }
       }
     }
   }

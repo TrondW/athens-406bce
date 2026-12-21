@@ -406,7 +406,16 @@ export function buildIndustrial(ground){
       stone.push().translate(p.x,0,p.z).rotateY(p.yaw);
       for(let j=0;j<p.n;j++){
         const y=p.top-p.step*j,low=p.foot-.26;
-        boxC(stone,0,(low+y)/2-level,-.27-(j+.5)*.265,p.w+.3,y-low,.267,.013,tint(.84+random()*.19));
+        const zMid=-.27-(j+.5)*.265;
+        boxC(stone,0,(low+y)/2-level,zMid,p.w+.3,y-low,.267,.013,tint(.84+random()*.19));
+        if(p.n>=3){
+          // Stepped flanking cheek walls (parotids) enclose steep industrial door flights.
+          const cheekTop=y+(j===p.n-1?.14:.22);
+          const halfX=(p.w+.3)*.5+.08;
+          for(const side of [-1,1]){
+            boxC(stone,side*halfX,(low+cheekTop)/2-level,zMid,.16,cheekTop-low,.267,.012,tint(.82+random()*.16));
+          }
+        }
       }
       stone.pop();
     }

@@ -45,6 +45,15 @@ export function buildAccessDoors(entries=routing.accessDoors??[]){
       const top=-(j+1)*rise;
       const heel=j===0?seat:0;
       boxC(stone,0,top-.285,edge+j*.325+.15-heel*.5,1.29,.57,.35+heel,.018);
+      if(n>=3){
+        // Stepped flanking cheek walls (parotids) enclose multi-step service flights.
+        const cheekH=j===n-1?.14:.22;
+        const cheekTop=top+cheekH;
+        const cheekBot=top-.57;
+        for(const sign of [-1,1]){
+          boxC(stone,sign*.725,(cheekTop+cheekBot)*.5,edge+j*.325+.15-heel*.5,.16,cheekTop-cheekBot,.35+heel,.014);
+        }
+      }
     }
     for(const g of parts)g.pop();
   }

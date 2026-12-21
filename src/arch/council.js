@@ -212,6 +212,9 @@ export function tholosKitchenStair(kitchen,depth,pavement){
     const seam=i%2 ? .18 : -.16;
     for(const [lo,hi] of [[-1.04,seam],[seam,1.04]])
       pavingBlock(b,x+(lo+hi)/2,y,z,hi-lo,.076,d);
+    // Stepped cheek wall (parotid) along the exposed east side of the 12-step kitchen flight.
+    const cheekTop=y+(i===11?.16:.30);
+    boxC(b,x+1.11,(bottom+cheekTop)/2,z-.018,.18,cheekTop-bottom,d,.012);
   }
   finish(kitchen,{pavement:b},{pavement},'Tholos:kitchen-stair');
 }

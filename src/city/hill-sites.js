@@ -247,6 +247,13 @@ function building(parts,b,ground,random){
       const y=-j*step.rise,v=D+(j+.5)*step.depth;
       const foot=Math.min(...[-.78,.78].map(e=>ground(...at(door+e,v))))-floor-.35;
       block(base,door,(foot+y)/2,v,1.56,y-foot,step.depth+.009,.88+.17*random(),.018);
+      if(step.n>=3){
+        // Stepped flanking cheek walls (parotids) enclose multi-step hillside entrances.
+        const cheekTop=y+(j===step.n-1?.14:.22);
+        for(const side of [-1,1]){
+          block(base,door+side*.86,(foot+cheekTop)/2,v,.16,cheekTop-foot,step.depth+.009,.85+.12*random(),.014);
+        }
+      }
     }
   }
   // Timber plates and rafters. The tiled roof has overlapping pan
