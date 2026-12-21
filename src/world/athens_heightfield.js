@@ -141,13 +141,11 @@ export function cutSteppedTerraces(data, N, half, terraces) {
   }
 }
 
-// Periclean stepped flat terraces across the Parthenon west forecourt, staying
-// clear of the north Panathenaic Way gutter (z ≈ -29..-34) and Parthenon podium.
+// Single broad flat Periclean west forecourt terrace (17 m x 17 m) with a wide
+// smooth blend (fade 5.0 m) so paving flagstones remain coplanar inside the court
+// without sawtooth micro-steps or broken joints between tiny terraces.
 const PARTHENON_WEST_TERRACES = [
-  // Lower west forecourt terrace (frames honorifics[3] at [-59.7, -17.95] & exedra)
-  { xMin: -66.0, xMax: -56.5, zMin: -22.5, zMax: -10.5, level: 148.55, fade: 2.5 },
-  // Upper Parthenon west terrace immediately west of the podium & rock-cut steps
-  { xMin: -51.0, xMax: -37.5, zMin: -22.5, zMax: -2.0, level: 149.75, fade: 2.5 },
+  { xMin: -66.0, xMax: -49.0, zMin: -22.0, zMax: -5.0, level: 148.60, fade: 5.0 },
 ];
 
 export function getTerrainMeta() { return _meta; }
