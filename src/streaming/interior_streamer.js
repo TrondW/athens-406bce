@@ -4615,13 +4615,15 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     // Carved limestone balustrade parapet along street front & closed end of upper landing + corner bollards
     const paraH = 0.76;
     stoneGeos.push(boxG(landW, paraH, 0.22, landCX, paraH * 0.5, paraZ));
-    trimGeos.push(boxG(landW + 0.08, 0.08, 0.28, landCX, paraH + 0.04, paraZ));
+    // D15: residential parapet coping, closed-end caps, bollards & cheek curbs use weathered
+    // Attic limestone (`stoneGeos`) so they match the pitted masonry and receive full bevel/chip wear.
+    stoneGeos.push(boxG(landW + 0.08, 0.08, 0.28, landCX, paraH + 0.04, paraZ));
     const closedEndX = stairDir > 0 ? landingMinX + 0.11 : landingMaxX - 0.11;
     stoneGeos.push(boxG(0.22, paraH, landingDepth - 0.20, closedEndX, paraH * 0.5, hd + (landingDepth - 0.20) * 0.5));
-    trimGeos.push(boxG(0.28, 0.08, landingDepth - 0.14, closedEndX, paraH + 0.04, hd + (landingDepth - 0.14) * 0.5));
+    stoneGeos.push(boxG(0.28, 0.08, landingDepth - 0.14, closedEndX, paraH + 0.04, hd + (landingDepth - 0.14) * 0.5));
     for (const bx of [closedEndX, flightStartX - stairDir * 0.11]) {
-      stoneGeos.push(boxG(0.30, paraH + 0.14, 0.30, bx, (paraH + 0.14) * 0.5, paraZ));
-      trimGeos.push(
+      stoneGeos.push(
+        boxG(0.30, paraH + 0.14, 0.30, bx, (paraH + 0.14) * 0.5, paraZ),
         boxG(0.36, 0.07, 0.36, bx, paraH + 0.175, paraZ),
         boxG(0.24, 0.05, 0.24, bx, paraH + 0.23, paraZ),
       );
@@ -4660,8 +4662,10 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       const segX = flightStartX + stairDir * ((si + spanSteps * 0.5) * stepTread);
       const tierTop = -(si + 1) * stepRise + 0.42;
       const tierH = Math.max(0.30, tierTop - footBottomY);
-      stoneGeos.push(boxG(segLen + 0.02, tierH, 0.22, segX, tierTop - tierH * 0.5, paraZ));
-      trimGeos.push(boxG(segLen + 0.06, 0.07, 0.28, segX, tierTop + 0.035, paraZ));
+      stoneGeos.push(
+        boxG(segLen + 0.02, tierH, 0.22, segX, tierTop - tierH * 0.5, paraZ),
+        boxG(segLen + 0.06, 0.07, 0.28, segX, tierTop + 0.035, paraZ),
+      );
     }
     const midX = flightStartX + stairDir * (cheekSteps * 0.5 * stepTread);
     const midTop = -(cheekSteps * 0.5) * stepRise + 0.34;
@@ -4670,8 +4674,8 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     const footPostX = flightStartX + stairDir * (cheekSteps * stepTread + 0.02);
     const footPostTop = -cheekSteps * stepRise + 0.58;
     const footPostH = Math.max(0.35, footPostTop - footBottomY);
-    stoneGeos.push(boxG(0.30, footPostH, 0.30, footPostX, footPostTop - footPostH * 0.5, paraZ));
-    trimGeos.push(
+    stoneGeos.push(
+      boxG(0.30, footPostH, 0.30, footPostX, footPostTop - footPostH * 0.5, paraZ),
       boxG(0.36, 0.07, 0.36, footPostX, footPostTop + 0.035, paraZ),
       boxG(0.24, 0.05, 0.24, footPostX, footPostTop + 0.09, paraZ),
     );
@@ -4727,7 +4731,8 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       stoneGeos.push(boxG(.30,.195,.49,x,.0925,hd+.018));
       joinery.push(boxG(.26,doorH-.19,.46,x,(doorH+.19)/2,hd-.012));
     }
-    joinery.push(boxG(doorW+.86,.205,.57,0,doorH+.1025,hd-.014));
+    // Drop lintel soffit 14 mm below the plaster header at doorH to eliminate coplanar z-fighting.
+    joinery.push(boxG(doorW+.86,.219,.57,0,doorH+.0955,hd-.014));
   }else{
     surround.push(
       boxG(0.32, doorH + 0.14, 0.58, -doorW * 0.5 - 0.16, doorH * 0.5 + 0.02, hd + 0.01),
