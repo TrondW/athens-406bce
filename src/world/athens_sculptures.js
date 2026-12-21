@@ -866,9 +866,11 @@ export function buildAcropolisStatuaryAndHonorifics() {
   const ionic=ionicOfferingColumn();
   const { geometry: doricColGeo, info: doricInfo } = columnGeometry({ order: 'doric', height: 4.5, detail: 0.65 });
   const plinths=summitPlinths();
-  const porosBaseMat = marbleMaterial({variant:'poros',tint:0x9b8d76,roughness:.92,coursing:0});
-  const limestoneBaseMat = marbleMaterial({variant:'poros',tint:0x8d8578,roughness:.91,coursing:0});
-  const agedMarbleBaseMat = marbleMaterial({variant:'poros',tint:0xa69984,roughness:.89,coursing:0});
+  // Sunlit dry Acropolis limestone/poros pedestals: omit heavy ground-zone swamp lichen
+  // (0..1.6 m local Y covers the entire plinth) while keeping ochre dust & contact AO.
+  const porosBaseMat = marbleMaterial({variant:'poros',tint:0xb8a586,roughness:.92,coursing:0,lichen:0});
+  const limestoneBaseMat = marbleMaterial({variant:'poros',tint:0xa89b88,roughness:.91,coursing:0,lichen:0});
+  const agedMarbleBaseMat = marbleMaterial({variant:'poros',tint:0xc7b698,roughness:.89,coursing:0,lichen:0});
 
   const ionicColMats = [];
   const doricColMats = [];

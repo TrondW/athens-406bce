@@ -420,6 +420,7 @@ function applyRealTimeWeathering({
   edgeStrength = 0.75,
   streakStrength = 0.36,
   groundStrength = 0.42,
+  groundLichen = 1.0,
   chipStrength = 0.24,
   cloudStrength = 1.0,
   boxEdgeAmt = 1.0,
@@ -596,7 +597,7 @@ function applyRealTimeWeathering({
   const baseDustAmt = groundContact.mul(smoothstep(float(0.22), float(0.68), nMacro.mul(0.6).add(nMid.mul(0.4)))).mul(float(groundStrength));
   const baseLichenAmt = groundContact.mul(northShade.mul(0.65).add(0.35))
     .mul(smoothstep(float(0.34), float(0.68), dripBroad))
-    .mul(float(groundStrength * 0.88));
+    .mul(float(groundStrength * 0.88 * groundLichen));
   outCol = mix(outCol, color(0xbca37b), clamp(baseDustAmt.mul(0.58), 0.0, 0.46));
   outCol = mix(outCol, color(0x3a4424), clamp(baseLichenAmt.mul(0.64), 0.0, 0.48));
   outRough = clamp(outRough.add(baseDustAmt.mul(0.18)), 0.16, 0.98);
@@ -694,9 +695,10 @@ export function marbleMaterial(o = {}) {
   const roughOverride = rawRough != null ? Math.round(rawRough * 8) / 8 : null;
   const side = o.side ?? THREE.FrontSide;
   const effCoursing = o.coursing != null ? o.coursing : v.coursing;
+  const groundLichen = o.lichen != null ? Math.max(0, Math.min(1, Number(o.lichen))) : 1.0;
   const uvGridCourses = o.uvGrid ? (typeof o.uvGrid === 'number' ? o.uvGrid : 2) : 0;
   // Drop `seed` from cacheKey & shader constants: `positionWorld` is already unique across the 30km city!
-  const cacheKey = `${variantName}:${tintHex ?? 'none'}:${darkOverride ?? 'd'}:${roughOverride ?? 'r'}:${o.vertexColors ? 1 : 0}:${o.conicalUv ? 1 : 0}:${effCoursing}:${uvGridCourses}:${side}${cutBoards ? ':cut' : ''}`;
+  const cacheKey = `${variantName}:${tintHex ?? 'none'}:${darkOverride ?? 'd'}:${roughOverride ?? 'r'}:${o.vertexColors ? 1 : 0}:${o.conicalUv ? 1 : 0}:${effCoursing}:${uvGridCourses}:${side}${cutBoards ? ':cut' : ''}${groundLichen !== 1.0 ? `:l${groundLichen}` : ''}`;
   if (_cache.has(cacheKey)) return _cache.get(cacheKey);
 
   const baseRough = roughOverride ?? v.rough;
@@ -2225,6 +2227,7 @@ export function marbleMaterial(o = {}) {
     edgeStrength: v.mode === 'timber' ? 0.10 : (v.mode === 'plaster' ? 0.0 : (v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.24 : (isFineMarbleMat ? 0.0 : 0.42))),
     streakStrength: v.mode === 'flagstone' || v.mode === 'terracottaFloor' ? 0.08 : (v.mode === 'plaster' ? 0.0 : (v.mode === 'terracotta' ? 0.38 : (v.mode === 'ashlar' || v.mode === 'poros' || v.mode === 'mossyAshlar' ? 0.38 : 0.42))),
     groundStrength: v.mode === 'flagstone' || v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.14 : (isFineMarbleMat ? 0.24 : (v.mode === 'plaster' ? 0.22 : (v.mode === 'poros' ? 0.26 : 0.38))),
+    groundLichen,
     chipStrength: (isFineMarbleMat || v.mode === 'plaster') ? 0.10 : (v.mode === 'timber' ? 0.14 : (v.mode === 'flagstone' ? 0.20 : 0.32)),
     cloudStrength: v.mode === 'plaster' ? 0.24 : (isFineMarbleMat ? 0.44 : (v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.50 : 0.44)),
     boxEdgeAmt: isKarstMat ? 0.0 : 1.0,
