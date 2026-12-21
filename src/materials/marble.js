@@ -2231,11 +2231,13 @@ export function marbleMaterial(o = {}) {
     chipStrength: (isFineMarbleMat || v.mode === 'plaster') ? 0.10 : (v.mode === 'timber' ? 0.14 : (v.mode === 'flagstone' ? 0.20 : 0.32)),
     cloudStrength: v.mode === 'plaster' ? 0.24 : (isFineMarbleMat ? 0.44 : (v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.50 : 0.44)),
     boxEdgeAmt: isKarstMat ? 0.0 : 1.0,
-    boxBevelRadius: v.mode === 'plaster' ? 0.064 : (isFineMarbleMat ? 0.036 : (v.mode === 'timber' ? 0.032 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.038 : 0.056))),
-    boxBevelStrength: v.mode === 'plaster' ? 0.46 : (isFineMarbleMat ? 0.16 : (v.mode === 'timber' ? 0.32 : 0.52)),
-    boxRimStrength: v.mode === 'plaster' ? 0.24 : (isFineMarbleMat ? 0.0 : (v.mode === 'timber' ? 0.16 : 0.24)),
-    boxChipStrength: v.mode === 'plaster' ? 0.38 : (isFineMarbleMat ? 0.44 : (v.mode === 'timber' ? 0.24 : 0.54)),
-    boxGrimeStrength: v.mode === 'plaster' ? 0.40 : (isFineMarbleMat ? 0.38 : (v.mode === 'timber' ? 0.28 : 0.48)),
+    // D15: stronger rounded bevels, corner chipping & junction grime on everyday
+    // non-sacred stone, plaster, flagstone & timber; keep sacred fine marble crisp.
+    boxBevelRadius: v.mode === 'plaster' ? 0.078 : (isFineMarbleMat ? 0.036 : (v.mode === 'timber' ? 0.048 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.052 : 0.072))),
+    boxBevelStrength: v.mode === 'plaster' ? 0.58 : (isFineMarbleMat ? 0.16 : (v.mode === 'timber' ? 0.52 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.66 : 0.68))),
+    boxRimStrength: v.mode === 'plaster' ? 0.28 : (isFineMarbleMat ? 0.0 : (v.mode === 'timber' ? 0.28 : 0.34)),
+    boxChipStrength: v.mode === 'plaster' ? 0.54 : (isFineMarbleMat ? 0.44 : (v.mode === 'timber' ? 0.48 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.68 : 0.72))),
+    boxGrimeStrength: v.mode === 'plaster' ? 0.52 : (isFineMarbleMat ? 0.38 : (v.mode === 'timber' ? 0.44 : 0.60)),
   });
   col = weathered.col;
   roughNode = weathered.roughNode;

@@ -1,0 +1,733 @@
+[
+  {
+    "id": "coordination",
+    "priority": 0,
+    "critic": "stewardship",
+    "authors": [
+      "archaeology",
+      "city_life",
+      "render",
+      "review_audit",
+      "dashboard",
+      "board_tests",
+      "chronicle"
+    ],
+    "title": "Put the shared guide, task list and independent decisions into use",
+    "criteria": "A fresh agent can find a fact and its limits, trace a task to its source and critic, follow ownership through a return and resubmission, and detect missing or changed evidence. Exercise all three queues, conflicting claims, self-review, blocked approval and reopening. Inspect the generated handoff. State the boundaries of monitoring.",
+    "inputs": [
+      "AGENTS.md",
+      "docs/coordination/README.md",
+      "docs/coordination/DECISIONS.md",
+      "docs/coordination/HISTORY.md",
+      "docs/coordination/LIFE.md",
+      "docs/coordination/RENDERING.md",
+      "docs/coordination/board.mjs",
+      "tools/athens.mjs",
+      "tools/athens-board.mjs",
+      "test/athens-board.test.mjs"
+    ]
+  },
+  {
+    "id": "path-clearance",
+    "priority": 0,
+    "critic": "neighbourhood",
+    "title": "Repair and recheck inferred paths against occupied plots",
+    "criteria": "Reproduce the zero-clearance report near camp fabric at X/Z 9.46, 628.5 and 402.12, 417.13. Coordinate one regeneration against the settled plan. Run node --test test/residential-paths.test.mjs with minimum 0.38 m clearance and maximum grade 0.461. Walk the affected routes both ways. Record the layout revision and reconcile report, atlas and prose counts.",
+    "inputs": [
+      "docs/coordination/PATHS.md",
+      "pipeline/residential-paths.mjs",
+      "src/city/residential-paths.js",
+      "src/city/long-wall-camp.js",
+      "test/residential-paths.test.mjs"
+    ]
+  },
+  {
+    "id": "west-gates",
+    "priority": 0,
+    "critic": "survey",
+    "title": "Register the western gates, Sacred Way, Eridanos and Building Z2 together",
+    "criteria": "Compare current bank order and origin against the dated plan, common ties and uncertainty. Resolve stale descriptions. Check clearances, flood line, road continuity, gates and court access in the walk. Report the residual and missing plan details.",
+    "inputs": [
+      "docs/KERAMEIKOS_Z.md",
+      "src/city/sacred-reach.js",
+      "src/city/kerameikos-z.js",
+      "test/kerameikos-courts.test.mjs"
+    ]
+  },
+  {
+    "id": "circuit",
+    "priority": 0,
+    "critic": "survey",
+    "title": "Reconcile the walkable wall circuit, gates and roads with the survey by sector",
+    "criteria": "Identify each gate, curtain, junction and date. Compare the fitted and runtime plans with independent controls. Document differences and conflicts, preserving unlocated proposals. Retest neighbouring streets, grades, parcels, collision, access and labels at every changed sector.",
+    "inputs": [
+      "docs/FORTIFICATION_SURVEY.md",
+      "src/geo/fortification-survey.js",
+      "src/city/themistoclean_wall.js",
+      "src/city/athens_master_plan.js"
+    ]
+  },
+  {
+    "id": "relief",
+    "priority": 0,
+    "critic": "survey",
+    "title": "Audit terrain, original measurements and monument coordinates",
+    "criteria": "Distinguish modern elevation, ancient restoration, gazetteer ties and actual surveys. Record provenance, date, licence, CRS, vertical reference, resolution, independent residuals and all local edits. Check the monument offsets. Catalogue missing controls and any LiDAR gaps explicitly.",
+    "inputs": [
+      "pipeline/build_athens_terrain.py",
+      "src/geo/enu.js",
+      "data/history/monument-ties.json",
+      "src/world/athens_heightfield.js"
+    ]
+  },
+  {
+    "id": "water-port",
+    "priority": 0,
+    "critic": "survey",
+    "title": "Trace water and travel from the city to Piraeus and Phaleron",
+    "criteria": "Verify river and spring controls, inferred reaches, seasonal crossings, coast and harbour basins. Check Long Walls, port gates, road endpoints and navigable terrain together. Separate period constraints from suggested waterfront activity and review at walking height.",
+    "inputs": [
+      "docs/ATTIC_WATERS.md",
+      "src/geo/attic-coast.js",
+      "src/geo/port-roads.js",
+      "src/geo/attic-waters.js",
+      "src/world/port-model.js"
+    ]
+  },
+  {
+    "id": "markers",
+    "priority": 0,
+    "critic": "period",
+    "title": "Connect every supported location to selectable research and related sites",
+    "criteria": "Compare the register with selectable markers and reports of missing locations. Open representative point, line and area records in Chrome. Check citations, related places, dating, uncertainty, unplaced cases and round-trip coordinates. Never generate a precise pin from an address alone.",
+    "inputs": [
+      "tools/history.mjs",
+      "data/history/principles.json",
+      "src/ui/athens_map_overlay.js"
+    ]
+  },
+  {
+    "id": "athena",
+    "priority": 0,
+    "critic": "period",
+    "title": "Resolve the Athena Parthenos and serpent or support findings",
+    "criteria": "Review dated evidence for substitute casts, attributes, left arm, serpent and Nike support. Correct unsupported certainty in the model and labels. Record evidence and interpretation by view. Repeat doorway, aisle, lighting and collision checks. Keep unresolved findings open.",
+    "inputs": [
+      "docs/SANCTUARY_EVIDENCE.md",
+      "docs/scene-reviews/parthenon.json",
+      "test/city-history.test.mjs"
+    ]
+  },
+  {
+    "id": "pacing",
+    "priority": 0,
+    "critic": "performance",
+    "title": "Remove hitches after loading on the summit and in the market",
+    "criteria": "Excludes download size and startup shader compilation, which belong to slice-loading. Profile play after loading with real inputs, with cold and warm shader caches reported separately. Include west ascent, both chamber returns, jar approach, turn and retreat. Archive native matching Chrome runs with build, scale, backend, p95, peaks and errors. Meet every timing floor and repeat across districts without lowering image quality.",
+    "inputs": [
+      "tools/city-gate.mjs",
+      "tools/city-review.js",
+      "src/core/gl-optics.js"
+    ]
+  },
+  {
+    "id": "lanes",
+    "priority": 1,
+    "critic": "neighbourhood",
+    "needs": [
+      "path-clearance"
+    ],
+    "title": "Resolve inaccessible homes and street connections by block",
+    "criteria": "Rank isolated and blocked pockets on the current plan. Explain each front, shared or rear entry or intentional closure. Trace outings with obstacles and grade changes loaded. Document residual gaps and reconcile street evidence with generated wear.",
+    "inputs": [
+      "docs/ROAD_EVIDENCE.md",
+      "src/city/residential-paths.js",
+      "src/city/house-approaches.js"
+    ]
+  },
+  {
+    "id": "services",
+    "priority": 1,
+    "critic": "neighbourhood",
+    "title": "Prove the daily routines behind each district and household type",
+    "criteria": "Trace actual routes to water, grain, baking, food, trade, worship and disposal across modest, affluent and industrial contexts. Demonstrate safe work space, storage, cooking, washing, sanitation and privacy. Explain unsupported service gaps and repeat assignments. Keep inferred wealth and identity labelled.",
+    "inputs": [
+      "docs/COURT_LIFE.md",
+      "src/city/household-plan.js",
+      "src/city/frontage-life.js",
+      "src/city/household-water.js"
+    ]
+  },
+  {
+    "id": "houses",
+    "priority": 1,
+    "critic": "construction",
+    "title": "Fit excavated houses, party walls, floors and drains",
+    "criteria": "Reconcile Areopagus subdivisions and the industrial C and D depths, stairs, drain outlet and uphill intersections. Identify attested edges and conjectural interiors. Compare fitted meshes, plots, grades and approach shots to the publication and recheck adjacent lanes.",
+    "inputs": [
+      "docs/INDUSTRIAL_HOUSES.md",
+      "src/city/industrial-houses.js",
+      "src/city/areopagus-block.js"
+    ]
+  },
+  {
+    "id": "masonry",
+    "priority": 1,
+    "critic": "construction",
+    "title": "Clear the returned defects in the domestic house templates",
+    "criteria": "Every domestic template at 1 to 3 m: resolve the returned resident access, roof face and overflow findings. Zero floating steps, gravel seams or open eaves in the ray checks. Collision tests pass. Bespoke fronts are in masonry-fronts, distance and grazing light in masonry-lod.",
+    "inputs": [
+      "docs/DOMESTIC_MATERIALS.md",
+      "src/city/athens_neighborhoods.js",
+      "src/materials/gl-finish-shader.js"
+    ]
+  },
+  {
+    "id": "botanical-library",
+    "priority": 1,
+    "critic": "botany",
+    "title": "Curate and independently inspect the Attic plant library",
+    "criteria": "For each asset record taxon, ancient support vs modern analogy, habitat, seasonal state, scale, variation, licence and placement limits. Inspect leaf and branch joins, cutouts, roots and distance transitions. Flag generic stand-ins. Publish placement instructions and the per-asset verdicts.",
+    "inputs": [
+      "docs/URBAN_FLORA.md",
+      "src/world/athens_flora.js",
+      "test/tree-coverage.test.mjs"
+    ]
+  },
+  {
+    "id": "planting",
+    "priority": 1,
+    "critic": "botany",
+    "title": "Place living shade, verge grasses and cultivated plants by habitat",
+    "criteria": "Walk courts, worn lanes, fields, sanctuary and river margins. Check August phenology, irrigation, succession, plausible tending, seasonal dryness, roots and animating branches. Keep work surfaces, threshold clearances and sightlines usable. Record coverage and exceptions by district.",
+    "inputs": [
+      "src/city/alley-planting.js",
+      "src/world/ground-dressing-plan.js",
+      "docs/URBAN_FLORA.md"
+    ]
+  },
+  {
+    "id": "civic",
+    "priority": 1,
+    "critic": "period",
+    "title": "Reconcile outstanding civic and sanctuary interpretations",
+    "criteria": "Cross-check the dated architecture audit with all current scene findings. Include Tholos interior, Zeus Stoa, fountain, Eponymous Heroes and Hephaisteion. Log phase, source, actual geometry, labels, optional comparisons and open disagreements.",
+    "inputs": [
+      "docs/ARCHITECTURE_AUDIT.md",
+      "tools/city-history.mjs",
+      "src/data/monuments_406bce.js"
+    ]
+  },
+  {
+    "id": "light",
+    "priority": 1,
+    "critic": "rendering",
+    "title": "Verify city, summit and Tripods light and local contacts",
+    "criteria": "Excludes the Agora field, which belongs to slice-light. Compare city, summit and Tripods export dependencies with production inputs. Rebuild only stale fields against matching geometry at 768 samples and five bounces, after slice-light is reviewed. Run the baker and irradiance tests, record hashes and compare dawn, afternoon, door transitions and wet contacts in Chrome.",
+    "inputs": [
+      "pipeline/radiance/baker.cpp",
+      "pipeline/bake-irradiance.mjs",
+      "src/core/gl-irradiance.js",
+      "docs/REALISM.md"
+    ]
+  },
+  {
+    "id": "optics",
+    "priority": 1,
+    "critic": "rendering",
+    "title": "Clear GL errors and document display output",
+    "criteria": "Explain and remove the 1282 errors seen at 19:00. Zero GL errors in cold and warm runs at 09:00, 15:15 and 19:00. Record true internal resolution, shader cost, and actual HDR support or fallback against the WebGL 2 baseline. Water is in optics-water, ghosting in optics-temporal.",
+    "inputs": [
+      "src/core/gl-optics.js",
+      "src/core/gl-water.js",
+      "src/core/webgpu_engine.js",
+      "docs/REALISM.md"
+    ]
+  },
+  {
+    "id": "inhabited",
+    "priority": 1,
+    "critic": "experience",
+    "title": "Check both cameras and walking controls with residents on",
+    "criteria": "With residents enabled, test both cameras, reduced motion, footsteps and carts over the Tripods to Agora route both ways. Archive clips and timings. Zero camera or collision faults left unlisted. Preserve the unpopulated default. The song is in inhabited-song, residents, fauna and sound in inhabited-life.",
+    "inputs": [
+      "docs/PEOPLE.md",
+      "src/living/population.js",
+      "src/core/walker_controller.js",
+      "src/core/athens_audio.js"
+    ]
+  },
+  {
+    "id": "coverage",
+    "priority": 1,
+    "critic": "cinema",
+    "title": "Inspect walkable terrain between catalogued scenes",
+    "criteria": "Regenerate street coverage after the plan changes. Audit skipped sectors, detours, boundary approaches, reverse headings, weather, alternate hours, interiors and new roads. Link defects to actual sector or scene IDs and close only with matched motion and neighbouring checks.",
+    "inputs": [
+      "tools/street-grid.mjs",
+      "tools/street-archive.mjs",
+      "tools/city-scenes.mjs",
+      "docs/CITY_PROGRESS.md"
+    ]
+  },
+  {
+    "id": "handoff",
+    "priority": 1,
+    "critic": "stewardship",
+    "title": "Verify a reproducible handoff to another checkout",
+    "criteria": "Inventory local-only inputs and incomplete concurrent work. Verify a coherent reviewed revision on the existing origin with licences, excluded dataset setup and portable evidence. Reproduce checks from a clean checkout. Never sweep unrelated changes or private source assets into a public commit.",
+    "inputs": [
+      "ATTRIBUTIONS.md",
+      ".gitignore",
+      "README.md"
+    ]
+  },
+  {
+    "id": "timeline",
+    "priority": 1,
+    "critic": "stewardship",
+    "title": "Keep a visual timeline of Athens milestones beside the board",
+    "criteria": "Open timeline.html offline from Board.html. Verify newest-first dated visuals, one paragraph per milestone, attribution, links to evidence and separation from approval. Test safe concurrent additions, rejected inputs, rebuilding, phone and desktop reading, and instructions for all agents and critics across all queues.",
+    "inputs": [
+      "AGENTS.md",
+      "docs/coordination/README.md",
+      "docs/coordination/board.mjs",
+      "tools/athens.mjs"
+    ]
+  },
+  {
+    "id": "city-verdict",
+    "priority": 2,
+    "critic": "cinema",
+    "title": "Independently judge the whole playable city",
+    "criteria": "Review all scene verdicts, historical disputes, intervening walks, architecture and inhabited modes on the same verified build. Examine side-by-side motion against both requested benchmarks with explicit limits. Record dissent and return every regression before declaring parity. Paused tasks and unfinished excavation stages do not block this review. List each one as a stated limit of the verdict.",
+    "needs": [
+      "path-clearance",
+      "west-gates",
+      "circuit",
+      "water-port",
+      "markers",
+      "athena",
+      "pacing",
+      "masonry",
+      "civic",
+      "light",
+      "optics",
+      "inhabited",
+      "summer-shrubs",
+      "fire-smoke",
+      "slice-loading",
+      "slice-period",
+      "slice-light",
+      "slice-ground",
+      "slice-people",
+      "land-local-work",
+      "slice-sources",
+      "slice-props",
+      "slice-walk",
+      "people-reference",
+      "vegetation",
+      "masonry-fronts",
+      "masonry-lod",
+      "optics-water",
+      "optics-temporal",
+      "inhabited-song",
+      "inhabited-life",
+      "scene-parthenon",
+      "scene-market",
+      "scene-copyist",
+      "scene-grove",
+      "scene-tripods",
+      "scene-choragos-house-south",
+      "scene-house-of-nikias",
+      "scene-weavers-house",
+      "scene-pottery-of-euphronios",
+      "scene-tripods-kapeleion",
+      "scene-bakery-of-kriton",
+      "scene-olive-press-house",
+      "scene-sculptors-atelier",
+      "scene-garlands",
+      "scene-theatre",
+      "scene-odeion",
+      "scene-peripatos",
+      "scene-propylaea",
+      "scene-erechtheion",
+      "scene-procession",
+      "scene-stoas",
+      "scene-council",
+      "scene-hephaistos",
+      "scene-melite",
+      "scene-kollytos",
+      "scene-kydathenaion",
+      "scene-pnyx",
+      "scene-walls",
+      "scene-dipylon",
+      "scene-kerameikos",
+      "scene-academy",
+      "scene-olympieion",
+      "scene-ilissos",
+      "scene-lyceum",
+      "scene-roads"
+    ],
+    "inputs": [
+      "docs/CITY_PLAN.md",
+      "docs/visual-review/WORKFLOW.md",
+      "tools/city-gate.mjs"
+    ]
+  },
+  {
+    "id": "olive-model",
+    "priority": 1,
+    "critic": "botany",
+    "title": "Model Athena’s olive and local olive growth forms from shoot to grove",
+    "criteria": "Check seasonal botany, maturity and habit differences, physical branch joins, ground contact, animation and distance transitions. Verify both sacred and planted trees, preserve placement and access. Review walking motion and document historical limits. Separate broader scene and planting approvals.",
+    "authors": [
+      "olea-sources",
+      "olea-field",
+      "olea-groves"
+    ],
+    "inputs": [
+      "src/world/sacred_olive.js",
+      "src/world/olive-sprays.js",
+      "src/world/olive-bark.js",
+      "src/world/grove-olive.js",
+      "src/world/olive-stand.js",
+      "src/world/olive-stand-access.js",
+      "src/world/olive-stand-pixels.js",
+      "src/world/olive-stand-worker.js",
+      "src/world/athens_flora.js",
+      "src/materials/gl-finish-shader.js",
+      "docs/OLIVE_EVIDENCE.md",
+      "docs/URBAN_FLORA.md",
+      "test/pandroseion-olive.test.mjs",
+      "test/olive-stand.test.mjs",
+      "test/olive-stand-access.test.mjs"
+    ]
+  },
+  {
+    "id": "summer-shrubs",
+    "priority": 1,
+    "critic": "botany",
+    "title": "Resolve summer capers and river chaste trees at walking distance",
+    "criteria": "Verify caper shoots, alternate blades and short-lived evening flowers on dry ground, and opposite palmate leaves and lilac spikes on Ilissos Vitex. Check stem continuity, wind, foliage, seasonal cues, ground contact and fixed placement. Match live WebGL views, motion and frame budgets at contrasting hours. Separate asset verdict from planting, hydrology and scene approval.",
+    "authors": [
+      "olea-caper"
+    ],
+    "inputs": [
+      "src/world/field-flowers.js",
+      "src/world/ilissos-shore.js",
+      "src/world/summer-meadow.js",
+      "test/ilissos-shore.test.mjs",
+      "test/tree-coverage.test.mjs"
+    ]
+  },
+  {
+    "id": "fire-smoke",
+    "priority": 1,
+    "critic": "rendering",
+    "title": "Rebuild fire and smoke across the walkable city using OpenEmber",
+    "criteria": "Check flame attachment and shape across hearths, torches and braziers, rising and dissipating smoke at multiple scales, stable motion and lighting without clipping or synchronized loops. Verify actual WebGL 2 in matched moving views in multiple districts, daylight and dusk, with separate population and cost checks. Preserve historical sites and distinguish effects from receiver, scene and performance approval.",
+    "authors": [
+      "olea-plume",
+      "olea-wick"
+    ],
+    "inputs": [
+      "src/materials/gl-brazier.js",
+      "src/materials/gl-finish.js",
+      "test/gl-brazier.test.mjs",
+      "test/gl-plume.test.mjs"
+    ]
+  },
+  {
+    "id": "slice-loading",
+    "priority": 0,
+    "critic": "performance",
+    "title": "Cut startup downloads and add a production build",
+    "criteria": "Startup surface maps are served at the size the renderer uses with ultra quality still reaching the originals. Record bytes and ready time before and after on one machine. Original assets stay untouched. No visible change in matched frames. Report startup shader compilation on a cold cache before and after, and reduce it.",
+    "inputs": [
+      "docs/QUALITY_AUDIT_20261221.md",
+      "src/materials/pbr_textures.js"
+    ]
+  },
+  {
+    "id": "slice-period",
+    "priority": 0,
+    "critic": "period",
+    "title": "Correct period errors on the route and at its landmarks",
+    "criteria": "Remove or evidence the planted Acropolis urns. Give the Hephaisteion a plain Doric echinus. Model the Propylaia approach from the cited source recorded by slice-sources. Collision and walking tests pass.",
+    "inputs": [
+      "docs/QUALITY_AUDIT_20261221.md",
+      "src/world/athens_sculptures.js",
+      "src/world/athens_monuments.js"
+    ]
+  },
+  {
+    "id": "slice-light",
+    "priority": 0,
+    "critic": "rendering",
+    "title": "Bake finer indirect light for the Agora",
+    "criteria": "An Agora field with probes no coarser than 2 m replaces the 22 m city field there. Matched frames before and after at one afternoon and one morning hour. Frame time within 1 ms. Fields record inputs and settings.",
+    "inputs": [
+      "docs/QUALITY_AUDIT_20261221.md",
+      "pipeline/bake-irradiance.mjs",
+      "src/core/gl-irradiance.js"
+    ]
+  },
+  {
+    "id": "slice-ground",
+    "priority": 1,
+    "critic": "cinema",
+    "title": "Improve ground relief and tree crowns from the Tripods to the Agora",
+    "criteria": "Fixed cameras at walking height show relief, edges and wear with no visible tiling, and tree crowns without hard clumps. Owner judges matched pairs.",
+    "inputs": [
+      "docs/QUALITY_AUDIT_20261221.md",
+      "src/world/athens_flora.js",
+      "src/core/gl-engine.js"
+    ]
+  },
+  {
+    "id": "slice-people",
+    "priority": 1,
+    "critic": "experience",
+    "title": "Give residents real skeletal motion",
+    "criteria": "Rigged residents with baked walk, talk, carry and sit clips on the route. Twelve distinct figures hold up at 2 m. Frame budget kept with people on.",
+    "inputs": [
+      "docs/QUALITY_AUDIT_20261221.md",
+      "src/living/crowds.js",
+      "docs/PEOPLE.md"
+    ],
+    "needs": [
+      "slice-loading"
+    ]
+  },
+  {
+    "id": "land-local-work",
+    "priority": 0,
+    "critic": "stewardship",
+    "title": "Land the uncommitted source work in owned commits",
+    "criteria": "For each modified or untracked file under src, test, tools, pipeline and data, name its owner and purpose. Owners get affected tests green and commit only their own files. Resolve the athens_heightfield.js edit first: five tests fail with it and pass at b8b1299. List anything unclaimed for the project owner. Do not push, bulk stage, revert or delete another agent’s work. Merged from relief, after the commits land: resolve summit gutter support against the graded court and repeat the section measurements. Then complete the terrain audit. Distinguish modern elevation, ancient restoration, gazetteer ties and actual surveys. Record provenance, date, licence, CRS, vertical reference, resolution, independent residuals and all local edits. Check the monument offsets. Catalogue missing controls and any LiDAR gaps explicitly.",
+    "inputs": [
+      "docs/QUALITY_AUDIT_20261221.md",
+      "src/world/athens_heightfield.js",
+      "test/parthenon.test.mjs",
+      "test/summit-court.test.mjs",
+      "test/south-forecourt.test.mjs",
+      "pipeline/build_athens_terrain.py",
+      "src/geo/enu.js",
+      "data/history/monument-ties.json"
+    ],
+    "authors": [
+      "datum"
+    ]
+  },
+  {
+    "id": "slice-sources",
+    "priority": 0,
+    "critic": "period",
+    "title": "Source the Propylaia and Hephaisteion approaches",
+    "criteria": "Research only, no geometry. From excavation or architectural publications with page and figure, record for summer 406 BCE: the Propylaia approach form, width, line, surface and retaining walls, and the date of the marble stair; the east access to the Hephaisteion; the profile of its outer capitals; any evidence for planted vessels on the Acropolis. State accuracy and competing readings. General encyclopaedias do not count.",
+    "inputs": [
+      "docs/QUALITY_AUDIT_20261221.md",
+      "docs/ARCHITECTURE_AUDIT.md",
+      "docs/scene-reviews/propylaea.json",
+      "docs/scene-reviews/hephaistos.json"
+    ]
+  },
+  {
+    "id": "slice-props",
+    "priority": 1,
+    "critic": "period",
+    "title": "Decide which repeated props belong on the route",
+    "criteria": "Read-only register of every plinth, basin, bench, brazier, column monument, tripod and herm visible from the Tripods to the Agora, with source location in code. Mark each keep, thin or remove with evidence or a labelled conjecture. Include whether fires should burn in daylight. Propose at least the ten removals with most visual benefit.",
+    "inputs": [
+      "docs/QUALITY_AUDIT_20261221.md",
+      "src/city/athens_living_props.js",
+      "src/world/athens_monuments.js"
+    ]
+  },
+  {
+    "id": "slice-walk",
+    "priority": 1,
+    "critic": "experience",
+    "title": "Walk the route both ways and rank its worst defects",
+    "criteria": "Read-only. Walk the Tripods to Agora route both ways in Chrome with people off and on, at 09:00 and 17:45. Report the ten most visible defects with pose, frame and suspected file, plus every hitch above 50 ms with its trigger. Reserve the capture slot. Repeat after slice-light lands.",
+    "inputs": [
+      "docs/QUALITY_AUDIT_20261221.md",
+      "tools/city-checkpoints.js",
+      "src/city/athens_roads.js"
+    ]
+  },
+  {
+    "id": "people-reference",
+    "priority": 1,
+    "critic": "experience",
+    "title": "Collect motion and dress references for residents",
+    "criteria": "Research and data only. List licence-clear motion sources usable for walk, talk, carry, sit, trade and draw water, each with licence and format. Record evidence for dress, hair, footwear and age range by role in the late fifth century BCE. Flag current citizen models that conflict. Download nothing without the project owner’s approval.",
+    "inputs": [
+      "docs/QUALITY_AUDIT_20261221.md",
+      "docs/PEOPLE.md",
+      "ATTRIBUTIONS.md"
+    ]
+  },
+  {
+    "id": "storage-inventory",
+    "priority": 2,
+    "critic": "stewardship",
+    "title": "Inventory generated output and propose retention",
+    "criteria": "Report size, age and references for out/, docs/coordination/visuals and docs/coordination/evidence. Propose what to keep, archive or drop, listing anything cited by a verdict. Delete nothing. The project owner decides.",
+    "inputs": [
+      "docs/QUALITY_AUDIT_20261221.md",
+      ".gitignore"
+    ]
+  },
+  {
+    "id": "vegetation",
+    "priority": 1,
+    "critic": "botany",
+    "title": "Finish plants, olives and the plant library as one body of work",
+    "criteria": "Merged from planting, olive-model and botanical-library, whose evidence and returned findings carry over. Library: For each asset record taxon, ancient support vs modern analogy, habitat, seasonal state, scale, variation, licence and placement limits. Inspect leaf and branch joins, cutouts, roots and distance transitions. Flag generic stand-ins. Publish placement instructions and the per-asset verdicts. Olives: Check seasonal botany, maturity and habit differences, physical branch joins, ground contact, animation and distance transitions. Verify both sacred and planted trees, preserve placement and access. Review walking motion and document historical limits. Separate broader scene and planting approvals. Planting: Walk courts, worn lanes, fields, sanctuary and river margins. Check August phenology, irrigation, succession, plausible tending, seasonal dryness, roots and animating branches. Keep work surfaces, threshold clearances and sightlines usable. Record coverage and exceptions by district.",
+    "authors": [
+      "flora",
+      "olea",
+      "olea-sources",
+      "olea-field",
+      "olea-groves",
+      "plant-catalogue"
+    ],
+    "inputs": [
+      "src/city/alley-planting.js",
+      "src/world/ground-dressing-plan.js",
+      "docs/URBAN_FLORA.md",
+      "src/world/sacred_olive.js",
+      "src/world/olive-sprays.js",
+      "src/world/olive-bark.js",
+      "src/world/grove-olive.js",
+      "src/world/olive-stand.js",
+      "src/world/olive-stand-access.js",
+      "src/world/olive-stand-pixels.js",
+      "src/world/olive-stand-worker.js",
+      "src/world/athens_flora.js",
+      "src/materials/gl-finish-shader.js",
+      "docs/OLIVE_EVIDENCE.md",
+      "test/pandroseion-olive.test.mjs",
+      "test/olive-stand.test.mjs",
+      "test/olive-stand-access.test.mjs",
+      "test/tree-coverage.test.mjs"
+    ],
+    "needs": [
+      "slice-ground"
+    ]
+  },
+  {
+    "id": "masonry-fronts",
+    "priority": 2,
+    "critic": "construction",
+    "title": "Check the bespoke house fronts at close range",
+    "criteria": "List every bespoke front, including the choragos light fields. For each, one matched frame at 1 to 3 m. Zero machine edges, repeated breaks, or plaster or soil grids left unlisted. Preserve fine monument profiles.",
+    "authors": [
+      "materials"
+    ],
+    "inputs": [
+      "docs/DOMESTIC_MATERIALS.md",
+      "src/city/athens_neighborhoods.js",
+      "src/materials/gl-finish-shader.js"
+    ]
+  },
+  {
+    "id": "masonry-lod",
+    "priority": 2,
+    "critic": "construction",
+    "title": "Check house masonry across distance and in grazing light",
+    "criteria": "For each domestic template, a matched approach through every distance change and one low-sun frame. Report each visible pop, seam or grid with template and distance. Collision unchanged.",
+    "authors": [
+      "materials"
+    ],
+    "inputs": [
+      "docs/DOMESTIC_MATERIALS.md",
+      "src/city/athens_neighborhoods.js",
+      "src/materials/gl-finish-shader.js"
+    ]
+  },
+  {
+    "id": "optics-water",
+    "priority": 2,
+    "critic": "rendering",
+    "title": "Check wet surfaces and reflective water",
+    "criteria": "Matched wet and dry motion in sun and shade, at shallow and deep water. List each reflection or depth error with pose and frame. No regression against the WebGL 2 baseline.",
+    "authors": [
+      "roads-hills-reader"
+    ],
+    "inputs": [
+      "src/core/gl-optics.js",
+      "src/core/gl-water.js",
+      "docs/REALISM.md"
+    ]
+  },
+  {
+    "id": "optics-temporal",
+    "priority": 2,
+    "critic": "rendering",
+    "title": "Check ghosting, edge stability and exposure changes",
+    "criteria": "Matched turns past columns and foliage, and door transitions with changing exposure. Report frames of visible trailing and edge shimmer with pose. Frame time recorded.",
+    "authors": [
+      "roads-hills-reader"
+    ],
+    "inputs": [
+      "src/core/gl-optics.js",
+      "docs/REALISM.md"
+    ]
+  },
+  {
+    "id": "inhabited-song",
+    "priority": 2,
+    "critic": "experience",
+    "title": "Play the song through both ways and restore a save",
+    "criteria": "Play both ways through dialogue, journal, theatre, departure and return. Restore a save at each stage. Zero blocked steps or lost state. Archive a clip per stage.",
+    "authors": [
+      "east-location-reader"
+    ],
+    "inputs": [
+      "docs/PEOPLE.md",
+      "src/living/population.js",
+      "src/core/walker_controller.js",
+      "src/core/athens_audio.js"
+    ]
+  },
+  {
+    "id": "inhabited-life",
+    "priority": 2,
+    "critic": "experience",
+    "title": "Check residents, animals, cloth and sound together",
+    "criteria": "After slice-people is accepted, record cloth, skin, gaze, fauna and sound at 2 m and 10 m on the route. List each defect with figure and pose. Frame timings with residents on.",
+    "authors": [
+      "east-location-reader"
+    ],
+    "inputs": [
+      "docs/PEOPLE.md",
+      "src/living/population.js",
+      "src/core/walker_controller.js",
+      "src/core/athens_audio.js"
+    ],
+    "needs": [
+      "slice-people"
+    ]
+  },
+  {
+    "id": "weathered-edges",
+    "priority": 2,
+    "critic": "construction",
+    "title": "Apply weathered edges, wear layering and corner litter citywide",
+    "criteria": "Under D15, audit and upgrade non-sacred stone coping slabs, parapet caps, curbs, plaster corners and rough-sawn timber boards citywide (starting with the Tripods west-side parapet caps flagged in masonry-fronts). Replace plain unweathered BoxGeometry/MeshStandardMaterial surfaces with chamfered/bevelled wear layers (marble.js / gl-finish-shader.js), differentiate repeated workshop doorway kits (D13), and add deterministic instanced corner litter (dry olive leaves, stone chips, pebbles) at stair heels and kerbs. Preserve crisp arrises on sacred fine marble temples. Verify matched 1-3 m before/after Chrome frames with zero errors/404s and <= 1 ms frame-time delta.",
+    "authors": [
+      "helium-masonry"
+    ],
+    "inputs": [
+      "docs/coordination/DECISIONS.md",
+      "docs/HISTORICAL_BIBLE.md",
+      "docs/coordination/MASONRY-FRONTS-20261221.md",
+      "src/materials/marble.js",
+      "src/materials/gl-finish-shader.js",
+      "src/streaming/interior_streamer.js"
+    ]
+  }
+]

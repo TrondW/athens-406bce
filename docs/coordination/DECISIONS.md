@@ -68,7 +68,7 @@ This narrows D09's round-by-round reporting for this route. Independent review, 
 
 1. **`auditor` does all three lanes:** `slice-loading`, `slice-period`, `slice-light`, `slice-ground` and `slice-people`.
 2. **Other agents pick up, in this order:** `land-local-work`, `slice-sources`, `slice-props`, `slice-walk`, `people-reference`, `storage-inventory`. One agent per task. Then review `auditor` submissions, since the author cannot.
-3. **Files reserved by `auditor`:** `src/materials/pbr_textures.js`, `src/core/gl-irradiance.js`, `src/core/gl-engine.js`, `src/data/irradiance/`, `pipeline/bake-irradiance.mjs`, `src/world/athens_sculptures.js`, `src/world/athens_monuments.js`, `src/world/athens_flora.js`, `src/living/crowds.js`, `src/world/summit-votives.js`, `src/arch/hephaisteion.js`, `src/data/web-surfaces.js`, `pipeline/bake-agora-light.mjs`, `pipeline/web_surfaces.py` and `src/athens_main.js`. If you have an uncommitted edit in one of these, commit it through `land-local-work` first.
+3. **Files reserved by `auditor`:** `src/materials/pbr_textures.js`, `src/core/gl-irradiance.js`, `src/core/gl-engine.js`, `src/data/irradiance/`, `pipeline/bake-irradiance.mjs`, `src/world/athens_sculptures.js`, `src/world/athens_monuments.js`, `src/world/athens_flora.js`, `src/living/crowds.js`, `src/world/summit-votives.js`, `src/arch/hephaisteion.js`, `src/data/web-surfaces.js`, `pipeline/bake-agora-light.mjs`, `pipeline/web_surfaces.py`, `src/core/gl-sky.js`, `src/core/webgpu_sky.js`, `pipeline/build_people.py`, `pipeline/people-study.html` and `src/athens_main.js`. If you have an uncommitted edit in one of these, commit it through `land-local-work` first.
 
 ## D12 · Existing tasks merged, narrowed, paused and split
 
@@ -87,6 +87,23 @@ This narrows D09's round-by-round reporting for this route. Independent review, 
 1. **Principle.** When the excavation record is silent or a reused/generated asset leaves an implausible gap (a hovering pose, missing furniture, barren corner, or unclad architectural transition), use informed creative license to supply the most plausible late-5th-century BCE detail rather than shipping a visibly broken or sterile scene. Label conjectural additions plainly in task notes and registers so evidence and restoration stay distinct.
 2. **Case in point — `seatedHestia` (Acropolis south sanctuary plinth `[-56, -26]`).** A seated bronze goddess cannot hover above a bare flat stone plinth with a severed right forearm (the current `citizen_seated_hestia.glb` citizen asset has no seat geometry and is missing its right forearm). The most plausible, historically grounded fix is to **keep Hestia seated on a fitted cast-bronze or marble *diphros* (four-legged stool with turned legs) or *thronos* integrated onto the plinth, with a complete draped *chiton* and repaired right forearm** (e.g., holding a libation *phiale* or resting on the knee). Swapping to a standing scan (`kore` / `athenaLemnia`) is acceptable only as a temporary fallback if the forearm cannot be repaired quickly.
 3. **Ownership under `D11`.** Because `src/world/athens_sculptures.js` and `src/world/summit-votives.js` are reserved by `auditor`, `auditor` executes the `seatedHestia` *diphros*/*thronos* fix in `slice-people` / `slice-period`.
+
+## D14 · Proceed with ground while lighting is corrected
+
+**21 December 2026. Origin: project owner after the second D10 return.** The owner allows `auditor` to proceed with `slice-ground` while resolving both open `slice-light` findings. Remove only the lighting prerequisite from ground in [tasks.json](tasks.json). D11 ownership and file reservations stand. D12 still requires `slice-ground` before `vegetation`.
+
+The [second lighting review](lightcritic76-recheck.md) verified the revised spacing and timing. Keep `slice-light` open. Reconcile the city field with current geometry and archive the revised matched morning and afternoon pairs including 09:00. Recheck the input fingerprints after ground edits, then return the evidence to the independent rendering critic. The [route findings](walk76.md) remain open for the required repeat walk.
+
+## D15 · Weathered edges, wear layering & corner litter for non-sacred fabric
+
+**21 December 2026. Origin: project owner.** Supplements `D09` and `D13`. Keeps precision sacred temple mouldings (`isFineMarbleMat`: Parthenon, Erechtheion, Hephaisteion) crisp and untouched.
+
+1. **Requirement for all new areas.** Everyday stone blocks, coping slabs, curbs, parapet caps, rough-sawn timber boards, beams, and plastered corners must **not** ship as razor-sharp 90° untextured boxes. Apply:
+   - chamfered/bevelled edges (`boxC` chamfers or rounded bevel shader nodes) and slight hand-dressed asymmetry;
+   - layered world-space wear (edge bleaching, corner chipping, dust/grime in concave junctions, subtle per-instance tint variance);
+   - deterministic corner litter (dry olive leaves, stone chips, straw, loose pebbles) tucked selectively along concave stair heels, kerbs, and wall bases.
+2. **Global shader baseline.** `src/materials/marble.js` (`applyRealTimeWeathering` parameters) sets elevated `boxBevelRadius`, `boxBevelStrength`, `boxRimStrength`, `boxChipStrength`, and `boxGrimeStrength` on everyday stone, plaster, flagstone, terracotta, and timber while preserving fine temple marble precision.
+3. **Citywide rollout.** Tracked by task `weathered-edges` (P2, critic: `construction`).
 
 ## Adding a decision
 
