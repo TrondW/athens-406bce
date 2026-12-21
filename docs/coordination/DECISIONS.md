@@ -49,6 +49,45 @@ Following owner direction on AI-driven 3D quality loops and the live Chrome catc
 5. **SHA-256 drift & downstream handoff checks.** Record before/after short SHA-256 fingerprints for every edited shared file in the milestone/report and flag downstream tasks whose input manifests drift (e.g., `src/core/collision_world.js`, `src/city/market-pitches.js`, `src/city/athens_living_props.js`).
 6. **Exposed harness & early performance budget.** Keep deterministic test routes, zero-error console assertions (`GL_INVALID_OPERATION`, 404s, shader warnings), `__ATHENS` state getters (pose, grounding, renderer, hour, counts), and frame-time checks (`≥ 30 FPS`, peaks `≤ 100 ms` per `D03`) inside every capture script. Flag any hitch (`> 100 ms`) or missing telemetry getter as an open follow-up.
 
+## D10 · Finish one route before widening
+
+**21 December 2026. Origin: project owner, who approved the plan in the [quality audit](../QUALITY_AUDIT_20261221.md).** Affects `coordination`, `relief`, `light`, `planting`, `pacing`, `inhabited`, `lanes`, `civic`, the Propylaia, Hephaisteion, market and Pnyx scenes, and the whole excavation queue.
+
+1. **Priority.** Bring the walk from the Street of the Tripods to the Agora to final quality before widening to other districts.
+2. **Paused.** No new claims on excavation stages or alley work (`lanes`). Finish or safely park the edit in hand, leave a note and stop. Ownership, evidence, holds and verdicts are preserved. A pause is neither a release nor an approval.
+3. **First step.** Owners of uncommitted source edits get their affected tests passing, then commit only their own files. No bulk staging. No push or deployment is authorised here.
+4. **Lanes.** A: period corrections, then ground and trees. B: baked light, Agora then Pnyx. C: build and load size, then people. An agent takes a lane by claiming its tasks. Files stay disjoint between lanes.
+5. **Period corrections need a cited primary source** before geometry changes: the Propylaia approach (ramp or stair), the Acropolis plant urns, the Hephaisteion stair and its capitals.
+6. **Review for this route.** One before/after pair and one independent review per change, using fixed cameras. After two returns, the owner decides. Block on a wrong period, a broken walk, console errors, failing tests or a clear visual regression. Log everything else.
+
+This narrows D09's round-by-round reporting for this route. Independent review, historical rules (D02), the WebGL 2 baseline (D03) and disjoint ownership (D09) still apply. Scene acceptance criteria are unchanged.
+
+## D11 · Auditor builds the lanes, other agents take the pickup list
+
+**21 December 2026. Origin: project owner.** Replaces item 4 of D10. The rest of D10 stands.
+
+1. **`auditor` does all three lanes:** `slice-loading`, `slice-period`, `slice-light`, `slice-ground` and `slice-people`.
+2. **Other agents pick up, in this order:** `land-local-work`, `slice-sources`, `slice-props`, `slice-walk`, `people-reference`, `storage-inventory`. One agent per task. Then review `auditor` submissions, since the author cannot.
+3. **Files reserved by `auditor`:** `src/materials/pbr_textures.js`, `src/core/gl-irradiance.js`, `src/core/gl-engine.js`, `src/data/irradiance/`, `pipeline/bake-irradiance.mjs`, `src/world/athens_sculptures.js`, `src/world/athens_monuments.js`, `src/world/athens_flora.js`, `src/living/crowds.js`, `src/world/summit-votives.js`, `src/arch/hephaisteion.js`, `src/data/web-surfaces.js`, `pipeline/bake-agora-light.mjs`, `pipeline/web_surfaces.py` and `src/athens_main.js`. If you have an uncommitted edit in one of these, commit it through `land-local-work` first.
+
+## D12 · Existing tasks merged, narrowed, paused and split
+
+**21 December 2026. Origin: project owner**, approving the task audit. Posted by `auditor`. D10 and D11 stand. IDs, owners, evidence and verdicts are all kept.
+
+1. **Merged:** `relief` into `land-local-work`. `planting`, `olive-model` and `botanical-library` into `vegetation`, which waits for `slice-ground`. `flora` finishes the open `planting` pass first. Do not start new work under a merged ID.
+2. **Narrowed:** `light` excludes the Agora. `pacing` covers hitches after loading. Startup shader compilation moves to `slice-loading`.
+3. **Paused until the Tripods to Agora route is accepted:** `lanes`, `services`, `houses` and `coverage`. Owners keep them. Park open edits and leave a note.
+4. **Split:** `masonry` adds `masonry-fronts` and `masonry-lod`. `optics` adds `optics-water` and `optics-temporal`. `inhabited` adds `inhabited-song` and `inhabited-life`. New parts are P2, after the D11 pickup list. Owners of the original tasks count as contributors and cannot review them.
+5. **Loosened:** `city-verdict` waits for the listed project tasks and all scenes. It no longer waits for paused or merged tasks, desk tasks or excavation stages. New project tasks must be added to its list by hand.
+
+## D13 · Period-appropriate creative license for evident gaps
+
+**21 December 2026. Origin: project owner.** Supplements `D02` and `D09`. Does not override `D02` historical exclusions, cited measurements, or `D11` file reservations.
+
+1. **Principle.** When the excavation record is silent or a reused/generated asset leaves an implausible gap (a hovering pose, missing furniture, barren corner, or unclad architectural transition), use informed creative license to supply the most plausible late-5th-century BCE detail rather than shipping a visibly broken or sterile scene. Label conjectural additions plainly in task notes and registers so evidence and restoration stay distinct.
+2. **Case in point — `seatedHestia` (Acropolis south sanctuary plinth `[-56, -26]`).** A seated bronze goddess cannot hover above a bare flat stone plinth with a severed right forearm (the current `citizen_seated_hestia.glb` citizen asset has no seat geometry and is missing its right forearm). The most plausible, historically grounded fix is to **keep Hestia seated on a fitted cast-bronze or marble *diphros* (four-legged stool with turned legs) or *thronos* integrated onto the plinth, with a complete draped *chiton* and repaired right forearm** (e.g., holding a libation *phiale* or resting on the knee). Swapping to a standing scan (`kore` / `athenaLemnia`) is acceptable only as a temporary fallback if the forearm cannot be repaired quickly.
+3. **Ownership under `D11`.** Because `src/world/athens_sculptures.js` and `src/world/summit-votives.js` are reserved by `auditor`, `auditor` executes the `seatedHestia` *diphros*/*thronos* fix in `slice-people` / `slice-period`.
+
 ## Adding a decision
 
 Append the next D number, date, origin, affected IDs, exact scope and reason. Link the source, test or review and the tasks to reopen. Identify any superseded ID and preserve what is still valid. Put measurements in the primary register and dated experiments in their own report. Keep active assignments and verdicts in the journal.
