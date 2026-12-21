@@ -895,7 +895,14 @@ export function buildAcropolisStatuaryAndHonorifics() {
 
   for (const h of honorifics) {
     const [x, z] = h.pos;
-    const y = heightAt(x, z) - 0.15;
+    // Level the moulded base above the highest corner of the sloped terrace so
+    // paving never slices diagonally across the base moulding; the buried
+    // euthynteria bed (y = -1.35..0) carries the downhill edge cleanly.
+    const y = Math.max(
+      heightAt(x, z),
+      heightAt(x - 0.72, z - 0.72), heightAt(x + 0.72, z - 0.72),
+      heightAt(x - 0.72, z + 0.72), heightAt(x + 0.72, z + 0.72),
+    ) + 0.02;
     Q.setFromAxisAngle(Y, h.rot);
 
     P.set(x, y, z); S.set(1, 1, 1);
