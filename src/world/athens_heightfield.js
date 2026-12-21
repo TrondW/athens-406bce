@@ -104,9 +104,51 @@ export async function loadAthensTerrain(baseUrl = '') {
   sculptTheatreOfDionysusBowl(_core, _coreN, _coreHalf);
   cutAsclepieionTerrace(_core, _coreN, _coreHalf);
   cutErechtheionTerrace(_core, _coreN, _coreHalf, heightAt);
+  cutSteppedTerraces(_core, _coreN, _coreHalf, PARTHENON_WEST_TERRACES);
   ilissosLevel=gradeIlissos(_core,_coreN,_coreHalf,heightAt);
   return _meta;
 }
+
+/**
+ * Reusable flat cut-and-fill terrace grader operating on the core DEM grid.
+ * Because it mutates `_core` at load time, the rendered mesh, CPU `heightAt()`,
+ * paving slabs, pedestals, and walkers all stay 100% synchronized.
+ */
+export function cutSteppedTerraces(data, N, half, terraces) {
+  const step = (2 * half) / (N - 1);
+  for (const t of terraces) {
+    const fade = t.fade ?? 3.5;
+    const i0 = Math.max(0, Math.floor((t.xMin - fade + half) / step));
+    const i1 = Math.min(N - 1, Math.ceil((t.xMax + fade + half) / step));
+    const j0 = Math.max(0, Math.floor((t.zMin - fade + half) / step));
+    const j1 = Math.min(N - 1, Math.ceil((t.zMax + fade + half) / step));
+    for (let j = j0; j <= j1; j++) {
+      const wz = j * step - half;
+      const dz = Math.max(0, t.zMin - wz, wz - t.zMax);
+      if (dz > fade) continue;
+      for (let i = i0; i <= i1; i++) {
+        const wx = i * step - half;
+        const dx = Math.max(0, t.xMin - wx, wx - t.xMax);
+        const d = Math.hypot(dx, dz);
+        if (d >= fade) continue;
+        const u = 1 - d / fade;
+        const w = u * u * (3 - 2 * u);
+        const k = j * N + i;
+        const delta = t.mode === 'cut' ? Math.min(0, t.level - data[k]) : (t.level - data[k]);
+        data[k] += delta * w;
+      }
+    }
+  }
+}
+
+// Periclean stepped flat terraces across the Parthenon west forecourt, staying
+// clear of the north Panathenaic Way gutter (z ≈ -29..-34) and Parthenon podium.
+const PARTHENON_WEST_TERRACES = [
+  // Lower west forecourt terrace (frames honorifics[3] at [-59.7, -17.95] & exedra)
+  { xMin: -66.0, xMax: -56.5, zMin: -22.5, zMax: -10.5, level: 148.55, fade: 2.5 },
+  // Upper Parthenon west terrace immediately west of the podium & rock-cut steps
+  { xMin: -51.0, xMax: -37.5, zMin: -22.5, zMax: -2.0, level: 149.75, fade: 2.5 },
+];
 
 export function getTerrainMeta() { return _meta; }
 export function getCoreGrid() { return { data: _core, gridN: _coreN, halfExtent: _coreHalf }; }
