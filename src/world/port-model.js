@@ -513,12 +513,28 @@ function exchange(B,f,wood,rng){
       for(let j=0;j<2;j++)slab(stone,x+j*3+.015,x+(j+1)*3-.015,1.89,2.08,1.6,[rng.range(.84,1.02),0,0,0]);
       for(let j=0;j<3;j++)slab(stone,x+j*2+.015,x+(j+1)*2-.015,2.10,3.43,1.6,[rng.range(.86,1.05),0,0,0]);
       for(let j=0;j<2;j++)slab(stone,x+j*3+.015,x+(j+1)*3-.015,3.46,4.79,1.6,[rng.range(.80,.98),0,0,0]);
-      // Sea-face wet algae/tide-stain waterline course below hand-varied dry limestone coping blocks.
-      const yWet=rng.range(.78,.90);
-      boxC(wet,x+3,(yWet-.40)/2,5.045,5.98,yWet+.40,.49,0,[rng.range(.82,1.04),0,0,0],{bottom:false});
+      // Sea-face 3-course running-bond Attic poros seawall with subtle organic tide seam.
+      // Lower wet course (3 x 2.0 m, z-face flush at 5.285 m behind hangingFender back face 5.29 m).
+      const yMid=1.205+rng.range(-.012,.012);
+      const yTideBase=0.78+0.07*Math.sin(x*0.18+i*0.6);
       for(let j=0;j<3;j++){
-        const yTop=1.685+rng.range(-.012,.012);
-        boxC(stone,x+1+j*2,(yWet+yTop)/2,5.04,1.98,yTop-yWet,.47,0,[rng.range(.84,1.05),0,0,0],{bottom:false});
+        const bx=x+1+j*2;
+        const yTide=yTideBase+rng.range(-0.028,0.032);
+        boxC(wet,bx,(yTide-0.40)/2,5.04,1.98,yTide+0.40,0.49,0,[rng.range(0.76,1.05),0,0,0],{bottom:false,nz:false});
+      }
+      // Middle running-bond course (half-block ends + 2 full blocks: seamless continuous stagger across bays).
+      const midBlocks=[[0.5,0.98],[2.0,1.98],[4.0,1.98],[5.5,0.98]];
+      for(let j=0;j<midBlocks.length;j++){
+        const [off,bw]=midBlocks[j];
+        const bx=x+off;
+        const blockTide=yTideBase+rng.range(-0.025,0.030);
+        const dryH=Math.max(0.24,yMid-blockTide);
+        boxC(stone,bx,blockTide+dryH/2,5.035,bw,dryH,0.48,0,[rng.range(0.82,1.06),0,0,0],{bottom:false,top:false,nz:false});
+      }
+      // Upper coping course (full bond, slightly proud 0.02 m drip lip catching raking afternoon sun).
+      for(let j=0;j<3;j++){
+        const yTop=1.685+rng.range(-0.012,0.012);
+        boxC(stone,x+1+j*2,(yMid+yTop)/2,5.048,1.98,yTop-yMid,0.495,0,[rng.range(0.84,1.06),0,0,0],{bottom:false,nz:false});
       }
       // --- Crowded Emporion working-port dressing (clear walking/cart lane kept at v in [-1.8, +2.0]) ---
       const berth=i%5===2;
