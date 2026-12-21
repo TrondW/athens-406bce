@@ -141,11 +141,11 @@ export function cutSteppedTerraces(data, N, half, terraces) {
   }
 }
 
-// Single broad flat Periclean west forecourt terrace (17 m x 17 m) with a wide
-// smooth blend (fade 5.0 m) so paving flagstones remain coplanar inside the court
-// without sawtooth micro-steps or broken joints between tiny terraces.
+// Full Periclean flat Parthenon summit plateau (cut-only, covering the entire
+// temple + east/south esplanades to 150.80 m so no east berm blocks the steps
+// and no dirt mounds pile against the podium).
 const PARTHENON_WEST_TERRACES = [
-  { xMin: -66.0, xMax: -49.0, zMin: -22.0, zMax: -5.0, level: 148.60, fade: 5.0 },
+  { xMin: -47.0, xMax: 68.0, zMin: -25.5, zMax: 32.0, level: 150.80, fade: 8.0, mode: 'cut' },
 ];
 
 export function getTerrainMeta() { return _meta; }
