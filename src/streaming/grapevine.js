@@ -88,6 +88,11 @@ export function porchVine(ground){
     braces.push(new BoxGeometry(.08,Math.hypot(rise,reach),.08)
       .rotateX(Math.atan2(reach,rise)).translate(x,y-.434,.305));
   }
+  // Lower timber corbel blocks + oak dowel pegs appended after the arm/cleat pairs.
+  for(const x of [-4.56,-1.76,1.76,4.56]){
+    frame.push(new BoxGeometry(.12,.09,.12).translate(x,y-.885,.06));
+    frame.push(new BoxGeometry(.032,.032,.032).translate(x,y-.71,.086));
+  }
   for(let i=-6;i<=6;i++)slats.push(new BoxGeometry(.077,.066,1.306)
     .translate(i*.76,y+.088,.638));
 

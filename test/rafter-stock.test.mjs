@@ -15,9 +15,9 @@ test('the porch trellis and its vine root stand clear of the windows',()=>{
   const ground=-.73;
   const {braces,frame,slats,branches,foliage}=porchVine(ground);
   assert.ok(box(branches).min.y<=ground);
-  // Two continuous rails, followed by an arm and a wall cleat per brace.
+  // Two continuous rails, arm + wall cleat per brace, then lower corbel + dowel peg per brace.
   assert.equal(braces.length,4);
-  assert.equal(frame.length,2+2*braces.length);
+  assert.equal(frame.length,2+4*braces.length);
   for(const [i,g] of braces.entries()){
     const b=box(g);
     assert.ok(b.min.z<0);
