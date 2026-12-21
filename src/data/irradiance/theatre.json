@@ -1,0 +1,11 @@
+{
+  "id": "theatre",
+  "source": "Colab NVIDIA L4 (checkpoint/2026-12-19 @ 7595e16)",
+  "spp": 3072,
+  "bounces": 6,
+  "triangles": 156980,
+  "texels": 2800,
+  "probes": 26163,
+  "input": "617bc04970b4fc5b639172f0e00758a2887ae866007e736d32e813567704fde4",
+  "asset": "d66ff14717b1f03583afd4da7923a207b4bd154607bc161eb57285f4809b2827"
+}

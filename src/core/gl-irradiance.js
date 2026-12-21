@@ -1,5 +1,5 @@
-// Three nested volumes. Pack the four signed polynomial coefficients along Y
-// to use just two sampler slots for all three fields, including the ground.
+// Four nested volumes (city, summit, tripods, theatre). Pack the four signed
+// polynomial coefficients along Y to use just two sampler slots for all fields.
 import {Data3DTexture,DataArrayTexture,LinearFilter,HalfFloatType,Vector3} from 'three';
 import {decodeRegion} from './irradiance-data.js';
 
@@ -34,7 +34,7 @@ const lightFunctions=/* glsl */`
 uniform highp sampler3D agVolume;
 uniform highp sampler2DArray agFloor;
 struct AgGrid { vec3 size; vec3 origin; vec3 spacing; vec3 lm; float base; };
-uniform AgGrid agGrid[3];
+uniform AgGrid agGrid[4];
 uniform float agDay;
 uniform vec3 agRoot;
 // Apply the height test before bilinear filtering. Interpolating an
@@ -83,21 +83,22 @@ vec3 agBounce(vec3 p,vec3 n){
   // Evaluate derivatives before branching and ignore bump-map ripples.
   vec3 face=cross(dFdx(p),dFdy(p));
   vec2 slope=clamp(-face.xz*sign(face.y)/max(abs(face.y),1e-12),vec2(-1.),vec2(1.));
-  float summit=agEdge(agGrid[1],p.xz),street=agEdge(agGrid[2],p.xz);
+  float summit=agEdge(agGrid[1],p.xz),street=agEdge(agGrid[2],p.xz),theatre=agEdge(agGrid[3],p.xz);
   vec3 ambient=vec3(.27,.31,.38)*(.76+.24*n.y);
-  if(summit<1. && street<1.){
+  if(summit<1. && street<1. && theatre<1.){
     float city=agEdge(agGrid[0],p.xz);
     if(city>0.)ambient=mix(ambient,agLight(agGrid[0],p,n,slope),city);
   }
   if(summit>0.)ambient=mix(ambient,agLight(agGrid[1],p,n,slope),summit);
   if(street>0.)ambient=mix(ambient,agLight(agGrid[2],p,n,slope),street);
+  if(theatre>0.)ambient=mix(ambient,agLight(agGrid[3],p,n,slope),theatre);
   return ambient;
 }`;
 const hook='#include <lights_fragment_end>';
 export function attachBouncedLight(material,uniforms) {
   if(!material.isMeshStandardMaterial)return;
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'/athens-gi-3';
+  material.customProgramCacheKey=()=>key+'/athens-gi-4';
   material.onBeforeCompile=function(shader,renderer){
     compile.call(this,shader,renderer);
     Object.assign(shader.uniforms,uniforms);
@@ -115,11 +116,17 @@ export function attachBouncedLight(material,uniforms) {
 }
 
 export async function loadIrradiance(origin) {
-  const regions=await Promise.all(['city','summit','tripods'].map(async name=>{
+  const specs=[
+    ['city',768,5],
+    ['summit',768,5],
+    ['tripods',768,5],
+    ['theatre',3072,6],
+  ];
+  const regions=await Promise.all(specs.map(async ([name,spp,bounces])=>{
     const response=await fetch(new URL('../data/irradiance/'+name+'.bin',import.meta.url));
     if(!response.ok)throw Error('Cannot load '+name+' irradiance. Run npm run bake:gi.');
     const r=decodeRegion(await response.arrayBuffer());
-    if(r.samples!==768||r.bounces!==5)throw Error('Unexpected lighting quality for '+name);
+    if(r.samples!==spp||r.bounces!==bounces)throw Error('Unexpected lighting quality for '+name);
     return r;
   }));
   const {field,surface,meta}=packFields(regions);
