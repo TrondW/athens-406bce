@@ -499,8 +499,9 @@ function applyRealTimeWeathering({
   const topJunction = float(1.0).sub(smoothstep(float(0.0), max(topGrimeSpan, float(0.02)), distTop)).mul(vIsVertical);
   // Suppress bright rounded-edge highlight right at the dirty bottom floor-junction crease!
   const edgeVExposed = edgeV.mul(float(1.0).sub(botJunction.mul(0.88)));
-  // Suppress heavy box-edge & dark frame borders on horizontal paving slabs (`upMask > 0.72` -> kills dark bathroom-tile grids in S01/S02!)
-  const horizCalm = float(1.0).sub(upMask.mul(0.76));
+  // Suppress heavy box-edge & dark frame borders on broad horizontal slabs while
+  // still letting worn coping lips, kerbs & stair nosings show realistic edge wear.
+  const horizCalm = float(1.0).sub(upMask.mul(0.58));
   const boxEdge = clamp(max(edgeU, edgeVExposed), 0.0, 1.0).mul(horizCalm);
   const boxCorner = clamp(edgeU.mul(edgeVExposed).mul(1.65), 0.0, 1.0).mul(horizCalm);
   const realEdge = clamp(max(max(edge, curvEdge), boxEdge), 0.0, 1.0);
@@ -516,22 +517,22 @@ function applyRealTimeWeathering({
 
   // Localized sporadic edge/corner chipping (concentrated at corners + intermittent notches, NEVER uniform!)
   const chipNotch = clamp(
-    boxEdge.mul(smoothstep(float(0.54), float(0.84), edgeWobble)).add(boxCorner.mul(0.65)),
+    boxEdge.mul(smoothstep(float(0.42), float(0.74), edgeWobble)).add(boxCorner.mul(0.85)),
     0.0,
     1.0
   ).mul(float(boxChipStrength)).mul(fHi);
 
-  // Subtle worn rounded-arris matte polish (strictly matte along BoxGeometry seams -> kills white sparkle dots on S02 Parthenon cheek wall!)
+  // Worn rounded-arris bleaching on everyday stone/wood (still gated to 0 on fine temple marble!)
   const edgeGate = float(edgeStrength > 0.001 ? 1.0 : 0.0);
   const arrisWear = clamp(
-    realEdge.mul(float(edgeStrength * 0.32)).add(boxEdge.mul(float(boxRimStrength * 0.14)).mul(float(1.0).sub(chipNotch.mul(0.65)))),
+    realEdge.mul(float(edgeStrength * 0.44)).add(boxEdge.mul(float(boxRimStrength * 0.24)).mul(float(1.0).sub(chipNotch.mul(0.60)))),
     0.0,
-    0.22
+    0.36
   ).mul(indoorCalm);
-  const edgeBleach = col.mul(vec3(1.018, 1.014, 1.008));
+  const edgeBleach = col.mul(vec3(1.08, 1.06, 1.02));
   let outCol = mix(col, edgeBleach, arrisWear);
-  // Subtle recessed micro-shadow & exposed raw aggregate inside chipped stone/plaster notches
-  outCol = mix(outCol, outCol.mul(vec3(0.78, 0.74, 0.68)), chipNotch.mul(0.52));
+  // Recessed micro-shadow & exposed raw aggregate inside chipped stone/plaster notches
+  outCol = mix(outCol, outCol.mul(vec3(0.68, 0.63, 0.56)), clamp(chipNotch.mul(0.68), 0.0, 0.66));
   let outRough = clamp(
     roughNode
       .sub(realEdge.mul(0.02).mul(indoorCalm).mul(edgeGate))
@@ -554,7 +555,7 @@ function applyRealTimeWeathering({
     0.0,
     1.0
   ).mul(float(boxGrimeStrength)).mul(float(0.65).add(edgeWobble.mul(0.50)));
-  outCol = mix(outCol, outCol.mul(vec3(0.56, 0.51, 0.43)), clamp(reEntrantGrime.mul(0.54), 0.0, 0.48));
+  outCol = mix(outCol, outCol.mul(vec3(0.48, 0.43, 0.35)), clamp(reEntrantGrime.mul(0.68), 0.0, 0.60));
   outRough = clamp(outRough.add(reEntrantGrime.mul(0.18)), 0.16, 0.98);
 
   // Fine micro-chipped normal breakup along edges & corners + rounded bevel normal roll
@@ -2233,11 +2234,11 @@ export function marbleMaterial(o = {}) {
     boxEdgeAmt: isKarstMat ? 0.0 : 1.0,
     // D15: stronger rounded bevels, corner chipping & junction grime on everyday
     // non-sacred stone, plaster, flagstone & timber; keep sacred fine marble crisp.
-    boxBevelRadius: v.mode === 'plaster' ? 0.078 : (isFineMarbleMat ? 0.036 : (v.mode === 'timber' ? 0.048 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.052 : 0.072))),
-    boxBevelStrength: v.mode === 'plaster' ? 0.58 : (isFineMarbleMat ? 0.16 : (v.mode === 'timber' ? 0.52 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.66 : 0.68))),
-    boxRimStrength: v.mode === 'plaster' ? 0.28 : (isFineMarbleMat ? 0.0 : (v.mode === 'timber' ? 0.28 : 0.34)),
-    boxChipStrength: v.mode === 'plaster' ? 0.54 : (isFineMarbleMat ? 0.44 : (v.mode === 'timber' ? 0.48 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.68 : 0.72))),
-    boxGrimeStrength: v.mode === 'plaster' ? 0.52 : (isFineMarbleMat ? 0.38 : (v.mode === 'timber' ? 0.44 : 0.60)),
+    boxBevelRadius: v.mode === 'plaster' ? 0.092 : (isFineMarbleMat ? 0.036 : (v.mode === 'timber' ? 0.062 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.066 : 0.088))),
+    boxBevelStrength: v.mode === 'plaster' ? 0.68 : (isFineMarbleMat ? 0.16 : (v.mode === 'timber' ? 0.64 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.74 : 0.78))),
+    boxRimStrength: v.mode === 'plaster' ? 0.36 : (isFineMarbleMat ? 0.0 : (v.mode === 'timber' ? 0.38 : 0.44)),
+    boxChipStrength: v.mode === 'plaster' ? 0.68 : (isFineMarbleMat ? 0.44 : (v.mode === 'timber' ? 0.64 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.80 : 0.86))),
+    boxGrimeStrength: v.mode === 'plaster' ? 0.64 : (isFineMarbleMat ? 0.38 : (v.mode === 'timber' ? 0.58 : 0.72)),
   });
   col = weathered.col;
   roughNode = weathered.roughNode;
