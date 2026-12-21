@@ -4566,16 +4566,21 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       const cx = side * (stairPlan.landingHalfW + 0.12);
       const landCheekTop = 0.24;
       const landCheekH = landCheekTop - footBottomY;
-      stoneGeos.push(boxG(0.22, landCheekH, landingDepth + 0.04, cx, landCheekTop - landCheekH * 0.5, hd + landingDepth * 0.5));
-      trimGeos.push(boxG(0.28, 0.055, landingDepth + 0.10, cx, landCheekTop + 0.027, hd + landingDepth * 0.5));
+      // D15: East-side cheek-wall coping caps use weathered Attic limestone to match the masonry below.
+      stoneGeos.push(
+        boxG(0.22, landCheekH, landingDepth + 0.04, cx, landCheekTop - landCheekH * 0.5, hd + landingDepth * 0.5),
+        boxG(0.28, 0.055, landingDepth + 0.10, cx, landCheekTop + 0.027, hd + landingDepth * 0.5),
+      );
       for (let si = 0; si < stepCount; si++) {
         const topY = -(si + 1) * stepRise;
         const sz0 = hd + landingDepth + si * stepTread;
         const cheekTop = topY + 0.20;
         const cheekH = Math.max(0.20, cheekTop - footBottomY);
         const sCx = side * (stairPlan.landingHalfW + 0.12 + Math.min(si, 2) * 0.04);
-        stoneGeos.push(boxG(0.22, cheekH, stepTread + 0.02, sCx, cheekTop - cheekH * 0.5, sz0 + stepTread * 0.5));
-        trimGeos.push(boxG(0.27, 0.05, stepTread + 0.06, sCx, cheekTop + 0.025, sz0 + stepTread * 0.5));
+        stoneGeos.push(
+          boxG(0.22, cheekH, stepTread + 0.02, sCx, cheekTop - cheekH * 0.5, sz0 + stepTread * 0.5),
+          boxG(0.27, 0.05, stepTread + 0.06, sCx, cheekTop + 0.025, sz0 + stepTread * 0.5),
+        );
       }
     }
 
@@ -4586,8 +4591,11 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       if (lw < 0.25) return;
       const lcx = (xMin + xMax) * 0.5;
       const subH = Math.max(0.20, -0.09 - footBottomY);
-      trimGeos.push(boxG(lw + 0.04, 0.07, depthM + 0.04, lcx, -0.055, hd + depthM * 0.5));
-      stoneGeos.push(boxG(lw, subH, depthM, lcx, -0.09 - subH * 0.5, hd + depthM * 0.5));
+      // D15: East-side stoop ledge cap uses weathered Attic limestone.
+      stoneGeos.push(
+        boxG(lw + 0.04, 0.07, depthM + 0.04, lcx, -0.055, hd + depthM * 0.5),
+        boxG(lw, subH, depthM, lcx, -0.09 - subH * 0.5, hd + depthM * 0.5),
+      );
     };
     for(const ledge of porch.ledges)addStoopLedge(...ledge);
   } else {
