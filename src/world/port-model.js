@@ -29,6 +29,24 @@ function station(builders,feature,work){
   work((u,v)=>[x+c*u+s*v,z-s*u+c*v]);
   for(const b of Object.values(builders))b.pop();
 }
+// Flat ends on closed cargo and quay fittings have constant pigment and
+// normal. A convex rim fan avoids a centre and a repeated seam vertex.
+function cappedLathe(b,profile,n,{capTop,capBottom,...surface}){
+  lathe(b,profile,n,surface);
+  function cap([r,y],up){
+    const start=b.count;
+    for(let i=0;i<n;i++){
+      const a=i/n*Math.PI*2;
+      b.v(r*Math.sin(a),y,r*Math.cos(a),0,up?1:-1,0,surface.aux);
+    }
+    for(let i=1;i<n-1;i++){
+      if(up)b.t(start,start+i,start+i+1);
+      else b.t(start,start+i+1,start+i);
+    }
+  }
+  if(capTop)cap(profile.at(-1),true);
+  if(capBottom)cap(profile[0],false);
+}
 function post(b,x,z,base,h,r){
   b.push().translate(x,base,z);
   cylinder(b,r,r*.87,0,h,8);
@@ -51,7 +69,7 @@ function mooringBollard({stone,fittings,timber},cx,cz,y0,rng,isStone=false){
   // Hand-dressed poros socket plinth seated flush on the limestone wharf.
   boxC(stone,0,.045,0,.46,.09,.46,0,[rng.range(.84,.98),0,0,0],{bottom:false});
   // Tapered octagonal mooring post with waisted rope-wear groove at hawser height (y0+0.46..0.56).
-  lathe(body,[
+  cappedLathe(body,[
     [.195,.08,t*.86],
     [.162,.45,t*.70],
     [.160,.56,t*.68],
@@ -175,7 +193,7 @@ function tradeBundle({canvas,timber},cx,y0,cz,w,h,d,yaw,tone){
   for(const b of [canvas,timber])b.push().translate(cx,y0,cz).rotateY(yaw);
   // Bulging 8-sided horizontal burlap/flax trade bundle seated flush at y0.
   canvas.push().translate(0,h*.49,0).scale(1,h*.50,d*.50).rotateZ(Math.PI/2);
-  lathe(canvas,[
+  cappedLathe(canvas,[
     [.58,-w*.50,tone*.72],
     [1.02,-w*.27,tone],
     [1.02, w*.27,tone],
@@ -289,7 +307,7 @@ function wineCaskPair({timber,fittings},cx,cz,y0,rng){
   for(const sx of [-.27,.27]){
     const t=rng.range(.84,.98);
     fittings.push().translate(sx,.31,-.38).rotateX(Math.PI/2);
-    lathe(fittings,[[.20,0,t*.78],[.255,.38,t],[.20,.76,t*.78]],6,{capTop:true,capBottom:true,aux:[t*.82,0,0,0]});
+    cappedLathe(fittings,[[.20,0,t*.78],[.255,.38,t],[.20,.76,t*.78]],6,{capTop:true,capBottom:true,aux:[t*.82,0,0,0]});
     fittings.pop();
   }
   for(const b of [timber,fittings])b.pop();
@@ -324,7 +342,7 @@ function weighingTable({timber,fittings,canvas,rubble},cx,cz,y0,rng){
   // Two flared 8-sided woven reed/grain baskets + stone trade weight on the counter.
   for(const [bx,bz,br] of [[-.32,-.04,.17],[.22,.05,.15]]){
     canvas.push().translate(bx,.80,bz);
-    lathe(canvas,[[br*.72,0,.46],[br,.25,.60]],8,{capTop:true,streak:1,aux:[.50,0,1,0]});
+    cappedLathe(canvas,[[br*.72,0,.46],[br,.25,.60]],8,{capTop:true,streak:1,aux:[.50,0,1,0]});
     canvas.pop();
   }
   boxC(rubble,.48,.85,-.10,.13,.10,.13,0,[.84,0,0,0],{bottom:false});
@@ -334,7 +352,7 @@ function stoneAnchorBlock({stone,canvas},cx,cz,y0,rng){
   const yaw=rng.range(0,Math.PI);
   for(const b of [stone,canvas])b.push().translate(cx,y0,cz).rotateY(yaw);
   // Classical 5th-c. BCE trapezoidal stone anchor block (lithos) with hawser loop.
-  lathe(stone,[[.32,0,.84],[.18,.42,.96]],4,{capTop:true,aux:[.96,0,0,0]});
+  cappedLathe(stone,[[.32,0,.84],[.18,.42,.96]],4,{capTop:true,aux:[.96,0,0,0]});
   boxC(canvas,0,.43,0,.12,.06,.22,0,[.76,0,0,0],{bottom:false});
   for(const b of [stone,canvas])b.pop();
 }
@@ -343,7 +361,7 @@ function dockHandCart({timber,fittings,canvas},cx,cz,y0,yaw,rng){
   // Two 8-sided wooden wheels seated cleanly at y0 (center y = 0.36, r = 0.36).
   for(const side of [-1,1]){
     timber.push().translate(-.16,.36,side*.46).rotateX(Math.PI/2);
-    lathe(timber,[[.36,-.035,.86],[.36,.035,.86]],8,{capTop:true,capBottom:true,aux:[.80,0,0,0]});
+    cappedLathe(timber,[[.36,-.035,.86],[.36,.035,.86]],8,{capTop:true,capBottom:true,aux:[.80,0,0,0]});
     timber.pop();
   }
   // Axle, front rest leg, planked bed, side rails & pulling shafts.
@@ -373,7 +391,7 @@ function hangingFender({canvas,fittings},cx,cz,y0,rng){
   const drop=rng.range(.58,.78),fz=cz+.02,topY=y0+.108;
   // Woven 8-sided cylindrical hemp rope fender hanging visibly down the stone seawall with coping lanyard.
   canvas.push().translate(cx,drop,fz);
-  lathe(canvas,[[.075,0,.48],[.11,.29,.60],[.075,.58,.48]],8,{capTop:true,capBottom:true,streak:1,aux:[.48,0,1,0]});
+  cappedLathe(canvas,[[.075,0,.48],[.11,.29,.60],[.075,.58,.48]],8,{capTop:true,capBottom:true,streak:1,aux:[.48,0,1,0]});
   canvas.pop();
   boxC(fittings,cx,(drop+.56+topY)/2,fz-.045,.045,topY-(drop+.54),.045,0,[.76,0,0,0],{top:false,bottom:false});
   boxC(canvas,cx,topY,fz-.24,.05,.042,.44,0,[.54,0,1,0],{bottom:false});
@@ -517,17 +535,19 @@ function exchange(B,f,wood,rng){
       // Lower wet course (3 x 2.0 m, z-face flush at 5.285 m behind hangingFender back face 5.29 m).
       const yMid=1.205+rng.range(-.012,.012);
       const yTideBase=0.78+0.07*Math.sin(x*0.18+i*0.6);
+      const yTides=[];
       for(let j=0;j<3;j++){
         const bx=x+1+j*2;
         const yTide=yTideBase+rng.range(-0.028,0.032);
+        yTides.push(yTide);
         boxC(wet,bx,(yTide-0.40)/2,5.04,1.98,yTide+0.40,0.49,0,[rng.range(0.76,1.05),0,0,0],{bottom:false,nz:false});
       }
       // Middle running-bond course (half-block ends + 2 full blocks: seamless continuous stagger across bays).
-      const midBlocks=[[0.5,0.98],[2.0,1.98],[4.0,1.98],[5.5,0.98]];
+      // Seat each block strictly down to the lowest supporting wet block top (zero undercut slit).
+      const midBlocks=[[0.5,0.98,yTides[0]],[2.0,1.98,Math.min(yTides[0],yTides[1])],[4.0,1.98,Math.min(yTides[1],yTides[2])],[5.5,0.98,yTides[2]]];
       for(let j=0;j<midBlocks.length;j++){
-        const [off,bw]=midBlocks[j];
+        const [off,bw,blockTide]=midBlocks[j];
         const bx=x+off;
-        const blockTide=yTideBase+rng.range(-0.025,0.030);
         const dryH=Math.max(0.24,yMid-blockTide);
         boxC(stone,bx,blockTide+dryH/2,5.035,bw,dryH,0.48,0,[rng.range(0.82,1.06),0,0,0],{bottom:false,top:false,nz:false});
       }
