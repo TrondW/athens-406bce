@@ -579,7 +579,7 @@ function exchange(B,f,wood,rng){
       }else if(i%4===0){
         quayCargo(B,x+1.65,-4.55,1.6,rng,true);
         sackBaleCluster(B,x+4.40,-4.15,1.6,rng);
-        if(i%8===0)dockHandCart(B,x+1.95,-2.90,1.6,rng.range(-.10,.10),rng);
+        if(i%8===0)dockHandCart(B,x+1.70,-2.65,1.6,rng.range(-.10,.10),rng);
         else wineCaskPair(B,x+2.25,-3.15,1.6,rng);
       }else{
         timberBeamStack(B,x+2.65,-4.70,1.6,rng,true);
