@@ -51,10 +51,13 @@ export const skyRadiance = /* glsl */`
     float nearSun=pow(mu,10.);
     float cloud=smoothstep(.14,.92,photo.r);
     // A warm lower sky at twilight, with blue skylight above the cloud tops.
-    vec3 zenith=mix(vec3(.33,.47,.84),vec3(.96,1.04,1.12),daylight);
-    vec3 glow=vec3(1.,.48,.185)*twilight;
+    vec3 zenith=mix(vec3(.38,.60,.80),vec3(.96,1.04,1.12),daylight);
+    // Keep the orange near the horizon and on clouds facing the sun. Spread
+    // over the blue zenith, it turns the whole sky violet.
+    vec3 glow=vec3(1.,.56,.24)*twilight;
+    float band=exp(-max(0.,ray.y)*9.);
     vec3 color=photo*zenith*(.045+1.37*daylight);
-    color+=glow*(.055+.54*low+.39*cloud)*(.22+.78*nearSun);
+    color+=glow*((.50*band+.08*low)*(.30+.70*nearSun)+.39*cloud*(.10+.90*nearSun));
     // Recover concentrated radiance lost to the clipped JPEG. The solar
     // radius is angular, so the disc grows naturally under a longer lens.
     float radius=length(ray-sunRay);

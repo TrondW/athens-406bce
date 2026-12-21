@@ -227,7 +227,7 @@ test('urns, braziers and benches clear the summit stones and have collision at t
   const fixtures=[...summitFixtures()],stones=[...summitFootprints()];
   const radius=p=>p.radius??Math.hypot(p.halfW,p.halfD);
   const hit=(x,z)=>world.resolveCapsule(x,z,heightAt(x,z)).hitTag;
-  assert.equal(fixtures.length,35);
+  assert.equal(fixtures.length,18);
   for(const p of fixtures){
     const [x,z]=p.pos;
     assert.equal(hit(x+.03,z),'acropolis:'+p.tag,String(p.pos));

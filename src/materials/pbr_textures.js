@@ -8,8 +8,10 @@ import {
   floor, fract, sin, cos, sqrt, select, smoothstep, dFdx, dFdy, positionWorld, cameraPosition,
 } from 'three/tsl';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
+import { webSurfaces } from '../data/web-surfaces.js';
 
 export const PBR_BASE = '/external_assets/pbr';
+const WEB_BASE = '/external_assets/pbr-web';
 
 export const PBR_ASSET_NAMES = [
   'marble_01',
@@ -161,11 +163,20 @@ async function decodeMap(url, kind) {
   }
 }
 
-function loadTexTracked(url, kind, isColor) {
+// Copies at the sampled size, made by pipeline/web_surfaces.py. Ultra keeps
+// the originals, and so does a checkout where the copies are not built.
+export function mapUrls(name, file, full = ultra) {
+  const original = `${PBR_BASE}/${name}/${file}.jpg`;
+  if (full || !webSurfaces.has(name)) return [original];
+  return [`${WEB_BASE}/${name}/${file}.${file === 'diff' ? 'webp' : 'jpg'}`, original];
+}
+
+function loadTexTracked([url, original], kind, isColor) {
   const tex = new THREE.Texture(getPlaceholder(kind));
   configureTexture(tex, isColor, 1, 1);
 
-  const done = decodeMap(url, kind).then(({source, flipY}) => {
+  const first = decodeMap(url, kind);
+  const done = (original ? first.catch(() => decodeMap(original, kind)) : first).then(({source, flipY}) => {
     tex.flipY = flipY;
     tex.image = source;
     tex.needsUpdate = true;
@@ -179,7 +190,7 @@ function loadTexTracked(url, kind, isColor) {
     }
     return tex;
   }, err => {
-    console.warn(`[pbr_textures] Failed to load ${url}:`, err?.message || err);
+    console.warn(`[pbr_textures] Failed to load ${original ?? url}:`, err?.message || err);
     return tex;
   });
 
@@ -193,12 +204,11 @@ const deferredNormals = new Set(['marble_cliff_01', 'clay_roof_tiles_03', 'cobbl
 
 function getBaseSet(name, deferNormal = false) {
   if (_baseCache.has(name)) return _baseCache.get(name);
-  const dir = `${PBR_BASE}/${name}`;
-  const diff = loadTexTracked(`${dir}/diff.jpg`, 'diff', true);
+  const diff = loadTexTracked(mapUrls(name, 'diff'), 'diff', true);
   let nor, ready;
-  const normal = () => nor ??= loadTexTracked(`${dir}/nor_gl.jpg`, 'nor', false);
+  const normal = () => nor ??= loadTexTracked(mapUrls(name, 'nor_gl'), 'nor', false);
   if (!deferNormal) normal();
-  const arm = loadTexTracked(`${dir}/arm.jpg`, 'arm', false);
+  const arm = loadTexTracked(mapUrls(name, 'arm'), 'arm', false);
 
   // Reading a normal, making a repeat variant or requesting full readiness
   // promotes the same cached set. Only the city preload can wait for less.

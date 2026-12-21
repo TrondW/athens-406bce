@@ -1,0 +1,217 @@
+{
+ "tag": "people",
+ "query": "people=1",
+ "errors": [
+  "Rebake Parthenon visibility for this model"
+ ],
+ "stops": [
+  {
+   "id": "tripods",
+   "info": {
+    "calls": 882,
+    "tris": 5182068,
+    "geos": 1823,
+    "tex": 381,
+    "progs": 450
+   },
+   "still": {
+    "n": 118,
+    "p50": 9.9,
+    "p95": 13.5,
+    "max": 14.3,
+    "over33": 0
+   },
+   "spin": {
+    "n": 180,
+    "p50": 11.8,
+    "p95": 33.6,
+    "max": 82.9,
+    "over33": 11
+   }
+  },
+  {
+   "id": "agora",
+   "info": {
+    "calls": 1413,
+    "tris": 16387770,
+    "geos": 2565,
+    "tex": 428,
+    "progs": 450
+   },
+   "still": {
+    "n": 92,
+    "p50": 11.7,
+    "p95": 29.4,
+    "max": 32.6,
+    "over33": 0
+   },
+   "spin": {
+    "n": 127,
+    "p50": 17.8,
+    "p95": 34.1,
+    "max": 104.5,
+    "over33": 11
+   }
+  },
+  {
+   "id": "propylaea-dawn",
+   "info": {
+    "calls": 491,
+    "tris": 3068379,
+    "geos": 3385,
+    "tex": 442,
+    "progs": 450
+   },
+   "still": {
+    "n": 151,
+    "p50": 7.5,
+    "p95": 10.9,
+    "max": 13.5,
+    "over33": 0
+   },
+   "spin": {
+    "n": 202,
+    "p50": 12,
+    "p95": 15.4,
+    "max": 31.1,
+    "over33": 0
+   }
+  },
+  {
+   "id": "tripods-night",
+   "info": {
+    "calls": 882,
+    "tris": 5281199,
+    "geos": 3638,
+    "tex": 442,
+    "progs": 450
+   },
+   "still": {
+    "n": 121,
+    "p50": 9.7,
+    "p95": 13,
+    "max": 15.8,
+    "over33": 0
+   },
+   "spin": {
+    "n": 193,
+    "p50": 12.5,
+    "p95": 31.5,
+    "max": 34,
+    "over33": 3
+   }
+  }
+ ],
+ "readyMs": 24817,
+ "boot": {
+  "engineAndTerrainInit": 1019,
+  "buildTerrain": 1690.4,
+  "buildMonuments": 5560.5,
+  "buildAcropolis": 7631.2,
+  "buildWallsAndRoads": 8967.3,
+  "buildNeighborhoods": 10713.8,
+  "buildLivingProps": 11646.8,
+  "buildCrowds": 13903.1,
+  "waitAllAssets": 16486.5,
+  "prewarmInteriors": 16486.5,
+  "precompileShaders": 21723.8,
+  "firstFrameDone": 21762.9
+ },
+ "requests": 1147,
+ "MB": 314.7,
+ "ext": {
+  "?": [
+   483,
+   0
+  ],
+  "css": [
+   1,
+   0
+  ],
+  "js": [
+   485,
+   13.3
+  ],
+  "jpg": [
+   27,
+   142.4
+  ],
+  "json": [
+   3,
+   0.1
+  ],
+  "bin": [
+   31,
+   25
+  ],
+  "hdr": [
+   1,
+   5.5
+  ],
+  "webp": [
+   4,
+   0.7
+  ],
+  "glb": [
+   111,
+   127.3
+  ],
+  "png": [
+   1,
+   0.6
+  ]
+ },
+ "big": [
+  [
+   22.2,
+   "external_assets/pbr/stony_dirt_path/nor_gl.jpg"
+  ],
+  [
+   17.5,
+   "external_assets/pbr/stony_dirt_path/diff.jpg"
+  ],
+  [
+   15.8,
+   "external_assets/pbr/old_stone_wall_02/nor_gl.jpg"
+  ],
+  [
+   14.2,
+   "external_assets/pbr/old_stone_wall_02/diff.jpg"
+  ],
+  [
+   12.9,
+   "external_assets/pbr/clay_roof_tiles_03/diff.jpg"
+  ],
+  [
+   7.5,
+   "external_assets/pbr/cobblestone_floor_03/diff.jpg"
+  ],
+  [
+   7.1,
+   "external_assets/pbr/models/coastal_cliff_02.glb"
+  ],
+  [
+   6.1,
+   "external_assets/pbr/gravel_floor/nor_gl.jpg"
+  ],
+  [
+   5.9,
+   "external_assets/pbr/models/coastal_cliff_01.glb"
+  ],
+  [
+   5.5,
+   "external_assets/pbr/sky/sky_2k.hdr"
+  ],
+  [
+   5.2,
+   "external_assets/pbr/models/animals/goat_standing.glb"
+  ],
+  [
+   5.1,
+   "external_assets/pbr/bark_platanus/nor_gl.jpg"
+  ]
+ ],
+ "bad": [],
+ "heap": 2485,
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)"
+}

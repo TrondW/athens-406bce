@@ -63,7 +63,7 @@ test('exposed rock and dry growth stay on the earth outside both walks',()=>{
 
 test('the southern offerings stand on open earth between the walks with room to pass',()=>{
   const south=[...summitFixtures(),...smallerDedications()].filter(({pos})=>pos[1]>25);
-  assert.equal(south.length,9);
+  assert.equal(south.length,7);
   const {rocks}=southMargins(ground);
   const up=new Vector3(0,1,0),p=new Vector3();
   for(const {pos:[x,z],halfW,halfD,radius=Math.hypot(halfW,halfD)} of south){

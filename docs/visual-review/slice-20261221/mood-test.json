@@ -1,0 +1,263 @@
+{
+ "tag": "mood",
+ "query": "people=1&animals=1",
+ "errors": [],
+ "stops": [
+  {
+   "id": "agora-7.0",
+   "info": {
+    "calls": 1007,
+    "tris": 10566923,
+    "geos": 2454,
+    "tex": 426,
+    "progs": 451
+   },
+   "still": {
+    "n": 98,
+    "p50": 11.1,
+    "p95": 27.5,
+    "max": 29.1,
+    "over33": 0
+   },
+   "spin": {
+    "n": 116,
+    "p50": 17.7,
+    "p95": 49.9,
+    "max": 153.8,
+    "over33": 13
+   }
+  },
+  {
+   "id": "agora-18.3",
+   "info": {
+    "calls": 1007,
+    "tris": 10331835,
+    "geos": 3182,
+    "tex": 436,
+    "progs": 451
+   },
+   "still": {
+    "n": 98,
+    "p50": 11.1,
+    "p95": 27.5,
+    "max": 30.2,
+    "over33": 0
+   },
+   "spin": {
+    "n": 134,
+    "p50": 17.3,
+    "p95": 33.9,
+    "max": 35.3,
+    "over33": 12
+   }
+  },
+  {
+   "id": "tripods-7.0",
+   "info": {
+    "calls": 890,
+    "tris": 5201551,
+    "geos": 3238,
+    "tex": 436,
+    "progs": 451
+   },
+   "still": {
+    "n": 119,
+    "p50": 9.8,
+    "p95": 12.8,
+    "max": 14.5,
+    "over33": 0
+   },
+   "spin": {
+    "n": 175,
+    "p50": 13.1,
+    "p95": 33.6,
+    "max": 35,
+    "over33": 11
+   }
+  },
+  {
+   "id": "tripods-18.3",
+   "info": {
+    "calls": 882,
+    "tris": 5200267,
+    "geos": 3395,
+    "tex": 437,
+    "progs": 451
+   },
+   "still": {
+    "n": 120,
+    "p50": 9.5,
+    "p95": 13,
+    "max": 13.9,
+    "over33": 0
+   },
+   "spin": {
+    "n": 177,
+    "p50": 13.5,
+    "p95": 33.7,
+    "max": 35.1,
+    "over33": 11
+   }
+  },
+  {
+   "id": "parthenon-7.0",
+   "info": {
+    "calls": 411,
+    "tris": 3017540,
+    "geos": 3575,
+    "tex": 439,
+    "progs": 451
+   },
+   "still": {
+    "n": 154,
+    "p50": 7.5,
+    "p95": 10.1,
+    "max": 11.4,
+    "over33": 0
+   },
+   "spin": {
+    "n": 175,
+    "p50": 13.8,
+    "p95": 18.8,
+    "max": 34.6,
+    "over33": 6
+   }
+  },
+  {
+   "id": "parthenon-18.3",
+   "info": {
+    "calls": 411,
+    "tris": 3031193,
+    "geos": 3898,
+    "tex": 442,
+    "progs": 451
+   },
+   "still": {
+    "n": 154,
+    "p50": 7.6,
+    "p95": 10.2,
+    "max": 11.8,
+    "over33": 0
+   },
+   "spin": {
+    "n": 174,
+    "p50": 13.4,
+    "p95": 33.5,
+    "max": 35.2,
+    "over33": 10
+   }
+  }
+ ],
+ "readyMs": 27566,
+ "boot": {
+  "engineAndTerrainInit": 508.1,
+  "buildTerrain": 1167,
+  "buildMonuments": 5099,
+  "buildAcropolis": 7186.3,
+  "buildWallsAndRoads": 8469.5,
+  "buildNeighborhoods": 10169.4,
+  "buildLivingProps": 11126.7,
+  "buildCrowds": 13053.4,
+  "waitAllAssets": 15078.6,
+  "prewarmInteriors": 15078.6,
+  "precompileShaders": 27325.8,
+  "firstFrameDone": 27361.1
+ },
+ "requests": 1149,
+ "MB": 216.3,
+ "ext": {
+  "?": [
+   483,
+   0
+  ],
+  "css": [
+   1,
+   0
+  ],
+  "jpg": [
+   18,
+   25.2
+  ],
+  "js": [
+   486,
+   13.3
+  ],
+  "json": [
+   3,
+   0.1
+  ],
+  "bin": [
+   32,
+   29
+  ],
+  "webp": [
+   13,
+   15.5
+  ],
+  "hdr": [
+   1,
+   5.5
+  ],
+  "glb": [
+   111,
+   127.3
+  ],
+  "png": [
+   1,
+   0.6
+  ]
+ },
+ "big": [
+  [
+   7.1,
+   "external_assets/pbr/models/coastal_cliff_02.glb"
+  ],
+  [
+   5.9,
+   "external_assets/pbr/models/coastal_cliff_01.glb"
+  ],
+  [
+   5.5,
+   "external_assets/pbr/sky/sky_2k.hdr"
+  ],
+  [
+   5.2,
+   "external_assets/pbr/models/animals/goat_standing.glb"
+  ],
+  [
+   4.7,
+   "external_assets/pbr/models/animals/donkey_standing.glb"
+  ],
+  [
+   4.6,
+   "external_assets/pbr/models/animals/horse_standing.glb"
+  ],
+  [
+   4.6,
+   "external_assets/pbr/models/trees/plane_tree_a.glb"
+  ],
+  [
+   4.5,
+   "external_assets/pbr-web/stony_dirt_path/nor_gl.jpg"
+  ],
+  [
+   4.5,
+   "external_assets/pbr/models/trees/plane_tree_b.glb"
+  ],
+  [
+   4.2,
+   "external_assets/terrain/athens_core_2400m.bin"
+  ],
+  [
+   4.2,
+   "external_assets/terrain/athens_macro_30km.bin"
+  ],
+  [
+   4,
+   "external_assets/pbr/models/trees/stone_pine.glb"
+  ]
+ ],
+ "bad": [],
+ "heap": 2328,
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)"
+}

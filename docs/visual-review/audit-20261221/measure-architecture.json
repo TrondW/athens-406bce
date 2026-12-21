@@ -1,0 +1,287 @@
+{
+ "tag": "arch",
+ "query": "",
+ "errors": [],
+ "stops": [
+  {
+   "id": "tripods",
+   "info": {
+    "calls": 649,
+    "tris": 3569643,
+    "geos": 1408,
+    "tex": 222,
+    "progs": 260
+   },
+   "still": {
+    "n": 198,
+    "p50": 5.8,
+    "p95": 7.7,
+    "max": 8.6,
+    "over33": 0
+   },
+   "spin": {
+    "n": 247,
+    "p50": 9.8,
+    "p95": 13.2,
+    "max": 16.1,
+    "over33": 0
+   }
+  },
+  {
+   "id": "parthenon",
+   "info": {
+    "calls": 323,
+    "tris": 2267640,
+    "geos": 1556,
+    "tex": 225,
+    "progs": 260
+   },
+   "still": {
+    "n": 242,
+    "p50": 4.9,
+    "p95": 5.9,
+    "max": 7.8,
+    "over33": 0
+   },
+   "spin": {
+    "n": 243,
+    "p50": 9.8,
+    "p95": 13.4,
+    "max": 15.4,
+    "over33": 0
+   }
+  },
+  {
+   "id": "agora",
+   "info": {
+    "calls": 702,
+    "tris": 6375067,
+    "geos": 2087,
+    "tex": 241,
+    "progs": 260
+   },
+   "still": {
+    "n": 157,
+    "p50": 6.4,
+    "p95": 22.9,
+    "max": 56.6,
+    "over33": 1
+   },
+   "spin": {
+    "n": 199,
+    "p50": 11,
+    "p95": 29,
+    "max": 35,
+    "over33": 1
+   }
+  },
+  {
+   "id": "hephaisteion",
+   "info": {
+    "calls": 423,
+    "tris": 3332351,
+    "geos": 2294,
+    "tex": 247,
+    "progs": 260
+   },
+   "still": {
+    "n": 243,
+    "p50": 4.8,
+    "p95": 6.3,
+    "max": 7.7,
+    "over33": 0
+   },
+   "spin": {
+    "n": 220,
+    "p50": 9.1,
+    "p95": 30.9,
+    "max": 34.1,
+    "over33": 3
+   }
+  },
+  {
+   "id": "theatre",
+   "info": {
+    "calls": 599,
+    "tris": 2747538,
+    "geos": 2326,
+    "tex": 247,
+    "progs": 260
+   },
+   "still": {
+    "n": 192,
+    "p50": 6.2,
+    "p95": 7.1,
+    "max": 9.2,
+    "over33": 0
+   },
+   "spin": {
+    "n": 242,
+    "p50": 9.9,
+    "p95": 15.2,
+    "max": 29.5,
+    "over33": 0
+   }
+  },
+  {
+   "id": "pnyx",
+   "info": {
+    "calls": 1002,
+    "tris": 7574396,
+    "geos": 2382,
+    "tex": 250,
+    "progs": 260
+   },
+   "still": {
+    "n": 142,
+    "p50": 8.4,
+    "p95": 9.6,
+    "max": 10.9,
+    "over33": 0
+   },
+   "spin": {
+    "n": 268,
+    "p50": 8,
+    "p95": 14.2,
+    "max": 46.6,
+    "over33": 1
+   }
+  },
+  {
+   "id": "kerameikos",
+   "info": {
+    "calls": 295,
+    "tris": 2481125,
+    "geos": 2414,
+    "tex": 252,
+    "progs": 260
+   },
+   "still": {
+    "n": 251,
+    "p50": 4,
+    "p95": 6.5,
+    "max": 22.2,
+    "over33": 0
+   },
+   "spin": {
+    "n": 249,
+    "p50": 8,
+    "p95": 22.8,
+    "max": 33.4,
+    "over33": 1
+   }
+  }
+ ],
+ "readyMs": 22892,
+ "boot": {
+  "engineAndTerrainInit": 2129.4,
+  "buildTerrain": 2799.9,
+  "buildMonuments": 6711.3,
+  "buildAcropolis": 8791.8,
+  "buildWallsAndRoads": 10136.2,
+  "buildNeighborhoods": 11807.5,
+  "buildLivingProps": 12706.1,
+  "buildCrowds": 13045.6,
+  "waitAllAssets": 18784.1,
+  "prewarmInteriors": 18784.1,
+  "precompileShaders": 22425.6,
+  "firstFrameDone": 22446.5
+ },
+ "requests": 816,
+ "MB": 241.1,
+ "ext": {
+  "?": [
+   205,
+   0
+  ],
+  "css": [
+   1,
+   0
+  ],
+  "jpg": [
+   27,
+   142.4
+  ],
+  "js": [
+   482,
+   13.2
+  ],
+  "json": [
+   3,
+   0.1
+  ],
+  "bin": [
+   21,
+   22.3
+  ],
+  "hdr": [
+   1,
+   5.5
+  ],
+  "webp": [
+   4,
+   0.7
+  ],
+  "glb": [
+   71,
+   56.3
+  ],
+  "png": [
+   1,
+   0.6
+  ]
+ },
+ "big": [
+  [
+   22.2,
+   "external_assets/pbr/stony_dirt_path/nor_gl.jpg"
+  ],
+  [
+   17.5,
+   "external_assets/pbr/stony_dirt_path/diff.jpg"
+  ],
+  [
+   15.8,
+   "external_assets/pbr/old_stone_wall_02/nor_gl.jpg"
+  ],
+  [
+   14.2,
+   "external_assets/pbr/old_stone_wall_02/diff.jpg"
+  ],
+  [
+   12.9,
+   "external_assets/pbr/clay_roof_tiles_03/diff.jpg"
+  ],
+  [
+   7.5,
+   "external_assets/pbr/cobblestone_floor_03/diff.jpg"
+  ],
+  [
+   7.1,
+   "external_assets/pbr/models/coastal_cliff_02.glb"
+  ],
+  [
+   6.1,
+   "external_assets/pbr/gravel_floor/nor_gl.jpg"
+  ],
+  [
+   5.9,
+   "external_assets/pbr/models/coastal_cliff_01.glb"
+  ],
+  [
+   5.5,
+   "external_assets/pbr/sky/sky_2k.hdr"
+  ],
+  [
+   5.1,
+   "external_assets/pbr/bark_platanus/nor_gl.jpg"
+  ],
+  [
+   5,
+   "external_assets/pbr/gravel_floor/diff.jpg"
+  ]
+ ],
+ "bad": [],
+ "heap": 2029,
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)"
+}

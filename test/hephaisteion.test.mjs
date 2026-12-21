@@ -72,6 +72,19 @@ test('Hephaisteion has two columns between the antae on each end and six by thir
   near(ray.intersectObject(walls)[0].point.z,p.z0+p.t);
 });
 
+test('the outer Doric capitals have a plain round echinus above their flutes',()=>{
+  const {geometry}=temple.inst.get('columns'),{position:q}=geometry.attributes;
+  const D=p.D,seat=site.colH-.17*D,rings=new Map();
+  for(let i=0;i<q.count;i++){
+    const y=q.getY(i);
+    if(y<seat-.215*D||y>seat-.02*D)continue;
+    const r=Math.hypot(q.getX(i),q.getZ(i)),key=y.toFixed(4),ring=rings.get(key)??[r,r];
+    rings.set(key,[Math.min(ring[0],r),Math.max(ring[1],r)]);
+  }
+  assert.ok(rings.size>3);
+  for(const [lo,hi] of rings.values())assert.ok(hi-lo<1e-4,'carved relief '+(hi-lo));
+});
+
 test('open hall is the default, with a separate two-tier Stevens reconstruction',()=>{
   assert.ok(!temple.inst.has('innerLower'));
   const alt=buildHephaisteion({interior:'stevens'});

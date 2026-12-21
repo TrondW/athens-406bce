@@ -1,0 +1,180 @@
+// Greek dress for the Rocketbox bodies. pipeline/pack_dress.py describes the file.
+// Standing and seated cloth is skinned to the body. Walking cloth plays a simulated
+// cycle from two textures, so a long skirt never splits along the legs.
+import * as T from 'three';
+
+const kinds = {u2: Uint16Array, u1: Uint8Array, i1: Int8Array, f4: Float32Array};
+const WIDTH = 1024;
+
+export function parseDress(buffer) {
+  const n = new Uint32Array(buffer, 0, 1)[0];
+  const meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, n)));
+  const arrays = {};
+  for (const [k, [at, length, kind]] of Object.entries(meta.arrays)) arrays[k] = new kinds[kind](buffer, 4 + n + at, length);
+  return {...meta, arrays};
+}
+
+function walkTextures(d) {
+  const rows = Math.ceil(d.vertices / WIDTH), size = WIDTH * rows * d.frames * 4;
+  const p = new Uint16Array(size), q = new Uint8Array(size), {walk, walkNormal} = d.arrays;
+  for (let f = 0; f < d.frames; f++) for (let v = 0; v < d.vertices; v++) {
+    const s = 3 * (f * d.vertices + v), o = 4 * (f * rows * WIDTH + v);
+    for (let k = 0; k < 3; k++) {
+      p[o + k] = T.DataUtils.toHalfFloat(d.lo[k] + walk[s + k] / 65535 * (d.hi[k] - d.lo[k]));
+      q[o + k] = walkNormal[s + k] + 128;
+    }
+  }
+  const make = (data, type) => Object.assign(new T.DataTexture(data, WIDTH, rows * d.frames, T.RGBAFormat, type), {needsUpdate: true});
+  return {position: make(p, T.HalfFloatType), normal: make(q, T.UnsignedByteType), rows};
+}
+
+const head = /* glsl */`
+  uniform sampler2D dressPosition, dressNormal;
+  uniform float dressPhase;
+  uniform ivec2 dressSize;
+  ivec2 dressAt(int f){return ivec2(gl_VertexID % ${WIDTH}, gl_VertexID / ${WIDTH} + (f % dressSize.y) * dressSize.x);}
+  vec3 dressRead(sampler2D s){
+    float t = fract(dressPhase) * float(dressSize.y);
+    return mix(texelFetch(s, dressAt(int(t)), 0).xyz, texelFetch(s, dressAt(int(t) + 1), 0).xyz, fract(t));
+  }
+`;
+
+function animate(material, uniforms) {
+  const before = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    before?.call(material, shader, renderer);
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\n' + head)
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(dressRead(dressNormal) * 255. - 128.);')
+      .replace('#include <begin_vertex>', 'vec3 transformed = dressRead(dressPosition);');
+  };
+  material.customProgramCacheKey = () => 'dress-walk';
+  return material;
+}
+
+/** Wool or linen with an optional woven border. v is metres of cloth from the hem. */
+export function clothMaterial({color = 0xd8ccb0, border = null, weave = null}) {
+  const m = new T.MeshStandardMaterial({color, roughness: .93, side: T.DoubleSide, normalMap: weave});
+  if (weave) m.normalScale.set(.5, .5);
+  m.defines = {...m.defines, USE_UV: ''};
+  const edge = {value: new T.Color(border ?? color)};
+  m.onBeforeCompile = shader => {
+    shader.uniforms.dressBorder = edge;
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 dressBorder;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float hem = vUv.y, soft = max(fwidth(hem), .0008);
+        float band = smoothstep(.018 - soft, .018 + soft, hem) * (1. - smoothstep(.052 - soft, .052 + soft, hem));
+        band = max(band, smoothstep(.064 - soft, .064 + soft, hem) * (1. - smoothstep(.071 - soft, .071 + soft, hem)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, dressBorder, band);`);
+  };
+  m.customProgramCacheKey = () => 'dress';
+  return m;
+}
+
+export class GreekDress {
+  constructor(data) {
+    this.data = data;
+    this.walk = walkTextures(data);
+    this.geometries = {};
+  }
+
+  geometry(pose) {
+    if (this.geometries[pose]) return this.geometries[pose];
+    const {arrays, groups, vertices} = this.data, g = new T.BufferGeometry();
+    const p = pose === 'walk' ? new Float32Array(3 * vertices) : arrays[pose];
+    if (!p) throw new Error(`${this.data.name} has no ${pose} pose`);
+    g.setIndex(new T.BufferAttribute(arrays.index, 1));
+    g.setAttribute('position', new T.BufferAttribute(p, 3));
+    g.setAttribute('normal', new T.BufferAttribute(pose === 'walk' ? new Int8Array(3 * vertices) : arrays[pose + 'Normal'], 3, true));
+    g.setAttribute('uv', new T.BufferAttribute(arrays.uv, 2));
+    groups.forEach(([start, count], i) => count && g.addGroup(start, count, i));
+    g.boundingSphere = new T.Sphere(new T.Vector3(0, .85, 0), 1.25);
+    return this.geometries[pose] = g;
+  }
+
+  /** Mesh in the person's own space. Set mesh.userData.phase.value to clip time divided by its length. */
+  walking(materials) {
+    const {rows} = this.walk, phase = {value: 0};
+    const uniforms = {dressPosition: {value: this.walk.position}, dressNormal: {value: this.walk.normal}, dressPhase: phase,
+      dressSize: {value: new T.Vector2(rows, this.data.frames)}};
+    const mesh = new T.Mesh(this.geometry('walk'), materials.map(m => {
+      const c = m.clone();
+      c.onBeforeCompile = m.onBeforeCompile;
+      c.defines = {...m.defines};
+      return animate(c, uniforms);
+    }));
+    mesh.customDepthMaterial = animate(new T.MeshDepthMaterial({depthPacking: T.RGBADepthPacking, side: T.DoubleSide}), uniforms);
+    mesh.userData.phase = phase;
+    mesh.castShadow = mesh.receiveShadow = true;
+    return mesh;
+  }
+
+  /** Skin to a body that is still in its bind pose. root is the person's own space, in metres. */
+  skinned(pose, materials, body, root) {
+    root.updateMatrixWorld(true);
+    const {skeleton} = body, {arrays, bones, vertices} = this.data;
+    const at = bones.map(n => skeleton.bones.findIndex(b => b.name === n.replaceAll(' ', '_')));
+    if (at.includes(-1)) throw new Error('missing bone ' + bones[at.indexOf(-1)]);
+    const rest = root.matrixWorld.clone().invert().multiply(skeleton.bones[at[0]].matrixWorld).multiply(skeleton.boneInverses[at[0]]).invert();
+    const g = this.geometry(pose).clone();
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(arrays[pose]), 3));
+    g.setAttribute('normal', new T.BufferAttribute(Float32Array.from(arrays[pose + 'Normal'], v => v / 127), 3));
+    g.applyMatrix4(rest);
+    g.setAttribute('skinIndex', new T.BufferAttribute(Uint16Array.from(arrays.joints, j => at[j]), 4));
+    g.setAttribute('skinWeight', new T.BufferAttribute(arrays.weights, 4, true));
+    if (g.getAttribute('skinIndex').count !== vertices) throw new Error('bad skin data');
+    const mesh = new T.SkinnedMesh(g, materials);
+    mesh.bind(skeleton, body.bindMatrix);
+    mesh.frustumCulled = false;
+    mesh.castShadow = mesh.receiveShadow = true;
+    body.parent.add(mesh);
+    return mesh;
+  }
+}
+
+/** Part of a body mesh above (side 1) or below (side -1) a height in metres, measured in the current pose. */
+function cut(mesh, level, side) {
+  const v = new T.Vector3(), g = mesh.geometry.clone(), source = mesh.geometry.index.array, kept = [];
+  const y = Float32Array.from({length: g.attributes.position.count}, (_, i) =>
+    mesh.applyBoneTransform(i, v.fromBufferAttribute(g.attributes.position, i)).applyMatrix4(mesh.matrixWorld).y);
+  for (let i = 0; i < source.length; i += 3) {
+    const t = [source[i], source[i + 1], source[i + 2]];
+    if (t.some(k => (y[k] - level) * side > 0)) kept.push(...t);
+  }
+  g.setIndex(kept);
+  return g;
+}
+
+/**
+ * Replace the head and hair with those of another Rocketbox body, joined at mid-neck. Both must be in
+ * their bind pose. The new skin keeps its own bind matrices, so it follows this body's bones.
+ * tint is the donor's skin colour divided by this body's.
+ */
+export function swapHead(person, donor, tint = null) {
+  const parts = o => {const r = []; o.traverse(m => m.isSkinnedMesh && r.push(m)); return r};
+  const neck = m => m.skeleton.bones.find(b => b.name.endsWith('_Neck')).getWorldPosition(new T.Vector3()).y;
+  person.updateMatrixWorld(true);
+  donor.updateMatrixWorld(true);
+  const own = parts(person), body = own.find(m => m.material.name === 'body'), chest = own.find(m => m.material.name === 'head');
+  for (const m of own) if (m !== body && m !== chest) m.removeFromParent();
+  chest.geometry = cut(chest, neck(chest) + .005, -1);
+  chest.name = 'chest';
+  if (tint) for (const m of [body, chest]) {
+    m.material = m.material.clone();
+    m.material.color.fromArray(tint);
+  }
+  for (const m of parts(donor)) if (m.material.name !== 'body') {
+    const bones = m.skeleton.bones.map(b => body.skeleton.bones.find(x => x.name === b.name));
+    const h = new T.SkinnedMesh(m.material.name === 'head' ? cut(m, neck(m) - .005, 1) : m.geometry, m.material);
+    h.bind(new T.Skeleton(bones, m.skeleton.boneInverses), m.bindMatrix);
+    h.frustumCulled = false;
+    h.castShadow = h.receiveShadow = true;
+    body.parent.add(h);
+  }
+}
+
+export async function loadDress(name, base = '/external_assets/people-web/') {
+  const r = await fetch(`${base}${name}.dress`);
+  if (!r.ok) throw new Error(`${name}.dress ${r.status}`);
+  return new GreekDress(parseDress(await r.arrayBuffer()));
+}

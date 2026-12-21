@@ -221,7 +221,7 @@ function computeAtticaSunColor(altDeg) {
   const e = Math.max(0.5, altDeg);
   const s = Math.sin((e * Math.PI) / 180);
   // Relative air mass (Kasten & Young 1989) calibrated for warm golden Mediterranean sunlight (~0xffe2b0)
-  const am = Math.min(4.0, 1.0 / (s + 0.50572 * Math.pow(e + 6.07995, -1.6364)));
+  const am = Math.min(5.5, 1.0 / (s + 0.50572 * Math.pow(e + 6.07995, -1.6364)));
   const kR = 0.015;
   const kG = 0.115;
   const kB = 0.285;
@@ -291,7 +291,8 @@ export function updateSkyFromSolarAltitude(dirArr, altDeg) {
   const sunIntensity = THREE.MathUtils.lerp(
     0.0,
     THREE.MathUtils.lerp(6.2, 7.0, highT),
-    THREE.MathUtils.smoothstep(altDeg, -0.5, 14),
+    // Full strength from 9 degrees, so a low sun still outweighs the blue sky.
+    THREE.MathUtils.smoothstep(altDeg, -0.5, 9),
   );
   const hemiIntensity = THREE.MathUtils.lerp(0.04, THREE.MathUtils.lerp(0.13, 0.17, highT), dayT);
   const envIntensity = THREE.MathUtils.lerp(0.08, THREE.MathUtils.lerp(0.24, 0.30, highT), dayT);

@@ -12,7 +12,12 @@ const site=MONUMENTS_406BCE.hephaisteion;
 const options={W:site.W,L:site.L,colH:site.colH,front:6,side:13,order:'doric',porch:2,
   steps:3,stepH:.36,tread:.48,pitch:13.5,gild:.35,variant:'pentelic',roofTint:0xe9deca,
   detail:.75,name:'Hephaisteion',solidBack:true,porchPlaques:false,walkableFloor:true,
-  stylobateBed:-.0052,mitredRakes:true};
+  stylobateBed:-.0052,mitredRakes:true,
+  // Plain echinus, with the flutes ending below four annulets. W. Jenkins
+  // measured a capital of the rear porch in The Antiquities of Athens,
+  // supplementary volume (London, 1830), Temple of Theseus, plate 2.
+  // The outer order is assumed to match. No carved egg-and-dart.
+  decoratedEchinus:false};
 const mode=new URLSearchParams(globalThis.location?.search).get('hephaisteion');
 export const interiorMode=mode==='stevens'?'stevens':'open';
 

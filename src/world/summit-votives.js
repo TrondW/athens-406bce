@@ -84,9 +84,10 @@ export function* summitFootprints(){
   for(const {pos,rot} of choregicSpots)yield {pos,rot,halfW:.91,halfD:.91,h:3.65};
 }
 
-// Scenic installations. Keep the route through the gate open and the
-// free-standing vessels clear of the stepped terraces and altar stairs.
-export const summitUrns = [
+// Planted urns come from the imagined city. No evidence supports them on the
+// Acropolis in 406 BCE, so they appear with ?fantasy=1 alone. Keep the route
+// through the gate open and the free-standing vessels clear of the stepped terraces and altar stairs.
+export const summitUrns = fantasy ? [
   {pos:[-123,-31],kind:'urn',h:1.05},
   {pos:[-123,-20],kind:'urn',h:1.05},
   {pos:[-104.8,-18.9],kind:'urn',h:1.10},
@@ -105,7 +106,7 @@ export const summitUrns = [
   // The two southern clusters sit between the dressed walks on earth.
   {pos:[-38.4,36.7],kind:'krater',h:1.02},
   {pos:[18,27],kind:'urn',h:1.12},
-];
+] : [];
 
 const gate=bearingToRotY(MONUMENTS_406BCE.propylaea.bearingDeg);
 const temple=bearingToRotY(MONUMENTS_406BCE.parthenon.bearingDeg);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BoxGeometry,Mesh,MeshStandardMaterial,ShaderLib,Texture} from 'three';
-import {mapSize,getPbrSet,getNodePbrSet,PBR_ASSET_NAMES,preloadCitySurfaces} from '../src/materials/pbr_textures.js';
+import {mapSize,mapUrls,getPbrSet,getNodePbrSet,PBR_ASSET_NAMES,preloadCitySurfaces} from '../src/materials/pbr_textures.js';
 import {createGLFinishes,glSurfaceSets} from '../src/materials/gl-finish.js';
 
 test('core surface maps keep aspect, never upscale, and use full size on ultra',()=>{
@@ -10,6 +10,31 @@ test('core surface maps keep aspect, never upscale, and use full size on ultra',
   assert.deepEqual(mapSize(2048,2048,'arm',false),[1024,1024]);
   assert.deepEqual(mapSize(256,512,'diff',false),[256,512]);
   for (const kind of ['nor','diff','arm'])assert.deepEqual(mapSize(4096,4096,kind,true),[4096,4096]);
+});
+
+test('ordinary quality fetches maps at the sampled size and ultra keeps the originals',()=>{
+  const original='/external_assets/pbr/marble_01/diff.jpg';
+  assert.deepEqual(mapUrls('marble_01','diff',false),['/external_assets/pbr-web/marble_01/diff.webp',original]);
+  assert.deepEqual(mapUrls('marble_01','diff',true),[original]);
+  assert.deepEqual(mapUrls('not-built','arm',false),['/external_assets/pbr/not-built/arm.jpg']);
+});
+
+test('a missing web copy falls back to the original without losing its slot',async t=>{
+  const {getPbrSet}=await import('../src/materials/pbr_textures.js?fallback');
+  const {document,Image}=globalThis,urls=[];
+  t.after(()=>{
+    for(const [k,v] of Object.entries({document,Image}))if(v)globalThis[k]=v;else delete globalThis[k];
+  });
+  globalThis.document={createElement:()=>({getContext:()=>null})};
+  globalThis.Image=class {
+    width=64;height=64;
+    set src(url){urls.push(url);queueMicrotask(()=>url.includes('pbr-web')?this.onerror(Error('missing')):this.onload())}
+  };
+  const set=await getPbrSet('marble_01').ready;
+  assert.equal(set.map.image.width,64);
+  assert.equal(set.normalMap.image.width,64);
+  assert.equal(urls.length,6);
+  assert.equal(urls.filter(url=>url.startsWith('/external_assets/pbr/')).length,3);
 });
 
 test('the walk decodes its actual surfaces, repeated timber shares pixels and WebGPU loads every graph',async()=>{
@@ -51,7 +76,7 @@ test('the walk decodes its actual surfaces, repeated timber shares pixels and We
       if(!deferred.includes(name))assert.equal(getNodePbrSet(name),surface);
       assert.equal(surface.map.image.width,64);
       assert.equal(surface.armMap.image.width,64);
-      assert.equal(urls.includes('/external_assets/pbr/'+name+'/nor_gl.jpg'),!deferred.includes(name));
+      assert.equal(urls.includes('/external_assets/pbr-web/'+name+'/nor_gl.jpg'),!deferred.includes(name));
     }
     const cliff=getPbrSet(deferred[0]),normal=cliff.normalMap;
     assert.equal(normal.image.width,4);

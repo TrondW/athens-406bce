@@ -1,4 +1,4 @@
-// Four nested volumes (city, summit, tripods, theatre). Pack the four signed
+// Five nested volumes (city, summit, tripods, theatre, agora). Pack the four signed
 // polynomial coefficients along Y to use just two sampler slots for all fields.
 import {Data3DTexture,DataArrayTexture,LinearFilter,HalfFloatType,Vector3} from 'three';
 import {decodeRegion} from './irradiance-data.js';
@@ -8,7 +8,7 @@ export function packFields(regions) {
   const [W,H,X,Z]=['w','h','nx','nz'].map(mx), Y=regions.reduce((sum,r)=>sum+4*r.ny,0);
   const data=new Uint16Array(4*X*Y*Z),ground=new Uint16Array(4*W*H*regions.length);
   let start=0;
-  const meta=regions.map(({light,probes,w,h,nx,ny,nz,step,origin},layer)=>{
+  const meta=regions.map(({light,probes,w,h,nx,ny,nz,step,origin,bias=0},layer)=>{
     for(let z=0;z<h;z++)ground.set(light.subarray(z*w*4,(z+1)*w*4),4*W*(z+layer*H));
     for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
       const src=16*(x+nx*(y+z*ny));
@@ -18,7 +18,7 @@ export function packFields(regions) {
       }
     }
     const row={size:new Vector3(nx,ny,nz),origin:new Vector3(...origin),spacing:new Vector3(...step),
-      lm:new Vector3(w,h,layer),base:start};
+      lm:new Vector3(w,h,layer),base:start,bias};
     start+=ny*4;
     return row;
   });
@@ -33,8 +33,8 @@ export function packFields(regions) {
 const lightFunctions=/* glsl */`
 uniform highp sampler3D agVolume;
 uniform highp sampler2DArray agFloor;
-struct AgGrid { vec3 size; vec3 origin; vec3 spacing; vec3 lm; float base; };
-uniform AgGrid agGrid[4];
+struct AgGrid { vec3 size; vec3 origin; vec3 spacing; vec3 lm; float base; float bias; };
+uniform AgGrid agGrid[5];
 uniform float agDay;
 uniform vec3 agRoot;
 // Apply the height test before bilinear filtering. Interpolating an
@@ -47,12 +47,15 @@ vec4 agReceiver(ivec3 ij,vec2 cell,float y,vec2 rise){
   return vec4(l.rgb*weight,weight);
 }
 vec3 agLight(AgGrid g,vec3 p,vec3 n,vec2 slope){
-  vec2 q=(p.xz-g.origin.xz)/g.spacing.xz;
+  // With probes closer together than a wall is deep, the nearest sample can
+  // sit inside the stone. Look up the air in front of the face instead.
+  vec3 s=p+n*g.bias;
+  vec2 q=(s.xz-g.origin.xz)/g.spacing.xz;
   vec3 pixel=1./vec3(textureSize(agVolume,0));
   vec3 at=vec3(q.x,g.base,q.y)+.5;
   // Look up local grade from the first probe, since the DEM is not flat.
   float terrain=textureLod(agVolume,at*pixel,0.).a;
-  at.y+=clamp((p.y-terrain-g.origin.y)/g.spacing.y,0.,g.size.y-1.);
+  at.y+=clamp((s.y-terrain-g.origin.y)/g.spacing.y,0.,g.size.y-1.);
   at*=pixel;
   vec3 k=vec3(0.,pixel.y*g.size.y,0.);
   vec3 c=textureLod(agVolume,at,0.).rgb;
@@ -60,7 +63,7 @@ vec3 agLight(AgGrid g,vec3 p,vec3 n,vec2 slope){
   vec3 probes=max(vec3(.009),rad);
   if(n.y<=.68)return probes;
   vec2 scale=(g.size.xz-1.)/g.lm.xy;
-  vec2 cell=q/scale-.5;
+  vec2 cell=(p.xz-g.origin.xz)/g.spacing.xz/scale-.5;
   vec2 atEdge=clamp(cell,vec2(0.),g.lm.xy-1.);
   ivec2 a=ivec2(atEdge),b=min(a+1,ivec2(g.lm.xy)-1);
   int layer=int(g.lm.z);
@@ -83,22 +86,23 @@ vec3 agBounce(vec3 p,vec3 n){
   // Evaluate derivatives before branching and ignore bump-map ripples.
   vec3 face=cross(dFdx(p),dFdy(p));
   vec2 slope=clamp(-face.xz*sign(face.y)/max(abs(face.y),1e-12),vec2(-1.),vec2(1.));
-  float summit=agEdge(agGrid[1],p.xz),street=agEdge(agGrid[2],p.xz),theatre=agEdge(agGrid[3],p.xz);
+  float summit=agEdge(agGrid[1],p.xz),street=agEdge(agGrid[2],p.xz),theatre=agEdge(agGrid[3],p.xz),agora=agEdge(agGrid[4],p.xz);
   vec3 ambient=vec3(.27,.31,.38)*(.76+.24*n.y);
-  if(summit<1. && street<1. && theatre<1.){
+  if(summit<1. && street<1. && theatre<1. && agora<1.){
     float city=agEdge(agGrid[0],p.xz);
     if(city>0.)ambient=mix(ambient,agLight(agGrid[0],p,n,slope),city);
   }
   if(summit>0.)ambient=mix(ambient,agLight(agGrid[1],p,n,slope),summit);
   if(street>0.)ambient=mix(ambient,agLight(agGrid[2],p,n,slope),street);
   if(theatre>0.)ambient=mix(ambient,agLight(agGrid[3],p,n,slope),theatre);
+  if(agora>0.)ambient=mix(ambient,agLight(agGrid[4],p,n,slope),agora);
   return ambient;
 }`;
 const hook='#include <lights_fragment_end>';
 export function attachBouncedLight(material,uniforms) {
   if(!material.isMeshStandardMaterial)return;
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'/athens-gi-4';
+  material.customProgramCacheKey=()=>key+'/athens-gi-5';
   material.onBeforeCompile=function(shader,renderer){
     compile.call(this,shader,renderer);
     Object.assign(shader.uniforms,uniforms);
@@ -121,13 +125,14 @@ export async function loadIrradiance(origin) {
     ['summit',768,5],
     ['tripods',768,5],
     ['theatre',3072,6],
+    ['agora-bounce',768,5,1.5],
   ];
-  const regions=await Promise.all(specs.map(async ([name,spp,bounces])=>{
+  const regions=await Promise.all(specs.map(async ([name,spp,bounces,bias=0])=>{
     const response=await fetch(new URL('../data/irradiance/'+name+'.bin',import.meta.url));
     if(!response.ok)throw Error('Cannot load '+name+' irradiance. Run npm run bake:gi.');
     const r=decodeRegion(await response.arrayBuffer());
     if(r.samples!==spp||r.bounces!==bounces)throw Error('Unexpected lighting quality for '+name);
-    return r;
+    return {...r,bias};
   }));
   const {field,surface,meta}=packFields(regions);
   const uniforms={agVolume:{value:field},agFloor:{value:surface},agGrid:{value:meta},

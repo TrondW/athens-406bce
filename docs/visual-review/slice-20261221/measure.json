@@ -1,0 +1,2030 @@
+{
+ "before": {
+  "tag": "before",
+  "query": "",
+  "errors": [],
+  "stops": [
+   {
+    "id": "tripods",
+    "info": {
+     "calls": 649,
+     "tris": 3569643,
+     "geos": 1408,
+     "tex": 222,
+     "progs": 260
+    },
+    "still": {
+     "n": 198,
+     "p50": 5.7,
+     "p95": 7.7,
+     "max": 8.4,
+     "over33": 0
+    },
+    "spin": {
+     "n": 260,
+     "p50": 9.3,
+     "p95": 12.9,
+     "max": 15.3,
+     "over33": 0
+    }
+   },
+   {
+    "id": "parthenon",
+    "info": {
+     "calls": 323,
+     "tris": 2275759,
+     "geos": 1555,
+     "tex": 225,
+     "progs": 260
+    },
+    "still": {
+     "n": 247,
+     "p50": 4.8,
+     "p95": 5.8,
+     "max": 7,
+     "over33": 0
+    },
+    "spin": {
+     "n": 253,
+     "p50": 9.5,
+     "p95": 12.5,
+     "max": 15.3,
+     "over33": 0
+    }
+   },
+   {
+    "id": "agora",
+    "info": {
+     "calls": 702,
+     "tris": 6375067,
+     "geos": 2084,
+     "tex": 241,
+     "progs": 260
+    },
+    "still": {
+     "n": 181,
+     "p50": 5.9,
+     "p95": 9.6,
+     "max": 23.5,
+     "over33": 0
+    },
+    "spin": {
+     "n": 215,
+     "p50": 9.7,
+     "p95": 27.5,
+     "max": 30.2,
+     "over33": 0
+    }
+   },
+   {
+    "id": "hephaisteion",
+    "info": {
+     "calls": 423,
+     "tris": 3331407,
+     "geos": 2294,
+     "tex": 247,
+     "progs": 260
+    },
+    "still": {
+     "n": 220,
+     "p50": 5,
+     "p95": 6.8,
+     "max": 39.6,
+     "over33": 1
+    },
+    "spin": {
+     "n": 227,
+     "p50": 8.8,
+     "p95": 31.1,
+     "max": 34.7,
+     "over33": 1
+    }
+   },
+   {
+    "id": "stoa",
+    "info": {
+     "calls": 418,
+     "tris": 3234618,
+     "geos": 2321,
+     "tex": 247,
+     "progs": 260
+    },
+    "still": {
+     "n": 226,
+     "p50": 4.6,
+     "p95": 7.7,
+     "max": 16.6,
+     "over33": 0
+    },
+    "spin": {
+     "n": 228,
+     "p50": 8.7,
+     "p95": 29.7,
+     "max": 32.6,
+     "over33": 0
+    }
+   },
+   {
+    "id": "agora-am",
+    "info": {
+     "calls": 702,
+     "tris": 6375067,
+     "geos": 2322,
+     "tex": 247,
+     "progs": 260
+    },
+    "still": {
+     "n": 176,
+     "p50": 6,
+     "p95": 12.2,
+     "max": 26.9,
+     "over33": 0
+    },
+    "spin": {
+     "n": 218,
+     "p50": 10,
+     "p95": 26.3,
+     "max": 29.2,
+     "over33": 0
+    }
+   }
+  ],
+  "readyMs": 17654,
+  "boot": {
+   "engineAndTerrainInit": 922.8,
+   "buildTerrain": 1565.2,
+   "buildMonuments": 5331.2,
+   "buildAcropolis": 7324.9,
+   "buildWallsAndRoads": 8576.5,
+   "buildNeighborhoods": 10223.3,
+   "buildLivingProps": 11103,
+   "buildCrowds": 11400.8,
+   "waitAllAssets": 14055.8,
+   "prewarmInteriors": 14055.8,
+   "precompileShaders": 17400.2,
+   "firstFrameDone": 17417.3
+  },
+  "requests": 816,
+  "MB": 241.1,
+  "ext": {
+   "?": [
+    205,
+    0
+   ],
+   "css": [
+    1,
+    0
+   ],
+   "jpg": [
+    27,
+    142.4
+   ],
+   "js": [
+    482,
+    13.2
+   ],
+   "json": [
+    3,
+    0.1
+   ],
+   "bin": [
+    21,
+    22.3
+   ],
+   "hdr": [
+    1,
+    5.5
+   ],
+   "webp": [
+    4,
+    0.7
+   ],
+   "glb": [
+    71,
+    56.3
+   ],
+   "png": [
+    1,
+    0.6
+   ]
+  },
+  "big": [
+   [
+    22.2,
+    "external_assets/pbr/stony_dirt_path/nor_gl.jpg"
+   ],
+   [
+    17.5,
+    "external_assets/pbr/stony_dirt_path/diff.jpg"
+   ],
+   [
+    15.8,
+    "external_assets/pbr/old_stone_wall_02/nor_gl.jpg"
+   ],
+   [
+    14.2,
+    "external_assets/pbr/old_stone_wall_02/diff.jpg"
+   ],
+   [
+    12.9,
+    "external_assets/pbr/clay_roof_tiles_03/diff.jpg"
+   ],
+   [
+    7.5,
+    "external_assets/pbr/cobblestone_floor_03/diff.jpg"
+   ],
+   [
+    7.1,
+    "external_assets/pbr/models/coastal_cliff_02.glb"
+   ],
+   [
+    6.1,
+    "external_assets/pbr/gravel_floor/nor_gl.jpg"
+   ],
+   [
+    5.9,
+    "external_assets/pbr/models/coastal_cliff_01.glb"
+   ],
+   [
+    5.5,
+    "external_assets/pbr/sky/sky_2k.hdr"
+   ],
+   [
+    5.1,
+    "external_assets/pbr/bark_platanus/nor_gl.jpg"
+   ],
+   [
+    5,
+    "external_assets/pbr/gravel_floor/diff.jpg"
+   ]
+  ],
+  "bad": [],
+  "heap": 2401,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)"
+ },
+ "tex": {
+  "tag": "tex",
+  "query": "",
+  "errors": [],
+  "stops": [
+   {
+    "id": "tripods",
+    "info": {
+     "calls": 649,
+     "tris": 3569643,
+     "geos": 1408,
+     "tex": 222,
+     "progs": 260
+    },
+    "still": {
+     "n": 198,
+     "p50": 5.9,
+     "p95": 7.6,
+     "max": 9.4,
+     "over33": 0
+    },
+    "spin": {
+     "n": 241,
+     "p50": 10,
+     "p95": 14.2,
+     "max": 31.3,
+     "over33": 0
+    }
+   },
+   {
+    "id": "parthenon",
+    "info": {
+     "calls": 323,
+     "tris": 2275759,
+     "geos": 1555,
+     "tex": 225,
+     "progs": 260
+    },
+    "still": {
+     "n": 231,
+     "p50": 5,
+     "p95": 6.2,
+     "max": 7.6,
+     "over33": 0
+    },
+    "spin": {
+     "n": 241,
+     "p50": 10.1,
+     "p95": 13,
+     "max": 17.7,
+     "over33": 0
+    }
+   },
+   {
+    "id": "agora",
+    "info": {
+     "calls": 702,
+     "tris": 6375067,
+     "geos": 2080,
+     "tex": 241,
+     "progs": 260
+    },
+    "still": {
+     "n": 163,
+     "p50": 6.1,
+     "p95": 23.1,
+     "max": 56.8,
+     "over33": 3
+    },
+    "spin": {
+     "n": 205,
+     "p50": 10.6,
+     "p95": 27.8,
+     "max": 30.4,
+     "over33": 0
+    }
+   },
+   {
+    "id": "hephaisteion",
+    "info": {
+     "calls": 423,
+     "tris": 3331151,
+     "geos": 2289,
+     "tex": 247,
+     "progs": 260
+    },
+    "still": {
+     "n": 247,
+     "p50": 4.7,
+     "p95": 6,
+     "max": 8.8,
+     "over33": 0
+    },
+    "spin": {
+     "n": 215,
+     "p50": 9.1,
+     "p95": 31.4,
+     "max": 34.2,
+     "over33": 2
+    }
+   },
+   {
+    "id": "stoa",
+    "info": {
+     "calls": 418,
+     "tris": 3234618,
+     "geos": 2316,
+     "tex": 247,
+     "progs": 260
+    },
+    "still": {
+     "n": 249,
+     "p50": 4.5,
+     "p95": 6.8,
+     "max": 21.3,
+     "over33": 0
+    },
+    "spin": {
+     "n": 218,
+     "p50": 8.9,
+     "p95": 30.7,
+     "max": 34.5,
+     "over33": 4
+    }
+   },
+   {
+    "id": "agora-am",
+    "info": {
+     "calls": 702,
+     "tris": 6375067,
+     "geos": 2317,
+     "tex": 247,
+     "progs": 260
+    },
+    "still": {
+     "n": 171,
+     "p50": 6.2,
+     "p95": 10.2,
+     "max": 26.4,
+     "over33": 0
+    },
+    "spin": {
+     "n": 205,
+     "p50": 10.5,
+     "p95": 27.9,
+     "max": 29.9,
+     "over33": 0
+    }
+   }
+  ],
+  "readyMs": 17361,
+  "boot": {
+   "engineAndTerrainInit": 670.8,
+   "buildTerrain": 1318.5,
+   "buildMonuments": 5131.3,
+   "buildAcropolis": 7152.5,
+   "buildWallsAndRoads": 8411.3,
+   "buildNeighborhoods": 10092.7,
+   "buildLivingProps": 10993.7,
+   "buildCrowds": 11291.5,
+   "waitAllAssets": 13125.1,
+   "prewarmInteriors": 13125.1,
+   "precompileShaders": 17142,
+   "firstFrameDone": 17160.5
+  },
+  "requests": 817,
+  "MB": 138.6,
+  "ext": {
+   "?": [
+    205,
+    0
+   ],
+   "css": [
+    1,
+    0
+   ],
+   "jpg": [
+    18,
+    25.2
+   ],
+   "js": [
+    483,
+    13.2
+   ],
+   "json": [
+    3,
+    0.1
+   ],
+   "bin": [
+    21,
+    22.3
+   ],
+   "webp": [
+    13,
+    15.5
+   ],
+   "hdr": [
+    1,
+    5.5
+   ],
+   "glb": [
+    71,
+    56.3
+   ],
+   "png": [
+    1,
+    0.6
+   ]
+  },
+  "big": [
+   [
+    7.1,
+    "external_assets/pbr/models/coastal_cliff_02.glb"
+   ],
+   [
+    5.9,
+    "external_assets/pbr/models/coastal_cliff_01.glb"
+   ],
+   [
+    5.5,
+    "external_assets/pbr/sky/sky_2k.hdr"
+   ],
+   [
+    4.6,
+    "external_assets/pbr/models/trees/plane_tree_a.glb"
+   ],
+   [
+    4.5,
+    "external_assets/pbr-web/stony_dirt_path/nor_gl.jpg"
+   ],
+   [
+    4.5,
+    "external_assets/pbr/models/trees/plane_tree_b.glb"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_core_2400m.bin"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_macro_30km.bin"
+   ],
+   [
+    4,
+    "external_assets/pbr/models/trees/stone_pine.glb"
+   ],
+   [
+    3.9,
+    "external_assets/pbr/models/trees/cypress.glb"
+   ],
+   [
+    3.8,
+    "external_assets/pbr-web/gravel_floor/nor_gl.jpg"
+   ],
+   [
+    3.7,
+    "external_assets/pbr/models/boulder_01.glb"
+   ]
+  ],
+  "bad": [],
+  "heap": 2729,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)"
+ },
+ "lit": {
+  "tag": "lit",
+  "query": "",
+  "errors": [],
+  "stops": [
+   {
+    "id": "tripods",
+    "info": {
+     "calls": 649,
+     "tris": 3569643,
+     "geos": 1407,
+     "tex": 221,
+     "progs": 260
+    },
+    "still": {
+     "n": 199,
+     "p50": 5.9,
+     "p95": 7,
+     "max": 9.4,
+     "over33": 0
+    },
+    "spin": {
+     "n": 247,
+     "p50": 9.8,
+     "p95": 13.3,
+     "max": 14.4,
+     "over33": 0
+    }
+   },
+   {
+    "id": "parthenon",
+    "info": {
+     "calls": 319,
+     "tris": 2256487,
+     "geos": 1550,
+     "tex": 224,
+     "progs": 260
+    },
+    "still": {
+     "n": 233,
+     "p50": 5.1,
+     "p95": 6.3,
+     "max": 7,
+     "over33": 0
+    },
+    "spin": {
+     "n": 211,
+     "p50": 9.5,
+     "p95": 13.9,
+     "max": 202.7,
+     "over33": 4
+    }
+   },
+   {
+    "id": "agora",
+    "info": {
+     "calls": 702,
+     "tris": 6363099,
+     "geos": 2075,
+     "tex": 240,
+     "progs": 260
+    },
+    "still": {
+     "n": 180,
+     "p50": 6,
+     "p95": 8.8,
+     "max": 25.9,
+     "over33": 0
+    },
+    "spin": {
+     "n": 200,
+     "p50": 10.6,
+     "p95": 28.2,
+     "max": 65.5,
+     "over33": 1
+    }
+   },
+   {
+    "id": "hephaisteion",
+    "info": {
+     "calls": 423,
+     "tris": 3319183,
+     "geos": 2286,
+     "tex": 246,
+     "progs": 260
+    },
+    "still": {
+     "n": 219,
+     "p50": 5.4,
+     "p95": 6.8,
+     "max": 8.7,
+     "over33": 0
+    },
+    "spin": {
+     "n": 200,
+     "p50": 9.7,
+     "p95": 32.3,
+     "max": 34.7,
+     "over33": 5
+    }
+   },
+   {
+    "id": "stoa",
+    "info": {
+     "calls": 418,
+     "tris": 3231098,
+     "geos": 2313,
+     "tex": 246,
+     "progs": 260
+    },
+    "still": {
+     "n": 217,
+     "p50": 4.9,
+     "p95": 9.7,
+     "max": 24.9,
+     "over33": 0
+    },
+    "spin": {
+     "n": 196,
+     "p50": 9.7,
+     "p95": 32.9,
+     "max": 34.7,
+     "over33": 8
+    }
+   },
+   {
+    "id": "agora-am",
+    "info": {
+     "calls": 702,
+     "tris": 6363099,
+     "geos": 2314,
+     "tex": 246,
+     "progs": 260
+    },
+    "still": {
+     "n": 162,
+     "p50": 6.6,
+     "p95": 9.5,
+     "max": 25.7,
+     "over33": 0
+    },
+    "spin": {
+     "n": 191,
+     "p50": 11.3,
+     "p95": 29,
+     "max": 35,
+     "over33": 2
+    }
+   }
+  ],
+  "readyMs": 52617,
+  "boot": {
+   "engineAndTerrainInit": 534.8,
+   "buildTerrain": 1180.4,
+   "buildMonuments": 5005.4,
+   "buildAcropolis": 7012,
+   "buildWallsAndRoads": 8269.1,
+   "buildNeighborhoods": 9934.8,
+   "buildLivingProps": 10878.3,
+   "buildCrowds": 11169,
+   "waitAllAssets": 12930.3,
+   "prewarmInteriors": 12930.3,
+   "precompileShaders": 52420.2,
+   "firstFrameDone": 52439
+  },
+  "requests": 818,
+  "MB": 142.6,
+  "ext": {
+   "?": [
+    205,
+    0
+   ],
+   "css": [
+    1,
+    0
+   ],
+   "jpg": [
+    18,
+    25.2
+   ],
+   "js": [
+    483,
+    13.2
+   ],
+   "json": [
+    3,
+    0.1
+   ],
+   "bin": [
+    22,
+    26.3
+   ],
+   "webp": [
+    13,
+    15.5
+   ],
+   "hdr": [
+    1,
+    5.5
+   ],
+   "glb": [
+    71,
+    56.3
+   ],
+   "png": [
+    1,
+    0.6
+   ]
+  },
+  "big": [
+   [
+    7.1,
+    "external_assets/pbr/models/coastal_cliff_02.glb"
+   ],
+   [
+    5.9,
+    "external_assets/pbr/models/coastal_cliff_01.glb"
+   ],
+   [
+    5.5,
+    "external_assets/pbr/sky/sky_2k.hdr"
+   ],
+   [
+    4.6,
+    "external_assets/pbr/models/trees/plane_tree_a.glb"
+   ],
+   [
+    4.5,
+    "external_assets/pbr-web/stony_dirt_path/nor_gl.jpg"
+   ],
+   [
+    4.5,
+    "external_assets/pbr/models/trees/plane_tree_b.glb"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_core_2400m.bin"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_macro_30km.bin"
+   ],
+   [
+    4,
+    "external_assets/pbr/models/trees/stone_pine.glb"
+   ],
+   [
+    4,
+    "src/data/irradiance/agora-bounce.bin"
+   ],
+   [
+    3.9,
+    "external_assets/pbr/models/trees/cypress.glb"
+   ],
+   [
+    3.8,
+    "external_assets/pbr-web/gravel_floor/nor_gl.jpg"
+   ]
+  ],
+  "bad": [],
+  "heap": 1993,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)"
+ },
+ "lit2": {
+  "tag": "lit2",
+  "query": "",
+  "errors": [],
+  "stops": [
+   {
+    "id": "agora",
+    "info": {
+     "calls": 702,
+     "tris": 6363099,
+     "geos": 1678,
+     "tex": 229,
+     "progs": 260
+    },
+    "still": {
+     "n": 166,
+     "p50": 6.3,
+     "p95": 10.5,
+     "max": 52.3,
+     "over33": 1
+    },
+    "spin": {
+     "n": 203,
+     "p50": 10.2,
+     "p95": 28,
+     "max": 61.2,
+     "over33": 1
+    }
+   },
+   {
+    "id": "hephaisteion",
+    "info": {
+     "calls": 423,
+     "tris": 3319439,
+     "geos": 2084,
+     "tex": 240,
+     "progs": 260
+    },
+    "still": {
+     "n": 227,
+     "p50": 5.3,
+     "p95": 6.7,
+     "max": 8.4,
+     "over33": 0
+    },
+    "spin": {
+     "n": 222,
+     "p50": 8.8,
+     "p95": 30.5,
+     "max": 32.9,
+     "over33": 0
+    }
+   }
+  ],
+  "readyMs": 22471,
+  "boot": {
+   "engineAndTerrainInit": 1663.2,
+   "buildTerrain": 2329.2,
+   "buildMonuments": 6170.7,
+   "buildAcropolis": 8240.9,
+   "buildWallsAndRoads": 9624.7,
+   "buildNeighborhoods": 11312.9,
+   "buildLivingProps": 12567.3,
+   "buildCrowds": 12858.2,
+   "waitAllAssets": 15195.7,
+   "prewarmInteriors": 15195.7,
+   "precompileShaders": 19283.9,
+   "firstFrameDone": 19304.7
+  },
+  "requests": 818,
+  "MB": 142.6,
+  "ext": {
+   "?": [
+    205,
+    0
+   ],
+   "css": [
+    1,
+    0
+   ],
+   "jpg": [
+    18,
+    25.2
+   ],
+   "js": [
+    483,
+    13.2
+   ],
+   "json": [
+    3,
+    0.1
+   ],
+   "bin": [
+    22,
+    26.3
+   ],
+   "webp": [
+    13,
+    15.5
+   ],
+   "hdr": [
+    1,
+    5.5
+   ],
+   "glb": [
+    71,
+    56.3
+   ],
+   "png": [
+    1,
+    0.6
+   ]
+  },
+  "big": [
+   [
+    7.1,
+    "external_assets/pbr/models/coastal_cliff_02.glb"
+   ],
+   [
+    5.9,
+    "external_assets/pbr/models/coastal_cliff_01.glb"
+   ],
+   [
+    5.5,
+    "external_assets/pbr/sky/sky_2k.hdr"
+   ],
+   [
+    4.6,
+    "external_assets/pbr/models/trees/plane_tree_a.glb"
+   ],
+   [
+    4.5,
+    "external_assets/pbr-web/stony_dirt_path/nor_gl.jpg"
+   ],
+   [
+    4.5,
+    "external_assets/pbr/models/trees/plane_tree_b.glb"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_core_2400m.bin"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_macro_30km.bin"
+   ],
+   [
+    4,
+    "external_assets/pbr/models/trees/stone_pine.glb"
+   ],
+   [
+    4,
+    "src/data/irradiance/agora-bounce.bin"
+   ],
+   [
+    3.9,
+    "external_assets/pbr/models/trees/cypress.glb"
+   ],
+   [
+    3.8,
+    "external_assets/pbr-web/gravel_floor/nor_gl.jpg"
+   ]
+  ],
+  "bad": [],
+  "heap": 2357,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)"
+ },
+ "lit3": {
+  "tag": "lit3",
+  "query": "",
+  "errors": [],
+  "stops": [
+   {
+    "id": "tripods",
+    "info": {
+     "calls": 649,
+     "tris": 3569643,
+     "geos": 1407,
+     "tex": 221,
+     "progs": 260
+    },
+    "still": {
+     "n": 182,
+     "p50": 6.5,
+     "p95": 8.1,
+     "max": 9.5,
+     "over33": 0
+    },
+    "spin": {
+     "n": 232,
+     "p50": 10.5,
+     "p95": 14.6,
+     "max": 17.4,
+     "over33": 0
+    }
+   },
+   {
+    "id": "parthenon",
+    "info": {
+     "calls": 319,
+     "tris": 2256487,
+     "geos": 1551,
+     "tex": 224,
+     "progs": 260
+    },
+    "still": {
+     "n": 213,
+     "p50": 5.6,
+     "p95": 6.7,
+     "max": 7.9,
+     "over33": 0
+    },
+    "spin": {
+     "n": 199,
+     "p50": 10.1,
+     "p95": 14.1,
+     "max": 198.6,
+     "over33": 4
+    }
+   },
+   {
+    "id": "agora",
+    "info": {
+     "calls": 702,
+     "tris": 6363099,
+     "geos": 2076,
+     "tex": 240,
+     "progs": 260
+    },
+    "still": {
+     "n": 166,
+     "p50": 6.5,
+     "p95": 10.1,
+     "max": 26.4,
+     "over33": 0
+    },
+    "spin": {
+     "n": 189,
+     "p50": 11.1,
+     "p95": 29.2,
+     "max": 62.8,
+     "over33": 1
+    }
+   },
+   {
+    "id": "hephaisteion",
+    "info": {
+     "calls": 423,
+     "tris": 3319183,
+     "geos": 2286,
+     "tex": 246,
+     "progs": 260
+    },
+    "still": {
+     "n": 229,
+     "p50": 5.2,
+     "p95": 6.6,
+     "max": 8.6,
+     "over33": 0
+    },
+    "spin": {
+     "n": 202,
+     "p50": 9.6,
+     "p95": 31.9,
+     "max": 34.7,
+     "over33": 8
+    }
+   },
+   {
+    "id": "stoa",
+    "info": {
+     "calls": 418,
+     "tris": 3231098,
+     "geos": 2313,
+     "tex": 246,
+     "progs": 260
+    },
+    "still": {
+     "n": 220,
+     "p50": 5,
+     "p95": 7.6,
+     "max": 17.8,
+     "over33": 0
+    },
+    "spin": {
+     "n": 204,
+     "p50": 9.4,
+     "p95": 31.5,
+     "max": 34.8,
+     "over33": 5
+    }
+   },
+   {
+    "id": "agora-am",
+    "info": {
+     "calls": 702,
+     "tris": 6363099,
+     "geos": 2314,
+     "tex": 246,
+     "progs": 260
+    },
+    "still": {
+     "n": 168,
+     "p50": 6.6,
+     "p95": 10,
+     "max": 25.2,
+     "over33": 0
+    },
+    "spin": {
+     "n": 193,
+     "p50": 10.9,
+     "p95": 28.8,
+     "max": 35.1,
+     "over33": 1
+    }
+   }
+  ],
+  "readyMs": 54867,
+  "boot": {
+   "engineAndTerrainInit": 584.2,
+   "buildTerrain": 1234.5,
+   "buildMonuments": 5112.5,
+   "buildAcropolis": 7156.8,
+   "buildWallsAndRoads": 8429.9,
+   "buildNeighborhoods": 10152.5,
+   "buildLivingProps": 11141.7,
+   "buildCrowds": 11444,
+   "waitAllAssets": 13381.6,
+   "prewarmInteriors": 13381.7,
+   "precompileShaders": 54641.6,
+   "firstFrameDone": 54664
+  },
+  "requests": 818,
+  "MB": 142.6,
+  "ext": {
+   "?": [
+    205,
+    0
+   ],
+   "css": [
+    1,
+    0
+   ],
+   "jpg": [
+    18,
+    25.2
+   ],
+   "js": [
+    483,
+    13.2
+   ],
+   "json": [
+    3,
+    0.1
+   ],
+   "bin": [
+    22,
+    26.3
+   ],
+   "webp": [
+    13,
+    15.5
+   ],
+   "hdr": [
+    1,
+    5.5
+   ],
+   "glb": [
+    71,
+    56.3
+   ],
+   "png": [
+    1,
+    0.6
+   ]
+  },
+  "big": [
+   [
+    7.1,
+    "external_assets/pbr/models/coastal_cliff_02.glb"
+   ],
+   [
+    5.9,
+    "external_assets/pbr/models/coastal_cliff_01.glb"
+   ],
+   [
+    5.5,
+    "external_assets/pbr/sky/sky_2k.hdr"
+   ],
+   [
+    4.6,
+    "external_assets/pbr/models/trees/plane_tree_a.glb"
+   ],
+   [
+    4.5,
+    "external_assets/pbr-web/stony_dirt_path/nor_gl.jpg"
+   ],
+   [
+    4.5,
+    "external_assets/pbr/models/trees/plane_tree_b.glb"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_core_2400m.bin"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_macro_30km.bin"
+   ],
+   [
+    4,
+    "external_assets/pbr/models/trees/stone_pine.glb"
+   ],
+   [
+    4,
+    "src/data/irradiance/agora-bounce.bin"
+   ],
+   [
+    3.9,
+    "external_assets/pbr/models/trees/cypress.glb"
+   ],
+   [
+    3.8,
+    "external_assets/pbr-web/gravel_floor/nor_gl.jpg"
+   ]
+  ],
+  "bad": [],
+  "heap": 1993,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)"
+ },
+ "final": {
+  "tag": "final",
+  "query": "",
+  "errors": [],
+  "stops": [
+   {
+    "id": "agora",
+    "info": {
+     "calls": 702,
+     "tris": 6363099,
+     "geos": 1678,
+     "tex": 229,
+     "progs": 260
+    },
+    "still": {
+     "n": 166,
+     "p50": 6.5,
+     "p95": 9.2,
+     "max": 34.4,
+     "over33": 1
+    },
+    "spin": {
+     "n": 182,
+     "p50": 11.4,
+     "p95": 30.6,
+     "max": 81.1,
+     "over33": 1
+    }
+   },
+   {
+    "id": "hephaisteion",
+    "info": {
+     "calls": 423,
+     "tris": 3319439,
+     "geos": 2082,
+     "tex": 240,
+     "progs": 260
+    },
+    "still": {
+     "n": 221,
+     "p50": 5.4,
+     "p95": 6.7,
+     "max": 8.2,
+     "over33": 0
+    },
+    "spin": {
+     "n": 204,
+     "p50": 9.4,
+     "p95": 32,
+     "max": 33.9,
+     "over33": 4
+    }
+   },
+   {
+    "id": "agora-am",
+    "info": {
+     "calls": 702,
+     "tris": 6363099,
+     "geos": 2120,
+     "tex": 240,
+     "progs": 260
+    },
+    "still": {
+     "n": 164,
+     "p50": 6.7,
+     "p95": 8.6,
+     "max": 24.7,
+     "over33": 0
+    },
+    "spin": {
+     "n": 201,
+     "p50": 11,
+     "p95": 28.8,
+     "max": 31.5,
+     "over33": 0
+    }
+   }
+  ],
+  "readyMs": 17872,
+  "boot": {
+   "engineAndTerrainInit": 336,
+   "buildTerrain": 988.2,
+   "buildMonuments": 4901.6,
+   "buildAcropolis": 6951.4,
+   "buildWallsAndRoads": 8229.1,
+   "buildNeighborhoods": 9938.1,
+   "buildLivingProps": 10891.9,
+   "buildCrowds": 11191.4,
+   "waitAllAssets": 13295.8,
+   "prewarmInteriors": 13295.8,
+   "precompileShaders": 17646,
+   "firstFrameDone": 17665.5
+  },
+  "requests": 818,
+  "MB": 142.6,
+  "ext": {
+   "?": [
+    205,
+    0
+   ],
+   "css": [
+    1,
+    0
+   ],
+   "jpg": [
+    18,
+    25.2
+   ],
+   "js": [
+    483,
+    13.2
+   ],
+   "json": [
+    3,
+    0.1
+   ],
+   "bin": [
+    22,
+    26.3
+   ],
+   "webp": [
+    13,
+    15.5
+   ],
+   "hdr": [
+    1,
+    5.5
+   ],
+   "glb": [
+    71,
+    56.3
+   ],
+   "png": [
+    1,
+    0.6
+   ]
+  },
+  "big": [
+   [
+    7.1,
+    "external_assets/pbr/models/coastal_cliff_02.glb"
+   ],
+   [
+    5.9,
+    "external_assets/pbr/models/coastal_cliff_01.glb"
+   ],
+   [
+    5.5,
+    "external_assets/pbr/sky/sky_2k.hdr"
+   ],
+   [
+    4.6,
+    "external_assets/pbr/models/trees/plane_tree_a.glb"
+   ],
+   [
+    4.5,
+    "external_assets/pbr-web/stony_dirt_path/nor_gl.jpg"
+   ],
+   [
+    4.5,
+    "external_assets/pbr/models/trees/plane_tree_b.glb"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_core_2400m.bin"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_macro_30km.bin"
+   ],
+   [
+    4,
+    "external_assets/pbr/models/trees/stone_pine.glb"
+   ],
+   [
+    4,
+    "src/data/irradiance/agora-bounce.bin"
+   ],
+   [
+    3.9,
+    "external_assets/pbr/models/trees/cypress.glb"
+   ],
+   [
+    3.8,
+    "external_assets/pbr-web/gravel_floor/nor_gl.jpg"
+   ]
+  ],
+  "bad": [],
+  "heap": 2748,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)"
+ },
+ "warm2": {
+  "tag": "warm2",
+  "query": "",
+  "errors": [],
+  "stops": [
+   {
+    "id": "parthenon",
+    "info": {
+     "calls": 319,
+     "tris": 2256487,
+     "geos": 1507,
+     "tex": 223,
+     "progs": 260
+    },
+    "still": {
+     "n": 226,
+     "p50": 5.2,
+     "p95": 6.3,
+     "max": 7.1,
+     "over33": 0
+    },
+    "spin": {
+     "n": 218,
+     "p50": 11.2,
+     "p95": 14.3,
+     "max": 31.1,
+     "over33": 0
+    }
+   },
+   {
+    "id": "stoa",
+    "info": {
+     "calls": 418,
+     "tris": 3231098,
+     "geos": 2005,
+     "tex": 235,
+     "progs": 260
+    },
+    "still": {
+     "n": 214,
+     "p50": 5.2,
+     "p95": 7,
+     "max": 25.6,
+     "over33": 0
+    },
+    "spin": {
+     "n": 189,
+     "p50": 9.8,
+     "p95": 33,
+     "max": 34.4,
+     "over33": 9
+    }
+   }
+  ],
+  "readyMs": 20620,
+  "boot": {
+   "engineAndTerrainInit": 1370.7,
+   "buildTerrain": 2036.9,
+   "buildMonuments": 5930,
+   "buildAcropolis": 7971.2,
+   "buildWallsAndRoads": 9267.4,
+   "buildNeighborhoods": 10952,
+   "buildLivingProps": 11914.7,
+   "buildCrowds": 12263.6,
+   "waitAllAssets": 14708,
+   "prewarmInteriors": 14708.2,
+   "precompileShaders": 19078.4,
+   "firstFrameDone": 19099.5
+  },
+  "requests": 818,
+  "MB": 142.6,
+  "ext": {
+   "?": [
+    205,
+    0
+   ],
+   "css": [
+    1,
+    0
+   ],
+   "jpg": [
+    18,
+    25.2
+   ],
+   "js": [
+    483,
+    13.2
+   ],
+   "json": [
+    3,
+    0.1
+   ],
+   "bin": [
+    22,
+    26.3
+   ],
+   "webp": [
+    13,
+    15.5
+   ],
+   "hdr": [
+    1,
+    5.5
+   ],
+   "glb": [
+    71,
+    56.3
+   ],
+   "png": [
+    1,
+    0.6
+   ]
+  },
+  "big": [
+   [
+    7.1,
+    "external_assets/pbr/models/coastal_cliff_02.glb"
+   ],
+   [
+    5.9,
+    "external_assets/pbr/models/coastal_cliff_01.glb"
+   ],
+   [
+    5.5,
+    "external_assets/pbr/sky/sky_2k.hdr"
+   ],
+   [
+    4.6,
+    "external_assets/pbr/models/trees/plane_tree_a.glb"
+   ],
+   [
+    4.5,
+    "external_assets/pbr-web/stony_dirt_path/nor_gl.jpg"
+   ],
+   [
+    4.5,
+    "external_assets/pbr/models/trees/plane_tree_b.glb"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_core_2400m.bin"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_macro_30km.bin"
+   ],
+   [
+    4,
+    "external_assets/pbr/models/trees/stone_pine.glb"
+   ],
+   [
+    4,
+    "src/data/irradiance/agora-bounce.bin"
+   ],
+   [
+    3.9,
+    "external_assets/pbr/models/trees/cypress.glb"
+   ],
+   [
+    3.8,
+    "external_assets/pbr-web/gravel_floor/nor_gl.jpg"
+   ]
+  ],
+  "bad": [],
+  "heap": 2740,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)"
+ },
+ "cold-head": {
+  "tag": "cold-head",
+  "query": "",
+  "errors": [],
+  "stops": [],
+  "readyMs": 59075,
+  "boot": {
+   "engineAndTerrainInit": 1326.9,
+   "buildTerrain": 2003,
+   "buildMonuments": 5912.1,
+   "buildAcropolis": 7945.7,
+   "buildWallsAndRoads": 9223.2,
+   "buildNeighborhoods": 10887.3,
+   "buildLivingProps": 11882.1,
+   "buildCrowds": 12188.9,
+   "waitAllAssets": 14648.4,
+   "prewarmInteriors": 14648.4,
+   "precompileShaders": 55567.2,
+   "firstFrameDone": 55587.3
+  },
+  "requests": 817,
+  "MB": 138.6,
+  "ext": {
+   "?": [
+    205,
+    0
+   ],
+   "css": [
+    1,
+    0
+   ],
+   "jpg": [
+    18,
+    25.2
+   ],
+   "js": [
+    483,
+    13.2
+   ],
+   "json": [
+    3,
+    0.1
+   ],
+   "bin": [
+    21,
+    22.3
+   ],
+   "webp": [
+    13,
+    15.5
+   ],
+   "hdr": [
+    1,
+    5.5
+   ],
+   "glb": [
+    71,
+    56.3
+   ],
+   "png": [
+    1,
+    0.6
+   ]
+  },
+  "big": [
+   [
+    7.1,
+    "external_assets/pbr/models/coastal_cliff_02.glb"
+   ],
+   [
+    5.9,
+    "external_assets/pbr/models/coastal_cliff_01.glb"
+   ],
+   [
+    5.5,
+    "external_assets/pbr/sky/sky_2k.hdr"
+   ],
+   [
+    4.6,
+    "external_assets/pbr/models/trees/plane_tree_a.glb"
+   ],
+   [
+    4.5,
+    "external_assets/pbr-web/stony_dirt_path/nor_gl.jpg"
+   ],
+   [
+    4.5,
+    "external_assets/pbr/models/trees/plane_tree_b.glb"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_core_2400m.bin"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_macro_30km.bin"
+   ],
+   [
+    4,
+    "external_assets/pbr/models/trees/stone_pine.glb"
+   ],
+   [
+    3.9,
+    "external_assets/pbr/models/trees/cypress.glb"
+   ],
+   [
+    3.8,
+    "external_assets/pbr-web/gravel_floor/nor_gl.jpg"
+   ],
+   [
+    3.7,
+    "external_assets/pbr/models/boulder_01.glb"
+   ]
+  ],
+  "bad": [],
+  "heap": 2001,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)"
+ },
+ "cold-now": {
+  "tag": "cold-now",
+  "query": "",
+  "errors": [],
+  "stops": [],
+  "readyMs": 61990,
+  "boot": {
+   "engineAndTerrainInit": 1404.8,
+   "buildTerrain": 2075.2,
+   "buildMonuments": 6009.2,
+   "buildAcropolis": 8079.9,
+   "buildWallsAndRoads": 9372.4,
+   "buildNeighborhoods": 11117.6,
+   "buildLivingProps": 12108.3,
+   "buildCrowds": 12504.5,
+   "waitAllAssets": 15050.1,
+   "prewarmInteriors": 15050.1,
+   "precompileShaders": 57917,
+   "firstFrameDone": 57937.8
+  },
+  "requests": 818,
+  "MB": 142.6,
+  "ext": {
+   "?": [
+    205,
+    0
+   ],
+   "css": [
+    1,
+    0
+   ],
+   "jpg": [
+    18,
+    25.2
+   ],
+   "js": [
+    483,
+    13.2
+   ],
+   "json": [
+    3,
+    0.1
+   ],
+   "bin": [
+    22,
+    26.3
+   ],
+   "webp": [
+    13,
+    15.5
+   ],
+   "hdr": [
+    1,
+    5.5
+   ],
+   "glb": [
+    71,
+    56.3
+   ],
+   "png": [
+    1,
+    0.6
+   ]
+  },
+  "big": [
+   [
+    7.1,
+    "external_assets/pbr/models/coastal_cliff_02.glb"
+   ],
+   [
+    5.9,
+    "external_assets/pbr/models/coastal_cliff_01.glb"
+   ],
+   [
+    5.5,
+    "external_assets/pbr/sky/sky_2k.hdr"
+   ],
+   [
+    4.6,
+    "external_assets/pbr/models/trees/plane_tree_a.glb"
+   ],
+   [
+    4.5,
+    "external_assets/pbr-web/stony_dirt_path/nor_gl.jpg"
+   ],
+   [
+    4.5,
+    "external_assets/pbr/models/trees/plane_tree_b.glb"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_core_2400m.bin"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_macro_30km.bin"
+   ],
+   [
+    4,
+    "external_assets/pbr/models/trees/stone_pine.glb"
+   ],
+   [
+    4,
+    "src/data/irradiance/agora-bounce.bin"
+   ],
+   [
+    3.9,
+    "external_assets/pbr/models/trees/cypress.glb"
+   ],
+   [
+    3.8,
+    "external_assets/pbr-web/gravel_floor/nor_gl.jpg"
+   ]
+  ],
+  "bad": [],
+  "heap": 2013,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)"
+ },
+ "wide": {
+  "tag": "wide",
+  "query": "",
+  "errors": [],
+  "stops": [
+   {
+    "id": "zeusporch",
+    "info": {
+     "calls": 441,
+     "tris": 3461650,
+     "geos": 1623,
+     "tex": 225,
+     "progs": 260
+    },
+    "still": {
+     "n": 216,
+     "p50": 5.1,
+     "p95": 7.9,
+     "max": 17.1,
+     "over33": 0
+    },
+    "spin": {
+     "n": 191,
+     "p50": 10,
+     "p95": 31.4,
+     "max": 60.2,
+     "over33": 7
+    }
+   },
+   {
+    "id": "royal",
+    "info": {
+     "calls": 475,
+     "tris": 3846112,
+     "geos": 2095,
+     "tex": 240,
+     "progs": 260
+    },
+    "still": {
+     "n": 231,
+     "p50": 5.1,
+     "p95": 6.7,
+     "max": 16.8,
+     "over33": 0
+    },
+    "spin": {
+     "n": 223,
+     "p50": 8.8,
+     "p95": 32.3,
+     "max": 34.7,
+     "over33": 9
+    }
+   },
+   {
+    "id": "tholos",
+    "info": {
+     "calls": 494,
+     "tris": 3923475,
+     "geos": 2112,
+     "tex": 240,
+     "progs": 260
+    },
+    "still": {
+     "n": 212,
+     "p50": 5.3,
+     "p95": 6.8,
+     "max": 23.2,
+     "over33": 0
+    },
+    "spin": {
+     "n": 176,
+     "p50": 11,
+     "p95": 32.1,
+     "max": 129.7,
+     "over33": 4
+    }
+   },
+   {
+    "id": "poikile",
+    "info": {
+     "calls": 354,
+     "tris": 2211692,
+     "geos": 2122,
+     "tex": 242,
+     "progs": 260
+    },
+    "still": {
+     "n": 270,
+     "p50": 4.3,
+     "p95": 5.7,
+     "max": 6.7,
+     "over33": 0
+    },
+    "spin": {
+     "n": 227,
+     "p50": 8.7,
+     "p95": 28.5,
+     "max": 34.6,
+     "over33": 3
+    }
+   }
+  ],
+  "readyMs": 18517,
+  "boot": {
+   "engineAndTerrainInit": 726.8,
+   "buildTerrain": 1394,
+   "buildMonuments": 5361.6,
+   "buildAcropolis": 7462.2,
+   "buildWallsAndRoads": 8775.9,
+   "buildNeighborhoods": 10512.2,
+   "buildLivingProps": 11452.9,
+   "buildCrowds": 11754.8,
+   "waitAllAssets": 14152,
+   "prewarmInteriors": 14152.1,
+   "precompileShaders": 18272.9,
+   "firstFrameDone": 18292.2
+  },
+  "requests": 818,
+  "MB": 142.6,
+  "ext": {
+   "?": [
+    205,
+    0
+   ],
+   "css": [
+    1,
+    0
+   ],
+   "jpg": [
+    18,
+    25.2
+   ],
+   "js": [
+    483,
+    13.2
+   ],
+   "json": [
+    3,
+    0.1
+   ],
+   "bin": [
+    22,
+    26.3
+   ],
+   "webp": [
+    13,
+    15.5
+   ],
+   "hdr": [
+    1,
+    5.5
+   ],
+   "glb": [
+    71,
+    56.3
+   ],
+   "png": [
+    1,
+    0.6
+   ]
+  },
+  "big": [
+   [
+    7.1,
+    "external_assets/pbr/models/coastal_cliff_02.glb"
+   ],
+   [
+    5.9,
+    "external_assets/pbr/models/coastal_cliff_01.glb"
+   ],
+   [
+    5.5,
+    "external_assets/pbr/sky/sky_2k.hdr"
+   ],
+   [
+    4.6,
+    "external_assets/pbr/models/trees/plane_tree_a.glb"
+   ],
+   [
+    4.5,
+    "external_assets/pbr-web/stony_dirt_path/nor_gl.jpg"
+   ],
+   [
+    4.5,
+    "external_assets/pbr/models/trees/plane_tree_b.glb"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_core_2400m.bin"
+   ],
+   [
+    4.2,
+    "external_assets/terrain/athens_macro_30km.bin"
+   ],
+   [
+    4,
+    "external_assets/pbr/models/trees/stone_pine.glb"
+   ],
+   [
+    4,
+    "src/data/irradiance/agora-bounce.bin"
+   ],
+   [
+    3.9,
+    "external_assets/pbr/models/trees/cypress.glb"
+   ],
+   [
+    3.8,
+    "external_assets/pbr-web/gravel_floor/nor_gl.jpg"
+   ]
+  ],
+  "bad": [],
+  "heap": 2024,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)"
+ }
+}

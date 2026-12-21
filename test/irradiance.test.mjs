@@ -123,6 +123,35 @@ test('terrain-relative probe coefficients and ground atlas occupy disjoint GPU t
   field.dispose();surface.dispose();
 });
 
+test('the Agora field is fine enough to separate its porches and loads as the fifth volume',()=>{
+  const agora=decodeRegion(new Uint8Array(readFileSync(new URL('../src/data/irradiance/agora-bounce.bin',import.meta.url))).buffer);
+  assert.equal(agora.samples,768);
+  assert.equal(agora.bounces,5);
+  for(const step of agora.step)assert.ok(step<=2.001);
+  assert.deepEqual(agora.sun,regions[0].sun);
+  for(const site of ['hephaisteion','stoa_zeus','royal_stoa','stoa_poikile','tholos','altar_twelve_gods']){
+    const [x,z]=MONUMENTS_406BCE[site].enu;
+    assert.ok(x>agora.origin[0]+15&&x<agora.origin[0]+agora.step[0]*(agora.nx-1)-15,site);
+    assert.ok(z>agora.origin[2]+15&&z<agora.origin[2]+agora.step[2]*(agora.nz-1)-15,site);
+  }
+  for(const array of [agora.light,agora.probes])assert.ok(array.every(x=>(x&0x7c00)!==0x7c00));
+  const {field,surface,meta}=packFields([...regions,agora]),m=new MeshStandardMaterial();
+  assert.equal(meta.at(-1).lm.z,3);
+  // The offset belongs to this field alone. The older ones sample as before.
+  assert.ok(meta.every(g=>g.bias===0));
+  const wide=packFields([{...agora,bias:1.5}]);
+  assert.equal(wide.meta[0].bias,1.5);
+  wide.field.dispose();wide.surface.dispose();
+  let black=0;
+  for(let i=0;i<agora.nx*agora.ny*agora.nz;i++)if(DataUtils.fromHalfFloat(agora.probes[16*i+1])===0)black++;
+  assert.ok(black/(agora.nx*agora.ny*agora.nz)<.005,'buried probes '+black);
+  attachBouncedLight(m,{});
+  const shader={uniforms:{},fragmentShader:'#include <common>\n#include <lights_fragment_end>'};
+  m.onBeforeCompile(shader);
+  assert.match(shader.fragmentShader,/agGrid\[5\]/);
+  field.dispose();surface.dispose();m.dispose();
+});
+
 test('truncated or misversioned bakes are rejected before upload',()=>{
   assert.throws(()=>decodeRegion(files[0].slice(0,75)),/Truncated/);
   assert.throws(()=>decodeRegion(files[1].slice(0,-2)),/Invalid/);

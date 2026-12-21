@@ -274,7 +274,7 @@ test('projected height follows optical zoom and actual target size with a one-pi
   const f=fixture();
   f.shot(36);
   assert.equal(f.draw(),geometry);
-  assert.equal(profileFrame(f).triangles,282744);
+  assert.equal(profileFrame(f).triangles,270776);
   f.shot(45);
   const low=f.draw();
   assert.notEqual(low,geometry);

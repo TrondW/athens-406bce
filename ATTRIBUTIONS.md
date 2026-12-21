@@ -42,6 +42,8 @@ To keep this repository **100% MIT-licensed** while supporting the highest possi
 - **ASCSA Public ArcGIS Online Layers:** CC BY (`ascsa.edu.gr` / `agora.ascsa.net`).
 - **`ericflo/webgpu-virtual-mesh` (if integrated/referenced):** Apache-2.0 (`github.com/ericflo/webgpu-virtual-mesh`).
 
+- **Microsoft Rocketbox Avatar Library:** Copyright (c) 2020 Microsoft, [MIT License](https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md), commit `0943055db6ec570bcef9f2c8b41c9e5467c808f9`. Four bodies (`Sports_Male_01`, `Sports_Male_03`, `Sports_Male_04`, `Sports_Female_01`) and twelve animation clips in gitignored `external_assets/rocketbox/`, with the licence file. `pipeline/build_people.py` converts them to `external_assets/people-web/`. The licence text must accompany any published copy. Their modern clothing is to be replaced by Greek dress modelled for this project.
+
 ### Tier B — Open-Culture / Non-Commercial / ShareAlike (External Runtime Only — Never Committed to MIT Repo)
 - **FABDEM (v1.2):** CC BY-NC-SA 4.0 (University of Bristol / Fathom; bare-earth 30 m DTM).
 - **OpenStreetMap (Overpass API ruin footprints):** ODbL 1.0 (`openstreetmap.org`).

@@ -2940,7 +2940,7 @@ export function buildAcropolisSculptures() {
   root.add(buildHephaisteionPediments());
   root.add(buildAcropolisStatuaryAndHonorifics());
   root.add(buildAcropolisBraziers());
-  root.add(buildAcropolisPlanterUrns());
+  if (fantasy) root.add(buildAcropolisPlanterUrns());
   root.add(buildAgoraHeroZeusStatue());
   root.add(buildAgoraEponymousHeroesStatues());
   root.add(buildAgoraTyrannicidesMonument());

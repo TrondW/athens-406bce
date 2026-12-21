@@ -20,7 +20,7 @@ import { cliffPlanting, fitRockScan, groundSprays, oatTussock, scanParts } from 
 import { distantTrunk, secondaryBark, seatPineRoots, seatPlaneTwigs, nestBroadleafSprays } from './tree-roots.js';
 import {buildOliveStand} from './olive-stand.js';
 import {fitOliveWalks} from './olive-stand-access.js';
-import {getPbrSet} from '../materials/pbr_textures.js';
+import {getPbrSet,mapUrls} from '../materials/pbr_textures.js';
 import {pineFrame,pineProfiles} from './pine-canopy.js';
 import {cypressSprays,cypressStem,tuckCypressSpray,cypressProfiles,cypressFrame} from './cypress-sprays.js';
 import {gymnasiumPlanting} from './gymnasium-groves.js';
@@ -93,8 +93,8 @@ function getPlatanusBarkTextures() {
     return t;
   };
   _platanusBarkTex = {
-    map: load('/external_assets/pbr/bark_platanus/diff.jpg', true),
-    normalMap: load('/external_assets/pbr/bark_platanus/nor_gl.jpg', false),
+    map: load(mapUrls('bark_platanus', 'diff')[0], true),
+    normalMap: load(mapUrls('bark_platanus', 'nor_gl')[0], false),
     roughnessMap: load('/external_assets/pbr/bark_platanus/rough.jpg', false),
   };
   return _platanusBarkTex;
