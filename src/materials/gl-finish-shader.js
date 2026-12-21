@@ -901,10 +901,10 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     // Stagger tall vertical retaining faces (e.g. Peripatos analemmata behind the
     // Theatre of Dionysus) into weathered Attic limestone ashlar courses matching
     // the warm ochre Acropolis cliff, leaving horizontal road curbs untouched.
-    float rowY=vAfWorld.y+.042*sin(along*.93)+.028*sin(vAfWorld.x*.61+vAfWorld.z*.47);
+    float rowY=vAfWorld.y+.032*sin(along*.93)+.020*sin(vAfWorld.x*.61+vAfWorld.z*.47);
     float rowIdx=floor(rowY/.54);
     float courseW=max(.001,fwidth(rowY));
-    float courseLossy=1.-smoothstep(.04,.40,courseW);
+    float courseLossy=1.-smoothstep(.025,.20,courseW);
     float courseJ=afJoint(rowY,.54,.014,courseW)*wallSide*courseLossy;
     float stagger=mod(rowIdx,2.)*.575;
     float runStag=mix(run,run+stagger,wallSide);
@@ -913,15 +913,16 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     float lossy=1.-smoothstep(.06,.59,width);
     float chisel=afJoint(runStag,1.15,.033+.027*stain,width)*lossy;
     float blockHash=fract(23.71*fract(.371*floor(runStag/1.15)+.53+.19*rowIdx*wallSide))-.5;
-    float wallDetail=courseLossy*(.35+.65*detail);
-    float strata=(sin(rowY*3.2+wash*2.4)*.5+sin(rowY*7.1-pores*2.0)*.2)*wallDetail;
+    float wallDetail=courseLossy*(.40+.60*detail);
+    float strata=(sin(rowY*3.2+wash*2.1)*.45+sin(rowY*6.8-pores*1.6)*.18)*wallDetail;
     float trough=gutter*(1.-smoothstep(.14,.46,abs(vAfUV.x-.5)));
     float silt=trough*clamp(.70+.84*wash+.43*pores,.14,1.);
-    colorScale*=vec3(1.)+blockHash*lossy*mix(vec3(.32,.41,.53),vec3(.16,.18,.18),wallSide)-vec3(.27,.33,.41)*silt;
-    vec3 cliffTint=vec3(1.18,1.02,.81)*(1.+.07*strata+.12*(wash-.5)*wallDetail-.06*pores*wallDetail);
-    colorScale=mix(colorScale,colorScale*cliffTint,wallSide*.82);
-    colorScale*=1.-.58*joint-.44*courseJ-.18*chisel;
-    relief-=.006*chisel+.004*joint+.007*courseJ+.0025*strata*wallSide;
+    vec3 blockVar=mix(vec3(.32,.41,.53)*lossy,vec3(.08,.08,.07)*wallDetail,wallSide);
+    colorScale*=vec3(1.)+blockHash*blockVar-vec3(.27,.33,.41)*silt;
+    vec3 cliffTint=vec3(1.19,1.03,.82)*(1.+.045*strata+.065*(wash-.5)*wallDetail-.03*pores*wallDetail);
+    colorScale=mix(colorScale,colorScale*cliffTint,wallSide*.84);
+    colorScale*=1.-mix(.58,.36,wallSide)*joint-.30*courseJ-.18*chisel;
+    relief-=.006*chisel+.004*joint+.005*courseJ+.0018*strata*wallSide;
     // The curb's top bevel ends at u=.34 and .66. Channel returns
     // start at u=0 and 1. Let drifts soften the foot of each face and
     // climb the lip in patches, sharing their position with the road.

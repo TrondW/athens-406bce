@@ -310,6 +310,14 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
         mesh.visible = false;
       }
       worldRoot.traverseVisible(obj => {
+        // Skip low ground-cover tufts/stubble/wildflowers in planar reflections:
+        // invisible in rippling canal reflections, yet entering tiles trigger
+        // synchronous GPU upload stalls inside water capture().
+        if (obj.name && /^(?:roadside|street-grass|field-stubble)--|^neighborhoods:terrace-margins:|^attica-(?:hero-3d-grass|wildflower|lavender|fern|grass-cards|maquis-cards)|^r47-citywide-dry-straw|^demosion_sema-verge-oats|^athens-loose-pebbles/.test(obj.name)) {
+          hidden.push(obj);
+          obj.visible = false;
+          return;
+        }
         if (!obj.isMesh || obj.children.length) return;
         const bounds = obj.isInstancedMesh ? obj.boundingSphere : obj.geometry.boundingSphere;
         if (!bounds) return;
