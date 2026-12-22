@@ -314,7 +314,7 @@ export function waitForMuseumScans() {
   return Promise.all([..._scanGeoCache.values(),hermHeads,summitHermHeads]);
 }
 
-function loadMuseumScanGeometry(url) {
+export function loadMuseumScanGeometry(url) {
   if (_scanGeoCache.has(url)) return _scanGeoCache.get(url);
   const p = new Promise((resolve) => {
     _gltfLoader.load(

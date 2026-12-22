@@ -25,7 +25,7 @@ import {plainWeave,wovenMaterial} from '../arch/woven-cloth.js';
 import {buildDionysosAuditorium,dionysosSeatingPlan,orchestraTint} from '../arch/dionysos-auditorium.js';
 import {buildDionysosSkene} from '../arch/dionysos-skene.js';
 import {buildArchaicDionysus} from '../arch/dionysos-temple.js';
-import {buildHephaisteion,hephaisteionLevel,hephaisteionCourt,hephaisteionAltarLevel} from '../arch/hephaisteion.js';
+import {buildHephaisteion,hephaisteionLevel,hephaisteionCourt,hephaisteionAltarLevel,hephaisteionPlan} from '../arch/hephaisteion.js';
 import {ilissosOptions} from '../arch/ilissos.js';
 import {carveIlissos,dressIlissosFlutes} from '../arch/ilissos-relief.js';
 import { ensureStoneUV } from '../arch/temple-distance.js';
@@ -69,7 +69,7 @@ import { bronzeMaterial, goldMaterial, patinaBronzeMaterial } from '../materials
 import { drawBanner } from '../props/bannerArt.js';
 import { heightAt, slopeAt, isWater } from './athens_heightfield.js';
 import { buildAtticaFlora } from './athens_flora.js';
-import { getSculptedFigureGeometry, getSculptedCaryatidMaterial, registerCaryatidMesh, caryatidPair } from './athens_sculptures.js';
+import { getSculptedFigureGeometry, getSculptedCaryatidMaterial, registerCaryatidMesh, caryatidPair, loadMuseumScanGeometry } from './athens_sculptures.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 import { bearingToRotY } from '../geo/enu.js';
 import { mulberry32 } from '../core/rng.js';
@@ -5518,6 +5518,61 @@ export function buildHephaisteionTerrace(figures = null){
   addDoricPolychromyBands(grp, s.W, s.L, s.colH, 6, 13, 13.5,
     {roofOrnaments:true,hephaisteion:!fantasy,emblems:fantasy,figures});
   addCofferedPorticoCeiling(grp, s.W - 2.0, s.L - 2.0, s.colH + 0.12, marbleMaterial({ variant: 'pentelic' }), marbleMaterial({ variant: 'pentelic' }), { step: 2.4, polychrome: true });
+
+  // Attested dark blue-grey Eleusinian limestone die cladding (IG I³ 472;
+  // Dinsmoor, Observations on the Hephaisteion: 3.086 x 1.303 m) +
+  // interpretive SMK Public Domain Mark 1.0 bronze cult statues standing in
+  // for Alkamenes' lost Athena & Hephaistos (421/0-416/5 BCE).
+  {
+    const hp = hephaisteionPlan();
+    const dieFloor = hp.floorY + 0.012;
+    const eleusMat = new THREE.MeshStandardMaterial({
+      name: 'Hephaisteion:eleusinian-cult-die',
+      color: 0x2b343e,
+      roughness: 0.78,
+      metalness: 0.04,
+    });
+    const die = new THREE.Mesh(new THREE.BoxGeometry(3.102, 0.798, 1.319), eleusMat);
+    die.name = 'Hephaisteion:eleusinian-die';
+    die.position.set(0, dieFloor + (0.175 + 0.973) * 0.5, hp.dais.z);
+    die.receiveShadow = true;
+    die.userData.noMerge = true;
+    grp.add(die);
+
+    const cultCapY = dieFloor + hp.dais.height;
+    const cultBronze = patinaBronzeMaterial({ color: new THREE.Color(0x4b402c), roughness: 0.40 });
+    const specs = [
+      // Standing draped bearded man (SMK KAS633, PD Mark 1.0) stands in for
+      // Alkamenes' calm standing Hephaistos; SMK KAS2128 for Athena Hephaistia.
+      ['Hephaisteion:cult-warrior',    '/external_assets/scans/sophocles_theatre.glb', -0.84, 2.46],
+      ['Hephaisteion:cult-athenaMini', '/external_assets/scans/athena_armed.glb',       0.84, 2.42],
+    ];
+    if (typeof window !== 'undefined') for (const [name, url, u, targetH] of specs) {
+      const m = grp.getObjectByName(name);
+      if (!m) continue;
+      loadMuseumScanGeometry(url).then((scan) => {
+        if (!scan) return;
+        const g = scan.clone();
+        g.computeBoundingBox();
+        const sz = g.boundingBox.getSize(new THREE.Vector3());
+        if (sz.y < 1e-4) return;
+        const sc = targetH / sz.y;
+        const seatY = cultCapY - g.boundingBox.min.y * sc;
+        m.geometry = g;
+        m.material = cultBronze;
+        m.userData.noMerge = true;
+        m.userData.basis = 'interpretive-smk-standin';
+        if (m.isInstancedMesh) {
+          m.setMatrixAt(0, new THREE.Matrix4().makeScale(sc, sc, sc).setPosition(u, seatY, hp.dais.z));
+          m.instanceMatrix.needsUpdate = true;
+          m.computeBoundingSphere();
+        } else {
+          m.scale.setScalar(sc);
+          m.position.set(u, seatY, hp.dais.z);
+        }
+      });
+    }
+  }
 
   // Sculpted Pentelic Marble Sacrifice Altar (Bomos) w/ Carved Scroll Volutes & Fluted Ritual Basin (Perirrhanterion)!
   {

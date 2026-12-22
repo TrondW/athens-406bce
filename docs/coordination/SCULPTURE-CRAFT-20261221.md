@@ -27,11 +27,11 @@
 
 ### 3. Hephaisteion Metopes, Friezes & Cult Statues
 - **Changed:**
-  - `src/world/athens_monuments.js`: Passed `figures` into `buildHephaisteionTerrace(figures)` and `addDoricPolychromyBands()`, replacing ALL 18 repeated square placeholder stamps (10 east + 4 north + 4 south) with sculpted polychrome high-relief figures, bronze chariot wheels, and rich madder-red metope grounds framed by Egyptian-blue triglyphs.
-- **Attested:** `IG I³ 472`; Thompson, *Hesperia* 18 (1949) (18 carved metopes: Labours of Herakles & Deeds of Theseus).
-- **Interpretation:** Reused relief casts and pigment scheme.
-- **Still weak:** Bespoke interior cult statues (Athena & Hephaistos by Alkamenes) and interior pronaos/opisthodomos Ionic friezes remain open.
-- **Evidence:** `sculpt-g3-before-east-metopes-20261221.png` vs `sculpt-g3-after-east-metopes-20261221.png` (`55–61 FPS`, `p50 16.4–18.1 ms`, `0` errors, `0` 404s); WebGL2 pediment polychromy verified in `sculpt-g3-v2-east-visitor-20261221.png` (`42 FPS`, `p50 24.0 ms`, `0` errors, `0` 404s). Milestone logged (`timeline.html`).
+  - `src/world/athens_monuments.js`: Passed `figures` into `buildHephaisteionTerrace(figures)` and `addDoricPolychromyBands()`, replacing ALL 18 repeated square placeholder stamps (10 east + 4 north + 4 south) with sculpted polychrome high-relief figures, bronze chariot wheels, and rich madder-red metope grounds framed by Egyptian-blue triglyphs. Upgraded the interior **cult statue group (`IG I³ 472`)** with dark blue-grey **Eleusinian limestone die cladding** (`3.086 × 1.303 m`, Dinsmoor) and in-place patinated bronze **`SMK KAS633` + `KAS2128`** museum scans (Public Domain Mark 1.0, labelled `interpretive-smk-standin` for Alkamenes' lost bronzes, guarded with `typeof window !== 'undefined'` for Node tests).
+- **Attested:** `IG I³ 472`; Thompson, *Hesperia* 18 (1949) (18 carved metopes: Labours of Herakles & Deeds of Theseus); Dinsmoor, *Observations on the Hephaisteion* (*Hesperia*, 3.086 × 1.303 m Eleusinian die).
+- **Interpretation:** Reused relief casts and pigment scheme; borrowed `SMK KAS633`/`KAS2128` bronze stand-ins for Alkamenes' lost Athena & Hephaistos (note: `KAS633` carries a small scroll box beside its right foot from the Roman Sophocles copy).
+- **Still weak:** Bespoke sculpts for Alkamenes' Athena & Hephaistos (replacing the borrowed stand-ins) and interior pronaos/opisthodomos Ionic friezes remain open.
+- **Evidence:** `sculpt-g3-before-east-metopes-20261221.png` vs `sculpt-g3-after-east-metopes-20261221.png` (`55–61 FPS`, `p50 16.4–18.1 ms`, `0` errors, `0` 404s); WebGL2 pediment polychromy verified in `sculpt-g3-v2-east-visitor-20261221.png` (`42 FPS`, `p50 24.0 ms`, `0` errors, `0` 404s); interior cult statue group verified in `sculpt-g3-cult-v2-cult-interior-20261222.png` and `sculpt-g3-cult-v2-cult-closeup-20261222.png` (`48–59 FPS`, `p50 16.8–20.6 ms`, `0` errors, `0` 404s, `test/hephaisteion.test.mjs` **14/14 PASS**). Milestone logged (`timeline.html`).
 
 ### 4. Temple of Athena Nike Frieze & Parapet
 - **Changed:**
