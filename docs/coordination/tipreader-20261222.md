@@ -1,0 +1,7 @@
+# Riverbank review · 22 December 2026
+
+Tipreader reviewed [bank79’s archived captures](bank79-steps.md) against the [previous return](riverreview-repeat-20261222.md). All 32 pairs match in recorded X, Z and yaw across 25 rush batches. At native scale in both populations, the bright dotted lines left of centre over the Ilissos are now continuous muted stems. The Eridanos foreground also holds together as it enters view. The revised tips look blunt at close range. No further mesh correction requested for that finding. The eight culms and attached lateral sprays are a modern analogy. Ancient stations remain conjectural. All 55 tests in the eight listed suites passed.
+
+[Architecture](evidence/bank79-steps-p0-report.json) and [inhabited](evidence/bank79-steps-p1-report.json) each record 16 already non-indexed warnings and no errors, failed resources or visibility changes. Across both rivers, adjacent tick intervals over 100 ms rose from 9/14 to 12/14 in architecture and 13/14 to 14/14 inhabited. The revised inhabited bend peaked at 466.7 ms. The [harness](evidence/bank79-steps.mjs) copies a canvas per step and resets the camera, so these timings cannot establish free-walk cost. It sets 16.2 and 17.75 without recording actual hours.
+
+Return pending a clean desk check (16 changed tasks and changed slice-people image 20261221T224951539Z). Record actual hours and compare the revised free walk without canvas copies for pacing before resubmission. No new browser session or runtime edits by this reviewer.

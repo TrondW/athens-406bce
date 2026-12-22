@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T03:49:31.994Z",
+  "task": "river-herb-form",
+  "who": "bank79",
+  "title": "Alternating both plant models on the same walk",
+  "paragraph": "On both rivers the slower frame times did not repeat at the 95th percentile when switching models in one renderer. The largest stalls occurred with either model. The new flower spikes retain their stems nearby. Thin tips still break into pixels against gravel on retreat.",
+  "image": "docs/coordination/visuals/bank79-retreat.png",
+  "caption": "21 December 2026. Eighth inhabited retreat frame at the bridge.",
+  "source": "docs/coordination/bank79-repeat.md",
+  "hash": "08acd39b244189e655cbebef0b7e2c8aeb152aa5bae1af1dc92b19898d313457"
+}

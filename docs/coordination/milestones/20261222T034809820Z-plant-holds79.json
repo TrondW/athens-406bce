@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T03:48:09.820Z",
+  "task": "plant-holds79",
+  "who": "herbarium79",
+  "title": "All six bark roughness channels match",
+  "paragraph": "The original file comparison detected a format change. Every green sample in the exported PNGs equals the prepared JPEG roughness channel. The other two channels are constant. Four distinct roughness patterns among six trees limit source identification. Independent review remains open.",
+  "image": "docs/coordination/visuals/plant-holds79-roughness-20261222.png",
+  "caption": "Green-channel minima and maxima from six 1024 by 1024 maps on 22 December 2026",
+  "source": "docs/coordination/plant-holds79-roughness.md",
+  "hash": "de3749fe7b6ee610942935b0e10debe5d53aaebbc8be81105f63481dd7951feb"
+}

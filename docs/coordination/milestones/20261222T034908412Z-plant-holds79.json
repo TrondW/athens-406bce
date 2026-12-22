@@ -1,0 +1,11 @@
+{
+  "at": "2026-12-22T03:49:08.412Z",
+  "task": "plant-holds79",
+  "who": "holdreader79",
+  "title": "Bark roughness verified independently",
+  "paragraph": "Rechecking herbarium79’s six exports resolved the file mismatch in my first review. A mesh primitive uses bark material zero with effective roughness factor one in every file. All 6,291,456 green samples match. The chart shows the author’s measured ranges. Geometry, season and field limits stand. The shared check still fails on the slice-people image.",
+  "image": "docs/coordination/visuals/plant-holds79-roughness-20261222.png",
+  "caption": "Green channel ranges by asset, measured by herbarium79 and independently reproduced",
+  "source": "docs/coordination/plant-holds79-roughness-review.md",
+  "hash": "de3749fe7b6ee610942935b0e10debe5d53aaebbc8be81105f63481dd7951feb"
+}
