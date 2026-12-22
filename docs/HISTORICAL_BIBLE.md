@@ -111,11 +111,15 @@ Athens 406 BCE uses a curated, museum-backed prop library so streets, sanctuarie
 
 ## Lost & Unlocated Places from Ancient Texts
 
-Eighteen ancient Athenian landmarks attested in primary texts (≤ 406 BCE or describing earlier/5th-century institutions) lack securely identified surviving ruins — including the **Prytaneion**, **Anakeion**, **Theseion** (distinct from the Hephaisteion), **Leokoreion**, **Stoa of the Herms**, **Pherrephattion**, **Boukoleion**, **Phreatto**, **Palladion**, **Delphinion**, **Eurysakeion**, **Kynosarges**, **Epilykeion**, **Thesmotheteion**, **Thesmophorion**, **Heros Iatros**, **Kodros/Neleus/Basile** (*IG* I³ 84, 418/7 BCE), and the **Semnai Theai**.
+Thirty-four ancient Athenian sites lack securely identified surviving ruins, split cleanly by epistemic tier (`D02` / `D13`):
 
-- **Registry & sources:** [lost_places_406bce.json](../data/manifests/lost_places_406bce.json) (every entry carries primary ancient citations, status `unlocated`/`disputed`/`vanished`, approximate district, `conjectural-unlocated` placement note, and linked `D18` artifact IDs).
-- **Interactive browser:** [LostPlaces.html](LostPlaces.html) (rebuilt via `node tools/build-lost-places.mjs`).
-- **Ready-to-place conjectural 3D kit:** [lost-places.js](../src/city/lost-places.js) (`buildLeokoreion()`, `buildStoaOfTheHerms()`, `buildPrytaneionHearth()`, `buildPhreattoDock()`), built with `RoundedBoxGeometry` (`D15`) and tagged `userData.conjectural = true` (`D13`). Never present any unlocated placement as `measured`.
+- **`18` attested-unlocated** sites named directly in primary texts (≤ 406 BCE or describing earlier/5th-century institutions), including the **Prytaneion**, **Anakeion**, **Theseion** (distinct from the Hephaisteion), **Leokoreion**, **Stoa of the Herms**, **Pherrephattion**, **Boukoleion**, **Phreatto**, **Palladion**, **Delphinion**, **Eurysakeion**, **Kynosarges**, **Epilykeion**, **Thesmotheteion**, **Thesmophorion**, **Heros Iatros**, **Kodros/Neleus/Basile** (*IG* I³ 84, 418/7 BCE), and the **Semnai Theai**.
+- **`16` hypothesized-conjectural** sites inferred from attested civic offices, late lexicographers, urban hydrology, or modern topographic hypotheses (*Agoranomeion*, *Metronomoi Pavilion*, *Poletai Auction Yard*, *Perischoinisma*, *Basileion*, *Archaia Agora*, *Kydathenaion Springhouse*, *Kuklos*, *Gynaikeia Agora*, *Archaic Ikria* ghost footprint, *Melite Hekataion*, *Kerameikos Clay-Settling Yard*, *Hieropoioi Court*, *Piraeus Deigma*, *Pentekoste Customs Wharf*, *Sitophylakes Grain Sheds*).
+
+- **Registry & sources:** [lost_places_406bce.json](../data/manifests/lost_places_406bce.json) (every entry carries primary citations, `tier`, `wave` 1–4, status, approximate district, `conjectural` placement note, and linked `D18` artifact IDs).
+- **4-Wave City Planner Plan:** [CITY_PLANNER_LOST_SITES_PLAN.md](CITY_PLANNER_LOST_SITES_PLAN.md) (zoning logic, terrain grading, bordered paving, and verification checklist).
+- **Interactive browser:** [LostPlaces.html](LostPlaces.html) (rebuilt via `node tools/build-lost-places.mjs`, filterable by Tier and Wave).
+- **Ready-to-place conjectural 3D kit:** [lost-places.js](../src/city/lost-places.js) (`buildLeokoreion()`, `buildStoaOfTheHerms()`, `buildPrytaneionHearth()`, `buildPhreattoDock()`), built with `RoundedBoxGeometry` (`D15`) and tagged `userData.conjectural = true` (`D13`). Never present any unlocated or hypothesized placement as `measured`.
 
 ## What enforcement covers
 

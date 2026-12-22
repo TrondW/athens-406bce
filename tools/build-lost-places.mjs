@@ -64,7 +64,9 @@ const html = `<!doctype html>
 <div class="controls">
   <input id="q" type="search" placeholder="Search name, Greek name, source, district…">
   <select id="type"><option value="">All types</option></select>
-  <select id="status"><option value="">All statuses</option><option value="unlocated">Unlocated</option><option value="disputed">Disputed</option><option value="vanished">Vanished</option></select>
+  <select id="tier"><option value="">All tiers</option><option value="attested-unlocated">Attested Unlocated</option><option value="hypothesized-conjectural">Hypothesized / Conjectural</option></select>
+  <select id="wave"><option value="">All waves</option><option value="1">Wave 1 — Agora Heart</option><option value="2">Wave 2 — Old Civic Quarter</option><option value="3">Wave 3 — Courts &amp; Demes</option><option value="4">Wave 4 — Suburbs &amp; Piraeus</option></select>
+  <select id="status"><option value="">All statuses</option><option value="unlocated">Unlocated</option><option value="disputed">Disputed</option><option value="vanished">Vanished</option><option value="hypothesized">Hypothesized</option></select>
   <select id="kit"><option value="">All entries</option><option value="built">3D Kit Ready</option><option value="plan">Plan Only</option></select>
 </div>
 <main id="grid"></main>
@@ -80,19 +82,23 @@ fill('type', uniq(items.map(i => i.type)));
 const builtCount = items.filter(i => i.reconstructionPlan?.builder).length;
 document.getElementById('stats').innerHTML = [
   ['Total Sites', items.length],
+  ['Attested Unlocated', items.filter(i => i.tier === 'attested-unlocated').length],
+  ['Hypothesized', items.filter(i => i.tier === 'hypothesized-conjectural').length],
   ['3D Kit Ready', builtCount],
-  ['Unlocated', items.filter(i => i.status === 'unlocated').length],
-  ['Disputed', items.filter(i => i.status === 'disputed').length],
-  ['Vanished', items.filter(i => i.status === 'vanished').length],
+  ['Waves', '1–4'],
 ].map(([k, v]) => \`<span class="stat">\${k}: <b>\${v}</b></span>\`).join('');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function render() {
   const q = document.getElementById('q').value.trim().toLowerCase();
   const ty = document.getElementById('type').value;
+  const ti = document.getElementById('tier').value;
+  const wa = document.getElementById('wave').value;
   const st = document.getElementById('status').value;
   const ki = document.getElementById('kit').value;
   const list = items.filter(i => {
     if (ty && i.type !== ty) return false;
+    if (ti && i.tier !== ti) return false;
+    if (wa && String(i.wave) !== wa) return false;
     if (st && i.status !== st) return false;
     if (ki === 'built' && !i.reconstructionPlan?.builder) return false;
     if (ki === 'plan' && i.reconstructionPlan?.builder) return false;
@@ -115,6 +121,8 @@ function render() {
       <div class="desc">\${esc(i.knownDetails)}</div>
       <div class="sources"><b>Primary texts:</b><ul>\${(i.ancientSources || []).map(s => \`<li>\${esc(s)}</li>\`).join('')}</ul></div>
       <div class="tags">
+        <span class="tag">Wave \${esc(i.wave || '?')}</span>
+        <span class="tag">\${esc(i.tier === 'hypothesized-conjectural' ? 'Hypothesized' : 'Attested')}</span>
         <span class="tag">\${esc(i.type)}</span>
         <span class="tag">\${esc(i.reconstructionPlan?.footprintM?.join(' × ') || '?')} m</span>
         \${(i.reconstructionPlan?.artifactIds || []).map(a => \`<span class="tag">D18: \${esc(a)}</span>\`).join('')}
@@ -125,7 +133,7 @@ function render() {
       </div>
     </article>\`).join('');
 }
-for (const id of ['q','type','status','kit']) {
+for (const id of ['q','type','tier','wave','status','kit']) {
   document.getElementById(id).addEventListener('input', render);
   document.getElementById(id).addEventListener('change', render);
 }
