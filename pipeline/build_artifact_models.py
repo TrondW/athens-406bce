@@ -137,16 +137,24 @@ def make_photo_material(name: str, photo_path: Path | None, medium: str, bump_st
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
     med = medium.lower()
-    if "bronze" in med:
+    is_bronze = "bronze" in med
+    is_stone = "marble" in med or "limestone" in med
+    if is_bronze:
         bsdf.inputs["Base Color"].default_value = (0.34, 0.28, 0.17, 1.0)
-        bsdf.inputs["Metallic"].default_value = 0.85
-        bsdf.inputs["Roughness"].default_value = 0.36
-    elif "marble" in med or "limestone" in med:
+        bsdf.inputs["Metallic"].default_value = 0.88
+        bsdf.inputs["Roughness"].default_value = 0.32
+    elif is_stone:
         bsdf.inputs["Base Color"].default_value = (0.82, 0.78, 0.70, 1.0)
-        bsdf.inputs["Roughness"].default_value = 0.72
+        bsdf.inputs["Roughness"].default_value = 0.68
     else:
+        # Authentic vitrified Attic terracotta slip: warm satin sheen + subtle clearcoat glaze
         bsdf.inputs["Base Color"].default_value = (0.52, 0.27, 0.16, 1.0)
-        bsdf.inputs["Roughness"].default_value = 0.56
+        bsdf.inputs["Roughness"].default_value = 0.34
+        if "Coat Weight" in bsdf.inputs:
+            bsdf.inputs["Coat Weight"].default_value = 0.62
+            bsdf.inputs["Coat Roughness"].default_value = 0.18
+        if "Specular IOR Level" in bsdf.inputs:
+            bsdf.inputs["Specular IOR Level"].default_value = 0.58
 
     if photo_path and photo_path.exists():
         img = bpy.data.images.load(str(photo_path))
@@ -155,12 +163,39 @@ def make_photo_material(name: str, photo_path: Path | None, medium: str, bump_st
         tex.image = img
         tex.extension = "EXTEND"
         nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-        if bump_strength > 0:
-            bump = nt.nodes.new("ShaderNodeBump")
-            bump.inputs["Strength"].default_value = bump_strength
-            bump.inputs["Distance"].default_value = 0.008
+
+        # Layer subtle potter's wheel-throw micro-striations / mineral grain with photo relief
+        texcoord = nt.nodes.new("ShaderNodeTexCoord")
+        mapping = nt.nodes.new("ShaderNodeMapping")
+        mapping.inputs["Scale"].default_value = (1.0, 28.0, 1.0) if not (is_bronze or is_stone) else (12.0, 12.0, 12.0)
+        nt.links.new(texcoord.outputs["Generated"], mapping.inputs["Vector"])
+        noise = nt.nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = 6.5
+        noise.inputs["Detail"].default_value = 6.0
+        noise.inputs["Roughness"].default_value = 0.55
+        nt.links.new(mapping.outputs["Vector"], noise.inputs["Vector"])
+
+        # Modulate roughness slightly across the surface so reflections break up organically
+        if not is_bronze:
+            mr = nt.nodes.new("ShaderNodeMapRange")
+            mr.inputs["To Min"].default_value = 0.56 if is_stone else 0.24
+            mr.inputs["To Max"].default_value = 0.82 if is_stone else 0.48
+            nt.links.new(noise.outputs["Fac"], mr.inputs["Value"])
+            nt.links.new(mr.outputs["Result"], bsdf.inputs["Roughness"])
+
+        bump = nt.nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = max(0.06, bump_strength)
+        bump.inputs["Distance"].default_value = 0.008
+        if bump_strength >= 0.15:
             nt.links.new(tex.outputs["Color"], bump.inputs["Height"])
-            nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+        else:
+            mix_h = nt.nodes.new("ShaderNodeMath")
+            mix_h.operation = "MULTIPLY_ADD"
+            mix_h.inputs[1].default_value = 0.65
+            nt.links.new(tex.outputs["Color"], mix_h.inputs[0])
+            nt.links.new(noise.outputs["Fac"], mix_h.inputs[2])
+            nt.links.new(mix_h.outputs["Value"], bump.inputs["Height"])
+        nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return mat
 
 
@@ -177,18 +212,21 @@ def make_accent_material(name: str, medium: str) -> bpy.types.Material:
         bsdf.inputs["Base Color"].default_value = (0.76, 0.72, 0.64, 1.0)
         bsdf.inputs["Roughness"].default_value = 0.78
     else:
-        # Glossy dark Attic black-slip handles/foot
-        bsdf.inputs["Base Color"].default_value = (0.055, 0.048, 0.042, 1.0)
-        bsdf.inputs["Roughness"].default_value = 0.28
+        # Glossy vitrified Attic black-slip glaze for foot rings, lips & strap handles
+        bsdf.inputs["Base Color"].default_value = (0.042, 0.036, 0.032, 1.0)
+        bsdf.inputs["Roughness"].default_value = 0.22
+        if "Coat Weight" in bsdf.inputs:
+            bsdf.inputs["Coat Weight"].default_value = 0.75
+            bsdf.inputs["Coat Roughness"].default_value = 0.14
     return mat
 
 
-def add_handle(name: str, pts: list[tuple[float, float, float]], radius: float, mat: bpy.types.Material) -> bpy.types.Object:
+def add_handle(name: str, pts: list[tuple[float, float, float]], radius: float, mat: bpy.types.Material, flatten: float = 0.58) -> bpy.types.Object:
     curve = bpy.data.curves.new(name=f"{name}_crv", type="CURVE")
     curve.dimensions = "3D"
     curve.bevel_depth = radius
-    curve.bevel_resolution = 3
-    curve.resolution_u = 10
+    curve.bevel_resolution = 5
+    curve.resolution_u = 16
     spline = curve.splines.new("NURBS")
     spline.points.add(len(pts) - 1)
     for i, (x, y, z) in enumerate(pts):
@@ -201,9 +239,26 @@ def add_handle(name: str, pts: list[tuple[float, float, float]], radius: float, 
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
     bpy.ops.object.convert(target="MESH")
+    # Gently flatten Y thickness into authentic hand-pulled Attic strap handle profile
+    if flatten < 0.99:
+        for v in obj.data.vertices:
+            v.co.y *= flatten
     obj.data.materials.append(mat)
     bpy.ops.object.shade_smooth()
     return obj
+
+
+def add_collar_ring(name: str, radius: float, z: float, thick: float, mat: bpy.types.Material) -> bpy.types.Object:
+    bpy.ops.mesh.primitive_torus_add(
+        major_segments=48, minor_segments=12,
+        major_radius=radius, minor_radius=thick,
+        location=(0.0, 0.0, z),
+    )
+    ring = bpy.context.active_object
+    ring.name = name
+    ring.data.materials.append(mat)
+    bpy.ops.object.shade_smooth()
+    return ring
 
 
 def build_lathe_vessel(item: dict, photo_path: Path | None) -> list[bpy.types.Object]:
@@ -212,7 +267,7 @@ def build_lathe_vessel(item: dict, photo_path: Path | None) -> list[bpy.types.Ob
     d = float(spec["diameterM"])
     profile_name = spec["profile"]
     profile = VESSEL_PROFILES.get(profile_name, VESSEL_PROFILES["amphora"])
-    segs = 36
+    segs = 56
 
     bm = bmesh.new()
     rings = []
@@ -279,6 +334,14 @@ def build_lathe_vessel(item: dict, photo_path: Path | None) -> list[bpy.types.Ob
 
     objs = [obj]
     hr = max(0.008, d * 0.036)
+    # Raised classical potter's fillet collars at foot-to-belly & neck-to-shoulder joins
+    if profile_name in ("amphora", "hydria", "lekythos", "oinochoe", "loutrophoros"):
+        objs.append(add_collar_ring(f"{item['id']}_neck_ring", d * 0.215, h * 0.775, max(0.003, d * 0.016), accent))
+        objs.append(add_collar_ring(f"{item['id']}_foot_ring", d * 0.305, h * 0.048, max(0.003, d * 0.016), accent))
+    elif profile_name in ("krater", "stamnos", "pelike", "kantharos", "kylix"):
+        objs.append(add_collar_ring(f"{item['id']}_foot_ring", d * 0.295, h * 0.052, max(0.003, d * 0.015), accent))
+        if profile_name == "krater":
+            objs.append(add_collar_ring(f"{item['id']}_lip_ring", d * 0.505, h * 0.96, max(0.004, d * 0.018), accent))
     if profile_name in ("amphora", "pelike", "loutrophoros"):
         for s in (-1, 1):
             objs.append(add_handle(f"{item['id']}_h{s}", [
@@ -287,6 +350,14 @@ def build_lathe_vessel(item: dict, photo_path: Path | None) -> list[bpy.types.Ob
                 (s * d * 0.46, 0, h * 0.72),
                 (s * d * 0.36, 0, h * 0.62),
             ], hr, accent))
+            # Clay rotelle / attachment boss where handle meets shoulder
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=hr * 1.45,
+                                                 location=(s * d * 0.365, 0, h * 0.625))
+            boss = bpy.context.active_object
+            boss.scale = (1.0, 0.75, 0.9)
+            boss.data.materials.append(accent)
+            bpy.ops.object.shade_smooth()
+            objs.append(boss)
     elif profile_name == "hydria":
         for s in (-1, 1):
             objs.append(add_handle(f"{item['id']}_side{s}", [
@@ -484,10 +555,18 @@ def render_preview(glbs: list[Path], out_png: Path) -> None:
         obj.location.x += x_pos
         obj.location.z -= min_z
 
-    bpy.ops.object.camera_add(location=(0.0, -6.2, 0.95), rotation=(math.radians(82), 0, 0))
+    bpy.ops.object.camera_add(location=(0.0, -6.1, 0.90), rotation=(math.radians(82), 0, 0))
     cam = bpy.context.active_object
-    cam.data.lens = 35
+    cam.data.lens = 36
     scene.camera = cam
+
+    # Add subtle crisp rim light from behind-top to showcase vitrified Attic glaze & smooth NURBS handles
+    bpy.ops.object.light_add(type="AREA", location=(0.0, 2.8, 2.6))
+    rim = bpy.context.active_object
+    rim.data.energy = 210.0
+    rim.data.color = (1.0, 0.94, 0.84)
+    rim.data.size = 3.2
+    rim.rotation_euler = (math.radians(-125), 0, 0)
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
     scene.render.filepath = str(out_png)
