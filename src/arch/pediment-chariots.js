@@ -7,11 +7,12 @@ import {MeshBuilder,ellipsoid,tube,surface} from './geom.js';
 // Classical Verri et al. (2023, Antiquity) polychrome palette for Helios's
 // & Selene's pediment horses (warm ochre-chestnut coat, russet-brown mane,
 // dark eye/nostril recess, madder mouth accent, and gilded bronze harness).
-const ivory=[.90,.78,.60,0],mane=[.58,.30,.14,0],groove=[.22,.16,.13,0],muzzle=[.64,.38,.30,0];
+const ivory=[.90,.78,.60,0],bay=[.76,.58,.42,0],mane=[.54,.27,.12,0],groove=[.19,.13,.10,0],muzzle=[.62,.36,.28,0],vein=[.80,.66,.48,0];
 function horse(m,sun,near) {
+  const coat=near?ivory:bay;
   // Elliptical sections along the neck and then the brow, bridge and
   // muzzle. The two sides of the mouth are separated at the bit.
-  function loft(rings,neck=false){
+  function loft(rings,neck=false,aux=coat){
     const n=rings.length-1;
     surface(m,(u,v,o)=>{
       const a=2*Math.PI*u,k=Math.min(n-1,Math.floor(v*n)),f=v*n-k;
@@ -19,9 +20,9 @@ function horse(m,sun,near) {
       o[0]=at(0)+(neck?at(2)*Math.cos(a):0);
       o[1]=at(1)+(neck?0:at(2)*Math.cos(a));
       o[2]=(neck?-1:1)*at(3)*Math.sin(a);
-    },16,n,{closedU:true,aux:ivory});
+    },16,n,{closedU:true,aux});
   }
-  function relief(x,y,z,w,h,d,angle=0,aux=ivory){
+  function relief(x,y,z,w,h,d,angle=0,aux=coat){
     m.push().translate(x,y,z).rotateZ(angle);
     ellipsoid(m,w,h,d,10,6,aux);
     m.pop();
@@ -30,6 +31,14 @@ function horse(m,sun,near) {
   const neck=[[-.25,0,.313,.185],[-.224,.23*height,.268,.174],[-.206,.48*height,.215,.151],
     [-.17,.71*height,.181,.132],[-.088,.91*height,.148,.111],[.005,height,.11,.096]];
   loft(neck,true);
+  // Subtle sculpted jugular / sternocephalicus neck ridge (Phidian marble tension)
+  for(const side of [-1,1]){
+    tube(m,(u,p)=>{
+      p[0]=-.15+.14*u;
+      p[1]=height*(.12+.72*u);
+      p[2]=side*(.135-.045*u);
+    },u=>.022-.008*u,6,5,{aux:near?vein:coat});
+  }
   // The crest is cut in flowing locks, each one rooted in the neck.
   for(let i=0;i<13;i++){
     const t=.09+i*.068;
@@ -54,11 +63,14 @@ function horse(m,sun,near) {
     [.511,-.105,.043,.085],[.541,-.105,.039,.074],[.553,-.104,.01,.022],
     [.553,-.104,0,0]]);
   for(const side of [-1,1]){
-    relief(.146,.068,side*.119,.042,.031,.016,0,groove);
-    relief(.146,.067,side*.13,.026,.018,.014,0,groove);
-    relief(.146,.096,side*.111,.061,.014,.021,-.03,mane);
-    relief(.515,.057,side*.097,.039,.025,.009,-.33,muzzle);
-    relief(.513,.085,side*.093,.045,.011,.012,-.29,ivory);
+    // Sculpted masseter cheek plate & prominent Phidian zygomatic crest
+    relief(.055,-.006,side*.128,.095,.072,.028,.12,coat);
+    relief(.24,-.005,side*.102,.11,.022,.016,.08,near?vein:coat);
+    relief(.146,.068,side*.119,.044,.032,.017,0,groove);
+    relief(.146,.067,side*.131,.027,.019,.015,0,groove);
+    relief(.146,.098,side*.112,.064,.016,.023,-.04,mane);
+    relief(.515,.057,side*.097,.041,.027,.011,-.33,muzzle);
+    relief(.513,.086,side*.094,.047,.012,.013,-.29,coat);
     // Tapered ears turn back against the crest on the setting team.
     m.push().translate(.006,.106,.071*side).rotateZ(sun ? .093 : .74);
     loft([[0,0,.046,.031],[-.005,.062,.054,.039],[-.017,.111,.037,.033],

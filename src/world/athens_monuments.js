@@ -3462,8 +3462,12 @@ export function buildErechtheion({caryatidScan,northOpening=northWellEnabled,fig
       }
     }
     if (friezeFigGeos.length) {
-      const erFriezeMat = parian.clone();
-      erFriezeMat.vertexColors = true;
+      const erFriezeMat = new THREE.MeshStandardMaterial({
+        name: 'erechtheion:frieze-figures',
+        vertexColors: true,
+        roughness: 0.58,
+        metalness: 0.02,
+      });
       const erFriezeFigs = mergeToMesh(friezeFigGeos, erFriezeMat, { castShadow: false, receiveShadow: true, name: 'erechtheion:eleusinian-parian-reliefs' });
       if (erFriezeFigs) g.add(erFriezeFigs);
     }

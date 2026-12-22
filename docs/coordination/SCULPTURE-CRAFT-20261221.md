@@ -8,7 +8,7 @@
 ### 1. Parthenon Pediments, Metopes & Frieze
 - **Changed:**
   - `src/arch/parthenon-relief.js`: Painted Verri et al. (*Antiquity* 2023) polychromy vertex colors onto all 92 carved Doric metopes (warm ochre flesh, cinnabar/madder cloaks, Egyptian-blue accents, golden-ochre maidens, bay-ochre horses, chestnut centaurs, proud-depth crevice AO) and cloned relief material with `vertexColors: true`. Fixed missing `color` attribute on chariot rail tube pushed into `stone`.
-  - `src/arch/pediment-chariots.js`: Updated Helios/Selene horse vertex palette (warm ochre-chestnut coat, russet mane, dark eye/nostril shadow, madder mouth accent, gilded bronze harness).
+  - `src/arch/pediment-chariots.js`: Updated Helios/Selene horse vertex palette (warm ochre-chestnut coat, russet-brown mane, dark eye/nostril shadow, madder mouth accent, gilded bronze harness) and added sculpted jugular neck ridges, masseter cheek plates, and zygomatic crests.
   - `src/world/athens_sculptures.js`: Expanded `pedMats` from 3 near-white marble finishes to 4 Verri et al. (2023) finishes (Pentelic cream, yellow ochre, cinnabar/madder, Egyptian blue) and mapped `SMK` scan overrides through the tint palette. Wired local **`dionysus_reclining.glb` (`SMK KAS2115`, Public Domain Mark 1.0)** into `pedimentCasts.pedRecline` via `recliningCast(geometry, true).rotateY(Math.PI * 0.5)` so the actual Parthenon East Pediment Figure D plaster cast reclines upright facing Helios's chariot.
   - `src/arch/parthenon-frieze.js` (mounted in `src/world/athens_monuments.js`): Built the continuous **~160 m Ionic Panathenaic frieze** around the Parthenon cella exterior wall (East *peplos* ceremony + seated Olympians + maidens; West cavalry mounting; North/South galloping cavalry, chariots & procession) reusing `parthenon-relief.bin` with Verri et al. (2023) vertex polychromy, deep Egyptian-blue ground, madder-red upper *taenia*, and solid `0.28 m` East/West backing slabs clearing the doorway cornices (5 merged draw calls).
 - **Attested:** Verri et al., *Antiquity* 2023 (VIL Egyptian-blue traces on Parthenon pediments/frieze); Acropolis Museum 19052–19054 (Helios/Selene corner teams); Jenkins (1994), *The Parthenon Frieze* (~159.4 m, 1.01–1.06 m tall, shallow 4–6 cm bas-relief); **SMK Royal Cast Collection `KAS2115`** (Public Domain Mark 1.0, Parthenon East Pediment Fig. D, British Museum original).
@@ -23,7 +23,7 @@
 - **Attested:** `IG I³ 476` (408/7 BCE building accounts); Boulter, *Hesperia* 39 (1970) (white Pentelic figures doweled to dark Eleusinian limestone, horses/chariots/procession).
 - **Interpretation:** Exact pose sequence, reused Parthenon relief casts, and pigment distribution.
 - **Still weak:** WebGL2 shader flattens the subtle vertex colors on the Eleusinian `parian` clone; individual painted borders on Caryatid peploi remain subtle.
-- **Evidence:** `sculpt-g2-before-frieze-close-20261221.png` vs `sculpt-g2-after-v2-frieze-close-20261221.png` (`52–64 FPS`, `p50 15.5–19.2 ms`, `0` errors, `0` 404s). Milestone logged (`timeline.html`, 1,634).
+- **Evidence:** `sculpt-g2-before-frieze-close-20261221.png` vs `sculpt-g2-after-v2-frieze-close-20261221.png` (`52–64 FPS`, `p50 15.5–19.2 ms`, `0` errors, `0` 404s); WebGL2 `MeshStandardMaterial` Eleusinian frieze verified in `sculpt-g2-v3-frieze-close-20261221.png` and `sculpt-g2-v3-porch-visitor-20261221.png` (`46–61 FPS`, `p50 16.5–21.6 ms`, `0` errors, `0` 404s). Milestone logged (`timeline.html`, 1,634).
 
 ### 3. Hephaisteion Metopes, Friezes & Cult Statues
 - **Changed:**
