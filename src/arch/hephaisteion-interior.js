@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hephaisteionPlan } from './hephaisteion.js';
+import { makeTempleInlayMesh } from './pebble-mosaic.js';
 
 function makeTapestryTex(primary = '#6b2220', secondary = '#23344d', gold = '#d4a84f') {
   const W = 256, H = 512;
@@ -397,6 +398,18 @@ export function buildHephaisteionInterior(grp) {
   addMerged('Hephaisteion:interior-tapestries-crimson', tapCrimsonGeos, tapCrimsonMat);
   addMerged('Hephaisteion:interior-tapestries-indigo', tapIndigoGeos, tapIndigoMat);
   addMerged('Hephaisteion:interior-amphorae', amphoraGeos, amphoraMat);
+
+  // Dark Eleusinian limestone & Pentelic marble nave floor inlay
+  if (typeof document !== 'undefined') {
+    ig.add(makeTempleInlayMesh({
+      name: 'Hephaisteion:eleusinian-floor-inlay',
+      width: 3.8,
+      depth: 6.8,
+      x: 0,
+      y: fy + 0.008,
+      z: 1.6,
+    }));
+  }
 
   // 4 warm amber sacred firelight pools (castShadow: false)
   for (const [lx, ly, lz, intensity] of [

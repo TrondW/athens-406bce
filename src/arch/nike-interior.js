@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadMuseumScanGeometry } from '../world/athens_sculptures.js';
+import { makeTempleInlayMesh } from './pebble-mosaic.js';
 
 function makeTapestryTex(baseHex, borderHex, goldHex) {
   const c = document.createElement('canvas');
@@ -338,6 +339,18 @@ export function buildNikeInterior(grp, s) {
   addMerged('Nike:interior-tapestries-crimson', tapCrimsonGeos, tapCrimsonMat);
   addMerged('Nike:interior-tapestries-indigo', tapIndigoGeos, tapIndigoMat);
   addMerged('Nike:interior-amphorae', amphoraGeos, amphoraMat);
+
+  // Dark Eleusinian limestone & Pentelic marble sanctuary floor inlay
+  if (typeof document !== 'undefined') {
+    ig.add(makeTempleInlayMesh({
+      name: 'TempleOfAthenaNike:eleusinian-floor-inlay',
+      width: 2.6,
+      depth: 2.4,
+      x: 0,
+      y: fy + 0.008,
+      z: 0.48,
+    }));
+  }
 
   // Subtle warm oil-lamp fill light so the sanctuary glows through the east bronze grilles
   const lampLight = new THREE.PointLight(0xffb86a, 14, 9.5, 2);

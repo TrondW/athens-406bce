@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sanctuary as room, plinthFront } from './naos.js';
 import { plan, partitionZ } from './parthenon.js';
+import { makeTempleInlayMesh } from './pebble-mosaic.js';
 
 function makeTapestryTexture(primary = '#6b2220', secondary = '#23344d', gold = '#d4a84f') {
   const W = 256, H = 512;
@@ -625,6 +626,19 @@ export function buildParthenonInterior(grp) {
   addMerged('Parthenon:interior-tapestries-crimson', tapCrimsonGeos, tapCrimsonMat);
   addMerged('Parthenon:interior-tapestries-indigo', tapIndigoGeos, tapIndigoMat);
   addMerged('Parthenon:interior-amphorae', amphoraGeos, amphoraMat);
+
+  // --- 6c. Dark Eleusinian Limestone & Pentelic Marble Processional Nave Inlay ---
+  // Conjectural echo of Pheidias's Eleusinian floor before Zeus at Olympia.
+  if (typeof document !== 'undefined') {
+    ig.add(makeTempleInlayMesh({
+      name: 'Parthenon:eleusinian-floor-inlay',
+      width: 6.6,
+      depth: 19.6,
+      x: 0,
+      y: pY + 0.008,
+      z: 13.6,
+    }));
+  }
 
   // --- 6d. Subtle Sunlit Doorway Dust Shafts (feathered soft alpha gradient) ---
   {
