@@ -640,6 +640,15 @@ function boxG(w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) {
   return normalizeGeo(g);
 }
 
+// D15: physically chamfered/rounded stone & marble blocks (`segs=1` for chisel chamfer, `segs=2` for worn bullnose)
+// so silhouettes catch warm sunlit grazing highlights instead of razor-sharp 90° edges.
+function bevelBoxG(w, h, d, x, y, z, r = 0.016, segs = 2) {
+  const rad = Math.min(r, Math.min(w, h, d) * 0.42);
+  const g = new RoundedBoxGeometry(w, h, d, segs, rad);
+  g.translate(x, y, z);
+  return normalizeGeo(g);
+}
+
 function cylG(rt, rb, h, segs, x, y, z, rx = 0, ry = 0, rz = 0) {
   const g = new THREE.CylinderGeometry(rt, rb, h, segs);
   if (rx) g.rotateX(rx);
@@ -4557,7 +4566,9 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       const sw = landW + Math.min(si, 2) * 0.08;
       const treadH = 0.075;
       const subH = Math.max(0.20, (topY - treadH) - footBottomY);
-      trimGeos.push(boxG(sw + 0.04, treadH, stepTread + 0.03, 0, topY - treadH * 0.5, sz0 + (stepTread + 0.02) * 0.5));
+      trimGeos.push(charted
+        ? boxG(sw + 0.04, treadH, stepTread + 0.03, 0, topY - treadH * 0.5, sz0 + (stepTread + 0.02) * 0.5)
+        : bevelBoxG(sw + 0.04, treadH, stepTread + 0.03, 0, topY - treadH * 0.5, sz0 + (stepTread + 0.02) * 0.5, 0.014, 2));
       stoneGeos.push(boxG(sw, subH, stepTread + 0.02, 0, (topY - treadH) - subH * 0.5, sz0 + stepTread * 0.5));
     }
 
@@ -4569,8 +4580,10 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       const landCheekTop = 0.24;
       const landCheekH = landCheekTop - footBottomY;
       stoneGeos.push(boxG(0.22, landCheekH, landingDepth + 0.04, cx, landCheekTop - landCheekH * 0.5, hd + landingDepth * 0.5));
-      if (!charted) eastCoping.push(boxG(0.25, 0.022, landingDepth + 0.07, cx, landCheekTop + 0.011, hd + landingDepth * 0.5));
-      eastCoping.push(boxG(0.28, 0.055, landingDepth + 0.10, cx, landCheekTop + (charted ? 0.027 : 0.048), hd + landingDepth * 0.5));
+      if (!charted) eastCoping.push(bevelBoxG(0.25, 0.024, landingDepth + 0.07, cx, landCheekTop + 0.012, hd + landingDepth * 0.5, 0.008, 1));
+      eastCoping.push(charted
+        ? boxG(0.28, 0.055, landingDepth + 0.10, cx, landCheekTop + 0.027, hd + landingDepth * 0.5)
+        : bevelBoxG(0.29, 0.062, landingDepth + 0.11, cx, landCheekTop + 0.053, hd + landingDepth * 0.5, 0.018, 2));
       for (let si = 0; si < stepCount; si++) {
         const topY = -(si + 1) * stepRise;
         const sz0 = hd + landingDepth + si * stepTread;
@@ -4578,8 +4591,10 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
         const cheekH = Math.max(0.20, cheekTop - footBottomY);
         const sCx = side * (stairPlan.landingHalfW + 0.12 + Math.min(si, 2) * 0.04);
         stoneGeos.push(boxG(0.22, cheekH, stepTread + 0.02, sCx, cheekTop - cheekH * 0.5, sz0 + stepTread * 0.5));
-        if (!charted) eastCoping.push(boxG(0.245, 0.020, stepTread + 0.04, sCx, cheekTop + 0.010, sz0 + stepTread * 0.5));
-        eastCoping.push(boxG(0.27, 0.05, stepTread + 0.06, sCx, cheekTop + (charted ? 0.025 : 0.043), sz0 + stepTread * 0.5));
+        if (!charted) eastCoping.push(bevelBoxG(0.248, 0.022, stepTread + 0.045, sCx, cheekTop + 0.011, sz0 + stepTread * 0.5, 0.007, 1));
+        eastCoping.push(charted
+          ? boxG(0.27, 0.05, stepTread + 0.06, sCx, cheekTop + 0.025, sz0 + stepTread * 0.5)
+          : bevelBoxG(0.28, 0.056, stepTread + 0.07, sCx, cheekTop + 0.048, sz0 + stepTread * 0.5, 0.016, 2));
       }
     }
 
@@ -4590,7 +4605,9 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       if (lw < 0.25) return;
       const lcx = (xMin + xMax) * 0.5;
       const subH = Math.max(0.20, -0.09 - footBottomY);
-      eastCoping.push(boxG(lw + 0.04, 0.07, depthM + 0.04, lcx, -0.055, hd + depthM * 0.5));
+      eastCoping.push(charted
+        ? boxG(lw + 0.04, 0.07, depthM + 0.04, lcx, -0.055, hd + depthM * 0.5)
+        : bevelBoxG(lw + 0.04, 0.07, depthM + 0.04, lcx, -0.055, hd + depthM * 0.5, 0.016, 2));
       stoneGeos.push(boxG(lw, subH, depthM, lcx, -0.09 - subH * 0.5, hd + depthM * 0.5));
     };
     for(const ledge of porch.ledges)addStoopLedge(...ledge);
@@ -4611,33 +4628,53 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     );
     stoneGeos.push(boxG(landW, subH, landingDepth, landCX, -0.11 - subH * 0.5, hd + landingDepth * 0.5));
 
-    // Articulated vertical retaining wall pilasters along front podium face (authentic Attic masonry rhythm)
+    // Articulated vertical retaining wall pilasters with chamfered arrises & capital collars
     for (const px of [landingMinX + 0.14, 0.0, landingMaxX - 0.14]) {
-      stoneGeos.push(boxG(0.28, subH, 0.08, px, -0.11 - subH * 0.5, hd + landingDepth + 0.02));
+      stoneGeos.push(
+        bevelBoxG(0.28, subH, 0.085, px, -0.11 - subH * 0.5, hd + landingDepth + 0.02, 0.014, 1),
+        bevelBoxG(0.32, 0.065, 0.11, px, -0.145, hd + landingDepth + 0.028, 0.010, 1),
+      );
     }
 
-    // Carved limestone balustrade parapet along street front & closed end of upper landing + corner bollards
+    // Carved limestone balustrade parapet along street front & closed end of upper landing + classical cippus bollards
     const paraH = 0.76;
     stoneGeos.push(boxG(landW, paraH, 0.22, landCX, paraH * 0.5, paraZ));
     // D15: residential parapet coping, closed-end caps, bollards & cheek curbs use weathered
-    // Attic limestone (`stoneGeos`) with 2-tier classical necking fillets & plinths.
+    // Attic limestone (`stoneGeos`) with bullnose bevels, necking fillets, dentils & pyramidal finials.
     stoneGeos.push(
-      boxG(landW + 0.04, 0.024, 0.25, landCX, paraH + 0.012, paraZ),
-      boxG(landW + 0.08, 0.072, 0.29, landCX, paraH + 0.058, paraZ),
+      bevelBoxG(landW + 0.04, 0.026, 0.255, landCX, paraH + 0.013, paraZ, 0.008, 1),
+      bevelBoxG(landW + 0.09, 0.076, 0.30, landCX, paraH + 0.062, paraZ, 0.020, 2),
     );
+    // Subtle carved dentil modillions along the outer face under the street-front parapet coping
+    for (let dx = landingMinX + 0.38; dx < landingMaxX - 0.34; dx += 0.24) {
+      stoneGeos.push(bevelBoxG(0.09, 0.052, 0.046, dx, paraH - 0.026, paraZ + 0.125, 0.008, 1));
+    }
     const closedEndX = stairDir > 0 ? landingMinX + 0.11 : landingMaxX - 0.11;
     stoneGeos.push(boxG(0.22, paraH, landingDepth - 0.20, closedEndX, paraH * 0.5, hd + (landingDepth - 0.20) * 0.5));
     stoneGeos.push(
-      boxG(0.25, 0.024, landingDepth - 0.17, closedEndX, paraH + 0.012, hd + (landingDepth - 0.17) * 0.5),
-      boxG(0.29, 0.072, landingDepth - 0.13, closedEndX, paraH + 0.058, hd + (landingDepth - 0.13) * 0.5),
+      bevelBoxG(0.255, 0.026, landingDepth - 0.17, closedEndX, paraH + 0.013, hd + (landingDepth - 0.17) * 0.5, 0.008, 1),
+      bevelBoxG(0.30, 0.076, landingDepth - 0.12, closedEndX, paraH + 0.062, hd + (landingDepth - 0.12) * 0.5, 0.020, 2),
     );
-    for (const bx of [closedEndX, flightStartX - stairDir * 0.11]) {
+    const addCippusBollard = (bx, baseY, topY) => {
+      const shaftH = Math.max(0.32, topY - baseY);
       stoneGeos.push(
-        boxG(0.30, paraH + 0.14, 0.30, bx, (paraH + 0.14) * 0.5, paraZ),
-        boxG(0.33, 0.026, 0.33, bx, paraH + 0.148, paraZ),
-        boxG(0.37, 0.068, 0.37, bx, paraH + 0.195, paraZ),
-        boxG(0.25, 0.048, 0.25, bx, paraH + 0.252, paraZ),
+        bevelBoxG(0.34, 0.065, 0.34, bx, baseY + 0.032, paraZ, 0.012, 1),
+        bevelBoxG(0.30, shaftH, 0.30, bx, baseY + shaftH * 0.5, paraZ, 0.018, 1),
+        // Raised vertical fluted panel reveal strips on front & back faces of the cippus shaft
+        bevelBoxG(0.052, shaftH * 0.72, 0.024, bx - 0.078, baseY + shaftH * 0.50, paraZ + 0.150, 0.008, 1),
+        bevelBoxG(0.052, shaftH * 0.72, 0.024, bx + 0.078, baseY + shaftH * 0.50, paraZ + 0.150, 0.008, 1),
+        bevelBoxG(0.052, shaftH * 0.72, 0.024, bx - 0.078, baseY + shaftH * 0.50, paraZ - 0.150, 0.008, 1),
+        bevelBoxG(0.052, shaftH * 0.72, 0.024, bx + 0.078, baseY + shaftH * 0.50, paraZ - 0.150, 0.008, 1),
+        // Stepped necking fillet + bullnose overhanging abacus cap + pyramidal cippus finial & carved boss
+        bevelBoxG(0.335, 0.028, 0.335, bx, topY + 0.012, paraZ, 0.008, 1),
+        bevelBoxG(0.38, 0.070, 0.38, bx, topY + 0.059, paraZ, 0.018, 2),
+        bevelBoxG(0.28, 0.032, 0.28, bx, topY + 0.106, paraZ, 0.010, 1),
+        cylG(0.048, 0.175, 0.095, 4, bx, topY + 0.168, paraZ, 0, Math.PI * 0.25, 0),
+        cylG(0.026, 0.046, 0.028, 8, bx, topY + 0.226, paraZ),
       );
+    };
+    for (const bx of [closedEndX, flightStartX - stairDir * 0.11]) {
+      addCippusBollard(bx, 0.0, paraH + 0.14);
     }
 
     // Parallel descending dressed limestone staircase (11–12 ergonomic steps × 0.32m tread, 1.32m clear width!)
@@ -4653,7 +4690,7 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       const isBottomOpen = si >= stepCount - 2;
       const tDepth = isBottomOpen ? landingDepth + 0.04 : stairDepth + 0.02;
       const tZ = isBottomOpen ? hd + landingDepth * 0.5 + 0.02 : stairZ;
-      trimGeos.push(boxG(stepTread + 0.025, treadH, tDepth, sxC + stairDir * 0.01, topY - treadH * 0.5, tZ));
+      trimGeos.push(bevelBoxG(stepTread + 0.025, treadH, tDepth, sxC + stairDir * 0.01, topY - treadH * 0.5, tZ, 0.014, 2));
       stoneGeos.push(boxG(stepTread + 0.01, stepSubH, isBottomOpen ? landingDepth + 0.02 : landingDepth - 0.02, sxC, (topY - treadH) - stepSubH * 0.5, hd + landingDepth * 0.5));
     }
 
@@ -4675,23 +4712,17 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       const tierH = Math.max(0.30, tierTop - footBottomY);
       stoneGeos.push(
         boxG(segLen + 0.02, tierH, 0.22, segX, tierTop - tierH * 0.5, paraZ),
-        boxG(segLen + 0.04, 0.022, 0.25, segX, tierTop + 0.011, paraZ),
-        boxG(segLen + 0.07, 0.064, 0.29, segX, tierTop + 0.054, paraZ),
+        bevelBoxG(segLen + 0.045, 0.024, 0.255, segX, tierTop + 0.012, paraZ, 0.008, 1),
+        bevelBoxG(segLen + 0.075, 0.068, 0.30, segX, tierTop + 0.056, paraZ, 0.018, 2),
       );
     }
     const midX = flightStartX + stairDir * (cheekSteps * 0.5 * stepTread);
     const midTop = -(cheekSteps * 0.5) * stepRise + 0.34;
     stoneGeos.push(boxG(0.26, Math.max(0.30, midTop - footBottomY), 0.08, midX, midTop - Math.max(0.30, midTop - footBottomY) * 0.5, hd + landingDepth + 0.02));
-    // Foot newel bollard marking the open street stair entrance
+    // Foot newel cippus bollard marking the open street stair entrance
     const footPostX = flightStartX + stairDir * (cheekSteps * stepTread + 0.02);
     const footPostTop = -cheekSteps * stepRise + 0.58;
-    const footPostH = Math.max(0.35, footPostTop - footBottomY);
-    stoneGeos.push(
-      boxG(0.30, footPostH, 0.30, footPostX, footPostTop - footPostH * 0.5, paraZ),
-      boxG(0.33, 0.026, 0.33, footPostX, footPostTop + 0.013, paraZ),
-      boxG(0.37, 0.068, 0.37, footPostX, footPostTop + 0.060, paraZ),
-      boxG(0.25, 0.048, 0.25, footPostX, footPostTop + 0.118, paraZ),
-    );
+    addCippusBollard(footPostX, footBottomY, footPostTop);
   }
 
   // Dusty worn threshold sweep + windblown street grit, fallen olive leaves & straw wisps aligned to exact landing & treads!
@@ -4741,7 +4772,7 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     // splash level. The lintel carries the lamp at hd + .166.
     for(const side of [-1,1]){
       const x=side*(doorW*.5+.15);
-      stoneGeos.push(boxG(.30,.195,.49,x,.0925,hd+.018));
+      stoneGeos.push(bevelBoxG(.30,.195,.49,x,.0925,hd+.018,.016,2));
       joinery.push(boxG(.26,doorH-.19,.46,x,(doorH+.19)/2,hd-.012));
     }
     // Drop lintel soffit 14 mm below the plaster header at doorH to eliminate coplanar z-fighting.

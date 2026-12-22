@@ -500,8 +500,8 @@ function applyRealTimeWeathering({
   // Suppress bright rounded-edge highlight right at the dirty bottom floor-junction crease!
   const edgeVExposed = edgeV.mul(float(1.0).sub(botJunction.mul(0.88)));
   // Suppress heavy box-edge & dark frame borders on broad horizontal slabs while
-  // still letting worn coping lips, kerbs & stair nosings show realistic edge wear.
-  const horizCalm = float(1.0).sub(upMask.mul(0.58));
+  // letting worn coping lips, bollard caps, kerbs & stair nosings show realistic edge wear.
+  const horizCalm = float(1.0).sub(upMask.mul(0.32));
   const boxEdge = clamp(max(edgeU, edgeVExposed), 0.0, 1.0).mul(horizCalm);
   const boxCorner = clamp(edgeU.mul(edgeVExposed).mul(1.65), 0.0, 1.0).mul(horizCalm);
   const realEdge = clamp(max(max(edge, curvEdge), boxEdge), 0.0, 1.0);
