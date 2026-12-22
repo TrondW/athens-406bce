@@ -2107,7 +2107,9 @@ function buildArmedAthenaVotive() {
 
   loadMuseumScanGeometry('/external_assets/scans/athena_armed.glb').then((scanGeo) => {
     if (!scanGeo) return;
+    if (!scanGeo.boundingBox) scanGeo.computeBoundingBox();
     statue.geometry = scanGeo;
+    statue.position.y = 1.98 - scanGeo.boundingBox.min.y * statue.scale.y;
   });
 
   return g;
