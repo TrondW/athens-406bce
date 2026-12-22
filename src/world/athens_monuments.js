@@ -52,6 +52,7 @@ import { buildHephaisteionInterior } from '../arch/hephaisteion-interior.js';
 import { buildNikeIonicFrieze } from '../arch/nike-frieze.js';
 import { buildNikePediments } from '../arch/nike-pediments.js';
 import { buildNikeInterior } from '../arch/nike-interior.js';
+import { buildIlissosInterior } from '../arch/ilissos-interior.js';
 import { applyParthenonLight } from '../arch/parthenon-light.js';
 import { approaches, buildParthenon, chamberLamps, plan as sanctuaryPlan } from '../arch/parthenon.js';
 import { sacredOlive } from './sacred_olive.js';
@@ -5935,6 +5936,7 @@ export function buildIlissosTemple() {
   const fp = sampleFootprintTerrain(s.enu, s.bearingDeg, s.W + 2.0, s.L + 2.0, 0.6);
   const y = Math.max(fp.hC + 1.0, fp.hMax + 0.50);
   const grp = B.finalize({ position: [s.enu[0], y, s.enu[1]], rotY: bearingToRotY(s.bearingDeg), ao: false });
+  buildIlissosInterior(grp);
   dressIlissosFlutes(grp.getObjectByName('IlissosTemple:columns'));
   grp.userData.siteTerrain = { ...fp, y, W: s.W + 2.0, L: s.L + 2.0, enu: s.enu, bearingDeg: s.bearingDeg };
   addFoundationPodium(grp, s.W + 2, s.L + 2, 8.0, -0.8, null, {
