@@ -3,7 +3,7 @@ import {hashString} from '../core/rng.js';
 import {fieldWidths} from './field-paths.js';
 import {ilissosBoulders} from '../world/ilissos-boulders.js';
 import {densifyPolyline,distToPolyline2D,splitPolylineExcludingRoads,fitStreetBends,
-  earthWalkways,stoneWalkways,dionysusPassage,dipylon,sacred,cemetery,bankAprons,marketPaths,terraceCurbs} from './road-sections.js';
+  earthWalkways,stoneWalkways,dionysusPassage,dipylon,sacred,cemetery,bankAprons,terraceCurbs} from './road-sections.js';
 import {addRiverBars} from '../world/river-bars.js';
 import {openDrain,drainMasonry,westKerb} from '../world/agora-drain.js';
 import {suburbanVerge} from '../world/gymnasium-groves.js';
@@ -3239,11 +3239,11 @@ function fitRoadSpan(axis,timber,stoneParts,ramps,capParts){
     };
     fit(ramps,box(width,1,length).translate(0,0,side*(end+length/2)),
       (u,y,v)=>y>0?top(u,v):grade(u,v)-.28);
-    // Low edge blocks return along the sloping cheek of each ramp.
+    // Low chamfered edge blocks return along the sloping cheek of each ramp (D15).
     const blocks=Math.ceil(length*stretch*1.5),run=length/blocks;
     for(const edge of [-1,1])for(let i=0;i<blocks;i++){
       const v=side*(end+(i+.5)*run);
-      fit(capParts,box(.4*stretch,1,run-.008/stretch).translate(edge*half,0,v),
+      fit(capParts,new RoundedBoxGeometry(.4*stretch,1,run-.008/stretch,2,.024).translate(edge*half,0,v),
         (u,y,v)=>top(u,v)+(y>0?.142:-.21));
     }
   }
@@ -3780,8 +3780,8 @@ function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat, vergeMat) {
   }
   if (edgeBlocks.length) {
     const ebParts = [
-      new THREE.BoxGeometry(1.0, 1.0, 1.0).translate(0, -0.34, 0).toNonIndexed(),
-      new THREE.BoxGeometry(0.88, 0.14, 0.92).translate(0, 0.22, 0).toNonIndexed(),
+      new RoundedBoxGeometry(1.0, 1.0, 1.0, 1, 0.06).translate(0, -0.34, 0),
+      new RoundedBoxGeometry(0.88, 0.14, 0.92, 2, 0.042).translate(0, 0.22, 0),
     ];
     const ebGeo = mergeGeometries(ebParts, false);
     const ebIM = new THREE.InstancedMesh(ebGeo, kerbMat, edgeBlocks.length);
@@ -3808,55 +3808,17 @@ function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat, vergeMat) {
 }
 
 /**
- * Build flush terrain-conforming dusty Attic poros limestone civic walkways & Great Drain cover-slab
- * footbridges across the flat Classical Agora (Shot 08, Shot 11, G08 Tholos & Bouleuterion).
- * Uses smooth terrain-draped ribbons (`yOffset = 0.068`, `-0.45m` skirt) with ZERO stepped box slabs
- * on sloped residential hills and ZERO dark side-border seam lines! (0 extra shader compiles).
+ * Build the cover-slab footbridges over the Great Drain in the Classical Agora.
  */
 function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
   const g = new THREE.Group();
   g.name = 'agora-stone-paths-and-runnels';
 
-  // Crisp curb-parallel 2-course running-bond dressed limestone slabs (`uvGrid: 2` -> ZERO diagonal tile skew in S12/Shot 08!)
-  const warmPaverMat = marbleMaterial({ variant: 'pentelic', tint: 0xd0c2a8, roughness: 0.88, uvGrid: 2 });
-  const stoneParts = [];
-  const kerbParts = [];
+  // The paths across the square were earth and gravel, worn by feet. They
+  // are drawn with the soil in civic-ground.js. Only the drain is bridged.
   const bridgeParts = [];
 
-  for (const p of marketPaths) {
-    // Flush terrain-draped dressed limestone walkway ribbon + flanking dressed border kerbs (ZERO untextured bevel or razor seam!)
-    stoneParts.push(buildDrapedRibbonGeometry(p.pts, p.width, 0.044, 3.0, true).toNonIndexed());
-    if (kerbMat) {
-      for (const side of [-1, 1]) {
-        kerbParts.push(buildCurbWallRibbonGeometry(p.pts, {
-          lateralOffset: side * (p.width * 0.5 + 0.14),
-          curbWidth: 0.34,
-          heightAbove: 0.075,
-          buryDepth: 0.32,
-          stepM: 3.0,
-        }));
-      }
-    }
-  }
-  if (kerbParts.length && kerbMat) {
-    const kMesh = new THREE.Mesh(mergeGeometries(kerbParts, false), kerbMat);
-    kMesh.name = 'agora-walkway-border-kerbs';
-    kMesh.castShadow = false;
-    kMesh.userData.castShadow = false;
-    kMesh.receiveShadow = true;
-    g.add(kMesh);
-  }
-
   drainMasonry(bridgeParts);
-
-  const mergedMesh = new THREE.Mesh(mergeGeometries(stoneParts, false), warmPaverMat);
-  mergedMesh.name = 'agora-limestone-paths-and-runnels';
-  mergedMesh.castShadow = false;
-  mergedMesh.userData.castShadow = false;
-  mergedMesh.userData.walkable = true;
-  mergedMesh.receiveShadow = true;
-  g.add(mergedMesh);
-
   if (bridgeParts.length) {
     const brMesh = new THREE.Mesh(mergeGeometries(bridgeParts, false), kerbMat);
     brMesh.name = 'agora-great-drain-footbridges';
