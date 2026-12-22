@@ -112,7 +112,7 @@ export function prizeStands(ground){
     [1.97,2.014,1.015,.008],[2.014,seat,1.14,.012]
   ])boxC(stone,0,(bottom+top)*.5,0,width,top-bottom,width,b);
   const plinth=new T.InstancedMesh(stone.geometry(),
-    marbleMaterial({variant:'pentelic',tint:0xd8cbb4}),courtPrizes.length);
+    marbleMaterial({variant:'pentelic',tint:0xd8cbb4,weatheredTrim:true}),courtPrizes.length);
   const prize=new T.InstancedMesh(festivalTripod().geometry(),bronzeMaterial(),courtPrizes.length);
   const dummy=new T.Object3D();
   courtPrizes.forEach(([x,z],i)=>{
@@ -243,7 +243,7 @@ export function festivalOfferings(ground,stores){
   }
   for(const [name,batch,mat] of [
     ['bronze',bronze,bronzeMaterial()],
-    ['plinth',stone,marbleMaterial({variant:'pentelic',tint:0xe2d4ba})],
+    ['plinth',stone,marbleMaterial({variant:'pentelic',tint:0xe2d4ba,weatheredTrim:true})],
     ['amphora',clay,firedClay()],
   ]){
     const geometry=batch.geometry();

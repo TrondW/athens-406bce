@@ -3255,7 +3255,7 @@ function buildStreamBridges(kerbMat) {
   g.name = 'athens-stream-bridges';
   // Warm weathered Attic poros stone masonry + aged Pentelic coping (reuses shared uniform marbleMaterial pipeline: 0 extra shader compiles!)
   const stone = marbleMaterial({ variant: 'poros', tint: 0xb2a084, roughness: 0.90 });
-  const capStone = marbleMaterial({ variant: 'pentelic', tint: 0xcabca4, roughness: 0.86 });
+  const capStone = marbleMaterial({ variant: 'pentelic', tint: 0xcabca4, roughness: 0.86, weatheredTrim: true });
   const stoneParts = [];
   const capParts = [];
 
@@ -3449,7 +3449,7 @@ function buildRoadMilestones() {
   // additional 52 cm masonry joints across its face.
   const geo=pillar.geometry();
   ensureStoneUV(geo);
-  const stone=marbleMaterial({variant:'pentelic',tint:0xcabca4,roughness:.86,coursing:0});
+  const stone=marbleMaterial({variant:'pentelic',tint:0xcabca4,roughness:.86,coursing:0,weatheredTrim:true});
   const im = new THREE.InstancedMesh(geo, stone, spots.length);
   im.name = 'athens-horoi-milestones-im';
   im.userData.staticPlacements=true;
@@ -3831,6 +3831,44 @@ function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
   return g;
 }
 
+function markStations(geo,road){
+  const offsets = new Float32Array(geo.attributes.uv.count);
+  // Keep strides in metres as the ribbon bends, widens and crosses
+  // corners. Stagger the origin so neighbouring streets cannot tile in sync.
+  const stations=new Float32Array(offsets.length*2),phase=hashString(road.id)/4294967296*25.6;
+  const {uv,position}=geo.attributes;
+  for(let i=0;i<offsets.length;i++){
+    const w=roadWidthAt(road,position.getX(i),position.getZ(i)),u=uv.getX(i);
+    offsets[i]=cartOffset(road,u,w);
+    stations[2*i]=(u-.5)*w/.88;
+    stations[2*i+1]=uv.getY(i)*10+phase;
+  }
+  geo.setAttribute('roadStation',new THREE.BufferAttribute(stations,2));
+  geo.setAttribute('cartOffset',new THREE.BufferAttribute(offsets,1));
+}
+
+// The lanes of the laid-out quarters share one mesh per neighbourhood.
+function plannedLanes(material){
+  const cells=new Map(),group=new THREE.Group();
+  group.name='planned-lanes';
+  for(const road of districtStreets)if(road.planned&&road.width<2.6){
+    const [a,b]=road.pts,key=Math.floor((a[0]+b[0])/360)+','+Math.floor((a[1]+b[1])/360);
+    const geo=buildDrapedRibbonGeometry(road.pts,road.width,.074,2.4,true,road);
+    markStations(geo,road);
+    if(!cells.has(key))cells.set(key,[]);
+    cells.get(key).push(geo);
+  }
+  for(const [key,list] of cells){
+    const mesh=new THREE.Mesh(mergeGeometries(list),material);
+    mesh.name='road-planned:'+key;
+    mesh.castShadow=false;mesh.receiveShadow=true;
+    mesh.userData.castShadow=false;mesh.userData.walkable=true;
+    group.add(mesh);
+    for(const g of list)g.dispose();
+  }
+  return group;
+}
+
 export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOnly=false}={}) {
   const root = new THREE.Group();
   root.name = 'athens-roads-and-waterworks';
@@ -3843,7 +3881,7 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
 
   const peripatosEarthMat = plain || createBeatenEarthPlazaMaterial(true);
   let northBank;
-  for (const road of fantasy?ANCIENT_ROADS:[...ANCIENT_ROADS,...districtStreets]) {
+  for (const road of fantasy?ANCIENT_ROADS:[...ANCIENT_ROADS,...districtStreets.filter(r=>!r.planned)]) {
     if (tripodsSurfaceOnly && road.id !== 'street_of_tripods') continue;
     const pts = roadTrace(road);
     const isLongWallHwy = road.interurban;
@@ -3861,19 +3899,7 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
     if(workshop)marbleRepairs(geo,road);
     const roadMat = cut||workshop ? createStreetMaterial({rockCut:cut,workshop})
       : road.id === 'peripatos' ? peripatosEarthMat : mats.street;
-    const offsets = new Float32Array(geo.attributes.uv.count);
-    // Keep strides in metres as the ribbon bends, widens and crosses
-    // corners. Stagger the origin so neighbouring streets cannot tile in sync.
-    const stations=new Float32Array(offsets.length*2),phase=hashString(road.id)/4294967296*25.6;
-    const {uv,position}=geo.attributes;
-    for(let i=0;i<offsets.length;i++){
-      const w=roadWidthAt(road,position.getX(i),position.getZ(i)),u=uv.getX(i);
-      offsets[i]=cartOffset(road,u,w);
-      stations[2*i]=(u-.5)*w/.88;
-      stations[2*i+1]=uv.getY(i)*10+phase;
-    }
-    geo.setAttribute('roadStation',new THREE.BufferAttribute(stations,2));
-    geo.setAttribute('cartOffset',new THREE.BufferAttribute(offsets,1));
+    markStations(geo,road);
     const mesh = new THREE.Mesh(geo, roadMat);
     mesh.name = `road-${road.id}`;
     if(road.id==='peripatos'&&northBank)mesh.userData.surveyLift=3;
@@ -3883,6 +3909,8 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
     mesh.receiveShadow = true;
     root.add(mesh);
   }
+
+  if(!fantasy&&!tripodsSurfaceOnly)root.add(plannedLanes(mats.street));
 
   // Earth aprons cover the Melite fork and the urban junctions.
   {

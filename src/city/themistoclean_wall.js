@@ -1913,7 +1913,7 @@ export function buildAthensFortifications(soil=heightAt) {
     limestone: marbleMaterial({variant:'limestone',vertexColors:true,coursing:0}),
     mudbrickMat: createWallMudbrickMaterial(),
     porosMat: createGateAshlarMaterial(),
-    thresholdMat: marbleMaterial({ variant: 'pentelic', tint: 0xcfc2ab, roughness: 0.84 }),
+    thresholdMat: marbleMaterial({ variant: 'pentelic', tint: 0xcfc2ab, roughness: 0.84, weatheredTrim: true }),
     roofMat: createWallRoofTileMaterial(),
     timberMat: createWallTimberMaterial(),
     bronzeMat: bronzeMaterial(),

@@ -720,7 +720,7 @@ function buildAcropolisBalustrades(runs) {
   const g = new THREE.Group();
   g.name = 'acropolis-marble-balustrades';
 
-  const pentelic = marbleMaterial({ variant: 'pentelic' });
+  const pentelic = marbleMaterial({ variant: 'pentelic', weatheredTrim: true });
   const poros = marbleMaterial({ variant: 'poros' });
 
   for (let i = 0; i < runs.length; i++) {

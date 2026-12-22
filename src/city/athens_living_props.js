@@ -1498,7 +1498,7 @@ export function buildGateStablesAndCarts(propPools, ground, marketGround, roads,
 function buildVotivesHermsAndAltars() {
   const g = new THREE.Group();
   g.name = 'athens-votives-herms-stelai';
-  const marble = marbleMaterial({ variant: 'pentelic' });
+  const marble = marbleMaterial({ variant: 'pentelic', weatheredTrim: true });
   const bronze = bronzeMaterial();
 
   // Animated sacrificial brazier flame material
@@ -1765,7 +1765,7 @@ function buildUrbanCivicProps(dyers,ground,roads,propPools,marketGround) {
   g.name = 'athens-urban-civic-props';
   const rnd = mulberry32(40608821);
 
-  const marble = marbleMaterial({ variant: 'pentelic',vertexColors:true });
+  const marble = marbleMaterial({ variant: 'pentelic',vertexColors:true, weatheredTrim: true });
   const timber = marbleMaterial({ variant: 'timber' });
   const terracotta = firedClay(0xbb724a);
   const dummy = new THREE.Object3D();
@@ -2169,7 +2169,7 @@ function buildAgoraPlazaEdgeAndSanctuaryProps(propPools,marketGround) {
   g.name = 'athens-plaza-edge-and-sanctuary-props';
   const rnd = mulberry32(40605591);
 
-  const marble = marbleMaterial({ variant: 'pentelic' });
+  const marble = marbleMaterial({ variant: 'pentelic', weatheredTrim: true });
   const poros = marbleMaterial({ variant: 'poros' });
   const timber = marbleMaterial({ variant: 'timber' });
   const bronze = bronzeMaterial();
@@ -2213,7 +2213,7 @@ function buildAgoraPlazaEdgeAndSanctuaryProps(propPools,marketGround) {
   // ---- 3. CARVED MARBLE WATER BASINS (PERIRRHANTERIA) AT SANCTUARY ENTRANCES (V2, V4, V6, V9) ----
   const {body:basinGeo,surface:waterDiskGeo}=turnedBasin(true);
   const waterMat=createCalmWaterMaterial(0x283e42,0x16262a,.20);
-  const bowlStone=marbleMaterial({variant:'pentelic',vertexColors:true});
+  const bowlStone=marbleMaterial({variant:'pentelic',vertexColors:true,weatheredTrim:true});
   const basinSpots = [
     [-135, -24], [-135, -18],            // Flanking Propylaea monumental entrance (Batch 1 P2!)
     [-124, -26], [-86, -30], [-36, -30], // Acropolis Propylaea & Parthenon entrances (V2!)
@@ -2382,7 +2382,7 @@ function buildIconicCivicAndSacredLandmarks(marketGround) {
   const g = new THREE.Group();
   g.name = 'athens-iconic-civic-sacred-landmarks';
 
-  const marble = marbleMaterial({ variant: 'pentelic' });
+  const marble = marbleMaterial({ variant: 'pentelic', weatheredTrim: true });
   const poros = marbleMaterial({ variant: 'poros' });
   const timber = marbleMaterial({ variant: 'timber' });
   const bronze = bronzeMaterial();
@@ -2553,7 +2553,7 @@ function buildIconicCivicAndSacredLandmarks(marketGround) {
   // ---- 2. CLASSICAL STONE FOUNTAIN HOUSE (KRENE) — DORIC PEDIMENT, SCULPTED LION SPOUTS & FROTHY STREAMS (V4 & V6) ----
   const masks=springSpouts(),maskBronze=bronze.clone();
   maskBronze.vertexColors=true;
-  const dressedStone=marbleMaterial({variant:'pentelic',vertexColors:true,coursing:0});
+  const dressedStone=marbleMaterial({variant:'pentelic',vertexColors:true,coursing:0,weatheredTrim:true});
   const springMaterials={
     stone:dressedStone,steps:dressedStone,clay:terracotta,
     red:new THREE.MeshStandardNodeMaterial({color:0x9b5a4d,roughness:.88}),
@@ -2881,7 +2881,7 @@ function buildDionysianSanctuaryOverhaul(propPools,paved) {
 
   const timber = marbleMaterial({ variant: 'timber', tint: 0x7c5a3a });
   const curbStone = marbleMaterial({ variant: 'poros', tint: 0xb2a186, roughness: 0.84 });
-  const pentelic = marbleMaterial({ variant: 'pentelic', tint: 0xd8cbb4 });
+  const pentelic = marbleMaterial({ variant: 'pentelic', tint: 0xd8cbb4, weatheredTrim: true });
   const bronze = bronzeMaterial();
   const terraPithos=firedClay(0xb8623d);
 
@@ -3153,7 +3153,7 @@ function buildDionysianSanctuaryOverhaul(propPools,paved) {
 
   // These seats use the same mouldings as the occupied civic benches.
   const benchIM=new THREE.InstancedMesh(civicBench(),marbleMaterial({
-    variant:'pentelic',tint:0xd8cbb4,vertexColors:true,
+    variant:'pentelic',tint:0xd8cbb4,vertexColors:true,weatheredTrim:true,
   }),festivalSeats.length);
   benchIM.name='dionysos:festival-seats';
   benchIM.castShadow=benchIM.receiveShadow=true;
@@ -3203,7 +3203,7 @@ function buildKerameikosGardensVineyardsAndKilns(roads, ground) {
   const stakeTimber = marbleMaterial({ variant: 'timber', tint: 0x6c4f33 });
   const dryStone = marbleMaterial({ variant: 'poros', tint: 0xa99b84, roughness: 0.90 });
   const kilnBrick = marbleMaterial({ variant: 'terracotta', tint: 0xab5536 });
-  const pentelic = marbleMaterial({ variant: 'pentelic', tint: 0xd6c8b2 });
+  const pentelic = marbleMaterial({ variant: 'pentelic', tint: 0xd6c8b2, weatheredTrim: true });
   const emberMat = createForgeEmberMaterial();
   const waterMat = createCalmWaterMaterial(0x283e42, 0x16262a, 0.22);
   const clayWaterMat = createCalmWaterMaterial(0x78634a, 0x564533, 0.36);
@@ -3472,7 +3472,7 @@ function buildAgoraLushFlowerStallAndPlanters(propPools,marketGround) {
   ];
   const planterPotGeo = new THREE.LatheGeometry(planterProfile, 24);
   planterPotGeo.computeVertexNormals();
-  const planterUrnMat = marbleMaterial({ variant: 'pentelic', tint: 0xd8c8ae, roughness: 0.62 });
+  const planterUrnMat = marbleMaterial({ variant: 'pentelic', tint: 0xd8c8ae, roughness: 0.62, weatheredTrim: true });
 
   const planterSpots = [
     // Flanking Stoa of Zeus Eleutherios steps & wings (V4!)
@@ -3556,7 +3556,7 @@ function buildAgoraCraftSacksBasinsAndCurbs(marketGround) {
 
   const burlapMat = new THREE.MeshStandardNodeMaterial({ color: 0xcab998, vertexColors:true, roughness: 0.94, metalness: 0.0 });
   const timberMat = marbleMaterial({ variant: 'timber' });
-  const marbleMat = marbleMaterial({ variant: 'pentelic', tint: 0xe2d5be, vertexColors:true });
+  const marbleMat = marbleMaterial({ variant: 'pentelic', tint: 0xe2d5be, vertexColors:true, weatheredTrim: true });
   const curbStoneMat = marbleMaterial({ variant: 'poros', tint: 0xc0b096 });
   const waterMat = createCalmWaterMaterial(0x283e42, 0x16262a, 0.20);
 
@@ -3781,7 +3781,7 @@ function buildStreetOfTheTripodsHeroDressing(propPools, ground) {
   const g = new THREE.Group();
   g.name = 'street-of-the-tripods-hero-dressing';
 
-  const pentelic = marbleMaterial({ variant: 'pentelic', tint: 0xdfd3be });
+  const pentelic = marbleMaterial({ variant: 'pentelic', tint: 0xdfd3be, weatheredTrim: true });
   const bronze = bronzeMaterial();
   const emberMat = createForgeEmberMaterial();
   const smokeMat = createIncenseSmokeMaterial();
@@ -5516,7 +5516,7 @@ function buildCitywideDistrictStreetDressing(propPools,marketGround) {
   // Only this short counter has the recessed joint chart on its second UV set.
   const timberMat=marbleMaterial({variant:'timber',tint:0x6f5136,roughness:.88}).clone();
   const limestoneMat = marbleMaterial({ variant: 'poros', tint: 0xd4c6ac, roughness: 0.88 });
-  const pentelicMat = marbleMaterial({ variant: 'pentelic', tint: 0xe2d8c5, roughness: 0.72 });
+  const pentelicMat = marbleMaterial({ variant: 'pentelic', tint: 0xe2d8c5, roughness: 0.72, weatheredTrim: true });
   const canopyMat = createWovenCanvasMaterial({ animateBreeze: true, tiedEdges:true, sssGain: 0.65 });
   const troughWaterMat = createCalmWaterMaterial(0x2d4a4c, 0x182b2e, 0.16);
   const bronzeMat = bronzeMaterial();

@@ -91,7 +91,7 @@ function stoneSeat(){
 export function peripatosOfferings(ground,{vine,smoke}){
   const group=new Group();
   group.name='peripatos-south-slope-shrines-pergolas';
-  const marble=marbleMaterial({variant:'pentelic',tint:0xd9ccb6});
+  const marble=marbleMaterial({variant:'pentelic',tint:0xd9ccb6,weatheredTrim:true});
   function batch(name,g,mat,poses,opaque=true){
     ensureStoneUV(g);
     const im=new InstancedMesh(g,mat,poses.length);
@@ -110,7 +110,7 @@ export function peripatosOfferings(ground,{vine,smoke}){
     return new Matrix4().makeRotationY(rotY).setPosition(x,high,z);
   }
   batch('peripatos-marble-horoi',boundary(),
-    marbleMaterial({variant:'pentelic',tint:0xd8cab6,vertexColors:true}),
+    marbleMaterial({variant:'pentelic',tint:0xd8cab6,vertexColors:true,weatheredTrim:true}),
     boundaryStones.map(p=>foot(p,.34,.21)));
   const prizes=hillsideTripods.map(p=>foot(p,.88,.88));
   const altars=hillsideAltars.map(p=>foot(p,1.45,1.15,1.88));

@@ -98,7 +98,7 @@ export function addForecourtAltars(g,ground){
     g.userData.stoneObstacles.push({cx,cz,rotY:0,halfW:.19,halfD:.19,minY:y,maxY:y+1.51,
       blocksCamera:false,tag:'prop:market-incense'});
   }
-  const stoneMat=marbleMaterial({variant:'pentelic',tint:0xd7cab4,roughness:.76,coursing:0,vertexColors:true});
+  const stoneMat=marbleMaterial({variant:'pentelic',tint:0xd7cab4,roughness:.76,coursing:0,vertexColors:true,weatheredTrim:true});
   for(const [id,geo,mat] of [['plinth',stone,stoneMat],['bronze',plaque,bronzeMaterial()]]){
     const mesh=new InstancedMesh(geo,mat,forecourtAltars.length);
     mesh.name='agora:forecourt-altar-'+id;

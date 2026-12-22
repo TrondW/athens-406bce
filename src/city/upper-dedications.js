@@ -65,9 +65,9 @@ function pedestal(){
 export function hillsidePrizes(ground,bronze,tripod){
   const group=new Group();
   group.name='street-of-the-tripods-choregic-monuments';
-  const marble=marbleMaterial({variant:'pentelic',tint:0xd9cbb4});
+  const marble=marbleMaterial({variant:'pentelic',tint:0xd9cbb4,weatheredTrim:true});
   const poros=marbleMaterial({variant:'poros'});
-  const lettering=marbleMaterial({variant:'pentelic',tint:0xd6c8ae,vertexColors:true});
+  const lettering=marbleMaterial({variant:'pentelic',tint:0xd6c8ae,vertexColors:true,weatheredTrim:true});
   const short=[],tall=[],plaques=[],crowns=[];
   for(const site of upperDedications){
     const {x,z,yaw,kind}=site,high=kind==='shrine';

@@ -2236,12 +2236,12 @@ export function marbleMaterial(o = {}) {
     boxEdgeAmt: isKarstMat ? 0.0 : 1.0,
     // D15: stronger rounded bevels, corner chipping & junction grime on everyday
     // non-sacred stone, plaster, flagstone, timber & domestic marble trim (`weatheredTrim`).
-    // Keep sacred fine marble dignified with a subtle honed arris highlight.
-    boxBevelRadius: v.mode === 'plaster' ? 0.092 : (isCrispSacredMarble ? 0.044 : (v.mode === 'timber' ? 0.062 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.068 : (weatheredTrim ? 0.084 : 0.092)))),
-    boxBevelStrength: v.mode === 'plaster' ? 0.68 : (isCrispSacredMarble ? 0.28 : (v.mode === 'timber' ? 0.64 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.78 : (weatheredTrim ? 0.86 : 0.88)))),
-    boxRimStrength: v.mode === 'plaster' ? 0.36 : (isCrispSacredMarble ? 0.14 : (v.mode === 'timber' ? 0.38 : (weatheredTrim ? 0.46 : 0.48))),
-    boxChipStrength: v.mode === 'plaster' ? 0.68 : (isCrispSacredMarble ? 0.48 : (v.mode === 'timber' ? 0.64 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.82 : (weatheredTrim ? 0.90 : 0.94)))),
-    boxGrimeStrength: v.mode === 'plaster' ? 0.64 : (isCrispSacredMarble ? 0.48 : (v.mode === 'timber' ? 0.58 : (weatheredTrim ? 0.78 : 0.80))),
+    // Sacred fine marble receives a dignified honed arris bevel and light crevice patina.
+    boxBevelRadius: v.mode === 'plaster' ? 0.092 : (isCrispSacredMarble ? 0.056 : (v.mode === 'timber' ? 0.062 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.068 : (weatheredTrim ? 0.084 : 0.092)))),
+    boxBevelStrength: v.mode === 'plaster' ? 0.68 : (isCrispSacredMarble ? 0.42 : (v.mode === 'timber' ? 0.64 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.78 : (weatheredTrim ? 0.86 : 0.88)))),
+    boxRimStrength: v.mode === 'plaster' ? 0.36 : (isCrispSacredMarble ? 0.22 : (v.mode === 'timber' ? 0.38 : (weatheredTrim ? 0.46 : 0.48))),
+    boxChipStrength: v.mode === 'plaster' ? 0.68 : (isCrispSacredMarble ? 0.56 : (v.mode === 'timber' ? 0.64 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.82 : (weatheredTrim ? 0.90 : 0.94)))),
+    boxGrimeStrength: v.mode === 'plaster' ? 0.64 : (isCrispSacredMarble ? 0.56 : (v.mode === 'timber' ? 0.58 : (weatheredTrim ? 0.78 : 0.80))),
   });
   col = weathered.col;
   roughNode = weathered.roughNode;
