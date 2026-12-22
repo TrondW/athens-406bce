@@ -2531,7 +2531,12 @@ export function buildHephaisteionPediments() {
   tympShape.closePath();
   const tympGeo = new THREE.ShapeGeometry(tympShape);
 
-  const pedMat = makeSculptedMarbleMaterial('heph-ped-parian', { baseHex: 0xf4ecdc, polyTintHex: 0xc99c52, polyWeight: 0.14 });
+  const pedMats = [
+    makeSculptedMarbleMaterial('heph-ped-cream',   { baseHex: 0xefe3cb, polyTintHex: 0xd8b97e, polyWeight: 0.25 }),
+    makeSculptedMarbleMaterial('heph-ped-ochre',   { baseHex: 0xe6cfa4, polyTintHex: 0xc99648, polyWeight: 0.45 }),
+    makeSculptedMarbleMaterial('heph-ped-madder',  { baseHex: 0xe2ccbc, polyTintHex: 0x9b483a, polyWeight: 0.38 }),
+    makeSculptedMarbleMaterial('heph-ped-blue',    { baseHex: 0xdce4ea, polyTintHex: 0x3b658c, polyWeight: 0.42 }),
+  ];
   const buckets = new Map();
   const shelf={half,slope:Math.tan(pitch),back:az+zT,depth:fA+ov-.02*D-zT,yBase};
 
@@ -2545,24 +2550,40 @@ export function buildHephaisteionPediments() {
     const rng = { random: mulberry32(end.seed) };
     const layout = composePediment(pedSpec, rng);
     const slots=pedimentSlots(layout);
-    for(const f of layout){
+    for(const [i,f] of layout.entries()){
       // Three cannot reverse face winding per instance. Reflect the
       // cast and its indices together, keeping every transform direct.
-      const key = (TYPE_ALIAS[f.id] || 'koreStraps')+(f.mirror?'|reflected':'');
+      const tint=i===0?1:(i%4===0?3:i%3===0?2:i%2===0?1:0);
+      const key = (TYPE_ALIAS[f.id] || 'koreStraps')+'|'+tint+(f.mirror?'|reflected':'');
       if (!buckets.has(key)) buckets.set(key, []);
       buckets.get(key).push({pose:f,slot:slots.get(f),sign:end.signZ});
     }
   }
   for (const [typeId, placements] of buckets) {
-    const [id,reflected]=typeId.split('|');
+    const [id,matIdxStr,reflected]=typeId.split('|');
+    const orient=g=>reflected?reflectedCast(g):g;
     const source=getSculptedFigureGeometry(id);
-    const geo=reflected?reflectedCast(source):source;
-    const im = new THREE.InstancedMesh(geo, pedMat, placements.length);
-    for (const [i,placement] of placements.entries())im.setMatrixAt(i,seatPedimentFigure(geo,placement,shelf));
-    im.instanceMatrix.needsUpdate = true;
-    im.computeBoundingSphere();
+    const geo=orient(source);
+    const mat=pedMats[Number(matIdxStr) % pedMats.length];
+    const im = new THREE.InstancedMesh(geo, mat, placements.length);
+    const fit=geometry=>{
+      im.geometry=geometry;
+      for (const [i,placement] of placements.entries())im.setMatrixAt(i,seatPedimentFigure(geometry,placement,shelf));
+      im.instanceMatrix.needsUpdate = true;
+      im.computeBoundingSphere();
+    };
+    fit(geo);
     im.castShadow = false; im.userData.castShadow = false;
     im.receiveShadow = true;
+    im.userData.noMerge = true;
+    const cast=pedimentCasts[id];
+    if(cast && typeof window !== 'undefined'){
+      loadMuseumScanGeometry('/external_assets/scans/'+cast+'.glb').then(raw=>{
+        if(!raw)return;
+        const g=id==='pedRecline'?recliningCast(raw,true).rotateY(Math.PI*0.5):raw;
+        fit(orient(g));
+      });
+    }
     im.name = `hephaisteion-ped:${typeId}`;
     hGrp.add(im);
   }
