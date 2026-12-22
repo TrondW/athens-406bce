@@ -3066,8 +3066,8 @@ function buildStreetOfTheTripods(frontLight) {
   const g = new THREE.Group();
   g.name = 'street-of-the-tripods';
 
-  const marble = marbleMaterial({ variant: 'pentelic', tint: 0xe2d8c5 });
-  const trimMarble = marbleMaterial({ variant: 'pentelic', tint: 0xcfc2aa });
+  const marble = marbleMaterial({ variant: 'pentelic', tint: 0xe2d8c5, weatheredTrim: true });
+  const trimMarble = marbleMaterial({ variant: 'pentelic', tint: 0xcfc2aa, weatheredTrim: true });
   const bronze = bronzeMaterial();
   const gold = goldMaterial();
 
