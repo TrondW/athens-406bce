@@ -10,6 +10,7 @@ import {couchFrame,diningTable,pavingBlock,pebbleGeometry,pebbleFloor} from './g
 import {roomSupper,roomDoorShadow,porticoService} from './south-stoa-supper.js';
 import {servingStand,tablePottery} from './south-stoa-service.js';
 import {pillowContacts,serviceContacts,diningContacts,southStoaPorticoContacts,southStoaWallContacts} from './dining-contacts.js';
+import {makeMosaicInlayMesh} from './pebble-mosaic.js';
 
 // A separate stylobate block under each outer shaft. Alternate the
 // joints below it and carry the five courses down to the coping.
@@ -200,6 +201,21 @@ export function buildSouthStoaHall(p,materials={}){
   for(const b of p.borders)pavingBlock(border,b.x,floor+.05,b.z,b.width,.05,b.depth);
   const borderMesh=add('pebble',pebbleGeometry(border),'pebble');
   borderMesh.userData.walkable=true;
+  // Classical pebble mosaic panel inside South Stoa I Room V (raised klinai border).
+  // Conjectural ornament informed by late 5th-c. BCE Olynthos & Thompson (Hesperia).
+  if (typeof document !== 'undefined' && p.rooms[4]) {
+    const r5 = p.rooms[4];
+    const rw = (r5.west - r5.east) - 1.72;
+    const rd = (r5.north - r5.south) - 1.72;
+    if (rw > 1.2 && rd > 1.2) {
+      hall.add(makeMosaicInlayMesh({
+        name: 'South Stoa I:room5-pebble-mosaic',
+        width: rw, depth: rd,
+        x: r5.x, y: floor + 0.007, z: (r5.south + r5.north) * 0.5,
+        style: 'meander-panel', seed: 5,
+      }));
+    }
+  }
   const setting=Object.fromEntries(['boards','linen','blue','red','clay','slip'].map(k=>[k,new MeshBuilder()]));
   const pillows=p.couches.map((f,i)=>{
     const pillow=couchFrame(setting,f,i,floor+.05,f.width,f.depth);

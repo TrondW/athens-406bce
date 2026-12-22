@@ -5,6 +5,7 @@ import {MeshBuilder,boxC,ellipsoid,surface,tube,lathe} from './geom.js';
 import {ensureStoneUV} from './temple-distance.js';
 import {bowl,couchFrame,diningTable,pebbleFloor,pebbleGeometry,pitcher} from './greek-dining.js';
 import {diningContacts,pillowContacts,serviceContacts} from './dining-contacts.js';
+import {makeMosaicInlayMesh} from './pebble-mosaic.js';
 import {westernPebbles,bedDyes,roomWash,roomEffects} from './asclepieion-rooms.js';
 export {pebbleFloor};
 
@@ -229,4 +230,18 @@ export function precinctFittings(g,p,materials){
   mesh.receiveShadow=true;
   mesh.userData.walkable=mesh.userData.noMerge=true;
   g.add(mesh);
+  // Classical pebble mosaic medallions centered inside each dining room
+  // (conjectural Olynthos-style ornament inside the attested couch layout).
+  if (typeof document !== 'undefined') {
+    const mSize = Math.max(1.8, p.span - 1.65);
+    p.rooms.forEach((r, idx) => {
+      g.add(makeMosaicInlayMesh({
+        name: `Asclepieion:room${idx + 1}-pebble-mosaic`,
+        width: mSize, depth: mSize,
+        x: r.x, y: 0.006, z: r.z,
+        style: idx % 2 === 0 ? 'rosette' : 'wheel',
+        seed: 10 + idx,
+      }));
+    });
+  }
 }
