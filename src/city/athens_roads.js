@@ -2991,16 +2991,34 @@ function appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, 
       pushT(chBoxP(0.18, 1.84, 0.18, 0.014, 1).translate(sx * 0.64, 1.46, sz * 0.64));
     }
   }
-  pushT(new THREE.BoxGeometry(0.82, 0.46, 0.06).translate(0, 1.55, 0.71));
-  pushM(new THREE.BoxGeometry(0.70, 0.34, 0.08).translate(0, 1.55, 0.72));
-  pushG(new THREE.BoxGeometry(0.58, 0.045, 0.04).translate(0, 1.63, 0.755));
-  pushG(new THREE.BoxGeometry(0.48, 0.04, 0.04).translate(0, 1.52, 0.755));
   if (prize) {
+    pushT(new THREE.BoxGeometry(0.82, 0.46, 0.06).translate(0, 1.55, 0.71));
+    pushM(new THREE.BoxGeometry(0.70, 0.34, 0.08).translate(0, 1.55, 0.72));
+    pushG(new THREE.BoxGeometry(0.58, 0.045, 0.04).translate(0, 1.63, 0.755));
+    pushG(new THREE.BoxGeometry(0.48, 0.04, 0.04).translate(0, 1.52, 0.755));
     const pushB=geometry=>{
       const g=geometry.index ? geometry.toNonIndexed() : geometry;
       bronzeParts.push(g.rotateY(yaw).translate(x,y,z));
     };
     chorusRelief(pushM,pushT,pushB,pushG);
+  } else {
+    // D15: rounded marble dedication frame, bronze corner rosette bosses & refined inscription lines.
+    pushT(chBoxP(0.84, 0.48, 0.065, 0.012, 2).translate(0, 1.55, 0.71));
+    pushM(chBoxP(0.72, 0.36, 0.082, 0.010, 2).translate(0, 1.55, 0.72));
+    for (const bx of [-0.365, 0.365]) {
+      for (const by of [1.365, 1.735]) {
+        const boss = new THREE.CylinderGeometry(0.020, 0.026, 0.022, 8).rotateX(Math.PI * 0.5).translate(bx, by, 0.748);
+        const bg = boss.toNonIndexed();
+        if (yaw) bg.rotateY(yaw);
+        bg.translate(x, y, z);
+        bronzeParts.push(bg);
+      }
+    }
+    pushG(chBoxP(0.58, 0.010, 0.018, 0.003, 1).translate(0, 1.655, 0.758));
+    pushG(chBoxP(0.54, 0.016, 0.016, 0.004, 1).translate(0, 1.605, 0.758));
+    pushG(chBoxP(0.44, 0.015, 0.016, 0.004, 1).translate(0, 1.550, 0.758));
+    pushG(chBoxP(0.36, 0.014, 0.016, 0.004, 1).translate(0, 1.495, 0.758));
+    pushG(chBoxP(0.58, 0.010, 0.018, 0.003, 1).translate(0, 1.445, 0.758));
   }
   // Profiled cornice cap + dentils (non-prize pedestals) + tripod plinth
   pushM(chBoxP(1.56, 0.12, 1.56, 0.016, 2).translate(0, 2.40, 0));
@@ -3282,7 +3300,7 @@ function buildStreamBridges(kerbMat) {
       wood(side*(half-.092),deck+.069,0,.137,.138,2*end,side+33);
       const landing=side*end;
       const bottom=grade(0,landing)-.60;
-      pushPart(stoneParts,new THREE.BoxGeometry(2*half+.24,seat-bottom,.96)
+      pushPart(stoneParts,new RoundedBoxGeometry(2*half+.24,seat-bottom,.96,2,.022)
         .translate(0,(seat+bottom)*.5,side*bank),bx,0,bz,yaw);
       // Seven tread blocks and the deck provide eight low rises. Calculate
       // each flight from its own landing, preserving the open water below.
@@ -3291,7 +3309,7 @@ function buildStreamBridges(kerbMat) {
         const z=landing+side*(j-.5)*tread;
         const top=deck+(low-deck)*j/8;
         const foot=grade(0,z)-.21;
-        pushPart(stoneParts,new THREE.BoxGeometry(half*2+.04,top-foot,tread)
+        pushPart(stoneParts,new RoundedBoxGeometry(half*2+.04,top-foot,tread,2,.018)
           .translate(0,(top+foot)*.5,z),bx,0,bz,yaw);
       }
     }
