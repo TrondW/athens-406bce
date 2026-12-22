@@ -53,7 +53,7 @@ import { buildNikeIonicFrieze } from '../arch/nike-frieze.js';
 import { buildNikePediments } from '../arch/nike-pediments.js';
 import { buildNikeInterior } from '../arch/nike-interior.js';
 import { buildIlissosInterior } from '../arch/ilissos-interior.js';
-import { buildPoikileDecor } from '../arch/poikile-decor.js';
+import { buildPoikileDecor, buildZeusStoaDecor, buildRoyalStoaDecor } from '../arch/poikile-decor.js';
 import { applyParthenonLight } from '../arch/parthenon-light.js';
 import { approaches, buildParthenon, chamberLamps, plan as sanctuaryPlan } from '../arch/parthenon.js';
 import { sacredOlive } from './sacred_olive.js';
@@ -2853,6 +2853,8 @@ function buildClassicalStoa({ name, enu, bearingDeg, W, D, stoaPlan, rooms, colH
     }
     buildPoikileDecor(g, W, D, backZ);
   }
+  if (stoaPlan === 'zeus') buildZeusStoaDecor(g, W, D);
+  if (stoaPlan === 'royal') buildRoyalStoaDecor(g, W, D);
 
   // Overhanging pitched 3D corrugated terracotta roof at authentic Classical 14° pitch (no steep wall-like slope!)
   const ridgeH = Math.min(1.85, D * 0.14);

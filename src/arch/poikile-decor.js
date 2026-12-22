@@ -166,3 +166,189 @@ export function buildPoikileDecor(g, W, D, backZ) {
 
   return dg;
 }
+
+/**
+ * Civic porch decor for the Stoa of Zeus Eleutherios (c. 420 BCE).
+ * Excludes Euphranor's paintings (362 BCE, post-406 BCE).
+ * Conjectural benches, Eleusinian floor bays, bronze braziers, decree stelai & amphorae.
+ */
+export function buildZeusStoaDecor(g, W, D) {
+  if (!g) return null;
+  const dg = new THREE.Group();
+  dg.name = 'StoaOfZeus:civic-decor';
+  dg.userData.basis = 'conjectural-406bce-no-euphranor';
+  g.add(dg);
+
+  const fy = 0.325;
+  const backZ = -D * 0.5 + 0.72;
+
+  const marbleMat = new THREE.MeshStandardMaterial({ name: 'ZeusStoa:bench-marble', color: 0xe6dac5, roughness: 0.62, metalness: 0.02 });
+  const goldMat = new THREE.MeshStandardMaterial({ name: 'ZeusStoa:gilt-trim', color: 0xd9b04c, roughness: 0.32, metalness: 0.84 });
+  const bronzeMat = new THREE.MeshStandardMaterial({ name: 'ZeusStoa:brazier-bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 });
+  const flameMat = new THREE.MeshBasicMaterial({ name: 'ZeusStoa:brazier-flame', color: 0xff9a32 });
+  const amphoraMat = new THREE.MeshStandardMaterial({ name: 'ZeusStoa:amphora', map: makeAmphoraTex(), roughness: 0.46, metalness: 0.05 });
+
+  const marbleGeos = [], giltGeos = [], bronzeGeos = [], flameGeos = [], amphoraGeos = [];
+  const addBench = (bx, bz) => {
+    marbleGeos.push(new THREE.BoxGeometry(2.45, 0.09, 0.54).translate(bx, fy + 0.46, bz));
+    giltGeos.push(new THREE.BoxGeometry(2.49, 0.022, 0.58).translate(bx, fy + 0.42, bz));
+    for (const sx of [-0.98, 0.98]) {
+      marbleGeos.push(new THREE.BoxGeometry(0.18, 0.42, 0.48).translate(bx + sx, fy + 0.21, bz));
+      marbleGeos.push(new THREE.BoxGeometry(0.24, 0.08, 0.56).translate(bx + sx, fy + 0.04, bz));
+    }
+  };
+
+  // Three Eleusinian gallery bays & pairs of carved marble benches along the broad hall
+  for (const cx of [-8.8, 0.0, 8.8]) {
+    if (typeof document !== 'undefined') {
+      dg.add(makeTempleInlayMesh({
+        name: `StoaOfZeus:floor-bay-${cx}`,
+        width: 6.4,
+        depth: 2.6,
+        x: cx,
+        y: fy + 0.008,
+        z: backZ + 2.35,
+      }));
+    }
+    addBench(cx - 1.65, backZ + 0.88);
+    addBench(cx + 1.65, backZ + 0.88);
+  }
+
+  const brGeo = makeBrazierGeo();
+  const ampGeo = makeAmphoraGeo();
+  const flameGeo = new THREE.ConeGeometry(0.045, 0.14, 7).translate(0, 0.07, 0);
+  for (const s of [-1, 1]) {
+    const bx = s * 13.6, bz = backZ + 1.45;
+    bronzeGeos.push(brGeo.clone().translate(bx, fy, bz));
+    giltGeos.push(new THREE.TorusGeometry(0.27, 0.02, 6, 14).rotateX(Math.PI * 0.5).translate(bx, fy + 1.32, bz));
+    for (const [ox, oz] of [[0, -0.11], [-0.10, 0.07], [0.10, 0.07]]) {
+      flameGeos.push(flameGeo.clone().translate(bx + ox, fy + 1.33, bz + oz));
+    }
+    // Inscribed marble decree stele
+    const sx = s * 14.8, sz = backZ + 0.68;
+    marbleGeos.push(new THREE.BoxGeometry(0.68, 0.14, 0.36).translate(sx, fy + 0.07, sz));
+    marbleGeos.push(new THREE.BoxGeometry(0.52, 1.48, 0.14).translate(sx, fy + 0.88, sz));
+    marbleGeos.push(new THREE.BoxGeometry(0.62, 0.12, 0.22).translate(sx, fy + 1.68, sz));
+    giltGeos.push(new THREE.SphereGeometry(0.06, 8, 6).translate(sx, fy + 1.79, sz));
+    bronzeGeos.push(new THREE.BoxGeometry(0.38, 1.12, 0.025).translate(sx, fy + 0.90, sz + 0.08));
+
+    amphoraGeos.push(ampGeo.clone().translate(s * 14.1, fy, backZ + 2.2));
+    amphoraGeos.push(ampGeo.clone().scale(0.88, 0.88, 0.88).translate(s * 14.7, fy, backZ + 2.0));
+  }
+
+  const addMerged = (name, geos, mat) => {
+    if (!geos.length) return;
+    const merged = mergeGeometries(geos);
+    if (!merged) return;
+    const m = new THREE.Mesh(merged, mat);
+    m.name = name;
+    m.receiveShadow = true;
+    m.castShadow = false;
+    m.userData.noMerge = true;
+    dg.add(m);
+  };
+  addMerged('StoaOfZeus:benches-and-stelai', marbleGeos, marbleMat);
+  addMerged('StoaOfZeus:gilt-trim', giltGeos, goldMat);
+  addMerged('StoaOfZeus:braziers', bronzeGeos, bronzeMat);
+  addMerged('StoaOfZeus:brazier-flames', flameGeos, flameMat);
+  addMerged('StoaOfZeus:amphorae', amphoraGeos, amphoraMat);
+
+  for (const s of [-1, 1]) {
+    const pt = new THREE.PointLight(0xffb45c, 9.0, 12.0, 2);
+    pt.position.set(s * 13.6, fy + 2.1, backZ + 1.45);
+    pt.castShadow = false;
+    dg.add(pt);
+  }
+  return dg;
+}
+
+/**
+ * Civic decor for the Royal Stoa (Stoa Basileios — seat of the Archon Basileus).
+ * Features Solon's revolving wooden law-tablet frames (axones) with bronze plates
+ * (Aristotle Ath. Pol. 7.1), Eleusinian floor bays, marble benches & braziers.
+ */
+export function buildRoyalStoaDecor(g, W, D) {
+  if (!g) return null;
+  const dg = new THREE.Group();
+  dg.name = 'RoyalStoa:civic-decor';
+  dg.userData.basis = 'conjectural-ath-pol-7-1';
+  g.add(dg);
+
+  const fy = 0.325;
+  const backZ = -D * 0.5 + 0.72;
+
+  const marbleMat = new THREE.MeshStandardMaterial({ name: 'RoyalStoa:bench-marble', color: 0xe6dac5, roughness: 0.62, metalness: 0.02 });
+  const cedarMat = new THREE.MeshStandardMaterial({ name: 'RoyalStoa:axones-cedar', color: 0x6b4528, roughness: 0.74, metalness: 0.04 });
+  const goldMat = new THREE.MeshStandardMaterial({ name: 'RoyalStoa:gilt-trim', color: 0xd9b04c, roughness: 0.32, metalness: 0.84 });
+  const bronzeMat = new THREE.MeshStandardMaterial({ name: 'RoyalStoa:bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 });
+  const flameMat = new THREE.MeshBasicMaterial({ name: 'RoyalStoa:brazier-flame', color: 0xff9a32 });
+  const amphoraMat = new THREE.MeshStandardMaterial({ name: 'RoyalStoa:amphora', map: makeAmphoraTex(), roughness: 0.46, metalness: 0.05 });
+
+  const marbleGeos = [], cedarGeos = [], giltGeos = [], bronzeGeos = [], flameGeos = [], amphoraGeos = [];
+
+  // Two Eleusinian floor bays tucked cleanly between the rear stone benches and interior columns
+  if (typeof document !== 'undefined') {
+    for (const cx of [-3.3, 3.3]) {
+      dg.add(makeTempleInlayMesh({
+        name: `RoyalStoa:floor-bay-${cx}`,
+        width: 4.8,
+        depth: 1.55,
+        x: cx,
+        y: fy + 0.008,
+        z: backZ + 1.58,
+      }));
+    }
+  }
+
+  // Three revolving cedar law-tablet frames (axones) standing clear of the rear stone bench
+  for (const ax of [-4.2, 0.0, 4.2]) {
+    const az = backZ + 1.08;
+    marbleGeos.push(new THREE.BoxGeometry(1.18, 0.14, 0.46).translate(ax, fy + 0.07, az));
+    for (const s of [-0.46, 0.46]) {
+      cedarGeos.push(new THREE.BoxGeometry(0.10, 1.72, 0.14).translate(ax + s, fy + 1.00, az));
+    }
+    cedarGeos.push(new THREE.BoxGeometry(1.06, 0.10, 0.16).translate(ax, fy + 1.88, az));
+    // Revolving rectangular axon prism tilted slightly so light catches its bronze law face
+    const m = new THREE.Matrix4().makeRotationY(ax === 0 ? 0.12 : -0.18).setPosition(ax, fy + 1.02, az);
+    cedarGeos.push(new THREE.BoxGeometry(0.68, 1.28, 0.24).applyMatrix4(m));
+    bronzeGeos.push(new THREE.BoxGeometry(0.58, 1.14, 0.26).applyMatrix4(m));
+    giltGeos.push(new THREE.SphereGeometry(0.055, 8, 6).translate(ax, fy + 1.97, az));
+  }
+
+  const brGeo = makeBrazierGeo();
+  const ampGeo = makeAmphoraGeo();
+  const flameGeo = new THREE.ConeGeometry(0.045, 0.14, 7).translate(0, 0.07, 0);
+  for (const s of [-1, 1]) {
+    const bx = s * 6.4, bz = backZ + 1.45;
+    bronzeGeos.push(brGeo.clone().translate(bx, fy, bz));
+    giltGeos.push(new THREE.TorusGeometry(0.27, 0.02, 6, 14).rotateX(Math.PI * 0.5).translate(bx, fy + 1.32, bz));
+    for (const [ox, oz] of [[0, -0.11], [-0.10, 0.07], [0.10, 0.07]]) {
+      flameGeos.push(flameGeo.clone().translate(bx + ox, fy + 1.33, bz + oz));
+    }
+    amphoraGeos.push(ampGeo.clone().translate(s * 7.2, fy, backZ + 1.95));
+  }
+
+  const addMerged = (name, geos, mat) => {
+    if (!geos.length) return;
+    const merged = mergeGeometries(geos);
+    if (!merged) return;
+    const m = new THREE.Mesh(merged, mat);
+    m.name = name;
+    m.receiveShadow = true;
+    m.castShadow = false;
+    m.userData.noMerge = true;
+    dg.add(m);
+  };
+  addMerged('RoyalStoa:benches-and-plinths', marbleGeos, marbleMat);
+  addMerged('RoyalStoa:axones-frames', cedarGeos, cedarMat);
+  addMerged('RoyalStoa:gilt-trim', giltGeos, goldMat);
+  addMerged('RoyalStoa:braziers-and-plates', bronzeGeos, bronzeMat);
+  addMerged('RoyalStoa:brazier-flames', flameGeos, flameMat);
+  addMerged('RoyalStoa:amphorae', amphoraGeos, amphoraMat);
+
+  const pt = new THREE.PointLight(0xffb45c, 9.0, 12.0, 2);
+  pt.position.set(0, fy + 2.2, backZ + 1.8);
+  pt.castShadow = false;
+  dg.add(pt);
+  return dg;
+}
