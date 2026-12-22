@@ -697,9 +697,10 @@ export function marbleMaterial(o = {}) {
   const side = o.side ?? THREE.FrontSide;
   const effCoursing = o.coursing != null ? o.coursing : v.coursing;
   const groundLichen = o.lichen != null ? Math.max(0, Math.min(1, Number(o.lichen))) : 1.0;
+  const weatheredTrim = o.weatheredTrim === true;
   const uvGridCourses = o.uvGrid ? (typeof o.uvGrid === 'number' ? o.uvGrid : 2) : 0;
   // Drop `seed` from cacheKey & shader constants: `positionWorld` is already unique across the 30km city!
-  const cacheKey = `${variantName}:${tintHex ?? 'none'}:${darkOverride ?? 'd'}:${roughOverride ?? 'r'}:${o.vertexColors ? 1 : 0}:${o.conicalUv ? 1 : 0}:${effCoursing}:${uvGridCourses}:${side}${cutBoards ? ':cut' : ''}${groundLichen !== 1.0 ? `:l${groundLichen}` : ''}`;
+  const cacheKey = `${variantName}:${tintHex ?? 'none'}:${darkOverride ?? 'd'}:${roughOverride ?? 'r'}:${o.vertexColors ? 1 : 0}:${o.conicalUv ? 1 : 0}:${effCoursing}:${uvGridCourses}:${side}${cutBoards ? ':cut' : ''}${groundLichen !== 1.0 ? `:l${groundLichen}` : ''}${weatheredTrim ? ':wt' : ''}`;
   if (_cache.has(cacheKey)) return _cache.get(cacheKey);
 
   const baseRough = roughOverride ?? v.rough;
@@ -2205,6 +2206,7 @@ export function marbleMaterial(o = {}) {
   // Apply universal real-time world-space box-edge wear (rounded bevel normals, localized corner chipping,
   // re-entrant junction grime), vertical rain-drip streaks, 18m/48m anti-tiling weathering clouds & ground dust
   const isFineMarbleMat = variantName === 'pentelic' || variantName === 'parian' || variantName === 'polished';
+  const isCrispSacredMarble = isFineMarbleMat && !weatheredTrim;
   const isKarstMat = v.mode === 'karst';
   const weathered = applyRealTimeWeathering({
     col,
@@ -2225,20 +2227,21 @@ export function marbleMaterial(o = {}) {
     nMacro,
     nMid,
     weatherAmt: uWeather,
-    edgeStrength: v.mode === 'timber' ? 0.10 : (v.mode === 'plaster' ? 0.0 : (v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.24 : (isFineMarbleMat ? 0.0 : 0.42))),
+    edgeStrength: v.mode === 'timber' ? 0.10 : (v.mode === 'plaster' ? 0.0 : (v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.24 : (isCrispSacredMarble ? 0.08 : (weatheredTrim ? 0.34 : 0.44)))),
     streakStrength: v.mode === 'flagstone' || v.mode === 'terracottaFloor' ? 0.08 : (v.mode === 'plaster' ? 0.0 : (v.mode === 'terracotta' ? 0.38 : (v.mode === 'ashlar' || v.mode === 'poros' || v.mode === 'mossyAshlar' ? 0.38 : 0.42))),
-    groundStrength: v.mode === 'flagstone' || v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.14 : (isFineMarbleMat ? 0.24 : (v.mode === 'plaster' ? 0.22 : (v.mode === 'poros' ? 0.26 : 0.38))),
+    groundStrength: v.mode === 'flagstone' || v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.14 : (isCrispSacredMarble ? 0.24 : (v.mode === 'plaster' ? 0.22 : (v.mode === 'poros' ? 0.28 : 0.38))),
     groundLichen,
-    chipStrength: (isFineMarbleMat || v.mode === 'plaster') ? 0.10 : (v.mode === 'timber' ? 0.14 : (v.mode === 'flagstone' ? 0.20 : 0.32)),
-    cloudStrength: v.mode === 'plaster' ? 0.24 : (isFineMarbleMat ? 0.44 : (v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.50 : 0.44)),
+    chipStrength: (isCrispSacredMarble || v.mode === 'plaster') ? 0.12 : (v.mode === 'timber' ? 0.14 : (v.mode === 'flagstone' ? 0.22 : (weatheredTrim ? 0.28 : 0.34))),
+    cloudStrength: v.mode === 'plaster' ? 0.24 : (isCrispSacredMarble ? 0.44 : (v.mode === 'terracotta' || v.mode === 'terracottaFloor' ? 0.50 : 0.46)),
     boxEdgeAmt: isKarstMat ? 0.0 : 1.0,
     // D15: stronger rounded bevels, corner chipping & junction grime on everyday
-    // non-sacred stone, plaster, flagstone & timber; keep sacred fine marble crisp.
-    boxBevelRadius: v.mode === 'plaster' ? 0.092 : (isFineMarbleMat ? 0.036 : (v.mode === 'timber' ? 0.062 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.066 : 0.088))),
-    boxBevelStrength: v.mode === 'plaster' ? 0.68 : (isFineMarbleMat ? 0.16 : (v.mode === 'timber' ? 0.64 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.74 : 0.78))),
-    boxRimStrength: v.mode === 'plaster' ? 0.36 : (isFineMarbleMat ? 0.0 : (v.mode === 'timber' ? 0.38 : 0.44)),
-    boxChipStrength: v.mode === 'plaster' ? 0.68 : (isFineMarbleMat ? 0.44 : (v.mode === 'timber' ? 0.64 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.80 : 0.86))),
-    boxGrimeStrength: v.mode === 'plaster' ? 0.64 : (isFineMarbleMat ? 0.38 : (v.mode === 'timber' ? 0.58 : 0.72)),
+    // non-sacred stone, plaster, flagstone, timber & domestic marble trim (`weatheredTrim`).
+    // Keep sacred fine marble dignified with a subtle honed arris highlight.
+    boxBevelRadius: v.mode === 'plaster' ? 0.092 : (isCrispSacredMarble ? 0.044 : (v.mode === 'timber' ? 0.062 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.068 : (weatheredTrim ? 0.084 : 0.092)))),
+    boxBevelStrength: v.mode === 'plaster' ? 0.68 : (isCrispSacredMarble ? 0.28 : (v.mode === 'timber' ? 0.64 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.78 : (weatheredTrim ? 0.86 : 0.88)))),
+    boxRimStrength: v.mode === 'plaster' ? 0.36 : (isCrispSacredMarble ? 0.14 : (v.mode === 'timber' ? 0.38 : (weatheredTrim ? 0.46 : 0.48))),
+    boxChipStrength: v.mode === 'plaster' ? 0.68 : (isCrispSacredMarble ? 0.48 : (v.mode === 'timber' ? 0.64 : (v.mode === 'flagstone' || v.mode === 'terracotta' ? 0.82 : (weatheredTrim ? 0.90 : 0.94)))),
+    boxGrimeStrength: v.mode === 'plaster' ? 0.64 : (isCrispSacredMarble ? 0.48 : (v.mode === 'timber' ? 0.58 : (weatheredTrim ? 0.78 : 0.80))),
   });
   col = weathered.col;
   roughNode = weathered.roughNode;

@@ -4313,7 +4313,7 @@ function createSharedInteriorMaterials() {
     ashlar: ashlarWallMaterial({ tint: 0xc0b094 }),
     basaltMill: new THREE.MeshStandardNodeMaterial({ color: 0x454442, roughness: 0.88, metalness: 0.04 }),
     kilnBrick,
-    marbleTrim: marbleMaterial({ variant: 'pentelic', tint: 0xded3be }),
+    marbleTrim: marbleMaterial({ variant: 'pentelic', tint: 0xded3be, weatheredTrim: true }),
     flagstone,
     terracottaRoof: terracottaRoofMaterial({ tint: 0xb26743 }),
     terracottaPot: firedClay(),
@@ -4569,7 +4569,8 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       const landCheekTop = 0.24;
       const landCheekH = landCheekTop - footBottomY;
       stoneGeos.push(boxG(0.22, landCheekH, landingDepth + 0.04, cx, landCheekTop - landCheekH * 0.5, hd + landingDepth * 0.5));
-      eastCoping.push(boxG(0.28, 0.055, landingDepth + 0.10, cx, landCheekTop + 0.027, hd + landingDepth * 0.5));
+      if (!charted) eastCoping.push(boxG(0.25, 0.022, landingDepth + 0.07, cx, landCheekTop + 0.011, hd + landingDepth * 0.5));
+      eastCoping.push(boxG(0.28, 0.055, landingDepth + 0.10, cx, landCheekTop + (charted ? 0.027 : 0.048), hd + landingDepth * 0.5));
       for (let si = 0; si < stepCount; si++) {
         const topY = -(si + 1) * stepRise;
         const sz0 = hd + landingDepth + si * stepTread;
@@ -4577,7 +4578,8 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
         const cheekH = Math.max(0.20, cheekTop - footBottomY);
         const sCx = side * (stairPlan.landingHalfW + 0.12 + Math.min(si, 2) * 0.04);
         stoneGeos.push(boxG(0.22, cheekH, stepTread + 0.02, sCx, cheekTop - cheekH * 0.5, sz0 + stepTread * 0.5));
-        eastCoping.push(boxG(0.27, 0.05, stepTread + 0.06, sCx, cheekTop + 0.025, sz0 + stepTread * 0.5));
+        if (!charted) eastCoping.push(boxG(0.245, 0.020, stepTread + 0.04, sCx, cheekTop + 0.010, sz0 + stepTread * 0.5));
+        eastCoping.push(boxG(0.27, 0.05, stepTread + 0.06, sCx, cheekTop + (charted ? 0.025 : 0.043), sz0 + stepTread * 0.5));
       }
     }
 
@@ -4618,16 +4620,23 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     const paraH = 0.76;
     stoneGeos.push(boxG(landW, paraH, 0.22, landCX, paraH * 0.5, paraZ));
     // D15: residential parapet coping, closed-end caps, bollards & cheek curbs use weathered
-    // Attic limestone (`stoneGeos`) so they match the pitted masonry and receive full bevel/chip wear.
-    stoneGeos.push(boxG(landW + 0.08, 0.08, 0.28, landCX, paraH + 0.04, paraZ));
+    // Attic limestone (`stoneGeos`) with 2-tier classical necking fillets & plinths.
+    stoneGeos.push(
+      boxG(landW + 0.04, 0.024, 0.25, landCX, paraH + 0.012, paraZ),
+      boxG(landW + 0.08, 0.072, 0.29, landCX, paraH + 0.058, paraZ),
+    );
     const closedEndX = stairDir > 0 ? landingMinX + 0.11 : landingMaxX - 0.11;
     stoneGeos.push(boxG(0.22, paraH, landingDepth - 0.20, closedEndX, paraH * 0.5, hd + (landingDepth - 0.20) * 0.5));
-    stoneGeos.push(boxG(0.28, 0.08, landingDepth - 0.14, closedEndX, paraH + 0.04, hd + (landingDepth - 0.14) * 0.5));
+    stoneGeos.push(
+      boxG(0.25, 0.024, landingDepth - 0.17, closedEndX, paraH + 0.012, hd + (landingDepth - 0.17) * 0.5),
+      boxG(0.29, 0.072, landingDepth - 0.13, closedEndX, paraH + 0.058, hd + (landingDepth - 0.13) * 0.5),
+    );
     for (const bx of [closedEndX, flightStartX - stairDir * 0.11]) {
       stoneGeos.push(
         boxG(0.30, paraH + 0.14, 0.30, bx, (paraH + 0.14) * 0.5, paraZ),
-        boxG(0.36, 0.07, 0.36, bx, paraH + 0.175, paraZ),
-        boxG(0.24, 0.05, 0.24, bx, paraH + 0.23, paraZ),
+        boxG(0.33, 0.026, 0.33, bx, paraH + 0.148, paraZ),
+        boxG(0.37, 0.068, 0.37, bx, paraH + 0.195, paraZ),
+        boxG(0.25, 0.048, 0.25, bx, paraH + 0.252, paraZ),
       );
     }
 
@@ -4666,7 +4675,8 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       const tierH = Math.max(0.30, tierTop - footBottomY);
       stoneGeos.push(
         boxG(segLen + 0.02, tierH, 0.22, segX, tierTop - tierH * 0.5, paraZ),
-        boxG(segLen + 0.06, 0.07, 0.28, segX, tierTop + 0.035, paraZ),
+        boxG(segLen + 0.04, 0.022, 0.25, segX, tierTop + 0.011, paraZ),
+        boxG(segLen + 0.07, 0.064, 0.29, segX, tierTop + 0.054, paraZ),
       );
     }
     const midX = flightStartX + stairDir * (cheekSteps * 0.5 * stepTread);
@@ -4678,8 +4688,9 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     const footPostH = Math.max(0.35, footPostTop - footBottomY);
     stoneGeos.push(
       boxG(0.30, footPostH, 0.30, footPostX, footPostTop - footPostH * 0.5, paraZ),
-      boxG(0.36, 0.07, 0.36, footPostX, footPostTop + 0.035, paraZ),
-      boxG(0.24, 0.05, 0.24, footPostX, footPostTop + 0.09, paraZ),
+      boxG(0.33, 0.026, 0.33, footPostX, footPostTop + 0.013, paraZ),
+      boxG(0.37, 0.068, 0.37, footPostX, footPostTop + 0.060, paraZ),
+      boxG(0.25, 0.048, 0.25, footPostX, footPostTop + 0.118, paraZ),
     );
   }
 
