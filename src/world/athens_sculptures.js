@@ -727,6 +727,7 @@ export const pedimentCasts = {
   athenaMini: 'athena_promachos',
   oratorScroll: 'sophocles_theatre',
   warrior: 'apollo_lykeios',
+  pedRecline: 'dionysus_reclining', // SMK KAS2115 — Parthenon East Pediment Fig. D (PD Mark 1.0)
 };
 // Negative instance scales reverse front faces without changing the draw's
 // winding mode. Reflect the mesh instead, keeping the original scan intact.
@@ -873,7 +874,10 @@ export function buildParthenonPediments(materials) {
     if(cast){
       const install=geometry=>{
         if(!geometry)return;
-        fit(orient(geometry));
+        // KAS2115 is exported with its flat plinth bed facing +Z (see dionysos-votive.js).
+        // Orient onto its bed and align long axis along +Z to match composePediment's yaw.
+        const g=typeId==='pedRecline'?recliningCast(geometry,true).rotateY(Math.PI*0.5):geometry;
+        fit(orient(g));
         im.material=materials?.marbles[Number(matIdxStr) % materials.marbles.length]
           ?? pedMats[Number(matIdxStr) % pedMats.length]
           ?? makeMuseumMarbleMaterial('smk-pediment-marble',0xe6d9bf);
