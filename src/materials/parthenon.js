@@ -45,15 +45,19 @@ export function castMaterial(probe=null){
   const mat=new MeshStandardNodeMaterial();
   mat.name='Pallas · gold and ivory';
   const mask=attribute('finish','vec2');
-  const ivory=mask.x,ao=mask.y.mul(.93).add(.07);
-  // Warm antique 22k hammered gold & luminous creamy elephant ivory
+  const ivory=mask.x;
+  const eyeMask=float(1).sub(smoothstep(0,.055,mask.y));
+  const aoEff=mix(mask.y,mix(.74,.95,smoothstep(.25,.70,ivory)),eyeMask);
+  const ao=aoEff.mul(.93).add(.07);
+  // Warm antique 22k hammered gold, luminous creamy elephant ivory & glaukopis inlaid eyes
   const gold=vec3(.88,.48,.108);
   const creamIvory=vec3(.95,.86,.69);
   const sheet=mix(gold,creamIvory,ivory);
-  const albedo=mix(vec3(.43,.55,.53),sheet,smoothstep(0,.001,mask.y));
+  const eyeCol=mix(vec3(.07,.10,.13),mix(vec3(.36,.52,.56),vec3(.98,.94,.86),smoothstep(.55,.72,ivory)),smoothstep(.18,.32,ivory));
+  const albedo=mix(sheet,eyeCol,eyeMask);
   mat.colorNode=albedo.mul(ao);
-  mat.roughnessNode=mix(.255,.33,ivory);
-  mat.metalnessNode=mix(.90,.03,ivory);
+  mat.roughnessNode=mix(mix(.255,.33,ivory),mix(.10,.18,smoothstep(.25,.70,ivory)),eyeMask);
+  mat.metalnessNode=mix(mix(.90,.03,ivory),.02,eyeMask);
   mat.aoNode=ao;
   const n=normalLocal.normalize(),r=reflectedRay();
   // The rectangular doorway is reflected as a tall, narrow highlight.

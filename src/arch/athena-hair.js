@@ -70,7 +70,9 @@ export function shoulderLocks(){
 // above the right eye. Follow the jaw in face coordinates, then blend
 // back into the brow. Leave the tiny stone inlays and their shading intact.
 const smooth=MathUtils.smoothstep;
-export function refineIvory({attributes:{position:p,finish:f}}){
+export function refineIvory(geometry){
+  const {position:p,finish:f}=geometry.attributes;
+  let moved=false;
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
     if(x<-.3||x>.82||y<7.36||y>8.58||!f.getY(i))continue;
@@ -81,6 +83,35 @@ export function refineIvory({attributes:{position:p,finish:f}}){
     const chin=Math.min(depth-.436,y-7.84,.39-Math.abs(right-.079));
     const skin=Math.min(Math.max(neck,face,chin),z+.172,.496-right, .264+right);
     const base=MathUtils.lerp(smooth(skin,-.014,.014),mask,smooth(y,8.39,8.475));
-    f.setX(i,Math.min(base,smooth(right,-.274,-.249)));
+    const iv=Math.min(base,smooth(right,-.274,-.249));
+    f.setX(i,iv);
+
+    // High Classical Attic oval face refinement (inspired by Alan LeQuire's Nashville Athena):
+    // gently slim the heavy Roman Giustiniani lower jaw corners, soften the protruding chin,
+    // and brighten muddy shadow creases beneath the nose & across the lips.
+    if(iv>.75&&y>7.86&&y<8.28&&depth>.42){
+      const u0=.135, du=right-u0;
+      // 1. Gentle jaw-corner slimming toward a serene classical Attic oval
+      const jawY=Math.exp(-Math.pow((y-8.03)/.095,2));
+      const jawW=smooth(Math.abs(du),.06,.24)*smooth(depth,.44,.64);
+      const pullU=-du*.095*jawY*jawW;
+      // 2. Soften the heavy forward lower chin & slightly lift chin underside
+      const chinY=Math.exp(-Math.pow((y-7.955)/.065,2));
+      const chinCenter=Math.exp(-Math.pow(du/.16,2))*smooth(depth,.58,.72);
+      const tuckD=-.015*chinY*chinCenter;
+      const liftY=.011*chinY*chinCenter;
+      if(Math.abs(pullU)>1e-5||Math.abs(tuckD)>1e-5){
+        p.setXYZ(i, x+.95*pullU+.315*tuckD, y+liftY, z-.315*pullU+.95*tuckD);
+        moved=true;
+      }
+      // 3. Brighten dark smeared AO right beneath the nose & across the lip crease
+      const lipAO=Math.exp(-Math.pow((y-8.11)/.11,2))*Math.exp(-Math.pow(du/.14,2))*smooth(depth,.62,.76);
+      if(lipAO>.05){
+        const curAO=f.getY(i);
+        const cleanAO=Math.max(curAO, .76+.22*curAO);
+        f.setY(i, MathUtils.lerp(curAO, cleanAO, lipAO*.85));
+      }
+    }
   }
+  if(moved)geometry.computeVertexNormals();
 }

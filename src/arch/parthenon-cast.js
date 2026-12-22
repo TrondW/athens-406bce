@@ -5,7 +5,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {pandoraRelief} from './pandora.js';
 import {ivoryGorgoneion} from './athena-relief.js';
 import {athenaRoundel} from './athena-roundel.js';
-import {athenaSpear,athenaHelmetCrests,athenaSleeveCuffs} from './athena-regalia.js';
+import {athenaSpear,athenaHelmetCrests,athenaSleeveCuffs,athenaEyes} from './athena-regalia.js';
 import {refineIvory,shoulderLocks} from './athena-hair.js';
 import {fitVictory,victorySeat} from './athena-victory.js';
 import {lowerLeftArm} from './athena-pose.js';
@@ -103,6 +103,7 @@ export function templeCast(cast,figures){
     athenaSpear(),
     athenaHelmetCrests(),
     athenaSleeveCuffs(),
+    athenaEyes(),
   ]);
   // Rows closing on a pole can emit two corners at the same point.
   // Drop only exact coincidences, after all normals and finishes are set.

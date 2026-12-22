@@ -690,11 +690,20 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     roughnessFactor+=.19*patina;
   }else if(afStyle==4){ // ivory/gilt mask and baked local occlusion
     float ivory=clamp(vAfDetail.z,0.,1.);
-    diffuseColor.rgb=mix(vec3(.86,.47,.106),vec3(.95,.86,.69),ivory);
-    if(vAfDetail.w<.001)diffuseColor.rgb=vec3(.43,.55,.53);
-    colorScale*=.13+.87*vAfDetail.w;
-    roughnessFactor=mix(.265,.33,ivory);
-    metalnessFactor=mix(.89,.03,ivory);
+    // Smooth eye-inlay sentinel handling (vAfDetail.w < 0.05): prevents pitch-black
+    // hollow sockets & jagged sawtooth edges, rendering gleaming ivory sclera,
+    // glaukopis blue-grey stone irises (ivory ~ 0.45), and deep obsidian pupils (ivory ~ 0.1).
+    float eyeMask=1.-smoothstep(0.,.055,vAfDetail.w);
+    vec3 goldIvory=mix(vec3(.86,.47,.106),vec3(.95,.86,.69),ivory);
+    vec3 eyeSclera=vec3(.98,.94,.86);
+    vec3 eyeIris=vec3(.36,.52,.56);
+    vec3 eyePupil=vec3(.07,.10,.13);
+    vec3 eyeCol=mix(eyePupil,mix(eyeIris,eyeSclera,smoothstep(.55,.72,ivory)),smoothstep(.18,.32,ivory));
+    diffuseColor.rgb=mix(goldIvory,eyeCol,eyeMask);
+    float aoEff=mix(vAfDetail.w,mix(.74,.95,smoothstep(.25,.70,ivory)),eyeMask);
+    colorScale*=.13+.87*aoEff;
+    roughnessFactor=mix(mix(.265,.33,ivory),mix(.10,.18,smoothstep(.25,.70,ivory)),eyeMask);
+    metalnessFactor=mix(mix(.89,.03,ivory),.02,eyeMask);
   }else if(afStyle==5){ // margin of the weathered earth shoulder
     float u=vAfUV.x+.09*grain;
     diffuseColor.a*=smoothstep(.03,.18,u)*(1.-smoothstep(.36,.95,u))*.94;
@@ -874,9 +883,11 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
       #endif
       opening*=mix(1.,.085,ivory);
       float fill=max(0.,dot(afRoom(N),vec3(-.61,.241,.755)))*mix(.11,.34,ivory);
-      float visible=.13+.87*vAfDetail.w;
-      vec3 fillTint=mix(vec3(.86,.91,.98),vec3(1.0,.88,.66),ivory);
-      vec3 floorTint=mix(vec3(.085,.040,.014),vec3(.16,.115,.065),ivory);
+      float eyeM=1.-smoothstep(0.,.055,vAfDetail.w);
+      float aoE=mix(vAfDetail.w,mix(.74,.95,smoothstep(.25,.70,ivory)),eyeM);
+      float visible=.13+.87*aoE;
+      vec3 fillTint=mix(vec3(.86,.91,.98),vec3(1.0,.88,.66),max(ivory,eyeM));
+      vec3 floorTint=mix(vec3(.085,.040,.014),vec3(.16,.115,.065),max(ivory,eyeM));
       totalEmissiveRadiance+=diffuseColor.rgb*visible*visible*daylight*
         (opening+fillTint*fill+floorTint*max(0.,-N.y));
     #else

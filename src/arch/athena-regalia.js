@@ -768,115 +768,394 @@ export function athenaHelmetCrests() {
   return g;
 }
 
-// ------------------------------------------------------------------ Draped golden chiton half-sleeve
-// Smoothly buried inside the upper shoulder mantle (zero protruding mushroom cap!),
-// sculpted with soft asymmetric Phidian drapery folds, full coverage over the inner
-// bicep elbow transition, and a gentle softly rolled cloth hem (zero sawtooth!).
-export function athenaSleeveCuffs() {
-  const mb = new MeshBuilder();
+// ------------------------------------------------------------------ Helper: swept draped Ionic chiton sleeve
+// Builds a continuous, outward-wound double-walled draped golden chiton sleeve
+// flowing seamlessly from Athena's real collarbone/shoulder socket down over the
+// deltoid & upper arm (benchmark: Alan LeQuire's Nashville Athena Parthenos),
+// with deep classical pleats, pinched cloth dimples around delicate flattened
+// gilded rosette fibula clasps, and a flared rolled cloth hem.
+function addSweptChitonSleeve(mb, spinePts, radiusFn, opts = {}) {
+  const {
+    side = 1,            // +1 = Athena's left (+X), -1 = Athena's right (-X)
+    nAlong = 38,
+    nAround = 92,
+    foldAngles = [0.16, 0.82, 1.48, 2.18, 2.94, 3.74, 4.56, 5.36],
+    foldDepths = [0.026, 0.020, 0.030, 0.022, 0.028, 0.020, 0.026, 0.022],
+    foldWidths = [0.42, 0.36, 0.46, 0.40, 0.44, 0.36, 0.42, 0.38],
+    clasps = [],         // t values along spine where flattened rosette fibula buttons pin the outer crest
+    hemSagFn = () => 0,
+    innerBridgeFn = () => 0,
+    hemFlare = 0.028,    // clean outward bell flare near hem so cloth never clips the arm!
+  } = opts;
 
-  // Start buried cleanly inside the shoulder mantle (y=6.45) with full-height
-  // deeply carved asymmetric Phidian drapery pleats all the way from the shoulder
-  // tuck down to the soft rolled hem (zero smooth golden egg dome!), sleek outer
-  // profile, and complete inner-front flap coverage over the dark bicep triangle.
-  const pTop = new Vector3(1.28, 6.45, 0.76);
-  const pHem = new Vector3(1.73, 5.82, 0.84);
-  const axis = new Vector3().subVectors(pHem, pTop);
-  const armLen = axis.length();
-  const dir = axis.clone().normalize();
-
-  // Right-handed orthonormal basis (outVec, fwd, dir): cross(fwd, dir) = outVec
-  const fwd = new Vector3(0, 0, 1).addScaledVector(dir, -dir.z).normalize();
-  const outVec = new Vector3().crossVectors(fwd, dir).normalize();
-  if (outVec.x < 0) outVec.negate();
-
-  // Asymmetric, full-height deeply carved Greek chiton folds with sharp dark
-  // shadow troughs matching the adjacent shoulder mantle drapery rhythm.
-  const foldAngles = [0.22, 0.96, 1.72, 2.52, 3.38, 4.24, 5.12, 5.82];
-  const foldDepths = [0.032, 0.026, 0.036, 0.028, 0.034, 0.024, 0.032, 0.026];
-  const foldWidths = [0.46, 0.40, 0.50, 0.42, 0.48, 0.38, 0.46, 0.40];
+  const curve = new CatmullRomCurve3(spinePts);
+  const pt = new Vector3(), tan = new Vector3(), fwd = new Vector3(), outVec = new Vector3();
+  const claspAng = side > 0 ? 0.08 : Math.PI - 0.08; // outer shoulder crest angle in (outVec, fwd)
 
   function drapeProfile(a, t) {
-    let disp = 0;
-    let aoSum = 0;
-    const twist = a + 0.16 * t * Math.sin(a - 0.5);
+    let disp = 0, aoSum = 0;
+    const twist = a + 0.14 * side * t * Math.sin(a - 0.3);
     for (let k = 0; k < foldAngles.length; k++) {
       let d = twist - foldAngles[k];
       d = Math.atan2(Math.sin(d), Math.cos(d));
       const u = d / foldWidths[k];
       if (Math.abs(u) < Math.PI) {
         const wave = 0.5 * (1 + Math.cos(u));
-        // Sharper, deeper shadow creases between rounded golden fold ridges
-        const ridge = Math.pow(wave, 1.12);
-        disp += foldDepths[k] * (ridge - 0.32);
-        aoSum += ridge * (foldDepths[k] / 0.036);
+        // Sharper, deeper shadow valleys matching the carved peplos folds
+        const ridge = Math.pow(wave, 1.25);
+        disp += foldDepths[k] * (ridge - 0.30);
+        aoSum += ridge * (foldDepths[k] / 0.030);
       }
     }
-    const secondary = 0.007 * Math.sin(a * 6 + 0.8) + 0.005 * Math.cos(a * 13 - t * 1.2);
-    // Full-height folds right from the shoulder tuck (0.72 -> 1.00) — zero smooth egg dome!
-    const amp = 0.72 + 0.28 * Math.pow(t, 0.80);
-    return { disp: (disp + secondary) * amp, aoFactor: Math.min(1, aoSum) };
+    // Subtle radial cloth pinch right around each fibula clasp + soft cascading ripples below each pin
+    let claspPinch = 0, claspAO = 0;
+    let dAng = a - claspAng;
+    dAng = Math.atan2(Math.sin(dAng), Math.cos(dAng));
+    for (const tc of clasps) {
+      const dt = t - tc;
+      // Tight concave cloth dimple directly under the clasp button
+      const dimple = Math.exp(-Math.pow(dt / 0.055, 2) - Math.pow(dAng / 0.24, 2));
+      claspPinch -= 0.016 * dimple;
+      claspAO -= 0.30 * dimple;
+      // Soft radiating drapery ripples fanning downward/outward from the pin
+      if (dt > -0.02 && dt < 0.22) {
+        const fan = Math.exp(-Math.pow((dt - 0.08) / 0.09, 2)) * Math.exp(-Math.pow(dAng / 0.85, 2));
+        const ripple = Math.cos(dAng * 9.0) * fan;
+        claspPinch += 0.007 * ripple;
+        claspAO += 0.10 * ripple;
+      }
+    }
+    const fine = 0.004 * Math.sin(a * 7 + 0.7) + 0.003 * Math.cos(a * 14 - t * 1.1);
+    const amp = 0.65 + 0.35 * Math.pow(t, 0.72);
+    return {
+      disp: (disp + fine) * amp + claspPinch,
+      aoFactor: Math.min(1, Math.max(0, aoSum + claspAO)),
+    };
   }
 
-  // Outward-wound double-walled draped chiton half-sleeve (96 × 28 samples)
-  const pt = new Vector3();
   surface(mb, (u, v, out) => {
     const a = u * Math.PI * 2;
-    const cs = Math.cos(a), sn = Math.sin(a); // cs = +out (+X), sn = +fwd (+Z)
+    const cs = Math.cos(a), sn = Math.sin(a);
 
     let t, radWall;
-    if (v <= 0.74) {
-      t = v / 0.74;
+    if (v <= 0.76) {
+      t = v / 0.76;
       radWall = 1.0;
-    } else if (v <= 0.86) {
-      const q = (v - 0.74) / 0.12;
-      t = 1.0 + 0.025 * Math.sin(q * Math.PI);
-      radWall = 1.0 - 0.14 * (1 - Math.cos(q * Math.PI * 0.5));
+    } else if (v <= 0.87) {
+      // Soft rolled folded-cloth hem selvedge (~1.4 cm rounded turn-under)
+      const q = (v - 0.76) / 0.11;
+      t = 1.0 + 0.018 * Math.sin(q * Math.PI);
+      radWall = 1.0 - 0.13 * (1 - Math.cos(q * Math.PI * 0.5));
     } else {
-      const q = (v - 0.86) / 0.14;
-      t = 1.0 - 0.42 * q;
-      radWall = 0.86 - 0.24 * q;
+      // Dark shadowed inner sleeve lining receding cleanly up inside the hem
+      const q = (v - 0.87) / 0.13;
+      t = 1.0 - 0.26 * q;
+      radWall = 0.87 - 0.22 * q;
     }
 
     const tClamped = Math.max(0, Math.min(1, t));
+    curve.getPoint(tClamped, pt);
+    curve.getTangent(tClamped, tan).normalize();
+    fwd.set(0, 0, 1).addScaledVector(tan, -tan.z).normalize();
+    outVec.crossVectors(fwd, tan).normalize();
+
     const { disp } = drapeProfile(a, tClamped);
+    const [rxBase, rzBase] = radiusFn(tClamped, cs * side, sn);
+    const bridge = innerBridgeFn(tClamped, cs * side, sn);
+    // Clean bell flare over the lower 22% of the sleeve so hem troughs stay cleanly proud of the arm
+    const flare = tClamped > 0.76 ? hemFlare * Math.pow((tClamped - 0.76) / 0.24, 1.35) : 0;
+    const foldAmp = v > 0.87 ? 0.20 : 1.0;
+    const rOut = (rxBase + bridge + flare + disp * foldAmp) * radWall;
+    const rFwd = (rzBase + flare + disp * foldAmp) * radWall;
 
-    // Gentle organic hem undulation (soft 0.40 fold scallop — zero sawtooth!)
-    const gravitySag = (-0.012 * sn + 0.026 * cs + 0.010 * Math.cos(a * 2 - 0.6)) * Math.pow(tClamped, 1.3);
-    const foldScallop = disp * 0.40 * Math.pow(tClamped, 1.4);
-
-    // Sleek silhouette without outer egg bulge (midSwell cut to 0.010), plus a tailored
-    // inner-front flap (-cs, +sn) that 100% drapes over the dark grey inner bicep wedge!
-    const midSwell = 0.010 * Math.sin(tClamped * Math.PI * 0.85);
-    const innerBridgeCover = 0.068 * Math.max(0, sn) * Math.max(0, 0.90 - 0.65 * cs) * (0.35 + 0.65 * Math.sin(Math.min(1, tClamped * 1.1) * Math.PI * 0.85));
-    const baseR = (0.156 + 0.028 * tClamped + midSwell + innerBridgeCover) * radWall;
-    const rOut = (baseR + disp * (v > 0.86 ? 0.25 : 1.0)) * 0.98;
-    const rFwd = (baseR + disp * (v > 0.86 ? 0.25 : 1.0)) * 1.00;
-
-    const axial = t * armLen + gravitySag + foldScallop;
-    pt.copy(pTop)
-      .addScaledVector(dir, axial)
+    const axialShift = (hemSagFn(tClamped, cs * side, sn) + disp * 0.32 * Math.pow(tClamped, 1.4)) * (v > 0.87 ? 0.4 : 1.0);
+    pt.addScaledVector(tan, axialShift)
       .addScaledVector(outVec, cs * rOut)
       .addScaledVector(fwd, sn * rFwd);
-    pt.y -= 0.022 * Math.pow(tClamped, 1.5) * (0.5 - 0.5 * sn);
 
     out[0] = pt.x;
     out[1] = pt.y;
     out[2] = pt.z;
-  }, 96, 28, {
+  }, nAround, nAlong, {
     closedU: true,
     flip: false,
     aux: (u, v) => {
-      if (v > 0.86) return [0.20 + 0.08 * (1 - (v - 0.86) / 0.14), 0, 0, 0];
+      if (v > 0.87) return [0.18 + 0.08 * (1 - (v - 0.87) / 0.13), 0, 0, 0];
       const a = u * Math.PI * 2;
-      const t = Math.min(1, v / 0.74);
+      const t = Math.min(1, v / 0.76);
       const { aoFactor } = drapeProfile(a, t);
-      const hemRoll = v > 0.74 ? 0.88 : 1.0;
-      // Rich burnished shadow troughs matching the carved golden mantle pleats all the way up
-      const ao = (0.20 + 0.74 * Math.pow(aoFactor, 0.78) + 0.04 * t) * hemRoll;
-      return [Math.min(0.98, Math.max(0.20, ao)), 0, 0, 0];
+      const hemRoll = v > 0.76 ? 0.88 : 1.0;
+      // Deep burnished shadow troughs matching the carved golden peplos folds
+      const ao = (0.18 + 0.78 * Math.pow(aoFactor, 0.76) + 0.04 * t) * hemRoll;
+      return [Math.min(0.98, Math.max(0.18, ao)), 0, 0, 0];
     },
   });
 
-  return finalizeGoldBuilder(mb, true);
+  // Delicate flattened gilded rosette fibula button clasps nestled cleanly inside each pinched dimple
+  for (const tc of clasps) {
+    curve.getPoint(tc, pt);
+    curve.getTangent(tc, tan).normalize();
+    fwd.set(0, 0, 1).addScaledVector(tan, -tan.z).normalize();
+    outVec.crossVectors(fwd, tan).normalize();
+    const [rxBase] = radiusFn(tc, 1, 0);
+    const pinPos = pt.clone()
+      .addScaledVector(outVec, side * (rxBase - 0.004))
+      .addScaledVector(fwd, 0.018);
+    // Orient button flat against the sleeve outer normal (outVec * side)
+    const btnNormal = outVec.clone().multiplyScalar(side);
+    const btnQ = new Quaternion().setFromUnitVectors(new Vector3(1, 0, 0), btnNormal);
+    const btnMat = new Matrix4().makeRotationFromQuaternion(btnQ).setPosition(pinPos);
+    mb.push().apply(btnMat);
+    // Flattened rosette button disc (0.012 thick × 0.025 radius) + tiny central jewel boss
+    ellipsoid(mb, 0.012, 0.025, 0.025, 14, 8, [0.94, 0, 0, 0]);
+    mb.translate(0.008, 0, 0);
+    ellipsoid(mb, 0.007, 0.010, 0.010, 10, 6, [0.99, 0, 0, 0]);
+    mb.pop();
+  }
+}
+
+// ------------------------------------------------------------------ Attached Arms & Draped Chiton Shoulders
+export function athenaSleeveCuffs() {
+  const goldMb = new MeshBuilder();
+
+  // ---- 1. RIGHT SHOULDER: De-pauldroned, closely fitted draped Ionic chiton short sleeve (-X) ----
+  // Hugs Athena's real deltoid tightly (~38% less mid-deltoid swell than n9 -> zero pauldron
+  // ballooning in back-arms!), tucks its rear/upper flange smoothly INTO the back peplos folds
+  // to close the exposed rear ivory patch, and flares softly down to y=6.54 clear of the bicep!
+  const rightSpine = [
+    new Vector3(-0.88, 7.32, -0.28), // tucked flush inside collarbone & back peplos
+    new Vector3(-1.18, 7.06, -0.25), // closely hugging real deltoid curve (zero pauldron!)
+    new Vector3(-1.38, 6.80, -0.20), // enclosing the outer octagonal deltoid corner
+    new Vector3(-1.49, 6.54, -0.14), // clean flared hem clearing bicep right above armlet
+  ];
+  addSweptChitonSleeve(goldMb, rightSpine, (t, outSide, sn) => {
+    // Sleek, closely fitted deltoid contour (~38% less radial ballooning!)
+    const deltoidCurve = Math.sin(Math.pow(t, 0.70) * Math.PI * 0.85);
+    const rx = 0.145 + 0.054 * deltoidCurve + 0.016 * t;
+    const rz = 0.188 + 0.052 * deltoidCurve + 0.014 * t;
+    // Tailored outer deltoid cover + deeper rear tuck (-sn) closing the rear ivory gap in right-side!
+    const bumpCover = 0.034 * Math.max(0, outSide) * Math.sin(Math.pow(t, 0.85) * Math.PI);
+    const rearTuck = 0.068 * Math.max(0, -sn) * (1 - 0.18 * t);
+    return [rx + bumpCover, rz + rearTuck];
+  }, {
+    side: -1,
+    nAlong: 36,
+    nAround: 92,
+    clasps: [0.36, 0.58, 0.78],
+    hemFlare: 0.028,
+    hemSagFn: (t, outSide, sn) => (-0.016 * sn + 0.016 * outSide) * Math.pow(t, 1.4),
+    innerBridgeFn: (t, outSide, sn) => (0.062 * Math.max(0, -outSide) + 0.045 * Math.max(0, -sn)) * (1 - 0.45 * t),
+  });
+
+  // ---- 2. LEFT SHOULDER-TO-ELBOW: Continuous draped Ionic chiton sleeve (+X) ----
+  // Flows continuously from Athena's real left collarbone down to y=5.74 with strong
+  // inner-front coverage through t=0.45..1.0 (100% enclosing the diagonal grey elbow bridge!)
+  // and a generous +0.036 m hem flare so the forearm NEVER clips a bite out of the cloth hem!
+  const leftSpine = [
+    new Vector3(1.06, 7.38, 0.22), // flush inside real left collarbone/shoulder slope
+    new Vector3(1.40, 7.05, 0.36), // natural rounded left deltoid (symmetric with right!)
+    new Vector3(1.54, 6.54, 0.60), // upper arm angled cleanly forward toward inner elbow
+    new Vector3(1.66, 6.08, 0.78), // mid/lower bicep centered right over inner-front elbow bridge
+    new Vector3(1.83, 5.74, 0.80), // flared rolled elbow hem cleanly clearing the forearm root
+  ];
+  addSweptChitonSleeve(goldMb, leftSpine, (t, outSide, sn) => {
+    const deltoid = Math.exp(-Math.pow((t - 0.22) / 0.24, 2));
+    const rx = 0.195 + 0.065 * deltoid + 0.022 * t;
+    const rz = 0.215 + 0.060 * deltoid + 0.020 * t;
+    // Strong sustained front-inner elbow wrap through t=0.40..1.0 swallowing the grey sliver 100%!
+    const elbowWrap = 0.115 * Math.max(0, sn) * Math.max(0, 1.0 - 0.50 * outSide) * Math.pow(t, 0.65);
+    const outerClear = 0.026 * Math.max(0, outSide) * Math.pow(t, 1.2);
+    return [rx + elbowWrap + outerClear, rz + elbowWrap * 0.78];
+  }, {
+    side: +1,
+    nAlong: 44,
+    nAround: 96,
+    clasps: [0.26, 0.44, 0.62, 0.78],
+    hemFlare: 0.036,
+    hemSagFn: (t, outSide, sn) => (-0.014 * sn + 0.018 * outSide) * Math.pow(t, 1.4),
+    // Strong sustained inner/rear bridge through the full elbow (1 - 0.28 * t instead of collapsing!)
+    innerBridgeFn: (t, outSide, sn) => (0.145 * Math.max(0, -outSide) + 0.095 * Math.max(0, -sn)) * (1 - 0.28 * t),
+  });
+
+  // ---- 3. LEFT WRIST BRACELET: Matching sculpted golden cuff bangle (y ~ 5.30) ----
+  {
+    const wPos = new Vector3(2.11, 5.30, 0.74);
+    const wDir = new Vector3(2.24 - 1.83, 5.08 - 5.74, 0.72 - 0.80).normalize();
+    const wQ = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), wDir);
+    const bangleProfile = [
+      new Vector2(0.186, -0.072),
+      new Vector2(0.220, -0.056),
+      new Vector2(0.212, -0.028),
+      new Vector2(0.226,  0.000),
+      new Vector2(0.212,  0.028),
+      new Vector2(0.220,  0.056),
+      new Vector2(0.186,  0.072),
+    ];
+    const bangle = new LatheGeometry(bangleProfile, 36).applyQuaternion(wQ).translate(wPos.x, wPos.y, wPos.z);
+    bangle.deleteAttribute('uv');
+    bangle.computeVertexNormals();
+    goldMb.merge(bangle, null, [0.94, 0, 0, 0]);
+  }
+
+  const goldGeo = finalizeGoldBuilder(goldMb, true);
+
+  // ---- 4. SMOOTH ANATOMICAL IVORY LEFT FOREARM SHEATH (y = 5.84 .. 5.16) ----
+  // Root tapered cleanly to 0.172 m inside the flared 0.24+ m golden sleeve hem (guaranteeing
+  // > 40 mm clearance all around the hem — ZERO triangular cloth bite!), swelling smoothly
+  // to natural classical forearm fullness and blending seamlessly right through the wrist bangle!
+  const ivoryMb = new MeshBuilder();
+  const faCurve = new CatmullRomCurve3([
+    new Vector3(1.81, 5.86, 0.80), // slender root tucked cleanly inside the flared golden hem
+    new Vector3(1.92, 5.64, 0.78), // natural rounded upper forearm
+    new Vector3(2.05, 5.42, 0.75), // mid-forearm entering wrist bangle
+    new Vector3(2.17, 5.18, 0.73), // smooth wrist blend right below bangle (zero step seam!)
+  ]);
+  const fPt = new Vector3(), fTan = new Vector3(), fFwd = new Vector3(), fOut = new Vector3();
+  surface(ivoryMb, (u, v, out) => {
+    const a = u * Math.PI * 2;
+    const cs = Math.cos(a), sn = Math.sin(a);
+    faCurve.getPoint(v, fPt);
+    faCurve.getTangent(v, fTan).normalize();
+    fFwd.set(0, 0, 1).addScaledVector(fTan, -fTan.z).normalize();
+    fOut.crossVectors(fFwd, fTan).normalize();
+
+    // Slender root at v=0 (0.172 m, strictly inside golden sleeve hem!) smoothly blending
+    // to full classical forearm/wrist contour (0.200 m -> 0.184 m at wrist).
+    const rootEase = v < 0.30 ? 0.84 + 0.16 * Math.sin((v / 0.30) * Math.PI * 0.5) : 1.0;
+    const wristTaper = v > 0.75 ? 1.0 - 0.10 * ((v - 0.75) / 0.25) : 1.0;
+    const rOut = 0.204 * rootEase * wristTaper;
+    const rFwd = 0.192 * rootEase * wristTaper;
+    fPt.addScaledVector(fOut, cs * rOut).addScaledVector(fFwd, sn * rFwd);
+    out[0] = fPt.x; out[1] = fPt.y; out[2] = fPt.z;
+  }, 44, 22, {
+    closedU: true,
+    flip: false,
+    aux: (u, v) => {
+      const a = u * Math.PI * 2;
+      const lit = 0.5 + 0.5 * Math.sin(a);
+      const sleeveShadow = v < 0.22 ? 0.58 + 0.42 * (v / 0.22) : 1.0;
+      const ao = (0.76 + 0.20 * lit) * sleeveShadow;
+      return [Math.min(0.98, Math.max(0.45, ao)), 0, 0, 0];
+    },
+  });
+
+  const ivoryGeo = ivoryMb.geometry();
+  const iCount = ivoryGeo.attributes.position.count;
+  const iFinish = new Float32Array(iCount * 2);
+  const iAux = ivoryGeo.attributes.aux;
+  for (let i = 0; i < iCount; i++) {
+    iFinish[2 * i] = 1.0;
+    iFinish[2 * i + 1] = iAux ? iAux.getX(i) : 0.88;
+  }
+  ivoryGeo.setAttribute('finish', new BufferAttribute(iFinish, 2));
+  ivoryGeo.deleteAttribute('aux');
+  ivoryGeo.computeVertexNormals();
+
+  return mergeGeometries([goldGeo, ivoryGeo]);
+}
+
+// ------------------------------------------------------------------ Living Ivory Eyes (Glaukopis)
+// Plato (Hippias Major 290b) & Alan LeQuire's Nashville Parthenos: gleaming white
+// ivory eyeballs with inlaid grey-blue stone irises ("glaukopis", bright-eyed Athena)
+// and crisp dark pupils seated smoothly behind her sculpted eyelids.
+export function athenaEyes() {
+  const parts = [];
+  // Face forward gaze basis matching refineIvory (yaw ~ 0.32 rad -> fwd = (0.315, -0.04, 0.948))
+  const gazeFwd = new Vector3(0.315, -0.04, 0.948).normalize();
+  const gazeRight = new Vector3(0.949, 0, -0.315).normalize();
+  const gazeUp = new Vector3().crossVectors(gazeFwd, gazeRight).normalize();
+
+  // Measured centers of the scan's two eye sockets (right eye = viewer-left, left eye = viewer-right)
+  const sockets = [
+    new Vector3(0.158, 8.481, 0.818),
+    new Vector3(0.465, 8.510, 0.724),
+  ];
+
+  for (const ctr of sockets) {
+    // 1. Smooth convex gleaming white ivory sclera dome filling the socket cleanly
+    const scleraMb = new MeshBuilder();
+    const p = new Vector3();
+    surface(scleraMb, (u, v, out) => {
+      const th = u * Math.PI * 2;
+      const rNorm = v; // 0 = center of cornea, 1 = outer rim tucked inside eyelids
+      const phi = rNorm * Math.PI * 0.48;
+      const sinP = Math.sin(phi), cosP = Math.cos(phi);
+      const lx = Math.cos(th) * sinP * 0.048;
+      const ly = Math.sin(th) * sinP * 0.031;
+      const lz = (cosP - 0.55) * 0.030;
+      p.copy(ctr)
+        .addScaledVector(gazeRight, lx)
+        .addScaledVector(gazeUp, ly)
+        .addScaledVector(gazeFwd, lz);
+      out[0] = p.x; out[1] = p.y; out[2] = p.z;
+    }, 24, 10, {
+      closedU: true,
+      flip: true,
+      aux: (u, v) => [0.98 - 0.12 * v * v, 0, 0, 0],
+    });
+    const scleraGeo = scleraMb.geometry();
+    const scCount = scleraGeo.attributes.position.count;
+    const scFin = new Float32Array(scCount * 2);
+    for (let i = 0; i < scCount; i++) {
+      // finish.x = 1.0, finish.y = 0.0002 -> triggers gleaming white ivory sclera in eyeMask!
+      scFin[2 * i] = 0.96;
+      scFin[2 * i + 1] = 0.0002;
+    }
+    scleraGeo.setAttribute('finish', new BufferAttribute(scFin, 2));
+    scleraGeo.deleteAttribute('aux');
+    scleraGeo.computeVertexNormals();
+    parts.push(scleraGeo);
+
+    // 2. Inlaid glaukopis grey-blue stone iris disc seated flush on cornea center
+    const irisMb = new MeshBuilder();
+    surface(irisMb, (u, v, out) => {
+      const th = u * Math.PI * 2;
+      const r = v * 0.0205;
+      const bulge = Math.sqrt(Math.max(0.0001, 1 - v * v * 0.35)) * 0.0155;
+      p.copy(ctr)
+        .addScaledVector(gazeRight, Math.cos(th) * r)
+        .addScaledVector(gazeUp, Math.sin(th) * r)
+        .addScaledVector(gazeFwd, bulge);
+      out[0] = p.x; out[1] = p.y; out[2] = p.z;
+    }, 24, 6, { closedU: true, flip: true });
+    const irisGeo = irisMb.geometry();
+    const irCount = irisGeo.attributes.position.count;
+    const irFin = new Float32Array(irCount * 2);
+    for (let i = 0; i < irCount; i++) {
+      // finish.x = 0.45, finish.y = 0.0002 -> luminous glaukopis grey-blue stone iris!
+      irFin[2 * i] = 0.45;
+      irFin[2 * i + 1] = 0.0002;
+    }
+    irisGeo.setAttribute('finish', new BufferAttribute(irFin, 2));
+    irisGeo.deleteAttribute('aux');
+    irisGeo.computeVertexNormals();
+    parts.push(irisGeo);
+
+    // 3. Crisp dark obsidian pupil at the exact center of the iris
+    const pupMb = new MeshBuilder();
+    surface(pupMb, (u, v, out) => {
+      const th = u * Math.PI * 2;
+      const r = v * 0.0092;
+      const bulge = 0.0172 - 0.0012 * v * v;
+      p.copy(ctr)
+        .addScaledVector(gazeRight, Math.cos(th) * r)
+        .addScaledVector(gazeUp, Math.sin(th) * r)
+        .addScaledVector(gazeFwd, bulge);
+      out[0] = p.x; out[1] = p.y; out[2] = p.z;
+    }, 18, 4, { closedU: true, flip: true });
+    const pupGeo = pupMb.geometry();
+    const puCount = pupGeo.attributes.position.count;
+    const puFin = new Float32Array(puCount * 2);
+    for (let i = 0; i < puCount; i++) {
+      // finish.x = 0.08, finish.y = 0.0002 -> crisp obsidian pupil!
+      puFin[2 * i] = 0.08;
+      puFin[2 * i + 1] = 0.0002;
+    }
+    pupGeo.setAttribute('finish', new BufferAttribute(puFin, 2));
+    pupGeo.deleteAttribute('aux');
+    pupGeo.computeVertexNormals();
+    parts.push(pupGeo);
+  }
+
+  return mergeGeometries(parts);
 }
