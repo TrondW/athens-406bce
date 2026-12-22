@@ -45,6 +45,7 @@ import { castPosition, templeCast } from '../arch/parthenon-cast.js';
 import {addBasin} from '../arch/naos-basin.js';
 import { castMaterial, chestMaterial, floorLight, stillWater } from '../materials/parthenon.js';
 import { reliefStrip } from '../arch/parthenon-relief.js';
+import { buildParthenonIonicFrieze } from '../arch/parthenon-frieze.js';
 import { applyParthenonLight } from '../arch/parthenon-light.js';
 import { approaches, buildParthenon, chamberLamps, plan as sanctuaryPlan } from '../arch/parthenon.js';
 import { sacredOlive } from './sacred_olive.js';
@@ -7981,6 +7982,7 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
     recordMonumentAudited();
     recordApproachFlightTelemetry(0.18, 0.18);
     addDoricPolychromyBands(grp, s.W, s.L, s.colH, 8, 17, 13.5, { emblems: fantasy, figures });
+    if (figures) buildParthenonIonicFrieze(grp, sanctuaryPlan, figures);
     // The ceiling of the peristyle must stop at the cella walls. A single
     // rectangular deck here would cut through the raised chamber and crest.
     const spanX=s.W/2-1.3, spanZ=s.L/2-1.3;
