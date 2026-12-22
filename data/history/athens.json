@@ -30060,7 +30060,7 @@
       "kind": "water",
       "period": "Geographic reference",
       "fit": "reference",
-      "evidence": "Spring house below the Propylaia. The first Classical structure belongs to the fifth century.",
+      "evidence": "Draw basin of the spring house built about 460 BCE below the Propylaia. Placed by fitting the excavator’s site plan (fig. 36) to six known points, which agree within about four metres.",
       "locator": "See the linked record and its phase notes.",
       "limits": "The reference describes a locality or a reach. Bed, pool and channel outlines are inferred. See the hydrology comparison for distances to the rendered surfaces.",
       "location": "Attic waters",
@@ -30083,10 +30083,10 @@
         ],
         "precision": "gazetteer",
         "scene": [
-          -139,
-          -63
+          -165.4,
+          -61.5
         ],
-        "offset": 0.32
+        "offset": 26.63
       },
       "sources": [
         "reference-305",

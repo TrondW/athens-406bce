@@ -41,8 +41,8 @@ const {ilissos:ili,eridanos:eri}=ANCIENT_STREAMS;
 const foothill=[1280,-990],tavros=[-2780,2070],fork=[1850,-375];
 
 export const ATTIC_SPRINGS=[
-  point('klepsydra','Klepsydra',local(37.972070,23.725120),'high',
-    'Spring house below the Propylaia. The first Classical structure belongs to the fifth century.',
+  point('klepsydra','Klepsydra',[-165.4,-61.5],'high',
+    'Draw basin of the spring house built about 460 BCE below the Propylaia. Placed by fitting the excavator’s site plan (fig. 36) to six known points, which agree within about four metres.',
     cite('Parsons 1943, Klepsydra and the Paved Court of the Pythion',
       'https://www.ascsa.edu.gr/uploads/media/hesperia/146770.pdf'),
     cite('ToposText, Klepsydra','https://topostext.org/place/380237WKle')),

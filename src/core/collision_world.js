@@ -46,6 +46,7 @@ import { doorSwing } from '../arch/temple.js';
 import { parthenon, plan as temple, parthenonEdges, partitionZ, westColumns, eastColumns, chamberLamps, coffers } from '../arch/parthenon.js';
 import { fantasy } from '../data/period.js';
 import {drainColliders} from '../world/agora-drain.js';
+import {klepsydraColliders} from '../arch/klepsydra.js';
 // Spatial-Hashed 2.5D Capsule & Camera Spring-Arm Collision World for Classical Athens (406 BCE).
 // Handles:
 //   - Procedural neighborhood houses (exact OBB footprints)
@@ -368,6 +369,7 @@ export class AthensCollisionWorld {
       }
     }
     if(!fantasy)for(const w of drainColliders())this.addOBB({...w,blocksCamera:false});
+    if(!fantasy)for(const w of klepsydraColliders())this.addOBB({...w,blocksCamera:false});
     for(const w of courtWalls())this.addOBB({...w,blocksCamera:true});
     for(const [cx,cz] of trophyPosts){const y=heightAt(cx,cz);this.addCylinder({cx,cz,radius:.45,minY:y-.5,maxY:y+3,tag:'acropolis:trophy'})}
     const court=[...summitFootprints(),...summitFixtures(),...smallerDedications(),...exedraWalls()];

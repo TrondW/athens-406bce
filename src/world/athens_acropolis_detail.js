@@ -31,6 +31,10 @@ import { brauronSteps, brauronWall, earlyWall, flankWalls, kerbWall, rockWay, te
 import { ensureStoneUV } from '../arch/temple-distance.js';
 import { westernSteps } from '../arch/western-steps.js';
 import { grottoes, grottoGeometry } from '../arch/north-grottoes.js';
+import {buildKlepsydra} from '../arch/klepsydra.js';
+import {klepsydraDistance} from '../arch/klepsydra-plan.js';
+import {tuck} from '../arch/klepsydra-rock.js';
+import {createBasinWaterMaterial} from '../core/webgpu_water.js';
 import {circuitFace} from '../data/summit-survey.js';
 import {circuitFacing,circuitRuns} from '../arch/summit-circuit.js';
 import { slopeSurface } from '../city/peripatos-stone.js';
@@ -417,7 +421,8 @@ export function buildPhotogrammetryAcropolisCliffs() {
     .then((assets) => {
       for (const asset of assets) {
         if (!asset) continue;
-        const list = buckets[asset.id] || [];
+        // None over the sunken court and spring house.
+        const list = (buckets[asset.id] || []).filter(it=>fantasy||klepsydraDistance(it.x,it.z)>it.sx*1.1);
         if (!list.length) continue;
 
         const castList = list.filter((it) => it.cast);
@@ -471,7 +476,20 @@ export function buildAcropolisSacredCaves() {
     const {x,z,yaw,name,scale:k=1} = spec;
     const y = terrain(x,z), c = Math.cos(yaw), s = Math.sin(yaw);
     const floor = (u,v)=>(terrain(x+k*(c*u+s*v),z+k*(c*v-s*u))-y)/k;
-    const cave = new THREE.Mesh(grottoGeometry(spec,floor),stone);
+    const geometry = grottoGeometry(spec,floor);
+    // Its skirt lay on the slope that is opened for the Klepsydra. Tuck what
+    // would hang there into the new rock.
+    if(!fantasy){
+      const p=geometry.attributes.position;let moved=false;
+      for(let i=0;i<p.count;i++){
+        const u=p.getX(i),v=p.getZ(i),a=[x+k*(c*u+s*v),y+k*p.getY(i),z+k*(c*v-s*u)],b=tuck(...a);
+        if(b[0]===a[0]&&b[1]===a[1]&&b[2]===a[2])continue;
+        const dx=(b[0]-x)/k,dz=(b[2]-z)/k;
+        p.setXYZ(i,c*dx-s*dz,(b[1]-y)/k,s*dx+c*dz);moved=true;
+      }
+      if(moved)geometry.computeVertexNormals();
+    }
+    const cave = new THREE.Mesh(geometry,stone);
     cave.name = name;
     cave.position.set(x,y,z);
     cave.rotation.y = yaw;
@@ -486,6 +504,18 @@ export function buildAcropolisSacredCaves() {
 // 2. Summit wall facing. The original members and their beds are part
 // of buildAcropolisWalls(), on the same axes as these facing blocks.
 // ---------------------------------------------------------------------------
+// The spring house and paved court beneath them (src/arch/klepsydra.js).
+export function buildKlepsydraSpring() {
+  const stone=(tint,variant='poros')=>marbleMaterial({variant,tint,roughness:.88,coursing:0,vertexColors:true});
+  return buildKlepsydra(slopeSurface(),{
+    poros:stone(0xc3b594),hard:stone(0xd2bd8c),grey:stone(0xa3a096),
+    marble:stone(0xdad5c8,'weathered'),dark:stone(0x4a4640),clay:stone(0xb5673e,'terracotta'),
+    timber:stone(0x8a6a48,'timber'),
+    rock:marbleMaterial({variant:'limestone',tint:0xa89890,roughness:.92,coursing:0,vertexColors:true}),
+    water:createBasinWaterMaterial({mode:'covered'}),
+  });
+}
+
 export function buildAcropolisWallMasonryDetail() {
   const stone=marbleMaterial({variant:'poros',tint:0xc2b296,roughness:.82,coursing:0});
   const cap=marbleMaterial({variant:'pentelic',tint:0xd4c5ab,coursing:0});
@@ -1259,6 +1289,7 @@ export function buildAcropolisLookDev() {
   root.name = 'acropolis-lookdev-detail';
   root.add(buildPhotogrammetryAcropolisCliffs());
   root.add(buildAcropolisSacredCaves());
+  if(!fantasy)root.add(buildKlepsydraSpring());
   root.add(buildAcropolisWallMasonryDetail());
   const sculptures=buildAcropolisSculptures();
   root.add(buildAcropolisPavingTerraces());

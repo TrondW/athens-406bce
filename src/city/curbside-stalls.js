@@ -50,7 +50,7 @@ const pitches=new Map([
   ['-204,-174',[-204.92,-167.47,0.32,0.91]],
   ['-199,58',null],
   ['-189,92',[-192.3,94.2]],
-  ['-183,-58',[-176.13,-65.92,-0.32,0.82]],
+  ['-183,-58',null], // The way in to the Klepsydra and its court.
   ['-169,-326',[-168.53,-325.52]],
   // Keep the F086 junction open. Stay on the north verge of Tripods.
   ['-126,-329',[-121.25,-328.01]],

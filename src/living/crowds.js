@@ -50,6 +50,7 @@ import {
 import { heightAt } from '../world/athens_heightfield.js';
 import { northFloor } from '../city/areopagus-block.js';
 import { industrialFloor } from '../city/industrial-houses.js';
+import { klepsydraFloor } from '../arch/klepsydra-plan.js';
 import {atticaGround,industrialSurface} from '../world/attica-ground.js';
 import {portSurface} from '../geo/port-layout.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
@@ -1968,7 +1969,7 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
       if(u>=west&&u<=east&&v>=north&&v<=south)hDEM=industrialSurface(x,z);
     }
     // Inside excavated houses the beaten floor, not the hill, carries.
-    hDEM=industrialFloor(x,z,heightAt)??northFloor(x,z,heightAt)??hDEM;
+    hDEM=industrialFloor(x,z,heightAt)??northFloor(x,z,heightAt)??(fantasy?null:klepsydraFloor(x,z))??hDEM;
     // Cobbles and steps of the planned streets, which are cut as you walk.
     let bestY = Math.max(hDEM,streetSurface(x,z)??-Infinity);
     const bucket = grid.get(`${Math.floor(x / CELL_SIZE)},${Math.floor(z / CELL_SIZE)}`);

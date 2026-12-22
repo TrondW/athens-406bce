@@ -223,7 +223,8 @@ export function validate(data){
   for(const t of locked){
     const f=byId.get(t.id);
     assert(f?.marker?.precision==='gazetteer'&&d(pos(t),f.marker.point)<.001,t.id+' lost its published location');
-    if(t.id.startsWith('water-'))assert(f.marker.offset<=.71,t.id+' control rounding exceeded');
+    // The Klepsydra follows the excavator's plan. Its gazetteer point is 26 m off, on the cave of Pan.
+    if(t.id.startsWith('water-'))assert(f.marker.offset<=(t.id==='water-klepsydra'?28:.71),t.id+' control rounding exceeded');
     assert(f.sources.some(s=>citations.get(s)===t.url),t.id+' lost its coordinate source');
   }
   for(const f of data.sites)if(f.marker?.precision==='gazetteer')

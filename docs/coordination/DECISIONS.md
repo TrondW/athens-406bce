@@ -270,6 +270,19 @@ Origin: owner directive on excavated detail. Task: `city-plan`.
 7. **Checks.** `test/council.test.mjs` walks from the north door to the altar and the top row, and out by the south door.
 8. **Owner verdict.** Accepted as it stands on 2026-12-22, after two returns on walking (`D10.6`). A thin sunlit sliver high in the north-east corner remains.
 
+## D32 The Klepsydra and its paved court, 2026-12-22
+
+Origin: owner directive on excavated detail. Task: `acropolis-plan`.
+
+1. **Source.** Parsons, *Hesperia* 12 (1943), pp. 191–230. Page notes: `docs/coordination/KLEPSYDRA-EVIDENCE-20261222.md`.
+2. **Recorded.** The spring house, draw basin, platform, eight low steps, orthostates and coping, post and rail sockets, and the sunken court with its walls, all from the measured plan and sections.
+3. **Conjectural.** Seven court steps, the west wall and the court parapets are the excavator's restoration. The entrance height, the rock, the woodwork above its sockets, pulleys and jars are ours.
+4. **Place.** Fitted to six points of our model, which agree within 4.2 m. The spring marker moved about 26 m west. The gazetteer point stays in the register as a reference only.
+5. **Left out.** Every later repair, the Roman well house and stair, and the two walls that were planned and never built.
+6. **Open.** Our Panathenaic Way passes about 40 m west of the court. Parsons has it meet the north-west corner.
+7. **Checks.** `test/klepsydra.test.mjs` walks into the court and down to the basin, and back.
+8. **Owner verdict.** Accepted as it stands on 2026-12-22, after two returns (`D10.6`). Every must-fix is corrected.
+
 ## Adding a decision
 
 Append the next D number, date, origin, affected IDs, exact scope and reason. Link the source, test or review and the tasks to reopen. Identify any superseded ID and preserve what is still valid. Put measurements in the primary register and dated experiments in their own report. Keep active assignments and verdicts in the journal.

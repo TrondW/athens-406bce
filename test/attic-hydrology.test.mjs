@@ -233,7 +233,8 @@ test('the spring register distinguishes location controls, headwaters and the ac
     return [c.x,c.z];
   };
   const kle=tangent(37.972070,23.725120),askSite=tangent(37.9708,23.7268);
-  assert.ok(d(kle,coord('klepsydra'))<.8);
+  // The basin follows the excavator's plan. The gazetteer point is on the cave of Pan.
+  assert.ok(Math.abs(d(kle,coord('klepsydra'))-26)<2);
   assert.ok(d(tangent(37.967249,23.732812),coord('kallirrhoe'))<.8);
   const draw=meshes(ask,/^Asclepieion:draw-basin$/),center=new Vector3();
   draw[0].getWorldPosition(center);

@@ -34,7 +34,7 @@ A fault of ours made the new stonework look flat: its tones never reached the re
 
 The "easel" the critic saw is the treasurers' whitened account board, seen from behind.
 
-Still open: the caves, which need proper modelling, the relief of the cliff, the north-west building (−128, −59), the Klepsydra, and the Lemnian Athena and other tentative statue positions.
+Still open: the caves, which need proper modelling, the relief of the cliff, the north-west building (−128, −59), and the Lemnian Athena and other tentative statue positions.
 
 ## Positions before the work
 

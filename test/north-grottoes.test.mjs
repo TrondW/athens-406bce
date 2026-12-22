@@ -8,6 +8,8 @@ import {buildAcropolisSacredCaves} from '../src/world/athens_acropolis_detail.js
 import {loadAthensTerrain} from '../src/world/athens_heightfield.js';
 import {slopeSurface} from '../src/city/peripatos-stone.js';
 import {ANCIENT_ROADS,distToPolylineWithTangent,roadTrace,roadWidthAt} from '../src/city/athens_master_plan.js';
+import {klepsydraDistance} from '../src/arch/klepsydra-plan.js';
+import {hollowAt} from '../src/arch/klepsydra-rock.js';
 import {grottoes} from '../src/arch/north-grottoes.js';
 
 const previous=globalThis.fetch;
@@ -50,7 +52,8 @@ test('natural rock covers every open edge of the four cave sanctuaries',()=>{
     assert.ok(edges.size>180);
     for(const [a,b] of edges.values())for(const t of [0,.5]){
       const {x,y,z}=a.clone().lerp(b,t);
-      assert.ok(y<ground(x,z)-.28,`${obj.name} exposed edge at ${x},${z}`);
+      // At the Klepsydra the hill is opened, and the edge goes into its rock instead.
+      assert.ok(y<ground(x,z)-.28||klepsydraDistance(x,z)===0&&hollowAt(x,y,z)===0,`${obj.name} exposed edge at ${x},${z}`);
     }
   }
 });

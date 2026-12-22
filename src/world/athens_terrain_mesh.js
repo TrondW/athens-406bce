@@ -1,6 +1,7 @@
 import {fantasy} from '../data/period.js';
 import {cutTerrain} from './terrain-holes.js';
 import {drainHoles} from './agora-drain.js';
+import {klepsydraHoles} from '../arch/klepsydra-plan.js';
 import {buildPortModel} from './port-model.js';
 import {refineHarbours,basinSampler} from './harbour-terrain.js';
 import {carveAtticRivers,buildAtticRivers} from './attic-rivers.js';
@@ -1926,6 +1927,8 @@ export function buildAtticaTerrainGroup() {
   const coreGeo = buildAtticaCoreGeometry();
   // The drain lies below the square, so the drawn soil is opened over it.
   if(getCoreGrid().data&&!fantasy)cutTerrain(coreGeo,drainHoles());
+  // The spring house and the court beside it are sunk in the slope.
+  if(getCoreGrid().data&&!fantasy)cutTerrain(coreGeo,klepsydraHoles());
   const coreMesh = new THREE.Mesh(coreGeo, terrainMat);
   coreMesh.name = 'terrain-core-2400m';
   coreMesh.castShadow = false;
