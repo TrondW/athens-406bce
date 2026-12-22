@@ -10,6 +10,7 @@ import {suburbanVerge} from '../world/gymnasium-groves.js';
 import {atticaGround} from '../world/attica-ground.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
 import {MeshBuilder,boxC} from '../arch/geom.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
 import {addIlissosMargins,ilissosSedge} from '../world/ilissos-margins.js';
 import {seatIlissos} from '../world/ilissos-bed.js';
@@ -2742,35 +2743,36 @@ function appendLysikratesChoregicShrine(marbleParts, trimParts, bronzeParts, gol
     bronzeParts.push(g);
   };
 
-  // 1. Deep foundation skirt rooted below ALL 4 sloped street corners + 3-tier stepped crepidoma (ZERO hovering edges!)
+  // 1. Deep foundation skirt rooted below ALL 4 sloped street corners + 3-tier chamfered crepidoma (D15: rounded stone arrises!)
+  const chBox = (w, h, d, r = 0.022, segs = 2) => new RoundedBoxGeometry(w, h, d, segs, Math.min(r, Math.min(w, h, d) * 0.42));
   const fH = 1.65 + Math.max(0.65, extraDrop);
   pushT(new THREE.BoxGeometry(3.36, fH, 3.36).translate(0, 0.12 - fH * 0.5, 0));
-  pushM(new THREE.BoxGeometry(3.00, 0.20, 3.00).translate(0, 0.14, 0));
-  pushM(new THREE.BoxGeometry(2.72, 0.18, 2.72).translate(0, 0.33, 0));
-  pushM(new THREE.BoxGeometry(2.44, 0.14, 2.44).translate(0, 0.49, 0));
+  pushM(chBox(3.00, 0.20, 3.00, 0.022, 2).translate(0, 0.14, 0));
+  pushM(chBox(2.72, 0.18, 2.72, 0.020, 2).translate(0, 0.33, 0));
+  pushM(chBox(2.44, 0.14, 2.44, 0.018, 2).translate(0, 0.49, 0));
 
-  // 2. Moulded Orthostate Square Podium with Corner Pilasters, Dentils & Cornice Cap (y = 0.56 .. 2.16)
-  pushM(new THREE.BoxGeometry(2.32, 0.12, 2.32).translate(0, 0.62, 0)); // base moulding
-  pushM(new THREE.BoxGeometry(2.12, 1.24, 2.12).translate(0, 1.30, 0)); // main orthostate core
-  // Recessed corner pilasters + subtle mid-podium drafted horizontal joint trim
+  // 2. Moulded Orthostate Square Podium with Chamfered Corner Pilasters, Dentils & Bullnose Cornice Cap (y = 0.56 .. 2.16)
+  pushM(chBox(2.32, 0.12, 2.32, 0.018, 2).translate(0, 0.62, 0)); // base moulding
+  pushM(chBox(2.12, 1.24, 2.12, 0.018, 1).translate(0, 1.30, 0)); // main orthostate core
+  // Recessed chamfered corner pilasters + subtle mid-podium drafted horizontal joint trim
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      pushT(new THREE.BoxGeometry(0.24, 1.26, 0.24).translate(sx * 0.97, 1.30, sz * 0.97));
+      pushT(chBox(0.24, 1.26, 0.24, 0.016, 1).translate(sx * 0.97, 1.30, sz * 0.97));
     }
   }
-  pushT(new THREE.BoxGeometry(2.22, 0.08, 2.22).translate(0, 0.88, 0)); // orthostate dado cap
-  // Podium architrave, crisp dentil row on all 4 faces, and bold overhanging geison cornice
-  pushM(new THREE.BoxGeometry(2.24, 0.11, 2.24).translate(0, 1.96, 0));
+  pushT(chBox(2.22, 0.08, 2.22, 0.014, 2).translate(0, 0.88, 0)); // orthostate dado cap
+  // Podium architrave, crisp chamfered dentil row on all 4 faces, and bold overhanging bullnose geison cornice
+  pushM(chBox(2.24, 0.11, 2.24, 0.016, 2).translate(0, 1.96, 0));
   for (let side = 0; side < 4; side++) {
     const a = side * Math.PI * 0.5;
     for (let d = -3; d <= 3; d++) {
-      const dg = new THREE.BoxGeometry(0.14, 0.09, 0.14).translate(d * 0.29, 2.05, 1.14);
+      const dg = chBox(0.14, 0.09, 0.14, 0.010, 1).translate(d * 0.29, 2.05, 1.14);
       dg.rotateY(a);
       pushT(dg);
     }
   }
-  pushM(new THREE.BoxGeometry(2.48, 0.15, 2.48).translate(0, 2.15, 0)); // projecting cornice cap
-  pushT(new THREE.BoxGeometry(2.22, 0.11, 2.22).translate(0, 2.28, 0)); // circular drum transition plinth
+  pushM(chBox(2.48, 0.15, 2.48, 0.024, 2).translate(0, 2.15, 0)); // projecting bullnose cornice cap
+  pushT(chBox(2.22, 0.11, 2.22, 0.018, 2).translate(0, 2.28, 0)); // circular drum transition plinth
 
   // Carved marble-framed dedicatory choregic inscription tablets with warm gilded lettering trim (replaces pitch-black G02 plaque!)
   for (const fz of [-1, 1]) {
@@ -2966,12 +2968,16 @@ function appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, 
   };
 
   // Deep foundation plinth rooted deeply below ALL 4 sloped street corners (eliminates G05 downhill overhang!) + 2-step crepidoma
+  // Keep prize===true on exact BoxGeometry so baked prize.bin light fields remain 100% compatible.
+  const chBoxP = (w, h, d, r = 0.018, segs = 2) => prize
+    ? new THREE.BoxGeometry(w, h, d)
+    : new RoundedBoxGeometry(w, h, d, segs, Math.min(r, Math.min(w, h, d) * 0.42));
   const fH = 1.75 + Math.max(0.75, extraDrop);
   pushT(new THREE.BoxGeometry(2.30, fH, 2.30).translate(0, 0.12 - fH * 0.5, 0));
-  pushM(new THREE.BoxGeometry(1.94, 0.22, 1.94).translate(0, 0.16, 0));
-  pushM(new THREE.BoxGeometry(1.70, 0.18, 1.70).translate(0, 0.36, 0));
+  pushM(chBoxP(1.94, 0.22, 1.94, 0.020, 2).translate(0, 0.16, 0));
+  pushM(chBoxP(1.70, 0.18, 1.70, 0.018, 2).translate(0, 0.36, 0));
   // Moulded base + orthostate shaft + corner pilasters + carved marble-framed gilded dedication tablet (ZERO pitch-black plaque!)
-  pushM(new THREE.BoxGeometry(1.56, 0.12, 1.56).translate(0, 0.50, 0));
+  pushM(chBoxP(1.56, 0.12, 1.56, 0.016, 2).translate(0, 0.50, 0));
   if (prize) {
     // Separate bedding courses with a shallow reveal. The central slab
     // stays continuous behind the wreath and receives a denser light grid.
@@ -2979,10 +2985,10 @@ function appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, 
       pushM(new THREE.BoxGeometry(1.40,top-bottom,1.40).translate(0,(bottom+top)/2,0));
     }
     pushT(new THREE.BoxGeometry(1.384,1.48,1.384).translate(0,1.46,0));
-  }else pushM(new THREE.BoxGeometry(1.40, 1.82, 1.40).translate(0, 1.46, 0));
+  }else pushM(chBoxP(1.40, 1.82, 1.40, 0.016, 1).translate(0, 1.46, 0));
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      pushT(new THREE.BoxGeometry(0.18, 1.84, 0.18).translate(sx * 0.64, 1.46, sz * 0.64));
+      pushT(chBoxP(0.18, 1.84, 0.18, 0.014, 1).translate(sx * 0.64, 1.46, sz * 0.64));
     }
   }
   pushT(new THREE.BoxGeometry(0.82, 0.46, 0.06).translate(0, 1.55, 0.71));
@@ -2996,10 +3002,18 @@ function appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, 
     };
     chorusRelief(pushM,pushT,pushB,pushG);
   }
-  // Profiled cornice cap + dentils + tripod plinth
-  pushM(new THREE.BoxGeometry(1.56, 0.12, 1.56).translate(0, 2.40, 0));
-  pushM(new THREE.BoxGeometry(1.76, 0.18, 1.76).translate(0, 2.54, 0));
-  pushT(new THREE.BoxGeometry(1.36, 0.12, 1.36).translate(0, 2.68, 0));
+  // Profiled cornice cap + dentils (non-prize pedestals) + tripod plinth
+  pushM(chBoxP(1.56, 0.12, 1.56, 0.016, 2).translate(0, 2.40, 0));
+  if (!prize) {
+    for (let side = 0; side < 4; side++) {
+      const a = side * Math.PI * 0.5;
+      for (let d = -2; d <= 2; d++) {
+        pushT(chBoxP(0.11, 0.075, 0.11, 0.008, 1).translate(d * 0.28, 2.46, 0.78).rotateY(a));
+      }
+    }
+  }
+  pushM(chBoxP(1.76, 0.18, 1.76, 0.022, 2).translate(0, 2.54, 0));
+  pushT(chBoxP(1.36, 0.12, 1.36, 0.018, 2).translate(0, 2.68, 0));
 
   appendSculptedBronzeTripod(bronzeParts, goldParts, x, y + 2.74, z, 0.92, prize);
 }
