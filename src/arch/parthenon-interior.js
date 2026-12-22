@@ -565,6 +565,55 @@ export function buildParthenonInterior(grp) {
     }
   }
 
+  // --- 6b. Gilded Laurel Festoon Garlands between Lower Colonnade Bays ---
+  {
+    const bayZs = [-4.53, -1.71, 1.11, 3.93, 6.75, 9.57, 12.39, 15.21, 18.03, 20.83];
+    for (const s of [-1, 1]) {
+      const gx = s * 6.74;
+      for (let i = 0; i < bayZs.length - 1; i++) {
+        const z0 = bayZs[i] + 0.42, z1 = bayZs[i + 1] - 0.42;
+        const zm = (z0 + z1) * 0.5;
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(gx, 6.62, z0),
+          new THREE.Vector3(gx, 6.18, zm),
+          new THREE.Vector3(gx, 6.62, z1),
+        ]);
+        giltGeos.push(new THREE.TubeGeometry(curve, 12, 0.055, 6, false));
+        // Suspended central gilt pendant boss
+        giltGeos.push(new THREE.SphereGeometry(0.085, 8, 6).translate(gx, 6.08, zm));
+      }
+    }
+  }
+
+  // --- 6c. Inscribed Marble Treasurer Inventory Stelai (IG I³ 343) & Diphroi Stools ---
+  const addStele = (x, z, fy, rotY) => {
+    const m = new THREE.Matrix4().makeRotationY(rotY).setPosition(x, fy, z);
+    // Stepped base + tapered slab + pediment cap
+    marbleGeos.push(new THREE.BoxGeometry(0.76, 0.16, 0.42).translate(0, 0.08, 0).applyMatrix4(m));
+    marbleGeos.push(new THREE.BoxGeometry(0.56, 1.48, 0.16).translate(0, 0.90, 0).applyMatrix4(m));
+    marbleGeos.push(new THREE.BoxGeometry(0.68, 0.12, 0.24).translate(0, 1.70, 0).applyMatrix4(m));
+    // Central gilt acroterion boss & bronze inlay plaque border
+    giltGeos.push(new THREE.SphereGeometry(0.075, 8, 6).translate(0, 1.82, 0).applyMatrix4(m));
+    bronzeGeos.push(new THREE.BoxGeometry(0.42, 1.10, 0.03).translate(0, 0.92, 0.085).applyMatrix4(m));
+  };
+  addStele(-8.55, 14.6, aY, Math.PI * 0.5);
+  addStele( 8.55, 14.6, aY, -Math.PI * 0.5);
+  addStele(-8.55, -16.8, pY, Math.PI * 0.5);
+  addStele( 8.55, -16.8, pY, -Math.PI * 0.5);
+
+  const addDiphros = (x, z, fy, rotY) => {
+    const m = new THREE.Matrix4().makeRotationY(rotY).setPosition(x, fy, z);
+    cedarGeos.push(new THREE.BoxGeometry(0.68, 0.06, 0.46).translate(0, 0.48, 0).applyMatrix4(m));
+    giltGeos.push(new THREE.BoxGeometry(0.70, 0.025, 0.48).translate(0, 0.44, 0).applyMatrix4(m));
+    for (const lx of [-0.26, 0.26]) for (const lz of [-0.16, 0.16]) {
+      bronzeGeos.push(new THREE.CylinderGeometry(0.028, 0.022, 0.48, 7).translate(lx, 0.24, lz).applyMatrix4(m));
+    }
+  };
+  for (const s of [-1, 1]) {
+    addDiphros(s * 8.45, 5.2, aY, s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5);
+    addDiphros(s * 8.45, 19.6, aY, s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5);
+  }
+
   // Merge everything cleanly (low draw calls!)
   addMerged('Parthenon:interior-dado', dadoGeos, madderMat);
   addMerged('Parthenon:interior-blue-bands', bandGeos, blueFriezeMat);
@@ -576,6 +625,56 @@ export function buildParthenonInterior(grp) {
   addMerged('Parthenon:interior-tapestries-crimson', tapCrimsonGeos, tapCrimsonMat);
   addMerged('Parthenon:interior-tapestries-indigo', tapIndigoGeos, tapIndigoMat);
   addMerged('Parthenon:interior-amphorae', amphoraGeos, amphoraMat);
+
+  // --- 6d. Subtle Sunlit Doorway Dust Shafts (feathered soft alpha gradient) ---
+  {
+    const sc = document.createElement('canvas');
+    sc.width = 128; sc.height = 256;
+    const sctx = sc.getContext('2d');
+    const vg = sctx.createLinearGradient(0, 0, 0, 256);
+    vg.addColorStop(0.00, 'rgba(255,228,176,0.0)');
+    vg.addColorStop(0.22, 'rgba(255,228,176,0.85)');
+    vg.addColorStop(0.72, 'rgba(255,228,176,0.45)');
+    vg.addColorStop(1.00, 'rgba(255,228,176,0.0)');
+    sctx.fillStyle = vg;
+    sctx.fillRect(0, 0, 128, 256);
+    // Multiply horizontal bell fade so left/right edges vanish cleanly
+    sctx.globalCompositeOperation = 'destination-in';
+    const hg = sctx.createLinearGradient(0, 0, 128, 0);
+    hg.addColorStop(0.00, 'rgba(255,255,255,0.0)');
+    hg.addColorStop(0.28, 'rgba(255,255,255,1.0)');
+    hg.addColorStop(0.50, 'rgba(255,255,255,1.0)');
+    hg.addColorStop(0.72, 'rgba(255,255,255,1.0)');
+    hg.addColorStop(1.00, 'rgba(255,255,255,0.0)');
+    sctx.fillStyle = hg;
+    sctx.fillRect(0, 0, 128, 256);
+    const stex = new THREE.CanvasTexture(sc);
+    stex.colorSpace = THREE.SRGBColorSpace;
+    const shaftMat = new THREE.MeshBasicMaterial({
+      name: 'Parthenon:interior-sunshaft',
+      map: stex,
+      color: 0xffe4b0,
+      transparent: true,
+      opacity: 0.055,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+    const shaftGeos = [];
+    for (const [ox, ang] of [[-0.8, 0.08], [0.0, 0.03], [0.8, -0.05]]) {
+      const s = new THREE.PlaneGeometry(3.8, 16.5);
+      s.rotateX(-Math.PI * 0.34);
+      s.rotateY(ang);
+      s.translate(ox, 4.8, 15.6);
+      shaftGeos.push(s);
+    }
+    const shafts = new THREE.Mesh(mergeGeometries(shaftGeos), shaftMat);
+    shafts.name = 'Parthenon:interior-sunshafts';
+    shafts.renderOrder = 4;
+    shafts.userData.noMerge = true;
+    shafts.userData.castShadow = false;
+    ig.add(shafts);
+  }
 
   // --- 7. Warm Sacred Firelight Pools (carefully capped at 6 PointLights!) ---
   const lightSpecs = [
