@@ -1816,7 +1816,9 @@ function buildAgoraHeroZeusStatue() {
 
   loadMuseumScanGeometry('/external_assets/scans/sophocles_theatre.glb').then((scanGeo) => {
     if (!scanGeo) return;
+    if (!scanGeo.boundingBox) scanGeo.computeBoundingBox();
     statue.geometry = scanGeo;
+    statue.position.y = 1.96 - scanGeo.boundingBox.min.y * statue.scale.y;
   });
 
   return g;
@@ -1875,7 +1877,9 @@ function buildTheatreSophoclesMonument() {
 
   loadMuseumScanGeometry('/external_assets/scans/sophocles_theatre.glb').then((scanGeo) => {
     if (!scanGeo) return;
+    if (!scanGeo.boundingBox) scanGeo.computeBoundingBox();
     statue.geometry = scanGeo;
+    statue.position.y = 2.32 - scanGeo.boundingBox.min.y * statue.scale.y;
   });
 
   return g;
@@ -1930,7 +1934,9 @@ function buildAthenaLemniaMonument() {
 
   loadMuseumScanGeometry('/external_assets/scans/athena_lemnia.glb').then((scanGeo) => {
     if (!scanGeo) return;
+    if (!scanGeo.boundingBox) scanGeo.computeBoundingBox();
     statue.geometry = scanGeo;
+    statue.position.y = 1.98 - scanGeo.boundingBox.min.y * statue.scale.y;
   });
 
   return g;
@@ -1978,7 +1984,9 @@ function buildAgoraApolloLykeiosMonument() {
 
   loadMuseumScanGeometry('/external_assets/scans/apollo_lykeios.glb').then((scanGeo) => {
     if (!scanGeo) return;
+    if (!scanGeo.boundingBox) scanGeo.computeBoundingBox();
     statue.geometry = scanGeo;
+    statue.position.y = 1.91 - scanGeo.boundingBox.min.y * statue.scale.y;
   });
 
   return g;
