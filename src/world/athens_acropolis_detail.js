@@ -2,6 +2,7 @@ import { summitContact } from './summit-contact.js';
 import { fantasy } from '../data/period.js';
 import {filterStaticInstances} from './tree-batches.js';
 import {registerDistantGeometry} from '../core/gl-batches.js';
+import {chamferBox} from '../arch/geom.js';
 // Acropolis Look-Dev Dressing, Photogrammetry Karst Cliffs & Hero Sanctuary (406 BCE):
 //   - 7 Real Poly Haven 100% CC0 Photogrammetry 3D Cliff & Boulder GLB Scans
 //     (coastal_cliff_01/02/04, rock_face_01/02, boulder_01, coast_land_rocks_02)
@@ -25,14 +26,14 @@ import { columnAxes } from '../arch/temple.js';
 import { marbleMaterial } from '../materials/marble.js';
 import { courtStone } from '../materials/summit.js';
 import { courtSlab } from '../city/court-courses.js';
-import { southCourses } from './south-forecourt.js';
+import { courtBed, cutStones, slabMatrix } from './paved-court.js';
 import { processionalWay, summitPlatform } from '../arch/summit-court.js';
 import { westernSteps } from '../arch/western-steps.js';
 import { grottoes, grottoGeometry } from '../arch/north-grottoes.js';
 import {circuitFacing,circuitRuns} from '../arch/summit-circuit.js';
 import { slopeSurface } from '../city/peripatos-stone.js';
-import { courtSink, northCourt, promX, promZ, promYaw, rockStepFlights, spine,
-  summitCourses, votivePlatforms, westCourt } from './summit-paving.js';
+import { borderLift, courtLift, northCourt, promX, promZ, promYaw, rockStepFlights, spine,
+  summitCourts, votivePlatforms, westCourt } from './summit-paving.js';
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { heightAt, normalAt } from './athens_heightfield.js';
 import { buildAcropolisSculptures } from './athens_sculptures.js';
@@ -52,7 +53,7 @@ const CLIFF_MODEL_SPECS = [
   { id: 'rock_face_01',        tint: 0xa99f8d, roughness: 0.91, normalScale: 1.35 },
   { id: 'rock_face_02',        tint: 0xa29886, roughness: 0.92, normalScale: 1.35 },
   { id: 'boulder_01',          tint: 0xa79d8b, roughness: 0.91, normalScale: 1.30 },
-  { id: 'coast_land_rocks_02', tint: 0xb2a793, roughness: 0.90, normalScale: 1.25 },
+  { id: 'coast_land_rocks_02', tint: 0x82857d, roughness: 0.90, normalScale: 1.25 },
 ];
 
 const _gltfLoader = new GLTFLoader();
@@ -520,20 +521,6 @@ export function buildAcropolisPavingTerraces(contact) {
     return [v, v * (.97 + .046*grimeCloud), v * (.93 + .17*grimeCloud)];
   }
 
-  const pushSlab = (x, z, w, d, yaw) => {
-    const y = heightAt(x, z);
-    const [nx, ny, nz] = normalAt(x, z, 2.5);
-    nVec.set(nx, ny, nz).normalize();
-    qSlope.setFromUnitVectors(up, nVec);
-    qYaw.setFromAxisAngle(up, yaw);
-    qSlope.multiply(qYaw);
-    P.set(x, y - courtSink + (rnd() - .5) * .004, z);
-    S.set(w, 1.0, d);
-    M.compose(P, qSlope, S);
-    flagMats.push(M.clone());
-    flagCols.push(colour(x,z));
-  };
-
   const way = processionalWay(spine,{x:promX,z:promZ,yaw:promYaw},heightAt);
   const wayColours = way.centres.map(({x,z})=>colour(x,z));
 
@@ -562,30 +549,23 @@ export function buildAcropolisPavingTerraces(contact) {
   wayBed.receiveShadow = true;
   wayBed.userData.castShadow = false;
   g.add(wayBed);
-  const buildOrderedCourtBed = (x0, x1, z0, z1) => {
-    const bedGeo = new THREE.PlaneGeometry(x1 - x0, z1 - z0, 14, 8);
-    bedGeo.rotateX(-Math.PI * 0.5);
-    const bPos = bedGeo.attributes.position;
-    const cxBed = (x0 + x1) * 0.5, czBed = (z0 + z1) * 0.5;
-    for (let vi = 0; vi < bPos.count; vi++) {
-      const vx = cxBed + bPos.getX(vi);
-      const vz = czBed + bPos.getZ(vi);
-      bPos.setXYZ(vi, vx, heightAt(vx, vz) + 0.02, vz);
-    }
-    bedGeo.computeVertexNormals();
-    const bedMesh = new THREE.Mesh(bedGeo, darkJointMat);
-    bedMesh.castShadow = false; bedMesh.userData.castShadow = false; bedMesh.receiveShadow = true;
-    g.add(bedMesh);
-  };
-  buildOrderedCourtBed(-116, -38, -28, 2);
-  buildOrderedCourtBed(-112, -40, -48, -36);
+  const courts = Object.values(summitCourts);
+  const courtBedding = new THREE.Mesh(courtBed(courts, heightAt), darkJointMat);
+  courtBedding.receiveShadow = true;
+  courtBedding.userData.castShadow = false;
+  g.add(courtBedding);
 
-  // Bond each sanctuary court to its own monument axis.
-  for(const {x,z,width,depth,yaw,turn} of summitCourses(contact)){
-    pushSlab(x,z,width,depth,yaw+turn);
-  }
-  for(const {x,z,width,depth,yaw,turn} of southCourses()){
-    pushSlab(x,z,width,depth,yaw+turn);
+  // Whole slabs are instanced. Everything cut to an edge, and the border
+  // that finishes it, is fitted stone by stone.
+  const cut = [];
+  for (const { field, kerb } of courts) {
+    for (const cell of field) {
+      if (cell.square) {
+        flagMats.push(slabMatrix(cell, heightAt, courtLift));
+        flagCols.push(colour(cell.x, cell.z));
+      } else cut.push({ pts: cell.pts, lift: courtLift });
+    }
+    for (const pts of kerb) cut.push({ pts, lift: borderLift, drop: .62, tone: 1.24, dressed: .075 });
   }
 
   // Stepped votive platforms on the northern terrace.
@@ -671,20 +651,20 @@ export function buildAcropolisPavingTerraces(contact) {
         wall.castShadow = false; wall.userData.castShadow = false; wall.receiveShadow = true;
         g.add(wall);
 
-        // Two-tier chamfered overhanging stone coping cap + mid-height batter stringcourse (breaks sharp CG wall edges!)
-        const cap = new THREE.Mesh(new THREE.BoxGeometry(len + 1.15, 0.22, wt.thick + 0.34), pentelic);
+        // Two-tier real chamfered overhanging stone coping cap + mid-height batter stringcourse (D15)
+        const cap = new THREE.Mesh(chamferBox(len + 1.15, 0.22, wt.thick + 0.34, 0.032, 2), pentelic);
         cap.position.set(cx, terraceTopY + 0.11, cz);
         cap.rotation.y = yaw;
         cap.castShadow = false; cap.userData.castShadow = false; cap.receiveShadow = true;
         g.add(cap);
 
-        const capLip = new THREE.Mesh(new THREE.BoxGeometry(len + 1.32, 0.12, wt.thick + 0.50), pentelic);
+        const capLip = new THREE.Mesh(chamferBox(len + 1.32, 0.12, wt.thick + 0.50, 0.025, 2), pentelic);
         capLip.position.set(cx, terraceTopY + 0.26, cz);
         capLip.rotation.y = yaw;
         capLip.castShadow = false; capLip.userData.castShadow = false; capLip.receiveShadow = true;
         g.add(capLip);
 
-        const midLedge = new THREE.Mesh(new THREE.BoxGeometry(len + 1.0, 0.18, wt.thick + 0.22), pentelic);
+        const midLedge = new THREE.Mesh(chamferBox(len + 1.0, 0.18, wt.thick + 0.22, 0.028, 1), pentelic);
         midLedge.position.set(cx, terraceTopY - 1.65, cz);
         midLedge.rotation.y = yaw;
         midLedge.castShadow = false; midLedge.userData.castShadow = false; midLedge.receiveShadow = true;
@@ -695,6 +675,12 @@ export function buildAcropolisPavingTerraces(contact) {
 
   const weatheredPavingMat = courtStone(contact);
   addInst(slabGeo, weatheredPavingMat, flagMats, 'acropolis:panathenaic-flagstones', flagCols);
+  const border = new THREE.Mesh(cutStones(cut, heightAt, colour), courtStone(contact, true));
+  border.name = 'acropolis:court-border';
+  border.receiveShadow = true;
+  border.userData.castShadow = false;
+  border.userData.noMerge = true;
+  g.add(border);
   addInst(way.first, weatheredPavingMat, way.left, 'acropolis:flagstones-left', wayColours);
   addInst(way.second, weatheredPavingMat, way.right, 'acropolis:flagstones-right', wayColours);
   for(const [geometry,material,name] of [
@@ -708,7 +694,7 @@ export function buildAcropolisPavingTerraces(contact) {
     mesh.userData.noMerge = true;
     g.add(mesh);
   }
-  addInst(new THREE.BoxGeometry(1, 1, 1), limestone, stepMats, 'acropolis:rock-cut-sanctuary-steps');
+  addInst(chamferBox(1, 1, 1, 0.06, 2), limestone, stepMats, 'acropolis:rock-cut-sanctuary-steps');
   return g;
 }
 
@@ -752,7 +738,7 @@ function buildAcropolisBalustrades(runs) {
     rg.rotation.y = yaw;
 
     const curbH = Math.abs(ya - yb) + 1.35;
-    const curb = new THREE.Mesh(new THREE.BoxGeometry(len + 0.35, curbH, 0.56), poros);
+    const curb = new THREE.Mesh(chamferBox(len + 0.35, curbH, 0.56, 0.042, 1), poros);
     curb.position.set(len * 0.5, -curbH * 0.5 + 0.02, 0);
     curb.castShadow = !noShadow;
     if (noShadow) curb.userData.castShadow = false;
