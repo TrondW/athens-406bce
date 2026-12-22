@@ -266,6 +266,9 @@ export function buildHephaisteionInterior(grp) {
     backTap.translate(0, fy + 2.74, zBack + 0.14);
     tapCrimsonGeos.push(backTap);
     giltGeos.push(new THREE.CylinderGeometry(0.034, 0.034, 4.15, 8).rotateZ(Math.PI * 0.5).translate(0, fy + 4.28, zBack + 0.14));
+    for (const end of [-1, 1]) {
+      giltGeos.push(new THREE.SphereGeometry(0.060, 10, 8).translate(end * 2.10, fy + 4.28, zBack + 0.14));
+    }
   }
 
   // Bronze lampstands (lychnoi), incense burners (thymiateria), offering table & amphorae
@@ -303,6 +306,74 @@ export function buildHephaisteionInterior(grp) {
     giltGeos.push(new THREE.BoxGeometry(1.69, 0.025, 0.82).translate(0, fy + 0.72, tz));
     for (const lx of [-0.58, 0.58]) marbleGeos.push(new THREE.BoxGeometry(0.10, 0.70, 0.62).translate(lx, fy + 0.35, tz));
     for (const ox of [-0.46, 0.0, 0.46]) giltGeos.push(phialeGeo.clone().translate(ox, fy + 0.785, tz));
+  }
+
+  // Gilt rosettes along the rear blue frieze band (matching side walls)
+  {
+    const ros = new THREE.CylinderGeometry(0.085, 0.085, 0.04, 8).rotateX(Math.PI * 0.5);
+    for (const rx of [-2.4, -1.2, 0.0, 1.2, 2.4]) {
+      giltGeos.push(ros.clone().translate(rx, fy + 4.42, zBack + 0.045));
+    }
+  }
+
+  // Two inscribed marble building-account stelai (IG I³ 472) & carved diphroi
+  for (const s of [-1, 1]) {
+    const mS = new THREE.Matrix4().makeRotationY(s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5).setPosition(s * (hw - 0.32), fy, 2.8);
+    marbleGeos.push(new THREE.BoxGeometry(0.58, 0.12, 0.34).translate(0, 0.06, 0).applyMatrix4(mS));
+    marbleGeos.push(new THREE.BoxGeometry(0.44, 1.18, 0.12).translate(0, 0.71, 0).applyMatrix4(mS));
+    marbleGeos.push(new THREE.BoxGeometry(0.54, 0.10, 0.20).translate(0, 1.35, 0).applyMatrix4(mS));
+    giltGeos.push(new THREE.SphereGeometry(0.055, 8, 6).translate(0, 1.44, 0).applyMatrix4(mS));
+    bronzeGeos.push(new THREE.BoxGeometry(0.32, 0.88, 0.025).translate(0, 0.72, 0.065).applyMatrix4(mS));
+
+    const mD = new THREE.Matrix4().makeRotationY(s > 0 ? -Math.PI * 0.5 : Math.PI * 0.5).setPosition(s * (hw - 0.42), fy, -1.0);
+    cedarGeos.push(new THREE.BoxGeometry(0.60, 0.05, 0.40).translate(0, 0.44, 0).applyMatrix4(mD));
+    giltGeos.push(new THREE.BoxGeometry(0.62, 0.02, 0.42).translate(0, 0.40, 0).applyMatrix4(mD));
+    for (const lx of [-0.22, 0.22]) for (const lz of [-0.14, 0.14]) {
+      bronzeGeos.push(new THREE.CylinderGeometry(0.024, 0.018, 0.44, 7).translate(lx, 0.22, lz).applyMatrix4(mD));
+    }
+  }
+
+  // Feathered warm sunlit doorway dust shafts (soft vertical+horizontal alpha)
+  {
+    const sc = document.createElement('canvas');
+    sc.width = 128; sc.height = 256;
+    const sctx = sc.getContext('2d');
+    const vg = sctx.createLinearGradient(0, 0, 0, 256);
+    vg.addColorStop(0.00, 'rgba(255,228,176,0.0)');
+    vg.addColorStop(0.24, 'rgba(255,228,176,0.85)');
+    vg.addColorStop(0.74, 'rgba(255,228,176,0.40)');
+    vg.addColorStop(1.00, 'rgba(255,228,176,0.0)');
+    sctx.fillStyle = vg;
+    sctx.fillRect(0, 0, 128, 256);
+    sctx.globalCompositeOperation = 'destination-in';
+    const hg = sctx.createLinearGradient(0, 0, 128, 0);
+    hg.addColorStop(0.00, 'rgba(255,255,255,0.0)');
+    hg.addColorStop(0.30, 'rgba(255,255,255,1.0)');
+    hg.addColorStop(0.70, 'rgba(255,255,255,1.0)');
+    hg.addColorStop(1.00, 'rgba(255,255,255,0.0)');
+    sctx.fillStyle = hg;
+    sctx.fillRect(0, 0, 128, 256);
+    const stex = new THREE.CanvasTexture(sc);
+    stex.colorSpace = THREE.SRGBColorSpace;
+    const shaftMat = new THREE.MeshBasicMaterial({
+      name: 'Hephaisteion:interior-sunshaft',
+      map: stex, color: 0xffe4b0, transparent: true, opacity: 0.052,
+      depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    });
+    const shGeos = [];
+    for (const [ox, ang] of [[-0.4, 0.06], [0.4, -0.06]]) {
+      const s = new THREE.PlaneGeometry(2.2, 8.8);
+      s.rotateX(-Math.PI * 0.34);
+      s.rotateY(ang);
+      s.translate(ox, fy + 2.4, 1.8);
+      shGeos.push(s);
+    }
+    const shafts = new THREE.Mesh(mergeGeometries(shGeos), shaftMat);
+    shafts.name = 'Hephaisteion:interior-sunshafts';
+    shafts.renderOrder = 4;
+    shafts.userData.noMerge = true;
+    shafts.userData.castShadow = false;
+    ig.add(shafts);
   }
 
   const addMerged = (name, geos, mat) => {
