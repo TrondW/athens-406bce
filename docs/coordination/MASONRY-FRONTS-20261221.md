@@ -40,3 +40,23 @@
   1. Repeated identical doorway prop kit (olive-branch plaque, shutter angles, ring knockers, leaning broom) across the 7 non-choragos facades (`D13` opportunity).
   2. In-motion check of hanging oil lamps and coping edges on foot (this pass is fixed-camera stills at `16.5` h).
   3. Non-hero neighborhood templates (`athens_neighborhoods.js`) and distant LOD checks (`masonry-lod`).
+
+## 4. Fix After `frontcheck77-v2` Return (`0df55c4`) — `5/5` Choragos Charts Restored
+
+- **Root cause:** Commit `6e5ebd6` moved East-side cheek-wall coping caps and stoop plinth ledges from `trimGeos` to `stoneGeos` across all East-side facades, including charted `choragos-house-south`, which invalidated 2 of 5 baked `choragos.bin` light charts (`limestone` and one `marbleTrim`).
+- **Fix (`0df55c4`):** Routed East-side cheek-wall coping, stoop ledge caps, and porch vessel pads via `const eastCoping = charted ? trimGeos : stoneGeos;` and `const padGeos = charted ? trimGeos : stoneGeos;` so `choragos-house-south` preserves exact `5/5` `choragos.bin` grouping while all non-charted Tripods facades keep weathered Attic limestone (`stoneGeos`).
+- **Current SHA-256 digests (`HEAD = 0df55c4`):**
+  - `src/streaming/interior_streamer.js`: `91f617c2e12d4e0848248b5ad6aba98d32a8a1034ff63529e9613b52a6968125`
+  - `src/materials/marble.js`: `f0cc4888209ddea7118eca93be5240a0c1579a81ad7053c5b28ee21029b9e5c2`
+  - `src/data/choragos.bin`: `04f80801f5682e78e3f3502843d3dcba81fa90fd2458b8c01194bcd4d2222db0`
+  - `src/data/prize.bin`: `3c1134d58ad4b57895ae28a84f4057b1eb72fd7eba8c19caa1f69e344ece75a1`
+- **Verification:** `node --test test/{house-socle,rafter-stock,doorway-herm,facade,workshop-craft}.test.mjs` — **`38/38` PASS** (`1.20 s`), including `test/doorway-herm.test.mjs:101` (`5/5` light charts).
+- **Immutable `v4` Choragos Motion-Sweep Frames (`hour = 16.5`, `fov = 48°`, `1440×810`, `0` errors, `0` 404s):**
+
+| Sweep Angle | `pos` `[x, y, z]` | `tgt` `[x, y, z]` | Unique Frame | SHA-256 (prefix) |
+| --- | --- | --- | --- | --- |
+| `left` | `[220.756, 96.660, 60.471]` | `[223.701, 96.660, 62.610]` | [masonry-fronts-v4-choragos-left-20261221.png](visuals/masonry-fronts-v4-choragos-left-20261221.png) | `38e7fa53dd08` |
+| `center` | `[221.231, 96.460, 64.062]` | `[223.701, 96.560, 62.610]` | [masonry-fronts-v4-choragos-center-20261221.png](visuals/masonry-fronts-v4-choragos-center-20261221.png) | `ba6d7c9439a4` |
+| `right` | `[220.956, 96.510, 65.268]` | `[223.605, 96.410, 62.812]` | [masonry-fronts-v4-choragos-right-20261221.png](visuals/masonry-fronts-v4-choragos-right-20261221.png) | `fc9f7a7a2821` |
+
+Across all three sweep angles, the hanging bronze oil lamp clears the doorway lintel soffit with zero z-fighting, the stepped cheek-wall coping caps sit flush on the limestone base with clean contact AO, and all five baked `choragos.bin` light charts render cleanly.
