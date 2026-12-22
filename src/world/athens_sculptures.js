@@ -1809,8 +1809,9 @@ function buildAgoraHeroZeusStatue() {
     new THREE.ConeGeometry(0.085, 0.22, 6).translate(0, 3.34, 0),
   ];
   const scepter = new THREE.Mesh(mergeSimpleGeos(scepterParts), scepterMat);
-  scepter.position.set(-0.46, 1.91, 0.12);
-  scepter.rotation.z = 0.06;
+  // Planted flush on pedTopY = 1.96 just clear of the KAS633 base capsa
+  scepter.position.set(-0.62, 1.96, 0.08);
+  scepter.rotation.z = 0.02;
   scepter.castShadow = false;
   g.add(scepter);
 
