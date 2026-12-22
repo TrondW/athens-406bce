@@ -37,10 +37,11 @@
 ### 4. Temple of Athena Nike Frieze & Parapet
 - **Changed:**
   - `src/arch/nike-parapet.js` & `src/world/athens_monuments.js`: Added interpretive Classical vertex-color polychromy across the three-sided balustrade parapet (faded Egyptian-blue slab ground, warm Pentelic ivory Nikai, golden-ochre wings & seated Athenas, madder-red upper fillet, russet sacrificial bulls) and cloned `parapetMat` with `vertexColors: true`.
-- **Attested:** Acropolis Museum records Ακρ. 972 & 7098 (ca. 410 BCE); Carpenter 1929; Brouskari 1974.
-- **Interpretation:** Pigment hues and exact sequence of surviving fragments.
-- **Still weak:** Bespoke sandal-binder Nike pose and continuous upper temple Ionic frieze scenes remain open.
-- **Evidence:** `sculpt-g4-before-west-visitor-20261221.png` vs `sculpt-g4-after-west-visitor-20261221.png` (`51–54 FPS`, `p50 18.5–19.4 ms`, `0` errors, `0` 404s). Milestone logged (`timeline.html`, 1,638).
+  - `src/arch/nike-frieze.js` (mounted in `src/world/athens_monuments.js`): Built the continuous **4-sided exterior Ionic frieze** of the Temple of Athena Nike (East Assembly of Gods, South Marathon/Persians, North Boiotians with cavalry, West inter-Greek hoplite battle) reusing `parthenon-relief.bin` with Egyptian-blue backing, madder-red upper *taenia*, and Classical vertex polychromy (6 merged draw calls).
+- **Attested:** Acropolis Museum records Ακρ. 972 & 7098 (ca. 410 BCE); Carpenter 1929; Brouskari 1974; Acropolis Museum & British Museum Nike temple frieze blocks (~44–45 cm original height, scaled here to the built Ionic entablature band).
+- **Interpretation:** Pigment hues and exact sequence of surviving fragments and reused casts.
+- **Still weak:** Bespoke sandal-binder Nike pose and individual surviving battle slabs remain open.
+- **Evidence:** `sculpt-g4-before-west-visitor-20261221.png` vs `sculpt-g4-after-west-visitor-20261221.png` (`51–54 FPS`, `p50 18.5–19.4 ms`, `0` errors, `0` 404s); continuous 4-sided upper Ionic frieze verified in `sculpt-g4-frieze-east-gods-20261222.png`, `sculpt-g4-frieze-west-fight-20261222.png`, and `sculpt-g4-frieze-north-cav-20261222.png` (`58–60 FPS`, `p50 16.7–17.2 ms`, `0` errors, `0` 404s). Milestone logged (`timeline.html`).
 
 ### 5. Athena Promachos, Eponymous Heroes, Herms & Grave Reliefs
 - **Changed:**

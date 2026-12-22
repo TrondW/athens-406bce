@@ -47,6 +47,7 @@ import { castMaterial, chestMaterial, floorLight, stillWater } from '../material
 import { reliefStrip } from '../arch/parthenon-relief.js';
 import { buildParthenonIonicFrieze } from '../arch/parthenon-frieze.js';
 import { buildHephaisteionIonicFriezes } from '../arch/hephaisteion-frieze.js';
+import { buildNikeIonicFrieze } from '../arch/nike-frieze.js';
 import { applyParthenonLight } from '../arch/parthenon-light.js';
 import { approaches, buildParthenon, chamberLamps, plan as sanctuaryPlan } from '../arch/parthenon.js';
 import { sacredOlive } from './sacred_olive.js';
@@ -7953,6 +7954,7 @@ export function buildNikeBastion(figures=null){
   });
   const y = heightAt(s.enu[0], s.enu[1]) + 4.2;
   const grp = B.finalize({ position: [s.enu[0], y, s.enu[1]], rotY: bearingToRotY(s.bearingDeg), ao: false });
+  if (figures) buildNikeIonicFrieze(grp, s, figures);
   const paving=grp.getObjectByName('TempleOfAthenaNike:paving');
   Object.assign(paving.userData,{walkable:true,noMerge:true});
   const nikeFp = sampleFootprintTerrain(s.enu, s.bearingDeg, 12.2, 14.6, 0.6);
