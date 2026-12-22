@@ -1,34 +1,37 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T01:54:35Z",
+  "generatedAt": "2026-12-22T02:08:24Z",
   "historicalCutoffYear": -406,
   "description": "Curated Public Domain / CC0 ancient Greek artifact library dated <= 406 BCE for Golden Age Athens living-museum recreation. Photos and generated GLB models live offline under .gitignore'd external_assets/artifacts/.",
   "counts": {
-    "total": 93,
+    "total": 126,
     "bySize": {
-      "small": 47,
-      "medium": 46
+      "small": 57,
+      "medium": 55,
+      "large": 14
     },
     "byMuseum": {
-      "CMA": 51,
+      "CMA": 63,
       "AIC": 41,
-      "Met": 1
+      "Met": 8,
+      "SMK": 14
     },
     "byCategory": {
-      "kylix": 15,
-      "amphora": 13,
-      "lekythos": 11,
+      "kylix": 19,
+      "amphora": 16,
+      "sculpture": 14,
+      "lekythos": 12,
+      "head": 11,
+      "vessel": 10,
+      "krater": 9,
       "oinochoe": 8,
-      "krater": 8,
-      "head": 7,
-      "vessel": 6,
       "hydria": 5,
+      "aryballos": 3,
+      "figurine": 3,
       "plaque": 3,
       "pyxis": 3,
       "stamnos": 3,
       "antefix": 2,
-      "aryballos": 2,
-      "figurine": 2,
       "helmet": 1,
       "mirror": 1,
       "altar": 1,
@@ -109,7 +112,7 @@
         "diameterM": 0.1593
       },
       "localPhoto": "external_assets/artifacts/photos/cma-399499.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-399499.glb"
     },
     {
       "id": "aic-87652",
@@ -146,7 +149,7 @@
         "diameterM": 0.065
       },
       "localPhoto": "external_assets/artifacts/photos/aic-87652.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-87652.glb"
     },
     {
       "id": "aic-5025",
@@ -183,7 +186,44 @@
         "diameterM": 0.065
       },
       "localPhoto": "external_assets/artifacts/photos/aic-5025.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-5025.glb"
+    },
+    {
+      "id": "cma-94972",
+      "museum": "Cleveland Museum of Art",
+      "museumShort": "CMA",
+      "accession": "1915.532",
+      "title": "Protocorinthian (Early Black-Figure) Aryballos (Oil Flask): Animals",
+      "dateDisplay": "c. 650–640 BCE",
+      "dateStart": -645,
+      "dateEnd": -645,
+      "periodTag": "archaic-survival",
+      "culture": "Greek, Corinthian",
+      "medium": "ceramic",
+      "dimensionsRaw": "Overall: 13.7 cm (5 3/8 in.)",
+      "heightCm": 13.7,
+      "diameterCm": 6.5,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "aryballos",
+      "sizeClass": "small",
+      "districtTags": [
+        "Agora",
+        "Domestic",
+        "Kerameikos"
+      ],
+      "record": "https://clevelandart.org/art/1915.532",
+      "imageUrl": "https://openaccess-cdn.clevelandart.org/1915.532/1915.532_web.jpg",
+      "imageFullUrl": "https://openaccess-cdn.clevelandart.org/1915.532/1915.532_web.jpg",
+      "rights": "CC0 1.0 Public Domain, Cleveland Museum of Art Open Access",
+      "photoTo3d": {
+        "method": "lathe-vessel",
+        "profile": "aryballos",
+        "heightM": 0.137,
+        "diameterM": 0.065
+      },
+      "localPhoto": "external_assets/artifacts/photos/cma-94972.jpg",
+      "modelPath": "external_assets/artifacts/models/cma-94972.glb"
     },
     {
       "id": "cma-161695",
@@ -221,7 +261,7 @@
         "diameterM": 0.1397
       },
       "localPhoto": "external_assets/artifacts/photos/cma-161695.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-161695.glb"
     },
     {
       "id": "cma-160295",
@@ -259,7 +299,45 @@
         "diameterM": 0.0169
       },
       "localPhoto": "external_assets/artifacts/photos/cma-160295.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-160295.glb"
+    },
+    {
+      "id": "met-255372",
+      "museum": "The Metropolitan Museum of Art",
+      "museumShort": "Met",
+      "accession": "1972.118.59",
+      "title": "Bronze statuette of a lion",
+      "dateDisplay": "2nd quarter of the 6th century BCE",
+      "dateStart": -575,
+      "dateEnd": -550,
+      "periodTag": "archaic-survival",
+      "culture": "Greek, Ionian",
+      "medium": "Bronze",
+      "dimensionsRaw": "H. without tail 2 1/2 in. (5.9 cm)",
+      "heightCm": 5.9,
+      "diameterCm": null,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "figurine",
+      "sizeClass": "small",
+      "districtTags": [
+        "Sanctuary",
+        "Acropolis",
+        "Domestic",
+        "Kerameikos"
+      ],
+      "record": "https://www.metmuseum.org/art/collection/search/255372",
+      "imageUrl": "https://images.metmuseum.org/CRDImages/gr/web-large/DP20814.jpg",
+      "imageFullUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP20814.jpg",
+      "rights": "Public Domain (CC0), The Met Open Access",
+      "photoTo3d": {
+        "method": "relief-slab",
+        "profile": "figurine",
+        "heightM": 0.059,
+        "diameterM": 0.0384
+      },
+      "localPhoto": "external_assets/artifacts/photos/met-255372.jpg",
+      "modelPath": "external_assets/artifacts/models/met-255372.glb"
     },
     {
       "id": "cma-123948",
@@ -296,7 +374,7 @@
         "diameterM": 0.0767
       },
       "localPhoto": "external_assets/artifacts/photos/cma-123948.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-123948.glb"
     },
     {
       "id": "cma-128277",
@@ -333,7 +411,7 @@
         "diameterM": 0.1346
       },
       "localPhoto": "external_assets/artifacts/photos/cma-128277.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-128277.glb"
     },
     {
       "id": "cma-109561",
@@ -370,7 +448,7 @@
         "diameterM": 0.1034
       },
       "localPhoto": "external_assets/artifacts/photos/cma-109561.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-109561.glb"
     },
     {
       "id": "cma-154270",
@@ -407,7 +485,44 @@
         "diameterM": 0.0832
       },
       "localPhoto": "external_assets/artifacts/photos/cma-154270.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-154270.glb"
+    },
+    {
+      "id": "cma-101482",
+      "museum": "Cleveland Museum of Art",
+      "museumShort": "CMA",
+      "accession": "1920.267",
+      "title": "Tetradrachm: Head of Athena (obverse); Owl (reverse)",
+      "dateDisplay": "480–449 BCE",
+      "dateStart": -480,
+      "dateEnd": -449,
+      "periodTag": "classical-5c",
+      "culture": "Greek, minted at Athens (Attica)",
+      "medium": "silver",
+      "dimensionsRaw": "Overall: 2.4 cm (15/16 in.)",
+      "heightCm": 2.4,
+      "diameterCm": null,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "head",
+      "sizeClass": "small",
+      "districtTags": [
+        "Agora",
+        "Acropolis",
+        "Tripods"
+      ],
+      "record": "https://clevelandart.org/art/1920.267",
+      "imageUrl": "https://openaccess-cdn.clevelandart.org/1920.267/1920.267_web.jpg",
+      "imageFullUrl": "https://openaccess-cdn.clevelandart.org/1920.267/1920.267_web.jpg",
+      "rights": "CC0 1.0 Public Domain, Cleveland Museum of Art Open Access",
+      "photoTo3d": {
+        "method": "bust-pedestal",
+        "profile": "head",
+        "heightM": 0.024,
+        "diameterM": 0.0156
+      },
+      "localPhoto": "external_assets/artifacts/photos/cma-101482.jpg",
+      "modelPath": "external_assets/artifacts/models/cma-101482.glb"
     },
     {
       "id": "cma-108842",
@@ -444,7 +559,7 @@
         "diameterM": 0.1027
       },
       "localPhoto": "external_assets/artifacts/photos/cma-108842.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-108842.glb"
     },
     {
       "id": "cma-108843",
@@ -481,7 +596,7 @@
         "diameterM": 0.0988
       },
       "localPhoto": "external_assets/artifacts/photos/cma-108843.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-108843.glb"
     },
     {
       "id": "cma-680766",
@@ -518,7 +633,7 @@
         "diameterM": 0.22
       },
       "localPhoto": "external_assets/artifacts/photos/cma-680766.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-680766.glb"
     },
     {
       "id": "aic-40897",
@@ -555,7 +670,7 @@
         "diameterM": 0.26
       },
       "localPhoto": "external_assets/artifacts/photos/aic-40897.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-40897.glb"
     },
     {
       "id": "aic-88351",
@@ -592,7 +707,7 @@
         "diameterM": 0.26
       },
       "localPhoto": "external_assets/artifacts/photos/aic-88351.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-88351.glb"
     },
     {
       "id": "aic-4182",
@@ -629,7 +744,7 @@
         "diameterM": 0.26
       },
       "localPhoto": "external_assets/artifacts/photos/aic-4182.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-4182.glb"
     },
     {
       "id": "aic-176",
@@ -666,7 +781,7 @@
         "diameterM": 0.26
       },
       "localPhoto": "external_assets/artifacts/photos/aic-176.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-176.glb"
     },
     {
       "id": "aic-283",
@@ -703,7 +818,7 @@
         "diameterM": 0.26
       },
       "localPhoto": "external_assets/artifacts/photos/aic-283.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-283.glb"
     },
     {
       "id": "aic-173",
@@ -740,7 +855,7 @@
         "diameterM": 0.26
       },
       "localPhoto": "external_assets/artifacts/photos/aic-173.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-173.glb"
     },
     {
       "id": "aic-4183",
@@ -777,7 +892,7 @@
         "diameterM": 0.26
       },
       "localPhoto": "external_assets/artifacts/photos/aic-4183.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-4183.glb"
     },
     {
       "id": "cma-156773",
@@ -851,7 +966,81 @@
         "diameterM": 0.213
       },
       "localPhoto": "external_assets/artifacts/photos/cma-108840.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-108840.glb"
+    },
+    {
+      "id": "cma-152312",
+      "museum": "Cleveland Museum of Art",
+      "museumShort": "CMA",
+      "accession": "1985.175",
+      "title": "Black-Figure Kantharos (Drinking Cup): Lizards Flanking Tree (A); Ducks (B)",
+      "dateDisplay": "c. 500 BCE",
+      "dateStart": -505,
+      "dateEnd": -495,
+      "periodTag": "archaic-survival",
+      "culture": "Greek, Boiotian",
+      "medium": "ceramic",
+      "dimensionsRaw": "Diameter: 10.7 cm (4 3/16 in.); Overall: 11.2 cm (4 7/16 in.); Diameter of foot: 6.1 cm (2 3/8 in.)",
+      "heightCm": 11.2,
+      "diameterCm": 10.7,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "kylix",
+      "sizeClass": "small",
+      "districtTags": [
+        "Domestic",
+        "Tripods",
+        "Agora"
+      ],
+      "record": "https://clevelandart.org/art/1985.175",
+      "imageUrl": "https://openaccess-cdn.clevelandart.org/1985.175/1985.175_web.jpg",
+      "imageFullUrl": "https://openaccess-cdn.clevelandart.org/1985.175/1985.175_web.jpg",
+      "rights": "CC0 1.0 Public Domain, Cleveland Museum of Art Open Access",
+      "photoTo3d": {
+        "method": "lathe-vessel",
+        "profile": "kylix",
+        "heightM": 0.112,
+        "diameterM": 0.107
+      },
+      "localPhoto": "external_assets/artifacts/photos/cma-152312.jpg",
+      "modelPath": "external_assets/artifacts/models/cma-152312.glb"
+    },
+    {
+      "id": "cma-130672",
+      "museum": "Cleveland Museum of Art",
+      "museumShort": "CMA",
+      "accession": "1953.384",
+      "title": "Black-Figure Kotyle (Drinking Cup)",
+      "dateDisplay": "500s BCE",
+      "dateStart": -599,
+      "dateEnd": -500,
+      "periodTag": "archaic-survival",
+      "culture": "Greek, Corinthian",
+      "medium": "ceramic",
+      "dimensionsRaw": "",
+      "heightCm": 11.0,
+      "diameterCm": 26.0,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "kylix",
+      "sizeClass": "small",
+      "districtTags": [
+        "Domestic",
+        "Tripods",
+        "Agora"
+      ],
+      "record": "https://clevelandart.org/art/1953.384",
+      "imageUrl": "https://openaccess-cdn.clevelandart.org/1953.384/1953.384_web.jpg",
+      "imageFullUrl": "https://openaccess-cdn.clevelandart.org/1953.384/1953.384_web.jpg",
+      "rights": "CC0 1.0 Public Domain, Cleveland Museum of Art Open Access",
+      "photoTo3d": {
+        "method": "lathe-vessel",
+        "profile": "kylix",
+        "heightM": 0.11,
+        "diameterM": 0.26
+      },
+      "localPhoto": "external_assets/artifacts/photos/cma-130672.jpg",
+      "modelPath": "external_assets/artifacts/models/cma-130672.glb"
     },
     {
       "id": "cma-148849",
@@ -888,7 +1077,7 @@
         "diameterM": 0.26
       },
       "localPhoto": "external_assets/artifacts/photos/cma-148849.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-148849.glb"
     },
     {
       "id": "cma-149680",
@@ -925,7 +1114,7 @@
         "diameterM": 0.26
       },
       "localPhoto": "external_assets/artifacts/photos/cma-149680.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-149680.glb"
     },
     {
       "id": "cma-142227",
@@ -962,7 +1151,7 @@
         "diameterM": 0.268
       },
       "localPhoto": "external_assets/artifacts/photos/cma-142227.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-142227.glb"
     },
     {
       "id": "aic-105546",
@@ -999,7 +1188,7 @@
         "diameterM": 0.11
       },
       "localPhoto": "external_assets/artifacts/photos/aic-105546.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-105546.glb"
     },
     {
       "id": "cma-95291",
@@ -1073,7 +1262,44 @@
         "diameterM": 0.11
       },
       "localPhoto": "external_assets/artifacts/photos/cma-110059.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-110059.glb"
+    },
+    {
+      "id": "met-253348",
+      "museum": "The Metropolitan Museum of Art",
+      "museumShort": "Met",
+      "accession": "31.11.10",
+      "title": "Terracotta lekythos (oil flask)",
+      "dateDisplay": "ca. 550–530 BCE",
+      "dateStart": -550,
+      "dateEnd": -530,
+      "periodTag": "archaic-survival",
+      "culture": "Greek, Attic",
+      "medium": "Terracotta",
+      "dimensionsRaw": "6 3/4 × 3 7/8 in. (17.1 × 9.9 cm)",
+      "heightCm": 9.9,
+      "diameterCm": 11.0,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "lekythos",
+      "sizeClass": "small",
+      "districtTags": [
+        "Kerameikos",
+        "Domestic",
+        "Sanctuary"
+      ],
+      "record": "https://www.metmuseum.org/art/collection/search/253348",
+      "imageUrl": "https://images.metmuseum.org/CRDImages/gr/web-large/DP-32670-005.jpg",
+      "imageFullUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP-32670-005.jpg",
+      "rights": "Public Domain (CC0), The Met Open Access",
+      "photoTo3d": {
+        "method": "lathe-vessel",
+        "profile": "lekythos",
+        "heightM": 0.099,
+        "diameterM": 0.11
+      },
+      "localPhoto": "external_assets/artifacts/photos/met-253348.jpg",
+      "modelPath": "external_assets/artifacts/models/met-253348.glb"
     },
     {
       "id": "cma-110057",
@@ -1108,7 +1334,7 @@
         "diameterM": 0.15
       },
       "localPhoto": "external_assets/artifacts/photos/cma-110057.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-110057.glb"
     },
     {
       "id": "aic-87657",
@@ -1146,7 +1372,7 @@
         "diameterM": 0.14
       },
       "localPhoto": "external_assets/artifacts/photos/aic-87657.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-87657.glb"
     },
     {
       "id": "aic-87658",
@@ -1184,7 +1410,7 @@
         "diameterM": 0.14
       },
       "localPhoto": "external_assets/artifacts/photos/aic-87658.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-87658.glb"
     },
     {
       "id": "aic-87654",
@@ -1222,7 +1448,7 @@
         "diameterM": 0.137
       },
       "localPhoto": "external_assets/artifacts/photos/aic-87654.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-87654.glb"
     },
     {
       "id": "aic-40894",
@@ -1260,7 +1486,7 @@
         "diameterM": 0.14
       },
       "localPhoto": "external_assets/artifacts/photos/aic-40894.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-40894.glb"
     },
     {
       "id": "cma-95292",
@@ -1298,7 +1524,7 @@
         "diameterM": 0.14
       },
       "localPhoto": "external_assets/artifacts/photos/cma-95292.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-95292.glb"
     },
     {
       "id": "cma-111499",
@@ -1336,7 +1562,7 @@
         "diameterM": 0.14
       },
       "localPhoto": "external_assets/artifacts/photos/cma-111499.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-111499.glb"
     },
     {
       "id": "cma-108846",
@@ -1374,7 +1600,7 @@
         "diameterM": 0.14
       },
       "localPhoto": "external_assets/artifacts/photos/cma-108846.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-108846.glb"
     },
     {
       "id": "cma-159603",
@@ -1412,7 +1638,7 @@
         "diameterM": 0.0449
       },
       "localPhoto": "external_assets/artifacts/photos/cma-159603.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-159603.glb"
     },
     {
       "id": "cma-157547",
@@ -1450,7 +1676,7 @@
         "diameterM": 0.0436
       },
       "localPhoto": "external_assets/artifacts/photos/cma-157547.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-157547.glb"
     },
     {
       "id": "cma-394307",
@@ -1488,7 +1714,7 @@
         "diameterM": 0.1112
       },
       "localPhoto": "external_assets/artifacts/photos/cma-394307.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-394307.glb"
     },
     {
       "id": "aic-616",
@@ -1524,7 +1750,7 @@
         "diameterM": 0.105
       },
       "localPhoto": "external_assets/artifacts/photos/aic-616.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-616.glb"
     },
     {
       "id": "aic-615",
@@ -1560,7 +1786,7 @@
         "diameterM": 0.13
       },
       "localPhoto": "external_assets/artifacts/photos/aic-615.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-615.glb"
     },
     {
       "id": "aic-160",
@@ -1596,7 +1822,7 @@
         "diameterM": 0.13
       },
       "localPhoto": "external_assets/artifacts/photos/aic-160.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-160.glb"
     },
     {
       "id": "aic-196491",
@@ -1632,7 +1858,7 @@
         "diameterM": 0.0123
       },
       "localPhoto": "external_assets/artifacts/photos/aic-196491.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-196491.glb"
     },
     {
       "id": "aic-191",
@@ -1668,7 +1894,7 @@
         "diameterM": 0.0663
       },
       "localPhoto": "external_assets/artifacts/photos/aic-191.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-191.glb"
     },
     {
       "id": "aic-9653",
@@ -1704,7 +1930,7 @@
         "diameterM": 0.024
       },
       "localPhoto": "external_assets/artifacts/photos/aic-9653.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-9653.glb"
     },
     {
       "id": "cma-108880",
@@ -1740,7 +1966,43 @@
         "diameterM": 0.0617
       },
       "localPhoto": "external_assets/artifacts/photos/cma-108880.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-108880.glb"
+    },
+    {
+      "id": "cma-154253",
+      "museum": "Cleveland Museum of Art",
+      "museumShort": "CMA",
+      "accession": "1988.65",
+      "title": "Heron-Shaped Figure Vase (Oil Vessel)",
+      "dateDisplay": "c. 580 BCE",
+      "dateStart": -585,
+      "dateEnd": -575,
+      "periodTag": "archaic-survival",
+      "culture": "East Greek, probably Milesian",
+      "medium": "ceramic",
+      "dimensionsRaw": "Overall: 13 x 5.8 cm (5 1/8 x 2 5/16 in.)",
+      "heightCm": 5.8,
+      "diameterCm": null,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "vessel",
+      "sizeClass": "small",
+      "districtTags": [
+        "Agora",
+        "Domestic"
+      ],
+      "record": "https://clevelandart.org/art/1988.65",
+      "imageUrl": "https://openaccess-cdn.clevelandart.org/1988.65/1988.65_web.jpg",
+      "imageFullUrl": "https://openaccess-cdn.clevelandart.org/1988.65/1988.65_web.jpg",
+      "rights": "CC0 1.0 Public Domain, Cleveland Museum of Art Open Access",
+      "photoTo3d": {
+        "method": "lathe-vessel",
+        "profile": "amphora",
+        "heightM": 0.058,
+        "diameterM": 0.0377
+      },
+      "localPhoto": "external_assets/artifacts/photos/cma-154253.jpg",
+      "modelPath": "external_assets/artifacts/models/cma-154253.glb"
     },
     {
       "id": "cma-111818",
@@ -1776,7 +2038,115 @@
         "diameterM": 0.0325
       },
       "localPhoto": "external_assets/artifacts/photos/cma-111818.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-111818.glb"
+    },
+    {
+      "id": "cma-97407",
+      "museum": "Cleveland Museum of Art",
+      "museumShort": "CMA",
+      "accession": "1916.992.b",
+      "title": "Tetradrachm: Owl (reverse)",
+      "dateDisplay": "449–407 BCE",
+      "dateStart": -449,
+      "dateEnd": -407,
+      "periodTag": "classical-5c",
+      "culture": "Greek, minted at Athens (Attica)",
+      "medium": "silver",
+      "dimensionsRaw": "Diameter: 2.3 cm (7/8 in.)",
+      "heightCm": 25.0,
+      "diameterCm": 2.3,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "vessel",
+      "sizeClass": "small",
+      "districtTags": [
+        "Agora",
+        "Domestic"
+      ],
+      "record": "https://clevelandart.org/art/1916.992.b",
+      "imageUrl": "https://openaccess-cdn.clevelandart.org/1916.992.b/1916.992.b_web.jpg",
+      "imageFullUrl": "https://openaccess-cdn.clevelandart.org/1916.992.b/1916.992.b_web.jpg",
+      "rights": "CC0 1.0 Public Domain, Cleveland Museum of Art Open Access",
+      "photoTo3d": {
+        "method": "lathe-vessel",
+        "profile": "amphora",
+        "heightM": 0.25,
+        "diameterM": 0.023
+      },
+      "localPhoto": "external_assets/artifacts/photos/cma-97407.jpg",
+      "modelPath": "external_assets/artifacts/models/cma-97407.glb"
+    },
+    {
+      "id": "cma-101484",
+      "museum": "Cleveland Museum of Art",
+      "museumShort": "CMA",
+      "accession": "1920.267.b",
+      "title": "Tetradrachm: Owl, Crescent Moon, Olive Branch (reverse)",
+      "dateDisplay": "480–449 BCE",
+      "dateStart": -480,
+      "dateEnd": -449,
+      "periodTag": "classical-5c",
+      "culture": "Greek, minted at Athens (Attica)",
+      "medium": "silver",
+      "dimensionsRaw": "Diameter: 2.4 cm (15/16 in.)",
+      "heightCm": 25.0,
+      "diameterCm": 2.4,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "vessel",
+      "sizeClass": "small",
+      "districtTags": [
+        "Agora",
+        "Domestic"
+      ],
+      "record": "https://clevelandart.org/art/1920.267.b",
+      "imageUrl": "https://openaccess-cdn.clevelandart.org/1920.267.b/1920.267.b_web.jpg",
+      "imageFullUrl": "https://openaccess-cdn.clevelandart.org/1920.267.b/1920.267.b_web.jpg",
+      "rights": "CC0 1.0 Public Domain, Cleveland Museum of Art Open Access",
+      "photoTo3d": {
+        "method": "lathe-vessel",
+        "profile": "amphora",
+        "heightM": 0.25,
+        "diameterM": 0.024
+      },
+      "localPhoto": "external_assets/artifacts/photos/cma-101484.jpg",
+      "modelPath": "external_assets/artifacts/models/cma-101484.glb"
+    },
+    {
+      "id": "cma-120479",
+      "museum": "Cleveland Museum of Art",
+      "museumShort": "CMA",
+      "accession": "1941.296.b",
+      "title": "Tetradrachm: Owl, standing, r., crescent moon and olive branch above (reverse)",
+      "dateDisplay": "449–440 BCE",
+      "dateStart": -449,
+      "dateEnd": -440,
+      "periodTag": "classical-5c",
+      "culture": "Greek, minted at Athens (Attica)",
+      "medium": "silver",
+      "dimensionsRaw": "Diameter: 2.3 cm (7/8 in.)",
+      "heightCm": 25.0,
+      "diameterCm": 2.3,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "vessel",
+      "sizeClass": "small",
+      "districtTags": [
+        "Agora",
+        "Domestic"
+      ],
+      "record": "https://clevelandart.org/art/1941.296.b",
+      "imageUrl": "https://openaccess-cdn.clevelandart.org/1941.296.b/1941.296.b_web.jpg",
+      "imageFullUrl": "https://openaccess-cdn.clevelandart.org/1941.296.b/1941.296.b_web.jpg",
+      "rights": "CC0 1.0 Public Domain, Cleveland Museum of Art Open Access",
+      "photoTo3d": {
+        "method": "lathe-vessel",
+        "profile": "amphora",
+        "heightM": 0.25,
+        "diameterM": 0.023
+      },
+      "localPhoto": "external_assets/artifacts/photos/cma-120479.jpg",
+      "modelPath": "external_assets/artifacts/models/cma-120479.glb"
     },
     {
       "id": "aic-196482",
@@ -1814,7 +2184,7 @@
         "diameterM": 0.0286
       },
       "localPhoto": "external_assets/artifacts/photos/aic-196482.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-196482.glb"
     },
     {
       "id": "aic-166",
@@ -1852,7 +2222,7 @@
         "diameterM": 0.182
       },
       "localPhoto": "external_assets/artifacts/photos/aic-166.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-166.glb"
     },
     {
       "id": "aic-59815",
@@ -1890,7 +2260,7 @@
         "diameterM": 0.277
       },
       "localPhoto": "external_assets/artifacts/photos/aic-59815.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-59815.glb"
     },
     {
       "id": "aic-254",
@@ -1928,7 +2298,7 @@
         "diameterM": 0.28
       },
       "localPhoto": "external_assets/artifacts/photos/aic-254.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-254.glb"
     },
     {
       "id": "aic-52198",
@@ -1966,7 +2336,7 @@
         "diameterM": 0.28
       },
       "localPhoto": "external_assets/artifacts/photos/aic-52198.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-52198.glb"
     },
     {
       "id": "cma-109291",
@@ -2042,7 +2412,7 @@
         "diameterM": 0.28
       },
       "localPhoto": "external_assets/artifacts/photos/cma-105541.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-105541.glb"
     },
     {
       "id": "cma-108979",
@@ -2080,7 +2450,7 @@
         "diameterM": 0.28
       },
       "localPhoto": "external_assets/artifacts/photos/cma-108979.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-108979.glb"
     },
     {
       "id": "cma-111500",
@@ -2118,7 +2488,7 @@
         "diameterM": 0.28
       },
       "localPhoto": "external_assets/artifacts/photos/cma-111500.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-111500.glb"
     },
     {
       "id": "cma-108535",
@@ -2156,7 +2526,7 @@
         "diameterM": 0.28
       },
       "localPhoto": "external_assets/artifacts/photos/cma-108535.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-108535.glb"
     },
     {
       "id": "cma-144965",
@@ -2194,7 +2564,7 @@
         "diameterM": 0.29
       },
       "localPhoto": "external_assets/artifacts/photos/cma-144965.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-144965.glb"
     },
     {
       "id": "cma-105540",
@@ -2232,7 +2602,7 @@
         "diameterM": 0.28
       },
       "localPhoto": "external_assets/artifacts/photos/cma-105540.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-105540.glb"
     },
     {
       "id": "cma-147608",
@@ -2270,7 +2640,7 @@
         "diameterM": 0.169
       },
       "localPhoto": "external_assets/artifacts/photos/cma-147608.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-147608.glb"
     },
     {
       "id": "cma-109391",
@@ -2308,7 +2678,121 @@
         "diameterM": 0.28
       },
       "localPhoto": "external_assets/artifacts/photos/cma-109391.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-109391.glb"
+    },
+    {
+      "id": "met-248902",
+      "museum": "The Metropolitan Museum of Art",
+      "museumShort": "Met",
+      "accession": "14.130.12",
+      "title": "Terracotta Panathenaic prize amphora",
+      "dateDisplay": "ca. 530 BCE",
+      "dateStart": -530,
+      "dateEnd": -530,
+      "periodTag": "archaic-survival",
+      "culture": "Greek, Attic",
+      "medium": "Terracotta",
+      "dimensionsRaw": "H. 24 1/2 in. (62.2 cm)",
+      "heightCm": 62.2,
+      "diameterCm": 28.0,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "amphora",
+      "sizeClass": "medium",
+      "districtTags": [
+        "Piraeus",
+        "Agora",
+        "Tripods",
+        "Domestic"
+      ],
+      "record": "https://www.metmuseum.org/art/collection/search/248902",
+      "imageUrl": "https://images.metmuseum.org/CRDImages/gr/web-large/DP245711.jpg",
+      "imageFullUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP245711.jpg",
+      "rights": "Public Domain (CC0), The Met Open Access",
+      "photoTo3d": {
+        "method": "lathe-vessel",
+        "profile": "amphora",
+        "heightM": 0.622,
+        "diameterM": 0.28
+      },
+      "localPhoto": "external_assets/artifacts/photos/met-248902.jpg",
+      "modelPath": "external_assets/artifacts/models/met-248902.glb"
+    },
+    {
+      "id": "met-250545",
+      "museum": "The Metropolitan Museum of Art",
+      "museumShort": "Met",
+      "accession": "17.230.7",
+      "title": "Terracotta amphora (jar)",
+      "dateDisplay": "ca. 530–520 BCE",
+      "dateStart": -530,
+      "dateEnd": -520,
+      "periodTag": "archaic-survival",
+      "culture": "Greek, Attic",
+      "medium": "Terracotta",
+      "dimensionsRaw": "H. 24 1/2 in. (62.2 cm)",
+      "heightCm": 62.2,
+      "diameterCm": 28.0,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "amphora",
+      "sizeClass": "medium",
+      "districtTags": [
+        "Piraeus",
+        "Agora",
+        "Tripods",
+        "Domestic"
+      ],
+      "record": "https://www.metmuseum.org/art/collection/search/250545",
+      "imageUrl": "https://images.metmuseum.org/CRDImages/gr/web-large/DP115343.jpg",
+      "imageFullUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP115343.jpg",
+      "rights": "Public Domain (CC0), The Met Open Access",
+      "photoTo3d": {
+        "method": "lathe-vessel",
+        "profile": "amphora",
+        "heightM": 0.622,
+        "diameterM": 0.28
+      },
+      "localPhoto": "external_assets/artifacts/photos/met-250545.jpg",
+      "modelPath": "external_assets/artifacts/models/met-250545.glb"
+    },
+    {
+      "id": "met-254896",
+      "museum": "The Metropolitan Museum of Art",
+      "museumShort": "Met",
+      "accession": "56.171.38",
+      "title": "Terracotta amphora (jar)",
+      "dateDisplay": "ca. 490 BCE",
+      "dateStart": -490,
+      "dateEnd": -490,
+      "periodTag": "archaic-survival",
+      "culture": "Greek, Attic",
+      "medium": "Terracotta",
+      "dimensionsRaw": "H. 16 5/16 in. (41.50 cm)",
+      "heightCm": 41.5,
+      "diameterCm": 28.0,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "amphora",
+      "sizeClass": "medium",
+      "districtTags": [
+        "Piraeus",
+        "Agora",
+        "Tripods",
+        "Domestic"
+      ],
+      "record": "https://www.metmuseum.org/art/collection/search/254896",
+      "imageUrl": "https://images.metmuseum.org/CRDImages/gr/web-large/DP-16774-001.jpg",
+      "imageFullUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP-16774-001.jpg",
+      "rights": "Public Domain (CC0), The Met Open Access",
+      "photoTo3d": {
+        "method": "lathe-vessel",
+        "profile": "amphora",
+        "heightM": 0.415,
+        "diameterM": 0.28
+      },
+      "localPhoto": "external_assets/artifacts/photos/met-254896.jpg",
+      "modelPath": "external_assets/artifacts/models/met-254896.glb"
     },
     {
       "id": "aic-256",
@@ -2345,7 +2829,7 @@
         "diameterM": 0.18
       },
       "localPhoto": "external_assets/artifacts/photos/aic-256.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-256.glb"
     },
     {
       "id": "aic-40887",
@@ -2382,7 +2866,118 @@
         "diameterM": 0.093
       },
       "localPhoto": "external_assets/artifacts/photos/aic-40887.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-40887.glb"
+    },
+    {
+      "id": "cma-97405",
+      "museum": "Cleveland Museum of Art",
+      "museumShort": "CMA",
+      "accession": "1916.992",
+      "title": "Tetradrachm: Head of Athena (obverse); Owl (reverse)",
+      "dateDisplay": "449–407 BCE",
+      "dateStart": -449,
+      "dateEnd": -407,
+      "periodTag": "classical-5c",
+      "culture": "Greek, minted at Athens (Attica)",
+      "medium": "silver",
+      "dimensionsRaw": "Diameter: 2.3 cm (7/8 in.)",
+      "heightCm": 32.0,
+      "diameterCm": 2.3,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "head",
+      "sizeClass": "medium",
+      "districtTags": [
+        "Agora",
+        "Acropolis",
+        "Tripods"
+      ],
+      "record": "https://clevelandart.org/art/1916.992",
+      "imageUrl": "https://openaccess-cdn.clevelandart.org/1916.992/1916.992_web.jpg",
+      "imageFullUrl": "https://openaccess-cdn.clevelandart.org/1916.992/1916.992_web.jpg",
+      "rights": "CC0 1.0 Public Domain, Cleveland Museum of Art Open Access",
+      "photoTo3d": {
+        "method": "bust-pedestal",
+        "profile": "head",
+        "heightM": 0.32,
+        "diameterM": 0.023
+      },
+      "localPhoto": "external_assets/artifacts/photos/cma-97405.jpg",
+      "modelPath": "external_assets/artifacts/models/cma-97405.glb"
+    },
+    {
+      "id": "cma-120477",
+      "museum": "Cleveland Museum of Art",
+      "museumShort": "CMA",
+      "accession": "1941.296",
+      "title": "Tetradrachm: Head of Athena (obverse); Owl (reverse)",
+      "dateDisplay": "449–440 BCE",
+      "dateStart": -449,
+      "dateEnd": -440,
+      "periodTag": "classical-5c",
+      "culture": "Greek, minted at Athens (Attica)",
+      "medium": "silver",
+      "dimensionsRaw": "Diameter: 2.3 cm (7/8 in.)",
+      "heightCm": 32.0,
+      "diameterCm": 2.3,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "head",
+      "sizeClass": "medium",
+      "districtTags": [
+        "Agora",
+        "Acropolis",
+        "Tripods"
+      ],
+      "record": "https://clevelandart.org/art/1941.296",
+      "imageUrl": "https://openaccess-cdn.clevelandart.org/1941.296/1941.296_web.jpg",
+      "imageFullUrl": "https://openaccess-cdn.clevelandart.org/1941.296/1941.296_web.jpg",
+      "rights": "CC0 1.0 Public Domain, Cleveland Museum of Art Open Access",
+      "photoTo3d": {
+        "method": "bust-pedestal",
+        "profile": "head",
+        "heightM": 0.32,
+        "diameterM": 0.023
+      },
+      "localPhoto": "external_assets/artifacts/photos/cma-120477.jpg",
+      "modelPath": "external_assets/artifacts/models/cma-120477.glb"
+    },
+    {
+      "id": "smk-kas2373",
+      "museum": "SMK – National Gallery of Denmark (Royal Cast Collection)",
+      "museumShort": "SMK",
+      "accession": "KAS2373",
+      "title": "Bearded Hermes Head (Classical Herm)",
+      "dateDisplay": "5th c. BCE original (Royal Cast Collection)",
+      "dateStart": -500,
+      "dateEnd": -406,
+      "periodTag": "classical-5c",
+      "culture": "Greek, Classical",
+      "medium": "Plaster cast of ancient Greek marble/bronze original (3D scan in external_assets/scans/)",
+      "dimensionsRaw": "H. approx. 36.0 cm (life-scale cast)",
+      "heightCm": 36.0,
+      "diameterCm": null,
+      "widthCm": 15.1,
+      "depthCm": null,
+      "category": "head",
+      "sizeClass": "medium",
+      "districtTags": [
+        "Agora",
+        "Acropolis",
+        "Tripods"
+      ],
+      "record": "https://open.smk.dk/en/artwork/image/KAS2373",
+      "imageUrl": "",
+      "imageFullUrl": "",
+      "rights": "Public Domain Mark 1.0, SMK Open Access",
+      "photoTo3d": {
+        "method": "existing-3d-scan",
+        "profile": "head",
+        "heightM": 0.36,
+        "diameterM": 0.1512
+      },
+      "localPhoto": "external_assets/artifacts/photos/smk-kas2373.jpg",
+      "modelPath": "external_assets/scans/kas2373.glb"
     },
     {
       "id": "aic-65202",
@@ -2420,7 +3015,7 @@
         "diameterM": 0.28
       },
       "localPhoto": "external_assets/artifacts/photos/aic-65202.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-65202.glb"
     },
     {
       "id": "aic-162",
@@ -2458,7 +3053,7 @@
         "diameterM": 0.28
       },
       "localPhoto": "external_assets/artifacts/photos/aic-162.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-162.glb"
     },
     {
       "id": "aic-252",
@@ -2496,7 +3091,7 @@
         "diameterM": 0.28
       },
       "localPhoto": "external_assets/artifacts/photos/aic-252.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-252.glb"
     },
     {
       "id": "cma-148008",
@@ -2572,7 +3167,7 @@
         "diameterM": 0.28
       },
       "localPhoto": "external_assets/artifacts/photos/met-250552.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/met-250552.glb"
     },
     {
       "id": "aic-84551",
@@ -2610,7 +3205,7 @@
         "diameterM": 0.412
       },
       "localPhoto": "external_assets/artifacts/photos/aic-84551.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-84551.glb"
     },
     {
       "id": "aic-3479",
@@ -2648,7 +3243,7 @@
         "diameterM": 0.38
       },
       "localPhoto": "external_assets/artifacts/photos/aic-3479.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-3479.glb"
     },
     {
       "id": "aic-164",
@@ -2686,7 +3281,7 @@
         "diameterM": 0.38
       },
       "localPhoto": "external_assets/artifacts/photos/aic-164.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-164.glb"
     },
     {
       "id": "aic-250",
@@ -2724,7 +3319,7 @@
         "diameterM": 0.38
       },
       "localPhoto": "external_assets/artifacts/photos/aic-250.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-250.glb"
     },
     {
       "id": "cma-111527",
@@ -2800,7 +3395,7 @@
         "diameterM": 0.406
       },
       "localPhoto": "external_assets/artifacts/photos/cma-108878.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-108878.glb"
     },
     {
       "id": "cma-106092",
@@ -2838,7 +3433,7 @@
         "diameterM": 0.404
       },
       "localPhoto": "external_assets/artifacts/photos/cma-106092.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-106092.glb"
     },
     {
       "id": "cma-106464",
@@ -2876,7 +3471,45 @@
         "diameterM": 0.38
       },
       "localPhoto": "external_assets/artifacts/photos/cma-106464.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-106464.glb"
+    },
+    {
+      "id": "met-247961",
+      "museum": "The Metropolitan Museum of Art",
+      "museumShort": "Met",
+      "accession": "07.286.81",
+      "title": "Terracotta bell-krater (bowl for mixing wine and water)",
+      "dateDisplay": "ca. 460–450 BCE",
+      "dateStart": -460,
+      "dateEnd": -450,
+      "periodTag": "early-classical",
+      "culture": "Greek, Attic",
+      "medium": "Terracotta",
+      "dimensionsRaw": "H. 14.5 in. (36.8 cm)\r\ndiameter  17.5 in. (44.5 cm)",
+      "heightCm": 36.8,
+      "diameterCm": 38.0,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "krater",
+      "sizeClass": "medium",
+      "districtTags": [
+        "Tripods",
+        "Domestic",
+        "Theatre",
+        "Sanctuary"
+      ],
+      "record": "https://www.metmuseum.org/art/collection/search/247961",
+      "imageUrl": "https://images.metmuseum.org/CRDImages/gr/web-large/DP-18444-001.jpg",
+      "imageFullUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP-18444-001.jpg",
+      "rights": "Public Domain (CC0), The Met Open Access",
+      "photoTo3d": {
+        "method": "lathe-vessel",
+        "profile": "krater",
+        "heightM": 0.368,
+        "diameterM": 0.38
+      },
+      "localPhoto": "external_assets/artifacts/photos/met-247961.jpg",
+      "modelPath": "external_assets/artifacts/models/met-247961.glb"
     },
     {
       "id": "aic-269",
@@ -2913,7 +3546,7 @@
         "diameterM": 0.26
       },
       "localPhoto": "external_assets/artifacts/photos/aic-269.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-269.glb"
     },
     {
       "id": "aic-185",
@@ -2950,7 +3583,81 @@
         "diameterM": 0.26
       },
       "localPhoto": "external_assets/artifacts/photos/aic-185.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-185.glb"
+    },
+    {
+      "id": "cma-394919",
+      "museum": "Cleveland Museum of Art",
+      "museumShort": "CMA",
+      "accession": "1915.718.a",
+      "title": "Foot from Red-Figure Kylix (Drinking Cup)",
+      "dateDisplay": "c. 480 BCE",
+      "dateStart": -485,
+      "dateEnd": -475,
+      "periodTag": "early-classical",
+      "culture": "Greece, Athens",
+      "medium": "ceramic",
+      "dimensionsRaw": "Diameter: 29.6 cm (11 5/8 in.)",
+      "heightCm": 11.0,
+      "diameterCm": 29.6,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "kylix",
+      "sizeClass": "medium",
+      "districtTags": [
+        "Domestic",
+        "Tripods",
+        "Agora"
+      ],
+      "record": "https://clevelandart.org/art/1915.718.a",
+      "imageUrl": "https://openaccess-cdn.clevelandart.org/1915.718.a/1915.718.a_web.jpg",
+      "imageFullUrl": "https://openaccess-cdn.clevelandart.org/1915.718.a/1915.718.a_web.jpg",
+      "rights": "CC0 1.0 Public Domain, Cleveland Museum of Art Open Access",
+      "photoTo3d": {
+        "method": "lathe-vessel",
+        "profile": "kylix",
+        "heightM": 0.11,
+        "diameterM": 0.296
+      },
+      "localPhoto": "external_assets/artifacts/photos/cma-394919.jpg",
+      "modelPath": "external_assets/artifacts/models/cma-394919.glb"
+    },
+    {
+      "id": "cma-394920",
+      "museum": "Cleveland Museum of Art",
+      "museumShort": "CMA",
+      "accession": "1915.718.b",
+      "title": "Handle from Red-Figure Kylix (Drinking Cup)",
+      "dateDisplay": "c. 480 BCE",
+      "dateStart": -485,
+      "dateEnd": -475,
+      "periodTag": "early-classical",
+      "culture": "Greece, Athens",
+      "medium": "ceramic",
+      "dimensionsRaw": "Diameter: 29.6 cm (11 5/8 in.)",
+      "heightCm": 11.0,
+      "diameterCm": 29.6,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "kylix",
+      "sizeClass": "medium",
+      "districtTags": [
+        "Domestic",
+        "Tripods",
+        "Agora"
+      ],
+      "record": "https://clevelandart.org/art/1915.718.b",
+      "imageUrl": "https://openaccess-cdn.clevelandart.org/1915.718.b/1915.718.b_web.jpg",
+      "imageFullUrl": "https://openaccess-cdn.clevelandart.org/1915.718.b/1915.718.b_web.jpg",
+      "rights": "CC0 1.0 Public Domain, Cleveland Museum of Art Open Access",
+      "photoTo3d": {
+        "method": "lathe-vessel",
+        "profile": "kylix",
+        "heightM": 0.11,
+        "diameterM": 0.296
+      },
+      "localPhoto": "external_assets/artifacts/photos/cma-394920.jpg",
+      "modelPath": "external_assets/artifacts/models/cma-394920.glb"
     },
     {
       "id": "cma-173728",
@@ -2987,7 +3694,7 @@
         "diameterM": 0.296
       },
       "localPhoto": "external_assets/artifacts/photos/cma-173728.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-173728.glb"
     },
     {
       "id": "aic-111044",
@@ -3024,7 +3731,7 @@
         "diameterM": 0.098
       },
       "localPhoto": "external_assets/artifacts/photos/aic-111044.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-111044.glb"
     },
     {
       "id": "aic-87669",
@@ -3061,7 +3768,7 @@
         "diameterM": 0.104
       },
       "localPhoto": "external_assets/artifacts/photos/aic-87669.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-87669.glb"
     },
     {
       "id": "cma-110567",
@@ -3098,7 +3805,7 @@
         "diameterM": 0.11
       },
       "localPhoto": "external_assets/artifacts/photos/cma-110567.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-110567.glb"
     },
     {
       "id": "cma-457392",
@@ -3135,7 +3842,7 @@
         "diameterM": 0.105
       },
       "localPhoto": "external_assets/artifacts/photos/cma-457392.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-457392.glb"
     },
     {
       "id": "cma-110568",
@@ -3172,7 +3879,7 @@
         "diameterM": 0.11
       },
       "localPhoto": "external_assets/artifacts/photos/cma-110568.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-110568.glb"
     },
     {
       "id": "cma-149405",
@@ -3209,7 +3916,7 @@
         "diameterM": 0.141
       },
       "localPhoto": "external_assets/artifacts/photos/cma-149405.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-149405.glb"
     },
     {
       "id": "cma-142277",
@@ -3246,7 +3953,7 @@
         "diameterM": 0.11
       },
       "localPhoto": "external_assets/artifacts/photos/cma-142277.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-142277.glb"
     },
     {
       "id": "cma-110237",
@@ -3283,7 +3990,7 @@
         "diameterM": 0.11
       },
       "localPhoto": "external_assets/artifacts/photos/cma-110237.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-110237.glb"
     },
     {
       "id": "cma-106266",
@@ -3321,7 +4028,7 @@
         "diameterM": 0.14
       },
       "localPhoto": "external_assets/artifacts/photos/cma-106266.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-106266.glb"
     },
     {
       "id": "aic-158",
@@ -3358,7 +4065,7 @@
         "diameterM": 0.22
       },
       "localPhoto": "external_assets/artifacts/photos/aic-158.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-158.glb"
     },
     {
       "id": "aic-177",
@@ -3395,7 +4102,7 @@
         "diameterM": 0.26
       },
       "localPhoto": "external_assets/artifacts/photos/aic-177.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-177.glb"
     },
     {
       "id": "aic-72127",
@@ -3432,7 +4139,7 @@
         "diameterM": 0.28
       },
       "localPhoto": "external_assets/artifacts/photos/aic-72127.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/aic-72127.glb"
     },
     {
       "id": "cma-538229",
@@ -3469,7 +4176,7 @@
         "diameterM": 0.28
       },
       "localPhoto": "external_assets/artifacts/photos/cma-538229.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-538229.glb"
     },
     {
       "id": "cma-146147",
@@ -3505,7 +4212,525 @@
         "diameterM": 0.508
       },
       "localPhoto": "external_assets/artifacts/photos/cma-146147.jpg",
-      "modelPath": null
+      "modelPath": "external_assets/artifacts/models/cma-146147.glb"
+    },
+    {
+      "id": "met-253370",
+      "museum": "The Metropolitan Museum of Art",
+      "museumShort": "Met",
+      "accession": "32.11.1",
+      "title": "Marble statue of a kouros (youth)",
+      "dateDisplay": "ca. 590–580 BCE",
+      "dateStart": -590,
+      "dateEnd": -580,
+      "periodTag": "archaic-survival",
+      "culture": "Greek, Attic",
+      "medium": "Marble, Naxian",
+      "dimensionsRaw": "76 5/8 × 20 5/16 × 24 7/8 in. (194.6 × 51.6 × 63.2 cm)\r\nOther (height w/o plinth): 76 5/8 in. (194.6 cm)\r\nOther (Height of Head): 12 in. (30.5 cm)\r\nOther (Length of face): 8 7/8 in. (22.6 cm)\r\nOther (shoulder width): 20 5/16 in. (51.6 cm)",
+      "heightCm": 63.2,
+      "diameterCm": null,
+      "widthCm": null,
+      "depthCm": null,
+      "category": "sculpture",
+      "sizeClass": "large",
+      "districtTags": [
+        "Acropolis",
+        "Sanctuary",
+        "Agora"
+      ],
+      "record": "https://www.metmuseum.org/art/collection/search/253370",
+      "imageUrl": "https://images.metmuseum.org/CRDImages/gr/web-large/DP-23263-005.jpg",
+      "imageFullUrl": "https://images.metmuseum.org/CRDImages/gr/original/DP-23263-005.jpg",
+      "rights": "Public Domain (CC0), The Met Open Access",
+      "photoTo3d": {
+        "method": "relief-slab",
+        "profile": "sculpture",
+        "heightM": 0.632,
+        "diameterM": 0.4108
+      },
+      "localPhoto": "external_assets/artifacts/photos/met-253370.jpg",
+      "modelPath": "external_assets/artifacts/models/met-253370.glb"
+    },
+    {
+      "id": "smk-kas1800",
+      "museum": "SMK – National Gallery of Denmark (Royal Cast Collection)",
+      "museumShort": "SMK",
+      "accession": "KAS1800",
+      "title": "Acropolis Kore",
+      "dateDisplay": "5th c. BCE original (Royal Cast Collection)",
+      "dateStart": -500,
+      "dateEnd": -406,
+      "periodTag": "classical-5c",
+      "culture": "Greek, Classical",
+      "medium": "Plaster cast of ancient Greek marble/bronze original (3D scan in external_assets/scans/)",
+      "dimensionsRaw": "H. approx. 115.0 cm (life-scale cast)",
+      "heightCm": 115.0,
+      "diameterCm": null,
+      "widthCm": 48.3,
+      "depthCm": null,
+      "category": "sculpture",
+      "sizeClass": "large",
+      "districtTags": [
+        "Acropolis",
+        "Sanctuary",
+        "Agora"
+      ],
+      "record": "https://open.smk.dk/en/artwork/image/KAS1800",
+      "imageUrl": "",
+      "imageFullUrl": "",
+      "rights": "Public Domain Mark 1.0, SMK Open Access",
+      "photoTo3d": {
+        "method": "existing-3d-scan",
+        "profile": "sculpture",
+        "heightM": 1.15,
+        "diameterM": 0.483
+      },
+      "localPhoto": "external_assets/artifacts/photos/smk-kas1800.jpg",
+      "modelPath": "external_assets/scans/kas1800.glb"
+    },
+    {
+      "id": "smk-kas1026",
+      "museum": "SMK – National Gallery of Denmark (Royal Cast Collection)",
+      "museumShort": "SMK",
+      "accession": "KAS1026",
+      "title": "Apollo Lykeios",
+      "dateDisplay": "5th c. BCE original (Royal Cast Collection)",
+      "dateStart": -500,
+      "dateEnd": -406,
+      "periodTag": "classical-5c",
+      "culture": "Greek, Classical",
+      "medium": "Plaster cast of ancient Greek marble/bronze original (3D scan in external_assets/scans/)",
+      "dimensionsRaw": "H. approx. 210.0 cm (life-scale cast)",
+      "heightCm": 210.0,
+      "diameterCm": null,
+      "widthCm": 88.2,
+      "depthCm": null,
+      "category": "sculpture",
+      "sizeClass": "large",
+      "districtTags": [
+        "Acropolis",
+        "Sanctuary",
+        "Agora"
+      ],
+      "record": "https://open.smk.dk/en/artwork/image/KAS1026",
+      "imageUrl": "",
+      "imageFullUrl": "",
+      "rights": "Public Domain Mark 1.0, SMK Open Access",
+      "photoTo3d": {
+        "method": "existing-3d-scan",
+        "profile": "sculpture",
+        "heightM": 2.1,
+        "diameterM": 0.882
+      },
+      "localPhoto": "external_assets/artifacts/photos/smk-kas1026.jpg",
+      "modelPath": "external_assets/scans/kas1026.glb"
+    },
+    {
+      "id": "smk-kas40",
+      "museum": "SMK – National Gallery of Denmark (Royal Cast Collection)",
+      "museumShort": "SMK",
+      "accession": "KAS40",
+      "title": "Athena Lemnia",
+      "dateDisplay": "5th c. BCE original (Royal Cast Collection)",
+      "dateStart": -500,
+      "dateEnd": -406,
+      "periodTag": "classical-5c",
+      "culture": "Greek, Classical",
+      "medium": "Plaster cast of ancient Greek marble/bronze original (3D scan in external_assets/scans/)",
+      "dimensionsRaw": "H. approx. 199.0 cm (life-scale cast)",
+      "heightCm": 199.0,
+      "diameterCm": null,
+      "widthCm": 83.6,
+      "depthCm": null,
+      "category": "sculpture",
+      "sizeClass": "large",
+      "districtTags": [
+        "Acropolis",
+        "Sanctuary",
+        "Agora"
+      ],
+      "record": "https://open.smk.dk/en/artwork/image/KAS40",
+      "imageUrl": "",
+      "imageFullUrl": "",
+      "rights": "Public Domain Mark 1.0, SMK Open Access",
+      "photoTo3d": {
+        "method": "existing-3d-scan",
+        "profile": "sculpture",
+        "heightM": 1.99,
+        "diameterM": 0.8358
+      },
+      "localPhoto": "external_assets/artifacts/photos/smk-kas40.jpg",
+      "modelPath": "external_assets/scans/kas40.glb"
+    },
+    {
+      "id": "smk-kas255",
+      "museum": "SMK – National Gallery of Denmark (Royal Cast Collection)",
+      "museumShort": "SMK",
+      "accession": "KAS255",
+      "title": "Athena Pallas Giustiniani",
+      "dateDisplay": "5th c. BCE original (Royal Cast Collection)",
+      "dateStart": -500,
+      "dateEnd": -406,
+      "periodTag": "classical-5c",
+      "culture": "Greek, Classical",
+      "medium": "Plaster cast of ancient Greek marble/bronze original (3D scan in external_assets/scans/)",
+      "dimensionsRaw": "H. approx. 225.0 cm (life-scale cast)",
+      "heightCm": 225.0,
+      "diameterCm": null,
+      "widthCm": 94.5,
+      "depthCm": null,
+      "category": "sculpture",
+      "sizeClass": "large",
+      "districtTags": [
+        "Acropolis",
+        "Sanctuary",
+        "Agora"
+      ],
+      "record": "https://open.smk.dk/en/artwork/image/KAS255",
+      "imageUrl": "",
+      "imageFullUrl": "",
+      "rights": "Public Domain Mark 1.0, SMK Open Access",
+      "photoTo3d": {
+        "method": "existing-3d-scan",
+        "profile": "sculpture",
+        "heightM": 2.25,
+        "diameterM": 0.945
+      },
+      "localPhoto": "external_assets/artifacts/photos/smk-kas255.jpg",
+      "modelPath": "external_assets/scans/kas255.glb"
+    },
+    {
+      "id": "smk-kas629",
+      "museum": "SMK – National Gallery of Denmark (Royal Cast Collection)",
+      "museumShort": "SMK",
+      "accession": "KAS629",
+      "title": "Demosthenes",
+      "dateDisplay": "5th c. BCE original (Royal Cast Collection)",
+      "dateStart": -500,
+      "dateEnd": -406,
+      "periodTag": "classical-5c",
+      "culture": "Greek, Classical",
+      "medium": "Plaster cast of ancient Greek marble/bronze original (3D scan in external_assets/scans/)",
+      "dimensionsRaw": "H. approx. 202.0 cm (life-scale cast)",
+      "heightCm": 202.0,
+      "diameterCm": null,
+      "widthCm": 84.8,
+      "depthCm": null,
+      "category": "sculpture",
+      "sizeClass": "large",
+      "districtTags": [
+        "Acropolis",
+        "Sanctuary",
+        "Agora"
+      ],
+      "record": "https://open.smk.dk/en/artwork/image/KAS629",
+      "imageUrl": "",
+      "imageFullUrl": "",
+      "rights": "Public Domain Mark 1.0, SMK Open Access",
+      "photoTo3d": {
+        "method": "existing-3d-scan",
+        "profile": "sculpture",
+        "heightM": 2.02,
+        "diameterM": 0.8484
+      },
+      "localPhoto": "external_assets/artifacts/photos/smk-kas629.jpg",
+      "modelPath": "external_assets/scans/kas629.glb"
+    },
+    {
+      "id": "smk-kas838",
+      "museum": "SMK – National Gallery of Denmark (Royal Cast Collection)",
+      "museumShort": "SMK",
+      "accession": "KAS838",
+      "title": "Erechtheion Caryatid C",
+      "dateDisplay": "5th c. BCE original (Royal Cast Collection)",
+      "dateStart": -500,
+      "dateEnd": -406,
+      "periodTag": "classical-5c",
+      "culture": "Greek, Classical",
+      "medium": "Plaster cast of ancient Greek marble/bronze original (3D scan in external_assets/scans/)",
+      "dimensionsRaw": "H. approx. 228.0 cm (life-scale cast)",
+      "heightCm": 228.0,
+      "diameterCm": null,
+      "widthCm": 95.8,
+      "depthCm": null,
+      "category": "sculpture",
+      "sizeClass": "large",
+      "districtTags": [
+        "Acropolis",
+        "Sanctuary",
+        "Agora"
+      ],
+      "record": "https://open.smk.dk/en/artwork/image/KAS838",
+      "imageUrl": "",
+      "imageFullUrl": "",
+      "rights": "Public Domain Mark 1.0, SMK Open Access",
+      "photoTo3d": {
+        "method": "existing-3d-scan",
+        "profile": "sculpture",
+        "heightM": 2.28,
+        "diameterM": 0.9576
+      },
+      "localPhoto": "external_assets/artifacts/photos/smk-kas838.jpg",
+      "modelPath": "external_assets/scans/kas838.glb"
+    },
+    {
+      "id": "smk-kas2115",
+      "museum": "SMK – National Gallery of Denmark (Royal Cast Collection)",
+      "museumShort": "SMK",
+      "accession": "KAS2115",
+      "title": "Parthenon East Pediment Reclining Dionysus",
+      "dateDisplay": "5th c. BCE original (Royal Cast Collection)",
+      "dateStart": -500,
+      "dateEnd": -406,
+      "periodTag": "classical-5c",
+      "culture": "Greek, Classical",
+      "medium": "Plaster cast of ancient Greek marble/bronze original (3D scan in external_assets/scans/)",
+      "dimensionsRaw": "H. approx. 130.0 cm (life-scale cast)",
+      "heightCm": 130.0,
+      "diameterCm": null,
+      "widthCm": 54.6,
+      "depthCm": null,
+      "category": "sculpture",
+      "sizeClass": "large",
+      "districtTags": [
+        "Acropolis",
+        "Sanctuary",
+        "Agora"
+      ],
+      "record": "https://open.smk.dk/en/artwork/image/KAS2115",
+      "imageUrl": "",
+      "imageFullUrl": "",
+      "rights": "Public Domain Mark 1.0, SMK Open Access",
+      "photoTo3d": {
+        "method": "existing-3d-scan",
+        "profile": "sculpture",
+        "heightM": 1.3,
+        "diameterM": 0.546
+      },
+      "localPhoto": "external_assets/artifacts/photos/smk-kas2115.jpg",
+      "modelPath": "external_assets/scans/kas2115.glb"
+    },
+    {
+      "id": "smk-kas2100",
+      "museum": "SMK – National Gallery of Denmark (Royal Cast Collection)",
+      "museumShort": "SMK",
+      "accession": "KAS2100",
+      "title": "Poseidon / Zeus of Artemision",
+      "dateDisplay": "5th c. BCE original (Royal Cast Collection)",
+      "dateStart": -500,
+      "dateEnd": -406,
+      "periodTag": "classical-5c",
+      "culture": "Greek, Classical",
+      "medium": "Plaster cast of ancient Greek marble/bronze original (3D scan in external_assets/scans/)",
+      "dimensionsRaw": "H. approx. 209.0 cm (life-scale cast)",
+      "heightCm": 209.0,
+      "diameterCm": null,
+      "widthCm": 87.8,
+      "depthCm": null,
+      "category": "sculpture",
+      "sizeClass": "large",
+      "districtTags": [
+        "Acropolis",
+        "Sanctuary",
+        "Agora"
+      ],
+      "record": "https://open.smk.dk/en/artwork/image/KAS2100",
+      "imageUrl": "",
+      "imageFullUrl": "",
+      "rights": "Public Domain Mark 1.0, SMK Open Access",
+      "photoTo3d": {
+        "method": "existing-3d-scan",
+        "profile": "sculpture",
+        "heightM": 2.09,
+        "diameterM": 0.8778
+      },
+      "localPhoto": "external_assets/artifacts/photos/smk-kas2100.jpg",
+      "modelPath": "external_assets/scans/kas2100.glb"
+    },
+    {
+      "id": "smk-kas202",
+      "museum": "SMK – National Gallery of Denmark (Royal Cast Collection)",
+      "museumShort": "SMK",
+      "accession": "KAS202",
+      "title": "Seated Penelope",
+      "dateDisplay": "5th c. BCE original (Royal Cast Collection)",
+      "dateStart": -500,
+      "dateEnd": -406,
+      "periodTag": "classical-5c",
+      "culture": "Greek, Classical",
+      "medium": "Plaster cast of ancient Greek marble/bronze original (3D scan in external_assets/scans/)",
+      "dimensionsRaw": "H. approx. 120.0 cm (life-scale cast)",
+      "heightCm": 120.0,
+      "diameterCm": null,
+      "widthCm": 50.4,
+      "depthCm": null,
+      "category": "sculpture",
+      "sizeClass": "large",
+      "districtTags": [
+        "Acropolis",
+        "Sanctuary",
+        "Agora"
+      ],
+      "record": "https://open.smk.dk/en/artwork/image/KAS202",
+      "imageUrl": "",
+      "imageFullUrl": "",
+      "rights": "Public Domain Mark 1.0, SMK Open Access",
+      "photoTo3d": {
+        "method": "existing-3d-scan",
+        "profile": "sculpture",
+        "heightM": 1.2,
+        "diameterM": 0.504
+      },
+      "localPhoto": "external_assets/artifacts/photos/smk-kas202.jpg",
+      "modelPath": "external_assets/scans/kas202.glb"
+    },
+    {
+      "id": "smk-kas2128",
+      "museum": "SMK – National Gallery of Denmark (Royal Cast Collection)",
+      "museumShort": "SMK",
+      "accession": "KAS2128",
+      "title": "Standing Armed Athena",
+      "dateDisplay": "5th c. BCE original (Royal Cast Collection)",
+      "dateStart": -500,
+      "dateEnd": -406,
+      "periodTag": "classical-5c",
+      "culture": "Greek, Classical",
+      "medium": "Plaster cast of ancient Greek marble/bronze original (3D scan in external_assets/scans/)",
+      "dimensionsRaw": "H. approx. 180.0 cm (life-scale cast)",
+      "heightCm": 180.0,
+      "diameterCm": null,
+      "widthCm": 75.6,
+      "depthCm": null,
+      "category": "sculpture",
+      "sizeClass": "large",
+      "districtTags": [
+        "Acropolis",
+        "Sanctuary",
+        "Agora"
+      ],
+      "record": "https://open.smk.dk/en/artwork/image/KAS2128",
+      "imageUrl": "",
+      "imageFullUrl": "",
+      "rights": "Public Domain Mark 1.0, SMK Open Access",
+      "photoTo3d": {
+        "method": "existing-3d-scan",
+        "profile": "sculpture",
+        "heightM": 1.8,
+        "diameterM": 0.756
+      },
+      "localPhoto": "external_assets/artifacts/photos/smk-kas2128.jpg",
+      "modelPath": "external_assets/scans/kas2128.glb"
+    },
+    {
+      "id": "smk-kas240",
+      "museum": "SMK – National Gallery of Denmark (Royal Cast Collection)",
+      "museumShort": "SMK",
+      "accession": "KAS240",
+      "title": "Standing Elder Philosopher",
+      "dateDisplay": "5th c. BCE original (Royal Cast Collection)",
+      "dateStart": -500,
+      "dateEnd": -406,
+      "periodTag": "classical-5c",
+      "culture": "Greek, Classical",
+      "medium": "Plaster cast of ancient Greek marble/bronze original (3D scan in external_assets/scans/)",
+      "dimensionsRaw": "H. approx. 195.0 cm (life-scale cast)",
+      "heightCm": 195.0,
+      "diameterCm": null,
+      "widthCm": 81.9,
+      "depthCm": null,
+      "category": "sculpture",
+      "sizeClass": "large",
+      "districtTags": [
+        "Acropolis",
+        "Sanctuary",
+        "Agora"
+      ],
+      "record": "https://open.smk.dk/en/artwork/image/KAS240",
+      "imageUrl": "",
+      "imageFullUrl": "",
+      "rights": "Public Domain Mark 1.0, SMK Open Access",
+      "photoTo3d": {
+        "method": "existing-3d-scan",
+        "profile": "sculpture",
+        "heightM": 1.95,
+        "diameterM": 0.819
+      },
+      "localPhoto": "external_assets/artifacts/photos/smk-kas240.jpg",
+      "modelPath": "external_assets/scans/kas240.glb"
+    },
+    {
+      "id": "smk-kas633",
+      "museum": "SMK – National Gallery of Denmark (Royal Cast Collection)",
+      "museumShort": "SMK",
+      "accession": "KAS633",
+      "title": "Standing Sophocles",
+      "dateDisplay": "5th c. BCE original (Royal Cast Collection)",
+      "dateStart": -500,
+      "dateEnd": -406,
+      "periodTag": "classical-5c",
+      "culture": "Greek, Classical",
+      "medium": "Plaster cast of ancient Greek marble/bronze original (3D scan in external_assets/scans/)",
+      "dimensionsRaw": "H. approx. 204.0 cm (life-scale cast)",
+      "heightCm": 204.0,
+      "diameterCm": null,
+      "widthCm": 85.7,
+      "depthCm": null,
+      "category": "sculpture",
+      "sizeClass": "large",
+      "districtTags": [
+        "Acropolis",
+        "Sanctuary",
+        "Agora"
+      ],
+      "record": "https://open.smk.dk/en/artwork/image/KAS633",
+      "imageUrl": "",
+      "imageFullUrl": "",
+      "rights": "Public Domain Mark 1.0, SMK Open Access",
+      "photoTo3d": {
+        "method": "existing-3d-scan",
+        "profile": "sculpture",
+        "heightM": 2.04,
+        "diameterM": 0.8568
+      },
+      "localPhoto": "external_assets/artifacts/photos/smk-kas633.jpg",
+      "modelPath": "external_assets/scans/kas633.glb"
+    },
+    {
+      "id": "smk-kas2126",
+      "museum": "SMK – National Gallery of Denmark (Royal Cast Collection)",
+      "museumShort": "SMK",
+      "accession": "KAS2126",
+      "title": "Upright Armed Hoplite",
+      "dateDisplay": "5th c. BCE original (Royal Cast Collection)",
+      "dateStart": -500,
+      "dateEnd": -406,
+      "periodTag": "classical-5c",
+      "culture": "Greek, Classical",
+      "medium": "Plaster cast of ancient Greek marble/bronze original (3D scan in external_assets/scans/)",
+      "dimensionsRaw": "H. approx. 185.0 cm (life-scale cast)",
+      "heightCm": 185.0,
+      "diameterCm": null,
+      "widthCm": 77.7,
+      "depthCm": null,
+      "category": "sculpture",
+      "sizeClass": "large",
+      "districtTags": [
+        "Acropolis",
+        "Sanctuary",
+        "Agora"
+      ],
+      "record": "https://open.smk.dk/en/artwork/image/KAS2126",
+      "imageUrl": "",
+      "imageFullUrl": "",
+      "rights": "Public Domain Mark 1.0, SMK Open Access",
+      "photoTo3d": {
+        "method": "existing-3d-scan",
+        "profile": "sculpture",
+        "heightM": 1.85,
+        "diameterM": 0.777
+      },
+      "localPhoto": "external_assets/artifacts/photos/smk-kas2126.jpg",
+      "modelPath": "external_assets/scans/kas2126.glb"
     }
   ]
 }

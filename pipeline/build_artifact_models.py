@@ -333,17 +333,23 @@ def build_relief_slab(item: dict, photo_path: Path | None) -> list[bpy.types.Obj
     bev.width = min(w, t) * 0.08
     bev.segments = 2
     bpy.ops.object.modifier_apply(modifier="Bevel")
-    # Planar front-UV mapping onto the -Y face so the museum relief photo frames cleanly
+    # Assign museum photograph ONLY to the front (-Y) carved face with exact planar UV;
+    # keep slab thickness sides, top, bottom & back in clean accent stone/terracotta.
     mesh = slab.data
     uv_layer = mesh.uv_layers.new(name="UVMap")
+    accent = make_accent_material(f"{item['id']}_stone", item["medium"])
+    slab.data.materials.append(make_photo_material(f"{item['id']}_mat", photo_path, item["medium"], bump_strength=0.32))
+    slab.data.materials.append(accent)
     for poly in mesh.polygons:
+        is_front = poly.normal.y < -0.7
+        poly.material_index = 0 if is_front else 1
         for li in poly.loop_indices:
             vi = mesh.loops[li].vertex_index
             co = mesh.vertices[vi].co
-            uv_layer.data[li].uv = (co.x / w + 0.5, co.z / h)
-    slab.data.materials.append(make_photo_material(f"{item['id']}_mat", photo_path, item["medium"], bump_strength=0.35))
+            u = max(0.02, min(0.98, co.x / w + 0.5))
+            v = max(0.02, min(0.98, co.z / h))
+            uv_layer.data[li].uv = (u, v)
 
-    accent = make_accent_material(f"{item['id']}_stone", item["medium"])
     objs = [slab]
     # Stepped base plinth + cornice cap for classical grave stelai & altars
     if item["category"] in ("stele", "altar", "relief"):
@@ -524,6 +530,8 @@ def main() -> None:
     built: list[Path] = []
     built_map: dict[str, str] = {}
     for it in items:
+        if it["photoTo3d"]["method"] == "existing-3d-scan":
+            continue
         out_glb = build_one(it)
         built.append(out_glb)
         built_map[it["id"]] = str(out_glb.relative_to(ROOT))

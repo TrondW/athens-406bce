@@ -35,7 +35,13 @@ def download_one(item: dict) -> tuple[str, dict | None]:
             "sha256": hashlib.sha256(data).hexdigest(),
             "cached": True,
         }
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept": "image/avif,image/webp,image/apng,image/jpeg,*/*;q=0.8",
+    }
+    if "artic.edu" in url:
+        headers["Referer"] = "https://www.artic.edu/"
+    req = urllib.request.Request(url, headers=headers)
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:

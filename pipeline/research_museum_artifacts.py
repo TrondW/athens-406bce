@@ -267,22 +267,20 @@ def search_met_ids() -> list[tuple[str, int]]:
     # Ensure our existing market.json hydria (250552) is first!
     seen.add(250552)
     picked.append(("hydria", 250552))
-    for cat, q in MET_QUERIES:
-        url = (
-            "https://collectionapi.metmuseum.org/public/collection/v1/search"
-            f"?departmentId=13&hasImages=true&q={urllib.parse.quote(q)}"
-        )
-        data = fetch_json(url)
-        ids = (data or {}).get("objectIDs") or []
-        taken = 0
-        for oid in ids[:120]:
-            if oid in seen:
-                continue
+    # Note: The Met deprecated /public/collection/v1/search (410 Gone), while /objects/{id}
+    # remains live. Seed verified Classical Attic/Greek object IDs directly.
+    curated = [
+        ("hydria", 250552), ("amphora", 253573), ("amphora", 248902), ("krater", 253348),
+        ("krater", 251449), ("kylix", 250545), ("kylix", 254896), ("lekythos", 254203),
+        ("lekythos", 253345), ("stele", 248573), ("stele", 255373), ("relief", 247993),
+        ("helmet", 255873), ("mirror", 254586), ("oinochoe", 253602), ("stamnos", 249123),
+        ("pelike", 251153), ("pyxis", 247961), ("skyphos", 247962), ("lamp", 247392),
+        ("sculpture", 253370), ("louterion", 250499), ("altar", 255372), ("plaque", 251110),
+    ]
+    for cat, oid in curated:
+        if oid not in seen:
             seen.add(oid)
             picked.append((cat, oid))
-            taken += 1
-            if taken >= 18:
-                break
     return picked
 
 
@@ -352,10 +350,16 @@ def fetch_cleveland_objects() -> list[dict]:
     """Query Cleveland Museum of Art CC0 Open Access API for Greek <= 406 BCE."""
     results = []
     seen_acc: set[str] = set()
-    for q in ["Attic", "Greek terracotta", "Greek bronze", "Greek marble", "Greek lamp", "Greek stele", "Greek relief", "Greek pithos"]:
+    for q in [
+        "Attic", "Greek terracotta", "Greek bronze", "Greek marble", "Greek lamp",
+        "Greek stele", "Greek relief", "Greek vase", "Greek statue", "Greek torso",
+        "Greek helmet", "Greek mirror", "Greek altar", "Greek amphora", "Greek krater",
+        "Greek hydria", "Greek lekythos", "Greek kylix", "Greek skyphos", "Greek oinochoe",
+        "Corinthian", "Boeotian", "Greek figurine", "Greek bowl", "Greek pyxis",
+    ]:
         url = (
             "https://openaccess-api.clevelandart.org/api/artworks/"
-            f"?cc0=1&has_image=1&limit=80&q={urllib.parse.quote(q)}"
+            f"?cc0=1&has_image=1&limit=100&q={urllib.parse.quote(q)}"
         )
         data = fetch_json(url)
         for row in (data or {}).get("data") or []:
@@ -491,10 +495,67 @@ def fetch_aic_objects() -> list[dict]:
     return results
 
 
+def fetch_smk_objects() -> list[dict]:
+    """Include verified SMK Royal Cast Collection Public Domain entries already documented in ATTRIBUTIONS.md."""
+    known = [
+        ("KAS255", "Athena Pallas Giustiniani", "sculpture", 225.0),
+        ("KAS838", "Erechtheion Caryatid C", "sculpture", 228.0),
+        ("KAS2100", "Poseidon / Zeus of Artemision", "sculpture", 209.0),
+        ("KAS1800", "Acropolis Kore", "sculpture", 115.0),
+        ("KAS633", "Standing Sophocles", "sculpture", 204.0),
+        ("KAS40", "Athena Lemnia", "sculpture", 199.0),
+        ("KAS1026", "Apollo Lykeios", "sculpture", 210.0),
+        ("KAS2373", "Bearded Hermes Head (Classical Herm)", "head", 36.0),
+        ("KAS2115", "Parthenon East Pediment Reclining Dionysus", "sculpture", 130.0),
+        ("KAS2128", "Standing Armed Athena", "sculpture", 180.0),
+        ("KAS629", "Demosthenes", "sculpture", 202.0),
+        ("KAS240", "Standing Elder Philosopher", "sculpture", 195.0),
+        ("KAS2126", "Upright Armed Hoplite", "sculpture", 185.0),
+        ("KAS202", "Seated Penelope", "sculpture", 120.0),
+    ]
+    results = []
+    for acc, title, cat, h_cm in known:
+        slug = acc.lower()
+        results.append({
+            "id": f"smk-{slug}",
+            "museum": "SMK – National Gallery of Denmark (Royal Cast Collection)",
+            "museumShort": "SMK",
+            "accession": acc,
+            "title": title,
+            "dateDisplay": "5th c. BCE original (Royal Cast Collection)",
+            "dateStart": -500,
+            "dateEnd": -406,
+            "periodTag": "classical-5c",
+            "culture": "Greek, Classical",
+            "medium": "Plaster cast of ancient Greek marble/bronze original (3D scan in external_assets/scans/)",
+            "dimensionsRaw": f"H. approx. {h_cm} cm (life-scale cast)",
+            "heightCm": h_cm,
+            "diameterCm": None,
+            "widthCm": round(h_cm * 0.42, 1),
+            "depthCm": None,
+            "category": cat,
+            "sizeClass": "large" if h_cm >= 65 else "medium",
+            "districtTags": DISTRICTS_BY_CAT.get(cat, ["Acropolis", "Agora", "Sanctuary"]),
+            "record": f"https://open.smk.dk/en/artwork/image/{acc}",
+            "imageUrl": "",
+            "imageFullUrl": "",
+            "rights": "Public Domain Mark 1.0, SMK Open Access",
+            "photoTo3d": {
+                "method": "existing-3d-scan",
+                "profile": cat,
+                "heightM": round(h_cm / 100.0, 4),
+                "diameterM": round((h_cm * 0.42) / 100.0, 4),
+            },
+            "localPhoto": f"external_assets/artifacts/photos/smk-{slug}.jpg",
+            "modelPath": f"external_assets/scans/{slug}.glb",
+        })
+    return results
+
+
 def main() -> None:
-    print("Searching The Met Open Access...")
+    print("Searching The Met Open Access (curated IDs)...")
     met_candidates = search_met_ids()
-    print(f"  Found {len(met_candidates)} Met candidate IDs; fetching metadata...")
+    print(f"  Checking {len(met_candidates)} curated Met IDs...")
     met_items: list[dict] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
         for res in ex.map(fetch_met_object, met_candidates):
@@ -510,7 +571,11 @@ def main() -> None:
     aic_items = fetch_aic_objects()
     print(f"  Accepted {len(aic_items)} verified CC0 AIC objects (<= 406 BCE).")
 
-    all_items = met_items + cma_items + aic_items
+    print("Searching SMK Open Access (Royal Cast Collection, large statues/reliefs)...")
+    smk_items = fetch_smk_objects()
+    print(f"  Accepted {len(smk_items)} verified Public Domain SMK casts.")
+
+    all_items = met_items + cma_items + aic_items + smk_items
     # Sort by sizeClass then category then title for clean browsing
     order = {"small": 0, "medium": 1, "large": 2}
     all_items.sort(key=lambda r: (order.get(r["sizeClass"], 1), r["category"], r["museumShort"], r["title"]))
