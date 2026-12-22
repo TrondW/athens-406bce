@@ -2616,19 +2616,46 @@ export function buildAgoraTyrannicidesMonument() {
   const topY = 2.06;
 
   // Keep the original counterpose and attributes modelled into the cast.
+  // Upgrade both eye-level Agora bronzes from coarse SDF stand-ins to real
+  // Public Domain Mark 1.0 SMK Royal Cast Collection 3D scans (interpretive
+  // stand-ins for Kritios & Nesiotes' lost 477/6 BCE bronzes, Agora I 3872).
+  const seatScan = (mesh, url, x, z, rotY, targetH) => {
+    if (typeof window === 'undefined') return;
+    loadMuseumScanGeometry(url).then((scan) => {
+      if (!scan) return;
+      const geo = scan.clone();
+      geo.computeBoundingBox();
+      const sz = geo.boundingBox.getSize(new THREE.Vector3());
+      if (sz.y < 1e-4) return;
+      const sc = targetH / sz.y;
+      mesh.geometry = geo;
+      mesh.scale.setScalar(sc); // positive scale preserves outward winding
+      mesh.position.set(x, topY - geo.boundingBox.min.y * sc, z);
+      mesh.rotation.set(0, rotY, 0);
+      mesh.userData.basis = 'interpretive-smk-standin';
+      mesh.userData.noMerge = true;
+    });
+  };
+
   const arist = new THREE.Mesh(wGeo, bronzeMat);
-  arist.position.set(-0.62, topY, 0.05);
-  arist.rotation.set(0.06, -0.22, 0.04);
+  arist.name = 'Agora:tyrannicide-harmodios';
+  arist.userData.noMerge = true;
+  arist.position.set(-0.68, topY, 0.04);
+  arist.rotation.set(0, -0.18, 0);
   arist.scale.set(1.22, 1.24, 1.22);
   arist.castShadow = true; arist.receiveShadow = true;
   g.add(arist);
+  seatScan(arist, '/external_assets/scans/apollo_lykeios.glb', -0.72, 0.02, -0.18, 2.38);
 
   const harm = new THREE.Mesh(hGeo, bronzeMat);
-  harm.position.set(0.64, topY, -0.04);
-  harm.rotation.set(-0.04, 0.32, -0.05);
-  harm.scale.set(-1.18, 1.20, 1.18);
+  harm.name = 'Agora:tyrannicide-aristogeiton';
+  harm.userData.noMerge = true;
+  harm.position.set(0.68, topY, -0.02);
+  harm.rotation.set(0, 0.22, 0);
+  harm.scale.set(1.18, 1.20, 1.18); // positive scale avoids inverted winding
   harm.castShadow = true; harm.receiveShadow = true;
   g.add(harm);
+  seatScan(harm, '/external_assets/scans/sophocles_theatre.glb', 0.72, -0.02, 0.22, 2.44);
 
   return g;
 }
