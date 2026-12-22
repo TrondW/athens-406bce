@@ -197,8 +197,8 @@ const VARIANTS = {
     bump: 1.15, coursing: 0.60, seamDark: 0.34, seamW: 0.011, mode: 'stone',
   },
   terracotta: {
-    base: 0xb06a4b, vein: 0x7a422b, rough: 0.68, weather: 0.44, ochre: 0.24, dark: 0.0,
-    bump: 1.20, coursing: 0.0, seamDark: 0.0, seamW: 0.01, mode: 'terracotta',
+    base: 0xaa7455, vein: 0x6f4a35, rough: 0.78, weather: 0.62, ochre: 0.42, dark: 0.0,
+    bump: 1.28, coursing: 0.0, seamDark: 0.0, seamW: 0.01, mode: 'terracotta',
   },
   mudbrick: {
     base: 0xd4c3a7, vein: 0xa69175, rough: 0.86, weather: 0.44, ochre: 0.24, dark: 0.0,

@@ -8,6 +8,10 @@ import {buildIndustrial,industrialBases,reservesIndustrial} from './industrial-h
 import {buildZ,zBases,reservesZ,zApproaches} from './kerameikos-z.js';
 import {buildNorthBlock,northBases,northSteps} from './areopagus-block.js';
 import {industrialApproaches,districtStreets,reservesDistrict} from './district-streets.js';
+import {buildPlannedQuarters,yardBases as wallBases} from './planned-quarter.js';
+import {placeBases} from './public-places.js';
+import {cityPlan,inQuarter,corners as lotCorners} from './city-plan.js';
+import {keptHouses} from './quarter-outlines.js';
 // City-Planner Procedural Classical Athenian Neighborhoods (~3,400+ Courtyard Oikiai,
 // Artisan Workshops, Aristocratic Peristyles, Kilns, Kerameikos Tombs & Suburban Farms).
 // Grounded on Rodney S. Young's Industrial District excavations (Houses C & D) and
@@ -63,7 +67,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { marbleMaterial } from '../materials/marble.js';
 import { WEATHER_UNIFORMS } from '../core/weather_system.js';
 import { getNodePbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, perturbWorldNormal, voronoiPatchNoise } from '../materials/pbr_textures.js';
-import { getCoreGrid, heightAt, slopeAt, isWater } from '../world/athens_heightfield.js';
+import { getCoreGrid, heightAt, naturalHeightAt, slopeAt, isWater } from '../world/athens_heightfield.js';
 import {
   HOUSING_LIMIT,
   isInsideHousingLimit,
@@ -4342,6 +4346,15 @@ function* neighborhoods(){
     0x9e4434, 0xb0503e,           // Venetian oxide-red / madder-stained shutters
     0xc49248,                     // Sunlit Aegean mineral ochre timber
   ] : [0x815b43,0x76583c,0x93704e,0x93613b,0x69503e,0x895340,0x6a7057,0x765b48];
+  // The planned streets: limewash first, then warm washes from the Greek
+  // pigment range, with doors and shutters painted. No exterior finish
+  // survives to give the true mix. This is the owner's choice (D20).
+  const streetWalls=fantasy?wallPalette:[
+    0xf7f3ea,0xf3efe4,0xf8f4ec,0xf5f1e6,0xfaf6ee,0xf1ebdd,0xf6f2e8,0xf4eee2,0xf9f5ed,0xf2ede0,
+    0xecc67c,0xe8b968,0xf0d293,0xe4b063,0xe5a786,0xdd9a7a,0xebc0a8,0xbd6045,0xb7c9d0,0xbcc6a4,
+  ],streetWood=fantasy?woodPalette:[
+    0x63767e,0x667d7e,0x7a8a90,0x657f58,0x7b886c,0x8e5645,0x996550,0xa88a5b,0x815b43,0x93704e,0x6a4a34,0x8a6a4e,0x76583c,
+  ];
   // Interpretive sunlit woven linen awnings (cobalt Aegean blue, madder crimson, saffron, terracotta, olive & flax!)
   const clothPalette = [
     0x2f5a84, 0x426e98, // Deep Aegean cobalt-indigo linen
@@ -4360,6 +4373,8 @@ function* neighborhoods(){
 
   let maxDoorBurial = 0;
 
+  // The same measure as slopeAt, on the unlevelled ground.
+  const naturalSlope=(x,z,e)=>1-1/Math.hypot(1,(naturalHeightAt(x+e,z)-naturalHeightAt(x-e,z))/(2*e),(naturalHeightAt(x,z+e)-naturalHeightAt(x,z-e))/(2*e));
   // Pass 1: Dense organic contour-warped walled city inside the Themistoclean Wall
   let rowIdx = 0;
   for (let gz = -880; gz <= 670; gz += 11.2) {
@@ -4376,12 +4391,12 @@ function* neighborhoods(){
       if (isWater(x, z) || isCivicOrWaterExcluded(x, z, 1.5) || isV6MonumentExcluded(x, z, 2.5)) continue;
       // Expanded Acropolis cliff escarpment exclusion (SW, South, East & North sheer bedrock skirts — ZERO cliff-glued houses!)
       if (x > -175 && x < 260 && z > -150 && z < 175) {
-        const hAcro = heightAt(x, z);
+        const hAcro = naturalHeightAt(x, z);
         if (hAcro > 96.0 || (x > 20 && x < 225 && z > 15 && z < 160)) continue;
       }
       // Keep V4 Royal Stoa / Stoa of Zeus camera foreground (-348, -478) clear of any encroaching house frames
       if (Math.hypot(x - (-348), z - (-478)) < 26.0) continue;
-      const sl = slopeAt(x, z, 4.0);
+      const sl = naturalSlope(x, z, 4.0);
       if (sl > 0.26) continue;
 
       const wallDist = distToPolylineWithTangent(x, z, HOUSING_LIMIT, true).dist;
@@ -4460,8 +4475,8 @@ function* neighborhoods(){
           : (0.86 + rnd() * 0.32);
 
       // Compute terrain gradient for hillside contour alignment
-      const dhx = heightAt(x + 3.0, z) - heightAt(x - 3.0, z);
-      const dhz = heightAt(x, z + 3.0) - heightAt(x, z - 3.0);
+      const dhx = naturalHeightAt(x + 3.0, z) - naturalHeightAt(x - 3.0, z);
+      const dhz = naturalHeightAt(x, z + 3.0) - naturalHeightAt(x, z - 3.0);
       const gradLen = Math.hypot(dhx, dhz) || 1;
       const dxDown = -dhx / gradLen;
       const dzDown = -dhz / gradLen;
@@ -4486,7 +4501,7 @@ function* neighborhoods(){
       let halfW = spec.W * 0.5 * scaleX;
       let halfL = spec.L * 0.5 * scaleZ;
       let doorLocalX = spec.doorX * scaleX;
-      let terrain = sampleParcelTerrain(x, z, rotY, halfW, halfL, doorLocalX);
+      let terrain = sampleParcelTerrain(x, z, rotY, halfW, halfL,doorLocalX,naturalHeightAt);
 
       // Step 2: Steep-slope contour alignment (dh > 0.75m):
       // Main street entrance (+Z) MUST face downhill or level contour — NEVER slam a door into an uphill bank!
@@ -4499,7 +4514,7 @@ function* neighborhoods(){
           // Flip 180° so building stays parallel to street while entrance faces downhill!
           rotY += Math.PI;
         }
-        terrain = sampleParcelTerrain(x, z, rotY, halfW, halfL, doorLocalX);
+        terrain = sampleParcelTerrain(x, z, rotY, halfW, halfL,doorLocalX,naturalHeightAt);
       }
 
       // Reject sheer cliff-edge parcels (dh > 3.6m, or > 2.6m near Acropolis bedrock) BEFORE reserving!
@@ -4521,13 +4536,13 @@ function* neighborhoods(){
         rotY = roadAngle;
         scaleZ = .82;
         halfL = spec.L * .5 * scaleZ;
-        terrain = sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
+        terrain = sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX,naturalHeightAt);
       } else if (archIdx === 8 && Math.hypot(x + 486.2, z + 165.1) < 2) {
         // Across the bend the workshop's extended porch has its own
         // side stair. Draw the whole plot back from the other kerb.
         x += 2.8;
         z += .34;
-        terrain = sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
+        terrain = sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX,naturalHeightAt);
       }
 
       // Southeast Agora. The rear wall of this courtyard projected
@@ -4536,7 +4551,7 @@ function* neighborhoods(){
       if (archIdx === 14 && Math.hypot(x + 279.03, z + 338.90) < 1) {
         x += 4.2*Math.sin(rotY) - 2.2*Math.cos(rotY);
         z += 4.2*Math.cos(rotY) + 2.2*Math.sin(rotY);
-        terrain = sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
+        terrain = sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX,naturalHeightAt);
       }
 
       // Leave the full lane clear of the projecting cheek stones. In
@@ -4553,7 +4568,7 @@ function* neighborhoods(){
         z-=Math.cos(rotY)*retreat*.5;
         scaleZ-=Math.abs(retreat)/spec.L;
         halfL=spec.L*.5*scaleZ;
-        terrain=sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
+        terrain=sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX,naturalHeightAt);
       }
 
       // Fit the actual terraces and stairs to the collector street
@@ -4572,7 +4587,7 @@ function* neighborhoods(){
         halfW=spec.W*.5*scaleX;
         halfL=spec.L*.5*scaleZ;
         doorLocalX=spec.doorX*scaleX;
-        terrain=sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
+        terrain=sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX,naturalHeightAt);
       }
 
       // The steep parcels above Koile turn downhill after their lot is
@@ -4590,7 +4605,7 @@ function* neighborhoods(){
           halfW = spec.W * .5 * scaleX;
           halfL = spec.L * .5 * scaleZ;
           doorLocalX = spec.doorX * scaleX;
-          terrain = sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
+          terrain = sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX,naturalHeightAt);
         }
       }
 
@@ -4619,7 +4634,7 @@ function* neighborhoods(){
         halfW=spec.W*scaleX/2;
         halfL=spec.L*scaleZ/2;
         doorLocalX=spec.doorX*scaleX;
-        terrain=sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
+        terrain=sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX,naturalHeightAt);
       }
 
       // The fitted plots can move into the carriageway or across the
@@ -4636,6 +4651,10 @@ function* neighborhoods(){
         ||reservesIndustrial(x,z,rotY,halfW,halfL)
         ||reservesQuarters(x,z,rotY,halfW,halfL)||reservesHills(x,z,rotY,halfW,halfL);
       reserved ||= reservesSacredChannel(x,z,halfW,halfL);
+      // A quarter with a street plan takes none of the scattered houses.
+      if(!fantasy&&!keptHouses.some(k=>Math.hypot(k[0]-x,k[1]-z)<.6))reserved ||= inQuarter(x,z,1)||lotCorners({x,z,yaw:rotY,w:halfW,d:halfL}).some(p=>inQuarter(...p,.8));
+      // Chosen on the old slope, built on the ground as it is now.
+      if(!reserved)terrain=sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
 
       // Step 3: CRITICAL — ZERO BURIED DOORS MATHEMATICAL GUARANTEE!
       // Main ground-floor door threshold sits 100% ABOVE the highest uphill terrain point (hMax)!
@@ -4821,7 +4840,8 @@ function* neighborhoods(){
   // In the historical city, four reconstructed courts share a sloping lane
   // on the comparison rotunda's plot. Fit them after the seeded parcels to
   // preserve every other reservation, tree and palette sequence.
-  if(!fantasy){
+  // The street plan covers this ground now.
+  if(!fantasy&&!cityPlan().lots.length){
     fitDetachedPlot(0,280,43.2,-.33,.91,.98,.92,
       {wallHex:0xe4dac8,roofHex:0xaa4c2c,woodHex:0x6e4a2c,clothHex:0xe2d4b8});
     fitDetachedPlot(15,294.1,47.8,-.24,.89,.94,.94,
@@ -4830,6 +4850,32 @@ function* neighborhoods(){
       {wallHex:0xcfa482,roofHex:0xbfa274,woodHex:0x567444,clothHex:0xccae8a});
     fitDetachedPlot(2,287.6,66.5,Math.PI-.31,.98,.98,.91,
       {wallHex:0xdccfb8,roofHex:0xb65632,woodHex:0x805738,clothHex:0x46663c});
+  }
+
+  if(!fantasy)for(const lot of cityPlan().lots)placePlanned(lot);
+
+  // The street decides the floor. One low step at the door, a foundation
+  // where the street falls away, and no terrace cut across the slope.
+  function placePlanned(lot){
+    const draw=mulberry32(Math.round(lot.x*131+lot.z*977)>>>0),pick=list=>list[Math.floor(draw()*list.length)];
+    const {arch,x,z,yaw:rotY}=lot,spec=ARCH_SPECS[arch],{wall}=archetypes[arch];
+    // Some house types bulge past their nominal width. Fit the walls themselves
+    // to the plot, so that neighbours meet at a party wall and never cross.
+    if(!wall.boundingBox)wall.computeBoundingBox();
+    const {min,max}=wall.boundingBox,sx=lot.sx*Math.min(1,spec.W/(2*Math.max(-min.x,max.x))),sz=lot.sz*Math.min(1,spec.L/(2*Math.max(-min.z,max.z)));
+    const sy=.90+draw()*.20,w=spec.W*sx/2,d=spec.L*sz/2;
+    const terrain=sampleParcelTerrain(x,z,rotY,w,d,spec.doorX*sx);
+    const door=terrain.hDoorGround,floor=Math.max(door+.27,Math.min(terrain.hMax+.08,door+1.05)),y=floor-spec.doorLocalY*sy;
+    placements[arch].push({x,y,z,rotY,scaleX:sx,scaleY:sy,scaleZ:sz,planned:true,busy:!!lot.busy,
+      wallHex:pick(streetWalls),roofHex:pick(roofPalette),woodHex:pick(streetWood),clothHex:pick(clothPalette)});
+    if(floor-terrain.hMin>.62)basementSpots.push({x,y:floor-.02,z,rotY,scaleX:2*w+.08,scaleY:1,scaleZ:2*d+.08,planned:true});
+    for(const front of spec.frontDoors){
+      const flight=placeErgonomicDoorStair({terrain,rotY,doorLocalX:front.x*sx,faceSign:1,
+        edgeZ:d+(front.zOff||0)*sz+.06,yDoor:y+front.y*sy,
+        stairW:Math.max(1.72,Math.min(2.4,(front.w||STAIR_BASE_WIDTH)*Math.min(1.1,sx)))});
+      const item=doorstep(flight,'kydathenaion',heightAt);
+      if(item)doorstepCandidates.push(item);
+    }
   }
 
   function fitDetachedPlot(index,x,z,rotY,sx,sy,sz,palette,farm=false){
@@ -4902,7 +4948,7 @@ function* neighborhoods(){
     if(!socle.boundingBox)socle.computeBoundingBox();
     appendHouseColliders(socles,socle.boundingBox,placements[i]);
   });
-  const siteBases=fantasy?[]:northBases(heightAt).concat(northSteps(heightAt),zBases(heightAt),industrialBases(heightAt),quarterBases(heightAt),hillBases(heightAt));
+  const siteBases=fantasy?[]:northBases(heightAt).concat(northSteps(heightAt),zBases(heightAt),industrialBases(heightAt),quarterBases(heightAt),hillBases(heightAt),wallBases(heightAt),placeBases(heightAt));
   const contours=planHillsideContours(houseColliders.concat(socles,siteBases,fantasy?[]:hillPathReserves),basementSpots,stairBases);
   const stairsAndContours=stairBases.concat(contours.bases);
   const cellarDoorSpots=fitCellars(cellarCandidates,socles,basementSpots,stairsAndContours,atticaGround);
@@ -4939,7 +4985,7 @@ function* neighborhoods(){
     yardBases,stairTiers,landings,siteBases,lots,
     terraces:{placements:basementSpots, geometry:buildSteppedTerracePlatformGeo},
   };
-  if(!fantasy)root.add(buildNorthBlock(heightAt),buildZ(heightAt),buildIndustrial(heightAt),buildQuarters(heightAt),buildHillSites(heightAt));
+  if(!fantasy)root.add(buildNorthBlock(heightAt),buildZ(heightAt),buildIndustrial(heightAt),buildQuarters(heightAt),buildHillSites(heightAt),buildPlannedQuarters(heightAt));
   root.userData.siteBases=siteBases;
   if(!fantasy){
     const context={archetypes,houseColliders,doorsteps,stairBases,basementSpots,siteBases,atticaGround,hillsideBases,yardBases};
