@@ -4,7 +4,10 @@
 import {BufferAttribute,BufferGeometry,Vector3,Matrix4} from 'three';
 import {MeshBuilder,ellipsoid,tube,surface} from './geom.js';
 
-const ivory=[.88,.08,0,0],groove=[.4,.49,0,0];
+// Classical Verri et al. (2023, Antiquity) polychrome palette for Helios's
+// & Selene's pediment horses (warm ochre-chestnut coat, russet-brown mane,
+// dark eye/nostril recess, madder mouth accent, and gilded bronze harness).
+const ivory=[.90,.78,.60,0],mane=[.58,.30,.14,0],groove=[.22,.16,.13,0],muzzle=[.64,.38,.30,0];
 function horse(m,sun,near) {
   // Elliptical sections along the neck and then the brow, bridge and
   // muzzle. The two sides of the mouth are separated at the bit.
@@ -37,7 +40,7 @@ function horse(m,sun,near) {
       p[0]=x+.033-.098*u;
       p[1]=height*(t+.13*Math.sin(u*2.1)-.07*u);
       p[2]=.006*Math.sin(i*2.1)*u;
-    },u=>.052-.048*u*u,5,6,{aux:ivory});
+    },u=>.052-.048*u*u,5,6,{aux:mane});
   }
   const nod=(sun ? -.38 : -.78)+(near ? -.11 : .06);
   m.push().translate(0,height,0).rotateZ(nod);
@@ -52,17 +55,17 @@ function horse(m,sun,near) {
     [.553,-.104,0,0]]);
   for(const side of [-1,1]){
     relief(.146,.068,side*.119,.042,.031,.016,0,groove);
-    relief(.146,.067,side*.13,.026,.018,.014);
-    relief(.146,.096,side*.111,.061,.014,.021,-.03);
-    relief(.515,.057,side*.097,.039,.025,.009,-.33,groove);
-    relief(.513,.085,side*.093,.045,.011,.012,-.29);
+    relief(.146,.067,side*.13,.026,.018,.014,0,groove);
+    relief(.146,.096,side*.111,.061,.014,.021,-.03,mane);
+    relief(.515,.057,side*.097,.039,.025,.009,-.33,muzzle);
+    relief(.513,.085,side*.093,.045,.011,.012,-.29,ivory);
     // Tapered ears turn back against the crest on the setting team.
     m.push().translate(.006,.106,.071*side).rotateZ(sun ? .093 : .74);
     loft([[0,0,.046,.031],[-.005,.062,.054,.039],[-.017,.111,.037,.033],
       [-.037,.17,.013,.011],[-.041,.18,0,0]],true);
     m.pop();
     // Paired brow straps and the cheek piece follow the marble head.
-    const gilt=[.77,.18,.8,0];
+    const gilt=[.88,.66,.22,0];
     tube(m,(t,p)=>{
       p[0]=.016+.415*t;
       p[1]=.116-.205*t+.014*Math.sin(t*Math.PI);

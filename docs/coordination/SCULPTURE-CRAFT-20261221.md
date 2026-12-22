@@ -1,0 +1,53 @@
+# `sculpture-craft` — Groups 1–5 Report (Summer 406 BCE)
+
+**Date:** 2026-12-21 · **Owner:** `antigravity` · **Task:** `sculpture-craft` (`P1`, critic: `construction`)
+**Git:** No commit, no push, no deploy (per user instructions). No `acropolis-plan` / `excavated-homes` / `botany` files touched.
+
+## Summary by Group (Completed in Order)
+
+### 1. Parthenon Pediments, Metopes & Frieze
+- **Changed:**
+  - `src/arch/parthenon-relief.js`: Painted Verri et al. (*Antiquity* 2023) polychromy vertex colors onto all 92 carved Doric metopes (warm ochre flesh, cinnabar/madder cloaks, Egyptian-blue accents, golden-ochre maidens, bay-ochre horses, chestnut centaurs, proud-depth crevice AO) and cloned relief material with `vertexColors: true`. Fixed missing `color` attribute on chariot rail tube pushed into `stone`.
+  - `src/arch/pediment-chariots.js`: Updated Helios/Selene horse vertex palette (warm ochre-chestnut coat, russet mane, dark eye/nostril shadow, madder mouth accent, gilded bronze harness).
+  - `src/world/athens_sculptures.js`: Expanded `pedMats` from 3 near-white marble finishes to 4 Verri et al. (2023) finishes (Pentelic cream, yellow ochre, cinnabar/madder, Egyptian blue) and mapped `SMK` scan overrides through the tint palette.
+- **Attested:** Verri et al., *Antiquity* 2023 (VIL Egyptian-blue traces on Parthenon pediments/frieze); Acropolis Museum 19052–19054 (Helios/Selene corner teams).
+- **Interpretation:** Exact per-figure hue distribution on reused metope silhouettes.
+- **Still weak:** WebGL2 `gl-finish-shader.js` overrides `sculpt-marble:*` pediment tint and `chariotPair` vertex colors, so the pediment figures still render pale in WebGL2; the 160 m Ionic Panathenaic frieze around the cella exterior is not yet modeled.
+- **Evidence:** `sculpt-g1-before-east-metopes-20261221.png` vs `sculpt-g1-after-east-metopes-20261221.png` (`58–63 FPS`, `p50 15.8–17.2 ms`, `0` errors, `0` 404s). Milestone logged (`timeline.html`, 1,633).
+
+### 2. Erechtheion Maidens & Eleusinian Frieze
+- **Changed:**
+  - `src/world/athens_monuments.js`: Replaced the repeated square placeholder stamp on the dark blue-black Eleusinian limestone frieze with **real sculpted Classical relief figures** reused from `parthenon-relief.bin` (maidens, striding youths, seated deities, elders, rearing horses) with vertex-color polychromy (`buildErechtheion({ figures })`).
+  - `src/world/athens_sculptures.js`: Warmed `smk-caryatid-pentelic` tone (`0xebd4ae → 0xe4c694`) toward attested kore/Caryatid garment warmth.
+- **Attested:** `IG I³ 476` (408/7 BCE building accounts); Boulter, *Hesperia* 39 (1970) (white Pentelic figures doweled to dark Eleusinian limestone, horses/chariots/procession).
+- **Interpretation:** Exact pose sequence, reused Parthenon relief casts, and pigment distribution.
+- **Still weak:** WebGL2 shader flattens the subtle vertex colors on the Eleusinian `parian` clone; individual painted borders on Caryatid peploi remain subtle.
+- **Evidence:** `sculpt-g2-before-frieze-close-20261221.png` vs `sculpt-g2-after-v2-frieze-close-20261221.png` (`52–64 FPS`, `p50 15.5–19.2 ms`, `0` errors, `0` 404s). Milestone logged (`timeline.html`, 1,634).
+
+### 3. Hephaisteion Metopes, Friezes & Cult Statues
+- **Changed:**
+  - `src/world/athens_monuments.js`: Passed `figures` into `buildHephaisteionTerrace(figures)` and `addDoricPolychromyBands()`, replacing ALL 18 repeated square placeholder stamps (10 east + 4 north + 4 south) with sculpted polychrome high-relief figures, bronze chariot wheels, and rich madder-red metope grounds framed by Egyptian-blue triglyphs.
+- **Attested:** `IG I³ 472`; Thompson, *Hesperia* 18 (1949) (18 carved metopes: Labours of Herakles & Deeds of Theseus).
+- **Interpretation:** Reused relief casts and pigment scheme.
+- **Still weak:** Bespoke interior cult statues (Athena & Hephaistos by Alkamenes) and interior pronaos/opisthodomos Ionic friezes remain open.
+- **Evidence:** `sculpt-g3-before-east-metopes-20261221.png` vs `sculpt-g3-after-east-metopes-20261221.png` (`55–61 FPS`, `p50 16.4–18.1 ms`, `0` errors, `0` 404s). Milestone logged (`timeline.html`, 1,636).
+
+### 4. Temple of Athena Nike Frieze & Parapet
+- **Changed:**
+  - `src/arch/nike-parapet.js` & `src/world/athens_monuments.js`: Added interpretive Classical vertex-color polychromy across the three-sided balustrade parapet (faded Egyptian-blue slab ground, warm Pentelic ivory Nikai, golden-ochre wings & seated Athenas, madder-red upper fillet, russet sacrificial bulls) and cloned `parapetMat` with `vertexColors: true`.
+- **Attested:** Acropolis Museum records Ακρ. 972 & 7098 (ca. 410 BCE); Carpenter 1929; Brouskari 1974.
+- **Interpretation:** Pigment hues and exact sequence of surviving fragments.
+- **Still weak:** Bespoke sandal-binder Nike pose and continuous upper temple Ionic frieze scenes remain open.
+- **Evidence:** `sculpt-g4-before-west-visitor-20261221.png` vs `sculpt-g4-after-west-visitor-20261221.png` (`51–54 FPS`, `p50 18.5–19.4 ms`, `0` errors, `0` 404s). Milestone logged (`timeline.html`, 1,638).
+
+### 5. Athena Promachos, Eponymous Heroes, Herms & Grave Reliefs
+- **Changed:**
+  - `src/city/kerameikos-reliefs.js`: Added interpretive Classical polychromy vertex colors to Attic *dexiosis* grave reliefs (warm Pentelic ivory flesh, golden-ochre seated himation, madder-red standing mantle, chestnut hair/beards) and cloned `material` with `vertexColors: true` inside `mountReliefs` (preserving `streetDetailMaxDist = 49` near-range LOD).
+- **Attested:** Raubitschek & Stevens, *Hesperia* 15 (Promachos podium); Agora S 2452 (`Hesperia 42`, p. 165 n. 96, herms); Getty white-ground lekythos `103W60` (grave stele fillets & polychromy).
+- **Interpretation:** Exact polychrome assignments on Kerameikos *dexiosis* reliefs.
+- **Still weak:** Athena Promachos (`sculpt-g5-before-promachos-20261221.png`, `40 FPS`, `p50 24.9 ms`) already renders cleanly in dark verdigris Corinthian bronze; Eponymous Heroes bronze group is omitted in default early-406 mode (`earlierHeroesPlan`); Kerameikos grave-relief live close-up still needs a dedicated post-change frame in Chrome.
+
+## Verification
+- `node --check` on all 6 edited files: **OK**
+- `node --test test/athena-parthenos.test.mjs test/athena-support.test.mjs test/athens-board.test.mjs`: **24/24 PASS** (`0` fail)
+- All live Chrome captures: **`0` console errors, `0` 404s, `40–64 FPS`** (above 30 FPS requirement throughout).

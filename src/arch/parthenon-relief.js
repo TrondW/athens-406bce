@@ -64,10 +64,29 @@ function carve(figures,frame,w,h,wall,n,subject,stone,metal){
   function set(g,dst=stone){
     g.deleteAttribute('normal');
     g.deleteAttribute('uv');
+    if(dst===stone && !g.hasAttribute('color')){
+      const n=g.attributes.position.count,col=new Float32Array(n*3);
+      for(let i=0;i<n;i++){col[i*3]=0.82;col[i*3+1]=0.68;col[i*3+2]=0.48;}
+      g.setAttribute('color',new T.BufferAttribute(col,3));
+    }
     dst.push(g.applyMatrix4(frame));
   }
   // Anchor the bottom of a pose rather than its centre, then compress only
   // its depth. The backs penetrate the field so a shadow doesn't detach it.
+  // Paint Classical polychromy vertex colors (Verri et al., Antiquity 2023;
+  // Brinkmann & Koch-Brinkmann): warm terracotta flesh, madder/cinnabar cloaks,
+  // Egyptian-blue accents, russet horses/centaurs, and recessed crevice AO.
+  const POLYS={
+    0:[0.86,0.68,0.50], // heroic stride: warm ochre-terracotta flesh
+    1:[0.74,0.34,0.26], // kneeling warrior: cinnabar/madder chlamys
+    2:[0.30,0.44,0.62], // seated deity: Egyptian blue mantle
+    3:[0.88,0.72,0.50], // maiden: warm golden-ochre peplos
+    4:[0.76,0.38,0.28], // elder: madder/crimson himation
+    5:[0.82,0.66,0.48], // fallen/reclining: sun-warmed flesh ochre
+    6:[0.64,0.46,0.32], // horse: warm bay-ochre coat
+    7:[0.58,0.40,0.28], // centaur: darker chestnut hide
+    8:[0.28,0.42,0.60], // heroic stride B: Egyptian blue drapery accent
+  };
   function cast(id,x,y,height,span,yaw,lean,depth=.216,mirror=1,front=.17){
     const g=figures[id].clone();
     g.rotateY(yaw).rotateZ(lean);
@@ -90,12 +109,22 @@ function carve(figures,frame,w,h,wall,n,subject,stone,metal){
     // into the painted ground. Retain the full depth of the near surface.
     g.computeVertexNormals();
     const {position,normal}=g.attributes;
+    const baseCol=POLYS[id]||[0.86,0.74,0.58];
+    const colors=new Float32Array(position.count*3);
     for(let i=0;i<position.count;i++){
       const z=position.getZ(i);
       const back=T.MathUtils.smoothstep(-normal.getZ(i),.55,.98);
       const surface=.5*(z+Math.sqrt(z*z+.0036))+.008;
       position.setZ(i,surface-(surface+.007)*back);
+      // Warm crevice AO modulation + subtle ivory highlight on high projecting relief
+      const proud=T.MathUtils.clamp((position.getZ(i))/Math.max(.08,depth),0,1);
+      const ao=0.58+0.42*proud;
+      const hi=proud*0.18;
+      colors[i*3]  =Math.min(1,(baseCol[0]+hi)*ao);
+      colors[i*3+1]=Math.min(1,(baseCol[1]+hi*0.85)*ao);
+      colors[i*3+2]=Math.min(1,(baseCol[2]+hi*0.65)*ao);
     }
+    g.setAttribute('color',new T.BufferAttribute(colors,3));
     set(g);
   }
   function pair(ids,quiet=false){
@@ -203,9 +232,18 @@ export function reliefStrip(figures,slots,width,height,marble,bronze){
     });
     for(const [label,carvings,material] of [['relief',stone,marble],['inlay',metal,bronze]]){
       if(!carvings.length)continue;
+      // Limbs and props added as tubes carry no paint. Give them plain marble
+      // so they can join the painted casts.
+      if(carvings.some(g=>g.attributes.color))for(const g of carvings)if(!g.attributes.color)
+        g.setAttribute('color',new T.BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(.86),3));
       const geometry=mergeGeometries(carvings);
       geometry.computeVertexNormals();
-      const strip=new T.Mesh(geometry,material);
+      // Enable Classical polychromy vertex colors on the carved relief strip
+      // without mutating shared architectural marble materials.
+      const mat=label==='relief'&&geometry.hasAttribute('color')&&material
+        ? (()=>{const c=material.clone(); c.vertexColors=true; return c;})()
+        : material;
+      const strip=new T.Mesh(geometry,mat);
       strip.name='Parthenon:'+label+'-'+axis+(face>0?'+':'-');
       strip.userData={noMerge:true,axis,face,wall,panels};
       strip.castShadow=strip.receiveShadow=true;

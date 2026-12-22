@@ -299,7 +299,9 @@ export function caryatidPair(source, height, scan=false) {
 let museumKorai;
 function useCaryatidScan(mesh){
   mesh.geometry=museumKorai[mesh.userData.caryatidSide];
-  mesh.material=makeMuseumMarbleMaterial('smk-caryatid-pentelic',0xebd4ae);
+  // Warm Pentelic marble tinted subtly toward attested Classical kore/Caryatid
+  // polychromy (IG I3 474-476; Brinkmann: ochre/madder garment warmth).
+  mesh.material=makeMuseumMarbleMaterial('smk-caryatid-pentelic',0xe4c694);
 }
 
 export function registerCaryatidMesh(mesh) {
@@ -318,16 +320,42 @@ function loadMuseumScanGeometry(url) {
     _gltfLoader.load(
       url,
       (gltf) => {
-        let found = null;
+        gltf.scene.updateMatrixWorld(true);
+        const parts = [];
         gltf.scene.traverse((obj) => {
-          if (!found && obj.isMesh && obj.geometry) {
-            found = obj.geometry;
-          }
+          if (obj.isMesh && obj.geometry?.attributes?.position) parts.push(obj);
         });
+        let found = null;
+        if (parts.length === 1) {
+          found = parts[0].geometry;
+        } else if (parts.length > 1) {
+          // Multi-primitive GLBs (e.g. citizen_seated_hestia.glb with separate
+          // skin, hair, chiton & leather meshes) must merge all parts so cast
+          // bronze/marble statues don't render with missing draped garments.
+          const posArr = [], nrmArr = [], uvArr = [], colArr = [];
+          const allHaveColor = parts.every(m => m.geometry.attributes.color);
+          for (const m of parts) {
+            const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+            g.applyMatrix4(m.matrixWorld);
+            if (!g.attributes.normal) g.computeVertexNormals();
+            const pos = g.attributes.position, nrm = g.attributes.normal, uv = g.attributes.uv, col = g.attributes.color;
+            for (let i = 0; i < pos.count; i++) {
+              posArr.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+              nrmArr.push(nrm.getX(i), nrm.getY(i), nrm.getZ(i));
+              uvArr.push(uv ? uv.getX(i) : 0, uv ? uv.getY(i) : 0);
+              if (allHaveColor) colArr.push(col.getX(i), col.getY(i), col.getZ(i));
+            }
+          }
+          found = new THREE.BufferGeometry();
+          found.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
+          found.setAttribute('normal', new THREE.Float32BufferAttribute(nrmArr, 3));
+          found.setAttribute('uv', new THREE.Float32BufferAttribute(uvArr, 2));
+          if (allHaveColor) found.setAttribute('color', new THREE.Float32BufferAttribute(colArr, 3));
+        }
         if (found) {
           if (!found.attributes.normal) found.computeVertexNormals();
           found.computeBoundingSphere();
-          console.log(`[museum-scans] loaded ${url} (${found.attributes.position.count} verts)`);
+          console.log(`[museum-scans] loaded ${url} (${found.attributes.position.count} verts, ${parts.length} parts)`);
         }
         resolve(found);
       },
@@ -763,11 +791,15 @@ export function buildParthenonPediments(materials) {
   tympShape.closePath();
   const tympGeo = new THREE.ShapeGeometry(tympShape);
 
-  // 3 subtle classical Parian marble finishes (ivory marble, ochre-accented, cinnabar-accented)
+  // Verri et al. (Antiquity 2023) VIL traces & Brinkmann polychromy palette:
+  // warm Pentelic marble (skin/ivory), Egyptian blue drapery (Iris, Dione,
+  // Selene, Kekrops), yellow/gold ochre borders & himatia, and cinnabar/madder
+  // red ochre chlamydes & accents. No stark white marble left unpainted.
   const pedMats = materials?.marbles ?? [
-    makeSculptedMarbleMaterial('ped-parian', { baseHex: 0xf6f0e4 }),
-    makeSculptedMarbleMaterial('ped-ochre', { baseHex: 0xf4ece0, polyTintHex: 0xd4a455, polyWeight: 0.22 }),
-    makeSculptedMarbleMaterial('ped-cinnabar', { baseHex: 0xf3ebe0, polyTintHex: 0xb64a3a, polyWeight: 0.18 }),
+    makeSculptedMarbleMaterial('ped-parian',   { baseHex: 0xf0e0c4, polyTintHex: 0xd9be90, polyWeight: 0.24 }),
+    makeSculptedMarbleMaterial('ped-ochre',    { baseHex: 0xf0e2c8, polyTintHex: 0xc99238, polyWeight: 0.44 }),
+    makeSculptedMarbleMaterial('ped-cinnabar', { baseHex: 0xf0e2c8, polyTintHex: 0xa83b2d, polyWeight: 0.42 }),
+    makeSculptedMarbleMaterial('ped-blue',     { baseHex: 0xeee2cc, polyTintHex: 0x24568a, polyWeight: 0.46 }),
   ];
 
   // Collect instances per (typeId, matIdx) across BOTH East (+Z) & West (-Z) pediments!
@@ -795,7 +827,10 @@ export function buildParthenonPediments(materials) {
     if(end.signZ>0)easternCorners(layout,slots);
     for(const [i,pose] of layout.entries()){
       const type=pose.team||TYPE_ALIAS[pose.id]||'koreStraps';
-      const tint=i===0||pose.team?0:i%5===0?1:i%7===0?2:0;
+      // Cycle Verri et al. (2023) Classical pigments across pediment figures
+      // (center Athena in warm gilded ivory + blue/ochre accents, flanks in
+      // alternating Egyptian blue, gold ochre, cinnabar, and warm skin tone).
+      const tint=pose.team?0:i===0?1:(i%4===0?3:i%3===0?2:i%2===0?1:0);
       const key=type+'|'+tint+(pose.mirror?'|reflected':'');
       if(!buckets.has(key))buckets.set(key,[]);
       buckets.get(key).push({pose,slot:slots.get(pose),sign:end.signZ});
@@ -830,7 +865,9 @@ export function buildParthenonPediments(materials) {
       const install=geometry=>{
         if(!geometry)return;
         fit(orient(geometry));
-        im.material=materials?.marbles[0] ?? makeMuseumMarbleMaterial('smk-pediment-marble',0xe6d9bf);
+        im.material=materials?.marbles[Number(matIdxStr) % materials.marbles.length]
+          ?? pedMats[Number(matIdxStr) % pedMats.length]
+          ?? makeMuseumMarbleMaterial('smk-pediment-marble',0xe6d9bf);
       };
       if(materials)install(materials.scans?.[typeId]);
       else loadMuseumScanGeometry('/external_assets/scans/'+cast+'.glb').then(install);

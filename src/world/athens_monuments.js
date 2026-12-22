@@ -5,15 +5,20 @@ import {civicCourt,courtProfiles} from '../arch/civic-courts.js';
 import {pairedGrounds,fountainTrough,approachPaving} from '../arch/south-agora-terrace.js';
 import {springSpouts,springFlow} from '../city/civic-water.js';
 import {southeastFixtures} from '../city/civic-fixtures.js';
-import {councilPlan,councilWalls,tholosDoor,tholosKitchenStair,tholosSteps,tholosRoofTrim,courtyardPortal} from '../arch/council.js';
+import {councilPlan,councilWalls,buildForecourtFlight,tholosDoor,courtyardPortal} from '../arch/council.js';
+import {buildHall,hall,kitchen} from '../arch/prytaneis-hall.js';
+import {buildKolonosBenches} from '../arch/kolonos-benches.js';
+import {furnish} from '../city/home-fittings.js';
 import {porosPlan,porosMeshes} from '../arch/poros-building.js';
 import {twelveGodsPlan,twelveGodsMeshes} from '../arch/twelve-gods.js';
 import {addArchaicOlympieion} from '../arch/olympieion.js';
 import {odeionPlan,odeionFlights} from '../arch/odeion.js';
 import {odeionSteps,odeionFinish,odeionHips,odeionCourses,odeionCheekCourses} from '../arch/odeion-finish.js';
-import {gatewayPlan,gatewayCrosswall,gatewayPaving,gatewayTrackRow,gatewayLanding,gatewayPlinth,westernFlights,fitWesternTread,gatewayCoping,gatewayCeiling,gatewayWings,gatewayOrder,nikeRail} from '../arch/propylaea.js';
-import {treadDepth} from './gateway.js';
-import {gatewayOpenings,wallRuns,approachStones} from '../arch/gateway-junctions.js';
+import {courtGatewayPlan,courtGatewayParts} from '../arch/court-gateway.js';
+import {westernRamp} from '../arch/western-ramp.js';
+import {rampEdges,rampFoot,rampHeight,rampTop} from './way-grading.js';
+import {gatewayPlan,gatewayCrosswall,gatewayPaving,gatewayCeiling,gatewayWings,gatewayOrder,nikeRail} from '../arch/propylaea.js';
+import {addForecourt,tinted} from '../arch/ramp-forecourt.js';
 import {atticaGround} from './attica-ground.js';
 import {buildPnyx,pnyxEarthTint,pnyxFootfall} from '../arch/pnyx.js';
 import {plainWeave,wovenMaterial} from '../arch/woven-cloth.js';
@@ -897,6 +902,9 @@ function addColonnadeSubRisers(parent, {
   maxSteps = 22,
   joint = .015,
   landingEvery = 0,
+  // Height of the paving laid against the steps. Each course then stops in a
+  // square end while it still stands clear, and never runs out in a sliver.
+  paving = 0,
   name = 'stoa-sub-risers',
 } = {}) {
   const lenD = Math.hypot(dirX, dirZ) || 1;
@@ -934,8 +942,8 @@ function addColonnadeSubRisers(parent, {
     let anyActive = false;
     let runStart = -1;
     const flushRun = (i0, i1) => {
-      const a0 = -width * 0.5 + i0 * segW - (i0 > 0 ? 0.40 : 0.0);
-      const a1 = -width * 0.5 + i1 * segW + (i1 < nSeg ? 0.40 : 0.0);
+      const a0 = -width * 0.5 + i0 * segW - (i0 > 0 && !paving ? 0.40 : 0.0);
+      const a1 = -width * 0.5 + i1 * segW + (i1 < nSeg && !paving ? 0.40 : 0.0);
       const spanW = a1 - a0;
       const midAcross = (a0 + a1) * 0.5;
       // Sample lowest ground across this run so substructure roots -0.85m below earth
@@ -965,12 +973,12 @@ function addColonnadeSubRisers(parent, {
         chartTread(tg,front,curTopY,depth,edgeX,edgeZ,dx,dz);
         chartTread(rg,front,curTopY,depth,edgeX,edgeZ,dx,dz);
       }
-      const subTop = curTopY - riserH + 0.02;
+      const subTop = curTopY - (paving ? .10 : riserH - 0.02);
       const subBot = runGMin - 0.88;
       const subH = Math.max(0.45, subTop - subBot);
       // On an exposed return the 12 cm lap made two coincident faces
       // at every joint. Butt the cheek stones and recess the face 16 mm.
-      const sg = landingEvery ? new THREE.BoxGeometry(spanW-.032,subH,depth)
+      const sg = landingEvery || paving ? new THREE.BoxGeometry(spanW-.032,subH,depth-(paving ? .02 : 0))
         : new THREE.BoxGeometry(spanW + 0.08, subH, depth + 0.12);
       if (stairYaw) sg.rotateY(stairYaw);
       sg.translate(edgeX + dx * along + perpX * midAcross, subTop - subH * 0.5, edgeZ + dz * along + perpZ * midAcross);
@@ -980,7 +988,15 @@ function addColonnadeSubRisers(parent, {
     for (let i = 0; i < nSeg; i++) {
       const ak = -width * 0.5 + (i + 0.5) * segW;
       const g = localGnd(edgeX + dx * along + perpX * ak, edgeZ + dz * along + perpZ * ak);
-      const needed = curTopY > g - 0.14;
+      let needed = curTopY > g - 0.14;
+      if (paving) {
+        let high = -Infinity;
+        for (const e of [0, .5, 1]) for (const d of [-.5, .5]) {
+          const a = -width * 0.5 + (i + e) * segW, f = along + d * depth;
+          high = Math.max(high, localGnd(edgeX + dx * f + perpX * a, edgeZ + dz * f + perpZ * a));
+        }
+        needed = curTopY > high + paving + .05;
+      }
       if (needed) {
         anyActive = true;
         if (runStart < 0) runStart = i;
@@ -1939,279 +1955,15 @@ function makeLionSimaSpoutGeo(scale = 1.0) {
 const _pinaxMatCache = new Map();
 
 /** Procedural Classical Greek Polychrome Votive Pinax (Stoa of Zeus Eleutherios frescoes — Pausanias 1.3.3). */
-function makeStoaPinaxMaterial(themeIdx = 0) {
-  if (_pinaxMatCache.has(themeIdx)) return _pinaxMatCache.get(themeIdx);
-  const W = 768, H = 512;
-  const c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const ctx = c.getContext('2d');
-
-  // Sun-aged dusty mineral fresco ground (matching ac_landmarks_01.jpg's weathered polychromy!)
-  const bgThemes = [
-    ['#cfc0a2', '#b8a584', '#7c4839', '#322920'], // 0: Hoplite Battle (Dusty ochre ground + weathered terracotta/charcoal)
-    ['#4a5d6e', '#394856', '#dfd2b8', '#b89658'], // 1: Assembly of Twelve Gods (Muted slate-indigo + aged ivory/gold)
-    ['#8c5646', '#724436', '#e2d4b8', '#2e251e'], // 2: Panathenaic Chariot (Sun-faded Pompeian rose + aged cream/charcoal)
-  ];
-  const [bg0, bg1, fgMain, fgDark] = bgThemes[themeIdx % bgThemes.length];
-  const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, bg0);
-  grad.addColorStop(1, bg1);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
-
-  // Subtle hand-troweled lime fresco plaster texture & aged mineral mottling
-  for (let i = 0; i < 420; i++) {
-    const px = ((i * 197) % W);
-    const py = ((i * 313) % H);
-    const r = 6 + (i % 18);
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,244,220,0.045)' : 'rgba(40,26,14,0.05)';
-    ctx.beginPath();
-    ctx.arc(px, py, r, 0, Math.PI * 2);
-    ctx.fill();
+function stoaPainting(name){
+  const material=new THREE.MeshStandardMaterial({name:'Poikile painting '+name,color:0xffffff,roughness:.84,metalness:0});
+  if(typeof document!=='undefined'&&document.createElementNS){
+    const map=new THREE.TextureLoader().load(new URL('../data/paintings/'+name+'.webp',import.meta.url).href);
+    map.colorSpace=THREE.SRGBColorSpace;
+    map.anisotropy=8;
+    material.map=map;
   }
-
-  // Painted Greek Key / Meander upper & lower decorative fresco bands
-  const drawMeanderBand = (yTop, bandH) => {
-    ctx.fillStyle = themeIdx === 0 ? '#742c1d' : '#d2ae66';
-    ctx.fillRect(30, yTop, W - 60, bandH);
-    ctx.strokeStyle = themeIdx === 0 ? '#e5cb92' : '#251c14';
-    ctx.lineWidth = 3.5;
-    const step = 36;
-    for (let x = 38; x < W - 70; x += step) {
-      ctx.beginPath();
-      ctx.moveTo(x, yTop + bandH - 5);
-      ctx.lineTo(x, yTop + 5);
-      ctx.lineTo(x + step - 8, yTop + 5);
-      ctx.lineTo(x + step - 8, yTop + bandH - 10);
-      ctx.lineTo(x + 10, yTop + bandH - 10);
-      ctx.lineTo(x + 10, yTop + 12);
-      ctx.lineTo(x + step - 16, yTop + 12);
-      ctx.stroke();
-    }
-  };
-  drawMeanderBand(28, 32);
-  drawMeanderBand(H - 60, 32);
-
-  // Horizon / groundline pedestal frieze
-  ctx.fillStyle = 'rgba(32,22,14,0.32)';
-  ctx.fillRect(34, H - 94, W - 68, 34);
-
-  const drawHoplite = (cx, baseY, dir = 1, tunicCol = '#8a3222') => {
-    ctx.save();
-    ctx.translate(cx, baseY);
-    ctx.scale(dir, 1);
-    // Striding legs & bronze greaves
-    ctx.strokeStyle = '#c49345';
-    ctx.lineWidth = 14;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(-10, -76); ctx.lineTo(-34, -8);
-    ctx.moveTo(12, -76); ctx.lineTo(38, -8);
-    ctx.stroke();
-    // Pleated chitoniskos tunic + bronze cuirass
-    ctx.fillStyle = tunicCol;
-    ctx.beginPath();
-    ctx.moveTo(-26, -68); ctx.lineTo(-18, -148); ctx.lineTo(22, -148); ctx.lineTo(32, -68);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#c99b49';
-    ctx.fillRect(-16, -144, 34, 48);
-    // Crested Corinthian helmet
-    ctx.fillStyle = '#b98939';
-    ctx.beginPath();
-    ctx.arc(4, -168, 17, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#8d2a1c';
-    ctx.beginPath();
-    ctx.arc(-4, -178, 22, Math.PI * 0.9, Math.PI * 2.05);
-    ctx.lineTo(22, -168);
-    ctx.closePath();
-    ctx.fill();
-    // Diagonal bronze-tipped hoplite spear
-    ctx.strokeStyle = fgDark;
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(-64, -70); ctx.lineTo(86, -210);
-    ctx.stroke();
-    // Large round hoplite aspis shield w/ painted owl/star blazon
-    ctx.fillStyle = '#cfa14e';
-    ctx.beginPath();
-    ctx.arc(24, -118, 40, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#4e2e16';
-    ctx.lineWidth = 7;
-    ctx.stroke();
-    ctx.fillStyle = '#7e2a1b';
-    ctx.beginPath();
-    ctx.arc(24, -118, 15, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  };
-
-  if (themeIdx === 3) {
-    // Theme 3 [Round 46 Stoa Poikile]: FAMOUS BATTLE OF MARATHON MURAL (Polygnotus & Micon, c. 460 BCE!)
-    // Charging Athenian hoplites driving Persian invaders back to their beached triremes on the Marathon shore!
-    const baseY = H - 88;
-    // Aegean Marathon bay sea & golden sandy shoreline along lower-right third
-    ctx.fillStyle = '#294863';
-    ctx.fillRect(W * 0.58, baseY - 120, W * 0.38, 96);
-    ctx.fillStyle = '#c5a46c';
-    ctx.fillRect(46, baseY - 34, W - 92, 40);
-    // Beached Persian trireme prow & curved stern + oars on the right shore
-    ctx.fillStyle = '#5a361d';
-    ctx.beginPath();
-    ctx.moveTo(W * 0.64, baseY - 46);
-    ctx.quadraticCurveTo(W * 0.78, baseY - 38, W * 0.90, baseY - 125);
-    ctx.lineTo(W * 0.92, baseY - 115);
-    ctx.quadraticCurveTo(W * 0.80, baseY - 18, W * 0.62, baseY - 26);
-    ctx.closePath();
-    ctx.fill();
-    // Curved trireme sail & mast
-    ctx.strokeStyle = '#6f4826';
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.moveTo(W * 0.78, baseY - 56); ctx.lineTo(W * 0.78, baseY - 215);
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(225, 206, 172, 0.78)';
-    ctx.beginPath();
-    ctx.moveTo(W * 0.70, baseY - 195);
-    ctx.quadraticCurveTo(W * 0.79, baseY - 160, W * 0.88, baseY - 195);
-    ctx.lineTo(W * 0.86, baseY - 118);
-    ctx.quadraticCurveTo(W * 0.78, baseY - 135, W * 0.70, baseY - 118);
-    ctx.closePath();
-    ctx.fill();
-    // Advancing Athenian phalanx (Miltiades & Callimachus!) driving rightward with spears & round shields
-    drawHoplite(145, baseY, 1, '#8c2d1f');
-    drawHoplite(268, baseY, 1, '#264666');
-    drawHoplite(392, baseY, 1, '#9e3824');
-    // Retreating Persian warriors in patterned tunics near the ships
-    drawHoplite(525, baseY, -1, '#b8863c');
-    // Patron Athena Promachos & hero Theseus rising in golden radiance above the Marathon ridge!
-    ctx.fillStyle = 'rgba(218, 178, 92, 0.82)';
-    ctx.beginPath();
-    ctx.arc(320, 128, 36, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#d4a854';
-    ctx.fillRect(302, 152, 36, 62);
-  } else if (themeIdx % 3 === 0) {
-    // Theme 0: Heroic Athenian Hoplite Battle (Polygnotan ochre-and-terracotta fresco!)
-    drawHoplite(165, H - 88, 1, '#7f2b1e');
-    drawHoplite(320, H - 88, 1, '#264666');
-    drawHoplite(468, H - 88, -1, '#8c3624');
-    drawHoplite(612, H - 88, -1, '#4c3824');
-  } else if (themeIdx % 3 === 1) {
-    // Theme 1: Athena & Poseidon Contest / Winged Nike Procession (Painterly warm ochre-gold fresco on weathered Attic indigo!)
-    const baseY = H - 88;
-    // Sacred olive tree arching over the center of the panel
-    ctx.strokeStyle = '#c89b50';
-    ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.moveTo(W * 0.5, baseY);
-    ctx.quadraticCurveTo(W * 0.5 - 12, baseY - 120, W * 0.5 + 8, baseY - 210);
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(182, 168, 112, 0.72)';
-    for (const [ox, oy, or] of [[0, -218, 44], [-42, -196, 32], [44, -198, 34], [-22, -236, 28], [26, -234, 28]]) {
-      ctx.beginPath(); ctx.arc(W * 0.5 + ox, baseY + oy, or, 0, Math.PI * 2); ctx.fill();
-    }
-    // Striding Athena (left) & Poseidon (right) in dynamic contrapposto with flowing billowing himatia (NO vertical white bars!)
-    drawHoplite(210, baseY, 1, '#c89948');
-    drawHoplite(558, baseY, -1, '#9d422d');
-    // Winged golden Nike swooping overhead with laurel wreath
-    ctx.fillStyle = '#d9b460';
-    ctx.beginPath();
-    ctx.moveTo(W * 0.5, 118);
-    ctx.quadraticCurveTo(W * 0.5 - 74, 74, W * 0.5 - 104, 126);
-    ctx.quadraticCurveTo(W * 0.5 - 44, 128, W * 0.5, 138);
-    ctx.quadraticCurveTo(W * 0.5 + 44, 128, W * 0.5 + 104, 126);
-    ctx.quadraticCurveTo(W * 0.5 + 74, 74, W * 0.5, 118);
-    ctx.fill();
-  } else {
-    // Theme 2: Panathenaic Quadriga Chariot & Rearing Horses (Warm aged ochre-gold fresco on muted terracotta!)
-    const baseY = H - 88;
-    // Chariot body & spoked golden wheel
-    ctx.fillStyle = '#cfa04c';
-    ctx.fillRect(116, baseY - 122, 92, 64);
-    ctx.strokeStyle = '#dcc086';
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.arc(162, baseY - 48, 44, 0, Math.PI * 2);
-    ctx.stroke();
-    for (let sp = 0; sp < 4; sp++) {
-      const a = (sp * Math.PI) / 4;
-      ctx.beginPath();
-      ctx.moveTo(162 - Math.cos(a) * 42, baseY - 48 - Math.sin(a) * 42);
-      ctx.lineTo(162 + Math.cos(a) * 42, baseY - 48 + Math.sin(a) * 42);
-      ctx.stroke();
-    }
-    // Charioteer leaning forward holding reins (warm ochre-gold mantle)
-    ctx.fillStyle = '#d8b778';
-    ctx.beginPath();
-    ctx.moveTo(138, baseY - 120); ctx.lineTo(156, baseY - 210); ctx.lineTo(188, baseY - 204); ctx.lineTo(176, baseY - 120);
-    ctx.closePath();
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(176, baseY - 226, 16, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Two overlapping rearing Classical horses in warm antique ochre & bronze-gold
-    for (const hOff of [0, 44]) {
-      const hx = 365 + hOff;
-      ctx.fillStyle = hOff === 0 ? '#d8ba80' : '#c29958';
-      ctx.beginPath();
-      ctx.ellipse(hx, baseY - 118, 76, 36, -0.22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(hx + 46, baseY - 134);
-      ctx.quadraticCurveTo(hx + 94, baseY - 228, hx + 132, baseY - 196);
-      ctx.lineTo(hx + 122, baseY - 172);
-      ctx.quadraticCurveTo(hx + 84, baseY - 178, hx + 64, baseY - 108);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = hOff === 0 ? '#d8ba80' : '#c29958';
-      ctx.lineWidth = 11;
-      ctx.beginPath();
-      ctx.moveTo(hx - 48, baseY - 96); ctx.lineTo(hx - 74, baseY - 8);
-      ctx.moveTo(hx - 28, baseY - 94); ctx.lineTo(hx - 44, baseY - 8);
-      ctx.moveTo(hx + 42, baseY - 110); ctx.lineTo(hx + 96, baseY - 62); ctx.lineTo(hx + 126, baseY - 82);
-      ctx.moveTo(hx + 52, baseY - 104); ctx.lineTo(hx + 104, baseY - 36);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = '#251a12';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(188, baseY - 192); ctx.lineTo(482, baseY - 188);
-    ctx.moveTo(188, baseY - 182); ctx.lineTo(526, baseY - 182);
-    ctx.stroke();
-  }
-
-  // Warm dusty limestone-parchment glaze wash over frescoes for sun-aged AC Odyssey patina
-  ctx.fillStyle = 'rgba(218, 204, 178, 0.24)';
-  ctx.fillRect(0, 0, W, H);
-
-  // Weathered dark aged cedar & muted antique bronze wood frame border
-  ctx.strokeStyle = '#2d2015';
-  ctx.lineWidth = 26;
-  ctx.strokeRect(13, 13, W - 26, H - 26);
-  ctx.strokeStyle = '#9c7e46';
-  ctx.lineWidth = 5;
-  ctx.strokeRect(28, 28, W - 56, H - 56);
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  tex.needsUpdate = true;
-
-  const mat = new THREE.MeshStandardNodeMaterial({
-    map: tex,
-    roughness: 0.78,
-    metalness: 0.02,
-    emissive: new THREE.Color(0x1e160d),
-    emissiveMap: tex,
-    emissiveIntensity: 0.08,
-  });
-  mat.name = `stoa-zeus-pinax:${themeIdx}`;
-  _pinaxMatCache.set(themeIdx, mat);
-  return mat;
+  return material;
 }
 
 export function addDoricPolychromyBands(group, W, L, colH, frontN = 8, sideN = 17, pitchDeg = 13.5,
@@ -2797,6 +2549,7 @@ function buildClassicalStoa({ name, enu, bearingDeg, W, D, stoaPlan, rooms, colH
     // At the high end a gap between tread stones would let the
     // downward floor ray through the entire stair to the hillside.
     joint: fullFlight ? 0 : .015,
+    paving: name===MONUMENTS_406BCE.brauroneion.name ? .055 : 0,
     name: `${name}-colonnade-sub-risers`,
   });
   // Extra axial stairs for stoas with shortened lateral runs.
@@ -3048,53 +2801,46 @@ function buildClassicalStoa({ name, enu, bearingDeg, W, D, stoaPlan, rooms, colH
   // Painted civic panels belong here. The work of Euphranor on the Stoa
   // of Zeus postdates the battle at Mantineia (362 BCE).
   if (stoaPlan === 'painted') {
-    const patBrz = patinaBronzeMaterial();
     const backZ = -D / 2 + 0.72;
-    const shieldRimGeo = new THREE.CylinderGeometry(0.44, 0.47, 0.06, 20);
-    shieldRimGeo.rotateX(Math.PI * 0.5);
-    const shieldBossGeo = new THREE.SphereGeometry(0.30, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.45);
-    shieldBossGeo.rotateX(Math.PI * 0.5);
-
-    const pinaxSpecs = [
-      { x: -14.8, y: 3.10, w: 4.80, h: 2.55, matIdx: 3, shield: true }, // Battle of Marathon (left panel)
-      { x:  -8.4, y: 3.12, w: 5.20, h: 2.60, matIdx: 3, shield: true }, // Battle of Marathon (center phalanx)
-      { x:  -2.2, y: 2.95, w: 3.60, h: 2.30, matIdx: 0, shield: true }, // Amazonomachy
-      { x:   4.6, y: 3.12, w: 5.20, h: 2.60, matIdx: 3, shield: true }, // Battle of Marathon (ships at shore)
-      { x:  11.0, y: 3.04, w: 4.40, h: 2.45, matIdx: 2, shield: true }, // Fall of Troy / Chariots
-      { x:  16.2, y: 2.92, w: 3.40, h: 2.25, matIdx: 1, shield: false }, // Battle of Oinoe
-    ];
-    for (let i = 0; i < pinaxSpecs.length; i++) {
-      const ps = pinaxSpecs[i];
-      if (Math.abs(ps.x) > W * 0.46) continue;
+    // Four pictures in the order Pausanias walks past them (1.15.1-3). The
+    // boards are painted by pipeline/stoa-paintings.mjs. Sizes are ours.
+    let left=-16.35;
+    for(const [picture,w] of [['oinoe',6.4],['amazons',7.4],['troy',7.4],['marathon',9.4]]){
+      const h=2.6,x=left+w/2,y=3.12;
+      left+=w+.7;
       // Give the paintings a solid cedar back reaching the masonry.
       // The narrow battens catch the lower edge of each board.
       const support=mergeToMesh([
-        makeBoxGeo(ps.w+.043,ps.h+.047,.104,ps.x,ps.y,backZ-.025),
-        makeBoxGeo(ps.w+.148,.067,.143,ps.x,ps.y-ps.h/2-.038,backZ-.006),
-        makeBoxGeo(.133,.192,.138,ps.x-ps.w*.37,ps.y-ps.h/2-.164,backZ-.015),
-        makeBoxGeo(.133,.192,.138,ps.x+ps.w*.37,ps.y-ps.h/2-.164,backZ-.015),
+        makeBoxGeo(w+.043,h+.047,.104,x,y,backZ-.025),
+        makeBoxGeo(w+.148,.067,.143,x,y-h/2-.038,backZ-.006),
+        makeBoxGeo(w+.148,.05,.12,x,y+h/2+.03,backZ-.01),
+        ...[-.42,-.14,.14,.42].map(k=>makeBoxGeo(.133,.192,.138,x+k*w,y-h/2-.164,backZ-.015)),
       ],wood,{name:'Poikile:painted-board',castShadow:true,receiveShadow:true});
       g.add(support);
-
-      const pinax = new THREE.Mesh(new THREE.PlaneGeometry(ps.w, ps.h), makeStoaPinaxMaterial(ps.matIdx));
-      pinax.name='Poikile:pinax-'+i;
-      pinax.position.set(ps.x, ps.y, backZ + 0.03);
-      pinax.castShadow = false; pinax.userData.castShadow = false;
+      const pinax=new THREE.Mesh(new THREE.PlaneGeometry(w,h),stoaPainting(picture));
+      pinax.name='Poikile:'+picture;
+      pinax.position.set(x,y,backZ+.03);
+      pinax.castShadow=pinax.userData.castShadow=false;
+      pinax.receiveShadow=true;
+      pinax.userData.noMerge=true;
       g.add(pinax);
-
-      // Captured patinated bronze hoplite shields hung asymmetrically above major panels (ZERO chrome-gold discs!)
-      if (ps.shield) {
-        const shGrp = new THREE.Group();
-        shGrp.position.set(ps.x + (i % 2 === 0 ? -0.35 : 0.25), 5.09 + (i % 3) * 0.08, backZ - 0.05);
-        const rim = new THREE.Mesh(shieldRimGeo, patBrz);
-        rim.castShadow = false; rim.userData.castShadow = false;
-        const boss = new THREE.Mesh(shieldBossGeo, bronze);
-        boss.scale.set(1, 1, 0.36);
-        boss.position.z = 0.015;
-        boss.castShadow = false; boss.userData.castShadow = false;
-        shGrp.add(rim, boss);
-        g.add(shGrp);
-      }
+    }
+    // Bronze shields taken from the Skionaians, and others said to be from
+    // Sphakteria, smeared with pitch against rust (1.15.4). The round bowl and
+    // flat rim follow the captured shield found in the Agora (B 262).
+    const bowl=new THREE.LatheGeometry([[.001,.125],[.14,.118],[.27,.088],[.35,.045],[.382,.008],[.39,0],
+      [.40,.006],[.412,0],[.424,.006],[.436,0],[.452,.004],[.46,-.008],[.455,-.02]].map(p=>new THREE.Vector2(...p)).reverse(),40);
+    bowl.rotateX(Math.PI/2);
+    const kept=bronzeMaterial(),pitch=new THREE.MeshStandardMaterial({name:'Poikile pitched shield',color:0x1c1713,roughness:.4,metalness:.18}),taken=[[],[]];
+    for(let i=0;i<15;i++)taken[i%5===1||i%5===3?0:1].push(new THREE.Matrix4().compose(
+      new THREE.Vector3(-15.75+2.25*i,5.06+.03*Math.sin(i*2.7),backZ+.015),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(.06,0,.4*Math.sin(i*5.1))),new THREE.Vector3(1,1,1)));
+    for(const [material,places,from] of [[kept,taken[0],'skione'],[pitch,taken[1],'sphakteria']]){
+      const shields=new THREE.InstancedMesh(bowl,material,places.length);
+      places.forEach((m,i)=>shields.setMatrixAt(i,m));
+      shields.name='Poikile:shields-'+from;
+      shields.castShadow=shields.receiveShadow=true;
+      g.add(shields);
     }
   }
 
@@ -3166,6 +2912,7 @@ function buildClassicalStoa({ name, enu, bearingDeg, W, D, stoaPlan, rooms, colH
   if (wings) {
     const wingW = rooms?.width ?? plan?.wing?.width ?? Math.min(8.5, W * 0.22);
     const wingD = wingExtra + .35;
+    const beside = name===MONUMENTS_406BCE.brauroneion.name ? .055 : 0;
     for (const side of [-1, 1]) {
       const wg = new THREE.Group();
       const wx = side * (W / 2 - wingW / 2);
@@ -3187,12 +2934,12 @@ function buildClassicalStoa({ name, enu, bearingDeg, W, D, stoaPlan, rooms, colH
       addSteppedCrepidoma(wg, wingW, wingD, 0.30, 5, 0.19, 0.34, stone);
       addColonnadeSubRisers(wg, {
         width: wingW + 2.2, startY: -0.65, edgeZ: wingD * 0.5 + 1.72,
-        dirX: 0, dirZ: 1, riserH: 0.19, treadD: 0.34, maxSteps: 18,
+        dirX: 0, dirZ: 1, riserH: 0.19, treadD: 0.34, maxSteps: 18, paving: beside,
         name: `${name}-wing-${side > 0 ? 'r' : 'l'}-front`,
       });
       addColonnadeSubRisers(wg, {
         width: wingD + 2.0, startY: -0.65, edgeX: -side * (wingW * 0.5 + 1.72), edgeZ: 0,
-        dirX: -side, dirZ: 0, riserH: 0.19, treadD: 0.34, maxSteps: 18,
+        dirX: -side, dirZ: 0, riserH: 0.19, treadD: 0.34, maxSteps: 18, paving: beside,
         name: `${name}-wing-${side > 0 ? 'r' : 'l'}-inner`,
       });
       addBox(wg, wingW - 0.85, 0.04, Math.max(1.2, wingD - 1.25), 0, 0.305, -0.15, porticoFloorShadowMat, false);
@@ -3301,8 +3048,42 @@ function buildClassicalStoa({ name, enu, bearingDeg, W, D, stoaPlan, rooms, colH
   return g;
 }
 
+/** The small gateway between the way and the Parthenon's west court (Stevens 1936, pp. 475-479). */
+export function buildCourtGateway(){
+  const spec=MONUMENTS_406BCE.court_gateway,p=courtGatewayPlan(spec);
+  const g=makeSiteGroup('CourtGateway',spec.enu,spec.bearingDeg,.12,{W:spec.W,L:spec.L,clearY:.14});
+  const marble=marbleMaterial({variant:'pentelic',tint:0xe4d4b6}),poros=marbleMaterial({variant:'poros'}),wood=marbleMaterial({variant:'timber'});
+  const poly=getWeatheredPolychromy(),{m,columns}=courtGatewayParts(p);
+  const add=(geometry,mat,name,walkable=false)=>{
+    tinted(geometry);
+    const mesh=new THREE.Mesh(geometry,mat);
+    mesh.name='court-gateway:'+name;
+    mesh.castShadow=mesh.receiveShadow=true;
+    if(walkable)Object.assign(mesh.userData,{walkable:true,noMerge:true});
+    g.add(mesh);
+  };
+  add(m.floor.geometry(),marble,'floor',true);
+  add(m.footing.geometry(),poros,'footing');
+  add(m.stone.geometry(),marble,'walls');
+  add(m.blue.geometry(),poly.stoaBlue,'triglyphs');
+  add(m.red.geometry(),poly.madderRed,'taenia');
+  add(m.wood.geometry(),wood,'doors');
+  add(m.bronze.geometry(),bronzeMaterial(),'fittings');
+  const {geometry}=columnGeometry({order:'doric',height:p.colH,diameter:p.D,detail:.6});
+  const mesh=new THREE.InstancedMesh(geometry,marble,columns.length);
+  mesh.name='court-gateway:columns';
+  columns.forEach(([x,z],i)=>mesh.setMatrixAt(i,new THREE.Matrix4().makeTranslation(x,0,z)));
+  mesh.castShadow=mesh.receiveShadow=true;
+  mesh.computeBoundingSphere();
+  g.add(mesh);
+  add3DTiledRoof(g,spec.W+.05,spec.L+.05,p.top,1.12,marbleMaterial({variant:'weathered',tint:0xd4c4a8}),marble,{
+    axis:'Z',overhang:.34,ribPitch:.72,antefixes:true,acroteria:false,timberMat:wood,
+  });
+  return g;
+}
+
 /** Build the Erechtheion (406 BCE, newly completed!) with SDF-sculpted Caryatids, Eleusinian frieze w/ relief figures & Ionic porches. */
-export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}) {
+export function buildErechtheion({caryatidScan,northOpening=northWellEnabled,figures=null}={}) {
   const spec = MONUMENTS_406BCE.erechtheion;
   const plan=erechtheionPlan(spec);
   const g = makeSiteGroup('Erechtheion', spec.enu, spec.bearingDeg, 0.5, { W: spec.W + 5.0, L: spec.L + 2.0, clearY: 0.42 });
@@ -3606,33 +3387,83 @@ export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}
   addBox(g, W - 0.34, 0.07, L - 0.14, 0, H + 0.56, 0, pentelic);
   addBox(g, 0.026, 0.055, L - 0.10, -(W - 0.32) * 0.5 - 0.01, H + 0.56, 0, erEntPoly.madderRed, false);
   addBox(g, W - 0.48, 0.58, L - 0.32, 0, H + 0.89, 0, eleusinian);
-  // Round 46 [Shot 15 / crop_12]: Authentic white Parian marble high-relief frieze figures doweled directly onto
-  // the dark blue-black Eleusinian limestone frieze band (the Erechtheion's famous signature contrast!)
+  // IG I³ 476 (408/7 BCE building accounts; Boulter, Hesperia 39, 1970):
+  // Real sculpted Pentelic marble figures (reusing the classical statue
+  // reliefs from parthenon-relief.bin: maidens, youths, seated deities,
+  // elders, horses) doweled directly onto the dark blue-grey Eleusinian
+  // limestone frieze with Classical polychromy. Poses/colours interpretive.
   {
+    const seq = [3, 0, 2, 6, 4, 1, 8, 3, 2, 0];
+    const pal = [
+      [0.92, 0.84, 0.68], // warm Pentelic ivory / skin
+      [0.88, 0.68, 0.36], // golden ochre himation
+      [0.78, 0.34, 0.26], // cinnabar / madder red
+      [0.28, 0.45, 0.66], // Egyptian blue mantle
+      [0.72, 0.56, 0.40], // bay-ochre horse / wood
+    ];
+    const placeRelief = (figId, x, y, z, rotY, colIdx, scaleH = 0.50, mirror = 1) => {
+      if (!figures || !figures[figId]) return null;
+      const g0 = figures[figId].clone();
+      g0.computeBoundingBox();
+      const sz = g0.boundingBox.getSize(new THREE.Vector3());
+      g0.center();
+      const s = scaleH / Math.max(0.01, sz.y);
+      const depth = figId === 6 ? 0.08 : 0.072;
+      g0.scale(mirror * s, s, depth / Math.max(0.01, sz.z));
+      if (mirror < 0 && g0.index) {
+        const arr = g0.index.array;
+        for (let i = 0; i < arr.length; i += 3) { const tmp = arr[i]; arr[i] = arr[i + 1]; arr[i + 1] = tmp; }
+      }
+      const g1 = g0.index ? g0.toNonIndexed() : g0;
+      g1.deleteAttribute('uv');
+      g1.computeVertexNormals();
+      const pos = g1.attributes.position, nrm = g1.attributes.normal;
+      const base = pal[colIdx % pal.length];
+      const cols = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) {
+        const proud = Math.max(0, Math.min(1, (pos.getZ(i) + depth * 0.5) / depth));
+        const face = 0.62 + 0.38 * Math.max(0, nrm.getZ(i));
+        const ao = (0.58 + 0.42 * proud) * face;
+        cols[i * 3]     = Math.min(1, base[0] * ao + proud * 0.06);
+        cols[i * 3 + 1] = Math.min(1, base[1] * ao + proud * 0.05);
+        cols[i * 3 + 2] = Math.min(1, base[2] * ao + proud * 0.04);
+      }
+      g1.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+      g1.rotateY(rotY);
+      g1.translate(x, y, z + 0.0);
+      return g1;
+    };
+
     const friezeFigGeos = [];
-    const figUnit = makeMetopeReliefGeo(0.56, 0.48);
-    // South (-X, directly visible in Shot 15!) & North (+X) long Eleusinian frieze bands
-    const fFaceX = (W - 0.48) * 0.5 + 0.018;
-    const fFaceZ = (L - 0.32) * 0.5 + 0.018;
+    const fFaceX = (W - 0.48) * 0.5 + 0.022;
+    const fFaceZ = (L - 0.32) * 0.5 + 0.022;
+    let idx = 0;
     for (const sgn of [-1, 1]) {
-      for (let dz = -L * 0.45; dz <= L * 0.45; dz += 0.92) {
-        const fg = figUnit.clone();
-        fg.rotateY(sgn > 0 ? Math.PI * 0.5 : -Math.PI * 0.5);
-        fg.translate(sgn * fFaceX, H + 0.89, dz);
-        friezeFigGeos.push(fg);
+      for (let dz = -L * 0.46; dz <= L * 0.46; dz += 0.62) {
+        const figId = seq[idx % seq.length];
+        const colIdx = figId === 6 ? 4 : (idx % 4);
+        const h = figId === 2 ? 0.44 : figId === 6 ? 0.46 : 0.50;
+        const rf = placeRelief(figId, sgn * fFaceX, H + 0.89 - (0.50 - h) * 0.45, dz, sgn > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, colIdx, h, idx % 2 ? -1 : 1);
+        if (rf) friezeFigGeos.push(rf);
+        idx++;
       }
     }
-    // East (+Z) & West (-Z) Eleusinian frieze bands
     for (const sgn of [-1, 1]) {
-      for (let dx = -W * 0.42; dx <= W * 0.42; dx += 0.92) {
-        const fg = figUnit.clone();
-        if (sgn < 0) fg.rotateY(Math.PI);
-        fg.translate(dx, H + 0.89, sgn * fFaceZ);
-        friezeFigGeos.push(fg);
+      for (let dx = -W * 0.44; dx <= W * 0.44; dx += 0.62) {
+        const figId = seq[idx % seq.length];
+        const colIdx = figId === 6 ? 4 : (idx % 4);
+        const h = figId === 2 ? 0.44 : figId === 6 ? 0.46 : 0.50;
+        const rf = placeRelief(figId, dx, H + 0.89 - (0.50 - h) * 0.45, sgn * fFaceZ, sgn < 0 ? Math.PI : 0, colIdx, h, idx % 2 ? -1 : 1);
+        if (rf) friezeFigGeos.push(rf);
+        idx++;
       }
     }
-    const erFriezeFigs = mergeToMesh(friezeFigGeos, parian, { castShadow: false, receiveShadow: true, name: 'erechtheion:eleusinian-parian-reliefs' });
-    if (erFriezeFigs) g.add(erFriezeFigs);
+    if (friezeFigGeos.length) {
+      const erFriezeMat = parian.clone();
+      erFriezeMat.vertexColors = true;
+      const erFriezeFigs = mergeToMesh(friezeFigGeos, erFriezeMat, { castShadow: false, receiveShadow: true, name: 'erechtheion:eleusinian-parian-reliefs' });
+      if (erFriezeFigs) g.add(erFriezeFigs);
+    }
   }
   // Continuous warm-Pentelic crowning taenia + weathered ochre/madder egg-and-dart kyma + closely spaced Ionic dentils
   addBox(g, W - 0.18, 0.09, L - 0.02, 0, H + 1.21, 0, pentelic);
@@ -3905,7 +3736,12 @@ export function buildPropylaea() {
     g.add(mesh);
     return mesh;
   };
-  addFoundationPodium(g,20.42,24.05,8,-1.1,poros);
+  // The footing reaches from the west columns to the east front.
+  const footing=new THREE.Group();
+  footing.position.z=(gate.west+gate.east)/2;
+  footing.userData.siteTerrain=g.userData.siteTerrain;
+  addFoundationPodium(footing,20.42,gate.west-gate.east+4.1,8,-1.1,poros);
+  g.add(footing);
   add(gatewayPaving(gate),pentelic,'five-bay-pavement',true);
   add(gatewayCrosswall(gate),pentelic,'five-door-crosswall');
   const ceiling=gatewayCeiling(gate).m;
@@ -3960,10 +3796,9 @@ export function buildPropylaea() {
     labelRoof(roof);
   }
 
-  // The western approach is interpretive. The landing separates two
-  // flights, with the lower treads fitted to the slope across their width.
+  // The Periclean ramp. Its breadth and length follow the surviving north
+  // masonry and south cuttings. The road surface is conjectural.
   {
-    const rampRnd = mulberry32(4061451);
     const rotY = g.rotation.y;
     const cosR = Math.cos(rotY), sinR = Math.sin(rotY);
     const [px, pz] = spec.enu;
@@ -3971,84 +3806,19 @@ export function buildPropylaea() {
     const localH = (lx, lz) => heightAt(px + lx * cosR + lz * sinR, pz - lx * sinR + lz * cosR) - baseY;
 
     const stepMarbleMat = marbleMaterial({ variant: 'pentelic', tint: 0xdccdb3, roughness: 0.78, vertexColors: true });
-    // Harmonized weathered Pentelic chariot stone (kills S03 central ramp dark blotchy contrast against flanking steps!)
-    const grooveLimestoneMat = marbleMaterial({ variant: 'pentelic', tint: 0xd6c7ad, roughness: 0.82, vertexColors: true });
     const ashlarWallMat = marbleMaterial({ variant: 'poros', tint: 0xc9b99e, roughness: 0.82, vertexColors: true });
-    const patBronze = patinaBronzeMaterial({ color: new THREE.Color(0x3a2e20), roughness: 0.44 });
 
     const stepGeos = [];
-    const grooveGeos = [];
     const wallGeos = [];
-    const bronzeGeos = [];
-    const flameGeos = [];
 
-    // Helper: push a weathered multi-block marble step with deep solid riser (-0.75m) & grounded poros foundation (ZERO terrain pokethrough!)
-    const pushAshlarStepRow = (arr, x0, x1, topY, zMid, depth, stepDrop = 0.19, subBot = -6.0, going = depth) => {
-      const spanW = x1 - x0;
-      const nBlocks = Math.max(1, Math.round(spanW / 2.1));
-      const bW = spanW / nBlocks;
-      const riserH = Math.max(0.75, stepDrop + 0.56);
-      const backRiser = makeBoxGeo(spanW + 0.04, riserH, depth + 0.02, (x0 + x1) * 0.5, topY - 0.045 - riserH * 0.5, zMid - 0.015);
-      arr.push(tintGeoVerticalAO(backRiser, 0.89, 0.87, 0.83, 0.80, 0.95, 0.90));
-      for (let b = 0; b < nBlocks; b++) {
-        const bx = x0 + (b + 0.5) * bW;
-        const [r, gr, bl] = jitterColorRgb(rampRnd, 0.07, 2);
-        const tread = makeBoxGeo(bW - 0.008, 0.09, depth + 0.06, bx, topY - 0.045, zMid + 0.01);
-        const riser = makeBoxGeo(bW - 0.008, Math.max(0.24, stepDrop + 0.10), depth + 0.01, bx, topY - 0.045 - Math.max(0.24, stepDrop + 0.10) * 0.5, zMid - 0.008);
-        const front=zMid+depth/2+.04;
-        chartTread(tread,front,topY,going);
-        chartTread(riser,front,topY,going);
-        arr.push(tintGeoVerticalAO(tread, r, gr, bl, 0.90, 1.0, 0.97));
-        arr.push(tintGeoVerticalAO(riser, r * 0.90, gr * 0.88, bl * 0.85, 0.78, 0.95, 0.89));
-      }
-      const subTop = topY - stepDrop - 0.04;
-      const subH = Math.max(0.95, subTop - subBot);
-      const sub = makeBoxGeo(spanW + 0.08, subH, depth + 0.06, (x0 + x1) * 0.5, subTop - subH * 0.5, zMid);
-      wallGeos.push(tintGeoVerticalAO(sub, 0.93, 0.91, 0.87, 0.78, 0.96, 0.93));
-      return sub;
-    };
-
-    // ---- ZONE 1: UPPER AXIAL GRAND STEPPED APPROACH (lz = 10.4 .. 28.8, width = 14.4m, lx ∈ [-7.2, +7.2]) ----
-    const nUpper = 18;
-    const uZ0 = 10.4;
-    const uZ1 = 28.8;
-    const uStepD = (uZ1 - uZ0) / nUpper;
-    const uEnv = new Float32Array(nUpper);
-    for (let i = 0; i < nUpper; i++) {
-      const sz = uZ0 + (i + 0.5) * uStepD;
-      const gRow = Math.max(localH(-7.2, sz), localH(-3.6, sz), localH(0, sz), localH(3.6, sz), localH(7.2, sz));
-      const idealY = -0.34 - i * 0.095;
-      uEnv[i] = Math.max(idealY, gRow + 0.36);
-    }
-    uEnv[0] = Math.max(-0.34, uEnv[0]);
-    for (let i = nUpper - 2; i >= 0; i--) {
-      if (uEnv[i] < uEnv[i + 1] + 0.06) uEnv[i] = uEnv[i + 1] + 0.06;
-      if (uEnv[i] > uEnv[i + 1] + 0.19) uEnv[i] = uEnv[i + 1] + 0.19;
-    }
-
-    const rampHalfW = 7.2;
-    const centerTrackHalfW = 2.25;
-    for (let i = 0; i < nUpper; i++) {
-      const sz = uZ0 + (i + 0.5) * uStepD;
-      const topY = uEnv[i];
-      const nextY = i < nUpper - 1 ? uEnv[i + 1] : topY - 0.14;
-      const drop = Math.min(0.19, Math.max(0.10, topY - nextY));
-      const gMin = Math.min(localH(-7.8, sz), localH(0, sz), localH(7.8, sz)) - 1.6;
-
-      pushAshlarStepRow(stepGeos, -rampHalfW, -centerTrackHalfW, topY, sz, uStepD, drop, gMin);
-      pushAshlarStepRow(stepGeos,  centerTrackHalfW,  rampHalfW, topY, sz, uStepD, drop, gMin);
-
-      const tone=jitterColorRgb(rampRnd,.06,2);
-      const track=gatewayTrackRow(centerTrackHalfW,uStepD,topY,sz,drop,i,tone);
-      grooveGeos.push(chartTread(track,sz+uStepD/2+.04,topY+.01,uStepD));
-      const cSubH = Math.max(0.85, (topY - drop - 0.12) - gMin);
-      wallGeos.push(tintGeo(makeBoxGeo(centerTrackHalfW * 1.96, cSubH, uStepD + 0.04, 0, (topY - drop - 0.12) - cSubH * 0.5, sz), 0.92, 0.90, 0.86));
-    }
+    // The road between the wings, where ten narrow steps on each side climb
+    // to the wing porticoes.
+    const uZ0=rampTop,uStepD=1.02,rampHalfW=7.2;
+    const uEnv=Array.from({length:18},(_,i)=>rampHeight(uZ0+(i+.5)*uStepD)-baseY);
     // Leave a real crossing from the upper flight to both porticoes.
     // Each row starts level with the stepped approach and finishes at
     // the wing stylobate. The retaining cheeks resume west of the wings.
     const crossing=10;
-    const cheekStart=uZ0+crossing*uStepD;
     const links=[];
     for(const side of [-1,1]){
       for(let i=0;i<crossing;i++){
@@ -4058,11 +3828,6 @@ export function buildPropylaea() {
           links.push(makeBoxGeo(dx,1.1+top,uStepD,x,(top-1.1)/2,uZ0+(i+.5)*uStepD));
         }
       }
-      const d=uZ1-cheekStart,z=(cheekStart+uZ1)/2,x=side*(rampHalfW+.46);
-      const y=(uEnv[crossing]+uEnv[nUpper-1])/2+.86;
-      const angle=Math.atan2(uEnv[crossing]-uEnv[nUpper-1],d);
-      wallGeos.push(tintGeoVerticalAO(makeBoxGeo(.92,4.6,d,x,y-2.35,z,angle),.96,.94,.90,.86,1,.96));
-      stepGeos.push(tintGeo(makeBoxGeo(1.10,.16,d,x,y,z,angle),1.01,.99,.95));
     }
     const bridge=mergeToMesh(links,pentelic,{name:'monument:approach-stairs-propylaea-wings'});
     if(bridge){
@@ -4070,128 +3835,32 @@ export function buildPropylaea() {
       g.add(bridge);
     }
 
-    // ---- ZONE 2: CREST FLAGSTONE THRESHOLD LANDING (lz = 28.8 .. 32.0, strictly >= +0.34m proud of summit brow!) ----
-    const landZ0 = 28.8, landZ1 = 32.0;
-    let landGMax = -1e9, landGMin = 1e9;
-    for (const sx of [-7.2, -3.6, 0, 3.6, 7.2]) {
-      for (const sz of [landZ0, (landZ0 + landZ1) * 0.5, landZ1]) {
-        const h = localH(sx, sz);
-        if (h > landGMax) landGMax = h;
-        if (h < landGMin) landGMin = h;
-      }
-    }
-    const landTopY = Math.max(uEnv[nUpper - 1] - 0.14, landGMax + 0.36);
-    const landMinH = landGMin - 1.8;
-    const landSubH = Math.max(1.2, (landTopY - 0.12) - landMinH);
-    // Recess the foundation behind the nosing of the last paving row.
-    wallGeos.push(tintGeoVerticalAO(makeBoxGeo(rampHalfW * 2.0 + 1.6, landSubH, landZ1 - landZ0 + 0.024, 0, (landTopY - 0.12) - landSubH * 0.5, (landZ0 + landZ1) * 0.5), 0.94, 0.92, 0.88, 0.82, 0.98, 0.95));
-    stepGeos.push(gatewayLanding(rampHalfW,landZ0,landZ1,landTopY,()=>jitterColorRgb(rampRnd,.07,2)));
-    for (const side of [-1, 1]) {
-      const cx = side * (rampHalfW + 0.46);
-      const lParH = Math.max(1.1, (landTopY + 0.84) - landMinH);
-      wallGeos.push(tintGeoVerticalAO(makeBoxGeo(0.92, lParH, landZ1 - landZ0 + 0.10, cx, (landTopY + 0.84) - lParH * 0.5, (landZ0 + landZ1) * 0.5), 0.96, 0.94, 0.90, 0.84, 1.0, 0.96));
-      stepGeos.push(tintGeo(makeBoxGeo(1.14, 0.16, landZ1 - landZ0 + 0.16, cx, landTopY + 0.92, (landZ0 + landZ1) * 0.5), 1.01, 0.99, 0.95));
-    }
-
-    // Lower western approach, including the closer-spaced treads where
-    // the path descends more steeply towards the foot of the Acropolis.
-    // The bearing lines at the approach end fall on regular,
-    // undisplaced core triangles. The DEM alone differs by up to 23 cm.
     const surface=(x,z)=>atticaGround(px+x*cosR+z*sinR,pz-x*sinR+z*cosR)-baseY;
-    const {lower,foot,steps,rise:lowMaxRise,end}=westernFlights(landZ1,landTopY,localH,surface);
-    const {width:lowHalfW,track:lowTrackHalfW}=lower;
+    const ramp=westernRamp({base:baseY,ground:(x,z)=>{const h=surface(x,z);return Number.isFinite(h)?h:localH(x,z)}});
+    const obstacles=ramp.obstacles.map(({x,z,w,d,top})=>({cx:px+x*cosR+z*sinR,cz:pz-x*sinR+z*cosR,
+      halfW:w/2,halfD:d/2,rotY,minY:baseY-26,maxY:baseY+top,tag:'propylaea:parapet'}));
     g.userData.gatewayStairs={
-      x:px,z:pz,cos:cosR,sin:sinR,base:baseY,landing:landTopY,
-      upper:{from:uZ0,depth:uStepD,width:rampHalfW,track:centerTrackHalfW,rows:Array.from(uEnv)},
-      lower,foot,
+      x:px,z:pz,cos:cosR,sin:sinR,base:baseY,obstacles,
+      ramp:{from:uZ0,wide:20.6,to:rampFoot,narrow:rampHalfW,edges:rampEdges,height:rampHeight},
+      upper:{from:uZ0,depth:uStepD},foot:{from:58},
     };
-    const mid=(lowTrackHalfW+lowHalfW)/2;
-    const flanks=[[-lowHalfW,-lowTrackHalfW],[lowTrackHalfW,lowHalfW]];
-    const footFlanks=[flanks[0],[lowTrackHalfW,mid],[mid,lowHalfW]];
-    for(const [i,{z,depth,y,drop,bottom,flight}] of steps.entries()){
-      for(const [a,b] of flight===foot?footFlanks:flanks){
-        const stones=[];
-        const foundation=pushAshlarStepRow(stones,a,b,y,z,depth+.04,drop,bottom,depth);
-        fitWesternTread([...stones,foundation],steps[i]);
-        stepGeos.push(...stones);
-      }
-      const track=gatewayTrackRow(lowTrackHalfW,depth,y,z,drop,i,jitterColorRgb(rampRnd,.05,2),flight.joint);
-      grooveGeos.push(chartTread(track,z+depth/2+.04,y+.01,depth));
-      const h=Math.max(.85,y-drop-.12-bottom);
-      const sub=tintGeo(makeBoxGeo(lowTrackHalfW*1.96,h,depth+.04,0,y-drop-.12-h*.5,z),.92,.90,.86);
-      fitWesternTread([track,sub],steps[i]);
-      wallGeos.push(sub);
+    const roadMat=marbleMaterial({variant:'poros',tint:0xcfc5b2,roughness:.86,vertexColors:true});
+    for(const [name,geometry,material,walkable] of [
+      ['monument:approach-ramp-road',ramp.road,roadMat,true],
+      ['propylaea:ramp-retaining-walls',ramp.walls,ashlarWallMat,false],
+      ['propylaea:western-parapets',ramp.caps,stepMarbleMat,false],
+    ]){
+      const mesh=new THREE.Mesh(geometry,material);
+      mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;
+      Object.assign(mesh.userData,{walkable,noMerge:true,conjectural:name.endsWith('road')});
+      g.add(mesh);
     }
-
-    // Follow the two edges independently where the earth climbs over the
-    // last stones. Seat the terminal plinths on their own side of the path.
-    const subsoil=Math.min(...steps.map(s=>s.bottom));
-    const parapets=[],branches=[],obstacles=g.userData.gatewayStairs.obstacles=[];
-    function obstacle(x,z,w,d,top,yaw=0,tag='propylaea:parapet'){
-      obstacles.push({cx:px+x*cosR+z*sinR,cz:pz-x*sinR+z*cosR,
-        halfW:w/2,halfD:d/2,rotY:rotY+yaw,minY:baseY+subsoil,maxY:baseY+top,tag});
-    }
-    for(const side of [-1,1]){
-      const cW=.84,x=side*(lowHalfW+cW/2);
-      const profile=[[lower.from,lower.rows[0]+.91]];
-      for(let i=4;i<steps.length-2;i+=6){
-        const {y,flight,i:row}=steps[i];
-        const z=flight.from+(row+.5)*treadDepth(flight,side*lowHalfW);
-        profile.push([z,Math.max(y,localH(x,z))+.82]);
-      }
-      // The ring road passes between the last south tread and brazier.
-      const nz=end+(side>0?.84:.48);
-      const top=Math.max(localH(x,nz),localH(x,end))+1.08;
-      profile.push([end+.07,top-.24]);
-      const openings=gatewayOpenings(lower,foot,side);
-      for(const entry of openings)for(const s of approachStones(entry)){
-        const stone=chartTread(s.geometry,s.front,s.y,s.depth,s.x,s.z,s.dx,s.dz);
-        branches.push(tintGeoVerticalAO(stone,.98,.97,.93,.76,.9,1));
-        // Block the exposed flank from below. The walking face itself
-        // stays clear even while stepping up from an adjacent course.
-        for(const edge of s.edges)if(s.y>localH(edge.x,edge.z)+.48)
-          obstacle(edge.x,edge.z,edge.span,.085,s.y-.16,edge.yaw,'propylaea:stair-side');
-      }
-      for(const run of wallRuns(profile,openings)){
-        const shape=new THREE.Shape();
-        shape.moveTo(run[0][0],subsoil);
-        for(const [z,y] of run)shape.lineTo(z,y);
-        shape.lineTo(run.at(-1)[0],subsoil);
-        shape.closePath();
-        const curb=new THREE.ExtrudeGeometry(shape,{depth:cW,bevelEnabled:false});
-        curb.translate(0,0,-cW/2).rotateY(-Math.PI/2);
-        const {position,uv}=curb.attributes;
-        for(let i=0;i<position.count;i++)
-          uv.setXY(i,(position.getZ(i)+position.getX(i))*.35,position.getY(i)*.35);
-        curb.translate(x,0,0);
-        wallGeos.push(tintGeoVerticalAO(curb,.97,.95,.91,.88,1,.98));
-        parapets.push(gatewayCoping(x,cW+.24,run));
-        for(let i=1;i<run.length;i++){
-          const [a,y]=run[i-1],[b,h]=run[i];
-          obstacle(x,(a+b)/2,cW+.24,b-a,Math.max(y,h)+.15);
-        }
-      }
-
-      const base=localH(x,nz+.6)-1.1;
-      wallGeos.push(tintGeoVerticalAO(makeBoxGeo(1.02,top-base,1.02,x,(top+base)/2,nz),.95,.93,.88,.78,1,.96));
-      parapets.push(tintGeo(makeBoxGeo(1.22,.18,1.22,x,top+.09,nz),1.02,1,.96));
-      obstacle(x,nz,1.22,1.22,top+.18);
-      pushTripodBrazierGeos(bronzeGeos,flameGeos,x,top+.18,nz,.96);
-    }
-    const coping=mergeToMesh(parapets,stepMarbleMat,{castShadow:true,receiveShadow:true,
-      keepVertexColors:true,name:'propylaea:western-parapets'});
-    Object.assign(coping.userData,{walkable:false,noMerge:true});
-    g.add(coping);
-    const lateral=mergeToMesh(branches,stepMarbleMat,{castShadow:true,receiveShadow:true,
-      keepVertexColors:true,name:'monument:approach-stairs-propylaea-junctions'});
-    lateral.userData.walkable=true;
-    g.add(lateral);
+    addForecourt(g,atticaGround,roadMat,obstacles);
 
     // ---- ZONE 4: STEPPED SOUTHERN NIKE BASTION RETAINING APRON (tucked cleanly OUTSIDE lx >= +8.4!) ----
     const terraceTiers = [
-      { z0: 11.5, z1: 18.8, x0: 8.4, x1: 19.2, lift: 0.45 },
-      { z0: 18.4, z1: 25.8, x0: 8.4, x1: 19.8, lift: 0.42 },
-      { z0: 25.4, z1: 32.8, x0: 8.4, x1: 19.5, lift: 0.38 },
+      { z0: 11.5, z1: 18.8, x0: 9.7, x1: 19.2, lift: 0.45 },
+      { z0: 18.4, z1: 25.8, x0: 9.35, x1: 19.8, lift: 0.42 },
     ];
     for (const tr of terraceTiers) {
       let tMax = -1e9, tMin = 1e9;
@@ -4203,7 +3872,7 @@ export function buildPropylaea() {
         }
       }
       const topY = tMax + tr.lift;
-      const botY = tMin - 4.2;
+      const botY = tMin - 8;
       const th = Math.max(2.8, topY - botY);
       const tw = tr.x1 - tr.x0;
       const td = tr.z1 - tr.z0;
@@ -4228,9 +3897,7 @@ export function buildPropylaea() {
 
     // ---- ZONE 4b: STEPPED NORTHERN PINAKOTHEKE RETAINING TERRACES (tucked cleanly OUTSIDE lx <= -8.4!) ----
     const northTerraces = [
-      { z0: 10.8, z1: 21.5, x0: -23.0, x1: -8.4, lift: 0.45 },
-      { z0: 21.0, z1: 32.0, x0: -21.5, x1: -8.4, lift: 0.40 },
-      { z0: 31.5, z1: 42.0, x0: -19.5, x1: -8.6, lift: 0.36 },
+      { z0: 10.8, z1: 21.0, x0: -23.0, x1: -9.7, lift: 0.45 },
     ];
     for (const tr of northTerraces) {
       let tMax = -1e9, tMin = 1e9;
@@ -4258,43 +3925,12 @@ export function buildPropylaea() {
       stepGeos.push(tintGeo(makeBoxGeo(tw - 0.1, 0.14, 0.68, cx, topY + 0.94, tr.z1 - 0.30), 1.0, 0.98, 0.94));
     }
 
-    // ---- ZONE 5: VOTIVE BRONZE STATUE PEDESTALS & PATINATED BRONZE TRIPODS FLANKING THE ASCENT ----
-    const votivePiers = [
-      { x: -7.9, z: 27.2, y: uEnv[15] + 0.86, kind: 'tripod', rot: 0 },
-      { x:  7.9, z: 27.2, y: uEnv[15] + 0.86, kind: 'tripod', rot: 0 },
-      { x: -7.6, z: 31.4, y: landTopY + 0.92, kind: 'statue', fig: 'warrior',   rot: 0.45, inset: .008 },
-      { x:  7.6, z: 31.4, y: landTopY + 0.92, kind: 'statue', fig: 'athenaMini', rot: -0.45 },
-    ];
-    for (const vp of votivePiers) {
-      stepGeos.push(gatewayPlinth(vp));
-      const crownY = vp.y + 1.78;
-      if (vp.kind === 'tripod') {
-        pushTripodBrazierGeos(bronzeGeos, flameGeos, vp.x, crownY, vp.z, 1.10);
-      } else {
-        const fGeo = getSculptedFigureGeometry(vp.fig) || getSculptedFigureGeometry('warrior');
-        if (fGeo) {
-          const st = new THREE.Mesh(fGeo, patBronze);
-          // The soles of the left-hand bronze differ in height by 9 mm.
-          st.position.set(vp.x, crownY-(vp.inset??0), vp.z);
-          st.rotation.y = vp.rot;
-          st.scale.setScalar(1.18);
-          st.castShadow = true;
-          st.receiveShadow = true;
-          g.add(st);
-        }
-      }
-    }
-
-    const mWall = mergeToMesh(wallGeos, ashlarWallMat, { castShadow: false, receiveShadow: true, keepVertexColors: true, name: 'propylaea:sacred-ramp-analemma' });
-    const mStep = mergeToMesh(stepGeos, stepMarbleMat, { castShadow: true, receiveShadow: true, keepVertexColors: true, name: 'monument:approach-stairs-propylaea-sacred-ramp' });
-    const mGrv = mergeToMesh(grooveGeos, grooveLimestoneMat, { castShadow: false, receiveShadow: true, keepVertexColors: true, name: 'monument:approach-stairs-propylaea-chariot-track' });
-    const mBrz = mergeToMesh(bronzeGeos, patBronze, { castShadow: false, receiveShadow: true, name: 'propylaea:ramp-tripods' });
-    const mFlm = mergeToMesh(flameGeos, getMonumentFlameMaterial(), { castShadow: false, receiveShadow: false, name: 'propylaea:ramp-flames' });
+    const mWall = mergeToMesh(wallGeos, ashlarWallMat, { castShadow: false, receiveShadow: true, keepVertexColors: true, name: 'propylaea:bastion-terraces' });
+    const mStep = mergeToMesh(stepGeos, stepMarbleMat, { castShadow: true, receiveShadow: true, keepVertexColors: true, name: 'monument:approach-stairs-propylaea-terraces' });
     if (mStep) mStep.userData.walkable = true;
-    if (mGrv) mGrv.userData.walkable = true;
-    for (const m of [mWall, mStep, mGrv, mBrz, mFlm]) if (m) g.add(m);
+    for (const m of [mWall, mStep]) if (m) g.add(m);
     recordMonumentAudited();
-    recordApproachFlightTelemetry(lowMaxRise, lowMaxRise);
+    recordApproachFlightTelemetry(.025, .025);
   }
 
   return g;
@@ -5864,7 +5500,7 @@ export function buildOdeionOfPericles() {
 }
 
 // Hephaisteion (6 x 13 Doric, 31.77 x 13.75m @ 100.62° East)
-export function buildHephaisteionTerrace(){
+export function buildHephaisteionTerrace(figures = null){
   const s = MONUMENTS_406BCE.hephaisteion;
   const B = buildHephaisteion({figure:getSculptedFigureGeometry});
   const fp = sampleFootprintTerrain(s.enu, s.bearingDeg, s.W + 2.8, s.L + 2.8, 0.6);
@@ -5875,24 +5511,13 @@ export function buildHephaisteionTerrace(){
   pavement.userData.walkableMaxLift=6;
   grp.userData.siteTerrain = { ...fp, y, W: s.W + 2.8, L: s.L + 2.8, enu: s.enu, bearingDeg: s.bearingDeg };
   disableTempleGoldShadows(grp);
-  addFoundationPodium(grp, s.W + 2.8, s.L + 2.8, 8.5, -1.05, marbleMaterial({ variant: 'poros' }), {
-    buttresses: true,
-    buttressPitch: 8.5,
-    copingGaps: [{ side: '+Z', center: 0, width: 8.6 }],
-  });
-  addErgonomicApproachStairs(grp, {
-    lx: 0, lz: hephaisteionCourt.edge,
-    dirX: 0, dirZ: 1, topY: -1.04, width: hephaisteionCourt.stairWidth,
-    riserH: 0.19, treadD: 0.35, maxSteps: 48,
-    tripodFinials: true, joint: 0,
-    name: 'hephaisteion-east-stairs',
-  });
+  // The poros footing stays below the earth (Thompson, p. 396).
+  addBox(grp, s.W + 2.16, 5, s.L + 2.16, 0, -3.6, 0, marbleMaterial({ variant: 'poros' }), false);
   recordMonumentAudited();
   addDoricPolychromyBands(grp, s.W, s.L, s.colH, 6, 13, 13.5,
-    {roofOrnaments:true,hephaisteion:!fantasy,emblems:fantasy});
+    {roofOrnaments:true,hephaisteion:!fantasy,emblems:fantasy,figures});
   addCofferedPorticoCeiling(grp, s.W - 2.0, s.L - 2.0, s.colH + 0.12, marbleMaterial({ variant: 'pentelic' }), marbleMaterial({ variant: 'pentelic' }), { step: 2.4, polychrome: true });
 
-  // Round 46/47 [Shot 17 / crop_14]: Authentic Classical Dressed Poros Hephaisteion Stone Terrace Curb Walls (ZERO cow-spot blotch!),
   // Sculpted Pentelic Marble Sacrifice Altar (Bomos) w/ Carved Scroll Volutes & Fluted Ritual Basin (Perirrhanterion)!
   {
     const hRotY = grp.rotation.y;
@@ -5900,40 +5525,15 @@ export function buildHephaisteionTerrace(){
     const hGnd = (lx, lz) => heightAt(s.enu[0] + lx * hc + lz * hs, s.enu[1] - lx * hs + lz * hc) - y;
     const hMarble = marbleMaterial({ variant: 'pentelic', tint: 0xdccbb0, roughness: 0.76, vertexColors: true });
     const hParian = marbleMaterial({ variant: 'parian', tint: 0xe6dac4 });
-    // Use clean warm dressed poros (matches main Hephaisteion podium — kills the dark-brown mottled cow-spot blotch in crop_14!)
-    const hTerraceStone = marbleMaterial({ variant: 'poros', tint: 0xcab99e, roughness: 0.82, vertexColors: true });
     const hBronze = patinaBronzeMaterial({ color: new THREE.Color(0x3a2e20), roughness: 0.42 });
     const hWater = getAegeanTurquoiseWaterMaterial();
 
-    const curbStoneGeos = [];
-    const curbCapGeos = [];
-    // Flanking Classical dressed ashlar Hephaisteion stone terrace retaining walls & horizontal stringcourses along East slope
-    for (const side of [-1, 1]) {
-      for (let seg = 0; seg < 4; seg++) {
-        const sx = side * (7.2 + seg * 2.6);
-        const sz = s.L * 0.5 + 2.8 + seg * 0.65;
-        const gy = hGnd(sx, sz);
-        const wallTop = Math.max(gy + 1.15, -2.2 - seg * 0.45);
-        const wallBot = gy - 3.6;
-        const wh = Math.max(2.2, wallTop - wallBot);
-        curbStoneGeos.push(tintGeoVerticalAO(makeBoxGeo(2.58, wh, 1.35, sx, wallTop - wh * 0.5, sz), 0.96, 0.94, 0.90, 0.82, 1.0, 0.96));
-        // Projecting horizontal drafted ashlar mid-course & coping cap
-        curbCapGeos.push(tintGeo(makeBoxGeo(2.64, 0.14, 1.46, sx, wallTop - 0.85, sz), 0.97, 0.95, 0.91));
-        curbCapGeos.push(tintGeo(makeBoxGeo(2.70, 0.22, 1.58, sx, wallTop + 0.11, sz), 1.0, 0.98, 0.94));
-        // Dressed stepped sanctuary bench curb hugging terrace base
-        curbStoneGeos.push(tintGeoVerticalAO(makeBoxGeo(2.48, 0.74, 0.85, sx, gy + 0.10, sz + 1.15), 0.94, 0.92, 0.88, 0.80, 0.98, 0.94));
-      }
-    }
-    const cSM = mergeToMesh(curbStoneGeos, hTerraceStone, { castShadow: false, receiveShadow: true, keepVertexColors: true, name: 'Hephaisteion:rock-cut-terrace-curbs' });
-    const cCM = mergeToMesh(curbCapGeos, hMarble, { castShadow: false, receiveShadow: true, keepVertexColors: true, name: 'Hephaisteion:terrace-coping' });
-    if (cSM) grp.add(cSM);
-    if (cCM) grp.add(cCM);
-
-    // Sculpted Pentelic Marble Sacrifice Altar of Hephaestus & Athena on stepped plinth in East Forecourt (Shot 17 foreground right!)
+    // Altar of Hephaistos and Athena, conjectural
     const ax = hephaisteionCourt.altarX, az = hephaisteionCourt.altarZ;
     const ay=hephaisteionAltarLevel(hGnd);
     const altarGrp = new THREE.Group();
     altarGrp.name='Hephaisteion:east-altar';
+    altarGrp.userData.basis='conjectural';
     altarGrp.position.set(ax, ay, az);
     // The first riser is 4.42 by 3.42 m. Set the footing just inside
     // it so the downhill corner is supported across the fall of the court.
@@ -5941,43 +5541,19 @@ export function buildHephaisteionTerrace(){
     addSteppedCrepidoma(altarGrp, 3.2, 2.2, 0.46, 3, 0.19, 0.32, hParian);
     const altarDieMat = marbleMaterial({ variant: 'pentelic', tint: 0xdac8aa });
     addBox(altarGrp, 2.5, 1.08, 1.55, 0, 1.00, 0, altarDieMat);
-    // Carved vertical corner anta pilasters + moulded cornice frieze + sculpted garland swag on altar front face!
+    // Slightly raised corners
     const altarCarvGeos = [];
     for (const sx of [-1.18, 1.18]) {
       for (const sz of [-0.72, 0.72]) {
         altarCarvGeos.push(makeBoxGeo(0.24, 1.08, 0.22, sx, 1.00, sz));
       }
     }
-    // Carved garland swag curve + central bucranium rosette across front (+Z) altar die
-    const garCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.92, 1.32, 0.79),
-      new THREE.Vector3(-0.46, 0.96, 0.83),
-      new THREE.Vector3( 0.00, 0.84, 0.84),
-      new THREE.Vector3( 0.46, 0.96, 0.83),
-      new THREE.Vector3( 0.92, 1.32, 0.79),
-    ]);
-    altarCarvGeos.push(new THREE.TubeGeometry(garCurve, 12, 0.065, 6, false));
-    const ros = new THREE.CylinderGeometry(0.16, 0.18, 0.06, 12);
-    ros.rotateX(Math.PI * 0.5);
-    ros.translate(0, 1.24, 0.80);
-    altarCarvGeos.push(ros);
-    // Moulded 2-tier altar cornice cap + carved fluted Ionic bolster scrolls (with sculpted end rosette eyes!)
+    // A plain two-step cornice. No altar was found here (Thompson, Hesperia 6, p. 401),
+    // so the block follows simple fifth-century altars and claims no ornament.
     altarCarvGeos.push(
       makeBoxGeo(2.74, 0.12, 1.78, 0, 1.56, 0),
       makeBoxGeo(2.92, 0.14, 1.94, 0, 1.69, 0),
     );
-    for (const sgn of [-1, 1]) {
-      // Fluted bolster roll + recessed spiral volute eye rings on front/back faces
-      const bol = new THREE.CylinderGeometry(0.18, 0.18, 1.88, 16);
-      bol.rotateX(Math.PI * 0.5);
-      bol.translate(sgn * 1.26, 1.86, 0);
-      altarCarvGeos.push(bol);
-      for (const fz of [-0.95, 0.95]) {
-        const spiral = new THREE.TorusGeometry(0.13, 0.032, 6, 14);
-        spiral.translate(sgn * 1.26, 1.86, fz);
-        altarCarvGeos.push(spiral);
-      }
-    }
     const acM = mergeToMesh(altarCarvGeos, hParian, { castShadow: true, receiveShadow: true, name: 'Hephaisteion:altar-carvings' });
     if (acM) altarGrp.add(acM);
 
@@ -6033,116 +5609,43 @@ export function buildHephaisteionTerrace(){
   return grp;
 }
 
-/** Build the Agora Tholos / Skias (18.3m dia. Prytaneis hall with crepidoma, north kitchen and east door). */
+/** The Tholos, its kitchen and yard, from Thompson 1940 (arch/prytaneis-hall.js). */
 export function buildAgoraTholos() {
-  const spec = MONUMENTS_406BCE.tholos;
-  const R = spec.radius;
-  const g = makeSiteGroup('AgoraTholos', spec.enu, spec.bearingDeg, 0.4, { W: R * 2.4, L: R * 2.4, clearY: 0.45 });
-  const poros = marbleMaterial({ variant: 'poros' });
-  const pentelic = marbleMaterial({ variant: 'pentelic' });
-  const terracotta = monumentTiledRoofMaterial(0xca7f56);
-  const terracottaDark = marbleMaterial({ variant: 'terracotta', tint: 0x76341d });
-  const red = marbleMaterial({ variant: 'cinnabar_red', tint: 0x7e241c });
-  const wood = marbleMaterial({ variant: 'timber' });
-  const bronze = bronzeMaterial();
-  const gold = goldMaterial();
-
-  // Round 51 [G08]: Replace awkward protruding square podium with circular dressed poros euthynteria drum +
-  // full 360° ergonomic stepped Pentelic marble crepidoma skirt (0.19m risers x 0.34m treads) reaching cleanly into Agora earth!
-  const stTh = g.userData.siteTerrain;
-  const thExposedH = Math.max(0.75, (stTh.y + 0.12) - stTh.hMin);
-  const thDrumDepth = Math.max(5.5, thExposedH + 2.8);
-  // Three sectors per roof rib keep the wall, dado, coping and nosings
-  // concentric. The old 36-sided profile receded 35 mm below the arc.
-  const sectors=96;
-  // Keep the support below the third ring. A wider drum emerged ten
-  // centimetres above the walking surface of the fourth tread.
-  const thDrum = new THREE.Mesh(new THREE.CylinderGeometry(R + .77, R + 1.85, thDrumDepth, sectors), poros);
-  thDrum.position.y = -0.35 - thDrumDepth * 0.5;
-  thDrum.receiveShadow = true;
-  thDrum.castShadow = false;
-  thDrum.userData.castShadow = false;
-  g.add(thDrum);
-
-  // Full 360° concentric Pentelic marble crepidoma steps (0.19m rise x 0.34m tread) descending until penetrating hMin - 0.16m!
-  const thRiser = 0.19;
-  const thTread = 0.34;
-  const thNSteps = Math.min(12, Math.max(4, Math.ceil((thExposedH + 0.16) / thRiser)));
-  const treads=tholosSteps(R,thRiser,thTread,thNSteps,sectors);
-  const flight=new THREE.Mesh(treads,marbleMaterial({variant:'pentelic',vertexColors:true,coursing:0}));
-  flight.name='monument:approach-stairs-agora-tholos-skirt';
-  flight.castShadow=flight.receiveShadow=flight.userData.walkable=true;
-  g.add(flight);
-  const sr=R+.20+(thNSteps-1)*thTread;
-  const skirtTop=.12-thNSteps*thRiser+.02;
-  const skirtH=Math.max(.85,skirtTop-(stTh.hMin-stTh.y-.90));
-  const foundation=new THREE.Mesh(new THREE.CylinderGeometry(sr+.06,sr+.22,skirtH,sectors),poros);
-  foundation.name='monument:approach-cheeks-agora-tholos-skirt';
-  foundation.position.y=skirtTop-skirtH/2;
-  foundation.receiveShadow=true;
-  foundation.userData.castShadow=false;
-  g.add(foundation);
-
-  recordMonumentAudited();
-  recordApproachFlightTelemetry(thRiser, thRiser);
-
-  // Circular stone rotunda drum + cinnabar dado + moulded base & entablature cornice
-  const wallH = 5.6;
-  const cyl = new THREE.Mesh(new THREE.CylinderGeometry(R, R, wallH, sectors), poros);
-  cyl.position.y = wallH * 0.5 + 0.12;
-  cyl.castShadow = true;
-  cyl.receiveShadow = true;
-  g.add(cyl);
-  const dado = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.08, R + 0.08, 1.05, sectors), red);
-  dado.position.y = 0.65;
-  g.add(dado);
-  const architrave = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.16, R + 0.12, 0.42, sectors), pentelic);
-  architrave.position.y = wallH + 0.15;
-  g.add(architrave);
-  const cornice = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.52, R + 0.24, 0.34, sectors), pentelic);
-  cornice.position.y = wallH + 0.52;
-  cornice.castShadow = true;
-  g.add(cornice);
-
-  // The east propylon is Augustan. In this phase a timber doorway opens
-  // onto the Agora across the circular steps. Its width follows the proposed
-  // 2.3 m restoration. The high openings and roof profile are interpretive.
-  tholosDoor(g,R,{stone:poros,boards:wood,cedar:marbleMaterial({variant:'timber',tint:0x93613e}),
-    bronze,pavement:pentelic});
-  for(const i of [1,3,4,5,7,9]){
-    const a=i*Math.PI/5;
-    addMullionedWindow(g,.95,1.39,Math.sin(a)*(R+.043),3.39,
-      Math.cos(a)*(R+.043),a,pentelic,bronze);
-  }
-
-  // The north kitchen is a lower structure adjoining the circular wall.
-  // This closed exterior does not expose the hall's internal order.
-  const { x, z, width, depth }=spec.kitchen;
-  const kitchen=new THREE.Group();
-  kitchen.name='Tholos:north-kitchen';
-  kitchen.position.set(x,0,z);
-  addBox(kitchen,width+.20,thDrumDepth+.19,depth+.20,0,.14-(thDrumDepth+.19)/2,0,poros);
-  addBox(kitchen,width,3.21,depth,0,1.74,0,poros);
-  addBox(kitchen,width+.08,.61,depth+.08,0,.43,0,pentelic);
-  addBox(kitchen,width+.14,.21,depth+.14,0,3.36,0,wood);
-  addGabledRoof(kitchen,width,depth,3.46,.69,terracotta,poros,{axis:'X',overhang:.29,antefixes:false});
-  tholosKitchenStair(kitchen,depth,pentelic);
-  addRecessedPortal(kitchen,1.03,2.06,.75,.14,depth/2+.055,0,pentelic,wood,bronze,true);
-  addMullionedWindow(kitchen,.84,.72,width/2+.01,2.32,.54,Math.PI/2,poros,bronze);
-  g.add(kitchen);
-
-  // Conical 3D ribbed terracotta roof with 32 radial imbrex ribs, sculpted eave palmette antefixes & gilded finial
-  // Conical UVs keep tile courses concentric below the radial ribs.
-  const tholosConeMat = marbleMaterial({ variant: 'terracotta', tint: 0xca7f56, conicalUv: true });
-  const roofH = 4.4;
-  const roofBaseY = wallH + 0.68;
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(R + 1.05, roofH, sectors,1,true), tholosConeMat);
-  roof.name='Tholos:roof:tiles';
-  roof.position.y = roofBaseY + roofH * 0.5;
-  roof.castShadow = true;
-  roof.receiveShadow = true;
-  g.add(roof);
-  tholosRoofTrim(g,R+1.05,roofBaseY,roofH,sectors,{clay:terracottaDark,fans:pentelic,gold});
+  const spec = MONUMENTS_406BCE.tholos,[x0,z0]=spec.enu;
+  const g = makeSiteGroup('AgoraTholos', spec.enu, spec.bearingDeg, 0.06);
+  const c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y),level=g.position.y;
+  const ground=(x,z)=>heightAt(x0+x*c+z*s,z0-x*s+z*c)-level;
+  const clay=marbleMaterial({variant:'terracotta',tint:0xc79a6c,roughness:.86,vertexColors:true});
+  const picture=(name,repeat)=>{
+    const m=stoaPainting(name);
+    if(repeat&&m.map)m.map.wrapS=THREE.RepeatWrapping;
+    return m;
+  };
+  buildHall(g,ground,{
+    poros:marbleMaterial({variant:'poros',tint:0xb3aa99,vertexColors:true}),
+    cooking:marbleMaterial({variant:'poros',tint:0xbda88a,vertexColors:true}),
+    stucco:marbleMaterial({variant:'plasterBrick',tint:0xe9e2d2}),
+    plaster:marbleMaterial({variant:'plasterBrick',tint:0xdccbaa}),
+    red:new THREE.MeshStandardMaterial({name:'poly:madder',color:0x8a3224,roughness:.8}),
+    boards:marbleMaterial({variant:'timber',tint:0x805a3a,vertexColors:true}),
+    cedar:marbleMaterial({variant:'timber',tint:0x93643f,vertexColors:true}),
+    slip:new THREE.MeshStandardMaterial({name:'Tholos black gloss',color:0x17130f,roughness:.3,metalness:.05}),
+    linen:new THREE.MeshStandardMaterial({name:'Tholos wool bedding',color:0xb08a5c,roughness:.95,vertexColors:true}),
+    floor:beatenEarthFloorMaterial({tint:0x94775a,dustTint:0xb59a78,dustAmount:.2,ashSmears:.05}),
+    clay,braid:picture('tholos-braid',true),palmette:picture('tholos-antefix'),
+  });
+  tholosDoor(g,hall.outer,{stone:dressedPoros(),boards:marbleMaterial({variant:'timber',tint:0x6d4529}),
+    cedar:marbleMaterial({variant:'timber',tint:0x93613e}),bronze:bronzeMaterial(),
+    pavement:marbleMaterial({variant:'poros',tint:0xc4ae91})});
+  g.add(furnish('tholos-kitchen',[
+    ['brazier',kitchen.x[0]+.95,kitchen.z[0]+1.02,0,{lift:.39}],['table',kitchen.x[0]+1.1,3.55,Math.PI/2],
+    ['pithos',kitchen.x[0]+.95,4.02],['quern',12.3,4.0,.4],['jars',12.75,.72,.2],['basket',11.9,.8,.5],
+  ],()=>kitchen.floor+.012,4065));
+  const lid=new THREE.Group(),[k0,k1]=kitchen.x,[m0,m1]=kitchen.z;
+  lid.name='Tholos:kitchen-roof';
+  lid.position.set((k0+k1)/2,0,(m0+m1)/2);
+  addGabledRoof(lid,k1-k0,m1-m0,kitchen.top,.95,monumentTiledRoofMaterial(0xc98f62),clay,{axis:'Z',overhang:.28,antefixes:false});
+  g.add(lid);
   return g;
 }
 
@@ -6659,6 +6162,7 @@ export function buildCouncilHall(site) {
   councilWalls(g,site,p,{
     stone,boards,bronze:bronzeMaterial(),red:new THREE.MeshStandardMaterial({name:'poly:madder',color:0x833d28,roughness:.91}),
     poros:marbleMaterial({variant:'poros',tint:0xc4ae91}),
+    rustic:marbleMaterial({variant:'poros',tint:0xb3aa99,vertexColors:true}),
     pavement:marbleMaterial({variant:'weathered',tint:0xccb899}),
     plaster:marbleMaterial({variant:'plasterBrick',tint:p.old?0xddc49e:0xd5c7ac,vertexColors:p.old}),
     cedar:marbleMaterial({variant:'timber',tint:0x926342}),
@@ -6896,6 +6400,8 @@ export function buildCivicHall({ name, enu, bearingDeg, W, L, H = 5.8, variant =
 export function buildCarvedMonumentPlanterBoxes() {
   const g = new THREE.Group();
   g.name = 'monument-carved-flower-planters';
+  // No marble-and-gilt planter is known from these sanctuaries in 406.
+  if(!fantasy)return g;
 
   const marble = marbleMaterial({ variant: 'parian', tint: 0xe4d7c1 });
   const giltRelief = goldMaterial({ color: new THREE.Color(0xc49c48), roughness: 0.36 });
@@ -7002,7 +6508,7 @@ export function buildCarvedMonumentPlanterBoxes() {
     { pos: [-129.0, -16.5], ry: 0.16 },
     { pos: [-158.0, -30.5], ry: 0.16 },
     { pos: [-156.5, -15.5], ry: 0.16 },
-  ].map((spot,variant)=>({...spot,variant})).filter(spot=>fantasy||!spot.comparison);
+  ].map((spot,variant)=>({...spot,variant}));
 
   const dummy = new THREE.Object3D();
   const col = new THREE.Color();
@@ -8431,7 +7937,9 @@ export function buildNikeBastion(figures=null){
   grp.add(rail);
   // Three exposed faces carry a Pentelic relief. The draped and
   // seated figures are interpretations from the city's existing casts.
-  const relief=new THREE.Mesh(nikeRelief(figures),parapetMat);
+  const parapetReliefMat=parapetMat.clone();
+  parapetReliefMat.vertexColors=true;
+  const relief=new THREE.Mesh(nikeRelief(figures),parapetReliefMat);
   relief.name='athena-nike:balustrade-reliefs';
   relief.receiveShadow=true;
   grp.add(relief);
@@ -8518,7 +8026,7 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
     root.add(grp);
   }
 
-  root.add(buildErechtheion());
+  root.add(buildErechtheion({ figures }));
   const gateway=buildPropylaea();
   root.userData.gatewayStairs=gateway.userData.gatewayStairs;
   root.add(gateway);
@@ -8528,7 +8036,9 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
   // Athena Promachos sculpted version in src/world/athens_sculptures.js
 
   // Brauroneion with two enclosed wings, opening north.
-  root.add(buildClassicalStoa({ ...MONUMENTS_406BCE.brauroneion, colH: 4.5, wings: true, variant: 'pentelic', wallTint: 0xd4c4a8 }));
+  root.add(buildClassicalStoa({ ...MONUMENTS_406BCE.brauroneion, wings: true, variant: 'pentelic', wallTint: 0xd4c4a8 }));
+  root.add(buildClassicalStoa({ ...MONUMENTS_406BCE.brauroneion_east, variant: 'pentelic', wallTint: 0xd4c4a8 }));
+  root.add(buildCourtGateway());
   if (MONUMENTS_406BCE.chalkotheke) root.add(buildChalkotheke());
   root.add(buildCivicHall({ ...MONUMENTS_406BCE.arrephorion, H: 4.8, variant: 'pentelic' }));
   root.add(buildCivicHall({ ...MONUMENTS_406BCE.zeus_polieus, ...courtProfiles.zeus_polieus }));
@@ -8611,12 +8121,14 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
   recordMonumentAudited();
 
   // ---- 3. CLASSICAL AGORA (OPEN 406 BCE SQUARE) ----
-  root.add(buildHephaisteionTerrace());
+  root.add(buildHephaisteionTerrace(figures));
   root.add(buildRoyalStoa());
   root.add(buildZeusStoa());
   root.add(buildPaintedStoa());
   root.add(buildCouncilHall(MONUMENTS_406BCE.old_bouleuterion_metroon));
   root.add(buildCouncilHall(MONUMENTS_406BCE.new_bouleuterion));
+  root.add(buildForecourtFlight(heightAt,marbleMaterial({variant:'poros',tint:0xc4ae91})));
+  root.add(buildKolonosBenches(atticaGround,marbleMaterial({variant:'poros',tint:0xb5aa98}),MONUMENTS_406BCE.hephaisteion));
   root.add(buildAgoraTholos());
   root.add(buildTwelveGodsAltar());
   root.add(buildCivicHall({ ...MONUMENTS_406BCE.aiakeion, ...courtProfiles.aiakeion }));
@@ -8624,7 +8136,7 @@ export function buildAthens406BCEMonuments(parthenonLight=null, figures=null, ca
   root.add(buildSoutheastFountain());
   root.add(buildCivicHall({ ...MONUMENTS_406BCE.mint, ...courtProfiles.mint }));
   root.add(buildPorosBuilding());
-  root.add(buildCivicHall({ ...MONUMENTS_406BCE.simon_shoemaker, ...courtProfiles.simon_shoemaker }));
+  // Simon's shop and yard are built with the excavated houses (city/agora-simon.js).
 
   // ---- 4. CIVIC HILLS & ILISSOS ----
   root.add(buildPnyxPhase1());

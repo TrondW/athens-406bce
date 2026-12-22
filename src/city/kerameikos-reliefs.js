@@ -124,6 +124,36 @@ export function graveRelief(beard=false){
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   g.setIndex(indices);
   g.computeVertexNormals();
+  // Interpretive Classical polychromy for Attic dexiosis grave reliefs
+  // (Kerameikos Museum & Getty white-ground lekythos 103W60): warm Pentelic
+  // ivory skin, golden-ochre seated himation, madder-red standing mantle, and
+  // chestnut-brown hair/beards.
+  const nrm=g.attributes.normal,cols=new Float32Array(position.length);
+  const count=position.length/3;
+  for(let i=0;i<count;i++){
+    const x=position[i*3],y=position[i*3+1],z=position[i*3+2];
+    const proud=Math.max(0,Math.min(1,(z+0.02)/0.095));
+    const front=0.62+0.38*Math.max(0,nrm.getZ(i));
+    const ao=(0.56+0.44*proud)*front;
+    let rgb;
+    if((y>0.92 && x<-0.06) || (y>1.27 && x>0.0)){
+      // Faces & hair/beards (topmost crown hair slightly darker chestnut)
+      rgb=(y>1.03&&x<-0.06)||(y>1.37&&x>0.0)?[0.42,0.28,0.20]:[0.92,0.82,0.68];
+    }else if(x<-0.05 && y>0.06 && y<0.92){
+      // Seated relative: warm golden-ochre himation
+      rgb=[0.84,0.66,0.36];
+    }else if(x>0.04 && y>0.08 && y<1.26){
+      // Standing relative: weathered madder-red mantle
+      rgb=[0.74,0.34,0.28];
+    }else{
+      // Clasped hands, chair & plinth ledge
+      rgb=[0.86,0.78,0.64];
+    }
+    cols[i*3]  =Math.min(1,rgb[0]*ao);
+    cols[i*3+1]=Math.min(1,rgb[1]*ao);
+    cols[i*3+2]=Math.min(1,rgb[2]*ao);
+  }
+  g.setAttribute('color',new T.Float32BufferAttribute(cols,3));
   return g;
 }
 
@@ -132,10 +162,12 @@ export function graveRelief(beard=false){
 // two near-range batches. All dimensions are in the monument frame.
 export function mountReliefs(group,material,monuments){
   const dummy=new T.Object3D();
+  const reliefMat=material?material.clone():material;
+  if(reliefMat)reliefMat.vertexColors=true;
   for(let variant=0;variant<2;variant++){
     const frames=monuments.filter(f=>f.variant===variant);
     if(!frames.length)continue;
-    const relief=new T.InstancedMesh(graveRelief(Boolean(variant)),material,frames.length);
+    const relief=new T.InstancedMesh(graveRelief(Boolean(variant)),reliefMat,frames.length);
     relief.name='neighborhoods:kerameikos-relief:'+variant;
     relief.receiveShadow=true;
     relief.userData.castShadow=false;

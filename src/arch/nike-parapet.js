@@ -143,6 +143,22 @@ function bull(m,mirror){
 
 export function nikeRelief(figures){
   const m=new MeshBuilder();
+  const cols=[];
+  const paint=(rgb)=>{
+    while(cols.length<m.count*3)cols.push(rgb[0],rgb[1],rgb[2]);
+  };
+  // Interpretive Classical polychromy palette (ca. 410 BCE, Acropolis Museum
+  // records Ακρ. 972 & 7098; Carpenter 1929; Brouskari 1974):
+  // faded Egyptian-blue slab ground so carved winged Nikai read crisply from
+  // the ramp below; warm Pentelic ivory flesh & chitons; golden-ochre wings;
+  // madder-red fillet trim; russet-ochre sacrificial bulls.
+  const slabBlue=[0.24,0.36,0.52];
+  const ledgeStone=[0.84,0.77,0.65];
+  const corniceRed=[0.66,0.28,0.22];
+  const nikeIvory=[0.93,0.85,0.70];
+  const nikeOchre=[0.86,0.67,0.38];
+  const bullCoat=[0.70,0.50,0.34];
+
   for(const [k,{origin,yaw,length,groups}] of nikeFaces.entries()){
     m.push().translate(...origin).rotateY(yaw);
     const w=length/groups.length;
@@ -151,26 +167,26 @@ export function nikeRelief(figures){
       m.push().translate(x,0,0);
       // Each slab shares a ground line and its full-height vertical
       // joints run up to the sockets of the existing railing.
-      boxC(m,0,.045,.006,w-.003,.934,.026,.005);
-      boxC(m,0,base-.012,.035,w-.003,.043,.101,.006);
-      boxC(m,0,.488,.015,w-.003,.048,.064,.005);
+      boxC(m,0,.045,.006,w-.003,.934,.026,.005); paint(slabBlue);
+      boxC(m,0,base-.012,.035,w-.003,.043,.101,.006); paint(ledgeStone);
+      boxC(m,0,.488,.015,w-.003,.048,.064,.005); paint(corniceRed);
       if(!figures){m.pop();continue;}
       const phase=i*1.887+k*2.42;
       const u=Math.sin(phase),v=Math.cos(phase);
       const draped=(x,sign,h,span,lift,lean=.067,turn=1.04)=>{
         const shoulder=x+sign*lean*h*.68;
-        wing(m,shoulder,base+h*.691,-sign*span,lift);
-        figure(m,figures[3],x,base,h,turn,lean,.125,sign,true);
+        wing(m,shoulder,base+h*.691,-sign*span,lift); paint(nikeOchre);
+        figure(m,figures[3],x,base,h,turn,lean,.125,sign,true); paint(nikeIvory);
       };
       if(theme==='bull'){
         const sign=k===1?1:-1;
         draped(-sign*.442,sign,.774,.205,.209,.144,1.42);
         draped(sign*.482,-sign,.838,.179,.213,.059,.86);
-        bull(m,sign);
+        bull(m,sign); paint(bullCoat);
       }else if(theme==='seated'){
         const sign=k===2?1:-1;
-        boxC(m,-sign*.314,base+.126,.028,.23,.254,.071,.014);
-        figure(m,figures[2],-sign*.269,base,.67,1.18,.023,.137,sign);
+        boxC(m,-sign*.314,base+.126,.028,.23,.254,.071,.014); paint(ledgeStone);
+        figure(m,figures[2],-sign*.269,base,.67,1.18,.023,.137,sign); paint(nikeOchre);
         draped(sign*.25,-sign,.829,.358,.212,-.027,.94);
       }else if(theme==='pair'){
         draped(-.249,1,.787+.038*u,.34+.014*u,.204,.08+.059*v,1.18+.35*v);
@@ -179,7 +195,7 @@ export function nikeRelief(figures){
         const sign=(i+k)%2?1:-1;
         const h=.818+.036*u;
         if(theme==='turn'){
-          wing(m,-sign*.014,base+h*.70,sign*.392,.161);
+          wing(m,-sign*.014,base+h*.70,sign*.392,.161); paint(nikeOchre);
           draped(0,sign,h,.565,.24,-.051+.102*v,.12+.32*u);
         }else draped(sign*.067,sign,h,.57,.213,.152*u,1.34+.31*v);
       }
@@ -189,6 +205,7 @@ export function nikeRelief(figures){
   }
   const g=m.geometry();
   g.deleteAttribute('aux');
+  g.setAttribute('color',new T.Float32BufferAttribute(cols,3));
   g.computeVertexNormals();
   ensureStoneUV(g);
   g.computeBoundingBox();
