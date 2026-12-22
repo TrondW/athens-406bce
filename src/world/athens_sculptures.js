@@ -2629,6 +2629,12 @@ export function buildAgoraEponymousHeroesStatues(marble = marbleMaterial({ varia
   pMesh.castShadow = false; pMesh.receiveShadow = true;
   g.add(pMesh);
 
+  const heroScanByType = {
+    warrior:      '/external_assets/scans/apollo_lykeios.glb',
+    oratorScroll: '/external_assets/scans/sophocles_theatre.glb',
+    athenaMini:   '/external_assets/scans/athena_armed.glb',
+    pedStride:    '/external_assets/scans/athena_lemnia.glb',
+  };
   for (const [tId, mats] of buckets) {
     const geo = getSculptedFigureGeometry(tId);
     const im = new THREE.InstancedMesh(geo, bronzeMat, mats.length);
@@ -2636,8 +2642,36 @@ export function buildAgoraEponymousHeroesStatues(marble = marbleMaterial({ varia
     im.instanceMatrix.needsUpdate = true;
     im.computeBoundingSphere();
     im.castShadow = true; im.receiveShadow = true;
+    im.userData.noMerge = true;
     im.name = `eponymous-heroes:${tId}`;
     g.add(im);
+    const url = heroScanByType[tId];
+    if (url && typeof window !== 'undefined') {
+      loadMuseumScanGeometry(url).then((scan) => {
+        if (!scan) return;
+        const gScan = scan.clone();
+        gScan.computeBoundingBox();
+        const sz = gScan.boundingBox.getSize(new THREE.Vector3());
+        if (sz.y < 1e-4) return;
+        im.geometry = gScan;
+        im.userData.basis = 'interpretive-smk-standin';
+        const d = new THREE.Object3D();
+        let idx = 0;
+        for (const [i, hz] of bays.entries()) {
+          if (types[i] !== tId) continue;
+          const hx = fantasy ? (i % 2 === 0 ? 0.18 : -0.18) : 0;
+          const targetH = 1.92 + (i % 3) * 0.05;
+          const sc = targetH / sz.y;
+          d.position.set(hx, 0.14 - gScan.boundingBox.min.y * sc, hz);
+          d.rotation.set(0, Math.PI * 0.5 + (fantasy ? (i % 2 ? 0.18 : -0.18) : 0.10 * Math.sin(i * 2.5)), 0);
+          d.scale.setScalar(sc);
+          d.updateMatrix();
+          im.setMatrixAt(idx++, d.matrix);
+        }
+        im.instanceMatrix.needsUpdate = true;
+        im.computeBoundingSphere();
+      });
+    }
   }
   return g;
 }
