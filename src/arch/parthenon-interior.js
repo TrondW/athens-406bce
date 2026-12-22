@@ -254,7 +254,11 @@ function makePhialeGeo(r = 0.20) {
     new THREE.Vector2(r * 0.95, 0.05),
     new THREE.Vector2(r, 0.065),
   ];
-  return new THREE.LatheGeometry(pts, 14);
+  const g = new THREE.LatheGeometry(pts, 14);
+  const idx = g.index.array;
+  for (let i = 0; i < idx.length; i += 3) { const t = idx[i]; idx[i] = idx[i + 1]; idx[i + 1] = t; }
+  g.computeVertexNormals();
+  return g;
 }
 
 /**

@@ -48,6 +48,7 @@ import { reliefStrip } from '../arch/parthenon-relief.js';
 import { buildParthenonIonicFrieze } from '../arch/parthenon-frieze.js';
 import { buildParthenonInterior } from '../arch/parthenon-interior.js';
 import { buildHephaisteionIonicFriezes } from '../arch/hephaisteion-frieze.js';
+import { buildHephaisteionInterior } from '../arch/hephaisteion-interior.js';
 import { buildNikeIonicFrieze } from '../arch/nike-frieze.js';
 import { buildNikePediments } from '../arch/nike-pediments.js';
 import { applyParthenonLight } from '../arch/parthenon-light.js';
@@ -5527,6 +5528,7 @@ export function buildHephaisteionTerrace(figures = null){
     {roofOrnaments:true,hephaisteion:!fantasy,emblems:fantasy,figures});
   addCofferedPorticoCeiling(grp, s.W - 2.0, s.L - 2.0, s.colH + 0.12, marbleMaterial({ variant: 'pentelic' }), marbleMaterial({ variant: 'pentelic' }), { step: 2.4, polychrome: true });
   if (figures) buildHephaisteionIonicFriezes(grp, hephaisteionPlan(), figures);
+  buildHephaisteionInterior(grp);
 
   // Attested dark blue-grey Eleusinian limestone die cladding (IG I³ 472;
   // Dinsmoor, Observations on the Hephaisteion: 3.086 x 1.303 m) +

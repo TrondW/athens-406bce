@@ -45,7 +45,7 @@ export function flutedShaft(mb, y0, y1, o) {
   if (o.extraRows) for (const t of o.extraRows) vs.add(t);
   const vArr = [...vs].filter((v) => v >= 0 && v <= 1).sort((a, b) => a - b);
   const R0 = o.R0, taper = o.taper, ent = o.entasis ?? 0.012, apo = o.apo ?? 0;
-  const depthFrac = o.depth ?? (o.fillet > 0 ? 0.42 : 0.2);
+  const depthFrac = o.depth ?? (o.fillet > 0 ? 0.44 : 0.25);
   // A circular flute through the two arrises with a fixed central
   // depth. Intersect each radial sample with that arc. The slope stays
   // finite at the edges even at small projected column diameters.
