@@ -1,0 +1,95 @@
+Comparison of failing suite files, suite-field
+12 affected files. Earlier plant modules loaded through Node registerHooks in identical checkout. Changes by others may occur between measurements.
+
+e6ae50bc26c20e7ab24b305cd2bc4445701a54e426f7a48f172cabeeec6522d4 src/city/market-wares.js
+3371bcc4de043981f44495797a7beb29cb8a97bf30d6f60e8f0c85ff0539e7b7 src/city/vineyard.js
+e3bef8046fbb6fbb012fa0fe3e0bbe420dd99b739a98af1d2b6f3671c05eb65c src/city/yard-herbs.js
+c33c9e0dc0473d8b1205ef7caa1caaf5297d8a10ffe2544456306f2c1101a116 src/plants/curtains.js
+6dc44cb5e468a89d890bc967a00751b1db4f2691f1b81b87e98ff22c45188013 src/plants/library.js
+f1ebf328b4dc703ea46efdf67aa4fef253b3675fba35f9d30ec2202b85e9b30b src/plants/scans.js
+d7f5ba890be228b8c9378248f778a8d883a450a0a99ea49bbcb59d65b8cfe6c1 src/plants/species.js
+a981d489b815c44661be878ff59fb99837e602dcb7b049d626c5959d07264e0f src/world/athens_micro_scatter.js
+890e0db2ff65042dd1ce4c61a8d7ebf9d3e0b35ad91c61d8a4eef69346621565 src/world/bank-herbs.js
+db3bd650673ce4a14e9339a0ca055f803d48d6b79ec13dce22139c3e2bb41b14 src/world/basin-scrub.js
+28cfdce21a108788d4cfa3bc6aaa9c6fb808c41b9a0b04ff04c5627650c2651c src/world/blossom.js
+fb1213712ea64999a7d1e71cb70e34ed75707b6762df96881edd90235319ef0a src/world/civic-growth.js
+11d33846b01d26547cf4f155f44eda07d356bfa6acd8f64981fe5e455dcc53ee src/world/civic-plants.js
+6d145a2588c58f51cbd9899aca3abef84554501268b95668fe429a825dd6566c src/world/field-stubble.js
+e7fa073464b67126786b326f68abf5245127323b1520e71dea46f4a94e180e54 src/world/ilissos-margins.js
+473f53fc94860809fd7d0cfeac6eb51e9e5296b0dafc03dbdbbc17a18e6f121b src/world/pasture-scrub.js
+89614fdfb378105003a8478db2e4b209eacf7ff76f9e5159f2a99188182907b8 src/world/street-flora.js
+152f06911dfa3a1a87a5d9fa8f81bb5971546e1e22e0617e08920c7ae2384e02 src/world/vitex.js
+
+npm test in shared checkout
+ℹ tests 1964
+ℹ pass 1946
+ℹ fail 17
+ℹ skipped 1
+ℹ duration_ms 266870.202125
+test at test/athens-timeline.test.mjs:68:1
+  Error: Stale visual index · run node tools/athens.mjs timeline
+test at test/bridge-display.test.mjs:60:1
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+test at test/door-fittings.test.mjs:11:1
+  AssertionError [ERR_ASSERTION]: only the timber lining may project into the door at house-of-nikias,-0.97,2.5700000000000003
+test at test/grain-live.test.mjs:36:1
+  AssertionError [ERR_ASSERTION]: Atlas differs from the lane register
+test at test/household-barriers.test.mjs:24:1
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+test at test/household-barriers.test.mjs:56:1
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+test at test/household-walk-map.test.mjs:60:1
+test at test/household-walk-map.test.mjs:78:1
+  Error: Command failed: /opt/homebrew/Cellar/node/25.1.0/bin/node docs/coordination/evidence/provision-atlas-plot.mjs
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+test at test/household-walk-map.test.mjs:90:1
+test at test/household-walk-map.test.mjs:119:1
+test at test/kerameikos-yard.test.mjs:255:1
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+test at test/parthenon-drapery.test.mjs:7:1
+  AssertionError [ERR_ASSERTION]: change outside the Hebe cast
+test at test/parthenon.test.mjs:508:1
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+test at test/peripatos-herm.test.mjs:23:1
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+test at test/porch-layout.test.mjs:69:1
+  AssertionError [ERR_ASSERTION]: house-of-nikias
+test at test/tree-coverage.test.mjs:245:11
+  AssertionError [ERR_ASSERTION]: planting in panathenaic_way at -362.7392883300781,-524.8400268554688
+
+Original botany modules on affected files
+ℹ tests 93
+ℹ pass 76
+ℹ fail 17
+ℹ skipped 0
+ℹ duration_ms 11081.334917
+test at test/athens-timeline.test.mjs:68:1
+  Error: Stale visual index · run node tools/athens.mjs timeline
+test at test/bridge-display.test.mjs:60:1
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+test at test/door-fittings.test.mjs:11:1
+  AssertionError [ERR_ASSERTION]: only the timber lining may project into the door at house-of-nikias,-0.97,2.5700000000000003
+test at test/grain-live.test.mjs:36:1
+  AssertionError [ERR_ASSERTION]: Atlas differs from the lane register
+test at test/household-barriers.test.mjs:24:1
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+test at test/household-barriers.test.mjs:56:1
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+test at test/household-walk-map.test.mjs:60:1
+test at test/household-walk-map.test.mjs:78:1
+  Error: Command failed: /opt/homebrew/Cellar/node/25.1.0/bin/node docs/coordination/evidence/provision-atlas-plot.mjs
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+test at test/household-walk-map.test.mjs:90:1
+test at test/household-walk-map.test.mjs:119:1
+test at test/kerameikos-yard.test.mjs:255:1
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+test at test/parthenon-drapery.test.mjs:7:1
+  AssertionError [ERR_ASSERTION]: change outside the Hebe cast
+test at test/parthenon.test.mjs:508:1
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+test at test/peripatos-herm.test.mjs:23:1
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+test at test/porch-layout.test.mjs:69:1
+  AssertionError [ERR_ASSERTION]: house-of-nikias
+test at test/tree-coverage.test.mjs:245:11
+  AssertionError [ERR_ASSERTION]: planting in panathenaic_way at -362.7392883300781,-524.8400268554688

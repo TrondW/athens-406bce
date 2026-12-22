@@ -1,17 +1,34 @@
 # Athens botanical field book · 22 December 2026 UTC
 
-[Compare photographs at full size](PLANTS-OVERNIGHT.html) · [All frame times](../visual-review/bot1222/walks.html) · [Dated August comparisons](PLANTS-ATTICA.md) · [Plant register](../PlantLibrary.html) · [Reviews and pending timeline entries](../visual-review/bot1222/posts/README.md) · [Timeline](timeline.html) · [Local list of new references](PLANTS-SOURCES.tsv)
+[Compare photographs at full size](PLANTS-OVERNIGHT.html) · [Search 107 studies](../visual-review/bot1222/studies.html) · [All frame times](../visual-review/bot1222/walks.html) · [Dated August comparisons](PLANTS-ATTICA.md) · [Plant register](../PlantLibrary.html) · [Reviews and pending timeline entries](../visual-review/bot1222/posts/README.md) · [Timeline](timeline.html) · [Local list of new references](PLANTS-SOURCES.tsv)
+
+> **Handoff, 22 December 2026.** The botany agent stopped at 08:56 Pacific, after the leek rows. The auditor reviewed and committed its work. The plant models, tests and written record are in git, with the pictures in "Results at a glance", the two companion reports and the last two study sheets. The rest of the evidence, about 2 GB in `docs/visual-review/bot1222`, stays in the working folder on Loadstar, so links to it only open there. Lines below that say nothing was committed describe the state before this note.
 
 Late August 406 BCE. All model shapes, colours, growth stages and local abundance below are conjectural. Modern photographs inform morphology only. No outside assets incorporated. Plant positions, the city plan and public access are outside this pass. The references list is ready for notebook review. Uploading the sources and updating the shared history log fall outside the plant-only write scope.
 
+**Use the files in this checkout.** A concurrent city commit, `86f8232` at 14:14 UTC, matches 14 of the 17 plant files now in the field book. It captured an earlier arbour draft, the first leek model, the original vineyard file and a report without its images. See the [source comparison](#source-comparison). The later corrections, the [overnight regression tests](../../test/plant-overnight.test.mjs), local comparisons and field evidence need to stay together at handoff. I did not commit, publish or change that snapshot.
+
+[Compare the arbour approaches](../visual-review/bot1222/arbours.html) · [Walk under the canopy](../visual-review/bot1222/arbour-walks.html) · [Inspect the embedded forms](PLANTS-EMBEDDED.md) · [Check the unfinished species list](../PLANT_TODO.md)
+
+## Morning handoff
+
+The seven priority families are photographed and reviewed. I also catalogued plants made inside scenes, then worked on market fruit, street grasses, jars, wall climbers, arbours the shared grape leaf and the height and folds of young leeks. [The full sheet](../visual-review/bot1222/full-08.jpg) grew from 61 to 107 illustrated forms. Of the original 61 photographs, 39 now differ. The other 46 studies are first views of forms missing from the earlier sheet.
+
+**The [combined walk](#combined-walk) remains outside the frame budget.** This was the last whole circuit before the [final leek correction](#15--leek-fans). Both versions passed 61 of 80 legs. The mean was 45.98 fps before and 45.89 after. The revised run reached 13.64 fps on its slowest leg. There were 21 moving frames above 100 ms, up from 15. The slowest revised moving frame took 266.7 ms. The three misses specific to this circuit with revised plants were at the Limnai gate and the theatre. At the [Nikias porch](#why-the-porch-paused), shader checks on the interior accounted for roughly three quarters of the longest render on all four first visits.
+
+Start at [the well square](PLANTS-OVERNIGHT.html#trial-well), [a shaded lane](PLANTS-OVERNIGHT.html#trial-roof), [the river](PLANTS-OVERNIGHT.html#trial-river-recede) or [the vineyard](PLANTS-OVERNIGHT.html#trial-mask). Drag the divider. Open **Walk timing** under a photograph, then select a phase to see its frame intervals. The [plant studies](../visual-review/bot1222/studies.html) show each form in the same morning light. A link under the photograph leads to the source module.
+
 ## Decisions for the owner
 
-1. **Shared files.** The [inventory of scene plants](PLANTS-EMBEDDED.md) identifies 29 forms in 17 files. Their library entries let us find them. Some also have a live study. Moving the remaining geometry needs a handoff with the scene owners. I suggest starting with bankside reeds and the overlapping street grass at the Ilissos.
-2. **Trees and banks.** Ask the layout owner to assign suitable yards to the fig study, retaining the moisture requirement for planes. The [806 mixed courtyards](plant-holds79.md) cannot all be identified as figs. I also requested smaller gaps between damp bankside clumps. The placement owner should limit them to the appropriate wet band.
+1. **Shared files.** The [inventory of scene plants](PLANTS-EMBEDDED.md) identifies 29 forms in 17 files outside the original plant list. Their library entries let us find them. Some also have a live study. Moving the remaining geometry needs a handoff with the scene owners. I suggest starting with bankside reeds and the overlapping street grass at the Ilissos.
+2. **Trees and banks.** Ask the layout owner to assign suitable yards to the fig study, retaining the moisture requirement for planes. The [806 plane substitutes in courtyards and wild groups](plant-holds79.md) cannot all be identified as figs. I also requested smaller gaps between damp bankside clumps. The placement owner should limit them to the appropriate wet band.
+
+3. **Timing and access.** I recommend a dedicated, quiet field slot for the wall, hill streets and Nikias first approach. The mixed results below need a renderer owner and the affected scene owners. Keep the modern pot on hold. No asset purchases or downloads are requested.
 
 ### What still blocks city approval
 
 * **On foot.** Start with the [jar survey](../visual-review/bot1222/doorways.html), [mapped wall roots](../visual-review/bot1222/climbers.html), the buried fruit basket at the Eridanos, grass through an Agora cart and its pots, shrubs in gate approaches, thyme at the stairs, and the visible plane seam. The board has the positions. The caper on the Panathenaic Way still fails the tree-clearance test.
+* **Catalogue.** The independent reader passed the [82 forms illustrated at the catalogue review](PLANTS-EMBEDDED.md). The inventory added studies and located scene builders. It did not change their in-city appearance. The colour map of the grass under the Ilissos trees still draws black triangles. The [normal view](../visual-review/bot1222/ilissos-scan-0-on.jpg) and [temporary plain colour](../visual-review/bot1222/ilissos-scan-0-solid.jpg) show the difference.
 * **Performance.** [Recorded walks](../visual-review/bot1222/walks.html) keep failed passes and retests separate. Several routes missed 30 fps or 100 ms. The city still needs work on the abrupt admission of whole groups. [Follow five wall plants through the detail change](../visual-review/bot1222/climber-walks.html) in both directions.
 * **Coordination.** A changed masonry photograph blocks new timeline entries. The [dated submissions](../visual-review/bot1222/posts/README.md) preserve the images and reviews until the timeline owner restores a consistent record. A passed model is not approval of the street, frame budget or historical identification.
 
@@ -32,6 +49,8 @@ Select a family to move the divider between the original and revised views. Phot
 | [Street grasses](PLANTS-OVERNIGHT.html#grass-summit) | [![Before, Street grasses](../visual-review/bot1222/drywalk-before-0-0.jpg)](../visual-review/bot1222/drywalk-before-0-0.jpg) | [![After, Street grasses](../visual-review/bot1222/drywalk-after-0-0.jpg)](../visual-review/bot1222/drywalk-after-0-0.jpg) | [58.6 fps · 33.4 ms](../visual-review/bot1222/drywalk-after-0.json) | [47.6 fps · 66.7 ms](../visual-review/bot1222/drywalk-after-1.json) | Five forms and timing passed. Grass still intersects a basket and two jars beside the Agora cart. |
 | [Doorway jars](PLANTS-OVERNIGHT.html#door-herbs) | [![Before, Doorway jars](../visual-review/bot1222/feet-before-0-4.jpg)](../visual-review/bot1222/feet-before-0-4.jpg) | [![After, Doorway jars](../visual-review/bot1222/feet-final-0-4.jpg)](../visual-review/bot1222/feet-final-0-4.jpg) | [55.3 fps · 33.4 ms](../visual-review/bot1222/doors-final-0.json) | [52.5 fps · 33.4 ms](../visual-review/bot1222/doors-final-1.json) | Plants passed on retest. Stair and paving placement returned twice. One longer approach missed timing. |
 | [Wall climbers](PLANTS-OVERNIGHT.html#door-narrow) | [![Before, Wall climbers](../visual-review/bot1222/wall-edge-old-0-1.jpg)](../visual-review/bot1222/wall-edge-old-0-1.jpg) | [![After, Wall climbers](../visual-review/bot1222/wall-edge-new-0-1.jpg)](../visual-review/bot1222/wall-edge-new-0-1.jpg) | [32.4 fps · 66.7 ms](../visual-review/bot1222/wall-door-after-0.json) | [51.7 fps · 50.0 ms](../visual-review/bot1222/door-far-new-1.json) | Five models, clearance, colour and timing passed on retest. Root placement and shadow changes remain open after two returns. |
+| [Lane arbours](PLANTS-OVERNIGHT.html#roof-grape) | [![Before, Lane arbours](../visual-review/bot1222/arbours-control-0-2.jpg)](../visual-review/bot1222/arbours-control-0-2.jpg) | [![After, Lane arbours](../visual-review/bot1222/arbours-revised-0-2.jpg)](../visual-review/bot1222/arbours-revised-0-2.jpg) | [**25.2 fps · 83.4 ms**](../visual-review/bot1222/arbours-revised-0.json) | [31.0 fps · 50.1 ms](../visual-review/bot1222/arbours-revised-1.json) | All 24 forms passed. Timing and existing posts, rooting and water access remain open after two returns. |
+| [Vineyard leaves](PLANTS-OVERNIGHT.html#wine-leaf) | [![Before, Vineyard leaves](../visual-review/bot1222/mask-final-0-12.jpg)](../visual-review/bot1222/mask-final-0-12.jpg) | [![After, Vineyard leaves](../visual-review/bot1222/mask-final-0-13.jpg)](../visual-review/bot1222/mask-final-0-13.jpg) | [**23.2 fps · 66.7 ms**](../visual-review/bot1222/mask-final-0.json) | [**11.8 fps · 266.7 ms**](../visual-review/bot1222/mask-final-1.json) | Grape leaves passed. Every approach to the east wall missed 30 fps. The first arrival at the Nikias porch still stalls after two reviews. |
 
 <!-- END FIELD INDEX -->
 
@@ -382,7 +401,7 @@ The Stamata harvest pictures were **published** on 28 August 2012. The photograp
 
 ### Vineyard and pergolas
 
-The vineyard and porch sprigs use one 192-pixel mask. Four blades merge and their edges step at close range. Automatic approval review blocked an edit to `grapeLeafMap()` in `src/city/vineyard.js` because the same file builds the vineyard. The [plant library](../../src/plants/library.js) names the mask. At 13:50 UTC the owner authorised changing the function alone. These first measurements predate that permission.
+The vineyard and porch sprigs use one 192-pixel mask. Four blades merge and their edges step at close range. Automatic approval review blocked an edit to `grapeLeafMap()` in `src/city/vineyard.js` because the same file builds the vineyard. The [plant library](../../src/plants/library.js) names the mask. At 13:50 UTC the owner authorised changing the function alone. These first measurements predate that permission. The field book returns to the authorised mask in section 14.
 
 On the original east-facing view, [an additional four walks](../visual-review/bot1222/vine-time-old-0.json) alternated intact, suppressed, suppressed, intact draws. In two intact frames 82,679 of 17.36–17.38 million submitted triangles came from vineyard stock, fruit, foliage and soil contacts. The intact runs gave 17.26–17.97 fps. The two runs suppressing these draws gave 16.04–17.53 fps. This diagnostic only shows that excluding the vineyard did not recover 30 fps on that route. No model was removed from the project. The diagnostic [intact view](../visual-review/bot1222/vine-time-old-0-0.jpg) and [comparison](../visual-review/bot1222/vine-time-old-0-1.jpg) are separate from the following ordinary, unmodified walks.
 
@@ -1051,3 +1070,723 @@ The [13 August rose photograph](https://www.inaturalist.org/observations/1306257
 
 The [Michigan description and photographs](https://climbers.lsa.umich.edu/lathyrus-latifolius/) give paired 4–9 cm leaflets, branched tendrils, winged stems, racemes and flat pods. [NC State](https://plants.ces.ncsu.edu/plants/lathyrus-latifolius/) describes trellised growth to about 3 m. This is an unusually ambitious span for a pea. The [Attica search](PLANTS-ATTICA.md) found no matching August pea record. The full roof, flowering date and species analogy remain a D20 artistic choice. The closest alternative for a strict historical pass is to reduce pea roofs in the plan in favour of grapes. The botany pass has kept the assigned plants.
 
+
+### Comparing the two details
+
+The original flowers, leaves and timber were generated separately. Look from the [street](../visual-review/bot1222/arbours-control-0-1.jpg) at the light through a rose roof, then directly [under the pea](../visual-review/bot1222/arbours-control-1-0.jpg). Many blossoms have no stalk at all. I kept the stock axes, pole dimensions, materials, location, random seeds and measured top of each span and distance. The 26-card [first revision](../visual-review/bot1222/arbours-after.jpg) trains a leader along the frame and a pair of arms over each of the seven beams. The canopy carries different grape lobes, rose leaflets and paired pea leaves. Tips catch light, the blades turn, bunches hang beneath the arms and the colour comes from the existing plant palettes. Near and distant foliage use the same sequence of growth points.
+
+My first geometry check found a continuous path to the earth for every plant face. A stricter comparison of the exact sets of soil points found six in the reduced form and nine in the close one. Both forms now keep both faces of the base of each stock. The first [slope screen](../visual-review/bot1222/arbours-ground.json) also found a **lower** central clearance than the original at some of the steepest sites. I trained the central shoots along the trellis and retained the longest cascades at the sides. This is a library rule for every span.
+
+[Before](../visual-review/bot1222/arbours-before.jpg) · [Revised](../visual-review/bot1222/arbours-final.jpg) · [Detailed comparison sheet](../visual-review/bot1222/arbours-final-detail.jpg) · [Revised meshes](../visual-review/bot1222/arbours-geometry-final.json)
+
+The table compares vegetation only for shape and area. Triangle counts include the original 328 timber triangles. Each of the 24 meshes agrees byte for byte with the corresponding original timber positions, colours and normals, and reproduces the top at Float32 precision. Every revised face is attached at shared vertices and has a nonzero area with matching winding and normals. The projection uses 25 mm samples, then sums them into 100 mm cells. Overlap divides the sum of the smaller cover in each cell by the sum of the larger cover, near versus distant. The upward projection clips to 2 m either side of the cross axis. The last column is the lowest local plant vertex across the middle 1.24 m, taking both details. It excludes terrain, paving and structures.
+
+| Roof | Near faces | Distant faces | Front overlap % | Overhead overlap % | Near cover from below m² | New centre height m |
+|---|---:|---:|---:|---:|---:|---:|
+| vine 2.6 m | 34240 → 20504 | 1114 → 3958 | 48.2 → 84.2 | 61.7 → 89.8 | 9.73 → 8.31 | 2.76 |
+| vine 3 m | 34240 → 23124 | 1114 → 4532 | 46.1 → 87.1 | 56.4 → 89.0 | 10.63 → 9.80 | 2.77 |
+| vine 3.4 m | 34240 → 22412 | 1114 → 4614 | 45.1 → 87.0 | 52.6 → 89.2 | 11.25 → 10.41 | 2.77 |
+| vine 3.6 m | 34240 → 27528 | 1114 → 5024 | 42.9 → 85.4 | 53.4 → 88.6 | 11.80 → 11.31 | 2.77 |
+| rose 2.6 m | 52549 → 32429 | 3904 → 4491 | 50.0 → 78.9 | 38.9 → 86.7 | 8.56 → 6.75 | 2.98 |
+| rose 3 m | 52924 → 36122 | 4204 → 4966 | 49.6 → 76.9 | 37.2 → 86.2 | 9.30 → 7.91 | 3.03 |
+| rose 3.4 m | 54199 → 40432 | 4234 → 5524 | 48.4 → 77.9 | 36.7 → 86.4 | 9.91 → 8.69 | 3.01 |
+| rose 3.6 m | 55624 → 40050 | 4144 → 5476 | 44.6 → 77.4 | 34.0 → 86.1 | 10.07 → 8.78 | 2.96 |
+| pea 2.6 m | 67099 → 36058 | 4804 → 6672 | 51.4 → 76.1 | 43.4 → 83.5 | 9.40 → 6.62 | 2.96 |
+| pea 3 m | 66724 → 39850 | 5284 → 7344 | 49.4 → 75.9 | 43.2 → 83.4 | 10.17 → 7.34 | 2.92 |
+| pea 3.4 m | 68299 → 43878 | 5074 → 8122 | 50.2 → 76.9 | 38.7 → 83.2 | 10.93 → 8.01 | 3.00 |
+| pea 3.6 m | 65674 → 45604 | 4924 → 8200 | 47.8 → 77.5 | 38.4 → 82.7 | 11.07 → 8.67 | 2.96 |
+
+### The slope and the actual doors
+
+The [ground screen](../visual-review/bot1222/arbours-floor.json) used the public-place transform and core triangle height. It sampled the inside 1.24 m in strips 125 mm along the lane and 500 mm across. Clearance from terrain to the detailed plant fell below 1.8 m at 19 old roofs and zero in this revision. Two retained less than 2.1 m, with estimates of 1.874 m near a [wall cap on a steep street](../visual-review/bot1222/lane-doors-control-0-0.jpg) and 1.932 m below a [landing above the canopy](../visual-review/bot1222/lane-doors-control-0-1.jpg). The pole at the first site passes into the cap. The timber extends 900 mm below its origin. Eight of 956 post centres have a greater fall to the mesh. The screen excludes raised roads and steps. This is a list of places to inspect.
+
+Forty-four post centres were within 450 mm of a planned frontage axis. An actual entrance may be off-centre, as at [Kollytos 2-4959](../visual-review/bot1222/lane-doors-control-0-2.jpg). I checked all 7,954 modelled front doors and transformed every triangle for each of the 287 roof and door pairs within five metres. The [entrance results](../visual-review/bot1222/arbour-entrances.json) count intersections in a 600 mm wide strip from the threshold out 920 mm, up to 2.05 m high. A plant touching this test volume need not block a person. It is a useful warning to avoid the approach. **Thirty-eight pairs intersect the existing timber.** A [Kydathenaion door](../visual-review/bot1222/lane-doors-control-0-3.jpg) shows why that matters.
+
+The original detailed and distant plants reached the strip on 94 and 79 pairs respectively. The first field revision had 87 and 81, but it introduced 13 cases clear in both original forms. These need a second pass. I sent the screen, the visible counterexample and the confirmed post to the board.
+
+### First walk and timing
+
+The first camera launch [timed out at startup](../visual-review/bot1222/arbours-before-0.json) during heavy load, with no motion sample. I restarted with fresh filenames. The repeated 15 near poses match exactly, including settled eye position. All 30 near legs on each version are retained. Twelve original and five revised legs fell below 30 fps. The highest revised moving frame at 149.9 ms occurred on retreat at the narrow rose lane. Counts include periods with other Chrome activity. Some prototype checks overlapped preparation and an early control stop. The shared host is a limitation. The comparison below includes the three longer approaches and retreats.
+
+
+| Capture | Field views | Moving fps | Worst moving ms | Settling ms | Shortest leg m | Errors |
+|---|---|---:|---:|---:|---:|---:|
+| [arbours-control architecture](../visual-review/bot1222/arbours-control-0.json) | [12.85 h](../visual-review/bot1222/arbours-control-0-0.jpg) · [10.62 h](../visual-review/bot1222/arbours-control-0-1.jpg) · [15.1 h](../visual-review/bot1222/arbours-control-0-2.jpg) · [16.76 h](../visual-review/bot1222/arbours-control-0-3.jpg) · [14.1 h](../visual-review/bot1222/arbours-control-0-4.jpg) · [8.55 h](../visual-review/bot1222/arbours-control-0-5.jpg) · [12.75 h](../visual-review/bot1222/arbours-control-0-6.jpg) · [16.8 h](../visual-review/bot1222/arbours-control-0-7.jpg) · [8.25 h](../visual-review/bot1222/arbours-control-0-8.jpg) | 13.6–60 | 133.4 | 449.9 | 11.2 | 0 |
+| [arbours-control inhabited](../visual-review/bot1222/arbours-control-1.json) | [9.25 h](../visual-review/bot1222/arbours-control-1-0.jpg) · [16.05 h](../visual-review/bot1222/arbours-control-1-1.jpg) · [11.1 h](../visual-review/bot1222/arbours-control-1-2.jpg) · [12.55 h](../visual-review/bot1222/arbours-control-1-3.jpg) · [16.72 h](../visual-review/bot1222/arbours-control-1-4.jpg) · [11.6 h](../visual-review/bot1222/arbours-control-1-5.jpg) | 23.4–60 | 83.3 | 83.3 | 11.2 | 0 |
+| [arbours-after architecture](../visual-review/bot1222/arbours-after-0.json) | [12.85 h](../visual-review/bot1222/arbours-after-0-0.jpg) · [10.62 h](../visual-review/bot1222/arbours-after-0-1.jpg) · [15.1 h](../visual-review/bot1222/arbours-after-0-2.jpg) · [16.76 h](../visual-review/bot1222/arbours-after-0-3.jpg) · [14.1 h](../visual-review/bot1222/arbours-after-0-4.jpg) · [8.55 h](../visual-review/bot1222/arbours-after-0-5.jpg) · [12.75 h](../visual-review/bot1222/arbours-after-0-6.jpg) · [16.8 h](../visual-review/bot1222/arbours-after-0-7.jpg) · [8.25 h](../visual-review/bot1222/arbours-after-0-8.jpg) | 18.5–60 | 149.9 | 100 | 11.2 | 0 |
+| [arbours-after inhabited](../visual-review/bot1222/arbours-after-1.json) | [9.25 h](../visual-review/bot1222/arbours-after-1-0.jpg) · [16.05 h](../visual-review/bot1222/arbours-after-1-1.jpg) · [11.1 h](../visual-review/bot1222/arbours-after-1-2.jpg) · [12.55 h](../visual-review/bot1222/arbours-after-1-3.jpg) · [16.72 h](../visual-review/bot1222/arbours-after-1-4.jpg) · [11.6 h](../visual-review/bot1222/arbours-after-1-5.jpg) | 19.5–60 | 83.2 | 66.6 | 11.2 | 0 |
+| [arbour-range-control architecture](../visual-review/bot1222/arbour-range-control-0.json) | [12.64 h](../visual-review/bot1222/arbour-range-control-0-0.jpg) · [10.3 h](../visual-review/bot1222/arbour-range-control-0-1.jpg) · [15.1 h](../visual-review/bot1222/arbour-range-control-0-2.jpg) | 19.6–48.4 | 66.7 | 66.7 | 12.2 | 0 |
+| [arbour-range-after architecture](../visual-review/bot1222/arbour-range-after-0.json) | [12.64 h](../visual-review/bot1222/arbour-range-after-0-0.jpg) · [10.3 h](../visual-review/bot1222/arbour-range-after-0-1.jpg) · [15.1 h](../visual-review/bot1222/arbour-range-after-0-2.jpg) | 18.4–44 | 83.4 | 50.1 | 12.4 | 0 |
+
+
+### What the first critic found
+
+**Returned at 14:34 UTC.** The angled sprays kept a continuous outline on approach. A walker underneath saw mostly leaves and sticks. Across ten matching pea and rose views, the critic measured a drop from 23.0% to 0.61% in pixels with a strong pink component. The sample in each 1440 × 810 image spanned x = 500–939 and y = 265–484 inclusive. It included every pixel with R − G > 20, B − G > 8 and B > R/2. This is a rough visibility check including background colour. A full June flush is implausible in this setting.
+
+[Clipping the living triangles to the entrance volume](../visual-review/bot1222/arbour-clip-first.json) showed why looking at the 13 new doors alone understated the risk. The detailed model reached 16 previously clear approaches and the distant 14. A lower shoot could also change an approach that previously held a few high leaves. The critic found three cases where foliage now crossed the centre and reached below 1.8 m. These are minimum heights anywhere in each 600 mm wide strip. The nearest point to the centre can be on another triangle.
+
+| Approach | Original near / far | First revision near / far | Corrected near / far |
+|---|---|---|---|
+| Limnai 1-54, entry 0 | 1.837 / 2.003 m | 1.331 / 1.393 m | 1.919 m / clear |
+| Limnai 1-273, entry 1 | clear / 1.958 m | 1.529 / 1.588 m | both clear |
+| Melite 1-2800, entry 0 | both clear | 1.554 / 1.594 m | both clear |
+| Melite 1-2822, entry 1 | 1.948 m / clear | 1.365 / 1.362 m | both clear |
+
+### Training the side shoots
+
+The low stems now follow the inside of each upright. Short pairs of leaves turn towards the lane and the eaves carry shorter spurs. The flowers on the central arms have two connected stalk segments that dip into light below the crosspieces. The drop shortens at narrow spans and at the ends where the street can rise. Sunlit outer leaves are warmer, the long axes turn in shallow waves and a few darker hips or pods remain. These are conjectural training choices.
+
+The [second clipping run](../visual-review/bot1222/arbour-clip-revised.json) found **35 detailed and 31 distant** living contacts out of the same 287 nearby pairs, down from 94 and 79. Neither level touches a new entrance. At Limnai 1-54 the nearest affected part is 263 mm off the centreline. A [fixed model-space regression](../../test/plant-overnight.test.mjs) reproduces the 20 unique approaches that gained a contact at one or both levels, plus this high threshold. Over the [centre strip](../visual-review/bot1222/canopy-floor.json), the lowest estimated headroom is now 1.858 m and 1.860 m at the two detail levels. Four roofs remain under 2.1 m at each level. These estimates use bare terrain.
+
+Existing conflicts still matter. At Limnai 1-549 the masonry and timber owner should inspect the 27 timber faces and distant growth 1.756 m above the approach. At North Gate 1-2319 the distant living growth starts lower but stays 265 mm from the centre. At Kydathenaion 2-3860 the rose stock sits close to the edge of a strip already crossed by ten timber triangles. No plot, upright or street moved.
+
+[Study before](../visual-review/bot1222/arbours-before-detail.jpg) · [First review](../visual-review/bot1222/arbours-final-detail.jpg) · [Revised study](../visual-review/bot1222/canopy-revised-detail.jpg) · [Official sheet](../visual-review/bot1222/canopy-revised.jpg) · [Measured geometry](../visual-review/bot1222/canopy-geometry.json)
+
+The corrected models keep the original positions, seed strings, y extents and all 328 timber triangles. The two focused tests passed. Across the brief and related tests, 121 of 123 passed. The remaining two are the known Panathenaic Way planting and parent test. That exclusion is still in force. The controls below are the original lane arbours.
+
+| Canopy and span | Detailed faces | Distant faces | Front overlap % | Underneath overlap % | Shade area m² | Headroom in model m |
+|---|---:|---:|---:|---:|---:|---:|
+| vine 2.6 m | 34240 → 20504 | 1114 → 3958 | 48.2 → 82.5 | 61.7 → 89.9 | 9.73 → 7.39 | 2.76 |
+| vine 3 m | 34240 → 23124 | 1114 → 4532 | 46.1 → 87.4 | 56.4 → 89.7 | 10.63 → 8.57 | 2.77 |
+| vine 3.4 m | 34240 → 22412 | 1114 → 4614 | 45.1 → 89.9 | 52.6 → 89.5 | 11.25 → 9.22 | 2.80 |
+| vine 3.6 m | 34240 → 26716 | 1114 → 4990 | 42.9 → 85.7 | 53.4 → 90.0 | 11.80 → 10.07 | 2.76 |
+| rose 2.6 m | 52549 → 32797 | 3904 → 4675 | 50.0 → 78.1 | 38.9 → 86.9 | 8.56 → 6.03 | 2.83 |
+| rose 3 m | 52924 → 36602 | 4204 → 5206 | 49.6 → 80.9 | 37.2 → 86.7 | 9.30 → 6.74 | 2.75 |
+| rose 3.4 m | 54199 → 40968 | 4234 → 5792 | 48.4 → 79.5 | 36.7 → 86.9 | 9.91 → 7.53 | 2.73 |
+| rose 3.6 m | 55624 → 40626 | 4144 → 5764 | 44.6 → 79.6 | 34.0 → 86.2 | 10.07 → 7.79 | 2.72 |
+| pea 2.6 m | 67099 → 36174 | 4804 → 6770 | 51.4 → 76.7 | 43.4 → 83.1 | 9.40 → 5.97 | 2.77 |
+| pea 3 m | 66724 → 39994 | 5284 → 7464 | 49.4 → 80.0 | 43.2 → 83.0 | 10.17 → 6.51 | 2.73 |
+| pea 3.4 m | 68299 → 43790 | 5074 → 8174 | 50.2 → 78.0 | 38.7 → 82.1 | 10.93 → 7.14 | 2.65 |
+| pea 3.6 m | 65674 → 45984 | 4924 → 8414 | 47.8 → 79.5 | 38.4 → 82.6 | 11.07 → 7.68 | 2.61 |
+
+### Revisiting the street
+
+The [same ten camera windows](../visual-review/bot1222/canopy-flower-colour.json) reproduced the critic's original 222,578 pixels and first revision's 5,944. The correction raised the count in all ten views to 18,478 combined, 1.91% of the sample. Look at [the gap between the crosspieces](PLANTS-OVERNIGHT.html#roof-flower) and the [rose seen from underneath](PLANTS-OVERNIGHT.html#roof-rose-below). The new late bloom is intentionally restrained. Angular leaves remain visible from directly below.
+
+All 15 near views matched the original eye coordinates and sun settings. Architecture averaged 43.90 fps in motion with a 25.16 fps minimum and 83.4 ms peak. Five of 18 legs and two of nine holds missed 30 fps. Four of those five moving legs had three Chrome processes counted at the end of the route. These counts include the desktop browser. The inhabited routes averaged 55.16 fps with a 30.97 fps minimum and 50.1 ms moving peak. All 12 inhabited legs passed.
+
+| Capture | Field views | Moving fps | Worst moving ms | Settling ms | Shortest leg m | Errors |
+|---|---|---:|---:|---:|---:|---:|
+| [arbours-revised architecture](../visual-review/bot1222/arbours-revised-0.json) | [12.85 h](../visual-review/bot1222/arbours-revised-0-0.jpg) · [10.62 h](../visual-review/bot1222/arbours-revised-0-1.jpg) · [15.1 h](../visual-review/bot1222/arbours-revised-0-2.jpg) · [16.76 h](../visual-review/bot1222/arbours-revised-0-3.jpg) · [14.1 h](../visual-review/bot1222/arbours-revised-0-4.jpg) · [8.55 h](../visual-review/bot1222/arbours-revised-0-5.jpg) · [12.75 h](../visual-review/bot1222/arbours-revised-0-6.jpg) · [16.8 h](../visual-review/bot1222/arbours-revised-0-7.jpg) · [8.25 h](../visual-review/bot1222/arbours-revised-0-8.jpg) | 25.2–60 | 83.4 | 83.4 | 11.2 | 0 |
+| [arbours-revised inhabited](../visual-review/bot1222/arbours-revised-1.json) | [9.25 h](../visual-review/bot1222/arbours-revised-1-0.jpg) · [16.05 h](../visual-review/bot1222/arbours-revised-1-1.jpg) · [11.1 h](../visual-review/bot1222/arbours-revised-1-2.jpg) · [12.55 h](../visual-review/bot1222/arbours-revised-1-3.jpg) · [16.72 h](../visual-review/bot1222/arbours-revised-1-4.jpg) · [11.6 h](../visual-review/bot1222/arbours-revised-1-5.jpg) | 31–60 | 50.1 | 66.5 | 11.1 | 0 |
+
+
+### Through the change in detail
+
+[Step through 96 photographs](../visual-review/bot1222/arbour-walks.html) · [Actual transitions and timing windows](../visual-review/bot1222/canopy-switch.json)
+
+All three 32 m positions matched exactly. The camera crossed to the close mesh at 29.18–29.93 m and back at 36.05–36.32 m. In the eleven frames centred on each change the largest recorded interval was 50.1 ms, down from 66.7 ms on the original. The two 3.6 m vine legs averaged 24.22 and 25.55 fps. The other four legs cleared 30 fps. Separate untimed sequences show the transition. The corresponding vine photographs can be as much as 1.052 m apart. Use the distance shown on each image when comparing movement.
+
+| Capture | Field views | Moving fps | Worst moving ms | Settling ms | Shortest leg m | Errors |
+|---|---|---:|---:|---:|---:|---:|
+| [arbour-range-revised architecture](../visual-review/bot1222/arbour-range-revised-0.json) | [12.64 h](../visual-review/bot1222/arbour-range-revised-0-0.jpg) · [10.3 h](../visual-review/bot1222/arbour-range-revised-0-1.jpg) · [15.1 h](../visual-review/bot1222/arbour-range-revised-0-2.jpg) | 24.2–44.2 | 66.7 | 66.7 | 12.3 | 0 |
+
+
+### A post at the threshold
+
+See [Kydathenaion 1-1693](PLANTS-OVERNIGHT.html#roof-post). The stock follows the upright closely, and the upright itself passes in front of the door. At [Kollytos](PLANTS-OVERNIGHT.html#roof-wall) the actual door misses the post even though the planned frontage line meets it.
+
+Two moving legs exceeded 100 ms on the four [revised entrance walks](../visual-review/bot1222/lane-doors-revised-0.json). On the retreat at site 15, a 133.4 ms interval coincided with a 132.8 ms city draw of 3.29 million triangles. The approach at 76 had a 333.3 ms interval and a 339.4 ms city draw of 7.90 million triangles. In both samples, update measured about 0.3 ms. These stages include geometry submissions, graphics driver waits and work on other parts of the city. They do not isolate the arbours. The original eight entrance legs in this group had a maximum interval of 50 ms. The first revision peaked at 66.7 ms.
+
+
+| Capture | Field views | Moving fps | Worst moving ms | Settling ms | Shortest leg m | Errors |
+|---|---|---:|---:|---:|---:|---:|
+| [lane-doors-control architecture](../visual-review/bot1222/lane-doors-control-0.json) | [15.05 h](../visual-review/bot1222/lane-doors-control-0-0.jpg) · [9.8 h](../visual-review/bot1222/lane-doors-control-0-1.jpg) · [12.2 h](../visual-review/bot1222/lane-doors-control-0-2.jpg) · [10.4 h](../visual-review/bot1222/lane-doors-control-0-3.jpg) | 50.6–60 | 50 | 33.4 | 8.7 | 0 |
+| [lane-doors-after architecture](../visual-review/bot1222/lane-doors-after-0.json) | [15.05 h](../visual-review/bot1222/lane-doors-after-0-0.jpg) · [9.8 h](../visual-review/bot1222/lane-doors-after-0-1.jpg) · [12.2 h](../visual-review/bot1222/lane-doors-after-0-2.jpg) · [10.4 h](../visual-review/bot1222/lane-doors-after-0-3.jpg) | 30.3–48.4 | 66.7 | 66.7 | 9 | 0 |
+| [lane-doors-revised architecture](../visual-review/bot1222/lane-doors-revised-0.json) | [15.05 h](../visual-review/bot1222/lane-doors-revised-0-0.jpg) · [9.8 h](../visual-review/bot1222/lane-doors-revised-0-1.jpg) · [12.2 h](../visual-review/bot1222/lane-doors-revised-0-2.jpg) · [10.4 h](../visual-review/bot1222/lane-doors-revised-0-3.jpg) | 44.2–60 | 333.3 | 66.7 | 8.7 | 0 |
+
+
+### Revisiting four new contacts
+
+The four focused close-ups at [Limnai 1-273](PLANTS-OVERNIGHT.html#roof-limnai), [Melite 1-2800](PLANTS-OVERNIGHT.html#roof-melite-rose), [Melite 1-2822](PLANTS-OVERNIGHT.html#roof-melite) and [Limnai 1-740](PLANTS-OVERNIGHT.html#roof-limit-24) had identical settled eyes for the original, first and corrected versions. The lowered side stems visible at the first review are now above or beside each doorway. Both levels cleared the measured strip at all four stops. The eight revised moving legs ran at 59.73–60 fps, with 33.3 ms the longest moving interval.
+
+| Capture | Field views | Moving fps | Worst moving ms | Settling ms | Shortest leg m | Errors |
+|---|---|---:|---:|---:|---:|---:|
+| [lane-strip-control architecture](../visual-review/bot1222/lane-strip-control-0.json) | [12.52 h](../visual-review/bot1222/lane-strip-control-0-0.jpg) · [15.21 h](../visual-review/bot1222/lane-strip-control-0-1.jpg) · [10.48 h](../visual-review/bot1222/lane-strip-control-0-2.jpg) · [11.86 h](../visual-review/bot1222/lane-strip-control-0-3.jpg) | 58.9–60 | 33.4 | 33.4 | 1.5 | 0 |
+| [lane-strip-first architecture](../visual-review/bot1222/lane-strip-first-0.json) | [12.52 h](../visual-review/bot1222/lane-strip-first-0-0.jpg) · [15.21 h](../visual-review/bot1222/lane-strip-first-0-1.jpg) · [10.48 h](../visual-review/bot1222/lane-strip-first-0-2.jpg) · [11.86 h](../visual-review/bot1222/lane-strip-first-0-3.jpg) | 60–60 | 16.8 | 33.4 | 1.5 | 0 |
+| [lane-strip-revised architecture](../visual-review/bot1222/lane-strip-revised-0.json) | [12.52 h](../visual-review/bot1222/lane-strip-revised-0-0.jpg) · [15.21 h](../visual-review/bot1222/lane-strip-revised-0-1.jpg) · [10.48 h](../visual-review/bot1222/lane-strip-revised-0-2.jpg) · [11.86 h](../visual-review/bot1222/lane-strip-revised-0-3.jpg) | 59.7–60 | 33.3 | 33.4 | 1.5 | 0 |
+
+
+### Posts, steps and stone
+
+[Inspect the 287 nearby entrances](../visual-review/bot1222/arbours.html) · [The centre rays](../visual-review/bot1222/canopy-surfaces.json) · [All route timings](../visual-review/bot1222/canopy-stats.json)
+
+The offline drawings show the exact intersections in plan and elevation. Select the close or distant form, then hide the timber to see which triangles belong to a plant. The six illustrated stops include both confirmed and cleared contacts. The drawing uses the original, first and revised geometry. Each millimetre coordinate was rounded after clipping and each face count and height range was compared with the saved measurements. A blank drawing says only that the approach missed the measured meshes.
+
+At each of ten stops I read the model matrix in the running city and cast vertical rays at all four upright centres. The static mesh test includes the road, steps, houses and boundary walls before any shader displacement. The first rays start 350 mm above the stock origin and finish 2.2 m below. This covers eight poles where the bare slope drops farther than their 900 mm buried length.
+
+| Site and pole | Bare terrain below pole end | Highest visible geometry at centre | Relation to stock origin |
+|---|---:|---|---:|
+| 8 · 0 | 54 mm | Yard wall | +82 mm |
+| 12 · 0 | 691 mm | Yard wall | −169 mm |
+| 47 · 3 | 255 mm | Yard wall | +78 mm |
+| 183 · 2 | 125 mm | Limestone street | −919 mm |
+| 188 · 3 | 239 mm | Stepped terrace | +179 mm |
+| 217 · 3 | 26 mm | Yard wall | +79 mm |
+| 220 · 3 | 598 mm | Plinth | −114 mm |
+| 221 · 3 | 247 mm | Ashlar wall | −32 mm |
+
+Seven axes meet existing architecture. At 12 the timber actually cuts through the wall cap. At 76 the step top is 305 mm above the plant origin at the post in front of the door. At 183, the centre of the post ends **19 mm above the paving**. The rising edge needs a separate check. On the uphill corner of site 12 a downward ray from 350 mm above the origin finds nothing. Both exceptions need a higher starting point and the actual outline of the post.
+
+The centre readings matched in the original and revised models. On these ten routes the original 20 moving legs averaged 57.50 fps. One exceeded 100 ms. The 20 revised legs averaged 59.42 fps with a minimum of 52.26 and peak interval of 33.4 ms. The maximum hold interval was 83.3 ms.
+
+Across [all 36 paired locations](../visual-review/bot1222/canopy-all.json) the original 72 moving legs averaged 46.81 fps. The 72 revised legs averaged 51.38 fps. Their p95 went from 50.0 to 33.4 ms. **Nine revised legs failed** against 16 original. Two of 36 revised holds failed against seven original. All 36 pairs matched the settled eye coordinates and configuration. These runs took place under variable load on a shared machine.
+
+
+| Capture | Field views | Moving fps | Worst moving ms | Settling ms | Shortest leg m | Errors |
+|---|---|---:|---:|---:|---:|---:|
+| [arbour-piers-control architecture](../visual-review/bot1222/arbour-piers-control-0.json) | [14.42 h](../visual-review/bot1222/arbour-piers-control-0-0.jpg) · [10.2 h](../visual-review/bot1222/arbour-piers-control-0-1.jpg) · [12.55 h](../visual-review/bot1222/arbour-piers-control-0-2.jpg) · [15.27 h](../visual-review/bot1222/arbour-piers-control-0-3.jpg) · [10.4 h](../visual-review/bot1222/arbour-piers-control-0-4.jpg) · [13.1 h](../visual-review/bot1222/arbour-piers-control-0-5.jpg) · [16.9 h](../visual-review/bot1222/arbour-piers-control-0-6.jpg) · [8.57 h](../visual-review/bot1222/arbour-piers-control-0-7.jpg) · [14.8 h](../visual-review/bot1222/arbour-piers-control-0-8.jpg) · [11.1 h](../visual-review/bot1222/arbour-piers-control-0-9.jpg) | 34.3–60 | 116.7 | 50 | 1.4 | 0 |
+| [arbour-piers-revised architecture](../visual-review/bot1222/arbour-piers-revised-0.json) | [14.42 h](../visual-review/bot1222/arbour-piers-revised-0-0.jpg) · [10.2 h](../visual-review/bot1222/arbour-piers-revised-0-1.jpg) · [12.55 h](../visual-review/bot1222/arbour-piers-revised-0-2.jpg) · [15.27 h](../visual-review/bot1222/arbour-piers-revised-0-3.jpg) · [10.4 h](../visual-review/bot1222/arbour-piers-revised-0-4.jpg) · [13.1 h](../visual-review/bot1222/arbour-piers-revised-0-5.jpg) · [16.9 h](../visual-review/bot1222/arbour-piers-revised-0-6.jpg) · [8.57 h](../visual-review/bot1222/arbour-piers-revised-0-7.jpg) · [14.8 h](../visual-review/bot1222/arbour-piers-revised-0-8.jpg) · [11.1 h](../visual-review/bot1222/arbour-piers-revised-0-9.jpg) | 52.3–60 | 33.4 | 83.3 | 1.5 | 0 |
+
+
+### What appears after a camera change
+
+I alternated the original and corrected arbours on one city page. Each pair used the same plant, time of day and eye position. In this diagnostic the selection changed the geometry of the active arbours. It left the camera, timber, layout, shaders and the city's own detail selection intact.
+
+The [first replay](../visual-review/bot1222/arbour-matched-0.json) **failed the residency check**. The [original rose at site 152](../visual-review/bot1222/arbour-matched-0-4.jpg) entered the stationary sample on frame 11 after ten intervals totalling 333.3 ms. The [revised vine at site 161](../visual-review/bot1222/arbour-matched-0-6.jpg) entered on frame 33 after 32 intervals totalling 950 ms. These were waits for the correct model to appear after a camera jump. Individual frames on both walks stayed under 100 ms. The timber site 76 had a 150 ms frame in its original approach.
+
+At site 224 the [original](../visual-review/bot1222/arbour-matched-0-8.jpg) changed to detailed growth at 28.97 m on approach and back at 36.22 m on retreat. The [revision](../visual-review/bot1222/arbour-matched-0-9.jpg) changed at 29.74 and 36.80 m. The two legs ran at 25.75 and 27.71 fps originally, 30.00 and 28.95 fps after revision. This pair cannot settle the timing question for the whole run.
+
+
+### The uphill edges of two posts
+
+For the [Kollytos rose](../visual-review/bot1222/arbour-rim-0-0.jpg) and [Limnai vine](../visual-review/bot1222/arbour-rim-0-1.jpg) I checked all four end caps at all seven corners and the centre. [The 64 rays](../visual-review/bot1222/arbour-rim-0.json) start 1.95 m above the model origin. All reached static surfaces. The comparison photographs at [183](../visual-review/bot1222/arbour-piers-control-0-5.jpg) and [12](../visual-review/bot1222/arbour-piers-control-0-2.jpg) have the same eye coordinates.
+
+* **Site 183, post 2.** The centre is 19 mm above the paving. Three corners meet the uphill edge by 13, 35 and 16 mm. The downhill gap reaches 68.50 mm to two decimal places. The post makes partial contact.
+* **Site 12, post 1.** The street and stair tops range from 1.177 to 1.255 m above the model origin. The previous rays started under these surfaces. Post 0 crosses the tile coping. Both sites went on the board for the layout owner.
+
+The [doorway diagrams](../visual-review/bot1222/arbours.html) passed the filter, view and link checks across seven screen sizes, with all 287 pairs and 17 site photographs accounted for. The [walking viewer](../visual-review/bot1222/arbour-walks.html) passed the seven size checks and decoded all 96 photos at 1,440 × 810. Its controls cover both directions of travel.
+
+
+| Capture | Field views | Moving fps | Worst moving ms | Settling ms | Shortest leg m | Errors |
+|---|---|---:|---:|---:|---:|---:|
+| [arbour-rim architecture](../visual-review/bot1222/arbour-rim-0.json) | [13.1 h](../visual-review/bot1222/arbour-rim-0-0.jpg) · [12.55 h](../visual-review/bot1222/arbour-rim-0-1.jpg) | 60–60 | 16.8 | 33.3 | 9.6 | 0 |
+
+
+### Seven pairs after loading
+
+[Full log including the loading window](../visual-review/bot1222/arbour-admitted-0.json) · [Compare the 28 walking legs](../visual-review/bot1222/walks.html#arbour-admitted) · [Pose and mesh checks](../visual-review/bot1222/canopy-matched.json) · [Long frames](../visual-review/bot1222/canopy-limits.json) · [Tests and file hashes](../visual-review/bot1222/canopy-revised-checks.txt)
+
+The second comparison adds 2.4 seconds of instrumented loading before each full 3.6 second hold. The rose and vine at 152 and 161 appeared during that window. Site 89 also needed a few frames. Loading included a **333.4 ms** interval at 161 with the revision. All 14 holds and all 28 walks retained the requested version. The seven pairs matched eye positions exactly. The number of Chrome processes at the end of each pair member was three or four, including the desktop browser. These results show performance under contention.
+
+| Model | Moving mean | Slowest leg | Moving p95 | Worst moving | Failed legs | Failed holds | Worst hold |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Original | 22.61 fps | 13.55 fps | 66.7 ms | 433.3 ms | 12 / 14 | 4 / 7 | 116.7 ms |
+| Revised | 25.45 fps | 16.17 fps | 66.7 ms | 100.1 ms | 10 / 14 | 4 / 7 | 133.2 ms |
+
+The slowest original walk at site 76 included a 427 ms city draw of 8,053,367 triangles. At the near vine the revised 3.6 m roof has 26,716 triangles against 34,240 before. Its far version has **4,990** against **1,114**. The supporting stalks and bunches cost more at distance. The two distant measurements at 224 missed the floor in both versions. A city draw covers other objects and driver waits. The readings cannot isolate a saving or penalty for this roof.
+
+The comparison book passed 114 pairs including controls, keyboard, desktop and mobile layouts, file links and the timing tables. The [timing browser](../visual-review/bot1222/walks.html) passed at six widths with 2,940 entries. Original and revised versions are labelled on alternating walks. A capture with a recorded error keeps its warning. The desk checked 672 tasks and asked for 51 rechecks. The visual index remains stale.
+
+
+### Second independent review
+
+The reader confirmed that none of the 287 nearby approaches gained a contact and no previously clear entrance fell below 1.8 m. The four returned openings at sites 8, 24, 121 and 122 clear both versions of the foliage. At 3 only the outer 37 mm meets close growth, 1.919 m above the threshold. Check the already low approaches at 27, 99 and 164 and the existing timber at 76. The narrow lane section had four roofs below 2.1 m in both models at 12, 15, 188 and 221. These were terrain measurements. The 38 existing timber contacts remain open. Soil and water access inside the upright cannot be inferred from a cap touching stone.
+
+The reader counted the same gain from 5,944 to 18,478 strongly pink pixels over ten windows. Some of that colour is background. From below, individual rose and pea sprays now show through. Several close stalks still look like angular wires against the sky. Detailed overhead projected area fell by 15–37% depending on span. This gives a more broken patch of shade. Watering and pea flowering are conjectural.
+
+[Approaches](../visual-review/bot1222/posts/canopy-critic-doors.json) · [Slope](../visual-review/bot1222/posts/canopy-critic-slope.json) · [Bloom](../visual-review/bot1222/posts/canopy-critic-bloom.json)
+
+
+**Independent timing check.** Of the [14,141 revised moving frames](../visual-review/bot1222/posts/canopy-critic-meter.json), 95% were at most 33.4 ms. Seven of the 72 moving legs fell short of 30 fps and two doorway legs exceeded 100 ms. The worst was 333.3 ms on the [approach at site 76](../visual-review/bot1222/lane-doors-revised-0-3.jpg). The [vine approach](../visual-review/bot1222/arbour-range-revised-0-2.jpg) and retreat reached 24.22 and 25.55 fps. The slowest occupied leg reached 30.97 fps. Two of the 36 holds fell below 30 fps. No hold exceeded 83.4 ms. Readiness from cold ranged from 28.854 to 61.085 seconds.
+
+
+**[Second verdict at 15:17 UTC](../visual-review/bot1222/posts/canopy-critic-close.json). The corrected lane models passed. The critic returned field approval a second time.** All 24 forms retained their extents and timber. The three sampled assemblies changed detail at 29.18–29.93 m approaching and 36.05–36.32 m leaving. All six changes stayed within 50.1 ms on that separate route. The critic excluded the first seven-pair comparison because two holds began without the target. In the repeat the revision was faster on ten of 14 paired legs. It still failed ten legs and four holds. An isolated replay of the affected routes, existing timber conflicts and access to soil and water remain with performance and layout owners. I stopped revisions to this family after two returns.
+
+
+## 14 · Vineyard and theatre leaves
+
+[Original plant study](../visual-review/bot1222/mask-before.jpg) · [Revised study](../visual-review/bot1222/mask-after.jpg) · [Original detail](../visual-review/bot1222/mask-before-detail.jpg) · [Revised detail](../visual-review/bot1222/mask-after-detail.jpg)
+
+The [28 August field record](https://www.inaturalist.org/observations/95192244) shows sunlit yellow-green edges against a deeper central mass. The location is coarse and the record is for wild grape. I compared the broad blades and irregular overlaps with the [cultivated fruit at Stamata](https://www.epocalibera.com/2012/08/) and followed the [anatomy of the toothed margin and petiolar sinus](https://www.plantgrape.fr/en/varieties/fruit-varieties/342). These are modern references. The four leaves, small warm patches on older growth and relative size of the lobes are conjectural. No modern cultivar is implied.
+
+Two present-day Attic growers give the seasonal context. The [Papagiannakos vineyard at Markopoulo](https://papagiannakos.gr/en/winery/vineyard/) trains low, open cups to shelter the bunches in August heat and wind. [Nikolou Winery’s Attiki harvest notes](https://nikolouwinery.gr/wp-content/uploads/2024/10/SAVATIANO-TECHNICAL-DATA.pdf#page=1) give late August for hand picking. I used the mixture of dense shelter, darker fruit and small sunlit margins. The existing row supports, festival trellis and porch geometry are unchanged. The sources cannot date those supports to 406 BCE.
+
+### What changed
+
+In the original [close vineyard](../visual-review/bot1222/mask-before-0-1.jpg), the four overlapping blades read as one oversized, scalloped shape with repeated stripes. In the [same row at 16:45](../visual-review/bot1222/mask-after-0-1.jpg), each has a notch at the stalk, five major lobes, slightly different tooth spacing, pale tapered ribs and a fold running out from the socket. Through the [timber at 09:15](../visual-review/bot1222/mask-after-0-5.jpg) the stalks cross gaps of sky. The change applies to the vineyard, trellises and porch cuttings. Hanging curtains and lane roofs have separate models.
+
+[Approved edit boundary](../visual-review/bot1222/grape-scope.json) · [Original vineyard](../visual-review/bot1222/mask-before-facts.json) · [Rebuilt vineyard](../visual-review/bot1222/mask-after-facts.json)
+
+**Only the body of `grapeLeafMap()` changed in `src/city/vineyard.js`.** I compared the 521 bytes through the opening brace and 11,195 from the newline before the closing brace against the backup. They match. The new file starts with hash `642b6583`. I rebuilt both vineyards on the terrain. Every mesh attribute, index, transformation, instance colour and soil map matched. There are 3,408 cane instances, 12,217 leaf cards, 721 berries and 281 soil contacts, together 108,154 triangles. No shader slot, draw batch, material name, support, location, seed or mesh changed.
+
+The new regression checks the mask at 0.35, its clear edges and the attachment point on the existing cane. It follows every visible texel from the root using edge neighbours. It also samples all stalks after each stage of a box filter. The independent GPU measurement below uses the browser’s mip generation and trilinear filtering.
+
+### Coverage and cost
+
+
+[Original cutout](../visual-review/bot1222/mask-before-cut.png) · [Revised cutout](../visual-review/bot1222/mask-after-cut.png) · [Browser texture samples](../visual-review/bot1222/vine-mips.json) · [Browser creation timings](../visual-review/bot1222/mask-creation.json)
+
+These cutouts use the middle vine pigment on a neutral background, with the renderer’s 0.35 alpha threshold and linear interpolation. They show the flat texture. The vineyard folds the leaf surface down the centre.
+
+| Measurement | Original | Revised |
+|---|---:|---:|
+| Texture side | 192 px | 512 px |
+| Base RGBA data | 144 KiB | 1024 KiB |
+| Visible texels at full resolution | 23.87% | 32.54% |
+| Visible edge texels with partial coverage | 0 | 2622 |
+| Separate visible pieces, edge neighbours only | 1 | 1 |
+| Lowest alpha along sampled stalks | 0.063 | 0.369 |
+| Sampled levels with a gap | 15 / 29 | 0 / 37 |
+| First call per module, median and peak | 6.30 and 8.40 ms | 10.30 and 11.00 ms |
+| WebGL texture upload and mip generation, median and peak | 0.00 and 0.20 ms | 0.10 and 0.20 ms |
+
+I used 16 separate module instances per version in Chrome. All 10,000 further requests per instance returned the same object. Each texture matched the Node byte hash. The upload test measures client time with a WebGL finish call. These are isolated costs outside the city walks.
+
+The original test follows the old straight axis. The new one checks eight segments, with 1,025 samples per segment at each quarter step through the smallest mip. These measurements apply to a sampler cutout. At a distance a thin stalk can occupy less than one screen pixel.
+
+| Width of filtered texture, px | Original visible area | Revised visible area |
+|---:|---:|---:|
+| 512 | — | 32.54% |
+| 256 | — | 34.33% |
+| 192 | 24.14% | — |
+| 128 | — | 36.29% |
+| 96 | 24.54% | — |
+| 64 | — | 39.60% |
+| 48 | 24.97% | — |
+| 32 | — | 45.70% |
+| 24 | 25.84% | — |
+| 16 | — | 53.46% |
+| 12 | 27.53% | — |
+| 8 | — | 57.50% |
+| 6 | 27.91% | — |
+| 4 | — | 63.22% |
+| 3 | 30.41% | — |
+| 2 | — | 100.00% |
+| 1 | 100.00% | 100.00% |
+
+The starting sizes differ. Each row counts fixed UV samples that meet the threshold after filtering at that size. A blank means the texture has no mip of that width. A one-pixel texture has uniform opacity. These fractions describe coverage within the card. They do not measure shade in the city.
+
+### From the western vineyard to the theatre
+
+[Compare the seven stops in both population modes](PLANTS-OVERNIGHT.html#mask-vine) · [Both directions and all holds](../visual-review/bot1222/mask-all.json) · [Performance totals](../visual-review/bot1222/mask-stats.json) · [Colour windows in ten pairs](../visual-review/bot1222/mask-edge.json)
+
+The photographs match at the eye in all 14 pairs. The green fraction of the eastern close view rises from 49.4 to 58.5 percent within the measured window. The window under the theatre changes from 30.6 to 36.3 percent. There, 63,855 pale or blue pixels remain visible through the crossing shoots against 121,105 before. These are counts in fixed parts of the photograph, sensitive to the background and the light. I can still see the folded planes edge on, particularly in front of the east rail.
+
+Across 28 moving legs per version the frame rate averaged 55.43 then 55.12 fps, with a 95th percentile of 33.3 ms in both. Previously three legs missed the budget, including a 383.4 ms interval under the theatre canopy. Four legs missed it after the change. All four look towards the wall at 07:30. Although the revised moving peak is 50.1 ms, one of the 14 revised stationary samples also failed, reaching 116.7 ms. The slowest moving legs on this first pass fell from 28.48 to 23.29 fps. Cold navigation to scene readiness took 29.4 to 35.1 seconds separately.
+
+The [20 affected files](../visual-review/bot1222/mask-after-checks.txt) reported 129 of 131 passes. The caper on the Panathenaic Way still fails the tree-clearance assertion and its parent. The blade, stem, trellis, canopy, vine, soil, registration and model checks passed. The shared desk reports a stale visual index and 51 tasks to recheck.
+
+| Capture | Field views | Moving fps | Worst moving ms | Settling ms | Shortest leg m | Errors |
+|---|---|---:|---:|---:|---:|---:|
+| [mask-before architecture](../visual-review/bot1222/mask-before-0.json) | [9.25 h](../visual-review/bot1222/mask-before-0-0.jpg) · [16.75 h](../visual-review/bot1222/mask-before-0-1.jpg) · [7.5 h](../visual-review/bot1222/mask-before-0-2.jpg) · [14.6 h](../visual-review/bot1222/mask-before-0-3.jpg) · [17.35 h](../visual-review/bot1222/mask-before-0-4.jpg) · [9.25 h](../visual-review/bot1222/mask-before-0-5.jpg) · [16.75 h](../visual-review/bot1222/mask-before-0-6.jpg) | 30.4–60 | 50 | 33.4 | 11.2 | 0 |
+| [mask-before inhabited](../visual-review/bot1222/mask-before-1.json) | [9.25 h](../visual-review/bot1222/mask-before-1-0.jpg) · [16.75 h](../visual-review/bot1222/mask-before-1-1.jpg) · [7.5 h](../visual-review/bot1222/mask-before-1-2.jpg) · [14.6 h](../visual-review/bot1222/mask-before-1-3.jpg) · [17.35 h](../visual-review/bot1222/mask-before-1-4.jpg) · [9.25 h](../visual-review/bot1222/mask-before-1-5.jpg) · [16.75 h](../visual-review/bot1222/mask-before-1-6.jpg) | 28.5–60 | 383.4 | 33.5 | 11.2 | 0 |
+| [mask-after architecture](../visual-review/bot1222/mask-after-0.json) | [9.25 h](../visual-review/bot1222/mask-after-0-0.jpg) · [16.75 h](../visual-review/bot1222/mask-after-0-1.jpg) · [7.5 h](../visual-review/bot1222/mask-after-0-2.jpg) · [14.6 h](../visual-review/bot1222/mask-after-0-3.jpg) · [17.35 h](../visual-review/bot1222/mask-after-0-4.jpg) · [9.25 h](../visual-review/bot1222/mask-after-0-5.jpg) · [16.75 h](../visual-review/bot1222/mask-after-0-6.jpg) | 23.3–60 | 50.1 | 116.7 | 11.2 | 0 |
+| [mask-after inhabited](../visual-review/bot1222/mask-after-1.json) | [9.25 h](../visual-review/bot1222/mask-after-1-0.jpg) · [16.75 h](../visual-review/bot1222/mask-after-1-1.jpg) · [7.5 h](../visual-review/bot1222/mask-after-1-2.jpg) · [14.6 h](../visual-review/bot1222/mask-after-1-3.jpg) · [17.35 h](../visual-review/bot1222/mask-after-1-4.jpg) · [9.25 h](../visual-review/bot1222/mask-after-1-5.jpg) · [16.75 h](../visual-review/bot1222/mask-after-1-6.jpg) | 28.1–60 | 50.1 | 33.5 | 11.2 | 0 |
+
+### Switching maps at the same eye
+
+I loaded both versions of the texture in the same city, switched only the material maps and inspected their widths and alpha cutoffs before and after each sample. Each photo pair uses the same coordinates. An extra draw audit on the second page checks the texture actually submitted for the vineyard. Both texture switches, photographs and instrumentation for that audit occur outside the measured hold and walks.
+
+The [inhabited comparison](../visual-review/bot1222/vine-pairs-one.json) averaged 52.69 fps originally and 52.68 fps revised across ten moving legs per version. Each version missed twice. The wall-facing view measured 23.56 and 23.67 fps originally against 22.12 and 24.77 revised. The [trellis](PLANTS-OVERNIGHT.html#mask-together) and all three western approaches held 60 fps each way. The [nearer western row](PLANTS-OVERNIGHT.html#mask-track) is the useful distant comparison at 26.8 m. There were two Chrome processes including the desktop for the first four pairs and three then four on the fifth. The most distant view is partly occluded by tombs.
+
+[Inhabited log](../visual-review/bot1222/vine-cross-1.json) · [Movement and holds](../visual-review/bot1222/vine-loaded.json)
+### The east wall on repeat
+
+[Eight repeated views and the submitted textures](../visual-review/bot1222/vine-repeat-admit-0.json) · [Paired measurements](../visual-review/bot1222/mask-pairs.json) · [Timing by leg](../visual-review/bot1222/vine-repeat-legs.json)
+
+The second page alternated the two masks in the order original, revised, revised, original, repeated twice. All four pairs matched at the eye. The browser submitted 192 or 512 px textures as requested, each at a 0.35 cutoff. There were two Chrome processes including the desktop throughout. Every moving leg missed 30 fps.
+
+| Version | Moving fps | Minimum fps | Moving p95 ms | Peak moving ms | Stationary fps | Peak stationary ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 27.64 | 24.61 | 50.0 | 133.3 | 31.41 | 116.6 |
+| Revised | 26.25 | 23.29 | 50.1 | 66.8 | 32.35 | 50.1 |
+
+The revised pair averaged 4.46, 0.57 and 1.71 fps less on the first three comparisons, then 1.18 more on the fourth. A small change in cost is possible. The original also struggled and the city submitted different work across repeats. The audit frames covered 17.67 to 19.49 million city triangles and 3,266 to 3,437 draw calls. The original 29.257-second page load preceded all eight samples. The 30 fps budget is still open.
+### Edge-on shoots and the House of Nikias
+
+[Compare the branches from the side](PLANTS-OVERNIGHT.html#mask-angle) · [Step back from the porch](PLANTS-OVERNIGHT.html#mask-porch) · [See the porch in shade](PLANTS-OVERNIGHT.html#mask-monument) · [Four further pairs](../visual-review/bot1222/vine-angle-pairs.json) · [Moving views and projected triangles](../visual-review/bot1222/vine-angle-0.json)
+
+The close porch, western crossbar and view from 26.8 m held 60 fps in both directions on both textures. The original eight moving legs averaged 57.27 fps with a 49.9 ms peak. The revision averaged 56.47 fps with a 633.3 ms peak. The latter was the [approach from behind the tripod](../visual-review/bot1222/vine-angle-limits.json). I measured 637.3 ms in the city render during this pause. The render includes graphics driver waits.
+
+A narrow projected triangle can use a very small texture level even when it is long enough to be visible. I measured triangles submitted in the main camera with a centre in frame, an estimated filtered texture width at most 2 px and a long side of at least 12 px. The count before occlusion was 433 at the distant western row, 344 along the rail, 7 close to the porch and 131 from the other side of the street. Both versions have the same triangles. Those measurements show where to look. They cannot identify which leaves were visible in front.
+
+The tree and western rail overlap in projection near the end of the second walk. I sent the position to the layout owner. The [city render timings](../visual-review/bot1222/mask-limits.json) include the failed first approaches and wall repeats.
+
+### First independent verdict
+
+**Model passed, timing returned** by botany-reader22 at 15:40 UTC. The reader checked the original file boundary, all 85,310 connected texels, the six-texel base, the 32 sampled vineyard draws and the paired camera locations. They found no clear rectangular patch or sudden transition in the moving views. The bands of light on the lower right blade in the side view appear in both versions. The critic requested warmed repeats at the east wall and the shaded porch in both population modes.
+
+### Keeping gaps between distant leaves
+
+The [new plant study](../visual-review/bot1222/mask-final.jpg), [large study](../visual-review/bot1222/mask-final-detail.jpg) and [cutout](../visual-review/bot1222/mask-final-cut.png) show the last revision. Only the below-cutoff margin inside the authorised function differs from the first. Its top edge follows the blade on the left and leaves the right corner clear. The full-size photograph changes very little. The difference appears as the texture shrinks.
+
+I strengthened the regression to require an opening at every size above 1 × 1. It reproduced the solid 2 × 2 level on the first version. I tried narrower margins on local copies and rejected every version that broke a stem. In [WebGL on the M4 Max](../visual-review/bot1222/mask-final-mips.json), coverage at 8 px drops from 57.50% to 55.03%, at 4 px from 63.22% to 60.99% and at 2 px from 100% to **80.03%**. The smallest sampled stalk alpha was 0.361 against the 0.35 threshold. All 37 levels passed. A single remaining texel must be uniform.
+
+[Final scope check](../visual-review/bot1222/grape-scope-final.json) · [Rebuilt geometry](../visual-review/bot1222/mask-final-facts.json) · [Creation and upload](../visual-review/bot1222/mask-final-creation.json)
+
+The file hash now starts with `d3d08ebd`. All 108,154 triangles and their transforms and colours still match. One shared texture took 9.95 ms to build on the median sample and 10.8 ms at peak, against 6.8 and 8.0 ms originally. Neither upload exceeded 0.1 ms to the nearest tenth. The 21 test files reported 135 passes of 137. The existing tree-clearance failure and its parent remain. The shared coordination check still reports the stale index.
+
+### Moving through the warmed vineyard
+
+[East wall](PLANTS-OVERNIGHT.html#wine-gate-a) · [Porch in shade](PLANTS-OVERNIGHT.html#wine-porch-a) · [Crossbar](PLANTS-OVERNIGHT.html#wine-angle) · [From 26.8 m](PLANTS-OVERNIGHT.html#wine-west) · [Low sun on leaves](PLANTS-OVERNIGHT.html#wine-leaf) · [Under the theatre arbour](PLANTS-OVERNIGHT.html#wine-trellis)
+
+I walked forward and back through the two difficult approaches on both maps before the measured repeats. I alternated the original and revised textures in the same loaded city, switching their order between repeats. The [16 pairs](../visual-review/bot1222/vine-final-pairs.json) match at the starting eye in both population modes. The [raw architecture](../visual-review/bot1222/mask-final-0.json) and [inhabited records](../visual-review/bot1222/mask-final-1.json) retain the admissions, preliminary walks, holds and control measurements.
+
+| Moving legs | Map | Mean fps | Minimum fps | P95 ms | Worst ms | Frames over 100 ms | Missed legs |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Architecture | Original | 47.87 | 17.26 | 50.0 | 116.7 | 1 | 4 / 16 |
+| Architecture | Revised | 50.39 | 23.23 | 49.9 | 66.7 | 0 | 4 / 16 |
+| Inhabited | Original | 46.20 | 15.14 | 50.0 | 116.6 | 1 | 4 / 16 |
+| Inhabited | Revised | 45.87 | **11.78** | 50.1 | **266.7** | **11** | 4 / 16 |
+
+The porch passed these repeats. **All 16 failed moving legs faced the east wall.** In that direction, even at rest, both maps fell below 30 fps. One revised hold reached 100.1 ms. The [slow call samples](../visual-review/bot1222/mask-final-limits.json) include 250 ms in the renderer and 243 ms in the city pass during the worst approach. That frame involved 19.93 million city triangles. The city timing includes driver waits. Between two and four Chrome processes were present at the ends of these walks. I cannot assign the extra delay to one texture or clear it of cost from those runs.
+
+[Leg measurements](../visual-review/bot1222/mask-final-legs.json) · [Source, photograph hashes and checks](../visual-review/bot1222/mask-final-checks.txt) · [Model exports and source boundaries](../visual-review/bot1222/botany-inputs-final.json)
+
+
+### Second and final independent verdict on the leaf mask
+
+**Pass the plant and return field timing.** At 16:02 UTC botany-reader22 passed the conjectural late-summer shoot on `d3d08ebd`. Rebuilding it gave the same image hash. All 85,310 visible texels connect to the base. The critic saw no break at the stems, ground or sightlines in the field photographs and moving sequences. The nearest western leaves still show edge-on slivers and bands of light. Changing the direction of these surfaces would require access to the geometry beyond `grapeLeafMap()`.
+
+The reader counted 121,707 sky-coloured pixels on the original theatre canopy and 66,772 with the revised leaves. I reproduced the [same count](../visual-review/bot1222/vine-final-view.json) in the upper 665 rows. It shows how much sky remains between shoots in this frame. It cannot measure actual ground shade. The 16 starting views matched exactly. The largest difference between the far ends of the walks was 0.606 m. The steady photographs make the closest comparisons.
+
+The critic verified **24 of 32 revised moving legs within budget**. The eight wall failures persisted. Hiding just the visible grape draw left the inhabited wall running at 20.71 fps with the revised texture loaded. The same diagnostic changed direction with the original texture. The machine was shared. I have no reliable per-leaf cost from these measurements.
+
+**The first approach to Nikias also remains open.** One original approach without inhabitants paused for 233.4 ms and one revised approach with inhabitants for 233.3 ms, close to (220.65, 45.45). The reader located both within 2 cm of the earlier 633.3 ms pause. The four later pairs passed. I sent the coordinates and log rows for both problem sites to the city owners. These two returns end the leaf-mask rounds.
+
+[Porch pair](PLANTS-OVERNIGHT.html#wine-porch-b-people) · [East wall pair](PLANTS-OVERNIGHT.html#wine-gate-b-people) · [Final critic record](../visual-review/bot1222/posts/reader-grape-complete.json)
+
+
+## Source comparison
+
+The [checkpoint history](../visual-review/bot1222/source-history.json) compares the saved originals, the concurrent city commit and the files used for the combined walk. The [handoff comparison](../visual-review/bot1222/source-at-end.json) repeats the byte check after the leek correction. The first ten characters of each SHA-256 appear below. The arbour in `world/blossom.js`, grape mask in `city/vineyard.js` and leek method in `world/civic-plants.js` in this checkout supersede the copies in `86f8232`. No release or commit was made by the botany agent.
+
+The [API and random seed review](../visual-review/bot1222/botany-inputs-final.json) covers the 56 existing exported function declarations in these modules. The list of 44 plant files and the 32 placement files stayed unchanged. All 17 edits are inside the original list. For the vineyard I compared the bytes on both sides of the authorised `grapeLeafMap()` change.
+
+A name search outside the library found 508 candidates, up from 494 at the previous check. The 14 additional names were figures on monuments and code for the Klepsydra spring. I did not add those to the catalogue. See the [29 genuine embedded forms](PLANTS-EMBEDDED.md). Anonymous geometry may still escape the search. The overnight studies used local assets only. I have no download request.
+
+
+| Plant source | Saved before | In 86f8232 | At handoff |
+|---|---|---|---|
+| [city/market-wares.js](../../src/city/market-wares.js) | `e6ae50bc26` | `4c1615515c` | `4c1615515c` |
+| [city/yard-herbs.js](../../src/city/yard-herbs.js) | `e3bef8046f` | `ab3882dda1` | `ab3882dda1` |
+| [plants/curtains.js](../../src/plants/curtains.js) | `c33c9e0dc0` | `3ec5d6053b` | `3ec5d6053b` |
+| [plants/scans.js](../../src/plants/scans.js) | `f1ebf328b4` | `7295889c6d` | `7295889c6d` |
+| [plants/species.js](../../src/plants/species.js) | `d7f5ba890b` | `2b54eafb1e` | `2b54eafb1e` |
+| [world/athens_micro_scatter.js](../../src/world/athens_micro_scatter.js) | `a981d489b8` | `168177d203` | `168177d203` |
+| [world/bank-herbs.js](../../src/world/bank-herbs.js) | `890e0db2ff` | `ec4decd2de` | `ec4decd2de` |
+| [world/basin-scrub.js](../../src/world/basin-scrub.js) | `db3bd65067` | `e62157fda0` | `e62157fda0` |
+| [world/blossom.js](../../src/world/blossom.js) | `28cfdce21a` | `b6d7471e7e` | `59d5e5df8c` |
+| [world/civic-plants.js](../../src/world/civic-plants.js) | `11d33846b0` | `ff7e1c1d3c` | `d791436627` |
+| [world/field-stubble.js](../../src/world/field-stubble.js) | `6d145a2588` | `48193da587` | `48193da587` |
+| [world/ilissos-margins.js](../../src/world/ilissos-margins.js) | `e7fa073464` | `47ce439a72` | `47ce439a72` |
+| [world/pasture-scrub.js](../../src/world/pasture-scrub.js) | `473f53fc94` | `0f20a638f5` | `0f20a638f5` |
+| [world/street-flora.js](../../src/world/street-flora.js) | `89614fdfb3` | `ffb8ffc3bc` | `ffb8ffc3bc` |
+| [world/vitex.js](../../src/world/vitex.js) | `152f06911d` | `03cb1dda27` | `03cb1dda27` |
+| [city/vineyard.js](../../src/city/vineyard.js) | `3371bcc4de` | `3371bcc4de` | `d3d08ebdc7` |
+| [plants/library.js](../../src/plants/library.js) | `6dc44cb5e4` | `3c018d209d` | `3c018d209d` |
+
+## Combined walk
+
+**What was measured.** This circuit used the 16 city modules frozen for the morning comparison. After the circuit I corrected the [leek fan](#15--leek-fans). It was the only further model edit. The garden trial records its own field results below.
+
+[Protocol and source hashes](../visual-review/bot1222/morning-design.json) · [Photographs and positions](../visual-review/bot1222/morning-review.json) · [Raw phase totals](../visual-review/bot1222/morning-legs.json) · [Per-leg comparison](../visual-review/bot1222/morning-context.json) · [Slow calls](../visual-review/bot1222/morning-limits.json) · [Interactive frame records](../visual-review/bot1222/walks.html#morning)
+
+I served the 16 original plant modules from their saved copies in one set of runs and the 16 revised modules in another. Each visit used a fresh city session for the full circuit of 20 starting points. I recorded the original first in architecture and the revision first with people and animals. At every stop I held the camera still, walked forward and returned using the keyboard. Each phase lasted at least 3.6 seconds. Native 1,440 × 810 throughout. The setting, controls and target interval were fixed. Arrival, collisions and frame timing can change the distance actually walked.
+
+All 40 starting eyes, bearings, pitches and fields of view match. The most distant paired endpoints are 0.633 m apart. I corrected a preliminary comparison that took the length of a world coordinate instead of subtracting the paired coordinates. The comparison here uses the differences and checks each starting eye against the last stationary sample. The raw walks are unchanged. All 21 monitored source hashes stayed fixed. Four other files had new timestamps during the run, covering the Klepsydra plan and rock, Acropolis detail and sculpture. Chrome process counts also varied. These samples show what happened on this host. They cannot establish the cause of an individual pause.
+
+### Movement
+
+| Mode | Plant modules | Passed | Mean fps | Lowest fps | P95 ms | Worst ms | Frames over 100 ms |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Architecture | [Original](../visual-review/bot1222/morning-untouched-0.json) | 30 / 40 | 46.75 | 16.71 | 50.0 | 333.4 | 1 |
+| Architecture | [Revised](../visual-review/bot1222/morning-revised-0.json) | 32 / 40 | 48.20 | 13.64 | 33.4 | 250.0 | 8 |
+| Inhabited | [Original](../visual-review/bot1222/morning-untouched-1.json) | 31 / 40 | 45.21 | 14.59 | 50.0 | 333.3 | 14 |
+| Inhabited | [Revised](../visual-review/bot1222/morning-revised-1.json) | 29 / 40 | 43.58 | 14.25 | 50.0 | 266.7 | 13 |
+| Together | [Original](../visual-review/bot1222/morning-stats.json) | 61 / 80 | 45.98 | 14.59 | 50.0 | 333.4 | 15 |
+| Together | [Revised](../visual-review/bot1222/morning-stats.json) | 61 / 80 | 45.89 | 13.64 | 33.4 | 266.7 | 21 |
+
+Of 80 paired legs, **58 passed with both sets of plants**, 16 missed with both, 3 missed only with the originals and 3 missed only with the revisions. This count treats the forward and return directions independently. Each mean is the total frames divided by the total sample time. The minimum is the slowest whole leg. The worst interval is one frame.
+
+Architecture gained two passing legs. The inhabited circuit lost two. The wall, the grass below it and the lane arbour repeatedly fell below 30 fps with either set of plants. Only the originals fell short in both directions approaching the hanging vines without people and on the approach to the loose slabs. The revisions had 21 moving frames above 100 ms against 15 originally. The requested frame budget remains unmet.
+
+### Where the revision missed after the original passed
+
+The two right columns open the frame records for the same direction. They give the longest intervals in milliseconds.
+
+| Site | Mode | Leg | Original fps | Revised fps | Original ms | Revised ms |
+|---|---|---|---:|---:|---:|---:|
+| [Oleander at the Limnai gate](PLANTS-OVERNIGHT.html#trial-gate) | Architecture | Return | 59.73 | 29.03 | [33.3](../visual-review/bot1222/walks.html#trace/morning-untouched-0/10/reverse) | [116.6](../visual-review/bot1222/walks.html#trace/morning-revised-0/10/reverse) |
+| [Oleander at the Limnai gate](PLANTS-OVERNIGHT.html#trial-gate-busy) | Inhabited | Forward | 52.22 | 36.06 | [50.0](../visual-review/bot1222/walks.html#trace/morning-untouched-1/10/forward) | [166.6](../visual-review/bot1222/walks.html#trace/morning-revised-1/10/forward) |
+| [Theatre canopy](PLANTS-OVERNIGHT.html#trial-pergola-busy) | Inhabited | Forward | 60.00 | 40.46 | [16.8](../visual-review/bot1222/walks.html#trace/morning-untouched-1/17/forward) | [266.7](../visual-review/bot1222/walks.html#trace/morning-revised-1/17/forward) |
+
+### Stationary measurements
+
+| Mode | Plant modules | Passed | Mean fps | Lowest fps | P95 ms | Worst ms | Frames over 100 ms |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Architecture | [Original](../visual-review/bot1222/morning-untouched-0.json) | 18 / 20 | 49.92 | 21.84 | 33.4 | 99.9 | 0 |
+| Architecture | [Revised](../visual-review/bot1222/morning-revised-0.json) | 19 / 20 | 51.35 | 14.38 | 33.4 | 200.0 | 7 |
+| Inhabited | [Original](../visual-review/bot1222/morning-untouched-1.json) | 16 / 20 | 48.03 | 16.44 | 33.4 | 233.2 | 10 |
+| Inhabited | [Revised](../visual-review/bot1222/morning-revised-1.json) | 18 / 20 | 46.35 | 14.65 | 49.9 | 383.3 | 4 |
+| Together | [Original](../visual-review/bot1222/morning-stats.json) | 34 / 40 | 48.98 | 16.44 | 33.4 | 233.2 | 10 |
+| Together | [Revised](../visual-review/bot1222/morning-stats.json) | 37 / 40 | 48.85 | 14.38 | 33.4 | 383.3 | 11 |
+
+The longest hold interval was 383.3 ms facing the wall with people. The three revised holds outside budget were the two wall visits and the inhabited distant vine approach. Readiness took 29.95 and 32.31 seconds with the originals and 34.83 and 38.33 seconds with the revisions, architecture first in each pair. These were individual cold launches on a shared host.
+
+### All 40 starting views
+
+Each fps value below opens its own photograph. The value is the slower of the two directions. The last two columns distinguish movement from the stationary sample. The north gate row looks across the grass towards the wall. The embedded-plant row shows loose stone and slender tufts. The catalogue did not replace the builder behind those clumps.
+
+| View | Population | Original fps | Revised fps | Revised p95 ms | Revised worst moving ms | Revised worst hold ms |
+|---|---|---:|---:|---:|---:|---:|
+| Plane canopy | Architecture | [42.86](../visual-review/bot1222/morning-untouched-0-0.jpg) | [60.00](../visual-review/bot1222/morning-revised-0-0.jpg) | 16.7 | 16.8 | 33.4 |
+| Kitchen beds | Architecture | [60.00](../visual-review/bot1222/morning-untouched-0-1.jpg) | [60.00](../visual-review/bot1222/morning-revised-0-1.jpg) | 16.7 | 16.8 | 33.4 |
+| Yard herbs | Architecture | [60.00](../visual-review/bot1222/morning-untouched-0-2.jpg) | [60.00](../visual-review/bot1222/morning-revised-0-2.jpg) | 16.7 | 16.8 | 33.4 |
+| Well shrubs | Architecture | [60.00](../visual-review/bot1222/morning-untouched-0-3.jpg) | [60.00](../visual-review/bot1222/morning-revised-0-3.jpg) | 16.7 | 16.8 | 50.0 |
+| Thyme and grass | Architecture | [60.00](../visual-review/bot1222/morning-untouched-0-4.jpg) | [60.00](../visual-review/bot1222/morning-revised-0-4.jpg) | 16.7 | 16.8 | 16.8 |
+| Riverbank | Architecture | [32.90](../visual-review/bot1222/morning-untouched-0-5.jpg) | [41.75](../visual-review/bot1222/morning-revised-0-5.jpg) | 33.4 | 50.0 | 16.8 |
+| Hanging grapes | Architecture | [54.50](../visual-review/bot1222/morning-untouched-0-6.jpg) | [57.79](../visual-review/bot1222/morning-revised-0-6.jpg) | 16.8 | 33.4 | 50.0 |
+| Market baskets | Architecture | [43.41](../visual-review/bot1222/morning-untouched-0-7.jpg) | [40.65](../visual-review/bot1222/morning-revised-0-7.jpg) | 33.4 | 50.0 | 33.4 |
+| Doorway jars | Architecture | [60.00](../visual-review/bot1222/morning-untouched-0-8.jpg) | [60.00](../visual-review/bot1222/morning-revised-0-8.jpg) | 16.7 | 16.8 | 33.4 |
+| Wall climbers | Architecture | [60.00](../visual-review/bot1222/morning-untouched-0-9.jpg) | [57.79](../visual-review/bot1222/morning-revised-0-9.jpg) | 16.8 | 33.4 | 50.1 |
+| Gate approach | Architecture | [59.73](../visual-review/bot1222/morning-untouched-0-10.jpg) | [29.03](../visual-review/bot1222/morning-revised-0-10.jpg) | 50.1 | **116.6** | 66.7 |
+| Vine approach | Architecture | [26.97](../visual-review/bot1222/morning-untouched-0-11.jpg) | [41.01](../visual-review/bot1222/morning-revised-0-11.jpg) | 33.4 | 50.0 | 50.0 |
+| Street grasses | Architecture | [38.71](../visual-review/bot1222/morning-untouched-0-12.jpg) | [40.37](../visual-review/bot1222/morning-revised-0-12.jpg) | 33.4 | 33.5 | 50.0 |
+| Embedded plants | Architecture | [28.76](../visual-review/bot1222/morning-untouched-0-13.jpg) | [40.37](../visual-review/bot1222/morning-revised-0-13.jpg) | 33.4 | 33.5 | 33.4 |
+| Grass by the wall | Architecture | [23.29](../visual-review/bot1222/morning-untouched-0-14.jpg) | [25.32](../visual-review/bot1222/morning-revised-0-14.jpg) | 50.1 | 66.7 | 50.0 |
+| Lane arbours | Architecture | [21.65](../visual-review/bot1222/morning-untouched-0-15.jpg) | [23.12](../visual-review/bot1222/morning-revised-0-15.jpg) | 50.1 | 66.7 | 66.6 |
+| Vineyard leaf | Architecture | [60.00](../visual-review/bot1222/morning-untouched-0-16.jpg) | [60.00](../visual-review/bot1222/morning-revised-0-16.jpg) | 16.7 | 16.8 | 16.8 |
+| Theatre canopy | Architecture | [59.72](../visual-review/bot1222/morning-untouched-0-17.jpg) | [60.00](../visual-review/bot1222/morning-revised-0-17.jpg) | 16.8 | 16.8 | 16.8 |
+| Facing the city wall | Architecture | [16.71](../visual-review/bot1222/morning-untouched-0-18.jpg) | [13.64](../visual-review/bot1222/morning-revised-0-18.jpg) | 100.0 | **133.4** | **200.0** |
+| Shaded porch | Architecture | [39.27](../visual-review/bot1222/morning-untouched-0-19.jpg) | [47.56](../visual-review/bot1222/morning-revised-0-19.jpg) | 33.4 | **250.0** | 33.4 |
+| Plane canopy | Inhabited | [31.51](../visual-review/bot1222/morning-untouched-1-0.jpg) | [37.61](../visual-review/bot1222/morning-revised-1-0.jpg) | 33.4 | 50.0 | 33.4 |
+| Kitchen beds | Inhabited | [60.00](../visual-review/bot1222/morning-untouched-1-1.jpg) | [60.00](../visual-review/bot1222/morning-revised-1-1.jpg) | 16.7 | 16.8 | 50.0 |
+| Yard herbs | Inhabited | [60.00](../visual-review/bot1222/morning-untouched-1-2.jpg) | [60.00](../visual-review/bot1222/morning-revised-1-2.jpg) | 16.8 | 16.8 | 33.5 |
+| Well shrubs | Inhabited | [60.00](../visual-review/bot1222/morning-untouched-1-3.jpg) | [56.41](../visual-review/bot1222/morning-revised-1-3.jpg) | 16.8 | 50.0 | 33.4 |
+| Thyme and grass | Inhabited | [60.00](../visual-review/bot1222/morning-untouched-1-4.jpg) | [46.73](../visual-review/bot1222/morning-revised-1-4.jpg) | 33.4 | 33.4 | 33.4 |
+| Riverbank | Inhabited | [50.60](../visual-review/bot1222/morning-untouched-1-5.jpg) | [44.79](../visual-review/bot1222/morning-revised-1-5.jpg) | 33.4 | 50.1 | 66.7 |
+| Hanging grapes | Inhabited | [55.30](../visual-review/bot1222/morning-untouched-1-6.jpg) | [57.51](../visual-review/bot1222/morning-revised-1-6.jpg) | 16.8 | 33.4 | 33.4 |
+| Market baskets | Inhabited | [32.75](../visual-review/bot1222/morning-untouched-1-7.jpg) | [33.46](../visual-review/bot1222/morning-revised-1-7.jpg) | 49.9 | 50.1 | 50.1 |
+| Doorway jars | Inhabited | [60.00](../visual-review/bot1222/morning-untouched-1-8.jpg) | [60.00](../visual-review/bot1222/morning-revised-1-8.jpg) | 16.8 | 16.8 | 33.3 |
+| Wall climbers | Inhabited | [52.81](../visual-review/bot1222/morning-untouched-1-9.jpg) | [51.71](../visual-review/bot1222/morning-revised-1-9.jpg) | 33.3 | 50.1 | 66.6 |
+| Gate approach | Inhabited | [43.21](../visual-review/bot1222/morning-untouched-1-10.jpg) | [32.48](../visual-review/bot1222/morning-revised-1-10.jpg) | 33.4 | **166.6** | 50.1 |
+| Vine approach | Inhabited | [14.59](../visual-review/bot1222/morning-untouched-1-11.jpg) | [14.25](../visual-review/bot1222/morning-revised-1-11.jpg) | 116.7 | **200.1** | **133.3** |
+| Street grasses | Inhabited | [40.18](../visual-review/bot1222/morning-untouched-1-12.jpg) | [34.68](../visual-review/bot1222/morning-revised-1-12.jpg) | 33.4 | 49.9 | 50.0 |
+| Embedded plants | Inhabited | [37.33](../visual-review/bot1222/morning-untouched-1-13.jpg) | [35.95](../visual-review/bot1222/morning-revised-1-13.jpg) | 33.4 | 33.5 | 33.4 |
+| Grass by the wall | Inhabited | [21.74](../visual-review/bot1222/morning-untouched-1-14.jpg) | [23.67](../visual-review/bot1222/morning-revised-1-14.jpg) | 50.1 | 50.1 | 66.6 |
+| Lane arbours | Inhabited | [21.57](../visual-review/bot1222/morning-untouched-1-15.jpg) | [23.84](../visual-review/bot1222/morning-revised-1-15.jpg) | 50.1 | 66.7 | 50.1 |
+| Vineyard leaf | Inhabited | [60.00](../visual-review/bot1222/morning-untouched-1-16.jpg) | [55.60](../visual-review/bot1222/morning-revised-1-16.jpg) | 16.8 | 33.4 | 16.8 |
+| Theatre canopy | Inhabited | [60.00](../visual-review/bot1222/morning-untouched-1-17.jpg) | [40.46](../visual-review/bot1222/morning-revised-1-17.jpg) | 33.4 | **266.7** | 33.4 |
+| Facing the city wall | Inhabited | [16.59](../visual-review/bot1222/morning-untouched-1-18.jpg) | [23.23](../visual-review/bot1222/morning-revised-1-18.jpg) | 50.1 | 66.7 | **383.3** |
+| Shaded porch | Inhabited | [36.78](../visual-review/bot1222/morning-untouched-1-19.jpg) | [45.07](../visual-review/bot1222/morning-revised-1-19.jpg) | 33.4 | **249.9** | 33.5 |
+
+## Measuring grape draws separately
+
+[Verified camera and timing pairs](../visual-review/bot1222/vine-verified.json) · [Architecture queries](../visual-review/bot1222/grape-projection-architecture.json) · [Inhabited queries](../visual-review/bot1222/grape-projection-inhabited.json)
+
+An earlier check retained a reflection camera twice, once at the western vineyard without people and once at the oblique view with people. That projection check failed. I collected the draws again, selecting the actual walking camera before taking any sample. All 32 starting eyes in the earlier paired walks matched their corresponding observations in this new set of 24 views, including camera angle, hour and texture. The original frame records stand unchanged. The mask still cuts out at 0.35. Of 7,200 grape-leaf triangles with projected centres in the western view, 2,488 have a narrow texture footprint of two pixels or less. These counts include faces behind other plants. This is why the tiny leaf levels matter.
+
+I timed the grape material in WebGL separately from the scored motion. Each row uses 42 frames per version. There were 1,703 primary-camera queries in 1,008 frames, excluding 34 secondary-camera submissions. No disjoint or missing readings. The median links open the exact camera. The readings sum the elapsed queries per frame and include driver and instrumentation effects. The counters cannot establish how much faster a frame would be without that leaf.
+
+| Mode | Eye | Median before, ms | Median after, ms | P95 before, ms | P95 after, ms |
+|---|---|---:|---:|---:|---:|
+| Architecture | East wall | [15.07](../visual-review/bot1222/grape-projection-architecture-0.jpg) | [7.68](../visual-review/bot1222/grape-projection-architecture-1.jpg) | 26.07 | 11.52 |
+| Architecture | Nikias porch | [2.91](../visual-review/bot1222/grape-projection-architecture-3.jpg) | [3.02](../visual-review/bot1222/grape-projection-architecture-2.jpg) | 4.43 | 4.40 |
+| Architecture | Oblique vine | [2.41](../visual-review/bot1222/grape-projection-architecture-4.jpg) | [2.49](../visual-review/bot1222/grape-projection-architecture-5.jpg) | 4.90 | 4.44 |
+| Architecture | West vineyard | [2.70](../visual-review/bot1222/grape-projection-architecture-7.jpg) | [2.75](../visual-review/bot1222/grape-projection-architecture-6.jpg) | 4.55 | 4.01 |
+| Architecture | East vineyard | [2.98](../visual-review/bot1222/grape-projection-architecture-8.jpg) | [3.04](../visual-review/bot1222/grape-projection-architecture-9.jpg) | 3.10 | 3.17 |
+| Architecture | Theatre canopy | [2.16](../visual-review/bot1222/grape-projection-architecture-11.jpg) | [2.03](../visual-review/bot1222/grape-projection-architecture-10.jpg) | 2.57 | 2.38 |
+| Inhabited | East wall | [6.72](../visual-review/bot1222/grape-projection-inhabited-1.jpg) | [7.65](../visual-review/bot1222/grape-projection-inhabited-0.jpg) | 10.10 | 12.81 |
+| Inhabited | Nikias porch | [2.11](../visual-review/bot1222/grape-projection-inhabited-2.jpg) | [3.37](../visual-review/bot1222/grape-projection-inhabited-3.jpg) | 3.39 | 3.82 |
+| Inhabited | Oblique vine | [2.49](../visual-review/bot1222/grape-projection-inhabited-4.jpg) | [2.46](../visual-review/bot1222/grape-projection-inhabited-5.jpg) | 4.86 | 2.72 |
+| Inhabited | West vineyard | [2.90](../visual-review/bot1222/grape-projection-inhabited-7.jpg) | [2.73](../visual-review/bot1222/grape-projection-inhabited-6.jpg) | 5.91 | 5.86 |
+| Inhabited | East vineyard | [2.99](../visual-review/bot1222/grape-projection-inhabited-8.jpg) | [3.07](../visual-review/bot1222/grape-projection-inhabited-9.jpg) | 5.59 | 7.73 |
+| Inhabited | Theatre canopy | [2.20](../visual-review/bot1222/grape-projection-inhabited-11.jpg) | [2.25](../visual-review/bot1222/grape-projection-inhabited-10.jpg) | 3.65 | 5.87 |
+
+At the east wall the apparent effect reverses between modes. Dropping the colour draw in the separate stationary controls also gave mixed results. Neither probe resolves the walking failures. The worst sum for the measured material was 28.53 ms. The first approach to the porch is a separate spike worth tracing at the scene level.
+
+### Stationary controls
+
+Only the colour draw carrying the grape texture was omitted, temporarily. The difference is the rate with leaves minus the rate without this draw. Submission time on the CPU does not measure GPU work.
+
+| Mode and view | Active map | With leaves, fps | Without colour draw, fps | Difference, fps | Submitted draws | p95 CPU ms per call |
+|---|---|---:|---:|---:|---:|---:|
+| Architecture · East wall | Original | 35.21 | 32.64 | 2.57 | 230 | 0.00 |
+| Architecture · East wall | Revised | 33.4 | 33.89 | -0.49 | 216 | 0.10 |
+| Architecture · Porch | Original | 59.69 | 60.01 | -0.32 | 191 | 0.10 |
+| Architecture · Porch | Revised | 60 | 60 | 0 | 194 | 0.10 |
+| Inhabited · East wall | Original | 29.07 | 26.33 | 2.74 | 188 | 0.10 |
+| Inhabited · East wall | Revised | 17.23 | 20.71 | -3.48 | 112 | 0.10 |
+| Inhabited · Porch | Original | 47.5 | 51.61 | -4.11 | 152 | 0.10 |
+| Inhabited · Porch | Revised | 39.59 | 31.71 | 7.88 | 127 | 0.10 |
+
+### First approaches before the repeated walks
+
+| Mode and view | Map | First pair, fps | Worst walking ms | Entry and settling, worst ms |
+|---|---|---:|---:|---:|
+| Architecture · East wall | Revised | 28.34 | 50.1 | 33.4 |
+| Architecture · East wall | Original | 29.45 | 50.1 | 50.0 |
+| Architecture · Porch | Original | 54.75 | 233.4 | 66.7 |
+| Architecture · Porch | Revised | 60 | 16.8 | 16.8 |
+| Inhabited · East wall | Original | 28.83 | 50.1 | 133.4 |
+| Inhabited · East wall | Revised | 21.93 | 66.8 | 66.7 |
+| Inhabited · Porch | Revised | 53.09 | 233.3 | 50.1 |
+| Inhabited · Porch | Original | 54.33 | 33.4 | 33.4 |
+
+### Repeats by view after both maps were warm
+
+| Mode and site | Map | Moving legs | Mean fps | Minimum fps | P95 ms | Worst ms | Missed | Worst hold ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Architecture · East wall | Original | 4 | 21.29 | 17.26 | 66.7 | 116.7 | 4 | 83.3 |
+| Architecture · East wall | Revised | 4 | 24.24 | 23.23 | 50.1 | 66.7 | 4 | 50.1 |
+| Architecture · Porch | Original | 4 | 50.28 | 38.53 | 33.4 | 50.1 | 0 | 16.8 |
+| Architecture · Porch | Revised | 4 | 57.38 | 49.5 | 16.8 | 33.4 | 0 | 33.3 |
+| Architecture · Western vineyard | Original | 4 | 60 | 60 | 16.7 | 16.8 | 0 | 16.8 |
+| Architecture · Western vineyard | Revised | 4 | 60 | 60 | 16.7 | 16.8 | 0 | 50.0 |
+| Architecture · Eastern vine and theatre | Original | 4 | 60 | 60 | 16.8 | 16.8 | 0 | 16.8 |
+| Architecture · Eastern vine and theatre | Revised | 4 | 60 | 60 | 16.7 | 16.8 | 0 | 16.8 |
+| Architecture · All | Original | 16 | 47.87 | 17.26 | 50.0 | 116.7 | 4 | 83.3 |
+| Architecture · All | Revised | 16 | 50.39 | 23.23 | 49.9 | 66.7 | 4 | 50.1 |
+| Inhabited · East wall | Original | 4 | 17.38 | 15.14 | 66.8 | 116.6 | 4 | 66.8 |
+| Inhabited · East wall | Revised | 4 | 15.46 | 11.78 | 100.0 | 266.7 | 4 | 100.1 |
+| Inhabited · Porch | Original | 4 | 51.64 | 46.45 | 33.4 | 33.5 | 0 | 33.4 |
+| Inhabited · Porch | Revised | 4 | 48.68 | 47.28 | 33.4 | 33.5 | 0 | 33.5 |
+| Inhabited · Western vineyard | Original | 4 | 55.8 | 50.6 | 33.3 | 66.7 | 0 | 33.4 |
+| Inhabited · Western vineyard | Revised | 4 | 59.66 | 58.62 | 16.7 | 33.4 | 0 | 16.8 |
+| Inhabited · Eastern vine and theatre | Original | 4 | 60 | 60 | 16.7 | 16.8 | 0 | 16.8 |
+| Inhabited · Eastern vine and theatre | Revised | 4 | 60 | 60 | 16.8 | 16.8 | 0 | 16.8 |
+| Inhabited · All | Original | 16 | 46.2 | 15.14 | 50.0 | 116.6 | 4 | 66.8 |
+| Inhabited · All | Revised | 16 | 45.87 | 11.78 | 50.1 | 266.7 | 4 | 100.1 |
+
+## Specimen photographs
+
+[Browse by name or Latin name](../visual-review/bot1222/studies.html) · [Earlier sheet](../visual-review/bot1222/specimens-original.json) · [Combined walk](../visual-review/bot1222/specimens-revised.json) · [Current studies](../visual-review/bot1222/specimens-handoff.json) · [All in one image at the checkpoint](../visual-review/bot1222/full-07.jpg)
+
+| Pomegranate before | Pomegranate after |
+|---|---|
+| [![Pomegranate stems and angular fruit before](../visual-review/bot1222/specimens/original-020.jpg)](../visual-review/bot1222/specimens/original-020.jpg) | [![Fruiting side branches after](../visual-review/bot1222/specimens/revised-035.jpg)](../visual-review/bot1222/studies.html#plate/36) |
+
+The study renderer fits each specimen independently. The red bar measures half a metre. The pomegranate is 2.23 m high in both photographs. Look at the branches carrying the fruit and the light falling through the crown. [The same shrub in the city](PLANTS-OVERNIGHT.html#trial-well) also shows the paving issue. The [fig](../visual-review/bot1222/studies.html#plate/14) is a study awaiting a site.
+
+Of 145 listed forms, 107 can be photographed separately. The guide lists 38 more in context. Links from 71 studies lead to related field views. The 61 matched photographs include 39 changed and 22 unchanged files. The 46 new illustrations include existing work from the city. The two names for the [trailing gourd](../visual-review/bot1222/studies.html#plate/104) and [its proposed identity](../visual-review/bot1222/studies.html#plate/105) refer to the same geometry, so the 107 images contain 106 distinct files by hash. [Yard sage](../visual-review/bot1222/studies.html#plate/92) was previously filed under thyme.
+
+The independent reader checked all 168 studio photographs against the [catalogue](../visual-review/bot1222/posts/reader-matched-specimens.json). The studio manifests fingerprint the directly named files. Use the [combined walk](#combined-walk) for the set of modules actually served to the city.
+
+### Measuring the top from the soil
+
+These readings were taken at the combined walk. The [next pass](#15--leek-fans) corrects the leek. The study label includes everything below the origin. I checked the [vertical bounds and random sequences](../visual-review/bot1222/studio-heights.json) separately. The yard grass changed from 69 to 64 cm in the studio label, yet its top moved by less than 0.1 mm. The leaves of the earlier cabbage and salad began in the air. The revised stems cross ground level. Each crop leaves the same next random value on each of 128 seeds. Actual leaf tips vary. The largest increase in maximum tip height is in the leek fan. The cane tips themselves are still at 1.55 m.
+
+| Form | Earlier base, cm | Revised base, cm | Earlier top, cm | Revised top, cm | Earlier tops across 128 seeds, cm | Revised tops across 128 seeds, cm |
+|---|---:|---:|---:|---:|---:|---:|
+| Yard grass | −13.30 | −9.16 | [55.21](../visual-review/bot1222/specimens/original-044.jpg) | [55.20](../visual-review/bot1222/specimens/revised-082.jpg) | fixed | fixed |
+| Civic mallow | −3.00 | −4.50 | [34.93](../visual-review/bot1222/specimens/original-046.jpg) | [35.00](../visual-review/bot1222/specimens/revised-084.jpg) | fixed | fixed |
+| Yard mallow | −4.80 | −4.50 | [72.30](../visual-review/bot1222/specimens/original-047.jpg) | [72.30](../visual-review/bot1222/specimens/revised-085.jpg) | fixed | fixed |
+| Cabbage | 5.00 | −3.40 | [27.05](../visual-review/bot1222/specimens/original-055.jpg) | [26.68](../visual-review/bot1222/specimens/revised-099.jpg) | 23.63–29.32 | 22.32–29.58 |
+| Salad | 2.22 | −3.30 | [9.51](../visual-review/bot1222/specimens/original-057.jpg) | [9.69](../visual-review/bot1222/specimens/revised-101.jpg) | 7.95–10.45 | 7.75–10.89 |
+| Leek | −2.00 | −2.70 | [32.55](../visual-review/bot1222/specimens/original-056.jpg) | [33.17](../visual-review/bot1222/specimens/revised-100.jpg) | 29.24–34.18 | 29.95–40.93 |
+| Climber | 2.00 | −4.60 | [157.93](../visual-review/bot1222/specimens/original-058.jpg) | [155.00](../visual-review/bot1222/specimens/revised-102.jpg) | 155.00–160.13 | 155.00–159.36 |
+| Gourd | −3.00 | −3.40 | [19.35](../visual-review/bot1222/specimens/original-059.jpg) | [18.67](../visual-review/bot1222/specimens/revised-103.jpg) | 17.19–20.72 | 16.79–21.24 |
+
+## Why the porch paused
+
+[Instrumented passes](../visual-review/bot1222/draw-review.json) · [Program calls, object names and parent groups](../visual-review/bot1222/nikias-programs.json)
+
+At the first entrance to the House of Nikias, around (220.7, 45.4), **between 74.8% and 78.6% of the longest render** was inside WebGL `getProgramInfoLog` calls on materials belonging to that interior. All four visits saw twelve programs for the first time in the same render. They include a fresco, a floor mosaic, well water, stone and hearth materials. The total includes waiting on the driver. The calls are part of the render time. Do not add them to it.
+
+On the second approach in each session there were no such long queries in the worst render. One inhabited repeat still recorded a 183.3 ms animation interval. The longest CPU render there was 86.2 ms. Some pauses have another cause.
+
+The renderer and interior owners have the location and evidence on the board. The next experiment is to prepare these materials before walking into the house, with shader checks enabled, and measure the first entry again. No renderer or streaming changes were made.
+
+### Programs first seen during the longest render
+
+The table counts a program when it first appears in this session after page readiness. It includes only calls above one millisecond on material draws belonging to the Nikias interior.
+
+| Mode | Plants | Porch visit | Longest render, ms | New programs in house | House info log calls above 1 ms | Total in those calls, ms | Share |
+|---|---|---|---:|---:|---:|---:|---:|
+| Architecture | Original | First | 340.1 | 12 | 12 | 264.5 | 77.8% |
+| Architecture | Original | Second | 33.1 | 0 | 0 | 0.0 | 0.0% |
+| Architecture | Revised | First | 389.2 | 12 | 11 | 305.9 | 78.6% |
+| Architecture | Revised | Second | 32.9 | 0 | 0 | 0.0 | 0.0% |
+| Inhabited | Original | First | 270.1 | 12 | 11 | 203.1 | 75.2% |
+| Inhabited | Original | Second | 86.2 | 0 | 0 | 0.0 | 0.0% |
+| Inhabited | Revised | First | 302.0 | 12 | 11 | 225.9 | 74.8% |
+| Inhabited | Revised | Second | 35.2 | 0 | 0 | 0.0 | 0.0% |
+
+### Geometry on the same routes
+
+These are separate diagnostic walks, with extra CPU probes. The animation interval and the renderer call are timed independently. The two last columns count primary camera triangles in the longest CPU render. The leaf count includes only materials using the shared grape mask. The gate count covers directly named pomegranates and oleanders. Other batches may also contain vegetation.
+
+* Looking at the wall pushed the main view past 17 million triangles in all four peak renders. Grape foliage contributed 37,876 of these. A small triangle count on a cutout surface can still be expensive in pixels.
+* The gate went from 46,754 to 102,559 identified shrub triangles. In these repeats all four gate visits stayed within budget. The longer circuit still has two misses at that gate. Further work needs a matched test of the loaded batches and shader cost before any reduction in visible cover.
+* All eight paired starts agree within a millimetre. These measurements explain a specific porch pause. They do not clear the city's frame budget.
+
+| Mode | Model | Site | Lowest fps | Peak ms | Longest render ms | Biggest draw call ms | Main triangles at render peak | Of these, grape leaves or shrubs |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| Architecture | Original | [East wall](../visual-review/bot1222/draw-untouched-architecture-0.jpg) | 15.69 | 66.8 | 70.4 | 1.1 | 18,831,484 | 37,876 |
+| Architecture | Original | [First porch](../visual-review/bot1222/draw-untouched-architecture-1.jpg) | 34.29 | 333.3 | 340.1 | 34.5 | 4,886,392 | 2,856 |
+| Architecture | Original | [Repeat porch](../visual-review/bot1222/draw-untouched-architecture-2.jpg) | 42.58 | 33.5 | 33.1 | ≤1.0 | 6,447,825 | 2,856 |
+| Architecture | Original | [Oleander gate](../visual-review/bot1222/draw-untouched-architecture-3.jpg) | 43.41 | 33.5 | 37.5 | 1.5 | 5,519,730 | 46,754 |
+| Architecture | Revised | [East wall](../visual-review/bot1222/draw-revised-architecture-0.jpg) | 17.34 | 66.8 | 75.0 | ≤1.0 | 17,154,990 | 37,876 |
+| Architecture | Revised | [First porch](../visual-review/bot1222/draw-revised-architecture-1.jpg) | 36.22 | 383.4 | 389.2 | 39.4 | 5,580,038 | 2,856 |
+| Architecture | Revised | [Repeat porch](../visual-review/bot1222/draw-revised-architecture-2.jpg) | 39.08 | 33.4 | 32.9 | 1.1 | 6,635,263 | 2,856 |
+| Architecture | Revised | [Oleander gate](../visual-review/bot1222/draw-revised-architecture-3.jpg) | 33.30 | 66.7 | 65.7 | 2.2 | 5,034,223 | 102,559 |
+| Inhabited | Original | [East wall](../visual-review/bot1222/draw-untouched-inhabited-0.jpg) | 16.51 | 83.4 | 68.1 | ≤1.0 | 19,661,914 | 37,876 |
+| Inhabited | Original | [First porch](../visual-review/bot1222/draw-untouched-inhabited-1.jpg) | 37.05 | 266.7 | 270.1 | 27.1 | 5,094,862 | 2,856 |
+| Inhabited | Original | [Repeat porch](../visual-review/bot1222/draw-untouched-inhabited-2.jpg) | 35.00 | 183.3 | 86.2 | 1.2 | 7,017,477 | 2,856 |
+| Inhabited | Original | [Oleander gate](../visual-review/bot1222/draw-untouched-inhabited-3.jpg) | 31.65 | 83.3 | 49.1 | 15.4 | 5,564,551 | 46,754 |
+| Inhabited | Revised | [East wall](../visual-review/bot1222/draw-revised-inhabited-0.jpg) | 16.16 | 83.4 | 70.0 | ≤1.0 | 19,436,908 | 37,876 |
+| Inhabited | Revised | [First porch](../visual-review/bot1222/draw-revised-inhabited-1.jpg) | 35.23 | 316.7 | 302.0 | 28.3 | 5,960,944 | 2,856 |
+| Inhabited | Revised | [Repeat porch](../visual-review/bot1222/draw-revised-inhabited-2.jpg) | 35.67 | 50.0 | 35.2 | 1.1 | 6,212,359 | 2,856 |
+| Inhabited | Revised | [Oleander gate](../visual-review/bot1222/draw-revised-inhabited-3.jpg) | 43.89 | 50.0 | 40.1 | 1.2 | 5,076,539 | 102,559 |
+
+[Architecture · original](../visual-review/bot1222/draw-untouched-architecture.json) · [Architecture · revised](../visual-review/bot1222/draw-revised-architecture.json) · [Inhabited · original](../visual-review/bot1222/draw-untouched-inhabited.json) · [Inhabited · revised](../visual-review/bot1222/draw-revised-inhabited.json)
+
+## 15 · Leek fans
+
+[Study before the height correction](../visual-review/bot1222/leek-start.jpg) · [After](../visual-review/bot1222/leek-fan.jpg) · [All photographs at the city checkpoint](../visual-review/bot1222/specimens-revised.json) · [Current studio measurements](../visual-review/bot1222/specimens-handoff.json)
+
+| Before the night | First crop pass | Folded fan |
+|---|---|---|
+| [![Old flat leek](../visual-review/bot1222/specimens/original-056.jpg)](../visual-review/bot1222/specimens/original-056.jpg) | [![First fan, before height check](../visual-review/bot1222/specimens/revised-100.jpg)](../visual-review/bot1222/specimens/revised-100.jpg) | [![New tapered shaft with blue-green blade folds](../visual-review/bot1222/specimens/leek-100.jpg)](../visual-review/bot1222/specimens/leek-100.jpg) |
+
+### Season and shape
+
+[Theophrastus, Enquiry into Plants VII.1.7–8](https://www.ganino.com/anteanus/theophrastus_enquiry_plants?do=) describes a single stem and seed in a later year. This account is later than 406 BCE. [Naturalis](https://useful-plants.linnaeus.naturalis.nl/linnaeus_ng/app/views/species/nsr_taxon.php?cat=TAB_DESCRIPTION&id=127435) describes a lengthwise fold and the sheaths that make up the pale shaft. Compare the [photographs of leeks growing in northern Greece](https://www.thestar.com.my/lifestyle/people/2022/12/23/how-greek-growers-use-nature-to-clean-leek), a different region and season.
+
+A [Greek cultivation account](https://www.ftiaxno.gr/2013/02/blog-post_3878.html) describes summer planting. A [modern Greek production guide](https://www.generationag.org/assets/site/public/nodes/1019/1055-Vegetables_Open-Field_and_Greenhouse_Production.pdf#page=105) gives a transplant height around 25–30 cm and describes irrigation. The [28 August record from Attica](https://www.inaturalist.org/observations/398481299) shows a wild relative. I have no securely identified photograph of the cultivated crop in Attica in the last week of August. Watered first-year plants without seed heads, an occasional pale tip and the local height distribution are conjectural. I used the existing species palette and no new assets.
+
+### What changed
+
+At the first pass some blades disappeared edge-on. In the [height check](#measuring-the-top-from-the-soil) the taller leaves also exceeded the earlier maximum. I changed only `crops.leek` in [civic-plants.js](../../src/world/civic-plants.js). Seven alternating blades now fold along the midline as well as across the outer tips. A young central blade reaches the same height as the longest original blade. The pale shaft has five sides and a closed shoulder. Variation in the fold uses the existing length and direction.
+
+This changes a leek from 53 to 90 triangles. The original before the night had 39. The row still joins the same garden mesh and uses its existing material and visibility distance. There is no additional draw call, texture or placement.
+
+[Original](../visual-review/bot1222/leek-beds-original.json) · [First crop pass](../visual-review/bot1222/leek-beds-first.json) · [Corrected](../visual-review/bot1222/leek-beds-updated.json) · [First soil contact](../visual-review/bot1222/leek-seats-first.json) · [Corrected contact](../visual-review/bot1222/leek-seats-updated.json)
+
+* The plot recipe on the triangulated ground produced 1,354 beds. Of these, 653 contained 37,771 leek positions across 29 row templates. There were 1,473 distinct plant seeds. These positions are spread across the city. Only nearby beds load at any one time.
+* The first crop pass raised some tips by up to 68 mm. The new [seeded height and fold test](../../test/plant-overnight.test.mjs) reproduced the error before the change. The revised 1,473 crowns agree with the original to within one micrometre, spanning 27.45–34.20 cm. The next random value matches every time.
+* I cast a ray downwards onto the 14-sided earth mound at each stem centre and each lower corner. The buried ends were between 1.28 and 23.04 mm below the surface. The soil mesh, 13 cm planting offset and plant origins did not change.
+* Of all 107 new studio renders, the other 106 remained byte-identical to the [sheet at the combined walk](../visual-review/bot1222/full-07.jpg). The 40 paired city views and the diagnostic draws above used the first crop pass at `ff7e1c1d`. The following Limnai trial compares that version with `d7914366`.
+
+### Following the rows at Limnai
+
+[All twelve pairs and measurements](../visual-review/bot1222/leek-fan-routes.json) · [Low wall at midday](PLANTS-OVERNIGHT.html#leek-low) · [Lower stems in early shade](PLANTS-OVERNIGHT.html#leek-shade-busy) · [The slope at a distance](PLANTS-OVERNIGHT.html#leek-afar)
+
+The walker settled at the same eye position before each pair, with the same lens, angle, sun and 1,440 × 810 drawing buffer. No scale changes were recorded. I held still, walked forward, then backed away for at least 3.6 seconds per phase. The two views looking down the rows met a retaining wall. They illustrate the spacing and leaf shapes from a fixed position. The timing totals exclude the eight blocked attempts per version. Each counted leg travelled at least 1.25 m horizontally.
+
+On both sides of the comparison 14 of the 16 moving legs met both targets. Every revised moving leg by the beds held 60 fps. Across the garden, architecture slowed from 39.26 to 21.01 fps at its worst. The inhabited minimum on the same stretch rose from 24.89 to 34.56 fps. The host counted three Chrome processes at the end of each failing run and two at the end of each passing one. These counts cannot establish contention by themselves. None of the measured intervals exceeded 100 ms. The long frames on arrival are considered separately below.
+
+
+| Mode | Model | Walked | Mean fps | Lowest fps | P95 ms | Worst ms | Missed | Worst still ms | Shortest m |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Architecture | [Earlier](../visual-review/bot1222/leek-start-0.json) | 8 | 54.89 | 39.26 | 33.3 | 33.5 | 0 | 33.4 | 1.25 |
+| Architecture | [Revised](../visual-review/bot1222/leek-fan-0.json) | 8 | 50.54 | 21.01 | 50.0 | 99.9 | 2 | 100.0 | 1.25 |
+| Inhabited | [Earlier](../visual-review/bot1222/leek-start-1.json) | 8 | 51.68 | 24.89 | 33.4 | 50.1 | 2 | 50.1 | 1.25 |
+| Inhabited | [Revised](../visual-review/bot1222/leek-fan-1.json) | 8 | 53.65 | 34.56 | 33.3 | 50.0 | 0 | 83.3 | 1.25 |
+
+| View | Mode | Before | After | Forward m | Return m |
+|---|---|---|---|---:|---:|
+| [At the low wall](PLANTS-OVERNIGHT.html#leek-low) | Architecture | [Earlier](../visual-review/bot1222/leek-start-0-0.jpg) | [Revised](../visual-review/bot1222/leek-fan-0-0.jpg) | 5.11 | 4.69 |
+| [Leeks in early shade](PLANTS-OVERNIGHT.html#leek-shade) | Architecture | [Earlier](../visual-review/bot1222/leek-start-0-1.jpg) | [Revised](../visual-review/bot1222/leek-fan-0-1.jpg) | 1.32 | 1.25 |
+| [Along the rows](PLANTS-OVERNIGHT.html#leek-row) | Architecture | [Earlier](../visual-review/bot1222/leek-start-0-2.jpg) | [Revised](../visual-review/bot1222/leek-fan-0-2.jpg) | 0.00 | 0.00 |
+| [Between the canes](PLANTS-OVERNIGHT.html#leek-among) | Architecture | [Earlier](../visual-review/bot1222/leek-start-0-3.jpg) | [Revised](../visual-review/bot1222/leek-fan-0-3.jpg) | 0.00 | 0.00 |
+| [Raised kitchen beds](PLANTS-OVERNIGHT.html#leek-wall) | Architecture | [Earlier](../visual-review/bot1222/leek-start-0-4.jpg) | [Revised](../visual-review/bot1222/leek-fan-0-4.jpg) | 5.96 | 7.39 |
+| [Distant market gardens](PLANTS-OVERNIGHT.html#leek-afar) | Architecture | [Earlier](../visual-review/bot1222/leek-start-0-5.jpg) | [Revised](../visual-review/bot1222/leek-fan-0-5.jpg) | 8.14 | 8.20 |
+| [At the low wall](PLANTS-OVERNIGHT.html#leek-low-busy) | Inhabited | [Earlier](../visual-review/bot1222/leek-start-1-0.jpg) | [Revised](../visual-review/bot1222/leek-fan-1-0.jpg) | 5.09 | 4.70 |
+| [Leeks in early shade](PLANTS-OVERNIGHT.html#leek-shade-busy) | Inhabited | [Earlier](../visual-review/bot1222/leek-start-1-1.jpg) | [Revised](../visual-review/bot1222/leek-fan-1-1.jpg) | 1.32 | 1.25 |
+| [Along the rows](PLANTS-OVERNIGHT.html#leek-row-busy) | Inhabited | [Earlier](../visual-review/bot1222/leek-start-1-2.jpg) | [Revised](../visual-review/bot1222/leek-fan-1-2.jpg) | 0.00 | 0.00 |
+| [Between the canes](PLANTS-OVERNIGHT.html#leek-among-busy) | Inhabited | [Earlier](../visual-review/bot1222/leek-start-1-3.jpg) | [Revised](../visual-review/bot1222/leek-fan-1-3.jpg) | 0.00 | 0.00 |
+| [Raised kitchen beds](PLANTS-OVERNIGHT.html#leek-wall-busy) | Inhabited | [Earlier](../visual-review/bot1222/leek-start-1-4.jpg) | [Revised](../visual-review/bot1222/leek-fan-1-4.jpg) | 5.96 | 7.39 |
+| [Distant market gardens](PLANTS-OVERNIGHT.html#leek-afar-busy) | Inhabited | [Earlier](../visual-review/bot1222/leek-start-1-5.jpg) | [Revised](../visual-review/bot1222/leek-fan-1-5.jpg) | 8.10 | 8.04 |

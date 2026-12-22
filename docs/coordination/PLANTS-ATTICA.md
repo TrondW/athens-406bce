@@ -1,6 +1,6 @@
 # August field references for the Athens models
 
-[Overnight report](PLANTS-OVERNIGHT.md) · [Walk photographs](PLANTS-OVERNIGHT.html) · [Full sheet after the doorway planting](../visual-review/bot1222/full-04.jpg)
+[Overnight report](PLANTS-OVERNIGHT.md) · [Walk photographs](PLANTS-OVERNIGHT.html) · [Full sheet after the doorway planting](../visual-review/bot1222/full-04.jpg) · [Current sheet](../visual-review/bot1222/full-08.jpg) · [Study photographs](../visual-review/bot1222/studies.html)
 
 The question here is what a person walking in Attica in August might see. To check the first studies against local conditions I revisited them with dated photographs from the Athens area. I used the public observation date, taxon label and the first photograph of each record, including casual observations of cultivated plants. The linked pages retain the original photographers’ credits and licences. Only the observations and links appear here.
 
@@ -34,5 +34,7 @@ These are modern analogues. A garden may be irrigated, a taxon may be misidentif
 ## Open comparisons
 
 On 22 December 2026 I widened the Athens area search (37.75–38.30° N and 23.45–24.10° E) to iNaturalist’s Attica place 52756. I included all years, photographs only, any verification status and August observation dates. The wider region includes sites beyond Athens. The search returned no *Lathyrus* at all that month. None of the 16 *Convolvulus arvensis* or three *Rosa* records were from 18 August onward. These counts describe the search only. The pea is a conjectural watering and training choice. I did not substitute a different species of rush to fill the hard rush gap.
+
+For the lengthwise folds and pale sheaths of a cultivated leek, see the [garden study and its historical limits](PLANTS-OVERNIGHT.md#15--leek-fans).
 
 I still lack a securely identified late August Attic photograph of an irrigated ancient-style brassica or lettuce bed, cultivated leek, stock, yard mallow, hard rush, purple loosestrife and wall barley. The historical and wider modern comparisons in the field book remain important for those studies. Wall barley is a wild grass proxy. It should not be used to infer the crop harvest.

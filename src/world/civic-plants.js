@@ -649,14 +649,60 @@ export const crops={
     }
   },
   leek(m,r,x,z){
-    const f=species.leek,a=r.range(0,tau);
-    m.stem([x,-.027,z],[x,.117,z],.015,linear(f.shaft),.81);
+    const f=species.leek,a=r.range(0,tau),pale=linear(f.shaft);
+    // The nested sheaths read as a single pale shaft. Close the top
+    // into the youngest blade so it stays solid when seen end-on.
+    const tip=m.vertex(x,.117,z,[0,1,0],pale),first=tip+1;
+    for(let i=0;i<5;i++){
+      const u=Math.cos(a+i*tau/5),v=Math.sin(a+i*tau/5);
+      m.vertex(x+.011*u,-.027,z+.011*v,[u,.05,v],pale,.72);
+      m.vertex(x+.008*u,.105,z+.008*v,[u,.16,v],pale,1.08);
+      const j=first+2*i,k=first+2*((i+1)%5);
+      m.index.push(j,j+1,k,j+1,k+1,k,j+1,tip,k+1);
+    }
+    const join=j=>{
+      for(let q=j;q<j+2;q++)m.index.push(q,q+1,q+3,q+3,q+1,q+4);
+    };
+    let crown=0;
     for(let i=0;i<7;i++){
       const t=i/6,b=a+(i&1?Math.PI:0)+r.range(-.3,.3),l=r.range(.24,.42);
-      // Alternating, nested sheaths. A short inner blade remains upright.
-      const d=l*(.73-.55*t),p=[x,.066+.05*t,z];
-      m.leaf(p,b,d,.013+.003*t,l*(1.52-.61*t)/d,l*(1.12-.91*t)/d,
-        linear(f.leaf[i%3]),{folds:4,base:.82,root:.94,tip:1.28});
+      const u=Math.cos(b),v=Math.sin(b),c=linear(f.leaf[i%3]);
+      // The oldest leaves turn down. One young blade stands upright
+      // and reaches the original seeded crown above the sheaths.
+      crown=Math.max(crown,.09+.60*l);
+      const old=i<3,top=i===6?crown:.086+l*(.47+.15*t);
+      const base=.059+.049*t,reach=l*(.70-.634*t),width=(.014-.005*t)*(.87+.4*l);
+      const bend=.608+.063*Math.sin(7*b+3*l);
+      // A V in cross section, with a paler, slightly raised rim.
+      // The centre of every section stays on the same radial line.
+      const fold=(d,h,w,slope,gain)=>{
+        const ny=1/Math.hypot(1,slope),nx=-slope*ny,depth=w*(.49+.19*t);
+        const edge=side=>{
+          const lift=side?depth:0;
+          const along=d*reach+nx*lift;
+          return m.vertex(x+u*along-v*w*side,base+(top-base)*h+ny*(lift-depth),
+            z+v*along+u*w*side,[u*nx+v*side*.48,ny,v*nx-u*side*.48],c,gain*(side?1.06:.87));
+        };
+        const left=edge(-1);edge(0);edge(1);
+        return left;
+      };
+      const foot=m.vertex(x+v*.008,base,z-u*.008,[-u,.23,-v],pale,.94);
+      m.vertex(x-v*.008,base,z+u*.008,[-u,.23,-v],pale,.94);
+      const j=fold(.26,old ? .65+.10*t : .48,width,(top-base)/reach*1.49,.9);
+      const k=fold(bend,old?1:.83,width*.84,old ? .05 : (top-base)/reach*.72,1.07);
+      m.index.push(foot,foot+1,j+1,foot,j+1,j,foot+1,j+2,j+1);
+      join(j);
+      if(old){
+        const mid=fold(.54+.46*bend,.918+.13*t,width*.57,-.58,1.12);
+        join(k);
+        // Occasional straw-coloured end on an older outer blade.
+        const dry=i===0&&l<.31;
+        const end=m.vertex(x+u*reach,top-l*(.147-.17*t),z+v*reach,[u,.53,v],dry?pale:c,dry ? .85 : 1.16);
+        m.index.push(mid,mid+1,end,mid+1,mid+2,end);
+      }else{
+        const end=m.vertex(x+u*reach,top,z+v*reach,[-u*t,1,-v*t],c,1.14);
+        m.index.push(k,k+1,end,k+1,k+2,end);
+      }
     }
   },
   salad(m,r,x,z){

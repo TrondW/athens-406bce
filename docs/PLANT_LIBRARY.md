@@ -1,6 +1,6 @@
 # Shared plant library · Athens in late summer 406 BCE
 
-[Browse plants](PlantLibrary.html) · [Historical bible](Reconstruction.html#bible) · [Editable register](../data/history/plant-library.psv) · [Measured asset catalogue](coordination/BOTANICAL-LIBRARY.md)
+[Browse plants](PlantLibrary.html) · [Compare 107 studies](visual-review/bot1222/studies.html) · [Walk the comparison routes](coordination/PLANTS-OVERNIGHT.html#trial-well) · [Historical bible](Reconstruction.html#bible) · [Editable register](../data/history/plant-library.psv) · [Measured asset catalogue](coordination/BOTANICAL-LIBRARY.md)
 
 Search for a name, site, trait or source module. Filter by habitat and status together. Copy a plant name’s link to cite it in another brief. The [sacred olive](PlantLibrary.html#sacred-olive) and the [grove olive](PlantLibrary.html#olive) share a taxon but have different placement rules.
 
@@ -32,6 +32,8 @@ You own how every plant looks. Other agents decide where plants stand. When you 
 **Budget.** At least 30 frames a second, aiming for 60, with no pause over 100 ms. Heavy crowns need a distant form. The ground shader already uses all 16 of its texture slots.
 
 **Weakest first, from the last full sheet**
+
+This list describes the starting sheet. For the current studies, field checks and unresolved placements, see the [overnight field book](coordination/PLANTS-OVERNIGHT.md) and [photograph pairs](coordination/PLANTS-OVERNIGHT.html). The fig now has a study. The courtyard assignments still need review.
 
 1. The two plane trees and their stand-ins. 806 of 1,257 courtyard and wild trees are planes standing in for figs and others. There is no real fig tree.
 2. Crops: cabbage, salad and leek are a few flat blades.

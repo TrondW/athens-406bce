@@ -13,47 +13,136 @@ const {vine} = species;
 let leafTexture;
 export function grapeLeafMap() {
   if(leafTexture)return leafTexture;
-  // Five toothed lobes, a short petiole and pale primary and secondary ribs.
-  // An actual alpha map keeps the WebGL, WebGPU and sun silhouettes alike.
-  const size = 192, pixels = new Uint8Array(4 * size * size);
-  const lobes = [0, .87, -.87, 1.84, -1.84].map(angle => ({
-    c: Math.cos(angle), s: Math.sin(angle),
-    length: Math.abs(angle) > 1 ? .64 : angle ? .91 : 1.16,
-  }));
-  const sprigs = [[.22,1.34,.48],[-.92,.97,.51],[1.07,.76,.48],[-1.29,.39,.37]]
-    .map(([a,h,r]) => ({c:Math.cos(a), s:Math.sin(a), h, r}));
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const u = (x + .5) / size * 2 - 1, v = (y + .5) / size * 2;
-    let field = -1, rib = 0, light = 0;
-    for (const sprig of sprigs) {
-      const l = (u*sprig.c-(v-sprig.h)*sprig.s)/sprig.r;
-      const h = (u*sprig.s+(v-sprig.h)*sprig.c)/sprig.r;
-      if (Math.abs(l)>1.2 || h<-.59 || h>1.18) continue;
-      for (const {c,s,length} of lobes) {
-        const t = (l*s + h*c) / length, w = Math.abs(l*c - h*s) / length;
-        if (t < -.06 || t > 1 || w > .55) continue;
-        const veins = 6.2 * (t - w*.69);
-        const tooth = .026 * Math.sin(tau * veins);
-        const width = .46 * Math.sqrt(Math.max(0, 1-((t-.47)/.53)**2)) * (1.06-.68*t);
-        if (width + tooth - w > field) {
-          field = width + tooth - w;
-          light = 171 + 34*t + 13*Math.cos(tau * veins) + 14*Math.sin(48*l+27*h) + 12*sprig.h;
-          rib = w < .021*(1-t) || Math.abs(veins-Math.round(veins)) < .037 ? 40 : 0;
-        }
+  // Conjectural late-summer shoot. The same four folded leaves meet
+  // the cane at (.5,0) on the trellis, porch and vineyard alike.
+  const size=512,pixels=new Uint8Array(4*size*size);
+  for(let i=0;i<pixels.length;i+=4){
+    pixels[i]=181;pixels[i+1]=184;pixels[i+2]=163;
+  }
+  // Current-year stem and petioles add coverage. The ribs change only
+  // the colour within an existing blade, fading toward its teeth.
+  function vein([x,y],[u,v],r,tip,stem=false){
+    const dx=u-x,dy=v-y,inv=1/(dx*dx+dy*dy);
+    const left=Math.max(0,Math.floor(Math.min(x,u)-r-1)),right=Math.min(size,Math.ceil(Math.max(x,u)+r+1));
+    const base=Math.max(0,Math.floor(Math.min(y,v)-r-1)),end=Math.min(size,Math.ceil(Math.max(y,v)+r+1));
+    for(let j=base;j<end;j++)for(let i=left;i<right;i++){
+      const a=i+.5-x,b=j+.5-y,t=Math.min(1,Math.max(0,(a*dx+b*dy)*inv));
+      const d=Math.sqrt((a-t*dx)**2+(b-t*dy)**2),w=r+t*(tip-r);
+      const gain=Math.min(1,w+.5-d);
+      if(gain<=0)continue;
+      const k=4*(j*size+i);
+      if(stem){
+        pixels[k]=208+30*gain;pixels[k+1]=155+49*gain;pixels[k+2]=96+21*gain;
+        pixels[k+3]=Math.max(pixels[k+3],Math.round(255*gain));
+      }else if(pixels[k+3]){
+        const light=gain*(1-.43*t);
+        pixels[k]=Math.min(255,pixels[k]+69*light);
+        pixels[k+1]=Math.min(255,pixels[k+1]+37*light);
+        pixels[k+2]=Math.min(255,pixels[k+2]+14*light);
       }
     }
-    const stem = Math.abs(u) < .013 && v < 1.35;
-    const k = (x+y*size)*4, value = stem ? 191 : field > 0 ? light : 194;
-    pixels[k] = Math.min(255, value + rib);
-    pixels[k+1] = Math.min(255, value + rib*.7);
-    pixels[k+2] = value*.91;
-    pixels[k+3] = field > 0 || stem ? 255 : 0;
   }
-  const map = new T.DataTexture(pixels, size, size);
-  map.minFilter = T.LinearMipmapLinearFilter;
-  map.magFilter = T.LinearFilter;
-  map.generateMipmaps = true;
-  map.needsUpdate = true;
+  function blade(x,y,tilt,scale,age,narrow){
+    const c=Math.cos(tilt),s=Math.sin(tilt),unit=size*scale;
+    const at=(a,b)=>[x*size+unit*(c*a*narrow+s*b),y*size+unit*(c*b-s*a*narrow)];
+    const node=at(0,0),shape=[],ribs=[];
+    // Start in the petiolar sinus. Expand the same five lobe tips as
+    // the polygonal vines. Each side has its own tooth spacing.
+    for(const sign of [-1,1]){
+      const [A,B,C,D,E]=sign<0?vine.outline.slice(1,6):vine.outline.slice(5).reverse();
+      const side=(a,b)=>[a*sign,b];
+      const half=[[0,0],side(.09,-.149),side(.29,-.209),side(.435,-.16),A,
+        side(.586,.07),side(.559,.171),B,side(.61,.238),C,
+        side(.653,.495),side(.51,.546),D,side(.268,.676),side(.16,.786),E];
+      const points=[node];
+      for(const end of [A,C,E])if(end!==E||sign<0)ribs.push([node,at(...end),1.54,.29]);
+      for(let i=1;i<half.length;i++){
+        const [a,b]=half[i-1],[e,f]=half[i];
+        const span=Math.hypot(e-a,f-b);
+        const n=Math.max(1,Math.round(span*(7.6+.7*sign+age)));
+        const axis=i<=7?A:i<=12?C:E;
+        for(let j=0;j<n;j++){
+          const step=(j+.57+.11*Math.sin(5*i+2*j+x*18))/n;
+          const d=(i===1 ? .003 : .034+.013*Math.sin(x*36+i*4+j))/span;
+          const u=a+(e-a)*step+sign*(f-b)*d,v=b+(f-b)*step-sign*(e-a)*d;
+          const tooth=at(u,v);
+          points.push(tooth,at(a+(e-a)*(j+1)/n,b+(f-b)*(j+1)/n));
+          // A secondary vein branches from the nearest main rib.
+          const t=Math.min(.89,Math.max(.08,(u*axis[0]+v*axis[1])/(axis[0]**2+axis[1]**2)-.23));
+          ribs.push([at(axis[0]*t,axis[1]*t),tooth,.79,.24]);
+        }
+      }
+      shape.push(...(sign<0?points:points.reverse()));
+    }
+    // Integrate the horizontal span in each pixel at two heights.
+    // There is no canvas dependency when a terrain worker runs this.
+    const rows=[];
+    for(let i=1;i<shape.length;i++){
+      const [x0,y0]=shape[i-1],[x1,y1]=shape[i];
+      if(y0===y1)continue;
+      const top=Math.min(y0,y1),bottom=Math.max(y0,y1);
+      for(let j=Math.max(0,Math.ceil(2*top-.5));j+.5<2*bottom&&j<2*size;j++){
+        (rows[j]??=[]).push(x0+(x1-x0)*((j+.5)*.5-y0)/(y1-y0));
+      }
+    }
+    const area=new Float32Array(size);
+    for(let j=0;j<rows.length;j+=2){
+      if(!rows[j]&&!rows[j+1])continue;
+      area.fill(0);
+      let low=size,high=0;
+      for(const row of [rows[j],rows[j+1]]){
+        if(!row)continue;
+        row.sort((a,b)=>a-b);
+        for(let k=0;k<row.length;k+=2){
+          const l=Math.max(0,row[k]),r=Math.min(size,row[k+1]);
+          low=Math.min(low,Math.floor(l));high=Math.max(high,r);
+          for(let i=Math.floor(l);i<r;i++)area[i]+=.5*(Math.min(r,i+1)-Math.max(l,i));
+        }
+      }
+      for(let i=low;i<high;i++){
+        if(!area[i])continue;
+        const k=4*(j/2*size+i),a=(i+.5-node[0])/unit,b=(j/2+.5-node[1])/unit;
+        const u=(a*c-b*s)/narrow,v=b*c+a*s;
+        const fold=18*Math.cos(5*Math.atan2(u,v+.01))+.8*Math.sin(91*v-13*u);
+        const grain=4*Math.sin(32*u+9*v)*Math.cos(44*v-17*u)+3*Math.cos(84*u+32*v);
+        const value=185+30*v+20*u+fold+grain;
+        const rim=age*Math.max(0,Math.abs(u)*3+v-1.43);
+        pixels[k]=Math.min(255,value+40*age+79*rim);
+        pixels[k+1]=Math.min(255,value+6-15*age-32*rim);
+        pixels[k+2]=Math.min(255,value-3-49*age-38*rim);
+        pixels[k+3]=Math.max(pixels[k+3],Math.round(255*area[i]));
+      }
+    }
+    for(const rib of ribs)vein(...rib);
+  }
+  const joint=(x,y)=>[size*x,size*y];
+  // The first point sits on the cane. Each later point bears a leaf.
+  const nodes=[[.50,0],[.502,.145],[.486,.269],[.51,.408],[.502,.575]];
+  // Blade socket, angle, size, sun ageing and breadth.
+  const leaves=[[.326,.175,-1.52,.224,.94,.89],[.651,.319,1.26,.296,.32,1],
+    [.331,.479,-.909,.296,.19,.96],[.532,.665,.258,.305,.11,.86]];
+  for(let i=1;i<nodes.length;i++)
+    vein(joint(...nodes[i-1]),joint(...nodes[i]),3.36-i*.29,3.07-i*.29,true);
+  for(let i=0;i<leaves.length;i++){
+    const a=leaves[i];
+    vein(joint(...nodes[i+1]),joint(a[0],a[1]),1.97,1.39,true);
+    blade(...a);
+  }
+  // Thin stalks need a little weight below the .35 cutoff during
+  // filtering. Follow the off-centre shoot. Leave the upper right
+  // corner clear even when only two rows of texels remain.
+  const guard=[[0,128,160,352,86],[128,256,128,384,83],[256,479,96,352,83]];
+  for(const [start,end,left,right,alpha] of guard){
+    for(let j=start;j<end;j++)for(let i=left;i<right;i++){
+      const k=4*(j*size+i)+3;
+      pixels[k]=Math.max(pixels[k],alpha);
+    }
+  }
+  const map=new T.DataTexture(pixels,size,size);
+  map.minFilter=T.LinearMipmapLinearFilter;
+  map.magFilter=T.LinearFilter;
+  map.generateMipmaps=true;
+  map.needsUpdate=true;
   leafTexture=map;
   return map;
 }

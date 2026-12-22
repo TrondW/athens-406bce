@@ -42,17 +42,19 @@ function roofLeaflet(m,p,a,l,w,rise,c,gain,rose){
 // the same path. The detail switch changes no draws on the plant stream.
 function foliage(m,r,p,size,look,a,far,[rise,droop]){
   const {kind,shoot,leaves}=look;
-  const c=r.pick(leaves),gain=r.range(.84,1.18);
+  // Sunlit shoulders and a warmer underside on the outer growth.
+  const shade=r.pick(leaves),gain=r.range(.93,1.36);
+  const c=[shade[0]*1.39,shade[1]*1.18,shade[2]*1.04];
   const b=a(),hang=r.range(rise,droop);
   const detail=r.random()<(kind==='pea'?.108:.22);
   if(far&&kind==='pea'){
     // Keep the span of each spray. One folded proxy follows the
     // midrib from below, at the same pitch as the four pairs.
-    shrubLeaf(m,p,b,size*1.27,size*.305,.95-.73*hang,.39,c,gain,true);
+    shrubLeaf(m,p,b,size*1.405,size*.364,.95-.73*hang,.39,c,gain,true);
     return;
   }
   if(kind==='vine'||far){
-    const scale=!far?1:kind==='rose'?.856:.94;
+    const scale=!far?1:kind==='rose'?.946:.94;
     sprayLeaf(m,p,b,size*scale,kind,c,gain,hang,shoot,detail,far);
     return;
   }
@@ -63,7 +65,7 @@ function foliage(m,r,p,size,look,a,far,[rise,droop]){
     const t=i/(count-1),a=b+.35*Math.sin(b+4*t);
     const q=offset(p,a,step,step*(lift-t*.85));
     trainedStem(m,p,q,rose?.0041:.0055,shoot,true);
-    const l=leaf*(.83+.17*Math.sin(t*Math.PI)),w=rose?.394*l:.018;
+    const l=leaf*(.94+.06*Math.sin(t*Math.PI)),w=rose?.418*l:.018;
     const yaw=rose?1.43-.51*t:1.25-.51*t+.21*Math.sin(3.2*i+b);
     for(const side of [-1,1]){
       roofLeaflet(m,q,a+side*yaw,l,w,lift+.27*side-.42*t,c,gain*(.86+.21*t),rose);
@@ -84,7 +86,8 @@ function foliage(m,r,p,size,look,a,far,[rise,droop]){
 }
 function flower(m,p,r,c,rng){
   const {kind,bloom,shoot,far,angle}=c;
-  const tone=rng.pick(bloom),late=rng.random()<(kind==='pea'?.30:.35);
+  const petal=rng.pick(bloom),late=rng.random()<(kind==='pea'?.30:.35);
+  const tone=petal.map(v=>Math.min(.82,v*1.12+.027));
   wallFlower(m,p,kind,angle,r,tone,shoot,far,late,rng.random()<.23);
 }
 
@@ -707,26 +710,62 @@ export function arbour(kind,width,far=false){
   // shoot turns down toward the street, with hips, pods or bunches
   // suspended from its lower side.
   function node(p,a,edge){
-    const spread=r.range(.075,.154);
+    // Keep the low spurs close to the post and on its inward face.
+    // This keeps them out of gates in the two walls along a lane.
+    const close=p[1]<2.94&&Math.abs(p[0])>W-.12;
+    const spread=r.range(.075,.154)*(close?.26:1);
     for(const s of [-1,1]){
       const b=a+(s===1?0:Math.PI)+r.range(-.56,.56);
-      const q=offset(p,b,spread*r.range(.74,1.18),r.range(-.10,.085));
+      const q=offset(p,b,spread*r.range(.74,1.18),r.range(-.135,.08)+(edge&&!close?(vine?.097:pea?.195:.105):0));
+      const inward=p[0]>0?Math.PI:0;
+      if(close){
+        q[0]=p[0]-Math.sign(p[0])*spread;
+        q[2]=p[2];
+      }
+      if(Math.abs(q[2])>1.53)q[2]=Math.sign(q[2])*(1.53+.26*(Math.abs(q[2])-1.53));
       trainedStem(m,p,q,.0065,shoot,true);
-      foliage(m,r,q,len*r.range(.78,1.27),look,()=>b+r.range(-.8,.8),far,
+      foliage(m,r,q,len*r.range(.78,1.27)*(close?.51:1),look,()=>{
+        const point=b+r.range(-.8,.8);
+        return close?inward+.29*Math.sin(point):point;
+      },far,
         edge?[.48,1.78]:[-.36,.67]);
     }
     const b=a+r.range(-1.7,1.7);
     if(vine){
-      if(r.random()<(edge?.009:.045))wallBunch(m,p,b,r.random()<.32,far);
+      if(r.random()<(edge?.009:.045)){
+        const green=r.random()<.32;
+        if(!close)wallBunch(m,p,b,green,far);
+      }
     }else if(r.random()<(edge?.53:.24)){
-      flower(m,p,r.range(.085,.129),{...look,angle:b},r);
+      // Carry some flowers under the beams. The ends of the
+      // canopy turn up above the approach to a sloping street.
+      let socket=p;
+      if(!edge){
+        const reach=Math.max(.14,Math.min(1,(W-Math.abs(p[0])-.224)*1.31));
+        const rim=Math.max(.29,Math.min(1,(1.72-Math.abs(p[2]))*1.94));
+        const drop=reach*rim*(pea?.512:.44)*Math.min(1,W/1.5)*(.81+.19*Math.sin(3*b+.6));
+        const q=offset(p,b,.078,-drop*.58);
+        if(Math.abs(p[2])>1.32)q[2]-=Math.sign(p[2])*.09;
+        socket=offset(q,b-.35,.063,-drop*.42);
+        trainedStem(m,p,q,.007,shoot,far);
+        trainedStem(m,q,socket,.006,shoot,far);
+      }
+      const bearing=close?(p[0]>0?Math.PI:0)+.11*Math.sin(b):b;
+      flower(m,socket,r.range(.097,.149)*(close?.61:1),{...look,angle:bearing},r);
     }
   }
-  function trail(p,a,max){
+  function trail(p,a,side){
+    const max=side?8:6;
     const n=r.int(3,max),swing=r.range(-.7,.7);
+    // Run the shoots along the timber and turn the two end rows back
+    // over the lane. Keep the eaves short above high thresholds.
+    const lateral=Math.min(1,Math.max(0,(1.33-Math.abs(p[0]))/.59));
+    const turn=p[0]<0?-1:1;
     for(let j=1;j<=n;j++){
-      const b=a+swing*Math.sin(4*j/n);
-      const q=offset(p,b,.127-.106*j/n,-.108-.031*j/n);
+      const t=j/n,b=a+swing*Math.sin(4*t);
+      const d=.127-.106*t,drop=(side?.018+.005*t:.043+.011*t)*(1-.69*lateral);
+      const q=offset(p,b,d*(side?.16:-.86),-drop);
+      q[0]+=turn*d*.74*lateral;
       trainedStem(m,p,q,.008,shoot,far);
       node(q,b+1.48,true);
       p=q;
@@ -735,8 +774,9 @@ export function arbour(kind,width,far=false){
   for(const [x,z] of [[-W,-D],[W,D],[-W,D]]){
     let p=[x,0,z];
     for(let i=1;i<=16;i++){
-      const a=i*.55,q=[x+.068*Math.cos(a),H*i/16,z+.068*Math.sin(a)];
-      trainedStem(m,p,q,pea?.013:.025,wood,far);
+      const a=i*.55,q=[x-Math.sign(x)*(.063+.007*Math.cos(a)),H*i/16,z+.02*Math.sin(a)];
+      // Both planes meet the soil, even on the distant form.
+      trainedStem(m,p,q,pea?.013:.025,wood,far&&i>1);
       if(i>=4&&(i>=8||i%2===0))node(q,a,true);
       p=q;
     }
@@ -747,17 +787,21 @@ export function arbour(kind,width,far=false){
       const row=z<0?i:6-i,t=-D-.15+row*.55;
       const q=[x+r.range(-.05,.05),H+.126,t];
       trainedStem(m,p,q,.021,wood,far);p=q;
-      if(i%2===0||r.random()<.58)trail(q,x<0?Math.PI:0,8);
+      if(i%2===0||r.random()<.58)trail(q,x<0?Math.PI:0,true);
       const count=Math.ceil((W+.15)/.098),wave=r.range(.68,1.32);
       let last=q;
       for(let j=1;j<=count;j++){
         const part=j/count;
-        const v=[x-(x+Math.sign(x)*.15)*part,H+.13+r.range(-.037,.119),
-          t+.106*Math.sin(6.28*part*wave)+r.range(-.048,.048)];
+        // Outer arms bow back from the two ends of the frame.
+        const u=x-(x+Math.sign(x)*.15)*part;
+        const arch=(row===0||row===6)?Math.min(1,Math.max(0,(1.11-Math.abs(u))/.72)):0;
+        const bend=TAU*part*wave;
+        const v=[u,H+.17+.084*arch+.061*Math.cos(bend+row)+r.range(-.014,.014),
+          t-.225*arch*Math.sign(t)+.106*Math.sin(bend)+r.range(-.016,.016)];
         trainedStem(m,last,v,.013-.005*part,shoot,far);
-        node(v,Math.PI/2,false);
+        node(v,Math.PI/2-arch*1.11,false);
         if((row===0||row===6)&&j%5===2&&r.random()<.85)
-          trail(v,row===0?-Math.PI/2:Math.PI/2,6);
+          trail(v,row===0?-Math.PI/2:Math.PI/2,false);
         last=v;
       }
     }

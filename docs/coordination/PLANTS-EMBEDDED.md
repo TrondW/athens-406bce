@@ -1,6 +1,6 @@
 # Plants made inside scenes
 
-22 December 2026 UTC · [Register](../PlantLibrary.html) · [Botany brief](../PLANT_LIBRARY.md) · [Field book](PLANTS-OVERNIGHT.md)
+22 December 2026 UTC · [Register](../PlantLibrary.html) · [Botany brief](../PLANT_LIBRARY.md) · [Field book](PLANTS-OVERNIGHT.md) · [Study photographs](../visual-review/bot1222/studies.html)
 
 These forms already existed in the city. An `embedded` entry in [the catalogue](../../src/plants/library.js) identifies the maker and its scene file. The plant file allowlist is unchanged. A maker that still contains its own colours will continue to do so until its owner separates the geometry from placement. No planting, material names, support heights or random streams changed here.
 
