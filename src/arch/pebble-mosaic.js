@@ -60,12 +60,138 @@ function isMeander(u, d) {
   return grid[gy][gx] === 1;
 }
 
+export const PEBBLE_MOSAIC_STYLES = ['rosette', 'wheel', 'guilloche-star', 'checker-lozenge', 'ivy-scroll', 'meander-panel'];
+
+/** Braided 2-strand Classical guilloche/cable band test. */
+function isGuilloche(u, rn) {
+  const s1 = 0.5 + 0.30 * Math.sin(u * Math.PI * 2);
+  const s2 = 0.5 - 0.30 * Math.sin(u * Math.PI * 2);
+  const d1 = Math.abs(rn - s1);
+  const d2 = Math.abs(rn - s2);
+  if (Math.min(d1, d2) < 0.14) return d1 < d2 ? 'ivory' : 'red';
+  if (Math.min(d1, d2) < 0.21) return 'slate';
+  return 'slate';
+}
+
 /** Sample motif color key at normalized room coordinates (x, z) ∈ [-1, 1]². */
 function sampleMotif(x, z, style) {
   const ax = Math.abs(x), az = Math.abs(z);
   const edge = Math.max(ax, az);
   const r = Math.hypot(x, z);
   const a = Math.atan2(z, x);
+
+  if (style === 'guilloche-star') {
+    // Olynthos House of Many Colours / Villa of Good Fortune style:
+    // braided guilloche cable border + 16-ray compass sunburst medallion
+    if (edge > 0.95) return 'slate';
+    if (edge > 0.91) return 'ivory';
+    if (edge > 0.78) {
+      const along = ax > az ? (z * 4.5) : (x * 4.5);
+      const rn = (edge - 0.78) / 0.13;
+      return isGuilloche(along, rn);
+    }
+    if (edge > 0.74) return 'ivory';
+    if (edge > 0.71) return 'red';
+    // Corner diamond medallions in spandrels
+    if (r > 0.69) {
+      const dm = Math.abs(ax - 0.56) + Math.abs(az - 0.56);
+      if (dm < 0.06) return 'ochre';
+      if (dm < 0.11) return 'ivory';
+      if (dm < 0.14) return 'red';
+      return 'slate';
+    }
+    if (r > 0.66) return 'ivory';
+    if (r > 0.61) return 'green';
+    if (r > 0.58) return 'ivory';
+    if (r < 0.08) return 'red';
+    if (r < 0.12) return 'ochre';
+    if (r < 0.15) return 'ivory';
+    // 16-ray alternating long/short compass sunburst
+    const ray = ((a + Math.PI) / (Math.PI * 2)) * 16;
+    const rf = Math.abs((ray - Math.floor(ray)) - 0.5) * 2.0;
+    const isLong = Math.floor(ray) % 2 === 0;
+    const len = (isLong ? 0.55 : 0.39) - (isLong ? 0.30 : 0.22) * rf;
+    if (r < len) {
+      if (r < 0.24) return isLong ? 'red' : 'green';
+      return isLong ? 'ivory' : 'ochre';
+    }
+    return 'slate';
+  }
+
+  if (style === 'checker-lozenge') {
+    // Early Classical Geometric / Corinth style:
+    // terracotta wave-crest border + diagonal diamond checkerboard court
+    if (edge > 0.95) return 'slate';
+    if (edge > 0.91) return 'ivory';
+    if (edge > 0.77) {
+      const along = ax > az ? (z * 3.0) : (x * 3.0);
+      const w = along - Math.floor(along);
+      const rn = (edge - 0.77) / 0.14;
+      const ridge = 0.24 + 0.62 * Math.pow(w, 0.75) - 0.30 * Math.pow(Math.max(0, w - 0.74) / 0.26, 1.8);
+      return rn < ridge ? 'ivory' : 'red';
+    }
+    if (edge > 0.73) return 'slate';
+    if (edge > 0.69) return 'ivory';
+    // Central rosette medallion interrupting the diamond checkerboard
+    if (r < 0.33) {
+      if (r > 0.30) return 'slate';
+      if (r > 0.26) return 'red';
+      if (r > 0.23) return 'ivory';
+      if (r < 0.065) return 'ochre';
+      const p = Math.cos(a * 8) * 0.5 + 0.5;
+      return r < 0.12 + 0.10 * p ? 'green' : 'ivory';
+    }
+    // Crisp diagonal diamond-lozenge checkerboard
+    const u = Math.floor((x + z) * 5.5 + 16);
+    const v = Math.floor((x - z) * 5.5 + 16);
+    if ((u + v) % 2 === 0) return 'ivory';
+    return ((u * 3 + v) % 4 === 0) ? 'green' : 'slate';
+  }
+
+  if (style === 'ivy-scroll') {
+    // Dionysiac symposium andron style (Olynthos):
+    // Greek key frame + circular green ivy-leaf wreath + 8-petal floral rosette
+    if (edge > 0.95) return 'slate';
+    if (edge > 0.91) return 'ivory';
+    if (edge > 0.79) {
+      const along = ax > az ? (z * 3.5) : (x * 3.5);
+      const across = (edge - 0.79) / 0.12;
+      return isMeander(along, across) ? 'ivory' : 'slate';
+    }
+    if (edge > 0.76) return 'red';
+    // Corner rosette buds
+    if (r > 0.73) {
+      const cr = Math.hypot(ax - 0.62, az - 0.62);
+      if (cr < 0.045) return 'ochre';
+      if (cr < 0.10 && Math.cos(Math.atan2(az - 0.62, ax - 0.62) * 6) > 0.1) return 'ivory';
+      return 'slate';
+    }
+    if (r > 0.70) return 'ivory';
+    // Running ivy-leaf wreath on deep ivory ground
+    if (r > 0.49) {
+      const stem = Math.abs(r - 0.595 + 0.042 * Math.sin(a * 10));
+      if (stem < 0.015) return 'slate';
+      const leafSlot = ((a + Math.PI) / (Math.PI * 2)) * 10;
+      const lf = leafSlot - Math.floor(leafSlot);
+      const out = (Math.floor(leafSlot) % 2 === 0) ? 1 : -1;
+      const lr = 0.595 + out * 0.052;
+      const dr = (r - lr) * 14.5;
+      const da = (lf - 0.5) * 4.2;
+      if (Math.hypot(da, dr - 0.25 * Math.abs(da)) < 0.52) return 'green';
+      if (Math.hypot(lf - 0.18, (r - 0.595) * 28) < 0.28) return 'red'; // ivy berry cluster
+      return 'ivory';
+    }
+    if (r > 0.46) return 'slate';
+    if (r > 0.43) return 'red';
+    if (r > 0.40) return 'ivory';
+    if (r < 0.075) return 'ochre';
+    if (r < 0.105) return 'ivory';
+    const p = ((a + Math.PI) / (Math.PI * 2)) * 8;
+    const pf = Math.abs((p - Math.floor(p)) - 0.5) * 2.0;
+    const tip = 0.37 - 0.17 * pf * pf;
+    if (r < tip) return r < 0.23 ? 'red' : 'ivory';
+    return 'slate';
+  }
 
   if (style === 'meander-panel') {
     if (edge > 0.94) return 'slate';

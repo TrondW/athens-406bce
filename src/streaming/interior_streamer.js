@@ -1,4 +1,5 @@
 import {householdPebbles} from './household-pebbles.js';
+import {getPebbleMosaicMaterial} from '../arch/pebble-mosaic.js';
 import {species} from '../plants/species.js';
 import {nikiasLoom} from './nikias-loom.js';
 import {sampleRail,chestStock,woolBasket,workingLoom} from './loom-stock.js';
@@ -5829,8 +5830,16 @@ function buildFurnishedInterior(spec, floorY, mats, people) {
     const mosGeo = new THREE.PlaneGeometry(andronW-2*border, andronD-2*border);
     mosGeo.rotateX(-Math.PI * 0.5);
     const design=[andronW-2*border,andronD-2*border,rehearsal?2:0,rehearsal?6:8];
-    const mosaicMesh = new THREE.Mesh(mosGeo, mats.getMosaicFloor(...design));
-    mosaicMesh.userData.roomFinish = design;
+    const houseHash = [...String(spec.id || 'oikia')].reduce((acc, ch) => ((acc * 31 + ch.charCodeAt(0)) >>> 0), 0);
+    const houseStyles = ['guilloche-star', 'ivy-scroll', 'checker-lozenge', 'rosette', 'wheel'];
+    const mosStyle = houseStyles[houseHash % houseStyles.length];
+    const useRichPebble = !rehearsal && typeof document !== 'undefined';
+    const mosMat = useRichPebble
+      ? getPebbleMosaicMaterial(mosStyle, 20 + (houseHash % 97))
+      : mats.getMosaicFloor(...design);
+    const mosaicMesh = new THREE.Mesh(mosGeo, mosMat);
+    if (!useRichPebble) mosaicMesh.userData.roomFinish = design;
+    mosaicMesh.userData.noMerge = true;
     mosaicMesh.userData.roomContact=spec.id+'/mosaic';
     mosaicMesh.position.set(0, platY, andronZ);
     mosaicMesh.receiveShadow = true;
