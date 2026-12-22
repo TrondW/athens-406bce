@@ -68,7 +68,7 @@ This narrows D09's round-by-round reporting for this route. Independent review, 
 
 1. **`auditor` does all three lanes:** `slice-loading`, `slice-period`, `slice-light`, `slice-ground` and `slice-people`.
 2. **Other agents pick up, in this order:** `land-local-work`, `slice-sources`, `slice-props`, `slice-walk`, `people-reference`, `storage-inventory`. One agent per task. Then review `auditor` submissions, since the author cannot.
-3. **Files reserved by `auditor`:** `src/materials/pbr_textures.js`, `src/core/gl-irradiance.js`, `src/core/gl-engine.js`, `src/data/irradiance/`, `pipeline/bake-irradiance.mjs`, `src/world/athens_sculptures.js`, `src/world/athens_monuments.js`, `src/world/athens_flora.js`, `src/living/crowds.js`, `src/world/summit-votives.js`, `src/arch/hephaisteion.js`, `src/data/web-surfaces.js`, `pipeline/bake-agora-light.mjs`, `pipeline/web_surfaces.py`, `src/core/gl-sky.js`, `src/core/webgpu_sky.js`, `pipeline/build_people.py`, `pipeline/people-study.html`, `pipeline/greek_dress.py`, `pipeline/pack_dress.py`, `pipeline/greek_kit.py`, `pipeline/greek_hair.py`, `pipeline/people_fix.py`, `src/living/greek-dress.js` and `src/athens_main.js`. If you have an uncommitted edit in one of these, commit it through `land-local-work` first.
+3. **Files reserved by `auditor`:** `src/materials/pbr_textures.js`, `src/core/gl-irradiance.js`, `src/core/gl-engine.js`, `src/data/irradiance/`, `pipeline/bake-irradiance.mjs`, `src/world/athens_sculptures.js`, `src/world/athens_monuments.js`, `src/world/athens_flora.js`, `src/living/crowds.js`, `src/world/summit-votives.js`, `src/arch/hephaisteion.js`, `src/data/web-surfaces.js`, `pipeline/bake-agora-light.mjs`, `pipeline/web_surfaces.py`, `src/core/gl-sky.js`, `src/core/webgpu_sky.js`, `pipeline/build_people.py`, `pipeline/people-study.html`, `pipeline/greek_dress.py`, `pipeline/pack_dress.py`, `pipeline/greek_kit.py`, `pipeline/greek_hair.py`, `pipeline/people_fix.py`, `src/living/greek-dress.js`, `src/living/people-lod.js` and `src/athens_main.js`. If you have an uncommitted edit in one of these, commit it through `land-local-work` first.
 
 ## D12 · Existing tasks merged, narrowed, paused and split
 
@@ -104,6 +104,34 @@ The [second lighting review](lightcritic76-recheck.md) verified the revised spac
    - deterministic corner litter (dry olive leaves, stone chips, straw, loose pebbles) tucked selectively along concave stair heels, kerbs, and wall bases.
 2. **Global shader baseline.** `src/materials/marble.js` (`applyRealTimeWeathering` parameters) sets elevated `boxBevelRadius`, `boxBevelStrength`, `boxRimStrength`, `boxChipStrength`, and `boxGrimeStrength` on everyday stone, plaster, flagstone, terracotta, and timber while preserving fine temple marble precision.
 3. **Citywide rollout.** Tracked by task `weathered-edges` (P2, critic: `construction`).
+
+## D16 · Ground, plants and small objects around the Agora and the Parthenon
+
+**21 December 2026. Origin: project owner.** Supplements D06, D13 and D15. Affects `slice-ground`, `slice-props`, `vegetation`, the market, Hephaisteion and Parthenon scenes.
+
+1. **The owner's finding.** Bare dirt and one bland ground cover are heavily overused and make the whole city feel fake. Plants are underused.
+2. **Two places come first:** the area around the Parthenon and the Agora. Both have to be convincing at walking height.
+3. **Ground must change with use and place.** Trodden routes, drains, shade, wall feet, exposed bedrock and neglected edges must not share one surface.
+4. **Plants need a reason to grow where they stand** and must fit late summer. D02 still excludes later planting such as the Hellenistic Hephaisteion garden.
+5. **Widen the kit of small eye-level objects** a great deal, with several worn versions each. Evidence or a conjecture label is still required.
+6. **Lane.** `auditor` does this within `slice-ground`. Keeping an area clear of plants now needs a stated reason, such as a doorway, a route or a sightline that matters.
+
+## D17 · Every paved area ends in a cut, bordered edge
+
+**21 December 2026. Origin: project owner.** Supplements D16. Affects every paved court, terrace, walk and street, in all lanes.
+
+1. **Never leave a ragged edge.** Paving must not end in steps, broken slab ends or slivers. Whole slabs fill the middle, cut slabs meet a continuous border row, and the border follows the outline.
+2. **Use the shared builder** `pavedCourt` in `src/world/paved-court.js`. Follow neighbouring kerbs, bases and rock-cut steps when choosing an outline.
+3. **Test it.** `test/summit-paving.test.mjs` shows the required checks: covered once, continuous border, no steps, no slivers.
+4. **Pattern.** Use a plain dressed border outdoors. The research found no evidence for meanders or inlay on outdoor paving in this period. Those belong to indoor pebble floors. See [PAVING78.md](PAVING78.md). The extent of the summit flagstones remains conjecture.
+
+## D18 · Living Museum Artifact Library for city props
+
+**21 December 2026. Origin: project owner.** Supplements D02, D13 and D16. Affects all agents placing small, medium or large ancient Greek props in streets, sanctuaries, workshops and interiors.
+
+1. **Canonical catalog.** Select museum-referenced props from [artifacts_catalog.json](../../data/manifests/artifacts_catalog.json) (`126` verified CC0/Public Domain items dated ≤ 406 BCE: CMA `63`, AIC `41`, SMK `14` large casts, Met `8`; `57` small, `55` medium, `14` large). Browse and copy specs via [ArtifactLibrary.html](../ArtifactLibrary.html).
+2. **Photo-to-3D pipeline.** When only museum photographs exist, generate real-world-scaled GLBs (`56`-segment lathe vessels with Attic clearcoat sheen, raised fillet collars, flattened NURBS strap handles, or planar-UV relief slabs/lamps) using headless Blender 5.3 via `pipeline/build_artifact_models.py`. Download CC0 photos with `pipeline/fetch_artifact_photos.py`.
+3. **MIT hygiene & provenance.** Keep downloaded photos and `.glb` files in `.gitignore`'d `external_assets/artifacts/` (never commit binaries). Preserve every item's museum accession number, date, CC0 rights, and `record` URL. Treat placement inside Athens as conjectural context unless backed by an excavated findspot. Do not overwrite SMK 3D scans (`method: "existing-3d-scan"`).
 
 ## Adding a decision
 
