@@ -98,12 +98,12 @@ export function merchantFrame(type){
       new T.TorusGeometry(.077,.013,6,20).rotateX(PI*.5).translate(x,h-.14,z));
   }
   for(const [z,h] of [[-d/2,rear],[d/2,front]]){
-    parts.push(flowers?new T.BoxGeometry(w+.30,.10,.10).translate(0,h-.06,z)
-      :new T.BoxGeometry(w+.22,.09,.09).translate(0,h-.08,z));
+    parts.push(flowers?new RoundedBoxGeometry(w+.30,.10,.10,1,.008).translate(0,h-.06,z)
+      :new RoundedBoxGeometry(w+.22,.09,.09,1,.008).translate(0,h-.08,z));
   }
   for(const x of [-w/2,w/2]){
-    const rail=flowers?new T.BoxGeometry(.072,.069,Math.hypot(rear-front,d))
-      :new T.BoxGeometry(.08,.08,d+.18);
+    const rail=flowers?new RoundedBoxGeometry(.072,.069,Math.hypot(rear-front,d),1,.007)
+      :new RoundedBoxGeometry(.08,.08,d+.18,1,.007);
     parts.push(rail.rotateX(pitch).translate(x,(rear+front)/2-(flowers ? .046 : .06),0));
   }
   return parts.map(g=>g.toNonIndexed());

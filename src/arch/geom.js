@@ -4,6 +4,16 @@
 // All primitives write in the builder's current transform (push/pop/translate/rotate/scale),
 // so generators can be written in local coordinates.
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+/**
+ * Shared D15 chamfered/rounded box helper wrapping RoundedBoxGeometry.
+ * Use segs = 1 for crisp 45° hand-dressed chisel chamfers, segs = 2 for worn bullnose caps/steps.
+ */
+export function chamferBox(w, h, d, r = 0.018, segs = 1) {
+  const rad = Math.min(r, Math.min(w, h, d) * 0.42);
+  return new RoundedBoxGeometry(w, h, d, segs, rad);
+}
 
 const _v = new THREE.Vector3(), _n = new THREE.Vector3();
 

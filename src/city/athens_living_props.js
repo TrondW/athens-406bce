@@ -13,6 +13,7 @@ import {wearAgora,wearTripods} from './agora-footfall.js';
 import {approachTexture,showApproaches} from './house-approaches.js';
 import {workshopApron} from './melite-apron.js';
 import {addStreetSlip} from './street-slip.js';
+import {chamferBox} from '../arch/geom.js';
 import {fitCourtJars,fitStreetJars,storagePithos,transportAmphora} from './street-jars.js';
 import {tripodsAnimals} from '../living/tripods-animals.js';
 import {marketDelivery,shopfronts,streetPose,handbarrow,tripodsCarts} from '../living/market-stock.js';
@@ -48,6 +49,7 @@ import {peripatosOfferings} from './peripatos-offerings.js';
 import {addStreetHearths} from './bread-oven.js';
 import {roadsideSupplies} from './street-supplies.js';
 import {gateYard,gateShelter} from './gate-shelter.js';
+import {onPlannedGround,publicPlaces} from './public-places.js';
 import {barrowPose,barrowCargo,parkingSurface,barrowHandle,processionCart,gateCarts} from './barrow.js';
 // Living City Infrastructure & Street Furniture for Summer 406 BCE Athens:
 //   - Plethousa Agora ("Full Market"): 72 Classical wicker & dyed-linen market stalls (skenai)
@@ -1261,6 +1263,8 @@ export function buildGateStablesAndCarts(propPools, ground, marketGround, roads,
     carts.push(...gateCarts(gt.id,gx,gz));
   }
 
+  for(const yard of publicPlaces().stables)g.add(gateShelter(yard,vergeGround,stableMaterials));
+
   // Also park supply carts right inside the Classical Agora, Kerameikos approach & Theatre terrace (Views 3, 4, 6, 9!)
   const extraCarts = [
     parkedCarts[0],
@@ -1612,8 +1616,8 @@ function buildWeatheredPavingAndPebbles() {
   g.name = 'athens-weathered-paving-and-pebbles';
   const rnd = mulberry32(40607731);
 
-  // Subtle chamfered limestone flagstone geometry (deep skirt so corners NEVER float on slopes!)
-  const slabGeo = nonIdx(new THREE.BoxGeometry(1.0, 0.34, 1.0));
+  // Real rounded chamfered limestone flagstone geometry (D15; deep skirt so corners NEVER float on slopes!)
+  const slabGeo = nonIdx(chamferBox(1.0, 0.34, 1.0, 0.032, 2));
   // Angular weathered limestone cobble/pebble
   const pebbleGeo = nonIdx(new THREE.DodecahedronGeometry(0.24, 0));
   pebbleGeo.scale(1.25, 0.52, 0.95);
@@ -2109,7 +2113,8 @@ function buildUrbanCivicProps(dyers,ground,roads,propPools,marketGround) {
       }
     }
   }
-  const awningSpots=pitches.map((a,i)=>fitStreetCounter(a,i,rnd)).filter(Boolean);
+  const awningSpots=pitches.map((a,i)=>fitStreetCounter(a,i,rnd)).filter(Boolean)
+    .filter(p=>!onPlannedGround({x:p.x,z:p.z,yaw:p.ry,w:2.4,d:2.1}));
   workshopApron(g,jarGround,[...pithosSpots,...extraAmphSpots],awningSpots,showApproaches&&approachTexture().image);
   if(showApproaches){
     const plan=approachTexture();

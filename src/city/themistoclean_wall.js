@@ -9,6 +9,7 @@ import {
   mix, smoothstep, clamp, abs, select, fract, floor, sin, cos, pow, bumpMap, mx_noise_float, mx_fractal_noise_float,
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { chamferBox } from '../arch/geom.js';
 import { marbleMaterial } from '../materials/marble.js';
 import { bronzeMaterial } from '../materials/metal.js';
 import { getNodePbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, perturbWorldNormal, voronoiPatchNoise } from '../materials/pbr_textures.js';
@@ -1224,7 +1225,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       plinthUpper.receiveShadow = true;
       g.add(plinthUpper);
 
-      const plinthCap = new THREE.Mesh(new THREE.BoxGeometry(tw + 1.02, 0.26, td + 1.02), porosMat);
+      const plinthCap = new THREE.Mesh(chamferBox(tw + 1.02, 0.26, td + 1.02, 0.045, 2), porosMat);
       plinthCap.position.set(tx, upperTop + 0.10, 0);
       plinthCap.castShadow = true;
       g.add(plinthCap);
@@ -1253,10 +1254,10 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
             const slit = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.65, 0.16), darkSlitMat);
             slit.position.set(tx + sx, wy, wz);
             g.add(slit);
-            const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.26, 0.34), socleMat);
+            const lintel = new THREE.Mesh(chamferBox(1.36, 0.26, 0.34, 0.032, 1), socleMat);
             lintel.position.set(tx + sx, wy + 0.94, fz * (td * 0.5 + 0.10));
             g.add(lintel);
-            const sill = new THREE.Mesh(new THREE.BoxGeometry(1.30, 0.22, 0.36), socleMat);
+            const sill = new THREE.Mesh(chamferBox(1.30, 0.22, 0.36, 0.030, 2), socleMat);
             sill.position.set(tx + sx, wy - 0.92, fz * (td * 0.5 + 0.12));
             g.add(sill);
             // Cedar timber window jambs & paired open defensive wooden shutters
@@ -1298,7 +1299,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
       // Low carved poros battlement cornice parapet rim framing the shallow roof eave
       if(!dressed)for (const fz of [-1, 1]) {
         for (let mi = -2; mi <= 2; mi++) {
-          const merl = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.72, 0.48), socleMat);
+          const merl = new THREE.Mesh(chamferBox(1.05, 0.72, 0.48, 0.040, 1), socleMat);
           merl.position.set(tx + mi * (tw * 0.21), th + 0.36, fz * (td * 0.5 + 0.08));
           merl.castShadow = false; merl.userData.castShadow = false;
           g.add(merl);
@@ -1372,27 +1373,27 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
         const bh = isKey ? 1.02 : 0.84;
         const bd = isKey ? 0.56 : 0.44;
         // Seat bottom strictly at y = 6.72m (flush with lintel soffit — ZERO dangling tilted blocks below lintel!)
-        const bStone = new THREE.Mesh(new THREE.BoxGeometry(blkW - 0.05, bh, bd), socleMat);
+        const bStone = new THREE.Mesh(chamferBox(blkW - 0.05, bh, bd, 0.032, 1), socleMat);
         bStone.position.set(bx, 6.72 + bh * 0.5, fz * (isKey ? 3.38 : 3.32));
         bStone.castShadow = true;
         bStone.receiveShadow = true;
         g.add(bStone);
       }
       // Crisp moulded horizontal architrave taenia crowning the drafted lintel blocks
-      const taenia = new THREE.Mesh(new THREE.BoxGeometry(gw + 1.4, 0.22, 0.52), socleMat);
+      const taenia = new THREE.Mesh(chamferBox(gw + 1.4, 0.22, 0.52, 0.035, 2), socleMat);
       taenia.position.set(0, 7.66, fz * 3.36);
       taenia.castShadow = true;
       g.add(taenia);
       // Flanking stepped stone impost corbel jambs supporting the horizontal lintel cleanly
       for (const sx of [-1, 1]) {
-        const corbel = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.92, 0.68), socleMat);
+        const corbel = new THREE.Mesh(chamferBox(0.95, 0.92, 0.68, 0.042, 1), socleMat);
         corbel.position.set(sx * (gw * 0.48 - 0.22), 6.26, fz * 3.18);
         corbel.castShadow = true;
         g.add(corbel);
       }
     }
 
-    const galleryCornice = new THREE.Mesh(new THREE.BoxGeometry(gw + 2.5, 0.36, 7.35), socleMat);
+    const galleryCornice = new THREE.Mesh(chamferBox(gw + 2.5, 0.36, 7.35, 0.048, 2), socleMat);
     galleryCornice.position.set(0, 10.66, 0);
     galleryCornice.castShadow = true;
     g.add(galleryCornice);
@@ -1402,7 +1403,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     for (const fz of [-1, 1]) {
       for (let ci = 0; ci < nCorbels; ci++) {
         const cx = -gw * 0.46 + (ci / Math.max(1, nCorbels - 1)) * gw * 0.92;
-        const corb = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 0.42), socleMat);
+        const corb = new THREE.Mesh(chamferBox(0.28, 0.34, 0.42, 0.028, 1), socleMat);
         corb.position.set(cx, 10.34, fz * 3.44);
         corb.castShadow = true;
         g.add(corb);
@@ -1414,15 +1415,15 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     for (const fz of [-1, 1]) {
       for (let m = 0; m < nGateMerlons; m++) {
         const mx = -gw * 0.44 + (m / Math.max(1, nGateMerlons - 1)) * gw * 0.88;
-        const merlon = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.32, 0.64), porosMat);
+        const merlon = new THREE.Mesh(chamferBox(1.18, 1.32, 0.64, 0.045, 1), porosMat);
         merlon.position.set(mx, 11.46, fz * 3.05);
         merlon.castShadow = true;
         g.add(merlon);
-        const capLower = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.16, 0.88), roofMat);
+        const capLower = new THREE.Mesh(chamferBox(1.38, 0.16, 0.88, 0.032, 2), roofMat);
         capLower.position.set(mx, 12.18, fz * 3.05);
         capLower.castShadow = true;
         g.add(capLower);
-        const capRidge = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.13, 0.46), roofMat);
+        const capRidge = new THREE.Mesh(chamferBox(1.26, 0.13, 0.46, 0.028, 2), roofMat);
         capRidge.position.set(mx, 12.31, fz * 3.05);
         g.add(capRidge);
       }
@@ -1605,7 +1606,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
         const bz = fz * 3.55;
         const by = relGroundAt(bx, bz) + 0.20;
         // Grounded dressed stone plinth deeply buried -0.78m into passage edge
-        const bPlinth = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.02, 0.76), socleMat);
+        const bPlinth = new THREE.Mesh(chamferBox(0.76, 1.02, 0.76, 0.042, 1), socleMat);
         bPlinth.position.set(bx, by - 0.36, bz);
         bPlinth.castShadow = true;
         bPlinth.receiveShadow = true;
