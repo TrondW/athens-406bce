@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant library · Athens, summer 406 BCE</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f8f6ee;color:#20372e;font:16px/1.5 system-ui;max-width:1440px;padding:0 5vw 5em}
+a{color:#295c48;text-underline-offset:3px}a:hover{color:#963e28}nav,section,form,footer{display:flex;gap:1em;align-items:center;flex-wrap:wrap}
+nav{padding:22px 0;border-bottom:1px solid #b3b9a8;font-size:14px}nav a:first-child{margin-right:auto}
+h1{font:normal clamp(44px,6vw,86px)/1 Georgia;margin:.25em 0;letter-spacing:-.04em}p{max-width:78ch}header{margin:2.2em 0 1.7em}
+small,th,summary{font:bold 12px/1.5 system-ui;text-transform:uppercase;letter-spacing:.1em;color:#80502f}
+figure{margin:0;flex:1;min-width:150px}figure img{width:100%;display:block;aspect-ratio:1.85;object-fit:cover;margin-bottom:.4em}
+figcaption{font:italic 18px Georgia}details{margin:1.5em 0;padding:1em 0;border-block:1px solid #c3c7ba}summary{cursor:pointer}
+form{gap:10px;margin:1.4em 0}input,select,button{font:inherit;color:inherit;border:1px solid #a3ab9e;padding:.65em;background:#fffef8;border-radius:4px;min-width:0}
+input{flex:1;min-width:min(100%,17em)}button{background:#254838;color:white;cursor:pointer}output{font-size:14px}
+table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:1em .85em;vertical-align:top;border-bottom:1px solid #d6d7c9}
+td{font-size:15px}td:first-child{width:22%}td:nth-child(2){width:25%}td:last-child{width:18%}tr:target{background:#f5e6bf}
+td:first-child>a{font:bold 20px Georgia}td em,td span,td b{display:block;margin-top:.3em}td span,td em{font-size:14px;color:#546053}td b{font-size:13px;color:#844723}
+footer{margin-top:2em;font-size:14px}code{overflow-wrap:anywhere}
+@media(max-width:760px){section{display:grid;grid-template-columns:1fr 1fr}figure{min-width:0}thead{display:none}tr:not([hidden]){display:block;padding:1em 0;border-bottom:1px solid #b3b9a8}tr td:nth-child(n){display:block;width:100%;border:0;padding:.32em 0}form{align-items:stretch}select{flex:1}input{flex-basis:100%}}
+</style>
+<nav id="top"><a href="Reconstruction.html#bible">← Historical bible</a><a href="coordination/BOTANICAL-LIBRARY.md">Asset measurements</a><a href="coordination/plant-holds79.md">Review holds</a><a href="coordination/plant-holds79-roughness.md">Bark verification</a><a href="../ATTRIBUTIONS.md">Asset rights</a></nav>
+<header><small>Athens · Late summer 406 BCE</small><h1>Plant library</h1>
+<p>Find a plant by name or setting. Check its August appearance, where it belongs and what the evidence supports. Each plant name links directly to its record.</p></header>
+<section aria-label="Field views"><figure><a href="#olive"><img src="coordination/visuals/olea-form-after-crown-side.jpg" alt=""><figcaption>Olive crown ↘</figcaption></a></figure><figure><a href="#caper"><img src="coordination/visuals/olea-caper406-after-20261219.png" alt=""><figcaption>Rock caper ↘</figcaption></a></figure><figure><a href="#vine"><img src="coordination/visuals/botanical75-reader-vine-after.jpg" alt=""><figcaption>Vine support ↘</figcaption></a></figure><figure><a href="#loosestrife"><img src="coordination/visuals/bank79-after.png" alt=""><figcaption>Ilissos bank ↘</figcaption></a></figure></section>
+<details open><summary>How to use this register</summary>
+<p><strong>Model</strong> links to an implementation. <strong>Proxy</strong> marks a shared or substitute form. <strong>Study</strong> gives a reference without a verified dedicated model. <strong>Review</strong> flags a specific open issue. <strong>Excluded</strong> bars placement. Every entry remains subject to the asset review and local clearance checks.</p>
+<p>Dimensions are approximate references unless marked as model values. Individual roots and bloom density are conjectural. Follow the <a href="GARDEN_DRYNESS.md">water carrying limits</a>, preserve the walking route and verify seasonal colour in <a href="URBAN_FLORA.md">urban flora</a>. D20 ornamental colour is an artistic choice.</p></details>
+<form onsubmit="return false"><input type="search" id="find" aria-label="Search plants" placeholder="Search names, places, models or traits">
+<select aria-label="setting" id="setting"><option value="">All settings</option><option>Garden</option><option>Grove</option><option>Rock</option><option>Sanctuary</option><option>Street</option><option>Wall</option><option>Water</option></select><select aria-label="status" id="status"><option value="">All statuses</option><option>Excluded</option><option>Model</option><option>Proxy</option><option>Review</option><option>Study</option></select><button type="button" id="clear">Reset</button><output id="count" aria-live="polite"></output></form>
+<p id="empty" hidden>No matching plants. Reset the filters or try a shorter name.</p>
+<table><thead><tr><th>Plant and identity</th><th>Scale and summer form</th><th>Where to use it</th><th>Evidence and model</th></tr></thead>
+<tbody><tr id="olive" data-setting="Grove" data-status="Model">
+<td><a href="#olive">Grove olive</a><em>Olea europaea</em><b>Model</b></td>
+<td><strong>3–8 m</strong><span>Open forks, grey-green leaves and unripe fruit</span></td>
+<td><strong>Grove</strong> · Allow irregular spacing and a clear walking radius around trunks. Use the grove generator in place of retired olive GLBs.</td>
+<td><a href="OLIVE_EVIDENCE.md">Ancient association</a><span><a href="../src/world/grove-olive.js"><code>grove-olive.js</code></a></span></td></tr>
+<tr id="sacred-olive" data-setting="Sanctuary" data-status="Model">
+<td><a href="#sacred-olive">Sacred olive</a><em>Olea europaea</em><b>Model</b></td>
+<td><strong>Individual tree</strong><span>Exposed limbs, silver leaf backs and old wood</span></td>
+<td><strong>Sanctuary</strong> · Reserve the Pandroseion specimen. Herodotus 8.55 supports the tradition. Its exact age, outline and root position are reconstructions.</td>
+<td><a href="OLIVE_EVIDENCE.md">Ancient association</a><span><a href="../src/world/sacred_olive.js"><code>sacred_olive.js</code></a></span></td></tr>
+<tr id="plane" data-setting="Water" data-status="Proxy">
+<td><a href="#plane">Oriental plane</a><em>Platanus orientalis</em><b>Proxy</b></td>
+<td><strong>10–20 m reference</strong><span>Full dusty crown, palmate leaves and hanging fruit</span></td>
+<td><strong>Water</strong> · Ilissos or isolated Agora shade. Plato and later Plutarch give associations. No surveyed avenue. Check broadleaf scan substitution before close use.</td>
+<td><a href="URBAN_FLORA.md">Later account</a><span><a href="../src/world/athens_flora.js"><code>athens_flora.js</code></a></span></td></tr>
+<tr id="fig" data-setting="Garden" data-status="Proxy">
+<td><a href="#fig">Fig</a><em>Ficus carica</em><b>Proxy</b></td>
+<td><strong>2–6 m</strong><span>Dusty lobed foliage and late fruit</span></td>
+<td><strong>Garden</strong> · Allow in courts. Shared broadleaf geometry cannot establish fig identity. Keep off the exposed summit.</td>
+<td><a href="coordination/BOTANICAL-LIBRARY.md">Conjecture</a><span><a href="../src/world/athens_flora.js"><code>athens_flora.js</code></a></span></td></tr>
+<tr id="pine" data-setting="Grove" data-status="Model">
+<td><a href="#pine">Stone pine</a><em>Pinus pinea</em><b>Model</b></td>
+<td><strong>Upper canopy</strong><span>Raised parasol, clustered needles and plated bark</span></td>
+<td><strong>Grove</strong> · Compare crown and distant profiles on slopes. Greek range gives no planting density for Athens.</td>
+<td><a href="coordination/BOTANICAL-LIBRARY.md">Modern analogy</a><span><a href="../src/world/pine-canopy.js"><code>pine-canopy.js</code></a></span></td></tr>
+<tr id="cypress" data-setting="Grove" data-status="Proxy">
+<td><a href="#cypress">Cypress</a><em>Cupressus sempervirens intent</em><b>Proxy</b></td>
+<td><strong>Tall column</strong><span>Compact sprays above exposed root flare</span></td>
+<td><strong>Grove</strong> · Reshaped fir source. Check close fans, trunk contact and silhouette before any landmark use.</td>
+<td><a href="coordination/BOTANICAL-LIBRARY.md">Modern analogy</a><span><a href="../src/world/cypress-sprays.js"><code>cypress-sprays.js</code></a></span></td></tr>
+<tr id="poplar" data-setting="Water" data-status="Study">
+<td><a href="#poplar">White and black poplar</a><em>Populus alba and P. nigra</em><b>Study</b></td>
+<td><strong>10–20 m</strong><span>Green crown, white undersides on alba</span></td>
+<td><strong>Water</strong> · Consider a damp Agora site only. The 399 BCE testimony and later fragments do not locate an individual tree.</td>
+<td><a href="coordination/verdure77-plants.md">Later account</a></td></tr>
+<tr id="laurel" data-setting="Sanctuary" data-status="Study">
+<td><a href="#laurel">Bay laurel</a><em>Laurus nobilis</em><b>Study</b></td>
+<td><strong>2–6 m</strong><span>Dark evergreen foliage</span></td>
+<td><strong>Sanctuary</strong> · A wreath or cut bough does not justify a rooted tree. Require a tended water source.</td>
+<td><a href="coordination/verdure77-plants.md">Conjecture</a></td></tr>
+<tr id="myrtle" data-setting="Sanctuary" data-status="Study">
+<td><a href="#myrtle">Myrtle</a><em>Myrtus communis</em><b>Study</b></td>
+<td><strong>1–2.5 m</strong><span>Late white flowers turning to berries</span></td>
+<td><strong>Sanctuary</strong> · Keep cut greenery separate from hypothetical irrigated sanctuary shrubs.</td>
+<td><a href="coordination/verdure77-plants.md">Conjecture</a></td></tr>
+<tr id="vitex" data-setting="Water" data-status="Model">
+<td><a href="#vitex">Chaste tree · agnos</a><em>Vitex agnus-castus</em><b>Model</b></td>
+<td><strong>1.5–4 m</strong><span>Green thicket with lilac spikes</span></td>
+<td><strong>Water</strong> · Follow moist Ilissos terraces. Leave the ford and Agrai approach open. The Phaedrus describes a scene, not coordinates.</td>
+<td><a href="coordination/SUMMER-SHRUBS.md">Later account</a><span><a href="../src/world/vitex.js"><code>vitex.js</code></a></span></td></tr>
+<tr id="loosestrife" data-setting="Water" data-status="Review">
+<td><a href="#loosestrife">Purple loosestrife</a><em>Lythrum salicaria</em><b>Review</b></td>
+<td><strong>0.71–0.93 m template</strong><span>Paired narrow leaves on square stems, magenta whorls and spent lower flowers</span></td>
+<td><strong>Water</strong> · Ilissos and Eridanos banks only. Review crossed spikes and continuity against gravel on retreat.</td>
+<td><a href="coordination/bank79.md">Modern analogy</a><span><a href="../src/world/bank-herbs.js"><code>bank-herbs.js</code></a></span></td></tr>
+<tr id="rush" data-setting="Water" data-status="Review">
+<td><a href="#rush">Hard rush</a><em>Juncus inflexus</em><b>Review</b></td>
+<td><strong>Under 1 m template</strong><span>Blue-green leafless stems and lateral brown fruit</span></td>
+<td><strong>Water</strong> · Keep rooted above open water on both rivers. Check thin stems while turning. Triangular sections approximate round stems.</td>
+<td><a href="coordination/bank79.md">Modern analogy</a><span><a href="../src/world/bank-herbs.js"><code>bank-herbs.js</code></a></span></td></tr>
+<tr id="sedge" data-setting="Water" data-status="Model">
+<td><a href="#sedge">Bank sedge</a><em>Unassigned sedge form</em><b>Model</b></td>
+<td><strong>Low fringe</strong><span>Arched blades, drying outer tips</span></td>
+<td><strong>Water</strong> · Use the shingle transition. Leave crossing and masonry clear. Keep distinct from the round rush stems.</td>
+<td><a href="URBAN_FLORA.md">Conjecture</a><span><a href="../src/world/ilissos-margins.js"><code>ilissos-margins.js</code></a></span></td></tr>
+<tr id="seep" data-setting="Water" data-status="Study">
+<td><a href="#seep">Maidenhair and mint</a><em>Adiantum capillus-veneris and Mentha</em><b>Study</b></td>
+<td><strong>0.1–0.6 m</strong><span>Fresh green foliage</span></td>
+<td><strong>Water</strong> · Restrict to visibly wet stone or persistent overflow. A nearby fountain alone is insufficient.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a></td></tr>
+<tr id="caper" data-setting="Rock" data-status="Model">
+<td><a href="#caper">Rock caper</a><em>Capparis spinosa</em><b>Model</b></td>
+<td><strong>0.3–1 m tall</strong><span>Rounded leaves, berries and solitary white flowers opening in the evening</span></td>
+<td><strong>Rock</strong> · Dry broken walls and sunny cracks. Check morning petal loss. Regional finds do not prove an Athenian address.</td>
+<td><a href="URBAN_FLORA.md">Regional evidence</a><span><a href="../src/world/field-flowers.js"><code>field-flowers.js</code></a></span></td></tr>
+<tr id="thyme" data-setting="Rock" data-status="Proxy">
+<td><a href="#thyme">Thyme and savory</a><em>Thymbra capitata and Satureja thymbra</em><b>Proxy</b></td>
+<td><strong>0.2–0.5 m</strong><span>Dry grey cushion with occasional residual pink</span></td>
+<td><strong>Rock</strong> · Shallow soil over stone, outside foot traffic. Generic cushion represents several plants.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a><span><a href="../src/world/civic-plants.js"><code>civic-plants.js</code></a></span></td></tr>
+<tr id="micromeria" data-setting="Rock" data-status="Study">
+<td><a href="#micromeria">Acropolis micromeria</a><em>Micromeria acropolitana</em><b>Study</b></td>
+<td><strong>0.1–0.2 m</strong><span>Wiry tuft, flowering uncertain</span></td>
+<td><strong>Rock</strong> · Acropolis crevices only. Modern locality gives no evidence of precise ancient stands.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a></td></tr>
+<tr id="stonecrop" data-setting="Rock" data-status="Study">
+<td><a href="#stonecrop">Stonecrop</a><em>Sedum sediforme</em><b>Study</b></td>
+<td><strong>0.2–0.4 m</strong><span>Glaucous or reddened succulent with dry stalks</span></td>
+<td><strong>Rock</strong> · Thin soil over exposed rock. Avoid damp lawn treatment.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a></td></tr>
+<tr id="phagnalon" data-setting="Rock" data-status="Study">
+<td><a href="#phagnalon">Phagnalon</a><em>Phagnalon graecum</em><b>Study</b></td>
+<td><strong>0.2–0.4 m</strong><span>Grey cushions with spent heads</span></td>
+<td><strong>Rock</strong> · Sunny cracks in walls or bedrock.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a></td></tr>
+<tr id="ballota" data-setting="Rock" data-status="Study">
+<td><a href="#ballota">Ballota</a><em>Ballota acetabulosa</em><b>Study</b></td>
+<td><strong>0.3–0.6 m</strong><span>Woolly leaves and papery calyces</span></td>
+<td><strong>Rock</strong> · Rocky slopes and wall feet, away from swept routes.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a></td></tr>
+<tr id="inula" data-setting="Rock" data-status="Study">
+<td><a href="#inula">Cliff inula</a><em>Inula verbascifolia</em><b>Study</b></td>
+<td><strong>0.2–0.4 m</strong><span>White felted foliage</span></td>
+<td><strong>Rock</strong> · Reserve for cliff crevices and steep scarps.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a></td></tr>
+<tr id="pellitory" data-setting="Street" data-status="Model">
+<td><a href="#pellitory">Pellitory</a><em>Parietaria judaica</em><b>Model</b></td>
+<td><strong>0.2–0.5 m</strong><span>Dusty leaves on lax reddish stems</span></td>
+<td><strong>Street</strong> · Shaded wall feet and masonry joints. Leave the threshold open.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a><span><a href="../src/world/civic-plants.js"><code>civic-plants.js</code></a></span></td></tr>
+<tr id="mallow" data-setting="Street" data-status="Model">
+<td><a href="#mallow">Mallow</a><em>Malva sylvestris</em><b>Model</b></td>
+<td><strong>0.3–1 m</strong><span>Ragged leaves, dry except near water</span></td>
+<td><strong>Street</strong> · Drain edges and disturbed corners. Reserve fresh growth for watered sites.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a><span><a href="../src/world/civic-plants.js"><code>civic-plants.js</code></a></span></td></tr>
+<tr id="smilo" data-setting="Street" data-status="Model">
+<td><a href="#smilo">Smilo grass</a><em>Piptatherum miliaceum</em><b>Model</b></td>
+<td><strong>0.6–1.2 m</strong><span>Fine straw plumes and green basal leaves</span></td>
+<td><strong>Street</strong> · Wall bases and waste ground. Inspect the reduced clump near the distance switch.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a><span><a href="../src/world/civic-plants.js"><code>civic-plants.js</code></a></span></td></tr>
+<tr id="barley" data-setting="Street" data-status="Proxy">
+<td><a href="#barley">Wall barley, oat and brome</a><em>Hordeum murinum, Avena sterilis and Bromus</em><b>Proxy</b></td>
+<td><strong>0.2–0.9 m</strong><span>Broken straw and bristly spent heads</span></td>
+<td><strong>Street</strong> · Edges of waste ground. Keep distinct from tended cereal fields.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a><span><a href="../src/world/civic-plants.js"><code>civic-plants.js</code></a></span></td></tr>
+<tr id="mat" data-setting="Street" data-status="Proxy">
+<td><a href="#mat">Bermuda grass and knotgrass</a><em>Cynodon dactylon and low runners</em><b>Proxy</b></td>
+<td><strong>0.05–0.15 m</strong><span>Flat, straw to grey-green</span></td>
+<td><strong>Street</strong> · Trampled margins of the Agora and Way. Preserve the walking line.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a><span><a href="../src/world/civic-plants.js"><code>civic-plants.js</code></a></span></td></tr>
+<tr id="plantain" data-setting="Street" data-status="Study">
+<td><a href="#plantain">Ribwort plantain</a><em>Plantago lanceolata</em><b>Study</b></td>
+<td><strong>0.1–0.4 m</strong><span>Tired rosettes and browned spikes</span></td>
+<td><strong>Street</strong> · Damp trampled margins. The general wayside rosette is not a taxonomic identification.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a></td></tr>
+<tr id="chicory" data-setting="Street" data-status="Study">
+<td><a href="#chicory">Chicory</a><em>Cichorium intybus</em><b>Study</b></td>
+<td><strong>0.3–1 m</strong><span>Wiry stems, sparse blue morning flowers</span></td>
+<td><strong>Street</strong> · Road edges. Do not use persistent blue blooms through the afternoon.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a></td></tr>
+<tr id="mullein" data-setting="Street" data-status="Model">
+<td><a href="#mullein">Wavy mullein</a><em>Verbascum sinuatum</em><b>Model</b></td>
+<td><strong>0.5–1.5 m</strong><span>Wavy basal leaves and branching stalks</span></td>
+<td><strong>Street</strong> · Rough ground and south terrace margins. Mix dry stalks with limited yellow.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a><span><a href="../src/world/civic-plants.js"><code>civic-plants.js</code></a></span></td></tr>
+<tr id="thistle" data-setting="Street" data-status="Proxy">
+<td><a href="#thistle">Thistles</a><em>Onopordum, Carlina and Scolymus forms</em><b>Proxy</b></td>
+<td><strong>0.3–1.5 m</strong><span>Bleached stalks and seed heads</span></td>
+<td><strong>Street</strong> · Neglected corners. Keep spines outside the path.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a><span><a href="../src/world/civic-plants.js"><code>civic-plants.js</code></a></span></td></tr>
+<tr id="wild-cucumber" data-setting="Street" data-status="Model">
+<td><a href="#wild-cucumber">Squirting cucumber</a><em>Ecballium elaterium</em><b>Model</b></td>
+<td><strong>0.2–0.5 m</strong><span>Grey-green mound, yellow flowers and fruit</span></td>
+<td><strong>Street</strong> · Rubble outside tended precincts. Distinguish from cultivated gourds.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a><span><a href="../src/world/civic-plants.js"><code>civic-plants.js</code></a></span></td></tr>
+<tr id="fleabane" data-setting="Street" data-status="Study">
+<td><a href="#fleabane">Sticky fleabane</a><em>Dittrichia viscosa</em><b>Study</b></td>
+<td><strong>0.5–1.2 m</strong><span>Sticky green foliage, first yellow flowers</span></td>
+<td><strong>Street</strong> · Disturbed wall and drain edges.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a></td></tr>
+<tr id="asphodel" data-setting="Rock" data-status="Model">
+<td><a href="#asphodel">Asphodel</a><em>Asphodelus form</em><b>Model</b></td>
+<td><strong>Tall dry stalk</strong><span>Bare dark branching stalks</span></td>
+<td><strong>Rock</strong> · Show summer remains. Withhold spring flowers.</td>
+<td><a href="coordination/verdure77-plants.md">Modern analogy</a><span><a href="../src/world/civic-plants.js"><code>civic-plants.js</code></a></span></td></tr>
+<tr id="vine" data-setting="Garden" data-status="Model">
+<td><a href="#vine">Grapevine</a><em>Vitis vinifera</em><b>Model</b></td>
+<td><strong>Climbing</strong><span>Late bunches below dusty foliage</span></td>
+<td><strong>Garden</strong> · Use supported vines in courts or vineyard rows. Check the trellis and keep grapes attached when wind bends leaves.</td>
+<td><a href="coordination/BOTANICAL-LIBRARY.md">Conjecture</a><span><a href="../src/city/vineyard.js"><code>city/vineyard.js</code></a></span></td></tr>
+<tr id="ivy" data-setting="Wall" data-status="Model">
+<td><a href="#ivy">Ivy</a><em>Hedera helix</em><b>Model</b></td>
+<td><strong>Climbing</strong><span>Sparse dark evergreen leaves</span></td>
+<td><strong>Wall</strong> · Reserve for damp shade. Attach curtains to the support and keep doorways open.</td>
+<td><a href="coordination/botanical75.md">Modern analogy</a><span><a href="../src/world/retained-ivy.js"><code>retained-ivy.js</code></a></span></td></tr>
+<tr id="pea" data-setting="Wall" data-status="Proxy">
+<td><a href="#pea">Everlasting pea</a><em>Pea climber, species unresolved</em><b>Proxy</b></td>
+<td><strong>2.2 m default frame</strong><span>Magenta and pink flowers</span></td>
+<td><strong>Wall</strong> · D20 colour choice for walls. Current shared petal fan approximates the blossom. Check pea-specific flower structure before close use.</td>
+<td><a href="coordination/DECISIONS.md">Art direction</a><span><a href="../src/world/blossom.js"><code>blossom.js</code></a></span></td></tr>
+<tr id="rose" data-setting="Wall" data-status="Model">
+<td><a href="#rose">Rose</a><em>Rose form, cultivar unresolved</em><b>Model</b></td>
+<td><strong>2.2 m default frame</strong><span>Blush, pink and dark blooms</span></td>
+<td><strong>Wall</strong> · Support on a courtyard wall or in a door jar. August abundance follows D20.</td>
+<td><a href="coordination/DECISIONS.md">Art direction</a><span><a href="../src/world/blossom.js"><code>blossom.js</code></a></span></td></tr>
+<tr id="bindweed" data-setting="Wall" data-status="Proxy">
+<td><a href="#bindweed">Bindweed</a><em>Twining climber, species unresolved</em><b>Proxy</b></td>
+<td><strong>2.2 m default frame</strong><span>White, pink or violet</span></td>
+<td><strong>Wall</strong> · Keep shoots on supports. Inspect funnel shape before close use of the shared flower fan.</td>
+<td><a href="coordination/DECISIONS.md">Art direction</a><span><a href="../src/world/blossom.js"><code>blossom.js</code></a></span></td></tr>
+<tr id="oleander" data-setting="Garden" data-status="Model">
+<td><a href="#oleander">Oleander</a><em>Multi-stemmed shrub</em><b>Model</b></td>
+<td><strong>2.5 m template</strong><span>Pink or white tip clusters</span></td>
+<td><strong>Garden</strong> · D20 permits an ornamental accent in squares. Preserve circulation. Density and bloom are invented.</td>
+<td><a href="coordination/DECISIONS.md">Art direction</a><span><a href="../src/world/blossom.js"><code>blossom.js</code></a></span></td></tr>
+<tr id="pomegranate" data-setting="Garden" data-status="Model">
+<td><a href="#pomegranate">Pomegranate</a><em>Punica granatum</em><b>Model</b></td>
+<td><strong>2.2 m template</strong><span>Red fruit reference, scarlet blossoms in the decorative model</span></td>
+<td><strong>Garden</strong> · Prefer courts. Square planting follows D20. Verify shrub geometry separately from courtyard plane substitutes.</td>
+<td><a href="coordination/DECISIONS.md">Art direction</a><span><a href="../src/world/blossom.js"><code>blossom.js</code></a></span></td></tr>
+<tr id="door-pots" data-setting="Garden" data-status="Proxy">
+<td><a href="#door-pots">Door jars</a><em>Violet stock, basil, rose and lily intentions</em><b>Proxy</b></td>
+<td><strong>Jar scale</strong><span>Mixed flowering display</span></td>
+<td><strong>Garden</strong> · Use reused vessels beside doors. Shared pot geometry cannot identify four taxa. Keep modern potted scans on hold.</td>
+<td><a href="coordination/DECISIONS.md">Art direction</a><span><a href="../src/world/blossom.js"><code>blossom.js</code></a></span></td></tr>
+<tr id="cabbage" data-setting="Garden" data-status="Model">
+<td><a href="#cabbage">Cabbage</a><em>Open leafy brassica form</em><b>Model</b></td>
+<td><strong>0.12–0.27 m leaf before scaling</strong><span>Folded, undulating outer leaves</span></td>
+<td><strong>Garden</strong> · Use in a tended bed with a plausible water route. The model does not establish a particular ancient cultivar.</td>
+<td><a href="GARDEN_DRYNESS.md">Conjecture</a><span><a href="../src/world/civic-plants.js"><code>civic-plants.js</code></a></span></td></tr>
+<tr id="leek" data-setting="Garden" data-status="Model">
+<td><a href="#leek">Leek</a><em>Allium crop form</em><b>Model</b></td>
+<td><strong>0.24–0.42 m leaves</strong><span>Long alternating blades over a blanched base</span></td>
+<td><strong>Garden</strong> · Group in watered beds. Verify contact between leaves and the pale shaft.</td>
+<td><a href="GARDEN_DRYNESS.md">Conjecture</a><span><a href="../src/world/civic-plants.js"><code>civic-plants.js</code></a></span></td></tr>
+<tr id="salad" data-setting="Garden" data-status="Proxy">
+<td><a href="#salad">Salad greens</a><em>Lettuce, beet and celery proxy</em><b>Proxy</b></td>
+<td><strong>0.13–0.21 m leaves</strong><span>Open rosette with occasional rust tones</span></td>
+<td><strong>Garden</strong> · Use the shared rosette for small tended beds. Distinct leaves are needed for species close-ups.</td>
+<td><a href="GARDEN_DRYNESS.md">Conjecture</a><span><a href="../src/world/civic-plants.js"><code>civic-plants.js</code></a></span></td></tr>
+<tr id="climber" data-setting="Garden" data-status="Proxy">
+<td><a href="#climber">Cane climber</a><em>Bean or vine study</em><b>Proxy</b></td>
+<td><strong>1.55 m canes</strong><span>Leaf groups around paired supports</span></td>
+<td><strong>Garden</strong> · Verify attachment and crop identity. No modern bean cultivar implied.</td>
+<td><a href="GARDEN_DRYNESS.md">Conjecture</a><span><a href="../src/world/civic-plants.js"><code>civic-plants.js</code></a></span></td></tr>
+<tr id="gourd" data-setting="Garden" data-status="Review">
+<td><a href="#gourd">Trailing gourd</a><em>Squash-like form, taxon unassigned</em><b>Review</b></td>
+<td><strong>0.47 m radial spread</strong><span>Low divided foliage and pale fruit</span></td>
+<td><strong>Garden</strong> · Check Old World identity before naming. Keep the trailing stems within a watered bed.</td>
+<td><a href="GARDEN_DRYNESS.md">Conjecture</a><span><a href="../src/world/civic-plants.js"><code>civic-plants.js</code></a></span></td></tr>
+<tr id="verge" data-setting="Street" data-status="Model">
+<td><a href="#verge">Wayside rosette</a><em>Unassigned ground herbs</em><b>Model</b></td>
+<td><strong>Low cover</strong><span>Curled ends and occasional upright seeds</span></td>
+<td><strong>Street</strong> · Match lane shade and dry pigments. Clear shoulders, doors and steps. Inspect across tile seams.</td>
+<td><a href="coordination/botanical75.md">Conjecture</a><span><a href="../src/world/street-herbs.js"><code>street-herbs.js</code></a></span></td></tr>
+<tr id="scrub" data-setting="Grove" data-status="Model">
+<td><a href="#scrub">Basin scrub</a><em>Unassigned woody plants</em><b>Model</b></td>
+<td><strong>Low understory</strong><span>Silvery leaves and narrow seed spikes</span></td>
+<td><strong>Grove</strong> · Use between groves and in open pasture. Preserve service paths and dry gaps.</td>
+<td><a href="coordination/BOTANICAL-LIBRARY.md">Conjecture</a><span><a href="../src/world/basin-scrub.js"><code>basin-scrub.js</code></a></span></td></tr>
+<tr id="lavender" data-setting="Grove" data-status="Review">
+<td><a href="#lavender">Lavender-like shrub</a><em>Lavandula stoechas comparison</em><b>Review</b></td>
+<td><strong>0.94 m near template</strong><span>Violet spikes appear on both the Searsia-based close mesh and distant cards. Prefer muted foliage and spent spikes for August.</span></td>
+<td><strong>Grove</strong> · 1,455 paired roots and 96 close-only in the audited build. Includes garden beds. Hold species identification and mass summer bloom until supported.</td>
+<td><a href="coordination/plant-holds79.md">Modern analogy</a><span><a href="../src/world/athens_flora.js"><code>athens_flora.js</code></a></span></td></tr>
+<tr id="bougainvillea" data-setting="Wall" data-status="Excluded">
+<td><a href="#bougainvillea">Bougainvillea</a><em>Excluded climber</em><b>Excluded</b></td>
+<td><strong>None</strong><span>Excluded in all seasons</span></td>
+<td><strong>Wall</strong> · D02 and D20 exclude this later introduction. Use the everlasting pea colour study for the intended wall effect.</td>
+<td><a href="coordination/DECISIONS.md">Exclusion</a></td></tr>
+<tr id="gazania" data-setting="Street" data-status="Excluded">
+<td><a href="#gazania">Gazania</a><em>Retired African flower scan</em><b>Excluded</b></td>
+<td><strong>None</strong><span>Excluded in all seasons</span></td>
+<td><strong>Street</strong> · Do not reuse the scan as an Athenian wildflower. Consult the caper record for sunny disturbed sites.</td>
+<td><a href="URBAN_FLORA.md">Exclusion</a></td></tr></tbody></table>
+<footer><a href="../data/history/plant-library.psv">Shared register</a><a href="PLANT_LIBRARY.md">Add or revise a plant</a><a href="HISTORICAL_BIBLE.md">Historical notes</a><a href="#top">Back to top ↑</a></footer>
+<script>(function controls(){
+  const $=id=>document.getElementById(id);
+  const rows=[...document.querySelectorAll('tbody tr')];
+  function filter(){
+    const terms=$('find').value.toLowerCase().trim().split(/\s+/);
+    let n=0;
+    for(const row of rows){
+      row.hidden=!terms.every(t=>row.textContent.toLowerCase().includes(t))||
+        ['setting','status'].some(k=>$(k).value&&row.dataset[k]!==$(k).value);
+      if(!row.hidden)n++;
+    }
+    $('count').textContent=n+' of '+rows.length+' records';
+    $('empty').hidden=n!==0;
+  }
+  function reset(){
+    for(const k of ['find','setting','status'])$(k).value='';
+    filter();
+  }
+  $('clear').onclick=reset;
+  for(const k of ['find','setting','status'])$(k).oninput=filter;
+  function jump(){
+    const target=$(location.hash.slice(1));
+    if(target?.tagName==='TR'){
+      if(target.hidden)reset();
+      target.scrollIntoView({block:'center'});
+    }
+  }
+  window.addEventListener('hashchange',jump);
+  filter();jump();
+})();</script></html>

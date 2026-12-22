@@ -153,7 +153,7 @@ export async function render(board,root){
 <header><h1>Athens <span>Reconstruction atlas</span></h1><div>Summer 406 BCE</div><div id="totals"></div><button id="openBook">Historical bible</button></header>
 <dialog id="book" aria-labelledby="bookTitle">
 <div class="bookTop"><div><span>Summer 406 BCE</span><h2 id="bookTitle">Historical bible</h2></div><form method="dialog"><button>Return to atlas</button></form></div>
-<nav aria-label="Evidence guide"><button id="standards">Design rules</button><button id="reserved">Excluded phases</button><button id="ground">Terrain and scans</button><button id="ties">Coordinates</button></nav>
+<nav aria-label="Evidence guide"><button id="standards">Design rules</button><button id="reserved">Excluded phases</button><button id="ground">Terrain and scans</button><button id="ties">Coordinates</button><a href="PlantLibrary.html" style="color:var(--gold)">Plant library</a></nav>
 <div id="bookBody"></div>
 </dialog>
 <main>

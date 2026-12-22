@@ -2,7 +2,11 @@
 
 **Summer 406 BCE** governs the default city. Before designing, look up the place, then identify what the evidence establishes about its date, location, construction and use. A measured drain can pass through a conjectural courtyard. Keep those two claims separate.
 
-[Open the evidence guide](Reconstruction.html#bible) · [Explore the map](Reconstruction.html) · [Machine-readable register](../data/history/athens.json) · [GIS](Athens.geojson) · [Work and independent reviews](coordination/Board.html)
+[Open the evidence guide](Reconstruction.html#bible) · [Plant library](PlantLibrary.html) · [Explore the map](Reconstruction.html) · [Machine-readable register](../data/history/athens.json) · [GIS](Athens.geojson) · [Work and independent reviews](coordination/Board.html)
+
+## Plants and gardens
+
+Use the [shared plant library](PlantLibrary.html) to check late-summer form, habitat, evidence and model status before placing a plant. The [register guide](PLANT_LIBRARY.md) explains how to add records. Check [water access](GARDEN_DRYNESS.md) for tended beds and [substitution holds](coordination/plant-holds79.md) before identifying a tree from a mesh. A literary association does not establish the position of a root.
 
 ## How an agent uses this record
 
