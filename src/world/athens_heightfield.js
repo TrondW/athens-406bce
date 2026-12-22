@@ -9,6 +9,8 @@ import {dionysosSlopeHeight} from '../arch/dionysos-plan.js';
 import {cutErechtheionTerrace} from '../arch/erechtheion-plan.js';
 import {cutAsclepieionTerrace} from '../arch/asclepieion.js';
 import {gradeIlissos} from './ilissos-bed.js';
+import {gradeCity} from './city-grading.js';
+import {fantasy} from '../data/period.js';
 
 export const SEA_LEVEL = 0.0;
 export let ilissosLevel = () => .145;
@@ -105,6 +107,8 @@ export async function loadAthensTerrain(baseUrl = '') {
   cutAsclepieionTerrace(_core, _coreN, _coreHalf);
   cutErechtheionTerrace(_core, _coreN, _coreHalf, heightAt);
   cutSteppedTerraces(_core, _coreN, _coreHalf, PARTHENON_WEST_TERRACES);
+  if(!fantasy)gradeCity(_core,_coreN,_coreHalf);
+  cutSteppedTerraces(_core, _coreN, _coreHalf, TRIPODS_APRON_TERRACES);
   ilissosLevel=gradeIlissos(_core,_coreN,_coreHalf,heightAt);
   return _meta;
 }
@@ -146,6 +150,12 @@ export function cutSteppedTerraces(data, N, half, terraces) {
 // and no dirt mounds pile against the podium).
 const PARTHENON_WEST_TERRACES = [
   { xMin: -47.0, xMax: 68.0, zMin: -25.5, zMax: 32.0, level: 150.80, fade: 8.0, mode: 'cut' },
+];
+
+// Flat cut-only street apron in front of house-of-nikias East stair so the sloping
+// Tripods grade never cuts diagonally across the lowest marble tread.
+const TRIPODS_APRON_TERRACES = [
+  { xMin: 223.8, xMax: 227.2, zMin: 40.6, zMax: 46.2, level: 95.42, fade: 3.2, mode: 'cut' },
 ];
 
 export function getTerrainMeta() { return _meta; }
