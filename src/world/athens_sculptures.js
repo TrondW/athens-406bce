@@ -2258,6 +2258,36 @@ export function buildTallVotiveColumns() {
     piece.castShadow=piece.receiveShadow=piece.userData.castShadow=true;
     piece.userData.staticPlacements=true;
   }
+  statueInst.userData.noMerge=true;
+  // Upgrade all tall Ionic votive column crowns across the city from the
+  // coarse SDF placeholder to Phidias's serene Classical Athena Lemnia
+  // (SMK KAS40, Public Domain Mark 1.0; interpretive votive stand-in).
+  if (typeof window !== 'undefined' && statueSites.length) {
+    loadMuseumScanGeometry('/external_assets/scans/athena_lemnia.glb').then((scan) => {
+      if (!scan) return;
+      const gScan = scan.clone();
+      gScan.computeBoundingBox();
+      const sz = gScan.boundingBox.getSize(new THREE.Vector3());
+      if (sz.y < 1e-4) return;
+      const sc = 2.15 / sz.y;
+      statueInst.geometry = gScan;
+      statueInst.userData.basis = 'interpretive-smk-standin';
+      const d = new THREE.Object3D();
+      let idx = 0;
+      for (const s of SITES) {
+        if (s.crown !== 'statue') continue;
+        const gy = plinthGrade(s, 1.1, heightAt) + 0.024;
+        const topY = gy + 9.44 * (s.h / 9.4);
+        d.position.set(s.x, topY - sc * gScan.boundingBox.min.y, s.z);
+        d.rotation.set(0, s.rotY, 0);
+        d.scale.setScalar(sc);
+        d.updateMatrix();
+        statueInst.setMatrixAt(idx++, d.matrix);
+      }
+      statueInst.instanceMatrix.needsUpdate = true;
+      statueInst.computeBoundingSphere();
+    });
+  }
 
   const dummy = new THREE.Object3D();
   let si = 0;
