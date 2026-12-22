@@ -2,15 +2,15 @@
   "id": "agora-bounce",
   "spp": 768,
   "bounces": 5,
-  "triangles": 2831937,
+  "triangles": 2906109,
   "texels": 61600,
   "probes": 140859,
-  "input": "d33bfae3254ebe4078ff06aba6a1dc8751550eaf7c22e293aee18a67662831ad",
+  "input": "c74e8f68c89d45a9d22d67387bdba987e5817a536af822c958f4b67ce3034e66",
   "implementation": {
     "pipeline/radiance/baker.cpp": "c5883217e98c3c58fae034059cac6310050e132b6f088c9a664290eb949338a7",
     "pipeline/bake-agora-light.mjs": "66575a79de48ac286815f754d3cb0ec3e2f7f4f75094f62e99459c023f0cff22",
     "pipeline/probe-gaps.mjs": "566d4cf2b24b0b96689f99d9a0029aa26deba91ea0a8b156abaafa8b928aa2af",
     "src/core/irradiance-data.js": "87582c68b7d15e9a06f4e54b98510404f8c0b409f0f0fc242a37db970b4d18bc"
   },
-  "asset": "b91ff407713247210ae261198e71e6413766ba7fccc4be2d4966004ab0f4e46f"
+  "asset": "bd8823dd0469d9fe14f9275b28091043757e0dd0bba4ccee6ada59c78c2a51f5"
 }

@@ -257,6 +257,19 @@ Origin: owner, under `D10.6`. Tasks: `acropolis-plan`, `city-plan`, `excavated-h
 2. **Follow-ups, not blockers.** The caves of the Acropolis cliff. New review pictures of the Hephaisteion hill.
 3. **Still open.** Ground paving and planting. The owner will look at it in person before giving a verdict.
 
+## D31 The chamber of the newer council house opened, 2026-12-22
+
+Origin: owner directive on excavated detail. Task: `city-plan`.
+
+1. **Source.** Thompson, *Hesperia* 6 (1937), pp. 142–151, 160, pls. VI–VIII; *Agora* XIV (1972), pp. 31–34. Page notes: `docs/coordination/COUNCIL-EVIDENCE-20261222.md`.
+2. **Recorded.** Beddings for four columns, a floor cut in the rock that drains to the middle of the east side, and foundations inside the east wall (pp. 145–146). Pl. VIII places the columns 6.04 m apart and 2.30 m from the east and west walls.
+3. **Inferred by the excavator.** The use of those foundations for a passage and for the ends of the seating (p. 148). Timber seats in straight or angled rows facing east, and main doors at the north and south ends of the east passage. Both doors are now open.
+4. **Conjectural.** Ten rows 0.74 m apart, rising 0.22 m each, with 535 places of 0.5 m. For the later marble phase Thompson fits twelve rows of about 0.62 m and just over 500 places (p. 160). No row count is known for 406. The column order (after loose Pentelic pieces that may belong), beams, ceiling, plaster, the stepped walls and caps at the ends of the wings, altar, platform, rail, table and wax tablets are also ours. Ancient authors name a platform, a rail and an altar of the Council, but not which hall held them.
+5. **Simplified.** The wall is 0.65 m thick throughout. *Agora* XIV gives about 1.50 m for its lower part. The floor is level, without the recorded fall.
+6. **Left out.** The curved marble seats, the south porch, the gateway and the paintings by Protogenes, all later than 406. A direct east door is uncertain.
+7. **Checks.** `test/council.test.mjs` walks from the north door to the altar and the top row, and out by the south door.
+8. **Owner verdict.** Accepted as it stands on 2026-12-22, after two returns on walking (`D10.6`). A thin sunlit sliver high in the north-east corner remains.
+
 ## Adding a decision
 
 Append the next D number, date, origin, affected IDs, exact scope and reason. Link the source, test or review and the tasks to reopen. Identify any superseded ID and preserve what is still valid. Put measurements in the primary register and dated experiments in their own report. Keep active assignments and verdicts in the journal.

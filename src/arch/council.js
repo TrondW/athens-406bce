@@ -1,5 +1,5 @@
-// Agora council group, 406 BCE. The older building's southern lobby is
-// accessible. The archive and the debating chamber have closed doors.
+// Agora council group, 406 BCE. The older building's southern lobby and the
+// newer debating chamber (council-chamber.js) are open. The archive is closed.
 // Sources and interpretation are recorded in docs/scene-reviews/council.json.
 import {BufferAttribute,Group,Mesh} from 'three/webgpu';
 import {MeshBuilder,boxC,ellipsoid,lathe,quadOut,surface,triOut,tube} from './geom.js';
@@ -8,17 +8,26 @@ import {stoneGeometry} from './civic-stone.js';
 import {ensureStoneUV} from './temple-distance.js';
 import {pavingBlock} from './greek-dining.js';
 import {councilCourt} from '../world/way-grading.js';
+import {bearingToRotY} from '../geo/enu.js';
+import {chamberMeshes} from './council-chamber.js';
 
+// Floor of either hall: just clear of the highest ground under its footprint.
+const clearance=.12;
+export function councilFloor(site,ground){
+  const {enu:[x,z],bearingDeg,W,L}=site,a=bearingToRotY(bearingDeg),c=Math.cos(a),s=Math.sin(a);
+  const levels=[-.5,0,.5].flatMap(u=>[-.5,0,.5].map(v=>ground(x+u*W*c+v*L*s,z-u*W*s+v*L*c)));
+  return Math.max(...levels)+clearance;
+}
 export function councilPlan(site){
   const old=site.council==='archives';
   const width=old?22.74:16.90,depth=old?23.30:21.50;
   // The excavated sizes in the site data (17.50 by 22.50 and 23.30 by 23.80) are
   // those of the foundations. How far the walls stood back on them is ours. The
-  // newer hall had a lower wall about 1.50 m thick (Agora XIV, p. 32). Its rooms
-  // are closed, so only the outer face of that wall is modelled.
+  // newer hall had a lower wall about 1.50 m thick (Agora XIV, p. 32). Ours is as
+  // thin as the 0.64 m that Hesperia 6 (1937), pl. VIII draws at floor level.
   const t=.65,front=depth/2,half=width/2;
   const lobby=4.78,span=old?2.22:2.04;
-  const doors=old?[-5.68,5.68]:[6.21];
+  const doors=old?[-5.68,5.68]:[6.56];
   const walls=[],blockers=[];
   const wall=(x,z,w,d)=>walls.push({x,z,w,d});
   const solid=(x,z,w,d)=>blockers.push({x,z,w,d});
@@ -42,7 +51,9 @@ export function councilPlan(site){
     }
     for(const side of [-1,1])solid(side*(half-t-.39),7.76,.58,2.4);
   }else{
-    solid(0,0,width,depth);
+    for(const w of walls)solid(w.x,w.z,w.w,w.d);
+    for(const x of doors)for(const end of [-1,1])for(const side of [-1,1])
+      solid(x+side*(span/2-.06),end*(front-t-.55),.12,1.10);
   }
   return {old,width,depth,t,front,lobby,span,doors,walls,blockers};
 }
@@ -307,7 +318,7 @@ export function councilWalls(g,site,p,mats){
     for(const x of doors){
       const h=3.15;
       boxC(plaster,x,(H+h)/2,side*(front-t/2),span,H-h,t);
-      portal(b,x,0,front*side,span,h,side<0?Math.PI:0,old);
+      portal(b,x,0,front*side,span,h,side<0?Math.PI:0,true);
       if(old)portal(b,x,0,lobby+.144,span,h);
     }
   }
@@ -333,5 +344,10 @@ export function councilWalls(g,site,p,mats){
     }
   }
   finish(g,b,mats,'Bouleuterion');
+  if(!old){
+    const room=chamberMeshes(H);
+    finish(g,room,mats.room,'Chamber');
+    for(const k of ['earth','treads'])g.getObjectByName('Chamber:'+k).userData.walkable=true;
+  }
   if(old)archiveShade(g.getObjectByName('Bouleuterion:plaster').geometry,p,H);
 }

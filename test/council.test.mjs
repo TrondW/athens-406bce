@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from 'three/webgpu';
 import {MONUMENTS_406BCE as sites} from '../src/data/monuments_406bce.js';
-import {councilPlan} from '../src/arch/council.js';
+import {councilPlan,councilFloor} from '../src/arch/council.js';
+import {chamber as room,chamberColliders,councilBenches,councilSeats} from '../src/arch/council-chamber.js';
+import {atticaGround} from '../src/world/attica-ground.js';
+import {chamberLight} from '../src/core/gl-irradiance.js';
 import {hall as plan,kitchen,benches,yardWalls,roofHeight} from '../src/arch/prytaneis-hall.js';
 import {buildCouncilHall,buildAgoraTholos} from '../src/world/athens_monuments.js';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
@@ -150,9 +153,59 @@ test('the newer hall shows three courses of rough-centred ashlar with a dressed 
   assert.ok(Math.max(...margins)<=170);
 });
 
-test('both ends of the newer eastern passage have accessible steps',()=>{
-  const p=councilPlan(chamber);
-  for(const side of [-1,1])approach(hall,p.doors[0],side*p.front,.36,'monument:new_bouleuterion');
+test('a councillor can walk in, reach the altar, climb to the top row and leave by the other door',()=>{
+  const p=councilPlan(chamber),door=p.doors[0],{front,rail,rows,pitch,rise}=room;
+  const top=front.x-pitch*(rows-.65),far=front.z+pitch*(rows-.65);
+  const legs=[[door,-15],[door,-1.2],[6.4,0],[rail.x-.72,0],[rail.x-.8,1.6],[2.2,1.6],[front.x+.35,front.z-.35],[top,far],
+    [front.x+.35,front.z-.35],[2.2,1.6],[rail.x-.8,1.6],[rail.x-.72,0],[6.4,0],[door,1.2],[door,15]];
+  let last,high=-Infinity,floor;
+  for(let i=1;i<legs.length;i++){
+    const [a,b]=[legs[i-1],legs[i]],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.06);
+    for(let j=0;j<=n;j++){
+      const x=a[0]+(b[0]-a[0])*j/n,z=a[1]+(b[1]-a[1])*j/n,q=at(hall,x,z),y=walk(q.x,q.z);
+      assert.equal(world.resolveCapsule(q.x,q.z,y).hitTag,null,'blocked at '+[x,z]);
+      if(last!==undefined)near(y,last,.36);
+      last=y;high=Math.max(high,y);if(i===2)floor=y;
+    }
+  }
+  near(high-floor,(rows-1)*rise,.06);
+});
+
+test('benches, rail, altar, table, columns and wing walls all stop a walker',()=>{
+  near(councilFloor(chamber,heightAt),hall.position.y);
+  const seen=new Set();
+  for(const c of chamberColliders()){
+    const q=at(hall,c.x,c.z),hit=world.resolveCapsule(q.x,q.z,walk(q.x,q.z));
+    assert.ok(hit.hitTag,'a walker passes through '+c.tag+' at '+[c.x,c.z]);
+    seen.add(c.tag);
+  }
+  assert.equal(seen.size,6);
+  // Walking at the first bench and at the rail ends in front of them.
+  for(const [x,z,dx] of [[room.front.x+1,0,-1],[room.rail.x+1.2,1.7,-1]]){
+    let blocked=false;
+    for(let d=0;d<2.2&&!blocked;d+=.04){const q=at(hall,x+dx*d,z);blocked=world.resolveCapsule(q.x,q.z,walk(q.x,q.z)).hitTag!==null}
+    assert.ok(blocked,'nothing stops the walker from '+[x,z]);
+  }
+});
+
+test('the chamber keeps the published columns and seats the Five Hundred on three sides',()=>{
+  const {columns,inner}=room;
+  near(columns[1][1]-columns[0][1],6.04,.001);
+  near(inner.z-columns[1][1],7.04,.06);near(inner.x-columns[3][0],2.30,.02);
+  near(councilPlan(chamber).width/2-councilPlan(chamber).t,inner.x,.03);
+  assert.ok(councilSeats>=500&&councilSeats<=560,councilSeats+' seats');
+  for(const [x,z] of columns)for(const b of councilBenches){
+    const [w,d]=b.along==='z'?[room.bench,b.len]:[b.len,room.bench];
+    assert.ok(Math.hypot(Math.max(0,Math.abs(x-b.x)-w/2),Math.max(0,Math.abs(z-b.z)-d/2))>room.shaft,'bench '+b.row+' meets a column');
+  }
+  const up=new T.Raycaster(at(hall,3,4.3,3),new T.Vector3(0,1,0)).intersectObject(hall,true)[0];
+  assert.match(up.object.name,/^Chamber:(boards|cedar)$/,'the ceiling boards are hidden by '+up.object.name);
+  // The rock must stay under the floor and the treads.
+  const treads=hall.getObjectByName('Chamber:treads'),earth=hall.getObjectByName('Chamber:earth');
+  for(let x=-7.5;x<=7.5;x+=.5)for(let z=-9.8;z<=9.8;z+=.7){
+    const q=at(hall,x,z,4),[hit]=new T.Raycaster(q,new T.Vector3(0,-1,0)).intersectObjects([treads,earth]);
+    assert.ok(hit&&hit.point.y>atticaGround(q.x,q.z)-.001,'ground shows at '+[x.toFixed(1),z.toFixed(1),(atticaGround(q.x,q.z)-(hit?.point.y??0)).toFixed(3)]);
+  }
 });
 
 const down=new T.Vector3(0,-1,0);
@@ -242,4 +295,36 @@ test('the south square and east Tholos views begin at walking height with a clea
     const hit=new T.Raycaster(eye,dir).intersectObject(root)[0];
     assert.ok(hit&&hit.distance>6);
   }
+});
+
+test('every row can be walked from end to end, except where a column stands in it',()=>{
+  const {front,pitch,rows,wing,columns,shaft}=room,blocked=new Set();
+  for(let k=0;k<rows;k++){
+    const d=pitch*k+.04,x=front.x-d,z=front.z+d,half=z-.05;
+    const run=(ax,az,bx,bz)=>{
+      const n=Math.ceil(Math.hypot(bx-ax,bz-az)/.05);
+      for(let i=0;i<=n;i++){
+        const u=ax+(bx-ax)*i/n,v=az+(bz-az)*i/n,q=at(hall,u,v);
+        const tag=world.resolveCapsule(q.x,q.z,walk(q.x,q.z)).hitTag;
+        if(!tag)continue;
+        const atColumn=columns.some(([cx,cz])=>Math.hypot(cx-u,cz-v)<shaft+.45);
+        assert.ok(atColumn,'row '+k+' is blocked by '+tag+' at '+[u.toFixed(2),v.toFixed(2)]);
+        blocked.add(k);
+      }
+    };
+    run(x,-half,x,half);
+    for(const s of [-1,1])run(x+.05,s*z,wing-.6,s*z);
+  }
+  assert.ok(blocked.size<=2,'columns close '+blocked.size+' rows');
+});
+
+test('light for the chamber is looked up inside its walls and under its ceiling',()=>{
+  const {place,half,inset}=chamberLight(heightAt,{x:2,y:1.8,z:2});
+  near(half.w,hall.position.y+chamber.H,.03);
+  // Any probe that can be blended in lies less than a cell from the lookup.
+  assert.ok(half.x-inset.x+Math.hypot(2,2)<=room.inner.x+.001);
+  assert.ok(half.y-inset.x+Math.hypot(2,2)<=room.inner.z+.001);
+  const v=at(hall,5,2);
+  near((v.x-place.x)*place.z-(v.z-place.y)*place.w,5,.001);
+  near((v.x-place.x)*place.w+(v.z-place.y)*place.z,2,.001);
 });

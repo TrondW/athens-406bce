@@ -6224,6 +6224,18 @@ export function buildCouncilHall(site) {
     pavement:marbleMaterial({variant:'weathered',tint:0xccb899}),
     plaster:marbleMaterial({variant:'plasterBrick',tint:p.old?0xddc49e:0xd5c7ac,vertexColors:p.old}),
     cedar:marbleMaterial({variant:'timber',tint:0x926342}),
+    room:p.old?null:{
+      earth:beatenEarthFloorMaterial({tint:0x957c5e,dustTint:0xb9a27f}),
+      treads:marbleMaterial({variant:'timber',tint:0xa07d58,vertexColors:true}),
+      boards:marbleMaterial({variant:'timber',tint:0x9a7450}),
+      cedar:marbleMaterial({variant:'timber',tint:0xa87c52}),
+      marble:marbleMaterial({variant:'pentelic',tint:0xe6dfd0}),
+      poros:marbleMaterial({variant:'poros',tint:0xc4ae91}),
+      stucco:marbleMaterial({variant:'plasterBrick',tint:0xe2d8c4}),
+      red:new THREE.MeshStandardMaterial({name:'poly:madder',color:0x833d28,roughness:.91}),
+      ash:new THREE.MeshStandardMaterial({name:'poly:ash',color:0x8d877f,roughness:.98}),
+      wax:new THREE.MeshStandardMaterial({name:'poly:wax',color:0x4a3322,roughness:.6}),
+    },
   });
   for(const side of p.old?[1]:[-1,1]){
     addColonnadeSubRisers(g,{

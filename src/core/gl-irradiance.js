@@ -1,7 +1,12 @@
 // Five nested volumes (city, summit, tripods, theatre, agora). Pack the four signed
 // polynomial coefficients along Y to use just two sampler slots for all fields.
-import {Data3DTexture,DataArrayTexture,LinearFilter,HalfFloatType,Vector3} from 'three';
+import {Data3DTexture,DataArrayTexture,LinearFilter,HalfFloatType,Vector2,Vector3,Vector4} from 'three';
 import {decodeRegion} from './irradiance-data.js';
+import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
+import {bearingToRotY} from '../geo/enu.js';
+import {councilFloor} from '../arch/council.js';
+import {chamber} from '../arch/council-chamber.js';
+import {heightAt} from '../world/athens_heightfield.js';
 
 export function packFields(regions) {
   const mx=k=>Math.max(...regions.map(r=>r[k]));
@@ -30,6 +35,15 @@ export function packFields(regions) {
   return {field,surface,meta};
 }
 
+// The council chamber. A lookup made in it stays a full cell inside its walls,
+// so the sunlit street outside never mixes into its corners or under its ceiling.
+export function chamberLight(ground,spacing){
+  const site=MONUMENTS_406BCE.new_bouleuterion,a=bearingToRotY(site.bearingDeg),y=councilFloor(site,ground);
+  return {place:new Vector4(...site.enu,Math.cos(a),Math.sin(a)),
+    half:new Vector4(chamber.inner.x+.15,chamber.inner.z+.15,y-.1,y+site.H-.02),
+    inset:new Vector2(.15+Math.hypot(spacing.x,spacing.z),spacing.y+.35)};
+}
+
 const lightFunctions=/* glsl */`
 uniform highp sampler3D agVolume;
 uniform highp sampler2DArray agFloor;
@@ -37,6 +51,18 @@ struct AgGrid { vec3 size; vec3 origin; vec3 spacing; vec3 lm; float base; float
 uniform AgGrid agGrid[5];
 uniform float agDay;
 uniform vec3 agRoot;
+uniform vec4 agRoom,agRoomHalf;
+uniform vec2 agRoomInset;
+// Returns true in the room, and moves the lookup s clear of its walls.
+bool agIndoors(vec3 p,inout vec3 s){
+  if(p.y<agRoomHalf.z||p.y>agRoomHalf.w)return false;
+  mat2 turn=mat2(agRoom.z,agRoom.w,-agRoom.w,agRoom.z);
+  if(any(greaterThan(abs(turn*(p.xz-agRoom.xy)),agRoomHalf.xy)))return false;
+  vec2 most=agRoomHalf.xy-agRoomInset.x;
+  s.xz=agRoom.xy+clamp(turn*(s.xz-agRoom.xy),-most,most)*turn;
+  s.y=min(s.y,agRoomHalf.w-agRoomInset.y);
+  return true;
+}
 // Apply the height test before bilinear filtering. Interpolating an
 // upper terrace and lower court first invents a fictitious receiver at
 // every height between them. Keep the missing energy in the probe field.
@@ -50,6 +76,8 @@ vec3 agLight(AgGrid g,vec3 p,vec3 n,vec2 slope){
   // With probes closer together than a wall is deep, the nearest sample can
   // sit inside the stone. Look up the air in front of the face instead.
   vec3 s=p+n*g.bias;
+  // Only the Agora field covers the room, and only it has a bias.
+  bool indoors=g.bias>0.&&agIndoors(p,s);
   vec2 q=(s.xz-g.origin.xz)/g.spacing.xz;
   vec3 pixel=1./vec3(textureSize(agVolume,0));
   vec3 at=vec3(q.x,g.base,q.y)+.5;
@@ -61,7 +89,7 @@ vec3 agLight(AgGrid g,vec3 p,vec3 n,vec2 slope){
   vec3 c=textureLod(agVolume,at,0.).rgb;
   vec3 rad=c+n.x*textureLod(agVolume,at+k,0.).rgb+n.y*textureLod(agVolume,at+2.*k,0.).rgb+n.z*textureLod(agVolume,at+3.*k,0.).rgb;
   vec3 probes=max(vec3(.009),rad);
-  if(n.y<=.68)return probes;
+  if(indoors||n.y<=.68)return probes;
   vec2 scale=(g.size.xz-1.)/g.lm.xy;
   vec2 cell=(p.xz-g.origin.xz)/g.spacing.xz/scale-.5;
   vec2 atEdge=clamp(cell,vec2(0.),g.lm.xy-1.);
@@ -102,7 +130,7 @@ const hook='#include <lights_fragment_end>';
 export function attachBouncedLight(material,uniforms) {
   if(!material.isMeshStandardMaterial)return;
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'/athens-gi-5';
+  material.customProgramCacheKey=()=>key+'/athens-gi-7';
   material.onBeforeCompile=function(shader,renderer){
     compile.call(this,shader,renderer);
     Object.assign(shader.uniforms,uniforms);
@@ -135,7 +163,10 @@ export async function loadIrradiance(origin) {
     return {...r,bias};
   }));
   const {field,surface,meta}=packFields(regions);
-  const uniforms={agVolume:{value:field},agFloor:{value:surface},agGrid:{value:meta},
+  // The terrain loads alongside this file. Read the floor at the first draw.
+  let room;
+  const fromRoom=key=>({get value(){return (room??=chamberLight(heightAt,meta[4].spacing))[key]}});
+  const uniforms={agRoom:fromRoom('place'),agRoomHalf:fromRoom('half'),agRoomInset:fromRoom('inset'),agVolume:{value:field},agFloor:{value:surface},agGrid:{value:meta},
     agDay:{value:1},agRoot:origin};
   return {uniforms,stats:regions.map(({w,h,nx,ny,nz,samples,bounces,faces})=>({texels:w*h,probes:nx*ny*nz,samples,bounces,faces})),
     attach:material=>attachBouncedLight(material,uniforms),

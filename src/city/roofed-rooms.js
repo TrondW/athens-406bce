@@ -37,6 +37,8 @@ function survey(){
   }
   // The floor of the Tholos and its kitchen, and the bed of the Great Drain.
   const {enu:[tx,tz],bearingDeg}=MONUMENTS_406BCE.tholos,a=bearingToRotY(bearingDeg),c=Math.cos(a),s=Math.sin(a);
+  const {enu:[hx,hz],bearingDeg:hb,W,L}=MONUMENTS_406BCE.new_bouleuterion,e=bearingToRotY(hb);
+  roofs.push(corners([-W/2,-L/2,W/2,L/2]).map(([x,z])=>[hx+x*Math.cos(e)+z*Math.sin(e),hz-x*Math.sin(e)+z*Math.cos(e)]));
   const local=([x,z])=>[tx+x*c+z*s,tz-x*s+z*c],{x:[k0,k1],z:[m0,m1]}=kitchen;
   roofs.push(Array.from({length:32},(_,i)=>local([9.3*Math.sin(i*Math.PI/16),9.3*Math.cos(i*Math.PI/16)])));
   roofs.push(corners([k0,m0,k1,m1],.1).map(local),...drainHoles());

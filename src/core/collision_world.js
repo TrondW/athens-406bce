@@ -1,7 +1,8 @@
 import {hallColliders} from '../arch/prytaneis-hall.js';
 import {bronzePedestal,fountainHouses,southeastFixtures,publicWells,civicSeats,civicBasins,royalSeats,royalBasin} from '../city/civic-fixtures.js';
 import {courtObstacles,courtProfiles} from '../arch/civic-courts.js';
-import {councilPlan} from '../arch/council.js';
+import {councilPlan,councilFloor} from '../arch/council.js';
+import {chamberColliders} from '../arch/council-chamber.js';
 import {simonColliders} from '../city/agora-simon.js';
 import {airingSite,airingTable,benchSite,bench} from '../city/kydathenaion.js';
 import {yardObstacles} from '../city/kerameikos-yard.js';
@@ -540,6 +541,11 @@ export class AthensCollisionWorld {
         const spec={x:mx,z:mz,rotY};
         for(const b of councilPlan(m).blockers)this._addLocalOBB(spec,b.x,b.z,b.w/2,b.d/2,
           gy-2,gy+m.H+2,'monument:'+id);
+        const floor=councilFloor(m,heightAt);
+        if(m.council==='chamber')for(const b of chamberColliders()){
+          if(b.radius)this._addLocalCyl(spec,b.x,b.z,b.radius,floor+b.y0,floor+b.y1,b.tag);
+          else this._addLocalOBB(spec,b.x,b.z,b.w,b.d,floor+b.y0,floor+b.y1,b.tag);
+        }
         continue;
       }
 

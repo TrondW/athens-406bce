@@ -94,14 +94,26 @@ export function buildKolonosBenches(ground,stone,site){
     for(const s of [0,LENGTH])wallQuad(earth,point(s,e0,y(s)),point(s,e1,far(s)),.9);
   }
   // Past both ends the earth banks up against the last blocks and runs out.
+  // Its inner edge follows the treads and climbs over the end of each block.
+  const last=(rows-1)*spacing+depth/2,back=last+1.7;
   const crest=(s,e)=>{
-    const t=Math.max(0,(e+depth/2)/spacing);
-    return top(0,s)-seats.show-.02+Math.min(t,rows-1)*seats.show+Math.min(0,e+depth/2)*.4;
+    if(e<=-depth/2)return top(0,s)-seats.show-.02+(e+depth/2)*.4;
+    const row=Math.min(rows-1,Math.floor((e+depth/2)/spacing)),y=top(row,s)-.012;
+    const t=Math.min(1,(e+depth/2-row*spacing)/depth);
+    if(e>last)return y+(Math.max(low(s,back),y-.5)-y)*Math.min(1,(e-last)/1.7);
+    return y-seats.show*(1-t);
   };
-  for(const [s,dir] of [[0,-1],[LENGTH,1]])for(let i=dir>0?-3:0;i<12;i++){
-    const a=-depth/2+i*.52,b=a+.52,out=e=>s+dir*(1.9+.35*Math.sin(e*2.1)+.2*Math.sin(e*4.7));
-    const y=e=>Math.max(crest(s,e),low(s,e)-.1),foot=e=>low(out(e),e)-.12;
-    quad(earth,point(s-dir*.05,a,y(a)),point(s-dir*.05,b,y(b)),point(out(b),b,foot(b)),point(out(a),a,foot(a)));
+  const cuts=[...Array.from({length:rows},(_,r)=>[r*spacing-depth/2,r*spacing,r*spacing+depth/2,r*spacing+depth/2+.5]).flat(),back,back+.5];
+  for(const [s,dir] of [[0,-1],[LENGTH,1]]){
+    const list=dir>0?[-1.86,-1.34,-.82,...cuts]:[-.82,...cuts];
+    for(let i=1;i<list.length;i++){
+      const a=list[i-1],b=list[i],out=e=>s+dir*(1.9+.35*Math.sin(e*2.1)+.2*Math.sin(e*4.7));
+      const y=e=>Math.max(crest(s,e),low(s,e)-.1),foot=e=>low(out(e),e)-.12,mid=e=>s+dir*.45;
+      // A short level shoulder, then the slope.
+      const rim=e=>Math.max(low(mid(e),e)-.02,y(e)-.05);
+      quad(earth,point(s-dir*.05,a,y(a)),point(s-dir*.05,b,y(b)),point(mid(b),b,rim(b)),point(mid(a),a,rim(a)));
+      quad(earth,point(mid(a),a,rim(a)),point(mid(b),b,rim(b)),point(out(b),b,foot(b)),point(out(a),a,foot(a)));
+    }
   }
   // Where the lowest row is gone its bed has slumped.
   const gone=seats.to(0);
