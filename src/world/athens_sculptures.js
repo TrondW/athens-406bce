@@ -403,6 +403,13 @@ function makeSculptedMarbleMaterial(key, { baseHex = 0xf4ede0, polyTintHex = nul
     vertexColors: false,
   });
   mat.name = `sculpt-marble:${key}`;
+  // Mirror Classical pigment onto standard `mat.color` so the WebGL2 renderer
+  // inherits Verri et al. (2023) pediment & statue polychromy automatically.
+  const baseC = new THREE.Color(baseHex);
+  if (polyTintHex != null && polyWeight > 0) {
+    baseC.lerp(new THREE.Color(polyTintHex), Math.min(0.85, polyWeight));
+  }
+  mat.color.copy(baseC);
 
   const vc = attribute('color', 'vec3');
   const ao = vc.x;
@@ -847,7 +854,9 @@ export function buildParthenonPediments(materials) {
       const sun=typeId==='helios';
       geo=charioteer(getSculptedFigureGeometry(sun?'oratorScroll':'koreStraps'),sun);
     }else geo=orient(getSculptedFigureGeometry(typeId));
-    const mat = pedMats[Number(matIdxStr)];
+    const mat = (typeId==='dawn'||typeId==='dusk')
+      ? new THREE.MeshStandardMaterial({ name:'parthenon-chariot-horses', vertexColors:true, roughness:0.46, metalness:0.06 })
+      : pedMats[Number(matIdxStr) % pedMats.length];
     const im = new THREE.InstancedMesh(geo, mat, placements.length);
     const fit=geometry=>{
       im.geometry=geometry;

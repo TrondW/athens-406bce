@@ -12,8 +12,8 @@
   - `src/world/athens_sculptures.js`: Expanded `pedMats` from 3 near-white marble finishes to 4 Verri et al. (2023) finishes (Pentelic cream, yellow ochre, cinnabar/madder, Egyptian blue) and mapped `SMK` scan overrides through the tint palette.
 - **Attested:** Verri et al., *Antiquity* 2023 (VIL Egyptian-blue traces on Parthenon pediments/frieze); Acropolis Museum 19052–19054 (Helios/Selene corner teams).
 - **Interpretation:** Exact per-figure hue distribution on reused metope silhouettes.
-- **Still weak:** WebGL2 `gl-finish-shader.js` overrides `sculpt-marble:*` pediment tint and `chariotPair` vertex colors, so the pediment figures still render pale in WebGL2; the 160 m Ionic Panathenaic frieze around the cella exterior is not yet modeled.
-- **Evidence:** `sculpt-g1-before-east-metopes-20261221.png` vs `sculpt-g1-after-east-metopes-20261221.png` (`58–63 FPS`, `p50 15.8–17.2 ms`, `0` errors, `0` 404s). Milestone logged (`timeline.html`, 1,633).
+- **Still weak:** The 160 m Ionic Panathenaic frieze around the cella exterior is not yet modeled. (The earlier WebGL2 pediment/chariot polychromy gap is **fixed** below.)
+- **Evidence:** `sculpt-g1-before-east-metopes-20261221.png` vs `sculpt-g1-after-east-metopes-20261221.png` (`58–63 FPS`, `p50 15.8–17.2 ms`, `0` errors, `0` 404s); WebGL2 pediment/chariot-horse mirror verified in `sculpt-g1-v2-east-visitor-20261221.png`, `sculpt-g1-v2-east-center-20261221.png`, `sculpt-g1-v2-east-helios-20261221.png`, `sculpt-g1-v2-west-center-20261221.png` (`41–62 FPS`, `p50 16.1–17.9 ms`, `0` errors, `0` 404s). Milestone logged (`timeline.html`).
 
 ### 2. Erechtheion Maidens & Eleusinian Frieze
 - **Changed:**
@@ -30,7 +30,7 @@
 - **Attested:** `IG I³ 472`; Thompson, *Hesperia* 18 (1949) (18 carved metopes: Labours of Herakles & Deeds of Theseus).
 - **Interpretation:** Reused relief casts and pigment scheme.
 - **Still weak:** Bespoke interior cult statues (Athena & Hephaistos by Alkamenes) and interior pronaos/opisthodomos Ionic friezes remain open.
-- **Evidence:** `sculpt-g3-before-east-metopes-20261221.png` vs `sculpt-g3-after-east-metopes-20261221.png` (`55–61 FPS`, `p50 16.4–18.1 ms`, `0` errors, `0` 404s). Milestone logged (`timeline.html`, 1,636).
+- **Evidence:** `sculpt-g3-before-east-metopes-20261221.png` vs `sculpt-g3-after-east-metopes-20261221.png` (`55–61 FPS`, `p50 16.4–18.1 ms`, `0` errors, `0` 404s); WebGL2 pediment polychromy verified in `sculpt-g3-v2-east-visitor-20261221.png` (`42 FPS`, `p50 24.0 ms`, `0` errors, `0` 404s). Milestone logged (`timeline.html`).
 
 ### 4. Temple of Athena Nike Frieze & Parapet
 - **Changed:**
@@ -45,7 +45,7 @@
   - `src/city/kerameikos-reliefs.js`: Added interpretive Classical polychromy vertex colors to Attic *dexiosis* grave reliefs (warm Pentelic ivory flesh, golden-ochre seated himation, madder-red standing mantle, chestnut hair/beards) and cloned `material` with `vertexColors: true` inside `mountReliefs` (preserving `streetDetailMaxDist = 49` near-range LOD).
 - **Attested:** Raubitschek & Stevens, *Hesperia* 15 (Promachos podium); Agora S 2452 (`Hesperia 42`, p. 165 n. 96, herms); Getty white-ground lekythos `103W60` (grave stele fillets & polychromy).
 - **Interpretation:** Exact polychrome assignments on Kerameikos *dexiosis* reliefs.
-- **Still weak:** Athena Promachos (`sculpt-g5-before-promachos-20261221.png`, `40 FPS`, `p50 24.9 ms`) already renders cleanly in dark verdigris Corinthian bronze; Eponymous Heroes bronze group is omitted in default early-406 mode (`earlierHeroesPlan`); Kerameikos grave-relief live close-up still needs a dedicated post-change frame in Chrome.
+- **Still weak:** Athena Promachos (`sculpt-g5-before-promachos-20261221.png`, `40 FPS`, `p50 24.9 ms`) already renders cleanly in dark verdigris Corinthian bronze; Eponymous Heroes bronze group is omitted in default early-406 mode (`earlierHeroesPlan`). Kerameikos *dexiosis* grave relief close-ups captured (`sculpt-g5-kerameikos-v0-20261221.png`, `sculpt-g5-kerameikos-v1-20261221.png`, `59–60 FPS`, `p50 16.6–16.9 ms`, `0` errors, `0` 404s): polychrome golden-ochre/madder-red mantles render cleanly in WebGL2, though the procedural `ridge()` hair/face locks look sharp and faceted at 2 m close-up and the faces read slightly cool grey.
 
 ## Verification
 - `node --check` on all 6 edited files: **OK**
