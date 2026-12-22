@@ -947,51 +947,65 @@ export function athenaSleeveCuffs() {
     innerBridgeFn: (t, outSide, sn) => (0.062 * Math.max(0, -outSide) + 0.045 * Math.max(0, -sn)) * (1 - 0.45 * t),
   });
 
-  // ---- 2. LEFT SHOULDER-TO-ELBOW: Continuous draped Ionic chiton sleeve (+X) ----
-  // Flows continuously from Athena's real left collarbone down to y=5.74 with strong
-  // inner-front coverage through t=0.45..1.0 (100% enclosing the diagonal grey elbow bridge!)
-  // and a generous +0.036 m hem flare so the forearm NEVER clips a bite out of the cloth hem!
+  // ---- 2. LEFT SHOULDER: Draped Ionic chiton short sleeve (+X, symmetric with right!) ----
+  // Flows flush from Athena's real left collarbone/shoulder socket (1.06, 7.44, 0.18)
+  // down and slightly BACK (-Z) along the real anatomical humerus to mid-bicep (y=6.34),
+  // symmetric in classical Ionic chiton length with her right shoulder sleeve!
   const leftSpine = [
-    new Vector3(1.06, 7.38, 0.22), // flush inside real left collarbone/shoulder slope
-    new Vector3(1.40, 7.05, 0.36), // natural rounded left deltoid (symmetric with right!)
-    new Vector3(1.54, 6.54, 0.60), // upper arm angled cleanly forward toward inner elbow
-    new Vector3(1.66, 6.08, 0.78), // mid/lower bicep centered right over inner-front elbow bridge
-    new Vector3(1.83, 5.74, 0.80), // flared rolled elbow hem cleanly clearing the forearm root
+    new Vector3(1.04, 7.45, 0.18), // flush inside real left collarbone/shoulder socket
+    new Vector3(1.48, 7.12, 0.14), // natural rounded anatomical left deltoid
+    new Vector3(1.76, 6.72, 0.12), // upper bicep descending slightly back (-Z)
+    new Vector3(1.92, 6.34, 0.09), // clean flared mid-bicep hem clearing the ivory humerus
   ];
   addSweptChitonSleeve(goldMb, leftSpine, (t, outSide, sn) => {
-    const deltoid = Math.exp(-Math.pow((t - 0.22) / 0.24, 2));
-    const rx = 0.195 + 0.065 * deltoid + 0.022 * t;
-    const rz = 0.215 + 0.060 * deltoid + 0.020 * t;
-    // Strong sustained front-inner elbow wrap through t=0.40..1.0 swallowing the grey sliver 100%!
-    const elbowWrap = 0.115 * Math.max(0, sn) * Math.max(0, 1.0 - 0.50 * outSide) * Math.pow(t, 0.65);
-    const outerClear = 0.026 * Math.max(0, outSide) * Math.pow(t, 1.2);
-    return [rx + elbowWrap + outerClear, rz + elbowWrap * 0.78];
+    // Closely fitted classical deltoid-to-bicep chiton sleeve with invisible top shoulder blend
+    const topBlend = Math.min(1, t / 0.24);
+    const sTop = topBlend * topBlend * (3 - 2 * topBlend);
+    const deltoid = Math.sin(Math.pow(t, 0.72) * Math.PI * 0.85);
+    const rx = (0.115 + 0.060 * sTop) + 0.056 * deltoid + 0.015 * t;
+    const rz = (0.140 + 0.065 * sTop) + 0.052 * deltoid + 0.013 * t;
+    const outerClear = 0.022 * Math.max(0, outSide) * Math.sin(t * Math.PI);
+    return [rx + outerClear, rz];
   }, {
     side: +1,
-    nAlong: 44,
-    nAround: 96,
-    clasps: [0.26, 0.44, 0.62, 0.78],
+    nAlong: 36,
+    nAround: 92,
+    clasps: [0.34, 0.56, 0.76],
     hemFlare: 0.036,
-    hemSagFn: (t, outSide, sn) => (-0.014 * sn + 0.018 * outSide) * Math.pow(t, 1.4),
-    // Strong sustained inner/rear bridge through the full elbow (1 - 0.28 * t instead of collapsing!)
-    innerBridgeFn: (t, outSide, sn) => (0.145 * Math.max(0, -outSide) + 0.095 * Math.max(0, -sn)) * (1 - 0.28 * t),
+    hemSagFn: (t, outSide, sn) => (-0.016 * sn + 0.018 * outSide) * Math.pow(t, 1.4),
+    innerBridgeFn: (t, outSide, sn) => (0.110 * Math.max(0, -outSide) + 0.065 * Math.max(0, -sn)) * (1 - 0.45 * t),
   });
 
-  // ---- 3. LEFT WRIST BRACELET: Matching sculpted golden cuff bangle (y ~ 5.30) ----
+  // ---- 3. BIOMECHANICALLY TRUE IVORY LEFT ARM CURVE (shared with wrist bangle & wrist loft) ----
+  // Upper arm descends down & slightly BACK to the real elbow apex (2.08, 5.92, 0.07)
+  // (pointy olecranon at the BACK -Z, cubital fold at the FRONT +Z!), then bends ~38° FORWARD
+  // along the forearm straight into the lofted wrist neck inside the golden wrist bangle!
+  const armCurve = new CatmullRomCurve3([
+    new Vector3(1.86, 6.52, 0.11), // lower bicep rooted deep inside the golden chiton sleeve
+    new Vector3(1.98, 6.20, 0.08), // bare ivory lower bicep emerging cleanly from sleeve hem
+    new Vector3(2.08, 5.92, 0.07), // REAL ELBOW APEX (behind shoulder-to-wrist plane! Δz < 0)
+    new Vector3(2.16, 5.58, 0.34), // muscular upper forearm bending FORWARD (+Z)
+    new Vector3(2.248, 5.245, 0.645), // exact center of golden wrist bangle & wrist-neck loft!
+    new Vector3(2.295, 5.06, 0.725), // smoothly tapered end seated deep inside the lofted wrist!
+  ]);
+
+  // ---- 4. LEFT WRIST BRACELET: Matching sculpted golden cuff bangle seated at armCurve(0.80) ----
+  // Encloses the join between the forearm and the lofted wrist neck seamlessly all 360°
+  // while staying completely clear of the 5 downward fingertip test rays (z <= 0.81 < 0.832)!
   {
-    const wPos = new Vector3(2.11, 5.30, 0.74);
-    const wDir = new Vector3(2.24 - 1.83, 5.08 - 5.74, 0.72 - 0.80).normalize();
+    const wPos = armCurve.getPoint(0.80);
+    const wDir = armCurve.getTangent(0.80).normalize();
     const wQ = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), wDir);
     const bangleProfile = [
-      new Vector2(0.186, -0.072),
-      new Vector2(0.220, -0.056),
-      new Vector2(0.212, -0.028),
-      new Vector2(0.226,  0.000),
-      new Vector2(0.212,  0.028),
-      new Vector2(0.220,  0.056),
-      new Vector2(0.186,  0.072),
+      new Vector2(0.146, -0.074),
+      new Vector2(0.194, -0.056),
+      new Vector2(0.184, -0.028),
+      new Vector2(0.200,  0.000),
+      new Vector2(0.184,  0.028),
+      new Vector2(0.194,  0.056),
+      new Vector2(0.146,  0.074),
     ];
-    const bangle = new LatheGeometry(bangleProfile, 36).applyQuaternion(wQ).translate(wPos.x, wPos.y, wPos.z);
+    const bangle = new LatheGeometry(bangleProfile, 40).applyQuaternion(wQ).translate(wPos.x, wPos.y, wPos.z);
     bangle.deleteAttribute('uv');
     bangle.computeVertexNormals();
     goldMb.merge(bangle, null, [0.94, 0, 0, 0]);
@@ -999,42 +1013,46 @@ export function athenaSleeveCuffs() {
 
   const goldGeo = finalizeGoldBuilder(goldMb, true);
 
-  // ---- 4. SMOOTH ANATOMICAL IVORY LEFT FOREARM SHEATH (y = 5.84 .. 5.16) ----
-  // Root tapered cleanly to 0.172 m inside the flared 0.24+ m golden sleeve hem (guaranteeing
-  // > 40 mm clearance all around the hem — ZERO triangular cloth bite!), swelling smoothly
-  // to natural classical forearm fullness and blending seamlessly right through the wrist bangle!
   const ivoryMb = new MeshBuilder();
-  const faCurve = new CatmullRomCurve3([
-    new Vector3(1.81, 5.86, 0.80), // slender root tucked cleanly inside the flared golden hem
-    new Vector3(1.92, 5.64, 0.78), // natural rounded upper forearm
-    new Vector3(2.05, 5.42, 0.75), // mid-forearm entering wrist bangle
-    new Vector3(2.17, 5.18, 0.73), // smooth wrist blend right below bangle (zero step seam!)
-  ]);
   const fPt = new Vector3(), fTan = new Vector3(), fFwd = new Vector3(), fOut = new Vector3();
   surface(ivoryMb, (u, v, out) => {
     const a = u * Math.PI * 2;
-    const cs = Math.cos(a), sn = Math.sin(a);
-    faCurve.getPoint(v, fPt);
-    faCurve.getTangent(v, fTan).normalize();
+    const cs = Math.cos(a), sn = Math.sin(a); // cs = +out (+X), sn = +fwd (+Z)
+    armCurve.getPoint(v, fPt);
+    armCurve.getTangent(v, fTan).normalize();
     fFwd.set(0, 0, 1).addScaledVector(fTan, -fTan.z).normalize();
     fOut.crossVectors(fFwd, fTan).normalize();
 
-    // Slender root at v=0 (0.172 m, strictly inside golden sleeve hem!) smoothly blending
-    // to full classical forearm/wrist contour (0.200 m -> 0.184 m at wrist).
-    const rootEase = v < 0.30 ? 0.84 + 0.16 * Math.sin((v / 0.30) * Math.PI * 0.5) : 1.0;
-    const wristTaper = v > 0.75 ? 1.0 - 0.10 * ((v - 0.75) / 0.25) : 1.0;
-    const rOut = 0.204 * rootEase * wristTaper;
-    const rFwd = 0.192 * rootEase * wristTaper;
+    // True classical human arm contour:
+    //   v=0.00..0.35: muscular lower bicep (0.172 m -> 0.165 m)
+    //   v=0.40: anatomical elbow joint (subtle back olecranon point at sn < 0, subtle front crease at sn > 0)
+    //   v=0.56: brachioradialis upper-forearm fullness (0.172 m)
+    //   v=0.80: classical wrist (0.152 m) matching wristTarget right inside golden bangle
+    //   v=0.88..1.00: smooth taper tucked invisibly inside the lofted wrist neck!
+    const elbowZone = Math.exp(-Math.pow((v - 0.40) / 0.09, 2));
+    const forearmMuscle = Math.exp(-Math.pow((v - 0.56) / 0.16, 2)) * 0.018;
+    const olecranon = elbowZone * Math.max(0, -sn) * 0.022;
+    const cubitalCrease = -elbowZone * Math.max(0, sn) * 0.010;
+    const rootCap = v < 0.06 ? 0.85 + 0.15 * (v / 0.06) : 1.0;
+    const wristEndTaper = v > 0.88 ? Math.cos(((v - 0.88) / 0.12) * Math.PI * 0.48) : 1.0;
+
+    const baseR = (0.172 - 0.024 * v + forearmMuscle) * rootCap * wristEndTaper;
+    const rOut = baseR * 1.03;
+    const rFwd = baseR * 0.97 + (olecranon + cubitalCrease) * wristEndTaper;
+
     fPt.addScaledVector(fOut, cs * rOut).addScaledVector(fFwd, sn * rFwd);
     out[0] = fPt.x; out[1] = fPt.y; out[2] = fPt.z;
-  }, 44, 22, {
+  }, 48, 36, {
     closedU: true,
     flip: false,
     aux: (u, v) => {
       const a = u * Math.PI * 2;
-      const lit = 0.5 + 0.5 * Math.sin(a);
-      const sleeveShadow = v < 0.22 ? 0.58 + 0.42 * (v / 0.22) : 1.0;
-      const ao = (0.76 + 0.20 * lit) * sleeveShadow;
+      const sn = Math.sin(a);
+      const lit = 0.5 + 0.5 * sn;
+      const sleeveShadow = v < 0.18 ? 0.62 + 0.38 * (v / 0.18) : 1.0;
+      // Subtle soft anatomical shadow in the front cubital elbow crease
+      const elbowShade = 1.0 - 0.14 * Math.exp(-Math.pow((v - 0.40) / 0.07, 2)) * Math.max(0, sn);
+      const ao = (0.76 + 0.20 * lit) * sleeveShadow * elbowShade;
       return [Math.min(0.98, Math.max(0.45, ao)), 0, 0, 0];
     },
   });
