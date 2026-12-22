@@ -1,3 +1,6 @@
+// Stairs, terraces and add-ons of the hillside houses. The planned quarters
+// have their own checks in city-plan.test.mjs.
+import './old-plan.mjs';
 import test,{before} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';

@@ -91,7 +91,9 @@ export function terrainHorizon(points,root){
     // Start one terrain cell plus the projected radius inside the rim.
     const rim=(-b-Math.sqrt(disc))/a;
     const t=rim+(r*rim+step)/d;
-    return buried(t,x,z,r,dy)||buried(t+2*step/d,x,z,r,dy);
+    // The rock drops behind the circuit wall, whose line bows in and out of
+    // the ellipse. Look further in as well.
+    return [0,2,4,7,11].some(k=>buried(t+k*step/d,x,z,r,dy));
   }
   function buried(t,x,z,r,dy){
     if(!(t>0&&t<1))return false;

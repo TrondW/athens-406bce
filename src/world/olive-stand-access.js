@@ -4,7 +4,11 @@
 import {Euler,Matrix4,Vector3} from 'three/webgpu';
 import {oliveScaffold} from './grove-olive.js';
 import {oliveAge,oliveCrown} from './olive-stand.js';
-import {residentialPaths,directPoints} from '../city/residential-paths.js';
+import {residentialPaths as traced,directPoints as traceEnds} from '../city/residential-paths.js';
+import {stillWalked} from '../city/residential-reserves.js';
+import {inQuarter} from '../city/city-plan.js';
+// Trails to houses that gave way to planned streets need no headroom.
+const residentialPaths=traced.filter(stillWalked),directPoints=traceEnds.filter(p=>!inQuarter(...p,12));
 
 function corridors(paths,entrances){
   const cells=new Map(),cell=x=>Math.floor(x/16),key=(i,j)=>4096*i+j;

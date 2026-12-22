@@ -15,14 +15,10 @@ export const upperDedications=[
   {x:202.37,z:-114.62,yaw:2.08,kind:'pedestal'},
 ];
 
-// Western approach, Agora and theatre. Keep the two-metre bases away
+// Agora and theatre. No source puts tall columns beside the climb to the
+// Acropolis, so five that stood there are gone. Keep the two-metre bases away
 // from the plane trees, the north market walkway and the theatre arbors.
 export const votiveColumns=[
-  {x:-200.73,z:21.61,h:10.6,rotY:1.2,crown:'statue'},
-  {x:-184.44,z:23.61,h:10.2,rotY:1.2,crown:'tripod'},
-  {x:-169.76,z:4.25,h:9.8,rotY:1.1,crown:'statue'},
-  {x:-176.98,z:-27.76,h:8.6,rotY:-.3,crown:'statue'},
-  {x:-146,z:-48,h:9.2,rotY:-.3,crown:'tripod'},
   {x:-368.88,z:-451.51,h:9.2,rotY:1.5,crown:'statue'},
   {x:-352,z:-442,h:9.0,rotY:1.5,crown:'tripod'},
   {x:-332.78,z:-417.22,h:9.5,rotY:.8,crown:'statue'},

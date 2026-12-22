@@ -2,12 +2,13 @@
 // follow the Attic images of Dionysos at the Met (249068 and 254918).
 // The crown, its colour and its position on the steps are interpretive.
 import {BufferGeometry,Color,Float32BufferAttribute,Vector3} from 'three/webgpu';
+import {species} from '../plants/species.js';
 
 const {PI,sin,cos}=Math;
 const point=(x,y,z)=>new Vector3(x,y,z);
 const across=point(0,0,1), up=point(0,1,0);
 const rise=point(.48,1,0).normalize(), front=point(-1,.48,0).normalize();
-const greens=[0x3c541c,0x63782e,0x445219,0x33461a,0x697338,0x384722];
+const greens=species.ivy.leaf;
 
 // All distances are in the pedestal's local frame. The lower tread spans
 // .85–.97 m on the -X face. Lean the loop back against the next riser.

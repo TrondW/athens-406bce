@@ -3,7 +3,12 @@
 import {Group,Mesh,MeshStandardNodeMaterial} from 'three/webgpu';
 import {MeshBuilder,boxC} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
-import * as routing from './residential-paths.js';
+import * as routes from './residential-paths.js';
+import {inQuarter} from './city-plan.js';
+
+// The doors belong to scattered plots. A laid-out quarter has its own.
+const routing={baseLandings:routes.baseLandings,
+  accessDoors:routes.accessDoors?.filter(d=>!inQuarter(d.plotX,d.plotZ,1))};
 
 export function joinAccessDoors(landings,entries=routing.accessDoors??[],n=routing.baseLandings){
   return [...landings.slice(0,n),...entries,...landings.slice(n)];

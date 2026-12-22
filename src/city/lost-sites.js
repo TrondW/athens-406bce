@@ -68,7 +68,7 @@ export const lostSites=[
   // From here on the office or the custom is attested, but no building is.
   // These are furniture in the street, never landmarks.
   {id:'hyp-poletai-yard',at:[-390.5,-410,1.38],size:[6.4,1.4],things:[['stele',.8,.6],['stele',2.4,.6],['stele',4,.6],['stele',5.6,.6]]},
-  {id:'hyp-metronomoi-pavilion',at:[-398,-372,1.55],size:[3.4,2.6],things:[['measures',1.7,1.3]]},
+  {id:'hyp-metronomoi-pavilion',at:[-377.6,-372,1.55],size:[3.4,2.6],things:[['measures',1.7,1.3]]},
   {id:'hyp-agoranomeion',at:[-364,-431,1.35],size:[4.4,3],things:[['notice',.6,.5],['measures',2.8,1.4]]},
   {id:'hyp-melite-hekataion',near:[-560,-300],reach:120,size:[2.2,1.7],things:[['hekate',1.1,.85]]},
   // Clay for the potters' quarter, settled in tanks one below the other.

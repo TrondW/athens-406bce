@@ -1,3 +1,4 @@
+import {peripatosMainPts} from './peripatos-line.js';
 import {healingApproach} from '../arch/asclepieion.js';
 import {upperDedications} from './choregic-sites.js';
 import {boundaryStones,hillsideAltars,hillsideTripods,shadedSeats} from './peripatos-sites.js';
@@ -32,11 +33,6 @@ export const westSteps=Array.from({length:37},(_,i)=>{
 });
 
 westSteps.unshift([50.52,81.62],[50.636,82.2]);
-const peripatosMainPts = [
-  [-172, 48], [-142, 72], [-104, 83], [-64, 85], [-31, 86],
-  [4, 86], [34, 84], [54, 80], [72, 74], [94, 71],
-  [118, 72], [138, 76], [162, 78], [185, 72.8], [196, 70.42], [207,67.077], [218, 62],
-];
 const saddleSteps=Array.from({length:45},(_,i)=>{
   const z=78+i;
   // The Odeion sits obliquely to the descent. Follow its parapet
@@ -57,7 +53,8 @@ export const slopeWalks = [
   { name: 'road-asclepieion-terrace-apron', pts: asclepieionApronPts, width: 6.28 },
 ];
 export const slopeFlights=[
-  {pts:saddleSteps,width:1.84,maxGrade:.483},
+  // The gravel falls towards this stair, so its first tread keeps to the level there.
+  {pts:saddleSteps,width:1.84,maxGrade:.483,level:true},
   {pts:westSteps,width:3.3,maxGrade:.458},
   {pts:[[-31,87.31],[-31,108]],width:3.8,maxGrade:.45},
 ];

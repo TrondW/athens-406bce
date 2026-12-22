@@ -21,7 +21,9 @@ export function retainNorthRim(geo,road){
     const weight=MathUtils.smoothstep(x,west,west+17)*
       (1-MathUtils.smoothstep(x,east-18,east));
     const u=(p.getX(i-1)-x)/half,v=(p.getZ(i-1)-z)/half;
-    const high=Math.max(p.getY(i+1),ground(p.getX(i+1),p.getZ(i+1))+.088);
+    const high=Math.max(p.getY(i+1),ground(p.getX(i+1),p.getZ(i+1))+.088,
+      // The bench is level across, so clear its middle and outer edge too.
+      ground(x,z)+.12,ground(p.getX(i-1),p.getZ(i-1))+.15);
     // Two percent outward fall with a little wear at the crown.
     for(const j of [-1,0,1]){
       const h=high-(j===1 ? 0 : j===0 ? .054 : .09);

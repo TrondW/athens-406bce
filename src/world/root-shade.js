@@ -63,5 +63,16 @@ export function rootShade(){
     for(const t of tiles)if(t.roots)draw(t.roots);
     map.needsUpdate=true;
   }
-  return {map,origin,add,move,collect};
+  // Fixed plants from another planner. They stay in their pockets for the
+  // whole visit, like the terrace margins above.
+  function plant(points){
+    for(const [x,z,r] of points){
+      const key=Math.floor(x/16)*65536+Math.floor(z/16);
+      if(!pockets.has(key))pockets.set(key,[]);
+      pockets.get(key).push(x,z,r);
+      stamp(x,z,r);
+    }
+    if(points.length)map.needsUpdate=true;
+  }
+  return {map,origin,add,move,collect,plant};
 }

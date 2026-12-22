@@ -38,7 +38,10 @@ function crown(axes,spreading){
       start--;
     }
     const terminal=limb[end].clone().sub(limb[start]).normalize();
-    for(let j=0;j<76;j++){
+    // The hanging habit needs daylight between its lower sprays.
+    // Keep the same spiral and terminal attachment on each scaffold.
+    const sprays=spreading?76:68;
+    for(let j=0;j<sprays;j++){
       const f=j===0?1:1-rng.random()**1.4;
       const pos=start+(end-start)*f,i=Math.min(end-1,Math.floor(pos));
       const base=limb[i].clone().lerp(limb[i+1],pos-i);
@@ -46,17 +49,20 @@ function crown(axes,spreading){
       const lift=rng.range(spreading?-.42:-.87,.93);
       const dir=new Vector3(Math.cos(angle),lift,Math.sin(angle))
         .addScaledVector(terminal,.19+.68*f).normalize();
-      const reach=rng.range(.62,1.04)*(.87+.13*f);
+      const reach=rng.range(spreading?.62:.42,1.04)*(.87+.13*f);
       const right=new Vector3().crossVectors(dir,up).normalize().applyAxisAngle(dir,rng.range(-1.6,1.6));
       const cell=rng.int(0,3),tone=rng.range(.89,1.13),hue=rng.random();
-      const bend=spreading?.075:.135;
+      // Let tips sag under their own length. Smaller side shoots open
+      // narrower fans, breaking up the saw-tooth edge of a fixed fold.
+      const bend=spreading?.075:reach*reach*(.10+.10*hue);
+      const fan=spreading?.62:.36+.22*(.5+.5*Math.cos(angle));
       // One split through the fold allows both halves a different slope,
       // without pulling the two sides apart as the wind moves the crown.
       for(let half=0;half<2;half++){
         const first=positions.length/3;
         for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){
           const t=(half+v)*.5;
-          point.copy(base).addScaledVector(dir,reach*t).addScaledVector(right,reach*.62*(u-.5));
+          point.copy(base).addScaledVector(dir,reach*t).addScaledVector(right,reach*fan*(u-.5));
           point.y+=bend*4*t*(1-t);
           point.y=Math.max(1.55,point.y);
           positions.push(point.x,point.y,point.z);

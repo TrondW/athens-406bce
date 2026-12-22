@@ -5,7 +5,7 @@ import {ilissosBoulders} from '../world/ilissos-boulders.js';
 import {densifyPolyline,distToPolyline2D,splitPolylineExcludingRoads,fitStreetBends,
   earthWalkways,stoneWalkways,dionysusPassage,dipylon,sacred,cemetery,bankAprons,terraceCurbs} from './road-sections.js';
 import {addRiverBars} from '../world/river-bars.js';
-import {openDrain,drainMasonry,westKerb} from '../world/agora-drain.js';
+import {drainMasonry,drainWater} from '../world/agora-drain.js';
 import {suburbanVerge} from '../world/gymnasium-groves.js';
 import {atticaGround} from '../world/attica-ground.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
@@ -23,7 +23,6 @@ import {buildAgraiBridge} from './agrai-bridge.js';
 import {agraiAbutment,ilissosCrossings,eastRingCrossing} from './agrai.js';
 import { facadeGrid,lightFacade } from '../streaming/facade-light.js';
 import {westernClimb,climbStones,westernMargins} from './way-ascent.js';
-import {addWesternDescent} from './peripatos-turn.js';
 import {retainNorthRim,addNorthBank} from './peripatos-north.js';
 import { koileSurface } from './koile.js';
 import { marbleRepairs } from './marble-workers.js';
@@ -45,7 +44,7 @@ import {
   mx_noise_float, mx_fractal_noise_float,
 } from 'three/tsl';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { marbleMaterial, agoraPlazaEarthMaterial } from '../materials/marble.js';
+import { dressedPoros, marbleMaterial, agoraPlazaEarthMaterial } from '../materials/marble.js';
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { getPbrSet, getNodePbrSet, sampleTriplanarPbr, sampleAntiTilePlanarPbr, sampleStochasticPbr, voronoiPatchNoise, perturbWorldNormal } from '../materials/pbr_textures.js';
 import { heightAt,ilissosLevel } from '../world/athens_heightfield.js';
@@ -1563,7 +1562,6 @@ function buildRoadCurbs(kerbMat) {
   // 2. Weathered stone Agora perimeter curb framing the open Classical Agora square
   //    (segments placed cleanly around west, south, east & north borders without crossing Panathenaic Way!)
   const agoraPerimeterSegments = [
-    ...westKerb,
     // South border (along Aiakeion, South Stoa I & SE Fountain House)
     [[-392, -315], [-348, -304], [-295, -298], [-258, -295]],
     // Stop beside the eastern shoulder, before the Way curves past
@@ -1798,6 +1796,7 @@ function buildErgonomicStairFlightGeometry(pts, width = 3.6, opts = {}) {
     renderedSlope = null,
     obstacles = null,
     entryHeight = -Infinity,
+    level = false,
     exitSurface = null,
     maxGrade = null,
     baseYOff = 0.085,
@@ -1858,7 +1857,8 @@ function buildErgonomicStairFlightGeometry(pts, width = 3.6, opts = {}) {
   }
 
   if(maxGrade){
-    stations[0].yTarget=Math.max(entryHeight+.048,stations[0].yTarget);
+    if(level)for(const a of stations)if(a.s<1.2)a.yTarget-=.08*(1-a.s/1.2);
+    stations[0].yTarget=level?entryHeight+.02:Math.max(entryHeight+.048,stations[0].yTarget);
     // Anticipate the rock bulge below the theatre rim. The masonry
     // retaining cheeks carry the fill on the downhill side.
     for(const path of [stations,[...stations].reverse()]){
@@ -2243,10 +2243,8 @@ function buildSteepRoadStairs(kerbMat,roads) {
         const toe=ANCIENT_STREAMS.eridanos.width*.5+.9+ramps[v>0?1:0];
         if(Math.abs(v)<toe+road.width*.5)return true;
       }
-      // The last and first legs share one retained descent. Keep the
-      // approach on gravel. A separate level stair across its crossfall
-      // would leave an abrupt drop along the outside walking lane.
-      if(road.id==='peripatos'&&sx< -170&&sz> -80&&sz<25)return true;
+      // The ring road is graded for carts on both sides of the forecourt.
+      if(road.id==='peripatos'&&sx< -170&&sz> -125&&sz<115)return true;
       // Keep the gravel route across the Agora continuous for carts. The
       // cross-slope near South Stoa I used to raise a stair cheek through
       // the middle of this road even with the roadside gutters removed.
@@ -2473,21 +2471,7 @@ export function streamBankSections(iliStage=ilissosLevel) {
     boulderPlaced.push({x,z,r:rad*1.4});
   }
 
-  // Coping centres are 1.26 m either side of the Great Drain axis.
-  const drain = openDrain;
   finishSection();
-  for (const side of [-1, 1]) {
-    parts.push(buildCurbWallRibbonGeometry(drain.pts, {
-      lateralOffset: side * (drain.width * 0.5 + 0.36),
-      curbWidth: 0.60,
-      heightAbove: 0.62,
-      buryDepth: 1.20,
-      waterLevel:(x,z,rx,rz)=>channelLevel(x,z,rx,rz,drain.surfaceWidth*.5,.24),
-      stepM: 3,
-    }));
-  }
-
-  finishSection(true);
   return {sections, boulderPlaced};
 }
 
@@ -3309,8 +3293,8 @@ function buildStreamBridges(kerbMat) {
         const z=landing+side*(j-.5)*tread;
         const top=deck+(low-deck)*j/8;
         const foot=grade(0,z)-.21;
-        pushPart(stoneParts,new RoundedBoxGeometry(half*2+.04,top-foot,tread,2,.018)
-          .translate(0,(top+foot)*.5,z),bx,0,bz,yaw);
+        pushPart(stoneParts,new RoundedBoxGeometry(half*2+.04,top-foot,tread+.05,2,.018)
+          .translate(0,(top+foot)*.5,z-side*.025),bx,0,bz,yaw); // each tucks under the next
       }
     }
     const {map,normalMap,roughnessMap}=getPbrSet('rough_wood');
@@ -3415,10 +3399,8 @@ function buildRoadMilestones() {
         if(x===-465)along=-16;
         if(x===-449)along=-12;
         if(x===-210&&z===-220){u=-218;v=-224.35;} // Melite crossroads
-        // Keep the face turned towards the bend. The shoulder just
-        // uphill seats all four corners deeper and separates the long
-        // shadow of the shaft from the tip of the open stone channel.
-        if(x===-235&&z===-45)along=2.4;
+        // The bend above now opens on to the ramp forecourt.
+        if(x===-235&&z===-45)continue;
       }
       if(id==='demosion_sema'&&Math.abs(x+804.67)<.1)along=1.5;
       if(id==='street_of_marble_workers'&&x===-495)along=6.05;
@@ -3472,7 +3454,7 @@ function buildRoadMilestones() {
  * Build a solid terrain-hugging strictly ergonomic carved limestone stair flight connecting (x0, z0) -> (x1, z1),
  * with `0.17–0.20m` risers × `0.34–0.42m` treads, flush entry/exit landings & `-0.85m` grounded cheek curbs!
  */
-function buildGroundedStoneStairFlightGeometry({pts,width,maxGrade}, renderedSlope, audit, obstacles, shelf, trails) {
+function buildGroundedStoneStairFlightGeometry({pts,width,maxGrade,level}, renderedSlope, audit, obstacles, shelf, trails) {
   const [[x,z],[x1,z1]]=pts;
   const ray=new THREE.Raycaster(new THREE.Vector3(x,200,z),new THREE.Vector3(0,-1,0));
   const t=width*.5/Math.hypot(x1-x,z1-z);
@@ -3482,7 +3464,7 @@ function buildGroundedStoneStairFlightGeometry({pts,width,maxGrade}, renderedSlo
   }));
   return buildErgonomicStairFlightGeometry(pts, width, {
     maxGrade,
-    obstacles,entryHeight,
+    obstacles,entryHeight,level,
     exitSurface(x,z){
       ray.ray.origin.set(x,200,z);
       return Math.max(heightAt(x,z),renderedSlope(x,z),ray.intersectObjects(trails,false)[0]?.point.y??-Infinity);
@@ -3808,25 +3790,21 @@ function buildIlissosRotundaPrecinct(ceremonialMat, kerbMat, vergeMat) {
 }
 
 /**
- * Build the cover-slab footbridges over the Great Drain in the Classical Agora.
+ * The stone channel and cover slabs of the Great Drain in the Classical Agora.
  */
 function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
   const g = new THREE.Group();
   g.name = 'agora-stone-paths-and-runnels';
 
   // The paths across the square were earth and gravel, worn by feet. They
-  // are drawn with the soil in civic-ground.js. Only the drain is bridged.
-  const bridgeParts = [];
-
-  drainMasonry(bridgeParts);
-  if (bridgeParts.length) {
-    const brMesh = new THREE.Mesh(mergeGeometries(bridgeParts, false), kerbMat);
-    brMesh.name = 'agora-great-drain-footbridges';
-    brMesh.castShadow = false;
-    brMesh.userData.castShadow = false;
-    brMesh.userData.walkable = true;
-    brMesh.receiveShadow = true;
-    g.add(brMesh);
+  // are drawn with the soil in civic-ground.js. Stone lines only the drain.
+  const {channel,covers}=drainMasonry();
+  for(const [name,geo,tint] of [['agora-great-drain-stone',channel,0x9d9a92],['agora-great-drain-covers',covers,0xd2bd90]]){
+    const drain=new THREE.Mesh(geo,marbleMaterial({variant:'poros',tint,vertexColors:true}));
+    drain.name=name;
+    drain.castShadow=drain.userData.castShadow=false;
+    drain.receiveShadow=true;
+    g.add(drain);
   }
   return g;
 }
@@ -3887,10 +3865,10 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
     const isLongWallHwy = road.interurban;
     const isHeroStreet = road.id === 'street_of_tripods' || road.id === 'peripatos';
     // Carry the same grade and mesh density through the gates as on the urban streets.
-    const yOff = road.style === 'ceremonial' ? 0.088 : road.style === 'arterial' ? 0.082 : 0.074;
+    const yOff = road.id==='peripatos' ? .108 : road.style === 'ceremonial' ? 0.088 : road.style === 'arterial' ? 0.082 : 0.074;
     const cut=road.id==='koile_road';
     const workshop=road.id==='street_of_marble_workers';
-    const step=districtStreets.includes(road)?1.45:workshop ? 1.45 : cut ? 1.55 : isHeroStreet ? 2.6 : isLongWallHwy ? 2.8 : 4.2;
+    const step=districtStreets.includes(road)?1.45:workshop ? 1.45 : cut ? 1.55 : road.id==='peripatos' ? 1.5 : isHeroStreet ? 2.6 : isLongWallHwy ? 2.8 : 4.2;
     const ribbon = buildDrapedRibbonGeometry(pts,road.width,yOff,step,true,road);
     const geo = cut ? koileSurface(ribbon,road,heightAt) : westernClimb(ribbon,road);
     if(road.id==='peripatos')northBank=retainNorthRim(geo,road);
@@ -4020,8 +3998,6 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
   const steepRoadStairs = buildSteepRoadStairs(kerbMat,root);
   root.add(peripatosTerrace);
   root.add(steepRoadStairs);
-  addWesternDescent(root,steepRoadStairs,ANCIENT_ROADS.find(r=>r.id==='peripatos'),
-    kerbMat,peripatosTerrace.userData.stoneObstacles);
   addNorthBank(root,northBank,kerbMat,peripatosTerrace.userData.stoneObstacles);
 
   // Open Classical Eridanos & Ilissos Streams + Agora Great Drain with REAL-TIME GPU PLANAR REFLECTIONS (distance-gated!)
@@ -4085,14 +4061,12 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
 
   // 3. Agora Great Drain (W09): level masonry-framed channel + live GPU planar reflector reflecting REAL Tholos & Metroon!
   {
-    const s = openDrain;
-    const drainOrigin = [-401.0, heightAt(-401.0, -372.0) + 0.24, -372.0];
+    const drainGeo=drainWater(),mid=drainGeo.attributes.position,k=mid.count>>1;
+    const drainOrigin=[mid.getX(k),mid.getY(k),mid.getZ(k)];
     const { material: drainMat, reflectorTarget: drainRefl } = createRiverWaterMaterial({ usePlanarReflector: true, mode: 'drain', reflOrigin: drainOrigin });
-    drainRefl.position.set(drainOrigin[0], drainOrigin[1], drainOrigin[2]);
+    drainRefl.position.set(...drainOrigin);
     drainRefl.rotation.x = -Math.PI * 0.5;
     root.add(drainRefl);
-
-    const drainGeo = buildLevelChannelWaterGeometry(s.pts,s.surfaceWidth,.24,3);
     const drainMesh = new THREE.Mesh(drainGeo, drainMat);
     drainMesh.name = 'agora-great-drain';
     drainMesh.castShadow = false;

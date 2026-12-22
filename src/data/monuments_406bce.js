@@ -36,44 +36,66 @@ export const MONUMENTS_406BCE = {
     name: 'Propylaea (Mnesikles)',
     district: 'Acropolis',
     completed: '432 BCE',
-    enu: [-144.0, -24.0],
+    enu: [-137.0, -23.8],
     bearingDeg: 258.0, // Outer gateway faces WSW down Panathenaic ramp
     W: 24.0,
     L: 22.0,
     colH: 8.81,
-    source: 'YSMA / Travlos Acropolis W cliff axis',
+    source: 'OSM relation/12352555 + Stevens 1936, fig. 66',
   },
   athena_nike: {
     name: 'Temple of Athena Nike & Parapet',
     district: 'Acropolis',
     completed: '424 BCE (Parapet ~410 BCE)',
-    enu: [-167.0, 1.5],
-    bearingDeg: 78.0,
+    enu: [-159.4, -3.2],
+    bearingDeg: 86.0,
     W: 5.44,
     L: 8.27,
     colH: 4.06,
-    source: 'YSMA SW Bastion',
+    source: 'OSM relation/12352554 + Stevens 1936, fig. 66',
   },
   athena_promachos: {
     name: 'Colossal Bronze Athena Promachos (Pheidias)',
     district: 'Acropolis',
     completed: 'c. 456 BCE',
-    enu: [-92.0, -32.0],
-    bearingDeg: 256.0, // Faces incoming visitors from Propylaea toward Piraeus/Sounion
+    enu: [-84.1, -39.0],
+    bearingDeg: 249.0, // Turned to face the way, as her base is cut (Stevens 1936, p. 492)
     height: 9.0,
-    source: 'Hurwit / Travlos',
+    source: 'Stevens 1936, fig. 66 / Hurwit / Travlos',
   },
   brauroneion: {
     name: 'Sanctuary of Artemis Brauronia',
     district: 'Acropolis',
     completed: 'c. 440–430 BCE (proposed)',
-    enu: [-106.0, 8.0],
-    bearingDeg: 350.0,
+    enu: [-114.3, 8.2],
+    bearingDeg: 17.0,
+    colH: 3.99,
     W: 39.4,
     D: 6.9,
     // Projection is from the north wall line. Width is reconstructed.
     rooms: { width: 7.4, projection: 10.1, engaged: [-1.68, 1.68] },
-    source: 'Perseus aa_75, Coulton / Stevens / Travlos',
+    source: 'Stevens 1936, pp. 459-470 and fig. 66 / Coulton / Travlos',
+  },
+  brauroneion_east: {
+    name: 'East stoa of Artemis Brauronia',
+    district: 'Acropolis',
+    completed: 'c. 440–430 BCE (proposed)',
+    enu: [-93.3, -8.8],
+    bearingDeg: 287.0,
+    colH: 3.99,
+    W: 17.6,
+    D: 5.8,
+    source: 'Stevens 1936, pp. 465-470 and fig. 66',
+  },
+  court_gateway: {
+    name: 'Gateway to the west court of the Parthenon',
+    district: 'Acropolis',
+    completed: 'mid 5th century BCE (elevation conjectural)',
+    enu: [-76.0, -12.0],
+    bearingDeg: 353.0,
+    W: 8.2,
+    L: 5.9,
+    source: 'Stevens 1936, pp. 475-479 and fig. 66',
   },
   ...(earlyHall ? { chalkotheke: {
     name: 'Chalkotheke (earlier dating hypothesis)',
@@ -215,38 +237,38 @@ export const MONUMENTS_406BCE = {
     name: 'Old Bouleuterion / Metroon (State Archives)',
     district: 'Agora (W)',
     completed: 'c. 500 BCE',
-    enu: [-413.31, -413.84],
+    // Placed from the Tholos by the excavators' plan at 1:400 (Hesperia Suppl. 4,
+    // 1940, fig. 62) and checked on Agora XIV, pl. 5. The two agree within 1 m.
+    // The mapped outline belongs to the later Metroon on the same ground.
+    enu: [-406.6, -406.0],
     bearingDeg: 189.8, // Doorways face the square south of the two halls.
     H: 6.4,
     W: 23.3,
     L: 23.8,
-    source: 'OSM way/145662909 + ASCSA',
+    source: 'Thompson, Hesperia Suppl. 4 (1940), fig. 62; Agora XIV (1972), pl. 5',
   },
   new_bouleuterion: {
     council: 'chamber',
     name: 'New Bouleuterion (Council of 500)',
     district: 'Agora (W)',
     completed: 'c. 412 BCE',
-    // Place the eastern passage west of the old foundations. The
-    // centroid of the mapped remains put the two buildings in conflict.
-    enu: [-436.28, -409.70],
+    // From the same two plans. A passage of about 1.2 m parts it from the old hall.
+    enu: [-428.2, -408.4],
     bearingDeg: 189.7,
     H: 7.2,
     W: 17.5,
     L: 22.5,
-    source: 'OSM way/145662894 + ASCSA',
+    source: 'Thompson, Hesperia Suppl. 4 (1940), fig. 62; Agora XIV (1972), pl. 5',
   },
   tholos: {
     name: 'Tholos / Skias (Prytaneis Dining Hall)',
     district: 'Agora (SW)',
     completed: 'c. 465 BCE',
     enu: [-418.31, -374.30],
-    bearingDeg: 95.0,
-    radius: 9.15, // 18.3m exterior diameter
-    // North service wing. Its position is attested, its regular outline is
-    // schematic. Local +Z faces the square and local +X points north.
-    kitchen: { x: 10.94, z: -.62, width: 4.9, depth: 5.62 },
-    source: 'OSM way/145662892 + ASCSA',
+    bearingDeg: 104, // Axis drawn 4 degrees south of the line of the council houses.
+    radius: 9.16, // 18.3m exterior diameter
+    // Kitchen, yard and columns: src/arch/prytaneis-hall.js.
+    source: 'OSM way/145662892 + Thompson, Hesperia Suppl. 4 (1940)',
   },
   altar_twelve_gods: {
     name: 'Altar of the Twelve Gods (Zero Milestone of Attica)',
@@ -318,11 +340,13 @@ export const MONUMENTS_406BCE = {
     name: 'House & Shop of Simon the Shoemaker',
     district: 'SW Agora Boundary',
     completed: '5th c. BCE',
-    enu: [-436.0, -335.0],
-    bearingDeg: 45.0,
-    W: 8.5,
-    L: 10.0,
-    source: 'ASCSA SW Agora Horos excavation',
+    // The first boundary stone of the Agora stands against its terrace wall,
+    // at the fork below the Tholos yard. Position from Agora XIV, pl. 5.
+    enu: [-397.6, -351.9],
+    bearingDeg: 188.2,
+    W: 6.4,
+    L: 12.9,
+    source: 'Thompson, Hesperia 23 (1954), pp. 51-55; Agora XIV (1972), pp. 117-118, 173-174, pl. 5',
   },
 
   // ---- CIVIC HILLS & ILISSOS ----

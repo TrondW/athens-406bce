@@ -1,0 +1,17 @@
+# The early alley beneath the central court
+
+20 December 2026 Pacific · road31 for agora-survey · agora-ne-alley/date · proposed period finding
+
+**Compatible with summer 406 BCE as a local alignment only.** The excavator explicitly associates the north–south alley and western stone gutter with the first Classical houses. The later court covered the earlier line. The year of construction, precise lateral limits, traffic surface and continuous operation are unknown.
+
+## How to identify the same remains
+
+- [Agora 1971, Section Ω, printed p. 22](https://www.agathe.gr/id/agora/reportpage/1971-%CE%A9-25) identifies Greek House J under the northeast corner of Roman House H. Compare [Shear 1973 pp. 150–151, n. 66](https://www.ascsa.edu.gr/uploads/media/hesperia/147544.pdf#page=31). Both describe the east house at approximately 12.10 m north–south by 12.60 m east–west. Both date its early construction to the second quarter of the fifth century BCE from the same deposits. [Ω 511](https://www.agathe.gr/id/agora/lot/%CE%A9%20511) and [Ω 517](https://www.agathe.gr/id/agora/lot/%CE%A9%20517) come from inside the house under floor remnants near its north wall. The lots date the house indirectly. They supply no direct roadbed date. These publications report the same excavation.
+- [Section Ω p. 23, Road](https://www.agathe.gr/id/agora/reportpage/1971-%CE%A9-26) traces the early passage between Greek houses G and J beneath the east aisle of Roman House H. The report estimates a width of 2.20 m with a curved stone gutter on the west. It records no early road metal. [P. 24, Conclusions](https://www.agathe.gr/id/agora/reportpage/1971-%CE%A9-27) assigns the alley to the two houses built in the second quarter of the fifth century BCE or somewhat later, followed by reconstruction in the second half of the fourth century BCE. This explicit first-phase association supplies the missing chronological evidence. Summer 406 falls within that inferred interval.
+- [Shear, figs. 4 and 5](https://www.ascsa.edu.gr/uploads/media/hesperia/147544.pdf#page=28) distinguish the restored late fourth-century plan from the remains. [Pp. 151–152](https://www.ascsa.edu.gr/uploads/media/hesperia/147544.pdf#page=32) identify the early gutter and wall below the central court, 7 m west of the later line. This shift matches the report's account of the eastward enlargement of G. The restored figure 4 cannot set early boundaries. The field report uses Q 20 and Q 21 for J on pp. 22 and 24 respectively. Retain the existing 34 m area uncertainty at the study point (−257, −208) until surveyed against PD 2114.
+
+## Limits for the register
+
+Carry forward only the probable north–south trace and evidence of its western gutter for location and plan research. Keep the approximately 2.20 m estimate provisional. Exclude the shifted 2.50 m alley, 0.55 m poros gutter, branches, expanded house and restored access. Seek surveyed gutter ends and wall contacts before placing anything. No inferred through street, drain outlet, junction, summer water flow, exact use date or built asset. No change to [Upper South Road](ROAD31.md), which is a different route. No independent verdict here.
+
+Recheck the linked scans and run `UPPER28_LIVE=1 node --test docs/coordination/evidence/upper28.test.mjs` for lot controls. Compare `node tools/reconstruct.mjs show agora-ne-alley` before and after any catalogue revision. The [relative diagram](visuals/alley31.png) records only the published shift, with unknown extents.

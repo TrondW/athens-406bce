@@ -52,13 +52,13 @@ The 5,304 wear traces include 1,676 shared paths. [Five fitted stairs](coordinat
 
 [Thompson’s restored plate 17](https://www.ascsa.edu.gr/uploads/media/hesperia/147341.pdf#page=23) is the starting point. The [block builder](../src/city/areopagus-block.js) uses the modeled stoa's bearing and places the northwest corner 21 m west and 17 m uphill in that frame. The two eastern units measure 11 × 11.10 m and 11 × 11.90 m. The fitted core is 22 × 23 m, shorter than the reported group of about 22 × 25 m. It omits the uncertain southern annexes. The halves share one spine. The lanes pass 1.5 m from each side wall. The western subdivision, precise corners, door cuts and individual courts are less secure.
 
-One support west of the northeast court is retained. Five modeled jars indicate the settings in the southwest store. Two cooking grills are in the next room north. Nine loomweights represent a west street room find. Their arrangement, vessel profiles and state of use are conjectural. The extent and selection of cobbling, plaster, stairs, eave heights and roof falls are choices for the model. The walls and court slab step with the slope. All four street doors are closed. Terrain clearance has been checked through the open courts. The enclosed rooms are unsuitable for interior navigation.
+One support west of the northeast court is retained. Five modeled jars indicate the settings in the southwest store. Two cooking grills are in the next room north. Nine loomweights represent a west street room find. Their arrangement, vessel profiles and state of use are conjectural. The extent and selection of cobbling, plaster, stairs, eave heights and roof falls are choices for the model. The walls and court slab step with the slope. All four street doors stand open. The courts and rooms can be walked. Their furniture is interpretation, and a door into the southwest jar store is conjectural.
 
 ### Industrial district
 
 ![Houses C and D, showing the common boundary, two courtyards and separate access flights](visual-review/houses/industrial.jpg)
 
-[Houses C and D](INDUSTRIAL_HOUSES.md) retain the first-period arrangement described in Young's upper plan. The measured walls, room links, doors, drains and floor differences are distinct from the inferred grade adjustments. Rooms C3 and C9 run too deep in this fit. Parts of the closed uphill rooms meet the terrain. Inspect the three thresholds from the Marble Workers bend. Recheck the missing drain outlet and the tall reconstructed stair flights before opening rooms.
+[Houses C and D](INDUSTRIAL_HOUSES.md) retain the first-period arrangement described in Young's upper plan. The measured walls, room links, doors, drains and floor differences are distinct from the inferred grade adjustments. Rooms C3 and C9 run too deep in this fit. The rooms are open and furnished, with the drawn ground cut back under the uphill ones. The missing drain outlet and the tall reconstructed stair flights remain unresolved.
 
 ### Sacred Gate
 

@@ -1,5 +1,6 @@
 import {BufferGeometry,Color,Float32BufferAttribute,MathUtils,Matrix4,Vector3} from 'three/webgpu';
-import {wildOats} from '../data/wild-oats.js';
+import {species} from '../plants/species.js';
+import {faceFoliage,oatRibbons} from './civic-plants.js';
 import {RNG} from '../core/rng.js';
 import {approachTexture,originX,originZ,planSpan} from '../city/house-approaches.js';
 import {groveTexture,groveSpan} from './grove-contact.js';
@@ -72,17 +73,17 @@ function mesh(positions,normals,indices) {
 // black atlas. Group the Blender oat ribbons into one plantable tussock.
 // Bake the pigment and ripening gradient once, shared by all instances.
 export function oatTussock(dry) {
-  const {position,normal,uv,index}=wildOats;
+  const {position,normal,uv,index}=oatRibbons;
   const positions=[], normals=[], colors=[], indices=[];
   const rng=new RNG('attica-oats');
-  const root=new Color(dry?0x786038:0x405c2b);
+  const root=new Color(dry?species.grass.dryRoot:species.grass.greenRoot);
   const tip=new Color(), pigment=new Color();
   for(let i=0;i<5;i++){
     const a=i*2.4, c=Math.cos(a), s=Math.sin(a);
     const spread=i===0?0:rng.range(.12,.24);
     const scale=i===0?1.64:rng.range(.88,1.36);
     const first=positions.length/3;
-    tip.setHex(dry?rng.pick([0xc8ac67,0xb9a25a,0xb7a879]):rng.pick([0xadc359,0x86ae44,0x769944]));
+    tip.setHex(rng.pick(dry?species.grass.dry:species.grass.green));
     for(let j=0;j<position.length/3;j++){
       const k=j*3, x=position[k]*scale+spread, z=position[k+2]*scale;
       positions.push(c*x-s*z,position[k+1]*scale,s*x+c*z);
@@ -95,7 +96,7 @@ export function oatTussock(dry) {
   }
   const g=mesh(positions,normals,indices);
   g.setAttribute('color',new Float32BufferAttribute(colors,3));
-  return g;
+  return faceFoliage(g);
 }
 
 // The displacement field has overhangs. The analytic point used to
@@ -232,5 +233,12 @@ export function fitRockScan(geo,soil){
       shift=Math.min(shift,-low-.002);
     }
     pose.matrix.elements[13]+=shift;
+    // A cluster across the edge of a cut bank would sink out of sight.
+    if(shift>-.03)return true;
+    let shown=0;
+    for(const piece of pieces)if(piece.some(i=>{
+      v.fromBufferAttribute(p,i).applyMatrix4(pose.matrix);return v.y>soil(v.x,v.z)+.002;
+    }))shown++;
+    return shown>pieces.length*.8;
   };
 }

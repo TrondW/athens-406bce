@@ -6,61 +6,166 @@ import {MeshBuilder,boxC,lathe} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
 import {buildSocle} from './house-socle.js';
 import {RectIndex} from './lots.js';
-import {quarterPoint,quarterPlans,quarterApproaches,pipeEnds} from './agora-layout.js';
+import {quarterPoint,quarterPlans,quarterApproaches,pipeEnds,forkPlots} from './agora-layout.js';
+import {furnish,fittingSize} from './home-fittings.js';
+import {homeFittings} from './home-plans.js';
 export {quarterPoint,quarterPlans,quarterApproaches};
+// The excavated properties stand open to a visitor. Plots borrowed by the
+// city planner through buildCourt keep their closed doors.
+const fitted=new Set([...quarterPlans,...forkPlots]);
 
 const tints={fieldstone:0xa69c8a,'ashlar-poros':0xc7a777,'mudbrick-plaster':0xe5d4b5,
   timber:0x865937,terracotta:0xba6745,'beaten-earth':0xb98c67,'forged-iron':0x534736,pottery:0xc37856};
 const tone=value=>[value,0,0,0];
+// Washes for plaster, as linear factors on the plain clay colour. The first
+// means unpainted. White, ochre, rose, red earth, blue-grey and green.
+export const washes=[[1,.988,.96],[1.22,1.36,1.74],[1.16,1.28,1.6],[1.10,.93,.52],[1.0,.72,.36],[.98,.66,.62],[.60,.18,.12],[.58,.84,1.22]];
 const walls=([x,z,u,v])=>[[x,z,u,z],[u,z,u,v],[u,v,x,v],[x,v,x,z]];
 const corners=rect=>walls(rect).map(([x,z])=>[x,z]);
 const bounds=(p,x,z,w,d,yaw=0)=>{
   const [cx,cz]=quarterPoint(p,x,z);
   return {cx,cz,halfW:w/2,halfD:d/2,rotY:p.rotY+yaw};
 };
-function footprint(p){
+export function footprint(p){
   const result=p.wings.map(({rect:[l,n,r,s]})=>bounds(p,(l+r)/2,(n+s)/2,r-l+.44,s-n+.44));
   for(const [x,z,u,v] of p.edges)result.push(bounds(p,(x+u)/2,(z+v)/2,Math.hypot(u-x,v-z)+.18,.45,Math.atan2(z-v,u-x)));
   if(p.well)result.push(bounds(p,p.well[0],p.well[1],1.26,1.26));
   if(p.vat)result.push(bounds(p,1.85,2.175,3.25,3.90));
   return result;
 }
+// Every wall of a plot with its openings. In an excavated plot a doorway
+// also cuts any wall that doubles it on the same line.
+export function planWalls(p){
+  const list=[];
+  p.wings.forEach((wing,i)=>{
+    for(const [side,seg] of walls(wing.rect).entries()){
+      if(side===wing.openSide)continue;
+      const openings=wing.doors.filter(d=>d[0]===side).map(([,s,w])=>[s,w]);
+      const options=p.id==='agora-industrial-a'&&side===0?{...wing,corner:true}
+        :p.id==='agora-industrial-b'&&side===1?{...wing,socle:1.2,thickness:.50}:wing;
+      list.push({wing:i,seg,openings,options,swing:1});
+    }
+    for(const [x,z,u,v,door] of wing.partitions??[]){
+      const d=Math.abs(door-(x===u?z:x));
+      const width=p.id==='agora-strategeion'?{thickness:.43,bearing:.60}:{thickness:.33};
+      list.push({wing:i,seg:[x,z,u,v],openings:door===undefined?[]:[[d,.92]],options:{socle:.19,partition:true,...width},swing:1});
+    }
+  });
+  // Planner plots come without an outline; only fitted yard doors need it.
+  const ring=p.outline??[[0,0]];
+  const cx=ring.reduce((t,q)=>t+q[0],0)/ring.length,cz=ring.reduce((t,q)=>t+q[1],0)/ring.length;
+  (p.edges??[]).forEach(([x,z,u,v,s,width],edge)=>{
+    const options=p.id==='agora-industrial-b'&&x===12.16?{socle:1.2,thickness:.50}:p.yard??{};
+    const angle=Math.atan2(z-v,u-x);
+    list.push({edge,seg:[x,z,u,v],openings:s===undefined?[]:[[Math.abs(s-(x===u?z:x)),width]],options,
+      door:s!==undefined,swing:Math.sin(angle)*(cx-(x+u)/2)+Math.cos(angle)*(cz-(z+v)/2)<0?-1:1});
+  });
+  if(!fitted.has(p))return list;
+  const doors=list.flatMap(({seg:[x,z,u,v],openings})=>openings.map(([s,w])=>{
+    const t=s/Math.hypot(u-x,v-z);
+    return [x+(u-x)*t,z+(v-z)*t,w];
+  }));
+  for(const item of list){
+    const [x,z,u,v]=item.seg,L=Math.hypot(u-x,v-z),a=(u-x)/L,b=(v-z)/L;
+    for(const [dx,dz,w] of doors){
+      const s=(dx-x)*a+(dz-z)*b,off=Math.abs((dx-x)*b-(dz-z)*a);
+      if(off>.05||s<w/2-.05||s>L-w/2+.05||item.openings.some(o=>Math.abs(o[0]-s)<(o[1]+w)/2))continue;
+      item.openings.push([s,w,true]);
+    }
+  }
+  return list;
+}
+// Wall faces as boxes with the doorways left clear. The walker is 0.84 m
+// across, so a narrower cut opens to 1.04 m for collision only.
+function wallBoxes(p,{seg:[x,z,u,v],openings,options}){
+  const L=Math.hypot(u-x,v-z),a=(u-x)/L,b=(v-z)/L,T=options.thickness??.45,out=[];
+  let start=-T/2;
+  for(const [s,w] of [...openings].sort((p,q)=>p[0]-q[0]).concat([[L+T/2,0]])){
+    const half=w?Math.max(w/2,.52):0,end=s-half;
+    if(end>start+.02){
+      const mid=(start+end)/2;
+      out.push(bounds(p,x+a*mid,z+b*mid,end-start,T,Math.atan2(z-v,u-x)));
+    }
+    start=Math.max(start,s+half);
+  }
+  return out;
+}
+export function quarterColliders(p){
+  const all=footprint(p),list=planWalls(p),n=p.wings.length;
+  const parts=all.map((box,i)=>i<n?list.filter(w=>w.wing===i).flatMap(w=>wallBoxes(p,w))
+    :i<n+p.edges.length?wallBoxes(p,list.find(w=>w.edge===i-n))
+      :p.well&&i===n+p.edges.length?[bounds(p,p.well[0],p.well[1],2*p.well[2],2*p.well[2])]:[box]);
+  p.wings.forEach((w,i)=>{if(w.openSide===2)parts[i].push(bounds(p,(w.rect[0]+w.rect[2])/2,w.rect[3],.3,.3))});
+  for(const [kind,u,v,turn=0] of homeFittings[p.id]?.items??[]){
+    const size=fittingSize[kind];
+    if(size)parts[0]?.push(bounds(p,u,v,size[0]*2,size[1]*2,turn));
+  }
+  return parts;
+}
 const reserve=new RectIndex();
+// The same setbacks as plain boxes, for the city planner.
+export const quarterReserve=[];
+const hold=(cx,cz,halfW,halfD,rotY)=>{reserve.add(cx,cz,halfW,halfD,rotY);quarterReserve.push({cx,cz,halfW,halfD,rotY})};
 for(const p of quarterPlans){
   for(const {cx,cz,halfW,halfD,rotY} of footprint(p))
-    reserve.add(cx,cz,halfW+2.4,halfD+2.4,rotY);
+    hold(cx,cz,halfW+2.4,halfD+2.4,rotY);
   // Even an open yard beside the main building needs to stay free of
   // random sheds and stair flights.
   const xx=p.outline.map(v=>v[0]),zz=p.outline.map(v=>v[1]);
   const l=Math.min(...xx),r=Math.max(...xx),n=Math.min(...zz),s=Math.max(...zz);
   const [x,z]=quarterPoint(p,(l+r)/2,(n+s)/2);
-  reserve.add(x,z,(r-l)/2+1.1,(s-n)/2+1.1,p.rotY);
+  hold(x,z,(r-l)/2+1.1,(s-n)/2+1.1,p.rotY);
 }
 for(const {pts,width} of quarterApproaches)for(let j=1;j<pts.length;j++){
   const [x,z]=pts[j-1],[u,v]=pts[j];
-  reserve.add((x+u)/2,(z+v)/2,Math.hypot(u-x,v-z)/2+1,width/2+1.35,Math.atan2(z-v,u-x));
+  hold((x+u)/2,(z+v)/2,Math.hypot(u-x,v-z)/2+1,width/2+1.35,Math.atan2(z-v,u-x));
+}
+
+// The Painted Stoa lies north of the legacy parcel bounds. Protect the
+// fitted walls and the passage to the rear plane independently. Extending
+// the full quarter setbacks here displaces two homes and their landings.
+const paintedRear=new RectIndex();
+const rear=quarterPlans.find(p=>p.id==='agora-poikile-rubble');
+for(const b of footprint(rear)){
+  paintedRear.add(b.cx,b.cz,b.halfW,b.halfD,b.rotY);
+}
+const alley=quarterApproaches.find(r=>r.pts[0]===pipeEnds[0]&&r.pts.length===3);
+for(let i=1;i<alley.pts.length;i++){
+  const [x,z]=alley.pts[i-1],[u,v]=alley.pts[i];
+  // The centreline is 0.84 m from the rear plane. Allow a walker at each end.
+  paintedRear.add((x+u)/2,(z+v)/2,Math.hypot(u-x,v-z)/2+.42,.84,Math.atan2(z-v,u-x));
 }
 export function reservesQuarters(x,z,rotY,halfW,halfL){
+  if(paintedRear.overlaps(x,z,halfW,halfL,rotY))return true;
   const r=Math.hypot(halfW,halfL);
   if(x< -515-r||x> -148+r||z< -536-r||z> -125+r)return false;
   return reserve.overlaps(x,z,halfW,halfL,rotY);
 }
 export function quarterBases(ground){
-  return quarterPlans.flatMap(p=>footprint(p).map(b=>{
-    const c=Math.cos(b.rotY),s=Math.sin(b.rotY);
-    const heights=corners([-b.halfW,-b.halfD,b.halfW,b.halfD]).map(([u,v])=>ground(b.cx+u*c+v*s,b.cz-u*s+v*c));
-    return {...b,id:'quarter-'+p.id,findId:p.id,minY:Math.min(...heights)-.49,maxY:Math.max(...heights)+4.47};
-  }));
+  return quarterPlans.flatMap(p=>{
+    const parts=quarterColliders(p);
+    return footprint(p).map((b,i)=>{
+      const c=Math.cos(b.rotY),s=Math.sin(b.rotY);
+      const heights=corners([-b.halfW,-b.halfD,b.halfW,b.halfD]).map(([u,v])=>ground(b.cx+u*c+v*s,b.cz-u*s+v*c));
+      const span={minY:Math.min(...heights)-.49,maxY:Math.max(...heights)+4.47};
+      return {...b,id:'quarter-'+p.id,findId:p.id,...span,
+        ...(parts[i].length?{collisionParts:parts[i].map(q=>({...q,...span}))}:{})};
+    });
+  });
 }
 
-function finish(group,parts,random){
+export const quarterParts=()=>Object.fromEntries(Object.keys(tints).map(k=>[k,new MeshBuilder()]));
+export function finish(group,parts,random){
   for(const [key,m] of Object.entries(parts)){
     if(m.empty)continue;
     const g=m.geometry(),{aux}=g.attributes,tint=[];
     const strength=.94+.10*random();
     for(let i=0;i<aux.count;i++){
       const k=(aux.getX(i)||1)*strength;
-      tint.push(k,.988*k,.96*k);
+      // Washes are stored one higher than their index: boxC marks every
+      // chamfer with 1 in this channel, which must not read as whitewash.
+      const wash=washes[Math.max(0,(aux.getY(i)|0)-1)]??washes[0];
+      tint.push(wash[0]*k,wash[1]*k,wash[2]*k);
     }
     g.setAttribute('color',new Float32BufferAttribute(tint,3));
     g.deleteAttribute('aux');
@@ -76,7 +181,7 @@ function finish(group,parts,random){
 
 // Vary the burial depth along the slope. Individual panel bases have a
 // level top. The two sides of a retaining wall need not expose equal stone.
-function wall(parts,grade,random,[x,z,u,v],openings,high,options={}){
+export function wall(parts,grade,random,[x,z,u,v],openings,high,options={}){
   const L=Math.hypot(u-x,v-z),angle=Math.atan2(z-v,u-x);
   const elevation=s=>grade(x+(u-x)*s/L,z+(v-z)*s/L);
   const plaster=parts['mudbrick-plaster'],wood=parts.timber,stone=parts.fieldstone;
@@ -109,19 +214,36 @@ function wall(parts,grade,random,[x,z,u,v],openings,high,options={}){
         buildSocle({min:[a,toe,-T/2],max:[b,seat,T/2+.001]},random,
           (p,q,r,k,edge)=>stone.triP(p.toArray(),q.toArray(),r.toArray(),tone(.83+.25*k-.13*edge)));
       }
-      boxC(plaster,mid,(high+seat)/2,0,b-a,high-seat,T-.022,.009,tone(colour));
+      // Each panel's coat starts at its own seat, so no stone stands through
+      // it. On finished walls the panels are cut square and meet in one face.
+      boxC(plaster,mid,(high+seat)/2,0,b-a,high-seat,T-.022,options.smooth?0:.009,[colour,(options.wash??0)+1,0,0]);
+      // A painted band along the foot of the wall, where carts splash it.
+      if(options.dado)boxC(plaster,mid,seat+.31,0,b-a,.62,T-.008,.004,[colour,options.dado+1,0,0]);
     }
   }
   let start=-.04;
-  for(const [s,width] of openings.sort((a,b)=>a[0]-b[0])){
+  for(const [s,width,bare] of openings.sort((a,b)=>a[0]-b[0])){
     const l=s-width/2,r=s+width/2,foot=elevation(s)+.095;
     solid(start,l);
     const crown=foot+1.93;
     boxC(dressed,s,foot-.143,0,width,.286,T+.104,.012);
     for(const t of [l+.051,r-.051])boxC(wood,t,(foot+crown)/2,0,.102,crown-foot,T-.04,.008);
     boxC(wood,s,crown+.09,0,width+.36,.18,T+.032,.008);
-    boxC(plaster,s,(crown+.178+high)/2,0,width,high-crown-.178,T-.022,.011,tone(colour));
-    if(!options.partition){
+    boxC(plaster,s,(crown+.178+high)/2,0,width,high-crown-.178,T-.022,0,[colour,(options.wash??0)+1,0,0]);
+    if(!options.partition&&!bare&&options.swing){
+      // The leaf stands open against the inside, hung on its left jamb,
+      // with its two ledges, iron studs and a ring pull.
+      const step=(width-.204)/6,z=options.swing*(T/2-.06);
+      for(const m of [wood,metal])m.push().translate(l+.108,0,z).rotateY(-options.swing*1.62);
+      for(let i=0;i<6;i++){
+        const centre=step*(i+.5);
+        boxC(wood,centre,(foot+crown)/2,0,step-.003,crown-foot,.07,.006,tone(.84+random()*.22));
+        for(const y of [.32,1.65])for(const side of [-1,1])boxC(metal,centre,foot+y,side*.038,.026,.026,.012,.004);
+      }
+      for(const y of [.32,1.65])boxC(wood,(width-.204)/2,foot+y,options.swing*.054,width-.214,.101,.04,.003);
+      boxC(metal,width-.31,foot+1.02,-options.swing*.048,.066,.11,.026,.006);
+      for(const m of [wood,metal])m.pop();
+    }else if(!options.partition&&!bare){
       const step=(width-.204)/6;
       for(let i=0;i<6;i++){
         const centre=l+.102+step*(i+.5);
@@ -211,28 +333,26 @@ function trough(parts,grade,[x,z,u,v]){
 export function buildQuarters(ground){
   const root=new Group();
   root.name='Agora: fitted quarters';
-  for(const [index,p] of quarterPlans.entries()){
-    const group=new Group(),level=ground(...p.origin),random=mulberry32(40627+index);
+  for(const [index,p] of quarterPlans.entries())root.add(buildCourt(p,ground,mulberry32(40627+index)));
+  root.add(paintedSupply(ground));
+  return root;
+}
+// One plot: roofed ranges, partitions, yard walls and what stands in the yard.
+export function buildCourt(p,ground,random){
+    const group=new Group(),level=ground(...p.origin);
     group.name=p.id;
     group.position.set(p.origin[0],level,p.origin[1]);
     group.rotation.y=p.rotY;
     group.userData.archaeology={id:p.id,placement:'fitted',plan:p.note};
     const parts=Object.fromEntries(Object.keys(tints).map(k=>[k,new MeshBuilder()]));
     const grade=(x,z)=>ground(...quarterPoint(p,x,z))-level;
-    for(const wing of p.wings){
+    const open=fitted.has(p),list=planWalls(p);
+    const draw=(item,high)=>wall(parts,grade,random,item.seg,item.openings.map(o=>[...o]),high,
+      open?{...item.options,smooth:true,swing:item.swing}:item.options);
+    for(const [i,wing] of p.wings.entries()){
       const [l,t,r,b]=wing.rect;
       const high=Math.max(...corners(wing.rect).map(q=>grade(...q)))+2.62+.18*random();
-      for(const [i,side] of walls(wing.rect).entries()){
-        const openings=wing.doors.filter(d=>d[0]===i).map(([,s,w])=>[s,w]);
-        const options=p.id==='agora-industrial-a'&&i===0?{...wing,corner:true}
-          :p.id==='agora-industrial-b'&&i===1?{...wing,socle:1.2,thickness:.50}:wing;
-        wall(parts,grade,random,side,openings,high,options);
-      }
-      for(const [x,z,u,v,door] of wing.partitions??[]){
-        const d=Math.abs(door-(x===u?z:x));
-        const width=p.id==='agora-strategeion'?{thickness:.43,bearing:.60}:{thickness:.33};
-        wall(parts,grade,random,[x,z,u,v],door===undefined?[]:[[d,.92]],high,{socle:.19,partition:true,...width});
-      }
+      for(const item of list)if(item.wing===i)draw(item,high);
       // Packed clay bed follows the slope inside the closed shell.
       const nx=Math.ceil((r-l)/2),nz=Math.ceil((b-t)/2);
       const q=(i,j)=>{
@@ -242,19 +362,24 @@ export function buildQuarters(ground){
       for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)
         parts['beaten-earth'].quadP(q(i,j),q(i,j+1),q(i+1,j+1),q(i+1,j),tone(.96));
       roof(parts,random,wing,high);
+      // An open shed carries its south eaves on a beam and posts.
+      if(wing.openSide===2)for(const [x,w] of [[(l+r)/2,.2],[l+.2,.17],[r-.2,.17]]){
+        const y=grade(x,b);
+        boxC(parts['ashlar-poros'],x,y,b,w+.16,.3,w+.16,.02);
+        boxC(parts.timber,x,(y+.14+high)/2,b,w,high-y-.14,w,.012);
+        if(w===.2)boxC(parts.timber,x,high-.06,b,r-l+.2,.24,.2,.01);
+      }
     }
-    for(const [x,z,u,v,s,width] of p.edges){
-      const high=Math.max(grade(x,z),grade(u,v))+(s===undefined?1.94:2.36);
-      const options=p.id==='agora-industrial-b'&&x===12.16?{socle:1.2,thickness:.50}:{};
-      wall(parts,grade,random,[x,z,u,v],s===undefined?[]:[[Math.abs(s-(x===u?z:x)),width]],high,options);
+    for(const item of list)if(item.edge!==undefined){
+      const [x,z,u,v]=item.seg;
+      draw(item,Math.max(grade(x,z),grade(u,v))+(item.door?2.36:1.94));
     }
     if(p.well)well(parts,grade,p.well,p.id==='agora-industrial-k');
     if(p.vat)trough(parts,grade,p.vat);
     finish(group,parts,random);
-    root.add(group);
-  }
-  root.add(paintedSupply(ground));
-  return root;
+    const home=open&&homeFittings[p.id];
+    if(home)group.add(furnish(p.id,home.items,(u,v)=>grade(u,v)+.078,9001+p.id.length*97,home.pots));
+    return group;
 }
 
 // Shear 1984, 48–49, pl. 14. Twenty 65 cm pipes overlap along 12 m.

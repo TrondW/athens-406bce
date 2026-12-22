@@ -1,4 +1,3 @@
-import { summitContact } from './summit-contact.js';
 import { fantasy } from '../data/period.js';
 import {filterStaticInstances} from './tree-batches.js';
 import {registerDistantGeometry} from '../core/gl-batches.js';
@@ -24,16 +23,18 @@ import { balustradeGeometry } from '../arch/elements.js';
 import { columnInfo } from '../arch/orders.js';
 import { columnAxes } from '../arch/temple.js';
 import { marbleMaterial } from '../materials/marble.js';
-import { courtStone } from '../materials/summit.js';
-import { courtSlab } from '../city/court-courses.js';
-import { courtBed, cutStones, slabMatrix } from './paved-court.js';
-import { processionalWay, summitPlatform } from '../arch/summit-court.js';
+import { summitPlatform } from '../arch/summit-court.js';
+import { oldPlan } from '../city/city-plan.js';
+import { rampEdges, rampLocal } from './way-grading.js';
+import { tinted } from '../arch/ramp-forecourt.js';
+import { brauronSteps, brauronWall, earlyWall, flankWalls, kerbWall, rockWay, templeSteps, trophy } from '../arch/entrance-court.js';
+import { ensureStoneUV } from '../arch/temple-distance.js';
 import { westernSteps } from '../arch/western-steps.js';
 import { grottoes, grottoGeometry } from '../arch/north-grottoes.js';
+import {circuitFace} from '../data/summit-survey.js';
 import {circuitFacing,circuitRuns} from '../arch/summit-circuit.js';
 import { slopeSurface } from '../city/peripatos-stone.js';
-import { borderLift, courtLift, northCourt, promX, promZ, promYaw, rockStepFlights, spine,
-  summitCourts, votivePlatforms, westCourt } from './summit-paving.js';
+import { distanceToWay, distanceToWorks, promYaw, trophyPosts, votivePlatforms } from './summit-paving.js';
 import { bronzeMaterial, goldMaterial } from '../materials/metal.js';
 import { heightAt, normalAt } from './athens_heightfield.js';
 import { buildAcropolisSculptures } from './athens_sculptures.js';
@@ -120,6 +121,10 @@ export function waitForAcropolisAssets() {
   return _acropolisAssetsPromise || Promise.resolve();
 }
 
+const besideRamp = (x, z) => {
+  const [u, v] = rampLocal(x, z);
+  return u > rampEdges[0] - 9 && u < rampEdges[1] + 9 && v > 20 && v < 92;
+};
 function isExcludedFromCliffs(wx, wz) {
   // Theatre of Dionysus orchestra, timber ikria & ENTIRE South Cliff directly above Theatre & Asclepieion (zero pancake rocks in 07/08!)
   if (wz > 60 && Math.hypot(wx - 92, wz - 101) < 43) return true;
@@ -127,16 +132,16 @@ function isExcludedFromCliffs(wx, wz) {
   // Odeion of Pericles (keep SE slope clear of Odeion podium & steps!)
   if (Math.hypot(wx - 178, wz - 121) < 58) return true;
   // Temple of Athena Nike temple top only (allow cliff crags to hug the steep slope BELOW the bastion!)
-  if (Math.hypot(wx + 167, wz - 1.5) < 14 && heightAt(wx, wz) > 136) return true;
+  if (Math.hypot(wx + 159.4, wz + 3.2) < 14 && heightAt(wx, wz) > 136) return true;
   // Propylaea & full West Panathenaic Sacred Ramp corridor (keep limestone crags cleanly tucked to the sides!)
-  if (Math.hypot(wx + 144, wz + 24) < 28) return true;
+  if (Math.hypot(wx + 137, wz + 23.8) < 28) return true;
   {
-    const pdx = wx + 144.0, pdz = wz + 24.0;
+    const pdx = wx + 137, pdz = wz + 23.8;
     const pRot = bearingToRotY(MONUMENTS_406BCE.propylaea.bearingDeg);
     const pc = Math.cos(pRot), ps = Math.sin(pRot);
     const plx = pdx * pc - pdz * ps;
     const plz = pdx * ps + pdz * pc;
-    if (plz >= 0 && plz <= 74 && Math.abs(plx) < 10.5) return true;
+    if (plz >= 0 && plz <= 81 && Math.abs(plx) < 10.5) return true;
   }
   // Sanctuary of Asclepius (South slope terrace & cliff foot)
   if (Math.hypot(wx + 31, wz - 71) < 27 || Math.hypot(wx + 31.5, wz - 86) < 22) return true;
@@ -174,6 +179,8 @@ export function buildPhotogrammetryAcropolisCliffs() {
   // Helper: place a deeply-embedded (60-75% buried!) stratified limestone outcrop — NEVER floating chips on the South cliff!
   const placeMonolithCrag = (wx, wz, scaleBase, { maxTop = 146.0, cast = true, shade = 1.0, outPull = -1.8, sinkFactor = 0.78 } = {}) => {
     if (isExcludedFromCliffs(wx, wz)) return;
+    // The bank beside the ramp is dressed back to its wall.
+    if (!oldPlan && besideRamp(wx, wz)) return;
     // Keep the ENTIRE South Cliff & upper Theatre Peripatos (V6/07 & 08) 100% free of smooth pink-beige pasted chips!
     if (wx > -85 && wx < 170 && wz > 14 && wz < 98) return;
     const [nx, ny, nz] = normalAt(wx, wz, 3.5);
@@ -203,10 +210,7 @@ export function buildPhotogrammetryAcropolisCliffs() {
   };
 
   // Acropolis escarpment perimeter (clockwise, matching Fortification Walls in athens_monuments.js)
-  const wallPts = [
-    [-145, -45], [-100, -76], [-35, -82], [40, -68], [105, -42],
-    [118, -5], [96, 36], [35, 56], [-45, 56], [-115, 36], [-152, 8],
-  ];
+  const wallPts = circuitFace;
 
   // ---- A. FULL 360° ACROPOLIS ESCARPMENT (NORTH, EAST, SOUTH, WEST) ----
   // Lean high-impact monolithic limestone buttresses around the entire rim (helps V7 >= 36 FPS!)
@@ -239,9 +243,9 @@ export function buildPhotogrammetryAcropolisCliffs() {
   // ---- B. HERO VIEW 1: 100% COVERAGE OF SW ESCARPMENT + LOWER-LEFT SLOPE BELOW NIKE BASTION! ----
   // Covers from far-left below Nike Bastion (-186, -2) all the way across the SW Kimonian wall (-45, 56)!
   const swWallSegs = [
-    { a: [-184, 6],  b: [-152, 12] }, // Directly under & left of Nike Bastion (kills V1 lower-left washboard!)
-    { a: [-152, 8],  b: [-115, 36] }, // SW Kimonian wall left bay
-    { a: [-115, 36], b: [-45, 56] },  // SW Kimonian wall right bay
+    { a: [-177, 1],  b: [-147, 5] }, // Under the bastion of Nike
+    { a: [-147, 5],  b: [-111, 16] }, // South-west wall, left bay
+    { a: [-111, 16], b: [-45, 39] },  // South-west wall, right bay
   ];
   for (let si = 0; si < swWallSegs.length; si++) {
     const seg = swWallSegs[si];
@@ -315,10 +319,10 @@ export function buildPhotogrammetryAcropolisCliffs() {
     if (wx > 102 && wz > 20) continue;
 
     // Two crowns on the northwest shoulder pierced the Peripatos by
-    // 1.74 m and 0.62 m. Move uphill along the road normal, preserving
+    // up to 1.74 m. Move uphill along the road normal, preserving
     // the original scatter decisions and orientation of every scan.
     const onBend = i === 21 || i === 22;
-    const x = wx + (onBend ? 2.85 : 0), z = wz + (onBend ? 2.14 : 0);
+    const x = wx + (onBend ? 6.4 : 0), z = wz + (onBend ? 4.8 : 0);
     const wy = heightAt(x, z);
     const s = 1.8 + rnd() * 2.4;
     pushInst(
@@ -369,7 +373,7 @@ export function buildPhotogrammetryAcropolisCliffs() {
   ];
   for (const sp of summitBedrockSpots) {
     // Keep Erechtheion & Pandroseion steps 100% clear of stray bedrock outcrops (shot_015!)
-    if (westCourt(sp.x,sp.z) || northCourt(sp.x,sp.z) || Math.hypot(sp.x + 22.8, sp.z + 65.4) < 26) continue;
+    if (distanceToWay(sp.x,sp.z) < 5.5 || distanceToWorks(sp.x,sp.z) < 5 || Math.hypot(sp.x + 22.8, sp.z + 65.4) < 26) continue;
     const wy = heightAt(sp.x, sp.z);
     const sink = sp.id === 'boulder_01' ? 0.18 : 0.02;
     pushInst(
@@ -460,17 +464,18 @@ export function buildAcropolisSacredCaves() {
   const g = new THREE.Group();
   g.name = 'acropolis-sacred-grotto-caves';
   const stone = marbleMaterial({
-    variant:'limestone', tint:0xa99f8d, roughness:.92, coursing:0, vertexColors:true,
+    variant:'limestone', tint:0xa89890, roughness:.92, coursing:0, vertexColors:true,
   });
   const terrain = slopeSurface();
   for(const spec of grottoes){
-    const {x,z,yaw,name} = spec;
+    const {x,z,yaw,name,scale:k=1} = spec;
     const y = terrain(x,z), c = Math.cos(yaw), s = Math.sin(yaw);
-    const floor = (u,v)=>terrain(x+c*u+s*v,z-s*u+c*v)-y;
+    const floor = (u,v)=>(terrain(x+k*(c*u+s*v),z+k*(c*v-s*u))-y)/k;
     const cave = new THREE.Mesh(grottoGeometry(spec,floor),stone);
     cave.name = name;
     cave.position.set(x,y,z);
     cave.rotation.y = yaw;
+    cave.scale.setScalar(k);
     cave.castShadow = cave.receiveShadow = true;
     g.add(cave);
   }
@@ -491,81 +496,39 @@ export function buildAcropolisWallMasonryDetail() {
 // 3. FLUSH PANATHENAIC WAY FLAGSTONES, DRAINAGE CHANNELS, ROCK-CUT STEPS &
 //    STEPPED VOTIVE FOUNDATION PLATFORMS (SUMMIT VIEW 2!)
 // ---------------------------------------------------------------------------
-export function buildAcropolisPavingTerraces(contact) {
+export function buildAcropolisPavingTerraces() {
   const g = new THREE.Group();
   g.name = 'acropolis-paving-terraces';
 
   const pentelic = marbleMaterial({ variant: 'weathered', tint: 0xd0c2a8, roughness: 0.66 });
   const limestone = marbleMaterial({ variant: 'poros', tint: 0xb7a68b, roughness: 0.80 });
-  const drainStone = marbleMaterial({ variant: 'limestone', tint: 0x7a6e5d, roughness: 0.90 });
-  const rnd = mulberry32(4060211);
 
-  const up = new THREE.Vector3(0, 1, 0);
-  const nVec = new THREE.Vector3();
-  const qSlope = new THREE.Quaternion();
-  const qYaw = new THREE.Quaternion();
-  const M = new THREE.Matrix4();
-  const P = new THREE.Vector3();
-  const S = new THREE.Vector3();
-
-  const slabGeo = courtSlab();
-
-  const flagMats = [];
-  const flagCols = [];
-  const stepMats = [];
-
-  function colour(x,z){
-    // Mild variation in colour between slabs from the same quarry.
-    const grimeCloud = 0.5 + 0.5 * Math.sin(x * 0.14 + z * 0.11) * Math.cos(x * 0.08 - z * 0.17);
-    const v = .775 + grimeCloud * .195 + (rnd() - .5) * .245;
-    return [v, v * (.97 + .046*grimeCloud), v * (.93 + .17*grimeCloud)];
-  }
-
-  const way = processionalWay(spine,{x:promX,z:promZ,yaw:promYaw},heightAt);
-  const wayColours = way.centres.map(({x,z})=>colour(x,z));
-
-  // Only the exposed cuts need a separate surface. Hidden treads
-  // extended into the channels beside the upper paving.
-  for (const fl of rockStepFlights) {
-    if (fl.covered) continue;
-    const yaw = Math.atan2(fl.dx, fl.dz) - Math.PI * 0.5;
-    for (let k = 0; k < fl.count; k++) {
-      const sx = fl.x0 + fl.dx * (k * 0.85);
-      const sz = fl.z0 + fl.dz * (k * 0.85);
-      const sy = heightAt(sx, sz);
-      qYaw.setFromAxisAngle(up, yaw);
-      P.set(sx, sy - 0.16, sz);
-      S.set(.85 * Math.hypot(fl.dx,fl.dz) - .003, 0.52, fl.w);
-      M.compose(P, qYaw, S);
-      stepMats.push(M.clone());
-    }
-  }
-
-  // At a broken perimeter or beside a plinth the entire bedding course
-  // is exposed. Use rough limestone here as well as inside narrow joints.
-  const darkJointMat = marbleMaterial({variant:'limestone',tint:0xafa18b,roughness:.96,coursing:0});
-  const wayBed = new THREE.Mesh(way.bed, darkJointMat);
-  wayBed.name = 'acropolis:joint-bedding';
-  wayBed.receiveShadow = true;
-  wayBed.userData.castShadow = false;
-  g.add(wayBed);
-  const courts = Object.values(summitCourts);
-  const courtBedding = new THREE.Mesh(courtBed(courts, heightAt), darkJointMat);
-  courtBedding.receiveShadow = true;
-  courtBedding.userData.castShadow = false;
-  g.add(courtBedding);
-
-  // Whole slabs are instanced. Everything cut to an edge, and the border
-  // that finishes it, is fitted stone by stone.
-  const cut = [];
-  for (const { field, kerb } of courts) {
-    for (const cell of field) {
-      if (cell.square) {
-        flagMats.push(slabMatrix(cell, heightAt, courtLift));
-        flagCols.push(colour(cell.x, cell.z));
-      } else cut.push({ pts: cell.pts, lift: courtLift });
-    }
-    for (const pts of kerb) cut.push({ pts, lift: borderLift, drop: .62, tone: 1.24, dressed: .075 });
+  // Bare rock and the walls of the entrance court. No slab paving was found
+  // here (Stevens 1936), so the ground between the monuments stays living rock.
+  const drawn = slopeSurface();
+  const ground = (x, z) => Math.max(heightAt(x, z), drawn(x, z));
+  const rock = marbleMaterial({variant:'limestone',tint:0xc0c0c0,roughness:.90,coursing:0,vertexColors:true});
+  // Tints snap to steps of 16. Keep red a step above green or stone turns olive.
+  const rough = marbleMaterial({variant:'poros',tint:0xc8b8a0,roughness:.93,coursing:0,vertexColors:true});
+  const hewn = marbleMaterial({variant:'poros',tint:0xd8c6a4,roughness:.84,coursing:0,vertexColors:true});
+  const stairs = templeSteps();
+  for (const [geometry, material, name, walkable, shadow] of [
+    [rockWay(ground), rock, 'rock-cut-way', true, false],
+    [earlyWall(ground), rough, 'early-terrace-wall', false, true],
+    [brauronWall(ground), hewn, 'brauroneion-terrace-wall', false, true],
+    [brauronSteps(ground), rough, 'brauroneion-rock-steps', true, false],
+    [stairs.rock, rock, 'parthenon-court-steps-rock', true, true],
+    [stairs.poros, hewn, 'parthenon-court-steps-poros', true, true],
+    [kerbWall(ground), hewn, 'parthenon-terrace-kerb', false, true],
+    [flankWalls(ground), hewn, 'west-court-walls', false, true],
+  ]) {
+    tinted(geometry);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = 'acropolis:' + name;
+    mesh.castShadow = shadow; mesh.userData.castShadow = shadow;
+    mesh.receiveShadow = true;
+    if (walkable) Object.assign(mesh.userData, { walkable: true, noMerge: true });
+    g.add(mesh);
   }
 
   // Stepped votive platforms on the northern terrace.
@@ -590,27 +553,25 @@ export function buildAcropolisPavingTerraces(contact) {
     g.add(vg);
   }
 
-  // Parthenon stairs are part of the temple mesh and share its floor profile.
-  const cTmp = new THREE.Color();
-  const addInst = (geo, mat, list, name, cols = null) => {
-    if (!list.length) return;
-    const im = new THREE.InstancedMesh(geo, mat, list.length);
-    for (let i = 0; i < list.length; i++) {
-      im.setMatrixAt(i, list[i]);
-      if (cols) {
-        cTmp.setRGB(cols[i][0], cols[i][1], cols[i][2]);
-        im.setColorAt(i, cTmp);
-      }
-    }
-    im.instanceMatrix.needsUpdate = true;
-    if (im.instanceColor) im.instanceColor.needsUpdate = true;
-    im.computeBoundingSphere();
-    im.receiveShadow = true;
-    im.castShadow = false;
-    im.userData.castShadow = false;
-    im.name = name;
-    g.add(im);
-  };
+  // The trophies before the Promachos.
+  const arms = trophy();
+  for (const [geometry, material, name] of [
+    [arms.wood, marbleMaterial({ variant: 'timber' }), 'posts'],
+    [arms.bronze, bronzeMaterial(), 'armour'],
+    [arms.wicker, marbleMaterial({ variant: 'timber', tint: 0xc9a56b }), 'wicker'],
+    [arms.cloth, new THREE.MeshStandardMaterial({ name: 'trophy-wool', color: 0xffffff, roughness: .95, side: THREE.DoubleSide }), 'tunics'],
+  ]) {
+    ensureStoneUV(geometry);
+    const mesh = new THREE.InstancedMesh(geometry, material, trophyPosts.length);
+    const m = new THREE.Matrix4();
+    trophyPosts.forEach(([x, z], i) => mesh.setMatrixAt(i, m.makeRotationY(promYaw).setPosition(x, ground(x, z), z)));
+    // Madder, saffron and walnut dyes, long faded in the sun.
+    if (name === 'tunics') [0x9c5a44, 0xb99355, 0x84715a].forEach((c, i) => mesh.setColorAt(i, new THREE.Color(c)));
+    mesh.name = 'acropolis:trophy-' + name;
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.computeBoundingSphere();
+    g.add(mesh);
+  }
 
   // The smaller southern approach is independent of the main ramp
   // through the Propylaea. Fit its crossfall to the sculpted rock.
@@ -673,28 +634,6 @@ export function buildAcropolisPavingTerraces(contact) {
     }
   }
 
-  const weatheredPavingMat = courtStone(contact);
-  addInst(slabGeo, weatheredPavingMat, flagMats, 'acropolis:panathenaic-flagstones', flagCols);
-  const border = new THREE.Mesh(cutStones(cut, heightAt, colour), courtStone(contact, true));
-  border.name = 'acropolis:court-border';
-  border.receiveShadow = true;
-  border.userData.castShadow = false;
-  border.userData.noMerge = true;
-  g.add(border);
-  addInst(way.first, weatheredPavingMat, way.left, 'acropolis:flagstones-left', wayColours);
-  addInst(way.second, weatheredPavingMat, way.right, 'acropolis:flagstones-right', wayColours);
-  for(const [geometry,material,name] of [
-    [way.kerb,limestone,'panathenaic-curbs'],
-    [way.gutter,drainStone,'panathenaic-drainage-channels'],
-  ]){
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.name = 'acropolis:' + name;
-    mesh.receiveShadow = true;
-    mesh.userData.castShadow = false;
-    mesh.userData.noMerge = true;
-    g.add(mesh);
-  }
-  addInst(chamferBox(1, 1, 1, 0.06, 2), limestone, stepMats, 'acropolis:rock-cut-sanctuary-steps');
   return g;
 }
 
@@ -1322,7 +1261,7 @@ export function buildAcropolisLookDev() {
   root.add(buildAcropolisSacredCaves());
   root.add(buildAcropolisWallMasonryDetail());
   const sculptures=buildAcropolisSculptures();
-  root.add(buildAcropolisPavingTerraces(summitContact(sculptures,heightAt)));
+  root.add(buildAcropolisPavingTerraces());
   const rails = acropolisBalustradeRuns();
   if (rails.length) root.add(buildAcropolisBalustrades(rails));
   root.add(buildAcropolisCliffSeamScreeAndTerraces());

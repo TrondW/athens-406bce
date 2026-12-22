@@ -12,10 +12,12 @@ import {prepareNeighborhoodPlan} from '../city/athens_neighborhoods.js';
 import {publicWells} from '../city/civic-fixtures.js';
 import {gardenTone,gardenReach,tendingChance} from './garden-season.js';
 import {gardenCarry} from './garden-carry.js';
+import {publicPlaces} from '../city/public-places.js';
 
 const turn=2*Math.PI;
 // Keep the shoulder of Mouseion open towards the Acropolis. For the
 // first twenty metres even the low olive crowns reach the skyline.
+const mouseionView=[[-465,389],[-330,276]];
 const mouseionDescent=[[-465,389],[-450,376]];
 // The lane index uses rectangles. End caps can project beyond them at
 // a dead end or a junction, so reserve those circles for turning.
@@ -34,6 +36,15 @@ export function cityGardens(soil,excluded){
       !roadEnds.some(p=>(x-p.x)**2+(z-p.z)**2<p.r2)&&
       !insideWorkshop(x,z,5)&&!overlapsStoa(x,z,5)&&!excluded(x,z)&&
       distToPolylineWithTangent(x,z,THEMISTOCLEAN_WALL_RING,true).dist>10;
+  }
+  // Walled orchards in rows, and shade trees on the small squares.
+  for(const [i,p] of publicPlaces().trees.entries()){
+    const {x,z}=p,rng=new RNG('orchard/'+i),size=p.young?.62:1,width=size*rng.range(.42,.56),height=size*rng.range(.62,.86);
+    // Leave the view from the Mouseion open, as below.
+    if(excluded(x,z)||!vacant(x,z,1.1,true)||distToPolylineWithTangent(x,z,mouseionView).dist<16)continue;
+    trees.push({kind:rng.chance(.3)?'oliveB':'oliveA',x,z,y:soil(x,z)-.19-slopeAt(x,z)*.47,yaw:rng.random()*turn,
+      scale:width,sx:width,sy:height,sz:width*rng.range(.85,1),detailReach:Math.max(78,100*height),
+      cr:rng.range(.9,1.09),cg:rng.range(1.19,1.46),cb:rng.range(.83,1.09)});
   }
   const sample=new RNG('Athenian garden plots');
   for(let i=0;i<27000;i++){

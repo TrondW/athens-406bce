@@ -1,3 +1,4 @@
+import {publicPlaces} from '../src/city/public-places.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -117,7 +118,8 @@ test('the eighteen gate wagons and their shafts clear houses, traffic lanes and 
 test('the gate stables sit on the slope with solid posts, sloped rafters and watertight troughs',async()=>{
   const {soil,fleet}=await assembled;
   const sheds=fleet.children.filter(g=>g.name.startsWith('gate-stable:'));
-  assert.equal(sheds.length,6);
+  // One at each of the six gates and one in each yard of the city plan.
+  assert.equal(sheds.length,6+publicPlaces().stables.length);
   for(const shed of sheds){
     const local=(u,h,v)=>new Vector3(u,h,v).applyMatrix4(shed.matrixWorld);
     const part=label=>shed.getObjectByName('gate-stable-'+label);

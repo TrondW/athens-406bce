@@ -1,6 +1,6 @@
-import {aiakeionIvy,buildIvyCurtainGeometry} from '../src/world/athens_flora.js';
+import {aiakeionIvy} from '../src/world/athens_flora.js';
+import {buildIvyCurtainGeometry} from '../src/plants/curtains.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
-import {roadsideSupplies} from '../src/city/street-supplies.js';
 import {southeastFixtures} from '../src/city/civic-fixtures.js';
 import test,{before} from 'node:test';
 import assert from 'node:assert/strict';
@@ -77,7 +77,7 @@ test('the Aiakeion belt and coping stay in shade when the sun is high behind the
   assert.ok(counts.every(n=>n>50));
 });
 
-for(const [id,H] of [['mint',4.8],['aiakeion',3.2],['simon_shoemaker',3.6],
+for(const [id,H] of [['mint',4.8],['aiakeion',3.2],
   ['arrephorion',4.8],['zeus_polieus',3.4]]){
   if(id!=='arrephorion')test(id+' keeps the paving open to sky and the wall cap continuous around all four returns',()=>{
     const site=MONUMENTS_406BCE[id],{W,L}=site;
@@ -304,27 +304,5 @@ test('Aiakeion ivy emerges from the coping, hugs the masonry and leaves the enti
       }
     });
     assert.deepEqual([front,back,samples],[5,4,27]);
-  }
-});
-
-test("Simon’s retaining courses bear on the stepped outline clear of the three roadside baskets",()=>{
-  const site=MONUMENTS_406BCE.simon_shoemaker;
-  const shop=offlineMonument(()=>buildCivicHall({...site,H:3.6,courtyard:true}));
-  shop.updateMatrixWorld(true);
-  const bounds=name=>{
-    const mesh=shop.getObjectByName(name);
-    mesh.geometry.computeBoundingBox();
-    return mesh.geometry.boundingBox;
-  };
-  const wall=bounds('podium:retaining-courses'),steps=bounds('monument:stepped-crepidoma');
-  assert.ok(Math.abs(wall.max.y-steps.min.y)<.001);
-  for(const side of ['min','max'])for(const axis of ['x','z'])
-    assert.ok(Math.abs(wall[side][axis]-steps[side][axis])<.021);
-  const stock=roadsideSupplies().baskets.filter(p=>Math.hypot(p.x+429,p.z+337)<3);
-  assert.equal(stock.length,3);
-  for(const {x,z,sc} of stock){
-    const p=shop.worldToLocal(new Vector3(x,shop.position.y,z));
-    p.y=wall.max.y;
-    assert.ok(wall.distanceToPoint(p)>.33*sc+.20);
   }
 });

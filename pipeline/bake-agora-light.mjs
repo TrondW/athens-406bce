@@ -17,6 +17,8 @@ import {bearingToRotY} from '../src/geo/enu.js';
 import {computeAthensSkyState} from '../src/geo/ephemeris.js';
 import {buildNorthBlock} from '../src/city/areopagus-block.js';
 import {buildQuarters} from '../src/city/agora-quarters.js';
+import {buildTriangle} from '../src/city/agora-triangle.js';
+import {buildSimon} from '../src/city/agora-simon.js';
 import {buildHillSites} from '../src/city/hill-sites.js';
 import {buildIndustrial} from '../src/city/industrial-houses.js';
 import {buildAthensNeighborhoods} from '../src/city/athens_neighborhoods.js';
@@ -86,7 +88,7 @@ for(const [i,list] of placements.entries())for(const q of list){
   }
 }
 // Excavated houses and workshops around the square.
-for(const build of [buildNorthBlock,buildIndustrial,buildQuarters,buildHillSites]){
+for(const build of [buildNorthBlock,buildIndustrial,buildQuarters,buildTriangle,buildSimon,buildHillSites]){
   const block=build(heightAt);
   block.updateMatrixWorld(true);
   block.traverse(child=>{

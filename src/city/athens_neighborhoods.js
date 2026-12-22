@@ -3,6 +3,8 @@ import {addHouseholdWater} from './household-water.js';
 import {addFrontageLife} from './frontage-life.js';
 import {householdPlan} from './household-plan.js';
 import {buildQuarters,quarterBases,reservesQuarters,quarterApproaches} from './agora-quarters.js';
+import {buildTriangle,triangleColliders} from './agora-triangle.js';
+import {buildSimon} from './agora-simon.js';
 import {buildHillSites,hillBases,reservesHills,hillApproaches,hillPathReserves} from './hill-sites.js';
 import {buildIndustrial,industrialBases,reservesIndustrial} from './industrial-houses.js';
 import {buildZ,zBases,reservesZ,zApproaches} from './kerameikos-z.js';
@@ -11,7 +13,7 @@ import {industrialApproaches,districtStreets,reservesDistrict} from './district-
 import {buildPlannedQuarters,yardBases as wallBases} from './planned-quarter.js';
 import {placeBases} from './public-places.js';
 import {cityPlan,inQuarter,corners as lotCorners} from './city-plan.js';
-import {keptHouses} from './quarter-outlines.js';
+import {attested,keptHouses} from './quarter-outlines.js';
 // City-Planner Procedural Classical Athenian Neighborhoods (~3,400+ Courtyard Oikiai,
 // Artisan Workshops, Aristocratic Peristyles, Kilns, Kerameikos Tombs & Suburban Farms).
 // Grounded on Rodney S. Young's Industrial District excavations (Houses C & D) and
@@ -4191,10 +4193,10 @@ function* neighborhoods(){
   const landings = [];
   const placeErgonomicDoorStair = ({
     terrain, rotY, doorLocalX, edgeZ, faceSign, yDoor, stairW = STAIR_BASE_WIDTH, isRear = false, alongStreet = false,
-    paired=false, turn,
+    paired=false, turn, room=Infinity,
   }) => {
     totalDoorsAudited++;
-    const halfSW = stairW * 0.5;
+    let halfSW = stairW * 0.5;
     const sampleOutwardBand = (zDist) => {
       const zS = edgeZ + faceSign * zDist;
       const pC = terrain.toW(doorLocalX, zS);
@@ -4251,9 +4253,14 @@ function* neighborhoods(){
     // more steps. On paired doors, automatic turns run away from the
     // other landing so the two flights never cross at their feet.
     const direction=alongStreet?1:turn;
-    if (direction || (direction===undefined && best.nSteps>12)) {
+    // `room` is how far a flight may reach into a lane, so its middle stays
+    // open. A longer one turns along the wall and gets narrower.
+    const tight=getStairRunLength(best.nSteps)>room;
+    if(tight){stairW=Math.max(.95,Math.min(stairW,room));halfSW=stairW*.5}
+    if (tight || direction || (direction===undefined && best.nSteps>12)) {
       const sideCenterZ = edgeZ + faceSign * (halfSW - 0.10);
       const options=direction ? [direction] : paired ? [Math.sign(doorLocalX)] : [-1,1];
+      let turned=false;
       for (const turnSign of options) {
         const origX = doorLocalX - turnSign * 0.35;
         const cand = solveFlight((runLen) => {
@@ -4269,7 +4276,8 @@ function* neighborhoods(){
             terrain.ground(pApr[0], pApr[1]),
           );
         }, initDrop);
-        if (direction || cand.actualDrop < best.actualDrop - 0.15) {
+        if (direction || tight&&!turned || cand.actualDrop < best.actualDrop - 0.15) {
+          turned=true;
           best = cand;
           chosenOrig = terrain.toW(origX, sideCenterZ);
           chosenRotY = rotY + turnSign * Math.PI * 0.5;
@@ -4652,6 +4660,7 @@ function* neighborhoods(){
         ||reservesQuarters(x,z,rotY,halfW,halfL)||reservesHills(x,z,rotY,halfW,halfL);
       reserved ||= reservesSacredChannel(x,z,halfW,halfL);
       // A quarter with a street plan takes none of the scattered houses.
+      if(!fantasy&&cityPlan().lots.length)reserved ||= attested.some(r=>distToPolylineWithTangent(x,z,r.pts).dist<r.width/2+Math.min(halfW,halfL)+1);
       if(!fantasy&&!keptHouses.some(k=>Math.hypot(k[0]-x,k[1]-z)<.6))reserved ||= inQuarter(x,z,1)||lotCorners({x,z,yaw:rotY,w:halfW,d:halfL}).some(p=>inQuarter(...p,.8));
       // Chosen on the old slope, built on the ground as it is now.
       if(!reserved)terrain=sampleParcelTerrain(x,z,rotY,halfW,halfL,doorLocalX);
@@ -4852,6 +4861,7 @@ function* neighborhoods(){
       {wallHex:0xdccfb8,roofHex:0xb65632,woodHex:0x805738,clothHex:0x46663c});
   }
 
+  const laneWidth=new Map(fantasy?[]:cityPlan().streets.map(s=>[s.id,s.width]));
   if(!fantasy)for(const lot of cityPlan().lots)placePlanned(lot);
 
   // The street decides the floor. One low step at the door, a foundation
@@ -4870,7 +4880,7 @@ function* neighborhoods(){
       wallHex:pick(streetWalls),roofHex:pick(roofPalette),woodHex:pick(streetWood),clothHex:pick(clothPalette)});
     if(floor-terrain.hMin>.62)basementSpots.push({x,y:floor-.02,z,rotY,scaleX:2*w+.08,scaleY:1,scaleZ:2*d+.08,planned:true});
     for(const front of spec.frontDoors){
-      const flight=placeErgonomicDoorStair({terrain,rotY,doorLocalX:front.x*sx,faceSign:1,
+      const flight=placeErgonomicDoorStair({terrain,rotY,doorLocalX:front.x*sx,faceSign:1,room:Math.max(.7,(laneWidth.get(lot.street)??9)/2-.55),
         edgeZ:d+(front.zOff||0)*sz+.06,yDoor:y+front.y*sy,
         stairW:Math.max(1.72,Math.min(2.4,(front.w||STAIR_BASE_WIDTH)*Math.min(1.1,sx)))});
       const item=doorstep(flight,'kydathenaion',heightAt);
@@ -4948,7 +4958,7 @@ function* neighborhoods(){
     if(!socle.boundingBox)socle.computeBoundingBox();
     appendHouseColliders(socles,socle.boundingBox,placements[i]);
   });
-  const siteBases=fantasy?[]:northBases(heightAt).concat(northSteps(heightAt),zBases(heightAt),industrialBases(heightAt),quarterBases(heightAt),hillBases(heightAt),wallBases(heightAt),placeBases(heightAt));
+  const siteBases=fantasy?[]:northBases(heightAt).concat(northSteps(heightAt),zBases(heightAt),industrialBases(heightAt),quarterBases(heightAt),triangleColliders(heightAt),hillBases(heightAt),wallBases(heightAt),placeBases(heightAt));
   const contours=planHillsideContours(houseColliders.concat(socles,siteBases,fantasy?[]:hillPathReserves),basementSpots,stairBases);
   const stairsAndContours=stairBases.concat(contours.bases);
   const cellarDoorSpots=fitCellars(cellarCandidates,socles,basementSpots,stairsAndContours,atticaGround);
@@ -4985,7 +4995,7 @@ function* neighborhoods(){
     yardBases,stairTiers,landings,siteBases,lots,
     terraces:{placements:basementSpots, geometry:buildSteppedTerracePlatformGeo},
   };
-  if(!fantasy)root.add(buildNorthBlock(heightAt),buildZ(heightAt),buildIndustrial(heightAt),buildQuarters(heightAt),buildHillSites(heightAt),buildPlannedQuarters(heightAt));
+  if(!fantasy)root.add(buildNorthBlock(heightAt),buildZ(heightAt),buildIndustrial(heightAt),buildQuarters(heightAt),buildTriangle(heightAt),buildSimon(heightAt),buildHillSites(heightAt),buildPlannedQuarters(heightAt));
   root.userData.siteBases=siteBases;
   if(!fantasy){
     const context={archetypes,houseColliders,doorsteps,stairBases,basementSpots,siteBases,atticaGround,hillsideBases,yardBases};

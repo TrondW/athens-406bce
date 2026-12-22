@@ -12,7 +12,7 @@ import {buildAthensRoadsAndWaterworks} from '../src/city/athens_roads.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {createGLFinishes} from '../src/materials/gl-finish.js';
 
-let bridges,deck,channel,street,walk,point,west,banks,drain;
+let bridges,deck,channel,street,walk,point,west,banks;
 before(async()=>{
   const {fetch,document,Image}=globalThis;
   try{
@@ -28,7 +28,6 @@ before(async()=>{
     street=roads.getObjectByName('road-panathenaic_way');
     channel=roads.getObjectByName('stream-eridanos-east');
     west=roads.getObjectByName('stream-eridanos-west');
-    drain=roads.getObjectByName('agora-great-drain');
     banks=roads.getObjectByName('athens-stream-embankments');
     walk=buildAthensCrowds(null,{roads},{people:false}).walkableHeightAt;
     const {x,z}=new T.Box3().setFromObject(deck).getCenter(new T.Vector3());
@@ -69,7 +68,7 @@ test('both approaches connect the foot sampler from grade to the deck one step a
     let last;
     for(let i=-120;i<=120;i++){
       const v=i*.05, p=point(u,v), y=walk(...p);
-      if(last!==undefined)assert.ok(Math.abs(y-last)<.20,'step at '+u+', '+v);
+      if(last!==undefined)assert.ok(Math.abs(y-last)<.20,'step at '+u+', '+v+' from '+last+' to '+y+' near '+p);
       if(Math.abs(v)===6)assert.ok(y-heightAt(...p)<.09);
       if(Math.abs(v)<3.3)assert.ok(y-heightAt(...p)>1.14);
       last=y;
@@ -258,7 +257,7 @@ test('both banks retain at least 15 cm of freeboard along the approach to the Sa
   assert.ok(checks>=240);
 });
 
-test('Eridanos and drain coping carry a continuous cut over both shoulders and staggered beds below',()=>{
+test('Eridanos coping carries a continuous cut over both shoulders and staggered beds below',()=>{
   const gl=createGLFinishes();
   let map,rough=0,dressed=0;
   for(const mesh of banks.children){
@@ -300,11 +299,11 @@ test('both sides of the channel meet darkened masonry just above the waterline',
   const walls=banks.children.filter(m=>m.geometry.userData.dressedBank);
   const ray=new T.Raycaster();
   let checked=0;
-  for(const water of [channel,west,drain]){
+  for(const water of [channel,west]){
     const g=water.geometry.index?water.geometry.toNonIndexed():water.geometry;
     const p=g.attributes.position;
     const point=i=>new T.Vector3().fromBufferAttribute(p,i);
-    for(let i=0;i<p.count;i+=water===drain?6:48){
+    for(let i=0;i<p.count;i+=48){
       const a=point(i).lerp(point(i+2),.5),b=point(i+1).lerp(point(i+4),.5);
       for(const sign of [-1,1]){
         ray.ray.origin.lerpVectors(a,b,.5);
@@ -321,5 +320,5 @@ test('both sides of the channel meet darkened masonry just above the waterline',
     }
     if(g!==water.geometry)g.dispose();
   }
-  assert.ok(checked>420);
+  assert.ok(checked>300,'only '+checked);
 });

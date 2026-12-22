@@ -97,6 +97,9 @@ const northRim=[[-195,-50],[-145,-115],[-40,-135],[85,-115]];
 const eastApproach=[185,-55], eastBend=[203.4,45.5];
 const southRim=[[175,165],[60,195],[-75,165],[-175,105]];
 const westRim=[[-225,25],[-195,-50]];
+// The travelled course passes through the level court at the foot of the
+// great ramp. Building lots keep the older line above.
+const westCourse=[[-225,25],[-222.6,19],[-221.6,11],[-221.2,3],[-224.6,-12],[-222.6,-27],[-212.5,-42],[-195,-50]];
 const eastRim=[
   eastApproach,[198.5,-10],[201.1,1],[201.55,9],
   [200.55,22],[200.3,31],[201.2,38],eastBend,
@@ -141,12 +144,14 @@ const southeastExit=[
 ];
 
 // Retain the original seed stations for lots and stalls. The travelled
-// route has to pass east of Simon's shop, then west of the Poros Building.
+// route keeps the north-west side of the wedge of small buildings below the
+// Tholos (Agora XIV, pl. 5), then passes west of the Poros Building.
 // Its bends are fitted between the actual stair feet on the opposite side.
 const marbleLots=[[-418,-365],[-445,-315],[-462,-245],[-495,-170],
   [-555,-105],[-645,-80],[-765,-170],[-945,-355]];
 const marbleApproach=[
-  [-420.16,-361],[-427,-328.4],[-432,-326],
+  // It opens below the south corner of the Tholos yard (Hesperia Suppl. 4, fig. 62).
+  [-413.65,-355.74],[-419.5,-353.4],[-426.4,-344.6],[-433.6,-337.6],[-437.6,-320.6],
   [-445,-315],[-456,-284],[-462,-277],[-469,-273],[-482,-269.65],
   [-486.1,-268.8],[-487.2,-267.45],[-486.94,-257.1],[-489,-236.5],
   [-489.6,-230.2],[-489.55,-227],[-488.1,-225.3],[-478,-219],
@@ -171,7 +176,7 @@ export const ANCIENT_ROADS = [
     style: 'ceremonial',
     frontages:panathenaicFrontages,
     pts:[...panathenaicFrontages.slice(0,3),...northwestEntrance,
-      ...panathenaicFrontages.slice(4,6),...southeastExit,...panathenaicFrontages.slice(6)],
+      ...panathenaicFrontages.slice(4,6),...southeastExit,...panathenaicFrontages.slice(6,-1),[-225.8,-24]],
   },
   {
     id: 'demosion_sema',
@@ -192,7 +197,7 @@ export const ANCIENT_ROADS = [
     name: 'Peripatos (Acropolis Slope Ring Road)',
     width: 4.5,
     style: 'arterial',
-    pts: [...northRim,...LOWER_PERIPATOS,...westRim],
+    pts: [...northRim,...LOWER_PERIPATOS,...westCourse],
     // Keep one dressing run per frontage, independent of bend resolution.
     frontages: [...northRim,eastApproach,eastBend,...southRim,...westRim],
   },
@@ -201,7 +206,7 @@ export const ANCIENT_ROADS = [
     name: 'Street of the Marble Workers (Industrial District)',
     // Young, Hesperia 20 (1951), pp. 163–164. The 32 m transition
     // at the north end is an interpolation, not an excavated length.
-    width: 4, northNeck: {width:2.8, length:32}, parcelWidth:4.8,
+    width: 4, northNeck: {width:2.8, length:32, toward:[-437.6,-320.6]}, parcelWidth:4.8,
     // Young describes a widening before the southwest-to-west turn.
     // Its amount and site on this reconstructed alignment are estimates.
     widening:{segment:marbleApproach.length, centre:59, halfLength:21, extra:.72},
@@ -477,7 +482,7 @@ export const CIVIC_EXCLUSIONS = [
   { cx: -31, cz: 71, rx: 24, rz: 20, label: 'Asclepieion' },
   // State Prison & Simon's shop
   { cx: -477, cz: -247, rx: 22, rz: 20, label: 'State Prison' },
-  { cx: -436, cz: -335, rx: 12, rz: 12, label: 'Simon Shop' },
+  { cx: -436, cz: -335, rx: 12, rz: 12, label: 'Reserved plot, Street of the Marble Workers' },
   // Unfinished Peisistratid Olympieion & Delphinion
   { cx: 579, cz: 242, rx: 72, rz: 44, label: 'Unfinished Olympieion' },
   { cx: 552, cz: 325, rx: 28, rz: 22, label: 'Delphinion' },
@@ -539,7 +544,8 @@ export function roadWidthAt(road,x,z) {
     return road.width+(Math.min(road.width,4.8)-road.width)*t*t*(3-2*t);
   }
   if(!road.northNeck)return road.width;
-  const [[ax,az],[bx,bz]]=road.pts;
+  // Measure a bent neck along its chord.
+  const [ax,az]=road.pts[0],[bx,bz]=road.northNeck.toward??road.pts[1];
   const dx=bx-ax,dz=bz-az;
   const {width,length}=road.northNeck;
   const t=Math.min(1,Math.max(0,((x-ax)*dx+(z-az)*dz)/(Math.hypot(dx,dz)*length)));

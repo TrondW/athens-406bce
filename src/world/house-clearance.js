@@ -5,6 +5,7 @@ import {industrialApproaches,districtStreets} from '../city/district-streets.js'
 import {fantasy} from '../data/period.js';
 import {directPoints} from '../city/residential-paths.js';
 import {residentialReserves} from '../city/residential-reserves.js';
+import {phaleronApproach} from '../city/phaleron-approach.js';
 // Root positions feed both the visible tree and the contact/collision
 // maps. Resolve overlaps once, before any of the model loads complete.
 import {prepareNeighborhoodPlan} from '../city/athens_neighborhoods.js';
@@ -13,6 +14,7 @@ import {ANCIENT_ROADS,DIPYLON,HISTORIC_GATES,THEMISTOCLEAN_WALL_RING,
 import {promenadeReserves} from '../city/road-sections.js';
 import {gateCarts} from '../city/barrow.js';
 import {gateYard} from '../city/gate-shelter.js';
+import {placeFloors} from '../city/public-places.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {bearingToRotY} from '../geo/enu.js';
 import {campFootprints} from '../city/long-wall-camp.js';
@@ -43,7 +45,7 @@ export function residentialTreeReserve(){
       for(let j=cell(Math.min(z,b)-r);j<=cell(Math.max(z,b)+r);j++)insert(grid,key(i,j),segment);
     }
   }
-  for(const {pts,width} of residentialReserves()){
+  for(const {pts,width} of [...residentialReserves(),phaleronApproach]){
     for(let i=1;i<pts.length;i++)add(pts[i-1],pts[i],width);
   }
   for(const p of directPoints)add(p,p);
@@ -92,8 +94,8 @@ export function spaceTrees(batches,trunks=trunkIndex()){
 // from the local origin. Only the queries need the per-tree clearance.
 function vacantGround({siteBases=[],archetypes,placements,stairBases,basementSpots,hillsideBases,yardBases}){
   const cells=new Map();
-  function add(cx,cz,c,s,w,d,road){
-    const entry={cx,cz,c,s,w,d,road};
+  function add(cx,cz,c,s,w,d,road,floor){
+    const entry={cx,cz,c,s,w,d,road,floor};
     const dx=Math.abs(c)*(w+3)+Math.abs(s)*(d+3);
     const dz=Math.abs(c)*(d+3)+Math.abs(s)*(w+3);
     for(let i=cell(cx-dx);i<=cell(cx+dx);i++){
@@ -118,6 +120,7 @@ function vacantGround({siteBases=[],archetypes,placements,stairBases,basementSpo
   for(const b of basementSpots)add(b.x,b.z,Math.cos(b.rotY),Math.sin(b.rotY),b.scaleX*.518,b.scaleZ*.518);
   for(const plots of [siteBases,hillsideBases,yardBases,curtainBases()])for(const p of plots)
     add(p.cx,p.cz,Math.cos(p.rotY),Math.sin(p.rotY),p.halfW,p.halfD);
+  for(const p of placeFloors())add(p.x,p.z,Math.cos(p.yaw),Math.sin(p.yaw),p.w,p.d,undefined,true);
   // Leave one pace of clear space beyond each projecting staircase.
   for(const p of stairBases){
     const c=Math.cos(p.rotY),s=Math.sin(p.rotY);
@@ -168,7 +171,7 @@ function vacantGround({siteBases=[],archetypes,placements,stairBases,basementSpo
     const plots=cells.get(key(cell(x),cell(z)));
     if(!plots)return true;
     for(const p of plots){
-      if(tree&&p.road?.shade)continue;
+      if(tree&&(p.road?.shade||p.floor))continue;
       const dx=x-p.cx,dz=z-p.cz;
       if(Math.abs(dx*p.c-dz*p.s)>=p.w+r)continue;
       const d=p.road?roadWidthAt(p.road,x,z)*.5:p.d;

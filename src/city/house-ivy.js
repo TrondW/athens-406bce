@@ -1,6 +1,7 @@
 // Ivy takes root in the seam above the stone bed. Work from the
 // actual lower-storey faces, including the two offsets of a paired house.
 import * as T from 'three/webgpu';
+import {species} from '../plants/species.js';
 import {hashString,mulberry32} from '../core/rng.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
 import {streetSide} from './house-margins.js';
@@ -81,10 +82,8 @@ function ivyPigment(){
 // around its midrib so it catches side light even against a shaded wall.
 export function wallIvy(seed){
   const random=mulberry32(seed),pos=[],rgb=[],uv=[],faces=[];
-  const palette=[0x224932,0x3c6131,0x61833d,0x234d30,0x4a7138,0x31502a].map(x=>new T.Color(x));
-  const young=new T.Color(0x98b84f),yellow=new T.Color(0xae7e39);
-  const outline=[[0,0],[-.48,-.057],[-.36,.19],[-.62,.46],[-.29,.43],[0,1],
-    [.28,.45],[.63,.47],[.36,.21],[.49,-.036]];
+  const {leaf,outline,...ivy}=species.ivy,palette=leaf.map(x=>new T.Color(x));
+  const young=new T.Color(ivy.young),yellow=new T.Color(ivy.autumn);
   function point(x,y,z,c,k,u,v){
     pos.push(x,y,z);rgb.push(c.r*k,c.g*k,c.b*k);uv.push(u,v);
     return pos.length/3-1;
@@ -106,7 +105,7 @@ export function wallIvy(seed){
     for(const [u,v] of outline)p(u*(.9+.16*random()),v,-curl*v*v-.091*Math.abs(u),.42+.61*v+.28*random());
     for(let i=0;i<outline.length;i++)faces.push(hub,hub+i+1,hub+(i+1)%outline.length+1);
   }
-  const bark=new T.Color(0x59462b),runners=[];
+  const bark=new T.Color(ivy.wood),runners=[];
   function stem(x,y,u,v,r,size,growing=false){
     const angle=Math.atan2(u-x,y-v),w=r*Math.cos(angle),d=r*Math.sin(angle);
     const z=.066+.011*Math.sin(37*x+9*y),tip=.066+.011*Math.sin(37*u+9*v);

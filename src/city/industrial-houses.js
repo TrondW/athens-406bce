@@ -7,6 +7,8 @@ import {MeshBuilder,boxC} from '../arch/geom.js';
 import {mulberry32} from '../core/rng.js';
 import {RectIndex} from './lots.js';
 import {buildSocle} from './house-socle.js';
+import {furnish,fittingSize} from './home-fittings.js';
+import {industrialGoods} from './home-plans.js';
 import {c4South,c6Pans,layCStones,panFall,panRise,panHalf,panLimits} from './industrial-masonry.js';
 
 const rotY=-.49,c=Math.cos(rotY),s=Math.sin(rotY);
@@ -61,7 +63,9 @@ export const industrialPlans=[
       [[0,5.38],[3.28,5.38]],[[0,12.28],[west,12.28],[[4.5,1,'1/10',.24]]],
       [[west,north(west)],[west,south(west)],[[8.18,1.48,'1/2']]],
       [[west,front],bend,[[2.91,1.1,'2/3'],[5.97,.94,'2/5']]],
-      [[13.31,north(13.31)],[13.31,3.22]],[[13.31,3.22],[10.96,front]],
+      // C5 has its own court door past a tapered partition (Young p. 206).
+      // The taper is fitted so a person can pass; no traced line survives here.
+      [[13.31,north(13.31)],[13.31,1.86]],[[13.31,1.86],[10.9,4.0]],[[10.9,4.0],[10.9,front]],
       [[13.31,c4South],[16.76,c4South],[[1.78,.9,'5/4']]],
       // Two narrow eastern rooms drain toward the old roadway.
       [[east,front],[east,back],[[1.26,.94,'2/6'],[4.05,.94,'2/7']]],
@@ -199,6 +203,48 @@ function roof(parts,plan,random){
   }
 }
 
+const wallTurn=([a,b])=>Math.atan2(a[1]-b[1],b[0]-a[0]);
+function indoors(plan,edge){
+  const n=plan.outline.length,[a]=edge,r=wallTurn(edge);
+  const cx=plan.outline.reduce((t,p)=>t+p[0],0)/n,cz=plan.outline.reduce((t,p)=>t+p[1],0)/n;
+  return Math.sin(r)*(cx-a[0])+Math.cos(r)*(cz-a[1])<0?-1:1;
+}
+
+// Floor level under a point of the plan, above the house datum, as laid in
+// floors(). The D southeast passage is left to the exposed soil.
+function floorLevel(name,x,z){
+  const n=north(x);
+  if(name==='C'){
+    if(z<n||z>south(x))return null;
+    if(x>=0&&x<3.28)return z<5.38?.68:z<12.28?.18:.24;
+    if(x>=3.28&&x<west)return z<12.28?.006:.24;
+    if(x<west)return null;
+    if(z<front)return x<13.31?-.23:x<16.52?-.11:null;
+    if(z>back)return x<se[0]?.24:null;
+    return x<east?.017-(x-west)*.006:x<eastAt(z)?0:null;
+  }
+  if(x>=west&&x<8.8&&z>=-6.06&&z<n)return z<-4.41?.003:.03;
+  if(x>=8&&x<13.65&&z>=-11.11&&z<-6.06)return -.22;
+  if(x>=13.65&&x<18.23&&z>=-11.11&&z<-6.06)return .004;
+  if(x>=8.8&&x<13.55&&z>=-6.06&&z<n)return 0;
+  if(x>=13.55&&x<19.23&&z>=-6.06&&z<-2.56)return .04;
+  return null;
+}
+let datums;
+// The same floor in the world, for the walker's feet. Null outside C and D.
+export function industrialFloor(x,z,ground){
+  const [X,Z]=industrialPoint(0,0),dx=x-X,dz=z-Z;
+  if(dx<-10||dx>30||dz<-22||dz>30)return null;
+  const u=dx*c-dz*s,v=dx*s+dz*c;
+  for(const [i,plan] of industrialPlans.entries()){
+    const level=floorLevel(plan.name,u,v);
+    if(level===null)continue;
+    datums??=courts(ground).map(b=>b.floorY);
+    return datums[i]+level;
+  }
+  return null;
+}
+
 function flights(ground,bases){
   const result=[];
   for(const [i,{outer}] of industrialPlans.entries())for(const [a,b,doors=[]] of outer){
@@ -266,7 +312,8 @@ function wallRuns(parts,plan,houseRandom,grade){
             (x,y,z,k,edge)=>rock.triP(x.toArray(),y.toArray(),z.toArray(),tint(.72+k*.38-edge*.08)));
         }
       }
-      boxC(brick,(u+v)/2,(top+seat)/2,0,v-u,top-seat,.437,.012,tint(.94+random()*.095));
+      // Cut square: a chamfered coat leaves a bright groove at every joint.
+      boxC(brick,(u+v)/2,(top+seat)/2,0,v-u,top-seat,.437,0,tint(.94+random()*.095));
       boxC(wood,(u+v)/2,top+.017,0,v-u,.098,.411,.008);
     }
     let start=-.2;
@@ -282,19 +329,20 @@ function wallRuns(parts,plan,houseRandom,grade){
       for(const sign of [-1,1])
         boxC(wood,u+sign*(w/2-.046),(y+head)/2,0,.092,head-y,.334,.007);
       boxC(wood,u,head+.091,0,w+.41,.182,.481,.011);
-      boxC(brick,u,(head+.177+top)/2,0,w,top-head-.177,.437,.012);
+      boxC(brick,u,(head+.177+top)/2,0,w,top-head-.177,.437,0);
       if(!door)continue;
-      // Close only the public thresholds. The internal plan remains
-      // inspectable as a connected set of spaces underneath the roof.
-      const span=w-.184;
+      // Street doors stand open inward, ledged and studded.
+      const span=w-.184,swing=indoors(plan,edge);
+      for(const m of [wood,iron])m.push().translate(u-w/2+.11,0,swing*.13).rotateY(-swing*1.62);
       for(let j=0;j<6;j++)
-        boxC(wood,u+span*((j+.5)/6-.5),(y+head)/2,.041,span/6-.003,head-y,.092,.006,tint(.73+random()*.31));
+        boxC(wood,span*(j+.5)/6,(y+head)/2,0,span/6-.003,head-y,.08,.006,tint(.73+random()*.31));
       for(const k of [.28,1.61]){
-        boxC(wood,u,y+k,.113,span,.11,.07,.006);
+        boxC(wood,span/2,y+k,swing*.072,span-.01,.11,.05,.006);
         for(let j=0;j<6;j++)
-          boxC(iron,u+span*((j+.5)/6-.5),y+k,-.014,.029,.031,.022,.003);
+          boxC(iron,span*(j+.5)/6,y+k,-swing*.048,.029,.031,.022,.003);
       }
-      boxC(iron,u+span*.31,y+1,-.027,.068,.126,.047,.007);
+      boxC(iron,span*.81,y+1,-swing*.055,.068,.126,.04,.007);
+      for(const m of [wood,iron])m.pop();
     }
     solid(start,length+.2);
     for(const m of Object.values(parts))m.pop();
@@ -420,6 +468,8 @@ export function buildIndustrial(ground){
       stone.pop();
     }
     finish(group,parts);
+    const home=industrialGoods[plan.name];
+    group.add(furnish('house-'+plan.name,home.items,(x,z)=>floorLevel(plan.name,x,z)??0,7301+i,home.pots));
     root.add(group);
   }
   return root;
@@ -439,30 +489,33 @@ export function industrialBases(ground){
     const {cx,cz,halfW,halfD}=site('',l,r,n,b);
     return {cx,cz,halfW,halfD,rotY,minY:bases[i].minY,maxY:bases[i].maxY};
   };
-  // C remains closed. Replace the oversize frontage on its north side
-  // with the oblique common wall. D3–5 and D6 remain private. D's open
-  // southeast return reaches the court between D5 and that common wall.
-  houseC.push(block(-.31,17.37,0,17.28,0));
-  houseD.push(block(7.774,18.456,-11.336,-5.834),block(13.324,19.456,-6.286,-2.334));
-  entryD.push(block(5.504,9.026,-4.636,-.18),block(5.504,5.956,-6.26,-4.41));
-  function frontage(parts,[a,b,doors],i){
-    const length=cut(a,b),yaw=rotY+Math.atan2(a[1]-b[1],b[0]-a[0]);
-    const solid=(u,v,halfD)=>{
+  // Every wall is its own box, with the doorways left clear for a visitor.
+  // D's open southeast return reaches the court between D5 and C.
+  function walls(parts,plan,edge,i){
+    const [a,b,doors=[]]=edge,length=cut(a,b),yaw=rotY+wallTurn(edge);
+    const solid=(u,v)=>{
+      if(v-u<.02)return;
       const [cx,cz]=industrialPoint(...lerp(a,b,(u+v)/(2*length)));
-      parts.push({cx,cz,halfW:(v-u)/2,halfD,rotY:yaw,minY:bases[i].minY,maxY:bases[i].maxY});
+      parts.push({cx,cz,halfW:(v-u)/2,halfD:.226,rotY:yaw,minY:bases[i].minY,maxY:bases[i].maxY});
     };
     let start=-.2;
-    for(const [u,w] of doors){
-      solid(start,u-w/2,.226);
-      solid(u-w/2,u-w/2+.092,.167);
-      solid(u-w/2+.092,u+w/2-.092,.05); // closed leaf and fittings
-      solid(u+w/2-.092,u+w/2,.167);
-      start=u+w/2;
+    for(const [u,w] of [...doors].sort((p,q)=>p[0]-q[0])){
+      const half=Math.max(w/2,.52);
+      solid(start,u-half);
+      start=u+half;
     }
-    solid(start,length+.2,.226);
+    solid(start,length+.2);
   }
-  frontage(houseC,industrialPlans[0].outer[0],0);
-  frontage(entryD,industrialPlans[1].outer[1],1);
+  const [c0,d0]=industrialPlans;
+  for(const edge of [...c0.outer,...c0.inner])walls(houseC,c0,edge,0);
+  for(const edge of d0.inner)walls(houseD,d0,edge,1);
+  for(const edge of d0.outer)walls(entryD,d0,edge,1);
+  for(const [name,home] of Object.entries(industrialGoods))for(const [kind,x,z,turn=0] of home.items){
+    const size=fittingSize[kind];
+    if(!size)continue;
+    const [cx,cz]=industrialPoint(x,z),i=name==='C'?0:1;
+    (i?houseD:houseC).push({cx,cz,halfW:size[0],halfD:size[1],rotY:rotY+turn,minY:bases[i].minY,maxY:bases[i].maxY});
+  }
   for(const {i,base,n,step,top} of steps){
     base.walkableSteps=true;
     // Keep the exposed stone sides solid even below the uppermost tread.

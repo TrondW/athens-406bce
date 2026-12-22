@@ -1,4 +1,5 @@
 import {altarSeatY,courtKerbs,courtOval,courtRim,festivalAltar,festivalJars,festivalPaths,festivalSeats} from '../arch/dionysos-stone.js';
+import {middle,species} from '../plants/species.js';
 import {festivalBasket,festivalStalls,festivalStand,festivalStores} from '../arch/festival-stalls.js';
 import {timberBoard} from '../streaming/timber-fittings.js';
 import {markerStone} from '../arch/summit-dedications.js';
@@ -154,8 +155,8 @@ function propSurfaceY(x, z, extraOffset = 0) {
     const dz = (z - 136) / 11.7;
     if (dx * dx + dz * dz <= 1.0) lift = 0.085;
   }
-  // 4. Check Stoa of Zeus & Royal Stoa fitted weathered flagstones (+0.025m)
-  if (lift < 0.025 && x >= -392 && x <= -380 && z >= -515 && z <= -459) {
+  // 4. The flags before the Stoa of Zeus belong to the fantasy scene only
+  if (fantasy && lift < 0.025 && x >= -392 && x <= -380 && z >= -515 && z <= -459) {
     lift = 0.025;
   }
   return heightAt(x, z) + lift + extraOffset;
@@ -617,7 +618,7 @@ function createCalmWaterMaterial(shallowHex = 0x263b3e, deepHex = 0x152528, roug
 export function createGrapeVineLeafMaterial() {
   return new THREE.MeshStandardNodeMaterial({
     name: 'athens-botanical-grape-leaf-tsl',
-    color: 0x647d38,
+    color: middle(species.vine.leaf),
     map: grapeLeafMap(),
     roughness: 0.82,
     metalness: 0.0,
@@ -1549,7 +1550,7 @@ function buildVotivesHermsAndAltars() {
     .mul(float(.83).add(pulse.mul(.16)));
   const smokeMat = createIncenseSmokeMaterial();
   const brazierSpots = [
-    [12, -54, 0.0], [-442, -455, 0.0], [107, 152, 0.0],
+    [12, -54, 0.0], [107, 152, 0.0],
   ];
   const brazierStoneGeo = mergeGeometries([
     boxG(1.18, 0.52, 1.18, 0, -0.10, 0), // buried stepped stone plinth (ZERO hovering on slopes!)
@@ -1687,8 +1688,9 @@ function buildWeatheredPavingAndPebbles() {
     pebbles.push({ mat: M.clone(), hex: slabTints[Math.floor(rnd() * slabTints.length)] });
   };
 
-  // Tight, continuous fitted flagstone apron ONLY along Stoa of Zeus & Royal Stoa steps (< 3cm seams, zero isolated domino tiles!)
-  for (let gx = -391; gx <= -381; gx += 2.0) {
+  // No paving is attested before the two stoas: the square was beaten earth and
+  // gravel. The loose tiles ran out in a ragged edge, so only the fantasy scene has them.
+  if(fantasy)for (let gx = -391; gx <= -381; gx += 2.0) {
     for (let gz = -514; gz <= -460; gz += 2.0) {
       if (Math.hypot(gx + 348.6, gz + 468.1) < 8.5) continue;
       pushSlab(gx, gz, 1.98, 1.98, 0.18, 0.145);
@@ -1711,7 +1713,8 @@ function buildWeatheredPavingAndPebbles() {
   }
 
   const col = new THREE.Color();
-  const slabIM = new THREE.InstancedMesh(slabGeo, slabMat, slabs.length);
+  const slabIM = new THREE.InstancedMesh(slabGeo, slabMat, Math.max(1,slabs.length));
+  slabIM.count = slabs.length;
   slabIM.name = 'athens-weathered-flagstones';
   slabIM.receiveShadow = true;
   slabIM.castShadow = false;
@@ -1722,7 +1725,7 @@ function buildWeatheredPavingAndPebbles() {
     slabIM.setColorAt(i, col);
   });
   slabIM.instanceMatrix.needsUpdate = true;
-  slabIM.instanceColor.needsUpdate = true;
+  if(slabIM.instanceColor)slabIM.instanceColor.needsUpdate = true;
 
   const pebbleIM = new THREE.InstancedMesh(pebbleGeo, pebbleMat, pebbles.length);
   pebbleIM.name = 'athens-loose-pebbles';
@@ -1737,7 +1740,8 @@ function buildWeatheredPavingAndPebbles() {
   pebbleIM.instanceMatrix.needsUpdate = true;
   pebbleIM.instanceColor.needsUpdate = true;
 
-  g.add(slabIM, pebbleIM);
+  if(slabs.length)g.add(slabIM);
+  g.add(pebbleIM);
   return g;
 }
 
@@ -2188,12 +2192,13 @@ function buildAgoraPlazaEdgeAndSanctuaryProps(propPools,marketGround) {
   ], false);
 
   const curbSpots = [];
-  // Continuous flush bevelled curb + gutter bordering the Stoa of Zeus / Royal Stoa apron (zero Jenga gaps!)
-  for (let gz = -514; gz <= -460; gz += 1.88) {
+  // This kerb edged the flags before the two stoas. Its blocks each turn on their
+  // own centre, which reads as a saw edge, so it goes with the flags (fantasy only).
+  if (fantasy) for (let gz = -514; gz <= -460; gz += 1.88) {
     if (Math.hypot(-380 + 348.6, gz + 468.1) < 8.5) continue;
     curbSpots.push({ x: -380.2, z: gz, ry: 0.16 });
   }
-  const curbIM = new THREE.InstancedMesh(curbGeo, poros, curbSpots.length);
+  const curbIM = new THREE.InstancedMesh(curbGeo, poros, Math.max(1,curbSpots.length));
   curbIM.name = 'agora-bevelled-curbstones-gutter';
   curbIM.castShadow = false;
   curbIM.userData.castShadow = false;
@@ -2206,7 +2211,7 @@ function buildAgoraPlazaEdgeAndSanctuaryProps(propPools,marketGround) {
     curbIM.setMatrixAt(i, dummy.matrix);
   });
   curbIM.instanceMatrix.needsUpdate = true;
-  g.add(curbIM);
+  if (curbSpots.length) g.add(curbIM);
 
   addPublicWells(g,marketGround,{marble,timber,bronze});
 
@@ -2625,10 +2630,7 @@ function buildIconicCivicAndSacredLandmarks(marketGround) {
   // ---- 3. PANATHENAIC FESTIVAL GARLANDS & DRAPED STREET BANNERS (V2, V3/V4, V6, V9) ----
   // Lush layered olive-leaf foliage swags + draped woven cloth ribbons/tassels at pole tie-points (ZERO beads or cartoon triangles!)
   const garlandSpans = [
-    // Acropolis Panathenaic Way (V2) — shifted cleanly outward so they frame the Sacred Way WITHOUT crossing the flaming brazier!
-    { x0: -98, z0: -44, x1: -84, z1: -44, h: 3.9, col: 0xd4a030 },
-    { x0: -70, z0: -44, x1: -56, z1: -44, h: 3.9, col: 0x3b5878 },
-    { x0: -98, z0: -14, x1: -84, z1: -14, h: 3.9, col: 0xa23c34 },
+    // None on the summit: the way there is bare rock between dedications.
     ...agoraCrossings(),
     // Dipylon Gate & Demosion Sema entrance (V9!) — flanking the approach road
     { x0: -744, z0: -834, x1: -724, z1: -814, h: 4.4, col: 0xd4a030 },
@@ -2842,8 +2844,8 @@ function buildIconicCivicAndSacredLandmarks(marketGround) {
   const smokeGeo = mergeGeometries(smokeRibbonParts, false);
 
   const thymSpots = [
-    // Acropolis altars (V2!)
-    [-104.5, -33.0], [-66.5, -31.0], [-18.5, -39.0], [13.5, -54.0],
+    // Beside the altar of Hygieia, the Erechtheion and the great altar.
+    [-113.9, -21.4], [-18.5, -39.0], [13.5, -54.0],
     // Keep incense outside the paved enclosure of the Twelve Gods.
     ...forecourtIncense(marketGround),
     // Theatre of Dionysus & Kerameikos altars (V6 & V9!)
@@ -3474,7 +3476,9 @@ function buildAgoraLushFlowerStallAndPlanters(propPools,marketGround) {
   planterPotGeo.computeVertexNormals();
   const planterUrnMat = marbleMaterial({ variant: 'pentelic', tint: 0xd8c8ae, roughness: 0.62, weatheredTrim: true });
 
-  const planterSpots = [
+  // Footed urns full of flowers in the open are a neoclassical garden habit. No
+  // source puts them in the Classical Agora, so only the fantasy scene has them.
+  const planterSpots = !fantasy ? [] : [
     // Flanking Stoa of Zeus Eleutherios steps & wings (V4!)
     [-380.65, -498.3], [-386, -470.3], [-387.5, -482.5], [-389.0, -474.5], [-388, -486.4],
     // Keep the court of the archon and the scribe's canopy free of urns.
@@ -3485,8 +3489,8 @@ function buildAgoraLushFlowerStallAndPlanters(propPools,marketGround) {
     [-364, -442], [-348, -432], [-388, -412], [-392, -398], [-320, -352], [-302, -304],
   ];
 
-  const pPotIM = new THREE.InstancedMesh(planterPotGeo, planterUrnMat, planterSpots.length);
-  const pShrubIM = new THREE.InstancedMesh(agoraUrnSprays(), shrubMat, planterSpots.length);
+  const pPotIM = new THREE.InstancedMesh(planterPotGeo, planterUrnMat, Math.max(1,planterSpots.length));
+  const pShrubIM = new THREE.InstancedMesh(agoraUrnSprays(), shrubMat, Math.max(1,planterSpots.length));
   pPotIM.name='agora:krater-urns';
   pShrubIM.name='agora:krater-sprays';
   for (const im of [pPotIM, pShrubIM]) {
@@ -3507,7 +3511,7 @@ function buildAgoraLushFlowerStallAndPlanters(propPools,marketGround) {
   });
   pPotIM.instanceMatrix.needsUpdate = true;
   pShrubIM.instanceMatrix.needsUpdate = true;
-  g.add(pPotIM, pShrubIM);
+  if(planterSpots.length)g.add(pPotIM, pShrubIM);
 
   // ---- 3. TAVERN BENCHES, HANGING GRAPE CLUSTERS & WINE AMPHORAE UNDER AGORA PERGOLAS ----
   const agoraPergs = [

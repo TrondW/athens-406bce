@@ -1,8 +1,10 @@
 // Local fitting of Thompson 1959 pls. 16–17 and Ficuciello 2008, §§2.27–28,
 // 2.59–62. Coordinates are hypotheses, including every intermediate bend.
 // Keep current routes separate from the old sequential seed reservations.
+import {areopagusPass,southFoot} from '../world/way-grading.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {peiraicStreets} from './peiraic-street.js';
+import {cityPlan} from './city-plan.js';
 
 const hall=MONUMENTS_406BCE.south_stoa_i;
 export const blockYaw=-hall.bearingDeg*Math.PI/180;
@@ -32,17 +34,20 @@ const fitted=[
   {id:'koile_approach',name:'Koile approach',width:4.4,
     pts:[pass,[-404,112],[-490,121],[-565,120]]},
   {id:'south_slope',name:'Southern foot of the Acropolis',width:4.1,
-    pts:[pass,[-311,99],[-262,93],[-215,96],[-175,105]]},
+    pts:[pass,[-311,99],[-262,93],...southFoot]},
   {id:'areopagus_pass',name:'Pass west of the Acropolis',width:2.7,foot:true,
-    pts:[pass,[-321,69],[-283,27],[-258,-12],[-242,-51],[-232,-89],[-215,-120]]},
+    pts:[pass,[-321,69],...areopagusPass]},
   {id:'southern_fork',name:'Road towards the southern quarter',width:3.7,
     pts:[pass,[-329,115],[-300,144],[-260,198],[-235,249],[-235,315]]},
 ];
-export const districtStreets=[...fitted,...peiraicStreets].map(r=>({style:'lane',...r}));
+const surveyed=[...fitted,...peiraicStreets].map(r=>({style:'lane',...r}));
+// The laid-out quarters come last, so the older streets keep their order.
+const planned=cityPlan().streets.map(s=>({style:'lane',planned:true,id:s.id,name:s.name??'Side street',width:s.width,basis:s.basis,pts:s.pts}));
+export const districtStreets=[...surveyed,...planned];
 
 // Exact separating axes of a rectangular street section and a rotated lot.
 // The adjoining rectangles meet at each bend. Margins also protect the joins.
-const sections=districtStreets.flatMap(({pts,width})=>pts.slice(1).map(([x,z],i)=>{
+const sections=surveyed.flatMap(({pts,width})=>pts.slice(1).map(([x,z],i)=>{
   const [u,v]=pts[i],h=Math.hypot(x-u,z-v);
   return {x:(u+x)/2,z:(v+z)/2,dx:(x-u)/h,dz:(z-v)/h,l:h/2,r:width/2};
 }));

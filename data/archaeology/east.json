@@ -179,6 +179,21 @@
       "id": "east-kotzia85",
       "title": "Kotzia Square rescue excavations, Route d’Acharnes, AGO 19197",
       "url": "https://chronique.efa.gr/?id=19197&r=report"
+    },
+    {
+      "id": "east-nma-1715",
+      "title": "Acropolis Museum, NMA 1715",
+      "url": "https://www.theacropolismuseum.gr/node/25705"
+    },
+    {
+      "id": "east-nma-409",
+      "title": "Acropolis Museum, NMA 409",
+      "url": "https://www.theacropolismuseum.gr/en/miniature-chytra-0"
+    },
+    {
+      "id": "east-nma-401",
+      "title": "Acropolis Museum, NMA 401",
+      "url": "https://www.theacropolismuseum.gr/en/miniature-chytra"
     }
   ],
   "finds": [
@@ -254,16 +269,19 @@
       "name": "House Κ",
       "area": "Makrygianni",
       "kind": "house",
-      "period": "Classical walls and c. 425 BCE ritual assemblage",
+      "period": "Classical walls. Separate activity around 425 BCE at NMA 17.",
       "fit": "compatible",
       "location": "North of the Μ investigation on the west side of museum Road II.",
-      "evidence": "Fragmentary walls sealed under later activity. Ritual deposit NMA 17 includes small oil vessels and miniature unpainted cooking pots, including pieces NMA 409 and 401.",
-      "limits": "Deposit constrains occupation, not overall footprint or ceiling height. Keep the offering under the floor and the later drain out of this phase.",
+      "evidence": "Fragmentary walls west of Road II, north of House Μ. The 2006 catalogue associates NMA 17 with House Κ. The Museum places the pit with oil flasks NMA 1715 and 1716 on Road NMA VI. Their position relative to the walls is unresolved.",
+      "limits": "No fixed house outline, entry, height, drain or offering under a particular floor. Keep the deposit buried. NMA 409 and 401 belong to House Λ deposit NMA 16 (300–270 BCE) and are excluded here.",
       "sources": [
         "east-mak04",
-        "east-catalogue"
+        "east-catalogue",
+        "east-nma-1715",
+        "east-nma-409",
+        "east-nma-401"
       ],
-      "locator": "AGO 2116, western investigations, 2006 fig. 4 and pp. 52–55, NMA 17"
+      "locator": "AGO 2116, western investigations, 2006 fig. 4 and pp. 52–55, nos. 119–120. Compare Museum NMA 1715, 409 and 401 separately."
     },
     {
       "id": "east-mu",

@@ -1,6 +1,6 @@
 import {courtBounds} from '../world/summit-contact.js';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
-import { abs, cameraViewMatrix, clamp, float, luminance, mix, normalWorldGeometry,
+import { abs, attribute, cameraViewMatrix, clamp, float, luminance, mix, normalWorldGeometry,
   positionGeometry, positionLocal, smoothstep, texture, transformNormalByViewMatrix, vec2, vec3 } from 'three/tsl';
 import { getNodePbrSet, perturbWorldNormal } from './pbr_textures.js';
 import { summitPoint, westBay } from '../world/parthenon-axis.js';
@@ -9,10 +9,12 @@ import { WEATHER_UNIFORMS } from '../core/weather_system.js';
 // positionLocal includes the instance transform but precedes the floating
 // origin shift. Use it for continuous dust deposits, and change the cut of
 // the stone across joints with a small amount of block-local coordinates.
-export function courtStone(shelter) {
+// `cut` stones carry their own distance to the joint and grain offset.
+export function courtStone(shelter,cut=false) {
   const rock=getNodePbrSet('rock_boulder_dry');
   const dirt=getNodePbrSet('stony_dirt_path');
-  const block=positionGeometry.xz;
+  const fitted=cut&&attribute('slab','vec3');
+  const block=cut?fitted.yz:positionGeometry.xz;
   const p=positionLocal.xz;
   const uv=p.mul(.32).add(block.mul(.17));
   const base=texture(rock.map,uv).rgb;
@@ -33,7 +35,7 @@ export function courtStone(shelter) {
 
   // Narrow sand seams, irregular silt reaching out onto the adjacent
   // stone, and deeper ochre in a few protected corners.
-  const d=vec2(.5).sub(abs(block)).mul(vec2(2.4,1.8));
+  const d=cut?vec2(fitted.x,.3):vec2(.5).sub(abs(block)).mul(vec2(2.4,1.8));
   const edge=d.x.min(d.y);
   const corner=float(1).sub(smoothstep(.014,.22,d.length()));
   const buildup=smoothstep(.014,.093,cloud.add(pores.mul(.038)));
@@ -46,6 +48,7 @@ export function courtStone(shelter) {
   const wet=WEATHER_UNIFORMS.wetness;
   const material=new MeshStandardNodeMaterial();
   material.name='Acropolis • worn court paving';
+  if(cut)material.vertexColors=true;
   material.colorNode=mix(face,dust,coating).mul(contact.mul(.23).add(.77))
     .mul(float(1).sub(wet.mul(.28)));
   if(shelter){

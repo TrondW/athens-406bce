@@ -8,9 +8,10 @@ const studyMode=new URLSearchParams(globalThis.location?.search).get('survey')==
 import {zPoint} from '../city/kerameikos-z.js';
 import {districtStreets,stoaFrame} from '../city/district-streets.js';
 import {residentialPaths} from '../city/residential-paths.js';
+import {stillWalked} from '../city/residential-reserves.js';
 import {eastBankWalk} from '../city/east-bank-walk.js';
 // Use the visible lane, leaving solver endpoints intact for the access audit.
-const visiblePaths=eastBankWalk(residentialPaths);
+const visiblePaths=eastBankWalk(residentialPaths).filter(stillWalked);
 import {riverArrival} from '../world/gateway.js';
 import { fantasy } from '../data/period.js';
 // Interactive Stylized 406 BCE Classical Athens Map Overlay (`N` key or Map button).

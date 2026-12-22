@@ -10,6 +10,7 @@ import {ensureStoneUV} from '../arch/temple-distance.js';
 import {buildSocle} from './house-socle.js';
 import {mulberry32} from '../core/rng.js';
 import {stoaFrame,blockYaw} from './district-streets.js';
+import {furnish,fittingSize} from './home-fittings.js';
 
 export const housePoint=(x,z)=>stoaFrame(x-21,z+17);
 // The two western courts are less secure. Omit the divided SW phase
@@ -23,13 +24,86 @@ export const northHouses=[
       [19.1,3.5,19.1,8.05,4.4],[15.35,8.05,15.35,11.1],[18.7,8.05,18.7,11.1],
       [19.1,5.25,22,5.25]],post:[14.2,5.775]},
   {id:'agora-north-sw',rect:[0,10.8,11,23],court:[3.35,14.1,7.8,18.7],door:13.05,
-    partitions:[[3.35,10.8,3.35,23,13.05],[0,14.1,7.8,14.1,5.4],[7.8,10.8,7.8,18.7,15.2],
+    partitions:[[3.35,10.8,3.35,23,13.05],[0,14.1,3.35,14.1,1.65],[3.35,14.1,7.8,14.1,5.4],[7.8,10.8,7.8,18.7,15.2],
       [0,18.7,11,18.7,6.1],[3.35,20.2,11,20.2,7.25],[7.8,20.2,7.8,23],[0,17.4,3.35,17.4,1.65]]},
   {id:'agora-north-se',rect:[11,11.1,22,23],court:[15.35,14.7,19.6,19.85],door:16.2,
     partitions:[[15.35,11.1,15.35,23,18.5],[11,14.7,22,14.7,17.9],[11,17.5,15.35,17.5,12.35],
       [19.6,14.7,19.6,19.85,16.2],[15.35,19.85,22,19.85,17.4],
       [19.05,11.1,19.05,14.7],[11,19.85,15.35,19.85,13.1],[19.6,17.65,22,17.65]]},
 ];
+// INTERPRETATION: where household goods stood. The finds Thompson reports
+// (five jar beds, two grills, nine loomweights in the SW house) are built
+// below. Entry: [kind,x,z,turn], block coordinates. E: back to the west wall.
+const E=Math.PI/2,W=-Math.PI/2,S=Math.PI;
+export const northGoods=[
+  {items:[['jars',.85,4.3,E],['stool',1.1,7.1],['louterion',4.2,4.3],['altar',5.7,5.7],
+    ['kline',4.65,.9],['table',5.4,2.2],['chest',7.3,.75,W],['mat',5.7,2.4],
+    ['kline',10.25,5,W],['chest',9,3.95],['table',9,5.6],['shelf',10.63,6.9,W],
+    ['loom',9.4,10.45,S],['basket',8.3,9.9],['stool',9.6,9.5],['pithos',4.3,10.1],['pithos',5.3,10.1]],
+    pots:[['aic-87669',7.3,.56,.75]]},
+  {items:[['jars',20.9,1,W],['chest',19.25,.55],['louterion',19.4,6.8],['altar',17,5.6],
+    ['loom',11.75,4.3,E],['basket',12.6,5],['stool',12.6,3.9],['quern',12,7.45,E],
+    ['kline',12.5,.9],['kline',14.6,.9],['kline',11.7,2.4,E],['table',13,2.1],['table',14.7,2],
+    ['pithos',15.9,10.45],['pithos',16.9,10.45],['jars',18.1,10.2,W],['brazier',15.9,9]],
+    pots:[['aic-84551',17.6,0,1.6,0,.8],['aic-65202',18.55,0,6.6]]},
+  {items:[['stool',2.7,13.3],['brazier',4.6,12],['jars',6.9,11.55],['shelf',5.4,11.22],
+    ['louterion',4,17.9],['altar',6.6,17.3],['pithos',7.1,13.5],
+    ['kline',10.3,13,W],['chest',9,11.55],['table',9.3,13.2],['mat',9.3,16],['kline',10.3,17,W],
+    ['pithos',9.9,22.1],['jars',8.6,22.3,S],['toolbench',5,22.25,S]],
+    pots:[['aic-111044',9,.56,11.55],['aic-4182',8.8,.56,11.55]]},
+  {items:[['jars',20.9,15.3,W],['louterion',18.9,19.1],['altar',17.3,17.4],['brazier',16,15.4],
+    ['kline',12.3,11.85],['kline',14.4,11.85],['kline',11.7,13.5,E],['table',13,13.1],['table',14.5,13],
+    ['loom',11.55,16,E],['basket',12.5,16.7],['stool',12.7,15.4],['chest',13.8,15.2],
+    ['quern',11.7,18.7,E],['pithos',11.75,22.1],['pithos',12.8,22.1],
+    ['kline',21,21.4,W],['chest',19,22.35,S],['jars',16,22.1,E],['shelf',17.6,22.45,S]],
+    pots:[['aic-84551',17.9,0,12.6,.3,.8],['aic-158',13.8,.56,15.2]]},
+];
+// Every wall of the block: [x,z,u,v,door,thickness,exterior,house,shared].
+// door is the coordinate of the opening along the wall.
+export function northWalls(){
+  return northHouses.flatMap(({rect:[x,z,u,v],partitions,door},i)=>{
+    const outside=x===0?.22:21.78,list=[[outside,z,outside,v,door,.44,true,i]];
+    if(!x)list.push([11,z,11,v,null,.45,true,i,true]);
+    if(!z)list.push([x,.22,u,.22,null,.44,true,i]);
+    else list.push([x,22.78,u,22.78,null,.44,true,i],[x,z,u,z,null,.41,true,i]);
+    for(const [x0,z0,x1,z1,gap] of partitions)list.push([x0,z0,x1,z1,gap??null,.33,false,i]);
+    return list;
+  });
+}
+function colliders(i,floorY,minY,maxY){
+  const parts=[];
+  const add=(x,z,halfW,halfD)=>{
+    const [cx,cz]=housePoint(x,z);
+    parts.push({cx,cz,halfW,halfD,rotY:blockYaw,minY,maxY});
+  };
+  for(const [x,z,u,v,door,T,exterior,house] of northWalls()){
+    if(house!==i)continue;
+    const vertical=x===u,a=vertical?z:x,b=vertical?v:u,half=exterior?.6:.52;
+    const pieces=door===null?[[a,b]]:[[a,door-half],[door+half,b]];
+    for(const [s,t] of pieces){
+      if(t-s<.03)continue;
+      if(vertical)add(x,(s+t)/2,T/2,(t-s)/2);else add((s+t)/2,z,(t-s)/2,T/2);
+    }
+  }
+  for(const [kind,x,z,turn=0] of northGoods[i].items){
+    const size=fittingSize[kind];
+    if(!size)continue;
+    const [w,d]=Math.abs(Math.sin(turn))>.7?[size[1],size[0]]:size;
+    add(x,z,w,d);
+  }
+  return parts;
+}
+// The beaten floor under a visitor inside one of the four houses, or null.
+let floors;
+export function northFloor(x,z,ground){
+  const [X,Z]=housePoint(0,0),c=Math.cos(blockYaw),s=Math.sin(blockYaw),dx=x-X,dz=z-Z;
+  const u=dx*c-dz*s,v=dx*s+dz*c;
+  if(u<=0||u>=22||v<=0||v>=23)return null;
+  floors??=northBases(ground).map(b=>b.floorY);
+  const i=northHouses.findIndex(({rect:[a,b,d,e]})=>u>=a&&u<=d&&v>=b&&v<=e);
+  return i<0?null:floors[i];
+}
+
 export function northBases(ground){
   return northHouses.map(({id,door,rect:[x,z,u,v]})=>{
     const [cx,cz]=housePoint((x+u)/2,(z+v)/2);
@@ -41,8 +115,9 @@ export function northBases(ground){
     // refineNorthTerrain cuts the uphill interior below floorY, so keep the
     // doorway threshold at 1-2 low Classical steps (0.30-0.34 m) above lane grade.
     const floorY=Math.min(edge+(id==='agora-north-sw'?.34:.30),Math.max(...heights)+.15);
+    const minY=Math.min(...heights)-.48,maxY=floorY+4.1;
     return {id,cx,cz,floorY,west:x===0,north:z===0,halfW:(u-x)/2,halfD:(v-z)/2,rotY:blockYaw,
-      minY:Math.min(...heights)-.48,maxY:floorY+4.1};
+      minY,maxY,collisionParts:colliders(northHouses.findIndex(h=>h.id===id),floorY,minY,maxY)};
   });
 }
 
@@ -101,11 +176,12 @@ export function buildNorthBlock(ground){
         }
         rocks.pop();
       }else beam(stone(),a,b,base-.04,base+.36,thickness+.015);
-      beam(plaster(),a,b,base+.34,top,thickness,.026);
+      // Plaster is cut square, so no groove shows where coats meet.
+      beam(plaster(),a,b,base+.34,top,thickness,0);
     }
     if(mid===null)return;
     const lintel=base+1.99;
-    beam(plaster(),mid-half,mid+half,lintel+.15,top,thickness);
+    beam(plaster(),mid-half,mid+half,lintel+.15,top,thickness,0);
     beam(timber(),mid-half-.13,mid+half+.13,lintel,lintel+.16,thickness+.05);
     for(const sign of [-1,1]){
       const axis=mid+sign*(half-.055);
@@ -114,7 +190,14 @@ export function buildNorthBlock(ground){
     if(exterior){
       const tread=()=>layer('fieldstone-steps',0x918b7e);
       beam(tread(),mid-half-.09,mid+half+.09,base-2.85,base+.065,thickness+.19,0);
-      for(let k=0;k<7;k++)beam(timber(),mid-.59+k*.17,mid-.424+k*.17,base+.045,lintel,.085,.007);
+      // The leaf stands open inward on its left jamb, ledged and studded.
+      const inward=x<11?1:-1,hinge=z+mid-half+.15;
+      for(let k=0;k<7;k++)boxC(timber(),x+inward*(.24+k*.17),(base+.045+lintel)/2,hinge,
+        .166,lintel-base-.045,.075,.007);
+      for(const y of [.34,1.68]){
+        boxC(timber(),x+inward*.75,base+y,hinge+.052,1.14,.1,.035,.004);
+        for(let k=0;k<7;k++)boxC(layer('forged-iron',0x3d342e),x+inward*(.24+k*.17),base+y,hinge+.074,.028,.028,.014,.004);
+      }
       const direction=x<1?-1:1;
       // The first stone beds into the crossfall of the lane. Set its
       // rise from the lower corner so the uphill end can run into soil.
@@ -175,19 +258,16 @@ export function buildNorthBlock(ground){
     }
   }
   const rotation=group.matrix.clone();
-  northHouses.forEach(({rect:[x,z,u,v],court:[a,b,d,e],partitions,post,door},i)=>{
+  northHouses.forEach(({rect:[x,z,u,v],court:[a,b,d,e],post},i)=>{
     const base=heights[i],high=base+2.955,color=[0xdecaa5,0xe4d4b7,0xcbb28b,0xe2caa0][i];
     const tint=[0xb06e50,0xbb815d,0xa77050,0xad6042][i];
     boxC(layer('earth',0xb49d74),(u+x)/2,base-.14,(z+v)/2,u-x,.28,v-z);
     // One continuous central spine, and one transverse divider per pair.
-    const outside=x===0?.22:21.78;
-    wall(outside,z,outside,v,door,base,high,color,.44,true);
-    if(!x)wall(11,z,11,v,null,base,Math.max(base,heights[i+1])+2.955,color,.45,true);
-    if(!z)wall(x,.22,u,.22,null,base,high,color,.44,true);
-    else wall(x,22.78,u,22.78,null,base,high,color,.44,true);
-    if(z)wall(x,z,u,z,null,base,high,color,.41,true);
-    for(const [x0,z0,x1,z1,gap] of partitions)
-      wall(x0,z0,x1,z1,gap,base,base+2.79,color,.33);
+    for(const [x0,z0,x1,z1,gap,T,exterior,house,shared] of northWalls()){
+      if(house!==i)continue;
+      wall(x0,z0,x1,z1,gap,base,shared?Math.max(base,heights[i+1])+2.955:exterior?high:base+2.79,color,T,exterior);
+    }
+    group.add(furnish(northHouses[i].id,northGoods[i].items,()=>base,5100+i,northGoods[i].pots));
     if(post){
       boxC(stone(),post[0],base+.11,post[1],.43,.22,.43,.018);
       boxC(timber(),post[0],base+1.49,post[1],.215,2.62,.215,.013);

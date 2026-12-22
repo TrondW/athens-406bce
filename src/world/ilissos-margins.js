@@ -5,6 +5,7 @@
 import {BufferGeometry,DoubleSide,Float32BufferAttribute,Mesh,MeshStandardMaterial,
   Object3D,InstancedMesh,Color,DataTexture,LinearFilter,Vector3} from 'three/webgpu';
 import {getPbrSet} from '../materials/pbr_textures.js';
+import {species} from '../plants/species.js';
 import {mulberry32,RNG} from '../core/rng.js';
 import {agraiAbutment} from '../city/agrai.js';
 import {ilissosBoulders} from './ilissos-boulders.js';
@@ -23,36 +24,55 @@ export function sedgeLight(g){
   return g;
 }
 
-// The younger central leaves stand nearly upright. Longer outer ones
-// bend over the water, twisting slightly as they taper and dry. Share
-// each pair of edge points to carry light smoothly round the blade.
+// Conjectural mixed sedges. Keep the original seventeen outer tips
+// and use fewer sections where a leaf stands straight. The twelve
+// slender new blades grow inside that envelope. For the Ilissos fringe.
 export function ilissosSedge(){
-  const rng=new RNG('Ilissos sedge');
+  const rng=new RNG('Ilissos sedge'),plant=species.sedge;
   const positions=[],colors=[],uv=[],indices=[];
-  const foot=new Color(0x385832);
+  const foot=new Color(plant.sheath),straw=new Color(plant.straw);
+  function section(x,y,z,t,w,angle,colour){
+    const k=positions.length/3;
+    for(const side of w?[-1,1]:[0]){
+      positions.push(x-Math.sin(angle)*w*side,y,z+Math.cos(angle)*w*side);
+      const gain=1+.14*side;
+      colors.push(colour.r*gain,colour.g*gain,colour.b*gain);
+      uv.push((side+1)*.5,t);
+    }
+    if(t>0)indices.push(k-2,k-1,k);
+    if(t>0&&w)indices.push(k-1,k+1,k);
+  }
   for(let i=0;i<17;i++){
     const outer=Math.sqrt(i/17),angle=i*2.4+rng.range(-.27,.27);
-    const c=Math.cos(angle),s=Math.sin(angle);
     const width=rng.range(.013,.021),twist=rng.range(-.94,.94);
     const rise=rng.range(.87,1.28)*(1-.35*outer);
     const spread=rng.range(.64,1.24)*outer+.098;
     const age=outer*outer*rng.random();
-    const green=new Color(rng.pick([0x64943e,0x819d3d,0x508644,0x62944a]));
-    const straw=new Color(0xb79a5a);
-    for(let j=0;j<=4;j++){
-      const t=j/4,tip=j===4,k=positions.length/3;
+    const green=new Color(rng.pick(plant.leaf));
+    for(const t of i<6?[0,.68,1]:[0,.41,.75,1]){
       const r=.021+.11*outer+spread*t*(.12+.88*t);
-      const y=rise*t*(2.19-1.22*t-.48*outer*t*t)-(j?0:.085);
-      const w=width*(.95+.35*t-t*t),a=angle+t*twist;
+      const y=rise*t*(2.19-1.22*t-.48*outer*t*t)-(t?0:.085);
+      const w=t===1?0:width*(.95+.35*t-t*t);
       const tint=foot.clone().lerp(green,Math.min(1,2.4*t)).lerp(straw,age*t*t);
-      for(const side of tip?[0]:[-1,1]){
-        positions.push(c*r-Math.sin(a)*w*side,y,s*r+Math.cos(a)*w*side);
-        colors.push(tint.r,tint.g,tint.b);
-        uv.push((side+1)*.5,t);
-      }
-      if(j)indices.push(k-2,k-1,k);
-      if(j&&!tip)indices.push(k-1,k+1,k);
+      section(Math.cos(angle)*r,y,Math.sin(angle)*r,t,w,angle+t*twist,tint);
     }
+    if(i<5)continue;
+    const a=angle+.56+.31*twist;
+    for(const t of [0,.62,1]){
+      const r=.057+spread*t*(.19+.33*t);
+      const y=t?rise*t*(1.38-.58*t+.09*twist):-.085;
+      const tint=foot.clone().lerp(green,Math.min(1,t*1.6)).lerp(straw,.28*age*t);
+      section(Math.cos(a)*r,y,Math.sin(a)*r,t,width*(1-t*t)*.87,a-t*twist,tint);
+    }
+  }
+  // A single old fruiting spike. Its two strips share a narrow axis
+  // all the way from the soil through the leaning brown tip.
+  const stem=new Color(plant.stem);
+  for(const angle of [0,Math.PI/2]){
+    section(0,-.085,0,0,.009,angle,foot);
+    section(.096,.781,.052,.76,.008,angle,stem);
+    section(.116,.843,.06,.89,.018,angle,new Color(plant.fruit[0]));
+    section(.145,.914,.063,1,0,angle,new Color(plant.fruit[1]));
   }
   const g=new BufferGeometry();
   g.setAttribute('position',new Float32BufferAttribute(positions,3));

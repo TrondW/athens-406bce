@@ -28,7 +28,6 @@ test('channel sections preserve all the stone and can cull distant banks from th
     if(frustum.intersectsSphere(bound))drawn+=position.count/3;
   }
   // Neither covered reach should carry loose stone into the street.
-  // Keep the open reaches, Ilissos and Great Drain accounted separately.
   const eridanos=103,ilissos=1428;
   for(const {x,z} of boulderPlaced)if(z<0){
     assert.ok(x<-414||x>-318);
@@ -37,7 +36,7 @@ test('channel sections preserve all the stone and can cull distant banks from th
   assert.equal(boulderPlaced.length,eridanos+ilissos);
   // Seven strips per bank including the two capillary courses. Each
   // open run has four end caps with four triangles per cap.
-  const sides=(1234+70)*2*7*2,ends=4*4*4;
+  const sides=1234*2*7*2,ends=4*4*3;
   assert.equal(total,sides+ends+eridanos*80+ilissos*180);
   assert.ok(drawn<total/2,drawn+' triangles');
 });

@@ -26,9 +26,12 @@ test('the stair flights and theatre apron leave both wagon tracks on the graded 
   // Anchor these runs to the same world positions on the unchanged tail.
   const ring=cartPath(ANCIENT_ROADS.find(r=>r.id==='peripatos'));
   const downstream=(a,b)=>[a,b].map(s=>ring.total-(1210.5087595769694-s));
+  // The head of the workshop street was re-routed below the Tholos (D28).
+  const works=cartPath(ANCIENT_ROADS.find(r=>r.id==='street_of_marble_workers'));
+  const tail=(a,b)=>[a,b].map(s=>works.total-(823.0362-s));
   for(const [roadId,lane,runs] of [
-    ['peripatos',-1.5,[[192,215],[409,430],downstream(1069,1109)]],
-    ['street_of_marble_workers',1.54,[[407,416],[611,684]]],
+    ['peripatos',-1.5,[[409,430]]],
+    ['street_of_marble_workers',1.54,[tail(407,416),tail(611,684)]],
     ['acharnian_road',-2.79,[[30,46]]],
   ]){
     const pre=cartPath(ANCIENT_ROADS.find(r=>r.id===roadId));
@@ -53,7 +56,7 @@ test('the stair flights and theatre apron leave both wagon tracks on the graded 
   // and the oblique crossing of the paved forecourt of Dionysus.
   for(const [roadId,runs] of [
     ['peripatos',[[186,220],[405,434],[555,758],downstream(686,741),downstream(1064,1114)]],
-    ['street_of_marble_workers',[[177,188],[396,420],[606,690]]],
+    ['street_of_marble_workers',[tail(177,188),tail(396,420),tail(606,690)]],
     ['acharnian_road',[[42.62,51]]],
   ]){
     const pre=cartPath(ANCIENT_ROADS.find(r=>r.id===roadId));

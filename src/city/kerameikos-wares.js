@@ -184,5 +184,7 @@ export function dryingYard(floor){
       for(const j of [-1,0,1])pot(.624*j,.125*rnd(),'jar',.747+.09*rnd());
     }
   }
+  // Rounded boxes carry no index and cylinders do. A mixed list cannot merge.
+  for(const g of timber)if(!g.index)g.setIndex([...Array(g.attributes.position.count).keys()]);
   return {timber:mergeGeometries(timber),ware};
 }

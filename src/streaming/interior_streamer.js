@@ -1,4 +1,5 @@
 import {householdPebbles} from './household-pebbles.js';
+import {species} from '../plants/species.js';
 import {nikiasLoom} from './nikias-loom.js';
 import {sampleRail,chestStock,woolBasket,workingLoom} from './loom-stock.js';
 import {loomWarp,loomWeb,warpBundles,shedRod,basketWool,hangingYarn} from './loom.js';
@@ -4378,13 +4379,13 @@ function createSharedInteriorMaterials() {
     incenseWisp: craft.incenseWisp,
     hearthSmokeWisp: craft.hearthSmokeWisp,
     oliveGreen:new THREE.MeshStandardNodeMaterial({
-      color:0x819063,roughness:.72,vertexColors:true,side:THREE.DoubleSide,
+      color:species.olive.leaf[4],roughness:.72,vertexColors:true,side:THREE.DoubleSide,
     }),
     grapeLeafCard:new THREE.MeshStandardNodeMaterial({
-      name:'grape-leaf',map:grapeLeafMap(),color:0x738046,alphaTest:.35,roughness:.87,
+      name:'grape-leaf',map:grapeLeafMap(),color:species.vine.leaf[3],alphaTest:.35,roughness:.87,
       vertexColors:true,side:THREE.DoubleSide,
     }),
-    grapeFruit:new THREE.MeshStandardNodeMaterial({color:0x542d3a,vertexColors:true,roughness:.64}),
+    grapeFruit:new THREE.MeshStandardNodeMaterial({color:species.vine.grape[1],vertexColors:true,roughness:.64}),
     wovenWicker: craft.wovenWicker,
     windowLightShaft: craft.windowLightShaft,
     courtyardSunShaft: craft.courtyardSunShaft,

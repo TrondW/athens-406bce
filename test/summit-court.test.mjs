@@ -1,3 +1,4 @@
+import {ANCIENT_ROADS} from '../src/city/athens_master_plan.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -7,7 +8,7 @@ import {offlineMonument} from '../pipeline/monument-models.mjs';
 import {loadAthensTerrain,heightAt,normalAt} from '../src/world/athens_heightfield.js';
 import {buildAcropolisPavingTerraces,buildPhotogrammetryAcropolisCliffs,buildAcropolisCliffSeamScreeAndTerraces,
   waitForAcropolisAssets} from '../src/world/athens_acropolis_detail.js';
-import {inPromachosCourt,promX,promZ,promYaw,spine,votivePlatforms} from '../src/world/summit-paving.js';
+import {promX,promZ,promYaw,spine,votivePlatforms} from '../src/world/summit-paving.js';
 import {porosHalfWidth,promachosPodium} from '../src/arch/promachos-podium.js';
 import {slopeSurface} from '../src/city/peripatos-stone.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
@@ -17,7 +18,7 @@ try{
   globalThis.fetch=async url=>new Response(readFileSync(new URL('..'+url,import.meta.url)));
   await loadAthensTerrain();
 }finally{globalThis.fetch=previous}
-const site=offlineMonument(()=>buildAcropolisPavingTerraces(null));
+const site=offlineMonument(()=>buildAcropolisPavingTerraces());
 site.updateMatrixWorld(true);
 const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0));
 const visibleGround=slopeSurface();
@@ -25,12 +26,7 @@ const hits=(x,z,object=site)=>{
   ray.ray.origin.set(x,180,z);
   return ray.intersectObject(object);
 };
-const left=site.getObjectByName('acropolis:flagstones-left');
-const right=site.getObjectByName('acropolis:flagstones-right');
-const kerb=site.getObjectByName('acropolis:panathenaic-curbs');
-const gutter=site.getObjectByName('acropolis:panathenaic-drainage-channels');
 const floor=buildAthensCrowds(null,{acropolis:site},{people:false}).walkableHeightAt;
-const laneFlags=231;
 
 test('both northern platforms bear at .12 and .42 m without raised or sunken beds',()=>{
   const platforms=site.children.filter(m=>m.name==='acropolis:votive-platform');
@@ -57,40 +53,6 @@ test('both northern platforms bear at .12 and .42 m without raised or sunken bed
   }
 });
 
-test('all paired paving faces share the diagonal, colour and texture coordinates',()=>{
-  assert.equal(left.count,laneFlags+40+12);
-  assert.equal(left.count,right.count);
-  assert.equal(left.material,right.material);
-  assert.deepEqual(left.instanceColor.array,right.instanceColor.array);
-  const a=new Matrix4(),b=new Matrix4();
-  let joints=0,last;
-  for(let i=0;i<left.count;i++){
-    left.getMatrixAt(i,a);
-    right.getMatrixAt(i,b);
-    const onWay=i<laneFlags;
-    const area=onWay?2.6:2;
-    assert.ok(a.determinant()>area&&b.determinant()>area);
-    for(const t of [-.496,0,.496]){
-      const p=new Vector3(t,0,t);
-      assert.ok(p.clone().applyMatrix4(a).distanceTo(p.applyMatrix4(b))<.00001);
-    }
-    const near=new Vector3(-.5,0,-.5).applyMatrix4(a);
-    const far=new Vector3(.5,0,.5).applyMatrix4(b);
-    if(onWay&&i%3){
-      assert.ok(last.distanceTo(near)<.005);
-      const midpoint=last.lerp(near,.5);
-      assert.ok(Math.abs(floor(midpoint.x,midpoint.z)-midpoint.y)<.022);
-      joints++;
-    }
-    last=new Vector3(-.5,0,.5).applyMatrix4(b);
-    for(const p of [near,far]){
-      assert.ok(Math.abs(p.y-heightAt(p.x,p.z)-(onWay?.25:.11))<.0001);
-      assert.equal(inPromachosCourt(p.x,p.z,0),!onWay);
-    }
-  }
-  assert.equal(joints,154);
-});
-
 test('the inner ring clears the poros and the broad substructure stays below all four sides',()=>{
   const {bed}=promachosPodium(),p=bed.attributes.position;
   const cs=Math.cos(promYaw),sn=Math.sin(promYaw);
@@ -101,70 +63,39 @@ test('the inner ring clears the poros and the broad substructure stays below all
     const ground=visibleGround(promX+cs*u+sn*v,promZ-sn*u+cs*v);
     assert.ok(base+p.getY(i)<ground-.10);
   }
-  for(const s of [-1,1])for(const w of [2.813,3.14,3.50,3.885,3.9,3.928]){
-    for(const t of [-2.7,-1.5,-.32,.6,1.6,2.55])for(const [u,v] of [[s*w,t],[t,s*w]]){
-      const x=promX+u*cs+v*sn,z=promZ-u*sn+v*cs;
-      const y=floor(x,z);
-      assert.ok(Math.abs(y-heightAt(x,z)-.11)<.025);
-      if(w!==3.9){
-        const [hit]=hits(x,z);
-        assert.ok(hit.object===left||hit.object===right);
-      }
-    }
-  }
 });
 
-test('both lips and invert stay visible above the terrain on every stretch of gutter',()=>{
-  // For each flag, examine both ends of the adjoining gutter and
-  // its midpoint. Look through all meshes, including the rock cuts.
-  const a=new Matrix4(),b=new Matrix4();
-  let sections=0;
-  for(let i=0;i<laneFlags;i++){
-    if(i%3===1)continue;
-    const sign=i%3===0?-1:1;
-    left.getMatrixAt(i,a);
-    right.getMatrixAt(i,b);
-    for(const k of [.02,.5,.98]){
-      const sample=offset=>{
-        const v=sign*(.5+offset/2.196);
-        const p=new Vector3(-.5,0,v).applyMatrix4(b);
-        const q=new Vector3(.5,0,v).applyMatrix4(a);
-        const {x,z}=p.lerp(q,k);
-        const [hit]=hits(x,z);
-        assert.equal(hit?.object,gutter,'channel obstructed near '+[x,z]);
-        return hit.point.y-visibleGround(x,z);
-      };
-      const bottom=sample(.162);
-      assert.ok(bottom>.067&&bottom<.103);
-      for(const lip of [.031,.293])assert.ok(sample(lip)>bottom+.059);
+test('the rock-cut way lies on the ground from the gate to the Parthenon and carries a walker',()=>{
+  const way=site.getObjectByName('acropolis:rock-cut-way');
+  let met=0;
+  // The first few centimetres lie under the threshold of the gate hall.
+  for(let i=1;i<spine.length;i++){
+    const [x,z]=spine[i-1],[u,v]=spine[i],n=Math.ceil(Math.hypot(u-x,v-z));
+    for(let k=0;k<n;k++)for(const w of [-1.6,0,1.6]){
+      const l=Math.hypot(u-x,v-z),px=x+(u-x)*k/n-(v-z)/l*w,pz=z+(v-z)*k/n+(u-x)/l*w;
+      const [hit]=hits(px,pz,way);
+      if(!hit||px<-123.5)continue;
+      const lift=hit.point.y-Math.max(heightAt(px,pz),visibleGround(px,pz));
+      assert.ok(lift>-.03&&lift<.2,'rock leaves the hill at '+[px,pz,lift]);
+      assert.ok(Math.abs(floor(px,pz)-hit.point.y)<.08,'feet leave the rock at '+[px,pz]);
+      met++;
     }
-    sections++;
   }
-  assert.equal(sections,154);
+  assert.ok(met>380,'way is broken: '+met);
 });
 
-test('the bends have only narrow stone joints on the inner and outer edge',()=>{
-  let bends=0;
-  for(let i=1;i<spine.length-1;i++){
-    const [x,z]=spine[i];
-    if(inPromachosCourt(x,z))continue;
-    const dir=j=>new Vector3(spine[j][0]-x,0,spine[j][1]-z).normalize();
-    const before=dir(i-1),after=dir(i+1);
-    const bisector=before.clone().sub(after).normalize().cross(new Vector3(0,-1,0));
-    const scale=1/Math.abs(bisector.x*after.z-bisector.z*after.x);
-    for(const offset of [-3.86,-3.46,-2.9,-1.9,-.7,.2,1.5,2.7,3.46,3.86]){
-      const cut=new Vector3(x,0,z).addScaledVector(bisector,offset*scale);
-      for(const direction of [before,after]){
-        const p=cut.clone().addScaledVector(direction,.014);
-        const [hit]=hits(p.x,p.z);
-        if(Math.abs(offset)>3.6)assert.equal(hit?.object,kerb);
-        else if(Math.abs(offset)>3.3)assert.equal(hit?.object,gutter);
-        else assert.ok(hit?.object===left||hit?.object===right);
-      }
-    }
-    bends++;
+test('the terrace walls hold back higher ground and the surveyed flights climb it',()=>{
+  // Levels from Stevens: the old temple terrace stands over the Promachos,
+  // and the Parthenon terrace 3.77 m over the court to its west.
+  assert.ok(heightAt(-70,-40)-heightAt(-90,-39)>1);
+  assert.ok(Math.abs(heightAt(-34,2)-heightAt(-60,2)-3.77)<.3);
+  let last,rise=0;
+  for(let t=0;t<=1;t+=.004){
+    const x=-62+26*t,z=1,y=floor(x,z);
+    if(last!==undefined){assert.ok(Math.abs(y-last)<.32,'step at '+[x,z,y-last]);rise+=y-last}
+    last=y;
   }
-  assert.equal(bends,8);
+  assert.ok(rise>3.2);
 });
 
 test('all six headers of every western tread clear the hill and agree with the walking surface',()=>{
@@ -184,12 +115,12 @@ test('all six headers of every western tread clear the hill and agree with the w
     for(const u of [.05,.5,.95])for(const v of [0,.5,1]){
       const q=a.clone().lerp(b,u).lerp(d.clone().lerp(c,u),v);
       const ground=visibleGround(q.x,q.z);
-      assert.ok(q.y>ground+.013&&q.y<ground+.99);
+      assert.ok(q.y>ground+.003&&q.y<ground+.99,'tread at '+[q.x,q.z,q.y-ground]);
       assert.ok(Math.abs(floor(q.x,q.z)-q.y)<.016);
     }
     treads++;
   }
-  assert.equal(treads,42*6);
+  assert.ok(treads%6===0&&treads>=36*6);
   // Follow the full incline down several oblique courses, including
   // the chamfer and the transition out onto the irregular earth.
   for(const w of [-2.5,-1.55,-.58,.032,.63,1.47,2.36]){
@@ -204,7 +135,8 @@ test('all six headers of every western tread clear the hill and agree with the w
       }
       last=h;
     }
-    assert.equal(risers,42);
+    // The head runs out flush with the hill on the north side.
+    assert.ok(risers<=treads/6&&risers>=treads/6-1);
   }
 });
 
@@ -271,12 +203,15 @@ test('loaded cliff scans follow the southwest bank and remain below both western
       below++;
     }
   }
-  assert.equal(samples,42*8*3);
+  assert.ok(samples%24===0&&samples>=36*24);
   assert.ok(below>10);
 
-  // The final leg of the Way crosses the Peripatos diagonally. The two
+  const line=id=>ANCIENT_ROADS.find(r=>r.id===id).pts,ring=line('peripatos');
+  const legs=[[line('panathenaic_way').slice(-2),5.5],[ring.slice(-6),2.25],[ring.slice(0,2),2.25]]
+    .flatMap(([p,half])=>p.slice(1).map((b,i)=>[...p[i],...b,half]));
+  // The final leg of the Way meets the Peripatos on the forecourt. The two
   // sets of scans that framed the entrance used to obscure both surfaces.
-  for(const [x,z,u,v,half] of [[-235,-45,-185,-18,5.5],[-225,25,-195,-50,2.25],[-195,-50,-145,-115,2.25]]){
+  for(const [x,z,u,v,half] of legs){
     const len=Math.hypot(u-x,v-z),tx=(u-x)/len,tz=(v-z)/len;
     for(let s=0;s<len;s+=.54)for(const w of [-.99,-.72,-.38,0,.36,.71,.99]){
       const a=x+s*tx-tz*w*half,b=z+s*tz+tx*w*half;

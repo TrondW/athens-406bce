@@ -61,7 +61,8 @@ test('the fitted plots and street approaches clear streets, public reservations 
   }
   const point=new Vector3(),kinds=new Set();
   root.traverse(mesh=>{
-    if(!mesh.isMesh)return;
+    // Household goods are checked in excavated-homes.test.mjs.
+    if(!mesh.isMesh||mesh.name.includes(':fittings:'))return;
     const {position,normal,color,uv}=mesh.geometry.attributes;
     for(const attr of [position,normal,color,uv])assert.ok(attr.array.every(Number.isFinite),mesh.name);
     kinds.add(classifyFinish(mesh.material,mesh));
@@ -82,7 +83,7 @@ test('both courtyards are open and their earthen floors sit above the actual ter
     for(let u=a[0]+.68;u<b[0]-.68;u+=.43)for(let v=a[1]+.68;v<d[1]-.68;v+=.43){
       const [x,z]=industrialPoint(u,v);
       const ray=new Raycaster(new Vector3(x,level+8,z),new Vector3(0,-1,0));
-      const [hit]=ray.intersectObject(root,true);
+      const [hit]=ray.intersectObject(root,true).filter(h=>!h.object.name.includes(':fittings:'));
       assert.ok(hit?.object.name.endsWith('beaten-earth'),hit?.object.name);
       assert.ok(hit.point.y>soil(x,z)+.18);
     }

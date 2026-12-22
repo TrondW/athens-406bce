@@ -1,12 +1,14 @@
 // The two tilled plots outside the Dipylon. Each plant owns its shoots and
 // fruit, but all vines share the same four batches before spatial culling.
 import * as T from 'three/webgpu';
+import {species} from '../plants/species.js';
 import {RNG} from '../core/rng.js';
 import {heightAt} from '../world/athens_heightfield.js';
 import {terrainSurface} from '../world/ground-dressing.js';
 
 const up = new T.Vector3(0, 1, 0);
 const tau = Math.PI * 2;
+const {vine} = species;
 
 let leafTexture;
 export function grapeLeafMap() {
@@ -169,10 +171,10 @@ export function buildVineyard(roads) {
 
   function bunch(p) {
     const ripe = rng.random();
-    const shade = new T.Color(0x392337).lerp(new T.Color(0x685067), ripe*.71);
-    if (ripe < .12) shade.set(0x89934a);
+    const shade = new T.Color(vine.grape[2]).lerp(new T.Color(vine.grape[0]), ripe);
+    if (ripe < .12) shade.set(vine.unripe);
     const stalk = p.clone().add(new T.Vector3(.018,-.087,.028));
-    cane(p, stalk, .005, 0x78622f);
+    cane(p, stalk, .005, vine.stalk);
     const offset = rng.random()*tau, size = rng.range(.016,.022);
     for (let i = 0; i < 7; i++) {
       const ring = Math.floor(i/3);
@@ -219,14 +221,14 @@ export function buildVineyard(roads) {
         dummy.translateZ(litter.range(.08,.55));
         dummy.rotateX(-Math.PI/2);
         dummy.scale.set(size,size,.04);
-        add(leaves,new T.Color(litter.pick([0x85632e,0x69512e,0xb59455,0x726134])));
+        add(leaves,new T.Color(litter.pick(vine.fallen)));
       }
       const root = foot.clone().addScaledVector(along,rng.range(.14,.33));
       const knee = base.clone().addScaledVector(along,rng.range(.11,.29)).addScaledVector(up,.39);
       const fork = base.clone().lerp(pole,rng.range(.57,.77));
-      cane(root, knee, .067, 0x523821);
+      cane(root, knee, .067, vine.wood);
       cane(knee, fork, .049, 0x47301e);
-      const shade = new T.Color(0x42592a).lerp(new T.Color(0x768234),.42*rowTint + .58*rng.random());
+      const shade = new T.Color(vine.leaf[0]).lerp(new T.Color(vine.leaf[4]),.42*rowTint + .58*rng.random());
       for (const sign of [-1,1]) {
         const arm = fork.clone().addScaledVector(along,sign*rng.range(.65,1.08)*growth)
           .addScaledVector(up,rng.range(.03,.34)).addScaledVector(across,rng.range(-.26,.26));
@@ -248,7 +250,7 @@ export function buildVineyard(roads) {
             // Broader lower leaves shelter the fruit. New shoots emerge
             // gold at their tips and present a narrower profile.
             dummy.scale.set(size*(1.22-.29*t),size*(1.17-.22*t),size*(.87+.24*Math.sin(angle)));
-            const tint = rng.chance(.037) ? new T.Color(0xac8038) : shade.clone();
+            const tint = rng.chance(.037) ? new T.Color(vine.autumn) : shade.clone();
             tint.r*=.94+.42*t*t;
             tint.b*=.9+.23*t;
             add(leaves,tint.multiplyScalar((.60+.77*t)*rng.range(.75,1.28)));

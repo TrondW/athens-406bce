@@ -1,3 +1,4 @@
+import {slopeSurface} from '../src/city/peripatos-stone.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -16,7 +17,11 @@ import {ANCIENT_ROADS,ANCIENT_STREAMS,HISTORIC_GATES,THEMISTOCLEAN_WALL_RING,
 import {gateCarts} from '../src/city/barrow.js';
 import {gateYard} from '../src/city/gate-shelter.js';
 import {streetSegments} from '../src/city/house-approaches.js';
-import {residentialPaths,directPoints} from '../src/city/residential-paths.js';
+import {residentialPaths as traced,directPoints as traceEnds} from '../src/city/residential-paths.js';
+import {stillWalked} from '../src/city/residential-reserves.js';
+import {inQuarter} from '../src/city/city-plan.js';
+// Trails to houses that gave way to the plan are no longer walked.
+const residentialPaths=traced.filter(stillWalked),directPoints=traceEnds.filter(p=>!inQuarter(...p,12));
 import {promenadeReserves} from '../src/city/road-sections.js';
 import {curtainBases} from '../src/city/wall-margin.js';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
@@ -43,7 +48,8 @@ test('secondary trees and shrubs have both levels of detail, including the far s
     this.loadAsync(url).then(ok,fail);
   });
   const core=terrainSurface(buildAtticaCoreGeometry().attributes.position,heightAt);
-  const soil=(x,z)=>atticaGround(x,z,core);
+  let cutBank;
+  const soil=(x,z)=>{const y=atticaGround(x,z,core);return Number.isFinite(y)?y:(cutBank??=slopeSurface())(x,z)};
   const flora=offlineMonument(()=>buildAtticaFlora(core));
   await waitForFloraModels();
   await t.test('solid trunks clear the entire width of residential paths and direct entrances',t=>{
@@ -213,6 +219,7 @@ test('secondary trees and shrubs have both levels of detail, including the far s
   await t.test('both crowns of the Mouseion plane leave the white courtyard house clear',()=>{
     const {placements,archetypes}=prepareNeighborhoodPlan();
     const p=placements[16].find(p=>Math.hypot(p.x+414.666,p.z-341.789)<.02);
+    if(!p)return t.diagnostic('the courtyard house gave way to a planned plot');
     const local=new Matrix4().makeRotationY(p.rotY)
       .scale(new Vector3(p.scaleX,p.scaleY,p.scaleZ)).setPosition(p.x,p.y,p.z).invert();
     const wall=archetypes[16].wall.boundingBox;
@@ -406,10 +413,11 @@ test('secondary trees and shrubs have both levels of detail, including the far s
         assert.equal(flags&mask,0);
         parts.set(key,flags|mask);
         if(mask===2){
-          const h=soil(x,z);
+          const h=atticaGround(x,z,core);
           // A shelf on the sculpted cliff does not share the grid height.
           if(Number.isFinite(h))assert.ok(y<=h+.01);
-          else if(y>heightAt(x,z)+.01){
+          // The banks cut for the ring road are drawn off the grid too.
+          else if(y>heightAt(x,z)+.01&&y>soil(x,z)+.01){
             down.ray.origin.set(x,y+.5,z);
             assert.ok(down.intersectObject(cliff).some(hit=>{
               const depth=hit.point.y-y;

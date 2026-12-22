@@ -211,11 +211,11 @@ export const SHOTS = [
   {
     id: 32, batch: 2, district: 'Agora',
     name: 'The council houses from the south square',
-    posXZ: [-410, -387], dy: 1.67, targetXZ: [-418.7, -401], tdy: 3.532, fov: 54, hour: 13.5,
+    posXZ: [-407, -390.6], dy: 1.67, targetXZ: [-418.7, -401], tdy: 3.532, fov: 54, hour: 13.5,
   },
   {
     id: 33, batch: 2, district: 'Agora',
-    name: 'Tholos, east doors and circular steps',
+    name: 'Tholos, the east door from its yard',
     posXZ: [-401, -370.5], dy: 1.67, targetXZ: [-408.8514, -374.2153], tdy: 4.37, fov: 51, hour: 8.6,
   },
   {

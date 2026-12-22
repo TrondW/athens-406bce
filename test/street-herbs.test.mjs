@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {Group,Matrix4,PerspectiveCamera,ShaderLib,Vector3} from 'three';
+import {Color,Group,InstancedMesh,MeshStandardMaterial,Texture,Matrix4,PerspectiveCamera,ShaderLib,Vector3} from 'three';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
 import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
 import {createGroundDressing,seatGroundTile,springVerge,terrainSurface} from '../src/world/ground-dressing.js';
@@ -10,8 +10,64 @@ import {buildGroundTile,TILE} from '../src/world/ground-dressing-plan.js';
 import {plantingClearance} from '../src/world/house-clearance.js';
 import {DIPYLON,isCivicOrWaterExcluded,isInsideThemistocleanWall,queryNearestRoad} from '../src/city/athens_master_plan.js';
 import {selectForGL} from '../src/world/tree-batches.js';
+import {gardenTone} from '../src/world/garden-season.js';
+import {streetGrass} from '../src/world/street-herbs.js';
+import {buildIvyCurtainGeometry,buildVineCurtainGeo} from '../src/plants/curtains.js';
 import {alleyPlanting} from '../src/city/alley-planting.js';
 import {terraceMargins} from '../src/city/house-margins.js';
+
+// The worker multiplies the linear garden pigment by a per-shoot gain.
+function matchesGarden(r,g,b,shade){
+  for(const draw of [.125,.375,.625,.875]){
+    const c=new Color(gardenTone(shade,draw,0).tint);
+    const gain=g/c.g;
+    if(gain>.709&&gain<1.251&&Math.abs(r-c.r*gain)<1e-5&&Math.abs(b-c.b*gain)<1e-5)return true;
+  }
+  return false;
+}
+
+test('only roots along the shaded face take the sheltered August palette',()=>{
+  for(const rotY of [0,Math.PI/2,Math.PI,.3]){
+    const cx=-450,cz=-310,footings=[{cx,cz,rotY,halfW:3,halfD:3}];
+    let dry=0,sheltered=0;
+    for(let seed=0;seed<20;seed++){
+      const roots=streetGrass({ix:-23,iz:-16,seed,footings},20,[],()=>100,()=>false);
+      for(let i=0;i<roots.length;i+=8){
+        const [x,z,,,,r,g,b]=roots.subarray(i,i+8);
+        if(matchesGarden(r,g,b,false)){dry++;continue}
+        assert.ok(matchesGarden(r,g,b,true));
+        const a=rotY===Math.PI/2?0:rotY%Math.PI;
+        const across=(x-cx)*Math.cos(a)-(z-cz)*Math.sin(a);
+        const north=-(x-cx)*Math.sin(a)-(z-cz)*Math.cos(a);
+        assert.ok(Math.abs(across)<=3&&north>3&&north<4.6);
+        sheltered++;
+      }
+    }
+    assert.ok(dry>sheltered&&sheltered>0);
+  }
+});
+
+test('ivy and grape foliage flex below a fixed rail while upright grass stays rooted',()=>{
+  const gl=createGLFinishes();
+  for(const [name,shape] of [['athens-climbing-grapevines-mat',buildVineCurtainGeo],['athens-hedera-ivy',buildIvyCurtainGeometry]]){
+    const geometry=shape(),source=new MeshStandardMaterial({name,map:new Texture(),alphaTest:.4});
+    const mesh=new InstancedMesh(geometry,source,1);
+    const mat=gl.convert(source,mesh),shader={...ShaderLib.standard,uniforms:{}};
+    mat.onBeforeCompile(shader);
+    assert.equal(mat.map,source.map);
+    assert.equal(mat.alphaTest,.4);
+    assert.match(mat.customProgramCacheKey(),/leaf\/hangingLeaf/);
+    assert.match(shader.vertexShader,/smoothstep\(0\.,1\.8,\.08-position.y\)/);
+    geometry.computeBoundingBox();
+    assert.ok(Math.abs(geometry.boundingBox.max.y-.08)<1e-6&&geometry.boundingBox.min.y<-.8);
+    source.name='ordinary-grass';
+    const other={...ShaderLib.standard,uniforms:{}};
+    gl.convert(source.clone(),mesh).onBeforeCompile(other);
+    assert.match(other.vertexShader,/smoothstep\(0\.,1\.4,position.y\)/);
+    mesh.dispose();source.map.dispose();source.dispose();geometry.dispose();
+  }
+  gl.dispose();
+});
 
 const {fetch}=globalThis;
 try{
@@ -95,7 +151,7 @@ test('street grass groups follow the terrain and stay outside curbs, stairs and 
         assert.ok(isInsideThemistocleanWall(u,v)&&!isCivicOrWaterExcluded(u,v));
         assert.ok(queryNearestRoad(u,v).clearance>.36+.44*spread);
         assert.ok(open(u,v,.44*spread-.0001));
-        assert.ok(mesh.instanceColor.getY(i)>mesh.instanceColor.getX(i));
+        assert.ok(matchesGarden(mesh.instanceColor.getX(i),mesh.instanceColor.getY(i),mesh.instanceColor.getZ(i),false));
         assert.ok(Math.abs(soil(u,v)-pose.elements[13])<1e-4);
         if(Math.hypot(u-x,v-z)<15)near++;
         for(let k=0;k<p.count;k++)if(p.getY(k)<0){
@@ -105,7 +161,8 @@ test('street grass groups follow the terrain and stay outside curbs, stairs and 
       }
       mesh.updateMatrixWorld();
     }
-    assert.ok(near>90,[x,z,near].join(' '));
+    assert.ok(near>30, // fewer verges since the quarter was planned (D19)
+      [x,z,near].join(' '));
     const eye=new PerspectiveCamera(48,16/9,.05,2500);
     eye.position.set(x,heightAt(x,z)+1.64,z);
     for(const dir of [0,1.57,3.14,4.71]){
@@ -125,7 +182,7 @@ test('street grass groups follow the terrain and stay outside curbs, stairs and 
   grass.dispose();
 });
 
-test('flowering crowns retain canopy normals when the drift is compacted around an obstacle',()=>{
+test('late-summer crowns retain canopy normals when the drift is compacted around an obstacle',()=>{
   const t=tile(-23,-16),data=buildGroundTile(t),flat=()=>68;
   const {anchors,firstHerb}=data;
   assert.ok(firstHerb>1&&anchors.length/3>firstHerb+1);
@@ -138,12 +195,13 @@ test('flowering crowns retain canopy normals when the drift is compacted around 
   assert.equal(stones.count,plants.start);
   assert.equal(plants.materialIndex,1);
   assert.equal(plants.count+plants.start,p.count);
-  let petals=0;
+  let husks=0;
   for(let i=plants.start;i<p.count;i++){
     assert.ok(n.getY(i)>.23);
-    if(c.getX(i)>c.getY(i)||c.getZ(i)>c.getY(i))petals++;
+    if(c.getX(i)>1.6*c.getY(i))husks++;
+    assert.ok(c.getZ(i)<c.getY(i));
   }
-  assert.ok(petals>10);
+  assert.ok(husks>10);
   g.dispose();
 });
 
@@ -164,7 +222,7 @@ test('a swept landing, raised step or permanent obstacle keeps the whole plant o
   assert.equal(count({collisionWorld:{resolveCapsule:()=>({hitCount:1,hitTag:'traffic:cart'})}}),normal);
 });
 
-test('street tufts and flowering crowns stream with the wind shader and release on travel',t=>{
+test('street tufts and late-summer crowns stream with the wind shader and release on travel',t=>{
   const previous=globalThis.Worker,queue=[];
   globalThis.Worker=class {
     postMessage(job){queue.push(()=>this.onmessage({data:buildGroundTile(job)}))}

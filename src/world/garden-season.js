@@ -1,9 +1,8 @@
 // Late-summer colour states for the city's inferred plots. A sheltered
 // tuft may still have dry heads. Rich greens on exposed ground require
 // both a nearby modelled water source and a favourable tending draw.
-const straw=[0xbda860,0xb2a65a,0xaaa358,0x9fa257];
-const shelter=[0x65883e,0x729348,0x879d4e,0x999f56];
-const tended=[0x6d9a41,0x729347,0x91ae52,0x7a9835];
+import {species} from '../plants/species.js';
+const {straw,shelter,tended}=species.verge;
 export const gardenReach=36;
 
 // The distance is a straight-line opportunity for hand carrying, not

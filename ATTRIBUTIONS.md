@@ -6,6 +6,10 @@ All source code, procedural geometry/architecture generators, shaders, pipeline 
 
 This project is forked from [`Leonxlnx/athenaion`](https://github.com/Leonxlnx/athenaion) (Copyright © 2026 Leon Lin, MIT License).
 
+## Fire and smoke
+
+The WebGL hearths use a custom [OpenEmber v0.23.0](https://github.com/opencodepers/openember/tree/v0.23.0) simulation. Copyright © 2026 The OpenEmber authors. The [MIT license](tools/openember/LICENSE) accompanies the adapted code. The [offline recipe](tools/openember/bake.mjs) adapts the emitter example and campfire ring preset. The volume reader follows `openember-io/src/vdb.rs`. Smoke adapts `openember-gpu/src/solver/noise.wgsl` and `openember-render/src/raymarch.wgsl`. Oil flames and embers use the blackbody ramp from `openember-render/src/look.wgsl`. Athens ships its own packed temperature field, without the desktop application.
+
 ## Strict Separation of External Assets & Datasets
 
 To keep this repository **100% MIT-licensed** while supporting the highest possible archaeological fidelity (including optional non-commercial bare-earth elevation models, museum photogrammetry scans, and Classical literary corpora):

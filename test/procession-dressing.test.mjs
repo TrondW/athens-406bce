@@ -132,9 +132,6 @@ test('the Agora shoulders retain gravel without later continuous stone kerbs',()
       assert.equal(ray.intersectObject(kerbs,true).length,0);
     }
   }
-  // Retain the independent kerb along the west edge of the square.
-  ray.ray.origin.set(-397.2,heightAt(-397.2,-402)+2,-402);
-  assert.ok(ray.intersectObject(kerbs,true).length);
 });
 
 test('olive sprays and fillets attach to their poles and clear the procession',()=>{
@@ -312,7 +309,7 @@ test('neither the southeast booths nor their guy ropes intersect the courtyards'
     const [w,d]=stallBearings[type];
     const a={x,z,r:rotY,w:w*.5+.52,d:d*.5+.45};
     for(const {cx,cz,rotY:r,halfW,halfD} of houseColliders){
-      if(Math.hypot(cx-x,cz-z)>Math.hypot(halfW,halfD)+4)continue;
+      if(Math.hypot(cx-x,cz-z)>Math.hypot(halfW,halfD)+30)continue;
       const b={x:cx,z:cz,r,w:halfW,d:halfD};
       // A separating axis leaves the entire rectangle including the pegs outside the wall.
       function overlap(angle){
@@ -320,7 +317,7 @@ test('neither the southeast booths nor their guy ropes intersect the courtyards'
         return Math.abs((cx-x)*Math.cos(angle)-(cz-z)*Math.sin(angle))-extent(a)-extent(b);
       }
       const clearance=Math.max(...[a.r,b.r,a.r+Math.PI/2,b.r+Math.PI/2].map(overlap));
-      assert.ok(clearance>.04,'house overlaps the booth at '+[x,z]);
+      assert.ok(clearance>.04,'house overlaps the booth at '+[x,z]+' '+[cx,cz,halfW,halfD]);
       checked++;
     }
   }
@@ -370,8 +367,8 @@ test('the western climb follows the contours and leaves both wheel paths on grav
   const {walkableHeightAt:walk}=buildAthensCrowds(null,{roads},{people:false});
   const audit={steps:0,flights:0,minTread:Infinity,minRiser:Infinity,maxTread:0,maxRiser:0};
   const stone=climbStones(road,audit);
-  assert.equal(audit.flights,4);
-  assert.ok(audit.steps>=150&&audit.minTread>.33);
+  assert.equal(audit.flights,3);
+  assert.ok(audit.steps>=170&&audit.minTread>.33);
   assert.ok(audit.minRiser>=.17&&audit.maxRiser<=.20);
   const {position:p,normal}=stone.attributes;
   const pt=i=>new T.Vector3().fromBufferAttribute(p,i);
@@ -405,29 +402,8 @@ test('the western climb follows the contours and leaves both wheel paths on grav
   }
 });
 
-import {ringTurn} from '../src/city/peripatos-turn.js';
-
-test('the ring road descends across its seam without trapping a walker or losing a tread',()=>{
-  const ring=ANCIENT_ROADS.find(r=>r.id==='peripatos'),at=ringTurn(ring);
-  const {walkableHeightAt:walk,group}=buildAthensCrowds(null,{roads},{people:false});
-  const world=new AthensCollisionWorld();
-  world.populateMonumentsAndProps();
-  world.populateStreetObstacles(group.userData.streetObstacleColliders);
-  // Include the approach where the previous stair met the hillside with
-  // an exposed ledge. Sample both directions' outer lanes and the centre.
-  for(const w of [-1.425,-1.26,-.81,0,.81,1.26,1.425]){
-    let prev,steps=0;
-    for(let i=-950;i<=1100;i++){
-      const s=-19+i*.04,q=at(s),x=q.x+q.rx*w,z=q.z+q.rz*w,h=walk(x,z);
-      if(s>=-19)assert.equal(world.resolveCapsule(x,z,h).hitTag,null);
-      if(prev!==undefined){
-        assert.ok(Math.abs(h-prev)<.207,'ledge at '+[x,z,h-prev]);
-        if(prev-h>.12)steps++;
-      }
-      prev=h;
-    }
-    assert.equal(steps,77);
-  }
+test('a walker keeps to one shoulder where the ring road closes on itself',()=>{
+  const ring=ANCIENT_ROADS.find(r=>r.id==='peripatos');
   // Traversing the closed polyline must not change a walker's shoulder
   // position abruptly as its fractional position wraps back to zero.
   const cum=[0];

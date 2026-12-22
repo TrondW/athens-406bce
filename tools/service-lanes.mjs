@@ -1,3 +1,4 @@
+import {serviceAtlasMatches} from '../docs/coordination/evidence/service-atlas-binding.mjs';
 // Diagnostic only. Never add these straight probes to the walking network.
 // Run via node tools/service-walk.mjs --lane-probes --carts
 import assert from 'node:assert/strict';
@@ -47,7 +48,8 @@ export function probeLanes({walker,traffic,walkableHeightAt,read,signature,print
   const register=JSON.parse(read(file));
   assert.deepEqual(register.sources,binding.sources);
   assert.equal(binding.atlas,register.sources['docs/Reconstruction.html']);
-  for(const path of ['docs/Reconstruction.html','src/city/residential-paths.js','out/reconstruction/residential-paths.json']){
+  assert.ok(serviceAtlasMatches(binding.atlas,signature('/docs/Reconstruction.html')),'Stale lane evidence, docs/Reconstruction.html');
+  for(const path of ['src/city/residential-paths.js','out/reconstruction/residential-paths.json']){
     assert.equal(signature('/'+path),register.sources[path],'Stale lane evidence, '+path);
   }
   const rows=candidates(register);

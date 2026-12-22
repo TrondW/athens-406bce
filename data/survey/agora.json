@@ -232,8 +232,30 @@
     "uncertainty": 12,
     "locate": "East lane immediately south of the southeast entrance.",
     "plan": "No hole in the walk surface. Test the 1.10 × 1.70 m cut against the threshold survey.",
-    "date": "The contemporary fill range leaves the covering date uncertain.",
-    "decision": "unresolved",
+    "date": "Exclude an open pit in 406. M 17:7 at Φ 54/ΛΓ dates to ca. 450–425 BCE with no recorded reuse after dumping. This deposit-specific chronology outweighs Thompson’s late-fifth grouping. Exact sealing year, surface and function unknown. Keep the 1.70 m interior separate from the approximate 2 m pit length.",
+    "decision": "excluded",
+    "sources": [
+      {
+        "title": "Agora Excavations, M 17:7",
+        "locator": "Φ 54/ΛΓ, fill chronology and disuse",
+        "url": "https://www.agathe.gr/id/agora/deposit/m%2017%3A7"
+      },
+      {
+        "title": "Agora Excavations, Φ-7",
+        "locator": "pp. 1253–54, east slab and Φ 793",
+        "url": "https://www.agathe.gr/id/agora/notebookpage/%CE%A6-7-32?size=full"
+      },
+      {
+        "title": "Agora Excavations, P 25896",
+        "locator": "Φ 793, deposit M 17:7",
+        "url": "https://www.agathe.gr/id/agora/object/p%2025896"
+      },
+      {
+        "title": "M. L. Lawall, Hesperia 69 (2000)",
+        "locator": "p. 26, no. 8, fig. 3, P 25896",
+        "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/148365.pdf#page=24"
+      }
+    ],
     "geometry": [
       [
         -310.27,
@@ -523,13 +545,28 @@
     "uncertainty": 34,
     "locate": "Shear 1971 p. 266 places the later house about 50 m west of the rising Way. Register the group there against the modeled ascent. Shear 1973 figs. 4–5 set relative order only.",
     "plan": "Test the earlier gutter about seven metres west of the later alley. Omit the later through route.",
-    "date": "An earlier alignment relative to fourth-century amalgamation does not date initial use.",
-    "decision": "unresolved",
+    "date": "The first fifth-century houses G and J frame a probable north–south alley about 2.20 m wide with a curved western gutter. Compatible as a local trace in 406 BCE. No early road metal, exact use date, endpoints or Upper South Road connection established. Exclude the fourth-century move 7 m east, 2.50 m passage and 0.55 m poros drain. Q20 and Q21 conflict. Retain 34 m uncertainty.",
+    "decision": "compatible",
     "sources": [
       {
         "title": "Shear, Hesperia 40 (1971), excavations of 1970",
         "locator": "p. 266, location of the overlying house in relation to the Panathenaic Way",
         "url": "https://www.ascsa.edu.gr/uploads/media/hesperia/147527.pdf#page=26"
+      },
+      {
+        "title": "Agora Excavations, Section Ω, 1971",
+        "locator": "p. 22 · House J and floor lots Ω 511 and 517",
+        "url": "https://www.agathe.gr/id/agora/reportpage/1971-%CE%A9-25"
+      },
+      {
+        "title": "Agora Excavations, Section Ω, 1971",
+        "locator": "p. 23 · Two alley phases and gutters",
+        "url": "https://www.agathe.gr/id/agora/reportpage/1971-%CE%A9-26"
+      },
+      {
+        "title": "Agora Excavations, Section Ω, 1971",
+        "locator": "p. 24 · Fifth-century association and fourth-century realignment",
+        "url": "https://www.agathe.gr/id/agora/reportpage/1971-%CE%A9-27"
       }
     ],
     "geometry": [
@@ -1118,7 +1155,7 @@
     "id": "agora-piraeus",
     "precision": "fitted",
     "uncertainty": 28,
-    "locate": "Run from the walking scene gate to the Marble Workers crossing. Continue by lighter wear as far as the west bank of the Great Drain. The inferred endpoint at (−403, −291.6) allows room for the modelled coping.",
+    "locate": "Run from the walking scene gate to the Marble Workers crossing. Continue by lighter wear to the inferred endpoint at (−403, −291.6). The built drain at this crossing dates from the early fourth century.",
     "plan": "Keep the approach level at the crossing. Leave a break before South Road. Young pp. 150–151 and 163–164 places the 8.60 m bridge in the early fourth century. No earlier crossing is reconstructed. The inferred access to the Mikion door turns south on the western side of the plot.",
     "shape": "line",
     "sources": [
@@ -1227,16 +1264,24 @@
     "buildFile": "src/city/athens_master_plan.js",
     "geometry": [
       [
-        -420.16,
-        -361
+        -413.65,
+        -355.74
       ],
       [
-        -427,
-        -328.4
+        -419.5,
+        -353.4
       ],
       [
-        -432,
-        -326
+        -426.4,
+        -344.6
+      ],
+      [
+        -433.6,
+        -337.6
+      ],
+      [
+        -437.6,
+        -320.6
       ],
       [
         -445,
@@ -1635,20 +1680,20 @@
     "buildFile": "src/city/athens_master_plan.js",
     "geometry": [
       [
-        -420.16,
-        -361
+        -413.65,
+        -355.74
       ],
       [
-        -427,
-        -328.4
+        -419.5,
+        -353.4
       ],
       [
-        -432,
-        -326
+        -426.4,
+        -344.6
       ],
       [
-        -445,
-        -315
+        -433.6,
+        -337.6
       ]
     ]
   },
@@ -1737,9 +1782,9 @@
     "id": "agora-simon-shop",
     "precision": "fitted",
     "uncertainty": 25,
-    "locate": "Existing Agora boundary landmark west of the model approach. Use the horos and pottery association, without identifying the occupant.",
-    "plan": "The scene court and roof are generic. The southern limit remains unexcavated. Refine the rooms against the later market foundations.",
-    "buildFile": "src/world/athens_monuments.js",
+    "locate": "North tip of the wedge below the Tholos yard, fitted to Agora XIV, pl. 5, with its terrace behind boundary stone I 5510. Use the horos and pottery association, without identifying the occupant.",
+    "plan": "The 5.40 × 5.30 m yard, north shed and south room follow Agora XIV, pp. 173–174. Room depths, doors and roofs are restored. The southern limit remains unexcavated.",
+    "buildFile": "src/city/agora-simon.js",
     "sources": [
       {
         "title": "Shear, Hesperia 53 (1984), Agora excavations 1980–82",
@@ -1754,20 +1799,20 @@
     ],
     "geometry": [
       [
-        -435.47,
-        -341.54
+        -395.35,
+        -345.06
       ],
       [
-        -429.46,
-        -335.53
+        -401.69,
+        -345.97
       ],
       [
-        -436.53,
-        -328.46
+        -399.85,
+        -358.74
       ],
       [
-        -442.54,
-        -334.47
+        -393.51,
+        -357.83
       ]
     ],
     "shape": "polygon"
@@ -1780,8 +1825,8 @@
     "plan": "The water clock supplies a depositional context. Do not place two working mouths or identify the water user.",
     "geometry": [
       [
-        -436,
-        -335
+        -397.6,
+        -351.9
       ]
     ],
     "shape": "point"
@@ -1993,8 +2038,8 @@
         -555.27
       ],
       [
-        -373.57,
-        -554.73
+        -373.72,
+        -554.74
       ]
     ]
   },

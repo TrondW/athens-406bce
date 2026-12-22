@@ -1,6 +1,7 @@
 import {getCoreGrid,heightAt} from './athens_heightfield.js';
 import {eridanosBed} from './eridanos-bed.js';
 import {terraceCut} from './house-terraces.js';
+import {slopeSurface} from '../city/peripatos-stone.js';
 import {basinEdge,basinSurface,corePitch,coreVertex,rimStart} from './athens_terrain_mesh.js';
 
 // Layout-only callers have the DEM but no central mesh. Outside the
@@ -19,11 +20,17 @@ function coreFace(x,z,vertex=coreVertex){
 const cutVertex=(x,z)=>terraceCut(x,z,coreVertex(x,z));
 export const industrialSurface=(x,z)=>coreFace(x,z,cutVertex);
 
+// The bank south of the Parthenon is cut within a single terrain triangle.
+// Along its crest the drawn face lies up to 46 cm below the DEM.
+let bank;
+const onBank=(x,z)=>x>-45&&x<76&&z>33&&z<44;
+
 // Only the overlap uses the higher of both terrain surfaces.
 export function atticaGround(x,z,core=coreFace){
   const r=Math.max(Math.abs(x),Math.abs(z));
   if(r<=rimStart){
     if(core===heightAt&&z<-495&&z>-956&&eridanosBed().changed(x,z))return coreFace(x,z);
+    if(core===heightAt&&onBank(x,z)&&getCoreGrid().data)return (bank??=slopeSurface())(x,z);
     return core(x,z);
   }
   if(!getCoreGrid().data)return core(x,z);

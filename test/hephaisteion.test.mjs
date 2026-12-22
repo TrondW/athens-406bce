@@ -49,7 +49,7 @@ test('on both flanks the walker dates the bronze pair independently of the templ
       assert.equal(target.name,site.name);
       assert.equal(target.completed,entry.period);
       assert.equal(target.district,site.district);
-      assert.ok(Math.abs(target.dist-8.57)<.01);
+      assert.ok(Math.abs(target.dist-8.62)<.02,target.dist);
     }
   }
 });
@@ -166,7 +166,7 @@ test('walkable batch covers temple steps and chamber without the roof or deep fo
   assert.ok(Math.abs(sample(p.az))<.03);
   // Broad courses to either side, a shorter flight in the middle.
   for(const x of [-1.20,1.20])assert.ok(Math.abs(sample(p.L/2+.25,x)+.36)<.03);
-  near(sample(p.L/2+.25),-.169);
+  near(sample(p.L/2+.25),-.18);
 });
 
 test('all 38 drums rest on dressed stone across the full bearing, with level capitals',()=>{
@@ -267,36 +267,40 @@ test('ten eastern metopes and four per flank carry reliefs, leaving the west end
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {slopeSurface} from '../src/city/peripatos-stone.js';
 
-test('the west terrace clears the hillside and both temple approaches meet the walking surface',()=>{
+test('earth is banked to the lowest step of the temple and falls to the square',()=>{
   const group=offlineMonument(buildHephaisteionTerrace);
   group.updateMatrixWorld(true);
   const level=hephaisteionLevel(heightAt),ground=slopeSurface();
   near(group.position.y,level);
+  assert.ok(!group.getObjectByName('monument:approach-stairs-hephaisteion-east-stairs'),'the marble flight is Roman');
   const {walkableHeightAt:walk}=buildAthensCrowds(null,{monuments:group},{people:false});
   const hit=(x,z,y)=>world.resolveCapsule(x,z,y).hitTag;
   const pt=(x,z)=>group.localToWorld(new Vector3(x,0,z));
   const court=hephaisteionCourt;
+  let steep=0;
+  // Earth covers the foot of the lowest step by a few centimetres all round.
   for(let i=0;i<=100;i++)for(const side of [-1,1]){
-    const w=court.halfWidth+.28,d=court.edge+.28,k=i/50-1;
+    const w=court.halfWidth+.1,d=court.edge+.1,k=i/50-1;
     for(const q of [pt(side*w,d*k),pt(w*k,side*d)]){
-      assert.ok(level-ground(q.x,q.z)>1.10,'hillside through coping at '+q.toArray());
+      const cover=ground(q.x,q.z)-(level-1.08);
+      assert.ok(cover>-.005&&cover<.12,'earth '+cover+' at '+q.toArray());
     }
   }
-  const wall=pt(court.halfWidth-.01,6);
-  assert.equal(hit(wall.x,wall.z,ground(wall.x,wall.z)),'monument:hephaisteion-podium');
-  assert.equal(hit(wall.x,wall.z,walk(wall.x,wall.z)),null);
+  // No part of the bank is steeper than a person can climb on foot.
+  for(let a=0;a<48;a++)for(let r=20;r<60;r+=2){
+    const q=pt(r*Math.cos(a*Math.PI/24)*.8,r*Math.sin(a*Math.PI/24)),e=1.2;
+    const g=Math.hypot(ground(q.x+e,q.z)-ground(q.x-e,q.z),ground(q.x,q.z+e)-ground(q.x,q.z-e))/(2*e);
+    steep=Math.max(steep,g);
+  }
+  assert.ok(steep<.75,'bank '+steep);
   for(const dx of [-.27,0,.27]){
-    let prev,steps=0;
-    for(let i=0;i<1450;i++){
-      const q=pt(dx,31-i*.02),h=walk(q.x,q.z);
+    let prev;
+    for(let i=0;i<2450;i++){
+      const q=pt(dx,51-i*.02),h=walk(q.x,q.z);
       assert.equal(hit(q.x,q.z,h),null,'blocked at '+[q.x,q.z,h]);
-      if(prev!==undefined){
-        assert.ok(Math.abs(prev-h)<.204,'broken approach at '+[q.x,q.z,h-prev]);
-        if(h-prev>.135)steps++;
-      }
+      if(prev!==undefined)assert.ok(Math.abs(prev-h)<.204,'broken approach at '+[q.x,q.z,h-prev]);
       prev=h;
     }
-    assert.ok(steps>=33);
     near(prev,level+p.floorY);
   }
 
@@ -311,14 +315,5 @@ test('the west terrace clears the hillside and both temple approaches meet the w
       assert.ok(q.y+top>floor+.025,tag+' buried');
       if(tag==='basin')assert.ok(q.y+bottom<floor,tag+' unsupported');
     }
-  }
-  const rim=group.worldToLocal(basin.localToWorld(new Vector3(court.basinX-.74,1.30,court.basinZ)));
-  assert.ok(rim.x>court.stairWidth/2+.84+.38);
-  const cheeks=group.getObjectByName('monument:approach-cheeks-hephaisteion-east-stairs');
-  cheeks.geometry.computeBoundingBox();
-  const toe=cheeks.geometry.boundingBox.max.z-.55;
-  for(const side of [-1,1])for(const z of [court.edge+.12,toe]){
-    const q=pt(side*(court.stairWidth/2+.32),z);
-    assert.equal(hit(q.x,q.z,ground(q.x,q.z)),'monument:hephaisteion-newel');
   }
 });

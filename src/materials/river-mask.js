@@ -3,7 +3,6 @@
 // Both terrain and river are in absolute Athens metres after rebasing.
 import {ANCIENT_STREAMS} from '../city/athens_master_plan.js';
 import {openChannel} from '../world/eridanos-bed.js';
-import {openDrain} from '../world/agora-drain.js';
 
 const f=n=>n.toFixed(5);
 const pair=([x,z])=>'vec2('+f(x)+','+f(z)+')';
@@ -43,6 +42,5 @@ float arRiverMask(vec2 p){
   float d,cover=0.;
   ${bed([ilissos.pts],ilissos.width,1.21)}
   ${bed(openChannel([eridanos.pts]),eridanos.width,.82)}
-  ${bed([openDrain.pts],openDrain.surfaceWidth,.49)}
   return cover;
 }`;

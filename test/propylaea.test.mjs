@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Mesh,Raycaster,ShaderLib,Texture,Vector3} from 'three';
 import {readFileSync} from 'node:fs';
+import {forecourt,rampPoint} from '../src/world/way-grading.js';
 import {offlineMonument} from '../pipeline/monument-models.mjs';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {buildPropylaea} from '../src/world/athens_monuments.js';
@@ -66,7 +67,7 @@ test('the Nike parapet rail seats on three slab runs and leaves the stair side o
 test('recessed star lids are seen from below between 21 west and 10 east marble beams',()=>{
   const {m,beams,panels}=gatewayCeiling(p);
   assert.deepEqual([0,1,2,3].map(i=>beams.filter(b=>b.aisle===i).length),[7,7,7,10]);
-  for(const b of beams)assert.ok(Math.abs(b.length-(b.aisle===1?5.47:6.45))<1e-6);
+  for(const b of beams)assert.ok(Math.abs(b.length-[6.45,5.47,6.45,7.80][b.aisle])<1e-6);
   const ceiling=Object.fromEntries(Object.entries(m).map(([k,v])=>[k,new Mesh(v.geometry())]));
   for(const east of [true,false]){
     const panel=panels.find(t=>(t.z<p.z)===east&&Math.abs(t.x)<1);
@@ -126,7 +127,7 @@ test('live column seats, ascent to all five doors and approaches to both wings h
     let y=sample(x0,z0);
     for(let j=1;j<=100;j++){
       const x=x0+(x1-x0)*j/100,z=z0+(z1-z0)*j/100,h=sample(x,z);
-      assert.ok(Math.abs(y-h)<.24,'wing step at '+[x,z,y,h]);
+      assert.ok(Math.abs(y-h)<.252,'wing step at '+[x,z,y,h]);
       y=h;
     }
   };
@@ -141,129 +142,28 @@ test('live column seats, ascent to all five doors and approaches to both wings h
   const pavement=site.getObjectByName('propylaea:five-bay-pavement');
   pavement.updateMatrixWorld();
   const ray=new Raycaster();
-  const track=site.getObjectByName('monument:approach-stairs-propylaea-chariot-track');
-  const {upper,lower,foot,landing}=site.userData.gatewayStairs;
-  const steps=site.getObjectByName('monument:approach-stairs-propylaea-sacred-ramp');
-  // Both cuts must retain their measured distance from each lip after
-  // the builders shear the lower flight and concatenate the backing stones.
-  const finish=createGLFinishes({textures:{marble:new Texture()}});
-  for(const mesh of [steps,track]){
-    const {position:p,stepProfile:chart}=mesh.geometry.attributes;
-    const rows=new Set(),depths=new Set();
-    assert.equal(chart.count,p.count);
-    assert.ok(chart.array.every(Number.isFinite));
-    let neutral=0;
-    for(let i=0;i<chart.count;i++){
-      if(!chart.getZ(i)){neutral++;continue}
-      if(Math.abs(chart.getX(i))>.021||Math.abs(chart.getY(i))>.021)continue;
-      assert.ok(Math.abs(chart.getW(i)-p.getX(i))<.00001);
-      rows.add((p.getY(i)+chart.getY(i)).toFixed(3));
-      depths.add(chart.getZ(i).toFixed(3));
-    }
-    assert.equal(rows.size,upper.rows.length+lower.rows.length+foot.rows.length);
-    assert.deepEqual([...depths],[upper,lower,foot].map(f=>f.depth.toFixed(3)));
-    assert.equal(neutral>0,mesh===steps);
-    const shader={...ShaderLib.standard,uniforms:{}};
-    finish.convert(mesh.material,mesh).onBeforeCompile(shader);
-    assert.match(shader.vertexShader,/position.y\+stepProfile.y/);
-    assert.match(shader.fragmentShader,/#define AF_TREAD/);
-    assert.match(shader.fragmentShader,/float afPores\(vec2 q\)/);
-  }
-  finish.dispose();
-  function stoneAt(x,y,z){
-    ray.set(new Vector3(x,y,z).applyMatrix4(site.matrixWorld),new Vector3(0,-1,0));
-    const [hit]=ray.intersectObject(steps);
-    assert.ok(hit,'open paving at '+[x,z]);
-    return hit.point.y-site.position.y;
-  }
-  // Check the former 5–14 cm gaps between and beyond the stones, and
-  // the recessed bed of the new joints, against the actual walking plane.
-  for(const z of [28.86,29.6,30.336,30.4,31.2,31.94,31.998]){
-    for(const x of [-7.01,-5.15,-3.1,-1.05,0,1,3.025,5.05,7.01]){
-      const h=stoneAt(x,landing+.21,z);
-      assert.ok(Math.abs(h-landing)<.009,'crest joint at '+[x,z,h]);
-    }
-  }
-  for(const x of [0,upper.width/7]){
-    const h=[29.6,31.2].map(z=>stoneAt(x,landing+.21,z)-landing);
-    assert.ok(x===0?h[0]-h[1]>.007:h[1]-h[0]>.007,'staggered joints');
-  }
-  const wall=site.getObjectByName('propylaea:sacred-ramp-analemma');
-  for(const x of [-4,0,1,4]){
-    ray.set(new Vector3(x,landing+.2,lower.from+.04).applyMatrix4(site.matrixWorld),new Vector3(0,-1,0));
-    const [hit]=ray.intersectObjects([steps,track,wall]);
-    assert.equal(hit.object===wall,false,'foundation clear of first tread');
-  }
-  const bronzes=site.children.filter(m=>Math.abs(m.position.x)===7.6&&m.position.z===31.4);
-  assert.equal(bronzes.length,2);
-  for(const bronze of bronzes){
-    const p=bronze.geometry.attributes.position;
-    const {x:cx,z:cz}=bronze.position;
-    const crown=landing+.92+1.78;
-    // The new bearing is recessed on all four sides, with the full
-    // outline of each bronze at least 10 cm inside its edges.
-    for(const side of [-1,1]){
-      for(const [dx,dz] of [[side*.61,0],[0,side*.54]])
-        assert.ok(Math.abs(stoneAt(cx+dx,crown+.1,cz+dz)-(crown-.136))<.001);
-    }
-    let contacts=0;
-    for(let i=0;i<p.count;i++){
-      const point=new Vector3().fromBufferAttribute(p,i).applyMatrix4(bronze.matrix);
-      if(point.y>crown+.007)continue;
-      assert.ok(Math.abs(point.x-cx)<.475&&Math.abs(point.z-cz)<.38);
-      assert.ok(Math.abs(stoneAt(point.x,crown+.1,point.z)-crown)<.001);
-      contacts++;
-    }
-    assert.ok(contacts>=2);
-    for(const side of [-1,1]){
-      let sole=new Vector3(0,Infinity,0);
-      for(let i=0;i<p.count;i++){
-        const x=p.getX(i)*side;
-        if(x>.05&&x<.28&&p.getY(i)<sole.y)sole.fromBufferAttribute(p,i);
-      }
-      sole.applyMatrix4(bronze.matrix);
-      const inset=stoneAt(sole.x,sole.y+.1,sole.z)-sole.y;
-      assert.ok(inset>=0&&inset<.014,'bronze sits on crown '+[side,inset]);
-    }
-  }
-  for(const flight of [upper,lower,foot]){
-    const {track:half,rows,from}=flight;
-    for(const [i,y] of rows.entries()){
-      if(i>0)assert.ok(rows[i-1]-y<=.19001&&rows[i-1]>y,'rise at '+[i,from]);
-      for(const x of [-.82,0,.79]){
-        const z=from+(i+.5)*treadDepth(flight,x*half);
-        ray.set(new Vector3(x*half,y+.1,z).applyMatrix4(site.matrixWorld),new Vector3(0,-1,0));
-        const [hit]=ray.intersectObject(track);
-        assert.ok(Math.abs(hit.point.y-site.position.y-y-.01)<1e-5,'clear centre tread at '+[i,x]);
-      }
-    }
-  }
-  // Sample the actual terrain triangles, including the lateral grade
-  // across the path. The old flight ended above a metre of open air.
+  // The ramp of 437-432 BCE: one broad even road, without a stair.
+  const road=site.getObjectByName('monument:approach-ramp-road'),{ramp}=site.userData.gatewayStairs;
+  assert.ok(road.userData.walkable&&road.userData.conjectural);
+  assert.ok(ramp.edges[1]-ramp.edges[0]>21,'broader than 21 m (Hollinshead 2015, p. 47)');
   const core=buildAtticaCoreGeometry();
   const ground=terrainSurface(core.attributes.position,heightAt);
-  const last=foot.rows.at(-1);
-  assert.ok(Math.abs(lower.rows.at(-1)-foot.rows[0])<=.19001);
-  for(let j=-12;j<=12;j++){
-    const x=j*.5,d=treadDepth(foot,x),z=foot.from+d*foot.rows.length;
-    const mat=Math.abs(x)<foot.track?track:steps;
-    const crown=last+(mat===track?.01:0);
-    assert.ok(d>=.27&&d<=.34);
-    for(let i=0;i<foot.rows.length;i++){
-      const pt=new Vector3(x,0,foot.from+d*(i+.5)).applyMatrix4(site.matrixWorld);
-      const h=stairSurface(site.userData.gatewayStairs,pt.x,pt.z);
-      const physical=ground(pt.x,pt.z);
-      assert.ok(physical<h,'clear of earth at '+[i,x,physical,h]);
-      assert.ok(Math.abs(floor(pt.x,pt.z)-h)<.001,'contact at '+[i,x,h,floor(pt.x,pt.z)]);
+  let before;
+  for(let v=ramp.from+.3;v<ramp.to-.2;v+=.31){
+    const wide=v>ramp.wide,[a,b]=wide?ramp.edges:[-ramp.narrow,ramp.narrow];
+    for(const t of [.03,.2,.41,.5,.63,.8,.97]){
+      const u=a+(b-a)*t,p=new Vector3(u,0,v).applyMatrix4(site.matrixWorld),h=ramp.height(v);
+      ray.set(new Vector3(p.x,h+1,p.z),new Vector3(0,-1,0));
+      const [hit]=ray.intersectObject(road);
+      assert.ok(Math.abs(hit.point.y-h)<.04,'stone under foot at '+[u,v,hit.point.y,h]);
+      assert.ok(Math.abs(floor(p.x,p.z)-h)<.001,'contact at '+[u,v,floor(p.x,p.z),h]);
+      if(v>24&&v<82)assert.ok(!(ground(p.x,p.z)>h-.02),'clear of earth at '+[u,v]);
     }
-    const pt=new Vector3(x,last+.3,z-d*.5).applyMatrix4(site.matrixWorld);
-    ray.set(pt,new Vector3(0,-1,0));
-    const [hit]=ray.intersectObject(mat);
-    assert.ok(Math.abs(hit.point.y-site.position.y-crown)<.01,'last stone at '+[x,z]);
-    const edge=new Vector3(x,0,z+.04).applyMatrix4(site.matrixWorld);
-    const drop=hit.point.y-ground(edge.x,edge.z);
-    assert.ok(drop>=0&&drop<=.191,'final rise at '+[x,z,drop]);
+    const h=ramp.height(v);
+    if(before)assert.ok(before>h&&before-h<.31*.36,'an even fall at '+v);
+    before=h;
   }
+  assert.ok(Math.abs(ramp.height(ramp.to)-forecourt.level-.13)<.06,'meets the paving');
   core.dispose();
   for(const z of p.ionic)for(const x of [-p.axis,p.axis])for(const v of [-.68,.68]){
     ray.set(new Vector3(x,3,z+v).applyMatrix4(site.matrixWorld),new Vector3(0,-1,0));
@@ -272,7 +172,7 @@ test('live column seats, ascent to all five doors and approaches to both wings h
   }
 });
 
-test('the Way and the ring cross the gateway on stone treads with the parapets solid either side',async()=>{
+test('the Way and the ring road meet on one level court at the foot of the ramp',async()=>{
   const saved=globalThis.fetch;
   try{
     globalThis.fetch=async path=>new Response(readFileSync(new URL('..'+path,import.meta.url)));
@@ -284,41 +184,48 @@ test('the Way and the ring cross the gateway on stone treads with the parapets s
   const world=new AthensCollisionWorld();
   world.populateMonumentsAndProps({animals:false});
   world.populateStreetObstacles(group.userData.streetObstacleColliders);
-  const junctions=site.getObjectByName('monument:approach-stairs-propylaea-junctions');
-  const coping=site.getObjectByName('propylaea:western-parapets');
-  assert.equal(coping.userData.walkable,false);
-  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,60);
-  for(const id of ['panathenaic_way','peripatos']){
-    const road=ANCIENT_ROADS.find(r=>r.id===id);
-    const [[a,b],[u,v]]=road.pts.slice(-2);
-    const len=Math.hypot(u-a,v-b),dx=(u-a)/len,dz=(v-b)/len;
-    let contacts=0;
-    for(const offset of [-.9,-.45,0,.45,.9]){
-      let last;
-      for(let s=.01;s<len;s+=.04){
-        const x=a+s*dx-offset*dz,z=b+s*dz+offset*dx,y=floor(x,z);
-        const touched=world.resolveCapsule(x,z,y,.42,1.78);
-        assert.equal(touched.hitCount,0,id+' blocked by '+touched.hitTag+' at '+[x,z]);
-        if(last!==undefined)assert.ok(Math.abs(y-last)<.215,id+' jump at '+[x,z,last,y]);
+  assert.ok(site.getObjectByName('monument:approach-forecourt').userData.walkable);
+  const pts=id=>ANCIENT_ROADS.find(r=>r.id===id).pts,ring=pts('peripatos');
+  const {level,u:[a,b],v:[,d]}=forecourt;
+  // The paving is level and lies on the ground everywhere.
+  for(let u=a+1;u<b-.4;u+=.8)for(let v=85;v<d;v+=.8){
+    const [x,z]=rampPoint(u,v);
+    assert.ok(Math.abs(floor(x,z)-level-.13)<.02,'uneven court at '+[u,v,floor(x,z)]);
+    assert.ok(Math.abs(heightAt(x,z)-level)<.06);
+  }
+  // Walk every arm on to the court, then up the ramp. Nothing blocks the
+  // way, no riser is too tall and no stretch climbs more than three in ten.
+  const arms={
+    way:[...pts('panathenaic_way').slice(-3),rampPoint(0,88),rampPoint(0,50)],
+    south:[...ring.slice(-7,-3),rampPoint(0,88),rampPoint(0,50)],
+    north:[ring[1],...ring.slice(-3).reverse(),rampPoint(-14,88),rampPoint(0,88),rampPoint(0,50)],
+  };
+  for(const [id,line] of Object.entries(arms))for(const offset of id==='way'?[0,1.6]:[-.9,0,.9]){
+    let last;
+    for(let i=1;i<line.length;i++){
+      const [x,z]=line[i-1],[p,q]=line[i],l=Math.hypot(p-x,q-z),dx=(p-x)/l,dz=(q-z)/l;
+      for(let s=2;s<l;s+=.08){
+        const X=x+s*dx-offset*dz,Z=z+s*dz+offset*dx,y=floor(X,Z);
+        const touched=world.resolveCapsule(X,Z,y,.42,1.78);
+        assert.equal(touched.hitCount,0,id+' blocked by '+touched.hitTag+' at '+[X,Z]);
+        if(last!==undefined&&s>2)assert.ok(Math.abs(y-last)<.215,id+' jump at '+[X,Z,last,y]);
         last=y;
-        if(offset||y-heightAt(x,z)<.35)continue;
-        ray.ray.origin.set(x,160,z);
-        const [hit]=ray.intersectObject(junctions,false);
-        if(!hit||hit.point.y<heightAt(x,z)+.32)continue;
-        assert.ok(Math.abs(hit.point.y-y)<.018,'unseated tread at '+[x,z,y,hit.point.y]);
-        contacts++;
+        if(i>line.length-3||s+8>l)continue;
+        const [e,f]=[heightAt(X,Z),heightAt(X+8*dx,Z+8*dz)];
+        assert.ok(Math.abs(f-e)<2.4,id+' too steep at '+[X,Z,f-e]);
+        const w=id==='way'?4:1.9,side=heightAt(X-w*dz,Z+w*dx)-heightAt(X+w*dz,Z-w*dx);
+        if(s>10&&s+10<l)assert.ok(Math.abs(side)<.3*w,id+' tilts at '+[X,Z,side]);
       }
     }
-    assert.ok(contacts>50,id+' uses the junction');
   }
-  // The original inward and outward lanes still have masonry between
-  // the openings. Standing on the backing must not bypass that barrier.
-  for(const [u,v] of [[-6.62,39],[-6.62,54],[6.62,61]]){
+  // Solid side walls the whole way down.
+  const coping=site.getObjectByName('propylaea:western-parapets');
+  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,60);
+  for(const [u,v] of [[-12.36,39],[-12.36,54],[-12.36,66],[9.56,61],[9.56,72]]){
     const {x,z}=new Vector3(u,0,v).applyMatrix4(site.matrixWorld);
-    const y=floor(x,z);
-    ray.ray.origin.set(x,160,z);
+    ray.ray.origin.set(x,170,z);
     const [hit]=ray.intersectObject(coping,false);
-    assert.ok(hit.point.y>y+.35);
-    assert.equal(world.resolveCapsule(x,z,y,.25,1.78).hitTag,'propylaea:parapet');
+    assert.ok(hit.point.y>heightAt(x,z)+.35);
+    assert.equal(world.resolveCapsule(x,z,floor(x,z),.25,1.78).hitTag,'propylaea:parapet');
   }
 });

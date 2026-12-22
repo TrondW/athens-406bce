@@ -529,12 +529,6 @@
     "note": "A late fifth-century fill may precede or follow summer 406. It cannot date an exposed opening.",
     "digest": "46afe4f6a2ed9925"
   },
-  "agora-north-pit-lane/date": {
-    "owner": "agora-survey",
-    "status": "blocked",
-    "note": "The contemporary fill range leaves the covering date uncertain.",
-    "digest": "c12ddc8df81dd2f6"
-  },
   "agora-ne-east/locate": {
     "owner": "agora-survey",
     "status": "done",
@@ -564,8 +558,9 @@
   },
   "agora-ne-alley/date": {
     "owner": "agora-survey",
-    "status": "blocked",
-    "note": "An earlier alignment relative to fourth-century amalgamation does not date initial use.",
+    "status": "done",
+    "file": "docs/coordination/ALLEY31.md",
+    "note": "Queue31 continuing Agora survey with road31 and period31. Section Ω 1971 pp.22–24 and Shear 1973 pp.150–152 identify a compatible local fifth-century alley. Unknown road metal, Q20/Q21 conflict and 34 m uncertainty. Exclude fourth-century move and F088 connection. Independent verdict before changing survey.",
     "digest": "52138cd6d6507451"
   },
   "agora-industrial-a/locate": {
@@ -886,8 +881,8 @@
     "owner": "east-survey",
     "status": "done",
     "file": "data/survey/east.json",
-    "note": "Museum locality only. On the combined drawing follow the west frontage of II to the fragment north of Μ.",
-    "digest": "62ee417eb702aaf8"
+    "note": "Eaststreets for east-survey. Area at (160,337) only, 110 m search radius. Classical walls north of Μ west of II. Road VI pit not registered to wall group. See kappadata38.md.",
+    "digest": "5fc708aabaed40e2"
   },
   "east-mu/date": {
     "owner": "east-survey",
@@ -2243,9 +2238,9 @@
   "east-kappa/plan": {
     "owner": "east-survey",
     "status": "done",
-    "file": "data/survey/east.json",
-    "note": "Trace the surviving wall fragments independently of the footprint of later construction. Use assemblage 17 as a subsurface reference with small finds at catalogue scale.",
-    "digest": "7a3fc1e91e96bba1"
+    "file": "docs/coordination/kappadata38.md",
+    "note": "Eaststreets for east-survey. Corrected catalogue and atlas, oil flasks 1715 and 1716. No later House Λ vessels. Unregistered walls and pit, no construction dimensions.",
+    "digest": "44c6363f840a1ced"
   },
   "east-under-a/plan": {
     "owner": "east-survey",
@@ -2743,12 +2738,6 @@
     "note": "Scene interpretation. Between C and K/L, narrowing toward A. Stop at the northern door. Wear indicates part of the free width.",
     "digest": "38898532f1e974cd"
   },
-  "agora-early-cut/build": {
-    "owner": "agora-survey",
-    "status": "blocked",
-    "note": "No independent fitted mesh. Search alignment for the older cutting beside A. No claim that all reaches were cut alike, covered or flowing. Young fig. 7 and first-period dimensions. Local axes follow fitted C and D, with the large Poros Building and the Marble Workers bend as external checks. No independent trench grid.",
-    "digest": "509d9c0e24f26442"
-  },
   "agora-mikion/build": {
     "owner": "agora-survey",
     "status": "done",
@@ -2769,12 +2758,6 @@
     "file": "src/world/athens_monuments.js",
     "note": "Scene interpretation. The scene court and roof are generic. The southern limit remains unexcavated. Refine the rooms against the later market foundations.",
     "digest": "badd0af7edb129b6"
-  },
-  "agora-simon-well/build": {
-    "owner": "agora-survey",
-    "status": "blocked",
-    "note": "No independent fitted mesh. The water clock supplies a depositional context. Do not place two working mouths or identify the water user. The point identifies the modeled property only. Match the later shaft to the 1933 yard plan.",
-    "digest": "73ebf4efdfa9a6b2"
   },
   "agora-strategeion/build": {
     "owner": "agora-survey",
@@ -2852,23 +2835,11 @@
     "note": "Scene interpretation. Use an estimated 17.25 m range with median wall and north access. Keep the east wall forward of the shortened late phase. Room-to-room divisions uncertain.",
     "digest": "ae4fb320c5a11a43"
   },
-  "agora-east-well/build": {
-    "owner": "agora-survey",
-    "status": "blocked",
-    "note": "No independent fitted mesh. Seek U 13:1 near the later Room 6. The point represents a room search zone. Omit the collapse deposit and shaft from the surface. Under the eastern part of the later Roman stoa. Read the location from Shear 1975 fig. 1 and use figs. 4–5 to separate phases. Northern wall probes give a frontage, not a surveyed road axis.",
-    "digest": "9f0364e63c1d5841"
-  },
-  "east-theta/build": {
-    "owner": "east-survey",
-    "status": "blocked",
-    "note": "No independent fitted mesh. Use the court and the 7–8 suite as relative anchors. The illustrated southern wall group constrains circulation, but access from the south and completion by 406 remain hypotheses. The museum marker covers the whole excavation. Θ is in its southwest part, south of Road I beside II. The survey point does not give the house centre.",
-    "digest": "994d7347b1e521b6"
-  },
   "east-kappa/build": {
     "owner": "east-survey",
     "status": "blocked",
-    "note": "No independent fitted mesh. Trace the surviving wall fragments independently of the footprint of later construction. Use assemblage 17 as a subsurface reference with small finds at catalogue scale. Museum locality only. On the combined drawing follow the west frontage of II to the fragment north of Μ.",
-    "digest": "2504fb30935a96dd"
+    "note": "No measured fit for House Κ walls, entrance, grading or drain. Preserve buried offering separately without assigning it to a room. New measured evidence and plan review required.",
+    "digest": "15cc926ab48550e4"
   },
   "east-under-a/build": {
     "owner": "east-survey",
@@ -2937,12 +2908,6 @@
     "file": "src/city/athens_roads.js",
     "note": "Scene interpretation. Use a 16 m approach as a model assumption. Reserve the western ditch and omit the later broadening and monumental tomb fronts.",
     "digest": "fed1d17a53978f49"
-  },
-  "east-bath-cisterns/build": {
-    "owner": "east-survey",
-    "status": "blocked",
-    "note": "No independent fitted mesh. Diagram the feed under the road and three linked cylinders Z18, Z21 and Z19, rising 0.37 m overall. Preserve the waterproof linings without reconstructing the later surface works. Search below and beside the northwest exit of Dipylon. The marker fixes the gateway only.",
-    "digest": "c8a08892e44b6411"
   },
   "east-kilns-west/build": {
     "owner": "east-survey",
@@ -3035,12 +3000,6 @@
     "note": "Scene interpretation. Keep 3.8 m of earth through the fitted shrine group. Branch on both sides. Avoid a formal piazza and a continuous raised footway. The DEM does not reproduce a uniform 5 percent longitudinal grade.",
     "digest": "b82c5a3f1ed2d245"
   },
-  "hills-kollytos-conduit/build": {
-    "owner": "hills-survey",
-    "status": "blocked",
-    "note": "No independent fitted mesh. Keep only a buried predecessor as a working hypothesis. No exposed fourth-century distribution pipes, basin chain or late sewer. A specific invert remains unregistered. Under the excavated valley road. Search for the earlier trunk separately from cisterns r9–r11 and the uphill supply on the Pnyx side.",
-    "digest": "77c24d4c4dcc87de"
-  },
   "roads-f001/build": {
     "owner": "roads-survey",
     "status": "done",
@@ -3081,12 +3040,6 @@
     "file": "src/city/survey-fortifications.js",
     "note": "Surface in the geographic study only. Retain a 5.5 m Classical interval at Weiler and the poros footing as a junction constraint. Do not identify its function or import the narrower Roman street.",
     "digest": "253d862807ff9eea"
-  },
-  "roads-f024/build": {
-    "owner": "roads-survey",
-    "status": "blocked",
-    "note": "No independent fitted mesh. Keep a climbing pedestrian connection between cult enclosures toward the Nike bastion. Do not specify unmeasured stair heights or Roman paving. Use the southwest bastion, slope and Propylaia as controls. The start is approximate on the later theatre plan.",
-    "digest": "7d6635f3c4a68b4d"
   },
   "roads-f037/build": {
     "owner": "roads-survey",
@@ -3231,5 +3184,101 @@
     "status": "blocked",
     "note": "R-0039 acknowledged by agora-retest. docs/coordination/INDUSTRIAL-ACCESS-CRITIC.md rechecked the earlier INDUSTRIAL-RETEST.md probe. C6 ends remain 2.063 and 1.634 m below inferred lane. The movement correction supplies no outfall proof. agora-survey, establish both sections through the wall and earlier roadway, check Young upper fig. 11 and rendered grade in both moving modes. Keep later inlet excluded.",
     "digest": "986fc56fdd0ae853"
+  },
+  "agora-early-cut/build": {
+    "owner": "topography",
+    "status": "active",
+    "digest": "509d9c0e24f26442"
+  },
+  "agora-simon-well/build": {
+    "owner": "topography",
+    "status": "active",
+    "digest": "73ebf4efdfa9a6b2"
+  },
+  "agora-east-well/build": {
+    "owner": "topography",
+    "status": "active",
+    "digest": "9f0364e63c1d5841"
+  },
+  "east-theta/build": {
+    "owner": "topography",
+    "status": "active",
+    "digest": "994d7347b1e521b6"
+  },
+  "hills-kollytos-conduit/build": {
+    "owner": "topography",
+    "status": "active",
+    "digest": "77c24d4c4dcc87de"
+  },
+  "roads-f024/build": {
+    "owner": "topography",
+    "status": "active",
+    "digest": "7d6635f3c4a68b4d"
+  },
+  "agora-north-pit-lane/date": {
+    "owner": "topography",
+    "status": "done",
+    "file": "docs/coordination/LANE27.md",
+    "note": "Independent period check and M 17:7 concordance support pre-406 infill. No open cut. Exact year and surface unknown.",
+    "digest": "c12ddc8df81dd2f6"
+  },
+  "east-bath-cisterns/build": {
+    "owner": "topography",
+    "status": "done",
+    "file": "src/city/round-bath-study.js",
+    "note": "R29 · local measured first-system lining only. BATH29.md by bath29, independent BATHJUDGE29.md, original east-survey handoff in STUDY29.md. Verified 3168 upward floor faces, 0.37 m rise, 130 sections, five portals. No world placement, operation, draw point or D09 city approval. Retain 70 m search. See tools/water-road-study.html.",
+    "digest": "c8a08892e44b6411"
+  },
+  "agora-ne-alley/locate": {
+    "owner": "alley33",
+    "status": "done",
+    "file": "docs/coordination/ALLEY33.md",
+    "note": "Area only, 34 m around (−257, −208). 46.40 m west of Way. Two 50 m trials 40 m apart. Static player clips infill by 71 mm. No route. Resolve Q20/Q21, PD 2114, paired house spacing and terrain before placement. See evidence/alley33.test.mjs.",
+    "digest": "15c382ae9c945916"
+  },
+  "east-bath-cisterns/review": {
+    "owner": "bath33",
+    "status": "blocked",
+    "note": "BATH33.md and evidence/bath33.test.mjs. Isolated lining only, no surveyed XY/level tie or defensible street entrance. The reported 11.3 m³ fits 0.276 m below trial feed. Preserve uncertain operation, Z19/Z21 dispute and 70 m gate search. Register surveyed first-phase controls and approach, then walk adjacent routes both ways in Chrome before independent period review.",
+    "digest": "e85909c8c8ee6a69"
+  },
+  "agora-ne-alley/plan": {
+    "owner": "routes33",
+    "status": "done",
+    "file": "docs/coordination/ALLEYPLAN33.md",
+    "note": "Local section only. Probable 2.20 m passage and curved western stone gutter. Four provisional figure 5 cuts do not fix a 7 m displacement. Preserve the 34 m search area, grid conflict and unknown east edge, grade, surface, endpoints and outlet. Exclude later poros and branches. No world placement or connection. See evidence/alleyplan33.json and alleyplan33.test.mjs.",
+    "digest": "6b10d59b9e9db279"
+  },
+  "agora-ne-alley/build": {
+    "owner": "bath33",
+    "status": "done",
+    "file": "tools/bath34.mjs",
+    "note": "Isolated local transverse model only. See docs/coordination/BATH34.md and evidence/bath34.test.mjs. 22801 edge combinations. Two 840 mm players with 100 mm drift each side leave 120 mm total before edge losses. No assumed grade, gutter width, world position or passage approval. Retain 34 m uncertainty and 71 mm infill contact. Independent neighbourhood review required.",
+    "digest": "2be1b1138eec9e96"
+  },
+  "east-z2/review": {
+    "owner": "east-period20",
+    "status": "blocked",
+    "note": "55.41 m controller return clear. Resolve Knigge Beilage 4 footings and entrance grade, then verify both jambs and the wet return in separate live architectural and inhabited walks. Keep Z3 excluded. docs/coordination/east-period20.md",
+    "digest": "82720443e9210cd1"
+  },
+  "east-gate-roadbed/review": {
+    "owner": "east-period20",
+    "status": "blocked",
+    "note": "72.43 m controller return clear. Live short route misses 24.019 m northwest. Recheck full registered reach both ways in both modes, stall and verge access, with early stone preparation buried. Preserve the plan pass. docs/coordination/east-period20.md",
+    "digest": "47e062d36c56a9f3"
+  },
+  "east-academy-road/review": {
+    "owner": "east-period20",
+    "status": "blocked",
+    "note": "433.07 m centre return clear. Ten sections encounter Dipylon under the 16 m assumption. Bound the taper and earlier ditch, separate AGO 9040 and 8629 widening phases and walk both lanes with and without traffic in Chrome. docs/coordination/east-period20.md",
+    "digest": "58203946aa5fed22"
+  },
+  "roads-f085/review": {
+    "owner": "south-reader36",
+    "status": "done",
+    "file": "docs/coordination/south-reader36.md",
+    "note": "Independent original plan and field comparison. Ficuciello 57–59, Young p. 150 and Shear fig. 2. 34 grounded runs, 16 director field legs, 60 tests passed. Preserve the Mint shoulder, closed threshold contacts, west gap, tread and drainage holds. Independent period verdict requested.",
+    "digest": "c4963b097346dffa"
   }
 }

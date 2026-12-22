@@ -237,7 +237,7 @@ test('Parthenon west climb leads straight between both rows and both doorways st
       assert.ok(Math.abs(x) < 1e-5, 'west climb drifted off the doorway axis');
       return z >= -27.55;
     });
-    assert.ok(Math.abs(pos()[0]) < .4 && w._feetY - start > 6);
+    assert.ok(Math.abs(pos()[0]) < .4 && w._feetY - start > 5.5);
     walk('w', (_, z) => z >= -14.75);
     assert.ok(pos()[1] > -15);
     walk('s', (_, z) => z <= -26.93);

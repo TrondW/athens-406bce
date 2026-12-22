@@ -3,6 +3,7 @@
 // the plant, independent of the distribution and orientation of roots.
 import {BufferGeometry,DataTexture,Float32BufferAttribute,LinearFilter,
   LinearMipmapLinearFilter,Vector3} from 'three/webgpu';
+import {linear,species} from '../plants/species.js';
 import {RNG} from '../core/rng.js';
 
 const tau=2*Math.PI;
@@ -22,7 +23,7 @@ function vitexMap(){
     // midrib taper together across the entire blade, including the bend.
     // The unused corners beside the base are opaque padding for distant
     // mip levels. The actual leaf triangles only use |u| <= t.
-    const width=Math.max(.326*Math.max(0,Math.sin(t*Math.PI))**.97,1-2.7*t);
+    const width=Math.max(.341*Math.max(0,Math.sin(t*Math.PI))**.9,1-2.7*t);
     const d=Math.abs(u-.115*t*t+.031*Math.sin(t*6)),vein=t*10.2-2.1*d+.8*d*d;
     const ribs=Math.exp(-((Math.sin(Math.PI*vein)*5)**2))*(1-d);
     const mid=Math.exp(-((d*41)**2));
@@ -71,15 +72,17 @@ function vitexMap(){
 }
 
 let atlas;
+export function vitexSurface(){
+  return {map:atlas??=vitexMap(),alphaTest:.38};
+}
 export function vitexMaterial(ground){
-  const mat=ground.clone();
-  mat.map=atlas??=vitexMap();
-  mat.alphaTest=.38;
-  return mat;
+  return Object.assign(ground.clone(),vitexSurface());
 }
 
 export function vitex(seed){
   const rng=new RNG(seed),pos=[],normals=[],uv=[],colors=[],indices=[];
+  const plant=species.vitex,leaf=plant.leaf.map(linear),flower=plant.flower.map(linear);
+  const bark=linear(plant.bark),shoot=linear(plant.shoot),calyx=linear(plant.calyx);
   function vertex(p,n,colour,coord=pith){
     pos.push(p.x,p.y,p.z);
     normals.push(n.x,n.y,n.z);
@@ -93,7 +96,8 @@ export function vitex(seed){
   function foliage(node,angle,level){
     const out=radial(angle),right=radial(angle+Math.PI/2);
     const length=rng.range(.042,.081),gain=rng.range(.78,1.13)*(.82+.36*level);
-    const green=tone([.109,.239,.112],gain);
+    const face=.5+.5*Math.sin(angle*1.17+level);
+    const green=tone(leaf[face<.2?0:face<.86?1:2],gain);
     // Two faces share the length of the leaf stalk. A single ribbon
     // would disappear when seen edge-on against bright water.
     const end=node.clone().addScaledVector(out,length);
@@ -116,7 +120,10 @@ export function vitex(seed){
       const twist=roll+rng.range(-.32,.32);
       const colour=tone(green,rng.range(.83,1.14));
       const base=vertex(end,up,tone(colour,.58),[.25,6/256]);
-      for(const f of k===0?[.48,1]:[1]){
+      // Reserve the extra bend for the large middle fans. A single
+      // cutout per short leaflet leaves room for the three lower pairs.
+      const bendMid=k===0&&(level===.5||level===.75);
+      for(const f of bendMid?[.48,1]:[1]){
         const mid=end.clone().addScaledVector(dir,l*f);
         mid.y+=l*f*(bend+.26*(1-f));
         const normal=dir.clone().multiplyScalar(.52*f-.26-bend);
@@ -130,7 +137,7 @@ export function vitex(seed){
         }
       }
       indices.push(base,base+2,base+1);
-      if(k===0)quad(base+1,base+2,base+3,base+4);
+      if(bendMid)quad(base+1,base+2,base+3,base+4);
     }
   }
   // Split the shading at a shallow crease on the three facets. The
@@ -180,7 +187,7 @@ export function vitex(seed){
       tip.addScaledVector(side,rng.range(-.59,.59)*reach);
       tip.y+=rng.range(.04,.055)*(1.06-.23*t);
       const n=side.clone().cross(tip.clone().sub(centre)).normalize();
-      const violet=tone([.324+.147*t,.204+.126*t,.86],rng.range(.82,1.16));
+      const violet=tone(flower[t===0?0:t<1?1:2],rng.range(.82,1.16));
       const v=vertex(a,n,tone(violet,.56),[136/256,6/256]);
       vertex(b,n,tone(violet,.56),[248/256,6/256]);
       for(const sign of [-1,1]){
@@ -198,7 +205,7 @@ export function vitex(seed){
       foliage(node,a,level);
     }
   }
-  const start=rng.random()*tau;
+  const start=rng.random()*tau,lower=[];
   for(let i=0;i<6;i++){
     const angle=start+i*2.4+rng.range(-.32,.32),side=radial(angle+Math.PI/2);
     const flowering=i<4,spread=rng.range(.2,.5)+(flowering?0:.08);
@@ -211,7 +218,7 @@ export function vitex(seed){
       p.y=t*h-.061;
       points.push(p);
       radii.push(.004+.0095*(1-t)**1.52);
-      colours.push([.119+.036*t,.069+.125*t*t,.036+.032*t]);
+      colours.push(bark.map((c,j)=>c+(shoot[j]-c)*t*t));
     }
     if(flowering){
       const rise=rng.range(.13,.168),lean=radial(angle).multiplyScalar(rng.range(.012,.045));
@@ -220,7 +227,7 @@ export function vitex(seed){
         p.y+=rise*t;
         points.push(p);
         radii.push(.004-.0021*t);
-        colours.push([.16,.13,.143+.14*t]);
+        colours.push(tone(calyx,.88+.23*t));
       }
     }
     const rings=axis(points,radii,angle,colours);
@@ -229,6 +236,7 @@ export function vitex(seed){
     for(let j=i<3?1:2;j<=4;j++){
       const turn=angle+j*tau/4+rng.range(-.21,.21);
       pair(rings[j],turn,j/4);
+      if(i>=3&&j===2)lower.push([rings[1],turn-tau/4]);
     }
     // Break up the gaps between long leaders. Each shorter axillary
     // branch shares a vertex with its parent and bears a fresh leaf pair.
@@ -243,6 +251,9 @@ export function vitex(seed){
     }
     if(flowering)for(let j=4;j<8;j++)spike(rings[j],angle+(j%2?.88:-.12),(j-4)/3);
   }
+  // Draw these last. The seed and all existing shoot and flower
+  // positions stay the same, including the short non-flowering stems.
+  for(const [ring,turn] of lower)pair(ring,turn,.25);
   const geo=new BufferGeometry();
   for(const [name,data] of Object.entries({position:pos,normal:normals,color:colors,uv}))
     geo.setAttribute(name,new Float32BufferAttribute(data,name==='uv'?2:3));

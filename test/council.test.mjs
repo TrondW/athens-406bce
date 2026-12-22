@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import * as T from 'three/webgpu';
 import {MONUMENTS_406BCE as sites} from '../src/data/monuments_406bce.js';
 import {councilPlan} from '../src/arch/council.js';
+import {hall as plan,kitchen,benches,yardWalls,roofHeight} from '../src/arch/prytaneis-hall.js';
 import {buildCouncilHall,buildAgoraTholos} from '../src/world/athens_monuments.js';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
@@ -59,12 +60,13 @@ test('the chamber stands west of and above the archives, clear of their walls an
     });
     return {lo,hi};
   }
-  assert.ok(extent(old).lo-extent(hall).hi>.4);
+  // The excavated passage is about 1.2 m between walls. The eaves nearly meet.
+  assert.ok(extent(old).lo-extent(hall).hi>.25);
 });
 
-function approach(g,x,z,stop,tag){
+function approach(g,x,z,stop,tag,from=7){
   let previous;
-  for(let k=7;k>stop-.8;k-=.04){
+  for(let k=from;k>stop-.8;k-=.04){
     const q=at(g,x,z+k*Math.sign(z)),floor=walk(q.x,q.z);
     const hit=world.resolveCapsule(q.x,q.z,floor);
     if(hit.hitTag){
@@ -82,7 +84,8 @@ test('both south doors lead to the old lobby and stop short of the closed inner 
   const p=councilPlan(archives);
   assert.equal(p.doors.length,2);
   for(const x of p.doors){
-    approach(old,x,p.front,-6.32,'monument:old_bouleuterion_metroon');
+    // The north wall of the Tholos yard stands across the square.
+    approach(old,x,p.front,-6.32,'monument:old_bouleuterion_metroon',4.4);
     const q=at(old,x,p.front+1,1.65);
     const dir=new T.Vector3(0,0,-1).transformDirection(old.matrixWorld);
     const hit=new T.Raycaster(q,dir).intersectObject(root)[0];
@@ -104,7 +107,7 @@ test('the market sees the recessed grilles of the old hall above unbroken wallin
   const {width}=councilPlan(archives);
   const face=width/2;
   for(const offset of [-8.2,-3.14,1.92,7.78]){
-    const center=at(old,face,offset,4.21);
+    const center=at(old,face-.162,offset,4.21);
     const dir=center.clone().sub(camera.position).normalize();
     const hit=new T.Raycaster(camera.position,dir).intersectObject(root)[0];
     assert.equal(hit.object.name,'Bouleuterion:cedar');
@@ -133,48 +136,99 @@ test('the market sees the recessed grilles of the old hall above unbroken wallin
   }
 });
 
-test('both ends of the newer eastern passage and the Tholos door have accessible steps',()=>{
+test('the newer hall shows three courses of rough-centred ashlar with a dressed margin',()=>{
+  const g=hall.getObjectByName('Bouleuterion:rustic').geometry,p=g.attributes.position;
+  const {width}=councilPlan(chamber),margins=new Set();let deepest=0;
+  for(let i=0;i<p.count;i++){
+    const out=-p.getX(i)-width/2;
+    if(Math.abs(p.getZ(i))>10||out<-.001)continue;
+    if(out<.001)margins.add(Math.round(p.getY(i)*100));
+    deepest=Math.max(deepest,out);
+  }
+  assert.ok(deepest>.045&&deepest<=.0605,'relief '+deepest);
+  assert.ok(margins.size>=6);
+  assert.ok(Math.max(...margins)<=170);
+});
+
+test('both ends of the newer eastern passage have accessible steps',()=>{
   const p=councilPlan(chamber);
   for(const side of [-1,1])approach(hall,p.doors[0],side*p.front,.36,'monument:new_bouleuterion');
-  approach(tholos,0,sites.tholos.radius,.6,'monument:tholos-door');
-  const bed=tholos.getObjectByName('Tholos:entrance:stone');
-  const sill=tholos.getObjectByName('Tholos:entrance:pavement');
-  for(const x of [-1.1,0,1.1]){
-    const ray=new T.Raycaster(at(tholos,x,sites.tholos.radius+.27,1),new T.Vector3(0,-1,0));
-    near(ray.intersectObject(bed)[0].distance,.88);
-    near(ray.intersectObject(sill)[0].distance,.857);
+});
+
+const down=new T.Vector3(0,-1,0);
+test('the Tholos stands on level ground without a step and opens to the walker',()=>{
+  for(let i=0;i<32;i++){
+    const a=i*Math.PI/16,q=at(tholos,10*Math.sin(a),10*Math.cos(a));
+    if(Math.sin(a)>.2&&Math.cos(a)>-.4)continue; // the kitchen lies lower
+    near(heightAt(q.x,q.z),q.y,.12);
+  }
+  let last;
+  for(let r=14;r>5.6;r-=.06){
+    const q=at(tholos,0,r),y=walk(q.x,q.z);
+    assert.equal(world.resolveCapsule(q.x,q.z,y).hitTag,null,'blocked at '+r);
+    if(last!==undefined)near(y,last,.12);
+    last=y;
+  }
+  // Anywhere else the wall is closed.
+  for(let i=2;i<31;i++){
+    const a=i*Math.PI/16,q=at(tholos,8.8*Math.sin(a),8.8*Math.cos(a));
+    assert.match(world.resolveCapsule(q.x,q.z,q.y).hitTag,/^monument:tholos/);
   }
 });
 
-test('the kitchen threshold bears on the service flight up from the square',()=>{
-  const {x,z,depth}=sites.tholos.kitchen,front=z+depth/2;
-  const stair=tholos.getObjectByName('Tholos:kitchen-stair:pavement');
-  const sill=tholos.getObjectByName('monument:portal-sill');
-  for(const u of [-.87,0,.87]){
-    const q=at(tholos,x+.75+u,front+.52,1);
-    const ray=new T.Raycaster(q,new T.Vector3(0,-1,0));
-    near(ray.intersectObject(stair)[0].distance,.86);
-    near(ray.intersectObject(sill)[0].distance,.68);
-    let prev=walk(q.x,q.z);
-    near(prev,tholos.position.y+.32);
-    for(let j=1;j<=146;j++){
-      const p=at(tholos,x+.75+u,front+.52+j*.03);
-      const y=walk(p.x,p.z);
-      assert.ok(Math.abs(y-prev)<.195,'missing kitchen step at '+[u,j]);
-      assert.equal(world.resolveCapsule(p.x,p.z,y).hitTag,null);
-      prev=y;
+test('the hall keeps the excavated plan: wall, six unfluted columns and seats for fifty',()=>{
+  near(plan.outer*2,18.32,.01);near(plan.outer-plan.inner,.71,.01);
+  assert.equal(plan.columns.length,6);
+  const poros=tholos.getObjectByName('Tholos:poros');
+  for(const [x,z] of plan.columns){
+    const spread=[];
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4,u=new T.Vector3(-Math.sin(a),0,-Math.cos(a)).transformDirection(tholos.matrixWorld);
+      const hit=new T.Raycaster(at(tholos,x+Math.sin(a),z+Math.cos(a),1),u).intersectObject(poros)[0];
+      spread.push(1-hit.distance);
     }
+    for(const r of spread)near(r,.3,.012);
+  }
+  assert.equal(benches.length*3,51);
+  for(const a of benches)for(const door of [plan.door,plan.north]){
+    const turn=Math.abs(Math.atan2(Math.sin(a-door.a),Math.cos(a-door.a)));
+    assert.ok(8.1*turn>door.half+1.04,'bench across a door');
   }
 });
 
-test('the circular step noses stay within six millimetres of the drawn radius',()=>{
-  const flight=tholos.getObjectByName('monument:approach-stairs-agora-tholos-skirt');
-  const r=sites.tholos.radius+.23;
-  for(let i=0;i<72;i++){
-    const a=(i+.5)*Math.PI/36;
-    const q=at(tholos,Math.sin(a)*(r-.006),Math.cos(a)*(r-.006),1);
-    const ray=new T.Raycaster(q,new T.Vector3(0,-1,0));
-    near(ray.intersectObject(flight)[0].distance,.88);
+test('the roof is closed over the hall and its tiles stand proud of the bed',()=>{
+  const clay=tholos.getObjectByName('Tholos:clay');
+  for(const r of [.8,2.4,4.45,6.7,8.9,9.6])for(let i=0;i<24;i++){
+    const a=(i+.37)*Math.PI/12,q=at(tholos,r*Math.sin(a),r*Math.cos(a),14);
+    const hit=new T.Raycaster(q,down).intersectObject(tholos)[0];
+    assert.equal(hit.object,clay);
+    const h=hit.point.y-tholos.position.y-roofHeight(r);
+    assert.ok(h>-.03&&h<.09,'tile out of its bed by '+h);
+  }
+  // Nobody inside sees sky between the wall and the boards.
+  for(let i=0;i<48;i++)for(const h of [4.1,4.4,4.8,5.05,5.2]){
+    const a=(i+.5)*Math.PI/24,eye=at(tholos,0,0,1.6),to=at(tholos,8.45*Math.sin(a),8.45*Math.cos(a),h);
+    const hit=new T.Raycaster(eye,to.sub(eye).normalize()).intersectObject(tholos)[0];
+    assert.ok(hit&&hit.distance<9.8,'gap under the eaves');
+  }
+});
+
+test('the kitchen floor lies sixty centimetres down, with its door to the north',()=>{
+  near(kitchen.floor,-.6);near(kitchen.door.w,1.05);
+  const floor=tholos.getObjectByName('Tholos:floor'),q=at(tholos,12.4,2.3,1);
+  near(new T.Raycaster(q,down).intersectObject(floor)[0].distance,1.588,.01);
+  for(let x=12;x<14.35;x+=.05){
+    const p=at(tholos,x,kitchen.door.z),y=tholos.position.y+kitchen.floor;
+    assert.equal(world.resolveCapsule(p.x,p.z,y,.3).hitTag,null,'kitchen door blocked at '+x);
+  }
+});
+
+test('the yard is walled, with a gate on the north side',()=>{
+  const gate=[14.43,14.72],p=at(tholos,...gate);
+  assert.equal(world.resolveCapsule(p.x,p.z,heightAt(p.x,p.z)).hitTag,null);
+  for(const line of yardWalls)for(let i=1;i<line.length;i++){
+    const m=at(tholos,(line[i][0]+line[i-1][0])/2,(line[i][1]+line[i-1][1])/2);
+    assert.match(world.resolveCapsule(m.x,m.z,heightAt(m.x,m.z)).hitTag,/^monument:tholos/);
   }
 });
 
@@ -187,47 +241,5 @@ test('the south square and east Tholos views begin at walking height with a clea
     const dir=new T.Vector3(u,heightAt(u,v)+tdy,v).sub(eye).normalize();
     const hit=new T.Raycaster(eye,dir).intersectObject(root)[0];
     assert.ok(hit&&hit.distance>6);
-  }
-});
-
-test('the circular foundation stays inside the stair faces around the rotunda',()=>{
-  const flight=tholos.getObjectByName('monument:approach-stairs-agora-tholos-skirt');
-  for(let i=0;i<12;i++){
-    const r=sites.tholos.radius+.046+i*.34,top=.12-i*.19;
-    for(let j=0;j<32;j++){
-      const a=(j+.325)*Math.PI/16;
-      if(a<.19||a>6.08||(a>1.01&&a<2.08))continue; // kitchen and main door
-      const q=at(tholos,Math.sin(a)*r,Math.cos(a)*r,1);
-      const hit=new T.Raycaster(q,new T.Vector3(0,-1,0)).intersectObject(tholos,true)[0];
-      assert.equal(hit.object.name,flight.name,'unexpected surface at course '+i);
-      near(q.y-hit.point.y,1-top,.0031);
-      assert.ok(walk(q.x,q.z)>=hit.point.y-.004,'step above walking surface');
-    }
-  }
-});
-
-test('the Tholos cover tiles stop beneath the collar, leaving the field clear between them',()=>{
-  const parts=['clay','fans','gold','tiles'].map(key=>tholos.getObjectByName('Tholos:roof:'+key));
-  const down=new T.Vector3(0,-1,0),up=new T.Vector3(0,1,0);
-  function height(a,r,fromBelow=false){
-    const y=fromBelow?6:13;
-    const q=at(tholos,r*Math.sin(a),r*Math.cos(a),y);
-    const hit=new T.Raycaster(q,fromBelow?up:down).intersectObjects(parts)[0];
-    return {part:hit.object.name,h:hit.point.y-tholos.position.y};
-  }
-  for(let i=0;i<32;i++){
-    const a=(i+.001)*Math.PI/16;
-    const crest=height(a,10.12),lip=height(a,10.12,true);
-    assert.equal(crest.part,'Tholos:roof:fans');
-    assert.ok(crest.h>6.55&&lip.h<6.24);
-    for(const r of [.61,4.45,9.99]){
-      const rib=height(a,r),field=height(a+Math.PI/32,r);
-      assert.equal(rib.part,'Tholos:roof:clay');
-      assert.equal(field.part,'Tholos:roof:tiles');
-      assert.ok(rib.h-field.h>.018&&rib.h-field.h<.094);
-    }
-    const collar=height(a,.514);
-    assert.equal(collar.part,'Tholos:roof:clay');
-    assert.ok(collar.h>10.52);
   }
 });

@@ -34,19 +34,16 @@ function stations(ground){
         // Both the displaced rock and the walking sampler's DEM
         // need to finish below the uppermost nosing.
         const soil=Math.max(ground(u,v),heightAt(u,v)-.045);
-        if(soil>y-(i===0?.004:.087))hi=s;
+        if(soil>y-(i===0?.004:.1))hi=s;
         else lo=s;
       }
       runs.push(i===count?lo:Math.min(lo,rows[i+1].runs[k]-.363));
     }
-    // Keep the visible riser straight across its full width. Rotate
-    // the courses gradually into the upper flight. Only the first
-    // and last stone edges are scribed to the actual earth profile.
+    // The hill is levelled across the flight, so every riser runs straight.
+    // Only the first and last edges are scribed to the actual earth.
     if(i>0&&i<count){
-      const t=Math.min(1,Math.max(0,(i/count-.19)/.405));
-      const skew=.677*t*t*(3-2*t);
-      const start=Math.min(...runs.map((s,k)=>s-k*skew));
-      for(let k=0;k<=6;k++)runs[k]=start+k*skew;
+      const start=Math.min(...runs);
+      for(let k=0;k<=6;k++)runs[k]=start;
     }
     rows[i]={runs,y};
   }

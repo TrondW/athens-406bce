@@ -1,3 +1,4 @@
+import {layCourses,coursedStone} from './wall-courses.js';
 import {streetImpressions} from './street-impressions.js';
 // WebGL 2 material bridge. The node graphs remain intact for the WebGPU
 // renderer. Use the same meshes, painted colors and precomputed contact
@@ -10,7 +11,11 @@ import {installCitizenFinish} from '../living/gl-citizen-finish.js';
 import {installCitizenMotion} from '../living/gl-citizen-motion.js';
 import {installFinish,installWindDepth} from './gl-finish-shader.js';
 import {chartHouseTimber} from './gl-house-timber.js';
-import {brazierFinish,installBrazier} from './gl-brazier.js';
+import {brazierFinish,fireReceiver,installBrazier,installCampCoals,installFirelight} from './gl-brazier.js';
+import {hearthVolume} from './gl-hearth-volume.js';
+import {altarFuel,installAltarCoals} from './gl-altar-coals.js';
+import {hearthSmokeFinish,installHearthSmoke} from './gl-hearth-smoke.js';
+import {wickFinish,installWickFire} from './gl-wick-fire.js';
 
 // The node graph stores many of its colors in uniforms, leaving the normal
 // material.color white. Preserve explicit colors, vertex paint, maps and
@@ -56,6 +61,8 @@ export const glSurfaceSets = [...new Set([
 
 const has = (mesh,key,size)=>mesh.geometry?.attributes?.[key]?.itemSize===size;
 
+const hangingFoliage=name=>name==='athens-climbing-grapevines-mat'||name==='athens-hedera-ivy';
+
 export function classifyFinish(source,mesh={},context='') {
   if(source.userData?.citizen)return 'citizen';
   const name=(source.name||'').toLowerCase();
@@ -75,7 +82,7 @@ export function classifyFinish(source,mesh={},context='') {
   if(/-bark-|photogram-bark/.test(name))return 'bark';
   if(source.userData?.olive)return 'olive';
   if(source.userData?.festivalWind&&has(mesh,'uv',2))return 'festival';
-  if(source.userData?.groundFlora)return 'leaf';
+  if(source.userData?.groundFlora||hangingFoliage(name))return 'leaf';
   if(/-fol-|foliage|vine-tsl|grape-leaf|hedera|grass|riparian-reeds/.test(name)||has(mesh,'aCanopy',3))return 'leaf';
   // On the stall the photograph is the slip mask, and the plant UVs are
   // per-vertex wind phase and travel. Neither applies to generic props.
@@ -163,7 +170,14 @@ function nodeTexture(root,name) {
 }
 
 function feature(source,mesh,kind) {
-  if(kind==='plume')return 'plume';
+  if(kind==='plume'||kind==='smoke')return hearthSmokeFinish(source,mesh)||(kind==='plume'?'plume':'');
+  if(kind==='wick'||kind==='plain'||(kind==='mapped'&&source.emissiveMap)||
+     (kind==='basic'&&mesh.name.startsWith('r33:lamp-wick-'))){
+    const fire=wickFinish(source,mesh);
+    if(fire)return fire;
+  }
+  if(kind==='basic'&&!source.name&&mesh.isInstancedMesh&&
+     mesh.parent?.name==='long-walls-refugee-shelters'&&source.color.getHex()===0xff5a14)return 'campCoals';
   if(kind==='flame'&&has(mesh,'uv',2)&&has(mesh,'normal',3))return brazierFinish(source,mesh);
   if(kind==='marble'&&has(mesh,'frontLight',2)&&/^tripods-prize-(stone|moulding)$/.test(mesh.name))return 'prize';
   if(profiles[kind]&&has(mesh,'frontLight',2))return 'facade';
@@ -201,10 +215,11 @@ function feature(source,mesh,kind) {
     /^athens-streetfront-awnings(?::|$)/.test(mesh.name))return 'vendorShade';
   if(kind==='wood'&&mesh.isInstancedMesh&&/^athens-streetfront-awning-frames(?::|$)/.test(mesh.name))return 'vendorFrame';
   if(kind==='ivory')return 'finish';
-  if(source.name==='Acropolis • worn court paving')return 'court';
+  if(source.name==='Acropolis • worn court paving')return has(mesh,'slab',3)?'courtCut':'court';
   if(source.name==='Chambers · rubbed stone'&&has(mesh,'aux',4))return 'chamber';
   if(kind==='marble'&&mesh.isInstancedMesh&&has(mesh,'aux',4)&&
     /^Parthenon:(columns|porchColumns)$/.test(mesh.name))return 'shaft';
+  if(kind==='leaf'&&hangingFoliage(source.name))return 'hangingLeaf';
   if(kind==='leaf'&&source.userData?.groundFlora)
     return mesh.isInstancedMesh&&source.userData.barley?'barley':
       mesh.isInstancedMesh&&source.userData.meadowWind?'stubble':'groundFlora';
@@ -222,6 +237,7 @@ function feature(source,mesh,kind) {
   if(source.name==='monumental-coursed-ashlar-pbr')return has(mesh,'archCoord',4)?'ashlar':'course';
   if(!source.vertexColors&&/^(sculpt-|athena-promachos-|smk-)/.test(source.name)&&has(mesh,'color',3))
     return 'sculpture';
+  if(kind==='stone'&&has(mesh,'bond',4))return has(mesh,'aux',4)?'bondAux':'bond';
   return has(mesh,'aux',4)?'aux':'';
 }
 
@@ -254,7 +270,7 @@ function makeMaterial(source,kind,painted,instanced) {
     if(kind==='bird')out.color.setHex(0x625951);
     if(kind==='leaf'&&!painted&&!instanced)out.color.setHex(0x748048);
     // Parthenon color attributes hold a transfer factor, not the marble color.
-    if(profile&&(!instanced||/^(stone:|sculpt-|metal:|poly:)/.test(name)||kind==='rubble'))
+    if(profile&&(!instanced||/^(stone:|sculpt-|metal:|poly:|attic-karst-scan:)/.test(name)||kind==='rubble'))
       out.color.setHex(source.userData?.stoneTint??baseHex(name,kind,profile[5]));
     // The court builder supplies relative quarry variation in instanceColor.
     // Start with the same warm linear reflectance as the dressed stone in courtStone.
@@ -269,7 +285,7 @@ export function createGLFinishes({
   pbr=typeof Image==='undefined'?null:getPbrSet,
 }={}) {
   const cache=new Map(),windDepth=new Map();
-  let footfall;
+  let footfall,field;
   const shared={afWet:wetness, afOrigin:origin, afTime:clock, afNight:night, afPaint:polychromy};
   function convert(source,mesh,context=''){
     if(!source||!mesh?.isMesh||source.isShaderMaterial||source.userData?.glFinish)return source;
@@ -277,12 +293,15 @@ export function createGLFinishes({
     // and theatre-local chart, including the 35 mm lip between them.
     const orchestra=mesh.name==='theatre:orchestra'||mesh.name==='theatre:skene-earth';
     const kind=orchestra?'street':classifyFinish(source,mesh,context);
+    if(kind==='stone'&&coursedStone.test(source.name))layCourses(mesh);
     const painted=Boolean(mesh.geometry.attributes.color && (source.vertexColors ||
       kind==='polished'||mesh.name==='Market:goat'||kind==='olive'));
     const instanced=!!mesh.instanceColor;
     const houseTimber=pbr&&textures.plaster&&kind==='wood'&&source.name==='athens-weathered-timber-pbr'&&
       mesh.isInstancedMesh&&/^neighborhoods:arch\d+-(wood|shutters):/.test(mesh.name)&&chartHouseTimber(mesh.geometry);
-    const data=orchestra?'orchestra':houseTimber?'houseTimber':feature(source,mesh,kind);
+    const grill=kind==='ember'&&source.name==='monument:altar-embers-tsl'&&altarFuel(mesh);
+    const data=orchestra?'orchestra':houseTimber?'houseTimber':grill?'altarCoals':feature(source,mesh,kind);
+    const receiver=fireReceiver(source,mesh,kind);
     if(!mesh.customDepthMaterial&&(data==='vendorShade'||['festival','garden','cuttings','olive'].includes(kind))){
       const profile=data==='vendorShade'?data:kind==='cuttings'?'garden':kind;
       if(!windDepth.has(profile)){
@@ -301,7 +320,7 @@ export function createGLFinishes({
     // Mounts may reuse an existing material with a newly built floor.
     const floor=mesh.userData?.roomContact?floorContact(roomContacts,mesh):marketContact(roomContacts,mesh);
     const wardrobe=kind==='citizen'?Object.keys(mesh.geometry.attributes).sort().join(','):'';
-    const key=[kind,painted,instanced,data,wall,room,floor?.uuid,wardrobe,cutBoards].join('/');
+    const key=[kind,painted,instanced,data,wall,room,floor?.uuid,wardrobe,cutBoards,receiver].join('/');
     if(!cache.has(source))cache.set(source,new Map());
     const variants=cache.get(source);
     if(variants.has(key)){
@@ -309,21 +328,31 @@ export function createGLFinishes({
       if(kind==='citizen')installCitizenMotion(cached,mesh,clock);
       return cached;
     }
-    const target=makeMaterial(source,kind,painted,instanced);
+    const target=data==='atticWick'?new T.MeshBasicMaterial():makeMaterial(source,kind,painted,instanced);
     // Resolve the exposed verge over the actual lit field. Keep writing
     // the depth of the raised road for contacts, fog and later overlays.
     if(data==='fieldTrack'&&textures.earth){
       target.transparent=true;
       target.depthWrite=true;
     }
-    if(data==='tripodFire'||data==='coalFire'){
-      installBrazier(target,data,clock,origin);
+    const fire=data==='hearthFire'||data==='potFire'||data==='altarFire';
+    if(fire||data==='campCoals'||data.startsWith('hearthSmoke')||
+       data==='atticWick'||data==='templeWick'||data==='bronzeWick'||data==='bankedCoals'){
+      if(fire)installBrazier(target,clock,origin,field??=hearthVolume(),data);
+      else if(data==='campCoals')installCampCoals(target,clock);
+      else if(data.startsWith('hearthSmoke'))installHearthSmoke(target,data,shared);
+      else installWickFire(target,data,shared);
       variants.set(key,target);
       return target;
     }
     if(kind==='citizen'){
       installCitizenFinish(target,source,mesh,night);
       installCitizenMotion(target,mesh,clock);
+      variants.set(key,target);
+      return target;
+    }
+    if(grill){
+      installAltarCoals(target,clock,grill);
       variants.set(key,target);
       return target;
     }
@@ -362,10 +391,13 @@ export function createGLFinishes({
     const surfaceUniforms=kind==='street'&&plate&&data!=='shoulder'
       ? {...shared,afFootfall:{value:textures.footfall??(footfall??=streetImpressions())}}:shared;
     installFinish(target,{kind,data,profile,plate,base,atlas,shared:surfaceUniforms,probe,room,cutBoards});
+    if(receiver)installFirelight(target,shared,receiver);
     variants.set(key,target);
     return target;
   }
   function dispose(){
+    field?.dispose();
+    field=undefined;
     footfall?.dispose();
     footfall=undefined;
     for(const variants of cache.values())for(const target of variants.values())target.dispose();

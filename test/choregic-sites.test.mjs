@@ -45,9 +45,9 @@ function verifyFoot({pose,box},half){
   }
 }
 
-test('all 19 votive crowns rest on a capital above a buried, rotated footing',()=>{
+test('all 14 votive crowns rest on a capital above a buried, rotated footing',()=>{
   const columns=placements(offlineMonument(buildTallVotiveColumns));
-  assert.equal(columns.size,19);
+  assert.equal(columns.size,14);
   assert.equal(columns.size,votiveColumns.length);
   for(const site of votiveColumns){
     const pieces=columns.get([Math.fround(site.x),Math.fround(site.z)].join());
@@ -92,7 +92,7 @@ test('the upper prizes sit on continuous stone, with recessed letters and an ope
   }
 });
 
-test('the player and walkers avoid 71 fitted plinths outside houses, stalls and roads',()=>{
+test('the player and walkers avoid 66 fitted plinths outside houses, stalls and roads',()=>{
   const roads=offlineMonument(()=>buildAthensRoadsAndWaterworks());
   const {group}=buildAthensCrowds(null,{roads},{people:false});
   const {herms,marketStalls,stoneObstacles}=group.userData.streetObstacleColliders;
@@ -122,7 +122,7 @@ test('the player and walkers avoid 71 fitted plinths outside houses, stalls and 
   const fitted=h=>['pedestal','column','shrine','tripod'].includes(h[3]);
   const stones=herms.filter(fitted);
   const plots=[...tripodSites(),...upperDedications,...votiveColumns];
-  assert.equal(stones.length,71);
+  assert.equal(stones.length,66);
   assert.equal(stones.length,plots.length);
   const solid=new AthensCollisionWorld();
   solid.populateStreetObstacles({herms:stones});

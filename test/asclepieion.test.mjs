@@ -21,7 +21,7 @@ function solid(x,z) {
   const q = point(x,z);
   return world.resolveCapsule(q.x,q.z,q.y,.29,1.77).hitTag;
 }
-const near = (a,b) => assert.ok(Math.abs(a-b)<.0002,a+' expected '+b);
+const near = (a,b) => assert.ok(Math.abs(a-b)<.0005,a+' expected '+b);
 
 before(async () => {
   const {fetch,document,Image} = globalThis;

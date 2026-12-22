@@ -12,7 +12,6 @@ import {festivalPaths} from '../src/arch/dionysos-stone.js';
 import {distToPolylineWithTangent} from '../src/city/athens_master_plan.js';
 import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
 import {buildAcropolisPavingTerraces} from '../src/world/athens_acropolis_detail.js';
-import {summitContact} from '../src/world/summit-contact.js';
 import {slopeSurface} from '../src/city/peripatos-stone.js';
 import {smallerDedications,exedraArc,exedraSegments,exedrae} from '../src/world/summit-votives.js';
 import {theatreExedra} from '../src/arch/sanctuary-seats.js';
@@ -43,9 +42,9 @@ function hit(m,i,origin,dir=-1){
   return first.point.y;
 }
 
-test('the twelve stele inscriptions are cut into the taper with one layer of stone per cell',()=>{
+test('the eleven stele inscriptions are cut into the taper with one layer of stone per cell',()=>{
   const tablets=part('decree-stelae');
-  assert.equal(tablets.count,12);
+  assert.equal(tablets.count,11);
   assert.ok(!part('decree-stelae-inscriptions'));
   const gl=createGLFinishes({pbr:null}).convert(tablets.material,tablets);
   assert.ok(gl.vertexColors&&tablets.material.vertexColors);
@@ -77,7 +76,7 @@ test('the twelve stele inscriptions are cut into the taper with one layer of sto
 
 test('the seven level offering tables expose the dressed course above each graded court',()=>{
   const stone=part('offering-tables'),jug=part('offering-table-vessels');
-  const surface=offlineMonument(()=>buildAcropolisPavingTerraces(summitContact(group,heightAt)));
+  const surface=offlineMonument(()=>buildAcropolisPavingTerraces());
   surface.updateMatrixWorld(true);
   const terrain=slopeSurface(),ray=new Raycaster(new Vector3(),new Vector3(0,-1,0),0,4);
   const plan=[...smallerDedications()];
@@ -100,13 +99,13 @@ test('the seven level offering tables expose the dressed course above each grade
   }
 });
 
-test('all sixteen shallow bowls rest on annular feet with hollow bosses and raised rims',()=>{
+test('all ten shallow bowls rest on annular feet with hollow bosses and raised rims',()=>{
   for(const [support,vessel,bowls] of [
     ['offering-tables','offering-table-vessels',[[-.34,.06,.185],[.08,-.10,.156]]],
     ['stepped-bases','stepped-base-offerings',[[.32,.04,.185]]],
   ]){
     const stone=part(support),bronze=part(vessel);
-    assert.equal(bronze.count,bowls.length===2?7:2);
+    assert.equal(bronze.count,bowls.length===2?4:2);
     assert.equal(classifyFinish(bronze.material,bronze),'bronze');
     for(let i=0;i<bronze.count;i++){
       const pose=matrix(bronze,i);
@@ -197,7 +196,7 @@ test('court and roadside herms have fitted shoulders and offerings hooked over b
 test('curved stone seats have continuous backs, level foot ledges and an open centre',()=>{
   const site=offlineMonument(buildSanctuaryExedraeAndBases);
   const seats=site.children.filter(g=>g.name==='sanctuary:exedra');
-  assert.equal(seats.length,3);
+  assert.equal(seats.length,1); // the theatre's; none is known on the summit
   for(const [i,{pos:[x,z],r,rot}] of [...exedrae,theatreExedra].entries()){
     const seat=seats[i];
     assert.equal(seat.children.length,3);
@@ -313,10 +312,10 @@ test('the inscribed step and stone bases have continuous faces around recessed c
   }
 });
 
-test('all twenty-one feline feet bear on the raised lip and all seven seats on the marble cap',()=>{
+test('all fifteen feline feet bear on the raised lip and all five seats on the marble cap',()=>{
   const supports=part('tripod-pedestals'),stands=part('bronze-delphic-tripods');
-  assert.equal(supports.count,7);
-  assert.equal(stands.count,7);
+  assert.equal(supports.count,5);
+  assert.equal(stands.count,5);
   for(let i=0;i<stands.count;i++){
     const pose=matrix(stands,i);
     for(let j=0;j<3;j++){
@@ -381,7 +380,7 @@ test('theatre braziers stand on paving pads and both courts retain the charcoal 
     const ash=gl.convert(coals.material,coals);
     assert.ok(ash.vertexColors&&ash.emissiveMap===coals.material.emissiveMap);
     assert.equal(ash.userData.glFinish,'ember');
-    assert.equal(coals.count,suffix?2:8);
+    assert.equal(coals.count,suffix?2:5);
     const {min,max}=coals.geometry.boundingBox;
     assert.ok(min.y>.13&&max.y<.38);
   }

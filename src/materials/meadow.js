@@ -62,14 +62,18 @@ export const meadowSurface=/* glsl */`
                                         length((p+vec2(35.,15.))/vec2(182.,102.))));
   yard=max(yard,1.-smoothstep(.55,1.04,min(length((p+vec2(639.,7.))/vec2(58.,50.)),
                                          length((p-vec2(98.,125.))/vec2(46.,58.)))));
+  // Both places have a chart of what is walked and what is left alone.
+  yard=mix(yard,1.-zone.r,civic);
   vec2 clover=texture2D(arFootfall,mat2(.8,.6,-.6,.8)*p/vec2(6.144,12.288)).ba;
-  float grassy=smoothstep(.31,.71,allotment-.18*town+.43*patchTone+.18*chips+.153*clover.r);
+  float grassy=smoothstep(.31,.71,allotment-.18*town+.62*zone.r+.43*patchTone+.18*chips+.153*clover.r);
   float growing=(1.-smoothstep(.025,.45,walked))*(1.-.97*yard)*(1.-cliff)*smoothstep(.5,2.6,pos.y);
   float turf=grassy*growing;
   float newLeaf=clamp(1.14*allotment+.18*lee-.17*parched,.0,1.);
   vec3 herbs=mix(vec3(.204,.178,.044),vec3(.052,.126,.021)+vec3(.0,.043,.011)*shelter,newLeaf);
+  // Open civic ground gets no water in August. Only shade keeps it green.
+  herbs=mix(herbs,mix(vec3(.335,.262,.128),vec3(.19,.182,.077),.35*newLeaf+.55*lee),.86*civic);
   float litter=clamp(.52+.4*soil.g+.28*clover.r+.53*clover.g+.45*patchTone,.42,1.55);
-  land=mix(land,herbs*litter,turf*(.73+.26*clover.r));
+  land=mix(land,herbs*litter,turf*(.73+.26*clover.r)*(1.-.34*civic));
   slopeDetail*=1.-.61*turf;
   // Filter the blade height before it becomes a one-pixel normal.
   float matRelief=turf*((.0031*clover.g+.0014*clover.r)*fine+.004*patchTone);

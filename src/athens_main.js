@@ -19,6 +19,10 @@ import { fantasy } from './data/period.js';
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {createGroundDressing,terrainSurface} from './world/ground-dressing.js';
+import {createCivicGrowth} from './world/civic-growth.js';
+import {buildStoneStreets} from './city/stone-streets.js';
+import {buildPublicPlaces} from './city/public-places.js';
+import {createSmallKit} from './world/small-kit.js';
 import {plantingClearance} from './world/house-clearance.js';
 import { loadAthensTerrain, heightAt, SEA_LEVEL } from './world/athens_heightfield.js';
 import { buildAtticaTerrainGroup } from './world/athens_terrain_mesh.js';
@@ -189,6 +193,14 @@ async function boot() {
     }
     engine.addWorld(buildIlissosShore(soil),{outsideTemple:true});
     engine.addWorld(cityGroup,{outsideTemple:true});
+    if(!surveyMode){
+      const paving=engine.addWorld(buildStoneStreets(soil),{outsideTemple:true});
+      const places=engine.addWorld(buildPublicPlaces(soil),{outsideTemple:true});
+      engine.onUpdate(()=>{
+        const x=engine.camera.position.x-engine.worldRoot.position.x,z=engine.camera.position.z-engine.worldRoot.position.z;
+        paving.userData.update(x,z);places.userData.update(x,z);
+      });
+    }
     _mark('buildNeighborhoods');
     const livingPropsGroup = surveyMode?new THREE.Group():buildAthensLivingProps(roadsGroup, population);
     engine.addWorld(livingPropsGroup,{outsideTemple:true});
@@ -267,6 +279,13 @@ async function boot() {
       engine.onUpdate(()=>dressing.update(engine.camera.position.x-engine.worldRoot.position.x,
         engine.camera.position.z-engine.worldRoot.position.z));
       window.addEventListener('pagehide',event=>{if(!event.persisted)dressing.dispose()});
+      const core=engine.worldRoot.getObjectByName('terrain-core-2400m-0')?.geometry.attributes.position;
+      const soil=terrainSurface(core,heightAt);
+      if(P.get('kit')!=='0')window.__SMALL_KIT=createSmallKit({root:engine.worldRoot,soil,walkableHeightAt,collisionWorld});
+      const growth=createCivicGrowth({root:engine.worldRoot,soil,heightAt,walkableHeightAt,
+        collisionWorld,contacts:engine.terrain.userData.grassContacts});
+      engine.onUpdate(()=>growth.update(engine.camera));
+      window.__CIVIC_GROWTH=growth;
     }
     // Dynamic Mediterranean Weather (Clear / Golden Mist / Rain & Wet Puddles) + Zero-Extra-Shader Night Brazier Lights
     const weather = new AthensWeatherAndNightSystem(engine, interiorStreamer);

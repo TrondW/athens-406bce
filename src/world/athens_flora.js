@@ -13,6 +13,7 @@
 //   - Organic Vertex Wind Sway (time) proportional to vertex height above ground
 //   - Per-instance color variation across all instanced species
 
+import {openDrain,coveredDrain} from './agora-drain.js';
 import * as THREE from 'three/webgpu';
 import { fantasy } from '../data/period.js';
 import { treeBatches } from './tree-batches.js';
@@ -29,7 +30,10 @@ import {groveUnderstory} from './grove-understory.js';
 import {cityGardens} from './city-gardens.js';
 import {caperBloom,fieldFlowers} from './field-flowers.js';
 import {isInsideKerameikosFarmOrKilns} from './field-reserves.js';
+import {slopeSurface} from '../city/peripatos-stone.js';
 import {atticaGround} from './attica-ground.js';
+import {scans} from '../plants/scans.js';
+import {buildIvyCurtainGeometry,buildVineCurtainGeo,ivyCurtainAtlas,mixHex,vineCurtainAtlas} from '../plants/curtains.js';
 import {clearStoaRoots} from './stoa-clearance.js';
 import {clearHouseRoots,maxTrunkRadius,plantingClearance,residentialTreeReserve,spaceTrees} from './house-clearance.js';
 import {slopeReserve} from '../city/peripatos-route.js';
@@ -1519,139 +1523,6 @@ function instanceGround(root, name, geo, mat, spots, gridN, swayPad, shrubTier=n
 // 3. DELICATE EMERALD HEDERA HELIX WALL IVY CURTAINS (RETAINING WALLS)
 // ════════════════════════════════════════════════════════════════════════════
 
-function hexToRgb(h) {
-  const n = parseInt(h.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-function mixHex(a, b, t, jitter = 0) {
-  const A = hexToRgb(a);
-  const B = hexToRgb(b);
-  const c0 = clampVal(Math.round((A[0] + (B[0] - A[0]) * t) * (1 + jitter)), 0, 255);
-  const c1 = clampVal(Math.round((A[1] + (B[1] - A[1]) * t) * (1 + jitter)), 0, 255);
-  const c2 = clampVal(Math.round((A[2] + (B[2] - A[2]) * t) * (1 + jitter)), 0, 255);
-  return `rgb(${c0},${c1},${c2})`;
-}
-
-function paintIvyLeaf(ctx, x, y, ang, size, pal, rng) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(ang);
-  ctx.beginPath();
-  ctx.moveTo(0, -size * 0.12);
-  ctx.bezierCurveTo(size * 0.42, -size * 0.32, size * 0.92, -size * 0.05, size * 0.78, size * 0.36);
-  ctx.bezierCurveTo(size * 0.55, size * 0.42, size * 0.42, size * 0.55, size * 0.38, size * 0.62);
-  ctx.bezierCurveTo(size * 0.25, size * 0.85, size * 0.12, size * 1.05, 0, size * 1.18);
-  ctx.bezierCurveTo(-size * 0.12, size * 1.05, -size * 0.25, size * 0.85, -size * 0.38, size * 0.62);
-  ctx.bezierCurveTo(-size * 0.42, size * 0.55, -size * 0.55, size * 0.42, -size * 0.78, size * 0.36);
-  ctx.bezierCurveTo(-size * 0.92, -size * 0.05, -size * 0.42, -size * 0.32, 0, -size * 0.12);
-  ctx.closePath();
-
-  const j = (rng.random() - 0.5) * 0.22;
-  const grad = ctx.createLinearGradient(0, -size * 0.15, 0, size * 1.15);
-  grad.addColorStop(0, mixHex(pal[0], pal[1], 0.15, j));
-  grad.addColorStop(0.55, mixHex(pal[0], pal[1], 0.62, j));
-  grad.addColorStop(1, mixHex(pal[0], pal[1], 1.0, j + 0.06));
-  ctx.fillStyle = grad;
-  ctx.fill();
-
-  ctx.strokeStyle = 'rgba(155, 178, 108, 0.34)';
-  ctx.lineWidth = Math.max(0.7, size * 0.065);
-  ctx.beginPath();
-  ctx.moveTo(0, 0); ctx.lineTo(0, size * 0.98);
-  ctx.moveTo(0, size * 0.08); ctx.lineTo(size * 0.58, size * 0.32);
-  ctx.moveTo(0, size * 0.08); ctx.lineTo(-size * 0.58, size * 0.32);
-  ctx.stroke();
-  ctx.restore();
-}
-
-function createIvyCurtainAtlas() {
-  const S = 512;
-  const CS = 256;
-  const cv = document.createElement('canvas');
-  cv.width = S;
-  cv.height = S;
-  const ctx = cv.getContext('2d', { willReadFrequently: true });
-  const rng = new RNG('athens-ivy-curtain-atlas-v2');
-
-  const darkPal = ['#263e1b', '#385427'];
-  const midPal = ['#355023', '#4b6932'];
-  const youngPal = ['#47652d', '#627f3f'];
-
-  for (let cell = 0; cell < 4; cell++) {
-    const ox = (cell % 2) * CS;
-    const oy = Math.floor(cell / 2) * CS;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(ox + 2, oy + 2, CS - 4, CS - 4);
-    ctx.clip();
-
-    const nStrands = 4;
-    const allLeaves = [];
-    ctx.lineCap = 'round';
-
-    for (let s = 0; s < nStrands; s++) {
-      const u = ((s + 0.5 + (rng.random() - 0.5) * 0.35) / nStrands) * 2 - 1;
-      const env = Math.pow(Math.max(0.18, 1 - Math.abs(u) * 0.65), 0.7);
-      const isLong = (s === 1 || s === 2);
-      const drop = CS * env * (isLong ? (0.78 + rng.random() * 0.16) : (0.28 + rng.random() * 0.42));
-      let x = ox + CS * 0.5 + u * CS * 0.42;
-      let y = oy + 4;
-      const steps = Math.max(5, Math.round(drop / 16));
-      const pts = [[x, y]];
-      for (let k = 1; k <= steps; k++) {
-        x = clampVal(x + (rng.random() - 0.5) * 14, ox + 16, ox + CS - 16);
-        y = oy + 4 + (k / steps) * drop;
-        pts.push([x, y]);
-      }
-
-      ctx.strokeStyle = '#363022';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.moveTo(pts[0][0], pts[0][1]);
-      for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k][0], pts[k][1]);
-      ctx.stroke();
-
-      for (let k = 0; k < pts.length; k++) {
-        const t = k / Math.max(1, pts.length - 1);
-        const [px, py] = pts[k];
-        const side = (k % 2 === 0 ? 1 : -1);
-        for (let c = 0; c < 2; c++) {
-          const lx = clampVal(px + side * (c === 0 ? 7 : -6) + (rng.random() - 0.5) * 8, ox + 12, ox + CS - 12);
-          const ly = clampVal(py + (rng.random() - 0.5) * 10, oy + 6, oy + CS - 14);
-          const sz = (6.8 + rng.random() * 5.2) * (1.06 - 0.34 * t);
-          const z = rng.random();
-          const isYoung = t > 0.72 && rng.random() < 0.45;
-          allLeaves.push({
-            x: lx, y: ly, ang: (rng.random() - 0.5) * 1.1, sz, z,
-            pal: isYoung ? youngPal : z < 0.42 ? darkPal : midPal,
-          });
-        }
-      }
-    }
-
-    allLeaves.sort((a, b) => a.z - b.z);
-    for (const lf of allLeaves) paintIvyLeaf(ctx, lf.x, lf.y, lf.ang, lf.sz, lf.pal, rng);
-    ctx.restore();
-  }
-
-  // Fill transparent RGB with average emerald so mipmaps never bleed black fringes
-  const img = ctx.getImageData(0, 0, S, S);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    if (d[i + 3] < 16) {
-      d[i] = 54; d[i + 1] = 86; d[i + 2] = 36;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-
-  const tex = new THREE.CanvasTexture(cv);
-  tex.name = 'athens-ivy-curtain-atlas';
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  tex.needsUpdate = true;
-  return tex;
-}
 
 // The two curtains to the left and three to the right leave both
 // door leaves and the entire stair open. Bury their tops in the projecting
@@ -1669,96 +1540,6 @@ export function aiakeionIvy(rng,pushIvy){
   }
 }
 
-export function buildVineCurtainGeo(){
-  const pos = [], norm = [], uv = [], idx = [];
-  let vCount = 0;
-  const addDrape = (ox, oz, w, h, bend, rotY) => {
-    const sX = Math.cos(rotY), sZ = -Math.sin(rotY);
-    const fX = Math.sin(rotY), fZ = Math.cos(rotY);
-    const ids = [];
-    for (let j = 0; j < 3; j++) {
-      const t = j / 2;
-      const bo = bend * t * t * h;
-      for (let i = 0; i < 2; i++) {
-        const s = i === 0 ? -0.5 : 0.5;
-        pos.push(ox + sX * w * s + fX * bo, -h + 0.08 + h * t, oz + sZ * w * s + fZ * bo);
-        norm.push(fX, 0.22, fZ);
-        uv.push(i === 0 ? 0.01 : 0.99, lerpVal(0.01, 0.99, t));
-        ids.push(vCount++);
-      }
-    }
-    for (let j = 0; j < 2; j++) {
-      const a = ids[j * 2], b = a + 1, c = ids[j * 2 + 3], d = ids[j * 2 + 2];
-      idx.push(a, b, c, a, c, d);
-    }
-  };
-  addDrape(0.0, 0.12, 2.9, 2.65, 0.07, 0.0);
-  addDrape(0.22, 0.22, 2.0, 1.95, 0.10, 0.12);
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx);
-  g.computeBoundingSphere();
-  return g;
-}
-
-export function buildIvyCurtainGeometry() {
-  const pos = [];
-  const norm = [];
-  const uv = [];
-  const idx = [];
-  let vCount = 0;
-
-  const addLayer = (ox, oz, w, h, cell, bend, rotY) => {
-    const cx = cell % 2;
-    const cy = Math.floor(cell / 2);
-    const u0 = cx * 0.5 + 0.01;
-    const u1 = (cx + 1) * 0.5 - 0.01;
-    const vBot = 1 - (cy + 1) * 0.5 + 0.01;
-    const vTop = 1 - cy * 0.5 - 0.01;
-
-    const sideX = Math.cos(rotY);
-    const sideZ = -Math.sin(rotY);
-    const fnX = Math.sin(rotY);
-    const fnZ = Math.cos(rotY);
-    const baseIds = [];
-
-    for (let j = 0; j < 3; j++) {
-      const t = j / 2;
-      const bo = bend * t * t * h;
-      for (let i = 0; i < 2; i++) {
-        const s = i === 0 ? -0.5 : 0.5;
-        pos.push(
-          ox + sideX * w * s + fnX * bo,
-          -h + 0.08 + h * t,
-          oz + sideZ * w * s + fnZ * bo,
-        );
-        norm.push(fnX, 0.18, fnZ);
-        uv.push(i === 0 ? u0 : u1, lerpVal(vBot, vTop, t));
-        baseIds.push(vCount++);
-      }
-    }
-    for (let j = 0; j < 2; j++) {
-      const a = baseIds[j * 2];
-      const b = baseIds[j * 2 + 1];
-      const c = baseIds[j * 2 + 3];
-      const d = baseIds[j * 2 + 2];
-      idx.push(a, b, c, a, c, d);
-    }
-  };
-
-  addLayer(0.0, 0.10, 3.1, 2.95, 0, 0.05, 0.0);
-  addLayer(0.25, 0.19, 2.1, 2.15, 2, 0.08, 0.10);
-
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx);
-  g.computeBoundingSphere();
-  return g;
-}
 
 // ════════════════════════════════════════════════════════════════════════════
 // 4. SPATIAL EXCLUSION & TOPOGRAPHIC PLACEMENT RULES (406 BCE ATHENS)
@@ -1960,16 +1741,20 @@ export function clearAreopagusRoofs(cypresses,olives,ground){
 export function clearChannelRoots(spots){
   for(let i=spots.length-1;i>=0;i--){
     const {x,z}=spots[i];
-    if(isInStreamBed(x,z,1.4))spots.splice(i,1);
+    // The Great Drain follows its excavated line, not the seeding reservation.
+    const drain=Math.min(...[openDrain.pts,coveredDrain].map(line=>distToPolylineWithTangent(x,z,line).dist));
+    if(drain<2.4||isInStreamBed(x,z,1.4))spots.splice(i,1);
   }
 }
 
 export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   // The visible triangles differ from the bilinear elevation grid. Keep
   // planting decisions deterministic and adjust only the root height.
+  let cutBank;
   const plantHeight = (x,z) => {
     const y = atticaGround(x,z,soil);
-    return Number.isFinite(y) ? y : heightAt(x,z);
+    // On the banks cut for the ring road the rock is drawn off the grid.
+    return Number.isFinite(y) ? y : (cutBank ??= slopeSurface())(x,z);
   };
   const root = new THREE.Group();
   root.name = 'athens-406bce-flora';
@@ -3713,136 +3498,46 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   // =========================================================================
   // P0-1 FIX (T20): Unified Velvety Silvery-Olive Mediterranean Palette (lifted cool sky-lit shadowFill -> ZERO black crush in T01/T05/T12!)
   spawnPhotogramSpecies(root, {
+    ...scans['grove-olive-drooping'],
     name: 'attica-olives-searsia',
     spots: olivesA,
     noShadowSpots: olivesANoShadow,
-    foliageTint: 0xc2ccb4,
-    sunlitAlbedo: 0x72845e,
-    shadowFill: 0x54684c,
-    transTint: 0x9cae74,
-    barkTint: 0xb6ac9c,
-    roughness: 0.82,
-    alphaTest: 0.38,
-    trans: 0.44,
-    crownLift: 0.22,
-    ambientFill: 0.22,
-    bounceAmt: 0.20,
-    refHeight: 5.8,
-    swayAmp: 0.14,
-    swaySeed: 1.1,
-    castFoliageShadow: true,
   });
   spawnPhotogramSpecies(root, {
+    ...scans['grove-olive-spreading'],
     name: 'attica-olives-island',
     spots: olivesB,
     noShadowSpots: olivesBNoShadow,
-    foliageTint: 0xc0cab2,
-    sunlitAlbedo: 0x70825c,
-    shadowFill: 0x52664a,
-    transTint: 0x9aac72,
-    barkTint: 0xb4aa9a,
-    roughness: 0.82,
-    alphaTest: 0.38,
-    trans: 0.42,
-    crownLift: 0.22,
-    ambientFill: 0.22,
-    bounceAmt: 0.20,
-    refHeight: 6.4,
-    swayAmp: 0.15,
-    swaySeed: 2.3,
-    castFoliageShadow: true,
   });
 
   // Oriental Plane Trees (crisp exfoliating Platanus bark + warm dusty mature Mediterranean olive-emerald -> ZERO kelly-green pop!)
   spawnPhotogramSpecies(root, {
-    url: '/external_assets/pbr/models/trees/plane_tree_a.glb',
+    ...scans['plane-a'],
     name: 'attica-planes-a',
     spots: planesA,
     noShadowSpots: planesANoShadow,
-    foliageTint: 0xaeb698,
-    sunlitAlbedo: 0x5c6c46,
-    shadowFill: 0x384832,
-    transTint: 0x8a9c64,
-    barkTint: 0xe6decb,
-    roughness: 0.80,
-    alphaTest: 0.36,
-    trans: 0.46,
-    crownLift: 0.20,
-    ambientFill: 0.14,
-    bounceAmt: 0.14,
-    refHeight: 11.2,
-    swayAmp: 0.22,
-    swaySeed: 3.7,
-    castFoliageShadow: true,
-    usePlatanusBark: true,
   });
   spawnPhotogramSpecies(root, {
-    url: '/external_assets/pbr/models/trees/plane_tree_b.glb',
+    ...scans['plane-b'],
     name: 'attica-planes-b',
     spots: planesB,
     noShadowSpots: planesBNoShadow,
-    foliageTint: 0xa8b094,
-    sunlitAlbedo: 0x566642,
-    shadowFill: 0x34442e,
-    transTint: 0x82945e,
-    barkTint: 0xe2dac6,
-    roughness: 0.80,
-    alphaTest: 0.36,
-    trans: 0.44,
-    crownLift: 0.19,
-    ambientFill: 0.13,
-    bounceAmt: 0.14,
-    refHeight: 10.2,
-    swayAmp: 0.20,
-    swaySeed: 4.9,
-    castFoliageShadow: true,
-    usePlatanusBark: true,
   });
 
   // Iconic Greek Umbrella Stone Pines (lifted luminous Mediterranean pine-sage -> ZERO near-black underside crush in T05/T10!)
   spawnPhotogramSpecies(root, {
-    url: '/external_assets/pbr/models/trees/stone_pine.glb',
+    ...scans['stone-pine'],
     name: 'attica-stone-pines',
     spots: stonePines,
     noShadowSpots: stonePinesNoShadow,
-    foliageTint: 0xb2bc9a,
-    sunlitAlbedo: 0x5c6e44,
-    shadowFill: 0x364830,
-    transTint: 0x82965c,
-    barkTint: 0xd8ba9c,
-    roughness: 0.84,
-    alphaTest: 0.32,
-    trans: 0.38,
-    crownLift: 0.18,
-    ambientFill: 0.16,
-    bounceAmt: 0.16,
-    refHeight: 12.6,
-    swayAmp: 0.20,
-    swaySeed: 6.1,
-    castFoliageShadow: true,
   });
 
   // Tall Mediterranean Italian Cypresses (P1-1 FIX: alphaTest 0.42 + sculpted vertical plume crevices -> ZERO smooth green socks!)
   spawnPhotogramSpecies(root, {
-    url: '/external_assets/pbr/models/trees/cypress.glb',
+    ...scans['cypress'],
     name: 'attica-cypresses',
     spots: cypresses,
     noShadowSpots: cypressesNoShadow,
-    foliageTint: 0xadbda0,
-    sunlitAlbedo: 0x566c44,
-    shadowFill: 0x344832,
-    transTint: 0x748a58,
-    barkTint: 0xb8aa94,
-    roughness: 0.86,
-    alphaTest: 0.42,
-    trans: 0.32,
-    crownLift: 0.16,
-    ambientFill: 0.18,
-    bounceAmt: 0.16,
-    refHeight: 12.8,
-    swayAmp: 0.22,
-    swaySeed: 7.4,
-    castFoliageShadow: true,
   });
 
   // P0-2, P1-6 & P2-3 FIX (T30): Global post-placement quality guard BEFORE instancing!
@@ -3912,6 +3607,11 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     ['attica-olives-searsia',[...olivesA,...olivesANoShadow]],
     ['attica-olives-island',[...olivesB,...olivesBNoShadow]]
   ],plantHeight,plantingClearance());
+  // The drawn head and root of a flower patch need one even slope under them.
+  for (let i = cardFlowerSpots.length - 1; i >= 0; i--) {
+    const {x,z,sx} = cardFlowerSpots[i], h = plantHeight(x,z), r = .5*sx;
+    if ([[r,0],[-r,0],[0,r],[0,-r]].some(([a,b]) => Math.abs(plantHeight(x+a,z+b)-h) > .55*r)) cardFlowerSpots.splice(i,1);
+  }
   // 3) Clear stray dots in T04 open sand, T10 left lawn margin, T12 bare scree & T12 upper Theatre retaining wall foot (`x=65..130, z=60..88`)
   for (const arr of [flowerHeroSpots, cardFlowerSpots, cardMaquisSpots, cardLavenderSpots, shrub02HeroSpots, shrub03HeroSpots, lavender03HeroSpots]) {
     for (let i = arr.length - 1; i >= 0; i--) {
@@ -3965,6 +3665,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
           const col = new THREE.Color();
           const rockGroup = new THREE.Group();
           rockGroup.name = name;
+          rockSpots = rockSpots.filter(sp => fit(dummy, sp));
           const tiles = partitionFloraTiles(rockSpots, { gridN: floraGeoTriCount(geo) * rockSpots.length >= 60000 ? 3 : 2 });
           for (let ti = 0; ti < tiles.length; ti++) {
             const { tag, items } = tiles[ti];
@@ -4516,7 +4217,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
       const gs = rng.range(0.42, 0.72);
       pushEdgeSpot(seeds, wx, wz, gs, gs * 0.74, gs, -0.02, 0.04);
     }
-    streetGrass02Spots.push(...courtGrowth(seeds, heightAt, normalAt, (x,z)=>isInsideBuildingCore(x,z,1.4)));
+    streetGrass02Spots.push(...courtGrowth(seeds, (x,z)=>isInsideBuildingCore(x,z,1.4)));
     const south=southMargins(plantHeight);
     streetStone01Spots.push(...south.rocks);
     streetGrass02Spots.push(...south.oats);
@@ -4693,69 +4394,25 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   root.add(meadows);
   // Use the same rooted maquis on verges. shrub_01 contains an 8 m row of sample plants.
   spawnPhotogramSpecies(root, {
-    url: '/external_assets/pbr/models/trees/med_maquis_bush.glb',
+    ...scans['maquis'],
     name: 'attica-shrub-02-hero',
     shrubPatch: maquis,
     spots: [...shrub02HeroSpots, ...shrub03HeroSpots, ...streetShrub01Spots],
-    foliageTint: 0xd9f5c3,
-    sunlitAlbedo: 0x91b960,
-    shadowFill: 0x66834a,
-    transTint: 0xcfd998,
-    barkTint: 0xb6a894,
-    roughness: 0.86,
-    alphaTest: 0.44,
-    trans: 0.38,
-    crownLift: 0.26,
-    ambientFill: 0.38,
-    bounceAmt: 0.32,
-    refHeight: 0.95,
-    swayAmp: 0.035,
-    swaySeed: 9.1,
-    castFoliageShadow: false,
     streetDetailMaxDist: FLORA_UNDERGROWTH_MAX_DIST,
   });
 
   spawnPhotogramSpecies(root, {
-    url: '/external_assets/pbr/models/trees/fern_02.glb',
+    ...scans['fern'],
     name: 'attica-fern-02-hero',
     spots: fern02HeroSpots,
-    foliageTint: 0xa2ae8a,
-    sunlitAlbedo: 0x5c6e42,
-    shadowFill: 0x3e4e2e,
-    transTint: 0x8e9e64,
-    roughness: 0.84,
-    alphaTest: 0.40,
-    trans: 0.42,
-    crownLift: 0.26,
-    ambientFill: 0.22,
-    refHeight: 0.72,
-    swayAmp: 0.045,
-    swaySeed: 11.7,
-    castFoliageShadow: false,
-    forceFoliage: true,
     streetDetailMaxDist: FLORA_UNDERGROWTH_MAX_DIST,
   });
   // P0-6 FIX: Real 3D Woody Blooming Mediterranean Lavender (`med_lavender_bush.glb`) & lush 3D sunlit Attic grass!
   spawnPhotogramSpecies(root, {
-    url: '/external_assets/pbr/models/trees/med_lavender_bush.glb',
+    ...scans['lavender'],
     name: 'attica-lavender-01-hero',
     shrubPatch: lavender,
     spots: lavender03HeroSpots,
-    foliageTint: 0xd6d2e4,
-    sunlitAlbedo: 0x8e86b0,
-    shadowFill: 0x5c6458,
-    transTint: 0xc2bad8,
-    barkTint: 0xa49884,
-    roughness: 0.85,
-    alphaTest: 0.48,
-    trans: 0.32,
-    crownLift: 0.22,
-    ambientFill: 0.28,
-    bounceAmt: 0.20,
-    refHeight: 0.85,
-    swayAmp: 0.035,
-    swaySeed: 10.3,
-    castFoliageShadow: false,
     streetDetailMaxDist: FLORA_UNDERGROWTH_MAX_DIST,
   });
   plantOats(root, 'attica-hero-3d-grass-dry-straw', hero3DGrassSpots, true, 14.2);
@@ -4863,7 +4520,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
 
   terraceIvy(heightAt,rng,pushIvy);
 
-  const ivyAtlas = createIvyCurtainAtlas();
+  const ivyAtlas = ivyCurtainAtlas();
   const ivyMat = new THREE.MeshLambertNodeMaterial({
     color: 0xc4d4ae,
     map: ivyAtlas,
@@ -4918,82 +4575,9 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   //     retaining walls, Kerameikos farmstead walls & Agora terrace ledges!
   // =========================================================================
   {
-    const makeGrapevineAtlas = () => {
-      const S = 512;
-      const cv = document.createElement('canvas');
-      cv.width = S;
-      cv.height = S;
-      const ctx = cv.getContext('2d', { willReadFrequently: true });
-      const vRng = new RNG('athens-vitis-vinifera-r46');
-      ctx.lineCap = 'round';
-      // Woody climbing vine stems + coiled tendrils
-      const nodes = [];
-      for (let s = 0; s < 5; s++) {
-        let x = S * (0.14 + s * 0.18 + vRng.range(-0.04, 0.04));
-        let y = 10;
-        const drop = S * vRng.range(0.62, 0.90);
-        const steps = 9;
-        ctx.strokeStyle = '#5c4832';
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        for (let k = 1; k <= steps; k++) {
-          x = clampVal(x + vRng.range(-22, 22), 28, S - 28);
-          y = 10 + (k / steps) * drop;
-          ctx.lineTo(x, y);
-          nodes.push([x, y, k / steps]);
-        }
-        ctx.stroke();
-      }
-      // Deep amethyst Attic grape clusters hanging beneath vine nodes
-      for (let i = 0; i < nodes.length; i += 4) {
-        const [gx, gy, t] = nodes[i];
-        if (t < 0.25 || t > 0.82) continue;
-        const rows = [3, 4, 3, 2, 1];
-        for (let r = 0; r < rows.length; r++) {
-          const cnt = rows[r];
-          for (let c = 0; c < cnt; c++) {
-            const bx = gx + (c - (cnt - 1) * 0.5) * 6.5 + vRng.range(-1.5, 1.5);
-            const by = gy + 8 + r * 6.0;
-            ctx.fillStyle = vRng.chance(0.55) ? '#42284e' : '#5c386c';
-            ctx.beginPath();
-            ctx.arc(bx, by, 4.2, 0, TAU);
-            ctx.fill();
-            ctx.fillStyle = 'rgba(185, 165, 210, 0.45)';
-            ctx.beginPath();
-            ctx.arc(bx - 1.2, by - 1.2, 1.4, 0, TAU);
-            ctx.fill();
-          }
-        }
-      }
-      // Broad 5-lobed sunlit golden-emerald Mediterranean grapevine leaves
-      for (const [nx, ny, t] of nodes) {
-        for (let k = 0; k < 2; k++) {
-          const lx = clampVal(nx + vRng.range(-24, 24), 22, S - 22);
-          const ly = clampVal(ny + vRng.range(-16, 16), 20, S - 24);
-          const sz = vRng.range(16, 26) * (1.08 - t * 0.25);
-          paintIvyLeaf(ctx, lx, ly, vRng.range(-0.9, 0.9), sz, k === 0 ? ['#446624', '#729438'] : ['#567a2c', '#8eb046'], vRng);
-        }
-      }
-      // Dilate RGB into transparent pixels to avoid dark mipmap edges
-      const img = ctx.getImageData(0, 0, S, S);
-      const d = img.data;
-      for (let i = 0; i < d.length; i += 4) {
-        if (d[i + 3] < 16) {
-          d[i] = 88; d[i + 1] = 118; d[i + 2] = 48;
-        }
-      }
-      ctx.putImageData(img, 0, 0);
-      const tex = new THREE.CanvasTexture(cv);
-      tex.name = 'athens-vitis-grapevine-atlas';
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 4;
-      tex.needsUpdate = true;
-      return tex;
-    };
 
     const vineSpots = grapeCurtains(heightAt);
-    const vineAtlas = makeGrapevineAtlas();
+    const vineAtlas = vineCurtainAtlas();
     const vineMat = createPhotogramFoliageMaterial({ map: vineAtlas }, {
       name: 'athens-climbing-grapevines-mat',
       tint: 0xdce6be,

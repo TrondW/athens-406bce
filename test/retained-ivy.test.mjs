@@ -4,9 +4,9 @@ import {readFileSync} from 'node:fs';
 import {Raycaster,Vector3} from 'three';
 import {offlineMonument} from '../pipeline/monument-models.mjs';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
-import {buildAcropolisWalls,buildNikeBastion,buildHephaisteionTerrace,buildOdeionOfPericles,buildCivicHall} from '../src/world/athens_monuments.js';
+import {buildAcropolisWalls,buildNikeBastion,buildOdeionOfPericles,buildCivicHall} from '../src/world/athens_monuments.js';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
-import {buildIvyCurtainGeometry,buildVineCurtainGeo} from '../src/world/athens_flora.js';
+import {buildIvyCurtainGeometry,buildVineCurtainGeo} from '../src/plants/curtains.js';
 import {grapeCurtains,summitIvy,terraceIvy} from '../src/world/retained-ivy.js';
 import {RNG} from '../src/core/rng.js';
 
@@ -47,17 +47,17 @@ test('the five grapevines emerge from masonry outside both roadways',()=>{
 });
 
 test('each civic ivy curtain starts inside a real coping and trails against the retaining face',()=>{
-  const heph=offlineMonument(buildHephaisteionTerrace),hall=offlineMonument(buildOdeionOfPericles);
-  for(const group of [heph,hall])group.updateMatrixWorld(true);
+  const hall=offlineMonument(buildOdeionOfPericles);
+  hall.updateMatrixWorld(true);
   for(const weight of [0,.5,1]){
     let count=0,draws=0;
     const rng={range(a,b){draws++;return a+weight*(b-a)}};
     terraceIvy(heightAt,rng,(...placement)=>{
       count++;
-      testSupport(placement[0]<0?heph:hall,...placement);
+      testSupport(hall,...placement);
     });
-    assert.equal(count,24);
-    assert.equal(draws,102);
+    assert.equal(count,15);
+    assert.equal(draws,57);
   }
 });
 

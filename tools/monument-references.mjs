@@ -23,7 +23,7 @@ export const monumentReferences={
   propylaea:{
     urls:[ysma('propylaia'),perseus(65)],
     period:'437–432 BCE, work interrupted',
-    evidence:'The gateway was in use despite the curtailment of Mnesikles’ project. The north chamber and shorter opposite wing belong to an asymmetrical scheme. The building date marks the interruption of construction.',
+    evidence:'The gateway was in use despite the curtailment of Mnesikles’ project. The north chamber and shorter opposite wing belong to an asymmetrical scheme. The building date marks the interruption of construction. A broad ramp led up to it. The marble stair seen today is Roman, and the surface of our ramp is conjectural.',
   },
   athena_nike:{
     urls:[ysma('temple-of-athena-nike'),museum('athena-nike-temple-parapet-south-west-corner-slab-athena-and-nike')],
@@ -40,6 +40,18 @@ export const monumentReferences={
     urls:[acropolis('brauroneion'),perseus(75)],
     period:'Archaic cult, main arrangement probably 440–430 BCE',
     evidence:'Artemis Brauronia had an enclosure east of the Propylaia. The south stoa and its wings are reconstructed within a trapezoidal precinct. The fourth-century statue by Praxiteles belongs to a later phase.',
+  },
+  brauroneion_east:{
+    urls:['https://www.ascsa.edu.gr/uploads/media/hesperia/146607.pdf',acropolis('brauroneion')],
+    period:'Proposed 440–430 BCE',
+    evidence:'Rock cuttings east of the terrace of Artemis Brauronia carry a second stoa in Stevens’s plan (Hesperia 5, 1936, fig. 66). It faces west into the precinct.',
+    limits:'Plan from the cuttings. The Doric elevation repeats that of the south stoa.',
+  },
+  court_gateway:{
+    urls:['https://www.ascsa.edu.gr/uploads/media/hesperia/146607.pdf'],
+    period:'Mid-fifth century BCE',
+    evidence:'Cuttings eight metres wide show a gateway between the processional way and the court west of the Parthenon (Stevens, Hesperia 5, 1936, pp. 475–479). Stevens proposed a Doric porch with three openings.',
+    limits:'The position and width are surveyed. The columns, entablature, doors, roof and flanking walls are reconstructed.',
   },
   chalkotheke:{
     urls:[hesperia(147731,1),perseus(38)],
@@ -85,7 +97,7 @@ export const monumentReferences={
     urls:['https://www.ascsa.edu.gr/publications/hesperia/article/93/2/191-250',hesperia(147354,6),perseus(82)],
     name:'Hephaisteion, temple of Hephaistos and Athena',
     period:'Fifth century BCE, cult images installed about 416/415 BCE',
-    evidence:'The construction sequence is disputed. A 2024 reappraisal of the excavations proposes foundations around 480 and a superstructure by about 465–460 BCE. The later date of the joint bronze images cannot establish completion of the building.',
+    evidence:'The construction sequence is disputed. A 2024 reappraisal of the excavations proposes foundations around 480 and a superstructure by about 465–460 BCE. The later date of the joint bronze images cannot establish completion of the building. The marble flight on the east slope is Roman, so earth slopes to the square here. Its outline is conjectural.',
   },
   royal_stoa:{
     urls:[hesperia(147527,3),hesperia(147527,19),agora(1),perseus(74)],

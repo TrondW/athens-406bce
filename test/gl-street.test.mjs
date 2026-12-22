@@ -30,13 +30,13 @@ before(async()=>{
   }
 });
 
-test('neither edge of the Agora footpaths rises through the Panathenaic Way',()=>{
+test('no Agora stonework rises through the Panathenaic Way',()=>{
   const way=mesh('road-panathenaic_way');
-  const pavement=mesh('agora-limestone-paths-and-runnels'),edges=mesh('agora-walkway-border-kerbs');
+  const drain=['agora-great-drain-stone','agora-great-drain-covers'].map(mesh);
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
   for(const [x,z] of [[-289.43,-374.82],[-291.56,-373.65],[-286.79,-368.21],[-288.66,-367.11]]){
     ray.ray.origin.set(x,heightAt(x,z)+1,z);
-    const [top]=ray.intersectObjects([way,pavement,edges]);
+    const [top]=ray.intersectObjects([way,...drain]);
     assert.equal(top?.object.name,way.name);
   }
 });
@@ -49,8 +49,7 @@ test('the Tripods junction and road share hardpan, distinct from steps, overpass
     assert.equal(m.userData.walkable,true);
     assert.ok(m.geometry.attributes.cartOffset.array.every(x=>x===cartOffset(null,0)));
   }
-  for(const name of ['agora-limestone-paths-and-runnels','agora-great-drain-footbridges',
-    'agora-walkway-border-kerbs','tripods-weathered-curb-blocks']){
+  for(const name of ['agora-great-drain-stone','agora-great-drain-covers','tripods-weathered-curb-blocks']){
     assert.notEqual(mesh(name).material,road.material,name);
   }
   for(const r of ANCIENT_ROADS){
@@ -181,13 +180,15 @@ test('the north end of Marble Workers narrows beside the Agora, keeping wheels o
     widest=Math.max(widest,width);
     assert.ok(width<=road.parcelWidth);
     assert.ok(Math.abs(lane)+HALF_TRACK+.2<width*.5);
-    assert.ok(Math.abs(offset.getX(i+1)-offset.getX(i-1)-width)<.0001);
+    // The neck runs round a bend, where the two verges lie at slightly different stations.
+    assert.ok(Math.abs(offset.getX(i+1)-offset.getX(i-1)-width)<.008);
   }
   assert.ok(firstFull>=32&&firstFull<33.5);
   assert.ok(widest>4.71&&widest<=4.72);
   const [x,z]=road.pts[0];
   assert.equal(queryNearestRoad(x,z).clearance,-1.4);
-  assert.equal(queryRoadReserve(x,z).clearance,-2.4);
+  // Lots keep the reserve of the seed line, which the travelled street has left.
+  assert.equal(queryRoadReserve(...road.frontages[0]).clearance,-2.4);
 });
 
 test('Koile has a worn rock face cut into the walking surface and clear of the terrain',()=>{

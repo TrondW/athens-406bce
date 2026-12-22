@@ -12,28 +12,30 @@ import {MeshBuilder,box,lathe,quadOut} from './geom.js';
 import {triglyphFace} from './entablature.js';
 import {ensureStoneUV} from './temple-distance.js';
 import {mulberry32} from '../core/rng.js';
+import {circuitFace,spolia} from '../data/summit-survey.js';
+import {mitres} from '../city/peripatos-route.js';
 
-// Retain the existing axes and open western approach. Run coordinates
-// increase clockwise along the summit. Local -Z looks out of the wall.
-const corners=[
-  [-145,-45],[-100,-76],[-35,-82],[40,-68],[105,-42],
-  [118,-5],[96,36],[35,56],[-45,56],[-115,36],[-152,8],
-];
-const drumCount=26,cell=2.04,drumStart=19.6;
-const intervals=24,glyphPitch=1.76,glyphWidth=.64,friezeStart=17.4;
+// The line of the wall is surveyed (src/data/summit-survey.js). Run
+// coordinates increase clockwise along the summit. Local -Z looks out.
+const cell=2.04,glyphPitch=1.76,glyphWidth=.64,halfWall=1.5;
 
 export function circuitRuns(heightAt){
-  const runs=corners.slice(0,-1).map(([x,z],id)=>{
-    const [a,b]=corners[id+1],dx=a-x,dz=b-z;
+  // The survey gives the outer face. The frames follow the middle of the wall.
+  const line=mitres(circuitFace,halfWall).map(([x,z])=>[x,z]);
+  const runs=line.slice(0,-1).map(([x,z],id)=>{
+    const [a,b]=line[id+1],dx=a-x,dz=b-z;
     const length=Math.hypot(dx,dz),yaw=-Math.atan2(dz,dx);
-    const top=Math.max(heightAt(x,z),heightAt(a,b),146)+1.6;
+    // Level the crest from the ground inside the wall, clear of the rim.
+    const level=t=>heightAt(x+dx*t-dz/length*5,z+dz*t+dx/length*5);
+    const top=Math.max(level(.08),level(.5),level(.92),146)+1.6;
     const frame=new Matrix4().makeRotationY(yaw).setPosition(x,top,z);
-    const plain=id===1?[[0,friezeStart],[friezeStart+intervals*glyphPitch+glyphWidth,length]]
-      :id===2?[[0,drumStart],[drumStart+drumCount*cell,length]]:[[0,length]];
-    const n=Math.max(2,Math.floor(length/16.5));
-    const piers=Array.from({length:n},(_,i)=>length*(.08+.84*i/(n-1)))
-      .filter(s=>plain.some(([l,r])=>s>l+1.37&&s<r-1.37));
-    return {id,x,z,top,yaw,length,frame,piers,plain};
+    const reused=spolia.find(r=>r.run===id);
+    const span=reused&&(reused.kind==='frieze'?reused.intervals*glyphPitch+glyphWidth:reused.count*cell);
+    const plain=reused?[[0,reused.start],[reused.start+span,length]]:[[0,length]];
+    const n=length<16.5?1:Math.max(2,Math.floor(length/16.5));
+    const piers=Array.from({length:n},(_,i)=>n===1?length/2:length*(.08+.84*i/(n-1)))
+      .filter(s=>length>12&&plain.some(([l,r])=>s>l+1.37&&s<r-1.37));
+    return {id,x,z,top,yaw,length,frame,piers,plain,reused};
   });
   for(const [i,r] of runs.entries()){
     // The inner and outer mitres must be computed at each offset.
@@ -91,7 +93,7 @@ function course(m,r,l,u,y0,y1,z0,z1,joint=0){
 }
 
 function entablature(body,trim,r,items){
-  const l=friezeStart,u=l+intervals*glyphPitch+glyphWidth;
+  const {start:l,intervals}=r.reused,u=l+intervals*glyphPitch+glyphWidth;
   const first=l+glyphWidth/2;
   for(let i=0;i<=intervals/2;i++){
     const s=first+2*glyphPitch*i;
@@ -160,7 +162,7 @@ function drum(){
 }
 
 function drumBedding(body,r,items){
-  const random=mulberry32(406479);
+  const random=mulberry32(406479+(r.id===5?0:r.id)),{start:drumStart,count:drumCount}=r.reused;
   for(let i=0;i<drumCount;i++){
     const x=drumStart+cell*(i+.5),y=-.02;
     const cx=x+(random()-.5)*.062,cy=y+(random()-.5)*.102;
@@ -198,7 +200,7 @@ export function summitCircuit(runs,{wall,stone,cap,marble,poros}){
   for(const r of runs){
     const end=r.length;
     for(const m of [core,dress,trim])m.push().apply(r.frame);
-    course(core,r,0,end,-16.5,-11,-2,2);
+    course(core,r,0,end,-22,-11,-2,2);
     course(core,r,0,end,-11,-1.04,-1.5,1.5);
     course(core,r,0,end,-1.04,.025,-.52,1.5);
     course(trim,r,0,end,.025,.555,.94,1.5);
@@ -207,14 +209,14 @@ export function summitCircuit(runs,{wall,stone,cap,marble,poros}){
       course(trim,r,l,u,-.525,.025,-1.825,-.52);
       course(core,r,l,u,.025,1,-1.58,-.52);
     }
-    if(r.id===1)entablature(dress,trim,r,glyphs);
-    if(r.id===2)drumBedding(dress,r,drums);
+    if(r.reused?.kind==='frieze')entablature(dress,trim,r,glyphs);
+    if(r.reused?.kind==='drums')drumBedding(dress,r,drums);
     const caps=Math.round(end/2.04);
     for(let i=0;i<caps;i++){
       course(trim,r,end*i/caps,i+1===caps?end:end*(i+1)/caps,1,1.24,-1.72,-.405,.002);
     }
     for(const x of r.piers){
-      box(core,[x-1.3,-16.5,-2.4],[x+1.3,-9,2.4],.033);
+      box(core,[x-1.3,-22,-2.4],[x+1.3,-9,2.4],.033);
       box(core,[x-1.1,-9,-2.05],[x+1.1,-.885,2.05],.026);
       box(trim,[x-1.225,-.885,-2.225],[x+1.225,-.525,2.225],.026);
     }
@@ -291,7 +293,7 @@ export function circuitFacing(runs,ground,ashlarStone,trim,registerDistant){
   for(const r of runs){
     const c=Math.cos(r.yaw),s=Math.sin(r.yaw);
     const terrain=(x,z)=>ground(r.x+x*c+z*s,r.z-x*s+z*c)-r.top;
-    for(const [hi,lo,n,face] of [[-1.04,-11,12,-1.5],[-11,-16.5,6,-2]]){
+    for(const [hi,lo,n,face] of [[-1.04,-11,12,-1.5],[-11,-22,11,-2]]){
       const h=(hi-lo)/n,start=r.left(face),end=r.right(face);
       const count=Math.round((end-start)/1.94);
       for(let row=0;row<n;row++){

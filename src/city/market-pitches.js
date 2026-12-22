@@ -2,6 +2,7 @@
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {bearingToRotY} from '../geo/enu.js';
 import {earlierHeroesPlan} from '../arch/eponymous-heroes.js';
+import {openDrain,coveredDrain} from '../world/agora-drain.js';
 import {mulberry32} from '../core/rng.js';
 import {ANCIENT_ROADS,distToPolylineWithTangent} from './athens_master_plan.js';
 import {kerameikosFurnishings} from './kerameikos-plots.js';
@@ -15,6 +16,39 @@ export const stallBearings=[
   [4.3,3.1,2.84,2.38],
 ];
 
+// The Agora's stalls stand in rows, back to back, with an aisle before every
+// counter and a gap after each fourth booth. Buyers knew each part of the
+// market by what was sold there, so one trade keeps together. The middle of
+// the square, the altars and the monuments stay open. Which trade stood where
+// is conjecture.
+const clearings=[
+  // [x, z, half width, half depth]; a booth's own reach is added.
+  [-355,-408,19,19],[-349,-468,13,12],[-379,-306,23,24],[-392,-330,4,8],[-392.5,-347,2.7,16],[-310,-293,42,22],[-285,-336,11,12],[-285,-324,8,7],[-371.5,-488,5,5],
+  [-364,-431,3.4,3.2],[-333,-370.5,2,2],[-318,-362,2,2],[-327,-356,2,2],[-308,-348,2,2],[-342,-418,2,2],[-390.5,-410,2,4],
+];
+export function marketRows(count,way){
+  const rot=.05,c=Math.cos(rot),s=Math.sin(rot),runs=[];
+  const small=[...Object.values(marketAnimals),...wayMarkers,...agoraCounters,...stripedStalls,...potteryTables];
+  for(let row=-7;row<=7;row++)for(const side of [0,1]){
+    let run=[];
+    for(let i=-9;i<=13;i++){
+      const u=i*5.4+Math.floor(i/5)*2.6,v=row*12.9+(side?2.15:-2.15);
+      const x=-350+c*u+s*v,z=-386-s*u+c*v,k=way.findIndex(([,b])=>b>z),[p,q]=[way[k-1],way[k]];
+      const free=x>-391&&z>-464&&z<-326&&p&&x<p[0]+(q[0]-p[0])*(z-p[1])/(q[1]-p[1])
+        &&distToPolylineWithTangent(x,z,way).dist>=11.2
+        &&distToPolylineWithTangent(x,z,openDrain.pts).dist>4.6&&distToPolylineWithTangent(x,z,coveredDrain).dist>3.4
+        &&!clearings.some(([a,b,w,d])=>Math.abs(x-a)<w+2.7&&Math.abs(z-b)<d+2.3)
+        &&!small.some(o=>Math.hypot(o.x-x,o.z-z)<4.6);
+      if(free)run.push({x,z,rotY:rot+(side?0:Math.PI),row:2*row+side,i});
+      else if(run.length){runs.push(run);run=[]}
+    }
+    if(run.length)runs.push(run);
+  }
+  // Whole rows first; the shortest scraps of row are left empty.
+  runs.sort((a,b)=>b.length-a.length||a[0].row-b[0].row);
+  const slots=[];for(const run of runs)slots.push(...run.slice(0,count-slots.length));
+  return slots.sort((a,b)=>a.row-b.row||a.i-b.i);
+}
 export function marketPitches(){
   const rnd=mulberry32(4060930);
   const stalls = [
@@ -44,6 +78,7 @@ export function marketPitches(){
     { cx: -378, cz: -335, rx: 24, rz: 18, count: 12, rot: 0.10, types: [3, 0, 2, 1] }, // SW Agora near Simon's Workshop!
   ];
 
+  const first=stalls.length;
   for (const c of clusters) {
     let tries = 0;
     let added = 0;
@@ -66,41 +101,11 @@ export function marketPitches(){
       added++;
     }
   }
+  // The draw above fixes how many stalls of each kind there are, and keeps the
+  // random sequence for everything after it. The rows decide where they stand.
+  const drawn=stalls.splice(first).sort((a,b)=>a.type-b.type),rows=marketRows(drawn.length,panathenaic);
+  for(const [i,{x,z,rotY}] of rows.entries())stalls.push({x,z,rotY,type:drawn[i].type});
 
-  // Resolve six pitches against the finished southeast courtyards.
-  // Do this after the seeded draw so the rest of the city is unchanged.
-  const setbacks=[
-    [-286.8,-318.2,-286.8,-315.45],[-290.8,-327.6,-292.8,-328.1],
-    [-278.6,-330.0,-277.6,-330.0],[-284.1,-339.9,-288.6,-347.9],
-    [-290.7,-342.3,-296.7,-341.8],[-263.2,-354.4,-259.2,-348.9],
-  ];
-  for(const stall of stalls){
-    if(stall.type===2 && Math.hypot(stall.x+349.33,stall.z+430.16)<.02)
-      stall.jarFoot={side:-1,point:[-353.25,-430.36]};
-    if(stall.type===2 && Math.hypot(stall.x+365.53,stall.z+441.23)<.02)
-      stall.jarFoot={side:1,point:[-361.74,-443.45]};
-    const match=setbacks.find(([x,z])=>Math.hypot(stall.x-x,stall.z-z)<.1);
-    if(match)[stall.x,stall.z]=match.slice(2);
-    // Both northern dyers stand on the east verge.
-    if(stall.type===1&&stall.x>-335&&stall.x<-326&&stall.z>-465&&stall.z<-448)stall.x=-323;
-  }
-
-  // Leave the Aiakeion retaining courses, forecourt stairs and the
-  // monument on the northwest approach clear. Preserve the draw sites
-  // for crowd sampling so the five shops keep their own customers.
-  const forecourt=[
-    [-375,-320.8,-374.5,-333.2],
-    [-364.8,-318.4,-361.1,-325.4],
-    [-382.6,-325.7,-381.4,-329.55],
-    [-392.4,-318,-387.3,-324.15],
-    [-398.85,-319.67,-401.35,-321.6],
-  ];
-  for(const s of stalls){
-    const fit=forecourt.find(([x,z])=>Math.hypot(s.x-x,s.z-z)<.1);
-    if(!fit)continue;
-    s.seed={x:s.x,z:s.z};
-    [s.x,s.z]=fit.slice(2);
-  }
   return {stalls,rnd};
 }
 
@@ -136,27 +141,29 @@ export const stallDyes = [
   [0x626e74, 0xc4b79f, 0x9b8359, 0x6b725d], // 4: Money-Changer / Scribe — muted civic slate, raw flax, ochre, sage
 ];
 
-// Exchange existing cloth between merchants of the same trade. This
-// retains the seeded distribution and draw order. Give identical
-// silhouettes a larger separation. Start with the infill pitches so
-// the anchor stalls keep their original cloth wherever possible.
+// Exchange existing cloth between merchants of the same trade. This retains
+// the seeded distribution and draw order. The booths stand in rows, so what
+// matters is the cloth on either side, behind and next but one.
 export function separateAwnings(stalls){
-  const market=stalls.filter(s=>s.x>-410&&s.x<-245&&s.z>-525&&s.z<-284);
-  const cost=(a,tint,other)=>market.reduce((sum,b)=>{
-    if(a===b||b===other||b.tint!==tint)return sum;
-    return sum+Math.max(0,(a.type===b.type?15:11)-Math.hypot(b.x-a.x,b.z-a.z))**2;
-  },0);
-  for(let i=market.length-1;i>=0;i--){
-    const a=market[i];
-    let gain=0,choice;
-    const baseline=cost(a,a.tint);
-    if(!baseline)continue;
-    for(const b of market){
-      if(a.type!==b.type||a.tint===b.tint)continue;
-      const saved=baseline+cost(b,b.tint)-cost(a,b.tint,b)-cost(b,a.tint,a);
-      if(saved>gain){gain=saved;choice=b;}
+  const market=stalls.filter(s=>s.x>-410&&s.x<-240&&s.z>-525&&s.z<-284);
+  const near=new Map(market.map(a=>[a,market.filter(b=>b!==a).map(b=>[b,Math.hypot(b.x-a.x,b.z-a.z)]).filter(([,d])=>d<15)]));
+  const cost=a=>near.get(a).reduce((sum,[b,d])=>sum+(a.tint===b.tint?(d<7.6?40:0)+15-d:0),0);
+  for(let pass=0;pass<6;pass++){
+    let moved=false;
+    for(let i=market.length-1;i>=0;i--){
+      const a=market[i];
+      let gain=.01,choice;
+      for(const b of market){
+        if(a.type!==b.type||a.tint===b.tint)continue;
+        const before=cost(a)+cost(b);
+        [a.tint,b.tint]=[b.tint,a.tint];
+        const saved=before-cost(a)-cost(b);
+        [a.tint,b.tint]=[b.tint,a.tint];
+        if(saved>gain){gain=saved;choice=b;}
+      }
+      if(choice){[a.tint,choice.tint]=[choice.tint,a.tint];moved=true;}
     }
-    if(choice)[a.tint,choice.tint]=[choice.tint,a.tint];
+    if(!moved)break;
   }
 }
 

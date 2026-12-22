@@ -9,6 +9,7 @@ import {buildAtticaTerrainGroup} from '../src/world/athens_terrain_mesh.js';
 import {buildAcropolisWalls} from '../src/world/athens_monuments.js';
 import {buildAcropolisWallMasonryDetail} from '../src/world/athens_acropolis_detail.js';
 import {circuitRuns} from '../src/arch/summit-circuit.js';
+import {circuitFace,rimDistance} from '../src/data/summit-survey.js';
 import {slopeSurface} from '../src/city/peripatos-stone.js';
 
 const previous=globalThis.fetch;
@@ -35,39 +36,31 @@ const glyphs=wall.getObjectByName('acropolis:north-wall-spolia-triglyphs');
 const beds=wall.getObjectByName('acropolis:north-wall-spolia-beds');
 const cap=wall.getObjectByName('acropolis:wall-parapet-coping');
 
-test('the southwest ledges below the circuit bury every downward face in the visible slope',()=>{
-  const anchors=[[-146,34],[-126,46],[-102,56],[-78,62]];
-  const p=new Vector3(),n=new Vector3(),tri=new Triangle();
-  for(const [x,z] of anchors){
-    let shown=0,buried=0;
-    for(const name of ['acropolis-cliff-ledges','acropolis-cliff-buttresses']){
-      const mesh=crags.getObjectByName(name),position=mesh.geometry.attributes.position;
-      for(let i=0;i<mesh.count;i++){
-        const m=instance(mesh,i);
-        p.setFromMatrixPosition(m);
-        if(Math.hypot(p.x-x,p.z-z)>6)continue;
-        for(let j=0;j<position.count;j+=3){
-          tri.setFromAttributeAndIndices(position,j,j+1,j+2);
-          for(const v of [tri.a,tri.b,tri.c])v.applyMatrix4(m);
-          tri.getNormal(n);
-          // A triangle can span several terrain cells. Check the whole
-          // lip, including between its corners and across its interior.
-          for(let a=0;a<=8;a++)for(let b=0;b<=8-a;b++){
-            p.copy(tri.a).multiplyScalar(a/8).addScaledVector(tri.b,b/8).addScaledVector(tri.c,(8-a-b)/8);
-            const rise=p.y-ground(p.x,p.z);
-            if(rise<=0){buried++;continue}
-            assert.ok(rise<1.8&&n.y>0,'suspended lip at '+p.toArray());
-            shown++;
-          }
-        }
-      }
+test('the rock below the wall is one continuous face with its margins under the ground',()=>{
+  const seen={north:0,east:0,southwest:0};
+  for(const face of crags.children.filter(m=>m.name.startsWith('acropolis-rim-cliff-'))){
+    const p=face.geometry.attributes.position;
+    let proud=0,most=0,at;
+    for(let i=0;i<p.count;i++){
+      const {d}=rimDistance(p.getX(i),p.getZ(i)),rise=p.getY(i)-ground(p.getX(i),p.getZ(i));
+      assert.ok(Number.isFinite(rise)||d<5,'off the terrain');
+      if(rise>.05){proud++;if(d>3&&rise>most){most=rise;at=[p.getX(i),p.getZ(i),d]}}
+      // Nothing stands above the wall walk.
+      assert.ok(p.getY(i)<150.6);
     }
-    assert.ok(shown>500&&buried>4*shown,'missing or unseated rock at '+[x,z]);
+    assert.ok(proud>400&&most<7,face.name+' '+[proud,most,at]);
+    seen[face.name.split('-').at(-1)]=p.count;
   }
+  assert.ok(Object.values(seen).every(n=>n>900));
 });
 
-test('nine corner mitres share their endpoints from the toe to the crest',()=>{
-  assert.equal(runs.length,10);
+test('the surveyed corners share their endpoints from the toe to the crest',()=>{
+  assert.equal(runs.length,circuitFace.length-1);
+  // The outer face passes through every surveyed corner.
+  for(const [i,r] of runs.entries()){
+    const p=point(r,r.left(-1.5),0,-1.5);
+    assert.ok(Math.hypot(p.x-circuitFace[i][0],p.z-circuitFace[i][1])<.01);
+  }
   for(let i=1;i<runs.length;i++){
     const a=runs[i-1],b=runs[i];
     for(const z of [-2,-1.72,-1.5,-1,-.52,.25,1.5,2]){
@@ -86,7 +79,7 @@ test('nine corner mitres share their endpoints from the toe to the crest',()=>{
   for(const r of runs)for(const z of [-2,0,2]){
     for(let i=0;i<=40;i++){
       const x=r.left(z)+(r.right(z)-r.left(z))*i/40;
-      const p=point(r,x,-16.5,z);
+      const p=point(r,x,-22,z);
       assert.ok(p.y<ground(p.x,p.z)-.5);
     }
   }
@@ -95,7 +88,8 @@ test('nine corner mitres share their endpoints from the toe to the crest',()=>{
 test('the 26 unfluted cylinders fit matching holes in the north wall',()=>{
   assert.equal(drums.count,26);
   assert.equal(relief.getObjectByName(drums.name),undefined);
-  const r=runs[2],inv=r.frame.clone().invert();
+  const drumRuns=runs.filter(r=>r.reused?.kind==='drums');
+  assert.deepEqual(drumRuns.map(r=>r.reused.count),[17,9]);
   const p=drums.geometry.attributes.position,b=beds.geometry.attributes.position;
   const ring=new Map();
   for(let i=0;i<p.count;i++){
@@ -105,16 +99,18 @@ test('the 26 unfluted cylinders fit matching holes in the north wall',()=>{
     ring.set([Math.round(v.x*1e5),Math.round(v.y*1e5)].join(','),v);
   }
   assert.equal(ring.size,48);
-  const sockets=[];
+  for(const [k,r] of drumRuns.entries()){
+  const inv=r.frame.clone().invert(),from=k*17,sockets=[];
   for(let i=0;i<b.count;i++){
     const v=new Vector3().fromBufferAttribute(b,i);
-    if(v.x> -20&&Math.abs(v.clone().applyMatrix4(inv).z+.52)<.00003)sockets.push(v);
+    const q=v.clone().applyMatrix4(inv);
+    if(q.x>0&&q.x<r.length&&Math.abs(q.z+.52)<.00003)sockets.push(v);
   }
   let last=-Infinity;
-  for(let i=0;i<drums.count;i++){
+  for(let i=from;i<from+r.reused.count;i++){
     const m=instance(drums,i),centre=new Vector3().setFromMatrixPosition(m);
     const local=centre.clone().applyMatrix4(inv);
-    assert.ok(centre.x> -15&&centre.x<37&&local.x-last>1.96);
+    assert.ok(centre.x> -20&&centre.x<69&&local.x-last>1.96);
     assert.ok(local.z< -1.67&&local.z> -1.77);
     last=local.x;
     const bed=sockets.filter(v=>Math.abs(v.x-centre.x)<1.4);
@@ -127,17 +123,18 @@ test('the 26 unfluted cylinders fit matching holes in the north wall',()=>{
       assert.ok(front.y>Math.max(ground(front.x,front.z),rock)+.24);
     }
   }
+  }
 });
 
 test('both spans of reused stone are visible above the north crags',()=>{
-  for(const [r,mesh] of [[runs[1],glyphs],[runs[2],drums]]){
+  for(const [r,mesh,from,to] of [[runs[3],glyphs,0,25],[runs[5],drums,0,17],[runs[7],drums,17,26]]){
     const inv=r.frame.clone().invert();
-    for(let i=0;i<mesh.count;i++){
+    for(let i=from;i<to;i++){
       const m=instance(mesh,i),p=new Vector3(0,mesh===glyphs?.45:0,0).applyMatrix4(m);
       const x=p.clone().applyMatrix4(inv).x;
       for(const offset of [-4,4]){
-        const from=point(r,x+offset,-5.2,-21);
-        ray.set(from,p.clone().sub(from).normalize());
+        const eye=point(r,x+offset,-5.2,-21);
+        ray.set(eye,p.clone().sub(eye).normalize());
         const [hit]=ray.intersectObjects(objects);
         assert.ok(hit&&hit.object===mesh&&hit.instanceId===i);
       }
@@ -231,7 +228,7 @@ test('distant shaded joints keep their stone coverage without single-sample flas
   distant.computeBoundingBox();source.computeBoundingBox();
   assert.ok(distant.boundingBox.equals(source.boundingBox));
   const m=new Matrix3(),v=new Vector3(),ray=new Raycaster();
-  for(const [x,y] of [[577,142],[557,158],[609,164],[612,167]]){
+  for(const [x,y] of [[297,182],[294,196],[249,210],[246,228]]){
     for(let j=0;j<10;j++){
       ray.setFromCamera(new Vector2((x+.05+j*.1)/720-1,1-(y+.5)/405),eye);
       const [hit]=ray.intersectObject(blocks);

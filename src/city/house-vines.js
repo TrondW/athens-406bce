@@ -1,12 +1,12 @@
 import {BufferGeometry,Color,Float32BufferAttribute,Vector3} from 'three/webgpu';
+import {species} from '../plants/species.js';
 import {mulberry32} from '../core/rng.js';
 
 // The woodier growth shades the first few nodes. Young leaves at the
 // tips of the same cane are thinner, smaller and a warmer yellow-green.
-const mature=[0x356c36,0x48833e,0x568937,0x3b7336,0x638d3f].map(n=>new Color(n));
-const newGrowth=new Color(0x9bbf4e),bark=new Color(0x67492e),greenStem=new Color(0x819447);
-const outline=[[0,0],[-.54,-.08],[-.44,.22],[-.73,.39],[-.31,.55],
-  [0,1],[.34,.53],[.68,.4],[.46,.21],[.52,-.09]];
+const {vine}=species,mature=vine.leaf.map(n=>new Color(n));
+const newGrowth=new Color(vine.young),bark=new Color(vine.cane),greenStem=new Color(vine.shoot);
+const {outline}=vine;
 
 export function arborVine(w,d,x,y,z,h){
   const rand=mulberry32(Math.round(w*12517+d*9653+h*1583));

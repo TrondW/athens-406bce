@@ -2,7 +2,7 @@ import {mitres} from './peripatos-route.js';
 import {BufferAttribute,BufferGeometry,Ray,Raycaster,Vector3} from 'three';
 import {MeshBuilder,quadOut,triOut} from '../arch/geom.js';
 import {mulberry32} from '../core/rng.js';
-import {corePitch,writeCorePoint} from '../world/athens_terrain_mesh.js';
+import {corePitch,wallRow,writeCorePoint} from '../world/athens_terrain_mesh.js';
 import {heightAt} from '../world/athens_heightfield.js';
 
 // The cliff pushes grid points sideways by up to 1.35 m. Build only the
@@ -19,8 +19,10 @@ export function slopeSurface(){
     return rows.get(key);
   }
   return (x,z)=>{
-    const left=Math.floor((x-1.35)/corePitch),right=Math.floor((x+1.35)/corePitch);
-    const back=Math.floor((z-1.35)/corePitch),front=Math.floor((z+1.35)/corePitch);
+    // Vertices beside the Acropolis wall stand up to 2.1 m from their grid point.
+    const shift=wallRow(x,z)?2.2:1.35;
+    const left=Math.floor((x-shift)/corePitch),right=Math.floor((x+shift)/corePitch);
+    const back=Math.floor((z-shift)/corePitch),front=Math.floor((z+shift)/corePitch);
     ray.origin.set(x,210,z);
     let y=-Infinity;
     for(let i=left;i<=right;i++)for(let j=back;j<=front;j++){
@@ -324,6 +326,8 @@ export function shelfPath(ground,points,width,upper,verge=false){
       const h=edge(w),fill=level-.067*w;
       const weight=Math.max(span>0?carry:0,clamp01((2.6-Math.abs(span))/1.64));
       let y=upper?h+.073+weight*Math.max(0,fill-h-.073):Math.max(h,heightAt(x+w*u,z+w*v))+.058;
+      // The walker follows the finer survey, so the gravel covers that too.
+      if(upper&&!carry&&j>2&&j<n-2)y=Math.max(y,heightAt(x+w*u,z+w*v)+.02);
       if(skirt)y=h-(verge ? .04 : .63);
       // End the gravel in the rock, instead of draping it up the escarpment.
       if(upper&&w<-.67)y=Math.min(y,fill+.012);

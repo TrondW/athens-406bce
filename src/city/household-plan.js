@@ -50,6 +50,14 @@ function trade(lot,r){
   const {arch,house:h,kiln,access:a,district,waterGap}=lot;
   if(arch===10)return 'shrine';
   if(arch===11)return 'well';
+  // Most streets are lined with homes. Shops keep to the wider streets, and
+  // one baker serves a good many of them.
+  if(h.planned){
+    if(arch===13&&r<.13&&waterGap<155)return 'bread';
+    if(arch===13&&r<.2)return 'oven';
+    if(!workBays.has(arch)||!h.busy&&r>.12||h.busy&&r>.62)return 'home';
+    r=(r*7.3)%1;
+  }
   if(arch===13){
     if(a.public&&waterGap<155)return 'bread';
     return r<.22?'oven':r<.36?'textiles':'home';
@@ -87,7 +95,7 @@ export function householdPlan(placements,specs){
   const doorKey=(x,z)=>x.toFixed(3)+','+z.toFixed(3);
   const fronts=new Set(plotAccess.filter(p=>p.type==='front').map(p=>doorKey(...p.center)));
   for(const {house,access} of lots)
-    access.public=access.public&&fronts.has(doorKey(house.x,house.z));
+    access.public=access.public&&(house.planned||fronts.has(doorKey(house.x,house.z)));
   const wells=lots.filter(l=>l.arch===11);
   for(const lot of lots){
     const {house:h,arch}=lot;

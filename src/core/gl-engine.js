@@ -2,6 +2,7 @@ import {fieldAtlas,coverSpan} from '../world/field-cover.js';
 import {rootShade} from '../world/root-shade.js';
 import {streetImpressions} from '../materials/street-impressions.js';
 import {withMeadow,meadowSurface} from '../materials/meadow.js';
+import {civicZones} from '../world/civic-ground.js';
 import {riverMaskGLSL} from '../materials/river-mask.js';
 import {cityShadow} from './gl-city-shadow.js';
 import {campTexture,campBounds} from '../city/camp-contacts.js';
@@ -112,6 +113,7 @@ export function landscape(textures,origin,cliff=getPbrSet('marble_cliff_01'),pla
           chart.g=max(chart.g,shelter.g);
         }
         #endif
+        ${civicZones}
         // Blend both strikes on a bend. Each uses the same vertical datum
         // and bedding angle, so an oblique wall cannot acquire a UV seam.
         float face=smoothstep(.23,.77,abs(n.x)/(abs(n.x)+abs(n.z)+.0001));
@@ -138,7 +140,7 @@ export function landscape(textures,origin,cliff=getPbrSet('marble_cliff_01'),pla
         vec2 crossSlope=mat2(.177,.112,-.112,.177)*p;
         float patchTone=texture2D(arGravel,crossSlope).g-.307;
         float chips=texture2D(arKarst,crossSlope*3.71).g-.478;
-        float cover=clamp(.72*town+chart.g+.65*chart.r,0.,1.);
+        float cover=clamp(.72*town*(1.-.85*zone.r)+chart.g+.65*chart.r,0.,1.);
         float parched=smoothstep(.171,.51,.325+.65*(sunburn-.307)+.41*(tuft-.478)+.63*patchTone-.76*seam);
         vec3 grasses=mix(vec3(.083,.152,.047),vec3(.294,.234,.096),parched);
         float scatter=smoothstep(.035,.240,chips+.43*patchTone-.095*cover+.48*drift);
@@ -165,7 +167,8 @@ export function landscape(textures,origin,cliff=getPbrSet('marble_cliff_01'),pla
         if(fine>0.){
           float pebble=textureGrad(arLoam,fineUV,du,dv).g;
           float grain=(pebble-.052)/(.085+pebble);
-          float exposed=fine*(.71+.41*bank-.25*tread);
+          // Feet grind the open market to fine, close earth.
+          float exposed=fine*(.71+.41*bank-.25*tread)*(1.-.62*agora*zone.g);
           land*=1.+exposed*grain*.86;
           land=mix(land,vec3(.49,.423,.34),exposed*.63*smoothstep(.13,.36,pebble));
           slopeDetail=(textureGrad(arLoamNormal,fineUV,du,dv).xy*2.-1.)*grainAxes*exposed*.83;
@@ -233,6 +236,31 @@ export function landscape(textures,origin,cliff=getPbrSet('marble_cliff_01'),pla
           land=mix(land,vec3(.436,.324,.147)*(.57+sunburn+.71*drift),ears*remote*.74);
         }
         #endif
+        // Bare limestone on the summit, with chips from two generations
+        // of temple building trodden into the soil around it.
+        float outcrop=0.,ledge=0.;
+        if(summit>0.){
+          vec2 top=mat2(.8,-.6,.6,.8)*p*.083+.11*deposit;
+          vec2 topDx=dFdx(p)*.083,topDy=dFdy(p)*.083;
+          topDx=mat2(.8,-.6,.6,.8)*topDx;topDy=mat2(.8,-.6,.6,.8)*topDy;
+          vec3 bare=textureGrad(arCliff,top,topDx,topDy).rgb/brightness;
+          float split=1.-textureGrad(arCracks,top,topDx,topDy).r;
+          float shelf=texture2D(arKarst,p*.031).g;
+          outcrop=summit*smoothstep(.38,.62,zone.g+.42*(shelf-.45)+.5*patchTone+.16*chips);
+          // Hard Attic limestone: blue-grey, warm only where soil stains it.
+          vec3 stone=mix(vec3(.172,.169,.163),vec3(.318,.309,.291),smoothstep(.2,.62,shelf+.3*chips));
+          float broad=smoothstep(-.05,.09,patchTone+.6*seam);
+          split*=.28+.72*broad;
+          stone*=mix(1.,clamp(bare.g,.35,1.5),.62)*(1.-.5*split);
+          stone=mix(stone,vec3(.30,.215,.135),.30*split+.16*(1.-broad));
+          float chip=smoothstep(.29,.52,grit.g)*(.45+.55*bank)*(1.-.8*turf);
+          land=mix(land,land.ggg*vec3(1.13,1.05,.93),.42*summit);
+          land=mix(land,vec3(.47,.445,.40),.62*summit*chip);
+          land=mix(land,stone,outcrop);
+          ledge=.05*shelf+(.008*bare.g-.024*split)*(1.-smoothstep(9.,34.,length(vViewPosition)));
+          slopeDetail*=1.-.8*outcrop;
+          matRelief*=1.-outcrop;
+        }
         float riverBed=arRiverMask(p);
         land=mix(land,soil*vec3(.72,.69,.61),riverBed);
         matRelief*=1.-riverBed;
@@ -294,6 +322,7 @@ export function landscape(textures,origin,cliff=getPbrSet('marble_cliff_01'),pla
         dirtRelief+=.017*limeDust-.009*rill-.006*worn+.012*gritBand-.009*clay;
         dirtRelief+=beach*(.012*scatter+.019*wrack*runoff)+matRelief*(1.-beach);
         roughnessFactor-=.07*toe+.051*tread+.035*moist+.046*worn;
+        roughnessFactor=mix(roughnessFactor,.74,outcrop);
         roughnessFactor=clamp(roughnessFactor-.37*damp-.09*clay,.21,1.);
         roughnessFactor=mix(roughnessFactor,.165,swash);
         dirtRelief*=1.-.96*swash;
@@ -305,7 +334,7 @@ export function landscape(textures,origin,cliff=getPbrSet('marble_cliff_01'),pla
           roughnessFactor-=.72*polish;
           diffuseColor.rgb*=1.-.31*polish;
         #endif
-        float relief=mix(dirtRelief,rockRelief,cliff);
+        float relief=mix(mix(dirtRelief,ledge,outcrop),rockRelief,cliff);
         vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition);
         vec3 r=cross(b,normal),t=cross(normal,a);
         float det=dot(a,r);
@@ -545,7 +574,8 @@ export class AthensGLEngine {
     for(let q=o.parent;q;q=q.parent)context=(q.name||'')+'/'+context;
     if(!this.water.register(o,context)){
       const terrain=o.name.startsWith('terrain-core-')||o.name.startsWith('terrain-macro-');
-      const outcrop=o.name==='acropolis-south-cliff-terraced-sculpt';
+      const outcrop=o.name==='acropolis-south-cliff-terraced-sculpt'||
+        o.name.startsWith('acropolis-rim-cliff-');
       const target=source=>{
         const terrace=o.name==='pnyx:earth'&&source.aoMap&&o.geometry.attributes.uv1&&o.geometry.attributes.color;
         const m=terrain||outcrop?this.terrain:

@@ -103,8 +103,8 @@ test('at the Acharnian cart passage the scanned hooves hold the road during stan
     let clock=128;
     for(const [id,start,duration] of [
       ['acharnian_road',198.4,500],
-      ['street_of_marble_workers',429.3,620],
-      ['street_of_marble_workers',986.5,620],
+      ['street_of_marble_workers',428.2,620],
+      ['street_of_marble_workers',984.8,620],
     ]){
       while(clock+.08<start)update(clock+=.08,.08);
       const wagon=cart(id),hooves=contact(body(id),ground);

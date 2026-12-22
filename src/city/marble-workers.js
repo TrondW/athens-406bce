@@ -8,7 +8,7 @@ import {Float32BufferAttribute} from 'three/webgpu';
 // with collision and crowd avoidance. Keep the vine frame, table and the
 // little group of tools outside the road at its narrowest point.
 export const meliteStreet={
-  herms:[[-420.4,-343],[-547.8,-106.1]],
+  herms:[[-425.7,-341],[-547.8,-106.1]],
   arbor:{x:-420.8,z:-330.4,ry:1.34},
   debate:{cx:-430.4,cz:-331.05,count:5,r:1.10},
   cart:{x:-539,z:-133.4,rotY:-.76},
@@ -22,7 +22,7 @@ export const meliteStreet={
 // larger pithos with three smaller jars against the shop or stair return,
 // rather than scattering a new cluster at each point of the bent line.
 const stores=[
-  [[-428.8,-340.1,.2]],
+  [[-427.8,-338.8,.2]],
   [[-461.5,-304.3,.04],[-472,-277.6,1.13]],
   [[-491.6,-249.9,-.11],[-485.32,-178.2,-.4]],
   [[-510.6,-157.9,-.72],[-531,-124,-.71]],

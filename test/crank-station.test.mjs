@@ -1,3 +1,4 @@
+import './old-plan.mjs';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';

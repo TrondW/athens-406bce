@@ -1,4 +1,5 @@
-import { wildOats } from '../data/wild-oats.js';
+import {faceFoliage,oatRibbons} from './civic-plants.js';
+import {species} from '../plants/species.js';
 import { fantasy } from '../data/period.js';
 // Camera-Centered 0-32m GPU Micro-Scatter Bubble (3D Wind/Foot-Reactive Grass Blades,
 // Curb Pebbles, Terracotta Potsherds) + Projected Ground PBR Weathering Decals for Athens 406 BCE.
@@ -32,10 +33,10 @@ function hash2D(ix, iz, seed = 17) {
 function buildGrassTuftGeometry() {
   const g = new THREE.BufferGeometry();
   for (const k of ['position','normal','uv']) {
-    g.setAttribute(k, new THREE.Float32BufferAttribute(wildOats[k], k === 'uv' ? 2 : 3));
+    g.setAttribute(k, new THREE.Float32BufferAttribute(oatRibbons[k], k === 'uv' ? 2 : 3));
   }
-  g.setIndex(wildOats.index);
-  return g;
+  g.setIndex(oatRibbons.index);
+  return faceFoliage(g);
 }
 
 // Correlate growth across several metres. Stable coordinates also keep
@@ -121,7 +122,7 @@ export function buildAthensMicroScatterAndDecals(engine, walkableHeightAt = null
   grassIM.frustumCulled = false;
 
   const gCol = new THREE.Color();
-  const grassPal = [0x93924a, 0xa4a158, 0xbfa561, 0x788145, 0x989650, 0xd3b67b];
+  const grassPal = species.grass.mixed;
   for (let i = 0; i < GRASS_COUNT; i++) {
     gCol.setHex(grassPal[i % grassPal.length]);
     grassIM.setColorAt(i, gCol);

@@ -5,6 +5,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {loadDress,clothMaterial,swapHead,hairMaterial,paintHead} from '/src/living/greek-dress.js';
+import {PersonLod,lodReady} from '/src/living/people-lod.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(devicePixelRatio);r.setSize(1440,810);r.shadowMap.enabled=true;r.toneMapping=T.AgXToneMapping;r.toneMappingExposure=1.3;document.body.append(r.domElement);
 const s=new T.Scene();s.background=new T.Color(0xa9b4bc);s.add(new T.HemisphereLight(0xbfd4ff,0x9a8460,1.6));
@@ -21,7 +22,9 @@ const cord=new T.MeshStandardMaterial({color:0x4a2a18,roughness:.8,side:T.Double
 const cloth=(color,border)=>[clothMaterial({color,border,weave}),cord];
 const tex=async(n,flip)=>{const t=await new T.TextureLoader().loadAsync(`/external_assets/people-web/${n}.png`);t.flipY=flip;t.anisotropy=4;t.needsUpdate=true;return t};
 const strands=await tex('locks',true),kit={},mask={};
-const names=['sakkos-woman_a','hair-woman_a','sandals-woman_a','sandals-man_a',...['man_a','man_c'].flatMap(b=>['youth-hair','hair','elder-hair'].map(k=>`${k}-${b}`)),...['man_a','man_b','man_c'].flatMap(b=>['beard','elder-beard'].map(k=>`${k}-${b}`))];
+await lodReady;
+const hairs=['hair-woman_a',...['man_a','man_c'].flatMap(b=>['youth-hair','hair','elder-hair'].map(k=>`${k}-${b}`)),...['man_a','man_b','man_c'].flatMap(b=>['beard','elder-beard'].map(k=>`${k}-${b}`))];
+const names=['sakkos-woman_a','sandals-woman_a','sandals-man_a',...hairs.flatMap(n=>[n,n+'.1',n+'.2'])];
 await Promise.all([...names.map(async n=>{kit[n]=await loadDress(n)}),...['man_a','man_b','man_c','woman_a'].map(async n=>{mask[n]=await tex(n+'-hair',false)})]);
 const leather=[new T.MeshStandardMaterial({color:0x7a5230,roughness:.85}),new T.MeshStandardMaterial({color:0x4d2d18,roughness:.7,side:T.DoubleSide})];
 const DARK=0x33200f,BLACK=0x2b1e14,BROWN=0x4a321f,GREY=0x8f8a80;
@@ -30,27 +33,48 @@ const cast=[['man_a','man_b','men/walk','tunic','walk',0xb8a582,0x6d2a1c,BLACK,'
   ['man_a','man_c','men/talk','himation','stand',0x8c3b2a,0xd9c79c,GREY,'elder',true],['woman_a',null,'women/talk','peplos','stand',0xd0b77c,0x7a2a22,DARK,'adult',true],['man_a','man_c','men/listen','tunic','stand',0xded3ba,0x33425c,DARK,'adult',false],
   ['man_a',null,'men/sit','himation','sit',0xcabf9f,0x4b5a3a,GREY,'elder',true],['man_a','man_b','men/sit','tunic','sit',0x7d6a4c,0x7d6a4c,BLACK,'adult',false]],bodies={},people=[];
 for(const n of ['man_a','man_b','man_c','woman_a'])bodies[n]=await get(n);
-for(const [i,[b,h,c,name,pose,color,border,hair,age,shod]] of cast.entries()){
+const make=(i,[b,h,c,name,pose,color,border,hair,age,shod])=>{
   const o=clone(bodies[b].scene);if(h)swapHead(o,clone(bodies[h].scene),report[h].skin.map((v,k)=>v/report[b].skin[k]),h==='man_b');
   const root=new T.Group();root.add(o);s.add(root);
   let body,head,chest;o.traverse(m=>{if(m.isSkinnedMesh){m.castShadow=m.receiveShadow=true;m.frustumCulled=false;if(m.material.name==='body')body=m;if(m.material.name==='head'){if(m.name==='chest')chest=m;else head=m}}});
   const who=h??b,woman=b==='woman_a',elder=age==='elder';
   const worn=pose==='walk'?dress[name].walking(cloth(color,border)):dress[name].skinned(pose,cloth(color,border),body,root);
-  const put=(n,m)=>kit[n].skinned('stand',m,body,root);
+  const lod=new PersonLod(root),put=(n,m)=>kit[n].skinned('stand',m,body,root);
+  const grow=(n,m)=>lod.swap([n,n+'.1',n+'.2'].map(q=>put(q,m)));
   paintHead(head,{mask:mask[who],color:hair,beard:woman||age==='youth'?0:1,elder,shave:age==='youth'?report[who].skin:null});
   if(chest)paintHead(chest,{mask:mask[b],color:hair,elder,beard:age==='youth'?0:1});
   const locks=hairMaterial({map:strands,color:elder?0x6f6962:hair,grey:elder?.6:0,greyColor:0xa39c90});
-  if(woman)put('hair-woman_a',[locks,locks]);
-  if(woman)put('sakkos-woman_a',cloth(i===2?0xd9cba6:0x8a3a2a,null).map((m,k)=>k?new T.MeshStandardMaterial({color:border,roughness:.9,side:T.DoubleSide}):m));
-  else{put(`${elder?'elder-':age==='youth'?'youth-':''}hair-${who==='man_b'?b:who}`,[locks,locks]);if(age!=='youth')put(`${elder?'elder-':''}beard-${who}`,[locks,locks])}
-  if(shod){put(`sandals-${b}`,leather);root.position.y=.0095}
+  if(woman)grow('hair-woman_a',[locks,locks]);
+  if(woman)lod.shrink(put('sakkos-woman_a',cloth(i===2?0xd9cba6:0x8a3a2a,null).map((m,k)=>k?new T.MeshStandardMaterial({color:border,roughness:.9,side:T.DoubleSide}):m)),[.35,.1]);
+  else{grow(`${elder?'elder-':age==='youth'?'youth-':''}hair-${who==='man_b'?b:who}`,[locks,locks]);if(age!=='youth')grow(`${elder?'elder-':''}beard-${who}`,[locks,locks])}
+  if(shod){lod.shrink(put(`sandals-${b}`,leather),[.3,.08]);root.position.y=.0095}
+  lod.shrink(worn,[.35,.1],pose==='walk'?dress[name].data.arrays.stand:null);
+  for(const m of[body,head,chest])if(m)lod.shrink(m,[.4,.12]);
+  o.traverse(m=>{if(m.isSkinnedMesh&&m.material.name==='opacity')lod.shrink(m,[0,0])});
   if(pose==='walk')root.add(worn);
   root.position.x=(i-3.5)*1.15;
   if(pose==='sit'){const q=new T.Mesh(new T.BoxGeometry(.42,.46,.36),new T.MeshStandardMaterial({color:0x6b4a2c}));q.position.set(0,.2,-.0);q.castShadow=true;q.name='stool';root.add(q)}
-  const mx=new T.AnimationMixer(o);mx.clipAction(clips[c]).play();people.push({b,c,o,root,mx,worn});
-}
+  const mx=new T.AnimationMixer(o);mx.clipAction(clips[c]).play();const p={b,c,o,root,mx,worn,lod};people.push(p);return p;
+};
+cast.forEach((q,i)=>make(i,q));
 window.turn=y=>{for(const p of people)p.root.rotation.y=y};
 window.close=i=>{if(i==null){cam.position.set(0,1.5,13);cam.lookAt(0,.9,0)}else{const x=people[i].root.position.x;cam.position.set(x+.5,1.45,3.6);cam.lookAt(x,1,0)}};
+// Person i drawn at a given size in screen pixels per metre, as version n.
+window.sized=(i,n,pixels,yaw=.5)=>{people.forEach((p,k)=>{p.root.visible=k===i;p.root.rotation.y=yaw});const p=people[i],x=p.root.position;p.lod.show(n);
+  cam.fov=50;const d=innerHeight/(2*pixels*Math.tan(Math.PI*25/180));cam.position.set(x.x,1.6,x.z+d);cam.lookAt(x.x,.95,x.z);cam.updateProjectionMatrix();return pose(5)};
+window.level=n=>people.forEach(p=>p.lod.show(n));
+// Frame time with n people spread between 2.5 and 30 metres. Reading a pixel back makes the GPU finish each frame.
+window.bench=(n,lod,frames=150)=>{
+  while(people.length<n)make(0,cast[people.length%cast.length]);
+  cam.fov=50;cam.position.set(0,1.65,0);cam.lookAt(0,1.4,-10);cam.updateProjectionMatrix();
+  people.forEach((p,i)=>{p.root.visible=i<n;const d=2.5*12**(i/Math.max(1,n-1));p.root.position.set(Math.sin(i*2.4)*d*.38,p.root.position.y,-d);p.root.rotation.y=i*1.7;p.lod.show(0)});
+  sun.position.set(5,6,-8);sun.target.position.set(0,0,-13);s.add(sun.target);Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,far:60});sun.shadow.camera.updateProjectionMatrix();
+  const gl=r.getContext(),px=new Uint8Array(4),times=[];let levels;
+  for(let f=0;f<frames+20;f++){const t0=performance.now();
+    for(const p of people){if(!p.root.visible)continue;p.mx.setTime(f/60);if(p.worn.userData.phase)p.worn.userData.phase.value=f/60/clips[p.c].duration;if(lod)p.lod.update(cam,810)}
+    r.info.autoReset=false;r.info.reset();r.render(s,cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);if(f>=20)times.push(performance.now()-t0)}
+  times.sort((a,b)=>a-b);levels=[0,1,2].map(k=>people.slice(0,n).filter(p=>p.lod.level===k).length);
+  return{n,lod,median:+times[times.length>>1].toFixed(2),p95:+times[Math.floor(times.length*.95)].toFixed(2),triangles:r.info.render.triangles,calls:r.info.render.calls,levels}};
 window.look=(i,part,a=.4)=>{const p=people[i];for(const q of people)q.root.visible=q===p;let b;p.o.traverse(n=>{if(n.isBone&&n.name===(part==='head'?'Bip01_Head':'Bip01_L_Foot'))b=n});if(window.bald!=null)p.o.traverse(n=>{if(n.isMesh&&n.geometry.attributes.tangent)n.visible=!window.bald});const v=b.getWorldPosition(new T.Vector3());const d=part==='head'?1.15:1.3;if(part==='head')v.y+=.07;else{v.x-=.08;v.y=.05;v.z+=.05}cam.position.set(v.x+Math.sin(a)*d,v.y+(part==='head'?.06:.75),v.z+Math.cos(a)*d);cam.lookAt(v)};
 window.pose=t=>{for(const p of people){p.mx.setTime(t);if(p.worn.userData.phase)p.worn.userData.phase.value=t/clips[p.c].duration}r.render(s,cam);return r.info.render.triangles};
 // Slip: speed of the lower foot across the ground while the clip moves at its measured speed.

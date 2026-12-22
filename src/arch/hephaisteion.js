@@ -21,24 +21,25 @@ const options={W:site.W,L:site.L,colH:site.colH,front:6,side:13,order:'doric',po
 const mode=new URLSearchParams(globalThis.location?.search).get('hephaisteion');
 export const interiorMode=mode==='stevens'?'stevens':'open';
 
-// The coping projects 2.78 m beyond each stylobate edge. Allow for
-// the 1.03 m from stylobate down to coping and 10 cm above the slope.
+// The three steps rise 1.08 m from the earth, which covers their foot by
+// 6 cm. raiseKolonos banks to the same depth, so the level holds afterwards.
 export function hephaisteionLevel(heightAt){
   const [x,z]=site.enu,angle=bearingToRotY(site.bearingDeg);
   const c=Math.cos(angle),s=Math.sin(angle);
-  let y=heightAt(x,z)+1.2;
+  let y=heightAt(x,z)+1.02;
   for(const i of [-.5,0,.5])for(const j of [-.5,0,.5]){
     const a=i*(site.W+5.56),b=j*(site.L+5.56);
-    y=Math.max(y,heightAt(x+a*c+b*s,z-a*s+b*c)+1.13);
+    y=Math.max(y,heightAt(x+a*c+b*s,z-a*s+b*c)+1.02);
   }
   return y;
 }
 
 
-// The stepped temple and the terraced hill have separate levels. Keep
-// the two access flights, altar and basin aligned in temple coordinates.
+// Earth reaches the lowest step on every side. No paving or kerb of 406 is
+// known. The altar and basin keep their places in temple coordinates. No trace
+// of either was found (Thompson, p. 401), so both are conjectural.
 export const hephaisteionCourt=Object.freeze({
-  edge:site.L/2+2.5,halfWidth:site.W/2+2.5,stairWidth:6.8,
+  edge:site.L/2+1.12,halfWidth:site.W/2+1.12,
   altarX:8.5,altarZ:site.L/2+9.8,basinX:-2.93,basinZ:.65,
 });
 
@@ -50,39 +51,13 @@ export function hephaisteionAltarLevel(surface){
   return h-.03;
 }
 
-function terracePaving(m,p){
-  const {W,L,D,zPorchF}=p;
-  const flags=(a,b,z0,z1,across,offset)=>{
-    const n=Math.ceil((b-a)/1.50),span=(b-a)/n;
-    for(let k=0;k<n+offset;k++){
-      const x=Math.max(a,a+(k-.5*offset)*span)+.004;
-      const u=Math.min(b,a+(k+1-.5*offset)*span)-.004;
-      const lo=across?[x,-1.07,z0]:[z0,-1.07,x];
-      const hi=across?[u,-1.014,z1]:[z1,-1.014,u];
-      box(m,lo,hi,.012,[.11+hash3(k,Math.round(z0*100),406)*.25,.15,0,0]);
-    }
-  };
-  // Two staggered rows complete the exposed podium. Crosswise courses
-  // take the four corners. The east courses stop at the stair mouth.
-  for(const side of [-1,1])for(let row=0;row<2;row++){
-    const inner=.95+row*.91,outer=inner+.901;
-    const [lo,hi]=side<0?[-outer,-inner]:[inner,outer];
-    const w=W/2+2.76;
-    const iz=side*L/2;
-    if(side>0&&row===1){
-      flags(-w,-4.29,iz+lo,iz+hi,true,row);
-      flags(4.29,w,iz+lo,iz+hi,true,row);
-      flags(-4.29,4.29,iz+lo,iz+2.487,true,row);
-    }else flags(-w,w,iz+lo,iz+hi,true,row);
-    const edge=L/2+.947;
-    flags(-edge,edge,side*W/2+lo,side*W/2+hi,false,row);
-  }
-
+function porchSteps(m,p){
+  const {L,D,zPorchF}=p;
   // Short central flights leave the full-height original courses visible
   // on either side. Both fit through the intercolumniations.
   for(let i=0;i<5;i++){
-    const z=L/2+i*.32,y=-(i+1)*.169;
-    box(m,[-.754,-1.065,z+.004],[.754,y-.173,z+.31],.006,[.22,.25,0,0]);
+    const z=L/2+i*.32,y=-(i+1)*.18;
+    box(m,[-.754,-1.11,z+.004],[.754,y-.173,z+.31],.006,[.22,.25,0,0]);
     box(m,[-.78,y-.194,z-.034],[.78,y,z+.32],.006,[.10+i*.018,.45,0,0]);
   }
   for(let i=0;i<2;i++){
@@ -93,36 +68,14 @@ function terracePaving(m,p){
 }
 
 // Before the detailed meshes load the collision world still needs the
-// retaining wall, approach cheeks and objects in the lower forecourt.
+// lowest step and the objects in the forecourt.
 export function hephaisteionBounds(ground,level){
-  const {edge,halfWidth,stairWidth,altarX,altarZ,basinX,basinZ}=hephaisteionCourt;
+  const {edge,halfWidth,altarX,altarZ,basinX,basinZ}=hephaisteionCourt;
   const [x,z]=site.enu,angle=bearingToRotY(site.bearingDeg),c=Math.cos(angle),s=Math.sin(angle);
   const y=(a,b)=>ground(x+a*c+b*s,z-a*s+b*c);
-  const bounds=[],half=stairWidth/2;
+  const bounds=[];
   const block=(tag,x,z,w,d,top)=>bounds.push({tag,x,z,w,d,top});
-  // The side faces extend from the first tread to the last newel. Use
-  // the same three ground samples and burial depth as the stair builder.
-  const step=.35,rise=.19,top=level-1.04;
-  let steps=0;
-  for(;steps<60;steps++){
-    const v=edge+(steps+.5)*step;
-    if(top-steps*rise<=Math.min(y(-half,v),y(0,v),y(half,v))-.12)break;
-  }
-  const run=(steps+.28)*step;
-  block('podium',0,0,halfWidth,edge,level-1.03);
-  for(const side of [-1,1]){
-    const u=side*(half+.32);
-    for(let i=0;i<steps;i++){
-      block('cheek',u,edge+(i+.5)*step,.34,step*.5,top-i*rise+.81);
-    }
-    block('newel',u,edge+.12,.43,.42,top+1.22);
-    block('newel',u,edge+run+.06,.44,.46,top-(steps-.5)*rise+1.42);
-    for(let i=0;i<4;i++){
-      const a=side*(7.2+i*2.6),b=site.L*.5+2.8+i*.65,h=y(a,b);
-      block('curb',a,b,1.29,.675,Math.max(h+1.15,level-2.2-i*.45)+.22);
-      block('bench',a,b+1.15,1.24,.425,h+.47);
-    }
-  }
+  block('podium',0,0,halfWidth,edge,level-1.08);
   const h=y(altarX,altarZ);
   block('altar',altarX,altarZ,2.24,1.74,hephaisteionAltarLevel(y)+2.25);
   block('basin',altarX+basinX,altarZ+basinZ,.74,0,h+1.36);
@@ -251,7 +204,7 @@ export function buildHephaisteion({interior=interiorMode,figure}={}){
   const p=hephaisteionPlan(interior);
   const B=peripteralTemple({...options,plan:p,stylobateDepth:p.W-2*p.ax});
   hephaisteionPaving(B.mb.paving,p);
-  terracePaving(B.mb.paving,p);
+  porchSteps(B.mb.paving,p);
   const floor=p.floorY+.012;
   // Marble toe and offset along the long walls, returned across the
   // antae. The moulded bases belong to the wall ends, not the shafts.

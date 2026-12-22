@@ -235,7 +235,7 @@ test('road boundary stones sit in the earth outside the carriageway and match th
     distToPolylineWithTangent(hx,hz,r.pts).dist>roadWidthAt(r,hx,hz)/2+1.2);
   const isStone=s=>s.tag==='prop:road-horos';
   const markers=street.stoneObstacles.filter(isStone);
-  assert.equal(stones.count,129); // three positions now lie in a junction
+  assert.equal(stones.count,125); // seven positions now lie in a junction
   assert.equal(markers.length,4*stones.count);
   const world=new AthensCollisionWorld(),city=new AthensCollisionWorld();
   world.populateStreetObstacles({stoneObstacles:markers});
@@ -253,7 +253,7 @@ test('road boundary stones sit in the earth outside the carriageway and match th
     for(const a of [-.33,.33])for(const b of [-.28,.28]){
       point.set(a,0,b).applyMatrix4(m);
       const ground=atticaGround(point.x,point.z,soil)-y;
-      assert.ok(ground>-.3&&ground<.22,'exposed foot or buried shaft '+[x,z]);
+      assert.ok(ground>-.3&&ground<.22,'exposed foot or buried shaft '+[x,z,ground]);
     }
     for(const r of [...ANCIENT_ROADS,...districtStreets]){
       const margin=distToPolylineWithTangent(x,z,r.pts).dist-roadWidthAt(r,x,z)/2;

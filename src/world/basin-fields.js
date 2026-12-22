@@ -3,6 +3,7 @@
 // Layout is keyed to the plot in absolute metres, independent of travel.
 import {BufferGeometry,Color,DataTexture,DoubleSide,Float32BufferAttribute,
   InstancedMesh,LinearFilter,LinearMipmapLinearFilter,MeshStandardMaterial,Object3D} from 'three';
+import {species} from '../plants/species.js';
 import {RNG} from '../core/rng.js';
 import {LONG_WALLS,distToPolylineWithTangent,isCivicOrWaterExcluded} from '../city/athens_master_plan.js';
 import {touchesBurialPlot} from '../city/kerameikos-plots.js';
@@ -160,7 +161,7 @@ export function fieldLayout(ix,iz,soil=atticaGround){
   const tx=Math.cos(angle),tz=Math.sin(angle),bend=rng.range(-1.8,1.8),tilt=rng.range(-.12,.12);
   const half=rng.range(11,19),breadth=rng.range(3.7,8.4),side=rng.sign();
   const wild=grade>.16||rng.chance(.32),height=wild?rng.range(.47,.8):rng.range(.71,1.14);
-  const tint=wild?rng.pick([0x98924a,0x909456,0x6f8346]):rng.pick([0xc4aa71,0xc59e62,0xb8a567,0xb5a46e]);
+  const tint=rng.pick(wild?species.barley.wild:species.barley.ripe);
   const start=rng.range(-.95,.42)*half;
   return {rng,x,z,angle,tx,tz,bend,tilt,half,breadth,side,wild,height,tint,start};
 }

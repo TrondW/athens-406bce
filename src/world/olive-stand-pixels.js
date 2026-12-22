@@ -1,4 +1,5 @@
 import {RNG} from '../core/rng.js';
+import {species} from '../plants/species.js';
 
 const bladeProfile=Float32Array.from({length:257},(_,i)=>{
   const t=i/256;
@@ -46,7 +47,7 @@ function oliveSprays(spreading,age){
     // its own bend. Reserve bare internodes around the inner forks.
     const branches=age==='young'?5:age==='veteran'?6:7;
     const bend=rng.range(-23,23),lean=rng.range(-48,48),sign=rng.sign();
-    const bark=[130,115,83],silver=[155,159,132],green=[94,111,75];
+    const [bark,silver,green]=[species.olive.bark,species.olive.silver,species.olive.leaf[2]].map(h=>[h>>16,h>>8&255,h&255]);
     const trunk=t=>[128+lean*t+bend*Math.sin(t*Math.PI),256-224*t];
     for(let j=0;j<=branches;j++){
       const side=(j%2?1:-1)*sign;

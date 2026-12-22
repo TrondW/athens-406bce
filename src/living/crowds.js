@@ -1,3 +1,6 @@
+import {promX,promZ} from '../world/summit-paving.js';
+import {sacredPottery} from '../city/sacred-way.js';
+import {streetSurface} from '../city/stone-streets.js';
 import {aiakeionApproach,marketPitches,marketObstacles,marketAnimals,wayMarkers,counterObstacles,counterBounds,stripedObstacles,tableBounds} from '../city/market-pitches.js';
 import {kerameikosFurnishings} from '../city/kerameikos-plots.js';
 import {festivalObstacles} from '../arch/festival-stalls.js';
@@ -45,6 +48,8 @@ import {
   bumpMap, mx_noise_float, step, length, min, max, fwidth, texture, normalViewGeometry,
 } from 'three/tsl';
 import { heightAt } from '../world/athens_heightfield.js';
+import { northFloor } from '../city/areopagus-block.js';
+import { industrialFloor } from '../city/industrial-houses.js';
 import {atticaGround,industrialSurface} from '../world/attica-ground.js';
 import {portSurface} from '../geo/port-layout.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
@@ -1962,7 +1967,10 @@ function createWalkableSurfaceSampler(walkableRoots = {}) {
       const {west,east,north,south}=passage.mesh.userData.industrialPassage;
       if(u>=west&&u<=east&&v>=north&&v<=south)hDEM=industrialSurface(x,z);
     }
-    let bestY = hDEM;
+    // Inside excavated houses the beaten floor, not the hill, carries.
+    hDEM=industrialFloor(x,z,heightAt)??northFloor(x,z,heightAt)??hDEM;
+    // Cobbles and steps of the planned streets, which are cut as you walk.
+    let bestY = Math.max(hDEM,streetSurface(x,z)??-Infinity);
     const bucket = grid.get(`${Math.floor(x / CELL_SIZE)},${Math.floor(z / CELL_SIZE)}`);
     if (!bucket) return bestY;
 
@@ -2123,7 +2131,14 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
       name=>walkableRoots.roads?.getObjectByName?.(name)?.userData.stoneObstacles??[]
     ).concat(walkableRoots.monuments?.userData?.gatewayStairs?.obstacles??[],
       forecourt?.userData.stoneObstacles??[],landmarks?.userData.postObstacles??[],
-      festivalObstacles(walkableHeightAt)),
+      festivalObstacles(walkableHeightAt),
+      // This outlying stall is beyond the Agora vendor filter. Use the
+      // existing inset furniture bounds once, without a second inset.
+      marketObstacles([sacredPottery.stall]).map(({x,z,w,d,rotY})=>{
+        const y=heightAt(x,z);
+        return {cx:x,cz:z,rotY,halfW:w/2,halfD:d/2,minY:y-.5,maxY:y+2.5,
+          tag:'prop:market-stall',blocksCamera:false};
+      })),
     marketStalls:[...marketObstacles(marketStalls),...counterObstacles,...stripedObstacles,...vendors,
       ...tableBounds(allStalls),...counterBounds(meliteStreet.counters),kerameikosFurnishings.stall], herms:cityHermPedestalObs
   };
@@ -2169,7 +2184,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
       if (dx * dx + dz * dz < md2) return false;
     }
     if (!allowInsideStall && isInsideStallFootprint(x, z, 2.35)) return false;
-    // Keep strictly outside Athena Promachos (-92, -32), Altar of 12 Gods (-348.6, -468.1),
+    // Keep strictly outside Athena Promachos, Altar of 12 Gods (-348.6, -468.1),
     // Agora Zeus pedestal (-384.0, -484.0), Agora Krene Fountain (-368.5, -488.5),
     // Theatre Krene Fountain (126.0, 154.0), Agora Hero Flower Stalls (-366.2, -477.2 & -352.0, -438.0),
     // and View 4 camera lens (-348, -478) so no citizen clips a fountain/stall or photobombs the camera!
@@ -2261,7 +2276,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
     { x: -669.0, z: -771.0, yaw: 0.78,  sc: 1.08 },
     { x: -683.0, z: -766.5, yaw: 0.78,  sc: 1.08 },
     // Sacred Gate outer archway flanking pair (V9!)
-    { x: -735.5, z: -743.0, yaw: -2.25, sc: 1.10 },
+    { x: -731.45, z: -740.94, yaw: -2.25, sc: 1.10 },
     { x: -721.0, z: -749.5, yaw: -2.25, sc: 1.10 },
     // Acropolis Propylaea entrance & inner sanctuary threshold pairs (V1 & V2!)
     { x: -132.0, z: -29.0, yaw: -1.75, sc: 1.04 },
@@ -3989,14 +4004,14 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
           roll = trialGait ? 0 : Math.sin(t * 1.1 + a.phase) * 0.008;
         }
 
-        // Strict exclusion zones: Athena Promachos (-92, -32), Altar of 12 Gods (-348.6, -468.1),
+        // Strict exclusion zones: Athena Promachos, Altar of 12 Gods (-348.6, -468.1),
         // Agora Zeus pedestal (-384.0, -484.0), and Agora Wellhead (-367.5, -478.0)!
-        const pdx = x + 92, pdz = z + 32;
+        const pdx = x - promX, pdz = z - promZ;
         const pDist = Math.hypot(pdx, pdz);
         if (pDist < 7.6) {
           const inv = 7.8 / Math.max(pDist, 0.01);
-          x = -92 + pdx * inv;
-          z = -32 + pdz * inv;
+          x = promX + pdx * inv;
+          z = promZ + pdz * inv;
         }
         const adx = x + 348.6, adz = z + 468.1;
         const aDist = Math.hypot(adx, adz);

@@ -8,8 +8,7 @@ import {heightAt} from '../src/world/athens_heightfield.js';
 import {buildAcropolisStatuaryAndHonorifics,waitForMuseumScans} from '../src/world/athens_sculptures.js';
 import {baseSpecs,exedraWalls,honorifics,inscribedBase,smallerDedications,steleCluster,
   steleSpecs,summitFixtures,summitFootprints,votives} from '../src/world/summit-votives.js';
-import {inPromachosCourt,rockStepFlights,spine} from '../src/world/summit-paving.js';
-import {distToPolylineWithTangent} from '../src/city/athens_master_plan.js';
+import {distanceToWay,distanceToWorks,spine} from '../src/world/summit-paving.js';
 import {porchVisit,oliveGateVisit} from '../src/arch/erechtheion-plan.js';
 import {prepareWorld} from '../tools/city-geometry.mjs';
 
@@ -43,7 +42,7 @@ test('both column orders and loaded casts meet the moulded stones, including the
   });
   assert.ok(!casts.some(url=>url.includes('sophocles')));
   const basins=pieces.filter(p=>p.label.startsWith('acropolis:votive-basin'));
-  assert.equal(basins.length,6);
+  assert.equal(basins.length,4);
   assert.ok(basins.every(p=>p.material.startsWith('smk-votive-')));
   for(const {pos:[x,z],order} of [...honorifics,...votives]){
     // Three stores per-instance coordinates in a Float32Array.
@@ -77,10 +76,10 @@ test('both column orders and loaded casts meet the moulded stones, including the
   }
 });
 
-test('the five Ionic seats bear on their abaci and the foundations stay in the pedestal batch',()=>{
+test('the four Ionic seats bear on their abaci and the foundations stay in the pedestal batch',()=>{
   const columns=court.getObjectByName('acropolis:honorific-ionic-cols');
   const m=new Mesh(columns.geometry);
-  assert.equal(columns.count,5);
+  assert.equal(columns.count,4);
   const seats=court.getObjectByName('acropolis:honorific-pedestals');
   assert.equal(seats.count,honorifics.length);
   assert.ok(seats.geometry.boundingBox.min.y<-1.3);
@@ -98,8 +97,8 @@ test('summit plinths have distinct footprints and collision, and both routes to 
   const stones=[...summitFootprints()];
   const radius=p=>p.radius??Math.hypot(p.halfW,p.halfD);
   const hit=(x,z)=>world.resolveCapsule(x,z,heightAt(x,z)).hitTag;
-  assert.equal(stones.length,38);
-  assert.equal(steleCluster.length,12);
+  assert.equal(stones.length,32);
+  assert.equal(steleCluster.length,11);
   const markers=court.getObjectByName('acropolis:votive-cluster-stelai');
   assert.equal(markers.count,steleCluster.length);
   for(const [i,[x,z,rot,s]] of steleCluster.entries()){
@@ -132,20 +131,13 @@ test('summit plinths have distinct footprints and collision, and both routes to 
   }
 });
 
-test('the three processional lanes, both kerbs and rock-cut flights clear the summit offerings',()=>{
+test('the way, the walls and the flights clear the summit offerings',()=>{
   const blocks=[...summitFootprints(),...summitFixtures(),...smallerDedications(),...exedraWalls()];
-  const distance=(x,z)=>distToPolylineWithTangent(x,z,spine).dist;
+  const distance=distanceToWay;
   for(const {pos:[x,z],radius,halfW,halfD} of blocks){
     const r=radius??Math.hypot(halfW,halfD);
-    // The paving switches to a square court around the colossal bronze.
-    // Elsewhere the outer lip is 3.86 + .24 m from the route centre.
-    assert.ok(distance(x,z)>r+(inPromachosCourt(x,z)?.5:4.15),[x,z]+' across paving');
-    for(const {x0,z0,dx,dz,count,w} of rockStepFlights){
-      const run=.85*(count-1);
-      const axis=[[x0,z0],[x0+run*dx,z0+run*dz]];
-      assert.ok(distToPolylineWithTangent(x,z,axis).dist>Math.hypot(w*.5,.44)+r,
-        [x,z]+' on rock-cut ascent');
-    }
+    assert.ok(distance(x,z)>r+2.9,[x,z]+' stands in the way');
+    assert.ok(distanceToWorks(x,z)>r+.05,[x,z]+' stands in a wall or on the steps');
   }
   const {pos:[x,z],rot}=inscribedBase;
   for(const p of [...steleSpecs,...baseSpecs,{x,z,rot}]){
@@ -227,7 +219,7 @@ test('urns, braziers and benches clear the summit stones and have collision at t
   const fixtures=[...summitFixtures()],stones=[...summitFootprints()];
   const radius=p=>p.radius??Math.hypot(p.halfW,p.halfD);
   const hit=(x,z)=>world.resolveCapsule(x,z,heightAt(x,z)).hitTag;
-  assert.equal(fixtures.length,18);
+  assert.equal(fixtures.length,13);
   for(const p of fixtures){
     const [x,z]=p.pos;
     assert.equal(hit(x+.03,z),'acropolis:'+p.tag,String(p.pos));
@@ -274,9 +266,9 @@ test('the smaller offerings and curved benches leave the processional path and s
   const fixtures=[...summitFootprints(),...summitFixtures()];
   const radius=p=>p.radius??Math.hypot(p.halfW,p.halfD);
   const hit=(x,z)=>world.resolveCapsule(x,z,heightAt(x,z)).hitTag;
-  assert.equal(other.length,37);
-  assert.equal(arches.length,20);
-  assert.equal(summitSeats.filter(s=>s.seated).length,6);
+  assert.equal(other.length,31);
+  assert.equal(arches.length,0);
+  assert.equal(summitSeats.filter(s=>s.seated).length,5);
   for(const p of [...other,...arches]){
     const [x,z]=p.pos;
     assert.equal(hit(x+.01,z),'acropolis:'+(p.tag??'dedication'),String(p.pos));
@@ -289,7 +281,7 @@ test('the smaller offerings and curved benches leave the processional path and s
   for(const {pos:[x,z],rot} of exedrae){
     for(let i=0;i<18;i++)assert.equal(hit(x+.1*i*Math.sin(rot),z+.1*i*Math.cos(rot)),null);
   }
-  const way=[[-86,-34],[-68,-34],[-48,-32],[-26,-34],[-4,-36]];
+  const way=spine.slice(1);
   for(const [i,[x,z]] of way.slice(0,-1).entries()){
     const [u,v]=way[i+1],n=Math.ceil(Math.hypot(u-x,v-z)*10);
     for(let k=0;k<=n;k++)assert.equal(hit(x+(u-x)*k/n,z+(v-z)*k/n),null);

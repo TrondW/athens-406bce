@@ -50,7 +50,7 @@ test('the four north floors clear the mesh, and the inset follows the original g
   }
 });
 
-test('all four walkable flights have continuous support up to the closed door',()=>{
+test('all four walkable flights have continuous support up to the open door',()=>{
   const block=buildNorthBlock(heightAt);
   const {walkableHeightAt}=buildAthensCrowds(null,{neighborhoods:block},{people:false,animals:false});
   for(const [i,{west,id,floorY}] of northBases(heightAt).entries()){
@@ -64,7 +64,7 @@ test('all four walkable flights have continuous support up to the closed door',(
         prev=y;
       }
       assert.ok(Math.abs(prev-floorY-.065)<.001,id);
-      assert.ok(clearance(pos(.1),prev)>.2,id);
+      assert.ok(clearance(pos(.1),prev)<.02||offset,id+' doorway');
     }
   }
 });
@@ -83,7 +83,8 @@ test('fitted properties, buried supply and inferred approaches stay separate fro
   assert.ok(Math.abs(Math.hypot(...pipeEnds[0].map((x,i)=>x-pipeEnds[1][i]))-12.05)<1e-6);
   const spot=new Vector3();
   q.traverse(m=>{
-    if(!m.isMesh)return;
+    // Household goods are checked in excavated-homes.test.mjs.
+    if(!m.isMesh||m.name.includes(':fittings:'))return;
     const {position,normal,uv,color}=m.geometry.attributes;
     for(const a of [position,normal,uv,color])assert.ok(a.array.every(Number.isFinite),m.name);
     if(m.parent===supply)for(let i=0;i<position.count;i++){

@@ -24,14 +24,14 @@ test('neighbouring pitches avoid matching roofs and alternating bands while ever
   const market=stalls.filter(s=>s.x>-410&&s.x<-240);
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
   for(const a of market)for(const b of market){
-    if(a!==b&&a.tint===b.tint)assert.ok(distance(a,b)>=(a.type===b.type?15:11));
+    if(a!==b&&a.tint===b.tint)assert.ok(distance(a,b)>=6,'same cloth side by side'); // booths stand in rows
   }
   // Follow rows of four with at most an 18 degree turn per pitch.
-  const forward=(a,b,c)=>distance(b,c)<15&&
+  const forward=(a,b,c)=>distance(b,c)<8.2&&
     (b.x-a.x)*(c.x-b.x)+(b.z-a.z)*(c.z-b.z)>distance(a,b)*distance(b,c)*Math.cos(Math.PI/10);
-  for(const a of market)for(const b of market.filter(t=>t!==a&&distance(a,t)<15)){
+  for(const a of market)for(const b of market.filter(t=>t!==a&&distance(a,t)<8.2)){
     for(const c of market.filter(t=>t.tint===a.tint&&forward(a,b,t)))
-      assert.ok(!market.some(t=>t.tint===b.tint&&forward(b,c,t)));
+      for(const e of market.filter(t=>t.tint===b.tint&&forward(b,c,t)))assert.ok(!market.some(t=>t.tint===a.tint&&forward(c,e,t)),'five booths in two alternating cloths');
   }
 });
 
@@ -182,7 +182,7 @@ test('all six fitted awnings cover the projecting beam ends and rest against the
     // ends uncovered. Look down at the rails and their projecting tips.
     for(const s of [-1,1])for(const t of [-1,1]){
       for(const [x,z,limit] of [[w/2,d/2,.005],[.4*w,d/2,.005],[w/2,.4*d,.010],
-        [w/2+(flowers ? .149 : .109),d/2,.040]]){
+        [w/2+(flowers ? .141 : .101),d/2,.040]]){
         ray.ray.origin.set(s*x,4,t*z);
         const gap=ray.intersectObjects(frame)[0].distance-ray.intersectObject(cloth)[0].distance;
         assert.ok(gap>0&&gap<limit,`type ${type} has a gap of ${gap} m`);
@@ -275,7 +275,7 @@ test('the pottery shelves and inspection table support every vessel with vertica
 });
 
 test('keep the eastern pottery shop solid with an open aisle and keep markers and livestock off the Way',()=>{
-  const pot=agora.find(s=>Math.hypot(s.x+332.18,s.z+401.24)<.1);
+  const pot=agora.filter(s=>s.type===0).sort((a,b)=>b.x-a.x)[0];
   assert.equal(pot.type,0);
   const world=new AthensCollisionWorld();
   world.populateStreetObstacles({marketStalls:marketObstacles(agora)});

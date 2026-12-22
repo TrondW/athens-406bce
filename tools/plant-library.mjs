@@ -1,7 +1,8 @@
 // Offline city bible companion. Edit the register and run node tools/plant-library.mjs.
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {resolve} from 'node:path';
+import {dirname,relative,resolve} from 'node:path';
+import {library,plantFiles} from '../src/plants/library.js';
 
 const file=path=>new URL('../'+path,import.meta.url);
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -14,12 +15,26 @@ export function plants(){
     if(fields.length!==columns.length||fields.some(v=>!v.trim())||ids.has(row.id)||!/^[a-z0-9-]+$/.test(row.id))
       throw Error('Invalid or duplicate plant record '+line);
     ids.add(row.id);
+    row.forms=library[row.id]??[];
     row.notes=row.source+'.md';
     row.code=row.model==='–'?null:'../src/'+(row.model.includes('/')?'':'world/')+row.model+'.js';
     for(const link of [row.notes,row.code].filter(Boolean))
       if(!existsSync(file('docs/'+link)))throw Error(row.id+' missing '+link);
     return row;
   });
+}
+
+// Every module the city page loads, and which of them import each library file.
+export function uses(){
+  const root=fileURLToPath(file('src/')),seen=new Set(),queue=[resolve(root,'athens_main.js')],users={};
+  while(queue.length){
+    const from=queue.pop();if(seen.has(from))continue;seen.add(from);
+    for(const [,path] of readFileSync(from,'utf8').matchAll(/(?:from\s*|import\s*\(?\s*|new URL\(\s*)['"](\.[^'"]+\.js)['"]/g)){
+      const to=resolve(dirname(from),path);if(!existsSync(to))continue;
+      queue.push(to);(users[relative(root,to)]??=new Set()).add(relative(root,from));
+    }
+  }
+  return {live:[...seen].map(f=>relative(root,f)).sort(),users};
 }
 
 function controls(){
@@ -93,10 +108,19 @@ ${select('setting','All settings')}${select('status','All statuses')}<button typ
 <td><a href="#${r.id}">${esc(r.name)}</a><em>${esc(r.identity)}</em><b>${esc(r.status)}</b></td>
 <td><strong>${esc(r.scale)}</strong><span>${esc(r.summer)}</span></td>
 <td><strong>${esc(r.setting)}</strong> · ${esc(r.placement)}</td>
-<td><a href="${esc(r.notes)}">${esc(r.evidence)}</a>${r.code?`<span><a href="${esc(r.code)}"><code>${esc(r.model)}.js</code></a></span>`:''}</td></tr>`).join('\n')}</tbody></table>
+<td><a href="${esc(r.notes)}">${esc(r.evidence)}</a>${r.forms.length?`<span>${r.forms.length} form${r.forms.length>1?'s':''}: ${esc(r.forms.map(f=>f.form).join(', '))}</span>`:''}${r.code?`<span><a href="${esc(r.code)}"><code>${esc(r.model)}.js</code></a></span>`:''}</td></tr>`).join('\n')}</tbody></table>
 <footer><a href="../data/history/plant-library.psv">Shared register</a><a href="PLANT_LIBRARY.md">Add or revise a plant</a><a href="HISTORICAL_BIBLE.md">Historical notes</a><a href="#top">Back to top ↑</a></footer>
 <script>(${controls.toString()})();</script></html>\n`;
 }
 
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))
-  writeFileSync(file('docs/PlantLibrary.html'),render());
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  if(process.argv[2]==='uses'){
+    // node tools/plant-library.mjs uses [plant]
+    const {users}=uses(),own=new Set(plantFiles);
+    for(const [id,forms] of Object.entries(library))if(!process.argv[3]||id===process.argv[3]){
+      console.log('\n'+id);
+      for(const f of forms)console.log('  '+f.form.padEnd(34)+'src/'+f.file+(f.scan?'  '+f.scan.split('/').pop():'')+'\n'+' '.repeat(36)+'used by '+
+        ([...users[f.file]??[]].filter(u=>!own.has(u)||u!=='plants/library.js').join(', ')||'nothing'));
+    }
+  }else writeFileSync(file('docs/PlantLibrary.html'),render());
+}

@@ -1,10 +1,35 @@
 import {BufferGeometry,Color,DoubleSide,Float32BufferAttribute,InstancedMesh,
   MeshStandardMaterial,Object3D} from 'three';
-import {scrubShape,scrubPatch} from './basin-scrub.js';
+import {scrubShape,scrubPatch,scrubSurface} from './basin-scrub.js';
 import {atticaGround} from './attica-ground.js';
 import {RNG} from '../core/rng.js';
 import {clearSacredWayPlants} from '../city/sacred-way.js';
+import {onAcropolisWalk} from './way-grading.js';
+import {peripatosMainPts} from '../city/peripatos-line.js';
 import {filterStaticInstances} from './tree-batches.js';
+import {PORT_FEATURES} from '../geo/port-layout.js';
+import {sacredWayExtension} from '../city/survey-fortifications.js';
+import {distToPolylineWithTangent} from '../city/athens_master_plan.js';
+
+// The worker knows the original field path, not the extension or the
+// clay platform. Resolve these footprints before instancing the roots.
+function treadClearance(){
+  const {pts,width,entryWidth}=sacredWayExtension;
+  const x0=Math.min(...pts.map(p=>p[0]))-width,x1=Math.max(...pts.map(p=>p[0]))+width;
+  const z0=Math.min(...pts.map(p=>p[1]))-width,z1=Math.max(...pts.map(p=>p[1]))+width;
+  const landing=PORT_FEATURES.find(f=>f.kind==='landing');
+  const [a,b]=landing.pts,c=Math.cos(landing.yaw),s=Math.sin(landing.yaw);
+  const cx=(a[0]+b[0])/2,cz=(a[1]+b[1])/2;
+  return (x,z,r)=>{
+    const dx=x-cx,dz=z-cz;
+    if(Math.abs(dx*c-dz*s)<landing.span/2+r&&Math.abs(dx*s+dz*c)<landing.width/2+r)return false;
+    if(x>x1||x<x0||z>z1||z<z0)return true;
+    // Match the 38 m flare in drapeRoad and allow for its irregular edge.
+    const t=Math.min(1,Math.hypot(x-pts[0][0],z-pts[0][1])/38);
+    const span=entryWidth+(width-entryWidth)*t*t*(3-2*t);
+    return distToPolylineWithTangent(x,z,pts).dist>span/2+.13+r;
+  };
+}
 
 // A tall stem and a low spreading offshoot share the same tuft.
 // Short, dark lower blades give way to pale, translucent tips.
@@ -64,6 +89,9 @@ function stubbleGeometry(){
   const geo=new BufferGeometry();
   for(const [key,values] of [['position',positions],['normal',normals],['color',colors]])
     geo.setAttribute(key,new Float32BufferAttribute(values,3));
+  // Stubble shares the scrub material. Its white corner preserves the
+  // original vertex colours and leaves the wind-driven blades opaque.
+  geo.setAttribute('uv',new Float32BufferAttribute(new Float32Array(positions.length/3*2),2));
   geo.setIndex(indices);
   return geo;
 }
@@ -75,9 +103,9 @@ export function fieldStubble(core,vacant){
   // The basin is coarser than the walking DEM. Match its triangles
   // across the overlap and on the distant stretches of both highways.
   const surface=(x,z)=>atticaGround(x,z,core);
-  const geometry=stubbleGeometry();
+  const geometry=stubbleGeometry(),clear=treadClearance();
   let scrub;
-  const material=new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.93});
+  const material=new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.93,...scrubSurface()});
   material.name='Attic stubble';
   material.userData.groundFlora=material.userData.meadowWind=true;
   const pose=new Object3D(),tone=new Color();
@@ -86,7 +114,7 @@ export function fieldStubble(core,vacant){
     const accepted=[];
     for(let i=0;i<roots.length;i+=8){
       const x=roots[i],z=roots[i+1];
-      if(!vacant(x,z,.43))continue;
+      if(!vacant(x,z,.43)||!clear(x,z,.48*roots[i+2])||onAcropolisWalk(x,z,peripatosMainPts))continue;
       const y=surface(x,z);
       // The low shore carries a moving film of water well above sea
       // level. Leave a band of wet shingle below the first beach grass.
@@ -133,5 +161,5 @@ export function fieldStubble(core,vacant){
     }
     return mesh;
   }
-  return {plant,dispose(){material.dispose();geometry.dispose();scrub?.dispose()}};
+  return {plant,dispose(){material.map.dispose();material.dispose();geometry.dispose();scrub?.dispose()}};
 }

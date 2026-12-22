@@ -51,24 +51,9 @@ async function withTerrain(build){
   }
 }
 
-test('the stone planters leave the stoa steps, forecourt and Hephaisteion podium clear',async()=>{
+test('no marble planter stands in the historical city',async()=>{
   const row=await withTerrain(buildCarvedMonumentPlanterBoxes);
-  const boxes=row.getObjectByName('monument:carved-planter-boxes');
-  assert.ok(boxes.count>0);
-  const transform=new Matrix4(),centre=new Vector3();
-  for(let i=0;i<boxes.count;i++){
-    boxes.getMatrixAt(i,transform);
-    centre.setFromMatrixPosition(transform);
-    for(const site of [sites.stoa_zeus,sites.royal_stoa,sites.hephaisteion]){
-      const angle=bearingToRotY(site.bearingDeg),c=Math.cos(angle),s=Math.sin(angle);
-      const dx=centre.x-site.enu[0],dz=centre.z-site.enu[1];
-      const u=c*dx-s*dz,v=s*dx+c*dz;
-      const front=site.L ? site.L/2+1.4 : site.D/2+(agoraStoa(site).wing?.depth??4)+1.08;
-      const radius=Math.hypot(2.79/2,1.42/2);
-      assert.ok(Math.abs(u)>site.W/2+1.4+radius||v>front+radius||v<-(site.L??site.D)/2-1.4-radius,
-        'planter crosses '+site.name+' at '+[u,v]);
-    }
-  }
+  assert.equal(row.children.length,0);
 });
 
 test('the street views of all three stoas and their sightlines clear the generated houses',async()=>{

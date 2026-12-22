@@ -5,6 +5,7 @@
 import {DoubleSide,Float32BufferAttribute,MeshStandardNodeMaterial} from 'three/webgpu';
 import {MeshBuilder,box,tube} from './geom.js';
 import {mulberry32} from '../core/rng.js';
+import {linear,species} from '../plants/species.js';
 
 export const stoneHerms={
   court:{base:[.37,.37,.245],foot:[.19,.19],cap:[.21,.21],
@@ -48,6 +49,8 @@ export function hermShaft(type){
 
 // A bent branch with pairs of pointed folded leaves. The first and
 // last bends hook over the projecting stone blocks at both shoulders.
+const leaf=linear(species.olive.leaf[1]);
+
 export function hermGarland(type){
   const {arm:[tip,y,h,z],foot:[,d]}=type;
   const m=new MeshBuilder(),colors=[],rand=mulberry32(4062452);
@@ -85,7 +88,7 @@ export function hermGarland(type){
       const edge=[.47*size,width*k,-.002];
       m.triP(base,ridge,edge);
       m.triP(ridge,tip,edge);
-      paint(.086*light,.133*light,.039*light);
+      paint(...leaf.map(v=>v*light));
     }
     m.pop();
   }

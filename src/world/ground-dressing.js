@@ -7,6 +7,7 @@ import {fieldStubble} from './field-stubble.js';
 import {basinFields} from './basin-fields.js';
 import {tideline} from './foreshore.js';
 import {vergeSurface} from './ground-dressing-edges.js';
+import {underRoof} from '../city/roofed-rooms.js';
 import {approachTexture,originX,originZ,planSpan} from '../city/house-approaches.js';
 
 // The DEM is bilinear and finer than the visible terrain. On a slope
@@ -16,7 +17,8 @@ import {approachTexture,originX,originZ,planSpan} from '../city/house-approaches
 export function terrainSurface(points, fallback) {
   if (!points) return fallback;
   const patch=points.corePatch,n=patch?.stride??Math.sqrt(points.count);
-  const local=patch?terrainSurface(new BufferAttribute(points.array.subarray(3*patch.offset),3),fallback):null;
+  const local=patch?terrainSurface(new BufferAttribute(points.array.subarray(3*patch.offset,
+    patch.count?3*(patch.offset+patch.count):points.array.length),3),fallback):null;
   const x0=points.getX(0), z0=points.getZ(0);
   const step=points.getX(1)-x0;
   if (!Number.isInteger(n) || !(step>0)) return fallback;
@@ -238,6 +240,9 @@ export function createGroundDressing({root,heightAt,walkableHeightAt=heightAt,co
       return col>=0&&col<width&&row>=0&&row<width&&data[2*(col+row*width)+1]>13;
     };
   }
+  // Nothing grows on the beaten floors of the excavated houses.
+  const swept=samples.swept;
+  samples.swept=(x,z)=>underRoof(x,z)||!!swept?.(x,z);
   const grass=vacant?fieldStubble(soil,(x,z,r)=>!samples.swept?.(x,z)&&vacant(x,z,r)):null;
   const spring=vacant&&(footings||verge)?springVerge(samples,vacant):null;
   const fields=vacant?basinFields(new Group(),soil,vacant):null;

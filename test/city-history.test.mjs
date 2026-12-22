@@ -53,20 +53,24 @@ test('the two north-facing wings are closed and leave a clear approach to the Br
   const y=parts('room')[0].minY+3;
   for(const side of [-1,1]){
     const x=side*(spec.W-spec.rooms.width)/2;
-    assert.equal(world.resolveCapsule(...at(x,11),y).hitTag,'monument:brauroneion-room');
+    // The eastern room abuts the east stoa, whose end wall may answer first.
+    assert.match(world.resolveCapsule(...at(x,11),y).hitTag,/^monument:brauroneion(-room|_east)$/);
   }
   for(const z of [1,3,7,10,12])assert.equal(world.resolveCapsule(...at(0,z),y).hitTag,null);
 });
 
-test('the reconstructed service wing sits north of the Tholos with its eastern doorway accessible',()=>{
+test('the detached kitchen sits north of the Tholos and the hall itself can be entered',()=>{
   const world=new AthensCollisionWorld();
   world.populateMonumentsAndProps();
   const all=[...new Set([...world.grid.values()].flat())];
-  const kitchen=all.find(c=>c.tag==='monument:tholos-kitchen');
+  const parts=all.filter(c=>c.tag==='monument:tholos-kitchen');
   const {enu:[x,z],radius}=MONUMENTS_406BCE.tholos;
-  assert.ok(kitchen.cz<z-radius&&Math.abs(kitchen.cx-x)<2);
-  assert.equal(world.resolveCapsule(kitchen.cx,kitchen.cz,kitchen.minY+3).hitTag,kitchen.tag);
-  assert.equal(world.resolveCapsule(x+radius+1.5,z,kitchen.minY+3).hitTag,null);
+  assert.ok(parts.length>=5);
+  // Its door opens north, in the first period of the building.
+  for(const c of parts)assert.ok(c.cz<z-radius+1&&Math.abs(c.cx-x)<8);
+  const y=heightAt(x,z);
+  assert.equal(world.resolveCapsule(x,z,y).hitTag,null);
+  assert.equal(world.resolveCapsule(x+radius+1.5,z,y).hitTag,null);
 });
 
 test('the first Pnyx assembly has no building collider across the audience',()=>{

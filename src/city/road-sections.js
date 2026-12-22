@@ -163,7 +163,7 @@ export const terraceCurbs=[
 export const marketPaths=[
   {pts:[[-334,-418],[-352,-432],[-370,-448],[-388,-464]],width:2.6},
   {pts:[[-350,-430],[-358,-448],[-364,-464]],width:2.1},
-  {pts:[[-376,-390],[-389,-387],[-398.2,-384.8]],width:3.3},
+  {pts:[[-374,-396],[-386,-400],[-396.5,-392]],width:3.3},
 ];
 
 // Include the exposed part of the tapered edges at grade. Market

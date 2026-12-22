@@ -25,9 +25,9 @@ export function westernClimb(geo,road){
   const way=road.id==='panathenaic_way';
   if(!way&&road.id!=='peripatos')return geo;
   const {position:p,uv}=geo.attributes;
-  const axis=road.pts.slice(way?-4:-2);
+  const axis=road.pts.slice(way?-4:-6);
   let join=p.count-3,head=2;
-  const limit=way?-195:-5;
+  const limit=way?-195:12;
   while(join>2&&(way?p.getZ(join)>limit:p.getZ(join)<limit))join-=5;
   axis[0]=[p.getX(join),p.getZ(join)];
   // The ring's first and last stations are the same point. Fit both
@@ -108,9 +108,8 @@ export function climbStones(road,audit){
   // Leave the bend, both sides of the ring crossing, and the gateway
   // approach free of treads. Elevations refer to the terrain datum.
   flight(1,83.7,97.1,.175);
-  flight(2,100.8,103.1,.175);
-  flight(3,115.6,125.1,.19);
-  flight(3,131.7,135.2,.174);
+  flight(2,100.8,114.45,.175);
+  flight(3,117.3,120.6,.175);
   return geometry();
 }
 

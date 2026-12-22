@@ -2,6 +2,7 @@
 // The table, plants and their arrangement are reconstructed. All pieces
 // share the existing Agora draw. The cloth and tips alone move in the wind.
 import * as T from 'three/webgpu';
+import {species} from '../plants/species.js';
 import {mix,positionGeometry,texture,uv,vec2,vec3} from 'three/tsl';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mulberry32} from '../core/rng.js';
@@ -13,7 +14,7 @@ import {sheetTier} from './surface-tier.js';
 const {PI,sin,cos}=Math,tau=2*PI;
 const v=(x,y,z)=>new T.Vector3(x,y,z);
 const up=v(0,1,0),east=v(1,0,0),front=v(0,0,1);
-const greens=[0x556522,0x65792c,0x42541e,0x80923e,0x738335];
+const greens=species.myrtle.leaf;
 const reed=[0x996539,0xc39052,0xa4723c,0xb78246,0xc49861];
 export const garlandTable={x:-357.74,z:-473.26,w:1.43,d:.62,h:.816};
 const posts=[[-358.50,-473.70,2.67],[-356.84,-473.69,2.78]];
@@ -455,7 +456,7 @@ export const flowerRims={painted:.58,basket:.26,bowl:.22};
 // Soil fills the 34 cm radius opening just inside the turned rim.
 export function agoraUrnSprays(){
   const {rng,choose,part,pipe,append,leaf,bloom,finish}=floralWork(0,406412,true);
-  const roses=[0xac5548,0xcd776b,0xbd5957,0xe6ad93];
+  const roses=species.rose.cut;
   part('soil',()=>append(new T.CircleGeometry(.354,24).rotateX(-PI/2).translate(0,.902,0),0x443324));
   for(let i=0;i<20;i++)part('shoot-'+i,()=>{
     const a=2.4*i,spread=Math.sqrt(i/20);
@@ -482,7 +483,7 @@ export function agoraUrnSprays(){
 export function flowerDisplay(index){
   const {rng,choose,pipe,part,wreath,bloom,leaf,finish}=floralWork(0,47022+index,true);
   const palettes={
-    lav:[0x89648c,0x8c709c,0xa590b7],rose:[0xc35350,0xbd373e,0xd78873],saf:[0xdf913e,0xe1b242,0xc57129],
+    lav:[0x89648c,0x8c709c,0xa590b7],rose:species.rose.cut.slice(0,3),saf:[0xdf913e,0xe1b242,0xc57129],
   };
   for(const [i,{x,y,z,kind,sc,bloom:shade}] of flowerVessels.entries()){
     const rim=y+flowerRims[kind]*sc,neck=kind==='painted';

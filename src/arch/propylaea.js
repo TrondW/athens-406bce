@@ -5,89 +5,6 @@ import {Float32BufferAttribute,Matrix4} from 'three';
 import {MeshBuilder,box,boxC} from './geom.js';
 import {ensureStoneUV} from './temple-distance.js';
 import {mulberry32} from '../core/rng.js';
-import {treadDepth} from '../world/gateway.js';
-
-// Individual headers in the exposed centre of the ascent. Break the
-// transverse joints between rows, and round the lip more where the
-// passage sees most traffic. The stone cuts and wear are conjectural.
-export function gatewayTrackRow(halfWidth,depth,y,z,drop,row,rgb,joint=null){
-  const rng=mulberry32(406704+row+Math.round(halfWidth*1000));
-  const top=y+.01,front=z+depth/2+.04,back=z-depth/2-.026;
-  const m=new MeshBuilder();
-  // Set the backing just inside the nosing. Even the narrow joints
-  // have a solid bearing surface above the hillside.
-  if(joint===null)box(m,[-halfWidth,top-drop-.57,back],[halfWidth,top-.009,front-.024],0,[0,0,0,.66]);
-  else{
-    box(m,[-halfWidth,top-drop-.57,back],[joint,top-.009,front-.024],0,[0,0,0,.66],{px:false});
-    box(m,[joint,top-drop-.57,back],[halfWidth,top-.009,front-.024],0,[0,0,0,.66],{nx:false});
-  }
-  const cuts=row%2?[-.53,-.064,.467,1]:[-.34,.322,1];
-  let start=-halfWidth;
-  for(const cut of cuts){
-    const cutX=(cut===1?1:cut+.038*(rng()-.5))*halfWidth;
-    const end=joint!==null&&start===-halfWidth?joint:cutX;
-    const wear=1-Math.abs((start+end)/2)/halfWidth;
-    const bevel=.005+.009*wear+.003*rng();
-    const tone=.936+.108*rng()+.035*wear;
-    box(m,[start+.0025,top-drop-.063,back+.003],[end-.0025,top,front-.004*rng()],
-      bevel,[0,0,0,tone],{bottom:false,nz:false});
-    start=end;
-  }
-  const g=m.geometry(),{position,aux}=g.attributes;
-  const colors=new Float32Array(position.count*3);
-  for(let i=0;i<position.count;i++){
-    const foot=Math.min(1,Math.max(0,(top-position.getY(i))/drop));
-    const rear=Math.min(1,Math.max(0,(front-position.getZ(i))/depth));
-    const light=aux.getW(i)*(1-.29*foot-.094*rear+.026*aux.getY(i));
-    colors[i*3]=rgb[0]*light;
-    colors[i*3+1]=rgb[1]*light*(.985-.035*foot);
-    colors[i*3+2]=rgb[2]*light*(.957-.074*foot);
-  }
-  g.setAttribute('color',new Float32BufferAttribute(colors,3));
-  ensureStoneUV(g);
-  return g;
-}
-
-// Give each run of paving a continuous seat just below the joints.
-// Half stones at the ends of the second row break the bond. The two
-// end pieces are cut from a single blank and share its colour.
-export function gatewayLanding(halfWidth,z0,z1,y,tone){
-  const m=new MeshBuilder(),pitch=2*halfWidth/7,depth=(z1-z0)/2;
-  box(m,[-halfWidth,y-.19,z0],[halfWidth,y-.008,z1+.021],0,[0,0,0,.64]);
-  const colours=[[1,.968,.912]];
-  for(let row=0;row<2;row++){
-    const left=-halfWidth-row*pitch/2;
-    const bank=colours.length;
-    for(let i=0;i<7;i++)colours.push(tone());
-    const back=z0+depth*row;
-    for(let i=0;i<7+row;i++){
-      const x0=Math.max(-halfWidth,left+pitch*i);
-      const x1=Math.min(halfWidth,left+pitch*(i+1));
-      const front=row?z1+.032:back+depth-.003;
-      box(m,[x0+.003,y-.24,back+.003],[x1-.003,y,front],.006,
-        [0,0,bank+i%7,1],{bottom:false});
-    }
-  }
-  return dressedMarble(m,y,.22,colours);
-}
-
-// Projecting top and foot courses frame an otherwise plain block.
-// Preserve the bearings and the space beside the two flights.
-export function gatewayPlinth({x,y,z,kind}){
-  const m=new MeshBuilder().translate(x,y,z);
-  // At the low approach angle a full-width pale lip hides both ankles
-  // against the sunlit wall. Recess the darker bearing stone under each
-  // statue. The joint height and colour are interpretive.
-  const base=kind==='statue'?1.644:1.78;
-  for(const [low,high,width,tone,bevel] of [
-    [0,.22,1.65,.972,.015],[.22,.31,1.45,.906,.009],
-    [.31,.36,1.34,.938,.005],[.36,1.49,1.28,.982,.008],
-    [1.49,1.548,1.35,.934,.005],[1.548,1.58,1.425,.988,.005],
-    [1.58,base,1.52,1.02,.012]
-  ])boxC(m,0,(high+low)/2,0,width,high-low,width,bevel,[0,0,0,tone]);
-  if(base<1.78)boxC(m,0,(base+1.78)/2,0,1.15,1.78-base,.96,.008,[0,0,1,1]);
-  return dressedMarble(m,y+1.78,1.78,[[1,.983,.95],[.39,.38,.355]]);
-}
 
 function dressedMarble(m,top,drop,colours){
   const g=m.geometry(),{position,normal,aux}=g.attributes;
@@ -105,79 +22,15 @@ function dressedMarble(m,top,drop,colours){
   return g;
 }
 
-// Keep the spacing at the western overlook. On the steeper ground
-// below it, fit a closer flight into the same footprint. Work back
-// from the highest edge of the path so the last stones meet the earth
-// across its full width, including the downhill side. These profiles
-// follow the project's terrain and are not archaeological dimensions.
-export function westernFlights(from,landing,ground,surface){
-  const width=6.2,track=2.05,rise=.19;
-  const lower={from,width,track,depth:.44,rows:[]};
-  const start=from+60*lower.depth,end=75.12;
-  const nFoot=51;
-  const foot={from:start,width,track,depth:(end-start)/nFoot,rows:[]};
-  // At the foot the earth crowns under a joint near the centre track.
-  // Span the two shoulders separately so no backing bridges that bend.
-  foot.joint=-.42*track;
-  const edges=[-width,-track,foot.joint,track,(track+width)/2,width];
-  const target=Math.max(...edges.map(x=>surface(x,end)))+.145;
-  foot.depths=edges.map(x=>{
-    let lo=start+nFoot*.27,hi=end;
-    for(let i=0;i<12;i++){
-      const mid=(lo+hi)/2;
-      if(surface(x,mid)>target-.145)lo=mid;
-      else hi=mid;
-    }
-    return [x,(hi-start)/nFoot];
-  });
-  const steps=[];
-  let y=landing;
-  for(const [flight,n] of [[lower,60],[foot,nFoot]]){
-    const {depth}=flight;
-    for(let i=0;i<n;i++){
-      const z=flight.from+(i+.5)*depth;
-      const h=[-width,-width/2,0,width/2,width].map(x=>ground(x,flight.from+(i+.5)*treadDepth(flight,x)));
-      const high=Math.max(...h)+.34;
-      const top=flight===lower?Math.max(high,landing-(i+1)*.184):Math.min(high,target+(n-1-i)*rise);
-      const next=Math.max(y-rise,Math.min(y-.11,top));
-      flight.rows.push(next);
-      steps.push({z,depth,y:next,drop:y-next,bottom:Math.min(...h)-1.45,flight,i});
-      y=next;
-    }
-  }
-  return {lower,foot,steps,rise,end};
-}
 
-export function fitWesternTread(geometry,{flight}){
-  if(!flight.depths)return;
-  for(const g of geometry){
-    const p=g.attributes.position;
-    for(let j=0;j<p.count;j++){
-      const ratio=treadDepth(flight,p.getX(j))/flight.depth;
-      p.setZ(j,flight.from+(p.getZ(j)-flight.from)*ratio);
-    }
-    g.computeVertexNormals();
-  }
-}
 
-// The wall and its coping meet along exactly the same sloping line.
-// Shear the stones to retain vertical, flush joints between segments.
-export function gatewayCoping(x,width,profile){
-  const m=new MeshBuilder(),rng=mulberry32(x<0?406471:406472);
-  for(let i=1;i<profile.length;i++){
-    const [z,y]=profile[i-1],[z1,y1]=profile[i];
-    const length=z1-z,slope=(y1-y)/length;
-    m.push().translate(x,y,z).apply(new Matrix4().makeShear(0,0,0,0,0,slope));
-    box(m,[-width/2,-.018,.002],[width/2,.15,length-.002],.009,[0,0,0,.969+.064*rng()]);
-    m.pop();
-  }
-  return dressedMarble(m,profile[0][1]+.15,profile[0][1]-profile.at(-1)[1],[[1.01,.99,.95]]);
-}
 
 export function gatewayPlan(){
+  // The three colonnade lines are measured on Stevens 1936, fig. 66: 14.6 m
+  // from the west front to the gate wall and 7.8 m on to the east front.
   // Tanoulas fig. 1. Seven transverse beams per aisle. The narrower
   // central aisle sits between the two Ionic architraves.
-  const axis=5.47/2,west=9,z=-4.50,east=z-6.45,depth=.86,edge=9.325;
+  const axis=5.47/2,west=9,z=-5.60,east=z-7.80,depth=.86,edge=9.325;
   const facades=[-8.54,-5.62,-axis,axis,5.62,8.54];
   const pitch=(west-z)/8,rise=1.435;
   const ionic=[2,4,6].map(i=>west-i*pitch);

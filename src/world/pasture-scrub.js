@@ -1,7 +1,9 @@
 // Broad-leaved herbs and low woody scrub in the gaps between groves.
 // A cell owns a whole stand even when the outer shoots cross its edge.
-import {BufferGeometry,Color,Float32BufferAttribute,Frustum,InstancedMesh,
+import {Color,Frustum,InstancedMesh,
   Matrix4,Sphere,StreamDrawUsage,Vector3} from 'three/webgpu';
+import {drySprays,scrubSurface} from './basin-scrub.js';
+import {species} from '../plants/species.js';
 import {RNG} from '../core/rng.js';
 import {ANCIENT_ROADS,LONG_WALLS,distToPolylineWithTangent,isCivicOrWaterExcluded,roadWidthAt} from '../city/athens_master_plan.js';
 import {nearFieldPath} from '../city/field-paths.js';
@@ -14,53 +16,8 @@ const pitch=23,reach=88;
 const walls=Object.values(LONG_WALLS);
 const routes=ANCIENT_ROADS.filter(r=>r.pts.some(([x,z])=>Math.max(Math.abs(x),Math.abs(z))>960));
 
-function sprig(){
-  const rng=new RNG('Attica / phrygana'),pos=[],norm=[],rgb=[],index=[];
-  for(let i=0;i<7;i++){
-    const a=i*2.4+rng.range(-.31,.31),c=Math.cos(a),s=Math.sin(a);
-    const spread=i/7,run=.091+.433*spread,rise=rng.range(.77,.98)*(1-.64*spread);
-    function vertex(x,y,z,tone,warm,angle=a){
-      pos.push(x,y,z);norm.push(Math.cos(angle)*.66,.7513,Math.sin(angle)*.66);
-      rgb.push(tone*warm,tone,tone*(1-.42*(warm-1)));
-      return pos.length/3-1;
-    }
-    // A tapered strip with one alternating node at every leaf. The
-    // crossing strip keeps the stem solid when viewed along its edge.
-    const stem=(t,w,d=0)=>vertex(c*(run*t+d)-s*w,rise*t-.09*(1-t),s*(run*t+d)+c*w,.31+.48*t,1.33);
-    const k=stem(0,-.016);
-    stem(0,.016);
-    for(let j=0;j<5;j++){
-      const t=.32+.165*j;
-      const m=stem(t,(j%2?1:-1)*(.015-.009*t));
-      index.push(m-2,m-1,m);
-    }
-    const cross=stem(0,0,-.012);
-    stem(0,0,.012);stem(.98,0,-.006);stem(.98,0,.006);
-    index.push(cross,cross+1,cross+2,cross+2,cross+1,cross+3);
-    for(let j=0;j<5;j++){
-      const root=k+j+2,t=.32+.165*j,angle=a+2.4*j+rng.range(-.34,.34);
-      const dx=Math.cos(angle),dz=Math.sin(angle);
-      const length=rng.range(.206,.303)*(1-.38*t),w=rng.range(.133,.201)*length;
-      const lift=length*(t-.21),tone=.48+.61*t,warm=j>3?1.12:.88;
-      const curl=rng.range(-.33,.33),fold=rng.range(.043,.124)*length;
-      // Asymmetric margins arch around the vein, then curl down to
-      // a narrow tip. The petiole starts on the stem's actual vertex.
-      function blade(v,side,shade){
-        const across=w*(side+curl*v*v);
-        const height=lift*v+length*.137*Math.sin(v*Math.PI)+fold*side;
-        return vertex(pos[3*root]+dx*length*v-dz*across,pos[3*root+1]+height,
-          pos[3*root+2]+dz*length*v+dx*across,tone*shade,warm,angle+side*.59);
-      }
-      const l=blade(.32,.79,.74),r=blade(.45,-1,.99);
-      const u=blade(.64,.91,1.03),v=blade(.76,-.56,1.14),tip=blade(1,0,1.29);
-      index.push(root,l,r,l,u,r,u,v,r,u,tip,v);
-    }
-  }
-  const g=new BufferGeometry();
-  for(const [name,array] of [['position',pos],['normal',norm],['color',rgb]])
-    g.setAttribute(name,new Float32BufferAttribute(array,3));
-  g.setIndex(index);
-  return g;
+export function sprig(){
+  return drySprays(new RNG('Attica / phrygana'),true);
 }
 
 function stand(i,j,soil,clearGround){
@@ -91,7 +48,7 @@ function stand(i,j,soil,clearGround){
   const thicket=near||slope>.09||rng.chance(.43);
   const vigor=rng.range(.83,1.35)*(thicket?1:.69);
   const count=thicket?rng.int(15,26):rng.int(7,13);
-  const tint=rng.pick([0x69823f,0x55763b,0x84934c,0x567748,0x79884c]);
+  const tint=rng.pick(species.scrub.pasture);
   for(let k=0;k<count;k++){
     const [a,b]=rng.disk(),u=a*length,v=b*width+bend*a*a;
     const px=x+c*u-s*v,pz=z+s*u+c*v;
@@ -101,7 +58,7 @@ function stand(i,j,soil,clearGround){
     const y=ground(px,pz);
     if(!Number.isFinite(y)||y<.65)continue;
     const size=vigor*(1-.46*(a*a+b*b))*rng.range(.72,1.27);
-    const tone=new Color(k%5?tint:0x99934a).multiplyScalar(rng.range(.74,1.19));
+    const tone=new Color(k%5?tint:species.scrub.straw).multiplyScalar(rng.range(.74,1.19));
     rows.push({x:px,y,z:pz,size,rise:size*rng.range(.64,1.16),tone,yaw:rng.range(0,Math.PI*2)});
   }
   clearSacredWayPlants(rows);
@@ -113,7 +70,12 @@ function stand(i,j,soil,clearGround){
 // Keep one bounded draw buffer for the entire basin. The camera can
 // rebase or teleport, so cache by absolute field coordinates.
 export function pastureScrub(soil,clearGround,material){
-  const mesh=new InstancedMesh(sprig(),material,1024);
+  const mesh=new InstancedMesh(sprig(),material?.clone(),1024);
+  Object.assign(mesh.material,scrubSurface());
+  mesh.addEventListener('dispose',()=>{
+    mesh.material.map.dispose();
+    mesh.material.dispose();
+  });
   mesh.name='meadow-pasture-scrub';
   mesh.receiveShadow=true;
   mesh.userData.castShadow=false;

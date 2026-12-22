@@ -118,7 +118,8 @@ export const surveyRoads=[
     [-330.84,-281.5],[-306.26,-276.94],[-271.36,-270.47],[-253,-263],[-236,-258.5],crossing],
     confidence:'medium',finds:['roads-f085']},
   {id:'west_road',name:'West Road and Marble Workers',width:3.8,pts:[[-366,-521],[-370,-497],[-382,-451],
-    [-393,-409],[-403,-378],[-404,-369],[-410,-362],[-420,-361],[-427,-328.4],[-445,-315],[-456,-284],[-469,-273],[-486,-269],
+    // Over the covered drain and down its east side, then round the Tholos yard.
+    [-383,-425],[-381,-405],[-380.4,-392],[-382,-378],[-383.5,-366],[-388.5,-363.1],[-393,-362.6],[-398,-361.7],[-409,-357.6],[-419.5,-353.4],[-426.4,-344.6],[-433.6,-337.6],[-437.6,-320.6],[-445,-315],[-456,-284],[-469,-273],[-486,-269],
     [-489,-236],[-488,-225],[-478,-219],[-477,-211]],confidence:'medium',finds:['roads-f064','roads-f047']},
   {id:'areopagus_road',name:'Areopagus and Kollytos',width:4,pts:[[-388,-284],[-388,-264],
     [-392,-251],[-407,-224],[-432,-183],[-474,-114],[-509,-64],[-525,-35],[-494,-11],[-466,16],
@@ -536,7 +537,9 @@ export function drapeRoad(r,ground,phase=hashString(r.id)/4294967296*25.6){
     }
     // The Mint corner and the Poros Building constrain the shoulders.
     if(r.id==='south_road')width-=.84*Math.max(0,1-Math.abs(x+246)/10);
-    if(r.id==='west_road')width-=Math.min(1,Math.max(0,(z+257)/16));
+    if(r.id==='west_road')width-=Math.min(1,Math.max(0,(z+257)/16))
+      // The passage between the Tholos yard and the first boundary stone.
+      +Math.max(0,1-Math.hypot(x+394,z+362.4)/9);
     if(r.entryWidth){
       const t=Math.min(s/38,1);
       width=r.entryWidth+(width-r.entryWidth)*t*t*(3-2*t);

@@ -44,7 +44,7 @@ test('the plot reservations remain intact, but only fitted collision parts repla
   const point=industrialPoint(15.2,-1.82),grade=plots[1].floorY-.03;
   assert.ok(control.resolveCapsule(...point,grade,.42,1.72).hitCount);
   assert.equal(resolve(point,grade).hitCount,0);
-  assert.ok(resolve(industrialPoint(15,-3.6)).hitCount,'D5 remains reserved');
+  assert.ok(resolve(industrialPoint(13.55,-4.32),plots[1].floorY).hitCount===0,'the door into D5 is open');
   assert.ok(resolve(industrialPoint(15,-1.3)).hitCount,'C common wall stays closed');
   for(const line of [...industrialApproaches,...quarterApproaches.slice(0,2)])
     for(const p of densifyPolyline(line.pts,.05))assert.equal(resolve(p).hitCount,0,String(p));
@@ -82,8 +82,7 @@ test('only the industrial stair stones opt into support on narrow bevels',()=>{
       last=y;
     }
     const stop=resolve(along(b,b.halfD));
-    assert.ok(stop.hitCount);
-    assert.ok(Math.abs(distance([stop.x,stop.z],along(b,b.halfD+.27))-.47)<.001);
+    assert.equal(stop.hitCount,0,'the street door stands open');
   }
 });
 
@@ -103,7 +102,7 @@ function walk(from,to){
   }
   return frames;
 }
-test('the production controller reaches each closed doorway and returns without a jump',t=>{
+test('the production controller reaches each open doorway and returns without a jump',t=>{
   for(const [i,b] of plots.slice(3).entries()){
     const foot=along(b,-b.halfD-.62),end=along(b,b.halfD-.21);
     t.diagnostic(['C12','C1','D1'][i]+' frames '+walk(foot,end)+' / '+walk(end,foot));

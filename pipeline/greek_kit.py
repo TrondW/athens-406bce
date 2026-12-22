@@ -11,7 +11,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from greek_dress import SRC, Body, smooth
-from greek_hair import atlas, groom, noise
+from greek_hair import atlas, groom, noise, pick
 from people_fix import LINE, dark_points, fit_face, head_triangles
 OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/external_assets/people-web/'
 # eye height, centre of the skull front to back, hairline above the eyes by angle from the face
@@ -134,6 +134,15 @@ def save(b, name, m):
     print('KIT', name, len(m['P']), 'verts', len(tri), 'tris', round((at + len(j)) / 1e6, 2), 'MB')
 
 
+def grow_all(h, name, roots, gap, *how, rng, width, rows, lock=.015, **style):
+    """Save hair in three weights: NAME for close views, then NAME.1 and NAME.2 with fewer, wider cards."""
+    save(h.b, name, groom(h, roots, *how, rng, width=width, rows=rows, lock=lock, **style))
+    for level, (sparse, wide, count) in enumerate(((1.8 if 'beard' in name else 2.1, 1.9, 4), (4.2, 3.6, 3)), 1):
+        # A separate generator, so that the close version never changes with these.
+        own = np.random.default_rng(level)
+        save(h.b, f'{name}.{level}', groom(h, pick(roots, gap * sparse, own), *how, own, width=width * wide, rows=count, lock=max(lock, gap * sparse * 1.6), **dict(style, stray=0)))
+
+
 def picture(name, px):
     im = bpy.data.images.new(name, px.shape[1], px.shape[0], alpha=px.shape[2] == 4)
     im.alpha_mode = 'CHANNEL_PACKED'
@@ -234,15 +243,15 @@ def men(name):
                 ('elder-', MAN, top(.040, .056), back, dict(wave=lambda p: .4 + .4 * nape(p), hook=lambda p: .5 + 2.2 * nape(p), lift=.0095, gather=.4))):
             # The source texture has hair painted a little lower than the line.
             inside = lambda p, k=k, low=.016 if tag == 'youth-' else .026: scalp(p, k) + .006 + low * side(p)
-            save(h.b, f'{tag}hair-{name}', groom(h, h.roots(lambda p: inside(p) - .0005, .0041, rng), inside, flow, lambda p, size=size: size(p) * (1 - .5 * float(side(p) * smooth(1.735, 1.70, p[2]))), rng, width=.0056, rows=6, **style,
-                 flat=lambda p: .25 + .75 * float(smooth(.0, .06, np.linalg.norm(p - crown)))))
+            grow_all(h, f'{tag}hair-{name}', h.roots(lambda p: inside(p) - .0005, .0041, rng), .0041, inside, flow, lambda p, size=size: size(p) * (1 - .5 * float(side(p) * smooth(1.735, 1.70, p[2]))), rng=rng, width=.0056, rows=6, **style,
+                     flat=lambda p: .25 + .75 * float(smooth(.0, .06, np.linalg.norm(p - crown))))
     # A shaved line looks ruled, so the upper edge wanders and thins out.
     drift = noise(rng, 140)
     inside = lambda p: jaw(p, MAN) + .0035 * drift(p) * smooth(.036, .046, abs(p[0]))
     face = h.roots(lambda p: inside(p[0]) - .0003 if len(p) == 1 else np.array([inside(q) for q in p]) - .0003, .0030, rng, 120000, True)
     kind = dict(curly=True, lock=.0095, width=.0052, rows=6, deep=.68, soft=.009, stick=0., gravity=.25, gather=.5)
-    save(h.b, f'beard-{name}', groom(h, face, lambda p: inside(p) * over_lip(p), down, grow(.040, .024, .027), rng, lift=.0065, wave=.65, hook=1.0, **kind))
-    save(h.b, f'elder-beard-{name}', groom(h, face, lambda p: inside(p) * over_lip(p), down, grow(.058, .032, .025), rng, lift=.0075, wave=.65, hook=.6, **dict(kind, gravity=.32, lock=.013, rows=7)))
+    grow_all(h, f'beard-{name}', face, .0030, lambda p: inside(p) * over_lip(p), down, grow(.040, .024, .027), rng=rng, lift=.0065, wave=.65, hook=1.0, **kind)
+    grow_all(h, f'elder-beard-{name}', face, .0030, lambda p: inside(p) * over_lip(p), down, grow(.058, .032, .025), rng=rng, lift=.0075, wave=.65, hook=.6, **dict(kind, gravity=.32, lock=.013, rows=7))
     if name == 'man_a':
         sandals(h.b, name)
 
@@ -269,7 +278,7 @@ def waves(h):
         parting = smooth(.045, .0, abs(p[0])) * smooth(.02, .09, p[2] - WOMAN['eye'])
         return np.array([s * (.9 * parting + .15), 1, -.5 * parting - .1])
     roots = np.array([p for p in h.roots(lambda p: inside(p) - .0005, .0044, rng) if bag(p) > .02])
-    return groom(h, roots, inside, flow, lambda p: .012 + .066 * float(np.clip(bag(p), 0, 1.1)), rng,
+    grow_all(h, 'hair-woman_a', roots, .0044, inside, flow, lambda p: .012 + .066 * float(np.clip(bag(p), 0, 1.1)), rng=rng,
                  lock=.013, width=.0075, lift=.0080, wave=.75, hook=0, rows=10, gather=.35, gravity=0, stray=.03, swirl=25)
 
 
@@ -438,7 +447,7 @@ if __name__ == '__main__':
             h = Head(who, WOMAN)
             paint(h, who, np.random.default_rng(3))
             save(h.b, 'sakkos-woman_a', sakkos(h))
-            save(h.b, 'hair-woman_a', waves(h))
+            waves(h)
             sandals(h.b, who)
         else:
             men(who)

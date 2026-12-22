@@ -5,7 +5,7 @@ import {quarterApproaches,quarterPlans,quarterPoint} from '../src/city/agora-lay
 import {drawApproaches,originX,originZ,planSpan} from '../src/city/house-approaches.js';
 import {districtStreets,stoaFrame} from '../src/city/district-streets.js';
 import {distToPolylineWithTangent} from '../src/city/athens_master_plan.js';
-import {openDrain,drainCrossings} from '../src/world/agora-drain.js';
+import {openDrain} from '../src/world/agora-drain.js';
 import {atticaGround} from '../src/world/attica-ground.js';
 import {densifyPolyline} from '../src/city/road-sections.js';
 import entries from '../data/survey/agora.json' with {type:'json'};
@@ -19,7 +19,7 @@ const drain=p=>distToPolylineWithTangent(...p,openDrain.pts).dist;
 const fitted=entries.find(f=>f.id==='agora-piraeus');
 const control=roads.find(f=>f.id==='roads-f085');
 
-test('Piraeus access stays west of the Great Drain and the South Road retains the 13 m frontage',()=>{
+test('Piraeus access stays clear of the Great Drain and the South Road retains the 13 m frontage',()=>{
   assert.deepEqual(fitted.geometry.slice(-street.pts.length),street.pts);
   assert.deepEqual(street.pts[0],districtStreets.find(r=>r.id==='peiraic_street').pts.at(-1));
   assert.deepEqual(street.pts[1],door.pts[0]);
@@ -30,7 +30,8 @@ test('Piraeus access stays west of the Great Drain and the South Road retains th
   assert.ok(Math.min(...street.pts.map(drain))>4.25);
   assert.ok(Math.min(...door.pts.map(drain))>12.63);
   assert.ok(drain(south.pts[0])>9.7);
-  assert.ok(drainCrossings.every(c=>c.z< -370));
+  // Nothing of the later branch to the south-west is shown.
+  assert.ok(openDrain.pts.every(p=>p[1]<=-366));
 });
 
 test('production wear brush leaves both former crossings and the coping clean',()=>{

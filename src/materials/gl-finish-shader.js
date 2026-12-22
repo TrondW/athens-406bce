@@ -119,7 +119,10 @@ uniform float afWet, afPaint;
 #ifdef AF_FORT
   varying vec4 vAfWall;
 #endif
-#if defined(AF_COURSES) || defined(AF_RETAINING) || defined(AF_CHEEK) || defined(AF_FORT) || defined(AF_ROOM_WALL) || defined(AF_KERB) || defined(AF_HOUSE_WASH)
+#ifdef AF_BOND
+  varying vec4 vAfBond;
+#endif
+#if defined(AF_BOND) || defined(AF_COURSES) || defined(AF_RETAINING) || defined(AF_CHEEK) || defined(AF_FORT) || defined(AF_ROOM_WALL) || defined(AF_KERB) || defined(AF_HOUSE_WASH)
 // Integrate thin joints over a pixel footprint so a horizontal bed line
 // doesn't shimmer on foreshortened marble when walking past a colonnade.
 float afJoint(float p,float spacing,float width,float pixel) {
@@ -157,6 +160,18 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     // Each course was cut separately. Change the section of marble at
     // each physical rise so a vein cannot climb the entire flight.
     p+=vec3(1.67,2.13,-2.91)*vAfLocal.z*step(.01,vAfDetail.z);
+  #endif
+  #ifdef AF_BOND
+    // Every block came out of the quarry on its own. Move each one to
+    // another part of the photograph, so no vein or pit crosses a joint.
+    float laid=step(.05,vAfBond.z);
+    vec2 blockSize=max(vAfBond.zw,vec2(.05));
+    float course=floor(vAfBond.y/blockSize.x+.0001);
+    float bondRun=vAfBond.x+.5*blockSize.y*mod(course,2.);
+    vec2 blockId=vec2(floor(bondRun/blockSize.y+.0001),course);
+    vec3 blockSeed=fract(sin(vec3(dot(blockId,vec2(12.99,78.23)),
+      dot(blockId,vec2(39.35,11.14)),dot(blockId,vec2(73.16,52.24))))*437.585)-.5;
+    p+=laid*blockSeed*vec3(3.1,1.7,3.1);
   #endif
   #ifdef AF_COURT
     // Change the cut of the grain across physical slab boundaries, while
@@ -197,6 +212,11 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
   float coverage=1.;
   #else
   vec3 plate=afStone(p,weights)/meanColor;
+  #ifdef AF_BOND
+    // The photographed bedding climbs at about 20 degrees. Turn it level.
+    vec2 bedded=mat2(.94,.342,-.342,.94)*vAfBond.xy*afGrain.x+2.3*blockSeed.xy;
+    plate=mix(plate,texture2D(afPlate,bedded).rgb/meanColor,laid);
+  #endif
   // Two oblique projections at unrelated frequencies break up repetition.
   vec2 oblique=vec2(p.x+.36*p.y-.67*p.z,p.z+.73*p.y+.41*p.x);
   // A single city-wide projection collapses to a line on walls parallel
@@ -210,6 +230,10 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
   float coverage=smoothstep(.13,.49,abs(dot(N,vec3(.8491,-1.2747,.5824))));
   if(side>.82 && (afStyle==2||afStyle==13||afStyle==14||afStyle==15||afStyle==16)){
     oblique=mat2(.839,.545,-.545,.839)*vec2(facade,p.y);
+    #ifdef AF_BOND
+      // Soft stone was set on its natural bed. Lay the grain level.
+      oblique=mix(oblique,bedded+.37,laid);
+    #endif
     coverage=1.;
   }
   #if defined(AF_RETAINING) || defined(AF_CHEEK)
@@ -392,6 +416,27 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     roughnessFactor+=.065*seam+.051*drip+.08*plasterLoss;
     water=clamp(water+afWet*(.43*foot+.34*drip+.31*runoff-.17*hood),0.,1.);
   #endif
+  #ifdef AF_BOND
+  {
+    // Dressed smooth, with the remains of a thin coat of fine lime.
+    colorScale=mix(colorScale,vec3(1.03),.42*laid*side);
+    relief*=1.-.6*laid*side;
+    vec2 px=max(fwidth(vAfBond.xy),vec2(.0008));
+    float bed=afJoint(vAfBond.y,blockSize.x,.0035,px.y);
+    float head=afJoint(bondRun,blockSize.y,.003,px.x);
+    // The rubbed arris rolls a centimetre or two into each joint and
+    // holds dust, which keeps the bond legible across the square.
+    float ease=max(afJoint(vAfBond.y,blockSize.x,.017+.012*stain,px.y),
+                   .8*afJoint(bondRun,blockSize.y,.013+.01*stain,px.x));
+    float lit=afJoint(vAfBond.y-.02,blockSize.x,.007,px.y);
+    float seam=max(bed,head)*laid*side*detail;
+    colorScale*=vec3(1.)+laid*side*(vec3(.12,.14,.17)*blockSeed.x+vec3(.03,0.,-.035)*blockSeed.y
+      -vec3(.13,.15,.18)*ease*detail+.05*lit*detail);
+    colorScale*=1.-.42*seam;
+    roughnessFactor+=.05*ease*laid;
+    relief-=laid*side*detail*(.0016*ease+.0018*seam);
+  }
+  #endif
   #ifdef AF_COURSES
     // The order generator encodes height above drum zero in aux.w.
     // Masonry keeps the local architectural axes through district merges.
@@ -412,6 +457,13 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     float seam=(drum?bed:wall?max(bed,head):0.)*side*detail;
     colorScale*=1.-seam*.34;
     relief-=seam*.0011;
+    #ifdef AF_LIMED
+      // Soft limestone shafts carried fine lime stucco. Dust holds to the
+      // flutes, and the coat has gone thin on the rubbed arrises.
+      float coat=(drum?1.:0.)*side*(1.-.45*wear);
+      colorScale=mix(colorScale,vec3(1.1,1.09,1.07)*(1.-.2*cavity),.6*coat);
+      relief*=1.-.65*coat;
+    #endif
     #ifdef AF_SHAFT
       // The small colour changes follow the existing drum cuts. Dust
       // collects at the bed and inside flutes, less on the rubbed arrises.
@@ -1661,6 +1713,8 @@ const featureLayout={
     // whole wall's trowel pattern at every slight change of direction.
     vec2 afPlane=hew.w>.5?sign(normal.xz)*vec2(end,1.-end):normal.xz;
     vAfArris=hew.z>3.5?vec3(width,hew.w,hew.z-4.):vec3(0.);`],
+  bond:['attribute vec4 bond; varying vec4 vAfBond;','vec4(0.)','vAfBond=bond;'],
+  bondAux:['attribute vec4 aux; attribute vec4 bond; varying vec4 vAfBond;','aux','vAfBond=bond;'],
   fieldstone:fieldstoneLayout,
   cheek:['attribute vec3 cheekChart;','vec4(0.)',`
     vec3 metres=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
@@ -1810,6 +1864,10 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
   if(data==='fieldTrack')flags+='#define AF_FIELD_TRACK\n';
   if(data==='bedrock')flags+='#define AF_BEDROCK\n';
   if(data==='aux'||data==='ashlar'||data==='course')flags+='#define AF_COURSES\n';
+  if(data==='bondAux')flags+='#define AF_COURSES\n';
+  const limed=kind==='stone'&&(data==='aux'||data==='bondAux');
+  if(limed)flags+='#define AF_LIMED\n';
+  if(data==='bond'||data==='bondAux')flags+='#define AF_BOND\n';
   if(data==='retaining')flags+='#define AF_RETAINING\n';
   if(data==='fieldstone')flags+='#define AF_FIELDSTONE\n';
   if(data==='cheek')flags+='#define AF_CHEEK\n';
@@ -1889,7 +1947,7 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
   }
   // Three keys WebGL programs on material capabilities. Include only
   // differences in injected code here. Hue and finish are uniforms.
-  const signature=['athens-surface-v3',family,data,motion||data==='tread'?kind:'',!!base,!!scanNormal,!!probe,project,cutBoards].join('/');
+  const signature=['athens-surface-v3',family,data,motion||data==='tread'?kind:'',!!base,!!scanNormal,!!probe,project,cutBoards,limed].join('/');
   material.customProgramCacheKey=()=>signature;
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms);

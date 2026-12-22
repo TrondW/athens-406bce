@@ -1,3 +1,5 @@
+import './old-plan.mjs';
+import {serviceAtlasMatches} from '../docs/coordination/evidence/service-atlas-binding.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -66,7 +68,10 @@ test('map display correction retains the service graph, solver data and all site
   assert.equal(three.atlas,current.previous);
   assert.equal(three.held.research,current.held.research);
   assert.equal(display.pathTurns,current.pathTurns);
-  assert.equal(sha(html),current.atlas);
+  assert.equal(sha(read('docs/coordination/evidence/six-entrances.json')),'6d563424700ad444e20410e221efb4867d1ad17e87e00c404ddd8800896e2923');
+  assert.ok(serviceAtlasMatches(current.atlas,sha(html)));
+  const {finds}=JSON.parse(html.split('id="data">')[1].split('</script>')[0]);
+  assert.equal(sha(JSON.stringify(finds.map(f=>[f.id,f.marker]))),'7cce0653a0cf777ea2909e7f910667d10870357cfa1797e6bed94d7487b699dc');
   assert.equal(sha(read(current.file)),current.register);
   assert.equal(sha(read('src/city/residential-paths.js')),current.sources['src/city/residential-paths.js']);
   assert.equal(sha(JSON.stringify(scene.paths.filter((_,i)=>!current.opened.some(r=>r.index===i)))),current.held.traces);

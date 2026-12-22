@@ -3559,7 +3559,7 @@ export function agoraPlazaEarthMaterial(o = {}) {
     1.0
   );
   // Subtle damp/dusty AO along Great Drain east curb line (x ~ -396..-401, z ~ -445..-340) so curb-to-earth contact feels grounded!
-  const drainCurbX = float(-397.8).add(wp.z.add(385.0).mul(0.04));
+  const drainCurbX = float(-389.6);
   const drainContact = float(1.0).sub(smoothstep(float(0.15), float(1.65), abs(wp.x.sub(drainCurbX))));
   // Natural compacted damp earth & worn footpaths across the Agora
   const dampMud = clamp(

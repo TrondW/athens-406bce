@@ -19,7 +19,7 @@ export const processionCart={x:-441.35,z:-561.87,rotY:.863};
 // leaving the road, the drain and the Eridanos bank clear.
 const gateParking={
   dipylon:   [[37,7,0],[26,22,.24],[29,25,.42]],
-  acharnian: [[34,13,0],[39,16,.42],[35,21,.86]],
+  acharnian: [[34,13,0],[37.4,16,.42],[35,21,.86]],
   diochares: [[24,12,.86],[19,16,.86],[26,29,.86]],
   itonian:   [[30,4,0],[24,22,.42],[28,31,.86]],
   piraeus:   [[29,9,.86],[26,19,.86],[29,21,.86]],

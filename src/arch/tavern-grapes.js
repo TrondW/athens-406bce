@@ -1,4 +1,5 @@
 import {Color,Float32BufferAttribute,IcosahedronGeometry} from 'three';
+import {species} from '../plants/species.js';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {mulberry32} from '../core/rng.js';
 import {MeshBuilder,tube} from './geom.js';
@@ -25,7 +26,7 @@ export function tavernGrapes(){
     tone.setHex(rgb).multiplyScalar(gain);
     while(colors.length<fruit.count*3)colors.push(tone.r,tone.g,tone.b);
   }
-  const plum=[0x604563,0x513d56,0x362944,0x60404d,0x433552];
+  const plum=species.vine.grape;
   for(const [i,[root,shoulder,bend,r,rows]] of bunches.entries()){
     const [x,,z]=root,turn=Math.sign(bend),phase=random()*6.28;
     const stem=[root,[x,3.253,z+.017],[x+bend*.52,3.186,z+.011]];
@@ -35,7 +36,7 @@ export function tavernGrapes(){
     }
     const last=stem.length-1;
     tube(fruit,(t,p)=>Object.assign(p,stem[Math.round(t*last)]),t=>.008-.005*t,last,4);
-    tint(0x766537);
+    tint(species.vine.stalk);
     for(const [j,count] of rows.entries()){
       const [u,y,v]=stem[j+3];
       for(let k=0;k<count;k++){
@@ -53,7 +54,7 @@ export function tavernGrapes(){
           .scale(size,size*(1.05+.14*random()),size).merge(berry).pop();
         // Dusty bloom varies within each bunch, including the lower
         // fruit that has yet to darken to the colour of the shoulders.
-        tint(random()<.18?0x816476:plum[i],.77+.43*random()+.026*j);
+        tint(random()<.18?species.vine.bloomed:plum[i],.77+.43*random()+.026*j);
       }
     }
   }

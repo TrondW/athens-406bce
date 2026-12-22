@@ -1,10 +1,13 @@
+import {hallColliders} from '../arch/prytaneis-hall.js';
 import {bronzePedestal,fountainHouses,southeastFixtures,publicWells,civicSeats,civicBasins,royalSeats,royalBasin} from '../city/civic-fixtures.js';
 import {courtObstacles,courtProfiles} from '../arch/civic-courts.js';
 import {councilPlan} from '../arch/council.js';
+import {simonColliders} from '../city/agora-simon.js';
 import {airingSite,airingTable,benchSite,bench} from '../city/kydathenaion.js';
 import {yardObstacles} from '../city/kerameikos-yard.js';
 import {tripodsObstacles} from '../living/market-stock.js';
 import {gateYard,shelterObstacles} from '../city/gate-shelter.js';
+import {publicPlaces} from '../city/public-places.js';
 import {peripatosObstacles} from '../city/peripatos-sites.js';
 import {streetSupplyObstacles} from '../city/street-supplies.js';
 import {porosPlan} from '../arch/poros-building.js';
@@ -19,6 +22,9 @@ import {olympieionFloor,olympieionCourses,courseHeight} from '../arch/olympieion
 import {erechtheionBase,erechtheionPlan,northWellEnabled} from '../arch/erechtheion-plan.js';
 import {odeionPlan,odeionLevel,odeionCheeks} from '../arch/odeion.js';
 import {gatewayPlan} from '../arch/propylaea.js';
+import {courtWalls} from '../arch/entrance-court.js';
+import {courtGatewayPlan} from '../arch/court-gateway.js';
+import {trophyPosts} from '../world/summit-paving.js';
 import {nikePlan} from '../arch/nike-plan.js';
 import {pnyxPlan} from '../arch/pnyx.js';
 import {dionysosSeatingPlan} from '../arch/dionysos-plan.js';
@@ -38,6 +44,7 @@ import { summitPoint } from '../world/parthenon-axis.js';
 import { doorSwing } from '../arch/temple.js';
 import { parthenon, plan as temple, parthenonEdges, partitionZ, westColumns, eastColumns, chamberLamps, coffers } from '../arch/parthenon.js';
 import { fantasy } from '../data/period.js';
+import {drainColliders} from '../world/agora-drain.js';
 // Spatial-Hashed 2.5D Capsule & Camera Spring-Arm Collision World for Classical Athens (406 BCE).
 // Handles:
 //   - Procedural neighborhood houses (exact OBB footprints)
@@ -359,6 +366,9 @@ export class AthensCollisionWorld {
         this.addCylinder({cx,cz,radius,minY:y-.12,maxY:y+.83,tag:'acropolis:storage',blocksCamera:false});
       }
     }
+    if(!fantasy)for(const w of drainColliders())this.addOBB({...w,blocksCamera:false});
+    for(const w of courtWalls())this.addOBB({...w,blocksCamera:true});
+    for(const [cx,cz] of trophyPosts){const y=heightAt(cx,cz);this.addCylinder({cx,cz,radius:.45,minY:y-.5,maxY:y+3,tag:'acropolis:trophy'})}
     const court=[...summitFootprints(),...summitFixtures(),...smallerDedications(),...exedraWalls()];
     for(const {pos:[cx,cz],rot,halfW,halfD,radius,h,tag='dedication'} of court){
       const y=heightAt(cx,cz),depth=tag==='dedication'?1.5:.25;
@@ -396,17 +406,25 @@ export class AthensCollisionWorld {
       }
       // Circular Tholos wall
       if (m.radius) {
-        if(m.kitchen){
-          const {x,z,width,depth}=m.kitchen;
-          this._addLocalOBB({x:mx,z:mz,rotY},0,m.radius+.107,1.38,.134,gy-2,gy+4.8,
-            'monument:tholos-door',{blocksCamera:true});
-          this._addLocalOBB({x:mx,z:mz,rotY},x,z,width/2,depth/2,gy-2,gy+4.5,
-            'monument:tholos-kitchen',{blocksCamera:true});
+        if(id==='tholos'){
+          const spec={x:mx,z:mz,rotY};
+          for(const c of hallColliders()){
+            if(c.radius)this._addLocalCyl(spec,c.x,c.z,c.radius,gy+c.y0,gy+c.y1,c.tag);
+            else this._addLocalOBB(spec,c.x,c.z,c.w,c.d,gy+c.y0,gy+c.y1,c.tag,{localYaw:c.yaw,blocksCamera:c.y1>2});
+          }
+          continue;
         }
         this.addCylinder({
-          cx: mx, cz: mz, radius: id==='tholos'?m.radius:m.radius*.92,
+          cx: mx, cz: mz, radius: m.radius*.92,
           minY: gy - 2.0, maxY: gy + h, tag: `monument:${id}`,
         });
+        continue;
+      }
+
+      if(id==='court_gateway'){
+        const spec={x:mx,z:mz,rotY},{walls,columns}=courtGatewayPlan(m);
+        for(const w of walls)this._addLocalOBB(spec,w.x,w.z,w.w/2,w.d/2,gy-2,gy+6,'monument:court-gateway',{blocksCamera:true});
+        for(const [x,z] of columns)this._addLocalCyl(spec,x,z,.33,gy-2,gy+6,'monument:court-gateway-column',{blocksCamera:true});
         continue;
       }
 
@@ -463,6 +481,12 @@ export class AthensCollisionWorld {
             }
           }
         }
+        continue;
+      }
+
+      if (id === 'simon_shoemaker') {
+        for (const b of simonColliders(heightAt))
+          this._addLocalOBB({x:b.cx,z:b.cz,rotY:b.rotY},0,0,b.halfW,b.halfD,b.minY,b.maxY,'monument:'+id);
         continue;
       }
 
@@ -561,7 +585,7 @@ export class AthensCollisionWorld {
 
       // The Agora orders share the renderer's exact centres. Leave every
       // intercolumniation open, including the courtyard side of each wing.
-      if (id.includes('stoa') || id === 'brauroneion' || id === 'se_fountain_house') {
+      if (id.includes('stoa') || id.startsWith('brauroneion') || id === 'se_fountain_house') {
         const spec = { x: mx, z: mz, rotY };
         const hw = W * 0.5;
         const hd = L * 0.5;
@@ -582,11 +606,13 @@ export class AthensCollisionWorld {
             this._addLocalOBB(spec,side*(hw-width/2),hd+projection/2,width/2,projection/2,
               gy-2,gy+h,'monument:brauroneion-room',{blocksCamera:true});
             for (const z of engaged) this._addLocalCyl(spec,side*(hw-width),hd+(projection-.35)/2+z,
-              4.5/11,gy-2,gy+h,'monument:brauroneion-engaged',{blocksCamera:true});
+              m.colH/11,gy-2,gy+h,'monument:brauroneion-engaged',{blocksCamera:true});
           }
+        }
+        if(m.colH){
           const bays = Math.round(W / 2.85);
           for(let i=0;i<bays;i++)this._addLocalCyl(spec,-hw+1.05+i*(W-2.1)/(bays-1),hd-.72,
-            4.5/11,gy-2,gy+h,'monument:brauroneion-column',{blocksCamera:true});
+            m.colH/11,gy-2,gy+h,'monument:brauroneion-column',{blocksCamera:true});
         }
         const plan = agoraStoa(m);
         if (plan) {
@@ -833,6 +859,7 @@ export class AthensCollisionWorld {
       const site=gateYard(gate.id,...THEMISTOCLEAN_WALL_RING[gate.idx]);
       shelterObstacles(this,site,heightAt);
     }
+    for(const yard of publicPlaces().stables)shelterObstacles(this,yard,heightAt);
   }
 
   /** Populate Themistoclean Fortification Wall & Long Walls with clean walkable passages at all historic gates! */

@@ -1,11 +1,23 @@
 // Worker-side planting along inhabited streets. The measured curb
 // projects .37 m on lanes and .46 m on larger streets. Only the outside
 // cheeks of the fork are uncurbed. Each patch has one owning tile.
+import {gardenTone} from './garden-season.js';
 import {RNG} from '../core/rng.js';
 import {alleyPlanting,shadeAtFoot} from '../city/alley-planting.js';
 import {isInsideKerameikosFarmOrKilns} from './field-reserves.js';
 import {ANCIENT_STREAMS,distToPolylineWithTangent,isCivicOrWaterExcluded,
   isInsideThemistocleanWall,roadWidthAt} from '../city/athens_master_plan.js';
+
+// The worker writes linear vertex/instance colours. Decode the eight
+// untended garden swatches once, without loading Three in each worker.
+const linear=c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4;
+const pigments=new Map();
+export function vergePigment(draw,shade=false){
+  const {tint}=gardenTone(shade,draw,0);
+  if(!pigments.has(tint))
+    pigments.set(tint,[16,8,0].map(shift=>linear(((tint>>shift)&255)/255)));
+  return pigments.get(tint);
+}
 
 export function residentialStreet(s){
   return s.road.style==='lane'||['street_of_marble_workers','koile_road','acharnian_road'].includes(s.id);
@@ -30,7 +42,7 @@ export function streetGrass({ix,iz,seed,houses=[],footings=[]},tile,nearby,clear
   if((!footings.length&&!nearby.length)||Math.max(Math.abs(midX),Math.abs(midZ))>1125)
     return new Float32Array();
   const room=alleyPlanting(footings);
-  function patch(rng,x,z,nx,nz,length,width,count,wall=false){
+  function patch(rng,x,z,nx,nz,length,width,count,wall=null){
     const reach=tile*.5+length+width*.35;
     if(Math.abs(x-midX)>reach||Math.abs(z-midZ)>reach)return;
     const moisture=.5+.31*Math.sin(x*.32+z*.23)+.19*Math.cos(x*.17-z*.73);
@@ -56,7 +68,12 @@ export function streetGrass({ix,iz,seed,houses=[],footings=[]},tile,nearby,clear
         houses.some(h=>atEntrance(u,v,h))||isCivicOrWaterExcluded(u,v,.6)||
         distToPolylineWithTangent(u,v,ANCIENT_STREAMS.greatDrain.pts).dist<3.4)continue;
       occupied.add(bin);
-      roots.push(u,v,size,tall,yaw,gain*(.061+.111*dry),gain*(.263+.074*dry+.048*shelter),gain*(.035+.019*dry));
+      // A clump can turn a corner or grow beyond the wall's shadow.
+      // The moisture noise alone never represents a source of water.
+      const shaded=wall&&nz<-.5&&Math.abs(wall.along+along)<=wall.half&&
+        wall.gap+across>0&&wall.gap+across<1.6;
+      const [r,g,blue]=vergePigment(Math.min(.999999,1-dry),!!shaded);
+      roots.push(u,v,size,tall,yaw,gain*r,gain*g,gain*blue);
     }
   }
   for(const s of nearby){
@@ -84,7 +101,8 @@ export function streetGrass({ix,iz,seed,houses=[],footings=[]},tile,nearby,clear
       const side=rng.chance(.5);
       const nx=sign*(side?c:s),nz=sign*(side?-s:c);
       const d=(side?halfW:halfD)+rng.range(.65,1.98),along=(side?halfD:halfW)*rng.range(-1,1);
-      patch(rng.fork(sign),cx+nx*d+nz*along,cz+nz*d-nx*along,nx,nz,rng.range(1.45,2.36),rng.range(.62,1.18),rng.int(26,47),true);
+      patch(rng.fork(sign),cx+nx*d+nz*along,cz+nz*d-nx*along,nx,nz,rng.range(1.45,2.36),rng.range(.62,1.18),rng.int(26,47),
+        {along,half:side?halfD:halfW,gap:d-(side?halfW:halfD)});
     }
   }
   return new Float32Array(roots);
@@ -138,43 +156,55 @@ export function residentialShoulders({ix,iz,seed,houses=[]},tile,nearby,clearanc
   return patches;
 }
 
-// Low spring rosettes with a folded midrib, curled tips and occasional
+// Late summer rosettes with arching leaves, curled tips and occasional
 // standing seed stalks. Root vertices go into the soil beneath the
 // transparent shoulder. The tile fitter lifts the tops to the gravel.
 export function waysideHerb(rng,tone,vertex,face){
-  const leaf=tone<.32?[.093,.191,.041]:tone<.78?[.13,.249,.049]:[.206,.292,.065];
+  const leaf=vergePigment(tone);
   const n=rng.int(10,15),stretch=rng.range(.96,1.31),breadth=rng.range(.86,1.18);
   for(let i=0;i<n;i++){
     const outer=i/n,a=i*2.4+rng.range(-.29,.29),c=Math.cos(a),s=Math.sin(a);
     const r=(.128+.203*outer)*rng.range(.76,1.1),height=(.334-.151*outer)*stretch*rng.range(.74,1.17);
-    const w=rng.range(.027,.06)*breadth,twist=rng.range(-.06,.06);
+    const w=rng.range(.011,.029)*breadth,twist=rng.range(-.06,.06);
     const p=(d,h,v)=>vertex(c*d-s*v,h,s*d+c*v);
-    const stem=p(.013,-.025,0),l=p(r*.43,height*.64,w),m=p(r*.61,height*.82,0);
-    const right=p(r*.55,height*.57,-w),tip=p(r,height*(1-.66*outer**2),twist);
-    const gain=rng.range(.78,1.22);
-    face(stem,l,m,leaf,.54*gain);
-    face(stem,m,right,leaf,.68*gain);
-    face(l,tip,m,leaf,1.13*gain);
-    face(m,tip,right,leaf,1.36*gain);
+    // Roll the margins as each blade arches out from the crown. Older
+    // outer blades lie low, with a sun-cured tip and a darker base.
+    const arch=height*(.88-.43*outer),stem=p(.009,-.025,0);
+    const edge=(t,h,width,roll,side)=>p(r*t,arch*h+side*w*roll,twist*t*t+side*w*width);
+    const a1=edge(.22,.47,.51,.16,1),a2=edge(.22,.47,.51,.16,-1);
+    const b1=edge(.54,.90,1,-.22,1),b2=edge(.54,.90,1,-.22,-1);
+    const c1=edge(.82,1.04-.26*outer,.68,-.39,1),c2=edge(.82,1.04-.26*outer,.68,-.39,-1);
+    const tip=p(r,arch*(1.03-.84*outer),twist);
+    const gain=rng.range(.65,1.04);
+    const blade=outer>.58?vergePigment(.12):leaf;
+    face(stem,a1,a2,blade,.28*gain);
+    face(a2,a1,b1,blade,.44*gain);
+    face(a2,b1,b2,blade,.49*gain);
+    face(b2,b1,c1,blade,.71*gain);
+    face(b2,c1,c2,blade,.79*gain);
+    face(c2,c1,tip,blade,.95*gain);
   }
-  const flowers=rng.chance(.59)?rng.int(1,3):0;
-  for(let i=0;i<flowers;i++){
+  const stalks=rng.chance(.59)?rng.int(1,3):0;
+  for(let i=0;i<stalks;i++){
     const h=rng.range(.346,.481)*stretch;
     const u=Math.cos(i*2.4)*(.058+.049*i),v=Math.sin(i*2.4)*(.058+.049*i);
     // Two crossed ribbons keep the neck connected to the calyx when
     // a stem turns edge-on to the camera. Bury both in the same bed.
-    for(const [du,dv] of [[.009,0],[0,.009]]){
+    for(const [du,dv] of [[.004,0],[0,.004]]){
       const a=vertex(u-du,h+.006,v-dv),b=vertex(u+du,h+.006,v+dv);
       const l=vertex(-du,-.03,-dv),r=vertex(du,-.03,dv);
       face(l,r,a,leaf,.54);
       face(a,r,b,leaf,.82);
     }
-    // A bent stem carries a small, tilted cup. Flower colour follows
-    // the colony instead of scattering unrelated species through it.
-    const petal=tone<.24?[.46,.27,.82]:tone<.65?[.97,.66,.063]:[.98,.95,.78];
-    const cup=vertex(u,h,v),r=rng.range(.029,.046);
-    const edge=t=>vertex(u+r*Math.cos(t),h+.016+r*.38*Math.sin(t),v+r*Math.sin(t));
-    for(let j=0;j<6;j++)face(cup,edge(j*1.047),edge(j*1.047+.91),petal,rng.range(.76,1.02));
-    face(vertex(u-.011,h+.008,v-.009),vertex(u+.014,h+.008,v),vertex(u-.006,h+.012,v+.011),[.98,.48,.025]);
+    // Spent cups fold in to a narrow, russet seed head. Reserve the
+    // conspicuous summer flowers for the separate caper and Vitex stands.
+    const husk=[.39,.232,.079],cup=vertex(u,h,v),r=rng.range(.011,.017);
+    const tip=vertex(u+.004,h+3*r,v);
+    const edge=t=>vertex(u+r*Math.cos(t),h+1.4*r,v+r*Math.sin(t));
+    for(let j=0;j<3;j++){
+      const a=edge(j*2*Math.PI/3),b=edge((j+1)*2*Math.PI/3);
+      face(cup,a,b,husk,rng.range(.65,.95));
+      face(b,a,tip,leaf,rng.range(.83,1.08));
+    }
   }
 }

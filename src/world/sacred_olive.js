@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import {species} from '../plants/species.js';
 import { attribute, bumpMap, frontFacing, mix, mx_noise_float, vec3, positionGeometry, positionLocal, smoothstep, time, uv, sin } from 'three/tsl';
 import {woundWood} from './olive-bark.js';
 import {courtLimbs,growthCurve,sideGrowth,station} from './olive-form.js';
@@ -250,7 +251,7 @@ function buildOlive(x,z,ground,street) {
         const tip=foot.clone().addScaledVector(stem,size);
         const mid=foot.clone().lerp(tip,.49);
         mid.y-=.003+.002*rnd();
-        const tone=[0x676f43,0x526039,0x859054,0x59663a,0x727f4f][Math.floor(rnd()*5)];
+        const tone=species.olive.leaf[Math.floor(rnd()*5)];
         const w=size*(.122+.042*rnd());
         const flex=.135+.09*rnd();
         const shade=light*(.75+u*.34);

@@ -1,6 +1,8 @@
-// Three shallow limestone cavities on the northwest slope. The positions
-// are the existing scenic placements. Profiles, depth and the individual
-// cutting patterns are interpretive.
+// Three shallow limestone cavities under the northwest corner of the rock and
+// the larger cave of Aglauros in the east face. Positions follow OpenStreetMap
+// nodes 4670247190 to 4670247192 and 4851376265, moved up to four metres on to
+// our slope. Profiles, depth and the individual cutting patterns are
+// interpretive.
 // https://www.theacropolismuseum.gr/en/sanctuaries/small-sanctuaries-acropolis-slopes
 import {BufferGeometry,Float32BufferAttribute,Vector3} from 'three';
 import {mulberry32} from '../core/rng.js';
@@ -11,16 +13,21 @@ export const grottoes=[
   // The Apollo cave has numerous rectangular cuts, with one larger
   // central recess. The wreath plaques found here date to Roman times.
   // https://parthenonalive.culture.gov.gr/exhibit/sanctuary-apollo-hypakraios
-  {name:'cave-apollo',x:-108,z:-80,yaw:Math.PI+.35,width:6.4,
+  {name:'cave-apollo',x:-158.5,z:-58,yaw:Math.PI+.30,width:6.4,
     height:4.75,depth:3.33,shelf:1.71,seed:406117,
     cuts:[[2,12,2,2],[3,16,1,2],[5,13,2,2],[9,11,4,6],
       [15,14,2,2],[18,13,2,3],[16,18,2,1]]},
-  {name:'cave-zeus',x:-82,z:-87,yaw:Math.PI+.12,width:6,
+  {name:'cave-zeus',x:-148,z:-61.5,yaw:Math.PI+.42,width:6,
     height:4.25,depth:2.69,shelf:1.59,seed:406217,cuts:[]},
   // https://parthenonalive.culture.gov.gr/exhibit/sanctuary-pan
-  {name:'cave-pan',x:-56,z:-89,yaw:Math.PI-.05,width:5.6,
+  {name:'cave-pan',x:-137,z:-66,yaw:Math.PI+.42,width:5.6,
     height:4.45,depth:3.05,shelf:1.45,seed:406317,
     cuts:[[4,14,2,2],[8,15,2,3],[14,13,2,2],[18,16,2,2]]},
+  // The largest cave of the rock, about 14 m across. A decree found standing
+  // here in 1980 fixed the sanctuary of Aglauros to the east face (Dontas,
+  // Hesperia 52, 1983). The young men took their oath of arms in it.
+  {name:'cave-aglauros',x:141,z:-10,yaw:2.0,width:7.2,
+    height:4.5,depth:3.6,shelf:1.1,seed:406417,cuts:[],scale:1.75},
 ];
 
 export function grottoGeometry(spec,ground){
@@ -104,7 +111,7 @@ export function grottoGeometry(spec,ground){
     const y=height-.56*u*u+bias-(1-v)*(height+3.71)+.68*plane+jitter(.039);
     const back=pos.slice(3*wall[k],3*wall[k]+3);
     const mouth=[x,y,z],edge=[x+u*.5,y+.51*v,z+.41];
-    const crown=[x+u*(2.08+.53*Math.sin(v*11+phase)),y+v*(1.55+.8*plane+jitter(.094)),z-.85];
+    const crown=[x+u*(1.35+.53*Math.sin(v*11+phase)),y+v*(.95+.8*plane+jitter(.094)),z-.85];
     const tailX=x+u*(4.96+jitter(.14)),tailZ=-5.42*v+6.5*(1-v)+jitter(.21);
     const tail=[tailX,ground(tailX,tailZ)-.91,tailZ];
     const cut=(p,r)=>{

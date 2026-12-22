@@ -1,16 +1,21 @@
 // Agora council group, 406 BCE. The older building's southern lobby is
 // accessible. The archive and the debating chamber have closed doors.
 // Sources and interpretation are recorded in docs/scene-reviews/council.json.
-import {BufferAttribute,Mesh} from 'three/webgpu';
-import {MeshBuilder,boxC,ellipsoid,lathe,surface,tube} from './geom.js';
+import {BufferAttribute,Group,Mesh} from 'three/webgpu';
+import {MeshBuilder,boxC,ellipsoid,lathe,quadOut,surface,triOut,tube} from './geom.js';
 import {stoaAntefix} from './agora-stoa.js';
 import {stoneGeometry} from './civic-stone.js';
 import {ensureStoneUV} from './temple-distance.js';
 import {pavingBlock} from './greek-dining.js';
+import {councilCourt} from '../world/way-grading.js';
 
 export function councilPlan(site){
   const old=site.council==='archives';
   const width=old?22.74:16.90,depth=old?23.30:21.50;
+  // The excavated sizes in the site data (17.50 by 22.50 and 23.30 by 23.80) are
+  // those of the foundations. How far the walls stood back on them is ours. The
+  // newer hall had a lower wall about 1.50 m thick (Agora XIV, p. 32). Its rooms
+  // are closed, so only the outer face of that wall is modelled.
   const t=.65,front=depth/2,half=width/2;
   const lobby=4.78,span=old?2.22:2.04;
   const doors=old?[-5.68,5.68]:[6.21];
@@ -42,11 +47,34 @@ export function councilPlan(site){
   return {old,width,depth,t,front,lobby,span,doors,walls,blockers};
 }
 
+// The broad flight that climbed to the forecourt south of the newer hall from
+// the east (Agora XIV, p. 32). Its line is drawn in Hesperia Suppl. 4, fig. 62,
+// from the corner of the old hall to the yard of the Tholos. The number and
+// height of the steps are ours. Frame: +x east, +z south, from the hall corner.
+export function buildForecourtFlight(ground,stone){
+  const {origin:[x0,z0],yaw,level,run,length}=councilCourt,g=new Group(),b=batches(['pavement']),c=Math.cos(yaw),s=Math.sin(yaw);
+  g.name='New council house forecourt steps';
+  g.position.set(x0,level,z0);g.rotation.y=yaw;
+  const foot=Math.min(...[.2,2,4,6,7.6].map(z=>ground(x0+.1*c+z*s,z0-.1*s+z*c)))-level;
+  const risers=Math.max(2,Math.round(-foot/.16)),h=-foot/risers,tread=run/risers;
+  const n=Math.round(length/1.3),w=length/n;
+  // A landing of one broad slab carries the edge of the levelled ground.
+  for(let i=0;i<n;i++)boxC(b.pavement,-run-1.05,-.17,.1+(i+.5)*w,2.1,.4,w-.006,.008);
+  for(let k=0;k<risers;k++)for(let i=-(k%2);i<n;i++){
+    const from=Math.max(0,(i+(k%2)/2)*w),to=Math.min(length,(i+1+(k%2)/2)*w);
+    if(to-from<.05)continue;
+    const top=.03-k*h;
+    boxC(b.pavement,-run+(k+.5)*tread-.03,top-.3,.1+(from+to)/2,tread+.06,.6,to-from-.006,.01);
+  }
+  finish(g,b,{pavement:stone},'Council:forecourt');
+  return g;
+}
+
 const batches=keys=>Object.fromEntries(keys.map(k=>[k,new MeshBuilder()]));
 function finish(group,parts,mats,label){
   for(const [name,builder] of Object.entries(parts)){
     if(builder.empty)continue;
-    const geo=builder.geometry();
+    const geo=name==='rustic'?stoneGeometry(builder):builder.geometry();
     ensureStoneUV(geo);
     const mesh=new Mesh(geo,mats[name]);
     mesh.name=label+':'+name;
@@ -110,113 +138,12 @@ export function courtyardPortal(g,front,w,h,mats){
   finish(g,b,mats,'Civic:gateway');
 }
 
+// The leaves stand open in the thickness of the round wall. The sill lies
+// just above the ground: the hall had no step (Thompson 1940, p. 50).
 export function tholosDoor(g,R,mats){
   const b=batches(['boards','cedar','bronze','stone','pavement']);
-  // The first circular tread cannot support the outer corners of the
-  // sill. Carry both jambs to a rectangular stone bed over the next one.
-  boxC(b.stone,0,.005,R+.051,2.84,.230,.796,.005);
-  portal(b,0,.12,R+.182,2.30,3.47);
+  portal(b,0,.012,R-.12,2.30,2.95,0,true);
   finish(g,b,mats,'Tholos:entrance');
-}
-
-// Annular treads stop underneath the riser above. Each stone spans
-// two sectors, breaking joint with the two stones on the next course.
-// The shallow 3 mm joint admits raking light and is safe to walk on.
-export function tholosSteps(radius,rise,tread,count,sectors){
-  const b=new MeshBuilder(),pitch=2*Math.PI/sectors;
-  for(let i=0;i<count;i++){
-    const y=.12-i*rise,r=radius+.23+i*tread;
-    const stone=(a,joint)=>{
-      const x=Math.sin(a),z=Math.cos(a);
-      const v=(d,h)=>[x*(r-d),y-h,z*(r-d)];
-      return [v(tread+.064,.003*joint),v(.003,.003*joint),
-        v(.003*joint,.0013+.003*joint),v(.003*joint,.065-.003*joint),
-        v(.04,.065-.003*joint),v(.03+.003*joint,rise+.01)];
-    };
-    for(let j=0;j<sectors/2;j++){
-      const a=(2*j+i%2+.5)*pitch,d=.011/r;
-      const tint=.988+.037*Math.sin(j*4.48+2.1*i);
-      const strips=[stone(a,1),stone(a+d,0),stone(a+pitch,0),
-        stone(a+2*pitch-d,0),stone(a+2*pitch,1)];
-      for(let k=0;k<strips.length-1;k++){
-        const u=strips[k],v=strips[k+1];
-        const tone=tint*(k===0||k===3?.89:1);
-        for(let n=0;n<u.length-1;n++)
-          b.quadP(u[n],u[n+1],v[n+1],v[n],[0,0,n===3?.78*tone:tone]);
-      }
-    }
-  }
-  return stoneGeometry(b);
-}
-
-// Interpretive cover tiles over the 32 radial joints. Stop each rib
-// inside a turned collar rather than running 32 full widths to a point.
-// Leave the conical field and its continuous texture coordinates intact.
-export function tholosRoofTrim(g,r,base,rise,sectors,mats){
-  const clay=new MeshBuilder(),fans=new MeshBuilder(),gold=new MeshBuilder();
-  const apex=base+rise,inner=.475,outer=r-.128,n=16;
-  const samples=[0];
-  for(let i=0;i<n;i++)samples.push((i+.035)/n,(i+1)/n);
-  const fan=stoaAntefix();
-  for(let i=0;i<32;i++){
-    const a=i*Math.PI/16;
-    clay.push().rotateY(a);
-    surface(clay,(u,v,p)=>{
-      const z=inner+(outer-inner)*u,w=.033+.044*u;
-      const tile=(u*n)%1;
-      const lip=tile<.035?1-tile/.035:(tile-.035)/.965;
-      p[0]=-w*Math.cos(v*Math.PI);
-      p[1]=apex-z*rise/r-.006+(.9*w+.012*lip)*Math.sin(v*Math.PI);
-      p[2]=z;
-    },2*n,6,{us:samples});
-    clay.pop();
-    fans.push().rotateY(a).translate(0,base,r-.085);
-    boxC(fans,0,.038,0,.196,.080,.141,.004);
-    fans.translate(0,.078,0).merge(fan);
-    fans.pop();
-  }
-  fan.dispose();
-
-  // A returned edge hides the knife-thin end of the cone from the
-  // square. Its soffit seats inside the splayed stone cornice.
-  clay.push().translate(0,base,0);
-  lathe(clay,[[r-.69,-.047],[r-.129,-.047,0,0,true],
-    [r-.103,-.055],[r-.094,-.083],[r-.083,-.089],
-    [r-.017,-.089],[r+.012,-.068],[r+.012,-.017],[r,0]],sectors);
-  clay.pop();
-  clay.push().translate(0,apex,0);
-  lathe(clay,[[.555,-.248],[.565,-.167],[.551,-.145],[.477,-.139],
-    [.462,-.122],[.462,-.091],[.435,-.079],[.38,-.079]],64);
-  clay.pop();
-  gold.push().translate(0,apex,0);
-  lathe(gold,[[.408,-.079],[.415,-.048],[.409,-.023],[.36,-.012],
-    [.345,.008],[.344,.045],[.323,.062],[.281,.076],[.277,.103],
-    [.312,.121],[.314,.143],[.302,.162],[.254,.18],[.151,.59],
-    [.047,1.073],[.027,1.189],[.009,1.225]],32,{capTop:true});
-  gold.pop();
-  finish(g,{clay,fans,gold},mats,'Tholos:roof');
-}
-
-// Interpretive service stair. The kitchen door faces the square, beyond
-// the reach of the high inner steps of the rotunda. Carry its sill down
-// to the sloping ground and let the west edge meet the circular courses.
-export function tholosKitchenStair(kitchen,depth,pavement){
-  const b=new MeshBuilder(),bottom=-2.38;
-  const x=.75,front=depth/2;
-  for(let i=0;i<=11;i++){
-    const y=.14-.19*i;
-    const a=front+(i===0?.10:.99+(i-1)*.33),d=i===0?.89:.33;
-    const z=a+d/2;
-    boxC(b,x,(bottom+y-.07)/2,z-.018,2.04,y-.07-bottom,d);
-    // Two treads across the landing, breaking joint with the course below.
-    const seam=i%2 ? .18 : -.16;
-    for(const [lo,hi] of [[-1.04,seam],[seam,1.04]])
-      pavingBlock(b,x+(lo+hi)/2,y,z,hi-lo,.076,d);
-    // Stepped cheek wall (parotid) along the exposed east side of the 12-step kitchen flight.
-    const cheekTop=y+(i===11?.16:.30);
-    boxC(b,x+1.11,(bottom+cheekTop)/2,z-.018,.18,cheekTop-bottom,d,.012);
-  }
-  finish(kitchen,{pavement:b},{pavement},'Tholos:kitchen-stair');
 }
 
 // A conjectural row of high lights facing the square. Three share the
@@ -268,10 +195,50 @@ function archiveShade(geometry,{width,front,lobby,t},H){
   geometry.setAttribute('color',tone);
 }
 
+// The lower walls of the newer hall were hard grey poros in courses of 0.565 m.
+// Each block kept a rough raised centre inside a dressed margin 0.06 m wide
+// (Thompson, Hesperia 6, 1937, p. 144). Three courses are shown. How high the
+// stone ran is not known.
+export const rusticCourse=.565;
+function rusticFace(b,x,z,len,yaw,reach,seed){
+  const margin=.06,joint=.005,aux=t=>[.03,.05,t,0];
+  let s=seed;const rnd=()=>{s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9|0;return (s>>>0)/4294967296};
+  b.push().translate(x,0,z).rotateY(yaw);
+  const count=Math.max(2,Math.round(len/1.22)),pitch=len/count;
+  for(let row=0;row<3;row++){
+    const y0=row*rusticCourse,y1=y0+rusticCourse,shift=row%2?.5:0;
+    for(let i=0;i<count+(shift?1:0);i++){
+      const u0=Math.max(0,(i-shift)*pitch)-len/2+joint,u1=Math.min(len,(i+1-shift)*pitch)-len/2-joint;
+      const tone=.88+.22*rnd(),a=y0+joint,c=y1-joint,P=(u,y,h=0)=>[u,y,reach+h];
+      const U=[u0+margin,u1-margin],V=[a+margin,c-margin],out=[0,0,1];
+      // The dressed margin lies in the plane of the wall.
+      quadOut(b,P(u0,a),P(u1,a),P(U[1],V[0]),P(U[0],V[0]),out,aux(tone));
+      quadOut(b,P(U[0],V[1]),P(U[1],V[1]),P(u1,c),P(u0,c),out,aux(tone));
+      quadOut(b,P(u0,a),P(U[0],V[0]),P(U[0],V[1]),P(u0,c),out,aux(tone));
+      quadOut(b,P(U[1],V[0]),P(u1,a),P(u1,c),P(U[1],V[1]),out,aux(tone));
+      // The rough centre rises steeply from the margin to a broad, uneven face.
+      const nx=Math.max(5,Math.round((U[1]-U[0])/.1)+2),ny=6,h=[],bump=[rnd()*6.3,rnd()*6.3,.6+rnd()];
+      const spread=(i,n,lo,hi)=>i===0?lo:i===n?hi:lo+.022+(hi-lo-.044)*(i-1)/(n-2);
+      for(let q=0;q<=ny;q++)for(let p=0;p<=nx;p++){
+        const rim=p===0||q===0||p===nx||q===ny,edge=p===1||q===1||p===nx-1||q===ny-1,j=rim?0:edge?.012:.045;
+        const u=spread(p,nx,...U)+j*(rnd()-.5),v=spread(q,ny,...V)+j*(rnd()-.5);
+        const swell=.5+.25*Math.sin(u*7*bump[2]+bump[0])+.25*Math.sin(v*11+bump[1]);
+        h.push(P(u,v,rim?0:(edge?.026:.036)+.012*swell+.010*rnd()));
+      }
+      for(let q=0;q<ny;q++)for(let p=0;p<nx;p++){
+        const k=q*(nx+1)+p,t=aux(tone*(.93+.12*rnd()));
+        if((p+q)%2){triOut(b,h[k],h[k+1],h[k+nx+1],out,t);triOut(b,h[k+1],h[k+nx+2],h[k+nx+1],out,t)}
+        else{triOut(b,h[k],h[k+1],h[k+nx+2],out,t);triOut(b,h[k],h[k+nx+2],h[k+nx+1],out,t)}
+      }
+    }
+  }
+  b.pop();
+}
+
 export function councilWalls(g,site,p,mats){
   const {W,L,H}=site;
-  const {old,t,width,depth,front,lobby,doors,span,walls}=p;
-  const b=batches(['poros','plaster','boards','cedar','bronze','stone','pavement','red']);
+  const {old,t,width,depth,front,lobby,doors,span,walls}=p,base=old?.9:3*rusticCourse;
+  const b=batches(['poros','plaster','boards','cedar','bronze','stone','pavement','red','rustic']);
   const {poros,plaster,cedar,boards,pavement}=b;
   // A continuous bedding course under the sills, stepped down on the
   // south and also on the north at the two-ended council passage.
@@ -289,6 +256,12 @@ export function councilWalls(g,site,p,mats){
       boxC(poros,x+(along?offset:0),.45,z+(along?0:offset),
         along?w/n:w,.9,along?d:d/n,.006);
     }
+    if(!old){
+      const s=along?Math.sign(z):Math.sign(x),yaw=along?(s>0?0:Math.PI):s*Math.PI/2;
+      boxC(b.rustic,x,base/2,z,w-(along?.02:.024),base,d-(along?.024:.02),0,[.6,0,.55,0]);
+      // The long sides cover the ends of the short ones at the corners.
+      rusticFace(b.rustic,x,z,along?len:len+2*t,yaw,t/2,Math.round(97*(x+31*z)));
+    }
     // High openings in the newer chamber admit light above the seats.
     // Cut them through the wall and carry a timber head over each bay.
     if(old&&!along&&x>0){
@@ -297,7 +270,7 @@ export function councilWalls(g,site,p,mats){
       const count=along?2:4,step=len/count;
       for(const m of [plaster,boards,cedar,poros])m.push().translate(x,0,z).rotateY(along?0:Math.PI/2);
       const lower=H-2.95,upper=H-1.44,span=1.32;
-      boxC(plaster,0,(lower+.9)/2,0,len,lower-.9,t);
+      boxC(plaster,0,(lower+base)/2,0,len,lower-base,t);
       boxC(plaster,0,(upper+H)/2,0,len,H-upper,t);
       for(let i=0;i<=count;i++){
         const length=(i===0||i===count)?(step-span)/2:step-span;
@@ -318,9 +291,9 @@ export function councilWalls(g,site,p,mats){
       boxC(plaster,x,(H+.9)/2,(seam-d/2)/2,w,H-.9,d/2+seam);
       boxC(plaster,x,(H+.9)/2,lobby-t/2,w,H-.9,t);
       boxC(plaster,x,(H+.9)/2,(lobby+d/2)/2,w,H-.9,d/2-lobby);
-    }else boxC(plaster,x,(H+.9)/2,z,w,H-.9,d);
+    }else boxC(plaster,x,(H+base)/2,z,w,H-base,d);
     // Narrow pigment line at the dressed stone and plaster junction.
-    boxC(b.red,x,.931,z,w+.008,.061,d+.008);
+    if(old)boxC(b.red,x,.931,z,w+.008,.061,d+.008);
     // The older hall has a deeper painted skirt and a fine upper rule
     // confined to the outside. Stop both at the recessed door jambs.
     if(old&&(!along||Math.abs(z)>lobby)){

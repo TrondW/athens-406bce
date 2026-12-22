@@ -4,6 +4,7 @@
 // Its outline runs clockwise from local NW. Doors are offsets from the
 // start of the indicated side (N,E,S,W = 0,1,2,3). Widths in metres.
 import {industrialPoint} from './industrial-houses.js';
+import {bearingToRotY} from '../geo/enu.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 
 export const quarterPoint=({origin:[x,z],rotY},u,v)=>{
@@ -43,7 +44,8 @@ const valley=[
   // K: east closure not found. Leave the NE room open, with well.
   // The south pair is connected. No NW–SW doorway is shown.
   yard('k',22.35,-3.5,8.4,8.6,[
-    wing([0,0,4.03,3],[[1,1.68,.94]],{socle:.60}),
+    // The door stands clear of the well curb. Its place is inferred.
+    wing([0,0,4.03,3],[[1,2.25,.94]],{socle:.60}),
     wing([0,3,8.4,8.6],[[0,6.55,1.02]],{socle:.60,partitions:[[4.03,3,4.03,8.6,4.95]]}),
   ],{edges:[[4.03,0,6.90,0],[8.4,0,8.4,3]],well:[5.38,1.42,.48],
     front:[7.65,0],note:'four spaces, open NE room, conjectural east closure'}),
@@ -121,20 +123,56 @@ const shops=[
 // as a court and avoid assuming offices, a treasury or a barracks.
 const southOfTholos=lot('strategeion',[-453.3,-368.2],-.112,
   [[0,0],[27,0],[27,20],[3.5,20]],[
-    wing([19.95,0,27,20],[[1,2.55,1.23],[1,7.7,1.24],[1,12.87,1.27],[1,17.55,1.23]],
+    // The last opening, from the third room into the court, is a choice made
+    // so that the court and its two other ranges can be reached at all.
+    wing([19.95,0,27,20],[[1,2.55,1.23],[1,7.7,1.24],[1,12.87,1.27],[1,17.55,1.23],[3,7.13,1.2]],
       {poros:true,socle:.67,turn:true,partitions:[[19.95,5,27,5],[19.95,10,27,10],[19.95,15,27,15]]}),
     wing([0,0,19.95,5.35],[[2,9.5,1.31]],{poros:true,socle:.67}),
     wing([3.5,14.87,19.95,20],[[0,7.76,1.25]],{poros:true,socle:.67}),
   ],{edges:[[0,5.35,3.5,14.87]],front:[27,12.87],
     note:'poros shell, three eastern crosswalls, speculative court and doors'});
+// "Simon's" house, at the north tip of a wedge of small buildings between two
+// streets (Agora XIV, pp. 173-174 and pl. 5). Attested: a yard of about 5.40 by
+// 5.30 m in the angle, an open shed on its north side facing south, a more
+// substantial room to the south, floors of yellowish clay, and a terrace whose
+// retaining walls were fitted limestone. CONJECTURE: depth of shed and room,
+// doors, roofs and furniture. Its south limit was not found.
+// Kept out of quarterPlans so that no seeded city plot moves.
+const simon=MONUMENTS_406BCE.simon_shoemaker;
+const simonYaw=bearingToRotY(simon.bearingDeg);
+export const simonPlot=lot('simon',simon.enu,simonYaw,
+  [[-2.925,-6.2],[2.925,-6.2],[2.925,6.2],[-2.925,6.2]],[
+    wing([-2.925,-6.2,2.925,-2.9],[],{socle:.55,openSide:2,ridge:.62}),
+    wing([-2.925,2.65,2.925,6.2],[[0,3.2,1.05]],{socle:.72}),
+  ],{edges:[[2.925,-2.9,2.925,2.65,.3,1.1],[-2.925,-2.9,-2.925,2.65]],front:[2.925,.3],
+    note:'yard, open shed and south room after Agora XIV pp. 173-174, depths and doors conjectural'});
+// The rest of the wedge held "small buildings" of unpublished plan. These three
+// are CONJECTURE inside its outline, on both sides of the excavated side street.
+export const forkPlots=[simonPlot,
+  lot('fork-yard',simon.enu,simonYaw,[[-11.4,.2],[-3.45,.2],[-3.45,6.7],[2.925,6.7],[2.925,9.1],[-11.4,9.1]],[
+    wing([-11.4,.2,-3.6,3.9],[[2,3,1.05]],{partitions:[[-6.2,.2,-6.2,3.9,2.7]]}),
+  ],{edges:[[2.925,6.42,2.925,9.1],[-11.4,9.1,2.925,9.1,-2.2,1.15],[-11.4,3.9,-11.4,9.1],[-3.6,3.9,-3.6,6.4]],
+    front:[-2.2,9.1],note:'conjectural range and yard within the excavated outline'}),
+  lot('fork-south',[-403.9,-336.2],-.535,[[-4.2,-3.4],[4.2,-3.4],[4.2,5.5],[-4.2,5.5]],[
+    wing([-4.2,-3.4,4.2,.1],[[2,2.1,1.05],[2,6.4,1.05]],{partitions:[[0,-3.4,0,.1]]}),
+    wing([-4.2,.1,-1,5.5],[[1,3.2,1]],{turn:true}),
+  ],{edges:[[4.2,.1,4.2,5.5,2.6,1.15],[-1,5.5,4.2,5.5]],
+    front:[4.2,2.6],note:'conjectural court house within the excavated outline'}),
+  lot('fork-west',[-416.9,-341.6],.616,[[-5.6,-4.2],[5.6,-4.2],[5.6,3.8],[-5.6,3.8]],[
+    wing([-5.6,-4.2,5.6,-.7],[[0,3.2,1.1],[2,7.4,1.05]],{partitions:[[-.4,-4.2,-.4,-.7,-1.8]]}),
+    wing([1.9,.1,5.6,3.8],[],{openSide:2,ridge:.6}),
+  ],{edges:[[-5.6,-.7,-5.6,3.8],[-5.6,3.8,1.9,3.8,-2.2,1.2]],
+    front:[-2.4,-4.2],note:'conjectural workshop within the excavated outline'}),
+];
+
 const painted=MONUMENTS_406BCE.stoa_poikile;
 const angle=(180-painted.bearingDeg)*Math.PI/180;
 export const rearPoint=(u,v)=>quarterPoint({origin:painted.enu,rotY:angle},u,v);
 const laneZ=-painted.D/2-.84;
 // A cropped return, not a building count or the later commercial row.
 const rearPlot=lot('poikile-rubble',rearPoint(-21.75,laneZ-.84),angle,
-  [[0,-4.07],[0,0],[6.2,0]],[],{
-    edges:[[0,-4.07,0,0],[0,0,6.2,0]],note:'representative rubble returns only',
+  [[0,-4.07],[0,0],[6.05,0]],[],{
+    edges:[[0,-4.07,0,0],[0,0,6.05,0]],note:'representative rubble returns only',
   });
 export const pipeEnds=[rearPoint(-24.5,laneZ),rearPoint(-12.45,laneZ)];
 export const quarterPlans=[...valley,...terrace,workers,corner,...shops,southOfTholos,rearPlot];
@@ -169,4 +207,7 @@ export const quarterApproaches=[
   path(2.8,[-384,-530],rearPoint(-24.5,4),pipeEnds[0],rearPoint(-24.5,-14.5)),
   path(1.16,pipeEnds[0],rearPoint(-18.4,laneZ),rearPoint(-2,laneZ)),
   path(1.37,[-422.22,-351.20],quarterPoint(southOfTholos,28.1,12.87)),
+  // The main street up the east side of the wedge, past both boundary stones
+  // and the shrine of the heroes (Agora XIV, pp. 117-118, pl. 5).
+  path(3.4,[-384.5,-365],[-388.8,-357.5],[-391.4,-346],[-393.4,-339.5],[-395.4,-334],[-399,-326.5],[-401.4,-318],[-402.8,-311]),
 ];

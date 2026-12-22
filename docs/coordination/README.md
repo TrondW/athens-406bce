@@ -22,7 +22,12 @@ Open the [Historical bible](../Reconstruction.html#bible) from the board header 
 
 | Question | Source to read and update |
 | --- | --- |
-| What was requested, and which old rules still apply? | [D01–D09](DECISIONS.md) cover dated instructions, exceptions, superseded prototype advice, the visual-first tool-use loop and comparisons. Record amendments here. |
+| What was requested, and which old rules still apply? | [D01–D30](DECISIONS.md) cover dated instructions, exceptions, superseded prototype advice, the visual-first tool-use loop and comparisons. The newest cover weathered edges (D15), paving edges (D17), the city plan (D19), colour (D20), lost sites (D21), levelled roads (D22), plants (D23) and the western Acropolis (D24). Record amendments here. |
+| Where does a street, square, stall or lost building go, and at what level? | [D19, D21, D22 and D27–D30](DECISIONS.md), then `src/city/city-plan.js`, `public-places.js`, `lost-sites.js` and `src/world/way-grading.js`. Evidence: [city plan](CITYPLAN79-evidence.md), [public amenities](AMENITIES80-evidence.md) and [lost sites](LOSTSITES81.md). Add `?plan=old` to the page address to compare with the earlier layout. |
+| How does a plant look, and which ones are missing? | [Plant library and botany brief](../PLANT_LIBRARY.md), [to-do list](../PLANT_TODO.md). `node tools/plant-library.mjs uses vine` lists where a plant is used. `node tools/plant-study.mjs out.jpg vine` photographs it. |
+| Where did things stand on the western Acropolis? | [Comparison with Stevens 1936](ACROPOLIS-STEVENS.md), measured positions and what was not there in 406. Required by D24. |
+| Where do primary sources go? | The owner’s [Gemini Notebook](https://notebook.google.com/notebook/df6847c5-dec5-47a6-a216-598451b4962d), added with `tools/notebook-sources.py`. Keep the citation in the project too. |
+| Which outside examples set the quality target? | [References and what we learned from each](../REFERENCES.md). |
 | What stood here, and how certain are we? | [H01–H08](HISTORY.md), [principles](../../data/history/principles.json), [terrain](../TERRAIN_EVIDENCE.md), [excavation records](../../data/archaeology/), [survey assessments](../../data/survey/), [monument controls](../../data/history/monument-ties.json) and [registry](../../data/history/athens.json). |
 | How did a street or household work? | [LIFE-01–07](LIFE.md), [street evidence](../ROAD_EVIDENCE.md), [courts](../COURT_LIFE.md), [construction](../DOMESTIC_MATERIALS.md), [summer flora](../URBAN_FLORA.md) and [path diagnostic](PATHS.md). |
 | What does the renderer implement, and what still requires proof? | [R-01–08](RENDERING.md), [engineering notes](../REALISM.md), [city plan](../CITY_PLAN.md), [scene findings](../scene-reviews/), [field reviews](../visual-review/WORKFLOW.md), [dated progress](../CITY_PROGRESS.md) and the [first survey](../CITY_SURVEY.md). |
@@ -84,6 +89,15 @@ Apply this checklist whenever launching a multi-agent swarm or visual polish rou
 4. **6-view look-dev & fix-worst-3 loop:** Compare against [LOOKDEV_BIBLE.md](../LOOKDEV_BIBLE.md) (never the archived fantasy `ART_BIBLE.md`, `D02`). Render key views + walk legs in live Chrome (WebGL 2 baseline, `D03`) using `window.__setHudVisible(false)` and `window.__enterWalk(x, z, yaw, pitch)` (or `fullPage: true` on `west-gates.html` so bottom table rows never crop at `1440×810`). Inspect images 1:1, fix the worst 3 issues per round, re-render to **new uniquely named PNGs**, and pass the matched before/after pair plus console/rAF logs to an independent critic (`CRITICS.md`).
 5. **Console, resource & perf gate:** Fail the round if any `GL_INVALID_OPERATION`, shader attribute warning, 404 (including `/favicon.ico`), or unflagged `> 100 ms` rAF spike appears. Read back runtime sun hour directly via `window.__ATHENS.getHour()` / `window.__getHour()` rather than trusting URL query strings alone.
 6. **Drift disclosure on handoff:** List short SHA-256 hashes of every modified shared file — including files like `src/city/market-pitches.js` and `src/city/athens_living_props.js` that may not appear in `tasks.json` inputs — so downstream owners (`water-port`, `roads-survey`, `flora`, `east`, etc.) know immediately when to re-check locked evidence. Never reroute disputed ancient alignments (e.g., upper eastern Eridanos) without primary-source review.
+
+## Traps we have already hit
+
+- **Ground height.** `terrainSurface()` returns `NaN` where the rock was reshaped. Fall back to `slopeSurface()` from `src/city/peripatos-stone.js`. A `NaN` height hides the object without an error.
+- **Banks and slopes.** Seat a cluster of stones or flowers on one even slope. Across the edge of a bank, half of it floats or sinks.
+- **Leaf faces.** Flat leaves need their corners in the right order. Reversed ones render nearly black on the live page and still pass a shape test.
+- **Merging shapes.** `mergeGeometries` returns `null` when only some parts have an index. That stopped the page from loading.
+- **Shader limits.** The ground shader already uses all 16 texture slots. The shader for a surface is chosen from its material's name, so do not rename materials.
+- **Tests.** Fix the cause. Do not widen a limit to get a pass unless the note beside it explains the measured reason. Run independent test files in parallel, in groups of about five.
 
 ## Maintain the record
 

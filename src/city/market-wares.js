@@ -1,10 +1,13 @@
 // Small market counters. Work locally from the top of a board or basket,
 // then apply the very same pose and scale used by the timber frame.
 import * as T from 'three/webgpu';
+import {species} from '../plants/species.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {mulberry32} from '../core/rng.js';
 
-export const harvest={olive:0x5c6e32,pomegranate:0xb64a30,bread:0xc99c52,fig:0x623f58};
+export const harvest={olive:species.olive.cured,pomegranate:species.pomegranate.basket,bread:0xc99c52,fig:species.fig.fruit};
+// Fixed seeds, so a new colour does not rearrange the fruit.
+const seeds={olive:0x5c6e32,pomegranate:0xb64a30,bread:0xc99c52,fig:0x623f58};
 const tau=2*Math.PI;
 
 // Recompute the deformed profile while preserving the shared lighting on
@@ -70,10 +73,222 @@ export function produceBasket(){
   return g;
 }
 
-// Fill the basket to the shoulder, then nest the exposed crop in decreasing
-// courses. Vary the flattening, bloom and colour of each individual piece.
+// One repeatable packing per crop. The same centres, angles and colours
+// serve both detail levels. None of these draws advance a stall's generator.
+// The base and highest point are the extents of the old fills in metres.
+const fruitLots={
+  olive:{count:240,r:.014,limit:.222,top:.610994756},
+  fig:{count:54,r:.0292,limit:.211,top:.664499700},
+  pomegranate:{count:20,r:.0442,limit:.193,top:.695588887},
+};
+
+function fruitLot(kind){
+  const lot=fruitLots[kind],{count,r,limit,top}=lot;
+  if(lot.items)return lot;
+  const rnd=mulberry32(seeds[kind]),turn=tau*rnd(),items=[];
+  for(let i=0;i<count;i++){
+    // Golden angle spacing starts with an even disk and leaves no rows.
+    const a=turn+2.39996323*i,d=limit*Math.sqrt((i+.35)/count);
+    const radius=r*(.883+.211*rnd());
+    items.push({
+      x:d*Math.sin(a)+r*(rnd()-.5),z:d*Math.cos(a)+r*(rnd()-.5),radius,
+      yaw:tau*rnd(),roll:tau*rnd(),lean:kind==='olive'?.58+1.88*rnd():.09+1.92*rnd()**1.25,
+      pigment:rnd(),light:.84+.36*rnd(),lift:.16*(rnd()-.5),
+    });
+  }
+  // Ease the neighbours apart on the curved heap. The small overlap at
+  // each contact keeps the simplified outlines from opening into cracks.
+  const rise=(top-.525-r)/(limit*limit);
+  for(let pass=0;pass<5;pass++){
+    for(let i=0;i<count;i++){
+      const a=items[i];
+      for(let j=i+1;j<count;j++){
+        const b=items[j],dx=a.x-b.x,dz=a.z-b.z,reach=(a.radius+b.radius)*.977;
+        if(Math.abs(dx)>reach||Math.abs(dz)>reach)continue;
+        const dy=(b.x*b.x+b.z*b.z-a.x*a.x-a.z*a.z)*rise;
+        const d2=dx*dx+dz*dz+dy*dy;
+        if(d2>=reach*reach||d2===0)continue;
+        const f=.48*(reach/Math.sqrt(d2)-1);
+        a.x+=dx*f;a.z+=dz*f;b.x-=dx*f;b.z-=dz*f;
+      }
+      const scale=Math.min(1,limit/Math.hypot(a.x,a.z));
+      a.x*=scale;a.z*=scale;
+    }
+  }
+  lot.items=items;
+  return lot;
+}
+
+// Dimensions and mixes are conjectural. The figures are sections from
+// basal scar to stalk (or calyx), in units of the fruit's equatorial radius.
+const fruitSections={
+  olive:[
+    [[-.76,.771],[0,1.029],[.72,.79]],
+    [[-.67,.881],[.59,.915]],
+  ],
+  fig:[
+    [[-.89,.15],[-.748,.67],[-.34,1.01],[.13,.94],[.62,.615],[.797,.32],[1.032,.107]],
+    [[-.665,.862],[-.078,1.046],[.661,.545]],
+  ],
+  pomegranate:[
+    [[-.493,.853],[.234,1.01],[.69,.744],[.905,.169],[1.027,.144]],
+    [[-.46,.893],[.385,1.035],[.911,.218]],
+  ],
+};
+
+function fruitHeap(kind,compact){
+  const olive=kind==='olive',fig=kind==='fig',pome=kind==='pomegranate';
+  const {r,limit,top,items}=fruitLot(kind);
+  const tones=species[kind],palette=olive?tones.brined:fig?tones.skins:tones.harvest;
+  const sides=compact?5:(olive?6:fig?8:10);
+  const p=[],rgb=[],uv=[],indices=[],tint=new T.Color(),skin=new T.Color(),accent=new T.Color();
+  // Materials and instance colours multiply these linear vertex colours.
+  const base=new T.Color(harvest[kind]),neck=fig?new T.Color(tones.neck):null;
+  const point=(x,y,z,c,light=1)=>{
+    const id=p.length/3;
+    p.push(x,y,z);
+    rgb.push(c.r*light/base.r,c.g*light/base.g,c.b*light/base.b);
+    uv.push(.5+x*2,.5+z*2);
+    return id;
+  };
+  function join(a,b,n){
+    for(let i=0;i<n;i++){
+      const j=(i+1)%n;
+      indices.push(a+i,a+j,b+i,a+j,b+j,b+i);
+    }
+  }
+  function cap(ring,centre,n,up){
+    for(let i=0;i<n;i++){
+      const j=(i+1)%n;
+      if(up)indices.push(ring+i,ring+j,centre);
+      else indices.push(ring+j,ring+i,centre);
+    }
+  }
+  const floor=.4465,edge=.52+r*.33,depth=(olive?.39:.54)*r;
+  const level=(x,z)=>edge+(top-edge-r*1.07)*(1-(x*x+z*z)/(limit*limit))+.020*x-.013*z;
+  // The dark lower layer reaches into the underside of every visible
+  // fruit. Keep it down in the gaps and below the woven rim at the edge.
+  // Anchor the fill just inside the weave in both high vessels.
+  const courses=[.229,.2545,limit,limit*.72,limit*.37];
+  const n=compact&&pome?12:16;
+  const bottom=point(0,floor,0,base,.16);
+  for(const [row,d] of courses.entries()){
+    const first=p.length/3;
+    for(let i=0;i<n;i++){
+      const a=tau*i/n,x=d*Math.sin(a),z=d*Math.cos(a);
+      const y=row===0?floor:row===1?.482:level(x,z)-depth;
+      point(x,y,z,base,.037+.025*Math.sin(i*3.71+row));
+    }
+    if(row)join(first-n,first,n);
+    else cap(first,bottom,n,false);
+  }
+  cap(p.length/3-n,point(0,level(0,0)-depth,0,base,.126),n,true);
+
+  // Second layer. Only the shaded shoulders of these pieces can be
+  // seen around the rim and through the larger gaps in the top layer.
+  const under=mulberry32(seeds[kind]),outer=olive?56:fig?23:14,inner=olive?0:5;
+  const m=compact&&pome?4:5;
+  for(let i=0;i<outer+inner;i++){
+    // Pick a gap under this part of the rim. Lower the piece if
+    // a piece above occupies the same space.
+    const rim=i<outer,width=r*(.91+.095*under());
+    let x,z,y,best=-1;
+    for(let k=0;k<4;k++){
+      const a=tau*(i+(rim?.49:.31)*under())/(rim?outer:inner);
+      const d=rim?.249-width-.26*r*under():limit*(.475+.26*under());
+      const u=d*Math.sin(a),v=d*Math.cos(a);
+      let gap=1;
+      for(const b of items){
+        const dx=u-b.x,dz=v-b.z;
+        gap=Math.min(gap,(dx*dx+dz*dz)/(b.radius*b.radius));
+      }
+      if(gap>best){
+        x=u;z=v;best=gap;
+        y=level(Math.min(limit,d),0)-((rim?.478:.58)+.79*(1-gap))*r;
+      }
+    }
+    skin.setHex(palette[Math.floor(under()*palette.length)]);
+    const start=p.length/3,roll=under()*tau;
+    for(let u=0;u<2;u++){
+      for(let j=0;j<m;j++){
+        const b=tau*j/m+roll,off=width*(u?.902:1);
+        const h=u?.446:olive?-1.52:-.85;
+        point(x+off*Math.sin(b),Math.max(floor+.003,y+r*h),z+off*Math.cos(b),skin,u?.52:.135);
+      }
+    }
+    join(start,start+m,m);
+    cap(p.length/3-m,point(x,y+r*.862,z,skin,.645),m,true);
+  }
+  for(const [id,item] of items.entries()){
+    // The smallest fruit at the rim can use its short cross-section even up close.
+    const short=compact||(olive&&id>=.78*items.length);
+    const path=fruitSections[kind][short?1:0];
+    const {x,z,radius,yaw,lean,roll,pigment,lift}=item;
+    const s=Math.sin(yaw),c=Math.cos(yaw),sl=Math.sin(lean),cl=Math.cos(lean);
+    const y=level(x,z)+r*lift;
+    const tone=Math.floor(pigment*palette.length);
+    skin.setHex(palette[tone]);
+    if(pome)accent.setHex(tones.unripe[tone%tones.unripe.length]);
+    if(fig)accent.setHex(tone>=6?tones.neck:tones.wax);
+    const local=(h,width,a,colour,light)=>{
+      const u=width*Math.sin(a)+(fig?.124*Math.max(0,h)**2:0);
+      const v=width*Math.cos(a),dy=cl*h-sl*v,w=sl*h+cl*v;
+      return point(x+radius*(c*u+s*w),y+radius*dy,z+radius*(-s*u+c*w),colour,
+        item.light*light*(.78+.27*dy));
+    };
+    const foot=local(olive?-1.21:fig?-.84:-.993,0,0,fig?tint.setHex(tones.eye):skin,.66);
+    let ring;
+    for(const [k,[h,width]] of path.entries()){
+      ring=p.length/3;
+      for(let j=0;j<sides;j++){
+        const a=tau*j/sides+roll;
+        const fleck=Math.sin(7*a+h+roll),sun=.5+.5*Math.cos(a-yaw);
+        tint.copy(skin);
+        if(fig){
+          tint.lerp(accent,.063+.179*sun+.062*fleck);
+          if(h>.59)tint.lerp(neck,.088+.56*(h-.59));
+          if(h>1)tint.setHex(tones.stem);
+          if(h<-.82)tint.setHex(tones.eye);
+        }else if(pome){
+          tint.lerp(accent,.044+.305*sun*sun);
+          if(h>.85)tint.setHex(h>1?tones.crown:tones.calyx);
+        }
+        if(pome&&!compact&&k===path.length-1&&j%2===1){
+          local(1.291+.072*Math.sin(a*4+roll),.315,a,tint.setHex(tones.calyx),.93);
+          continue;
+        }
+        const rib=fig?.048*Math.cos(5*a+roll):.021*fleck;
+        local(h,width*(1+rib),a,tint,.94+.093*fleck+.074*sun);
+      }
+      if(k)join(ring-sides,ring,sides);
+      else cap(ring,foot,sides,false);
+    }
+    const end=tint.setHex(olive?tones.scar:fig?tones.stem:tones.crown);
+    const centre=local(olive?1.18:fig?1.105:(compact?.921:.94),0,0,end,pome?.28:.98);
+    // Each dry sepal has both a sunlit outer face and a return into
+    // the dark cup. On the five-sided version insert the missing tips.
+    if(compact&&pome){
+      for(let j=0;j<sides;j++){
+        const a=roll+tau*(j+.5)/sides,left=ring+j,right=ring+(j+1)%sides;
+        const tip=local(1.248+.045*Math.sin(a*4+roll),.271,a,tint.setHex(tones.calyx),.93);
+        indices.push(left,right,tip,left,tip,centre,tip,right,centre);
+      }
+    }else cap(ring,centre,sides,true);
+  }
+  let highest=floor;
+  for(let i=1;i<p.length;i+=3)highest=Math.max(highest,p[i]);
+  for(let i=1;i<p.length;i+=3)p[i]=floor+(p[i]-floor)*(top-floor)/(highest-floor);
+  const g=new T.BufferGeometry();
+  for(const [name,array,n] of [['position',p,3],['color',rgb,3],['uv',uv,2]])
+    g.setAttribute(name,new T.Float32BufferAttribute(array,n));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return g;
+}
+
 export function basketFill(kind,{compact=false}={}){
-  const rnd=mulberry32(harvest[kind]);
+  if(kind!=='bread')return fruitHeap(kind,compact);
+  const rnd=mulberry32(seeds[kind]);
   const colors=[],positions=[],uv=[],indices=[];
   const tint=new T.Color();
   function piece(geometry,shade,place){
@@ -88,58 +303,31 @@ export function basketFill(kind,{compact=false}={}){
     }
     for(const i of geometry.index.array)indices.push(n+i);
   }
-  // Many stalls share the same crop in a single instanced draw.
-  const small=kind==='olive'||compact;
-  const bulb=new T.SphereGeometry(1,small?6:10,small?4:7);
+  // The bread lot retains its shallow, flattened profiles.
+  const bulb=new T.SphereGeometry(1,compact?6:10,compact?4:7);
   const rim=new T.CylinderGeometry(.25,.229,.073,20);
   piece(rim,.55,(x,y,z)=>({x,y:y+.483,z}));
-  const crown=new T.CylinderGeometry(.010,.005,.016,5,1,true);
   function fruit(x,y,z,r){
     const angle=tau*rnd(),s=Math.sin(angle),c=Math.cos(angle);
-    const wide=r*(.94+.105*rnd()),tall=r*(.92+.1*rnd());
+    const wide=r*(.94+.105*rnd());
+    rnd(); // retain the former height draw before drawing the bread tint
     const shade=.75+rnd()*.55;
     piece(bulb,shade,(u,v,w)=>{
-      const taper=kind==='fig'?1-.32*v:1;
-      const dx=wide*u*taper*(kind==='olive'?1.25:1);
-      const dz=r*w*taper;
-      const dy=kind==='bread'?.028*v*(1+.12*u*w):tall*v;
+      const dx=wide*u,dz=r*w,dy=.028*v*(1+.12*u*w);
       return {x:x+c*dx+s*dz,y:y+dy,z:z-s*dx+c*dz};
     });
-    if(kind==='pomegranate')piece(crown,shade*.72,(a,b,c)=>({x:x+a,y:y+tall+b,z:z+c}));
   }
-  if(kind==='bread'){
-    for(let i=0;i<3;i++){
-      const a=i*tau/3;
-      fruit(Math.sin(a)*.129,.541,Math.cos(a)*.129,.11);
-    }
-    fruit(.011,.587,-.019,.122);
-  }else{
-    const r=kind==='olive'?.014:kind==='fig'?.029:.044;
-    const radius=.239-r;
-    const rise=kind==='olive'?.075:.109;
-    // This buried section supports the fruit beneath the visible layer.
-    const shaped=new T.SphereGeometry(1,14,6,0,tau,0,Math.PI/2);
-    piece(shaped,.45,(x,y,z)=>({x:radius*x,y:.508+rise*y*y,z:radius*z}));
-    shaped.dispose();
-    const rows=Math.max(1,Math.round(radius/(1.85*r)));
-    for(let row=0;row<rows;row++){
-      const d=radius*(1-row/rows);
-      const n=Math.max(1,Math.floor(tau*d/(2.03*r)));
-      for(let i=0;i<n;i++){
-        const a=tau*(i+.49*row+.07*rnd())/n;
-        const y=.516+.42*r+rise*(1-(d/radius)**2)+r*.09*rnd();
-        fruit(d*Math.sin(a),y,d*Math.cos(a),r);
-      }
-    }
-    // Close the narrow central gap left by the last concentric row.
-    fruit(.002,.516+.42*r+rise,-.004,r);
+  for(let i=0;i<3;i++){
+    const a=i*tau/3;
+    fruit(Math.sin(a)*.129,.541,Math.cos(a)*.129,.11);
   }
+  fruit(.011,.587,-.019,.122);
   const g=new T.BufferGeometry();
   for(const [name,array,n] of [['position',positions,3],['color',colors,3],['uv',uv,2]])
     g.setAttribute(name,new T.Float32BufferAttribute(array,n));
   g.setIndex(indices);
   g.computeVertexNormals();
-  bulb.dispose();rim.dispose();crown.dispose();
+  bulb.dispose();rim.dispose();
   return g;
 }
 

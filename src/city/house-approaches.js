@@ -1,4 +1,5 @@
 import {residentialPaths,routedLandings} from './residential-paths.js';
+import {stillWalked} from './residential-reserves.js';
 import {eastBankWalk} from './east-bank-walk.js';
 import {fantasy} from '../data/period.js';
 // Two fields on the existing terrain, in unre-based Athens metres.
@@ -193,13 +194,34 @@ export function drawApproaches(data,size,span,left,top,buildings,doors,roads=ANC
   return paths;
 }
 
+const places=new WeakMap();
+function byPlace(doors,x,z){
+  let cells=places.get(doors);
+  if(!cells){
+    places.set(doors,cells=new Map());
+    doors.forEach((d,i)=>{const k=Math.floor(d.x/4)+','+Math.floor(d.z/4);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(i)});
+  }
+  let best=3,index=-1;
+  for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const n of cells.get((Math.floor(x/4)+i)+','+(Math.floor(z/4)+j))??[]){
+    const d=Math.hypot(doors[n].x-x,doors[n].z-z);
+    if(d<best&&doors[n].front!==undefined){best=d;index=n}
+  }
+  return index;
+}
+
 export function layApproaches(buildings,doors,lanes=[]) {
   const map=approachTexture();
   const served=new Set(),traces=[];
   // Follow the service route to the foot of the eastern ramp. It needs
   // both bank traces before the door check can drop either one.
   if(!fantasy)for(const [i,path] of eastBankWalk(residentialPaths).entries()){
-    const index=routedLandings[i],door=doors[index],[x,z]=path.pts[0];
+    const [x,z]=path.pts[0];
+    if(!stillWalked(path))continue;
+    // Replanning a quarter renumbers the doors after it. Follow the place.
+    let index=routedLandings[i];
+    const off=d=>d?.front===undefined?Infinity:Math.hypot(d.x-x,d.z-z);
+    if(off(doors[index])>3)index=byPlace(doors,x,z);
+    const door=doors[index];
     // A changed parcel can renumber the following doors. Never aim
     // a stale chain at a different household.
     if(door?.front===undefined||Math.hypot(door.x-x,door.z-z)>3)continue;

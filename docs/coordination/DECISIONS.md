@@ -133,6 +133,130 @@ The [second lighting review](lightcritic76-recheck.md) verified the revised spac
 2. **Photo-to-3D pipeline.** When only museum photographs exist, generate real-world-scaled GLBs (`56`-segment lathe vessels with Attic clearcoat sheen, raised fillet collars, flattened NURBS strap handles, or planar-UV relief slabs/lamps) using headless Blender 5.3 via `pipeline/build_artifact_models.py`. Download CC0 photos with `pipeline/fetch_artifact_photos.py`.
 3. **MIT hygiene & provenance.** Keep downloaded photos and `.glb` files in `.gitignore`'d `external_assets/artifacts/` (never commit binaries). Preserve every item's museum accession number, date, CC0 rights, and `record` URL. Treat placement inside Athens as conjectural context unless backed by an excavated findspot. Do not overwrite SMK 3D scans (`method: "existing-3d-scan"`).
 
+## D19 · The city is planned: known places first, streets next, then level ground and houses
+
+**21 December 2026. Origin: project owner.** Supersedes hand-fitting single houses and props in the residential quarters. Affects every lane that places something in the city.
+
+1. **The owner's finding.** Houses, stalls and monuments looked scattered, slopes cut through the feet of buildings, and main streets were dirt.
+2. **Order of planning.** Known monuments, gates, walls and registered streets stay where the registers put them. Invented side streets, blocks, plots, squares and gardens fill the ground between. `src/city/city-plan.js` holds the plan. Its invented parts are conjecture and must be labelled so.
+3. **Level first.** `src/world/city-grading.js` levels streets and plots before anything is built. Steep lanes become broad stone steps, and beds on a slope stand behind dry-stone terrace walls. A cart street keeps a cobbled ramp beside its steps.
+4. **Stone streets.** Streets 3.4 m wide or more are cobbled between cut kerbs. Narrower lanes have gravel between kerbs. The Athenian parallels are metalled gravel and cobble. No street of large slabs is known by 406.
+5. **Do not hand-place on a scattered plot.** Add to the plan, or test against `publicPlaces()` and `cityPlan()`. `?plan=old` shows the former layout for comparison only.
+6. **Checks.** `test/city-plan.test.mjs` covers overlaps, street access, buried or hanging walls, steps, squares and water.
+
+## D20 · Limewashed and painted streets, with flowers
+
+**21 December 2026. Origin: project owner.** Supplements D16. Affects house finishes, yard walls and planting in the planned quarters.
+
+1. **The owner's finding.** Houses were one dull brown. The owner wants white, colour and flowering streets, as in the Plaka today.
+2. **Finish.** About half the planned houses are limewashed. The others take ochre, rose, red earth, blue-grey or green washes, with painted doors and shutters. The colours, their mix and how common they were are **artistic licence**: no exterior sample gives a citywide palette.
+3. **Flowers.** Climbers on yard walls and over lanes, pots at doors, oleander and pomegranate in squares. The kinds grow in the Aegean. Their number and their late-August bloom are licence.
+4. **No bougainvillea.** It is South American and unknown in Europe before the eighteenth century, so D02 excludes it. A magenta everlasting pea on the same walls gives a similar effect.
+
+## D21 · Lost and unlocated places stand where the plan has room for them
+
+**21 December 2026. Origin: project owner.** Supplements D13, D18 and D19. Affects every lane that uses [CITY_PLANNER_LOST_SITES_PLAN.md](../CITY_PLANNER_LOST_SITES_PLAN.md) or `data/manifests/lost_places_406bce.json`.
+
+1. **Use the research, not its coordinates.** The document's sources are useful. Its positions do not fit this model's map: the Agora group would land on the north slope of the Acropolis, and two harbour sites under water. `src/city/lost-sites.js` holds the positions in use, each worked out from the named neighbours in the sources.
+2. **Twenty places are built**, all conjectural in position and plan, and tagged `conjectural` with their `lostPlaceId`. The others are listed in `notBuilt` with a reason. See [LOSTSITES81.md](LOSTSITES81.md).
+3. **Add a site there**, not with the stand-alone builders in `src/city/lost-places.js`. The plan then clears the plot, levels it, opens its gate and keeps trees, stalls and boulders off it.
+4. **Agora stalls stand in rows** by trade, back to back, with an aisle before every counter (`marketRows` in `market-pitches.js`). The grouping by trade is attested in comedy. Which trade stood where is conjecture.
+5. **Checks.** `test/lost-sites.test.mjs`.
+
+## D22 · The ways round the Acropolis are levelled
+
+**21 December 2026. Origin: project owner.** Supplements D17 and D19. Affects the summit, the last stretch of the Panathenaic Way, the ring road, the south walk and the foot of the Propylaea ramp.
+
+1. **The owner's finding.** Roads round the rock rolled over mounds. Builders would have cut and filled first.
+2. **Summit.** `levelSummit` in `src/world/way-grading.js` brings the whole top down to the terrace already cut round the Parthenon, with a slight swell.
+3. **Ways.** `gradeWay` gives each way one steady climb and lays it level from side to side. A cut gets its full width. A fill stops short where a parapet holds it.
+4. **Forecourt.** The Way, both arms of the ring road and the ramp now meet on one paved court at 121.4 m. No forecourt of this size or outline is attested. It is **conjectural**, and its mesh is tagged so. The two side openings in the ramp walls and the 77-step descent beside the ramp were our own earlier inventions and are gone.
+5. **Known levels stay.** The Parthenon, Erechtheion and Propylaea keep their floors. Seeded houses choose sites from `naturalHeightAt`, the ground before this work, so they do not move.
+6. **Checks.** `test/propylaea.test.mjs` walks all three arms on to the court and up the ramp. `peripatos`, `peripatos-north` and `summit-court` cover the rest.
+
+## D23 · One plant library, kept by botany
+
+**21 December 2026. Origin: project owner.** Supplements D20. Affects every plant, tree, crop and cut stem.
+
+1. **One library.** `src/plants/library.js` lists every form the city draws and the file that makes it. `species.js` holds shared colours and leaf outlines, `scans.js` the scanned trees and `curtains.js` the hanging vine and ivy.
+2. **Ownership.** The holder of the `vegetation` task owns form and look. The owners of streets, gardens and stalls own position. Neither edits the other's files without a note on the board.
+3. **New plants join the library** before they are placed.
+4. **Checks.** `test/plant-models.test.mjs` changes a species' colours and confirms that its models follow. It also fails on plant models outside the library. `tools/plant-study.mjs` photographs all of them.
+5. **Brief.** See [the plant library](../PLANT_LIBRARY.md).
+
+## D24 · Stevens 1936 fixes positions on the western Acropolis
+
+**21 December 2026. Origin: project owner.** Supplements D02 and D22. Affects the Propylaea, Nike temple, Promachos, Brauroneion, circuit walls and every object in the entrance court.
+
+1. **Check against it.** Before placing or changing anything between the Propylaea and the Parthenon, read [the comparison with Stevens](ACROPOLIS-STEVENS.md) and the page it cites.
+2. **Positions.** His rock cuttings and foundations outrank our earlier coordinates. His restorations stay labelled as reconstructions.
+3. **Date.** He draws the court over several centuries. Keep D02: leave out what came after 406.
+4. **No more scattering.** Do not add statues, urns or stelai to the court at free positions.
+5. **Sources.** The owner keeps primary sources in a [Gemini Notebook](https://notebook.google.com/notebook/df6847c5-dec5-47a6-a216-598451b4962d). Add each new source there with `python3 tools/notebook-sources.py add URL "Title"`.
+
+## D25 · No Roman staircases on the climbs
+
+**21 December 2026. Origin: auditor, under the owner's request to check against primary sources.** Supplements D02, D22 and D24. Affects the Propylaea, the east slope of the Hephaisteion and every monumental outdoor stair.
+
+1. **Propylaea.** The marble stair in front of the gate dates from Claudius, 41–54 CE. It is replaced by one broad ramp, 21.2 m wide (`src/arch/western-ramp.js`). Width and line follow Hollinshead 2015, p. 47. The road surface, cleats and parapets are **conjectural**.
+2. **Hephaisteion.** The axial flight down to the market is later than the mid-first century CE (D. B. Thompson, *Hesperia* 6 (1937), p. 400). It gives way to an informal earth climb.
+3. **Evidence.** [Two climbs from the city](sources76-access.md).
+4. **Rule.** Date a stair before building it. The steps of a temple's own base are not affected.
+
+## D26 · Public stonework, the temple hill and the Painted Stoa
+
+**22 December 2026. Origin: auditor, under the owner's request for craft detail.** Supplements D15 and D25. Affects public buildings in poros and limestone, the hill of the Hephaisteion and the Stoa Poikile.
+
+1. **Coursed walls.** Flat walls of public poros and limestone buildings show squared blocks in staggered courses 0.48 m high, with their own tone and grain (`src/materials/wall-courses.js`). Poros columns and walls carry a thin lime coat. Both are common practice of the period. Block sizes and the coat on any one building are **conjectural**. A surveyed course height for a building replaces ours.
+2. **Temple hill.** The Hephaisteion stands on an earth-banked crown with a worn path. The raised podium, paved apron, kerb and carved altar had no source and are gone. Thompson puts the levelling of the hilltop in the early third century BCE, so our level crown is **conjectural**. It corrects "informal earth climb" in D25 only by giving it a line.
+3. **Painted Stoa.** Four boards follow Pausanias 1.15 in subject and order: Oinoe, the Amazons, Troy taken, Marathon. Composition, poses, names beside most figures and sizes are **conjectural**. Laodike among the Trojan women is attested by Plutarch, *Cimon* 4. Miltiades carries no name, after Aeschines 3.186. Shields taken from Skione hang in clean bronze, those said to be from Sphakteria are black with pitch.
+4. **Repainting.** Edit `pipeline/stoa-paintings-scenes.js` and run `node pipeline/stoa-paintings.mjs`. Do not retouch the WebP files.
+5. **Checks.** `test/wall-courses.test.mjs`, `test/hephaisteion.test.mjs`.
+
+## D27 · The council houses, Tholos and Great Drain follow the excavation reports
+
+**22 December 2026. Origin: auditor, under the owner's request to build from the digs.** Supplements D02, D24 and D26. Affects the west side of the Agora.
+
+1. **Sources.** Thompson, *Hesperia* Suppl. 4 (1940) and 6 (1937), and *Agora* XIV (1972). The findings and their page numbers are in [the evidence table](COUNCIL-EVIDENCE-20261222.md).
+2. **Tholos.** A hall to walk into, level with its yard, with six unfluted columns, a clay floor and a steep roof of diamond tiles. The stepped podium, radial ribs, gilt finial and raised kitchen stair had no source and are gone. Heights, windows, timbers, furniture and the north service door are **conjectural**. The north yard wall is drawn moved, though the source links the move both to the newer council house (p. 87) and to a later kitchen (p. 78).
+3. **Council houses.** Both are placed from Suppl. 4, fig. 62, checked on *Agora* XIV, pl. 5. The old hall moves 10 m south-east, the new one 8 m east. The modern map outline belongs to the later Metroon, so do not return to it.
+4. **New council house.** Three courses of grey ashlar with rough centres. The height of the stone and everything above it are **conjectural**. Its interior stays closed, so the 1.50 m thickness of the lower wall does not show. Both halls use the excavated sizes for their foundations, and the walls stand back on them by a distance of ours. The broad flight to its south forecourt follows Suppl. 4, fig. 62. The number of steps and the level of the forecourt are **conjectural**.
+5. **Great Drain.** An open mouth beside the Tholos yard, then flush slabs north. The mouth, its 30 m length and its taper are the excavator's reconstruction, which he calls probable (Suppl. 4, p. 106). The channel is 1 m deep where it goes under cover. The built south-west branch is later. `ANCIENT_STREAMS.greatDrain` stays only as the reservation that seeds the houses. Use `openDrain` and `coveredDrain` from `src/world/agora-drain.js` for anything a visitor sees.
+6. **Holes in the ground.** `src/world/terrain-holes.js` cuts the drawn ground for the channel. The height grid is not cut, so walkers need a collider.
+7. **Repainting the eaves.** Run `node pipeline/tholos-tiles.mjs`.
+8. **Checks.** `test/council.test.mjs`, `test/agora-drain.test.mjs`, `test/agora-drain-approaches.test.mjs`.
+
+## D28 Fork below the Tholos, 2026-12-22
+
+Origin: owner directive on excavated homes. Tasks: `excavated-homes`, `city-plan`. Supersedes the position and room plan of Simon's shop in `HOMES82.md`.
+
+1. **Sources.** Thompson, *Hesperia* 23 (1954), pp. 51–55, and *Agora* XIV (1972), pp. 117–118, 173–174, pls. 5, 64, 88.
+2. **Simon's house.** Moved 41 m north-east to the tip of the wedge between two streets. The main street up its east side is now drawn past both stones, in the packed earth and gravel the report describes, and market stalls keep out of it. The yard of 5.40 by 5.30 m, the open shed on its north side, the larger south room and the fitted limestone terrace are recorded. Depths, doors, roofs, furniture and terrace height are **conjectural**.
+3. **Boundary stones.** The first stands against that terrace facing north-east. The second is added 21 m south, where a side street came in, and its text runs right to left. Widths of 0.31 and 0.315 m follow the caption of pl. 64. The visible height of the first is **conjectural**.
+4. **Neighbours.** The plan marks small buildings in the rest of the wedge without rooms. Three plots, `forkPlots`, fill part of it as **conjecture**. Keep them out of `quarterPlans`, or seeded houses move.
+5. **Street of the Marble Workers.** It now follows the north-west side of the wedge. `marbleLots` stays as the seed line.
+6. **Hill of the Hephaisteion.** Marble-and-gilt planters are gone from every sanctuary in the historical view, and so is one brazier on the hill. No find supports them.
+7. **Checks.** `test/excavated-homes.test.mjs`, `test/survey-fortifications.test.mjs`, `test/residential-paths.test.mjs`, `test/agora-stoa.test.mjs`.
+
+## D29 Councillors' benches below the Hephaisteion, 2026-12-22
+
+Origin: owner directive on excavated detail. Task: `city-plan`.
+
+1. **Source.** Thompson, *Hesperia* 6 (1937), pp. 218–220 and 223; *Agora* XIV (1972), p. 71, pls. 5, 68a.
+2. **Recorded.** Four rows of soft grey poros, about 40 m long, in line with the temple's east front. Blocks 0.965–2.275 m long, mostly 0.59 m wide, showing 0.25–0.30 m. Rows 1.55–1.60 m apart, each top level with the foot of the row above. Mid fifth century. Thompson has the councillors watch the Panathenaic procession from them.
+3. **Conjectural.** The Stoa of Zeus's builders broke up much of the lowest row. The 9 m missing at its north end, a total length of 38.5 m (measured on pl. 5, where the text gives about 40), the single blocks and the slight fall along the rows are ours.
+4. **Left out.** The undated rock cutting behind the top row.
+5. **Path.** The worn climb to the temple now passes north of the rows.
+6. **Checks.** `test/kolonos-benches.test.mjs`.
+
+## D30 Owner verdicts after second returns, 2026-12-22
+
+Origin: owner, under `D10.6`. Tasks: `acropolis-plan`, `city-plan`, `excavated-homes`.
+
+1. **Accepted as they stand.** The Acropolis plan (`D24`), the Hephaisteion hill (`D26.2`), and the streets and terrace by Simon's house (`D28`).
+2. **Follow-ups, not blockers.** The caves of the Acropolis cliff. New review pictures of the Hephaisteion hill.
+3. **Still open.** Ground paving and planting. The owner will look at it in person before giving a verdict.
+
 ## Adding a decision
 
 Append the next D number, date, origin, affected IDs, exact scope and reason. Link the source, test or review and the tasks to reopen. Identify any superseded ID and preserve what is still valid. Put measurements in the primary register and dated experiments in their own report. Keep active assignments and verdicts in the journal.

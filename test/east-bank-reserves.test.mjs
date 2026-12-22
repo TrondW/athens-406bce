@@ -1,3 +1,4 @@
+import './old-plan.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {residentialPaths} from '../src/city/residential-paths.js';

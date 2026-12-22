@@ -1,29 +1,6 @@
-// Scenic paving, exposed limestone and dry growth on the south terrace.
-// Follow the temple on the inner walk and the circuit wall on the outer
-// one. Keep the earth between them open, including both stair approaches.
-import {courtBlock} from '../city/court-courses.js';
+// Exposed limestone and dry growth on the south terrace. The ground here is
+// earth and fill, unpaved. Keep both stair approaches open.
 import {mulberry32} from '../core/rng.js';
-import {summitPoint,westYaw} from './parthenon-axis.js';
-
-export function* southCourses(){
-  // The outer face of the Parthenon podium reaches local X = -17.825.
-  // Let each row extend slightly past the short eastern return.
-  for(let row=0;row<3;row++){
-    for(let col=-15;col<17;col++){
-      const b=courtBlock(row,col);
-      const [x,z]=summitPoint(-18.15+b.z,b.x);
-      yield {...b,x,z,yaw:westYaw+Math.PI*.5};
-    }
-  }
-  // The bed falls away sharply outside the southwestern corner. End
-  // each row before the ground rolls over into the cliff.
-  for(let row=0;row<3;row++){
-    for(let col=-22+row;col<22-row;col++){
-      const b=courtBlock(row,col);
-      yield {...b,x:b.x,z:45.7+b.z,yaw:0};
-    }
-  }
-}
 
 // Pockets of dust catch in the broken limestone at the margins. Group
 // oats there, leaving room for foot traffic even on the narrower return.

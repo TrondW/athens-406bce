@@ -1,3 +1,6 @@
+import {fantasy} from '../data/period.js';
+import {cutTerrain} from './terrain-holes.js';
+import {drainHoles} from './agora-drain.js';
 import {buildPortModel} from './port-model.js';
 import {refineHarbours,basinSampler} from './harbour-terrain.js';
 import {carveAtticRivers,buildAtticRivers} from './attic-rivers.js';
@@ -14,6 +17,7 @@ import { slopeWalks } from '../city/peripatos-route.js';
 import { hash3, vnoise3 } from '../arch/geom.js';
 import {approachTexture, showApproaches, planSpan, originX, originZ} from '../city/house-approaches.js';
 import {eridanosBed} from './eridanos-bed.js';
+import {cityPlan} from '../city/city-plan.js';
 import {terrainSurface} from './ground-dressing.js';
 import {terrainTiles} from './terrain-tiles.js';
 import {filterStaticCasters} from './tree-batches.js';
@@ -28,7 +32,9 @@ import {
   fract, floor, step, select,
   mx_noise_float, mx_fractal_noise_float,
 } from 'three/tsl';
-import { getCoreGrid, heightAt, normalAt, slopeAt, SEA_LEVEL } from './athens_heightfield.js';
+import { getCoreGrid, heightAt, naturalHeightAt, normalAt, slopeAt, SEA_LEVEL } from './athens_heightfield.js';
+import { rimDistance } from '../data/summit-survey.js';
+import { oldPlan } from '../city/city-plan.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 import {
   buildSeaBathymetryTexture,
@@ -54,7 +60,25 @@ const macroTerrainElevationAt=heightAt;
 
 // The cliff sculpt displaces steep points in X and Z as well as Y.
 // Let slope-side stonework reconstruct just the adjacent terrain faces.
+// The height grid is coarser than the Acropolis wall is thick. Bring the two
+// rows of vertices nearest its face in under the masonry, one at the level of
+// the terrace and one at the foot, so the rock never shows as a row of teeth.
+export function wallRow(x,z){
+  if(oldPlan||x<-172||x>172||z<-128||z>94)return null;
+  const {d,past,foot}=rimDistance(x,z);
+  if(past>0||d>=.15||d<=-4.95)return null;
+  const l=Math.abs(d),outer=d>-2.6,goal=outer?-.9:-2.85;
+  if(l<1e-6)return null;
+  const u=(x-foot[0])/d,v=(z-foot[1])/d;
+  return {x:foot[0]+u*goal,z:foot[1]+v*goal,y:outer?heightAt(foot[0]+u*2.4,foot[1]+v*2.4):heightAt(foot[0]-u*4,foot[1]-v*4)};
+}
+
 export function writeCorePoint(positions,idx,x,z){
+  const row=wallRow(x,z);
+  if(row){
+    positions[idx*3]=row.x;positions[idx*3+1]=row.y;positions[idx*3+2]=row.z;
+    return;
+  }
   let px = x;
   let pz = z;
   let y = terraceCut(x, z, coreVertex(x, z));
@@ -67,7 +91,9 @@ export function writeCorePoint(positions,idx,x,z){
       const sl = slopeAt(x, z, 2.5);
       const wCliff = cpuSmoothstep(0.26, 0.52, sl)
         * cpuSmoothstep(110.0, 118.0, y)
-        * cpuSmoothstep(152.8, 149.2, y);
+        * cpuSmoothstep(152.8, 149.2, y)
+        // A bank raised for a road is earth. Do not carve it as rock.
+        * (x < -170 ? 1 - cpuSmoothstep(.02, .12, heightAt(x, z) - naturalHeightAt(x, z)) : 1);
       if (wCliff > 0.01) {
         // Irregular phase-warped bedding + non-uniform bastions/chimneys synced with sculpt mesh
         const yRel = y - 130.0;
@@ -561,7 +587,7 @@ function createAtticaTerrainMaterial() {
     .mul(mix(float(0.68), float(1.12), groundPbrAo));
   let agoraEarthCol = mix(agoraEarthBase, eyePhotoEarth.mul(mix(float(0.72), float(1.10), groundPbrAo)), fEye.mul(0.42));
   // Subtle damp/dusty AO along Great Drain east curb line so curb-to-earth contact feels grounded (kills razor curb seam in S12!)
-  const agDrainCurbX = float(-397.8).add(wp.z.add(385.0).mul(0.04));
+  const agDrainCurbX = float(-389.6);
   const agDrainContact = float(1.0).sub(smoothstep(float(0.15), float(1.75), abs(wp.x.sub(agDrainCurbX)))).mul(agoraOpenCenter);
   agoraEarthCol = mix(agoraEarthCol, agoraEarthCol.mul(vec3(0.56, 0.50, 0.42)), clamp(agTrodden.mul(0.76).add(agDrainContact.mul(0.44)), 0.0, 0.82));
   agoraEarthCol = mix(agoraEarthCol, color(0xcfbe9e), agDustPool.mul(0.54));
@@ -1291,16 +1317,45 @@ function fractureDepth(strike, yRel) {
   return .77 * Math.min(1, (next - near) * 4) - .45 + .87 * offset;
 }
 
+// The rock below the rest of the circuit wall, continued from the south cliff.
+// It stands down where the caves and the southern sculpt have their own faces.
+function rimWeight(x, z, baseY, sl) {
+  if (oldPlan || x < -146 || x > 170 || z < -122 || z > 66) return 0;
+  const {d, past, foot} = rimDistance(x, z);
+  if (past > 0 || d < -2 || d > 24) return 0;
+  const reach = 9 + 8 * vnoise3(.055 * x, 3, .055 * z);
+  const south = cpuSmoothstep(-34, -22, x) * cpuSmoothstep(12, 19, z);
+  const caves = Math.min(cpuSmoothstep(5, 8.5, Math.hypot(x - 143, z + 10)),
+    foot[1] < -40 ? cpuSmoothstep(-133, -126, x) : cpuSmoothstep(-144, -134, x));
+  return cpuSmoothstep(-2, -1, d) * (1 - cpuSmoothstep(reach, reach + 6, d))
+    * Math.max(cpuSmoothstep(.22, .42, sl), 1 - cpuSmoothstep(5, 9.5, d)) * cpuSmoothstep(111, 117, baseY) * (1 - south) * caves;
+}
+
 export function sampleAcropolisSouthCliffPoint(x, z) {
+  return cliffPoint(x, z);
+}
+
+function cliffPoint(x, z, rim = false) {
   const x0 = -32, x1 = 156, z0 = 14, z1 = 92;
   const tx = (x - x0) / (x1 - x0);
   const tz = (z - z0) / (z1 - z0);
-  const baseY = heightAt(x, z);
-  const sl = slopeAt(x, z, 2.0);
+  // Close to the wall the height grid already climbs to the summit. Read the
+  // slope a little further out and carry it up to the masonry.
+  let qx = x, qz = z, lift = 0;
+  if (rim) {
+    const {d, foot} = rimDistance(x, z), near = 4.2;
+    if (d < near && Math.abs(d) > .02) {
+      qx = foot[0] + (x - foot[0]) / d * near;
+      qz = foot[1] + (z - foot[1]) / d * near;
+      lift = Math.min(6.2, (near - d) * (.85 + 1.1 * vnoise3(.085 * x, 5, .085 * z)));
+    }
+  }
+  const baseY = heightAt(qx, qz) + lift;
+  const sl = slopeAt(qx, qz, 2.0);
   const theatreDist = Math.hypot((x - 93) * 0.94, z - 104);
   const edgeFade = cpuSmoothstep(0.0, 0.06, tx) * cpuSmoothstep(1.0, 0.94, tx)
     * cpuSmoothstep(0.0, 0.06, tz) * cpuSmoothstep(1.0, 0.94, tz);
-  const w = edgeFade
+  const w = rim ? rimWeight(x, z, baseY, sl) : edgeFade
     * cpuSmoothstep(0.24, 0.48, sl)
     * cpuSmoothstep(113.0, 120.0, baseY)
     * cpuSmoothstep(152.8, 149.2, baseY)
@@ -1309,7 +1364,7 @@ export function sampleAcropolisSouthCliffPoint(x, z) {
     // wall and its gutter extend beyond the gravel on the uphill side.
     * (z < 62 ? 1 : cpuSmoothstep(4.8, 8.1, distToPolylineWithTangent(x, z, slopeWalks[0].pts).dist));
 
-  const nrm = normalAt(x, z, 2.0);
+  const nrm = normalAt(qx, qz, 2.0);
   const hLen = Math.hypot(nrm[0], nrm[2]) || 1;
   const outX = nrm[0] / hLen;
   const outZ = nrm[2] / hLen;
@@ -1464,6 +1519,56 @@ export function buildSouthCliffGeometry() {
   return geo;
 }
 
+// One face for each side of the hill the southern sculpt does not cover, on a
+// plain grid that keeps only the cells with rock in them.
+export function buildRimCliffs() {
+  const step = .72, faces = {north: [-134, 126, -122, -34], east: [108, 170, -48, 24], southwest: [-146, -18, 4, 66]};
+  const out = {};
+  for (const [name, [x0, x1, z0, z1]] of Object.entries(faces)) {
+    const n = Math.ceil((x1 - x0) / step), m = Math.ceil((z1 - z0) / step), pts = new Array((n + 1) * (m + 1));
+    for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) {
+      const x = x0 + i * step, z = z0 + j * step;
+      // The north and east faces share the corner at x 117.
+      if (name === 'north' && x > 117.4 || name === 'east' && z < -34 && x < 116.6) continue;
+      const {d, past} = rimDistance(x, z);
+      if (past > 0 || d < -2.2 || d > 25) continue;
+      const p = pts[j * (n + 1) + i] = cliffPoint(x, z, true);
+      if (d < -.8) p.y -= .4 - d;
+    }
+    // Where a column of the rock meets the wall its top could overshoot and
+    // stand up as a thin spike. No point rises far above its neighbours.
+    const raw = pts.map(p => p?.y);
+    for (let k = 0; k < pts.length; k++) {
+      if (!pts[k]) continue;
+      const ring = [-1, 1, -n - 1, n + 1, -n - 2, -n, n, n + 2].map(o => raw[k + o]).filter(y => y !== undefined).sort((a, b) => b - a);
+      if (ring.length > 2) pts[k].y = Math.min(pts[k].y, ring[2] + .9);
+    }
+    const used = new Map(), pos = [], uv = [], index = [];
+    const id = k => {
+      if (!used.has(k)) {
+        used.set(k, pos.length / 3);
+        const p = pts[k];
+        pos.push(p.x, p.y, p.z);
+        uv.push((p.x + 32) / 188, (p.z - 14) / 78);
+      }
+      return used.get(k);
+    };
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+      const a = j * (n + 1) + i, q = [a, a + 1, a + n + 1, a + n + 2];
+      if (q.some(k => !pts[k]) || q.every(k => pts[k].w < .008)) continue;
+      const [b, c, e, f] = q.map(id);
+      index.push(b, e, c, c, e, f);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(index);
+    g.computeVertexNormals();
+    out[name] = g;
+  }
+  return out;
+}
+
 function buildAcropolisCliffCrags() {
   const group = new THREE.Group();
   group.name = 'attic-limestone-cliff-crags';
@@ -1495,7 +1600,7 @@ function buildAcropolisCliffCrags() {
     // Propylaea & West Panathenaic ramp
     if (wx > -238 && wx < -134 && wz > -56 && wz < 10) return false;
     // Athena Nike summit temple
-    if (Math.hypot(wx + 167, wz - 1.5) < 15 && heightAt(wx, wz) > 136) return false;
+    if (Math.hypot(wx + 159.4, wz + 3.2) < 15 && heightAt(wx, wz) > 136) return false;
     // Erechtheion & North summit temples
     if (Math.hypot(wx + 23, wz + 65) < 30) return false;
     return true;
@@ -1560,6 +1665,13 @@ function buildAcropolisCliffCrags() {
   south.castShadow = south.userData.castShadow = south.receiveShadow = true;
   group.add(south);
 
+  if (!oldPlan) for (const [name, geometry] of Object.entries(buildRimCliffs())) {
+    const face = new THREE.Mesh(geometry, karstMat);
+    face.name = 'acropolis-rim-cliff-' + name;
+    face.castShadow = face.userData.castShadow = face.receiveShadow = true;
+    group.add(face);
+  }
+
   // Legacy floating South/SE pancake crags REMOVED (replaced by the continuous real 3D terraced cliff sculpt above!)
   const southCliffGrid = [];
   const seShoulderCrags = [];
@@ -1567,20 +1679,27 @@ function buildAcropolisCliffCrags() {
   // 3. ACROPOLIS NORTH, EAST & FAR-WEST CLIFF REINFORCEMENT (strictly outside South Cliff sculpt bbox -> ZERO 08 upper-left blobs!)
   const rimReinforceArcs = [
     // North cliff overlooking Agora & Klepsydra (V3 & V7)
-    [-125, -72], [-105, -82], [-82, -88], [-58, -90], [-34, -90], [-10, -86], [14, -80], [38, -74], [64, -64], [88, -52],
+    // About four metres out from the surveyed wall.
+    [-122, -72],
+    // Outcrops that hold the caves of Apollo, Zeus and Pan.
+    [-158, -59], [-147.5, -62.5], [-138, -66.5],
+    [-70, -93], [-38, -96], [10, -92], [33, -80], [58, -71], [84, -56],
     // East cliff below Belvedere
-    [116, -34], [128, -14], [132, 6],
+    [124, -40], [139, -11], [142, 6],
     // West / SW cliff ledges strictly west of the South Cliff sculpt (below Nike Bastion & Kimonian wall, V1)
     [-166, 20],
     // Dip in radians and recess in metres, fitted to the displaced
     // cliff triangles. The underside stays buried along the entire lip.
-    [-146, 34, {width:4.8,thickness:3.8,length:9,dip:1.02,sink:2.8}],
-    [-126, 46, {width:4.8,thickness:2.8,length:9,dip:.86,sink:3.8}],
-    [-102, 56, {width:6.4,thickness:2.8,length:7,dip:1.10,sink:4.0}],
-    [-78, 62, {width:6.4,thickness:2.8,length:9,dip:1.26,sink:3.1}],
+    [-138, 17, {width:4.8,thickness:3.4,length:9,dip:.59,sink:1.6}],
+    [-122, 23, {width:4.8,thickness:3.4,length:9,dip:.83,sink:2.2}],
+    [-100, 30, {width:6.4,thickness:3.4,length:7,dip:.89,sink:1.6}],
+    [-78, 38, {width:6.4,thickness:2.8,length:9,dip:.95,sink:2.2}],
   ];
   for (let i = 0; i < rimReinforceArcs.length; i++) {
     const [cx, cz, bedding] = rimReinforceArcs[i];
+    // The continuous rock face replaces the loose outcrops beyond the caves.
+    // Draw their numbers all the same, so the other hills keep their stones.
+    if (!oldPlan && i > 3) { for (let k = 0; k < 6; k++) rnd(); continue; }
     // West of the Apollo cave the old horizontal lip hung 5.3 m above
     // the bank. Follow the dip of the exposed slope down to bedrock.
     const northwest = i === 0;
@@ -1591,7 +1710,7 @@ function buildAcropolisCliffCrags() {
       scaleY: (4.8 + rnd() * 1.4) * (northwest ? 3 : 1),
       scaleZ: (8.2 + rnd() * 1.8) * (northwest ? .82 : 1),
       inwardSink: northwest ? .65 : .46,
-      vertSink: northwest ? .25 : .26,
+      vertSink: northwest ? .27 : .26,
       lean: northwest ? .39 : 0,
       roll: northwest ? .28 : 0,
       maxTop: 148.5,
@@ -1722,7 +1841,10 @@ function buildAcropolisCliffCrags() {
   const extent=talus.boundingSphere.radius+talus.boundingSphere.center.length();
   const clear=boulders.filter(rock=>{
     const {x,z,sx,sy,sz,stream}=rock;
+    // Seat a stone deeper where the ground beside it was levelled.
+    if(Math.abs(heightAt(x,z)-naturalHeightAt(x,z))>.02)rock.y-=.08*sy;
     const reach=extent*Math.max(sx,sy,sz);
+    if(cityPlan().sites.some(s=>Math.hypot(s.x-x,s.z-z)<Math.hypot(s.w,s.d)+reach))return false;
     // The stream builder supplies the low, water-worn rocks. Keep the
     // much larger hillside outcrops off the channel without reseeding.
     if(stream&&distToPolylineWithTangent(x,z,stream.pts).dist<.5*stream.width+reach)return false;
@@ -1802,6 +1924,8 @@ export function buildAtticaTerrainGroup() {
   // Render after buildings/roads (`renderOrder = 4`) so GPU early-Z/HSR rejects ~90% of occluded terrain pixels in streets!
   const macroGeo = buildAtticaBasinGeometry();
   const coreGeo = buildAtticaCoreGeometry();
+  // The drain lies below the square, so the drawn soil is opened over it.
+  if(getCoreGrid().data&&!fantasy)cutTerrain(coreGeo,drainHoles());
   const coreMesh = new THREE.Mesh(coreGeo, terrainMat);
   coreMesh.name = 'terrain-core-2400m';
   coreMesh.castShadow = false;

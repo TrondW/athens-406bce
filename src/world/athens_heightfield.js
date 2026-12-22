@@ -10,7 +10,13 @@ import {cutErechtheionTerrace} from '../arch/erechtheion-plan.js';
 import {cutAsclepieionTerrace} from '../arch/asclepieion.js';
 import {gradeIlissos} from './ilissos-bed.js';
 import {gradeCity} from './city-grading.js';
+import {oldPlan} from '../city/city-plan.js';
+import {shapeRock,levelSummit,shapeCourts,raiseKolonos,terraceTholos,gradeAcropolisWays} from './way-grading.js';
+import {ANCIENT_ROADS} from '../city/athens_master_plan.js';
+import {peripatosMainPts} from '../city/peripatos-line.js';
 import {fantasy} from '../data/period.js';
+import {hephaisteionLevel} from '../arch/hephaisteion.js';
+import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 
 export const SEA_LEVEL = 0.0;
 export let ilissosLevel = () => .145;
@@ -18,6 +24,7 @@ export let ilissosLevel = () => .145;
 let _meta = null;
 let _core = null;  // Float32Array (N*N)
 let _macro = null; // Float32Array (N*N)
+let _natural = null; // the same grid before the quarters were levelled
 let _coreN = 0, _coreHalf = 1200;
 let _macroN = 0, _macroHalf = 15000;
 
@@ -105,11 +112,28 @@ export async function loadAthensTerrain(baseUrl = '') {
   // Carve the real concave Acropolis South Slope hillside bowl for the Theatre of Dionysus!
   sculptTheatreOfDionysusBowl(_core, _coreN, _coreHalf);
   cutAsclepieionTerrace(_core, _coreN, _coreHalf);
-  cutErechtheionTerrace(_core, _coreN, _coreHalf, heightAt);
-  cutSteppedTerraces(_core, _coreN, _coreHalf, PARTHENON_WEST_TERRACES);
+  const finish=()=>{
+    cutSteppedTerraces(_core, _coreN, _coreHalf, TRIPODS_APRON_TERRACES);
+    ilissosLevel=gradeIlissos(_core,_coreN,_coreHalf,heightAt);
+  };
+  const platforms=()=>{
+    cutErechtheionTerrace(_core, _coreN, _coreHalf, heightAt);
+    cutSteppedTerraces(_core, _coreN, _coreHalf, PARTHENON_WEST_TERRACES);
+  };
+  // Keep the slope as it was before the ways and quarters were levelled. The
+  // seeded houses are chosen from it, so they stay where they were.
+  const before=_core.slice();
+  platforms();finish();_natural=_core;_core=before;
+  if(!oldPlan)shapeRock(_core,_coreN,_coreHalf);
+  if(!oldPlan)levelSummit(_core,_coreN,_coreHalf);
+  if(!oldPlan)shapeCourts(_core,_coreN,_coreHalf);
+  if(!oldPlan)raiseKolonos(hephaisteionLevel(heightAt),MONUMENTS_406BCE.hephaisteion)(_core,_coreN,_coreHalf);
+  if(!oldPlan)terraceTholos(MONUMENTS_406BCE.tholos)(_core,_coreN,_coreHalf);
+  platforms();
+  const line=id=>ANCIENT_ROADS.find(r=>r.id===id).pts;
+  if(!oldPlan)gradeAcropolisWays(line('panathenaic_way'),line('peripatos'),peripatosMainPts)(_core,_coreN,_coreHalf);
   if(!fantasy)gradeCity(_core,_coreN,_coreHalf);
-  cutSteppedTerraces(_core, _coreN, _coreHalf, TRIPODS_APRON_TERRACES);
-  ilissosLevel=gradeIlissos(_core,_coreN,_coreHalf,heightAt);
+  finish();
   return _meta;
 }
 
@@ -197,6 +221,12 @@ export function heightAt(x, z) {
     return inCoastalZone(x,z)?coastElevation(x,z,raw):raw;
   }
   return -3.0;
+}
+
+// Height before the quarters were levelled.
+export function naturalHeightAt(x,z){
+  if(!_natural||Math.max(Math.abs(x),Math.abs(z))>_coreHalf*.96)return heightAt(x,z);
+  return sampleBilinear(_natural,_coreN,_coreHalf,x,z);
 }
 
 export function normalAt(x, z, eps = 2.0) {

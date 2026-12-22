@@ -1,4 +1,3 @@
-import {hephaisteionLevel,hephaisteionCourt} from '../arch/hephaisteion.js';
 import {odeionLevel} from '../arch/odeion.js';
 import {courtGrade} from '../arch/civic-courts.js';
 import {circuitRuns} from '../arch/summit-circuit.js';
@@ -31,15 +30,6 @@ export function terraceIvy(ground,rng,place){
     [1,0,[-21.1,21.1]],
   ])for(const bay of bays){
     odeion(nx,nz,bay+rng.range(-.76,.76),rng.range(.56,1.04),rng.range(.32,.65),rng.range(.12,.19));
-  }
-  const {halfWidth,edge}=hephaisteionCourt;
-  const heph=footing(MONUMENTS_406BCE.hephaisteion,hephaisteionLevel(ground)-1.05,halfWidth,edge,place);
-  for(const [side,bays] of [[-1,[-11.9,-3.98,3.98,10.2,13.45]],[1,[-3.9,2.45,5.55,11.95]]]){
-    for(const bay of bays){
-      const short=bay<0;
-      heph(side,0,bay+rng.range(-.19,.19),rng.range(.48,.84),
-        rng.range(.24,short?.36:.64),rng.range(.12,.17),rng.range(.24,.31));
-    }
   }
   for(const bay of [0,8.83,26.5]){
     odeion(0,-1,bay+rng.range(-.56,.56),rng.range(.53,.86),rng.range(.24,.34));

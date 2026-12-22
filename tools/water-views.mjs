@@ -30,7 +30,7 @@ const historical=[
   view('W06','se_fountain_house_basin','Southeast Fountain House · Conjectural nine-spout restoration',[-253.4,-277.6],[-257.6,-274.2],2.05,.95,54,11.4),
   view('W07','ilissos_bank','Ilissos · reconstructed summer bank',[677,414],atX(ilissos,686),2.4,.25,48,16),
   view('W08','agrai_timber','Agrai · proposed timber crossing of the Ilissos',bridge.point(-11,-6),[bridge.x,bridge.z],2.95,1.25,46,16.2),
-  view('W09','agora_great_drain_trough','Agora · fitted open run of the Great Drain',[-401.5,-352],[-402.4,-389],2.1,.2,48,15.2),
+  view('W09','agora_great_drain_mouth','Agora · open mouth of the Great Drain',[-386.6,-361.5],[-387.55,-390],1.7,-.4,48,15.2),
   {id:'W10',file:'w10_phaleron_bay_shoreline.png',title:'W10 · Looking across the Phaleric shore',
     pos:[-3250,48,3450],target:[-4520,0,4680],fov:46,hour:16.4},
   {id:'W11',file:'w11_acropolis_gulf.png',title:'W11 · Southwest from the Acropolis toward the Saronic Gulf',

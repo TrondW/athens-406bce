@@ -36,12 +36,10 @@ export function courtObstacles(site,H,heightAt,id){
   // The double leaves stand proud of the jambs' rebates. Keep the
   // landing outside the frame free to approach from either stair.
   walls.push([0,L/2+.33,2*door,.21]);
-  // The Mint has one narrow return against the fountain house. Simon's
-  // two full treads project 66 cm on each side of the street corner.
+  // The Mint has one narrow return against the fountain house.
   const stairW=Math.min(5.6,Math.max(3.2,W*.34));
   const base=low-1.5,edge=L/2+.665;
   if(id==='mint')walls.push([-.265,0,W+.83,L+1.32,floor-.57]);
-  else if(id==='simon_shoemaker')walls.push([0,0,W+1.352,L+1.312,floor-.57]);
   else {
     // Leave a throat under the flight, including space for the capsule
     // behind the first exposed riser on the way up.
@@ -166,6 +164,5 @@ export function civicCourt(W,L,H){
 export const courtProfiles={
   mint:{H:4.8,variant:'poros',courtyard:true},
   aiakeion:{H:3.2,variant:'poros',courtyard:true},
-  simon_shoemaker:{H:3.6,variant:'mudbrick',courtyard:true},
   zeus_polieus:{H:3.4,variant:'poros',courtyard:true},
 };

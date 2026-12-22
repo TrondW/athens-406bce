@@ -19,12 +19,10 @@ test('only the private Kollytos plot opens and only to its rear approach',async(
   const homes=lots.filter(l=>l.arch===3);
   const open=homes.filter(l=>houseColliders[lots.indexOf(l)].collisionParts);
   assert.deepEqual(open.map(l=>l.id),[courtId]);
-  const [lot]=open,full=houseColliders[lots.indexOf(lot)];
+  const [lot]=open,door=landings.find(p=>!p.front&&Math.hypot(p.plotX-lot.house.x,p.plotZ-lot.house.z)<.01),full=houseColliders[lots.indexOf(lot)];
   assert.equal(lot.role,'home');
   assert.equal(lot.access?.public,false);
-  assert.equal(landings[8190].front,false);
-  assert.equal(landings[8190].plotX,lot.house.x);
-  assert.equal(landings[8190].plotZ,lot.house.z);
+  assert.ok(door);
   assert.deepEqual(full.collisionParts,courtBlocks(lot.house));
   const world=new AthensCollisionWorld();
   world.populateNeighborhoodHouses([full]);

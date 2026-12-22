@@ -404,6 +404,7 @@
       "docs/URBAN_FLORA.md",
       "test/pandroseion-olive.test.mjs",
       "test/olive-stand.test.mjs",
+      "test/olive-crown-profile.test.mjs",
       "test/olive-stand-access.test.mjs"
     ]
   },
@@ -588,7 +589,7 @@
     "priority": 1,
     "critic": "botany",
     "title": "Finish plants, olives and the plant library as one body of work",
-    "criteria": "Merged from planting, olive-model and botanical-library, whose evidence and returned findings carry over. Library: For each asset record taxon, ancient support vs modern analogy, habitat, seasonal state, scale, variation, licence and placement limits. Inspect leaf and branch joins, cutouts, roots and distance transitions. Flag generic stand-ins. Publish placement instructions and the per-asset verdicts. Olives: Check seasonal botany, maturity and habit differences, physical branch joins, ground contact, animation and distance transitions. Verify both sacred and planted trees, preserve placement and access. Review walking motion and document historical limits. Separate broader scene and planting approvals. Planting: Walk courts, worn lanes, fields, sanctuary and river margins. Check August phenology, irrigation, succession, plausible tending, seasonal dryness, roots and animating branches. Keep work surfaces, threshold clearances and sightlines usable. Record coverage and exceptions by district.",
+    "criteria": "Read docs/PLANT_LIBRARY.md (For the botany agent) and D23 first. The library in src/plants is the one place for how plants look. Merged from planting, olive-model and botanical-library, whose evidence and returned findings carry over. Library: For each asset record taxon, ancient support vs modern analogy, habitat, seasonal state, scale, variation, licence and placement limits. Inspect leaf and branch joins, cutouts, roots and distance transitions. Flag generic stand-ins. Publish placement instructions and the per-asset verdicts. Olives: Check seasonal botany, maturity and habit differences, physical branch joins, ground contact, animation and distance transitions. Verify both sacred and planted trees, preserve placement and access. Review walking motion and document historical limits. Separate broader scene and planting approvals. Planting: Walk courts, worn lanes, fields, sanctuary and river margins. Check August phenology, irrigation, succession, plausible tending, seasonal dryness, roots and animating branches. Keep work surfaces, threshold clearances and sightlines usable. Record coverage and exceptions by district.",
     "authors": [
       "flora",
       "olea",
@@ -614,11 +615,30 @@
       "docs/OLIVE_EVIDENCE.md",
       "test/pandroseion-olive.test.mjs",
       "test/olive-stand.test.mjs",
+      "test/olive-crown-profile.test.mjs",
       "test/olive-stand-access.test.mjs",
-      "test/tree-coverage.test.mjs"
-    ],
-    "needs": [
-      "slice-ground"
+      "test/tree-coverage.test.mjs",
+      "docs/PLANT_LIBRARY.md",
+      "src/plants/species.js",
+      "src/plants/scans.js",
+      "src/plants/curtains.js",
+      "src/plants/library.js",
+      "test/plant-models.test.mjs"
+    ]
+  },
+  {
+    "id": "plant-varieties",
+    "priority": 1,
+    "critic": "botany",
+    "title": "Build the missing trees, crops, flowers and varieties",
+    "criteria": "Work down docs/PLANT_TODO.md, most visible first. For each plant: read its source, or keep it conjectural; show its true late August state; build near and far forms in the shared library under D23; update its register row and tick the list. Request planting places on the board. Settle the August cabbage question from Theophrastus 7.1.1 before adding more crops. Matched before and after photographs from tools/plant-study.mjs and on foot in the city. No plant that reached Greece after antiquity.",
+    "inputs": [
+      "docs/PLANT_TODO.md",
+      "docs/PLANT_LIBRARY.md",
+      "data/history/plant-library.psv",
+      "src/plants/library.js",
+      "src/plants/species.js",
+      "test/plant-models.test.mjs"
     ]
   },
   {
@@ -731,6 +751,104 @@
       "src/materials/marble.js",
       "src/materials/gl-finish-shader.js",
       "src/streaming/interior_streamer.js"
+    ]
+  },
+  {
+    "id": "slice-ground-crown",
+    "priority": 1,
+    "critic": "cinema",
+    "title": "Resolve the junction olive crown for slice-ground",
+    "criteria": "Owner-authorized parallel portion of slice-ground under D16. Match the walk76 junction and close approach at native resolution in Chrome with people off and on. Check leaf edges, crown density, trunk positions, distance coverage and motion. Hand matched evidence to the auditor for the route verdict.",
+    "inputs": [
+      "src/world/olive-stand.js",
+      "src/world/olive-stand-pixels.js",
+      "test/olive-stand.test.mjs",
+      "test/olive-crown-profile.test.mjs",
+      "docs/OLIVE_EVIDENCE.md"
+    ]
+  },
+  {
+    "id": "slice-ground-stream",
+    "priority": 1,
+    "critic": "rendering",
+    "title": "Keep civic planting loaded on foot across tile boundaries",
+    "criteria": "Compare continuous travel against a cold start at the same Agora and summit destinations. Verify no vacant tile band on the move, keep queue work bounded and retest matched Chrome views.",
+    "inputs": [
+      "src/world/civic-growth.js",
+      "src/world/civic-ground.js",
+      "test/civic-travel.test.mjs"
+    ]
+  },
+  {
+    "id": "city-plan",
+    "priority": 1,
+    "critic": "construction",
+    "title": "Plan the residential quarters: streets, plots, level ground, public places",
+    "criteria": "D19, D20 and D22. Known places stay on their registered positions. Every planned house fronts a street, no plot overlaps, no wall is buried or hanging, steep lanes are stepped, squares have a purpose. Street-level views in Chrome show no exposed earth through paving, no ragged edge and no plant in a doorway. Compare with ?plan=old for speed and loading.",
+    "inputs": [
+      "src/city/city-plan.js",
+      "src/city/public-places.js",
+      "src/city/stone-streets.js",
+      "src/world/way-grading.js",
+      "src/arch/ramp-forecourt.js",
+      "src/world/city-grading.js",
+      "src/world/blossom.js",
+      "test/city-plan.test.mjs",
+      "src/city/lost-sites.js",
+      "src/city/athens_master_plan.js",
+      "src/city/peripatos-route.js",
+      "test/lost-sites.test.mjs",
+      "docs/coordination/LOSTSITES81.md"
+    ]
+  },
+  {
+    "id": "acropolis-plan",
+    "priority": 1,
+    "critic": "construction",
+    "title": "Put the western Acropolis where Stevens found it",
+    "criteria": "D24. Follow the order of work in ACROPOLIS-STEVENS.md. Propylaea, Nike temple, Promachos and Brauroneion within 3 m of the measured positions, and a second survey plan for the circuit walls. Rows of monuments replace the scattered ones. Nothing later than 406. Reconstructions are labelled. Gate, ramp, forecourt and court walks pass, and the light is baked again. Matched views before and after from the Propylaea porch.",
+    "inputs": [
+      "docs/coordination/ACROPOLIS-STEVENS.md",
+      "docs/coordination/evidence/stevens-plan-fit.py",
+      "src/data/monuments_406bce.js",
+      "src/arch/propylaea.js",
+      "src/arch/summit-circuit.js",
+      "src/world/summit-paving.js",
+      "src/world/summit-votives.js",
+      "src/world/way-grading.js"
+    ]
+  },
+  {
+    "id": "sculpture-craft",
+    "priority": 1,
+    "critic": "construction",
+    "title": "Raise the sculpture and painted ornament of the city",
+    "criteria": "Work in this order: Parthenon pediments, metopes and frieze. Erechtheion maidens and frieze. Hephaisteion metopes, friezes and cult statues. Nike temple frieze and parapet. Athena Promachos, Eponymous Heroes, herms and grave reliefs. Each figure follows its surviving pieces or a cited drawing. Drapery, hands, faces and tool finish read at 1.5 m. Paint and metal fittings follow published traces, and anything else is labelled as interpretation. Works made after 406 stay out. Matched before and after views, frame time and an independent review for each group. Positions belong to acropolis-plan and are not changed here.",
+    "inputs": [
+      "src/world/athens_sculptures.js",
+      "src/arch/pediment-chariots.js",
+      "src/arch/pediment-seating.js",
+      "src/arch/parthenon-relief.js",
+      "src/arch/nike-parapet.js",
+      "src/arch/ornament.js",
+      "ATTRIBUTIONS.md"
+    ]
+  },
+  {
+    "id": "excavated-homes",
+    "priority": 1,
+    "critic": "construction",
+    "title": "Rebuild every excavated home and workshop of 406 from its report",
+    "criteria": "Every excavated building that stood in summer 406 is on its dug position with its published plan, entrances, wells, hearths and workshop fittings. The finds from the building are shown in use. Restored parts are labelled. A visitor can enter through the attested door. No later phase is backdated. Matched views and walk tests.",
+    "inputs": [
+      "data/survey/agora.json",
+      "data/survey/hills.json",
+      "data/survey/east.json",
+      "src/city/areopagus-block.js",
+      "src/city/industrial-houses.js",
+      "src/city/agora-quarters.js",
+      "src/city/kerameikos-z.js",
+      "src/city/hill-sites.js"
     ]
   },
   {

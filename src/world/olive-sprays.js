@@ -1,10 +1,11 @@
 import {station,sideGrowth} from './olive-form.js';
+import {species} from '../plants/species.js';
 import {Vector3} from 'three/webgpu';
 import {mulberry32} from '../core/rng.js';
 
 const up=new Vector3(0,1,0);
 const {sin,cos,PI}=Math;
-const leafTones=[0x566541,0x697549,0x52613e,0x66764f,0x748355,0x495b3e];
+const leafTones=species.olive.leaf;
 
 // Separate the random streams so leaf counts and crops cannot move the
 // woody skeleton. All dimensions are local metres. See OLIVE_EVIDENCE.md.
@@ -21,7 +22,7 @@ export function oliveSprays({vertex,indices,wood,compact}){
     const across=down.clone().cross(up).normalize(),out=down.clone().cross(across);
     const stem=axis.clone().addScaledVector(down,.003);
     wood([foot,foot.clone().lerp(stem,.5).addScaledVector(side,.003),stem],.0012,.0008,3,2);
-    const tint=crop()<.6?0x93a344:0x859438;
+    const tint=species.olive.fruit[crop()<.6?0:1];
     const north=vertex(axis,tint,light*.58);
     const sides=6;
     for(let i=1;i<=4;i++){

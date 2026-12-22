@@ -1,4 +1,5 @@
 import {offeringWater,offerings} from './offerings.js';
+import {species} from '../plants/species.js';
 import {surfaceRelief} from '../materials/relief.js';
 import {sheetTier} from './surface-tier.js';
 // Small botanical details are built once and stay together in a single
@@ -69,8 +70,8 @@ function plants(tableY,groundY,stems) {
     const seed=v(222.862+x,tableY+y,59.97+z);
     const axis=v(s(q)*.85,c(3.71*q),c(q)).normalize();
     const side=axis.clone().cross(up).normalize(), other=axis.clone().cross(side);
-    const red=color([0x912522,0x952117,0xba4222,0x931724][Math.floor(rand()*4)]);
-    const yellow=color(0xefaf53);
+    const red=color(species.pomegranate.rind[Math.floor(rand()*4)]);
+    const yellow=color(species.pomegranate.flush);
     const angle=rand()*tau;
     // Slightly faceted rind and a dimple where the calyx meets the skin.
     grid(14,20,(t,u)=>{
@@ -89,7 +90,7 @@ function plants(tableY,groundY,stems) {
         const b=a+(u-.5)*1.3*(1-.96*t);
         const rad=.006+t*t*.005;
         const p=crown.clone().addScaledVector(side,rad*c(b)).addScaledVector(other,rad*s(b)).addScaledVector(axis,t*end);
-        point(p,color(0x7f3719).lerp(color(0xc58a4a),t*.72));
+        point(p,color(species.pomegranate.crown).lerp(color(0xc58a4a),t*.72));
       });
     }
   }

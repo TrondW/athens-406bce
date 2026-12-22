@@ -1,0 +1,9 @@
+# Southeast lane pit • dating decision
+
+19 December 2026 Pacific • topography taking over from agora-survey at the user’s direction • agora-north-pit-lane/date
+
+**Exclude an open or functioning pit for summer 406 BCE.** Retain the buried record, unchanged search point and 12 m uncertainty. The old hold c12ddc8df81dd2f6 read “The contemporary fill range leaves the covering date uncertain.” The year and finish still remain uncertain. The newer, context-specific dating supports a pre-406 fill. No building, latrine, water supply, drain or cover added. The NE courtyard pit remains a separate unresolved case.
+
+[Research and concordance](PHASE27.md) and independent review by pitjudge27 support this limited decision. Compare Thompson, Hesperia 28 (1959), pp. 101–102, [pl. 21a](https://www.ascsa.edu.gr/uploads/media/hesperia/147341.pdf#page=27), with [Φ-7 pp. 1253–54](https://www.agathe.gr/id/agora/notebookpage/%CE%A6-7-32?size=full), [P 25896](https://www.agathe.gr/id/agora/object/p%2025896) and [M 17:7](https://www.agathe.gr/id/agora/deposit/m%2017%3A7). The grid, slab, house wall and object chain support identification independently of the photograph angle or negative number, which reviewers read differently. Thompson reports 1.10 × 1.70 m inside and depth 1.15 m. Preserve the catalogue’s approximate 2 m irregular length separately. The earlier broad late-fifth date conflicts with the deposit’s ca. 450–425 chronology and no recorded reuse. [Lawall, Hesperia 69 (2000), p. 26 no. 8, fig. 3](https://www.ascsa.edu.gr/uploads/media/hesperia/148365.pdf#page=24) independently discusses the associated pottery. Do not infer an exact closure year from the latest sherd.
+
+Reproduce via the survey generator and the phase27 and pits22-check tests. No visual or inhabited approval. This is a dating decision only.

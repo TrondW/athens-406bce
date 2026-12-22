@@ -3,6 +3,7 @@
 import {DataTexture,RGFormat,RGBAFormat,LinearFilter,LinearMipmapLinearFilter} from 'three';
 import {fieldLayout} from './basin-fields.js';
 import {getCoreGrid} from './athens_heightfield.js';
+import {drawCivicCharts} from './civic-ground.js';
 
 export const coverSpan=8192;
 export function fieldCover(){
@@ -45,7 +46,8 @@ export function fieldCover(){
 
 // Both maps stay fixed during play. Store the finer, smaller camp
 // contact chart in the spare two channels without resampling it.
-// This frees a texture unit for the moving grass contact map.
+// This frees a texture unit for the moving grass contact map. The Agora
+// and summit charts sit in the empty texels below the camp.
 export function fieldAtlas(camp){
   const fields=fieldCover(),{data, width}=fields.image;
   const {width:w,height:h,data:pixels}=camp.image;
@@ -58,6 +60,7 @@ export function fieldAtlas(camp){
     const k=2*(z*w+x),p=4*(z*n+x);
     atlas[p+2]=pixels[k];atlas[p+3]=pixels[k+1];
   }
+  drawCivicCharts(atlas,n);
   fields.image={width:n,height:n,data:atlas};
   fields.format=RGBAFormat;
   fields.name='Attica · barley plots and camp ground';

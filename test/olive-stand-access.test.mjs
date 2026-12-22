@@ -8,7 +8,11 @@ import {loadAthensTerrain,heightAt} from '../src/world/athens_heightfield.js';
 import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
 import {terrainSurface} from '../src/world/ground-dressing.js';
 import {atticaGround} from '../src/world/attica-ground.js';
-import {residentialPaths,directPoints} from '../src/city/residential-paths.js';
+import {residentialPaths as traced,directPoints as traceEnds} from '../src/city/residential-paths.js';
+import {stillWalked} from '../src/city/residential-reserves.js';
+import {inQuarter} from '../src/city/city-plan.js';
+// Trails to houses that gave way to the plan are no longer walked.
+const residentialPaths=traced.filter(stillWalked),directPoints=traceEnds.filter(p=>!inQuarter(...p,12));
 import {offlineMonument} from '../pipeline/monument-models.mjs';
 import {fitOliveWalks} from '../src/world/olive-stand-access.js';
 

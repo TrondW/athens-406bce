@@ -42,7 +42,7 @@ function top(meshes,x,z,y=2){
 }
 
 test('only the selected empty court gets a finish, outside the vessel count',()=>{
-  const twin=plan.lots.find(l=>l.id==='lot-3855--1299');
+  const twin=plan.lots.find(l=>l.arch===12&&l.id!==lot.id&&l.role==='home');
   assert.equal(twin.arch,12);
   const root=new Group(),accepted=new Set();
   assert.equal(addHouseholdWater(root,[twin,lot],{atticaGround,accepted}),0);

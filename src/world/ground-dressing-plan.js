@@ -7,7 +7,7 @@ import {nearFieldPath} from '../city/field-paths.js';
 import {insideWorkshop} from '../city/kiln-plots.js';
 import {agraiApproach,isInsideKerameikosFarmOrKilns,nearItonianOffering} from './field-reserves.js';
 import {RNG} from '../core/rng.js';
-import {atMeliteFork,residentialShoulders,residentialStreet,streetGrass,waysideHerb} from './street-herbs.js';
+import {atMeliteFork,residentialShoulders,residentialStreet,streetGrass,vergePigment,waysideHerb} from './street-herbs.js';
 import {alleyPlanting} from '../city/alley-planting.js';
 import {coastDistance} from '../geo/attic-coast.js';
 
@@ -197,10 +197,10 @@ function sculpt(piece,points,colours) {
     face(stem,right,rib,leaf,.84); face(rib,right,tip,leaf,.94);
     face(stem,rib,left,leaf,.99); face(rib,tip,left,leaf,1.13);
   } else if(kind==='tuft'){
+    const leaf=vergePigment(tone);
     for(let i=0;i<11;i++){
       const angle=i*2.4,u=Math.sin(angle),v=Math.cos(angle);
       const h=rng.range(.059,.183),spread=rng.range(.058,.132),w=rng.range(.005,.012);
-      const leaf=tone<.35?[.072,.237,.043]:tone<.78?[.148,.286,.051]:[.293,.341,.116];
       const a=vertex(u*.021-w*v,-.009,v*.021+w*u),b=vertex(u*.021+w*v,-.009,v*.021-w*u);
       const x=spread*.49*u,z=spread*.49*v;
       const k=vertex(x-w*v,h*.63,z+w*u),l=vertex(x+w*v,h*.63,z-w*u);
@@ -328,7 +328,7 @@ export function buildGroundTile(options) {
     pieces.push(...planEdgeDrifts(options));
     const nearby=nearbySegments(options.ix*TILE,options.iz*TILE);
     const patches=residentialShoulders(options,TILE,nearby,clearance,atEntrance);
-    // One contiguous run for the double-sided flowering crowns. The
+    // One contiguous run for the double-sided herb crowns. The
     // stone fragments keep their own face normals and material.
     for(const p of patches)if(p.kind!=='herb')pieces.push(p);
     firstHerb=pieces.length;
