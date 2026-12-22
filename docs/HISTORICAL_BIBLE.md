@@ -109,6 +109,14 @@ Athens 406 BCE uses a curated, museum-backed prop library so streets, sanctuarie
 3. **Preserve historical purity & provenance (`D02` / `D13`).** Every item added to `artifacts_catalog.json` must be dated `≤ 406 BCE` (or clearly flagged as an earlier Archaic survival) and keep its museum name, accession number, dimensions, CC0/Public Domain rights, and canonical `record` permalink. Placement inside Athens (e.g., placing a CMA *krater* on a Tripods courtyard table) must be treated as **conjectural** context rather than an excavated findspot.
 4. **Use exact physical scale & grounding.** Always load artifacts at their recorded metre scale (`photoTo3d.heightM`), seat base rings flush on supporting furniture/paving/plinths with zero hover or interpenetration, and do not overwrite existing `external_assets/scans/*.glb` SMK cast scans (`method: "existing-3d-scan"`).
 
+## Lost & Unlocated Places from Ancient Texts
+
+Eighteen ancient Athenian landmarks attested in primary texts (≤ 406 BCE or describing earlier/5th-century institutions) lack securely identified surviving ruins — including the **Prytaneion**, **Anakeion**, **Theseion** (distinct from the Hephaisteion), **Leokoreion**, **Stoa of the Herms**, **Pherrephattion**, **Boukoleion**, **Phreatto**, **Palladion**, **Delphinion**, **Eurysakeion**, **Kynosarges**, **Epilykeion**, **Thesmotheteion**, **Thesmophorion**, **Heros Iatros**, **Kodros/Neleus/Basile** (*IG* I³ 84, 418/7 BCE), and the **Semnai Theai**.
+
+- **Registry & sources:** [lost_places_406bce.json](../data/manifests/lost_places_406bce.json) (every entry carries primary ancient citations, status `unlocated`/`disputed`/`vanished`, approximate district, `conjectural-unlocated` placement note, and linked `D18` artifact IDs).
+- **Interactive browser:** [LostPlaces.html](LostPlaces.html) (rebuilt via `node tools/build-lost-places.mjs`).
+- **Ready-to-place conjectural 3D kit:** [lost-places.js](../src/city/lost-places.js) (`buildLeokoreion()`, `buildStoaOfTheHerms()`, `buildPrytaneionHearth()`, `buildPhreattoDock()`), built with `RoundedBoxGeometry` (`D15`) and tagged `userData.conjectural = true` (`D13`). Never present any unlocated placement as `measured`.
+
 ## What enforcement covers
 
 [Regression tests](../test/historical-register.test.mjs) deliberately introduce swapped axes, displaced controls, wrong phases, unsupported measurement claims, broken citations and undeclared LiDAR. Checks compare the live source, registry, GIS and embedded site data and verify every proposed service destination. A passing test establishes internal agreement. Source interpretation, actual geometry, path clearance, daylight, movement, material appearance and historical plausibility still require separate inspection. Record unresolved issues on the [board](coordination/README.md), including a reproduction and the missing evidence.
