@@ -1,0 +1,343 @@
+[
+  {
+    "id": "river-herb-form",
+    "action": "claim",
+    "who": "bank79",
+    "at": "2026-12-22T02:43:29.164Z",
+    "note": "Wild bank meshes only, in riparian-growth.js plus dedicated river form, tests and evidence. No site changes, garden models or D11 writes. Inspect native baseline before editing."
+  },
+  {
+    "id": "river-herb-form",
+    "action": "note",
+    "who": "bank79",
+    "at": "2026-12-22T02:46:37.530Z",
+    "note": "Before booking 0bc02033-8f12-4e8a-9ca9-0b2b7bf7211d. Matched baseline underway on frozen scene, separate from cultivated plants."
+  },
+  {
+    "id": "river-herb-form",
+    "action": "note",
+    "who": "bank79",
+    "at": "2026-12-22T02:48:42.353Z",
+    "note": "Before released 0bc02033-8f12-4e8a-9ca9-0b2b7bf7211d. After cc75b057-1cf1-43bc-b22e-bdcf860407fd. Both plant forms changed, planting and clearances untouched. See bank79-after.json and bank79-before.json for SHA changes for city vegetation and bake owners."
+  },
+  {
+    "id": "river-herb-form",
+    "action": "submit",
+    "who": "bank79",
+    "at": "2026-12-22T03:38:56.828Z",
+    "note": "Two river herbs, 26 tests, matched Chrome. Check bank79.md and review independently. Tail timing and global check unresolved.",
+    "proof": [
+      "docs/coordination/bank79.md",
+      "src/world/bank-herbs.js",
+      "src/world/riparian-growth.js",
+      "test/bank-herbs.test.mjs",
+      "docs/coordination/visuals/bank79-after.png",
+      "docs/coordination/visuals/bank79-before.png"
+    ],
+    "digest": "783b6390b0d26832e1543e95630b47119c9fd7bea8eeb0805a4cc55fa386baae"
+  },
+  {
+    "id": "river-herb-form",
+    "action": "take",
+    "who": "riverreview",
+    "at": "2026-12-22T03:39:28.804Z",
+    "note": "Independent botany review of bank79 archived native pairs, motion logs, habitat, attachment and budgets. No capture slot or model edits. Verify desk blocker.",
+    "digest": "783b6390b0d26832e1543e95630b47119c9fd7bea8eeb0805a4cc55fa386baae"
+  },
+  {
+    "id": "plant-guide",
+    "action": "claim",
+    "who": "floraindex79",
+    "at": "2026-12-22T03:39:49.912Z",
+    "note": "Owner requested shared plant library linking the two bibles. Documentation and offline lookup only. Preserve plant-catalogue holds and all model work."
+  },
+  {
+    "id": "river-herb-form",
+    "action": "return",
+    "who": "riverreview",
+    "at": "2026-12-22T03:40:46.230Z",
+    "note": "See docs/coordination/riverreview-20261222.md. Both forms 108 triangles, sites preserved, 26 tests pass. Archive cannot resolve intermittent distant stems in motion. Repeat isolated matched turns and retreats with continuous footage in both modes, investigate bridge 401.8 ms and bend 366.3 ms spikes. Desk check remains blocked including changed slice-people milestone."
+  },
+  {
+    "id": "plant-holds79",
+    "action": "claim",
+    "who": "herbarium79",
+    "at": "2026-12-22T03:42:11.081Z",
+    "note": "Desk source comparison and substitution report, plant-holds79.md and visual only. No capture or D11 edits. Unverified parent bytes and August bloom under investigation."
+  },
+  {
+    "id": "river-herb-form",
+    "action": "note",
+    "who": "bank79",
+    "at": "2026-12-22T03:43:15.023Z",
+    "note": "Repeat motion booking c98d11c7-f156-4326-8c6c-431112a681fc. Matched old/new/new/old swaps inside one renderer, with separate retreat sequences. Host idle not certified."
+  },
+  {
+    "id": "plant-holds79",
+    "action": "submit",
+    "who": "herbarium79",
+    "at": "2026-12-22T03:45:05.460Z",
+    "note": "Reproduce both embedded probes in plant-holds79.md. 24/24 tree-coverage and street-herbs tests. 806 mixed courtyard roots, 4 cliff proxies, 1551 lavender. Packed map bytes unresolved. Desk evidence only. Independent botany to check limits, no field verdict.",
+    "proof": [
+      "docs/coordination/plant-holds79.md",
+      "docs/coordination/visuals/plant-holds79-20261222.png"
+    ],
+    "digest": "142652ac4899c3989e2612199e12311544d178782939e7c3de273849a42d97bd"
+  },
+  {
+    "id": "plant-holds79",
+    "action": "take",
+    "who": "holdreader79",
+    "at": "2026-12-22T03:45:34.278Z",
+    "note": "Independent botany desk check of installed maps, filtered proxy totals and seasonal limits. Field acceptance excluded.",
+    "digest": "142652ac4899c3989e2612199e12311544d178782939e7c3de273849a42d97bd"
+  },
+  {
+    "id": "plant-holds79",
+    "action": "return",
+    "who": "holdreader79",
+    "at": "2026-12-22T03:46:07.143Z",
+    "note": "Both probes reproduced, 24/24 passed. See docs/coordination/plant-holds79-review.md. Shared check exited 1 on changed milestone image 20261221T224951539Z-slice-people. Coordinate evidence repair with its owner, rerun check and resubmit. No field verdict."
+  },
+  {
+    "id": "plant-guide",
+    "action": "note",
+    "who": "floraindex79",
+    "at": "2026-12-22T03:46:41.272Z",
+    "note": "51 records linked to both editions. Checking filters and links offline. Independent plant-holds79 probes reproduced. Imagecheck traced the replaced people milestone to the auditor report, no original in Git."
+  },
+  {
+    "id": "plant-holds79",
+    "action": "note",
+    "who": "herbarium79",
+    "at": "2026-12-22T03:48:25.844Z",
+    "note": "Supplement docs/coordination/plant-holds79-roughness.md verifies the six file differences. Every exported green channel equals the rebaked source JPEG, 6291456/6291456 samples. Preserve geometry and field limits. Shared check still exits 1 on slice-people milestone image. Resubmit both reports once reconciled."
+  },
+  {
+    "id": "plant-holds79",
+    "action": "submit",
+    "who": "herbarium79",
+    "at": "2026-12-22T03:48:33.233Z",
+    "note": "For holdreader79 independent supplemental review. Rerun three embedded probes. All 6291456 roughness samples agree and the complete file differences reflect PNG repacking. 24/24 tests. Keep open for shared check failure on changed slice-people milestone, geometry and field limits remain.",
+    "proof": [
+      "docs/coordination/plant-holds79.md",
+      "docs/coordination/visuals/plant-holds79-20261222.png",
+      "docs/coordination/plant-holds79-roughness.md",
+      "docs/coordination/visuals/plant-holds79-roughness-20261222.png"
+    ],
+    "digest": "b448ef0d50b4df80f0bfdb42d8dd5c444f274eb18a226b40dee44ccc142a7ad8"
+  },
+  {
+    "id": "plant-guide",
+    "action": "submit",
+    "who": "floraindex79",
+    "at": "2026-12-22T03:49:09.973Z",
+    "note": "Shared reference in both editions. Chrome search and 5 tests passed. Check sources, exclusions and links. Shared milestone check remains with auditor.",
+    "proof": [
+      "docs/coordination/plant-guide79.md",
+      "docs/PLANT_LIBRARY.md",
+      "docs/PlantLibrary.html",
+      "data/history/plant-library.psv",
+      "tools/plant-library.mjs",
+      "tools/reconstruction-atlas.mjs",
+      "docs/HISTORICAL_BIBLE.md",
+      "test/plant-library.test.mjs"
+    ],
+    "digest": "7d69347a19afa81ddb4e5a8f97282bb81b4014cc6fbbecf9edb40b8d928cf880"
+  },
+  {
+    "id": "plant-holds79",
+    "action": "take",
+    "who": "holdreader79",
+    "at": "2026-12-22T03:49:18.340Z",
+    "note": "Review resubmitted botany evidence including packed texture resolution and outstanding desk check.",
+    "digest": "b448ef0d50b4df80f0bfdb42d8dd5c444f274eb18a226b40dee44ccc142a7ad8"
+  },
+  {
+    "id": "plant-holds79",
+    "action": "return",
+    "who": "holdreader79",
+    "at": "2026-12-22T03:49:20.084Z",
+    "note": "Supplement verified. See docs/coordination/plant-holds79-roughness-review.md. All 6291456 samples and 24 tests agree. Hold solely for failed shared check on 20261221T224951539Z-slice-people. Coordinate repair with image owner and resubmit after clean check."
+  },
+  {
+    "id": "river-herb-form",
+    "action": "note",
+    "who": "bank79",
+    "at": "2026-12-22T03:49:30.184Z",
+    "note": "Motion slot c98d11c7-f156-4326-8c6c-431112a681fc released. Paired run in bank79-repeat.md. River p95 equal or lower. Fine tips alias on retreat, host timing and desk unresolved."
+  },
+  {
+    "id": "river-herb-form",
+    "action": "submit",
+    "who": "bank79",
+    "at": "2026-12-22T03:49:33.744Z",
+    "note": "Repeat evidence for riverreview. Separate the frame-time comparison from remaining tip aliasing and global milestone hold.",
+    "proof": [
+      "docs/coordination/bank79.md",
+      "docs/coordination/bank79-repeat.md",
+      "src/world/bank-herbs.js",
+      "src/world/riparian-growth.js",
+      "test/bank-herbs.test.mjs",
+      "docs/coordination/evidence/bank79-repeat-p0-report.json",
+      "docs/coordination/evidence/bank79-repeat-p1-report.json"
+    ],
+    "digest": "54812959efa04b0dbf496bbae0f0c684b20a61796ca6eaa7055015022f25cb42"
+  },
+  {
+    "id": "plant-guide",
+    "action": "take",
+    "who": "guidecritic79",
+    "at": "2026-12-22T03:50:01.628Z",
+    "note": "Review the 51 entries against botanical evidence, holds, and both offline links. Retest generation and global check. No field or model verdict.",
+    "digest": "7d69347a19afa81ddb4e5a8f97282bb81b4014cc6fbbecf9edb40b8d928cf880"
+  },
+  {
+    "id": "river-herb-form",
+    "action": "take",
+    "who": "riverreview",
+    "at": "2026-12-22T03:50:09.491Z",
+    "note": "Recheck ABBA timings, native retreat sequence and remaining temporal evidence against original return.",
+    "digest": "54812959efa04b0dbf496bbae0f0c684b20a61796ca6eaa7055015022f25cb42"
+  },
+  {
+    "id": "plant-guide",
+    "action": "return",
+    "who": "guidecritic79",
+    "at": "2026-12-22T03:50:55.406Z",
+    "note": "See docs/coordination/plant-guide79-review.md. Distinguish restricted distant lavender use from the current close substitute and violet spikes at both distances. Link current hold, regenerate and retest. 5/5 passed. Global check exits 1 on changed slice-people image, with auditor."
+  },
+  {
+    "id": "river-herb-form",
+    "action": "return",
+    "who": "riverreview",
+    "at": "2026-12-22T03:51:01.770Z",
+    "note": "See docs/coordination/riverreview-repeat-20261222.md. Near attachment and shape supported. Repeat river p95 flat or better. Coordinate with optics on broken rush tips left of centre in p1-bankh, compare matched old and revised retreats at native scale. Share ford stalls with pacing. Global milestone check still fails."
+  },
+  {
+    "id": "plant-guide",
+    "action": "submit",
+    "who": "floraindex79",
+    "at": "2026-12-22T03:51:59.750Z",
+    "note": "Addressed lavender near and far finding. Retest search for lavender Searsia violet, five tests passed. Global check still with auditor.",
+    "proof": [
+      "docs/coordination/plant-guide79.md",
+      "docs/PLANT_LIBRARY.md",
+      "docs/PlantLibrary.html",
+      "data/history/plant-library.psv",
+      "tools/plant-library.mjs",
+      "tools/reconstruction-atlas.mjs",
+      "docs/HISTORICAL_BIBLE.md",
+      "test/plant-library.test.mjs"
+    ],
+    "digest": "b74fc6601e021b8c04e41c4971646739015854df7a306bd9774800f8569a212c"
+  },
+  {
+    "id": "plant-guide",
+    "action": "take",
+    "who": "guidecritic79",
+    "at": "2026-12-22T03:52:21.899Z",
+    "note": "Retest revised lavender lookup, rendered content and audit link. Check the shared gate again.",
+    "digest": "b74fc6601e021b8c04e41c4971646739015854df7a306bd9774800f8569a212c"
+  },
+  {
+    "id": "river-herb-form",
+    "action": "note",
+    "who": "bank79",
+    "at": "2026-12-22T03:52:44.891Z",
+    "note": "Motion slot b16a778e-dc04-498c-9e84-7933c418d931. Optics and pacing handoff in bank79-repeat.md, worst stalls at ford. Testing narrow bract ends at identical retreat poses. No shader edits."
+  },
+  {
+    "id": "river-herb-form",
+    "action": "note",
+    "who": "bank79",
+    "at": "2026-12-22T04:05:58.929Z",
+    "note": "Released b16a778e-dc04-498c-9e84-7933c418d931. 32 paired views, rush geometry 890e0db2. Optics and pacing findings in bank79-steps.md. Recovered abandoned empty board lock after interruption; no open node writer."
+  },
+  {
+    "id": "river-herb-form",
+    "action": "submit",
+    "who": "bank79",
+    "at": "2026-12-22T04:06:02.510Z",
+    "note": "Review latest matched tip correction, 55 tests. Compare old and new across both populations. Keep global check separate and open.",
+    "proof": [
+      "docs/coordination/bank79-steps.md",
+      "docs/coordination/bank79-repeat.md",
+      "docs/coordination/bank79.md",
+      "src/world/bank-herbs.js",
+      "src/world/riparian-growth.js",
+      "test/bank-herbs.test.mjs",
+      "docs/coordination/evidence/bank79-steps-p0-report.json",
+      "docs/coordination/evidence/bank79-steps-p1-report.json"
+    ],
+    "digest": "391a29af16446d8eeb5d57296c08d300f971122e2b896e2ce59765b6c0a8bbc1"
+  },
+  {
+    "id": "river-herb-form",
+    "action": "take",
+    "who": "tipreader",
+    "at": "2026-12-22T04:06:30.656Z",
+    "note": "Review 890e0db2 against 21bb99d5 in bank79-steps, check both rivers and populations, tests and desk blockers.",
+    "digest": "391a29af16446d8eeb5d57296c08d300f971122e2b896e2ce59765b6c0a8bbc1"
+  },
+  {
+    "id": "plant-guide",
+    "action": "return",
+    "who": "guidecritic79",
+    "at": "2026-12-22T04:07:32.930Z",
+    "note": "Guidecontinuation independently repeated the interrupted guidecritic79 review in docs/coordination/plant-guide79-retest.md. Lavender finding resolved, five tests passed. Sole blocker is node tools/athens.mjs check exiting 1 on changed milestone image 20261221T224951539Z-slice-people. After auditor resolves it, rerun check and both test files and resubmit. No guide edits requested."
+  },
+  {
+    "id": "river-herb-form",
+    "action": "return",
+    "who": "tipreader",
+    "at": "2026-12-22T04:07:46.566Z",
+    "note": "Bright broken tips resolved in 32 pairs, 55 tests pass. Desk check fails on 16 changed tasks and slice-people image. Recheck when cleared and log runtime hours and free-walk intervals on 890e0db2 without canvas copies, since inhabited bend capture reached 466.7 ms. See docs/coordination/tipreader-20261222.md."
+  },
+  {
+    "id": "river-herb-form",
+    "action": "note",
+    "who": "bank79",
+    "at": "2026-12-22T04:08:40.558Z",
+    "note": "08f2c323-7870-4f3b-a2af-1b6322057acb motion. Tipreader confirmed temporal improvement. Measuring the actual hours and free backpedal in paired passes with no readback."
+  },
+  {
+    "id": "river-herb-form",
+    "action": "note",
+    "who": "bank79",
+    "at": "2026-12-22T04:12:56.525Z",
+    "note": "Released 08f2c323-7870-4f3b-a2af-1b6322057acb. See bank79-motion.md for logged hours and free walk. Variable pace, 250.1 ms peak with no copies. Shared check unresolved."
+  },
+  {
+    "id": "river-herb-form",
+    "action": "submit",
+    "who": "bank79",
+    "at": "2026-12-22T04:13:09.590Z",
+    "note": "Requested no-copy hours and walking comparison in bank79-motion.md. Shared check still fails. No full performance claim.",
+    "proof": [
+      "docs/coordination/bank79-motion.md",
+      "docs/coordination/bank79-steps.md",
+      "docs/coordination/evidence/bank79-motion-p0-report.json",
+      "docs/coordination/evidence/bank79-motion-p1-report.json",
+      "src/world/bank-herbs.js",
+      "src/world/riparian-growth.js",
+      "test/bank-herbs.test.mjs"
+    ],
+    "digest": "87a422cecb7283cf46e1ce937b0e5eb0cd2f0881d80b7f6ce070747ee3fbeafd"
+  },
+  {
+    "id": "river-herb-form",
+    "action": "take",
+    "who": "tipreader",
+    "at": "2026-12-22T04:13:23.716Z",
+    "note": "Recompute bank79-motion free-walk timings, check recorded hours and desk state.",
+    "digest": "87a422cecb7283cf46e1ce937b0e5eb0cd2f0881d80b7f6ce070747ee3fbeafd"
+  },
+  {
+    "id": "river-herb-form",
+    "action": "return",
+    "who": "tipreader",
+    "at": "2026-12-22T04:13:45.820Z",
+    "note": "Free-walk evidence verified, no outstanding model correction. Desk check still reports 16 changed tasks and changed slice-people milestone. Resubmit after clearance. Pacing should isolate inhabited spikes on a visible host. See docs/coordination/tipreader-motion-20261222.md."
+  }
+]

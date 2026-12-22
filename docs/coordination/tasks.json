@@ -367,7 +367,10 @@
       "scene-olympieion",
       "scene-ilissos",
       "scene-lyceum",
-      "scene-roads"
+      "scene-roads",
+      "river-herb-form",
+      "plant-guide",
+      "plant-holds79"
     ],
     "inputs": [
       "docs/CITY_PLAN.md",
@@ -728,6 +731,40 @@
       "src/materials/marble.js",
       "src/materials/gl-finish-shader.js",
       "src/streaming/interior_streamer.js"
+    ]
+  },
+  {
+    "id": "river-herb-form",
+    "priority": 1,
+    "critic": "botany",
+    "title": "Improve wild rush and loosestrife forms on the two riverbanks",
+    "criteria": "Owner requested parallel plant-library refinement outside cultivated plots. Correct two existing bank meshes, verify late summer form and attached flowers at walking scale with matched live Chrome, preserve site lists, clearance and triangle budgets. No expansion of planting zones.",
+    "inputs": [
+      "src/world/riparian-growth.js",
+      "test/riparian-growth.test.mjs",
+      "docs/URBAN_FLORA.md"
+    ]
+  },
+  {
+    "id": "plant-guide",
+    "priority": 1,
+    "critic": "botany",
+    "title": "Link a shared plant reference from both city bible editions",
+    "criteria": "Owner requested a shared plant library. Index current forms, location and evidence, distinguish historical support from analogy and pending work. Preserve the measured catalogue and holds. Verify offline links and lookup.",
+    "inputs": [
+      "docs/HISTORICAL_BIBLE.md",
+      "tools/reconstruction-atlas.mjs",
+      "docs/coordination/BOTANICAL-LIBRARY.md"
+    ]
+  },
+  {
+    "id": "plant-holds79",
+    "priority": 1,
+    "critic": "botany",
+    "title": "Check cached plant source identities and summer proxy restrictions",
+    "criteria": "Separate desk evidence for owner request. Compare installed GLBs with local recipes and parents, trace fruit proxies and August flowering restrictions. Preserve D12 and independent field holds.",
+    "inputs": [
+      "docs/coordination/plant-holds79.md"
     ]
   }
 ]
