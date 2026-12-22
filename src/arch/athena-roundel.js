@@ -175,6 +175,115 @@ function addInnerHardware(parts){
   parts.push(g);
 }
 
+function addOuterLegendDetails(parts){
+  const mb=new MeshBuilder();
+  const zAt=(x,y)=>height(Math.hypot(x,y)/radius);
+
+  // 1. Raised medallion collar + 8 bold writhing snakes framing the central Gorgoneion
+  const medR=0.58;
+  const medRing=new TorusGeometry(medR,0.036,10,48).translate(0,0,zAt(medR,0)+0.018);
+  mb.merge(medRing,null,[0.94,0,0,0]);
+  const haloR=0.72;
+  const haloRing=new TorusGeometry(haloR,0.018,8,48).translate(0,0,zAt(haloR,0)+0.012);
+  mb.merge(haloRing,null,[0.80,0,0,0]);
+
+  for(let k=0;k<8;k++){
+    const a=k*(Math.PI/4)+0.22;
+    const cs=Math.cos(a), sn=Math.sin(a);
+    tube(mb,(t,out)=>{
+      const rr=0.40+0.31*t;
+      const wave=0.065*Math.sin(t*Math.PI*2.2+k*0.9);
+      const x=cs*rr-sn*wave;
+      const y=sn*rr+cs*wave;
+      out[0]=x; out[1]=y;
+      out[2]=zAt(x,y)+0.055+0.045*Math.sin(t*Math.PI);
+    },t=>Math.max(0.012,0.034*(1-0.55*t*t)),10,6,{aux:t=>[0.64+0.30*t,0,0,0]});
+  }
+
+  // 2. Framed outer rim bead & rocky ground-ring framing the Amazonomachy field
+  const rimBead=new TorusGeometry(radius*0.935,0.024,8,64).translate(0,0,zAt(radius*0.935,0)+0.014);
+  mb.merge(rimBead,null,[0.92,0,0,0]);
+  const groundR=radius*0.865;
+  const groundRing=new TorusGeometry(groundR,0.015,6,64).translate(0,0,zAt(groundR,0)+0.009);
+  mb.merge(groundRing,null,[0.68,0,0,0]);
+
+  // 3. Phidias (Plutarch, Pericles 31.4): bald old bearded sculptor directly
+  // below-left of Medusa raising a heavy boulder overhead with both hands.
+  {
+    const cx=-0.30, cy=-1.10;
+    const z0=zAt(cx,cy)+0.015;
+    // Sleek sculpted shoulders framing the lifted boulder (keeping the
+    // underlying metope torso silhouette crisp instead of rounded/bulky).
+    mb.push().translate(cx,cy+0.12,z0+0.042);
+    mb.scale(0.145,0.062,0.042).merge(new SphereGeometry(1,12,8),null,[0.90,0,0,0]);
+    mb.pop();
+    // Bald rounded head + beard
+    mb.push().translate(cx,cy+0.24,z0+0.072);
+    mb.scale(0.078,0.088,0.068).merge(new SphereGeometry(1,12,8),null,[0.98,0,0,0]);
+    mb.pop();
+    mb.push().translate(cx,cy+0.16,z0+0.076);
+    mb.scale(0.060,0.056,0.048).merge(new SphereGeometry(1,10,6),null,[0.74,0,0,0]);
+    mb.pop();
+    // Both arms raised high overhead clutching the boulder
+    for(const s of [-1,1]){
+      tube(mb,(t,out)=>{
+        out[0]=cx+s*(0.11+0.05*Math.sin(Math.PI*t)-0.04*t);
+        out[1]=cy+0.14+0.30*t;
+        out[2]=z0+0.06+0.04*t;
+      },t=>0.030-0.006*t,7,5,{aux:()=>[0.92,0,0,0]});
+    }
+    // Large rugged boulder lifted overhead with both hands
+    mb.push().translate(cx-0.02,cy+0.49,z0+0.095);
+    mb.scale(0.155,0.125,0.092).merge(new SphereGeometry(1,12,8),null,[0.88,0,0,0]);
+    mb.pop();
+  }
+
+  // 4. Pericles (Plutarch, Pericles 31.4): helmeted Athenian warrior directly
+  // below-right of Medusa, right forearm & spear raised obliquely across his face.
+  {
+    const cx=0.30, cy=-1.04;
+    const z0=zAt(cx,cy)+0.015;
+    // Helmeted head with tall Attic crest
+    mb.push().translate(cx,cy+0.26,z0+0.068);
+    mb.scale(0.074,0.086,0.064).merge(new SphereGeometry(1,12,8),null,[0.96,0,0,0]);
+    mb.pop();
+    tube(mb,(t,out)=>{
+      out[0]=cx-0.04+0.10*t;
+      out[1]=cy+0.34+0.08*Math.sin(Math.PI*t)-0.06*t;
+      out[2]=z0+0.07;
+    },t=>0.028*(1-0.4*t),7,5,{aux:()=>[0.92,0,0,0]});
+    // Raised forearm crossing diagonally in front of the face
+    tube(mb,(t,out)=>{
+      out[0]=cx+0.13-0.25*t;
+      out[1]=cy+0.10+0.20*t;
+      out[2]=z0+0.115+0.025*Math.sin(Math.PI*t);
+    },t=>0.032-0.006*t,8,6,{aux:()=>[0.96,0,0,0]});
+    // Diagonal bronze spear gripped across the face/chest
+    tube(mb,(t,out)=>{
+      out[0]=cx-0.26+0.56*t;
+      out[1]=cy+0.02+0.54*t;
+      out[2]=z0+0.125;
+    },()=>0.016,10,5,{aux:()=>[0.98,0,0,0]});
+    // Spearhead tip
+    mb.push().translate(cx+0.31,cy+0.57,z0+0.125);
+    mb.scale(0.032,0.060,0.018).merge(new SphereGeometry(1,8,6),null,[1.0,0,0,0]);
+    mb.pop();
+  }
+
+  const g=mb.geometry();
+  const count=g.attributes.position.count;
+  const finish=new Float32Array(2*count);
+  const aux=g.attributes.aux;
+  for(let i=0;i<count;i++){
+    finish[2*i]=0;
+    finish[2*i+1]=aux?aux.getX(i):0.88;
+  }
+  g.setAttribute('finish',new BufferAttribute(finish,2));
+  g.deleteAttribute('aux');
+  g.computeVertexNormals();
+  parts.push(g);
+}
+
 // Read the original normals before compressing the cast. Flattening first
 // turns even shallow returns into rear-facing walls and draws the edges
 // of hands, limbs and weapons all the way down into the backing.
@@ -225,7 +334,7 @@ export function athenaRoundel(cast,figures){
   }
   field.setAttribute('finish',new BufferAttribute(finish,2));
   const parts=[field],face=gorgoneion(cast);
-  if(face)parts.push(conform(face.scale(2.25,2.25,1.48).translate(0,0,.008)));
+  if(face)parts.push(conform(face.scale(2.68,2.68,1.72).translate(0,0,.014)));
   for(const [id,x,y,h,turn,lean] of composition){
     const piece=figures[id].clone().rotateY(turn);
     piece.computeBoundingBox();
@@ -245,6 +354,7 @@ export function athenaRoundel(cast,figures){
     piece.computeVertexNormals();
     parts.push(conformBack(piece,.042+.068*h));
   }
+  addOuterLegendDetails(parts);
   addInnerHardware(parts);
   return mergeGeometries(parts).applyMatrix4(frame);
 }

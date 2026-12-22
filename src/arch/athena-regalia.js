@@ -384,3 +384,81 @@ export function athenaHelmetCrests() {
   g.applyMatrix4(frame);
   return g;
 }
+
+// ------------------------------------------------------------------ Draped golden sleeve cuffs
+// Classical fluted chiton sleeve cuffs masking the abrupt horizontal right
+// shoulder cut and the pinched left elbow seam left by lowering the Giustiniani
+// substitute's arm. Purely restorative drapery; leaves every scan vertex intact.
+function addFlutedCuff(mb, p0, p1, r0, r1, nFolds = 10, foldAmp = 0.022) {
+  const segs = 12;
+  const ringPts = 28;
+  const axis = new Vector3().subVectors(p1, p0);
+  const up = axis.clone().normalize();
+  const q = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), up);
+  const start = mb.count;
+  const v = new Vector3(), nrm = new Vector3();
+
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    const baseR = r0 + (r1 - r0) * t;
+    const centre = new Vector3().lerpVectors(p0, p1, t);
+    // Slight bell flare near the open lower lip
+    const flare = 1 + 0.08 * Math.pow(t, 2.0);
+    for (let j = 0; j < ringPts; j++) {
+      const a = (j / ringPts) * Math.PI * 2;
+      const flute = Math.sin(a * nFolds + t * 1.4) * foldAmp * (0.4 + 0.6 * t);
+      const r = baseR * flare + flute;
+      v.set(Math.cos(a) * r, 0, Math.sin(a) * r).applyQuaternion(q).add(centre);
+      nrm.set(Math.cos(a), 0, Math.sin(a)).applyQuaternion(q);
+      const ao = 0.62 + 0.30 * (0.5 + 0.5 * Math.sin(a * nFolds + t * 1.4));
+      mb.v(v.x, v.y, v.z, nrm.x, nrm.y, nrm.z, [ao, 0, 0, 0]);
+    }
+    if (i > 0) {
+      const rowA = start + (i - 1) * ringPts;
+      const rowB = start + i * ringPts;
+      for (let j = 0; j < ringPts; j++) {
+        const nj = (j + 1) % ringPts;
+        // Outward-facing CCW winding
+        mb.t(rowA + j, rowB + nj, rowA + nj);
+        mb.t(rowA + j, rowB + j, rowB + nj);
+      }
+    }
+  }
+
+  // Thick rolled hem lip ring seated snugly around the forearm exit at p1
+  const lip = new TorusGeometry(r1 * 1.09, 0.024, 8, 28)
+    .rotateX(Math.PI / 2)
+    .applyQuaternion(q)
+    .translate(p1.x, p1.y, p1.z);
+  mb.merge(lip, null, [0.92, 0, 0, 0]);
+}
+
+export function athenaSleeveCuffs() {
+  const mb = new MeshBuilder();
+  // Left arm draped half-sleeve: smoothly wraps the pinched elbow crease left
+  // by lowering the Giustiniani substitute's forearm so the ivory arm emerges
+  // cleanly from carved golden folds. Right arm keeps its crisp sculpted
+  // shoulder cap & armlet untouched (already clean in v4-right-arm).
+  addFlutedCuff(
+    mb,
+    new Vector3(1.36, 6.26, 0.62),
+    new Vector3(1.74, 5.84, 0.84),
+    0.29,
+    0.22,
+    12,
+    0.022
+  );
+
+  const g = mb.geometry();
+  const count = g.attributes.position.count;
+  const finish = new Float32Array(count * 2);
+  const aux = g.attributes.aux;
+  for (let i = 0; i < count; i++) {
+    finish[2 * i] = 0;
+    finish[2 * i + 1] = aux ? aux.getX(i) : 0.80;
+  }
+  g.setAttribute('finish', new BufferAttribute(finish, 2));
+  g.deleteAttribute('aux');
+  g.computeVertexNormals();
+  return g;
+}
