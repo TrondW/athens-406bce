@@ -40,3 +40,39 @@ General forms follow the Metropolitan Museum essay and the Attic images listed i
 - **Hands and cloth** can touch or cross in the talking clips. Only the times shown were looked at.
 - **Cost.** A dressed person is roughly 27,000 to 35,000 triangles, before shadows. A lighter distant version is needed. No frame rate was measured.
 - Carrying is not made.
+
+# Round two: hair, beards and sandals
+
+21 December 2026, auditor. This replaces the "Hair and age" and "Feet" notes above. Still nothing in the Agora.
+
+`kit-near.jpg` shows twelve head views, drawn at twice the screen resolution and reduced. `kit-wide.jpg` shows the full cast at normal resolution. Rebuild with `pipeline/build_people.py` and `pipeline/greek_kit.py`.
+
+The owner rejected the first version. Its locks were single broad strips with one tone and one normal each, so they looked like leaves. `pipeline/greek_hair.py` now grows them differently:
+
+- **Locks are bundles.** A guide curve runs along the skin, and each root near it grows its own narrow card of fine strands that closes in on the guide towards the tip. Hair gets short and thin at the hairline and beard line.
+- **Light follows the strands.** Each point stores its strand direction, which gives a pale highlight, a wider one in the hair's own colour and some light from behind. Edges use the antialiasing samples in place of a hard cut.
+- **Styles:** youths combed forward from the crown, men brushed back with curls at the nape, elders grey with a longer beard, women's hair waved and drawn back into a fuller cloth bag.
+- **One source head had a modern hairstyle modelled into it.** Only its face is used now, on the other body's skull and ears.
+- **Sandals:** a flat sole with straps (3,264 triangles a pair), weighted to the foot and toe bones.
+
+## Evidence and conjecture
+
+- Youths, seen in photographs of the Parthenon riders: [south frieze](https://commons.wikimedia.org/wiki/File:Cavalcade_south_frieze_Parthenon_BM_n2.jpg), [west frieze](https://commons.wikimedia.org/wiki/File:Cavalcade_west_frieze_Parthenon_BM.jpg).
+- Men brushed back, clear upper cheeks and a long moustache joining the beard: [Getty head, about 440 BCE](https://www.getty.edu/art/collection/object/103TQF). Curls at the nape: [Met herm, 450 to 425 BCE](https://www.metmuseum.org/art/collection/search/255420), which may show a god type.
+- Women's waved, bound hair: [stele of Hegeso](https://en.wikipedia.org/wiki/Grave_Stele_of_Hegeso). The sakkos is in people76 (F).
+- Sandals and barefoot use are in people76 (P, S, D).
+- Conjecture under D13: every length and lock width, the crown whorl, the share of grey, hair colours, the women's centre parting, the bag's cloth and band, and the strap pattern. No Attic source was found for elders' beard length.
+
+## Not finished
+
+- **Cost.** Hair is 21,600 to 25,500 triangles a head and a beard 15,500 to 19,500, about twice the first version or more. This is the close-up version only. Distant versions are required before the Agora. No frame rate was measured.
+- **Files.** Hair and beards take about 15 MB uncompressed.
+- Hair does not move with walking or wind.
+- The elders have young faces. There are no children and one female face.
+- The cloak has a small tear at the shoulder, and a thin cord from the source model shows at the women's necks.
+
+## Independent review
+
+Critic haircritic77 (a separate Sonnet agent) looked at the hair and beards only. It asked for changes twice, then accepted them for a visitor 1 to 2 m away. It judged still frames, not movement. Faults it left open: a pale patch on the youth's cheek below the ear, small flaps where the grafted face meets the ear, a faint flat patch at one elder's temple, a dark beard that looks heavy in profile, no distinct ringlets at the nape, and a hair bag that still sits like a separate cap.
+
+`hair-near.jpg` is the accepted sheet. `kit-near.jpg` is the same picture and replaced the rejected first version.

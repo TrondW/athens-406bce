@@ -5,8 +5,11 @@ Source: external_assets/rocketbox (see ATTRIBUTIONS.md). Output: external_assets
 Clips are shared by every body of one sex. Bone rotations transfer directly
 because all Rocketbox bodies use the same biped. Only the pelvis translates.
 """
-import bpy, glob, json, os
+import bmesh, bpy, glob, json, os, sys
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mathutils import Vector
+from people_fix import dark_points, fit_face, head_triangles
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC, OUT = ROOT + '/external_assets/rocketbox/Assets/', ROOT + '/external_assets/people-web/'
 BODIES = {'man_a': 'Sports_Male_01', 'man_b': 'Sports_Male_03', 'man_c': 'Sports_Male_04', 'woman_a': 'Sports_Female_01'}
@@ -94,11 +97,32 @@ def tone(body):
     return [round(float(x), 4) for x in np.median(skin, 0) ** 2.2]
 
 
-report = {}
+# Name bodies after -- to rebuild those alone and keep the clips.
+ONLY = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+report = json.load(open(OUT + 'people.json')) if ONLY else {}
 for name, body in BODIES.items():
+    if ONLY and name not in ONLY:
+        continue
     fresh()
     arm, new = load(f'{folder(body)}Export/{body}.fbx')
     arm.animation_data_clear()
+    if name == 'man_b':
+        _, extra = load(f"{folder(BODIES['man_a'])}Export/{BODIES['man_a']}.fbx")
+        place = lambda o: np.array([o.matrix_world @ p.co for p in o.data.vertices])
+        o, ref = (next(q for q in objs if q.type == 'MESH') for objs in (new, extra))
+        fixed, folds = fit_face(place(o), head_triangles(o.data), place(ref), head_triangles(ref.data),
+                                dark_points(o.data, bpy.data.images.load(glob.glob(f'{folder(body)}Textures/*_head_color.tga')[0])))
+        back = o.matrix_world.inverted()
+        for p, q in zip(o.data.vertices, fixed):
+            p.co = back @ Vector(q)
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.verts.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=list({f for i in folds for f in bm.verts[i].link_faces}), context='FACES_ONLY')
+        bm.to_mesh(o.data)
+        bm.free()
+        for q in extra:
+            bpy.data.objects.remove(q)
     bpy.ops.object.select_all(action='DESELECT')
     for o in new:
         if o.type == 'MESH':
@@ -107,7 +131,7 @@ for name, body in BODIES.items():
     export(name, export_animations=False, export_image_format='AUTO')
     report[name] = {'source': body, 'skin': tone(body), 'triangles': sum(len(p.vertices) - 2 for o in new if o.type == 'MESH' for p in o.data.polygons)}
 
-for sex, (body, walks, stands) in CLIPS.items():
+for sex, (body, walks, stands) in ({} if ONLY else CLIPS).items():
     for group, clips, step in (('walk', walks, 1), ('stand', stands, 2)):
         fresh()
         scene = bpy.context.scene

@@ -4,9 +4,9 @@
 // Plays each converted body with the shared clips. Used by build_people.py checks.
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {loadDress,clothMaterial,swapHead} from '/src/living/greek-dress.js';
+import {loadDress,clothMaterial,swapHead,hairMaterial,paintHead} from '/src/living/greek-dress.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(1440,810);r.shadowMap.enabled=true;r.toneMapping=T.AgXToneMapping;r.toneMappingExposure=1.3;document.body.append(r.domElement);
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setPixelRatio(devicePixelRatio);r.setSize(1440,810);r.shadowMap.enabled=true;r.toneMapping=T.AgXToneMapping;r.toneMappingExposure=1.3;document.body.append(r.domElement);
 const s=new T.Scene();s.background=new T.Color(0xa9b4bc);s.add(new T.HemisphereLight(0xbfd4ff,0x9a8460,1.6));
 const sun=new T.DirectionalLight(0xffe2b8,4);sun.position.set(5,6,6);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-7,right:7,top:4,bottom:-4});sun.shadow.mapSize.set(4096,4096);sun.shadow.normalBias=.02;s.add(sun);
 const g=new T.Mesh(new T.PlaneGeometry(40,40).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:0xa58f6c}));g.receiveShadow=true;s.add(g);
@@ -19,16 +19,31 @@ const weave=await new T.TextureLoader().loadAsync('/external_assets/people-web/l
 const dress=Object.fromEntries(await Promise.all(['tunic','himation','peplos'].map(async n=>[n,await loadDress(n)])));
 const cord=new T.MeshStandardMaterial({color:0x4a2a18,roughness:.8,side:T.DoubleSide});
 const cloth=(color,border)=>[clothMaterial({color,border,weave}),cord];
-// body, head donor, clip, garment, pose, cloth, border
-const cast=[['man_a','man_b','men/walk','tunic','walk',0xb8a582,0x6d2a1c],['man_a',null,'men/walk','himation','walk',0xe2d8c0,0x5b2333],['woman_a',null,'women/walk','peplos','walk',0xb5562f,0x2c2a45],
-  ['man_a',null,'men/talk','himation','stand',0x8c3b2a,0xd9c79c],['woman_a',null,'women/talk','peplos','stand',0xd0b77c,0x7a2a22],['man_a','man_c','men/listen','tunic','stand',0xded3ba,0x33425c],
-  ['man_a','man_c','men/sit','himation','sit',0xcabf9f,0x4b5a3a],['man_a','man_b','men/sit','tunic','sit',0x7d6a4c,0x7d6a4c]],bodies={},people=[];
+const tex=async(n,flip)=>{const t=await new T.TextureLoader().loadAsync(`/external_assets/people-web/${n}.png`);t.flipY=flip;t.anisotropy=4;t.needsUpdate=true;return t};
+const strands=await tex('locks',true),kit={},mask={};
+const names=['sakkos-woman_a','hair-woman_a','sandals-woman_a','sandals-man_a',...['man_a','man_c'].flatMap(b=>['youth-hair','hair','elder-hair'].map(k=>`${k}-${b}`)),...['man_a','man_b','man_c'].flatMap(b=>['beard','elder-beard'].map(k=>`${k}-${b}`))];
+await Promise.all([...names.map(async n=>{kit[n]=await loadDress(n)}),...['man_a','man_b','man_c','woman_a'].map(async n=>{mask[n]=await tex(n+'-hair',false)})]);
+const leather=[new T.MeshStandardMaterial({color:0x7a5230,roughness:.85}),new T.MeshStandardMaterial({color:0x4d2d18,roughness:.7,side:T.DoubleSide})];
+const DARK=0x33200f,BLACK=0x2b1e14,BROWN=0x4a321f,GREY=0x8f8a80;
+// body, head donor, clip, garment, pose, cloth, border, hair colour, age (youth, adult, elder), sandals
+const cast=[['man_a','man_b','men/walk','tunic','walk',0xb8a582,0x6d2a1c,BLACK,'youth',true],['man_a',null,'men/walk','himation','walk',0xe2d8c0,0x5b2333,BROWN,'adult',true],['woman_a',null,'women/walk','peplos','walk',0xb5562f,0x6d3a28,DARK,'adult',true],
+  ['man_a','man_c','men/talk','himation','stand',0x8c3b2a,0xd9c79c,GREY,'elder',true],['woman_a',null,'women/talk','peplos','stand',0xd0b77c,0x7a2a22,DARK,'adult',true],['man_a','man_c','men/listen','tunic','stand',0xded3ba,0x33425c,DARK,'adult',false],
+  ['man_a',null,'men/sit','himation','sit',0xcabf9f,0x4b5a3a,GREY,'elder',true],['man_a','man_b','men/sit','tunic','sit',0x7d6a4c,0x7d6a4c,BLACK,'adult',false]],bodies={},people=[];
 for(const n of ['man_a','man_b','man_c','woman_a'])bodies[n]=await get(n);
-for(const [i,[b,h,c,name,pose,color,border]] of cast.entries()){
-  const o=clone(bodies[b].scene);if(h)swapHead(o,clone(bodies[h].scene),report[h].skin.map((v,k)=>v/report[b].skin[k]));
+for(const [i,[b,h,c,name,pose,color,border,hair,age,shod]] of cast.entries()){
+  const o=clone(bodies[b].scene);if(h)swapHead(o,clone(bodies[h].scene),report[h].skin.map((v,k)=>v/report[b].skin[k]),h==='man_b');
   const root=new T.Group();root.add(o);s.add(root);
-  let body;o.traverse(m=>{if(m.isSkinnedMesh){m.castShadow=m.receiveShadow=true;m.frustumCulled=false;if(m.material.name==='body')body=m}});
+  let body,head,chest;o.traverse(m=>{if(m.isSkinnedMesh){m.castShadow=m.receiveShadow=true;m.frustumCulled=false;if(m.material.name==='body')body=m;if(m.material.name==='head'){if(m.name==='chest')chest=m;else head=m}}});
+  const who=h??b,woman=b==='woman_a',elder=age==='elder';
   const worn=pose==='walk'?dress[name].walking(cloth(color,border)):dress[name].skinned(pose,cloth(color,border),body,root);
+  const put=(n,m)=>kit[n].skinned('stand',m,body,root);
+  paintHead(head,{mask:mask[who],color:hair,beard:woman||age==='youth'?0:1,elder,shave:age==='youth'?report[who].skin:null});
+  if(chest)paintHead(chest,{mask:mask[b],color:hair,elder,beard:age==='youth'?0:1});
+  const locks=hairMaterial({map:strands,color:elder?0x6f6962:hair,grey:elder?.6:0,greyColor:0xa39c90});
+  if(woman)put('hair-woman_a',[locks,locks]);
+  if(woman)put('sakkos-woman_a',cloth(i===2?0xd9cba6:0x8a3a2a,null).map((m,k)=>k?new T.MeshStandardMaterial({color:border,roughness:.9,side:T.DoubleSide}):m));
+  else{put(`${elder?'elder-':age==='youth'?'youth-':''}hair-${who==='man_b'?b:who}`,[locks,locks]);if(age!=='youth')put(`${elder?'elder-':''}beard-${who}`,[locks,locks])}
+  if(shod){put(`sandals-${b}`,leather);root.position.y=.0095}
   if(pose==='walk')root.add(worn);
   root.position.x=(i-3.5)*1.15;
   if(pose==='sit'){const q=new T.Mesh(new T.BoxGeometry(.42,.46,.36),new T.MeshStandardMaterial({color:0x6b4a2c}));q.position.set(0,.2,-.0);q.castShadow=true;q.name='stool';root.add(q)}
@@ -36,6 +51,7 @@ for(const [i,[b,h,c,name,pose,color,border]] of cast.entries()){
 }
 window.turn=y=>{for(const p of people)p.root.rotation.y=y};
 window.close=i=>{if(i==null){cam.position.set(0,1.5,13);cam.lookAt(0,.9,0)}else{const x=people[i].root.position.x;cam.position.set(x+.5,1.45,3.6);cam.lookAt(x,1,0)}};
+window.look=(i,part,a=.4)=>{const p=people[i];for(const q of people)q.root.visible=q===p;let b;p.o.traverse(n=>{if(n.isBone&&n.name===(part==='head'?'Bip01_Head':'Bip01_L_Foot'))b=n});if(window.bald!=null)p.o.traverse(n=>{if(n.isMesh&&n.geometry.attributes.tangent)n.visible=!window.bald});const v=b.getWorldPosition(new T.Vector3());const d=part==='head'?1.15:1.3;if(part==='head')v.y+=.07;else{v.x-=.08;v.y=.05;v.z+=.05}cam.position.set(v.x+Math.sin(a)*d,v.y+(part==='head'?.06:.75),v.z+Math.cos(a)*d);cam.lookAt(v)};
 window.pose=t=>{for(const p of people){p.mx.setTime(t);if(p.worn.userData.phase)p.worn.userData.phase.value=t/clips[p.c].duration}r.render(s,cam);return r.info.render.triangles};
 // Slip: speed of the lower foot across the ground while the clip moves at its measured speed.
 window.slip=()=>turn(0)||people.filter(p=>/walk|stroll/.test(p.c)).map(p=>{
