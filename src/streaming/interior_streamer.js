@@ -4561,26 +4561,23 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       stoneGeos.push(boxG(sw, subH, stepTread + 0.02, 0, (topY - treadH) - subH * 0.5, sz0 + stepTread * 0.5));
     }
 
-    // Stepped marble/limestone cheek walls (`parotids`) flanking landing and stepping down harmoniously with each tread
+    // D15: East-side cheek-wall coping caps use weathered Attic limestone on non-charted facades;
+    // keep choragos-house-south in trimGeos so all 5 baked choragos.bin light charts match.
+    const eastCoping = charted ? trimGeos : stoneGeos;
     for (const side of [-1, 1]) {
       const cx = side * (stairPlan.landingHalfW + 0.12);
       const landCheekTop = 0.24;
       const landCheekH = landCheekTop - footBottomY;
-      // D15: East-side cheek-wall coping caps use weathered Attic limestone to match the masonry below.
-      stoneGeos.push(
-        boxG(0.22, landCheekH, landingDepth + 0.04, cx, landCheekTop - landCheekH * 0.5, hd + landingDepth * 0.5),
-        boxG(0.28, 0.055, landingDepth + 0.10, cx, landCheekTop + 0.027, hd + landingDepth * 0.5),
-      );
+      stoneGeos.push(boxG(0.22, landCheekH, landingDepth + 0.04, cx, landCheekTop - landCheekH * 0.5, hd + landingDepth * 0.5));
+      eastCoping.push(boxG(0.28, 0.055, landingDepth + 0.10, cx, landCheekTop + 0.027, hd + landingDepth * 0.5));
       for (let si = 0; si < stepCount; si++) {
         const topY = -(si + 1) * stepRise;
         const sz0 = hd + landingDepth + si * stepTread;
         const cheekTop = topY + 0.20;
         const cheekH = Math.max(0.20, cheekTop - footBottomY);
         const sCx = side * (stairPlan.landingHalfW + 0.12 + Math.min(si, 2) * 0.04);
-        stoneGeos.push(
-          boxG(0.22, cheekH, stepTread + 0.02, sCx, cheekTop - cheekH * 0.5, sz0 + stepTread * 0.5),
-          boxG(0.27, 0.05, stepTread + 0.06, sCx, cheekTop + 0.025, sz0 + stepTread * 0.5),
-        );
+        stoneGeos.push(boxG(0.22, cheekH, stepTread + 0.02, sCx, cheekTop - cheekH * 0.5, sz0 + stepTread * 0.5));
+        eastCoping.push(boxG(0.27, 0.05, stepTread + 0.06, sCx, cheekTop + 0.025, sz0 + stepTread * 0.5));
       }
     }
 
@@ -4591,11 +4588,8 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
       if (lw < 0.25) return;
       const lcx = (xMin + xMax) * 0.5;
       const subH = Math.max(0.20, -0.09 - footBottomY);
-      // D15: East-side stoop ledge cap uses weathered Attic limestone.
-      stoneGeos.push(
-        boxG(lw + 0.04, 0.07, depthM + 0.04, lcx, -0.055, hd + depthM * 0.5),
-        boxG(lw, subH, depthM, lcx, -0.09 - subH * 0.5, hd + depthM * 0.5),
-      );
+      eastCoping.push(boxG(lw + 0.04, 0.07, depthM + 0.04, lcx, -0.055, hd + depthM * 0.5));
+      stoneGeos.push(boxG(lw, subH, depthM, lcx, -0.09 - subH * 0.5, hd + depthM * 0.5));
     };
     for(const ledge of porch.ledges)addStoopLedge(...ledge);
   } else {
@@ -4793,13 +4787,14 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     if (leftPierW > 0.05) wallGeos.push(boxG(leftPierW, winH, wt, xMin + leftPierW * 0.5, winCY, wz));
     if (rightPierW > 0.05) wallGeos.push(boxG(rightPierW, winH, wt, xMax - rightPierW * 0.5, winCY, wz));
 
-    const vOff = ((bSeed + (side > 0 ? 5 : 1)) % 7) * 0.055;
-    // Deliberately asymmetric left vs right shutter opening angles (kills mirror-image symmetry on `02`!)
+    const vOff = ((bSeed + (side > 0 ? 5 : 1)) % 7) * 0.11;
+    const flip = ((bSeed + (side > 0 ? 1 : 0)) & 1) === 1;
+    // D13/D15: vary asymmetric shutter swing & open/ajar side per building to break cloned facades.
     addRecessedWindowAssembly({
       cx: wcx, cy: winCY, wallZ: wz, wallThick: wt, faceSign: 1,
       winW, winH, trimGeos:joinery, woodGeos, darkWoodGeos, bronzeGeos,
-      shutterAngL: side < 0 ? (-0.18 - vOff) : (-0.74 - vOff * 0.4),
-      shutterAngR: side < 0 ? (0.86 - vOff * 0.4) : (0.26 + vOff),
+      shutterAngL: flip ? (-0.78 - vOff * 0.55) : (-0.14 - vOff * 0.7),
+      shutterAngR: flip ? (0.20 + vOff * 0.7) : (0.88 - vOff * 0.45),
       alongX: true,
     });
   };
@@ -5048,16 +5043,28 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     // avoiding the un-dimmed interior tavern oilLampPool fog quad in bright daylight.
   }
 
-  // Off-centre Classical Athenian plain painted terracotta votive `pinax` + dried olive sprig on LEFT doorway cheek (ZERO cartoon face!)
-  {
-    const apX = -1.78;
-    const apY = 1.99;
+  // D13/D15: vary doorway votive `pinax` side, height, and clay wash by building so
+  // non-choragos Tripods facades never read as cloned copies.
+  if (spec.id !== 'tripods-kapeleion') {
+    const apSide = (bSeed & 1) ? 1 : -1;
+    const apX = apSide * 1.78 + ((bSeed % 3) - 1) * 0.06;
+    const apY = 1.96 + ((bSeed % 5) - 2) * 0.05;
     const apZ = hd + .026;
     darkWoodGeos.push(
       boxG(0.42, 0.50, 0.055, apX, apY, apZ),
       boxG(0.48, 0.055, 0.095, apX, apY + 0.26, apZ + 0.02),
     );
-    const pinaxMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.43), mats.gorgoneionPlaque);
+    const pinaxTints = {
+      andron_courtyard: 0xdccbb2,
+      pottery_workshop: 0xb87654,
+      bakery: 0xd6b888,
+      olive_press: 0xb6a882,
+      weaver_oikia: 0xcabca6,
+      sculptor_atelier: 0xd4cbc0,
+    };
+    const pMat = mats.gorgoneionPlaque.clone();
+    pMat.color.setHex(pinaxTints[spec.archetype] ?? 0xd0bfa4);
+    const pinaxMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.43), pMat);
     pinaxMesh.position.set(apX, apY, apZ + .0285);
     pinaxMesh.castShadow = false;
     pinaxMesh.userData.castShadow = false;
@@ -5065,7 +5072,10 @@ export function buildEnterableShell(spec, mats, {geometryOnly=false, frontLight=
     g.add(pinaxMesh);
     addTwig(pinaxSprig(bSeed),part=>part.translate(apX,apY,apZ));
   }
-  for(const {x,y,z,w,d,h} of porch.pads)trimGeos.push(boxG(w,h,d,x,y-h/2,z));
+  // D15: weathered Attic limestone pads under porch vessels/props on non-charted facades;
+  // keep choragos-house-south in trimGeos to preserve its 5 baked choragos.bin light charts.
+  const padGeos = charted ? trimGeos : stoneGeos;
+  for(const {x,y,z,w,d,h} of porch.pads)padGeos.push(boxG(w,h,d,x,y-h/2,z));
   for(const {id,pose} of porch.scans)furnish(g,id,pose);
   const {broom}=porch;
   if(broom)addHandWhiskBroom(broom.x,0,broom.z,0,broom.reach,broom.lean,woodGeos,ropeGeos,strawGeos);
