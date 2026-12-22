@@ -57,6 +57,7 @@ uniform sampler2D afPlate;
 uniform vec4 afGrain;
 uniform float afWet, afPaint;
 #ifdef AF_COURT
+  varying vec2 vAfSpan;
   uniform vec4 afPath;
 #endif
 #if defined(AF_CHAMBER) || defined(AF_CAST)
@@ -689,11 +690,11 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     roughnessFactor+=.19*patina;
   }else if(afStyle==4){ // ivory/gilt mask and baked local occlusion
     float ivory=clamp(vAfDetail.z,0.,1.);
-    diffuseColor.rgb=mix(vec3(.825,.44,.101),vec3(.81,.709,.535),ivory);
+    diffuseColor.rgb=mix(vec3(.86,.47,.106),vec3(.95,.86,.69),ivory);
     if(vAfDetail.w<.001)diffuseColor.rgb=vec3(.43,.55,.53);
     colorScale*=.13+.87*vAfDetail.w;
-    roughnessFactor=mix(.295,.49,ivory);
-    metalnessFactor=mix(.86,.025,ivory);
+    roughnessFactor=mix(.265,.33,ivory);
+    metalnessFactor=mix(.89,.03,ivory);
   }else if(afStyle==5){ // margin of the weathered earth shoulder
     float u=vAfUV.x+.09*grain;
     diffuseColor.a*=smoothstep(.03,.18,u)*(1.-smoothstep(.36,.95,u))*.94;
@@ -738,7 +739,11 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     roughnessFactor+=.06*chalk;
   }
   #ifdef AF_COURT
-    vec2 corner=(vec2(.5)-abs(vAfLocal.xz))*vec2(2.4,1.8);
+    #ifdef AF_COURT_CUT
+    vec2 corner=vAfSpan;
+    #else
+    vec2 corner=(vec2(.5)-abs(vAfLocal.xz))*vAfSpan;
+    #endif
     float edge=min(corner.x,corner.y);
     float reach=.046+.11*stain+.065*(1.-smoothstep(.01,.22,length(corner)));
     float silt=1.-smoothstep(.002,reach,edge+.054*grain);
@@ -867,11 +872,13 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
         float bounce=pow(max(0.,dot(ray,vec3(-.745,.18,.642))),13.);
         vec3 opening=vec3(.84,.909,1.)*(1.18*aperture+.56*bounce);
       #endif
-      opening*=mix(1.,.054,ivory);
-      float fill=max(0.,dot(afRoom(N),vec3(-.61,.241,.755)))*mix(.09,.25,ivory);
+      opening*=mix(1.,.085,ivory);
+      float fill=max(0.,dot(afRoom(N),vec3(-.61,.241,.755)))*mix(.11,.34,ivory);
       float visible=.13+.87*vAfDetail.w;
+      vec3 fillTint=mix(vec3(.86,.91,.98),vec3(1.0,.88,.66),ivory);
+      vec3 floorTint=mix(vec3(.085,.040,.014),vec3(.16,.115,.065),ivory);
       totalEmissiveRadiance+=diffuseColor.rgb*visible*visible*daylight*
-        (opening+vec3(.84,.909,1.)*fill+vec3(.075,.036,.012)*max(0.,-N.y));
+        (opening+fillTint*fill+floorTint*max(0.,-N.y));
     #else
       // Distinguish the bearing slabs from the aisle without adding a
       // moulding to the Doric shafts. Both fields follow the actual joints.
@@ -1596,6 +1603,15 @@ const movements={
     // Only the blade adds faster flutter. Shared with the depth pass.
     float sway=.021*sin(afTime*1.31+position.x*.51+position.z*.38)*smoothstep(1.85,4.9,position.y);
     transformed+=vec3(1.,.46,.35)*(sway+gust*max(0.,uv.y));`,
+  // Both ivy and grape curtains hang down from local y=.08. Their
+  // atlas cells differ, so pin by height rather than texture coordinates.
+  hangingLeaf:`
+    vec3 afAnchor=position;
+    #ifdef USE_INSTANCING
+      afAnchor+=instanceMatrix[3].xyz;
+    #endif
+    float sway=sin(afTime*1.27+dot(afAnchor,vec3(.61,.94,.81)));
+    transformed.xz+=vec2(.013,.007)*sway*smoothstep(0.,1.8,.08-position.y);`,
   leaf:`
     vec3 afAnchor=position;
     #ifdef USE_INSTANCING
@@ -1661,8 +1677,14 @@ const featureLayout={
     'vAfLocal=vec3(stepProfile.xy,position.y+stepProfile.y);'],
   houseTimber:['attribute vec2 afBoard;','vec4(0.)',
     'vAfUV=afBoard+fract(mat2(.317,.173,-.143,.467)*instanceMatrix[3].xz);'],
-  court:['','vec4(0.)',`
+  // Measure silt from the real edges of each stone. Whole slabs scale a
+  // unit block, cut ones carry the distance to their nearest joint.
+  courtCut:['attribute vec3 slab; varying vec2 vAfSpan;','vec4(0.,0.,slab.yz)',
+    'vAfSpan=vec2(slab.x,.3);'],
+  court:['varying vec2 vAfSpan;','vec4(0.)',`
+    vAfSpan=vec2(2.4,1.8);
     #ifdef USE_INSTANCING
+      vAfSpan=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz));
       vAfDetail.zw=2.*fract(mat2(.317,.173,-.143,.467)*instanceMatrix[3].xz);
     #endif`],
   clayPanel:['attribute vec3 clayPanel;', 'vec4(clayPanel,fract(dot(instanceMatrix[3].xz,vec2(.317,.173))))'],
@@ -1699,7 +1721,7 @@ const featureLayout={
 };
 
 export function installFinish(material,{kind,data,profile,plate,base,atlas,shared,probe,room,cutBoards=false}) {
-  const basic=!!basicStyles[kind], leaf=kind==='leaf', motion=movements[data==='barley'||data==='stubble'||data==='vendorShade'?data:kind]||'';
+  const basic=!!basicStyles[kind], leaf=kind==='leaf', motion=movements[data==='hangingLeaf'||data==='barley'||data==='stubble'||data==='vendorShade'?data:kind]||'';
   const grass=data==='groundFlora'||data==='stubble'||data==='barley';
   const blossoms=kind==='garden', reverse=data==='gardenBoth';
   const solar=reverse||data==='gardenSun', transfer=solar||data==='transfer';
@@ -1781,8 +1803,8 @@ export function installFinish(material,{kind,data,profile,plate,base,atlas,share
   if(data==='fieldstone')flags+='#define AF_FIELDSTONE\n';
   if(data==='cheek')flags+='#define AF_CHEEK\n';
   if(data==='shaft')flags+='#define AF_COURSES\n#define AF_SHAFT\n';
-  if(data==='court'){
-    flags+='#define AF_COURT\n';
+  if(data==='court'||data==='courtCut'){
+    flags+='#define AF_COURT\n'+(data==='courtCut'?'#define AF_COURT_CUT\n':'');
     const [x,z]=summitPoint(westBay,0),[u,v]=summitPoint(westBay+1,0);
     uniforms.afPath={value:new Vector4(x,z,u-x,v-z)};
   }

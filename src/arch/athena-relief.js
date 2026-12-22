@@ -6,7 +6,7 @@
 import {BufferAttribute,MathUtils,Matrix4,SphereGeometry} from 'three';
 import {MeshBuilder,tube} from './geom.js';
 
-export function gorgoneion(cast){
+export function gorgoneion(cast, { snakes = true } = {}){
   const {position,finish}=cast.attributes,indices=cast.index.array;
   const m=new MeshBuilder(),ids=new Map();
   // Turn the cast's face forward and broaden its cheeks. Sink the cut
@@ -34,15 +34,17 @@ export function gorgoneion(cast){
   m.push().translate(0,0,-.038);
   m.scale(.208,.201,.118).merge(new SphereGeometry(1,16,8),null,[.59,0,0,0]);
   m.pop();
-  for(const sign of [-1,1])for(let j=0;j<6;j++){
-    const angle=.089+.446*j;
-    tube(m,(t,out)=>{
-      const a=angle+.133*Math.sin(Math.PI*t*1.74)+.11*t;
-      const r=.122+.111*t+.008*Math.sin(j*2.7+t*2);
-      out[0]=sign*r*Math.sin(a)-sign*.022*(1-t)*(1-t);
-      out[1]=r*Math.cos(a);
-      out[2]=.013+.058*Math.sin(t*3.2)+.011*Math.sin(j*4+t*6);
-    },t=>t===1 ? .001 : t>.72 ? .018 : .029,8,5,{aux:t=>[.65+.28*t,0,0,0]});
+  if(snakes){
+    for(const sign of [-1,1])for(let j=0;j<6;j++){
+      const angle=.089+.446*j;
+      tube(m,(t,out)=>{
+        const a=angle+.133*Math.sin(Math.PI*t*1.74)+.11*t;
+        const r=.122+.111*t+.008*Math.sin(j*2.7+t*2);
+        out[0]=sign*r*Math.sin(a)-sign*.022*(1-t)*(1-t);
+        out[1]=r*Math.cos(a);
+        out[2]=.013+.058*Math.sin(t*3.2)+.011*Math.sin(j*4+t*6);
+      },t=>t===1 ? .001 : t>.72 ? .018 : .029,8,5,{aux:t=>[.65+.28*t,0,0,0]});
+    }
   }
   const g=m.geometry(),p=g.attributes.position;
   const inlay=new Float32Array(p.count*2);

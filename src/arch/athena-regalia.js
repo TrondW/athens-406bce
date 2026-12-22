@@ -3,43 +3,23 @@
 // conjectural restorations grounded in literary and iconographic testimony
 // rather than surviving fragments of the lost 438/7 BCE cult image:
 //   - Spear (dory): Pausanias 1.24.5-7; upright beside her left shoulder/shield.
-//   - Triple-crested helmet superstructure (central sphinx + flanking griffins/
-//     Pegasoi + sweeping horsehair crests): Pausanias 1.24.5; Varvakeion
+//   - Triple-crested helmet superstructure (central sphinx + flanking Pegasoi
+//     + sweeping combed horsehair crests): Pausanias 1.24.5; Varvakeion
 //     statuette (Athens NM 129), Aspasios gem, and Athenian tetradrachms.
+//   - Draped chiton half-sleeve folds masking the pinched left elbow join
+//     left by lowering the Giustiniani substitute's forearm.
 import {
   BufferAttribute,
   CatmullRomCurve3,
-  CylinderGeometry,
   LatheGeometry,
   Matrix4,
   Quaternion,
-  SphereGeometry,
   TorusGeometry,
-  TubeGeometry,
   Vector2,
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { MeshBuilder, tube } from './geom.js';
-
-function withFinish(geo, ivoryVal, aoFn) {
-  const g = geo.index ? geo : geo.toNonIndexed();
-  g.deleteAttribute('uv');
-  if (!g.attributes.normal) g.computeVertexNormals();
-  const p = g.attributes.position, n = g.attributes.normal;
-  const finish = new Float32Array(p.count * 2);
-  for (let i = 0; i < p.count; i++) {
-    finish[2 * i] = ivoryVal;
-    finish[2 * i + 1] = aoFn ? aoFn(p, n, i) : 0.85;
-  }
-  g.setAttribute('finish', new BufferAttribute(finish, 2));
-  return g;
-}
-
-function normalized(geo, ivoryVal, aoFn) {
-  const g = withFinish(geo, ivoryVal, aoFn);
-  return g.index ? g : g;
-}
+import { MeshBuilder, ellipsoid, surface, tube } from './geom.js';
 
 function appendIndexed(list, geo, ivoryVal, aoVal = 0.85) {
   const g = geo.index ? geo : (() => {
@@ -64,307 +44,7 @@ function appendIndexed(list, geo, ivoryVal, aoVal = 0.85) {
   list.push(g);
 }
 
-// ------------------------------------------------------------------ Spear (dory)
-export function athenaSpear() {
-  const base = new Vector3(2.05, 0.0, -0.58);
-  const top = new Vector3(1.74, 10.65, -0.18);
-  const axis = new Vector3().subVectors(top, base);
-  const len = axis.length();
-  const dir = axis.clone().normalize();
-
-  // Local spear runs along +Y from 0 (sauroter tip on plinth) to len (blade tip).
-  const parts = [];
-
-  // 1. Turned bronze sauroter (butt-spike) + collar moldings (0 .. 0.72 m)
-  const sauroterProfile = [
-    new Vector2(0.002, 0.0),
-    new Vector2(0.022, 0.08),
-    new Vector2(0.036, 0.42),
-    new Vector2(0.048, 0.56),
-    new Vector2(0.068, 0.59),
-    new Vector2(0.068, 0.625),
-    new Vector2(0.052, 0.65),
-    new Vector2(0.058, 0.68),
-    new Vector2(0.047, 0.72),
-  ];
-  appendIndexed(parts, new LatheGeometry(sauroterProfile, 20), 0, (p, n, i) => {
-    const y = p.getY(i);
-    return y < 0.55 ? 0.58 + 0.25 * (y / 0.55) : 0.86;
-  });
-
-  // 2. Main slender shaft with slight classical entasis (0.70 .. len - 0.92 m)
-  const shaftEnd = len - 0.92;
-  const shaftProfile = [];
-  const segs = 14;
-  for (let i = 0; i <= segs; i++) {
-    const t = i / segs;
-    const y = 0.70 + (shaftEnd - 0.70) * t;
-    // Slight swelling around lower third, tapering cleanly toward the socket.
-    const r = 0.046 * (1 - 0.16 * t) + 0.006 * Math.sin(Math.PI * t);
-    shaftProfile.push(new Vector2(r, y));
-  }
-  appendIndexed(parts, new LatheGeometry(shaftProfile, 18), 0, (p, n, i) => {
-    const y = p.getY(i);
-    // Slightly darker patinated gold-wood feel along the shaft so gilt rings pop.
-    return 0.64 + 0.10 * Math.sin(y * 1.4);
-  });
-
-  // 3. Ringed leather/cord grip wrap around Athena's shoulder-reach height (4.3 .. 5.2 m)
-  for (let k = 0; k < 11; k++) {
-    const y = 4.35 + k * 0.082;
-    const ring = new TorusGeometry(0.050, 0.011, 8, 20).rotateX(Math.PI / 2).translate(0, y, 0);
-    appendIndexed(parts, ring, 0, k % 2 ? 0.42 : 0.84);
-  }
-
-  // 4. Decorative gilt ferrule bands along the shaft
-  for (const y of [2.15, 2.26, 6.45, 6.56, 8.35, 8.46]) {
-    const band = new CylinderGeometry(0.055, 0.055, 0.055, 20).translate(0, y, 0);
-    appendIndexed(parts, band, 0, 0.92);
-    for (const dy of [-0.03, 0.03]) {
-      const bead = new TorusGeometry(0.056, 0.009, 6, 20).rotateX(Math.PI / 2).translate(0, y + dy, 0);
-      appendIndexed(parts, bead, 0, 0.96);
-    }
-  }
-
-  // 5. Socketed spearhead collar (shaftEnd - 0.08 .. shaftEnd + 0.24)
-  const socketProfile = [
-    new Vector2(0.038, shaftEnd - 0.08),
-    new Vector2(0.062, shaftEnd - 0.04),
-    new Vector2(0.066, shaftEnd + 0.01),
-    new Vector2(0.054, shaftEnd + 0.04),
-    new Vector2(0.060, shaftEnd + 0.16),
-    new Vector2(0.046, shaftEnd + 0.24),
-  ];
-  appendIndexed(parts, new LatheGeometry(socketProfile, 20), 0, 0.92);
-
-  // 6. Sculpted leaf-shaped spearhead blade with crisp central midrib (shaftEnd + 0.22 .. len)
-  const bladeH = len - (shaftEnd + 0.22);
-  const mb = new MeshBuilder();
-  const rows = 14;
-  for (let i = 0; i <= rows; i++) {
-    const t = i / rows;
-    const y = shaftEnd + 0.22 + bladeH * t;
-    // Leaf profile: broad shoulder at ~26%, tapering to a sharp point.
-    const w = t < 0.28
-      ? 0.042 + 0.095 * Math.sin((t / 0.28) * Math.PI * 0.5)
-      : 0.137 * Math.pow(1 - (t - 0.28) / 0.72, 1.18);
-    const thick = (1 - 0.78 * t) * 0.036 + 0.004;
-    const halfW = Math.max(0.003, w);
-    // Diamond cross-section: left edge, front midrib, right edge, back midrib.
-    const baseId = mb.count;
-    mb.v(-halfW, y, 0, -1, 0, 0, [0.96, 0, 0, 0]);
-    mb.v(0, y, thick, 0, 0, 1, [0.99, 0, 0, 0]);
-    mb.v(halfW, y, 0, 1, 0, 0, [0.96, 0, 0, 0]);
-    mb.v(0, y, -thick, 0, 0, -1, [0.92, 0, 0, 0]);
-    if (i > 0) {
-      const p0 = baseId - 4;
-      for (let k = 0; k < 4; k++) {
-        const nk = (k + 1) % 4;
-        mb.t(p0 + k, p0 + nk, baseId + nk);
-        mb.t(p0 + k, baseId + nk, baseId + k);
-      }
-    }
-  }
-  const bladeGeo = mb.geometry();
-  bladeGeo.computeVertexNormals();
-  const bladeAux = bladeGeo.attributes.aux;
-  const bladeFinish = new Float32Array(bladeGeo.attributes.position.count * 2);
-  for (let i = 0; i < bladeGeo.attributes.position.count; i++) {
-    bladeFinish[2 * i] = 0;
-    bladeFinish[2 * i + 1] = bladeAux ? bladeAux.getX(i) : 0.94;
-  }
-  bladeGeo.setAttribute('finish', new BufferAttribute(bladeFinish, 2));
-  bladeGeo.deleteAttribute('aux');
-  parts.push(bladeGeo);
-
-  const spear = mergeGeometries(parts);
-  const q = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), dir);
-  const frame = new Matrix4().makeRotationFromQuaternion(q).setPosition(base);
-  spear.applyMatrix4(frame);
-  return spear;
-}
-
-// ------------------------------------------------------------------ Helper: feathered wing
-function addWing(mb, side, ox, oy, oz, scale = 1) {
-  // Primary sweeping crescent wing built from 7 layered tapered plumes.
-  for (let f = 0; f < 7; f++) {
-    const u = f / 6;
-    const len = (0.36 - 0.14 * u) * scale;
-    const rise = (0.28 - 0.22 * u) * scale;
-    const back = (-0.28 - 0.08 * (1 - u)) * scale;
-    const spread = side * (0.04 + 0.11 * Math.sin(u * Math.PI * 0.85)) * scale;
-    tube(mb, (t, out) => {
-      out[0] = ox + spread * (0.35 + 0.95 * t);
-      out[1] = oy + (rise * t + 0.07 * scale * Math.sin(Math.PI * t)) * (1 - 0.12 * u);
-      out[2] = oz + back * t - 0.05 * scale * t * t;
-    }, t => Math.max(0.005 * scale, (0.030 - 0.006 * u) * scale * (1 - 0.72 * t * t)), 7, 5, {
-      aux: t => [0.76 + 0.20 * t, 0, 0, 0],
-    });
-  }
-}
-
-// ------------------------------------------------------------------ Helper: sphinx / griffin body
-function addBeast(mb, ox, oy, oz, scale = 1, isSphinx = false) {
-  // Crouching haunches -> arched torso -> upright neck -> proud head.
-  tube(mb, (t, out) => {
-    out[0] = ox;
-    out[1] = oy + scale * (0.04 + 0.12 * Math.sin(t * Math.PI * 0.75) + 0.19 * Math.pow(t, 2.2));
-    out[2] = oz + scale * (-0.18 + 0.42 * t);
-  }, t => scale * (0.078 + 0.022 * Math.sin(Math.PI * t) - 0.024 * Math.pow(t, 2)), 10, 7, {
-    aux: t => [0.72 + 0.20 * t, 0, 0, 0],
-  });
-
-  // Head
-  const headR = (isSphinx ? 0.068 : 0.056) * scale;
-  mb.push().translate(ox, oy + 0.34 * scale, oz + 0.23 * scale);
-  mb.scale(headR, headR * 1.12, headR * (isSphinx ? 1.05 : 1.25))
-    .merge(new SphereGeometry(1, 10, 8), null, [isSphinx ? 0.90 : 0.88, 0, 0, 0]);
-  mb.pop();
-
-  // Snout / beak hint for flanking Pegasoi / griffins
-  if (!isSphinx) {
-    tube(mb, (t, out) => {
-      out[0] = ox;
-      out[1] = oy + (0.335 - 0.025 * t) * scale;
-      out[2] = oz + (0.26 + 0.08 * t) * scale;
-    }, t => Math.max(0.008 * scale, 0.032 * scale * (1 - 0.65 * t)), 4, 5, {
-      aux: () => [0.92, 0, 0, 0],
-    });
-  }
-
-  // Paired forelegs bracing on the helmet crown
-  for (const s of [-1, 1]) {
-    tube(mb, (t, out) => {
-      out[0] = ox + s * 0.052 * scale;
-      out[1] = oy + scale * (0.16 * (1 - t) + 0.015);
-      out[2] = oz + scale * (0.15 + 0.12 * t);
-    }, t => scale * (0.026 - 0.006 * t), 5, 5, {
-      aux: () => [0.74, 0, 0, 0],
-    });
-    // Curled haunch / hind leg
-    tube(mb, (t, out) => {
-      out[0] = ox + s * 0.062 * scale;
-      out[1] = oy + scale * (0.075 * Math.sin(Math.PI * t) + 0.02);
-      out[2] = oz + scale * (-0.16 + 0.13 * t);
-    }, t => scale * (0.034 - 0.008 * t), 5, 5, {
-      aux: () => [0.70, 0, 0, 0],
-    });
-    addWing(mb, s, ox + s * 0.055 * scale, oy + 0.17 * scale, oz + 0.02 * scale, scale * (isSphinx ? 1.15 : 0.92));
-  }
-}
-
-// ------------------------------------------------------------------ Helper: fluted horsehair crest
-function addHorsehairCrest(mb, ox, baseY, baseZ, radiusZ, radiusY, thickness, dropBack, nRibs = 28) {
-  // Arching crescent plume made of a solid inner spine plus fluted radial ribs
-  // so light rakes cleanly across individual strands from aisle distance.
-  const steps = 26;
-  const startA = -0.32;
-  const endA = Math.PI + dropBack;
-  const curvePts = [];
-  for (let i = 0; i <= steps; i++) {
-    const u = i / steps;
-    const a = startA + (endA - startA) * u;
-    const z = baseZ + Math.cos(a) * radiusZ * (a > Math.PI ? 1.06 : 1.0);
-    const y = baseY + Math.sin(a) * radiusY;
-    curvePts.push(new Vector3(ox, y, z));
-  }
-  const spline = new CatmullRomCurve3(curvePts);
-
-  // Inner gilded crest-holder saddle rail
-  tube(mb, (t, out) => {
-    const p = spline.getPoint(t);
-    out[0] = p.x;
-    out[1] = baseY + (p.y - baseY) * 0.56;
-    out[2] = baseZ + (p.z - baseZ) * 0.56;
-  }, t => thickness * (0.76 - 0.24 * Math.abs(t - 0.5)), 20, 6, {
-    aux: () => [0.92, 0, 0, 0],
-  });
-
-  // Solid continuous inner crescent blade core so the horsehair plume reads
-  // dense and unified (never spiky gaps) from front and three-quarter angles.
-  const bladeSegs = 28;
-  const bladeStart = mb.count;
-  for (let i = 0; i <= bladeSegs; i++) {
-    const u = i / bladeSegs;
-    const a = startA + (endA - startA) * u;
-    const cosA = Math.cos(a), sinA = Math.sin(a);
-    const ribScale = a > Math.PI ? 1.06 : 1.0;
-    const rOutZ = radiusZ * ribScale * 0.99;
-    const rInZ = rOutZ * 0.54;
-    const rInY = radiusY * 0.54;
-    const drop = a > Math.PI ? 0.14 * (a - Math.PI) : 0;
-    const yIn = baseY + rInY * sinA;
-    const zIn = baseZ + rInZ * cosA;
-    const yOut = baseY + radiusY * 0.99 * sinA - drop;
-    const zOut = baseZ + rOutZ * cosA;
-    const halfT = thickness * (0.46 + 0.18 * Math.sin(Math.PI * u));
-    const nx = -1, ny = 0, nz = 0;
-    // 4 verts per station: left-in, left-out, right-in, right-out
-    mb.v(ox - halfT, yIn, zIn, nx, ny, nz, [0.78, 0, 0, 0]);
-    mb.v(ox - halfT * 0.25, yOut, zOut, nx, ny, nz, [0.90, 0, 0, 0]);
-    mb.v(ox + halfT, yIn, zIn, -nx, ny, nz, [0.78, 0, 0, 0]);
-    mb.v(ox + halfT * 0.25, yOut, zOut, -nx, ny, nz, [0.90, 0, 0, 0]);
-    if (i > 0) {
-      const p0 = bladeStart + (i - 1) * 4;
-      const c0 = bladeStart + i * 4;
-      // Left face
-      mb.t(p0, p0 + 1, c0 + 1); mb.t(p0, c0 + 1, c0);
-      // Right face
-      mb.t(p0 + 2, c0 + 3, p0 + 3); mb.t(p0 + 2, c0 + 2, c0 + 3);
-      // Outer crest edge cap
-      mb.t(p0 + 1, p0 + 3, c0 + 3); mb.t(p0 + 1, c0 + 3, c0 + 1);
-    }
-  }
-
-  // Sweeping outer crest fan: tapered fluted ribs wrapping the solid blade core.
-  for (let i = 0; i < nRibs; i++) {
-    const u = i / (nRibs - 1);
-    const a = startA + (endA - startA) * u;
-    const cosA = Math.cos(a), sinA = Math.sin(a);
-    const ribScale = a > Math.PI ? 1.06 : 1.0;
-    const rOutZ = radiusZ * ribScale;
-    const rInZ = rOutZ * 0.54;
-    const rInY = radiusY * 0.54;
-    const taper = 0.72 + 0.28 * Math.sin(Math.PI * u);
-    const rThick = thickness * (0.48 + 0.28 * Math.sin(Math.PI * u));
-    tube(mb, (t, out) => {
-      const f = 0.0 + 1.0 * t;
-      const sway = 0.018 * Math.sin(t * Math.PI) * (i % 2 ? 1 : -1);
-      out[0] = ox + sway * 0.25;
-      out[1] = baseY + (rInY + (radiusY - rInY) * f) * sinA - (a > Math.PI ? 0.14 * t * (a - Math.PI) : 0);
-      out[2] = baseZ + (rInZ + (rOutZ - rInZ) * f) * cosA;
-    }, t => Math.max(0.006, rThick * taper * (1 - 0.42 * t)), 6, 5, {
-      aux: t => [0.56 + 0.36 * t + 0.04 * (i % 2), 0, 0, 0],
-    });
-  }
-}
-
-// ------------------------------------------------------------------ Triple-crested helmet superstructure
-export function athenaHelmetCrests() {
-  const mb = new MeshBuilder();
-
-  // Base saddle plate seated gently into the upper helmet dome (cast-local).
-  // Measured crown centre in node probe: [-0.03, 10.025, 0.378], maxY = 10.107.
-  // Align with Athena's turned head yaw (~0.32 rad matching refineIvory).
-  const saddle = new CylinderGeometry(0.14, 0.22, 0.08, 16).translate(0, 0.0, 0);
-  mb.merge(saddle, null, [0.90, 0, 0, 0]);
-
-  // Central Sphinx seated atop the helmet midline supporting the tall central crest.
-  addBeast(mb, 0, 0.01, -0.02, 1.08, true);
-
-  // Flanking winged Pegasoi / griffins supporting the two lateral crests.
-  for (const s of [-1, 1]) {
-    addBeast(mb, s * 0.31, -0.10, -0.05, 0.78, false);
-  }
-
-  // Tall central sweeping horsehair crest + two flanking lateral crests.
-  // Total crest peak ~ 9.95 + 1.00 = 10.95 m (cast-local), leaving ~0.70 m below
-  // the coffered cella ceiling at 11.65 m cast-local!
-  addHorsehairCrest(mb, 0, 0.20, -0.08, 0.68, 0.80, 0.068, 0.56, 32);
-  for (const s of [-1, 1]) {
-    addHorsehairCrest(mb, s * 0.30, 0.06, -0.10, 0.50, 0.64, 0.048, 0.44, 24);
-  }
-
+function finalizeGoldBuilder(mb, recomputeNormals = false) {
   const g = mb.geometry();
   const count = g.attributes.position.count;
   const finish = new Float32Array(count * 2);
@@ -375,90 +55,828 @@ export function athenaHelmetCrests() {
   }
   g.setAttribute('finish', new BufferAttribute(finish, 2));
   g.deleteAttribute('aux');
-  g.computeVertexNormals();
+  if (recomputeNormals) g.computeVertexNormals();
+  return g;
+}
 
-  // Place firmly seated on measured helmet crown, aligned to head yaw (0.32 rad).
+// ------------------------------------------------------------------ Spear (dory)
+export function athenaSpear() {
+  const base = new Vector3(2.05, 0.0, -0.58);
+  const top = new Vector3(1.74, 10.65, -0.18);
+  const axis = new Vector3().subVectors(top, base);
+  const len = axis.length();
+  const dir = axis.clone().normalize();
+
+  const parts = [];
+
+  // 1. Grounded 4-faceted pyramidal bronze sauroter (butt-spike, 0.00 .. 0.56 m)
+  {
+    const mb = new MeshBuilder();
+    const sRows = 8;
+    const corners = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+    const rAt = t => 0.009 + 0.036 * Math.pow(t, 0.86);
+    for (let f = 0; f < 4; f++) {
+      const [ax, az] = corners[f];
+      const [bx, bz] = corners[(f + 1) % 4];
+      const fBase = mb.count;
+      const nx = (ax + bx) * 0.7071, nz = (az + bz) * 0.7071;
+      for (let i = 0; i <= sRows; i++) {
+        const t = i / sRows;
+        const y = 0.56 * t;
+        const r = rAt(t);
+        const aoA = 0.44 + 0.36 * t + (f % 2 ? 0.04 : -0.04);
+        mb.v(ax * r, y, az * r, nx, -0.06, nz, [aoA, 0, 0, 0]);
+        mb.v(bx * r, y, bz * r, nx, -0.06, nz, [aoA + 0.05, 0, 0, 0]);
+        if (i > 0) {
+          const p0 = fBase + (i - 1) * 2;
+          const c0 = fBase + i * 2;
+          // Outward-facing CCW winding around +Y (ax,az -> bx,bz goes CCW around +Y)
+          mb.t(p0, c0 + 1, p0 + 1);
+          mb.t(p0, c0, c0 + 1);
+        }
+      }
+    }
+    const c0 = mb.v(0, 0, 0, 0, -1, 0, [0.30, 0, 0, 0]);
+    const r0 = rAt(0);
+    const ring = corners.map(([cx, cz]) => mb.v(cx * r0, 0, cz * r0, 0, -1, 0, [0.36, 0, 0, 0]));
+    for (let f = 0; f < 4; f++) mb.t(c0, ring[(f + 1) % 4], ring[f]);
+    parts.push(finalizeGoldBuilder(mb, false));
+  }
+
+  // Turned gilt collar transition above the sauroter (0.55 .. 0.76 m)
+  const collarProfile = [
+    new Vector2(0.040, 0.55),
+    new Vector2(0.060, 0.575),
+    new Vector2(0.066, 0.605),
+    new Vector2(0.052, 0.635),
+    new Vector2(0.060, 0.665),
+    new Vector2(0.056, 0.695),
+    new Vector2(0.047, 0.76),
+  ];
+  appendIndexed(parts, new LatheGeometry(collarProfile, 24), 0, (p, n, i) => {
+    const y = p.getY(i);
+    return y < 0.62 ? 0.90 : 0.78 + 0.14 * Math.sin((y - 0.62) * 30);
+  });
+
+  // 2. Main slender shaft with classical entasis & dark burnished bronze/ash patina
+  const shaftEnd = len - 0.94;
+  const shaftProfile = [];
+  const segs = 18;
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    const y = 0.74 + (shaftEnd - 0.74) * t;
+    const r = 0.045 * (1 - 0.17 * t) + 0.006 * Math.sin(Math.PI * t);
+    shaftProfile.push(new Vector2(r, y));
+  }
+  appendIndexed(parts, new LatheGeometry(shaftProfile, 20), 0, (p, n, i) => {
+    const y = p.getY(i);
+    return 0.40 + 0.07 * Math.sin(y * 1.9);
+  });
+
+  // 3. Sculpted leather & gilt-wire grip binding (4.30 .. 5.24 m)
+  for (const gy of [4.29, 5.25]) {
+    const guard = new LatheGeometry([
+      new Vector2(0.046, gy - 0.035),
+      new Vector2(0.062, gy - 0.012),
+      new Vector2(0.064, gy + 0.012),
+      new Vector2(0.048, gy + 0.035),
+    ], 22);
+    appendIndexed(parts, guard, 0, 0.96);
+  }
+  for (let k = 0; k < 13; k++) {
+    const y = 4.35 + k * 0.070;
+    const ring = new TorusGeometry(0.049, 0.0115, 10, 22).rotateX(Math.PI / 2).translate(0, y, 0);
+    appendIndexed(parts, ring, 0, k % 2 ? 0.30 : 0.92);
+  }
+
+  // 4. Decorative turned gilt ferrule bands along the shaft
+  for (const y of [2.15, 6.48, 8.38]) {
+    const fProfile = [
+      new Vector2(0.042, y - 0.09),
+      new Vector2(0.056, y - 0.075),
+      new Vector2(0.052, y - 0.045),
+      new Vector2(0.058, y),
+      new Vector2(0.052, y + 0.045),
+      new Vector2(0.056, y + 0.075),
+      new Vector2(0.041, y + 0.09),
+    ];
+    appendIndexed(parts, new LatheGeometry(fProfile, 24), 0, 0.95);
+  }
+
+  // 5. Crisp tapered bronze spearhead socket with twin astragal rings
+  const socketProfile = [
+    new Vector2(0.037, shaftEnd - 0.08),
+    new Vector2(0.056, shaftEnd - 0.05),
+    new Vector2(0.062, shaftEnd - 0.02),
+    new Vector2(0.050, shaftEnd + 0.015),
+    new Vector2(0.058, shaftEnd + 0.04),
+    new Vector2(0.052, shaftEnd + 0.14),
+    new Vector2(0.042, shaftEnd + 0.22),
+  ];
+  appendIndexed(parts, new LatheGeometry(socketProfile, 24), 0, (p, n, i) => {
+    const y = p.getY(i);
+    return y < shaftEnd + 0.05 ? 0.96 : 0.84;
+  });
+
+  // 6. Razor-sharp faceted leaf-shaped bronze spearhead blade (shaftEnd + 0.20 .. len)
+  {
+    const bladeY0 = shaftEnd + 0.20;
+    const bladeH = len - bladeY0;
+    const mb = new MeshBuilder();
+    const rows = 20;
+    const profileAt = t => {
+      const y = bladeY0 + bladeH * t;
+      const w = t < 0.24
+        ? 0.036 + 0.088 * Math.sin((t / 0.24) * Math.PI * 0.5)
+        : 0.124 * Math.pow(1 - (t - 0.24) / 0.76, 1.24);
+      const thick = 0.036 * Math.pow(1 - t, 0.88) + 0.0025;
+      return { y, hw: Math.max(0.0015, w), th: thick };
+    };
+    const facets = [
+      { mSign: +1, eSign: +1, aoM: 0.99, aoE: 0.92 },
+      { mSign: +1, eSign: -1, aoM: 0.98, aoE: 0.84 },
+      { mSign: -1, eSign: -1, aoM: 0.92, aoE: 0.76 },
+      { mSign: -1, eSign: +1, aoM: 0.94, aoE: 0.80 },
+    ];
+    for (const fc of facets) {
+      const baseId = mb.count;
+      for (let i = 0; i <= rows; i++) {
+        const t = i / rows;
+        const { y, hw, th } = profileAt(t);
+        const midX = fc.eSign * hw * 0.52;
+        const midZ = fc.mSign * th * 0.40;
+        const nLen = Math.hypot(th, hw) || 1;
+        const nx = fc.eSign * (th / nLen);
+        const nz = fc.mSign * (hw / nLen);
+        const tipGlow = 0.04 * t;
+        mb.v(0, y, fc.mSign * th, nx * 0.85, 0.04, nz, [Math.min(1, fc.aoM + tipGlow), 0, 0, 0]);
+        mb.v(midX, y, midZ, nx, 0.05, nz, [fc.aoE - 0.08 + tipGlow, 0, 0, 0]);
+        mb.v(fc.eSign * hw, y, 0, nx, 0.05, nz * 0.65, [Math.min(1, fc.aoE + 0.08 + tipGlow), 0, 0, 0]);
+        if (i > 0) {
+          const p0 = baseId + (i - 1) * 3;
+          const c0 = baseId + i * 3;
+          const flip = (fc.mSign * fc.eSign) < 0;
+          for (let k = 0; k < 2; k++) {
+            if (!flip) {
+              mb.t(p0 + k, p0 + k + 1, c0 + k + 1);
+              mb.t(p0 + k, c0 + k + 1, c0 + k);
+            } else {
+              mb.t(p0 + k, c0 + k + 1, p0 + k + 1);
+              mb.t(p0 + k, c0 + k, c0 + k + 1);
+            }
+          }
+        }
+      }
+    }
+    parts.push(finalizeGoldBuilder(mb, false));
+  }
+
+  const spear = mergeGeometries(parts);
+  const q = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), dir);
+  const frame = new Matrix4().makeRotationFromQuaternion(q).setPosition(base);
+  spear.applyMatrix4(frame);
+  return spear;
+}
+
+// ------------------------------------------------------------------ Helper: solid sculpted feathered wing
+// Two overlapping continuous curved 3D airfoil feather shells with 11 crisp
+// carved primary flight feathers, sharp scalloped tips, and recessed quill grooves.
+function addSculptedWing(mb, side, ox, oy, oz, scale = 1, sweepBack = 1.0) {
+  const tiers = [
+    // Primary sweeping classical sickle flight-feather fan
+    { len: 0.42 * scale * sweepBack, height: 0.34 * scale, chord: 0.178 * scale, thick: 0.026 * scale, out: 0.078 * scale, nFeathers: 11, aoBase: 0.58, yOff: 0 },
+    // Upper overlapping secondary covert feather mantle
+    { len: 0.25 * scale * sweepBack, height: 0.20 * scale, chord: 0.108 * scale, thick: 0.022 * scale, out: 0.092 * scale, nFeathers: 8, aoBase: 0.70, yOff: 0.024 * scale },
+  ];
+
+  for (const tier of tiers) {
+    surface(mb, (u, v, out) => {
+      const ang = v * Math.PI * 2;
+      const c = 0.5 * (1 - Math.cos(ang));      // 0 = leading edge, 1 = trailing edge
+      const faceSign = Math.sin(ang);
+      const featherPhase = u * tier.nFeathers * Math.PI * 2;
+      // Sharp V-grooved barb channels and distinctly notched feather tips
+      const rawWave = 0.5 + 0.5 * Math.cos(featherPhase);
+      const quillRib = Math.pow(rawWave, 0.52);
+      const tipNotch = Math.pow(rawWave, 1.4);
+      const scallop = 1.0 + 0.18 * Math.pow(c, 1.9) * (tipNotch - 0.38) * Math.sin(Math.PI * u);
+
+      const arch = Math.sin(u * Math.PI * 0.78);
+      const tipCurl = Math.pow(u, 2.0);
+      const rootBlend = Math.min(1, u * 4.5);
+      const sx = ox + side * (0.022 * scale + tier.out * (0.30 + 0.85 * Math.sin(u * Math.PI * 0.74)));
+      const sy = oy + tier.yOff + tier.height * (0.16 * u + 0.84 * Math.pow(u, 1.32)) + 0.040 * scale * arch;
+      const sz = oz - tier.len * (0.90 * u + 0.12 * tipCurl);
+
+      const chordW = tier.chord * (0.58 + 0.50 * Math.sin(Math.pow(u, 0.72) * Math.PI * 0.88)) * (1 - 0.50 * Math.pow(u, 2.6)) * scallop;
+      const localThick = tier.thick * (1 - 0.68 * u) * (1 - 0.64 * c) * rootBlend;
+      const ribRelief = 0.0085 * scale * (quillRib - 0.42) * c * (1 - 0.30 * u);
+
+      out[0] = sx + side * ((localThick + ribRelief) * faceSign + 0.018 * scale * c * (1 - u));
+      out[1] = sy - chordW * c * (0.86 - 0.20 * u);
+      out[2] = sz - chordW * c * 0.30;
+    }, 44, 18, {
+      closedU: false,
+      flip: side > 0,
+      aux: (u, v) => {
+        const ang = v * Math.PI * 2;
+        const c = 0.5 * (1 - Math.cos(ang));
+        const quill = Math.pow(0.5 + 0.5 * Math.cos(u * tier.nFeathers * Math.PI * 2), 0.65);
+        const outer = Math.sin(ang) >= 0 ? 1 : 0.76;
+        const ao = Math.min(0.98, Math.max(0.32, (tier.aoBase + 0.22 * u + 0.24 * (quill - 0.35) * c - 0.06 * (1 - c)) * outer));
+        return [ao, 0, 0, 0];
+      },
+    });
+  }
+}
+
+// ------------------------------------------------------------------ Helper: unified anatomical seated Sphinx
+function addSphinx(mb, ox, oy, oz, scale = 1) {
+  // 1. Seamless feline torso -> proud deep chest -> graceful upright neck
+  //    (terminates smoothly inside the cranium base at y=0.315 so the dedicated
+  //    forward-gazing classical female head joins invisibly with zero upward beak tilt!)
+  const spinePts = [
+    new Vector3(0, 0.058, -0.185), // rear haunch
+    new Vector3(0, 0.084, -0.075), // tucked loin
+    new Vector3(0, 0.136,  0.058), // ribcage
+    new Vector3(0, 0.186,  0.142), // proud feline chest
+    new Vector3(0, 0.258,  0.162), // graceful upright neck
+    new Vector3(0, 0.322,  0.168), // upper neck seated inside cranium
+  ];
+  const spineCurve = new CatmullRomCurve3(spinePts);
+  const pt = new Vector3(), tan = new Vector3(), nUp = new Vector3(), nSide = new Vector3(1, 0, 0);
+
+  surface(mb, (u, v, out) => {
+    const a = u * Math.PI * 2;
+    const cs = Math.cos(a), sn = Math.sin(a);
+    spineCurve.getPoint(v, pt);
+    spineCurve.getTangent(v, tan).normalize();
+    nUp.crossVectors(tan, nSide).normalize();
+
+    const haunch = Math.exp(-Math.pow((v - 0.18) / 0.20, 2));
+    const chest  = Math.exp(-Math.pow((v - 0.58) / 0.22, 2));
+    const neck   = Math.max(0, (v - 0.68) / 0.32);
+
+    const endCap = v < 0.05 ? Math.sin((v / 0.05) * Math.PI * 0.5)
+      : v > 0.94 ? Math.sin(((1 - v) / 0.06) * Math.PI * 0.5) : 1.0;
+
+    const rx = (0.044 + 0.044 * haunch + 0.040 * chest - 0.014 * neck) * endCap;
+    const ry = (0.046 + 0.036 * haunch + 0.044 * chest - 0.012 * neck) * endCap;
+    const flatBelly = (v < 0.42 && sn < 0) ? sn * 0.58 : sn;
+
+    out[0] = ox + (pt.x + cs * rx) * scale;
+    out[1] = oy + (pt.y + flatBelly * ry * nUp.y) * scale;
+    out[2] = oz + (pt.z + flatBelly * ry * nUp.z) * scale;
+  }, 24, 28, {
+    closedU: true,
+    flip: false,
+    aux: (u, v) => {
+      const sn = Math.sin(u * Math.PI * 2);
+      const lit = v > 0.70 ? Math.max(0, -sn) : Math.max(0, sn);
+      return [Math.min(0.97, 0.62 + 0.22 * lit + 0.12 * v), 0, 0, 0];
+    },
+  });
+
+  // 2. Dedicated upright, serenely forward-gazing (+Z) classical Greek female head:
+  //    horizontal brow, gently recessed eye sockets, straight vertical Greek nose bridge,
+  //    subtle lips & rounded chin — all clearly BELOW the royal crescent diadem!
+  const hy = oy + 0.355 * scale;
+  const hz = oz + 0.172 * scale;
+  surface(mb, (u, v, out) => {
+    const th = u * Math.PI * 2; // th=0 -> +Z (straight forward face!), th=pi/2 -> +X (left cheek)
+    const ph = v * Math.PI;     // ph=0 -> chin (-Y), ph=pi/2 -> eyes/nose, ph=pi -> crown (+Y)
+    const sinP = Math.sin(ph), cosP = Math.cos(ph);
+    const sx = sinP * Math.sin(th);
+    const sy = -cosP;
+    const sz = sinP * Math.cos(th);
+
+    // Classical oval proportions: gently narrower jaw/chin (sy < 0), fuller cranium (sy > 0)
+    const jawTaper = sy < 0 ? 1.0 + 0.24 * sy : 1.0;
+    let rx = 0.055 * jawTaper;
+    let ry = 0.068;
+    let rz = 0.060 * (sy < -0.2 ? 0.94 : 1.0);
+
+    // Classical facial sculpting strictly on the forward face (sz > 0.3)
+    const faceMask = Math.max(0, (sz - 0.25) / 0.75);
+    // Horizontal brow ridge at sy ~ +0.28
+    const brow = faceMask * Math.exp(-Math.pow((sy - 0.28) / 0.11, 2)) * Math.exp(-Math.pow(sx / 0.65, 2)) * 0.0085;
+    // Gently recessed classical eye sockets at sy ~ +0.12, sx ~ ±0.32
+    const eyeL = Math.exp(-Math.pow((sx - 0.32) / 0.18, 2)) * Math.exp(-Math.pow((sy - 0.12) / 0.12, 2));
+    const eyeR = Math.exp(-Math.pow((sx + 0.32) / 0.18, 2)) * Math.exp(-Math.pow((sy - 0.12) / 0.12, 2));
+    const eyes = -faceMask * (eyeL + eyeR) * 0.0065;
+    // Straight vertical classical Greek nose bridge (sy in [-0.18, +0.26]) projecting straight +Z
+    const noseV = (sy > -0.20 && sy < 0.28) ? Math.sin(((sy + 0.20) / 0.48) * Math.PI * 0.85) : 0;
+    const nose = faceMask * Math.exp(-Math.pow(sx / 0.15, 2)) * noseV * 0.0135;
+    // Subtle sculpted upper/lower lips at sy ~ -0.36
+    const lips = faceMask * Math.exp(-Math.pow((sy + 0.36) / 0.08, 2)) * Math.exp(-Math.pow(sx / 0.28, 2)) * 0.0055;
+    // Serene rounded chin at sy ~ -0.66
+    const chin = faceMask * Math.exp(-Math.pow((sy + 0.66) / 0.16, 2)) * Math.exp(-Math.pow(sx / 0.32, 2)) * 0.0075;
+
+    out[0] = ox + sx * rx * scale;
+    out[1] = hy + sy * ry * scale;
+    out[2] = hz + (sz * rz + brow + eyes + nose + lips + chin) * scale;
+  }, 28, 22, {
+    closedU: true,
+    flip: false,
+    aux: (u, v) => {
+      const th = u * Math.PI * 2, ph = v * Math.PI;
+      const sx = Math.sin(ph) * Math.sin(th), sy = -Math.cos(ph), sz = Math.sin(ph) * Math.cos(th);
+      const eyeShadow = sz > 0.3 ? (Math.exp(-Math.pow((Math.abs(sx) - 0.32) / 0.18, 2)) * Math.exp(-Math.pow((sy - 0.12) / 0.12, 2))) * 0.18 : 0;
+      const ao = 0.72 + 0.24 * Math.max(0, sz) - eyeShadow;
+      return [Math.min(0.98, Math.max(0.48, ao)), 0, 0, 0];
+    },
+  });
+
+  // Classical swept wavy hair rolls framing temples into nape chignon + royal crescent diadem
+  for (const s of [-1, 1]) {
+    tube(mb, (t, out) => {
+      const a = t * Math.PI * 0.94;
+      out[0] = ox + s * (0.014 + 0.052 * Math.sin(a)) * scale;
+      out[1] = hy + (0.052 - 0.068 * t + 0.009 * Math.sin(t * Math.PI * 3)) * scale;
+      out[2] = hz + (0.030 - 0.100 * t) * scale;
+    }, t => (0.021 - 0.004 * t + 0.003 * Math.sin(t * Math.PI * 5)) * scale, 12, 7, {
+      aux: t => [0.76 + 0.18 * Math.sin(t * Math.PI * 5) ** 2, 0, 0, 0],
+    });
+  }
+  mb.push().translate(ox, hy - 0.012 * scale, hz - 0.062 * scale);
+  ellipsoid(mb, 0.034 * scale, 0.028 * scale, 0.028 * scale, 10, 7, [0.76, 0, 0, 0]);
+  mb.pop();
+  // Royal gilded crescent stephane (diadem) crowning high on the forehead cleanly ABOVE the brow
+  tube(mb, (t, out) => {
+    const a = (t - 0.5) * Math.PI * 1.02;
+    out[0] = ox + Math.sin(a) * 0.056 * scale;
+    out[1] = hy + (0.050 + 0.028 * Math.cos(a)) * scale;
+    out[2] = hz + (0.006 + Math.cos(a) * 0.048) * scale;
+  }, t => (0.009 + 0.011 * Math.sin(Math.PI * t)) * scale, 12, 6, {
+    aux: () => [0.98, 0, 0, 0],
+  });
+
+  // 3. Seated haunches, sculpted curved forelegs & feline paws resting flat on plinth
+  for (const s of [-1, 1]) {
+    mb.push().translate(ox + s * 0.066 * scale, oy + 0.066 * scale, oz - 0.108 * scale);
+    mb.rotateX(0.32).rotateY(s * 0.18);
+    ellipsoid(mb, 0.036 * scale, 0.058 * scale, 0.078 * scale, 10, 8, [0.74, 0, 0, 0]);
+    mb.pop();
+    tube(mb, (t, out) => {
+      out[0] = ox + s * (0.072 - 0.006 * t) * scale;
+      out[1] = oy + (0.020 + 0.008 * Math.sin(Math.PI * t)) * scale;
+      out[2] = oz + (-0.125 + 0.125 * t) * scale;
+    }, t => (0.024 - 0.004 * t) * scale, 8, 7, { aux: () => [0.72, 0, 0, 0] });
+
+    // Smooth curved feline foreleg emerging seamlessly from shoulder into paw
+    const legCurve = new CatmullRomCurve3([
+      new Vector3(ox + s * 0.058 * scale, oy + 0.185 * scale, oz + 0.125 * scale),
+      new Vector3(ox + s * 0.056 * scale, oy + 0.115 * scale, oz + 0.162 * scale),
+      new Vector3(ox + s * 0.052 * scale, oy + 0.042 * scale, oz + 0.175 * scale),
+      new Vector3(ox + s * 0.052 * scale, oy + 0.014 * scale, oz + 0.212 * scale),
+    ]);
+    const lp = new Vector3();
+    tube(mb, (t, out) => {
+      legCurve.getPoint(t, lp);
+      out[0] = lp.x; out[1] = lp.y; out[2] = lp.z;
+    }, t => (0.032 - 0.011 * t + 0.006 * Math.pow(t, 4)) * scale, 12, 8, {
+      aux: t => [0.72 + 0.20 * (1 - t * 0.6), 0, 0, 0],
+    });
+    for (let toe = -1; toe <= 1; toe++) {
+      mb.push().translate(ox + (s * 0.052 + toe * 0.011) * scale, oy + 0.011 * scale, oz + 0.228 * scale);
+      ellipsoid(mb, 0.009 * scale, 0.010 * scale, 0.015 * scale, 6, 5, [0.88, 0, 0, 0]);
+      mb.pop();
+    }
+  }
+
+  // 4. Curled lion tail sweeping neatly around the right haunch
+  tube(mb, (t, out) => {
+    const a = t * Math.PI * 1.15;
+    out[0] = ox + (0.01 + 0.088 * Math.sin(a)) * scale;
+    out[1] = oy + (0.052 * (1 - t) + 0.018 + 0.016 * Math.sin(t * Math.PI)) * scale;
+    out[2] = oz + (-0.185 - 0.038 * Math.sin(t * Math.PI * 0.6) + 0.105 * t) * scale;
+  }, t => (0.013 * (1 - 0.35 * t) + 0.008 * Math.pow(t, 4)) * scale, 12, 6, {
+    aux: () => [0.76, 0, 0, 0],
+  });
+
+  // 5. Paired solid curved layered feathered wings embracing the central crest
+  for (const s of [-1, 1]) {
+    addSculptedWing(mb, s, ox + s * 0.044 * scale, oy + 0.195 * scale, oz + 0.035 * scale, scale * 1.08, 1.06);
+  }
+}
+
+// ------------------------------------------------------------------ Helper: unified anatomical winged Pegasos
+function addPegasos(mb, scale = 1, side = 1) {
+  // 1. Unified seamless lofted equine body -> arched Parthenon neck -> horse head -> tapered closed muzzle
+  const horseSpine = [
+    new Vector3(0, 0.072, -0.175), // croup
+    new Vector3(0, 0.095, -0.040), // barrel torso
+    new Vector3(0, 0.145,  0.105), // chest / withers
+    new Vector3(0, 0.245,  0.175), // arched equine neck
+    new Vector3(0, 0.335,  0.198), // equine poll / cranium
+    new Vector3(0, 0.305,  0.268), // nasal bridge
+    new Vector3(0, 0.262,  0.312), // tapered rounded horse muzzle tip
+  ];
+  const spine = new CatmullRomCurve3(horseSpine);
+  const pt = new Vector3(), tan = new Vector3(), nUp = new Vector3(), nSide = new Vector3();
+
+  surface(mb, (u, v, out) => {
+    const a = u * Math.PI * 2;
+    const cs = Math.cos(a), sn = Math.sin(a);
+    spine.getPoint(v, pt);
+    spine.getTangent(v, tan).normalize();
+    nSide.set(1, 0, 0);
+    nUp.crossVectors(tan, nSide).normalize();
+
+    const croup = Math.exp(-Math.pow((v - 0.14) / 0.16, 2));
+    const chest = Math.exp(-Math.pow((v - 0.38) / 0.16, 2));
+    const neck  = Math.exp(-Math.pow((v - 0.60) / 0.12, 2));
+    const jaw   = Math.exp(-Math.pow((v - 0.74) / 0.09, 2));
+    const muzzle = Math.max(0, (v - 0.74) / 0.26);
+
+    const endCap = v < 0.04 ? Math.sin((v / 0.04) * Math.PI * 0.5)
+      : v > 0.94 ? Math.sin(((1 - v) / 0.06) * Math.PI * 0.5) : 1.0;
+
+    const rx = (0.036 + 0.038 * croup + 0.036 * chest + 0.008 * neck + 0.010 * jaw - 0.018 * muzzle) * endCap;
+    const ry = (0.040 + 0.034 * croup + 0.044 * chest + 0.018 * neck + 0.016 * jaw - 0.022 * muzzle) * endCap;
+    // Slight jowl flare underneath the horse head (sn < 0 near v ~ 0.74)
+    const jowl = jaw * (sn < 0 ? 0.014 * (-sn) : 0);
+
+    out[0] = (pt.x + cs * rx) * scale;
+    out[1] = (pt.y + (sn * ry - jowl) * nUp.y) * scale;
+    out[2] = (pt.z + (sn * ry - jowl) * nUp.z) * scale;
+  }, 20, 36, {
+    closedU: true,
+    // Verified outward winding: (nSide, nUp, tan) right-handed -> flip: false faces OUTWARD!
+    flip: false,
+    aux: (u, v) => [Math.min(0.97, 0.62 + 0.20 * Math.max(0, Math.sin(u * Math.PI * 2)) + 0.15 * v), 0, 0, 0],
+  });
+
+  // 2. Sculpted crested equine mane ridge along arched neck
+  tube(mb, (t, out) => {
+    out[0] = 0;
+    out[1] = (0.185 + 0.168 * t + 0.022 * Math.sin(Math.PI * t)) * scale;
+    out[2] = (0.088 + 0.082 * t - 0.022 * Math.sin(Math.PI * t)) * scale;
+  }, t => (0.017 * Math.sin(Math.max(0.08, t) * Math.PI * 0.88) + 0.004) * scale, 10, 6, {
+    aux: t => [0.58 + 0.30 * Math.sin(t * Math.PI * 6) ** 2, 0, 0, 0],
+  });
+
+  // 3. Twin crisp pointed equine ears atop the poll
+  for (const es of [-1, 1]) {
+    tube(mb, (t, out) => {
+      out[0] = es * (0.020 + 0.010 * t) * scale;
+      out[1] = (0.352 + 0.048 * t) * scale;
+      out[2] = (0.186 + 0.016 * t) * scale;
+    }, t => Math.max(0.002, (0.012 * (1 - 0.82 * t)) * scale), 5, 5, {
+      aux: () => [0.95, 0, 0, 0],
+    });
+  }
+
+  // 4. Smooth S-curved articulated prancing equine forelegs (zero 90° L-pipe bends!)
+  for (const ls of [-1, 1]) {
+    const stride = ls === side ? 0.036 : -0.012;
+    const foreleg = new CatmullRomCurve3([
+      new Vector3(ls * 0.044 * scale, 0.145 * scale, 0.108 * scale),                 // shoulder
+      new Vector3(ls * 0.044 * scale, 0.128 * scale, (0.182 + stride * 0.5) * scale), // forearm
+      new Vector3(ls * 0.044 * scale, 0.104 * scale, (0.228 + stride) * scale),       // curved knee
+      new Vector3(ls * 0.044 * scale, 0.052 * scale, (0.212 + stride) * scale),       // cannon bone
+      new Vector3(ls * 0.044 * scale, 0.018 * scale, (0.194 + stride) * scale),       // fetlock & hoof
+    ]);
+    const fp = new Vector3();
+    tube(mb, (t, out) => {
+      foreleg.getPoint(t, fp);
+      out[0] = fp.x; out[1] = fp.y; out[2] = fp.z;
+    }, t => {
+      const knee = 0.003 * Math.exp(-Math.pow((t - 0.52) / 0.10, 2));
+      const hoof = 0.005 * Math.pow(t, 6);
+      return (0.026 - 0.012 * t + knee + hoof) * scale;
+    }, 16, 8, {
+      aux: t => [0.76 + 0.16 * (1 - t), 0, 0, 0],
+    });
+
+    // Muscular hind haunch anchored solidly into helmet dome
+    mb.push().translate(ls * 0.048 * scale, 0.068 * scale, -0.105 * scale);
+    mb.rotateX(0.35);
+    ellipsoid(mb, 0.034 * scale, 0.052 * scale, 0.068 * scale, 10, 7, [0.74, 0, 0, 0]);
+    mb.pop();
+    tube(mb, (t, out) => {
+      out[0] = ls * 0.050 * scale;
+      out[1] = (0.036 * (1 - t) + 0.004) * scale;
+      out[2] = (-0.132 + 0.102 * t) * scale;
+    }, t => (0.021 - 0.004 * t) * scale, 7, 6, { aux: () => [0.70, 0, 0, 0] });
+
+    // 5. Paired solid sculpted layered feathered wings hugging the helmet sides
+    const wingScale = ls === side ? 0.90 : 0.72;
+    addSculptedWing(mb, ls, ls * 0.036 * scale, 0.165 * scale, 0.028 * scale, scale * wingScale, 0.95);
+  }
+}
+
+// ------------------------------------------------------------------ Helper: crisp combed-hair horsehair crest
+// Smooth classical crescent outer silhouette (zero melted taffy blobs!) with
+// tight, fine, high-frequency combed directional horsehair ridging and a slim
+// sculpted lophos saddle rail tucked cleanly behind the wing roots.
+function addOrganicCrest(mb, ox, baseY, baseZ, radiusZ, radiusY, thickness, dropBack, nAlong = 88, startA = 0.54) {
+  const endA = Math.PI + dropBack;
+
+  // 1. Slim sculpted gilded bronze lophos crest-holder saddle rail
+  const rHoldRatio = 0.54;
+  const holdStart = startA + 0.08;
+  const holdEnd = Math.PI + 0.10;
+  tube(mb, (t, out) => {
+    const a = holdStart + (holdEnd - holdStart) * t;
+    out[0] = ox;
+    out[1] = baseY + Math.sin(a) * radiusY * rHoldRatio;
+    out[2] = baseZ + Math.cos(a) * radiusZ * rHoldRatio;
+  }, t => thickness * (0.28 + 0.09 * Math.sin(Math.PI * t)), 32, 10, {
+    aux: () => [0.95, 0, 0, 0],
+  });
+  // Curved bronze scroll bracket tucked strictly rearward between the wing roots (invisible from front!)
+  tube(mb, (t, out) => {
+    out[0] = ox;
+    out[1] = baseY + (0.04 + (radiusY * rHoldRatio * 0.94 - 0.04) * t);
+    out[2] = baseZ - 0.16 * (1 - 0.55 * t) - 0.05 * Math.sin(t * Math.PI);
+  }, t => thickness * (0.30 - 0.08 * t), 10, 8, {
+    aux: () => [0.78, 0, 0, 0],
+  });
+
+  // 2. Smooth pure crescent volume with tight directional combed-hair micro-fluting
+  const smoothstep = (e0, e1, x) => {
+    const k = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return k * k * (3 - 2 * k);
+  };
+  surface(mb, (u, v, out) => {
+    const a = startA + (endA - startA) * v;
+    const cosA = Math.cos(a), sinA = Math.sin(a);
+
+    // Pure smooth crescent envelope (zero silhouette lumps!)
+    const frontEase = smoothstep(0.0, 0.16, v);
+    const tailFade = 1.0 - smoothstep(0.66, 1.0, v);
+    const env = frontEase * tailFade;
+    const tailDrop = a > Math.PI ? 0.24 * Math.pow(a - Math.PI, 1.32) : 0;
+    const tailFlareZ = a > Math.PI ? 1.0 + 0.09 * (a - Math.PI) : 1.0;
+
+    const yIn = baseY + radiusY * rHoldRatio * sinA - tailDrop * 0.68;
+    const zIn = baseZ + radiusZ * rHoldRatio * cosA * tailFlareZ;
+
+    const plumeH = 0.46 * (0.10 + 0.90 * env);
+    const rOutY = radiusY * (rHoldRatio + plumeH);
+    const rOutZ = radiusZ * (rHoldRatio + plumeH) * tailFlareZ;
+    const yOut = baseY + rOutY * sinA - tailDrop;
+    const zOut = baseZ + rOutZ * cosA;
+
+    const ang = u * Math.PI * 2;
+    const s = 0.5 * (1 - Math.cos(ang)); // 0 at lophos root, 1 at outer crest ridge
+    const sideSign = Math.sin(ang);
+
+    // Clean sleek teardrop profile + fine directional combed-horsehair grooves
+    const tear = Math.pow(Math.sin(Math.max(0.002, s) * Math.PI * 0.92), 0.72) * (1 - 0.64 * s);
+    // High-frequency radial combed strands sweeping outward along the plume fan
+    const radialComb = 0.055 * Math.sin(v * 136.0 + s * 4.0) * Math.sin(s * Math.PI);
+    const fineFlow = 0.032 * Math.sin(s * 34.0);
+    const halfT = thickness * (0.24 + 0.76 * env) * (tear * (1 + radialComb + fineFlow) + 0.035 * (1 - s) * env);
+
+    const py = yIn + (yOut - yIn) * s;
+    const pz = zIn + (zOut - zIn) * s;
+
+    out[0] = ox + sideSign * halfT;
+    out[1] = py;
+    out[2] = pz;
+  }, 26, nAlong, {
+    closedU: true,
+    flip: true,
+    aux: (u, v) => {
+      const ang = u * Math.PI * 2;
+      const s = 0.5 * (1 - Math.cos(ang));
+      // Crisp high-frequency combed horsehair light/shadow striations
+      const comb = 0.5 + 0.5 * Math.sin(v * 136.0 + s * 4.0);
+      const flow = 0.5 + 0.5 * Math.sin(s * 34.0);
+      const ao = 0.42 + 0.34 * s + 0.16 * comb * Math.sin(s * Math.PI) + 0.08 * flow;
+      return [Math.min(0.98, Math.max(0.34, ao)), 0, 0, 0];
+    },
+  });
+}
+
+// ------------------------------------------------------------------ Triple-crested helmet superstructure
+export function athenaHelmetCrests() {
+  const mb = new MeshBuilder();
+
+  // 1. Low, chased & fluted Phidian pedestal saddle (~38% shorter exposed wall,
+  //    decorated with 24 crisp vertical classical flutes, a bold mid-band torus/astragal
+  //    collar, and stepped cornice deck at y = +0.140 -> world 10.060 m; the tiny scan
+  //    stub peak at 10.107 m sits cleanly buried inside the seated Sphinx's solid belly!).
+  surface(mb, (u, v, out) => {
+    const a = u * Math.PI * 2;
+    const cs = Math.cos(a), sn = Math.sin(a);
+    const sx = Math.sign(cs) * Math.pow(Math.abs(cs), 0.74);
+    const sz = Math.sign(sn) * Math.pow(Math.abs(sn), 0.74);
+    let rx, rz, y;
+    if (v < 0.58) {
+      const t = v / 0.58;
+      // Shorter flared fluted classical pedestal with a bold mid-band torus ring (t ~ 0.48)
+      const flange = Math.pow(1 - t, 1.5) * 0.038;
+      const midTorus = Math.exp(-Math.pow((t - 0.48) / 0.14, 2)) * 0.015;
+      // 24 subtle crisp vertical classical flutes carved along the pedestal wall
+      const fluteMask = Math.sin(t * Math.PI) * (1 - midTorus / 0.016);
+      const flute = 0.0055 * Math.cos(a * 24) * fluteMask;
+      rx = 0.124 + flange + midTorus + flute;
+      rz = 0.246 + flange * 1.08 + midTorus + flute;
+      y = -0.075 + 0.155 * t - 0.042 * (1 - t) * (sx * sx * 0.72 + sz * sz * 0.28);
+    } else if (v < 0.86) {
+      const t = (v - 0.58) / 0.28;
+      // Crisp stepped Greek astragal + beaded ovolo + cornice molding
+      const mold = 0.015 * Math.sin(t * Math.PI * 2.5) + 0.010 * t;
+      const bead = (t > 0.22 && t < 0.52) ? 0.005 * Math.cos(a * 32) : 0;
+      rx = 0.122 + mold + bead;
+      rz = 0.244 + mold * 1.06 + bead;
+      y = 0.080 + 0.060 * t;
+    } else {
+      const t = (v - 0.86) / 0.14;
+      rx = 0.132 * (1 - t);
+      rz = 0.254 * (1 - t);
+      y = 0.140;
+    }
+    out[0] = sx * rx;
+    out[1] = y;
+    out[2] = sz * rz - 0.015;
+  }, 72, 24, {
+    closedU: true,
+    flip: true,
+    aux: (u, v) => {
+      if (v < 0.58) {
+        const t = v / 0.58;
+        const midGlow = Math.exp(-Math.pow((t - 0.48) / 0.14, 2)) * 0.22;
+        const fluteAO = 0.14 * Math.cos(u * Math.PI * 48) * Math.sin(t * Math.PI);
+        return [Math.min(0.98, Math.max(0.38, 0.66 + 0.16 * t + midGlow + fluteAO)), 0, 0, 0];
+      }
+      const t = Math.min(1, (v - 0.58) / 0.28);
+      const moldShadow = v < 0.86 ? 0.18 * Math.sin(t * Math.PI * 2.5) : 0;
+      const beadShadow = (v > 0.64 && v < 0.73) ? 0.08 * Math.cos(u * Math.PI * 64) : 0;
+      return [Math.min(0.98, Math.max(0.42, (v > 0.82 ? 0.92 : 0.74 + 0.16 * t) + moldShadow + beadShadow)), 0, 0, 0];
+    },
+  });
+
+  // 2. Central seated Sphinx on the lower fluted plinth deck (y = 0.140 -> world 10.060 m;
+  //    her solid seated belly encloses the 10.107 m scan stub cleanly with zero poke-through!)
+  addSphinx(mb, 0, 0.140, 0.00, 1.0);
+
+  // 3. Tall sweeping central combed horsehair crest rising cleanly ABOVE & BEHIND the Sphinx's diadem
+  //    (startA = 0.72 lifts the front plume curl cleanly above her diadem so her face reads unobstructed!)
+  addOrganicCrest(mb, 0, 0.27, -0.10, 0.68, 0.81, 0.064, 0.64, 88, 0.72);
+
+  // 4. Flanking winged Pegasoi & lateral crests seated snugly into the curved helmet temples
+  for (const s of [-1, 1]) {
+    mb.push();
+    // Sink the viewer-left Pegasos (s=-1) slightly deeper inward to match the left dome slope
+    // so zero console tab peeks out beneath her belly!
+    const latX = s < 0 ? -0.178 : 0.192;
+    const latY = s < 0 ? -0.245 : -0.225;
+    mb.translate(latX, latY, -0.05);
+    mb.rotateZ(-s * 0.20);
+
+    // Compact dome-hugging mount fillet tucked strictly beneath the horse's barrel
+    surface(mb, (u, v, out) => {
+      const a = u * Math.PI * 2;
+      const cs = Math.cos(a), sn = Math.sin(a);
+      let rx, rz, y, xShift;
+      if (v < 0.72) {
+        const t = v / 0.72;
+        rx = 0.048 - 0.006 * t;
+        rz = 0.142 - 0.018 * t;
+        y = -0.13 + 0.13 * t;
+        xShift = -s * 0.062 * (1 - t);
+      } else {
+        const t = (v - 0.72) / 0.28;
+        rx = 0.042 * (1 - t);
+        rz = 0.124 * (1 - t);
+        y = 0.0;
+        xShift = 0;
+      }
+      out[0] = cs * rx + xShift;
+      out[1] = y;
+      out[2] = sn * rz - 0.015;
+    }, 20, 12, {
+      closedU: true,
+      flip: true,
+      aux: (u, v) => [0.64 + 0.28 * v, 0, 0, 0],
+    });
+
+    addPegasos(mb, 0.84, s);
+    addOrganicCrest(mb, 0, 0.15, -0.10, 0.50, 0.62, 0.046, 0.52, 68, 0.58);
+    mb.pop();
+  }
+
+  const g = finalizeGoldBuilder(mb, false);
   const frame = new Matrix4()
     .makeRotationY(0.32)
-    .setPosition(0.04, 9.93, 0.31);
+    .setPosition(-0.03, 9.92, 0.31);
   g.applyMatrix4(frame);
   return g;
 }
 
-// ------------------------------------------------------------------ Draped golden sleeve cuffs
-// Classical fluted chiton sleeve cuffs masking the abrupt horizontal right
-// shoulder cut and the pinched left elbow seam left by lowering the Giustiniani
-// substitute's arm. Purely restorative drapery; leaves every scan vertex intact.
-function addFlutedCuff(mb, p0, p1, r0, r1, nFolds = 10, foldAmp = 0.022) {
-  const segs = 12;
-  const ringPts = 28;
-  const axis = new Vector3().subVectors(p1, p0);
-  const up = axis.clone().normalize();
-  const q = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), up);
-  const start = mb.count;
-  const v = new Vector3(), nrm = new Vector3();
-
-  for (let i = 0; i <= segs; i++) {
-    const t = i / segs;
-    const baseR = r0 + (r1 - r0) * t;
-    const centre = new Vector3().lerpVectors(p0, p1, t);
-    // Slight bell flare near the open lower lip
-    const flare = 1 + 0.08 * Math.pow(t, 2.0);
-    for (let j = 0; j < ringPts; j++) {
-      const a = (j / ringPts) * Math.PI * 2;
-      const flute = Math.sin(a * nFolds + t * 1.4) * foldAmp * (0.4 + 0.6 * t);
-      const r = baseR * flare + flute;
-      v.set(Math.cos(a) * r, 0, Math.sin(a) * r).applyQuaternion(q).add(centre);
-      nrm.set(Math.cos(a), 0, Math.sin(a)).applyQuaternion(q);
-      const ao = 0.62 + 0.30 * (0.5 + 0.5 * Math.sin(a * nFolds + t * 1.4));
-      mb.v(v.x, v.y, v.z, nrm.x, nrm.y, nrm.z, [ao, 0, 0, 0]);
-    }
-    if (i > 0) {
-      const rowA = start + (i - 1) * ringPts;
-      const rowB = start + i * ringPts;
-      for (let j = 0; j < ringPts; j++) {
-        const nj = (j + 1) % ringPts;
-        // Outward-facing CCW winding
-        mb.t(rowA + j, rowB + nj, rowA + nj);
-        mb.t(rowA + j, rowB + j, rowB + nj);
-      }
-    }
-  }
-
-  // Thick rolled hem lip ring seated snugly around the forearm exit at p1
-  const lip = new TorusGeometry(r1 * 1.09, 0.024, 8, 28)
-    .rotateX(Math.PI / 2)
-    .applyQuaternion(q)
-    .translate(p1.x, p1.y, p1.z);
-  mb.merge(lip, null, [0.92, 0, 0, 0]);
-}
-
+// ------------------------------------------------------------------ Draped golden chiton half-sleeve
+// Smoothly buried inside the upper shoulder mantle (zero protruding mushroom cap!),
+// sculpted with soft asymmetric Phidian drapery folds, full coverage over the inner
+// bicep elbow transition, and a gentle softly rolled cloth hem (zero sawtooth!).
 export function athenaSleeveCuffs() {
   const mb = new MeshBuilder();
-  // Left arm draped half-sleeve: smoothly wraps the pinched elbow crease left
-  // by lowering the Giustiniani substitute's forearm so the ivory arm emerges
-  // cleanly from carved golden folds. Right arm keeps its crisp sculpted
-  // shoulder cap & armlet untouched (already clean in v4-right-arm).
-  addFlutedCuff(
-    mb,
-    new Vector3(1.36, 6.26, 0.62),
-    new Vector3(1.74, 5.84, 0.84),
-    0.29,
-    0.22,
-    12,
-    0.022
-  );
 
-  const g = mb.geometry();
-  const count = g.attributes.position.count;
-  const finish = new Float32Array(count * 2);
-  const aux = g.attributes.aux;
-  for (let i = 0; i < count; i++) {
-    finish[2 * i] = 0;
-    finish[2 * i + 1] = aux ? aux.getX(i) : 0.80;
+  // Start buried cleanly inside the shoulder mantle (y=6.45) with full-height
+  // deeply carved asymmetric Phidian drapery pleats all the way from the shoulder
+  // tuck down to the soft rolled hem (zero smooth golden egg dome!), sleek outer
+  // profile, and complete inner-front flap coverage over the dark bicep triangle.
+  const pTop = new Vector3(1.28, 6.45, 0.76);
+  const pHem = new Vector3(1.73, 5.82, 0.84);
+  const axis = new Vector3().subVectors(pHem, pTop);
+  const armLen = axis.length();
+  const dir = axis.clone().normalize();
+
+  // Right-handed orthonormal basis (outVec, fwd, dir): cross(fwd, dir) = outVec
+  const fwd = new Vector3(0, 0, 1).addScaledVector(dir, -dir.z).normalize();
+  const outVec = new Vector3().crossVectors(fwd, dir).normalize();
+  if (outVec.x < 0) outVec.negate();
+
+  // Asymmetric, full-height deeply carved Greek chiton folds with sharp dark
+  // shadow troughs matching the adjacent shoulder mantle drapery rhythm.
+  const foldAngles = [0.22, 0.96, 1.72, 2.52, 3.38, 4.24, 5.12, 5.82];
+  const foldDepths = [0.032, 0.026, 0.036, 0.028, 0.034, 0.024, 0.032, 0.026];
+  const foldWidths = [0.46, 0.40, 0.50, 0.42, 0.48, 0.38, 0.46, 0.40];
+
+  function drapeProfile(a, t) {
+    let disp = 0;
+    let aoSum = 0;
+    const twist = a + 0.16 * t * Math.sin(a - 0.5);
+    for (let k = 0; k < foldAngles.length; k++) {
+      let d = twist - foldAngles[k];
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      const u = d / foldWidths[k];
+      if (Math.abs(u) < Math.PI) {
+        const wave = 0.5 * (1 + Math.cos(u));
+        // Sharper, deeper shadow creases between rounded golden fold ridges
+        const ridge = Math.pow(wave, 1.12);
+        disp += foldDepths[k] * (ridge - 0.32);
+        aoSum += ridge * (foldDepths[k] / 0.036);
+      }
+    }
+    const secondary = 0.007 * Math.sin(a * 6 + 0.8) + 0.005 * Math.cos(a * 13 - t * 1.2);
+    // Full-height folds right from the shoulder tuck (0.72 -> 1.00) — zero smooth egg dome!
+    const amp = 0.72 + 0.28 * Math.pow(t, 0.80);
+    return { disp: (disp + secondary) * amp, aoFactor: Math.min(1, aoSum) };
   }
-  g.setAttribute('finish', new BufferAttribute(finish, 2));
-  g.deleteAttribute('aux');
-  g.computeVertexNormals();
-  return g;
+
+  // Outward-wound double-walled draped chiton half-sleeve (96 × 28 samples)
+  const pt = new Vector3();
+  surface(mb, (u, v, out) => {
+    const a = u * Math.PI * 2;
+    const cs = Math.cos(a), sn = Math.sin(a); // cs = +out (+X), sn = +fwd (+Z)
+
+    let t, radWall;
+    if (v <= 0.74) {
+      t = v / 0.74;
+      radWall = 1.0;
+    } else if (v <= 0.86) {
+      const q = (v - 0.74) / 0.12;
+      t = 1.0 + 0.025 * Math.sin(q * Math.PI);
+      radWall = 1.0 - 0.14 * (1 - Math.cos(q * Math.PI * 0.5));
+    } else {
+      const q = (v - 0.86) / 0.14;
+      t = 1.0 - 0.42 * q;
+      radWall = 0.86 - 0.24 * q;
+    }
+
+    const tClamped = Math.max(0, Math.min(1, t));
+    const { disp } = drapeProfile(a, tClamped);
+
+    // Gentle organic hem undulation (soft 0.40 fold scallop — zero sawtooth!)
+    const gravitySag = (-0.012 * sn + 0.026 * cs + 0.010 * Math.cos(a * 2 - 0.6)) * Math.pow(tClamped, 1.3);
+    const foldScallop = disp * 0.40 * Math.pow(tClamped, 1.4);
+
+    // Sleek silhouette without outer egg bulge (midSwell cut to 0.010), plus a tailored
+    // inner-front flap (-cs, +sn) that 100% drapes over the dark grey inner bicep wedge!
+    const midSwell = 0.010 * Math.sin(tClamped * Math.PI * 0.85);
+    const innerBridgeCover = 0.068 * Math.max(0, sn) * Math.max(0, 0.90 - 0.65 * cs) * (0.35 + 0.65 * Math.sin(Math.min(1, tClamped * 1.1) * Math.PI * 0.85));
+    const baseR = (0.156 + 0.028 * tClamped + midSwell + innerBridgeCover) * radWall;
+    const rOut = (baseR + disp * (v > 0.86 ? 0.25 : 1.0)) * 0.98;
+    const rFwd = (baseR + disp * (v > 0.86 ? 0.25 : 1.0)) * 1.00;
+
+    const axial = t * armLen + gravitySag + foldScallop;
+    pt.copy(pTop)
+      .addScaledVector(dir, axial)
+      .addScaledVector(outVec, cs * rOut)
+      .addScaledVector(fwd, sn * rFwd);
+    pt.y -= 0.022 * Math.pow(tClamped, 1.5) * (0.5 - 0.5 * sn);
+
+    out[0] = pt.x;
+    out[1] = pt.y;
+    out[2] = pt.z;
+  }, 96, 28, {
+    closedU: true,
+    flip: false,
+    aux: (u, v) => {
+      if (v > 0.86) return [0.20 + 0.08 * (1 - (v - 0.86) / 0.14), 0, 0, 0];
+      const a = u * Math.PI * 2;
+      const t = Math.min(1, v / 0.74);
+      const { aoFactor } = drapeProfile(a, t);
+      const hemRoll = v > 0.74 ? 0.88 : 1.0;
+      // Rich burnished shadow troughs matching the carved golden mantle pleats all the way up
+      const ao = (0.20 + 0.74 * Math.pow(aoFactor, 0.78) + 0.04 * t) * hemRoll;
+      return [Math.min(0.98, Math.max(0.20, ao)), 0, 0, 0];
+    },
+  });
+
+  return finalizeGoldBuilder(mb, true);
 }

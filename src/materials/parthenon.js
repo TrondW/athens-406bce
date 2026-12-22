@@ -45,25 +45,27 @@ export function castMaterial(probe=null){
   const mat=new MeshStandardNodeMaterial();
   mat.name='Pallas · gold and ivory';
   const mask=attribute('finish','vec2');
-  const ivory=mask.x,ao=mask.y.mul(.91).add(.09);
-  const gold=vec3(.845,.455,.106);
-  const sheet=mix(gold,vec3(.88,.77,.58),ivory);
+  const ivory=mask.x,ao=mask.y.mul(.93).add(.07);
+  // Warm antique 22k hammered gold & luminous creamy elephant ivory
+  const gold=vec3(.88,.48,.108);
+  const creamIvory=vec3(.95,.86,.69);
+  const sheet=mix(gold,creamIvory,ivory);
   const albedo=mix(vec3(.43,.55,.53),sheet,smoothstep(0,.001,mask.y));
   mat.colorNode=albedo.mul(ao);
-  mat.roughnessNode=mix(.275,.38,ivory);
-  mat.metalnessNode=mix(.88,.04,ivory);
+  mat.roughnessNode=mix(.255,.33,ivory);
+  mat.metalnessNode=mix(.90,.03,ivory);
   mat.aoNode=ao;
   const n=normalLocal.normalize(),r=reflectedRay();
   // The rectangular doorway is reflected as a tall, narrow highlight.
   const opening=pow(clamp(r.z,0,1),12).mul(float(1).sub(smoothstep(.035,.24,r.x.abs())));
   const marble=pow(clamp(r.dot(vec3(-.745,.18,.642)),0,1),13);
   const lit=clamp(n.dot(vec3(-.61,.241,.755)),0,1);
-  const cool=vec3(.89,.92,.96);
-  const warmGold=vec3(1.0,.80,.52);
-  const windowLight=probe?roomReflection(probe,r):cool.mul(opening.mul(1.48).add(marble.mul(.78)));
-  const glints=windowLight.mul(mix(1,.075,ivory));
-  const bounce=mix(cool,warmGold,ivory.mul(.52)).mul(lit.mul(mix(.17,.31,ivory)).add(.048));
-  const floor=clamp(n.y.negate(),0,1).mul(vec3(.115,.052,.018));
+  const cool=vec3(.92,.94,.97);
+  const warmIvory=vec3(1.0,.87,.64);
+  const windowLight=probe?roomReflection(probe,r):cool.mul(opening.mul(1.52).add(marble.mul(.80)));
+  const glints=windowLight.mul(mix(1,.095,ivory));
+  const bounce=mix(cool,warmIvory,ivory.mul(.68)).mul(lit.mul(mix(.17,.35,ivory)).add(.056));
+  const floor=clamp(n.y.negate(),0,1).mul(mix(vec3(.125,.058,.018),vec3(.16,.11,.062),ivory));
   const window=glints.add(bounce).mul(SKY_UNIFORMS.dayFactor);
   mat.emissiveNode=albedo.mul(window.add(floor)).mul(ao.mul(ao));
   return mat;
