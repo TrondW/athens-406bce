@@ -287,12 +287,14 @@ export function getPebbleMosaicMaterial(style = 'rosette', seed = 1) {
   const albedo = document.createElement('canvas');
   albedo.width = N; albedo.height = N;
   const actx = albedo.getContext('2d');
+  if (!actx) return new THREE.MeshStandardMaterial({ name: `pebble-mosaic:${style}`, color: 0xc8bca6, roughness: 0.62 });
   const aImg = actx.createImageData(N, N);
   const aData = aImg.data;
 
   const bump = document.createElement('canvas');
   bump.width = N; bump.height = N;
   const bctx = bump.getContext('2d');
+  if (!bctx) return new THREE.MeshStandardMaterial({ name: `pebble-mosaic:${style}`, color: 0xc8bca6, roughness: 0.62 });
   const bImg = bctx.createImageData(N, N);
   const bData = bImg.data;
 
@@ -428,10 +430,12 @@ export function getTempleMarbleInlayMaterial(aspect = 1.0) {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
+  if (!ctx) return new THREE.MeshStandardMaterial({ name: 'temple-eleusinian-inlay', color: 0x31363f, roughness: 0.36 });
 
   const b = document.createElement('canvas');
   b.width = W; b.height = H;
   const bctx = b.getContext('2d');
+  if (!bctx) return new THREE.MeshStandardMaterial({ name: 'temple-eleusinian-inlay', color: 0x31363f, roughness: 0.36 });
 
   // Deep blue-black Eleusinian limestone outer border
   ctx.fillStyle = '#2b2f36';

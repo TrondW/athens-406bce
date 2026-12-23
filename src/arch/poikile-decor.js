@@ -38,9 +38,11 @@ function makeBrazierGeo() {
 }
 
 function makeAmphoraTex() {
+  if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas');
   c.width = 128; c.height = 128;
   const ctx = c.getContext('2d');
+  if (!ctx) return null;
   ctx.fillStyle = '#c86a3a';
   ctx.fillRect(0, 0, 128, 128);
   ctx.fillStyle = '#1b1410';

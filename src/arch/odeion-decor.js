@@ -37,9 +37,11 @@ function makeBrazierGeo() {
 }
 
 function makeAmphoraTex() {
+  if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas');
   c.width = 128; c.height = 128;
   const ctx = c.getContext('2d');
+  if (!ctx) return null;
   ctx.fillStyle = '#c86a3a';
   ctx.fillRect(0, 0, 128, 128);
   ctx.fillStyle = '#1b1410';
@@ -71,17 +73,25 @@ export function buildOdeionPorchDecor(g, plan) {
 
   const marbleGeos = [], giltGeos = [], bronzeGeos = [], flameGeos = [], amphoraGeos = [];
 
-  // Three Eleusinian gallery floor bays along the South Doric Porch
+  // Three Eleusinian gallery floor bays merged into a single draw call along the South Doric Porch
   if (typeof document !== 'undefined') {
+    const bayGeos = [];
     for (const cx of [-15.2, 0.0, 15.2]) {
-      dg.add(makeTempleInlayMesh({
-        name: `Odeion:floor-bay-${cx}`,
-        width: 7.4,
-        depth: 2.8,
-        x: cx,
-        y: fy + 0.008,
-        z: back + 2.95,
-      }));
+      const g = new THREE.PlaneGeometry(7.4, 2.8);
+      g.rotateX(-Math.PI * 0.5);
+      g.translate(cx, fy + 0.008, back + 2.95);
+      bayGeos.push(g);
+    }
+    const mergedBays = mergeGeometries(bayGeos);
+    if (mergedBays) {
+      const mat = makeTempleInlayMesh({ width: 7.4, depth: 2.8 }).material;
+      const bays = new THREE.Mesh(mergedBays, mat);
+      bays.name = 'Odeion:floor-bays';
+      bays.receiveShadow = true;
+      bays.castShadow = false;
+      bays.userData.noMerge = true;
+      bays.userData.walkable = false;
+      dg.add(bays);
     }
   }
 
