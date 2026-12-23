@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeTempleInlayMesh } from './pebble-mosaic.js';
+import { getTempleFlameMaterial, getTempleSmokeMaterial, makeTempleFlameVanes, makeTempleSmokeVanes } from './temple-fire.js';
 
 function makeAmphoraGeo() {
   const pts = [
@@ -70,10 +71,11 @@ export function buildPoikileDecor(g, W, D, backZ) {
   const dadoMat = new THREE.MeshStandardMaterial({ name: 'Poikile:rear-madder-dado', color: 0x6c2c24, roughness: 0.82, metalness: 0.02 });
   const goldMat = new THREE.MeshStandardMaterial({ name: 'Poikile:gilt-trim', color: 0xd9b04c, roughness: 0.32, metalness: 0.84 });
   const bronzeMat = new THREE.MeshStandardMaterial({ name: 'Poikile:brazier-bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 });
-  const flameMat = new THREE.MeshBasicMaterial({ name: 'Poikile:brazier-flame', color: 0xff9a32 });
+  const flameMat = getTempleFlameMaterial();
+  const smokeMat = getTempleSmokeMaterial();
   const amphoraMat = new THREE.MeshStandardMaterial({ name: 'Poikile:amphora', map: makeAmphoraTex(), roughness: 0.46, metalness: 0.05 });
 
-  const marbleGeos = [], dadoGeos = [], giltGeos = [], bronzeGeos = [], flameGeos = [], amphoraGeos = [];
+  const marbleGeos = [], dadoGeos = [], giltGeos = [], bronzeGeos = [], flameGeos = [], smokeGeos = [], amphoraGeos = [];
 
   // Subtle madder-red lower dado band along rear wall beneath the 4 famous paintings
   dadoGeos.push(new THREE.BoxGeometry(W - 2.4, 1.02, 0.05).translate(0, fy + 0.51, backZ - 0.06));
@@ -124,8 +126,9 @@ export function buildPoikileDecor(g, W, D, backZ) {
     bronzeGeos.push(brGeo.clone().translate(bx, fy, bz));
     giltGeos.push(new THREE.TorusGeometry(0.27, 0.02, 6, 14).rotateX(Math.PI * 0.5).translate(bx, fy + 1.32, bz));
     for (const [ox, oz] of [[0, -0.11], [-0.10, 0.07], [0.10, 0.07]]) {
-      flameGeos.push(flameGeo.clone().translate(bx + ox, fy + 1.33, bz + oz));
+      flameGeos.push(...makeTempleFlameVanes(0.13, 0.26, bx + ox, fy + 1.33, bz + oz));
     }
+    smokeGeos.push(...makeTempleSmokeVanes(0.36, 0.90, bx, fy + 1.54, bz));
 
     // Inscribed marble decree stele with bronze tablet face
     const sx = s * 18.6, sz = backZ + 0.65;
@@ -156,6 +159,7 @@ export function buildPoikileDecor(g, W, D, backZ) {
   addMerged('Poikile:gilt-trim', giltGeos, goldMat);
   addMerged('Poikile:braziers', bronzeGeos, bronzeMat);
   addMerged('Poikile:brazier-flames', flameGeos, flameMat);
+  addMerged('Poikile:brazier-smoke', smokeGeos, smokeMat);
   addMerged('Poikile:amphorae', amphoraGeos, amphoraMat);
 
   // Subtle warm gallery light accents at the two end braziers
@@ -187,10 +191,11 @@ export function buildZeusStoaDecor(g, W, D) {
   const marbleMat = new THREE.MeshStandardMaterial({ name: 'ZeusStoa:bench-marble', color: 0xe6dac5, roughness: 0.62, metalness: 0.02 });
   const goldMat = new THREE.MeshStandardMaterial({ name: 'ZeusStoa:gilt-trim', color: 0xd9b04c, roughness: 0.32, metalness: 0.84 });
   const bronzeMat = new THREE.MeshStandardMaterial({ name: 'ZeusStoa:brazier-bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 });
-  const flameMat = new THREE.MeshBasicMaterial({ name: 'ZeusStoa:brazier-flame', color: 0xff9a32 });
+  const flameMat = getTempleFlameMaterial();
+  const smokeMat = getTempleSmokeMaterial();
   const amphoraMat = new THREE.MeshStandardMaterial({ name: 'ZeusStoa:amphora', map: makeAmphoraTex(), roughness: 0.46, metalness: 0.05 });
 
-  const marbleGeos = [], giltGeos = [], bronzeGeos = [], flameGeos = [], amphoraGeos = [];
+  const marbleGeos = [], giltGeos = [], bronzeGeos = [], flameGeos = [], smokeGeos = [], amphoraGeos = [];
   const addBench = (bx, bz) => {
     marbleGeos.push(new THREE.BoxGeometry(2.45, 0.09, 0.54).translate(bx, fy + 0.46, bz));
     giltGeos.push(new THREE.BoxGeometry(2.49, 0.022, 0.58).translate(bx, fy + 0.42, bz));
@@ -224,8 +229,9 @@ export function buildZeusStoaDecor(g, W, D) {
     bronzeGeos.push(brGeo.clone().translate(bx, fy, bz));
     giltGeos.push(new THREE.TorusGeometry(0.27, 0.02, 6, 14).rotateX(Math.PI * 0.5).translate(bx, fy + 1.32, bz));
     for (const [ox, oz] of [[0, -0.11], [-0.10, 0.07], [0.10, 0.07]]) {
-      flameGeos.push(flameGeo.clone().translate(bx + ox, fy + 1.33, bz + oz));
+      flameGeos.push(...makeTempleFlameVanes(0.13, 0.26, bx + ox, fy + 1.33, bz + oz));
     }
+    smokeGeos.push(...makeTempleSmokeVanes(0.36, 0.90, bx, fy + 1.54, bz));
     // Inscribed marble decree stele
     const sx = s * 14.8, sz = backZ + 0.68;
     marbleGeos.push(new THREE.BoxGeometry(0.68, 0.14, 0.36).translate(sx, fy + 0.07, sz));
@@ -253,6 +259,7 @@ export function buildZeusStoaDecor(g, W, D) {
   addMerged('StoaOfZeus:gilt-trim', giltGeos, goldMat);
   addMerged('StoaOfZeus:braziers', bronzeGeos, bronzeMat);
   addMerged('StoaOfZeus:brazier-flames', flameGeos, flameMat);
+  addMerged('StoaOfZeus:brazier-smoke', smokeGeos, smokeMat);
   addMerged('StoaOfZeus:amphorae', amphoraGeos, amphoraMat);
 
   for (const s of [-1, 1]) {
@@ -283,10 +290,11 @@ export function buildRoyalStoaDecor(g, W, D) {
   const cedarMat = new THREE.MeshStandardMaterial({ name: 'RoyalStoa:axones-cedar', color: 0x6b4528, roughness: 0.74, metalness: 0.04 });
   const goldMat = new THREE.MeshStandardMaterial({ name: 'RoyalStoa:gilt-trim', color: 0xd9b04c, roughness: 0.32, metalness: 0.84 });
   const bronzeMat = new THREE.MeshStandardMaterial({ name: 'RoyalStoa:bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 });
-  const flameMat = new THREE.MeshBasicMaterial({ name: 'RoyalStoa:brazier-flame', color: 0xff9a32 });
+  const flameMat = getTempleFlameMaterial();
+  const smokeMat = getTempleSmokeMaterial();
   const amphoraMat = new THREE.MeshStandardMaterial({ name: 'RoyalStoa:amphora', map: makeAmphoraTex(), roughness: 0.46, metalness: 0.05 });
 
-  const marbleGeos = [], cedarGeos = [], giltGeos = [], bronzeGeos = [], flameGeos = [], amphoraGeos = [];
+  const marbleGeos = [], cedarGeos = [], giltGeos = [], bronzeGeos = [], flameGeos = [], smokeGeos = [], amphoraGeos = [];
 
   // Two Eleusinian floor bays tucked cleanly between the rear stone benches and interior columns
   if (typeof document !== 'undefined') {
@@ -325,8 +333,9 @@ export function buildRoyalStoaDecor(g, W, D) {
     bronzeGeos.push(brGeo.clone().translate(bx, fy, bz));
     giltGeos.push(new THREE.TorusGeometry(0.27, 0.02, 6, 14).rotateX(Math.PI * 0.5).translate(bx, fy + 1.32, bz));
     for (const [ox, oz] of [[0, -0.11], [-0.10, 0.07], [0.10, 0.07]]) {
-      flameGeos.push(flameGeo.clone().translate(bx + ox, fy + 1.33, bz + oz));
+      flameGeos.push(...makeTempleFlameVanes(0.13, 0.26, bx + ox, fy + 1.33, bz + oz));
     }
+    smokeGeos.push(...makeTempleSmokeVanes(0.36, 0.90, bx, fy + 1.54, bz));
     amphoraGeos.push(ampGeo.clone().translate(s * 7.2, fy, backZ + 1.95));
   }
 
@@ -346,6 +355,7 @@ export function buildRoyalStoaDecor(g, W, D) {
   addMerged('RoyalStoa:gilt-trim', giltGeos, goldMat);
   addMerged('RoyalStoa:braziers-and-plates', bronzeGeos, bronzeMat);
   addMerged('RoyalStoa:brazier-flames', flameGeos, flameMat);
+  addMerged('RoyalStoa:brazier-smoke', smokeGeos, smokeMat);
   addMerged('RoyalStoa:amphorae', amphoraGeos, amphoraMat);
 
   const pt = new THREE.PointLight(0xffb45c, 9.0, 12.0, 2);

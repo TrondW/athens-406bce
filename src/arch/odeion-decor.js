@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeTempleInlayMesh } from './pebble-mosaic.js';
+import { getTempleFlameMaterial, getTempleSmokeMaterial, makeTempleFlameVanes, makeTempleSmokeVanes } from './temple-fire.js';
 
 function makeAmphoraGeo() {
   const pts = [
@@ -68,10 +69,11 @@ export function buildOdeionPorchDecor(g, plan) {
   const marbleMat = new THREE.MeshStandardMaterial({ name: 'Odeion:bench-marble', color: 0xe6dac5, roughness: 0.62, metalness: 0.02 });
   const goldMat = new THREE.MeshStandardMaterial({ name: 'Odeion:gilt-trim', color: 0xd9b04c, roughness: 0.32, metalness: 0.84 });
   const bronzeMat = new THREE.MeshStandardMaterial({ name: 'Odeion:brazier-bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 });
-  const flameMat = new THREE.MeshBasicMaterial({ name: 'Odeion:brazier-flame', color: 0xff9a32 });
+  const flameMat = getTempleFlameMaterial();
+  const smokeMat = getTempleSmokeMaterial();
   const amphoraMat = new THREE.MeshStandardMaterial({ name: 'Odeion:amphora', map: makeAmphoraTex(), roughness: 0.46, metalness: 0.05 });
 
-  const marbleGeos = [], giltGeos = [], bronzeGeos = [], flameGeos = [], amphoraGeos = [];
+  const marbleGeos = [], giltGeos = [], bronzeGeos = [], flameGeos = [], smokeGeos = [], amphoraGeos = [];
 
   // Three Eleusinian gallery floor bays merged into a single draw call along the South Doric Porch
   if (typeof document !== 'undefined') {
@@ -118,8 +120,9 @@ export function buildOdeionPorchDecor(g, plan) {
     bronzeGeos.push(brGeo.clone().translate(bx, fy, bz));
     giltGeos.push(new THREE.TorusGeometry(0.29, 0.022, 6, 14).rotateX(Math.PI * 0.5).translate(bx, fy + 1.44, bz));
     for (const [ox, oz] of [[0, -0.12], [-0.11, 0.08], [0.11, 0.08]]) {
-      flameGeos.push(flameGeo.clone().translate(bx + ox, fy + 1.45, bz + oz));
+      flameGeos.push(...makeTempleFlameVanes(0.14, 0.28, bx + ox, fy + 1.45, bz + oz));
     }
+    smokeGeos.push(...makeTempleSmokeVanes(0.38, 0.95, bx, fy + 1.66, bz));
 
     const sx = s * 25.8, sz = back + 0.78;
     marbleGeos.push(new THREE.BoxGeometry(0.76, 0.16, 0.38).translate(sx, fy + 0.08, sz));
@@ -147,6 +150,7 @@ export function buildOdeionPorchDecor(g, plan) {
   addMerged('Odeion:gilt-trim', giltGeos, goldMat);
   addMerged('Odeion:braziers', bronzeGeos, bronzeMat);
   addMerged('Odeion:brazier-flames', flameGeos, flameMat);
+  addMerged('Odeion:brazier-smoke', smokeGeos, smokeMat);
   addMerged('Odeion:amphorae', amphoraGeos, amphoraMat);
 
   for (const s of [-1, 1]) {

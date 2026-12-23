@@ -16,6 +16,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sanctuary as room, plinthFront } from './naos.js';
 import { plan, partitionZ } from './parthenon.js';
 import { makeTempleInlayMesh } from './pebble-mosaic.js';
+import { getTempleFlameMaterial, getTempleSmokeMaterial, makeTempleFlameVanes, makeTempleSmokeVanes } from './temple-fire.js';
 
 function makeTapestryTexture(primary = '#6b2220', secondary = '#23344d', gold = '#d4a84f') {
   const W = 256, H = 512;
@@ -317,10 +318,8 @@ export function buildParthenonInterior(grp) {
     roughness: 0.76,
     metalness: 0.04,
   });
-  const flameMat = new THREE.MeshBasicMaterial({
-    name: 'Parthenon:interior-flame',
-    color: 0xff9a32,
-  });
+  const flameMat = getTempleFlameMaterial();
+  const smokeMat = getTempleSmokeMaterial();
 
   // Two woven tapestry palettes (crimson + deep indigo-purple)
   const tapCrimsonMat = new THREE.MeshStandardMaterial({
@@ -358,7 +357,7 @@ export function buildParthenonInterior(grp) {
   };
 
   // --- 1. Painted Madder Dado + Gilded Fillet + Egyptian-Blue Upper Band + Rosettes ---
-  const dadoGeos = [], bandGeos = [], giltGeos = [], bronzeGeos = [], marbleGeos = [], cedarGeos = [], flameGeos = [];
+  const dadoGeos = [], bandGeos = [], giltGeos = [], bronzeGeos = [], marbleGeos = [], cedarGeos = [], flameGeos = [], smokeGeos = [];
   const tapCrimsonGeos = [], tapIndigoGeos = [], amphoraGeos = [];
 
   const eastLen = zEast - zPartE;
@@ -475,7 +474,7 @@ export function buildParthenonInterior(grp) {
       bronzeGeos.push(lampGeo.clone().translate(lx, pY, z));
       giltGeos.push(new THREE.TorusGeometry(0.29, 0.022, 6, 16).rotateX(Math.PI * 0.5).translate(lx, pY + 1.70, z));
       for (const [ox, oz] of [[0, -0.15], [-0.14, 0.10], [0.14, 0.10]]) {
-        flameGeos.push(flameGeo.clone().translate(lx + ox, pY + 1.71, z + oz));
+        flameGeos.push(...makeTempleFlameVanes(0.11, 0.22, lx + ox, pY + 1.71, z + oz));
       }
     }
   }
@@ -486,7 +485,7 @@ export function buildParthenonInterior(grp) {
       bronzeGeos.push(lampGeo.clone().translate(lx, pY, z));
       giltGeos.push(new THREE.TorusGeometry(0.29, 0.022, 6, 16).rotateX(Math.PI * 0.5).translate(lx, pY + 1.70, z));
       for (const [ox, oz] of [[0, -0.15], [-0.14, 0.10], [0.14, 0.10]]) {
-        flameGeos.push(flameGeo.clone().translate(lx + ox, pY + 1.71, z + oz));
+        flameGeos.push(...makeTempleFlameVanes(0.11, 0.22, lx + ox, pY + 1.71, z + oz));
       }
     }
   }
@@ -511,7 +510,8 @@ export function buildParthenonInterior(grp) {
     const ix = s * 4.55, iz = plinthFront + 0.65;
     bronzeGeos.push(thymGeo.clone().translate(ix, pY, iz));
     giltGeos.push(new THREE.TorusGeometry(0.19, 0.018, 6, 14).rotateX(Math.PI * 0.5).translate(ix, pY + 1.09, iz));
-    flameGeos.push(flameGeo.clone().scale(0.85, 0.72, 0.85).translate(ix, pY + 1.06, iz));
+    flameGeos.push(...makeTempleFlameVanes(0.12, 0.20, ix, pY + 1.07, iz));
+    smokeGeos.push(...makeTempleSmokeVanes(0.32, 0.90, ix, pY + 1.24, iz));
   }
 
   // --- 6. Panathenaic Prize Amphorae & Cedar Treasure Chests (IG I³ 343) ---
@@ -623,6 +623,7 @@ export function buildParthenonInterior(grp) {
   addMerged('Parthenon:interior-tables', marbleGeos, marbleMat);
   addMerged('Parthenon:interior-chests', cedarGeos, cedarMat);
   addMerged('Parthenon:interior-flames', flameGeos, flameMat);
+  addMerged('Parthenon:interior-incense-smoke', smokeGeos, smokeMat);
   addMerged('Parthenon:interior-tapestries-crimson', tapCrimsonGeos, tapCrimsonMat);
   addMerged('Parthenon:interior-tapestries-indigo', tapIndigoGeos, tapIndigoMat);
   addMerged('Parthenon:interior-amphorae', amphoraGeos, amphoraMat);
@@ -707,6 +708,10 @@ export function buildParthenonInterior(grp) {
     pt.castShadow = false;
     ig.add(pt);
   }
+
+  // Furniture and wall bands are not floors to walk on.
+
+  ig.traverse(o=>{if(o.isMesh&&!/floor/.test(o.name))o.userData.walkable=false});
 
   grp.add(ig);
   return ig;

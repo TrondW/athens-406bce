@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hephaisteionPlan } from './hephaisteion.js';
 import { makeTempleInlayMesh } from './pebble-mosaic.js';
+import { getTempleFlameMaterial, getTempleSmokeMaterial, makeTempleFlameVanes, makeTempleSmokeVanes } from './temple-fire.js';
 
 function makeTapestryTex(primary = '#6b2220', secondary = '#23344d', gold = '#d4a84f') {
   const W = 256, H = 512;
@@ -177,7 +178,8 @@ export function buildHephaisteionInterior(grp) {
   const bronzeMat = new THREE.MeshStandardMaterial({ name: 'Hephaisteion:interior-bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 });
   const marbleMat = new THREE.MeshStandardMaterial({ name: 'Hephaisteion:interior-marble', color: 0xe6dac5, roughness: 0.62, metalness: 0.02 });
   const cedarMat = new THREE.MeshStandardMaterial({ name: 'Hephaisteion:interior-cedar', color: 0x6b4528, roughness: 0.76, metalness: 0.04 });
-  const flameMat = new THREE.MeshBasicMaterial({ name: 'Hephaisteion:interior-flame', color: 0xff9a32 });
+  const flameMat = getTempleFlameMaterial();
+  const smokeMat = getTempleSmokeMaterial();
   const tapCrimsonMat = new THREE.MeshStandardMaterial({
     name: 'Hephaisteion:tapestry-crimson',
     map: makeTapestryTex('#6d221f', '#21354f', '#dfb354'),
@@ -194,7 +196,7 @@ export function buildHephaisteionInterior(grp) {
     roughness: 0.46, metalness: 0.05,
   });
 
-  const dadoGeos = [], bandGeos = [], giltGeos = [], bronzeGeos = [], marbleGeos = [], cedarGeos = [], flameGeos = [];
+  const dadoGeos = [], bandGeos = [], giltGeos = [], bronzeGeos = [], marbleGeos = [], cedarGeos = [], flameGeos = [], smokeGeos = [];
   const tapCrimsonGeos = [], tapIndigoGeos = [], amphoraGeos = [];
   const shGeo = makeShieldGeo(0.44);
   const shRim = new THREE.TorusGeometry(0.44, 0.032, 6, 18);
@@ -285,14 +287,15 @@ export function buildHephaisteionInterior(grp) {
       bronzeGeos.push(lampGeo.clone().translate(lx, fy, z));
       giltGeos.push(new THREE.TorusGeometry(0.24, 0.018, 6, 14).rotateX(Math.PI * 0.5).translate(lx, fy + 1.48, z));
       for (const [ox, oz] of [[0, -0.12], [-0.11, 0.08], [0.11, 0.08]]) {
-        flameGeos.push(flameGeo.clone().translate(lx + ox, fy + 1.49, z + oz));
+        flameGeos.push(...makeTempleFlameVanes(0.11, 0.21, lx + ox, fy + 1.49, z + oz));
       }
     }
     // Incense burners flanking the Eleusinian cult statue base
     const ix = s * 1.98, iz = p.dais.z + 0.65;
     bronzeGeos.push(thymGeo.clone().translate(ix, fy, iz));
     giltGeos.push(new THREE.TorusGeometry(0.16, 0.015, 6, 12).rotateX(Math.PI * 0.5).translate(ix, fy + 0.95, iz));
-    flameGeos.push(flameGeo.clone().scale(0.8, 0.65, 0.8).translate(ix, fy + 0.93, iz));
+    flameGeos.push(...makeTempleFlameVanes(0.11, 0.19, ix, fy + 0.94, iz));
+    smokeGeos.push(...makeTempleSmokeVanes(0.28, 0.80, ix, fy + 1.10, iz));
 
     // Amphorae flanking rear corners & doorway
     for (const [ax, az] of [[s * 2.45, zBack + 0.65], [s * 2.45, zBack + 1.15], [s * 2.45, zFront - 0.75]]) {
@@ -395,6 +398,7 @@ export function buildHephaisteionInterior(grp) {
   addMerged('Hephaisteion:interior-tables', marbleGeos, marbleMat);
   addMerged('Hephaisteion:interior-chests', cedarGeos, cedarMat);
   addMerged('Hephaisteion:interior-flames', flameGeos, flameMat);
+  addMerged('Hephaisteion:interior-incense-smoke', smokeGeos, smokeMat);
   addMerged('Hephaisteion:interior-tapestries-crimson', tapCrimsonGeos, tapCrimsonMat);
   addMerged('Hephaisteion:interior-tapestries-indigo', tapIndigoGeos, tapIndigoMat);
   addMerged('Hephaisteion:interior-amphorae', amphoraGeos, amphoraMat);
@@ -421,6 +425,10 @@ export function buildHephaisteionInterior(grp) {
     pt.castShadow = false;
     ig.add(pt);
   }
+
+  // Furniture and wall bands are not floors to walk on.
+
+  ig.traverse(o=>{if(o.isMesh&&!/floor/.test(o.name))o.userData.walkable=false});
 
   grp.add(ig);
   return ig;

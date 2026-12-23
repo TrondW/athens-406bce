@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadMuseumScanGeometry } from '../world/athens_sculptures.js';
 import { makeTempleInlayMesh } from './pebble-mosaic.js';
+import { getTempleFlameMaterial, makeTempleFlameVanes } from './temple-fire.js';
 
 function makeTapestryTex(baseHex, borderHex, goldHex) {
   if (typeof document === 'undefined') return null;
@@ -137,6 +138,8 @@ export function buildNikeInterior(grp, s) {
   if (!grp || !s) return null;
   const ig = new THREE.Group();
   ig.name = 'TempleOfAthenaNike:interior';
+  // Furniture and wall bands are not floors to walk on.
+  ig.traverse(o=>{if(o.isMesh&&!/floor/.test(o.name))o.userData.walkable=false});
   grp.add(ig);
 
   const cw = s.W - 0.30;               // 5.14 m
@@ -154,7 +157,7 @@ export function buildNikeInterior(grp, s) {
   const bronzeMat = new THREE.MeshStandardMaterial({ name: 'Nike:interior-bronze', color: 0x5c4328, roughness: 0.42, metalness: 0.78 });
   const marbleMat = new THREE.MeshStandardMaterial({ name: 'Nike:interior-marble', color: 0xe6dac5, roughness: 0.62, metalness: 0.02 });
   const eleusMat = new THREE.MeshStandardMaterial({ name: 'Nike:interior-eleusinian', color: 0x2c2f34, roughness: 0.58, metalness: 0.06 });
-  const flameMat = new THREE.MeshBasicMaterial({ name: 'Nike:interior-flame', color: 0xff9a32 });
+  const flameMat = getTempleFlameMaterial();
   const pomeMat = new THREE.MeshStandardMaterial({ name: 'Nike:pomegranate', color: 0x9c2c24, roughness: 0.38, metalness: 0.25 });
   const tapCrimsonMat = new THREE.MeshStandardMaterial({
     name: 'Nike:tapestry-crimson',
@@ -252,7 +255,7 @@ export function buildNikeInterior(grp, s) {
     bronzeGeos.push(lampGeo.clone().translate(lx, fy, lz));
     giltGeos.push(new THREE.TorusGeometry(0.19, 0.015, 6, 12).rotateX(Math.PI * 0.5).translate(lx, fy + 1.22, lz));
     for (const [ox, oz] of [[0, -0.10], [-0.09, 0.06], [0.09, 0.06]]) {
-      flameGeos.push(flameGeo.clone().translate(lx + ox, fy + 1.23, lz + oz));
+      flameGeos.push(...makeTempleFlameVanes(0.10, 0.20, lx + ox, fy + 1.23, lz + oz));
     }
     amphoraGeos.push(ampGeo.clone().translate(side * 1.54, fy, zBack + 0.46));
   }

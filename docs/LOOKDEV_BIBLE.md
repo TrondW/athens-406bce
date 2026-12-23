@@ -88,4 +88,19 @@ Every visual round runs the tight **render → inspect 1:1 → fix worst 3 → r
    - **Luminance & Color:** Compare crop percentiles against §2–§3 (`tools/colorstats.mjs` targets legacy `refs/refN.png`; use the BT.709 script pattern recorded in [`helium-lookdev-palette.json`](coordination/evidence/helium-lookdev-palette.json) for live captures).
    - **Drift & Accountability:** List short SHA-256 hashes of every modified shared file, post **one milestone** on `docs/coordination/timeline.html` (`D08`), and submit matched evidence to an **independent critic** (`CRITICS.md`) — never self-approve.
 
+---
+
+## 5. Fire, Embers & Smoke System (Mandatory for New Fires)
+
+**Never use static opaque `MeshBasicMaterial` `ConeGeometry` flames.** Every new temple lampstand, *thymiaterion*, bronze brazier, hearth, altar, or oven MUST reuse the city's animated volumetric shaders:
+
+- **Drop-in helper for temples, stoas & porches:** [`src/arch/temple-fire.js`](../src/arch/temple-fire.js)
+  - `getTempleFlameMaterial()` — returns the shared material named `'sanctuary-brazier-flame'` so `gl-brazier.js` automatically intercepts it in WebGL2 (with a soft radial-gradient fallback `CanvasTexture` for WebGPU/offline renders).
+  - `makeTempleFlameVanes(width, height, x, y, z)` — emits **2 crossed non-indexed vertical vanes** (`72` vertices/vane, `144` total, `uv.y = 0` at base with `uv.x = 0` and `1`), matching `chart(g, 2, 72, 1, -0.052)` in `gl-brazier.js`.
+  - `getTempleSmokeMaterial()` + `makeTempleSmokeVanes(...)` — subtle rising incense smoke wisps above braziers and *thymiateria*.
+- **Volumetric 3D-noise brazier/altar flames:** [`src/materials/gl-brazier.js`](../src/materials/gl-brazier.js) (intercepts `brazier-tsl-flames`, `sanctuary-brazier-flame`, `refugee-campfire-flame-tsl`, `monument:brazier-flame-tsl`).
+- **Blackbody flickering oil-lamp wicks & banked coals:** [`src/materials/gl-wick-fire.js`](../src/materials/gl-wick-fire.js) (OpenEmber `700–2200 K` ramp; matches `Parthenon:wick`, `r33:lamp-wick-*`, and streamed-interior lamps/coals).
+- **Continuous rising smoke plumes:** [`src/materials/gl-hearth-smoke.js`](../src/materials/gl-hearth-smoke.js) (ovens, incense burners, altars, braziers, charcoal pans, kilns).
+- **Interactive tuning/reference page:** [`tools/fire406.html`](../tools/fire406.html) / [`tools/fire406.js`](../tools/fire406.js).
+
 *Companion data:* [`docs/coordination/evidence/helium-lookdev-palette.json`](coordination/evidence/helium-lookdev-palette.json) · *Historical source of truth:* [`docs/RECONSTRUCTION.md`](RECONSTRUCTION.md) · *Scene catalogue:* [`tools/city-scenes.mjs`](../tools/city-scenes.mjs)
