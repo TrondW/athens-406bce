@@ -54,6 +54,7 @@ import { buildNikePediments } from '../arch/nike-pediments.js';
 import { buildNikeInterior } from '../arch/nike-interior.js';
 import { buildIlissosInterior } from '../arch/ilissos-interior.js';
 import { buildPoikileDecor, buildZeusStoaDecor, buildRoyalStoaDecor } from '../arch/poikile-decor.js';
+import { buildOdeionPorchDecor } from '../arch/odeion-decor.js';
 import { applyParthenonLight } from '../arch/parthenon-light.js';
 import { approaches, buildParthenon, chamberLamps, plan as sanctuaryPlan } from '../arch/parthenon.js';
 import { sacredOlive } from './sacred_olive.js';
@@ -5342,6 +5343,7 @@ function addOdeionExterior(g,W,L,wallH,poros,stone,wood,bronze) {
     beams.push(makeBoxGeo(width,joistH,end-start,i*bay/4,top+beamH+joistH/2,(end+start)/2));
   }
   g.add(mergeToMesh(beams,wood,{name:'Odeion:beams',castShadow:true}));
+  buildOdeionPorchDecor(g, plan);
   const deckY=top+beamH+joistH;
   // Seat both courses between the returns. A full-width fascia puts
   // a second face over each outside corner of the side walls.
