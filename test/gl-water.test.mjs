@@ -30,7 +30,7 @@ test('reflected view keeps head roll and lens shift, clipping geometry below the
   assert.equal(mirrorWaterCamera(camera,mirror,13),false);
 });
 
-function fixture() {
+function fixture(gl) {
   const scene = new THREE.Scene(), camera = newCamera(), worldRoot = new THREE.Group();
   scene.add(camera,worldRoot);
   camera.position.set(0,3,7);
@@ -43,7 +43,7 @@ function fixture() {
     getActiveCubeFace:()=>4, getActiveMipmapLevel:()=>2,
     binding:[previous,4,2], getRenderTarget(){return this.binding[0]},
     setRenderTarget(...args){this.binding=args},
-    autoClear:true, render(){},
+    autoClear:true, render(){}, getContext:()=>gl,
   };
   const water = createGLWater({renderer,scene,camera,worldRoot});
   function surface(name,geometry=new THREE.PlaneGeometry(8,6).rotateX(-Math.PI/2)) {
@@ -460,4 +460,14 @@ test('the open gulf meets the photographic sky at the far plane without another 
     mat.dispose();
   }
   water.dispose();
+});
+
+test('water that a house hides draws no reflection, and does so again once it shows',()=>{
+  let shows=true,open=0,begun=0;
+  const gl={ANY_SAMPLES_PASSED:1,QUERY_RESULT:2,QUERY_RESULT_AVAILABLE:3,createQuery:()=>({}),deleteQuery(){},beginQuery(k,q){assert.equal(open++,0);begun++;q.any=shows},endQuery(){open--},getQueryParameter:(q,k)=>k===3||q.any};
+  const {scene,camera,renderer,water,surface}=fixture(gl),pool=surface('stream-ilissos');scene.updateMatrixWorld(true);
+  const frame=()=>{const n=water.stats.captures;water.update(.8);pool.onBeforeRender(renderer,scene,camera,pool.geometry,pool.material,null);pool.onAfterRender(renderer,scene,camera,pool.geometry,pool.material,null);return water.stats.captures-n};
+  let n=0;for(let i=0;i<6;i++)n+=frame();assert.ok(n>=4&&begun>=5,'seen water has its mirror '+n);
+  shows=false;for(let i=0;i<5;i++)frame();assert.equal(frame()+frame(),0);assert.equal(water.stats.behind,true);
+  shows=true;frame();frame();assert.ok(frame()+frame()>0,'it is back');
 });

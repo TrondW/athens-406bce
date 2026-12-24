@@ -13,9 +13,9 @@ export function channelJoints(){
   const cut=[.31,1.55,2.61,3.9,5.07];
   const axis=Array.from({length:n},(_,j)=>{
     const a=(j+.5)*Math.PI*2/n;
-    const heads=[0,.54].map(offset=>{
+    const stone=[],heads=[0,.54].map(offset=>{
       const x=6*(j+.5)/n+offset;
-      let d=Infinity;
+      let d=Infinity;stone.push(cut.filter(at=>at<x%6).length%cut.length);
       for(const at of cut){
         const r=x-at;
         if(Math.abs(r)<Math.abs(d))d=r;
@@ -23,7 +23,7 @@ export function channelJoints(){
       }
       return d;
     });
-    return {heads,bed:.279+.003*Math.sin(a*27),wash:.23+.046*Math.sin(11*a),
+    return {heads,stone,bed:.279+.003*Math.sin(a*27),wash:.23+.046*Math.sin(11*a),
       chip:Math.sin(57*a)};
   });
   for(let i=0;i<n;i++){
@@ -43,7 +43,11 @@ export function channelJoints(){
       const face=t*t*(3-2*t);
       // Mineral stain and shade collect under the first course.
       const wash=Math.min(1,Math.max(0,(depth-a.wash)/.32));
-      data[j*n+i]=Math.round((46+201*face+6*chips)*(1-.24*wash));
+      // Two generations of rain have rounded the edges and filled the joints with
+      // silt: a groove, never a black line. Each block has its own tone.
+      const tone=(Math.sin((a.stone[row%2]+1)*12.9898+row*78.233+(row&&u>.5?37.7:0))*43758.5453%1)*13;
+      const silt=72+13*Math.sin(19*a.bed*n/7+j*.0613)*Math.sin(j*.021+u*31);
+      data[j*n+i]=Math.round(Math.min(255,(silt+(232+tone-silt)*face+7*chips))*(1-.24*wash));
     }
   }
   const map=new DataTexture(data,n,n,RedFormat);
@@ -134,8 +138,9 @@ export function wetCourse(offset){
       const i=pos.length-18+(left?0:15);
       const x=pos[i],z=pos[i+2],lip=shoulder-level;
       const patch=.5+.29*Math.cos(dist*.58+x*.23)+.21*Math.sin(z*1.2);
-      const upper=Math.min(.121+.114*patch,lip*.78);
-      const lower=Math.min(.014+.028*patch,upper*.28);
+      // The moss reaches as high as the stream stands in winter.
+      const upper=Math.min(.34+.17*patch,lip*.74);
+      const lower=Math.min(.05+.05*patch,upper*.28);
       const joint=h=>.24*(level+h-foot)/(shoulder-foot);
       const low=joint(lower),high=joint(upper);
       pos.push(x,level+lower,z,x,level+upper,z);
@@ -149,8 +154,8 @@ export function wetCourse(offset){
         else colors.push(1,1,1);
         chart.push(toe?0:1,station);
       }
-      colors.push(.53-.18*patch,.57-.105*patch,.506-.19*patch,
-        .89-.14*patch,.92-.083*patch,.86-.136*patch);
+      colors.push(.44-.15*patch,.46-.10*patch,.37-.14*patch,
+        .66-.20*patch,.74-.13*patch,.50-.20*patch);
       chart.push(.17,station,.84,station);
     },
     finish(g){

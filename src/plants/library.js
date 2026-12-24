@@ -348,9 +348,10 @@ export const library={
 // file that is on neither list fails test/plant-models.test.mjs.
 export const placement=[
   'world/athens_flora.js','world/athens_neighborhoods.js','world/riparian-growth.js','world/civic-growth.js','world/city-gardens.js','world/summer-meadow.js','world/grove-understory.js',
-  'world/gymnasium-groves.js','world/great-grove.js','world/great-grove-plan.js','world/vintage.js','world/vintage-plan.js','world/tilled-land.js','world/kitchen-gardens.js','world/garden-plan.js','world/pasture-land.js','world/pasture-plan.js','world/farm-kit.js','world/basin-groves.js','world/shade-planting.js','world/hill-herbs.js','city/lush-streets.js','world/kerameikos-kit.js','world/olive-stand-access.js','world/olive-stand-worker.js','world/retained-ivy.js','world/tree-roots.js','world/tree-batches.js','world/field-cover.js',
+  'world/gymnasium-groves.js','world/great-grove.js','world/great-grove-plan.js','world/vintage.js','world/vintage-plan.js','world/tilled-land.js','world/kitchen-gardens.js','world/garden-plan.js','world/pasture-land.js','world/pasture-plan.js','world/lyceum-land.js','city/lyceum-plan.js','world/farm-kit.js','world/basin-groves.js','world/shade-planting.js','world/hill-herbs.js','city/lush-streets.js','world/kerameikos-kit.js','world/olive-stand-access.js','world/olive-stand-worker.js','world/retained-ivy.js','world/tree-roots.js','world/tree-batches.js','world/field-cover.js',
   'world/house-clearance.js','world/ground-dressing-plan.js','city/wall-margin.js','city/choregic-sprays.js','city/flower-dressing.js','city/public-places.js','city/athens_neighborhoods.js',
   'city/athens_living_props.js','streaming/interior_streamer.js','world/athens_sculptures.js','city/procession-dressing.js','city/peripatos-north.js',
+  'world/home-yard.js','life/works-art/things.js', // the player's herb bed, and an olive painted on a vase
   'living/market.js','living/olive-gravel.js','living/passing.js','materials/gl-finish-shader.js','props/owl.js','streaming/workshop-craft.js',
 ];
 export const plantFiles=[...new Set(['plants/species.js','plants/tree-forms.js','plants/leaf-atlas.js','plants/leaf-blades.js','plants/grass-field.js','plants/scans.js','plants/library.js',...Object.values(library).flat().filter(f=>!f.embedded).map(f=>f.file)])].sort();

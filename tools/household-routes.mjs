@@ -273,7 +273,8 @@ function cityObstacles(lots,layout){
   // architecture view. A route through the panniers fails with traffic on.
   world.populateMonumentsAndProps({animals:true});
   world.populateStreetObstacles();
-  const fixed=new Set([...world.grid.values()].flat());
+  // Errands are run by day, when the gates stand open.
+  const fixed=new Set([...world.grid.values()].flat().filter(b=>!b.isPassable?.()));
   const houses=layout.houseColliders??lots.filter(l=>l.spec).map(({house:h,spec})=>({
     cx:h.x,cz:h.z,rotY:h.rotY,halfW:h.scaleX*spec.W/2,halfD:h.scaleZ*spec.L/2}));
   return [

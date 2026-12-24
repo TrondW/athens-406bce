@@ -1,5 +1,6 @@
 // The two tilled plots outside the Dipylon. Each plant owns its shoots and
 // fruit, but all vines share the same four batches before spatial culling.
+import {grows,hangFruit} from '../plants/year.js';
 import {declareFinish} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {species} from '../plants/species.js';
@@ -415,12 +416,12 @@ export function buildVineyard(roads) {
     pos.setZ(i,.20*Math.sin(side*1.9) - .17*y*y + .045*Math.sin(7*y+3*x));
   }
   blade.computeVertexNormals();
-  batch('vine-leaves',leaves,blade,declareFinish(new T.MeshStandardNodeMaterial({
+  batch('vine-leaves',leaves,blade,declareFinish(grows(new T.MeshStandardNodeMaterial({
     name:'grape-leaf',map:grapeLeafMap(),alphaTest:.35,side:T.DoubleSide,roughness:.87,
-  }),{kind:'leaf',vine:true}),true);
+  }),'vine'),{kind:'leaf',vine:true}),true);
   const berry = new T.IcosahedronGeometry(1);
   berry.setAttribute('normal',berry.attributes.position.clone());
-  batch('grapes',fruit,berry,new T.MeshStandardNodeMaterial({roughness:.67}));
+  batch('grapes',fruit,berry,hangFruit(new T.MeshStandardNodeMaterial({roughness:.67}),'vine'));
   batch('vine-roots',contacts,new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshStandardNodeMaterial({
     map:cultivatedSoil(),roughness:.96,transparent:true,depthWrite:false,
   }));

@@ -9,6 +9,7 @@ import * as T from 'three';
 import {RNG} from '../core/rng.js';
 import {treeForms} from './tree-forms.js';
 import {leafAtlas} from './leaf-atlas.js';
+import {grows} from './year.js';
 
 const V=T.Vector3,TAU=Math.PI*2,up=new V(0,1,0);
 
@@ -200,8 +201,8 @@ export function treeShape(kind){
 /** Two meshes in the form the grove planter expects from a tree model. */
 export function growTree(kind,bark){
   const s=treeShape(kind),map=leafAtlas(kind);
-  const crown=new T.Mesh(s.leaves,new T.MeshStandardMaterial({map,side:T.DoubleSide}));
-  crown.name=crown.material.name='leaf spray '+kind;crown.far=s.farLeaves;crown.farMap={map};
+  const crown=new T.Mesh(s.leaves,grows(new T.MeshStandardMaterial({map,side:T.DoubleSide}),kind));
+  crown.name=crown.material.name='leaf spray '+kind;crown.far=s.farLeaves;crown.farMap={map,userData:{species:kind}};
   const stem=new T.Mesh(s.wood,new T.MeshStandardMaterial({...bark}));
   stem.name=stem.material.name='wood '+kind;stem.far=s.farWood;
   return [crown,stem];

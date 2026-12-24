@@ -59,17 +59,17 @@ const build={
     for(const s of [-1,1]){k.turn([[0,0],[.04,0],[.052,.018],[.044,.032],[.018,.034]],soot,[x+s*.06,fy+h+.024,z],[],14);k.box(.04,.016,.026,soot,[x+s*.115,fy+h+.044,z])}},
   // Whitened boards with notices, in two uprights.
   board(k,{x,z,w,h}){for(const s of [-1,1]){k.box(.09,h,.09,wood,[x+s*(w/2-.05),fy+h/2,z]);k.box(.16,.09,.44,wood,[x+s*(w/2-.05),fy+.045,z])}for(const y of [.72,1.86])k.box(w,.07,.07,wood,[x,fy+y,z]);
-    for(let i=0;i<3;i++){const u=x+(i-1)*.64;k.as('coat',()=>k.box(.60,1.02,.03,white,[u,fy+1.29,z+.03]));write(k,['ΝΟΜΟΣ','ΔΙΚΑΙ','ΤΡΙΕΡΕΣ'][i],[u,fy+1.72,z+.049],{size:.05});lines(k,.52,.76,[u,fy+1.61,z+.0465],.034,1)}},
+    for(let i=0;i<3;i++){const u=x+(i-1)*.64;const host=k.as('coat',()=>k.box(.60,1.02,.03,white,[u,fy+1.29,z+.03]));write(k,['ΝΟΜΟΣ','ΔΙΚΑΙ','ΤΡΙΕΡΕΣ'][i],[u,fy+1.72,z+.049],{size:.05});lines(k,.52,.76,[u,fy+1.61,z+.0465],.034,1,{host})}},
   // Three squared beams that turn on their pins in one frame.
   axones(k,{x,z,w,h,text}){
     for(const s of [-1,1]){k.box(.13,h,.15,wood,[x+s*(w/2-.065),fy+h/2,z]);k.box(.20,.12,.62,wood,[x+s*(w/2-.065),fy+.06,z]);k.rod([x+s*(w/2-.065),fy+.12,z+.27],[x+s*(w/2-.065),fy+.62,z+.06],.03,wood,7)}
     k.box(w+.10,.12,.19,wood,[x,fy+h-.04,z]);k.box(w,.09,.10,wood,[x,fy+.24,z]);
     for(let i=0;i<3;i++){const y=fy+.60+.50*i,turn=[.06,-.20,.10][i],c=Math.cos(turn),n=Math.sin(turn);
       k.box(w-.34,.36,.36,pale,[x,y,z],[turn,0,0]);
-      k.as('coat',()=>k.box(w-.38,.325,.006,white,[x,y-n*.183,z+c*.183],[turn,0,0]));
+      const host=k.as('coat',()=>k.box(w-.38,.325,.006,white,[x,y-n*.183,z+c*.183],[turn,0,0]));
       for(const s of [-1,1]){k.rod([x+s*(w/2-.19),y,z],[x+s*(w/2+.05),y,z],.035,wood,10);k.turn([[.055,-.012],[.055,.012]],bronze,[x+s*(w/2-.165),y,z],[0,0,Math.PI/2],14)}
       // Letters lie on the painted face of the beam.
-      const face=tilted(k,y,z,turn);if(i===2)write(face,text,[x,y+.115,z+.1885],{size:.042});lines(face,w-.52,.24,[x,y+(i===2?.04:.115),z+.1875],.033,2);
+      const face=tilted(k,y,z,turn);if(i===2)write(face,text,[x,y+.115,z+.1885],{size:.042});lines(face,w-.52,.24,[x,y+(i===2?.04:.115),z+.1875],.033,2,{host});
     }
   },
   table(k,{x,z,w,d,h}){k.box(w,.06,d,pale,[x,fy+h-.03,z]);for(const s of [-1,1])for(const e of [-1,1])k.box(.08,h-.06,.08,wood,[x+s*(w/2-.1),fy+(h-.06)/2,z+e*(d/2-.08)]);k.box(w-.24,.07,.045,wood,[x,fy+.19,z]);

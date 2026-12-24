@@ -47,9 +47,9 @@ test('only the nearest lamps are lit, none by day or inside a room',()=>{
   night.update(eye,1,1,shade,1080,true);assert.equal(u.lampCount.value,0);
   night.update(eye,1,1,shade,1080);
   assert.equal(u.lampCount.value,LAMPS);
-  for(const p of u.lampAt.value)assert.ok(p.w>=0&&p.w<3&&Number.isFinite(p.x+p.y+p.z));
+  for(const p of u.lampAt.list)assert.ok(p.w>=0&&p.w<3&&Number.isFinite(p.x+p.y+p.z));
   // The last place is dark, so a change of rank is never seen.
-  assert.ok(u.lampAt.value.at(-1).w<.2);
+  assert.ok(u.lampAt.list.at(-1).w<.2);
   night.dispose();
 });
 

@@ -5,21 +5,26 @@
 // bone: a joint, or the number of a tool that a movement carries (2 stands
 // still under the person). at: offset from the joint in the resting body.
 // hang: stays upright. 'palm' hangs from the closed hand.
+import {goatskinBag} from './goatskin-bag.js';
 import * as T from 'three';
 import {kit,palette} from '../world/house-front-kit.js';
 import {load} from './film-loads.js';
+import {POLE} from './folk-clips.js';
 import {aspis,coarse} from '../sculpt/wares.js';
 import {helmet,helmetMaterial} from './helmet.js';
 
 const {wood,pale,clay,buff,soot,lime,straw,green}=palette;
 const bronze=[.62,.40,.13],dark=[.16,.075,.03],iron=[.10,.095,.09],marble=[.66,.63,.56],dye=[.98,.98,.98],flour=[.62,.55,.42];
-const make=(name,build)=>()=>{const k=kit('folk/'+name);build(k);return k.done()};
+const make=(name,build)=>sex=>{const k=kit('folk/'+name);build(k,sex);return k.done()};
 const TAU=Math.PI*2;
-const stool=k=>{ // A diphros: four turned legs and a woven seat.
-  const h=.43;for(const a of [-1,1])for(const b of [-1,1])k.turn([[.001,0],[.016,0],[.013,.05],[.022,.13],[.017,.22],[.024,.33],[.020,h]],wood,[a*.18,0,b*.15-.06],[],8);
-  for(const b of [-1,1])k.rod([-.19,h-.02,b*.15-.06],[.19,h-.02,b*.15-.06],.018,wood,6);
-  for(const a of [-1,1])k.rod([a*.18,h-.02,-.22],[a*.18,h-.02,.10],.018,wood,6);
-  for(let i=0;i<10;i++)k.rod([-.165+.0367*i,h,-.215],[-.165+.0367*i,h,.095],.0165,straw,5);
+// A diphros: four turned legs and a woven seat. The men's body sits further
+// forward and higher than the women's: the measures are those of their two poses.
+const stool=(k,z=0,h=.455)=>{
+  const seat=h+.0165;
+  for(const a of [-1,1])for(const b of [-1,1])k.turn([[.001,0],[.016,0],[.013,.05],[.022,.13],[.017,.22],[.024,.33],[.020,h]],wood,[a*.18,0,z+b*.145],[],8);
+  for(const b of [-1,1])k.rod([-.19,h-.02,z+b*.145],[.19,h-.02,z+b*.145],.018,wood,6);
+  for(const a of [-1,1])k.rod([a*.18,h-.02,z-.155],[a*.18,h-.02,z+.155],.018,wood,6);
+  for(let i=0;i<10;i++)k.rod([-.165+.0367*i,seat-.0165,z-.15],[-.165+.0367*i,seat-.0165,z+.15],.0165,straw,5);
 };
 const shield=(k,i)=>{
   // An aspis, 89 cm across (src/sculpt/wares.js): wood faced with bronze or paint, a device, and inside
@@ -233,7 +238,7 @@ export const props={
   dough:{bone:0,make:make('dough',k=>{k.ball(.105,flour,[0,-.015,0],[1.25,.42,.95],[],2)})},
   wheel:{bone:0,sex:'men',far:60,make:make('wheel',k=>{k.turn([[.001,.40],[.31,.40],[.32,.415],[.32,.445],[.31,.455],[.001,.455]],pale,[],[],32);k.rod([0,0,0],[0,.40,0],.045,wood,10);k.box(.05,.012,.30,wood,[0,.459,.13]);
     k.turn([[.001,.458],[.055,.458],[.062,.48],[.115,.56],[.125,.62],[.100,.70],[.075,.725],[.085,.745],[.074,.745],[.06,.72],[.09,.62],[.05,.50],[.001,.48]],[.34,.145,.07],[],[],28)})},
-  stool:{bone:2,far:70,make:make('stool',stool)},
+  stool:{bone:2,far:70,make:make('stool',(k,sex)=>sex==='women'?stool(k,-.06,.415):stool(k))},
   bones:{bone:2,sex:'men',far:22,make:make('bones',k=>{for(let i=0;i<5;i++)k.ball(.012,[.66,.58,.44],[-.05+.11*k.rng.random(),.010,.44+.14*k.rng.random()],[1.5,.8,.9],[0,i*1.7,0],1)})},
   staff:{bone:0,sex:'men',make:make('staff',k=>{k.cord([[0,0,0],[.006,.4,.004],[-.005,.8,0],[0,1.13,0],[.0,1.20,-.02],[0,1.22,-.07]],.0125,wood,18,7)})},
   spear:{bone:0,sex:'men',far:90,make:make('spear',spear)},
@@ -264,13 +269,23 @@ export const props={
   sack:{bone:'Spine2',far:80,at:[-.17,.245,-.03],make:make('sack',k=>{const g=new T.SphereGeometry(1,20,14),p=g.attributes.position;
     for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),sag=1-.16*z*z;p.setXYZ(i,x*.135,y*.115*sag-.035*z*z,z*.33*(1+.03*Math.sin(x*9+y*7)))}
     g.computeVertexNormals();k.add(g,[.45,.36,.22],[0,0,0],[],1,.03);k.rod([0,-.03,.31],[0,-.045,.39],.03,[.45,.36,.22],7,.045);k.add(new T.TorusGeometry(.032,.007,5,10),dark,[0,-.032,.325])})},
+  // The asilla: a pole that gives a little, and from each end a basket on three cords. It hangs level from the shoulder. Such
+  // poles are on Attic vases; length, baskets and load are our own choice. Resting place: POLE in folk-clips.js.
+  yoke:{bone:'Spine2',sex:'men',far:80,hang:POLE,make:make('yoke',k=>{
+    k.cord([[0,-.062,-.60],[0,-.020,-.42],[0,.012,-.18],[0,.018,0],[0,.012,.18],[0,-.020,.42],[0,-.062,.60]],.0155,wood,26,7);
+    for(const [z,fill,size] of [[-.555,[.55,.38,.15],1.25],[.555,[.30,.36,.16],1]]){
+      const y=-.70;k.basket(.150,.17,[.40,.29,.14],[0,y,z],{flare:.16});for(let i=0;i<3;i++){const a=i*TAU/3+.5;k.cord([[0,-.050,z],[Math.cos(a)*.085,(y+.17-.05)/2,z+Math.sin(a)*.085],[Math.cos(a)*.170,y+.165,z+Math.sin(a)*.170]],.0045,straw,6,5)}
+      k.ball(.145,fill,[0,y+.135,z],[1,.40,1],[],2);for(let i=0;i<22;i++){const a=i*2.4,d=.135*Math.sqrt(i/22);k.ball(.021*size,fill.map((v,j)=>v*(.8+.4*((i*7+j)%5)/5)),[Math.cos(a)*d,y+.150+.050*Math.sqrt(1-d*d/.021),z+Math.sin(a)*d],[1.2,.9,1],[0,a,0],1)}
+    }})},
   // A boy's stolen bag: its neck in the fist before the shoulder, the weight
   // down his back. In the resting body's own metres.
-  bag:{bone:'Spine2',sex:'men',far:80,body:true,skin:()=>[['Spine2',1]],make:make('bag',k=>{const cloth=[.45,.36,.22],g=new T.SphereGeometry(1,22,16),p=g.attributes.position;
-    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=Math.max(0,y),w=1-.55*n*n+.03*Math.sin(Math.atan2(z,x)*7)*n;p.setXYZ(i,x*.125*w,y*.19,z*.092*w)}
-    g.computeVertexNormals();k.add(g,cloth,[-.115,1.225,-.245],[.16,0,-.10],1,.03);
-    k.cord([[-.125,1.385,-.215],[-.140,1.475,-.150],[-.150,1.520,-.060],[-.152,1.492,.045],[-.150,1.440,.120],[-.150,1.385,.150]],.027,cloth,20,9);
-    k.cord([[-.150,1.385,.150],[-.158,1.345,.172],[-.150,1.315,.168]],.034,cloth,8,8)})},
+  bag:{bone:'Spine2',sex:'men',far:80,body:true,skin:()=>[['Spine2',1]],make:make('bag',k=>{
+    // The same bag that Lykos wears; a child's body is drawn smaller, so here it is larger.
+    const {pouch,flap}=goatskinBag(),skin=[.254,.102,.034],lid=[.153,.054,.018],strap=[.114,.042,.014],big=1.42,at=[-.125,1.330,-.178],turn=[.20,Math.PI,-.12];
+    for(const [g,c] of [[pouch,skin],[flap,lid]]){g.scale(big,big,big);k.add(g,c,at,turn,1,.05)}
+    // The strap goes up over the shoulder, twice, into the fist.
+    for(const o of [-.012,.014])k.cord([[at[0]+o*3,1.318,-.178],[-.138+o,1.440,-.150],[-.150+o,1.512,-.060],[-.152+o,1.488,.045],[-.150+o,1.440,.115],[-.150,1.385,.150]],.0085,strap,22,6);
+    k.cord([[-.150,1.385,.150],[-.166,1.32,.166],[-.158,1.24,.160],[-.146,1.32,.170],[-.150,1.385,.152]],.0085,strap,18,6)})},
   amphora:{bone:'Spine2',sex:'men',far:80,at:[-.17,.27,-.03],make:make('amphora',k=>{k.turn([[.001,-.40],[.028,-.395],[.035,-.32],[.10,-.12],[.135,.06],[.115,.17],[.05,.225],[.043,.33],[.055,.345],[.05,.35],[.035,.33],[.001,.30]],clay,[0,0,0],[Math.PI/2-.12,0,0],22);
     for(const s of [-1,1])k.cord([[s*.045,-.035,.32],[s*.10,-.03,.29],[s*.105,-.02,.18]],.011,clay,8,6)})},
   // A light mantle drawn over the hair, as on Attic gravestones: a hood, then over both shoulders and down the
@@ -312,6 +327,11 @@ export const props={
       for(let i=0;i<7;i++)for(let j=0;j<9;j++)if((i*7+j*5+(y>0?0:3))%6)k.box(.0095,.0011,.0004,[.44,.32,.17],[-.056+j*.014,y+.038-i*.0125,.0047])}
     for(const x of [-.05,.05])k.cord([[x,-.006,.004],[x,0,.007],[x,.006,.004]],.0016,dark,6,5);
   })},
+  // A runner's torch: a sheaf of pine splints with a saucer against the drips, held upright.
+  torch:{bone:'R_Hand',hang:[.0,.02,.045],far:120,make:make('torch',k=>{for(let i=0;i<5;i++){const a=i*1.257;k.rod([Math.cos(a)*.012,-.10,Math.sin(a)*.012],[Math.cos(a)*.021,.40,Math.sin(a)*.021],.010,[.40,.25,.12],5)}k.turn([[.001,.12],[.05,.125],[.085,.155],[.081,.158],[.045,.135],[.001,.13]],[.48,.19,.09],[],[],16);
+    for(const [y,r,c] of [[.45,.055,[5.2,1.5,.18]],[.52,.045,[6,2.4,.35]],[.60,.026,[6,3.4,.8]]])k.ball(r,c,[0,y,0],[.8,1.7,.8],[],2)})},
+  // The double pipes (auloi): two tubes of reed that spread from the lips.
+  pipes:{bone:0,far:40,make:make('pipes',k=>{for(const s of [-1,1]){k.rod([s*.006,.004,0],[s*.016,-.055,0],.0052,[.62,.50,.30],7,.0075);k.rod([s*.016,-.055,0],[s*.075,-.415,0],.0082,[.45,.29,.13],9);for(let i=0;i<4;i++){const t=.30+i*.16;k.ball(.0042,[.05,.03,.02],[s*(.016+.059*t),-.055-.36*t,.0075],[1,1,.5],[],1)}}})},
   stylus:{bone:0,make:make('stylus',k=>{k.rod([0,-.055,0],[0,.075,0],.0032,bronze,8,.0024);k.rod([0,-.075,0],[0,-.055,0],.0006,bronze,8,.0030);k.box(.010,.018,.0016,bronze,[0,.083,0])})},
   // A dozen ribbons over the seller's left shoulder, measured on the dress.
   ribbons:{bone:'Spine2',sex:'women',far:60,skin:(x,y)=>{const k=T.MathUtils.smoothstep(y,1.05,1.24);return [['Spine2',k],['Spine1',1-k]]},make:make('ribbons',k=>{

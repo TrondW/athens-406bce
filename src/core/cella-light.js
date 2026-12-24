@@ -34,7 +34,7 @@ export function litRooms(){
 
 // Rooms of other buildings, by the same rule but without lamp or sun on the floor. Whoever builds one says where it
 // stands. In its own metres its front looks along +z. Until then a room lies nowhere.
-const open=5,far=1e6,fill=(n,make)=>Array.from({length:n},make);
+const open=6,far=1e6,fill=(n,make)=>Array.from({length:n},make);
 const other={place:fill(open,()=>new Vector4(far,far,1,0)),lo:fill(open,()=>new Vector4()),hi:fill(open,()=>new Vector4()),
   ends:fill(3*open,()=>new Vector4()),tall:fill(3*open,()=>new Vector4())};
 const slots=new Map();
@@ -55,6 +55,15 @@ export function lightRoom(name,{x,y,z,yaw},{lo,hi,fade,back,panes}){
 export function hallRoom({a:w,b:d,c:h}){
   const y=.43,x=w/2-.4,z=d/2-.3;
   return {lo:[-w/2+.2,.3,-d/2+.2],hi:[w/2-.2,.4+h+.1,d/2+.1],fade:.6,back:.20,panes:[[-x,z,x,z,y,.4+h,.80,1]]};
+}
+/** The room behind the west front of the Erechtheion, turned so that its front looks west: the grille between the half
+ * columns above the parapet, the great door to the north porch, where the sky is hidden, and the low door to the court. */
+export function westernRoom({cella,west:r,north:n},{sill,head,door}){
+  const w=cella.w/2-.45,out=-cella.back;
+  return {lo:[-r.half-.1,r.floor-.1,-r.front-.1],hi:[r.half+.1,r.ceiling+.2,out+.12],fade:.5,back:.13,panes:[
+    [-w,out,w,out,sill,head,.62,1],
+    [-r.half,-n.z-door.half,-r.half,-n.z+door.half,r.floor,r.floor+door.h,.42,.35],
+    [-r.door.x-r.door.half,out,-r.door.x+r.door.half,out,r.floor,r.floor+r.door.h,.80,.7]]};
 }
 /** The picture hall and the two porches of the Propylaea, each with its origin and turn in the metres of the building. */
 export function gatewayRooms({t,colX,partition,far:west,start,end,mid,top,portals}){
@@ -86,13 +95,17 @@ export function cellaUniforms(ground){
     orPlace:{value:other.place},orLo:{value:other.lo},orHi:{value:other.hi},orEnds:{value:other.ends},orTall:{value:other.tall}};
 }
 
-export const cellaFunctions=/* glsl */`
-#define EC_ROOMS 4
-uniform vec4 ecPlace,ecInner,ecEnds[12];
-uniform float ecLevel,ecGlow,ecBack[EC_ROOMS];
-uniform vec3 ecLo[EC_ROOMS],ecHi[EC_ROOMS],ecLow[EC_ROOMS],ecHigh[EC_ROOMS],ecTall[12],ecLamp;
-#define OR_ROOMS ${open}
-uniform vec4 orPlace[OR_ROOMS],orLo[OR_ROOMS],orHi[OR_ROOMS],orEnds[3*OR_ROOMS],orTall[3*OR_ROOMS];
+/** Every room that has its own daylight: x,z,c,s of its origin and turn in the city, and its box, heights from the sea. */
+export function roomBoxes(ground){
+  const site=MONUMENTS_406BCE.erechtheion,turn=bearingToRotY(site.bearingDeg),y=erechtheionBase(ground);
+  const at={x:site.enu[0],z:site.enu.at(-1),c:Math.cos(turn),s:Math.sin(turn)};
+  return [...litRooms().map(({lo,hi})=>({...at,lo:[lo[0],lo[1]+y,lo[2]],hi:[hi[0],hi[1]+y,hi[2]]})),
+    ...[...slots.values()].map(k=>{const p=other.place[k],a=other.lo[k],b=other.hi[k];
+      return {x:p.x,z:p.y,c:p.z,s:p.w,lo:[a.x,a.y,a.z],hi:[b.x,b.y,b.z]}})];
+}
+
+// The form factors, which the porches need as well (porch-light.js).
+export const openingFunctions=/* glsl */`
 // Arc between two directions, as a vector across it (fit by S. Hill and E. Heitz, 2016, as in three.js).
 vec3 ecEdge(vec3 a,vec3 b){
   float x=dot(a,b),y=abs(x),v=(.8543985+(.4965155+.0145206*y)*y)/(3.4175940+(4.1616724+y)*y);
@@ -108,6 +121,14 @@ vec3 ecPane(vec3 p,vec4 e,vec2 h){
   return ecQuad(vec3(e.x,h.x,e.y)-p,vec3(e.z,h.x,e.w)-p,vec3(e.z,h.y,e.w)-p,vec3(e.x,h.y,e.y)-p);
 }
 float ecShare(vec3 f,vec3 n){float l=length(f);return max((l*l+dot(f,n))/(l+1.),0.);}
+`;
+export const cellaFunctions=/* glsl */`
+#define EC_ROOMS 4
+uniform vec4 ecPlace,ecInner,ecEnds[12];
+uniform float ecLevel,ecGlow,ecBack[EC_ROOMS];
+uniform vec3 ecLo[EC_ROOMS],ecHi[EC_ROOMS],ecLow[EC_ROOMS],ecHigh[EC_ROOMS],ecTall[12],ecLamp;
+#define OR_ROOMS ${open}
+uniform vec4 orPlace[OR_ROOMS],orLo[OR_ROOMS],orHi[OR_ROOMS],orEnds[3*OR_ROOMS],orTall[3*OR_ROOMS];
 // The sun on the floor behind pane k of the cella: how far in it begins and ends along the ray. s points to the sun.
 vec2 ecSunlit(vec3 s,int k){
   vec2 h=ecTall[k].xy;

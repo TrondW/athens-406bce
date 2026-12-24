@@ -8,6 +8,7 @@
 //   straight:x,z[,r]    the same without a route
 //   follow[:r[,run]]    ask the way (Z) and walk to the goal of the tracked errand
 //   talk[:n]            read a conversation to its end; at a choice take answer n (1 is first)
+//   trace:NAME … trace:  records the graphics process in between
 //   quit
 // The save (localStorage) is kept in DIR/save.json and put back at the next start.
 // Logged by itself: every text shown, falls, places where he is stuck, the lens
@@ -22,7 +23,7 @@ if(mode==='do'){
   await sleep(.05);console.log(readFileSync(out,'utf8'));rmSync(out);process.exit(0);
 }
 const q=opt('q',''),size=opt('size','1280x720').split('x').map(Number),minutes=+opt('minutes',9),root=resolve(a.shift()),dir=resolve(a.shift());mkdirSync(dir,{recursive:true});
-for(const f of readdirSync(dir))if(/^(in|out)-/.test(f)||f==='up')rmSync(join(dir,f));writeFileSync(join(dir,'up'),'waiting');
+for(const f of readdirSync(dir))if(/^(in|out)-/.test(f)||f==='up')rmSync(join(dir,f),{force:true});writeFileSync(join(dir,'up'),'waiting');
 const L=process.env.ATHENS_LOCKS??'/Volumes/Loadstar/Code/athens-work/locks';let slot,b,p;
 const alive=p=>{try{process.kill(p,0);return true}catch{return false}};
 const line=join(L,'line');mkdirSync(line,{recursive:true});const mine=Date.now()+'-'+process.pid,ticket=join(line,mine);writeFileSync(ticket,'');
@@ -55,15 +56,25 @@ await p.evaluateOnNewDocument(s=>{
   const S=globalThis.__PLAY={notes:[],worst:0,frames:0,slow:0,t0:performance.now()};let last=performance.now(),said={},y=null,tick=0,seen=new Map();
   const say=(k,t,gap=4000)=>{const n=performance.now();if(n-(seen.get(k)??-1e9)<gap)return;seen.set(k,n);S.notes.push(t)};
   S.at=()=>{const w=__VISIT?.walker?.worldPos;return w?`(${w.x.toFixed(1)},${w.z.toFixed(1)})`:''};
+  // What a halt was spent on: long calls to the graphics chip and who made them, our own script, the last job too big for its share.
+  const calls=[],G=WebGL2RenderingContext.prototype;
+  for(const n of Object.getOwnPropertyNames(G)){let f;try{f=G[n]}catch{continue}if(typeof f!=='function')continue;
+    G[n]=function(...a){const t=performance.now(),r=f.apply(this,a),d=performance.now()-t;if(d>12){calls.push([t,d,n,a.map(x=>typeof x==='number'?x:x?.width?x.width+'x'+x.height:x?.byteLength?x.byteLength+' B':'').filter(x=>x!=='').join(','),(new Error().stack??'').split('\n').slice(2,6).map(l=>l.replace(/^.*\/([^/]+:\d+):\d+\)?$/,'$1').trim()).join(' < '),a[0]]);if(calls.length>60)calls.shift()}return r}}
+  const frames=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries()){frames.push(e);if(frames.length>40)frames.shift()}}).observe({type:'long-animation-frame'})}catch{}
+  // The shader a call waited for, and what is drawn with it.
+  const whose=w=>{try{const r=__ATHENS.renderer,q=w instanceof WebGLProgram&&r.info.programs.find(q=>q.program===w);if(!q)return '';const on=[];
+    __ATHENS.scene.traverse(o=>{if(on.length<4&&o.material)for(const m of [o.material].flat())if(r.properties.get(m).currentProgram===q||r.properties.get(m).programs?.has?.(q.cacheKey)){let s=o.name||o.type;for(let u=o.parent,i=0;u&&i<3;u=u.parent,i++)s=(u.name||u.type)+'/'+s;on.push(s+' ['+(m.name||m.type)+', layer '+o.layers.mask+']');break}});return ` SHADER ${q.name} on ${on.join(' ; ')||'nothing in the scene'}`}catch(e){return ' ? '+e.message}};
+  const why=(from,to)=>setTimeout(()=>{const c=calls.filter(c=>c[0]>=from-20&&c[0]<=to),e=frames.filter(f=>f.startTime<to&&f.startTime+f.duration>from),own=e.flatMap(f=>f.scripts).reduce((s,x)=>s+x.duration,0),j=globalThis.__SHARE?.long;
+    S.notes.push(`  WHY script ${own.toFixed(0)} ms, graphics calls ${c.reduce((s,x)=>s+x[1],0).toFixed(0)} ms${j&&j.at>=from-20&&j.at<=to?`, job ${j.who} ${j.ms.toFixed(0)} ms`:''}${c.sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>`; ${x[2]}(${x[3].slice(0,60)}) ${x[1].toFixed(0)} ms ${x[4]}${whose(x[5])}`).join('')}`)},400);
   const loop=()=>{requestAnimationFrame(loop);const n=performance.now(),d=n-last;last=n;S.frames++;S.worst=Math.max(S.worst,d);if(d>120)S.slow++;
     if(globalThis.__READY!==true||!globalThis.__VISIT)return;
     try{
-      if(d>250)say('halt',`HALT ${d.toFixed(0)} ms at ${S.at()}`,1500);
+      if(d>250&&n-(seen.get('halt')??-1e9)>1500){say('halt',`HALT ${d.toFixed(0)} ms at ${S.at()}`,1500);why(n-d,n)}
       const x=__VISIT,w=x.walker,o=w.worldPos,st=x.story&&x.game;
       if(y&&w.active&&!w.hero?.vault){const drop=y[1]-o.y;if(Math.hypot(o.x-y[0],o.z-y[2])<3&&Math.abs(drop)>.45)say('drop',`DROP ${drop.toFixed(2)} m in one frame at ${S.at()}`,800)}
       y=[o.x,o.y,o.z];
       if(++tick%10)return;
-      for(const [k,s] of [['task','.objective'],['aside','.aside'],['card','.card'],['hint','.hint'],['toast','.toast'],['arrival','.arrival'],['talk','.talk'],['reader','.reader'],['view','.view-words']])
+      for(const [k,s] of [['task','.notice'],['prompt','.prompt'],['aside','.aside'],['card','.card'],['hint','.hint'],['toast','.toast'],['arrival','.arrival'],['talk','.talk'],['reader','.reader'],['view','.view-words']])
         for(const e of document.querySelectorAll(s)){if(e.hidden||!e.getClientRects().length||+getComputedStyle(e).opacity<.05)continue;const t=e.innerText.replace(/\s+/g,' ').trim();if(t&&said[k]!==t){said[k]=t;S.notes.push(k.toUpperCase()+': '+t.slice(0,420))}}
       if(!w.active||x.modal)return;
       const c=x.engine?.camera?.position,W=w.collisionWorld,ro=__ATHENS?.renderOrigin??x.engine?.origin;
@@ -72,7 +83,7 @@ await p.evaluateOnNewDocument(s=>{
     }catch(e){say('mon','MONITOR '+e.message,1e9)}
   };requestAnimationFrame(loop);
 },old);
-await p.goto(`http://127.0.0.1:${port}/?${q.replace(/^&/,'')}`,{waitUntil:'domcontentloaded'});
+await p.goto(`http://127.0.0.1:${port}/?${q.replace(/^&/,'')}`,{waitUntil:'domcontentloaded',timeout:18e4});
 writeFileSync(join(dir,'up'),'open');
 setInterval(async()=>{if(over)return;try{for(const s of await p.evaluate(()=>globalThis.__PLAY.notes.splice(0)))note(s)}catch{}},700);setInterval(keep,6000);
 const read=()=>p.evaluate(()=>{const x=globalThis.__VISIT,w=x?.walker;if(!w)return {ready:globalThis.__READY,mode:x?.mode};const g=x.game,q=g?.on?g.quests.tracked:null,s=q&&g.quests.step(q),h=w.hero;
@@ -130,6 +141,8 @@ const act=async step=>{const i=step.indexOf(':'),k=i<0?step:step.slice(0,i),v=i<
   if(k==='hold'){const [c,s=1]=v.split(',');await p.keyboard.down(c);await sleep(+s);await p.keyboard.up(c);return}
   if(k==='click'){const r=await p.evaluate(s=>{const m=s.match(/^(.*)\|(.*)$/),e=[...document.querySelectorAll(m?m[1]:s)].find(e=>e.getClientRects().length&&(!m||e.innerText.includes(m[2])));if(!e)return null;e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]},v);if(!r)return 'nothing visible matches '+v;await p.mouse.click(...r);return}
   if(k==='shot'){await p.screenshot({path:join(dir,v+'.jpg'),type:'jpeg',quality:86});return}
+  // trace:NAME starts a recording of what the browser and its graphics process do, trace: ends it. Big: a minute at most.
+  if(k==='trace'){if(v){await p.tracing.start({path:join(dir,v+'.json'),categories:['gpu','gpu.angle','viz','toplevel','blink.user_timing','disabled-by-default-gpu.service','disabled-by-default-gpu.angle']});return}await p.tracing.stop();return}
   if(k==='js')return JSON.stringify(await p.evaluate('(async()=>('+v+'))()'));
   if(k==='look')return void await face(...n);
   if(k==='go'||k==='straight')return go(n[0],n[1],n[2]||2,!!n[3],k==='straight');
@@ -139,11 +152,13 @@ const act=async step=>{const i=step.indexOf(':'),k=i<0?step:step.slice(0,i),v=i<
   if(k==='frames')return JSON.stringify(await p.evaluate(()=>{const S=__PLAY,r={fps:+(S.frames/(performance.now()-S.t0)*1000).toFixed(1),worst:+S.worst.toFixed(0),over120:S.slow};S.frames=S.slow=S.worst=0;S.t0=performance.now();return r}));
   if(k==='quit'){await keep();return 'bye'}
   return 'unknown '+k};
+// Between commands the city stands still, or it would heat the machine for nothing.
+const rest=on=>p.evaluate(on=>{if(globalThis.__READY===true)globalThis.__setLoopPaused?.(on)},on).catch(()=>{});
 note('page slot taken');
 while(!over){
   const f=readdirSync(dir).filter(f=>/^in-\d+$/.test(f)).sort()[0];if(!f){await sleep(.12);continue}
-  const list=JSON.parse(readFileSync(join(dir,f),'utf8'));rmSync(join(dir,f));notes=[];const res=[];
+  const list=JSON.parse(readFileSync(join(dir,f),'utf8'));rmSync(join(dir,f));notes=[];const res=[];await rest(false);
   for(const s of list){try{const r=await act(s);if(r!==undefined)res.push('> '+s.slice(0,60)+' → '+r);if(/^talk/.test(s)&&/^CHOICE/.test(r??''))break}catch(e){res.push('> '+s.slice(0,60)+' FAILED '+e.message.slice(0,300))}}
-  await sleep(.8);writeFileSync(join(dir,'out-'+f.slice(3)+'.t'),res.join('\n')+'\n'+notes.join('\n'));(await import('node:fs')).renameSync(join(dir,'out-'+f.slice(3)+'.t'),join(dir,'out-'+f.slice(3)));
+  await sleep(.8);writeFileSync(join(dir,'out-'+f.slice(3)+'.t'),res.join('\n')+'\n'+notes.join('\n'));(await import('node:fs')).renameSync(join(dir,'out-'+f.slice(3)+'.t'),join(dir,'out-'+f.slice(3)));await rest(true);
   if(list.includes('quit')){await sleep(.5);stop(0)}
 }

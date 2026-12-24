@@ -17,23 +17,25 @@ export async function feelRig(){
   }
   const world=(p,m)=>{const c=Math.cos(m.yaw),s=Math.sin(m.yaw),k=m.scale;return new Vector3(m.x+k*(p.x*c+p.z*s),m.y+k*p.y,m.z+k*(p.z*c-p.x*s))};
   rig.soles=()=>['L','R'].map(s=>{const Q=pose.Q(s+'_Foot'),A=pose.P(s+'_Foot');return {ball:world(sole[s].ball.clone().applyQuaternion(Q).add(A),hero.motion),heel:world(sole[s].heel.clone().applyQuaternion(Q).add(A),hero.motion)}});
-  rig.land=f=>{land=f};return rig;
+  rig.World=AthensCollisionWorld;rig.land=f=>{land=f};return rig;
 }
 const codes={walk:['KeyW','AltLeft'],jog:['KeyW'],run:['KeyW','ShiftLeft']};
 /**
  * act: 'walk' | 'jog' | 'run'. land: height(x,z). turn: radians a second of the
  * view. Goes for `time` seconds, lets go, and watches `rest` seconds more.
  */
-export function measure(rig,act,{fps=60,land=()=>0,time=6,rest=1.6,turn=0,yaw=0,spin=0,keys=codes[act]??[]}={}){
+export function measure(rig,act,{fps=60,land=()=>0,time=7,rest=1.6,turn=0,yaw=0,spin=0,keys=codes[act]??[]}={}){
   const {walker:w,hero,engine}=rig,dt=1/fps,X=-1500,Z=-1900,m=hero.motion;rig.land(land);
   for(const c of ['KeyW','ShiftLeft','AltLeft'])rig.up(c);hero.horse.state='none';w.enterAt(X,Z,yaw,-.1);w.setThirdPerson(true);hero.camera.reset();hero.looked=9;w._shiftAt=-1e9;w._altAt=-1e9;
   for(let i=0;i<fps*1.2;i++)w.update(dt);
-  const rows=[],planted=[null,null];let slide=0,where=null,lift=null,t=0;
+  const rows=[],planted=[null,null];let hover=0,slide=0,where=null,lift=null,t=0;
   const step=(phase)=>{
     if(turn)w.yaw+=turn*dt;w.update(dt);t+=dt;const v=Math.hypot(w.velocity.x,w.velocity.z),soles=rig.soles();
     m.feet.forEach((f,i)=>{
       const down=f.mode==='lock'&&!(m.air>.02);if(!down){planted[i]=null;if(lift===null)lift=t;return}
       const s=soles[i],k=(f.pitch??0)<=0?'ball':'heel',was=planted[i];
+      // Down a flight the sole may still be on its way to the tread. It stands once it is there; how long it takes counts too.
+      if(!was&&s[k].y-Math.max(f.P.y,land(s[k].x,s[k].z))>.015){hover=Math.max(hover,f.late=(f.late??0)+dt);return}f.late=0;
       // The same point carried him in the last frame too: how far has it come since it was set down?
       if(!was||was.k!==k)planted[i]={k,x:s[k].x,z:s[k].z};
       else{const d=Math.hypot(s[k].x-was.x,s[k].z-was.z);if(d>slide){slide=d;where=`${phase} ${k} ${f.side} at ${t.toFixed(2)} s, short ${(f.short*100).toFixed(1)}`}}
@@ -44,8 +46,8 @@ export function measure(rig,act,{fps=60,land=()=>0,time=6,rest=1.6,turn=0,yaw=0,
   if(spin){hero.face=m.yaw+spin;for(let i=0;i<fps*time;i++)step('turn')}
   else{for(const c of keys)rig.down(c);for(let i=0;i<fps*time;i++)step('go');for(const c of keys)rig.up(c)}
   for(let i=0;i<fps*rest;i++)step('stop');
-  const go=rows.filter(r=>r.phase!=='stop'),stop=rows.filter(r=>r.phase==='stop'),top=Math.max(...go.map(r=>r.v)),even=go.slice(Math.round(fps*3));
-  const out={act,fps,top,slide:slide*100,where,lift,to90:go.find(r=>r.v>=.9*top)?.t??0};
+  const go=rows.filter(r=>r.phase!=='stop'),stop=rows.filter(r=>r.phase==='stop'),top=Math.max(...go.map(r=>r.v)),even=go.slice(Math.round(fps*5)); // by then the lens, too, is over the edge of the stairs
+  const out={act,fps,top,slide:slide*100,hover,where,lift,to90:go.find(r=>r.v>=.9*top)?.t??0};
   const halt=stop.findIndex(r=>r.v<.03);out.stopTime=halt<0?null:(halt+1)*dt;if(stop.length){const a=stop[0],b=stop.at(-1);out.stopWay=Math.hypot(b.x-a.x,b.z-a.z);const last=stop.findLastIndex(r=>/step|swing/.test(r.stage));out.settled=(last+1)*dt}
   // Up and down movement that is not the way itself: distance from a line fitted over a third of a second.
   const ripple=k=>{const n=Math.round(fps*.3);let most=0;for(let i=n;i<even.length-n;i++){const mean=(even[i-n][k]+even[i+n][k])/2,mid=even[i][k];most=Math.max(most,Math.abs(mid-mean))}return most*100};

@@ -4,7 +4,7 @@
 import {BufferAttribute,BufferGeometry} from 'three/webgpu';
 import {moduleWorker} from '../core/module-worker.js';
 
-export const remote=kind=>/^(flower|trade|plot|step|booth|gift|potters)\//.test(kind);
+export const remote=kind=>/^(flower|trade|plot|step|booth|gift|potters|open)\//.test(kind);
 export function createPlaceModels(start=()=>moduleWorker('../city/place-model-worker.js')){
   let worker=null,failed=false,busy=null;const waiting=new Map(),done=new Map();
   const attribute=({array,size,normalized})=>new BufferAttribute(array,size,normalized);

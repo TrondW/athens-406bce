@@ -3,6 +3,7 @@
 // Observer: Acropolis of Athens (37.9715°N, 23.7267°E, 156 m ASL).
 import * as Astronomy from 'astronomy-engine';
 import { ATHENS_ORIGIN } from './enu.js';
+import { LIGHT } from '../life/calendar.js';
 
 const ATHENS_OBSERVER = new Astronomy.Observer(ATHENS_ORIGIN.lat, ATHENS_ORIGIN.lon, 156);
 const DEG2RAD = Math.PI / 180;
@@ -17,6 +18,20 @@ export const DEFAULT_DATE_406BCE = Object.freeze({
 });
 
 /**
+ * The sun's own hour for an hour of the city's day. A lived day of the story
+ * (life/calendar.js) brings its own sunrise and sunset: then the light and the
+ * dark are each stretched or drawn together to fit them. Every other date is
+ * taken by the sun.
+ */
+export function sunHour({localSolarHour:h=DEFAULT_DATE_406BCE.localSolarHour,rise=null,set=null}={}){
+  if(rise==null||set==null)return h;
+  const {rise:a,set:b}=LIGHT;
+  if(h>=a&&h<=b)return rise+(h-a)*(set-rise)/(b-a);
+  const k=(24-set+rise)/(24-b+a);
+  return h<a?rise-(a-h)*k:set+(h-b)*k;
+}
+
+/**
  * Convert an astronomical year (e.g. -405 for 406 BCE), proleptic calendar month (1..12),
  * day (1..31), and Athens local solar time (hours, UTC+1.58h ≈ 23.7267°E / 15) into an AstroTime.
  */
@@ -25,9 +40,10 @@ export function makeAthensTime({
   month = DEFAULT_DATE_406BCE.month,
   day = DEFAULT_DATE_406BCE.day,
   localSolarHour = DEFAULT_DATE_406BCE.localSolarHour,
+  rise = null, set = null,
 } = {}) {
   // Exact local mean solar offset for Athens longitude (23.7267°E -> +1.5818h from UT)
-  const utHour = localSolarHour - ATHENS_ORIGIN.lon / 15.0;
+  const utHour = sunHour({localSolarHour,rise,set}) - ATHENS_ORIGIN.lon / 15.0;
   // Julian Day Number (proleptic Gregorian-compatible AstroTime days since J2000.0 = JD 2451545.0)
   const y = month <= 2 ? astronomicalYear - 1 : astronomicalYear;
   const m = month <= 2 ? month + 12 : month;

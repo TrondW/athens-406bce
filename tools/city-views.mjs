@@ -122,7 +122,7 @@ export const SHOTS = [
   {
     id: 15, batch: 1, district: 'Acropolis',
     name: 'Erechtheion — Caryatid South Porch Close-Up',
-    posXZ: [-29, -46.44], dy: 3.80, targetXZ: [-27.07, -55.59], tdy: 5.76, fov: 35, hour: 16.2,
+    posXZ: [-29, -46.44], dy: 4.05, targetXZ: [-27.07, -55.59], tdy: 4.68, fov: 35, hour: 16.2,
   },
   {
     id: 16, batch: 1, district: 'Acropolis',

@@ -2,6 +2,7 @@
 // leaf construction and plaster finishes are an interpretation.
 import * as T from 'three/webgpu';
 import {heightAt} from '../world/athens_heightfield.js';
+import {gateLeaves,gateOf,hang} from './gate-leaves.js';
 
 function place(g,geometry,material,x,y,z){
   const mesh=new T.Mesh(geometry,material);
@@ -119,12 +120,16 @@ export function courtDoors(p,mats,roofGeometry){
 
   // Each leaf turns back against a jamb. The centre pair and the two
   // outside leaves have independent bearings and different sill levels.
-  for(const {x,z,d,opens} of p.doors){
+  const gate=gateOf(p.id),pivots=[],bottoms=[];
+  for(const {x,z,d,opens} of [...p.doors].sort((a,b)=>a.x-b.x)){
+    const from=g.children.length,leaf=gate.leaves[pivots.length];
     const piv=z-d/2+.08;
     const y=Math.max(grade(x,z+d/2)+.168,grade(x,0)+.26);
     const h=head-y-.062;
     const count=Math.ceil(d/.3),board=d/count;
     for(let j=0;j<count;j++)box(wood,x,y+h/2,z+(j-(count-1)/2)*board,.151,h,board-.006);
+    // The heel of the leaf, behind its pivot: no light comes in beside the stone when it is shut.
+    box(wood,x,y+h/2,z-d/2-.044,.12,h,.08);
     for(const v of [-1,1])box(wood,x-opens*.106,y+h/2,z+v*(d/2-.084),.072,h-.06,.151);
     for(const f of [.12,.43,.84]){
       const by=y+h*f,ax=x+opens*.094;
@@ -135,14 +140,16 @@ export function courtDoors(p,mats,roofGeometry){
         place(g,boss,metal,ax+opens*.019,by,z+(i-3)*d*.137);
       }
     }
-    const pivotY=grade(x,0)+.234;
-    place(g,new T.CylinderGeometry(.134,.159,.082,14),metal,x,pivotY+.041,piv);
-    place(g,new T.CylinderGeometry(.071,.071,y-pivotY+.04,12),metal,x,(pivotY+y)/2,piv);
-    place(g,new T.CylinderGeometry(.078,.078,.103,12),metal,x,head-.037,piv);
     const ringZ=z+d*.372;
     box(metal,x+opens*.098,y+1.33,ringZ,.09,.145,.147);
     const ring=new T.TorusGeometry(.116,.02,7,20).rotateY(Math.PI/2);
     place(g,ring,metal,x+opens*.143,y+1.235,ringZ);
+    pivots.push(hang(g,from,leaf));bottoms.push(y);
+    // The bearings stay in the stone.
+    const pivotY=grade(x,0)+.234;
+    place(g,new T.CylinderGeometry(.134,.159,.082,14),metal,x,pivotY+.041,piv);
+    place(g,new T.CylinderGeometry(.071,.071,y-pivotY+.04,12),metal,x,(pivotY+y)/2,piv);
+    place(g,new T.CylinderGeometry(.078,.078,.103,12),metal,x,head-.037,piv);
   }
-  return g;
+  return {group:g,leaves:gateLeaves(gate,pivots,{wood,bottoms})};
 }

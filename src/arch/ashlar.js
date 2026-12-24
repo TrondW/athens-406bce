@@ -74,11 +74,11 @@ export class Ashlar{
   join(more){this.list.push(...more.list);this.other.merge(more.other);return this;}
   /** Any other marble. draw(builder) */
   plain(draw){draw(this.other);}
-  /** For a marble with vertexColors. */
-  geometry(){
+  /** For a marble with vertexColors. vary: how far the stones differ in tone; more for limestone than for marble. */
+  geometry(vary=.08){
     const P=[],N=[],C=[],S=[],U=[],I=[];
     const quad=(points,normal,places,size,stone)=>{
-      const from=P.length/3,a=.95+.08*stone.seed;
+      const from=P.length/3,a=.99-vary/2+vary*stone.seed;
       points.forEach((p,i)=>{
         P.push(...p);N.push(...normal);C.push(a**.94,a,a**1.09);
         S.push(...places[i],...size);U.push(stone.seed,stone.other);

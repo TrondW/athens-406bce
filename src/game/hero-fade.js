@@ -6,6 +6,9 @@
 //   fragment: thinFragment before main, thinOut(); first in main.
 // lensOn.xyz is Lykos in scene coordinates; w is 0 in first person, 1 behind him.
 import {BufferAttribute,Matrix4,Vector3,Vector4} from 'three';
+import {allPlacements} from '../world/tree-batches.js';
+import {moduleWorker} from '../core/module-worker.js';
+import {centres} from './leaf-centres.js';
 export const lens={lensOn:{value:new Vector4(0,0,0,0)}};
 /** Where his own camera stands. Seen from anywhere else, by a film or a mirror, nothing is thinned. */
 export const lensEye={value:new Vector3(0,-1e4,0)};
@@ -88,66 +91,95 @@ export function partBefore(m,leaves=false){
   return m;
 }
 
-/**
- * Gives every corner of a plant the middle of its own leaf: the pieces whose
- * triangles share edges, as long as they are small, or a single card. Long
- * pieces are stems. In steps, so that a large plant holds up no frame.
- */
-function* centring(geometry,most=.45,card=2.4){
-  const p=geometry.attributes.position,n=p.count,x=geometry.index,at=i=>x?x.getX(i):i,m=Math.floor((x?x.count:n)/3);
-  const weld=new Int32Array(n),same=new Map(),up=new Int32Array(m).map((_,i)=>i),find=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i},edges=new Map();
-  for(let i=0;i<n;i++){if(i%2048===2047)yield;const k=Math.round(p.getX(i)*5e3)+','+Math.round(p.getY(i)*5e3)+','+Math.round(p.getZ(i)*5e3),j=same.get(k);if(j===undefined)same.set(k,weld[i]=i);else weld[i]=j}
-  for(let t=0;t<m;t++){
-    if(t%1024===1023)yield;
-    for(let e=0;e<3;e++){const a=weld[at(3*t+e)],b=weld[at(3*t+(e+1)%3)];if(a===b)continue;const k=Math.min(a,b)*n+Math.max(a,b),o=edges.get(k);if(o===undefined)edges.set(k,t);else up[find(t)]=find(o)}
-  }
-  const box=new Map(),of=new Int32Array(n).fill(-1);
-  for(let t=0;t<m;t++){
-    if(t%2048===2047)yield;const r=find(t);let b=box.get(r);if(!b)box.set(r,b=[1e9,1e9,1e9,-1e9,-1e9,-1e9,0]);b[6]++;
-    for(let e=0;e<3;e++){const i=at(3*t+e),X=p.getX(i),Y=p.getY(i),Z=p.getZ(i);of[i]=r;if(X<b[0])b[0]=X;if(Y<b[1])b[1]=Y;if(Z<b[2])b[2]=Z;if(X>b[3])b[3]=X;if(Y>b[4])b[4]=Y;if(Z>b[5])b[5]=Z}
-  }
-  yield;const out=new Float32Array(4*n),leaves=[];
-  for(const b of box.values()){const size=Math.hypot(b[3]-b[0],b[4]-b[1],b[5]-b[2]),leaf=size<(b[6]<=4?card:most);b[7]=leaf?0:1;if(leaf&&size>.02)leaves.push([(b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2,size/2])}
-  for(let i=0;i<n;i++){const b=box.get(of[i]);if(!b){out[4*i+3]=1;continue}out[4*i]=(b[0]+b[3])/2;out[4*i+1]=(b[1]+b[4])/2;out[4*i+2]=(b[2]+b[5])/2;out[4*i+3]=b[7]}
-  geometry.setAttribute('leafAt',new BufferAttribute(out,4));
-  // A sample of the leaves is enough to see how much of the picture they take.
-  const step=Math.max(1,Math.ceil(leaves.length/240)),d=geometry.userData;d.leaves=leaves.filter((_,i)=>i%step===0).map(l=>[l[0],l[1],l[2],l[3]*Math.sqrt(step)]);d.reach=leaves.reduce((r,l)=>Math.max(r,Math.hypot(l[0],l[1],l[2])+l[3]),0);
+// Plain lists of a plant's corners and faces, for leaf-centres.js. Straight copies wherever the plant allows it.
+function corners(geometry){
+  const p=geometry.attributes.position,n=p.count,x=geometry.index;let position;
+  if(p.array instanceof Float32Array&&!p.isInterleavedBufferAttribute&&p.itemSize===3)position=p.array.slice(0,3*n);
+  else{position=new Float32Array(3*n);for(let i=0;i<n;i++){position[3*i]=p.getX(i);position[3*i+1]=p.getY(i);position[3*i+2]=p.getZ(i)}}
+  return {position,index:x?Uint32Array.from(x.array.subarray(0,x.count)):null};
 }
-export function leafCentres(geometry){if(!geometry.attributes.leafAt)for(const _ of centring(geometry));return geometry}
-const plants=new Set();let work=null,idle=0;
+function know(geometry,{at,leaves,reach}){
+  geometry.setAttribute('leafAt',new BufferAttribute(at,4));Object.assign(geometry.userData,{leaves,reach});return geometry;
+}
+/** At once, for whoever cannot wait. */
+export function leafCentres(geometry){
+  if(geometry.attributes.leafAt)return geometry;
+  const {position,index}=corners(geometry),work=centres(position,index);let q;do q=work.next();while(!q.done);return know(geometry,q.value);
+}
+const plants=new Set(),fresh=[],away=new Map();let idle=0,helper=null,turn=0;
 /** A plant that will be drawn. Until its leaves are known it is thinned like a stem. */
-export function leafy(mesh){if(!mesh.isBatchedMesh&&!mesh.isSkinnedMesh&&mesh.geometry?.attributes?.position&&mesh.geometry.attributes.position.count<3e5){plants.add(mesh)}return mesh}
+export function leafy(mesh){if(!mesh.isBatchedMesh&&!mesh.isSkinnedMesh&&mesh.geometry?.attributes?.position&&mesh.geometry.attributes.position.count<3e5){if(!plants.has(mesh))fresh.push(mesh);plants.add(mesh)}return mesh}
 /** Its positions are read once more, when he first comes near (cold-store.js). */
 export const isLeafy=mesh=>plants.has(mesh);
-/** A little of the waiting work, at most ms milliseconds, the nearest plant first. */
-export function tendLeaves(camera,ms=1.5){
-  const end=performance.now()+ms;
-  while(performance.now()<end){
-    if(!work){
-      let best=null,least=1e9;o.setFromMatrixPosition(camera.matrixWorld);
-      // A plant changes its geometry with the distance, so the one it has now counts.
-      for(const m of plants){if(!m.parent||!m.visible||m.geometry.attributes.leafAt)continue;const e=m.matrixWorld.elements,d=m.isInstancedMesh?20:Math.hypot(e[12]-o.x,e[14]-o.z);if(d<least){least=d;best=m}}
-      if(!best||least>40){idle=.5;return}work=centring(best.geometry);
-    }
-    if(work.next().done)work=null;
-  }
+/** Hands the nearest plants whose leaves are not known yet to the helper, two at a time. */
+export function tendLeaves(camera){
+  if(typeof Worker==='undefined')return;
+  helper??=moduleWorker('./leaf-worker.js',import.meta.url).then(w=>{
+    w.onmessage=({data})=>{const g=away.get(data.id);away.delete(data.id);if(g)know(g,data)};
+    w.onerror=e=>{e.preventDefault?.();away.clear();helper.worker=null};return helper.worker=w;
+  }).catch(()=>{helper.worker=null});
+  if(helper.worker===undefined){idle=.2;return}
+  if(!helper.worker||away.size>1){idle=helper.worker?.1:1e9;return}
+  let best=null,least=1e9;o.setFromMatrixPosition(camera.matrixWorld);const out=new Set(away.values());
+  // A plant changes its geometry with the distance, so the one it has now counts.
+  for(const m of plants){if(!m.parent||!m.visible||m.geometry.attributes.leafAt||out.has(m.geometry))continue;const e=m.matrixWorld.elements,d=m.isInstancedMesh?20:Math.hypot(e[12]-o.x,e[14]-o.z);if(d<least){least=d;best=m}}
+  if(!best||least>40){idle=.5;return}
+  const job=corners(best.geometry);away.set(job.id=++turn,best.geometry);idle=.05;
+  helper.worker.postMessage(job,[job.position.buffer,...job.index?[job.index.buffer]:[]]);
 }
 const W=16,H=9,cells=new Uint8Array(W*H),M=new Matrix4(),I=new Matrix4(),c=new Vector3(),o=new Vector3();
-/** The share of the picture taken by leaves nearer than 2.6 m, 0 to 1. */
-export function fillOf(camera,meshes=plants){
-  cells.fill(0);o.setFromMatrixPosition(camera.matrixWorld);const e=camera.projectionMatrix.elements;let n=0;
+// The plants about him, found anew every few steps: looking at a thousand
+// roots five times a second costs more than all their leaves.
+const REACH=30,STEPS=4,near={at:new Vector3(1e9,0,0),age:1e9,list:[]},widest=e=>Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10]));
+// Where the copies of a mesh stand. What is drawn is packed anew with every turn
+// of the head (tree-batches.js), so the full list counts, sorted once by squares.
+const SQUARE=32,squares=new WeakMap(),square=(x,z)=>Math.floor(x/SQUARE)*65536+Math.floor(z/SQUARE);
+function standing(mesh){
+  let q=squares.get(mesh);const all=allPlacements.get(mesh),r=all?.matrices??mesh.instanceMatrix.array,count=all?.count??mesh.count;
+  if(q&&q.r===r&&q.count===count)return q;
+  q={r,count,at:new Map(),wide:1};
+  for(let i=0;i<count;i++){const k=square(r[16*i+12],r[16*i+14]),l=q.at.get(k);if(l)l.push(i);else q.at.set(k,[i]);
+    q.wide=Math.max(q.wide,Math.hypot(r[16*i],r[16*i+1],r[16*i+2]),Math.hypot(r[16*i+4],r[16*i+5],r[16*i+6]),Math.hypot(r[16*i+8],r[16*i+9],r[16*i+10]))}
+  squares.set(mesh,q);return q;
+}
+// more: how far the eye may go before the list is made again.
+function gather(eye,meshes,more,list=[]){
   for(const mesh of meshes){
-    const {leaves,reach}=mesh.geometry.userData;if(!leaves?.length||!mesh.visible||!mesh.parent)continue;const count=mesh.isInstancedMesh?mesh.count:1;
-    for(let i=0;i<count;i++){
-      M.copy(mesh.matrixWorld);if(mesh.isInstancedMesh){mesh.getMatrixAt(i,I);M.multiply(I)}
-      const q=M.elements,scale=Math.max(Math.hypot(q[0],q[1],q[2]),Math.hypot(q[4],q[5],q[6]),Math.hypot(q[8],q[9],q[10]));
-      if(Math.hypot(q[12]-o.x,q[13]-o.y,q[14]-o.z)>reach*scale+2.6)continue;
-      M.premultiply(camera.matrixWorldInverse);
-      for(const l of leaves){
-        c.set(l[0],l[1],l[2]).applyMatrix4(M);const z=-c.z;if(z<.12||c.length()>2.6)continue;
-        const u=(c.x*e[0]/z*.5+.5)*W,v=(c.y*e[5]/z*.5+.5)*H,r=l[3]*scale*.6/z,ru=r*e[0]*.5*W,rv=r*e[5]*.5*H;
-        for(let a=Math.max(0,Math.floor(u-ru));a<=Math.min(W-1,Math.floor(u+ru));a++)for(let b=Math.max(0,Math.floor(v-rv));b<=Math.min(H-1,Math.floor(v+rv));b++)if(!cells[b*W+a]){cells[b*W+a]=1;n++}
-      }
+    if(!mesh.parent)continue;const w=mesh.matrixWorld.elements,own=mesh.geometry.userData.reach,big=widest(w)*1.3;
+    // Until its leaves are known a plant may be as large as the largest.
+    if(!mesh.isInstancedMesh){if(Math.hypot(w[12]-eye.x,w[14]-eye.z)<2.6+more+Math.min(REACH,(own??REACH)*big))list.push(mesh,-1);continue}
+    const q=standing(mesh),{r}=q,small=big/1.3||1,far=(2.6+more+Math.min(REACH,(own??REACH)*big*q.wide))/Math.min(small,Math.hypot(w[0],w[1],w[2])||1);
+    c.copy(eye).applyMatrix4(I.copy(mesh.matrixWorld).invert());
+    for(let u=Math.floor((c.x-far)/SQUARE);u<=Math.floor((c.x+far)/SQUARE);u++)for(let v=Math.floor((c.z-far)/SQUARE);v<=Math.floor((c.z+far)/SQUARE);v++)for(const i of q.at.get(u*65536+v)??[]){
+      const x=r[16*i+12],y=r[16*i+13],z=r[16*i+14],a=w[0]*x+w[4]*y+w[8]*z+w[12]-eye.x,b=w[2]*x+w[6]*y+w[10]*z+w[14]-eye.z;
+      const size=own===undefined?1:big*Math.max(Math.hypot(r[16*i],r[16*i+1],r[16*i+2]),Math.hypot(r[16*i+4],r[16*i+5],r[16*i+6]),Math.hypot(r[16*i+8],r[16*i+9],r[16*i+10])),d=2.6+more+Math.min(REACH,(own??REACH)*size);
+      if(a*a+b*b<d*d)list.push(mesh,i);
+    }
+  }
+  return list;
+}
+/** The share of the picture taken by leaves nearer than 2.6 m, 0 to 1. */
+export function fillOf(camera,meshes=null){
+  cells.fill(0);o.setFromMatrixPosition(camera.matrixWorld);const e=camera.projectionMatrix.elements;let n=0,list;
+  if(meshes)list=gather(o,meshes,0);
+  else{
+    if(++near.age>12||near.at.distanceTo(o)>STEPS){near.list.length=0;gather(o,plants,STEPS,near.list);near.at.copy(o);near.age=0}
+    else if(fresh.length)gather(near.at,fresh,STEPS,near.list);
+    fresh.length=0;list=near.list;
+  }
+  for(let j=0;j<list.length;j+=2){
+    const mesh=list[j],i=list[j+1],{leaves,reach}=mesh.geometry.userData;if(!leaves?.length||!mesh.visible||!mesh.parent)continue;
+    M.copy(mesh.matrixWorld);if(i>=0){const q=standing(mesh);if(i>=q.count)continue;M.multiply(I.fromArray(q.r,16*i))}
+    const q=M.elements,scale=Math.max(Math.hypot(q[0],q[1],q[2]),Math.hypot(q[4],q[5],q[6]),Math.hypot(q[8],q[9],q[10]));
+    if(Math.hypot(q[12]-o.x,q[13]-o.y,q[14]-o.z)>reach*scale+2.6)continue;
+    // The eye in the plant's own measure: nearly every leaf is out of reach, and that needs no matrix.
+    const small=Math.min(Math.hypot(q[0],q[1],q[2]),Math.hypot(q[4],q[5],q[6]),Math.hypot(q[8],q[9],q[10]))||1e-6,most=(2.61/small)**2;
+    c.copy(o).applyMatrix4(I.copy(M).invert());const ex=c.x,ey=c.y,ez=c.z;M.premultiply(camera.matrixWorldInverse);
+    for(const l of leaves){
+      const dx=l[0]-ex,dy=l[1]-ey,dz=l[2]-ez;if(dx*dx+dy*dy+dz*dz>most)continue;
+      c.set(l[0],l[1],l[2]).applyMatrix4(M);const z=-c.z;if(z<.12||c.length()>2.6)continue;
+      const u=(c.x*e[0]/z*.5+.5)*W,v=(c.y*e[5]/z*.5+.5)*H,r=l[3]*scale*.6/z,ru=r*e[0]*.5*W,rv=r*e[5]*.5*H;
+      for(let a=Math.max(0,Math.floor(u-ru));a<=Math.min(W-1,Math.floor(u+ru));a++)for(let b=Math.max(0,Math.floor(v-rv));b<=Math.min(H-1,Math.floor(v+rv));b++)if(!cells[b*W+a]){cells[b*W+a]=1;n++}
     }
   }
   return n/(W*H);

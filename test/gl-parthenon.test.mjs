@@ -19,6 +19,8 @@ function fixture(exterior=false){
   const temple=new Group(),world=new Group(),scene=new Scene(),sun=new DirectionalLight();
   const camera=new PerspectiveCamera(56,16/9,.12,20000);
   const pass=createBatchPass(sun,camera);
+  // Exact counts: without the margin for small movements (see steady-view.test.mjs).
+  pass.steady=false;
   temple.position.set(-7.24,155.31,-.37);
   temple.rotation.y=westYaw+Math.PI;
   world.add(temple);

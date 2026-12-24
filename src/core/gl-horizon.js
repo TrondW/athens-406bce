@@ -3,10 +3,14 @@
 // cell can touch, including the shifted vertices along the Acropolis cliffs.
 // A lower bound over an entire ray bundle is safe even at a narrow ridge.
 import {Box3,Vector3,Sphere} from 'three';
+import {SWAY} from './steady-view.js';
 
-// Every test holds for any eye within this many metres. So what a hill hides
-// need not be tested again until the eye has moved. `place` changes in time.
-export const SLACK=.4;
+// Every test holds for any eye within this many metres: for a choice that is
+// kept until the eye has gone SWAY metres, and before that for as long as the
+// answer was remembered. `place` changes in time for both. What hides something
+// is a hill, so a metre and a half more or less costs little, and a walker
+// then asks anew every 60 cm and not every 15.
+export const SLACK=1.5;
 
 export function terrainHorizon(points,root){
   const patch=points.corePatch,n=(patch?.stride??Math.sqrt(points.count))-1;
@@ -53,7 +57,7 @@ export function terrainHorizon(points,root){
     // Inside a clipped slope or outside the domain there is no proof the
     // camera is above the terrain. Keep everything in these cases.
     const above=x>=0&&x<n&&z>=0&&z<n&&eye.y>ceil[x+z*n]+.02;
-    if(above!==active||!(eye.distanceTo(anchor)<=SLACK/2)){place++;anchor.copy(eye)}
+    if(above!==active||!(eye.distanceTo(anchor)<=(SLACK-SWAY)/2)){place++;anchor.copy(eye)}
     active=above;
     // The coarse steps can straddle the entire Acropolis ridge. This
     // ellipse approximates the plateau solely to choose extra sample

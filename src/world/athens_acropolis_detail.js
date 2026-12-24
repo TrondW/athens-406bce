@@ -15,6 +15,7 @@ import {chamferBox} from '../arch/geom.js';
 //     rock-cut sanctuary steps, carved karst bedrock outcrops & stepped votive foundation platforms
 //   - Sculptures, with turned marble balusters in the fantasy comparison only
 import * as THREE from 'three/webgpu';
+import {bareRock} from '../materials/ground-layers.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {copyMonumentPart,mergeMonumentParts} from './monument-geometry.js';
 import {
@@ -443,6 +444,7 @@ export function buildPhotogrammetryAcropolisCliffs() {
           const im = new THREE.InstancedMesh(asset.geometry, asset.material, items.length);
           im.name = `acropolis:photogrammetry-${asset.id}-${suffix}`;
           declareRole(im,{cull:'standing',ground:'outcrop',...(suffix==='talus'&&asset.id==='coast_land_rocks_02'&&{distant:'talus'})});
+          bareRock(im);
           im.castShadow = castShadow;
           if (!castShadow) im.userData.castShadow = false;
           im.receiveShadow = true;

@@ -2,6 +2,7 @@
 // follows a contour, with uncut grain or low fallow growth to one side.
 // Layout is keyed to the plot in absolute metres, independent of travel.
 import {declareFinish} from '../materials/finish.js';
+import {grows} from '../plants/year.js';
 import {BufferGeometry,Color,DataTexture,DoubleSide,Float32BufferAttribute,
   InstancedMesh,LinearFilter,LinearMipmapLinearFilter,MeshStandardMaterial,Object3D} from 'three';
 import {species} from '../plants/species.js';
@@ -258,7 +259,7 @@ export function basinFields(layer,core,vacant){
     if(rows.length){
       barley??=grain();
       chaff??=new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.94,map:barleyMap(),alphaTest:.31});
-      chaff.userData.groundFlora=true;
+      grows(chaff,'field').userData.groundFlora=true;
       chaff.userData.barley=true;
       batch('grain',barley,chaff,rows);
     }

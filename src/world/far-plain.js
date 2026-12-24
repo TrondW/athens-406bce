@@ -247,7 +247,7 @@ export function growFarPlain({engine,ground,heightAt}){
         const start=performance.now();let step;
         do step=work.next();while(!step.done&&(still&&seen||step.value!=='shown'&&performance.now()-start<ms));
         ready=!!step.done;stats.frames++;if(!still)stats.longest=Math.max(stats.longest,performance.now()-start);
-      });
+      },true);
     }};
   engine.onUpdate(()=>field.update());
   return field;

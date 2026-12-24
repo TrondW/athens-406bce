@@ -1,6 +1,7 @@
 // Classical west front, looking from the Pandroseion. Shear, Hesperia,
 // p. 414 and Perseus aa_44. The spacing and dimensions of the supports are
-// independent of the reconstructed grille pattern and the scenic recess.
+// independent of the reconstructed grille pattern. The room behind it is in
+// erechtheion-west-room.js.
 import {declareRole} from '../core/roles.js';
 import { Group, Mesh, InstancedMesh, Matrix4, BufferGeometry, Float32BufferAttribute } from 'three';
 import { MeshBuilder, box, boxC, ellipsoid, lathe, tube } from './geom.js';
@@ -8,44 +9,47 @@ import {Ashlar} from './ashlar.js';
 import { columnGeometry } from './orders.js';
 import { mulberry32 } from '../core/rng.js';
 
-import {baseSpread,maidenHeight} from './erechtheion-plan.js';
+import {baseSpread,erechtheionPlan,maidenHeight} from './erechtheion-plan.js';
+import {courses,northFace} from './erechtheion-terrace.js';
+import {westRoom} from './erechtheion-west-room.js';
 import {northCeiling} from './erechtheion-porches.js';
 import {openBlock} from './coffers.js';
 import {bracket,doorBracket,doorway,markedRock} from './erechtheion-door.js';
 export {maidenHeight,erechtheionPlan} from './erechtheion-plan.js';
 
 export const westOrder = Object.freeze({
-  height:5.61, diameter:.62, pitch:1.97, engaged:2, recess:2.8,
+  height:5.61, diameter:.62, pitch:1.97, engaged:2,
 });
 
-export function erechtheionWest(width, height, {marble, bronze, shade}) {
+/** The west front: a wall from the court up to a ledge, on it four half columns between antae with a parapet and a
+ *  grille, and the room behind. z = 0 is the outer face of the parapet; west is negative Z. */
+export function erechtheionWest(width, height, {marble, bronze, laid=marble, wood=marble, water=marble, clay=marble}, plan=erechtheionPlan()) {
   const g = new Group();
   g.name = 'erechtheion:west';
-  // The old solid core now stops at the back of this shallow chamber.
-  // z = 0 is the parapet's outer face. West is negative Z.
-  const { height:h, diameter, pitch, engaged, recess } = westOrder;
+  const { height:h, diameter, pitch, engaged } = westOrder;
   const floor = height - h, sill = floor + engaged, w = width / 2;
-  const wall = new MeshBuilder(), grille = new MeshBuilder(), room = new MeshBuilder();
+  const {west:r,cella,north:n}=plan,d=r.door,south=-w-.25,north=n.wall-.62;
+  const wall = new MeshBuilder(), grille = new MeshBuilder();
 
-  // Continuous plinth and lower parapet. The shafts are half embedded up
-  // to the parapet cap. Above it they stand clear all the way to the beam.
-  box(wall, [-w,0,0], [w,floor-.18,.63], .005);
-  // The string course returns on the south side; on the north it stops behind the porch.
-  box(wall, [-w-.025,floor-.18,-.06], [w,floor-.05,.65], .007);
-  box(wall, [-w-.045,floor-.05,-.12], [w,floor,.67], .004);
+  // Half columns, antae and parapet stand on one ledge that runs the whole width. The wall under it goes down to
+  // the court and is thicker by the projection of the bases. A plain low door leads through it.
+  const face=new Ashlar();
+  face.wall(2,-1,-r.ledge,south,north,courses(r.floor,floor-.20,.48),{length:1.3,openings:[{a:d.x-d.half,b:d.x+d.half,sill:r.floor,head:r.floor+d.h}]});
+  face.wall(0,-1,south,-r.ledge,.60,courses(r.floor,floor-.20,.48),{length:1.3});
+  face.wall(2,1,.60,south,-w+.02,courses(r.floor,floor-.20,.48),{length:1.3});
+  for(const [out,y0,y1,b] of [[.03,floor-.20,floor-.13,.012],[.065,floor-.13,floor-.05,.018],[.05,floor-.05,floor,.006]])
+    box(wall,[south-out,y0,-r.ledge-out],[n.wall-.3,y1,.60],b);
+  // Threshold, and a frame that hardly stands out.
+  box(wall,[d.x-d.half-.02,r.floor-.12,-r.ledge-.05],[d.x+d.half+.02,r.floor+.012,-.1],.004);
+  // Its lintel lies on the jambs, and behind it begins the lining of the opening (erechtheion-west-room.js): no two faces share a plane.
+  for(const s of [-1,1])box(wall,[d.x+(s>0?d.half-.05:-d.half-.13),r.floor,-r.ledge-.022],[d.x+(s>0?d.half+.13:-d.half+.05),r.floor+d.h-.05,-r.ledge+.1],.004);
+  box(wall,[d.x-d.half-.13,r.floor+d.h-.05,-r.ledge-.022],[d.x+d.half+.13,r.floor+d.h+.15,-r.ledge+.1],.004);
   for (let i=0; i<3; ++i) {
     const y = floor + i*(engaged-.10)/3;
     box(wall, [-w,y,0], [w,y+(engaged-.10)/3,.55], .003);
   }
   box(wall, [-w,sill-.10,-.041], [w,sill,.61], .006);
   const xs = Array.from({length:4}, (_,i) => (i-1.5)*pitch);
-  for (const x of xs) {
-    // Keep the projecting half of each torus fully seated on the moulding.
-    box(wall, [x-.39,0,-.34], [x+.39,floor-.18,0], .004);
-    box(wall, [x-.42,floor-.18,-.4], [x+.42,floor-.05,-.06], .006);
-    box(wall, [x-.45,floor-.05,-.45], [x+.45,floor,-.12], .004);
-  }
-  // They stand on a parapet nearly four metres above the court.
   const {geometry} = columnGeometry({order:'ionic',height:h,diameter,detail:.3,head:.15});
   const columns = new InstancedMesh(geometry,marble,xs.length);
   columns.name = 'erechtheion:west-ionic-columns';
@@ -53,15 +57,11 @@ export function erechtheionWest(width, height, {marble, bronze, shade}) {
   columns.castShadow = columns.receiveShadow = true;
   xs.forEach((x,i) => columns.setMatrixAt(i,new Matrix4().makeTranslation(x,floor,0)));
   g.add(columns);
-
-  // Retain the full wall width at floor level, with real depth behind
-  // the grille. Side returns meet the existing antae and painted ashlar.
+  // Antae: the ends of the long walls behind the openings.
   for (const s of [-1,1]) {
     const x=s*(w-.22);
-    box(wall, [x-.22,0,.45], [x+.22,height,recess+.005], .002);
+    box(wall, [x-.22,floor-.02,.02], [x+.22,height,r.back-cella.back+.02], .002);
   }
-  box(room, [-w+.44,0,.58], [w-.44,.08,recess], 0);
-  box(room, [-w+.44,.08,recess-.06], [w-.44,height,recess-.01], 0);
 
   // Four columns in antis create five openings. Flat narrow bars set
   // behind the axes leave the rounded shaft and capital profiles visible.
@@ -78,12 +78,15 @@ export function erechtheionWest(width, height, {marble, bronze, shade}) {
       box(grille, [x0-.015,y-.022,.057], [x1+.015,y+.022,.1]);
     }
   }
-  for (const [builder,mat,name] of [[wall,marble,'parapet'],[grille,bronze,'grille'],[room,shade,'recess']]) {
+  for (const [builder,mat,name] of [[wall,marble,'parapet'],[grille,bronze,'grille'],[face,laid,'basement']]) {
     const mesh = new Mesh(builder.geometry(),mat);
     mesh.name = 'erechtheion:west-'+name;
     mesh.castShadow = mesh.receiveShadow = true;
     g.add(mesh);
   }
+  const room=westRoom(plan,doorway,{laid,marble,wood,bronze,water,clay});
+  room.position.z=-cella.back;
+  g.add(room);
   return g;
 }
 
@@ -260,7 +263,7 @@ export function pandroseionGate(z,marble){
 // of stone, keeping the full surface level under the walking capsule.
 export function pandroseionPaving({court,cella},rise,marble){
   const m=new MeshBuilder(),rnd=mulberry32(406312);
-  const start=court.gate-.2,end=cella.back,top=.16;
+  const start=court.gate-.2,end=cella.back-.40,top=.16;
   const [ox,oz]=court.olive;
   function slab(x0,x1,z0,z1,y){
     const light=.912+.128*rnd(),warm=.05*rnd(),joint=.007+.005*rnd();
@@ -293,9 +296,9 @@ export function pandroseionPaving({court,cella},rise,marble){
   // Retain the original landing footprint and every rise. Close only
   // the exposed ends and sides so no inner faces overlap at the nosing.
   box(m,[-5.55,-.08,start],[5.12,top,end],0,[0,0,0,.7],{top:false});
-  const depth=(end-start)/12;
-  for(let j=0;j<12;j++)course(-5.55,5.12,start+j*depth,start+(j+1)*depth,top,7,j%2);
-  const count=Math.max(1,Math.ceil(rise/.19)),going=7.6/count;
+  const rows=Math.round((end-start)/1.12),depth=(end-start)/rows;
+  for(let j=0;j<rows;j++)course(-5.55,5.12,start+j*depth,start+(j+1)*depth,top,7,j%2);
+  const count=Math.max(1,Math.ceil(rise/.19)),going=.40;
   for(let i=0;i<count;i++){
     const y=top-rise*i/count,z=start-i*going;
     box(m,[-1.875,y-5,z-going],[1.875,y,z],0,[0,0,0,.79],{top:false,pz:false,bottom:false});
@@ -334,58 +337,16 @@ export function oliveCurb(x,z,marble){
   return carved(m,marble,'olive-curb');
 }
 
-// Keep the east stylobate and the south approach above the west court.
-// A rectangular podium here would block both doors beneath the north porch.
-/** wall: marble with vertexColors for the jointed courses. */
-export function upperTerrace({cella,north},poros,marble,wall=marble){
-  const terrace=new Group(),base=new MeshBuilder(),steps=new MeshBuilder();
-  const west=cella.back,east=12.25,turn=north.end;
-  box(base,[-7.75,-10,west],[north.wall,-.90,east]);
-  box(base,[north.wall,-10,turn],[7.75,-.90,east]);
-  box(steps,[-7.75,-.90,west],[north.wall,-.76,east],.003);
-  box(steps,[north.wall,-.90,turn],[7.75,-.76,east],.003);
-  box(base,[-11.125,-10,west],[-7.75,-.85,11.55]);
-  for(let i=0;i<4;i++){
-    const edge=5.95+i*.34,end=10.45+i*.34,top=-i*.19;
-    for(const [offset,y0,y1] of [[-.03,top-.19,top-.052],[.03,top-.052,top]]){
-      box(steps,[-edge-offset,y0,west],[north.wall,y1,end+offset],.004);
-      box(steps,[north.wall,y0,turn],[edge+offset,y1,end+offset],.004);
-    }
-  }
-  // Seat the south approach against the sloping ground. Successive
-  // treads disappear under the rock towards the higher eastern end.
-  for(let i=0;i<6;i++){
-    const x=-11.125-.36*i,y=-.71-.18*(i+1);
-    box(steps,[x-.36,y-.27,west],[x,y-.046,.30],.003);
-    box(steps,[x-.375,y-.046,west-.005],[x,y,.305],.004);
-    box(base,[x-.36,-6,west],[x,y-.27,.30]);
-  }
-  // The exposed courses continue around the corner at the lower level.
-  const blocks=new Ashlar();
-  for(let i=0;i<5;i++){
-    const h=(-.76-north.floor)/5,y=north.floor+i*h;
-    for(const [northFace,len] of [[false,cella.w],[true,north.end-west]]){
-      let a=0;
-      while(a<len-.001){
-        const b=Math.min(len,a+((i%2 && a===0) ? .78 : 1.56));
-        if(northFace)blocks.block(0,1,[north.wall-.02,y,west+a],[north.wall+.033,y+h,west+b]);
-        else blocks.block(2,-1,[a-north.wall,y,west-.033],[b-north.wall,y+h,west+.02]);
-        a=b;
-      }
-    }
-  }
-  terrace.add(carved(base,poros,'retaining-embankment'),carved(blocks,wall,'lower-ashlar'),
-    carved(steps,marble,'upper-steps',true));
-  return terrace;
-}
-
 // The leaf and bronze hardware are conjectural. Recessed rosettes on the
 // marble jambs follow the surviving surround, without the later inner frame.
-export function northPortal({north:n,cella},stone,wood,bronze,wall=stone){
+export function northPortal(plan,stone,wood,bronze,wall=stone){
+  const {north:n}=plan;
   const frame=new MeshBuilder(),doors=new MeshBuilder(),metal=new MeshBuilder();
   const {h,half}=doorway;
   boxC(frame,0,.055,.205,3.31,.11,.58,.009);
   for(const sign of [-1,1]){
+    // The two leaves stand open into the room behind.
+    for(const m of [doors,metal])m.push().translate(sign*half,.02,-.68).rotateY(-sign*1.60).translate(-sign*half,0,-.075);
     boxC(frame,sign*(half+.19),h/2,.165,.38,h,.35,.009);
     for(const u of [.021,.078,.31,.373]){
       boxC(frame,sign*(half+u),h/2,.346,.029,h,.04,.006);
@@ -415,8 +376,8 @@ export function northPortal({north:n,cella},stone,wood,bronze,wall=stone){
       p[2]=.081;
     },.013,24,7);
     metal.pop();
+    for(const m of [doors,metal])m.pop();
   }
-  boxC(metal,0,h/2,.192,.077,h,.09,.007);
   boxC(frame,0,h+.165,.165,3.38,.33,.35,.01);
   // The cornice rests on the two brackets.
   for(const [w,offset,height,d] of [[3.70,.375,.09,.445],[3.74,.47,.1,.49],[3.78,.593,.146,.645]]){
@@ -427,19 +388,8 @@ export function northPortal({north:n,cella},stone,wood,bronze,wall=stone){
   g.rotation.y=Math.PI/2;
   g.add(carved(frame,stone,'north-surround'),carved(doors,wood,'north-doors'),
     carved(metal,bronze,'north-fittings'));
-  // Continue the facing over the visible end of the inner wall.
-  const courses=new Ashlar();
-  for(let i=0;i<12;i++){
-    const y=i*.547;
-    let z=cella.back;
-    while(z<cella.front-.001){
-      const end=Math.min(cella.front,z+((i%2 && z===cella.back) ? .82 : 1.64));
-      courses.block(0,1,[n.wall-.005,y,z],[n.wall+.032,y+.547,end]);
-      z=end;
-    }
-  }
   const result=new Group();
-  result.add(g,carved(courses,wall,'north-ashlar'));
+  result.add(g,carved(northFace(plan,doorway),wall,'north-ashlar'));
   return result;
 }
 

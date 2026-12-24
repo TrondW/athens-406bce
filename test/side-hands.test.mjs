@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 const any=()=>new Proxy(function(){},{get:(o,k)=>k===Symbol.toPrimitive?()=>0:k in o?o[k]:any(),set:(o,k,v)=>(o[k]=v,true),apply:()=>any(),construct:()=>any()});
-const el=()=>({classList:{add(){},remove(){},toggle(){}},style:{setProperty(){},removeProperty(){}},replaceChildren(){},append(){},setAttribute(){},hidden:false,textContent:''});
+const el=()=>({dataset:{},appendChild(){},classList:{add(){},remove(){},toggle(){}},style:{setProperty(){},removeProperty(){}},replaceChildren(){},append(){},setAttribute(){},hidden:false,textContent:''});
 globalThis.document={createElement:()=>Object.assign(el(),{getContext:()=>any()}),body:el(),querySelector:()=>null,documentElement:el(),head:el()};globalThis.addEventListener??=()=>{};globalThis.window=globalThis;globalThis.location={search:'?embed',href:'http://x/'};globalThis.matchMedia=()=>({matches:false,addEventListener(){}});globalThis.localStorage={getItem(){return null},setItem(){}};
 const warn=console.warn;console.warn=()=>{};const M=await import('../src/game/story-work.js');console.warn=warn;
 const T=()=>Object.fromEntries(['el','thing','options','whoEl','lineEl','foot','box'].map(k=>[k,el()]).concat([['_again',()=>{}]]));

@@ -13,6 +13,7 @@
 import {BoxGeometry,BufferAttribute,BufferGeometry,Group,Mesh} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {kit,kitMaterial,MADE} from './sanctuary-surface.js';
+import {tread} from '../city/trodden.js';
 import {ANCIENT_ROADS} from '../city/athens_master_plan.js';
 
 const way=ANCIENT_ROADS.find(r=>r.id==='panathenaic_way').pts;
@@ -30,15 +31,17 @@ export const planeBeds=[
   [-348,-396],[-322,-400],[-332,-392],[-316,-386],[-310,-414],[-302,-396],
 ].map(([x,z],i)=>({x,z,r:1.02+.18*((i*7)%5)/4,seed:i}));
 
-const wet=[.040,.027,.017],dry=[.165,.115,.070],rim=[.105,.073,.045];
+const wet=[.17,.120,.078],dry=[.36,.272,.180],rim=[.29,.212,.137];
 // One dished bed: damp floor, raised rim, and a skirt that dies into the ground.
 function bed({x,z,r,seed},ground){
-  const rings=[[.10,.028,wet],[.46,.022,wet],[.76,.030,rim],[.88,.105,rim],[.97,.085,rim],[1.13,-.05,dry]],n=26;
+  // The bank is a spade's depth of loose earth, slumped and trodden down on the
+  // sides people pass. It dies away over half a metre with no edge to see.
+  const rings=[[.10,.030,wet],[.50,.024,wet],[.78,.030,rim],[.93,.054,dry],[1.04,.062,dry],[1.18,.046,dry],[1.36,.016,dry],[1.56,-.05,dry]],n=40;
   const pos=[],col=[],uv=[],index=[];
   for(const [k,[f,h,c]] of rings.entries())for(let i=0;i<=n;i++){
-    const t=i%n/n*Math.PI*2,wave=1+.07*Math.sin(3*t+seed)+.045*Math.sin(5*t+2*seed)+.025*Math.sin(11*t+seed),d=r*f*wave;
-    const px=x+Math.cos(t)*d,pz=z+Math.sin(t)*d,lump=k===3?.018*Math.sin(9*t+seed*3):0;
-    pos.push(px,ground(px,pz)+h+lump,pz);uv.push(px,pz);
+    const t=i%n/n*Math.PI*2,wave=1+.08*Math.sin(3*t+seed)+.06*Math.sin(5*t+2*seed)+.04*Math.sin(11*t+seed+k)+.02*Math.sin(19*t+k*5),d=r*f*wave;
+    const px=x+Math.cos(t)*d,pz=z+Math.sin(t)*d,worn=h>.04?.45+.55*Math.max(0,Math.sin(2*t+seed)*.6+.4*Math.sin(5*t+seed*2)+.35):1,lump=k>1&&k<7?.012*Math.sin(9*t+seed*3+k*2)+.008*Math.sin(17*t+k*4):0;
+    pos.push(px,ground(px,pz)+h*worn+lump,pz);uv.push(px,pz);
     const tone=.92+.16*Math.sin(7*t+seed+k);col.push(...c.map(v=>v*tone));
     if(k&&i){const q=pos.length/3-1;index.push(q,q-n-1,q-n-2,q,q-n-2,q-1)}
   }
@@ -68,7 +71,7 @@ export function agoraGround(ground,treeAt=()=>true){
   for(const i of [0,3]){const [p,q]=[cloth[i],cloth[i+1]];
     k.as('cloth',()=>k.cord([p,[(p[0]+q[0])/2,(p[1]+q[1])/2-.20,(p[2]+q[2])/2],q],.011,[.50,.41,.27],10,5));}
   const beds=planeBeds.filter(({x,z})=>treeAt(x,z));
-  for(const o of beds)parts.push(bed(o,ground));
+  for(const o of beds){parts.push(bed(o,ground));tread(o.x,o.z,o.r*1.75)}
   return {posts:k.done(),beds:parts};
 }
 

@@ -407,16 +407,19 @@ export function mullein(){
   }
   return m.finish('Wavy-leaved mullein');
 }
-// Squirting cucumber: a hoary, sprawling mound on rubbish and rubble.
+// Squirting cucumber: a rough, sprawling mound on rubbish and rubble. Thick
+// heart-shaped blades with a wavy margin, grey-green above, on fleshy stalks;
+// the older ones lie low in the shade of the rest.
+const cordate=[[0,.10],[-.20,-.10],[-.40,.02],[-.47,.24],[-.36,.44],[-.30,.62],[-.13,.82],[0,1],[.13,.82],[.30,.62],[.36,.44],[.47,.24],[.40,.02],[.20,-.10]];
 export function cucumber(){
-  const m=builder(),r=new RNG('ecballium');
-  for(let i=0;i<24;i++){
-    const a=i*2.4,d=.055+.42*Math.sqrt(i/24),h=.20*(1-d)+r.range(0,.07),q=[Math.cos(a)*d,h,Math.sin(a)*d];
-    m.stem([q[0]*.4,.01,q[2]*.4],q,.0045,sage);
-    const s=r.range(.075,.118);
-    for(let j=-1;j<=1;j++)m.leaf(q,a+j*.72,s,s*.40,.13,.38,i%5?sage:dull,{folds:2,base:.5,tip:1.25});
-    if(i%6===2)m.head([q[0],h+.025,q[2]],.018,.007,[.75,.58,.10]);
-    if(i%6===4)m.head([q[0]*.9,h-.03,q[2]*.9],.014,.028,dull);
+  const m=builder(),r=new RNG('ecballium'),stalk=[.115,.150,.058];
+  for(let i=0;i<30;i++){
+    const t=i/30,a=i*2.4+r.range(-.2,.2),low=i%3===2,d=.05+.40*Math.sqrt(t),h=low?r.range(.03,.07):.21*(1-.8*t)+r.range(.01,.06),q=[Math.cos(a)*d,h,Math.sin(a)*d];
+    m.stem([q[0]*.3,.005,q[2]*.3],q,.0045,stalk);
+    const k=low?.52:r.range(.80,1.12);
+    m.lobed(q,a+r.range(-.5,.5),r.range(.070,.105),cordate,r.range(.10,.55),[.088*k,.142*k,.048*k]);
+    if(i%9===4)m.head([q[0]*.9,h+.028,q[2]*.9],.013,.006,[.62,.47,.10]);
+    if(i%8===5)m.head([q[0]*.8,h-.01,q[2]*.8],.013,.026,[.12,.17,.06]);
   }
   return m.finish('Squirting cucumber');
 }

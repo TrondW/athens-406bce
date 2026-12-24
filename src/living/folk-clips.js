@@ -9,7 +9,7 @@
 // posture of every one is our own.
 import * as T from 'three';
 import {groundSeats} from './ground-seat.js';
-import {stick} from './folk-gait.js';
+import {stick,STICK} from './folk-gait.js';
 
 export const TOOLS=3;
 const V=(x,y,z)=>new T.Vector3(x,y,z),up=V(0,1,0);
@@ -177,6 +177,66 @@ function jog(r,u){
     r.limb(s+'_UpperArm',s+'_Forearm',s+'_Hand',hand,elbow.clone().sub(mid));r.palm(s,hand.clone().sub(elbow).normalize().add(V(-x*.12,.05,0)),up);r.grip(s,.55);
   }
 }
+// A skip, drawn from joint curves like the run, for a child who goes his own height and a half in a stride: he
+// lands on the ball of a foot, hops on to the same foot while the other knee flies up, and steps on to the other.
+// Shares of the stride for one foot: up and down again for the hop, off for good. That there is a step, a hop and
+// time in the air is Minetti's (1998, see folk-gait.js); the shares and angles are drawn by eye.
+export const SKIP={span:1.95,up:.13,hop:.30,off:.52,ahead:.21,on:.10};
+const FLY=[.52,.58,.64,.70,.76,.83,.91,1],LIFT_=[-26,-10,24,58,68,54,32,17],FOLD=[26,66,100,108,102,72,32,12],TOES=[-52,-62,-42,-24,-16,-10,-6,-4],
+  BEAT=[-.13,0,.065,.13,.215,.30,.36,.43,.5,.565],TALL=[-.036,-.010,-.024,.020,.058,.020,-.036,-.012,-.010,-.024];
+const liftAt=through(FLY,LIFT_),foldAt=through(FLY,FOLD),toesAt=through(FLY,TOES),tallAt=through(BEAT,TALL);
+function skip(r,u){
+  const {span,up:UP,hop,off,ahead,on}=SKIP,rad=Math.PI/180,phi=((u-r.lands)%1+1)%1,smooth=T.MathUtils.smoothstep,S=n=>r.rest[r.index[n]].elements,size=S('Pelvis')[13]/.895,high=t=>(.872+tallAt(t%.5))*size;
+  const pelvis=r.bones.Pelvis,over=Math.cos(TAU*(phi-.25)),knee=Math.cos(TAU*(phi-.24)); // over: on the left leg; knee: the right one is up
+  pelvis.position.copy(pelvis.parent.worldToLocal(V(.022*over,high(phi),.0)));pelvis.updateMatrixWorld(true);
+  r.bend('Pelvis',up,.13*knee);r.bend('Pelvis',forward,-.035*over);r.bend('Pelvis',V(1,0,0),.02);
+  for(const n of ['Spine','Spine1','Spine2']){r.bend(n,up,-.095*knee);r.bend(n,forward,.004*over);r.bend(n,V(1,0,0),.028+.012*Math.cos(TAU*2*(phi-.33)))}
+  r.bend('Neck',up,.075*knee);r.bend('Head',up,.075*knee);look(r,-.10);
+  const H=.102,ball=.138,heel=.055,foot=a=>a>0?[-heel+heel*Math.cos(a)-H*Math.sin(a),H*Math.cos(a)+heel*Math.sin(a)]:[ball-ball*Math.cos(a)-H*Math.sin(a),H*Math.cos(a)-ball*Math.sin(a)];
+  for(const [s,x,t] of [['L',1,phi],['R',-1,(phi+.5)%1]]){
+    const hip=r.pos(s+'_Thigh'),l1=hip.distanceTo(r.pos(s+'_Calf')),l2=r.pos(s+'_Calf').distanceTo(r.pos(s+'_Foot'));
+    const drawn=t=>{const h=liftAt(t)*rad,k=h-foldAt(t)*rad;return [l1*Math.sin(h)+l2*Math.sin(k),high(t)-.03-l1*Math.cos(h)-l2*Math.cos(k)]};
+    // Pitch of the sole on the ground: on the ball first, the heel touches, up again to leave.
+    const pitch=t=>t<UP?-10*(1-smooth(t,0,.05))-44*smooth(t,.05,UP):-20*(1-smooth(t,hop,hop+.05))-50*smooth(t,.41,off)**1.5;
+    const stand=(t,z)=>{const a=pitch(t),p=foot(a*rad);return [z+p[0],p[1],a]},step=t=>stand(t,ahead-span*t),land=t=>stand(t,on-span*(t-hop));
+    let z,y,a;
+    if(t<UP)[z,y,a]=step(t);
+    else if(t<hop){const k=(t-UP)/(hop-UP),A=step(UP-1e-4),B=land(hop);z=A[0]+(B[0]-A[0])*k;y=A[1]+(B[1]-A[1])*k+.052*Math.sin(Math.PI*k);a=A[2]+(B[2]-A[2])*smooth(k,.1,1)}
+    else if(t<off)[z,y,a]=land(t);
+    else{const k=(t-off)/(1-off),e0=1-smooth(k,0,.5),e1=smooth(k,.55,1),A=drawn(off),B=land(off-1e-4),C=drawn(1),E=step(0);[z,y]=drawn(t);z+=(B[0]-A[0])*e0+(E[0]-C[0])*e1;y+=(B[1]-A[1])*e0+(E[1]-C[1])*e1;a=toesAt(t)+(B[2]-toesAt(off))*e0+(E[2]-toesAt(1))*e1}
+    r.limb(s+'_Thigh',s+'_Calf',s+'_Foot',V(x*.070,y,z),V(x*.12,.1,1));
+    const q=Math.atan2(-S(s+'_Foot')[13]+S(s+'_Toe0')[13],Math.hypot(S(s+'_Toe0')[12]-S(s+'_Foot')[12],S(s+'_Toe0')[14]-S(s+'_Foot')[14]))+a*rad;
+    r.swing(s+'_Foot',r.pos(s+'_Toe0').sub(r.pos(s+'_Foot')),V(x*.14*Math.cos(q),Math.sin(q),Math.cos(q)));
+    if(t<off+.06&&a<0&&!(t>UP&&t<hop))r.bend(s+'_Toe0',V(1,0,0),.75*a*rad*(1-smooth(t,off,off+.06)));
+    // The arm goes up with the knee of the other side, loosely, the hand lags.
+    const w=Math.cos(TAU*(t-.235)),l=Math.cos(TAU*(t-.28)),A=(6+44*w)*rad,b=(50+20*l)*rad,sh=r.pos(s+'_UpperArm'),n1=sh.distanceTo(r.pos(s+'_Forearm')),n2=r.pos(s+'_Forearm').distanceTo(r.pos(s+'_Hand')),out=.26-.04*w,elbow=V(sh.x+x*out*n1,sh.y-n1*Math.cos(A)*Math.sqrt(1-out*out),sh.z+n1*Math.sin(A)*Math.sqrt(1-out*out));
+    const inward=.04+.12*w,hand=V(elbow.x-x*n2*inward,elbow.y-n2*Math.cos(A+b),elbow.z+n2*Math.sin(A+b)*Math.sqrt(1-inward*inward));
+    r.limb(s+'_UpperArm',s+'_Forearm',s+'_Hand',hand,elbow.clone().sub(sh.clone().add(hand).multiplyScalar(.5)));r.palm(s,hand.clone().sub(elbow).normalize().add(V(-x*.10,.05,0)),up);r.grip(s,.30);
+  }
+}
+// ---- Getting up from a seat, and by the same way back on to it. The feet come back under the knees, one after
+// the other, the trunk swings forward over them, the hands push on the thighs, the seat lifts, and only then
+// the hips and knees stretch (the four parts in Schenkman and others, Physical Therapy 70, 1990, read as an
+// abstract). The first picture is the seat, the last is exactly the standing body, set forward by RISE.ahead.
+export const RISE={ahead:.27,cloth:.34};
+const rise=(r,u)=>{
+  const a=r.seated,b=r.upright,S=T.MathUtils.smoothstep,ds=RISE.ahead,q=new T.Quaternion(),e=S(u,.40,.94),arms=S(u,.52,.96),legs=S(u,.30,.90);
+  r.start.forEach(([o],i)=>{const n=o.name,k=/Clavicle|Arm|Hand|Finger/.test(n)?arms:/Thigh|Calf|Foot|Toe/.test(n)?legs:e;o.position.lerpVectors(a.bones[i][0],b.bones[i][0],k);o.quaternion.copy(q.slerpQuaternions(a.bones[i][1],b.bones[i][1],k))});
+  r.root.updateMatrixWorld(true);
+  const lean=S(u,.02,.36)*(1-S(u,.44,.95)),pelvis=r.bones.Pelvis,z=S(u,.14,.70),y=S(u,.33,.93),from=a.pos.Pelvis,to=b.pos.Pelvis;
+  pelvis.position.copy(pelvis.parent.worldToLocal(V(from.x+(to.x-from.x)*y+.014*Math.sin(Math.PI*S(u,.3,.9)),from.y+(to.y-from.y)*y,from.z+(to.z+ds-from.z)*z)));pelvis.updateMatrixWorld(true);
+  r.bend('Pelvis',V(1,0,0),.34*lean);for(const n of ['Spine','Spine1','Spine2'])r.bend(n,V(1,0,0),.15*lean);r.bend('Neck',V(1,0,0),-.10*lean);r.bend('Head',V(1,0,0),-.26*lean);
+  for(const [s,x,t0,t1] of [['R',-1,.0,.15],['L',1,.08,.25]]){
+    const k=S(u,t0,t1),f=a.pos[s+'_Foot'].clone().lerp(b.pos[s+'_Foot'].clone().add(V(0,0,ds)),k),toe=a.toe[s].clone().lerp(b.toe[s],k),heel=Math.sin(Math.PI*k);
+    f.y+=.026*heel;r.limb(s+'_Thigh',s+'_Calf',s+'_Foot',f,V(x*(.16-.08*y),.25*(1-y)+.1,1));r.swing(s+'_Foot',r.pos(s+'_Toe0').sub(r.pos(s+'_Foot')),toe.add(V(0,-.028*heel,0)));
+  }
+  // Hands on the thighs, a little above the knees, as long as they can push.
+  const w=S(u,.05,.26)*(1-S(u,.50,.78));
+  if(w>.002)for(const [s,x] of [['L',1],['R',-1]]){
+    const h=r.pos(s+'_Hand'),k=r.pos(s+'_Calf'),t=r.pos(s+'_Thigh'),on=k.lerp(t,.30).add(V(x*.012,.092,.0));
+    r.limb(s+'_UpperArm',s+'_Forearm',s+'_Hand',h.lerp(on,w),V(x*.9,-.35,-.75));
+  }
+};
 /** Bend the knees over feet that stay where they are. */
 const crouch=(r,drop,back=0)=>{
   const pelvis=r.bones.Pelvis,feet=['L','R'].map(s=>[s,r.pos(s+'_Foot'),r.pos(s+'_Toe0').sub(r.pos(s+'_Foot'))]);
@@ -201,6 +261,12 @@ const steady=r=>{const h=r.pos('Head');r.reach('R',V(h.x-.176,h.y+.325,h.z+.068)
 const shouldered=r=>{
   const at=V(-.198,1.592,.200).applyMatrix4(r.inverse[r.index.Spine2]).applyMatrix4(r.bones.Spine2.matrixWorld);
   r.reach('R',at,{elbow:V(-1,-.55,.35),fingers:V(.42,.88,.18),thumb:V(.1,.15,-1),close:.5});
+};
+/** Where the pole rests, seen from the joint of the breast in the resting body; see `yoke` in folk-props.js. */
+export const POLE=[-.150,.205,-.010];
+const poled=r=>{
+  r.bend('Spine1',V(0,0,1),-.03);r.bend('Head',V(0,0,1),-.04);const s=r.rest[r.index.Spine2].elements,at=V(s[12]+POLE[0],s[13]+POLE[1],s[14]+POLE[2]).applyMatrix4(r.inverse[r.index.Spine2]).applyMatrix4(r.bones.Spine2.matrixWorld);
+  r.reach('R',at.add(V(-.004,-.006,.285)),{elbow:V(-.75,-1,.15),fingers:V(.55,.80,.25),thumb:V(.2,.2,-1),close:.75});
 };
 /** The right hand on a stick whose foot stands at f; the hand is at depth z. */
 const onStick=(r,f,z)=>{
@@ -228,7 +294,7 @@ export const work={
   balance:['idle',8,90,r=>steady(r)],
   // An old man's stick goes with the other leg.
   walkStaff:['walk',0,37,(r,u)=>{
-    const [x,y,z]=stick(u,r.woman?.70:.717,.8,.8*1.012*37/30);stoop(r,.05);
+    const [x,y,z]=stick(u,...STICK);stoop(r,.05);
     onStick(r,V(x,y,z),.165+.17*z);
   }],
   standStaff:['idle',11,84,(r,u)=>{
@@ -369,6 +435,10 @@ export const work={
     still(r,u);
     for(const n of ['Spine1','Spine2'])r.bend(n,V(0,0,1),-.05);r.bend('Head',V(0,0,1),-.10);shouldered(r);
   }],
+  // A pole over the right shoulder with a basket before and one behind, the asilla. The hand steadies it in front. Simonides
+  // let a victor say that he once carried fish from Argos to Tegea on such a pole (Aristotle, Rhetoric 1365a, 1367b).
+  shoulderPole:['walk',0,37,(r,u)=>{still(r,u);poled(r)}],
+  restPole:['idle',7,60,r=>poled(r)],
   restLoad:['idle',6,60,(r,u)=>{
     for(const n of ['Spine1','Spine2'])r.bend(n,V(0,0,1),-.05);r.bend('Head',V(0,0,1),-.10);shouldered(r);
   }],
@@ -567,6 +637,13 @@ export const work={
     r.reach('R',V(.02+.075*w,.93-.02*w,.385),{fingers:V(.85,-.25,-.25),thumb:V(-.1,.9,.3),elbow:V(-1,-.7,.1),close:.75});
     r.tool(0,V(.12,.80,.29),V(.20,1,.05));
   }],
+  // Two pipes at the mouth, a hand on each, as on every vase with a drinking
+  // party. The weight goes from one foot to the other in time.
+  pipes:['idle',3.3,48,(r,u)=>{
+    weight(r,1,u,.02);stoop(r,.03+.02*wave(u,2));look(r,-.03+.02*wave(u,2),.05*wave(u));const h=r.pos('Head'),mouth=V(h.x,h.y-.012,h.z+.128),down_=V(0,-.52,.85).normalize();
+    for(const [s,x] of [['L',1],['R',-1]])r.reach(s,mouth.clone().addScaledVector(down_,.20+.012*wave(u,4,x*.2)).add(V(x*.050,-.012,0)),{fingers:V(-x*.55,.55,.45),thumb:V(-x*.3,.4,-.8),elbow:V(x,-.75,-.05),close:.55});
+    r.tool(0,mouth,down_.clone().negate());
+  }],
   // On the back in the shade, one knee up and an arm under the head.
   sleep:['idle',5.6,42,(r,u)=>{
     const pelvis=r.bones.Pelvis,b=.5+.5*wave(u);
@@ -579,6 +656,9 @@ export const work={
     r.tool(0,V(h.x,h.y+.02,h.z),V(0,0,-1),V(0,1,0));
   }],
   run:['walk',0,37,(r,u)=>jog(r,u)],
+  skip:['walk',0,37,(r,u)=>skip(r,u)],
+  // Once through and no further: see getUp() in folk-life.js.
+  rise:['idle',2.1,64,(r,u)=>rise(r,u),true],
   // On the bare hillside, as the Assembly sat: knees up, hands round the shins.
   ground:['idle',9,60,(r,u)=>{onGround(r,u);for(const [s,x] of [['L',1],['R',-1]])r.reach(s,V(x*.035,.30,.55),{fingers:V(-x*.8,-.15,.5),thumb:V(-x*.1,.9,.2),elbow:V(x,-.2,-.1),close:.6})}],
   // The same with the right hand up: a vote (cheirotonia).
@@ -590,30 +670,56 @@ export const work={
   // Shouting downhill, one arm thrown forward.
   shout:['idle',2.2,30,(r,u)=>{const h=r.pos('R_UpperArm'),k=.5+.5*wave(u);stoop(r,.12+.08*k);look(r,-.18);
     r.reach('R',V(h.x-.12,h.y+.02+.26*k,h.z+.42-.10*k),{fingers:V(-.1,.45,.9),thumb:V(1,.3,0),elbow:V(-1,-.3,-.1),close:.35})}],
-  // The same, with one fist at the shoulder on the neck of a bag.
+  // Two wrestlers at the first hold: knees bent, brow to brow, hands on the other's
+  // shoulder and arm. Two men a metre apart who face each other both do this.
+  grapple:['idle',3.4,54,(r,u)=>{
+    const k=wave(u),pelvis=r.bones.Pelvis;crouch(r,.13+.02*wave(u,2),.10);
+    for(const [s,x] of [['L',1],['R',-1]]){const f=r.pos(s+'_Foot');r.limb(s+'_Thigh',s+'_Calf',s+'_Foot',f.add(V(x*.07,0,x*.15)),V(x*.35,.1,1))}
+    pelvis.updateMatrixWorld(true);stoop(r,.50+.05*k);look(r,-.12);r.bend('Spine2',up,.12*k);
+    r.reach('L',V(.17+.02*k,1.24+.02*k,.66),{fingers:V(-.35,.25,.9),thumb:V(-.4,.85,.1),elbow:V(1,-.5,-.1),close:.35});
+    r.reach('R',V(-.20+.02*k,1.09-.03*k,.62),{fingers:V(.35,.05,.9),thumb:V(.3,.9,.1),elbow:V(-1,-.6,-.1),close:.45});
+  }],
+  // The spear drawn back at the height of the ear and driven forward over the shield.
+  thrust:['idle',2.6,44,(r,u)=>{
+    const k=T.MathUtils.smoothstep(u,.50,.62)*(1-T.MathUtils.smoothstep(u,.72,.98));crouch(r,.05+.05*k,-.05*k);stoop(r,.06+.22*k);look(r,.02);
+    r.bend('Spine2',up,-.30+.52*k);const h=r.pos('Head'),g=V(-.25+.08*k,h.y+.06-.02*k,-.02+.52*k),dir=V(.10-.06*k,-.12-.06*k,1).normalize();
+    r.reach('R',g,{fingers:V(.55,.75,.1),thumb:V(-.1,.1,-1),elbow:V(-1,.0,-.35)});r.tool(0,r.hold('R').addScaledVector(dir,-1.02),dir,up);
+    r.reach('L',V(.30,1.08,.34),{fingers:V(-.2,.0,1),thumb:up,elbow:V(1,-.55,-.4)});
+    const e=r.pos('L_Forearm'),q=r.pos('L_Hand');r.tool(1,e.lerp(q,.45).add(V(.055,-.03,.05)),V(.12,1,-.05),V(.55,-.10,.82));
+  }],
+  // The run, with one fist at the shoulder on the neck of a bag.
   runBag:['walk',0,37,(r,u)=>{jog(r,u);holdNeck(r)}],
   standBag:['idle',6,60,r=>holdNeck(r)],
 };
 
 /** Read every movement of one body into a table with one row for each frame. */
 export async function bake(rig,recordings,pause){
-  const jobs=[];
+  // The recordings begin at their first key, a thirtieth of a second in, and the last key is the first again. Read from nought they stood still
+  // for a moment in every stride, all of the town.
+  const jobs=[],begin=clip=>Math.min(.05,clip.tracks.reduce((t,q)=>Math.min(t,q.times[0]),9)),stride=clip=>Math.round((clip.duration-begin(clip))*30);
   for(const [name,clip] of Object.entries(recordings)){
     // Standing people move slowly. Half the recorded frames are enough.
-    const walking=/walk|stroll/.test(name),fps=walking?30:15,count=walking?Math.round(clip.duration*30)+1:Math.floor(Math.min(clip.duration,24)*fps);
-    jobs.push({name,clip,fps,count,loop:walking,pose:null,from:f=>f/fps});
+    const walking=/walk|stroll/.test(name),fps=walking?30:15,count=walking?stride(clip)+1:Math.floor(Math.min(clip.duration,24)*fps),t0=walking?begin(clip):0;
+    jobs.push({name,clip,fps,count,loop:walking,pose:null,from:f=>t0+f/fps});
   }
-  for(const [name,[base,seconds,frames,pose]] of Object.entries(work)){
+  for(const [name,[base,seconds,frames,pose,once]] of Object.entries(work)){
     if(name==='sit'&&recordings.sit)continue;
     const clip=recordings[base];
     if(!clip)continue;
     const loops=base==='walk';
+    if(once){jobs.push({name,clip,loop:false,once,pose,fps:frames/seconds,count:frames+1,from:()=>0});continue}
     // A slow swing through a few seconds of the recording comes back to its start.
-    jobs.push({name,clip,loop:true,pose,fps:loops?30:(frames)/seconds,count:loops?Math.round(clip.duration*30)+1:frames+1,
-      from:f=>loops?f/30:clip.duration*.5-Math.min(clip.duration*.4,seconds*.25)*Math.cos(TAU*f/frames)});
+    jobs.push({name,clip,loop:true,pose,fps:loops?30:(frames)/seconds,count:loops?stride(clip)+1:frames+1,
+      from:f=>loops?begin(clip)+f/30:clip.duration*.5-Math.min(clip.duration*.4,seconds*.25)*Math.cos(TAU*f/frames)});
   }
   // The run keeps the clock of the recorded walk: the left foot lands at the same moment in both.
-  rig.lands=0;if(recordings.walk){rig.play(recordings.walk);let far=-9;for(let f=0;f<36;f++){rig.at(f/30);const z=rig.pos('L_Foot').z-rig.pos('Pelvis').z;if(z>far){far=z;rig.lands=f/30/recordings.walk.duration+.05}}}
+  rig.lands=0;if(recordings.walk){rig.play(recordings.walk);const n=stride(recordings.walk);let far=-9;for(let f=0;f<n;f++){rig.at(begin(recordings.walk)+f/30);const z=rig.pos('L_Foot').z-rig.pos('Pelvis').z;if(z>far){far=z;rig.lands=f/n+.05}}}
+  // The seat and the standing body, for what lies between them.
+  const taken=()=>({bones:rig.start.map(([o])=>[o.position.clone(),o.quaternion.clone()]),pos:Object.fromEntries(['Pelvis','L_Foot','R_Foot'].map(n=>[n,rig.pos(n)])),toe:Object.fromEntries(['L','R'].map(s=>[s,rig.pos(s+'_Toe0').sub(rig.pos(s+'_Foot'))]))});
+  if(recordings.idle){
+    rig.play(recordings.idle);rig.at(0);rig.upright=taken();
+    if(recordings.sit){rig.play(recordings.sit);rig.at(0)}else{const [,s,,draw]=work.sit,d=recordings.idle.duration;rig.at(d*.5-Math.min(d*.4,s*.25));draw(rig,0)}rig.seated=taken();
+  }
   const rows=jobs.reduce((n,j)=>n+j.count,0),width=rig.columns*3,data=new Float32Array(rows*width*4),clips={};
   let row=0,started=performance.now();
   for(const j of jobs){
@@ -621,7 +727,7 @@ export async function bake(rig,recordings,pause){
     clips[j.name]={row,frames:j.count-1,seconds:(j.count-1)/j.fps,loop:j.loop};
     for(let f=0;f<j.count;f++){
       rig.at(j.from(f));
-      j.pose?.(rig,(f%(j.count-1))/(j.count-1));
+      j.pose?.(rig,j.once?f/(j.count-1):(f%(j.count-1))/(j.count-1));
       rig.write(data,row*width*4);row++;
       if(performance.now()-started>7){await pause();started=performance.now()}
     }
@@ -633,6 +739,9 @@ export async function bake(rig,recordings,pause){
       for(let f=n-m+1;f<=n;f++){const u=(f-n+m)/m,w=u*u*(3-2*u),o=from+f*W;for(let i=0;i<W;i++)data[o+i]+=w*gap[i]}
     }
   }
+  if(clips.skip)clips.skip.lands=rig.lands;
+  // The same pictures under two names: the cloth of a seat goes with the first, that of one who stands with the second.
+  if(clips.rise)clips.sitRise=clips.rise;
   const texture=new T.DataTexture(data,width,rows,T.RGBAFormat,T.FloatType);
   texture.needsUpdate=true;
   return {texture,clips,rows,width};

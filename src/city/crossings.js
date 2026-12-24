@@ -7,6 +7,7 @@
 import {ANCIENT_ROADS,ANCIENT_STREAMS,DIPYLON,LONG_WALLS,RING_CROSSING,THEMISTOCLEAN_WALL_RING,dipylonLane,roadTrace,roadWidthAt} from './athens_master_plan.js';
 import {agraiCrossing,eastRingCrossing,ilissosCrossings,timberFootbridge} from './agrai.js';
 import {ATTIC_WATER_REACHES} from '../geo/attic-waters.js';
+import {streetFootbridges} from './street-footbridges.js';
 import {PORT_FEATURES,PORT_STREETS} from '../geo/port-layout.js';
 import {PORT_CIRCUIT,HILL_ROAD} from '../geo/port-town.js';
 import {FORD_X} from '../world/ilissos-ford.js';
@@ -106,7 +107,7 @@ export function crossings(height,{approach=24}={}){
   const fz=b+(d-b)*t,nx=(d-b)/l,nz=-(c-a)/l;
   out.push({id:'ford:agrai',kind:'ford',way:'agrai',over:'ilissos-city',x:FORD_X,z:fz,cart:false,half:.35,horse:true,line:[-14,14].map(v=>[FORD_X+nx*v,fz+nz*v])});
   const agrai=agraiCrossing(height),timber=timberFootbridge(height);
-  for(const [id,over,p,end] of [['agrai','ilissos-city',agrai,Math.max(...agrai.steps.map(s=>Math.abs(s.v)),agrai.span)],['kerameikos','eridanos-city',timber,timber.end+7*timber.tread]])
+  for(const [id,over,p,end] of [['agrai','ilissos-city',agrai,Math.max(...agrai.steps.map(s=>Math.abs(s.v)),agrai.span)],['kerameikos','eridanos-city',timber,timber.end+7*timber.tread],...streetFootbridges(height).map(b=>['street-'+b.street,'eridanos-city',b,b.end+7*b.tread])])
     out.push({id:'footbridge:'+id,kind:'footbridge',way:id,over,x:p.x,z:p.z,cart:false,half:p.half,line:[p.point(0,-end-6),p.point(0,end+6)]});
   for(const o of out)if(o.kind==='footbridge'){
     const other=out.filter(q=>q.kind!=='footbridge'&&q.over===o.over&&(q.cart||q.horse)).sort((p,q)=>Math.hypot(p.x-o.x,p.z-o.z)-Math.hypot(q.x-o.x,q.z-o.z))[0];

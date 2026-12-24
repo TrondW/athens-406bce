@@ -3,6 +3,7 @@
 // bag. The body, cloth, sandals and hair are the people kit's (see
 // docs/PEOPLE.md). This man and his things are conjectural. The short belted
 // chiton and the pilos of working men are common on Attic vases of the time.
+import {goatskinBag} from '../living/goatskin-bag.js';
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {loadDress,clothMaterial,swapHead,hairMaterial,strandPicture,paintHead} from '../living/greek-dress.js';
@@ -132,7 +133,8 @@ float gn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
   void curls;void shoes;
   const swings=gear.map(m=>({m,a:[0,0],s:[0,0],at:m.userData.at,p:new T.Vector3(),v:new T.Vector3(),old:null}));
   const v=new T.Vector3(),q=new T.Quaternion(),tilt=new T.Quaternion(),e=new T.Euler();
-  return {root,pose,clips,skirt,grain,parts:{body,head,chest,chiton,shoes,curls,...things},height,
+  const keep={value:1};thinned(root,keep);
+  return {root,pose,clips,skirt,grain,keep,parts:{body,head,chest,chiton,shoes,curls,...things},height,
     /** Cloth and hanging things follow the pose. motion gives his place in the city. */
     follow(dt,motion){
       grain.value=(grain.value+1)%64;
@@ -161,6 +163,8 @@ float gn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
         w.m.quaternion.setFromEuler(e.set(w.a[0],0,w.a[1])).multiply(tilt.setFromAxisAngle(T.Object3D.DEFAULT_UP,yawOf(q)));
       }
     },
+    /** His bag and its strap, or neither: once a boy runs off with it. */
+    wear(on){things.bag.visible=things.strap.visible=on},
     reset(){skirt.reset();for(const w of swings){w.old=null;w.a=[0,0];w.s=[0,0];w.v.set(0,0,0)}},
   };
 }
@@ -217,29 +221,8 @@ function belongings(points,data,{put,root}){
   const hide=new T.MeshStandardMaterial({color:0x5f3a20,roughness:.72,side:T.DoubleSide});rubbed(hide);
   const strap=put(g,hide,'hero-strap');
 
-  // A goatskin pouch: gathered mouth, soft bottom, a flap with a bone toggle.
-  const rows=22,cols=36,P=[],I=[];
-  for(let j=0;j<=rows;j++){
-    const t=j/rows,y=-.012-.185*t,round=Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,(t-.52)/.48),2.6))),neck=.62+.38*Math.min(1,t/.30)**.7;
-    for(let i=0;i<cols;i++){
-      const a=i/cols*Math.PI*2,pleat=1+.045*(1-Math.min(1,t/.45))*Math.sin(a*13),sag=1+.10*t,w=.084*neck*round*pleat*sag,d=.034*(.7+.6*t)*round*pleat;
-      // What is in it shows: the foot of a cup, a scraper on edge, two small hard things.
-      const X=Math.cos(a)*.079,lump=(x,h,r,k)=>k*Math.exp(-(((X-x)**2+(y-h)**2)/(r*r))),out=lump(.020,-.150,.034,.013)+lump(-.040,-.125,.013,.008)+lump(-.026,-.172,.012,.008);
-      P.push(w*Math.sign(Math.cos(a))*Math.abs(Math.cos(a))**.82,y,(d+(Math.sin(a)>0?out:out*.4)*round)*Math.sin(a));
-      if(j<rows){const p=j*cols+i,q=j*cols+(i+1)%cols;I.push(p,q,p+cols,q,q+cols,p+cols)}
-    }
-  }
-  const pouch=new T.BufferGeometry();pouch.setIndex(I);pouch.setAttribute('position',new T.Float32BufferAttribute(P,3));
-  // The flap falls over the front third.
-  const F=[],FI=[],fr=10,fc=16;
-  for(let j=0;j<=fr;j++)for(let i=0;i<=fc;i++){
-    const u=i/fc*2-1,t=j/fr,w=.074*(1-.42*t*t*Math.abs(u)),drop=t*.118*(1-.22*u*u);
-    F.push(u*w,-.004-Math.max(0,drop-.018),-.022+Math.min(1,drop/.020)*(.052+.016*Math.sin(Math.min(1,drop/.11)*2.2))*(1-.30*u*u)+.004);
-    if(j<fr&&i<fc){const p=j*(fc+1)+i;FI.push(p,p+fc+1,p+1,p+1,p+fc+1,p+fc+2)}
-  }
-  const flap=new T.BufferGeometry();flap.setIndex(FI);flap.setAttribute('position',new T.Float32BufferAttribute(F,3));
+  const {pouch,flap}=goatskinBag();
   const bagHide=new T.MeshStandardMaterial({color:0x8a5a34,roughness:.78,side:T.DoubleSide}),flapHide=new T.MeshStandardMaterial({color:0x6d4224,roughness:.70,side:T.DoubleSide});rubbed(bagHide);rubbed(flapHide);
-  for(const q of [pouch,flap])q.computeVertexNormals();
   const bag=new T.Mesh(pouch,bagHide),lid=new T.Mesh(flap,flapHide);bag.add(lid);
   const toggle=new T.Mesh(new T.CapsuleGeometry(.0042,.022,4,10).rotateZ(Math.PI/2),new T.MeshStandardMaterial({color:0xd8c7a0,roughness:.5}));toggle.position.set(0,-.098,.052);bag.add(toggle);
   // The strigil is too long for it: the bronze loop of the handle looks out.
@@ -250,13 +233,13 @@ function belongings(points,data,{put,root}){
   const twist=new T.Matrix4().makeRotationY(Math.PI/2-.35);for(const q of [pouch,flap,strigil.geometry])q.applyMatrix4(twist);toggle.position.applyMatrix4(twist);toggle.rotation.y=Math.PI/2-.35;
   bag.name='hero-bag';bag.userData={at:new T.Vector3(.225,.985,-.045),length:.16};root.add(bag);
 
-  // The felt cap hangs from the belt by its loop, half flattened.
-  const pr=[[.004,0],[.018,-.006],[.040,-.040],[.062,-.090],[.079,-.140],[.090,-.180],[.096,-.200],[.099,-.206],[.095,-.208],[.088,-.196],[.074,-.140],[.050,-.075],[.02,-.03]].map(([r,y])=>new T.Vector2(r,y));
-  const felt=new T.LatheGeometry(new T.SplineCurve(pr).getPoints(40),44);
-  {const p=felt.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),d=1+.05*Math.sin(3*a+y*24)+.03*Math.sin(7*a-y*40);p.setXYZ(i,x*1.10*d,y+.006*Math.sin(2*a+1),z*.46*d+.012*Math.sin(y*22))}felt.computeVertexNormals()}
+  // The felt cap hangs from the belt by its loop, half flattened: round at the crown, its rim turned up in a roll.
+  const pr=[[.003,0],[.022,-.004],[.045,-.024],[.063,-.062],[.075,-.106],[.081,-.146],[.083,-.172],[.089,-.187],[.099,-.189],[.105,-.178],[.105,-.160],[.101,-.149],[.0985,-.158],[.0965,-.174],[.090,-.181],[.080,-.176],[.070,-.120],[.050,-.055],[.02,-.02]].map(([r,y])=>new T.Vector2(r,y));
+  const felt=new T.LatheGeometry(new T.SplineCurve(pr).getPoints(64),44);
+  {const p=felt.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x),d=1+.05*Math.sin(3*a+y*24)+.03*Math.sin(7*a-y*40);p.setXYZ(i,x*1.10*d,y+.006*Math.sin(2*a+1),z*.62*d+.010*Math.sin(y*22))}felt.computeVertexNormals()}
   felt.applyMatrix4(new T.Matrix4().makeRotationY(-Math.PI*.30));
-  const wool=new T.MeshStandardMaterial({color:0x9a6a45,roughness:1,side:T.DoubleSide});fuzz(wool);
-  const cap=new T.Mesh(felt,wool);cap.name='hero-pilos';cap.userData={at:new T.Vector3(-.120,1.040,-.128),length:.17};
+  const wool=new T.MeshStandardMaterial({color:0x94806a,roughness:1,side:T.DoubleSide});fuzz(wool); // grey-brown sheep: dark brown looked like a hole in the tunic, a pale one was lost on it
+  const cap=new T.Mesh(felt,wool);cap.name='hero-pilos';cap.userData={at:new T.Vector3(-.122,1.040,-.140),length:.17};
   const loop=new T.Mesh(new T.TorusGeometry(.013,.0022,6,18),hide);loop.position.y=.010;cap.add(loop);root.add(cap);
   return {strap,bag,cap};
 }
@@ -326,5 +309,17 @@ function clear(cloth,body,pose){
       // Only outward from the whole man: never into the other leg.
       if(r<need&&(a.x*Math.sign(legs[k][0].x)>-.03||Math.abs(a.z)>.05)){cloth[i]=o.x+a.x*need/r;cloth[i+2]=o.z+a.z*need/r}
     }
+  }
+}
+/** 1 whole, 0 gone, between them a sieve of points: so he goes when the view goes into his eyes. His shadow stays whole. */
+function thinned(root,keep){
+  const done=new Set();root.traverse(o=>{if(o.isMesh)for(const m of [o.material].flat())done.add(m)});
+  for(const m of done){
+    const before=m.onBeforeCompile,key=m.customProgramCacheKey.call(m);
+    m.onBeforeCompile=function(s,r){
+      before.call(this,s,r);s.uniforms.heroKeep=keep;
+      s.fragmentShader=s.fragmentShader.replace('void main() {','uniform float heroKeep;\nvoid main() {\nif(heroKeep<.999&&heroKeep<=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))+.001)discard;');
+    };
+    m.customProgramCacheKey=()=>key+'|keep';
   }
 }

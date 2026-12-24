@@ -57,12 +57,15 @@ export const skyRadiance = /* glsl */`
     // Galactic axes: x to the centre in Sagittarius, z to the pole.
     vec3 g=milkyTurn*ray;
     float along=.5+.5*g.x;
-    float cloudy=.36*skyNoise(g*9.)+.28*skyNoise(g*21.)+.20*skyNoise(g*47.)+.16*skyNoise(g*103.);
-    float width=.085+.095*along*along;
+    // To the eye it is a wide even glow with soft edges, not a cloud. Its grain
+    // is that of stars too faint to be told apart.
+    float cloudy=.52*skyNoise(g*5.)+.27*skyNoise(g*13.)+.13*skyNoise(g*41.)+.08*skyNoise(g*118.);
+    float dusty=skyNoise(g*310.)*skyNoise(g*190.+5.);
+    float width=.11+.10*along*along;
     float bulk=exp(-g.z*g.z/(width*width))*(.30+.95*along*along);
     float rift=exp(-pow((g.z-.02+.10*(skyNoise(g*5.+3.)-.5))/(.030+.05*along),2.))*smoothstep(.18,.75,along)*smoothstep(.32,.62,cloudy+.12);
-    float river=bulk*smoothstep(.18,.86,cloudy)*(1.-.80*rift);
-    vec3 light=mix(vec3(.62,.74,1.),vec3(1.,.88,.72),along*bulk)*river*.135;
+    float river=bulk*mix(.42,1.,smoothstep(.25,.80,cloudy))*(1.-.62*rift)*(.78+.80*dusty*(1.-smoothstep(.0012,.004,pixel)));
+    vec3 light=mix(vec3(.66,.78,1.),vec3(.98,.93,.84),along*bulk)*river*.052*exp(-.26/max(.05,ray.y));
     // The faint thousands, fixed to the turning sphere.
     vec3 s=starTurn*ray*210.,c=floor(s);
     float seed=skyHash(c+7.);
@@ -144,7 +147,7 @@ export function createAtticSky(clouds,weather){
     sunRay:u(new T.Vector3()),moonRay:u(new T.Vector3()),keyColor:u(new T.Color()),
     airToward:u(new T.Color()),airSide:u(new T.Color()),airAway:u(new T.Color()),sunBearing:u(new T.Vector2(1,0)),
     starTurn:u(new T.Matrix3()),milkyTurn:u(new T.Matrix3()),starlight:u(0),moonlight:u(0),sunPower:u(1),nightAir:u(new T.Color()),
-    rain:weather.rainIntensity,mist:weather.mistBoost,
+    rain:weather.overcast??weather.rainIntensity,mist:weather.mistBoost,
   };
   const twinkle=u(0);
   const geometry=new T.BufferGeometry();
@@ -192,7 +195,7 @@ export function createAtticSky(clouds,weather){
     // Moves the clouds on. True when a changed sky has come into view.
     update(dt){
       twinkle.value+=dt;tint();
-      return clouds?.update(dt,uniforms.rain.value,uniforms.mist.value)??false;
+      return clouds?.update(dt,uniforms.rain.value,uniforms.mist.value,weather.cloudShare?.value??0)??false;
     },
     dispose(){mesh.removeFromParent();geometry.dispose();material.dispose();stars.dispose();clouds?.dispose()},
   };

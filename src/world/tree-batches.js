@@ -4,8 +4,9 @@
 import {gridCells,gridFlags} from '../core/view-grid.js';
 import {roleOf} from '../core/roles.js';
 import {sight} from '../core/sight.js';
+import {SWAY} from '../core/steady-view.js';
 import {viewPlanes} from '../core/view-planes.js';
-import {InstancedMesh,Matrix4,Vector3,Color,Frustum,Sphere,StreamDrawUsage} from 'three/webgpu';
+import {InstancedBufferAttribute,InstancedMesh,Matrix4,Vector3,Color,Frustum,Sphere,StreamDrawUsage} from 'three/webgpu';
 
 export function treeBatches(source,pad=2,placements) {
   const geo=source.geometry;
@@ -137,6 +138,10 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
     const seed=Math.sin(matrices[16*i+12]*12.9898+matrices[16*i+14]*78.233)*43758.5453;
     return (placements[i].detailUntil+placements[i].detailEnding*(seed-Math.floor(seed)))**2;
   });
+  // The near and the far form of a tree may be chosen from places SWAY apart
+  // (view-rounds.js). Rather both of them for a step than neither.
+  const overlap=(list,by)=>list&&Float32Array.from(list,d=>(Math.sqrt(d)+by)**2);
+  let wideSwitch=null,wideEnd=null;
   const sunMatrix=new Matrix4(),sunFrustum=new Frustum(),previousSun=new Matrix4();
   let lastSystem,lastDepth,lastTerrain,lastRevision,lastReady,hadShadow=false;
   // Residential planting is separated in increasing X order. On a
@@ -207,13 +212,71 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
       if(renderer.isWebGLRenderer&&camera===light)mesh.count=total;
     };
   }
-  const select=(camera,shadow,projection=camera.projectionMatrix,terrain=null)=>{
+  // A reflection sees other copies than the eye. It packs lists of its own, or
+  // each of the two would undo the other's work, and send it to the card again,
+  // in every frame that has water in it.
+  let own=null,mirrored=false;
+  const swap={mesh,matrix:instanceMatrix,color:instanceColor};
+  function reflect(camera,projection,terrain){
+    const e=own??={ids:new Uint32Array(0),matrix:null,color:null,seen:new Matrix4(),shown:0,ready:null,terrain:null,revision:0};
+    transform.multiplyMatrices(projection,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
+    const ready=shrub?.ready??true;
+    if(!e.seen.equals(transform)||e.ready!==ready||e.terrain!==terrain||e.revision!==terrain?.revision){
+      e.seen.copy(transform);e.ready=ready;e.terrain=terrain;e.revision=terrain?.revision;
+      viewPlanes(eyePlanes,transform.elements,camera.coordinateSystem,camera.reversedDepth);
+      if(eye)eye.setFromMatrixPosition(camera.matrixWorld);
+      const world=mesh.matrixWorld.elements,scale=Number.isFinite(maxDistance)?mesh.matrixWorld.getMaxScaleOnAxis():1;let flags=null,n=0,first=count,end=0;
+      if(cells){
+        limit.world=mesh.matrixWorld;limit.filter=terrain?.hidesWholes?terrain:undefined;limit.key=terrain?.revision;limit.reach=camera.userData.reach;
+        if(limit.reach){limit.x=camera.matrixWorld.elements[12]-world[12];limit.z=camera.matrixWorld.elements[14]-world[14]}
+        flags=gridFlags(transform,eyePlanes,null,sunPlanes,limit);
+      }
+      for(let i=0;i<count;i++){
+        if(flags&&!flags[cells[i]]){i=runEnd[i];continue}
+        if(tier&&ready){
+          const x=matrices[i*16+12],y=matrices[i*16+13],z=matrices[i*16+14];
+          const dx=world[0]*x+world[4]*y+world[8]*z+world[12]-eye.x,dz=world[2]*x+world[6]*y+world[10]*z+world[14]-eye.z;
+          const dy=shrub?world[1]*x+world[5]*y+world[9]*z+world[13]-eye.y:0,d2=dx*dx+dz*dz+dy*dy;
+          if((d2<switchAt[i])!==(tier==='near')||(endAt&&d2>=endAt[i]))continue;
+        }
+        if(Number.isFinite(maxDistance)&&centre.fromArray(balls,4*i).applyMatrix4(mesh.matrixWorld).distanceToSquared(eye)>(maxDistance+scale*balls[4*i+3])**2)continue;
+        if(!inside(eyePlanes,i)||hidden(terrain,i,ball(i),mesh.matrixWorld))continue;
+        if(n===e.ids.length)grow(e,n+1);
+        if(e.ids[n]!==i+1){
+          e.ids[n]=i+1;
+          for(let k=0;k<16;k++)e.matrix.array[16*n+k]=matrices[16*i+k];
+          if(colors)for(let k=0;k<3;k++)e.color.array[3*n+k]=colors[3*i+k];
+          if(n<first)first=n;end=n+1;
+        }
+        n++;
+      }
+      e.shown=n;
+      if(first<end){uploadSpan(e.matrix,first,end);if(colors)uploadSpan(e.color,first,end)}
+    }
+    if(!e.shown)return null;
+    swap.count=mesh.count;mirrored=true;
+    mesh.instanceMatrix=e.matrix;if(colors)mesh.instanceColor=e.color;mesh.count=e.shown;
+    return swap;
+  }
+  // Few copies of a batch stand by a stream. The lists begin small and double.
+  function grow(e,n){
+    const size=Math.min(count,Math.max(32,2*n)),next=(old,width)=>{const a=new InstancedBufferAttribute(new Float32Array(size*width),width);if(old)a.array.set(old.array);a.setUsage(StreamDrawUsage);return a};
+    const ids=new Uint32Array(size);ids.set(e.ids);e.ids=ids;
+    e.matrix=next(e.matrix,16);if(colors)e.color=next(e.color,3);
+  }
+  swap.back=()=>{mesh.instanceMatrix=instanceMatrix;if(colors)mesh.instanceColor=instanceColor;mesh.count=swap.count;mirrored=false};
+  /** `ease` keeps the copies that only the sun sees until the next change, and
+      lets a reflection (`ease.mirror`) use lists of its own. */
+  const select=(camera,shadow,projection=camera.projectionMatrix,terrain=null,ease=null)=>{
+    if(ease?.mirror)return reflect(camera,projection,terrain);
     const cast=!!(mesh.castShadow&&shadow);
+    // Chosen in an earlier frame, for a view that still holds (view-rounds.js).
+    if(ease?.keep&&lastReady===(shrub?.ready??true))return eyeFirst?head:undefined;
     if(cast)sunMatrix.multiplyMatrices(shadow.projectionMatrix,shadow.matrixWorldInverse).multiply(mesh.matrixWorld);
     transform.multiplyMatrices(projection,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
     const ready=shrub?.ready??true;
     if(lastReady===ready&&lastSystem===camera.coordinateSystem&&lastDepth===camera.reversedDepth&&previous.equals(transform)
-      &&lastTerrain===terrain&&lastRevision===terrain?.revision&&hadShadow===cast&&(!cast||previousSun.equals(sunMatrix)))return eyeFirst?head:undefined;
+      &&lastTerrain===terrain&&lastRevision===terrain?.revision&&(hadShadow===cast||hadShadow&&!!ease)&&(!cast||previousSun.equals(sunMatrix)))return eyeFirst?head:undefined;
     lastTerrain=terrain;
     lastRevision=terrain?.revision;
     lastReady=ready;
@@ -233,7 +296,7 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
     // the eye. Off-screen shadow casters still follow the light frustum.
     if(eye)eye.setFromMatrixPosition(camera.matrixWorld);
     const scale=Number.isFinite(maxDistance)?mesh.matrixWorld.getMaxScaleOnAxis():1;
-    let visible=0, first=count, end=0, pending=0;
+    let visible=0, first=count, end=0, pending=0, seen=false;
     function append(i){
       if(ids[visible]!==i){
         ids[visible]=i;
@@ -243,6 +306,11 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
         end=visible+1;
       }
       visible++;
+    }
+    let turnover=switchAt,over=endAt;
+    if(ease&&tier){
+      wideSwitch??=overlap(switchAt,tier==='near'?SWAY:-SWAY);wideEnd??=overlap(endAt,SWAY);
+      turnover=wideSwitch;over=wideEnd;
     }
     let start=0,stop=count;
     const world=mesh.matrixWorld.elements;
@@ -270,8 +338,8 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
         const dx=world[0]*x+world[4]*y+world[8]*z+world[12]-eye.x,dz=world[2]*x+world[6]*y+world[10]*z+world[14]-eye.z;
         const height=world[1]*x+world[5]*y+world[9]*z+world[13]-eye.y,dy=shrub?height:0;
         const d2=dx*dx+dz*dz+dy*dy;
-        if((d2<switchAt[i])!==(tier==='near'))continue;
-        if(endAt&&d2>=endAt[i])continue;
+        if((d2<turnover[i])!==(tier==='near'))continue;
+        if(over&&d2>=over[i])continue;
         if(nearCaster&&d2+height**2>casterReach2)shadowCandidate=false;
       }
       if(eyeFirst&&cast){
@@ -286,16 +354,19 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
         if(!(plot?frustum.intersectsBox(plot):inside(eyePlanes,i))||
           hidden(terrain,i,ball(i),mesh.matrixWorld)||
           (plot&&terrain?.occludedBox?.(plot,mesh.matrixWorld)))continue;
+        seen=true;
         if(deferred&&cast){deferred[pending++]=i;continue}
-      }
+      }else if(!seen&&(plot||inside(eyePlanes,i)))seen=true;
       append(i);
     }
     if(deferred){
-      light=cast?shadow:null;
+      light=cast?shadow.owner??shadow:null;
       head=visible;
       for(let i=0;i<pending;i++)append(deferred[i]);
       total=visible;
     }
+    // Only the sun meets it: nothing to draw for the eye (gl-batches.js).
+    mesh._unseen=eyeFirst?!head:!seen;
     mesh.count=visible;
     if(first<end){
       uploadSpan(instanceMatrix,first,end);
@@ -303,18 +374,18 @@ export function filterStaticInstances(mesh,pad=2,includeShadows=false,maxDistanc
     }
     if(eyeFirst)return head;
   };
-  registerGLSelection(mesh,select);
+  registerGLSelection(mesh,select);mesh._stands=true;
   mesh.onBeforeRender=(renderer,_scene,camera)=>{
     // WebGL uploads matrices while projecting the scene, before the mesh
     // callback. Calling select here would change count a frame too early.
     if(!renderer?.isWebGLRenderer)select(camera,null);
-    else if(eyeFirst)mesh.count=head;
+    else if(eyeFirst&&!mirrored)mesh.count=head;
   };
   if(eyeFirst)mesh.onAfterRender=renderer=>{
-    if(renderer?.isWebGLRenderer)mesh.count=total;
+    if(renderer?.isWebGLRenderer&&!mirrored)mesh.count=total;
   };
 }
 
-export function selectForGL(mesh,camera,shadow,projection,terrain){
-  return selections.get(mesh)?.(camera,shadow,projection,terrain);
+export function selectForGL(mesh,camera,shadow,projection,terrain,ease){
+  return selections.get(mesh)?.(camera,shadow,projection,terrain,ease);
 }

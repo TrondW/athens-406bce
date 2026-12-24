@@ -258,14 +258,14 @@ function roomOf(name,x,z){
   const id=z<-6.06?(x<13.65?'d1':'d2'):x>=13.55?'d3':x<8.8?'d4':'d5';
   return {id,rank:{d1:3,d2:2,d3:2}[id]??1,colour};
 }
-let datums;
+let datums,corner;
 // The same floor in the world, for the walker's feet. Null outside C and D.
 export function industrialFloor(x,z,ground){
-  const [X,Z]=industrialPoint(0,0),dx=x-X,dz=z-Z;
+  corner??=industrialPoint(0,0);const dx=x-corner[0],dz=z-corner[1];
   if(dx<-10||dx>30||dz<-22||dz>30)return null;
   const u=dx*c-dz*s,v=dx*s+dz*c;
-  for(const [i,plan] of industrialPlans.entries()){
-    const level=floorLevel(plan.name,u,v);
+  for(let i=0;i<industrialPlans.length;i++){
+    const level=floorLevel(industrialPlans[i].name,u,v);
     if(level===null)continue;
     datums??=courts(ground).map(b=>b.floorY);
     return datums[i]+level;

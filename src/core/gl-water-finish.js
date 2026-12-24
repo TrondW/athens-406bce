@@ -136,6 +136,9 @@ const surface = /* glsl */`
     wSlope += (waveSlope(wTurn * wP1 * .77 + vec2(.012,-.043)*wT) * wTurn)
       * (1. - smoothstep(8., 38., wRange));
     wSlope *= .40 * (1. - smoothstep(36., 120., wRange));
+    #ifdef WATER_STILL
+      wSlope *= .42; // a hand's breadth of water in stone hardly moves
+    #endif
   #endif
   #if defined(WATER_DRAIN) || defined(WATER_RIVER)
     // A reach upstream may stand above the eye. Its local slope still
@@ -184,8 +187,12 @@ const surface = /* glsl */`
     float wStone = texture2D(uWaterOptics, wBedAt*.48).a;
     float wFine = texture2D(uWaterOptics, wTurn*wBedAt*1.12).a;
     float wFocus = texture2D(uWaterOptics, wP1*.53 + .39*wSlope).r;
-    float wGravel = smoothstep(.26,.87,.69*wStone+.31*wFine);
-    vec3 wBody = mix(vec3(.038,.035,.021), vec3(.212,.151,.083), wGravel);
+    // Silt lies between the stones and buries most of them. Only their crowns look
+    // out, alone or in drifts, never edge to edge like a paved or a cracked floor.
+    float wDrift = texture2D(uWaterOptics, wTurn*wBedAt*.043+.31).a*.6+texture2D(uWaterOptics, wBedAt*.11+.17).b*.4;
+    float wBury = mix(1.02,.52,smoothstep(.22,.78,wDrift))+.16*(wFine-.5);
+    float wGravel = smoothstep(wBury,wBury+.22,wStone);
+    vec3 wBody = mix(vec3(.098,.077,.043)*(.80+.42*wDrift), vec3(.205,.158,.096)*(.72+.5*wFine), wGravel);
     float wSilt = 1.-exp(-3.1*wDepth);
     // Late summer: a thin, clear, brown-green stream over silt and pebbles.
     wBody = mix(wBody,vec3(.044,.043,.018),wSilt*(.80+.11*wEddy));
@@ -206,8 +213,16 @@ const surface = /* glsl */`
   #else
     vec4 wStone = texture2D(uWaterOptics, wP*.42 + wSlope*.19);
     float wFocus = texture2D(uWaterOptics, wP*.52 - vec2(.018,.026)*wT + wSlope*.22).r;
-    vec3 wBody = vec3(.036,.109,.112);
-    diffuseColor.a = mix(.62, .97, wFresnel);
+    #ifdef WATER_CLAY
+      vec3 wBody;
+    #else
+      // Spring water a hand's breadth deep over stone. The stone itself lies
+      // under it and shows through; the water adds a trace of green and dims
+      // the bed a little more where the ray runs longer below the surface.
+      vec3 wBody = vec3(.052,.066,.047);
+      float wHaze = 1.-exp(-.17/max(sqrt(1.-(1.-wCos*wCos)/1.777),.4));
+      diffuseColor.a = 1.-(1.-wHaze)*(1.-wFresnel);
+    #endif
     #ifdef WATER_CLAY
       wBody = vec3(.18,.104,.061);
       diffuseColor.a = 1.;
@@ -331,6 +346,11 @@ const radiance = /* glsl */`
         diffuseColor.a*=smoothstep(-.16,.41,wLine);
       }
     #endif
+  #elif defined(WATER_STILL)
+    // Straight alpha again: divide by the cover, or the thin veil and the weak
+    // sky of a steep view are dimmed twice.
+    outgoingLight = (mix(totalDiffuse*wHaze,wLight,wFresnel)
+      + reflectedLight.directSpecular * mix(.51,1.,wFresnel))/max(diffuseColor.a,.02);
   #else
     outgoingLight = mix(totalDiffuse, wLight, wFresnel)
       + reflectedLight.directSpecular * mix(.51, 1., wFresnel);
@@ -383,7 +403,7 @@ export function waterFinish(kind, shared, sky) {
     ` + shader.vertexShader
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n' + vertex);
     const skyShader = useAtticSky ? '#define WATER_ATTIC\n' + skyRadiance : '';
-    shader.fragmentShader = '#define WATER_' + kind.toUpperCase() + '\n' + skyShader + declarations + shader.fragmentShader
+    shader.fragmentShader = '#define WATER_' + kind.toUpperCase() + '\n' + (kind === 'pool' || kind === 'trough' ? '#define WATER_STILL\n' : '') + skyShader + declarations + shader.fragmentShader
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (spray ? aeration : surface))
       .replace('#include <opaque_fragment>', (spray ? '' : radiance) + '\n#include <opaque_fragment>');
     // At the camera's far plane the sea has already lost all surface

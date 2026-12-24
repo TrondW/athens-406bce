@@ -16,6 +16,7 @@ import { doveAnimation, doveGeometry, flightFeathers, glide } from './flock.js';
 import {cartPath,advanceCart,cartPose,seatMovingCart,tireRadius} from './cart-motion.js';
 import {fitOxLegs,oxStride} from './ox-stride.js';
 import {minded} from './lens.js';
+import {haltsCart} from '../city/gate-leaves.js';
 import {shortCoat,wetEye} from './hair-coat.js';
 import {level} from './soften.js';
 import { CART_ROUTES, HALF_TRACK } from '../city/cart-routes.js';
@@ -492,7 +493,7 @@ export function buildAthensLivingTraffic(engine, walkableHeightAt, doveBuffer) {
         }
       }
       // A talk has the picture to itself: halt before it.
-      const halt=minded(c,{x:wx,z:wz,tx:fwdX,tz:fwdZ});if(halt)targetSpeed=0;
+      const halt=minded(c,{x:wx,z:wz,tx:fwdX,tz:fwdZ});if(halt||haltsCart(wx,wz,fwdX,fwdZ))targetSpeed=0;
       c.curSpeed += (targetSpeed - c.curSpeed) * Math.min(1, stepDt * (halt?7:3.5));
 
       if (stepDt > 0 && c.curSpeed > 0.005) {

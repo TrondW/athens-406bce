@@ -137,7 +137,7 @@ export const publicStones={
   antiochis:decree('ΑΝΤΙΟΧΙΣ'),
   leontis:decree('ΛΕΟΝΤΙΣ'),
   // The decree on first fruits for Eleusis had one copy at the sanctuary
-  // and one in the Council House. IG I³ 78, lines 1-4 and 48-52.
+  // and one on the Acropolis. IG I³ 78, lines 1-4 and 48-52.
   // https://www.atticinscriptions.com/inscription/IGI3/78
   firstFruits:wrap('ΤΙΜΟΤΕΛΕΣΑΧΑΡΝΕΥΣΕΓΡΑΜΜΑΤΕΥΕ'+council+'ΚΕΚΡΟΠΙΣΕΠΡΥΤΑΝΕΥΕΤΙΜΟΤΕΛΕΣΕΓΡΑΜΜΑΤΕΥΕΚΥΚΝΕΑΣΕΠΕΣΤΑΤΕΤΑΔΕΟΙΧΣΥΓΓΡΑΦΕΣΧΣΥΝΕΓΡΑΦΣΑΝ'+rub(30)),
   // Tribe, chorus, producer, trainer, piper, as on the victors' stones.

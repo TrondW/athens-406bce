@@ -1,5 +1,5 @@
 import {hallColliders} from '../arch/prytaneis-hall.js';
-import {bronzePedestal,fountainHouses,southeastFixtures,publicWells,civicSeats,civicBasins,royalSeats,royalBasin} from '../city/civic-fixtures.js';
+import {bronzePedestal,fountainHouses,southeastFixtures,publicWells,civicSeats,civicBasins,washingBasins,royalSeats,royalBasin} from '../city/civic-fixtures.js';
 import {courtObstacles,courtProfiles} from '../arch/civic-courts.js';
 import {councilPlan,councilFloor} from '../arch/council.js';
 import {chamberColliders} from '../arch/council-chamber.js';
@@ -9,6 +9,7 @@ import {yardObstacles} from '../city/kerameikos-yard.js';
 import {burialSolids} from '../city/kerameikos-plots.js';
 import {atticaGround} from '../world/attica-ground.js';
 import {tripodsObstacles} from '../living/market-stock.js';
+import {doorStands,leafSolids} from '../city/gate-leaves.js';
 import {gateYard,shelterObstacles} from '../city/gate-shelter.js';
 import {publicPlaces} from '../city/public-places.js';
 import {peripatosObstacles} from '../city/peripatos-sites.js';
@@ -25,6 +26,11 @@ import {agraiCrossing} from '../city/agrai.js';
 import {campClearance} from '../city/long-wall-camp.js';
 import {olympieionFloor,olympieionCourses,courseHeight} from '../arch/olympieion-plan.js';
 import {erechtheionBase,erechtheionPlan,northWellEnabled,leafPlan,leaves} from '../arch/erechtheion-plan.js';
+import {basinAt,oilJars,stairTreads,westOpenings} from '../arch/erechtheion-west-room.js';
+import {cellaThings,leafEnds} from '../arch/erechtheion-image.js';
+import {templeRope} from './temple-rope.js';
+import {doorway as greatDoor} from '../arch/erechtheion-door.js';
+import {pandroseionBarriers,stoaColumns} from '../arch/pandroseion.js';
 import {odeionPlan,odeionLevel,odeionCheeks} from '../arch/odeion.js';
 import {gatewayPlan} from '../arch/propylaea.js';
 import {courtWalls} from '../arch/entrance-court.js';
@@ -155,7 +161,7 @@ export class AthensCollisionWorld {
   /** Insert a static OBB collider into every spatial cell it overlaps. */
   addOBB({
     cx, cz, halfW, halfD, rotY = 0, minY = -1e4, maxY = 1e4,
-    tag = 'wall', isPassable = null, blocksCamera = true,
+    tag = 'wall', isPassable = null, blocksCamera = true, name = null,
   }) {
     if (halfW <= 0.01 || halfD <= 0.01) return;
     const cosR = Math.cos(rotY);
@@ -165,7 +171,7 @@ export class AthensCollisionWorld {
     const col = {
       kind: 'obb',
       cx, cz, halfW, halfD, cosR, sinR,
-      minY, maxY, tag, isPassable, blocksCamera,
+      minY, maxY, tag, name, isPassable, blocksCamera,
       _stamp: 0,
     };
     this._insert(col, cx - extX, cx + extX, cz - extZ, cz + extZ);
@@ -257,7 +263,7 @@ export class AthensCollisionWorld {
       // Irregular plots may reserve a larger area for terrain and planting
       // than the fitted faces beside a staircase or passage actually enclose.
       if (h.collisionParts?.length) {
-        for (const part of h.collisionParts) this.addOBB({ ...part, tag: 'house' });
+        for (const part of h.collisionParts) this.addOBB({ ...part, tag: 'house', name: part.id ?? h.id });
       } else {
         this.addOBB({
           cx: h.cx,
@@ -268,6 +274,7 @@ export class AthensCollisionWorld {
           minY: h.minY,
           maxY: h.maxY,
           tag: 'house',
+          name: h.id, // yard walls, altars and stalls come with the houses; this tells them apart
         });
       }
       if(h.fixtures)for(const fixture of h.fixtures)this.addOBB(fixture);
@@ -778,9 +785,21 @@ export class AthensCollisionWorld {
         const site={x:mx,z:mz,rotY},base=erechtheionBase(heightAt);
         const barrier=(x,z,w,d,tag='monument:erechtheion',top=9)=>
           this._addLocalOBB(site,x,z,w/2,d/2,base-8,base+top,tag);
-        // The western rooms are closed. One goes in by the east door between its two open leaves.
-        const {room}=plan,clear=room.door.half-room.door.lining,side=cella.w/2;
-        barrier(0,(cella.back+room.back)/2,cella.w,room.back-cella.back);
+        // One goes into the temple of Athena by the east door between its two open leaves, and into the room behind
+        // the west front from the north porch or from the precinct. The inner rooms between them are shut.
+        const {room,west:r,yard}=plan,clear=room.door.half-room.door.lining,side=cella.w/2,open=westOpenings(plan,greatDoor);
+        const between=(x0,x1,z0,z1,tag,top)=>barrier((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,tag,top);
+        between(-side,side,r.front,room.back);
+        between(-side,-r.half,cella.back,r.front);
+        between(r.half,side,cella.back,open.north.a);between(r.half,side,open.north.b,r.front);
+        between(-side-.25,open.west.a+.05,cella.back-r.ledge,r.back);between(open.west.b-.05,side,cella.back-r.ledge,r.back);
+        // The open leaves of its doors, the side of the stair and the basin.
+        for(const v of [open.north.a,open.north.b])between(r.half-1.22,r.half,v-.09,v+.09,'monument:erechtheion-door',r.floor+4.9);
+        for(const u of [open.west.a,open.west.b])between(u-.05,u+.05,r.back,r.back+.52,'monument:erechtheion-door',r.floor+2.3);
+        for(const [x0,x1,z0,z1,y] of stairTreads(plan))
+          if(y>r.floor+.45)between(x0,x1,z0,z1-.02,'monument:erechtheion-stair',y-.30);
+        this._addLocalCyl(site,basinAt[0],r.front+basinAt[1],.62,base+r.floor-.2,base+r.floor+.64,'monument:erechtheion-basin');
+        this._addLocalOBB(site,-2.46,r.front-oilJars.off,.62,.17,base+r.floor-.2,base+r.floor+.56,'monument:erechtheion-jars',{blocksCamera:false});
         for(const s of [-1,1]){
           barrier(s*(room.half+side)/2,(room.back+room.face)/2,side-room.half,room.face-room.back);
           barrier(s*(clear+side)/2,(room.front+room.face)/2,side-clear,room.face-room.front);
@@ -790,15 +809,16 @@ export class AthensCollisionWorld {
           this.addOBB({cx:mx+u*Math.cos(rotY)+v*Math.sin(rotY),cz:mz-u*Math.sin(rotY)+v*Math.cos(rotY),
             halfW:leafPlan.width/2,halfD:leafPlan.thick/2,rotY:rotY+turn,minY:base-1,maxY:base+5,tag:'monument:erechtheion-door'});
         }
+        // Furniture of the cella, and the rope between the leaves, which the servant of the temple can take off its ring.
+        for(const [name,u,v,du,dv,h] of cellaThings)
+          this._addLocalOBB(site,u,v,du,dv,base+room.floor-1,base+room.floor+h,'monument:erechtheion-'+name,{blocksCamera:name==='image'});
+        {const [a,b]=leafEnds(plan);this._addLocalOBB(site,(a[0]+b[0])/2,(a[1]+b[1])/2,(b[0]-a[0])/2,.05,base+room.floor-1,base+room.floor+1.1,
+          'monument:erechtheion-rope',{blocksCamera:false,isPassable:()=>templeRope.open});}
         barrier(south.x,south.z,south.w+.49,south.d+.49);
-        barrier(n.wall+.23,n.z,.48,3.15);
         if(northWellEnabled)barrier(n.well.x,n.well.z,2*n.well.rim,2*n.well.rim,'monument:erechtheion-well',n.floor+.46);
-        barrier(2.4,cella.back-.23,1.94,.48);
-        // Deny entry through the buried sides of the podium. The low
-        // bounding tops leave the horizontal treads fully traversable.
-        barrier(n.x+n.w/2+.61,n.z,.1,n.d+1.28,'monument:erechtheion-terrace',n.floor-.60);
-        barrier((-11.125-n.wall)/2,cella.back+.05,11.125-n.wall,.1,'monument:erechtheion-terrace',-.76);
-        barrier((7.75+n.wall)/2,n.end+.05,7.75-n.wall,.10,'monument:erechtheion-terrace',-.76);
+        // Deny entry through the buried sides of the podium. The low bounding tops leave the treads traversable.
+        between(-7.22,-side,cella.back-.30,cella.back+.30,'monument:erechtheion-terrace',court.southTop);
+        between(side,yard.deep,yard.head+.02,yard.head+.5,'monument:erechtheion-terrace',yard.top-.35);
         const returnZ=n.z-n.d/2;
         for(const [a,b] of [[returnZ,n.passage-n.portal/2],[n.passage+n.portal/2,cella.back]]){
           barrier(n.wall-.32,(a+b)/2,.64,b-a);
@@ -807,11 +827,9 @@ export class AthensCollisionWorld {
           this._addLocalCyl(site,x,z,diameter*.65,base-6,base+8,
             'monument:erechtheion-col',{blocksCamera:true});
         }
-        for(const side of [-1,1]){
-          const stop=side<0?cella.back:returnZ;
-          barrier(side*5.5,(court.gate+stop)/2,.5,stop-court.gate,'pandroseion:wall',n.floor+2);
-          barrier(side*3.5,court.gate,4.35,.64,'pandroseion:gate',n.floor+2.8);
-        }
+        for(const q of [-1,1])barrier(q*3.5,court.gate,4.35,.64,'pandroseion:gate',n.floor+2.8);
+        for(const [name,x,z,w,d,top] of pandroseionBarriers(plan))barrier(x,z,w,d,name,n.floor+top);
+        for(const [x,z] of stoaColumns(plan))this._addLocalCyl(site,x,z,.22,base+n.floor-1,base+n.floor+2.6,'pandroseion:stoa-column');
         this._addLocalCyl(site,...court.olive,1.82,base-6,base+3,'pandroseion:olive');
         continue;
       }
@@ -897,6 +915,11 @@ export class AthensCollisionWorld {
       this.addOBB({cx:x,cz:z,halfW:1.27,halfD:.34,rotY:ry,minY:y-.26,maxY:y+.57,
         tag:royalSeats.includes(seat)?'prop:royal-seat':'prop:civic-seat',blocksCamera:true});
     }
+    // The turned basin of athens_living_props.js reaches .72 m from its middle.
+    for(const [x,z] of washingBasins){
+      const y=heightAt(x,z);
+      this.addCylinder({cx:x,cz:z,radius:.74,minY:y-.12,maxY:y+1.30,tag:'prop:washing-basin',blocksCamera:true});
+    }
     for(const basin of civicBasins){
       const {x,z}=basin,y=heightAt(x,z);
       this.addCylinder({cx:x,cz:z,radius:.68,minY:y-.12,maxY:y+1.14,
@@ -942,7 +965,8 @@ export class AthensCollisionWorld {
           if(closure){
             const y=heightAt(closure.x,closure.z);
             for(const b of closure.supports)this._addLocalOBB(closure,b.x,b.z,b.w/2,b.d/2,
-              y-2,y+(closure.towers.includes(b)?10.18:closure.head),'gate:'+gate.id+'-inner',{blocksCamera:true});
+              y-2,y+(closure.towers.includes(b)?10.18:closure.head),'gate:'+gate.id+'-inner',
+              {blocksCamera:true,isPassable:closure.doors.includes(b)?doorStands(b):null});
             // Only the projecting stone case and lip obstruct the walker.
             // The drain is flush with its surrounding paving.
             if(closure.outlet){
@@ -990,13 +1014,15 @@ export class AthensCollisionWorld {
     };
 
     addWallPolyline(THEMISTOCLEAN_WALL_RING, 'wall:themistoclean');
+    leafSolids(this);
     if (LONG_WALLS?.north) addWallPolyline(LONG_WALLS.north, 'wall:long-north',1.8);
     if (LONG_WALLS?.south) addWallPolyline(LONG_WALLS.south, 'wall:long-south',1.8);
     if (LONG_WALLS?.phaleric) addWallPolyline(LONG_WALLS.phaleric, 'wall:long-phaleric',1.6);
   }
 
   /** Populate Agora market stalls, crossroads marble herms, choregic pedestals & public fountains. */
-  populateStreetObstacles({ marketStalls = [], herms = [], stoneObstacles = [] } = {}) {
+  populateStreetObstacles({ marketStalls = [], herms = [], stoneObstacles = [], cheeks = [] } = {}) {
+    for(const {x,z,r} of cheeks){const y=heightAt(x,z);this.addCylinder({cx:x,cz:z,radius:r,minY:y-.5,maxY:y+1.6,tag:'prop:market-stall',blocksCamera:false})}
     for(const ob of stoneObstacles)this.addOBB(ob);
     for (let i = 0; i < marketStalls.length; i++) {
       const st = marketStalls[i];

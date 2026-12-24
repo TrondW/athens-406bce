@@ -35,11 +35,11 @@ test('the nearest boxes are kept, the last fades out, and the sun map follows th
   camera.position.set(-385+512,52,-480);light.update(camera,root,sun);
   const u=light.uniforms,n=u.plCount.value;
   assert.ok(n>3&&n<=PORCHES);
-  assert.equal(u.plMore.value[0].w,1);
+  assert.equal(u.plMore.list[0].w,1);
   assert.equal(u.plShadow.value,sun.shadow.matrix);
   // The known piece of ground is centred on the visitor and holds true heights.
   const at=u.plCorner.value;assert.ok(Math.abs(at.x+36+385)<=3&&Math.abs(at.y+36+480)<=3);
-  assert.ok(Math.abs(u.plGround.value[0].y-(50+(at.x+6)*.01))<1e-9);
+  assert.ok(Math.abs(u.plGround.list[0].y-(50+(at.x+6)*.01))<1e-5);
   camera.position.set(3000,52,3000);light.update(camera,root,sun);assert.equal(u.plCount.value,0);
 });
 

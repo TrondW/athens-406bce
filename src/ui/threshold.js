@@ -5,13 +5,24 @@
 // and independent of it: if this fails, the ordinary loading screen remains.
 import {isVisit,loadVisit,loadSettings} from './settings.js';
 import {load as loadGame} from '../game/save.js';
+import {where,yearOf} from './saves.js';
 export const openingWords=['Late summer, 406 BCE. The war with Sparta is in its twenty-sixth year, and the temples on the rock are only just finished.',
   'You come in by the road from the north-west, past the tombs, with everyone else.'];
+export const seasons={summer:'Late summer, 406 BCE',autumn:'Late autumn, 406 BCE',winter:'Midwinter, 405 BCE',spring:'Early spring, 405 BCE'};
+/** The same words for another time of year, when the visitor has chosen one. */
+export const opening=year=>[openingWords[0].replace(seasons.summer,seasons[year]??seasons.summer),openingWords[1]];
 // The first card of the story, read here while the city is built.
-const storyWords=['Late summer, 406 BCE. Athens has beaten the Spartans at sea, off the islands called Arginousai. Then a storm came.'];
+export const storyWords=['Late summer, 406 BCE. Athens has beaten the Spartans at sea, off the islands called Arginousai. Then a storm came.',
+  'His name is Lykos. He had an oar on one of the ships, and he has come home on another.',
+  'He has a bag with four things in it. None of them is his.',
+  'Four men told him where to take them, by the street, the door, the sound of a hinge.'];
+/** The dark before the first card: one sentence after another, and a line that moves. It is drawn without the page's own clock, so it goes on while the city is built. */
+export function tale(){
+  const line=el('i','tale-line',el('b'));line.setAttribute('role','progressbar');line.setAttribute('aria-label','The city is being built');
+  return el('div','early-tale',...storyWords.map((w,i)=>{const p=el('p',i===storyWords.length-1?'last':'',w);p.style.setProperty('--n',i);return p}),line);
+}
 const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids.filter(Boolean));return e};
 const small=t=>el('small','',t);
-const time=x=>{const m=Math.round(x*60)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 
 function build(){
   const loading=document.getElementById('loading'),wait=loading.querySelector('.loading-wait'),settings=loadSettings(),at=loadVisit().at;
@@ -28,14 +39,14 @@ function build(){
   };
   const actions=el('div','title-actions');
   const front=()=>{
-    const game=loadGame(),acts=['','One. Ashore','Two. Four things in a bag','Three','Four','Five','Six'];
+    const game=loadGame(),sub=loading.querySelector('.loading-sub'),when=yearOf(game);if(sub&&when)sub.textContent=when;
+    const story=()=>{choose('story');root.replaceChildren(tale());root.classList.add('dark')};
     actions.replaceChildren(...[
-      game.begun&&button(...(game.done?.includes('bier')?['Walk on in the city','The story is told. Myrto’s door is open']:['Continue the story','Act '+acts[game.act||1]]),()=>choose('story:continue','Back to where you were.'),true),
-      game.begun?button('Story','Choose an act, or begin again',()=>later('story:acts')):button('Story','The Meal Tub. A rower comes home from the battle',()=>{choose('story',...storyWords);root.classList.add('dark')},true),
-      at?button('Free roam',(at.place?'Near '+at.place:'Where you left off')+' · '+time(at.hour),()=>choose('resume','Back to where you were.')):
-        button('Free roam','Go where you like, from the Dipylon Gate',()=>choose('begin',...openingWords)),
-      el('div','title-row',button('Guided walks','',list),button('Photo','',()=>choose('photo','The city, to photograph.'))),
-      el('div','title-row minor',button('Settings','',()=>later('settings')),button('What is known, what is invented','',()=>later('about'))),
+      game.begun&&button('Continue',where(game),()=>choose('story:continue','Back to where he was.'),true),
+      button('New story','The Meal Tub. A rower comes home from the battle',story,!game.begun),
+      button('Walk freely','Free roam. '+(at?(at.place?'Near '+at.place:'Where you left off'):'The whole city, and nobody waiting'),()=>at?choose('resume','Back to where you were.'):choose('begin',...opening(settings.year))),
+      button('Settings','',()=>later('settings')),
+      el('div','title-row minor',game.begun&&button('Saved stories','',()=>later('saves')),button('Guided walks','',list),button('Photographs','',()=>choose('photo','The city, to photograph.')),button('What is known','',()=>later('about'))),
     ].filter(Boolean));
   };
   // These pages need the city's own code, so they open with it.

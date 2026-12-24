@@ -9,6 +9,7 @@ import {insideWorkshop,kilnBase,kilnPlots,workshopObstacles} from './kiln-plots.
 import {dryingYard,workBoards,wheelSite,seatSite} from './kerameikos-wares.js';
 import {finishTurned} from './threshold-crafts.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
+import {tread} from './trodden.js';
 import {fires} from '../materials/fire-kit.js';
 
 export const yard={x:-642,z:-823,rotY:.34};
@@ -161,9 +162,15 @@ function kilnBody(seed,workshop=false){
     for(let j=0;j<n;j++){
       const a=span*j/n+cut,b=span/n-.002;
       const r=radius+.018*Math.cos(j*37.1+seed);
-      footing.push(turn([[1.68,low],[r,low],[r-.018,top-.028],[r-.046,top],[1.68,top],[1.68,low]],workshop?2:4,a,b));
+      if(!workshop){footing.push(turn([[1.68,low],[r,low],[r-.018,top-.028],[r-.046,top],[1.68,top],[1.68,low]],4,a,b));continue}
+      // Field stones, no two alike: each bulges, dips and leans on its own.
+      const w=k=>{const v=Math.sin(j*12.9898*k+row*78.233+seed*3.7)*43758.5453;return v-Math.floor(v)};
+      const dip=.05*w(3),low2=low-(row?.03*w(5):.16),out2=r-.05+.11*w(2),h=top-dip-low2;
+      footing.push(turn([[1.68,low2],[out2-.05,low2],[out2-.005,low2+h*.18],[out2+.02,low2+h*.5],[out2-.01,low2+h*.80],[out2-.07,top-dip],[1.68,top-dip+.01],[1.68,low2]],3,a+.001+.004*w(7),b-.004-.008*w(9)));
     }
   }
+  // Behind the open joints lies packed clay, not daylight.
+  if(workshop)soot.push(turn([[2.0,-.84],[1.985,.3],[1.93,.90]],30,cut,span));
   // Soot-stained lining and stubby central support under the ware floor.
   // Bed the blackened lining on the chamber side of the 1.68 m
   // inner radius. Otherwise pale footing faces show through the arch.
@@ -232,6 +239,70 @@ function kilnBody(seed,workshop=false){
   return {footing,brick,soot};
 }
 
+// Brushwood and split logs on one side of the stoke hole, broken and overfired
+// pots thrown down on the other. Both start below the ground, which falls
+// away unevenly from the kiln. They keep to the ground its plot reserves.
+function firingGear(){
+  const random=mulberry32(4062),out=[],tint=(g,c)=>{const v=.8+.4*random();stain(g,()=>c.map(k=>k*v));return g};
+  const wood=[[.235,.150,.085],[.30,.205,.125],[.175,.125,.085]],ware=[[.50,.215,.105],[.055,.045,.04],[.58,.36,.20],[.36,.17,.10]];
+  for(let row=0;row<9;row++)for(let j=0;j<5;j++){
+    if(row===8&&j%2)continue;
+    const r=.050+.022*random(),l=.95+.4*random();
+    out.push(tint(new T.CylinderGeometry(r*.86,r,l,7).rotateX(Math.PI/2+.05*(random()-.5)).rotateY(.14*(random()-.5)).translate(1.22+.135*j+.03*random(),-.42+.128*row,2.62+.1*(random()-.5)),wood[Math.floor(random()*3)]));
+  }
+  for(let j=0;j<26;j++){
+    const l=.7+.5*random();
+    out.push(tint(new T.CylinderGeometry(.006,.013,l,4).rotateX(Math.PI/2+.35*(random()-.5)).rotateY(.8*(random()-.5)).translate(1.2+.62*random(),.74+.12*random(),2.62+.2*(random()-.5)),wood[1]));
+  }
+  for(let j=0;j<64;j++){
+    const a=random()*2*Math.PI,d=.62*Math.sqrt(random()),r=.06+.07*random();
+    const arc=.7+1.6*random(),g=new T.SphereGeometry(r*1.3,7,3,0,arc,.9,1.1);
+    g.scale(1,1.15,1).rotateX(random()*3).rotateZ(random()*3).translate(-1.45+d*Math.sin(a),.34-.62*d+.05*random(),2.62+d*Math.cos(a));
+    out.push(tint(g,ware[Math.floor(random()*4)]));
+  }
+  out.push(tint(new T.ConeGeometry(1.15,2.2,14,3).translate(-1.45,-.785,2.62),[.20,.13,.085]));
+  return out;
+}
+// Clay daub with chopped straw, renewed after every few firings: it cracks in
+// the heat, flakes at the edges and carries the smoke that leaks from it.
+function daubMaterial(){
+  const m=new T.MeshStandardMaterial({name:'Kerameikos:workshop-daub',vertexColors:true,roughness:.94,side:T.DoubleSide});
+  m.userData.keepShader=true;m.customProgramCacheKey=()=>'kiln-daub-2';
+  m.onBeforeCompile=s=>{
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vKp;varying float vKs;').replace('#include <begin_vertex>',`#include <begin_vertex>
+      vKp=position;vKs=fract(dot(instanceMatrix[3].xyz,vec3(.317,.0,.713)))*20.;`);
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec3 vKp;varying float vKs;
+      float kh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+      float kn(vec3 p){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(mix(kh(i),kh(i+vec3(1,0,0)),f.x),mix(kh(i+vec3(0,1,0)),kh(i+vec3(1,1,0)),f.x),f.y),mix(mix(kh(i+vec3(0,0,1)),kh(i+vec3(1,0,1)),f.x),mix(kh(i+vec3(0,1,1)),kh(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+    .replace('#include <color_fragment>',`#include <color_fragment>
+      vec3 kq=vKp+vKs;float kR=length(vKp.xz),kPx=length(fwidth(vKp)),kDome=smoothstep(.90,.96,vKp.y)*(1.-smoothstep(1.98,2.06,kR));
+      kDome=max(kDome,step(1.86,vKp.z)*step(abs(vKp.x),.70)*step(-.7,vKp.y)*step(vKp.y,1.33));
+      float kA=kn(kq*1.3),kB=kn(kq*4.1),kC=kn(kq*17.),kF=1.-smoothstep(.004,.016,kPx);
+      // Patches of new daub, pale, over older burnt red and grey.
+      vec3 kT=mix(vec3(1.02,.86,.74),vec3(1.16,1.22,1.16),smoothstep(.42,.60,kA*.65+kB*.35));
+      kT=mix(kT,vec3(.70,.60,.56),.75*smoothstep(.58,.72,kn(kq*1.9+7.)*.7+kC*.3));
+      diffuseColor.rgb*=mix(vec3(.82+.36*kB),kT*(.80+.40*kC),kDome);
+      // Smoke leaks round the vent and runs down with the rain.
+      float kAng=atan(vKp.x,vKp.z),kRun=kn(vec3(kAng*5.+vKs,vKp.y*.6,3.));
+      float kSoot=kDome*max(smoothstep(2.0,3.1,vKp.y+1.1*(kRun-.5)),.8*smoothstep(1.55,1.9,vKp.z)*smoothstep(.45,.75,vKp.y)*(1.-smoothstep(1.5,2.6,vKp.y+.7*(kRun-.5)))*(1.-smoothstep(.5,1.0,abs(vKp.x))));
+      diffuseColor.rgb*=1.-.74*kSoot*(.7+.5*kB);
+      // Cracks from the heat, wide at the foot of the dome.
+      float kc1=abs(kn(kq*1.7+vec3(0.,vKs,0.))-.5+.05*(kC-.5)),kc2=abs(kn(kq*2.9+31.)-.5+.06*(kC-.5));
+      float kCr=max(1.-smoothstep(.0015,.006+kPx*1.2,kc1),(1.-smoothstep(.001,.005+kPx*1.2,kc2))*step(.5,kA))*kDome*(1.-smoothstep(.02,.05,kPx));
+      diffuseColor.rgb*=1.-.46*kCr*(.4+.6*kC);
+      // Sun and rain bleach the red out of the clay.
+      diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.35,.5,.15))*vec3(1.16,1.,.80),.42*kDome);
+      // Straw in the clay.
+      float kSt=kF*kDome*smoothstep(.80,.86,kn(kq*vec3(150.,28.,60.)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.34,.17),.6*kSt);
+      float kH=.010*kB+(1.-kDome)*(.030*kB+.016*kC)+.0045*kC-.003*kCr+.0016*kF*kn(kq*70.);`)
+    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      {vec3 hx=dFdx(-vViewPosition),hy=dFdy(-vViewPosition),r1=cross(hy,normal),r2=cross(normal,hx);float hd=dot(hx,r1);
+      normal=normalize(abs(hd)*normal-sign(hd)*(dFdx(kH)*r1+dFdy(kH)*r2)*(1.-smoothstep(12.,34.,length(vViewPosition))));}`);
+  };
+  return m;
+}
+
 // Reuse the yard's stacked stone, clay vault and arched throat across
 // the district. All three surfaces share one filtered draw call.
 export function buildArtisanKilns(soil){
@@ -263,16 +334,17 @@ export function buildArtisanKilns(soil){
     stain(coal,()=>[tone,tone*.83,tone*.68]);
     coals.push(coal);
   }
-  const material=new T.MeshStandardMaterial({name:'Kerameikos:workshop-daub',
-    vertexColors:true,roughness:.94});
-  const mesh=new T.InstancedMesh(combine([firebox,ash,...footing,...coals]),material,kilnPlots.length);
+  const material=declareFinish(daubMaterial(),{kind:'earth'});
+  const mesh=new T.InstancedMesh(combine([firebox,ash,...footing,...coals,...firingGear()]),material,kilnPlots.length);
   mesh.name='neighborhoods:artisan-kilns';
   mesh.receiveShadow=true;
   mesh.userData.castShadow=false;
   mesh.userData.streetDetailMaxDist=165;
   const dummy=new T.Object3D();
   for(const [i,plot] of kilnPlots.entries()){
-    const {x,z,k,rotY}=plot,t=Math.sin(.97*x+1.74*z);
+    const {x,z,k,rotY,c,s}=plot,t=Math.sin(.97*x+1.74*z);
+    // Potters, wood and ash keep the ground bare, farthest before the stoke hole.
+    tread(x,z,5*k);tread(x+4*k*s,z+4*k*c,4.2*k);
     dummy.position.set(x,kilnBase(plot,soil),z);
     dummy.rotation.y=rotY;
     dummy.scale.setScalar(k);

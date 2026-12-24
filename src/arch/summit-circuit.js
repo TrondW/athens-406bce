@@ -218,8 +218,9 @@ export function summitCircuit(runs,{wall,stone,cap,marble,poros}){
     }
     for(const x of r.piers){
       box(core,[x-1.3,-22,-2.4],[x+1.3,-9,2.4],.033);
-      box(core,[x-1.1,-9,-2.05],[x+1.1,-.885,2.05],.026);
-      box(trim,[x-1.225,-.885,-2.225],[x+1.225,-.525,2.225],.026);
+      // Buttresses against the slope. The inner face, above the courts, runs on without them.
+      box(core,[x-1.1,-9,-2.05],[x+1.1,-.885,1.2],.026);
+      box(trim,[x-1.225,-.885,-2.225],[x+1.225,-.525,1.2],.026);
     }
     for(const m of [core,dress,trim])m.pop();
   }

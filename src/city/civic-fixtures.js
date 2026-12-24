@@ -42,6 +42,17 @@ export const civicBasins=[
   {x:-327,z:-356},{x:98,z:143},
 ];
 
+// The larger marble basins at the ways in to sanctuaries. Drawn in
+// athens_living_props.js and solid in collision_world.js, so that nobody walks
+// or stands through them. The order sets the turn of each.
+export const washingBasins=[
+  [-133.31,-27.36],[-132.18,-22.04],       // in the Propylaia, before the piers on either side of the way
+  [-124,-26],[-86,-30],[-36,-30],     // before the Propylaia and the Parthenon
+  [-374.5,-478],                      // the steps of the Stoa of Zeus
+  [94,144],[110,152],                 // sanctuary and theatre of Dionysos
+  [-742,-756],
+];
+
 // The seats and their occupants share one list, ordered to preserve the
 // seeded choice of citizen at each end. The last bench flanks the Way.
 export const agoraSeats=[

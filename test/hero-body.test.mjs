@@ -33,3 +33,9 @@ test('nothing on him strays: gestures',()=>{
   }
   motion.gesture=null;
 });
+test('no part of the stride stands still: every mark of the walk differs from the one before it',async()=>{
+  const {buildRider}=await import('./support/city-rig.mjs'),{AthensCollisionWorld}=await import('../src/core/collision_world.js');
+  const g=(await buildRider({world:new AthensCollisionWorld(),floor:()=>0})).hero.motion.walk,B=g.bones,N=g.pelvis.length/3,all=[];
+  for(let i=0;i<N;i++){let s=0;for(let b=0;b<B;b++){let q=0;for(let j=0;j<4;j++)q+=g.q[4*(i*B+b)+j]*g.q[4*((i+1)%N*B+b)+j];s+=2*Math.acos(Math.min(1,Math.abs(q)))}all.push(s)}
+  assert.ok(Math.min(...all)>.2,'a frozen mark: '+all.map(v=>v.toFixed(2)).join(' '));
+});

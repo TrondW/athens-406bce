@@ -4,9 +4,12 @@
 // (1999), p. 105). Its north retaining wall survives, laid in courses of equal
 // height, and rock cuttings mark the south edge. The road surface is lost: the
 // limestone courses, their cleats, the worn wheel lines, the gutter along the
-// north side and the low parapets are conjecture.
+// north side and the low parapets are conjecture. So are the grooves across the
+// middle lane, which gave the hooves of the victims a hold: ramps of other
+// sanctuaries are roughened so, but nothing of this one tells. Litter at the sides
+// is what the animals of a summer leave.
 import {MeshBuilder} from './geom.js';
-import {tinted} from './ramp-forecourt.js';
+import {soiled,tinted} from './ramp-forecourt.js';
 import {mulberry32} from '../core/rng.js';
 import {rampEdges,rampHeight,rampTop,rampFoot} from '../world/way-grading.js';
 
@@ -56,7 +59,7 @@ function paving(m,base,random){
     for(const [x0,x1] of cells){
       // One stone in four is hard and hardly marked, one here and there was replaced and is fresh.
       const h=Math.sin(k*12.99+x0*78.23)*437.585,own=h-Math.floor(h),worn=own<.25?.25:.6+.5*own;
-      const mid=(x0+x1)/2,rows=!narrow&&Math.abs(mid)<track&&v>38?2:1,t=.76+.20*random()-(random()<.12?.08:0);
+      const mid=(x0+x1)/2,lane=!narrow&&Math.abs(mid)<track,rows=lane?2:1,t=(.37+.25*random()-(random()<.16?.09:0))*(lane?1.02:.72+.16*Math.max(0,1-Math.abs(Math.abs(mid)-2.8)/2));
       for(let r=0;r<rows;r++){
         const v0=v+(end-v)*r/rows,v1=v+(end-v)*(r+1)/rows,g=.0075;
         // Each stone stands a finger proud of the next one down.
@@ -66,18 +69,44 @@ function paving(m,base,random){
         const cuts=[x0+g,x1-g];
         if(!narrow&&Math.abs(mid)<track)for(const s of [-1,1])for(const d of cut){const q=s*rut+d;if(q>x0+.03&&q<x1-.03)cuts.push(q)}
         cuts.sort((p,q)=>p-q);
+        // A groove across the head of each length in the lane. Dust fills it nearly to the brim,
+        // or a climber would never see it.
+        const rib=lane?.078:0,sunk=.004,dust=c.map((q,i)=>i<3?q*[.42,.36,.28][i]:0);
+        if(rib){m.quadP([x0+g,h0-sunk,v0+rib],[x1-g,h0-sunk,v0+rib],[x1-g,h0-sunk,v0],[x0+g,h0-sunk,v0],dust);
+          m.quadP([x0+g,h0,v0+rib+.006],[x1-g,h0,v0+rib+.006],[x1-g,h0-sunk,v0+rib],[x0+g,h0-sunk,v0+rib],dark)}
+        const vs=v0+(rib?rib+.006:0);
         for(let i=0;i+1<cuts.length;i++){
           const p=cuts[i],q=cuts[i+1],k=cuts.length>2?.008*fade*worn:0,P=k*wear(p,v0),Q=k*wear(q,v0),P1=k*wear(p,v1),Q1=k*wear(q,v1);
-          m.quadP([p,h1-P1,v1-e],[q,h1-Q1,v1-e],[q,h0-Q,v0],[p,h0-P,v0],c);
+          m.quadP([p,h1-P1,v1-e],[q,h1-Q1,v1-e],[q,h0-Q,vs],[p,h0-P,vs],c);
           m.quadP([p,h1-e-P1,v1],[q,h1-e-Q1,v1],[q,h1-Q1,v1-e],[p,h1-P1,v1-e],c);
         }
         m.quadP([x0+g,y(v1)-.16,v1],[x1-g,y(v1)-.16,v1],[x1-g,h1-e,v1],[x0+g,h1-e,v1],dark);
       }
     }
     // Bedding just below the joints.
-    m.quadP([inside,y(end)-.022,end],[b,y(end)-.022,end],[b,y(v)-.022,v],[inside,y(v)-.022,v],[.40,.365,.31,1]);
+    m.quadP([inside,y(end)-.022,end],[b,y(end)-.022,end],[b,y(v)-.022,v],[inside,y(v)-.022,v],[.25,.21,.16,1]);
     if(!narrow)channel(m,y,a,v,end,grey(.80+.14*random(),1));
     v=end;k++;
+  }
+}
+
+// Dung and spilt straw, mostly beside the lane, where nobody sweeps before the feast.
+function litter(m,base){
+  const random=mulberry32(77031),y=v=>rampHeight(v)-base;
+  const side=()=>{const s=random()<.42?-1:1;return s<0?-3-random()*7.6:3+random()*5.6};
+  for(let i=0;i<46;i++){
+    const x=random()<.16?(random()-.5)*4:side(),v=24+random()*56,r=.05+.075*random(),n=7,h=.018+.022*random(),turn=random()*6,old=random();
+    const c=[.20+.16*old,.155+.13*old,.085+.09*old,0],ring=k=>Array.from({length:n},(_,j)=>{const a=turn+j/n*Math.PI*2,q=r*k*(.82+.3*Math.sin(j*2.7+turn));const V=v+q*Math.sin(a);return [x+q*Math.cos(a)*1.2,y(V)+(k<1?h:-.004),V]});
+    const low=ring(1),high=ring(.6),top=[x,y(v)+h*1.12,v];
+    for(let j=0;j<n;j++){const k=(j+1)%n;m.quadP(low[k],low[j],high[j],high[k],c.map((q,i)=>i<3?q*.8:q));m.triP(high[k],high[j],top,c)}
+  }
+  for(let i=0;i<34;i++){
+    const x=side(),v=23+random()*58,wide=.25+.55*random();
+    for(let j=0;j<16;j++){
+      const a=random()*Math.PI,l=.05+.09*random(),q=(random()+random()-1)*wide,p=(random()+random()-1)*wide*.7,X=x+q,V=v+p,t=.62+.35*random(),dx=Math.cos(a)*l,dv=Math.sin(a)*l,e=.0035,up=.006+.008*random();
+      const P=(s,o)=>{const w=V+s*dv+o*Math.cos(a)*e;return [X+s*dx-o*Math.sin(a)*e,y(w)+up,w]};
+      m.quadP(P(-1,1),P(1,1),P(1,-1),P(-1,-1),[t,t*.80,t*.42,0]);
+    }
   }
 }
 
@@ -155,14 +184,15 @@ function copings(m,base,s,from,random){
   return {x:X,z,w:1.24,top:y0+2.18};
 }
 
+// The full sun of noon draws all pale stone together, so the tones lie well apart.
 // Dust lies in the wheel lines; between and beside them hooves and feet keep the stone pale.
 function trodden(g){
   // The fourth number of a stone says how far it is worn.
   const p=g.attributes.position,c=g.attributes.aux;
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),v=p.getZ(i);if(v<20.6||Math.abs(x)>4)continue;
-    const w=wear(x,v)*c.getW(i),t=(1-.06*w)*(1+.045*Math.exp(-((x/.45)**2))+.03*Math.exp(-(((Math.abs(x)-1.5)/.6)**2)));
-    c.setXYZ(i,c.getX(i)*t,c.getY(i)*t*(1-.006*w),c.getZ(i)*t*(1-.015*w));
+    const w=wear(x,v)*c.getW(i),t=(1-.27*w)*(1+.10*Math.exp(-((x/.45)**2))+.06*Math.exp(-(((Math.abs(x)-1.5)/.6)**2)));
+    c.setXYZ(i,c.getX(i)*t,c.getY(i)*t*(1-.012*w),c.getZ(i)*t*(1-.035*w));
   }
   return g;
 }
@@ -170,7 +200,7 @@ function trodden(g){
 export const parapetFrom={north:21.2,south:33.6};
 export function westernRamp({base,ground}){
   const road=new MeshBuilder(),walls=new MeshBuilder(),caps=new MeshBuilder(),random=mulberry32(4370432);
-  paving(road,base,random);
+  paving(road,base,random);litter(road,base);
   const obstacles=[];
   for(const [s,from] of [[-1,parapetFrom.north],[1,parapetFrom.south]]){
     retaining(walls,base,s,from,ground,random);
@@ -181,5 +211,5 @@ export function westernRamp({base,ground}){
     }
     obstacles.push({x:end.x,z:end.z,w:end.w,d:end.w,top:end.top});
   }
-  return {road:tinted(trodden(road.geometry())),walls:tinted(walls.geometry()),caps:tinted(caps.geometry()),obstacles};
+  return {road:tinted(soiled(trodden(road.geometry()),x=>Math.min(1,Math.max(0,(Math.abs(x)-5)/4)))),walls:tinted(walls.geometry()),caps:tinted(caps.geometry()),obstacles};
 }

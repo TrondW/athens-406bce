@@ -9,7 +9,8 @@
 // so behind each shaft the wall keeps a soft darker band; far from the columns it melts away.
 // Out of doors a house front in the shade lives on the ground before it. Eight looks into the sun's map tell where
 // that ground is sunlit; the nearer the sun comes to the foot of the wall, the brighter and warmer its lower part.
-import {Matrix4,Vector2,Vector4} from 'three';
+import {Matrix4,Vector2} from 'three';
+import {quads} from './uniform-memory.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {bearingToRotY} from '../geo/enu.js';
 import {parthenonBase,plan as parthenon} from '../arch/parthenon.js';
@@ -84,9 +85,9 @@ function gateFloor({enu:[x,z],bearingDeg,W,L},ground){
 
 /** Keeps the nearest spaces in the uniforms. */
 export function createPorchLight(ground){
-  const four=()=>({value:Array.from({length:PORCHES},()=>new Vector4())});
+  const four=()=>quads(PORCHES);
   const uniforms={plCount:{value:0},plPlace:four(),plPlan:four(),plTall:four(),plRow:four(),plMore:four(),plGrid:{value:new Float32Array(PORCHES)},
-    plGround:{value:Array.from({length:Math.ceil(SIDE*SIDE/4)},()=>new Vector4())},plCorner:{value:new Vector2(1e9,1e9)},
+    plGround:quads(Math.ceil(SIDE*SIDE/4)),plCorner:{value:new Vector2(1e9,1e9)},
     plShadow:{value:new Matrix4()},plPhase:{value:0}};
   let list,turn=0;
   function lay(x,z){
@@ -95,7 +96,7 @@ export function createPorchLight(ground){
     at.set(u,v);
     for(let j=0,i=0;j<SIDE;j++)for(let k=0;k<SIDE;k++,i++){
       const y=ground(u+k*STEP,v+j*STEP);
-      uniforms.plGround.value[i>>2].setComponent(i&3,Number.isFinite(y)?y:0);
+      uniforms.plGround.list[i>>2].setComponent(i&3,Number.isFinite(y)?y:0);
     }
   }
   return {uniforms,get list(){return list},
@@ -118,11 +119,11 @@ export function createPorchLight(ground){
       uniforms.plCount.value=n;
       for(let i=0;i<n;i++){
         const [d,p]=near[i],strength=1-Math.min(1,Math.max(0,(d-end*.75)/(end*.25)));
-        uniforms.plPlace.value[i].set(p.x,p.z,p.c,p.s);
-        uniforms.plPlan.value[i].set(p.along[0],p.along[1],p.wall,p.front);
-        uniforms.plTall.value[i].set(p.y,p.soffit,p.ceiling,p.eaves);
-        uniforms.plRow.value[i].set(p.pitch,p.phase,p.r,p.axis);
-        uniforms.plMore.value[i].set(p.open[0],p.open[1],p.pale,strength);
+        uniforms.plPlace.list[i].set(p.x,p.z,p.c,p.s);
+        uniforms.plPlan.list[i].set(p.along[0],p.along[1],p.wall,p.front);
+        uniforms.plTall.list[i].set(p.y,p.soffit,p.ceiling,p.eaves);
+        uniforms.plRow.list[i].set(p.pitch,p.phase,p.r,p.axis);
+        uniforms.plMore.list[i].set(p.open[0],p.open[1],p.pale,strength);
         uniforms.plGrid.value[i]=p.grid;
       }
     }};

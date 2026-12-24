@@ -14,6 +14,7 @@ import {openingMaterial} from './open-doors.js';
 import {RectIndex} from '../core/rect-index.js';
 import {indoors} from '../city/roofed-rooms.js';
 import {yardBases} from '../city/planned-quarter.js';
+import {gardenBeds} from '../city/public-places.js';
 import {stoneHerms,hermShaft} from '../arch/stone-herm.js';
 import {allPlacements} from './tree-batches.js';
 import {declareRole,within} from '../core/roles.js';
@@ -79,6 +80,9 @@ export function createLiveFronts({hermHead=null,root,heightAt,walkableHeightAt,c
   const plots=new RectIndex(),point=(x,z)=>plots.overlaps(x,z,.05,.05,0);
   for(const b of houses)plots.add(b.cx,b.cz,b.halfW+.15,b.halfD+.15,b.rotY);
   for(const b of yardBases(heightAt))if(b.maxY-b.minY>2.1)plots.add(b.cx,b.cz,b.halfW,b.halfD+.25,b.rotY);
+  // Nobody opens a door onto a walled bed: a stride and a half stays free.
+  const beds=new RectIndex();for(const b of gardenBeds(heightAt))beds.add(b.x,b.z,b.w+1.5,b.d+1.5,b.yaw);
+  const dug=(x,z)=>beds.overlaps(x,z,.05,.05,0);
   const stats=group.userData.stats={yards:0,goods:0,shown:0,parts:0,doors:0,marks:0,meshes:0,indexMs:0,layMs:0,worst:0};
 
   const cells=[],surveyed=new WeakSet(),nearCells=yard=>cells.filter(c=>Math.hypot(Math.max(0,Math.abs(c.x-(yard.i+.5)*YARD)-YARD/2-MARGIN),Math.max(0,Math.abs(c.z-(yard.j+.5)*YARD)-YARD/2-MARGIN))<c.r);
@@ -162,7 +166,7 @@ export function createLiveFronts({hermHead=null,root,heightAt,walkableHeightAt,c
     }
     const put=new Map(),marks=[],open=(name,v)=>part(name,v).holes;open.cards=yard.cards;
     const inside=(x,z,f)=>x>=x0&&x<x0+YARD&&z>=z0&&z<z0+YARD&&!summit(x,z)&&!(f&&indoors(x+f.nx*.55,z+f.nz*.55));
-    yield* layout(all,{inside,walkableHeightAt,taken,used,live:true,put,marks,home:point,open,
+    yield* layout(all,{inside,walkableHeightAt,taken,used,live:true,put,marks,home:point,dug,open,
       doors:streetDoors.filter(d=>d.x>lo[0]&&d.x<hi[0]&&d.z>lo[1]&&d.z<hi[1])});all.done();
     for(const [k,poses] of put){
       const [name,seed]=k.split('|');
@@ -257,7 +261,7 @@ export function createLiveFronts({hermHead=null,root,heightAt,walkableHeightAt,c
     // is dressed, nearest yards first. In play frame-share.js caps all of it.
     const first=!last,jump=first||Math.hypot(x-last[0],z-last[1])>30;last=[x,z];
     if(jump)hurry=420;
-    const spent=first?work(x,z,450):frameShare.give('fronts',hurry>396?20:hurry>0?6:2,ms=>work(x,z,ms))??0;if(hurry>0)hurry--;
+    const spent=first?work(x,z,450):frameShare.give('fronts',hurry>396?20:hurry>0?6:2,ms=>work(x,z,ms),true)??0;if(hurry>0)hurry--;
     if(!jump&&hurry<=0)stats.worst=Math.max(stats.worst,spent);
     show(x,z);
   }

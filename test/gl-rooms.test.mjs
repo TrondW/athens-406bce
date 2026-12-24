@@ -1,6 +1,7 @@
+import {SWAY} from '../src/core/steady-view.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {Matrix4,Mesh,MeshBasicMaterial,PerspectiveCamera,Raycaster,Sphere,Vector2,Vector3} from 'three';
+import {Group,Matrix4,Mesh,MeshBasicMaterial,PerspectiveCamera,Raycaster,Sphere,Vector2,Vector3} from 'three';
 import {buildEnterableShell,HERO_ENTERABLE_BUILDINGS} from '../src/streaming/interior_streamer.js';
 import {roomVisibility} from '../src/core/gl-rooms.js';
 
@@ -227,7 +228,7 @@ test('street-facing wall cones retain every clear ray through the eight real she
     return cache[key]??=key.startsWith('get')?
       name=>new MeshBasicMaterial({name:String(name)}):new MeshBasicMaterial({name:key});
   }});
-  let discarded=0,open=0;
+  let discarded=0,open=0,moved=0;
   for(const spec of HERO_ENTERABLE_BUILDINGS){
     const shell=buildEnterableShell(spec,mats,{geometryOnly:true});
     const face=new Mesh(shell.group.children.find(m=>m.material===mats.limewash).geometry);
@@ -251,6 +252,12 @@ test('street-facing wall cones retain every clear ray through the eight real she
         if(hidden){
           discarded++;
           assert.ok(ray.intersectObject(face,false).length,spec.id+' '+side+' '+end.toArray());
+          // The choice holds while the eye goes a hand's breadth further (steady-view.js).
+          if(discarded%5===0&&pass.steady){
+            const turn=discarded*2.4,to=new Vector3(Math.cos(turn)*SWAY*.99,0,Math.sin(turn)*SWAY*.99).add(eye);
+            ray.set(to,sample.center.clone().sub(to).normalize());ray.far=sample.center.distanceTo(to);
+            assert.ok(ray.intersectObject(face,false).length,'seen a step on: '+spec.id+' '+side+' '+end.toArray());moved++;
+          }
         }else if(!ray.intersectObject(face,false).length)open++;
       }
     }
@@ -258,5 +265,18 @@ test('street-facing wall cones retain every clear ray through the eight real she
     camera.updateMatrixWorld();
     assert.equal(pass.begin(camera),false);
   }
-  assert.ok(open>2000&&discarded>4000);
+  assert.ok(open>2000&&discarded>3000&&moved>500,open+' '+discarded+' '+moved);
+});
+
+test('the temple far off does not keep the choice from holding; near it, indoors and at a wall it does',()=>{
+  const spec=HERO_ENTERABLE_BUILDINGS[0],mats=new Proxy({}, {get:(c,k)=>c[k]??=String(k).startsWith('get')?n=>new MeshBasicMaterial({name:String(n)}):new MeshBasicMaterial({name:k})});
+  const shell=buildEnterableShell(spec,mats,{geometryOnly:true}),root={position:new Vector3(),getObjectByName(){}};
+  const temple=new Group();temple.name='Parthenon';temple.updateMatrixWorld();
+  const pass=roomVisibility([{spec,floorY:0,shell}],root,null,temple),camera=new PerspectiveCamera(58,16/9,.12,2000);
+  const steady=(x,y,z)=>{camera.position.set(x,y,z);camera.updateMatrixWorld();pass.begin(camera);return pass.steady};
+  assert.equal(steady(-356,-90,-386),true);
+  assert.equal(steady(0,1.6,60),false);
+  const out=new Vector3(0,1.6,spec.d/2+4).applyAxisAngle(new Vector3(0,1,0),spec.rotY),at=new Vector3(0,1.6,spec.d/2+.6).applyAxisAngle(new Vector3(0,1,0),spec.rotY);
+  assert.equal(steady(spec.x+out.x,1.6,spec.z+out.z),true);
+  assert.equal(steady(spec.x+at.x,1.6,spec.z+at.z),false);
 });

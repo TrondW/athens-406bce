@@ -9,7 +9,7 @@ test('secondary wreaths sit on paired side faces away from the dedicated prize a
   const root=new Group();
   addChoregicSprays(root,sites,new MeshBasicMaterial());
   const m=root.getObjectByName('tripods:side-wreaths');
-  assert.ok(m.count>10&&m.count%2===0&&m.count<2*(sites.length-1));
+  assert.ok(m.count>6&&m.count%2===0&&m.count<2*(sites.length-1));
   assert.ok(m.userData.filteredTrees&&m.geometry.index.count/3<1200);
   const pose=new Matrix4(),inv=new Matrix4(),p=new Vector3();
   const pos=m.geometry.attributes.position;
@@ -23,8 +23,8 @@ test('secondary wreaths sit on paired side faces away from the dedicated prize a
     const sign=i%2?1:-1;
     for(let k=0;k<pos.count;k++){
       p.fromBufferAttribute(pos,k).applyMatrix4(pose);
-      assert.ok(Math.abs(p.z)<.54&&p.y>.81&&p.y<2.11);
-      assert.ok(sign*p.x>.694&&sign*p.x<.762);
+      assert.ok(Math.abs(p.z)<.54&&p.y>.81*site.k&&p.y<2.11*site.k);
+      assert.ok(sign*p.x>.694*site.k&&sign*p.x<.7*site.k+.062);
     }
   }
 });

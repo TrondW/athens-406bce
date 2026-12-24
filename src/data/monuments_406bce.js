@@ -30,10 +30,16 @@ export const MONUMENTS_406BCE = {
     district: 'Acropolis',
     completed: '406 BCE (newly complete!)',
     built: [-406, -406],
-    enu: [-22.77, -65.40],
+    // The main block is 22.76 m long on its top step (Paton and Stevens, 1927).
+    // Its west wall keeps the place given by the survey; the east porch reaches
+    // as far as on Stevens' plan (1936, fig. 66). `mid` is the middle of the
+    // building along +Z from `enu`, the origin of its own metres.
+    enu: [-19.778, -65.62],
+    mid: -1.5,
+    level: 151.0786, // the east stylobate
     bearingDeg: 85.79,
     W: 11.5,
-    L: 20.5,
+    L: 23.5,
     colH: 6.58,
     source: 'OSM way/910010334 + YSMA',
   },

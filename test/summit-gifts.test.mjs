@@ -63,6 +63,6 @@ test('starting posts cross the way and plane beds stay small',()=>{
   assert.equal(startingPosts.length,5);
   assert.equal(beds.length,planeBeds.length);
   const count=g=>(g.index?.count??g.attributes.position.count)/3;
-  assert.ok(count(posts)+beds.reduce((n,g)=>n+count(g),0)<12000);
+  assert.ok(count(posts)+beds.reduce((n,g)=>n+count(g),0)<20000);   // the banks of the beds die away without an edge to see
   for(const g of beds){const n=g.attributes.normal;let up=0;for(let i=0;i<n.count;i++)up+=n.getY(i)>0;assert.ok(up/n.count>.98)}
 });

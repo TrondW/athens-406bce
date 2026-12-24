@@ -204,4 +204,10 @@ export const fronts={
     k.turn([[0,0],[.20,0],[.195,.18],[.165,.36],[.17,.50],[.12,.60+.04*v],[0,.63+.04*v]],v===1?poros:stone,[0,-.04,.06],[0,v,.05*(v-1)],9);
   }},
 };
-export function frontPart(name,version){const k=kit('street/'+name+version),holes=fronts[name].make(k,version)??[];return {geometry:k.done(),holes}}
+// House walls are drawn as one sheet. Nothing of a front may reach behind it, or
+// the back of a door frame shows on the wall of the room or yard within.
+export function frontPart(name,version){
+  const k=kit('street/'+name+version),holes=fronts[name].make(k,version)??[],geometry=k.done(),p=geometry.attributes.position;
+  if(!fronts[name].top)for(let i=0;i<p.count;i++)if(p.getZ(i)<.002)p.setZ(i,.002);
+  return {geometry,holes};
+}

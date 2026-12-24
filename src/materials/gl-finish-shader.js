@@ -19,6 +19,10 @@ import {castPosition} from '../arch/parthenon-cast.js';
 
 const varyings = /* glsl */ `
 varying vec3 vAfWorld;
+#ifdef AF_EYE
+  varying vec3 vAfEye; // from the eye, small numbers: its derivatives stay clean
+  varying vec3 vAfBay; // the chart of one window and its number, parted for the same reason
+#endif
 varying vec3 vAfLocal;
 varying vec2 vAfUV;
 varying vec4 vAfDetail;
@@ -1290,8 +1294,13 @@ const transparent = /* glsl */ `
   vec2 q=vAfUV*2.-1.;
   float t=afTime*.9+dot(vAfWorld.xz,vec2(.31,.63));
   if(afStyle==1){
-    float n=floor(vAfUV.x*.5);
-    vec2 uvw=vec2(vAfUV.x-n*2.,vAfUV.y);
+    #ifdef AF_EYE
+      float n=floor(vAfBay.z+.5);
+      vec2 uvw=vAfBay.xy;
+    #else
+      float n=floor(vAfUV.x*.5);
+      vec2 uvw=vec2(vAfUV.x-n*2.,vAfUV.y);
+    #endif
     float edge=min(min(uvw.x,uvw.y),min(1.-uvw.x,1.-uvw.y));
     float phase=fract(n*.618034);
     float glow=afNight*smoothstep(.62,.68,phase);
@@ -1304,11 +1313,15 @@ const transparent = /* glsl */ `
     vec2 chartX=dFdx(uvw),chartY=dFdy(uvw);
     vec2 footprint=abs(chartX)+abs(chartY);
     float pixel=max(footprint.x,footprint.y);
-    vec3 wallX=dFdx(vAfWorld),wallY=dFdy(vAfWorld);
+    #ifdef AF_EYE
+      vec3 eyeRay=vAfEye;
+    #else
+      vec3 eyeRay=vAfWorld+afOrigin-cameraPosition;
+    #endif
+    vec3 wallX=dFdx(eyeRay),wallY=dFdy(eyeRay);
     vec3 plane=cross(wallX,wallY);
     if(n>0. && pixel<.2){
       vec3 N=plane*inversesqrt(max(1.e-20,dot(plane,plane)));
-      vec3 eyeRay=vAfWorld+afOrigin-cameraPosition;
       vec2 slope=vec2(dot(eyeRay.xz,vec2(N.z,-N.x)),eyeRay.y)
         /max(.001,max(.09*length(eyeRay),-dot(eyeRay,N)));
       // Recover metres per window from the two triangles. The same
@@ -1366,25 +1379,36 @@ const transparent = /* glsl */ `
         float fleck=afPores(vec2(depth,along)*43.+phase*12.);
         float seat=1.-smoothstep(.004,.009+pixel,abs(depth-.145));
         jamb*=1.+nearDetail*(.37*fleck+.34*seat);
-        // Half-drawn flax hangs beyond the inner jamb. Offset the bowed
-        // edge and threads in cloth space so the hem follows the folds
-        // as the player looks in from either side of a lane.
-        vec2 cloth=mouth+slope*(.28+.095*phase);
+        // Flax on a rod under the lintel, a hand inside the jamb: gathered tight at
+        // the rings, opening into fewer and broader folds, with a turned hem.
+        // Some panels are drawn to one side, some nearly close the opening.
+        vec2 cloth=mouth+slope*(.27+.05*phase);
         cloth.x*=phase<.5?-1.:1.;
-        float tie=fract(n*.79671);
-        float lengthBias=fract(n*.19382);
-        float knot=cloth.y+.24-.33*tie;
-        float gather=(.056+.144*lengthBias)*exp(-(12.+19.*tie)*knot*knot);
-        float run=cloth.x+gather+(.159*tie-.078)*cloth.y;
-        float fold=sin((28.+24.*tie)*run+6.28*phase)+.38*sin((61.+27.*phase)*run-1.8*cloth.y);
-        float hem=cloth.y+.284+.161*lengthBias+(.19*tie-.091)*cloth.x+.017*fold;
+        float tie=fract(n*.79671),lengthBias=fract(n*.19382);
         float aa=max(.003,pixel*1.26);
-        float width=.015+.38*fract(n*.436);
-        float linen=smoothstep(-aa,aa,run-width+.015*fold)*smoothstep(-aa,aa,hem);
-        float stripe=1.-smoothstep(.01,.015+aa,abs(hem-.051));
-        vec3 flax=mix(vec3(.127,.091,.057),vec3(.056,.073,.076),step(.72,fract(n*.351)));
-        flax*=.81+.245*fold-.37*stripe-.33*smoothstep(.18,.55,cloth.y);
+        float fall=clamp((.43-cloth.y)/.8,0.,1.);
+        float width=mix(-.40,.24,fract(n*.436));
+        float drawn=width+.05*(1.-fall)*(1.-fall)+.012*sin(5.*fall+6.28*tie);
+        float run=(cloth.x-drawn)*(1.+.13*fall);
+        float uneven=run+.021*sin(run*13.+6.28*phase)+.009*sin(run*37.+9.*tie);
+        float gathers=.5+.5*sin(uneven*132.);
+        float broad=.5+.5*sin(uneven*41.+1.7*tie+.5*sin(fall*3.));
+        broad=mix(broad,broad*broad*(3.-2.*broad),.6);
+        float open=smoothstep(.02,.45,fall);
+        float fold=mix(gathers,broad,open);
+        fold=mix(fold,.5,smoothstep(.012,.045,pixel));
+        float hem=cloth.y+.36+.09*lengthBias+.007*sin(uneven*41.+1.7*tie);
+        float top=.43-.006*gathers;
+        float linen=smoothstep(-aa,aa,run+.008*(fold-.5))*smoothstep(-aa,aa,hem)*smoothstep(-aa,aa,top-cloth.y);
+        float seam=1.-smoothstep(.003,.004+aa,abs(hem-.040));
+        vec3 flax=mix(vec3(.150,.124,.088),vec3(.082,.098,.098),step(.72,fract(n*.351)));
+        // Daylight falls through the opening on the cloth, a little comes through from behind.
+        flax*=(.50+.62*fold)*(1.-.22*seam)*mix(.62,1.,smoothstep(0.,.22,fall))*(1.-.16*smoothstep(.7,1.,fall));
+        float rod=1.-smoothstep(.011,.012+aa,abs(cloth.y-.446));
+        float ring=(1.-smoothstep(.007,.008+aa,abs(fract(run*9.)-.5)/9.))*(1.-smoothstep(.020,.021+aa,abs(cloth.y-.440)))*step(.02,run);
+        room=mix(room,vec3(.066,.040,.022)*(1.15-28.*abs(cloth.y-.451)),rod*nearDetail);
         room=mix(room,flax,linen*nearDetail);
+        room=mix(room,vec3(.110,.080,.046),ring*nearDetail);
         lamplight*=1.-.67*linen*nearDetail;
       }
       daylight=mix(daylight,mix(jamb,room,aperture),detail);
@@ -2069,6 +2093,7 @@ const featureLayout={
 
 export function installFinish(material,{kind,data,finish=finishOf(material),profile,plate,base,atlas,shared,probe,room,cutBoards=false}) {
   const basic=!!basicStyles[kind], leaf=kind==='leaf', motion=movements[data==='hangingLeaf'||data==='barley'||data==='stubble'||data==='vendorShade'||data==='potterShade'||data==='aCanopy'?data:kind]||'';
+  if(kind==='recess')material.defines={...material.defines,AF_EYE:''};
   if(leaf&&finish.silver)material.defines={...material.defines,AF_SILVER:''};
   const grass=data==='groundFlora'||data==='stubble'||data==='barley';
   const blossoms=kind==='garden', reverse=data==='gardenBoth';
@@ -2250,6 +2275,10 @@ export function installFinish(material,{kind,data,finish=finishOf(material),prof
       .replace('#include <begin_vertex>','#include <begin_vertex>\n'+motion)
       .replace('#include <project_vertex>',`#include <project_vertex>
         vAfWorld=mvPosition.xyz*mat3(viewMatrix)+cameraPosition-afOrigin;
+        #ifdef AF_EYE
+          vAfEye=mvPosition.xyz*mat3(viewMatrix);
+          vAfBay.z=floor(uv.x*.5+.001);vAfBay.xy=vec2(uv.x-2.*vAfBay.z,uv.y);
+        #endif
         vAfLocal=position;
         vAfUV=uv;
         vAfDetail=${read};

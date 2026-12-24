@@ -40,6 +40,7 @@ const recipes={
   snap:a=>{noise(a,{length:.05,gain:.12,low:3200});noise(a,{at:.06,length:.22,gain:.05,low:1800})},
   vent:a=>{tone(a,{from:104,to:70,length:.2,gain:.18,type:'triangle'});noise(a,{at:.06,length:.7,gain:.04,low:360,attack:.2})},
 };
+export {out,noise,tone};
 export function play(audio,name){const a=out(audio);if(!a)return;try{recipes[name]?.(a)}catch{}}
 /** A goat, some way off to one side. side: -1 left to 1 right. */
 export function bleat(audio,side=0,gain=.1){
@@ -56,6 +57,35 @@ export function sea(audio){
   s.buffer=a._pinkBuf;s.loop=true;f.type='lowpass';f.frequency.value=420;g.gain.value=.12;l.frequency.value=.13;d.gain.value=.06;
   l.connect(d).connect(g.gain);s.connect(f).connect(g).connect(a._masterGain);s.start();l.start();
   return ()=>{try{g.gain.setTargetAtTime(0,c.currentTime,1.4);s.stop(c.currentTime+7);l.stop(c.currentTime+7)}catch{}};
+}
+
+// First light at Zea. Small waves on shingle, gulls, an axe far off, and
+// somebody who calls the same name again and again and gets no answer.
+// near: 0 far from the water, 1 at its edge. Returns {update,stop}.
+export function firstLight(audio){
+  let t=0,wave=1.2,gull=2.5,axe=7,call=5.5,on=true;
+  const pan=(a,side)=>{const p=a.ctx.createStereoPanner();p.pan.value=side;p.connect(a._masterGain);return p};
+  // A throat from far away: a buzz through two vowels, dulled by the distance.
+  const syllable=(a,to,at,long,from,end,vowels,gain)=>{
+    const c=a.ctx,t0=c.currentTime+at,o=c.createOscillator(),g=c.createGain(),dull=c.createBiquadFilter();o.type='sawtooth';dull.type='lowpass';dull.frequency.value=1250;
+    o.frequency.setValueAtTime(from*.94,t0);o.frequency.linearRampToValueAtTime(from,t0+.09);o.frequency.linearRampToValueAtTime(end,t0+long);
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(gain,t0+.07);g.gain.setValueAtTime(gain,t0+long*.6);g.gain.linearRampToValueAtTime(0,t0+long);
+    for(const [f,k] of vowels){const b=c.createBiquadFilter(),v=c.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=6;v.gain.value=k;o.connect(b).connect(v).connect(dull)}
+    dull.connect(g).connect(to);o.start(t0);o.stop(t0+long+.05);
+  };
+  const cry=(a,to,n)=>{for(let i=0;i<n;i++){const c=a.ctx,t0=c.currentTime+i*(.30+.05*Math.random()),o=c.createOscillator(),b=c.createBiquadFilter(),g=c.createGain(),top=1180+260*Math.random();
+    o.type='sawtooth';o.frequency.setValueAtTime(top*.72,t0);o.frequency.linearRampToValueAtTime(top,t0+.06);o.frequency.exponentialRampToValueAtTime(top*.62,t0+.26);b.type='bandpass';b.frequency.value=1900;b.Q.value=1.6;
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.018+.012*Math.random(),t0+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+.28);o.connect(b).connect(g).connect(to);o.start(t0);o.stop(t0+.32)}};
+  return {
+    update(dt,near=1){
+      const a=out(audio);if(!a||!on)return;t+=dt;
+      if(t>wave){wave=t+3.6+2.4*Math.random();const g=.030+.055*near;noise(a,{length:2.2,gain:g,low:760,glide:2100,attack:.95});noise(a,{at:1.5,length:2.6,gain:g*.55,low:3800,high:900,attack:.5})}
+      if(t>gull){gull=t+4+7*Math.random();cry(a,pan(a,-.8+1.6*Math.random()),2+Math.floor(4*Math.random()))}
+      if(t>axe){axe=t+9+9*Math.random();const p=pan(a,.6);for(let i=0;i<4;i++){const v={ctx:a.ctx,_whiteBuf:a._whiteBuf,_masterGain:p};tone(v,{at:i*.94,from:410,to:260,length:.07,gain:.050,type:'triangle'});noise(v,{at:i*.94,length:.05,gain:.030,low:1500});noise(v,{at:i*.94+.21,length:.08,gain:.008,low:900})}}
+      if(t>call){call=t+10.5+3*Math.random();const p=pan(a,-.45);syllable(a,p,0,.62,214,232,[[320,1],[2100,.35]],.050);syllable(a,p,.66,1.15,226,176,[[540,1],[900,.7]],.056);syllable(a,p,.95,1.15,226,176,[[540,1],[900,.7]],.010)}
+    },
+    stop(){on=false}
+  };
 }
 
 // A hill full of men: a murmur that never quite stops, and what it becomes.

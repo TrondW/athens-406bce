@@ -6,17 +6,20 @@ import {approachTexture,originX,originZ,planSpan} from '../city/house-approaches
 import {nearFieldPath} from '../city/field-paths.js';
 import {touchesBurialPlot} from '../city/kerameikos-plots.js';
 import {isInsideKerameikosFarmOrKilns} from '../world/field-reserves.js';
-import {southTread,terraceTread,agoraCover,summitCover,civicCharts} from '../world/civic-ground.js';
+import {southTread,terraceTread,agoraCover,summitCover,civicCharts,drainDistance} from '../world/civic-ground.js';
 import {treadClearance} from '../world/field-stubble.js';
 import {atticaGround} from '../world/attica-ground.js';
 import {underRoof} from '../city/roofed-rooms.js';
 import {placeFloors} from '../city/public-places.js';
+import {workYards} from '../city/work-yards.js';
+import {openPlaces} from '../city/open-ground.js';
 import {placeAt} from '../city/place-index.js';
 import {cityPlan} from '../city/city-plan.js';
 import {untrodden} from '../city/trodden.js';
 import {tilledSward} from '../world/tilled-land.js';
 import {publicWells} from '../city/civic-fixtures.js';
 import {greenness,dampness} from '../world/green-ground.js';
+import {onCrown} from '../materials/ground-layers.js';
 
 const step=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 const patch=(x,z)=>.5+.25*Math.sin(x*1.7+2.1*Math.sin(z*.8))+.25*Math.sin(z*2.3-1.4*Math.sin(x*1.1));
@@ -26,7 +29,7 @@ export function grassGround({soil,heightAt,walkableHeightAt,collisionWorld,vacan
   const {data,width}=approachTexture().image,scale=width/planSpan;
   const offTread=treadClearance(),walls=Object.values(LONG_WALLS);
   // The Theseion has turf in its court.
-  const floors=placeAt(placeFloors().filter(f=>f.id!=='lost-theseion').concat(cityPlan().streets.map(({pts:[a,b],width:w})=>{
+  const floors=placeAt(placeFloors().filter(f=>f.id!=='lost-theseion').concat(workYards,openPlaces(),cityPlan().streets.map(({pts:[a,b],width:w})=>{
     const l=Math.hypot(b[0]-a[0],b[1]-a[1]);
     return {x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,yaw:Math.atan2(a[1]-b[1],b[0]-a[0]),w:l/2,d:w/2};
   })));
@@ -49,12 +52,12 @@ export function grassGround({soil,heightAt,walkableHeightAt,collisionWorld,vacan
     }
     return q;
   };
-  let halfWay=1,onWay=false;
+  let onWay=false;
   const roadside=(x,z,roads)=>{
     let least=Infinity,road=null;
     for(const r of roads){const d=away(x,z,r.pts);if(d<least){least=d;road=r}}
-    halfWay=roadWidthAt(road,x,z)*.5;onWay=road?.id==='panathenaic_way';
-    return least-halfWay;
+    onWay=road?.id==='panathenaic_way';
+    return least-roadWidthAt(road,x,z)*.5;
   };
   return function sample(x,z,out){
     const y=atticaGround(x,z,soil);
@@ -74,13 +77,14 @@ export function grassGround({soil,heightAt,walkableHeightAt,collisionWorld,vacan
       tall*=1-.62*edge;civic=true;
       if(name!=='summit')lawn=edge*(1-step(.45,.95,growth));
     }
-    // The earth of the Panathenaic Way is worn in the middle only. Its green
-    // shoulders are the ones that greenVerge paints on the ribbon.
-    const here=near(x,z),road=roadside(x,z,here.roads),shoulder=onWay&&lawn>.2&&road<.3;
+    // Carts and feet keep a road bare to its kerb. Single tufts hold on in the
+    // half metre beside it, in the clumps that street-surface.js paints green.
+    const here=near(x,z),road=roadside(x,z,here.roads),shoulder=road<.02&&road>-.62;
     if(shoulder){
-      const across=1+road/halfWay;
-      cover=.80*step(.46,.86,across+.10*(patch(x*.9,z*.9)-.5))*step(.12,.5,greenness(x,z));tall=.38;
+      cover=.62*step(.38,.66,patch(x*.9,z*.9))*step(-.62,-.12,road)*step(.08,.4,greenness(x,z));tall=.34;lawn=0;
     }
+    // Blades lean, so none may root right beside the slabs of the drain.
+    if(civic&&drainDistance(x,z)<.10)return;
     const trod=untrodden(x,z);cover*=trod;tall*=.3+.7*trod;
     if(cover<.03)return;
     const orchard=tilledSward(x,z);
@@ -108,7 +112,9 @@ export function grassGround({soil,heightAt,walkableHeightAt,collisionWorld,vacan
     // ask whether anything lies on the drawn ground there, not on the survey.
     const rural=Math.max(Math.abs(x),Math.abs(z))>1150;
     // The ribbon of the Way lies a hand's breadth above the soil, wider than its plan.
-    if(onWay&&lawn>.2&&road<4&&Number.isFinite(floor)&&Math.abs(floor-ground)<.15)out[0]=Math.max(y,floor);
+    // So do those of the other roads, whose tufts stand on it, but never on a gutter.
+    if(shoulder&&!(floor-ground<.098))return;
+    if((shoulder||onWay&&lawn>.2&&road<4)&&Number.isFinite(floor)&&Math.abs(floor-ground)<.15)out[0]=Math.max(y,floor);
     else if(Number.isFinite(floor)&&Math.abs(floor-(rural?y:ground))>(rural?.12:.05))return;
     for(const w of here.walls){const d=distToPolylineWithTangent(x,z,w).dist;if(d<3.2)return;if(d<9)tall*=.6}
     let bank=Infinity;
@@ -123,7 +129,7 @@ export function grassGround({soil,heightAt,walkableHeightAt,collisionWorld,vacan
     tall*=1-.34*wet*(1-moist);
     const slope=Math.hypot(heightAt(x+.8,z)-heightAt(x-.8,z),heightAt(x,z+.8)-heightAt(x,z-.8))/1.6;
     // Grass thins as soil washes off the rock.
-    cover*=1-step(.55,1.15,slope);
+    cover*=(1-step(.55,1.15,slope))*(1-.86*onCrown(x,z));
     if(cover<.03)return;
     const hit=collisionWorld?.resolveCapsule(x,z,y+.02,.2,.5);
     if(hit?.hitCount&&!/^(traffic|resident):|^person$/.test(hit.hitTag??''))return;
@@ -131,8 +137,8 @@ export function grassGround({soil,heightAt,walkableHeightAt,collisionWorld,vacan
     if(inside&&!civic){
       let held=0;
       for(const e of CIVIC_EXCLUSIONS){const a=(x-e.cx)/e.rx,b=(z-e.cz)/e.rz;if(a*a+b*b<1.2){held=1;break}}
-      const open=Math.max(held*(.45+.45*step(.05,.18,slope)),step(.06,.24,slope),.42);
-      cover*=Math.min(1,open+.5*lee+.45*wet);tall*=.4+.6*open;
+      const open=Math.max(held*(.45+.45*step(.05,.18,slope)),step(.06,.24,slope),.22);
+      cover*=Math.min(1,open+.5*lee+.32*wet)*(.30+.70*step(.34,.62,patch(x*.55+9,z*.55)));tall*=Math.min(.22,.12+.3*open)+.10*lee;
       // Water carriers and their animals tread the ground round a well bare.
       for(const w of publicWells){const d=Math.hypot(x-w.x,z-w.z);if(d<26){const k=step(5,26,d);cover*=k;tall*=.25+.75*k}}
     }

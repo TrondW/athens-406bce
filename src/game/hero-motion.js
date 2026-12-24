@@ -7,14 +7,18 @@ import {Quaternion,Vector3} from 'three';
 import {axes} from './hero-pose.js';
 import {Carriage,PARTS} from './hero-moves.js';
 import {ride} from './horse-rider.js';
-import {ankleAt,FOOT,stepAt,dutyAt,running,sprinting,runs,fromClip,fromCurves,middles,sampler,clamp,smooth,mix,wrap} from './hero-gait.js';
+import {Spring,ankleAt,FOOT,stepAt,dutyAt,running,sprinting,runs,fromClip,fromCurves,middles,sampler,clamp,smooth,mix,wrap,foldOf} from './hero-gait.js';
 
 const {X,Y,Z}=axes,TAU=Math.PI*2,ease=(k,dt)=>1-Math.exp(-k*dt);
 const v=new Vector3(),w=new Vector3(),u3=new Vector3(),q=new Quaternion(),q2=new Quaternion();
 const REST=.105,TOE=.13;           // half the width between the feet, and how far the toes turn out
 const REACH=.7935;                 // longest leg from hip to ankle
 const LIFTS=[-.35,-.7,-1.1];         // how far a heel may be off the ground
-const TWIST=.96;                   // how far the hips turn over a standing foot before he spins on the ball of it
+const TWIST=.86;                   // how far the hips turn over a standing foot before he spins on the ball of it
+const HIGH=.90;                    // his weight above the ground
+
+/** x, but never further than most, and without a corner there. */
+const bowed=(x,most)=>most*Math.tanh(x/most);
 
 /**
  * What is left of the old pose after a change, let go like a spring that never
@@ -56,6 +60,9 @@ const turnOf=(q,out)=>{const s=q.w<0?-1:1,n=Math.hypot(q.x,q.y,q.z);if(n<1e-7)re
 
 /** Arms and part of the twist come from the recorded run (hero-moves.js); the legs stay ours. */
 const CALM=1;
+// The push on him along x and z; how far his head and his chest have turned before the hips; where he stands beside the capsule.
+const BACK=.13; // m the hips go back for each radian he bows
+const SPRINGS=['pushX','pushZ','castX','castZ','headTurn','chestTurn','wayX','wayZ','restX','restZ','weight','lookTurn','lookNod','runs','burden'];
 /** Down a flight: how much nearer to the body the feet come down, in body heights of one metre. */
 const UNDER=.11;
 export class HeroMotion{
@@ -72,23 +79,26 @@ export class HeroMotion{
     this.restToe={L:pose.list[pose.at.L_Toe0].q0.clone(),R:pose.list[pose.at.R_Toe0].q0.clone()};
     this.splay=Math.atan2(.034,.134);
     this.phase=.61;this.time=0;this.yaw=0;this.lean=0;this.roll=0;this.crouch=0;this.air=0;this.cut=0;this.spin=0;this.level=null;this.drop=0;this.squash=0;this.squashSpeed=0;
-    this.soft=new Soft(pose.n);this.palms=[0,1].map(()=>({P:new Vector3(),w:0,on:false}));this.move=null;this._move=null;this.hip=new Vector3();this.parts=PARTS.map(n=>pose.at[n]);
+    this.soft=new Soft(pose.n);this.palms=[0,1].map(()=>({P:new Vector3(),w:0,on:false}));this.move=null;this._move=null;this.hip=new Vector3();this.parts=PARTS.map(n=>pose.at[n]);this.arms=PARTS.filter(n=>/Arm|Forearm|Hand|Clavicle/.test(n)).map(n=>pose.at[n]);this.bearing=['R_Clavicle','R_UpperArm','R_Forearm'].map(n=>pose.at[n]).filter(i=>i!==undefined);
+    for(const k of SPRINGS)this[k]=new Spring();this.side=0;this.rest=new Vector3();
     this.speed=0;this.moving=false;this.look=[0,0];this.gesture=null;this.effort=0;this.talking=0;
-    this.feet=[['L',1,0],['R',-1,.5]].map(([side,sign,offset])=>({side,sign,offset,mode:'lock',P:new Vector3(),yaw:0,a:0,h:0,off:new Vector3(),offYaw:0,g0:0,t:0,from:new Vector3(),fromYaw:0,A:new Vector3(),slope:0,p0:2,need:0,far:0,age:0,last:new Vector3(),slip:new Vector3()}));
+    this.feet=[['L',1,0],['R',-1,.5]].map(([side,sign,offset])=>({side,sign,offset,mode:'lock',P:new Vector3(),yaw:0,a:0,h:0,off:new Vector3(),offYaw:0,g0:0,t:0,from:new Vector3(),fromYaw:0,A:new Vector3(),slope:0,p0:2,need:0,far:0,age:0,last:new Vector3(),slip:new Vector3(),turn:new Spring(),clear:new Spring()}));
   }
   /** Put him down at once, both feet square. */
   place(x,y,z,yaw,ground=null){
-    this.x=x;this.y=y;this.z=z;this.yaw=yaw;this.level=y;this.speed=this.vx=this.vz=0;this.moving=false;this.move=this._move=null;this.soft.forget();this.lean=this.roll=this.drop=this.dropSpeed=this.squash=this.squashSpeed=this.air=this.cut=this.spin=this.sink=this.sinkSpeed=0;
-    for(const f of this.feet){this._stand(f);f.P.set(f.goal.x,0,f.goal.z);f.P.y=ground?ground(f.P.x,f.P.z):y;f.yaw=f.goalYaw;f.mode='lock';f.a=f.h=f.need=f.far=0;f.p0=2}
+    this.x=x;this.y=y;this.z=z;this.yaw=yaw;this.level=y;this.speed=this.vx=this.vz=0;this.moving=false;this.move=this._move=null;this.soft.forget();this.lean=this.roll=this.drop=this.dropSpeed=this.squash=this.squashSpeed=this.air=this.cut=this.spin=this.fast=this.toTurn=this.leap=0;for(const k of SPRINGS)this[k].set();this.side=0;this.rest.set(0,0,0);
+    for(const f of this.feet){this._stand(f);f.P.set(f.goal.x,0,f.goal.z);f.P.y=ground?ground(f.P.x,f.P.z):y;f.yaw=f.goalYaw;f.mode='lock';f.a=f.h=f.need=f.far=0;f.p0=2;f.turn.set();f.clear.set()}
   }
   /** Recorded moves have arrived, see hero-moves.js. */
   learn(moves){this.carriage=new Carriage(moves,this.pose)}
   toWorld(lx,lz,out){const s=Math.sin(this.yaw),c=Math.cos(this.yaw),k=this.scale;out.x=this.x+k*(lx*c+lz*s);out.z=this.z+k*(lz*c-lx*s);return out}
   toLocal(p,out){const dx=p.x-this.x,dz=p.z-this.z,s=Math.sin(this.yaw),c=Math.cos(this.yaw),k=1/this.scale;return out.set(k*(dx*c-dz*s),k*(p.y-this.y),k*(dx*s+dz*c))}
-  _stand(f){
+  _stand(f,bare=false){
     f.goal??=new Vector3();
     const wide=mix(REST,.15,this.crouch);
-    this.toWorld(f.sign*wide,f.sign*(.02+.10*this.crouch),f.goal);f.goalYaw=this.yaw+f.sign*TOE;
+    this.toWorld(f.sign*wide,f.sign*(.02+.10*this.crouch),f.goal);if(!bare){f.goal.x+=this.rest.x;f.goal.z+=this.rest.z}
+    // While he turns on the spot a foot is set down for where the hips will be.
+    f.goalYaw=this.yaw+f.sign*TOE+clamp(this.toTurn??0,-.62,.62);
   }
   // Rise of the ground from heel to ball. A step edge does not count as a slope.
   _ground(f,ground,x=f.P.x,z=f.P.z,yaw=f.yaw){
@@ -126,50 +136,68 @@ export class HeroMotion{
     this.air+=((airborne&&this.airTime>.05||vault?1:0)-this.air)*ease(airborne?16:20,dt);
 
     // ---- heading ----
-    const cut=airborne||vault||mv?null:s.cut??null;this.cut+=((cut?1:0)-this.cut)*ease(cut?18:7,dt);if(cut)this.wasFast=cut.speed/k;
-    const goal=cut?cut.yaw:s.face??(speed>.18?Math.atan2(s.vx,s.vz):null),gap=goal===null?0:wrap(goal-this.yaw);
-    // Turning has weight: it begins and ends within a tenth of a second.
-    const most=cut?8.5:mix(7.2,5,running(body)),turn=clamp(gap*11,-most,most);
-    if(mv){this.spin=0;this.yaw=mv.yaw0+mv.heading()}else{this.spin+=clamp(turn-this.spin,-70*dt,70*dt);this.yaw+=this.spin*dt}
-    // What is still to be turned. The feet are set down for that, not for where he faces now.
-    this.toTurn=(this.toTurn??0)+((mv?0:clamp(.55*(cut?cut.goal-this.yaw:gap),-.80,.80))-(this.toTurn??0))*ease(15,dt);
-    this.turning=(this.turning??0)+(this.spin-(this.turning??0))*ease(12,dt);
-    const travel=speed>.05?clamp(wrap(Math.atan2(s.vx,s.vz)-this.yaw),-1.1,1.1):0;
-    this.travel=(this.travel??0)+(travel-(this.travel??0))*ease(14,dt);
+    // Where he wants to go, not where he is still carried. The hips turn no faster than steps can follow, begin and end softly.
+    const held=airborne||vault||mv,wR0=running(this.pace??body),want=s.face??(held?null:s.aim)??(speed>.18?Math.atan2(s.vx,s.vz):null);
+    let gap=want===null?0:wrap(want-this.yaw);
+    // Nearly right about there are two ways round. He keeps to one: the way he turns already, or away from the foot that lands next.
+    if(Math.abs(gap)>2){this.side||=Math.abs(this.spin)>1?Math.sign(this.spin):Math.abs(gap)>2.7?-this.nextFoot:Math.sign(gap);if(gap*this.side<0)gap+=this.side*TAU}else this.side=0;
+    let now=gap;
+    if(speed>1.2*k&&s.aim!=null&&!held){ // at speed he cannot face far from the way he is carried
+      const way=wrap(Math.atan2(s.vx,s.vz)-this.yaw),far=mix(Math.PI,.95,smooth(body,1.2,4.4));let off=gap-way;off-=TAU*Math.round(off/TAU);if(Math.abs(off)>2.6&&this.side&&off*this.side<0)off+=this.side*TAU;
+      now=way+clamp(off,-far,far);
+    }
+    if(mv){this.spin=mv.heading()+mv.yaw0-this.yaw;this.yaw+=this.spin;this.spin=dt>0?this.spin/dt:0;gap=mv.goal===undefined?0:wrap(mv.goal-this.yaw)}
+    else{
+      const most=mix(this.moving?5.8:5.7,5.0,wR0),grow=mix(34,28,wR0),n=Math.max(1,Math.ceil(dt*120-1e-6)),h=dt/n,from=this.yaw;
+      for(let i=0;i<n;i++){const g=Math.abs(now),r=Math.sign(now)*Math.min(most,Math.sqrt(1.3*grow*g),9.5*g);this.spin+=clamp(r-this.spin,-grow*h,grow*h);this.yaw+=this.spin*h;now-=this.spin*h}
+      gap-=this.yaw-from;
+    }
+    this.toTurn=gap;
+    // The eyes go first, the chest follows them, the hips come last.
+    const ahead_=held&&!mv?0:gap;
+    this.headTurn.to(clamp(ahead_*.72,-1.05,1.05),17,dt);this.chestTurn.to(clamp(ahead_*.36,-.46,.46),12,dt);
+    // Which way he goes, seen from his body: x to his left, z ahead. No way while he stands.
+    {const sn=Math.sin(this.yaw),cs=Math.cos(this.yaw),u=speed>1e-4?Math.min(1,body/.45)/speed:0;this.wayX.to((s.vx*cs-s.vz*sn)*u,24,dt);this.wayZ.to((s.vx*sn+s.vz*cs)*u,24,dt)}
 
     // Weight goes into a turn and against a change of speed.
-    const ax=dt>0?(s.vx-(this.vx??s.vx))/dt:0,az=dt>0?(s.vz-(this.vz??s.vz))/dt:0,sn=Math.sin(this.yaw),cs=Math.cos(this.yaw),C=this.cut,wide=.20+.08*running(body)+.10*C;this.vx=s.vx;this.vz=s.vz;
+    const ax=dt>0?(s.vx-(this.vx??s.vx))/dt/k:0,az=dt>0?(s.vz-(this.vz??s.vz))/dt/k:0,sn=Math.sin(this.yaw),cs=Math.cos(this.yaw);this.vx=s.vx;this.vz=s.vz;
     // A recorded move leans by itself.
-    this.push=(this.push??0)+((mv?0:clamp(ax*sn+az*cs,-14,10))-(this.push??0))*ease(8+6*C,dt);
-    this.pull=(this.pull??0)+((mv?0:clamp(ax*cs-az*sn,-14,14))-(this.pull??0))*ease(8+6*C,dt);
-    this.lean+=(clamp(this.push/9.8*mix(.30,.42,C),-.16-.14*C,.15+.13*C)-this.lean)*ease(10,dt);
-    this.roll+=(clamp(this.pull/9.8*mix(.55,.42,C),-wide,wide)-this.roll)*ease(8+3*C,dt);
+    {const on=mv||airborne?0:1,l=Math.hypot(ax,az),m=l>10?10/l*on:on;this.pushX.to(ax*m,13,dt);this.pushZ.to(az*m,13,dt);this.castX.to(ax*m,32,dt);this.castZ.to(az*m,32,dt)}
+    const fore=this.pushX.x*sn+this.pushZ.x*cs,aside=this.pushX.x*cs-this.pushZ.x*sn;this.fore=fore;this.aside=aside;
+    this.lean=bowed(Math.atan(fore/9.8)*(fore>0?mix(.42,.5,wR0):mix(.24,.36,wR0)),fore>0?.32:.20);
+    this.roll=bowed(Math.atan(aside/9.8)*mix(.38,.54,wR0),.32);
+    // How much of a turn or a brake it is, 0 to 1.
+    this.fast=Math.max(body,(this.fast??0)-3.2*dt);
+    const brake=speed>.2?-(this.pushX.x*s.vx+this.pushZ.x*s.vz)/speed:0,cutGoal=held||s.aim==null||!this.moving?0:Math.max(smooth(Math.abs(gap),.55,1.7),smooth(brake,2.5,6))*smooth(this.fast,.4,1.3);
+    this.cut+=(cutGoal-this.cut)*ease(cutGoal>this.cut?16:7,dt);const C=this.cut;
 
     // ---- which part of the stride ----
-    const go=mv?!mv.done:cut?true:this.moving?speed>.10:speed>.22;
+    const go=mv?!mv.done:s.aim!=null&&!airborne?this.moving||speed>.10:this.moving?speed>.10:speed>.22;
     if(mv)this.moving=true;
     if(go&&!this.moving&&!airborne)this._setOff(s);
-    if(!go&&this.moving){this.moving=false;for(const f of this.feet)if(f.mode==='swing')this._pick(f)}
+    if(!go&&this.moving)this._halt();
     // While he turns about he is still a man in haste, however slow he is for a moment.
-    this.pace=(this.pace??body)+(Math.max(body,.62*(this.wasFast??0)*C)-(this.pace??body))*ease(mix(40,16,C),dt);
+    this.pace=(this.pace??body)+(Math.max(body,.62*this.fast*C)-(this.pace??body))*ease(mix(18,14,C),dt);
     const pace=this.pace,wR=running(pace)*(1-this.crouch),wS=sprinting(pace);
     let step=stepAt(body,this.crouch,this.grade=(this.grade??0)+((s.grade??0)-(this.grade??0))*ease(8,dt)),beat=body/(2*step);
     const fall=this._descent(dt,s,speed),duty=mix(mix(dutyAt(pace),Math.max(dutyAt(pace),.50),fall),.64,this.crouch);
     // Turning takes steps of its own: quicker and shorter ones.
-    const quick=this.moving&&!mv?Math.max(2.0*C,.24*Math.abs(this.spin)*(1-wR))*(1+1.3*(this.strain??0)):0;
+    const quick=this.moving&&!mv?Math.max(1.75*C,.26*Math.abs(this.spin)*(1-wR))*(1+1.0*(this.strain??0)):0;
     this.haste=(this.haste??0)+(Math.max(0,quick-beat)-(this.haste??0))*ease(18,dt);
-    // A body in quick steps has less time to rise and fall.
-    this.bob=1;if(this.haste>.01){const b=beat+this.haste;this.bob=(beat/b)**2;beat=b;step=Math.max(.10,body/(2*beat))}
+    const own=beat;if(this.haste>.01){beat+=this.haste;step=Math.max(.10,body/(2*beat))}
     this.stride=step*k;
     if(mv)this.phase=mv.phase();
     else if(this.moving&&!airborne)this.phase=(this.phase+beat*dt)%1;
     // Slowing down, feet stay longer on the ground. A foot that has just left it must not fall back.
+    let leap=0;
     if(!mv&&this.moving&&!airborne&&duty>this.duty){
       let u=1;for(const f of this.feet){const p=(this.phase+f.offset)%1;if(f.mode==='swing'&&f.p0>1&&p>this.duty)u=Math.min(u,(p-this.duty)/(1-this.duty))}
-      if(u<1){const by=(duty-this.duty)*(1-u);this.phase=(this.phase+by)%1;this.behind=(this.behind??0)+by}
+      if(u<1){const by=(duty-this.duty)*(1-u);this.phase=(this.phase+by)%1;this.behind=(this.behind??0)+by;leap=dt>0?by/dt:0}
     }
     // Trunk and arms take such a leap of the feet over a tenth of a second.
     this.behind=(this.behind??0)*(1-ease(11,dt));const beatOf=(this.phase-this.behind+2)%1;
+    // A body in quick steps has less time to rise and fall.
+    this.leap=(this.leap??0)+(leap-(this.leap??0))*ease(18,dt);this.bob=this.moving?(own/Math.max(1e-3,own+(this.haste>.01?this.haste:0)+this.leap))**2:1;
     this.duty=duty;
     const wMove=this.moving||airborne?smooth(Math.max(body,.95*C),.05,.95):0;this.go=(this.go??0)+(wMove-(this.go??0))*ease(11,dt);
 
@@ -179,7 +207,8 @@ export class HeroMotion{
     if(this.talking>.001&&(this.act==='listen'?this.listen:this.talk)){(this.act==='listen'?this.listen:this.talk)(this.time,b);for(let i=0;i<a.length;i++)a[i].slerp(b[i],this.talking)}
     const sway=this.idle.pelvis,px=[0,0,0],py=[0,0,0];
     let side=sway[0],high=sway[1],ahead=0;
-    const gW=this.go*(1-wR),gR=this.go*wR;
+    // Trunk and arms go over to the run a little after the legs, and without haste.
+    const wT=mv?this.runs.to(wR,40,dt):this.runs.to(wR,13,dt),gW=this.go*(1-wT),gR=this.go*wT;
     if(gW>.001){
       this.walk.joints(beatOf,b);this.walk.pelvisAt(beatOf,px);
       // A longer step swings arms and trunk further about their middle.
@@ -197,16 +226,22 @@ export class HeroMotion{
       const r=smooth(s.vy??0,-2.2,2.6),A=this.keys.rise,B=this.keys.fall,C=this.keys.tuck;
       for(let i=0;i<a.length;i++){q.copy(B[i]).slerp(A[i],vault?1:r);if(vault){const {u,over}=vault;q.slerp(C[i],smooth(u,.04,.28)).slerp(over?B[i]:C[i],smooth(u,.55,.85))}a[i].slerp(q,this.air)}
     }
-    if(mv){mv.joints(a,this.parts);[side,high,ahead]=mv.hip}
-    this.hip.set(side,high,ahead);if(mv!==this._move){for(const f of this.feet)f.anew=true;this.soft.start(mv?.act==='start'?8:12);this._move=mv}
+    if(mv){
+      mv.joints(a,this.parts);[side,high,ahead]=mv.hip;
+      // Out of a run his arms sink as soon as the legs have caught him.
+      if(mv.act==='stop'){const u=.85*smooth(mv.t/mv.move.time,.22,.8);this.idle(this.time,b);for(const i of this.arms)a[i].slerp(b[i],u)}
+    }
+    // An arm with something in the hand hangs quieter than the free one.
+    {const load=.7*this.burden.to(s.held?1:0,7,dt)*this.go;if(load>.01)for(const i of this.bearing)a[i].slerp(this.mean[i],load)}
+    this.hip.set(side,high,ahead);if(mv!==this._move){for(const f of this.feet)f.anew=true;this.soft.start(mv?.act==='start'?mv.move.kind==='run'?5.5:8:12);this._move=mv}
     this.soft.apply(dt,a,this.hip);
     for(let i=1;i<a.length;i++)list[i].q.copy(a[i]);
     // A landing folds the knees and they push back up.
-    this.squashSpeed+=(-this.squash*130-this.squashSpeed*17)*dt;this.squash+=this.squashSpeed*dt;
+    const B=this.bounce??130;this.squashSpeed+=(-this.squash*B-this.squashSpeed*(B<130?2*Math.sqrt(B):17))*dt;this.squash+=this.squashSpeed*dt;
     if(this.squash<0){this.squash=0;this.squashSpeed=Math.max(0,this.squashSpeed)}
-    // He sinks over the foot that turns him: softly down, softly up again.
-    {const goal=cut?mix(.035,.105,running(cut.speed/k)):0,W=cut?15:9,x=(this.sink??0)-goal,c=(this.sinkSpeed??0)+W*x,e=Math.exp(-W*dt);this.sink=goal+(x+c*dt)*e;this.sinkSpeed=(this.sinkSpeed??0)*e-W*c*dt*e}
-    const down=Math.max(this.descent,smooth(-(this.grade??0),.12,.5))*(1-this.crouch),low=down*.085+this.crouch*.27+Math.min(.42,this.squash)+this.sink;
+    // He sinks over the foot that brakes or turns him: softly down, softly up again.
+    const force=Math.hypot(this.pushX.x,this.pushZ.x),sink=Math.max(0,this.weight.to(mv||airborne?0:.012*smooth(force,1,4)+.075*smooth(force,3,9)*(.4+.6*C),11,dt));
+    const down=Math.max(this.descent,smooth(-(this.grade??0),.12,.5))*(1-this.crouch),low=down*.085+this.crouch*.27+Math.min(B<130?.5:.42,this.squash)+sink;
     list[pose.at.Pelvis].p.copy(list[pose.at.Pelvis].p0);
     // The capsule climbs a stair in jerks. The hips take it as a ramp.
     this.level??=s.y;
@@ -215,24 +250,28 @@ export class HeroMotion{
     const hipY=this.hip.y-low+(this.level-s.y)/k;
     pose.move('Pelvis',v.set(this.hip.x,hipY,this.hip.z));
 
-    // Lean the whole man about the ground under him, then bow the trunk.
-    const lean=this.lean*(1-this.air),roll=-this.roll*(1-this.air);
+    // He stands where his foot came down, a hand's breadth from the capsule. Setting off he comes back over it.
+    {const {rest}=this;this.restX.to(this.moving||airborne?0:rest.x,8,dt);this.restZ.to(this.moving||airborne?0:rest.z,8,dt);const x=this.restX.x/k,z=this.restZ.x/k;
+      if(Math.abs(x)+Math.abs(z)>1e-4)pose.move('Pelvis',v.copy(pose.P('Pelvis')).add(w.set(x*cs-z*sn,0,x*sn+z*cs)))}
+    // The hips stay over the way, the feet come down beside it (see _feet); the trunk goes only part of the way with them.
+    // The faster he walks, the more he bows into it.
+    const on=1-this.air,lean=(this.lean+.05*smooth(body,1.1,2.4)*(1-wR)*this.go*(1-this.crouch))*on,roll=-this.roll*on;
     if(Math.abs(lean)+Math.abs(roll)>1e-4){
-      v.copy(pose.P('Pelvis'));q.setFromAxisAngle(X,lean*.7).multiply(q2.setFromAxisAngle(Z,roll));
-      v.applyQuaternion(q);pose.turn('Pelvis',q);pose.move('Pelvis',v);
-      pose.bend('Spine1',X,lean*.35);pose.bend('Neck',Z,-roll*.35);pose.bend('Head',Z,-roll*.4);
+      pose.turn('Pelvis',q.setFromAxisAngle(X,lean*.4).multiply(q2.setFromAxisAngle(Z,roll*.55)));
+      for(const n of ['Spine','Spine1','Spine2']){pose.bend(n,X,lean*.2);pose.bend(n,Z,roll*.15)}
+      pose.bend('Neck',X,-lean*.35);pose.bend('Head',X,-lean*.35);pose.bend('Neck',Z,-roll*.3);pose.bend('Head',Z,-roll*.35);
     }
-    // Arms come away from the body for balance when he is thrown round.
-    if(C>.02)for(const [side,x] of [['L',1],['R',-1]]){pose.bend(side+'_UpperArm',Z,x*(.24+.10*wR)*C);pose.bend(side+'_Forearm',X,-.30*C*(1-wR))}
-    const bow=this.crouch*.62+Math.min(.5,this.squash*1.6);
-    if(bow>1e-3){pose.move('Pelvis',v.copy(pose.P('Pelvis')).add(w.set(0,0,-.13*bow)));pose.bend('Pelvis',X,bow*.45);for(const n of ['Spine','Spine1','Spine2'])pose.bend(n,X,bow*.25);pose.bend('Neck',X,-bow*.45);pose.bend('Head',X,-bow*.45)}
-    if(Math.abs(this.turning)>.002){const t=clamp(this.turning*.05,-.22,.22);pose.bend('Spine1',Y,t*.5);pose.bend('Spine2',Y,t*.5);pose.bend('Head',Y,t*.8)}
+    // Arms come a little away from the body for balance when he is thrown round.
+    if(C>.02)for(const [side,x] of [['L',1],['R',-1]]){pose.bend(side+'_UpperArm',Z,x*(.07+.13*wR)*C);pose.bend(side+'_Forearm',X,-.16*C*(1-wR))}
+    const bow=this.crouch*.62+(B<130?foldOf(this.squash):Math.min(.5,this.squash*1.6));
+    if(bow>1e-3){pose.move('Pelvis',v.copy(pose.P('Pelvis')).add(w.set(0,0,-BACK*bow)));pose.bend('Pelvis',X,bow*.45);for(const n of ['Spine','Spine1','Spine2'])pose.bend(n,X,bow*.25);pose.bend('Neck',X,-bow*.45);pose.bend('Head',X,-bow*.45)}
+    {const c=this.chestTurn.x,h=this.headTurn.x-c;if(Math.abs(c)+Math.abs(h)>.002){for(const n of ['Spine','Spine1','Spine2'])pose.bend(n,Y,c/3);pose.bend('Neck',Y,h*.42);pose.bend('Head',Y,h*.58)}}
     // Past someone in a crowd: that shoulder back, the eyes still ahead.
     if(Math.abs(this.shoulder??0)>.01){const t=this.shoulder;pose.bend('Pelvis',Y,.12*t);pose.bend('Spine',Y,.14*t);pose.bend('Spine1',Y,.18*t);pose.bend('Spine2',Y,.18*t);pose.bend('Neck',Y,-.26*t);pose.bend('Head',Y,-.28*t);pose.bend(t>0?'L_UpperArm':'R_UpperArm',X,-.10*Math.abs(t))}
     // Hard breathing lifts the chest.
     if(this.effort>.02){const br=Math.sin(this.time*TAU*(.45+.35*this.effort))*this.effort;pose.bend('Spine2',X,-.035*br);pose.bend('L_Clavicle',Z,.035*br);pose.bend('R_Clavicle',Z,-.035*br);pose.bend('Neck',X,.03*br)}
 
-    if(mv&&!airborne)this._steps(dt,s,mv);else this._feet(dt,s,{vault,wR,wS,step,duty,body,big});
+    if(mv&&!airborne)this._steps(dt,s,mv);else this._feet(dt,s,{vault,wR,wS,step,duty,beat,big});
     if(vault)this._across(vault);
     this._legs(dt);
     if(vault)this._hands(vault);
@@ -248,6 +287,12 @@ export class HeroMotion{
     const {pose}=this,b=horse.body,p=v.copy(b.bits[0]).add(b.bits[1]).multiplyScalar(.5*b.root.scale.x).applyQuaternion(b.root.quaternion).add(b.root.position);this.toLocal(p,w);
     const s=pose.P('R_UpperArm'),far=w.sub(s);far.y=Math.min(far.y,-.05);const n=far.length();far.multiplyScalar(Math.min(.40,n*.6)/n);const goal=new Vector3(s.x+clamp(far.x,-.32,-.02),s.y-.27,s.z+clamp(far.z,-.12,.34));
     pose.reach('R',goal,{fingers:v.set(-.35,.1,.9).clone(),thumb:w.set(.1,1,0).clone(),elbow:u3.set(-.4,-1,-.4).clone()});pose.grip('R',.92);
+  }
+  /** He stops over the foot in front: it stays, the other closes up to it, and the hips come between them. */
+  _halt(){
+    this.moving=false;const k=this.scale;this._stand(this.feet[0],true);this._stand(this.feet[1],true);
+    let best=null,far=-9;for(const f of this.feet){if(f.mode==='swing'){this._pick(f);continue}const d=(f.P.x-this.x)*Math.sin(this.yaw)+(f.P.z-this.z)*Math.cos(this.yaw);if(d>far){far=d;best=f}}
+    this.rest.set(0,0,0);if(best){this.rest.set(best.P.x-best.goal.x,0,best.P.z-best.goal.z);const l=this.rest.length(),most=.17*k;if(l>most)this.rest.multiplyScalar(most/l)}
   }
   // The foot that is further behind goes first.
   _setOff(s){
@@ -270,10 +315,10 @@ export class HeroMotion{
   }
   _pick(f){f.p0=2;f.mode='step';f.t=0;f.from.copy(f.P);f.from.y+=f.h*this.scale;f.fromYaw=f.yaw;f.lift=.03;f.took=.26}
   _down(f,ground){
-    f.mode='lock';f.h=0;f.P.y=this._ground(f,ground);
+    f.mode='lock';f.h=f.up=0;f.P.y=this._ground(f,ground);
     this.onStep?.(f.side,this.speed,f.P);
   }
-  _feet(dt,s,{vault,wR,wS,step,duty,big}){
+  _feet(dt,s,{vault,wR,wS,step,duty,beat,big}){
     const {ground}=s,k=this.scale,A=[0,0,0,0],B=[0,0,0,0],still=!this.moving;
     const airborne=this.air>.5||vault;
     for(const f of this.feet){
@@ -304,7 +349,7 @@ export class HeroMotion{
       let p=(this.phase+f.offset)%1;const small=clamp(big,.35,1);
       // A foothold that has gone out of reach is let go early. That swing begins at once and lasts longer.
       if(p<f.p0)f.p0=2;
-      if(f.p0>1&&f.mode==='lock'&&p<duty&&(f.need>.045&&p>.5*duty||f.far>mix(.42,.62,this.cut)*k))f.p0=p;
+      if(f.p0>1&&f.mode==='lock'&&p<duty&&(f.need>.045&&p>.5*duty||(f.short>.003||wR>.2&&f.spare<this.speed*dt/k*.6)&&p>.3*duty&&f.L.z<0&&!(this.descent>.1)||(f.pitch??0)<-1&&p>.6*duty||f.far>mix(.42,.62,this.cut)*k))f.p0=p;
       if(f.p0<=1)p=duty+(p-f.p0)/(1-f.p0)*(1-duty);
       // Swing and stance are fitted to the present share of each.
       const own=g=>p<duty?p/duty*g.duty:g.duty+(p-duty)/(1-duty)*(1-g.duty);
@@ -316,21 +361,24 @@ export class HeroMotion{
         const kr=step*duty/(mix(this.run.step*this.run.duty,this.sprint.step*this.sprint.duty,wS));B[1]*=kr;
         for(let i=0;i<4;i++)A[i]=mix(A[i],B[i],wR);
       }
+      // The knee is not thrown straight before the heel comes down: he reaches hardly further than he will step.
+      if(p>=duty&&wR<1){const m=this.contact(wR,wS,step,duty)+UNDER*(this.descent??0)+.03,d=.06;if(A[1]>m-d)A[1]=mix(m-d*Math.exp((m-d-A[1])/d),A[1],wR)}
       // Going down stairs the ball of the foot lands first.
       const toe=smooth(-(this.grade??0),.12,.45)*(p<duty?1-smooth(p,.02,.17):smooth((p-duty)/(1-duty),.55,.95));
       A[3]=mix(A[3],-.52,toe);
       A[1]-=UNDER*(this.descent??0);
       if(this.crouch>0){A[0]=mix(A[0],.12,this.crouch);A[2]*=1-.3*this.crouch}
-      const ct=Math.cos(this.travel),st=Math.sin(this.travel);
-      // Off the ground the feet follow the direction of travel.
-      const lx=f.sign*A[0]*ct+A[1]*st,lz=A[1]*ct-f.sign*A[0]*st*.3;
-      const N=this.toWorld(lx,lz,w),C=this.cut;
-      // Against the push: ahead when he brakes, on the outside when he is thrown round.
-      if(C>.01){const r=(.055*(1-wR)-.16)*C*k/9.8,sn=Math.sin(this.yaw),cs=Math.cos(this.yaw);N.x+=r*(this.push*sn+this.pull*cs);N.z+=r*(this.push*cs-this.pull*sn)}
-      // Turned ahead, so that half of the turn lies before the hips and half behind.
-      const yawN=this.yaw+this.travel*.5*(1-C)+this.toTurn+f.sign*mix(.10,.05,wR);
+      // The feet go the way he goes, whichever way he faces.
+      const tx=this.wayX.x,tz=this.wayZ.x,lx=f.sign*A[0]+A[1]*tx,lz=A[1]*tz;
+      const N=this.toWorld(lx,lz,w);
+      // Against the push: ahead when he brakes, on the outside of a bend. Only so can he push that way.
+      {const g=HIGH/9.8*mix(.42,.50,wR),x=this.castX.x*g,z=this.castZ.x*g,l=Math.hypot(x,z),m=l>1e-4?.24*(1-Math.exp(-l/.24))/l:1;N.x-=x*m*k;N.z-=z*m*k}
+      // He does not reach further than the leg can bear him.
+      if(p>=duty){const x=(N.x-this.x)/k,z=(N.z-this.z)/k,l=Math.hypot(x,z),m=mix(.42,.40,wR),d=.09;if(l>m-d&&x*s.vx+z*s.vz>0){const by=mix(1,(m-d*Math.exp((m-d-l)/d))/l,smooth((p-duty)/(1-duty),.3,.75));N.x=this.x+x*by*k;N.z=this.z+z*by*k}}
+      // Turned for where the hips will be when they are over this foot: more outward than inward.
+      const over=((p<duty?0:(1-p))+duty*.5)/Math.max(beat,.5),lead=this.toTurn*(1-Math.exp(-4.6*over)),yawN=this.yaw+f.turn.to(clamp(lead,f.sign>0?-.62:-.88,f.sign>0?.88:.62),20,dt)+f.sign*mix(.10,.05,wR);
       if(p<duty){
-        f.anew=false;if(f.mode!=='lock'){f.P.x=N.x;f.P.z=N.z;f.yaw=yawN;this._along(f,this._tread(ground,f.P.x,f.P.z,f.yaw));f.shift=0;this._down(f,ground)}
+        f.anew=false;if(f.mode!=='lock'){const c=k*f.sign*f.clear.x;f.P.x=N.x+c*Math.cos(this.yaw);f.P.z=N.z-c*Math.sin(this.yaw);f.yaw=yawN;f.clear.set();this._along(f,this._tread(ground,f.P.x,f.P.z,f.yaw));f.shift=0;this._down(f,ground)}
         f.a=A[3];f.h=0;this._spin(f,dt,ground);
         f.far=Math.hypot(f.P.x-N.x,f.P.z-N.z);
       }else{
@@ -340,18 +388,30 @@ export class HeroMotion{
         else{if(!f.age&&!f.free)f.slip.set((f.last.x-N.x)/dt,wrap(f.last.y-yawN)/dt,(f.last.z-N.z)/dt);f.age+=dt}
         f.last.set(N.x,yawN,N.z);
         const part=clamp((u-(f.u0??0))/(1-(f.u0??0))),fade=1-smooth(part,0,.72),ease0=f.age*Math.max(0,1-part/.72)**2;f.anew=false;
-        f.P.x=N.x+f.off.x*fade+f.slip.x*ease0;f.P.z=N.z+f.off.z*fade+f.slip.z*ease0;f.yaw=yawN+f.offYaw*fade+f.slip.y*ease0;f.a=A[3]+(f.a0??0)*(1-smooth(part,0,f.u0?.8:.3));
+        f.P.x=N.x+f.off.x*fade+f.slip.x*ease0;f.P.z=N.z+f.off.z*fade+f.slip.z*ease0;f.yaw=yawN+f.offYaw*fade+f.slip.y*ease0;this._round(f,dt);f.a=A[3]+(f.a0??0)*(1-smooth(part,0,f.u0?.8:.3));
         // Look where the foot will land and lift it over what lies between.
         const left=(1-u)*(1-duty)*2*step*k/Math.max(this.speed,.2),z1=this.contact(wR,wS,step,duty)*k;
-        const X1=this.x+s.vx*left+Math.sin(this.yaw+this.travel)*z1,Z1=this.z+s.vz*left+Math.cos(this.yaw+this.travel)*z1;
+        const go=this.speed>.05?z1/this.speed:0,X1=this.x+s.vx*(left+go),Z1=this.z+s.vz*(left+go);
         f.shift=(f.shift??0)+(this._tread(ground,X1,Z1,f.yaw)-(f.shift??0))*ease(14,dt);this._along(f,f.shift*smooth(part,.1,.9));
-        const g1=this._ground(f,ground,X1+Math.sin(f.yaw)*f.shift,Z1+Math.cos(f.yaw)*f.shift,f.yaw),base=mix(f.g0,g1,g1>f.g0?smooth(part,0,.62):smooth(part,.30,1));
+        const g1=this._ground(f,ground,X1+Math.sin(f.yaw)*f.shift,Z1+Math.cos(f.yaw)*f.shift,f.yaw),base=mix(f.g0,g1,g1>f.g0?smooth(part,0,.62):smooth(part,.15,1));
         const over=d=>ground(f.P.x+Math.sin(f.yaw)*d,f.P.z+Math.cos(f.yaw)*d),here=Math.max(over(0),over(.17),over(-.09));
         // Where the hips will have to be when this foot takes the weight.
-        const T=this.toLocal(v.set(X1+Math.sin(f.yaw)*f.shift-s.vx*left,g1,Z1+Math.cos(f.yaw)*f.shift-s.vz*left),w);f.reach=T.z;f.fall=(g1-this.level)/k-Math.min(clamp(this.grade??0,-.7,.7),-.4*this.descent)*this.speed*left/k;f.near=u;
+        const T=this.toLocal(v.set(X1+Math.sin(f.yaw)*f.shift-s.vx*left,g1,Z1+Math.cos(f.yaw)*f.shift-s.vz*left),w);f.reach=T.z;f.out=T.x;f.fall=(g1-this.level)/k-Math.min(clamp(this.grade??0,-.7,.7),-.4*this.descent)*this.speed*left/k;f.near=u;
         f.h=Math.max(0,A[2]+(f.h0??0)*fade);f.P.y=Math.max(base,Math.min(here,base+.35)+(.012-f.h*k)*(here>base+.02?1:0));
       }
     }
+  }
+  /** The foot in the air goes round the one he stands on, not through it, and does not come down on it. */
+  _round(f,dt){
+    const g=this.feet[f.sign>0?1:0],k=this.scale;
+    if(g.mode==='lock'){
+      // Both soles in his own sight: the middle, and which way they point.
+      const a=this.toLocal(f.P,v),b=this.toLocal(g.P,u3),pa=wrap(f.yaw-this.yaw),pb=wrap(g.yaw-this.yaw),x=a.x+.06*Math.sin(pa)-b.x-.06*Math.sin(pb),z=a.z+.06*Math.cos(pa)-b.z-.06*Math.cos(pb);
+      // Half as long as the soles reach along his way, and half as wide as they lie across it.
+      const wide=.055+.065*(Math.abs(Math.sin(pa))+Math.abs(Math.sin(pb))),near=z<0?Math.max(smooth(f.u,.02,.25),1-smooth(-z,.34,.58)):1-smooth(z,.34,.58);
+      f.clear.to(clamp((wide+.045)*near-f.sign*x,0,.24)*near,34,dt);
+    }
+    const c=k*f.sign*f.clear.x;f.P.x+=c*Math.cos(this.yaw);f.P.z-=c*Math.sin(this.yaw);
   }
   /** The feet of a recorded move. A foot that carries stays where it came down. */
   _steps(dt,s,mv){
@@ -394,7 +454,13 @@ export class HeroMotion{
         ankleAt(Math.min(f.a,a),at,f.tilt);const x=v.x+Math.sin(f.psi)*at[0],z=v.z+Math.cos(f.psi)*at[0];
         top=Math.max(top,v.y+f.h+at[1]+Math.sqrt(Math.max(.04,REACH*REACH-(x-H.x)**2-(z-H.z)**2)));
       }
-      f.need=H.y-top;need=Math.max(need,f.need-(f.mode==='swing'?.5*(1-smooth(f.u??0,.35,.92)):0));
+      // What the leg has left before it is straight, heel and all. Out of it, a runner has pushed off.
+      f.spare=1;if(f.mode==='lock'){ankleAt(-1.2,at,f.tilt);f.spare=REACH-Math.hypot(v.x+Math.sin(f.psi)*at[0]-H.x,v.y+at[1]-H.y,v.z+Math.cos(f.psi)*at[0]-H.z)}
+      f.need=H.y-top;need=Math.max(need,f.need-(f.mode==='swing'?.5*(1-smooth(f.u??0,.28,.80)):.08*(this.runs?.x??0)*smooth(-v.z,.22,.42)));
+      if(f.mode==='swing'&&!this.move&&f.reach!==undefined){ // the hips begin to sink before the foot is down, not when it is
+        ankleAt(.18,at,0);const x=f.L.x-H.x,z=Math.max(0,f.reach+at[0]-H.z),y=(this.level-this.y)/k+f.fall+at[1];
+        soon=Math.max(soon,Math.min(.05+clamp(-f.fall-.03,0,.15),-.012+H.y-y-Math.sqrt(Math.max(.04,REACH*REACH-z*z-x*x)))*smooth(f.near,.25,1)*(1-this.descent));
+      }
       if(f.mode==='swing'&&!this.move&&this.descent>0){ // sink on the standing leg, in good time
         ankleAt(-.45,at,0);const z=f.reach+at[0]-H.z,y=(this.level-this.y)/k+f.fall+at[1];
         soon=Math.max(soon,(H.y-y-Math.sqrt(Math.max(.04,REACH*REACH-z*z))+.02)*smooth(f.near,0,.8)*this.descent);
@@ -404,7 +470,7 @@ export class HeroMotion{
     // Down at once, up again without a jerk: a spring that never swings over.
     // On stairs the knees stay a little bent, so that the hips do not bob from tread to tread.
     this.treads=(this.treads??0)+((Math.abs(this.level-this.y)>.012?1:0)-(this.treads??0))*ease(4,dt);
-    const want=clamp(Math.max(need,soon,.06*this.treads),0,.34),W=want>this.drop?mix(this.moving?52:24,26,this.descent??0):mix(15,8,this.treads),x=this.drop-want,c=(this.dropSpeed??0)+W*x,e=Math.exp(-W*dt);
+    const want=clamp(Math.max(need,soon,.06*this.treads),0,.34),W=want>this.drop?mix(this.moving?50:24,mix(26,42,smooth(this.pace??0,1.8,4)),this.descent??0):mix(15,8,this.treads),x=this.drop-want,c=(this.dropSpeed??0)+W*x,e=Math.exp(-W*dt);
     this.drop=Math.max(0,want+(x+c*dt)*e);this.dropSpeed=this.drop>0?(this.dropSpeed??0)*e-W*c*dt*e:0;
     if(this.drop>1e-4)pose.move('Pelvis',v.copy(pose.P('Pelvis')).add(w.set(0,-this.drop,0)));
     for(const f of this.feet){
@@ -478,19 +544,19 @@ export class HeroMotion{
   _gaze(dt,s){
     let yaw=0,pitch=0;
     if(s.look&&!s.vault){
-      const g=wrap(s.look[0]-this.yaw),wide=Math.abs(g);
-      // Looking over the shoulder is hard work. Beyond that he looks ahead.
-      yaw=clamp(g,-1.05,1.05)*(1-smooth(wide,1.7,2.5));pitch=clamp(-s.look[1],-.45,.55)*(1-smooth(wide,1.5,2.3));
+      const g=wrap(s.look[0]-this.yaw),wide=Math.abs(g),m=clamp(this.go??0),turns=1-smooth(Math.abs(this.toTurn??0),.12,.7)*m;
+      // Looking over the shoulder is hard work. Beyond that he looks ahead. On his way he minds the way, most of all where he turns.
+      yaw=clamp(g,-mix(1.05,.55,m),mix(1.05,.55,m))*(1-smooth(wide,mix(1.7,.8,m),mix(2.5,1.6,m)))*turns;pitch=clamp(-s.look[1],-.45,.55)*(1-smooth(wide,1.5,2.3));
       const calm=1-.55*running(this.speed/this.scale);yaw*=calm;pitch*=calm;
     }
-    const e=ease(5.5,dt);this.look[0]+=(yaw-this.look[0])*e;this.look[1]+=(pitch-this.look[1])*e;
+    this.look[0]=this.lookTurn.to(yaw,9,dt);this.look[1]=this.lookNod.to(pitch,9,dt);
     const [y,p]=this.look,{pose}=this;if(Math.abs(y)+Math.abs(p)<1e-3)return;
     pose.bend('Spine2',Y,y*.16);pose.bend('Neck',Y,y*.32);
     const side=v.set(Math.cos(y*.5),0,-Math.sin(y*.5)).clone();
     pose.bend('Neck',side,p*.35);pose.bend('Head',Y,y*.46);pose.bend('Head',side,p*.5);
   }
   /** height: metres fallen. */
-  land(height){this.squashSpeed+=clamp(1.3+1.9*Math.sqrt(Math.max(0,height)),1.2,6.2)}
+  land(height){this.bounce=130;this.squashSpeed+=clamp(1.3+1.9*Math.sqrt(Math.max(0,height)),1.2,6.2)}
 }
 
 // A recording of someone standing, read a few times a second and eased.

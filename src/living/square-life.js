@@ -94,15 +94,22 @@ export function rampPeople(){
     [0,.84,[[men('elder',{...robe,rich:true}),'walk',[],.2,0],[women('adult',{wears:['veil']}),'walk',['hand-basket'],1.2,.5],[women('youth'),'carry',['head-figs'],2.2,1.3],[men('child'),'walk',[],1.7,-.6],[men('adult',slave),'shoulder',['amphora'],.6,2.1]]],
     [1,.80,[[women('adult',{cap:true}),'carry',['head-hydria'],4.6,0],[women(),'walk',['hand-oilFlask'],5.6,.3],[women('youth'),'carry',['head-linen'],5.1,1.4]]],
     [2,.86,[[men('adult',robe),'walk',[],1.6,0],[men('youth',{dress:'tunic'}),'walk',['hand-jug'],2.6,.4],[men('adult',{dress:'tunic',wears:['petasos']}),'walk',['hand-skin'],2.1,1.5]]],
-    [4,.80,[[women('adult',{wears:['veil']}),'walk',['hand-basket'],-6.6,0],[women('elder',{cap:true}),'walk',[],-7.5,.3]]]];
+    [4,.80,[[women('adult',{wears:['veil']}),'walk',['hand-basket'],-6.6,0],[women('elder',{cap:true}),'walk',[],-7.3,.3]]],
+    // A small procession to an altar above: the girl with the basket goes first (Aristophanes, Acharnians 242; from memory), then the priest in
+    // white, the wine, and the house whose offering it is. One behind the other, slowly, all at one pace. How many they are is a guess.
+    [3,.60,[[women('youth',{tall:.95,cloth:0xe9dfc8,border:0x7c2f22,rich:true}),'carry',['head-loaves'],-1.45,0],[men('elder',{...robe,tall:.97,cloth:0xefe8d8,border:0x7c2f22,rich:true}),'walk',[],-1.45,1.35],
+      [men('youth',{dress:'tunic',tall:.97,cloth:0xe6ddc6}),'walk',['hand-jug'],-1.45,2.55],[women('adult',{tall:.95,wears:['veil']}),'walk',['hand-basket'],-1.55,3.75],[men('adult',{...robe,tall:1}),'walk',[],-1.40,4.95]],'rite']];
+  const file={};
   // Nobody halts within two metres of the parapet: somebody who did stood askew against it.
-  for(const [n,[from,pace,party]] of parties.entries())for(const [i,[who,gait,load,s,back]] of party.entries()){
-    const halts=[[6,.1],[29+n*3,.2],[52-n*2,-.1],[74,0]],side=s+[4.5,1.5,4.2,6.6][n],stops=[];
+  for(const [n,[from,pace,party,trade]] of parties.entries())for(const [i,[who,gait,load,s,back]] of party.entries()){
+    const halts=trade?[[6,0],[27,0],[56,0],[74,0]]:[[6,.1],[29+n*3,.2],[52-n*2,-.1],[74,0]],side=s+[4.5,1.5,4.2,6.6,0][n],stops=[];
     // Whoever rests turns to the others.
-    for(const [k,[d,turn]] of halts.entries())stops.push({...on(d-back,s,k===3?P*.9:turn+(i%2?-.5:.5),gait==='carry'?'balance':gait==='shoulder'?'restLoad':['standR','breath','peer','hip'][(i+k)%4],who,load),wait:[4+back,4.6+back],gait,take:load});
-    for(const [k,[d,turn]] of [...halts].reverse().slice(1,3).entries())stops.push({...on(d+back,side,P+turn,['hip','standR'][k%2],who),wait:[3+back,3.6+back],gait:'walk',take:[]});
-    stops[3].take=[];stops[3].gait='walk';out.push(round('street',who,stops,{pace,from:from%stops.length}));
+    for(const [k,[d,turn]] of halts.entries())stops.push({...on(d-back,s,k===3?P*.9:trade?.1*(i%3-1):turn+(i%2?-.5:.5),gait==='carry'?'balance':gait==='shoulder'?'restLoad':['standR','breath','peer','hip'][(i+k)%4],who,load),wait:trade?[6,6]:[4+back,4.6+back],gait,take:load,trade});
+    for(const [k,[d,turn]] of [...halts].reverse().slice(1,3).entries())stops.push({...on(trade?d-back:d+back,side,P+turn,['hip','standR'][k%2],who),wait:trade?[5,5]:[3+back,3.6+back],gait:'walk',take:[],trade});
+    stops[3].take=[];stops[3].gait='walk';if(trade){(file.people??=[]).push({...stops[from],who,round:stops,from,pace:pace/(who.sex==='women'?.98:1.08)/Math.sqrt(who.tall)});continue}
+    out.push(round('street',who,stops,{pace,from:from%stops.length}));
   }
+  out.push(post('street',file.people)); // they come and go together
   return out;
 }
 

@@ -68,7 +68,7 @@ export class StoryCast{
       things:[...look.things,...s.things.map(t=>folk.thing(t,look.sex)).filter(Boolean)]};
     if(s.ghost){
       this.extras.add(p);
-      if(!life.withStory){const all=life.everyone,extras=this.extras;life.withStory=true;life.everyone=eye=>{const list=all(eye);for(const e of extras)list.push(e);return list}}
+      if(!life.withStory){const all=life.everyone,extras=this.extras;life.withStory=true;life.everyone=eye=>{const list=all(eye);if(list.length>900)list.unshift(...extras);else for(const e of extras)list.push(e);return list}}  // a full theatre reaches the limit of folk.js: his own people first
     }else{
       // Whoever already stands on the spot makes room.
       for(const o of life.people)if(!o.walker&&!o.post?.story&&Math.hypot(o.x-p.x,o.z-p.z)<1.05)o.gone=true;

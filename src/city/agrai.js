@@ -65,8 +65,8 @@ export const eastRingCrossing=roadCrossing('north_ring_street',[4.5,4.5],ANCIENT
 
 // An interpretive timber crossing on the open reach of the Eridanos, separate
 // from the Panathenaic road, with room to step down beside the road's kerb.
-export function timberFootbridge(height){
-  const river=ANCIENT_STREAMS.eridanos,x=-432.9;
+export function timberFootbridge(height,x=-432.9){
+  const river=ANCIENT_STREAMS.eridanos;
   const i=river.pts.findIndex(([u])=>u<x);
   const [ax,az]=river.pts[i-1],[cx,cz]=river.pts[i];
   const z=az+(cz-az)*(x-ax)/(cx-ax),yaw=-Math.atan2(az-cz,ax-cx),c=Math.cos(yaw),s=Math.sin(yaw);

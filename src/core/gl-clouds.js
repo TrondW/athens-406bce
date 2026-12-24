@@ -90,8 +90,8 @@ const domeShader=/* glsl */`
     vec2 q=p.xz+drift;
     float far=length(p.xz),fair=1.-smoothstep(.0,.6,storm);
     // Fair weather makes small separate heaps, rain one broad deck.
-    float weather=textureLod(noise,vec3(q/mix(19000.,7300.,fair),.31),0.).a*mix(.72,.50,fair)
-      +mix(.28,.20,fair)*textureLod(noise,vec3(q/mix(6700.,2900.,fair),.77),0.).a;
+    float weather=textureLod(noise,vec3(q/mix(19000.,15500.,fair),.31),0.).a*mix(.72,.50,fair)
+      +mix(.28,.20,fair)*textureLod(noise,vec3(q/mix(6700.,6100.,fair),.77),0.).a;
     if(fair>0.)weather+=.30*fair*textureLod(noise,vec3(q/27000.,.53),0.).a;
     float edge=mix(.735,.20,cover);
     // They stand over the warm mountain slopes, Hymettos, Parnes and the
@@ -99,7 +99,7 @@ const domeShader=/* glsl */`
     vec2 to=p.xz/max(1.,far);
     float hills=max(max(smoothstep(.55,.98,dot(to,vec2(.85,.53))),smoothstep(.60,.98,dot(to,vec2(-.27,-.96)))),.7*smoothstep(.6,.98,dot(to,vec2(-.62,.78))));
     edge+=fair*(.26*(1.-smoothstep(4500.,11500.,far))+.035-.085*hills);
-    float cov=smoothstep(edge,edge+mix(.20,.21,fair),weather);
+    float cov=smoothstep(edge,edge+mix(.20,.30,fair),weather);
     if(cov<=0.)return 0.;
     // Flat bases at the condensation level, domed tops that rise with the cell.
     float top=mix(.20,.62+.38*cover,cov*cov);
@@ -111,8 +111,9 @@ const domeShader=/* glsl */`
     float d=clamp((b*shape-want)/(1.-want),0.,1.);
     if(fair>0.){
       // A heap: flat foot, domed crown, billows round the outside.
-      float crown=mix(.10,.48,cov),heap=cov*max(0.,1.-h*h/(crown*crown));
-      d=mix(d,heap>0.?clamp((heap+.95*(b-.5)-.30)*1.7,0.,1.)*smoothstep(0.,.02,h):0.,fair);
+      // In August it stays wider than tall: the dry air above stops it.
+      float crown=mix(.07,.27,sqrt(cov)),heap=sqrt(cov)*max(0.,1.-h*h/(crown*crown));
+      d=mix(d,heap>0.?clamp((heap+.62*(b-.5)-.30)*1.35,0.,1.)*smoothstep(0.,.02,h):0.,fair);
     }
     if(d<=0.||!fine)return d;
     // Turbulence bends the round cells and the wind draws them out, so that
@@ -162,10 +163,16 @@ const domeShader=/* glsl */`
     float far=shell(d,9000.);
     vec2 ice=(d.xz*far+drift*1.9)*mat2(.86,-.51,.51,.86);
     vec2 bend=textureLod(noise,vec3(ice/61000.,.5),0.).ra-.5;
+    // The upper wind is not the same everywhere: strands curve, fray and stop.
+    bend+=.45*(textureLod(noise,vec3(ice/19000.,.83),0.).ar-.5);
     float veil=textureLod(noise,vec3(ice/vec2(46000.,15000.)+.32*bend,.13),0.).a;
-    float comb=textureLod(noise,vec3(ice/vec2(33000.,3400.)+.7*bend,.61),0.).r;
-    float strand=textureLod(noise,vec3(ice/vec2(10500.,1050.)+1.1*bend,.29),0.).g;
-    float thin=.42*high*pow(smoothstep(.55,.95,veil),1.4)*(.10+1.2*smoothstep(.25,.85,comb))*(.62+.75*strand*strand)*smoothstep(.02,.22,d.y);
+    float comb=textureLod(noise,vec3(ice/vec2(27000.,6200.)+2.6*bend,.61),0.).r;
+    float strand=textureLod(noise,vec3(ice/vec2(8200.,1500.)+4.1*bend,.29),0.).g;
+    // Whole reaches of the sky stay clear, and where ice drifts it is a thin
+    // milk with a few brighter hooks, never a row of equal strokes.
+    float reach=smoothstep(.43,.66,textureLod(noise,vec3(ice/138000.+.21,.41),0.).a+.10*bend.x);
+    float dense=mix(.30,1.,smoothstep(.40,.78,textureLod(noise,vec3(ice/24000.+.5*bend,.93),0.).a));
+    float thin=.34*high*reach*dense*pow(smoothstep(.50,1.,veil),1.25)*(.40+.62*smoothstep(.15,1.,comb))*(.82+.28*strand*strand)*smoothstep(.02,.22,d.y);
     float nuS=dot(d,sunRay);
     vec3 iceLight=sunCloud*(.62*hg(nuS,.72)+.09)*5.2+moonCloud*(.6*hg(dot(d,moonRay),.7)+.09)*5.2+.8*fill;
     float iceT=exp(-.62*thin);
@@ -214,7 +221,8 @@ const domeShader=/* glsl */`
   }
 `;
 
-export const weatherOf=(rain,mist)=>({cover:T.MathUtils.lerp(.30+.10*mist,1.02,rain),storm:rain,high:(1-rain)*(1-.4*mist)});
+// rain: how grey it is. share: heaps of cloud with blue between them.
+export const weatherOf=(rain,mist,share=0)=>({cover:T.MathUtils.lerp(.30+.10*mist,1.02,Math.max(rain,.72*share)),storm:rain,high:(1-rain)*(1-.4*mist)});
 
 export function createCloudDome(renderer){
   const u=value=>({value});
@@ -238,7 +246,7 @@ export function createCloudDome(renderer){
   // Shared with every shader that shows the sky.
   const view={plate:u(dome.texture),hasPlate:u(false),plateBlend:u(new T.Vector4(0,0,0,0))};
   const born=[0,0],wind=new T.Vector2(-5.2,3.1); // A northerly on its way to the Saronic gulf.
-  let shown=0,tile=-1,blend=1,clock=0,ready=false,pending=null,urgent=false,rushing=false,seen={rain:-1,mist:-1},changed=false,own=null;
+  let shown=0,tile=-1,blend=1,clock=0,ready=false,pending=null,turning=null,urgent=false,rushing=false,seen={rain:-1,mist:-1,share:0,at:0},changed=false,own=null;
   const box=size/tiles;
   function draw(target,layer,x,y,w,h){
     target.scissorTest=true;target.scissor.set(x,y,w,h);target.viewport.set(0,0,target.width,target.height);
@@ -255,10 +263,11 @@ export function createCloudDome(renderer){
     tile=0;born[1-shown]=clock;
     uniforms.drift.value.copy(wind).multiplyScalar(-clock);
     if(pending){pending();pending=null;changed=true}
+    if(turning){turning();turning=null;changed||=rushing}
   }
   return {
     uniforms:view,wind,texture:dome.texture,
-    get settled(){return ready&&!pending&&!rushing&&blend>=1},
+    get settled(){return ready&&!pending&&!(turning&&urgent)&&!rushing&&blend>=1},
     // The state is copied into the shader only when the next picture starts,
     // so a picture never mixes two hours.
     setSun(state,cal,moonStrength){
@@ -282,14 +291,16 @@ export function createCloudDome(renderer){
       urgent=true;
     },
     /** A scene may ask for its own clouds: {cover,storm,high}. null: the weather's. */
-    ask(w){own=w;seen={rain:-1,mist:-1}},
+    ask(w){own=w;seen={rain:-1,mist:-1,share:0,at:0}},
     // Returns true when a changed sky has just come into view.
-    update(dt,rain,mist){
+    update(dt,rain,mist,share=0){
       clock+=dt;
-      if(Math.abs(rain-seen.rain)>.12||Math.abs(mist-seen.mist)>.15||(rain!==seen.rain&&(rain===0||rain>.995))){
-        seen={rain,mist};const w={...weatherOf(rain,mist),...own},earlier=pending;
-        pending=()=>{earlier?.();uniforms.cover.value=w.cover;uniforms.storm.value=w.storm;uniforms.high.value=w.high};
-        urgent=true;
+      const far=Math.max(Math.abs(rain-seen.rain)/.12,Math.abs(mist-seen.mist)/.15,Math.abs(share-seen.share)/.15);
+      if(far>1||far>0&&(rain!==seen.rain&&(rain===0||rain>.995))){
+        // Weather that draws up by itself comes with the slow refresh, which runs anyway. A leap is hurried.
+        if(far>2||clock-seen.at<1.2||own)urgent=true;
+        seen={rain,mist,share,at:clock};const w={...weatherOf(rain,mist,share),...own};
+        turning=()=>{uniforms.cover.value=w.cover;uniforms.storm.value=w.storm;uniforms.high.value=w.high};
       }
       guarded(()=>{
         if(!ready){

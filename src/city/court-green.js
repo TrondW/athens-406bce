@@ -13,6 +13,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RNG} from '../core/rng.js';
 import {declareFinish} from '../materials/finish.js';
 import {climberMaterial,climberShape} from '../plants/climbers.js';
+import {grows} from '../plants/year.js';
 import {flowerContainer} from './flower-dressing.js';
 import {solvedLayout} from './athens_neighborhoods.js';
 import {promenadeReserves} from './road-sections.js';
@@ -138,7 +139,7 @@ export function growCourtGreen({engine,ground}){
   // houses hide all but the nearest tiles, except from a hill: a tile well
   // below the eye is always drawn.
   const far=[],roof=farArbor(),mass=new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T.DoubleSide});
-  mass.name='court-vines-far';declareFinish(mass,{kind:'leaf'});
+  mass.name='court-vines-far';grows(declareFinish(mass,{kind:'leaf'}),'vine');
   for(const list of tiles.values()){
     const mesh=new T.InstancedMesh(roof,mass,list.length);mesh.name='court-arbors:far';
     list.forEach((o,i)=>{o.tile=mesh;o.at=i;mesh.instanceMatrix.array.set(o.matrix,i*16);mesh.setColorAt(i,tint.setRGB(o.tone,o.tone,o.tone*.97))});

@@ -30,6 +30,8 @@ before(async()=>{
     coping=wall.children.filter(m=>m.isMesh&&!m.isInstancedMesh&&m.material.name.includes('terracotta'));
     roads.updateMatrixWorld(true);
     obstacles=wall.children.filter(m=>m.isMesh&&!m.isInstancedMesh&&!m.material.name.includes('terracotta'));
+    // The leaves hang on pivots of their own (gate-leaves.js).
+    for(const g of wall.children)if(g.name.startsWith('gate-leaves:'))g.traverseVisible(m=>{if(m.isMesh)obstacles.push(m)});
     obstacles.push(roads.getObjectByName('athens-bridges-stone'));
     houses=buildAthensNeighborhoods({layoutOnly:true}).houseColliders;
     collision.populateFortificationWalls();

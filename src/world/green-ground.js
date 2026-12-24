@@ -13,6 +13,7 @@
 // dactylon). It grows in the hot months, keeps green where it finds moisture or
 // shade, and goats and geese crop it. Every amount below is a choice for this
 // scene, and the drifts are conjectural.
+import {bare as lyceumBare,fromLine,lyceumFrame,lyceumLocal,lyceumPoint} from '../city/lyceum-plan.js';
 import {DataTexture,RGFormat,LinearFilter,LinearMipmapLinearFilter} from 'three';
 import {ANCIENT_STREAMS} from '../city/athens_master_plan.js';
 import {publicWells,fountainHouses} from '../city/civic-fixtures.js';
@@ -23,6 +24,9 @@ import {orchard,vineyard,pointOf} from '../data/farm-plots.js';
 import {tilledSward} from './tilled-land.js';
 import {heightAt,getCoreGrid} from './athens_heightfield.js';
 import {treeStands} from './grove-contact.js';
+import {onCrown} from '../materials/ground-layers.js';
+import {anchors,cityPlan} from '../city/city-plan.js';
+import {isInsideThemistocleanWall} from '../city/athens_master_plan.js';
 
 // The town, the Academy, Kolonos and the Lyceum, at 3.5 m a cell.
 export const CELL=3.5,COLS=1000,ROWS=1200,LEFT=-1950,TOP=-2800;
@@ -43,6 +47,7 @@ export const waters=[
   {name:'Klepsydra',at:[-198,-82],r:26,green:.95},
   {name:'spring of the Asklepieion',at:[-64,72],r:26,green:.95},
   {name:'Kallirrhoe',at:[505,505],r:62,green:1},
+  ...[[103,-36.5],[88,-36.2],[72,-35.8],[50,-29]].map(([u,v],i)=>({name:'spring and runnel of the Lyceum',at:lyceumPoint(u,v),r:i?15:22,green:.95})),
   ...fountainHouses.map(f=>({name:'fountain house',at:[f.x,f.z],r:20,green:.85})),
   ...publicWells.map(f=>({name:'public well',at:[f.x,f.z],r:17,green:.75})),
   ...gardens.map(g=>({name:'watered garden '+g.id,at:g.at,r:Math.hypot(g.w,g.d)*.62,green:.85})),
@@ -51,11 +56,11 @@ export const waters=[
 export const precincts=[
   {name:'Academy',at:[-1600,-2290],r:[300,270],green:.92},
   {name:'Kolonos Hippios',at:[-1025,-2500],r:[230,220],green:.9},
-  {name:'Lyceum',at:[1400,-290],r:[230,190],green:.86},
+  {name:'Lyceum',at:[1530,-300],r:[250,190],green:.92},
   {name:'Asklepieion',at:[-31,71],r:[42,28],green:.8},
   {name:'sanctuary of Dionysos',at:[104,172],r:[58,36],green:.62},
   {name:'Hephaisteion hill',at:[-465,-456],r:[72,72],green:.8},
-  {name:'foot of the Areopagus',at:[-316,-150],r:[88,52],green:.72},
+  {name:'foot of the Areopagus',at:[-316,-150],r:[88,52],green:.5},
   {name:'north foot of the Acropolis',at:[-40,-128],r:[190,46],green:.66},
   {name:'south foot of the Acropolis',at:[-70,92],r:[150,34],green:.55},
   {name:'Olympieion',at:[579,242],r:[104,76],green:.6},
@@ -118,6 +123,18 @@ function lay(){
     ridge[j*w+i]=step(.35,2.2,m-(n+s+e+q)/4);
     slope[j*w+i]=clamp(.55*step(.04,.24,(s-n)/28)+.5*step(.15,1.6,(n+s+e+q)/4-m));
   }
+  // Between the houses nobody lets turf grow: feet, hens, goats, slops and
+  // carts keep the ground bare, and what is left stands in tufts along the
+  // edges. This also holds for the banks of the Eridanos inside the walls.
+  // Hills, precincts and slopes farther than a few paces from a house keep theirs.
+  const lived=new Float32Array(COLS*ROWS);
+  for(const h of [...cityPlan().lots,...anchors])if(h.w>2.4&&h.d>2.4&&h.w<16&&isInsideThemistocleanWall(h.x,h.z)){
+    const r=Math.hypot(h.w,h.d)+15;stamp(h.x,h.z,r,r,(k,d)=>{lived[k]=Math.max(lived[k],1-step(.62,1,d))});
+  }
+  // A spring, a fountain and the overflow of a well still have their patch.
+  for(const {name,at,r} of waters)if(!name.startsWith('watered'))stamp(...at,r*.62,r*.62,(k,d)=>{lived[k]*=step(.55,1,d)});
+  // Holy ground is walked less than a yard: its middle keeps half of its green.
+  for(const {at,r} of precincts)stamp(...at,...r,(k,d)=>{lived[k]*=.35+.65*step(.25,.8,d)});
   const out=new Uint8Array(COLS*ROWS*2);
   for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++){
     const k=j*COLS+i,x=LEFT+(i+.5)*CELL,z=TOP+(j+.5)*CELL;
@@ -127,10 +144,22 @@ function lay(){
     const drift=.82*step(.24,.58,.46*broad+.36*near+.18*tuft);
     const left=dry[k]*(1-drift)*(1-.6*moist);
     // The crown of a hill dries first.
-    const g=clamp((1-left)*(.80+.34*tuft)*(1-.55*ridge[Math.min(h-1,j>>2)*w+Math.min(w-1,i>>2)]*(.4+broad)));
-    out[2*k]=Math.round(255*g);
+    const g=clamp((1-left)*(.80+.34*tuft)*(1-.55*ridge[Math.min(h-1,j>>2)*w+Math.min(w-1,i>>2)]*(.4+broad))*(1-.75*onCrown(x,z)));
+    // Beside water and in deep shade a little more holds on.
+    const bare=1-lived[k]*(.90-.34*step(.55,.85,near)*step(.3,.9,wet[k]));
+    out[2*k]=Math.round(255*g*bare);
     out[2*k+1]=Math.round(255*clamp(Math.max(wet[k],.5*moist)));
   }
+  // Round the bare grounds of the Lyceum feet stray, and the turf thins over a few
+  // paces. It used to stand like a cut mat against the earth of the wash place.
+  stamp(lyceumFrame.x+75,lyceumFrame.z-45,150,150,k=>{
+    const [a,b]=lyceumLocal(LEFT+(k%COLS+.5)*CELL,TOP+(Math.floor(k/COLS)+.5)*CELL);let keep=1;
+    for(const [name,line,width] of lyceumBare){
+      const d=fromLine(a,b,line)-width/2,least=name==='wash-place'?.26:.55;
+      if(d<9)keep=Math.min(keep,least+(1-least)*step(-1,9,d+5*(noise(a*.21,b*.21)-.5)));
+    }
+    out[2*k]=Math.round(out[2*k]*keep);
+  });
   // Worked soil is hoed clean between its rows, and a floor is swept.
   for(const f of worked)stamp(...f,(k)=>{
     const x=LEFT+(k%COLS+.5)*CELL,z=TOP+(Math.floor(k/COLS)+.5)*CELL,t=tilledSward(x,z);
@@ -190,14 +219,19 @@ export function regrow(){
 
 // Turf over the soil of ground-layers.js. Seen from above it is a tone, at the
 // feet a mat of short blades. Needs the scope of those layers, clover and fine.
+// arYear, from plants/year.js: how green the season is, its wild flowers, the
+// height of the grass, snow on the mountains.
 export const greenFunctions=/* glsl */`
+uniform vec4 arYear;
 // Thick and thin places in the turf, a few paces across, 0..1.
 float turfThick(vec2 p){return .60*ahNoise(p*.23+13.)+.40*ahNoise(p*.81+29.);}
 // One colour for the soil under the turf and for its blades: straw-bleached
 // olive in August, greener only by water and in the shade of trees.
 vec3 turfTone(vec2 p,float live,float damp){
   float k=.55*ahNoise(p*.17+51.)+.45*ahNoise(p*1.27+7.);
-  vec3 c=mix(vec3(.330,.268,.140),vec3(.160,.178,.068),smoothstep(.10,.80,live+.75*(k-.5)));
+  vec3 c=mix(vec3(.330,.268,.140),vec3(.160,.178,.068),smoothstep(.10,.80,live+.75*(k-.5)+.55*arYear.x));
+  // New blades after the rains are a clearer green than what outlived August.
+  c=mix(c,c*vec3(.74,1.06,.62),arYear.x);
   return mix(c,vec3(.112,.148,.056),.8*damp);
 }
 `;
@@ -207,6 +241,10 @@ vec3 turfTone(vec2 p,float live,float damp){
 export const greenTurf=/* glsl */`
   float gtOpen=(1.-smoothstep(.20,.56,walked))*(1.-cliff)*(1.-.8*summit)*(1.-gdRock)*smoothstep(.5,2.6,pos.y);
   float gtThick=turfThick(p)-.5,gtTuft=ahNoise(p*5.3+29.);
+  // Turf cannot hold on a bank much steeper than one in two. Its upper edge is
+  // broken into tussocks; above it only pockets of thatch lie between the stones.
+  gtOpen*=1.-gdCut;
+  gtOpen*=1.-smoothstep(.07,.17,gdSteep+.10*(gdNear-.5)+.10*(gtTuft-.5)-.10*gtThick);
   // Roots of a shade tree keep the square green where nobody walks a line.
   float gtShade=.13*smoothstep(.62,.95,lush.x);
   gtOpen*=1.-agora*(1.-.35*smoothstep(.1,.5,zone.r))*smoothstep(.42+gtShade,.80+gtShade,zone.g-.30*gtThick+.06*(gtTuft-.5));
@@ -236,8 +274,36 @@ export const greenTurf=/* glsl */`
     slopeDetail=mix(slopeDetail,gdOther*.55*(1.-smoothstep(28.,75.,gdRange)),max(g,.6*gtThatch));
     matRelief+=g*.0025*clover.g*fine;
     gdRelief+=g*.008;
+    // Anemones, daisies and stocks in drifts, single heads close by and a bloom of colour far off.
+    if(arYear.y>0.){
+      float drift=smoothstep(.36,.62,ahNoise(p*.071+17.))*g*arYear.y,far=smoothstep(10.,34.,gdRange);
+      vec2 cell=floor(p*7.5),in2=fract(p*7.5)-.5;float d=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453),e=fract(d*57.31),kind=ahNoise(p*.043+71.);
+      vec3 petal=kind<.42?vec3(.62,.60,.54):kind<.60?vec3(.62,.44,.06):e<.6?vec3(.42,.035,.030):vec3(.30,.17,.42);
+      float head=step(1.-.42*drift,d)*(1.-smoothstep(.13,.21,length(in2-.5*(vec2(e,fract(e*31.7))-.5))));
+      land=mix(land,petal,mix(head*.95,.24*drift,far));
+    }
     turf=max(turf,g);
   }`;
+
+// The open country after the rains: winter grain and grass over the brown of
+// August, plot by plot. In a cold spell snow lies on the heads of the mountains,
+// never lower. Needs the whole scope of the soil shader.
+export const yearSurface=/* glsl */`
+  #ifndef ATTIC_TERRACE
+  if(arYear.x>0.){
+    float open2=(1.-cliff)*(1.-.9*tread)*(1.-riverBed)*(1.-outcrop)*(1.-town)*smoothstep(1.2,3.,pos.y)*(1.-smoothstep(420.,760.,pos.y));
+    if(open2>.01){
+      float dry=smoothstep(1.02,1.34,land.r/max(.004,land.g)),lit=dot(land,vec3(.30,.59,.11));
+      float grow=smoothstep(.18,.74,arYear.x*.92+.62*(ahNoise(p*.0113+47.)-.5)+.30*(ahNoise(p*.061+9.)-.5));
+      vec3 blade2=mix(vec3(.80,1.13,.40),vec3(.62,1.18,.34),ahNoise(p*.0071+83.));
+      land=mix(land,lit*blade2,.86*grow*dry*open2);
+    }
+  }
+  if(arYear.w>0.&&pos.y>430.){
+    float line=1010.-420.*arYear.w,lies=smoothstep(line-60.,line+150.,pos.y+150.*(ahNoise(p*.0031+5.)-.5)+70.*(ahNoise(p*.017)-.5));
+    land=mix(land,vec3(.78,.82,.88),lies*smoothstep(.42,.80,n.y));
+  }
+  #endif`;
 
 const f=v=>v.toFixed(3);
 // Grass comes in over the shoulders of an earth road, where no wheel runs, and
@@ -250,6 +316,7 @@ export const greenVerge=/* glsl */`
     vec4 sod=gdTake(3.,p,2.7,.93,pick+8.3,dx,dy,other);
     // The tones of turfTone(), above.
     vec3 hue=mix(vec3(.330,.268,.140),vec3(.160,.178,.068),smoothstep(.05,.70,gvLush.x+.6*(k.x-.5)+.4*(k.y-.5)));
+    hue=mix(hue,hue*vec3(.74,1.06,.62),clamp((arSeason-1.)*1.25,0.,1.));
     hue=mix(hue,vec3(.112,.148,.056),.8*gvLush.y);
     hue*=mix(1.,clamp(dot(sod.rgb,vec3(.3,.6,.1))/.16,.5,1.6),.45)*(.86+.24*k.w);
     // Thatch and dust before the bare road.

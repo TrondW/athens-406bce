@@ -10,7 +10,7 @@
 // of the floor, number and colours of the coffers, and the opening over the lamp.
 import {Group,Matrix4,Mesh} from 'three';
 import {Ashlar} from './ashlar.js';
-import {MeshBuilder,boxC,box,ellipsoid,lathe,tube} from './geom.js';
+import {MeshBuilder,boxC,box,ellipsoid,lathe,surface,tube} from './geom.js';
 import {Bands} from './ornament-bands.js';
 import {coffer,rosette,steps} from './coffers.js';
 import {doorBracket} from './erechtheion-door.js';
@@ -18,6 +18,7 @@ import {leafPlan,leaves,wallLines} from './erechtheion-plan.js';
 import {standable} from '../world/ground.js';
 import {fires} from '../materials/fire-kit.js';
 import {lampFlame} from '../core/cella-light.js';
+import {clothMesh,furnishCella,ropeOf} from './erechtheion-image.js';
 
 const openings=({door,windows})=>[{a:-door.half,b:door.half,sill:door.sill,head:door.head},
   ...windows.map(w=>({a:w.x-w.half,b:w.x+w.half,sill:w.sill,head:w.head}))];
@@ -31,9 +32,9 @@ export function eastFront(wall,{cella,room}){
 
 /** The solids inside the walls, as [x0,x1,y0,y1,z0,z1]. They carry the shadows. The map of the sun holds the far
  *  sides of solids, so these keep a hand's breadth behind every face, or the sun would shine in along the corners. */
-export function cellaSolids({cella,room},H,recess){
+export function cellaSolids({cella,room,west},H){
   const {half,back,front,face,top}=room,w=cella.w/2,e=.003,m=(half+w)/2,list=[
-    [-w,w,0,H,cella.back+recess,back-.30],
+    [-w,w,0,H,west.front+.02,back-.30],
     [-w,-m,0,H,back-.32,cella.front-.02],[m,w,0,H,back-.32,cella.front-.02],
     [-m-.02,m+.02,top+.006,H,back-.32,front+.3],
     [-m-.02,m+.02,-.5,-.12,back-.32,front+.3]];
@@ -86,7 +87,7 @@ function frames({room},view){
   const b=new Bands({view}),marble=new MeshBuilder(),bronze=new MeshBuilder(),{front,face,door,windows}=room;
   // The door: a lining of bronze as deep as the wall, in three fasciae outside and one within.
   const clear=door.half-door.lining,top=door.head-door.lining+.01,sill=door.sill;
-  for(const s of [-1,1])box(bronze,[s>0?clear:-door.half,sill,front-.006],[s>0?door.half:-clear,door.head,face+.014],.003);
+  for(const s of [-1,1])box(bronze,[s>0?clear:-door.half,sill,front-.006],[s>0?door.half:-clear,top,face+.014],.003);
   box(bronze,[-door.half,top,front-.006],[door.half,door.head,face+.014],.003);
   const trim=(m,cx,foot,half,head,z,out,list)=>{
     for(const [from,to,lift] of list){
@@ -238,7 +239,9 @@ function ceiling(plan,view){
       soot.quadP(...p.map(([u,v])=>[u,y+h,v]),[1,0,0,0]);
       continue;
     }
-    coffer(b,c.x,y,c.z,[c.w,c.d],[open,open],{list:steps.cella,lid:'flower',tone:'ochre',rim:false,turn:0,shade:[.9,.9]});
+    // Those beside it have caught what the palm let go.
+    const clean=Math.min(.9,.30+.33*Math.hypot(c.x-vent.x,c.z-vent.z));
+    coffer(b,c.x,y,c.z,[c.w,c.d],[open,open],{list:steps.cella,lid:'flower',tone:'ochre',rim:false,turn:0,shade:[clean,clean]});
   }
   return {b,wood,soot};
 }
@@ -251,10 +254,10 @@ const made=(builder,material,part,cast=true)=>{
 };
 
 /**
- * The room without its furniture. levels(at,[form,from],...) gives the near and far views; materials: marble,
- * laid (with its own joints), wood, bronze, and dark for soot.
+ * The room and what stands in it (erechtheion-image.js). levels(at,[form,from],...) gives the near and far views;
+ * materials: marble, laid (with its own joints), wood, bronze, gold, olive for the old image, and dark for soot.
  */
-export function easternCella(plan,{marble,laid,wood,bronze,soot},levels){
+export function easternCella(plan,{marble,laid,wood,bronze,gold,olive=wood,soot},levels){
   const g=new Group(),{room}=plan;
   g.name='erechtheion:eastern-cella';
   g.add(made(innerWalls(plan),laid,'cella-inner-walls',false));
@@ -263,7 +266,8 @@ export function easternCella(plan,{marble,laid,wood,bronze,soot},levels){
   // The top of the sill, a tread by itself.
   const {door:{half,lining,sill},front,face}=room,tread=new MeshBuilder(),c=half-lining+.29;
   tread.quadP([-c,sill,face+.105],[c,sill,face+.105],[c,sill,face],[-c,sill,face]);
-  tread.quadP([-half,sill,face],[half,sill,face],[half,sill,front],[-half,sill,front]);
+  // Thirty thousand sandals a year have worn it hollow. The dip is ours.
+  surface(tread,(u,v,q)=>{const x=-half+2*half*u;q[0]=x;q[1]=sill-.013*Math.exp(-(((x-.08)/.42)**2))*Math.sin(Math.PI*v)**.6;q[2]=face+(front-face)*v},24,8,{aux:(u,v)=>[.25*Math.exp(-(((u-.5)/.2)**2)),.6*Math.exp(-(((u-.5)/.17)**2)),0,0]});
   const step=standable(made(tread,marble,'cella-sill',false),7);
   step.userData.noMerge=true;
   g.add(floor,step);
@@ -273,11 +277,16 @@ export function easternCella(plan,{marble,laid,wood,bronze,soot},levels){
     const q=new Group(),f=frames(plan,view),d=door(plan,view),c=ceiling(plan,view);
     q.name='erechtheion:cella-'+view;
     if(view!=='far')shutters(plan,d.wood,d.metal);
+    // Furniture goes into the meshes of the room; only the old wood, the gold and the robe are drawn by themselves.
+    const own=furnishCella(plan,view,{marble:f.marble,wood:d.wood,metal:d.metal,bands:f.b,soot:c.soot}),robe=clothMesh(own.cloth);
+    robe.name='erechtheion:robe-of-polias';robe.castShadow=view==='near';robe.receiveShadow=true;robe.userData.noMerge=true;
+    q.add(robe,made(own.dark,olive,'old-image',view==='near'));if(gold&&!own.gold.empty)q.add(made(own.gold,gold,'cella-gold',view==='near'));
     f.b.p.length&&q.add(f.b.mesh('erechtheion-cella-frames'));
     q.add(made(f.marble,marble,'cella-linings'),made(f.bronze,bronze,'cella-door-lining'),made(d.wood,wood,'cella-leaves'),
       made(d.metal,bronze,'cella-fittings'),c.b.mesh('erechtheion-cella-ceiling'),made(c.wood,wood,'cella-beams',false),made(c.soot,soot,'cella-vent',false));
     return q;
   };
+  g.add(ropeOf(plan));
   g.add(levels([0,3,room.front],[dress('near'),0],[dress('mid'),13],[dress('far'),34]));
   return g;
 }

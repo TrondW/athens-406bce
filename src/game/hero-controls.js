@@ -8,23 +8,31 @@ import {on} from './bus.js';
 export const actions=[
   ['forward','Walk forward','KeyW'],['left','Walk left','KeyA'],['back','Walk back','KeyS'],['right','Walk right','KeyD'],
   ['run','Run. Press twice to sprint. On horseback: faster','ShiftLeft',4],
-  ['stroll','Stroll. On horseback: slower','AltLeft'],
+  ['stroll','Stroll. On horseback: slower. Standing still: look about you','AltLeft'],
   ['jump','Jump, climb, go over a low wall. On horseback: get down','Space',0],
   ['crouch','Crouch','KeyC',1],
-  ['act','Talk, open a door, get on a horse','KeyE',2],
-  ['look','Look closely, sit down, watch the view','KeyX'],
-  ['label','Read the label','KeyL'],
+  ['act','Do the obvious thing: talk, take, buy, open, sit. Held: what else is possible','KeyE',2],
+  ['more','What else is possible here','KeyR'],
   ['view','See Lykos, or see through his eyes','KeyV',11],
-  ['shoulder','Look past his other shoulder','KeyQ',5],
+  ['shoulder','Held: look about you. Tapped: past his other shoulder','KeyQ',5],
   ['behind','Look where he is going',null,3],
   ['map','Map','KeyN',9],
   ['walks','Guided walks','KeyO'],
   ['stroller','Walk for me, on a guided walk','KeyT'],
   ['journal','Journal','KeyJ'],
+  ['satchel','In the story: what he carries, and his purse','KeyI'],
   ['way','In the story: ask the way','KeyZ'],
   ['photo','Take a photograph','KeyK'],
-].map(([id,name,key,pad])=>({id,name,key:key??null,pad:pad??null}));
+  // Older keys that still work. Everything they did, E does too.
+  ['look','The same as E, for looking and sitting','KeyX',null,true],
+  ['label','Read the label','KeyL',null,true],
+].map(([id,name,key,pad,old])=>({id,name,key:key??null,pad:pad??null,old:!!old}));
 const byId=new Map(actions.map(a=>[a.id,a]));
+/** Everything under one hand. While these are chosen, the sideways keys also turn him. */
+export const hands={both:{},
+  left:{journal:'KeyF',map:'KeyB',way:'KeyG',photo:'KeyJ',satchel:'KeyT',stroller:'KeyI'},
+  right:{forward:'KeyI',left:'KeyJ',back:'KeyK',right:'KeyL',act:'KeyO',more:'KeyP',shoulder:'KeyU',run:'ShiftRight',stroll:'AltRight',crouch:'KeyM',view:'KeyY',map:'KeyN',satchel:'KeyH',
+    journal:'Semicolon',way:'Period',photo:'Slash',walks:'Quote',look:'KeyB',label:'Comma'}};
 /** Fixed: menus depend on them. */
 const kept=/^(Escape|Tab|Enter|Arrow\w+|F\d+|Meta\w+|Control\w+|Bracket\w+|Digit\d|ContextMenu)$/;
 const padNames=['A','B','X','Y','LB','RB','LT','RT','View','Start','L3','R3','▲','▼','◀','▶'];
@@ -55,6 +63,8 @@ export function translation(keys){
   const map=new Map();
   for(const a of actions)if(keys.key[a.id])map.set(keys.key[a.id],a.key);
   for(const a of actions)if(keys.key[a.id]&&!map.has(a.key))map.set(a.key,null);
+  // Most hands try M for the map first. It is a second key for it as long as nothing else wants it.
+  if(!map.has('KeyM'))map.set('KeyM','KeyN');
   return map;
 }
 export const buttons=keys=>Object.fromEntries(actions.filter(a=>a.pad!==null).map(a=>[a.id,keys.pad[a.id]??a.pad]));
@@ -64,10 +74,12 @@ let layout=null; // letters as printed on this keyboard, where the browser tells
 export const codeName=c=>words[c]??layout?.get(c)?.toUpperCase()??c.replace(/^(Key|Digit|Numpad)/,'');
 const typed=c=>c==='Space'?' ':c.startsWith('Shift')?'Shift':c.startsWith('Alt')?'Alt':c.replace('Key','').toLowerCase();
 
-let live={key:{},pad:{}},device='keyboard',sony=false;
+let live={key:{},pad:{}},meant=new Map(),device='keyboard',sony=false;
+/** What a key stands for once keys have been changed: menus and the map ask this. */
+export const meaning=code=>meant.get(code)??code;
 /** Hints are written with the original keys. This gives what to show instead. */
 export function keyName(k){
-  if(device==='gamepad'){const n=k==='Esc'?8:k==='N'?live.pad.map??9:padNames.indexOf(k);if(n>=0)return padName(n)}
+  if(device==='gamepad'){const n=k==='Esc'?8:k==='N'?live.pad.map??9:k==='I'?14:k==='J'?15:padNames.indexOf(k);if(n>=0)return padName(n)}
   const a=actions.find(x=>x.key&&codeOf(k)===x.key);return a?codeName(live.key[a.id]??a.key):k;
 }
 const codeOf=k=>({Space:'Space',Shift:'ShiftLeft',Alt:'AltLeft'})[k]??(/^[A-Z]$/.test(k)?'Key'+k:null);
@@ -76,7 +88,7 @@ const padName=n=>(sony?sonyNames:padNames)[n]??'Button '+n;
 /** Joins settings, keyboard, gamepad and hints. Called once, by src/ui/touch.js. */
 export function attachControls(xp){
   const w=xp.walker,held=new Map(),ours=new WeakSet();let map=new Map();
-  const apply=()=>{live=cleanKeys(xp.settings.keys);map=translation(live);w.pads=buttons(live);bar()};
+  const apply=()=>{live=cleanKeys(xp.settings.keys);map=meant=translation(live);w.pads=buttons(live);w.lookPad=w.pads.shoulder;w.pads.shoulder=-1;bar()};
   // The bar at the top is built once: its keys are rewritten here.
   const bar=()=>{for(const k of xp.nav?.querySelectorAll('kbd')??[]){k.dataset.key??=k.textContent;k.textContent=keyName(k.dataset.key)}};
   apply();
@@ -97,6 +109,8 @@ export function attachControls(xp){
   // The view the visitor chose is kept for the next visit.
   Object.defineProperty(w,'viewChoice',{get:()=>xp.settings.view,configurable:true});
   Object.defineProperty(w,'runToggles',{get:()=>xp.settings.run==='toggle',configurable:true});
+  // The mouse and the stick each have their own speed.
+  Object.defineProperty(w,'lookScale',{get:()=>w.activeInputDevice==='gamepad'?xp.settings.lookPad:xp.settings.look,set(){},configurable:true});
   w.onViewChoice=v=>{if(xp.visiting&&!w.guided&&xp.settings.view!==v)xp.set('view',v)};
   w.apply=apply;
 
@@ -105,7 +119,7 @@ export function attachControls(xp){
   w.onInputDeviceChange((dev,name)=>{
     device=dev;sony=/dualsense|dualshock|054c|playstation/i.test(name??'');
     document.body.classList.toggle('touch',dev==='touch');xp.touch.on=dev==='touch';
-    told?.(dev,name);bar();if(xp.lesson)xp._showLesson();if(xp.tour)xp._card();
+    told?.(dev,name);bar();xp.coach?.show();if(xp.tour)xp._card();
   });
 
   // A short knock in the hands for a landing, a wall under the palms, a gallop.
@@ -113,6 +127,7 @@ export function attachControls(xp){
     if(!xp.settings.rumble||w.activeInputDevice!=='gamepad'||busy())return;
     for(const p of navigator.getGamepads?.()??[])if(p?.connected&&p.vibrationActuator){p.vibrationActuator.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:strong,weakMagnitude:weak})?.catch?.(()=>{});break}
   };
+  w.knock=knock;
   on('land',({height=0})=>{if(height>.15)knock(Math.min(1,.2+height*.5),.2,90+height*60)});
   on('jump',({height})=>{if(height)knock(.1,.35,80)});
   on('hoof',({gait})=>{if(gait!=='walk')knock({canter:.28,gallop:.34}[gait]??.16,.05,45)});
@@ -144,10 +159,10 @@ export function controlsPage(xp,{h,key}){
     pick('view','See the city',[['third','From behind Lykos'],['first','Through his eyes']]),
     pick('run','Run',[['hold','While held'],['toggle','Press on, press off']]),
     pick('rumble','Gamepad trembles',[[true,'On'],[false,'Off']]),
-    table('Keyboard and mouse',[...actions.filter(a=>a.key).map(a=>[change('key',a,codeName(keys.key[a.id]??a.key)),a.name]),
+    table('Keyboard and mouse',[...actions.filter(a=>a.key&&!a.old).map(a=>[change('key',a,codeName(keys.key[a.id]??a.key)),a.name]),
       [fixed('Mouse'),'Look. Click to hold the pointer, wheel to come nearer'],[fixed('←','↑','↓','→'),'Look without a mouse'],[fixed('Tab'),'Map'],[fixed('[','or',']'),'Earlier, later'],[fixed('P'),'Painted or bare marble'],[fixed('M'),'Sound'],[fixed('F2'),'Hide everything on screen'],[fixed('F3'),'Studio controls'],[fixed('Esc'),'Free the mouse, then menu']]),
     table('Gamepad',[[fixed('L'),'Walk. A little for a stroll, all the way to stride'],[fixed('R'),'Look'],...actions.filter(a=>a.pad!==null&&a.pad<8||a.pad===11).map(a=>[change('pad',a,padName(pad[a.id])),a.name]),
-      [fixed('RT'),'Run, pressed right down: sprint'],[fixed('L3'),'Run until you stop'],[fixed('▲'),'Look closely, read the label'],[fixed('◀','or','▶'),'Earlier, later'],[fixed(padName(9)),'Map'],[fixed(padName(8)),'Menu']]),
-    table('Touch',[[fixed('Left thumb'),'Slide to walk, further to run'],[fixed('Right thumb'),'Slide to look'],[fixed('Two fingers'),'Pinch to come nearer'],[fixed('Buttons'),'Talk, open, jump, label, change the view']]),
+      [fixed('RT'),'Run, pressed right down: sprint'],[fixed('L3'),'Run until you stop'],[fixed('▲'),'In the story: ask the way'],[fixed('▼'),'What else is possible here'],[fixed('◀'),'The satchel'],[fixed('▶'),'The Journal'],[fixed(padName(9)),'Map'],[fixed(padName(8)),'Menu']]),
+    table('Touch',[[fixed('Left thumb'),'Slide to walk, further to run'],[fixed('Right thumb'),'Slide to look'],[fixed('Two fingers'),'Pinch to come nearer'],[fixed('Button'),'Tap for the obvious thing, hold for what else is possible'],[fixed('Look about'),'Names, the hour, the day, what you are doing']]),
     h('p.note',null,h('button.plain',{onclick:()=>{xp.set('keys',{});xp.walker.apply?.();again()}},'Return to the original keys and buttons'))];
 }

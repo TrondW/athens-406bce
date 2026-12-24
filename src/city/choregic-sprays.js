@@ -2,14 +2,14 @@
 // side faces address pedestrians travelling in opposite directions. The
 // road-facing tablet and the individually modelled prize stay untouched.
 import {CatmullRomCurve3,Color,InstancedMesh,Matrix4,TubeGeometry,Vector3} from 'three/webgpu';
-import {MeshBuilder,lathe} from '../arch/geom.js';
+import {MeshBuilder} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
 import {declareRole} from '../core/roles.js';
 
 function relief(){
   const m=new MeshBuilder();
-  const {cos,sin,PI}=Math;
+  const {cos,sin}=Math,PI=Math.PI;
   // A creased, slightly lifted tip catches different light from the rib.
   function leaf(x,y,angle,l,w,root){
     const c=cos(angle),s=sin(angle);
@@ -31,10 +31,6 @@ function relief(){
       }
     }
   }
-  for(let j=0;j<12;j++)leaf(0,0,j*PI/6,.156+.016*(j%2),.031,-.001);
-  m.rotateX(PI/2);
-  lathe(m,[[.053,-.005],[.059,.022],[.048,.029],[.041,.026],[.03,.049],[.012,.059]],
-    18,{capTop:true});
   const geo=m.geometry();
   geo.deleteAttribute('aux');
   ensureStoneUV(geo);
@@ -42,7 +38,7 @@ function relief(){
 }
 
 export function addChoregicSprays(root,sites,bronze){
-  const mounted=sites.filter(({x,z,prize,shrine})=>!prize&&!shrine&&Math.sin(x*2.83+z*1.13)>-.24);
+  const mounted=sites.filter(({x,z,prize,shrine})=>!prize&&!shrine&&Math.sin(x*2.83+z*1.13)>.30);
   if(!mounted.length)return;
   const mesh=new InstancedMesh(relief(),bronze,2*mounted.length);
   mesh.name='tripods:side-wreaths';declareRole(mesh,{front:'none'});
@@ -51,12 +47,12 @@ export function addChoregicSprays(root,sites,bronze){
   mesh.userData.streetDetailMaxDist=60;
   const pose=new Matrix4(),tone=new Color(),scale=new Vector3();
   let i=0;
-  for(const {x,y,z,yaw} of mounted)for(const side of [-1,1]){
-    const angle=yaw+side*Math.PI/2,size=.86+.13*Math.sin(x+z);
+  for(const {x,y,z,yaw,k} of mounted)for(const side of [-1,1]){
+    const angle=yaw+side*Math.PI/2,size=k*(.70+.10*Math.sin(x+z));
     pose.makeRotationY(angle).scale(scale.set(size,size,1))
-      .setPosition(x+.7*Math.sin(angle),y+1.46,z+.7*Math.cos(angle));
+      .setPosition(x+.7*k*Math.sin(angle),y+1.46*k,z+.7*k*Math.cos(angle));
     mesh.setMatrixAt(i,pose);
-    mesh.setColorAt(i++,tone.setHex(Math.cos(x*3.12+z)>.42?0x95b6a9:0xe3caa8));
+    mesh.setColorAt(i++,tone.setRGB(...Math.cos(x*3.12+z)>.42?[.9,1.25,1.1]:[2.1,1.6,.85]));
   }
   filterStaticInstances(mesh,.035,true,58,true);
   root.add(mesh);

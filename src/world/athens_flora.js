@@ -13,7 +13,9 @@
 //   - Organic Vertex Wind Sway (time) proportional to vertex height above ground
 //   - Per-instance color variation across all instanced species
 
+import {lyceumBuilt,lyceumGrove,lyceumLocal,lyceumSiteTrees,toRiver} from '../city/lyceum-plan.js';
 import {declareRole} from '../core/roles.js';
+import {grows} from '../plants/year.js';
 import {declareFinish} from '../materials/finish.js';
 import {openDrain,coveredDrain} from './agora-drain.js';
 import * as THREE from 'three/webgpu';
@@ -29,7 +31,7 @@ import {buildOliveStand} from './olive-stand.js';
 import {fitOliveWalks} from './olive-stand-access.js';
 import {getPbrSet,mapUrls} from '../materials/pbr_textures.js';
 import {pineFrame,pineProfiles} from './pine-canopy.js';
-import {cypressSprays,cypressStem,tuckCypressSpray,cypressProfiles,cypressFrame} from './cypress-sprays.js';
+import {cypressSprays,cypressStem,cypressBark,tuckCypressSpray,cypressProfiles,cypressFrame} from './cypress-sprays.js';
 import {gymnasiumPlanting} from './gymnasium-groves.js';
 import {summerMeadows} from './summer-meadow.js';
 import {groveUnderstory} from './grove-understory.js';
@@ -54,7 +56,8 @@ import {grandShade} from '../city/grand-plots.js';
 import {hillScrub,kinds as grownKinds,mixCourts,newStands,sortStands} from './shade-planting.js';
 import {buildIvyCurtainGeometry,buildVineCurtainGeo,ivyCurtainAtlas,mixHex,vineCurtainAtlas} from '../plants/curtains.js';
 import {clearStoaRoots} from './stoa-clearance.js';
-import {clearHouseRoots,maxTrunkRadius,plantingClearance,residentialTreeReserve,spaceTrees} from './house-clearance.js';
+import {marketPitches,stallBearings} from '../city/market-pitches.js';
+import {clearHouseRoots,clearYardWalls,maxTrunkRadius,plantingClearance,residentialTreeReserve,spaceTrees} from './house-clearance.js';
 import {slopeReserve} from '../city/peripatos-route.js';
 import {northScree} from '../city/peripatos-north.js';
 import { plantGroves } from './grove-contact.js';
@@ -413,6 +416,9 @@ export function createPhotogramFoliageMaterial(rawMat, {
   const isOliveMat = nameLow.includes('olive');
   const isPlaneMat = nameLow.includes('plane');
   declareFinish(mat, { kind: 'leaf', ...((isOliveMat || isCypressMat) && { dense: true }), ...(isOliveMat && { silver: true }), ...(hanging && { variant: 'hanging' }) });
+  // A grown tree says its species; the grass cards and the vine curtains by their names.
+  const kind=rawMat?.userData?.species??(isGrassMat?'grass':nameLow.includes('grapevines')?'vine':nameLow.includes('wildflower')?'field-flowers':null);
+  if(kind)grows(mat,kind);
   const isPineMat = nameLow.includes('pine');
   const isDryStrawMat = nameLow.includes('dry-straw');
 
@@ -1127,7 +1133,7 @@ function spawnPhotogramSpecies(root, {
           const batch=olive?mi+'-'+srcMesh.age:mi;
           // The chosen trees beside the ways also grow simpler with distance.
           heroFar=paired&&useLodForFast&&secondarySpots.length>0;
-          const geo=olive?srcMesh.geometry:srcMesh.geometry.clone();
+          let geo=olive?srcMesh.geometry:srcMesh.geometry.clone();
           if (!olive&&!srcMesh.matrixWorld.equals(new THREE.Matrix4())) {
             geo.applyMatrix4(srcMesh.matrixWorld);
           }
@@ -1138,7 +1144,7 @@ function spawnPhotogramSpecies(root, {
           const hasCanopyData=Boolean(geo.attributes.aCanopy);
           if(!isFol&&!grow&&name.startsWith('attica-planes-'))seatPlaneTwigs(geo,scanParts(geo),name);
           if(!isFol&&!grow&&name==='attica-stone-pines')seatPineRoots(geo,scanParts(geo));
-          if(!isFol&&name==='attica-cypresses')cypressStem(geo);
+          if(!isFol&&name==='attica-cypresses'){cypressStem(geo);geo=cypressBark(geo);geo.computeBoundingSphere()}
 
           // Use the same shoots to bake the far cypress profile.
           const cypress=isFol&&name==='attica-cypresses';
@@ -1164,7 +1170,7 @@ function spawnPhotogramSpecies(root, {
                 hasCanopyData,
                 isTreeCanopy: castFoliageShadow,
               })
-            : createPhotogramBarkMaterial(oliveWood?getPbrSet('bark_brown_02'):rawMat, {
+            : createPhotogramBarkMaterial(oliveWood||name==='attica-cypresses'?getPbrSet('bark_brown_02'):rawMat, {
                 name: `${name}-bark-${mi}`,
                 tint: barkTint,
                 roughness: 0.90,
@@ -1295,6 +1301,7 @@ function createGroundBotanicalAtlas(kind) {
   const rng = new RNG(`athens-card-${kind}-v5`);
 
   if (kind === 'grass') {
+    // Straw, not brass: the tint of the spot and the light through the blade add their own yellow.
     // Keep the tips inside the atlas so no blade is cut square at its edges.
     for (let i = 0; i < 68; i++) {
       const fan = rng.range(-1, 1);
@@ -1307,8 +1314,8 @@ function createGroundBotanicalAtlas(kind) {
       const g = ctx.createLinearGradient(bx, S, tx, ty);
       const dry = rng.chance(0.62);
       g.addColorStop(0, dry ? '#665031' : '#494621');
-      g.addColorStop(0.55, dry ? '#a79452' : '#7f843d');
-      g.addColorStop(1, dry ? '#d1b674' : '#acaf5d');
+      g.addColorStop(0.55, dry ? '#a0946c' : '#7c8058');
+      g.addColorStop(1, dry ? '#c9b88e' : '#a3a67a');
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.moveTo(bx - half, S);
@@ -1484,7 +1491,7 @@ function plantOats(root, name, spots, dry, swaySeed, role) {
   const geo = oatTussock(dry);
   const mat = new THREE.MeshLambertNodeMaterial({ vertexColors: true, side: THREE.DoubleSide });
   mat.name = name + '-fol-0';
-  declareFinish(mat, { kind: 'leaf' });
+  grows(declareFinish(mat, { kind: 'leaf' }),'grass');
   mat.userData.groundFlora = true;
   mat.positionNode = positionLocal.add(windOffset(.56, .025, swaySeed, true));
   const triangles = floraGeoTriCount(geo) * spots.length;
@@ -3620,10 +3627,35 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   for(const spot of gardens.trees)(stands[spot.kind]?.[0]??grown[spot.kind][1]).push(spot);
   mixCourts([olivesANoShadow,olivesBNoShadow],grown);
   for(const {x,z,kind,scale:s} of [...fieldEdgeTrees(),...gardenTrees(),...pastureTrees(),...fruitTrees(),...waysideTrees()])grown[kind][1].push({x,z,y:plantHeight(x,z)-.04,sx:s,sy:s,sz:s,yaw:x+z,kind,cr:1,cg:1,cb:.95});
+  // At the Lyceum the country's own trees give way to its buildings, tracks and walks.
+  const groveRoots=[];
+  {
+    const own=lyceumSiteTrees(),near=groveRoots;
+    for(const arr of new Set([...allTreeArrays,...Object.values(stands).flat(),...Object.values(grown).flat()]))for(let i=arr.length-1;i>=0;i--){
+      const t=arr[i];if(Math.hypot(t.x-1530,t.z+300)>240)continue;
+      if((lyceumBuilt(t.x,t.z,1.2)||toRiver(...lyceumLocal(t.x,t.z))<4)&&!own.some(o=>Math.hypot(o.x-t.x,o.z-t.z)<.05))arr.splice(i,1);else near.push(t);
+    }
+    for(const {x,z,kind,scale:s} of lyceumGrove()){
+      if(near.some(t=>Math.hypot(t.x-x,t.z-z)<4.4)||isTooCloseToWallOrRoad(x,z,1.6,11))continue;
+      const olive=/^olive/.test(kind),spot={kind,x,z,yaw:x+z,scale:s,sx:s,sy:s,sz:s,y:plantHeight(x,z)-(olive?.14:kind==='plane'?.28:.04),cr:1,cg:olive?1.3:1.02,cb:.95};
+      if(olive)spot.detailReach=60;
+      (stands[kind]?.[0]??grown[kind][1]).push(spot);near.push(spot);
+    }
+  }
   const scrubGround=plantingClearance();
-  for(const spot of hillScrub((x,z)=>atticaGround(x,z,soil),(x,z)=>scrubGround(x,z,1.5)&&!reserve(x,z,1.5,true)&&
+  for(const spot of hillScrub((x,z)=>atticaGround(x,z,soil),(x,z)=>scrubGround(x,z,1.5)&&!reserve(x,z,1.5,true)&&!lyceumBuilt(x,z,.6)&&!groveRoots.some(t=>Math.hypot(t.x-x,t.z-z)<3.6)&&
     !isInsideMonumentFootprint(x,z,4)&&!reservedAgainstTrees(x,z)&&!isAcropolisCliffOrSummit(x,z)&&!isInStreamBed(x,z,3)&&
     !isInsideDionysusPavedCourt(x,z)&&!isTooCloseToWallOrRoad(x,z,3.2,6)&&!isInsideKerameikosFarmOrKilns(x,z,3)))grown[spot.kind][1].push(spot);
+  for(const kind of grownKinds)for(const list of grown[kind])clearYardWalls(list,treeForms[kind],[...allTreeArrays,...grownKinds.flatMap(k=>grown[k])]);
+  // A stall may stand in the shade of a tall crown. No trunk comes up through
+  // its table, and no fruit tree hangs in its awning.
+  const booths=marketPitches().stalls;
+  const inBooth=(t,tall)=>booths.some(b=>{
+    const dx=t.x-b.x,dz=t.z-b.z,c=Math.cos(b.rotY),s=Math.sin(b.rotY),[w,d]=stallBearings[b.type];
+    return !tall&&Math.hypot(dx,dz)<4.2||Math.abs(dx*c-dz*s)<w/2+.6&&Math.abs(dx*s+dz*c)<d/2+.6;
+  });
+  for(const [list,tall] of [...allTreeArrays.map(l=>[l,false]),...grownKinds.flatMap(k=>grown[k].map(l=>[l,k==='plane'||k==='elm']))])
+    for(let i=list.length-1;i>=0;i--)if(inBooth(list[i],tall))list.splice(i,1);
   for(const kind of grownKinds)spawnPhotogramSpecies(root,{...scans[kind],name:'attica-'+kind,spots:grown[kind][0],noShadowSpots:grown[kind][1]});
   if(paths)root.userData.oliveAccess=fitOliveWalks([
     ['attica-olives-searsia',[...olivesA,...olivesANoShadow]],
@@ -3640,7 +3672,8 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
       const s = arr[i];
       if ((s.x > 65 && s.x < 130 && s.z > 60 && s.z < 88)
           || (s.x > 290 && s.x < 334 && s.z > 226 && s.z < 276)
-          || (s.x > 120 && s.x < 235 && s.z > 32 && s.z < 118)) {
+          || (s.x > 120 && s.x < 235 && s.z > 32 && s.z < 118)
+          || lyceumBuilt(s.x, s.z, .6)) {
         arr.splice(i, 1);
       }
     }
@@ -4458,7 +4491,11 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   plantOats(root, 'attica-hero-3d-grass-dry-straw', hero3DGrassSpots, true, 14.2, { cull: 'standing' });
 
   const farFlowerSpots = cardFlowerSpots.filter((s) => !isCloseHeroFlora(s.x, s.z));
-  const farGrassSpots = cardGrassSpots.filter((s) => !isCloseHeroFlora(s.x, s.z));
+  // The spots carry a tint for ground plants of every kind. On straw, half of it is enough.
+  const farGrassSpots = cardGrassSpots.filter((s) => !isCloseHeroFlora(s.x, s.z)).map((s) => {
+    const m = ((s.cr ?? 1) + (s.cg ?? 1) + (s.cb ?? 1)) / 3, half = (v) => m + .5 * ((v ?? 1) - m);
+    return { ...s, cr: half(s.cr), cg: half(s.cg), cb: half(s.cb) };
+  });
 
   spawnCrossedCardSpecies(root, {
     name: 'attica-maquis-cards',
@@ -4496,7 +4533,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   const blooms=fieldFlowers();
   const flowerMat=new THREE.MeshLambertNodeMaterial({vertexColors:true,side:THREE.DoubleSide});
   flowerMat.name='attic-wildflowers';
-  flowerMat.userData.groundFlora=true;
+  grows(flowerMat,'field-flowers').userData.groundFlora=true;
   flowerMat.positionNode=positionLocal.add(windOffset(.65,.035,16.3,true));
   for(const [part,geometry] of Object.entries(blooms)){
     const spots=part==='petals'?farFlowerSpots:farFlowerSpots.map(s=>({...s,cr:1,cg:1,cb:1}));
@@ -4525,9 +4562,11 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     w: 1.25,
     h: 0.68,
     nCards: 3,
-    tint: 0xe2e8be,
-    sunlitAlbedo: 0xa4b068,
-    shadowFill: 0x687246,
+    // Sun-bleached by late summer. Any yellower and light shining through turns the blades neon.
+    tint: 0xe0dccb,
+    sunlitAlbedo: 0x9f9a70,
+    shadowFill: 0x66654a,
+    transTint: 0xcfc7a2,
     crownLift: 0.20,
     ambientFill: 0.22,
     swayAmp: 0.055,
@@ -4825,8 +4864,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
         side: THREE.DoubleSide,
       });
       m.name = name;
-      declareFinish(m, { kind: 'leaf' });
-      m.userData.groundFlora = true;
+      grows(declareFinish(m, { kind: 'leaf' }),'grass').userData.groundFlora = true;
       // Gentle earth-blended root AO (0.72 -> 1.0) so low tufts merge softly into sunlit soil w/ ZERO dark spiky silhouettes!
       const hT = clamp(positionGeometry.y.mul(4.0), 0.0, 1.0);
       m.aoNode = mix(float(0.72), float(1.0), hT);

@@ -1,4 +1,5 @@
 import {corridors} from './port-roads.js';
+import {beachSurface,beachObstacles} from './zea-beach.js';
 import {ATTIC_MOLES,ATTIC_SHORE,PORT_WALL_ENDS} from './attic-coast.js';
 
 const papers='https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/GreeceContinental/';
@@ -197,6 +198,8 @@ export function portSurface(x,z,ground){
   }
   const floor=townFloor(x,z,ground);
   if(floor!==null)return floor;
+  const shore=beachSurface(x,z,ground);
+  if(shore!==null)return shore;
   const lift=townStreet(x,z);
   if(lift)return ground(x,z)+lift;
   for(const m of moles){
@@ -273,6 +276,7 @@ export function portObstacles(world){
       box(-5,v+1.25,.58,3.12,0,1.38);
     }
   }
+  beachObstacles(world);
   for(const f of PORT_FEATURES)if(f.kind==='mole'){
     const [cx,cz]=f.pts.at(-1);
     world.addCylinder({cx,cz,radius:5.8,minY:-4,maxY:f.port==='mounichia'?9:2.4,tag:'port:'+f.id});

@@ -7,16 +7,14 @@ import {kit} from './sanctuary-surface.js';
 import {coarse,aspis,lamp} from '../sculpt/wares.js';
 import {owlSeal} from './owl-mark.js';
 import {sanctuaryTrades,sized,sizedModel} from './sanctuary-kit.js';
+import {gymnasiumTrades} from './gymnasium-kit.js';
+import {workshopTrades} from './workshop-kit.js';
+import {brushed,jar,stool} from './trade-parts.js';
 
 const wood=[.20,.125,.066],pale=[.37,.265,.155],bark=[.115,.083,.055],clay=[.46,.20,.093],buff=[.52,.36,.20],soot=[.024,.021,.019],
   meat=[.30,.050,.036],fat=[.62,.45,.34],iron=[.055,.05,.047],bronze=[.30,.19,.07],lime=[.60,.57,.50],willow=[.27,.175,.078],
   rush=[.20,.175,.075],linen=[.56,.50,.38],water=[.05,.075,.07],pig=[.36,.225,.17],leaf=[.095,.16,.055],red=[.33,.07,.04],blue=[.07,.13,.24];
 
-function jar(k,x,z,h,c=clay,y=0,tip=0){
-  const r=h*.27;
-  k.turn([[0,0],[r*.42,0],[r*.5,h*.04],[r*.95,h*.36],[r,h*.55],[r*.62,h*.76],[r*.36,h*.84],[r*.38,h*.95],[r*.5,h],[r*.4,h],[r*.28,h*.86]],c,[x,y,z],[tip,0,0],12);
-  for(const s of [-1,1])k.cord([[x+s*r*.36,y+h*.92,z],[x+s*r*.92,y+h*.88,z],[x+s*r*.86,y+h*.66,z]],h*.022,c,6,4);
-}
 // A pointed transport jar leaning on its neighbours.
 function amphora(k,x,z,lean,c=buff,y=0){
   k.turn([[0,0],[.035,.05],[.12,.22],[.165,.44],[.15,.56],[.06,.66],[.05,.84],[.07,.88],[.05,.88]],c,[x,y,z],[lean,0,0],12);
@@ -25,10 +23,16 @@ function table(k,w,d,h){
   k.box(w,.045,d,pale,[0,h,0]);
   for(const x of [-1,1])for(const z of [-1,1])k.rod([x*(w/2-.08),0,z*(d/2-.07)],[x*(w/2-.1),h,z*(d/2-.09)],.025,wood);
 }
-function stool(k,x,z){
-  k.box(.38,.035,.32,pale,[x,.42,z]);
-  for(const s of [-1,1])for(const e of [-1,1])k.rod([x+s*.19,0,z+e*.15],[x+s*.13,.42,z+e*.11],.018,wood);
-}
+
+// What the two boards say, in the letters the state used in 406. The decree is
+// put together from standing formulas of the period: the opening of IG I³ 110,
+// the archon of 406/5 and the order to write it up "on a whitened board" for
+// anyone to see. The list is headed by the ten tribes, as on IG I³ 1162. No
+// real board survives, so the arrangement is conjecture.
+const posted=[
+  ['ΕΔΟΧΣΕΝ',['ΤΕΙ ΒΟΛΕΙ ΚΑΙ','ΤΟΙ ΔΕΜΟΙ ΕΠΙ','ΚΑΛΛΙΟ ΑΡΧΟΝΤ','ΟΣ ΑΝΑΓΡΑΦΣΑΙ','ΔΕ ΤΑΔΕ ΤΟΝ Γ','ΡΑΜΜΑΤΕΑ ΤΕΣ','ΒΟΛΕΣ ΕΝ ΣΑΝΙ','ΔΙΟΙ ΛΕΛΕΥΚΟ','ΜΕΝΟΙ ΚΑΙ ΚΑΤ','ΑΘΕΝΑΙ ΣΚΟΠΕ','Ν ΤΟΙ ΒΟΛΟΜΕΝ','ΟΙ']],
+  ['ΚΑΤΑΛΟΓΟΣ',['ΕΡΕΧΘΕΙΔΟΣ','ΑΙΓΕΙΔΟΣ','ΠΑΝΔΙΟΝΙΔΟΣ','ΛΕΟΝΤΙΔΟΣ','ΑΚΑΜΑΝΤΙΔΟΣ','ΟΙΝΕΙΔΟΣ','ΚΕΚΡΟΠΙΔΟΣ','ΗΙΠΠΟΘΟΝΤΙΔΟΣ','ΑΙΑΝΤΙΔΟΣ','ΑΝΤΙΟΧΙΔΟΣ']],
+];
 
 export const trades={
   butcher(k){
@@ -184,7 +188,10 @@ export const trades={
   notice(k){
     // Whitened boards where officials posted names and rules.
     for(const x of [-.75,.75])k.box(.09,1.85,.09,wood,[x,.8,0]);k.box(1.66,.08,.14,wood,[0,1.74,0]);
-    for(const x of [-.36,.36]){k.box(.66,.86,.03,lime,[x,1.22,.02]);for(let i=0;i<14;i++)k.box(.5-.08*(i%4===3),.01,.004,soot,[x-.04*(i%4===3),1.55-.05*i,.038])}
+    posted.forEach(([heading,text],b)=>{
+      const x=b?.36:-.36;k.box(.66,.86,.03,lime,[x,1.22,.02]);
+      k.as('paint',()=>{k.add(brushed([heading],x-.27,1.555,.047,k.rng),red,[0,0,.0362]);k.add(brushed(text,x-.285,1.475,.0365,k.rng),soot,[0,0,.0362])});
+    });
   },
   shields(k){
     k.box(3.2,.08,.1,wood,[0,1.5,0]);for(const x of [-1.55,0,1.55])k.box(.1,1.6,.1,wood,[x,.75,0]);
@@ -271,4 +278,4 @@ export const trades={
   },
 };
 export function tradeModel(name,variant=0){const k=kit('trade/'+name+'/'+variant);const gate=/^gateway([\d.]+)$/.exec(name);const cut=sized(name);
-  if(gate)sanctuaryTrades.gateway(k,+gate[1]);else if(cut)sizedModel(k,cut);else (trades[name]??sanctuaryTrades[name])(k);return k.done()}
+  if(gate)sanctuaryTrades.gateway(k,+gate[1]);else if(cut)sizedModel(k,cut);else (trades[name]??workshopTrades[name]??sanctuaryTrades[name]??gymnasiumTrades[name])(k);return k.done()}

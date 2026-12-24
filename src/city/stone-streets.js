@@ -98,15 +98,22 @@ function layer(){
     const T=shrink(gap+round).map(p=>at(p,0)),R=shrink(gap).map(p=>at(p,flat?.03:.052)),n=poly.length,mid=at([cx,cy],0);
     const out=q=>{const x=q[0]-mid[0],z=q[2]-mid[2],l=Math.hypot(x,z)||1;return [x/l*.62,.78,z/l*.62]};
     const lean=q=>{const o=out(q),b=flat?.1:.3;return [o[0]*b,.98,o[2]*b]};
-    const t=T.map(q=>vertex(q,lean(q),k,wear,1)),r=R.map(q=>vertex(q,out(q),dark,wear,0));
+    const t=T.map(q=>vertex(q,lean(q),k,wear,1)),r=R.map(q=>vertex(q,out(q),skirt?k.map(c=>c*.9):dark,wear,skirt?.8:0));
     let turn=0;for(let i=0;i<n;i++){const p=T[i],q=T[(i+1)%n];turn+=p[2]*q[0]-p[0]*q[2]}
     const face=(a,b,c)=>turn>0?index.push(a,b,c):index.push(a,c,b);
     for(let i=1;i<n-1;i++)face(t[0],t[i],t[i+1]);
     for(let i=0;i<n;i++){const j=(i+1)%n;face(t[i],r[i],r[j]);face(t[i],r[j],t[j])}
     if(skirt){
-      const d=k.map(c=>c*.8),side=q=>{const o=out(q),l=Math.hypot(o[0],o[2])||1;return [o[0]/l,0,o[2]/l]};
-      const a=R.map(q=>vertex(q,side(q),d,wear,0)),b=R.map(q=>vertex([q[0],q[1]-skirt,q[2]],side(q),d.map(c=>c*.8),wear,0));
-      for(let i=0;i<n;i++){const j=(i+1)%n;face(a[i],b[i],b[j]);face(a[i],b[j],a[j])}
+      // An upright is dressed stone like the tread. Only its foot is stained by earth.
+      const d=k.map(c=>c*.94),side=q=>{const o=out(q),l=Math.hypot(o[0],o[2])||1;return [o[0]/l,0,o[2]/l]};
+      // Each side is one flat hewn face, so a row of blocks reads as one riser.
+      for(let i=0;i<n;i++){
+        const p=R[i],q=R[(i+1)%n],l=Math.hypot(q[2]-p[2],q[0]-p[0])||1,o=[(q[2]-p[2])/l,0,(p[0]-q[0])/l],e=side(p);
+        if(o[0]*e[0]+o[2]*e[2]<0){o[0]*=-1;o[2]*=-1}
+        const foot=d.map(c=>c*.72),low=v=>[v[0],v[1]-skirt,v[2]];
+        const a=vertex(p,o,d,.1,.95),b=vertex(low(p),o,foot,.1,.42),u=vertex(low(q),o,foot,.1,.42),v=vertex(q,o,d,.1,.95);
+        face(a,b,u);face(a,u,v);
+      }
     }
   }
   return {slab,vertex,index,done(){

@@ -2,6 +2,7 @@ import {roadParts,isLevel,shoulderAt,vergeAt,stoneAt} from '../data/road-parts.j
 import {standable,openBelow,HIGH} from '../world/ground.js';
 import {declareRole} from '../core/roles.js';
 import {declareFinish} from '../materials/finish.js';
+import {cityPlan,oldPlan} from './city-plan.js';
 import {districtStreets} from './district-streets.js';
 import {hashString} from '../core/rng.js';
 import {fieldWidths} from './field-paths.js';
@@ -13,18 +14,21 @@ import {drainMasonry,drainWater} from '../world/agora-drain.js';
 import {suburbanVerge} from '../world/gymnasium-groves.js';
 import {atticaGround} from '../world/attica-ground.js';
 import {filterStaticInstances} from '../world/tree-batches.js';
-import {MeshBuilder,boxC} from '../arch/geom.js';
+import {MeshBuilder,boxC,vnoise3} from '../arch/geom.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
 import {addIlissosMargins,ilissosSedge} from '../world/ilissos-margins.js';
 import {seatIlissos} from '../world/ilissos-bed.js';
 import {ilissosFord} from '../world/ilissos-ford.js';
 import {eridanosBed,coveredChannel,openChannel} from '../world/eridanos-bed.js';
+import {eridanosLowWater} from '../world/eridanos-low-water.js';
+import {kitMaterial} from '../world/sanctuary-surface.js';
 import {channelJoints,portalStones,wetCourse,wetStoneRoughness} from '../world/eridanos-masonry.js';
 import {fullWidthSteps,cartwaySteps} from './gate-flights.js';
 import {sanctuaryStairs} from './agrai-ascent.js';
 import {buildAgraiBridge} from './agrai-bridge.js';
 import {agraiAbutment,ilissosCrossings,eastRingCrossing,timberFootbridge} from './agrai.js';
+import {streetFootbridges} from './street-footbridges.js';
 import { facadeGrid,lightFacade } from '../streaming/facade-light.js';
 import {westernClimb,climbStones,westernMargins} from './way-ascent.js';
 import {retainNorthRim,addNorthBank} from './peripatos-north.js';
@@ -32,8 +36,10 @@ import { koileSurface } from './koile.js';
 import { marbleRepairs } from './marble-workers.js';
 import { cartOffset, HALF_TRACK } from './cart-routes.js';
 import {tripodBowl,tripodLeg} from './tripod-bronze.js';
-import {streetDedications} from './choregic-sites.js';
+import {streetDedications,tribes} from './choregic-sites.js';
 import {tripodImage} from '../world/small-places.js';
+import {inscription} from '../sculpt/relief-letters.js';
+import {RNG} from '../core/rng.js';
 import {dressedTread,retainingStone,slopeSurface,shelfPath,shelfOffset,stoneObstacle} from './peripatos-stone.js';
 import {tripodsLanding} from './tripods-landing.js';
 import {slopeWalks,slopeWalls,slopeFlights} from './peripatos-route.js';
@@ -1146,8 +1152,11 @@ function buildOffsetVergeRibbonGeometry(pts, {
 
     const inner=innerOffset+(profile ? (roadWidthAt(profile,x,z)-profile.width)*.5 : 0);
     const o0 = side * inner;
-    const o1 = side * (inner + vergeWidth * 0.28);
-    const o2 = side * (inner + vergeWidth);
+    // A run ends in a point against the road's edge. Cut square across, its
+    // soil and herbs drew a ruler line over the ground at every junction.
+    const spread = vergeWidth * (dense.length > 2 && (i === 0 || i === dense.length - 1) ? .04 : 1);
+    const o1 = side * (inner + spread * 0.28);
+    const o2 = side * (inner + spread);
     const x0 = x + rx * o0, z0 = z + rz * o0;
     const x1 = x + rx * o1, z1 = z + rz * o1;
     const x2 = x + rx * o2, z2 = z + rz * o2;
@@ -1210,12 +1219,15 @@ function buildRoadVergeStrips(vergeMat) {
     'phaleron_road', 'south_gate_road', 'itonian_road', 'eriai_road', 'northeast_road', 'melitides_road',
     'academy_road', 'lyceum_ground_road', 'peiraic_road',
   ];
+  // Where a street of a quarter comes in, carts turn: no strip of herbs crosses its mouth.
+  const paved=fantasy||oldPlan?[]:cityPlan().streets.map(({pts,width})=>({pts,width}));
   for (const id of vergeRoadIds) {
     const road = ANCIENT_ROADS.find((r) => r.id === id);
     if (!road) continue;
     const pts = roadTrace(road);
     const otherRoads = [
       ...ANCIENT_ROADS.filter((r) => r.id !== id && !r.interurban),
+      ...paved,
       // Exclude Eridanos & Ilissos stream channels so NO road curb ever slices diagonally across riverbanks (W01!)
       { width: ANCIENT_STREAMS.eridanos.width + 2.8, pts: ANCIENT_STREAMS.eridanos.pts },
       { width: ANCIENT_STREAMS.ilissos.width + 2.8, pts: ANCIENT_STREAMS.ilissos.pts },
@@ -1515,6 +1527,7 @@ function buildRoadCurbs(kerbMat) {
     'acharnian_road', 'lyceum_road', 'olympieion_road', 'delphinion_road', 'phaleron_road', 'south_gate_road', 'itonian_road',
     'eriai_road', 'northeast_road', 'melitides_road',
   ];
+  const paved=fantasy||oldPlan?[]:cityPlan().streets.map(({pts,width})=>({pts,width:Math.max(.5,width-1.6)}));
   for (const id of curbedRoadIds) {
     const road = ANCIENT_ROADS.find((r) => r.id === id);
     if (!road) continue;
@@ -1524,6 +1537,8 @@ function buildRoadCurbs(kerbMat) {
     const otherRoads = [
       ...ANCIENT_ROADS.filter((r) => r.id !== id && !r.interurban),
       ...(isPeripatos?[dionysusPassage]:[]),
+      // The kerb and the gutter stop where a paved street of the quarter comes in.
+      ...paved,
       // The ox team turns here before the gate and swings over the edge.
       ...(id==='street_of_marble_workers'?[{width:2.4,pts:[[-939,-429.3],[-931.5,-429.3]]}]:[]),
       // Exclude Eridanos & Ilissos stream channels so NO road curb ever slices diagonally across riverbanks (W01!)
@@ -2240,12 +2255,29 @@ function straightRuns(run){
   return [...straightRuns(run.slice(0,i+1)),...straightRuns(run.slice(i))];
 }
 
+// The steps are cut from the same limestone as the paved lanes and are drawn
+// with its shader (street-surface.js): a tone for every block, rubbed treads,
+// earth against the foot of each riser.
+function stoneOfSteps(g){
+  const uv=g.attributes.uv,chart=g.attributes.stepProfile,n=uv.count,color=new Float32Array(3*n),wear=new Float32Array(2*n);
+  for(let i=0;i<n;i++){
+    // `down` is the drop below the tread: 0 on top, 6 mm at the arris.
+    const cut=chart.getX(i)||chart.getY(i)||chart.getZ(i),down=chart.getY(i),block=cut?Math.floor(uv.getY(i)*1.74):0;
+    const h=Math.abs(Math.sin(block*12.9898+3.1)*43758.5453)%1,w=Math.abs(Math.sin(block*4.1414+1.7)*23421.631)%1,v=.84+.32*h;
+    color.set([.41*v*(1.02+.05*w),.352*v,.272*v*(1.02-.10*w)],3*i);
+    wear[2*i]=down>.1?.05:.62;wear[2*i+1]=down>.1?.40:down>.003?.80:1;
+  }
+  g.setAttribute('color',new THREE.BufferAttribute(color,3));
+  g.setAttribute('uv',new THREE.BufferAttribute(wear,2));
+  return declareFinish(new THREE.MeshStandardMaterial({name:'stone:street-steps',vertexColors:true,roughness:.86}),{kind:'stone',variant:'streetStone',tinted:true});
+}
+
 /**
  * Build continuous, grounded, strictly ergonomic weathered-limestone stair flights (`0.17–0.20m` risers ×
  * `0.34–0.42m` treads, `-0.85m` cheek curbs, smooth flush entry/exit landings) on every sloped city street
  * (Peripatos, Melite, Koile, South Slope, Acropolis approaches), strictly clear of road junctions!
  */
-function buildSteepRoadStairs(kerbMat,roads) {
+function buildSteepRoadStairs(roads) {
   const g = new THREE.Group();
   g.name = 'athens-steep-road-stairs';
   const flightGeos = [];
@@ -2334,7 +2366,7 @@ function buildSteepRoadStairs(kerbMat,roads) {
       new Float32Array(4*geometry.attributes.position.count),4));
   }
   const merged = flightGeos.length === 1 ? flightGeos[0] : mergeGeometries(flightGeos, false);
-  const mesh = new THREE.Mesh(merged, kerbMat);
+  const mesh = new THREE.Mesh(merged, stoneOfSteps(merged));
   mesh.name = 'athens-steep-road-stairs-mesh';
   declareRole(mesh,{runs:'strip'});
   mesh.userData.surveyLift = 3; // includes treads on the retained northern rim
@@ -2955,15 +2987,22 @@ function appendLysikratesChoregicShrine(marbleParts, trimParts, bronzeParts, gol
 }
 
 /** Append an articulated classical marble Choregic pedestal (stepped crepidoma, pilasters, dentils, cornice & bronze tripod). */
-function appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, x, y, z, yaw = 0, extraDrop = 0, prize = false, image = false) {
+function appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, x, y, z, yaw = 0, extraDrop = 0, prize = false, image = false, k = 1) {
+  // Stones of other years and quarries: white, honey-coloured or grey.
+  const age=prize?null:[[1,.97,.92],[.96,.87,.72],[.80,.79,.75],[.99,.92,.82],[.88,.83,.74]][Math.abs(Math.round(x*3.1+z*1.7))%5];let block=0;
+  const dressed=g=>{
+    if(k!==1)g.scale(k,k,k);
+    if(age){const v=.94+.10*((block++*.618)%1),n=g.attributes.position.count,c=new Float32Array(3*n);for(let i=0;i<3*n;i++)c[i]=age[i%3]*v;g.setAttribute('color',new THREE.BufferAttribute(c,3))}
+    return g;
+  };
   const pushM = (geo) => {
-    const g = geo.index ? geo.toNonIndexed() : geo;
+    const g = dressed(geo.index ? geo.toNonIndexed() : geo);
     if (yaw) g.rotateY(yaw);
     g.translate(x, y, z);
     marbleParts.push(g);
   };
   const pushT = (geo) => {
-    const g = geo.index ? geo.toNonIndexed() : geo;
+    const g = dressed(geo.index ? geo.toNonIndexed() : geo);
     if (yaw) g.rotateY(yaw);
     g.translate(x, y, z);
     trimParts.push(g);
@@ -3024,7 +3063,7 @@ function appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, 
   pushM(chBoxP(1.76, 0.18, 1.76, 0.022, 2).translate(0, 2.54, 0));
   pushT(chBoxP(1.36, 0.12, 1.36, 0.018, 2).translate(0, 2.68, 0));
 
-  appendSculptedBronzeTripod(bronzeParts, goldParts, x, y + 2.74, z, 0.92, prize, image);
+  appendSculptedBronzeTripod(bronzeParts, goldParts, x, y + 2.74*k, z, 0.92*k, prize, image);
 }
 
 // Keep the main dedication in object space for Blender and the street.
@@ -3066,7 +3105,9 @@ export function tripodSites(terrain = heightAt) {
     // Seat crepidoma snugly at street grade while extending solid foundation deeply below downhill outer corner (ZERO G05 undercut!)
     const y = Math.min(yC - 0.04, yMin + 0.30);
     const extraDrop = Math.max(1.15, (y - yMin) + 1.45);
-    return {x,y,z,yaw,shrine,extraDrop,prize};
+    // Each victor spent what he liked: no two stand equally high.
+    const k = prize||shrine ? 1 : .76+.24*Math.abs(Math.sin(x*5.17+z*2.39));
+    return {x,y,z,yaw,shrine,extraDrop:extraDrop/k,prize,k};
   });
 }
 
@@ -3086,7 +3127,8 @@ function buildStreetOfTheTripods(frontLight) {
   const bronzeParts = [];
 
   let plain = 0;
-  for (const {x,y,z,yaw,shrine,extraDrop,prize} of tripodSites()) {
+  const words=[],who=new RNG('street dedications');
+  for (const {x,y,z,yaw,shrine,extraDrop,prize,k} of tripodSites()) {
     if (shrine) {
       appendLysikratesChoregicShrine(marbleParts, trimParts, bronzeParts, goldParts, x, y, z, yaw, extraDrop);
     } else if(prize) {
@@ -3106,19 +3148,29 @@ function buildStreetOfTheTripods(frontLight) {
       }
     } else {
       const image = plain++ % 2 === 0;   // under every second bowl a figure of bronze
-      appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, x, y, z, yaw, extraDrop, false, image);
-      if (image) tripodImage(plain >> 1, {x,y,z,yaw});
+      appendChoregicPedestal(marbleParts, trimParts, bronzeParts, goldParts, x, y, z, yaw, extraDrop, false, image, k);
+      if (image) tripodImage(plain >> 1, {x,y,z,yaw,k});
+      // The tribe that won and with which chorus, in red letters on the crown.
+      const text=who.pick(tribes)+' ΕΝΙΚΑ '+who.pick(['ΠΑΙΔΩΝ','ΑΝΔΡΩΝ']);
+      words.push(inscription(text,[0,2.54*k,.8806*k,1.5*k,.105*k],{attic:true}).rotateY(yaw).translate(x,y,z));
     }
   }
+  if(words.length){
+    const red=new THREE.MeshStandardMaterial({name:'Tripods · letters',color:0x8f3f2e,roughness:.88,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6});red.userData.keepShader=true;
+    const text=new THREE.Mesh(mergeGeometries(words),red);text.name='tripods-dedications';declareRole(text,{front:'none',sector:50});
+    text.castShadow=text.userData.castShadow=false;text.userData.walkable=false;text.receiveShadow=true;g.add(text);
+  }
+  const toned=parts=>{for(const p of parts)if(!p.attributes.color)p.setAttribute('color',new THREE.BufferAttribute(new Float32Array(3*p.attributes.position.count).fill(1),3));return parts};
+  const stone=marble.clone(),trimStone=trimMarble.clone();stone.vertexColors=trimStone.vertexColors=true;
   if (marbleParts.length) {
-    const mMesh = new THREE.Mesh(mergeGeometries(marbleParts, false), marble);
+    const mMesh = new THREE.Mesh(mergeGeometries(toned(marbleParts), false), stone);
     mMesh.name = 'tripods-choregic-marble';
     declareRole(mMesh,{shadow:'always',sector:50});
     mMesh.receiveShadow = true;
     g.add(mMesh);
   }
   if (trimParts.length) {
-    const tMesh = new THREE.Mesh(mergeGeometries(trimParts, false), trimMarble);
+    const tMesh = new THREE.Mesh(mergeGeometries(toned(trimParts), false), trimStone);
     tMesh.name = 'tripods-choregic-trim';
     declareRole(tMesh,{shadow:'always',sector:50});
     tMesh.receiveShadow = true;
@@ -3341,8 +3393,8 @@ function buildStreamBridges(street,vergeMat) {
   // An interpretive timber crossing on the open reach, separate from the
   // Panathenaic road. Locate it from the river axis and allow room to step
   // down beside the existing road curb on the south bank.
-  {
-    const {x:bx,z:bz,yaw,ground:grade,bank,end,half}=timberFootbridge(heightAt);
+  // The planned streets that meet the stream are carried over in the same way.
+  function footbridge({x:bx,z:bz,yaw,ground:grade,bank,end,half}){
     // Carry the beams on stone seats over the highest bank coping.
     let seat=grade(0,0)+.89;
     for(const side of [-1,1])for(const x of [-half,0,half])
@@ -3366,15 +3418,21 @@ function buildStreamBridges(street,vergeMat) {
         .translate(0,(seat+bottom)*.5,side*bank),bx,0,bz,yaw);
       // Seven tread blocks and the deck provide eight low rises. Calculate
       // each flight from its own landing, preserving the open water below.
-      const tread=.34, low=grade(0,landing+side*7*tread);
-      for(let j=1;j<=7;j++){
+      const tread=.34;
+      let steps=7,low=grade(0,landing+side*7*tread);
+      while(steps<11&&(deck-low)/(steps+1)>.2)low=grade(0,landing+side*++steps*tread);
+      for(let j=1;j<=steps;j++){
         const z=landing+side*(j-.5)*tread;
-        const top=deck+(low-deck)*j/8;
+        const top=deck+(low-deck)*j/(steps+1);
         const foot=grade(0,z)-.21;
         pushPart(stoneParts,new RoundedBoxGeometry(half*2+.04,top-foot,tread+.05,2,.018)
           .translate(0,(top+foot)*.5,z-side*.025),bx,0,bz,yaw); // each tucks under the next
       }
     }
+    return timber;
+  }
+  {
+    const timber=footbridge(timberFootbridge(heightAt)),spans=streetFootbridges(atticaGround).flatMap(footbridge);
     const {map,normalMap,roughnessMap}=getPbrSet('rough_wood');
     const timberMat=new THREE.MeshStandardNodeMaterial({
       map,normalMap,roughnessMap,roughness:.96,vertexColors:true,
@@ -3385,6 +3443,12 @@ function buildStreamBridges(street,vergeMat) {
     span.userData.walkable=true;openBelow(span).userData.tread='wood';
     span.receiveShadow=true;
     g.add(span);
+    if(spans.length){
+      const more=new THREE.Mesh(mergeGeometries(spans,false),timberMat);
+      more.name='eridanos-street-footbridges';declareRole(more,{front:'opening'});
+      more.userData.walkable=true;openBelow(more).userData.tread='wood';
+      more.receiveShadow=true;g.add(more);
+    }
     const feet=[];
     for(const [river,axes] of [['eridanos',[RING_CROSSING,eastRingCrossing]],['ilissos',ilissosCrossings]]){
       const decks=[],ramps=[];
@@ -3490,26 +3554,39 @@ function buildRoadMilestones() {
     }
   }
   if (!spots.length) return g;
+  // One at every second station: a stone at each looked like a railing.
+  spots.splice(0,spots.length,...spots.filter((_,i)=>i%2===0));
 
-  // Use one bed level for each joint. Omit the hidden faces where
-  // an inset course meets the wider stone above or beneath it.
-  const courses=[
-    [.66,.56,-.30,.22,.014],
-    [.42,.34,.22,1.55,.008,{bottom:false,top:false}],
-    [.54,.44,1.55,1.69,.011],
-    [.36,.28,1.69,1.80,.007,{bottom:false}],
-  ];
-  const pillar=new MeshBuilder();
-  for(const [w,d,lo,hi,b,faces] of courses)boxC(pillar,0,(lo+hi)/2,0,w,hi-lo,d,b,null,faces);
-  g.userData.stoneObstacles=spots.flatMap(({x,y,z,rotY})=>courses.map(([w,d,lo,hi])=>({
-    cx:x,cz:z,rotY,halfW:w/2,halfD:d/2,minY:y+lo,maxY:y+hi,
-    tag:'prop:road-horos',blocksCamera:false,
-  })));
-  // Each shaft is cut from a single stone. The kerb material draws
-  // additional 52 cm masonry joints across its face.
-  const geo=pillar.geometry();
+  // Boundary stones of the public roads: a slab of marble, rough where it
+  // goes into the ground, with a few words on the smoothed upper part, like
+  // those of the Agora and of the Sacred Way (IG I3 1087-1096). Each has been
+  // knocked by hubs and has settled a little.
+  const shape=new THREE.BoxGeometry(1,1,1,5,12,3).toNonIndexed(),p=shape.attributes.position;
+  const half=y=>.172-.016*y;
+  for(let i=0;i<p.count;i++){
+    const u=2*p.getX(i),v=p.getY(i)+.5,w=2*p.getZ(i),y=-.32+v*1.42,rough=1-THREE.MathUtils.smoothstep(y,.16,.30);
+    const edge=Math.max(0,Math.abs(u)-.55)*Math.max(0,Math.abs(w)-.3),n=vnoise3(u*2.2+7,y*5,w*2+3)-.5,chip=Math.max(0,vnoise3(u*3+1,y*8,w*3)-.56);
+    const shell=1+rough*(.10+.16*n)-.42*edge*(.25+chip*3.2);
+    // The top is a low, worn gable.
+    p.setXYZ(i,u*half(y)*shell,y-(v>.99?.028*u*u+.05*chip:0),w*.092*(1+rough*(.16+.5*n))*(1-.12*edge));
+  }
+  shape.computeVertexNormals();
+  g.userData.stoneObstacles=spots.map(({x,y,z,rotY})=>({
+    cx:x,cz:z,rotY,halfW:.18,halfD:.10,minY:y-.32,maxY:y+1.10,tag:'prop:road-horos',blocksCamera:false,
+  }));
+  const geo=shape;
+  geo.deleteAttribute('uv');
+  // Rubbed arrises, as the stone kit marks them (arch/geom.js).
+  const aux=new Float32Array(4*p.count);
+  for(let i=0;i<p.count;i++){const y=p.getY(i);aux[4*i+1]=Math.abs(p.getX(i))>half(y)*.86||y>1.06?1:0}
+  geo.setAttribute('aux',new THREE.BufferAttribute(aux,4));
   ensureStoneUV(geo);
-  const stone=marbleMaterial({variant:'pentelic',tint:0xcabca4,roughness:.86,coursing:0,weatheredTrim:true});
+  const stone=marbleMaterial({variant:'pentelic',tint:0xbdb09a,roughness:.90,coursing:0,weatheredTrim:true});
+  const red=new THREE.MeshStandardMaterial({name:'Road stones · letters',color:0x74382b,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6});red.userData.keepShader=true;
+  const text=inscription(['ΗΟΡΟΣ','ΤΕΣ','ΗΟΔΟ'],[0,.80,.0935,.27,.25],{attic:true});
+  const words=new THREE.InstancedMesh(text,red,spots.length);words.name='athens-horoi-milestones-letters';
+  declareRole(words,{front:'none'});words.userData.staticPlacements=true;words.userData.walkable=false;words.userData.streetDetailMaxDist=34;
+  words.castShadow=words.userData.castShadow=false;words.receiveShadow=true;
   const im = new THREE.InstancedMesh(geo, stone, spots.length);
   im.name = 'athens-horoi-milestones-im';
   im.userData.staticPlacements=true;
@@ -3518,13 +3595,14 @@ function buildRoadMilestones() {
   for (let i = 0; i < spots.length; i++) {
     const s = spots[i];
     dummy.position.set(s.x, s.y, s.z);
-    dummy.rotation.set(0, s.rotY, 0);
-    dummy.scale.set(1, 1, 1);
+    const r=Math.sin(s.x*12.9898+s.z*78.233)*43758.5453,f=r-Math.floor(r);
+    dummy.rotation.set(.05*(f-.5), s.rotY, .07*(((f*7.3)%1)-.5));
+    dummy.scale.set(.94+.12*((f*3.7)%1), .90+.16*((f*5.1)%1), 1);
     dummy.updateMatrix();
-    im.setMatrixAt(i, dummy.matrix);
+    im.setMatrixAt(i, dummy.matrix);words.setMatrixAt(i,dummy.matrix);
   }
-  im.instanceMatrix.needsUpdate = true;
-  g.add(im);
+  im.instanceMatrix.needsUpdate = words.instanceMatrix.needsUpdate = true;
+  g.add(im,words);
   return g;
 }
 
@@ -3879,7 +3957,7 @@ function buildAgoraStonePathsAndRunnels(ceremonialMat, kerbMat) {
   // The paths across the square were earth and gravel, worn by feet. They
   // are drawn with the soil in civic-ground.js. Stone lines only the drain.
   const {channel,covers}=drainMasonry();
-  for(const [name,geo,tint] of [['agora-great-drain-stone',channel,0x9d9a92],['agora-great-drain-covers',covers,0xd2bd90]]){
+  for(const [name,geo,tint] of [['agora-great-drain-stone',channel,0x9d9a92],['agora-great-drain-covers',covers,0xb8a888]]){
     const drain=new THREE.Mesh(geo,marbleMaterial({variant:'poros',tint,vertexColors:true}));
     drain.name=name;
     drain.castShadow=drain.userData.castShadow=false;
@@ -4076,7 +4154,7 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
   root.add(buildTripodsAndPeripatosCurbBlocks(kerbMat));
   root.add(buildAgoraPerimeterPaving(mats.ceremonial, kerbMat, earthPlazaMat));
   const peripatosTerrace = buildSouthSlopePeripatosTerrace(mats.ceremonial, kerbMat);
-  const steepRoadStairs = buildSteepRoadStairs(kerbMat,root);
+  const steepRoadStairs = buildSteepRoadStairs(root);
   root.add(peripatosTerrace);
   root.add(steepRoadStairs);
   addNorthBank(root,northBank,kerbMat,peripatosTerrace.userData.stoneObstacles);
@@ -4110,17 +4188,25 @@ export function buildAthensRoadsAndWaterworks(frontLight=null, {tripodsSurfaceOn
     if (eastGeos.length) {
       const meshE = new THREE.Mesh(eastGeos.length === 1 ? eastGeos[0] : mergeGeometries(eastGeos, false), eriEastMat);
       meshE.name = 'stream-eridanos-east';
-      declareRole(meshE,{water:'river'});
+      declareRole(meshE,{water:'river'});meshE.userData.mirrorReach=48; // a hand of silty water far off mirrors nothing
       meshE.castShadow = false; meshE.userData.castShadow = false; meshE.receiveShadow = false; meshE.userData.receiveShadow = false;
       root.add(meshE);
     }
     if (westGeos.length) {
       const meshW = new THREE.Mesh(westGeos.length === 1 ? westGeos[0] : mergeGeometries(westGeos, false), eriWestMat);
       meshW.name = 'stream-eridanos-west';
-      declareRole(meshW,{water:'river'});
+      declareRole(meshW,{water:'river'});meshW.userData.mirrorReach=48; // a hand of silty water far off mirrors nothing
       meshW.castShadow = false; meshW.userData.castShadow = false; meshW.receiveShadow = false; meshW.userData.receiveShadow = false;
       root.add(meshW);
     }
+  }
+
+  // Silt, pebbles and steps along the low stream, in the stone they share with the sanctuaries.
+  for(const {geometry,at} of eridanosLowWater().chunks){
+    const bank=new THREE.Mesh(geometry,kitMaterial());bank.position.set(...at);bank.name='eridanos:low-water banks';
+    bank.castShadow=bank.userData.castShadow=false;bank.receiveShadow=true;
+    Object.assign(bank.userData,{walkable:false,streetDetailMaxDist:170,noMerge:true,interpretation:'Late-summer banks and drawing steps: conjectural.'});
+    declareRole(bank,{front:'none',mirrored:false});root.add(bank);
   }
 
   // 2. Pastoral Ilissos River (W07): live GPU planar reflector reflecting REAL opposite-bank cypresses, plane trees & hillside!

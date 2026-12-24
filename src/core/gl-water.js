@@ -6,6 +6,7 @@ import { seaDepthTexture, waterFinish, waterKind } from './gl-water-finish.js';
 import { atticaGround } from '../world/attica-ground.js';
 import { getCoreGrid } from '../world/athens_heightfield.js';
 import { roleOf } from './roles.js';
+import { sphereInWorld } from './still-matrices.js';
 
 const up = new THREE.Vector3(0, 1, 0);
 const plane = new THREE.Plane(), clip = new THREE.Vector4(), corner = new THREE.Vector4();
@@ -206,12 +207,12 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
   };
   const stats = { captures:0, active:false, source:null, level:null, width:0, height:0, calls:0, triangles:0 };
   const vp = new THREE.Matrix4(), localVP = new THREE.Matrix4(), inverse = new THREE.Matrix4();
-  const frustum = new THREE.Frustum(), box = new THREE.Box3(), sphere = new THREE.Sphere();
+  const frustum = new THREE.Frustum(), box = new THREE.Box3(), ball = new THREE.Sphere();
   const eye = new THREE.Vector3(), local = new THREE.Vector3(), point = new THREE.Vector3();
   const waterPlane = new THREE.Plane(), hit = new THREE.Vector3(), anchor = new THREE.Vector3();
   const lastEye = new THREE.Vector3(), lastOrigin = new THREE.Vector3(), lastDir = new THREE.Vector3();
   const direction = new THREE.Vector3();
-  let active, elapsed = 0, rendering = false, disposed = false;
+  let active, elapsed = 0, late = 1/60, rendering = false, disposed = false;
 
   function register(mesh) {
     if (disposed || !mesh.isMesh) return false;
@@ -228,7 +229,8 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
     const depths = reaches && getCoreGrid().data && channelDepths(geometry,atticaGround);
     const profiled = depths ? geometry.clone().setAttribute('channelDepth',depths) : null;
     if (profiled) mesh.geometry = profiled;
-    surfaces.set(mesh,{mesh,kind,source,reaches,geometry,profiled,cast:mesh.castShadow,receive:mesh.receiveShadow});
+    const entry={mesh,kind,source,reaches,geometry,profiled,cast:mesh.castShadow,receive:mesh.receiveShadow,unseen:0,query:null,drew:false};
+    surfaces.set(mesh,entry);watch(entry);
     // The ribbon's first pair spans the banks. U covers the width and V
     // advances once per ten metres, even in disconnected Eridanos runs.
     const width = reaches?.length ? reaches[0].triangle.a.distanceTo(reaches[0].triangle.b) : 0;
@@ -239,6 +241,7 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
       finishes.set(key,material);
     }
     mesh.material = finishes.get(key);
+    if (gl?.beginQuery && !mesh.renderOrder && !mesh.material.transparent) mesh.renderOrder = 1;
     mesh.castShadow = false;
     mesh.receiveShadow = kind !== 'sea';
     return true;
@@ -261,7 +264,7 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
       const {geometry,matrixWorld} = mesh;
       if (!geometry.boundingBox) geometry.computeBoundingBox();
       box.copy(geometry.boundingBox).applyMatrix4(matrixWorld);
-      const limit = reaches ? 115 : 46;
+      const limit = mesh.userData.mirrorReach ?? (reaches ? 115 : 46);
       if (box.distanceToPoint(eye) > Math.min(limit,distance) ||
           !frustum.intersectsBox(box)) continue;
       if (!reaches) {
@@ -294,7 +297,9 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
     return best;
   }
 
-  function capture(isSea) {
+  // The same thing takes another time in the mirror than in the picture, so its pieces have names of their own.
+  const mirrorNames = new Map(), mirrorName = k => { let n = mirrorNames.get(k); if (!n) mirrorNames.set(k, n = 'mirror ' + k); return n; };
+  function* capture(isSea) {
     const previous = renderer.getRenderTarget();
     const face = renderer.getActiveCubeFace(), mip = renderer.getActiveMipmapLevel();
     const {autoUpdate,needsUpdate} = renderer.shadowMap, xr = renderer.xr.enabled;
@@ -322,7 +327,7 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
         if (!obj.isMesh || obj.children.length) return;
         const bounds = obj.isInstancedMesh ? obj.boundingSphere : obj.geometry.boundingSphere;
         if (!bounds) return;
-        sphere.copy(bounds).applyMatrix4(obj.matrixWorld);
+        const sphere = obj._stood ? sphereInWorld(obj) : ball.copy(bounds).applyMatrix4(obj.matrixWorld);
         const distance = sphere.center.distanceTo(eye);
         if (distance - sphere.radius > (isSea ? 2600 : 140) ||
             (distance > 21 && sphere.radius < distance*(isSea ? .003 : .007))) {
@@ -330,6 +335,8 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
           obj.visible = false;
         }
       });
+      // A pause may come between two things (between.js); what is hidden here stays so until the mirror is done.
+      yield 'mirror';
       renderer.shadowMap.autoUpdate = renderer.shadowMap.needsUpdate = false;
       renderer.xr.enabled = false;
       renderer.setRenderTarget(target);
@@ -339,7 +346,8 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
       const triangles = renderer.info?.autoReset ? 0 : counts?.triangles;
       // The same limit inside batches that span the city.
       mirror.userData.reach = isSea ? undefined : 140;
-      renderer.render(scene, mirror);
+      if (renderer.renderSteps) for (const next of renderer.renderSteps(scene, mirror)) yield mirrorName(next);
+      else renderer.render(scene, mirror);
       if (counts) {
         stats.calls = counts.calls - calls;
         stats.triangles = counts.triangles - triangles;
@@ -371,8 +379,41 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
     uniforms.uWaterSkyRotation.value.setFromMatrix4(inverse.makeRotationFromEuler(scene.backgroundRotation)).transpose();
   }
 
+  // Water behind a house needs no mirror. The card counts whether a drop of it
+  // showed in the last pictures; drawn after the solid things, it knows.
+  const gl = renderer.getContext?.();
+  function watch(entry) {
+    const {mesh} = entry, {onBeforeRender,onAfterRender} = mesh;
+    if (!gl?.beginQuery || mesh.isInstancedMesh) return;
+    let open = false;
+    mesh.onBeforeRender = function (r,s,eyeNow,...rest) {
+      onBeforeRender.call(this,r,s,eyeNow,...rest);
+      if (eyeNow !== camera) return;
+      entry.drew = true;
+      if (entry.query || open) return;
+      entry.query = gl.createQuery();
+      gl.beginQuery(gl.ANY_SAMPLES_PASSED,entry.query);
+      open = true;
+    };
+    mesh.onAfterRender = function (...rest) {
+      if (open) { gl.endQuery(gl.ANY_SAMPLES_PASSED); open = false; }
+      onAfterRender.apply(this,rest);
+    };
+  }
+  function hiddenWater(entry) {
+    if (!gl?.beginQuery || entry.mesh.isInstancedMesh) return false;
+    if (entry.query && gl.getQueryParameter(entry.query,gl.QUERY_RESULT_AVAILABLE)) {
+      entry.unseen = gl.getQueryParameter(entry.query,gl.QUERY_RESULT) ? 0 : entry.unseen+1;
+      gl.deleteQuery(entry.query);
+      entry.query = null;
+    } else if (!entry.query && !entry.drew) entry.unseen++;
+    entry.drew = false;
+    return entry.unseen > 2;
+  }
+
   // `busy` says that this frame also redraws the shadow map.
-  function update(dt = 0, busy = false) {
+  function update(dt, busy) { for (const _ of steps(dt, busy)); }
+  function* steps(dt = 0, busy = false) {
     if (disposed || rendering || !surfaces.size || pass.hold) return;
     stats.calls = stats.triangles = 0;
     stats.waiting = false;
@@ -385,22 +426,26 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     const best = closestWater();
     if (!best) return reset();
+    if (hiddenWater(best.entry)) { stats.behind = true; return reset(); }
+    stats.behind = false;
     // Let post.render() allocate sun.shadow.map with a comparison depth format
     // before the first planar reflection pass suppresses shadow updates (Three.js r185
     // setValueT1Array leaves emptyShadowTexture without compareFunction).
     if (sun?.castShadow && renderer.shadowMap.enabled && !sun.shadow.map) return reset();
     const [width, height] = targetSize();
     const movement = eye.distanceTo(lastEye), turn = direction.dot(lastDir);
-    const interval = movement < .006 && turn > .99999 ? 1/6 : best.range > 35 ? 1/12 : 1/24;
+    // The mirror is a second drawing of the city. While frames come late it is drawn half as often, and where the processor cannot keep up a quarter as often: the last one is laid over the water as it was seen then.
+    late += (Math.min(dt,.1)-late)*.06;
+    const interval = (movement < .006 && turn > .99999 ? 1/6 : best.range > 35 ? 1/12 : 1/24)*(late > .028 ? 4 : late > .0186 ? 2 : 1);
     if (active === best.entry && lastOrigin.equals(origin) &&
-        width === target.width && height === target.height && turn > .99 && movement < .4 &&
+        width === target.width && height === target.height && turn > (late > .028 ? .97 : .99) && movement < (late > .028 ? 1.2 : late > .0186 ? .8 : .4) &&
         Math.abs(stats.level-best.level) < .08 && elapsed < interval) return;
     // Never both in one frame. The engine leaves the next one to the mirror.
     if (busy) { stats.waiting = true; return; }
     fitChannelPlane(best.entry,waterPlane,anchor,eye,direction);
     if (!mirrorWaterCamera(camera,mirror,waterPlane)) return reset();
     if (target.width !== width || target.height !== height) target.setSize(width,height);
-    capture(best.entry.kind === 'sea');
+    yield* capture(best.entry.kind === 'sea');
     active = best.entry;
     elapsed = 0;
     lastEye.copy(eye); lastDir.copy(direction); lastOrigin.copy(origin);
@@ -626,6 +671,6 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
     finishes.clear();
   }
   // While `hold` is set the water shows the sky only.
-  const pass = { register, update, reset, warmTarget, warmShaders, dispose, stats, hold: false };
+  const pass = { register, update, steps, reset, warmTarget, warmShaders, dispose, stats, hold: false };
   return pass;
 }

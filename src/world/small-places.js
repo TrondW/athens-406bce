@@ -123,6 +123,6 @@ export function setSmith({x,y,z,rotY},i){
 // Some prize tripods stand over an image: so did those of Amyklai, some of them older, some from the spoils of Aigospotamoi (Paus. 3.18.7-8);
 // Praxiteles' satyr stood in this street (1.20.1). Which god stood under which here is ours.
 const under=['br-nike','br-dancer','br-apollo','br-herakles','br-athena','br-hermes'];
-export const tripodImage=(i,{x,y,z,yaw})=>place(under[i%under.length],{x,y:y+2.74,z,ry:yaw+(i%3-1)*.12,tall:.80,worn:.15+.1*(i%4)});
+export const tripodImage=(i,{x,y,z,yaw,k=1})=>place(under[i%under.length],{x,y:y+2.74*k,z,ry:yaw+(i%3-1)*.12,tall:.80*k,worn:.15+.1*(i%4)});
 // Gilded images of Pallas went to sea with the Athenian fleet (Ar. Ach. 547).
 export const setPalladion=m=>{const e=m.elements,[x,y,z]=[.62,2.32,-14.1];place('gl-palladion',{x:e[12]+e[0]*x+e[4]*y+e[8]*z,y:e[13]+e[1]*x+e[5]*y+e[9]*z,z:e[14]+e[2]*x+e[6]*y+e[10]*z,ry:Math.atan2(e[8],e[10])+Math.PI,tall:.62,worn:.12})};

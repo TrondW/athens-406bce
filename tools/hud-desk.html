@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Screen desk</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Title, menu, map, Journal and everything on the screen, with a picture instead of the city.
+     node tools/serve.mjs 8xxx, then /tools/hud-desk.html  (see tools/hud-desk.js) -->
+<link rel="stylesheet" href="/src/ui/athens.css"><link rel="stylesheet" href="/src/ui/experience.css"><link rel="stylesheet" href="/src/ui/story.css"><link rel="stylesheet" href="/src/life/life.css"><link rel="stylesheet" href="/src/life/hud/hud.css">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/webgpu":"/node_modules/three/build/three.webgpu.js","three/tsl":"/node_modules/three/build/three.tsl.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<style>[hidden]{display:none!important}html,body{margin:0;height:100%}body{background:#23302f url('/media/overview.jpg') center/cover;overflow:hidden}#loading{position:fixed;inset:0}body:not(.at-title) #loading{display:none}canvas.scene{position:fixed;inset:0;width:100%;height:100%}</style>
+<body class="visiting"><canvas class="scene"></canvas><div id="loading"><div class="loading-card"><p class="loading-sub">Late summer, 406 BCE</p><h1 class="loading-title">Athens</h1></div><div class="loading-wait"></div></div><script type="module" src="/tools/hud-desk.js"></script></body></html>

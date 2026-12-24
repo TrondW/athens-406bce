@@ -2,6 +2,7 @@
 // include a courtyard, an open shop or the gap between the wings.
 import {BackSide,DoubleSide,Frustum,Matrix4,Sphere,Vector3} from 'three';
 import {roleOf} from './roles.js';
+import {SWAY} from './steady-view.js';
 
 function rectangles(g){
   const p=g.attributes.position;
@@ -163,7 +164,8 @@ export function streetPanels(root){
           }else if(len<.55||len>28)continue;
           if((m.side!==DoubleSide&&(m.side===BackSide?facing<0:facing>0)))continue;
           if(facing<0){nx=-nx;nz=-nz}
-          const halfW=panel.halfW*(n.x?sz:sx)-.09, halfH=panel.halfH*sy-.09;
+          // Holds for an eye that has gone up to twice SWAY from here, and a little up or down.
+          const halfW=panel.halfW*(n.x?sz:sx)-.09-2*SWAY, halfH=panel.halfH*sy-.09-.2;
           if(halfW<=0||halfH<=0)continue;
           bound.center.set(dx+eye.x,y+eye.y,dz+eye.z);
           bound.radius=Math.hypot(halfW,halfH)+.15;

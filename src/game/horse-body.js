@@ -5,7 +5,7 @@
 // 7). Bridle with a bronze bit and cheek pieces as on the Parthenon frieze; the
 // saddle cloth with a breast band follows Xenophon 7.5 and 12.8 and vases. His
 // colours and the pattern of the cloth are conjectural. The brand is a koppa:
-// a koppatias in Aristophanes, Clouds 23 and 437; lead tablets of the cavalry
+// a koppatias in Aristophanes, Clouds 23 and 438; lead tablets of the cavalry
 // from the Kerameikos and the Agora list each horse by colour, brand and price.
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';

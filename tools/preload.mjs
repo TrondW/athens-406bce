@@ -27,13 +27,18 @@ export function modules(entries=['/src/athens_main.js','/src/core/gl-engine.js',
   }
   return [...seen];
 }
+// The story's own code. It is wanted at the first press of New story or Continue,
+// and is asked for once the city's own modules are in, so no picture waits for it.
+export const STORY=['/src/game/story-mode.js','/src/game/story-shore.js','/src/game/story-street.js','/src/game/story-hands.js','/src/world/home-plot.js','/src/data/learn/piraeus.js'];
+export const story=()=>{const city=new Set(modules());return modules(STORY).filter(f=>!city.has(f))};
 export const listed=()=>JSON.parse(fs.readFileSync(out,'utf8').match(/\[[\s\S]*?\]/)[0]);
+export const listedStory=()=>JSON.parse(fs.readFileSync(out,'utf8').match(/const story=(\[[\s\S]*?\]);/)[1]);
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   if(process.argv.includes('--check')){
-    const files=JSON.parse(fs.readFileSync(path.join(root,'src/data/early-files.json'),'utf8')).map(f=>f.href),gone=[...listed(),...files].filter(f=>!fs.existsSync(root+f));
+    const files=JSON.parse(fs.readFileSync(path.join(root,'src/data/early-files.json'),'utf8')).map(f=>f.href),gone=[...listed(),...listedStory(),...files].filter(f=>!fs.existsSync(root+f));
     if(gone.length){console.error('Gone: '+gone.join(' '));process.exit(1)}
   }else{
-    const list=modules(),files=JSON.parse(fs.readFileSync(path.join(root,'src/data/early-files.json'),'utf8'));
+    const list=modules(),tale=story(),files=JSON.parse(fs.readFileSync(path.join(root,'src/data/early-files.json'),'utf8'));
     // The baked city, and the sources it is checked against, come before all pictures.
     const bake=JSON.parse(fs.readFileSync(path.join(root,'src/data/baked/city.json'),'utf8'));
     files.unshift(...['/src/data/baked/city.json','/src/data/baked/city.bin',...bake.inputs].filter(h=>!files.some(f=>f.href===h)).map(href=>({href,as:'fetch'})));
@@ -47,7 +52,12 @@ for(const href of ${JSON.stringify(list,null,0).replaceAll('","','",\n"')}){
 for(const [href,as] of ${JSON.stringify(files.map(f=>[f.href,f.as])).replaceAll('],[','],\n[')}){
   const link=document.createElement('link');link.rel='preload';link.as=as;link.crossOrigin='anonymous';link.fetchPriority='low';link.href=href;document.head.append(link);
 }
+// The story's own code, behind all that: when the city's modules have come, and before anybody can press New story in a city that stands.
+{
+  const story=${JSON.stringify(tale,null,0).replaceAll('","','",\n"')};
+  addEventListener('load',()=>{for(const href of story){const link=document.createElement('link');link.rel='modulepreload';link.fetchPriority='low';link.href=href;document.head.append(link)}},{once:true});
+}
 `);
-    console.log(list.length+' modules');
+    console.log(list.length+' modules, and '+tale.length+' of the story');
   }
 }

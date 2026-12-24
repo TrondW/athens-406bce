@@ -1,3 +1,4 @@
+import {grows} from '../plants/year.js';
 import {declareFinish} from '../materials/finish.js';
 import {faceFoliage,oatRibbons} from './civic-plants.js';
 import {species} from '../plants/species.js';
@@ -89,7 +90,7 @@ export function buildAthensMicroScatterAndDecals(engine, walkableHeightAt = null
     side: THREE.DoubleSide,
   });
   grassMat.name = 'athens-scatter:wind-grass-tsl';
-  declareFinish(grassMat,{kind:'leaf'});
+  grows(declareFinish(grassMat,{kind:'leaf'}),'grass');
 
   const tipMask = clamp(uv().y, 0.0, 1.0);
   const wpG = positionWorld;

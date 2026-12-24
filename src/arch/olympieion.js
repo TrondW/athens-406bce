@@ -1,6 +1,7 @@
 // Peisistratid Olympieion, east towards local +Z. The two lowest steps
 // and rough drums are attested. Surviving positions, weathering, the lines
 // of the walls and the exposed fill are a proposal for the long hiatus.
+import {grows} from '../plants/year.js';
 import {declareFinish} from '../materials/finish.js';
 import {DataTexture,Float32BufferAttribute,LinearFilter,LinearMipMapLinearFilter,Mesh,MeshDepthMaterial,MeshStandardMaterial,DoubleSide,RedFormat} from 'three/webgpu';
 import {MeshBuilder,boxC,vnoise3} from './geom.js';
@@ -527,7 +528,7 @@ export function addArchaicOlympieion(g,spec,poros,limestone){
   drumMesh.userData.noMerge=true;
   drumMesh.customDepthMaterial=new MeshDepthMaterial({polygonOffset:true,polygonOffsetFactor:.68});
   const grass=new MeshStandardMaterial({side:DoubleSide,vertexColors:true,roughness:.94});
-  grass.name='olympieion:dry-grass';declareFinish(grass,{kind:'leaf'});
+  grass.name='olympieion:dry-grass';grows(declareFinish(grass,{kind:'leaf'}),'grass');
   grass.userData.groundFlora=true;
   add(g,straw,grass,'dry-grass');
 }

@@ -35,7 +35,9 @@ for(const act of ['walk','jog','run'])test(`${act}: a sudden turn goes over a pl
     const r=worst(act,[[1.6,...keys]]),say=`${act}, ${name}: ${JSON.stringify(r)}`;
     assert.ok(r.twist<62,'a standing foot is wrung. '+say);assert.ok(r.slid<.03,'a standing foot slides. '+say);
     assert.ok(r.hips<(act==='run'?55:36),'the hips jolt. '+say);assert.ok(r.ankle<11,'a foot jumps. '+say);
-    assert.ok(r.back<{walk:.45,jog:.65,run:.95}[act],'he answers late. '+say);assert.ok(r.off<6,'he does not look where he goes. '+say);
+    // Until he has nine tenths of his speed again. He begins to turn at once (hero-weight.test.mjs), but his weight has to be
+    // stopped and sent the other way: a man can push himself with one g or so, not with five.
+    assert.ok(r.back<{walk:[.45,.55,.70],jog:[.55,.66,.84],run:[.75,1.08,1.25]}[act][Object.keys(TO).indexOf(name)],'he is slow to get going again. '+say);assert.ok(r.off<6,'he does not look where he goes. '+say);
   }
 });
 test('at a right angle he carries his speed round the corner',()=>{

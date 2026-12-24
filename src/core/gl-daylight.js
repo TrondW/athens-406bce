@@ -74,6 +74,14 @@ const shadowChunk=ShaderChunk.shadowmap_pars_fragment.replace(
   /float getShadow\( sampler2DShadow shadowMap,[\s\S]*?(?=#elif defined\( SHADOWMAP_TYPE_VSM \))/,
   tentPCF);
 
+// Where the sun only grazes a face, one texel of its map spans a long way down
+// the wall, and the wall shades itself in stripes. The lookup steps further off
+// such a face, about as far as the filter is wide. A face turned to the sun
+// keeps the small step and its fine shadows.
+const step='shadowWorldNormal * directionalLightShadows[ i ].shadowNormalBias';
+const grazing=ShaderChunk.shadowmap_vertex.replace(step,
+  step+' * ( 1. + 3.6 - 3.6 * smoothstep( .08, .5, abs( dot( shadowWorldNormal, normalize( vec3( directionalShadowMatrix[ i ][0].z, directionalShadowMatrix[ i ][1].z, directionalShadowMatrix[ i ][2].z ) ) ) ) ) )');
+
 export function createDaylight(origin,clouds=true,cascade=null){
   const uniforms={...cascade?.uniforms,acOrigin:origin,acShear:{value:new Vector3()},acStrength:{value:0},acDrift:{value:new Vector2()}};
   return {
@@ -87,10 +95,11 @@ export function createDaylight(origin,clouds=true,cascade=null){
     attach(material){
       if(!material.isMeshStandardMaterial)return;
       const compile=material.onBeforeCompile,cache=material.customProgramCacheKey();
-      material.customProgramCacheKey=()=>cache+'/attic-sun-v5/'+Number(clouds)+'/'+Number(!!cascade);
+      material.customProgramCacheKey=()=>cache+'/attic-sun-v6/'+Number(clouds)+'/'+Number(!!cascade);
       material.onBeforeCompile=function(shader,renderer){
         compile.call(this,shader,renderer);
         shader.fragmentShader=shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',shadowChunk);
+        shader.vertexShader=shader.vertexShader.replace('#include <shadowmap_vertex>',grazing);
         if(!clouds&&!cascade)return;
         // The market blossoms already supply an expanded light chunk.
         // Modulate only the sun, before their two-sided transmission.

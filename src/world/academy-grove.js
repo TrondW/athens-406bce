@@ -52,17 +52,20 @@ export function tombPlanes(taken=[]){
 }
 
 /** A stone-edged runnel beside the shaded walk. */
-export function academyRunnel(surface){
-  const group=new Group(),rows=[],stones=[],rng=new RNG('Academy runnel');group.name='academy-runnel';
+export const academyRunnel=surface=>stoneRunnel(surface,runnel,'academy-runnel',new RNG('Academy runnel'));
+/** Water along a line of points between two rows of set stones. */
+export function stoneRunnel(surface,runnel,name,rng){
+  const group=new Group(),rows=[],stones=[];group.name=name;
   for(let i=1;i<runnel.length;i++){
     const [x,z]=runnel[i-1],[u,v]=runnel[i],n=Math.ceil(Math.hypot(u-x,v-z)/1.1);
     for(let j=0;j<n;j++)rows.push([x+(u-x)*j/n,z+(v-z)*j/n]);
   }
-  const position=[],normal=[],index=[];let fall=Infinity;
+  const position=[],normal=[],index=[],bed=[];let fall=Infinity;
   rows.forEach(([x,z],i)=>{
     const [a,b]=rows[Math.max(0,i-1)],[e,f]=rows[Math.min(rows.length-1,i+1)],l=Math.hypot(e-a,f-b),nx=-(f-b)/l,nz=(e-a)/l,y=surface(x,z)+.035;
     for(const s of [-.23,.23]){position.push(x+nx*s,y,z+nz*s);normal.push(0,1,0)}
     if(i){const k=2*i;index.push(k-2,k-1,k,k,k-1,k+1)}
+    bed.push([[-.25,.25].map(s=>[x+nx*s,y-.016,z+nz*s]),rng.range(.82,1.1)]);
     for(const s of [-.34,.34]){
       if(rng.chance(.08))continue;
       const g=new BoxGeometry(rng.range(.18,.25),.72,rng.range(.86,1.06)).toNonIndexed();g.deleteAttribute('uv');
@@ -71,12 +74,15 @@ export function academyRunnel(surface){
       g.rotateY(Math.atan2(e-a,f-b)+rng.range(-.03,.03));g.translate(x+nx*s,y-.295+rng.range(-.012,.018),z+nz*s);stones.push(g);
     }
   });
+  // Silt and small stones on the bed: the water over it is clear.
+  {const p=[],c=[];for(let i=1;i<bed.length;i++){const [[a,b],s]=bed[i-1],[[d,e],t]=bed[i];for(const [q,k] of [[a,s],[b,s],[d,t],[d,t],[b,s],[e,t]]){p.push(...q);c.push(.165*k,.135*k,.088*k)}}
+    const b=new BufferGeometry();b.setAttribute('position',new Float32BufferAttribute(p,3));b.setAttribute('color',new Float32BufferAttribute(c,3));b.computeVertexNormals();stones.push(b)}
   const g=new BufferGeometry();g.setIndex(index);
   g.setAttribute('position',new Float32BufferAttribute(position,3));g.setAttribute('normal',new Float32BufferAttribute(normal,3));
   const wet=new MeshStandardMaterial({color:0x1d2a22,roughness:.24,envMapIntensity:.55});wet.name='runnel-water';declareFinish(wet,{kind:'plain',water:'trough'});
   const poros=new MeshStandardMaterial({vertexColors:true,roughness:.93});poros.name='runnel-poros-stone';declareFinish(poros,{kind:'stone',tinted:true});
   const water=new Mesh(g,wet),edge=new Mesh(mergeGeometries(stones),poros);stones.forEach(q=>q.dispose());
-  water.name='academy-runnel:water';edge.name='academy-runnel:kerbs';
+  water.name=name+':water';edge.name=name+':kerbs';
   for(const m of [water,edge]){declareRole(m,{mirrored:false});m.receiveShadow=true;m.userData.castShadow=false;m.userData.streetDetailMaxDist=160;group.add(m)}
   return group;
 }

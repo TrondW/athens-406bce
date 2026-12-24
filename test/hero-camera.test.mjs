@@ -17,7 +17,8 @@ test('behind a grave plinth the camera swings round to where he is seen whole',(
   assert(seen().far>2.2,'far '+seen().far);assert(turn<1.6,'turns '+turn);
 });
 test('it leaves the view alone while the visitor turns it, and never enters the stone',()=>{
-  w.enterAt(X,Z+.1,0,-.1);for(let i=0;i<60*3;i++){w.yaw+=.01*Math.sin(i/9);w.update(1/60);assert(seen().free)}
+  // He has just been set down there; the visitor turns him back towards the open, the stone behind him.
+  w.enterAt(X,Z+.1,0,-.1);w.update(1/60);w.yaw=0;for(let i=0;i<60*3;i++){w.yaw+=.01*Math.sin(i/9);w.update(1/60);assert(seen().free)}
   assert(Math.abs(w.yaw)<.4);
 });
 test('in a narrow lane it stays between the walls and does not jump',()=>{

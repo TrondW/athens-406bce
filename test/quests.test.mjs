@@ -188,3 +188,74 @@ test('only a step that leads an animal waits for the animal',()=>{
   assert.ok(make().tick({...here,led:()=>false}));
   assert.ok(!make('horse').tick({...here,led:()=>false}));assert.ok(make('horse').tick({...here,led:()=>true}));
 });
+
+test('who only has an errand makes room for a scene of the story',async()=>{
+  const {stepAside}=await import('../src/game/packs.js');
+  const with_={id:'myrto',at:[0,0],with:['q','a','b']},errand={id:'habro',at:[.6,0],task:'band'},far={id:'dexios',at:[4,0],task:'bowl'};
+  const now=()=>new Map([with_,errand,far].map(c=>[c.id,c]));
+  assert.deepEqual([...stepAside(now())].map(([,c])=>!!c),[true,false,true]);
+  assert.deepEqual([...stepAside(now(),c=>c===errand)].map(([,c])=>!!c),[true,true,true]);
+});
+test('the ride ends when he turns back or gets down, and not before the olive trees',()=>{
+  const s={id:'ride',do:'ride',task:'Ride',at:[-900,0],from:[0,0],least:400,lead:true},quest=()=>new Quests([{id:'q',title:'Q',steps:[s]}],{done:[],step:{q:0},flags:{},items:[],notes:[],tracked:null});
+  const go=(q,x,led)=>q.tick({x:-x,z:0,hour:12,dt:.25,led:()=>led});
+  let q=quest();assert.ok(!go(q,300,true));assert.ok(!go(q,200,true),'too early to turn');assert.ok(!go(q,900,true),'he may go on');assert.ok(!go(q,870,true));assert.ok(go(q,850,true),'turned back');
+  q=quest();go(q,450,true);for(let i=0;i<9;i++)assert.ok(!go(q,450,false));assert.ok(go(q,450,false),'got down');
+  q=quest();for(let i=0;i<40;i++)assert.ok(!go(q,600,false),'never on the horse');
+});
+
+test('every errand of the Meal Tub leaves a lesson, a good name and a thing of use',async()=>{
+  const {all,clashes}=await import('../src/game/packs.js'),{goods}=await import('../src/life/goods.js'),{circles,skills}=await import('../src/life/name.js');
+  assert.deepEqual(clashes(),[]);const seen=new Set();
+  for(const q of quests){
+    const l=all.lessons.get(q.lesson);assert.ok(l&&!seen.has(q.lesson),q.id);seen.add(q.lesson);
+    assert.ok(l.text.split(/\s+/).length<=70&&l.source&&['attested','inferred','disputed'].includes(l.sure),q.lesson);
+    for(const t of [l.title,l.text,q.reward.gift])assert.doesNotMatch(t,/[—–]|'/,t);
+    assert.equal(Object.keys(q.reward.name).length,1);assert.ok(Object.entries(q.reward.name).every(([c,n])=>circles[c]&&n>0&&n<=7),q.id);
+    assert.ok(Object.keys(q.reward.goods).length&&Object.keys(q.reward.goods).every(g=>goods[g]),q.id);assert.ok(Object.keys(q.reward.skill??{}).every(s=>skills[s]));
+  }
+});
+
+test('between two acts the next one waits, and weeks left out are lived and told',async()=>{
+  const {rests,lived,between,actDay}=await import('../src/game/story-rest.js'),{lifeHost}=await import('./support/life-host.mjs');
+  const state=fresh();state.act=2;state.done=quests.filter(q=>q.act<=2).map(q=>q.id);
+  const q=new Quests(quests,state,()=>{},()=>true,q=>q.act<=state.act);q.begin();
+  assert.equal(q.active().length,0,'nothing of act 3 yet');assert.equal(between(quests,state),2);
+  state.act=3;q.begin();assert.deepEqual(q.active().map(q=>q.id),['cloaks']);assert.equal(between(quests,state),0);
+  for(const [n,r] of Object.entries(rests)){assert.ok(acts.some(a=>a.n===+n+1)&&r.title&&r.task&&r.where);for(const t of Object.values(r))assert.doesNotMatch(t,/[—–]|'/)}
+  assert.ok(!rests[4]&&actDay[5]===actDay[4],'the night before the hill is one night');
+  const make=()=>{const {life}=lifeHost({plugins:[{id:'t',jobs:[{id:'stable',name:'Stable',who:'Pamphilos',wage:3,skill:'land',circle:'hill'}]}]});life.begin();life.give({obols:40});life.s.slot=actDay[3]-4;return life};
+  let life=make();life.owe({id:'d',to:'Leukon',obols:6,due:life.s.slot+2});life.s.since.x=life.s.slot;
+  let told=lived(life,actDay[3]);assert.equal(life.s.slot,actDay[3]);assert.ok(life.purse.obols>=40&&life.purse.obols<=50);assert.match(told,/weeks went by, and it was the 12th of Boedromion/);
+  assert.equal(life.s.debts[0].obols,6);assert.ok(life.s.debts[0].due>life.s.slot);assert.equal(life.s.since.x,life.s.slot);
+  life=make();life.s.job='stable';life.made('stable',.9);told=lived(life,actDay[3]);assert.ok(life.purse.obols>50,String(life.purse.obols));assert.match(told,/worked for Pamphilos, and had .* more/);assert.equal(lived(life,actDay[3]),null);
+});
+test('Simias comes when the heat is over, and the errand says so',()=>{
+  const s=quests.find(q=>q.id==='flute').steps[0],c=cast.find(c=>c.id==='simias');
+  assert.ok(s.comes[0]<=s.hour&&s.hour<s.comes[1]&&/heat is over/.test(s.where)&&s.absent&&s.waits&&s.prompt);assert.deepEqual(c.comes,['flute','simias']);
+});
+
+test('what Myrto says of the fire is what it looks like',async()=>{
+  const {word,colour,READY}=await import('../src/game/story-hands.js');
+  let seen=new Set();for(let h=0;h<=1.04;h+=.01){const [r,g]=colour(h),w=word(h);seen.add(w);if(w==='hot')assert.ok(g/r>.38,'yellow at '+h);if(w==='warm'&&h<READY-.05)assert.ok(g/r<.2,'red at '+h);assert.ok(firing[w])}
+  assert.equal(seen.size,3);
+});
+
+test('one press too many never skips the night: no bed after work of the hands, and none while an errand holds the evening',async()=>{
+  const {allowed,tooLight,SETTLE,HELD}=await import('../src/game/story-rest.js');
+  const bed=()=>({id:'sleep:kiln',bed:true,skips:true}),wait=()=>({id:'wait',skips:true}),talk=()=>({id:'talk:myrto-night'}),at=[-643.3,-820.2];
+  // For two seconds after the last work of the hands nothing that skips hours can be pressed. Talk can.
+  for(const s of [0,1,SETTLE-.01]){assert.equal(allowed(bed(),at,[],s),null);assert.equal(allowed(wait(),at,[],s),null);assert.ok(allowed(talk(),at,[],s))}
+  assert.ok(allowed(bed(),at,[],SETTLE)&&allowed(wait(),at,[],SETTLE));
+  assert.deepEqual(allowed({id:'gate',more:[{text:'Wait',skips:true},{text:'Ask'}]},at,[],0).more.map(x=>x.text),['Ask']);
+  // The kiln: from the fire to the morning no other bed near it is offered; the bed of the errand itself is.
+  const hinge=quests.find(q=>q.id==='hinge'),of=id=>hinge.steps.find(s=>s.id===id);
+  for(const id of ['fire','night','sleep','morning']){assert.ok(of(id).evening,id);assert.equal(allowed(bed(),at,[of(id)]),null,id);assert.ok(allowed(bed(),[at[0]+HELD+20,at[1]],[of(id)]));assert.ok(allowed(wait(),at,[of(id)]))}
+  // Every errand in which he sleeps holds that evening.
+  for(const q of quests)for(const s of q.steps)if(s.do==='wait'&&s.pass)assert.ok(s.evening,q.id+' '+s.id);
+  // The night is a night, at whatever hour he comes.
+  const n=of('night');for(const h of [6.5,12,18])assert.ok(tooLight(n,h));for(const h of [19.5,20.2,23.9,1])assert.ok(!tooLight(n,h));assert.ok(n.dark.length>20);assert.ok(!tooLight(of('morning'),7));
+  // Whatever in his own life lets a night pass says so.
+  const {readFileSync}=await import('node:fs'),home=readFileSync(new URL('../src/life/home/index.js',import.meta.url),'utf8');
+  for(const m of home.matchAll(/act:\(\)=>rest\(/g))assert.match(home.slice(m.index-170,m.index),/bed:true,skips:true/);
+});

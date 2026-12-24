@@ -99,7 +99,7 @@ test('cloud attenuation follows absolute ground and preserves custom light hooks
         T.ShaderChunk.lights_fragment_begin+'\n// petals');
     };
     field.attach(material);
-    const shader={uniforms:{},fragmentShader:T.ShaderLib.standard.fragmentShader};
+    const shader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};
     material.onBeforeCompile(shader);
     const source=shader.fragmentShader;
     // The whole shade falls within a kilometre of the eye, at fixed places on the
@@ -122,7 +122,7 @@ test('four hardware PCF samples reproduce the interpolated tent without a screen
   for(const clouds of [true,false]){
     const material=new T.MeshStandardMaterial();
     createDaylight({value:new T.Vector3()},clouds).attach(material);
-    const shader={uniforms:{},fragmentShader:T.ShaderLib.standard.fragmentShader};
+    const shader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};
     material.onBeforeCompile(shader);
     const src=shader.fragmentShader, start=src.indexOf('float getShadow(sampler2DShadow');
     assert.ok(start>0);
@@ -141,4 +141,17 @@ test('four hardware PCF samples reproduce the interpolated tent without a screen
     assert.ok(taps.every((w,j)=>Math.abs(w-expected[j])<1e-12));
     assert.ok(Math.abs((taps[2]+2*taps[3]-taps[0])/4-f)<1e-12);
   }
+});
+
+test('a face the sun only grazes looks up its shadow further off itself',()=>{
+  const material=new T.MeshStandardMaterial();
+  createDaylight({value:new T.Vector3()}).attach(material);
+  const shader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};
+  material.onBeforeCompile(shader);
+  const found=shader.vertexShader.match(/shadowNormalBias \* \( 1\. \+ ([\d.]+) - \1 \* smoothstep\( ([\d.]+), ([\d.]+),/);
+  assert.ok(found);
+  const [,more,low,high]=found.map(Number),step=x=>{const t=Math.min(1,Math.max(0,(x-low)/(high-low)));return .021*(1+more*(1-t*t*(3-2*t)))};
+  // The filter reaches two texels of five centimetres each.
+  assert.ok(step(0)>.09&&step(.08)>.09);
+  assert.equal(step(.5),.021);
 });

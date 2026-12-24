@@ -1,6 +1,6 @@
 // Where the carved reliefs stand, and why there. What each slab follows: relief-types.js.
-// Votive slabs stood on pillars, on steps along a wall, or let into the rock (R. Neumann, Probleme des griechischen
-// Weihreliefs, 1979; the slab of Xenokrateia and that of Archandros still have their pillars). That the god of each
+// Votive slabs stood on pillars, on steps along a wall, or let into the rock (the slab of Xenokrateia still has its
+// limestone pillar: Wikipedia, Xenokrateia Relief). That the god of each
 // place received slabs of this kind is attested for Asklepios, the Nymphs and Pan, Demeter, Artemis of Brauron, Herakles
 // and the heroes. Which slab stood on which spot is ours everywhere, and so are the names of the givers, unless noted.
 //   [slab, x, z, yaw, stand, {…}]   yaw a looks to (sin a, cos a); with `site`, x z yaw are u v turn in that precinct (city/lost-sites.js)
@@ -128,7 +128,7 @@ export const reliefPlaces=[
   ['hero-horse',21.2,3.0,W,'pillar',{dye:[B,O,_],scale:.9,worn:.35}],
   ['hero-feast',21.2,8.4,W,'block',{rise:.55,dye:[D,_,O],worn:.4}],
  ]},
- {id:'hero-doctor',site:'lost-heros-iatros',why:'the nameless hero who healed, near the Theseion (Demosthenes 19.249)',list:[
+ {id:'hero-doctor',site:'lost-heros-iatros',why:'the nameless hero who healed, near the Theseion (Demosthenes 18.129 and 19.249)',list:[
   ['asklepios-healing',.86,2.4,E,'pillar',{dye:[R,O,_],scale:.72,worn:.35,text:'ΗΡΩΙ ΙΑΤΡΩΙ'}],
   ['hero-feast',5.56,5.2,W,'pillar',{dye:[B,_,G],scale:.7,worn:.4}],
  ]},
@@ -196,8 +196,8 @@ export const reliefPlaces=[
 ];
 
 // The beginnings of decrees and accounts as they stand on the stones of these types, in the letters of the state before
-// 403/2: Methone IG I3 61, Neapolis 101, the bridge on the sacred way 79, the treasurers' year 410/9 375. Quoted from general
-// knowledge, not checked against the edition; `honour` strings together the usual phrases. The line lengths are ours.
+// 403/2: Methone IG I3 61, Neapolis 101, the bridge on the sacred way 79, the treasurers' year 410/9 375. Compared with the
+// edition: the openings agree, some phrases between are left out. `honour` strings together the usual phrases. The line lengths are ours.
 export const decreeTexts={
   methone:['ΜΕΘΟΝΑΙΟΝ ΕΚ ΠΙΕΡΙΑΣ','ΕΔΟΧΣΕΝΤΕΙΒΟΛΕΙΚΑΙΤΟΙΔΕΜΟΙΕΡΕΧΘΕΙΣΕΠΡΥΤΑΝΕΥΕΣΚΟΠΑΣΕΓΡΑΜΜΑΤΕΥΕΤΙΜΟΝΙΔΕΣΕΠΕΣΤΑΤΕΔΙΟΠΕΙΘΕΣΕΙΠΕΔΙΑΧΕΙΡΟΤΟΝΕΣΑΙΤΟΝΔΕΜΟΝΑΥΤΙΚΑΠΡΟΣΜΕΘΟΝΑΙΟΣΕΙΤΕΦΟΡΟΝΔΟΚΕΙΤΑΤΤΕΝΤΟΝΔΕΜΟΝΑΥΤΙΚΑΜΑΛΑΕΕΧΣΑΡΚΕΝΑΥΤΟΙΣΤΕΛΕΝΗΟΣΟΝΤΕΙΘΕΟΙΑΠΟΤΟΦΟΡΟΕΓΙΓΝΕΤΟ'],
   neapolis:['ΝΕΟΠΟΛΙΤΟΝ ΤΟΜ ΠΑΡΑ ΘΑΣΟΝ','ΕΔΟΧΣΕΝΤΕΙΒΟΛΕΙΚΑΙΤΟΙΔΕΜΟΙΛΕΟΝΤΙΣΕΠΡΥΤΑΝΕΥΕΣΙΒΥΡΤΙΑΔΕΣΕΓΡΑΜΜΑΤΕΥΕΧΑΙΡΙΜΕΝΕΣΕΠΕΣΤΑΤΕΓΛΑΥΚΙΠΠΟΣΕΡΧΕΕΠΑΙΝΕΣΑΙΤΟΙΣΝΕΟΠΟΛΙΤΑΙΣΤΟΙΣΠΑΡΑΘΑΣΟΝΠΡΟΤΟΝΜΕΝΗΟΤΙΣΥΝΔΙΕΠΟΛΕΜΕΣΑΝΤΟΝΠΟΛΕΜΟΝΜΕΤΑΑΘΕΝΑΙΟΝ'],

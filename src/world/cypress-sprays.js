@@ -1,4 +1,5 @@
-import {DataTexture,LinearFilter,LinearMipMapLinearFilter,SRGBColorSpace} from 'three/webgpu';
+import {BufferAttribute,DataTexture,LinearFilter,LinearMipMapLinearFilter,SRGBColorSpace} from 'three/webgpu';
+import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RNG} from '../core/rng.js';
 
 // The fir scan has four UV islands. One compact fan per island replaces
@@ -98,6 +99,24 @@ export function cypressStem(geometry){
   }
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
+}
+
+// The scan stretches a hand's breadth of bark over the whole bole, which then
+// looks turned from plastic. Wrap it anew: grey-brown bark in long, thin,
+// slightly spiral fibres, twice as fine across the stem as along it.
+export function cypressBark(geometry){
+  const g=geometry.index?geometry.toNonIndexed():geometry,p=g.attributes.position,uv=new Float32Array(p.count*2);
+  for(let i=0;i<p.count;i+=3){
+    const u=[0,1,2].map(k=>{
+      const y=p.getY(i+k),t=Math.max(0,Math.min(1,y/6.8));
+      return Math.atan2(p.getZ(i+k)-.045*(1-t)-.06*t,p.getX(i+k)-.085*(1-t))/(2*Math.PI)+.035*y;
+    });
+    for(let k=1;k<3;k++)u[k]-=Math.round(u[k]-u[0]);
+    for(let k=0;k<3;k++){uv[2*(i+k)]=3*u[k];uv[2*(i+k)+1]=.52*p.getY(i+k)}
+  }
+  g.setAttribute('uv',new BufferAttribute(uv,2));
+  // Share the corners again: the tiers and the far forms read an index.
+  return mergeVertices(g);
 }
 
 // Fold the base of each outer card into the branch below it. The scan

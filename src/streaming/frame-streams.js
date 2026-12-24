@@ -38,8 +38,9 @@ export function createFrameStreams(clock=()=>performance.now()){
       if(jump)api.hurry=30;
       if(api.hurry>0){api.hurry--;ms=Math.max(ms,12)}
       if(!jobs.size)return;
-      const some=ms=>{const end=clock()+ms;do step(nearest());while(jobs.size&&clock()<end)};
-      if(ms===Infinity)some(ms);else frameShare.give('streams',ms,some);
+      // The share may be given a little later, when the last job is already gone.
+      const some=ms=>{const end=clock()+ms;while(jobs.size){step(nearest());if(!(clock()<end))break}};
+      if(ms===Infinity)some(ms);else frameShare.give('streams',ms,some,true);
     },
     // Loading and stills: finish everything within `reach` metres now.
     flush(u,v,reach=Infinity){

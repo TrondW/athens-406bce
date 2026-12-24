@@ -1,3 +1,4 @@
+import {grows} from '../plants/year.js';
 import {declareFinish} from '../materials/finish.js';
 import {untrodden} from '../city/trodden.js';
 import {BufferAttribute, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group,
@@ -189,7 +190,7 @@ function springShape(){
 export function springVerge({soil,heightAt,walkableHeightAt,collisionWorld,swept},vacant){
   const shape=springShape(),pose=new Object3D(),tone=new Color();
   const material=new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.94});
-  material.name='Athens street grass';declareFinish(material,{kind:'leaf'});
+  material.name='Athens street grass';grows(declareFinish(material,{kind:'leaf'}),'grass');
   material.userData.groundFlora=material.userData.meadowWind=true;
   function plant(roots,tile){
     const accepted=[];
@@ -241,7 +242,7 @@ export function createGroundDressing({root,heightAt,walkableHeightAt=heightAt,co
   material.name='roadside-fragments';
   const herbs=new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.9});
   herbs.name='Wayside flowers';
-  herbs.userData.groundFlora=true;
+  grows(herbs,'field-flowers').userData.groundFlora=true;
   const positions=root.getObjectByName('terrain-core-2400m-0')?.geometry.attributes.position;
   const soil=terrainSurface(positions,heightAt);
   const verge=root.getObjectByName('athens-road-moss-verges');

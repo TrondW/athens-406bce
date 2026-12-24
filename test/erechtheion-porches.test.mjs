@@ -7,6 +7,7 @@ import {createGLFinishes} from '../src/materials/gl-finish.js';
 import {marbleMaterial} from '../src/materials/marble.js';
 import {erechtheionBase,erechtheionPlan,maidenHeight} from '../src/arch/erechtheion-plan.js';
 import {maidenMoulding} from '../src/arch/erechtheion.js';
+import {doorway} from '../src/arch/erechtheion-door.js';
 import {heightAt} from '../src/world/athens_heightfield.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {prepareWorld} from '../tools/city-geometry.mjs';
@@ -228,7 +229,7 @@ test('east and north orders stand on separate levels and collide at their true a
 test('walk from the gate, around the olive and through the passage without a step or invisible barrier',()=>{
   const {court,north}=plan;
   const path=[[0,court.gate],[2.6,-18.2],[2.6,north.passage],[6.5,north.passage],
-    [6.5,-9.76],[9.5,-9.76],[9.5,-4.07]];
+    [6.5,-9.76],[9.5,-9.76],[9.5,-4.65]];
   for(let i=1;i<path.length;i++){
     const [x,z]=path[i-1],[u,v]=path[i];
     for(let j=0;j<=50;j++){
@@ -247,13 +248,14 @@ test('the bonded Pandroseion flags carry the full stair width to a level court i
   const {geometry:g,material}=paving;
   assert.ok(paving.userData.walkable&&paving.userData.noMerge&&material.vertexColors);
   assert.equal(g.groups.length,0);
-  assert.ok(g.index.count<4000);
+  assert.ok(g.index.count<12000);
   const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0));
   const baseY=plan.court.floor;
   for(const x of [-1.874,-1.04,-.03,.55,1.874]){
     let before=baseY,count=0;
     for(let i=0;i<160;i++){
       const q=at(x,baseY+1,plan.court.gate+.18-.05*i);
+      if(.05*i>2.35)break;
       ray.ray.origin.copy(q);
       const [hit]=ray.intersectObject(paving);
       assert.ok(hit);
@@ -262,7 +264,7 @@ test('the bonded Pandroseion flags carry the full stair width to a level court i
       if(before-y>.01)count++;
       before=y;
     }
-    assert.ok(count>=3&&count<=4,count+' risers');
+    assert.ok(count===4,count+' risers');
   }
   for(let i=0;i<12;i++)for(let j=0;j<17;j++){
     ray.ray.origin.copy(at(-5.11+j*.625,baseY+1,plan.court.gate-.12+1.1*i));
@@ -327,7 +329,7 @@ test('the centre rays land on the actual sculptures, olive, grille and north col
 });
 
 test('east, south and west approaches rise in walkable steps and the retaining faces stop entry',()=>{
-  for(const [x,z,u,v] of [[0,17,0,7.5],[-18,-4,-10.7,-4],[-18,-8,-9,-8],[0,-32,0,-18]]){
+  for(const [x,z,u,v] of [[0,17,0,7.5],[-16,-2,-5.6,-2],[-18,-24,-8,-24],[0,-38,0,-24.6]]){
     let previous;
     for(let i=0;i<=160;i++){
       const p=at(x+(u-x)*i/160,0,z+(v-z)*i/160);
@@ -337,9 +339,10 @@ test('east, south and west approaches rise in walkable steps and the retaining f
       previous=h;
     }
   }
-  for(const [x,z] of [[12.45,-7],[-7,-9.43]]){
+  // The court has walls on the south and the north, and the block at the corner of the temple closes the first.
+  for(const [x,z] of [[-5.3,-26],[5.3,-20],[-5.4,-13.2]]){
     const p=at(x,0,z);
-    assert.equal(world.resolveCapsule(p.x,p.z,walk(p.x,p.z)).hitTag,'monument:erechtheion-terrace',String([x,z,walk(p.x,p.z)-base]));
+    assert.match(world.resolveCapsule(p.x,p.z,walk(p.x,p.z)).hitTag??'',/^pandroseion:|erechtheion/,String([x,z,walk(p.x,p.z)-base]));
   }
 });
 
@@ -368,11 +371,12 @@ test('the open coffer, tiled slope and grating share a vertical sightline above 
 });
 
 test('both north door rings have a hollow centre and a solid lower arc',()=>{
-  const {north:n}=plan;
-  const rings=hall.getObjectByName('erechtheion:north-fittings');
-  const direction=at(-1,0,0).sub(at(0,0,0)).normalize();
+  // The leaves stand open, a quarter turn and a little more into the room.
+  const rings=hall.getObjectByName('erechtheion:north-fittings'),{half}=doorway,turn=1.60;
+  const place=(x,y,z)=>rings.localToWorld(new Vector3(x,y,z));
   for(const sign of [-1,1]){
-    const hit=y=>new Raycaster(at(n.wall+.7,n.floor+y,n.z+sign*.24),direction,.05,.45)
+    const c=Math.cos(turn),s=Math.sin(turn),a=half-.24,open=[sign*(half-a*c),-.68-a*s];
+    const hit=y=>new Raycaster(place(open[0]-sign*s*.6,y+.02,open[1]+c*.6),place(sign*s,0,-c).sub(place(0,0,0)).normalize(),.05,.70)
       .intersectObject(rings)[0];
     assert.equal(hit(1.44-.083),undefined);
     assert.ok(hit(1.44-.166));

@@ -83,7 +83,8 @@ test('the refined Long Walls faces appear once in the tiled world and meet the o
     }
   }
   const {cols,rows}=basin.userData.port;
-  assert.equal(refined,6*(128**2+(cols-1)*(rows-1)));
+  // The Lyceum has finer faces of its own (world/lyceum-terrain.js): 4 by 3 faces, 32 to a side.
+  assert.equal(refined,6*(128**2+(cols-1)*(rows-1)+4*3*32**2));
   // The eastern edge is tucked under the city core. All three remaining
   // sides must match the edge of each adjoining 78.125 m face.
   const coarse=terrainSurface(new T.BufferAttribute(p.array.subarray(0,n*3),3),heightAt);
@@ -243,8 +244,8 @@ test('road boundary stones sit in the earth outside the carriageway and match th
     distToPolylineWithTangent(hx,hz,r.pts).dist>roadWidthAt(r,hx,hz)/2+1.2);
   const isStone=s=>s.tag==='prop:road-horos';
   const markers=street.stoneObstacles.filter(isStone);
-  assert.equal(stones.count,142); // more ground outside the relocated gates
-  assert.equal(markers.length,4*stones.count);
+  assert.equal(stones.count,71); // one at every second station
+  assert.equal(markers.length,stones.count);
   const world=new AthensCollisionWorld(),city=new AthensCollisionWorld();
   world.populateStreetObstacles({stoneObstacles:markers});
   city.populateStreetObstacles({...street,stoneObstacles:street.stoneObstacles.filter(s=>!isStone(s))});

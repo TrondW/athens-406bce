@@ -5,7 +5,7 @@
 import * as T from 'three';
 import {kit,palette} from '../world/house-front-kit.js';
 
-const {wood,pale,clay,buff,soot,lime,straw,green,iron}=palette,rush=[.24,.20,.085],bronze=[.36,.215,.07],hide=[.20,.10,.045],wine=[.20,.03,.055],blue=[.07,.12,.20];
+const {wood,pale,clay,buff,soot,lime,straw,green,iron}=palette,rush=[.24,.20,.085],bronze=[.36,.215,.07],hide=[.20,.10,.045],wine=[.20,.03,.055],slip=[.215,.085,.045],blue=[.07,.12,.20];
 // The coiled cloth that keeps a load steady.
 const pad=(k,c)=>{for(let i=0;i<2;i++)k.add(new T.TorusGeometry(.072-.008*i,.019,7,18),c,[0,.012+.026*i,0],[Math.PI/2,0,0],1,.1)};
 const jar=(k,c,band)=>{
@@ -42,11 +42,22 @@ export const hand={
   fish(k){k.cord([[0,0,0],[0,-.07,0]],.003,straw,4,5);for(let i=0;i<4;i++)k.ball(.052,i%2?[.30,.34,.36]:[.42,.40,.36],[.020*(i-1.5),-.175-.018*(i%2),.018*(i%2)],[.30,2.0,.72],[.06*(i-1.5),i*.5,0],2)},
   // For the story: a big jar by its side handle, a jug fresh from the wheel, olive prunings on a cord.
   hydria(k){jar(k,clay,soot)},
-  pot(k){k.turn([[.001,-.27],[.052,-.27],[.056,-.255],[.098,-.185],[.104,-.145],[.070,-.085],[.043,-.05],[.045,-.012],[.062,.008],[.054,.006],[.036,-.03]],buff,[0,0,.070],[],24);k.cord([[0,-.13,-.032],[0,-.065,-.052],[0,-.004,-.018],[0,.006,.022]],.010,buff,12,7)},
+// The wine jug before the fire, foot down: slip over the belly, bare clay at the foot. Held in both arms, by its middle.
+  pot(k){const s=1.32,at=l=>l.map(([r,y])=>[r*s,(y-.135)*s]);k.turn(at([[.001,0],[.045,0],[.049,.012],[.041,.022],[.050,.036]]),buff,[0,0,0],[],28);
+    k.turn(at([[.050,.036],[.078,.07],[.086,.115],[.070,.165],[.036,.20],[.032,.23],[.050,.262],[.044,.262],[.026,.23],[.028,.205]]),slip,[0,0,0],[],28);
+    for(const y of [.122,.131])k.add(new T.TorusGeometry(.0862*s,.0028,5,36),buff,[0,(y-.135)*s,0],[Math.PI/2,0,0]);
+    k.cord([[0,.255],[0,.285],[0,.24],[0,.17],[0,.155]].map(([,y],i)=>[0,(y-.135)*s,[.045,.075,.105,.090,.076][i]*s]),.0112,slip,16,7)},
+  billet(k){k.rod([0,-.23,0],[.012,.23,.008],.023,wood,8,.019);k.rod([.01,.05,0],[.055,.12,.02],.008,wood,6)},
   wood(k){for(let i=0;i<19;i++){const a=i*2.4,d=.088*Math.sqrt(i/19),x=Math.cos(a)*d,y=-.155+Math.sin(a)*d;k.rod([x,y,-.33+k.rng.range(-.05,.05)],[x+k.rng.range(-.02,.02),y+k.rng.range(-.02,.02),.33+k.rng.range(-.05,.05)],.0135,i%3?wood:pale,6,.010)}
     for(const z of [-.15,.15])k.add(new T.TorusGeometry(.105,.006,5,18),straw,[0,-.155,z]);k.cord([[0,-.055,-.15],[0,-.012,-.05],[0,0,0],[0,-.012,.05],[0,-.055,.15]],.007,straw,12,6)},
   leeks(k){for(let i=0;i<9;i++){const a=i*2.4,d=.030*Math.sqrt(i/9);k.rod([Math.cos(a)*d,.10,Math.sin(a)*d],[Math.cos(a)*d*1.6,-.20,Math.sin(a)*d*1.6],.0105,lime,6);k.rod([Math.cos(a)*d,.10,Math.sin(a)*d],[Math.cos(a)*d*4,.34,Math.sin(a)*d*4],.010,green,5,.004)}k.add(new T.TorusGeometry(.036,.005,5,14),straw,[0,-.03,0],[Math.PI/2,0,0])},
   skin(k){k.cord([[0,0,0],[.0,-.055,.03]],.0055,straw,5,5);k.ball(.115,hide,[0,-.24,0],[.72,1.35,.92],[.12,0,0],2);k.rod([0,-.10,.02],[0,-.055,.035],.024,hide,8,.017);for(const s of [-1,1])k.rod([s*.05,-.34,.01],[s*.085,-.40,.02],.020,hide,7,.010)},
+};
+// Held in both hands before the breast (game/hero-carry.js): the middle of the thing is the middle of the hands.
+export const both={
+  coals(k){k.turn([[.001,-.105],[.060,-.105],[.066,-.094],[.104,-.035],[.112,.015],[.101,.052],[.108,.066],[.096,.066],[.088,.050],[.096,.012],[.080,-.012],[.001,-.012]],clay,[0,0,0],[],28);
+    for(let i=0;i<30;i++){const a=i*2.4,d=.078*Math.sqrt((i+.5)/30);k.ball(k.rng.range(.014,.021),i%4===3?[.30,.28,.26]:[.055,.05,.048],[Math.cos(a)*d,.002+.016*(1-d/.08),Math.sin(a)*d],[1.2,.8,1],[k.rng.range(0,3),i,0],1)}},
+  lump(k){k.ball(.098,clay,[0,0,0],[1.02,.80,.92],[.2,.4,0],3);k.ball(.050,clay,[.045,.045,.02],[1.1,.7,1],[0,.7,.3],2);k.ball(.044,clay,[-.05,.035,-.02],[1,.75,1.1],[.3,0,0],2)},
 };
 // Held at the grip, foot on the ground.
 export const stick={
@@ -55,7 +66,7 @@ export const stick={
 };
 // A jar that rests on the head by its foot hangs from the hand by its handle.
 const hangs={handhydria:[-.10,-.315,-.155]};
-const kinds={head,hand,stick},made=new Map();
+const kinds={head,hand,both,stick},made=new Map();
 export function load(kind,name){
   const key=kind+name;
   if(!made.has(key)){const k=kit('load/'+key);kinds[kind][name](k);const g=k.done();if(hangs[key])g.translate(...hangs[key]);made.set(key,g)}

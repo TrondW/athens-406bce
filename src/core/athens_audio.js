@@ -59,6 +59,9 @@ export class AthensAudioEngine{
     // A page nobody sees makes no sound.
     globalThis.document?.addEventListener?.('visibilitychange',()=>{if(!this.initialized||this.offline||this.held)return;if(document.hidden)this.ctx.suspend?.().catch(()=>{});else this._wake()});
   }
+  /** Opening the sound device can hold the page up. Done while the city loads,
+   *  it is silent until the first key or click wakes it. */
+  prepare(){if(!this.initialized)this._initGraph()}
   /** Run again, unless the sound is off or nobody sees the page. */
   _wake(){if(this.ctx?.state==='suspended'&&!this.muted&&!(globalThis.document?.hidden&&!this.held&&!this.offline))this.ctx.resume?.().catch(()=>{})}
   _createPanner(){
@@ -127,12 +130,23 @@ export class AthensAudioEngine{
     on('land',live(({height=.3,surface})=>{this._told=this.ctx.currentTime;this._near('land',Math.min(-23,-35+height*8));const p=this._scape.pos;this._scape.step(p.x,p.y-1.65,p.z,{kind:surface,speed:3.2,db:-31})}));
     on('jump',live(d=>this._near(d.over?'vault':'jump',-32)));
     // One event for each hoof that comes down: {surface, gait}
-    on('hoof',live(({surface,gait='walk'})=>{
+    on('hoof',live(({surface,gait='walk',speed=0})=>{
+      this._rush(speed);
       this.riding=true;this._told=this.ctx.currentTime;const p=this._scape.pos,s=this._scape.surface(surface,p.x,p.z),n=this.hoofs=(this.hoofs??0)+1;
       this._near(s==='stone'?'hoof-stone':'hoof-earth',(GAITS[gait]??-31)+Math.random()*3-2,{side:n%2?.2:-.2,rate:.93+Math.random()*.14});if(n%4===1)this._near('harness',-42+(gait==='walk'?0:4));
     }));
     on('mount',live(()=>{this.riding=true;this._near('vault',-32);this._near('harness',-34,{delay:.35})}));
-    on('dismount',live(()=>{this.riding=false;this._near('harness',-35);this._near('land',-32,{delay:.4})}));
+    on('dismount',live(()=>{this._rush(0);this.riding=false;this._near('harness',-35);this._near('land',-32,{delay:.4})}));
+  }
+  /** The wind of his own speed in a rider's ears. It dies away by itself when no more hooves are heard. */
+  _rush(v){
+    const k=Math.max(0,Math.min(1,(v-5.2)/6.4)),c=this.ctx,t=c.currentTime;if(!k&&!this.rush)return;
+    if(!this.rush){
+      const s=c.createBufferSource(),f=c.createBiquadFilter(),h=c.createBiquadFilter(),g=c.createGain(),l=c.createOscillator(),d=c.createGain();
+      s.buffer=this._pinkBuf;s.loop=true;f.type='lowpass';f.Q.value=.6;f.frequency.value=500;h.type='highpass';h.frequency.value=110;g.gain.value=0;l.frequency.value=.31;d.gain.value=130;
+      l.connect(d).connect(f.frequency);s.connect(h).connect(f).connect(g).connect(this._bus('ambience'));s.start();l.start();this.rush={g:g.gain,f:f.frequency};
+    }
+    const {g,f}=this.rush;g.cancelScheduledValues(t);g.setTargetAtTime(.30*k**1.4,t,.45);g.setTargetAtTime(0,t+.6,.5);f.setTargetAtTime(420+1500*k,t,.5);
   }
   /** One sound by name, close by: 'pots', 'coins', 'whinny'. db as in src/sound/places.js. */
   play(id,{db=-28,at=null}={}){if(!this.ready||!this._scape)return false;return at?this._scape.shot(id,at[0],at[1],at[2],{db,group:'voices'}):this._near(id,db,{group:'voices'})}

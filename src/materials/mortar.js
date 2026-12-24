@@ -17,7 +17,7 @@
 // `coat` says what a point is made of: x 0 clay, 1 lime mortar, 2 painted
 // plaster; y how far its paint is rubbed off, 0..1, or on clay and mortar how
 // much it is walked on. Geometry without it is clay.
-import {Color,MeshStandardMaterial} from 'three';
+import {BufferAttribute,Color,MeshStandardMaterial} from 'three';
 import {declareFinish} from './finish.js';
 
 const HEAD=/* glsl */`
@@ -47,7 +47,10 @@ const COLOUR=/* glsl */`#include <color_fragment>
   vec3 moC=diffuseColor.rgb*(1.+mix(.28,.13,moLime)*(moCloud-.5))*(1.+.12*(moHandy-.5)*moMid);
   vec2 moSweep=vec2(.5);
   if(moLime>.5){
-    if(moMid>.01)moSweep=mix(moSweep,moFloat(moP),moMid*(1.-.75*moPaint));
+    // Only true mortar keeps the arcs of the float. Clay with lime in it was rammed
+    // and trodden, and feet wear the arcs away in a season.
+    float moArc=smoothstep(.70,.95,moLime)*(1.-.8*clamp(vMoC.y,0.,1.));
+    if(moMid*moArc>.01)moSweep=mix(moSweep,moFloat(moP),.5*moMid*moArc*(1.-.75*moPaint));
     // Pink buff, a shade creamier or redder from one batch of mortar to the next.
     float l=dot(moC,vec3(.30,.55,.15));
     moC=mix(moC,l*mix(vec3(1.38,.865,.485),vec3(1.27,.90,.555),clamp(moNoise(moP*.7+41.)*1.5-.25,0.,1.))*(1.+.10*(moSweep.y-.5)+.13*(moSweep.x-.5)),1.-moPaint);
@@ -60,6 +63,14 @@ const COLOUR=/* glsl */`#include <color_fragment>
   // Sand, a little chopped straw in the clay, crushed potsherd in the mortar.
   float moGrain=moNoise(moP*900.),moGrit=moHash(floor(moP*420.)),moBit=length(fract(moP*420.)-.5);
   moC*=mix(1.,.90+.20*moGrain,moFine);
+  // Small stones and crushed lime trodden into the clay, the size of a pea to a
+  // walnut, still seen from standing height.
+  float moSee=1.-smoothstep(.004,.014,moFoot);
+  if(moSee>.01&&moPaint<.5){for(float k=0.;k<1.5;k++){vec2 q=moP*mix(23.,61.,k)+k*17.3,i=floor(q),j=vec2(moHash(i+2.7),moHash(i+8.1));float r=moHash(i+5.3);
+      vec2 e=q-i-.5-.45*(j-.5);float d=length(e*vec2(.7+.9*j.x,1.3-.5*j.x))+.30*(moNoise(q*3.1)-.5)+.12*(moNoise(q*8.)-.5),R=.09+.15*j.y*j.y,o=(1.-moPaint)*moSee*step(r,mix(.055,.12,k));
+      moC*=1.-.22*o*(1.-smoothstep(R,R+.14,d));moC=mix(moC,mix(moC*1.45+.02,moC*.62,step(.5,j.x))*(.85+.3*j.y),.62*o*(1.-smoothstep(R-.05,R+.02,d)));}
+    // Dust lies pale between them.
+    moC*=1.+.16*moSee*(moNoise(moP*13.)*.6+moNoise(moP*37.)*.4-.5);}
   float moDot=moFine*(1.-smoothstep(.22,.40,moBit))*(1.-moPaint);
   moC=mix(moC,moC*1.45,moDot*step(.965,moGrit));moC=mix(moC,moC*.62,moDot*step(moGrit,.022));
   moC=mix(moC,vec3(.30,.115,.065),moDot*moLime*step(.925,moGrit)*step(moGrit,.955)*.7);
@@ -102,7 +113,7 @@ const INK=/* glsl */`
 let clay,floor;
 function make(name,banded=false){
   const m=new MeshStandardMaterial({name,vertexColors:true,roughness:.9,metalness:0});
-  m.userData.keepShader=true;m.customProgramCacheKey=()=>banded?'mortar-10':'mortar-9';
+  m.userData.keepShader=true;m.customProgramCacheKey=()=>banded?'mortar-12':'mortar-11';
   m.onBeforeCompile=s=>{
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 coat;varying vec3 vMoP;varying vec3 vMoN;varying vec2 vMoC;'+(banded?'attribute vec3 band;varying vec3 vMoB;':''))
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvMoP=(modelMatrix*vec4(position,1.)).xyz;vMoN=mat3(modelMatrix)*normal;vMoC=coat;'+(banded?'vMoB=band;':''));
@@ -118,6 +129,12 @@ function make(name,banded=false){
 }
 // Beaten clay for every plain room, one material for the city.
 export const clayFloorMaterial=()=>clay??=declareFinish(make('beaten clay floor'),{kind:'earth'});
+/** Gives a finished floor the beaten clay. `walked` 0..1: how far feet have closed its pores. */
+export function beatClay(mesh,hex,walked=.35){
+  const g=mesh.geometry,n=g.attributes.position.count,coat=new Float32Array(2*n);for(let i=0;i<n;i++)coat[2*i+1]=walked;
+  g.setAttribute('color',new BufferAttribute(new Float32Array(3*n).fill(1),3));g.setAttribute('coat',new BufferAttribute(coat,2));
+  tintFloor(g,hex);mesh.material=clayFloorMaterial();return mesh;
+}
 // Shades stored as vertex colours are laid over the colour of the clay.
 export function tintFloor(geometry,hex){
   const c=new Color(hex),a=geometry.attributes.color;

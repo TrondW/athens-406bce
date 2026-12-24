@@ -8,7 +8,7 @@ import {councilFloor} from '../arch/council.js';
 import {chamber} from '../arch/council-chamber.js';
 import {heightAt} from '../world/athens_heightfield.js';
 import {parthenonBase,plan as parthenon} from '../arch/parthenon.js';
-import {cellaFunctions,cellaUniforms} from './cella-light.js';
+import {cellaFunctions,cellaUniforms,openingFunctions} from './cella-light.js';
 import {createPorchLight,porchFunctions,shadeFront} from './porch-light.js';
 
 export function packFields(regions) {
@@ -47,6 +47,9 @@ export function chamberLight(ground,spacing){
     inset:new Vector2(.15+Math.hypot(spacing.x,spacing.z),spacing.y+.35)};
 }
 
+// The round hall of the fifty: middle, square of the radius to the middle of its wall, and floor.
+function hallOfFifty(ground){const [x,z]=MONUMENTS_406BCE.tholos.enu;return new Vector4(x,z,8.8*8.8,ground(x,z)-.4)}
+
 // The field was traced while the ceiling of the Parthenon's colonnade lay lower. The probes above it stood in
 // the dark of the roof. Up there a face takes the light 10.2 m over the stylobate instead.
 export function colonnade(ground){
@@ -67,6 +70,9 @@ uniform vec4 agRoom,agRoomHalf;
 uniform vec2 agRoomInset;
 uniform vec4 agAisle,agAisleHalf;
 uniform vec2 agAisleTop;
+uniform vec4 agRound;
+// How far this surface stands in the council chamber or the round hall, where no sky is overhead.
+float agIn=0.;
 vec3 agUnder(vec3 p){
   if(p.y<agAisleTop.x||p.y>agAisleTop.y)return p;
   vec2 q=abs(mat2(agAisle.z,agAisle.w,-agAisle.w,agAisle.z)*(p.xz-agAisle.xy));
@@ -125,6 +131,9 @@ vec3 agLight(AgGrid g,vec3 p,vec3 n,vec2 slope){
   vec4 hi=mix(agReceiver(ivec3(a.x,b.y,layer),cell,p.y,rise),
               agReceiver(ivec3(b,layer),cell,p.y,rise),f.x);
   vec4 filtered=mix(lo,hi,f.y);
+  // A texel of the city's chart is eight metres wide. Beside a house it holds the dark at the foot of the wall for
+  // the whole yard, and ends hard where the ground begins to climb. The air above says how dark it can be.
+  if(g.spacing.x>10.)filtered.rgb=max(filtered.rgb,probes*filtered.a*.72);
   return probes+smoothstep(.68,.97,n.y)*(filtered.rgb-probes*filtered.a);
 }
 float agEdge(AgGrid g,vec2 p){
@@ -147,7 +156,19 @@ vec3 agBounce(vec3 p,vec3 n){
   if(summit>0.)ambient=mix(ambient,agLight(agGrid[1],agUnder(p),n,slope),summit);
   if(street>0.)ambient=mix(ambient,agLight(agGrid[2],p,n,slope),street);
   if(theatre>0.)ambient=mix(ambient,agLight(agGrid[3],p,n,slope),theatre);
-  if(agora>0.)ambient=mix(ambient,agLight(agGrid[4],p,n,slope),agora);
+  if(agora>0.){
+    ambient=mix(ambient,agLight(agGrid[4],p,n,slope),agora);
+    // The field was traced with these two rooms closed and holds no light at all in them. By day it comes from the
+    // windows and the door, falls on the floor and the benches and goes from clay to limewash to timber: warm,
+    // strongest low down, weakest under the ceiling. The amounts are judged by eye, not traced.
+    vec2 q=p.xz-agRound.xy;vec3 s=p;float up=p.y-agRound.w;
+    bool fifty=dot(q,q)<agRound.z&&up>0.&&up<9.&&(up<3.6||n.y<.3);
+    if(fifty||agIndoors(p,s)){
+      float high=clamp(fifty?up/6.:(p.y-agRoomHalf.z)/(agRoomHalf.w-agRoomHalf.z),0.,1.);
+      ambient=ambient*.5+vec3(.213,.186,.150)*mix(1.12,.62,high)*(1.+.24*n.y);
+      agIn=1.;
+    }
+  }
   return ambient;
 }
 // The field at one place without a face: its mean, and how it leans along each axis.
@@ -161,18 +182,21 @@ vec3 agAround(AgGrid g,vec3 p,out vec3 x,out vec3 y,out vec3 z){
   x=textureLod(agVolume,at+k,0.).rgb;y=textureLod(agVolume,at+2.*k,0.).rgb;z=textureLod(agVolume,at+3.*k,0.).rgb;
   return textureLod(agVolume,at,0.).rgb;
 }
-`+cellaFunctions+porchFunctions;
+`+openingFunctions;
 const hook='#include <lights_fragment_end>';
 export function attachBouncedLight(material,uniforms) {
   if(!material.isMeshStandardMaterial)return;
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'/athens-gi-13';
+  // The light of closed rooms is a long piece of program. Merely to carry it, a surface out in the street costs
+  // the graphics card twice the time, so only what stands in such a room has it (room-reach.js).
+  const rooms=()=>material.userData.litRoom!==false;
+  material.customProgramCacheKey=()=>key+'/athens-gi-15'+(rooms()?'/rooms':'');
   material.onBeforeCompile=function(shader,renderer){
     compile.call(this,shader,renderer);
     Object.assign(shader.uniforms,uniforms);
     // vViewPosition includes batching, instancing, local animation and rebasing.
     shader.fragmentShader=shader.fragmentShader
-      .replace('#include <common>','#include <common>\n'+lightFunctions)
+      .replace('#include <common>','#include <common>\n'+lightFunctions+(rooms()?cellaFunctions:'')+porchFunctions)
       .replace(hook,hook+`
       {
         vec3 enu=cameraPosition-agRoot-vViewPosition*mat3(viewMatrix);
@@ -186,19 +210,20 @@ export function attachBouncedLight(material,uniforms) {
         vec3 lamp,back=reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix);
         float outside,roofed=plLight(enu,N,back,material.roughness,sunward,sunlight,agDay,gi,outside);
         ${shadeFront}
-        float escape,before=dot(gi,vec3(.2126,.7152,.0722)),cella=ecLight(enu,N,back,material.roughness,sunward,sunlight,agDay,gi,lamp,escape);
+        float escape=1.,before=dot(gi,vec3(.2126,.7152,.0722)),cella=0.;
+        ${rooms()?'cella=ecLight(enu,N,back,material.roughness,sunward,sunlight,agDay,gi,lamp,escape);':'lamp=vec3(0.);'}
         float agSeen=dot(gi,vec3(.2126,.7152,.0722));
         // Metal has no diffuse light. Its colour comes from reflections.
-        reflectedLight.indirectDiffuse=(reflectedLight.indirectDiffuse*.095*(1.-cella)*min(1.,agSeen/max(before,1e-4))
+        reflectedLight.indirectDiffuse=(reflectedLight.indirectDiffuse*.095*(1.-cella)*(1.-.85*agIn)*min(1.,agSeen/max(before,1e-4))
           +material.diffuseContribution*(gi*agDay+lamp));
         // The sky map does not know about roofs. Where the baked field says
         // the sky is hidden, reflect the light of the surroundings instead.
-        float agOpen=smoothstep(.04,.34,before)*escape*roofed;
+        float agOpen=smoothstep(.04,.34,before)*escape*roofed*(1.-.9*agIn);
         reflectedLight.indirectSpecular=mix(gi*agDay*material.specularColorBlended*.8,reflectedLight.indirectSpecular,agOpen);
-        if(cella>0.){
+        ${rooms()?`if(cella>0.){
           reflectedLight.indirectSpecular=mix(reflectedLight.indirectSpecular,
             ecMirror(enu,back,material.roughness,sunward,sunlight,agDay,gi,lamp)*material.specularColorBlended,cella);
-        }
+        }`:''}
       }`);
   };
 }
@@ -240,11 +265,11 @@ export async function loadIrradiance(origin) {
   // The terrain loads alongside this file. Read the floor at the first draw.
   let room;
   const fromRoom=key=>({get value(){return (room??=chamberLight(heightAt,meta[4].spacing))[key]}});
-  let aisle;
+  let aisle,fifty;
   const fromAisle=key=>({get value(){return (aisle??=colonnade(heightAt))[key]}});
   const porchLight=createPorchLight(heightAt);
   const uniforms={...cellaUniforms(heightAt),...porchLight.uniforms,agRoom:fromRoom('place'),agRoomHalf:fromRoom('half'),agRoomInset:fromRoom('inset'),
-    agAisle:fromAisle('place'),agAisleHalf:fromAisle('half'),agAisleTop:fromAisle('height'),agVolume:{value:field},agFloor:{value:surface},agGrid:{value:meta},
+    agAisle:fromAisle('place'),agAisleHalf:fromAisle('half'),agAisleTop:fromAisle('height'),agRound:{get value(){return fifty??=hallOfFifty(heightAt)}},agVolume:{value:field},agFloor:{value:surface},agGrid:{value:meta},
     agDay:{value:new Color(1,1,1)},agRoot:origin};
   return {uniforms,stats:regions.map(({w,h,nx,ny,nz,samples,bounces,faces})=>({texels:w*h,probes:nx*ny*nz,samples,bounces,faces})),
     attach:material=>attachBouncedLight(material,uniforms),porchLight,

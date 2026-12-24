@@ -21,8 +21,8 @@ import {porosPlan} from '../arch/poros-building.js';
 const plans={
   hephaisteion(){const p=hephaisteionPlan(),w=p.cw/2-p.t;
     return [['temple',true,-w,w,p.z0+p.t,p.z1-p.t],['stoa',false,-w,w,p.zPorchB,p.z0+p.t],['stoa',false,-w,w,p.z1-p.t,p.zPorchF]]},
-  erechtheion(m){const {room:r,north:n}=erechtheionPlan(m);
-    return [['temple',true,-r.half,r.half,r.back,r.front],['stoa',false,n.wall+.48,n.x+n.w/2,n.z-n.d/2,n.end]]},
+  erechtheion(m){const {room:r,west:w,north:n}=erechtheionPlan(m);
+    return [['temple',true,-r.half,r.half,r.back,r.front],['room',true,-w.half,w.half,w.back,w.front],['stoa',false,n.wall+.48,n.x+n.w/2,n.z-n.d/2,n.end]]},
   artemis_agrotera(m){const p=ilissosPlan(m),w=p.cw/2-p.t;return [['temple',true,-w,w,p.z0+p.t,p.z1-p.t]]},
   // The picture hall stands behind its own porch in the north-west wing.
   propylaea(){const p=gatewayPlan(),{pictures:q,porch}=wing(p.wing);

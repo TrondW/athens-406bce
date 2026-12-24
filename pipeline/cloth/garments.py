@@ -560,11 +560,13 @@ def surface(body, a, d):
 
 DORIC = dict(sex='women', make=tube, hull=1., step=.0130, wide=2.10, below=.975, belt=1.075, neck=.42, pin=.112, arm=1.17, gather=.10, folds=15, hem=2.5, bend=2e-6, bend_u=6e-5, stiff=400, weight=.42,
              friction=.08, cling=0., air=.5, fast=3., web=True, gaits=('walk',), rests=('balance', 'sit', 'squat', 'ground', 'turnOver'))
+# Men sit on the bare hillside of the Pnyx in six ways, each also the other way round (src/living/ground-seat.js).
+SEATS = [f'ground{n}{s}' for n in ('Hug', 'Knees', 'Fold', 'Chin', 'Cross', 'Lean') for s in ('', 'Left')]
 GARMENTS = {
     # A man's short chiton of undyed wool, to the knee.
-    'tunic': dict(sex='men', make=tube, step=.0085, wide=1.88, below=.52, above=.535, over=0, belt=1.055, neck=.46, pin=.125, arm=1.21, gather=.09, bend=7e-5, weight=.24, gaits=('walk', 'run'), rests=('sit', 'squat', 'ride', 'ground')),
+    'tunic': dict(sex='men', make=tube, step=.0085, wide=1.88, below=.52, above=.535, over=0, belt=1.055, neck=.46, pin=.125, arm=1.21, gather=.09, bend=7e-5, weight=.24, gaits=('walk', 'run'), rests=('sit', 'squat', 'ride', 'ground', *SEATS)),
     # The workman's exomis: the same piece pinned on the left shoulder alone (Aristophanes, Lysistrata 662).
-    'exomis': dict(sex='men', make=tube, one=True, step=.0085, wide=1.80, below=.50, above=.505, over=0, belt=1.055, neck=.44, pin=.125, arm=1.20, gather=.10, bend=7e-5, weight=.26, seed=93, gaits=('walk',), rests=('sit', 'squat', 'ground')),
+    'exomis': dict(sex='men', make=tube, one=True, step=.0085, wide=1.80, below=.50, above=.505, over=0, belt=1.055, neck=.44, pin=.125, arm=1.20, gather=.10, bend=7e-5, weight=.26, seed=93, gaits=('walk',), rests=('sit', 'squat', 'ground', *SEATS)),
     # The Doric peplos of heavy wool, belted under the overfold.
     # Fifteen laid folds: the caryatids and the women of the Parthenon's east frieze wear theirs so.
     # The overfold ends well above the belt, and the cloth that is drawn up blouses over it.
@@ -575,11 +577,11 @@ GARMENTS = {
     'chiton': dict(sex='women', make=tube, hull=1., step=.0122, wide=2.55, below=1.035, above=.50, over=0, belt=1.085, neck=.37, open=.105, arm=1.17, folds=27, hem=2., bend=2e-6, bend_u=6e-5, stiff=60, weight=.24,
                    friction=.25, rub=.06, cling=.004, air=.6, fast=3., web=True, buttons=(.02, .10, .18, .26, .34, .42), tight=.60, deep=.17, gaits=('walk',), rests=('balance', 'sit', 'squat', 'ground', 'turnOver')),
     # The citizen's mantle, worn over the bare body.
-    'himation': dict(sex='men', make=wrap, step=.0100, long=2.80, high=1.20, front=.92, back=.42, chest=.74, pin=.088, under=1.215, side=.205, t1=1.5, t2=2.2, bend=9e-5, weight=.34, friction=.9, rub=.12, gaits=('walk',), rests=('sit', 'squat', 'ground')),
+    'himation': dict(sex='men', make=wrap, step=.0100, long=2.80, high=1.20, front=.92, back=.42, chest=.74, pin=.088, under=1.215, side=.205, t1=1.5, t2=2.2, bend=9e-5, weight=.34, friction=.9, rub=.12, gaits=('walk',), rests=('sit', 'squat', 'ground', *SEATS)),
     # Drawn over the head by every decent woman out of doors: a light shawl, or the mantle itself.
     'veil': dict(sex='women', make=drape, step=.0110, long=1.30, high=.95, held=.10, gap=.007, under_=('peplos',), hair=.012, bend=6e-5, weight=.20, friction=.45, rub=.08, air=.5, fast=3., gaits=('walk', 'carry'), rests=('balance', 'sit', 'squat', 'ground', 'turnOver')),
     'mantle': dict(sex='women', make=drape, step=.0125, long=2.10, high=1.42, held=.10, gap=.008, under_=('peplos',), hair=.012, bend=8e-5, weight=.32, friction=.45, rub=.10, air=.5, fast=3., gaits=('walk', 'carry'), rests=('balance', 'sit', 'squat', 'ground', 'turnOver')),
-    'chlamys': dict(sex='men', make=cloak, step=.0105, long=1.72, high=.92, front=.60, loop=.54, pin=.112, t1=1.2, gap=.007, under_=('tunic',), horse=True, bend=8e-5, weight=.34, friction=.35, rub=.10, air=1., fast=3., gaits=('walk', 'run'), rests=('sit', 'squat', 'ride', 'ground')),
+    'chlamys': dict(sex='men', make=cloak, step=.0105, long=1.72, high=.92, front=.60, loop=.54, pin=.112, t1=1.2, gap=.007, under_=('tunic',), horse=True, bend=8e-5, weight=.34, friction=.35, rub=.10, air=1., fast=3., gaits=('walk', 'run'), rests=('sit', 'squat', 'ride', 'ground', *SEATS)),
 }
 
 

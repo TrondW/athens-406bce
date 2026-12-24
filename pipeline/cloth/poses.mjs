@@ -24,7 +24,9 @@ const V = (...a) => new T.Vector3(...a);
 // Seconds of one double step. The run's table has the walk's length, but nobody runs that slowly: runRate() in
 // folk-gait.js at 3.2 m/s, the speed of the wind that garments.py lets blow against a runner.
 const TEMPO = {run: .72};
-const POSES = {men: ['idle', 'walk', 'run', 'sit', 'squat', 'ride', 'ground', 'balance'], women: ['idle', 'walk', 'carry', 'run', 'sit', 'squat', 'balance', 'turnOver', 'ground']};
+// Every way to sit on the bare ground lays the knees elsewhere, so each has its own cloth (ground-seat.js).
+const SEATS = ['Hug', 'Knees', 'Fold', 'Chin', 'Cross', 'Lean'].flatMap(n => [`ground${n}`, `ground${n}Left`]);
+const POSES = {men: ['idle', 'walk', 'run', 'sit', 'squat', 'ride', 'ground', 'balance', ...SEATS], women: ['idle', 'walk', 'carry', 'run', 'sit', 'squat', 'balance', 'turnOver', 'ground']};
 
 mkdirSync(new URL('out/cloth/', root), {recursive: true});
 for (const [sex, name] of [['men', 'man_a'], ['women', 'woman_a']]) {

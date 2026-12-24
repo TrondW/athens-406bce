@@ -8,7 +8,9 @@ const stride=385,spacing=30000/(stride-1),divisions=5;
 const left=69,top=211,right=178,bottom=273;
 const cols=(right-left)*divisions+1,rows=(bottom-top)*divisions+1;
 const x0=(left-192)*spacing,z0=(top-192)*spacing,pitch=spacing/divisions;
-export function harbourSurface({position:p,offset,cols:w,rows:h},fallback){
+export const harbourSurface=(port,fallback)=>harbourPatch({...port,x0,z0,pitch},fallback);
+/** The faces of a finer patch of the basin, laid out like the coarse ones. */
+export function harbourPatch({position:p,offset,cols:w,rows:h,x0,z0,pitch},fallback){
   return (x,z)=>{
     const u=(x-x0)/pitch,v=(z-z0)/pitch,i=Math.floor(u),j=Math.floor(v);
     if(i<0||j<0||i>=w-1||j>=h-1)return fallback(x,z);

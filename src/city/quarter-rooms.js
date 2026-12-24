@@ -126,11 +126,23 @@ const frames=[...fittedPlots,zPlan].filter(p=>p.wings.length).map(p=>{
   // Room for the steps outside the doors.
   return {p,c:Math.cos(p.rotY),s:Math.sin(p.rotY),box:[Math.min(...x)-1.2,Math.min(...z)-1.2,Math.max(...x)+1.2,Math.max(...z)+1.2]};
 });
+// Asked for every foot, wheel and tuft in every frame. A round reach in a plain
+// list turns nearly all of them away without looking at a plan.
+const reach=new Float64Array(3*frames.length);
+frames.forEach(({p,c,s,box:[l,t,r,b]},i)=>{const u=(l+r)/2,v=(t+b)/2;reach.set([p.origin[0]+u*c+v*s,p.origin[1]-u*s+v*c,((r-l)**2+(b-t)**2)/4+.01],3*i)});
+// Which houses can reach into a square of sixteen metres. Most squares have none.
+const LEFT=-768,TOP=-752,SQUARE=16,WIDE=40,squares=Array.from({length:WIDE*WIDE},()=>null);
+for(let q=0;q<frames.length;q++){
+  const x=reach[3*q],z=reach[3*q+1],r=Math.sqrt(reach[3*q+2])+.01,to=(v,o)=>Math.max(0,Math.min(WIDE-1,Math.floor((v-o)/SQUARE)));
+  for(let j=to(z-r,TOP);j<=to(z+r,TOP);j++)for(let i=to(x-r,LEFT);i<=to(x+r,LEFT);i++)(squares[j*WIDE+i]??=[]).push(q);
+}
 // The same floors, sills and steps in the world, for feet. Null elsewhere.
 export function quarterFloor(x,z,ground){
   if(x< -760||x> -150||z< -740||z> -120)return null;
-  for(const {p,c,s,box} of frames){
-    const dx=x-p.origin[0],dz=z-p.origin[1],u=dx*c-dz*s,v=dx*s+dz*c;
+  const near=squares[Math.floor((z-TOP)/SQUARE)*WIDE+Math.floor((x-LEFT)/SQUARE)];if(near===null)return null;
+  for(let n=0;n<near.length;n++){
+    const q=near[n],ax=x-reach[3*q],az=z-reach[3*q+1];if(ax*ax+az*az>reach[3*q+2])continue;
+    const {p,c,s,box}=frames[q],dx=x-p.origin[0],dz=z-p.origin[1],u=dx*c-dz*s,v=dx*s+dz*c;
     if(!inside(box,u,v))continue;
     if(!world.has(ground))world.set(ground,new Map());
     const plans=world.get(ground);

@@ -1,0 +1,31 @@
+/* His life in the city: pages, purse, goods. Papyrus for what one reads,
+   words cut into the view for what one glances at. */
+.leaf{position:absolute;inset:0;z-index:7;display:grid;place-items:center;padding:4vh 4vw;background:#0a0d0e8c;pointer-events:auto;animation:in .22s both}
+.leaf-in{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(1040px,94vw);max-height:88vh;background:var(--card);color:var(--print);border-radius:4px;box-shadow:0 24px 80px #000a;overflow:hidden}
+.leaf-head{position:relative;padding:22px 30px 14px;border-bottom:1px solid var(--rule)}
+.leaf-head h2{margin:0;font:400 calc(34px*var(--words))/1.08 var(--face);letter-spacing:-.01em}
+.leaf-head small{display:block;color:var(--soft);font-size:.98em}
+.xp .leaf-close{position:absolute;right:18px;top:16px;padding:10px 14px;min-height:44px;border-radius:4px;color:var(--soft)}
+.xp .leaf-close:hover{background:var(--card-2);color:var(--print)}
+/* Where a page goes on below, its last line fades out and a bar at the side says how far. */
+@property --more{syntax:'<length>';inherits:false;initial-value:0px}
+.leaf-body{overflow:auto;padding:20px 30px 26px;overscroll-behavior:contain;mask-image:linear-gradient(#000 calc(100% - var(--more)),#0000);animation:leaf-more linear both;animation-timeline:scroll(self)}
+@keyframes leaf-more{0%,82%{--more:64px}100%{--more:0px}}
+.leaf-body::-webkit-scrollbar{width:9px}.leaf-body::-webkit-scrollbar-thumb{background:#22282a5c;border-radius:5px;border:2px solid var(--card)}
+@media(max-height:820px){.leaf{padding-top:2vh;padding-bottom:2vh}.leaf-in{max-height:96vh}.leaf-head{padding-top:16px;padding-bottom:10px}.leaf-body{padding-top:14px;padding-bottom:18px}}
+.leaf-foot{padding:14px 30px;border-top:1px solid var(--rule);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.xp .leaf button.do{padding:11px 18px;min-height:44px;border-radius:4px;background:var(--clay);color:#fff8ec}
+.xp .leaf button.do:hover{background:var(--clay-dark)}
+.xp .leaf button.do[disabled]{background:#22282a1f;color:#22282a80;cursor:default}
+.xp .leaf :is(button,a,input):focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+@media (max-width:720px){.leaf{padding:0}.leaf-in{width:100vw;max-height:100vh;height:100vh;border-radius:0}.leaf-head,.leaf-body,.leaf-foot{padding-left:18px;padding-right:18px}}
+@media (prefers-reduced-motion:reduce){.leaf{animation:none}}
+/* A feast, or something that happens in the street. */
+.leaf.days .leaf-in{width:min(680px,94vw)}
+.days-text{margin:0 0 14px;font:400 calc(20px*var(--words))/1.45 var(--face);max-width:56ch}
+.days-source{margin:0 0 18px;color:var(--soft);font-size:16px}
+.days-ways{display:grid;gap:10px;margin-top:20px}
+.xp .leaf .days-way{display:block;width:100%;min-height:48px;padding:12px 18px;text-align:left;border-radius:4px;background:var(--card-2);color:var(--print);font:400 calc(18px*var(--words))/1.3 var(--face)}
+.xp .leaf .days-way.do{background:var(--clay);color:#fff8ec}
+.xp .leaf .days-way small{display:block;font-size:16px;color:var(--soft)}
+.xp .leaf .days-way[disabled]{background:none;border:1px solid var(--rule);cursor:default}

@@ -88,7 +88,7 @@ function bale(k,x,y,z,yaw,c){
   for(const [u,v,a,l] of [[-.05,.02,.5,.16],[.05,.02,-.5,.16],[0,-.02,Math.PI/2,.12]])k.add('cloth',new BoxGeometry(.016,l,.006),0x8a3a2c,on(u,v,d*.497),[0,yaw,a]);
 }
 // A tied sack lying on its side, or standing open.
-function sack(k,x,y,z,yaw,c='sack',s=1){
+export function sack(k,x,y,z,yaw,c='sack',s=1){
   k.add('cloth',soft(.80*s,.33*s,.47*s,.72,{folds:.022,seed:k.rng.range(0,9)}),c,[x,y+.155*s,z],[0,yaw,k.rng.range(-.05,.05)]);
   const C=Math.cos(yaw),S=Math.sin(yaw),e=.40*s;
   k.turn('cloth',[[.10*s,0],[.034*s,.055*s],[.034*s,.075*s],[.075*s,.14*s],[.05*s,.145*s],[0,.09*s]],c,[x+C*(e-.05),y+.16*s,z-S*(e-.05)],[0,yaw,-Math.PI/2],9);

@@ -33,14 +33,14 @@ export function bulb(k,r,c,[x,y,z],{clove=false,dir=1,sides=8,turn=0,tilt=0}={})
 // Collects painted parts, then hands back one geometry.
 export function kit(seed){
   const parts=[],rng=new RNG('kit/'+seed),pose=new Object3D();
-  function add(g,colour,[x=0,y=0,z=0]=[],[a=0,b=0,c=0]=[],scale=1,shade=.16){
+  function add(g,colour,[x=0,y=0,z=0]=[],[a=0,b=0,c=0]=[],scale=1,shade=.16,grain=.06){
     const out=g.index?g.toNonIndexed():g;
     pose.position.set(x,y,z);pose.rotation.set(a,b,c);
     if(typeof scale==='number')pose.scale.setScalar(scale);else pose.scale.set(...scale);
     pose.updateMatrix();out.applyMatrix4(pose.matrix);
     const n=out.attributes.position.count,col=new Float32Array(n*3),k=1+rng.range(-shade,shade);
     for(let i=0;i<n;i+=3){
-      const v=k*(1+rng.range(-.06,.06));
+      const v=k*(1+rng.range(-grain,grain));
       for(let j=0;j<3;j++)for(let q=0;q<3;q++)col[3*(i+j)+q]=colour[q]*v;
     }
     out.setAttribute('color',new BufferAttribute(col,3));
@@ -55,7 +55,7 @@ export function kit(seed){
     o.updateMatrix();g.applyMatrix4(o.matrix);add(g,c);
   };
   const cord=(pts,r,c,n=14,sides=5)=>add(new TubeGeometry(new CatmullRomCurve3(pts.map(p=>new Vector3(...p))),n,r,sides),c);
-  const turn=(profile,c,p,r,sides=14)=>add(new LatheGeometry(profile.map(([x,y])=>new Vector2(x,y)),sides),c,p,r);
+  const turn=(profile,c,p,r,sides=14)=>add(new LatheGeometry(profile.map(([x,y])=>new Vector2(x,y)),sides),c,p,r,1,.16,.008); // one clay body: no face of its own colour
   const ball=(r,c,p,s=[1,1,1],rot,detail=1)=>add(new IcosahedronGeometry(r,detail),c,p,rot,s);
   // Coiled rush or willow: rings of rope, so the weave shows in outline.
   function basket(r,h,c,p,{flare=.16,fill,lump=.04}={}){

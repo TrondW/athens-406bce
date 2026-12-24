@@ -8,6 +8,7 @@
 // Left out because they came after 406: Konon and Timotheos, Zeus by Leochares,
 // Io and Kallisto, the Attalid groups, the Agrippa pillar, the inscription of
 // Ge and the Chalkotheke. Kylon and Herakles have no known spot.
+import {erechtheionFrame,erechtheionPlan} from '../arch/erechtheion-plan.js';
 import {BufferAttribute,BufferGeometry,BoxGeometry,CylinderGeometry,SphereGeometry,CanvasTexture,Group,Mesh,MeshStandardMaterial,SRGBColorSpace} from 'three';
 import {MADE,kit,kitMaterial} from './sanctuary-surface.js';
 import {atticStroke} from '../arch/attic-lettering.js';
@@ -121,6 +122,9 @@ const rows=[
   ...[.36,.64].map(t=>({a:along(cella[1],cella[2],t),b:along(cella[0],cella[3],t),off:0,w:.95,keep:.74})),
   {a:along(along(cella[1],cella[2],.64),along(cella[0],cella[3],.64),.5),b:along(cella[2],cella[3],.5),off:0,w:.8,keep:.66},
 ];
+// The terrace beside the Erechtheion is paved; there the beds lie under the flags.
+const frame=erechtheionFrame(),{court:precinct}=erechtheionPlan();
+const underPaving=(x,z,r)=>{const [u,v]=frame.local(x,z);return u>precinct.terrace-.5-r&&v>precinct.gate-.6-r&&v<15.2+r};
 export function oldTempleBlocks(ground,blocked=()=>false){
   const rng=new RNG('old temple'),out=[];
   for(const {a,b,off,w,keep} of rows){
@@ -130,7 +134,7 @@ export function oldTempleBlocks(ground,blocked=()=>false){
     for(let s=.3;s<l-.5;){
       const len=rng.range(.62,1.42),run=rng.random()+.55*(Math.sin(s*.31+a[0])*.5+.5)-.28,x=a[0]+u[0]*(s+len/2)+n[0]*side*off,z=a[1]+u[1]*(s+len/2)+n[1]*side*off;
       s+=len+rng.range(.02,.09);
-      if(run>keep||s>l||blocked(x,z,Math.max(len,w)/2))continue;
+      if(run>keep||s>l||blocked(x,z,Math.max(len,w)/2)||underPaving(x,z,Math.max(len,w)/2))continue;
       const h=[[0,0],[len/2,0],[-len/2,0]].map(([p])=>ground(x+u[0]*p,z+u[1]*p)),lo=Math.min(...h),hi=Math.max(...h);
       if(hi-lo>.16)continue;
       out.push({x,z,y:hi+rng.range(.012,.05),yaw:Math.atan2(-u[1],u[0])+rng.range(-.03,.03),len,w:w*rng.range(.94,1.02),blue:off===0&&w>.9});

@@ -130,6 +130,8 @@ export const plainFields=/* glsl */`
     plWorked=(1.-town)*(1.-tread)*smoothstep(1.2,4.,pos.y)*(1.-smoothstep(150.,230.,pos.y))*(1.-smoothstep(6600.,8600.,length(p)))*(1.-smoothstep(.016,.055,slope));
     // The streets of Piraeus are not ploughed.
     plWorked*=smoothstep(1300.,1900.,length(p-vec2(-6222.,3424.)));
+    // Nobody ploughed the grove and the drill ground of Apollo Lykeios.
+    plWorked*=smoothstep(.82,1.12,length((p-vec2(1535.,-296.))/vec2(215.,165.)));
     if(plWorked>.01){
       vec2 wind=p+64.*sin(p.yx*vec2(.0058,.0053)+vec2(0.,2.))+26.*sin(p.yx*vec2(.0147,.0131)+vec2(1.,0.));
       vec2 region=floor(wind/${f(REGION)}),edge=fract(wind/${f(REGION)})*${f(REGION)};

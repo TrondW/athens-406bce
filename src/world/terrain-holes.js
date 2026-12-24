@@ -6,7 +6,12 @@ import {BufferAttribute} from 'three';
 export function cutTerrain(geo,pieces){
   if(!pieces.length)return geo;
   const names=Object.keys(geo.attributes),source=geo.index.array,first=geo.attributes.position.count;
-  const extra=Object.fromEntries(names.map(n=>[n,[]])),index=[];
+  const extra=Object.fromEntries(names.map(n=>[n,[]]));
+  let index=new Uint32Array(source.length+6e4),used=0;
+  const six=new Uint32Array(6),put=(a,b,c,d,e,f)=>{
+    if(used+6>index.length){const more=new Uint32Array(index.length*2);more.set(index);index=more}
+    index[used++]=a;index[used++]=b;index[used++]=c;index[used++]=d;index[used++]=e;index[used++]=f;
+  };
   const sizes=Object.fromEntries(names.map(n=>[n,geo.attributes[n].itemSize]));
   const lo=[Infinity,Infinity],hi=[-Infinity,-Infinity];
   for(const p of pieces.flat())for(const k of [0,1]){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}
@@ -25,7 +30,7 @@ export function cutTerrain(geo,pieces){
       if(Math.abs((X(t[1])-X(t[0]))*(Z(t[2])-Z(t[0]))-(X(t[2])-X(t[0]))*(Z(t[1])-Z(t[0])))<1e-7)continue;
       const k=first+added;added+=3;
       for(const v of t)v.forEach((c,n)=>extra[names[n]].push(...c));
-      index.push(k,k+1,k+2,k,k,k+2);
+      put(k,k+1,k+2,k,k,k+2);
     }
   };
   // Split off what lies outside each side in turn. The rest is inside.
@@ -44,13 +49,21 @@ export function cutTerrain(geo,pieces){
     }
     return rest.length>2?out:[poly];
   };
+  // The sides of every piece as numbers: six corners against each, for each of a million triangles.
+  const sides=wind.map(p=>{const o=new Float64Array(4*p.length);p.forEach(([x,z],k)=>{const c=p[(k+1)%p.length];o.set([x,z,c[0]-x,c[1]-z],4*k)});return o});
+  const PX=new Float64Array(6),PZ=new Float64Array(6);
+  const beyond=side=>{
+    for(let k=0;k<side.length;k+=4){
+      let v=0;for(;v<6;v++)if(!(side[k+2]*(PZ[v]-side[k+1])-side[k+3]*(PX[v]-side[k])<=0))break;
+      if(v===6)return true;
+    }
+    return false;
+  };
   for(let i=0;i<source.length;i+=6){
-    const six=source.slice(i,i+6);let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
-    for(const k of six){const x=pos.getX(k),z=pos.getZ(k);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}
-    if(x1<lo[0]||x0>hi[0]||z1<lo[1]||z0>hi[1]){for(const k of six)index.push(k);continue}
+    let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+    for(let v=0;v<6;v++){const k=six[v]=source[i+v],x=PX[v]=pos.getX(k),z=PZ[v]=pos.getZ(k);if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}
     // Whole pairs beyond one side of every piece keep their shared vertices.
-    if(wind.every(piece=>piece.some((a,k)=>{const c=piece[(k+1)%piece.length];
-      return Array.prototype.every.call(six,v=>(c[0]-a[0])*(pos.getZ(v)-a[1])-(c[1]-a[1])*(pos.getX(v)-a[0])<=0)}))){for(const k of six)index.push(k);continue}
+    if(x1<lo[0]||x0>hi[0]||z1<lo[1]||z0>hi[1]||sides.every(beyond)){put(six[0],six[1],six[2],six[3],six[4],six[5]);continue}
     touched++;
     for(const tri of [six.slice(0,3),six.slice(3)]){
       let polys=[Array.from(tri,read)];
@@ -65,7 +78,7 @@ export function cutTerrain(geo,pieces){
     if(geo.attributes[n].corePatch)next.corePatch=geo.attributes[n].corePatch;
     geo.setAttribute(n,next);
   }
-  geo.setIndex(index);
+  const many=first+added>65535;geo.setIndex(new BufferAttribute(many?index.slice(0,used):Uint16Array.from(index.subarray(0,used)),1));
   geo.userData.refinedTerrainVertices=(geo.userData.refinedTerrainVertices??0)+added;
   geo.userData.cutQuads=touched;
   return geo;

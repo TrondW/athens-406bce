@@ -129,8 +129,8 @@ test('summit plinths have distinct footprints and collision, and both routes to 
     }
   }
   for(const path of [
-    [[-48,-32],[-50.3,-43],oliveGateVisit],
-    [[-26,-34],porchVisit,[-36,-50],[-45,-52],[-50,-59],oliveGateVisit]
+    [[-48,-32],[-50.3,-43],[-55.5,-58.5],[-55.3,-63],oliveGateVisit],
+    [[-26,-34],porchVisit,[-43.6,-48.2],[-52.5,-47.6],[-55.5,-58.5],[-55.3,-63],oliveGateVisit]
   ]){
     for(let i=1;i<path.length;i++){
       const [x,z]=path[i-1],[u,v]=path[i];

@@ -6,6 +6,7 @@ import {nearSouthTerraces} from './south-terraces.js';
 import {drainHoles} from './agora-drain.js';
 import {klepsydraHoles} from '../arch/klepsydra-plan.js';
 import {quarterHoles} from '../city/quarter-rooms.js';
+import {homeHole} from './home-site.js';
 import {buildPortModel} from './port-model.js';
 import {refineHarbours,basinSampler} from './harbour-terrain.js';
 import {carveAtticRivers,buildAtticRivers} from './attic-rivers.js';
@@ -18,6 +19,7 @@ import {terraceCut,refineNorthTerrain} from './house-terraces.js';
 // with dual-scale anti-tiling horizontal-stratified Attic limestone cliffs, rich Mediterranean hillside
 // woodland ground cover, worn cart tracks, sharp mountain ridges, and animated Aegean Sea waves.
 import * as THREE from 'three/webgpu';
+import {bareRock} from '../materials/ground-layers.js';
 import { slopeWalks } from '../city/peripatos-route.js';
 import { hash3, vnoise3 } from '../arch/geom.js';
 import {approachTexture, showApproaches, planSpan, originX, originZ} from '../city/house-approaches.js';
@@ -27,6 +29,7 @@ import {terrainSurface} from './ground-dressing.js';
 import {terrainTiles} from './terrain-tiles.js';
 import {filterStaticCasters} from './tree-batches.js';
 import {splitBoulder,weatheredTalus} from './limestone-talus.js';
+import {refineLyceum} from './lyceum-terrain.js';
 import {refineLongWallTerrain} from './long-wall-terrain.js';
 import {ANCIENT_ROADS,ANCIENT_STREAMS,distToPolylineWithTangent,roadTrace,roadWidthAt} from '../city/athens_master_plan.js';
 import {groveTexture,groveSpan} from './grove-contact.js';
@@ -39,6 +42,7 @@ import {
 } from 'three/tsl';
 import { getCoreGrid, heightAt, naturalHeightAt, beforeSouthTerraces, normalAt, slopeAt, SEA_LEVEL } from './athens_heightfield.js';
 import { rimDistance } from '../data/summit-survey.js';
+import { layRim } from './rim-ground.js';
 import { oldPlan } from '../city/city-plan.js';
 import { SKY_UNIFORMS } from '../core/webgpu_sky.js';
 import {
@@ -1827,7 +1831,7 @@ function buildAcropolisCliffCrags() {
     const im = new THREE.InstancedMesh(geo, karstMat, list.length);
     im.name = batchName;
     // The same weathered rock as the faces they fell from.
-    declareRole(im,{ground:'outcrop'});
+    declareRole(im,{ground:'outcrop'});bareRock(im);
     im.castShadow = doCast;
     im.userData.castShadow = doCast;
     im.receiveShadow = true;
@@ -1892,7 +1896,8 @@ export function buildAtticaBasinGeometry() {
   const geo=refineLongWallTerrain(buildTerrainGridGeometry({ halfExtent: 15000, segments: 384, cutoutHalf: 1140 }));
   const port=refineHarbours(geo,macroTerrainElevationAt);
   const grid=getCoreGrid().data;
-  const surface=carveAtticRivers(geo,basinSampler(geo,heightAt),port);
+  // The rivers keep their own bed; the Lyceum is levelled beside it.
+  const surface=refineLyceum(geo,carveAtticRivers(geo,basinSampler(geo,heightAt),port));
   if(grid)basinByGrid.set(grid,surface);
   return geo;
 }
@@ -1942,7 +1947,11 @@ export function buildAtticaTerrainGroup() {
   if(getCoreGrid().data&&!fantasy)cutTerrain(coreGeo,klepsydraHoles());
   // The houses about the Agora have level floors, dug into the slope.
   if(getCoreGrid().data&&!fantasy)cutTerrain(coreGeo,quarterHoles());
+  // So has the hero's.
+  if(getCoreGrid().data&&!fantasy)cutTerrain(coreGeo,homeHole());
   if(getCoreGrid().data&&!fantasy)layGround(coreGeo,terrainSurface(coreGeo.attributes.position,heightAt));
+  // The coarse cells sag along the inner foot of the Acropolis wall.
+  if(getCoreGrid().data&&!oldPlan)layRim(coreGeo);
   const coreMesh = new THREE.Mesh(coreGeo, terrainMat);
   coreMesh.name = 'terrain-core-2400m';
   declareRole(coreMesh,{ground:'core',runs:'terrain'});

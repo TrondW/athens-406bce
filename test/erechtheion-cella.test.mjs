@@ -6,6 +6,8 @@ import {buildErechtheion} from '../src/world/athens_monuments.js';
 import {erechtheionPlan,leafPlan,leaves} from '../src/arch/erechtheion-plan.js';
 import {lampFlame,litRooms} from '../src/core/cella-light.js';
 import {ceilingPlan} from '../src/arch/erechtheion-cella.js';
+import {cellaThings,cellaPlaces,leafEnds} from '../src/arch/erechtheion-image.js';
+import {templeRope} from '../src/core/temple-rope.js';
 import {buildAthensCrowds} from '../src/living/crowds.js';
 import {prepareWorld} from '../tools/city-geometry.mjs';
 
@@ -17,26 +19,49 @@ const walk=buildAthensCrowds(null,{monuments:hall},{people:false}).walkableHeigh
 const at=(x,y,z)=>hall.localToWorld(new Vector3(x,y,z));
 const place=(x,z)=>{const p=at(x,0,z);return {...p,x:p.x,z:p.z,floor:walk(p.x,p.z)-hall.position.y};};
 
-test('one walks from the east porch over the sill into the eastern cella',()=>{
+test('one walks from the east porch over the sill as far as the rope, and further when the servant takes it down',()=>{
   let before=place(0,8.6).floor;
-  for(let z=8.6;z>room.back+1.9;z-=.05){
+  const rope=leafEnds(plan)[0][1];
+  templeRope.set(false);{const p=place(0,rope);assert.equal(world.resolveCapsule(p.x,p.z,p.floor+hall.position.y).hitTag,'monument:erechtheion-rope');}
+  templeRope.set(true);
+  for(let z=8.6;z>cellaPlaces.table[1]+.65;z-=.05){
     const p=place(0,z),y=p.floor;
     assert.ok(Math.abs(y-before)<.72,'step '+(y-before)+' at '+z);
     assert.equal(world.resolveCapsule(p.x,p.z,y+hall.position.y).hitTag,null,'barrier at '+z);
     before=y;
   }
   assert.ok(Math.abs(before-room.floor)<.004,before+' is the floor '+room.floor);
+  // From the door to the lamp nothing is in the way, and each thing in the room stops him.
+  const [a,b]=[[0,4.2],[lampFlame[0]-.35,lampFlame[2]+.85]];
+  for(let t=0;t<=1;t+=.02){const p=place(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t);assert.equal(world.resolveCapsule(p.x,p.z,p.floor+hall.position.y).hitTag,null,'to the lamp '+t);}
+  for(const [name,u,v] of cellaThings){const p=place(u,v);assert.match(world.resolveCapsule(p.x,p.z,hall.position.y+room.floor).hitTag??'',/^monument:erechtheion/,name);}
+  templeRope.set(false);
+});
+
+test('the old Athena stands small and dressed before the back wall, under one roof with her lamp',()=>{
+  const seen={};hall.traverse(o=>{if(o.isMesh&&o.visible&&/robe-of-polias|old-image|cella-gold|erechtheion-rope/.test(o.name)){let v=o,on=true;while(v){on&&=v.visible;v=v.parent}if(on)(seen[o.name]??=[]).push(o)}});
+  const size=o=>{o.geometry.computeBoundingBox();return o.geometry.boundingBox};
+  const robe=seen['erechtheion:robe-of-polias'][0],a=robe.geometry.attributes;
+  assert.ok(a.uv&&a.sway&&!a.aux);for(let i=0;i<a.uv.count;i++)assert.ok(a.uv.getX(i)>=0&&a.uv.getX(i)<=1&&a.uv.getY(i)>=0&&a.uv.getY(i)<=1);
+  const wood=size(seen['erechtheion:old-image'][0]);
+  assert.ok(wood.max.y<room.floor+1.85&&wood.max.y>room.floor+1.7,'crown at '+(wood.max.y-room.floor));assert.ok(wood.min.z>room.back);
+  // One rope hangs, the other waits.
+  assert.equal(Object.keys(seen).filter(k=>/rope/.test(k)).flatMap(k=>seen[k]).length,1);
+  // Nothing of gold outside the room, and the flame sits in the neck of the lamp.
+  const gold=size(seen['erechtheion:cella-gold'][0]);assert.ok(gold.max.x<lampFlame[0]+.25&&gold.max.y<room.floor+1.85);
 });
 
 test('walls, windows and the open leaves of the door stop the walker',()=>{
   const tag=(x,z)=>{const p=place(x,z);return world.resolveCapsule(p.x,p.z,hall.position.y+room.floor).hitTag;};
   for(const x of [-4.8,-3.4,-2.2,2.2,3.4,4.8])assert.equal(tag(x,(room.front+room.face)/2),'monument:erechtheion');
-  for(const s of [-1,1])assert.equal(tag(s*(room.half+.1),2.5),'monument:erechtheion');
+  for(const s of [-1,1])assert.equal(tag(s*(room.half+.1),1.6),'monument:erechtheion');
   assert.equal(tag(1.2,room.back-.1),'monument:erechtheion');
+  templeRope.set(true);   // the rope hangs near enough to be touched first
   for(const {x,z,turn,hand} of leaves(plan)){
     const r=leafPlan.width*.6;
     assert.equal(tag(x+hand*Math.cos(turn)*r,z-hand*Math.sin(turn)*r),'monument:erechtheion-door');
   }
+  templeRope.set(false);
   // The corners of the room behind the leaves stay open.
   assert.equal(tag(3.4,1.2),null);
 });

@@ -755,6 +755,47 @@
       "wave": 3
     },
     {
+      "id": "lost-areopagus",
+      "name": "Areopagus: the rock of the council, with the altar of Athena Areia",
+      "greekName": "Ἄρειος Πάγος",
+      "type": "civic",
+      "status": "located hill, unlocated furniture",
+      "confidence": "high-existence-low-footprint",
+      "dateAttested": "Archaic–Classical (homicide council; in use 406 BCE). Altar and stones are described in the 2nd c. AD.",
+      "approxDistrict": "Crown of the Areopagus, north-west of the Acropolis",
+      "suggestedCoords": {
+        "x": -306,
+        "z": -100,
+        "basis": "The hill is known. The places of stair, beds, altar and stones on it are conjectural."
+      },
+      "ancientSources": [
+        "Pausanias 1.28.5 (altar of Athena Areia; the unwrought stones of Hybris and Anaideia; later witness)",
+        "Euripides, Iphigenia among the Taurians 961-963 (two steps for accused and accuser)",
+        "Antiphon 5.11; Aristotle, Ath. Pol. 57.4 (murder tried under the open sky)"
+      ],
+      "knownDetails": "A bare limestone rock. A stair hewn in the rock climbs its south-east side, and beds and cuttings cover the crown. None of these is dated by itself; that they existed in 406 is an assumption. Pausanias saw the altar and the two stones some 560 years later.",
+      "reconstructionPlan": {
+        "builder": "areopagusRock",
+        "footprintM": [
+          29,
+          22
+        ],
+        "materials": [
+          "Attic limestone",
+          "poros"
+        ],
+        "keyFeatures": [
+          "Rock-cut stair on the south-east",
+          "Levelled beds and slots for slabs",
+          "Altar of Athena Areia (conjectural form)",
+          "Stones of Outrage and Ruthlessness"
+        ],
+        "artifactIds": []
+      },
+      "tier": "attested-unlocated",
+      "wave": 3
+    },
+    {
       "id": "lost-semnai-theai",
       "name": "Sanctuary of the Semnai Theai (Eumenides)",
       "greekName": "Σεμναὶ Θεαί",
@@ -1946,19 +1987,23 @@
       "type": "gymnasium",
       "status": "sited",
       "suggestedCoords": {
-        "x": 1464,
-        "z": -263,
+        "x": 1516.6,
+        "z": -291.8,
         "basis": "sited (docs/coordination/MISSING-SUBURBS-PIRAEUS-406.md)"
       },
       "ancientSources": [
-        "Plato, Euthydemos 271a",
+        "Plato, Euthydemos 271a-274d",
+        "Plato, Lysis 203a",
+        "Xenophon, Hellenika 1.1.33",
+        "Xenophon, Hipparchikos 3.6-7",
+        "Strabo 9.1.19 and 9.1.24",
         "Pausanias 1.19.3"
       ],
-      "knownDetails": "Ground of Apollo Lykeios. The excavated wrestling school is later and is left out.",
+      "knownDetails": "Ground of Apollo Lykeios with an undressing room and a covered track; a spring close by; room for the army and the cavalry. The plan is conjectural (src/city/lyceum-plan.js). The excavated wrestling school is later and is left out.",
       "reconstructionPlan": {
         "footprintM": [
-          70,
-          50
+          110,
+          68
         ]
       },
       "tier": "sited-or-attested",

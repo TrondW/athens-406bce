@@ -54,7 +54,8 @@ export function createThrong(folk,people,{seed=7,present=()=>true}={}){
   const materials=new Map(),sets=new Map();
   function ours(source){
     if(materials.has(source))return materials.get(source);
-    const m=source.clone();m.defines={...source.defines}; // clone() forgets them
+    // clone() forgets the defines, and writes userData out as text, pictures and all: two seconds of the start.
+    const kept=source.userData;source.userData={};const m=source.clone();source.userData=kept;m.userData={...kept};m.defines={...source.defines};
     // Kept now: the engine later adds its room light to the source and to this copy, and once is enough.
     const before=source.onBeforeCompile,named=source.customProgramCacheKey();
     m.onBeforeCompile=function(shader,renderer){

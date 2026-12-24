@@ -18,6 +18,8 @@ import {gardenAt} from './garden-plan.js';
 import {publicPlaces} from '../city/public-places.js';
 import {cityPlan,contains} from '../city/city-plan.js';
 import {orchardKind,waitingTrees} from './shade-planting.js';
+import {openGroundTrees,openPlaces} from '../city/open-ground.js';
+import {placeAt} from '../city/place-index.js';
 
 const turn=2*Math.PI;
 // Keep the shoulder of Mouseion open towards the Acropolis. For the
@@ -38,7 +40,7 @@ export const restingTrees=[];
  *  door? A yard tree stands behind the house or beside it, never between the
  *  street and the wall with its door and windows. */
 export function hidesFront(){
-  const grid=new Map(),cell=16,key=(x,z)=>Math.floor(x/cell)+','+Math.floor(z/cell);
+  const grid=new Map(),cell=16,key=(x,z)=>(Math.floor(x/cell)+4e4)*8e4+Math.floor(z/cell)+4e4;
   for(const l of prepareNeighborhoodPlan().landings){const k=key(l.x,l.z);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(l)}
   return (x,z,crown=0,deep=7)=>{
     for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const l of grid.get(key(x+i*cell,z+j*cell))??[]){
@@ -104,14 +106,21 @@ export function cityGardens(soil,excluded){
       set++;
     }
   }
-  const sample=new RNG('Athenian garden plots');
+  // Figs and pomegranates behind the low walls on the open strips. They come
+  // after every older tree and draw from their own numbers, so none of those moves.
+  for(const {x,z,kind,seed} of openGroundTrees()){
+    const rng=new RNG(seed),s=kind==='fig'?rng.range(.86,1.08):rng.range(.92,1.16);if(excluded(x,z))continue;
+    trees.push({kind,x,z,y:soil(x,z)-.12-slopeAt(x,z)*.45,yaw:rng.random()*turn,scale:s,sx:s*rng.range(.92,1.06),sy:s,sz:s*rng.range(.9,1.06),
+      cr:rng.range(.94,1.06),cg:rng.range(.97,1.07),cb:rng.range(.9,1.03),yard:true,strip:true});
+  }
+  const strips=placeAt(openPlaces().map(o=>({...o,w:o.w+1.2,d:o.d+1.2}))),sample=new RNG('Athenian garden plots');
   for(let i=0;i<27000;i++){
     const x=sample.range(-945,700),z=sample.range(-875,665);
     if(!open(x,z))continue;
     const grade=slopeAt(x,z);
     if(grade>.36)continue;
     const seed='garden/'+i;
-    sites.push({x,z,seed});
+    if(!strips(x,z))sites.push({x,z,seed});
     const rng=new RNG(seed+'/olive');
     if(grade>.19||!rng.chance(.31))continue;
     if(distToPolylineWithTangent(x,z,mouseionDescent).dist<4.5)continue;

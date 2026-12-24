@@ -13,6 +13,12 @@ export const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x;
 export const smooth=(x,a=0,b=1)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)};
 export const mix=(a,b,t)=>a+(b-a)*t;
 export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+/** A spring that never swings over, worked out exactly: the same at any frame rate. */
+export class Spring{
+  constructor(x=0){this.x=x;this.v=0}
+  to(goal,W,dt){const x=this.x-goal,c=this.v+W*x,e=Math.exp(-W*dt);this.x=goal+(x+c*dt)*e;this.v=(this.v-W*c*dt)*e;return this.x}
+  set(x=0){this.x=x;this.v=0}
+}
 const line=pts=>x=>{
   if(x<=pts[0][0])return pts[0][1];
   for(let i=1;i<pts.length;i++)if(x<=pts[i][0]){const [a,p]=pts[i-1],[b,q]=pts[i];return mix(p,q,(x-a)/(b-a))}
@@ -33,6 +39,8 @@ export const dutyAt=v=>mix(line([[1,.61],[1.6,.575],[2.4,.52]])(v),line([[2.6,.3
 // P is where the ankle stands over a flat foot, a the pitch (toes up is
 // positive) and h the height. Toes up turns about the heel, heel up about the
 // ball, so the part that touches the ground never moves.
+/** Knees that give after a deep fall bow the trunk: rad, by how far his hips went down. */
+export const foldOf=x=>.5*(1-(1-Math.min(1,x/.5))**2);
 export const FOOT={ankle:.102,ball:.138,heel:.055,pitch:Math.atan2(-.100,.138)};
 export function ankleAt(a,out=[0,0],slope=0){
   const p=a>0?-FOOT.heel:FOOT.ball,z=-p,y=FOOT.ankle,c=Math.cos(a+slope),s=Math.sin(a+slope);
@@ -91,9 +99,11 @@ export function sampler(pose,clip){
 
 /** left: when the left heel lands, as a share of the clip. speed: metres a second in the recording. */
 export function fromClip(pose,clip,{left,speed,duty}){
-  const step=speed*clip.duration/2,g=new Stride(pose.n,duty,step),set=sampler(pose,clip),at=[0,0];
+  // The recording begins with its first picture and not at 0: the time before it would stand still, once every stride.
+  const from=Math.min(.05,...clip.tracks.map(t=>t.times[0])),long=clip.duration-from,lands=(left*clip.duration-from)/long;
+  const step=speed*long/2,g=new Stride(pose.n,duty,step),set=sampler(pose,clip),at=[0,0];
   for(let i=0;i<N;i++){
-    pose.rest();set(((i/N+left)%1)*(clip.duration-1e-4));g.put(i,pose);
+    pose.rest();set(from+((i/N+lands)%1)*(long-1e-4));g.put(i,pose);
     const p=pose.P('Pelvis');g.pelvis.set([p.x,p.y,0],3*i);
     // Both feet, half a stride apart, are averaged so that he does not limp.
     for(const [side,s,off] of [['L',1,0],['R',-1,N/2]]){
@@ -102,8 +112,17 @@ export function fromClip(pose,clip,{left,speed,duty}){
       g.foot[k]+=.5*s*A.x;g.foot[k+1]+=.5*(A.z-at[0]-p.z);g.foot[k+2]+=.5*(A.y-at[1]);g.foot[k+3]+=.5*a;
     }
   }
+  // Where the end of the recording meets its beginning the hips would turn from up to down at a corner: one smooth wave, as hips go.
+  wave(g.pelvis,3,5);
   g._centre=(g.foot[1]+g.footAt(duty,[])[1])/2;
   return g.settle();
+}
+/** The first few harmonics of a table that goes round. */
+function wave(table,size,most){
+  for(let k=0;k<size;k++){
+    const row=Array.from({length:N},(_,i)=>table[size*i+k]);
+    for(let i=0;i<N;i++){let v=0;for(let h=0;h<=most;h++){let a=0,b=0;for(let j=0;j<N;j++){const q=2*Math.PI*h*j/N;a+=row[j]*Math.cos(q);b+=row[j]*Math.sin(q)}const q=2*Math.PI*h*i/N;v+=(h?2:1)/N*(a*Math.cos(q)+b*Math.sin(q))}table[size*i+k]=v}
+  }
 }
 
 // Degrees at even marks through the stride, from the landing of the foot.

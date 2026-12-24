@@ -5,8 +5,8 @@ import {createTownLife,streetNet,bustle} from '../src/living/folk-life.js';
 import {AthensCollisionWorld} from '../src/core/collision_world.js';
 import {Cast} from '../src/living/cast.js';
 
-const clip=(seconds,loop=false)=>({seconds,loop,frames:30,row:0}),clips={walk:clip(1.2,true),carry:clip(1.2,true),balance:clip(8,true),shoulder:clip(1.2,true)};
-for(const k of ['idle','talk','listen','lean','squat','sit','standStaff','restLoad'])clips[k]=clip(12);clips.walkStaff=clip(1.2,true);
+const clip=(seconds,loop=false)=>({seconds,loop,frames:30,row:0}),clips={walk:clip(1.2,true),carry:clip(1.2,true),balance:clip(8,true),shoulder:clip(1.2,true),shoulderPole:clip(1.2,true)};
+for(const k of ['idle','talk','listen','lean','squat','sit','standStaff','restLoad','restPole'])clips[k]=clip(12);clips.walkStaff=clip(1.2,true);
 const folk={kin:{index:{},people:[]},report:{man_a:{skin:[.6,.3,.2]},woman_a:{skin:[.5,.25,.12]}},sexes:{men:{clips,speed:1.01},women:{clips,speed:1.21}},part:n=>({n}),thing:n=>({n})};
 
 function town({posts=[],eye={x:0,y:1.65,z:0},hour=9,collision=new AthensCollisionWorld()}={}){
@@ -167,4 +167,7 @@ test('whoever comes towards the visitor goes to one side in good time and does n
   early.sort((a,b)=>a-b);assert.ok(passed>12&&early.length>3,`${passed} passed, ${early.length} of them in his way`);
   assert.ok(stood<=passed*.12,`${stood} of ${passed} stopped before him`);assert.ok(room>=passed*.8,`${room} of ${passed} left him room`);
   assert.ok(early[early.length>>1]>2.5,`they gave way ${early[early.length>>1].toFixed(1)} m before him`);
+});
+test('women fetch water by day; by the time the lamps are lit they are home',()=>{
+  for(const h of [6.5,10,17])assert(bustle.water(h)>.7,`${h}`);for(const h of [0,4,19.3,21,23])assert.equal(bustle.water(h),0,`${h}`);
 });

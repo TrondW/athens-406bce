@@ -31,6 +31,8 @@ test('the grid finds a stone under almost every point and its tables stay small'
 
 // Borders, door panels, plain fields and carpets are laid wherever a floor is
 // finished; a picture belongs to one room, or to one set for one house.
+// The floor-layer who works for the player in the end has the cock of another small dining room in his pattern-book.
+const own='small-horsecock';
 const sheets=/^(bands|field|carpet|panels|court|cobble)/;
 test('no picture is laid twice, and all are laid',()=>{
   const src=new URL('../src/',import.meta.url),used={};
@@ -38,7 +40,7 @@ test('no picture is laid twice, and all are laid',()=>{
     if(!existsSync(new URL(f,src)))continue;const text=readFileSync(new URL(f,src),'utf8');
     for(const k of Object.keys(pebbleSizes)){const n=text.split(`'${k}'`).length-1;if(n)used[k]=(used[k]??0)+n}
   }
-  for(const k of Object.keys(pebbleSizes))if(sheets.test(k))assert.ok(used[k]>0||k.startsWith('bands')||k==='panels',k+' is not used');else assert.equal(used[k],1,k);
+  for(const k of Object.keys(pebbleSizes))if(sheets.test(k))assert.ok(used[k]>0||k.startsWith('bands')||k==='panels',k+' is not used');else assert.equal(used[k],1+(k===own),k);
 });
 
 test('floors not seen for a while give up their tables once twenty-four megabytes are held',()=>{

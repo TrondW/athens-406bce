@@ -37,7 +37,9 @@ export function buildSteppedTerracePlatformGeo({splay=false,seed=0}={}){
   // bevel remains planar across the diagonal of its two triangles.
   // Use a separate random stream to preserve the fitted coping above.
   const wear=mulberry32(32651+seed);
-  const courses=[low];
+  // On the steepest plots the hill falls away below the lowest course: the
+  // footing goes straight down from there.
+  const courses=[ring(bottom,foot-3,.74),low];
   for(const drop of [3.14,2.41,2.33,1.96,1.53,1.46,1.04,.61,.55,.27]){
     const y=head-drop;
     const nick=drop===2.41||drop===1.46||drop===.61;

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BufferAttribute,BufferGeometry,CylinderGeometry,InstancedMesh,Matrix4,Mesh,MeshStandardMaterial,DirectionalLight,PerspectiveCamera} from 'three/webgpu';
-import {createFarForms,pack,suits} from '../src/core/gl-far-forms.js';
-import {allowed,ready,thin} from '../src/core/far-forms-worker.js';
+import {createFarForms,freight,pack,suits} from '../src/core/gl-far-forms.js';
+import {allowed,ready,thin,unpack} from '../src/core/far-forms-worker.js';
 
 const column=()=>new CylinderGeometry(.4,.5,6,64,24);
 
@@ -89,4 +89,17 @@ test('a near copy shows at once when the copies of a hidden group change',()=>{
   const put=z=>{mesh.setMatrixAt(0,new Matrix4().makeTranslation(0,0,z));mesh.instanceMatrix.needsUpdate=true};
   put(-700);assert.equal(look(),false);
   put(-12);assert.equal(look(),true);
+});
+
+test('a shape sent whole arrives as if it had been read here',()=>{
+  const n=600,rnd=(l,m)=>{for(let i=0;i<l.length;i++)l[i]=m*Math.sin(i*12.9898)*43758.5453%m;return l};
+  for(const [indexed,few,small] of [[false,false,false],[true,false,true],[true,true,false],[true,true,true]]){
+    const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(rnd(new Float32Array(3*n),4),3));
+    g.setAttribute('normal',small?new BufferAttribute(rnd(new Int8Array(4*n),127),4,true):new BufferAttribute(rnd(new Float32Array(3*n),1),3));
+    g.setAttribute('color',new BufferAttribute(small?rnd(new Uint8Array(4*n),255):rnd(new Float32Array(3*n),1),small?4:3,small));g.setAttribute('uv',new BufferAttribute(rnd(new Float32Array(2*n),3),2));
+    if(indexed)g.setIndex(new BufferAttribute(Uint16Array.from({length:few?900:3*n+300},(_,i)=>few?200+(i*37)%310:(i*53)%n),1));
+    const a=pack(g),b=unpack(freight(g).job);
+    for(const k of ['index','position','extra'])assert.deepEqual(Array.from(b[k]),Array.from(a[k]),k);
+    assert.deepEqual(b.back&&Array.from(b.back),a.back&&Array.from(a.back));for(const k of ['total','stride','radius'])assert.equal(b[k],a[k]);
+  }
 });

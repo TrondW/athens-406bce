@@ -13,24 +13,35 @@
 //   catch   {who, at, r}             come within reach of somebody running
 //   stay    {at, r, seconds}         be there for a while
 //   trail   {who, at, path}          follow somebody to where he goes
+//   life    {want}                   until his life meets this: money, goods,
+//                                    a roof, a day (see src/life/life.js)
+//   work    {work, at, need}         do a piece of work well enough (0 to 1)
+//   ride    {from, least, at}        on horseback at least so far from there,
+//                                    until he turns back or gets down
 // Any step may have: at, note (a journal line when done), gives, takes (item
 // ids), set (flags), only ({flag:value}: skipped otherwise), hour (the light
-// when it begins).
-export const kinds=['go','talk','find','carry','choose','wait','catch','stay','trail'];
+// when it begins), reward (what life.give takes; also on the quest itself),
+// lesson (an id in the pack's lessons). A quest may have when: it is not
+// offered before his life meets that, and days: so many days to finish it,
+// after which late (a reward, usually a loss) is given. sky on a quest or a step:
+// the weather of the day it was written for (kinds in src/life/weather/days.js).
+export const kinds=['go','talk','find','carry','choose','wait','catch','stay','trail','life','work','ride'];
 const holds=(flags,only)=>!only||Object.entries(only).every(([k,v])=>Array.isArray(v)?v.includes(flags[k]):flags[k]===v);
 export {holds};
 
 export class Quests{
   // told(event, detail): begin, step, done — for the page and for the bus.
-  constructor(list,state,told=()=>{}){
-    this.list=list;this.byId=new Map(list.map(q=>[q.id,q]));this.state=state;this.told=told;
+  // ready(quest): false holds a quest back that would be possible, until begin() is called again.
+  constructor(list,state,told=()=>{},meets=()=>true,ready=()=>true){
+    this.meets=meets;this.ready=ready;this.list=list;this.byId=new Map(list.map(q=>[q.id,q]));this.state=state;this.told=told;
     // A save from an older telling may name things that are gone.
     state.done=state.done.filter(id=>this.byId.has(id));
     for(const id of Object.keys(state.step))if(!this.byId.has(id))delete state.step[id];else state.step[id]=Math.min(state.step[id],this.byId.get(id).steps.length-1);
     if(!this.byId.has(state.tracked))state.tracked=null;
   }
   done(id){return this.state.done.includes(id)}
-  open(q){return !this.done(q.id)&&(q.needs??[]).every(id=>this.done(id))}
+  // What has been begun stays open, whatever the day.
+  open(q){return !this.done(q.id)&&(this.state.step[q.id]!==undefined||(q.needs??[]).every(id=>this.done(id))&&(!q.when||this.meets(q.when)))}
   active(){return this.list.filter(q=>this.open(q)&&this.state.step[q.id]!==undefined)}
   step(q){if(typeof q==='string')q=this.byId.get(q);return q&&this.open(q)?q.steps[this.state.step[q.id]??0]:null}
   get tracked(){const q=this.byId.get(this.state.tracked);return q&&this.open(q)?q:this.active()[0]??null}
@@ -38,7 +49,7 @@ export class Quests{
 
   // Start whatever has become possible. A side task waits to be asked for.
   begin(){
-    for(const q of this.list)if(!q.side&&this.open(q)&&this.state.step[q.id]===undefined){
+    for(const q of this.list)if(!q.side&&this.ready(q)&&this.open(q)&&this.state.step[q.id]===undefined){
       this.state.step[q.id]=0;this.told('begin',{quest:q});this._settle(q);
     }
   }
@@ -49,6 +60,11 @@ export class Quests{
     const got=q.steps.flatMap(s=>[s.gives??[]].flat());this.state.items=this.state.items.filter(i=>!got.includes(i));
     this.state.notes=this.state.notes.filter(n=>!n.startsWith(id+'/'));delete this.state.step[id];if(this.state.tracked===id)this.state.tracked=null;
     this.told('drop',{quest:q});return true;
+  }
+  /** Somebody waited in vain. A side task is put down; anything else goes on, and is remembered as late. */
+  late(id){
+    const q=this.byId.get(id);if(!q||this.state.step[id]===undefined)return false;
+    this.state.flags[id+':late']=true;this.told('late',{quest:q});if(q.side)this.drop(id);return true;
   }
   _settle(q){
     // Skip the steps that this player's choices have ruled out.
@@ -78,7 +94,7 @@ export class Quests{
   did(kind,id,value){
     for(const q of this.active()){
       const s=this.step(q);if(s.do!==kind)continue;
-      if(kind==='talk'&&s.scene!==id||kind==='find'&&s.thing!==id||['catch','trail'].includes(kind)&&s.who!==id||kind==='carry'&&(s.thing!==id||!this.state.items.includes(s.item)))continue;
+      if(kind==='talk'&&s.scene!==id||kind==='find'&&s.thing!==id||['catch','trail'].includes(kind)&&s.who!==id||kind==='carry'&&(s.thing!==id||!this.state.items.includes(s.item))||kind==='work'&&(s.work!==id||!(value>=(s.need??0))))continue;
       if(kind==='choose'){if(s.key!==id||!s.options.some(o=>o.value===value))continue;this.state.flags[id]=value}
       return this.advance(q);
     }
@@ -89,10 +105,16 @@ export class Quests{
     for(const q of this.active()){
       const s=this.step(q);
       if(s.do==='go'&&(!s.lead||(typeof led==='function'?led(s):led))&&Math.hypot(s.at[0]-x,s.at[1]-z)<=s.r)return this.advance(q);
+      if(s.do==='ride'){
+        const r=this.rode?.s===s?this.rode:this.rode={s,far:0,down:0,up:false},up=typeof led==='function'?led(s):led,d=Math.hypot(s.from[0]-x,s.from[1]-z);
+        if(up){r.up=true;r.down=0;r.far=Math.max(r.far,d)}else r.down+=dt;
+        if(r.up&&r.far>=s.least&&(d<r.far-45||r.down>=2.5))return this.advance(q);
+      }
       if(s.do==='stay'&&Math.hypot(s.at[0]-x,s.at[1]-z)<=s.r){
         if(this.stay?.s!==s)this.stay={s,t:0};
         if((this.stay.t+=dt)>=s.seconds)return this.advance(q);
       }
+      if(s.do==='life'&&(!s.at||Math.hypot(s.at[0]-x,s.at[1]-z)<=(s.r??12))&&this.meets(s.want))return this.advance(q);
       if(s.do==='wait'&&((hour-s.hour+48)%24)<(s.span??3)&&(!s.at||Math.hypot(s.at[0]-x,s.at[1]-z)<=(s.r??12)))return this.advance(q);
     }
     return false;
@@ -112,6 +134,7 @@ export function faults(list,scenes={}){
       if(!s.id||own.has(s.id))out.push(at+' needs its own id');own.add(s.id);
       if(!s.task)out.push(at+' says nothing to the player');
       if(s.do==='go'&&!(s.at&&s.r>0))out.push(at+' goes nowhere');
+      if(s.do==='ride'&&!(s.at&&s.from&&s.least>0))out.push(at+' rides nowhere');
       if(s.do==='talk'&&!scenes[s.scene])out.push(at+' has no scene '+s.scene);
       if(s.do==='find'&&!(s.thing&&s.at))out.push(at+' finds nothing');
       if(s.do==='carry'&&!(s.item&&s.thing&&s.at))out.push(at+' carries nothing anywhere');
@@ -119,6 +142,8 @@ export function faults(list,scenes={}){
       if(s.do==='catch'&&!s.who)out.push(at+' catches nobody');
       if(s.do==='stay'&&!(s.at&&s.r>0&&s.seconds>0))out.push(at+' stays nowhere');
       if(s.do==='choose'&&!(s.key&&s.options?.length&&s.options.every(o=>o.at&&o.prompt)))out.push(at+' offers no choice');
+      if(s.do==='life'&&!(s.want&&Object.keys(s.want).length))out.push(at+' waits for nothing');
+      if(s.do==='work'&&!(s.work&&s.at&&s.prompt))out.push(at+' is no work');
       if(s.do==='wait'&&!Number.isFinite(s.hour))out.push(at+' waits for no hour');
     });
   }

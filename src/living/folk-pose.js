@@ -8,8 +8,8 @@
 // The result is one row of skinning matrices for each person, read by the
 // shader in folk.js in place of the table, so a near person costs the
 // graphics card less than before and this file a few millionths of a second.
-import {GAIT,PLAIN,ran,stick} from './folk-gait.js';
-import {ease,rowAt,footfalls,FOOT} from './folk-feet.js';
+import {GAIT,PLAIN,ran,stick,STICK} from './folk-gait.js';
+import {TRUNK,ease,rowAt,footfalls,FOOT} from './folk-feet.js';
 
 /** People solved at once, and the joints along the two forearms (see limbs.js). */
 export const LIVE=48,ALONG=4;
@@ -21,11 +21,13 @@ const PARTS=[['Pelvis',-1],['Spine',0],['Spine1',1],['Spine2',2],['Neck',3],['He
   ['L_Forearm',8],['R_Forearm',9],['L_Hand',10],['R_Hand',11],['L_Thigh',0],['R_Thigh',0],['L_Calf',14],['R_Calf',15],['L_Foot',16],['R_Foot',17],['L_Toe0',18],['R_Toe0',19]];
 const N=PARTS.length,[HIP,SPINE,SPINE1,CHEST,NECK,HEAD,CLAV,,UPPER,,FORE,,HAND,,THIGH,,CALF,,SOLE_,,TOE]=PARTS.keys();
 // Arms that swing in each walk (left, right), and hands that belong to the head.
-const FREE={walk:[1,1],carry:[1,0],shoulder:[1,0],walkStaff:[1,0]},HELD={carry:[0,1],balance:[0,1],chin:[0,1],peer:[0,1],mourn:[1,1]};
+const FREE={walk:[1,1],carry:[1,0],shoulder:[1,0],shoulderPole:[1,0],walkStaff:[1,0]},HELD={carry:[0,1],balance:[0,1],chin:[0,1],peer:[0,1],mourn:[1,1]};
 // Tools that stand on the ground under a hand: the foot stays, the top
 // follows. And ways to stand in which the weight wanders from leg to leg.
-const PROPPED=/^(lean|guard|walkStaff|standStaff)$/,LOOSE=/^(standStaff|idle|talk|listen|stand|standR|hip|clasp|behind|chin|cloak|folded|peer|hold|show|point|balance|restLoad|standBag|write)$/;
-const known={},NONE=[0,0],traits=act=>known[act]??={loose:+LOOSE.test(act),held:HELD[act]??NONE,prop:+PROPPED.test(act),load:+/^(carry|balance)$/.test(act),stick:+(act==='walkStaff')};
+const PROPPED=/^(lean|guard|walkStaff|standStaff)$/,LOOSE=/^(standStaff|idle|talk|listen|stand|standR|hip|clasp|behind|chin|cloak|folded|peer|hold|show|point|balance|restLoad|restPole|standBag|write)$/;
+// Of the hips and the breast as recorded only so much stays, for life; the rest is each one's own (folk-gait.js).
+const KEPT=.3;
+const known={},NONE=[0,0],traits=act=>known[act]??={flat:+/sleep/.test(act),loose:+LOOSE.test(act),held:HELD[act]??NONE,prop:+PROPPED.test(act),load:+/^(carry|balance)$/.test(act),stick:+(act==='walkStaff')};
 
 export function bodyOf(rig,S){
   const n=rig.columns,W=n*12,rest=new Float64Array(n*3),seg=new Uint8Array(n).fill(255),main=PARTS.map(([k])=>rig.index[k]);
@@ -44,6 +46,8 @@ export function bodyOf(rig,S){
   const old=new Float64Array(18),L1=new Float64Array(3);
 
   const take=(row,out)=>{const r=Math.floor(row),k=row-r,a=r*width,b=a+width;if(k<1e-4)for(let i=0;i<W;i++)out[i]=data[a+i];else for(let i=0;i<W;i++)out[i]=data[a+i]+(data[b+i]-data[a+i])*k};
+  /** Only the joints that are bent or asked for. The others are read when they are written. */
+  const some=[...main,tools,tools+1,tools+2].map(b=>12*b),part=row=>{const r=Math.floor(row),k=row-r,a=r*width,b=a+width;for(let j=0;j<some.length;j++){const s=some[j];for(let i=s;i<s+12;i++)M[i]=data[a+i]+(data[b+i]-data[a+i])*k}};
   /** Point (x,y,z) of joint matrix m at offset o. */
   const at=(m,o,x,y,z,out,p=0)=>{out[p]=m[o]*x+m[o+1]*y+m[o+2]*z+m[o+3];out[p+1]=m[o+4]*x+m[o+5]*y+m[o+6]*z+m[o+7];out[p+2]=m[o+8]*x+m[o+9]*y+m[o+10]*z+m[o+11]};
   const joint=(m,s,out,p)=>{const b=main[s];at(m,b*12,rest[3*b],rest[3*b+1],rest[3*b+2],out,p)};
@@ -150,26 +154,32 @@ export function bodyOf(rig,S){
   /** Write the pose of p into out at o. near: 0 far to 1 close, for what would show as a jump. */
   function solve(p,out,o,near=1){
     const m=p.mix>.001?ease(p.mix):0,ra=rowAt(S,p.act,p.time),g=p.manner??PLAIN,b=p.move,look=p.look,tall=look.tall,wide=tall*look.broad;
-    if(m){take(ra,Ma);take(rowAt(S,p.was,p.wasTime),Mb);fade(m)}else take(ra,M);
+    if(m){take(ra,Ma);take(rowAt(S,p.was,p.wasTime),Mb);fade(m)}else part(ra);
     for(let s=0;s<N;s++)joint(M,s,J,3*s);
-    const F=p.planted&&b?p.feet:null,G=(b?.walk??0)*(F?1:0),act=GAIT.test(p.act)?p.act:G>0?p.was:p.act,C=S.feet?footfalls(S,p,act):null,r=F&&C?.flies&&ran(p)||0,w=1-r;
+    const F=p.planted&&b?p.feet:null,G=(b?.walk??0)*(F?1:0),act=GAIT.test(p.act)?p.act:G>0?p.was:p.act,C=S.feet?footfalls(S,p,act):null,r=!F||!C?.flies?0:p.act==='skip'?1-m:p.was==='skip'&&m?m:ran(p),w=1-r;
     const now=traits(p.act),old_=m?traits(p.was):now,of=k=>now[k]+(old_[k]-now[k])*m;
     const legs=!!F,ease_=near*G,free=legs?of('loose')*(1-G)*near:0,phi=b?.phase??0;
     // ---- the hips
-    let hx=0,hyaw=0,hroll=0,cyaw=p.twist,cpitch=look.stoop+p.lean+(p.breath??0),croll=0,side=0;
+    let hx=0,hz=0,hyaw=0,hpitch=0,hroll=0,cyaw=p.twist,cpitch=look.stoop+p.lean+(p.breath??0),croll=0;
+    const own=ease_*w,walk=C?.skips?m&&/walk|carry/.test(p.was)?p.was:'walk':/^run/.test(act)?'walk':act,row=own>0?rowAt(S,walk,act===p.act?p.time:p.wasTime):0;
     if(ease_>0){
-      const on=C.on[0],half=((C.off[0]-on)%1+1)%1/2,a=TAU*(phi-on-half),c=TAU*(phi-on);side=Math.cos(a);
-      // The drawn run has its own turns of the hips and the shoulders.
-      hx=g.sway*side*ease_*w;hroll=g.drop*Math.cos(a+.55)*ease_*w;hyaw=-g.turn*Math.cos(c-.2)*ease_*w;
-      cyaw+=g.chest*Math.cos(c-.15)*ease_*w;croll-=.016*side*ease_*w;cpitch+=(g.lean+g.nod*Math.cos(2*c-.6)*w+urge(b.push)+clamp(b.grade,-.5,.5)*.20)*ease_;
+      const a=TAU*(phi-C.beat-C.half),c=TAU*(phi-C.beat),side=Math.cos(a);
+      // The drawn run and the skip have their own turns of the hips and the shoulders.
+      if(own>0){
+        // Longer steps turn the hips farther. They tip as soon as one leg bears and are level again before the other does.
+        const t=S.feet.trunk,q=(1-KEPT)*own,n=Math.floor(row),k=row-n,o=TRUNK*n,e=own*(.5+.5*Math.min(1.25,p.stride??1)),v=j=>q*(t[o+j]+(t[o+TRUNK+j]-t[o+j])*k);
+        hx=g.sway*side*own+v(5)/(1-KEPT);hz=v(6)/(1-KEPT);hroll=g.drop*Math.cos(a+.55)*e-v(0);hyaw=-g.turn*Math.cos(c-.2)*e-v(1);hpitch=-v(2);
+        cyaw+=g.chest*Math.cos(c-.15)*e-v(4);croll-=g.rock*side*own+v(3);
+      }
+      croll-=g.side*ease_;cpitch+=(g.lean+g.nod*Math.cos(2*c-.6)*w+urge(b.push)+clamp(b.grade,-.5,.5)*.20)*ease_;
       croll-=clamp(b.speed*b.turn*.058,-.09,.09)*ease_;hroll-=clamp(b.speed*b.turn*.02,-.03,.03)*ease_;
     }
     const breath=b?Math.sin(b.air):0,deep=near*(.6+.8*Math.min(1,(g.breath??1)-.5));
     if(free>0){hx+=.022*b.sway*free;hroll+=.030*b.sway*free;croll-=.012*b.sway*free;cyaw+=.03*Math.sin(b.air*.137)*free;hyaw+=.05*b.sway*free}
     D.fill(0,0,12);D[0]=D[5]=D[10]=1;
-    J.copyWithin(0,0,0);euler(hyaw,0,hroll,R);
+    J.copyWithin(0,0,0);euler(hyaw,hpitch,hroll,R);
     { // about the hips themselves
-      const x=J[0],y=J[1],z=J[2];for(let k=0;k<3;k++){D[4*k]=R[3*k];D[4*k+1]=R[3*k+1];D[4*k+2]=R[3*k+2];D[4*k+3]=J[k]-R[3*k]*x-R[3*k+1]*y-R[3*k+2]*z}D[3]+=hx;
+      const x=J[0],y=J[1],z=J[2];for(let k=0;k<3;k++){D[4*k]=R[3*k];D[4*k+1]=R[3*k+1];D[4*k+2]=R[3*k+2];D[4*k+3]=J[k]-R[3*k]*x-R[3*k+1]*y-R[3*k+2]*z}D[3]+=hx;D[11]+=hz;
     }
     // ---- the height at which the leg that carries him keeps its bend
     if(legs){
@@ -189,11 +199,11 @@ export function bodyOf(rig,S){
         else if(up>0){ankle(i,f,K[6*i],K[6*i+1],K[6*i+2],yaw,mix(K[6*i+4],Math.min(K[6*i+4],-.85),up));far=(A2[3*i]-P[0])**2+(A2[3*i+2]-P[2])**2;free+=.12*up*(i?b.load:1-b.load)}
         const most=A2[3*i+1]+Math.sqrt(Math.max(.16,LEG*LEG*.994-far))-P[1];top=Math.min(top,most+free);
         // How deep the hips must sink between this step and the next one, so that the foot in the air can reach its place.
-        if(air&&C.heave)need=(C.heave[0]+C.heave[1]-g.flex-J[1]-most+(b.base-p.y-(p.rise??0))/tall)/(1-Math.cos(2*TAU*(C.on[i]-C.heave[2])));
+        if(air&&C.heave&&!C.skips)need=(C.heave[0]+C.heave[1]-g.flex-J[1]-most+(b.base-p.y-(p.rise??0))/tall)/(1-Math.cos(2*TAU*(C.on[i]-C.heave[2])));
         if(up>0||f.mode===1)ankle(i,f,K[6*i],K[6*i+1],K[6*i+2],yaw,K[6*i+4]);
       }
       if(ease_>0){
-        lift+=(g.bob-1)*.016*Math.cos(2*TAU*(phi-C.on[0])-TAU*(((C.off[0]-C.on[0])%1+1)%1))*ease_;
+        lift+=(g.bob-1)*.016*Math.cos(2*TAU*(phi-C.beat-C.half))*own;
         // On level ground the hips go as they were recorded, a smooth wave. It
         // grows with the square of the stride, like the height of a pair of compasses.
         // A runner rides a wave on any ground: low on the bent leg, high in the air.
@@ -211,20 +221,21 @@ export function bodyOf(rig,S){
       if(ease_>0&&b.grade<0)lift-=ease_*clamp(-.5*b.grade*S.speed*S.clips.walk.seconds*.5*(p.stride??1)-.035,0,.13);
       // What holds them down lets go by degrees, or he would bounce when the toes leave the ground.
       const over=lift-top,held=over>.012?over:over>-.012?(over+.012)**2/.048:0;b.sink=held>b.sink?held:b.sink+(held-b.sink)*(1-Math.exp(-7*b.dt));lift-=b.sink;
-      const own=p.y/tall;D[7]+=carried(b,clamp(lift,-.42,.30)+own,G)-own; // in the world, not over the tread under him
+      const floor=p.y/tall;D[7]+=carried(b,clamp(lift,-.42,.30)+floor,G)-floor; // in the world, not over the tread under him
     }
     // ---- back, neck and head
-    const dyaw=cyaw-hyaw,droll=croll-hroll;
-    turn(SPINE,HIP,dyaw*.28,cpitch*.30,droll*.34);turn(SPINE1,SPINE,dyaw*.34,cpitch*.32-.010*breath*deep,droll*.33);turn(CHEST,SPINE1,dyaw*.38,cpitch*.38+.004*breath*deep,droll*.33);
-    const gy=p.twist+p.gaze+(p.aim??0)-cyaw,gp=p.pitch+(p.nod??0)-.55*cpitch+(g.head-g.nod*.6*Math.cos(2*TAU*(phi-(C?.on[0]??0))-.6))*ease_+.004*breath*deep;
-    turn(NECK,CHEST,gy*.42,gp*.42,-croll*.45);turn(HEAD,NECK,gy*.58,gp*.58,-croll*.55);
+    // A round back is bent between the shoulder blades, and the neck brings the face up again.
+    const dyaw=cyaw-hyaw,droll=croll-hroll,bow=g.bow*near*(1-of('flat'));cpitch-=hpitch;
+    turn(SPINE,HIP,dyaw*.28,cpitch*.30,droll*.34);turn(SPINE1,SPINE,dyaw*.34,cpitch*.32+.40*bow-.010*breath*deep,droll*.33);turn(CHEST,SPINE1,dyaw*.38,cpitch*.38+.60*bow+.004*breath*deep,droll*.33);
+    const gy=p.twist+p.gaze+(p.aim??0)-cyaw,gp=p.pitch+(p.nod??0)-.55*cpitch+(g.head-g.nod*.6*Math.cos(2*TAU*(phi-(C?.beat??0))-.6))*ease_+.004*breath*deep;
+    turn(NECK,CHEST,gy*.42,gp*.42+.15*bow,-croll*.45);turn(HEAD,NECK,gy*.58,gp*.58-.95*bow,-croll*.55);
     // ---- arms
-    const own=ease_*w,walk=/^run/.test(act)?'walk':act,swing=own>0?FREE[walk]??FREE.walk:null,row=own>0?rowAt(S,walk,act===p.act?p.time:p.wasTime):0;
+    const swing=own>0?FREE[walk]??FREE.walk:null,slope=near*(1-of('flat')),plumb=.65*Math.max(0,cpitch+bow); // over a bent back the arms still hang down
     // The arm under the mantle moves as in the clip, a little closer to the body: its cloth was woven on that pose, and a swing of his own puts
     // the forearm through it.
     const wrapped=p.look.dress==='himation';
     for(const i of [0,1]){
-      const x=i?-1:1,held=now.held[i]+(old_.held[i]-now.held[i])*m;turn(CLAV+i,CHEST,0,0,x*(.014*breath*deep));
+      const x=i?-1:1,held=now.held[i]+(old_.held[i]-now.held[i])*m;turn(CLAV+i,CHEST,-x*g.round*slope*(1-.6*held),0,x*(.014*breath*deep+g.shrug*slope*(1-held)));
       const says=p.say>0&&i===p.hand&&legs?ease(p.say)*near:0,moves=swing?.[i]&&(i||!wrapped);
       if(moves||says>0){
         let up_=0,bend_=0,out=0,palm=0,wrist=0;
@@ -233,7 +244,7 @@ export function bodyOf(rig,S){
         // The elbow opens as the arm goes back and bends as it comes forward. The recorded man opens his right one late.
         const bent=mix(drawn,C.arm[2+i]+.5*fwd,.6),e=bent-C.arm[2+i];
         const up=(g.arm[i]-1)*fwd-.35*Math.min(0,C.arm[i]+.10),bend=g.elbow[i]+bent-drawn+Math.max(-.3,g.arm[i]-1)*(.6*e+.35*Math.max(0,fwd))-.62*Math.max(0,bent-.42); // the recorded forearm rises too far
-        up_=up*own;bend_=bend*own;out=x*(g.clear??0)*own;wrist=-1.15*lag*g.arm[i]*own;
+        up_=(up+g.hang+plumb)*own;bend_=bend*own;out=x*(g.clear??0)*own;wrist=-1.15*lag*g.arm[i]*own;
         }
         // He speaks or greets with this hand, going or standing: the forearm comes up and beats time to the words.
         if(says>0){
@@ -241,7 +252,7 @@ export function bodyOf(rig,S){
           up_=mix(up_,.26+.10*B+.24*h-a,e);bend_=mix(bend_,1.28+.17*A+.12*B+.42*h-drawn,e);out+=x*(.09+.05*B)*e;palm=x*(.45+.30*B)*e;wrist=mix(wrist,.18+.14*A,e);
         }
         turn(UPPER+i,CLAV+i,0,-up_,out);turn(FORE+i,UPPER+i,palm*.4,-bend_,0);turn(HAND+i,FORE+i,palm*.6,wrist,0);
-      }else if(swing?.[i]){turn(UPPER,CLAV,0,0,-.09*own);for(const s of [FORE,HAND])D.copyWithin(12*s,12*UPPER,12*UPPER+12)}
+      }else if(swing?.[i]){turn(UPPER,CLAV,0,-.5*plumb*own,-.09*own);for(const s of [FORE,HAND])D.copyWithin(12*s,12*UPPER,12*UPPER+12)}
       else{
         for(const s of [UPPER,FORE,HAND])D.copyWithin(12*(s+i),12*(CLAV+i),12*(CLAV+i)+12);
         // Who stands in a mantle keeps the elbow under it two centimetres closer to the body, or the forearm shows through. The hand stays where it is.
@@ -274,7 +285,7 @@ export function bodyOf(rig,S){
       const gap=()=>Math.hypot(A2[3*i]-P[0],A2[3*i+1]-P[1],A2[3*i+2]-P[2])-most;
       // A leg that is too short lifts the heel, as far as the ankle goes. If
       // that is not enough the knee gives less, and only then the foot comes with the leg.
-      const reach=mix(full*.998,most,clamp(f.h*30,0,1)),near_=()=>{const d=gap()+most;if(d>reach){const r=reach/d;for(let n=0;n<3;n++)A2[3*i+n]=P[n]+(A2[3*i+n]-P[n])*r}};
+      const reach=mix(full*.998,most,clamp(f.h*30,0,1)),near_=()=>{const d=gap()+most;if(d>reach){if(!f.mode)f.pull=d-reach;const r=reach/d;for(let n=0;n<3;n++)A2[3*i+n]=P[n]+(A2[3*i+n]-P[n])*r}};
       if(K[k+4]<.02||K[k+2]<0)for(let n=0;n<8;n++){
         const d=gap(),low=Math.max(-1.25,DROP-half-f.tilt-Math.atan2((P[0]-A2[3*i])*sq+(P[2]-A2[3*i+2])*cq,P[1]-A2[3*i+1]));
         if(d<=0||K[k+4]<=low)break;K[k+4]=Math.max(low,K[k+4]-.02-d*5);ankle(i,f,K[k],K[k+1],K[k+2],K[k+3],K[k+4]);
@@ -296,7 +307,7 @@ export function bodyOf(rig,S){
       const b=12*tools,x=M[b+3],y=M[b+7],z=M[b+11],h=3*(HAND+1);at(D,12*(HAND+1),J[h],J[h+1],J[h+2],q3);at(D,T,x,y,z,o3);
       let u=x,v=y,w=z;const walks=legs?of('stick'):0;
       if(walks>0){ // a stride of his own length, so the stick stands still on the ground
-        const f=now.stick?p.time:p.wasTime,k=p.stride??1,T=S.clips.walk.seconds,a=stick(f/T,C.on[0],k,S.speed*T*k*tall/wide),c=stick(f/T,C.on[0],.8,.8*1.248);
+        const f=now.stick?p.time:p.wasTime,k=p.stride??1,T=S.clips.walk.seconds,a=stick(f/T,C.on[0],k,S.speed*T*k*tall/wide),c=stick(f/T,...STICK);
         u+=(a[0]-c[0])*walks;v+=(a[1]-c[1])*walks;w+=(a[2]-c[2])*walks;
       }
       if(m&&now.prop&&old_.prop)v+=.045*Math.sin(Math.PI*m);
@@ -305,10 +316,14 @@ export function bodyOf(rig,S){
       for(let i=0;i<3;i++){const t=T+4*i;let a=0;for(let k=0;k<3;k++){const v=F1[3*i]*F0[3*k]+F1[3*i+1]*F0[3*k+1]+F1[3*i+2]*F0[3*k+2];D[t+k]+=(v-D[t+k])*prop;a+=D[t+k]*(k===0?x:k===1?y:z)}D[t+3]=o3[i]-a}
     }
     // ---- write
+    const from=m?M:data,r0=m?0:Math.floor(ra)*width,r1=m?0:r0+width,kr=m?0:ra-Math.floor(ra);
     for(let b=0;b<n;b++){
-      const s=b<tools?seg[b]:N+b-tools,d=12*s,q=o+12*b,e=12*b;
-      for(let k=0;k<3;k++){const a=D[d+4*k],c=D[d+4*k+1],f=D[d+4*k+2],r=q+4*k;
-        out[r]=a*M[e]+c*M[e+4]+f*M[e+8];out[r+1]=a*M[e+1]+c*M[e+5]+f*M[e+9];out[r+2]=a*M[e+2]+c*M[e+6]+f*M[e+10];out[r+3]=a*M[e+3]+c*M[e+7]+f*M[e+11]+D[d+4*k+3]}
+      const d=12*(b<tools?seg[b]:N+b-tools),q=o+12*b,e=r0+12*b,f=r1+12*b;
+      const m0=from[e]+(from[f]-from[e])*kr,m1=from[e+1]+(from[f+1]-from[e+1])*kr,m2=from[e+2]+(from[f+2]-from[e+2])*kr,m3=from[e+3]+(from[f+3]-from[e+3])*kr,
+        m4=from[e+4]+(from[f+4]-from[e+4])*kr,m5=from[e+5]+(from[f+5]-from[e+5])*kr,m6=from[e+6]+(from[f+6]-from[e+6])*kr,m7=from[e+7]+(from[f+7]-from[e+7])*kr,
+        m8=from[e+8]+(from[f+8]-from[e+8])*kr,m9=from[e+9]+(from[f+9]-from[e+9])*kr,ma=from[e+10]+(from[f+10]-from[e+10])*kr,mb=from[e+11]+(from[f+11]-from[e+11])*kr;
+      for(let r=0;r<12;r+=4){const u=D[d+r],v=D[d+r+1],w=D[d+r+2];
+        out[q+r]=u*m0+v*m4+w*m8;out[q+r+1]=u*m1+v*m5+w*m9;out[q+r+2]=u*m2+v*m6+w*ma;out[q+r+3]=u*m3+v*m7+w*mb+D[d+r+3]}
     }
     if(legs)for(const i of [0,1]){
       const f=F[i],k=6*i,a=main[SOLE_+i],t=main[TOE+i],r=rest,x=A2[3*i],y=A2[3*i+1],z=A2[3*i+2];

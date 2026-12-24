@@ -12,7 +12,8 @@ import {buildNorthBlock,northBases,northSteps} from './areopagus-block.js';
 import {industrialApproaches,districtStreets,reservesDistrict} from './district-streets.js';
 import {buildGrandHouses,grandBases} from './grand-house.js';
 import {buildPlannedQuarters,yardBases as wallBases} from './planned-quarter.js';
-import {placeBases} from './public-places.js';
+import {keepDoorsClear,placeBases,publicPlaces} from './public-places.js';
+import {openGroundWear} from './open-ground.js';
 import {cityPlan,inQuarter,corners as lotCorners,overlap,oldPlan} from './city-plan.js';
 import {attested,kept} from './quarter-outlines.js';
 // City-Planner Procedural Classical Athenian Neighborhoods (~3,400+ Courtyard Oikiai,
@@ -34,14 +35,15 @@ import {residentialPlot,plannedHouse} from './residential-plots.js';
 import {kollytosPlot} from './kollytos.js';
 import {courtId,courtBlocks,dressCourt,fitRearWing,openLeaves} from './kollytos-court.js';
 import {skambonidaiPlot} from './skambonidai.js';
-import {approachTexture, layApproaches, showApproaches} from './house-approaches.js';
+import {approachTexture, layApproaches,treadGround, showApproaches} from './house-approaches.js';
 import {fitSteps,meetsGround,groundBoxes,freeBefore,buildDoorSteps} from './door-steps.js';
 import {accessBases,buildAccessDoors,joinAccessDoors} from './access-doors.js';
 import {stairBedding} from './stair-bedding.js';
 import {benchSite,householdGround} from './kydathenaion.js';
 import {buildSteppedTerracePlatformGeo} from './terrace-masonry.js';
-import {fitCellars,fitContours,fitTerraceReturns,turningLanding} from './hillside-terraces.js';
+import {clearTerracesOfWalls,fitCellars,fitContours,fitTerraceReturns,turningLanding} from './hillside-terraces.js';
 import {terraceMargins} from './house-margins.js';
+import {eridanosLowWater} from '../world/eridanos-low-water.js';
 import {eridanosFootprints,eridanosMargins} from '../world/eridanos-margin.js';
 import {addRiparianGrowth} from '../world/riparian-growth.js';
 import {doorstep, addDoorsteps, clearDoorsteps,terraceGoods} from './threshold-crafts.js';
@@ -61,6 +63,7 @@ import {arborVine} from './house-vines.js';
 import {leafThickness,shutterAngles,shutterJoinery} from './house-shutters.js';
 import {declareRole} from '../core/roles.js';
 import {declareFinish} from '../materials/finish.js';
+import {grows} from '../plants/year.js';
 import {atticaGround} from '../world/attica-ground.js';
 import {addFarmCourts,farmCourtBases,farmCourts} from './farmyards.js';
 import {marginClumps,wallFootprints} from './wall-margin.js';
@@ -1594,7 +1597,7 @@ function createVineFoliageMaterial() {
     metalness: 0.0,
   });
   mat.name = 'athens-rooftop-vine-tsl';
-  declareFinish(mat,{kind:'leaf'});
+  grows(declareFinish(mat,{kind:'leaf'}),'vine');
   const wp = positionWorld;
   const nLeaf = mx_fractal_noise_float(wp.mul(2.4), 2, 2.0, 0.5).mul(0.5).add(0.5);
   const col = mix(vec3(.78,.82,.72),vec3(1.19,1.12,1.05),nLeaf);
@@ -3153,7 +3156,11 @@ function planHillsideContours(foundations,terraces,stairs) {
   }));
   for(const {x,z,rotY} of stairFlights)
     bases.push({cx:x+2.64*Math.sin(rotY),cz:z+2.64*Math.cos(rotY),rotY,halfW:1.27,halfD:2.12});
-  return {wallSegs,stairFlights,bases};
+  // As solid as they look, up to the top of the coping. The upper tread of a
+  // flight lies one rise below it, so whoever climbs the steps can still cross.
+  const solids=wallSegs.map(({x,y,z,rotY,len})=>({cx:x+.04*Math.sin(rotY),cz:z+.04*Math.cos(rotY),rotY,
+    halfW:len*.52,halfD:.52,minY:y-2.5,maxY:y+.95}));
+  return {wallSegs,stairFlights,bases,solids};
 }
 
 function buildHillsideContourTerraces(socleMat,{wallSegs,stairFlights}){
@@ -4051,7 +4058,10 @@ export function prepareNeighborhoodPlan(){
   return pending.layout;
 }
 
-export function buildAthensNeighborhoods({layoutOnly=false}={}) {
+// `untrodden` leaves out the wear between the paths, so that a test can tell the paths.
+let untrodden=false;
+export function buildAthensNeighborhoods({layoutOnly=false,pathsOnly=false}={}) {
+  untrodden=pathsOnly;
   if(layoutOnly)return neighborhoods().next().value;
   prepareNeighborhoodPlan();
   const {build}=pending;
@@ -5086,7 +5096,8 @@ function* neighborhoods(){
     appendHouseColliders(houseColliders,arch.wall.boundingBox,placements[idx],
       arch.socle.userData.fixtures,arch.wall.userData.streetBay);
   });
-  const siteBases=fantasy?[]:northBases(heightAt).concat(northSteps(heightAt),zBases(heightAt),industrialBases(heightAt),quarterBases(heightAt),triangleColliders(heightAt),hillBases(heightAt),wallBases(heightAt),placeBases(atticaGround),grandBases(heightAt));
+  if(!fantasy)keepDoorsClear([...landings,...plannedDoors.map(d=>({x:d.x,z:d.z,rotY:d.yaw}))]);
+  const siteBases=fantasy?[]:northBases(heightAt).concat(northSteps(heightAt),zBases(heightAt),industrialBases(heightAt),quarterBases(heightAt),triangleColliders(heightAt),hillBases(heightAt),wallBases(atticaGround),placeBases(atticaGround),grandBases(heightAt));
   settleDoors();
   const stairBases=doorPads.map(p=>({cx:p.x,cz:p.z,rotY:p.yaw,halfW:p.w/2,halfD:p.d/2}));
   entryStairBuckets.forEach((bucket,i) => {
@@ -5116,6 +5127,7 @@ function* neighborhoods(){
   const cellarDoorSpots=fitCellars(cellarCandidates,socles,basementSpots,stairsAndContours,atticaGround);
   // Retain the previous reserve for contour walls and cellar approaches.
   fitTerraceReturns(basementSpots);
+  if(!fantasy)clearTerracesOfWalls(basementSpots,wallBases(atticaGround),stairBases.concat(cellarDoorSpots));
   // Protect the full clear landing in the planting plan. Only the stone
   // sill itself shades the soil and receives the worn approach below.
   const hillsideBases=contours.bases.concat(cellarDoorSpots.map(({x,z,rotY})=>({
@@ -5147,7 +5159,7 @@ function* neighborhoods(){
     yardBases,stairTiers,landings,siteBases,lots,specs:ARCH_SPECS,doorPads,doorGalleries,doorBoards,plannedDoors,
     terraces:{placements:basementSpots, geometry:buildSteppedTerracePlatformGeo},
   };
-  if(!fantasy)root.add(buildNorthBlock(heightAt),buildZ(heightAt),buildIndustrial(heightAt),buildQuarters(heightAt),buildTriangle(heightAt),buildSimon(heightAt),buildHillSites(heightAt),buildPlannedQuarters(heightAt,{stream:typeof window!=='undefined'}),buildGrandHouses(heightAt,{stream:typeof window!=='undefined'}));
+  if(!fantasy)root.add(buildNorthBlock(heightAt),buildZ(heightAt),buildIndustrial(heightAt),buildQuarters(heightAt),buildTriangle(heightAt),buildSimon(heightAt),buildHillSites(heightAt),buildPlannedQuarters(atticaGround,{stream:typeof window!=='undefined'}),buildGrandHouses(heightAt,{stream:typeof window!=='undefined'}));
   root.userData.siteBases=siteBases;
   if(!fantasy){
     const context={archetypes,houseColliders,doorsteps,stairBases,basementSpots,siteBases,atticaGround,hillsideBases,yardBases};
@@ -5401,7 +5413,12 @@ function* neighborhoods(){
     buildArchPart(arch.roof, roofMat, 'roof', { castShadow: false, receiveShadow: true, colorMode: 'roof', isBodyFull: true, buckets: bodyBuckets });
     if(arch.oven){
       const clay=declareFinish(new THREE.MeshStandardMaterial({name:'pottery:bakery-daub',vertexColors:true,roughness:.89}),{kind:'pottery'});
-      const heated=new Set(lots.filter(l=>l.role==='bread'||l.role==='oven').map(l=>l.house));
+      // The oven stands outside the wall. Where the neighbour built close it would come up through his floor.
+      const stands=({x,z,rotY,scaleX:sx=1,scaleZ:sz=1})=>{
+        const u=5.2*sx,v=-1.5*sz,c=Math.cos(rotY),k=Math.sin(rotY),place={x:x+c*u+k*v,z:z-k*u+c*v,yaw:rotY,w:.95*sx,d:.95*sz};
+        return !cityPlan().lots.some(o=>Math.abs(o.x-x)<24&&Math.abs(o.z-z)<24&&Math.hypot(o.x-x,o.z-z)>1&&overlap(place,o,0));
+      };
+      const heated=new Set(lots.filter(l=>l.role==='bread'||l.role==='oven').map(l=>l.house).filter(stands));
       const ovenBuckets=bodyBuckets.map(b=>({...b,entries:b.entries.filter(e=>heated.has(e.item))})).filter(b=>b.entries.length);
       buildArchPart(arch.oven,clay,'oven',{castShadow:true,isBodyFull:true,colorMode:'oven',buckets:fantasy?bodyBuckets:ovenBuckets});
     }
@@ -5808,7 +5825,7 @@ function* neighborhoods(){
       bases.push(...accessBases());
       root.add(buildAccessDoors());
     }
-    root.userData.approaches = layApproaches(bases,fantasy?landings:joinAccessDoors(landings),lanes);
+    root.userData.approaches = layApproaches(bases,fantasy?landings:joinAccessDoors(landings),lanes,fantasy||oldPlan?[]:cityPlan().streets);
 
     const bedding=stairBedding(stairBases,atticaGround);
     if(bedding)root.add(bedding);
@@ -5822,10 +5839,20 @@ function* neighborhoods(){
     }
     const bank=eridanosMargins(bases,approachTexture().image,atticaGround);
     root.add(marginClumps('neighborhoods:eridanos-verge',bank,58));
+    // Weed on the silt of the low stream: the herb of the bank, one batch inside the walls.
+    if(!fantasy)root.add(marginClumps('neighborhoods:eridanos-weed',{grass:[],stone:[],herb:eridanosLowWater().weed},44));
     addRiparianGrowth(root,bases,approachTexture().image,atticaGround);
+    // Herbs hold on at the foot of a wall and on a bank, whoever walks past, so
+    // the ground is trodden thin only after they have found their places.
+    if(!fantasy&&!untrodden)treadGround(bases,lanes,[...kilnPlots.flatMap(({x,z,k,c,s})=>[[x,z,4.6*k],[x+4*k*s,z+4*k*c,3.8*k]]),
+      // People stand and sit in the shade of the trees on a square. It is swept there, not green.
+      ...publicPlaces().trees.map(({x,z})=>[x,z,5.2]),...openGroundWear()],oldPlan?[]:cityPlan().streets);
   }
   root.userData.sills = sills;
   root.userData.houseColliders = houseColliders;
+  // The platforms under the houses stop a walker too. Their tops carry him.
+  root.userData.terraceWalls = contours.solids.concat(basementSpots.map(b=>({
+    cx:b.x,cz:b.z,rotY:b.rotY,halfW:b.scaleX*.518,halfD:b.scaleZ*.518,minY:b.y-10,maxY:b.y-.02})));
   root.userData.streetDoors=plannedDoors.map(({x,z,yaw,width})=>({x,z,yaw,width}));
   // Piraeus repeats the same houses (world/port-town-model.js).
   root.userData.houseKit = {archetypes, recessMat};

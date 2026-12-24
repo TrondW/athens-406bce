@@ -39,9 +39,9 @@ function shadeWall(sites,names,scale){
 // Left to right as the eye meets them. Gods and women over the east front, teams on the long sides, men and horses west.
 export const erechtheionOrder=Object.freeze({
   east:['women','king','seated','apollo','child','gifts'],
-  south:['yoke','lead','women','altar','four','spear','dance','strike','seated','whip','child'],
+  south:['yoke','lead','women','altar','four','spear','dance','strike','seated','whip','child','apollo'],
   west:['lead','spear','whip','altar','strike','king'],
-  north:['pair','gifts','lead','apollo','spear','women','four','altar','whip','dance','king'],
+  north:['pair','gifts','lead','apollo','spear','women','four','altar','whip','dance','king','child'],
   porchNorth:['child','dance','four','seated','apollo','spear'],
   porchEast:['gifts','women','altar'],
   porchWest:['king','strike','spear','altar'],

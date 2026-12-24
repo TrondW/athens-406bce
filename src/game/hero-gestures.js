@@ -9,6 +9,14 @@ const reach=(pose,side,x,y,z,w,fingers,thumb,grip=.2)=>{
   const from=pose.hold(side).clone(),to=at(pose,x,y,z),sign=side==='L'?1:-1;from.lerp(to,w);
   pose.reach(side,from,{elbow:new Vector3(sign*.6,-.8,-.3),...(w>.5&&fingers?{fingers:new Vector3(...fingers),thumb:new Vector3(...thumb)}:{})});pose.grip(side,grip);
 };
+/** A pot in both arms, before the belly. Puts its middle into `out`. */
+export function embrace(pose,out){
+  for(const [side,s] of [['L',1],['R',-1]])reach(pose,side,s*.108,-.165,.262,1,[-s*.34,-.12,1],[0,1,.1],.16);
+  return out.copy(at(pose,0,-.165,.272));
+}
+// One billet: down to the heap at his right, up, and an underhand throw into the mouth before him.
+const seg=(u,a,b)=>{const t=Math.max(0,Math.min(1,(u-a)/(b-a)));return t*t*(3-2*t)};
+export const THROW={time:1.15,grab:.24,go:.58};
 export const gestures={
   nod:{time:.9,draw(p,u,w){p.bend('Head',X,.26*Math.sin(Math.PI*2*u)**2*w)}},
   shake:{time:1.2,draw(p,u,w){p.bend('Head',Y,.30*Math.sin(Math.PI*4*u)*w)}},
@@ -16,9 +24,13 @@ export const gestures={
   // The greeting: right hand raised, palm forward.
   wave:{time:2.0,draw(p,u,w){reach(p,'R',-.34+.05*Math.sin(u*22),.42,.22,w,[0,1,.1],[1,0,.1],.08)}},
   point:{time:1.8,draw(p,u,w){reach(p,'R',-.20,.14,.62,w,[.05,0,1],[.2,1,0],.45)}},
+  // The wall is not for him: a hand half up to it, taken back, and a shake of the head.
+  barred:{time:1.15,draw(p,u,w){const a=Math.sin(Math.PI*Math.min(1,u/.62))**2;reach(p,'R',-.16,.12,.40,w*a,[.05,.8,.6],[1,.2,0],.18);p.bend('Head',Y,.24*Math.sin(Math.PI*3.4*Math.max(0,u-.30))*w);p.bend('Spine2',X,-.05*w*a)}},
   reach:{time:1.4,draw(p,u,w){reach(p,'R',-.12,-.06,.50,w,[.1,-.1,1],[.6,.8,0],.35);p.bend('Spine2',Y,.12*w)}},
   // One hand on the breast, a word of thanks.
   thanks:{time:1.7,draw(p,u,w){reach(p,'R',-.03,.02,.17,w,[1,.15,.1],[0,1,.1],.12);p.bend('Head',X,.14*w)}},
+  // A sleeve across a wall, to and fro.
+  wipe:{time:2.8,draw(p,u,w){const s=Math.sin(u*17);reach(p,'R',-.05+.20*s,.02+.07*Math.sin(u*7.3),.44,w,[.75,.45,.45],[-.2,1,-.2],.30);p.bend('Spine2',Y,.10*s*w)}},
   pickup:{time:1.9,draw(p,u,w,m){m.squash=Math.max(m.squash,.34*w);reach(p,'R',-.10,-.62,.46,w,[0,-1,.35],[1,0,.1],u>.45?.8:.15)}},
   // ---- left alone ----
   // Over one shoulder, then the other, and a glance up at the roofs.
@@ -36,6 +48,11 @@ export const gestures={
   brow:{time:2.5,idle:true,draw(p,u,w){
     const t=Math.max(0,Math.min(1,(u-.28)/.45)),go=t*t*(3-2*t);p.bend('Head',X,.13*w);
     const h=p.P('Head'),s=p.P('Spine2');reach(p,'R',.055-.15*go+(h.x-s.x)*w,h.y-s.y+.14,.150+(h.z-s.z)-.035*go,w,[1,.15,.05],[.1,-1,.1],.18);
+  }},
+  throw:{time:THROW.time,draw(p,u,w,m){
+    const down=seg(u,.02,.22)*(1-seg(u,.27,.46)),back=seg(u,.27,.44)*(1-seg(u,.46,.60)),out=seg(u,.46,.60);
+    m.squash=Math.max(m.squash,.30*down*w);p.bend('Spine',X,(.30*down+.10*out)*w);p.bend('Spine2',Y,(-.22*down-.20*back+.24*out*(1-seg(u,.7,1)))*w);
+    reach(p,'R',-.20+.06*out,-.30-.32*down+.02*back+.22*out,.24+.12*down-.30*back+.34*out,w,[0,-.7+.9*out,.7],[1,.2,0],u>.2&&u<THROW.go?.85:.12);
   }},
   talk:{time:6,draw(){}},listen:{time:6,draw(){}},
 };

@@ -1,3 +1,4 @@
+import {clean as cleanLife} from '../life/state.js';
 // The story's place in this browser. One key, one version. Anything that
 // cannot be read is treated as no save at all, and never throws.
 export const key='athens.game.1',version=1;
@@ -20,8 +21,10 @@ export function clean(raw){
   s.flags=plain(raw.flags);
   for(const [k,v] of Object.entries(plain(raw.step)))if(Number.isInteger(v)&&v>=0)s.step[k]=v;
   if(typeof raw.tracked==='string')s.tracked=raw.tracked;
-  if(Number.isInteger(raw.act)&&raw.act>=0&&raw.act<=6)s.act=raw.act;
-  s.acts=Array.isArray(raw.acts)?[...new Set(raw.acts.filter(n=>Number.isInteger(n)&&n>0&&n<=6))]:[];
+  if(Number.isInteger(raw.act)&&raw.act>=0&&raw.act<=60)s.act=raw.act;
+  s.acts=Array.isArray(raw.acts)?[...new Set(raw.acts.filter(n=>Number.isInteger(n)&&n>0&&n<=60))]:[];
+  // A save from before he had a life in the city simply has none yet.
+  if(raw.life)s.life=cleanLife(raw.life);
   if(Number.isFinite(raw.hour))s.hour=((raw.hour%24)+24)%24;
   const a=raw.at;
   if(a&&['x','z','yaw'].every(k=>Number.isFinite(a[k]))&&Math.abs(a.x)<2e4&&Math.abs(a.z)<2e4)s.at={x:a.x,z:a.z,yaw:a.yaw};

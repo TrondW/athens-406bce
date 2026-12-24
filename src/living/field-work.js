@@ -118,7 +118,8 @@ export function trainPosts(){
   return [lone('work',{...near,who:hand('men','adult',felt),round:[near,far],pace:.88,herd:['mule','pack','mule']}),
     post('work',[{...spot((d,s)=>on(d,s),50.4,5.3,52,3.6),act:'idle',who:hand('men','elder',straw)}])];
 }
-export const fieldPosts=()=>[...vintagePosts(),...orchardPosts(),...trainPosts()];
+// The grapes are cut and trodden from mid September to the first rains.
+export const fieldPosts=()=>[...vintagePosts().map(g=>({...g,days:[244,284]})),...orchardPosts(),...trainPosts()];
 
 /** A flock on the open slope below the Pnyx, towards the city, and dogs in the shade: only where the ground is free. */
 export function hillBeasts(){

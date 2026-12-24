@@ -91,3 +91,34 @@ test('two companions do not land on one spot, and no room is no crash', () => {
   const [a, b] = ['mikon', 'myrto'].map(id => cast.people.get(id).p); assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > .6);
   assert.equal(beside({x: 0, z: 0, free: () => false}), null);
 });
+test('a companion walks beside the player, out of the picture, and behind him only where it is narrow', () => {
+  const run = ({route, speed = 1.5, free = () => true, look = null, rest = 3}) => {
+    const eye = {x: 0, y: 1.6, z: 0}, town = world(); let yaw = Math.PI;
+    const cast = new Cast({town: () => town, player: () => eye, facing: () => yaw, free}); cast._face = () => null;
+    cast.place('mikon', {x: 0, z: -2, ghost: true}); cast.update(.03); cast.follow('mikon', 2.5);
+    const p = cast.people.get('mikon').p, dt = 1 / 60, out = {lens: 0, far: 0, wall: 0, spin: 0, n: 0, idleLens: 0, moved: 0};
+    const step = moving => {
+      const was = [p.x, p.z, p.yaw]; cast.update(dt); out.n++;
+      const on = (p.x - eye.x) * Math.sin(yaw) + (p.z - eye.z) * Math.cos(yaw), off = Math.abs((p.x - eye.x) * Math.cos(yaw) - (p.z - eye.z) * Math.sin(yaw));
+      if (on > .3 && on < 3.5 && off < .45) out.lens++; out.far = Math.max(out.far, Math.hypot(p.x - eye.x, p.z - eye.z)); if (!free(p.x, p.z, .1)) out.wall++;
+      const turn = Math.abs(Math.atan2(Math.sin(p.yaw - was[2]), Math.cos(p.yaw - was[2]))) / dt; out.spin = Math.max(out.spin, turn);
+      if (!moving) out.moved = Math.hypot(p.x - was[0], p.z - was[1]);
+    };
+    for (const [x, z] of route) {
+      const d = Math.hypot(x - eye.x, z - eye.z), a = Math.atan2(x - eye.x, z - eye.z), want = look ?? a + Math.PI;
+      for (let k = 0; k < d; k += speed * dt) {eye.x += Math.sin(a) * speed * dt; eye.z += Math.cos(a) * speed * dt; yaw += Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw)) * .05; step(true)}
+    }
+    for (let i = 0; i < rest / dt; i++) step(false);
+    return {...out, lens: out.lens / out.n, p, eye, yaw};
+  };
+  const open = run({route: [[0, 14], [14, 14], [14, 0], [0, 0]]});
+  assert.ok(open.lens < .12, `open ground: in the picture ${open.lens}`); assert.ok(open.far < 3.2, `far ${open.far}`); assert.ok(open.moved < 1e-4, 'he comes to rest'); assert.ok(open.spin < 5, `spin ${open.spin}`);
+  const fast = run({route: [[0, 30], [20, 30]], speed: 4.6}); // He needs his time to get going, like anybody, and is beside him again well before the end.
+  assert.ok(fast.lens < .12 && fast.far < 7.5, `running ${fast.lens} ${fast.far}`); assert.ok(Math.hypot(fast.p.x - fast.eye.x, fast.p.z - fast.eye.z) < 2.6);
+  // An alley of a metre and a half from z = 6 to 16.
+  const narrow = (x, z, r) => z < 6 || z > 16 || Math.abs(x) < .8 - r, alley = run({route: [[0, 22]], free: narrow});
+  assert.equal(alley.wall, 0); assert.ok(alley.far < 4, `alley ${alley.far}`);
+  // He stops with the lens turned to where the child stands: the child steps aside.
+  const turned = run({route: [[0, 6]], look: Math.PI / 2 + 2, rest: 6}), q = turned.p, a = q.x - turned.eye.x, b = q.z - turned.eye.z;
+  const on = a * Math.sin(turned.yaw) + b * Math.cos(turned.yaw), off = Math.abs(a * Math.cos(turned.yaw) - b * Math.sin(turned.yaw)); assert.ok(on < .3 || off > .45, `${on} ${off}`);
+});

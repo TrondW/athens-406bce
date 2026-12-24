@@ -176,3 +176,33 @@ test('preload and late requests share four slots through decoding, resizing and 
   assert.equal(repeat.map.image.width,1024);
   assert.equal(repeat.map.repeat.x,3);
 });
+
+test('a picture that never arrives is asked for once more, and does not hold the city up',async t=>{
+  const {patient}=await import('../src/materials/pbr_textures.js');
+  let asked=[];
+  // The first request hangs for ever, the second is answered.
+  assert.equal(await patient(again=>{asked.push(again);return again?Promise.resolve('second'):new Promise(()=>{})},10),'second');
+  assert.deepEqual(asked,[false,true]);
+  // A quick answer is not asked for twice, and a quick refusal is passed on.
+  asked=[];assert.equal(await patient(again=>{asked.push(again);return Promise.resolve('first')},10),'first');
+  await new Promise(r=>setTimeout(r,30));assert.deepEqual(asked,[false]);
+  await assert.rejects(patient(()=>Promise.reject(Error('gone')),10),/gone/);
+  // The first may still win after the second was sent.
+  assert.equal(await patient(again=>new Promise(r=>{if(!again)setTimeout(r,25,'late')}),10),'late');
+
+  const {getPbrSet}=await import('../src/materials/pbr_textures.js?hangs');
+  const {document,Image}=globalThis,held=[];
+  t.mock.timers.enable({apis:['setTimeout']});
+  t.after(()=>{for(const [k,v] of Object.entries({document,Image}))if(v)globalThis[k]=v;else delete globalThis[k]});
+  globalThis.document={createElement:()=>({getContext:()=>null})};
+  globalThis.Image=class{width=64;height=64;set src(url){if(url.includes('nor_gl'))held.push(this);else queueMicrotask(()=>this.onload())}};
+  const set=getPbrSet('marble_01'),twice=getPbrSet('marble_01',2);let ready=false;set.ready.then(()=>{ready=true});
+  const rest=async()=>{for(let i=0;i<40;i++)await Promise.resolve()};
+  await rest();assert.equal(ready,false);
+  t.mock.timers.tick(24000);await rest();
+  assert.equal(ready,true,'the city goes on with the stand-in');assert.equal(set.normalMap.image.width,4);
+  let thrown=0;set.normalMap.addEventListener('dispose',()=>thrown++);
+  held[0].onload();await rest();
+  assert.equal(set.normalMap.image.width,64,'and the picture takes its place when it comes');assert.equal(twice.normalMap.image.width,64);
+  assert.equal(thrown,1,'the storage of the stand-in is given back, it has its size');
+});

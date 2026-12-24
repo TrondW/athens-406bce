@@ -14,6 +14,7 @@
 // centuries later. For honeysuckle (periklymenon) his entry was not found. Which wall carried which, and
 // flowers this late in the summer, are invented.
 import {declareFinish} from '../materials/finish.js';
+import {grows} from './year.js';
 import * as T from 'three';
 import {RNG} from '../core/rng.js';
 import {leafAtlas} from './leaf-atlas.js';
@@ -101,13 +102,27 @@ const plans={
   },
   // The head of a shrub that stands behind the wall and leans out over it.
   lean(r,c,put,stem){
+    const wood=[];
     for(let s=0;s<9;s++){
-      const a=s*2.4,far=.35+.65*Math.sqrt(s/9),x=1.15*Math.cos(a)*far,z=.42*Math.sin(a)*far+.05,h=r.range(.55,1.15)*(1.1-.45*far),at=t=>new V(x*(.4+.6*t),1.85+h*t,-.25+(z+.25)*t);
-      stem([0,.5,1].map(at),.018,3);
-      for(let i=0;i<17;i++){
+      const a=s*2.4,far=.35+.65*Math.sqrt(s/9),x=1.15*Math.cos(a)*far,z=.42*Math.sin(a)*far+.05,h=r.range(.55,1.15)*(1.1-.45*far),rise=t=>1.95+(h+.12)*t;
+      // The wood climbs behind the wall and bends over only above its tiles.
+      const at=t=>{const k=Math.min(1,Math.max(0,(rise(t)-2.22)/.34));return new V(x*(.4+.6*t),rise(t),-.38+(z+.38)*k*k*(3-2*k))};
+      // From the garden one sees the whole bush: every stem comes up out of the earth,
+      // old wood and young, each with its own lean.
+      const thick=[.036,.019,.028,.015,.031,.017,.024,.014,.021][s],foot=x*.26+.09*Math.sin(s*5),sway=.13*Math.sin(s*3.7+1),back=-.44-.07*(s%3);
+      const low=[new V(foot,-.25,-.42),new V(x*.27+sway*.5,.55+.22*(s%3),back),new V(x*.36+sway,1.25+.12*(s%4),back+.03)],line=[...low,at(.12+.1*(s%2)),at(.55),at(1)];
+      stem(line,thick,s%3===1?3:4);wood.push(line);
+      for(let i=0;i<14;i++){
         const t=.25+.8*Math.pow(r.random(),.7),q=at(t),b=r.range(0,TAU),w=.30*Math.sqrt(r.random());q.x+=w*Math.cos(b);q.z+=w*Math.sin(b);q.y-=.12*r.random();
         const o=new V(q.x*.6,.35,q.z+.2).normalize();put(q,o.clone().multiplyScalar(.7).add(new V(r.range(-.4,.4),r.range(-.1,.9),r.range(-.4,.4))),o.add(new V(0,.55,.2)),.35+.65*t,.65+.35*t);
       }
+    }
+    // Side shoots clothe the garden side from the knee up; none reaches into the wall.
+    for(let i=0;i<60;i++){
+      const line=wood[i%9],y=.34+1.70*Math.pow((i*.618+.13)%1,.85),j=y<line[1].y?1:y<line[2].y?2:3,a=line[j-1],b=line[j],q=a.clone().lerp(b,Math.min(1,(y-a.y)/(b.y-a.y)));
+      const away=r.range(-1,1),out=r.range(.12,1),o=new V(away*1.1+q.x*.6,.25,-out).normalize(),tip=q.clone().addScaledVector(o,r.range(.10,.34)*(.75+.35*y));tip.y+=.10;tip.z=Math.min(tip.z,-.46);
+      if(i%10===3)stem([q,q.clone().lerp(tip,.55).add(new V(0,-.02,0)),tip],.009,3);
+      put(tip,o.clone().multiplyScalar(.7).add(new V(r.range(-.3,.3),r.range(.05,.85),-.1)),o.clone().add(new V(0,.55,-.2)),.30+.5*out,.62+.12*y,r.range(.72,.98));
     }
   },
   bush(r,c,put,stem){
@@ -252,5 +267,5 @@ export function closeVine(shape,seed=0,plain=false){
 }
 export function climberMaterial(kind){
   const m=new T.MeshStandardMaterial({map:leafAtlas(kind,512),alphaTest:.36,side:T.DoubleSide,roughness:.8});
-  m.name='lush-'+kind+'-fol-0';return declareFinish(m,{kind:'leaf'});
+  m.name='lush-'+kind+'-fol-0';return grows(declareFinish(m,{kind:'leaf'}),kind);
 }

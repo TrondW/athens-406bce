@@ -8,6 +8,8 @@
 // drawn from the back left corner, u along the street and v towards it.
 import {quarterPoint} from './agora-layout.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
+import {rockAt} from '../world/areopagus-rock.js';
+import {lyceumFrame,lyceumPoint,lyceumSiteTrees,track} from './lyceum-plan.js';
 import {courtGrade} from '../arch/civic-courts.js';
 const back=0,right=1,front=2,left=3;
 const gate=(W,D,s=W/2,w=1.7)=>[0,D,W,D,s,w];
@@ -45,6 +47,41 @@ const seats=(u,v,first,rows,reach)=>Array.from({length:rows},(_,r)=>{
   return Array.from({length:n},(_,i)=>{const a=(i-(n-1)/2)*4.15/q;return ['stand',u+q*Math.sin(a),v-q*Math.cos(a),-a]});
 }).flat();
 
+// The Lyceum. Places are written in the frame of lyceum-plan.js, whose corner
+// lies 38 m in front of the back wall of the site.
+function lyceumThings(){
+  const W=30,D=26,u0=7,v0=-36,E=Math.PI/2,at=(u,v,...r)=>[u,v+38,...r];
+  return [
+    // The sanctuary: a low wall, the gate towards the gymnasium, a temple that
+    // looks east to its altar, gifts along the wall and beside the way in.
+    ...precinct(W,D,{H:1.15,step:7.6},[front,14,2.3]).map(([what,u,v,...r])=>[what,...at(u+u0,v+v0),...r]),
+    ['shrine5.2x7.6x3.5',...at(13.4,-25,E)],['statueBase',...at(10.9,-25,E)],['image:apollo',...at(10.9,-25,E),.62],
+    ['marbleAltar',...at(24.6,-25,-E)],['tripodRow',...at(22.6,-34.9)],['lykeiosImage',...at(18.9,-29.6,E)],['image:heroBronze',...at(18.9,-29.6,E),.95],
+    ['offeringTable',...at(18.6,-20.6,E)],['worshippers',...at(27.6,-28.9,-E)],['votives',...at(35.9,-29.4,-E)],['plaques',...at(35.7,-25.4,-E)],
+    ['victorStele',...at(24,-13.6)],['stele',...at(25.8,-13.4)],['stele',...at(27.6,-13.6)],['victorStele',...at(17.4,-13.4)],['sacredBasin',...at(18.6,-11.6)],
+    ['bench',...at(35.8,-17,-E)],['bench',...at(9.8,-11.4,Math.PI)],['vases:gift0',...at(24.5,-26.9)],['vases:gift1',...at(17.7,-22.6)],
+    // The end of the road: boundary stone and herm, a fountain, a rail for horses.
+    ['lykeionHoros',...at(-22.8,-23.6,-1.9)],['hermPlinth',...at(-17,-29.2,-1.2)],['image:herm',...at(-17,-29.2,-1.2),.22],
+    ['krene',...at(-.7,-15.6)],['tetherRail',...at(-8,5.4)],
+    // The forecourt: a seller of oil under an awning, bread and fruit beside him.
+    ['awning',...at(12.4,9.2,Math.PI)],['perfume',...at(12.4,9.4,Math.PI)],['figs',...at(17.2,9.7,Math.PI)],['bench',...at(24.6,11.4,Math.PI)],
+    ['tallBase',...at(25.6,-2.6,-.5)],['image:heroBronze',...at(25.6,-2.6,-.5),1.16],['hermPlinth',...at(28.6,1.9,-E)],['image:herm',...at(28.6,1.9,-E),.22],['hermPlinth',...at(28.6,7.6,-E)],['image:herm',...at(28.6,7.6,-E),.22],
+    // The gymnasium: undressing room, covered track, sand, wash place.
+    ['apodyterion',...at(36.5,4.6)],['xystosWest',...at(50.5,4.9)],['xystosPicture',...at(65.5,4.9)],['xystosMid',...at(80.5,4.9)],['xystosEast',...at(95.5,4.9)],
+    ['skamma',...at(57,-9.6)],['washPlace',...at(44.6,-15.6)],['training',...at(67,-8.6,E)],['training',...at(67,-13,E)],['groveBench',...at(57,-16.6)],['groveBench',...at(69.6,-10.8,-E)],
+    ['heraklesShrine',...at(80,-10.4)],['smallAltar',...at(80,-7.4)],['oilSkins',...at(74.4,-6.4)],
+    // Gifts of the winners, between the columns and the track.
+    ['groveBench',...at(48.4,-1.0,Math.PI)],['groveBench',...at(66,-1.0,Math.PI)],['groveBench',...at(90,-1.0,Math.PI)],
+    ['victorColumn',...at(47.4,9.7)],['tallBase',...at(58,9.95)],['image:hero',...at(58,9.95,0),1.16],['victorStele',...at(62.4,9.7)],['victorColumn',...at(73,9.7)],['tallBase',...at(88,9.95)],['image:heroBronze',...at(88,9.95,0),1.16],['victorStele',...at(83.6,9.7)],['victorColumn',...at(103,9.7)],
+    // The open track, a stade long: sill, turning posts, the turf bank with its shade.
+    ['trackStart',...at(track.start,track.v,E)],['trackStart',...at(track.end,track.v,-E)],['turningPost',...at(track.end+3.4,track.v-2.1)],['turningPost',...at(track.end+3.4,track.v+2.1)],['turningPost',...at(track.start-3.4,track.v)],
+    ['bankShade',...at(64,28.3,Math.PI)],['bankShade',...at(88,28.3,Math.PI)],['bankShade',...at(112,28.3,Math.PI)],
+    // The drill ground: arms along the edge, posts to cut at, a mark for javelins.
+    ['armsRack',...at(-6.4,28.4)],['armsRack',...at(3.4,28.4)],['shields',...at(-1.5,28.3)],...[-24,-20,-16,-12].map(u=>['pell',...at(u,41)]),['javelinMark',...at(23.6,36,-E)],['javelinMark',...at(23.6,41,-E)],['groveBench',...at(12,28.6)],
+    // Seats along the walks.
+    ...[[56,-28.4],[74,-28.8],[94,-28.7],[64,-32.9,Math.PI],[84,-33.1,Math.PI],[120.8,-9.4,E],[125.8,-2,-E],[119,6.4,E],[41.6,-29.2,.6],[132,6.2],[150,6.6],[168,6.6],[39,43.6,-2.4]].map(q=>['groveBench',...at(...q)]),
+  ];
+}
 export const lostSites=[
   // The archons' old halls stood together near the Prytaneion (Ath. Pol. 3.5),
   // east of the Acropolis below the cave of Aglauros. Here they share a square.
@@ -88,6 +125,10 @@ export const lostSites=[
   // The Venerable Goddesses had a cleft at the north-east foot of the Areopagus.
   {id:'lost-semnai-theai',at:[-262,-140,.75],level:true,size:[8.4,7],edges:[[0,0,0,7],[8.4,0,8.4,7]],
     things:[['semnaiCleft',4.2,.9],...[1.9,4.2,6.5].flatMap(u=>[['statueBase',u,2.35],['image:robed',u,2.35,(4.2-u)*.12,.62]]),['smallAltar',2.6,4.6],['altar',4.6,4.9],['horos',.5,7.1],['horos',7.9,7.1],['vases:gift1',6.6,3.4],['worshippers',7,5.9,-Math.PI/2]]},
+  // The bare rock where the old council judged murder: stair, beds, the altar of
+  // Athena Areia and the two stones (Paus. 1.28.5, a later witness). The rock is
+  // one mesh and one walkable floor, world/areopagus-rock.js.
+  {id:'lost-areopagus',at:[rockAt[0],rockAt[1],0],size:[29,22],trees:[]},
   // A homicide court in the south-east, held in the open air (Ath. Pol. 57.4).
   {id:'lost-palladion',near:[420,365],reach:110,size:[15,13],
     // The old image of Athena brought from Troy, and the judges' yard.
@@ -160,9 +201,8 @@ export const lostSites=[
     trees:[...grove(3,5,4,6,9,['plane','oliveA','plane','oliveB']),...grove(60,28,4,4,9,['plane','oliveB','oliveA'])]},
   // Apollo Lykeios: the open ground where Socrates walked. The wrestling
   // school excavated there is about a century later.
-  {id:'lost-lyceum',at:[1464,-263,-1.3],size:[70,50],
-    things:[['shrine4x4.4x2.8',12,6],['lykeiosImage',12,10.4],['image:apollo',12,10.4,0,.95],['worshippers',16,9],['marbleAltar',12,14],['trackStart',36,2],...lanes(36,5.3,8),['shadedWalk',56,8],['wrestling',56,16],['training',64,16],['bench',47,26,-Math.PI/2],['channel',22,30,Math.PI/2]],
-    trees:[...grove(3,22,2,3,9,['plane','oliveA']),...grove(50,26,3,3,8.6,['plane','plane','oliveB'])]},
+  // The plan of the ground, its levels and its reasons are in lyceum-plan.js.
+  {id:'lost-lyceum',at:[...lyceumPoint(55,-4),lyceumFrame.yaw],size:[110,68],things:lyceumThings(),trees:lyceumSiteTrees().map(t=>[t.u,t.v+38,t.kind])},
   {id:'lost-hippodrome-west',at:[-3327,3052,0],size:[2,2],things:[['turningPost',1,1]]},
   {id:'lost-hippodrome-east',at:[-2947,3052,0],size:[2,2],things:[['turningPost',1,1]]},
   // Piraeus. The square that Hippodamos planned, named in 404 (Xen. Hell.

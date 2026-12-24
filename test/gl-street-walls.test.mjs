@@ -40,6 +40,8 @@ test('open shop, headroom and near plane remain clear after rebasing and switchi
     eye.position.set(origin,2,origin);
     eye.updateMatrixWorld();
     assert.ok(pass.begin(eye));
+    // What was seen in the round before is drawn for some views more (sight.js).
+    for(let k=0;k<30;k++)pass.begin(eye);
     assert.ok(hidden(6,2,-10));
     assert.ok(!hidden(0,2,-10));
     assert.ok(!hidden(2.3,2,-10,.5));

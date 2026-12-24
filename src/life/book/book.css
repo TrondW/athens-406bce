@@ -1,0 +1,40 @@
+/* A closer look: words cut into the view, and the evidence with its marks. */
+.book-look{position:absolute;left:0;right:0;bottom:0;z-index:7;display:grid;justify-items:center;padding:52px 18px max(20px,env(safe-area-inset-bottom));background:linear-gradient(#0a0d0e00,#0a0d0eb8 56px,#0a0d0ed0);pointer-events:auto;animation:in .22s both}
+.book-in{width:min(860px,100%);max-height:72vh;overflow:auto;color:#fbf4e4;display:flex;gap:22px;align-items:flex-end}
+.book-words{flex:1;min-width:0;text-shadow:0 1px 3px #0a0d0e}
+.book-words>small{display:block;color:#e2b57a;font:500 calc(16px*var(--words,1))/1.4 var(--plain)}
+.book-words>p{margin:2px 0 10px;font:calc(21px*var(--words,1)*var(--said,1))/1.4 var(--face);text-wrap:pretty;min-height:1.4em}
+.book-ways{display:flex;flex-wrap:wrap;gap:8px}
+.xp .book-ways button{display:flex;gap:12px;align-items:center;min-height:46px;padding:8px 18px;border-radius:4px;color:#fbf4e4;background:#fbf4e41f;font:calc(16px*var(--words,1))/1.3 var(--plain);touch-action:none;user-select:none}
+.xp .book-ways button:is(:hover,:focus-visible){background:#fbf4e4;color:#1c1f20;outline:none}
+.book-ways kbd{font-size:calc(16px*var(--words));opacity:.85}
+@media (pointer:coarse){.book-ways kbd{display:none}}
+.book-meter{display:block;height:3px;margin:0 0 14px;background:#fbf4e433}.book-meter[hidden]{display:none}
+.book-meter::before{content:"";display:block;height:100%;width:calc(var(--p,0)*100%);background:#e2b57a}
+.book-in:has(.book-stone){flex-wrap:wrap}.book-in:has(.book-stone)>.book-words{flex:1 1 340px}
+.book-hand[hidden]{display:none}.book-hand{flex:none}
+.book-hand svg{display:block;width:200px;height:120px;background:var(--card,#efe6cc);border-radius:4px}
+.book-stone{display:inline-block;max-width:100%;padding:14px 18px;border-radius:3px;background:#d9d3c4;color:#2b2a26;font:600 calc(26px*var(--words,1))/1.34 "Skia","Gill Sans",var(--plain);letter-spacing:.34em;overflow:hidden}
+.book-stone span{opacity:.3;filter:blur(1.6px);transition:opacity .2s,filter .2s}.book-stone span.on{opacity:1;filter:none;color:#8c2f18}.book-stone span.dim{opacity:.72;filter:none}
+.book-proof{list-style:none;margin:0 0 14px;padding:12px 0 0;border-top:1px solid #fbf4e433;display:grid;gap:10px;font:calc(16px*var(--words,1))/1.45 var(--plain)}
+.book-proof[hidden]{display:none}.book-proof li,.book-page .book-proof li{display:grid;grid-template-columns:22px 1fr;gap:4px}
+.book-proof b{color:#e2b57a;font-weight:600}.book-proof small{display:block;font-size:calc(16px*var(--words,1));opacity:.86}
+.book-mark{display:block;box-sizing:border-box;width:13px;height:13px;margin-top:6px;border:2px solid #e2b57a;border-radius:50%}
+.book-mark.attested{background:#e2b57a}.book-mark.likely{background:linear-gradient(90deg,#e2b57a 50%,transparent 50%)}
+.book-pace{position:absolute;left:50%;bottom:15vh;transform:translateX(-50%);margin:0;max-width:min(32em,84vw);padding:12px 20px;border-radius:4px;text-align:center;background:#0c1719b8;color:#fbf4e4;font:calc(21px*var(--words,1))/1.4 var(--face)}
+/* His notebook of the city. */
+.book-page .book-proof{color:inherit;border-color:var(--rule);font-size:calc(16px*var(--words,1))}.book-page .book-proof b{color:var(--clay-dark,#8a3f1d)}.book-page .book-mark{border-color:var(--clay-dark,#8a3f1d)}.book-page .book-mark.attested{background:var(--clay-dark,#8a3f1d)}.book-page .book-mark.likely{background:linear-gradient(90deg,var(--clay-dark,#8a3f1d) 50%,transparent 50%)}
+.book-road{border-top:1px solid var(--rule);padding:12px 0 14px}.book-road h4{margin:0;font:400 calc(21px*var(--words,1))/1.2 var(--face)}.book-road p{margin:4px 0 8px}
+.book-stops{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 6px}
+.xp .book-stops button{min-height:44px;padding:8px 12px;border-radius:4px;border:1px solid var(--rule);color:var(--print);text-align:left;font-size:calc(16px*var(--words,1))}
+.xp .book-stops button:is(:hover,:focus-visible){background:var(--card-2)}
+.book-stops .none{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;color:var(--soft)}
+.book-notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:20px 28px;margin:12px 0}
+.book-note{display:grid;grid-template-columns:92px 1fr;gap:14px;border-top:1px solid var(--rule);padding-top:12px;align-content:start}
+.book-note svg{width:92px;height:69px}.book-note h4{margin:0;font:400 calc(21px*var(--words,1))/1.2 var(--face)}.book-note p{margin:4px 0 6px;font-size:calc(16px*var(--words,1));line-height:1.45}.book-note summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--clay-dark,#8a3f1d)}
+.book-open{color:var(--soft);font-style:italic}
+@media (max-width:760px){.book-in{flex-direction:column;align-items:stretch;gap:8px}.book-in:has(.book-stone){flex-wrap:nowrap}.book-in:has(.book-stone)>.book-words{flex:none}}
+/* What was said just before does not show through his closer look. */
+.xp:has(.book-look) .aside{visibility:hidden}
+@media (max-width:520px){.book-stone{font-size:calc(18px*var(--words,1));letter-spacing:.2em;padding:12px}.book-words>p{font-size:calc(21px*var(--words,1))}}
+@media (prefers-reduced-motion:reduce){.book-look{animation:none}.book-stone span{transition:none}}

@@ -17,7 +17,7 @@ const length=v=>typeof v==='number'&&v>0;
 export const ROLE_FIELDS={
   shadow:  [kinds('always','street'),'always: it throws one even where its maker switched it off. street: small solid street furniture, also when its model arrives late. Otherwise userData.castShadow decides'],
   ground:  [kinds('core','macro','outcrop','terrace'),'drawn with the landscape material. core and macro are the two terrain grids and throw no shadow'],
-  moves:   [kinds('cart','doves','animal','portrait','walker','sitter'),'has a life of its own: the shadow map, or its own culling, follows it'],
+  moves:   [kinds('cart','doves','animal','portrait','walker','sitter','door'),'has a life of its own: the shadow map, or its own culling, follows it'],
   staff:   [kinds(true),'a figure leaning on a staff, wider than its body'],
   cull:    [kinds('standing','shaft','chamber','paving','furniture','counter','stock','roadside','brazier','placed'),'how a batch of copies is thinned out for the eye; see BATCH_RULES in gl-batches.js'],
   part:    [kinds('wall','roof','wood','shutters','socle','terrace'),'which part of a house or its foundation'],

@@ -5,6 +5,7 @@ import {declareFinish} from '../materials/finish.js';
 import {Color,Group,Mesh,MeshStandardMaterial} from 'three/webgpu';
 import {sections,cutStones} from '../city/stone-streets.js';
 import {harbourWorks} from './port-harbour.js';
+import {zeaBeach} from './zea-beach.js';
 import {MeshBuilder} from '../arch/geom.js';
 import {PORT_FEATURES,bay,back,grid} from '../geo/port-layout.js';
 import {slippedShips} from '../geo/port-fleet.js';
@@ -253,9 +254,11 @@ function* sheds(root,close,ground){
   // Oars and masts were kept in stores, apart from the drawn-up hulls.
   yield;
   const slips=slippedShips().map(o=>at(o.x,o.y,o.z,o.yaw,{pitch:Math.atan(1/12)}));
-  for(const m of spread('port:slipped-trireme',trireme(true),slips,{tier:'near',reach:34,cast:true}))close.add(m);
+  const hull=[trireme(true)];yield;hull.push(trireme(false));yield;
+  for(const m of spread('port:slipped-trireme',hull[0],slips,{tier:'near',reach:34,cast:true}))close.add(m);
   yield;
-  for(const m of spread('port:slipped-far',trireme(false),slips,{tier:'far',reach:34,max:150,cast:true}))close.add(m);
+  for(const m of spread('port:slipped-far',hull[1],slips,{tier:'far',reach:34,max:150,cast:true}))close.add(m);
+  return hull;
 }
 
 /**
@@ -275,9 +278,10 @@ export function* portTownSteps(city,ground,older={loads:true,animals:true}){
   yield* paving(root,close,ground);yield;
   doorways(close,ground);yield;
   yield* portPlaces(root,close,ground);yield;
-  yield* sheds(root,close,ground);yield;
+  const hull=yield* sheds(root,close,ground);yield;
   const lay=cobbles(close,ground);yield;
   const harbour=yield* harbourWorks(root,close,craft,ground);yield;
+  const beach=yield* zeaBeach(close,ground,hull);yield;
   let carry=null;
   const flock=portAnimals(close,ground);yield;
   const {walls,towers}=circuitPlan(ground);yield;
@@ -295,7 +299,7 @@ export function* portTownSteps(city,ground,older={loads:true,animals:true}){
     close.visible=d<450;
     craft.visible=d<450||Math.hypot(Math.max(-4000-x,0,x+2800),Math.max(3600-z,0,z-4500))<450;
     if(d<60&&y<130)lay(x,z);
-    if(close.visible){harbour(time);if(older.loads)(carry??=portLoads(close))(time,x,z);if(older.animals&&d<120&&y<130)flock()}
+    if(close.visible){harbour(time);beach(time,x,z);if(older.loads)(carry??=portLoads(close))(time,x,z);if(older.animals&&d<120&&y<130)flock()}
   };
   return root;
 }

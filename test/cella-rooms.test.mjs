@@ -3,7 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Group,Matrix4,Mesh,MeshBasicMaterial,DoubleSide,Raycaster,Vector3} from 'three';
 import {gatewayPlan,gatewayWings} from '../src/arch/propylaea.js';
-import {cellaFunctions,cellaUniforms,gatewayRooms,hallRoom,lightRoom} from '../src/core/cella-light.js';
+import {cellaFunctions,cellaUniforms,gatewayRooms,hallRoom,lightRoom,westernRoom} from '../src/core/cella-light.js';
+import {erechtheionPlan} from '../src/arch/erechtheion-plan.js';
+import {westRoom} from '../src/arch/erechtheion-west-room.js';
+import {doorway} from '../src/arch/erechtheion-door.js';
 import {siteThings} from '../src/city/public-places.js';
 import {sized} from '../src/world/sanctuary-kit.js';
 import {tradeModel} from '../src/world/trade-kit.js';
@@ -35,6 +38,17 @@ test('each room of the wings opens where the building does',()=>{
   }
 });
 
+test('the room behind the west front opens to its two doors, and is shut towards the temple of Athena',()=>{
+  const plan=erechtheionPlan(),r=plan.west,root=westRoom(plan,doorway,{laid:stone,marble:stone,wood:stone,bronze:stone,water:stone,clay:stone});
+  root.updateMatrixWorld(true);
+  const room=westernRoom(plan,{sill:2.97,head:6.58,door:doorway}),at=new Matrix4().makeRotationY(Math.PI),eye=[1.4,r.floor+1.7,-r.front+1.5];
+  assert.equal(room.panes.length,3);
+  // The grille is part of the west front; here nothing stands before it.
+  assert.ok(share(root,at,[0,3,-r.front+1],room.panes[0])>.5);
+  assert.ok(share(root,at,[-r.door.x,r.floor+1.2,-r.front+1.5],[room.panes[2][0],-r.back,room.panes[2][2],-r.back,...room.panes[2].slice(4,6)])>.5,'west door');
+  assert.ok(!clear(root,at,eye,[eye[0],eye[1],room.lo[2]]),'partition');assert.ok(!clear(root,at,eye,[eye[0],room.lo[1],eye[2]]),'floor');
+});
+
 test('both painted halls open at the front, between their columns',()=>{
   const halls=siteThings().filter(o=>o.trade.startsWith('hall'));
   assert.deepEqual(halls.map(o=>o.site).sort(),['lost-anakeion','lost-theseion']);
@@ -46,12 +60,12 @@ test('both painted halls open at the front, between their columns',()=>{
   }
 });
 
-test('a room keeps its place in the shader, and there is no room for a sixth',()=>{
+test('a room keeps its place in the shader, and there is no room for a seventh',()=>{
   const u=cellaUniforms(()=>0),box={lo:[-1,0,-1],hi:[1,3,1],fade:.5,back:.2,panes:[[-1,1,1,1,0,3,.8,1]]};
-  assert.match(cellaFunctions,/#define OR_ROOMS 5\n/);
-  for(let k=0;k<5;k++)lightRoom('r'+k,{x:10*k,y:2,z:0,yaw:0},box);
+  assert.match(cellaFunctions,/#define OR_ROOMS 6\n/);
+  for(let k=0;k<6;k++)lightRoom('r'+k,{x:10*k,y:2,z:0,yaw:0},box);
   lightRoom('r1',{x:70,y:2,z:0,yaw:0},box);
-  assert.deepEqual(u.orPlace.value.map(v=>v.x),[0,70,20,30,40]);
+  assert.deepEqual(u.orPlace.value.map(v=>v.x),[0,70,20,30,40,50]);
   assert.deepEqual(u.orTall.value.slice(0,2).map(v=>v.toArray()),[[2,5,.8,1],[2,2,0,0]]);
-  assert.throws(()=>lightRoom('r5',{x:0,y:0,z:0,yaw:0},box),/No place/);
+  assert.throws(()=>lightRoom('r6',{x:0,y:0,z:0,yaw:0},box),/No place/);
 });

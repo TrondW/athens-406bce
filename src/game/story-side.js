@@ -272,7 +272,7 @@ export const asides={
 
 export const evidence={
   goat:{title:'One short',known:[
-    ['Fig sap in the milk','Milk was curdled with the white sap of the fig.','Iliad 5.902–904; Aristotle, History of Animals 3.20, 522b'],
+    ['Fig sap in the milk','Milk was curdled with the white sap of the fig.','Iliad 5.902–904'],
     ['The fort at Dekeleia','A Spartan king fortified it in spring 413, a hundred and twenty stadia from the city. More than twenty thousand slaves ran away in the years after, and the country lost its flocks and its draught animals.','Thucydides 7.19, 7.27'],
   ],ours:'Karion, Eumelos, the goat, and what could be seen from the hill.'},
   wind:{title:'Waiting for the wind',known:[

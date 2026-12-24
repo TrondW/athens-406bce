@@ -44,6 +44,8 @@ before(async()=>{
 function fixture(){
   const world=new Group(),eye=new PerspectiveCamera(49,16/9,.45,2000);
   const sun=new DirectionalLight(),pass=createBatchPass(sun,eye);
+  // Exact counts: without the margin for small movements (see steady-view.test.mjs).
+  pass.steady=false;
   pass.terrain=terrainHorizon(points,world);
   const rows=[];
   function add(building,spec,y,label,key){

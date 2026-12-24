@@ -395,8 +395,11 @@ test('a long overrun keeps native history and releases both motion scales on a s
   assert.equal(frame().city.target,native);
   assert.equal(optic.renderScale,1);
   size.set(1280,720);
-  for(let i=0;i<60;i++)step();
+  // A smaller drawing stays while it makes the frames shorter, and only then.
+  for(let i=0;i<60;i++)step(optic.renderScale<1?.026:.047);
   assert.equal(optic.renderScale,.79);
+  frame();for(let i=0;i<60;i++)step();
+  assert.equal(optic.renderScale,1);
   optic.dispose();
 });
 

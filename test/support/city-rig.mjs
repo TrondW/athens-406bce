@@ -48,7 +48,7 @@ export async function buildRider({world,floor}){
   const root=new Group(),v=(x,y,z)=>new Vector3(x,y,z);root.scale.setScalar(SIZE);group.add(root);
   horse.body={root,seat:v(0,1.09,-.13),withers:v(0,1.13,.14),bits:[v(.05,1.25,.7),v(-.05,1.25,.7)],pose(g){root.position.set(g.x,g.y,g.z);root.rotation.y=g.yaw},rein(){}};
   const names={KeyW:'w',ShiftLeft:'Shift',KeyE:'e'},fire=(n,code)=>{for(const f of listeners[n]??[])f({code,key:names[code]??code,target:null,preventDefault(){}})};
-  return {walker,hero,horse,engine,down:c=>fire('keydown',c),up:c=>fire('keyup',c)};
+  return {walker,hero,horse,engine,down:c=>fire('keydown',c),up:c=>fire('keyup',c),/** Any event of window, page or picture. */event:(n,e={})=>{for(const f of listeners[n]??[])f({target:null,preventDefault(){},...e})},dom};
 }
 
 /** Follow a line of points. `by` is 'foot', 'ride' or 'lead'. On foot `third` says whether one looks from behind Lykos; without it the view stays as it was. */

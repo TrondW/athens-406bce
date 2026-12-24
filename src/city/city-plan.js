@@ -265,6 +265,24 @@ function frontage(poly,lots){
   return out;
 }
 
+// A wall with a gate in it and nothing at either end encloses nothing. Pieces
+// that streets and older plots have cut off from every house and every other
+// wall are not built, nor short stubs that reach out from a house and stop.
+function joined(walls,solids){
+  const id=walls.map((_,i)=>i),find=i=>id[i]===i?i:id[i]=find(id[i]),loose=[],sum=new Map();
+  const far=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+  const held=([x,z])=>solids.some(o=>{const s=Math.sin(o.yaw??0),c=Math.cos(o.yaw??0);
+    return Math.hypot(Math.max(0,Math.abs((x-o.x)*c-(z-o.z)*s)-o.w),Math.max(0,Math.abs((x-o.x)*s+(z-o.z)*c)-o.d))<1.3});
+  walls.forEach((w,i)=>w.forEach(p=>{
+    let met=false;
+    walls.forEach((v,j)=>{if(j!==i&&v.some(q=>far(p,q)<.7)){id[find(i)]=find(j);met=true}});
+    if(!met&&!held(p))loose.push(i);
+  }));
+  walls.forEach((w,i)=>{const r=find(i),g=sum.get(r)??{length:0,free:0};g.length+=far(...w);sum.set(r,g)});
+  for(const i of loose)sum.get(find(i)).free++;
+  return walls.filter((_,i)=>{const g=sum.get(find(i));return !g.free||g.length>(g.free>1?30:20)});
+}
+
 // Stop a yard wall wherever something older stands or a path comes through.
 // A yard wall never runs across the front of a larger house: it ends beside it
 // and turns in to its corner.
@@ -380,7 +398,7 @@ function planBox(p){
   const [x,z]=quarterPoint(p,(a+b)/2,(c+d)/2);
   return {x,z,yaw:p.rotY,w:(b-a)/2+.45,d:(d-c)/2+.45};
 }
-export const anchors=quarterPlans.map(planBox).concat(fixed.map(([x,z,yaw,w,d])=>({x,z,yaw,w,d})),lostSites.filter(s=>s.at).map(s=>({x:s.at[0],z:s.at[1],yaw:s.at[2],w:s.w+1,d:s.d+1})),attested.flatMap(({pts,width})=>pts.slice(1).map(([u,v],i)=>{
+export const anchors=quarterPlans.map(planBox).concat(fixed.map(([x,z,yaw,w,d])=>({x,z,yaw,w,d,...!standing.some(s=>s.x===x&&s.z===z)&&{bare:true}})),lostSites.filter(s=>s.at).map(s=>({x:s.at[0],z:s.at[1],yaw:s.at[2],w:s.w+1,d:s.d+1})),attested.flatMap(({pts,width})=>pts.slice(1).map(([u,v],i)=>{
   // The traced outline may cut a corner of a registered street.
   const [x,z]=pts[i],l=Math.hypot(u-x,v-z);
   return {x:(x+u)/2,z:(z+v)/2,yaw:-Math.atan2(v-z,u-x),w:l/2,d:width/2+.12,street:true};
@@ -531,7 +549,7 @@ export function cityPlan(){
     return lanes.filter(([w])=>Math.hypot(w.x-x,w.z-z)<w.w+r).map(([,s])=>carriageway(s,.75));
   };
   for(const {near,...b} of blocks.splice(0)){
-    if(!b.open)b.walls=besideGrand(frontage(b.polygon,housed.get(b.id)??[]),grand.filter(g=>g.block===b.id)).flatMap(w=>open(w,[...near,...nearWays(w),...waiting]));
+    if(!b.open)b.walls=joined(besideGrand(frontage(b.polygon,housed.get(b.id)??[]),grand.filter(g=>g.block===b.id)).flatMap(w=>open(w,[...near,...nearWays(w),...waiting])),[...(housed.get(b.id)??[]),...near.filter(o=>!o.street&&!o.bare)]);
     else if(['orchard','garden','precinct','palaistra'].includes(b.use)){
       // A garden wall with one gate, in the middle of the longest side.
       const walls=frontage(b.polygon,[]),size=([p,q])=>Math.hypot(q[0]-p[0],q[1]-p[1]),long=walls.reduce((p,q)=>size(q)>size(p)?q:p);

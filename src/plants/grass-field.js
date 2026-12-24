@@ -10,6 +10,7 @@ import {declareRole} from '../core/roles.js';
 import {frameShare} from '../core/frame-share.js';
 import {hillFunctions} from '../world/hill-relief.js';
 import {greenFunctions} from '../world/green-ground.js';
+import {land} from './year.js';
 import * as T from 'three';
 
 export const N=256,CELL=.5,RADIUS=N*CELL/2;
@@ -71,7 +72,7 @@ export function grassChart(sample){
         data[4*k]=out[0];data[4*k+1]=out[1];data[4*k+2]=out[2];data[4*k+3]=out[3];
         dirty=true;
         if((++work&15)===0&&performance.now()>end)break;
-      }});
+      }},true);
       if(dirty&&(++wait>=5||next>=spiral.length)){map.needsUpdate=true;dirty=false;wait=0}
     },
   };
@@ -177,6 +178,8 @@ vGrass=vec4(0.);
     // Last year's straw lies matted between the stems.
     float litter=step(blade,1.5)*(1.-.8*m.z);
     height*=mix(1.,.20,litter)*grown;head*=1.-litter;
+    // The rains beat the old stems down, and in spring the new grass is as high.
+    height*=arYear.z;
     float ang=blade*2.39996+6.283*w.y+r.y*.9;
     vec2 out2=vec2(cos(ang),sin(ang)),across=vec2(-out2.y,out2.x);
     float spread=(.035+.075*sqrt(blade/gWind.z))*mix(1.,2.3,smoothstep(3.,40.,dist));
@@ -210,25 +213,35 @@ vGrass=vec4(0.);
     vec3 gold=mix(vec3(.60,.455,.215),vec3(.50,.345,.145),gNoise(root*.13+90.));
     vec3 ash=vec3(.40,.345,.235),green=mix(vec3(.215,.222,.095),vec3(.135,.168,.062),m.z);
     float live=clamp(m.z*1.15+.42*smoothstep(.58,.36,kind)*(1.-t)+.25*(r.x-.62)*step(.62,r.x),0.,1.);
-    vec3 tone=mix(mix(gold,ash,smoothstep(.55,.95,r.z)*.75),green,live*(1.-.8*head));
-    tone=mix(tone,vec3(.66,.52,.29),ear*.8);
+    // New blades push through the straw, more of them from month to month.
+    live=max(live,arYear.x*smoothstep(1.02,.55,r.x*.55+.45*w.w+.62*(1.-arYear.x)));
+    green=mix(green,mix(vec3(.170,.232,.070),vec3(.118,.190,.050),r.y),arYear.x);
+    vec3 tone=mix(mix(gold,ash,smoothstep(.55,.95,r.z)*.75),green,live*(1.-.8*head*(1.-arYear.x)));
+    tone=mix(tone,mix(vec3(.66,.52,.29),vec3(.30,.35,.13),arYear.x),ear*.8);
     tone=mix(tone,ash*1.05,litter*.6);
     // Roots sit in their own shade, less so in thin cover.
     float shade=mix(1.,.30+.70*smoothstep(0.,.62,t),.35+.65*cover);
     vGrass=vec4(tone*shade*(.82+.36*r.y)*(1.+.16*wave*gWind.y*t),t*(.55+.45*(1.-live)));
     // Damp low turf carries mats of strawberry clover and, once the first
     // coolness comes, a few southern daisies. Only the tufts near the eye.
-    float herb=step(10.5,gWind.z)*step(.40,m.z);
-    float mat=herb*step(.555+.05*w.w,gNoise(root*.72+61.))*(1.-smoothstep(.30,.62,m.w));
-    bool leaf=mat>.5&&blade<8.5,daisy=!leaf&&herb>.5&&blade>8.5&&w.z>.955-.10*step(.5,gNoise(root*.31+5.))&&m.w<.6;
+    // From February anemones, daisies and marigolds open in the dry grass too.
+    float spring=arYear.y*smoothstep(.30,.56,gNoise(root*.11+17.));
+    float herb=step(10.5,gWind.z)*step(.40-.5*step(.05,spring),m.z);
+    float mat=herb*step(.40,m.z)*step(.555+.05*w.w,gNoise(root*.72+61.))*(1.-smoothstep(.30,.62,m.w));
+    bool leaf=mat>.5&&blade<8.5,daisy=!leaf&&herb>.5&&blade>8.5&&w.z>.955-.10*step(.5,gNoise(root*.31+5.))*step(.40,m.z)-.55*spring&&m.w<.6+spring;
+    // Farther off the heads run together into a tint over the grass.
+    if(spring>0.&&gWind.z<10.5&&r.w<.46){
+      float k=gNoise(root*.043+71.);
+      vGrass.rgb=mix(vGrass.rgb,k<.42?vec3(.70,.68,.62):k<.58?vec3(.68,.47,.06):r.x<.6?vec3(.52,.045,.036):vec3(.35,.19,.48),.85*spring*smoothstep(.55,.9,t));
+    }
     if(leaf||daisy){
       float n=daisy?blade:floor(blade/3.);
       vec4 s=gHash(root*9.1+n*vec2(4.7,2.9));
       float near2=1.+.055*dist,a=s.w*6.283+(daisy?0.:(blade-3.*n)*2.0944);
       vec2 dir=vec2(cos(a),sin(a)),side2=vec2(-dir.y,dir.x);
       vec2 stem=root+(s.xy-.5)*(daisy?.10:.15);
-      float up=(daisy?.035+.035*s.z:.022+.034*s.z)*grown;
-      float size=(daisy?.0105:.0088+.0052*s.x)*near2;
+      float up=(daisy?.035+.035*s.z+spring*(.10*s.x+.10*m.w):.022+.034*s.z)*grown;
+      float size=(daisy?.0105+.0065*spring:.0088+.0052*s.x)*near2;
       vec3 at2;
       // Stalk, then a rhomb: a leaflet pointing out, or a head facing the sky.
       if(t<.1)at2=vec3(stem.x,0.,stem.y)+vec3(side2.x,0.,side2.y)*side*.0007*near2;
@@ -238,7 +251,9 @@ vGrass=vec4(0.);
       transformed=at2-chunk;
       gNormal=normalize(ground+.30*vec3(dir.x,0.,dir.y));
       vec3 deep=mix(vec3(.080,.120,.042),vec3(.125,.165,.062),s.y);
-      vGrass=vec4(t<.1?deep*.35:daisy?(t<.5?vec3(.30,.33,.14):t<.9?vec3(.74,.72,.62):vec3(.76,.74,.70)):deep*(t<.5?.62:t<.9?1.06:.92),daisy?.35:.42*t);
+      vec3 petal=vec3(.76,.74,.70);
+      if(spring>0.){float k=gNoise(root*.043+71.);petal=k<.42?petal:k<.58?vec3(.74,.50,.06):w.x<.6?vec3(.56,.040,.034):vec3(.36,.19,.50);}
+      vGrass=vec4(t<.1?deep*.35:daisy?(t<.5?vec3(.30,.33,.14):t<.9?(spring>0.?petal*.97:vec3(.74,.72,.62)):petal):deep*(t<.5?.62:t<.9?1.06:.92),daisy?.35:.42*t);
     }
   }
 }`;
@@ -315,10 +330,46 @@ export function lawn(roots,most){
   while(lo<hi){const k=(lo+hi)>>1;if(roots[4*k+2]<limit)lo=k+1;else hi=k}
   return lo;
 }
+// The tiles of a ring differ only in their place and their number of tufts. The
+// renderer draws the first and leaves its program and buffers bound, and the
+// others follow with two matrices and a call each: seven objects instead of 380.
+export function tiled(mesh,tiles){
+  const view=new T.Frustum(),clip=new T.Matrix4(),ball=new T.Sphere(),place=new T.Matrix4(),seen=[];
+  mesh.frustumCulled=false;
+  mesh.onBeforeRender=(renderer,scene,camera,geometry)=>{
+    view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem,camera.reversedDepth);
+    const {x,y,z}=mesh.parent.getWorldPosition(ball.center),{center:c,radius}=geometry.boundingSphere;let n=0;
+    const ex=camera.matrixWorld.elements[12],ez=camera.matrixWorld.elements[14];
+    for(const t of tiles)if(t.on&&t.n){
+      ball.center.set(x+t.x+c.x,y+t.y+c.y,z+t.z+c.z);ball.radius=radius;
+      if(!view.intersectsSphere(ball))continue;
+      t.wx=x+t.x;t.wy=y+t.y;t.wz=z+t.z;t.far=(ball.center.x-ex)**2+(ball.center.z-ez)**2;seen[n++]=t;
+    }
+    seen.length=n;seen.sort((a,b)=>a.far-b.far);
+    geometry.instanceCount=n?seen[0].n:0;
+    if(n)mesh.matrixWorld.makeTranslation(seen[0].wx,seen[0].wy,seen[0].wz);
+  };
+  mesh.onAfterRender=(renderer,scene,camera,geometry,material)=>{
+    if(seen.length<2)return;
+    const program=renderer.properties.get(material).currentProgram;if(!program)return;
+    const gl=renderer.getContext(),{map}=program.getUniforms(),eye=map.modelViewMatrix,world=map.modelMatrix,{index}=geometry,v=camera.matrixWorldInverse.elements;
+    const type=index.array instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,E=clip.copy(camera.matrixWorldInverse).elements;
+    for(let i=1;i<seen.length;i++){
+      const {wx,wy,wz,n}=seen[i];
+      for(let k=0;k<3;k++)E[12+k]=v[k]*wx+v[4+k]*wy+v[8+k]*wz+v[12+k];
+      gl.uniformMatrix4fv(eye.addr,false,E);
+      if(world)gl.uniformMatrix4fv(world.addr,false,place.makeTranslation(wx,wy,wz).elements);
+      gl.drawElementsInstanced(gl.TRIANGLES,index.count,type,0,n);
+      renderer.info.update(index.count,gl.TRIANGLES,n);
+    }
+    // The renderer believes that its own matrices are still set.
+    eye.cache[0]=NaN;if(world)world.cache[0]=NaN;
+  };
+}
 export function createGrassField({root,origin,clock,wind,sample}){
   const chart=grassChart(sample),group=new T.Group();group.name='attic-sward';
   declareRole(group,{mirrored:false});
-  const uniforms={gMap:{value:chart.map},gOrigin:origin};
+  const uniforms={gMap:{value:chart.map},gOrigin:origin,arYear:land};
   // [blades, joints, tile, tufts per m², chunks each way, ring, widening]
   const rings=[
     {blades:11,joints:3,tile:5,density:20,reach:2,ring:[-1,0,7.5,11],widen:.05},
@@ -330,18 +381,18 @@ export function createGrassField({root,origin,clock,wind,sample}){
     {turf:true,blades:14,joints:1,tile:4.5,density:20,reach:4,ring:[4.5,6.5,12,16],widen:.13},
     {turf:true,blades:12,joints:1,tile:9,density:4.5,reach:4,ring:[11,15,18,31],widen:.17},
   ];
-  const chunks=[];
+  const chunks=[],meshes=[];
   for(const [k,r] of rings.entries()){
     const g=patch(r.blades,r.joints,r.tile,r.density);
     const m=new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.9,metalness:0});
     m.name='Attic sward '+k;
-    m.userData.keepShader=true;
+    m.userData.keepShader=true;m.userData.outdoors=true;
     const own={gRing:{value:new T.Vector4(...r.ring)},gTile:{value:new T.Vector2(r.tile,r.widen)},gWind:{value:new T.Vector3(0,1,r.turf?.78/Math.sqrt(r.density)/r.tile:r.blades)},gCount:{value:r.blades}};
     r.wind=own.gWind.value;
     m.customProgramCacheKey=()=>r.turf?'attic-turf-1':'attic-sward-1';
     m.onBeforeCompile=s=>{
       Object.assign(s.uniforms,uniforms,own);
-      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+(r.turf?hillFunctions+greenFunctions:'')+vertex)
+      s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+(r.turf?hillFunctions+greenFunctions:'uniform vec4 arYear;\n')+vertex)
         .replace('#include <beginnormal_vertex>',(r.turf?crop:grow)+'\nvec3 objectNormal=gNormal;')
         .replace('#include <begin_vertex>','');
       s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vGrass;')
@@ -358,21 +409,19 @@ export function createGrassField({root,origin,clock,wind,sample}){
           }
           #endif`);
     };
+    const mesh=new T.Mesh(g,m);
+    mesh.name='attic-sward-'+k;declareRole(mesh,{mirrored:false,whole:true});
+    mesh.castShadow=false;mesh.userData.castShadow=false;mesh.receiveShadow=true;
+    mesh.visible=false;group.add(mesh);
+    r.tiles=[];tiled(mesh,r.tiles);meshes.push({mesh,r});
     for(let a=-r.reach;a<=r.reach;a++)for(let b=-r.reach;b<=r.reach;b++){
-      // The same buffers, with a count of its own.
-      const own=new T.InstancedBufferGeometry();own.index=g.index;Object.assign(own.attributes,g.attributes);
-      own.instanceCount=g.instanceCount;own.boundingSphere=g.boundingSphere;own.boundingBox=g.boundingBox;
-      const mesh=new T.Mesh(own,m);
-      mesh.name='attic-sward-'+k;declareRole(mesh,{mirrored:false,whole:true});
-      mesh.castShadow=false;mesh.userData.castShadow=false;mesh.receiveShadow=true;
-      mesh.visible=false;
-      chunks.push({mesh,a,b,r,last:r.ring[3]+(r.turf?.4:2)});
-      group.add(mesh);
+      const c={a,b,r,g,x:0,y:0,z:0,n:g.attributes.aRoot.count,on:false,last:r.ring[3]+(r.turf?.4:2)};
+      chunks.push(c);r.tiles.push(c);
     }
   }
   root.add(group);
   const reads=[.15,.5,.85];let turn=0;
-  return {group,chart,
+  return {group,chart,tiles:chunks,
     update(camera,time,dt,heightAt){
       const x=camera.position.x-root.position.x,z=camera.position.z-root.position.z;
       const up=camera.position.y-root.position.y-heightAt(x,z);
@@ -382,9 +431,11 @@ export function createGrassField({root,origin,clock,wind,sample}){
       const strength=.2+.45*(wind?.value??1);
       for(const r of rings){r.wind.x=time;r.wind.y=strength}
       // The chart fills over many frames, so every tile is counted again in turn.
-      for(let i=0;i<24;i++){const {mesh,r}=chunks[turn=(turn+1)%chunks.length],{geometry:g}=mesh;
-        if(mesh.visible)g.instanceCount=r.turf?lawn(g.attributes.aRoot.array,chart.thickest(mesh.position.x,mesh.position.z,r.tile)):standing(g.attributes.aRoot.array,chart.thickest(mesh.position.x,mesh.position.z,r.tile,r.least))}
-      for(const {mesh,a,b,r,last} of chunks){
+      for(let i=0;i<24;i++){const c=chunks[turn=(turn+1)%chunks.length],{r}=c,roots=c.g.attributes.aRoot.array;
+        if(c.on)c.n=r.turf?lawn(roots,chart.thickest(c.x,c.z,r.tile)):standing(roots,chart.thickest(c.x,c.z,r.tile,r.least));
+      }
+      for(const c of chunks){
+        const {a,b,r,last}=c;
         const s=r.tile,X=(Math.floor(x/s)+a)*s,Z=(Math.floor(z/s)+b)*s;
         const dx=Math.max(X-x,0,x-X-s),dz=Math.max(Z-z,0,z-Z-s);
         let grass=false,y=0;
@@ -399,12 +450,11 @@ export function createGrassField({root,origin,clock,wind,sample}){
             if(m&&m[1]>.03){y=m[0];grass=true;break}
           }
         }
-        mesh.visible=grass;
-        if(grass&&(mesh.position.x!==X||mesh.position.z!==Z||Math.abs(mesh.position.y-y)>.5)){
-          mesh.geometry.instanceCount=mesh.geometry.attributes.aRoot.count;mesh.position.set(X,y,Z);
-        }
+        c.on=grass;
+        if(grass&&(c.x!==X||c.z!==Z||Math.abs(c.y-y)>.5)){c.n=c.g.attributes.aRoot.count;c.x=X;c.y=y;c.z=Z}
       }
+      for(const {mesh,r} of meshes)mesh.visible=r.tiles.some(c=>c.on);
     },
-    dispose(){root.remove(group);chart.map.dispose();for(const c of chunks){c.mesh.geometry.dispose();c.mesh.material.dispose()}},
+    dispose(){root.remove(group);chart.map.dispose();for(const {mesh} of meshes){mesh.geometry.dispose();mesh.material.dispose()}},
   };
 }

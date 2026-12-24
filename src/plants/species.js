@@ -47,9 +47,9 @@ export const species={
     outline:[[0,0],[-.42,-.11],[-.59,.21],[-.7,.42],[-.44,.65],[-.32,.87],[-.16,.84],[0,1],[.2,.86],[.37,.88],[.52,.6],[.66,.32],[.54,.11],[.36,-.1]],
   },
   // Conjectural late-summer margins. A few young rushes and sedge
-  // blades stay blue-green below the dry flowering stems.
+  // blades stay a dull grey-green below the dry flowering stems.
   rush:{
-    stem:[0x66866d,0x708e75,0x829569,0x537a69],sheath:0x59423d,
+    stem:[0x6b7950,0x75804f,0x83875a,0x62714c],sheath:0x59423d,
     young:0x9caa72,straw:0xb89a5a,fruit:[0x704634,0xb28452,0x492b26],
   },
   loosestrife:{

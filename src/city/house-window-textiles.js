@@ -10,14 +10,21 @@ const wood=[.215,.108,.051,0],cord=[.47,.28,.14,0];
 
 // A woven border follows the fold rather than cutting straight across
 // it. The two runs of the cloth share every point along the turn.
-function fabric(m,profile,point,lines){
-  const rows=profile.map(([y,z],j)=>Array.from({length:17},(_,i)=>point(i/16-.5,y,z,j)));
-  for(let j=1;j<rows.length;j++)for(let i=0;i<16;i++){
-    const a=rows[j-1],b=rows[j];
-    const band=lines.includes(j);
-    const k=.88+.088*Math.sin(i*1.42)+.03*Math.cos(i*2.7);
-    const colour=band?[.37,.073,.039,0]:[k,k*.94,k*.82,0];
-    m.quadP(a[i],b[i],b[i+1],a[i+1],colour);
+// Threads are fine, so the cloth is shaded as one soft surface.
+function fabric(m,profile,point,lines,n=16){
+  const rows=profile.map(([y,z],j)=>Array.from({length:n+1},(_,i)=>point(i/n-.5,y,z,j)));
+  const normal=(j,i)=>{
+    const a=rows[Math.max(0,j-1)][i],b=rows[Math.min(rows.length-1,j+1)][i],c=rows[j][Math.max(0,i-1)],d=rows[j][Math.min(n,i+1)];
+    const u=b.map((t,k)=>t-a[k]),v=d.map((t,k)=>t-c[k]);
+    return [u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+  };
+  const normals=rows.map((r,j)=>r.map((_,i)=>normal(j,i)));
+  for(let j=1;j<rows.length;j++){
+    const band=lines.includes(j),ids=[j-1,j].map(r=>rows[r].map((p,i)=>{
+      const k=.89+.05*Math.sin(i*.9)+.03*Math.cos(i*2.1);
+      return m.v(...p,...normals[r][i],band?[.37,.073,.039,0]:[k,k*.94,k*.82,0]);
+    }));
+    for(let i=0;i<n;i++)m.q(ids[0][i],ids[1][i],ids[1][i+1],ids[0][i+1]);
   }
 }
 
@@ -64,16 +71,21 @@ function shade(m){
 // turn about Y reverses the draw without reflecting instance matrices.
 function drawnPanel(m){
   boxC(m,0,-.024,0,1.012,.039,.035,0,wood);
-  const profile=[[-.013,0],[-.079,0],[-.27,0],[-.59,0],[-.71,0],
-    [-.841,0],[-.87,0],[-.906,0],[-.924,0],[-.984,0]];
+  const profile=[.028,.055,.11,.22,.40,.62,.80,.868,.893,.985].map(v=>[-v,0]);
+  // Tight gathers at the rings. Below, neighbours run together into a few deep
+  // folds of unequal width, and the cloth hangs plumb with a slack hem.
   fabric(m,profile,(u,y)=>{
-    const f=u+.5,v=-y;
-    const pinch=Math.exp(-((v-.67)**2)/.055);
-    const fold=Math.sin(f*20+v*.85)+.28*Math.sin(f*34-v*2);
-    const width=.76-.18*v-.28*pinch;
-    const x=-.419+.056*pinch+f*width;
-    return [x,y+.063*f*v+.01*fold*v,(.024-.009*pinch)*fold];
-  },[6,8]);
+    const f=u+.5,v=-y,down=Math.min(1,v/.55),open=down*down*(3-2*down);
+    const w=f+.055*Math.sin(f*8.3+.7)+.025*Math.sin(f*19+2.1);
+    const tight=Math.sin(w*62),broad=Math.sin(w*27+.5*Math.sin(v*3))+.35*Math.sin(w*13.4+1.1);
+    const ridge=t=>Math.sign(t)*Math.abs(t)**.75;
+    const wide=.60+.17*open;
+    const x=-.468+wide*f+.012*open*Math.sin(w*27+1.4)+.010*v*Math.sin(f*5);
+    return [x,y-.016*Math.sin(Math.PI*Math.min(1,Math.abs(Math.sin(f*Math.PI*7))))*(1-open)*(v<.05?1:0)-.007*v*broad,
+      .003+(1-open)*.013*ridge(tight)+open*(.017+.010*v)*ridge(broad/1.35)];
+  },[8],36);
+  // Rings of horn hold it to the rod.
+  for(let i=0;i<5;i++)boxC(m,-.462+.60*(i+.5)/5,-.026,0,.012,.056,.050,0,cord);
 }
 
 const plain=[0xceb592,0xdbcca6,0xbf9368,0xbdb29b,0xc9b99b];

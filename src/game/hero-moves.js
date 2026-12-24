@@ -17,10 +17,15 @@ export const readMoves=buffer=>{
   const unit=[way,way,angle,phase,1,body,body,body,...[0,1].flatMap(()=>[body,body,body,angle,angle]),...PARTS.flatMap(()=>[quat,quat,quat,quat])],moves=[];
   for(const [name,from,length,turn,edge] of table){
     const d=new Float32Array(length*WIDTH);for(let i=0;i<d.length;i++)d[i]=raw[from*WIDTH+i]/unit[i%WIDTH];
-    const [act,kind,deg]=name.split(' ');moves.push(new Move({name,act,kind,deg:+deg,turn,edge,length,d}));
+    const [act,kind,deg]=name.split(' ');if(act==='start'||act==='stop')calm(d,length);moves.push(new Move({name,act,kind,deg:+deg,turn,edge,length,d}));
   }
   return moves;
 };
+/** Hips, trunk and head trembled a little in the recording. Each picture takes a share of the ones beside it; feet and hands stay as they were. */
+function calm(d,length){
+  const W=WIDTH,mean=c=>{let a=d[c];for(let n=1;n<length-1;n++){const k=n*W+c,b=d[k];d[k]=(a+2*b+d[k+W])/4;a=b}};
+  for(let turn=0;turn<2;turn++){for(let c=HIP;c<HIP+3;c++)mean(c);for(let j=0;j<6;j++)for(let c=0;c<4;c++)mean(BODY+4*j+c)}
+}
 let file=null;
 /** All of them, once. */
 export const loadMoves=()=>file??=fetch(URL_).then(r=>{if(!r.ok)throw new Error('moves '+r.status);return r.arrayBuffer()}).then(readMoves).catch(e=>{file=null;throw e});
@@ -35,6 +40,8 @@ class Move{
       last=this.length+2;for(let n=this.length-1;n>=0;n--){if(down(n))last=n;this.land[i][n]=last}
     }
   }
+  /** When he is at his fastest. */
+  peak(){let best=0,far=0;for(let n=2;n<this.length-1;n++){const d=(i,c)=>this.d[(n+i)*WIDTH+c],l=Math.hypot(d(1,X)-d(-1,X),d(1,Z)-d(-1,Z));if(l>far){far=l;best=n}}return best/FPS}
   value(c,t){const n=clamp(t*FPS,0,this.length-1),i=Math.min(this.length-2,Math.floor(n)),f=n-i,o=i*WIDTH+c;return this.d[o]+(this.d[o+WIDTH]-this.d[o])*f}
   /** One picture between the recorded ones, on a smooth curve through four of them. */
   read(t,out){
@@ -62,9 +69,9 @@ class Move{
 /** The first pictures only repeat the gait he was in. */
 const SKIP={vault:0,turn:.05,start:.09,stop:.05};
 /** Stops are played faster than recorded: he has to stand when the key is let go. */
-const RATE={'stop walk':1.45,'stop jog':1.6,'stop run':1.1,'start walk':1.1,'start jog':1.35};
+const RATE={'stop walk':1.45,'stop jog':1.6,'stop run':1.1,'start walk':1.1};
 /** gap: how far round he has to go. phase: where in his stride he is. */
-export function choose(moves,pose,{act,kind,gap=0,phase=0}){
+export function choose(moves,pose,{act,kind,gap=0,phase=0,top=0}){
   const wide=Math.abs(gap),deg=act==='start'?wide<.7?0:wide<2.3?90:178:null;
   const skip=SKIP[act+' '+kind]??SKIP[act];let best=null,cost=9;
   for(const m of moves)if(m.act===act&&m.kind===kind&&(act!=='start'||m.deg===deg))for(const k of [m,m.mirror(pose)]){
@@ -73,7 +80,10 @@ export function choose(moves,pose,{act,kind,gap=0,phase=0}){
   }
   if(!best)return null;
   let turn=gap;if(deg&&turn*best.turn<0)turn+=Math.sign(best.turn)*TAU;
-  return new Playing(best,turn,skip,RATE[act+' '+kind]??1);
+  // A brisk walk begins as a walk does, only quicker. He turns no quicker than the man who was recorded, and goes on by himself once he is under way.
+  const brisk=act==='start'&&kind==='walk'?ramp(top,1.6,2.4):0,p=new Playing(best,turn,skip,deg?1+.06*brisk:(RATE[act+' '+kind]??1)*(1+.25*brisk));
+  if(brisk){p.most=1.35-.25*brisk;if(deg)p.end=Math.min(best.time,best.peak()+(1-brisk)*best.time)}
+  return p;
 }
 
 /**
@@ -93,7 +103,7 @@ export function over(moves,pose,{gap,phase,speed,d,depth,high}){
 class Playing{
   constructor(move,turn,t,rate){
     this.move=move;this.t=t;this.turn=turn;this.rate=rate;this.row=new Float32Array(WIDTH);this.now=new Float32Array(WIDTH);this.fit=1;this.act=move.act;
-    this.v0=this.speed(t);this.v1=this.speed(move.time-.04);this.part=0;
+    this.head0=0;move.read(t,this.row);this.head0=this.act==='start'?this.row[YAW]+this.extra(this.row):0;this.v0=this.speed(t);this.v1=this.speed(move.time-.04);this.part=0;
   }
   speed(t){const h=1/FPS,a=Math.max(0,t-h),b=Math.min(this.move.time,t+h);return Math.hypot(this.move.value(X,b)-this.move.value(X,a),this.move.value(Z,b)-this.move.value(Z,a))/(b-a)*this.rate}
   /** Begin at this heading and speed. */
@@ -101,16 +111,17 @@ class Playing{
   from(yaw,speed,heading=yaw){this.yaw0=yaw;this.slant=this.act==='start'?0:wrap(heading-yaw-this.course());this.s0=this.act==='start'?1:clamp(speed/Math.max(.2,this.v0),.55,1.5);this.fit=this.s0;return this}
   course(){const {move}=this,h=1/FPS;return Math.atan2(move.value(X,this.t+h)-move.value(X,this.t),move.value(Z,this.t+h)-move.value(Z,this.t))}
   /** Over one step before the end, so that the last one is a whole one. */
-  get done(){return this.t+this.rate/50>=this.move.time}
+  get done(){return this.t+this.rate/50>=(this.end??this.move.time)}
   /** Metres still to go. */
   get reach(){const {move}=this;return Math.hypot(move.value(X,move.time)-move.value(X,this.t),move.value(Z,move.time)-move.value(Z,this.t))*Math.max(this.fit,.8)}
   extra(row){const k=this.move.turn;return Math.abs(k)>.1?row[YAW]*(this.turn/k-1):this.turn*clamp(this.t/.3)}
-  heading(row=this.row){return row[YAW]+this.extra(row)}
+  /** What he had turned already in the pictures that are left out comes in little by little. */
+  heading(row=this.row){return row[YAW]+this.extra(row)-(this.act==='start'?this.head0*(1-ramp(this.age??0,0,.24)):0)}
   /** Go on by dt towards a speed. Returns the velocity in the city. */
   step(dt,top,out){
-    const {move}=this,a=this.move.read(this.t,this.now),x=a[X],z=a[Z];this.t=Math.min(move.time,this.t+dt*this.rate*(this.act==='start'?.7+.3*clamp((this.age??0)/.14):1));const b=move.read(this.t,this.row);
+    const {move}=this,a=this.move.read(this.t,this.now),x=a[X],z=a[Z];this.t=Math.min(move.time,this.t+dt*this.rate*(this.act==='start'?.55+.45*ramp((this.age??0)+dt/2,0,.09):1));const b=move.read(this.t,this.row);
     if(this.wall){this.age=(this.age??0)+dt;const v=(this.along(b[Z])-this.along(z))/Math.max(dt,1e-4)+this.more*Math.exp(-this.age/WEAR),y=this.yaw0+this.extra(b);out.x=Math.sin(y)*v;out.z=Math.cos(y)*v;return out}
-    const way=move.turn?clamp(b[YAW]/move.turn):this.t/move.time,s1=this.act==='stop'?this.s0:clamp(top/Math.max(.2,this.v1),.6,1.35);
+    const way=move.turn?clamp(b[YAW]/move.turn):this.t/move.time,s1=this.act==='stop'?this.s0:clamp(top/Math.max(.2,this.v1),.6,this.most??1.35);
     this.fit=this.s0+(s1-this.s0)*way*way*(3-2*way);
     // The way was recorded in the city's axes at yaw 0; what he turns further turns the way too.
     const lost=clamp((this.age=(this.age??0)+dt)/.28),y=this.yaw0+this.extra(b)+this.slant*(1-lost*lost*(3-2*lost)),s=Math.sin(y),c=Math.cos(y),k=this.fit/Math.max(dt,1e-4),dx=(b[X]-x)*k,dz=(b[Z]-z)*k;

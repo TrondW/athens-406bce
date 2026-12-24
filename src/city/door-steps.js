@@ -19,15 +19,16 @@ const STEEP=.62;
 
 // Boxes on the ground, found by place.
 export function groundBoxes(){
-  const cells=new Map(),gone=new Set();
+  // A number for each cell: a text would be put together a million times.
+  const cells=new Map(),gone=new Set(),cell=(i,j)=>(i+4e4)*8e4+j+4e4;
   const add=(b,own=b)=>{
     if(!(b.halfW>0))return;
     const e={...b,own,c:Math.cos(b.rotY),s:Math.sin(b.rotY)},r=Math.hypot(b.halfW,b.halfD);
     for(let i=Math.floor((b.cx-r)/CELL);i<=Math.floor((b.cx+r)/CELL);i++)for(let j=Math.floor((b.cz-r)/CELL);j<=Math.floor((b.cz+r)/CELL);j++){
-      const k=i+','+j;if(!cells.has(k))cells.set(k,[]);cells.get(k).push(e);
+      const k=cell(i,j);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(e);
     }
   };
-  const hit=(x,z,skip,low=-1e9,high=1e9,pad=0)=>(cells.get(Math.floor(x/CELL)+','+Math.floor(z/CELL))??[]).find(b=>{
+  const hit=(x,z,skip,low=-1e9,high=1e9,pad=0)=>(cells.get(cell(Math.floor(x/CELL),Math.floor(z/CELL)))??[]).find(b=>{
     if(gone.has(b.own)||b.own===skip||b.owner&&b.owner===skip||Array.isArray(skip)&&skip.includes(b.own)||(b.minY??-1e9)>high||(b.maxY??1e9)<low)return false;
     const u=x-b.cx,v=z-b.cz;return Math.abs(u*b.c-v*b.s)<=b.halfW+pad&&Math.abs(u*b.s+v*b.c)<=b.halfD+pad;
   });

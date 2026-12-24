@@ -1,6 +1,8 @@
 // Puts the townspeople into the city: which streets they walk, where they
 // stand, and who the named residents are.
+import {beachBeasts,beachPosts} from './beach-folk.js';
 import {housePosts} from './house-folk.js';
+import {hallPosts} from './hall-folk.js';
 import {workshopPosts} from '../streaming/workshop-people.js';
 import {HERO_ENTERABLE_BUILDINGS} from '../streaming/hero-buildings.js';
 import {createTownLife,streetNet} from './folk-life.js';
@@ -17,11 +19,16 @@ import {graveFinder} from '../city/kerameikos-plots.js';
 import {atticaGround} from '../world/attica-ground.js';
 import {campPosts} from '../city/camp-dwellings.js';
 import {createBeasts} from './beasts.js';
+import {openGroundBeasts,openGroundPosts} from '../city/open-ground.js';
 import {fieldPosts,fieldBeasts,hillBeasts} from './field-work.js';
+import {lyceumPosts,lyceumBeasts} from './lyceum-folk.js';
 import {landPosts,flockBeasts} from './land-folk.js';
 import {assemblyCrowd,assemblyPosts,assemblyRope,lateWays,ropeEnds,toHill,onHill} from './assembly.js';
 import {squarePeople,rampPeople,squareBeasts,squareCord,stubborn} from './square-life.js';
 import {bustle} from './folk-life.js';
+import {outdoors} from './outdoors.js';
+import {indoors} from '../city/roofed-rooms.js';
+outdoors.under=indoors;
 import {createThrong} from './throng.js';
 import {portBeasts} from '../world/port-animals.js';
 import {isHeld} from './cord.js';
@@ -68,8 +75,8 @@ export function standingPosts(agents){
 function accompany(g,h){
   const m=g.people[0];if(g.people.length>1||g.when==='watch'||!/^(idle|lean)$/.test(m.act)||m.y!==undefined&&m.y!==null)return;
   const s=Math.sin(m.yaw),c=Math.cos(m.yaw),side=h(3)<.5?-1:1,k=h(2);
-  if(k<.40){g.talk=true;g.people.push({x:m.x+s*.98+c*.12*side,z:m.z+c*.98-s*.12*side,yaw:m.yaw+Math.PI,act:'idle',room:.3,who:{sex:m.who.sex,age:h(4)<.3?'elder':'adult'},things:h(5)<.25?['hand-basket']:[]})}
-  else if(k<.60)g.people.push({x:m.x+c*.66*side+s*.12,z:m.z-s*.66*side+c*.12,yaw:m.yaw-.7*side,act:'idle',room:.25,who:{sex:'men',age:'child',dress:'tunic'},things:[]});
+  if(k<.40){g.talk=true;g.people.push({x:m.x+s*.98+c*.12*side,z:m.z+c*.98-s*.12*side,yaw:m.yaw+Math.PI,act:'idle',room:.3,beside:true,who:{sex:m.who.sex,age:h(4)<.3?'elder':'adult'},things:h(5)<.25?['hand-basket']:[]})}
+  else if(k<.60)g.people.push({x:m.x+c*.66*side+s*.12,z:m.z-s*.66*side+c*.12,yaw:m.yaw-.7*side,act:'idle',room:.25,beside:true,who:{sex:'men',age:'child',dress:'tunic'},things:[]});
   else if(k<.72)g.dog=[h(5)<.6?'dog_standing':'dog_resting',m.x+c*.85*side,m.z-s*.85*side,m.yaw+(h(6)-.5)*1.4];
 }
 
@@ -97,12 +104,21 @@ function squarePosts(squares){
       const h=random(n*41.3+k*7.1),a=h(1)*6.283,r=2.4+h(2)*6.5,cx=x+Math.sin(a)*r,cz=z+Math.cos(a)*r,turn=h(3)*6.283,m=h(4);
       const make=s.use==='well'&&k<4?i=>lady(h,i+k):m<.3?()=>({act:'squat',things:[],who:{sex:'men',age:'child',dress:'tunic'}}):i=>({act:'idle',who:{sex:h(9+i)<.35?'women':'men'},things:h(12+i)<.25?['hand-basket']:[]});
       const count=h(5)<.45?2:3;
-      posts.push({x:cx,z:cz,talk:true,when:k<3?'street':'rest',people:ring(cx,cz,count,count===2?.48:.64,turn,i=>({room:.3,...make(i)}))});
+      const people=ring(cx,cz,count,count===2?.48:.64,turn,i=>({room:.3,...make(i)}));
+      posts.push({x:cx,z:cz,talk:true,when:people.every(p=>p.who.sex==='women')?'water':people.some(p=>p.who.sex==='women'||p.who.age==='child')?'daylight':k<3?'street':'rest',people});
+    }
+    // After dusk it belongs to a few men: two who are still talking, and somebody's boy sent for water.
+    if(s.use==='well'||s.use==='market'){
+      const h=random(n*29.9+3),a=h(1)*6.283,r=2.8+h(2)*3,cx=x+Math.sin(a)*r,cz=z+Math.cos(a)*r;
+      posts.push({x:cx,z:cz,talk:true,when:'evening',people:ring(cx,cz,2,.5,h(3)*6.283,()=>({room:.3,act:'idle',who:{sex:'men',dress:'himation'}}))});
+      if(s.use==='well'){const x1=x-Math.sin(a)*2.3,z1=z-Math.cos(a)*2.3;posts.push({x:x1,z:z1,when:'evening',people:[{x:x1,z:z1,yaw:a,room:.3,act:'idle',who:{sex:'men',age:'youth',dress:'tunic'},things:['hand-jug']}]})}
     }
   }
   return posts;
 }
 
+// The old roads carry carts between their kerbs, however narrow they are.
+const ruts=new Set(ANCIENT_ROADS.map(r=>r.id));
 /** Work, talk and play along the edges of every street. Conjectural throughout. */
 export function streetPosts(net){
   const posts=[];
@@ -116,8 +132,9 @@ export function streetPosts(net){
       // Agora (Young, Hesperia 20, 1951; Agora XXI).
       const potters=Math.hypot(p.x+640,p.z+640)<260,masons=/marble/.test(s.id??'')||Math.hypot(p.x+520,p.z+250)<170;
       const put=(o,b=0)=>({x:p.x+nx*(o??off)+p.tx*b,z:p.z+nz*(o??off)+p.tz*b,yaw:Math.atan2(-nx,-nz)});
-      const k=h(4),turn=h(5)*6.28;let g;
-      const work=(act,things,who,front=.55,extra={})=>({when:'work',whole:true,people:[{...put(),yaw:put().yaw+(h(6)-.5)*.7,act,things,who,front,...extra}]});
+      // On a cart road nobody sets his work down in the wheel ruts: he keeps to the verge behind the kerb.
+      const k=h(4),turn=h(5)*6.28,bench=wide||ruts.has(s.id)?s.width/2+1.15:undefined;let g;
+      const work=(act,things,who,front=.55,extra={})=>({when:'work',whole:true,people:[{...put(bench),yaw:put().yaw+(h(6)-.5)*.7,act,things,who,front,...extra}]});
       const talk=(n,sex)=>{const r=n===2?.46:.60,o=put(s.width/2-r-.42);return {when:'rest',talk:true,people:ring(o.x,o.z,n,r,turn,i=>({act:'idle',who:{sex:sex??(h(7+i)<.3?'women':'men')},room:.3}))}};
       if(potters&&k<.34)g=work('wheel',['wheel','stool'],{sex:'men',dress:'tunic',bare:true},.6,{sit:true,span:.34});
       else if(masons&&k<.34)g=work('chisel',['mallet','chisel','block'],{sex:'men',dress:'tunic',bare:true},.62,{span:.36});
@@ -143,16 +160,20 @@ export function streetPosts(net){
 // Where crowds crossed open ground. Straight walks from edge to edge.
 const open=[[-366,-478,30,9],[-355,-450,44,16],[-335,-385,46,16],[-290,-340,32,8],[-375,-335,26,6],[-320,-430,36,10],
   [-88,-24,18,5],[-52,-30,16,4],[-8,-34,15,4],[42,-8,14,3],[96,146,24,5],[-664,-770,20,5],[-700,-810,20,5]];
-export function crossings(){
+/** stones(x,z,radius): anything solid there. On the Acropolis the short cuts keep clear of walls, altars and gifts. */
+export function crossings(stones=null){
   const out=[],grave=graveFinder(atticaGround);
+  const touches=pts=>{let hits=0;for(let k=1;k<pts.length;k++){const [a,b]=pts[k-1],[c,d]=pts[k],n=Math.ceil(Math.hypot(c-a,d-b)/.45);
+    for(let j=0;j<=n;j++)if(stones(a+(c-a)*j/n,b+(d-b)*j/n,.36))hits++}return hits};
   const free=pts=>{for(let k=1;k<pts.length;k++){const [a,b]=pts[k-1],[c,d]=pts[k],n=Math.ceil(Math.hypot(c-a,d-b)/.6);
     for(let j=0;j<=n;j++)if(grave(a+(c-a)*j/n,b+(d-b)*j/n,.9))return false}return true};
   for(const [n,[x,z,r,count]] of open.entries())for(let i=0;i<count;i++){
     // Among the tombs people take a way that leads past them.
-    for(let turn=0;turn<24;turn++){
+    const upper=stones&&Math.hypot(x+25,z+20)<90;
+    for(let turn=0;turn<(upper?120:24);turn++){
       const h=random(n*53+i+turn*7.3),a=h(1)*6.283,b=a+Math.PI+(h(2)-.5)*2.1;
       const pts=[[x+Math.sin(a)*r,z+Math.cos(a)*r],[x+(h(3)-.5)*r*.5,z+(h(4)-.5)*r*.5],[x+Math.sin(b)*r,z+Math.cos(b)*r]];
-      if(!free(pts))continue;
+      if(!free(pts)||upper&&touches(pts))continue;
       out.push({id:`open-${n}-${i}`,open:true,width:3.2,weight:1.7,pts});break;
     }
   }
@@ -185,7 +206,7 @@ export const insideShop=({x,z})=>HERO_ENTERABLE_BUILDINGS.some(b=>{const c=Math.
  */
 export async function peopleTheCity(engine,{crowd,residents,collision,ground,folk,beasts,placed,visitor,wish,drivers=[]}){
   folk=await folk;beasts=await beasts;
-  const lines=[...ANCIENT_ROADS.map(r=>({...r,weight:r.id==='piraeus_highway'||r.id==='peiraic_road'?.35:1})),...cityPlan().streets.map(s=>({...s,weight:s.level===0?1:.8})),...crossings(),...portStreets()];
+  const lines=[...ANCIENT_ROADS.map(r=>({...r,weight:r.id==='piraeus_highway'||r.id==='peiraic_road'?.35:1})),...cityPlan().streets.map(s=>({...s,weight:s.level===0?1:.8})),...crossings((x,z,r)=>collision.resolveCapsule(x,z,ground(x,z),r,1.6).hitCount>0),...portStreets()];
   const net=streetNet(lines);for(const s of net.streets)s.open=/^open-|ramp$/.test(s.id??'');
   const people=[...crowd.heroes.filter(h=>h.resident).map((h,i)=>({
     x:h.x,y:residents.get(h.resident).y,z:h.z,yaw:h.yaw,from:residents.get(h.resident),
@@ -193,18 +214,18 @@ export async function peopleTheCity(engine,{crowd,residents,collision,ground,fol
     act:named[h.resident]?.age==='elder'?'lean':'idle',things:named[h.resident]?.age==='elder'?['staff']:[]})),...cartDrivers(drivers)];
   const extra=crowd.heroes.filter(h=>!h.resident&&!h.stride).map(h=>({x:h.x,z:h.z,fixedY:h.fixedY,yaw:h.yaw,archIdx:[0,1,2,3,4,6,8,9][h.hi]??0}));
   const posts=[...standingPosts([...crowd.standing,...extra]),...seatPosts(crowd.seats),...streetPosts(net).filter(g=>!g.people.some(insideShop)),...squarePosts(cityPlan().squares),
-    ...sanctuaryPosts(placedSites(cityPlan().sites)),...gatePosts(guard),...tombPosts(),...archerPosts(),...southPosts(),...shipPosts(),...courtPosts(engine.worldRoot),...housePosts(),...workshopPosts(),...harbourPosts(),...porterPosts(),
-    ...squarePeople(),...rampPeople(),...assemblyPosts(),
-    ...kerameikosPosts(window.__OUTWORKS?.userData.life?.plan??[]),...campPosts(),...fieldPosts(),...landPosts()];
+    ...sanctuaryPosts(placedSites(cityPlan().sites)),...gatePosts(guard),...tombPosts(),...archerPosts(),...southPosts(),...shipPosts(),...courtPosts(engine.worldRoot),...housePosts(),...hallPosts(),...workshopPosts(),...harbourPosts(),...beachPosts(),...porterPosts(),
+    ...squarePeople(),...openGroundPosts(),...rampPeople(),...assemblyPosts(),
+    ...kerameikosPosts(window.__OUTWORKS?.userData.life?.plan??[]),...campPosts(),...fieldPosts(),...landPosts(),...lyceumPosts()];
   // The hill outside the hours of the Assembly keeps a few of its old idlers.
   for(const [i,g] of posts.entries())if(g.when!=='assembly'&&onHill(g.x,g.z)){g.when='quiet';if(i%3)g.people.length=0}
   const root=engine.worldRoot,eye=new Vector3(),way=new Vector3();
   const place={x:0,y:0,z:0};let life=null;
   const herds=beasts?createBeasts(beasts,{placed,ground,hit:(x,z,y,r,h)=>collision.resolveCapsule(x,z,y,r,h),avoid:(x,z)=>life?.inFrame(x,z,.5)}):null;
-  for(const b of herds?[...fieldBeasts(),...squareBeasts()]:[])herds.add(...b);
+  for(const b of herds?[...fieldBeasts(),...squareBeasts(),...lyceumBeasts(),...openGroundBeasts()]:[])herds.add(...b);
   // No donkey or dog of the port stands in the same spot as somebody with a place there.
   const apart=([id,x,z])=>{const r=/^donkey/.test(id)?1.2:/^pigeon/.test(id)?.35:.7;return !posts.some(g=>Math.abs(g.x-x)<20&&g.people.some(m=>Math.hypot(m.x-x,m.z-z)<r))};
-  for(const b of herds?[...hillBeasts(),...flockBeasts(),...portBeasts().filter(apart),...posts.flatMap(g=>g.dog?[g.dog]:[])]:[])if(!collision.resolveCapsule(b[1],b[2],ground(b[1],b[2]),.6,1.2).hitCount)herds.add(...b);
+  for(const b of herds?[...hillBeasts(),...flockBeasts(),...portBeasts().filter(apart),...beachBeasts().filter(apart),...posts.flatMap(g=>g.dog?[g.dog]:[])]:[])if(!collision.resolveCapsule(b[1],b[2],ground(b[1],b[2]),.6,1.2).hitCount)herds.add(...b);
   life=createTownLife(folk,{net,herds,posts,residents:people,collision,ground,
     throng:engine.params?.get('film')==='1'?2.4:1,
     hour:()=>engine.dateSpec?.localSolarHour??10,

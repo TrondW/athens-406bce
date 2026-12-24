@@ -2,6 +2,7 @@
 // the soil. Tiles are planned when the walker comes near, then all plants in
 // sight share one instanced draw per species.
 import {greenness} from './green-ground.js';
+import {grows} from '../plants/year.js';
 import {declareFinish} from '../materials/finish.js';
 import {declareRole} from '../core/roles.js';
 import {frameShare} from '../core/frame-share.js';
@@ -17,6 +18,8 @@ import {placeFloors} from '../city/public-places.js';
 import {placeAt} from '../city/place-index.js';
 import {cityPlan} from '../city/city-plan.js';
 import {underRoof} from '../city/roofed-rooms.js';
+import {ANCIENT_STREAMS} from '../city/athens_master_plan.js';
+import {openChannel} from './eridanos-bed.js';
 
 export const TILE=16,REACH=58;
 const CELL=.40;
@@ -58,6 +61,17 @@ let swept;
 const floors=()=>swept??=placeAt(placeFloors().concat(cityPlan().streets.map(({pts:[a,b],width})=>{
   const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return {x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,yaw:Math.atan2(a[1]-b[1],b[0]-a[0]),w:l/2,d:width/2};
 })));
+// Nor does a meadow plant stand in the walled bed of the Eridanos or on its coping.
+let channel;
+function inChannel(x,z){
+  channel??=openChannel([ANCIENT_STREAMS.eridanos.pts]);
+  const reach=ANCIENT_STREAMS.eridanos.width/2+.9;
+  return channel.some(run=>run.some(([c,d],i)=>{
+    if(!i)return false;
+    const [a,b]=run[i-1],u=c-a,v=d-b,t=Math.min(1,Math.max(0,((x-a)*u+(z-b)*v)/(u*u+v*v||1)));
+    return Math.hypot(x-a-t*u,z-b-t*v)<reach;
+  }));
+}
 export function planCivicTile(ix,iz){
   const cx=(ix+.5)*TILE,cz=(iz+.5)*TILE,out=[];
   const entry=Object.entries(civicCharts).find(([,c])=>cx>c.x-TILE&&cz>c.z-TILE&&cx<c.x+c.w+TILE&&cz<c.z+c.d+TILE);
@@ -72,7 +86,7 @@ export function planCivicTile(ix,iz){
     if(growth<.14||chance>.05+.78*growth*growth)continue;
     const wall=wallDistance(x,z),wet=damp.some(([a,b,r])=>Math.hypot(x-a,z-b)<r);
     let kind;
-    if(wall<-.05||floors()(x,z,.1).length)continue;
+    if(wall<-.05||floors()(x,z,.1).length||inChannel(x,z))continue;
     if(wall<1.3)kind=draw<.45?'pellitory':draw<.84?place==='summit'?'cushion':'straw':draw<.91?'mallow':draw<.96?'caper':'thistle';
     else if(wet)kind=draw<.16?'mallow':draw<.86?'mat':'pellitory';
     // Trodden edges keep only what lies flat.
@@ -80,6 +94,8 @@ export function planCivicTile(ix,iz){
     else kind=standing(x,z,draw,growth,place==='summit');
     // Straw stands only where the turf chart is dry.
     if(kind==='straw'&&place!=='summit'&&draw*13%1<1.15*greenness(x,z))kind=draw*7%1<.06?'mallow':draw*7%1<.55?'mat':null;
+    // A broad mound keeps clear of the trodden line, for its leaves reach half a metre.
+    if((kind==='cucumber'||kind==='mullein')&&[[.6,0],[-.6,0],[0,.6],[0,-.6]].some(([a,b])=>cover(x+a,z+b)[1]>.4))kind='mat';
     const grown=size*(kind==='straw'?.42+.66*growth:.8+.25*growth);
     // Turf stays green only where water reaches it.
     if(wall>.2&&draw*7%1<.72*(kind?1:.55))out.push({kind:'sward',x:x+.17,z:z-.13,size:.7+.6*growth,yaw:yaw+1,tone,wet});
@@ -94,7 +110,7 @@ export function createCivicGrowth({root,soil,heightAt,walkableHeightAt=heightAt,
   declareRole(group,{mirrored:false});
   root.add(group);
   const material=new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.94});
-  material.name='Athens street grass';declareFinish(material,{kind:'leaf'});
+  material.name='Athens street grass';grows(declareFinish(material,{kind:'leaf'}),'grass');
   material.userData.groundFlora=material.userData.meadowWind=true;
   const meshes={};
   for(const [kind,[shape,count]] of Object.entries(species)){
@@ -166,7 +182,7 @@ export function createCivicGrowth({root,soil,heightAt,walkableHeightAt=heightAt,
       shaded.add(job.key);
       dirty||=job.plants.length>0;
       job=null;
-    }});
+    }},true);
     if(tiles.size>220)for(const [key,list] of tiles){
       const [i,j]=key.split(',');
       if(Math.hypot((+i+.5)*TILE-x,(+j+.5)*TILE-z)>140)tiles.delete(key);

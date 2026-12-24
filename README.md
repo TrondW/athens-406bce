@@ -22,19 +22,23 @@ The 360° study opens offline in a browser. Drag to turn, scroll or pinch to zoo
 
 Open the city as described below and choose from the title page.
 
-- **Story: The Meal Tub.** Lykos, a freed slave, comes home from the sea battle at Arginousai with four things that belonged to men who drowned. Five acts and an ending lead from Zea to the trial of the generals on the Pnyx. Lykos and his story are invented. The Journal separates what the sources say from what is made up.
+- **Story.** Lykos, a freed slave, comes home from the sea battle at Arginousai with four things that belonged to men who drowned. "The Meal Tub" leads from Zea to the trial of the generals on the Pnyx. Four more books follow him to spring 404: a house next door, a comic chorus that is one singer short, the grain road, and the long winter of the siege. Lykos and his story are invented. The Journal separates what the sources say from what is made up.
+- **His life in the city.** Between the chapters every day is his own. He takes work, learns a trade, buys and sells, pays rent on the last day of the month and builds up a ruined yard inside the Dipylon in stages that show from the street. He counts in obols, six to a drachma; the silver coin of four drachmas carries the owl. There is no fighting. What presses him is a gate that shuts at dark, a debt, the weather, the water clock in court and, in the end, the blockade.
+- **Monuments.** Each has something to notice, something to do and somebody who cares about it. What he has learned there helps him later with other people. Nobody is paid for looking.
 - **Free roam.** Walk or ride anywhere, starting at the Dipylon Gate. Read a label where one is offered.
 - **Guided walks** and **Photo** need no story.
 
 | Action | Keyboard | Action | Keyboard |
 | --- | --- | --- | --- |
-| Walk, look | WASD, mouse | Map | N |
+| Walk, look | WASD, mouse | Map | N or M |
 | Run, sprint | Shift, twice | Journal | J |
-| Stroll | Alt | Read a label | L |
-| Jump, climb | Space | Look closely, sit down | X |
-| Crouch | C | In the story: ask the way | Z |
-| Talk, open, mount | E | Take a photograph | K |
-| See Lykos, or through his eyes | V | Guided walks | O |
+| Stroll | Alt | Satchel and purse | I |
+| Jump, climb | Space | Look about you | Q, held |
+| Crouch | C | Read a label | L |
+| Talk, open, work, mount | E | Look closely, sit down | X |
+| What else can be done here | R, or E held | In the story: ask the way | Z |
+| See Lykos, or through his eyes | V | Take a photograph | K |
+| Menu and settings | Esc | Guided walks | O |
 
 On horseback Shift goes faster, Alt slower and Space gets down. Korax waits outside the Dipylon Gate. The Settings page can change every key; a gamepad and touch work too, but neither has been tried on a real device yet.
 

@@ -24,6 +24,12 @@ export const stageStore=Object.freeze({
   platform:{x:-4.35,z:20.75,w:2.3,d:1.7},flats:{x:8.9,z:20.15,w:2.3,d:.75},altar:{x:0,z:3.4,w:1.32,d:.98},
 });
 
+// The opening of an eye, w and h to either side, flatter below than above.
+function almond(w,h){
+  const q=new Shape(),n=7;for(let i=0;i<=n;i++){const u=i/n*2-1;q[i?'lineTo':'moveTo'](u*w,h*(1-Math.abs(u)**2.2))}
+  for(let i=n-1;i>0;i--){const u=i/n*2-1;q.lineTo(u*w,-.62*h*(1-Math.abs(u)**2.2))}
+  return new ShapeGeometry(q);
+}
 // A mask for the whole head: linen stiffened with glue, hair and beard.
 export function mask(k,[x,y,z],turn=0,{who='man',s=1,tip=0}={}){
   const c=Math.cos(turn),n=Math.sin(turn),face=who==='woman'||who==='girl'?[.66,.60,.50]:who==='old'?[.45,.25,.13]:brown,
@@ -33,8 +39,11 @@ export function mask(k,[x,y,z],turn=0,{who='man',s=1,tip=0}={}){
     k.ball(.118*s,face,put(0,0,0),[.92,1.24,.94],rot,2);
     k.box(.022*s,.072*s,.05*s,face,put(0,.005,.112),[tip-.16,turn,0]);
     for(const e of [-1,1]){
-      k.add(new CircleGeometry(.0235*s,14),white,put(e*.044,.036,.1105),[tip,turn+e*.30,0],[1,.62,1],.02);
-      k.add(new CircleGeometry(.0105*s,10),soot,put(e*.0435,.036,.1125),[tip,turn+e*.30,0],1,.02);
+      // Almond openings under a painted lid, as on the vases: a round open eye reads as a toy.
+      const tilt=[tip,turn+e*.30,e*(who==='old'?.16:-.07)];
+      k.add(almond(.0305*s,.0165*s),soot,put(e*.0445,.0335,.1100),tilt,1,.02);
+      k.add(almond(.0262*s,.0120*s),white,put(e*.0445,.0325,.1112),tilt,1,.02);
+      k.add(new CircleGeometry(.0098*s,12),soot,put(e*.0435,.0350,.1122),tilt,[1,.92,1],.02);
       k.box(.054*s,.009*s,.012*s,hair,put(e*.045,.067+(who==='woman'?.006:0),.107),[tip,turn+e*.3,e*(who==='woman'?.34:-.16)]);
     }
     k.add(new CircleGeometry(.030*s,16),soot,put(0,-.066,.108),[tip+.2,turn,0],[1,.74,1],.02);

@@ -76,7 +76,7 @@ export function erechtheionBands(plan,dims,open=false,{part,view}={}){
   return b.mesh('erechtheion');
 }
 
-const erechtheion={walls(b,{cella},{W,L,H}){
+const erechtheion={walls(b,{cella,order:{z,L}},{W,H}){
   // Epikranitis round the cella and its antae: bead, lotus and palmette,
   // egg and dart, Lesbian leaf.
   const crown=(x,z,w,d,sides)=>{
@@ -89,10 +89,10 @@ const erechtheion={walls(b,{cella},{W,L,H}){
   for(const s of [-1,1])for(const k of [-1,1])
     crown(s*(cella.w/2-.12),cella.z+k*(cella.d/2-.12),.70,.70,'nswe');
   // Crowning mouldings of the main entablature.
-  b.around('bead',0,H+.487,0,W-.28,L-.08,.045,{shape:'torus',depth:.014});
-  b.around('egg',0,H+.532,0,W-.276,L-.076,.066,{shape:'ovolo',depth:.035});
-  b.around('egg',0,H+1.165,0,W-.178,L-.018,.09,{shape:'ovolo',depth:.03});
-  b.around('kyma',0,H+1.53,0,W+.682,L+.802,.098,{shape:'cyma',depth:.03});
+  b.around('bead',0,H+.487,z,W-.28,L-.08,.045,{shape:'torus',depth:.014});
+  b.around('egg',0,H+.532,z,W-.276,L-.076,.066,{shape:'ovolo',depth:.035});
+  b.around('egg',0,H+1.165,z,W-.178,L-.018,.09,{shape:'ovolo',depth:.03});
+  b.around('kyma',0,H+1.53,z,W+.682,L+.802,.098,{shape:'cyma',depth:.03});
 },north(b,plan,_,open){
   // The capitals and bases of the north porch carry the richest carving.
   const n=plan.north;
@@ -151,7 +151,7 @@ const erechtheion={walls(b,{cella},{W,L,H}){
 }};
 
 /** Pentelic ashlar of the cella: east and south wall, the north flank and the west return of the porch. */
-export function erechtheionAshlar({cella,north,room}){
+export function erechtheionAshlar({cella,north,room,west}){
   const wall=new Ashlar(),t=.03,block=wall.blockC.bind(wall);
   const course=(y,h,row,length,place)=>{
     const n=Math.max(1,Math.round(length/1.29)),l=length/n;
@@ -160,11 +160,7 @@ export function erechtheionAshlar({cella,north,room}){
       place((lo+hi)/2-length/2,y+h/2,hi-lo,h);
     }
   };
-  const flank=(a,y,l,h)=>block(0,1,cella.w/2+.018,y,cella.z-a,t,h,l);
   eastFront(wall,{cella,room});
-  // Close the north face between the lower ashlar and the wall above,
-  // where the ends of the inner steps showed.
-  for(let i=0;i<2;i++)course(-.76+i*.38,.38,i,cella.d,flank);
   // The west return of the north porch, on both faces and round its end.
   const {wall:side,passage,portal,z:middle,d,height}=north;
   const start=middle-d/2,head=north.floor+2.72,roof=north.floor+height;
@@ -195,7 +191,8 @@ export function erechtheionAshlar({cella,north,room}){
   // Solid ground for the crowning band, left open over the eastern cella.
   wall.plain(m=>{
     const x=cella.w/2+.053,[y0,y1]=[5.875,6.58],z0=cella.z+.34-(cella.d-.58)/2,z1=cella.z+.34+(cella.d-.58)/2,{half,back,front}=room;
-    box(m,[-x,y0,z0],[x,y1,back-.01]);
+    for(const s of [-1,1])box(m,[s>0?west.half+.01:-x,y0,z0],[s>0?x:-west.half-.01,y1,west.front]);
+    box(m,[-x,y0,west.front+.02],[x,y1,back-.01]);   // behind the face of the western room
     for(const s of [-1,1])box(m,[s>0?half+.01:-x,y0,back-.01],[s>0?x:-half-.01,y1,z1]);
     box(m,[-half-.01,y0,front+.01],[half+.01,y1,z1]);
   });

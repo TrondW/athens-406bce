@@ -55,8 +55,12 @@ const grit=/* glsl */`
   }
 `;
 const stone=/* glsl */`
-  vec4 lime=gdTake(2.,p,1.5,.4,pick,dx,dy,lean);
   float wear=vSurf.x,crown=vSurf.y;
+  // The rounded side of a stone is steep. Seen along the street it would draw the
+  // grain out into bristles, like dry grass in every joint. It is rubbed smooth instead.
+  float flank=1.-smoothstep(.72,.98,crown);
+  vec2 sx=dx*(1.+9.*flank),sy=dy*(1.+9.*flank);
+  vec4 lime=gdTake(2.,p,1.5,.4,pick,sx,sy,lean);
   // Every block keeps the tone it was given when it was laid.
   vec3 own=vColor.rgb/vec3(.41,.352,.272);
   own=mix(own,vec3(1.),1.-smoothstep(0.,.7,crown));
@@ -65,10 +69,10 @@ const stone=/* glsl */`
   float rubbed=wear*smoothstep(.45,1.,crown)*smoothstep(.2,.7,.55*fine+.45*lime.a+.25*wear);
   rock=mix(rock,vec3(dot(rock,vec3(.33)))*vec3(1.04,.99,.92),.35*rubbed)*(1.-.13*rubbed);
   rough=.90-.40*rubbed;
-  lean*=1.15*(1.-.62*rubbed);
+  lean*=1.15*(1.-.62*rubbed)*(1.-.75*flank);
   // Earth packs the joints. Dust drifts to the kerbs and the foot of walls.
-  vec4 soil=gdSoil(p,k,pick,.35,dx,dy,other);
-  float joint=1.-smoothstep(.12,.70,crown+.55*(lime.a-soil.a)+.18*(fine-.5));
+  vec4 soil=gdSoil(p,k,pick,.35,sx,sy,other);
+  float joint=1.-smoothstep(.16,.52,crown+.55*(lime.a-soil.a)*(1.-flank)+.14*(fine-.5));
   float film=clamp((.62*smoothstep(.45,.75,k.z*.55+k.y*.45)+.5*smoothstep(.04,.4,wall))*(1.-.85*wear),0.,.85);
   float laid=smoothstep(.35,.75,film+.45*(soil.a-lime.a)+.1);
   float earth=max(joint,.72*laid);
@@ -128,18 +132,16 @@ const road=/* glsl */`
   // Slow, middle and near drifts that decide what lies where.
   float bend=ahNoise(plan*.13+71.),lay=ahNoise(plan*.21+vec2(3.,57.)),spot=ahNoise(plan*.62+vec2(17.,5.));
   WayForm w;
-  w.side=cart?side:vec2(0.);w.on=on;w.pick=pick+2.6;
+  w.side=cart?side:vec2(0.);w.pick=pick+2.6;
   float wander=.07*(k.z-.5)+.34*(bend-.5)+.025*(fine-.5);
-  w.at=vec4(cart?vSurf.y+wander:9.,brink,vRoad.y,0.);w.away=span/max(length(span),1e-5)*(vSurf.x>.5?1.:-1.);
+  w.at=cart?vSurf.y+wander:9.;
   // The deep pair is where the carts go now. Older ones are half filled.
   w.open=cart?.05+.95*smoothstep(.34,.60,.46*k.y+.34*spot+.20*k.z):0.;
   w.old=cart?smoothstep(.40,.66,bend*.6+k.z*.4)*(1.-smoothstep(.72,.9,across)):0.;
   // Water stands where it is drawn and spilt. Elsewhere a hollow is rare.
   float spilt=texture2D(arGreen,greenAt(plan)).g;
   w.hollow=smoothstep(0.,.16,lay*.34+spot*.66-mix(.775,.665,smoothstep(.15,.6,spilt)))*(1.-smoothstep(.70,.95,across));
-  // Edge stones stop where a path or a door comes in, and many are lost.
   float broad=half_>2.1&&length(on)>.3?1.:0.;
-  w.rim=broad*(1.-smoothstep(.02,.09,chart.g))*(1.-smoothstep(.35,.6,wall))*smoothstep(.30,.46,k.y*.55+bend*.45)*.86;
   // Loose earth at the sides has stones of its own, so the packed grain fades.
   w.hard=1.-.8*smoothstep(.62,1.05,edge);
   w.lod=log2(max(length(dx),length(dy))*1024./2.3+1e-6)-.6;
@@ -182,7 +184,7 @@ const road=/* glsl */`
     #endif
   }
   p=plan+off;
-  float c0=w.at.x+dot(w.side,off);
+  float c0=w.at+dot(w.side,off);
   float d1=abs(abs(c0)-${HALF_TRACK.toFixed(2)}),d2=abs(abs(c0+4.35)-${HALF_TRACK.toFixed(2)});
   float rut=(1.-smoothstep(.03,.15,d1))*w.open,past=(1.-smoothstep(.03,.16,d2))*w.old;
   float lip=smoothstep(.10,.18,d1)*(1.-smoothstep(.20,.42,d1))*w.open;
@@ -238,21 +240,14 @@ const road=/* glsl */`
     top.rgb=mix(top.rgb,vec3(.58,.545,.48)*(.55+.75*top.a),.72*powder);
   #endif
   top.rgb*=gdBreak(p,k,range,dx,dy);
-  float verge=clamp(smoothstep(.44,.84,across+.26*(k.z-.5)+.14*(fine-.5))*(1.-rut)+.35*smoothstep(.05,.3,wall),0.,1.);
-  vec2 kerb=vec2(0.);
-  if(w.rim>0.&&range<40.){
-    kerb=wyStones(brink-dot(w.away,off),vRoad.y+dot(on,off),w.rim);
-    verge*=1.-.95*kerb.x;
-  }
+  // Wheels and feet leave nothing alive but a hand's breadth in the lee of the
+  // kerb, and there only in clumps. grass-ground.js sets its tufts in the same strip.
+  float clump=smoothstep(.40,.62,ahNoise(plan*.83+vec2(9.,41.))*.62+fine*.38);
+  float verge=.72*(1.-smoothstep(.02,.34,brink+.26*(k.z-.5)+.20*(fine-.5)));
+  verge=clamp(max(verge,.30*smoothstep(.05,.3,wall))*mix(clump,1.35,smoothstep(0.,-.25,brink)),0.,1.);
+  // No turf where a paved street or a footpath comes in.
+  verge*=1.-smoothstep(.04,.30,chart.g);
   ${greenVerge}
-  if(kerb.x>.01){
-    vec4 lime=gdTake(2.,p,1.3,.4,pick+4.*kerb.y,dx,dy,other);
-    lime.rgb*=mix(vec3(1.02,.95,.84),vec3(1.34,1.26,1.12),kerb.y);
-    // The sides are splashed with earth. Seen from above they have no grain.
-    float flank=smoothstep(.02,.16,kerb.x)*(1.-smoothstep(.70,.98,kerb.x));
-    lime.rgb=mix(lime.rgb,vec3(.395,.320,.230)*(.80+.45*kerb.y),.82*flank);other*=1.-flank;
-    top=mix(top,lime,smoothstep(.15,.6,kerb.x));lean=mix(lean,other*1.1,kerb.x);
-  }
   // Straw from the carts, leaves from the planes, sherds, droppings.
   if(range<20.){
     float px=max(length(dx),length(dy))*.7,foot,fall=1.-smoothstep(12.,20.,range),few=smoothstep(.40,.70,k.y*.4+k.z*.6),leaf=.75*smoothstep(.30,.7,gvLush.x);
@@ -267,10 +262,15 @@ const road=/* glsl */`
   // The slopes of the ruts, near and far.
   float h0=wyForm(w,off+w.side*.02),h1=wyForm(w,off-w.side*.02);
   vec2 fallen=-(h0-h1)/.04*w.side;
-  if(w.rim>0.){float e0=wyForm(w,off+w.on*.02),e1=wyForm(w,off-w.on*.02);fallen-=(e0-e1)/.04*w.on;}
   lean+=fallen*1.1+gdHumps(plan,range);
   shade=1.-.16*rut-.08*past+.05*lip;
   waySun=sunlit;
+  // The gravel was not laid to a line. It frays out over the soil beside it, in
+  // tongues of an arm's length with loose crumbs along them. The sides of the
+  // ribbon go down into the ground there, so the ground itself shows between.
+  float fray=.46*smoothstep(.22,.80,ahNoise(plan*.55+vec2(23.,6.))*.45+ahNoise(plan*1.9+vec2(4.,31.))*.55)
+    +.20*(ahNoise(plan*7.3+19.)-.45)+.10*(ahNoise(plan*23.+7.)-.5);
+  if(brink<fray)discard;
 `;
 
 export function streetSurface(textures,origin,mode,source){

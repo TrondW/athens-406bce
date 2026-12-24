@@ -11,6 +11,7 @@ import {LEAF_SPREAD} from './leaf-size.js';
 import {RNG} from '../core/rng.js';
 import {declareFinish} from '../materials/finish.js';
 import {species} from './species.js';
+import {grows} from './year.js';
 
 const V=T.Vector3,TAU=2*Math.PI,hex=h=>[h>>16&255,h>>8&255,h&255],mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),css=(c,a=1)=>`rgba(${c.map(v=>Math.max(0,Math.min(255,Math.round(v)))).join()},${a})`;
 const COLS=4,ROWS=2,LEFT=-.75,LOW=-.42,SPAN=1.5;
@@ -109,7 +110,7 @@ let made;
 export function bladeMaterial(){
   if(made)return made;
   made=new T.MeshStandardMaterial({...bladeMaps(),alphaTest:.45,side:T.DoubleSide,roughness:.74,vertexColors:true});
-  made.name='blade-fol-0';return declareFinish(made,{kind:'leaf'});
+  made.name='blade-fol-0';return grows(declareFinish(made,{kind:'leaf'}),'beds');
 }
 
 const PARTS=[['position',3],['normal',3],['color',3],['uv',2],['aCanopy',3]];

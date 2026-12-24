@@ -4,6 +4,7 @@
 // can only take longer. Everything heard is also said in words.
 import * as THREE from 'three/webgpu';
 import {Hands} from './story-hands.js';
+export {Scrawl} from './story-scrawl.js';
 import {play,bleat} from './story-sounds.js';
 import {work as words,spots,asides} from './story-side.js';
 import {goodsMaterial} from '../world/house-fronts.js';

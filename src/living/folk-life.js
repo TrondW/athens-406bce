@@ -8,14 +8,19 @@
 // life before supper) follows the market hours of the comic poets, e.g.
 // Aristophanes, Eccl. 372ff. and Xenophon, Mem. 1.1.10. How many people stand
 // where is conjecture.
+import {footing,refuge} from './footing.js';
 import {setLens} from './lens.js';
 import {makeLook,random} from './folk-wardrobe.js';
 import {stepFeet,seedOf} from './folk-feet.js';
-import {GAIT,mannerOf,change,tread,graspOf,climb,setOff,halt} from './folk-gait.js';
+import {landing} from './beach-folk.js';
+import {outdoors,abroad,inSeason,turnout,wrapUp} from './outdoors.js';
+import {RISE} from './folk-clips.js';
+import {GAIT,mannerOf,change,tread,graspOf,climb,setOff,halt,go} from './folk-gait.js';
 
 const REACH=96,LEAVE=112;
 const wrap=a=>a-Math.PI*2*Math.round(a/(Math.PI*2)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const table=(rows)=>h=>{h=((h%24)+24)%24;const i=rows.findIndex(r=>r[0]>h),[a,b]=[rows[i-1],rows[i]];return a[1]+(b[1]-a[1])*(h-a[0])/(b[0]-a[0])};
+const ashore=table([[0,0],[4.9,0],[5.5,.35],[9,.40],[12,.2],[16,.35],[18.4,.3],[19.4,0],[24.01,0]]);
 export const bustle={
   street:table([[0,.03],[4.8,.06],[6,.45],[7.5,.95],[11,1],[12.5,.72],[14,.42],[15.4,.55],[16.8,1],[18.4,.9],[19.6,.45],[21.5,.12],[24.01,.03]]),
   work:table([[0,0],[5.4,.05],[6.8,.85],[11.4,1],[12.8,.4],[14.6,.35],[15.8,.9],[18,.75],[19.3,.12],[20.5,0],[24.01,0]]),
@@ -29,9 +34,13 @@ export const bustle={
   forenoon:table([[0,0],[7.4,0],[8,1],[12,1],[12.8,0],[24.01,0]]),
   daylight:table([[0,0],[6.2,0],[6.8,1],[18,1],[18.8,0],[24.01,0]]),
   evening:table([[0,0],[17.8,0],[18.5,1],[22.8,1],[23.5,0],[24.01,0]]),
+  // The women of the houses fetch water in the cool of the morning and again before supper, and are home by dusk.
+  water:table([[0,0],[5.4,0],[6.4,1],[10.8,1],[12.4,.6],[15,.5],[16.4,1],[18.4,.8],[19.2,0],[24.01,0]]),
   // A wine shop has guests from the morning until late.
   tavern:table([[0,0],[7.2,0],[7.8,1],[22.4,1],[23.2,0],[24.01,0]]),
   abed:table([[0,1],[9,1],[9.6,0],[21.8,0],[22.6,1],[24.01,1]]),
+  // The beach at Zea: everybody on the morning the ships come home, a third of them on another day.
+  landing:h=>landing.on?1:ashore(h),
   show:table([[0,0],[5.8,0],[7,1],[18.6,1],[19.8,0],[24.01,0]]),
 };
 
@@ -77,11 +86,18 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
   const people=[],walkers=new Set(),cells=new Map(),q={},r={};
   const stats={walkers:0,posts:0,refused:{}};
   let probing=false,refresh=0,lastX=NaN,lastZ=NaN,lastHour=NaN,serial=0;
-  const hit=(x,z,y,radius,height=1.6)=>{probing=true;try{return collision.resolveCapsule(x,z,y,radius,height)}finally{probing=false}};
+  const asks={x:0,z:0},hit=(x,z,y,radius,height=1.6)=>{probing=true;asks.x=x;asks.z=z;collision.crowd=asks;try{return collision.resolveCapsule(x,z,y,radius,height)}finally{probing=false;collision.crowd=null}};
 
   function person(look,extra){
     return {id:serial++,look,x:0,y:0,z:0,yaw:0,shown:true,act:'idle',was:'idle',time:0,wasTime:0,mix:0,walk:0,phase:0,
-      pitch:0,lean:0,twist:0,gaze:0,sit:0,rise:0,things:look.things,rest:0,wantGaze:0,wantPitch:0,eyes:0,watching:null,...extra};
+      pitch:0,lean:0,twist:0,gaze:0,sit:0,rise:0,things:look.things,rest:0,wantGaze:0,wantPitch:0,eyes:0,watching:null,
+      // What he comes to need later is named here at once: with everybody made alike the engine finds each value without a search,
+      // which is a good part of the cost of a crowd. The numbers are what the code takes for a missing one.
+      grasp:null,manner:null,base:null,drift:0,dip:0,gazeV:0,pitchV:0,lead:0,planted:false,feet:null,move:undefined,hang:undefined,hem:undefined,fade:.5,next:null,walker:false,s:null,dir:0,d:0,lane:0,home:0,dodge:0,speed:0,wait:0,think:0,
+      n:0,mount:null,herd:null,girth:.36,gait:undefined,pace:0,merry:false,how:null,bears:null,kind:null,hand:-1,free:0,going:false,fresh:false,stride:1,toward:0,spin:0,trod:1,floor:undefined,slows:false,mine:false,stop:0,ready:0,hasty:false,
+      hailing:0,hailed:0,high:0,telling:0,yes:0,deep:0,nod:0,near:false,tight:false,toLane:undefined,say:0,beat:undefined,rests:undefined,stuck:0,with:null,role:undefined,off:0,back:0,offNow:undefined,backNow:0,ahead:0,file:false,mates:null,
+      word:undefined,halts:undefined,speaks:null,post:null,member:0,seat:false,sits:undefined,fidget:undefined,up:null,rate:1,hold:0,exact:false,ease:undefined,lull:0,way:0,faced:null,past:0,spell:undefined,stops:null,stood:0,skipping:false,
+      heed:0,soft:0,round:null,resident:null,answers:false,step:null,moved:false,...extra};
   }
   const clips=p=>folk.sexes[p.look.sex].clips;
   // One movement goes over into the next. A change of stance takes longer than
@@ -111,14 +127,14 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
       if(!(want>0)){p.ready=0;p.hasty=false;return 0}
       // Before the first step the weight goes over to the other foot.
       p.hasty=true;p.ready=(p.ready??0)+dt;const b=p.move;if(b){b.over=b.load>.5?1:-1;b.wait=1.2}
-      if(p.ready<.24||p.mix>.02)return 0;
+      if(p.ready<(p.manner?.pause??.24)||p.mix>.02)return 0;
       p.ready=0;p.going=true;p.hasty=false;setAct(p,p.gait,setOff(p,folk.sexes[p.look.sex],p.gait));
     }
-    if(want>0){p.rest=NaN;p.speed+=clamp(want-p.speed,-brake*dt,(p.speed<.5?1.9:1.2)*dt);return p.speed}
+    if(want>0){p.rest=NaN;p.speed+=clamp(want-p.speed,-brake*dt,(p.speed<.5?1.9:1.2)*(p.manner?.push??1)*dt);return p.speed}
     // The last few centimetres he already stands: the free foot closes up to the other.
     p.speed=halt(p,dt,brake,brake+1.3,p.round?.08:.25); // whoever has work there stands where it is
-    if(p.speed<.32){
-      p.going=false;p.stop=p.time;setAct(p,p.gait==='carry'?'balance':p.gait==='shoulder'?'restLoad':p.gait==='walkStaff'?'standStaff':(p.move?.load??0)>.5?'stand':'standR');
+    if(p.speed<.32&&!(p.was==='skip'&&p.mix>.05)){
+      p.going=false;p.stop=p.time;setAct(p,p.gait==='carry'?'balance':p.gait==='shoulder'?'restLoad':p.gait==='shoulderPole'?'restPole':p.gait==='walkStaff'?'standStaff':(p.move?.load??0)>.5?'stand':'standR');
     }
     return p.speed;
   }
@@ -136,7 +152,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
     return L;
   }
   function dressWalker(p,x,z,role=null){
-    const n=serial*7.13+1,h=random(n),agora=Math.hypot(x+355,z+420)<210,who={seed:n},hold=[],L0=p.with?.look;
+    const n=p.n=(!role&&again?.(x,z,people))||serial*7.13+1,h=random(n),agora=Math.hypot(x+355,z+420)<210,who={seed:n},hold=[],L0=p.with?.look;
     const kind=h(1);let act='walk';
     const pnyx=Math.hypot(x+639,z+7)<170,port=x<-5400;
     p.herd=p.mount=null;p.girth=.36;
@@ -170,7 +186,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
       Object.assign(who,archer(h(3)));
     }else if(kind<(port?.62:.44)&&h(2)<(port?.72:.55)){
       // Porters, most of them slaves, some from Thrace or Africa.
-      Object.assign(who,{dress:'tunic',bare:h(4)<.75,age:h(5)<.25?'youth':'adult',dark:h(47)<.14,wears:h(6)<.25?['pilos']:[]});hold.push(h(3)<.55?'sack':'amphora');
+      Object.assign(who,{dress:'tunic',bare:h(4)<.75,age:h(5)<.25?'youth':'adult',dark:h(47)<.14,wears:h(6)<.25?['pilos']:[]});hold.push(h(3)<.40?'sack':h(3)<.72||p.s.width<2.6?'amphora':'yoke');
     }else if(kind<.62){
       Object.assign(who,{dress:'tunic',bare:h(4)<.55,age:h(5)<.35?'youth':h(5)<.9?'adult':'elder'});
       const hat=h(6);who.wears=hat<.18?['pilos']:hat<.30?['petasos']:[];
@@ -179,20 +195,26 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
       else if(l<.66)hold.push(['hand-basket','hand-olives','hand-jug','hand-bucket','hand-fish','hand-leeks','hand-skin'][Math.floor(h(3)*7)]);
     }else if(kind<.68)Object.assign(who,{age:'child'});
     else if(h(2)<.12)hold.push('hand-oilFlask');
+    // One in nine of those who need not carry is stout. How many is a guess; comedy knows the
+    // type, the rich man fat and thick in the leg (Aristophanes, Wealth 559-561, from memory).
+    if(!who.age?.match(/child|youth/)&&!who.trousers&&!/^(sack|amphora|yoke)$/.test(hold[0])&&h(61)<.11)who.broad=1.115+.045*h(62);
+    if(outdoors.cold)wrapUp(who,h,{load:/^(sack|amphora|yoke)$/.test(hold[0]),head:!!hold[0]?.startsWith('head')});
     p.look=lookBeside(who,people.filter(o=>o!==p&&o.look&&Math.hypot(o.x-x,o.z-z)<40).map(o=>o.look));
     p.things=[...p.look.things,...hold.map(n=>folk.thing(n,p.look.sex)).filter(Boolean)];
-    p.gait=hold[0]?.startsWith('head')?'carry':/^(sack|amphora)$/.test(hold[0])?'shoulder':'walk';p.grasp=graspOf(hold);
+    p.gait=hold[0]?.startsWith('head')?'carry':/^(sack|amphora)$/.test(hold[0])?'shoulder':hold[0]==='yoke'?'shoulderPole':'walk';p.grasp=graspOf(hold);
     // The old lean on a stick, and many a man of leisure carries one.
     if(!hold.length&&!p.mount&&!p.herd&&p.look.sex==='men'&&h(53)<(p.look.age==='elder'?.85:p.look.dress==='himation'&&p.look.age==='adult'?.24:0)){const s=folk.thing('staff','men');if(s){p.things.push(s);p.gait='walkStaff'}}
     // Metres a second. A man of standing takes his time; a slave on an errand
     // hurries (Demosthenes 37.52, Aristotle, Nic. Eth. 1125a12-16).
     const L=p.look,hurry=!role&&L.sex==='men'&&L.dress==='tunic'&&L.age!=='elder'&&L.age!=='child'&&p.gait==='walk'&&!who.trousers&&!p.herd&&h(51)<.17?.6+.4*h(52):0;
-    p.pace=(L.age==='elder'?.66:L.age==='child'?.98:p.gait==='shoulder'?.98:L.sex==='women'?p.gait==='carry'?.86:.94:L.dress==='himation'?.92:who.trousers?.90:1.10)+.24*h(7)+.42*hurry;
-    if(p.herd)p.pace=.74+.1*h(7);
+    p.pace=(L.age==='elder'?.66:L.age==='child'?.98:p.gait==='shoulder'?.98:p.gait==='shoulderPole'?1.02:L.sex==='women'?p.gait==='carry'?.86:.94:L.dress==='himation'?.92:who.trousers?.90:1.10)+.24*h(7)+.42*hurry-(who.broad?.10:0);
+    if(p.herd)p.pace=.74+.1*h(7);else if(outdoors.rain>.2)p.pace+=.22*h(9); // home before it comes down
     // What he does all day shows in his walk, and so does his mood. Towards evening more are tired.
-    const hand=p.gait==='shoulder'||/^head-(sack|brush)/.test(hold[0]),trade=who.trousers?'archer':p.herd||who.wears?.some(w=>w==='pilos'||w==='petasos')&&h(55)<.7?'country':port&&L.sex==='men'&&h(55)<.55?'sailor':!hand&&who.bare&&L.age!=='child'&&h(55)<.5?['porter','bench','bench'][Math.floor(h(56)*3)]:null;
-    const late=clamp((hour()-15.5)/3,0,1),k=h(57),mood=who.trousers||hurry?null:L.age==='child'?k<.6?'glad':null:k<.16?'glad':k<.26+.20*late?'tired':k<.34+.20*late?'low':k>(L.dress==='himation'&&L.sex==='men'?.68:.92)?'proud':null;
-    p.manner=mannerOf(L,{seed:n,hurry,trade,mood,staff:p.gait==='walkStaff',load:p.gait==='carry'?'head':p.gait==='shoulder'?'shoulder':hold[0]?.startsWith('hand')&&hold[0]!=='hand-oilFlask'?'hand':null});
+    const hand=/^shoulder/.test(p.gait)||/^head-(sack|brush)/.test(hold[0]),trade=who.trousers?'archer':p.herd||who.wears?.some(w=>w==='pilos'||w==='petasos')&&h(55)<.7?'country':port&&L.sex==='men'&&h(55)<.55?'sailor':!hand&&who.bare&&L.age!=='child'&&h(55)<.5?['porter','bench','bench'][Math.floor(h(56)*3)]:null;
+    const late=clamp((hour()-15.5)/3,0,1),k=h(57),toil=L.sex==='men'&&L.dress==='tunic'&&!who.trousers,merry=L.age==='youth'?.32:.14,worn=merry+.08+(toil?.46:.18)*late;
+    const mood=who.trousers||hurry?null:L.age==='child'?k<.8?'glad':null:k<merry?'glad':k<worn?'tired':k<worn+.08+.05*late?'low':k>(L.dress==='himation'&&L.sex==='men'?.72:.94)?'proud':null;
+    // Friends out for a stroll have their minds on the talk.
+    p.merry=mood==='glad'&&L.age==='child'&&!hold.length;p.how={seed:n,hurry,trade:trade??(role==='friend'?'talk':null),mood,staff:p.gait==='walkStaff',load:p.gait==='carry'?'head':p.gait==='shoulder'?'shoulder':p.gait==='shoulderPole'?'yoke':hold[0]?.startsWith('hand')&&hold[0]!=='hand-oilFlask'?'hand':null};p.manner=mannerOf(L,p.how);
     p.act=p.was=p.base=p.mount?'ride':p.gait;if(!p.mount)p.base=null;p.sit=p.mount?1:0;
     // The hand he speaks with: the right one, the left if that holds something and is not under the cloak.
     p.bears=hold[0]??null;p.kind=who.trousers?'archer':hurry?'hurry':null;p.hand=p.gait==='walk'&&!hold.length?1:L.dress==='himation'?-1:0;
@@ -207,7 +229,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
   // school (Plato, Lysis 208c and 223a). How many of each is conjectural.
   function companyOf(p){
     const L=p.look,u=random(p.id*5.31+2)(1),of=(...list)=>{let t=0;for(const [share,...who] of list)if(u<(t+=share))return who;return []};
-    if(p.mount||p.herd||p.gait==='shoulder'||p.kind==='hurry')return [];
+    if(p.mount||p.herd||/^shoulder/.test(p.gait)||p.kind==='hurry')return [];
     if(p.kind==='archer')return of([.6,'archer']);
     if(L.age==='child')return of([.35,'tutor'],[.35,'child']);
     if(L.sex==='women')return p.gait==='carry'?of([.42,'friend']):of([.32,'friend'],[.26,'maid'],[.10,'child'],[.07,'friend','maid']);
@@ -248,6 +270,16 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
         for(const m of all)m.eyes=Math.min(m.eyes,.1+.7*roll())}
     }
     tell(p,p.speaks===p,dt);for(const m of p.mates)if(m.with===p)tell(m,p.speaks===m,dt);
+    // Now and then a point is worth standing still for. They stop, half turn to each other, and go on. How often is a guess.
+    if(p.lull>0){if((p.lull-=dt)<=0||p.near){p.lull=0;p.halts=16+30*roll()}}
+    else if((p.halts=(p.halts??6+24*roll())-dt)<0){
+      p.halts=2;if(!p.near&&!p.tight&&!p.herd&&p.going&&p.s.width>3&&!(p.move?.step>.15)&&Math.abs(p.toward??0)<.2&&p.mates.some(m=>m.with===p&&!m.gone&&m.role==='friend')){p.lull=3.2+4.5*roll();p.way=p.yaw;p.speaks??=p}
+    }
+  }
+  /** While friends stand and talk: how far this one turns to the other, from the way they were going. */
+  function halfTurn(p,l){
+    const o=p===l?l.mates.find(m=>m.with===l&&m.role==='friend'):l;if(!o)return wrap(l.way-p.yaw);
+    return wrap(l.way+clamp(wrap(Math.atan2(o.x-p.x,o.z-p.z)-l.way),-1.35,1.35)*.55-p.yaw);
   }
   /** Some know each other: a nod and a raised right hand from a few steps off, once and for a moment. Not quite half of them stop for it, two
    * steps apart, and go on, each in his own time. How many, and that women and men who are
@@ -261,7 +293,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
   function tell(p,speaks,dt){
     p.hailing=Math.max(0,(p.hailing??0)-dt);p.high=clamp((p.high??0)+(p.hailing>0?dt:-dt)/.4,0,1);
     if(speaks){if(p.telling>0)p.telling-=dt;else if((p.rests=(p.rests??roll())-dt)<0){p.telling=1.1+2.6*roll();p.rests=.7+2.4*roll()}}else p.telling=0;
-    const on=(p.telling>0||p.hailing>0&&p.hailing<1)&&p.hand>=0&&(p.speed>.3||!!p.stops);if(on||p.say>0){p.say=clamp((p.say??0)+(on?dt:-dt)/.45,0,1);p.beat=(p.beat??9*roll())+dt}
+    const on=(p.telling>0||p.hailing>0&&p.hailing<1)&&p.hand>=0&&(p.speed>.3||!!p.stops||(p.with??p).lull>0);if(on||p.say>0){p.say=clamp((p.say??0)+(on?dt:-dt)/.45,0,1);p.beat=(p.beat??9*roll())+dt}
   }
   function addWalker(sample,{sudden}){
     const s=sample.s,p=person({things:[]},{walker:true,s,dir:roll()<.5?-1:1,d:sample.d+(roll()-.5)*11,lane:0,dodge:0,speed:0,wait:0,think:roll()*.3});
@@ -278,6 +310,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
     people.push(p);walkers.add(p);file(p);late(p);
     // Whoever goes in company keeps enough room on the side of the others.
     for(const role of companyOf(p))joinIn(p,role,sudden);
+    if(p.mates?.some(m=>m.role==='friend')&&!p.how.trade){p.how.trade='talk';p.manner=mannerOf(p.look,p.how)}
     return true;
   }
   const cell=(x,z)=>Math.floor(x/2.5)*8192+Math.floor(z/2.5);
@@ -293,7 +326,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
   // who speaks belongs to the picture. Whoever is on the way there takes
   // another lane, waits, or turns back before its edge. Who stands in it when
   // the picture changes is left out until the next change, never in between.
-  let frame=null;
+  let frame=null,again=null;
   const inFrame=(x,z,pad=0)=>{
     if(!frame)return false;const dx=x-frame.x,dz=z-frame.z,on=dx*frame.ux+dz*frame.uz,off=Math.abs(dx*frame.uz-dz*frame.ux);
     return on>-.7-pad&&on<frame.far+.45+pad&&off<.45+pad+frame.wide*Math.max(0,on);
@@ -330,21 +363,21 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
     if(p.think<0){
       p.think=.28+.12*roll();
       // He sees who comes towards him five metres off, the visitor from eight, and goes a little to one side in good time.
-      const half=s.width/2-.35,ahead=p.d+p.dir*1.9,sx=Math.sin(p.yaw),sz=Math.cos(p.yaw),met=[];let found=null,spare=null;p.near=false;
+      const half=s.width/2-.35,ahead=p.d+p.dir*1.9,sx=Math.sin(p.yaw),sz=Math.cos(p.yaw),met=[],v=p.speed>0||p.lull>0||p.stops?p.speed:.8*p.free;let found=null,spare=null;p.near=false; // who stands before somebody looks for a way round him
       const see=(o,same,far)=>{
-        const on=(o.x-p.x)*sx+(o.z-p.z)*sz;if(on<.5||on>far||p.speed-(o.speed??0)*same<.25)return 0;
+        const on=(o.x-p.x)*sx+(o.z-p.z)*sz;if(on<.5||on>far||v-(o.speed??0)*same<.25)return 0;
         met.push(((o.z-q.z)*q.tx-(o.x-q.x)*q.tz)*p.dir);if(on<2.4)p.near=true;return on;
       };
       if(!p.herd)around(p.x,p.z,5.4,o=>{if(o!==p&&o.owner!==p&&!mine(p,o)){const same=Math.cos((o.yaw??p.yaw)-p.yaw);if(see(o,same,5.4)>2.4&&same<-.7&&o.walker)hail(p,o)}});
       if(!p.herd&&Math.abs(eye.y-p.y)<3&&(eye.x-p.x)**2+(eye.z-p.z)**2<64)see(eye,0,8);
       const beside=(p.mates??[]).filter(m=>m.with===p&&m.back<.6),free=o=>!met.some(m=>Math.abs(m-o)<.8||beside.some(w=>Math.abs(m-o-w.off)<.7));
       p.tight=met.length>0&&s.width<4.4;
-      for(const o of [p.home,p.lane,p.lane+.6,p.lane-.6,p.lane+1.2,p.lane-1.2,p.lane+1.9,p.lane-1.9,p.lane+2.7,p.lane-2.7]){
+      for(const o of [v>p.speed?p.toLane??p.home:p.home,p.home,p.lane,p.lane+.6,p.lane-.6,p.lane+1.2,p.lane-1.2,p.lane+1.9,p.lane-1.9,p.lane+2.7,p.lane-2.7]){
         if(Math.abs(o)>half||!clear(s,ahead,p.dir,o,p.y,p.girth)||!clear(s,p.d+p.dir*1.0,p.dir,o,p.y,p.girth))continue;
         if(!free(o)){spare??=o;continue}
         found=o;break;
       }
-      found??=spare;if(found===null){p.near=true;p.wait+=.4;if(p.wait>.9)turnBack(p)}else{p.toLane=found;p.wait=Math.max(0,p.wait-.2)}
+      found??=spare;if(found===null){p.near=true;p.wait+=.4;if(p.wait>.9)turnBack(p)}else{p.toLane=found;if(p.speed>0)p.wait=Math.max(0,p.wait-.2)}
     }
     const quick=p.near?.75:.36;p.lane+=clamp((p.toLane??p.lane)-p.lane,-quick*dt,quick*dt); // not p.aim: that turns the head
     return true;
@@ -352,7 +385,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
   const to={x:0,z:0,ux:0,uz:0};
   /** Where one who goes along wants to be: beside l or behind him, on the way l means to go. `to` is a point a little farther on. */
   function goAlong(p,l,dt){
-    const a=l.yaw+(l.toward??0),s=Math.sin(a),c=Math.cos(a),ux=-c,uz=s;
+    const a=l.lull>0?l.way:l.yaw+(l.toward??0),s=Math.sin(a),c=Math.cos(a),ux=-c,uz=s;
     if((p.think-=dt)<0){
       p.think=.25+.15*roll();
       p.file=p.back<.6&&(!!l.tight||[0,1.2].some(k=>{const x=l.x+s*k+ux*p.off,z=l.z+c*k+uz*p.off;return inFrame(x,z,.4)||hit(x,z,p.y,.32).hitCount}));
@@ -362,13 +395,44 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
     const x=l.x-s*p.backNow+ux*p.offNow,z=l.z-c*p.backNow+uz*p.offNow;
     p.ahead=(x-p.x)*s+(z-p.z)*c;to.x=x+s*1.6;to.z=z+c*1.6;to.ux=ux;to.uz=uz;
   }
+  // Somebody is spoken to (src/life/people sets p.heed, in seconds): he comes to
+  // rest, turns round, listens, and afterwards does what he was doing.
+  function attend(p,dt,eye){
+    const moves=p.walker||p.round;p.heed-=dt;p.watching='visitor';p.eyes=.6;p.wait=0;if(moves){const l=p.with??p;l.lull=0;l.halts=12+20*roll()}
+    if(moves&&(p.speed>0||p.going)){
+      pace(p,0,dt,2.4);const step=p.speed*dt,nx=p.x+Math.sin(p.yaw)*step,nz=p.z+Math.cos(p.yaw)*step;
+      if(step>1e-5&&!hit(nx,nz,p.y,.25).hitCount){p.x=nx;p.z=nz;p.y+=clamp(ground(nx,nz)-p.y,-1.4*dt,1.4*dt)}
+      if(GAIT.test(p.act)){tread(p,step,dt,folk.sexes[p.look.sex]);p.phase=p.time/clips(p).walk.seconds}
+      return;
+    }
+    if(p.seat||p.base&&/squat|sleep|ground|tread|pick|hoe|setStone|draw|pound|chisel|knead|wheel|spin|lyre|rope/.test(p.base)){if(!p.up)p.hold=Math.max(p.hold??0,.2);return}
+    const a=wrap(Math.atan2(eye.x-p.x,eye.z-p.z)-p.yaw);if(!moves)p.faced??=p.yaw;
+    p.spin=clamp(clamp(a*3,-1.9,1.9),(p.spin??0)-7*dt,(p.spin??0)+7*dt);if(Math.abs(a)>.12||Math.abs(p.spin)>.1)p.yaw=wrap(p.yaw+p.spin*dt);
+    if(p.answers&&p.mix<.02&&!p.bears&&!p.grasp&&!(p.things.length>p.look.things.length)){p.answers=false;setAct(p,'talk')}
+  }
+  /** Back to where he was looking, when he is left alone again. */
+  function turnFrom(p,dt){const a=wrap(p.faced-p.yaw);p.yaw=wrap(p.yaw+clamp(a*2.4,-1.5,1.5)*dt);if(Math.abs(a)<.03)p.faced=null}
+  // A glad child skips a stretch and walks a stretch. Two of them do it together, one a moment after the other. The change comes
+  // when the left foot has just landed, which it does at the same time in both. On stairs, round a corner and among people they walk.
+  function skips(p,want,turn,dt){
+    const S=folk.sexes[p.look.sex];if(!S.clips.skip||!S.feet)return want;
+    if((p.spell=(p.spell??1+9*roll())-dt)<0){p.skipping=!p.skipping;p.spell=p.skipping?4+5*roll():6+9*roll()}
+    const l=p.with?.merry?p.with:null,b=p.move,on=p.act==='skip',wish=l?l.act==='skip'||l.skipping&&on:p.skipping,q=Math.sqrt(p.look.tall);
+    const fine=wish&&p.going&&p.planted&&want>.72*p.free&&Math.abs(turn)<.45&&!p.near&&!(b?.step>.15)&&Math.abs(b?.grade??0)<.10;
+    if(fine&&!p.with&&!p.mates?.some(m=>m.with===p&&!m.merry))want*=1.5;
+    const s=p.time/S.clips.walk.seconds-S.feet.gaits.walk.on[0],landed=s-Math.floor(s);
+    if(landed<.055||on&&!(want>0)){if(on!==fine&&(on||p.speed>.95*q)&&!(p.mix>.02))setAct(p,on?p.gait:'skip',p.time)}
+    return want;
+  }
   function stepWalker(p,dt,eye){
     if(p.with&&(p.with.gone||(p.with.x-p.x)**2+(p.with.z-p.z)**2>81))alone(p);
     const l=p.with,c=clips(p);let left=9;
     if(!l){
       // Where along the street am I?
       net.at(p.s,p.d,q);p.d+=((p.x-q.x)*q.tx+(p.z-q.z)*q.tz);left=p.dir>0?p.s.total-p.d:p.d;
-      if(!ownWay(p,left,dt,eye))return;
+      if(!ownWay(p,left,dt,eye)){ // he has just taken another street, and goes straight on for this one frame
+        const on=p.speed*dt;p.x+=Math.sin(p.yaw)*on;p.z+=Math.cos(p.yaw)*on;if(!p.mount&&GAIT.test(p.act)){tread(p,on,dt,folk.sexes[p.look.sex]);p.phase=p.time/c.walk.seconds}return;
+      }
     }
     // Others on foot, and the visitor.
     let push=0,slow=1;const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw);
@@ -377,7 +441,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
       if(ahead<-.2||ahead>2.8||Math.abs(side)>room+.25)return;
       const close=1-ahead/2.8,away=Math.abs(side)<.12?1:-Math.sign(side);
       push+=away*close*1.1*(1-Math.max(0,Math.abs(side)-.3)/(room+.2));
-      if(ahead<room+.22&&Math.abs(side)<room*.72)slow=Math.min(slow,mover&&id>p.id?.55:0);
+      if(ahead<room+.22&&Math.abs(side)<room*(p.past>0?.60:.72))slow=Math.min(slow,mover&&id>p.id?.55:0);
       else if(ahead>0&&Math.abs(side)<room*.45)slow=Math.min(slow,.5+.5*clamp((ahead-room-.22)/1.1,0,1)); // he sees it coming
     };
     around(p.x,p.z,2.8,o=>{
@@ -400,21 +464,33 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
         if(wide>.95&&into>.35)slow=0;
       }
     }
+    // A gallop on the open road (h.wide): right to the verge, briskly, and there let it pass.
+    let verge=0,vx=0,vz=0;
+    if(h?.wide&&Math.abs(h.y-p.y)<3){
+      const dx=p.x-h.x,dz=p.z-h.z,on=dx*h.fx+dz*h.fz,off=dx*h.fz-dz*h.fx,room=h.wide-Math.abs(off);
+      if(on>-2&&on<h.far){const to=off<0?-1:1;p.stops=null;vx=to*h.fz;vz=-to*h.fx;if(room>0)verge=Math.min(2,.5+room);else if(room>-.8){const s=vx*fx+vz*fz;if(s<-.2)slow=0}}
+    }
     // He meets somebody he knows and stops for a moment.
     if(p.stops){
       const o=p.stops,n=Math.hypot(o.x-p.x,o.z-p.z),on=(o.x-p.x)*fx+(o.z-p.z)*fz;
       if(o.gone||on<.3||n>7.5||p.stood>2.4)p.stops=null;
       else if(n<2.4){if(p.stood<=.1&&p.stood+dt>.1)p.hailing=1.6;p.stood+=dt;slow=0;p.wait=0}
     }
+    const talk=(l??p).lull>0&&TALKS.test(p.role??'friend');if(!l&&talk){slow=0;p.wait=0}
     if(!outside(p))slow=0;
     p.dodge+=(clamp(push,-1,1)-p.dodge)*(1-Math.exp(-5*dt));
     // Steer for a point a little way down the street.
     let tx,tz;if(l){goAlong(p,l,dt);tx=to.x+to.ux*p.dodge*.7-p.x;tz=to.z+to.uz*p.dodge*.7-p.z}
-    else{const look=Math.min(1.5,left),lane=p.lane+p.dodge*.95;net.at(p.s,p.d+p.dir*look,r);tx=r.x-r.tz*p.dir*lane-p.x;tz=r.z+r.tx*p.dir*lane-p.z}
-    const turn=p.toward=wrap(Math.atan2(tx,tz)-p.yaw),most=p.speed<.4?2.1:1.55,rate=p.spin=(p.spin??0)+clamp(clamp(turn*3.2,-most,most)-(p.spin??0),-7*dt,7*dt);
+    else{ // whoever stands before somebody turns on the spot until he can go past
+      if(!p.speed&&p.wait>.1&&slow===0)p.past=1.5;else if(p.past>0)p.past-=dt;
+      const look=Math.min(p.past>0?.75:1.5,left),lane=p.lane+p.dodge*.95;net.at(p.s,p.d+p.dir*look,r);tx=r.x-r.tz*p.dir*lane-p.x;tz=r.z+r.tx*p.dir*lane-p.z}
+    if(verge&&slow){const n=Math.hypot(tx,tz)||1,q=.7/n;tx=tx*q+vx*verge;tz=tz*q+vz*verge}
+    const still=talk&&!p.going&&!p.speed,turn=p.toward=still?halfTurn(p,l??p):wrap(Math.atan2(tx,tz)-p.yaw),most=still?1.2:p.speed<.4?2.1:1.55,rate=p.spin=(p.spin??0)+clamp(clamp(turn*3.2,-most,most)-(p.spin??0),-7*dt,7*dt);
     p.yaw=wrap(p.yaw+rate*dt);p.lean+=(clamp(Math.abs(rate)*.01,0,.02)-p.lean)*Math.min(1,dt*4);
     // Face the way before setting off. Nobody creeps along.
-    let want=(l?clamp(l.speed+1.1*p.ahead,0,1.4*p.free):p.free)*slow*(Math.abs(turn)>1.0?0:Math.abs(turn)>.6?.6:1);if(want<p.free*(l?.3:.45)||l&&!(l.speed>0)&&p.ahead<.3)want=0;
+    let want=(l?clamp(l.speed+1.1*p.ahead,0,(p.merry&&l.skipping?1.9:1.4)*p.free):p.free)*slow*(Math.abs(turn)>1.0?0:Math.abs(turn)>.6?.6:1);if(want<p.free*(l?.3:.45)||l&&!(l.speed>0)&&p.ahead<.3)want=0;
+    if(p.merry)want=skips(p,want,turn,dt);
+    if(verge&&slow&&!p.mount)want=1.75*slow*(Math.abs(turn)>1.4?.25:1);
     if(p.mount){p.speed+=clamp(want-p.speed,-2.8*dt,1.5*dt);if(want===0&&p.speed<.30)p.speed=0;else if(want>0&&p.speed<.30)p.speed=.30}
     else pace(p,want*(1+.05*Math.sin((p.move?.air??0)*.13+p.id)),dt,slow===0?2.8:1.6);
     if(slow===0&&p.speed<.35){p.wait+=dt;if(p.wait>(l?1:2.6)){p.wait=0;if(l){p.file=true;p.think=2}else{turnBack(p);p.dodge=0}}}
@@ -432,7 +508,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
     const rise=(p.floor??p.y)-p.y;p.y+=clamp(rise*Math.min(1,dt*9),-1.4*dt,1.4*dt);
     // The feet keep time with the ground.
     if(p.mount){p.phase=0;return}
-    if(GAIT.test(p.act))tread(p,step,dt,folk.sexes[p.look.sex]);
+    if(GAIT.test(p.act)){tread(p,step,dt,folk.sexes[p.look.sex]);if(p.mix>0&&GAIT.test(p.was))p.wasTime=p.time}
     p.phase=(GAIT.test(p.act)?p.time:p.stop??0)/c.walk.seconds;
   }
 
@@ -460,22 +536,27 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
       }
       if(m.round&&!m.round.clear){m.round.clear=true;for(let i=m.round.length;i--;){const s=m.round[i],a=apart(s);if(a){s.x=a.x;s.z=a.z}}}
       const free=apart(m);if(!free){stats.refused.stone=(stats.refused.stone??0)+1;if(g.whole){g.dead=true;return}continue}
-      m=free;const y=m.y??ground(m.x,m.z),bad=m.trusted?null:hit(m.x,m.z,y,m.room??.34);
+      m=free;let y=m.y??ground(m.x,m.z);
+      if(m.trusted){const own=g.people[n],place=footing(m,y,hit,ground)??(own.moved===undefined?own.moved=refuge(m,y,hit,ground):own.moved);if(!place){stats.refused.walls=(stats.refused.walls??0)+1;if(g.whole){g.dead=true;return}continue}m=place;y=m.y??y}
+      let bad=m.trusted?null:hit(m.x,m.z,y,m.room??.34);
+      // A child or a friend beside somebody goes round to the other side of the stone.
+      if(bad?.hitCount&&m.beside){const own=g.people[n];own.moved===undefined&&(own.moved=refuge(m,y,hit,ground,1.4));if(own.moved){m=own.moved;y=m.y;bad=null}}
       if(bad?.hitCount){stats.refused[bad.hitTag??bad.tag??'?']=(stats.refused[bad.hitTag??bad.tag??'?']??0)+1;if(g.whole){g.dead=true;return}continue}
       if(!m.trusted&&!m.front&&g.when!=='work'&&g.when!=='watch'&&shuts(m,y)){stats.refused.lane=(stats.refused.lane??0)+1;continue}
       if(m.front&&hit(m.x+Math.sin(m.yaw)*m.front,m.z+Math.cos(m.yaw)*m.front,y,m.span??.3).hitCount){if(g.whole){g.dead=true;return}continue}
       // Uneven ground would float a trough or a stool.
       if(m.front&&Math.abs(ground(m.x+Math.sin(m.yaw)*m.front,m.z+Math.cos(m.yaw)*m.front)-y)>.10){g.dead=true;return}
-      const probe={x:m.x,z:m.z};if(!m.sit&&crowded(probe,m.trusted?.45:.62))continue;
-      const p=person(lookBeside({seed:g.i*31.7+n*7.9+3,...m.who},live.map(o=>o.look)),{x:m.x,y,z:m.z,yaw:m.yaw+(m.open?away(m,y):0),post:g,member:n,act:m.act,was:m.act,base:m.act,sit:m.sit?1:0,seat:!!m.sit});
+      const probe={x:m.x,z:m.z};if(!m.sit&&crowded(probe,m.trusted?.45:.62)||people.some(o=>o.post?.story&&!o.gone&&Math.hypot(o.x-m.x,o.z-m.z)<1.05))continue; // somebody of the story has the place
+      const p=person(lookBeside(outdoors.cold&&!g.show&&!g.story?wrapUp({seed:g.i*31.7+n*7.9+3,...m.who},random(g.i*31.7+n*7.9+3),{seated:!!m.sit||/sit|squat|ground|sleep/.test(m.act),busy:g.when==='work'||!!m.front,load:(m.things?.length??0)>0}):{seed:g.i*31.7+n*7.9+3,...m.who},live.map(o=>o.look)),{x:m.x,y,z:m.z,yaw:m.yaw+(m.open?away(m,y):0),post:g,member:n,act:m.act,was:m.act,base:m.act,sit:m.sit?1:0,seat:!!m.sit});
       p.y+=m.lift??0;p.grasp=graspOf(m.things);p.things=[...p.look.things,...(m.things??[]).map(t=>folk.thing(t,p.look.sex)).filter(Boolean)];
       if(m.act==='sit'&&g.when!=='work'){const u=random(g.i*2.3+n*1.7);if(p.look.sex==='men'&&u(4)<.09)p.things=[...p.things,folk.thing('bread','men')].filter(Boolean);const a=attitude(p,u(5));if(clips(p)[a])p.act=p.was=a}
       if(m.act==='idle'){const a=stance(p,random(g.i*3.3+n*1.9)(6));if(clips(p)[a])p.act=p.was=a}
       if(m.round){
         const R=p.round={stops:m.round,i:m.from??Math.floor(random(g.i*4.1+n)(2)*m.round.length),path:null,fresh:false},S=R.stops[R.i];
         R.bears=S.freight||null;const at=burden(R,S);
-        R.left=S.wait[1]*random(g.i+n)(8);p.x=S.x;p.z=S.z;p.yaw=S.yaw;p.y=ground(p.x,p.z);p.act=p.was=p.base=at.act;carry(p,at.things);p.free=(p.look.sex==='women'?.98:1.08)*(m.pace??.88)*Math.sqrt(p.look.tall);p.speed=0;
+        R.left=S.wait[1]*(S.trade==='rite'?.5:random(g.i+n)(8));p.x=S.x;p.z=S.z;p.yaw=S.yaw;p.y=ground(p.x,p.z);p.act=p.was=p.base=at.act;carry(p,at.things);p.free=(p.look.sex==='women'?.98:1.08)*(m.pace??.88)*Math.sqrt(p.look.tall);p.speed=0;
         if(m.herd&&herds){p.herd=m.herd;herds.join(p)}
+        if(m.mount&&herds){p.mount='horse';p.act=p.was=p.base='ride';p.sit=1;p.walk=0;p.free=1.08*m.pace;p.saddle=folk.sexes[p.look.sex].feet.seat*p.look.tall-.085;herds.join(p)}
       }
       p.manner=mannerOf(p.look,{seed:g.i*3.1+n*1.7});if(!p.seat||g.when==='work')p.rate=.89+.22*random(g.i*6.7+n)(5);
       p.time=random(g.i*5.1+n)(3)*clips(p)[p.act].seconds*.9;live.push(p);people.push(p);file(p);late(p);
@@ -502,12 +583,32 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
   // A stop with `freight` hands out a load, or takes it when that is false. The
   // change is made while nobody looks: under the visitor's eyes he goes on as he came.
   const burden=(R,S)=>S.freight===undefined?S:R.bears?{...S,act:'restLoad',gait:'shoulder',things:[R.bears],take:[R.bears]}:{...S,gait:'walk',things:[],take:[]};
+  // A horseman rides his round, reins in at each stop and turns in a wide arc.
+  function stepRide(p,dt,eye){
+    const R=p.round;let want=0;
+    if(!R.path){if((R.left-=dt)<=0){const S=R.stops[R.i];R.i=(R.i+1)%R.stops.length;R.path=[...(S.via??[]),[R.stops[R.i].x,R.stops[R.i].z]]}}
+    if(R.path){
+      const [x,z]=R.path[0],last=R.path.length===1,dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),turn=wrap(Math.atan2(dx,dz)-p.yaw);
+      if(d<(last?.7:1.5)){R.path.shift();if(!R.path.length){R.path=null;const T=R.stops[R.i];R.left=T.wait[0]+(T.wait[1]-T.wait[0])*roll()}}
+      else{
+        p.spin=(p.spin??0)+clamp(clamp(turn*1.8,-1,1)-(p.spin??0),-2.4*dt,2.4*dt);p.yaw=wrap(p.yaw+p.spin*Math.min(1,p.speed)*dt);p.toward=turn;
+        const fx=Math.sin(p.yaw),fz=Math.cos(p.yaw),ex=eye.x-p.x,ez=eye.z-p.z,ahead=ex*fx+ez*fz;let clear=!(ahead>0&&ahead<4&&Math.abs(ex*fz-ez*fx)<1.1&&Math.abs(eye.y-p.y)<3);
+        around(p.x,p.z,4.4,o=>{if(o===p||o.owner===p)return;const a=(o.x-p.x)*fx+(o.z-p.z)*fz;if(a>.4&&a<4.2&&Math.abs((o.x-p.x)*fz-(o.z-p.z)*fx)<.9)clear=false});
+        want=clear?Math.min(p.free*(Math.abs(turn)>.6?.6:1),last?.5+.7*d:9):0;
+      }
+    }
+    p.speed+=clamp(want-p.speed,-2.8*dt,1.5*dt);if(want===0&&p.speed<.3)p.speed=0;else if(want>0&&p.speed<.3)p.speed=.3;
+    const step=p.speed*dt;p.x+=Math.sin(p.yaw)*step;p.z+=Math.cos(p.yaw)*step;p.phase=0;
+    p.trod=(p.trod??1)+step;if(p.trod>.2){p.trod=0;p.floor=ground(p.x,p.z)}p.y+=clamp(((p.floor??p.y)-p.y)*Math.min(1,dt*9),-1.4*dt,1.4*dt);
+  }
   let pouring=null; // who tips grain at this moment
   function stepRound(p,dt,eye){
+    if(p.mount)return stepRide(p,dt,eye);
     const R=p.round;let S=burden(R,R.stops[R.i]);
     const steer=(turn,most)=>{p.spin=(p.spin??0)+clamp(clamp(turn*3.2,-most,most)-(p.spin??0),-8*dt,8*dt);p.yaw=wrap(p.yaw+p.spin*dt)};
     if(!R.path){
       // The last centimetres, then the turn to the work.
+      if(p.gait==='run'&&p.speed>0){const step=go(p,0,dt,folk.sexes[p.look.sex]);p.x+=Math.sin(p.yaw)*step;p.z+=Math.cos(p.yaw)*step;return}
       if(p.going||p.speed>0){pace(p,0,dt,2.4);p.x+=Math.sin(p.yaw)*p.speed*dt;p.z+=Math.cos(p.yaw)*p.speed*dt;if(GAIT.test(p.act)){tread(p,p.speed*dt,dt,folk.sexes[p.look.sex]);p.phase=p.time/clips(p).walk.seconds}}
       const a=wrap(S.yaw-p.yaw);steer(a,1.9);
       if(!R.fresh&&S.grain&&p.act===S.act)pouring=p;
@@ -530,6 +631,11 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
       if(l>1.6){const k=1.5/l;x=p.x+(x-p.x)*k;z=p.z+(z-p.z)*k;const s=R.dodge/1.5,X=x-(z-p.z)*s,Z=z+(x-p.x)*s;
         if(Math.abs(s)>.01&&!hit(X,Z,p.y,.25).hitCount&&Math.abs(ground(X,Z)-p.y)<.3){x=X;z=Z}}
     }
+    if(S.trade==='rite'){
+      // In a procession each keeps his distance from the back before him.
+      const sx=Math.sin(p.yaw),sz=Math.cos(p.yaw);let gap=9;for(const o of p.post.live){const on=(o.x-p.x)*sx+(o.z-p.z)*sz;if(o!==p&&on>.1&&on<gap&&Math.abs((o.x-p.x)*sz-(o.z-p.z)*sx)<.7)gap=on}
+      slow=gap<2.6?clamp((gap-.70)/.55,0,1.2):1;if(slow<.35)slow=0;
+    }
     const dx=x-p.x,dz=z-p.z,d=Math.hypot(R.path[0][0]-p.x,R.path[0][1]-p.z);
     if(d<(last?.10:.45)){
       R.path.shift();if(R.path.length)return;
@@ -538,16 +644,16 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
     const turn=wrap(Math.atan2(dx,dz)-p.yaw),fx=Math.sin(p.yaw),fz=Math.cos(p.yaw),ex=eye.x-p.x,ez=eye.z-p.z,ahead=ex*fx+ez*fz;
     steer(turn,1.9);p.toward=turn;
     const blocked=ahead>0&&ahead<1.1&&Math.abs(ex*fz-ez*fx)<.55&&Math.abs(eye.y-p.y)<3;
-    const want=blocked||!slow||!outside(p)||Math.abs(turn)>1.1?0:Math.min(p.free*(last||Math.abs(turn)<.5?1:.7),last?.16+Math.sqrt(2.2*Math.max(0,d-.08)):9);pace(p,want,dt,blocked?2.8:1.7);if(last&&want>0&&d<1.2){p.rest=d;p.mine=false}
-    const step=Math.min(d,p.speed*dt);p.x+=Math.sin(p.yaw)*step;p.z+=Math.cos(p.yaw)*step;
+    const want=blocked||!slow||!outside(p)||Math.abs(turn)>1.1?0:Math.min(p.free*slow*(last||Math.abs(turn)<.5?1:.7),last?.16+Math.sqrt(2.2*Math.max(0,d-.08)):9),runner=p.gait==='run',way=runner?go(p,want,dt,folk.sexes[p.look.sex]):pace(p,want,dt,blocked?2.8:1.7);if(last&&want>0&&d<1.2){p.rest=d;p.mine=false}
+    const step=Math.min(d,runner?way:p.speed*dt);p.x+=Math.sin(p.yaw)*step;p.z+=Math.cos(p.yaw)*step;
     p.trod=(p.trod??1)+step;if(p.trod>.2){p.trod=0;p.floor=ground(p.x+fx*.12,p.z+fz*.12)}
     p.y+=clamp(((p.floor??p.y)-p.y)*Math.min(1,dt*9),-1.4*dt,1.4*dt);
-    if(GAIT.test(p.act)){tread(p,step,dt,folk.sexes[p.look.sex]);p.phase=p.time/clips(p).walk.seconds}
+    if(!runner&&GAIT.test(p.act)){tread(p,step,dt,folk.sexes[p.look.sex]);p.phase=p.time/clips(p).walk.seconds}
   }
   function stepPost(g,dt){
     // In company one speaks and the others attend.
     if(!g.talk||g.live.length<2)return;
-    for(const p of g.live)if(p.soon>0&&(p.soon-=dt)<=0)setAct(p,p.then);
+    for(const p of g.live)if(p.up?.at>1)p.soon=0;else if(p.soon>0&&(p.soon-=dt)<=0)setAct(p,p.then);
     g.turn-=dt;
     if(g.turn>0)return;
     g.turn=3.5+6*roll();
@@ -555,7 +661,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
     // Each notices in his own time who speaks now, looks up, and only some shift their stance for it.
     for(const p of g.live){
       const speaks=p===g.speaker;if(!speaks)p.eyes=Math.min(p.eyes,.2+.8*roll());
-      if(p.seat||p.base==='squat'||p.base==='lean'||!speaks&&p.act!=='talk'&&roll()<.5)continue;
+      if(p.seat||p.up?.at>1||p.base==='squat'||p.base==='lean'||!speaks&&p.act!=='talk'&&roll()<.5)continue;
       p.then=speaks?'talk':roll()<.42?'listen':stance(p,roll());p.soon=speaks?.05+.3*roll():.3+1.6*roll();
     }
   }
@@ -573,6 +679,43 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
     p.fidget=/Cheer|Point/.test(p.act)?9+16*roll():/Talk/.test(p.act)?5+7*roll():8+22*roll();
     const next=attitude(p,roll());if(next!==p.act)setAct(p,next);
     if(/Cheer|Point/.test(p.act))p.fidget=2.5+3*roll();
+  }
+
+  // Now and then one of those who sit gets up, stands for a while and sits down again: the only way anybody sees weight leave a bench.
+  // p.up.at: 0 he rises, 1 he stands, 2 he steps back to his place, 3 he sits down. How often is a guess.
+  const places=(u,p)=>{const k=RISE.ahead*p.look.tall*p.look.broad;return [u.x+Math.sin(u.yaw)*k,u.z+Math.cos(u.yaw)*k]};
+  function mayRise(p,eye){
+    const g=p.post,m=g.people?.[p.member];
+    if(p.base!=='sit'||g.when==='work'||g.show||g.story||p.resident||p.mix>.02||p.heed>0||!m||m.lift||m.front||!clips(p).rise||p.things.length>p.look.things.length||g.live.some(o=>o.up)||Math.hypot(p.x-eye.x,p.z-eye.z)>26)return false;
+    const s=Math.sin(p.yaw),c=Math.cos(p.yaw),[x,z]=places(p,p);
+    return [0,.18,.4].every(k=>Math.abs(ground(x+s*k,z+c*k)-p.y)<.035)&&!hit(x,z,p.y,.10).hitCount&&!hit(x+s*.2,z+c*.2,p.y,.22).hitCount&&!crowdedAt(x+s*.15,z+c*.15,p,.5)&&Math.hypot(x-eye.x,z-eye.z)>1.1&&!inFrame(x,z,.2);
+  }
+  function rises(p,dt,eye){
+    let u=p.up;const c=clips(p).rise;
+    if(!u){
+      if((p.sits=(p.sits??4+40*roll())-dt)>0)return;p.sits=20+40*roll();if(!mayRise(p,eye))return;
+      u=p.up={at:0,x:p.x,z:p.z,yaw:p.yaw,rate:p.rate};p.rate=p.look.age==='elder'?.70:p.look.age==='youth'?1.15:.92+.12*roll();
+      p.was=p.act;p.wasTime=p.time;p.act='sitRise';p.time=0;p.mix=1;p.fade=.6;p.next=null;p.hold=0;return;
+    }
+    if(u.at===0||u.at===3){
+      const back=u.at===3,own=p.act==='rise'||p.act==='sitRise';if(back)p.time=Math.max(0,p.time-dt*p.rate*.85);else p.time=Math.min(p.time,c.seconds-1e-3);
+      // The cloth of the seat gives way to that of one who stands while the seat lifts.
+      if(back?p.act==='rise'&&p.time<(RISE.cloth+.12)*c.seconds:p.act==='sitRise'&&p.time>RISE.cloth*c.seconds){p.was=p.act;p.act=back?'sitRise':'rise';p.mix=1;p.fade=.8}
+      if(own&&/^(rise|sitRise)$/.test(p.was))p.wasTime=p.time;
+      if(!back&&p.time>=c.seconds-1e-3){
+        [p.x,p.z]=places(u,p);p.act=p.was='idle';p.time=p.mix=0;p.seat=false;p.sit=0;p.base='idle';p.rate=u.rate;p.exact=true;p.feet=p.move=null;p.ease=1.2+3*roll();u.at=1;u.left=8+16*roll();
+      }else if(back&&!(p.time>0)){p.up=null;p.rate=u.rate;p.sits=25+45*roll();p.base='sit';setAct(p,attitude(p,roll()))}
+      return;
+    }
+    if(u.at===1){if(p.feet&&u.left<7)p.exact=false;if((u.left-=dt)>0||p.heed>0||p.mix>.02||p.step||p.next||p.soon>0||pressed.has(p))return;u.at=2;u.wait=0}
+    if(p.heed>0||pressed.has(p)){u.at=1;u.left=2;p.exact=false;return}
+    // Back to where he stood up, facing as he did, and then exactly into that attitude.
+    const [x,z]=places(u,p),a=wrap(u.yaw-p.yaw);p.faced=null;p.exact=true;if(p.move){p.move.over=0;p.move.wait=1}p.yaw=wrap(p.yaw+clamp(a*4,-1.4,1.4)*dt);
+    if(Math.hypot(x-p.x,z-p.z)>.013){p.step??=[x,z];return}
+    if(Math.abs(a)>.004||p.step)return;
+    if(p.act!=='idle'||!u.set){u.set=true;setAct(p,'idle',0)}p.time=0;p.hold=.2;
+    if(p.mix>0||(u.wait+=dt)<.25||p.feet?.some(f=>f.mode||f.need>.014)&&u.wait<2)return;
+    p.x=u.x;p.z=u.z;p.yaw=u.yaw;p.act=p.was='rise';p.time=c.seconds-1e-3;p.mix=0;p.seat=true;p.sit=1;p.base='sit';p.rate=p.look.age==='elder'?.72:.95+.15*roll();p.exact=false;u.at=3;
   }
 
   // Work goes now faster, now slower. With the tool down he stops for breath.
@@ -602,7 +745,7 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
       const lead=p.with??p,says=lead.mates?lead.speaks:null,talks=!!lead.mates&&(p===lead||TALKS.test(p.role));
       if(d<4.2&&to<1.7&&roll()<(busy?.35:talks?.25:p.walker?.55:.62))p.watching='visitor';
       // On the way the one who listens looks at the other more than the one who speaks. Both mind the road.
-      else if(talks&&roll()<(says===p?.45:says?.68:.2)){
+      else if(talks&&roll()<(lead.lull>0?.9:says===p?.45:says?.68:.2)){
         p.watching=says&&says!==p?says:p===lead?lead.mates.find(m=>m.with===p&&TALKS.test(m.role))??null:lead;p.eyes=says===p?.7+1.1*roll():1+2*roll();
         if(says&&says!==p&&roll()<.35){p.yes=1;p.deep=.05+.07*roll()}
       }
@@ -628,7 +771,9 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
     e=p.wantPitch-b;v=(p.pitchV??0)+W*e;p.wantPitch=b+(e+v*dt)*X;p.pitchV=((p.pitchV??0)-W*v*dt)*X;
     // Whoever listens nods now and then.
     if(p.yes>0){p.yes=Math.max(0,p.yes-dt/.9);const u=1-p.yes;p.nod=p.deep*Math.sin(u*Math.PI*2)**2*(1-.45*u)}
-    p.twist=p.wantGaze*(p.walker?.12:.26);p.gaze=p.wantGaze-p.twist;p.pitch=p.wantPitch;
+    // Into a turn the shoulders go with the head, and the hips come after.
+    const lead_=p.walker?clamp((Math.abs(p.toward??0)-.12)/.6,0,1):0;p.lead=(p.lead??0)+(lead_-(p.lead??0))*(1-Math.exp(-5*dt));
+    p.twist=p.wantGaze*(p.walker?.12+.22*p.lead:.26);p.gaze=p.wantGaze-p.twist;p.pitch=p.wantPitch;
   }
 
   // ------------------------------------------------------------------- turn
@@ -690,20 +835,20 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
     return d<5||(dx*forward.x+dz*forward.z)/d>.42;
   }
   function populate(eye,sudden){
-    const h=hour(),street=bustle.street(h);
+    const h=hour(),street=bustle.street(h)*abroad(),out=g=>!inSeason(g.days)?-1:bustle[g.when](h)*(g.story||g.show?1:turnout(g.when,g.under??=!!outdoors.under?.(g.x,g.z)));
     const jump=sudden;let budget=jump?1e9:10;
     // Posts first, so walkers find them standing.
     for(let i=Math.floor((eye.x-REACH)/50);i<=Math.floor((eye.x+REACH)/50);i++)for(let j=Math.floor((eye.z-REACH)/50);j<=Math.floor((eye.z+REACH)/50);j++)
       for(const g of postGrid.get(i*4096+j)??[]){
         if(g.live||g.dead||budget<=0)continue;
         const d=Math.hypot(g.x-eye.x,g.z-eye.z);
-        if(d>(g.reach??REACH)||g.dice>bustle[g.when](h))continue;
+        if(d>(g.reach??REACH)||g.dice>out(g))continue;
         if(!jump&&d<52&&inView(g.x,g.z,eye))continue;
         budget-=g.show?.1:1;open(g);
       }
     for(const g of posts)if(g.live){
       const d=Math.hypot(g.x-eye.x,g.z-eye.z);
-      if(d>(g.reach?g.reach+8:LEAVE)||g.dice>bustle[g.when](h)&&(jump||d>60||!inView(g.x,g.z,eye)&&d>9))close(g);
+      if(d>(g.reach?g.reach+8:LEAVE)||g.dice>out(g)&&(jump||d>60||!inView(g.x,g.z,eye)&&d>9))close(g);
     }
     // Then the streets.
     let want=0;const near=[];
@@ -744,13 +889,15 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
     dt=Math.min(dt,.1);makeRoom(dt,eye);
     for(const g of posts)if(g.live)stepPost(g,dt);
     for(const p of people){
-      if(p.walker)stepWalker(p,dt,eye);
-      if(p.round)stepRound(p,dt,eye);else if(p.post&&p.base==='idle'&&!p.resident&&!p.post.story)shift(p,dt);
+      if(p.heed>0){attend(p,dt,eye);if(p.heed<=0&&!p.walker&&!p.round&&!p.seat&&p.act==='talk')setAct(p,p.base)}
+      else if(p.walker)stepWalker(p,dt,eye);
+      else if(p.faced!=null&&p.post&&!p.round)turnFrom(p,dt);
+      if(p.heed>0){}else if(p.round)stepRound(p,dt,eye);else if(p.post&&p.base==='idle'&&!p.resident&&!p.post.story&&!(p.up?.at>1))shift(p,dt);
       const c=clips(p)[p.act];
-      if(!(p.walker||p.round)||!GAIT.test(p.act))work(p,dt,c);
+      if((!(p.walker||p.round)||!GAIT.test(p.act))&&!(p.up?.at===3))work(p,dt,c);
       blend(p,dt);
-      if(p.seat&&p.post)fidget(p,dt);
-      if(!c.loop&&p.time>c.seconds-.55)setAct(p,p.act,.02);
+      if(p.up||p.seat&&p.post)rises(p,dt,eye);if(p.seat&&p.post&&!p.up)fidget(p,dt);
+      if(!c.loop&&!p.up&&p.time>c.seconds-.55&&p.mix<.02)setAct(p,p.act,.02);
       const cloth=GAIT.test(p.act)?1:0;p.walk+=clamp(cloth-p.walk,-dt/.6,dt/.45);
       if(p.resident)followResident(p,dt);else look(p,dt,eye);
       plant(p,dt,eye);
@@ -783,6 +930,8 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
     return all;
   }
   return {people,walkers,stats,posts,shoot,inFrame,
+    /** f(x,z,people) → the seed of somebody who comes by here again, or nothing. */
+    set again(f){again=f},
     /** Who tips grain, once a frame. */
     pouring(){const p=pouring;pouring=null;return p?.shown?p:null},
     cut(){frame=null;setLens(null)},update(dt){update(dt);const eye=player();for(const r of residents)if(Math.hypot(r.person.x-eye.x,r.person.z-eye.z)<60){

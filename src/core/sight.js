@@ -1,6 +1,7 @@
 // Whether a hill or a wall hides something, without asking anew in every view.
-// What was just seen is drawn for up to four more views before the next test,
-// so an error can only show too much, never too little. What a hill hides
+// What was just seen is drawn for up to 27 more views before the next test, so
+// an error can only show too much, never too little. A batch looks again in one
+// view of four (view-rounds.js): that is about every fifth time. What a hill hides
 // stays hidden until the eye has moved (see SLACK in gl-horizon.js). What a
 // wall hides is tested each time.
 export function sight(size=256){
@@ -16,7 +17,7 @@ export function sight(size=256){
     const place=filter.place;
     if(place&&behind[i]===place)return true;
     if(filter.occluded(ball,world)){if(place&&filter.byHill)behind[i]=place;return true}
-    if(now!==undefined)until[i]=now+2+(i&3);
+    if(now!==undefined)until[i]=now+12+(5*i&15);
     return false;
   };
 }

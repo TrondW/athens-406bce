@@ -11,6 +11,7 @@ import {southeastFixtures} from '../city/civic-fixtures.js';
 import {officeFittings,prisonFittings,tholosFittings} from '../arch/office-fittings.js';
 import {councilPlan,councilWalls,buildForecourtFlight,tholosDoor,courtyardPortal} from '../arch/council.js';
 import {buildHall,hall,kitchen} from '../arch/prytaneis-hall.js';
+import {beatClay} from '../materials/mortar.js';
 import {buildKolonosBenches} from '../arch/kolonos-benches.js';
 import {furnish} from '../city/home-fittings.js';
 import {porosPlan,porosMeshes} from '../arch/poros-building.js';
@@ -23,7 +24,7 @@ import {courtGatewayPlan,courtGatewayParts} from '../arch/court-gateway.js';
 import {westernRamp} from '../arch/western-ramp.js';
 import {rampEdges,rampFoot,rampHeight,rampTop} from './way-grading.js';
 import {gatewayPlan,gatewayBosses,gatewayCrosswall,gatewayPaving,gatewayCeiling,gatewayWings,gatewayOrder,nikeRail} from '../arch/propylaea.js';
-import {gatewayRooms,lightRoom} from '../core/cella-light.js';
+import {gatewayRooms,lightRoom,westernRoom} from '../core/cella-light.js';
 import {addForecourt,tinted} from '../arch/ramp-forecourt.js';
 import {atticaGround} from './attica-ground.js';
 import {buildPnyx,pnyxEarthTint,pnyxFootfall} from '../arch/pnyx.js';
@@ -43,7 +44,11 @@ import {northWellEnabled} from '../arch/erechtheion-plan.js';
 import {cellaSolids,easternCella} from '../arch/erechtheion-cella.js';
 import {fineMetal} from '../materials/fine-metal.js';
 import {eastCeiling,eastRoom,maidenEpistyle,maidenRoom,northCeiling,northEpistyle,northReturn,northRoom,round} from '../arch/erechtheion-porches.js';
-import { erechtheionWest, westOrder, erechtheionPlan, porchColumns, maidenHeight, maidenCapitals, upperTerrace, openNorthPorch, northPortal, pandroseionGate, pandroseionPaving, oliveCurb } from '../arch/erechtheion.js';
+import {highTerrace,northCourt} from '../arch/erechtheion-terrace.js';
+import {westSolids} from '../arch/erechtheion-west-room.js';
+import {doorway} from '../arch/erechtheion-door.js';
+import {pandroseionFurniture,pandroseionWalls} from '../arch/pandroseion.js';
+import { erechtheionWest, erechtheionPlan, westOrder, porchColumns, maidenHeight, maidenCapitals, openNorthPorch, northPortal, pandroseionGate, pandroseionPaving, oliveCurb } from '../arch/erechtheion.js';
 import {southStoaPlan} from '../arch/south-stoa.js';
 import {buildSouthGallery} from '../arch/south-stoa-gallery.js';
 import {publicNotices} from '../city/civic-notices.js';
@@ -3021,7 +3026,8 @@ function buildClassicalStoa({ name, enu, bearingDeg, W, D, level, stoaPlan, room
     if (fmS) g.add(fmS);
     if (fmP) g.add(fmP);
   } else if (!plan) {
-    addRecessedPortal(g, 2.2, Math.min(3.4, colH * 0.65), 0, 0.3, -D / 2 + 0.66, 0, stone, wood, bronze);
+    // The string course and the base course of the wall stand out to .815. The leaf stands before them.
+    addRecessedPortal(g, 2.2, Math.min(3.4, colH * 0.65), 0, 0.3, -D / 2 + 0.74, 0, stone, wood, bronze);
   }
 
   // Optional projecting pedimented wings (Stoa of Zeus Eleutherios / Brauroneion Pi-plan)
@@ -3211,7 +3217,7 @@ const maidens=[['karyatid','white'],['karyatid-b','sky'],['karyatid-c','honey']]
 export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}) {
   const spec = MONUMENTS_406BCE.erechtheion;
   const plan=erechtheionPlan(spec);
-  const g = makeSiteGroup('Erechtheion', spec.enu, spec.bearingDeg, 0.5, { W: spec.W + 5.0, L: spec.L + 2.0, clearY: 0.42 });
+  const g = makeSiteGroup('Erechtheion', spec.enu, spec.bearingDeg, 0.5, { W: spec.W + 5.0, L: spec.L + 2.0, clearY: 0.42, level: spec.level });
   const pentelic = marbleMaterial({ variant: 'pentelic', tint: 0xe4d4b6 });
   const eleusinian = marbleMaterial({ variant: 'eleusinian', tint: 0x777b80, roughness: .75 });   // dark blue-grey, not black: under a blue sky a neutral stone turns navy
   const parian = marbleMaterial({ variant: 'parian', tint: 0xede1c8 });
@@ -3220,7 +3226,8 @@ export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}
   const bronze = bronzeMaterial();
   const gold = goldMaterial();
 
-  const W = spec.W, L = spec.L, H = spec.colH;
+  // L and mid: length and middle of the entablature, which lies over the columns of both fronts.
+  const W = spec.W, L = plan.order.L, mid = plan.order.z, H = spec.colH;
   const erPoros = marbleMaterial({ variant: 'poros' });
   // The walls carry their own joints (src/arch/ashlar.js), so no second grid from the shader.
   const ashlarMat = marbleMaterial({ variant: 'pentelic', tint: 0xe8d9bc, roughness: 0.72, coursing: 0.0, vertexColors: true });
@@ -3231,50 +3238,20 @@ export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}
     wall.userData.castShadow=false;
     g.add(wall);
   };
-  g.add(upperTerrace(plan,erPoros,pentelic,ashlarMat));
-  addErgonomicApproachStairs(g, {
-    lx: 0, lz: L * 0.5 + 2,
-    dirX: 0, dirZ: 1, topY: -0.76, width: 5.0, noNewels: true,
-    riserH: 0.19, treadD: 0.34, maxSteps: 36,
-    mat: pentelic, cheekMat: erPoros,
-    name: 'erechtheion-east-stairs',
-  });
+  const poros = marbleMaterial({ variant: 'poros', vertexColors: true });
+  g.add(highTerrace(plan,{poros:erPoros,marble:pentelic,paving:ashlarMat,rough:poros}),
+    northCourt(plan,{poros:erPoros,marble:pentelic,paving:ashlarMat}));
   recordMonumentAudited();
 
   // The rough core of the cella. Its faces, base and crowning band are laid by erechtheionAshlar,
   // cellaBase and erechtheionBands.
   const cellaW = W - 1.2;
-  const cellaL = L - 4.8;
+  const cellaL = plan.cella.d;
   const cellaShadowCore = marbleMaterial({ variant: 'poros', tint: 0x8c7d66, roughness: 0.90 });
-  // Reserve the west end for the open screen, and the eastern cella behind its door.
-  for (const [x0, x1, y0, y1, z0, z1] of cellaSolids(plan, H, westOrder.recess))
+  // Reserve the open room behind the west front, and the eastern cella behind its door.
+  for (const [x0, x1, y0, y1, z0, z1] of [...cellaSolids(plan, H), ...westSolids(plan, doorway, H)])
     addBox(g, x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, cellaShadowCore);
 
-  {
-    const erRnd = mulberry32(4060909);
-    // Orderly flush coplanar Pentelic paving slabs on South Erechtheion apron (`1.15m x 1.40m` running bond, uniform `y=-0.78`)
-    const floorGeos = [];
-    const floorMat = marbleMaterial({ variant: 'pentelic', tint: 0xe0d3bc, roughness: 0.88, coursing: 0.0, vertexColors: true });
-    for (let ix = 0; ix < 4; ix++) {
-      let zf=plan.cella.back;
-      const sW = 1.15;
-      while (zf < 11.55-.001) {
-        const sL=Math.min(11.55-zf,(ix%2 && zf===plan.cella.back) ? .70 : 1.40);
-        const xf = -W * 0.5 - 1.35 - ix * 1.15;
-        const [fr, fg, fb] = jitterColorRgb(erRnd, 0.035, 2);
-        floorGeos.push(tintGeo(
-          makeBoxGeo(sW, 0.14, sL, xf, -0.78, zf + sL * 0.5),
-          fr, fg, fb
-        ));
-        zf += sL;
-      }
-    }
-    const erFloor = mergeToMesh(floorGeos, floorMat, { castShadow: false, receiveShadow: true, keepVertexColors: true, name: 'erechtheion:south-paved-apron' });
-    if(erFloor){
-      Object.assign(erFloor.userData,{walkable:true,noMerge:true});
-      g.add(erFloor);
-    }
-  }
   addWall(erechtheionAshlar(plan),'cella-ashlar');
   const footing=new THREE.Mesh(cellaBase(plan),pentelic);
   footing.name='erechtheion:cella-base';
@@ -3285,7 +3262,7 @@ export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
       // The north porch and its roof hide the outer side of the north-west one.
-      erPils.push({ x: sx * (cellaW * 0.5 - 0.12), z: -1.4 + sz * (cellaL * 0.5 - 0.12), w: 0.68, d: 0.68,
+      erPils.push({ x: sx * (cellaW * 0.5 - 0.12), z: plan.cella.z + sz * (cellaL * 0.5 - 0.12), w: 0.68, d: 0.68,
         to: sx > 0 && sz < 0 ? cellaW * 0.5 : Infinity });
     }
   }
@@ -3293,16 +3270,20 @@ export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}
 
   // A Classical parapet and grille precede the later three-window wall.
   const west = erechtheionWest(cellaW, H, {
-    marble:pentelic, bronze, shade:marbleMaterial({ variant:'interior', tint:0x514237 }),
-  });
-  west.position.z = -1.4 - cellaL / 2;
+    marble:pentelic, bronze, laid:ashlarMat, wood,
+    water:marbleMaterial({variant:'interior',tint:0x16211f,roughness:.10}), clay:marbleMaterial({variant:'mudbrick',tint:0xb07f52}),
+  }, plan);
+  west.position.z = plan.cella.back;
   g.add(west);
+  // Behind it the daylight comes through the grille and the two doors.
+  lightRoom('western room of the Erechtheion',{x:g.position.x,y:g.position.y,z:g.position.z,yaw:g.rotation.y+Math.PI},
+    westernRoom(plan,{sill:H-westOrder.height+westOrder.engaged,head:H,door:doorway}));
 
   // Full Ionic Entablature: 3-fascia architrave + DARK BLUE-BLACK ELEUSINIAN FRIEZE + dentils + overhanging corona cornice
   // The courses stop round the east porch, whose ceiling lies higher than its epistyle.
   const course = (w, h, d, y, mat, inner) => {
     const room = { ...eastRoom(plan, inner), z0: plan.cella.front + .015 };
-    addRound(g, { x0: -w / 2, x1: w / 2, z0: -d / 2, z1: d / 2 }, room, H + y, h, mat);
+    addRound(g, { x0: -w / 2, x1: w / 2, z0: mid - d / 2, z1: mid + d / 2 }, room, H + y, h, mat);
   };
   // Its lowest fascia stands over the necks of the columns.
   course(W - 0.36, 0.18, L - 0.32, 0.09, pentelic, eastCeiling.inner[0]);
@@ -3315,8 +3296,8 @@ export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}
   // White marble figures, each carved by itself, pinned to the dark stone (IG I³ 476, 408/7 BCE; src/sculpt/friezes.js).
   {
     const foot=H+.603,x=(W-.48)/2+.004,z=(L-.32)/2+.004;
-    for(const [side,at,length] of [['east',{x:0,z,ry:0},W-.5],['south',{x:-x,z:0,ry:-Math.PI/2},L-.34],
-      ['west',{x:0,z:-z,ry:Math.PI},W-.5],['north',{x,z:0,ry:Math.PI/2},L-.34]])
+    for(const [side,at,length] of [['east',{x:0,z:mid+z,ry:0},W-.5],['south',{x:-x,z:mid,ry:-Math.PI/2},L-.34],
+      ['west',{x:0,z:mid-z,ry:Math.PI},W-.5],['north',{x,z:mid,ry:Math.PI/2},L-.34]])
       pinFigures({parent:g,names:erechtheionOrder[side],y:foot,...at,length});
   }
   // Continuous warm-Pentelic crowning taenia + weathered ochre/madder egg-and-dart kyma + closely spaced Ionic dentils
@@ -3326,13 +3307,13 @@ export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}
     // South & North long faces (local x = ±(W*0.5 - 0.02), z along L)
     for (let dz = -L * 0.48; dz <= L * 0.48; dz += 0.24) {
       for (const sgn of [-1, 1]) {
-        dentilGeos.push(makeBoxGeo(0.14, 0.13, 0.13, sgn * (W * 0.5 - 0.02), H + 1.31, dz));
+        dentilGeos.push(makeBoxGeo(0.14, 0.13, 0.13, sgn * (W * 0.5 - 0.02), H + 1.31, mid + dz));
       }
     }
     // East & West faces (local z = ±(L*0.5 + 0.04), x along W)
     for (let dx = -W * 0.46; dx <= W * 0.46; dx += 0.24) {
       for (const sgn of [-1, 1]) {
-        dentilGeos.push(makeBoxGeo(0.13, 0.13, 0.14, dx, H + 1.31, sgn * (L * 0.5 + 0.04)));
+        dentilGeos.push(makeBoxGeo(0.13, 0.13, 0.14, dx, H + 1.31, mid + sgn * (L * 0.5 + 0.04)));
       }
     }
     const dentilMesh = mergeToMesh(dentilGeos, pentelic, { castShadow: false, receiveShadow: true, name: 'erechtheion:main-ionic-dentils' });
@@ -3348,7 +3329,7 @@ export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}
   const eastAt=[0,3,plan.east[0][1]-1.6],northAt=[n.x,n.floor+3,n.z];
   for(const [side,rows,floor,height,at] of [['east',plan.east,0,H,eastAt],['north',n.columns,n.floor,n.height,northAt]])
     g.add(levels(at,...[['near',0],['mid',hand],['far',34]].map(([view,from])=>[porchColumns(side,rows,floor,height,pentelic,view),from])));
-  g.add(easternCella(plan,{marble:pentelic,laid:ashlarMat,wood:marbleMaterial({variant:'timber',tint:0x9a6d45}),bronze:fineMetal('bronze',{size:.028}),soot:marbleMaterial({variant:'interior',tint:0x2a2320})},levels));
+  g.add(easternCella(plan,{marble:pentelic,laid:ashlarMat,wood:marbleMaterial({variant:'timber',tint:0x9a6d45}),bronze:fineMetal('bronze',{size:.028}),gold:fineMetal('gold'),olive:marbleMaterial({variant:'timber',tint:0xab875e}),soot:marbleMaterial({variant:'interior',tint:0x2a2320})},levels));
   const porch=new THREE.Group();
   porch.position.set(n.x,n.floor,n.z);
   addSteppedCrepidoma(porch,n.w,n.d,0,3,.30,.34,pentelic);
@@ -3394,7 +3375,6 @@ export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}
     g.add(openNorthPorch(n,northSteps,npRoof,pentelic,bronze,living,marbleMaterial({variant:'poros'})));
   }
   g.add(northPortal(plan,pentelic,wood,bronze,ashlarMat));
-  addRecessedPortal(g,1.2,2.26,2.4,n.floor,plan.cella.back-.041,Math.PI,pentelic,wood,bronze);
   // Leave an open passage through the west return to the Pandroseion.
   const returnZ=n.z-n.d/2;
   const passageTop=n.floor+2.5;
@@ -3403,7 +3383,7 @@ export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}
   }
   addBox(g,.64,beam-passageTop,plan.cella.back-returnZ,n.wall-.32,
     (beam+passageTop)/2,(returnZ+plan.cella.back)/2,pentelic);
-  addBox(g,.83,.21,n.portal+.44,n.wall-.32,passageTop+.105,n.passage,parian);
+  addBox(g,.83,.215,n.portal+.44,n.wall-.32,passageTop+.1025,n.passage,parian);
 
   // South Porch of the Maidens (local -X = true SOUTH overlooking the Parthenon! Proper 6-korai porch:
   // 4 across South front + 2 flanking behind clearly visible, stepped moulded parapet, full Ionic entablature
@@ -3514,10 +3494,11 @@ export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}
   belt(.50,.10,.99,parian,false);
 
   // Pitched 3D ribbed Parian marble roof with painted blue pediments, weathered madder simas, antefixes & gilded palmette akroteria!
-  add3DTiledRoof(g, W, L, H + 1.60, 1.95, roofMat, pentelic, {
+  const mainRoof = add3DTiledRoof(g, W, L, H + 1.60, 1.95, roofMat, pentelic, {
     axis: 'Z', overhang: 0.48, antefixes: true, acroteria: true, darkRoofMat: marbleRoofRibMat, marble: true,
     polychrome: true, pedimentMedallion: false,
   });
+  mainRoof.position.z = mid;
 
   const court=new THREE.Group();
   court.name='Pandroseion';
@@ -3526,24 +3507,17 @@ export function buildErechtheion({caryatidScan,northOpening=northWellEnabled}={}
   const gateZ=plan.court.gate;
   const endZ=plan.cella.back;
   const depth=endZ-gateZ+.2;
-  const mid=endZ-depth/2;
-  addBox(court,11.49,12,depth+.08,0,-6.08,mid,erPoros,false);
+  addBox(court,11.49,12,depth+.08,0,-6.08,endZ-depth/2,erPoros,false);
   // Reconstruct a passable opening under the lintel. Bridge the raised
   // sanctuary floor to the sampled summit with individually walkable treads.
-  const approachZ = gateZ - 7.8;
+  const approachZ = gateZ - 2.4;
   const approachY = heightAt(g.position.x + Math.sin(g.rotation.y) * approachZ,
     g.position.z + Math.cos(g.rotation.y) * approachZ);
   const rise = g.position.y + plan.court.floor - approachY;
   court.add(pandroseionPaving(plan,rise,marbleMaterial({variant:'pentelic',vertexColors:true})));
-  for (const sxW of [-5.5, 5.5]) {
-    const side = Math.sign(sxW);
-    const stop=side<0?endZ:returnZ;
-    addBox(court,.48,2,stop-gateZ,sxW,1,(stop+gateZ)/2,pentelic);
-    addBox(court,.68,.18,stop-gateZ+.1,sxW,2.08,(stop+gateZ)/2,pentelic);
-  }
-  // Tie the north enclosure into the return wall beside the passage.
-  addBox(court,.35,2,.47,5.085,1,returnZ-.235,pentelic);
-  addBox(court,.31,.18,.46,5.005,2.08,returnZ-.23,pentelic);
+  g.add(pandroseionWalls(plan,poros),pandroseionFurniture(plan,{marble:pentelic,stone:poros,wood,
+    tile:marbleMaterial({variant:'terracotta',tint:0xc87d55}),
+    earth:declareFinish(new THREE.MeshStandardMaterial({name:'earth',color:0x6b5236,roughness:1}),{kind:'earth'})}));
   court.add(pandroseionGate(gateZ,pentelic));
 
   // Sacred olive of Athena (Pausanias 1.27.2). The form of the tree is imagined.
@@ -5579,6 +5553,8 @@ export function buildAgoraTholos() {
     floor:beatenEarthFloorMaterial({tint:0xb39570,dustTint:0xcdb592,dustAmount:.2,ashSmears:.05}),
     clay,braid:picture('tholos-braid',true),palmette:picture('tholos-antefix'),
   });
+  // Thompson found floors of clay (p. 59).
+  beatClay(g.getObjectByName('Tholos:floor'),0xb58e62);
   tholosDoor(g,hall.outer,{stone:dressedPoros(),boards:marbleMaterial({variant:'timber',tint:0x6d4529}),
     cedar:marbleMaterial({variant:'timber',tint:0x93613e}),bronze:bronzeMaterial(),
     pavement:marbleMaterial({variant:'poros',tint:0xc4ae91})});
@@ -6120,6 +6096,8 @@ export function buildCouncilHall(site) {
       wax:declareFinish(new THREE.MeshStandardMaterial({name:'poly:wax',color:0x4a3322,roughness:.6}),{kind:'pigment',tinted:true}),
     },
   });
+  // Clay beaten level over the cut rock of the speaking floor.
+  if(!p.old)beatClay(g.getObjectByName('Chamber:earth'),0xb08a60);
   for(const side of p.old?[1]:[-1,1]){
     addColonnadeSubRisers(g,{
       width:W,startY:-.18,edgeZ:side*(L/2+.38),dirZ:side,
@@ -6251,6 +6229,11 @@ export function buildCivicHall({ name, enu, bearingDeg, W, L, level, H = 5.8, va
     courtyardPortal(g,L/2,opening,height,{
       pavement:trim,stone:trim,bronze,boards:marbleMaterial({variant:'timber',tint:0x68462f}),cedar:wood,
     },open);
+    // An open yard has a floor of trodden earth inside its walls, not a dressed platform.
+    if(open){
+      const yard=addBox(g,W-1.5,.10,L-1.5,0,-.03,0,beatenEarthFloorMaterial({tint:0x957c5e,dustTint:0xb9a27f}),false);
+      yard.name='Civic:yard-earth';yard.userData.walkable=true;yard.userData.noMerge=true;
+    }
   } else {
     addBox(g, W, H, L, 0, H / 2, 0, stone);
     addWallArchitecturalRelief(g, W, L, H, 0.0, stone, trim, {

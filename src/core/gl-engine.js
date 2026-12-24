@@ -1,11 +1,17 @@
 import {rememberUniforms} from './uniform-memory.js';
+import {rememberLights} from './light-memory.js';
+import {sortByProgram} from './by-program.js';
+import {alike} from './alike.js';
+import {shareShaders} from './shared-shaders.js';
+import {placeSteps} from './still-matrices.js';
 import {plainFields,plainFunctions,plainUniforms} from '../world/plain-layout.js';
 import {slimLater,slimSome} from './slim-nodes.js';
 import {keepCold} from './cold-store.js';
 import {session} from './session.js';
 import {createLateShaders} from './late-shaders.js';
 import {fieldAtlas,coverSpan} from '../world/field-cover.js';
-import {greenChart,greenFunctions,greenTurf,seasonUniform} from '../world/green-ground.js';
+import {land as landYear} from '../plants/year.js';
+import {greenChart,greenFunctions,greenTurf,seasonUniform,yearSurface} from '../world/green-ground.js';
 import {rootShade} from '../world/root-shade.js';
 import {streetImpressions} from '../materials/street-impressions.js';
 import {withMeadow,meadowSurface} from '../materials/meadow.js';
@@ -28,6 +34,8 @@ import {WEATHER_UNIFORMS as weather} from './weather_system.js';
 import {POLYCHROMY_LEVEL} from '../materials/marble.js';
 import {approachTexture,originX,originZ,planSpan} from '../city/house-approaches.js';
 import {getPbrSet} from '../materials/pbr_textures.js';
+import {createRoomReach} from './room-reach.js';
+import {heightAt} from '../world/athens_heightfield.js';
 import {createGLFinishes} from '../materials/gl-finish.js';
 import {createFires} from '../materials/gl-fires.js';
 import {wallLight} from '../materials/fire-kit.js';
@@ -91,7 +99,7 @@ export function landscape(textures,origin,cliff=getPbrSet('marble_cliff_01'),pla
       arGround:{value:textures.ground},arRelief:{value:textures.relief},
       arCampScale:{value:new T.Vector2(camp.image.width/crops.image.width,camp.image.height/crops.image.height)},
       arGrass:{value:roots.map},arGrassOrigin:{value:roots.origin},arCampBounds:{value:campBounds},arTide:m.userData.tideClock,
-      arFields:{value:crops},arFootfall:{value:textures.footfall},arRoot:origin,...plainUniforms(),arSeason:seasonUniform,arWet:weather.wetness,arBounds:{value:new T.Vector3(originX,originZ,planSpan)}});
+      arFields:{value:crops},arFootfall:{value:textures.footfall},arRoot:origin,...plainUniforms(),arSeason:seasonUniform,arYear:landYear,arWet:weather.wetness,arBounds:{value:new T.Vector3(originX,originZ,planSpan)}});
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
       ${riverMaskGLSL}
       ${airTint}
@@ -299,6 +307,7 @@ ${greenFunctions}
           land=mix(land,ridge,basin);
         }
         ${hillSurface}
+        ${yearSurface}
         // Damp gravel below the high-water mark. The strandline runs
         // across the rendered slope in world metres, independent of LOD.
         float highWater=pos.y-.18-.77*drift-.29*patchTone-.12*chips;
@@ -339,7 +348,7 @@ ${greenFunctions}
         roughnessFactor=mix(.92-.032*tread,mix(.90,.98,mineral.g),cliff)-.35*arWet*(1.-.85*gtTurf);
         float rockRelief=.024*weathered.g+.078*trace-.083*joint+.21*mass+.10*shelfRock+.04*stain+.05*grain;
         // Pixel differences of a fine map turn to stripes far away.
-        rockRelief*=.8/(1.+dot(vViewPosition,vViewPosition)/64.);
+        rockRelief*=brSkin*.8/(1.+dot(vViewPosition,vViewPosition)/64.);
         float dirtRelief=gdRelief;
         dirtRelief+=beach*(.012*scatter+.019*wrack*runoff)+matRelief*(1.-beach);
         roughnessFactor-=.07*gdPrint+.051*tread+.035*moist+.046*worn;
@@ -364,6 +373,7 @@ ${greenFunctions}
         normal=normalize(normal-sign(det)*(dFdx(relief)*r+dFdy(relief)*t)/max(abs(det),1e-6));
         vec3 detail=mat3(viewMatrix)*vec3(slopeDetail.x,0.,slopeDetail.y);
         normal=normalize(normal+detail-normal*dot(normal,detail));
+        normal=normalize(normal+mat3(viewMatrix)*brTilt);
       }`).replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
       // Dry stone and dust have no clear film: without this a low sun glints
       // on every slope. Wet ground keeps its shine.
@@ -407,10 +417,11 @@ export function terraceSurface(compile,contact){
 // The same look as the highlight film, slightly gentler for walking.
 const grade={punch:.75,contrast:1.4,bloom:.082};
 
+const shadowPlace=new T.Vector3();
 export class AthensGLEngine {
   constructor({width,height,canvas,params=new URLSearchParams(location.search)}){
     this.params=params;this.width=width;this.height=height;
-    this.dateSpec={...DEFAULT_DATE_406BCE};this.time=0;this.clock={value:0};this.updates=[];
+    this.dateSpec={...DEFAULT_DATE_406BCE};this.time=0;this.clock={value:0};this.updates=[];this._turns=[];
     this.backendName='WebGL 2';this.floatingOrigin=new FloatingOrigin(512);
     this.scene=new T.Scene();this.worldRoot=new T.Group();this.worldRoot.name='athens-world-root';
     this.origin={value:this.worldRoot.position};
@@ -420,7 +431,11 @@ export class AthensGLEngine {
     this.camera.position.set(-218,128,38);
     this.scene.fog=new T.FogExp2(0x9ab3c6,.00027);
     this.renderer=new T.WebGLRenderer({canvas,powerPreference:'high-performance',antialias:false,alpha:false});
-    if(params.get('uniforms')!=='all')rememberUniforms(this.renderer.getContext());
+    if(params.get('uniforms')!=='all'){rememberUniforms(this.renderer.getContext());rememberLights(this.renderer)}
+    this.inOrder=params.get('order')==='0'?null:sortByProgram(this.renderer);
+    // One shader for single and grouped things saves 36 switches a picture, but measured no time: only on request.
+    if(params.get('alike')==='1')this.renderer.alike=alike;
+    shareShaders(this.renderer.getContext());
     this.coldStore=params.get('cold')==='0'?null:keepCold(this.renderer.getContext(),params.get('cold')==='check');
     // Asking for each program's log stalls the page until it has linked.
     // linkPrograms checks them together once the driver is done.
@@ -446,7 +461,7 @@ export class AthensGLEngine {
     if(params.get('livingshadow')!=='0')this.livingShadows=livingShadows(this.renderer,this.camera,this.sunLight,this.worldRoot);
     if(params.get('farforms')!=='0'){this.batchPass.farForms=createFarForms({made:a=>this.coldStore?.lone(a)});this.coldStore?.settle((g,n)=>this.batchPass.farForms.settled(g,n));lightenShadows(this.renderer,this.batchPass,this.camera)}
     if(params.get('sight')!=='0'&&!this.film){this.batchPass.sight=createSightTests(this.camera,this.worldRoot);this.scene.add(this.batchPass.sight.hook)}
-    this.scene.onBeforeRender=this.batchPass.beforeRender;
+    this.scene.onBeforeRender=this.batchPass.beforeRender;this.scene.onBeforeRenderSteps=this.batchPass.beforeSteps;
     this.scene.onAfterRender=this.batchPass.restore;
     this._prepareVisible=o=>{
       if(!o.isMesh||o===this.atticSky?.mesh)return;
@@ -458,7 +473,7 @@ export class AthensGLEngine {
         // count. Include the geometry as well as the object in the key.
         this._casterKey=Math.imul(this._casterKey^o.id,16777619)^o.geometry.id;
         const movingCart=o.userData.role?.moves==='cart';
-        if((!this._movingShadow||!this._liveShadow)&&(o.customDepthMaterial||o.isSkinnedMesh||o.morphTargetInfluences||movingCart)){
+        if((!this._movingShadow||!this._liveShadow)&&(o.customDepthMaterial&&!o.customDepthMaterial.userData.still||o.isSkinnedMesh||o.morphTargetInfluences||movingCart)){
           if(!o.isInstancedMesh||o.count>0||o.userData.hasShadowCaster){
             const liveCaster=o.isSkinnedMesh||o.morphTargetInfluences||movingCart||
               !!o.userData.hasShadowCaster||!!o.geometry.attributes.aCitMotion||!!o.material?.userData?.citizen;
@@ -511,8 +526,9 @@ export class AthensGLEngine {
     this._landscapeShader=this.terrain.onBeforeCompile;
     this._overcast=new T.Color();
     this.puddles=createPuddles({level:weather.puddleLevel,rain:weather.rainIntensity,origin:this.origin,clock:this.clock});
+    this._reaches=createRoomReach(heightAt,this.origin.value);
     this.finishes=createGLFinishes({textures,roomContacts,wetness:weather.wetness,origin:this.origin,clock:this.clock,
-      night:weather.nightFactor,polychromy:POLYCHROMY_LEVEL});
+      night:weather.nightFactor,polychromy:POLYCHROMY_LEVEL,reaches:o=>this._reaches(o)});
     this.fires=createFires();this.worldRoot.add(this.fires.group);
     for(const o of this.fires.meshes){this.batched.add(o);if(o.material.isShaderMaterial)this.converted.set(o,o.material);else o.receiveShadow=true}
     this.water=createGLWater({renderer,scene,camera,sun,worldRoot,sky:this.atticSky});
@@ -528,6 +544,12 @@ export class AthensGLEngine {
     if(params.get('profile')==='1')this.stats.stages={};
     console.info('[Athens] Three r'+T.REVISION+' • WebGL 2, '+gi.stats.reduce((n,r)=>n+r.probes,0)+' directional probes, '+(this.post.hdr?'FP16':'RGBA8'));
   }
+  /** Another day: {astronomicalYear,month,day,rise,set}. The hour stays. Null is the late summer of 406. */
+  setDate(spec){
+    const {localSolarHour}=this.dateSpec;
+    Object.assign(this.dateSpec,DEFAULT_DATE_406BCE,{rise:null,set:null},spec,{localSolarHour});
+    this.setSolarHour(localSolarHour);
+  }
   setSolarHour(hour){
     this.dateSpec.localSolarHour=hour;this.skyState=computeAthensSkyState(this.dateSpec);
     const {dir,altitudeDeg}=this.skyState.sun,cal=updateSkyFromSolarAltitude(dir,altitudeDeg);
@@ -535,6 +557,7 @@ export class AthensGLEngine {
     this._shadowsDirty=true;this.post?.reset();this.water?.reset();
   }
   resize(w,h){
+    this.between?.rest();
     this.width=w;this.height=h;this.camera.aspect=w/h;this.camera.updateProjectionMatrix();
     const limit=this.ultra?8294400:2073600;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,Math.sqrt(limit/(w*h))));
@@ -665,6 +688,7 @@ export class AthensGLEngine {
       camera.fov=angle;camera.quaternion.copy(saved);camera.position.copy(stood);camera.updateProjectionMatrix();
       camera.updateMatrixWorld();prepareView?.();
       this._shadowsDirty=true;this.post.reset();this.water.reset();
+      this.scene.updateMatrixWorld();
     }
   }
   _convertMesh(o,prewarm=false){
@@ -681,6 +705,13 @@ export class AthensGLEngine {
           terrace?(this._terrace??=terraceSurface(this._landscapeShader,source.aoMap)):
           source.userData.keepShader?source:this.finishes.convert(source,o,context);
         if(m!==source)slimLater(source);
+        // Only what stands in a closed room carries the light of closed rooms.
+        if(ground||street||m.userData.outdoors)m.userData.litRoom=false;
+        else if(m===source){
+          const reaches=this._reaches(o);
+          if(!this.readyMaterials.has(m))m.userData.litRoom=reaches;
+          else if(reaches&&m.userData.litRoom===false){m.userData.litRoom=true;m.needsUpdate=true}
+        }
         if(!this.readyMaterials.has(m)){
           if(this.params.get('gi')!=='0')this.gi.attach(m);
           this.daylight?.attach(m);
@@ -724,8 +755,19 @@ export class AthensGLEngine {
     const street=this.viewMode==='street',dist=street?202:680;
     const p=this.cameraTarget.copy(this.camera.position);
     // A snapped, camera-relative near map keeps filtered shadow edges still.
-    const distance=p.distanceToSquared(this.lastAnchor);
-    if(distance>(street?16:512)||this._shadowsDirty){
+    const distance=p.distanceToSquared(this.lastAnchor),pass=this.batchPass,sun=this.sunLight;
+    if(this._shadowsDirty&&pass?.aimed)pass.aim(null);
+    // A few steps on, the batches gather the casters of the map's next place
+    // over some frames (gl-batches.js). Only then the light goes there.
+    if(street&&distance>16&&distance<400&&!this._shadowsDirty&&pass?.firm){
+      if(!pass.aimed){
+        alignShadow(p,this.worldRoot.position,this.sunDir,sun.shadow.camera.right*2/sun.shadow.mapSize.x);
+        pass.aim(shadowPlace.copy(p).addScaledVector(this.sunDir,dist),p);
+      }
+      if(!pass.aimed?.ready)return;
+      sun.position.copy(pass.aimed.position);sun.target.position.copy(pass.aimed.target);this.lastAnchor.copy(pass.aimed.target);
+      this._shadowsDirty=true;
+    }else if(distance>(street?16:512)||this._shadowsDirty){
       const u=this.sunLight.shadow.camera.right*2/this.sunLight.shadow.mapSize.x;
       alignShadow(p,this.worldRoot.position,this.sunDir,u);
       this.lastAnchor.copy(p);
@@ -757,30 +799,40 @@ export class AthensGLEngine {
       if(doors)for(let i=0;i<doors.length;i++)this._shadowDoorAngles[i]=doors[i].doorOpenT??0;
     }
   }
+  /** One whole picture, at once. */
   renderFrame(dt=0,controls=null){
+    this.between?.rest();
+    const hold=this.post?.hold;if(hold)this.post.hold=false;
+    try{for(const _ of this.frameSteps(dt,controls));}finally{if(hold)this.post.hold=true}
+  }
+  /** The same in pieces (between.js). Each yield names the piece that comes next. */
+  *frameSteps(dt=0,controls=null){
     const stages=this.stats?.stages;
     const start=stages?performance.now():0;
-    this.time+=dt;this.clock.value=this.time;this.coldStore?.tend();if(session.playable)slimSome();
+    this.time+=dt;this.clock.value=this.time;this.coldStore?.tend();if(session.playable)slimSome(session.leisure?6:.15);
     if(this.floatingOrigin.update(this.camera,this.worldRoot,controls)){
       this._shadowsDirty=true;this.post.reset();this.water.reset();
     }
-    for(const f of this.updates)f(this.time,dt);
-    const rain=weather.rainIntensity.value;
+    // Each by its own name, so that between.js learns what each takes.
+    for(let i=0;i<this.updates.length;i++){this.updates[i](this.time,dt);yield this._turns[i]??='turn '+i}
+    const falls=weather.rainIntensity.value,rain=Math.max(falls,weather.overcast.value); // grey without rain dims as much
     this.sunLight.intensity=this._baseDaySunIntensity*(1-.95*rain);
     this.daylight?.update(this.sunDir,rain,this.sunLight.intensity,this.time,this.atticSky.clouds.wind);
     this.cityShadow?.update(this.renderer,this.sunDir,this.sunLight.intensity);
     this.scene.backgroundIntensity=this._baseBgIntensity*(1-.48*rain);
     if(this.atticSky.update(dt))this.skyLight?.touch();
     if(this.skyLight?.update())this.scene.environment=this.skyLight.texture;
-    this.scene.fog.density=.00027+weather.mistBoost.value*.0011+rain*.00038;
+    this.scene.fog.density=.00027+weather.mistBoost.value*.0011+falls*.00038;
     this.gi.uniforms.agDay.value.copy(this._shade).lerp(this._overcast.setRGB(.98,1.08,1.20).multiplyScalar((this._shade.r+this._shade.g+this._shade.b)*.32),.9*rain);
     this.gi.porchLight?.update(this.camera,this.worldRoot.position,this.sunLight);
+    yield 'place';
     const prepare=stages?performance.now():0;
     this.batchPass.batches.length=this.batchPass.solids.length=this.batchPass.others.length=0;
     this._movingShadow=false;
     this._liveShadow=false;
     this._casterKey=2166136261;this.livingShadows?.begin();
-    this.scene.traverseVisible(this._prepareVisible);
+    yield* placeSteps(this.scene,this._prepareVisible);
+    yield 'sun';
     if(this.lateShaders.update())this._shadowsDirty=true;
     // A mirror that made way for the shadow map goes first now.
     if(!this.water?.stats?.waiting||this._shadowsDirty)this._updateShadow();
@@ -798,11 +850,17 @@ export class AthensGLEngine {
     }
     this.movers.update(this.camera,this.worldRoot.position,dt);
     this.batchPass.projection.copy(this.camera.projectionMatrix);
+    // Everything is in its place, but for the sun, which has just been moved.
+    this.sunLight.updateMatrixWorld();this.sunLight.target.updateMatrixWorld();
+    this.scene.matrixWorldAutoUpdate=false;
     try{
+      yield 'mirror';
       const reflect=stages?performance.now():0;
-      this.water.update(dt,dt>0&&this.renderer.shadowMap.needsUpdate);
+      const busy=dt>0&&this.renderer.shadowMap.needsUpdate;
+      if(this.water.steps)yield* this.water.steps(dt,busy);else this.water.update(dt,busy);
+      yield 'picture';
       const draw=stages?performance.now():0;
-      this.post.render(dt,stages);
+      yield* this.post.renderSteps(dt,stages);this.inOrder?.(this.scene);
       if(stages){
         stages.update=prepare-start;
         stages.prepare=reflect-prepare;
@@ -812,6 +870,7 @@ export class AthensGLEngine {
         stages.actorTrianglesSkipped=this.batchPass.stats.actorTrianglesSkipped;
       }
     }finally{
+      this.scene.matrixWorldAutoUpdate=true;
       this.batchPass.restore();
     }
   }

@@ -1,9 +1,13 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {actions,cleanKeys,rebind,translation,buttons} from '../src/game/hero-controls.js';
+import {actions,cleanKeys,rebind,translation,buttons,hands} from '../src/game/hero-controls.js';
 const none=cleanKeys(null);
 test('no two actions begin with the same key or button',()=>{for(const k of ['key','pad']){const v=actions.map(a=>a[k]).filter(x=>x!==null);assert.equal(new Set(v).size,v.length)}});
 test('a taken key changes places, and both still work',()=>{
   const k=rebind(none,'key','jump','KeyE'),m=translation(k);assert.deepEqual(k.key,{jump:'KeyE',act:'Space'});assert.equal(m.get('KeyE'),'Space');assert.equal(m.get('Space'),'KeyE');
+});
+test('M opens the map as well, unless it was given to something else',()=>{
+  assert.equal(translation(none).get('KeyM'),'KeyN');assert.equal(translation(rebind(none,'key','jump','KeyM')).get('KeyM'),'Space');
+  assert.equal(translation(cleanKeys({key:hands.right,pad:{}})).get('KeyM'),'KeyC');
 });
 test('a free key takes over and the old one falls silent',()=>{const m=translation(rebind(none,'key','jump','KeyB'));assert.equal(m.get('KeyB'),'Space');assert.equal(m.get('Space'),null)});
 test('putting a key back leaves nothing changed',()=>{assert.deepEqual(rebind(rebind(none,'key','jump','KeyB'),'key','jump','Space'),none)});

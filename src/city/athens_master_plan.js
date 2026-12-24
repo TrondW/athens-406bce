@@ -437,7 +437,7 @@ function innerGatePlan(){
   const point=(a,b)=>[x+a*c+(distance+b)*s,z-a*s+(distance+b)*c];
   const [cx,cz]=point(0,0);
   const jamb=offset-towerW/2,pier=.68,depth=1.88;
-  const lane=(jamb+pier)/2,leaf=(jamb-pier)/2;
+  const lane=(jamb+pier)/2,leaf=(jamb-pier)/2,long=leaf-.105; // two of them meet in the middle
   const towers=[-offset,offset].map(x=>({x,z:0,w:towerW,d:towerD}));
   const doors=[],sides=[];
   const outer=gateFrame(gate);
@@ -452,7 +452,7 @@ function innerGatePlan(){
     sides.push({a:outer(startX,startDepth),b:end,width:1.38});
     for(const edge of [-1,1]){
       const x=side*(lane+edge*(leaf-.18));
-      doors.push({x,z:-.67+leaf/2,w:.34,d:leaf,opens:side*-edge});
+      doors.push({x,z:-.67+long/2,w:.34,d:long,opens:side*-edge});
     }
   }
   const supports=[...towers,{x:0,z:0,w:2*pier,d:depth},...doors];
@@ -494,7 +494,7 @@ function sacredGatePlan(){
     const foot=frame(flank+slope*start,start);
     const cheek=point(sign*(jamb+thick),0);
     pillars.push({x:sign*(jamb+thick/2),z:0,w:thick,d:depth});
-    doors.push({x:sign*(jamb-.18),z:-.67+jamb/2,w:.34,d:jamb,opens:-sign});
+    doors.push({x:sign*(jamb-.18),z:-.67+(jamb-.105)/2,w:.34,d:jamb-.105,opens:-sign});
     parts.push({a:foot,b:corner,width:1.38},{a:corner,b:cheek,width:1.38});
   }
   // A separate open outlet beside the north tower, with its own bank.

@@ -83,6 +83,44 @@ function stallWear(x,z){
   return best;
 }
 
+// Between the great lines people, handcarts and goats wear narrow ones. Each
+// leads somewhere: from a group of stalls to the nearest great line and to the
+// neighbours a buyer sees from it. Which of them were worn is invented.
+let links;
+function narrowWays(){
+  if(links)return links;
+  const c=civicCharts.agora,groups=[];
+  for(const s of [...marketPitches().stalls,...stripedStalls,...agoraCounters,...potteryTables]){
+    const yaw=s.rotY??s.ry,x=s.x+2.1*Math.sin(yaw),z=s.z+2.1*Math.cos(yaw);
+    if(x<c.x||x>c.x+c.w||z<c.z||z>c.z+c.d)continue;
+    const near=groups.find(g=>Math.hypot(g.x/g.n-x,g.z/g.n-z)<8);
+    if(near){near.x+=x;near.z+=z;near.n++}else groups.push({x,z,n:1});
+  }
+  const at=groups.map(g=>[g.x/g.n,g.z/g.n]),far=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),pairs=[];
+  for(const a of at){
+    let best=null,least=30;
+    for(const [,,pts] of walks)for(let i=1;i<pts.length;i++){
+      const p=pts[i-1],q=pts[i],u=q[0]-p[0],v=q[1]-p[1],t=clamp(((a[0]-p[0])*u+(a[1]-p[1])*v)/(u*u+v*v));
+      const foot=[p[0]+t*u,p[1]+t*v],d=far(a,foot);
+      if(d<least){least=d;best=foot}
+    }
+    if(best&&least>2)pairs.push([a,best]);
+    // Neighbours with nobody standing between them.
+    for(const b of at)if(a[0]<b[0]&&far(a,b)<34&&!at.some(o=>o!==a&&o!==b&&Math.max(far(a,o),far(b,o))<far(a,b)))pairs.push([a,b]);
+  }
+  links=[];
+  for(const [i,[a,b]] of pairs.entries()){
+    const d=far(a,b),n=Math.max(2,Math.round(d/2.5)),u=[(b[1]-a[1])/d,(a[0]-b[0])/d];
+    const pts=Array.from({length:n+1},(_,k)=>{
+      const t=k/n,x=a[0]+t*(b[0]-a[0]),z=a[1]+t*(b[1]-a[1]);
+      const sway=Math.sin(Math.PI*t)*Math.min(2.6,d*.10)*(2.6*(cloud(x*.09+i,z*.09-i)-.5)+.35*(i%2?1:-1));
+      return [x+u[0]*sway,z+u[1]*sway];
+    });
+    if(pts.every(([x,z])=>wallDistance(x,z)>.9))links.push([.52+.30*hash(i,7),.62+.24*hash(i,3),pts]);
+  }
+  return links;
+}
+
 // Plain distance to a line of points, with a cheap rejection per segment.
 function lineDistance(x,z,pts,reach){
   let best=reach*reach;const r=reach;
@@ -210,12 +248,12 @@ export function agoraCover(x,z){
     feet=Math.max(feet,wear*(1-step(half*.55,half*1.55,d)));
   }
   for(const [a,b,r] of trade)feet=Math.max(feet,.34*(1-step(r*.32,r*1.1,Math.hypot(x-a,z-b)+3*ragged)));
-  // Between the great lines people, handcarts and goats wear narrow ones that
-  // wind from tree to tree. Where they run is invented.
-  const strand=(k,s)=>1-step(.012,.040,Math.abs(cloud(x*s+k,z*s-2*k)-.5));
-  // They stay within the square: the green before the Painted Stoa has none.
+  // The narrow ways stay within the square: the green before the Painted Stoa has none.
   const depth=squareDepth(x,z),spared=paintedGreen(x,z);
-  feet=Math.max(feet,.86*step(1,8,depth)*(1-spared)*Math.max(strand(3.1,.034),strand(9.7,.047)));
+  if(depth>-9&&spared<1)for(const [half,wear,pts] of narrowWays()){
+    const d=lineDistance(x,z,pts,2.6);
+    if(d<2.6)feet=Math.max(feet,wear*(1-spared)*(1-step(half*.5,half*1.9,d+.5*ragged)));
+  }
   feet=Math.max(feet,.95*(1-step(2.7,4.7,stallWear(x,z)+1.2*ragged)));
   // Buyers stand and handcarts wait in a wider belt. It is thin, never bare.
   feet=Math.max(feet,.55*(1-step(3.6,8,stallWear(x,z)+3.4*ragged)));

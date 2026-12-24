@@ -136,17 +136,62 @@ const mapQueue = [];
 const maxActiveMaps = 4;
 let activeMaps = 0;
 
-async function decodeMap(url, kind) {
+// Two hundred files come down at once on a first visit, and now and then a
+// connection breaks off half way. Ask again before giving up; a file that is
+// not there is not asked for twice.
+export async function fetchPicture(url, get = fetch, pause = 700) {
+  for (let turn = 1; ; turn++) {
+    let missing = false;
+    try {
+      const res = await get(url, turn > 1 ? { cache: 'reload' } : undefined);
+      if (res.ok) return await res.blob();
+      missing = res.status < 500 && res.status !== 429 && res.status !== 408;
+      throw new Error('HTTP ' + res.status);
+    } catch (error) {
+      if (missing || turn === 4) throw error;
+      await new Promise(resolve => setTimeout(resolve, pause * 2 ** (turn - 1)));
+    }
+  }
+}
+
+/** Waits for `ask()`. If nothing has come after `limit` ms it asks once more, and the first answer counts. */
+export function patient(ask, limit = 12000) {
+  return new Promise((resolve, reject) => {
+    let open = 0, timer;
+    const go = again => {
+      open++;
+      ask(again).then(v => { clearTimeout(timer); resolve(v); }, e => { if (!--open) { clearTimeout(timer); reject(e); } });
+    };
+    go(false);
+    timer = setTimeout(go, limit, true);
+  });
+}
+// A request can also hang without an end. Then the city goes on with the
+// stand-in, and the picture takes its place whenever it comes.
+const PATIENCE = 12000;
+
+async function decodeMap(url, kind, late) {
   if (activeMaps < maxActiveMaps) activeMaps++;
   else await new Promise(resolve => mapQueue.push(resolve));
+  let holds = true;
+  const leave = () => {
+    if (!holds) return;
+    holds = false;
+    // Hand the reserved slot directly to the oldest waiter on either
+    // success or failure, including image construction and resize errors.
+    const next = mapQueue.shift();
+    if (next) next();
+    else activeMaps--;
+  };
+  const enough = setTimeout(() => { leave(); late?.(); }, 2 * PATIENCE);
   try {
     // Copies already at the sampled size. A blob decodes off the main thread
     // and the upload copies it. An image element was decoded a second time by
     // its first upload, up to a quarter of a second each.
     if (url.startsWith(WEB_BASE) && typeof createImageBitmap === 'function') {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const source = await createImageBitmap(await res.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+      const plain = (file, options) => fetch(file, { ...options, cache: 'no-store' });
+      const source = await patient(async again => createImageBitmap(await fetchPicture(url, again ? plain : undefined),
+        { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), PATIENCE);
       return { source, flipY: false };
     }
     const img = new Image();
@@ -164,11 +209,8 @@ async function decodeMap(url, kind) {
     if (source === img) await img.decode?.();
     return { source, flipY: source === img };
   } finally {
-    // Hand the reserved slot directly to the oldest waiter on either
-    // success or failure, including image construction and resize errors.
-    const next = mapQueue.shift();
-    if (next) next();
-    else activeMaps--;
+    clearTimeout(enough);
+    leave();
   }
 }
 
@@ -184,24 +226,23 @@ function loadTexTracked([url, original], kind, isColor) {
   const tex = new THREE.Texture(getPlaceholder(kind));
   configureTexture(tex, isColor, 1, 1);
 
-  const first = decodeMap(url, kind);
-  const done = (original ? first.catch(() => decodeMap(original, kind)) : first).then(({source, flipY}) => {
-    tex.flipY = flipY;
-    tex.image = source;
-    tex.needsUpdate = true;
-    const clones = _clonesByBase.get(tex);
-    if (clones) {
-      for (const cl of clones) {
-        cl.flipY = flipY;
-        cl.image = source;
-        cl.needsUpdate = true;
-      }
+  let goOn;
+  const waited = new Promise(resolve => { goOn = () => { console.warn(`[pbr_textures] Still waiting for ${url}`); resolve(tex); }; });
+  const first = decodeMap(url, kind, goOn);
+  const come = (original ? first.catch(() => decodeMap(original, kind, goOn)) : first).then(({source, flipY}) => {
+    // The stand-in may be with the graphics card already, and storage there keeps its size.
+    for (const t of [tex, ...(_clonesByBase.get(tex) ?? [])]) {
+      t.dispose();
+      t.flipY = flipY;
+      t.image = source;
+      t.needsUpdate = true;
     }
     return tex;
   }, err => {
     console.warn(`[pbr_textures] Failed to load ${original ?? url}:`, err?.message || err);
     return tex;
   });
+  const done = Promise.race([come, waited]);
 
   return { tex, done };
 }

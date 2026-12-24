@@ -1,5 +1,6 @@
 // Keep ground contact, broken limestone and late summer oat clumps on
 // the actual curtain alignment. The dry verge is an interpretation.
+import {grows} from '../plants/year.js';
 import {declareFinish} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {THEMISTOCLEAN_WALL_RING as ring,HISTORIC_GATES,LONG_WALLS,gatePlan,gateClosure,wallTowers,
@@ -320,7 +321,7 @@ export function marginClumps(name,{grass=[],stone,herb,mallow},reach){
     group.add(mesh);
   }
   const oats=declareFinish(new T.MeshLambertNodeMaterial({name:'outer-verge-foliage',vertexColors:true,side:T.DoubleSide}),{kind:'leaf'});
-  oats.userData.groundFlora=true;
+  grows(oats,'grass').userData.groundFlora=true;
   if(mallow){
     add('wall-grass',grass,yardHerb('grass'),oats,true);
     add('silver-herbs',herb,yardHerb('sage'),oats,true);

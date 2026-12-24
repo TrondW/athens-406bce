@@ -9,6 +9,7 @@ import {ANCIENT_ROADS,LONG_WALLS,distToPolylineWithTangent,isCivicOrWaterExclude
 import {nearFieldPath} from '../city/field-paths.js';
 import {clearSacredWayPlants} from '../city/sacred-way.js';
 import {clearCampPlants} from '../city/long-wall-camp.js';
+import {lyceumBuilt} from '../city/lyceum-plan.js';
 import {atticaGround} from './attica-ground.js';
 import {onTilledLand} from './tilled-land.js';
 import {onFieldWay} from './field-ways.js';
@@ -57,7 +58,7 @@ function stand(i,j,soil,clearGround){
     const px=x+c*u-s*v,pz=z+s*u+c*v;
     if(Math.max(Math.abs(px),Math.abs(pz))>3850||isCivicOrWaterExcluded(px,pz,1)||
        roads.some(r=>distToPolylineWithTangent(px,pz,r.pts).dist<2.6+.5*roadWidthAt(r,px,pz))||
-       nearFieldPath(px,pz,1.6)||onTilledLand(px,pz,2)||onFieldWay(px,pz,.8)||barriers.some(w=>distToPolylineWithTangent(px,pz,w).dist<5))continue;
+       nearFieldPath(px,pz,1.6)||onTilledLand(px,pz,2)||onFieldWay(px,pz,.8)||lyceumBuilt(px,pz,.6)||barriers.some(w=>distToPolylineWithTangent(px,pz,w).dist<5))continue;
     const y=ground(px,pz);
     if(!Number.isFinite(y)||y<.65)continue;
     const size=vigor*(1-.46*(a*a+b*b))*rng.range(.72,1.27);
@@ -90,7 +91,8 @@ export function pastureScrub(soil,clearGround,material){
   mesh.count=0;
   const cache=new Map(),view=new Frustum(),cameraPos=new Vector3();
   const matrix=new Matrix4(),scale=new Vector3(),bound=new Sphere(undefined,1.9);
-  function select(camera,shadow,projection=camera.projectionMatrix,terrain){
+  function select(camera,shadow,projection=camera.projectionMatrix,terrain,ease){
+    if(ease?.keep)return;
     matrix.copy(mesh.matrixWorld).invert();
     cameraPos.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(matrix);
     matrix.multiplyMatrices(projection,camera.matrixWorldInverse).multiply(mesh.matrixWorld);

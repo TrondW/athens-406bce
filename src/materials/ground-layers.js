@@ -4,7 +4,7 @@
 // slope, wear, shade and shelter. The pattern is conjectural: nobody recorded
 // the open ground of 406 BCE. The rock is the hard grey Acropolis limestone
 // (Higgins & Higgins, A Geological Companion to Greece and the Aegean, 1996).
-import {DataArrayTexture,LinearFilter,LinearMipmapLinearFilter,RepeatWrapping,RGBAFormat,RGFormat,SRGBColorSpace} from 'three';
+import {DataArrayTexture,InstancedBufferAttribute,LinearFilter,LinearMipmapLinearFilter,RepeatWrapping,RGBAFormat,RGFormat,SRGBColorSpace} from 'three';
 
 const size=1024,count=6;
 async function pixels(name){
@@ -32,6 +32,13 @@ export async function groundArrays(){
 }
 
 export const groundLayerFunctions=/* glsl */`
+// Cubic between texels, so that the slope of what is read has no steps.
+vec4 gdSmooth(sampler2D map,vec2 at,float lod){
+  vec2 size=vec2(textureSize(map,int(lod))),q=at*size-.5,f=fract(q),f2=f*f,f3=f2*f;q-=f;
+  vec2 a=(1.-3.*f+3.*f2-f3)/6.,b=(4.-6.*f2+3.*f3)/6.,d=f3/6.,c=1.-a-b-d,l=a+b,r=c+d;
+  vec2 u=(q+b/l-.5)/size,v=(q+d/r+1.5)/size;
+  return (textureLod(map,u,lod)*l.x+textureLod(map,vec2(v.x,u.y),lod)*r.x)*l.y+(textureLod(map,vec2(u.x,v.y),lod)*l.x+textureLod(map,v,lod)*r.x)*r.y;
+}
 uniform mediump sampler2DArray arGround,arRelief;
 // One surface at a real size in metres. Two shifted copies trade places from
 // patch to patch, so the photograph never repeats in a visible grid.
@@ -137,11 +144,83 @@ vec4 gdLitter(vec2 p,float size,vec4 odds,float px,out float near_){
   near_=(1.-smoothstep(0.,.012+px,d))*keep;
   return vec4(c,(1.-smoothstep(-.5*px,.6*px+.0006,d))*keep);
 }
+// Hard limestone breaks along planes. Each cell of a loose lattice is one broken
+// face: a lean of its own, a tone of its own, the distance to the next face and
+// the way across to it.
+vec4 gdFracture(vec3 q,out float tone,out vec3 across){
+  vec3 base=floor(q-.5),lean=vec3(0.),first=vec3(0.),second=vec3(1.);float one=9.,two=9.;tone=0.;
+  for(int i=0;i<8;i++){
+    vec3 c=base+vec3(i&1,(i>>1)&1,(i>>2)&1);
+    vec3 h=fract(sin(vec3(dot(c,vec3(127.1,311.7,74.7)),dot(c,vec3(269.5,183.3,246.1)),dot(c,vec3(113.5,271.9,124.6))))*43758.5453);
+    vec3 to=q-c-.5-.62*(h-.5);float d=dot(to,to);
+    if(d<one){two=one;second=first;one=d;first=to;lean=h.yzx-.5;tone=h.x-.5;}else if(d<two){two=d;second=to;}
+  }
+  across=first-second;
+  return vec4(lean,sqrt(two)-sqrt(one));
+}
 `;
 
 // Needs p, n, pos, town, cliff, chart, zone, agora, civic, summit, tread, walked, fringe, moist,
 // turf, newLeaf, parched, drift, seam, patchTone, marks and useLevel in scope.
+// Crowns of hills whose limestone lies bare though they are nearly level: middle
+// and half axes. On the Areopagus the council sat on the naked rock, beside
+// two unhewn stones for the accuser and the accused (Pausanias 1.28.5).
+export const hillCrowns=[[-311,-102,66,54]];
+export const onCrown=(x,z)=>Math.max(0,...hillCrowns.map(([u,v,a,b])=>{const t=Math.min(1,Math.max(0,(Math.hypot((x-u)/a,(z-v)/b)-.5)/.5));return 1-t*t*(3-2*t)}));
 export const groundLayers=/* glsl */`
+  // Loose boulders and crags share this material. They carry an instance colour,
+  // the ground does not (bareRock below). No turf or soil lies on them, only
+  // rock, and its fine grain is felt as a dull skin and not as beads.
+  vec3 brTilt=vec3(0.);float brSkin=1.,brSide=cliff*(1.-summit);
+  #if defined(USE_COLOR)&&!defined(ATTIC_TERRACE)
+    cliff=1.;summit=0.;
+    float brTop=smoothstep(.45,.80,n.y);
+    // The beds are seen from the side. A top drawn from them would be all streaks.
+    vec3 brScan=texture2D(arCliff,p*.13).rgb;float brCrack=texture2D(arCracks,p*.13).r;
+    vec3 brFlat=mix(vec3(.300,.262,.212),vec3(.455,.412,.350),ahNoise(p*1.7+pos.y))*mix(vec3(1.),clamp(brScan/brightness,vec3(.3),vec3(1.7)),.7)*(.72+.28*brCrack);
+    rock=mix(rock,brFlat,brTop);clay=0.;moist*=.3;
+    weathered=vec3(mix(1.,weathered.g,.22*(1.-brTop)));grain=mix(.47,grain,.25*(1.-brTop));trace=mix(.5,trace,.45*(1.-brTop));
+    joint=mix(joint,.7*(1.-brCrack),brTop);mass=mix(mass,.5,brTop);shelfRock*=1.-brTop;stain*=1.-brTop;
+    // Lichen on what faces the sky.
+    float brSpot=smoothstep(.50,.66,ahNoise(p*3.1)*.6+.4*ahNoise(p*9.7+3.));
+    rock=mix(rock,vec3(.235,.235,.185),.40*brSpot*(.35+.65*brTop));
+    brSide=1.-brTop;
+  #endif
+  #ifndef ATTIC_TERRACE
+    // Within some thirty paces: broad flat beds with steep joints, their edges
+    // chipped, and hairlines that come and go. The faces hardly differ in tone:
+    // with more of it, or a closed net of lines, the rock looks like a mosaic.
+    // The steep ground has the same face, or it would show as another stone between the crags.
+    float brNear=(1.-smoothstep(18.,34.,length(vViewPosition)))*smoothstep(.25,.75,cliff);
+    if(brNear>.01){
+      vec2 brAlong=vec2(p.x+.7*p.y,pos.y);
+      vec3 brAt=vec3(pos.x*.46,bed*1.30,pos.z*.46)+.30*vec3(ahNoise(p*.9+.5*pos.y),.55*ahNoise(p*.9+7.),ahNoise(p*.9-.5*pos.y))
+        +.055*vec3(ahNoise(brAlong*7.),.55*ahNoise(brAlong*7.+3.),ahNoise(brAlong*7.+6.))+.022*vec3(ahNoise(brAlong*23.),.55*ahNoise(brAlong*23.+5.),ahNoise(brAlong*23.+9.));
+      float brT,brS,brPx=length(fwidth(brAt));
+      vec3 brOver,brLess;vec4 brBig=gdFracture(brAt,brT,brOver),brSmall=gdFracture(brAt*2.9+11.,brS,brLess);
+      // A joint that runs nearly level with the face would open into a black blot.
+      brOver=normalize(brOver*vec3(.46,1.30,.46));float brCut=dot(brOver,n);brCut=smoothstep(.30,.70,sqrt(max(0.,1.-brCut*brCut)));
+      float brFine=brNear*(1.-smoothstep(.08,.30,brPx)),brSome=smoothstep(.36,.60,ahNoise(p*.71+1.3*pos.y));
+      float brGap=(1.-smoothstep(.003,.022+1.5*brPx,brBig.w))*brSome*brCut;
+      float brHair=(1.-smoothstep(.004,.030+3.*brPx,brSmall.w))*brFine*.45*brSome*smoothstep(.45,.60,ahNoise(brAlong*1.7+5.));
+      vec3 brStone=mix(vec3(.385,.345,.290),vec3(.500,.455,.390),mass)*(.86+.28*grain)*(.80+.40*ahNoise(p*5.3+4.1*pos.y));
+      rock=mix(rock,brStone,brNear*.86*brSide);
+      rock*=1.+brNear*(.10*brT+.05*brS*brFine);
+      rock*=1.-brNear*(.52*brGap+.36*brHair);
+      brTilt=brNear*(.34*brBig.xyz+.13*brFine*brSmall.xyz);
+      brSkin=1.-.86*brNear;
+    }
+  #endif
+  // From here on these only raise the relief. The grain of a rock face is a dull
+  // skin: at full depth every pixel became a bead. The two coarse mips would
+  // show their texels as flat squares.
+  // The broad map swells a face by the metre, 9 cm to a texel: read straight,
+  // each texel is a flat facet with an edge in the light.
+  if(cliff>.02){
+    mass=mix(mass,gdSmooth(arKarst,vec2(pos.x+.51*pos.z,bed)*.022,0.).g,cliff);
+    shelfRock=mix(shelfRock,smoothstep(.40,.56,gdSmooth(arKarst,vec2((pos.x+.7*pos.z)*.017,bed*.23),5.).g),cliff);
+  }
+  weathered=mix(weathered,vec3(1.),.9*cliff);grain=mix(grain,.47,.92*cliff);trace=mix(trace,.5,cliff);stain=mix(stain,.5,cliff);
   vec2 gdDx=dFdx(p),gdDy=dFdy(p);
   float gdRange=length(vViewPosition),gdSteep=1.-n.y;
   vec4 gdPatch=gdPatches(p);
@@ -208,6 +287,25 @@ export const groundLayers=/* glsl */`
     bit=gdLitter(p+7.,.71,vec4(.10,.10+.75*smoothstep(.30,.7,lush.x),.16+.75*smoothstep(.30,.7,lush.x),.17+.75*smoothstep(.30,.7,lush.x)),px,foot);
     gdTop.rgb=mix(gdTop.rgb*(1.-.35*foot*fall),bit.rgb,bit.a*fall);
   }
+  // Seen from above, a steep cut has hardly any picture on it: a few texels are
+  // drawn out into bristles. There the soil is taken from the side instead,
+  // with stones and pale marl showing in the cut.
+  // A bank one cell wide shares its corners with level ground, so the smooth
+  // normal says little. Ask the drawn face itself.
+  vec3 gdFace=normalize(cross(dFdx(pos),dFdy(pos)));
+  float gdCut=max(smoothstep(.13,.30,gdSteep+.06*(gdNear-.5)),smoothstep(.20,.36,1.-abs(gdFace.y)+.06*(gdNear-.5)))*(1.-cliff)*(1.-summit);
+  if(gdCut>.01){
+    bool gdEast=abs(gdFace.x)>abs(gdFace.z);vec2 q=gdEast?vec2(p.y,pos.y):vec2(p.x,pos.y),qx=dFdx(q),qy=dFdy(q),lie,none;
+    vec4 bank=gdTake(0.,q,2.9,.31,gdPick,qx,qy,lie),stones=gdTake(1.,q,2.1,2.24,gdPick+3.7,qx,qy,none);
+    bank.rgb*=mix(vec3(.74,.69,.66),vec3(.86,.84,.82),smoothstep(.36,.64,gdMix));
+    // Dry marl is pale and even: the ochre of the level soil would stand out as grains of maize.
+    bank.rgb=mix(bank.rgb,mix(vec3(dot(bank.rgb,vec3(.35,.5,.15))),vec3(.215,.178,.132),.45)*vec3(1.10,1.,.86),.62);
+    float g=gdOver(.30+.25*(gdMid-.5),stones.a,bank.a);
+    bank.rgb=mix(bank.rgb,stones.rgb*vec3(2.35,2.2,2.0)+vec3(.045,.032,.019),g);lie=mix(lie,none,g);
+    gdTop=mix(gdTop,bank,gdCut);
+    // A lean along the cut is a lean of the ground's own axis there.
+    gdLean=mix(gdLean,gdEast?vec2(0.,lie.x):vec2(lie.x,0.),gdCut);
+  }
   land=gdTop.rgb;
   land*=gdBreak(p,gdPatch,gdRange,gdDx,gdDy);
   // Bedrock. The beds dip a little and break off in steps, so rock shows as
@@ -218,8 +316,10 @@ export const groundLayers=/* glsl */`
   float gdStep=gdBed/1.18+.8*(gdWide-.5),gdRiser=fract(gdStep),gdRung=floor(gdStep);
   float gdCrag=ahNoise(p*.061+vec2(1.7*gdRung,.9*gdRung))*.62+.38*ahNoise(p*.23+vec2(5.*gdRung));
   float gdHill=1.-smoothstep(980.,1350.,length(p-vec2(-100.,-160.)));
-  float gdRock=smoothstep(.030,.13,gdSteep)*gdHill*(1.-.9*tread)*(1.-summit)*(1.-cliff)*(1.-smoothstep(.02,.16,chart.r+chart.g));
-  gdRock*=smoothstep(.56,.66,gdCrag+.42*smoothstep(.05,.30,gdSteep)-.06);
+  float gdCrown=0.;${hillCrowns.map(([x,z,a,b])=>`gdCrown=max(gdCrown,1.-smoothstep(.50,1.,length((p-vec2(${x.toFixed(1)},${z.toFixed(1)}))/vec2(${a.toFixed(1)},${b.toFixed(1)}))));`).join('')}
+  float gdBald=gdSteep+.10*gdCrown*smoothstep(.004,.012,gdSteep); // level ground holds its soil even up there
+  float gdRock=smoothstep(.030,.13,gdBald)*gdHill*(1.-.9*tread)*(1.-summit)*(1.-cliff)*(1.-smoothstep(.02,.16,chart.r+chart.g));
+  gdRock*=smoothstep(.56,.66,gdCrag+.42*smoothstep(.05,.30,gdBald)+.16*gdCrown-.06);
   vec2 gdRise=vec2(dFdx(pos.y),dFdy(pos.y));
   if(gdRock>.01){
     vec4 lime=gdTake(2.,p+vec2(.8*pos.y,1.7*pos.y),3.9,.7,gdPick+1.3,
@@ -268,7 +368,10 @@ export const summitRock=/* glsl */`
   float srBed=srCut*(1.-smoothstep(-srSoft,srSoft,srEdge)),srLip=srCut*(1.-smoothstep(.0,.05+srSoft,abs(srEdge+.02)));
   // Broken beds, a hand high, instead of an even net of cracks.
   float srRise=ahNoise(p*vec2(.19,.27)+vec2(3.*gdMid,17.))+.38*ahNoise(p*.83+9.)+.14*ahNoise(p*2.9+3.);
-  float srStep=srRise*4.2,srFace=smoothstep(.80,.97,fract(srStep))*(1.-.75*srBed)*(1.-smoothstep(.15,.5,fwidth(srStep)));
+  float srStep=srRise*4.2,srFrac=fract(srStep),srSpan=fwidth(srStep);
+  // The bed ends in a short slope, never in a jump: a jump falls between two
+  // pixels and draws a dotted line. It breaks off here and there.
+  float srFace=smoothstep(.74,.93,srFrac)*(1.-smoothstep(max(.94,1.-2.5*srSpan)-.04,1.,srFrac))*(1.-.75*srBed)*(1.-smoothstep(.06,.22,srSpan))*smoothstep(.38,.60,ahNoise(p*.9+vec2(7.*floor(srStep),51.)));
   // A few long joints, open and filled with earth, running with the hill.
   vec2 srJ=mat2(.92,-.39,.39,.92)*p+vec2(.9,.55)*(gdMid+.5*srWarp);
   float srJoint=abs(ahNoise(srJ*vec2(.11,.62)+40.)-.5),srWide=.003+.012*gdNear;
@@ -302,3 +405,9 @@ export const summitRock=/* glsl */`
   ledge=outcrop*srNearby*(-.05*srFace-.02*srJoint-.022*srBed);
   matRelief*=1.-outcrop;turf*=1.-outcrop;
 `;
+
+/** Marks the instances of a rock mesh for the landscape material: bare stone all round. */
+export function bareRock(mesh){
+  if(mesh.isInstancedMesh&&!mesh.instanceColor)mesh.instanceColor=new InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count*3).fill(1),3);
+  return mesh;
+}

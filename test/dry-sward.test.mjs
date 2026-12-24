@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {grassChart,createGrassField,N,CELL,RADIUS} from '../src/plants/grass-field.js';
+import {grassChart,createGrassField,tiled,N,CELL,RADIUS} from '../src/plants/grass-field.js';
 import {grassGround} from '../src/plants/grass-ground.js';
 import {ANCIENT_ROADS,ANCIENT_STREAMS} from '../src/city/athens_master_plan.js';
 import {onSeason,seasonNow,setSeason} from '../src/world/green-ground.js';
-import {Group,Vector3} from 'three';
+import {Frustum,Group,InstancedBufferGeometry,Matrix4,Mesh,MeshBasicMaterial,PerspectiveCamera,Sphere,Vector3} from 'three';
 
 test('the sward chart follows the eye and never leaves grass from another place',()=>{
   const chart=grassChart((x,z,out)=>{out[0]=x*.1;out[1]=.5;out[3]=1});
@@ -54,7 +54,8 @@ test('the tall rings and the cropped turf share one chart and stay inside a fixe
   for(let i=0;i<400&&!field.chart.settled;i++)field.update(camera,i/60,1/60,()=>0);
   field.update(camera,9,1/60,()=>0);
   let calls=0,tris=0;
-  for(const m of field.group.children)if(m.visible){calls++;tris+=m.geometry.instanceCount*m.geometry.index.count/3}
+  for(const c of field.tiles)if(c.on){calls++;tris+=c.n*c.g.index.count/3}
+  assert.ok(field.group.children.length===7&&field.group.children.every(m=>m.visible),'one object a ring');
   // Full cover on every side. The turf lies in many small tiles, of which the
   // camera sees about a third, and thin ground
   // draws only the tufts that stand.
@@ -62,4 +63,29 @@ test('the tall rings and the cropped turf share one chart and stay inside a fixe
   assert.ok(tris<6e6,tris+' triangles before culling');
   camera.position.y=200;field.update(camera,9,1/60,()=>0);
   assert.equal(field.group.visible,false);
+});
+
+test('one object draws all the tiles of its ring that the camera sees, the nearest first',()=>{
+  const root=new Group(),origin={value:new Vector3()};root.position.set(-512,0,-512);root.updateMatrixWorld(true);
+  const mesh=new Mesh(new InstancedBufferGeometry(),new MeshBasicMaterial());mesh.geometry.setIndex([0,1,2]);mesh.geometry.boundingSphere=new Sphere(new Vector3(5,0,5),7.2);root.add(mesh);
+  const tiles=[];for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++)tiles.push({x:512+a*10,y:2,z:512+b*10,n:10+a+7*(b+3),on:!(a===1&&b===-2)});
+  tiled(mesh,tiles);
+  const camera=new PerspectiveCamera(50,16/9,.1,300);camera.position.set(3,3.6,3);camera.rotation.y=.4;camera.updateMatrixWorld();
+  const map={modelViewMatrix:{addr:'view',cache:[1]},modelMatrix:{addr:'world',cache:[1]}},drawn=[];let view,world;
+  const gl={TRIANGLES:4,UNSIGNED_INT:1,UNSIGNED_SHORT:2,uniformMatrix4fv:(at,_,m)=>{if(at==='view')view=[...m];else world=[...m]},drawElementsInstanced:(mode,n,type,at,k)=>drawn.push({view,world,k})};
+  const renderer={getContext:()=>gl,info:{update(){}},properties:{get:()=>({currentProgram:{getUniforms:()=>({map})}})}};
+  mesh.onBeforeRender(renderer,null,camera,mesh.geometry);
+  drawn.push({world:[...mesh.matrixWorld.elements],k:mesh.geometry.instanceCount,view:new Matrix4().multiplyMatrices(camera.matrixWorldInverse,mesh.matrixWorld).elements});
+  mesh.onAfterRender(renderer,null,camera,mesh.geometry,mesh.material);
+  // By hand: every tile whose ball touches the picture, each once.
+  const eye=new Frustum().setFromProjectionMatrix(new Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  const want=tiles.filter(t=>t.on&&eye.intersectsSphere(new Sphere(new Vector3(t.x-507,2,t.z-507),7.2)));
+  assert.ok(want.length>8&&want.length<40);assert.deepEqual(drawn.map(d=>d.k).sort(),want.map(t=>t.n).sort());
+  for(const d of drawn){
+    const t=tiles.find(t=>t.n===d.k&&t.x-512===d.world[12]&&t.z-512===d.world[14]);assert.ok(t);
+    const v=new Matrix4().multiplyMatrices(camera.matrixWorldInverse,new Matrix4().makeTranslation(t.x-512,2,t.z-512)).elements;
+    for(let i=0;i<16;i++)assert.ok(Math.abs(v[i]-d.view[i])<1e-4);
+  }
+  const far=drawn.map(d=>Math.hypot(d.world[12]+5-3,d.world[14]+5-3));for(let i=1;i<far.length;i++)assert.ok(far[i]>=far[i-1]-1e-6);
+  assert.ok(Number.isNaN(map.modelViewMatrix.cache[0])&&Number.isNaN(map.modelMatrix.cache[0]),'the renderer sets its own again');
 });

@@ -4,6 +4,7 @@
 // rectified fits to the published restoration. See docs/RECONSTRUCTION.md.
 import {clayFloorMaterial} from '../materials/mortar.js';
 import {declareFinish,declareWare} from '../materials/finish.js';
+import {grows} from '../plants/year.js';
 import {Group,Mesh,MeshStandardNodeMaterial,Color,Float32BufferAttribute,DoubleSide} from 'three/webgpu';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {yardHerb} from './yard-herbs.js';
@@ -111,8 +112,10 @@ function colliders(i,floorY,minY,maxY){
 }
 // The beaten floor under a visitor inside one of the four houses, or null.
 let floors;
+let corner;
 export function northFloor(x,z,ground){
-  const [X,Z]=housePoint(0,0),c=Math.cos(blockYaw),s=Math.sin(blockYaw),dx=x-X,dz=z-Z;
+  corner??=[...housePoint(0,0),Math.cos(blockYaw),Math.sin(blockYaw)];
+  const c=corner[2],s=corner[3],dx=x-corner[0],dz=z-corner[1];
   const u=dx*c-dz*s,v=dx*s+dz*c;
   if(u<=0||u>=22||v<=0||v>=23)return null;
   floors??=northBases(ground).map(b=>b.floorY);
@@ -327,8 +330,8 @@ export function buildNorthBlock(ground){
         .translate(a+(random()-.5)*.39,heights[i]-.023,b+(random()-.5)*.36));
     }
   });
-  const herbs=new Mesh(mergeGeometries(plants),declareFinish(new MeshStandardNodeMaterial({
-    name:'areopagus-grass',vertexColors:true,side:DoubleSide,roughness:.88}),{kind:'leaf'}));
+  const herbs=new Mesh(mergeGeometries(plants),grows(declareFinish(new MeshStandardNodeMaterial({
+    name:'areopagus-grass',vertexColors:true,side:DoubleSide,roughness:.88}),{kind:'leaf'}),'grass'));
   herbs.name='areopagus-court-herbs';herbs.userData.streetDetailMaxDist=55;
   herbs.receiveShadow=true;group.add(herbs);
   for(const [name,b] of layers){

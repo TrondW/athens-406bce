@@ -10,6 +10,7 @@ import {chamferBox} from '../arch/geom.js';
 import {gatePlan} from './athens_master_plan.js';
 import {stoneFaces,coreWidth} from './kerameikos-stone.js';
 import {courtTower} from './kerameikos-gates.js';
+import {gateLeaves,gateOf,hang,roadLeaf} from './gate-leaves.js';
 
 // tops: height of the two towers. stone: how far the masonry goes up them.
 // roofs: over each tower. hall: what crosses the passage.
@@ -156,9 +157,10 @@ export function roadGate(gs,mats,{quadG,triG,beamBetweenG,boxG,merge,hipRoof,sad
     post.geometry.computeVertexNormals();
   }
   // The leaves stand open against the towers, on the city side.
-  const leaf=gw*.42;
+  // They hang on their pivots, apart from the masonry, and are shut at dusk.
+  const {x:hinge,length}=roadLeaf(gw),leaf=length+.02,gate=gateOf(id),pivots=[],bottoms=[];
   for(const a of [-1,1]){
-    const x=a*(gw*.48-.12),z=.1+leaf/2,by=Math.max(rel(x,.1),rel(x,.1+leaf))+.27,h=head-.2-by,boards=Math.round(leaf/.3);
+    const from=g.children.length,x=a*hinge,z=.1+leaf/2,by=Math.max(rel(x,.1),rel(x,.1+leaf))+.27,h=head-.2-by,boards=Math.round(leaf/.3);
     for(let i=0;i<boards;i++)box(wood,.1,h+.03*Math.sin(i*4),leaf/boards-.012,x,by+h/2,.1+(i+.5)*leaf/boards);
     for(const f of [.12,.5,.87]){
       box(wood,.09,.22,leaf-.05,x+a*.085,by+h*f,z,false);
@@ -168,7 +170,9 @@ export function roadGate(gs,mats,{quadG,triG,beamBetweenG,boxG,merge,hipRoof,sad
     box(wood,.16,h+.3,.16,x,by+h/2-.05,.12,false);
     put(new T.CylinderGeometry(.13,.15,.08,12),bronze,x,by-.05,.12,false);
     put(new T.TorusGeometry(.12,.022,6,16).rotateY(Math.PI/2),bronze,x-a*.12,by+1.2,.1+leaf*.86,false);
+    pivots.push(hang(g,from,gate.leaves[(a+1)/2]));bottoms.push(by);
   }
+  const leaves=gateLeaves(gate,pivots,{wood,bottoms});
   const limestone=stone.finish(id,mats.limestone);limestone.name='gate-foot:'+id;
-  return {group:g,limestone,audit:{id,worstCornerGap:+gap.toFixed(3),hasThreshold:true,bollards:4,pivotSockets:2}};
+  return {group:g,leaves,limestone,audit:{id,worstCornerGap:+gap.toFixed(3),hasThreshold:true,bollards:4,pivotSockets:2}};
 }

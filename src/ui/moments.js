@@ -1,7 +1,15 @@
-// Three quiet things to do: look at a view, sit down and let the day go by,
-// and look closely at an object. The visitor's interface owns one of these
-// and asks it each quarter second what is within reach.
+// What can be done here. Everything that E can mean is weighed in one place:
+// the people of the story, what his own life offers, a horse, a door, an
+// object, a seat, a view, a label. One of them is named on the screen, and E
+// does it. E held, or R, opens the few other things that are possible.
+// Below that, three quiet things themselves: looking at a view, sitting down
+// while the day goes by, and looking closely at an object.
+import {thumb} from './thumb.js';
 import {h} from './experience.js';
+import {keyName,meaning} from '../game/hero-controls.js';
+import {screen} from '../life/hud/priority.js';
+import {Chooser,others} from '../life/hud/choose.js';
+import {cue} from '../life/hud/cues.js';
 import {outlooks,outlookById} from '../data/outlooks.js';
 import {objects} from '../data/objects.js';
 import {publicPlaces,siteThings} from '../city/public-places.js';
@@ -9,6 +17,8 @@ import {summitSeats} from '../world/summit-votives.js';
 import {seatFrame,seatLevels,seats as rows} from '../arch/kolonos-benches.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {heightAt} from '../world/athens_heightfield.js';
+const plain=name=>name.replace(/^(The|A|An) /,m=>m.toLowerCase()),cap=t=>t[0].toUpperCase()+t.slice(1);
+const doorName=n=>!n?'the door':/^(the|a) /i.test(n)?plain(n):'the door';
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),mix=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 const yawOf=degrees=>-degrees*Math.PI/180;
@@ -26,47 +36,130 @@ export function seats(){
   return benches=out.map(([x,z,yaw,eye])=>({x,z,yaw,eye}));
 }
 
+const HOLD=.34;
+// Let go of every key, but keep the mouse where it is.
+const drop=w=>{if(w._dropKeys)w._dropKeys();else w.suspendInput();w.velocity?.set?.(0,0,0)};
+// Somebody on the other side of a house wall is nobody to talk to. Whoever the
+// story sends him to is never held back by this: better a word through a wall
+// than an errand that cannot go on.
+const PEOPLE=/^(greet|ask|meet|book|dues|tour):/;
+export function walled(xp,o,at){
+  if(o.errand||!PEOPLE.test(o.id)||!xp.collision?.raycastCameraArm)return false;
+  const {x,y,z}=xp.walker.worldPos,dx=at[0]-x,dz=at[1]-z,d=Math.hypot(dx,dz);if(d<1.1)return false;
+  // From his eyes toward the other's, and stopped short of him: he may lean on a wall himself.
+  const k=(d-.6)/d;return xp.collision.raycastCameraArm(x,y,z,x+dx*k,y,z+dz*k,.04)<.985;
+}
 export class Moments{
   constructor(xp){
-    this.xp=xp;this.near=null;this.view=null;this.seat=null;this.object=null;
-    this.prompt=h('button.prompt',{hidden:true,onclick:()=>this.act()});
+    this.xp=xp;this.near=null;this.view=null;this.seat=null;this.object=null;this.chooser=new Chooser();this.held=null;this.still=0;
+    this.prompt=h('button.prompt',{hidden:true});
+    // A finger that stays down asks for the other things, as a held key does.
+    const off=thumb(this.prompt,()=>this.act(),{wait:()=>this.near?.more?.length>0,held:()=>this.choose(),ms:HOLD*1000});
+    // A window that is left lets go of everything, and does nothing by it.
+    addEventListener('blur',()=>{this.held=this.early=null;off();this.prompt.classList.remove('down')});
+    this.nothing=h('i.nothing',{hidden:true,'aria-hidden':'true'});
+    this.options=h('div.choice',{hidden:true,role:'menu','aria-label':'What else can be done'});
     this.words=h('div.view-words',{hidden:true,role:'status'});
     this.dayClock=h('div.day-clock',{hidden:true});
-    xp.root.append(this.prompt,this.words,this.dayClock);
+    xp.root.append(this.prompt,this.nothing,this.options,this.words,this.dayClock);
+    // The list of benches is made behind the title, not at his first step.
+    if(typeof document!=='undefined')(globalThis.requestIdleCallback??(f=>setTimeout(f,400)))(()=>{try{seats();this._warm=true}catch{}});
+    // The walker asks here first. A door is still its own affair.
+    const w=xp.walker,own=w.interact?.bind(w);if(own)w.interact=()=>{
+      if(this.press())return;
+      // The walker remembers a press too. One memory is enough, or a door would open and shut again.
+      own();if(w._actBufferTimer>0)w._actBufferTimer=0;else this.early=null;
+    };
   }
-  // What could be done here: a thing in front of the eyes comes first.
+
+  // ---- what E means ----
+  _gather(){
+    const xp=this.xp,w=xp.walker,{x,z}=w.worldPos,d=w.lookDir,c=this.chooser;c.look(x,z,d.x,d.z);
+    // The horse and the ladder both speak through the man: each is a thing of its own here.
+    const his=w.hero?.offer,horse=his&&w.hero.horse?.offer===his;
+    if(his)c.put(horse?{id:'horse',kind:'horse',text:his,name:'',act:()=>w.hero.act()}:{id:'climb',kind:'climb',sign:'ladder',text:his,name:'',act:()=>w.hero.act()},/ stand$/.test(his)?1.1:.45);
+    if(w.hero?.horse?.ridden)return;
+    xp.game?.offers((at,r,make,bias,round)=>c.see(at,r,()=>{const o=make();if(!o||walled(xp,o,at))return null;o.kind='game';return o},bias,round));
+    const learning=!xp.hint.hidden;
+    for(const o of objects)c.see(o.at,o.reach,()=>({id:'object:'+o.id,kind:'object',text:'Look closely',title:o.name,name:'',act:()=>this.openObject(o)}));
+    if(!learning)for(const b of seats())if(Math.abs(b.x-x)<2.8&&Math.abs(b.z-z)<2.8)c.see([b.x,b.z],2.3,()=>({id:'seat:'+b.x+b.z,kind:'seat',text:'Sit down',name:'',act:()=>this.sit(b)}),-.15);
+    if(!learning)for(const o of outlooks){const r=Math.hypot(o.at[0]-x,o.at[1]-z);if(r<o.r)c.put({id:'view:'+o.id,kind:'view',text:'Look at the view',name:'',act:()=>this.show(o)},1.5)}
+    const t=this.target=w.getLookTarget();
+    if(t?.kind==='door'&&t.dist<3.4)c.put({id:'door:'+t.id,kind:'door',text:t.isOpen?'Close':'Open',name:doorName(t.name),act:()=>this._door()},.25+t.dist/3.4*.6);
+    // A name on the screen, or a long look at something, brings its label within reach.
+    const p=this._label();if(p&&(!xp.arrival.hidden||this.still>1.6&&t?.kind==='landmark'))c.put(this._reading(p),2);
+  }
+  // While the name of a place is on the screen, its label is the one meant.
+  // None on his own ground, and none for what a wall hides from him.
+  _label(){const t=this.target,xp=this.xp;if(xp._own?.())return null;const p=!xp.arrival.hidden&&!xp.arrival.classList.contains('out')&&xp.near||(t?.kind==='landmark'&&xp.labelFor(t))||xp.near;return p&&(!xp.sees||xp.sees(p))?p:null}
+  _reading(p){return {id:'label',kind:'label',text:'Read the label',title:p.name,name:'',act:()=>this.xp.openLabel(p)}}
+  _door(){const w=this.xp.walker;this.passing=true;try{w._onInteract?.(w.worldPos,w.lookDir)}finally{this.passing=false}}
+  // Some eight times a second while he walks.
   notice(){
-    const xp=this.xp,w=xp.walker,{x,z}=w.worldPos,d=w.lookDir,l=Math.hypot(d.x,d.z)||1;let best=null,score=9;
-    const offer=xp.game?.offer();
-    if(offer)best={kind:'game',o:offer,text:offer.text,name:offer.name};
-    else if(!this.object&&!this.seat){
-      for(const o of objects){
-        const dx=o.at[0]-x,dz=o.at[1]-z,r=Math.hypot(dx,dz);if(r>o.reach)continue;
-        const off=Math.acos(Math.max(-1,Math.min(1,(dx*d.x+dz*d.z)/l/(r||1))));if(off>.62&&r>1.2)continue;
-        const s=r/o.reach+off*1.6;if(s<score){score=s;best={kind:'object',o,text:'Look closely',name:o.name}}
-      }
-      const learning=!xp.hint.hidden;
-      if(!best&&!learning)for(const b of seats()){
-        const dx=b.x-x,dz=b.z-z,r=Math.hypot(dx,dz);if(r>2.3)continue;
-        best={kind:'seat',o:b,text:'Sit down',name:'and let the day go by'};break;
-      }
-      if(!best&&!learning)for(const o of outlooks)if(Math.hypot(o.at[0]-x,o.at[1]-z)<o.r){best={kind:'view',o,text:'Look',name:o.name};break}
-    }
+    const xp=this.xp,w=xp.walker,v=w.velocity;
+    this.still=v&&Math.hypot(v.x,v.z)>.25?0:this.still+.1;
+    if(this.object||this.seat||this.choosing||xp.labelPlace)this.near=this.chooser.now=null;
+    else{this._gather();this.near=this.chooser.pick(xp.t)}
+    // Pressed a moment too early: it counts now.
+    if(this.early!=null&&this.near){const ok=xp.t-this.early<=.12;this.early=null;if(ok)return void this.press()}
     if(xp.touch.on&&this.prompt.parentNode!==xp.touch.pad)xp.touch.pad.append(this.prompt);
-    const key=best&&best.kind+(best.o.id??best.o.x);
-    if(key===this.key)return;this.key=key;this.near=best;
-    this.prompt.hidden=!best;
-    if(best)this.prompt.replaceChildren(...[!xp.touch.on&&h('kbd',null,best.kind==='game'?w.activeInputDevice==='gamepad'?'X':'E':w.activeInputDevice==='gamepad'?'▲':'X'),h('strong',null,best.text),h('span',null,best.name)].filter(Boolean));
+    const n=screen.lull?null:this.near,dev=w.activeInputDevice==='gamepad'?'g':'k',key=n?n.id+n.text+n.name+dev+xp.touch.on:null;
+    if(key===this.key)return;const other=this.key===null;this.key=key;
+    if(!n){this.prompt.classList.add('gone');return}
+    this.prompt.hidden=false;this.prompt.classList.remove('gone');
+    this.prompt.replaceChildren(...[!xp.touch.on&&h('kbd',null,keyName(dev==='g'?'X':'E')),n.sign&&h('i.sign.'+n.sign,{'aria-hidden':'true'}),h('strong',null,n.text+(n.name?' '+n.name:'')),n.title&&h('span',null,n.title),n.more?.length&&h('i.more',{'aria-label':'Hold for more'})].filter(Boolean));
+    if(other&&!document.body.classList.contains('still')){this.prompt.classList.remove('in');void this.prompt.offsetWidth;this.prompt.classList.add('in')}
   }
+  /** E went down. Things with more to them wait to see whether it is held. */
+  press(){
+    if(this.passing)return false;
+    if(this.xp.t-(this.shut??-1)<.3)return true;
+    if(this.view)return false;
+    if(this.xp.labelPlace||this.object){this.xp.closeLabel();this.closeObject();return true}
+    if(this.seat){this.stand();return true}
+    // What is on the screen is what E does. With nothing there, he looks again at once.
+    if(!this.near){this._gather();this.near=this.chooser.pick(this.xp.t)}
+    const n=this.near;if(!n){this.early=this.xp.t;this.xp.game?.pressed?.();return false}
+    if(n.more?.length&&this.xp.settings.holds!=='toggle'){this.held={t:0};this.prompt.classList.add('down');cue(this.xp.audio,'touch');return true}
+    return this.act();
+  }
+  /** Heard, but there is nothing here: a short line that closes. */
+  _nothing(){const e=this.nothing;e.hidden=false;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');this.xp.walker.knock?.(0,.07,18)}
+  _down(){const w=this.xp.walker;return w._codes?.has('KeyE')||w._codes?.has('KeyF')||!!w._prevPadButtons?.[w.pads?.act]}
   act(){
-    const n=this.near;
+    const n=this.near;this.held=null;
     if(this.object)return this.closeObject(),true;
     if(!n)return false;
-    this.prompt.hidden=true;this.key=null;
-    if(n.kind==='game'){this.near=null;return n.o.act(),true}
-    if(n.kind==='object')this.openObject(n.o);else if(n.kind==='seat')this.sit(n.o);else this.show(n.o);
+    this.prompt.hidden=true;this.prompt.classList.remove('down');this.key=null;this.near=this.chooser.now=null;
+    cue(this.xp.audio,n.kind==='door'?'wood':'touch');this.xp.walker.knock?.(0,.22,28);
+    n.act();return true;
+  }
+
+  /** In words, for looking about. */
+  reachable(){const n=this.near;return [n&&n.text+(n.name?' '+n.name:'')+(n.title?': '+n.title:''),...others(n,this.chooser.within).map(o=>o.text)].filter(Boolean)}
+
+  // ---- the other things ----
+  /** R, or E held: at most five, to choose with keys, stick or finger. */
+  choose(){
+    const xp=this.xp;this.held=null;this.prompt.classList.remove('down');xp.coach?.did('more');if(xp.modal||xp.map.isOpen||!xp.walker.active||xp.walker.hero?.horse?.ridden)return false;
+    if(!this.near)this._gather();
+    const first=this.near,p=this._label(),g=xp.game;
+    const list=others(first,this.chooser.within,[g?.on&&g.quests.tracked&&{text:g._boy&&!g._inside?'Ask Mikon the way':'Ask somebody the way',act:()=>g.ask()},g?.on&&g.quests.tracked&&g.quests.step(g.quests.tracked)?.skip&&{text:'Let the long road pass',act:()=>g.skipRoad()},p&&!xp.labelPlace&&this._reading(p)]);
+    if(!list.length)return false;
+    this.choosing=list;this.chosen=0;this.back=null;xp.mode='choice';drop(xp.walker);
+    this.options.replaceChildren(h('small',null,first?.title??(first?.name?cap(first.name.replace(/^to /,'')):'Here')),...list.map((o,i)=>h('button',{role:'menuitem',onclick:()=>this.take(i),onpointerenter:()=>this._mark(i)},!xp.touch.on&&xp.walker.activeInputDevice!=='gamepad'&&h('kbd',null,i+1),o.text)));
+    this.options.hidden=false;this.prompt.hidden=true;this.key=null;this._mark(0);cue(xp.audio,'cloth');return true;
+  }
+  _mark(i){const all=[...this.options.querySelectorAll('button')];this.chosen=(i+all.length)%all.length;all.forEach((b,k)=>b.classList.toggle('on',k===this.chosen));all[this.chosen].focus({preventScroll:true})}
+  endChoice(){if(!this.choosing)return;this.choosing=null;this.shut=this.xp.t;this.options.hidden=true;if(this.xp.mode==='choice')this.xp.mode=null;document.activeElement?.blur?.();drop(this.xp.walker)}
+  take(i){const o=this.choosing?.[i];if(!o)return;this.endChoice();cue(this.xp.audio,'touch');this.xp.walker.knock?.(0,.22,28);o.act()}
+  choiceKey(e){
+    const c=meaning(e.code),n=/^Digit([1-5])$/.exec(c)?.[1];if(e.repeat&&!/^Arrow/.test(c))return true;e.preventDefault?.();
+    if(n)this.take(n-1);else if(c==='ArrowDown'||c==='KeyS'||c==='Tab')this._mark(this.chosen+1);else if(c==='ArrowUp'||c==='KeyW')this._mark(this.chosen-1);
+    else if(['Enter','Space','KeyE'].includes(c))this.take(this.chosen);else if(['Escape','KeyR','KeyQ'].includes(c))this.endChoice();
     return true;
   }
+  choicePad(act){if(act==='map_next')this._mark(this.chosen+1);else if(act==='map_prev')this._mark(this.chosen-1);else if(act==='map_confirm')this.take(this.chosen);else if(act==='close_modal'||act==='menu')this.endChoice();return true}
 
   // ---- a view, with moving light ----
   show(o,done){
@@ -134,7 +227,7 @@ export class Moments{
     const list=h('ul',null,...o.links.map(([t,u])=>h('li',null,h('a',{href:u,target:'_blank',rel:'noopener'},t))),...(o.cite??[]).map(t=>h('li',null,t)));
     xp.label.replaceChildren(h('header',null,h('h2',null,o.name),h('p.date',null,o.date)),row('What it is',o.is),row('What you see here',o.here),row('Where it is now',o.now),
       list.childElementCount?h('details',null,h('summary',null,'Sources'),list):'',
-      h('footer',null,h('button',{onclick:()=>this.closeObject()},h('kbd',null,'X'),'Close')));
+      h('footer',null,h('button',{onclick:()=>this.closeObject()},!xp.touch.on&&h('kbd',null,keyName(w.activeInputDevice==='gamepad'?'X':'E')),'Close')));
     xp.label.hidden=false;xp.label.scrollTop=0;xp.root.classList.add('reading-label');xp.arrival.hidden=true;w.releasePointerLock();
     // Turn to it, a little to one side so that the label does not hide it.
     const dx=o.at[0]-w.worldPos.x,dz=o.at[1]-w.worldPos.z,r=Math.max(.8,Math.hypot(dx,dz)),wide=innerWidth>820;
@@ -159,6 +252,8 @@ export class Moments{
 
   // Called each frame after the walker has placed the camera.
   update(dt){
+    if(this.early!=null){if(this.xp.t-this.early>.12){this.early=null;this._nothing()}else if(!this.xp.modal&&!this.near){this._gather();if(this.chooser.pick(this.xp.t))this.notice()}}
+    if(this.held){if(!this._down())this.act();else if((this.held.t+=dt)>HOLD)this.choose()||this.act()}
     if(this.view)return this._view(dt);
     if(this.seat)this._seat(dt);
     if(this.object)this._object(dt);

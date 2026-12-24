@@ -2,6 +2,7 @@ import { session } from '../core/session.js';
 import {householdPebbles} from './household-pebbles.js';
 import {greekTable} from '../world/greek-table.js';
 import {declareRole} from '../core/roles.js';
+import {grows,hangFruit} from '../plants/year.js';
 import {declareFinish,IRON} from '../materials/finish.js';
 import {kitMaterial} from '../world/sanctuary-surface.js';
 import {courtFloors,paved,LOWER} from './court-floors.js';
@@ -4294,11 +4295,11 @@ function createSharedInteriorMaterials() {
     oliveGreen:new THREE.MeshStandardNodeMaterial({
       color:species.olive.leaf[4],roughness:.72,vertexColors:true,side:THREE.DoubleSide,
     }),
-    grapeLeafCard:declareFinish(new THREE.MeshStandardNodeMaterial({
+    grapeLeafCard:declareFinish(grows(new THREE.MeshStandardNodeMaterial({
       name:'grape-leaf',map:grapeLeafMap(),color:species.vine.leaf[3],alphaTest:.35,roughness:.87,
       vertexColors:true,side:THREE.DoubleSide,
-    }),{kind:'leaf',vine:true}),
-    grapeFruit:new THREE.MeshStandardNodeMaterial({color:species.vine.grape[1],vertexColors:true,roughness:.64}),
+    }),'vine'),{kind:'leaf',vine:true}),
+    grapeFruit:hangFruit(new THREE.MeshStandardNodeMaterial({color:species.vine.grape[1],vertexColors:true,roughness:.64}),'vine'),
     wovenWicker: craft.wovenWicker,
     windowLightShaft: craft.windowLightShaft,
     courtyardSunShaft: craft.courtyardSunShaft,
@@ -7584,7 +7585,7 @@ export class AthensInteriorStreamer {
     let nearestDist = Infinity;
     let insideBuilding = null;
     const activeLights = [];
-    const daylight=windowDaylight(SKY_UNIFORMS.dayFactor.value,WEATHER_UNIFORMS.rainIntensity.value);
+    const daylight=windowDaylight(SKY_UNIFORMS.dayFactor.value,Math.max(WEATHER_UNIFORMS.rainIntensity.value,WEATHER_UNIFORMS.overcast.value));
 
     for (let i = 0; i < this.entries.length; i++) {
       const e = this.entries[i];

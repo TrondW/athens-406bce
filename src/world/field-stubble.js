@@ -2,6 +2,7 @@ import {BufferGeometry,Color,DoubleSide,Float32BufferAttribute,InstancedMesh,
   MeshStandardMaterial,Object3D} from 'three';
 import {scrubShape,scrubPatch,scrubSurface} from './basin-scrub.js';
 import {atticaGround} from './attica-ground.js';
+import {grows} from '../plants/year.js';
 import {RNG} from '../core/rng.js';
 import {clearSacredWayPlants} from '../city/sacred-way.js';
 import {onAcropolisWalk} from './way-grading.js';
@@ -112,7 +113,7 @@ export function fieldStubble(core,vacant){
   let scrub;
   const material=new MeshStandardMaterial({vertexColors:true,side:DoubleSide,roughness:.93,...scrubSurface()});
   material.name='Attic stubble';
-  material.userData.groundFlora=material.userData.meadowWind=true;
+  grows(material,'field').userData.groundFlora=material.userData.meadowWind=true;
   const pose=new Object3D(),tone=new Color();
   function plant(roots,tile){
     if(!roots.length)return;

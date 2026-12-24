@@ -1,7 +1,7 @@
 // Three uploads instance arrays while traversing the render list. Select
 // them once per view at the scene hook, after world transforms have settled.
 // A reflected camera must never supply the prefix for the following eye pass.
-import {Box3,BufferGeometry,DynamicDrawUsage,Frustum,Matrix4,Sphere} from 'three';
+import {Box3,BufferGeometry,DynamicDrawUsage,Frustum,Matrix4,Sphere,Vector3} from 'three';
 import {distantHouseGeometry} from '../city/hewn-house.js';
 import {filterStaticInstances,selectForGL} from '../world/tree-batches.js';
 import {shaftSource} from '../arch/temple-distance.js';
@@ -13,6 +13,7 @@ import {sparseRuns} from './gl-sparse-runs.js';
 import {frontageRuns,pavingRuns,sectionBounds,streetRuns,terrainRuns} from './gl-sections.js';
 import {reducedSheet} from '../living/surface-tier.js';
 import {roleOf} from './roles.js';
+import {viewRounds} from './view-rounds.js';
 
 // A renderer-only alternative for an immutable batch. Use the full
 // geometry for visibility bounds, collisions, exports and reflections.
@@ -241,8 +242,33 @@ export function createBatchPass(sun,eye) {
     return count;
   }
   const stats={hidden:0,emptyBatches:0,triangles:0,instances:0,actorTrianglesSkipped:0};
-  let pending=false,hasEye=false;
+  let pending=false,hasEye=false,byLand=false;const calm=viewRounds();
+  // Lists that a reflection lent to its batches, and what it left out.
+  const lent=[],unseen=[],MIRROR={mirror:true},EASE={};
+  // Where the light's map stands. A batch holds the casters for one such place,
+  // so that the map can be drawn anew without choosing for it. Before the map
+  // follows the walker, the batches collect the casters of its next place, a
+  // quarter of them in each frame (aim), and only then it moves.
+  const light={place:1,seen:new Matrix4(),now:new Matrix4(),next:new Matrix4()},next={owner:null,projectionMatrix:new Matrix4(),matrixWorldInverse:new Matrix4(),coordinateSystem:0,reversedDepth:false,frustum:new Frustum(),position:new Vector3(),target:new Vector3(),step:0,ready:false};
+  let aimed=null;
+  function unmirror(){
+    for(const s of lent)s.back();for(const m of unseen)m.visible=true;
+    lent.length=unseen.length=0;
+  }
   const pass={
+    steady:globalThis.location?.search?.includes('steady=0')!==true,calm,
+    firm:false,get aimed(){return aimed},
+    /** Prepares the light's map for its next place, given the light and its target there. Without them: forget it. */
+    aim(position,target){
+      // Half of them may hold the casters of a place that is given up.
+      if(aimed)light.place++;
+      aimed=null;if(!position||!pass.steady)return null;
+      const was=[sun.position.clone(),sun.target.position.clone()],place=(p,t)=>{sun.position.copy(p);sun.target.position.copy(t);sun.updateMatrixWorld();sun.target.updateMatrixWorld();sun.shadow.updateMatrices(sun)};
+      place(position,target);const c=sun.shadow.camera;
+      next.owner=c;next.projectionMatrix.copy(c.projectionMatrix);next.matrixWorldInverse.copy(c.matrixWorldInverse);next.coordinateSystem=c.coordinateSystem;next.reversedDepth=c.reversedDepth;
+      next.frustum.copy(sun.shadow.getFrustum());next.position.copy(position);next.target.copy(target);next.step=0;next.ready=false;light.next.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse);
+      place(...was);light.place++;return aimed=next;
+    },
     batches,solids,others,exterior,stats,terrain:null,projection:eye.projectionMatrix.clone(),
     // The survey runs after temporal jitter and solid visibility have been
     // restored. Only it pays for a set of the last primary pass's meshes.
@@ -256,6 +282,7 @@ export function createBatchPass(sun,eye) {
       };
     },
     restore(){
+      if(lent.length||unseen.length)unmirror();
       if(!pending)return;
       for(const m of hidden)m.visible=true;
       for(const [mesh,count] of beforeCount)mesh.count=count;
@@ -268,22 +295,42 @@ export function createBatchPass(sun,eye) {
       }
       pending=false;
     },
-    beforeRender(renderer,_scene,camera){
+    beforeRender(renderer,scene,camera){for(const _ of pass.beforeSteps(renderer,scene,camera));},
+    /** The same in pieces, see between.js. */
+    *beforeSteps(renderer,_scene,camera){
       const primary=camera===eye;
       // A cancelled draw may not have reached the scene's after hook.
       // An empty draw from the previous angle must not mask the next one.
+      if(lent.length||unseen.length)unmirror();
       if(primary&&pending)pass.restore();
       const view=primary?eyeView:reflectionView;
       const update=primary&&sun.castShadow&&renderer.shadowMap.enabled&&
         (renderer.shadowMap.needsUpdate||renderer.shadowMap.autoUpdate);
       if(update)sun.shadow.updateMatrices(sun);
-      const shadow=update?sun.shadow.camera:null;
-      const terrain=primary&&pass.terrain?.begin(camera)?pass.terrain:null;
+      const shadow=update?sun.shadow.camera:null,shades=primary&&sun.castShadow&&renderer.shadowMap.enabled;
+      if(update){
+        light.now.multiplyMatrices(shadow.projectionMatrix,shadow.matrixWorldInverse);
+        // Is this the place for which they prepared?
+        if(aimed?!(aimed.ready&&light.now.equals(light.next)):!light.now.equals(light.seen))light.place++;
+        light.seen.copy(light.now);aimed=null;
+      }
+      const lamp=shades?update||!aimed?sun.shadow.camera:aimed:null,lampView=lamp?lamp===aimed?aimed.frustum:sun.shadow.getFrustum():null;
+      // The choice for the eye outlives small movements (steady-view.js).
+      let hold=primary&&pass.steady&&calm.holds(camera,pass.projection);
+      const terrain=primary&&pass.terrain?.begin(camera,hold)?pass.terrain:null;
+      const land=!!terrain?.place,firm=primary&&pass.steady&&camera.isPerspectiveCamera&&(!terrain||terrain.steady!==false);
+      // A reflection is no eye: it must not undo what the eye has chosen.
+      if(!firm){if(primary){calm.drop();light.place++;aimed=null}}else{
+        // Each choice was tested from where its own view was taken, so it lasts as long as that view. Only when the hills begin or cease to count do all choose anew.
+        if(land!==byLand){calm.drop();byLand=land;hold=false}
+        if(!hold)calm.take(camera,pass.projection);
+      }
+      const lens=firm?calm.lens:camera;
       clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
       view.setFromProjectionMatrix(clip,camera.coordinateSystem,camera.reversedDepth);
       // Use the unjittered view for padded instance bounds. Tiny temporal
       // subpixel offsets should not make a stationary view repack its buffers.
-      const projection=primary?pass.projection:camera.projectionMatrix;
+      const projection=firm?lens.projectionMatrix:primary?pass.projection:camera.projectionMatrix;
       if(primary){
         hidden.length=switched.length=0;
         eyeCount.clear();
@@ -308,12 +355,24 @@ export function createBatchPass(sun,eye) {
       const masonryFocal=focal&&renderer.domElement?.height
         ? .5*camera.projectionMatrix.elements[5]*renderer.domElement.height : focal;
       let submitted=0,emptyBatches=0;
+      const step=firm&&aimed&&!update?aimed.step:-1;
       for(let i=0;i<batches.length;i++){
+        if((i&7)===7)yield 'choose';
         const m=batches[i];
         if(!m.visible||!camera.layers.test(m.layers)||(sealed&&outdoors(m)))continue;
-        if(m.frustumCulled&&!view.intersectsObject(m)&&
-           !(shadow&&m.castShadow&&sun.shadow.getFrustum().intersectsObject(m)))continue;
-        const count=selectForGL(m,camera,shadow,projection,terrain?.forMesh?.(m)??terrain);
+        const met=!m.frustumCulled||view.intersectsObject(m),casts=!!lamp&&m.castShadow&&(!m.frustumCulled||lampView.intersectsObject(m));
+        // What moves chooses its casters whenever the map is drawn. What stands still holds them.
+        const holds=firm&&m._stands===true,due=casts&&(update||holds&&step>=0&&(m._seat?.home??0)<=step);
+        if(!met&&!due)continue;
+        if(firm){EASE.keep=calm.keeps(m,!due?0:holds?light.place:NaN,met);if(!EASE.keep)m._seat.sun=holds&&m.castShadow?light.place:-1}
+        const count=selectForGL(m,lens,holds?casts?lamp:null:shadow,projection,terrain?.forMesh?.(m)??terrain,primary?firm&&EASE:MIRROR);
+        if(!met&&!update)continue;
+        if(firm&&!update&&m._unseen&&!m.children.length){hidden.push(m);m.visible=false;emptyBatches++;continue}
+        if(!primary){
+          if(count===null){if(m.children.length){const n=m.count;lent.push({back(){m.count=n}});m.count=0}else{unseen.push(m);m.visible=false}}
+          else if(count?.back)lent.push(count);
+          continue;
+        }
         // Three otherwise visits the material and binds its uniforms
         // before discovering that the instanced draw is empty. On light
         // updates m.count already includes the complete caster union.
@@ -363,13 +422,17 @@ export function createBatchPass(sun,eye) {
         }
       }
       if(!primary)return;
+      pass.firm=firm;
+      if(step>=0&&++aimed.step>=4)aimed.ready=true;
       passId++;
       stats.instances=submitted;
       stats.triangles=0;
       stats.actorTrianglesSkipped=0;
       const sunDensity=sun.castShadow&&renderer.shadowMap.enabled
         ? .5*sun.shadow.mapSize.y*sun.shadow.camera.projectionMatrix.elements[5] : 0;
+      yield 'solids';
       if(terrain||focal>0)for(let i=0;i<solids.length;i++){
+        if((i&63)===63)yield 'solids';
         const m=solids[i],g=m.geometry;
         if(!m.visible||!m.frustumCulled||(sealed&&outdoors(m)))continue;
         if(m.userData.actorEnvelope){

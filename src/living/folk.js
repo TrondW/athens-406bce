@@ -31,6 +31,7 @@ import {skullField,headcloth,headband} from './headcloth.js';
 import {loadKin,kinVertex,kinMaterial,kinHead,kinFar,kinShell,collarTones} from './kin.js';
 
 const base='/external_assets/people-web/';
+export const WOMAN_SKIN=[.590,.304,.182];
 export const MAX=1024;
 const X0=new T.Vector3();
 export const COLUMNS=21; // 15 and 16 are the pose of the moment, 17 and 18 the cloth, 19 the head and its hair, 20 the colour and age of what is worn over the rest
@@ -542,6 +543,10 @@ export async function loadTownsfolk({onStep}={}){
   const answer=await fetch(base+'people.json');
   if(!answer.ok)throw Error('The people files are not here');
   const report=await answer.json();
+  // The woman's reference was read from a shaded cheek of her photograph, a third darker than her arms and
+  // breast and half as blue: divided by it, her limbs came out chalk white beside her face. This is the
+  // mean of neck, shoulder and upper arm (test/womens-skin.test.mjs measures it against the picture).
+  report.woman_a.skin=[...WOMAN_SKIN];
   let strands,combed,limbMap,K;const limbKit={};
   await Promise.all([lodReady,
     loadKin().then(k=>{K=k}),
@@ -654,7 +659,7 @@ export async function loadTownsfolk({onStep}={}){
     scene.traverse(m=>{
       if(!m.isSkinnedMesh||m.material.name==='opacity')return;
       const g=flatten(m,S.rig);
-      if(m.material.name==='body'){flat[sex]=g;bodyPart(sex,name,woman?underDress(g):g,m.material,woman?[1,1,1]:[.92,.88,.84]);return}
+      if(m.material.name==='body'){flat[sex]=g;bodyPart(sex,name,woman?underDress(g):g,m.material,woman?[.95,.92,.84]:[.92,.88,.84]);return}
       // Of the photographed head only neck and breastbone stay.
       const p=g.attributes.position,s=g.index.array,o=[],low=i=>p.getY(i)-neck[1]-.061+.55*(p.getZ(i)-neck[2])<.001;
       for(let i=0;i<s.length;i+=3)if(low(s[i])||low(s[i+1])||low(s[i+2]))o.push(s[i],s[i+1],s[i+2]);
@@ -869,7 +874,7 @@ export async function loadTownsfolk({onStep}={}){
       if(bone===undefined)throw Error('No joint for '+name);
       let extra={FOLK_TOOL:''},key='goods';const u=shared(sex);
       // spec.less: the same thing for eight metres and more.
-      const shapes=[spec.make(),...(spec.less?[spec.less()]:[])];
+      const shapes=[spec.make(sex),...(spec.less?[spec.less()]:[])];
       for(const g of shapes){
         const n=g.attributes.position.count,joint=new Uint8Array(4*n),weight=new Float32Array(4*n),turn=new Float32Array(2*n);
         if(spec.skin){const q=g.attributes.position;for(let i=0;i<n;i++){joint.fill(0,4*i,4*i+4);weight.fill(0,4*i,4*i+4);spec.skin(q.getX(i),q.getY(i),q.getZ(i)).forEach(([b,w],k)=>{joint[4*i+k]=rig.index[b];weight[4*i+k]=w})}}
@@ -984,7 +989,7 @@ export async function loadTownsfolk({onStep}={}){
       data[o+67]=p.stride??1;
       // Which moments of the cloth: two at rest, and the gait that is under way, or both on the way from one to the other.
       const robe=robes[look.garment],m=data[o+10],gA=gaitOf(p.act),gB=m>0?gaitOf(p.was):gA,going=(gA?1-m:0)+(gB?m:0),mine=turnOf(robe,gA??gB,gA?p.act:p.was),other=turnOf(robe,gB??gA,gB?p.was:p.act);
-      data[o+11]=going;if(going>0){const k=s.clips[gA&&(m<.5||!gB)?p.act:p.was]??s.clips.walk,u=(gA&&(m<.5||!gB)?p.time:gB&&!gA?p.wasTime:p.time)/k.seconds;data[o+12]=u-Math.floor(u)}data[o+68]=restOf(robe,p.act);data[o+69]=restOf(robe,p.was);data[o+70]=mine===other?mine:mine+4096*other;data[o+71]=clock*3.1+(p.look.row[15]??0)*60;
+      data[o+11]=going;if(going>0){const k=s.clips[gA&&(m<.5||!gB)?p.act:p.was]??s.clips.walk,u=(gA&&(m<.5||!gB)?p.time:gB&&!gA?p.wasTime:p.time)/k.seconds;data[o+12]=u-Math.floor(u)}data[o+68]=restOf(robe,p.act);data[o+69]=restOf(robe,p.was);data[o+70]=mine===other?mine:mine+4096*other+(p.act==='skip'?2048:0);data[o+71]=clock*3.1+(p.look.row[15]??0)*60;
       const hem=swing(p,dt,air,clock);data[o+72]=hem.x;data[o+73]=hem.z;data[o+74]=hem.a;data[o+75]=.006+.0035*Math.hypot(air.x,air.z);
       if(look.kin)data.set(look.kin,o+76);else data.fill(0,o+76,o+80);
       const d=Math.max(.2,Math.hypot(p.x-eye.x,p.y+1.2-eye.y,p.z-eye.z)),size=focal/d*look.tall,edge=p.post?.show?SHOW:NEAR;

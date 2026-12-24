@@ -8,7 +8,7 @@ import {farthest,gravePaint} from '../data/grave-reliefs.js';
 import {pigments} from '../data/relief-types.js';
 import {isCut} from '../data/relief-cut.js';
 import {courtPrizes} from '../arch/dionysos-court.js';
-import {plinthGrade,votiveColumns} from '../city/choregic-sites.js';
+import {plinthGrade,tribes,votiveColumns} from '../city/choregic-sites.js';
 import {hillsideAltars,hillsideTripods} from '../city/peripatos-sites.js';
 import {placeRelief} from '../sculpt/relief-library.js';
 import {heightAt} from './athens_heightfield.js';
@@ -20,7 +20,6 @@ const size={'nike-tripod':[.86,1.02],'nike-bull':[1.02,.92],'nike-wreath':[.74,1
   'altar-oxen':[.92,.46],'owl-olive':[.42,.56],'door-herakles':[.38,.58],'asklepios-family':[.98,.62],'asklepios-healing':[.92,.56],'artemis-girls':[.90,.56],'athena-family':[.94,.62],'acheloos':[.72,.52]};
 const chorus=['nike-tripod','nike-bull','basket-dancers','maenads','armed-dancers','dionysos-actors','orpheus','nike-wreath'];
 const corner=['door-herakles','owl-olive','snake-of-zeus','mother-of-gods','artemis-hunting','athena-thinking','zeus-kindly','hero-rider','hero-horse','herakles-shrine','pan-goats','hero-feast','asklepios-mother','demeter-kore','eleusis-three'];
-const tribes=['ΕΡΕΧΘΗΙΣ','ΑΙΓΗΙΣ','ΠΑΝΔΙΟΝΙΣ','ΛΕΩΝΤΙΣ','ΑΚΑΜΑΝΤΙΣ','ΟΙΝΗΙΣ','ΚΕΚΡΟΠΙΣ','ΙΠΠΟΘΩΝΤΙΣ','ΑΙΑΝΤΙΣ','ΑΝΤΙΟΧΙΣ'];
 /** The largest a picture can be in a field of w by h metres. */
 const fit=(name,w,h,stretch=1.06)=>{const [a,b]=size[name],scale=Math.min(w/a,h/b),wide=Math.min(stretch,w/(a*scale));return {scale,wide:Math.max(1,wide),high:b*scale}};
 /** A place on a face of a block: `out` metres from its middle, turned by `turn`, the picture in the middle of y0..y1. */
@@ -37,8 +36,8 @@ export function basePictures(ground,tripods=[]){
   const words=()=>`${rng.pick(tribes)} ΕΝΙΚΑ ${rng.pick(['ΠΑΙΔΩΝ','ΑΝΔΡΩΝ'])}`;
   // One to the street and one to the side from which people come; the other two faces stay plain.
   tripods.filter(s=>!s.shrine&&!s.prize).forEach((s,i)=>{
-    out.push(onFace(next(chorus,s),s,0,.706,1.05,.62,2.32,paint(),{text:words()}));
-    out.push(onFace(next(chorus,s),s,i%2?Math.PI/2:-Math.PI/2,.706,1.05,.62,2.32,paint()));
+    out.push(onFace(next(chorus,s),s,0,.706*s.k,1.05*s.k,.62*s.k,2.32*s.k,paint(),{text:words()}));
+    out.push(onFace(next(chorus,s),s,i%2?Math.PI/2:-Math.PI/2,.706*s.k,1.05*s.k,.62*s.k,2.32*s.k,paint()));
   });
   courtPrizes.forEach(([x,z],i)=>{
     const at={x,z,y:ground(x,z),yaw:(i%3-1)*.19},k=.93+(i%4)*.044;

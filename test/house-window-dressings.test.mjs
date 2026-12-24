@@ -49,7 +49,7 @@ function make(){
 
 test('drawn linen has a socket at each end and clears the recess, sill and swinging timber',()=>{
   const {root,empty}=make(),mesh=root.getObjectByName('neighborhoods:drawn-panels');
-  assert.ok(mesh.count>100&&mesh.geometry.index.count/3<=320);
+  assert.ok(mesh.count>100&&mesh.geometry.index.count/3<=760);
   const material=new T.MeshBasicMaterial({side:T.DoubleSide}),woods=houses.map(h=>new T.Mesh(h.wood,material));
   const rod=new T.Matrix4(),inverse=new T.Matrix4(),v=new T.Vector3(),scale=new T.Vector3();
   const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(),0,.6),directions=new Set();

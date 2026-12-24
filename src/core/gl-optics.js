@@ -79,7 +79,11 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
   });
   // Allocated by WebGL on the first frame that moves.
   const velocity = target('velocity',{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
-  const streaked = target('shutter');
+  // Two by turns: the picture between two needs the older one as it was shown, with its open shutter.
+  const shutters = [target('shutter'),target('shutter-b')];let streaked = shutters[0];
+  // For the pictures between two finished ones (between.js).
+  const flow = target('flow',{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});
+  const mid = target('between');
   const meters = ['exposure-a','exposure-b'].map(name=>target(name,{type:THREE.UnsignedByteType}));
   const u = value => ({value});
   const uniforms = {
@@ -111,6 +115,17 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
       depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.NoBlending,
     });
   }
+  // The same last pass once more, with its own values: it runs while the next picture is being drawn.
+  const shown = {...uniforms,tLinear:u(null),tExposure:u(null),pixel:u(new THREE.Vector2())};
+  const middle = {tNow:u(null),tBefore:u(null),tFlow:u(flow.texture),pixel:u(new THREE.Vector2()),share:u(1),
+    invProjection:u(new THREE.Matrix4()),oldClipFromView:u(new THREE.Matrix4()),sampleShift:u(new THREE.Vector2())};
+  for(const [name,own,text] of [['flow',uniforms,shaders.flow],['between',middle,shaders.between],['shown',shown,shaders.present]]){
+    passes[name] = new THREE.ShaderMaterial({
+      name:'Athens '+name,uniforms:own,vertexShader:shaders.fullscreen,fragmentShader:text,
+      depthTest:false,depthWrite:false,toneMapped:false,blending:THREE.NoBlending,
+    });
+  }
+  const front = {image:null,old:null,meter:null,moved:false};
   const quad = new FullScreenQuad(passes.present);
   function draw(material, output, face=0, level=0) {
     quad.material = material;
@@ -125,12 +140,13 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
   const oldEye = new THREE.Vector3(), eye = new THREE.Vector3();
   const oldAxis = new THREE.Vector3(), axis = new THREE.Vector3();
   const targetPosition = new THREE.Vector3();
-  let valid=false, lastTAA=false, metered=false, frame=0, previous=0, disposed=false;
+  let valid=false, cut=false, lastTAA=false, metered=false, frame=0, previous=0, disposed=false;
   const budget=createMotionBudget();
   function reset() {
     valid=false;
     metered=false;
     frame=0;
+    cut=true;
     budget.rest();
   }
   function resize(w,h) {
@@ -143,7 +159,10 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     glow.setSize(Math.ceil(w/4),Math.ceil(h/4));
     for(const rt of history) rt.setSize(w,h);
     velocity.setSize(Math.ceil(w/2),Math.ceil(h/2));
-    streaked.setSize(w,h);
+    for(const rt of shutters)rt.setSize(w,h);
+    flow.setSize(Math.ceil(w/2),Math.ceil(h/2));
+    mid.setSize(w,h);
+    front.image=null;
     reset();
   }
   function motionBudget(dt,reuse,w,h){
@@ -152,13 +171,13 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     const sweep=axis.distanceToSquared(oldAxis);
     const moving=eye.distanceToSquared(oldEye)>(.28*dt)**2 || sweep>(.13*dt)**2;
     if(!settings.dynamic||!reuse||!moving||uniforms.focusBlend.value>0||w*h<850000)return budget.rest();
-    return budget.step(dt,sweep,w*h>=1100000);
+    return budget.step(api.hold?(api.strain>.2?.034:.0166):dt,sweep,w*h>=1100000);
   }
   function updateLight() {
     uniforms.viewUp.value.set(0,1,0).transformDirection(camera.matrixWorldInverse);
     if(scene.fog)uniforms.skyFill.value.copy(scene.fog.color);
     const weather=settings.weather;
-    const mist=weather?.mistBoost?.value??0,rain=weather?.rainIntensity?.value??0;
+    const mist=weather?.mistBoost?.value??0,rain=weather?.rainIntensity?.value??0,grey=Math.max(rain,weather?.overcast?.value??0);
     uniforms.airGain.value=scene.fog?gain(settings.air,defaults.air)*(1+mist*2.6+rain):0;
     uniforms.contrastGain.value=gain(settings.contrast,defaults.contrast);
     const shadow = sun?.shadow;
@@ -168,7 +187,7 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     // WebGL validates the comparison sampler even when both gains are
     // zero. At twilight keep the allocated PCF depth map bound.
     uniforms.tShadow.value = depth?.compareFunction != null ? depth : null;
-    uniforms.shaftGain.value = available ? gain(settings.shafts,defaults.shafts)*(1+.6*mist-.72*rain) : 0;
+    uniforms.shaftGain.value = available ? gain(settings.shafts,defaults.shafts)*(1+.6*mist-.72*grey) : 0;
     // Keep moonlit surfaces and reflections independent of this direct
     // sunlight term. The sun's shadow map still handles offscreen casters.
     uniforms.contactGain.value = available ? gain(settings.contact,defaults.contact) *
@@ -187,14 +206,34 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
 
   const api = {
     enabled:options.enabled !== false, hdr, settings,
+    /** While true a finished picture is kept, and show() puts it on the screen. `strain`: how often a refresh was missed. */
+    hold:false,strain:0,
+    /** The finished picture, or for a share below one the picture that far on the way to it from the one before. */
+    show(share=1){
+      if(disposed||!front.image)return false;
+      const output=renderer.getRenderTarget(),face=renderer.getActiveCubeFace(),level=renderer.getActiveMipmapLevel(),clear=renderer.autoClear;
+      const lights=renderer.lightMemory,w=1/front.image.width,h=1/front.image.height;
+      renderer.autoClear=false;if(lights)lights.quiet=true;
+      try{
+        let image=front.image;
+        if(share<1&&front.moved){
+          middle.tNow.value=front.image.texture;middle.tBefore.value=front.old.texture;middle.share.value=share;middle.pixel.value.set(w,h);
+          draw(passes.between,mid);image=mid;
+        }
+        shown.tLinear.value=image.texture;shown.tExposure.value=front.meter.texture;shown.pixel.value.set(w,h);
+        draw(passes.shown,null);
+      }finally{if(lights)lights.quiet=false;renderer.autoClear=clear;renderer.setRenderTarget(output,face,level)}
+      return true;
+    },
     get renderScale(){return [1,.79,2/3][budget.level]},
+    get strained(){return budget.strained},
     // City, depth and visibility buffers otherwise allocate during the
     // first sustained turn. Prepare only reachable scales at the actual
     // drawing-buffer size during the loading-screen shader pass.
     /** Passes that only a moving picture uses would otherwise be linked at the first step. */
     warmPasses(){
       const mesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2).deleteAttribute('normal'),passes.motion),target=renderer.getRenderTarget();
-      try{renderer.setRenderTarget(city);for(const k of ['motion','streak']){mesh.material=passes[k];renderer.compile(mesh,camera)}}
+      try{renderer.setRenderTarget(city);for(const k of ['motion','streak','flow','between','shown']){mesh.material=passes[k];renderer.compile(mesh,camera)}}
       finally{renderer.setRenderTarget(target);mesh.geometry.dispose()}
     },
     warmMotionTargets(){
@@ -254,13 +293,16 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
     // rerender would replace the TAA result and reset eye adaptation.
     presentLast(){
       if(disposed||!valid||!api.enabled)return false;
+      if(api.hold)return api.show(1);
       draw(passes.present,renderer.getRenderTarget(),renderer.getActiveCubeFace(),renderer.getActiveMipmapLevel());
       return true;
     },
     setEnabled(on) { api.enabled=!!on; reset(); },
     setExposure(value) { settings.exposure=value; },
     reset,
-    render(dt=1/60,stages) {
+    render(dt=1/60,stages) {for(const _ of api.renderSteps(dt,stages));},
+    /** The same in pieces, for between.js. Each yield names the piece that comes next. */
+    *renderSteps(dt=1/60,stages) {
       if (disposed) throw new Error('Athens optics are disposed');
       if(stages){
         stages.city=stages.post=stages.atmosphere=stages.resolve=0;
@@ -270,7 +312,7 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
       if (!api.enabled) {
         reset();
         const start=stages?performance.now():0;
-        renderer.render(scene,camera);
+        renderer.render(scene,camera);front.image=null;
         if(stages)markCity(stages,renderer,start);
         return;
       }
@@ -322,7 +364,11 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
         renderer.setRenderTarget(sceneTarget);
         renderer.autoClear=true;
         const start=stages?performance.now():0;
-        try{renderer.render(scene,camera)}finally{if(mirror)mirror.amReady.value=0}
+        cut=false;
+        try{
+          if(api.hold&&renderer.renderSteps)yield* renderer.renderSteps(scene,camera);
+          else renderer.render(scene,camera);
+        }finally{if(mirror)mirror.amReady.value=0}
         const post=stages?markCity(stages,renderer,start):0;
         let previousMark=post;
         renderer.autoClear=false;
@@ -345,6 +391,8 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
         updateLight();
         draw(passes.atmosphere,airTarget);
         s.pixel.value.set(1/w,1/h);
+        // What follows writes over the pictures that show() still needs.
+        if(api.hold)yield 'gate';
         if(stages)previousMark=mark(stages,'atmosphere',previousMark);
         s.tPrevious.value = valid ? history[previous].texture : city.texture;
         s.reuse.value = reuse;
@@ -358,6 +406,7 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
           s.shutter.value=open*Math.min(.6,1/90/dt);
           s.frameTime.value=dt;
           draw(passes.motion,velocity);
+          streaked=shutters[front.image===shutters[0]?1:0];
           draw(passes.streak,streaked);
           s.tLinear.value=streaked.texture;
           if(stages)previousMark=mark(stages,'motion',previousMark);
@@ -375,7 +424,15 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
         s.exposure.value = gain(settings.exposure,defaults.exposure);
         s.punch.value = gain(settings.punch,defaults.punch);
         s.lens.value = Math.min(.06,gain(settings.distortion,defaults.distortion));
-        draw(passes.present,output,face,level);
+        if(api.hold){
+          front.old=front.image??history[previous];front.image=s.tLinear.value===streaked.texture?streaked:history[write];front.meter=meters[write];
+          front.moved=reuse&&!(uniforms.focusBlend.value>0);
+          if(front.moved){
+            draw(passes.flow,flow);
+            // Its own copies: the next picture changes the others while this one is being shown.
+            for(const k of ['invProjection','oldClipFromView','sampleShift'])middle[k].value.copy(s[k].value);
+          }
+        }else draw(passes.present,output,face,level);
         if(stages)stages.post=mark(stages,'present',previousMark)-post;
         oldViewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
         lastJitter.copy(jitter);
@@ -383,7 +440,7 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
         oldAxis.copy(axis);
         lastTAA=!!settings.taa;
         metered=!!settings.adaptive;
-        valid=true;
+        valid=!cut;
         previous=write;
         frame++;
       } catch(error) {
@@ -400,7 +457,7 @@ export function createGLOptics({renderer,scene,camera,sun,options={}}) {
       if (disposed) return;
       disposed=true;
       survey?.dispose();
-      for(const rt of [city,air,movingCity,movingAir,fastCity,fastAir,glow,velocity,streaked,...history,...meters]) rt.dispose();
+      for(const rt of [city,air,movingCity,movingAir,fastCity,fastAir,glow,velocity,...shutters,flow,mid,...history,...meters]) rt.dispose();
       for(const material of Object.values(passes)) material.dispose();
       quad.dispose();
     },

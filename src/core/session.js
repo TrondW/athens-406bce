@@ -4,13 +4,15 @@
 const PHASES=['loading','playable','ready'];
 
 export class Session {
-  constructor(){this.walker=null;this.interiors=null;this.measuring=false;this.auditing=null;this.phase='loading'}
+  constructor(){this.walker=null;this.interiors=null;this.measuring=false;this.auditing=null;this.phase='loading';this.leisure=false}
   /** The opening only goes forward. */
   reach(phase){
     const to=PHASES.indexOf(phase);if(to<0)throw new Error('no such phase: '+phase);
     if(to>PHASES.indexOf(this.phase))this.phase=phase;
     return this;
   }
+  // `leisure` is true while the title or a menu stands before the city: the
+  // time for work that would cost a walker his smooth step.
   get playable(){return this.phase!=='loading'}
   get ready(){return this.phase==='ready'}
   get walking(){return Boolean(this.walker?.active)}

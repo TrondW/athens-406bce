@@ -8,6 +8,7 @@
 // The light itself is added after the city is drawn (gl-optics), so a street
 // of twenty lamps costs no more in the city's materials than none.
 import * as T from 'three';
+import {quads} from './uniform-memory.js';
 import {FIRES,eachFire,isFire,lampNight} from '../materials/fire-kit.js';
 import {brazierFinish} from '../materials/gl-brazier.js';
 import {finishOf} from '../materials/finish.js';
@@ -17,8 +18,8 @@ import {buildWatchFires} from '../world/watch-fires.js';
 export const LAMPS=24;
 const reach=96,windowReach=46,cell=48;
 // Read by the atmosphere and resolve passes. A count of zero skips the work.
-export const lampUniforms={lampCount:{value:0},lampMix:{value:0},lampAt:{value:Array.from({length:LAMPS},()=>new T.Vector4())},
-  lampFace:{value:Array.from({length:LAMPS},()=>new T.Vector4())},lampHue:{value:new T.Color(1.35,.635,.21)},lampShade:{value:new T.Color(1,1,1)},lampTurn:{value:0}};
+export const lampUniforms={lampCount:{value:0},lampMix:{value:0},lampAt:quads(LAMPS),
+  lampFace:quads(LAMPS),lampHue:{value:new T.Color(1.35,.635,.21)},lampShade:{value:new T.Color(1,1,1)},lampTurn:{value:0}};
 const hash=(x,z)=>{const s=Math.sin(x*12.9898+z*78.233)*43758.5453;return s-Math.floor(s)};
 
 // Several hearths may share one merged mesh. Find each heap of coals.
@@ -164,7 +165,12 @@ export function createNightLights({root,sills=[],ground=()=>0}){
   bodies.name='athens-night-lamps:clay';bodies.frustumCulled=false;bodies.castShadow=false;bodies.userData.castShadow=false;group.add(bodies);
   const watch=buildWatchFires(ground);group.add(watch.group);
   const grid=new Map(),matrix=new T.Matrix4(),view=new T.Vector3(),anchor=new T.Vector3(1e9,0,0);
-  let sources=null,flames=null,close=[],homes=[];
+  let sources=null,flames=null,close=[],homes=[];const cold=[];
+  // A fire that has not been lit yet, {x,z,r}: no light near by and no spark from far off.
+  function chill(){
+    let i=0;for(const s of sources??[]){if(s.window)continue;const out=!!s.own&&cold.some(c=>Math.hypot(s.x-c.x,s.z-c.z)<c.r);
+      if(out!==!!s.out){s.out=out;const a=flames.geometry.attributes.position;a.setY(i,out?-1e5:s.y);a.needsUpdate=true}i++}
+  }
   const flameUniforms={time:{value:0},night:{value:0},tall:{value:1}};
   function gather(){
     // Houses one can walk through name the lamps of the rooms in view.
@@ -211,14 +217,18 @@ export function createNightLights({root,sills=[],ground=()=>0}){
           vec3 c=mix(glow*dotted,glow*(leaf*mix(.45,1.25,smoothstep(.05,.45,h))+.10*dotted)+vec3(.5,.35,.2)*glow.r*leaf*(1.-smoothstep(.0,.5,x)),shape);
           gl_FragColor=vec4(c,1.);
         }`});
-    flames=new T.Points(g,material);flames.name='athens-night-lamps:flames';flames.frustumCulled=false;flames.renderOrder=9000;flames.raycast=()=>{};group.add(flames);
+    flames=new T.Points(g,material);flames.name='athens-night-lamps:flames';flames.frustumCulled=false;flames.renderOrder=9000;flames.raycast=()=>{};group.add(flames);if(cold.length)chill();
   }
   return {
-    uniforms,group,get sources(){return sources},
+    // guests: fires of one night, {x,y,z,power}, put here and taken away by whoever lit them.
+    /** While true the flames are drawn unseen: behind the title, so that the first dusk compiles nothing. */
+    warming:false,
+    uniforms,group,guests:[],get sources(){return sources},
+    quench(x,z,r,on){const i=cold.findIndex(c=>c.x===x&&c.z===z);if(i>=0)cold.splice(i,1);if(on)cold.push({x,z,r});chill()},
     // night 0..1, shade: the ambient light the city was drawn with.
     update(camera,time,night,shade,height,inside=false){
       lampNight.value=night;uniforms.lampCount.value=0;uniforms.lampMix.value=night>.12&&!inside?1:0;
-      group.visible=night>.01;
+      group.visible=night>.01||this.warming;
       if(!group.visible)return;
       if(!sources)gather();
       flameUniforms.time.value=time;flameUniforms.night.value=night;
@@ -241,6 +251,7 @@ export function createNightLights({root,sills=[],ground=()=>0}){
       const ranked=[];let home=null;
       for(const h of homes)home??=h.lamps(cx,cz);
       const rank=(s,far,k)=>{
+        if(s.out)return;
         const d=Math.hypot(s.x-cx,s.y-cy,s.z-cz);
         if(d>far)return;
         view.set(s.x+o.x,s.y+o.y,s.z+o.z).applyMatrix4(camera.matrixWorldInverse);
@@ -252,6 +263,7 @@ export function createNightLights({root,sills=[],ground=()=>0}){
       const out=1-(home?.k??0);
       if(out>0)for(const s of close)rank(s,s.window?windowReach:reach,out);
       if(home)for(const s of home.list)rank(s,reach,home.k);
+      for(const s of this.guests)rank(s,reach,1);
       ranked.sort((a,b)=>a[0]-b[0]);
       const limit=ranked[LAMPS]?.[0]??Infinity,n=Math.min(LAMPS,ranked.length);
       for(let i=0;i<n;i++){
@@ -259,11 +271,11 @@ export function createNightLights({root,sills=[],ground=()=>0}){
         const flick=1+.07*Math.sin(time*8.7+seed)+.05*Math.sin(time*15.1+2*seed);
         // Fade the last places out, so no pool of light ever switches off.
         const fade=(1-T.MathUtils.smoothstep(place,limit*.78,limit*.99))*(1-T.MathUtils.smoothstep(d,.7,1));
-        uniforms.lampAt.value[i].set(at.x,at.y,at.z,s.power*k*flick*fade*Math.max(0,(night-.12)/.88));
+        uniforms.lampAt.list[i].set(at.x,at.y,at.z,s.power*k*flick*fade*Math.max(0,(night-.12)/.88));
         // An open fire in a basket: which way is up tells the shader where its bowl throws a shade.
-        if(s.basket){view.set(0,1,0).transformDirection(camera.matrixWorldInverse);uniforms.lampFace.value[i].set(view.x,view.y,view.z,-1)}
-        else if(s.own||s.nx===undefined)uniforms.lampFace.value[i].set(0,0,0,1);
-        else{view.set(s.nx,0,s.nz).transformDirection(camera.matrixWorldInverse);uniforms.lampFace.value[i].set(view.x,view.y,view.z,s.deep??.48)}
+        if(s.basket){view.set(0,1,0).transformDirection(camera.matrixWorldInverse);uniforms.lampFace.list[i].set(view.x,view.y,view.z,-1)}
+        else if(s.own||s.nx===undefined)uniforms.lampFace.list[i].set(0,0,0,1);
+        else{view.set(s.nx,0,s.nz).transformDirection(camera.matrixWorldInverse);uniforms.lampFace.list[i].set(view.x,view.y,view.z,s.deep??.48)}
       }
       uniforms.lampCount.value=n;uniforms.lampTurn.value=(uniforms.lampTurn.value+.61803398875)%1;
       uniforms.lampShade.value.copy(shade);

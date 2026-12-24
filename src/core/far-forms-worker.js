@@ -41,12 +41,33 @@ export function thin({index,position,extra,stride,weights,radius,back=null,total
   }
   return forms.filter(f=>f.index.length);
 }
+
+const scale=new Map([[Int8Array,127],[Uint8Array,255],[Uint8ClampedArray,255],[Int16Array,32767],[Uint16Array,65535]]);
+/** What `freight` sent, in the order in which `thin` wants it. */
+export function unpack({lists,index,lo,total,radius}){
+  let order,back=null,n=total;
+  if(!index){order=new Uint32Array(total-total%3);for(let i=0;i<order.length;i++)order[i]=i}
+  else if(index.length>=total*3)order=index instanceof Uint32Array?index:Uint32Array.from(index);
+  else{
+    // Only the corners that are used, in the order of use.
+    const place=new Int32Array(lists.position.list.length/lists.position.w).fill(-1);order=new Uint32Array(index.length);back=new Uint32Array(Math.min(total,index.length));n=0;
+    for(let i=0;i<order.length;i++){const v=index[i]-lo;if(place[v]<0){back[n]=index[i];place[v]=n++}order[i]=place[v]}
+    back=back.slice(0,n);
+  }
+  const parts=['normal','color','uv'].filter(k=>lists[k]).map(k=>[k,k==='uv'?2:3]),stride=parts.reduce((s,[,k])=>s+k,0)||1,position=new Float32Array(3*n),extra=new Float32Array(stride*n);
+  const fill=({list,w,normalized},k,out,step,at)=>{
+    const s=normalized?scale.get(list.constructor)??1:0,signed=list instanceof Int8Array||list instanceof Int16Array;
+    for(let i=0;i<n;i++){const v=w*(back?back[i]-lo:i);for(let j=0;j<k;j++){let x=list[v+j];if(s){x/=s;if(signed&&x<-1)x=-1}out[step*i+at+j]=x}}
+  };
+  fill(lists.position,3,position,3,0);let at=0;for(const [name,k] of parts){fill(lists[name],k,extra,stride,at);at+=k}
+  return {index:order,back,total,position,extra,stride,weights:Array(stride).fill(.035),radius};
+}
 export const ready=MeshoptSimplifier.ready;
 
 if(typeof WorkerGlobalScope!=='undefined'){
   await ready;
   self.onmessage=({data})=>{
-    let forms=[];try{forms=thin(data)}catch(error){console.warn('far form',error.message)}
+    let forms=[];try{forms=thin(data.raw?unpack(data):data)}catch(error){console.warn('far form',error.message)}
     self.postMessage({id:data.id,forms},forms.map(f=>f.index.buffer));
   };
   self.postMessage('ready');

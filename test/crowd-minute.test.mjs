@@ -8,6 +8,7 @@ import {crossings} from '../src/living/folk-city.js';
 import {archerPosts,tombPosts,harbourPosts,porterPosts,portStreets} from '../src/living/folk-stages.js';
 import {squarePeople,rampPeople} from '../src/living/square-life.js';
 import {assemblyCrowd,assemblyPosts} from '../src/living/assembly.js';
+import {GARMENTS} from '../src/living/folk.js';
 import {makeLook} from '../src/living/folk-wardrobe.js';
 import {ANCIENT_ROADS} from '../src/city/athens_master_plan.js';
 import {cityPlan} from '../src/city/city-plan.js';
@@ -49,4 +50,25 @@ test('nobody stands, sits or stops closer than 45 cm to a statue base, a stele, 
   }
   assert.ok(near>=8&&people>=8,`${near} posts with ${people} people near a stone`);assert.deepEqual(wrong,[]);
   assert.ok(!life.everyone({x:-384,y:0,z:-484}).some(p=>Math.hypot(p.x+384,p.z+484)<1.6),'somebody sits in the base of Zeus');
+});
+
+test('on the Peiraic road people hear a gallop and stand at the verge before it comes',()=>{
+  const road=ANCIENT_ROADS.find(r=>r.id==='peiraic_road').pts.filter(([x])=>x<=-1100&&x>=-1820),eye={x:road[0][0],y:1.65,z:road[0][1]};
+  const life=createTownLife(folk,{net,posts:[],collision:{resolveCapsule:(x,z)=>({x,z,hitCount:0})},ground:()=>0,hour:()=>16.4,player:()=>eye,camera:()=>({x:-1,z:1})});
+  const passed=[];let i=1;for(let k=0;k<30;k++)life.update(1/30);
+  for(let t=0;t<100&&i<road.length;t+=1/30){
+    let dx=road[i][0]-eye.x,dz=road[i][1]-eye.z,d=Math.hypot(dx,dz);if(d<3){i++;continue}dx/=d;dz/=d;eye.x+=dx*11.5/30;eye.z+=dz*11.5/30;
+    eye.horse={x:eye.x,y:0,z:eye.z,fx:dx,fz:dz,far:46,wide:3};life.update(1/30);
+    for(const p of life.people){const X=p.x-eye.x,Z=p.z-eye.z,on=X*dx+Z*dz;if(p.walker&&!p.met&&Math.abs(on)<.6&&t>4){p.met=true;passed.push(Math.abs(X*dz-Z*dx))}}
+  }
+  const near=passed.filter(r=>r<9),tight=near.filter(r=>r<1.25);
+  if(process.env.SHOW)console.log(near.map(r=>r.toFixed(1)).join(' '));
+  assert.ok(near.length>=6,near.length+' people met');assert.ok(tight.length<=near.length*.08,tight.map(r=>r.toFixed(2)).join(' ')+' of '+near.length);
+});
+test('whoever is given a garment that nobody has cut still gets dressed',()=>{
+  const said=console.warn,heard=[];console.warn=t=>heard.push(t);
+  try{for(const [sex,dress,age] of [['men','toga'],['men','chlamys'],['women','stola'],['men','robe','child']])for(const garment of [undefined,dress]){
+    const l=makeLook(folk,{seed:5,sex,dress,garment,age});assert.ok(GARMENTS[l.garment]===sex,l.garment)}}
+  finally{console.warn=said}
+  assert.equal(new Set(heard).size,heard.length,'each is told once');assert.ok(heard.length);
 });

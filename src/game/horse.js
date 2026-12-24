@@ -197,7 +197,14 @@ export class Horse{
 
   // ---- in the saddle there is none ----
   _faster(){this.want=Math.min(order.length-1,this.want+1)}
-  _slower(){this.want=Math.max(0,this.want-1)}
+  _slower(){this.want=Math.max(0,this.want-1);this.held_=14}
+  /** Where he likes to run (eager, set by the story) he takes up the next gait by himself, and after some seconds of open gallop he lets go. */
+  _runs(dt,on){
+    this.held_=Math.max(0,(this.held_??0)-dt);const v=gaits[order[this.want]].speed;
+    this.ripe=this.eager&&on&&!this.held_&&this.want<order.length-1&&this.speed>v*.93?(this.ripe??0)+dt:0;
+    if(this.ripe>1.6){this.ripe=0;this._faster()}
+    const go=this.eager&&on&&this.speed>gaits.gallop.speed*.94;this.let=clamp((this.let??0)+(go?dt/9:-dt/1.5));return 2.2*smooth(this.let,0,1);
+  }
   /** The rider's wish becomes the horse's own movement. Same signature as Hero.steer. */
   steer(dt,want){
     const h=this.hero,w=h.walker,out=h._v??={x:0,z:0},amount=h.locked?0:want.amount;
@@ -219,7 +226,7 @@ export class Horse{
     this.stood=this.reined&&this.speed<.03?(this.stood??0)+dt:0;
     if(this.reined){brake=1;if(this.speed<.4)this.want=0;if((this.stood>.5||w._codes?.has('AltLeft')&&this.stood>0)&&this._behind(dt))top=-.75}
     else if(amount>.05){
-      goal=Math.atan2(want.x,want.z);top=gaits[order[this.want]].speed*(this.want?1:mix(.55,1.12,amount));
+      goal=Math.atan2(want.x,want.z);const more=this._runs(dt,Math.abs(wrap(goal-this.yaw))<.5);top=gaits[order[this.want]].speed*(this.want?1:mix(.55,1.12,amount))+(this.want===order.length-1?more:0);
       // Straight on after a turn by key: he goes on where he is heading, and the view comes round to him, not he to the view.
       const own=wrap(this.yaw-goal);if(Math.abs(wrap(goal-w.yaw-Math.PI))<.1&&Math.abs(own)<.9&&h.align!==false)goal+=own*.9*smooth(h.looked,1.1,1.8)*(1-(this.dodge??0));
     }
@@ -349,12 +356,12 @@ export class Horse{
   }
   /** The way through people nearest to the wished one, and how far it is open. */
   _way(dt,goal,now){
-    const people=this._people(dt),far=2.4+now*1.7,lane=[],by=[];let close=0,crowd=99;
+    const people=this._people(dt),far=2.4+now*1.7,lane=[],by=[],run=this.eager,most=gaits.gallop.speed+(run?2.2:0);let close=0,crowd=99;
     // How fast he may go by somebody depends on the room there will be between them: a trot at a metre and a half, a canter at two, a gallop at four.
     for(const p of people){
       let on=0,room=9;const dx=p.x-this.x,dz=p.z-this.z,t=Math.min(1.6,Math.hypot(dx,dz)/Math.max(now,1.5));
       for(const a of [goal,this.yaw]){const s=Math.sin(a),c=Math.cos(a),l=dx*s+dz*c+Math.min(0,p.vx*s+p.vz*c)*.8;if(a===goal)on=l;room=Math.min(room,Math.abs(dx*c-dz*s),Math.abs(dx*c-dz*s+(p.vx*c-p.vz*s)*t))}
-      if(on>0&&room<4.2){if(room<3.2)lane.push(on);by.push([mix(mix(gaits.trot.speed,gaits.canter.speed,smooth(room,1.4,2.1)),gaits.gallop.speed,smooth(room,2.4,4.2)),on-2])}
+      if(on>0&&room<4.2){if(room<(run?1.4:3.2))lane.push(on);by.push([mix(mix(gaits.trot.speed,gaits.canter.speed,run?smooth(room,.8,1.2):smooth(room,1.4,2.1)),most,run?smooth(room,1.2,2):smooth(room,2.4,4.2)),on-2])}
       if(Math.hypot(dx,dz)<5.5)close++;
     }
     // Three within seven metres of his way are a crowd, or many close by on any side: there he walks.
@@ -389,7 +396,9 @@ export class Horse{
   /** What walkers must know: a horse is coming, on this line. */
   get path(){
     if(!this.visible||this.state==='none')return null;
-    const o=this._path??={};o.x=this.x;o.z=this.z;o.y=this.gait.y;o.fx=Math.sin(this.yaw);o.fz=Math.cos(this.yaw);o.far=this.state==='stand'?1.6:3.4+Math.min(5.5,this.speed*2.4)+Math.max(0,this.speed-4)*1.3;return o;
+    const o=this._path??={};o.x=this.x;o.z=this.z;o.y=this.gait.y;o.fx=Math.sin(this.yaw);o.fz=Math.cos(this.yaw);o.far=this.state==='stand'?1.6:3.4+Math.min(5.5,this.speed*2.4)+Math.max(0,this.speed-4)*1.3;
+    // Let go on the open road he is heard from far off, and people go right to the verge.
+    o.wide=this.eager&&this.ridden&&this.speed>5?3:0;if(o.wide)o.far=14+this.speed*2.8;return o;
   }
 
   // ---- every frame ----
@@ -427,7 +436,7 @@ export class Horse{
   _jumped(){
     const p=this.hero.walker.worldPos;
     if(groundFor(p.x,p.z)==='ride'){this.x=p.x;this.z=p.z;this.yaw=this.hero.walker.yaw+Math.PI;this.speed=0;this.gait.place(this.x,this.z,this.yaw,(x,z)=>this._ground(x,z));return}
-    this.state='stand';this.hero.kind='foot';this.hero.appear();emit('dismount',{id:this.name});
+    this.state='stand';this.hero.kind='foot';this.hero.appear(false);emit('dismount',{id:this.name});
   }
   /** Lykos was carried across the map with the halter in his hand: Korax comes along. False: no horse may stand there. */
   _brought(p){

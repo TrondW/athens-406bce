@@ -10,7 +10,8 @@ import {gateAxis} from './gate-parking.js';
 // The plots immediately inside Dipylon and the Sacred Gate are already
 // occupied by houses, trees and the paved approach to the cemetery.
 const yards={
-  dipylon:   [46,-36,.7],
+  // Behind the hero's plot (world/home-site.js), towards the road.
+  dipylon:   [49.7,-26.1,-1.35],
   acharnian: [30,-24,0],
   diochares: [26,-20,0],
   phaleric:  [26,-20,0],

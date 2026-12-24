@@ -138,7 +138,7 @@ export const scenes={
   ['lykos','When is that?'],
   ['clerk','If you have nothing to eat, there is a table in the city. Two obols a day. Say you were on the ships, and don’t say which one.'],
   ['clerk','Hold out your hands. Both.',{shot:'two'}],
-  {pause:2.6,shot:'wide',say:'He puts the bag down to hold out his hands.'},
+  {pause:2.6,shot:'wide',say:'He puts the bag down to hold out his hands.',bag:'down'},
   ['clerk','Is that your boy?',{shot:'clerk'}],
   ['lykos','What boy?',{shot:'lykos'}],
 ]},
@@ -146,7 +146,7 @@ export const scenes={
 'mikon-bag':{who:['mikon','lykos'],beats:[
   {pause:1.6,shot:'mikon'},
   ['mikon','It isn’t even food.'],
-  ['lykos','No.',{shot:'two'}],
+  ['lykos','No.',{shot:'two',bag:'back'}],
   ['mikon','It was heavy like food.'],
   {pause:1.8,shot:'two',say:'He has laid the things out in a row, smallest first.'},
   ['mikon','This is off a dog.',{shot:'mikon',thing:'knucklebone'}],
@@ -310,7 +310,7 @@ export const scenes={
       ['myrto','Good. He talked the whole time.']]}]},
   ['myrto','Both hands. Foot down. Nothing may touch.',{shot:'myrto'}],
 ]},
-'myrto-night':{who:['myrto','lykos'],beats:[
+'myrto-night':{who:['myrto','lykos'],bench:'kiln',beats:[
   {pause:3.4,shot:'wide'},
   ['myrto','Did he say anything?',{shot:'myrto',feel:'sad'}],
   {choose:'sosias',options:[
@@ -450,7 +450,7 @@ export const scenes={
   ['lykos','I’ll take it.'],
   ['philinna','A bow. Not a knot. A knot is for parcels.'],
 ]},
-'ribbon-tied':{who:['lykos','mikon'],marks:{lykos:[43.4,421,-2.76]},beats:[
+'ribbon-tied':{who:['lykos','mikon'],marks:{lykos:[42.35,420.75,2.43]},beats:[
   {pause:3,shot:'herm'},
   ['lykos','A bow. Not a knot.',{shot:'lykos'}],
   {pause:3,shot:'herm'},
@@ -1065,6 +1065,8 @@ export const asides={
   stopped:'He has stopped. The bag is as big as he is.',
   wall:'He is counting his steps. He makes himself stop.',
   halfway:'Halfway. A few huts, a row of onions, a dog that does not get up.',
+  round:'“Over here. No, come round.”',
+  swears:'Mikon: “Listen for the one that swears.”',
   lane:'Three doors. Somebody has just washed one of the steps.',
   lead:'He walks beside the horse. After a while the horse walks beside him.',
   'flute-in':'Shut your eyes.',

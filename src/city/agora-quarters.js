@@ -194,7 +194,9 @@ export function wall(parts,grade,random,[x,z,u,v],openings,high,options={}){
   const T=options.thickness??.45,colour=.919+.11*random();
   for(const m of Object.values(parts))m.push().translate(x,0,z).rotateY(angle);
   function solid(start,end){
-    const count=Math.max(1,Math.ceil((end-start)/(options.poros?.96:2.18)));
+    // Short panels on a slope, so that the foot steps by a course at a time.
+    const drop=Math.abs(elevation(end)-elevation(start));
+    const count=Math.max(1,Math.ceil((end-start)/(options.poros?.96:2.18)),Math.min(Math.floor((end-start)/.7),Math.ceil(drop/.13)));
     for(let j=0;j<count;j++){
       const a=start+j*(end-start)/count,b=start+(j+1)*(end-start)/count;
       if(b<=a+.018)continue;
@@ -263,13 +265,25 @@ export function wall(parts,grade,random,[x,z,u,v],openings,high,options={}){
     start=r;
   }
   solid(start,L+.04);
+  // Small shuttered windows high under the eaves, on the outer face alone:
+  // the rooms behind have painted walls. Their places are restored.
+  for(const s of options.windows??[]){
+    const w=.52,h=.50,y=high-.62,o=-T/2;
+    boxC(wood,s,y+h/2+.05,o-.012,w+.30,.10,.09,.008,tone(.86));
+    boxC(wood,s,y-h/2-.04,o-.022,w+.20,.075,.11,.008,tone(.92));
+    for(const k of [-1,1]){
+      boxC(wood,s+k*(w/2+.035),y,o-.006,.075,h,.066,.006,tone(.84));
+      boxC(wood,s+k*w/4,y,o-.004,w/2-.012,h-.01,.034,.005,tone(.60+.12*random()));
+      for(const v of [-.15,.15])boxC(wood,s+k*w/4,y+v,o-.028,w/2-.05,.055,.02,.003,tone(.72));
+    }
+  }
   boxC(wood,L/2,high+.034,0,L+.09,.088,T-.03,.009);
   for(const m of Object.values(parts))m.pop();
 }
 
 // Pitched roof with actual sloping rafters, overlapping rounded cover
 // courses and a capped ridge. Pitch and all timber sections are inferred.
-function roof(parts,random,{rect:[l,t,r,b],turn,ridge},level){
+export function roof(parts,random,{rect:[l,t,r,b],turn,ridge},level){
   const wood=parts.timber,clay=parts.terracotta,plaster=parts['mudbrick-plaster'];
   const width=(turn?b-t:r-l)+.62,run=(turn?r-l:b-t)/2+.31;
   const rise=ridge??Math.min(1.08,.31*run),len=Math.hypot(run,rise);
@@ -300,7 +314,7 @@ function roof(parts,random,{rect:[l,t,r,b],turn,ridge},level){
   for(const m of [wood,clay,plaster])m.pop();
 }
 
-function well(parts,grade,[x,z,r],lined){
+export function well(parts,grade,[x,z,r],lined){
   const h=grade(x,z),m=lined?parts.pottery:parts.fieldstone;
   m.push().translate(x,h,z);
   if(lined){
@@ -361,8 +375,19 @@ export function buildCourt(p,ground,random){
       const d=plan?.doors.find(d=>Math.hypot(d.at[0]-a,d.at[1]-b)<.08);
       return d?[s,w,bare,d.foot,d.base]:[s,w,bare];
     };
+    // Windows light the outer walls of the roofed ranges, clear of doors and
+    // corners, and only where a man outside could not look in.
+    const windows=({wing,seg:[x,z,u,v],openings,options},high)=>{
+      if(wing===undefined||options.partition)return [];
+      const L=Math.hypot(u-x,v-z),n=Math.floor(L/2.7),a=(u-x)/L,b=(v-z)/L;
+      return Array.from({length:n},(_,i)=>L*(i+.5)/n).filter(s=>{
+        const e=x+a*s+b*.6,f=z+b*s-a*.6;
+        return openings.every(([d,w])=>Math.abs(d-s)>w/2+.62)&&grade(e,f)+1.35<high-.87&&
+          !p.wings.some(({rect:[l,t,r,q]})=>e>l-.3&&e<r+.3&&f>t-.3&&f<q+.3);
+      });
+    };
     const draw=(item,high)=>wall(parts,grade,random,item.seg,item.openings.map(o=>sill(item.seg,o)),high,
-      open?{...item.options,smooth:true,swing:item.swing}:item.options);
+      {...item.options,windows:windows(item,high),...(open?{smooth:true,swing:item.swing}:{})});
     for(const [i,wing] of p.wings.entries()){
       const [l,t,r,b]=wing.rect;
       const high=Math.max(...corners(wing.rect).map(q=>grade(...q)))+2.62+.18*random();

@@ -3,6 +3,7 @@
 // used. Sources and labels: docs/coordination/MISSING-SANCTUARIES-406.md and
 // MISSING-SUBURBS-PIRAEUS-406.md. Everything without a citation is conjecture.
 // Metres, ground at y = 0, front towards +z. Linear colours.
+import {poles as awningPoles,sag} from './awning-shape.js';
 import {BufferAttribute,BufferGeometry,CircleGeometry,CylinderGeometry,PlaneGeometry} from 'three';
 import {atticStroke} from '../arch/attic-lettering.js';
 import {polygonCell,polygonSeeds} from '../arch/polygonal.js';
@@ -11,7 +12,7 @@ import {coarse,oinochoe,spun,tripod as bronzeTripod} from '../sculpt/wares.js';
 
 const marble=[.66,.63,.57],island=[.70,.69,.66],poros=[.52,.44,.31],lime=[.40,.385,.35],hard=[.27,.285,.29],rock=[.41,.325,.255],
   reddish=[.40,.265,.20],plaster=[.68,.64,.55],wood=[.20,.125,.066],pale=[.37,.265,.155],bark=[.115,.083,.055],clay=[.46,.20,.093],
-  buff=[.52,.36,.20],soot=[.024,.021,.019],ash=[.30,.285,.265],bronze=[.30,.19,.07],earth=[.30,.225,.145],sand=[.46,.37,.25],water=[.05,.075,.07],
+  buff=[.52,.36,.20],soot=[.024,.021,.019],ash=[.30,.285,.265],bronze=[.30,.19,.07],earth=[.30,.225,.145],sand=[.46,.37,.25],water=[.05,.075,.07],clear=[.255,.265,.205],
   red=[.33,.065,.038],blue=[.055,.12,.27],ochre=[.47,.29,.075],linen=[.56,.50,.38],wool=[.42,.075,.06],leaf=[.085,.15,.05],gold=[.55,.36,.09],gore=[.13,.016,.010],white=[.64,.61,.54],flesh=[.42,.20,.10];
 const tau=2*Math.PI;
 
@@ -28,15 +29,22 @@ export function write(k,text,[x,y,z],{size=.03,columns=text.length,gap=1.28,row=
     }
   });
 }
-// Lines of small text, too small to read from a path. No names are invented.
-export function lines(k,w,h,[x,y,z],pitch=.021,cols=1){
+// Lines of small text on the part `host`: sales lists, or men's names. No
+// historical person is added to a list that is known.
+export function lines(k,w,h,[x,y,z],pitch=.021,cols=1,{host,page='laws'}={}){
+  if(k.text){
+    const cell=pitch*.88,wide=Math.floor((w/cols-.03)/cell)*cell,high=Math.ceil(h/pitch)*pitch;
+    for(let c=0;c<cols;c++)k.text(page,{pitch,wide,high,host:host?.userData,first:k.rng.int?.(0,31)??Math.floor(k.rng.random()*32)},()=>
+      k.add(new PlaneGeometry(wide,high),host?.userData.colour??marble,[x-w/2+(c+.5)*w/cols,y+pitch/2-high/2,z+.0012]));
+    return;
+  }
   for(let r=0;r*pitch<h;r++)for(let c=0;c<cols;c++){
     const full=w/cols-.03;let u=x-w/2+c*w/cols+.015;const end=u+full*k.rng.range(.62,1);
     while(u<end){const l=Math.min(end-u,k.rng.range(.03,.075));k.add(new PlaneGeometry(l,.0062),red,[u+l/2,y-r*pitch,z+.0015]);u+=l+.008}
   }
 }
 // A block with a moulded foot and crown: slices following an S curve.
-function moulded(k,w,d,h,y,c,[x=0,z=0]=[],{foot=.09,crown=.1,out=.055,paint}={}){
+export function moulded(k,w,d,h,y,c,[x=0,z=0]=[],{foot=.09,crown=.1,out=.055,paint}={}){
   k.box(w,h-foot-crown,d,c,[x,y+foot+(h-foot-crown)/2,z]);
   const wave=t=>t<.18?1:.5+.5*Math.cos(Math.PI*(t-.18)/.82);
   for(const [size,from,up] of [[foot,y,1],[crown,y+h,-1]])for(let i=0;i<7;i++){
@@ -44,7 +52,7 @@ function moulded(k,w,d,h,y,c,[x=0,z=0]=[],{foot=.09,crown=.1,out=.055,paint}={})
     k.box(w+e,size/7+.0015,d+e,paint&&i===2?paint:c,[x,v,z]);
   }
 }
-function fluted(k,x,z,h,r,c,y=0,n=20){
+export function fluted(k,x,z,h,r,c,y=0,n=20){
   const g=new CylinderGeometry(r*.8,r,h,n*4,6),p=g.attributes.position;
   for(let i=0;i<p.count;i++){
     const u=p.getX(i),v=p.getZ(i),l=Math.hypot(u,v);if(l<.01)continue;
@@ -53,7 +61,7 @@ function fluted(k,x,z,h,r,c,y=0,n=20){
   }
   g.computeVertexNormals();k.add(g,c,[x,y+h/2,z],[],1,.03);
 }
-function doric(k,x,z,h,r,c,y=0){
+export function doric(k,x,z,h,r,c,y=0){
   fluted(k,x,z,h-r*1.1,r,c,y);
   k.turn([[r*.8,0],[r*.82,.03],[r*1.25,r*.5],[r*1.28,r*.58],[0,r*.6]],c,[x,y+h-r*1.12,z],[],28);
   k.box(r*2.7,r*.5,r*2.7,c,[x,y+h-r*.27,z]);
@@ -71,18 +79,31 @@ function prism(outline,front,back){
 }
 // A precinct wall of close-jointed polygonal stones, both faces dressed,
 // under a flat coping. It runs along x and is bedded deep enough for a slope.
-function polygonalWall(k,L,H,tone=lime,t=.45,at=[0,0]){
-  const [x0,z0]=at,step=.66,rise=.46,rows=Math.ceil(H/rise)+1,seeds=polygonSeeds(()=>k.rng.random(),L,rows,step,rise);
+// Stones of many sizes, fitted to each other: the joints bend a little, and
+// both neighbours follow the same bend. Each face swells out of its joints.
+export function polygonalWall(k,L,H,tone=lime,t=.45,at=[0,0]){
+  const [x0,z0]=at,step=.44,rise=.31,rows=Math.ceil(H/rise)+1,seeds=polygonSeeds(()=>k.rng.random(),L,rows,step,rise).filter(()=>k.rng.random()>.27),salt=k.rng.range(0,50);
+  const bend=([x,y])=>{const a=.075*Math.min(1,y/.12,(H-y)/.12,x/.12,(L-x)/.12);return [x+a*(vnoise3(x*2.3,y*2.3,salt)-.5)*2,y+a*(vnoise3(x*2.3+40,y*2.3,salt)-.5)*2]};
   k.box(L-.02,H+2.55,t-.05,tone.map(c=>c*.42),[x0,H/2-1.3,z0]);
   // Squared blocks close both ends.
   for(const s of [-1,1])for(let y=0,i=0;y<H-.02;i++){const h=Math.min(H-y,.5),w=i%2?.34:.56;k.box(w,h-.008,t+.03,tone.map(c=>c*(i%2?.92:1.06)),[x0+s*(L/2-w/2),y+h/2,z0]);y+=h}
   for(const s of seeds){
-    const cell=polygonCell(seeds,s,L,[0,H],.0025);if(!cell||cell.length<3)continue;
-    const v=k.rng.range(.8,1.16),warm=k.rng.range(-.02,.03),bulge=k.rng.range(0,.018);
-    k.add(prism(cell.map(([x,y])=>[x-L/2+x0,y]),z0+t/2+bulge,z0-t/2-bulge),[tone[0]*v+warm,tone[1]*v,tone[2]*v-warm*.6],[],[],1,.03);
+    const cell=polygonCell(seeds.filter(q=>Math.abs(q[0]-s[0])<1.6),s,L,[0,H],.0028);if(!cell||cell.length<3)continue;
+    const rim=[];cell.forEach((p,i)=>{const q=cell[(i+1)%cell.length],n=Math.max(1,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/.17));for(let j=0;j<n;j++)rim.push(bend([p[0]+(q[0]-p[0])*j/n,p[1]+(q[1]-p[1])*j/n]))});
+    const mx=rim.reduce((a,p)=>a+p[0],0)/rim.length,my=rim.reduce((a,p)=>a+p[1],0)/rim.length,size=Math.sqrt(Math.max(.02,(Math.max(...rim.map(p=>p[0]))-Math.min(...rim.map(p=>p[0])))*(Math.max(...rim.map(p=>p[1]))-Math.min(...rim.map(p=>p[1])))));
+    const v=k.rng.range(.78,1.2),warm=k.rng.range(-.03,.04),swell=k.rng.range(.006,.022)+.03*size,colour=[tone[0]*v+warm,tone[1]*v,tone[2]*v-warm*.6];
+    const at=[],index=[],n=rim.length;
+    for(const e of [1,-1]){
+      const ring=(f,out)=>rim.map(([x,y],i)=>[mx+(x-mx)*f-L/2+x0,my+(y-my)*f,z0+e*(t/2-.012+out+(f<1?.012*(vnoise3(x*7,y*7,salt+e)-.5):0))]);
+      const a=ring(1,0),b=ring(1-Math.min(.2,.045/size),swell*.72),m=[mx-L/2+x0,my,z0+e*(t/2-.012+swell*1.05)],o=at.length/3;
+      at.push(...a.flat(),...b.flat(),...m);
+      const tri=(p,q,r)=>e>0?index.push(o+p,o+q,o+r):index.push(o+p,o+r,o+q);
+      for(let i=0;i<n;i++){const j=(i+1)%n;tri(i,j,n+i);tri(j,n+j,n+i);tri(n+i,n+j,2*n)}
+    }
+    const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(new Float32Array(at),3));g.setIndex(index);g.computeVertexNormals();k.add(g,colour,[],[],1,.03);
   }
   for(let y=-.22;y>-2.5;y-=.4)for(let s=-L/2;s<L/2-.1;){const l=Math.min(L/2-s,k.rng.range(.8,1.3));k.box(l-.012,.388,t+.05,lime,[x0+s+l/2,y,z0]);s+=l}
-  for(let s=-L/2;s<L/2-.05;){const l=Math.min(L/2-s,k.rng.range(.9,1.35));k.box(l-.008,.13,t+.14,tone,[x0+s+l/2,H+.06,z0],[0,0,k.rng.range(-.004,.004)]);s+=l}
+  for(let s=-L/2;s<L/2-.05;){const l=Math.min(L/2-s,k.rng.range(.9,1.35));const up=k.rng.range(-.012,.014),c=k.rng.range(.88,1.12);k.box(l-.009,.13+up,t+k.rng.range(.10,.16),tone.map(q=>q*c),[x0+s+l/2,H+.06+up/2,z0+k.rng.range(-.012,.012)],[0,k.rng.range(-.006,.006),k.rng.range(-.007,.007)]);s+=l}
 }
 // Boundary stone with its text down the front.
 function boundary(k,text,columns,{h=.95,w=.34,size=.05,c=marble}={}){
@@ -94,15 +115,15 @@ function boundary(k,text,columns,{h=.95,w=.34,size=.05,c=marble}={}){
 function tapered(k,w0,w1,h,t,c,[x,y,z]){
   const g=new CylinderGeometry(w1*Math.SQRT1_2,w0*Math.SQRT1_2,h,4,1).toNonIndexed(),p=g.attributes.position;
   for(let i=0;i<p.count;i++){const w=p.getY(i)>0?w1:w0,u=p.getX(i),v=p.getZ(i);const a=(u+v)*Math.SQRT1_2,b=(v-u)*Math.SQRT1_2;p.setX(i,a);p.setZ(i,b/w*t)}
-  g.computeVertexNormals();k.add(g,c,[x,y+h/2,z]);
+  g.computeVertexNormals();return k.add(g,c,[x,y+h/2,z]);
 }
 // An upright marble slab in a socketed base.
-export function slab(k,w,h,t,[x=0,z=0]=[],{c=marble,base=true,taper=.03,cols=1,head}={}){
+export function slab(k,w,h,t,[x=0,z=0]=[],{c=marble,base=true,taper=.03,cols=1,head,page}={}){
   if(base)k.box(w+.22,.2,t+.26,lime,[x,.05,z]);
-  tapered(k,w,w*(1-taper*2),h,t,c,[x,.13,z]);
+  const host=tapered(k,w,w*(1-taper*2),h,t,c,[x,.13,z]);
   k.box(w+.02,.05,t+.05,c,[x,.13+h+.02,z]);k.box(w+.05,.022,t+.075,red,[x,.13+h+.052,z]);k.box(w+.06,.03,t+.08,c,[x,.13+h+.075,z]);
   const top=.13+h-.09;if(head)write(k,head,[x,top,z+t/2+.002],{size:.028});
-  lines(k,w-.1,h-.42,[x,top-(head?.07:0),z+t/2+.002],.022,cols);
+  lines(k,w-.1,h-.42,[x,top-(head?.07:0),z+t/2+.002],.022,cols,{host,page});
 }
 export function bowl(k,x,y,z,r=.1,c=clay){k.add(spun([[0,.004],[r*.42,.004,1],[r*.46,0,1],[r*.47,.010],[r*.41,.017,1],[r*.70,r*.22],[r*.94,r*.42],[r,r*.50],[r*.985,r*.525,1],[r*.95,r*.52,1],[r*.88,r*.42],[r*.62,r*.25],[0,r*.19]],{sides:32,step:2}),c,[x,y,z])}
 export function jug(k,x,y,z,h=.2,c=clay){
@@ -115,8 +136,8 @@ function loutrophoros(k,x,z,h,fall=0,turn=0){
   if(!fall)for(const [y,q,c] of [[.34,1.012,soot],[.40,1.012,soot],[.62,.40,soot],[.98,.79,soot]])k.turn([[r*q,0],[r*q,h*.025]],c,[x,h*y,z],[],16);
 }
 // The small images of clay on these shelves and rocks are carved pieces (small-places.js).
-function wreath(k,x,y,z,r=.13,tilt=0){for(let i=0;i<16;i++){const a=i/16*tau;k.ball(.026,leaf,[x+Math.cos(a)*r,y+Math.sin(a)*r*Math.cos(tilt),z+Math.sin(a)*r*Math.sin(tilt)],[1.5,.55,.7],[0,0,a+1.9],0)}}
-function swag(k,a,b,sag=.12){
+export function wreath(k,x,y,z,r=.13,tilt=0){for(let i=0;i<16;i++){const a=i/16*tau;k.ball(.026,leaf,[x+Math.cos(a)*r,y+Math.sin(a)*r*Math.cos(tilt),z+Math.sin(a)*r*Math.sin(tilt)],[1.5,.55,.7],[0,0,a+1.9],0)}}
+export function swag(k,a,b,sag=.12){
   const p=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),a[2]+(b[2]-a[2])*t];
   k.cord([0,.25,.5,.75,1].map(p),.012,leaf,14,5);for(let i=0;i<14;i++)k.ball(.028,i%4===3?ochre:leaf,p((i+.5)/14),[1.3,.7,.8],[0,0,i],0);
 }
@@ -178,7 +199,7 @@ function naiskos(k,W,D,H,{open=true}={}){
   k.rod([0,ry+rise+.1,-D/2-.2],[0,ry+rise+.1,D/2+.2],.085,clay,9);
 }
 // Triglyphs and painted metopes round the four sides of a small building.
-function frieze(k,W,D,h,y){
+export function frieze(k,W,D,h,y){
   k.box(W,h,D,white,[0,y+h/2,0]);
   for(const [L,off,turn] of [[W,D/2,0],[W,D/2,Math.PI],[D,W/2,Math.PI/2],[D,W/2,-Math.PI/2]]){
     const n=Math.max(4,Math.round(L/(h*2.45))),c=Math.cos(turn),s=Math.sin(turn),at=(u,v,e)=>[c*u+s*(off+e),v,-s*u+c*(off+e)];
@@ -190,7 +211,7 @@ function frieze(k,W,D,h,y){
   }
 }
 // A small painted board, hung up as a gift: a worshipper before the god.
-function plaque(k,x,y,z,w,h,n=0){
+export function plaque(k,x,y,z,w,h,n=0){
   k.box(w,h,.022,wood,[x,y,z]);k.box(w*.86,h*.86,.006,white,[x,y,z+.013]);const u=w*.2;
   for(const s of [-1,1]){const t=h*(s>0?.62:.46)*.5,c=[red,blue,ochre,plumColour][(Math.abs(n)+s+1)%4];
     k.box(w*.15,t*1.05,.003,c,[x+s*u,y-h*.4+t*.55,z+.018]);k.add(new CircleGeometry(w*.052,10),s>0?flesh:white,[x+s*u,y-h*.4+t*1.25,z+.019]);k.box(w*.2,h*.025,.003,flesh,[x+s*u*.45,y-h*.4+t*.85,z+.019],[0,0,-s*.35])}
@@ -228,7 +249,7 @@ function hall(k,W,D,H){
 }
 // Low gabled roof with the ridge along x. Flat tiles, a cover tile over each
 // joint, and a painted palmette at the end of every row.
-function roof(k,W,D,y,pitch){
+export function roof(k,W,D,y,pitch){
   const len=D/2/Math.cos(pitch),rise=D/2*Math.tan(pitch),n=Math.round(W/.5);
   for(const s of [-1,1]){
     for(let r=0;r<6;r++)k.box(W,.035,len/6+.06,clay,[0,y+rise-len*(r+.5)/6*Math.sin(pitch)+.05+.007*(r%2),s*len*(r+.5)/6*Math.cos(pitch)],[s*(pitch-.02),0,0]);
@@ -239,7 +260,7 @@ function roof(k,W,D,y,pitch){
   k.rod([-W/2-.03,y+rise+.09,0],[W/2+.03,y+rise+.09,0],.09,clay,10);for(const e of [-1,1])palmette(k,e*(W/2-.03),y+rise+.12,0,.38,Math.PI/2);
 }
 // Fan ornament in fired and painted clay.
-function palmette(k,x,y,z,h,turn=0){
+export function palmette(k,x,y,z,h,turn=0){
   const c=Math.cos(turn),s=Math.sin(turn);
   for(let i=-3;i<=3;i++){const a=i*.36,l=h*(.5-.045*Math.abs(i)),u=Math.sin(a)*l,v=h*.3+Math.cos(a)*l;k.ball(h*.21,i%2?red:ochre,[x+c*u*.8,y+v*.8,z-s*u*.8],[.34,1.25,.3],[0,turn,-a],h>.2?1:0)}
   k.box(h*.5,h*.28,h*.14,clay,[x,y+h*.1,z],[0,turn,0]);
@@ -347,9 +368,9 @@ export const sanctuaryTrades={
   },
   // A cloth on four poles for the heat of the day.
   awning(k){
-    for(const x of [-1.6,1.6])for(const z of [-1.15,1.15]){k.rod([x,-.3,z],[x,z<0?2.55:2.2,z],.034,wood,7);k.rod([x*1.42,-.02,z*1.5],[x,z<0?2.5:2.15,z],.007,linen,4)}
+    for(const [x,z,h] of awningPoles){k.rod([x,-.3,z],[x,h,z],.034,wood,7);k.rod([x*1.42,-.02,z*1.5],[x,h-.05,z],.007,linen,4)}
     // One sagging cloth in woven stripes, its front edge hanging as a hem.
-    const n=9,f=(u,v)=>2.55-.35*v-.20*Math.sin(Math.PI*u)*Math.sin(Math.PI*v)-.04*Math.sin(u*Math.PI*3)*v;
+    const n=9,f=sag;
     k.as('cloth',()=>{for(let i=0;i<n;i++){const c=i%3===1?[.42,.14,.07]:[.58,.52,.40];
       for(const hem of [0,1]){const g=new PlaneGeometry(1,1,3,hem?1:10),p=g.attributes.position,N=g.attributes.normal;
         for(let q=0;q<p.count;q++){const u=(i+.5+p.getX(q))/n,t=.5-p.getY(q),v=hem?1:t,e=.01,a=-(f(u+e,v)-f(u-e,v))/(2*e*3.3),b=-(f(u,v+e)-f(u,v-e))/(2*e*2.4),l=Math.hypot(a,1,b);
@@ -378,7 +399,7 @@ export const sanctuaryTrades={
   shrineApron(k){for(let j=0;j<3;j++)for(let i=0;i<4;i++)k.box(.74+.05*((i+j)%2),.62,.50,(i+j)%3?lime:poros,[-1.14+.76*i+(j%2?.05:-.05),-.215+.004*((i*3+j)%4),-.5+.51*j],[0,.012*((i+j)%3-1),0])},
   // A paved way of worn slabs across the hero's yard, and a reed roof on
   // posts for those who wait on the benches. Both conjectural.
-  yardPaving(k){for(let j=0;j<17;j++){let x=-1.35;for(let i=0;x<1.3;i++){const w=Math.min(1.35-x,k.rng.range(.62,1.0));k.box(w-.018,.20,.615,(i+j)%4===1?poros:lime,[x+w/2,-.055+k.rng.range(-.006,.006),-5.04+.63*j],[0,k.rng.range(-.012,.012),0]);x+=w}}},
+  yardPaving(k){for(let j=-3;j<17;j++){let x=-1.35;for(let i=0;x<1.3;i++){const w=Math.min(1.35-x,k.rng.range(.62,1.0));k.box(w-.018,.20,.615,(i+j)%4===1?poros:lime,[x+w/2,-.055+k.rng.range(-.006,.006),-5.04+.63*j],[0,k.rng.range(-.012,.012),0]);x+=w}}},
   waitingShade(k){
     for(let i=0;i<5;i++)for(const s of [-1,1]){const x=-6+3*i;k.box(.34,.24,.34,lime,[x,.04,s*1.05]);k.rod([x,.14,s*1.05],[x,s>0?2.42:2.78,s*1.05],.068,bark,9,.056)}
     for(const s of [-1,1])k.rod([-6.35,s>0?2.46:2.82,s*1.05],[6.35,s>0?2.46:2.82,s*1.05],.062,wood,9);
@@ -415,7 +436,7 @@ export const sanctuaryTrades={
   // carved on marble slabs and set up here from 414.
   atticStelai(k){
     k.box(9.4,.24,.75,lime,[0,.04,0]);
-    for(let i=0;i<8;i++)slab(k,1,1.75+.12*hash3(i,2,1),.15,[-4.06+1.16*i,0],{base:false,cols:2,taper:.015});
+    for(let i=0;i<8;i++)slab(k,1,1.75+.12*hash3(i,2,1),.15,[-4.06+1.16*i,0],{base:false,cols:2,taper:.015,page:'sales'});
   },
   // Two blocks with rules for sacrifice, cut about 510-480.
   ritesBlocks(k){
@@ -474,7 +495,7 @@ export const sanctuaryTrades={
     k.turn([[.62,-.1],[.78,-.1],[.78,.62],[.84,.66],[.84,.78],[.58,.78],[.55,.6],[.55,-.1]],poros,[0,0,0],[],28);k.add(new CylinderGeometry(.55,.55,.02,24),soot,[0,.08,0]);
     for(const s of [-1,1])k.rod([s*.95,0,0],[s*.8,1.95,0],.05,wood,7);k.rod([-.95,1.9,0],[.95,1.9,0],.045,wood,7);k.cord([[0,1.9,0],[.02,1.2,0],[0,.86,.02]],.013,linen,8,5);
     k.turn([[0,0],[.12,0],[.17,.22],[.16,.24],[.1,.02]],pale,[.02,.62,.02],[],14);
-    k.box(1.9,.5,1.2,plaster,[-2.15,.12,0]);k.box(1.6,.03,.9,water,[-2.15,.345,0]);for(const [x,z,w,d] of [[0,.53,1.9,.14],[0,-.53,1.9,.14],[.88,0,.14,1.2],[-.88,0,.14,1.2]])k.box(w,.16,d,plaster,[-2.15+x,.42,z]);
+    k.box(1.9,.5,1.2,plaster,[-2.15,.12,0]);k.as('water',()=>k.box(1.6,.03,.9,clear,[-2.15,.345,0]));for(const [x,z,w,d] of [[0,.53,1.9,.14],[0,-.53,1.9,.14],[.88,0,.14,1.2],[-.88,0,.14,1.2]])k.box(w,.16,d,plaster,[-2.15+x,.42,z]);
     k.cord([[-1.2,.44,.1],[-.95,.5,.1],[-.72,.62,.05]],.06,poros,6,8);
   },
   snakeTable(k){
@@ -583,8 +604,8 @@ export const sanctuaryTrades={
     const names=['ΕΡΕΧΘΕΙΔΟΣ','ΑΙΓΕΙΔΟΣ','ΠΑΝΔΙΟΝΙΔΟΣ','ΛΕΟΝΤΙΔΟΣ','ΑΚΑΜΑΝΤΙΔΟΣ','ΟΙΝΕΙΔΟΣ','ΚΕΚΡΟΠΙΔΟΣ','ΗΙΠΠΟΘΟΝΤΙΔΟΣ','ΑΙΑΝΤΙΔΟΣ','ΑΝΤΙΟΧΙΔΟΣ'];
     k.box(7,.3,1.3,poros,[0,.02,0]);k.box(6.5,.3,.62,marble,[0,.3,0]);
     for(let i=0;i<10;i++){
-      const x=-2.835+.63*i;tapered(k,.62,.55,1.52,.14,marble,[x,.445,0]);
-      write(k,names[i],[x,1.79,.072],{size:.026});lines(k,.5,1.02,[x,1.72,.072],.024,2);
+      const x=-2.835+.63*i,host=tapered(k,.62,.55,1.52,.14,marble,[x,.445,0]);
+      write(k,names[i],[x,1.79,.072],{size:.026});lines(k,.5,1.02,[x,1.72,.072],.024,2,{host,page:'names'});
     }
     // A carved band of arms along the top: shields, helmets and spears.
     k.box(6.36,.5,.15,marble,[0,2.2,0]);k.box(6.5,.09,.22,marble,[0,2.49,0]);k.box(6.38,.4,.012,blue,[0,2.2,.074]);
@@ -641,7 +662,7 @@ export const sanctuaryTrades={
   trackStart(k){k.box(7.4,.14,.5,marble,[0,-.02,0]);for(const z of [-.09,.09])k.box(7.2,.006,.035,soot,[0,.053,z]);for(let i=0;i<6;i++)k.rod([-3.6+1.44*i,-.1,-.3],[-3.6+1.44*i,1.15,-.3],.035,pale,7);k.box(8.4,.3,2.6,sand,[0,-.12,1.5])},
   trackLane(k){k.box(8.4,.3,5,sand,[0,-.12,0]);for(const s of [-1,1])for(let i=0;i<3;i++)k.box(.18,.34,.18,lime,[s*4.3,0,-1.68+1.68*i])},
   // Water led in a stone channel between the trees. Plut. Cim. 13.8.
-  channel(k){for(let i=0;i<9;i++)for(const s of [-1,1])k.box(1.16,.24,.2,poros,[-4.7+1.17*i,.04,s*.3]);k.box(10.5,.03,.42,water,[0,.075,0]);k.box(10.5,.3,.8,poros,[0,-.2,0]);for(let i=0;i<40;i++){const x=k.rng.range(-5,5),s=k.rng.random()<.5?-1:1;k.rod([x,0,s*.46],[x+k.rng.range(-.08,.08),k.rng.range(.1,.3),s*.5],.006,leaf,3,.001)}},
+  channel(k){for(let i=0;i<9;i++)for(const s of [-1,1])k.box(1.16,.24,.2,poros,[-4.7+1.17*i,.04,s*.3]);k.as('water',()=>k.box(10.5,.03,.42,clear,[0,.075,0]));k.box(10.5,.3,.8,poros,[0,-.2,0]);for(let i=0;i<40;i++){const x=k.rng.range(-5,5),s=k.rng.random()<.5?-1:1;k.rod([x,0,s*.46],[x+k.rng.range(-.08,.08),k.rng.range(.1,.3),s*.5],.006,leaf,3,.001)}},
   lykeiosImage(k){moulded(k,.9,.8,.95,0,marble,[0,0],{paint:red});k.rod([-.38,.95,.1],[-.42,2.5,.06],.02,wood,7);for(let i=0;i<14;i++)k.ball(.04,leaf,[-.42+.07*Math.cos(i*2),2.1+.045*i,.06+.07*Math.sin(i*2)],[1.5,.5,.8],[0,0,i],0);write(k,'ΑΠΟΛΛΟΝΟΣ',[0,.55,.402],{size:.05})},
   // Turning post of an open race ground.
   turningPost(k){k.box(1.5,.3,1.5,lime,[0,.05,0]);k.turn([[0,0],[.34,0],[.34,.14],[.27,.18],[.21,2.6],[.31,2.72],[.3,2.84],[.1,3.1],[0,3.12]],marble,[0,.2,0],[],26);for(const y of [.9,1.7])k.turn([[.26,0],[.265,.1]],red,[0,y,0],[],26)},

@@ -3,6 +3,7 @@
 // shader draws. The hill rock follows the same noise as the shader, so a stone
 // stands where the painted ledge is. Placing is conjectural.
 // Four draws, plus three in the shadow map. Each kind has a fixed pool, refilled as the walker moves.
+import {lyceumBuilt} from '../city/lyceum-plan.js';
 import {BufferAttribute,Color,Group,IcosahedronGeometry,InstancedMesh,Matrix4,MeshStandardMaterial,Object3D,Quaternion,StreamDrawUsage,Vector3} from 'three';
 import {mulberry32} from '../core/rng.js';
 import {isCivicOrWaterExcluded,queryNearestRoad} from '../city/athens_master_plan.js';
@@ -10,7 +11,7 @@ import {approachTexture,originX,originZ,planSpan} from '../city/house-approaches
 import {streetSurface} from '../city/stone-streets.js';
 import {underRoof} from '../city/roofed-rooms.js';
 import {hillFunctions} from './hill-relief.js';
-import {groundLayerFunctions} from '../materials/ground-layers.js';
+import {groundLayerFunctions,onCrown} from '../materials/ground-layers.js';
 import {declareRole} from '../core/roles.js';
 import {greenness} from './green-ground.js';
 import {agoraCover,civicCharts} from './civic-ground.js';
@@ -29,8 +30,8 @@ export function outcrop(x,y,z,steep){
   const mid=noise(x*.083+11,z*.083+11),near=noise(x*.41+23,z*.41+23),rough=noise(x*1.3+7,z*1.3+7),wide=noise(x*.0171+4,z*.0171+4);
   const bed=y+.1*x-.05*z+3.4*(mid-.5)+1.5*(near-.5)+.42*(rough-.5),step=bed/1.18+.8*(wide-.5),rung=Math.floor(step);
   const crag=noise(x*.061+1.7*rung,z*.061+.9*rung)*.62+.38*noise(x*.23+5*rung,z*.23+5*rung);
-  const reach=1-smooth(980,1350,Math.hypot(x+100,z+160));
-  return {rock:smooth(.03,.13,steep)*reach*smooth(.56,.66,crag+.42*smooth(.05,.3,steep)-.06),riser:step-rung};
+  const reach=1-smooth(980,1350,Math.hypot(x+100,z+160)),crown=onCrown(x,z);steep+=.10*crown*smooth(.004,.012,steep);
+  return {rock:smooth(.03,.13,steep)*reach*smooth(.56,.66,crag+.42*smooth(.05,.3,steep)+.16*crown-.06),riser:step-rung};
 }
 
 // A split limestone block: flat faces, blunt arrises, wider than it is tall.
@@ -58,7 +59,7 @@ const kinds={ // pool, reach in metres, cell size, geometry
 
 function surface(textures,origin,bounce){
   const m=new MeshStandardMaterial({vertexColors:true,roughness:.92,name:'Attica · loose limestone'});
-  m.userData.keepShader=true;
+  m.userData.keepShader=true;m.userData.outdoors=true;
   m.customProgramCacheKey=()=>'athens-loose-stones';
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,{arGround:{value:textures.ground},arRelief:{value:textures.relief},arRoot:origin,directionalBounce:bounce});
@@ -131,7 +132,7 @@ export function createLooseStones({root,textures,origin,soil,heightAt,walkableHe
       if(streetSurface(x,z)!==undefined||underRoof(x,z)||(y>143&&Math.hypot((x+35)/150,(z+15)/75)<1))continue;
       const near=queryNearestRoad(x,z).clearance;
       if(near<(kind==='pebble'?-9:kind==='cobble'?.15:1.4+s))continue;
-      if(kind!=='pebble'&&isCivicOrWaterExcluded(x,z,s))continue;
+      if(kind!=='pebble'&&(isCivicOrWaterExcluded(x,z,s)||lyceumBuilt(x,z,.3)))continue;
       const floor=walkableHeightAt(x,z,'wheel');
       if(!(Math.abs(floor-y)<(near<.5?.12:.05+.5*Math.hypot(gx,gz)))||Math.abs(heightAt(x,z)-y)>.6)continue;
       const hit=collisionWorld?.resolveCapsule(x,z,y,s+.03,.4);

@@ -5,9 +5,9 @@ import {sight} from '../src/core/sight.js';
 test('what is seen is tested seldom, what is hidden in every view',()=>{
   let asked=0,wall=false;const filter={views:0,occluded:()=>{asked++;return wall}},hidden=sight(4);
   for(let v=0;v<100;v++){filter.views=v;for(let i=0;i<40;i++)assert.equal(hidden(filter,i,null,null),false)}
-  assert.ok(asked<1300,asked+' tests');
+  assert.ok(asked<300,asked+' tests');
   // A wall that comes between hides within a few views, and never too long.
-  wall=true;for(let v=100;v<105;v++){filter.views=v;for(let i=0;i<40;i++)hidden(filter,i)}
+  wall=true;for(let v=100;v<128;v++){filter.views=v;for(let i=0;i<40;i++)hidden(filter,i)}
   for(let i=0;i<40;i++)assert.equal(hidden(filter,i),true);
   wall=false;for(let i=0;i<40;i++)assert.equal(hidden(filter,i),false);
   // What a hill hides holds until the eye has moved on.

@@ -29,7 +29,7 @@ test('with reduced motion the lens keeps its place behind him',()=>{
   const rows=film(st,'gallop',{look:0,reduced:true}).filter(r=>r.t>.5);st.w.reducedMotion=false;
   for(const k of ['dist','fov'])assert(most(rows,r=>r[k])-least(rows,r=>r[k])<.02,k+' '+least(rows,r=>r[k])+' to '+most(rows,r=>r[k]));
 });
-test('on foot the lens is as it always was, before he ever rode and after',async()=>{
-  const {FollowCamera}=await import('../src/game/hero-camera.js'),c=new FollowCamera(),s={x:0,y:0,z:0,yaw:0,pitch:-.1,vx:0,vz:0,speed:0,crouch:0,height:1.68,world:null,ground:()=>0,ceiling:null,looked:9,baseFov:60,reduced:false,ride:null};
-  for(let i=0;i<90;i++)c.update(1/60,s);assert(Math.abs(c.out.dist-3.1)<.01&&Math.abs(c.out.fov-56)<.01&&Math.abs(c.out.x-.40)<.01,JSON.stringify(c.out));
+test('on foot the lens has its own place behind his shoulder, whatever a horse needs',async()=>{
+  const {FollowCamera,STAND}=await import('../src/game/hero-camera.js'),c=new FollowCamera(),s={x:0,y:0,z:0,yaw:0,pitch:-.1,vx:0,vz:0,speed:0,crouch:0,height:1.68,world:null,ground:()=>0,ceiling:null,looked:9,baseFov:60,reduced:false,ride:null};
+  for(let i=0;i<90;i++)c.update(1/60,s);assert(Math.abs(c.out.dist-STAND)<.01&&Math.abs(c.out.fov-56)<.01&&Math.abs(c.out.x-.40)<.01,JSON.stringify(c.out));
 });

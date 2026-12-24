@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ballCast,FollowCamera} from '../src/game/hero-camera.js';
+import {ballCast,FollowCamera,STAND} from '../src/game/hero-camera.js';
 import {AthensCollisionWorld as CollisionWorld} from '../src/core/collision_world.js';
 import {on,off,emit} from '../src/game/bus.js';
 import {stepAt,dutyAt,SPEEDS,ankleAt,FOOT} from '../src/game/hero-gait.js';
@@ -25,7 +25,7 @@ test('the camera keeps clear of walls while he walks a lane and turns about',()=
 });
 test('it comes in fast, goes back slowly and does not feel the moving origin',()=>{
   const w=new CollisionWorld(),cam=new FollowCamera();let o=run(cam,{x:0,z:0,yaw:0,world:w});
-  assert.ok(o.dist>3&&o.dist<3.2);assert.ok(o.z>2.9);
+  assert.ok(Math.abs(o.dist-STAND)<.05);assert.ok(o.z>3.1);
   w.addOBB({cx:0,cz:1.8,halfW:4,halfD:.2,minY:0,maxY:4});
   o=run(cam,{x:0,z:0,yaw:0,world:w},2);assert.ok(o.z<1.6-.05,'behind the wall at '+o.z);
   const free=run(cam,{x:0,z:0,yaw:0,world:new CollisionWorld()},20);assert.ok(free.dist<2.4,'it jumped back');

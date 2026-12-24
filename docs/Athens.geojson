@@ -10483,10 +10483,10 @@
         "limits": "The construction chronology reaches 406. The state of every detail in summer cannot be established. The published point and scene centre may refer to different parts of the complex. Their separation is a registration check.",
         "locator": "OSM way/910010334 + YSMA",
         "basis": "gazetteer",
-        "scene_offset_m": 2.71,
+        "scene_offset_m": 5.7,
         "scene_position": [
-          23.72644086,
-          37.97208921
+          23.72647491,
+          37.97209119
         ],
         "sources": [
           "https://topostext.org/place/380237SEre",
@@ -14192,10 +14192,10 @@
         "limits": "A fitted location only. Neither the exact outline nor all the visible fabric is dated by this point.",
         "locator": "See the linked record and its phase notes.",
         "basis": "area",
-        "scene_offset_m": 229.22,
+        "scene_offset_m": 232.01,
         "scene_position": [
-          23.65089176,
-          37.93681405
+          23.6509168,
+          37.93672936
         ],
         "sources": [
           "https://topostext.org/place/379237HZea",

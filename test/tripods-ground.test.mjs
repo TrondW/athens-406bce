@@ -1285,6 +1285,7 @@ test('the market keeps off-camera shadow casters and restores full cups for the 
   const largest=name=>groups.filter(m=>m.name.startsWith(name)).sort((a,b)=>b.count-a.count)[0];
   const sun=new T.DirectionalLight(),eye=new T.PerspectiveCamera(50,16/9,.12,2400);
   const pass=createBatchPass(sun,eye);
+  pass.steady=false; // the choice made anew for each picture; what is held longer has its own tests
   const renderer={shadowMap:{enabled:true,needsUpdate:true},domElement:{height:810}};
   const frames=largest('shops-pottery-frames').clone();
   assert.ok(frames.castShadow);

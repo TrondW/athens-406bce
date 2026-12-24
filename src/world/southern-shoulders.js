@@ -1,5 +1,6 @@
 // Dry pockets of exposed bedding, splinters and summer grass. The groups
 // follow the terrain and road margins, with independent seeds per site.
+import {grows} from '../plants/year.js';
 import {declareFinish} from '../materials/finish.js';
 import * as T from 'three/webgpu';
 import {ANCIENT_ROADS,distToPolylineWithTangent} from '../city/athens_master_plan.js';
@@ -31,7 +32,7 @@ function batch(name){
     g.computeVertexNormals();
     g.computeBoundingSphere();
     const m=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.93});
-    m.name=name;if(name.endsWith('-grass'))declareFinish(m,{kind:'leaf'});
+    m.name=name;if(name.endsWith('-grass'))grows(declareFinish(m,{kind:'leaf'}),'grass');
     const mesh=new T.Mesh(g,m);
     mesh.name=name;
     mesh.receiveShadow=true;

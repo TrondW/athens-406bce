@@ -3,12 +3,12 @@
 // when somebody comes too close. Nobody can fail at it.
 import {asides,people as names} from './story-text.js';
 export class Trailing{
-  constructor(story,step){
+  constructor(story,step,quest='black'){this.quest=quest;
     this.story=story;this.step=step;this.left=step.path.map(p=>p.slice());this.busy=false;this.t=0;this.turning=7;
     const c=story.cast;if(!c.has(step.who))c.place(step.who,{x:step.at[0],z:step.at[1],yaw:0,clip:'idle',who:names[step.who].who});
   }
   update(dt){
-    const s=this.story,c=s.cast;if(s.quests.step('black')!==this.step)return void(s.trailing=null);
+    const s=this.story,c=s.cast;if(s.quests.step(this.quest)!==this.step)return void(s.trailing=null);
     if(s.holds.size||s.xp.modal)return;
     this.t+=dt;const h=c.head(this.step.who),p=s.xp.walker.worldPos,d=Math.hypot(h.x-p.x,h.z-p.z);
     // He is seen before he goes: the head turns to him, and goes with

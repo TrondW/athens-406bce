@@ -1,0 +1,231 @@
+// What people do with the open strips between the houses: a kitchen garden with
+// its well sweep, a few fruit trees behind a low wall, a building site, a pen for
+// goats, a washing place, drying boards, firewood, hives, the rubbish heap.
+// Each is one model and one draw, streamed like the other trades
+// (city/public-places.js); where they stand is in data/open-ground.js.
+//
+// Attested: the sweep (kelonion, Herodotos 1.193 and 6.119); clay hives, set by
+// law three hundred feet from a neighbour's (Plutarch, Solon 23) and found in
+// Attica from the fifth century on; tiles, lime and mud brick in the building
+// accounts; dung, sherds and sweepings carried out by the koprologoi, not to be
+// dropped within ten stades of the wall (Ath. Pol. 50.2), so the heaps here
+// wait for the cart. Conjecture: every spot, and how each place is laid out.
+// Metres, ground at y = 0, front towards +z. Linear colours.
+import {BoxGeometry,BufferGeometry,CylinderGeometry,Float32BufferAttribute} from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {kit} from './sanctuary-surface.js';
+import {jar,stool} from './trade-parts.js';
+
+const wood=[.20,.125,.066],pale=[.37,.265,.155],bark=[.115,.083,.055],clay=[.46,.20,.093],buff=[.52,.36,.20],soot=[.024,.021,.019],poros=[.50,.42,.30],lime=[.72,.70,.65],
+  willow=[.27,.175,.078],rush=[.20,.175,.075],linen=[.56,.50,.38],hemp=[.41,.31,.17],straw=[.52,.39,.17],ash=[.30,.285,.265],water=[.05,.075,.07],earth=[.105,.066,.040],mud=[.30,.225,.145],brick=[.40,.31,.20];
+const dyes=[[.56,.50,.38],[.27,.085,.065],[.40,.29,.13],[.13,.17,.21],[.60,.55,.44],[.30,.33,.15]];
+const TAU=2*Math.PI;
+
+// From some thirty metres off, without the small things and with plain fences.
+let far=false;
+const slab=(k,w,h,d,c,p,r)=>k.add(new BoxGeometry(w,h,d),c,p,r);
+// Dry-stone wall from a to b: courses of uneven field stones.
+function stones(k,[x0,z0],[x1,z1],high){
+  const L=Math.hypot(x1-x0,z1-z0),u=(x1-x0)/L,v=(z1-z0)/L,turn=-Math.atan2(v,u),r=k.rng;
+  if(far)return k.as('poros',()=>slab(k,L,high+.2,.3,[.40,.35,.275],[(x0+x1)/2,high/2-.1,(z0+z1)/2],[0,turn,0]));
+  k.as('poros',()=>{for(let y=-.22,row=0;y<high-.05;y+=.17,row++)for(let s=-r.range(0,.2);s<L;){
+    const l=r.range(.26,.58),c=Math.min(L-.1,Math.max(.1,s+l/2)),q=r.range(.78,1.10),top=y+.17>=high-.05;
+    slab(k,l,.18+(top?r.range(-.04,.05):0),r.range(.28,.36),[.42*q,.37*q,.29*q],[x0+u*c+v*r.range(-.03,.03),y+.09,z0+v*c-u*r.range(-.03,.03)],[r.range(-.05,.05),turn+r.range(-.06,.06),r.range(-.05,.05)]);s+=l+.01;
+  }});
+}
+// Hurdle: stakes with split willow woven between them.
+function hurdle(k,[x0,z0],[x1,z1],high=.85){
+  const L=Math.hypot(x1-x0,z1-z0),n=Math.max(2,Math.round(L/.62)),at=t=>[x0+(x1-x0)*t,z0+(z1-z0)*t],v=(z1-z0)/L,u=(x1-x0)/L,r=k.rng;
+  if(far)return k.as('wood',()=>slab(k,L,high,.04,willow,[(x0+x1)/2,high/2,(z0+z1)/2],[0,-Math.atan2(v,u),0]));
+  k.as('wood',()=>{
+    for(let i=0;i<=n;i++){const [x,z]=at(i/n);k.rod([x,-.2,z],[x+r.range(-.03,.03),high+r.range(-.04,.16),z+r.range(-.03,.03)],.024,bark,5,.017)}
+    for(let y=.10,row=0;y<high-.04;y+=.105,row++)for(let i=0;i<n;i++){
+      const a=at(i/n),b=at((i+1)/n),e=((i+row)%2?1:-1)*.026;
+      const l=L/n+.02;slab(k,l,.074,.024,row%3?willow:pale,[(a[0]+b[0])/2,y+r.range(-.012,.012),(a[1]+b[1])/2],[0,-Math.atan2(v,u)+2*e/l,r.range(-.03,.03)]);
+    }
+  });
+}
+// A fence round w by d with a way in at the front, g wide, its middle at x = m.
+const round=(draw,k,w,d,m,g,high)=>{for(const [a,b] of [[[-w,-d],[w,-d]],[[-w,-d],[-w,d]],[[w,-d],[w,d]],[[-w,d],[m-g/2,d]],[[m+g/2,d],[w,d]]])if(Math.hypot(b[0]-a[0],b[1]-a[1])>.4)draw(k,a,b,high)};
+// Loose stuff lying in a low heap.
+function heap(k,x,z,r,h,n,draw){if(far)n=n/5|0;for(let i=0;i<n;i++){const a=i*2.4,q=Math.sqrt((i+.3)/n);draw(x+Math.cos(a)*q*r,h*(1-q*q)*k.rng.range(.72,1),z+Math.sin(a)*q*r*.86,a,q)}}
+function mound(k,made,c,x,z,r,h,sides=13){
+  const g=new CylinderGeometry(.16*r,r,h,sides,3),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),q=1+.13*Math.sin(3*a+x)+.08*Math.sin(5*a+2*z);p.setX(i,p.getX(i)*q);p.setZ(i,p.getZ(i)*q)}
+  g.computeVertexNormals();k.as(made,()=>k.add(g,c,[x,h/2-.05,z],[0,0,0],1,.05));
+}
+// Roof tiles: flat pans with raised rims, standing on edge in a row.
+function tiles(k,x,z,n,turn=0){
+  const c=Math.cos(turn),s=Math.sin(turn);
+  k.as('clay',()=>{for(let i=0;i<n;i++){const u=(i-n/2)*.062,q=k.rng.range(.82,1.12),t=k.rng.range(-.03,.03);
+    slab(k,.034,.60,.48,clay.map(v=>v*q),[x+c*u,.29,z-s*u],[0,turn,-.11+t]);
+  }});
+}
+function bricks(k,x,z,nx,nz,rows,turn=0){
+  const c=Math.cos(turn),s=Math.sin(turn);
+  k.as('earth',()=>{for(let y=0;y<rows;y++)for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){if(y===rows-1&&(i*3+j)%4===0)continue;
+    const u=(i-(nx-1)/2)*.47,v=(j-(nz-1)/2)*.49,q=k.rng.range(.86,1.14);slab(k,.42,.10,.44,brick.map(e=>e*q),[x+c*u+s*v,.05+.108*y,z-s*u+c*v],[0,turn+k.rng.range(-.05,.05),0])}});
+}
+function logs(k,x,z,n,rows,l,turn=0){
+  const c=Math.cos(turn),s=Math.sin(turn);
+  k.as('wood',()=>{for(let y=0;y<rows;y++)for(let i=0;i<n-(y%2);i++){const r=k.rng.range(.055,.085),u=(i-(n-1)/2+(y%2)*.5)*.165,e=k.rng.range(-.07,.07),Y=.075+.135*y;
+    k.rod([x+c*u+s*(e-l/2),Y,z-s*u+c*(e-l/2)],[x+c*u+s*(e+l/2),Y,z-s*u+c*(e+l/2)],r,i%3?bark:wood,7)}});
+}
+const bucket=(k,x,y,z)=>k.as('wood',()=>{k.turn([[0,0],[.10,0],[.135,.25],[.12,.25],[.09,.03]],pale,[x,y,z],[],10);k.cord([[x-.13,y+.24,z],[x,y+.40,z],[x+.13,y+.24,z]],.007,hemp,6,4)});
+// Well with a sweep: a beam on a forked post, a stone at its short end.
+function sweep(k,x,z,turn){
+  const c=Math.cos(turn),s=Math.sin(turn),at=(u,y)=>[x+c*u,y,z-s*u];
+  k.as('poros',()=>{for(let i=0;i<9;i++){const a=i/9*TAU;k.box(.34,.52,.17,poros,[x+Math.sin(a)*.45,.16,z+Math.cos(a)*.45],[0,a,0])}});
+  k.as('water',()=>k.turn([[0,.02],[.40,.02]],water,[x,0,z],[],12));
+  k.as('wood',()=>{
+    k.rod(at(-2.1,-.3),at(-2.1,1.9),.075,bark,8,.06);for(const e of [-1,1])k.rod(at(-2.1,1.6),[at(-2.1,0)[0]+s*.15*e,2.12,at(-2.1,0)[2]+c*.15*e],.042,bark,6);
+    k.rod(at(-3.45,1.16),at(.02,2.96),.052,wood,7,.030);k.cord([at(.0,2.95),at(.02,1.8),at(.03,.78)],.010,hemp,8,4);
+  });
+  k.as('rock',()=>k.ball(.24,[.41,.325,.255],at(-3.38,1.05),[1,.8,.9],[0,1,0],1));k.as('wood',()=>k.cord([at(-3.3,1.32),at(-3.6,1.06),at(-3.38,.82),at(-3.2,1.06),at(-3.3,1.32)],.012,hemp,9,4));
+  bucket(k,...at(.03,.42));
+}
+const chaff=(k,x,z,r,n)=>far||k.as('wood',()=>{for(let i=0;i<n;i++){const a=i*2.4,q=r*Math.sqrt((i+.5)/n);slab(k,k.rng.range(.08,.2),.005,.007,straw,[x+Math.cos(a)*q,.012,z+Math.sin(a)*q],[0,a*3,0])}});
+const dung=(k,x,z,r,n)=>far||k.as('earth',()=>{for(let i=0;i<n;i++){const a=i*2.4,q=r*Math.sqrt((i+.5)/n);k.ball(k.rng.range(.014,.022),[.06,.045,.028],[x+Math.cos(a)*q,.012,z+Math.sin(a)*q],[1,.7,1],[],0)}});
+
+// Half sizes of the ground each takes.
+export const openSizes={garden:[4.8,3.6],orchard:[4.4,3.4],building:[3.4,2.5],pen:[3.6,2.7],washing:[3.3,2.0],drying:[3.5,2.3],wood:[2.0,1.3],hives:[1.9,.9],play:[1.8,1.5],dump:[2.1,1.6]};
+/** What stops a walker, [x, z, half width, half depth, height] in the frame of the model. */
+export const openSolids={
+  garden:(v,[w,d]=openSizes.garden)=>[[0,-d,w,.12,.9],[-w,0,.12,d,.9],[w,0,.12,d,.9],[-1.6,d,3.2,.12,.9],[3.75,d,1.05,.12,.9],[3.55,-2.25,.55,.55,.5],[1.45,-2.25,.12,.12,2]],
+  orchard:(v,[w,d]=openSizes.orchard)=>[[0,-d,w,.2,.8],[-w,0,.2,d,.8],[w,0,.2,d,.8],[-2.6,d,1.8,.2,.8],[2.6,d,1.8,.2,.8]],
+  building:()=>[[-2.1,-1.5,.95,.4,.6],[-.1,-1.55,.75,.4,.6],[2.2,-1.35,.95,.75,.65],[-2.3,.7,.8,.65,.5],[.35,.55,.75,.45,.3],[2.35,1.25,.6,.4,.5]],
+  pen:(v,[w,d]=openSizes.pen)=>[[0,-d,w,.1,.95],[-w,0,.1,d,.95],[w,0,.1,d,.95],[-1.95,d,1.65,.1,.95],[2.35,d,1.25,.1,.95],[-2.5,-1.9,.7,.3,.45]],
+  washing:()=>[[-3,-1.5,.08,.08,2],[0,-1.5,.08,.08,2],[3,-1.5,.08,.08,2],[-1.7,.5,.6,.45,.4],[.3,.8,.42,.42,.8],[2.1,.6,.7,.25,.45]],
+  drying:()=>[[-1.7,-1.25,1.5,.32,.5],[1.75,-1.25,1.5,.32,.5],[-1.7,.05,1.5,.32,.5],[2.2,.7,.95,.75,.5]],
+  wood:()=>[[-.7,-.45,1,.55,.8],[1.35,.2,.45,.4,.7]],
+  hives:()=>[[0,-.3,1.75,.35,.95]],
+  play:()=>[[0,-1.1,1.1,.2,.42]],
+  dump:()=>[[-.2,-.3,1.1,.8,.4]],
+};
+// The washing line sags between its posts, three metres apart.
+const hung=x=>{const t=(((x+3)%3)/1.5)-1;return 1.74+.16*t*t};
+// A wet cloth doubled over the line: tight at the top, wider folds toward the hem.
+// The outside of both halves faces outward, so that it is lit and casts a shadow.
+function wash(k,x,W,H,colour,seed){
+  const cols=far?5:14,rows=far?[-1,0,1]:[-1,-.45,0,.10,.5,1],waves=2.1+W*2.2+.5*Math.sin(seed),short=.80+.12*Math.sin(seed*1.7);
+  const fold=(u,d)=>{const s=u*waves*TAU+seed+.5*Math.sin(u*5+seed*2);return .055*Math.pow(d,.7)*(Math.sin(s)+.38*Math.sin(s*1.83+seed*3+d))*(.72+.28*Math.sin(u*7+seed))};
+  const at=(u,t)=>{const d=Math.abs(t),h=t<0?H*short:H,q=fold(u,d);
+    return [x+W*(.5+(u-.5)*(1-.07*Math.sin(Math.PI*Math.min(1,d*1.2))))+.25*q,hung(x+W*u)+.012-h*d-.018*d*d*Math.sin(u*Math.PI),-1.5+.024*Math.tanh(t*14)+q]};
+  const p=[],n=[],uv=[],shade=[],put=(u,t)=>{
+    const e=.004,a=at(u-e,t),b=at(u+e,t),c=at(u,Math.max(-1,t-e)),d=at(u,Math.min(1,t+e)),U=b.map((q,i)=>q-a[i]),V=d.map((q,i)=>q-c[i]);
+    const m=[V[1]*U[2]-V[2]*U[1],V[2]*U[0]-V[0]*U[2],V[0]*U[1]-V[1]*U[0]],l=Math.hypot(...m)||1;
+    p.push(...at(u,t));n.push(...m.map(q=>q/l));uv.push(u*W,t*H);shade.push(1+Math.sign(t||1)*3.2*fold(u,Math.abs(t)))};
+  for(let j=1;j<rows.length;j++)for(let i=0;i<cols;i++){const [a,b]=[i/cols,(i+1)/cols],[c,d]=[rows[j-1],rows[j]];for(const q of [[a,c],[a,d],[b,c],[b,c],[a,d],[b,d]])put(...q)}
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setAttribute('normal',new Float32BufferAttribute(n,3));
+  const {uv:grain,color}=k.add(g,colour).attributes;grain.array.set(uv);shade.forEach((q,i)=>{for(let j=0;j<3;j++)color.array[3*i+j]*=q});
+}
+const make={
+  garden(k,v){
+    const [w,d]=openSizes.garden;round(hurdle,k,w,d,2.15,1.1,.82);
+    sweep(k,3.55,-2.25,0);
+    // A dam of clay leads the water to the beds.
+    k.as('earth',()=>{for(const e of [-1,1])k.rod([3.0,.03,-2.2+e*.12],[2.0,.02,-1.2+e*.14],.05,earth,6);k.box(.8,.02,.10,[.07,.05,.033],[2.5,.03,-1.7],[0,.79,0])});
+    jar(k,4.1,-1.0,.52,buff);k.as('wood',()=>{k.basket(.20,.20,willow,[3.9,0,.5],{fill:v%2?[.33,.125,.045]:[.13,.17,.05],lump:.04});k.rod([4.55,0,1.5],[4.72,1.35,1.55],.016,pale,6);k.box(.13,.02,.10,[.055,.05,.047],[4.52,.04,1.42],[.3,.2,0])});
+    chaff(k,3.4,1.2,1.1,26);
+  },
+  orchard(k,v){
+    const [w,d]=openSizes.orchard;round(stones,k,w,d,0,1.6,.66);
+    // A watering ring of earth round each trunk; the trees are library plants.
+    for(const [x,z] of openTrees[v%openTrees.length])k.as('earth',()=>{for(let i=0;i<(far?0:14);i++){const a=i/14*TAU;k.ball(.15,earth,[x+Math.sin(a)*.72,.0,z+Math.cos(a)*.72],[1.35,.62,1],[0,a,0],1)}k.turn([[0,.012],[.66,.012]],[.075,.05,.033],[x,0,z],[],14)});
+    k.as('wood',()=>{k.basket(.21,.22,willow,[1.0,0,1.9],{fill:[.16,.045,.07],lump:.034});for(const e of [-.17,.17])k.rod([-3.1+e,0,2.3],[-3.0+e*.6,1.9,1.75+.55],.02,pale,6);for(let i=1;i<6;i++)k.rod([-3.27,.3*i,2.3],[-2.87,.3*i,2.3],.013,pale,5)});
+    jar(k,1.55,2.35,.5,buff);chaff(k,0,.6,1.6,20);
+  },
+  building(k,v){
+    tiles(k,-2.1,-1.5,26);tiles(k,-.1,-1.55,20);
+    k.as('clay',()=>{for(let i=0;i<5;i++)k.box(.60,.034,.48,clay.map(q=>q*(.86+.05*i)),[-.7,.02+.036*i,-.72],[0,.05*i,0])});
+    bricks(k,2.2,-1.35,4,3,6);
+    // Slaked lime in its pit, trodden mud beside it, a hoe left standing.
+    mound(k,'plaster',lime,-2.3,.7,.82,.50);k.as('wood',()=>{for(const [x,z,W,D] of [[-1.05,.35,.05,1.1],[-1.05,1.45,1.3,.05]])k.box(W,.18,D,pale,[x+(W>1?-.65:0),.08,z+(W>1?.0:.5)]);k.rod([-2.0,.32,.95],[-1.55,1.45,1.25],.017,pale,6)});
+    k.as('plaster',()=>{for(let i=0;i<20;i++){const a=i*2.4,q=1.25*Math.sqrt(i/20);k.ball(k.rng.range(.015,.05),lime,[-2.1+Math.cos(a)*q,.01,.9+Math.sin(a)*q],[1.4,.5,1.2],[],0)}});
+    k.as('poros',()=>{k.box(1.15,.44,.62,poros,[.35,.22,.55],[0,.12,0]);k.box(.72,.38,.55,poros,[-.05,.60,.52],[0,-.2,0])});for(let i=0;i<34;i++){const a=i*2.4,q=1.1*Math.sqrt(i/34),r=k.rng.range(.02,.055);k.as('poros',()=>k.box(r*1.7,r*.6,r,poros,[.5+Math.cos(a)*q,.012,.8+Math.sin(a)*q],[0,a,0]))}
+    k.as('wood',()=>{for(let i=0;i<4;i++)k.rod([1.2+.17*(i%3),.09+.15*(i>2),1.95+.02*i],[3.35+.05*i,.09+.15*(i>2),1.65+.16*(i%3)],.08,i%2?wood:pale,8);k.basket(.24,.20,rush,[2.35,0,.75],{fill:mud,lump:.05});k.basket(.24,.20,rush,[1.85,0,1.1])});
+    jar(k,1.35,-.15,.55,buff);
+    if(v%2)k.as('wood',()=>{for(const x of [-3,-1.9])for(const e of [-1,1])k.rod([x,0,1.95+e*.3],[x,.62,1.95+e*.06],.03,wood,6);k.box(1.6,.06,.24,pale,[-2.45,.65,1.95])});
+  },
+  pen(k,v){
+    const [w,d]=openSizes.pen;round(hurdle,k,w,d,.4,1.35,.95);
+    // The gate hurdle, swung in.
+    hurdle(k,[1.12,d-.05],[.85,d-1.25],.85);
+    k.as('wood',()=>{k.box(1.35,.07,.42,pale,[-2.5,.13,-1.9]);for(const e of [-1,1])k.box(1.35,.24,.05,pale,[-2.5,.25,-1.9+e*.22],[e*.2,0,0]);k.rod([-3.0,.0,-1.9],[-3.0,.2,-1.9],.05,wood);k.rod([-2.0,.0,-1.9],[-2.0,.2,-1.9],.05,wood)});
+    k.as('leaf',()=>heap(k,-2.5,-1.9,.55,.12,26,(x,y,z,a)=>k.box(.17,.012,.03,[.14,.17,.06],[x,.30+y,-1.9+(z+1.9)*.3],[a*.3,a,.2])));
+    // A shade of cut boughs in the corner.
+    k.as('wood',()=>{for(const [x,z] of [[1.4,-2.5],[3.3,-2.5],[1.4,-.9],[3.3,-.9]])k.rod([x,-.2,z],[x,1.55,z],.045,bark,6);for(let i=0;i<30;i++)k.rod([1.1+.082*i,1.58+k.rng.range(0,.05),-2.85],[1.1+.082*i+k.rng.range(-.1,.1),1.60+k.rng.range(0,.07),-.6],.026,i%3?rush:willow,4)});
+    k.as('wood',()=>heap(k,2.4,-1.9,.8,.17,60,(x,y,z,a)=>k.box(.26,.012,.012,straw,[x,y+.015,z],[a*.2,a*3,.2])));
+    k.as('clay',()=>k.turn([[0,0],[.24,0],[.30,.18],[.32,.24],[.27,.24],[.24,.08],[0,.06]],buff,[-.9,0,-2.1],[],16));k.as('water',()=>k.turn([[0,.18],[.285,.18]],water,[-.9,0,-2.1],[],16));
+    chaff(k,0,.2,2.3,70);dung(k,-.3,.4,2.4,80);
+  },
+  washing(k,v){
+    k.as('wood',()=>{for(const x of [-3,0,3]){k.rod([x,-.3,-1.5],[x,1.92,-1.5],.045,bark,7);for(const e of [-1,1])k.rod([x,1.72,-1.5],[x+e*.13,1.98,-1.5],.022,bark,5)}
+      for(const x of [-3,0])k.cord([0,.75,1.5,2.25,3].map(u=>[x+u,hung(x+u),-1.5]),.009,hemp,8,4)});
+    // Cloaks and tunics, each one sheet doubled over the line in its own soft folds.
+    let x=-2.75;k.as('cloth',()=>{for(let i=0;x<2.55;i++){const W=k.rng.range(.55,1.05),H=k.rng.range(.75,1.35);if(Math.abs(x+W/2)<W/2+.12)x=.14;
+      wash(k,x,W,H,dyes[(i*2+v)%dyes.length],i*2.7+v);x+=W+k.rng.range(.10,.3)}});
+    // Trampling trough, the basin on its stand, a bench for the wrung linen.
+    k.as('poros',()=>{k.box(1.2,.09,.9,poros,[-1.7,.05,.5]);for(const e of [-1,1]){k.box(1.2,.34,.10,poros,[-1.7,.2,.5+e*.4]);k.box(.10,.34,.7,poros,[-1.7+e*.55,.2,.5])}});k.as('water',()=>k.box(1.0,.01,.7,water,[-1.7,.27,.5]));
+    k.as('clay',()=>{k.turn([[0,0],[.23,0],[.15,.08],[.11,.55],[.16,.64],[.40,.72],[.43,.80],[.39,.80],[.34,.75],[0,.72]],clay,[.3,0,.8],[],18)});k.as('water',()=>k.turn([[0,.765],[.37,.765]],water,[.3,0,.8],[],18));
+    k.as('wood',()=>{k.box(1.35,.05,.4,pale,[2.1,.42,.6]);for(const a of [1.55,2.65])for(const e of [-1,1])k.rod([a,0,.6+e*.15],[a,.42,.6+e*.13],.025,wood,6);k.basket(.26,.24,willow,[1.0,0,1.5],{fill:linen,lump:.09});k.basket(.23,.2,willow,[2.9,0,1.45])});
+    k.as('cloth',()=>{for(let i=0;i<4;i++)k.box(.36-.02*i,.045,.30,dyes[(i+v)%dyes.length],[1.75+.03*i,.47+.046*i,.6],[0,.1*i,0]);k.box(.42,.08,.28,linen,[2.4,.49,.6],[0,.3,0])});
+    jar(k,-.6,1.35,.55);
+  },
+  drying(k,v){
+    // Boards of new pots in rows, the clay they come from under wet mats.
+    const pots=[[[0,0],[.05,0],[.085,.06],[.075,.13],[.04,.16],[.05,.19],[.04,.19]],[[0,0],[.045,0],[.03,.02],[.10,.07],[.105,.085],[.09,.08],[0,.04]],[[0,0],[.04,0],[.06,.09],[.03,.15],[.025,.21],[.04,.22],[.02,.22]]];
+    for(const [r,[x,z]] of [[-1.7,-1.25],[1.75,-1.25],[-1.7,.05]].entries()){
+      k.as('wood',()=>{for(const e of [-1,1])k.box(3.0,.035,.22,pale,[x,.36,z+e*.14]);for(const u of [-1.2,0,1.2])k.box(.12,.34,.5,wood,[x+u,.17,z])});
+      const p=pots[(r+v)%pots.length];k.as('clay',()=>{for(let i=0;i<13;i++)for(const e of [-1,1])if(k.rng.random()>.12)far?slab(k,.15,.15,.15,clay,[x-1.38+.23*i,.45,z+e*.13]):k.turn(p,i%5?[.50,.33,.18]:clay,[x-1.38+.23*i,.378,z+e*.13],[],10)});
+    }
+    mound(k,'earth',[.46,.30,.17],2.2,.7,.95,.55,22);k.as('wood',()=>{k.box(1.1,.015,.7,[.34,.27,.13],[2.12,.50,.72],[.10,.3,.04]);k.rod([3.05,.1,1.3],[2.75,1.25,.9],.017,pale,6)});
+    k.as('clay',()=>{for(let i=0;i<34;i++){const a=i*2.4,q=.62*Math.sqrt(i/34);k.box(k.rng.range(.05,.12),.012,k.rng.range(.04,.09),i%4?clay:soot,[-2.6+Math.cos(a)*q,.03+.12*(1-q/.62),1.55+Math.sin(a)*q*.7],[k.rng.range(-.4,.4),a,k.rng.range(-.4,.4)])}});
+    stool(k,.4,1.15);jar(k,.95,.55,.48,buff);
+  },
+  wood(k,v){
+    logs(k,-.7,-.45,11,5-v%2,1.0);k.as('wood',()=>{for(const x of [-1.72,.32])k.rod([x,-.2,-.45],[x,.95,-.45],.035,bark,6);
+      for(const s of [-1,1]){k.rod([1.35-.3*s,0,.2-.28],[1.35+.3*s,.78,.2-.28],.03,wood,6);k.rod([1.35-.3*s,0,.2+.28],[1.35+.3*s,.78,.2+.28],.03,wood,6)}k.rod([1.35,.56,-.5],[1.35,.60,.95],.075,bark,8);
+      for(let i=0;i<30;i++)k.box(k.rng.range(.03,.10),.008,k.rng.range(.02,.05),pale,[1.2+k.rng.range(-.6,.6),.01,.4+k.rng.range(-.6,.6)],[0,i,0])});
+    for(let j=0;j<2;j++)k.as('wood',()=>{for(let i=0;i<15;i++){const a=i*2.4,q=.12*Math.sqrt(i/15);k.rod([-1.2+j*.42,.15+Math.sin(a)*q,.45+Math.cos(a)*q*.4],[-1.15+j*.42+k.rng.range(-.05,.05),.15+Math.sin(a)*q*1.2,1.2],.011,i%3?bark:pale,4)}});
+  },
+  hives(k,v){
+    // Clay hives lie on their sides on a low wall, stopped with a disc of wood.
+    stones(k,[-1.7,-.3],[1.7,-.3],.5);k.as('poros',()=>k.box(3.5,.06,.62,poros,[0,.50,-.3]));
+    for(let i=0;i<5;i++){const x=-1.36+.68*i;if(i===3-v%3)continue;
+      k.as('clay',()=>k.turn([[.02,-.28],[.13,-.28],[.155,-.24],[.17,.24],[.195,.28],[.16,.28],[.15,.20]],i%2?clay:buff,[x,.70,-.3],[Math.PI/2,0,0],15));
+      k.as('wood',()=>{k.turn([[0,0],[.155,0],[.155,.02],[0,.02]],pale,[x,.70,-.05],[Math.PI/2,0,0],14);k.box(.10,.02,.01,soot,[x,.575,-.027])})}
+    k.as('clay',()=>k.turn([[0,0],[.10,0],[.13,.05],[.11,.05],[0,.02]],buff,[1.2,0,.45],[],12));
+  },
+  play(k,v){
+    // A squared log to sit on, a ring scratched in the dust, five knucklebones.
+    k.as('wood',()=>{k.box(2.1,.24,.30,bark,[0,.29,-1.1],[.03,.02,0]);for(const x of [-.75,.75])k.box(.3,.2,.34,wood,[x,.08,-1.1])});
+    k.as('earth',()=>{for(let i=0;i<30;i++){const a=i/30*TAU;k.box(.13,.012,.022,[.18,.125,.080],[Math.sin(a)*.62,.004,Math.cos(a)*.62+.1],[0,a,0])}});
+    k.as('plaster',()=>{for(let i=0;i<5;i++)k.ball(.017,[.72,.64,.50],[.17*Math.sin(i*2.4),.018,.1+.15*Math.cos(i*1.7)],[1.5,.8,.9],[0,i,0],1)});
+    k.as('rock',()=>{for(const [x,z,s] of [[-1.35,.55,.20],[1.4,.35,.23],[.95,1.15,.16]])k.ball(s,[.41,.325,.255],[x,s*.45,z],[1.3,.75,1],[0,x,0],1)});
+  },
+  dump(k,v){
+    mound(k,'earth',[.17,.115,.072],-.2,-.3,1.35,.42,15);mound(k,'ash',ash,.75,.1,.55,.26,10);
+    k.as('clay',()=>heap(k,-.2,-.2,1.5,.36,90,(x,y,z,a,q)=>k.box(k.rng.range(.05,.14),.013,k.rng.range(.04,.10),[clay,buff,clay,soot][Math.floor(a)%4],[x,y+.02,z],[k.rng.range(-.7,.7),a,k.rng.range(-.7,.7)])));
+    // A cracked storage jar lies on its side, a worn-out basket beside it.
+    k.as('clay',()=>k.turn([[.10,0],[.17,.02],[.36,.35],[.40,.62],[.29,.92],[.22,1.0],[.27,1.06],[.20,1.05],[.18,.95],[.33,.62],[.28,.35]],clay.map(q=>q*.85),[-1.55,.33,.35],[0,.5,1.45],14));
+    k.as('wood',()=>{k.basket(.24,.17,willow,[1.35,.02,-.75],{});k.rod([.4,.35,-.9],[1.35,.07,-1.35],.03,bark,6);chaff(k,.4,.9,1.0,24)});
+    k.as('plaster',()=>{for(let i=0;i<6;i++)k.rod([-.9+.33*i,.05,.65+.12*(i%3)],[-.78+.33*i,.05,.78+.10*(i%2)],.011,[.62,.55,.42],5)});
+    k.as('leaf',()=>{for(let i=0;i<16;i++){const a=i*2.4;k.box(.12,.01,.05,i%3?[.13,.17,.05]:[.30,.24,.10],[.1+Math.cos(a)*.6,.26-.02*(i%5),-.6+Math.sin(a)*.4],[.3,a,.2])}});
+  },
+};
+/** Trunks of the fruit trees in an orchard, in its frame. */
+export const openTrees=[[[-2.3,-1.2],[2.2,-1.0]],[[-2.2,-.9],[2.5,-1.5]]];
+/** `beds` draws dug beds of half size w by d (city/place-shapes.js). */
+export function openGroundModel(use,v,beds,distant=false){
+  far=distant;const k=kit('open/'+use+'/'+v);
+  if(far)k.basket=(r,h,c,p)=>k.add(new CylinderGeometry(r,r*.84,h,9),c,[p[0],p[1]+h/2,p[2]]);
+  try{
+    make[use](k,+v);
+    // Of the beds one sees ridges and rows of green from there.
+    if(far&&use==='garden')for(let r=0;r<3;r++){k.as('earth',()=>slab(k,5.2,.14,1.15,earth,[-1.45,0,(r-1)*1.5]));k.as('leaf',()=>{for(const e of [-.24,.24])for(let u=-3.8;u<1;u+=.6)k.ball(.2,r%2?[.13,.17,.05]:[.095,.16,.055],[u,.17,(r-1)*1.5+e],[1.2,.8,.8],[0,u,0],0)})}
+  }finally{far=false}
+  if(use!=='garden'||distant)return k.done();
+  const bed=beds({seed:'open garden/'+v,w:2.5,d:2.2});bed.translate(-1.45,0,0);
+  return mergeGeometries([k.done(),bed]);
+}

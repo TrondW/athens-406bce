@@ -315,6 +315,98 @@ export const motion = geometry + moversGLSL + /* glsl */`
   }
 `;
 
+// How far each point has moved on the screen since the picture before, in full,
+// for the picture between the two (show in gl-optics.js). Then its log depth.
+export const flow = geometry + moversGLSL + /* glsl */`
+  uniform mat4 oldClipFromView;
+  uniform vec2 sampleShift;
+  void main() {
+    vec3 p = viewAt(vUv);
+    float d = clamp((log2(max(-p.z,.0157))+6.)/22.,0.,1.);
+    int body = moverAt(p);
+    if(body>=0)p-=moverStep[body].xyz;
+    vec4 clip = oldClipFromView*vec4(p,1.);
+    vec2 v = clip.w>.01 ? vUv-(.5+.5*clip.xy/clip.w+sampleShift) : vec2(0.);
+    gl_FragColor = vec4(v,d,1.);
+  }
+`;
+
+// The picture that lies between two finished ones. Each pixel looks for the
+// point of the newer picture that passes through it at this moment. Of several
+// the nearest hides the others. What the newer picture does not show, because
+// Lykos stands before it or it has just left the edge, the older one does.
+export const between = /* glsl */`
+  varying vec2 vUv;
+  uniform sampler2D tNow, tBefore, tFlow;
+  uniform vec2 pixel;
+  uniform float share;
+  uniform mat4 invProjection, oldClipFromView;
+  uniform vec2 sampleShift;
+  // What stands still at log depth d and is seen here in the newer picture: how far it has come, as in flow above.
+  // Worked out from the eye alone, so that neighbours agree to a hair where nothing near them can be asked.
+  vec2 stands(vec2 uv, float d){
+    vec4 q = invProjection*vec4(uv*2.-1.,1.,1.);
+    vec3 p = q.xyz/q.w; p *= exp2(d*22.-6.)/max(1e-6,-p.z);
+    vec4 clip = oldClipFromView*vec4(p,1.);
+    return clip.w>.01 ? uv-(.5+.5*clip.xy/clip.w+sampleShift) : vec2(0.);
+  }
+  bool within(vec2 uv){return all(lessThan(abs(uv-.5),vec2(.5)));}
+  // The nearest that lies here or right beside. The alpha is log depth.
+  float nearby(sampler2D map, vec2 uv){
+    vec2 q = 1.6*pixel;
+    return min(texture(map,uv).a,min(min(texture(map,uv+q).a,texture(map,uv-q).a),min(texture(map,uv+vec2(q.x,-q.y)).a,texture(map,uv+vec2(-q.x,q.y)).a)));
+  }
+  bool touched(sampler2D map, vec2 uv, float d){return nearby(map,uv)<d-.004;}
+  // Five taps of a sharp filter: a moved picture must not be softer than a finished one.
+  vec4 sharp(sampler2D map, vec2 uv){
+    vec2 size=1./pixel, at=uv*size, c=floor(at-.5)+.5, f=at-c;
+    vec2 a=f*(-.5+f*(1.-.5*f)), b=1.+f*f*(-2.5+1.5*f), d=f*(.5+f*(2.-1.5*f)), e=f*f*(-.5+.5*f);
+    vec2 m=b+d, o=(c+d/m)*pixel, l=(c-1.)*pixel, r=(c+2.)*pixel;
+    vec4 mid=texture(map,o);
+    vec3 sum=mid.rgb*m.x*m.y+texture(map,vec2(o.x,l.y)).rgb*m.x*a.y+texture(map,vec2(l.x,o.y)).rgb*a.x*m.y+
+      texture(map,vec2(r.x,o.y)).rgb*e.x*m.y+texture(map,vec2(o.x,r.y)).rgb*m.x*e.y;
+    float w=m.x*m.y+m.x*a.y+a.x*m.y+e.x*m.y+m.x*e.y;
+    return vec4(max(sum/w,vec3(0.)),mid.a);
+  }
+  void main() {
+    float rest = 1.-share;
+    vec3 here = texture(tFlow,vUv).xyz, back = here;
+    vec2 found = vec2(-1.);
+    float nearest = 2., front = here.z;
+    float ring = clamp(rest*length(here.xy/pixel),3.,14.);
+    for(int i=0;i<5;i++){
+      vec2 to = i==0 ? vec2(0.) : i==1 ? vec2(.8,.6) : i==2 ? vec2(-.6,.8) : i==3 ? vec2(-.8,-.6) : vec2(.6,-.8);
+      vec3 f = i==0 ? here : texture(tFlow,vUv+to*ring*pixel).xyz;
+      vec2 at = vUv+rest*f.xy;
+      f = texture(tFlow,at).xyz; at = vUv+rest*f.xy;
+      f = texture(tFlow,at).xyz;
+      vec2 off = (at-rest*f.xy-vUv)/pixel;
+      if(f.z>back.z)back = f;
+      front = min(front,f.z);
+      if(within(at)&&dot(off,off)<2.6&&f.z<nearest-.0004){nearest = f.z; found = at-off*pixel;}
+    }
+    if(nearest<1.5){
+      // Ground that touched his outline in the newer picture has a little of him in it, and would keep a hair of it.
+      if(length(here.xy/pixel)*rest<.7||!touched(tNow,found,nearest)){gl_FragColor = sharp(tNow,found); return;}
+      vec2 old = vUv-share*texture(tFlow,found).xy;
+      if(!within(old)||touched(tBefore,old,nearest)){gl_FragColor = sharp(tNow,found); return;}
+    }
+    // He hides it in one of the two pictures. Only something much nearer than the ground behind counts as him.
+    // How deep the ground lies is asked of the older picture, where each blade has its own way to go.
+    float him = mix(front,back.z,.5), d = back.z;
+    vec2 v = stands(vUv,d);
+    for(int i=0;i<3;i++){
+      v = stands(vUv+rest*v,d);
+      float t = texture(tBefore,vUv-share*v).a;
+      if(t>him)d = t;
+    }
+    vec2 old = vUv-share*v, now = vUv+rest*v;
+    float a = within(old) ? nearby(tBefore,old) : -1., b = within(now) ? nearby(tNow,now) : -1.;
+    if(a>=him||a>=b)gl_FragColor = a<0. ? texture(tNow,clamp(now,pixel,1.-pixel)) : sharp(tBefore,old);
+    else gl_FragColor = sharp(tNow,now);
+  }
+`;
+
 // Open shutter. Each pixel follows the fastest motion nearby, so a walker's
 // edge spreads over the street behind it. A still surface in front stays sharp.
 export const streak = /* glsl */`

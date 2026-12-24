@@ -164,11 +164,11 @@ ${fade?`if(smoothstep(${(fade-8).toFixed(1)},${fade.toFixed(1)},length(vViewPosi
 
 // Marks on the plaster, each a flat card a few millimetres off the wall.
 // 0 plaster lost over mudbrick · 1 rain streak · 2 damp and splashed mud at
-// the foot · 3 putlog hole · 4 hairline crack with an old repair · 7 hands and
+// the foot · 3 putlog hole · 4 hairline crack · 7 hands and
 // shoulders beside a door. Houses were limed again every year or two: marks are few and faint.
 export function wearMaterial(fade=0){
   const m=new T.MeshStandardMaterial({roughness:.95,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});m.name='front-wear';m.userData.keepShader=true;const night=m.userData.night={value:0};
-  m.customProgramCacheKey=()=>'front-wear-5/'+fade;
+  m.customProgramCacheKey=()=>'front-wear-6/'+fade;
   m.onBeforeCompile=s=>{
     s.uniforms.hNight=night;
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float mark;varying vec2 vHm,vHs;varying float vHk,vHr;')
@@ -220,10 +220,15 @@ export function wearMaterial(fade=0){
         diffuseColor=vec4(0.,0.,0.,lit*max(flame,.42*pool));
         hGlow=mix(vec3(.20,.082,.021)*(.35+.65*pool),vec3(1.5,.80,.27),flame);
       }else{
-        float x=vHm.x-.16*vHs.x*sin(4.*e.y+vHr)-.30*vHs.x*(hff(vec2(q.y*3.,vHr))-.5)-.022*(hff(vec2(q.y*30.,vHr))-.5);
-        float w=.0016+.0034*hff(vec2(q.y*5.,vHr)),a=(1.-smoothstep(w,w+max(.0012,fwidth(x)),abs(x)))*(1.-smoothstep(.80,1.,abs(e.y)));
-        float mend=(1.-smoothstep(.05,.085,abs(x)+.09*(n-.5)))*(1.-smoothstep(.0,.5,e.y+.6*(n-.5)));
-        diffuseColor=vec4(mix(vec3(.68,.625,.52),vec3(.20,.155,.11),a),max(.52*a,.30*mend));
+        // Settling opens a wall from the eaves or a corner downwards: a jagged
+        // line that leans, forks once and closes to a hair.
+        float lean=(fract(vHr*.731)-.5)*1.3,down=.5-.5*e.y,at=q.y,fork=.35+.4*fract(vHr*1.37);
+        float walk=vHs.x*(lean*(down-.5)*.7+.55*(hff(vec2(at*1.7,vHr))-.5))+.16*(hff(vec2(at*6.3,vHr+3.))-.5)+.030*(hff(vec2(at*34.,vHr))-.5);
+        float x=vHm.x-walk,thick=(.0012+.0042*hff(vec2(at*7.,vHr)))*(1.-.8*down),soft_=max(.0010,1.1*fwidth(vHm.x));
+        float a=(1.-smoothstep(thick,thick+soft_,abs(x)))*(1.-smoothstep(.72,.98,down));
+        float y2=max(0.,down-fork)*vHs.y,x2=x+sign(lean)*(.62*y2+.05*(hff(vec2(at*9.,vHr+7.))-.5)*step(.001,y2));
+        a=max(a,step(fork,down)*(1.-smoothstep(thick*.7,thick*.7+soft_,abs(x2)))*(1.-smoothstep(fork+.12,fork+.34,down)));
+        diffuseColor=vec4(vec3(.235,.185,.130),.62*a);
       }
       ${fade?`diffuseColor.a*=1.-smoothstep(${(fade-14).toFixed(1)},${fade.toFixed(1)},length(vViewPosition));`:''}
       if(diffuseColor.a<.02)discard;`)
@@ -266,7 +271,7 @@ export function modelBook(){
 // Lay out goods, hung things and wear on the clear walls of one soup.
 // `inside` says which ground this call answers for. It yields between short
 // pieces of work, so the walk can spread one yard over many frames.
-export function* layout({P,kind,ray},{path=[],agents=[],inside,walkableHeightAt,taken=[],used=[],live=false,put,marks,home,open,doors=[]}){
+export function* layout({P,kind,ray},{path=[],agents=[],inside,walkableHeightAt,taken=[],used=[],live=false,put,marks,home,dug,open,doors=[]}){
     const faces=yield* planes({P,kind}),stats={faces:faces.length,free:0,goods:0,hung:0,marks:0,spots:[]};
     yield;
     const M=new T.Matrix4(),X=new T.Vector3(),Y=new T.Vector3(0,1,0),Z=new T.Vector3();
@@ -334,7 +339,7 @@ export function* layout({P,kind,ray},{path=[],agents=[],inside,walkableHeightAt,
         }
       }
       if(doors.length)for(const c of cols)if(c.use&&before(c))c.use=false;
-      if(live&&home&&f.kind===1)yield* streetRhythm({f,cols,step,rng:new RNG(`rhythm/${Math.round(f.d*4)}/${Math.round(f.u0*2)}/${Math.round(f.nx*9)}`),ray,hit,home,taken,used,place,open,mark});
+      if(live&&home&&f.kind===1)yield* streetRhythm({f,cols,step,rng:new RNG(`rhythm/${Math.round(f.d*4)}/${Math.round(f.u0*2)}/${Math.round(f.nx*9)}`),ray,hit,home,dug,floor:walkableHeightAt,taken,used,place,open,mark});
       yield;
       const trade=trades[new RNG(`trade/${Math.round(cols[0].x/11)}/${Math.round(cols[0].z/11)}`).int(0,trades.length-1)];
       const fits=table=>Object.entries(table).filter(([,q])=>q[2].split(' ').some(t=>t==='any'||t===trade));
@@ -386,12 +391,16 @@ export function* layout({P,kind,ray},{path=[],agents=[],inside,walkableHeightAt,
       yield;
       for(let n=0;n<L*H*(live?.05:.12)/big+(live?.4:1);n++){yield;const w=(.35+1.5*rng.random()**1.6)*big,h=w*rng.range(.45,.9),u=rng.range(f.u0+.1,f.u1-.1),y=base+(rng.chance(.55)?rng.range(.35,1.3):rng.range(.6,Math.max(.8,H-.5)));const lw=.52*w/big,lh=.46*h/big,low=base+lh*.5+.05+.16*(h*7.3%1);if(poor&&n<2&&solid(u,low,lw,lh)){const [x,z]=at(u);mark(0,x,low,z,f,lw,lh)}}
       for(let n=0;n<L*.8;n++){yield;const w=rng.range(.5,1.5),h=Math.min(H*.7,rng.range(1,2.4)*big),u=rng.range(f.u0+.2,f.u1-.2);let y=base+H-.12;for(let j=0;j<8;j++,y-=.2){const [x,z]=at(u);if(hit(x,y,z)===1)break}if((!live||n%2===0)&&solid(u,y-h/2,w,h*.8)){const [x,z]=at(u);mark(1,x,y-h/2,z,f,w,h)}}
-      for(let n=0;n<L*H*.022;n++){yield;const w=.5,h=rng.range(.7,1.9),u=rng.range(f.u0+.3,f.u1-.3),y=base+rng.range(.8,Math.max(1,H-.8));if(solid(u,y,w,h)){const [x,z]=at(u);mark(4,x,y,z,f,w,h)}}
+      // At most one crack to a front, and few fronts have one. It starts under
+      // the eaves near a corner, where the foundation gives.
+      if(rng.chance(.16)){yield;const w=.8,h=rng.range(1.1,Math.max(1.2,Math.min(2.6,H*.55))),u=(rng.chance(.5)?f.u0+rng.range(.5,1.3):f.u1-rng.range(.5,1.3));let y=base+H-.05;for(let j=0;j<8;j++,y-=.12){const [x,z]=at(u);if(hit(x,y,z)===1)break}
+        if(L>2&&solid(u,y-h/2,w,h*.9)){const [x,z]=at(u);mark(4,x,y-h/2,z,f,w,h)}}
       if(H>4.3){
         // Putlog holes on a tall wall, and the joists of an upper floor.
         const row=[];for(let u=f.u0+.35;u<f.u1-.3;u+=.62){row.push(solid(u,base+2.75,.5,.3));if(row.length%4===0)yield}
         const joists=rng.chance(.7)&&H<8&&!cols.some(c=>c.part&&c.full)&&row.filter(Boolean).length>.62*row.length;
-        for(let y=base+2.75;y<base+H-.6;y+=big>1?1.55:9)for(let u=f.u0+.35;u<f.u1-.3;u+=big>1?2.35:.62){yield;const [x,z]=at(u);if(!solid(u,y,.5,.3))continue;if(big>1)mark(3,x,y,z,f,.17,.17);else if(joists)place('joist',0,x,y,z,f)}
+        for(let y=base+2.75;y<base+H-.6;y+=big>1?1.55:9)for(let u=f.u0+.35;u<f.u1-.3;u+=big>1?2.35:.62){yield;const [x,z]=at(u);if(!solid(u,y,.5,.3))continue;if(big>1){// Finished fronts were made good. A few holes were left for the next repair.
+          if(rng.chance(.16))mark(3,x,y,z,f,.15,.15)}else if(joists)place('joist',0,x,y,z,f)}
       }
       if(H>2.4&&H<8&&L>3.4&&rng.chance(.38)){
         const u=rng.chance(.5)?f.u0+.32:f.u1-.32,[x,z]=at(u);let n=0;const top=cols.some(c=>c.part&&Math.abs(c.u-u)<.5)?0:Math.floor((H-.35)/.6);

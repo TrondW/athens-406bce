@@ -6,7 +6,7 @@ import {fantasy} from '../data/period.js';
 // R is reduced sky exposure at the masonry. G is compacted soil from
 // the stair landings to the edge of nearby roads. No extra ground mesh.
 import {DataTexture, RGFormat, LinearFilter, LinearMipmapLinearFilter} from 'three/webgpu';
-import {ANCIENT_ROADS,roadWidthAt,roadTrace} from './athens_master_plan.js';
+import {ANCIENT_ROADS,roadWidthAt,roadTrace,isInsideThemistocleanWall} from './athens_master_plan.js';
 
 export const showApproaches = new URLSearchParams(globalThis.location?.search).get('approaches') !== '0';
 // 7/12 m a texel. The chart reaches past the city wall on every side.
@@ -196,7 +196,122 @@ export function drawApproaches(data,size,span,left,top,buildings,doors,roads=ANC
   return paths;
 }
 
-export function layApproaches(buildings,doors,lanes=[]) {
+// Feet keep a paved street bare from kerb to kerb. Without this the turf of the
+// open ground, and the verge of a main road that the street runs into, would
+// stand green between its stones.
+export function treadStreets(data,size,span,left,top,streets){
+  const scale=size/span,fade=.55;
+  for(const {pts:[a,b],width} of streets){
+    const l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=(b[0]-a[0])/l,v=(b[1]-a[1])/l,h=width/2,r=h+fade;
+    const lo=(p,q,o)=>Math.max(1,Math.ceil((Math.min(p,q)-r-o)*scale-.5)),hi=(p,q,o)=>Math.min(size-2,Math.floor((Math.max(p,q)+r-o)*scale-.5));
+    for(let j=lo(a[1],b[1],top);j<=hi(a[1],b[1],top);j++)for(let i=lo(a[0],b[0],left);i<=hi(a[0],b[0],left);i++){
+      const x=left+(i+.5)/scale-a[0],z=top+(j+.5)/scale-a[1],s=x*u+z*v,t=Math.abs(z*u-x*v);
+      const out=Math.max(t-h,-s,s-l);
+      if(out>=fade)continue;
+      const k=2*(j*size+i)+1;
+      data[k]=Math.max(data[k],Math.round(255*Math.min(1,1-out/fade)));
+    }
+  }
+}
+
+// Hens, goats, children and buckets of slops: nobody lets grass stand against a
+// house in town. The ground is trodden thin for some three metres round it, in
+// uneven patches down to the bare earth, and quite bare on the work places in `bare` ([x, z, radius]).
+export function treadYards(data,size,span,left,top,houses,bare=[]){
+  const scale=size/span,X=x=>(x-left)*scale-.5,Z=z=>(z-top)*scale-.5;
+  const lo=n=>Math.max(1,Math.ceil(n)),hi=n=>Math.min(size-2,Math.floor(n));
+  const uneven=(x,z)=>.5+.27*Math.sin(x*.83+1.9*Math.sin(z*.47))+.23*Math.sin(z*1.21-1.6*Math.sin(x*.61));
+  // Half of the pattern belongs to a whole row or column of the map.
+  const inZ=new Float64Array(size),inX=new Float64Array(size);
+  for(let i=0;i<size;i++){inZ[i]=1.9*Math.sin((top+(i+.5)/scale)*.47);inX[i]=1.6*Math.sin((left+(i+.5)/scale)*.61)}
+  for(const {cx,cz,halfW,halfD,rotY} of houses){
+    const c=Math.cos(rotY),s=Math.sin(rotY),fall=4.6,rx=Math.abs(c)*halfW+Math.abs(s)*halfD+fall,rz=Math.abs(s)*halfW+Math.abs(c)*halfD+fall;
+    for(let j=lo(Z(cz-rz));j<=hi(Z(cz+rz));j++)for(let i=lo(X(cx-rx));i<=hi(X(cx+rx));i++){
+      const x=left+(i+.5)/scale,z=top+(j+.5)/scale,a=Math.max(0,Math.abs(c*(x-cx)-s*(z-cz))-halfW),b=Math.max(0,Math.abs(s*(x-cx)+c*(z-cz))-halfD),d=Math.hypot(a,b)/fall;
+      if(d>=1)continue;
+      const k=2*(j*size+i)+1;
+      if(255*(1-d*d)*.8401<data[k])continue;                      // it is barer here already
+      const v=(1-d*d)*(.10+.74*(.5+.27*Math.sin(x*.83+inZ[j])+.23*Math.sin(z*1.21-inX[i]))**1.5);
+      data[k]=Math.max(data[k],Math.round(255*v));
+    }
+  }
+  for(const [cx,cz,r] of bare)for(let j=lo(Z(cz-r));j<=hi(Z(cz+r));j++)for(let i=lo(X(cx-r));i<=hi(X(cx+r));i++){
+    const x=left+(i+.5)/scale,z=top+(j+.5)/scale,d=Math.hypot(x-cx,z-cz)/r+.22*(uneven(x*1.7,z*1.7)-.5);
+    if(d>=1)continue;
+    const k=2*(j*size+i)+1,t=Math.min(1,(1-d)/.38);
+    data[k]=Math.max(data[k],Math.round(255*.88*t*t*(3-2*t)));
+  }
+}
+
+// Nor does an earth road stop at a line. Carts swing wide, walkers keep to the
+// side, dust blows over: bare tongues run a hand to three paces out into the
+// turf, and between them the grass comes up to the ruts.
+export function treadRoadsides(data,size,span,left,top,roads){
+  const scale=size/span;
+  const drift=(x,z)=>.5+.26*Math.sin(x*.52+2.1*Math.sin(z*.31))+.24*Math.sin(z*.67-1.7*Math.sin(x*.43));
+  for(const road of roads){
+    const pts=roadTrace(road);
+    for(let i=1;i<pts.length;i++){
+      const [ax,az]=pts[i-1],[bx,bz]=pts[i],l=Math.hypot(bx-ax,bz-az);
+      if(l<.01)continue;
+      const u=(bx-ax)/l,v=(bz-az)/l,h=roadWidthAt(road,(ax+bx)/2,(az+bz)/2)/2,r=h+2.9;
+      const lo=(p,q,o)=>Math.max(1,Math.ceil((Math.min(p,q)-r-o)*scale-.5)),hi=(p,q,o)=>Math.min(size-2,Math.floor((Math.max(p,q)+r-o)*scale-.5));
+      for(let j=lo(az,bz,top);j<=hi(az,bz,top);j++)for(let n=lo(ax,bx,left);n<=hi(ax,bx,left);n++){
+        const x=left+(n+.5)/scale,z=top+(j+.5)/scale,s=Math.max(0,Math.min(l,(x-ax)*u+(z-az)*v)),d=Math.hypot(x-ax-s*u,z-az-s*v)-h;
+        const reach=3.6*drift(x,z)-.75;
+        if(d>=reach||d<-1.2)continue;
+        const k=2*(j*size+n)+1,t=Math.min(1,(reach-d)/1.5);
+        data[k]=Math.max(data[k],Math.round(255*.80*t*t*(3-2*t)));
+      }
+    }
+  }
+}
+
+// Where two ways meet, wheels and feet cut the corners: [x, z, radius] of the
+// ground they keep bare, a little beyond both roadways.
+export function crossings(roads,streets){
+  const all=[...roads.map(r=>({pts:roadTrace(r),half:(x,z)=>roadWidthAt(r,x,z)/2,main:true})),...streets.map(s=>({pts:s.pts,half:()=>s.width/2}))];
+  for(const a of all){const X=a.pts.map(p=>p[0]),Z=a.pts.map(p=>p[1]);a.box=[Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z)]}
+  const near=([x,z],{pts})=>{
+    let best={d:Infinity};
+    for(let i=1;i<pts.length;i++){
+      const [a,b]=pts[i-1],u=pts[i][0]-a,v=pts[i][1]-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1))),p=[a+u*t,b+v*t],d=Math.hypot(x-p[0],z-p[1]);
+      if(d<best.d)best={d,p};
+    }
+    return best;
+  };
+  const spots=[];
+  for(const a of all)for(const end of [a.pts[0],a.pts.at(-1)])for(const b of all){
+    if(b===a||!b.main&&!a.main||end[0]<b.box[0]-16||end[0]>b.box[2]+16||end[1]<b.box[1]-16||end[1]>b.box[3]+16)continue;
+    const {d,p}=near(end,b);
+    if(d>b.half(...end)+4)continue;
+    spots.push([(end[0]+p[0])/2,(end[1]+p[1])/2,a.half(...end)+b.half(...p)+2.6]);
+    break;
+  }
+  const mains=all.filter(a=>a.main);
+  mains.forEach((a,i)=>{for(const b of mains.slice(0,i))for(let m=1;m<a.pts.length;m++){
+    const lo=k=>Math.min(a.pts[m-1][k],a.pts[m][k]),hi=k=>Math.max(a.pts[m-1][k],a.pts[m][k]);
+    if(hi(0)<b.box[0]||lo(0)>b.box[2]||hi(1)<b.box[1]||lo(1)>b.box[3])continue;
+    for(let n=1;n<b.pts.length;n++){
+    const [p,q,r,s]=[a.pts[m-1],a.pts[m],b.pts[n-1],b.pts[n]],u=[q[0]-p[0],q[1]-p[1]],v=[s[0]-r[0],s[1]-r[1]],k=u[0]*v[1]-u[1]*v[0];
+    if(Math.abs(k)<1e-6)continue;
+    const t=((r[0]-p[0])*v[1]-(r[1]-p[1])*v[0])/k,w=((r[0]-p[0])*u[1]-(r[1]-p[1])*u[0])/k;
+    if(t<0||t>1||w<0||w>1)continue;
+    const x=p[0]+u[0]*t,z=p[1]+u[1]*t;
+    spots.push([x,z,a.half(x,z)+b.half(x,z)+2.6]);
+  }}});
+  return spots;
+}
+
+/** The wear between the paths: road sides, the ground about the houses in town, and work places. */
+export function treadGround(buildings,lanes,bare,streets=[]){
+  const map=approachTexture(),at=[map.image.data,side,planSpan,originX,originZ];
+  treadRoadsides(...at,[...ANCIENT_ROADS,...lanes.filter(r=>!r.planned)]);
+  treadYards(...at,buildings.filter(b=>b.halfW>2.4&&b.halfD>2.4&&isInsideThemistocleanWall(b.cx,b.cz)),bare.concat(crossings(ANCIENT_ROADS,streets)));
+  map.needsUpdate=true;
+}
+
+export function layApproaches(buildings,doors,lanes=[],streets=[]) {
   const map=approachTexture();
   const served=new Set(),traces=[],number=new Map(doors.map((d,i)=>[d.door,i]));
   // Follow the service route to the foot of the eastern ramp. It needs
@@ -213,6 +328,7 @@ export function layApproaches(buildings,doors,lanes=[]) {
     traces.push(path);
   }
   const paths=drawApproaches(map.image.data,side,planSpan,originX,originZ,buildings,doors,ANCIENT_ROADS,lanes,traces,served);
+  treadStreets(map.image.data,side,planSpan,originX,originZ,streets);
   map.needsUpdate=true;
   return {paths,landings:doors.length};
 }

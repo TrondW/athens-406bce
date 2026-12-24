@@ -11,6 +11,7 @@ import {MeshBuilder} from '../arch/geom.js';
 import {ensureStoneUV} from '../arch/temple-distance.js';
 import {buildSocle} from './house-socle.js';
 import {declareRole} from '../core/roles.js';
+import {homeWall} from '../world/home-site.js';
 
 // Distance along a yard wall to the middle of its gate, or null.
 export function gateAt(length,low){
@@ -25,7 +26,7 @@ function stretch(parts,line,random,a,b,{T,high,socle,colour,wash,dado,low}){
   // Rubble courses follow the ground, so no step shows at the foot.
   for(let s=a;s<b-.01;){
     const e=b-s<3.4?b:s+2.4;
-    buildSocle({min:[s,-.34,-T/2-.012],max:[e,socle,T/2+.013]},random,(p,q,r,k,edge)=>{
+    buildSocle({min:[s,-line.sink,-T/2-.012],max:[e,socle,T/2+.013]},random,(p,q,r,k,edge)=>{
       const f=v=>[v.x,v.y+line(v.x),v.z];
       stone.triP(f(p),f(q),f(r),[.83+.25*k-.13*edge,0,0,0]);
     });
@@ -53,6 +54,9 @@ function stretch(parts,line,random,a,b,{T,high,socle,colour,wash,dado,low}){
     const s=a+L*i/n,e=a+L*(i+1)/n,y=line(s)+top(s),t=line(e)+top(e),w=T/2+.07,k=[.94+.08*random(),0,0,0];
     cap.quadP([s,y-.045,w],[e,t-.045,w],[e,t+.066,0],[s,y+.066,0],k);
     cap.quadP([e,t-.045,-w],[s,y-.045,-w],[s,y+.066,0],[e,t+.066,0],k);
+    const v=T/2-.06;
+    cap.quadP([s,y-.045,w],[s,y-.03,v],[e,t-.03,v],[e,t-.045,w],k);
+    cap.quadP([e,t-.045,-w],[e,t-.03,-v],[s,y-.03,-v],[s,y-.045,-w],k);
   }
   // Cover tiles laid across the wall, each with a slight tilt of its own.
   for(let s=a+.02;s<b-.12;s+=.27){
@@ -61,16 +65,30 @@ function stretch(parts,line,random,a,b,{T,high,socle,colour,wash,dado,low}){
     for(const [z,q] of [[w,-1],[-w,1]]){
       const e=[p(-.01,z,-.028),p(.285,z,-.022),p(.285,0,.081),p(-.01,0,.075)],d=[p(-.01,z,-.052),p(.285,z,-.046)];
       if(q<0){tile.quadP(...e,k);tile.quadP(d[0],d[1],e[1],e[0],k)}else{tile.quadP(e[1],e[0],e[3],e[2],k);tile.quadP(d[1],d[0],e[0],e[1],k)}
+      // The eave seen from below, back to the plaster. Without it the lip hangs in the air.
+      const i=[p(-.01,-q*(T/2-.06),-.034),p(.285,-q*(T/2-.06),-.034)];
+      q<0?tile.quadP(d[0],i[0],i[1],d[1],k):tile.quadP(d[1],i[1],i[0],d[0],k);
     }
     if(s+.27>=b-.12)tile.quadP(p(.285,w,-.044),p(.285,-w,-.044),p(.285,0,.081),p(.285,0,.081),k);
     if(s<a+.03)tile.quadP(p(0,-w,-.05),p(0,w,-.05),p(0,0,.075),p(0,0,.075),k);
   }
 }
-// The line of the ground along a wall, smoothed over a few metres.
+// The line a mason stretches along the ground: even over some six metres, so
+// that the wall does not wave with every hollow. `sink` is how far the footing
+// has to go down below it to stand in the earth at every point, on both faces.
 function groundLine(grade,[x,z,u,v],length){
   const n=Math.max(1,Math.ceil(length/1.5)),raw=Array.from({length:n+1},(_,i)=>grade(x+(u-x)*i/n,z+(v-z)*i/n));
-  const soft=raw.map((y,i)=>i&&i<n?(raw[i-1]+2*y+raw[i+1])/4:y);
-  return s=>{const t=Math.min(n-1e-6,Math.max(0,s/length*n)),i=Math.floor(t);return soft[i]+(soft[i+1]-soft[i])*(t-i)};
+  const even=a=>a.map((y,i)=>i&&i<n?(a[i-1]+2*y+a[i+1])/4:y);
+  let soft=raw;
+  for(let k=0;k<4;k++)soft=even(soft).map((y,i)=>Math.max(y,raw[i]-.16));
+  const line=s=>{const t=Math.min(n-1e-6,Math.max(0,s/length*n)),i=Math.floor(t);return soft[i]+(soft[i+1]-soft[i])*(t-i)};
+  const c=(u-x)/length,d=(v-z)/length;
+  line.sink=.34;
+  for(let i=0,m=Math.ceil(length/.7);i<=m;i++)for(const o of [-.24,.24]){
+    const s=length*i/m;
+    line.sink=Math.max(line.sink,line(s)-grade(x+c*s-d*o,z+d*s+c*o)+.18);
+  }
+  return line;
 }
 function yardWall(parts,grade,random,[x,z,u,v],{length,low,...options}){
   const line=groundLine(grade,[x,z,u,v],length);
@@ -108,7 +126,7 @@ function farWall(out,grade,ends,{length,low,socle,colour,wash,dado,high}){
   const stops=[...cuts].sort((a,b)=>a-b);
   for(let i=1;i<stops.length;i++){
     const a=stops[i-1],b=stops[i],p=line(a),q=line(b),door=gate!==null&&Math.abs((a+b)/2-gate)<.01;
-    const levels=door?[[-.34,high,gateTint]]:dado?[[-.34,socle,socleTint],[socle,socle+.62,band],[socle+.62,high,paint]]:[[-.34,socle,socleTint],[socle,high,paint]];
+    const levels=door?[[-line.sink,high,gateTint]]:dado?[[-line.sink,socle,socleTint],[socle,socle+.62,band],[socle+.62,high,paint]]:[[-line.sink,socle,socleTint],[socle,high,paint]];
     for(const o of [T,-T])for(const [l,h,tint] of levels){
       const e=[at(a,p+l,o),at(b,q+l,o),at(b,q+h,o),at(a,p+h,o)];
       // The wall's own left is +o. Wind each face to look outward.
@@ -126,14 +144,28 @@ function farWall(out,grade,ends,{length,low,socle,colour,wash,dado,high}){
 }
 
 export function yardWalls(){
-  return cityPlan().blocks.flatMap(b=>(b.walls??[]).map(([a,c])=>({low:b.low,a,c,length:Math.hypot(c[0]-a[0],c[1]-a[1])}))).filter(w=>w.length>.4);
+  return cityPlan().blocks.flatMap(b=>{
+    const list=(b.walls??[]).map(([a,c])=>({low:b.low,a,c,gone:homeWall(a,c),length:Math.hypot(c[0]-a[0],c[1]-a[1])})).filter(w=>w.length>.4);
+    // Pieces of one wall, cut by a path or drawn in two strokes, are one man's
+    // work: `paint` names the piece they all take their colours from.
+    list.forEach((w,i)=>{
+      const u=[(w.c[0]-w.a[0])/w.length,(w.c[1]-w.a[1])/w.length];
+      const gap=o=>Math.min(...[o.a,o.c].flatMap(p=>[w.a,w.c].map(q=>Math.hypot(p[0]-q[0],p[1]-q[1])))),bend=o=>Math.abs(((o.c[0]-o.a[0])*u[0]+(o.c[1]-o.a[1])*u[1])/o.length);
+      const mate=list.slice(0,i).find(o=>gap(o)<.7&&bend(o)>.9||gap(o)<6&&[o.a,o.c].every(p=>Math.abs((p[0]-w.a[0])*u[1]-(p[1]-w.a[1])*u[0])<.35));
+      w.paint=mate?.paint??Math.round(w.a[0]*10)*7919+Math.round(w.a[1]*10);
+    });
+    return list;
+  });
 }
 // Same boxes for collisions, plants and footpaths.
 export function yardBases(ground){
-  return yardWalls().map(({a,c,length,low},i)=>{
+  return yardWalls().map(({a,c,length,low,gone},i)=>{
     const y=[a,c].map(p=>ground(...p));
     return {id:'yard-wall-'+(i+1),cx:(a[0]+c[0])/2,cz:(a[1]+c[1])/2,halfW:length/2,halfD:.24,
-      rotY:Math.atan2(a[1]-c[1],c[0]-a[0]),minY:Math.min(...y)-.3,maxY:Math.max(...y)+(low?1.2:2.3)};
+      rotY:Math.atan2(a[1]-c[1],c[0]-a[0]),minY:Math.min(...y)-.3,maxY:Math.max(...y)+(low?1.2:2.3),
+      // The hero's house has walls of its own there (world/home-plot.js).
+      // What is left of the old one lies deep in the ground.
+      ...gone&&{collisionParts:[{cx:a[0],cz:a[1],halfW:.02,halfD:.02,rotY:0,minY:-99,maxY:-98}]}};
   });
 }
 // Everything drawn close up exists only near the walker. At this distance from
@@ -163,12 +195,12 @@ export function buildPlannedQuarters(ground,{stream=false}={}){
     const group=new Group(),seed=4060+list.length*31+cells.size,random=mulberry32(seed);
     const [ox,oz]=list[0].a,base=ground(ox,oz),grade=(x,z)=>ground(x+ox,z+oz)-base;
     group.name='yard-walls:'+key;group.position.set(ox,base,oz);
-    const far={position:[],normal:[],color:[]},walls=list.map(({a,c,length,low})=>{
-      const wash=[2,2,3,1,2,3,4,1][Math.floor(random()*8)],dado=!low&&random()<.52?[7,6,5,7][Math.floor(random()*4)]:0;
+    const far={position:[],normal:[],color:[]},walls=list.map(({a,c,length,low,paint,gone})=>{
+      const random=mulberry32(paint>>>0),wash=[2,2,3,1,2,3,4,1][Math.floor(random()*8)],dado=!low&&random()<.52?[7,6,5,7][Math.floor(random()*4)]:0;
       const ends=[a[0]-ox,a[1]-oz,c[0]-ox,c[1]-oz];
       const look={length,low,wash,dado,socle:.40,colour:.919+.11*random(),high:(low?.94:2.0)+.2*random()};
-      farWall(far,grade,ends,look);
-      return {ends,look};
+      if(!gone)farWall(far,grade,ends,look);
+      return {ends,look,gone};
     });
     const swap={cellKey:group.name,lodDistance:FAR_WALL,lodEverywhere:true,noMerge:true};
     const g=new BufferGeometry();
@@ -180,7 +212,7 @@ export function buildPlannedQuarters(ground,{stream=false}={}){
     // The stones and tiles, in short steps.
     const detail=function*(){
       const parts=quarterParts(),tiles=new MeshBuilder(),random=mulberry32(seed^0x5f356495),made=[];
-      for(const {ends,look} of walls){yardWall({...parts,tiles},grade,random,ends,look);yield}
+      for(const {ends,look,gone} of walls){yardWall(gone?{...quarterParts(),tiles:new MeshBuilder()}:{...parts,tiles},grade,random,ends,look);yield}
       const hold=new Group();hold.name=group.name;
       for(const [k,m] of Object.entries(parts))if(!m.empty){
         finish(hold,{[k]:m},random);yield;

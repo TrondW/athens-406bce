@@ -6,6 +6,8 @@ import * as THREE from 'three/webgpu';
 import {h} from '../ui/experience.js';
 import {Script} from './talk-script.js';
 import {emit} from './bus.js';
+import {fillOf} from './hero-fade.js';
+import {shows} from './talk-view.js';
 import {drawings,marks} from './story-drawings.js';
 // How a face may feel while a line is said: worry, knit, smile, lids.
 const moods={sad:{worry:.95,knit:.10,smile:0,lids:.16},warm:{worry:.25,knit:0,smile:.62,lids:.05},stern:{worry:.05,knit:.75,smile:0,lids:.04},afraid:{worry:1,knit:.35,smile:0,lids:0},tired:{worry:.55,knit:.10,smile:0,lids:.34},wry:{worry:.15,knit:-.1,smile:.38,lids:.14}};
@@ -28,7 +30,7 @@ export class Talk{
   play(id,scene,done){
     const g=this.game,xp=g.xp,w=xp.walker,{names}=g;g.assembly?.enter?.(scene.place);
     this.id=id;this.scene=scene;this.people=scene.who;this.done=done;this.script=new Script(scene,g.state.flags);this.first=true;this.thing.hidden=true;
-    this.eyeWas=null;this.side=0;this.lean=0;this.turns=0;this.clips={};this.t=0;this.sinceCut=0;
+    this.eyeWas=null;this.side=0;this.lean=0;this.turns=0;this.clips={};this.t=0;this.sinceCut=0;this.frame=null;this.later=null;this.mended=false;this.lost=0;
     xp.closeLabel();xp.arrival.hidden=true;g.busy('talk');
     this.partner=scene.partner!==undefined?scene.partner:scene.who.find(n=>n!=='lykos')??null;
     // Where the hero stands: at a talking distance, on the side he came from.
@@ -58,7 +60,9 @@ export class Talk{
       // Until he is asked to, he stands in front of it.
       x+=Math.sin(yaw)*.62;z+=Math.cos(yaw)*.62;const p=g.cast.people?.get(this.partner);if(p)p.turnTo=-.8}
     // A bench out of doors: he sits down beside somebody.
-    if(scene.bench){const b=spots.benches[scene.bench];[x,z,yaw]=b.lykos;if(b.boy&&!scene.who.includes('mikon')&&g.cast.has('mikon'))g.cast.place('mikon',{x:b.boy[0],z:b.boy[1],yaw:b.boy[2],clip:'squat',who:names.mikon.who,ghost:true});this.seated.set(this.partner,'sit').set('lykos','sit')}
+    if(scene.bench){const b=spots.benches[scene.bench];[x,z,yaw]=b.lykos;if(b.boy&&!scene.who.includes('mikon')&&(g.cast.has('mikon')||b.partner&&g._boy)){g.cast.place('mikon',{x:b.boy[0],z:b.boy[1],yaw:b.boy[2],clip:b.boyClip??'squat',who:names.mikon.who,ghost:true});if(b.boyClip)g.cast.look('mikon',null)}this.seated.set(this.partner,b.clip??'sit').set('lykos',b.clip??'sit');
+      // On the ground nobody waits for him in his place: both sit down there.
+      if(b.partner){const [u,v,a]=b.partner;g.cast.place(this.partner,{x:u,z:v,yaw:a,clip:b.clip,who:names[this.partner].who});const s=g.cast.people?.get(this.partner);if(s)s.turnTo=null;g.cast.look(this.partner,'lykos')}}
     // The hill: everybody is where the Assembly has put him.
     if(g.assembly?.sitting)for(const [n,c] of g.assembly.sitting)this.seated.set(n,c);
     if(scene.place&&g.assembly){[x,z,yaw]=g.assembly.spot(scene.place);if(scene.place==='seat')this.seated.set('lykos','ground')}
@@ -68,12 +72,12 @@ export class Talk{
       if(n==='lykos')[x,z,yaw]=m;else if(g.cast.has(n))g.cast.place(n,{x:m[0],z:m[1],yaw:m[2],clip:'idle',who:names[n].who});
     }
     // The boy, when he is the third, stands between them on the far side.
-    if(this.partner&&this.partner!=='mikon'&&scene.who.includes('mikon')&&g.cast.has('mikon')&&!scene.place){
+    if(this.partner&&this.partner!=='mikon'&&scene.who.includes('mikon')&&g.cast.has('mikon')&&!scene.place&&!scene.marks?.mikon){
       const o=g.cast.head(this.partner),y=ground(x,z)+1.6,A={x,y,z,yaw},B={x:o.x,y,z:o.z,yaw:yaw+Math.PI},s=this.side=this.lean||this._openSide(A,B),l=Math.hypot(o.x-x,o.z-z)||1,px=-(o.z-z)/l*s,pz=(o.x-x)/l*s,mx=(x+o.x)/2-px*.8,mz=(z+o.z)/2-pz*.8;
       g.cast.place('mikon',{x:mx,z:mz,yaw:Math.atan2(px,pz),clip:'idle',who:names.mikon.who,ghost:true});g.cast.look('mikon',this.partner);
     }
     // Where the scene wants him is where he stands, body and all.
-    if(!scene.place&&!scene.bench&&!scene.altar&&!scene.seated)this._stand(x,z,yaw);
+    if(!scene.place&&!scene.bench&&!scene.altar&&!scene.seated)this._stand(x,z,yaw,true);
     if(this.target)g.hero?.faceTo?.(this.target.x,this.target.z);
     this.spot={x,z};this.sure=this.met=false;
     // Until a body for the hero exists, one of the townspeople plays him.
@@ -92,15 +96,16 @@ export class Talk{
   // ---- one beat ----
   _beat(b){
     if(!b)return this.close();
-    const g=this.game,names=g.names;this.beat=b;this.t=0;
+    const g=this.game,names=g.names;this.beat=b;this.t=0;this.mended=false;this.lost=0;
     this.options.replaceChildren();this.options.hidden=true;
     if(b.sit){this.seated.set(b.sit,'sit');if(b.sit==='lykos'&&this.scene.seated){const [x,z]=spots.chair2;g.cast.place('lykos',{x,z,yaw:-2.1,clip:'sit',who:names.lykos.who,ghost:true});this.spot={x,z}}}
+    if(b.bag)g.bag?.(b.bag);if(b.fire)g.kindle?.(b.fire);
     if(b.stage)g.assembly?.stage?.(b.stage);if(b.kind==='line')g.assembly?.speaks?.(b.who);
     for(const [id,point] of Object.entries(b.look??{}))g.cast.look(id,point);
     for(const [id,clip] of Object.entries(b.clip&&typeof b.clip==='object'?b.clip:{}))this._clip(id,clip);
     if(b.thing!==undefined||b.kind==='line'){
       const t=b.thing&&g.things[b.thing];this.thing.hidden=!t;
-      if(t){this.thing.innerHTML=drawings[b.thing]??'';this.thing.append(h('figcaption',null,t.name))}
+      if(t){this.thing.innerHTML=(this.game.pictures??drawings)[b.thing]??'';this.thing.append(h('figcaption',null,t.name))}
     }
     // Moods last until the scene ends or another takes their place.
     const feel=typeof b.feel==='string'?{[b.who??'lykos']:b.feel}:b.feel;
@@ -135,6 +140,7 @@ export class Talk{
   _clip(id,name){
     // On the hill the far people keep their own attitudes.
     if(this.scene.place&&id!=='lykos'&&!this.seated.has(id)&&name!=='talk')name='idle';
+    if(this.game.cast.people?.get(id)?.things?.includes('bag'))name='standBag';
     if(this.seated?.has(id)&&!/^ground/.test(name))name=this.seated.get(id);this.game.cast.clip(id,name);if(id==='lykos')this.game.hero?.play?.(name)}
   next(){
     if(!this.open||this.beat?.kind==='choice'||this.t<Math.max(.22,this.beat?.hold??0))return;
@@ -144,60 +150,111 @@ export class Talk{
   skip(){if(this.open)this._beat(this.script.skip())}
   close(){
     const g=this.game,xp=g.xp,w=xp.walker,done=this.done,id=this.id;
-    this.light(false);this.left=this.scene;this.scene=null;this.beat=null;this.el.hidden=true;document.body.classList.remove('talking');
+    this._halt();this.light(false);this.left=this.scene;this.scene=null;this.beat=null;this.el.hidden=true;document.body.classList.remove('talking');
     for(const n of this.felt??[])g.cast.feel?.(n,null);this.felt=null;if(this.saying)g.cast.hush?.(this.saying);
     this._apart();g.cast.showAll();g.cast.remove('lykos');if(g.hero)g.hero.away=false;if(this.left?.altar){const [x,z]=spots.passer;g.cast.clip('passer','idle');g.cast.walk('passer',[[x+3,z+6],[x+14,z+15]],{pace:1.1,then:()=>g.cast.remove('passer')})}
     for(const n of this.people??[])if(n!=='lykos'){g.cast.look(n,null);g.restore(n)}
-    const u=xp.engine.post?.uniforms;if(u?.focusBlend){u.focusBlend.value=0;if(u.inspectionLens)u.inspectionLens.value=0}
+    // She who sat on the ground is back in her own place when the dark lifts.
+    if(spots.benches[this.left?.bench]?.partner){const n=this.partner,e=g._entry?.(n)??g.at?.get(n);if(Array.isArray(e?.at))g.cast.place(n,{x:e.at[0],z:e.at[1],yaw:e.yaw??0,clip:e.clip,who:g.names[n].who});g.restore('mikon')}
+    this._sharp();
     // Back into the hero's eyes, still facing the other person.
     const c=xp.engine.camera;c.fov=w._currentFov=w.baseFov;c.updateProjectionMatrix();
     g.free('talk');emit('talk',{who:this.partner??'lykos',id,on:false});done?.();
+    // Nobody is seen jumping up from the ground: the dark comes down for a moment.
+    if(spots.benches[this.left?.bench]?.partner)xp.travel?.([w.worldPos.x,w.worldPos.z,w.yaw,w.pitch??0]);
   }
 
   // ---- the camera ----
   shoot(kind){
     const g=this.game,all=this.scene.who,own=g.view(kind,this);
-    if(own){this.shot=kind;this.sinceCut=0;this.upright=innerWidth/innerHeight<.9;this.fixed=true;if(this.upright)own.fov=Math.min(62,own.fov*1.5);this.frame=own;this._apart(kind==='wide'?null:own.eye,own.focus);g.cast.clearView(own.eye,own.focus,all,[]);g.assembly?.clear?.(own.eye,own.focus);return}
+    if(own){this.shot=kind;this.sinceCut=0;this.upright=innerWidth/innerHeight<.9;this.fixed=true;if(this.upright)own.fov=Math.min(62,own.fov*1.5);this.frame=own;this.later=null;const alone=spots.benches[this.scene.bench]?.alone;this._apart(kind==='wide'&&!alone?null:own.eye,own.focus,alone);g.cast.clearView(own.eye,own.focus,all,[]);this._empty(own.focus,alone);g.assembly?.clear?.(own.eye,own.focus);return}
     this.fixed=false;
     if(!['two','over','wide','rock','herm'].includes(kind)&&!all.includes(kind))kind='two';
     if(!this.partner&&!(this.target&&['over','two'].includes(kind))&&!['wide','rock','herm'].includes(kind))kind='lykos';
     // After a look at something else they turn to each other.
     if(this.scene.marks&&kind!=='rock'&&!this.met&&this.partner){this.met=true;const a=g.cast.head('lykos'),b=g.cast.head(this.partner);if(a.x!=null){g.cast.turn('lykos',b.x,b.z,0);g.cast.turn(this.partner,a.x,a.z,0)}}
-    this.shot=kind;this.sinceCut=0;this.upright=innerWidth/innerHeight<.9;
+    this.shot=kind;const since=this.sinceCut,had=this.frame;this.sinceCut=0;this.upright=innerWidth/innerHeight<.9;
+    // While he is still on his way both are seen. The close picture waits until he stands there.
+    // Nor is the lens sent elsewhere while it still comes from the walk: it arrives first.
+    this.later=null;if(had&&this._comes&&this.partner){this.later=kind;this.sinceCut=since;return}
+    if(this.pace&&this.partner&&(kind==='over'||all.includes(kind))){this.later=kind;kind='two'}
     // Two people do not fit side by side on an upright phone.
     if(kind==='two'&&this.upright&&this.partner)kind='over';
-    const S=this._eyes('lykos'),A=S.x==null||Number.isNaN(S.y)?{...g.xp.walker.worldPos}:S,other=kind!=='lykos'&&all.includes(kind)&&g.cast.has(kind)?kind:this.partner,B=other?this._eyes(other):this.target??{x:A.x+Math.sin(A.yaw),y:A.y,z:A.z+Math.cos(A.yaw),yaw:A.yaw+Math.PI};
+    const S=this._eyes('lykos'),A=S.x==null||Number.isNaN(S.y)?{...g.xp.walker.worldPos}:{...S},step=this.pace,other=kind!=='lykos'&&all.includes(kind)&&g.cast.has(kind)?kind:this.partner,B=other?this._eyes(other):this.target??{x:A.x+Math.sin(A.yaw),y:A.y,z:A.z+Math.cos(A.yaw),yaw:A.yaw+Math.PI};
+    // While he is still on his way the picture is made for the place he goes to.
+    if(step){const p=g.xp.walker.worldPos;A.x+=step.x+step.dx-p.x;A.z+=step.z+step.dz-p.z}
     if(kind==='rock')return this.frame=this._rock(A);
     if(kind==='herm'){ // the ribbon, close, with the face above it
       const [x,z]=spots.herm,y=g.xp.walker._groundYAt(x,z);g.cast.clearView({x:x+.8,y:y+1.4,z:z+2.4},{x,y:y+1.3,z},[]);
       return this.frame={eye:{x:x+.95,y:y+1.5,z:z+2.8},aim:{x:x+.14,y:y+1.3,z},focus:{x,y:y+1.3,z:z+.15},fov:39};
     }
     if(!this.side)this.side=this.lean||this._openSide(A,B);
-    // Try the wanted frame, then plainer ones, until the lens stands in the clear.
-    for(const [k,side] of [[kind,this.side],[kind,-this.side],[kind==='wide'?'two':kind,this.side]]){
-      const f=this._frame(k,side,A,B),open=this._reach(f.aim,f.eye);
-      this.frame=f;if(open>.72)break;
-    }
-    const open=this._reach(this.frame.aim,this.frame.eye);
-    if(open<1){const f=this.frame,k=Math.max(.3,open*.94);for(const a of ['x','y','z'])f.eye[a]=f.aim[a]+(f.eye[a]-f.aim[a])*k;f.fov=Math.min(62,f.fov/Math.sqrt(k))}
-    const low=g.xp.walker._groundYAt(this.frame.eye.x,this.frame.eye.z)+.35;if(this.frame.eye.y<low&&low-this.frame.eye.y<2)this.frame.eye.y=low;
+    // The wanted shot, if the face it is for is really in it; else the two of them; else, from further off, everybody.
+    let f=this._try(kind,A,B);
+    if(!f.seen)for(const k of [this.partner||this.target?'two':null,'wide'])if(k&&k!==kind){const o=this._try(k,A,B);if(o.seen){f=o;kind=k;break}}
+    // No picture has him in it. Then it stays the view one walks with, if that shows him.
+    if(!f.seen&&g.hero?.visible&&!g.hero.away){this.frame=null;this._apart(null);g.cast.showAll();this._sharp();return}
+    this.frame=f.frame;this.kind=kind;
+    // The same picture again is no cut: it goes on.
+    if(had&&['eye','aim'].every(k=>Math.hypot(had[k].x-f.frame[k].x,had[k].y-f.frame[k].y,had[k].z-f.frame[k].z)<.08)&&Math.abs(had.fov-f.frame.fov)<.5){this.frame=had;this.sinceCut=since}
     this._apart(kind==='wide'&&!this.scene.seated?null:this.frame.eye,this.frame.focus);g.cast.clearView(this.frame.eye,this.frame.focus,all,[A,B]);if(this.scene.seated)g.clearNear(this.frame.eye,this.frame.focus,all);g.assembly?.clear?.(this.frame.eye,this.frame.focus);
   }
+  // One kind of shot, from either side and from nearer by, until the lens stands in the clear.
+  // Leaves are not in the way of anybody's feet, but they are in the way of a face: they are asked too.
+  _try(kind,A,B){
+    const g=this.game;let best=-99,out=null;
+    for(const [k,side,near] of [[kind,this.side,1],[kind,-this.side,1],[kind==='wide'&&(this.partner||this.target)?'two':kind,this.side,1],[kind,this.side,.72],[kind,-this.side,.72],[kind,this.side,.52]]){
+      const f=this._frame(k,side,A,B);if(near<1){for(const a of ['x','y','z'])f.eye[a]=f.aim[a]+(f.eye[a]-f.aim[a])*near;f.fov=Math.min(62,f.fov/Math.sqrt(near))}
+      const open=this._reach(f.aim,f.eye),green=this._leaves(f),good=open>.72?1:open;
+      if(open<1){const q=Math.max(.3,open*.94);for(const a of ['x','y','z'])f.eye[a]=f.aim[a]+(f.eye[a]-f.aim[a])*q;f.fov=Math.min(62,f.fov/Math.sqrt(q))}
+      const low=g.xp.walker._groundYAt(f.eye.x,f.eye.z)+.35;if(f.eye.y<low&&low-f.eye.y<2)f.eye.y=low;
+      const seen=this._seen(f,k,A,B),score=good-1.6*green-.05*(1-near)-(seen?0:9);
+      if(score>best){best=score;out={frame:f,seen,kind:k}}
+      if(seen&&open>.72&&green<.05)break;
+    }
+    return out;
+  }
+  /** Are the faces this shot is for in it, with nothing before them? */
+  _seen(f,kind,A,B,slack=0){
+    const both=kind==='two'||kind==='wide',heads=kind==='lykos'?[A]:both?(this.partner||this.target?[A,B]:[A]):[B],aspect=innerWidth/innerHeight;
+    // A third one who belongs to the scene can stand in the way as well.
+    const others=this.scene.who.filter(n=>n!=='lykos'&&n!==this.partner&&n!==kind&&this.game.cast.has(n)).map(n=>this._eyes(n)).filter(o=>Number.isFinite(o.x)&&!heads.some(h=>Math.hypot(h.x-o.x,h.z-o.z)<.3));
+    return heads.every(h=>shows(f,h,{aspect,others,slack,reach:(a,b)=>this.game.xp.collision.raycastCameraArm(a.x,a.y,a.z,b.x,b.y,b.z,.04)}));
+  }
+  /** Is the lens still on its way from the walk into the first picture? */
+  get _comes(){const l=this.game.xp.lens;return !!l&&l.u<1}
+  /** Four times a second: is whoever speaks still in his picture? Somebody walks, or turns. Mended once in a line, not to and fro. */
+  _watch(dt){
+    if(this.fixed||this.pace||this._comes||this.mended||!this.frame||!this.kind||['rock','herm'].includes(this.shot))return;
+    if((this.lost+=dt)<.25)return;this.lost=0;
+    const S=this._eyes('lykos'),A=S.x==null||Number.isNaN(S.y)?this.game.xp.walker.worldPos:S,k=this.kind,o=k!=='lykos'&&this.scene.who.includes(k)?k:this.partner,B=o?this._eyes(o):this.target;
+    if(!B||this._seen(this.frame,k,A,B,.12))return;this.mended=true;this.shoot(this.shot);
+  }
+  /** Nobody else within so many metres, of the town or of the story: they have the yard to themselves. */
+  _empty(at,r){
+    const c=this.game.cast;if(!r)return;const mine=new Set([...this.scene.who,'lykos','mikon'].map(id=>c.people?.get(id)?.p));
+    for(const p of c.life?.people??[])if(!mine.has(p)&&p.shown&&Math.hypot(p.x-at.x,p.z-at.z)<r){p.shown=false;(c.hidden??=[]).push(p)}
+  }
+  _sharp(){const u=this.game.xp.engine.post?.uniforms;if(u?.focusBlend){u.focusBlend.value=0;if(u.inspectionLens)u.inspectionLens.value=0}}
   // Two steps to the place he speaks from, while the picture changes. If
   // something solid is there, he stays where he is.
-  _stand(x,z,yaw){
+  _stand(x,z,yaw,walk=false){
     const g=this.game,w=g.xp.walker,p=w.worldPos,o=g.hero;if(!o?.visible||Math.hypot(x-p.x,z-p.z)<.3)return;
     const y=w._groundYAt(x,z);if(Math.abs(y-w._feetY)>.7||w.collisionWorld?.resolveCapsule(x,z,y,w.playerRadius,w.playerHeight,null).hitCount)return;
+    // A step or two he takes on his own feet, if the way is clear.
+    const d=Math.hypot(x-p.x,z-p.z),clear=k=>!w.collisionWorld?.resolveCapsule(p.x+(x-p.x)*k,p.z+(z-p.z)*k,y,w.playerRadius,w.playerHeight,null).hitCount;
+    if(walk&&d<1.8&&w.velocity&&g.xp.settings.motion!=='off'&&[.25,.5,.75].every(clear)){o.face=yaw;this.pace={x:p.x,z:p.z,dx:x-p.x,dz:z-p.z,d,t:0,T:Math.max(.5,d*1.5/1.25)};return}
     p.x=x;p.z=z;w._feetY=y;p.y=y+w.eyeHeight;w.velocity?.set(0,0,0);
     o.motion?.place?.(x,y,z,yaw,(a,b)=>w._groundYAt(a,b));o.heading=o.face=yaw;o._x=x;o._z=z;o.body?.reset?.(); // no jump to be recovered from
   }
   // Companions who are not part of a talk stay out of the lens.
-  _apart(a,b){
+  // alone: nobody else within so many metres, seen or not.
+  _apart(a,b,alone=0){
     for(const p of this.gone??[])p.shown=true;this.gone=[];if(!a)return;
     const dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz||1,far=Math.sqrt(l);
-    for(const p of this.game.cast.extras??[]){const id=p.id.slice(6);if(this.people.includes(id)||this.game.assembly?.sitting?.has(id))continue;
+    for(const p of this.game.cast.extras??[]){const id=p.id.slice(6);if(this.people.includes(id)||this.game.assembly?.sitting?.has(id)||id==='mikon'&&spots.benches[this.scene?.bench]?.partner)continue;
       const mx=p.x-a.x,mz=p.z-a.z,r=Math.hypot(mx,mz),t=Math.max(0,Math.min(1,(mx*dx+mz*dz)/l));
-      if(r<1.2||r<far+.6&&(mx*dx+mz*dz)/(r*far||1)>.72||Math.hypot(a.x+dx*t-p.x,a.z+dz*t-p.z)<.5){p.shown=false;this.gone.push(p)}}
+      if(Math.hypot(p.x-b.x,p.z-b.z)<alone||r<1.2||r<far+.6&&(mx*dx+mz*dz)/(r*far||1)>.72||Math.hypot(a.x+dx*t-p.x,a.z+dz*t-p.z)<.5){p.shown=false;this.gone.push(p)}}
   }
   // Where the eyes really are: the recorded pose, sitting or standing,
   // leaning or straight, so that no head is ever cut by the frame.
@@ -228,9 +285,24 @@ export class Talk{
     const lit=this.game.lamps?.size&&(h<6.2||h>17.4);
     if(lit)this.fill.value.set(k*.30,k*.17,k*.075,-(this.lampSide??1));else this.fill.value.set(k*1.08,k*.93,k*.76,-(this.lampSide??1));
   }
+  // One frame of those steps, soft at both ends. The walker is held: his speed is given to him here.
+  _pace(dt){
+    const a=this.pace;if(!a)return;const w=this.game.xp.walker,p=w.worldPos;a.t=Math.min(a.T,a.t+dt);
+    const u=a.t/a.T,k=u*u*(3-2*u),v=6*u*(1-u)/a.T,held=Math.max(.2,1-14*dt);
+    p.x=a.x+a.dx*k;p.z=a.z+a.dz*k;w._feetY=w._groundYAt(p.x,p.z);p.y=w._feetY+w.eyeHeight;
+    w.velocity.set(a.dx*v/held,0,a.dz*v/held);w.meant=a.d*v;if(u>=1)this._halt();
+  }
+  _halt(){if(!this.pace)return;this.pace=null;const w=this.game.xp.walker;w.velocity.set(0,0,0);w.meant=0}
+  // The share of a picture that near leaves would take, 0 to 1.
+  _leaves(f){
+    const o=this.game.xp.engine?.floatingOrigin;if(!o?.worldToLocalXZ)return 0;
+    const c=this.scout??=new THREE.PerspectiveCamera(40,1,.1,50);c.fov=f.fov;c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();
+    const [x,z]=o.worldToLocalXZ(f.eye.x,f.eye.z),[u,v]=o.worldToLocalXZ(f.aim.x,f.aim.z);c.position.set(x,f.eye.y,z);c.lookAt(u,f.aim.y,v);c.updateMatrixWorld();c.matrixWorldInverse.copy(c.matrixWorld).invert();
+    return fillOf(c);
+  }
   _reach(a,b){return this.game.xp.collision.raycastCameraArm(a.x,a.y,a.z,b.x,b.y,b.z,.16)}
   _openSide(A,B){
-    const try2=s=>{const f=this._frame('two',s,A,B),c=this._frame('lykos',s,A,B);return this._reach(f.aim,f.eye)*2+this._reach(c.aim,c.eye)};
+    const try2=s=>{const f=this._frame('two',s,A,B),c=this._frame('lykos',s,A,B);return this._reach(f.aim,f.eye)*2+this._reach(c.aim,c.eye)-2*this._leaves(f)-this._leaves(c)};
     const l=try2(1),r=try2(-1);
     // With both sides open, keep the light on the faces.
     if(Math.abs(l-r)<.3){const a=(this.game.xp.getHour()-6)/12*Math.PI,s=-(B.z-A.z)*Math.cos(a)+(B.x-A.x)*Math.sin(a);if(Math.abs(s)>.15)return s>0?1:-1}
@@ -258,19 +330,21 @@ export class Talk{
   }
   update(dt){
     if(!this.open)return;
-    this.t+=dt;this.sinceCut+=dt;
+    this.t+=dt;this.sinceCut+=dt;this._pace(dt);
+    // He has arrived. For the last moment of a pause the picture is not changed any more.
+    if(this.later&&!this.pace&&!this._comes){const k=this.later;this.later=null;if(this.wait-this.t>1.1)this.shoot(k);else this.shot=k}
+    this._watch(dt);
     if(this.t>this.wait)return this._beat(this.script.next());
     if(this.upright!==(innerWidth/innerHeight<.9))this.shoot(this.shot);
     // Bodies appear a frame after they are placed. Then the frame is taken again.
-    if(!this.sure&&this.people.every(n=>!this.game.cast.has(n)||!this.game.cast.people||this.game.cast.people.get(n)?.p)){this.sure=true;this.side=0;this.shoot(this.shot)}
-    const f=this.frame,xp=this.game.xp;if(!f)return;
-    this._lamp(dt);
+    if(!this.sure&&this.people.every(n=>!this.game.cast.has(n)||!this.game.cast.people||this.game.cast.people.get(n)?.p)){this.sure=true;this.side=0;this.frame=null;this.shoot(this.shot)}
+    const f=this.frame,xp=this.game.xp;this._lamp(dt);if(!f)return;
     // The frame breathes: a slow push that nobody should notice.
     const k=xp.settings.motion==='off'?0:.035*ease(Math.min(1,this.sinceCut/9));
     const e=this.eye.set(mix(f.eye.x,f.aim.x,k),mix(f.eye.y,f.aim.y,k),mix(f.eye.z,f.aim.z,k));
     xp._place([e.x,e.y,e.z],[f.aim.x,f.aim.y,f.aim.z],f.fov);
     const u=xp.engine.post?.uniforms;
-    if(u?.focusBlend){u.focusDistance.value=Math.max(.3,Math.hypot(e.x-f.focus.x,e.y-f.focus.y,e.z-f.focus.z));const soft=this.fixed?!!f.soft:!['wide','rock','herm'].includes(this.shot);u.focusBlend.value=soft?1:0;if(u.inspectionLens)u.inspectionLens.value=soft?.05:0}
+    if(u?.focusBlend){u.focusDistance.value=Math.max(.3,Math.hypot(e.x-f.focus.x,e.y-f.focus.y,e.z-f.focus.z));const soft=this.fixed?!!f.soft:!['wide','rock','herm'].includes(this.shot)&&this.kind!=='wide';u.focusBlend.value=soft?1:0;if(u.inspectionLens)u.inspectionLens.value=soft?.05:0}
   }
 
   // ---- input ----

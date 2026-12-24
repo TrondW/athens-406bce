@@ -10,6 +10,7 @@ import {southStoaPlan} from '../arch/south-stoa.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {streetPanels} from './gl-street-walls.js';
 import {cellaMask} from './gl-cella.js';
+import {SWAY} from './steady-view.js';
 import {roleOf} from './roles.js';
 
 function outside(lo,hi,len,u,d,r){
@@ -127,14 +128,16 @@ function templeDoors(temple,otherWalls){
   const mask=cellaMask(temple,eye,otherWalls),opening=new Box3(),area=new Box3();
   const part=new Box3(),frame=new Matrix4(),localArea=new Box3();
   const members=new WeakMap();
-  let inside=0,active=false,masked=false,terrainBounds,clearance=.5;
+  let inside=0,active=false,masked=false,terrainBounds,clearance=.5,far=false,margin=.08;
   const ceiling=side=>side>0?sanctuary.ceiling:10.19;
   function setEye(camera){
-    inside=0;masked=false;terrainBounds=null;
+    inside=0;masked=false;terrainBounds=null;far=false;margin=.08;
     if(!temple.visible || !camera.isPerspectiveCamera)return false;
     inverse.copy(temple.matrixWorld).invert();
     eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(inverse);
     const {x,y,z}=eye;
+    // From forty metres on, a step of the eye to the side moves the edge of a door by less than that step.
+    far=Math.max(Math.abs(x)-half,z-plan.z1,plan.z0-z)>40;if(far)margin=.08+SWAY;
     // The interior is visible only through a door at *any* distance.
     // In particular, keep the jamb test from the valley, where the
     // roof can clear the ridge while the two column tiers are hidden.
@@ -178,7 +181,7 @@ function templeDoors(temple,otherWalls){
       if(len>=-plan.t-clearance)return false;
     }
     bound.copy(local).applyMatrix4(world).applyMatrix4(inverse);
-    const p=bound.center,r=bound.radius+.08;
+    const p=bound.center,r=bound.radius+margin;
     if(!entering && Math.abs(p.x)<=half+r && p.y>=plan.floorY-r && p.y<=ceiling(side)+r &&
        side*(p.z-partitionZ)>=-r && side*(p.z-end)<=r)return false;
     if(!entering&&terrainBounds)return true;
@@ -191,8 +194,8 @@ function templeDoors(temple,otherWalls){
   // that wide reaches above the sill even from the foot of the ascent.
   // Evaluate the four aperture planes against the extremal box corners.
   // Keep a run that straddles the partition if either chamber admits it.
-  function missesPaving(box,side){
-    const {min,max}=box;
+  function missesPaving({min:a,max:b},side){
+    const e=margin-.08,min={x:a.x-e,y:a.y-e,z:a.z-e},max={x:b.x+e,y:b.y+e,z:b.z+e};
     if(side>0?max.z<partitionZ:min.z>partitionZ)return true;
     const end=side>0?plan.z1:plan.z0;
     const len=side*(eye.z-end)+plan.t;
@@ -253,6 +256,7 @@ function templeDoors(temple,otherWalls){
   return {
     begin(camera){active=setEye(camera);return active;},
     get enclosed(){return !!(active&&inside&&terrainBounds)},
+    get steady(){return !active||far&&!inside&&!masked},
     get terrainBounds(){return terrainBounds},
     get occludedBox(){if(masked&&(!inside||terrainBounds))return occludedBox},
     get revision(){return terrainBounds?(inside?2:3):masked?1:0},
@@ -286,7 +290,7 @@ function templeDoors(temple,otherWalls){
 // even if their leaves happen to be shut. A distant object seen through
 // a window still has to clear the other walls to be visible.
 function streetWalls(entries,eye,root){
-  const blocks=[],bound=new Sphere();
+  const blocks=[],bound=new Sphere();let close=false;
   const buildings=entries.filter(({shell})=>shell.openings?.front?.length===3)
     .map(({spec,floorY,shell})=>{
       const {inset,front,left,right}=shell.openings;
@@ -299,7 +303,7 @@ function streetWalls(entries,eye,root){
       ]};
     });
   function begin(){
-    blocks.length=0;
+    blocks.length=0;close=false;
     for(const b of buildings){
       const {spec,c,s,hw,hd}=b;
       const dx=eye.x-spec.x,dz=eye.z-spec.z;
@@ -311,6 +315,7 @@ function streetWalls(entries,eye,root){
         const parallel=face.side?b.z:b.x;
         const delta=face.coord-(face.side?b.x:b.z);
         face.sign=Math.sign(delta);face.len=Math.abs(delta);
+        if(face.len<.5+SWAY&&Math.abs(parallel)<face.reach+SWAY)close=true;
         face.lo=-face.reach-parallel;
         face.hi=face.reach-parallel;
         face.anchor=parallel;
@@ -327,21 +332,22 @@ function streetWalls(entries,eye,root){
       const x=dx*b.c-dz*b.s,z=dx*b.s+dz*b.c;
       faces: for(const f of b.walls){
         const d=(f.side?x:z)*f.sign;
-        if(f.len<.5||d-r<=f.len)continue;
-        const u=f.side?z:x;
-        if(outside(f.lo,f.hi,f.len,u,d,-r)||
-           outside(.08-b.y,b.spec.h-.08-b.y,f.len,y,d,-r))continue;
+        // Seen past an edge near by, a thing far off comes into view by more than the eye has moved.
+        if(f.len<.5||d-r-SWAY<=f.len)continue;
+        const u=f.side?z:x,e=r+SWAY*(d/f.len+1);
+        if(outside(f.lo,f.hi,f.len,u,d,-e)||
+           outside(.08-b.y,b.spec.h-.08-b.y,f.len,y,d,-e))continue;
         for(const hole of f.holes){
           const mid=(f.side?hole.z:hole.x)-f.anchor,half=hole.w/2+.06;
-          if(!outside(mid-half,mid+half,f.len,u,d,r)&&
-             !outside(hole.sill-.06-b.y,hole.sill+hole.h+.06-b.y,f.len,y,d,r))continue faces;
+          if(!outside(mid-half,mid+half,f.len,u,d,e)&&
+             !outside(hole.sill-.06-b.y,hole.sill+hole.h+.06-b.y,f.len,y,d,e))continue faces;
         }
         return true;
       }
     }
     return false;
   }
-  return {begin,occluded};
+  return {begin,occluded,get close(){return close}};
 }
 
 export function roomVisibility(entries,root,horizon,temple){
@@ -395,7 +401,13 @@ export function roomVisibility(entries,root,horizon,temple){
     terrainBounds=roomBox.expandByScalar(2).applyMatrix4(frame);
   }
   let views=0,byHill=false;
-  function begin(camera){
+  function begin(camera,hold=false){
+    // Seen from a hand further on, walls and streets hide the same things.
+    if(hold)return covered;
+    return covered=look(camera);
+  }
+  let covered=false;
+  function look(camera){
     views++;
     land=horizon?.begin(camera);
     summit=chambers?.begin(camera);
@@ -483,6 +495,8 @@ export function roomVisibility(entries,root,horizon,temple){
     get byHill(){return byHill},
     get place(){return land?horizon.place:0},
     begin,forMesh:chambers?.forMesh,
+    /** Whether what is hidden now stays hidden for a hand's breadth. Inside a room, and at the temple, doors and columns make no such promise. */
+    get steady(){return !(room||insideHall||summit&&!chambers.steady||street&&walls.close)},
     get templeEnclosed(){return chambers?.enclosed??false},
     get terrainBounds(){return terrainBounds},
     occludedBox(local,world){

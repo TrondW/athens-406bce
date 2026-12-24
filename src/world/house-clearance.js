@@ -1,3 +1,4 @@
+import {homeBase} from './home-site.js';
 import {quarterApproaches} from '../city/agora-layout.js';
 import {hillApproaches} from '../city/hill-sites.js';
 import {reservesZ,zApproaches} from '../city/kerameikos-z.js';
@@ -15,6 +16,7 @@ import {promenadeReserves} from '../city/road-sections.js';
 import {gateCarts} from '../city/barrow.js';
 import {gateYard} from '../city/gate-shelter.js';
 import {placeFloors} from '../city/public-places.js';
+import {yardBases as yardWallBases} from '../city/planned-quarter.js';
 import {cityPlan} from '../city/city-plan.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {bearingToRotY} from '../geo/enu.js';
@@ -97,8 +99,8 @@ export function spaceTrees(batches,trunks=trunkIndex()){
 // from the local origin. Only the queries need the per-tree clearance.
 function vacantGround({siteBases=[],archetypes,placements,stairBases,basementSpots,hillsideBases,yardBases}){
   const cells=new Map();
-  function add(cx,cz,c,s,w,d,road,floor){
-    const entry={cx,cz,c,s,w,d,road,floor};
+  function add(cx,cz,c,s,w,d,road,floor,strip){
+    const entry={cx,cz,c,s,w,d,road,floor,strip};
     const dx=Math.abs(c)*(w+3)+Math.abs(s)*(d+3);
     const dz=Math.abs(c)*(d+3)+Math.abs(s)*(w+3);
     for(let i=cell(cx-dx);i<=cell(cx+dx);i++){
@@ -121,8 +123,9 @@ function vacantGround({siteBases=[],archetypes,placements,stairBases,basementSpo
     }
   }
   for(const b of basementSpots)add(b.x,b.z,Math.cos(b.rotY),Math.sin(b.rotY),b.scaleX*.518,b.scaleZ*.518);
-  for(const plots of [siteBases,hillsideBases,yardBases,curtainBases()])for(const p of plots)
-    add(p.cx,p.cz,Math.cos(p.rotY),Math.sin(p.rotY),p.halfW,p.halfD);
+  for(const plots of [siteBases,hillsideBases,yardBases,curtainBases(),[homeBase()]])for(const p of plots)
+    // The fences on the open strips were set between the trees, so no shrub or tree gives way to them, only turf.
+    add(p.cx,p.cz,Math.cos(p.rotY),Math.sin(p.rotY),p.halfW,p.halfD,undefined,false,String(p.id).startsWith('open-ground'));
   // No tree roots inside a small sanctuary, apart from those planted there.
   for(const p of cityPlan().sites)if(!p.trees)add(p.x,p.z,Math.cos(p.yaw),Math.sin(p.yaw),p.w+.4,p.d+1.2);
   for(const p of placeFloors())add(p.x,p.z,Math.cos(p.yaw),Math.sin(p.yaw),p.w,p.d,undefined,true);
@@ -179,7 +182,7 @@ function vacantGround({siteBases=[],archetypes,placements,stairBases,basementSpo
     const plots=cells.get(key(cell(x),cell(z)));
     if(!plots)return true;
     for(const p of plots){
-      if(tree&&(p.road?.shade||p.floor)||turf&&verges.has(p.road))continue;
+      if(p.strip&&!turf||tree&&(p.road?.shade||p.floor)||turf&&verges.has(p.road))continue;
       const dx=x-p.cx,dz=z-p.cz;
       if(Math.abs(dx*p.c-dz*p.s)>=p.w+r)continue;
       const d=p.road?roadWidthAt(p.road,x,z)*.5:p.d;
@@ -196,6 +199,40 @@ export function plantingClearance(){
   const layout=solvedLayout();
   if(!openGround.has(layout))openGround.set(layout,vacantGround(layout));
   return openGround.get(layout);
+}
+
+// A crown that starts below the coping of a yard wall would grow through the
+// plaster. Stand the tree back by its spread, or grow it smaller where there
+// is no room; higher crowns may lean out over the lane.
+const COPING=2.3;
+let lanes;
+// `trunks` holds every other tree, so that nobody is pushed against a neighbour.
+export function clearYardWalls(spots,form,trunks=[]){
+  const vacant=plantingClearance();
+  if(!lanes){
+    lanes=new Map();
+    for(const b of yardWallBases(heightAt)){
+      const w={x:b.cx,z:b.cz,c:Math.cos(b.rotY),s:Math.sin(b.rotY),l:b.halfW,d:b.halfD},r=b.halfW+4;
+      for(let i=cell(b.cx-r);i<=cell(b.cx+r);i++)for(let j=cell(b.cz-r);j<=cell(b.cz+r);j++)insert(lanes,key(i,j),w);
+    }
+  }
+  const spread=k=>Math.max(0,...form.masses.map(m=>(m[1]-m[4])*k<COPING?(Math.hypot(m[0],m[2])+m[3])*k:0));
+  const gap=(x,z,w)=>{const dx=x-w.x,dz=z-w.z,u=Math.max(0,Math.abs(dx*w.c-dz*w.s)-w.l),v=dx*w.s+dz*w.c;return {v,free:Math.hypot(u,Math.max(0,Math.abs(v)-w.d))}};
+  for(let i=spots.length-1;i>=0;i--){
+    const t=spots[i];if(t.court)continue;
+    const k=Math.max(t.sx,t.sz??t.sx),want=.9*spread(k),room=(x,z)=>Math.min(9,...(lanes.get(key(cell(x),cell(z)))??[]).map(w=>gap(x,z,w).free));
+    if(!want||room(t.x,t.z)>=want)continue;
+    let x=t.x,z=t.z;
+    for(let n=0;n<4;n++)for(const w of lanes.get(key(cell(x),cell(z)))??[]){
+      const {v,free}=gap(x,z,w);if(free>=want)continue;
+      const push=(want-free+.02)*(v<0?-1:1);x+=w.s*push;z+=w.c*push;
+    }
+    const drop=t.y-heightAt(t.x,t.z);
+    if(Math.hypot(x-t.x,z-t.z)<4&&room(x,z)>=want-.05&&vacant(x,z,.9,true)&&!trunks.some(l=>l.some(o=>o!==t&&Math.abs(o.x-x)<3.5&&Math.hypot(o.x-x,o.z-z)<3.5))){Object.assign(t,{x,z,y:heightAt(x,z)+drop});continue}
+    const fit=Math.max(0,room(t.x,t.z))/want;
+    if(fit<.5){spots.splice(i,1);continue}
+    for(const a of ['sx','sy','sz'])if(t[a])t[a]*=fit;
+  }
 }
 
 export function clearHouseRoots(batches,ground,excluded,reserve,saplings){

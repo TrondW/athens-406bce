@@ -6,9 +6,32 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RNG} from '../core/rng.js';
+import {atticStroke} from '../arch/attic-lettering.js';
 
-export const MADE={marble:0,poros:1,rock:2,wood:3,plaster:4,clay:5,bronze:6,cloth:7,leaf:8,ash:9,gold:10,water:11,earth:12,paint:13,hair:14,coat:15};
+export const MADE={marble:0,poros:1,rock:2,wood:3,plaster:4,clay:5,bronze:6,cloth:7,leaf:8,ash:9,gold:10,water:11,earth:12,paint:13,hair:14,coat:15,sales:16,names:17,laws:18};
 // [photograph, metres it covers]; the layer order is used by the shader.
+// Three pages of small text follow them, each `rows` of `columns` letters.
+const columns=28,rows=32,advance=.88;
+// Goods, slaves and prices as on the Attic Stelai (IG I3 421-430; Pritchett,
+// Hesperia 22, 1953): what the poletai sold in 414. Some prices are lost.
+const sales=`ΗΔΔΔΠ ΘΡΑΙΤΤΑ|ΗΗΔΔΔΔ ΣΥΡΟΣ|ΗΠ ΚΑΡ|ΗΗΔΔ ΘΡΑΙΤΤΑ|ΗΔΠ ΘΡΑΙΧΣ|       ΣΚΥΘΕΣ|       ΙΛΛΥΡΙΟΣ|       ΚΟΛΧΟΣ|       ΚΑΡ ΠΑΙΣ|       ΚΑΡΙΚΟΝ ΠΑΙΔΙΟΝ|       ΛΥΔΕ
+ΚΕΦΑΛΑΙΟΝ ΣΥΝ ΕΠΟΝΙΟΙΣ|ΑΛΚΙΒΙΑΔΟ ΤΟ ΚΛΕΙΝΙΟ|ΣΚΑΜΒΟΝΙΔΟ ΣΚΕΥΕ ΤΑΔΕ|       ΚΛΙΝΕ|       ΚΛΙΝΑΙ ΜΙΛΕΣΙΟΥΡΓΕΣ|       ΤΡΑΠΕΖΑΙ|       ΧΑΜΕΥΝΑ|       ΠΡΟΣΚΕΦΑΛΑΙΑ|       ΘΡΟΝΟΣ
+       ΟΙΝΟ ΑΜΦΟΡΕΣ|       ΠΙΘΟΙ ΕΝ ΑΓΡΟΙ|       ΜΕΔΙΜΝΟΙ ΠΥΡΟΝ|       ΚΡΙΘΟΝ|ΑΧΣΙΟΧΟ ΤΟ ΑΛΚΙΒΙΑΔΟ|ΣΚΑΜΒΟΝΙΔΟ ΧΟΡΙΟΝ|       ΟΙΚΙΑ ΚΑΙ ΚΕΠΟΣ|ΔΔΔ    ΒΟΕ ΕΡΓΑΤΑ|ΔΔΠ    ΣΜΕΝΕ ΜΕΛΙΤΤΟΝ|ΚΕΦΙΣΟΔΟΡΟ ΜΕΤΟΙΚΟ|ΕΜ ΠΕΙΡΑΙΕΙ|ΚΕΦΑΛΑΙΟΝ`.split(/[|\n]/);
+// Everyday Attic men's names, not the list of one year.
+const names=`ΦΙΛΟΝ|ΚΑΛΛΙΑΣ|ΔΕΜΕΤΡΙΟΣ|ΑΡΙΣΤΟΝ|ΝΙΚΙΑΣ|ΣΟΣΤΡΑΤΟΣ|ΛΥΣΙΑΣ|ΘΕΟΔΟΡΟΣ|ΚΤΕΣΙΑΣ|ΑΝΤΙΦΟΝ|ΚΕΦΙΣΟΔΟΡΟΣ|ΜΕΝΟΝ|ΤΙΜΟΚΡΑΤΕΣ|ΔΙΟΔΟΡΟΣ|ΠΟΛΥΣΤΡΑΤΟΣ|ΣΜΙΚΡΟΣ
+ΕΥΘΥΜΑΧΟΣ|ΑΡΙΣΤΟΚΛΕΣ|ΔΟΡΟΘΕΟΣ|ΦΙΛΙΝΟΣ|ΕΠΙΤΕΛΕΣ|ΝΙΚΟΣΤΡΑΤΟΣ|ΘΡΑΣΥΒΟΛΟΣ|ΑΝΤΙΦΑΝΕΣ|ΚΑΛΛΙΚΛΕΣ|ΔΙΟΤΙΜΟΣ|ΣΤΡΑΤΟΝ|ΤΙΜΟΘΕΟΣ|ΛΥΣΙΜΑΧΟΣ|ΠΡΟΤΑΡΧΟΣ|ΗΙΕΡΟΝ|ΕΥΚΛΕΣ`.split(/[|\n]/);
+// The law of Drakon as cut again in 409/8, letter under letter (IG I3 104).
+const law='ΚΑΙΕΑΜΜΕΕΚΠΡΟΝΟΙΑΣΚΤΕΝΕΙΤΙΣΤΙΝΑΦΕΥΓΕΝΔΙΚΑΖΕΝΔΕΤΟΣΒΑΣΙΛΕΑΣΑΙΤΙΟΝΦΟΝΟΕΑΝΤΙΣΑΙΤΙΑΤΑΙΒΟΛΕΥΣΑΝΤΑΤΟΣΔΕΕΦΕΤΑΣΔΙΑΓΝΟΝΑΙΑΙΔΕΣΑΣΘΑΙΔΕΑΜΜΕΝΠΑΤΕΡΕΙΕΑΔΕΛΦΟΣΕΗΥΕΣΗΑΠΑΝΤΑΣΕΤΟΝΚΟΛΥΟΝΤΑΚΡΑΤΕΝ';
+const laws=Array.from({length:rows},(_,r)=>law.repeat(8).slice(r*columns,(r+1)*columns));
+function pageOf(text){
+  const c=new OffscreenCanvas(SIZE,SIZE).getContext('2d',{willReadFrequently:true}),w=SIZE/columns,h=SIZE/rows;c.lineWidth=1.9;c.lineCap='round';c.beginPath();
+  text.slice(0,rows).forEach((line,r)=>[...line].forEach((letter,i)=>{
+    for(const path of (atticStroke(letter)??'').split(' '))for(let j=0;j<path.length;j+=2){
+      const x=(i+.5+(path[j]-5)/8*.66)*w,y=(r+.5-(path[j+1]-5)/8*.68)*h;j?c.lineTo(x,y):c.moveTo(x,y);
+    }
+  }));
+  c.stroke();return c.getImageData(0,0,SIZE,SIZE).data;
+}
 const plates=['marble_01','coast_sand_rocks_02','rock_boulder_dry','rough_wood','beige_wall_001','clay_plaster'],SIZE=512;
 
 // What a colour of the older kits stands for, when a part does not say.
@@ -61,7 +84,8 @@ function block(w,h,d,e){
 }
 
 // Lay the grain in metres on each face. Timber runs along the longest side.
-function chart(g,kind,rng){
+function chart(g,kind,rng,script){
+  if(script)return chartScript(g,kind,script);
   const p=g.attributes.position,n=p.count,uv=new Float32Array(n*2),surf=new Float32Array(n*2),seed=rng.random(),ox=rng.range(0,9),oy=rng.range(0,9);
   g.computeBoundingBox();const s=g.boundingBox.getSize(new T.Vector3()).toArray(),long=kind===MADE.wood?s.indexOf(Math.max(...s)):-1,a=p.array;
   for(let i=0;i<n;i+=3){
@@ -73,16 +97,24 @@ function chart(g,kind,rng){
   g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('surf',new T.BufferAttribute(surf,2));return g;
 }
 
+// Small text lies in even rows on a panel of its own, a hair before the stone.
+// The panel keeps the tone and stains of the stone behind it.
+function chartScript(g,kind,{pitch,host,first,wide,high,at}){
+  const n=g.attributes.position.count,uv=new Float32Array(n*2),surf=new Float32Array(n*2);
+  for(let i=0;i<n;i++){uv[2*i]=at.getX(i)*wide/(pitch*advance*columns);uv[2*i+1]=(first+(1-at.getY(i))*high/pitch)/rows;surf[2*i]=kind;surf[2*i+1]=(host?.kind??0)+(host?.seed??.5)*.98+.01}
+  g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('surf',new T.BufferAttribute(surf,2));return g;
+}
+
 // The same tools as the older kit (src/world/small-kit.js), with one tone to
 // a part, worn edges and a material for each colour.
 export function kit(seed){
-  const parts=[],rng=new RNG('kit/'+seed),pose=new T.Object3D(),grain=new RNG('grain/'+seed);let forced=null;
+  const parts=[],rng=new RNG('kit/'+seed),pose=new T.Object3D(),grain=new RNG('grain/'+seed);let forced=null,script=null;
   function add(g,colour,[x=0,y=0,z=0]=[],[a=0,b=0,c=0]=[],scale=1,shade=.16){
-    const out=g.index?g.toNonIndexed():g,kind=forced??kindOf(colour);
+    const out=g.index?g.toNonIndexed():g,kind=forced??kindOf(colour),at=out.attributes.uv;
     for(const name of Object.keys(out.attributes))if(name!=='position'&&name!=='normal')out.deleteAttribute(name);
-    const v=1+(kind===MADE.marble?.55:1)*rng.range(-shade,shade);
+    const v=script?script.host?.tone??1:1+(kind===MADE.marble?.55:1)*rng.range(-shade,shade);
     pose.scale.set(...(typeof scale==='number'?[scale,scale,scale]:scale));pose.position.set(0,0,0);pose.rotation.set(0,0,0);pose.updateMatrix();out.applyMatrix4(pose.matrix);
-    chart(out,kind,grain);
+    chart(out,kind,grain,script&&{...script,at});out.userData={kind,tone:v,colour,seed:out.attributes.surf.getY(0)};
     pose.position.set(x,y,z);pose.rotation.set(a,b,c);pose.scale.setScalar(1);pose.updateMatrix();out.applyMatrix4(pose.matrix);
     const n=out.attributes.position.count,col=new Float32Array(n*3);
     for(let i=0;i<n;i++)for(let q=0;q<3;q++)col[3*i+q]=colour[q]*v;
@@ -111,7 +143,9 @@ export function kit(seed){
   }
   // Parts made inside `f` are of this stuff, whatever their colour.
   const as=(kind,f)=>{const old=forced;forced=MADE[kind];try{return f()}finally{forced=old}};
-  return {rng,add,box,rod,cord,turn,ball,basket,as,done(){const g=mergeGeometries(parts);parts.forEach(p=>p.dispose());return g}};
+  // Parts made inside `f` are panels of text: rows `pitch` apart on the part `host`.
+  const text=(page,o,f)=>as(page,()=>{const old=script;script=o;try{return f()}finally{script=old}});
+  return {rng,add,box,rod,cord,turn,ball,basket,as,text,done(){const g=mergeGeometries(parts);parts.forEach(p=>p.dispose());return g}};
 }
 
 // Colours the older kits use beside those above: skins, food and glaze with a
@@ -161,10 +195,11 @@ export function surfaced(g){
 let grains;
 function grainArray(){
   if(grains)return grains;
-  const data=new Uint8Array(SIZE*SIZE*4*plates.length);for(let i=0;i<data.length;i+=4){data[i]=data[i+1]=data[i+2]=128;data[i+3]=205}
-  grains=new T.DataArrayTexture(data,SIZE,SIZE,plates.length);grains.wrapS=grains.wrapT=T.RepeatWrapping;grains.minFilter=T.LinearMipmapLinearFilter;grains.magFilter=T.LinearFilter;
+  const layers=plates.length+3,data=new Uint8Array(SIZE*SIZE*4*layers);for(let i=0;i<data.length;i+=4){data[i]=data[i+1]=data[i+2]=128;data[i+3]=205}
+  grains=new T.DataArrayTexture(data,SIZE,SIZE,layers);grains.wrapS=grains.wrapT=T.RepeatWrapping;grains.minFilter=T.LinearMipmapLinearFilter;grains.magFilter=T.LinearFilter;
   grains.generateMipmaps=true;grains.anisotropy=4;grains.needsUpdate=true;grains.name='kit-grains';
-  if(typeof document==='undefined')return grains;
+  if(typeof document==='undefined'||typeof OffscreenCanvas==='undefined')return grains;
+  for(const [i,page] of [sales,names,laws].entries()){const d=pageOf(page),o=(plates.length+i)*SIZE*SIZE*4;for(let j=0;j<d.length;j+=4){data[o+j]=d[j+3];data[o+j+1]=data[o+j+2]=128}}
   const read=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url);const b=await createImageBitmap(await r.blob(),{resizeWidth:SIZE,resizeHeight:SIZE,resizeQuality:'high',colorSpaceConversion:'none'});
     const x=new OffscreenCanvas(SIZE,SIZE).getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);b.close();return x.getImageData(0,0,SIZE,SIZE).data};
   (async()=>{
@@ -186,7 +221,7 @@ export function kitMaterial(){
   if(typeof document!=='undefined')grainArray();
   const m=material=new T.MeshStandardMaterial({vertexColors:true,roughness:.86,side:T.DoubleSide,shadowSide:T.BackSide});
   m.name='kit-surface';m.userData.keepShader=true;
-  m.customProgramCacheKey=()=>'kit-surface-4';
+  m.customProgramCacheKey=()=>'kit-surface-8';
   m.onBeforeCompile=s=>{
     s.uniforms.ksGrain={value:grainArray()};
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 surf;varying vec2 vKs,vKuv;varying vec3 vKp,vKn;')
@@ -195,13 +230,27 @@ export function kitMaterial(){
       precision highp sampler2DArray;uniform sampler2DArray ksGrain;varying vec2 vKs,vKuv;varying vec3 vKp,vKn;
       float kh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
       float kn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(kh(i),kh(i+vec2(1,0)),f.x),mix(kh(i+vec2(0,1)),kh(i+vec2(1,1)),f.x),f.y);}
+      // Rounded pebbles: slope, height and a number of its own for the one under a point.
+      vec4 kPeb=vec4(0.);
+      vec4 kPebbles(vec2 p){vec2 i=floor(p),f=fract(p);vec4 best=vec4(0.);
+        for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 c=vec2(x,y);float h=kh(i+c+.5);vec2 o=c+.2+.6*vec2(h,fract(h*57.3))-f;
+          float t=h*6.28,r=.30+.26*fract(h*91.7);vec2 e=vec2(cos(t)*o.x+sin(t)*o.y,(cos(t)*o.y-sin(t)*o.x)*1.45);float z=1.-dot(e,e)/(r*r);
+          if(z>best.z)best=vec4(-o/r,z,h);}
+        return best;}
       float kf(vec2 p){return .55*kn(p)+.29*kn(2.1*p+7.3)+.16*kn(4.3*p+1.7);}`)
       .replace('#include <color_fragment>',`#include <color_fragment>
-      int kk=int(vKs.x+.5);vec2 kq=vKuv;float kSeed=vKs.y;
+      int kk=int(vKs.x+.5);vec2 kq=vKuv;float kSeed=vKs.y,kInk=0.;
+      if(kk>=16){
+        // The letters, cut and painted. Then the stone goes on as behind them.
+        kInk=smoothstep(.12,.62,texture(ksGrain,vec3(kq,float(kk-10))).r);
+        kk=int(kSeed);kSeed=(fract(kSeed)-.01)/.98;kq=vec2(vKp.x+vKp.z,vKp.y);
+      }
       // layer, repeats a metre, contrast, relief
       vec4 kr=kk==0?vec4(0.,1.05,.75,.42):kk==1?vec4(1.,1.1,.42,.5):kk==2?vec4(2.,.62,.95,1.15):kk==3?vec4(3.,1.15,.95,.85):
         kk==4?vec4(4.,.8,.8,.6):kk==5?vec4(5.,1.9,.62,.4):kk==6||kk==10?vec4(5.,2.7,.45,.10):kk==12?vec4(5.,1.,.9,1.):kk==13||kk==15?vec4(4.,1.6,.6,.35):kk==9?vec4(2.,2.4,.8,.8):vec4(4.,1.4,.35,.2);
       float kfar=length(vViewPosition);
+      // The bank of a stream carries its height over the water instead of a seed.
+      float kShore=9.;if(kk==12&&kSeed>1.5){kShore=3.-kSeed;kSeed=.37;}
       vec4 ka=texture(ksGrain,vec3(kq*kr.y,kr.x)),kb=texture(ksGrain,vec3(kq.yx*kr.y*.27+kSeed,kr.x));
       float kl=ka.r*1.99*mix(1.,kb.r*1.99,.55);
       diffuseColor.rgb*=mix(1.,kl,kr.z*(kk==6||kk==10?.5:1.));
@@ -238,15 +287,37 @@ export function kitMaterial(){
       else if(kk==7){vec2 w=kq*230.;float near=1.-smoothstep(1.2,4.5,kfar),t=.5+.5*sin(w.x)*sin(w.y);diffuseColor.rgb*=(.80+.36*cloud)*mix(1.,.72+.5*t,near);kRough=.95;}
       else if(kk==8){diffuseColor.rgb*=.72+.6*cloud;kRough=.72;}
       else if(kk==9){diffuseColor.rgb*=.55+.95*kf(kq*21.);kRough=1.;}
-      else if(kk==11){kRough=.08;}
-      else if(kk==12){diffuseColor.rgb*=.78+.44*cloud;kRough=1.;}
-      else if(kk==14){kRough=.6;}`)
+      else if(kk==11){kRough=.08;diffuseColor.rgb*=.80+.40*kf(kq*5.+kSeed*9.);}
+      else if(kk==12){diffuseColor.rgb*=.78+.44*cloud;kRough=1.;
+        if(kShore<8.){
+          // Silt in fans, gravel washed together in drifts, and a dark wet strip at the water.
+          float silt=kf(vKp.xz*vec2(3.1,2.7)+11.),drift=smoothstep(.36,.60,kf(vKp.xz*1.7+5.)+.16*(1.-smoothstep(.02,.17,kShore)));
+          float near=1.-smoothstep(9.,24.,kfar);diffuseColor.rgb*=.70+.44*silt;
+          if(near>0.){
+            // The outlines are bent a little, so that no two stones are the same egg.
+            vec2 bent=vKp.xz+.022*vec2(kn(vKp.xz*17.),kn(vKp.zx*17.+9.))+.007*vec2(kn(vKp.xz*61.),kn(vKp.zx*61.+4.));
+            kPeb=kPebbles(bent*17.);vec4 big=kPebbles(bent*5.9+31.);
+            float few=step(.76,big.w);if(few*big.z>.02)kPeb=big*vec4(1.,1.,few,1.);
+            kPeb.z*=near*max(drift,step(.76,big.w)*step(.01,big.z)*.8);
+            vec3 pale=mix(vec3(.15,.135,.11),vec3(.29,.255,.195),fract(kPeb.w*7.3));pale=mix(pale,vec3(.21,.145,.105),step(.88,fract(kPeb.w*3.7)));
+            diffuseColor.rgb*=1.-.30*near*drift*(1.-smoothstep(0.,.25,kPeb.z));
+            diffuseColor.rgb=mix(diffuseColor.rgb,pale*(.84+.32*kn(vKp.xz*47.)),smoothstep(.06,.42,kPeb.z)*.62);
+          }
+          float soak=1.-smoothstep(.05,.15,kShore+.09*(silt-.5));
+          diffuseColor.rgb*=mix(vec3(1.),vec3(.42,.385,.34),soak);kRough=mix(1.,.56,soak);
+        }}
+      else if(kk==14){kRough=.6;}
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.052,.030)*(.8+.4*cloud),kInk*(.62+.34*smoothstep(.25,.6,cloud)));`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(kRough,.06,1.);')
       .replace('#include <metalnessmap_fragment>','float metalnessFactor=kMetal;')
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       {vec3 e=-vViewPosition,q0=dFdx(e),q1=dFdy(e);vec2 s0=dFdx(kq),s1=dFdy(kq);
        vec3 c1=cross(q1,normal),c0=cross(normal,q0),t=c1*s0.x+c0*s1.x,b=c1*s0.y+c0*s1.y;float d=max(dot(t,t),dot(b,b)),k=d==0.?0.:inversesqrt(d);
-       vec2 g=(ka.gb*2.-1.)*kr.w*(1.-smoothstep(14.,42.,kfar));normal=normalize(normal+k*(t*g.x+b*g.y));}`);
+       vec2 g=(ka.gb*2.-1.)*kr.w*(1.-smoothstep(14.,42.,kfar));normal=normalize(normal+k*(t*g.x+b*g.y));
+       if(kPeb.z>.05){vec3 lean=(viewMatrix*vec4(kPeb.x,0.,kPeb.y,0.)).xyz;normal=normalize(normal+.62*smoothstep(.05,.3,kPeb.z)*lean);}}`)
+      // Water in a basin stands below its rim beside walls and trees: little of the
+      // open sky of the light probe is mirrored in it.
+      .replace('#include <opaque_fragment>','if(kk==11)outgoingLight-=.62*reflectedLight.indirectSpecular;\n#include <opaque_fragment>');
   };
   return m;
 }

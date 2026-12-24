@@ -98,7 +98,7 @@ test('the window reveal follows the rebased camera and the lamp cycle in GL',()=
   assert.ok(frag.indexOf('chartX=dFdx(uvw)')<frag.indexOf('if(n>0. && pixel<.2)'));
   assert.match(frag,/float afPores\(vec2 q\)/);
   assert.match(frag,/depth=clamp\(min\(side.x,side.y\),0\.,\.26\)/);
-  assert.match(frag,/vec2 cloth=mouth\+slope\*\(\.28\+\.095\*phase\)/);
+  assert.match(frag,/vec2 cloth=mouth\+slope\*\(\.27\+\.05\*phase\)/);
   assert.match(frag,/lamplight\*=1\.-\.67\*linen\*nearDetail/);
   adapter.dispose();
 });

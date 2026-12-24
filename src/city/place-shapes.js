@@ -1,7 +1,7 @@
 // Shapes of the small things in the streets, by the kind that public-places.js
 // gives them. It touches neither the page nor the city plan, so that
 // place-model-worker.js can make them away from the page.
-import {CylinderGeometry} from 'three';
+import {BufferGeometry,Float32BufferAttribute,IcosahedronGeometry} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RNG} from '../core/rng.js';
 import {smallKitSite} from '../world/small-kit.js';
@@ -12,6 +12,7 @@ import {blossomModel} from '../world/blossom.js';
 import {coarse} from '../sculpt/wares.js';
 import {giftModel} from '../world/kerameikos-kit.js';
 import {pottersModel} from '../world/potters-kit.js';
+import {openGroundModel} from '../world/open-ground-kit.js';
 
 const wood=[.20,.125,.066],pale=[.37,.265,.155],lime=[.60,.57,.50];
 const cloths=[[.56,.49,.36],[.44,.17,.10],[.50,.34,.13],[.33,.36,.33],[.62,.57,.46]];
@@ -39,13 +40,27 @@ function booth(s){
 // Dug beds with trodden paths between: cabbage, leeks and onions, beans or a
 // vine on canes. Watered by hand, so green in August when all else is straw.
 const earth=[.105,.066,.040];
+// Two raked ridges with a watering furrow between them. The hoe leaves clods,
+// and the edge runs out unevenly into the trodden path.
+function tilled(L,rng){
+  const nu=Math.ceil(L/.13),nv=16,p=[],ix=[],a=rng.range(0,9),hoe=(u,v)=>Math.sin(7.3*u+3*v+a)*Math.sin(5.1*u-9*v+2*a);
+  for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){
+    const u=-L/2+L*i/nu,s=2*j/nv-1,end=Math.min(1,(L/2-Math.abs(u))/.22),wide=.60+.05*Math.sin(3.1*u+a)+.03*Math.sin(8.7*u+2*a)*Math.sign(s),v=s*wide*(.86+.14*end);
+    const ridge=Math.exp(-(((Math.abs(v)-.25)/.15)**2)),rim=Math.min(1,(1-Math.abs(s))*3.2)*Math.min(1,.1+end);
+    p.push(u,-.06+rim*(.105+.085*ridge+.020*hoe(u,v)+rng.range(-.014,.014)),v);
+    if(i&&j){const c=i*(nv+1)+j,b=c-1,d=c-nv-1,e=d-1;ix.push(e,b,c,e,c,d)}
+  }
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g;
+}
 function plot(o){
   const k=kit('plot/'+o.seed),rng=new RNG('plot/'+o.seed),m=builder(),rows=Math.floor(o.d*2/1.5),L=o.w*2;
   let last='';
   for(let r=0;r<rows;r++){
     const v=(r-(rows-1)/2)*1.5,crop=rng.pick(Object.keys(crops).filter(c=>c!==last));last=crop;
-    // A mounded bed, raked round and sunk into the ground at its edges.
-    k.add(new CylinderGeometry(.56,.60,L,14,Math.ceil(L/.5)),earth,[0,-.10,v],[0,0,Math.PI/2],[.42,1,1],.05);
+    k.as('earth',()=>{
+      k.add(tilled(L,rng),earth,[0,0,v],[0,0,0],1,.06);
+      for(let i=0;i<L*5;i++){const s=rng.range(.012,.034);k.add(new IcosahedronGeometry(1,0),earth,[rng.range(-L/2,L/2),.02+s*.2,v+rng.sign()*rng.range(.40,.66)],[rng.range(0,3),rng.range(0,3),0],[s,s*.7,s*.9],.3)}
+    });
     const plant=(u,w)=>{const at=new RNG(o.seed+'/'+r+'/'+u+w);crops[crop](m,at,u+rng.range(-.03,.03),v+w)};
     if(crop==='climber')for(let u=-L/2+.45;u<L/2-.2;u+=.85){
       for(const e of [-1,1])k.rod([u,.05,v+e*.32],[u+rng.range(-.04,.04),1.70,v-e*.05],.012,pale,4);
@@ -58,7 +73,7 @@ function plot(o){
 }
 function terraceWalls(w,d,deep,seed){
   const k=kit('terrace/'+seed+deep),r=k.rng;
-  k.box(2*w,.2,2*d,earth,[0,-.09,0]);
+  k.as('earth',()=>k.box(2*w,.2,2*d,earth,[0,-.09,0]));
   for(const [x,z,L,turn] of [[0,d,w,0],[0,-d,w,0],[w,0,d,1],[-w,0,d,1]])for(let y=.16;y>-deep;y-=.19){
     for(let s=-L-.1;s<L+.05;){
       const l=Math.min(L+.14-s,r.range(.28,.62)),c=s+l/2,v=r.range(.74,1.12),off=r.range(-.03,.03);
@@ -72,6 +87,7 @@ export function placeShape(kind){
   const [what,a,b,deep]=kind.split('/');
   if(what==='gift')return giftModel(...JSON.parse(kind.slice(5)));
   if(what==='potters')return surfaced(pottersModel(a));
+  if(what==='open')return openGroundModel(a,b,plot,deep==='far');
   if(what==='bench'){
     const k=kit(kind);
     k.box(1.86,.13,.44,lime,[0,.385,0]);for(const x of [-.66,.66])k.box(.2,.5,.38,lime,[x,.08,0]);

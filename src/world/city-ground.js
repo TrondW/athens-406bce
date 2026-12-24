@@ -12,6 +12,7 @@ import {quarterFloor} from '../city/quarter-rooms.js';
 import {grandFloor} from '../city/grand-plots.js';
 import {streetSurface} from '../city/stone-streets.js';
 import {portSurface} from '../geo/port-layout.js';
+import {homeFloor} from './home-site.js';
 import {fantasy} from '../data/period.js';
 
 export function createCityGround(roots={}){
@@ -32,6 +33,7 @@ export function createCityGround(roots={}){
   ground.add('cut','areopagus north houses',(x,z)=>northFloor(x,z,heightAt));
   if(!fantasy)ground.add('cut','agora houses',(x,z)=>quarterFloor(x,z,heightAt));
   if(!fantasy)ground.add('cut','larger houses',(x,z)=>grandFloor(x,z,heightAt));
+  if(!fantasy)ground.add('cut','the house next door',homeFloor);
   if(!fantasy)ground.add('cut','klepsydra',klepsydraFloor);
 
   ground.add('paving','planned streets',streetSurface);

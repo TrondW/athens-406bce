@@ -5,6 +5,7 @@
 import {BufferAttribute,BufferGeometry,Matrix4,Sphere,Vector3} from 'three/webgpu';
 import {moduleWorker} from './module-worker.js';
 import {roleOf} from './roles.js';
+import {session} from './session.js';
 import {finishOf} from '../materials/finish.js';
 
 const PIXEL=.5,SHADOW=.028,SHADE=.02,SPECK=1.5,SMALLEST=60,WORTH=3500,LARGEST=300000,FLIGHT=3;
@@ -55,38 +56,63 @@ export function* packing(g){
 
 export function pack(g){const w=packing(g);for(;;){const s=w.next();if(s.done)return s.value}}
 
+// Nearly every shape can go over as it is: lists are copied whole, in a blink,
+// and the worker sorts them out. Null for the few that have to be read piece by
+// piece here, and for those with more than `most` corners, which would hold up
+// the walker. `lo` is the first vertex sent.
+export function freight(g,most=Infinity){
+  const p=g.attributes.position,index=g.index,total=p.count,names=['position','normal','color','uv'].filter(k=>g.attributes[k]);let lo=0,hi=total-1;
+  for(const k of names){const a=g.attributes[k];if(a.isInterleavedBufferAttribute||a.isFloat16BufferAttribute||a.isInstancedBufferAttribute||a.itemSize<(k==='uv'?2:3)||a.count<total)return null}
+  if(index&&index.count<total*3){
+    const from=index.array;lo=total;hi=0;for(let i=0,n=index.count;i<n;i++){const v=from[i];if(v<lo)lo=v;if(v>hi)hi=v}
+    if(hi<lo||hi-lo>4*index.count)return null;
+  }
+  if(hi-lo>=most)return null;
+  if(!g.boundingSphere)g.computeBoundingSphere();
+  const lists={},buffers=[],copy=(a,from,to)=>{const l=a.slice(from,to);buffers.push(l.buffer);return l};
+  for(const k of names){const a=g.attributes[k],w=a.itemSize;lists[k]={list:copy(a.array,w*lo,w*(hi+1)),w,normalized:a.normalized}}
+  return {job:{raw:true,lists,index:index?copy(index.array,0,index.count):null,lo,total,radius:g.boundingSphere.radius},buffers};
+}
+
 export function createFarForms({start=()=>moduleWorker('./far-forms-worker.js',import.meta.url),made=null}={}){
   const known=new WeakMap(),specks=new WeakMap(),casters=[],NONE=[],SLICE=1.2,records=new WeakMap(),waiting=new Map(),fits=new WeakMap();
-  const flying=new Map(),queued=g=>work?.g===g||[...flying.values()].includes(g);
+  const flying=new Map(),queued=g=>work?.g===g;
   const ball=new Sphere(),middle=new Vector3();
   const eye=new Vector3(),here=new Vector3(),lastEye=new Vector3(1e9,0,0),inverse=new Matrix4();
-  let worker=null,failed=false,started=false,work=null,frame=0,id=0;
+  const workers=[],HELP=Math.max(1,Math.min(3,((globalThis.navigator?.hardwareConcurrency??4)-4)>>1));
+  let failed=false,started=false,work=null,frame=0,id=0;
   const stats={forms:0,used:0,saved:0,waiting:0};
-  const fail=()=>{failed=true;worker?.terminate();worker=null;waiting.clear();flying.clear();work=null};
+  const fail=()=>{failed=true;for(const w of workers)w.terminate();workers.length=0;waiting.clear();flying.clear();work=null};
   // Several small meshes a frame or one large mesh over many. The worker always
   // has the next ones at hand, or a district would take minutes.
   function pump(){
-    if(!worker)return;
-    const until=performance.now()+SLICE;
+    if(!workers.length)return;
+    const until=performance.now()+(session.leisure?7:session.playable?SLICE/2:SLICE);
     do{
       if(!work){
-        if(flying.size>=FLIGHT||!waiting.size)return;
+        if(flying.size>=workers.length*(session.leisure?2*FLIGHT:FLIGHT)||!waiting.size)return;
         let best;for(const [g,want] of waiting)if(!best||want>best[1])best=[g,want];
-        waiting.delete(best[0]);work={g:best[0],steps:packing(best[0])};
+        waiting.delete(best[0]);
+        let whole=null;try{whole=freight(best[0],session.playable&&!session.leisure?30000:Infinity)}catch{known.set(best[0],[]);continue}
+        if(whole){send(best[0],whole.job,whole.buffers);continue}
+        work={g:best[0],steps:packing(best[0])};
       }
       let s;try{s=work.steps.next()}catch{known.set(work.g,[]);work=null;continue}
       if(!s.done)continue;
-      const job=s.value;flying.set(job.id=++id,work.g);work=null;
-      worker.postMessage(job,[job.index.buffer,job.position.buffer,job.extra.buffer,...job.back?[job.back.buffer]:[]]);
+      const job=s.value,g=work.g;work=null;
+      send(g,job,[job.index.buffer,job.position.buffer,job.extra.buffer,...job.back?[job.back.buffer]:[]]);
     }while(performance.now()<until);
   }
+  function send(g,job,buffers){flying.set(job.id=++id,g);workers[id%workers.length].postMessage(job,buffers)}
   function begin(){
     started=true;
-    Promise.resolve().then(start).then(w=>{
-      worker=w;w.onerror=e=>{e.preventDefault?.();fail()};
+    for(let i=0;i<HELP;i++)Promise.resolve().then(start).then(w=>{
+      if(failed)return w.terminate();
+      w.onerror=e=>{e.preventDefault?.();fail()};
       w.onmessage=({data})=>{
         const g=flying.get(data.id);flying.delete(data.id);if(g)accept(g,data.forms);
       };
+      workers.push(w);
     }).catch(fail);
   }
   function accept(g,forms){
@@ -107,7 +133,7 @@ export function createFarForms({start=()=>moduleWorker('./far-forms-worker.js',i
     if(a.emissive&&a.emissiveIntensity*(a.emissive.r+a.emissive.g+a.emissive.b)>.02)return false;
     if(m.isSkinnedMesh||m.isBatchedMesh||m.morphTexture||m.morphTargetInfluences||a.displacementMap||m.geometry.isInstancedBufferGeometry)return false;
     for(const name in m.geometry.attributes)if(m.geometry.attributes[name].isInstancedBufferAttribute||m.geometry.attributes[name].data?.isInstancedInterleavedBuffer)return false;
-    const r=roleOf(m);return !r.whole&&!r.moves&&!r.ground&&!r.water;
+    const r=roleOf(m);return !r.whole&&(!r.moves||r.moves==='door')&&!r.ground&&!r.water;
   };
   const largest=m=>{
     const s=m.matrixWorld.getMaxScaleOnAxis();if(!m.isInstancedMesh)return s;

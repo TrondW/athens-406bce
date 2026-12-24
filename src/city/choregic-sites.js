@@ -51,6 +51,9 @@ const entries=[
   [214,4.5,7.2],[241,-22,7.2],[217.5,-18.5,7.2],[229,62.5,7.8],
 ];
 
+// The ten tribes that sent choruses.
+export const tribes=['ΕΡΕΧΘΗΙΣ','ΑΙΓΗΙΣ','ΠΑΝΔΙΟΝΙΣ','ΛΕΩΝΤΙΣ','ΑΚΑΜΑΝΤΙΣ','ΟΙΝΗΙΣ','ΚΕΚΡΟΠΙΣ','ΙΠΠΟΘΩΝΤΙΣ','ΑΙΑΝΤΙΣ','ΑΝΤΙΟΧΙΣ'];
+
 export function streetDedications(){
   const road=ANCIENT_ROADS.find(r=>r.id==='street_of_tripods');
   const pts=roadTrace(road),spots=[];

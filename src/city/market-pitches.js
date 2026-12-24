@@ -245,6 +245,19 @@ export const stripedObstacles=stripedStalls.flatMap(stall=>{
   return [at(...stripedCounter(stall)),...[-1,1].flatMap(i=>[-1,1].map(j=>at(i*w/2,j*d/2,.15,.15)))];
 });
 
+// Between a front post and the board is a gap of a hand and a half: whoever
+// walked along the board went into it and stuck. A round cheek fills it, set
+// back towards the board, so that a shoulder slides out and round the post.
+export const counterCheeks=[
+  ...agoraCounters.map(({x,z,ry=0,sc=1})=>({x,z,ry,sc,u:1.55,post:1.05,board:.22+.96*.45})),
+  ...stripedStalls.map(({x,z,ry,w,d})=>({x,z,ry,sc:1,u:w/2,post:d/2,board:.12+d*.52*.45})),
+].flatMap(({x,z,ry,sc,u,post,board})=>[-1,1].map(i=>{
+  const v=(post+.07+board)/2-.02,r=(post+.07-board)/2;
+  const at=(u,v,r)=>({x:x+sc*(Math.cos(ry)*u*i+Math.sin(ry)*v),z:z+sc*(-Math.sin(ry)*u*i+Math.cos(ry)*v),r:sc*r});
+  // The others round the narrow side, between the posts.
+  return [at(u,v,r),at(u-.15,.4,.4),at(u-.3,-.1,.56)];
+}).flat());
+
 // Sites paired with a small jar on the boards and a pithos beside the
 // table. Its offsets are local so that neither handle crosses the legs.
 export const potteryTables=[

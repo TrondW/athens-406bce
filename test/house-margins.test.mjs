@@ -39,7 +39,7 @@ before(async()=>{
     assert.ok(plan.stairBases.length>1.8*plan.houseColliders.length);
     assert.ok(plan.basementSpots.length>.77*plan.houseColliders.length);
     assert.notEqual(buildAthensNeighborhoods({layoutOnly:true}).houseColliders,plan.houseColliders);
-    city=buildAthensNeighborhoods().group;
+    city=buildAthensNeighborhoods({pathsOnly:true}).group;
     assert.equal(city.userData.houseColliders,plan.houseColliders);
   }finally{Object.assign(globalThis,{fetch,document,Image})}
 });

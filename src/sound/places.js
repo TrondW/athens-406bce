@@ -25,7 +25,7 @@ const known=[
   {id:'marble',text:'Chisels on marble',...people,at:[-489,-203,1],reach:85,db:-27,when:day,say:['chisel'],way:'team',team:3,beat:[.17,.25],every:[1,5]},
   {id:'marble-2',text:'Chisels on marble',...people,at:[-497,-214,1],reach:80,db:-29,when:day,say:['chisel'],way:'team',team:2,beat:[.2,.3],every:[2,7]},
   // Work on the Erechtheion went on until 406 (IG I3 474-479).
-  {id:'erechtheion-masons',text:'Fluting a column',...people,at:[-52,-66,1.4],reach:75,db:-29,when:day,say:['chisel'],way:'team',team:2,beat:[.24,.34],every:[3,12]},
+  {id:'erechtheion-masons',text:'Fluting a column',...people,at:[-13.6,-57.9,1.4],reach:75,db:-29,when:day,say:['chisel'],way:'team',team:2,beat:[.24,.34],every:[3,12]},
   {id:'shipwright',text:'Mallets on ship’s timber',...people,at:[-6675,3838,2],reach:190,db:-25,when:day,say:['mallet'],way:'team',team:3,beat:[.5,.75],every:[1.5,6]},
   {id:'ship-saw',text:'A saw in ship’s timber',...people,at:[-6690,3822,1.4],reach:80,db:-30,when:day,say:['saw'],every:[2,11]},
   {id:'seller',text:'A stallholder calling',...people,at:[-331,-441,1.6],reach:85,db:-25,when:day,say:['hawker'],every:[8,22]},

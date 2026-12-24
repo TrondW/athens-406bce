@@ -65,7 +65,7 @@ export const victorRibbon=()=>{
 
 // A plain block to sit on beside the door of the Round House, and a lamp.
 // The lamps are the plain black one-nozzled kind (Agora IV, types 21-25).
-function lamp(story,id,g,x,y,z){
+export function lamp(story,id,g,x,y,z){
   const m=new THREE.MeshStandardMaterial({color:0x1d1613,roughness:.32,side:THREE.DoubleSide}),b=new THREE.Mesh(new THREE.LatheGeometry([[.001,0],[.030,0],[.050,.014],[.052,.024],[.040,.036],[.020,.034]].map(p=>new THREE.Vector2(...p)),24),m),n=new THREE.Mesh(new THREE.CylinderGeometry(.013,.017,.052,12),m);
   b.position.set(x,y,z);n.position.set(x+.062,y+.026,z);n.rotation.z=-1.25;b.castShadow=n.castShadow=false;const f=fires([['wick',{x:x+.086,y:y+.036,z,height:.032}]],'story lamp');
   g.add(b,n,f);const c=Math.cos(g.rotation.y),s=Math.sin(g.rotation.y);story.lampAt(id,[g.position.x+c*(x+.09)+s*(z+.40),g.position.y+y+.85,g.position.z-s*(x+.09)+c*(z+.40)]);

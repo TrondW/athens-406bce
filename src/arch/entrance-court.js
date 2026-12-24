@@ -91,6 +91,7 @@ function upright(g){
 
 // A rough wall of the early citadel: big hard limestone blocks, barely
 // trimmed, with small stones in the gaps, and a rubble backing behind.
+const q3=(p,n)=>Math.abs(p[1]-n[1])<.02;
 export function earlyWall(ground){
   const m=new MeshBuilder(),random=mulberry32(1936),{line,thick,top}=terraceWall;
   // Drawn from the far end, so the outer face lies to the left of travel.
@@ -118,19 +119,28 @@ export function earlyWall(ground){
         const lowBed=s=>wave(s,row),topBed=s=>last?0:wave(s,row+1);
         const stone=(v0,out,y,h,lowBed,topBed)=>{
           if(y+h<low(mid)-.9)return;
-          const c=tone(.50+.32*random(),.8+.7*random()),b=.05+.05*random(),g=.02;
+          const c=tone(.46+.36*random(),.8+.7*random()),g=.006;
           // Six-point outline with a bulging face, so that no two joints match.
           const j=()=>(random()-.5)*.22;
           const o=[[s0+g,y+g+lowBed(s0)],[s1-g,y+g+lowBed(s1)],[s1-g+j()*.5,y+h/2],[s1-g,y+h-g+topBed(s1)],[s0+g,y+h-g+topBed(s0)],[s0+g+j()*.5,y+h/2]]
             .map(([s,q])=>[Math.min(l,Math.max(0,s)),last?Math.min(top,q):q]);
-          const swell=out*(.08+.2*random()),cs=mid+j(),cy=y+h/2+j();
-          const ring=o.map(([s,q])=>P(s,v0,q)),front=o.map(([s,q])=>P(cs+(s-cs)*.74,v0+swell,cy+(q-cy)*.74));
+          // The face was split off, not carved: nearly flat, with a break at the arris.
+          const swell=out*(.030+.065*random()),cs=mid+j(),cy=y+h/2+j();
+          const ring=o.map(([s,q])=>P(s,v0,q)),rough=()=>out*.030*(random()-.5);
+          // Twelve points round the face, each a little off the plane.
+          const edge=o.flatMap((p,k)=>{const n=o[(k+1)%6],t=.35+.3*random(),w=(random()-.5)*.045;return [p,[p[0]+(n[0]-p[0])*t,last&&q3(p,n)?p[1]+(n[1]-p[1])*t:p[1]+(n[1]-p[1])*t+w]]});
+          const face=edge.map(([s,q])=>{const f=.90+.05*random();return P(cs+(s-cs)*f,v0+swell*.8+rough(),cy+(q-cy)*f)}),middle=edge.map(([s,q])=>{const f=.40+.18*random();return P(cs+(s-cs)*f,v0+swell*1.1+rough()*1.6,cy+(q-cy)*f)}),lip=edge.map(([s,q])=>P(Math.min(l,Math.max(0,s)),v0,q));
           const back=o.map(([s,q])=>P(s,v0-out*.5,q)),hub=P(cs,v0+swell*1.15,cy);
           for(let k=0;k<6;k++){
             const n=(k+1)%6;
-            quad(m,[ring[k],ring[n],front[n],front[k]],c.map((t,q)=>q<3?t*(.86+.1*random()):t),false,hub,true);
-            tri(m,[front[k],front[n],hub],c,P(cs,v0-out,cy));
             quad(m,[back[k],back[n],ring[n],ring[k]],c.map((t,q)=>q<3?t*.7:t),false,P(cs,v0-out*.25,cy),true);
+          }
+          const behind=P(cs,v0-out,cy),shade=f=>c.map((t,q)=>q<3?t*f:t);
+          for(let k=0;k<12;k++){
+            const n=(k+1)%12,f=.90+.16*random();
+            quad(m,[lip[k],lip[n],face[n],face[k]],shade(.72+.12*random()),false,behind);
+            quad(m,[face[k],face[n],middle[n],middle[k]],shade(f),false,behind);
+            tri(m,[middle[k],middle[n],hub],shade(.94+.10*random()),behind);
           }
         };
         for(const [v,o] of [[.12,-1],[thick-.12,1]]){
@@ -324,39 +334,7 @@ export function flankWalls(ground){
   return m.geometry();
 }
 
-// Persian arms on the three posts before the Promachos: a scale corselet, a
-// tall wicker shield and a pointed helmet. What hung there is conjecture.
-export function trophy(){
-  const wood=new MeshBuilder(),bronze=new MeshBuilder(),wicker=new MeshBuilder(),cloth=new MeshBuilder();
-  box(wood,[-.23,-.35,-.23],[.23,.10,.23],.02);
-  box(wood,[-.11,.10,-.11],[.11,2.62,.11],.025);
-  const lathe=(m,rows,cx,cz,seg=24,wave=0)=>{
-    for(let i=1;i<rows.length;i++)for(let k=0;k<seg;k++){
-      const at=([r,y,d=1,f=0],j)=>{const t=j/seg*Math.PI*2,q=r*(1+wave*f*Math.sin(t*9+.6*Math.sin(t*2)));return [cx+q*Math.sin(t),y,cz+q*d*Math.cos(t)]};
-      quad(m,[at(rows[i-1],k),at(rows[i-1],k+1),at(rows[i],k+1),at(rows[i],k)],[1,1,1,1],false,[cx,(rows[i][1]+rows[i-1][1])/2-.01,cz]);
-    }
-  };
-  // The tunic hangs in folds from under the corselet, with a hem.
-  lathe(cloth,[[.44,.86,.78,1],[.445,.92,.78,1],[.40,1.12,.76,.85],[.36,1.34,.74,.6],[.32,1.56,.72,.2]],0,0,72,.09);
-  // Rows of bronze scales lap downwards over the corselet.
-  const scales=[];
-  for(let k=0;k<=15;k++){const t=k/15,r=.325+.03*Math.sin(t*Math.PI)+.055*t;scales.push([r+.013,1.46+.86*t,.70],[r,1.466+.86*t,.70])}
-  lathe(bronze,[...scales,[.25,2.40,.74],[.15,2.45,.9],[.12,2.47,.9]],0,0,32);
-  // Short sleeves droop from the shoulders, empty.
-  for(const x of [-1,1]){
-    lathe(cloth,[[.105,1.66,1,1],[.12,1.80,1,.7],[.125,2.0,1,.4],[.12,2.16,1,0]],x*.44,.01,36,.10);
-    lathe(bronze,[[.135,2.10],[.145,2.20],[.13,2.32],[.08,2.39],[.01,2.41]],x*.42,0,18);
-  }
-  // The pointed helmet with its rim, lowered onto the head of the post.
-  lathe(bronze,[[.150,2.55],[.158,2.57],[.150,2.61],[.138,2.74],[.105,2.88],[.055,3.02],[.018,3.10],[.004,3.17]],0,0,28);
-  // A shield of osiers threaded through hide, leaning on the foot of the post.
-  for(let k=0;k<17;k++){
-    const x=-.32+.04*k,z=.50-.05*Math.cos((k-8)*.18);
-    box(wicker,[x-.018,.10,z-.014],[x+.018,1.20,z+.014],.008);
-  }
-  for(const y of [.18,.46,.74,1.02])box(wicker,[-.35,y,.462],[.35,y+.055,.52],.01);
-  return {wood:wood.geometry(),bronze:bronze.geometry(),wicker:wicker.geometry(),cloth:cloth.geometry()};
-}
+export {trophy} from './persian-trophy.js';
 
 // Solid walls for the collision world: centre, half sizes and turn.
 export function* courtWalls(){

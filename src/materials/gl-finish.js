@@ -3,6 +3,8 @@ import {layCourses} from './wall-courses.js';
 import {finishOf} from './finish.js';
 import {roleOf} from '../core/roles.js';
 import {leafy,partBefore} from '../game/hero-fade.js';
+import {installYear,yearShade} from './year-finish.js';
+import {hangFruit,sheds} from '../plants/year.js';
 import {streetImpressions} from './street-impressions.js';
 // WebGL 2 material bridge. The node graphs remain intact for the WebGPU
 // renderer. Use the same meshes, painted colors and precomputed contact
@@ -214,7 +216,7 @@ function makeMaterial(source,kind,painted,instanced,finish) {
 export function createGLFinishes({
   textures={}, wetness={value:0}, origin={value:new T.Vector3()}, clock={value:0},
   night={value:0}, polychromy={value:1}, roomContacts=null,
-  pbr=typeof Image==='undefined'?null:getPbrSet,
+  pbr=typeof Image==='undefined'?null:getPbrSet, reaches=()=>true,
 }={}) {
   const cache=new Map(),windDepth=new Map();
   textures={...textures,...dressedPlates(textures)};
@@ -251,6 +253,9 @@ export function createGLFinishes({
       }
       mesh.customDepthMaterial=windDepth.get(slot);
     }
+    // What stands bare in winter casts a bare shadow.
+    const species=source.userData?.species;
+    if(species&&!mesh.customDepthMaterial&&sheds(species)&&(source.map||painted))mesh.customDepthMaterial=yearShade(source,species);
     // A board's grain chart is independent of its vertex tint, contact
     // data and exposure to rain. Outdoor decks keep their original aux.
     const cutBoards=data==='houseTimber'||data==='joinery'||data==='joineryAux'||(kind==='wood'&&has(mesh,'uv',2)&&
@@ -261,9 +266,10 @@ export function createGLFinishes({
     const floor=mesh.userData?.roomContact?floorContact(roomContacts,mesh):marketContact(roomContacts,mesh);
     const wardrobe=kind==='citizen'?Object.keys(mesh.geometry.attributes).sort().join(','):'';
     if(source.userData?.partsBefore||kind==='leaf'&&!source.userData?.groundFlora)leafy(mesh);
+    const lit=kind==='citizen'||reaches(mesh);
     // three.js looks the program up anew each time a material passes from a
     // single mesh to an instanced one, several times a frame. Each has its own.
-    const key=[kind,painted,instanced,!!mesh.isInstancedMesh,data,wall,room,floor?.uuid,wardrobe,cutBoards,receiver].join('/');
+    const key=[kind,painted,instanced,!!mesh.isInstancedMesh,data,wall,room,floor?.uuid,wardrobe,cutBoards,receiver,lit].join('/');
     if(!cache.has(source))cache.set(source,Object.assign(new Map(),{example:{mesh,context}}));
     const variants=cache.get(source);
     if(variants.has(key)){
@@ -272,6 +278,7 @@ export function createGLFinishes({
       return cached;
     }
     const target=data==='atticWick'?new T.MeshBasicMaterial():makeMaterial(source,kind,painted,instanced,finish);
+    target.userData.litRoom=lit;
     // Resolve the exposed verge over the actual lit field. Keep writing
     // the depth of the raised road for contacts, fog and later overlays.
     if(data==='fieldTrack'&&textures.earth){
@@ -334,11 +341,13 @@ export function createGLFinishes({
     const surfaceUniforms=kind==='street'&&plate&&data!=='shoulder'
       ? {...shared,afFootfall:{value:textures.footfall??(footfall??=streetImpressions())}}:shared;
     installFinish(target,{kind,data,finish,profile,plate,base,atlas,shared:surfaceUniforms,probe,room,cutBoards});
+    if(species||kind==='leaf')installYear(target,species??'none',{painted});
     if(receiver)installFirelight(target,shared,receiver);
     // Vines, crowns and awnings part before the hero and his camera.
     if(target.isMeshStandardMaterial&&(source.userData?.partsBefore||kind==='cloth'||kind==='olive'||kind==='leaf'&&!source.userData?.groundFlora))partBefore(target,kind!=='cloth');
     if(source.userData?.indoor)indoorWares(target,source.userData.indoor);
     source.userData?.late?.push(target);
+    if(source.userData?.fruit)hangFruit(target,source.userData.fruit);
     variants.set(key,target);
     return target;
   }

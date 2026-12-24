@@ -1,6 +1,7 @@
 // Low grass between the taller oats, trees and washes. The patches
 // follow contours parallel to each channel or travelled way. Tussocks
 // taper in size towards the broken edges of each patch.
+import {grows} from '../plants/year.js';
 import {declareFinish} from '../materials/finish.js';
 import {BufferGeometry,Color,DoubleSide,Float32BufferAttribute,Group,
   InstancedMesh,MeshStandardMaterial,Object3D} from 'three/webgpu';
@@ -180,7 +181,7 @@ export function summerMeadows(soil,clearGround,groves,capers){
   const group=new Group(),geometry=tuft(),pose=new Object3D(),tone=new Color();
   const material=new MeshStandardMaterial({side:DoubleSide,roughness:.94,vertexColors:true});
   material.name='summer-meadow';
-  declareFinish(material,{kind:'leaf'});
+  grows(declareFinish(material,{kind:'leaf'}),'grass');
   material.userData.groundFlora=true;
   function stand(name,patches,tufts,reach,surface=material){
     if(!patches.length)return;

@@ -16,6 +16,7 @@ import {Box3,Matrix4} from 'three';
 import {finishOf} from '../materials/finish.js';
 
 const CELL=8,LAP=4096;   // metres; triangles in one stretch of memory
+const FULL=96;           // a cell with more faces is divided by the metre once it has been asked a few times
 const MEMORY=2**17;      // answers remembered before starting afresh
 const cellKey=(i,j)=>(i+32768)*65536+j+32768;
 export const LOW=1.55;  // reach over the earth of steps and plinths
@@ -47,6 +48,7 @@ export class Ground {
     // that never move. Each cell of the grid leads to a chain of [face, next].
     this.faces=0;this.corners=[];this.classes=[];this.kinds=[];
     this.grid=new Map();this.links=0;this.chain=[];this.cache=new Map();
+    this.full=new Map(); // cell -> how often asked, then its square metres
   }
 
   /** at(x,z) gives a height, or null or undefined where this surface is not. */
@@ -78,6 +80,19 @@ export class Ground {
     }
   }
 
+  /** The faces of a full cell, one list for each square metre, in the order of its chain. */
+  divide(key,i,j){
+    const lists=Array(CELL*CELL).fill(null),into=(a,b,c,o)=>[Math.max(0,Math.floor(Math.min(a,b,c))-o),Math.min(CELL-1,Math.floor(Math.max(a,b,c))-o)];
+    for(let at=this.grid.get(key)??-1;at>=0;){
+      const link=this.chain[at>>>13],face=link[2*(at&8191)];at=link[2*(at&8191)+1];
+      const t=this.corners[Math.floor(face/LAP)],b=9*(face%LAP);
+      const [u0,u1]=into(t[b],t[b+3],t[b+6],i*CELL),[v0,v1]=into(t[b+2],t[b+5],t[b+8],j*CELL);
+      for(let v=v0;v<=v1;v++)for(let u=u0;u<=u1;u++)(lists[u+CELL*v]??=[]).push(face);
+    }
+    const none=new Int32Array(0),out=lists.map(l=>l?Int32Array.from(l):none);
+    this.full.set(key,out);return out;
+  }
+
   /** The height at one point. `from` is where the feet are now. */
   point(x,z,from){
     let earth;
@@ -85,9 +100,16 @@ export class Ground {
     earth??=this.drawn(x,z);
     let best=earth;this.on=null;
     for(const s of this.pavings)best=Math.max(best,s.at(x,z)??-Infinity);
-    let at=this.grid.get(cellKey(Math.floor(x/CELL),Math.floor(z/CELL)))??-1;
-    while(at>=0){
-      const link=this.chain[at>>>13],face=link[2*(at&8191)];at=link[2*(at&8191)+1];
+    const i=Math.floor(x/CELL),j=Math.floor(z/CELL),key=cellKey(i,j),asked=this.full.size?this.full.get(key):undefined;
+    const list=typeof asked==='object'?asked[Math.floor(x)-i*CELL+CELL*(Math.floor(z)-j*CELL)]:null;
+    let at=list?-1:this.grid.get(key)??-1,n=0;
+    for(;;){
+      let face;
+      if(list){if(n>=list.length)break;face=list[n++]}
+      else{
+        if(at<0)break;
+        const link=this.chain[at>>>13];face=link[2*(at&8191)];at=link[2*(at&8191)+1];n++;
+      }
       const t=this.corners[Math.floor(face/LAP)],b=9*(face%LAP);
       const x0=t[b],y0=t[b+1],z0=t[b+2],x1=t[b+3],z1=t[b+5],x2=t[b+6],z2=t[b+8];
       if(x<x0&&x<x1&&x<x2||x>x0&&x>x1&&x>x2||z<z0&&z<z1&&z<z2||z>z0&&z>z1&&z>z2)continue;
@@ -104,9 +126,11 @@ export class Ground {
       // only if its maker says so. A span is a roof to who stands below it;
       // any other high floor is the top of something solid and bars the way.
       const kind=this.kinds[this.classes[Math.floor(face/LAP)][face%LAP]];
-      if(y<earth-.15||y>earth+kind.reach||kind.open&&y>from+HEAD)continue;
+      if(y<earth-.15||y>earth+kind.reach)continue;
+      if(kind.open&&y>from+HEAD){this.beneath=true;continue}
       if(y>best){best=y;this.on=kind}
     }
+    if(!list&&n>FULL){if(asked>=4)this.divide(key,i,j);else this.full.set(key,(asked??0)+1)}
     return best;
   }
 
@@ -126,6 +150,7 @@ export class Ground {
     const known=this.cache.get(key);
     if(known!==undefined&&known<=from+HEAD)return known;
     const at=(x,z)=>stall?this.drawn(x,z):this.point(x,z,from);
+    this.beneath=false;
     const y=at(x,z);
     let top=y,flat=true;
     for(const [u,v] of feet){
@@ -135,8 +160,9 @@ export class Ground {
     }
     // On a slope the sole meets the uphill side first.
     const height=y+Math.min(.014,Math.max(0,top-y)*.35);
-    // One cell of the memory may straddle two treads. Keep level ground only.
-    if(flat&&from===Infinity){if(this.cache.size>=MEMORY)this.cache.clear();this.cache.set(key,height)}
+    // One cell of the memory may straddle two treads. Keep level ground only,
+    // and nothing that was found beneath a bridge.
+    if(flat&&!this.beneath){if(this.cache.size>=MEMORY)this.cache.clear();this.cache.set(key,height)}
     return height;
   }
 
@@ -204,6 +230,7 @@ export class Ground {
         const key=cellKey(i,j),link=this.links++;
         if(!(link&8191))this.chain.push(new Int32Array(16384));
         this.chain.at(-1).set([face,this.grid.get(key)??-1],2*(link&8191));this.grid.set(key,link);
+        if(this.full.size)this.full.delete(key);
       }
     }
   }

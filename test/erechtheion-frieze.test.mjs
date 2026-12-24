@@ -19,7 +19,7 @@ test('every strip of the frieze is carved, as wide as the wall expects it',()=>{
 });
 
 test('no strip is seen twice on one side, and the groups crowd and part without two equal intervals side by side',()=>{
-  const length={east:11,south:20.16,west:11,north:20.16,porchNorth:10.38,porchEast:5.79,porchWest:6.77};
+  const length={east:11,south:22.71,west:11,north:22.71,porchNorth:10.38,porchEast:5.79,porchWest:6.77};
   for(const [side,names] of Object.entries(erechtheionOrder)){
     assert.equal(new Set(names).size,names.length,side);
     const free=length[side]-bandWidth(names)*(side.startsWith('porch')?.975:1)-.08,gaps=intervals(names.length,free);

@@ -90,7 +90,7 @@ test('at night the lamps of the house take over from the street at its door',()=
     const [x,z]=grandPoint(p,a,b),eye=new PerspectiveCamera(60,1.6,.1,900);h.seen=roomsSeen(p,h.plan,a,1.7,b);
     const [tx,tz]=grandPoint(p,14,3);eye.position.set(x+300,level+1.7,z-200);eye.lookAt(tx+300,level+1,tz-200);eye.updateMatrixWorld();
     night.update(eye,1,dark,new Color(.05,.08,.15),1080);
-    return u.lampAt.value.slice(0,u.lampCount.value).filter(l=>l.w>.01);
+    return u.lampAt.list.slice(0,u.lampCount.value).filter(l=>l.w>.01);
   };
   assert.equal(stand(9.4,3,0).length,0);
   const room=stand(9.4,3),seen=houseLamps(p,level).filter(l=>roomsSeen(p,h.plan,9.4,1.7,3).has(l.room));

@@ -50,15 +50,17 @@ export function clothUniforms(d){
 // ---------------------------------------------------------------- which moment
 // A load on the head: the sleeve of the raised arm hangs from it, standing or walking.
 const RESTS=[[/^carry$|^balance/,'balance'],[/^sit|^wheel$|^lyre$/,'sit'],[/^squat/,'squat'],[/^ground/,'ground'],[/^ride/,'ride'],[/^turnOver/,'turnOver']];
+// A sitter who speaks or claps keeps the legs of the seat he took.
+const SEATED={groundTalk:'groundCross',groundTalkLeft:'groundCrossLeft',groundCheer:'groundKnees'};
 /** Row of the moment a garment takes for a movement, 0 where it simply hangs. */
 export function restOf(d,act){
   if(d.cycles[act])return 0; // simulated in that very movement
   const made=d.restRows??=new Map();
-  if(!made.has(act)){const hit=RESTS.find(([k])=>k.test(act)),n=hit&&(d.rests[hit[1]]??(hit[1]==='ride'?d.rests.sit:undefined));made.set(act,n===undefined?0:n+1)}
+  if(!made.has(act)){const hit=RESTS.find(([k])=>k.test(act)),n=d.rests[act]??d.rests[SEATED[act]]??(hit&&(d.rests[hit[1]]??(hit[1]==='ride'?d.rests.sit:undefined)));made.set(act,n===undefined?0:n+1)}
   return made.get(act);
 }
 const WALKS=/walk|stroll|carry|shoulder/;
-export const gaitOf=act=>/^run/.test(act)?'run':WALKS.test(act)?'walk':null;
+export const gaitOf=act=>/^run|^skip/.test(act)?'run':WALKS.test(act)?'walk':null;
 /** The moments of a gait as one number under 4096: the first, and 64 times how many. A garment never simulated for a run takes its walk. */
 export const turnOf=(d,gait,act)=>{const c=d.cycles[act]??d.cycles[gait]??d.cycles.walk;return c[0]+64*c[1]};
 
@@ -120,6 +122,8 @@ export const clothPose=/* glsl */`
     if(walk>.002){
       // On the way from a walk to a run the cloth has a share of both; see turnOf().
       vec2 gait=vec2(mod(m.z,4096.),floor(m.z/4096.));float other=gait.y>.5?act.z:0.;
+      // The knee of one who begins to skip is up at once; the hem of a walk would be folded over it.
+      if(gait.x>=2048.){gait.x-=2048.;other=smoothstep(.9,1.,other);}
       for(int i=0;i<2;i++){
         float k=walk*(i==0?1.-other:other);if(k<.002)continue;
         float first=mod(gait[i],64.),count=floor(gait[i]/64.),t=fract(phase)*count,f=floor(t);t-=f;

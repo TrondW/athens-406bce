@@ -53,7 +53,8 @@ test('fixed columns, bronze tripods and carved basins keep offscreen shadow cast
     assert.ok(mesh.userData.filteredTrees,name);
     assert.deepEqual(submit(),[4]);
     assert.deepEqual(submit(eye,true),[6,4]);
-    assert.deepEqual(submit(),[4]);
+    // A frame without a new sun map keeps the list and sends nothing.
+    assert.deepEqual(submit(),[6,4]);
     assert.ok(!street(name+'-moving').mesh.userData.filteredTrees);
   }
   assert.ok(!street('civic:washing-water:c2_2').mesh.userData.filteredTrees);
@@ -68,7 +69,8 @@ test('market cells cast offscreen shadows without drawing the whole district',()
     const {submit,eye}=street(name);
     assert.deepEqual(submit(),[4]);
     assert.deepEqual(submit(eye,true),[6,4]);
-    assert.deepEqual(submit(),[4]);
+    // A frame without a new sun map keeps the list and sends nothing.
+    assert.deepEqual(submit(),[6,4]);
   }
   for(const name of ['r46:district-trough-water','athens-living:golden-sunlit-dust-motes',
     'polyhaven-grass','animals:donkey','r46:district-herm-wreaths'])
@@ -83,8 +85,10 @@ test('WebGL submits the eye plus offscreen sun casters before uploading arrays',
   const renderer={isWebGLRenderer:true};
   mesh.onBeforeShadow(renderer,mesh,eye,sun.shadow.camera);assert.equal(mesh.count,1);
   mesh.onAfterShadow(renderer,mesh,eye,sun.shadow.camera);assert.equal(mesh.count,2);
-  assert.deepEqual(submit(eye),[4]);
+  assert.deepEqual(submit(eye),[6,4]);
+  // The casters stay in the list, ready for the next map.
   eye.position.x=-12;
+  assert.deepEqual(submit(eye),[6,3]);
   assert.deepEqual(submit(eye,true),[6,3]);
 });
 
@@ -279,8 +283,8 @@ test('empty fixed groups skip material setup but an offscreen bronze still casts
     const renderer={isWebGLRenderer:true,shadowMap:{enabled:true}};
     scene.updateMatrixWorld();
     pass.beforeRender(renderer,scene,eye);
+    // What only the sun meets is not drawn for the eye.
     assert.equal(mesh.visible,false);
-    assert.equal(mesh.count,0);
     pass.restore();
     assert.ok(mesh.visible);
     renderer.shadowMap.needsUpdate=true;

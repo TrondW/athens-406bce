@@ -11,6 +11,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RNG} from '../core/rng.js';
 import {declareFinish} from '../materials/finish.js';
+import {hangFruit} from '../plants/year.js';
 import {climberMaterial,climberShape,closeVine} from '../plants/climbers.js';
 import {grapeBunch,grapeHeap,vineFruit} from '../plants/grape-bunch.js';
 import {growTree} from '../plants/trees.js';
@@ -63,7 +64,7 @@ function treadingFloor(){
   k.box(.75,.22,.42,shade(stone,1.05),[-.6,.11,2.02],[0,.05,0]);k.box(.7,.42,.34,shade(stone,.95),[-.6,.21,1.88-.02],[0,.02,0]);
   k.turn([[0,.02],[.25,.03],[.31,.13],[.33,.17],[.30,.17],[.23,.07],[0,.06]],clay,[-1.45,0,2.25],undefined,28);k.box(.42,.004,.42,[.10,.085,.075],[-1.45,.105,2.25]);
   jar(k,shade(clay,.9),[-1.95,0,2.3],.62);cloth(k,linen,[-.62,.42,1.92],.5,.36,.2);
-  return raw(k,tank,mash,...heap);
+  return [raw(k,tank),mergeGeometries([mash,...heap])];
 }
 const tankTop=()=>{const k=kit('vintage tank'),{rng}=k;for(let i=0;i<22;i++){const a=i/22*6.283;k.add(blockStone(rng),shade(stone,rng.range(.75,1.05)),[1.02*Math.cos(a)*1.03,.03,.86*Math.sin(a)*1.03],[0,-a,0],[.17,.10,.19],.05)}
   return raw(k,hewnVessel({seed:'vintage tank',half:[.88,.72],height:.13,wall:.10,depth:.62,batter:.01,round:.2,chips:10,colour:plaster,inner:stained,stain:stained,line:.95}))};
@@ -84,7 +85,7 @@ function treadingTray(){
   for(let i=0;i<9;i++)k.ball(.02,[.28,.10,.13],[1.31+.11*Math.cos(i*2.4),.10,.11*Math.sin(i*2.4)],[1,.25,1]);
   jar(k,shade(clay,1.05),[.95,0,.72],1);jar(k,clay,[1.35,.06,.85],.95,[0,.6,1.42]);
   k.basket(.27,.32,reed,[-1.25,0,.5]);
-  return raw(k,heap);
+  return [raw(k),heap];
 }
 
 // Eight jars sunk in a row under a reed shade; two are filling.
@@ -145,7 +146,7 @@ export function* growVintage({engine,ground,collisionWorld}){
   const group=new T.Group();group.name='great-vineyard';
   // The treading yard's gear, props and ladder in the grain of the finer kit. The fruit keeps its own.
   const gear=kitMaterial();
-  const list=vines(),small=look('small-kit',{roughness:.86,side:T.DoubleSide}),masonry=declareFinish(look('vintage-poros-stone',{roughness:.93}),{kind:'stone'}),fruitSkin=look('vintage-berries',{roughness:.52}),
+  const list=vines(),small=look('small-kit',{roughness:.86,side:T.DoubleSide}),masonry=declareFinish(look('vintage-poros-stone',{roughness:.93}),{kind:'stone'}),fruitSkin=hangFruit(look('vintage-berries',{roughness:.52}),'vine'),harvest=hangFruit(small.clone(),'vine') /* full baskets: only while there are grapes */,
     soil=declareFinish(look('vintage-earth',{roughness:.97,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),{kind:'earth'}),leaf=climberMaterial('vine');
   yield;
   const place=(u,v,yaw=0,o)=>{const [x,z]=vintagePoint(u,v);return at(x,ground(x,z),z,vintageYaw+yaw,o)};
@@ -259,13 +260,13 @@ export function* growVintage({engine,ground,collisionWorld}){
   const set=(name,geometry,material,u,v,yaw=0,{cast=true,max,lift=0}={})=>{const [x,z]=vintagePoint(u,v),m=new T.Mesh(geometry,material);m.name='great-vineyard:'+name;m.position.set(x,ground(x,z)+lift,z);m.rotation.y=vintageYaw+yaw;m.castShadow=m.userData.castShadow=cast;m.receiveShadow=true;if(max)m.userData.streetDetailMaxDist=max;group.add(m);return m};
   yield;
   const block=(u,v,hu,hv,h,yaw=0)=>{const [x,z]=vintagePoint(u,v),y=ground(x,z);collisionWorld?.addOBB({cx:x,cz:z,halfW:hu,halfD:hv,rotY:vintageYaw+yaw,minY:y-1,maxY:y+h,tag:'vineyard-yard',blocksCamera:false})};
-  set('floor',surfaced(treadingFloor()),gear,floor.u,floor.v,0,{max:170});block(floor.u,floor.v,2.05,1.75,.9);
+  const [basin,trodden]=treadingFloor();set('floor',surfaced(basin),gear,floor.u,floor.v,0,{max:170});set('trodden',trodden,harvest,floor.u,floor.v,0,{max:90,cast:false});block(floor.u,floor.v,2.05,1.75,.9);
   yield;
   set('tank',surfaced(tankTop()),gear,floor.u+3.15,floor.v+.45,0,{max:90});block(floor.u+3.15,floor.v+.45,1.1,.95,.3);
   yield;
-  const juice=new T.MeshStandardMaterial({color:0x32060f,roughness:.10});juice.name='must-liquid';
+  const juice=new T.MeshStandardMaterial({color:0x32060f,roughness:.10});juice.name='must-liquid';hangFruit(juice,'vine');
   set('must',new T.CircleGeometry(1,40).rotateX(-Math.PI/2).scale(.76,1,.6),juice,floor.u+3.15,floor.v+.45,0,{cast:false,max:60,lift:-.03});
-  set('tray',surfaced(treadingTray()),gear,trays.u,trays.v,.35,{max:120});block(trays.u,trays.v,.85,.52,1.2,.35);
+  const [tray,inBasket]=treadingTray();set('tray',surfaced(tray),gear,trays.u,trays.v,.35,{max:120});set('in-basket',inBasket,harvest,trays.u,trays.v,.35,{max:60,cast:false});block(trays.u,trays.v,.85,.52,1.2,.35);
   yield;
   set('jars',surfaced(jarRow()),gear,jars.u,jars.v,0,{max:170});block(jars.u,jars.v,3.8,.36,.45);
   set('watch',surfaced(watchHut()),gear,platform.u,platform.v,Math.PI/2,{max:330});block(platform.u,platform.v,1.1,1.15,1.9);
@@ -330,7 +331,7 @@ export function* growVintage({engine,ground,collisionWorld}){
   for(const name of names)if(spots[name].length){
     yield;
     const make=far=>{const k=kit('row end '+name),extra=ends[name](k,far);return raw(k,...extra)};
-    if(name==='full')group.add(scatter('great-vineyard:left-full',make(false),small,spots.full,{tier:'near',reach:7,spread:2,cast:true}),scatter('great-vineyard:left-full-plain',make(true),small,spots.full,{tier:'far',reach:7,spread:2,max:40,cast:true}));
+    if(name==='full')group.add(scatter('great-vineyard:left-full',make(false),harvest,spots.full,{tier:'near',reach:7,spread:2,cast:true}),scatter('great-vineyard:left-full-plain',make(true),harvest,spots.full,{tier:'far',reach:7,spread:2,max:40,cast:true}));
     else group.add(scatter('great-vineyard:left-'+name,make(false),small,spots[name],{max:40,cast:true}))}
   yield;
   engine.addWorld(group,{outsideTemple:true});

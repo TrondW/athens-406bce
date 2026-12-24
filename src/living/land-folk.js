@@ -30,7 +30,7 @@ export function pasturePosts(){
     {...at(b.x,b.z,gx,gz),act:'peer',wait:[14,26]},{...at(b.x-3.4,b.z+4.2,gx,gz),act:'standR',wait:[16,34]},{...at(b.x+1.2,b.z+3.4,gx,gz),act:'hip',wait:[12,24]}],.8));
   const h=beside(well,w.x,w.z);
   out.push(going('work',who(5,'men','adult',felt),[{...h,act:'draw',things:['wellRope'],wait:[34,60]},{...h,act:'hip',wait:[7,13]}]));
-  const [tx,tz]=threshing.at,on=(x,z,X,Z)=>at(tx+x,tz+z,tx+X,tz+Z);
+  const from=out.length,[tx,tz]=threshing.at,on=(x,z,X,Z)=>at(tx+x,tz+z,tx+X,tz+Z);
   // Grain out of the heap into the basket, and slowly out again for the wind.
   // He walks round the winnowing fan that lies between the two places.
   const round=[[tx+.30,tz+3.28],[tx+.02,tz+2.3]];
@@ -38,6 +38,8 @@ export function pasturePosts(){
   out.push(going('work',who(4,'women','adult',straw),[{...on(3.0,1.5,1.5,1.7),act:'sweep',things:['broom'],wait:[24,40],take:['broom']},{...on(4.2,0,1.5,.8),act:'sweep',things:['broom'],wait:[20,34],take:['broom']}],.6));
   const l=role(herders,'straw');
   out.push(going('work',who(0,'men','youth'),[{...at(l.x,l.z,tx+10.4,tz-5.2),act:'turnOver',wait:[20,34]},{...at(l.x-.5,l.z-.4,tx+10.4,tz-5.2),act:'hip',wait:[6,11]}]));
+  // Barley comes to the floor in June, and the last of it is winnowed before the rains.
+  for(const g of out.slice(from))g.days=[150,292];
   return out;
 }
 

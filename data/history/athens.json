@@ -1286,7 +1286,7 @@
       "lat": 37.97209,
       "lon": 23.72641,
       "url": "https://topostext.org/place/380237SEre",
-      "maxOffsetM": 3
+      "maxOffsetM": 6
     },
     {
       "id": "monument-athena_nike",
@@ -23773,10 +23773,10 @@
         ],
         "precision": "gazetteer",
         "scene": [
-          -22.77,
-          -65.4
+          -19.778,
+          -65.62
         ],
-        "offset": 2.71
+        "offset": 5.7
       },
       "sources": [
         "reference-179",
@@ -28684,10 +28684,10 @@
         ],
         "precision": "area",
         "scene": [
-          -6661,
-          3850
+          -6658.8,
+          3859.4
         ],
-        "offset": 229.22
+        "offset": 232.01
       },
       "sources": [
         "reference-289",

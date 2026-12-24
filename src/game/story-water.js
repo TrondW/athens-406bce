@@ -14,7 +14,7 @@ import {play,sea} from './story-sounds.js';
 const shore=[-3640,3850],at=[-3668,3942];
 // The lens looks south-west, along the path of a moon that has begun to sink.
 const way=[-.60,.80],P=(a,b)=>[at[0]+a*way[1]+b*way[0],at[1]-a*way[0]+b*way[1]],turn=Math.atan2(way[0],way[1]);
-const night={month:8,day:3,hour:.6},numbers=['One.','Two.','Three.','Four.','Five.','Six.','Seven.'];
+const night={astronomicalYear:-405,month:8,day:3,hour:.6},numbers=['One.','Two.','Three.','Four.','Five.','Six.','Seven.'];
 export class Night{
   constructor(story,done){
     this.story=story;this.done=done;this.xp=story.xp;this.T=story.talk;this.i=-1;this.t=0;this.b=null;
@@ -23,7 +23,7 @@ export class Night{
     T.el.classList.add('riding');T.el.hidden=false;T.thing.hidden=true;T.options.hidden=true;T.whoEl.textContent=T.lineEl.textContent='';T._foot();
     xp.travel([...shore,Math.PI,0]);xp.veil.hidden=true;xp.hourGoal=null;
     // An August night near the full moon, with thin high cloud: no heaps, no lumps.
-    const e=xp.engine;this.date={month:e.dateSpec.month,day:e.dateSpec.day};Object.assign(e.dateSpec,{month:night.month,day:night.day});e.atticSky?.clouds?.ask?.({cover:-.9,storm:0,high:.75});xp.setTime(night.hour);
+    const e=xp.engine;this.date={...e.dateSpec};e.setDate(night);e.atticSky?.clouds?.ask?.({cover:-.9,storm:0,high:.75});xp.setTime(night.hour);
     this.root=new THREE.Group();this.root.name='story wreckage';
     const float=make=>{const g=new THREE.Group();for(const p of make()){const m=new THREE.Mesh(p.geometry,p.material);m.castShadow=false;g.add(m)}this.root.add(g);return g};
     this.plank=float(()=>kit(({timber})=>{boxC(timber,0,0,0,3.3,.09,.34,.02);boxC(timber,-.5,.07,0,.12,.06,.5,.01);boxC(timber,1.2,-.05,.22,1.5,.07,.2,.02)}));
@@ -73,7 +73,7 @@ export class Night{
     this.path.material.opacity=m.opacity*.34;this.path.position.set(x+(at[0]-x)*.12,L+.05,z+(at[1]-z)*.12);this.path.scale.set(.14+far*.013,.7+far*.02,1);
   }
   end(){
-    if(this.gone)return;this.gone=true;const T=this.T,e=this.xp.engine,c=e.camera,w=this.xp.walker;Object.assign(e.dateSpec,this.date);e.atticSky?.clouds?.ask?.(null);
+    if(this.gone)return;this.gone=true;const T=this.T,e=this.xp.engine,c=e.camera,w=this.xp.walker;e.setDate(this.date);e.atticSky?.clouds?.ask?.(null);
     T.el.classList.remove('riding');T.el.hidden=true;T.whoEl.textContent=T.lineEl.textContent='';this.quiet?.();this.story.cast.remove('big');
     for(const [o,m] of this.moored)o.layers.mask=m;this.root.removeFromParent();this.root.traverse(o=>{o.geometry?.dispose?.()});this.map.dispose();
     c.fov=w._currentFov=w.baseFov;c.updateProjectionMatrix();this.xp.veil.hidden=false;this.xp.veil.classList.remove('lift');this.xp.veilTime=0;this.xp.steady=0;this.dark.remove();this.done();

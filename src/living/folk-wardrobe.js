@@ -43,7 +43,7 @@ const caps=[0xb5562f,0x4c6480,0xe8e0cc,0x7b3f52,0xc48a3c,0x5f7352];
 // (.171 .084 .058 and .539 .305 .223), as measured on Mediterranean people. Men live out of doors; women of the
 // house are kept a little paler, on every vase and in Xenophon, Oec. 7 and 10; the third works in the street.
 const men=[[.470,.258,.168],[.415,.220,.138],[.520,.298,.205],[.365,.188,.116],[.440,.236,.150]],
-  dames=[[.560,.335,.240],[.515,.300,.208],[.455,.255,.170],[.600,.368,.272]],
+  dames=[[.590,.355,.250],[.548,.320,.220],[.485,.275,.182],[.625,.385,.282]],
   // People from beyond Egypt, whom the Greeks called Aithiopes.
   southern=[[.215,.120,.080],[.180,.096,.064],[.270,.153,.101]];
 const c=new Color(),rgb=hex=>c.setHex(hex).toArray();
@@ -85,6 +85,8 @@ function bearding({age,dark,east,hair},r){
   return age==='elder'?of('long','full','long','laconian','full'):of('full','short','full','short','full','pointed','laconian');
 }
 
+// The garments that exist as cloth (GARMENTS in folk.js). Whoever is given another one wears the nearest of these.
+const CUT={tunic:'men',exomis:'men',himation:'men',peplos:'women',chiton:'women'},missed=new Set();
 /**
  * folk: the loaded people. who: {seed, sex, age, dress, bare, hat, tall, cloth, border, hair, skin, head, festive, worn, slave}
  * worn: 0 is new, 1 has been washed, patched and sat in for years.
@@ -94,11 +96,13 @@ export function makeLook(folk,who){
   const r=random(who.seed),sex=who.sex??(r(1)<.36?'women':'men'),woman=sex==='women';
   const age=who.age??(woman?(r(2)<.16?'elder':'adult'):r(2)<.2?'elder':r(2)<.42?'youth':'adult');
   const child=age==='child',elder=age==='elder',beard=!woman&&(age==='adult'||elder);
-  const dress=woman?'peplos':who.dress??(child||age==='youth'&&r(3)<.7||r(3)<.42?'tunic':'himation');
+  // A cloak is a himation. A garment nobody has cut would stop the drawing of everybody.
+  const dress=woman?'peplos':who.dress==='cloak'?'himation':who.dress??(child||age==='youth'&&r(3)<.7||r(3)<.42?'tunic':'himation');
   // How it is worn. The exomis is a tunic pinned on one shoulder; the linen chiton came from Ionia
   // (Herodotos 5.87-88) and hung beside the woollen peplos in many chests.
   let garment=who.garment??(woman?(r(41)<.76?'peplos':'chiton'):dress==='tunic'&&who.bare?'exomis':dress);
   if(garment==='chiton'&&who.wears?.includes('veil'))garment='peplos';
+  if(CUT[garment]!==(woman?'women':'men')){if(!missed.has(garment)){missed.add(garment);console.warn('nobody has cut a '+garment+' for '+sex)}garment=woman?'peplos':child||dress==='tunic'?'tunic':'himation'}
   const work=!who.rich&&!!(who.bare||who.slave||dress==='tunic'&&!child&&r(5)<.55),[set,worn]=chest(r,{woman,work,slave:who.slave,linen:garment==='chiton',rich:who.rich,festive:who.festive}),[a,b]=set[Math.floor(r(6)*set.length)];
   const shade=.86+.22*r(7),A=rgb(who.cloth??a).map(v=>v*shade),B=who.slave?A.map(v=>v*.94):rgb(who.border??b);
   const hair=rgb(who.hair??(elder?0x5d5650:hairs[Math.floor(r(8)*hairs.length)])),own=folk.report[woman?'woman_a':'man_a'].skin;
@@ -136,8 +140,10 @@ export function makeLook(folk,who){
     tied=who.tied!==undefined?who.tied:woman&&!cap&&!veil&&style==='knot'&&who.comb===undefined&&(who.rich||who.festive||worn<.15)&&r(47)<.42?'stephane':null,
     chin=who.chin!==undefined?who.chin:woman||child?null:bearding({age,dark,east,hair:style},r),kin=[...own_,COMBED[style]+64*(BEARDS[chin]??0)];
   const names=['body-'+sex,'bust-'+sex,'kin-'+sex,garment,who.trousers&&'scythian',cap&&'cloth-'+(who.veiled??(age==='elder'&&r(37)<.4||r(37)<.10?'mantle':r(38)<.52?'bag':'kerchief')),tied&&'cloth-'+tied,'hair-'+sex,chin&&'beard-men',shod&&'sandals-'+sex];
-  return {sex,age,dress,garment,tall,shod,row,kin,over,broad:child?.98:.95+.12*r(33),skull:child?1.30-.15*(tall-.6)/.12:.985+.03*r(34),
+  return {sex,age,dress,garment,tall,shod,row,kin,over,broad:who.broad??(child?.98:.95+.12*r(33)),skull:child?1.30-.15*(tall-.6)/.12:.985+.03*r(34),
     stoop:elder?.10+.12*r(35):child?0:.02*r(35),
     parts:names.map(n=>n&&folk.part(n)).filter(Boolean),whole:folk.part('whole-'+garment),
     things:wears.map(n=>folk.thing(n,sex)).filter(Boolean)};
 }
+
+export {dames,men as gents};

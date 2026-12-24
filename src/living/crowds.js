@@ -3,7 +3,7 @@ import {createCityGround} from '../world/city-ground.js';
 import {reservedBy,nearestFree} from '../data/reserved-ground.js';
 import {promX,promZ} from '../world/summit-paving.js';
 import {sacredPottery} from '../city/sacred-way.js';
-import {aiakeionApproach,marketPitches,marketObstacles,marketAnimals,wayMarkers,counterObstacles,counterBounds,stripedObstacles,tableBounds} from '../city/market-pitches.js';
+import {aiakeionApproach,marketPitches,marketObstacles,marketAnimals,wayMarkers,counterObstacles,counterCheeks,counterBounds,stripedObstacles,tableBounds} from '../city/market-pitches.js';
 import {kerameikosFurnishings} from '../city/kerameikos-plots.js';
 import {festivalObstacles} from '../arch/festival-stalls.js';
 import {festivalArbors} from '../arch/grape-trellis.js';
@@ -1768,6 +1768,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
   const forecourt=walkableRoots.livingProps?.getObjectByName?.('athens-plaza-edge-and-sanctuary-props');
   const landmarks=walkableRoots.livingProps?.getObjectByName?.('athens-iconic-civic-sacred-landmarks');
   group.userData.streetObstacleColliders = {
+    cheeks:counterCheeks,
     stoneObstacles:['peripatos-south-slope-terrace','athens-road-milestones'].flatMap(
       name=>walkableRoots.roads?.getObjectByName?.(name)?.userData.stoneObstacles??[]
     ).concat(walkableRoots.monuments?.userData?.gatewayStairs?.obstacles??[],
@@ -4240,7 +4241,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
 
       // --- 10 Acropolis Summit foreground worshippers (6 figures — 100% FULL-BODY IN FRAME around Promachos & brazier!) ---
       // Hebe offering a libation right beside the burning Promachos tripod brazier (-96.2, -35.8)!
-      { zone: 'acropolis', resident: 'phila', hi: 4, x: -95.2, z: -37.1, yaw: -0.58, sc: 1.02, stride: 0.0, ph: 0.55, chiton: 0xd8ccb6, him: 0x8f744c, skin: 0xd4a682, hair: 0x1d1511 },
+      { zone: 'acropolis', resident: 'phila', hi: 4, x: -95.35, z: -36.5, yaw: -0.58, sc: 1.02, stride: 0.0, ph: 0.55, chiton: 0xd8ccb6, him: 0x8f744c, skin: 0xd4a682, hair: 0x1d1511 },
       // Conversing worshipper group left of Athena Promachos stepped plinth (cleanly spaced so ZERO aligned heads on left of `P06`!)
       { zone: 'acropolis', hi: 0, x: -98.8, z: -36.5, yaw:  2.10, sc: 1.02, stride: 0.0, ph: 1.85, chiton: 0xd0c4ae, him: 0x7a4840, skin: 0xc69470, hair: 0x383029 },
       { zone: 'acropolis', hi: 3, x: -95.2, z: -40.8, yaw:  0.48, sc: 1.00, stride: 0.0, ph: 2.95, chiton: 0xd4c8b2, him: 0x495a68, skin: 0xcb9b77, hair: 0x221812 },

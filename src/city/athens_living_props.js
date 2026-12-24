@@ -4,6 +4,7 @@ import {standable} from '../world/ground.js';
 import {reservedBy} from '../data/reserved-ground.js';
 import {carryRole} from '../core/roles.js';
 import {declareRole} from '../core/roles.js';
+import {grows,hangFruit} from '../plants/year.js';
 import {declareFinish,IRON} from '../materials/finish.js';
 import {altarSeatY,courtKerbs,courtOval,courtRim,festivalAltar,festivalJars,festivalPaths,festivalSeats} from '../arch/dionysos-stone.js';
 import {middle,species} from '../plants/species.js';
@@ -31,7 +32,7 @@ import {floristShade,floristShelves,flowerContainer,floristBasket,floorBasket,ti
 import {flowerDisplay,flowerVessels,agoraUrnSprays} from '../living/garland-stall.js';
 import {twelveGodsBasin} from '../arch/twelve-gods.js';
 import {addForecourtAltars,forecourtIncense} from './forecourt-altars.js';
-import {fountainHouses,mintCrossingHerm,kollytosHerm,northTripodsHerm,southTripodsHerm,agoraSeats,southernSeats,theatreSeats,civicSeats,civicBasins,publicWells} from './civic-fixtures.js';
+import {fountainHouses,mintCrossingHerm,kollytosHerm,northTripodsHerm,southTripodsHerm,agoraSeats,southernSeats,theatreSeats,civicSeats,civicBasins,washingBasins,publicWells} from './civic-fixtures.js';
 import {noticeUV,publicNotices} from './civic-notices.js';
 import {publicSpring} from '../arch/public-spring.js';
 import {addPublicWells,turnedBasin,springMouths,springSpouts,springFlow} from './civic-water.js';
@@ -635,7 +636,7 @@ function createCalmWaterMaterial(shallowHex = 0x263b3e, deepHex = 0x152528, roug
 // Both renderers sample the vineyard's serrated leaves and veins.
 // A node-only opacity mask leaves solid rectangles on the GL trellises.
 export function createGrapeVineLeafMaterial() {
-  return declareFinish(new THREE.MeshStandardNodeMaterial({
+  return declareFinish(grows(new THREE.MeshStandardNodeMaterial({
     name: 'athens-botanical-grape-leaf-tsl',
     color: middle(species.vine.leaf),
     map: grapeLeafMap(),
@@ -643,7 +644,7 @@ export function createGrapeVineLeafMaterial() {
     metalness: 0.0,
     side: THREE.DoubleSide,
     alphaTest: 0.35,
-  }),{kind:'leaf',vine:true});
+  }),'vine'),{kind:'leaf',vine:true});
 }
 
 /** Weathered oak stave + dark iron hoop TSL material for Poly Haven Barrel_01.glb. */
@@ -1760,7 +1761,7 @@ function buildUrbanCivicProps(dyers,ground,roads,propPools,marketGround) {
 
   const pithosSpots = [];
   const extraAmphSpots = [];
-  const agoraAmphorae=[];
+  const agoraAmphorae=[],sellers=[...marketPitches().stalls,...stripedStalls,...agoraCounters,...potteryTables];
   const addJarCluster = (cx, cz, nPithoi, nAmph, fixedFeet=false) => {
     for (let k = 0; k < nPithoi; k++) {
       const a = (k / Math.max(1, nPithoi)) * Math.PI * 2 + rnd() * 0.6;
@@ -1776,6 +1777,8 @@ function buildUrbanCivicProps(dyers,ground,roads,propPools,marketGround) {
       // Preserve the seeded sequence for every later street. Use the
       // turned storage jars and handled forms already in the market.
       const {jars,handled}=fitAgoraJars(pithosSpots.splice(-nPithoi),extraAmphSpots.splice(-nAmph),marketGround);
+      // Stock stands by the stall it belongs to. A group that the seed threw onto the open square is left out.
+      if(!sellers.some(s=>Math.hypot(s.x-cx,s.z-cz)<7.5))return;
       propPools.barrels.push(...jars);
       agoraAmphorae.push(...handled);
     }
@@ -1987,7 +1990,7 @@ function buildUrbanCivicProps(dyers,ground,roads,propPools,marketGround) {
     // two neighbours stand by the Royal Stoa itself (agora-stoa-terrace.js).
     [-379.8, -499.6, 1.72, 'antiochis'], [-380.8, -494.9, 1.78, 'leontis'], [-388, -474, 1.75, 'leontis'], [-386, -464, 1.75, 'antiochis'],
     [-378.6, -501.2, 1.88, 'leontis'], [-370.1, -481.1, 0.42, 'antiochis'], [-356, -462, -0.35, 'antiochis'], [-344, -474, 0.55, 'leontis'],
-    // By the Council House, which had a copy of the decree on first fruits.
+    // By the Council House, which kept the lists of the first fruits (IG I³ 78). A copy of the decree here is a guess.
     [-396, -418, 1.65, 'firstFruits'], [-398, -406, 1.68, 'antiochis'], [-352, -342, 0.25, 'leontis'], [-305, -298, 0.02, 'antiochis'],
     // The fallen of two tribes, on the road through the public cemetery.
     ...roadsideMarkers.map((p,i)=>[...p,i%2?'kekropis':'erechtheis']),
@@ -2184,13 +2187,7 @@ function buildAgoraPlazaEdgeAndSanctuaryProps(propPools,marketGround) {
   const {body:basinGeo,surface:waterDiskGeo}=turnedBasin(true);
   const waterMat=createCalmWaterMaterial(0x283e42,0x16262a,.20);
   const bowlStone=marbleMaterial({variant:'pentelic',vertexColors:true,weatheredTrim:true});
-  const basinSpots = [
-    [-135, -24], [-135, -18],            // Flanking Propylaea monumental entrance (Batch 1 P2!)
-    [-124, -26], [-86, -30], [-36, -30], // Acropolis Propylaea & Parthenon entrances (V2!)
-    [-374.5, -478.0],                    // Agora Stoa of Zeus steps
-    [94, 144], [110, 152],               // Sanctuary & Theatre of Dionysus (V6!)
-    [-742, -756],
-  ];
+  const basinSpots = washingBasins;
   const basinIM = new THREE.InstancedMesh(basinGeo, bowlStone, basinSpots.length);
   const waterIM = new THREE.InstancedMesh(waterDiskGeo, waterMat, basinSpots.length);
   basinIM.name='civic:washing-basins';
@@ -2846,7 +2843,7 @@ function buildDionysianSanctuaryOverhaul(propPools,paved) {
   const terraPithos=firedClay(0xb8623d);
 
   const grapeMat=new THREE.MeshStandardNodeMaterial({vertexColors:true,roughness:.58});
-  grapeMat.name='festival-grapes';
+  hangFruit(grapeMat,'vine').name='festival-grapes';
 
   const dummy = new THREE.Object3D();
   // The four posts, vine canes and hanging fruit use the same
@@ -3312,7 +3309,7 @@ function buildAgoraLushFlowerStallAndPlanters(propPools,marketGround) {
   const canopyMat = createWovenCanvasMaterial({ animateBreeze: true, sssGain: 1.0 });
 
   const shrubMat = new THREE.MeshStandardNodeMaterial({ vertexColors:true, roughness:.82, side:THREE.DoubleSide });
-  const grapeMat = new THREE.MeshStandardNodeMaterial({color:0xffffff,vertexColors:true,roughness:.58,metalness:0});
+  const grapeMat = hangFruit(new THREE.MeshStandardNodeMaterial({color:0xffffff,vertexColors:true,roughness:.58,metalness:0}),'vine');
 
   const dummy = new THREE.Object3D();
 
@@ -4541,7 +4538,7 @@ function buildStreetClutter(rootGroup, ground, animals, herds) {
               side: THREE.DoubleSide,
             });
             gMat.name = `ilissos-pasture-grass-${mi}`;
-            declareFinish(gMat, { kind: 'leaf' });
+            grows(declareFinish(gMat, { kind: 'leaf' }),'grass');
             const gTex = rawM?.map ? texture(rawM.map) : vec4(vec3(0.28, 0.28, 0.16), float(1.0));
             const gLuma = gTex.r.mul(0.30).add(gTex.g.mul(0.59)).add(gTex.b.mul(0.11));
             const warmPasture = vec3(gLuma.mul(1.22), gLuma.mul(1.24), gLuma.mul(0.76));

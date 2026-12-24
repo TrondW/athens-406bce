@@ -3,6 +3,7 @@
 // settings and saved progress. The city itself knows nothing about it. The
 // page calls update() each frame after the walker has moved, and key() and
 // pad() for input that belongs to this layer.
+import {hearthSmoke} from '../world/hearth-smoke.js';
 import {goOn} from '../core/lost-picture.js';
 import {session} from '../core/session.js';
 import * as THREE from 'three/webgpu';
@@ -12,24 +13,26 @@ import {loadSettings,saveSettings,loadVisit,saveVisit,defaults} from './settings
 import {Wayfinder,Trail} from './wayfinder.js';
 import {PhotoMode} from './photo.js';
 import {TouchControls} from './touch.js';
-import {controlsPage,keyName} from '../game/hero-controls.js';
+import {controlsPage,keyName,hands,meaning} from '../game/hero-controls.js';
 import {Moments} from './moments.js';
-import {openingWords} from './threshold.js';
+import {LookAbout} from './look-about.js';
+import {Coach} from './coach.js';
+import * as saves from './saves.js';
+import {book} from '../life/hud/pages.js';
+import {dayLine} from '../life/hud/moon.js';
+import {cue} from '../life/hud/cues.js';
+import {may,stays,survey,screen,AIR,titleHere} from '../life/hud/priority.js';
+import {onPlot} from '../world/home-site.js';
+import {opening,seasons,tale} from './threshold.js';
+import {date,slot,yearLine} from '../life/calendar.js';
+import {outdoors} from '../living/outdoors.js';
 import {ATTIC_WALK_LIMITS} from '../geo/attic-coast.js';
 import {queryNearestRoad} from '../city/athens_master_plan.js';
 import {load as loadGame} from '../game/save.js';
 
-// Build an element: h('button.big',{onclick},'text',child…)
-export function h(spec,props,...kids){
-  const [tag,...cls]=spec.split('.'),el=document.createElement(tag||'div');
-  if(cls.length)el.className=cls.join(' ');
-  for(const [k,v] of Object.entries(props??{})){
-    if(v==null||v===false)continue;
-    if(k.startsWith('on')||k in el&&k!=='list'&&typeof v!=='string')el[k]=v;else el.setAttribute(k,v===true?'':v);
-  }
-  for(const c of kids.flat())if(c!=null&&c!==false)el.append(c);
-  return el;
-}
+import {h} from './h.js';
+import {SoftLens} from './soft-lens.js';
+export {h};
 const mark=kind=>h('i.mark.'+kind,{role:'img','aria-label':kind});
 const key=k=>h('kbd',null,keyName(k));
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -41,7 +44,9 @@ export const partOfDay=x=>x<4.6?'Night':x<6.6?'Dawn':x<11?'Morning':x<14.5?'Midd
 
 // The title looks at the Dipylon from the tombs outside it. The loading
 // picture is taken from the same place, so the city appears to wake up.
-export const titleShot={eye:[-700,6,-820],target:[-560,12,-660],fov:50,hour:17.6};
+export const titleShot={eye:[-560,8,60],target:[-60,2,-142],fov:28,hour:18.55};
+// The title looks over the roofs from the western hill, half a mile from the gate. A walk begins with a short drop at the gate itself.
+const arrival={eye:[-727.5,7.5,-831.5],target:[-640,7,-745],fov:46};
 export const landing=[-716,-820,Math.atan2(-44,-45),.045];
 
 const hosts={'ascsa.edu.gr':'American School of Classical Studies at Athens','agathe.gr':'Athenian Agora Excavations','ysma.gr':'Acropolis Restoration Service',
@@ -57,16 +62,18 @@ export function sourceName({title='',url=''}){
   return (hosts[host]??host)+(doc?', document '+doc:'')+(page?', page '+page:'');
 }
 
+// The days that stand for the seasons of the settings: bare vines, snow on Hymettos, the flowers of March.
+const years={autumn:slot('Maimakterion',6),winter:slot('Gamelion',18),spring:slot('Elaphebolion',12)};
 export class Experience{
   constructor({engine,walker,audio,story,map,weather,collision,visit,setTime,getHour,loadingEl,toggleTools}){
     Object.assign(this,{engine,walker,audio,story,map,weather,collision,visiting:visit,setTime,getHour,loadingEl,toggleTools});
     this.settings=loadSettings();
     this.saved=loadVisit(ATTIC_WALK_LIMITS);
     this.found=new Set(this.saved.found);this.read=new Set(this.saved.read);this.walked=new Set(this.saved.walked);
-    this.mode=null;               // title · opening · menu · photo · view · game, or null while walking
+    this.mode=null;               // title · opening · menu · photo · view · game · choice, or null while walking
     this.game=null;               // the story (src/game/story-mode.js), once somebody chooses it
     this.visible=true;this.here=null;this.near=null;this.tour=null;this.trail=null;
-    this.lessons={};this.named=new Map();this.t=0;this.slow=0;this.saveIn=4;
+    this.named=new Map();this.t=0;this.slow=0;this.saveIn=4;
     this._v=new THREE.Vector3();this._q=new THREE.Quaternion();this._m=new THREE.Matrix4();
     // A way is asked of what stands still. People, carts and beasts will have
     // moved on, and asking each of them at every step took most of a minute.
@@ -95,7 +102,10 @@ export class Experience{
     this._build();
     this.photo=new PhotoMode(this);
     this.touch=new TouchControls(this);
-    this.moments=new Moments(this);
+    this.moments=new Moments(this);this.about=new LookAbout(this);this.coach=new Coach(this);
+    addEventListener('mousemove',e=>{if(!walker.pointerLocked&&Math.abs(e.movementX)+Math.abs(e.movementY)>2)this.navTill=this.t+3.2});
+    // ▼ on the gamepad opens the choice; the view from above is reached with the mouse.
+    if(walker.toggle){const own=walker.toggle.bind(walker);walker.toggle=()=>{if(this.visiting&&walker.active&&walker.activeInputDevice==='gamepad'){this.moments.choosing?this.moments.endChoice():this.moments.choose();return}own()}}
     this.applySettings();
     // Drawn for the walk as well as the ordinary visit, so old links gain it.
     this.root.hidden=true;
@@ -111,7 +121,7 @@ export class Experience{
   _build(){
     const q=this;
     this.compass=h('div.compass',{'aria-hidden':'true'});
-    this.points=['N','NE','E','SE','S','SW','W','NW'].map((t,i)=>{const el=h('span'+(i%2?'.minor':''),null,t);this.compass.append(el);return {el,angle:i*Math.PI/4,shown:null}});
+    this.places=visitable;this.points=['N','NE','E','SE','S','SW','W','NW'].map((t,i)=>{const el=h('span'+(i%2?'.minor':''),null,t);this.compass.append(el);return {el,angle:i*Math.PI/4,shown:null}});
     this.compassGoal={el:h('b'),angle:0,shown:null};this.compass.append(this.compassGoal.el);
     this.goal=h('div.goal',{hidden:true,'aria-hidden':'true'},h('i'),this.goalText=h('span'));
     this.arrival=h('div.arrival',{hidden:true,role:'status'});
@@ -127,7 +137,8 @@ export class Experience{
     this.nav=h('nav.bar',{'aria-label':'Exploration'},
       h('button',{onclick:()=>q.map.open?.(),title:'Map'},key('N'),'Map'),
       h('button.free-only',{onclick:()=>q.openMenu('walks'),title:'Guided walks'},key('O'),'Walks'),
-      h('button.story-only',{onclick:()=>q.openMenu('journal'),title:'Journal'},key('J'),'Journal'),
+      h('button.story-only',{onclick:()=>q.game?.life.key('KeyI'),title:'What he has with him'},key('I'),'Satchel'),
+      h('button.story-only',{onclick:()=>q.openMenu('book'),title:'Journal'},key('J'),'Journal'),
       h('button',{onclick:()=>q.openMenu(),title:'Menu'},key('Esc'),'Menu'));
     this.root=h('div.xp',{id:'xp'},this.compass,this.goal,this.nav,this.arrival,this.card,this.hint,this.sound,this.label,this.toastEl,this.caption,this.veil,this.menu,this.title);
     document.body.append(this.root);
@@ -137,13 +148,13 @@ export class Experience{
   // ---- settings ----
   applySettings(){
     const s=this.settings,w=this.walker,e=this.engine,b=document.body;
-    b.style.setProperty('--words',s.text);
-    b.classList.toggle('strong',s.contrast);b.classList.toggle('still',s.motion==='off');
+    b.style.setProperty('--words',s.text);b.style.setProperty('--said',s.said);b.classList.toggle('safe',s.safe);this.map.dirty=true;
+    b.classList.toggle('strong',s.contrast);b.classList.toggle('large',s.text>1.3);b.classList.toggle('plain-font',s.font==='plain');b.classList.toggle('one-hand',s.hand!=='both');b.classList.toggle('left-hand',s.hand==='left');b.classList.toggle('still',s.motion==='off');
     if(this.visiting||localStorage.getItem('athens.settings.1')){
       w.reducedMotion=s.motion==='off'?true:null;
       w.headMotion=s.motion==='full'?1:.45;
       w.baseFov=s.fov;w.sprintFov=s.fov+2.5;w._currentFov=s.fov;
-      w.lookScale=s.look;w.invertY=s.invertY;
+      w.invertY=s.invertY;if(s.arm&&Number.isFinite(w._desiredArmDist))w._desiredArmDist=Math.max(w._armMin??0,Math.min(w._armMax??9,s.arm));
     }
     this.audio.setMix?.({master:s.volume,ambience:s.ambience,voices:s.voices,steps:s.steps,music:s.music});
     this.sound.hidden=!s.captions;
@@ -157,10 +168,11 @@ export class Experience{
       }
     }
   }
-  resized(){this._fit?.()}
+  resized(){this._fit?.();this._w=null}
   set(k,v){
     this.settings[k]=v;saveSettings(this.settings);
     if(k==='people'){this.save();location.reload();return}
+    if(k==='year')return void this._year();
     this.applySettings();
     if(k==='fov'&&this.mode!=='photo'){this.engine.camera.fov=v;this.engine.camera.updateProjectionMatrix()}
   }
@@ -193,57 +205,96 @@ export class Experience{
     const game=loadGame(),s=this.saved,at=s.at,walk=s.walk&&walks.find(w=>w.id===s.walk.id);
     const begin=()=>this.begin();
     this.title.replaceChildren(h('div.title-actions',null,
-      game.begun&&h('button.primary',{onclick:()=>this.playStory('continue')},...(game.done?.includes('bier')?['Walk on in the city',h('small',null,'The story is told. Myrto’s door is open')]:['Continue the story',h('small',null,storyPlace(game))])),
-      h('button'+(game.begun?'':'.primary'),{onclick:()=>game.begun?this.playStory('acts'):this.playStory('begin')},'Story',h('small',null,game.begun?'Choose an act, or begin again':'The Meal Tub. A rower comes home from the battle')),
-      h('button',{onclick:()=>at?this.resume():begin()},'Free roam',h('small',null,at?(at.place?'Near '+at.place:'Where you left off')+' · '+clock(at.hour)+(walk?' · '+walk.name:''):'Go where you like, from the Dipylon Gate')),
-      h('div.title-row',null,h('button',{onclick:()=>this.openMenu('walks')},'Guided walks'),h('button',{onclick:()=>this.photoVisit()},'Photo')),
-      h('div.title-row.minor',null,h('button',{onclick:()=>this.openMenu('settings')},'Settings'),h('button',{onclick:()=>this.openMenu('about')},'What is known, what is invented')),
-    ),h('p.title-foot',null,'Sound on is best. Move with ',key('W'),key('A'),key('S'),key('D'),' and look with the mouse, a gamepad, or your thumbs.'));
-    this.title.hidden=false;
+      game.begun&&h('button.primary',{onclick:()=>this.playStory('continue')},'Continue',h('small',null,saves.where(game))),
+      h('button'+(game.begun?'':'.primary'),{onclick:()=>this.newStory()},'New story',h('small',null,'The Meal Tub. A rower comes home from the battle')),
+      h('button',{onclick:()=>at?this.resume():begin()},'Walk freely',h('small',null,'Free roam. '+(at?(at.place?'Near '+at.place:'Where you left off')+(walk?', on “'+walk.name+'”':''):'The whole city, and nobody waiting'))),
+      h('button',{onclick:()=>this.openMenu('settings')},'Settings'),
+      h('div.title-row.minor',null,game.begun&&h('button',{onclick:()=>this.openMenu('saves')},'Saved stories'),h('button',{onclick:()=>this.openMenu('walks')},'Guided walks'),h('button',{onclick:()=>this.photoVisit()},'Photographs'),h('button',{onclick:()=>this.openMenu('about')},'What is known')),
+    ),h('p.title-foot',null,'Sound on is best. Keys and mouse, a gamepad, or two thumbs.'));
+    // A story chosen while the city was loading goes on from here. The title does not come back.
+    const early=window.__THRESHOLD,choice=goOn()??early?.choice,on=/^story(:continue)?$/.test(choice??'');
+    this.title.hidden=on;
     this.loadingEl.classList.add('ready');
-    document.body.classList.add('at-title');
-    this.title.querySelector('button').focus({preventScroll:true});
+    document.body.classList.add('at-title');session.leisure=true;
+    if(!on)this.title.querySelector('button').focus({preventScroll:true});
     // A choice made while the city was loading is carried out now.
-    const early=window.__THRESHOLD,choice=goOn()??early?.choice;early?.remove();
-    if(!choice)return;
+    if(on){this.cover=early;return void this._goOn(choice==='story'?'begin':'continue',early)}
+    early?.remove();if(!choice)return;
     if(choice==='begin')this.begin(performance.now()-early.said);
     else if(choice==='resume'&&at)this.resume();
-    else if(choice==='story')this.playStory('begin',performance.now()-early.said);
     else if(choice.startsWith('story:'))this.playStory(choice.slice(6));
     else if(choice==='photo')this.photoVisit();
     else if(choice.startsWith('walk:'))this.startWalk(walks.find(w=>w.id===choice.slice(5))??walks[0]);
     else this.openMenu(choice);
   }
+  // The sentence that stands there is read to its end, and then the counting begins.
+  async _goOn(how,early){
+    const said=early?performance.now()-early.said:0,left=how==='begin'?4300-said:0;
+    if(early&&left>0)await new Promise(r=>setTimeout(r,left));
+    return this.playStory(how,early?Math.max(said,4300):0);
+  }
+  _uncover(){this.cover?.remove();this.cover=null}
   // The story's own code is fetched here and nowhere else.
   async playStory(how,read=0){
     document.body.classList.add('fetching');
+    // From here on it is dark until the first card: the title is not seen again.
+    if(how==='begin'&&this.mode==='title'&&!this.cover){const root=h('div.xp.early.dark',null,tale()),t0=performance.now();document.body.append(root);this.cover=root;read=()=>performance.now()-t0}
     try{const {Story}=await import('../game/story-mode.js');this.game??=new Story(this)}
-    catch(e){console.warn('[athens] the story could not be opened',e);this.toast('The story could not be opened. Check the connection and try again.');return}
+    catch(e){console.warn('[athens] the story could not be opened',e);this._uncover();if(this.mode==='title')this.title.hidden=false;this.toast('The story could not be opened. Check the connection and try again.');return}
     finally{document.body.classList.remove('fetching')}
     if(how==='acts')return this.openMenu('story');
-    if(this.mode==='title')this._leaveTitle();
+    if(how==='begin')saves.keep();
+    if(this.mode==='title')this._leaveTitle(true);
     this.mode=null;
-    if(how==='continue')this.game.resume();else this.game.begin(1,{read});
+    if(how==='continue')this._resumed();else this.game.begin(1,{read:typeof read==='function'?read():read});
+    this._uncover();
+  }
+  // A story that is under way is not thrown away for a new one.
+  newStory(){if(loadGame().begun&&saves.list().every(s=>!s.empty))return this.askFresh();return this.playStory('begin')}
+  /** Nowhere to keep the last story: ask here on the title. The page of saved stories is one press away. */
+  askFresh(){
+    const b=[...this.title.querySelectorAll('button')].find(b=>b.firstChild?.textContent==='New story'||b.dataset.fresh);if(!b)return this.openMenu('saves');
+    if(b.dataset.fresh)return this.playStory('begin');
+    b.dataset.fresh='1';b.replaceChildren('New story, and give up the last one',h('small',null,'All three places are full. Press again, or make room under Saved stories'));
+  }
+  // After a break of a day: what happened last, in three sentences.
+  _resumed(){
+    const g=this.game;g.resume();const seen=g.state.life?.plug?.hud?.seen??0;
+    if(!seen||Date.now()-seen<8*3600e3)return;
+    const hud=g.life.byId.get('hud'),lines=hud?.lastTime?.(g.life)??[];
+    if(lines.length){g.busy('card');g.cards([{small:'Last time',text:lines.join(' ')}],()=>g.showTask(true))}
   }
   photoVisit(){
     this._leaveTitle();this.mode=null;const at=this.saved.at;if(at)this.setTime(at.hour);
     this.travel(at?[at.x,at.z,at.yaw,at.pitch]:landing);this.photo.open();
   }
   // E, or X on a gamepad: the story's people come before doors.
-  interact(){return !!this.game?.interact()}
-  _leaveTitle(){
-    this.title.hidden=true;document.body.classList.remove('at-title');
+  // What E does here is weighed in moments.js; only doors come back to the page.
+  interact(){return false}
+  // The time of year for whoever walks without a story, which has its own
+  // calendar. Another sun and another land come only while the veil is down.
+  async _year(){
+    if(!this.visiting||this.game?.on)return;
+    const {showDay,dayShown}=await import('../world/seasons.js'),at=years[this.settings.year];if(this.game?.on)return;
+    const d=at===undefined?null:date(at);if(dayShown()===(d?.slot??-1))return;
+    this.veil.hidden=false;this.veil.classList.remove('lift');this.veilTime=0;this.steady=0;
+    showDay(this.engine,d);
+  }
+  _leaveTitle(story=false){
+    if(!story)this._year();
+    this.supper?.mesh.removeFromParent();this.supper=null;
+    this.title.hidden=true;document.body.classList.remove('at-title');session.leisure=false;
     this.loadingEl.classList.add('gone');
     setTimeout(()=>{this.loadingEl.style.display='none'},1300);
   }
   begin(read=0){
-    this._leaveTitle();this.mode='opening';this.t=0;this.closed=null;
+    this._leaveTitle();this.mode='opening';this.t=0;this.closed=null;this.veil.hidden=false;this.veil.classList.remove('lift');this.veilTime=0;this.steady=0;
     this.audio.pluck?.(1);
     const still=this.settings.motion==='off';
-    this.openingTime=read>5000?(still?1:5.6):still?3.2:8.5;
+    this.openingTime=read>5000?(still?1:5.6):still?3.2:7;
     this.caption.classList.toggle('said',read>1000);
-    this.caption.replaceChildren(h('p',null,openingWords[0]),
-      h('p.later',null,openingWords[1]),
+    this.caption.replaceChildren(h('p',null,opening(this.settings.year)[0]),
+      h('p.later',null,opening()[1]),
       h('small',null,this.touch.on||matchMedia('(pointer:coarse)').matches?'Tap to go on':'Press any key to go on'));
     this.caption.hidden=false;
   }
@@ -252,7 +303,7 @@ export class Experience{
     const c=this.engine.camera;c.fov=this.walker.baseFov;c.updateProjectionMatrix();
     this.audio.pluck?.(4);
     this.walker.startView();
-    this.here=null;this._teach('move');
+    this.here=null;this._teach();
   }
   resume(){
     const at=this.saved.at;this._leaveTitle();this.mode=null;
@@ -260,7 +311,7 @@ export class Experience{
     this.travel([at.x,at.z,at.yaw,at.pitch]);
     this.walker.startView();
     const w=this.saved.walk;if(w){const walk=walks.find(v=>v.id===w.id);if(walk&&walk.stops[w.stop])this.startWalk(walk,w.stop,false)}
-    this._teach('map');
+    this._teach();
   }
 
   // Move at once behind a dark veil, and lift it when the new place is drawn.
@@ -268,7 +319,7 @@ export class Experience{
     const w=this.walker;
     this.stopStroll();this.trail=null;this.closeLabel();
     this.veil.hidden=false;this.veil.classList.remove('lift');this.veilTime=0;this.steady=0;
-    w.enterAt(x,z,yaw,pitch);
+    w.enterAt(x,z,yaw,pitch,true);
     this.here=null;this.bound=null;this.engine.camera.fov=w.baseFov;this.engine.camera.updateProjectionMatrix();
     if(this.tour?.state==='going')this._route();
   }
@@ -276,6 +327,13 @@ export class Experience{
 
   // ---- each frame ----
   update(dt){
+    this.placed=false;this._frame(dt);
+    // Whoever holds the lens now, it goes there and does not jump.
+    (this.lens??=new SoftLens(this.engine,{still:()=>this.settings.motion==='off',
+      hidden:()=>!['game','view',null].includes(this.mode??null)||!this.veil.hidden||!!this.game?.cardEl&&!this.game.cardEl.hidden,
+      open:(a,b)=>!(this.collision?.raycastCameraArm?.(a.x,a.y,a.z,b.x,b.y,b.z,.12)<.999)})).update(dt,this.placed&&this.engine.camera.position.equals(this._held));
+  }
+  _frame(dt){
     this.t+=dt;
     const w=this.walker,c=this.engine.camera;
     if(this.hourGoal!=null)this._easeHour(dt);
@@ -285,6 +343,7 @@ export class Experience{
       if(this.veilTime>.3&&(session.ready||this.veilTime>9)&&(this.steady>7||this.veilTime>2.6))this.veil.classList.add('lift');
       if(this.veil.classList.contains('lift')&&(this.veilOut=(this.veilOut??0)+dt)>.7){this.veil.hidden=true;this.veilOut=0}
     }
+    this._mouse();survey(this);
     const shown=this.visible&&!['title','opening','photo'].includes(this.mode)&&this.under!=='title'&&w.active&&!this.modal&&!this.map.isOpen&&!this.story.open;
     if(this._shown!==shown){this._shown=shown;this.root.classList.toggle('quiet',!shown)}
     if(this.mode==='title'||this.under==='title')return this._titleCamera(dt);
@@ -295,20 +354,57 @@ export class Experience{
     this.touch.update(dt);
     this._search();
     if(this.strolling)this._stroll(dt);
-    this.moments.update(dt);
+    this.moments.update(dt);this.about.update(dt);
     if(!shown)return;
-    this._compass();this._marker();
+    this._turning(dt);this._chrome();
+    if(this.compassOn)this._compass();this._marker();this._line();
+    if((this.lookIn=(this.lookIn??0)-dt)<=0){this.lookIn=.1;this.moments.notice()}
     if((this.slow-=dt)<=0){this.slow=.25;this._notice();}
-    if((this.saveIn-=dt)<=0){this.saveIn=5;this.save()}
-    // Under pointer lock the buttons cannot be reached, so they step back.
-    if(this._locked!==w.pointerLocked){this._locked=w.pointerLocked;this.nav.classList.toggle('faded',w.pointerLocked)}
+    if((this.saveIn-=dt)<=0){this.saveIn=5;this.save();const a=w._desiredArmDist;if(w.thirdPerson&&Number.isFinite(a)&&Math.abs(a-(this.armWas??a))>.05){this.settings.arm=+a.toFixed(2);saveSettings(this.settings)}this.armWas=a}
+  }
+  // Whatever opens over the city gives the mouse back as it found it.
+  _mouse(){
+    const w=this.walker,open=this.modal||this.map.isOpen||this.story.open;
+    if(open&&!this.wasOpen)this.hadMouse=!!this.lockedBefore;
+    else if(!open&&this.wasOpen&&this.hadMouse){this.hadMouse=false;if(!w.pointerLocked&&document.hasFocus())try{this.engine.renderer.domElement.requestPointerLock?.()?.catch?.(()=>{})}catch{}}
+    this.wasOpen=open;if(!open)this.lockedBefore=w.pointerLocked;
+  }
+  // The screen is empty as long as nothing is asked of it: the buttons come
+  // with the mouse, the compass with a question.
+  _chrome(){
+    const s=this.settings,g=this.game?.on?this.game:null;
+    const nav=this.touch.on||this.about.on||!this.walker.pointerLocked&&this.t<(this.navTill??0);
+    if(nav!==this.navOn){this.navOn=nav;this.nav.classList.toggle('away',!nav);this.root.classList.toggle('shade',!!nav||!!this.compassOn)}
+    const c=s.compass||this.about.on||!!this.tour||!!g?.way;
+    if(c!==this.compassOn){this.compassOn=c;this.compass.classList.toggle('away',!c);this.root.classList.toggle('shade',!!nav||c)}
+  }
+  // One hand on the keys: sideways also turns him, since nobody holds the mouse.
+  _turning(dt){
+    const w=this.walker;if(this.settings.hand==='both'||!w._codes)return;
+    const k=(w._codes.has('KeyA')?1:0)-(w._codes.has('KeyD')?1:0);if(k)w.yaw+=k*1.7*this.settings.look*dt;
+  }
+  // The guide line, for those who want one: a few marks on the ground ahead.
+  _line(){
+    const T=this.settings.guide?(this.game?.on?this.game.trail:this.trail):null,D=this.dots;
+    if(!T){if(D&&!D.el.hidden)D.el.hidden=true;return}
+    const d=D??(this.dots={el:this.root.appendChild(h('div.guide-line',{'aria-hidden':'true'})),all:null,at:[]});d.all??=Array.from({length:9},()=>d.el.appendChild(h('i')));d.el.hidden=false;
+    const w=this.walker.worldPos,c=this.engine.camera,o=this.engine.floatingOrigin;
+// The marks lie still on the ground, every 2.4 m of the way; he walks past them.
+    const here=T.locate(w.x,w.z,0),first=here.left%2.4,k=Math.floor(here.left/2.4);
+    if(k!==d.k||T!==d.of){d.k=k;d.of=T;for(let i=0;i<9;i++){const l=T.locate(w.x,w.z,first+i*2.4),p=d.at[i]??={x:0,y:0,z:0};p.x=l.x;p.z=l.z;p.y=this.walker._groundYAt(l.x,l.z)+.06}}
+    c.updateMatrixWorld();
+    for(let i=0;i<9;i++){
+      const el=d.all[i],p=d.at[i],[x,z]=o.worldToLocalXZ(p.x,p.z),n=this._v.set(x,p.y,z).project(c),on=n.z<1&&Math.abs(n.x)<1&&Math.abs(n.y)<1,far=(first+i*2.4)/21.6;
+      const seen=on?Math.max(0,Math.min(1,(1-far)*2.4,(first+i*2.4)/1.2)).toFixed(2):'0';if(el.seen!==seen)el.style.opacity=el.seen=seen;
+      if(on){const put='translate3d('+((n.x+1)*innerWidth/2).toFixed(1)+'px,'+((1-n.y)*innerHeight/2).toFixed(1)+'px,0) scale('+(1.15-far*.6).toFixed(2)+')';if(el.put!==put)el.style.transform=el.put=put}
+    }
   }
 
   _place(eye,target,fov){
     // A film's lens is not his own: nobody is thinned out for standing between it and him.
-    lookAway();
+    lookAway();this.placed=true;
     const c=this.engine.camera,o=this.engine.floatingOrigin,[x,z]=o.worldToLocalXZ(eye[0],eye[2]),[u,v]=o.worldToLocalXZ(target[0],target[2]);
-    c.position.set(x,eye[1],z);this._v.set(u,target[1],v);c.lookAt(this._v);
+    c.position.set(x,eye[1],z);(this._held??=c.position.clone()).copy(c.position);this._v.set(u,target[1],v);c.lookAt(this._v);
     if(Math.abs(c.fov-fov)>.001){c.fov=fov;c.updateProjectionMatrix()}
   }
   _titleView(t){
@@ -318,17 +414,39 @@ export class Experience{
     const a=k*1.6*(1-Math.cos(t*.07)),b=k*.5*(1-Math.cos(t*.11));
     return {eye:[eye[0]+a*.76,eye[1]+g[0]+b,eye[2]-a*.65],target:[target[0],target[1]+g[1],target[2]],fov};
   }
-  _titleCamera(){const v=this._titleView(this.t);this._place(v.eye,v.target,v.fov);this.titleTime=this.t}
+  // Supper is on: a dozen hearths between the lens and the rock. Gone with the title.
+  _titleSmoke(t){
+    if(!this.supper){
+      const g=(x,z)=>this.walker._groundYAt(x,z),[ex,,ez]=titleShot.eye,[tx,,tz]=titleShot.target,r=Math.hypot(tx-ex,tz-ez),u=(tx-ex)/r,v=(tz-ez)/r;
+      this.supper=hearthSmoke([[118,-22,.42],[150,6,.40],[176,-41,.38],[196,24,.36],[222,-12,.36],[236,48,.34],[262,-58,.32],[284,15,.32],[300,-30,.30],[322,42,.28],[346,-74,.28],[362,-6,.26]]
+        .map(([d,side,k],i)=>{const x=ex+u*d-v*side,z=ez+v*d+u*side;return [x,g(x,z)+6.2,z,24+(i*7)%5*4,9+(i*3)%4*1.6,k*1.75]}),'title smoke');
+      this.supper.u.tone.value.setRGB(.86,.74,.68);this.engine.addWorld(this.supper.mesh);
+    }
+    this.supper.update(t+40);
+  }
+  /** The lens as the walker has set it in this frame, behind him or in his eyes: where a film of an arrival has to end. */
+  _ownLens(){
+    const w=this.walker,c=this.engine.camera;
+    // Behind him or in his eyes: that is settled before the film, not after it.
+    if(!w._given&&!w.guided&&w.active)w.startView?.();w._atCut?.();const [x,z]=this.engine.floatingOrigin.localToWorldXZ(c.position.x,c.position.z),d=c.getWorldDirection(this._d??=this._v.clone());
+    return {eye:[x,c.position.y,z],d,fov:w.hero?.leads?c.fov:w.baseFov};
+  }
+  _titleCamera(){
+    // The story is fetched while the title stands, so that it begins at once.
+    if(this.t>1.5&&!this.ahead)this.ahead=Promise.all([import('../game/story-mode.js'),import('../game/story-shore.js')]).catch(()=>{});
+    this._titleSmoke(this.t);const v=this._titleView(this.t);this._place(v.eye,v.target,v.fov)}
   _openingCamera(dt){
     const w=this.walker,n=this.openingTime,still=this.settings.motion==='off';
-    const u=still?(this.t>.6?1:0):smooth((this.t-1.1)/(n-1.3));
-    const a=this._titleView(this.titleTime??0),eye=[w.worldPos.x,w.worldPos.y,w.worldPos.z],d=w.lookDir;
+    // Nothing moves behind the veil.
+    if(!this.veil.hidden&&!this.veil.classList.contains('lift')&&!still)this.t=Math.min(this.t,.9);
+    const u=still?(this.t>.6?1:0):smooth((this.t-1.1)/(n-1.3)),g=this._arrivalGround??=[arrival.eye,arrival.target].map(p=>w._groundYAt(p[0],p[2]));
+    const a={eye:[arrival.eye[0],arrival.eye[1]+g[0],arrival.eye[2]],target:[arrival.target[0],arrival.target[1]+g[1],arrival.target[2]],fov:arrival.fov},{eye,d,fov}=this._ownLens();
     // Down past the tombs and out over the road, then to standing height.
     const mix=(p,q,k)=>p+(q-p)*k,side=Math.sin(u*Math.PI)*2.2;
     const at=[mix(a.eye[0],eye[0],u)+side*.7,mix(a.eye[1],eye[1],smooth(Math.min(1,u*1.12))),mix(a.eye[2],eye[2],u)+side*.7];
     const reach=Math.hypot(a.target[0]-a.eye[0],a.target[1]-a.eye[1],a.target[2]-a.eye[2]);
     const l=[(a.target[0]-a.eye[0])/reach,(a.target[1]-a.eye[1])/reach,(a.target[2]-a.eye[2])/reach],dir=[mix(l[0],d.x,u),mix(l[1],d.y,u),mix(l[2],d.z,u)];
-    this._place(at,[at[0]+dir[0]*40,at[1]+dir[1]*40,at[2]+dir[2]*40],mix(a.fov,w.baseFov,u));
+    this._place(at,[at[0]+dir[0]*40,at[1]+dir[1]*40,at[2]+dir[2]*40],mix(a.fov,fov,u));
     if(this.t>=n)this._endOpening();
   }
   _easeHour(dt){
@@ -348,14 +466,19 @@ export class Experience{
     };
     for(const p of this.points)put(p,p.angle);
     const g=this.game?.on?this.game.way:this.target;
-    if(g){const p=this.walker.worldPos;put(this.compassGoal,Math.atan2(g.x-p.x,-(g.z-p.z)))}
+    if(g){
+      // Beside or behind him the mark waits at the end of the band, as an arrow to the side he has to turn to.
+      const p=this.walker.worldPos,q=this.compassGoal,a=Math.atan2(g.x-p.x,-(g.z-p.z)),off=wrap(a-heading),side=Math.abs(off)<.94?0:q.side&&Math.abs(off)>2.8?q.side:Math.sign(off);
+      if(side!==(q.side??0)){q.side=side;q.el.className=side?side<0?'left':'right':''}
+      if(!side)put(q,a);else if(q.shown!=='end'+side){q.shown='end'+side;q.el.style.opacity=1;q.el.style.transform='translateX('+side*width*.49+'px) translateX(-50%)'}
+    }
     else if(this.compassGoal.shown!==null){this.compassGoal.shown=null;this.compassGoal.el.style.opacity=0}
   }
 
   // The next point of the way, hung in the air at head height.
   _marker(){
-    const g=this.game?.on?null:this.target,w=this.walker.worldPos;let on=false;
-    if(g&&this.settings.markers){
+    const g=this.game?.on?(this.settings.guide?this.game.way:null):this.target,w=this.walker.worldPos;let on=false;
+    if(g&&(this.game?.on||this.settings.markers)){
       let at=g,left=Math.hypot(g.x-w.x,g.z-w.z);
       if(this.trail){const l=this.trail.locate(w.x,w.z,16);left=l.left+l.off;if(left>18)at=l;
         if(l.off>26&&this.t-(this.routedAt??0)>4)this._route()}
@@ -364,7 +487,7 @@ export class Experience{
       if(this._gx!==at.x||this._gz!==at.z){this._gx=at.x;this._gz=at.z;this._gy=this.walker._groundYAt(at.x,at.z)+2.1}
       c.updateMatrixWorld();const n=this._v.set(x,this._gy,z).project(c);
       if(n.z<1&&Math.abs(n.x)<.94&&Math.abs(n.y)<.8&&left>7){
-        on=true;this.goal.style.transform='translate('+((n.x+1)*50).toFixed(2)+'vw,'+((1-n.y)*50).toFixed(2)+'vh)';
+        on=true;const put='translate3d('+((n.x+1)*innerWidth/2).toFixed(1)+'px,'+((1-n.y)*innerHeight/2).toFixed(1)+'px,0)';if(put!==this._put){this._put=put;this.goal.style.transform=put}
         const text=far(left);if(this.goalText.textContent!==text)this.goalText.textContent=text;
       }
     }
@@ -381,14 +504,14 @@ export class Experience{
     const h=this.here;if(!best&&h&&Math.hypot(h.at[0]-x,h.at[1]-z)<h.r*1.15+4)best=h;
     this.near=best;
     this.game?.notice();this._voices(x,z);if(this.mode==='game')return;
-    this.moments.notice();
-    if(best!==this.here){
-      this.here=best;
-      if(best)this._arrive(best);
+    const title=this._title(best,x,z);
+    if(title!==this.here){
+      this.here=title;
+      if(title)this._arrive(title);
     }
     if(this.labelPlace&&Math.hypot(this.labelPlace.at[0]-x,this.labelPlace.at[1]-z)>this.labelPlace.r*1.4+22)this.closeLabel();
     if(this.tour)this._tourStep();
-    this._lessons();
+    this.coach.notice();
     if(!this.story.tracking&&this.story.storyEnabled&&this.visiting&&(this.story.stage!==0||Math.hypot(x-218,z-62)<70)&&!this._told){this._told=true;this.story.tracking=true}
     // Say when the city sounds are described in words.
     if(this.settings.captions){const t=this.audio.describe?.()??'';if(t!==this._heard){this._heard=t;this.sound.textContent=t;this.sound.classList.toggle('some',!!t)}}
@@ -406,23 +529,39 @@ export class Experience{
     const g=this.game,v=this.street,of=g?.on?g.state:null;
     // Another game, another clock.
     if(v.of!==of){v.of=of;v.free??=new Map();v.heard=of?g.heardBefore():v.free;v.times.clear();const t=v.now();v.rest=t+25;v.smallAt=t+100;if(v.until!==null){v.until=null;v.el.classList.add('out')}}
-    this.street.notice({x,z,hour:this.getHour(),people:globalThis.__FOLK?.life?.people??[],quiet:!!(this.modal||this.mode||this.map.isOpen||this.tour||!this.walker.active||!this.arrival.hidden||g?.on&&(g.holds.size||g.asideFor>0||g.hush||g.chase))});
+    this.street.notice({x,z,hour:this.getHour(),people:globalThis.__FOLK?.life?.people??[],quiet:!!(this.mode||this.tour||g?.on&&g.hush)||(survey(this).voice?!stays('note')||screen.arrival:!may('note'))});
+  }
+  /** Which name belongs on the screen here. In the great square first the square; what stands in it only when he stands at it. */
+  _title(best,x,z){
+    if(!best||this.tour||this.bound)return best;const sq=this._square??=visitable.find(p=>p.id==='agora');
+    return titleHere(best,sq,x,z,this.here,this.t-(this.named.get(sq.id)??-1e3));
   }
   _arrive(p){
     const first=!this.found.has(p.id);
     if(this.game?.hush)return;
     // One thing at a time: the name waits until the story has said its line.
-    if(this.game?.asideFor>0){clearTimeout(this._later);this._later=setTimeout(()=>{if(this.near===p&&this.visiting&&!this.modal&&!this.game?.holds.size)this._arrive(p)},(this.game.asideFor+.9)*1000);return}
+    if(this._own()){this.here=null;return}
+    const air=AIR-(this.t-(this.titledAt??-1e3));
+    if(air>0||!may('note',survey(this))){clearTimeout(this._later);this._later=setTimeout(()=>{if(this.here===p&&this.visiting)this._arrive(p)},Math.max(1,air,(this.game?.asideFor||0)+.9)*1000);return}
     // The guide's card already names the stop.
     if(this.tour?.state==='there'&&this._stop()===p){this.found.add(p.id);return}
     if(!first&&this.t-(this.named.get(p.id)??-1e3)<150)return;
-    this.named.set(p.id,this.t);
-    this.arrival.replaceChildren(h('small',{lang:'el'},p.greek),h('strong',null,p.name),h('span',null,p.date),
-      h('span.offer',null,this.touch.on?h('button',{onclick:()=>this.openLabel(p)},'Read the label'):[key(this.walker.activeInputDevice==='gamepad'?'▲':'L'),' Read the label']));
+    this.named.set(p.id,this.t);this.titledAt=this.t;
+    this.arrival.replaceChildren(h('small',{lang:'el'},p.greek),h('strong',null,p.name),h('span',null,p.date));
     this.arrival.hidden=false;this.arrival.classList.remove('out');void this.arrival.offsetWidth;this.arrival.classList.toggle('first',first);
     clearTimeout(this._arrivalTimer);
     this._arrivalTimer=setTimeout(()=>{this.arrival.classList.add('out');this._arrivalTimer=setTimeout(()=>{this.arrival.hidden=true},700)},first?6500:4200);
     if(first){this.found.add(p.id);this.audio.pluck?.(3);setTimeout(()=>this.audio.pluck?.(5),190);this.save()}
+  }
+  /** On his own ground nothing is a museum. */
+  _own(){const p=this.walker.worldPos;return !!this.game?.on&&onPlot(p.x,p.z,.4)}
+  /** Could he see this place from here? A wall in front of him hides it; its own walls do not. Asked again after a step or a second. */
+  sees(p){
+    const w=this.walker,{x,y,z}=w.worldPos,s=this.seen??={p:null,x:0,z:0,t:-9,ok:true};if(s.p===p&&this.t-s.t<1&&Math.hypot(x-s.x,z-s.z)<1)return s.ok;
+    const dx=p.at[0]-x,dz=p.at[1]-z,d=Math.hypot(dx,dz),far=Math.min(60,d-Math.max(12,(p.r??0)*.5));let ok=true;
+    // Up to where the place itself begins, towards something eight metres high there.
+    if(far>1&&this.collision?.raycastCameraArm){const k=far/d;ok=this.collision.raycastCameraArm(x,y,z,x+dx*k,y+(8-1.62)*k,z+dz*k,.04)>.985}
+    s.p=p;s.x=x;s.z=z;s.t=this.t;return s.ok=ok;
   }
   // The label for whatever is being looked at, or else for where we stand.
   labelFor(target){
@@ -472,29 +611,8 @@ export class Experience{
     clearTimeout(this._toastTimer);this._toastTimer=setTimeout(()=>{this.toastEl.hidden=true},seconds*1000);
   }
 
-  // ---- teaching the controls, once, by doing ----
-  _teach(id){if(this.settings.hints&&!this.lessons[id]&&this.visiting){this.lesson={id,since:this.t,x:this.walker.worldPos.x,z:this.walker.worldPos.z,yaw:this.walker.yaw};this._showLesson()}}
-  _showLesson(){
-    const l=this.lesson,pad=this.walker.activeInputDevice==='gamepad',touch=this.touch.on;
-    const words={
-      move:touch?['Slide your left thumb to walk']:pad?['Left stick to walk']:[key('W'),key('A'),key('S'),key('D'),' to walk'],
-      look:touch?['Slide your right thumb to look around']:pad?['Right stick to look around']:['Click, then move the mouse to look. ',key('Esc'),' frees it'],
-      run:touch?['Push further to run']:pad?['Hold ',key('LB'),' to run']:[key('Shift'),' to run, ',key('Space'),' to jump'],
-      map:touch?['The map takes you anywhere']:pad?[key('Start'),' for the map']:[key('N'),' for the map, ',key('O'),' for guided walks'],
-    }[l.id];
-    this.hint.replaceChildren(...words);this.hint.hidden=false;
-  }
-  _lessons(){
-    const l=this.lesson;if(!l)return;
-    // One voice at a time: a hint waits until the narration or a prompt is gone.
-    if(document.body.classList.contains('narrating')||this.modal){l.since=Math.max(l.since,this.t-1);return}
-    const w=this.walker,moved=Math.hypot(w.worldPos.x-l.x,w.worldPos.z-l.z),turned=Math.abs(wrap(w.yaw-l.yaw)),age=this.t-l.since;
-    const done={move:moved>4,look:turned>.7,run:Math.hypot(w.velocity.x,w.velocity.z)>5||age>9,map:this.map.isOpen||age>9}[l.id]||age>40;
-    if(!done||age<1.6)return;
-    this.lessons[l.id]=true;this.lesson=null;this.hint.hidden=true;
-    const next={move:'look',look:'run',run:'map'}[l.id];
-    if(next)setTimeout(()=>{if(!this.modal&&!this.lesson)this._teach(next)},1800);
-  }
+  // Hints come only to somebody who does not do the thing by himself (coach.js).
+  _teach(){this.coach.begin()}
 
   // ---- guided walks ----
   startWalk(walk,index=0,go=true){
@@ -587,32 +705,72 @@ export class Experience{
   }
 
   // ---- menu ----
-  openMenu(page='walks'){
+  // Two books. The Journal is his: what he does, knows, owes. The menu is the
+  // visitor's: settings, controls, light, the stories that are kept.
+  get _book(){return this.game?.on?book(this.game.life):[]}
+  openMenu(page){
     if(this.mode==='opening')return;
-    if(this.mode==='photo')this.photo.close();
+    if(this.mode==='photo')this.photo.close();this.moments.endChoice();this.about.hide();
     this.under=this.mode==='title'?'title':this.mode==='menu'?this.under:null;
+    const mine=this.under==='title'?[]:this._book;page??=this.game?.on?'settings':'walks';
+    if(page==='book'||page==='journal')page=mine.some(p=>p.id===this.lastPage)?this.lastPage:'now';
+    const inBook=mine.find(p=>p.id===page),was=this.mode;
     this.mode='menu';this.walker.suspendInput();this.closeLabel();
     this.map.isOpen&&this.map.setOpen(false);
-    const story=this.game&&(this.under!=='title'||page==='story')?(this.game.on?{journal:'Journal'}:{story:'Story'}):{};
-    const pages={...story,walks:'Guided walks',time:'Light and weather',settings:'Settings',controls:'Controls',about:'About this Athens'};
-    const body=h('div.page',{id:'menu-page',tabindex:'-1'});
-    const go=id=>{this.page=id;for(const b of tabs.children)if(b.dataset.page)b.setAttribute('aria-current',b.dataset.page===id?'page':'false');body.replaceChildren(h('h2',null,pages[id]),...this['_page_'+id]());body.scrollTop=0};
-    const tabs=h('nav',{'aria-label':'Menu'},
+    const pages=inBook?Object.fromEntries(mine.map(p=>[p.id,p.name])):
+      {...(this.game?.on?{}:{walks:'Guided walks'}),settings:'Settings',controls:'Controls',...(this.under?{}:{time:'Light and weather'}),saves:'Saved stories',...(this.game?{story:'Acts of the story'}:{}),about:'What is known'};
+    if(page==='story'&&!pages.story)page='saves';
+    const body=h('div.page'+(inBook?'.book':''),{id:'menu-page',tabindex:'-1'});
+    const go=id=>{
+      this.page=id;for(const b of tabs.querySelectorAll('[data-page]'))b.setAttribute('aria-current',b.dataset.page===id?'page':'false');
+      let kids;try{const p=inBook&&mine.find(p=>p.id===id);kids=p?[p.make(this.game.life)].flat().filter(k=>k!=null&&k!==false):this['_page_'+id]()}catch(e){console.error('[page] '+id,e);kids=[h('p',null,'This page could not be opened.')]}
+      body.replaceChildren(h('h2',null,pages[id]),...kids);body.scrollTop=0;if(inBook)this.lastPage=id;cue(this.audio,inBook?'papyrus':'cloth');
+      tabs.querySelector('[aria-current=page]')?.scrollIntoView?.({block:'nearest',inline:'nearest'});
+    };this.toPage=go;
+    const tab=([id,name])=>{const b=h('button',{onclick:()=>go(id)},name);b.dataset.page=id;return b};
+    const tabs=h('nav',{'aria-label':inBook?'Journal':'Menu'},
       h('button.back',{onclick:()=>this.closeMenu()},this.under==='title'?'Back':'Return to the city'),
-      !this.under&&h('button',{onclick:()=>{this.closeMenu();this.map.open?.()}},'Map'),
-      Object.entries(pages).map(([id,name])=>{const b=h('button',{onclick:()=>go(id)},name);b.dataset.page=id;return b}),
-      !this.under&&h('button',{onclick:()=>{this.closeMenu();this.photo.open()}},'Take a photograph'),
-      !this.under&&!this.game?.on&&h('button',{onclick:()=>{this.closeMenu();this.story.journal()}},this.story.storyEnabled?'Journal: A Song for Two':'Field journal'));
-    this.menu.replaceChildren(h('div.menu-side',null,h('p.menu-title',null,'Athens',h('small',null,'406 BCE')),tabs,h('p.tally',null,this.found.size?visitable.filter(p=>this.found.has(p.id)).length+' of '+visitable.length+' places found':'')),body);
-    this.menu.hidden=false;document.body.classList.add('in-menu');go(page);
+      Object.entries(pages).map(tab),
+      !this.under&&h('div.elsewhere',null,
+        inBook?h('button',{onclick:()=>this.openMenu('settings')},'Settings and saves'):this.game?.on&&h('button',{onclick:()=>this.openMenu('book')},'Journal'),
+        h('button',{onclick:()=>{this.closeMenu();this.map.open?.()}},'Map'),
+        !inBook&&h('button',{onclick:()=>{this.closeMenu();this.photo.open()}},'Take a photograph'),
+        !inBook&&this.game?.on&&h('button',{onclick:()=>{this.game.leave();this.closeMenu();this.toast('The story keeps its place. Continue it from the title.')}},'Leave the story, walk freely'),
+        !inBook&&!this.game?.on&&h('button',{onclick:()=>{this.closeMenu();this.story.journal()}},this.story.storyEnabled?'Journal: A Song for Two':'Field journal'),
+        !inBook&&h('button',{onclick:()=>{this.game?.on?this.game.save():this.save();location.reload()}},'Back to the title')));
+    const life=inBook&&this.game.life;
+    this.menu.replaceChildren(h('div.menu-side',null,h('p.menu-title',null,inBook?'Journal':'Athens',h('small',null,life?.open?dayLine(life.date)+'. '+yearLine(life.date):inBook?seasons.summer:this.game?.on&&this.game.life?.open?yearLine(this.game.life.date):this.game?.on?seasons.summer:seasons[this.settings.year])),tabs,
+      h('p.tally',null,this.touch.on?'':this.walker.activeInputDevice==='gamepad'?'LB and RB turn the pages':inBook?[key('Tab'),'turns the pages ',key('J'),'closes']:[key('Esc'),'closes'])),body);
+    this.menu.classList.toggle('is-book',!!inBook);this.menu.hidden=false;document.body.classList.add('in-menu');go(page);if(was!=='menu')this.navTill=0;
     (tabs.querySelector('[aria-current=page]')??tabs.firstChild).focus({preventScroll:true});
   }
+  _turnPage(step){const all=[...this.menu.querySelectorAll('nav [data-page]')],i=all.findIndex(b=>b.dataset.page===this.page),b=all[(i+step+all.length)%all.length];if(b){this.toPage(b.dataset.page);b.focus({preventScroll:true})}}
   closeMenu(){
     if(this.mode!=='menu')return;
     this.menu.hidden=true;document.body.classList.remove('in-menu');this.mode=this.under;this.under=null;
     if(this.mode==='title')this.title.querySelector('button')?.focus();else document.activeElement?.blur?.();
   }
-  _page_journal(){return this.game.page()}
+  _page_saves(){
+    const g=this.game,on=g?.on,again=()=>this.openMenu('saves'),now=on?(g.save(),g.state):loadGame(),out=[];
+    const when=t=>t?new Date(t).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+    const load=n=>{const leave=()=>{if(on)g.leave()};if(n===undefined)leave();else if(!saves.swap(n,leave))return this.toast('That place could not be read.');this.menu.hidden=true;document.body.classList.remove('in-menu');const from=this.under;this.under=null;this.mode=from;if(g)g.state=loadGame();this.playStory('continue')};
+    const sure=(text,ask,f)=>h('button',{onclick:e=>{const b=e.currentTarget;if(b.dataset.sure)return f();b.dataset.sure='1';b.textContent=ask}},text);
+    out.push(h('p.lead',null,'The story is written down by itself, every few seconds. Three more places are yours.'));
+    out.push(h('div.save',null,h('div',null,h('strong',null,on?'This story':'The last story'),h('span',null,saves.where(now))),h('div.choices',null,now.begun&&!on&&h('button.primary',{onclick:()=>load()},'Continue'),now.begun&&h('button',{onclick:()=>this._saveFile(now)},'Save as a file'))));
+    for(const s of saves.list())out.push(h('div.save'+(s.empty?'.empty':''),null,h('div',null,h('strong',null,['','First place','Second place','Third place'][s.n]),h('span',null,s.where),s.at?h('small',null,when(s.at)):''),
+      h('div.choices',null,now.begun&&(s.empty?h('button',{onclick:()=>{saves.put(s.n,now);again()}},'Keep it here'):sure('Write over','Press again to write over it',()=>{saves.put(s.n,now);again()})),
+        !s.empty&&(now.begun?sure('Go on from here','Press again. The present story is left',()=>load(s.n)):h('button',{onclick:()=>load(s.n)},'Go on from here')),
+        !s.empty&&sure('Empty','Press again to empty it',()=>{saves.drop(s.n);again()}))));
+    const was=saves.before();if(was)out.push(h('div.save',null,h('div',null,h('strong',null,'The story you left'),h('span',null,was.where),h('small',null,when(was.at))),h('div.choices',null,sure('Go back to it','Press again. The present story is left',()=>load(was.n)))));
+    const pick=h('input',{type:'file',accept:'.json,application/json',hidden:true,'aria-label':'A saved story'});
+    pick.onchange=async()=>{const f=pick.files?.[0];if(!f)return;const s=saves.parse(await f.text().catch(()=>''));if(!s)return this.toast('That file is not a story from here.');const free=saves.list().find(x=>x.empty);if(!free)return this.toast('All three places are full. Empty one first.');saves.put(free.n,s);this.toast('It is in the '+['','first','second','third'][free.n]+' place.');again()};
+    out.push(h('h3',null,'From a file'),h('div.choices',null,h('button',{onclick:()=>pick.click()},'Open a saved story')),pick);
+    // The page goes before the story begins: nothing stands in front of its first card.
+    const fresh=()=>{this.menu.hidden=true;document.body.classList.remove('in-menu');this.under=null;this.mode='title';this.playStory('begin')};
+    if(this.under==='title')out.push(h('h3',null,'From the beginning'),h('div.choices',null,saves.list().every(s=>!s.empty)&&now.begun?sure('New story','All places are full. Press again to give up the last story',fresh):h('button',{onclick:fresh},'New story'),h('button',{onclick:()=>this.playStory('acts')},'Choose an act')));
+    out.push(h('p.note',null,'Everything stays in this browser. Nothing is sent anywhere.'));return out;
+  }
+  _saveFile(state){const u=URL.createObjectURL(new Blob([saves.text(state)],{type:'application/json'})),a=h('a',{href:u,download:'athens-406.json'});a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)}
   _page_story(){return [h('p.lead',null,'The Meal Tub. One of the men who came back from the sea has four things to deliver, and something to say.'),this.game.actsPage()]}
   _page_walks(){
     return [h('p.lead',null,'Set out with a guide. The way is marked, and you can ask to be walked there while you look around.'),
@@ -625,35 +783,57 @@ export class Experience{
     const slider=h('input',{type:'range',min:'0',max:'24',step:'0.05','aria-label':'Time of day'});slider.value=this.getHour();
     slider.oninput=()=>{this.hourGoal=null;this.setTime(+slider.value);out.textContent=clock(+slider.value)+' · '+partOfDay(+slider.value)};
     const jump=(name,x)=>h('button',{onclick:()=>{this.goHour(x);slider.value=x;out.textContent=clock(x)+' · '+partOfDay(x)}},name);
-    return [h('p.lead',null,'The sun, moon and stars stand where they stood over Athens in the late summer of 406 BCE.'),
+    return [h('p.lead',null,'The sun, moon and stars stand where they stood over Athens in the '+(this.game?.on?yearLine(this.game.life?.open?this.game.life.date:date(8)):seasons[this.settings.year]).toLowerCase().replace(', ',' of ').replace('bce','BCE')+'.'),
       h('div.dial',null,out,slider,h('div.choices',null,jump('Dawn',5.7),jump('Morning',8.5),jump('Noon',12.2),jump('Afternoon',16.2),jump('Sunset',18.7),jump('Night',22.5))),
+      ...(this.game?.on?[]:[h('h3',null,'Time of year'),this._years()]),
       h('h3',null,'Weather'),
-      h('div.choices',null,[['clear','Clear'],['mist','Golden haze'],['rain','Rain']].map(([id,name])=>h('button',{onclick:()=>this.weather.setWeather(id)},name))),
+      h('div.choices',null,[['clear','Clear'],['mist','Golden haze'],['rain','Rain']].map(([id,name])=>h('button',{onclick:()=>{this.weather.setWeather(id);if(!this.game?.on)outdoors.rain=id==='rain'?.7:0}},name))),
       h('p.note',null,'The change shows behind this panel.')];
+  }
+  _years(){
+    const row=h('div.choices',{role:'radiogroup','aria-label':'Time of year'});
+    for(const [id,name] of [['summer','Late summer'],['autumn','Late autumn'],['winter','Midwinter'],['spring','Early spring']])row.append(h('button',{role:'radio','aria-checked':String(this.settings.year===id),
+      onclick:()=>{if(this.settings.year===id)return;this.set('year',id);this.openMenu('time')}},name));
+    return row;
   }
   _page_settings(){
     const s=this.settings,q=this;
     const pick=(k,name,options,note)=>{
       const row=h('div.choices',{role:'radiogroup','aria-label':name});
-      for(const [v,label] of options)row.append(h('button',{role:'radio','aria-checked':String(s[k]===v),onclick(){q.set(k,v);for(const b of row.children)b.setAttribute('aria-checked',String(b===this))}},label));
+      for(const [v,label] of options)row.append(h('button',{role:'radio','aria-checked':String(s[k]===v),onclick(){if(k==='hand')q.set('keys',{key:{...hands[v]},pad:q.settings.keys?.pad??{}});q.set(k,v);if(k==='hand'||k==='keys')q.walker.apply?.();for(const b of row.children)b.setAttribute('aria-checked',String(b===this))}},label));
       return h('div.setting',null,h('span',null,name,note&&h('small',null,note)),row);
     };
     const slide=(k,name,min,max,step,show=v=>Math.round(v*100)+'%')=>{
-      const out=h('output',null,show(s[k])),i=h('input',{type:'range',min:String(min),max:String(max),step:String(step),'aria-label':name});i.value=s[k];
+      const out=h('output',null,show(s[k])),i=h('input',{type:'range',min:String(min),max:String(max),step:String(step),'aria-label':name});i.value=k==='arm'&&!s.arm?this.walker._desiredArmDist??3:s[k];
       i.oninput=()=>{q.set(k,+i.value);out.textContent=show(+i.value)};
       return h('label.setting',null,h('span',null,name),h('span.slide',null,i,out));
     };
     const onoff=[[true,'On'],[false,'Off']];
-    return [h('h3',null,'Picture'),
+    return [...(this.game||this.under==='title'?[h('h3',null,'The game'),
+      pick('day','A day lasts',[['short','Short'],['normal','Normal'],['long','Long'],['still','The hour stands still']],'Normal is about half an hour of walking'),
+      pick('pressure','What presses',[['full','As it was'],['gentle','Gentle'],['off','Nothing']],'Gates, debts and hunger'),
+      pick('calm','Works of the hands',[[false,'As they are'],[true,'Calmer']],'More time and wider marks'),
+      pick('guide','A line to the next errand',onoff,'Marks on the ground and a sign at the goal'),
+      pick('compass','Compass always',onoff,'Otherwise it comes when he asks the way')]:[]),
+      h('h3',null,'Hands'),
+      pick('holds','Keys that are held',[['hold','Hold'],['toggle','Press on, press off']]),
+      pick('run','Run',[['hold','Hold'],['toggle','Press on, press off']]),
+      pick('hand','Hands',[['both','Both'],['left','Left only'],['right','Right only']],'One hand: sideways also turns him, and one thumb is enough'),
+      h('h3',null,'Picture'),
       pick('quality','Sharpness',[['high','High'],['balanced','Balanced'],['fast','Fast']],'Lower this if walking is not smooth'),
       slide('fov','Field of view',45,80,1,v=>v+'°'),
       pick('people','People and animals',onoff,'Opens the city again'),
       h('h3',null,'Comfort'),
       pick('motion','Head movement',[['off','None'],['subtle','Slight'],['full','Full']]),
-      slide('look','Look speed',.3,2.5,.05),
+      slide('look','Mouse speed',.3,2.5,.05),
+      slide('lookPad','Stick speed',.3,2.5,.05),
+      slide('arm','Camera behind him',this.walker._armMin??1.6,this.walker._armMax??6,.1,v=>(v||this.walker._desiredArmDist||0).toFixed(1)+' m'),
       pick('invertY','Invert up and down',onoff),
       h('h3',null,'Reading'),
-      pick('text','Text size',[[1,'Normal'],[1.2,'Large'],[1.45,'Largest']]),
+      pick('text','Text size',[[1,'100 %'],[1.25,'125 %'],[1.5,'150 %'],[2,'200 %']]),
+      pick('said','What is said',[[1,'100 %'],[1.25,'125 %'],[1.5,'150 %']],'Speech and told lines, on top of the text size'),
+      pick('safe','Marks',[[false,'In colour'],[true,'Dark and light']],'For eyes that do not tell red from green'),
+      pick('font','Letters',[['book','Book'],['plain','Plain']]),
       pick('contrast','Strong contrast',onoff),
       pick('captions','Describe sounds in words',onoff),
       pick('markers','Show the way on guided walks',onoff),
@@ -689,7 +869,8 @@ export class Experience{
     if(e.metaKey||e.ctrlKey||e.altKey)return;
     const range=e.target.type==='range';
     if(this.mode==='menu'||this.mode==='title'){
-      if(e.code==='Escape'&&this.mode==='menu')this.closeMenu();
+      if(this.mode==='menu'&&(e.code==='Escape'||meaning(e.code)==='KeyJ'&&this.menu.classList.contains('is-book')))this.closeMenu();
+      else if(this.mode==='menu'&&e.code==='Tab')this._turnPage(e.shiftKey?-1:1);
       else if(e.code==='Tab')this.move(e.shiftKey?-1:1);
       else if(e.code==='ArrowDown'||(e.code==='ArrowRight'&&!range))this.move(1);
       else if(e.code==='ArrowUp'||(e.code==='ArrowLeft'&&!range))this.move(-1);
@@ -706,17 +887,22 @@ export class Experience{
     if(this.mode==='photo')return this.photo.key(e);
     if(this.mode==='view'){if(!e.repeat)this.moments.endView();return true}
     if(this.mode==='game')return this.game.key(e);
+    if(this.mode==='choice')return this.moments.choiceKey(e);
     if(this.mode==='title'||this.mode==='menu'){
-      if(c==='Escape'&&this.mode==='menu')this.closeMenu();
+      if(this.mode==='menu'&&(c==='Escape'||meaning(c)==='KeyJ'&&this.menu.classList.contains('is-book')))this.closeMenu();
+      else if(this.mode==='menu'&&c==='Tab'){e.preventDefault();this._turnPage(e.shiftKey?-1:1)}
       else if(['ArrowDown','ArrowRight','Tab'].includes(c)){e.preventDefault();this.move(e.shiftKey?-1:1)}
       else if(['ArrowUp','ArrowLeft'].includes(c)){e.preventDefault();this.move(-1)}
       return true;
     }
-    if(e.repeat||this.map.isOpen)return false;
+    if(this.map.isOpen)return this.map.key?.(e)??false;
+    if(e.repeat)return false;
     if(this.game?.on&&this.walker.active){
-      if(c==='KeyJ')return this.openMenu('journal'),true;
-      if(c==='KeyZ')return this.game.ask(),true;
+      if(c==='KeyJ')return this.openMenu('book'),true;
+      if(c==='KeyZ')return this.coach.did('ask'),this.game.ask(),true;
+      if(this.game.life.key(c))return true;
     }
+    if(c==='KeyR'&&this.visiting&&this.walker.active)return this.coach.did('more'),this.moments.choose()||this.toast('Nothing else can be done here.',2),true;
     if(c==='KeyL')return this.readLabel(),true;
     if(c==='KeyX'&&!this.modal&&this.moments.act())return true;
     if(c==='Escape'&&(this.moments.closeObject()||this.moments.seat&&(this.moments.stand(),true)))return true;
@@ -724,7 +910,7 @@ export class Experience{
     if(c==='KeyO')return this.openMenu('walks'),true;
     if(c==='KeyH')return this.openMenu('controls'),true;
     if(c==='KeyK')return this.photo.open(),true;
-    if(c==='Escape'){if(this.labelPlace)this.closeLabel();else if(!this.story.note.hidden||document.body.classList.contains('tools'))return false;else this.openMenu(this.game?.on?'journal':'walks');return true}
+    if(c==='Escape'){if(this.labelPlace)this.closeLabel();else if(!this.story.note.hidden||document.body.classList.contains('tools'))return false;else this.openMenu();return true}
     if(this.tour){
       if(c==='Enter')return this.tour.state==='there'?this.next():this.toggleStroll(),true;
       if(c==='KeyT')return this.toggleStroll(),true;
@@ -733,22 +919,28 @@ export class Experience{
     return false;
   }
   hurry(){this.t=Math.max(this.t,this.openingTime-.01)}
-  pad(act){
+  pad(act,way){
     if(this.mode==='opening'){this.hurry();return true}
     if(this.mode==='photo')return this.photo.pad(act);
     if(this.mode==='view'){this.moments.endView();return true}
-    if(this.mode==='game')return this.game.pad(act);
-    if(act==='time_back'&&this.game?.on&&!this.modal&&!this.map.isOpen)return this.game.ask(),true;
+    if(this.mode==='game')return this.game.pad(act,way);
+    if(this.mode==='choice')return this.moments.choicePad(act,way);
+    if(this.map.isOpen&&this.map.pad?.(act,way))return true;
+    if(this.game?.on&&!this.modal&&!this.map.isOpen){
+      if(act==='time_back')return this.game.life.key('KeyI')||this.openMenu('book'),true;
+      if(act==='time_fwd')return this.openMenu('book'),true;
+      if(act==='weather')return this.coach.did('ask'),this.game.ask(),true;
+    }
     if(this.modal){
       if(act==='map_next')this.move(1);else if(act==='map_prev')this.move(-1);
       else if(act==='map_confirm'){const el=document.activeElement;if(el?.type==='range'){el.value=+el.value+(el.max-el.min)/10>=+el.max?el.min:+el.value+(el.max-el.min)/10;el.oninput()}else if(this.root.contains(el))el.click()}
       else if(act==='close_modal'||act==='map'||act==='menu')this.closeMenu();
       return true;
     }
-    if(act==='menu'){if(!this.map.isOpen)this.openMenu(this.game?.on?'journal':'walks');return true}
-    if(act==='weather'&&!this.map.isOpen){if((this.moments.near||this.moments.object)&&this.moments.act())return true;if(this.tour?.state==='there'&&!this.labelPlace)this.next();else if(this.tour?.state==='going')this.toggleStroll();else if(this.near||this.labelPlace)this.readLabel();else return false;return true}
+    if(act==='menu'){if(!this.map.isOpen)this.openMenu();return true}
+    if(act==='weather'&&!this.map.isOpen){if(this.tour?.state==='there'&&!this.labelPlace)this.next();else if(this.tour?.state==='going')this.toggleStroll();else if(this.near||this.labelPlace)this.readLabel();else return false;return true}
     return false;
   }
   setVisible(on){this.visible=on;this.root.classList.toggle('off',!on)}
-  afterRender(){this.photo.afterRender()}
+  afterRender(){this.lens?.after();this.photo.afterRender()}
 }

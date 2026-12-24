@@ -13,14 +13,14 @@ import {declareFinish} from '../materials/finish.js';
 import * as T from 'three';
 import {RNG} from '../core/rng.js';
 import {cityPlan} from './city-plan.js';
-import {blossoms,publicPlaces} from './public-places.js';
+import {blossoms,kerbDistance,publicPlaces} from './public-places.js';
 import {climbableFronts} from './house-ivy.js';
 import {gateAt} from './planned-quarter.js';
 import {placeAt} from './place-index.js';
+import {onPlot} from '../world/home-site.js';
 import {contains} from './city-plan.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {restingTrees} from '../world/city-gardens.js';
-import {queryNearestRoad} from './athens_master_plan.js';
 import {climberMaterial,climberShape} from '../plants/climbers.js';
 
 export const NEAR=30,REACH=95;
@@ -55,7 +55,7 @@ export function lushSites(ground,fronts=climbableFronts){
     for(let s=1.3;s<L-1.1;s+=rng.range(2.2,3.6)){
       const x=p[0]+(q[0]-p[0])*s/L,z=p[1]+(q[1]-p[1])*s/L;
       if(Math.abs(s-gate)<2.3||rng.random()<.08||near(x,z,1.75))continue;
-      add({x,y:ground(x,z),z,yaw:Math.atan2(nx,nz),...over(rng.pick(spillKinds)),seed:rng.int(0,1),high:1},rng);
+      add({x,y:ground(x,z),z,yaw:Math.atan2(nx,nz),fall:(ground(x+nz,z-nx)-ground(x-nz,z+nx))/2,...over(rng.pick(spillKinds)),seed:rng.int(0,1),high:1},rng);
     }
   }
   // Mallows by the doors, where neither jars nor a fitting stand.
@@ -81,7 +81,8 @@ export function lushSites(ground,fronts=climbableFronts){
       add({x:u,z:w,y:Math.max(ground(x,z),ground(x-dz*l,z+dx*l),ground(x+dz*r,z-dx*r))+3.45,yaw:Math.atan2(-dx,-dz),kind:rng.random()<.72?'vine':'rose',shape:l+r>4.7?'longswag':'swag',seed:rng.int(0,1),wide:(l+r+.1)/(l+r>4.7?6:4),high:1,scale:1},rng);
     }
   }
-  return sites;
+  // The hero's house has a wall and plants of its own there (world/home-plot.js).
+  return sites.filter(s=>!onPlot(s.x,s.z,.6));
 }
 
 // A plain slab on two blocks in the shade of a tree by a well or a gate.
@@ -96,7 +97,7 @@ export function shadeBenches(trees,clear){
 }
 function placeBenches(root,ground,collisionWorld){
   const flat=(x,z)=>[[1,0],[-1,0],[0,1],[0,-1]].every(([a,b])=>Math.abs(ground(x+a,z+b)-ground(x,z))<.14);
-  const spots=shadeBenches(restingTrees,(x,z)=>flat(x,z)&&queryNearestRoad(x,z).clearance>1.1&&!collisionWorld?.resolveCapsule(x,z,ground(x,z),.85,.5)?.hitCount);
+  const spots=shadeBenches(restingTrees,(x,z)=>flat(x,z)&&kerbDistance(x,z)>1.1&&!collisionWorld?.resolveCapsule(x,z,ground(x,z),.85,.5)?.hitCount);
   if(!spots.length)return spots;
   const box=(w,h,d,x,y)=>new T.BoxGeometry(w,h,d).translate(x,y,0),shape=mergeGeometries([box(1.7,.13,.44,0,.385),box(.22,.62,.36,-.58,.02),box(.22,.62,.36,.58,.02)]);
   const material=new T.MeshStandardMaterial({color:0xc9c2b0,roughness:.9});material.name='poros-bench';
@@ -116,7 +117,9 @@ export function growLushStreets({engine,ground,collisionWorld}){
     const k=Math.floor(o.x/32)+','+Math.floor(o.z/32);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(o);
     const id=`${o.kind}/${o.shape}/${o.seed}`;o.id=id;if(!kinds.has(id))kinds.set(id,{o,near:[],far:[]});
     const wide=(o.wide??1)*o.scale;
-    o.matrix=m.compose(p.set(o.x,o.y,o.z),q.setFromAxisAngle(up,o.yaw),s.set(wide,o.high*(o.wide?1:o.scale),o.wide?1:o.scale)).toArray();
+    o.matrix=m.compose(p.set(o.x,o.y,o.z),q.setFromAxisAngle(up,o.yaw),s.set(wide,o.high*(o.wide?1:o.shape==='lean'?Math.max(1,o.scale):o.scale),o.wide?1:o.scale)).toArray();
+    // What lies on a yard wall falls with it down the slope.
+    if(o.fall)o.matrix[1]=o.fall*wide;
   }
   for(const [id,k] of kinds){
     const shape=climberShape(k.o.kind,k.o.shape,k.o.seed),material=looks[k.o.kind]??=climberMaterial(k.o.kind);

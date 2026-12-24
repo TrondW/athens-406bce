@@ -10,8 +10,20 @@ const GAP=12;
 // Columns as in house-fronts.js, `step` metres apart along face f. `lane` says
 // that the ground before the wall runs on along it, as a street does and a
 // court does not. `home` says whether the wall belongs to an ordinary house.
-export function* streetRhythm({f,cols,step,rng,ray,hit,home,taken,used,place,open,mark}){
+export function* streetRhythm({f,cols,step,rng,ray,hit,home,dug,floor,taken,used,place,open,mark}){
   const base=c=>c.y,free=(x,z,r)=>!taken.some(t=>!t[3]&&Math.hypot(t[0]-x,t[1]-z)<t[2]+r);
+  // One steps out of a door onto the ground, not off the edge of a platform or a bank.
+  const stepsOut=c=>!floor||[1.5,2.1].every(d=>Math.abs(floor(c.x+f.nx*d,c.z+f.nz*d)-c.y)<.42);
+  // Painted feet, patches and bulges stand a few centimetres proud of the wall's
+  // plane. What lies behind an opening is drawn in front of the proudest of them.
+  const proud=(x,y,z,w,h)=>{
+    let out=0;
+    for(const i of [-.46,-.23,0,.23,.46])for(const j of [-.47,-.3,-.1,.1,.3,.47]){
+      const r=.9-ray(x+f.nz*w*i+f.nx*.9,y+h*j,z-f.nx*w*i+f.nz*.9,-f.nx,-f.nz,1.3).t;
+      if(r>out&&r<.09)out=r;
+    }
+    return out;
+  };
   const lane=c=>{const x=c.x+f.nx*1.1,z=c.z+f.nz*1.1,y=c.y+1.1;return ray(x,y,z,-f.nz,f.nx,13).t+ray(x,y,z,f.nz,-f.nx,13).t};
   const H=f.y1-(cols.find(c=>c.y)?.y??0),yard=H<2.75;
   const clear=c=>c.use&&c.mid>0&&!c.part&&(yard||c.high===1&&c.top===1);
@@ -28,6 +40,9 @@ export function* streetRhythm({f,cols,step,rng,ray,hit,home,taken,used,place,ope
       if(need>n)continue
       if(q.wall>3&&i-big<16||name==='shop'&&street<9||name==='doorAjar'&&street<6.5)continue
       if(q.half>1&&street<6.5)continue
+      if((name==='doorAjar'||name==='shop'||name==='stair')&&(dug?.(cols[i+(need>>1)].x,cols[i+(need>>1)].z)||!stepsOut(cols[i+(need>>1)])))continue
+      // A stone footing would cover the sill and stand like a parapet before the opening.
+      if((name==='doorAjar'||name==='shop')&&cols.slice(i,i+need).some(c=>c.out>.07&&!(c.sill<c.y+.3)))continue
       const c=cols[i],mid=cols[i+(need>>1)];
       // Level ground at the foot, clear street before it and wall behind it.
       let ok=true;for(let j=0;j<need&&ok;j++){const p=cols[i+j];ok=p.room>q.room+p.out&&Math.abs(p.y-mid.y)<(q.solid||name==='shop'?.16:.5)}
@@ -47,7 +62,7 @@ export function* streetRhythm({f,cols,step,rng,ray,hit,home,taken,used,place,ope
     for(let k=1,first=v;k<q.versions;k++)if(nearest((first+k)%q.versions)>nearest(v)+.01)v=(first+k)%q.versions;
     place(name,v,x,y,z,f);
     for(const [kind,ox,oy,w,h,lift=0] of open(name,v)){
-      const px=x+f.nz*ox+f.nx*(.014+lift),pz=z-f.nx*ox+f.nz*(.014+lift);
+      const out=.014+lift+proud(x+f.nz*ox,y+oy,z-f.nx*ox,w,h),px=x+f.nz*ox+f.nx*out,pz=z-f.nx*ox+f.nz*out;
       open.cards.push([kind,rng.random(),oy-h/2,new T.Matrix4().makeBasis(new T.Vector3(f.nz*w,0,-f.nx*w),new T.Vector3(0,h,0),new T.Vector3(f.nx,0,f.nz)).setPosition(px,y+oy,pz)]);
     }
     if(q.stain)mark(1,x,y+q.stain[2],z,f,q.stain[0],q.stain[1]);

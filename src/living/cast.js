@@ -111,23 +111,69 @@ export class Cast{
     return mannerOf(look,{seed,dials:WALKS[s.id],mood:gaitOfFace(s.mood??{worry,knit,smile,lids}),load:held?held.slice(0,4):null});
   }
   walk(id,points,{pace=1.15,then}={}){const s=this.people.get(id);if(s){s.path={points:points.slice(),pace,then}}}
-  // Go where the player goes, a few steps behind, along the same ground.
-  follow(id,gap=2.4){const s=this.people.get(id);if(s&&!s.follow){s.follow={gap,trail:[]};s.path=null}}
+  /** Go where the player goes: beside him where there is room, else a few steps behind in his footsteps. */
+  follow(id,gap=2.4){const s=this.people.get(id);if(s&&!s.follow){s.follow={gap,trail:[],side:0,vx:0,vz:0,look:0,shut:0};s.path=null}}
   stay(id){const s=this.people.get(id);if(s?.follow){s.follow=null;s.path=null;if(s.p){s.x=s.p.x;s.z=s.p.z;s.end='idle';if(!(s.p.speed>0)){s.p.rate=1;this._act(s.p,'idle')}}}}
+  _others(s){return [...this.people.values()].filter(o=>o!==s&&(o.p||o.follow)).map(o=>({x:o.p?.x??o.x,z:o.p?.z??o.z}))}
+  /** Between the lens and his back? The lens hangs some three metres behind him. */
+  _inLens(x,z,eye){
+    const yaw=this.facing?.()??0,a=x-eye.x,b=z-eye.z,on=a*Math.sin(yaw)+b*Math.cos(yaw);
+    return on>.15&&on<4.5&&Math.abs(a*Math.cos(yaw)-b*Math.sin(yaw))<.45+.12*on;
+  }
+  _clear(ax,az,bx,bz){
+    const d=Math.hypot(bx-ax,bz-az);if(!this.free(bx,bz,.26))return false;
+    for(let k=.4;k<d;k+=.4)if(!this.free(ax+(bx-ax)*k/d,az+(bz-az)*k/d,.18))return false;
+    return true;
+  }
   _follow(s,p,dt,eye){
     const f=s.follow,t=f.trail,last=t.at(-1);
     if(!last||Math.hypot(last[0]-eye.x,last[1]-eye.z)>.45)t.push([eye.x,eye.z]);
     const d=Math.hypot(p.x-eye.x,p.z-eye.z);
-    while(t.length>1&&Math.hypot(t[0][0]-p.x,t[0][1]-p.z)<.5)t.shift();
-    if(d>f.gap&&t.length){s.path??={points:[t.shift()],pace:1};s.path.pace=Math.min(7.2,.9+(d-f.gap)*1.5);if(s.path.points.length<2&&t.length>1)s.path.points.push(t.shift())}
+    // A step of his that lies behind the companion already is not walked back to.
+    while(t.length>1&&(Math.hypot(t[0][0]-p.x,t[0][1]-p.z)<.5||(t[0][0]-p.x)*(t[1][0]-t[0][0])+(t[0][1]-p.z)*(t[1][1]-t[0][1])<0))t.shift();
+    // Which way the player goes, without the shaking of single frames.
+    const ease=1-Math.exp(-7*dt);
+    if(f.x!==undefined&&dt>0){f.vx+=((eye.x-f.x)/dt-f.vx)*ease;f.vz+=((eye.z-f.z)/dt-f.vz)*ease}
+    f.x=eye.x;f.z=eye.z;const speed=Math.hypot(f.vx,f.vz);
+    if(speed>.45){
+      const h=f.vx/speed,k=f.vz/speed,place=side=>[eye.x+k*side*1.2+h*.3,eye.z-h*side*1.2+k*.3];
+      f.spot=null;
+      if((f.look-=dt)<0){
+        // Now and then: is there still room on his side, or on the other?
+        f.look=.28;const near=f.side||(((p.x-eye.x)*k-(p.z-eye.z)*h)<0?-1:1);let side=0;const ahead=Math.max(1.4,.9*speed);
+        if(d<5)for(const o of [near,-near]){
+          const [x,z]=place(o);
+          if(!this._inLens(x,z,eye)&&!this._others(s).some(q=>Math.hypot(q.x-x,q.z-z)<.7)&&this._clear(eye.x,eye.z,x,z)&&this._clear(p.x,p.z,x,z)&&this._clear(x,z,x+h*ahead,z+k*ahead)){side=o;break}
+        }
+        f.side=side;
+      }
+      if(f.side){
+        const [x,z]=place(f.side),behind=(x-p.x)*h+(z-p.z)*k,on=Math.max(1.1,.75*speed);
+        s.path={points:[[x+h*on,z+k*on]],pace:clamp(speed+1.25*behind,Math.min(.55,speed),7.2)};t.length=0;t.push([eye.x,eye.z]);return;
+      }
+    }else{
+      // He stands. So does the companion, unless he hides him from the lens.
+      f.shut=d<4.5&&this._inLens(p.x,p.z,eye)?f.shut+dt:0;
+      if(!f.spot&&(f.side||f.shut>.35)){
+        const [x,z]=beside({x:eye.x,z:eye.z,yaw:this.facing?.()??0,free:this.free,taken:this._others(s),gap:1.35})??[];
+        // Where he is will do if it is near and out of the way.
+        f.spot=x===undefined||f.shut<=.35&&d<2.1&&!this._inLens(p.x,p.z,eye)||!this._clear(p.x,p.z,x,z)?[p.x,p.z]:[x,z];f.side=0;f.shut=0;
+      }
+      if(f.spot&&f.shut>1.2)f.spot=null;
+      if(f.spot&&d<4.5){
+        const [x,z]=f.spot,e=Math.hypot(x-p.x,z-p.z);
+        if(e>(s.path?.18:.5))s.path={points:[[x,z]],pace:clamp(.5+.9*e,.55,2.4)};else if(s.path){s.path=null;s.end='idle'}
+        if(!s.path)s.watch='player';return;
+      }
+    }
+    if(d>f.gap&&t.length){if(s.path?.points!==t)s.path={points:t};s.path.pace=Math.min(7.2,Math.max(speed,.9)+(d-f.gap)*1.5)}
     else if(s.path){s.path=null;s.end='idle'} // he comes to a stand by himself, see _halt
     if(!s.path)s.watch='player';
   }
   /** The player was carried somewhere else: whoever follows him is set down beside him. */
   _bring(s,eye){
-    const taken=[...this.people.values()].filter(o=>o!==s&&(o.p||o.follow)).map(o=>({x:o.p?.x??o.x,z:o.p?.z??o.z}));
-    const [x,z]=beside({x:eye.x,z:eye.z,yaw:this.facing?.()??0,free:this.free,taken})??[eye.x,eye.z],yaw=Math.atan2(eye.x-x,eye.z-z);
-    Object.assign(s,{x,z,yaw,fixedY:null,path:null,turnTo:null});s.follow.trail=[];
+    const [x,z]=beside({x:eye.x,z:eye.z,yaw:this.facing?.()??0,free:this.free,taken:this._others(s)})??[eye.x,eye.z],yaw=Math.atan2(eye.x-x,eye.z-z);
+    Object.assign(s,{x,z,yaw,fixedY:null,path:null,turnTo:null});Object.assign(s.follow,{trail:[],x:undefined,vx:0,vz:0,side:0,spot:null,shut:0});
     if(s.p){Object.assign(s.p,{x,z,yaw,y:this.ground(x,z),rate:1,feet:null,speed:0,run:0});this._act(s.p,'idle')}
   }
   // The height of the eyes above the feet, for cameras.

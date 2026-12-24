@@ -30,14 +30,14 @@ const build={
       else{k.turn([[0,0],[.06,0],[.085,.09],[.08,.19],[.055,.23],[.065,.25],[0,.26]],clay,[u,y,z+.04],[],16);k.box(.055,.06,.004,white,[u,y+.12,z+.128])}}
   },
   table(k,{x,z,w,d}){k.box(w,.055,d,pale,[x,.735,z]);for(const s of [-1,1])for(const e of [-1,1])k.box(.075,.71,.075,wood,[x+s*(w/2-.1),.355,z+e*(d/2-.08)]);
-    k.box(.52,.006,.34,linen,[x-.2,.766,z+.05]);k.rod([x-.47,.785,z+.05-.17],[x-.47,.785,z+.05+.17],.022,linen,10);lines(flat(k,.769,z+.05),.42,.26,[x-.2,.13,0],.03,2);
+    const sheet=k.box(.52,.006,.34,linen,[x-.2,.766,z+.05]);k.rod([x-.47,.785,z+.05-.17],[x-.47,.785,z+.05+.17],.022,linen,10);lines(flat(k,.769,z+.05),.42,.26,[x-.2,.13,0],.03,2,{host:sheet});
     k.turn([[0,0],[.028,0],[.03,.04],[.02,.05]],soot,[x+.16,.763,z+.14],[],12);k.rod([x+.16,.79,z+.14],[x+.24,.93,z+.08],.004,straw,5);
     for(const s of [-1,1])k.box(.15,.012,.22,wood,[x+.48+s*.078,.771,z-.08],[0,0,s*.05]);
     k.box(.42,.05,.34,wood,[x,.44,z-.72]);for(const s of [-1,1])for(const e of [-1,1])k.rod([x+s*.18,0,z-.72+e*.14],[x+s*.15,.42,z-.72+e*.12],.019,wood,7);
     k.basket(.19,.30,straw,[x+w/2+.05,0,z+.42],{});for(let i=0;i<6;i++)k.rod([x+w/2+.05+.06*Math.cos(i),.06,z+.42+.06*Math.sin(i)],[x+w/2+.05+.12*Math.cos(i),.46,z+.42+.12*Math.sin(i)],.026,linen,9)},
   // Whitened boards on a stand: the business of the day.
   board(k,{x,z,w}){for(const s of [-1,1]){k.box(.08,1.95,.08,wood,[x+s*(w/2-.05),.975,z]);k.box(.12,.08,.42,wood,[x+s*(w/2-.05),.04,z])}for(const y of [.70,1.86])k.box(w,.06,.06,wood,[x,y,z]);
-    for(let i=0;i<3;i++){const u=x+(i-1)*.67;k.as('coat',()=>k.box(.60,1.02,.026,white,[u,1.28,z-.045]));const back={...k,add:(g,c,[a,b,e],r)=>k.add(g,c,[2*u-a,b,e],[0,Math.PI,-(r?.[2]??0)])};lines(back,.50,.84,[u,1.70,z-.0590],.036,1)}},
+    for(let i=0;i<3;i++){const u=x+(i-1)*.67;const host=k.as('coat',()=>k.box(.60,1.02,.026,white,[u,1.28,z-.045])),back={...k,add:(g,c,[a,b,e],r)=>k.add(g,c,[2*u-a,b,e],[0,Math.PI,-(r?.[2]??0)])};lines(back,.50,.84,[u,1.70,z-.0590],.036,1,{host})}},
 };
 // Lines written on a sheet that lies on the table: y runs back along z.
 const flat=(k,y,z)=>({...k,add:(g,c,[u,v,w],[,,r=0]=[])=>k.add(g.rotateZ(r).rotateX(-Math.PI/2),c,[u,y+w,z-v],[],1)});

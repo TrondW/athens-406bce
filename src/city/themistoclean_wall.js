@@ -1078,8 +1078,8 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
   const gateAudit = [];
   for (const gs of gateSpecs) {
     if(!gateClosure(gs.gate)){
-      const {group:road,limestone,audit}=roadGate(gs,sharedMats,{quadG,triG,beamBetweenG,boxG,merge:mergeGeometries,hipRoof:buildTiledPyramidRoofGeo,saddle:tileSaddle});
-      group.add(road);fitted.push(limestone);gateAudit.push(audit);
+      const {group:road,leaves,limestone,audit}=roadGate(gs,sharedMats,{quadG,triG,beamBetweenG,boxG,merge:mergeGeometries,hipRoof:buildTiledPyramidRoofGeo,saddle:tileSaddle});
+      group.add(road);fitted.push(limestone,leaves);gateAudit.push(audit);
       continue;
     }
     const g = new THREE.Group();
@@ -1168,7 +1168,8 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     }
 
     // Both Kerameikos courts open at the country end.
-    group.add(g,courtDoors(closure,sharedMats,buildTiledPyramidRoofGeo));
+    const court=courtDoors(closure,sharedMats,buildTiledPyramidRoofGeo);
+    group.add(g,court.group);fitted.push(court.leaves);
     for(const {stations,half,top} of gs.courtRuns)dressed.curtain(stations,half,{top,capEnds:true});
     fitted.push(dressed.finish('plinths-'+gs.gate.id,sharedMats.limestone));
     gateAudit.push({id:gs.gate.id,worstCornerGap:Number(worstCornerGap.toFixed(3)),
@@ -1227,6 +1228,7 @@ function buildFortificationPolyline(pts, { closed = false, gateIndices = new Map
     group.add(m);
   }
   // Each small sector retains its indexed faces and its own culling bounds.
+  // The leaves of the gates are among them: they turn (gate-leaves.js).
   for(const mesh of fitted)group.add(mesh);
   return group;
 }

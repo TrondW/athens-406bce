@@ -61,6 +61,66 @@ export function fitTerraceReturns(terraces){
   }
 }
 
+// A platform reaches ninety centimetres past its house. Where a yard wall
+// runs that close, the coping would come out through the plaster: set that
+// edge back behind the wall. Edges that carry a flight or a door stay.
+export function clearTerracesOfWalls(terraces,walls,keep){
+  const cells=new Map(),cell=v=>Math.floor(v/16);
+  for(const w of walls){
+    const c=Math.cos(w.rotY),s=Math.sin(w.rotY),r=w.halfW+12;
+    for(let i=cell(w.cx-r);i<=cell(w.cx+r);i++)for(let j=cell(w.cz-r);j<=cell(w.cz+r);j++){const k=i+4096*j;if(!cells.has(k))cells.set(k,[]);cells.get(k).push({...w,c,s})}
+  }
+  // Of the thousands of flights and doors only those count that can touch this platform.
+  const reachOf=q=>Math.max(q.halfW??.8,q.halfD??.8),widest=keep.reduce((r,q)=>Math.max(r,reachOf(q)),0),near=new Map(),STEP=8;
+  for(const q of keep){const k=Math.floor((q.cx??q.x)/STEP)+8192*Math.floor((q.cz??q.z)/STEP);if(!near.has(k))near.set(k,[]);near.get(k).push(q)}
+  const around=t=>{
+    const r=Math.hypot(t.scaleX,t.scaleZ)*.545+Math.SQRT2*(widest+.6)+.1,list=[];
+    for(let i=Math.floor((t.x-r)/STEP);i<=Math.floor((t.x+r)/STEP);i++)for(let j=Math.floor((t.z-r)/STEP);j<=Math.floor((t.z+r)/STEP);j++){const l=near.get(i+8192*j);if(l)list.push(...l)}
+    return list;
+  };
+  let n=0;
+  for(const t of terraces){
+    if(t.splay)continue;
+    const doors=around(t);
+    const c=Math.cos(t.rotY),s=Math.sin(t.rotY),into=(x,z)=>[(x-t.x)*c-(z-t.z)*s,(x-t.x)*s+(z-t.z)*c];
+    for(const w of cells.get(cell(t.x)+4096*cell(t.z))??[]){
+      const a=t.scaleX*.54,b=t.scaleZ*.54;
+      let poly=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>into(w.cx+i*w.halfW*w.c+j*w.halfD*w.s,w.cz-i*w.halfW*w.s+j*w.halfD*w.c));
+      for(const [k,e,lim] of [[0,1,a],[0,-1,a],[1,1,b],[1,-1,b]]){
+        const out=[];poly.forEach((p,i)=>{const q=poly[(i+1)%poly.length],u=lim-e*p[k],v=lim-e*q[k];
+          if(u>=0)out.push(p);if(u*v<0){const f=u/(u-v);out.push([p[0]+f*(q[0]-p[0]),p[1]+f*(q[1]-p[1])])}});
+        poly=out;if(!poly.length)break;
+      }
+      if(poly.length<3)continue;
+      const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]);
+      // Fitted walls touch the edge everywhere. Only a real crossing counts.
+      const [k,e,cut]=[[0,1,a-Math.min(...xs)],[0,-1,a+Math.max(...xs)],[1,1,b-Math.min(...zs)],[1,-1,b+Math.max(...zs)]].sort((p,q)=>p[2]-q[2])[0];
+      if(cut<.02||cut>.8)continue;
+      const mid=k?[0,e*b]:[e*a,0],X=t.x+mid[0]*c+mid[1]*s,Z=t.z-mid[0]*s+mid[1]*c,reach=k?a:b;
+      if(doors.some(q=>{const [u,v]=into(q.cx??q.x,q.cz??q.z),r=Math.max(q.halfW??.8,q.halfD??.8);return k?Math.abs(v-e*b)<r+.5&&Math.abs(u)<reach+r:Math.abs(u-e*a)<r+.5&&Math.abs(v)<reach+r}))continue;
+      const move=-e*(cut+.02)/2;
+      if(k){t.x+=move*s;t.z+=move*c;t.scaleZ-=(cut+.02)/1.08}else{t.x+=move*c;t.z-=move*s;t.scaleX-=(cut+.02)/1.08}
+      n++;
+    }
+    // A corner may key into a wall that runs past it at an angle, but not come
+    // out on the other side. The opposite corner stays where it is.
+    for(const w of cells.get(cell(t.x)+4096*cell(t.z))??[]){
+      const side=(t.x-w.cx)*w.s+(t.z-w.cz)*w.c>0?1:-1;
+      for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+        const u=i*t.scaleX*.545,v=j*t.scaleZ*.545,x=t.x+u*c+v*s-w.cx,z=t.z-u*s+v*c-w.cz;
+        const over=.08-w.halfD-side*(x*w.s+z*w.c);
+        if(over<.05||over>.7||Math.abs(x*w.c-z*w.s)>w.halfW+.1)continue;
+        if(doors.some(q=>{const [a,b]=into(q.cx??q.x,q.cz??q.z);return Math.hypot(a-u,b-v)<Math.max(q.halfW??.8,q.halfD??.8)+.6}))continue;
+        // The wall's normal, towards the terrace's own side, along its two axes.
+        const a=Math.min(over,Math.max(0,-i*side*(w.s*c-w.c*s))*over),b=Math.min(over,Math.max(0,-j*side*(w.s*s+w.c*c))*over);
+        t.scaleX-=a/1.09;t.scaleZ-=b/1.09;
+        t.x-=(i*a*c+j*b*s)/2;t.z-=(j*b*c-i*a*s)/2;n++;
+      }
+    }
+  }
+  return n;
+}
+
 export function fitCellars(candidates,socles,terraces,stairs,soil){
   const {top,bottom,head,foot}=terraceSection;
   const options=[];

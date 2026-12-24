@@ -6,6 +6,7 @@
 // A standing thing has its foot at y = 0. A hung thing has its peg at y = 0.
 import {CylinderGeometry,PlaneGeometry,TorusGeometry} from 'three';
 import {kit} from './small-kit.js';
+import {outline} from '../sculpt/wares.js';
 
 const wood=[.20,.125,.066],pale=[.37,.265,.155],bark=[.115,.083,.055],willow=[.27,.175,.078],rush=[.20,.175,.075],
   clay=[.46,.20,.093],buff=[.52,.37,.21],soot=[.024,.021,.019],hemp=[.41,.31,.17],hide=[.205,.098,.044],
@@ -16,13 +17,15 @@ const wood=[.20,.125,.066],pale=[.37,.265,.155],bark=[.115,.083,.055],willow=[.2
 const cloths=[linen,red,blue,ochre,lime,[.23,.25,.13],[.27,.085,.13]];
 
 // ---------------------------------------------------------------- shared shapes
+// A thrown body has no corners between the points it is drawn from.
+const thrown=points=>outline(points,2).flatMap((run,i)=>i?run.slice(1):run);
 function jar(k,x,z,h,c=clay,y=0,rot=[0,0,0]){
-  k.turn([[0,0],[h*.14,0],[h*.2,h*.12],[h*.31,h*.42],[h*.33,h*.58],[h*.27,h*.76],[h*.14,h*.86],[h*.13,h*.92],[h*.19,h],[h*.165,h],[h*.11,h*.92],[0,h*.86]],c,[x,y,z],rot,18);
+  k.turn(thrown([[0,0],[h*.14,0,1],[h*.2,h*.12],[h*.31,h*.42],[h*.33,h*.58],[h*.27,h*.76],[h*.14,h*.86],[h*.13,h*.92],[h*.19,h,1],[h*.165,h,1],[h*.11,h*.92],[0,h*.86]]),c,[x,y,z],rot,24);
 }
 // A transport jar on its toe, leaning back.
 function amphora(k,x,z,c=buff,lean=-.2,roll=0){
   const h=.72,at=[x,.01,z],r=[lean,0,roll];
-  k.turn([[0,0],[.028,.01],[.035,.05],[.085,.12],[.152,.32],[.165,.42],[.13,.50],[.055,.56],[.048,.67],[.062,.70],[.058,h],[.04,.70],[0,.66]],c,at,r,16);
+  k.turn(thrown([[0,0],[.028,.01],[.035,.05],[.085,.12],[.152,.32],[.165,.42],[.13,.50],[.055,.56],[.048,.67],[.062,.70],[.058,h,1],[.04,.70],[0,.66]]),c,at,r,22);
   const tip=(u,v)=>[x+u*Math.cos(roll)-v*Math.sin(roll),.01+(v*Math.cos(roll)+u*Math.sin(roll))*Math.cos(lean),z+v*Math.sin(lean)];
   for(const s of [-1,1])k.cord([tip(s*.05,.67),tip(s*.115,.655),tip(s*.125,.59),tip(s*.125,.505)],.0125,c,8,6);
 }
@@ -261,7 +264,7 @@ export const hung={
   // Jugs, a gourd flask and ladles kept to hand by the door.
   pegs:[.52,.42,'any wine baker',1.82,k=>{
     k.box(1.0,.075,.024,wood,[0,.01,.012]);for(let i=0;i<5;i++)peg(k,-.40+.20*i,.015);
-    const hang=(x,h,c)=>{k.turn([[0,0],[h*.22,0],[h*.36,h*.3],[h*.34,h*.52],[h*.15,h*.72],[h*.14,h*.86],[h*.2,h*.95],[h*.14,h*.9]],c,[x,-h*1.02,.085],[],14);k.cord([[x+h*.33,-h*.52,.085],[x+h*.36,-h*.2,.085],[x+h*.1,-h*.12,.085]],h*.045,c,8,5);k.cord([[x,.0,.075],[x+.02,-h*.12,.085]],.004,hemp,3,3)};
+    const hang=(x,h,c)=>{k.turn(thrown([[0,0],[h*.22,0,1],[h*.36,h*.3],[h*.34,h*.52],[h*.15,h*.72],[h*.14,h*.86],[h*.2,h*.95,1],[h*.14,h*.9]]),c,[x,-h*1.02,.085],[],28);k.cord([[x+h*.33,-h*.52,.085],[x+h*.36,-h*.2,.085],[x+h*.1,-h*.12,.085]],h*.045,c,12,9);k.cord([[x,.0,.075],[x+.02,-h*.12,.085]],.004,hemp,3,3)};
     hang(-.40,.25,soot);hang(-.20,.20,clay);k.ball(.085,[.45,.28,.10],[0,-.24,.08],[1,1.1,.9],undefined,2);k.ball(.045,[.45,.28,.10],[0,-.13,.08],[1,1.2,1],undefined,1);
     for(const x of [.20,.32]){k.rod([x,.01,.07],[x,-.24,.07],.007,bronze,5);bowl(k,x,-.27,.09,.045,bronze)}hang(.44,.17,buff);
   }],
@@ -279,10 +282,13 @@ export const hung={
     for(let i=0;i<4;i++)k.add(new TorusGeometry(.020,.008,5,10),i%2?red:lime,[.01,-.10-.12*i,.072],[1.4,.2,0]);for(const [x,y,c] of [[.09,-.30,fig],[-.10,-.38,fig],[.06,-.47,[.50,.33,.08]]])k.ball(.026,c,[x,y,.085],[1,1.15,1],undefined,1);
     for(const s of [-1,1])k.box(.018,.26,.004,s>0?red:lime,[s*.03,-.66,.07],[0,0,s*.1]);
   }],
-  // A small painted clay plaque or board by the door.
-  plaque:[.22,.32,'any potter',1.75,k=>{
-    k.box(.36,.27,.022,clay,[0,-.13,.013]);k.box(.32,.23,.004,buff,[0,-.13,.026]);for(const s of [-1,1])k.ball(.009,iron,[s*.14,-.025,.03]);
-    k.ball(.026,soot,[-.05,-.075,.028],[1,1.1,.12],undefined,1);k.box(.045,.10,.003,soot,[-.05,-.145,.0285],[0,0,.08]);k.rod([-.03,-.12,.029],[.06,-.10,.029],.007,soot,4);k.rod([-.065,-.19,.029],[-.08,-.235,.029],.008,soot,4);k.rod([-.04,-.19,.029],[-.02,-.235,.029],.008,soot,4);k.turn([[0,0],[.02,0],[.034,.035],[.015,.06],[.02,.07]],soot,[.09,-.235,.026],[],8);
+  // A painted clay tablet such as potters hung up (Penteskouphia, sixth century):
+  // a black-figured amphora between two uprights of a kiln. Conjectural on a house, so only theirs has one.
+  plaque:[.22,.32,'potter',1.75,k=>{
+    k.box(.30,.24,.020,clay,[0,-.13,.012]);k.box(.268,.208,.004,buff,[0,-.13,.0235]);for(const s of [-1,1])k.ball(.008,iron,[s*.115,-.028,.027]);
+    k.ball(.036,soot,[0,-.137,.026],[1,1.32,.08],undefined,2);for(const [w,h,y] of [[.040,.007,-.194],[.020,.016,-.184],[.024,.030,-.086],[.042,.007,-.069]])k.box(w,h,.003,soot,[0,y,.0265]);
+    for(const s of [-1,1])k.cord([[s*.013,-.078,.026],[s*.031,-.080,.026],[s*.032,-.100,.026],[s*.028,-.113,.026]],.0028,soot,8,4);
+    for(const y of [-.040,-.220])k.box(.25,.005,.002,soot,[0,y,.0262]);
   }],
   // A lamp set in a small niche, with its smoke on the plaster.
   lampNiche:[.17,.36,'any',1.62,k=>{

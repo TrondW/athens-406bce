@@ -2,10 +2,12 @@
 // local markets, yards for pack animals and walled orchards. The kinds are
 // attested for Athens or for Greek towns of the time. Every position here is
 // invented, like the invented streets around them.
+import {grows,habitOf} from '../plants/year.js';
 import {grandBoxes} from './grand-plots.js';
 import {layWalkFloors} from './palaistra-floors.js';
 import {Group,Mesh,MeshStandardMaterial,DoubleSide,Vector3} from 'three/webgpu';
 import {RNG} from '../core/rng.js';
+import {onPlot} from '../world/home-site.js';
 import {anchors,cityPlan,contains,corners,edgeDistance,grain,inQuarter,overlap} from './city-plan.js';
 import {siteGates,sitePlan,sitePoint,yardThings} from './lost-sites.js';
 import {footprint} from './agora-quarters.js';
@@ -16,6 +18,7 @@ import {kitMaterial,surfaced} from '../world/sanctuary-surface.js';
 import {statueModel} from '../world/sanctuary-statues.js';
 import {placeStatue} from '../sculpt/gallery.js';
 import {sanctuaryOpen,sanctuaryReach,sanctuarySolid,sized} from '../world/sanctuary-kit.js';
+import {gymnasiumOpen,gymnasiumReach,gymnasiumSolid,gymnasiumWalls} from '../world/gymnasium-kit.js';
 import {gateAt} from './planned-quarter.js';
 import {vaseGroup,vaseMaterial,vaseSets,vasesReady} from '../world/museum-vases.js';
 import {potteryTables} from './market-pitches.js';
@@ -26,6 +29,9 @@ import {remote} from './place-models.js';
 import {hallRoom,lightRoom} from '../core/cella-light.js';
 import {frameShare} from '../core/frame-share.js';
 import {fires} from '../materials/fire-kit.js';
+import {workYards,yardSolids} from './work-yards.js';
+import {areopagusRock,rockAt,rockSolids} from '../world/areopagus-rock.js';
+import {openGroundSolids,openPlaces} from './open-ground.js';
 
 // Shrine images that have a detailed cast in the gallery of statues: figure, finish, height.
 const casts={hero:['elder','bronze',1.9],heroBronze:['young','bronze',1.9],kore:['maiden','saffron',1.3],koreRed:['maiden','white',1.1],
@@ -171,7 +177,9 @@ export function blossoms(){
         const gate=gateAt(L,false)??-9;
         if(Math.abs(s-gate)<2.9)continue;
         const t=s/L;
-        flowers.push({x:p[0]+(q[0]-p[0])*t+nx*.25,z:p[1]+(q[1]-p[1])*t+nz*.25,yaw:Math.atan2(nx,nz),what:choose(rng),seed:2*rng.int(0,2)});
+        const x=p[0]+(q[0]-p[0])*t+nx*.25,z=p[1]+(q[1]-p[1])*t+nz*.25,what=choose(rng),seed=2*rng.int(0,2);
+        // The hero's front has its own (world/home-build.js), so that one sees his door.
+        if(!onPlot(x,z,.6))flowers.push({x,z,yaw:Math.atan2(nx,nz),what,seed});
       }
     }
   }
@@ -200,11 +208,23 @@ export function blossoms(){
     if(sq.use==='palaistra'||sq.use==='stable'||sq.use==='precinct')continue;
     for(const [u,v] of [[-.46,-.4],[-.46,.4],[.46,-.4],[.46,.4],...[-.36,-.24,-.12,0,.12,.24,.36].flatMap(u=>[[u,-.44],[u,.44]])]){
       const x=g.centre[0]+a*u*g.long-b*v*g.short,z=g.centre[1]+b*u*g.long+a*v*g.short,o={x,z,yaw:0,w:1.05,d:1.05};
-      if(!corners(o).every(p=>contains(sq.polygon,p))||[...own,...solid,...beds].some(q=>overlap(q,o)))continue;
+      if(!corners(o).every(p=>contains(sq.polygon,p))||[...own,...solid,...beds].some(q=>overlap(q,o))||kerbDistance(x,z)<.95)continue;
       flowers.push({x,z,yaw:rng.range(0,6),what:rng.random()<.72?'oleander':'pomegranate',seed:rng.int(0,3)});
     }
   }
   return flowers;
+}
+// Metres from the nearest carriageway, old or laid out; negative on it. The
+// outline of a block may cut the corner of a street that is older than it.
+let lanes;
+export function kerbDistance(x,z){
+  lanes??=[...ANCIENT_ROADS.map(r=>[r,roadTrace(r)]),...cityPlan().streets.map(s=>[s,s.pts])];
+  let least=Infinity;
+  for(const [r,pts] of lanes){
+    const d=distToPolylineWithTangent(x,z,pts).dist;
+    if(d<least+12)least=Math.min(least,d-(r.quarter?r.width:roadWidthAt(r,x,z))/2);
+  }
+  return least;
 }
 // True where a planned house or street already stands.
 let taken;
@@ -254,15 +274,15 @@ export function placeFloors(){
   const {gardens}=publicPlaces();
   return cityPlan().squares.filter(s=>!['orchard','garden','precinct'].includes(s.use)).map(s=>{
     const g=grain(s.polygon);return {x:g.centre[0],z:g.centre[1],yaw:Math.atan2(-g.u[1],g.u[0]),w:g.long/2,d:g.short/2};
-  }).concat(gardens,footways(),cityPlan().sites.filter(s=>s.id!=='lost-tritopatreion').map(({id,x,z,yaw,w,d})=>({id,x,z,yaw,w:w+1,d:d+1.4})));
+  }).concat(gardens,footways(),cityPlan().sites.filter(s=>s.id!=='lost-tritopatreion'&&s.id!=='lost-lyceum').map(({id,x,z,yaw,w,d})=>({id,x,z,yaw,w:w+1,d:d+1.4})));
 }
 // What stands in the yards of the lost sanctuaries and offices, with half sizes.
 const solid={hearth:[1,1],axones:[.7,.3],altar:[.95,.65],smallAltar:[.5,.4],siteBench:[1.5,.25],notice:[.8,.15],shields:[1.6,.3],votives:[1.1,.25],
-  basin:[.45,.45],parapet:[1.9,1.9],hermStoa:[5.8,2.2],horos:[.2,.12],stele:[.5,.3],measures:[1.1,.6],skiff:[2.6,1],hekate:[.8,.6],tanks:[5.8,2.6],rack:[1.8,.4],...sanctuarySolid};
+  basin:[.45,.45],parapet:[1.9,1.9],hermStoa:[5.8,2.2],horos:[.2,.12],stele:[.5,.3],measures:[1.1,.6],skiff:[2.6,1],hekate:[.8,.6],tanks:[5.8,2.6],rack:[1.8,.4],...sanctuarySolid,...gymnasiumSolid};
 export function siteThings(){
   return cityPlan().sites.flatMap(s=>[...s.things,...siteGates(s)].filter(([what])=>!/^(image|vases):/.test(what)).flatMap(([what,u,v,turn=0,width])=>{
     const trade=what==='bench'?'siteBench':what==='gateway'?what+width.toFixed(1):what,[x,z]=sitePoint(s,u,v),cut=sized(trade),[w,d]=cut?[cut.a/2,cut.what==='wall'?.27:cut.b/2]:solid[trade]??[1,.5];
-    return [{x,z,yaw:s.yaw+turn,w,d,trade,seed:0,site:s.id,...cut?.what==='solid'?{hidden:true}:{near:sanctuaryReach[trade]??(cut?210:undefined)}}];
+    return [{x,z,yaw:s.yaw+turn,w,d,trade,seed:0,site:s.id,...cut?.what==='solid'?{hidden:true}:{near:sanctuaryReach[trade]??gymnasiumReach[trade]??(cut?210:undefined)}}];
   }));
 }
 // Statues and museum pots in the shrines: ['image:kore', u, v, turn, height].
@@ -277,17 +297,32 @@ export function placeBases(ground){
     return {id,cx:o.x,cz:o.z,halfW:o.w,halfD:o.d,rotY:o.yaw,minY:y-.3,maxY:y+h};
   };
   const beds=gardenBeds(ground).flatMap((o,i)=>{const t=o.terrace;return t?{...box(o,'garden-terrace-'+i,0),minY:t.top-t.deep,maxY:t.top+.2}:[]});
-  const walk=['wrestling','shadedWalk','court','hermStoa'],through=o=>walk.includes(o.trade)||sanctuaryOpen.has(o.trade)||/^(gateway|hall)/.test(o.trade);
+  const walk=['wrestling','shadedWalk','court','hermStoa',...gymnasiumOpen],through=o=>walk.includes(o.trade)||sanctuaryOpen.has(o.trade)||/^(gateway|hall)/.test(o.trade);
   const halls=siteThings().filter(o=>o.trade.startsWith('hall')).flatMap((o,i)=>[[0,-o.d+.3,o.w,.42],[-o.w+.22,0,.24,o.d],[o.w-.22,0,.24,o.d]].map(([u,v,w,d],j)=>box({...o,x:o.x+Math.cos(o.yaw)*u+Math.sin(o.yaw)*v,z:o.z-Math.sin(o.yaw)*u+Math.cos(o.yaw)*v,w,d},'lost-hall-'+i+'-'+j,4)));
   const lost=cityPlan().sites.flatMap(s=>footprint(sitePlan(s)).map((b,i)=>{
     const y=ground(b.cx,b.cz);return {...b,id:s.id+'-'+i,findId:s.id,minY:y-.4,maxY:y+(i<s.wings.length?4:2.2)};
   })).concat(siteThings().filter(o=>!through(o)).map((o,i)=>box(o,'lost-thing-'+i,o.trade==='parapet'?1.1:o.trade==='siteBench'||o.trade==='stand'?.46:/^(solid|shrine|scene)/.test(o.trade)?5:/^wall/.test(o.trade)?2.4:1.4)));
+  // Walls, columns and seats of the gymnasium, which one walks into.
+  siteThings().filter(o=>gymnasiumWalls[o.trade]).forEach((o,i)=>gymnasiumWalls[o.trade].forEach(([u,v,w,d,h],j)=>{
+    const c=Math.cos(o.yaw),n=Math.sin(o.yaw);lost.push({...box({x:o.x+c*u+n*v,z:o.z-n*u+c*v,yaw:o.yaw,w,d},'lost-gym-'+i+'-'+j,h),findId:o.site});
+  }));
   // The rear wall of the portico of the Herms, with its three figures.
   for(const o of siteThings().filter(o=>o.trade==='hermStoa'))lost.push(box({...o,x:o.x-Math.sin(o.yaw)*1.35,z:o.z-Math.cos(o.yaw)*1.35,d:.8},'herm-stoa-wall',3));
   const court=yardThings(ground).filter(o=>o.trade&&!through(o)).map((o,i)=>{const [w,d]=solid[o.trade]??[1,.5];return {...box({...o,w,d},'aiakeion-thing-'+i,0),minY:o.y-.1,maxY:o.y+(o.trade==='siteBench'?.46:1.5)}});
-  return [...beds,...lost,...halls,...court,...stalls.map((s,i)=>box(s,'local-stall-'+i,2.3)),...benches.map((b,i)=>box(b,'local-bench-'+i,.46)),...crafts.filter(b=>b.trade!=='wrestling'&&b.trade!=='shadedWalk').map((b,i)=>box(b,'local-craft-'+i,{pigs:.75,wrestling:.1,training:.4,shadedWalk:3}[b.trade]??1.6))];
+  const yards=yardSolids().map((o,i)=>({...box(o,'work-yard-'+i,o.h),...o.y!=null&&{minY:o.y-.3,maxY:o.y+o.h}}));
+  // The altar of Athena Areia and the two unwrought stones on the Areopagus.
+  const datum=ground(...rockAt),hill=rockSolids.map(([x,z,w,d,y,h],i)=>({id:'lost-areopagus-'+i,cx:rockAt[0]+x,cz:rockAt[1]+z,halfW:w,halfD:d,rotY:0,minY:datum+y-.2,maxY:datum+y+h}));
+  const strips=openGroundSolids().map(o=>box(o,o.id,o.h));
+  return [...beds,...lost,...halls,...court,...yards,...hill,...strips,...stalls.map((s,i)=>box(s,'local-stall-'+i,2.3)),...benches.map((b,i)=>box(b,'local-bench-'+i,.46)),...crafts.filter(b=>b.trade!=='wrestling'&&b.trade!=='shadedWalk').map((b,i)=>box(b,'local-craft-'+i,{pigs:.75,wrestling:.1,training:.4,shadedWalk:3}[b.trade]??1.6))];
 }
 
+// The rock of the Areopagus stands at all distances, for it is seen from the Agora.
+function layAreopagus(root,ground){
+  const {geometry,y}=areopagusRock(ground),mesh=new Mesh(geometry,kitMaterial());
+  mesh.position.set(rockAt[0],y,rockAt[1]);mesh.name='areopagus:rock';mesh.castShadow=mesh.receiveShadow=true;
+  Object.assign(mesh.userData,{walkable:true,noMerge:true,walkableMaxLift:6,interpretation:'Rock-cut stair and beds: attested on the hill, undated. Altar of Athena Areia and the stones of Outrage and Ruthlessness: Pausanias 1.28.5, a later witness. Places, sizes and the relief of the rock: conjectural.'});
+  root.add(mesh);
+}
 // A few models of each kind, shared by every place that uses them.
 const clothes=4,plots=5;
 // On a slope a bed is a level terrace behind dry-stone walls.
@@ -297,7 +332,21 @@ export function terrace(o,ground){
 }
 // A bed on a steep slope becomes two or four narrower steps, each behind a
 // wall no higher than a person can work over.
-let steps;
+let steps,thresholds=null;
+// The city plan lays the beds out before any house has its doors. Once the
+// doors are fitted, a bed that would lie before one of them is given up.
+export function keepDoorsClear(landings){
+  steps=null;const cell=v=>Math.floor(v/8);thresholds=new Map();
+  for(const {x,z,rotY} of landings){
+    const o={x:x+.95*Math.sin(rotY),z:z+.95*Math.cos(rotY),yaw:rotY,w:.55,d:.95},k=cell(o.x)+','+cell(o.z);
+    if(!thresholds.has(k))thresholds.set(k,[]);thresholds.get(k).push(o);
+  }
+}
+const barsDoor=o=>{
+  const i=Math.floor(o.x/8),j=Math.floor(o.z/8);
+  for(let a=i-1;a<=i+1;a++)for(let b=j-1;b<=j+1;b++)if(thresholds?.get(a+','+b)?.some(d=>overlap(o,d)))return true;
+  return false;
+};
 export function gardenBeds(ground){
   if(steps)return steps;
   const split=(o,left)=>{
@@ -311,7 +360,7 @@ export function gardenBeds(ground){
       return split({...o,x:o.x+c*u+s*v,z:o.z-s*u+c*v,w:across?o.w/2:o.w,d:across?o.d:o.d/2},left-1);
     });
   };
-  return steps=publicPlaces().gardens.flatMap(o=>split(o,2));
+  return steps=publicPlaces().gardens.flatMap(o=>split(o,2)).filter(o=>!barsDoor(o));
 }
 // Kinds with turned vessels, lamps, tripods or shields have a plainer model from 14 m.
 const fineWare=new Set(['shields','tripodRow','lamps','offeringTable','altar','aiakosAltar','eleusinionAltar','porosAltar','snakeTable','ancestors','worshippers','parapet']);
@@ -351,6 +400,11 @@ export function buildPublicPlaces(ground){
   const material=new MeshStandardMaterial({vertexColors:true,roughness:.86,side:DoubleSide});material.name='small-kit';
   // Beds and climbers part before the walker and his camera (hero-fade.js).
   const planted=material.clone();planted.name='small-kit-plants';planted.userData.partsBefore=true;
+  // One for each habit, so that a vine drops its leaves beside an ivy that keeps them.
+  const beds=new Map(),bed=kind=>{
+    const what=habitOf(({rose:'briar','arbour-rose':'briar','arbour-vine':'vine'})[kind]??kind);
+    if(!beds.has(what))beds.set(what,grows(planted.clone(),what));return beds.get(what);
+  };
   // The painted halls get their daylight through their own row of columns.
   for(const o of siteThings())if(o.trade.startsWith('hall'))lightRoom('hall of '+o.site,{x:o.x,y:ground(o.x,o.z),z:o.z,yaw:o.yaw},hallRoom(sized(o.trade)));
   const sites=[
@@ -362,6 +416,8 @@ export function buildPublicPlaces(ground){
     ...yardThings(ground).filter(o=>!o.statue||!cast(o,ground)).map(o=>({...o,kind:o.statue?'statue/'+o.statue:'trade/'+o.trade+'/0',lean:0})),
     ...siteFigures().filter(o=>o.set).map(o=>({...o,kind:'vases/'+o.set,light:'vases/'+o.set+'/far',turn:13})),
     ...vasePlaces().map(o=>({...o,kind:'vases/'+o.set,light:'vases/'+o.set+'/far',turn:13})),
+    ...workYards.map(o=>({...o,kind:'trade/'+o.trade+'/0',lean:o.y!=null?0:.8,near:80})),
+    ...openPlaces(),
     ...doors.map(o=>({...o,kind:'trade/'+o.trade+'/0',lean:.8,near:58})),
     ...gardenBeds(ground).map((o,i)=>{const t=o.terrace,size=o.w+'x'+o.d+'/'+i%plots;return t?{...o,kind:'step/'+size+'/'+t.deep,lean:0,y:t.top,near:85}:{...o,kind:'plot/'+size,lean:1}}),
     ...blossoms().map(o=>{const kind='flower/'+o.what+'/'+o.seed;return {...o,kind,lean:.4,...climbers.includes(o.what)||o.what.startsWith('arbour')?{light:kind+'/far',near:95,lean:0}:{near:o.what==='pots'?50:95}}}),
@@ -370,19 +426,22 @@ export function buildPublicPlaces(ground){
   // made one by one while the page is still loading.
   if(typeof document!=='undefined'){
     kitMaterial();
-    const large=/^trade\/(hall|shrine|wall(1[5-9]|[2-9]\d)|gateway|atticStelai|loveNiches|hermStoa|nymphe|semnai|motherRock|parapet|warLists|ourania)/;
+    const large=/^trade\/(hall|shrine|wall(1[5-9]|[2-9]\d)|gateway|atticStelai|loveNiches|hermStoa|nymphe|semnai|motherRock|parapet|warLists|ourania|apodyterion|xystos|krene|washPlace)/;
     const first=[...new Set(sites.filter(o=>(o.site||o.trade==='shrine')&&large.test(o.kind)).map(o=>o.kind))];
     const next=()=>{const kind=first.pop();if(!kind)return;if(!models.has(kind))models.set(kind,model(kind));setTimeout(next,30)};setTimeout(next,0);
   }
   let turn=0;
+  // x, z and the square of the reach of each.
+  const at=Float64Array.from(sites.flatMap(o=>[o.x,o.z,o.far*o.far]));
   // Look over a share of the places each frame. Models are made as they are
   // first needed, one a frame, and meshes come and go with distance.
   // With `makers`, costly models come from a worker and nothing waits for them.
   root.userData.update=(x,z,all=false,makers=null)=>{
     let made=false;const step=all?1:8;
     for(let i=turn++%step;i<sites.length;i+=step){
-      const o=sites[i],d=Math.hypot(o.x-x,o.z-z);
-      const kind=o.light&&d>(o.turn??30)+(o.mesh?.userData.kind===o.kind?6:0)?o.light:o.kind;
+      const o=sites[i],ax=at[3*i]-x,az=at[3*i+1]-z,d2=ax*ax+az*az;
+      if(d2>at[3*i+2]&&!o.mesh)continue;
+      const d=Math.sqrt(d2),kind=o.light&&d>(o.turn??30)+(o.mesh?.userData.kind===o.kind?6:0)?o.light:o.kind;
       if(o.mesh&&d>o.far+15){root.remove(o.mesh);o.mesh=null}
       if(d>o.far||o.mesh?.userData.kind===kind||o.set&&!vasesReady())continue;
       if(!models.has(kind)){
@@ -392,11 +451,11 @@ export function buildPublicPlaces(ground){
         else{if(made&&!all)continue;const m=all?model(kind):frameShare.give('places',9,()=>model(kind));if(!m)continue;made=true;models.set(kind,m)}
       }
       if(o.mesh){o.mesh.geometry=models.get(kind);o.mesh.userData.kind=kind;o.mesh.castShadow=kind===o.kind;continue}
-      const mesh=new Mesh(models.get(kind),o.set?vaseMaterial():models.get(kind).attributes.surf?kitMaterial():/^flower/.test(o.kind)?planted:material),g=(u,v)=>ground(o.x+u,o.z+v);
+      const mesh=new Mesh(models.get(kind),o.set?vaseMaterial():models.get(kind).attributes.surf?kitMaterial():/^flower/.test(o.kind)?bed(o.what):material),g=(u,v)=>ground(o.x+u,o.z+v);
       mesh.name='local-'+o.kind;mesh.userData.kind=kind;mesh.castShadow=o.kind[0]!=='p'&&kind!==o.light;mesh.receiveShadow=true;
       n.set((g(-1.5,0)-g(1.5,0))*o.lean,3,(g(0,-1.5)-g(0,1.5))*o.lean).normalize();
       mesh.position.set(o.x,(o.y??g(0,0))+(o.lift??0),o.z);mesh.quaternion.setFromUnitVectors(up,n);mesh.rotateY(o.yaw);
-      const coals=offering(o.trade);if(coals)mesh.add(fires(coals,mesh.name+':fire'));
+      const coals=o.fires??offering(o.trade);if(coals)mesh.add(fires(coals,mesh.name+':fire'));
       root.add(mesh);o.mesh=mesh;setSmall(o.kind,o,mesh);
     }
   };
@@ -418,5 +477,6 @@ export function buildPublicPlaces(ground){
     return asked||!!m;
   };
   layWalkFloors(root,sites,ground);
+  layAreopagus(root,ground);
   return root;
 }

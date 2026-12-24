@@ -65,6 +65,32 @@ export function drainColliders(){
   return out;
 }
 
+// A cover slab four and a half centuries of feet have not yet reached, but one
+// has: hollow in the middle, its arrises broken, and earth drawn over its rim.
+// It keeps the tone of its own block, darker where dirt lies in the joints.
+function wornSlab(b,corners,lift,thick,tint,random){
+  const N=5,M=4,[A,B,C,D]=corners,seed=random()*50,P=[];
+  const chip=[0,1,2,3].map(()=>random()<.42?.02+.05*random():.008),tilt=[random()-.5,random()-.5];
+  for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){
+    const s=i/N,t=j/M,e=Math.min(s,1-s,t,1-t),q=[0,1].map(k=>(A[k]*(1-s)+B[k]*s)*(1-t)+(D[k]*(1-s)+C[k]*s)*t);
+    const c=[0,1].map(k=>(A[k]+B[k]+C[k]+D[k])/4),d=[c[0]-q[0],c[1]-q[1]],l=Math.hypot(...d)||1;
+    // Edges wander by a finger; corners are knocked off.
+    let pull=e<.01?.004+.020*Math.abs(Math.sin(i*2.7+j*4.1+seed)):0;
+    if((i===0||i===N)&&(j===0||j===M))pull=chip[(i?1:0)+(j?2:0)];
+    const y=atticaGround(q[0],q[1])+lift+.010*(tilt[0]*(s-.5)+tilt[1]*(t-.5))*2-.009*Math.exp(-((t-.5)**2)*9)+.004*Math.sin(s*7+seed)*Math.sin(t*6+seed*2)-(e<.01?.006+.007*Math.abs(Math.sin(i*1.9+j*3.3+seed)):0);
+    P.push({p:[q[0]+d[0]/l*pull,y,q[1]+d[1]/l*pull],a:[e<.01?.22:.10,.15,tint*(e<.01?.93:1),0]});
+  }
+  const at=(i,j)=>P[i*(M+1)+j];
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){
+    const q=[at(i,j),at(i+1,j),at(i+1,j+1),at(i,j+1)],u=q[1].p.map((v,k)=>v-q[0].p[k]),w=q[3].p.map((v,k)=>v-q[0].p[k]);
+    const up=u[2]*w[0]-u[0]*w[2]>0,o=up?q:[...q].reverse();
+    b.quadP(...o.map(v=>v.p),...o.map(v=>v.a));
+  }
+  const ring=[];for(let i=0;i<N;i++)ring.push([i,0]);for(let j=0;j<M;j++)ring.push([N,j]);for(let i=N;i>0;i--)ring.push([i,M]);for(let j=M;j>0;j--)ring.push([0,j]);
+  const mid=[0,1].map(k=>(A[k]+B[k]+C[k]+D[k])/4);
+  for(let i=0;i<ring.length;i++){const p=at(...ring[i]).p,q=at(...ring[(i+1)%ring.length]).p;
+    quadOut(b,p,q,[q[0],q[1]-thick,q[2]],[p[0],p[1]-thick,p[2]],[(p[0]+q[0])/2-mid[0],0,(p[2]+q[2])/2-mid[1]],[.5,.3,tint*.5,0]);}
+}
 // A slab whose top follows the ground at its four corners.
 function slab(b,corners,lift,thick,tint){
   const ground=corners.map(([x,z])=>atticaGround(x,z)+lift),n=corners.length;
@@ -151,7 +177,7 @@ export function drainMasonry(){
     const i=coveredDrain.indexOf(p),n0=normal(i),n1=normal(i+1),plain=[-(q[1]-p[1])/l,(q[0]-p[0])/l];
     const corner=(t,side,w)=>{const n=t===0?n0:t===l?n1:plain;return [p[0]+(q[0]-p[0])*t/l+side*n[0]*w,p[1]+(q[1]-p[1])*t/l+side*n[1]*w]};
     const next=end.map(w=>Math.min(.84,Math.max(.7,.76+(w-.76)*.5+.06*(random()-.5)))),g=i===0&&u<2?.0008:.004;
-    slab(cover,[corner(u===0?0:u+g,-1,end[0]),corner(v===l?l:v-g,-1,next[0]),corner(v===l?l:v-g,1,next[1]),corner(u===0?0:u+g,1,end[1])],.013+.006*random(),.17,.86+.24*random());
+    wornSlab(cover,[corner(u===0?0:u+g,-1,end[0]),corner(v===l?l:v-g,-1,next[0]),corner(v===l?l:v-g,1,next[1]),corner(u===0?0:u+g,1,end[1])],.026+.010*random(),.17,.74+.34*random(),random);
     end=next;
   }
   return {channel:stoneGeometry(b),covers:stoneGeometry(cover)};
