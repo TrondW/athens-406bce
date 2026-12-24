@@ -11,10 +11,10 @@
 // dropped within ten stades of the wall (Ath. Pol. 50.2), so the heaps here
 // wait for the cart. Conjecture: every spot, and how each place is laid out.
 // Metres, ground at y = 0, front towards +z. Linear colours.
-import {BoxGeometry,BufferGeometry,CylinderGeometry,Float32BufferAttribute} from 'three';
+import {BoxGeometry,BufferGeometry,CylinderGeometry,Float32BufferAttribute,RingGeometry} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {kit} from './sanctuary-surface.js';
-import {jar,stool} from './trade-parts.js';
+import {hungCloth,jar,stool} from './trade-parts.js';
 
 const wood=[.20,.125,.066],pale=[.37,.265,.155],bark=[.115,.083,.055],clay=[.46,.20,.093],buff=[.52,.36,.20],soot=[.024,.021,.019],poros=[.50,.42,.30],lime=[.72,.70,.65],
   willow=[.27,.175,.078],rush=[.20,.175,.075],linen=[.56,.50,.38],hemp=[.41,.31,.17],straw=[.52,.39,.17],ash=[.30,.285,.265],water=[.05,.075,.07],earth=[.105,.066,.040],mud=[.30,.225,.145],brick=[.40,.31,.20];
@@ -53,6 +53,37 @@ function mound(k,made,c,x,z,r,h,sides=13){
   const g=new CylinderGeometry(.16*r,r,h,sides,3),p=g.attributes.position;
   for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),q=1+.13*Math.sin(3*a+x)+.08*Math.sin(5*a+2*z);p.setX(i,p.getX(i)*q);p.setZ(i,p.getZ(i)*q)}
   g.computeVertexNormals();k.as(made,()=>k.add(g,c,[x,h/2-.05,z],[0,0,0],1,.05));
+}
+// A low bank of hoed earth, drawn up round a trunk to hold the water: uneven in
+// width and height, damp within, a few clods left on it.
+function wateringRing(k,x,z){
+  const bank=(a,r)=>{const at=.78+.05*Math.sin(2*a+x)+.03*Math.sin(5*a+z),t=(r-at)/(r<at?.13:.19);return (.068+.018*Math.sin(3*a+2*z)+.010*Math.sin(7*a+x))*Math.exp(-t*t)};
+  for(const [r0,r1,rows,c] of [[.02,.68,4,[.205,.158,.098]],[.68,1.16,8,[.285,.222,.140]]]){
+    const g=new RingGeometry(r0,r1,30,rows).rotateX(-Math.PI/2),p=g.attributes.position;
+    for(let i=0;i<p.count;i++){const X=p.getX(i),Z=p.getZ(i),r=Math.hypot(X,Z),a=Math.atan2(Z,X);p.setY(i,.010+bank(a,r)-.05*Math.max(0,(r-1)/.16)**2)}
+    g.computeVertexNormals();k.as('earth',()=>k.add(g,c,[x,0,z]));
+  }
+  k.as('earth',()=>{for(let i=0;i<11;i++){const a=i*2.4+x,r=.74+.24*k.rng.random();k.ball(k.rng.range(.018,.042),[.26,.20,.125],[x+Math.cos(a)*r,bank(a,r)+.012,z+Math.sin(a)*r],[1.2,.7,1],[a,a*2,0],0)}});
+}
+// How high such a mound stands at a point: things thrown on it lie on this.
+const onMound=(X,Z,x,z,r,h)=>{const a=Math.atan2(Z-z,X-x),t=Math.hypot(X-x,Z-z)/(r*(1+.13*Math.sin(3*a+x)+.08*Math.sin(5*a+2*z)));return h*Math.min(1,(1-t)/.84)-.05};
+// A piece of a broken pot: five uneven sides, bent as the wall of the pot was.
+function sherd(k,c,r,at,[a=0,b=0]=[]){
+  const n=5,turn=k.rng.range(0,TAU),bend=k.rng.range(.10,.30)*(k.rng.random()<.5?-1:1),lie=k.rng.range(0,3.14),p=[];
+  const rim=Array.from({length:n},(_,i)=>{const t=turn+(i+k.rng.range(-.28,.28))/n*TAU,q=r*k.rng.range(.62,1.12),x=Math.cos(t)*q,z=Math.sin(t)*q*.8,u=x*Math.cos(lie)+z*Math.sin(lie);return [x,-bend*u*u/r*2.2,z]});
+  const w=.011;for(let i=0;i<n;i++){const [x,y,z]=rim[i],[X,Y,Z]=rim[(i+1)%n];p.push(0,0,0,X,Y,Z,x,y,z,x,y,z,X,Y,Z,X,Y-w,Z,x,y,z,X,Y-w,Z,x,y-w,z)}
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.computeVertexNormals();k.add(g,c,at,[a,0,b],1,.14);
+}
+// Sherds as they were tipped out: a few from the same pot together, lying on
+// the slope and half trodden in. `high` gives the ground under a point.
+function sherds(k,n,x,z,rx,rz,high){
+  if(far)n=n/5|0;let c=clay,X=x,Z=z;
+  for(let i=0;i<n;i++){
+    if(i%6===0){const a=k.rng.range(0,TAU),q=Math.sqrt(k.rng.random());X=x+Math.cos(a)*q*rx;Z=z+Math.sin(a)*q*rz;c=[clay,buff,[.40,.18,.085],clay,soot][k.rng.random()*5|0]}
+    const u=X+k.rng.range(-.2,.2),v=Z+k.rng.range(-.17,.17),e=.05,y=high(u,v);
+    const lean=(p,q)=>Math.max(-.6,Math.min(.6,Math.atan2(p-q,2*e)))+k.rng.range(-.16,.16);
+    sherd(k,c.map(q=>q*k.rng.range(.8,1.1)),k.rng.range(.035,.085),[u,y+.012,v],[lean(high(u,v-e),high(u,v+e))*-1,lean(high(u-e,v),high(u+e,v))*-1]);
+  }
 }
 // Roof tiles: flat pans with raised rims, standing on edge in a row.
 function tiles(k,x,z,n,turn=0){
@@ -106,19 +137,7 @@ export const openSolids={
 const hung=x=>{const t=(((x+3)%3)/1.5)-1;return 1.74+.16*t*t};
 // A wet cloth doubled over the line: tight at the top, wider folds toward the hem.
 // The outside of both halves faces outward, so that it is lit and casts a shadow.
-function wash(k,x,W,H,colour,seed){
-  const cols=far?5:14,rows=far?[-1,0,1]:[-1,-.45,0,.10,.5,1],waves=2.1+W*2.2+.5*Math.sin(seed),short=.80+.12*Math.sin(seed*1.7);
-  const fold=(u,d)=>{const s=u*waves*TAU+seed+.5*Math.sin(u*5+seed*2);return .055*Math.pow(d,.7)*(Math.sin(s)+.38*Math.sin(s*1.83+seed*3+d))*(.72+.28*Math.sin(u*7+seed))};
-  const at=(u,t)=>{const d=Math.abs(t),h=t<0?H*short:H,q=fold(u,d);
-    return [x+W*(.5+(u-.5)*(1-.07*Math.sin(Math.PI*Math.min(1,d*1.2))))+.25*q,hung(x+W*u)+.012-h*d-.018*d*d*Math.sin(u*Math.PI),-1.5+.024*Math.tanh(t*14)+q]};
-  const p=[],n=[],uv=[],shade=[],put=(u,t)=>{
-    const e=.004,a=at(u-e,t),b=at(u+e,t),c=at(u,Math.max(-1,t-e)),d=at(u,Math.min(1,t+e)),U=b.map((q,i)=>q-a[i]),V=d.map((q,i)=>q-c[i]);
-    const m=[V[1]*U[2]-V[2]*U[1],V[2]*U[0]-V[0]*U[2],V[0]*U[1]-V[1]*U[0]],l=Math.hypot(...m)||1;
-    p.push(...at(u,t));n.push(...m.map(q=>q/l));uv.push(u*W,t*H);shade.push(1+Math.sign(t||1)*3.2*fold(u,Math.abs(t)))};
-  for(let j=1;j<rows.length;j++)for(let i=0;i<cols;i++){const [a,b]=[i/cols,(i+1)/cols],[c,d]=[rows[j-1],rows[j]];for(const q of [[a,c],[a,d],[b,c],[b,c],[a,d],[b,d]])put(...q)}
-  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setAttribute('normal',new Float32BufferAttribute(n,3));
-  const {uv:grain,color}=k.add(g,colour).attributes;grain.array.set(uv);shade.forEach((q,i)=>{for(let j=0;j<3;j++)color.array[3*i+j]*=q});
-}
+const wash=(k,x,W,H,colour,seed)=>hungCloth(k,{x,z:-1.5,W,H,colour,seed,line:hung,far});
 const make={
   garden(k,v){
     const [w,d]=openSizes.garden;round(hurdle,k,w,d,2.15,1.1,.82);
@@ -131,7 +150,7 @@ const make={
   orchard(k,v){
     const [w,d]=openSizes.orchard;round(stones,k,w,d,0,1.6,.66);
     // A watering ring of earth round each trunk; the trees are library plants.
-    for(const [x,z] of openTrees[v%openTrees.length])k.as('earth',()=>{for(let i=0;i<(far?0:14);i++){const a=i/14*TAU;k.ball(.15,earth,[x+Math.sin(a)*.72,.0,z+Math.cos(a)*.72],[1.35,.62,1],[0,a,0],1)}k.turn([[0,.012],[.66,.012]],[.075,.05,.033],[x,0,z],[],14)});
+    if(!far)for(const [x,z] of openTrees[v%openTrees.length])wateringRing(k,x,z);
     k.as('wood',()=>{k.basket(.21,.22,willow,[1.0,0,1.9],{fill:[.16,.045,.07],lump:.034});for(const e of [-.17,.17])k.rod([-3.1+e,0,2.3],[-3.0+e*.6,1.9,1.75+.55],.02,pale,6);for(let i=1;i<6;i++)k.rod([-3.27,.3*i,2.3],[-2.87,.3*i,2.3],.013,pale,5)});
     jar(k,1.55,2.35,.5,buff);chaff(k,0,.6,1.6,20);
   },
@@ -180,7 +199,7 @@ const make={
       const p=pots[(r+v)%pots.length];k.as('clay',()=>{for(let i=0;i<13;i++)for(const e of [-1,1])if(k.rng.random()>.12)far?slab(k,.15,.15,.15,clay,[x-1.38+.23*i,.45,z+e*.13]):k.turn(p,i%5?[.50,.33,.18]:clay,[x-1.38+.23*i,.378,z+e*.13],[],10)});
     }
     mound(k,'earth',[.46,.30,.17],2.2,.7,.95,.55,22);k.as('wood',()=>{k.box(1.1,.015,.7,[.34,.27,.13],[2.12,.50,.72],[.10,.3,.04]);k.rod([3.05,.1,1.3],[2.75,1.25,.9],.017,pale,6)});
-    k.as('clay',()=>{for(let i=0;i<34;i++){const a=i*2.4,q=.62*Math.sqrt(i/34);k.box(k.rng.range(.05,.12),.012,k.rng.range(.04,.09),i%4?clay:soot,[-2.6+Math.cos(a)*q,.03+.12*(1-q/.62),1.55+Math.sin(a)*q*.7],[k.rng.range(-.4,.4),a,k.rng.range(-.4,.4)])}});
+    k.as('clay',()=>{sherds(k,30,-2.6,1.55,.55,.4,()=>0)});
     stool(k,.4,1.15);jar(k,.95,.55,.48,buff);
   },
   wood(k,v){
@@ -206,12 +225,15 @@ const make={
   },
   dump(k,v){
     mound(k,'earth',[.17,.115,.072],-.2,-.3,1.35,.42,15);mound(k,'ash',ash,.75,.1,.55,.26,10);
-    k.as('clay',()=>heap(k,-.2,-.2,1.5,.36,90,(x,y,z,a,q)=>k.box(k.rng.range(.05,.14),.013,k.rng.range(.04,.10),[clay,buff,clay,soot][Math.floor(a)%4],[x,y+.02,z],[k.rng.range(-.7,.7),a,k.rng.range(-.7,.7)])));
-    // A cracked storage jar lies on its side, a worn-out basket beside it.
-    k.as('clay',()=>k.turn([[.10,0],[.17,.02],[.36,.35],[.40,.62],[.29,.92],[.22,1.0],[.27,1.06],[.20,1.05],[.18,.95],[.33,.62],[.28,.35]],clay.map(q=>q*.85),[-1.55,.33,.35],[0,.5,1.45],14));
+    const high=(x,z)=>Math.max(0,onMound(x,z,-.2,-.3,1.35,.42),onMound(x,z,.75,.1,.55,.26));
+    k.as('clay',()=>sherds(k,72,-.15,-.2,1.35,1.15,high));
+    // A cracked storage jar lies on its side, sunk in the rubbish on falling ground,
+    // a worn-out basket beside it.
+    mound(k,'earth',[.19,.135,.085],-2.05,.45,.86,.17,13);
+    k.as('clay',()=>k.turn([[.10,0],[.17,.02],[.36,.35],[.40,.62],[.29,.92],[.22,1.0],[.27,1.06],[.20,1.05],[.18,.95],[.33,.62],[.28,.35]],clay.map(q=>q*.85),[-1.55,.23,.35],[0,.5,1.45],14));
     k.as('wood',()=>{k.basket(.24,.17,willow,[1.35,.02,-.75],{});k.rod([.4,.35,-.9],[1.35,.07,-1.35],.03,bark,6);chaff(k,.4,.9,1.0,24)});
     k.as('plaster',()=>{for(let i=0;i<6;i++)k.rod([-.9+.33*i,.05,.65+.12*(i%3)],[-.78+.33*i,.05,.78+.10*(i%2)],.011,[.62,.55,.42],5)});
-    k.as('leaf',()=>{for(let i=0;i<16;i++){const a=i*2.4;k.box(.12,.01,.05,i%3?[.13,.17,.05]:[.30,.24,.10],[.1+Math.cos(a)*.6,.26-.02*(i%5),-.6+Math.sin(a)*.4],[.3,a,.2])}});
+    k.as('leaf',()=>{for(let i=0;i<16;i++){const a=i*2.4;const x=.1+Math.cos(a)*.6,z=-.6+Math.sin(a)*.4;k.box(.12,.01,.05,i%3?[.13,.17,.05]:[.30,.24,.10],[x,high(x,z)+.02,z],[.15,a,.1])}});
   },
 };
 /** Trunks of the fruit trees in an orchard, in its frame. */

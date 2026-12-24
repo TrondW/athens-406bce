@@ -44,7 +44,14 @@ export function createRoomReach(ground,origin){
       ball.copy(own.getBoundingSphere(ball));const {x,y,z}=ball.center,r=ball.radius;
       for(const room of list){
         m.multiplyMatrices(room.into,mesh.matrixWorld);
+        // Nearly every copy stands far from every room. A sphere that is certainly too large tells it from a dozen products.
+        const list=full?.matrices??mesh.instanceMatrix.array,e=m.elements,wide=1.01*r*Math.hypot(e[0],e[1],e[2],e[4],e[5],e[6],e[8],e[9],e[10])+.01,{min,max}=room.box;
         for(let i=0;i<count;i++){
+          const k=16*i,a=list[k],b=list[k+1],c=list[k+2],d=list[k+4],f=list[k+5],g=list[k+6],h=list[k+8],j=list[k+9],l=list[k+10];
+          const X=a*x+d*y+h*z+list[k+12],Y=b*x+f*y+j*z+list[k+13],Z=c*x+g*y+l*z+list[k+14];
+          const u=e[0]*X+e[4]*Y+e[8]*Z+e[12],v=e[1]*X+e[5]*Y+e[9]*Z+e[13],w=e[2]*X+e[6]*Y+e[10]*Z+e[14];
+          const U=Math.max(min.x-u,0,u-max.x),V=Math.max(min.y-v,0,v-max.y),W=Math.max(min.z-w,0,w-max.z);
+          if(U*U+V*V+W*W>wide*wide*(a*a+b*b+c*c+d*d+f*f+g*g+h*h+j*j+l*l))continue;
           full?at.fromArray(full.matrices,16*i):mesh.getMatrixAt(i,at);at.premultiply(m);
           const reach=r*at.getMaxScaleOnAxis();
           if(room.box.distanceToPoint(p.set(x,y,z).applyMatrix4(at))<=reach&&room.box.intersectsBox(box.copy(own).applyMatrix4(at)))return true;

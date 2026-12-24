@@ -32,17 +32,39 @@ export function blockStone(rng){
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);for(const [c,d] of cuts){const o=v.dot(c)-d;if(o>0)v.addScaledVector(c,-o*.93)}p.setXYZ(i,v.x,v.y,v.z)}
   g.computeVertexNormals();return g;
 }
+// A fieldstone as it shows in a wall some way off: a rough face with worn
+// edges towards +z, eight triangles.
+function faceStone(rng){
+  const rim=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>[x*rng.range(.88,1.04),y*rng.range(.86,1.04),0]);
+  const face=rim.map(([x,y])=>[x*rng.range(.66,.84),y*rng.range(.60,.82),rng.range(.75,1.05)]),p=[];
+  p.push(...face[0],...face[1],...face[2],...face[0],...face[2],...face[3]);
+  // Nobody sees its under edge.
+  for(let i=1;i<4;i++){const j=(i+1)%4;p.push(...rim[i],...rim[j],...face[j],...rim[i],...face[j],...face[i])}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals();
+  // Rounded a little, so that light runs over the edges.
+  const n=g.attributes.normal;for(let i=0;i<n.count;i++){const v=new T.Vector3(p[3*i]*.45,p[3*i+1]*.45,.55).add(new T.Vector3().fromBufferAttribute(n,i)).normalize();n.setXYZ(i,v.x,v.y,v.z)}
+  return g;
+}
 // Dry-stone work, 2.4 m long: two faces of fitted stones and a cap of slabs.
 export const LONG=2.4;
 export function wallPiece(seed,far){
   const k=kit('grove wall/'+seed),{rng}=k;
   if(far){
-    // Stone, not air, behind the joints.
-    k.add(new T.BoxGeometry(LONG,1.18,.44),shade(stone,.42),[0,.38,0]);
-    let y=-.2;for(const h of [.30,.27,.24,.22,.18])  {
-      for(let x=-LONG/2+rng.range(-.1,.04);x<LONG/2-.05;){const w=rng.range(.26,.5),g=new T.IcosahedronGeometry(1,0);k.add(g,shade(stone,rng.range(.70,1.02)),[x+w/2,y+h/2,0],[rng.range(-.1,.1),rng.range(-.15,.15),0],[w*.66,h*.74,.36-.1*y],.05);x+=w}
-      y+=h*.88;
-    }
+    // The same courses as close by, each stone one worn face to either side.
+    // Little of the fill shows between them, and it is stone too, in shade.
+    const g=new T.BoxGeometry(LONG,1.16,.56),p=g.attributes.position;
+    for(let i=0;i<p.count;i++)if(p.getY(i)>0)p.setZ(i,p.getZ(i)*.68);
+    k.add(g,shade(stone,.66),[0,.37,0]);
+    let y=-.24;[.27,.24,.21,.19,.17,.15].forEach((h,r)=>{
+      const depth=.33-.028*r;
+      for(const side of [-1,1])for(let x=-LONG/2+rng.range(-.12,.05);x<LONG/2-.05;){
+        const w=rng.range(.28,.54)*(1-.05*r),tone=rng.range(.76,1.12),warm=rng.range(-.03,.04);
+        k.add(faceStone(rng),[stone[0]*tone+warm,stone[1]*tone,stone[2]*tone-warm],[x+w/2,y+h/2,side*(depth-.09)],[side>0?0:Math.PI,0,rng.range(-.05,.05)],[w*.53,h*.55,.13],.05);
+        x+=w*.98;
+      }
+      y+=h*.93;
+    });
+    for(let x=-LONG/2;x<LONG/2-.1;){const w=rng.range(.34,.6),tone=rng.range(.86,1.12);k.add(faceStone(rng),lime.map(c=>c*tone),[x+w/2,y-.01,0],[-Math.PI/2,0,rng.range(-.06,.06)],[w*.52,.27,.13],.05);x+=w*.98}
     return k.done();
   }
   let y=-.24;const rows=[.27,.24,.21,.19,.17,.15];
@@ -62,7 +84,7 @@ export function wallPiece(seed,far){
   return k.done();
 }
 
-// A dry stone wall set out in pieces: true stones close by, lumps beyond.
+// A dry stone wall set out in pieces: true stones close by, their faces beyond.
 export function stoneWall(group,name,k,seats,material,{max=300,colors}={}){
   const o={spread:3,cast:true,colors};
   group.add(scatter(`${name}:wall-${k}`,wallPiece(k,false),material,seats,{...o,tier:'near',reach:10}),

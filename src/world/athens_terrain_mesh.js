@@ -20,6 +20,7 @@ import {terraceCut,refineNorthTerrain} from './house-terraces.js';
 // woodland ground cover, worn cart tracks, sharp mountain ridges, and animated Aegean Sea waves.
 import * as THREE from 'three/webgpu';
 import {bareRock} from '../materials/ground-layers.js';
+import {grottoes} from '../arch/north-grottoes.js';
 import { slopeWalks } from '../city/peripatos-route.js';
 import { hash3, vnoise3 } from '../arch/geom.js';
 import {approachTexture, showApproaches, planSpan, originX, originZ} from '../city/house-approaches.js';
@@ -1554,6 +1555,19 @@ export function buildRimCliffs() {
       const ring = [-1, 1, -n - 1, n + 1, -n - 2, -n, n, n + 2].map(o => raw[k + o]).filter(y => y !== undefined).sort((a, b) => b - a);
       if (ring.length > 2) pts[k].y = Math.min(pts[k].y, ring[2] + .9);
     }
+    // Toward its foot the relief ran out in low round swellings that lay on the
+    // slope like pillows. There the soil covers it, and what is left breaks off.
+    for (const p of pts) {
+      if (!p || rimDistance(p.x, p.z).d < 4.2) continue;
+      const rise = p.y - heightAt(p.x, p.z);
+      if (rise > -.2) p.y -= 1.15 * (1 - cpuSmoothstep(.45, 2.3, rise));
+    }
+    // The skin of a great cave carries its own rock. None of this stands in the hollow.
+    for (const c of grottoes) if (c.overhang) for (const p of pts) {
+      if (!p) continue;
+      const a = p.x - c.x, b = p.z - c.z, u = Math.cos(c.yaw) * a - Math.sin(c.yaw) * b, v = Math.sin(c.yaw) * a + Math.cos(c.yaw) * b;
+      if (Math.abs(u) < c.width / 2 + .6 && v > -4.2 && v < 7.5) p.y = Math.min(p.y, heightAt(p.x, p.z) - .5);
+    }
     const used = new Map(), pos = [], uv = [], index = [];
     const id = k => {
       if (!used.has(k)) {
@@ -1844,13 +1858,16 @@ function buildAcropolisCliffCrags() {
   };
 
   // Keep the much larger cliff batches out of the shadow pass.
-  spawnCragBatch(ledgeGeo, [...heroLedges, ...fastLedges], 'acropolis-cliff-ledges', false);
+  // Broken along beds and joints. The smooth envelope lay on the cliff like pillows.
+  spawnCragBatch(splitBoulder(ledgeGeo, 131), [...heroLedges, ...fastLedges], 'acropolis-cliff-ledges', false);
   spawnCragBatch(buttressGeo, [...heroButtresses, ...fastButtresses], 'acropolis-cliff-buttresses', false);
   // The lower Peripatos, Panathenaic steps and city gates all cross talus.
   // Filter after distribution so no other district changes its seed. Only
   // near a road do we check each point on the final weathered silhouette.
   const approaches=ANCIENT_ROADS.map(road=>({road,pts:roadTrace(road),
     margin:(road.width+(road.widening?.extra??0))*.5+.46}));
+  // The streets between the houses were cleared like the great roads (B197).
+  for(const street of cityPlan().streets)approaches.push({road:street,pts:street.pts,margin:street.width*.5+.46});
   const talus=weatheredTalus(boulderGeo);
   const point=new THREE.Vector3(),vertices=talus.attributes.position;
   const extent=talus.boundingSphere.radius+talus.boundingSphere.center.length();

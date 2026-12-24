@@ -60,8 +60,14 @@ test('the modelled wall plants and arbours keep to the table',async()=>{
 // Pieces that are more than one leaf, or none: whole blades of grass, a cushion's
 // shoots, green fruit, a pair of myrtle leaves on their twig, a jar with its plant.
 const not=new Map(Object.entries({cucumber:/./,scrub:/./,reed:/./,rush:/./,smilo:/./,oats:/./,mat:/./,thyme:/./,fennel:/./,sage:/./,'votive-cuttings':/./,
-  'door-pots':/./,'pot-herbs':/./,'bottle-gourd':/./,myrtle:/garland/,pomegranate:/basket/,fig:/basket/,
+  olive:/bough on the herms/,'door-pots':/./,'pot-herbs':/./,'bottle-gourd':/./,myrtle:/garland/,pomegranate:/basket/,fig:/basket/,
   vine:/arbour|wall|roof|trellis|canes|bunch|fruit/,ivy:/wall|crown/,rose:/climber|wall|roof/,pea:/./,bindweed:/./}));
+test('of the olive bough on the herms only the stem is longer than a leaf',async()=>{
+  const {garland}=await import('../src/world/herms.js');
+  const [stem,...leaves]=solidLeaves(garland('old',false)).filter(([a,b])=>b>a*.12&&b>.006);
+  assert.ok(stem[0]>.3&&leaves.length>60,leaves.length+' leaves');
+  assert.ok(leaves.every(([long])=>long<=greatestLeaf.olive),'a leaf of '+leaves[0]);
+});
 test('and so do all other models in the library that are seen from close by',async()=>{
   let seen=0;
   for(const [id,forms] of Object.entries(library))for(const f of forms){

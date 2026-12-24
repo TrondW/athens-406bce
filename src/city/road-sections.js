@@ -138,12 +138,13 @@ export const earthWalkways=[
 ];
 
 export const dipylon={pts:[[-708,-792],[-680,-760],[-652,-732]],width:14};
-export const sacred={pts:[[-768,-724],[-740,-695],[-710,-668]],width:12};
 export const cemetery={pts:[[-755,-710],[-718,-746],[-692,-774]],width:8.2};
 
 // The two passages stop at the dressed banks of the Eridanos. Only
 // the surviving sections receive paving and a dry planting exclusion.
-export const bankAprons=[dipylon,sacred,cemetery].flatMap(road=>
+// A third one, for the Sacred Gate, ran through the city wall 25 m beside the
+// gate since the wall was corrected. The Sacred Way itself is the approach (B181).
+export const bankAprons=[dipylon,cemetery].flatMap(road=>
   splitPolylineExcludingRoads(road.pts,[ANCIENT_STREAMS.eridanos],road.width*.5+1.25,1)
     .map(pts=>({source:road,pts,width:road.width})));
 

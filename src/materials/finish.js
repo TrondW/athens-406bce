@@ -15,7 +15,7 @@ export const FINISH_FIELDS={
     'leaf','bark','ember','decal','bird','plume','smoke','recess','rain','wick','flame','dust','shadow','basic','mapped','plain'),'the substance; see profiles in gl-finish.js'],
   color:   [hex,'its own colour, where the builder kept it in a shader and left material.color white'],
   variant: [kinds('fresco','rawBrick','limewash','precinctFill','streetStone','lime','fieldstone','shoulder','festivalCourt','track','gravel','court','chamber','storageJar','fired','ashlar','hanging','house','altarCoals',
-    'braziers','campFire','altarFire','chimneySmoke','incense','lampFire','roomFire','campTimber','campStone'),'one particular make of that substance, with its own drawing'],
+    'braziers','campFire','altarFire','chimneySmoke','incense','lampFire','roomFire','campTimber','campStone','awning'),'one particular make of that substance, with its own drawing'],
   vanes:   [v=>[v?.planes,v?.corners].every(n=>Number.isInteger(n)&&n>0)&&[v.rise,v.lift].every(Number.isFinite),
     'a flame: crossed planes to a fire, corners to a plane without index, then the height and seat of the drawn fire in heights of the plane'],
   dado:    [hex,'the painted band along the foot of a room wall'],

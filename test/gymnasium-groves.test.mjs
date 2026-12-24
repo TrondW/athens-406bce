@@ -1,3 +1,4 @@
+import {atticaGround} from '../src/world/attica-ground.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Matrix4,Vector3,Raycaster} from 'three';
@@ -141,6 +142,22 @@ test('the meadow stays beneath the Academy road and the Sacred Way',()=>{
     const lane=ray.intersectObject(sacred)[0],patch=ray.intersectObject(grass)[0];
     assert.ok(lane.point.y>patch.point.y+.018,'exposed meadow at '+X+','+Z);
   }
+  // The meadow lies on both banks of the Eridanos and never across it.
+  let banks=0;
+  const {pts:bed,width}=ANCIENT_STREAMS.eridanos;
+  for(let i=1;i<bed.length;i++){
+    const [a,b]=bed[i-1],[c,e]=bed[i],l=Math.hypot(c-a,e-b);
+    for(let s=0;s<l;s+=3)for(const o of [-22,-14,-10,-7,-.5*width-2,-.5*width,0,.5*width,.5*width+2,7,10,14,22]){
+      const X=a+(c-a)*s/l-(e-b)*o/l,Z=b+(e-b)*s/l+(c-a)*o/l;
+      ray.ray.origin.set(X,heightAt(X,Z)+3,Z);
+      const hit=ray.intersectObject(grass)[0];
+      if(Math.abs(o)>10)banks+=!!hit;
+      if(Math.abs(o)<=.5*width)assert.ok(!hit,'meadow over the stream at '+X+','+Z);
+      // Beside it no blade hangs above the dug bank.
+      if(hit)assert.ok(hit.point.y<atticaGround(X,Z)+.12,'meadow in the air at '+X+','+Z);
+    }
+  }
+  assert.ok(banks>10,'no meadow beside the stream: '+banks);
 });
 
 test('the Eridanos views start on the bank with a clear central sightline',()=>{

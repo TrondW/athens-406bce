@@ -51,7 +51,8 @@ function tube(out,line,{sides,form,trunk,rng,burrs=[],cut=false,tone}){
         R*=1+low*low*(.62+.42*Math.cos(5*b+1)+.24*Math.cos(3*b+.4))*(form.trunk>.3?1:form.trunk>.1?.75:.3);
         for(const [ba,by,bw,bh] of burrs){const d=angle(a-ba)*r,e=p.y-by,g=Math.exp(-(d*d+e*e)/(bw*bw));R+=bh*g;shade*=1-.12*g}
         if(form.hollow){
-          const [ha,hw,y0,y1,deep]=form.hollow,d=angle(b-ha)/hw,m=Math.exp(-d*d*d*d)*S(y0-.3,y0+.16,p.y)*S(y1,y1-.38,p.y);
+          // The cave closes slowly upward and runs out as a groove, so no lip stands over it.
+          const [ha,hw,y0,y1,deep]=form.hollow,d=angle(b-ha)/hw,m=Math.exp(-d*d*d*d)*S(y0-.3,y0+.16,p.y)*S(y1+.62,y1-.42,p.y);
           R*=1-deep*m;shade*=1-.80*m;
         }
       }
@@ -97,6 +98,9 @@ function limbs({nodes},form,rng,distant){
     }
     if(ids.length<2)return;
     const branch=from>=0,thick=nodes[start].r,raw=ids.map((k,j)=>({p:nodes[k].p,r:branch&&!j?Math.min(nodes[k].r*.9,thick*1.2):nodes[k].r}));
+    // Where a limb leaves, the trunk gives up its girth over an arm's length,
+    // not between one ring and the next.
+    if(!branch)for(let n=0;n<4;n++){const r=raw.map(o=>o.r);for(let j=1;j<raw.length-1;j++)raw[j].r=(r[j-1]+2*r[j]+r[j+1])/4}
     let line=raw;
     if(!distant&&thick>.05){
       const curve=new T.CatmullRomCurve3(raw.map(o=>o.p),false,'centripetal'),L=curve.getLength(),n=Math.ceil(L/(branch?Math.max(.09,thick*.6):.055));

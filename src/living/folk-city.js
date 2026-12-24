@@ -25,6 +25,7 @@ import {lyceumPosts,lyceumBeasts} from './lyceum-folk.js';
 import {landPosts,flockBeasts} from './land-folk.js';
 import {assemblyCrowd,assemblyPosts,assemblyRope,lateWays,ropeEnds,toHill,onHill} from './assembly.js';
 import {squarePeople,rampPeople,squareBeasts,squareCord,stubborn} from './square-life.js';
+import {summitPeople} from './summit-folk.js';
 import {bustle} from './folk-life.js';
 import {outdoors} from './outdoors.js';
 import {indoors} from '../city/roofed-rooms.js';
@@ -120,21 +121,27 @@ function squarePosts(squares){
 // The old roads carry carts between their kerbs, however narrow they are.
 const ruts=new Set(ANCIENT_ROADS.map(r=>r.id));
 /** Work, talk and play along the edges of every street. Conjectural throughout. */
-export function streetPosts(net){
+export function streetPosts(net,level=()=>true){
   const posts=[];
   for(const s of net.streets){
     if(s.open)continue;
     for(let d=9;d<s.total-6;d+=15){
       const h=random(s.i*17.3+d),wide=s.width>5.5;
       if(h(1)>(wide?.46:.44)*Math.min(1.5,s.weight))continue;
-      const p=net.at(s,d+4*h(2)),side=h(3)<.5?-1:1,nx=-p.tz*side,nz=p.tx*side,off=s.width/2-.62;
+      // Nobody sets his stool down on a flight of steps: he goes on to the landing.
+      const spot=d+4*h(2),shift=[0,2.5,-2.5,5,-5,7].find(k=>{if(spot+k<3||spot+k>s.total-3)return false;const q=net.at(s,spot+k);return level(q.x,q.z)});
+      if(shift===undefined)continue;
+      const p=net.at(s,spot+shift),side=h(3)<.5?-1:1,nx=-p.tz*side,nz=p.tx*side,off=s.width/2-.62;
       // Potters worked by the Dipylon and Eridanos, sculptors south-west of the
       // Agora (Young, Hesperia 20, 1951; Agora XXI).
       const potters=Math.hypot(p.x+640,p.z+640)<260,masons=/marble/.test(s.id??'')||Math.hypot(p.x+520,p.z+250)<170;
       const put=(o,b=0)=>({x:p.x+nx*(o??off)+p.tx*b,z:p.z+nz*(o??off)+p.tz*b,yaw:Math.atan2(-nx,-nz)});
       // On a cart road nobody sets his work down in the wheel ruts: he keeps to the verge behind the kerb.
-      const k=h(4),turn=h(5)*6.28,bench=wide||ruts.has(s.id)?s.width/2+1.15:undefined;let g;
-      const work=(act,things,who,front=.55,extra={})=>({when:'work',whole:true,people:[{...put(bench),yaw:put().yaw+(h(6)-.5)*.7,act,things,who,front,...extra}]});
+      // The old lanes have a narrow verge before the houses. Where the walls stand
+      // on the lane itself he sits against one and works along it.
+      const verge=wide||ruts.has(s.id)?1.15:s.basis?.52:0,k=h(4),turn=h(5)*6.28,bench=s.width/2+(verge||-.42);let g;
+      const along=verge>1?0:(h(10)<.5?-1:1)*1.35;
+      const work=(act,things,who,front=.55,extra={})=>({when:'work',whole:true,people:[{...put(act==='sweep'&&verge<1?undefined:bench),yaw:put().yaw+along+(h(6)-.5)*(along?.3:.7),act,things,who,front,...extra}]});
       const talk=(n,sex)=>{const r=n===2?.46:.60,o=put(s.width/2-r-.42);return {when:'rest',talk:true,people:ring(o.x,o.z,n,r,turn,i=>({act:'idle',who:{sex:sex??(h(7+i)<.3?'women':'men')},room:.3}))}};
       if(potters&&k<.34)g=work('wheel',['wheel','stool'],{sex:'men',dress:'tunic',bare:true},.6,{sit:true,span:.34});
       else if(masons&&k<.34)g=work('chisel',['mallet','chisel','block'],{sex:'men',dress:'tunic',bare:true},.62,{span:.36});
@@ -145,9 +152,10 @@ export function streetPosts(net){
       else if(k<.43&&!wide){
         const o=put(off-.35);
         g={when:'rest',talk:true,people:ring(o.x,o.z,3,.62,turn,i=>({act:'squat',things:i?[]:['bones'],who:{sex:'men',age:'child',dress:'tunic'},room:.28}))};
-      }else if(k<.52)g={when:'rest',talk:true,people:[{...put(),act:'sit',sit:true,things:['stool'],who:{sex:'men',age:'elder',dress:'himation'}},
-        ...(h(9)<.7?[{...put(off-.95,.35),yaw:put().yaw+Math.PI-.3,act:'idle',who:{sex:'men'}}]:[])]};
-      else if(k<.60)g={when:'rest',people:[{...put(),act:'lean',things:['staff'],who:{sex:'men',age:h(9)<.7?'elder':'adult',dress:'himation'}}]};
+      }// Where carts pass, an old man has his stool behind the kerb, and whoever talks to him stands at its edge.
+      else if(k<.52)g={when:'rest',talk:true,people:[{...put(verge>1?bench+.3:off),act:'sit',sit:true,things:['stool'],who:{sex:'men',age:'elder',dress:'himation'}},
+        ...(h(9)<.7?[{...put(verge>1?bench-.55:off-.95,verge>1?.75:.35),yaw:put().yaw+Math.PI-(verge>1?.7:.3),act:'idle',who:{sex:'men'}}]:[])]};
+      else if(k<.60)g={when:'rest',people:[{...put(verge>1?bench:off),act:'lean',things:['staff'],who:{sex:'men',age:h(9)<.7?'elder':'adult',dress:'himation'}}]};
       else if(k<.70)g=talk(2,'women');
       else if(k<.88)g=talk(2);
       else g=talk(3,'men');
@@ -213,9 +221,9 @@ export async function peopleTheCity(engine,{crowd,residents,collision,ground,fol
     who:{seed:900+i*13.7,cloth:h.chiton,border:h.him,...named[h.resident]},
     act:named[h.resident]?.age==='elder'?'lean':'idle',things:named[h.resident]?.age==='elder'?['staff']:[]})),...cartDrivers(drivers)];
   const extra=crowd.heroes.filter(h=>!h.resident&&!h.stride).map(h=>({x:h.x,z:h.z,fixedY:h.fixedY,yaw:h.yaw,archIdx:[0,1,2,3,4,6,8,9][h.hi]??0}));
-  const posts=[...standingPosts([...crowd.standing,...extra]),...seatPosts(crowd.seats),...streetPosts(net).filter(g=>!g.people.some(insideShop)),...squarePosts(cityPlan().squares),
+  const posts=[...standingPosts([...crowd.standing,...extra]),...seatPosts(crowd.seats),...streetPosts(net,(x,z)=>{const y=[[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6]].map(([a,b])=>ground(x+a,z+b));return Math.max(...y)-Math.min(...y)<.26}).filter(g=>!g.people.some(insideShop)),...squarePosts(cityPlan().squares),
     ...sanctuaryPosts(placedSites(cityPlan().sites)),...gatePosts(guard),...tombPosts(),...archerPosts(),...southPosts(),...shipPosts(),...courtPosts(engine.worldRoot),...housePosts(),...hallPosts(),...workshopPosts(),...harbourPosts(),...beachPosts(),...porterPosts(),
-    ...squarePeople(),...openGroundPosts(),...rampPeople(),...assemblyPosts(),
+    ...squarePeople(),...openGroundPosts(),...rampPeople(),...summitPeople(ground),...assemblyPosts(),
     ...kerameikosPosts(window.__OUTWORKS?.userData.life?.plan??[]),...campPosts(),...fieldPosts(),...landPosts(),...lyceumPosts()];
   // The hill outside the hours of the Assembly keeps a few of its old idlers.
   for(const [i,g] of posts.entries())if(g.when!=='assembly'&&onHill(g.x,g.z)){g.when='quiet';if(i%3)g.people.length=0}

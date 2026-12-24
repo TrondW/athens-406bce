@@ -453,7 +453,7 @@ test('no cut gutter follows the climb round its return and all kerb feet stay bu
   const lip=new Map();
   let contacts=0;
   for(let i=0;i<p.count;i+=3){
-    const trough=channel.getX(i);
+    const trough=channel.getX(i)>0;
     let n=0;
     for(let j=i;j<i+3;j++){
       const u=uv.getX(j);
@@ -476,6 +476,8 @@ test('no cut gutter follows the climb round its return and all kerb feet stay bu
       assert.ok(y<atticaGround(x,z,soil)-.05,'exposed roadside footing at '+[x,z]);
     }
   }
-  assert.ok(contacts>18000);
+  // The size of the sample: 16022 kerb feet since the gutters that lay beside
+  // the kerbs as a second row were taken away (B146, 24 December 2026).
+  assert.ok(contacts>15000);
   assert.equal(lip.size,0,'a gutter surfaces on the return');
 });

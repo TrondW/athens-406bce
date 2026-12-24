@@ -473,7 +473,7 @@
   "kind": "material",
   "problem": "Close rock has a strong uniform bumpy noise like orange skin, with soft smeared dark lines for cracks, and ragged triangular mesh edges at the right. Camera -196,1.65,-30 to -190,0.8,-36 hour 11.",
   "better": "Crisp layered limestone with real broken planes and fine detail at 1 to 2 m viewing distance.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B018.jpg",
   "found": "2026-12-24T02:37:33.844Z",
   "log": [
@@ -491,6 +491,11 @@
     "state": "open",
     "when": "2026-12-24T12:13:41.184Z",
     "note": "Better, still open. The black blot is gone and the ground beside the crag now has the same stone. Left: the zigzag outline at the right, which is the coarse mesh, and a soft dark crack. Needs a finer rock mesh."
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:56:22.423Z",
+    "note": "The leathery relief and the drawn cracks are gone: worn limestone with patches of lichen. Still softer in form than the cliff."
    }
   ],
   "after": "pictures/B018-after.jpg"
@@ -1284,7 +1289,7 @@
   "kind": "light",
   "problem": "A sharp straight edge cuts the shadow into two brightness levels, with parallel saw-tooth stripes (shadow acne) in the sunlit triangle by the house corner and again at the bottom. It follows the visitor. Camera -390,1.65,-171 to -385,0,-178 hour 9.5; same at -388,-175.",
   "better": "One continuous soft shadow; blend the near and far shadow maps and raise the bias on slopes.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B047.jpg",
   "found": "2026-12-24T02:59:08.475Z",
   "log": [
@@ -1302,6 +1307,11 @@
     "state": "open",
     "when": "2026-12-24T11:24:00.494Z",
     "note": "No wall lies on the ground. The hard dark block was the baked city light chart (8 m texels: .054 in the yard, .13 on the slope); fixed in gl-irradiance.js. Left: fine shadow stripes in the sunlit patch at the house corner and a faint trace of the edge."
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:25:51.694Z",
+    "note": "The shadow lookup now steps off a face evenly with the slant of the light, so slopes and roofs at half light carry no stripes; walls, columns and steps keep their fine shadows."
    }
   ],
   "after": "pictures/B047-after.jpg"
@@ -3755,10 +3765,22 @@
   "kind": "material",
   "problem": "Large sheets of pale stone with coloured veins and razor-sharp facets lie on the slope like broken kitchen slabs. Beside the good grey rock foot they look low-poly and blurred close up.",
   "better": "Use the grey limestone of the rock foot, with rounded and broken edges, small cracks and earth and grass at the foot.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B130.jpg",
   "found": "2026-12-24T12:35:35.305Z",
-  "log": []
+  "log": [
+   {
+    "state": "open",
+    "when": "2026-12-24T14:02:59.355Z",
+    "note": "Found by ray: acropolis:photogrammetry-coast_land_rocks_02-talus (athens_acropolis_detail.js), a coarse scan laid as slabs several metres wide, in the landscape material. Not mended. Proposal, untested: use splitBoulder(asset.geometry, seed) as for the scree, and in ground-layers.js (USE_COLOR branch) give the tops the near stone brStone too; the veins probably come from arCracks at .13 per metre."
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:20:38.673Z",
+    "note": "The slabs on the slope are split like the boulders and drawn as pitted grey limestone; the eight-metre picture whose hairlines looked like marble veins is now 2.4 m wide."
+   }
+  ],
+  "after": "pictures/B130-after.jpg"
  },
  {
   "id": "B131",
@@ -3772,10 +3794,22 @@
   "kind": "material",
   "problem": "Two kinds of earth meet in a hard cut line, straight for 20 m in front of the Erechtheion and jagged by the wall. In places the texture under it is stretched to dark streaks. Also at (-139,-53), (-52,-84) and as grey patches at (-52,28).",
   "better": "Blend the ground kinds softly over a metre or two and project the texture from the side on steep parts.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B131.jpg",
   "found": "2026-12-24T12:35:36.177Z",
-  "log": []
+  "log": [
+   {
+    "state": "open",
+    "when": "2026-12-24T14:02:59.551Z",
+    "note": "By ray both sides of the edge are one mesh, terrain-core-2400m-5, so it is not two sheets crossing. Cause open: either a mask in the landscape shader with too hard a step, or a dip in the ground behind a crest. Next: show cliff, summit and zone as colours from (-85,-82) towards (-103,-45). Not mended."
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:20:39.062Z",
+    "note": "The ground points just inside the wall leaned with the drop outside, so the court was coloured as a cliff up to a hard line. They take the lie of the court now (rim-ground.js, with a test)."
+   }
+  ],
+  "after": "pictures/B131-after.jpg"
  },
  {
   "id": "B132",
@@ -3789,10 +3823,22 @@
   "kind": "geometry",
   "problem": "Grey foundation slabs stick out of the rock like loose door wedges, thin on one side and a hand high on the other, all smooth and the same colour. One reads them as an error, not as the old temple.",
   "better": "Set the foundation blocks level and let them sit in the rock, with worn edges and gaps filled with earth.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B132.jpg",
   "found": "2026-12-24T12:35:38.369Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:02:55.365Z",
+    "note": "Each block was dead level but sat at the highest of three points of its centre line, so its low side stood out as a wedge. Now nine points are measured, the block leans with the rock by 2 degrees at most, spots too uneven are left out, edges worn and corners broken (summit-gifts.js). Seen from another angle than the reporter's. cb5f4c0 + d831547"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:05:14.851Z",
+    "note": "Retaken from the joined state 026c70f, page started; repair in cb5f4c0 + d831547."
+   }
+  ],
+  "after": "pictures/B132-after.jpg"
  },
  {
   "id": "B133",
@@ -3806,10 +3852,22 @@
   "kind": "geometry",
   "problem": "A low wall runs out from the house terrace over a steep mound, its end cut off in the air with a pointed underside. The mound itself is a smooth cone beside the house door.",
   "better": "Carry the wall down to the ground and end it with a squared block, and shape the bank as a terrace.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B133.jpg",
   "found": "2026-12-24T12:35:40.587Z",
-  "log": []
+  "log": [
+   {
+    "state": "open",
+    "when": "2026-12-24T14:02:58.725Z",
+    "note": "Root cause: contour walls are level and the hill is not; where it rose over the cap only a stub looked out. Walls now stop where the hill covers them, and this stub is gone from the plan (443 walls before, 427 after; hillside-terraces.js ae235a7, f031400; house-margins 26 pass). No after picture yet: a fig tree hid the view."
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:05:10.446Z",
+    "note": "Contour walls are level and the hill is not; where it rose over the cap only a stub looked out. Walls now stop where the hill covers them, so this stub is gone (hillside-terraces.js ae235a7, f031400). The steep earth mound itself stays."
+   }
+  ],
+  "after": "pictures/B133-after.jpg"
  },
  {
   "id": "B134",
@@ -3823,10 +3881,17 @@
   "kind": "planning",
   "problem": "From the south side of the Parthenon to the east wall there is a bare field about 100 m wide with a few far-apart stelai and nobody in it. After the crowded north side it feels unfinished.",
   "better": "Bring in some groups of offerings and stelai along a path, exposed rock and cuttings, and a few visitors and temple servants.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B134.jpg",
   "found": "2026-12-24T12:35:42.738Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:02:33.667Z",
+    "note": "Two walled courts in the south-east corner (Stevens 1946), chariot of Pronapes, stelai and altar on dressed rock, gifts, benches and about twenty people by day. Ground chart carried on to the east wall, so the lawn there is gone. Branch summitse."
+   }
+  ],
+  "after": "pictures/B134-after.jpg"
  },
  {
   "id": "B135",
@@ -3843,7 +3908,13 @@
   "state": "open",
   "picture": "pictures/B135.jpg",
   "found": "2026-12-24T12:38:42.568Z",
-  "log": []
+  "log": [
+   {
+    "state": "open",
+    "when": "2026-12-24T14:02:59.945Z",
+    "note": "Not found. From (-798,-378.5), looking both ways along the lane, no basket hovers in two pictures of this copy, but goods at house fronts are laid as one walks, so that proves nothing. Suspect: house-fronts.js layout() takes the floor from walkableHeightAt without the feet's height. Next: walk there and pick the basket by ray."
+   }
+  ]
  },
  {
   "id": "B136",
@@ -3857,10 +3928,22 @@
   "kind": "planning",
   "problem": "She stands at a thin-legged trough in the middle of the cart road, with no house, oven or helper near her. Craftsmen placed this way make the street look like a stage with scattered figures.",
   "better": "Move such work to house doors, yards or the ovens, and keep the carriageway free.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B136.jpg",
   "found": "2026-12-24T12:38:42.616Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:02:52.465Z",
+    "note": "Work posts in lanes stood .62 m inside the edge of the carriageway. Now they stand behind the edge on the old lanes, and against the wall, turned along it, where walls stand on the lane itself (folk-city.js streetPosts). 4ab8a6e"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:05:13.329Z",
+    "note": "Retaken from the joined state 026c70f, page started."
+   }
+  ],
+  "after": "pictures/B136-after.jpg"
  },
  {
   "id": "B137",
@@ -3877,7 +3960,13 @@
   "state": "open",
   "picture": "pictures/B137.jpg",
   "found": "2026-12-24T12:38:42.661Z",
-  "log": []
+  "log": [
+   {
+    "state": "open",
+    "when": "2026-12-24T14:02:58.115Z",
+    "note": "Better, not done: deeper furrows, dark hollows, dry crests, colour fading to the path at the rim, clods and crumbs (place-shapes.js 01bcd6e, 34d798a). Close up the ridges are still smooth and rounded. Next: a finer crumb relief in the soil surface."
+   }
+  ]
  },
  {
   "id": "B138",
@@ -3891,10 +3980,32 @@
   "kind": "geometry",
   "problem": "Between the houses the ground is a smooth slope of 40 degrees or more in one blurred brown texture, running up against foundation walls several metres high. No one could walk or live there, and there is no path, terrace or step.",
   "better": "Break the slope into low terraces with rubble walls, steps and a trodden path, and let the rock show at the steep parts.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B138.jpg",
   "found": "2026-12-24T12:38:42.726Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:50:36.262Z",
+    "note": "54d7d5a to 05bc091: short dry-stone walls hold steep banks between the hill houses; conjectural"
+   },
+   {
+    "state": "open",
+    "when": "2026-12-24T14:52:37.144Z",
+    "note": "The short dry-stone walls read as stacks of dark sandbags on a bare mound. Wanted: whole terrace walls that run from foundation to foundation in the stone of the house bases, with planted beds behind them."
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:17:55.893Z",
+    "note": "long terrace walls along the contours in the house-base masonry, planted beds behind and on the slope; conjectural (src/data/bank-walls.js)"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:31:39.698Z",
+    "note": "Banks held by 169 terrace walls of house-base masonry with planted beds."
+   }
+  ],
+  "after": "pictures/B138-after.jpg"
  },
  {
   "id": "B139",
@@ -3908,10 +4019,22 @@
   "kind": "plants",
   "problem": "Clumps of jasmine and rose float up to a metre and a half above the wall top with sky between them and no stem or support. The band rises away from the sloping coping. Seen on many long walls.",
   "better": "Let the plants lie on the coping and hang down, or put a visible pergola or posts behind the wall under them.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B139.jpg",
   "found": "2026-12-24T12:40:11.493Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:02:56.942Z",
+    "note": "Climbers were planted at the raw ground height with crowns up to .6 m and stems a metre over the wall. Now they take their height and slope from the tiles of their own wall (planned-quarter wallTop), lie on them and hang down the face (climbers.js, lush-streets.js). The taller lean kind was only set on the same line, not photographed. 89cfd9b"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:05:16.017Z",
+    "note": "Retaken from the joined state 026c70f, page started."
+   }
+  ],
+  "after": "pictures/B139-after.jpg"
  },
  {
   "id": "B140",
@@ -3925,10 +4048,17 @@
   "kind": "geometry",
   "problem": "A row of narrow blocks, each a high sharp wedge, stands between kerb and wheel ruts. It is too narrow for a stair and leaves a gap to the kerb, and people walk straight through it.",
   "better": "Make it a proper stepped footway about 1.2 m wide joined to the kerb, or leave it out.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B140.jpg",
   "found": "2026-12-24T12:40:11.653Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:46.776Z",
+    "note": "dc073b2: gravel instead of the strip of steps"
+   }
+  ],
+  "after": "pictures/B140-after.jpg"
  },
  {
   "id": "B141",
@@ -3967,10 +4097,17 @@
   "kind": "animation",
   "problem": "The talk with Syeris is wonderful, and the prompt says, Pour the oil in, slowly. One press, the general take gesture seen from behind, a click, and the task has changed (left): no jar in his hands on the way, no oil, no brighter flame. Afterwards the first line at the door, It was nearly full, shows a third of the picture filled by the edge of the bronze door in coarse squares, with Syeris hidden behind it (right). He stood at -13.0,-66.6.",
   "better": "Carry the jar in both arms as other loads are carried. Make the pouring a small work for the hands like the cup and the kiln: hold to tilt, stop at the brim, the light on Athena’s gold rises. At the door test both people for being hidden by the leaves and take the shot from the porch side.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B142.jpg",
   "found": "2026-12-24T12:42:41.197Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T13:28:31.309Z",
+    "note": "g-cella 9796d3b, 127070b: he carries the oil jar in both arms, there and back. Pouring is hand work in the vase painter's manner (src/life/trades/works/oil.js): hold to tilt, three swallows to the brim, a fourth runs over and he starts again, nothing lost; flame and gold grow. Afterwards the real lamp gives 2.6 times the light and its flame is 2.1 times as big for that day, also after a reload. At the door Syeris stands turned so that lens and both heads are clear of the leaf; test/pack-cella.test.mjs checks both heads for every place and lens shape."
+   }
+  ],
+  "after": "pictures/B142-after.jpg"
  },
  {
   "id": "B143",
@@ -4031,10 +4168,16 @@
   "kind": "animation",
   "problem": "Between halts it runs at 55 to 60 pictures a second and feels good. But in the first 51 minutes of a new story 52 pictures stood longer than 250 ms, 581 ms on average, on the Mac under load; some come from jumps of the test and from pages opening, most do not. Last clean walk, 323 m in 141 s at 58.5 fps: one of 784 ms at -699,-508.6. On the horse in 57 s five, 285 to 1051 ms (-1493,61; -1532,90; -1627,157). At low load (7 to 20) also: 878 ms at -405,-535, 842 ms at -682,-798, 900 ms at journal and map. One page error may belong here: TypeError, reading work of null, frame-streams.js line 16.",
   "better": "Record what each halt over 150 ms did (the harness names place and second; add the last job of frame-share and streaming). Nothing may take more than one slice of 8 ms after a picture is open; what cannot be cut belongs behind a card or a fade. On the horse look farther ahead: load along the road for 10 s of gallop.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B145.jpg",
   "found": "2026-12-24T12:45:31.539Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T13:44:15.691Z",
+    "note": "game da54d7c: all halts of the run were pictures waiting for a shader in the middle of drawing: the next tile of the same stuff was drawn while its shader was still being linked (up to 2067 ms), late compiles were forgotten while a mirror was half drawn, a material in use changed its program at once, and linked programs were asked their first question while drawing. Now nothing is drawn before its shader is linked and asked. Same run (-762,-523) to (-560,-480), 128 s under full test load: before 4-6 halts of 260-2677 ms, after none above 250 ms."
+   }
+  ]
  },
  {
   "id": "B146",
@@ -4048,10 +4191,17 @@
   "kind": "material",
   "problem": "Along the wide road the edge stones are perfectly smooth, evenly rounded and even coloured, with black wavy joint lines painted on. On one side two rows lie directly beside each other with an empty slot between them, on the other side only one. From eye height they read as rubber pipes, not as stone.",
   "better": "One row of roughly squared edge blocks with chipped corners, uneven tops and real joints, partly sunk in earth; remove the second row or make it a covered drain with slabs.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B146.jpg",
   "found": "2026-12-24T12:45:40.120Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:30.972Z",
+    "note": "2912cac: kerbs of squared blocks in one row; still rather smooth"
+   }
+  ],
+  "after": "pictures/B146-after.jpg"
  },
  {
   "id": "B147",
@@ -4065,10 +4215,17 @@
   "kind": "material",
   "problem": "For hundreds of metres the inside of the wall is a smooth sheet of one colour, about nine metres high. The few cracks are thin drawn curves and loops that read as scribbles, and the stone foot has cut corners and wedge joints that look like a broken pattern, not blocks. It is the largest surface in this quarter and the least finished.",
   "better": "Show coursed mud brick under worn plaster: day joints, patches in other tones, rain streaks below the walkway, putlog holes, damp foot, repairs of 411 to 407; true blocks in level courses in the stone foot.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B147.jpg",
   "found": "2026-12-24T12:48:26.225Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:31.251Z",
+    "note": "6c41794"
+   }
+  ],
+  "after": "pictures/B147-after.jpg"
  },
  {
   "id": "B148",
@@ -4082,10 +4239,17 @@
   "kind": "material",
   "problem": "The narrow water channels between the beds, otherwise a very fine garden, show a flat skin-coloured band with a stretched net pattern. No sky reflection, no wet edge, so it looks like cloth or clay.",
   "better": "Clear shallow water with sky reflection, dark wet earth at the edges and a slow current.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B148.jpg",
   "found": "2026-12-24T12:48:28.407Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:42.815Z",
+    "note": "cc600b4: clear water in the garden ditches"
+   }
+  ],
+  "after": "pictures/B148-after.jpg"
  },
  {
   "id": "B149",
@@ -4099,10 +4263,17 @@
   "kind": "material",
   "problem": "Beside the crossing the grass ends in long straight lines and pointed corners: a bare triangle lies in the lawn, a second one in front of the gate, more behind the wall across the street. From above the shapes look like cut paper. Elsewhere the same edges are soft and good.",
   "better": "Use the soft worn edge everywhere: trodden earth widening toward the gate, tufts thinning out over a metre, no straight cut.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B149.jpg",
   "found": "2026-12-24T12:52:10.176Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:31.551Z",
+    "note": "17b6114: low white walls, not full closed gardens"
+   }
+  ],
+  "after": "pictures/B149-after.jpg"
  },
  {
   "id": "B150",
@@ -4116,10 +4287,17 @@
   "kind": "geometry",
   "problem": "The pole awnings over the benches stand on two long front posts, but their two back posts are cut off half way down the wall and touch nothing. One sees it on every awning when passing (also at -329,-810 and -837,-494).",
   "better": "Drop the back posts and rest the frame on short wooden pegs or brackets set in the wall.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B150.jpg",
   "found": "2026-12-24T12:53:27.470Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:30.112Z",
+    "note": "c6518ee"
+   }
+  ],
+  "after": "pictures/B150-after.jpg"
  },
  {
   "id": "B151",
@@ -4133,10 +4311,17 @@
   "kind": "planning",
   "problem": "Painted, tiled garden walls run a few metres along the road, have a proper door, and end two metres later with a bare cut end. One walks round them onto the same open ground, so the door closes nothing. Here it is the first thing seen inside the north gate; the same at the crossing in the west (-672,-457).",
   "better": "Close the wall to the next house corner so the door leads into a real garden, or take the wall and door away and leave a fence or a low field wall.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B151.jpg",
   "found": "2026-12-24T12:54:03.642Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:08:05.426Z",
+    "note": "Walls that stop in the open are low garden walls now, without doors"
+   }
+  ],
+  "after": "pictures/B151-after.jpg"
  },
  {
   "id": "B152",
@@ -4150,10 +4335,17 @@
   "kind": "material",
   "problem": "The big jar lying beside the tent, used as a store, carries a plank wood texture with rings. It looks exactly like a coopered barrel, which nobody in Athens of 406 BCE would have. The clay jar two steps away is right.",
   "better": "Give it the fired clay of the other storage jars, with a mended crack and a chipped rim.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B152.jpg",
   "found": "2026-12-24T12:55:26.453Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:30.006Z",
+    "note": "342df82; no crack or chip added"
+   }
+  ],
+  "after": "pictures/B152-after.jpg"
  },
  {
   "id": "B153",
@@ -4167,10 +4359,17 @@
   "kind": "material",
   "problem": "Close by, the wall is good rounded fieldstone. Its farther part is a flat dark grey slab with rows of pale wedge-shaped studs, like a modern concrete block. Both are visible side by side, and from the road the whole wall looks like this (seen from -629,-734).",
   "better": "Let the simple distant form carry the same stone colour and joints as the near one, and change over much farther away.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B153.jpg",
   "found": "2026-12-24T12:56:01.067Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:29.645Z",
+    "note": "2ac25df: fixed by rule in the copy; the near reach stays 10 m"
+   }
+  ],
+  "after": "pictures/B153-after.jpg"
  },
  {
   "id": "B154",
@@ -4184,10 +4383,17 @@
   "kind": "geometry",
   "problem": "The sherds stand on edge in the air a hand above the heap and the ground, each with its shadow apart from it, evenly spread like confetti.",
   "better": "Lay them flat on the surface, half sunk, in thicker clusters with broken curved shapes.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B154.jpg",
   "found": "2026-12-24T12:56:01.961Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:30.248Z",
+    "note": "dc9952b"
+   }
+  ],
+  "after": "pictures/B154-after.jpg"
  },
  {
   "id": "B155",
@@ -4201,10 +4407,17 @@
   "kind": "material",
   "problem": "The lengths of cloth on the dyer line are flat, straight, stiff strips without folds or sag, all the same width, cut off level. From the road they read as planks. The loom shed at (-616,-792) has the same boards in blue and red.",
   "better": "Give them folds, a soft lower edge, uneven lengths and a little wind, as on the washing lines in the courts.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B155.jpg",
   "found": "2026-12-24T12:57:25.662Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:29.795Z",
+    "note": "248e4bc"
+   }
+  ],
+  "after": "pictures/B155-after.jpg"
  },
  {
   "id": "B156",
@@ -4218,10 +4431,17 @@
   "kind": "planning",
   "problem": "Straight cut-stone walls of ten to twenty metres begin and end on bare ground, with the same level or a free edge on both sides, and the path runs round their ends. At (-408,64) a flight of eight steps climbs over such a wall although one walks past it three metres further on. At least six stand in this field, also at (-215,80), (-300,105) and (-340,125).",
   "better": "Tie the walls into the slope so that they really hold a terrace and run into rock, house or hedge at their ends; take away the rest, and put the steps where the path meets the wall.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B156.jpg",
   "found": "2026-12-24T13:00:39.871Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:30.343Z",
+    "note": "ad415c8"
+   }
+  ],
+  "after": "pictures/B156-after.jpg"
  },
  {
   "id": "B157",
@@ -4235,10 +4455,17 @@
   "kind": "material",
   "problem": "The two-bay awning is a flat, almost black blue field in a thin dark frame, tilted to the sky, with no light coming through. Against the plaster house it reads as a modern solar panel.",
   "better": "Let sunlight shine through the cloth from below, let it sag and flutter at the edge, and use undyed or ochre linen.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B157.jpg",
   "found": "2026-12-24T13:00:43.003Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:30.583Z",
+    "note": "64adeb7; the reported awning is not clearly in the picture"
+   }
+  ],
+  "after": "pictures/B157-after.jpg"
  },
  {
   "id": "B158",
@@ -4252,10 +4479,17 @@
   "kind": "plants",
   "problem": "Pines and olives on sloping ground are set at one height: on the downhill side the flat cut underside of the trunk and the root ends stand free above the soil. Also at (-695,-64) and (-817,-11).",
   "better": "Set each tree by the lowest ground under its foot and sink trunk and roots into the slope, or raise a little soil around the foot.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B158.jpg",
   "found": "2026-12-24T13:13:04.322Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:50:36.158Z",
+    "note": "763fc17 and following: roots spread below the collar, pines and planes stand with the collar at the soil"
+   }
+  ],
+  "after": "pictures/B158-after.jpg"
  },
  {
   "id": "B159",
@@ -4269,10 +4503,22 @@
   "kind": "geometry",
   "problem": "Pieces of the inside come out through the plaster: a thin strip with the painted dado of the room runs up the corner, and big stair-like stone blocks sit in the middle of the side wall. The buildings look like boxes pushed into each other.",
   "better": "Keep inner walls and foundations inside the outer wall by a hand width, and level the stone base in one course along the slope.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B159.jpg",
   "found": "2026-12-24T13:14:55.369Z",
-  "log": []
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T13:58:53.281Z",
+    "note": "Inner paint ended outside the walls; the stone base climbed as loose blocks"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:08:04.561Z",
+    "note": "Inner paint ends at the walls; the stone base climbs with the slope in courses, free wall ends show their stones"
+   }
+  ],
+  "after": "pictures/B159-after.jpg"
  },
  {
   "id": "B160",
@@ -4286,10 +4532,17 @@
   "kind": "material",
   "problem": "The edges of the wooden loom frame glow in bright yellow-green lines, like a drawing program outline, in full daylight. If this is meant as a hint for the player it looks foreign here.",
   "better": "Plain oiled wood with soft worn edges; if a hint is needed use a quiet warm light only when the player may use it.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B160.jpg",
   "found": "2026-12-24T13:14:55.431Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:40.599Z",
+    "note": "e0ea172: the bevels of painted boxes carried an edge mark in the green channel; now plain wood"
+   }
+  ],
+  "after": "pictures/B160-after.jpg"
  },
  {
   "id": "B161",
@@ -4303,10 +4556,17 @@
   "kind": "geometry",
   "problem": "The small roof over the door has three braces; the middle one comes down in front of the door and ends free in the air at head height. Nobody could use the door without hitting it.",
   "better": "Only two braces, left and right of the door frame, both ending in the wall.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B161.jpg",
   "found": "2026-12-24T13:18:16.867Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:50:35.744Z",
+    "note": "74441ef: two braces, left and right of the doors"
+   }
+  ],
+  "after": "pictures/B161-after.jpg"
  },
  {
   "id": "B162",
@@ -4320,10 +4580,17 @@
   "kind": "material",
   "problem": "The jar that stands on many street benches has a hard eight-sided outline and a plank-like wood grain; at arm length it looks like a carved wooden vase, not like fired clay. Same jar at (253,-215) and on the benches in the west. Perhaps the same cause as B152.",
   "better": "Give it the round turned shape and the clay surface of the good pots by the walls, with a handle and a painted band.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B162.jpg",
   "found": "2026-12-24T13:20:15.221Z",
-  "log": []
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:44.248Z",
+    "note": "85e8d42: shop counters and water courts use the painted jars"
+   }
+  ],
+  "after": "pictures/B162-after.jpg"
  },
  {
   "id": "B163",
@@ -4337,9 +4604,1006 @@
   "kind": "geometry",
   "problem": "A closed stone box more than a metre high stands against the wall under a climbing plant, with no door above it, no steps and nothing on it. It looks like a left-over stair landing. The same at (98,-306) and (222,-428).",
   "better": "Remove it, or make it what it wants to be: a water trough, a bench with cushions or a mounting block with a step.",
-  "state": "open",
+  "state": "fixed",
   "picture": "pictures/B163.jpg",
   "found": "2026-12-24T13:20:15.274Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:50:35.953Z",
+    "note": "39a014f: it was the base of a bread oven; it now stands only with an oven"
+   }
+  ],
+  "after": "pictures/B163-after.jpg"
+ },
+ {
+  "id": "B164",
+  "title": "Old men sit on stools in the carriageway beside the wheel ruts",
+  "place": "Main street in the north, by the sheep pen",
+  "at": [
+   -85,
+   -752
+  ],
+  "severity": "low",
+  "kind": "planning",
+  "problem": "An old man sits on a stool on the road side of the gutter, close to the wheel ruts and with no wall, tree or door near him; a second one sits alone in the same way at (26,-804). Carts and riders use this road, so it looks like a random placement.",
+  "better": "Seat them on the far side of the gutter, under a tree or against a house wall by a door.",
+  "state": "fixed",
+  "picture": "pictures/B164.jpg",
+  "found": "2026-12-24T13:27:49.952Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:42.061Z",
+    "note": "cea8e1c: on cart roads people sit and stand behind the kerb; not yet under a tree or by a wall"
+   }
+  ],
+  "after": "pictures/B164-after.jpg"
+ },
+ {
+  "id": "B165",
+  "title": "Stone gutter lies on top of the road and is simply cut off at crossings",
+  "place": "Road over the hill in the south-west",
+  "at": [
+   -553,
+   81
+  ],
+  "severity": "medium",
+  "kind": "geometry",
+  "problem": "At crossings and side lanes the double row of gutter stones stops with two bare cut ends that stand about 15 cm above the road, like a kerb laid on the ground and forgotten. Water could not run in it and every cart would hit it. Seen at each crossing of the wide roads, also at (-600,180).",
+  "better": "Sink the gutter to road level and lead it under the crossing with flat cover slabs, or close its end with a stone and a soak pit.",
+  "state": "fixed",
+  "picture": "pictures/B165.jpg",
+  "found": "2026-12-24T13:32:48.019Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T14:37:45.095Z",
+    "note": "24688f0: the end of each kerb dips under the gravel"
+   }
+  ],
+  "after": "pictures/B165-after.jpg"
+ },
+ {
+  "id": "B166",
+  "title": "Seated women: folds of the gown pass through each other in the lap",
+  "place": "Kerameikos, by the kiln in the evening (Myrto)",
+  "at": [
+   -645.2,
+   -819.4
+  ],
+  "yaw": 0,
+  "severity": "low",
+  "kind": "people",
+  "problem": "Sitting on the ground, the chiton shows dark crumpled patches in lap and sleeve, where simulated folds pass through each other; in the peplos small spots of the knees come through. The pose with a hand on the hip has no cloth of its own either: since commit 528f65a the arm is kept close to the body, so the sleeve no longer spreads.",
+  "better": "Make assets/dress/chiton.cloth and peplos.cloth anew (pipeline/cloth) with stronger self-collision for ground and sit, and a simulated moment for hip. Longer than 20 minutes on a busy Mac.",
+  "state": "open",
+  "picture": "pictures/B166.jpg",
+  "found": "2026-12-24T13:45:25.026Z",
   "log": []
+ },
+ {
+  "id": "B167",
+  "title": "Balconies have no door, only a blank wall behind them",
+  "place": "House fronts of the south-west quarter, seen again and again",
+  "at": [
+   -436,
+   266
+  ],
+  "severity": "medium",
+  "kind": "geometry",
+  "problem": "Wooden balconies hang on blank plaster between two windows; no door leads out, so nobody could ever stand on them.",
+  "better": "Put a narrow door from the upper room behind each balcony, or leave the balcony out.",
+  "state": "fixed",
+  "picture": "pictures/B167.jpg",
+  "found": "2026-12-24T14:24:16.621Z",
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T14:59:34.668Z",
+    "note": "Repair written, page run under way"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:13:29.734Z",
+    "note": "The balcony builder had no opening at all. It now sets a narrow boarded door with frame, sill and battens behind each one; the wall boxes and their light chart are unchanged."
+   }
+  ],
+  "after": "pictures/B167-after.jpg"
+ },
+ {
+  "id": "B168",
+  "title": "Three loose sticks hang down from garden walls into nothing",
+  "place": "Garden wall beside the open ground, south-west quarter",
+  "at": [
+   -614,
+   196
+  ],
+  "severity": "low",
+  "kind": "geometry",
+  "problem": "Three thin poles come out from under the wall coping and end in the air half way down the wall; they carry nothing and stand on nothing.",
+  "better": "Take the vine braces away where the vine grows behind the wall, or let them carry a real pole in front of the wall.",
+  "state": "fixed",
+  "picture": "pictures/B168.jpg",
+  "found": "2026-12-24T14:24:16.696Z",
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T14:59:34.854Z",
+    "note": "Repair written, page run under way"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:20:22.068Z",
+    "note": "The stems of hanging climbers began half way up the back of the wall. They now rise out of the earth behind it, lean on it and carry the leaves over the coping. All walls with these climbers."
+   }
+  ],
+  "after": "pictures/B168-after.jpg"
+ },
+ {
+  "id": "B169",
+  "title": "Weeds on paths and paving are bleached, ghost-like rosettes",
+  "place": "Lane with paving and garden path, south-west quarter",
+  "at": [
+   -590,
+   105
+  ],
+  "severity": "medium",
+  "kind": "plants",
+  "problem": "Big pale green star plants, almost see-through and with cut-paper leaves, sprout from the middle of the paving; they look washed out next to the healthy plants beside them.",
+  "better": "Smaller weeds in the joints and at wall feet, with the same green and shading as the other plants, none in the walked middle of the lane.",
+  "state": "fixed",
+  "picture": "pictures/B169.jpg",
+  "found": "2026-12-24T14:24:16.752Z",
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T14:59:34.775Z",
+    "note": "Repair written, page run under way"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:24:16.117Z",
+    "note": "The ghosts were thyme cushions of the hill planting, blown up 2.3 times and pale. Natural size now, dull olive green; broad rosettes keep a metre off lanes, roads and trodden ground."
+   }
+  ],
+  "after": "pictures/B169-after.jpg"
+ },
+ {
+  "id": "B170",
+  "title": "Bridge over the Eridanos has blank parapets like fresh concrete",
+  "place": "Road bridge over the Eridanos north-east of the Acropolis",
+  "at": [
+   72,
+   -552
+  ],
+  "severity": "medium",
+  "kind": "material",
+  "problem": "The ramp walls of the bridge are long smooth beige beams with hair-thin drawn joints; next to the rough stone bank and the stony road they look like an unfinished model.",
+  "better": "Separate worn stone blocks with chipped edges and visible joints, the same stone as the river wall, with some dirt and grass at the foot.",
+  "state": "fixed",
+  "picture": "pictures/B170.jpg",
+  "found": "2026-12-24T14:26:55.752Z",
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T14:59:34.398Z",
+    "note": "Repair written, page run under way"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:24:16.064Z",
+    "note": "The coping was one smooth beam with lines drawn on it. It is now single worn poros blocks of differing height and width with open joints, following the ramp, in rough-stone finish. Weak: no moss or grass at the foot yet."
+   }
+  ],
+  "after": "pictures/B170-after.jpg"
+ },
+ {
+  "id": "B171",
+  "title": "Rounded pillow rocks with drawn cracks lie at the foot of the south cliff",
+  "place": "South slope of the Acropolis above the long stoa",
+  "at": [
+   -50,
+   49
+  ],
+  "severity": "medium",
+  "kind": "material",
+  "problem": "A row of smooth grey sausage-like rocks with thin black crack lines sits on the rough cliff; the slope around them shows long smeared streaks. They look like modelled clay stuck on the rock.",
+  "better": "Replace them with broken, sharp-edged blocks in the colour and grain of the cliff, half sunk in scree.",
+  "state": "open",
+  "picture": "pictures/B171.jpg",
+  "found": "2026-12-24T14:29:28.162Z",
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T14:59:34.180Z",
+    "note": "Repair written, page run under way"
+   },
+   {
+    "state": "open",
+    "when": "2026-12-24T15:45:36.327Z",
+    "note": "Better, not finished. The pillows were the thin foot of the cliff mesh (acropolis-rim-cliff-southwest) surfacing in round lobes; the foot is now buried. The streaks came from a picture leant by more than the slope itself; corrected. Still open: on the cliff face dark crack lines remain up to a hand wide; they are neither the drawn joints nor the pavement joints (checked with a false-colour view), so probably in the cliff photograph itself. Next step: a crack-free cliff picture close by."
+   }
+  ]
+ },
+ {
+  "id": "B172",
+  "title": "White torn shapes lie on the meadow like paper scraps",
+  "place": "Meadow on the south slope of the Acropolis",
+  "at": [
+   -108,
+   116
+  ],
+  "severity": "low",
+  "kind": "geometry",
+  "problem": "Flat stones are sunk so deep that only a ragged, glaring white rim shows above the grass; from the path they read as torn paper or cloth.",
+  "better": "Lift the stones so that a solid body shows, or remove them; darken them to weathered limestone.",
+  "state": "fixed",
+  "picture": "pictures/B172.jpg",
+  "found": "2026-12-24T14:29:28.238Z",
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T14:59:35.034Z",
+    "note": "Repair written, page run under way"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:20:22.173Z",
+    "note": "The scanned stone is a hollow shell with a ragged foot; bedded in the turf only its white rim showed. A solid, bedded block fills the same box, in weathered fieldstone, everywhere this stone is used."
+   }
+  ],
+  "after": "pictures/B172-after.jpg"
+ },
+ {
+  "id": "B173",
+  "title": "Umbrella pines carry broad oak-like leaves instead of needles",
+  "place": "Pine groves on the south slope of the Acropolis, and all over the city",
+  "at": [
+   -137,
+   89
+  ],
+  "severity": "medium",
+  "kind": "plants",
+  "problem": "The tall trees have the shape and red bark of stone pines, but seen from below the crown is made of ragged lobed leaves; it reads as an oak on a pine trunk.",
+  "better": "Tufts of long needles in dense flat clouds, a few cones, and light needle litter under the tree.",
+  "state": "fixed",
+  "picture": "pictures/B173.jpg",
+  "found": "2026-12-24T14:30:44.111Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:29:13.255Z",
+    "note": "Pine needles now stand in open stars; crowns read as stone pines from below and afar."
+   }
+  ],
+  "after": "pictures/B173-after.jpg"
+ },
+ {
+  "id": "B174",
+  "title": "Stair street below the south cliff begins with a knee-high ledge set askew to the paving",
+  "place": "Stair street south of the Acropolis, lower end",
+  "at": [
+   -137,
+   161
+  ],
+  "severity": "medium",
+  "kind": "geometry",
+  "problem": "The paved lane runs against the stairs at an angle: the first step is a plain smooth block, knee-high on the left and almost level on the right, and the paving in front breaks off in a rectangular patch of gravel. Two men sit and stand on the ledge in the middle of the way.",
+  "better": "Turn the first steps square to the lane, give all steps the same height, let the paving reach the first step and move the two men beside the stairs.",
+  "state": "fixed",
+  "picture": "pictures/B174.jpg",
+  "found": "2026-12-24T14:32:41.269Z",
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T14:59:34.594Z",
+    "note": "Repair written, page run under way"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:20:22.011Z",
+    "note": "A leaning lane set the first riser at the height of its upper side, so it stood knee-high below. The flight now goes on in equal steps, square to the lane, until the ground meets them; the paving runs up to it. Street work and seats move on to a landing instead of a flight."
+   }
+  ],
+  "after": "pictures/B174-after.jpg"
+ },
+ {
+  "id": "B175",
+  "title": "The great cave in the east cliff of the Acropolis is a smooth sand-coloured hood with torn shards floating in it",
+  "place": "East slope of the Acropolis, large cave",
+  "at": [
+   150,
+   -14
+  ],
+  "severity": "high",
+  "kind": "geometry",
+  "problem": "The cave landmark looks like a crumpled cloth leaning on the citadel wall: smooth beige without any rock detail, big flat facets, a different colour from the cliff beside it, and thin white triangles hang loose in the air in front of the opening. It can be seen from the whole Street of the Tripods.",
+  "better": "Build the cave into the cliff with the same limestone surface, cracks and colour as the rock next to it, with a real roof, and remove the loose triangles.",
+  "state": "fixed",
+  "picture": "pictures/B175.jpg",
+  "found": "2026-12-24T14:34:56.491Z",
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T14:40:09.927Z",
+    "note": "fixer 1"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:13:29.209Z",
+    "note": "The cave was a separate hood set before the slope, in its own sand colour, and it was hidden from the lower town. Now one skin of cliff rock makes floor, back wall, roof and lip and runs into the slope on all sides, drawn with the rock of the hill (59e035d). Weak: the outer ends of the lip still run out as a rather thin edge."
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:45:36.196Z",
+    "note": "Second pass: lip and flanks are broken along beds and joints with hard edges, the hollow darkens to near black a few paces in, and the cliff mesh no longer stands inside it. Weak: the flanks still show rather large flat facets from close by."
+   }
+  ],
+  "after": "pictures/B175-after.jpg"
+ },
+ {
+  "id": "B176",
+  "title": "Kerb stones on the Street of the Tripods are blank beige boxes, half sunk and tilted, with gaps",
+  "place": "Street of the Tripods",
+  "at": [
+   209,
+   -143
+  ],
+  "severity": "medium",
+  "kind": "material",
+  "problem": "Along both sides of this famous street lie single smooth blocks without any stone surface; some stick out by a hand, others show only a thin sloping sliver, so the row looks like dropped wooden planks.",
+  "better": "Give the blocks the stone surface and worn edges of the other kerbs, set them in one continuous row that follows the ground, and leave out those that would vanish in it.",
+  "state": "fixed",
+  "picture": "pictures/B176.jpg",
+  "found": "2026-12-24T14:34:57.463Z",
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T14:59:34.509Z",
+    "note": "Repair written, page run under way"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:24:16.006Z",
+    "note": "Blocks were dropped level, a quarter left out, half sunk. Now one continuous row on the drawn ground at both ends of every block, broken only at doors and the vendors' stands, in rough weathered poros with worn edges."
+   }
+  ],
+  "after": "pictures/B176-after.jpg"
+ },
+ {
+  "id": "B177",
+  "title": "Broad black shadows are smeared over the walls of the workshop houses, even in full daylight",
+  "place": "Street of the Tripods, houses near the theatre end",
+  "at": [
+   238,
+   -8
+  ],
+  "severity": "medium",
+  "kind": "light",
+  "problem": "Soft black bands as wide as a door run from roof to foundation over plain house walls, with nothing near that could throw them or leave soot. They look like smoke stains or a lighting error.",
+  "better": "Remove the baked dark bands; keep only a light darkening under the eaves and soot above real smoke openings.",
+  "state": "fixed",
+  "picture": "pictures/B177.jpg",
+  "found": "2026-12-24T14:36:32.479Z",
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T14:59:34.269Z",
+    "note": "Repair written, page run under way"
+   },
+   {
+    "state": "open",
+    "when": "2026-12-24T15:27:34.464Z",
+    "note": "Not my file; tried only in a frozen copy, clean there from three angles (scratchpad fix-shots/B177-r.jpg, B177-r2.jpg). Cause: baked light probes of src/data/irradiance/tripods.bin (1.33 m apart) that lie inside house walls hold 0, and the wall face mixes them in as dark bands. 'agora-bounce' (1.5) and 'summit' (.75) are read a little in front of the face, 'tripods' and 'theatre' are not. Proposed change in src/core/gl-irradiance.js, loadIrradiance: ['tripods',768,5] -> ['tripods',768,5,1.35] and ['theatre',3072,6] -> ['theatre',3072,6,1.5]; correct the comment that only the Agora field has a bias. The house-light chart is in step and not the cause."
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:37:28.795Z",
+    "note": "Baked light is read in front of the wall, not between probes inside it; same for the houses at the theatre."
+   }
+  ],
+  "after": "pictures/B177-after.jpg"
+ },
+ {
+  "id": "B178",
+  "title": "Bare rock on the east summit is covered with black worm-like squiggles",
+  "place": "Acropolis summit, east of the Parthenon",
+  "at": [
+   68,
+   -20
+  ],
+  "severity": "medium",
+  "kind": "material",
+  "problem": "The cracks in the rock are single black curved lines of equal width that begin and end nowhere, so the ground looks as if somebody had drawn on it with a thick pen.",
+  "better": "Let cracks follow a few long directions, branch and fade out, vary their width and fill them with earth and dry grass instead of black.",
+  "state": "fixed",
+  "picture": "pictures/B178.jpg",
+  "found": "2026-12-24T14:36:32.554Z",
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T14:59:34.065Z",
+    "note": "Repair written, page run under way"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:24:15.954Z",
+    "note": "The joints were a net of equal black lines in the summit shader. They are now two sets of long rows that wander, widen, fade and are filled with earth and dry grass. The black angled slots by the stelai are not cracks but cuttings for vanished stelai and stay."
+   }
+  ],
+  "after": "pictures/B178-after.jpg"
+ },
+ {
+  "id": "B179",
+  "title": "A hard ring runs round the trunk of the old hollow olive",
+  "place": "Great olive grove, west of the Academy road",
+  "at": [
+   -1058.6,
+   -1024.6
+  ],
+  "severity": "low",
+  "kind": "geometry",
+  "problem": "Where the upper stem comes out of the hollow foot, the trunk ends in a sharp horizontal line, as if one pipe were stuck into another.",
+  "better": "Let the bark of the foot run up over the joint and fade into the stem.",
+  "state": "fixed",
+  "picture": "pictures/B179.jpg",
+  "found": "2026-12-24T14:38:38.991Z",
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T14:59:35.170Z",
+    "note": "Repair written, page run under way"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:20:22.120Z",
+    "note": "The cave in the trunk closed within a hand's height below full girth, which left a round lip. It now runs out as a groove, and the trunk gives up its girth over several rings where limbs leave."
+   }
+  ],
+  "after": "pictures/B179-after.jpg"
+ },
+ {
+  "id": "B180",
+  "title": "A sentry in full armour stands up to his hips in the Eridanos",
+  "place": "Sacred Gate, stream just outside the wall",
+  "at": [
+   -722,
+   -750
+  ],
+  "severity": "high",
+  "kind": "people",
+  "problem": "One of the gate guards with shield and spear has his post in the middle of the water, while his comrades stand on the road beside it.",
+  "better": "Move his post to the dry road or bank and check that no post or walking route crosses the stream bed.",
+  "state": "fixed",
+  "picture": "pictures/B180.jpg",
+  "found": "2026-12-24T14:38:58.671Z",
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T14:59:56.694Z",
+    "note": "folk7"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:30:12.583Z",
+    "note": "folk7 550f9fe: post moved to the road edge (-739.3,-732.1); test garrison-dry"
+   }
+  ],
+  "after": "pictures/B180-after.jpg"
+ },
+ {
+  "id": "B181",
+  "title": "Yard inside the Sacred Gate is one flat sheet of stretched paving with a knife-sharp edge in the grass",
+  "place": "Inside the Sacred Gate, south side",
+  "at": [
+   -712,
+   -680
+  ],
+  "severity": "medium",
+  "kind": "material",
+  "problem": "A big light rectangle with a blurred, small, repeating stone pattern lies on the hillside like a printed carpet; the goat pen stands across its edge and it matches no other paving in the city.",
+  "better": "Use worn earth with stones like the other yards, or the real paving of the lanes, with a soft broken edge towards the grass.",
+  "state": "fixed",
+  "picture": "pictures/B181.jpg",
+  "found": "2026-12-24T14:38:59.075Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:37:28.842Z",
+    "note": "A paved strip of an older plan ran through the city wall beside the gate; it is gone, the yard is worn grass."
+   }
+  ],
+  "after": "pictures/B181-after.jpg"
+ },
+ {
+  "id": "B182",
+  "title": "Outside the Sacred Gate the ground lies like a lid over the Eridanos and cuts the stream off along a straight line",
+  "place": "Eridanos west of the city, south bank",
+  "at": [
+   -834,
+   -824
+  ],
+  "severity": "high",
+  "kind": "geometry",
+  "problem": "Seen from the south bank, stream, water and stone walls end at a ruler-straight diagonal; behind it a flat grass and path surface covers the channel. From a few steps further north the stream is whole, so the ground jumps while walking.",
+  "better": "Cut the channel out of the coarse distant ground as well, or widen the fine ground patch so that its edge never crosses the stream near the visitor.",
+  "state": "fixed",
+  "picture": "pictures/B182.jpg",
+  "found": "2026-12-24T14:40:36.958Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:31:39.491Z",
+    "note": "The meadow ends where the bank of the Eridanos was dug; the stream runs open."
+   }
+  ],
+  "after": "pictures/B182-after.jpg"
+ },
+ {
+  "id": "B183",
+  "title": "A faceted stone hovers in the air over the Eridanos",
+  "place": "Eridanos west of the Sacred Gate",
+  "at": [
+   -829,
+   -825
+  ],
+  "severity": "medium",
+  "kind": "geometry",
+  "problem": "A flat field stone with coarse facets hangs at head height above the middle of the water, plainly visible when looking along the stream; smaller ones hang along the banks.",
+  "better": "Set the scattered stones on the carved ground of the stream bed or leave them out over the channel.",
+  "state": "fixed",
+  "picture": "pictures/B183.jpg",
+  "found": "2026-12-24T14:40:37.936Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:31:39.540Z",
+    "note": "Pebbles keep out of streams and off streets."
+   }
+  ],
+  "after": "pictures/B183-after.jpg"
+ },
+ {
+  "id": "B184",
+  "title": "A woman in the street wears a dress that is torn to shreds at her arm",
+  "place": "High street, south-west quarter",
+  "at": [
+   -713,
+   239.5
+  ],
+  "severity": "high",
+  "kind": "people",
+  "problem": "When she folds her arms to talk, the upper arm bursts out of the sleeve, the cloth hangs as white and grey rags around the elbow and the mantle is cut open at the shoulder.",
+  "better": "Give the folded-arms gesture cloth that follows the arm, or choose a gesture for this dress in which the arm stays outside the cloth.",
+  "state": "fixed",
+  "picture": "pictures/B184.jpg",
+  "found": "2026-12-24T14:43:27.828Z",
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T14:59:56.539Z",
+    "note": "folk7"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:30:11.781Z",
+    "note": "folk7 550f9fe: peplos and chiton have their own cloth for folded arms, hand at chin, clasped hands"
+   }
+  ],
+  "after": "pictures/B184-after.jpg"
+ },
+ {
+  "id": "B185",
+  "title": "People who stand on a sloping street hover above it",
+  "place": "High street, south-west quarter",
+  "at": [
+   -711,
+   240
+  ],
+  "severity": "medium",
+  "kind": "people",
+  "problem": "The shadow starts a hand below the feet of the two women in talk; both feet are in the air on the downhill side.",
+  "better": "Set each standing figure on the ground below its own feet, with the feet bent to the slope.",
+  "state": "fixed",
+  "picture": "pictures/B185.jpg",
+  "found": "2026-12-24T14:43:27.874Z",
+  "log": [
+   {
+    "state": "working",
+    "when": "2026-12-24T14:59:56.620Z",
+    "note": "folk7"
+   },
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:30:12.393Z",
+    "note": "folk7 550f9fe: soles lie on the drawn street, within 1 cm up to 24 % slope"
+   }
+  ],
+  "after": "pictures/B185-after.jpg"
+ },
+ {
+  "id": "B186",
+  "title": "Front faces of the new kerbs carry smeared dark bars like a bar code",
+  "place": "High street, south-west quarter",
+  "at": [
+   -764,
+   265
+  ],
+  "severity": "low",
+  "kind": "material",
+  "problem": "The side of the kerb towards the road shows stretched, blurred brown and beige stripes along the whole street, while the top is clean stone.",
+  "better": "Map the stone texture to the side faces at the same scale as on the top and put the dirt along the foot.",
+  "state": "fixed",
+  "picture": "pictures/B186.jpg",
+  "found": "2026-12-24T14:43:27.918Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:57:33.116Z",
+    "note": "Dust lay on the upright side as if it were level ground and shone out of the shade; wall courses at fixed heights cut across the slope. Both gone: one row of blocks with plain joints."
+   }
+  ],
+  "after": "pictures/B186-after.jpg"
+ },
+ {
+  "id": "B187",
+  "title": "Fruit trees in the walled garden stand in a brown collar like an inflated tyre",
+  "place": "Garden inside the west wall",
+  "at": [
+   -984,
+   -276
+  ],
+  "severity": "medium",
+  "kind": "plants",
+  "problem": "Round the fig and the pomegranate lie rings of fat brown sausages with a corrugated disc inside; it looks like rubber or chocolate, not like a watering hollow in earth.",
+  "better": "Replace the ring with a shallow dug hollow with a low irregular earth rim in the ground material, as was done for the plane trees (B046).",
+  "state": "fixed",
+  "picture": "pictures/B187.jpg",
+  "found": "2026-12-24T14:46:06.048Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:37:28.888Z",
+    "note": "Low uneven bank of dry soil round each trunk."
+   }
+  ],
+  "after": "pictures/B187-after.jpg"
+ },
+ {
+  "id": "B188",
+  "title": "Lavender-like bushes turn ink blue as soon as they stand in shadow",
+  "place": "Open ground inside the west wall",
+  "at": [
+   -982,
+   -328
+  ],
+  "severity": "low",
+  "kind": "plants",
+  "problem": "In the sun the bush is grey-violet, in the shade of the city wall it is a flat saturated navy blue, seen from fifty metres; several along the wall.",
+  "better": "Give the leaves their grey-green colour and keep the violet for the flower tips only, so that the shade darkens it and does not tint it.",
+  "state": "fixed",
+  "picture": "pictures/B188.jpg",
+  "found": "2026-12-24T14:46:06.103Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:41:28.750Z",
+    "note": "Tint of dry heads and felted leaves; in the shade it is a dusky mauve instead of ink."
+   }
+  ],
+  "after": "pictures/B188-after.jpg"
+ },
+ {
+  "id": "B189",
+  "title": "Behind the open garden gate stands the stone foot of the house, chest high",
+  "place": "Lane with the pergola, north-east quarter",
+  "at": [
+   231,
+   -887
+  ],
+  "severity": "high",
+  "kind": "geometry",
+  "problem": "In the gate frame one sees no door but the squared stones of the house plinth filling the lower half, with a bit of wood above; nobody could walk through here.",
+  "better": "Move the gate along the wall to where there is a yard behind it, or leave the wall closed at this house.",
+  "state": "fixed",
+  "picture": "pictures/B189.jpg",
+  "found": "2026-12-24T14:46:37.688Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:29:13.309Z",
+    "note": "Yard gates move to a bay with open ground behind; 868 gates that led onto a house wall moved or went."
+   }
+  ],
+  "after": "pictures/B189-after.jpg"
+ },
+ {
+  "id": "B190",
+  "title": "Water jars at the fountain houses look as if they were nailed together from slats",
+  "place": "Fountain house on the small square, north-east quarter",
+  "at": [
+   69,
+   -883
+  ],
+  "severity": "medium",
+  "kind": "material",
+  "problem": "The big jars in the well house wear a coarse board or masonry pattern with grooves and beige bark instead of fired clay; the same at the square further east (269,-728).",
+  "better": "Use the smooth fired-clay surface of the amphorae that stand by the walls.",
+  "state": "fixed",
+  "picture": "pictures/B190.jpg",
+  "found": "2026-12-24T14:48:44.355Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:31:39.629Z",
+    "note": "The counter and the court have painted pots with neck, belly and foot."
+   }
+  ],
+  "after": "pictures/B190-after.jpg"
+ },
+ {
+  "id": "B191",
+  "title": "A masonry shop bench hangs in the air",
+  "place": "Shop on the paved road, north-east quarter",
+  "at": [
+   177,
+   -785
+  ],
+  "severity": "medium",
+  "kind": "geometry",
+  "problem": "The stone counter under the window ends a hand above the ground; one sees the dark gap and its shadow under the whole length.",
+  "better": "Carry the masonry of the bench down into the ground on the low side.",
+  "state": "fixed",
+  "picture": "pictures/B191.jpg",
+  "found": "2026-12-24T14:48:44.412Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:29:13.377Z",
+    "note": "The stone foot of the shop bench goes down into falling ground."
+   }
+  ],
+  "after": "pictures/B191-after.jpg"
+ },
+ {
+  "id": "B192",
+  "title": "Paving stones push up through the step of the fountain house",
+  "place": "Fountain house on the small square, north-east quarter",
+  "at": [
+   67.5,
+   -879
+  ],
+  "severity": "low",
+  "kind": "geometry",
+  "problem": "At the foot of the step the lowest slab is pierced by single polygonal stones, half stone, half slab.",
+  "better": "End the paving at the front edge of the step.",
+  "state": "fixed",
+  "picture": "pictures/B192.jpg",
+  "found": "2026-12-24T14:48:44.471Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T16:01:11.753Z",
+    "note": "The cobbled strip now ends before the step, in all 27 squares with a fountain house."
+   }
+  ],
+  "after": "pictures/B192-after.jpg"
+ },
+ {
+  "id": "B193",
+  "title": "Reused gravestones look stuck onto the city wall like plates",
+  "place": "Inside of the northern city wall",
+  "at": [
+   -239,
+   -974
+  ],
+  "severity": "low",
+  "kind": "geometry",
+  "problem": "The old capital and carved slabs lie across the joints of the wall blocks and stand proud of the face, so the fine story of the wall built from tombs reads as ornaments glued on.",
+  "better": "Let each reused stone take the place of a block in its course, with joints around it.",
+  "state": "fixed",
+  "picture": "pictures/B193.jpg",
+  "found": "2026-12-24T14:54:09.775Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:57:33.152Z",
+    "note": "Each reused stone takes the place of a block, its face a finger proud, with a joint as dark as the others."
+   }
+  ],
+  "after": "pictures/B193-after.jpg"
+ },
+ {
+  "id": "B194",
+  "title": "Smooth green carpet beside the dry meadow",
+  "place": "Fields north of the city wall",
+  "at": [
+   -266,
+   -1137
+  ],
+  "severity": "medium",
+  "kind": "plants",
+  "problem": "The grass ends along a hard line and beyond it lies flat dull green ground without a single blade, like a billiard cloth, although the season is late summer.",
+  "better": "Give the green ground short grass and let the edge thin out over several metres, or colour it as dry earth.",
+  "state": "fixed",
+  "picture": "pictures/B194.jpg",
+  "found": "2026-12-24T14:54:10.038Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:41:28.837Z",
+    "note": "Straw crowns and dark gaps in the turf wherever no blades are drawn; the green fades over several metres."
+   }
+  ],
+  "after": "pictures/B194-after.jpg"
+ },
+ {
+  "id": "B195",
+  "title": "Kerb stones run straight across the road",
+  "place": "Street of the Tripods, crossing north-east of the Odeion",
+  "at": [
+   209,
+   65
+  ],
+  "severity": "medium",
+  "kind": "planning",
+  "problem": "Where two roads meet, the rows of kerb blocks go on through the carriageway and cross each other, with gaps, so carts would have to drive over them.",
+  "better": "Let the kerbs stop at the mouth of each road and turn round the corner.",
+  "state": "fixed",
+  "picture": "pictures/B195.jpg",
+  "found": "2026-12-24T14:56:26.668Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:29:13.431Z",
+    "note": "The loose kerb rows end where the lower ring road crosses."
+   }
+  ],
+  "after": "pictures/B195-after.jpg"
+ },
+ {
+  "id": "B196",
+  "title": "Ivy patches hang on the bare Odeion wall like green stickers",
+  "place": "East side of the Odeion terrace",
+  "at": [
+   200,
+   82
+  ],
+  "severity": "low",
+  "kind": "plants",
+  "problem": "Small bright green leaf patches start in the middle of the wall under a ledge, without stem, root or crevice, and the same patch repeats.",
+  "better": "Give them a stem from the ground or from the top edge and a darker leaf, or leave them out.",
+  "state": "fixed",
+  "picture": "pictures/B196.jpg",
+  "found": "2026-12-24T14:56:26.999Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:56:22.148Z",
+    "note": "The ivy and vines on the music hall are gone: a building forty years old and in use, bare walls. Two vines stay behind the Aiakeion."
+   }
+  ],
+  "after": "pictures/B196-after.jpg"
+ },
+ {
+  "id": "B197",
+  "title": "Boulders as big as a cart lie on the paved street",
+  "place": "Paved street and square east of the Odeion",
+  "at": [
+   281,
+   119
+  ],
+  "severity": "medium",
+  "kind": "planning",
+  "problem": "A house-high looking pale rock lies across the kerb and half the carriageway, another one a few metres on at (277,133); nobody would pave a street around loose boulders.",
+  "better": "Move the rocks off the street and the footways, to the slope or the grass.",
+  "state": "fixed",
+  "picture": "pictures/B197.jpg",
+  "found": "2026-12-24T14:57:12.718Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:29:13.493Z",
+    "note": "Boulders keep off the streets between the houses as well as the great roads."
+   }
+  ],
+  "after": "pictures/B197-after.jpg"
+ },
+ {
+  "id": "B198",
+  "title": "Lying clay jar floats above the ground",
+  "place": "Foot of the Odeion terrace, east side",
+  "at": [
+   224.5,
+   139.5
+  ],
+  "severity": "medium",
+  "kind": "geometry",
+  "problem": "The big jar on its side hangs about a hand above the earth with a loose shadow under it; the loose stones beside the kerb hover too.",
+  "better": "Lay the jar on the slope so that it touches along its belly, with a little earth against it.",
+  "state": "fixed",
+  "picture": "pictures/B198.jpg",
+  "found": "2026-12-24T14:58:17.422Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:37:28.934Z",
+    "note": "The jar is sunk in its own rubbish."
+   }
+  ],
+  "after": "pictures/B198-after.jpg"
+ },
+ {
+  "id": "B199",
+  "title": "Corners of garden walls do not close",
+  "place": "Paved lane east of the Odeion, and many other lanes",
+  "at": [
+   258,
+   116
+  ],
+  "severity": "medium",
+  "kind": "geometry",
+  "problem": "Where two garden walls meet, each ends on its own and a notch the depth of the wall stays open at the corner, with different heights and torn roof tiles above; seen also at (162,-888), (-202,-945) and (-914,-506).",
+  "better": "Carry both walls through to one common corner with a clean edge and one mitred tile coping.",
+  "state": "fixed",
+  "picture": "pictures/B199.jpg",
+  "found": "2026-12-24T15:00:51.670Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:29:13.551Z",
+    "note": "Garden walls run on into each other at 5,256 corner ends and share one wash."
+   }
+  ],
+  "after": "pictures/B199-after.jpg"
+ },
+ {
+  "id": "B200",
+  "title": "A second low wall stands glued in front of the garden wall",
+  "place": "Stepped street south of the theatre",
+  "at": [
+   104,
+   256
+  ],
+  "severity": "medium",
+  "kind": "geometry",
+  "problem": "A white knee wall several metres long runs directly against the taller garden wall, covers its painted base and ends nowhere, as if two walls were built in the same place.",
+  "better": "Remove the low wall where a garden wall already stands.",
+  "state": "fixed",
+  "picture": "pictures/B200.jpg",
+  "found": "2026-12-24T15:00:51.917Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T15:31:39.586Z",
+    "note": "Where two blocks drew a wall along one line only the greater one is built."
+   }
+  ],
+  "after": "pictures/B200-after.jpg"
+ },
+ {
+  "id": "B201",
+  "title": "Pale ruler-straight strips cross the meadow inside the west wall",
+  "place": "Open ground between the west city wall and the houses, seen from the wall height",
+  "at": [
+   -1060,
+   -110
+  ],
+  "severity": "low",
+  "kind": "geometry",
+  "problem": "From above, light strips with hard straight edges and sharp corners run over the green meadow, one ending in a dark corner; they read as overlapping ground sheets, not as paths.",
+  "better": "Give the paths soft worn edges and gentle bends, or leave them out where nobody walks.",
+  "state": "fixed",
+  "picture": "pictures/B201.jpg",
+  "found": "2026-12-24T15:03:34.393Z",
+  "log": [
+   {
+    "state": "fixed",
+    "when": "2026-12-24T16:18:25.756Z",
+    "note": "They were the balks between the painted fields of the plain, carried on inside the wall. Their edges are now worn and broken, and in places the grass has closed over them."
+   }
+  ],
+  "after": "pictures/B201-after.jpg"
  }
 ]

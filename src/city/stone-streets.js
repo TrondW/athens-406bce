@@ -8,9 +8,8 @@ import {declareFinish} from '../materials/finish.js';
 import {declareRole} from '../core/roles.js';
 import {BufferAttribute,BufferGeometry,Float32BufferAttribute,Group,Mesh,MeshStandardMaterial} from 'three/webgpu';
 import {RNG} from '../core/rng.js';
-import {area,cityPlan,contains,corners,grain} from './city-plan.js';
+import {area,cityPlan,contains,grain} from './city-plan.js';
 import {heightAt} from '../world/athens_heightfield.js';
-import {footways} from './public-places.js';
 import {placeAt} from './place-index.js';
 
 const KERB=.26,GUTTER=.34,LIFT=.105,COBBLE=.36,STONE=[.41,.352,.272];
@@ -178,6 +177,16 @@ function* cutting({run:r,from,to,id},all,ground){
     for(const poly of cells(Math.min(b,e),Math.max(b,e),w0+KERB,w1-KERB,COBBLE,rng))put(poly,{flat:true,round:.022,tone:1.04});
     yield;
   }
+  for(const f of climbs)for(const t of f.apron){
+    const mid=(t.from+t.to)/2;if(mid<from||mid>=to)continue;
+    const n=Math.max(1,Math.round((w1-w0)/.95)),a=t.nose-t.up*.03,b=t.nose+t.up*.37;
+    for(let i=0;i<n;i++){
+      const p=w0+(w1-w0)*i/n,q=w0+(w1-w0)*(i+1)/n;
+      if(Math.min(...[p,q].map(v=>ground(...place(t.nose,v))))+.03>t.y)continue;
+      out.slab([[Math.min(a,b),p],[Math.max(a,b),p],[Math.max(a,b),q],[Math.min(a,b),q]],place,()=>t.y,rng,{gap:.004,round:.018,tone:1.13,flat:true,skirt:t.rise+.34});
+    }
+    yield;
+  }
   if(!r.paved)return out.done();
   // The gutter follows whichever side of the street lies lower.
   const g0=low*(h-KERB-GUTTER),g1=low*(h-KERB),lo=low>0?-h+KERB:g0,hi=low>0?g0:h-KERB;
@@ -233,10 +242,22 @@ export function flights(r,all,ground){
         const [a,b]=[marks[q],marks[q+1]];if(Math.abs(b-a)<.2)continue;
         treads.push({from:Math.min(a,b),to:Math.max(a,b),nose:a,up,y:base+rise*(q+1)/steps,rise:rise/steps});
       }
-      out.push({from:at(i),to:at(j),treads});
+      // The street leans, and its low side lies up to a knee under the first
+      // tread. Lower steps run out from the high side, square to the lane, as
+      // far as the ground falls; the paving goes on beneath and beside them.
+      const high=rise/steps,apron=[];
+      for(let q=1;q<13;q++){
+        const nose=at(lo)-up*.34*q,y=base+high*(1-q);
+        if(nose<.1||nose>r.length-.1||shut.some(([p,q])=>nose>p-.1&&nose<q+.1))break;
+        if(Math.min(...[-h,h].map(t=>ground(...place(nose,t))))+.04>y)break;
+        apron.push({from:Math.min(nose,nose+up*.34),to:Math.max(nose,nose+up*.34),nose,up,y,rise:high});
+      }
+      out.push({from:at(i),to:at(j),treads,apron});
     }
     i=j;
   }
+  // They end on the landing before the next flight begins.
+  for(const f of out)f.apron=f.apron.filter(t=>!out.some(g=>g!==f&&t.from<g.to+.7&&t.to>g.from-.7));
   flightsOf.set(r,out);
   return out;
 }
@@ -251,6 +272,17 @@ let standing=null;
 export const streetSurface=(x,z)=>standing?standing(x,z):undefined;
 
 // The bed lies under every paved street, and stands for it in the distance.
+// From where to where the cobbles run down the middle of a square, along its grain.
+const STEP=.72; // landing and tread before a fountain house
+export function strip(sq,g=grain(sq.polygon)){
+  const house=cityPlan().lots.find(l=>l.id===sq.id+'-fountain');let first=-g.long/2+.6,last=g.long/2-.6;
+  if(house){
+    const at=(house.x-g.centre[0])*g.u[0]+(house.z-g.centre[1])*g.u[1];
+    if(at>0)last=Math.min(last,at-house.d-STEP);else first=Math.max(first,at+house.d+STEP);
+  }
+  return [first,last];
+}
+
 export function buildStoneStreets(surface){
   // The sampler has no answer where the cliff sculpt has moved the rock.
   const ground=(x,z)=>{const y=surface(x,z);return Number.isFinite(y)?y:heightAt(x,z)};
@@ -292,7 +324,6 @@ export function buildStoneStreets(surface){
         }
       }
   }
-  for(const o of footways())cover(corners(o),.035);
   // The narrowest lanes have beaten gravel between their kerbs.
   for(const r of all)if(!r.paved){
     const place=placer(r),h=r.width/2-.05;
@@ -306,27 +337,13 @@ export function buildStoneStreets(surface){
     for(const {r} of under(x,z)){
       const dx=x-r.origin[0],dz=z-r.origin[1],s=dx*r.u[0]+dz*r.u[1],t=dz*r.u[0]-dx*r.u[1],[a,b]=stepped(r,lower2(r));
       const f=t>=a&&t<=b&&flights(r,all,ground).find(f=>s>=f.from&&s<=f.to),step=f&&f.treads.find(q=>s>=q.from&&s<=q.to);
-      const y=step?step.y+LIFT-.006:ground(x,z)+(r.paved?LIFT-.012:.05);
+      const low=!f&&t>=a&&t<=b&&flights(r,all,ground).flatMap(f=>f.apron).find(q=>s>=q.from&&s<=q.to);
+      const y=step?step.y+LIFT-.006:Math.max(low?low.y+LIFT-.006:-Infinity,ground(x,z)+(r.paved?LIFT-.012:.05));
       if(!(best>=y))best=y;
     }
     if(best===undefined&&squares(x,z).some(({s})=>contains(s.polygon,[x,z])))best=ground(x,z)+LIFT-.05;
     return Number.isFinite(best)?best:undefined;
   };
-  // Gravel that meets no wall ends in a kerb on its open sides.
-  const open=footways().filter(o=>o.open);
-  for(const [i,o] of open.entries())parts.push({id:'footway/'+i,x:o.x,z:o.z,cut(){
-    const out=layer(),rng=new RNG('footway/'+i),c=Math.cos(o.yaw),s=Math.sin(o.yaw),place=(u,v)=>[o.x+c*u+s*v,o.z-s*u+c*v],e=o.open*o.d,n=Math.max(1,Math.round(2*o.w/1.05));
-    const lay=p=>out.slab(p,place,(x,z)=>ground(x,z)-.045,rng,{gap:.005,round:.014,tone:1.12,flat:true,skirt:.12});
-    for(let k=0;k<n;k++){const a=-o.w+2*o.w*k/n,b=a+2*o.w/n;lay([[a,e-KERB*o.open],[b,e-KERB*o.open],[b,e],[a,e]])}
-    for(const end of [-1,1]){
-      // Leave the end open where the next piece carries on.
-      const [x,z]=place(end*(o.w+.3),e*.8);
-      if(footways().some(q=>q!==o&&Math.abs((x-q.x)*Math.cos(q.yaw)-(z-q.z)*Math.sin(q.yaw))<q.w&&Math.abs((x-q.x)*Math.sin(q.yaw)+(z-q.z)*Math.cos(q.yaw))<q.d))continue;
-      const m=Math.max(1,Math.round(2*o.d/1.05));
-      for(let k=0;k<m;k++){const a=-o.d+2*o.d*k/m,b=a+2*o.d/m;lay([[end*o.w-KERB*end,a],[end*o.w,a],[end*o.w,b],[end*o.w-KERB*end,b]])}
-    }
-    return out.done();
-  }});
   for(const sq of cityPlan().squares){
     if(['orchard','garden','precinct'].includes(sq.use))continue;
     const p=sq.polygon,ccw=area(p)>0?1:-1,g=grain(p),[a,b]=g.u,at=(u,v)=>[g.centre[0]+a*u-b*v,g.centre[1]+b*u+a*v];
@@ -363,8 +380,10 @@ export function buildStoneStreets(surface){
         if(b1[0]-a1[0]>.6)for(let k=0;k<n;k++)out.slab([mix(a1,b1,k/n),mix(a1,b1,(k+1)/n),mix(a2,b2,(k+1)/n),mix(a2,b2,k/n)],place,ground,rng,{gap:.005,round:.014,tone:1.1,flat:true});
         yield;
       }
-      if(sq.use==='well'||sq.use==='market')for(let u=-g.long/2+.6;u<g.long/2-1;u+=4)
-        for(const poly of cells(u,Math.min(u+4,g.long/2-.6),-1.2,1.2,COBBLE,rng)){
+      // The strip ends before the step of the fountain house (B192).
+      const [first,last]=strip(sq,g);
+      if(sq.use==='well'||sq.use==='market')for(let u=first;u<last-.4;u+=4)
+        for(const poly of cells(u,Math.min(u+4,last),-1.2,1.2,COBBLE,rng)){
           if(poly.every(q=>contains(p,at(...q))))out.slab(poly,at,ground,rng);
           if((++n0&7)===0)yield;
         }

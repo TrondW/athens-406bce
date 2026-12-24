@@ -34,7 +34,7 @@ function block(m,a,b,s0,s1,v0,v1,y0,y1,c,chamfer=.012){
 // The way. A band of rock worn smooth by feet, its edges sinking under the
 // ground at an uneven line. Grooves lie 6 to 14 cm apart across the slope.
 export const wayHalf=2.9;
-function rockBand(m,line,ground,{from=0,to=Infinity,half=wayHalf,lift=.045,grooved,seed}){
+export function rockBand(m,line,ground,{from=0,to=Infinity,half=wayHalf,lift=.045,grooved,seed}){
   const random=mulberry32(seed),mid=mitres(line,0),run=[0];
   for(let i=1;i<line.length;i++)run.push(run[i-1]+length(line[i-1],line[i]));
   const total=Math.min(to,run.at(-1)),columns=[-1.3,-1.06,-.8,-.55,-.28,0,.28,.55,.8,1.06,1.3];
@@ -82,7 +82,7 @@ export function rockWay(ground){
   return upright(m.geometry());
 }
 // Faces of a surface that is walked on must look up.
-function upright(g){
+export function upright(g){
   const {normal}=g.attributes,ids=g.index.array;
   for(let i=0;i<ids.length;i+=3)if(normal.getY(ids[i])<0)[ids[i+1],ids[i+2]]=[ids[i+2],ids[i+1]];
   for(let i=0;i<normal.count;i++)if(normal.getY(i)<0)normal.setXYZ(i,-normal.getX(i),-normal.getY(i),-normal.getZ(i));

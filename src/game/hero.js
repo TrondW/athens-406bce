@@ -5,7 +5,7 @@ import {Vector3,Mesh,Quaternion} from 'three';
 import {emit} from './bus.js';
 import {HeroMotion} from './hero-motion.js';
 import {FollowCamera,freeView} from './hero-camera.js';
-import {Exchange,partner} from './hero-talk.js';
+import {Exchange,partner,stone} from './hero-talk.js';
 import {Bedside} from './hero-bed.js';
 import {SPEEDS,clamp,mix,smooth,wrap,running,uphill} from './hero-gait.js';
 import {gestures,embrace} from './hero-gestures.js';
@@ -49,6 +49,10 @@ export class Hero{
   converse(host,who){
     const o=this.motion&&partner(host,who);if(!o)return null;
     for(const t of this.talks)t.end();const t=new Exchange(this,o);this.talks.push(t);return t;
+  }
+  /** He greets a stone at {x,y,z}, its face: the lens steps aside as in a talk, until he moves or looks. Returns {end()}, or null. */
+  regard(at){
+    if(!this.motion||!this.leads||this.horse?.ridden||this.bed||this.vault||this.talks.some(t=>!t.over))return null;const t=new Exchange(this,stone(at));this.talks.push(t);return t;
   }
   /** He lies down here, or (seated) has slept here: see hero-bed.js. then() is called when he sits. False if this is not for him: first person, or on a horse. */
   rest(place,{seated=false,then=null}={}){

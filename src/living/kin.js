@@ -267,8 +267,10 @@ export function collarTones(K,{woman,eye,neck,below}){
   for(let i=0;i<q.count;i++){const h=above(q.getY(i),q.getZ(i));if(h<.075&&h>-.10)near.push([q.getX(i),q.getY(i),q.getZ(i),...below.skin(below.uv.getX(i),below.uv.getY(i))])}
   // Hair and beard painted at nape and throat are not skin.
   const bright=q=>.3*q[3]+.6*q[4]+.1*q[5],middle=near.map(bright).sort((x,y)=>x-y)[near.length*.7|0];near=near.filter(q=>bright(q)>.80*middle);
+  const flat=Float64Array.from(near.flat());
   const tone=(to,i,x,y,z,share)=>{
-    let sum=0;const c=[0,0,0];for(const q of near){const w=1/((q[0]-x)**2+(q[1]-y)**2+(q[2]-z)**2+3e-4)**2;sum+=w;for(let k=0;k<3;k++)c[k]+=w*q[3+k]}
+    let sum=0,r=0,g=0,b=0;for(let j=0;j<flat.length;j+=6){const u=flat[j]-x,v=flat[j+1]-y,t=flat[j+2]-z,d=u*u+v*v+t*t+3e-4,w=1/(d*d);sum+=w;r+=w*flat[j+3];g+=w*flat[j+4];b+=w*flat[j+5]}
+    const c=[r,g,b];
     for(let k=0;k<3;k++)to[4*i+k]=255*Math.sqrt(Math.min(1,c[k]/sum));to[4*i+3]=255*share;
   };
   for(let i=0;i<n;i++){
@@ -279,7 +281,7 @@ export function collarTones(K,{woman,eye,neck,below}){
     const h=above(q.getY(i),q.getZ(i)),p=[q.getX(i),q.getY(i),q.getZ(i)];if(h<-.075)continue;
     tone(breast,i,...p,smooth(h,-.070,-.018));if(h<-.010)continue;
     // The old head's cropped nape stood off the neck: whatever is above the collar goes under the new head.
-    let best=9,k=0;for(let j=0;j<n;j++){if(a.kind[j]===1)continue;let d=0;for(let c=0;c<3;c++)d+=(a.ref[3*j+c]+a.place[4*(i0*n+j)+c]/327670+eye[c]-p[c])**2;if(d<best){best=d;k=j}}
+    let best=9,k=0;for(let j=0;j<n;j++){if(a.kind[j]===1)continue;const m=4*(i0*n+j),u=a.ref[3*j]+a.place[m]/327670+eye[0]-p[0],v=a.ref[3*j+1]+a.place[m+1]/327670+eye[1]-p[1],w=a.ref[3*j+2]+a.place[m+2]/327670+eye[2]-p[2],d=u*u+v*v+w*w;if(d<best){best=d;k=j}}
     let out=0;for(let c=0;c<3;c++)out+=(p[c]-(a.ref[3*k+c]+a.place[4*(i0*n+k)+c]/327670+eye[c]))*a.normal[4*(i0*n+k)+c]/127;
     if(out>-.0008)q.setXYZ(i,...p.map((v,c)=>v-(out+.0012)*a.normal[4*(i0*n+k)+c]/127));
   }

@@ -125,7 +125,7 @@ test('the Koile facing has shallow backed joints and five individually cut copin
   assert.equal(lips.size,5);
 });
 
-test('the rack and basket stay behind the kerb and the closed gutter faces the sky',()=>{
+test('the rack and basket stay behind the kerb, and the kerb is one row of blocks',()=>{
   let tris=0;
   const point=new Vector3();
   for(const mesh of load.children){
@@ -138,13 +138,11 @@ test('the rack and basket stay behind the kerb and the closed gutter faces the s
     }
   }
   assert.ok(tris<20000);
+  // One row of kerb blocks, level enough to step on, and nothing of stone in the road before it (B146).
   for(let u=-3;u<3;u+=.25){
-    const [x,z]=koilePoint(u,1.29);
-    const [top]=new Raycaster(new Vector3(x,heightAt(x,z)+1,z),new Vector3(0,-1,0)).intersectObject(kerb);
-    assert.ok(top.face.normal.y>.95);
-    const [a,b]=koilePoint(u,2),[c,d]=koilePoint(u,1);
-    const side=new Raycaster(new Vector3(a,top.point.y-.062,b),new Vector3(c-a,0,d-b).normalize());
-    const [wall]=side.intersectObject(kerb);
-    assert.ok(wall.distance<.7&&Math.abs(wall.face.normal.y)<.01);
+    const down=v=>{const [x,z]=koilePoint(u,v);return new Raycaster(new Vector3(x,heightAt(x,z)+1,z),new Vector3(0,-1,0)).intersectObject(kerb)[0]};
+    const row=[];for(let v=.2;v<2.4;v+=.05){const hit=down(v);if(hit)row.push([v,hit.face.normal.y])}
+    assert.ok(row.some(([,up])=>up>.95),'a flat top at '+u);
+    assert.ok(row.at(-1)[0]-row[0][0]<.6,'one row at '+u);
   }
 });

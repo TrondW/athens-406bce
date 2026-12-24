@@ -164,7 +164,9 @@ export function box(mb, min, max, bevel = 0, aux = null, faces = null) {
     if (F.nz !== false) mb.quadP([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], a);
     return;
   }
-  const e = [a[0], Math.max(a[1], 1), a[2], a[3] ?? 0];
+  // A builder of painted things passes a colour of three parts here. Its rubbed
+  // corners are a little paler, not marked with the wear of the stone shader.
+  const e = a.length === 3 ? a.map((v) => v * 1.12) : [a[0], Math.max(a[1], 1), a[2], a[3] ?? 0];
   const X0 = x0 + b, X1 = x1 - b, Y0 = y0 + b, Y1 = y1 - b, Z0 = z0 + b, Z1 = z1 - b;
   // main faces (inset)
   if (F.px !== false) mb.quadP([x1, Y0, Z1], [x1, Y0, Z0], [x1, Y1, Z0], [x1, Y1, Z1], a);

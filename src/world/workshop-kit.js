@@ -9,12 +9,14 @@
 // (Boston 99.525). How these places are laid out is ours.
 // Metres, ground at y = 0, front towards +z. Linear colours.
 import {TorusGeometry} from 'three';
-import {brushed,jar,stool} from './trade-parts.js';
+import {brushed,hungCloth,jar,stool} from './trade-parts.js';
 
 const wood=[.20,.125,.066],pale=[.37,.265,.155],bark=[.115,.083,.055],clay=[.46,.20,.093],buff=[.52,.36,.20],soot=[.024,.021,.019],iron=[.055,.05,.047],
   bronze=[.30,.19,.07],marble=[.70,.69,.66],poros=[.50,.42,.30],willow=[.27,.175,.078],rush=[.20,.175,.075],linen=[.56,.50,.38],red=[.33,.07,.04],blue=[.07,.13,.24],
   hide=[.17,.11,.066],olive=[.055,.06,.035],crust=[.42,.25,.10],water=[.05,.075,.07],ash=[.30,.285,.265];
 
+// Madder and woad on wool: dull in the piece, never a flat red or blue.
+const madder=[.27,.085,.065],woad=[.13,.17,.21];
 const tinted=(c,q)=>c.map(v=>v*q);
 // A lean-to of poles and reeds: high in front, open on three sides.
 function shed(k,w,back,front,high,low){
@@ -99,9 +101,10 @@ export const workshopTrades={
     // Wool in three states: raw, combed, dyed and wound.
     k.basket(.25,.27,willow,[-1.28,0,.05],{fill:linen,lump:.075});k.basket(.19,.22,willow,[-1.30,0,.62],{fill:red,lump:.055});k.basket(.19,.22,rush,[1.28,0,-.45],{fill:blue,lump:.055});
     stool(k,.98,.28);k.ball(.055,linen,[.98,.475,.24],[1,.8,1],[],2);k.rod([.90,.45,.34],[1.10,.45,.40],.006,pale,5);k.turn([[0,0],[.022,.004],[.022,.02],[0,.026]],clay,[.92,.445,.345],[0,0,1.4],10);
-    // Bands that are done hang over a cord and move no further.
+    // Cloth that is done hangs in its folds over a cord.
     k.cord([[-1.75,1.92,.45],[-.6,1.84,.47],[.6,1.84,.47],[1.75,1.92,.45]],.007,rush,14,4);
-    for(const [i,[x,c,d]] of [[-1.42,red,linen],[-1.24,blue,buff],[1.12,linen,red],[1.30,buff,blue],[1.47,red,buff]].entries()){const l=.58+.13*(i%3);k.as('cloth',()=>{for(const s of [-1,1])k.box(.075,l-.07*s,.006,c,[x,1.885-(l-.07*s)/2,.46+s*.012]);for(let j=0;j<8;j++)k.box(.036,.036,.005,d,[x,1.80-j*(l-.12)/8,.477],[0,0,Math.PI/4])})}
+    const line=x=>1.84+.08*Math.max(0,(Math.abs(x)-.6)/1.15)**1.4;
+    k.as('cloth',()=>{for(const [x,W,H,c,seed] of [[-1.60,.46,.92,madder,2.1],[.80,.34,.66,[.50,.43,.30],5.3],[1.20,.42,1.02,woad,.7]])hungCloth(k,{x,z:.46,W,H,colour:c,seed,line})});
     k.box(1.3,.035,.26,pale,[-.05,2.0,-1.0]);for(let i=0;i<5;i++)k.as('cloth',()=>k.ball(.07,[red,linen,blue,buff,linen][i],[-.5+.22*i,2.08,-1.0],[1.1,.8,1],[0,i,0],2));
   },
   // A beam held at one end between two posts, stones and a man at the other.

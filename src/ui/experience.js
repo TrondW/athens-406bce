@@ -17,6 +17,7 @@ import {controlsPage,keyName,hands,meaning} from '../game/hero-controls.js';
 import {Moments} from './moments.js';
 import {LookAbout} from './look-about.js';
 import {Coach} from './coach.js';
+import {Herms} from '../life/herms/core.js';
 import * as saves from './saves.js';
 import {book} from '../life/hud/pages.js';
 import {dayLine} from '../life/hud/moon.js';
@@ -102,7 +103,7 @@ export class Experience{
     this._build();
     this.photo=new PhotoMode(this);
     this.touch=new TouchControls(this);
-    this.moments=new Moments(this);this.about=new LookAbout(this);this.coach=new Coach(this);
+    this.moments=new Moments(this);this.about=new LookAbout(this);this.coach=new Coach(this);this.herms=new Herms(this);
     addEventListener('mousemove',e=>{if(!walker.pointerLocked&&Math.abs(e.movementX)+Math.abs(e.movementY)>2)this.navTill=this.t+3.2});
     // ▼ on the gamepad opens the choice; the view from above is reached with the mouse.
     if(walker.toggle){const own=walker.toggle.bind(walker);walker.toggle=()=>{if(this.visiting&&walker.active&&walker.activeInputDevice==='gamepad'){this.moments.choosing?this.moments.endChoice():this.moments.choose();return}own()}}
@@ -283,6 +284,8 @@ export class Experience{
   _leaveTitle(story=false){
     if(!story)this._year();
     this.supper?.mesh.removeFromParent();this.supper=null;
+    // A key pressed in the same moment must not press the button it stood on.
+    if(this.title.contains(document.activeElement))document.activeElement.blur();
     this.title.hidden=true;document.body.classList.remove('at-title');session.leisure=false;
     this.loadingEl.classList.add('gone');
     setTimeout(()=>{this.loadingEl.style.display='none'},1300);
@@ -330,7 +333,7 @@ export class Experience{
     this.placed=false;this._frame(dt);
     // Whoever holds the lens now, it goes there and does not jump.
     (this.lens??=new SoftLens(this.engine,{still:()=>this.settings.motion==='off',
-      hidden:()=>!['game','view',null].includes(this.mode??null)||!this.veil.hidden||!!this.game?.cardEl&&!this.game.cardEl.hidden,
+      hidden:()=>!['game','view',null].includes(this.mode??null)||!this.veil.hidden||!!this.game?.cardEl&&!this.game.cardEl.hidden||!!this.herms.trip,
       open:(a,b)=>!(this.collision?.raycastCameraArm?.(a.x,a.y,a.z,b.x,b.y,b.z,.12)<.999)})).update(dt,this.placed&&this.engine.camera.position.equals(this._held));
   }
   _frame(dt){
@@ -340,7 +343,7 @@ export class Experience{
     if(!this.veil.hidden){
       this.veilTime+=dt;this.steady=dt<.05?this.steady+1:0;
       // Far places may still be loading in the first seconds of a visit.
-      if(this.veilTime>.3&&(session.ready||this.veilTime>9)&&(this.steady>7||this.veilTime>2.6))this.veil.classList.add('lift');
+      if(this.veilTime>.3&&(session.near||this.veilTime>9)&&(this.steady>7||this.veilTime>2.6))this.veil.classList.add('lift');
       if(this.veil.classList.contains('lift')&&(this.veilOut=(this.veilOut??0)+dt)>.7){this.veil.hidden=true;this.veilOut=0}
     }
     this._mouse();survey(this);
@@ -355,6 +358,7 @@ export class Experience{
     this._search();
     if(this.strolling)this._stroll(dt);
     this.moments.update(dt);this.about.update(dt);
+    this.herms.update(dt);
     if(!shown)return;
     this._turning(dt);this._chrome();
     if(this.compassOn)this._compass();this._marker();this._line();

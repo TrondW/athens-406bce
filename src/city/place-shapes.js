@@ -1,7 +1,7 @@
 // Shapes of the small things in the streets, by the kind that public-places.js
 // gives them. It touches neither the page nor the city plan, so that
 // place-model-worker.js can make them away from the page.
-import {BufferGeometry,Float32BufferAttribute,IcosahedronGeometry} from 'three';
+import {BufferGeometry,Float32BufferAttribute,OctahedronGeometry} from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RNG} from '../core/rng.js';
 import {smallKitSite} from '../world/small-kit.js';
@@ -42,24 +42,36 @@ function booth(s){
 const earth=[.105,.066,.040];
 // Two raked ridges with a watering furrow between them. The hoe leaves clods,
 // and the edge runs out unevenly into the trodden path.
+const damp=[.066,.042,.026],crest=[.205,.140,.088],trodden=[.31,.245,.165];
 function tilled(L,rng){
   const nu=Math.ceil(L/.13),nv=16,p=[],ix=[],a=rng.range(0,9),hoe=(u,v)=>Math.sin(7.3*u+3*v+a)*Math.sin(5.1*u-9*v+2*a);
   for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){
-    const u=-L/2+L*i/nu,s=2*j/nv-1,end=Math.min(1,(L/2-Math.abs(u))/.22),wide=.60+.05*Math.sin(3.1*u+a)+.03*Math.sin(8.7*u+2*a)*Math.sign(s),v=s*wide*(.86+.14*end);
-    const ridge=Math.exp(-(((Math.abs(v)-.25)/.15)**2)),rim=Math.min(1,(1-Math.abs(s))*3.2)*Math.min(1,.1+end);
-    p.push(u,-.06+rim*(.105+.085*ridge+.020*hoe(u,v)+rng.range(-.014,.014)),v);
+    const u=-L/2+L*i/nu,s=2*j/nv-1,end=Math.min(1,(L/2-Math.abs(u))/.22),wide=.59+.05*Math.sin(3.1*u+a)+.04*Math.sin(8.7*u+2*a)*Math.sign(s)+.03*Math.sin(23*u+5*a+2*Math.sign(s)),v=s*wide*(.86+.14*end);
+    const ridge=Math.exp(-(((Math.abs(v)-.25)/.12)**2)),rim=Math.min(1,(1-Math.abs(s))*3.2)*Math.min(1,.1+end);
+    p.push(u,-.06+rim*(.066+.125*ridge+.022*hoe(u,v)+rng.range(-.017,.017)),v);
     if(i&&j){const c=i*(nv+1)+j,b=c-1,d=c-nv-1,e=d-1;ix.push(e,b,c,e,c,d)}
   }
   const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();return g;
 }
+// Damp and dark in the furrow, dry and pale on the crests, and at the rim the
+// colour of the trodden path, so that no line is drawn round the bed.
+function weathered(g,L,v0){
+  const {position:p,color:c}=g.attributes;
+  for(let i=0;i<p.count;i++){
+    const u=p.getX(i),v=p.getZ(i)-v0,dry=Math.min(1,Math.max(0,(p.getY(i)-.012)/.115)),n=Math.sin(41*u+17*v)*Math.sin(29*v-13*u),
+      edge=Math.min(.63-Math.abs(v),L/2-Math.abs(u)),out=Math.min(1,Math.max(0,1-(edge+.05*n-.02)/.15)),t=out*out*(3-2*out),k=1+.16*n;
+    c.setXYZ(i,...damp.map((d,q)=>k*(d+(crest[q]-d)*dry+(trodden[q]-d-(crest[q]-d)*dry)*t)));
+  }
+}
 function plot(o){
-  const k=kit('plot/'+o.seed),rng=new RNG('plot/'+o.seed),m=builder(),rows=Math.floor(o.d*2/1.5),L=o.w*2;
+  const k=kit('plot/'+o.seed),rng=new RNG('plot/'+o.seed),soil=new RNG('soil/'+o.seed),m=builder(),rows=Math.floor(o.d*2/1.5),L=o.w*2;
   let last='';
   for(let r=0;r<rows;r++){
     const v=(r-(rows-1)/2)*1.5,crop=rng.pick(Object.keys(crops).filter(c=>c!==last));last=crop;
     k.as('earth',()=>{
-      k.add(tilled(L,rng),earth,[0,0,v],[0,0,0],1,.06);
-      for(let i=0;i<L*5;i++){const s=rng.range(.012,.034);k.add(new IcosahedronGeometry(1,0),earth,[rng.range(-L/2,L/2),.02+s*.2,v+rng.sign()*rng.range(.40,.66)],[rng.range(0,3),rng.range(0,3),0],[s,s*.7,s*.9],.3)}
+      weathered(k.add(tilled(L,soil),earth,[0,0,v],[0,0,0],1,.06),L,v);
+      // Clods on the bed and crumbs that rolled off it into the path.
+      for(let i=0;i<L*12;i++){const on=i%3,s=on?soil.range(.016,.046):soil.range(.008,.026),w=on?soil.range(.02,.52):soil.range(.50,.80);k.add(new OctahedronGeometry(1),w<.14?damp:on?crest.map(c=>c*.8):crest,[soil.range(-L/2,L/2),(w<.42?.012+.10*Math.exp(-(((w-.25)/.12)**2)):.012)+s*.2,v+soil.sign()*w],[soil.range(0,3),soil.range(0,3),0],[s,s*.7,s*.9],.3)}
     });
     const plant=(u,w)=>{const at=new RNG(o.seed+'/'+r+'/'+u+w);crops[crop](m,at,u+rng.range(-.03,.03),v+w)};
     if(crop==='climber')for(let u=-L/2+.45;u<L/2-.2;u+=.85){

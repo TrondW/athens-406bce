@@ -8,7 +8,9 @@
 // No survey records the cover of either place in 406 BCE. The buildings
 // and the Panathenaic Way are fitted to plans. The lines people walked
 // between them, and the soil pockets, are conjecture from that layout.
+import {baked} from '../core/baked.js';
 import {rimDistance,summitWay} from '../data/summit-survey.js';
+import {dressedRock} from '../data/summit-east.js';
 import {marketPaths} from '../city/road-sections.js';
 import {agoraCounters,marketPitches,potteryTables,stripedStalls} from '../city/market-pitches.js';
 import {ANCIENT_ROADS} from '../city/athens_master_plan.js';
@@ -21,7 +23,7 @@ import {seatFrame,seatDistance} from '../arch/kolonos-benches.js';
 
 export const civicCharts={
   agora:{x:-450,z:-560,w:200,d:280,scale:2,left:0,top:864},
-  summit:{x:-180,z:-100,w:280,d:180,scale:2.5,left:640,top:864},
+  summit:{x:-180,z:-100,w:326,d:180,scale:2.5,left:640,top:864},
   // The courts before the fountain house and the Mint, past the corner of the
   // Agora's chart and at twice its detail.
   south:{x:-262,z:-312,w:56,d:50,scale:4,left:408,top:864},
@@ -271,12 +273,22 @@ export function agoraCover(x,z){
 }
 
 const southWalk=[[-52,24],[-10,29],[34,22],[46,2]];
+// The floor cut level in the rock round the precinct of Zeus and on to the
+// courts in the corner. Gravel lies thin and in patches on it.
+const cutFloor=[...dressedRock,dressedRock[0]];
+function cutLevel(x,z){
+  if(x<28||x>100||z<-41||z>-9)return 0;
+  let inside=false;
+  for(let i=1;i<cutFloor.length;i++){const [a,b]=cutFloor[i-1],[c,d]=cutFloor[i];if(b>z!==d>z&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside}
+  const d=lineDistance(x,z,cutFloor,4);
+  return step(-1.2,1.6,(inside?d:-d)+2.6*(cloud(x*.5,z*.5)-.5))*step(.12,.36,cloud(x*.17+5,z*.17));
+}
 export function summitCover(x,z){
   // The crest of the hill runs north of the Parthenon and east to the
   // altar. South of the temple the ground is fill behind the wall.
   const crest=Math.max(1-Math.abs(z+44+.12*x)/27,.92*(1-Math.hypot((x-58)/36,(z+22)/30)),
     .75*(1-Math.hypot((x+112)/28,(z+20)/22)));
-  const rock=step(.40,.56,.62*cloud(x*.105,z*.105)+.48*Math.max(-.35,crest));
+  const rock=Math.max(step(.40,.56,.62*cloud(x*.105,z*.105)+.48*Math.max(-.35,crest)),.95*cutLevel(x,z));
   const feet=Math.max(1-step(2,5.4,lineDistance(x,z,summitWay,8)),
     .8*(1-step(1.1,3.8,lineDistance(x,z,southWalk,8))));
   const wall=wallDistance(x,z),foot=1-step(.4,1.7,wall);
@@ -296,15 +308,25 @@ export function civicCover(x,z){
   return null;
 }
 
+const charts=[['agora',agoraCover],['summit',summitCover],['south',agoraCover]];
+/** The charts one behind the other, two numbers a texel. More than a second of work: tools/bake-city.mjs does it beforehand. */
+export function civicTexels(){
+  const out=[];
+  for(const [name,cover] of charts){
+    const {x,z,w,d,scale}=civicCharts[name];
+    for(let j=0;j<d*scale;j++)for(let i=0;i<w*scale;i++){const [a,b]=cover(x+(i+.5)/scale,z+(j+.5)/scale);out.push(Math.round(255*a),Math.round(255*b))}
+  }
+  return Uint8Array.from(out);
+}
+let ready=null;
+/** Asked for with the first files, long before the ground is drawn. */
+export const loadCivicCharts=()=>baked('civic').then(b=>{if(b)ready=new Uint8Array(b.words.buffer)});
 // Store the charts in the unused blue and alpha texels below the camp plan.
 export function drawCivicCharts(atlas,n){
-  for(const [name,cover] of [['agora',agoraCover],['summit',summitCover],['south',agoraCover]]){
-    const {x,z,w,d,scale,left,top}=civicCharts[name];
-    for(let j=0;j<d*scale;j++)for(let i=0;i<w*scale;i++){
-      const [a,b]=cover(x+(i+.5)/scale,z+(j+.5)/scale);
-      const k=4*((top+j)*n+left+i);
-      atlas[k+2]=Math.round(255*a);atlas[k+3]=Math.round(255*b);
-    }
+  const texels=ready??civicTexels();let at=0;ready=null;
+  for(const [name] of charts){
+    const {w,d,scale,left,top}=civicCharts[name];
+    for(let j=0;j<d*scale;j++)for(let i=0;i<w*scale;i++){const k=4*((top+j)*n+left+i);atlas[k+2]=texels[at++];atlas[k+3]=texels[at++]}
   }
 }
 

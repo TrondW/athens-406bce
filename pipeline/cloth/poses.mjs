@@ -26,7 +26,7 @@ const V = (...a) => new T.Vector3(...a);
 const TEMPO = {run: .72};
 // Every way to sit on the bare ground lays the knees elsewhere, so each has its own cloth (ground-seat.js).
 const SEATS = ['Hug', 'Knees', 'Fold', 'Chin', 'Cross', 'Lean'].flatMap(n => [`ground${n}`, `ground${n}Left`]);
-const POSES = {men: ['idle', 'walk', 'run', 'sit', 'squat', 'ride', 'ground', 'balance', ...SEATS], women: ['idle', 'walk', 'carry', 'run', 'sit', 'squat', 'balance', 'turnOver', 'ground']};
+const POSES = {men: ['idle', 'walk', 'run', 'sit', 'squat', 'ride', 'ground', 'balance', ...SEATS], women: ['idle', 'walk', 'carry', 'run', 'sit', 'squat', 'balance', 'turnOver', 'ground', 'folded', 'chin', 'clasp']};
 
 mkdirSync(new URL('out/cloth/', root), {recursive: true});
 for (const [sex, name] of [['men', 'man_a'], ['women', 'woman_a']]) {

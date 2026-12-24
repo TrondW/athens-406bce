@@ -193,7 +193,7 @@ export function bodyOf(rig,S){
         // them rise as far as it can push with its heel up, and holds them less the
         // less it carries. A foot in the air leaves them free, and claims them by
         // degrees as it comes down, so that they sink with it and not after it.
-        let far=e,free=3.2*f.h;const up=clamp(-7*K[6*i+2],0,1);
+        let far=e,free=3.2*f.h;const up=clamp(-7*K[6*i+2],0,1)*G; // who stands keeps both heels down and sinks
         const air=f.mode===1&&f.np===f.np;
         if(air){ankle(i,f,f.nx,f.ny,f.nz,yaw,f.np);far=(A2[3*i]-P[0])**2+(A2[3*i+2]-P[2])**2;free=f.free}
         else if(up>0){ankle(i,f,K[6*i],K[6*i+1],K[6*i+2],yaw,mix(K[6*i+4],Math.min(K[6*i+4],-.85),up));far=(A2[3*i]-P[0])**2+(A2[3*i+2]-P[2])**2;free+=.12*up*(i?b.load:1-b.load)}
@@ -291,11 +291,12 @@ export function bodyOf(rig,S){
         if(d<=0||K[k+4]<=low)break;K[k+4]=Math.max(low,K[k+4]-.02-d*5);ankle(i,f,K[k],K[k+1],K[k+2],K[k+3],K[k+4]);
       }
       near_();
+      const bends=RISE+.18*(1-G); // under a whole standing weight an ankle bends farther than in a stride
       for(let n=0;n<4;n++){
         Q[0]=A2[3*i];Q[1]=A2[3*i+1];Q[2]=A2[3*i+2];limb(THIGH+i,CALF+i,SOLE_+i,M[c+2],M[c+6],M[c+10],pole);if(n===3)break;
         // How far the shin leans over the foot. No ankle passes its range: the
         // heel comes up under a shin that leans far, the toes come up in the air.
-        at(D,12*(CALF+i),J[j],J[j+1],J[j+2],o3);const lean=Math.atan2((o3[0]-Q[0])*sq+(o3[2]-Q[2])*cq,o3[1]-Q[1])+K[k+4]+f.tilt,over=lean>RISE?lean-RISE:lean<DROP?(lean-DROP)*Math.min(1,f.h*12):0;
+        at(D,12*(CALF+i),J[j],J[j+1],J[j+2],o3);const lean=Math.atan2((o3[0]-Q[0])*sq+(o3[2]-Q[2])*cq,o3[1]-Q[1])+K[k+4]+f.tilt,over=lean>bends?lean-bends:lean<DROP?(lean-DROP)*Math.min(1,f.h*12):0;
         if(Math.abs(over)<.01)break;K[k+4]=Math.max(-1.3,K[k+4]-over);ankle(i,f,K[k],K[k+1],K[k+2],K[k+3],K[k+4]);near_();
       }
       K[k+5]=1;

@@ -54,7 +54,7 @@ const STAND_IN={poros:'stone',slab:'stone',lime:'plaster'};
 function dressedPlates(textures){
   if(typeof Image==='undefined'||!textures.stone)return Object.fromEntries(Object.entries(STAND_IN).map(([k,v])=>[k,textures[k]??textures[v]]));
   return Object.fromEntries(Object.entries(STAND_IN).map(([name,first])=>{
-    const t=textures[first].clone(),image=new Image();
+    const t=textures[first].clone(),image=new Image();image.crossOrigin='anonymous';
     t.name='Athens · '+name;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;
     image.onload=()=>{t.dispose();t.source=new T.Source(image);t.needsUpdate=true};
     image.src=new URL('../data/finishes/'+name+'.webp',import.meta.url).href;

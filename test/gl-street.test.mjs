@@ -317,24 +317,10 @@ test('the Agora retains continuous beaten earth past the ten metre UV boundary',
   assert.doesNotMatch(cart.fs,/#define AF_GRAVEL/);
 });
 
-test('open gutters face up on both sides of the road and retain their own floor material',()=>{
+test('roads have one row of kerb blocks, and open gutters face up',()=>{
+  // Beside the city's roads there is one row of kerb blocks and no gutter of stone (B146).
   const kerb=mesh('athens-stone-road-curbs').children[0];
-  const {position,channel,uv}=kerb.geometry.attributes;
-  const a=new T.Vector3(),b=a.clone(),c=a.clone();
-  let top=0,flipped=0,where=[],returns=0;
-  for(let i=0;i<position.count;i+=3){
-    if(!channel.getX(i))continue;
-    for(let j=1;j<3;j++)assert.equal(channel.getX(i+j),1);
-    const u=[0,1,2].map(j=>uv.getX(i+j));
-    if(Math.min(...u)<0||Math.max(...u)>1){returns++;continue}
-    a.fromBufferAttribute(position,i);
-    b.fromBufferAttribute(position,i+1).sub(a);
-    c.fromBufferAttribute(position,i+2).sub(a);
-    if(b.cross(c).y<0){flipped++;where.push(a.toArray().map(v=>v|0).join())}
-    top++;
-  }
-  assert.ok(top>10000&&returns>7000);
-  assert.equal(flipped,0,where.join(' '));
+  const none=kerb.geometry.attributes.channel;for(let i=0;i<(none?.count??0);i++)assert.ok(none.getX(i)<=0);
   const {convert}=createGLFinishes({textures:{stone:new T.Texture()}});
   const curb=convert(kerb.material,kerb),s={...ShaderLib.standard,uniforms:{}};
   curb.onBeforeCompile(s);
@@ -344,7 +330,7 @@ test('open gutters face up on both sides of the road and retain their own floor 
   const gutter=wall.geometry.attributes;
   let marked=0;
   for(let i=0;i<gutter.position.count;i++){
-    if(!gutter.channel.getX(i))continue;
+    if(!(gutter.channel.getX(i)>0))continue;
     assert.ok(gutter.normal.getY(i)>0);
     assert.ok(gutter.uv.getX(i)>=0&&gutter.uv.getX(i)<=1);
     marked++;

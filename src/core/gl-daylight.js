@@ -76,11 +76,13 @@ const shadowChunk=ShaderChunk.shadowmap_pars_fragment.replace(
 
 // Where the sun only grazes a face, one texel of its map spans a long way down
 // the wall, and the wall shades itself in stripes. The lookup steps further off
-// such a face, about as far as the filter is wide. A face turned to the sun
-// keeps the small step and its fine shadows.
+// such a face: the filter reaches 7.5 cm to either side, so a face at angle a to
+// the light needs 7.5 cm * sin a. It grows evenly, for slopes and roofs at half
+// light had stripes too. A face turned to the sun keeps the small step and its
+// fine shadows.
 const step='shadowWorldNormal * directionalLightShadows[ i ].shadowNormalBias';
 const grazing=ShaderChunk.shadowmap_vertex.replace(step,
-  step+' * ( 1. + 3.6 - 3.6 * smoothstep( .08, .5, abs( dot( shadowWorldNormal, normalize( vec3( directionalShadowMatrix[ i ][0].z, directionalShadowMatrix[ i ][1].z, directionalShadowMatrix[ i ][2].z ) ) ) ) ) )');
+  step+' * ( 4.6 - 3.6 * pow2( dot( shadowWorldNormal, normalize( vec3( directionalShadowMatrix[ i ][0].z, directionalShadowMatrix[ i ][1].z, directionalShadowMatrix[ i ][2].z ) ) ) ) )');
 
 export function createDaylight(origin,clouds=true,cascade=null){
   const uniforms={...cascade?.uniforms,acOrigin:origin,acShear:{value:new Vector3()},acStrength:{value:0},acDrift:{value:new Vector2()}};
@@ -95,7 +97,7 @@ export function createDaylight(origin,clouds=true,cascade=null){
     attach(material){
       if(!material.isMeshStandardMaterial)return;
       const compile=material.onBeforeCompile,cache=material.customProgramCacheKey();
-      material.customProgramCacheKey=()=>cache+'/attic-sun-v6/'+Number(clouds)+'/'+Number(!!cascade);
+      material.customProgramCacheKey=()=>cache+'/attic-sun-v7/'+Number(clouds)+'/'+Number(!!cascade);
       material.onBeforeCompile=function(shader,renderer){
         compile.call(this,shader,renderer);
         shader.fragmentShader=shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',shadowChunk);

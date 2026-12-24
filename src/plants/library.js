@@ -186,6 +186,7 @@ export const library={
     {form:'shoot shared by the potted trees',file:'flora/olive.js'},
     {form:'door sprigs, garlands and wreath',file:'streaming/doorway-garlands.js'},
     {form:'herm garland',file:'arch/stone-herm.js',make:async()=>{const m=await import('../arch/stone-herm.js');return m.hermGarland(m.stoneHerms.court)}},
+    {form:'bough on the herms of the ways',file:'world/herms.js',make:async()=>(await import('../world/herms.js')).garland('old',false)},
     basket('olive'),larder('dish','olives'),painted('laid on a table','table-fruit',(f,m)=>f.dishOf(m,'olive',0,0,0,19,{R:.074,rise:0})),grove('grove-olive-drooping','searsia'),grove('grove-olive-spreading','island'),
     {form:'Tripods street tree',file:'world/sacred_olive.js',make:tripodsOlive},
     spill('olive'),

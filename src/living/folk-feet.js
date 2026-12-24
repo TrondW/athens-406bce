@@ -170,7 +170,7 @@ export const rowAt=(S,act,t)=>{const c=S.clips[act]??S.clips.idle,u=t/c.seconds;
 function read(S,row,i,out){const r=Math.floor(row),k=row-r,o=(r*2+i)*SOLE,t=S.feet.sole;for(let j=0;j<SOLE;j++)out[j]=t[o+j]+(t[o+2*SOLE+j]-t[o+j])*k}
 
 const STAND=0,SWING=1,STEP=2,A=new Float64Array(SOLE),B=new Float64Array(SOLE);
-const newFoot=()=>({x:0,y:0,z:0,yaw:0,h:0,pitch:0,roll:0,toe:0,tilt:0,long:.8,was:0,down:true, // what the pose needs
+const newFoot=()=>({x:0,y:0,z:0,yaw:0,out:0,h:0,pitch:0,roll:0,toe:0,tilt:0,long:.8,was:0,down:true, // what the pose needs
   free:0,pull:0,nx:0,ny:0,nz:0,np:0,sw:.4,mode:STAND,t:0,took:.4,s0:0,sp:0,known:0,snap:0,fresh:false,need:0,fx:0,fy:0,fz:0,fyaw:0,fh:0,fp:0,keep:false,kx:0,kz:0,gx:0,gy:0,gz:0,gyaw:0,px:0,pz:0,tx:0,tz:0, // the step under way
   ox:0,oy:0,oz:0,lift:0}); // for the shader
 /** speed (m/s, forward), accel (m/s2), turn (rad/s, left is more), load (share on the left leg), walk (0 standing to 1 walking), grade. */
@@ -203,6 +203,8 @@ export function stepFeet(p,dt,S,ground){
   // Whoever was put on a plinth, a deck or a step stands level with it.
   const own=p.post?.people?.[p.member],level=!!own&&(!!own.lift||own.y!=null)&&!p.round;
   const floorAt=(x,z)=>{if(level)return p.y;const y=ground(x,z);return Math.abs(y-p.y)>.45?p.y:y};
+  // A sole comes down on the very street that is drawn there. ground() lies a finger higher on a slope, for bodies that are carried as one piece.
+  const under=ground.sole??ground,soleAt=(x,z)=>{if(level)return p.y;const y=under(x,z);return Math.abs(y-p.y)>.45?p.y:y};
   // How the body moves, whoever moves it.
   if(fresh)b.speed=b.accel=b.turn=b.push=0;
   else if(dt>0){
@@ -225,12 +227,12 @@ export function stepFeet(p,dt,S,ground){
     const f=F[i],side=i?-1:1,out=p.exact&&!gait?0:side*g.out,now=gait||was?fract(moment(C,i,phi,runs)):0;read(S,gait?S.clips[p.act].row+now*S.clips[p.act].frames:ra,i,A);
     const x=A[0],z=A[1];
     if(m){read(S,was?S.clips[p.was].row+(hop?C.skips?moment(footed(S,p),i,phi,0):phi:now)*S.clips[p.was].frames:rb,i,B);for(let j=2;j<SOLE;j++)A[j]+=(B[j]-A[j])*m}
-    f.long=A[7];f.roll=A[5];
+    f.long=A[7];f.roll=A[5];f.out=S.feet.toe?.[i]??0;
     if(gait){
       const swing=fract(C.on[i]-C.off[i]),left=fract(C.on[i]-phi),c=S.clips[p.act],late=runs<.5&&!C.skips?strike(C,i,phi)*(1-2*runs):0;
       if(late){read(S,c.row+fract(now-late)*c.frames,i,B);A[3]=mix(B[3],A[3],m);A[6]=mix(B[6],A[6],m)}
       if(fresh){
-        goal(f,x+side*g.wide*.5,z*k,p.yaw,p.x,p.z);f.x=f.gx;f.z=f.gz;f.yaw=p.yaw+out;f.y=floorAt(f.x,f.z);f.h=f.tilt=0;f.mode=STAND;
+        goal(f,x+side*g.wide*.5,z*k,p.yaw,p.x,p.z);f.x=f.gx;f.z=f.gz;f.yaw=p.yaw+out;f.y=soleAt(f.x,f.z);f.h=f.tilt=0;f.mode=STAND;
         if(left<swing){const since=swing-left;goal(f,C.wide[i]+side*g.wide*.5,C.behind[i]*k,p.yaw,p.x-sn*span*since,p.z-cs*span*since);f.x=f.gx;f.z=f.gz}
       }
       // The clock tells when a foot leaves the ground. One that is already too
@@ -242,8 +244,8 @@ export function stepFeet(p,dt,S,ground){
       if(air&&f.mode!==SWING&&!(f.mode===STEP&&f.t<.35)){f.sw=Math.max(swing,left);f.s0=fresh?0:1-left/f.sw;f.mode=SWING;f.fx=f.x;f.fy=f.y;f.fz=f.z;f.fyaw=f.yaw;f.fh=f.h;f.fp=f.pitch;f.known=0}
       if(f.mode===SWING&&!air){
         if(C.skips){f.x=f.gx;f.z=f.gz}
-        if(C.skips||f.h<.02&&Math.hypot(f.x-f.gx,f.z-f.gz)<.06)land(f,floorAt,tall);
-        else lift(f,.24,floorAt);
+        if(C.skips||f.h<.02&&Math.hypot(f.x-f.gx,f.z-f.gz)<.06)land(f,soleAt,tall);
+        else lift(f,.24,soleAt);
       }
       if(f.mode===SWING){
         const s=clamp(1-left/f.sw,0,1),way=left*span,bend=clamp(b.turn*way/Math.max(.25,b.speed),-1,1),yaw=p.yaw+bend*.5,X=f.gx,Z=f.gz,Y=f.gyaw;
@@ -262,7 +264,7 @@ export function stepFeet(p,dt,S,ground){
         if(f.known){const e=1-Math.exp(-(f.snap?16:(1-s)*(1-s)*26)*dt);f.gx=X+(f.gx-X)*e;f.gz=Z+(f.gz-Z)*e;f.gyaw=Y+wrap(f.gyaw-Y)*e;
           // Near an edge he keeps to the tread he looked at, or the foot would fall down the next one.
           if(f.known===2&&!f.snap&&(b.fore||b.grade>.05||b.grade<-.05)&&Math.abs(floorAt(f.gx,f.gz)-f.gy)>.07){f.gx=X;f.gz=Z}}
-        if(f.fresh){const set=f.snap&&s>.35;f.gy=floorAt(set?f.tx:f.gx,set?f.tz:f.gz);f.known=s>.35?2:1;f.fresh=false}
+        if(f.fresh){const set=f.snap&&s>.35;f.gy=soleAt(set?f.tx:f.gx,set?f.tz:f.gz);f.known=s>.35?2:1;f.fresh=false}
         const t0=f.s0?line(C.travel[i],f.s0):0,e=clamp((line(C.travel[i],s)-t0)/Math.max(.02,1-t0),0,1),u=clamp((s-f.s0)/Math.max(.05,1-f.s0),0,1),bow=(line(C.shape[i],s,2,1)-(f.s0?line(C.shape[i],f.s0,2,1)*(1-u):0))*wide*.7,rise=f.gy-f.fy;
         f.x=mix(f.fx,f.gx,e)+cs*bow;f.z=mix(f.fz,f.gz,e)-sn*bow;f.yaw=f.fyaw+wrap(f.gyaw+out-f.fyaw)*ease(clamp((e-.1)/.8,0,1));
         // Up a stair the foot rises first and goes forward after. Down a stair
@@ -276,7 +278,7 @@ export function stepFeet(p,dt,S,ground){
       }else if(f.mode===STAND&&b.step<.15&&!C.skips&&fract(phi-C.on[i])<.42){
         // A foot that came down short, in a turn or a change of pace, is soon behind him: the next step comes sooner.
         const late=C.ahead[i]*k*wide-span*fract(phi-C.on[i])-(f.x-p.x)*sn-(f.z-p.z)*cs;b.rate+=(1+clamp(2.4*late/span,-.18,.28)-b.rate)*(1-Math.exp(-12*dt));f.pitch=A[3]*tip*small;f.toe=A[6]*tip*small;
-      }else if(f.mode===STEP){step(f,dt,floorAt,tall);f.pitch=f.sp;f.toe=Math.max(f.pitch,-.05)}
+      }else if(f.mode===STEP){step(f,dt,soleAt,tall);f.pitch=f.sp;f.toe=Math.max(f.pitch,-.05)}
       else{f.pitch=A[3]*tip*small;f.toe=A[6]*tip*small}
       // Down a stair the toes come first and the heel follows.
       if(b.grade<-.2&&f.mode!==STEP){
@@ -291,19 +293,19 @@ export function stepFeet(p,dt,S,ground){
       if(came){const lx=((f.x-X)*cs-(f.z-Z)*sn)/wide,lz=((f.x-X)*sn+(f.z-Z)*cs)/wide;f.keep=!f.mode&&Math.hypot(lx-px,lz-pz)<.15;if(f.keep){f.kx=lx;f.kz=lz}}
       if(f.keep){px=f.kx;pz=f.kz}
       goal(f,px,pz,p.yaw,X,Z);
-      if(fresh){f.x=f.gx;f.z=f.gz;f.yaw=p.yaw+out;f.y=floorAt(f.x,f.z);f.h=0;f.mode=STAND;f.tilt=tilt(f,floorAt,tall)}
+      if(fresh){f.x=f.gx;f.z=f.gz;f.yaw=p.yaw+out;f.y=soleAt(f.x,f.z);f.h=0;f.mode=STAND;f.tilt=tilt(f,soleAt,tall)}
       const far=Math.hypot(f.x-f.gx,f.z-f.gz)/wide,off=Math.abs(wrap(f.yaw-out-p.yaw));f.need=f.mode?0:far+Math.max(0,off-.10)*.20;
-      if(f.mode===SWING)lift(f,clamp(.20+.5*far,.26,.44),floorAt); // caught in mid stride: put it down
+      if(f.mode===SWING)lift(f,clamp(.20+.5*far,.26,.44),soleAt); // caught in mid stride: put it down
       if(f.mode===STEP){
         if(f.t<.6){const yaw=p.yaw+clamp(b.turn*.22,-.4,.4),s=Math.sin(yaw),c=Math.cos(yaw);f.px=X+(px*c+pz*s)*wide;f.pz=Z+(pz*c-px*s)*wide;f.gyaw=yaw+out}else f.gyaw=f.py;
-        f.py=f.gyaw;f.gx=f.px;f.gz=f.pz;step(f,dt,floorAt,tall);f.pitch=f.sp;f.toe=Math.max(f.pitch,-.05);
+        f.py=f.gyaw;f.gx=f.px;f.gz=f.pz;step(f,dt,soleAt,tall);f.pitch=f.sp;f.toe=Math.max(f.pitch,-.05);
       }else{f.pitch=clamp(A[3]*(was?tip*small:1),-.9,.3);f.toe=A[6]}
     }
   }
   if(!gait&&!F[0].mode&&!F[1].mode&&!fresh){
     // The foot that is farther from its place goes first. The other follows.
     const f=F[0].need>F[1].need?F[0]:F[1];
-    if(f.need>(p.exact?.012:b.busy>0?.05:.085)){lift(f,clamp(.31+.40*f.need,.31,.52),floorAt);b.busy=.7}
+    if(f.need>(p.exact?.012:b.busy>0?.05:.085)){lift(f,clamp(.31+.40*f.need,.31,.52),soleAt);b.busy=.7}
   }
   b.skips=C?.skips;F[0].pull=F[1].pull=0;b.busy=Math.max(0,b.busy-dt);
   // Which leg carries him.
@@ -345,7 +347,7 @@ function onTread(x,z,s,c,floorAt,o,tall){
 }
 /** A slope tips the sole. The edge of a step does not. */
 function tilt(f,floorAt,tall){
-  const s=Math.sin(f.yaw)*tall,c=Math.cos(f.yaw)*tall,b=floorAt(f.x-s*.07,f.z-c*.07),d=floorAt(f.x+s*.11,f.z+c*.11)-b;
+  const s=Math.sin(f.yaw+f.out)*tall,c=Math.cos(f.yaw+f.out)*tall,b=floorAt(f.x-s*.07,f.z-c*.07),d=floorAt(f.x+s*.11,f.z+c*.11)-b;
   if(Math.abs(d)>.085){f.y=Math.max(f.y,b);return 0}
   return Math.atan2(d,.18*tall);
 }

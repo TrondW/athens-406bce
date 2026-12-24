@@ -489,7 +489,8 @@ export function createGLWater({ renderer, scene, camera, sun, worldRoot, sky }) 
   }
 
   function compileKey(mat, mesh) {
-    return mat.uuid + ':' + meshFlags(mesh);
+    // The same material with and without the light of closed rooms is two programs.
+    return mat.uuid + (mat.userData.litRoom === false ? ':open:' : ':') + meshFlags(mesh);
   }
 
   // Later calls only compile what earlier ones have not. `picture` also draws

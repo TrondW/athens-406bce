@@ -1,4 +1,6 @@
-// Minimal static file server (no caching) used by the render harness and for interactive viewing.
+// Minimal static file server used by the render harness and for interactive viewing.
+// The browser keeps what it has read and asks each time whether it is still the same,
+// so an edited file is always new and a second visit does not read the city again.
 // Usage: node tools/serve.mjs [port]   → http://localhost:8080/?shot=3
 import http from 'node:http';
 import fs from 'node:fs';
@@ -50,12 +52,14 @@ export function startServer(port = 0, root = ROOT, handleReview = null) {
       if (!file.startsWith(path.resolve(root) + path.sep)) { res.writeHead(403); res.end(); return; }
       fs.stat(file, (err, st) => {
         if (err || !st.isFile()) { res.writeHead(404); res.end('not found: ' + p); return; }
+        const tag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs * 1000).toString(36)}"`;
+        if (req.headers['if-none-match'] === tag) { res.writeHead(304, { ETag: tag, 'Cache-Control': 'no-cache' }); res.end(); return; }
         res.writeHead(200, {
           'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
           'Content-Length': st.size,
-          'Cache-Control': 'no-store',
+          'Cache-Control': 'no-cache', ETag: tag,
         });
-        fs.createReadStream(file).pipe(res);
+        fs.createReadStream(file, { highWaterMark: 1 << 20 }).pipe(res);
       });
     } catch (e) {
       res.writeHead(500); res.end(String(e));

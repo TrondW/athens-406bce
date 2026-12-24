@@ -1,8 +1,11 @@
+import {loadCivicCharts} from '../world/civic-ground.js';
 import {rememberUniforms} from './uniform-memory.js';
 import {rememberLights} from './light-memory.js';
 import {sortByProgram} from './by-program.js';
 import {alike} from './alike.js';
 import {shareShaders} from './shared-shaders.js';
+import {keepPrograms} from './shader-store.js';
+import {logDraws} from './pipeline-log.js';
 import {placeSteps} from './still-matrices.js';
 import {plainFields,plainFunctions,plainUniforms} from '../world/plain-layout.js';
 import {slimLater,slimSome} from './slim-nodes.js';
@@ -436,6 +439,8 @@ export class AthensGLEngine {
     // One shader for single and grouped things saves 36 switches a picture, but measured no time: only on request.
     if(params.get('alike')==='1')this.renderer.alike=alike;
     shareShaders(this.renderer.getContext());
+    this.programs=params.get('shaderstore')==='0'?null:keepPrograms(this.renderer.getContext());
+    if(this.programs&&params.get('shaderlog')==='1')this.programs.log=logDraws(this.renderer.getContext());
     this.coldStore=params.get('cold')==='0'?null:keepCold(this.renderer.getContext(),params.get('cold')==='check');
     // Asking for each program's log stalls the page until it has linked.
     // linkPrograms checks them together once the driver is done.
@@ -498,7 +503,7 @@ export class AthensGLEngine {
         this.batchPass.solids.push(o);
       else this.batchPass.others.push(o);
     };
-    this.lateShaders=createLateShaders({programOf:m=>this.renderer.properties.get(m).currentProgram,
+    this.lateShaders=createLateShaders({all:()=>this.renderer.info.programs,asked:this._readPrograms=new WeakSet(),programOf:m=>this.renderer.properties.get(m).currentProgram,
       compile:list=>this.water?.warmShaders?.(list,{picture:false,look:false})});
     this.converted=new WeakMap();this.batched=new WeakSet();this.readyMaterials=new WeakSet();this.streetCells=new WeakSet();
     this.setViewMode('lookout');
@@ -507,7 +512,7 @@ export class AthensGLEngine {
     const {renderer,scene,camera,sunLight:sun,worldRoot,params}=this;
     const [textures,sky,gi,roomContacts]=await Promise.all([
       plates(),params.get('ibl')==='0'?loadPhotographicSkyAssets():{},loadIrradiance(this.origin),
-      params.get('gi')==='0'?null:loadRoomContacts(),
+      params.get('gi')==='0'?null:loadRoomContacts(),loadCivicCharts(),
     ]);
     this.textures=textures;this.gi=gi;
     textures.footfall=withMeadow(streetImpressions());
@@ -603,7 +608,7 @@ export class AthensGLEngine {
   }
   // Drivers link shader programs on several threads, but only while nobody asks
   // for a result. Hand over every program first, then wait without blocking.
-  async linkPrograms({picture=true}={}){
+  async linkPrograms({picture=true,after=null}={}){
     const root=this.worldRoot,seen=root.visible;
     if(!this.sunLight.shadow.map){
       // One empty frame allocates the shadow map and the sky light. The
@@ -624,10 +629,12 @@ export class AthensGLEngine {
     });
     this.water?.warmShaders?.(meshes,{picture});
     this.renderer.getContext().flush();
-    while(this.renderer.info.programs.some(p=>!p.isReady()))await new Promise(done=>setTimeout(done,12));
+    // While the helper draws (shader-worker.js) a question to the card is answered only when it has done, and the page would stand still.
+    await after;
+    while(this.renderer.info.programs.some(p=>!p.program?.later&&!p.isReady()))await new Promise(done=>setTimeout(done,12));
     const gl=this.renderer.getContext();
     if(!this.renderer.debug.checkShaderErrors)for(const {program,name,vertexShader,fragmentShader} of this.renderer.info.programs){
-      if(!program||gl.getProgramParameter(program,gl.LINK_STATUS))continue;
+      if(!program||program.later||gl.getProgramParameter(program,gl.LINK_STATUS))continue;
       const log=[gl.getProgramInfoLog(program),gl.getShaderInfoLog(vertexShader),gl.getShaderInfoLog(fragmentShader)].filter(Boolean).join('\n');
       console.error('WebGL program '+name+' failed to link. '+log.slice(0,1200));
     }
@@ -636,9 +643,9 @@ export class AthensGLEngine {
   // read in on the frame that first shows it.
   async warmTextures(ms=3,least=0){
     const list=new Set(),next=()=>new Promise(done=>requestAnimationFrame(done));
-    this.scene.traverse(o=>{for(const m of o.isMesh?[o.material].flat():[])if(m)for(const v of Object.values(m))
-      // Computed textures as well, once they are as large as a picture.
-      if(v?.isTexture&&!v.isRenderTargetTexture&&(!v.isDataTexture||v.image?.width>=256)&&v.image?.width&&v.image.width*v.image.height*(v.image.depth||1)>=least)list.add(v)});
+    this.scene.traverse(o=>{for(const m of o.isMesh?[o.material].flat():[])if(m)for(const v of [...Object.values(m),...Object.values(this.renderer.properties.get(m).uniforms??{}).map(u=>u?.value)])
+      // Computed textures as well, once they are as large as a picture, and those that only a shader knows (the skins of kin.js).
+      if(v?.isTexture&&!v.isRenderTargetTexture&&!v.isExternalTexture&&!v.isDepthTexture&&(!v.isDataTexture||v.image?.width>=256)&&v.image?.width&&v.image.width*v.image.height*(v.image.depth||1)>=least)list.add(v)});
     await next();let start=performance.now();
     for(const t of list){
       this.renderer.initTexture(t);
@@ -650,11 +657,14 @@ export class AthensGLEngine {
     for(const o of meshes)if(o.material!==this.converted.get(o))this._convertMesh(o,true);
     this.water?.warmShaders?.(meshes.filter(o=>this.converted.has(o)),{picture:false});
     this.renderer.getContext().flush();
-    while(this.renderer.info.programs.some(p=>!p.isReady()))await new Promise(done=>setTimeout(done,12));
+    while(this.renderer.info.programs.some(p=>!p.program?.later&&!p.isReady()))await new Promise(done=>setTimeout(done,12));
     for(const o of meshes){this.renderer.properties.get(o.material).currentProgram?.getUniforms();await new Promise(done=>setTimeout(done,0))}
     const pictures=new Set(meshes.flatMap(o=>[o.material].flat()).flatMap(m=>Object.values(m??{})).filter(v=>v?.isTexture&&!v.isRenderTargetTexture&&v.image?.width));
     for(const t of pictures){this.renderer.initTexture(t);await new Promise(done=>setTimeout(done,0))}
   }
+  programReady(o){return !!this.renderer.properties.get(o.material).currentProgram?.isReady()}
+  /** Whether every program is linked, those too that the first streets do not need. */
+  get allLinked(){return this.renderer.info.programs.every(p=>p.isReady())}
   /** Wait, without blocking, until the graphics card has done all it was given. */
   async settled(longest=20000){
     const gl=this.renderer.getContext(),sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),end=performance.now()+longest;gl.flush();
@@ -663,14 +673,14 @@ export class AthensGLEngine {
   }
   /** Ask the driver for the inputs of each linked program, one at a time, before the first picture that needs it does. */
   *readPrograms(){
-    const read=this._readPrograms??=new WeakSet();
+    const read=this._readPrograms;
     for(const p of [...this.renderer.info.programs])if(!read.has(p)&&p.isReady()){read.add(p);p.getUniforms();yield}
   }
-  async precompileShaders(prepareView,{picture=true,title=null}={}){
+  async precompileShaders(prepareView,{picture=true,title=null,after=null}={}){
     this.post?.warmMotionTargets?.();
     this.post?.warmPasses?.();
     this.water?.warmTarget?.();
-    await this.linkPrograms({picture});
+    await this.linkPrograms({picture,after});
     // Compile the actual offscreen pipeline. WebGLRenderer.compile() alone
     // misses the depth materials and the formats used in the reflection pass.
     const {camera}=this, saved=camera.quaternion.clone(),stood=camera.position.clone(),angle=camera.fov;
@@ -710,7 +720,12 @@ export class AthensGLEngine {
         else if(m===source){
           const reaches=this._reaches(o);
           if(!this.readyMaterials.has(m))m.userData.litRoom=reaches;
-          else if(reaches&&m.userData.litRoom===false){m.userData.litRoom=true;m.needsUpdate=true}
+          else if(reaches&&m.userData.litRoom===false){
+            const lit=v=>{m.userData.litRoom=v;m.needsUpdate=true},of=this.renderer.properties;
+            // In use elsewhere: those go on with the old program until the driver has linked the new one.
+            if(session.playable)this.lateShaders.change(m,o,lit,{keep:m=>of.get(m).currentProgram,use:(m,p)=>{const has=of.get(m);has.currentProgram=p;has.uniformsList=null}});
+            else lit(true);
+          }
         }
         if(!this.readyMaterials.has(m)){
           if(this.params.get('gi')!=='0')this.gi.attach(m);
@@ -738,7 +753,8 @@ export class AthensGLEngine {
     if(!o.isMesh)return;
     const needsConvert=o.material!==this.converted.get(o);
     if(needsConvert)this._convertMesh(o,false);
-    if(needsConvert&&session.playable)this.lateShaders.hold(o);
+    // Seen for the first time in play: prepared while loading does not mean that the driver is through with it.
+    if((needsConvert||!this.batched.has(o))&&session.playable)this.lateShaders.hold(o);
     if(this.batched.has(o)&&!needsConvert)return;
     if(!this.batched.has(o)){
       this.coldStore?.know(o);

@@ -283,6 +283,39 @@ function joined(walls,solids){
   return walls.filter((_,i)=>{const g=sum.get(find(i));return !g.free||g.length>(g.free>1?30:20)});
 }
 
+// A tall wall that stops in the open looks cut off. Where a run of yard walls
+// has an end more than a lane's width from any other wall or house, a short run
+// is only a garden boundary, a low wall one can see over, and of a longer one
+// the last piece is. Nothing is moved, so every path and plot stays as it is.
+/** Is this piece of a block's walls low? */
+export const lowWall=(block,wall)=>!!block.low||!!block.lowWalls?.includes(block.walls.indexOf(wall));
+const LANE=3.6,RUN=45;
+function lowerLoose(blocks,solids){
+  const G=48,pad=LANE+.5,cells=new Map(),none=[],put=(a,c,u,v,near)=>{
+    for(let i=Math.floor((a-pad)/G);i<=Math.floor((u+pad)/G);i++)for(let j=Math.floor((c-pad)/G);j<=Math.floor((v+pad)/G);j++){const k=i+','+j;if(!cells.has(k))cells.set(k,[]);cells.get(k).push(near)}
+  };
+  for(const b of blocks)for(const w of b.walls??[]){
+    const [[a,c],[u,v]]=w,p=u-a,q=v-c,l=p*p+q*q||1;
+    put(Math.min(a,u),Math.min(c,v),Math.max(a,u),Math.max(c,v),(x,z,run)=>{if(run.includes(w))return 9;const t=Math.max(0,Math.min(1,((x-a)*p+(z-c)*q)/l));return Math.hypot(a+t*p-x,c+t*q-z)});
+  }
+  for(const o of solids){
+    const r=Math.hypot(o.w,o.d),s=Math.sin(o.yaw??0),c=Math.cos(o.yaw??0);
+    put(o.x-r,o.z-r,o.x+r,o.z+r,(x,z)=>Math.hypot(Math.max(0,Math.abs((x-o.x)*c-(z-o.z)*s)-o.w),Math.max(0,Math.abs((x-o.x)*s+(z-o.z)*c)-o.d)));
+  }
+  const size=([p,q])=>Math.hypot(q[0]-p[0],q[1]-p[1]),meet=(v,p)=>v.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.7);
+  for(const b of blocks)if(!b.low&&b.walls?.length){
+    const left=new Set(b.walls);
+    for(const first of b.walls)if(left.delete(first)){
+      const run=[first];
+      for(const w of run)for(const v of left)if(w.some(p=>meet(v,p))){left.delete(v);run.push(v)}
+      const loose=run.filter(w=>w.some(p=>!run.some(v=>v!==w&&meet(v,p))&&!(cells.get(Math.floor(p[0]/G)+','+Math.floor(p[1]/G))??none).some(near=>near(...p,run)<LANE)));
+      if(!loose.length)continue;
+      const short=run.reduce((s,w)=>s+size(w),0)<RUN;
+      for(const w of short?run:loose)if(short||size(w)<RUN/2)(b.lowWalls??=[]).push(b.walls.indexOf(w));
+    }
+  }
+}
+
 // Stop a yard wall wherever something older stands or a path comes through.
 // A yard wall never runs across the front of a larger house: it ends beside it
 // and turns in to its corner.
@@ -562,6 +595,7 @@ export function cityPlan(){
     }
     blocks.push(b);
   }
+  lowerLoose(blocks,[...lots,...sites,...grand]);
   return cached={streets,blocks,lots,sites,squares:blocks.filter(b=>b.open),quarters};
 }
 

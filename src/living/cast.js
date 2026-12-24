@@ -9,6 +9,7 @@
 import {beside} from '../game/beside.js';
 import {Color} from 'three';
 import {makeLook} from './folk-wardrobe.js';
+import {lykosLook} from './lykos.js';
 import {GAIT,go,halt,slowing,mannerOf,gaitOfFace,change} from './folk-gait.js';
 
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -77,6 +78,7 @@ export class Cast{
   }
   _look(id,who){
     const folk=this.folk,c=CAST[id];
+    if(id==='lykos')return lykosLook(folk); // the hero himself, whatever the scene says of him
     if(!c)return makeLook(folk,{seed:7,...who});
     const own=folk.kin.index[id],look=makeLook(folk,{...c.who,cap:!!c.cloth,veiled:c.cloth?.kind,comb:c.comb,chin:c.chin??null,kin:own===undefined?undefined:[own,own,0]});
     look.broad=c.broad;look.stoop=c.upright??0;look.soil=[...(c.soil??[0,0,0,0])];if(c.cloth)look.row.splice(4,3,...new Color(c.cloth.colour).toArray());look.row[11]=c.grey??0;

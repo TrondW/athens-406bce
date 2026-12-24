@@ -30,3 +30,18 @@ export function brushed(lines,x0,y0,size,rng){
   const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setAttribute('normal',new Float32BufferAttribute(n,3));
   return g;
 }
+// A cloth thrown over a line, in folds: from `x` on, W wide, H down in front,
+// a little less behind. `line` gives the height of the line at x; it hangs at `z`.
+export function hungCloth(k,{x,z,W,H,colour,seed,line,far=false}){
+  const cols=far?5:14,rows=far?[-1,0,1]:[-1,-.45,0,.10,.5,1],waves=2.1+W*2.2+.5*Math.sin(seed),short=.80+.12*Math.sin(seed*1.7);
+  const fold=(u,d)=>{const s=u*waves*2*Math.PI+seed+.5*Math.sin(u*5+seed*2);return .055*Math.pow(d,.7)*(Math.sin(s)+.38*Math.sin(s*1.83+seed*3+d))*(.72+.28*Math.sin(u*7+seed))};
+  const at=(u,t)=>{const d=Math.abs(t),h=t<0?H*short:H,q=fold(u,d);
+    return [x+W*(.5+(u-.5)*(1-.07*Math.sin(Math.PI*Math.min(1,d*1.2))))+.25*q,line(x+W*u)+.012-h*d-.018*d*d*Math.sin(u*Math.PI),z+.024*Math.tanh(t*14)+q]};
+  const p=[],n=[],uv=[],shade=[],put=(u,t)=>{
+    const e=.004,a=at(u-e,t),b=at(u+e,t),c=at(u,Math.max(-1,t-e)),d=at(u,Math.min(1,t+e)),U=b.map((q,i)=>q-a[i]),V=d.map((q,i)=>q-c[i]);
+    const m=[V[1]*U[2]-V[2]*U[1],V[2]*U[0]-V[0]*U[2],V[0]*U[1]-V[1]*U[0]],l=Math.hypot(...m)||1;
+    p.push(...at(u,t));n.push(...m.map(q=>q/l));uv.push(u*W,t*H);shade.push(1+Math.sign(t||1)*3.2*fold(u,Math.abs(t)))};
+  for(let j=1;j<rows.length;j++)for(let i=0;i<cols;i++){const [a,b]=[i/cols,(i+1)/cols],[c,d]=[rows[j-1],rows[j]];for(const q of [[a,c],[a,d],[b,c],[b,c],[a,d],[b,d]])put(...q)}
+  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(p,3));g.setAttribute('normal',new Float32BufferAttribute(n,3));
+  const {uv:grain,color}=k.add(g,colour).attributes;grain.array.set(uv);shade.forEach((q,i)=>{for(let j=0;j<3;j++)color.array[3*i+j]*=q});
+}

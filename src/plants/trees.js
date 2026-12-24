@@ -80,7 +80,9 @@ export function skeleton(form,rng){
 
 function wood({nodes,collar},form,distant){
   const pos=[],nor=[],uv=[],index=[];
-  const flare=(y,a)=>y>.9?1:1+.75*Math.pow(Math.min(1,(.9-y)/.9),2)*(1+.34*Math.cos(5*a+1)+.2*Math.cos(3*a));
+  // Below the collar the roots keep spreading, so that on a slope the downhill
+  // side runs out into the earth instead of ending like a sawn post.
+  const flare=(y,a)=>y>.9?1:1+(.75*Math.pow(Math.min(1,(.9-y)/.9),2)+(y<0?1.5*Math.min(1,-y/.7):0))*(1+.34*Math.cos(5*a+1)+.2*Math.cos(3*a));
   const least=distant?form.trunk*(form.height<3?2:form.height<6?.36:.24):0;
   const chain=(start,from)=>{
     const line=from>=0?[from]:[];let i=start;
@@ -94,9 +96,10 @@ function wood({nodes,collar},form,distant){
     if(line.length<2)return;
     const branch=from>=0,thick=nodes[start].r;
     let pts=line.map((k,j)=>({p:nodes[k].p,r:branch&&!j?Math.min(nodes[k].r*.92,thick*1.25):nodes[k].r}));
+    if(!branch&&!distant&&pts.length>1)pts.splice(1,0,...[.62,.30].map(t=>({p:pts[0].p.clone().multiplyScalar(t).addScaledVector(pts[1].p,1-t),r:pts[1].r})));
     // Straight thin runs need few rings.
     const keep=distant?3:thick<.035?3:thick<.09?2:1;
-    pts=pts.filter((_,j)=>j%keep===0||j===pts.length-1||(!branch&&j<3));
+    pts=pts.filter((_,j)=>j%keep===0||j===pts.length-1||(!branch&&j<(distant?3:5)));
     const sides=distant?(thick>.12?5:3):thick>.16?11:thick>.07?7:thick>.03?5:3;
     const around=form.bark==='plane'?Math.max(.5,Math.round(thick*TAU)/2):Math.max(1,Math.round(thick*TAU/1.1));
     const firstV=pos.length/3;let run=0,u=new V(1,0,0),v=new V();
@@ -130,7 +133,15 @@ function wood({nodes,collar},form,distant){
   return g;
 }
 
+/**
+ * How far a kind turns its blades to the light: 1 lays them like roof tiles, up
+ * and a little outward, 0 leaves them as the shoot grew. Broad leaves lie flat,
+ * the leathery leaves of an olive stand steeper and pine needles brush upward.
+ */
+export const lay=form=>form.lay??({palm:.95,ovate:.88,needle:.45}[form.spray?.form]??.68);
+
 export function shoots({nodes},form,rng){
+  const flat=lay(form);
   const list=[],{masses}=form,out=new V();
   const limit=form.leafy??.024;
   for(let i=2;i<nodes.length;i++){
@@ -145,7 +156,7 @@ export function shoots({nodes},form,rng){
       if(out.lengthSq()<.02)out.set(0,1,0);
       out.normalize();
       const axis=dir.clone().multiplyScalar(tip?.8:.35).addScaledVector(out,.7);
-      axis.x+=rng.range(-.75,.75);axis.y+=rng.range(-.5,.5)+(form.up??.12)-2.2*(form.droop??0);axis.z+=rng.range(-.75,.75);
+      axis.x+=rng.range(-.75,.75);axis.y=axis.y*(1-.38*flat)+rng.range(-.5,.5)*(1-.55*flat)+(form.up??.12)-2.2*(form.droop??0);axis.z+=rng.range(-.75,.75);
       list.push({p:n.p,axis:axis.normalize(),out:out.clone(),depth,size:form.card*rng.range(.74,1.2),roll:rng.range(0,TAU),cell:rng.int(0,3),tone:rng.range(.86,1.1),hue:rng.random()});
     }
   }
@@ -153,13 +164,18 @@ export function shoots({nodes},form,rng){
 }
 
 export function leaves(list,form,scale=1,cols=2,rows=1){
-  const pos=[],nor=[],uv=[],can=[],index=[],side=new V(),face=new V(),p=new V(),n=new V();
+  const pos=[],nor=[],uv=[],can=[],index=[],side=new V(),face=new V(),sky=new V(),p=new V(),n=new V(),
+    // The few large sprays of a distant tree must also fill its outline from the side.
+    flat=lay(form)*(scale>1?.72:1),lean=scale>1?1:.74;
   const low=Math.min(...form.masses.map(m=>m[1]-m[4])),high=Math.max(...form.masses.map(m=>m[1]+m[4]));
   for(const s of list){
     const size=s.size*scale,k=pos.length/3,{axis}=s;
     // Leaves lie in tilted layers with their faces to the sky and the open
-    // side of the crown, shingled over one another.
+    // side of the crown, shingled over one another. Under the crown they still
+    // look up, so from the ground one sees their undersides.
     face.set(Math.cos(s.roll),Math.sin(s.roll*1.7)*.6,Math.sin(s.roll)).multiplyScalar(.62).addScaledVector(s.out,.85);face.y+=.42;
+    sky.set(s.out.x*lean+Math.cos(s.roll)*.30,1,s.out.z*lean+Math.sin(s.roll)*.30);
+    face.multiplyScalar(1-flat).addScaledVector(sky,flat);
     side.crossVectors(axis,face);if(side.lengthSq()<1e-3)side.set(axis.z,0,-axis.x);side.normalize();
     face.crossVectors(side,axis).normalize();
     const light=Math.min(1,Math.max(0,(s.depth-.42)/.62)),rise=(s.p.y-low)/(high-low);
@@ -170,7 +186,7 @@ export function leaves(list,form,scale=1,cols=2,rows=1){
       p.copy(s.p).addScaledVector(axis,(t-.04-.5*(1-1/scale))*size).addScaledVector(side,w).addScaledVector(face,ridge-.16*t*t*size);
       p.y-=.10*t*t*size;
       pos.push(p.x,p.y,p.z);
-      n.copy(s.out).multiplyScalar(1.15).addScaledVector(face,.55).addScaledVector(side,(u-.5)*.9).addScaledVector(axis,(t-.3)*.5);n.y+=.12;n.normalize();
+      n.copy(s.out).multiplyScalar(1.15-.35*flat).addScaledVector(face,.55+.40*flat).addScaledVector(side,(u-.5)*.9).addScaledVector(axis,(t-.3)*.5);n.y+=.12;n.normalize();
       nor.push(n.x,n.y,n.z);
       uv.push(((s.cell%2)+.008+u*.984)/2,((s.cell>>1)+.992-t*.984)/2);
       can.push(shade,s.tone,s.hue);

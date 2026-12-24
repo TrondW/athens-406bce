@@ -3,6 +3,7 @@
 // src/living/cast.js (place, remove, look, clip); when that exists and has
 // put itself at window.__CAST, story-mode.js uses it instead.
 import {makeLook} from '../living/folk-wardrobe.js';
+import {lykosLook} from '../living/lykos.js';
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const NEAR=125,FAR=150;
 
@@ -62,7 +63,7 @@ export class StoryCast{
   }
   _raise(s){
     const folk=this.folk,life=this.life;if(!folk||!life)return;
-    const look=makeLook(folk,{seed:7,...s.who}),act=folk.sexes[look.sex].clips[s.want]?s.want:'idle';
+    const look=s.id==='lykos'?lykosLook(folk):makeLook(folk,{seed:7,...s.who}),act=folk.sexes[look.sex].clips[s.want]?s.want:'idle';
     const p=s.p={id:'story:'+s.id,look,x:s.x,z:s.z,y:s.fixedY??this.ground(s.x,s.z),yaw:s.yaw,shown:true,act,was:act,base:act,time:1+(s.id.length*3.1)%4,wasTime:0,mix:0,walk:0,phase:0,
       pitch:0,lean:0,twist:0,gaze:0,sit:act==='sit'?1:0,seat:act==='sit',rest:0,wantGaze:0,wantPitch:0,eyes:0,watching:null,post:{talk:false,story:true},
       things:[...look.things,...s.things.map(t=>folk.thing(t,look.sex)).filter(Boolean)]};

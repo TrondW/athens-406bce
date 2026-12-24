@@ -27,6 +27,8 @@ const sounds={
   bell:a=>{for(let i=0;i<3;i++)for(const [hz,loud,long] of [[1180,.020,.7],[2790,.011,.45],[4420,.006,.25]])ring(a,{at:i*.42,hz,loud,long})},
   // For a closer look at the city (life/book): water in a cup, a stone let fall, a door, a flame.
   water:a=>{for(let i=0;i<9;i++){const hz=520+Math.random()*760;ring(a,{at:i*.05+Math.random()*.03,hz,to:hz*1.45,long:.05+Math.random()*.03,loud:.014+Math.random()*.010})}rub(a,{long:.5,loud:.012,band:1800,q:.6,rise:.12})},
+  // A dry wreath that a hand has touched.
+  leaves:a=>{for(let i=0;i<5;i++)rub(a,{at:.06+i*.05+Math.random()*.03,long:.06,loud:.010+Math.random()*.008,band:4600+Math.random()*2200,q:.9,rise:.015})},
   pebble:a=>{for(const [at,loud] of [[0,.07],[.11,.04],[.17,.02]]){ring(a,{at,hz:1750+Math.random()*300,long:.03,loud:loud*.5});rub(a,{at,long:.014,loud,band:2600})}},
   creak:a=>{for(let i=0;i<11;i++)ring(a,{at:i*.034+Math.random()*.012,hz:210+i*9,to:170,long:.026,loud:.022,type:'triangle'})},
   door:a=>{sounds.creak(a);ring(a,{at:.42,hz:120,to:62,long:.14,loud:.13,type:'triangle'});rub(a,{at:.42,long:.05,loud:.07,low:700})},

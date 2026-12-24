@@ -17,12 +17,14 @@ export const drawings={
 export const quests=[
  {id:'cella-lamp',side:true,title:'A year on one filling',tale:'In the old temple burns a lamp that is filled once a year. Today somebody has to do it.',steps:[
   {id:'jar',do:'find',thing:'c-jar',at:S.jars,gives:'c-oil',prompt:'Take a full jar',task:'Fetch a jar of oil',where:'In the rooms behind the west front, three metres further down. Round by the north porch and through the great door, past the salt well.',note:'By the wall stood a plate with a honey cake, in front of a hole. He walked round it as one walks round a sleeping dog.'},
-  {id:'pour',do:'carry',item:'c-oil',thing:'c-lamp',at:S.lamp,takes:'c-oil',prompt:'Pour the oil in, slowly',task:'Fill the golden lamp',where:'The rope is down. To the right of the goddess, under the bronze palm. Not over the flame.',note:'It took three swallows, and then it was full. After a year.'},
+  {id:'pour',do:'work',work:'Oil',need:.4,with:{who:'Syeris'},at:S.lamp,takes:'c-oil',prompt:'Pour the oil in, slowly',task:'Fill the golden lamp',where:'The rope is down. To the right of the goddess, under the bronze palm. Not over the flame.',note:'It took three swallows, and then it was full. After a year.'},
   {id:'end',do:'talk',scene:'cella-end',at:S.syeris,task:'Bring Syeris the empty jar',where:'She is standing by the door again, with her hands behind her back.',note:'She lets him in now. She looks at his hands first.'},
  ],reward:{name:{gods:5}},lesson:'c-lamp'},
 ];
 export const asks=[{side:'cella-lamp',who:'c-syeris',scene:'cella-ask',flag:'cellaJob'}];
-export const cast=[{id:'c-syeris',task:'cella-lamp',at:S.syeris,yaw:1.2,clip:'idle',act:2}];
+// She stands turned from the open leaf, and the lens goes to the side of the porch: test/pack-cella.test.mjs asks
+// from every place he can take whether a door or a column hides one of the two.
+export const cast=[{id:'c-syeris',task:'cella-lamp',at:S.syeris,yaw:2.24,side:-1,clip:'idle',act:2}];
 export const scenes={
   'cella-ask':{who:['c-syeris','lykos'],beats:[
     ['c-syeris','You can look from here. The rope’s where looking stops.'],['lykos','Is that her?'],

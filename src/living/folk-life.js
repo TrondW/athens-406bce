@@ -48,7 +48,7 @@ export const bustle={
 export function streetNet(list){
   const streets=list.filter(s=>s.pts?.length>1).map((s,i)=>{
     const cum=[0];for(let k=1;k<s.pts.length;k++)cum.push(cum[k-1]+Math.hypot(s.pts[k][0]-s.pts[k-1][0],s.pts[k][1]-s.pts[k-1][1]));
-    return {id:s.id,i,pts:s.pts,width:s.width??4,cum,total:cum.at(-1),weight:s.weight??1,style:s.style,joins:null};
+    return {id:s.id,i,pts:s.pts,width:s.width??4,cum,total:cum.at(-1),weight:s.weight??1,style:s.style,basis:s.basis,joins:null};
   }).filter(s=>s.total>4);
   const at=(s,d,out={})=>{
     d=clamp(d,0,s.total);let k=1;while(k<s.cum.length-1&&s.cum[k]<d)k++;
@@ -81,6 +81,8 @@ export function streetNet(list){
   return {streets,samples,at,near,joins};
 }
 
+/** How people stand about, by what they wear or hold. */
+export const ways={robe:['cloak','cloak','stand','standR','behind','folded','chin','hip','clasp'],tunic:['hip','stand','standR','folded','behind','clasp'],women:['folded','clasp','standR','stand','chin','hip'],laden:['stand','standR','hip']};
 export function createTownLife(folk,{net,posts,residents=[],collision,ground,hour,player,camera,herds=null,seed=406,throng=1}){
   let dice=random(seed),rolls=0;const roll=()=>dice(++rolls%99991+.37);
   const people=[],walkers=new Set(),cells=new Map(),q={},r={};
@@ -566,7 +568,6 @@ export function createTownLife(folk,{net,posts,residents=[],collision,ground,hou
   }
   function close(g){for(const p of g.live)p.gone=true;g.live=null}
   // Nobody waits with hanging arms. The way to stand changes now and then.
-  const ways={robe:['cloak','cloak','stand','standR','behind','folded','chin','hip','clasp'],tunic:['hip','stand','standR','folded','behind','clasp'],women:['folded','clasp','standR','stand','chin','hip'],laden:['stand','standR','hip']};
   function stance(p,u){
     if(p.act==='idle'&&p.base!=='idle')return p.base;
     const held=(p.post?.people?.[p.member]?.things??[]).length,list=ways[held?'laden':p.look.sex==='women'?'women':p.look.dress==='tunic'?'tunic':'robe'];

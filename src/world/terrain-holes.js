@@ -51,6 +51,8 @@ export function cutTerrain(geo,pieces){
   };
   // The sides of every piece as numbers: six corners against each, for each of a million triangles.
   const sides=wind.map(p=>{const o=new Float64Array(4*p.length);p.forEach(([x,z],k)=>{const c=p[(k+1)%p.length];o.set([x,z,c[0]-x,c[1]-z],4*k)});return o});
+  // A plain table is read directly: getX is a call, and there are six for each pair.
+  const plain=pos.isBufferAttribute&&!pos.normalized&&pos.itemSize===3?pos.array:null;
   const PX=new Float64Array(6),PZ=new Float64Array(6);
   const beyond=side=>{
     for(let k=0;k<side.length;k+=4){
@@ -61,7 +63,7 @@ export function cutTerrain(geo,pieces){
   };
   for(let i=0;i<source.length;i+=6){
     let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
-    for(let v=0;v<6;v++){const k=six[v]=source[i+v],x=PX[v]=pos.getX(k),z=PZ[v]=pos.getZ(k);if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}
+    for(let v=0;v<6;v++){const k=six[v]=source[i+v],x=PX[v]=plain?plain[3*k]:pos.getX(k),z=PZ[v]=plain?plain[3*k+2]:pos.getZ(k);if(x<x0)x0=x;if(x>x1)x1=x;if(z<z0)z0=z;if(z>z1)z1=z}
     // Whole pairs beyond one side of every piece keep their shared vertices.
     if(x1<lo[0]||x0>hi[0]||z1<lo[1]||z0>hi[1]||sides.every(beyond)){put(six[0],six[1],six[2],six[3],six[4],six[5]);continue}
     touched++;

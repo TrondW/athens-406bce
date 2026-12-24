@@ -222,16 +222,21 @@ export function treadYards(data,size,span,left,top,houses,bare=[]){
   const lo=n=>Math.max(1,Math.ceil(n)),hi=n=>Math.min(size-2,Math.floor(n));
   const uneven=(x,z)=>.5+.27*Math.sin(x*.83+1.9*Math.sin(z*.47))+.23*Math.sin(z*1.21-1.6*Math.sin(x*.61));
   // Half of the pattern belongs to a whole row or column of the map.
-  const inZ=new Float64Array(size),inX=new Float64Array(size);
-  for(let i=0;i<size;i++){inZ[i]=1.9*Math.sin((top+(i+.5)/scale)*.47);inX[i]=1.6*Math.sin((left+(i+.5)/scale)*.61)}
+  // sin(a+b) is put together from the two halves, so no texel needs a sine of its own.
+  const row=Array.from({length:4},()=>new Float64Array(size)),column=Array.from({length:4},()=>new Float64Array(size)),[zs,zc,zS,zC]=row,[xs,xc,xS,xC]=column;
+  for(let i=0;i<size;i++){
+    const x=left+(i+.5)/scale,z=top+(i+.5)/scale,q=1.9*Math.sin(z*.47),p=1.6*Math.sin(x*.61);
+    xs[i]=Math.sin(x*.83);xc[i]=Math.cos(x*.83);zs[i]=Math.sin(q);zc[i]=Math.cos(q);
+    zS[i]=Math.sin(z*1.21);zC[i]=Math.cos(z*1.21);xS[i]=Math.sin(p);xC[i]=Math.cos(p);
+  }
   for(const {cx,cz,halfW,halfD,rotY} of houses){
     const c=Math.cos(rotY),s=Math.sin(rotY),fall=4.6,rx=Math.abs(c)*halfW+Math.abs(s)*halfD+fall,rz=Math.abs(s)*halfW+Math.abs(c)*halfD+fall;
     for(let j=lo(Z(cz-rz));j<=hi(Z(cz+rz));j++)for(let i=lo(X(cx-rx));i<=hi(X(cx+rx));i++){
-      const x=left+(i+.5)/scale,z=top+(j+.5)/scale,a=Math.max(0,Math.abs(c*(x-cx)-s*(z-cz))-halfW),b=Math.max(0,Math.abs(s*(x-cx)+c*(z-cz))-halfD),d=Math.hypot(a,b)/fall;
+      const x=left+(i+.5)/scale,z=top+(j+.5)/scale,a=Math.max(0,Math.abs(c*(x-cx)-s*(z-cz))-halfW),b=Math.max(0,Math.abs(s*(x-cx)+c*(z-cz))-halfD),d=Math.sqrt(a*a+b*b)/fall;
       if(d>=1)continue;
       const k=2*(j*size+i)+1;
       if(255*(1-d*d)*.8401<data[k])continue;                      // it is barer here already
-      const v=(1-d*d)*(.10+.74*(.5+.27*Math.sin(x*.83+inZ[j])+.23*Math.sin(z*1.21-inX[i]))**1.5);
+      const w=.5+.27*(xs[i]*zc[j]+xc[i]*zs[j])+.23*(zS[j]*xC[i]-zC[j]*xS[i]),v=(1-d*d)*(.10+.74*w*Math.sqrt(w));
       data[k]=Math.max(data[k],Math.round(255*v));
     }
   }
@@ -303,11 +308,31 @@ export function crossings(roads,streets){
   return spots;
 }
 
+// The footway between a road and the houses along it. It was once a sheet of
+// gravel laid on the ground, and its corners cut the grass in sharp triangles.
+// Now it is wear in the ground itself, and thins out unevenly at every side.
+export function treadFootways(data,size,span,left,top,ways){
+  const scale=size/span,most=1.5;
+  for(const {x:cx,z:cz,yaw,w,d} of ways){
+    const c=Math.cos(yaw),s=Math.sin(yaw),rx=Math.abs(c)*w+Math.abs(s)*d+most,rz=Math.abs(s)*w+Math.abs(c)*d+most;
+    const lo=(n,o)=>Math.max(1,Math.ceil((n-o)*scale-.5)),hi=(n,o)=>Math.min(size-2,Math.floor((n-o)*scale-.5));
+    for(let j=lo(cz-rz,top);j<=hi(cz+rz,top);j++)for(let i=lo(cx-rx,left);i<=hi(cx+rx,left);i++){
+      const x=left+(i+.5)/scale,z=top+(j+.5)/scale,a=Math.abs(c*(x-cx)-s*(z-cz))-w,b=Math.abs(s*(x-cx)+c*(z-cz))-d;
+      const fade=1.05+.25*Math.sin(x*.83+1.9*Math.sin(z*.47))+.2*Math.sin(z*1.21-1.6*Math.sin(x*.61));
+      const out=(Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(0,Math.max(a,b))+.3)/(fade+.3);
+      if(out>=1)continue;
+      const k=2*(j*size+i)+1,t=1-Math.max(0,out);
+      data[k]=Math.max(data[k],Math.round(255*.94*t*t*(3-2*t)));
+    }
+  }
+}
+
 /** The wear between the paths: road sides, the ground about the houses in town, and work places. */
-export function treadGround(buildings,lanes,bare,streets=[]){
+export function treadGround(buildings,lanes,bare,streets=[],ways=[]){
   const map=approachTexture(),at=[map.image.data,side,planSpan,originX,originZ];
   treadRoadsides(...at,[...ANCIENT_ROADS,...lanes.filter(r=>!r.planned)]);
   treadYards(...at,buildings.filter(b=>b.halfW>2.4&&b.halfD>2.4&&isInsideThemistocleanWall(b.cx,b.cz)),bare.concat(crossings(ANCIENT_ROADS,streets)));
+  treadFootways(...at,ways);
   map.needsUpdate=true;
 }
 

@@ -317,7 +317,7 @@
   </div>
 
   <div id="hud"></div>
-  <script type="module" src="/src/ui/threshold.js"></script>
+  <script type="module" src="/src/ui/threshold.js" onload="window.__askForCity?.()" onerror="window.__askForCity?.()"></script>
   <script type="module">
     // Import failures occur before boot() can report them. Keep the loading
     // message useful and let a running survey stop at its last good location.

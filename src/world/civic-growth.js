@@ -14,6 +14,7 @@ import {RNG} from '../core/rng.js';
 import {chicory,cyclamen,dryFennel,planeLitter,seaSquill,waterMint} from '../plants/waste-ground.js';
 import {hills,planHillTile,planWasteTile,waste} from './hill-herbs.js';
 import {nearPlanes,planSmallTile} from './small-herbs.js';
+import {nearBanks,planBankTile} from './hill-banks.js';
 import {placeFloors} from '../city/public-places.js';
 import {placeAt} from '../city/place-index.js';
 import {cityPlan} from '../city/city-plan.js';
@@ -61,6 +62,9 @@ let swept;
 const floors=()=>swept??=placeAt(placeFloors().concat(cityPlan().streets.map(({pts:[a,b],width})=>{
   const l=Math.hypot(b[0]-a[0],b[1]-a[1]);return {x:(a[0]+b[0])/2,z:(a[1]+b[1])/2,yaw:Math.atan2(a[1]-b[1],b[0]-a[0]),w:l/2,d:width/2};
 })));
+// The herbs of the hills keep off the lanes laid across them, and a broad
+// rosette stands back by the width of its leaves.
+export const offLane=p=>!floors()(p.x,p.z,/cucumber|mullein|thistle|mallow/.test(p.kind)?.75:.1).length;
 // Nor does a meadow plant stand in the walled bed of the Eridanos or on its coping.
 let channel;
 function inChannel(x,z){
@@ -136,10 +140,12 @@ export function createCivicGrowth({root,soil,heightAt,walkableHeightAt=heightAt,
     const floor=walkableHeightAt(p.x,p.z,'wheel');
     if(!(y>0&&(Math.abs(floor-y)<.035||Math.abs(ground-y)<.18&&Math.abs(ground-floor)<.035)))return false;
     const a=soil(p.x+.15,p.z)-soil(p.x-.15,p.z),b=soil(p.x,p.z+.15)-soil(p.x,p.z-.15);
-    if(!(Math.hypot(a,b)<.2))return false;
+    const lean=Math.hypot(a,b);if(!(lean<(p.bank?.5:.2)))return false;
     const hit=collisionWorld?.resolveCapsule(p.x,p.z,y,radius,.4);
     if(hit?.hitCount&&!/^(traffic|resident):/.test(hit.hitTag??''))return false;
     p.y=y-.008;
+    // On a bank the downhill side of a tuft goes into the earth, and a cushion lies on the slope.
+    if(p.bank){if(p.kind==='cushion'){p.tx=.8*Math.atan(a/.3);p.tz=.8*Math.atan(b/.3)}else p.y-=.22*radius*lean/.3}
     // Fallen leaves lie on the slope, not level.
     if(p.kind==='litter'){p.tx=Math.atan((soil(p.x+.45,p.z)-soil(p.x-.45,p.z))/.9);p.tz=Math.atan((soil(p.x,p.z+.45)-soil(p.x,p.z-.45))/.9)}
     return true;
@@ -148,7 +154,7 @@ export function createCivicGrowth({root,soil,heightAt,walkableHeightAt=heightAt,
   let dirty=true,job=null;
   function update(camera){
     const x=camera.position.x-root.position.x,y=camera.position.y-root.position.y,z=camera.position.z-root.position.z;
-    const near=Object.values(civicCharts).some(c=>x>c.x-REACH&&z>c.z-REACH&&x<c.x+c.w+REACH&&z<c.z+c.d+REACH)||hills.some(h=>Math.abs(x-h.x)<h.rx+REACH&&Math.abs(z-h.z)<h.rz+REACH)||waste(x,z,REACH)||nearPlanes(x,z);
+    const near=Object.values(civicCharts).some(c=>x>c.x-REACH&&z>c.z-REACH&&x<c.x+c.w+REACH&&z<c.z+c.d+REACH)||hills.some(h=>Math.abs(x-h.x)<h.rx+REACH&&Math.abs(z-h.z)<h.rz+REACH)||waste(x,z,REACH)||nearPlanes(x,z)||nearBanks(x,z);
     group.visible=near&&y-heightAt(x,z)<30;
     if(!group.visible)return;
     const moved=Math.hypot(x-spot.x,z-spot.z);
@@ -170,7 +176,7 @@ export function createCivicGrowth({root,soil,heightAt,walkableHeightAt=heightAt,
       if(!job){
         const [,i,j]=queue.pop(),key=i+','+j;
         if(tiles.has(key))continue;
-        job={key,list:planCivicTile(i,j).concat(planHillTile(i,j,TILE,soil),planWasteTile(i,j,TILE,soil),planSmallTile(i,j,TILE)),next:0,plants:[]};
+        job={key,list:planCivicTile(i,j).concat(planHillTile(i,j,TILE,soil).filter(offLane),planWasteTile(i,j,TILE,soil).filter(offLane),planSmallTile(i,j,TILE),planBankTile(i,j,TILE,soil)),next:0,plants:[]};
         continue;
       }
       const end=Math.min(job.list.length,job.next+24);

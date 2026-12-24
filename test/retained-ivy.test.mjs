@@ -4,10 +4,10 @@ import {readFileSync} from 'node:fs';
 import {Raycaster,Vector3} from 'three';
 import {offlineMonument} from '../pipeline/monument-models.mjs';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
-import {buildAcropolisWalls,buildNikeBastion,buildOdeionOfPericles,buildCivicHall} from '../src/world/athens_monuments.js';
+import {buildAcropolisWalls,buildNikeBastion,buildCivicHall} from '../src/world/athens_monuments.js';
 import {MONUMENTS_406BCE} from '../src/data/monuments_406bce.js';
 import {buildIvyCurtainGeometry,buildVineCurtainGeo} from '../src/plants/curtains.js';
-import {grapeCurtains,summitIvy,terraceIvy} from '../src/world/retained-ivy.js';
+import {grapeCurtains,summitIvy} from '../src/world/retained-ivy.js';
 import {RNG} from '../src/core/rng.js';
 
 before(async()=>{
@@ -36,29 +36,13 @@ function testSupport(group,x,y,z,nx,nz,sx,sy,sz,supported=true,vertices=cards){
   }
 }
 
-test('the five grapevines emerge from masonry outside both roadways',()=>{
-  const hall=offlineMonument(buildOdeionOfPericles);
+test('two grapevines emerge from masonry behind the Aiakeion, none on the music hall',()=>{
   const court=offlineMonument(()=>buildCivicHall({...MONUMENTS_406BCE.aiakeion,H:3.2,courtyard:true}));
-  for(const group of [hall,court])group.updateMatrixWorld(true);
+  court.updateMatrixWorld(true);
   const placements=grapeCurtains(heightAt);
   const leaves=buildVineCurtainGeo().attributes.position;
-  assert.equal(placements.length,5);
-  for(const p of placements)testSupport(p[0]<0?court:hall,...p,true,leaves);
-});
-
-test('each civic ivy curtain starts inside a real coping and trails against the retaining face',()=>{
-  const hall=offlineMonument(buildOdeionOfPericles);
-  hall.updateMatrixWorld(true);
-  for(const weight of [0,.5,1]){
-    let count=0,draws=0;
-    const rng={range(a,b){draws++;return a+weight*(b-a)}};
-    terraceIvy(heightAt,rng,(...placement)=>{
-      count++;
-      testSupport(hall,...placement);
-    });
-    assert.equal(count,15);
-    assert.equal(draws,57);
-  }
+  assert.equal(placements.length,2);
+  for(const p of placements)testSupport(court,...p,true,leaves);
 });
 
 test('the summit curtains anchor under the projecting course and leave the frieze and drums clear',()=>{

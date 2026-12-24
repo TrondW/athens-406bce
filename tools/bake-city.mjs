@@ -11,7 +11,10 @@ import {modules} from './preload.mjs';
 export const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const dir=path.join(root,'src/data/baked');
 const terrain=['/external_assets/terrain/athens_terrain_meta.json'];
-export const inputsOf=()=>[...modules(['/src/world/city-grading.js']).filter(f=>!f.startsWith('/node_modules/')),...terrain].sort();
+const own=f=>modules([f]).filter(f=>!f.startsWith('/node_modules/')&&!/\/core\/baked\.js$/.test(f));
+export const inputsOf=()=>[...own('/src/world/city-grading.js'),...terrain].sort();
+/** The worn and green ground of the squares (src/world/civic-ground.js), drawn into a map. */
+export const civicInputs=()=>own('/src/world/civic-ground.js').sort();
 export const sumNow=inputs=>sumOf(inputs.map(f=>fs.readFileSync(root+f,'utf8')));
 /** Calculates everything, whatever is baked. */
 export async function calculate(){
@@ -29,6 +32,17 @@ export async function calculate(){
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   let old=null;try{old=JSON.parse(fs.readFileSync(path.join(dir,'city.json')))}catch{}
+  {
+    const inputs=civicInputs(),sum=sumNow(inputs),at=path.join(dir,'civic.json');let was=null;try{was=JSON.parse(fs.readFileSync(at))}catch{}
+    if(was?.sum===sum&&fs.existsSync(path.join(dir,'civic.bin')))console.log('civic ground: up to date');
+    else if(process.argv.includes('--check')){console.error('The baked ground of the squares is out of date. Run node tools/bake-city.mjs');process.exit(1)}
+    else{
+      const {civicTexels}=await import(pathToFileURL(path.join(root,'src/world/civic-ground.js')).href),texels=civicTexels(),words=new Uint32Array(Math.ceil(texels.length/4));
+      new Uint8Array(words.buffer).set(texels);fs.mkdirSync(dir,{recursive:true});
+      fs.writeFileSync(path.join(dir,'civic.bin'),new Uint8Array(words.buffer));fs.writeFileSync(at,JSON.stringify({sum,inputs,binSum:checksum(words)})+'\n');
+      console.log('baked civic.bin',(words.byteLength/1e6).toFixed(2)+' MB');
+    }
+  }
   const inputs=inputsOf(),sum=sumNow(inputs),right=old?.sum===sum&&fs.existsSync(path.join(dir,'city.bin'));
   if(right)console.log('baked: up to date');
   else if(process.argv.includes('--check')){console.error('The baked city is out of date. Run node tools/bake-city.mjs');process.exit(1)}

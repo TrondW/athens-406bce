@@ -105,15 +105,24 @@ function spray(c,S,s,rng){
   };
   twig(S*.5,S*.985,rng.range(-.12,.12),S*(s.reach??.60),S*.012,1);
   if(s.form==='needle'){
-    // Paired needles in open brushes at the shoot tips, lit from above.
+    // Needles stand in open tufts: a star of bundles at the tip, a few pairs
+    // behind it, lit from above. From below one sees them against the sky, and
+    // a dense brush runs together there into a lobed leaf. So each ray is a
+    // narrow bundle, its length many times the gap beside it, and the twig
+    // between two tufts stays bare.
     for(let pass=0;pass<2;pass++)for(const pts of tips){
       const last=pts.length-1;
-      for(let k=0;k<s.count;k++){
-        const back=rng.chance(.45)?rng.range(0,.42):0,[x,y,a]=pts[Math.round(last*(1-back))];
-        const b=a+rng.range(-1,1)*(back?1.15:.95),len=S*s.len*rng.range(.7,1.06)*(1-.16*Math.abs(b-a));
-        const col=rng.chance(.05)?hex(0x9a7c46):hex(rng.pick(s.leaf));
-        c.strokeStyle=css(col,.62+.42*pass+rng.range(-.12,.14));c.lineWidth=S*.0052*rng.range(.8,1.2);
-        c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.sin(b)*len*.55,y-Math.cos(b)*len*.55,x+Math.sin(b+.09)*len,y-Math.cos(b+.09)*len+S*.006);c.stroke();
+      for(const back of [.54,.36,.18,0]){
+        const [x,y,a]=pts[Math.round(last*(1-back))],n=back?2:5;
+        for(let i=0;i<n;i++){
+          const fan=back?(i%2?1:-1)*rng.range(.62,1.0):(i/(n-1)-.5)*2.5+rng.range(-.10,.10);
+          const reach=rng.range(.80,1)*(1-.16*Math.abs(fan)),shade=.62+.42*pass+rng.range(-.12,.14),col=rng.chance(.04)?hex(0x9a7c46):hex(rng.pick(s.leaf));
+          for(let k=0;k<(s.count??3);k++){
+            const o=k/((s.count??3)-1)-.5,b=a+fan+.075*o+rng.range(-.012,.012),len=S*s.len*1.06*reach*(1-.10*Math.abs(o))*rng.range(.94,1);
+            c.strokeStyle=css(col,shade*(1+.16*o));c.lineWidth=S*.0062;
+            c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+Math.sin(b)*len*.55,y-Math.cos(b)*len*.55,x+Math.sin(b+.05)*len,y-Math.cos(b+.05)*len+S*.004);c.stroke();
+          }
+        }
       }
     }
     return;

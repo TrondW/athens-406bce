@@ -10,7 +10,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),src=f=>import(pathToFileURL(path.join(root,'src',f)).href);
 export const SPOT=2.5,AROUND=1.5,BEFORE=3;
 const files=d=>fs.readdirSync(path.join(root,'src',d),{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(d+'/'+e.name):/\.js$/.test(e.name)?[d+'/'+e.name]:[]);
-const told=['game','life','data/learn','data/places.js','data/objects.js','data/shrines.js','data/outlooks.js','living'].flatMap(d=>d.endsWith('.js')?[d]:files(d)).filter(f=>!f.startsWith('life/works-art/')); // there the pairs are strokes of a brush
+const told=['game','life','data/learn','data/places.js','data/objects.js','data/herms.js','data/shrines.js','data/outlooks.js','living'].flatMap(d=>d.endsWith('.js')?[d]:files(d)).filter(f=>!f.startsWith('life/works-art/')); // there the pairs are strokes of a brush
 
 /** [{x,z,from}] inside the walls: pairs of numbers in the text, and what the modules work out. */
 export async function gameSpots(){

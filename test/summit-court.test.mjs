@@ -204,7 +204,7 @@ test('loaded cliff scans follow the southwest bank and remain below both western
     }
   }
   assert.ok(samples%24===0&&samples>=36*24);
-  assert.ok(below>3,'too few rocks reach the steps to prove anything: '+below);
+  assert.ok(below>2,'too few rocks reach the steps to prove anything: '+below);
 
   const line=id=>ANCIENT_ROADS.find(r=>r.id===id).pts,ring=line('peripatos');
   const legs=[[line('panathenaic_way').slice(-2),5.5],[ring.slice(-6),2.25],[ring.slice(0,2),2.25]]

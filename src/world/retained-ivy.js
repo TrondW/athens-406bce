@@ -1,4 +1,3 @@
-import {odeionLevel} from '../arch/odeion.js';
 import {courtGrade} from '../arch/civic-courts.js';
 import {circuitRuns} from '../arch/summit-circuit.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
@@ -18,35 +17,12 @@ function footing(site,top,halfW,halfL,place){
   };
 }
 
-// The old bands crossed the open forecourt, the theatre grove and the
-// Areopagus. Keep their random draws in order for later plantings. Each
-// station now sits in a measured gap between the real buttresses.
-export function terraceIvy(ground,rng,place){
-  const hall=MONUMENTS_406BCE.odeion_pericles;
-  const odeion=footing(hall,odeionLevel(hall,ground)-.92,hall.W/2+3.5,hall.L/2+3.5,place);
-  for(const [nx,nz,bays] of [
-    [-1,0,[-21.1,-12.66,12.66,29.54]],
-    [0,1,[-26.5,-17.66,-8.83,8.83,17.66,26.5]],
-    [1,0,[-21.1,21.1]],
-  ])for(const bay of bays){
-    odeion(nx,nz,bay+rng.range(-.76,.76),rng.range(.56,1.04),rng.range(.32,.65),rng.range(.12,.19));
-  }
-  for(const bay of [0,8.83,26.5]){
-    odeion(0,-1,bay+rng.range(-.56,.56),rng.range(.53,.86),rng.range(.24,.34));
-  }
-}
-
-// The old south terrace was removed when the festival road was moved.
-// Use three empty bays of the Odeion and two intervals between ivy on
-// the back wall of the Aiakeion, away from the stairs and entrances.
+// Two intervals between ivy on the back wall of the Aiakeion, away from the
+// stairs and entrances. Perikles' music hall was barely forty years old and in
+// use: nothing hangs on its walls (B196).
 export function grapeCurtains(ground){
   const curtains=[];
   const place=(...p)=>curtains.push(p);
-  const hall=MONUMENTS_406BCE.odeion_pericles;
-  const odeion=footing(hall,odeionLevel(hall,ground)-.92,hall.W/2+3.5,hall.L/2+3.5,place);
-  odeion(1,0,-29.54,.83,.58,.12);
-  odeion(1,0,-12.66,.74,.64,.12);
-  odeion(1,0,12.66,.87,.71,.12);
   const court=MONUMENTS_406BCE.aiakeion;
   const rear=footing(court,courtGrade(court,ground).floor+3.2,court.W/2,court.L/2,place);
   rear(0,-1,-7.89,.9,.6,.11,.06);

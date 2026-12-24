@@ -56,7 +56,7 @@ export class Night{
     const lead=p.count?p.count*1.15+1:1.1;
     if(!this.b){
       if(p.count){const n=Math.min(p.count,Math.floor(this.t/1.15)+1);if(n!==this.n){this.n=n;this.T.lineEl.classList.add('stage');this.T.lineEl.textContent=numbers[n-1];this.T._again(this.T.box);play(xp.audio,'oar')}}
-      if(this.t>lead&&(session.ready||this.age>9)){this.n=0;this._line()}
+      if(this.t>lead&&(session.near||this.age>9)){this.n=0;this._line()}
     }else if((this.words+=dt)>this.b.for)this._line();
     const blind=!this.b||p.still||p.count===7,o=blind?1:.34;this.shade=(this.shade??1)+(o-(this.shade??1))*(1-Math.exp(-(o?5:1.6)*dt));this.dark.style.opacity=this.shade.toFixed(3);
     // Up and down with the swell, never quite level.

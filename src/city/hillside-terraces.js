@@ -195,6 +195,29 @@ function remaining(blocked,start,end){
   return open;
 }
 
+// Which of the fitted lengths were worth a mason's work: those that hold a bank
+// behind them and run up to a house, a stair or the next length, and those that
+// hold a high bank even alone. A length on an even slope that touches nothing is
+// left out. The plan still keeps its place, so nothing else moves into it.
+const HOLDS=.45,HIGH=.80,TIED=1.1;
+export function builtContours(walls,flights,solid,soil){
+  const G=24,cells=new Map(),none=[];
+  for(const b of solid){
+    const r=Math.hypot(b.halfW,b.halfD)+TIED+.1,s=Math.sin(b.rotY),c=Math.cos(b.rotY);
+    const o=(x,z)=>Math.hypot(Math.max(0,Math.abs((x-b.cx)*c-(z-b.cz)*s)-b.halfW),Math.max(0,Math.abs((x-b.cx)*s+(z-b.cz)*c)-b.halfD))<TIED;
+    for(let i=Math.floor((b.cx-r)/G);i<=Math.floor((b.cx+r)/G);i++)for(let j=Math.floor((b.cz-r)/G);j<=Math.floor((b.cz+r)/G);j++){const k=i+','+j;if(!cells.has(k))cells.set(k,[]);cells.get(k).push(o)}
+  }
+  const list=walls.map(w=>{
+    const c=Math.cos(w.rotY),s=Math.sin(w.rotY),at=(u,v)=>[w.x+u*c+v*s,w.z-u*s+v*c],h=w.len*.52;
+    const bank=[-.35,-.12,.12,.35].reduce((n,t)=>n+soil(...at(t*w.len,-1.3))/4,0)-w.y,ends=[at(-h,0),at(h,0)];
+    return {w,bank,ends,tied:ends.some(p=>(cells.get(Math.floor(p[0]/G)+','+Math.floor(p[1]/G))??none).some(o=>o(...p)))};
+  });
+  let left=list.filter(q=>q.bank>HOLDS);
+  for(let n;n!==left.length;){n=left.length;left=left.filter(q=>q.tied||q.bank>HIGH||left.some(o=>o!==q&&Math.abs(o.w.y-q.w.y)<.6&&o.ends.some(a=>q.ends.some(b=>Math.hypot(a[0]-b[0],a[1]-b[1])<TIED))))}
+  const kept=left.map(q=>q.w);
+  return {walls:kept,flights:flights.filter(f=>kept.some(w=>Math.abs(w.rotY-f.rotY)<1e-6&&Math.abs((f.x-w.x)*Math.sin(w.rotY)+(f.z-w.z)*Math.cos(w.rotY))<.3&&Math.abs((f.x-w.x)*Math.cos(w.rotY)-(f.z-w.z)*Math.sin(w.rotY))<w.len*.52))};
+}
+
 export function fitContours(bases,terraces,stairs,soil){
   const cells=new Map(),cell=v=>Math.floor(v/32);
   function reserve(x,z,angle,w,d){
@@ -225,7 +248,12 @@ export function fitContours(bases,terraces,stairs,soil){
     const cut=(a,b)=>nearby.map(box=>crossing(box,x,z,c,s,a,b)).filter(Boolean);
     // The upper lip projects two percent past each end of the shaft.
     const runs=remaining(cut(-.48,.58),-.52*len,.52*len);
-    for(const [a,b] of runs){
+    // The wall is level and the hill is not. Where the slope rises over its cap
+    // only a stub would look out of the ground: it stops where it goes under.
+    const holds=u=>soil(x+u*c+.62*s,z-u*s+.62*c)<y+.95-.45&&soil(x+u*c-.5*s,z-u*s-.5*c)<y+.95+.05;
+    for(let [a,b] of runs){
+      while(b-a>=1.88&&!holds(a))a+=.2;
+      while(b-a>=1.88&&!holds(b))b-=.2;
       if(b-a<1.88)continue;
       const t=(a+b)/2;
       walls.push({x:x+t*c,y,z:z-t*s,rotY,len:(b-a)/1.04});

@@ -21,6 +21,10 @@ import {clean,company,fresh,guardOf,nightOf,scene} from './scene.js';
 import {gateNames,guards,slept,told as words} from './words.js';
 import {byId as neighbours} from '../people/neighbours.js';
 const HORN=.27,REACH=6.2,far=(x,z,g)=>Math.hypot(x-g.x,z-g.z),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+/** Where a man at a leaf stands: on the city side, by the jamb, where no leaf can touch him. */
+export const postOf=(o,l)=>[l.x+l.way*.75,o.z+l.length+1.1];
+/** His way round with the closing leaf and back to his place. */
+export const roundOf=(g,o,l)=>[...[.12,.4,.7,.95].map(a=>g.world(l.x+l.way*(l.length+.6)*Math.sin(a),l.z+(l.length+.6)*Math.cos(a))),g.world(...postOf(o,l))];
 /** Do the gates stand shut at this hour, as he has chosen to play? */
 export const closed=(life,hour=life.host.hour())=>life.on!==false&&life.open&&life.pressure!=='off'&&shut(hour,life.s.slot);
 
@@ -95,13 +99,13 @@ class Watch{
     if(!this.men.size&&(jump||!this.sees(p,g))){
       let k=0;for(const o of g.openings)for(const l of o.leaves){
         // The man with the bar stands at the big gate until late; then nobody has to look like him.
-        const mine=k===0&&g.id==='dipylon'&&cast.has?.('p-daikrates'),id='g-'+k,[x,z]=g.world(...this.post(o,l));
+        const mine=k===0&&g.id==='dipylon'&&cast.has?.('p-daikrates'),id='g-'+k,[x,z]=g.world(...postOf(o,l));
         cast.place(id,{x,z,yaw:g.rotY+Math.PI-l.way*.5,clip:'guard',who:this.look(g,mine?4:k),things:['spear']});this.men.set(id,{o,l,k,gone:g.shut});k++;
       }
     }
     if(g.shut)for(const [id,m] of this.men)if(!m.gone){m.gone=true;if(g.sudden)continue;
       // He walks the leaf round, a pace beyond its edge, and steps back to the city side.
-      const {l,o}=m,R=l.length+.6,pts=[];for(const a of [.12,.4,.7,.95])pts.push(g.world(l.x+l.way*R*Math.sin(a),l.z+R*Math.cos(a)));pts.push(g.world(...this.post(o,l)));
+      const {l,o}=m,R=l.length+.6,pts=roundOf(g,o,l);
       cast.clip(id,'idle');cast.walk(id,pts,{pace:clamp(R*1.45/CLOSING,.75,1.35),then:()=>{cast.clip(id,'guard');const s=cast.people?.get(id);if(s)s.turnTo=g.rotY+Math.PI-l.way*.5}});
     }
     if(!g.shut)for(const m of this.men.values())m.gone=false;
@@ -109,8 +113,6 @@ class Watch{
     if(h>=end-HORN&&h<end&&this.hurried!==g.id){this.hurried=g.id;for(const w of this.host.folk??[])if(w.walker&&!w.mount&&!w.herd&&w.free&&far(w.x,w.z,g)<34)w.free=Math.min(1.95,w.free*1.45)}
     if(g.shut)this.hurried=null;
   }
-  /** Where a man stands: on the city side, by the jamb, where no leaf can touch him. */
-  post(o,l){return [l.x+l.way*.75,o.z+l.length+1.1]}
   sees(p,g){const v=this.host.look?.(),dx=g.x-p.x,dz=g.z-p.z,d=Math.hypot(dx,dz)||1;return d<12||!v||(dx*v.x+dz*v.z)/d/(Math.hypot(v.x,v.z)||1)>.2}
   leave(p,now){const g=this.at&&gateOf(this.at);if(!now&&g&&far(p.x,p.z,g)<60&&this.sees(p,g))return;for(const id of this.men.keys())this.host.cast?.remove?.(id);this.men.clear();this.at=null}
 

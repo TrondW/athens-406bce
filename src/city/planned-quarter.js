@@ -4,7 +4,7 @@
 import {declareFinish} from '../materials/finish.js';
 import {BufferGeometry,Color,Float32BufferAttribute,Group,Mesh,MeshStandardMaterial} from 'three/webgpu';
 import {mulberry32} from '../core/rng.js';
-import {cityPlan} from './city-plan.js';
+import {cityPlan,lowWall} from './city-plan.js';
 import {buildCourt,finish,quarterParts,wall,washes,tints} from './agora-quarters.js';
 import {sitePlan} from './lost-sites.js';
 import {MeshBuilder} from '../arch/geom.js';
@@ -13,10 +13,27 @@ import {buildSocle} from './house-socle.js';
 import {declareRole} from '../core/roles.js';
 import {homeWall} from '../world/home-site.js';
 
-// Distance along a yard wall to the middle of its gate, or null.
-export function gateAt(length,low){
-  const n=Math.max(1,Math.round(length/5.5));
-  return !low&&length/n>3.2?((n>>1)+.5)*length/n:null;
+// Distance along the yard wall from p to q to the middle of its gate, or null.
+// A gate opens on a yard: where a house stands behind the middle of the wall it
+// moves along to the next bay, and a wall with houses all along it has none.
+let housesOf;
+const gates=new Map();
+export function gateAt(p,q,low){
+  const length=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.max(1,Math.round(length/5.5));
+  if(low||length/n<=3.2)return null;
+  const key=p.join()+'/'+q.join();
+  if(gates.has(key))return gates.get(key);
+  // `w` and `d` of a lot are half its house.
+  housesOf??=cityPlan().lots.map(l=>({x:l.x,z:l.z,c:Math.cos(l.yaw),s:Math.sin(l.yaw),w:l.w+.1,d:l.d+.1,r:Math.hypot(l.w,l.d)}));
+  const u=[(q[0]-p[0])/length,(q[1]-p[1])/length],near=housesOf.filter(l=>Math.hypot(l.x-(p[0]+q[0])/2,l.z-(p[1]+q[1])/2)<length/2+l.r+2);
+  const shut=s=>[-GATE/2,0,GATE/2].some(t=>[-1.5,-.9,.9,1.5].some(o=>{
+    const x=p[0]+u[0]*(s+t)-u[1]*o,z=p[1]+u[1]*(s+t)+u[0]*o;
+    return near.some(l=>Math.abs((x-l.x)*l.c-(z-l.z)*l.s)<l.w&&Math.abs((x-l.x)*l.s+(z-l.z)*l.c)<l.d);
+  }));
+  const middle=((n>>1)+.5)*length/n,bays=Array.from({length:n},(_,k)=>(k+.5)*length/n).sort((a,b)=>Math.abs(a-middle)-Math.abs(b-middle));
+  const gate=bays.find(s=>!shut(s))??null;
+  gates.set(key,gate);
+  return gate;
 }
 const GATE=1.18,PIER=.42;
 // One stretch without a gate, from s=a to s=b along the wall.
@@ -90,17 +107,17 @@ function groundLine(grade,[x,z,u,v],length){
   }
   return line;
 }
-function yardWall(parts,grade,random,[x,z,u,v],{length,low,...options}){
+function yardWall(parts,grade,random,[x,z,u,v],{length,low,gate,grow,...options}){
   const line=groundLine(grade,[x,z,u,v],length);
-  const gate=gateAt(length,low),T=low?.42:.43;
+  const T=low?.42:.43,[from,to]=[-grow[0],length+grow[1]];
   const run=(a,b)=>{
     for(const m of Object.values(parts))m.push().translate(x,0,z).rotateY(Math.atan2(z-v,u-x));
     stretch(parts,line,random,a,b,{T,low,...options});
     for(const m of Object.values(parts))m.pop();
   };
-  if(gate===null)return run(-.05,length+.05);
+  if(gate===null)return run(from,to);
   const half=GATE/2+PIER,at=s=>[x+(u-x)*s/length,z+(v-z)*s/length];
-  run(-.05,gate-half);run(gate+half,length+.05);
+  run(from,gate-half);run(gate+half,to);
   // The gate has piers of its own and a lintel a little over the wall.
   wall(parts,grade,random,[...at(gate-half),...at(gate+half)],[[half,GATE]],Math.max(line(gate-half),line(gate+half))+options.high+.24,{socle:options.socle,wash:options.wash,thickness:.52});
 }
@@ -110,14 +127,14 @@ function yardWall(parts,grade,random,[x,z,u,v],{length,low,...options}){
 export const FAR_WALL=65;
 const ratio=k=>{const a=new Color(tints[k]),b=new Color(tints['mudbrick-plaster']);return [a.r/b.r,a.g/b.g,a.b/b.b]};
 const socleTint=ratio('fieldstone'),ridgeTint=ratio('terracotta'),gateTint=ratio('timber');
-function farWall(out,grade,ends,{length,low,socle,colour,wash,dado,high}){
-  const [x,z,u,v]=ends,line=groundLine(grade,ends,length),gate=gateAt(length,low),T=.215;
+function farWall(out,grade,ends,{length,low,gate,grow,socle,colour,wash,dado,high}){
+  const [x,z,u,v]=ends,line=groundLine(grade,ends,length),T=.215;
   const dx=(u-x)/length,dz=(v-z)/length,at=(s,y,o)=>[x+dx*s-dz*o,y,z+dz*s+dx*o];
   const face=(a,b,c,d,n,tint)=>{
     for(const p of [a,b,c,a,c,d]){out.position.push(...p);out.normal.push(...n);out.color.push(...tint)}
   };
   const paint=washes[Math.max(0,wash-1)].map(k=>k*colour),band=dado?washes[dado-1].map(k=>k*colour):paint;
-  const cuts=new Set([-.05,length+.05]),n=Math.max(1,Math.round(length/5));
+  const cuts=new Set([-grow[0],length+grow[1]]),n=Math.max(1,Math.round(length/5));
   for(let i=1;i<n;i++)cuts.add(length*i/n);
   if(gate!==null){
     for(const s of [...cuts])if(Math.abs(s-gate)<GATE/2+.3&&s>0&&s<length)cuts.delete(s);
@@ -143,19 +160,62 @@ function farWall(out,grade,ends,{length,low,socle,colour,wash,dado,high}){
   }
 }
 
+// Two blocks can each draw a wall along the same line. Where the smaller one
+// runs beside a longer or taller one, within arm's reach, it is not built (B200).
+function doubled(walls){
+  const cells=new Map(),size=16,key=(x,z)=>Math.floor(x/size)+','+Math.floor(z/size);
+  const points=w=>{const n=Math.max(4,Math.ceil(w.length));return Array.from({length:n+1},(_,i)=>[w.a[0]+(w.c[0]-w.a[0])*i/n,w.a[1]+(w.c[1]-w.a[1])*i/n])};
+  for(const w of walls)for(const k of new Set(points(w).flatMap(([x,z])=>[[-1.2,-1.2],[1.2,-1.2],[-1.2,1.2],[1.2,1.2]].map(([i,j])=>key(x+i,z+j)))))cells.has(k)?cells.get(k).push(w):cells.set(k,[w]);
+  const beside=(x,z,o)=>{const u=(o.c[0]-o.a[0])/o.length,v=(o.c[1]-o.a[1])/o.length,t=(x-o.a[0])*u+(z-o.a[1])*v;return t>=0&&t<=o.length&&Math.abs((x-o.a[0])*v-(z-o.a[1])*u)<1.1};
+  const lesser=(w,o)=>!!w.low!==!!o.low?!!w.low:w.length<o.length;
+  for(const w of walls){
+    if(w.gone)continue;
+    const p=points(w),hidden=p.filter(([x,z])=>(cells.get(key(x,z))??[]).some(o=>o!==w&&!o.gone&&lesser(w,o)&&beside(x,z,o)&&Math.abs((w.c[0]-w.a[0])*(o.c[0]-o.a[0])+(w.c[1]-w.a[1])*(o.c[1]-o.a[1]))>.9*w.length*o.length));
+    if(hidden.length>.6*p.length)w.gone=w.doubled=true;
+  }
+  return walls;
+}
+const yards=new WeakMap();
 export function yardWalls(){
-  return cityPlan().blocks.flatMap(b=>{
-    const list=(b.walls??[]).map(([a,c])=>({low:b.low,a,c,gone:homeWall(a,c),length:Math.hypot(c[0]-a[0],c[1]-a[1])})).filter(w=>w.length>.4);
+  const plan=cityPlan();
+  if(yards.has(plan))return yards.get(plan);
+  const walls=doubled(plan.blocks.flatMap(b=>{
+    const list=(b.walls??[]).map(w=>[...w,lowWall(b,w)]).map(([a,c,low])=>({low,a,c,gone:homeWall(a,c),length:Math.hypot(c[0]-a[0],c[1]-a[1])})).filter(w=>w.length>.4);
     // Pieces of one wall, cut by a path or drawn in two strokes, are one man's
     // work: `paint` names the piece they all take their colours from.
     list.forEach((w,i)=>{
       const u=[(w.c[0]-w.a[0])/w.length,(w.c[1]-w.a[1])/w.length];
       const gap=o=>Math.min(...[o.a,o.c].flatMap(p=>[w.a,w.c].map(q=>Math.hypot(p[0]-q[0],p[1]-q[1])))),bend=o=>Math.abs(((o.c[0]-o.a[0])*u[0]+(o.c[1]-o.a[1])*u[1])/o.length);
-      const mate=list.slice(0,i).find(o=>gap(o)<.7&&bend(o)>.9||gap(o)<6&&[o.a,o.c].every(p=>Math.abs((p[0]-w.a[0])*u[1]-(p[1]-w.a[1])*u[0])<.35));
+      // So are two walls that meet at a corner.
+      const mate=list.slice(0,i).find(o=>gap(o)<.7||gap(o)<6&&[o.a,o.c].every(p=>Math.abs((p[0]-w.a[0])*u[1]-(p[1]-w.a[1])*u[0])<.35));
       w.paint=mate?.paint??Math.round(w.a[0]*10)*7919+Math.round(w.a[1]*10);
+      w.gate=gateAt(w.a,w.c,w.low);
+      // At a corner each wall runs on into the other, so that no notch stays open.
+      w.grow=[[w.a,-1],[w.c,1]].map(([p,out])=>{
+        const d=[u[0]*out,u[1]*out];
+        return list.reduce((g,o)=>{
+          if(o===w||bend(o)>.94)return g;
+          const f=[(o.c[0]-o.a[0])/o.length,(o.c[1]-o.a[1])/o.length],e=[o.a,o.c].find(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<.7);
+          if(!e)return g;
+          const turn=d[0]*f[1]-d[1]*f[0],t=((e[0]-p[0])*f[1]-(e[1]-p[1])*f[0])/turn;
+          return Math.max(g,Math.min(.9,t+.18/Math.abs(turn)));
+        },.05);
+      });
     });
     return list;
-  });
+  }));
+  yards.set(plan,walls);
+  return walls;
+}
+// Wash, dado and height of a wall, the same for every piece of one man's work.
+function wallLook({low,paint}){
+  const random=mulberry32(paint>>>0),wash=[2,2,3,1,2,3,4,1][Math.floor(random()*8)],dado=!low&&random()<.52?[7,6,5,7][Math.floor(random()*4)]:0;
+  return {low,wash,dado,socle:.40,colour:.919+.11*random(),high:(low?.94:2.0)+.2*random()};
+}
+/** The tiles of the wall from a to c, `s` metres along it, for whatever lies on them. */
+export function wallTop(ground,w){
+  const line=groundLine(ground,[...w.a,...w.c],w.length),{high}=wallLook(w);
+  return s=>line(s)+high+.05;
 }
 // Same boxes for collisions, plants and footpaths.
 export function yardBases(ground){
@@ -195,10 +255,9 @@ export function buildPlannedQuarters(ground,{stream=false}={}){
     const group=new Group(),seed=4060+list.length*31+cells.size,random=mulberry32(seed);
     const [ox,oz]=list[0].a,base=ground(ox,oz),grade=(x,z)=>ground(x+ox,z+oz)-base;
     group.name='yard-walls:'+key;group.position.set(ox,base,oz);
-    const far={position:[],normal:[],color:[]},walls=list.map(({a,c,length,low,paint,gone})=>{
-      const random=mulberry32(paint>>>0),wash=[2,2,3,1,2,3,4,1][Math.floor(random()*8)],dado=!low&&random()<.52?[7,6,5,7][Math.floor(random()*4)]:0;
+    const far={position:[],normal:[],color:[]},walls=list.map(({a,c,length,low,paint,gone,gate,grow})=>{
       const ends=[a[0]-ox,a[1]-oz,c[0]-ox,c[1]-oz];
-      const look={length,low,wash,dado,socle:.40,colour:.919+.11*random(),high:(low?.94:2.0)+.2*random()};
+      const look={length,gate,grow,...wallLook({low,paint})};
       if(!gone)farWall(far,grade,ends,look);
       return {ends,look,gone};
     });

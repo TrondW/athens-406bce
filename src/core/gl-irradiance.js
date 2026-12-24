@@ -106,7 +106,7 @@ vec3 agLight(AgGrid g,vec3 p,vec3 n,vec2 slope){
   // With probes closer together than a wall is deep, the nearest sample can
   // sit inside the stone. Look up the air in front of the face instead.
   vec3 s=p+n*g.bias;
-  // Only the Agora field covers the room, and only it has a bias.
+  // Only the Agora field covers the room; a field without a bias need not ask.
   bool indoors=g.bias>0.&&agIndoors(p,s);
   vec2 q=(s.xz-g.origin.xz)/g.spacing.xz;
   vec3 pixel=1./vec3(textureSize(agVolume,0));
@@ -246,8 +246,9 @@ export async function loadIrradiance(origin) {
     // The bias keeps probes inside the Parthenon's masonry from darkening its
     // outer wall and architrave.
     ['summit',768,5,.75],
-    ['tripods',768,5],
-    ['theatre',3072,6],
+    // So do the street's house walls: samples stand 1.33 m apart (B177).
+    ['tripods',768,5,1.35],
+    ['theatre',3072,6,1.5],
     ['agora-bounce',768,5,1.5],
   ];
   const porches=fetch(new URL('../data/irradiance/porches.bin',import.meta.url));

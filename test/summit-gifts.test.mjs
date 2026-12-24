@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {heightAt,loadAthensTerrain} from '../src/world/athens_heightfield.js';
-import {gifts,giftFootprints,readGifts,tributeStones} from '../src/world/summit-gifts.js';
+import {gifts,giftFootprints,oldTempleBlocks,readGifts,tributeStones} from '../src/world/summit-gifts.js';
 import {distanceToWay} from '../src/world/summit-paving.js';
 import {agoraGround,planeBeds,startingPosts} from '../src/world/agora-ground.js';
 
@@ -30,11 +30,23 @@ test('gifts keep off the processional way and each other',()=>{
     for(const b of all.slice(i+1))assert.ok(apart(a,b),a.pos+' meets '+b.pos);
   }
 });
+test('blocks of the old temple lie almost level with a low edge all round',()=>{
+  const blocks=oldTempleBlocks(heightAt);
+  assert.ok(blocks.length>100);
+  for(const {x,y,z,yaw,len,w,tilt:[a,b]} of blocks){
+    assert.ok(Math.abs(a)<=.0176*len&&Math.abs(b)<=.0176*w,'tilted at '+[x,z]);
+    const c=Math.cos(yaw),s=Math.sin(yaw);
+    for(const p of [-1,1])for(const q of [-1,1]){
+      const out=y+a*p+b*q-heightAt(x+c*p*len/2+s*q*w/2,z-s*p*len/2+c*q*w/2);
+      assert.ok(out>0&&out<.13,'edge '+out);
+    }
+  }
+});
 test('every gift has a near and a lighter far figure in the baked file',()=>{
   const file=readFileSync(new URL('../src/data/summit-gifts.bin',import.meta.url));
   const models=readGifts(file.buffer.slice(file.byteOffset,file.byteOffset+file.length));
   let far=0;
-  for(const name of [...gifts.map(o=>o.name),'zeusOx']){
+  for(const name of [...gifts.map(o=>o.model??o.name),'zeusOx']){
     const {near,far:light}=models[name],count=g=>g.index.count/3;
     assert.ok(count(near)<22000&&count(light)<count(near)*.4,name);
     near.computeBoundingBox();

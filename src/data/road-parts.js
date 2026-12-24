@@ -9,6 +9,7 @@
 //   steps        'sanctuary'  wide court stairs, laid by agrai-ascent.js
 //                'cartway'    steps beside a lane that stays passable for carts
 //                'climb'      contour steps of way-ascent.js, besides ordinary flights
+//                'gravel'     no steps: a cart street too narrow for a strip beside the ruts
 //                (none)       steps across the road, following its side slope
 //   stepWidth    how much of the width they take (m)
 //   treads       where the steps lie across the road (m from its middle)
@@ -30,7 +31,7 @@ const PARTS={
     openShoulder:{z:[-551,-294]}},
   peripatos:{lift:.108,mesh:1.5,surface:'beaten-earth',steps:'cartway',northBank:true,treads:[-1.86,-1.24,-.62],level:[
     {x:[-Infinity,-170],z:[-125,115],why:'graded for carts on both sides of the forecourt'}]},
-  street_of_marble_workers:{mesh:1.45,surface:'workshop',steps:'cartway',treads:[1.16,1.89],
+  street_of_marble_workers:{mesh:1.45,surface:'workshop',steps:'gravel',
     shoulder:{at:[[-444.6,-314.6],[-938.6,-421.5]],near:5.4,far:8.8,side:'right'},
     sparseStones:true,stones:[
       {at:[-489,-236.5],opposite:true,why:'the prison'},

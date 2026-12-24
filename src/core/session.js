@@ -4,7 +4,7 @@
 const PHASES=['loading','playable','ready'];
 
 export class Session {
-  constructor(){this.walker=null;this.interiors=null;this.measuring=false;this.auditing=null;this.phase='loading';this.leisure=false}
+  constructor(){this.walker=null;this.interiors=null;this.measuring=false;this.auditing=null;this.phase='loading';this.leisure=false;this.around=null}
   /** The opening only goes forward. */
   reach(phase){
     const to=PHASES.indexOf(phase);if(to<0)throw new Error('no such phase: '+phase);
@@ -15,6 +15,8 @@ export class Session {
   // time for work that would cost a walker his smooth step.
   get playable(){return this.phase!=='loading'}
   get ready(){return this.phase==='ready'}
+  /** Everything that can be seen from where the walker stands is there. A dark screen may open. */
+  get near(){return this.ready||Boolean(this.around?.())}
   get walking(){return Boolean(this.walker?.active)}
 }
 export const session=new Session();

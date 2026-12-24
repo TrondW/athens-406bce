@@ -18,7 +18,8 @@
 // who: see folk-wardrobe.js. name is what the player is shown.
 const extra=(seed,sex,age,more={})=>({name:sex==='women'?'A woman':'A man',who:{seed,sex,age,...more}});
 export const people={
-  lykos:{name:'Lykos',who:{seed:41,sex:'men',age:'youth',head:'C',dress:'tunic',cloth:0x9c9078,border:0x8a7f68,pattern:0,skin:[.36,.165,.085],hair:0x33241a,shod:true,tall:.975}},
+  // What he looks like stands in src/living/lykos.js, for him who walks and for him who sits in a scene.
+  lykos:{name:'Lykos',who:{seed:41,sex:'men',age:'youth'}},
   'zea-woman':{name:'A woman on the beach',who:{seed:143,sex:'women',age:'adult',cloth:0x3f3a35,border:0x8a7350,cap:true}},
   'women-1':extra(88,'women','elder',{cloth:0x5d6a5a,border:0xcfc4a2}),
   'women-2':extra(211,'women','adult',{cloth:0x93402c,border:0xe0cfa4}),

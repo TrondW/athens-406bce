@@ -233,6 +233,8 @@ function masonry(parts,random,a,b,bottom,top,stone='blue-limestone',depth=.47){
       }
       if(j===courses-1)block(m,(left+right+skew+offset)/2,h-.017,0,
         right+offset-left-skew,.041,depth-.038,k);
+      // The free end of a wall shows the heads of its stones, not the fill.
+      for(const [end,at] of [[i===1,-1],[i===count,1]])if(end)block(m,at*(length/2-.004),(y0+y1)/2,0,.034,y1-y0-.026,depth-.03,.95*k,.006);
       left=right;skew=offset;
     }
   }
@@ -254,6 +256,8 @@ function building(parts,b,ground,random){
   for(const side of [-1,1]){
     const x=side*hi;
     masonry(parts,random,at(x-side*.19,-D+.1),at(x-side*.19,D-.1),bottom,floor+plinth,masonryStone,.38);
+    // Toward the slope the socle climbs by courses, a thumb proud of the plaster and of the same stones.
+    if(home)for(const [far,up] of [[2.5,0],[1.4,.5]])masonry(parts,random,at(x-side*.155,-D+.1),at(x-side*.155,-D+far),floor+plinth+up-.02,floor+plinth+up+.5,masonryStone,.4);
   }
   for(const [i,j] of [[lo,door-opening/2],[door+opening/2,hi]])
     masonry(parts,random,at(i,D-.19),at(j,D-.19),bottom,floor+plinth,masonryStone,.38);
@@ -263,8 +267,6 @@ function building(parts,b,ground,random){
   // cutting and the surviving web at each return are conjectural.
   const plinthBack=home?1.61:plinth;
   block(base,0,(bottom-floor+plinthBack)/2,-D+.205,w,plinthBack+floor-bottom,.44,.97,.037);
-  if(home)for(const side of [-1,1])for(let j=0;j<3;j++)
-    block(base,side*(hi-.16),(.47+1.68-j*.36)/2,-D+.45+j*.83,.4,1.21-j*.36,.856,.89+.13*random(),.047);
   block(render,0,(h+plinthBack)/2,-D+.197,w,h-plinthBack+.04,.386);
   for(const side of [-1,1])block(render,side*(hi-.183),(h+plinth)/2,0,.366,h-plinth+.035,d-.73);
   for(const [i,j] of [[lo,door-opening/2],[door+opening/2,hi]])
@@ -372,7 +374,9 @@ function furnishHomes(group,id,ground){
     const half=.2,colour=['red','white','ochre','blue','plain','red','ochre','white'][i],rank=[2,1,2,2,1,1,2,1][i],{h}=b,W=w/2-.4;
     const paint=paintHouse('hill-home-'+i,[
       ...[-1,1].map(k=>({a:[k*(w/2-.19),-D],b:[k*(w/2-.19),D],half,top:h,sides:[k]})),
-      {a:[-w/2,D-.19],b:[w/2,D-.19],half,top:h,openings:[[door+w/2,opening+.1,2.08]],sides:[-1]}],()=>EARTH,()=>({id:'room',rank,colour}),
+      {a:[-w/2,D-.19],b:[w/2,D-.19],half,top:h,openings:[[door+w/2,opening+.1,2.08]],sides:[-1]}],()=>EARTH,
+      // Only what lies between the walls: beyond their ends the paint would show on the street.
+      (u,v)=>Math.abs(u)<w/2&&Math.abs(v)<D?{id:'room',rank,colour}:undefined,
       {gables:[1,-1].map(k=>({n:[0,-k],a:[k*W,k*(D-.03)],b:[-k*W,k*(D-.03)],foot:h-.02,gable:[[0,0],[2*W,0],[W,W*.247+.06]]}))});
     if(paint)inside.add(paint);
     for(const mesh of [...inside.children]){

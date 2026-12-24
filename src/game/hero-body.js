@@ -9,12 +9,13 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {loadDress,clothMaterial,swapHead,hairMaterial,strandPicture,paintHead} from '../living/greek-dress.js';
 import {skinLight} from '../living/skin-light.js';
 import {skinnedEyes,eyeDisc,crowdEyes} from '../living/eyes.js';
+import {LYKOS} from '../living/lykos.js';
 import {Pose} from './hero-pose.js';
 import {Skirt} from './hero-skirt.js';
 
 const base='/external_assets/people-web/',HEM=.62,WAIST=1.0,CALM={};
 
-export async function loadHeroBody({head:face='man_c',beard=.55,hair=0x4a2f1c,wool=0xb9ab8b,border=null,skin=[.90,.81,.73],height=.955}={}){
+export async function loadHeroBody({head:face=LYKOS.head,beard=LYKOS.beard,hair=LYKOS.hair,wool=LYKOS.wool,border=LYKOS.border,skin=LYKOS.skin,height=LYKOS.height}={}){
   const loader=new GLTFLoader(),get=n=>loader.loadAsync(`${base}${n}.glb`),textures=new T.TextureLoader();
   const picture=async(n,flip)=>{const t=await textures.loadAsync(`${base}${n}.png`);t.flipY=flip;t.anisotropy=8;t.needsUpdate=true;return t};
   const locksOf=face==='man_c'?'man_c':'man_a';

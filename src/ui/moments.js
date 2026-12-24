@@ -80,8 +80,11 @@ export class Moments{
     if(his)c.put(horse?{id:'horse',kind:'horse',text:his,name:'',act:()=>w.hero.act()}:{id:'climb',kind:'climb',sign:'ladder',text:his,name:'',act:()=>w.hero.act()},/ stand$/.test(his)?1.1:.45);
     if(w.hero?.horse?.ridden)return;
     xp.game?.offers((at,r,make,bias,round)=>c.see(at,r,()=>{const o=make();if(!o||walled(xp,o,at))return null;o.kind='game';return o},bias,round));
+    if(!xp.game?.on)xp.herms?.offers((at,r,make,bias)=>c.see(at,r,()=>({...make(),kind:'game'}),bias));
     const learning=!xp.hint.hidden;
-    for(const o of objects)c.see(o.at,o.reach,()=>({id:'object:'+o.id,kind:'object',text:'Look closely',title:o.name,name:'',act:()=>this.openObject(o)}));
+    // At arm's length the hand goes to the stone; its older card is for a look from further off.
+    const hand=xp.herms?.within(x,z);
+    for(const o of objects)if(!(hand&&o.id==='herm'))c.see(o.at,o.reach,()=>({id:'object:'+o.id,kind:'object',text:'Look closely',title:o.name,name:'',act:()=>this.openObject(o)}));
     if(!learning)for(const b of seats())if(Math.abs(b.x-x)<2.8&&Math.abs(b.z-z)<2.8)c.see([b.x,b.z],2.3,()=>({id:'seat:'+b.x+b.z,kind:'seat',text:'Sit down',name:'',act:()=>this.sit(b)}),-.15);
     if(!learning)for(const o of outlooks){const r=Math.hypot(o.at[0]-x,o.at[1]-z);if(r<o.r)c.put({id:'view:'+o.id,kind:'view',text:'Look at the view',name:'',act:()=>this.show(o)},1.5)}
     const t=this.target=w.getLookTarget();

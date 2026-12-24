@@ -17,9 +17,10 @@ import {courtGrade} from '../arch/civic-courts.js';
 import {MONUMENTS_406BCE} from '../data/monuments_406bce.js';
 import {bearingToRotY} from '../geo/enu.js';
 import {declareRole} from '../core/roles.js';
+import {eastGifts} from '../data/summit-east.js';
 
 // Middle of the base, quarter turn of its front (0 looks south), size of the
-// top course and height. `s` scales the figures.
+// top course and height. `s` scales the figures; `model` borrows another's.
 export const gifts=[
   // North of the way, on the left as one enters, before the gate (Hdt. 5.77).
   {name:'quadriga',pos:[-165.6,-34.6],yaw:-1.30,w:3.3,d:4.5,h:1.15,s:1.12,text:'ΔΕΣΜΟΙΕΝΑΧΛΥΟΕΝΤΙΣΙΔΕΡΕΟΙΕΣΒΕΣΑΝΗΥΒΡΙΝ'},
@@ -42,10 +43,9 @@ export const gifts=[
   {name:'phrixos',pos:[-16.2,-20.6],yaw:2.92,w:2.5,d:1.15,h:.60,s:.95},
   {name:'ox',pos:[-8.4,-22.3],yaw:1.35,w:1.05,d:2.0,h:.85,s:1.05,text:'ΗΕΒΟΛΕΗΕΕΧΣΑΡΕΙΟΠΑΓΟ'},
   {name:'prokne',pos:[-.2,-24.2],yaw:2.9,w:1.25,d:1.05,h:.80,text:'ΑΛΚΑΜΕΝΕΣΑΝΕΘΕΚΕΝ'},
-  // Opposite the temple front, and on the way back (Paus. 1.24.8, 1.25.1).
-  // Apollo stands beside the walk to the east door, not in the middle of it.
-  {name:'apollo',pos:[42.6,-18.0],yaw:-1.5,w:1.8,d:1.1,h:.85},
-  {name:'anakreon',pos:[26.6,-24.6],yaw:2.3,w:1.0,d:1.0,h:.80,text:'ΑΝΑΚΡΕΟΝΤΕΙΟΣ'},
+  // By the corner of the temple and opposite its front: the chariot of
+  // Pronapes, Apollo, Xanthippos and Anakreon.
+  ...eastGifts,
   // "By the temple of Athena, large bronze figures of men facing one another
   // for a fight" (Paus. 1.27.4).
   {name:'fighters',pos:[-1.5,-70.6],yaw:0,w:4.9,d:1.75,h:.60,s:1.2},
@@ -125,6 +125,25 @@ const rows=[
 // The terrace beside the Erechtheion is paved; there the beds lie under the flags.
 const frame=erechtheionFrame(),{court:precinct}=erechtheionPlan();
 const underPaving=(x,z,r)=>{const [u,v]=frame.local(x,z);return u>precinct.terrace-.5-r&&v>precinct.gate-.6-r&&v<15.2+r};
+// A block of the bed: rubbed edges and broken corners, its foot in the rock.
+function bedBlock({len,w,tilt:[a,b]},rng){
+  const ring=[],P=[],ix=[],cut=()=>rng.chance(.3)?rng.range(.07,.17):rng.range(.012,.04);
+  for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+    const p=cut(),q=cut(),x=i*len/2,z=j*w/2,A=[x,z-j*q],B=[x-i*p,z],mid=[x-i*p*.38,z-j*q*.38];
+    ring.push(...(i*j>0?[A,mid,B]:[B,mid,A]));
+    // A nick somewhere along the edge that follows.
+    const t=rng.range(.3,.7),d=rng.range(.004,.03);
+    ring.push(j<0&&i<0||j>0&&i>0?[i<0?-len/2+t*len:len/2-t*len,j*(w/2-d)]:[i*(len/2-d),j<0?-w/2+t*w:w/2-t*w]);
+  }
+  const n=ring.length,top=(x,z,d)=>a*x*2/len+b*z*2/w-d;
+  P.push(0,top(0,0,.004),0);
+  for(const [x,z] of ring){const k=1-.022/Math.hypot(x,z);P.push(x*k,top(x*k,z*k,rng.range(0,.006)),z*k)}
+  for(const [x,z] of ring)P.push(x,top(x,z,rng.range(.014,.024)),z);
+  for(const [x,z] of ring)P.push(x,-.5,z);
+  for(let i=0;i<n;i++){const j=(i+1)%n;ix.push(0,1+j,1+i);for(const r of [1,1+n])ix.push(r+i,r+j,r+n+i,r+j,r+n+j,r+n+i)}
+  const g=new BufferGeometry();g.setAttribute('position',new BufferAttribute(new Float32Array(P),3));g.setIndex(ix);
+  const flat=g.toNonIndexed();flat.computeVertexNormals();return flat;
+}
 export function oldTempleBlocks(ground,blocked=()=>false){
   const rng=new RNG('old temple'),out=[];
   for(const {a,b,off,w,keep} of rows){
@@ -137,7 +156,14 @@ export function oldTempleBlocks(ground,blocked=()=>false){
       if(run>keep||s>l||blocked(x,z,Math.max(len,w)/2)||underPaving(x,z,Math.max(len,w)/2))continue;
       const h=[[0,0],[len/2,0],[-len/2,0]].map(([p])=>ground(x+u[0]*p,z+u[1]*p)),lo=Math.min(...h),hi=Math.max(...h);
       if(hi-lo>.16)continue;
-      out.push({x,z,y:hi+rng.range(.012,.05),yaw:Math.atan2(-u[1],u[0])+rng.range(-.03,.03),len,w:w*rng.range(.94,1.02),blue:off===0&&w>.9});
+      const reveal=rng.range(.012,.05),yaw=Math.atan2(-u[1],u[0])+rng.range(-.03,.03),wide=w*rng.range(.94,1.02);
+      // The bed was cut for the block: it leans with the rock, but no more than
+      // the eye takes for level, and shows the same low edge on every side.
+      const c=Math.cos(yaw),s0=Math.sin(yaw),at=(p,q)=>ground(x+c*p*len/2+s0*q*wide/2,z-s0*p*len/2+c*q*wide/2),
+        pts=[-1,0,1].flatMap(p=>[-1,0,1].map(q=>[p,q,at(p,q)])),slope=k=>pts.reduce((t,v)=>t+v[k]*v[2],0)/6,
+        lean=(k,half)=>Math.max(-.035*half,Math.min(.035*half,slope(k))),tilt=[lean(0,len/2),lean(1,wide/2)],over=pts.map(([p,q,y])=>y-tilt[0]*p-tilt[1]*q);
+      if(Math.max(...over)-Math.min(...over)>.085)continue;
+      out.push({x,z,y:Math.max(...over)+reveal*.7,yaw,len,w:wide,tilt,blue:off===0&&w>.9});
     }
   }
   return out;
@@ -277,12 +303,12 @@ export function createSummitGifts({root,ground,collisionWorld}){
   add('inscribed-stones',inscribedStones(ground),deeds);
   const free=(x,z,r)=>!!collisionWorld?.resolveCapsule(x,z,ground(x,z),r*.8).hitTag;
   const k=kit('old temple beds');
-  for(const b of oldTempleBlocks(ground,free))k.add(new BoxGeometry(b.len,.5,b.w),b.blue?[.235,.235,.24]:poros,[b.x,b.y-.25,b.z],[0,b.yaw,0],1,.2);
+  for(const b of oldTempleBlocks(ground,free))k.add(bedBlock(b,k.rng),b.blue?[.235,.235,.24]:poros,[b.x,b.y,b.z],[0,b.yaw,0],1,.2);
   const beds=add('old-temple-beds',k.done(),stone,false);
   const placed=[];
   const load=typeof fetch==='undefined'?Promise.resolve():fetch(new URL('../data/summit-gifts.bin',import.meta.url)).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>{
     const models=readGifts(b);
-    for(const o of gifts){const m=models[o.name],mesh=add('gift-'+o.name,m.far,stone);mesh.position.set(o.pos[0],o.top-.006,o.pos[1]);mesh.rotation.y=o.yaw;mesh.scale.setScalar(o.s??1);
+    for(const o of gifts){const m=models[o.model??o.name],mesh=add('gift-'+o.name,m.far,stone);mesh.position.set(o.pos[0],o.top-.006,o.pos[1]);mesh.rotation.y=o.yaw;mesh.scale.setScalar(o.s??1);
       mesh.visible=false;placed.push({mesh,near:m.near,far:m.far,x:o.pos[0],z:o.pos[1]})}
     const {near,far}=models.zeusOx,{pos,yaw}=zeusYard.ox,ox=add('zeus-ox',far,stone);
     ox.position.set(pos[0],courtGrade(polieus,ground).floor+.03,pos[1]);ox.rotation.y=yaw+Math.PI;ox.visible=false;

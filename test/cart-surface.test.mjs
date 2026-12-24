@@ -20,7 +20,7 @@ test('the stair flights and theatre apron leave both wagon tracks on the graded 
   const {walkableHeightAt:walk}=buildAthensCrowds(null,{roads},{people:false});
   const cart=new Group(),point=new Vector3();
   // A clear carriageway alone would also pass if all stairs disappeared.
-  // Follow the pedestrian strip on each of the six longer climbs.
+  // Follow the pedestrian strip on each of the longer climbs.
   const stair=agoraSurface(roads,(x,z)=>atticaGround(x,z)-.32,['athens-steep-road-stairs-mesh']);
   // The Odeion detour is upstream of the theatre apron and west flight.
   // Anchor these runs to the same world positions on the unchanged tail.
@@ -29,7 +29,8 @@ test('the stair flights and theatre apron leave both wagon tracks on the graded 
   // The workshop street's far end now turns to the Peiraic Gate (D34), beyond both flights.
   for(const [roadId,lane,runs] of [
     ['peripatos',-1.5,[[409,430]]],
-    ['street_of_marble_workers',1.54,[[405.4,414.4],[609.4,682.4]]],
+    // The workshop street has none: its strip was 73 cm wide, with a gap to the
+    // kerb on one side and the rut on the other (B140). It climbs as gravel.
     ['acharnian_road',-2.79,[[30,46]]],
   ]){
     const pre=cartPath(ANCIENT_ROADS.find(r=>r.id===roadId));

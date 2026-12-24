@@ -351,6 +351,7 @@ export function* raise({stage=0,choice='workshop',placed=[],ground=()=>0,buildin
     const [kind,x,z,turn,options]=t.at;
     if(kind==='vase')pots.push([t.pot[0],x,.04,z,turn,t.pot[1]]);
     else if(kind==='herm'){if(bare)root.userData.herm=[x,z,turn];else root.add(herm(x,z,turn))}
+    else if(kind==='hermlet'){const p=parts.pottery;boxC(p,x,.46,z,.10,.03,.09,.004,tone(1.1));boxC(p,x,.565,z,.066,.18,.056,.004,tone(1.0));boxC(p,x,.61,z,.11,.02,.022,.003,tone(1.0));p.push().translate(x,.655,z);lathe(p,[[.016,0],[.034,.018],[.037,.04],[.024,.066],[0,.074]],10,tone(1.05));p.pop()}
     else if(kind==='wreath')climb(root,'myrtle','cushion',[place(P-.25,-5.62,0,.17,1.72,.17,.07)]);
     else goods.push([kind,x,z,turn,options]);
   }

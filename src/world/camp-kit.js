@@ -41,8 +41,10 @@ export function cloths(seed){
 
 const basket=(k,x,z,r,h,fill)=>k.basket(r,h,willow,[x,0,z],fill?{fill,lump:.045}:{});
 function jar(k,x,y,z,h,c=clay){const r=h*.27;k.turn([[0,0],[r*.42,0],[r*.5,h*.04],[r*.95,h*.36],[r,h*.55],[r*.62,h*.76],[r*.36,h*.84],[r*.38,h*.95],[r*.5,h],[r*.4,h],[r*.28,h*.86]],c,[x,y,z],[],14);for(const s of [-1,1])k.cord([[x+s*r*.36,y+h*.92,z],[x+s*r*.92,y+h*.88,z],[x+s*r*.86,y+h*.66,z]],h*.022,c,6,4)}
-// A big storage cask on its side, with a family's bedding in the mouth.
-function cask(k,x,z,yaw,c=[.42,.21,.105]){
+// A big storage jar (pithos) of fired clay on its side, with a family's bedding
+// in the mouth. Its colour keeps the ratio of the potter's clay, which is how
+// the kit knows what it is made of.
+function cask(k,x,z,yaw,c=[.42,.183,.085]){
   const g=(pr,col)=>k.turn(pr,col,[x+Math.sin(yaw)*-.72,.60,z-Math.cos(yaw)*.72],[Math.PI/2,0,-yaw],26);
   g([[0,0],[.16,.01],[.36,.14],[.56,.42],[.62,.72],[.56,1.02],[.43,1.24],[.40,1.30],[.48,1.34],[.49,1.40],[.42,1.41]],c);g([[.42,1.41],[.36,1.28],[.50,1.0],[.55,.72],[.48,.4],[0,.15]],c.map(v=>v*.35));
   for(const b of [.40,.95])g([[.555+(b>.5?.02:0),b],[.60+(b>.5?.01:0),b+.03],[.56+(b>.5?.01:0),b+.06]],c.map(v=>v*1.1));

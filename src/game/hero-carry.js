@@ -1,4 +1,5 @@
-// What he carries in both hands before him: a pot of live coals, a lump of clay.
+// What he carries in both hands before him: a pot of live coals, a lump of clay, a
+// jar of oil.
 // It is drawn over whatever his legs are doing. `carry` (hero.bending) bends him
 // round it: turn -1 to 1, his back to his right or left; bow 0 to 1, his face
 // down to it.
@@ -6,7 +7,7 @@ import {Quaternion,Vector3} from 'three';
 import {axes} from './hero-pose.js';
 const {X,Y}=axes,_i=new Quaternion(),_q=new Quaternion(),_g=new Vector3(),_f=new Vector3(),_t=new Vector3(),_e=new Vector3(),BACK=['Spine','Spine1','Spine2'];
 /** Half the width between the palms, how high and how far before the breast. */
-export const bothHands={coals:{wide:.112,up:-.17,out:.34},lump:{wide:.088,up:-.26,out:.25}};
+export const bothHands={coals:{wide:.112,up:-.17,out:.34},lump:{wide:.088,up:-.26,out:.25},oil:{wide:.140,up:-.21,out:.29}};
 export function carryBoth(pose,mesh,carry){
   const k=bothHands[mesh.userData.load]??bothHands.coals,turn=carry?.turn??0,bow=carry?.bow??0;
   // His shoulders go round, his eyes stay more or less on the way.

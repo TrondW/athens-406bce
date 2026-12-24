@@ -13,6 +13,8 @@ import {say} from '../life/money.js';
 import {cue} from '../life/hud/cues.js';
 import {papyrus,signMark} from './papyrus.js';
 import {session} from '../core/session.js';
+import {hermSign,walkerSign} from '../life/herms/sign.js';
+import {called} from '../life/herms/found.js';
 import {SmallMap} from './small-map.js';
 import {heightAt,SEA_LEVEL} from '../world/athens_heightfield.js';
 import {THEMISTOCLEAN_WALL_RING,HISTORIC_GATES,LONG_WALLS,ANCIENT_ROADS,roadTrace,ANCIENT_STREAMS} from '../city/athens_master_plan.js';
@@ -83,6 +85,7 @@ const gates=Object.values(HISTORIC_GATES).map(k=>{
   return {id:'gate-'+k.id,kind:'gate',name:k.name.replace(/ *\(.*\)/,''),at:[x,z],r:40,line:'A gate in the city wall.',view:[...at,Math.atan2(at[0]-x,at[1]-z),.02]};
 });
 
+const CROWD=30;
 export class Atlas extends AthensMapOverlay{
   constructor(options){super(options);this.xp=null;this.houses=options.houses??[];this.memory=new MapMemory()}
   get game(){return this.xp?.game?.on?this.xp.game:null}
@@ -130,11 +133,12 @@ export class Atlas extends AthensMapOverlay{
     do{if(work.next().done){this.pictures=all;this.work=null;return true}}while(finish||performance.now()<end);return false;
   }
   setOpen(open){
+    if(!open&&this.xp?.herms?.trip)return;
     const was=this.isOpen;this.isOpen=!!open;
     if(!this.isOpen&&this.inAtlas)this.showAtlas(false);
     this.study.style.display='none';this.sheet.hidden=!this.isOpen;
     if(this.isOpen&&!was){
-      this.dirty=true;this.sheet.classList.toggle('his',!!this.game);this._small();this._list();if(this._lastPlayerPos)this._frame();
+      this.dirty=true;this.sheet.classList.toggle('his',!!this.game);this._small();this.hermWord=this.xp?.herms?.lesson()??'';this._list();if(this._lastPlayerPos)this._frame();
       const now=this.items.find(p=>p.now);if(this.game&&now&&!this.selected){this.select(now,false)}else if(!this.selected)this.card.hidden=true;
       this._foot();cue(this.xp?.audio,'papyrus');this.xp?.walker.releasePointerLock?.();
     }
@@ -151,6 +155,7 @@ export class Atlas extends AthensMapOverlay{
   }
   /** Keys while the map is open. True when the key was meant for it. */
   key(e){
+    if(this.xp?.herms?.trip){e.preventDefault?.();return true}
     if(this.inAtlas||e.metaKey||e.ctrlKey||e.target?.tagName==='INPUT')return false;const c=meaning(e.code);
     if(/^(Arrow(Up|Down|Left|Right)|Key[WASD])$/.test(c)){this.held.add(c);this.goal=null;e.preventDefault?.();return true}
     const k={Equal:.75,NumpadAdd:.75,Minus:1.33,NumpadSubtract:1.33}[c];if(k){this._zoom(k,this._cx(),this._cy());e.preventDefault?.();return true}
@@ -163,6 +168,7 @@ export class Atlas extends AthensMapOverlay{
     return false;
   }
   pad(act){
+    if(this.xp?.herms?.trip)return true;
     if(this.inAtlas)return false;
     // While the stick moves the sheet it does not also turn the list.
     if((act==='map_next'||act==='map_prev')&&this.stick)return true;
@@ -170,6 +176,7 @@ export class Atlas extends AthensMapOverlay{
   }
   // Held keys and the sticks move the sheet, every frame.
   _steer(dt){
+    if(this.xp?.herms?.trip)return;
     const H=this.held,on=(a,b)=>(H.has(a)||H.has(b)?1:0);let x=on('ArrowRight','KeyD')-on('ArrowLeft','KeyA'),z=on('ArrowDown','KeyS')-on('ArrowUp','KeyW'),k=0;this.stick=false;
     if(this.xp?.walker.activeInputDevice==='gamepad')for(const p of navigator.getGamepads?.()??[]){
       if(!p?.connected)continue;const a=p.axes[0]??0,b=p.axes[1]??0;if(Math.hypot(a,b)>.22){x+=a;z+=b;this.stick=true}
@@ -186,6 +193,11 @@ export class Atlas extends AthensMapOverlay{
   _frame(){const {x,z}=this._lastPlayerPos;if(this.game){this.view={x,z,span:x<-5200?1700:1500};return}
     this.view=x<-5200?{...port}:Math.hypot(x+200,z+190)>1100?{x,z,span:2600}:{...city}}
   _here(){const p=this._lastPlayerPos;if(p)this._show({x:p.x,z:p.z,span:620})}
+  /** Several herms in one place on the sheet: come so close that each stands alone. */
+  _closer(m){
+    const all=[m.p,...m.more];let d=1e9;for(const a of all)for(const b of all)if(a!==b)d=Math.min(d,Math.hypot(a.at[0]-b.at[0],a.at[1]-b.at[1]));
+    const mid=i=>all.reduce((t,p)=>t+p.at[i],0)/all.length;this._show({x:mid(0),z:mid(1),span:clamp(Math.min(this.view.span*.6,this._w()*d/(CROWD+16)),160,16000)});cue(this.xp?.audio,'papyrus');
+  }
   _show(v){this.goal={...v};this.dirty=true}
 
   _list(){
@@ -197,6 +209,8 @@ export class Atlas extends AthensMapOverlay{
     const known=visitable.filter(p=>this.heard(p)),ways=G?this.memory.routes:[];
     this.list.replaceChildren(...part('What there is to do',this._errands(),p=>h('i.errand'+(p.now?'.now':''),{'aria-hidden':'true'})),
       ...part('His own',this._life(),p=>h('i.'+(p.kind==='home'?'home':'who'),{'aria-hidden':'true'})),
+      ...(this.hermWord?[h('p.told',{role:'status'},this.hermWord)]:[]),
+      ...part(G?'Herms he knows':'Herms you know',this.xp?.herms?.signs()??[],p=>h('i.herm'+(p.told?'.told':''),{role:'img','aria-label':p.told?'Said to be here':'Greeted'})),
       ...part(G?'His marks':'Your marks',this._notes(),()=>h('i.slip',{'aria-hidden':'true'})),
       h('button.plain.write',{onclick:()=>{const p=this._lastPlayerPos;if(p)this._write(p.x,p.z)}},'Make a mark where '+(G?'he stands':'you stand')),
       ...(ways.length?[h('h3',null,'As it was told to him'),...ways.slice().reverse().map(r=>h('p.told',null,h('strong',null,r.name),r.past.length?'Past '+r.past.join(', then ')+'.':'No turning worth a name.'))]:[]),
@@ -274,6 +288,7 @@ const G=this.game,Q=G.quests,now=new Set(Q.active().map(q=>Q.step(q)?.task));thi
   }
   _chosen(){
     const p=this.selected;if(!p){this.card.hidden=true;return}
+    if(p.kind==='herm')return this._herm(p);
     const G=this.game,me=this._lastPlayerPos,near=me&&Math.hypot(p.at[0]-me.x,p.at[1]-me.z)<45,ways=this._ways(p),no=ways[0]?.no,slot=G?.life.s.slot??0;
     const landing=ways[0]?.to,way=!near&&(G||p.view&&p.greek),hours=p.kind==='gate'?(G&&G.life.open&&G.life.pressure!=='off'&&shut(this.xp.getHour(),slot)?'Shut now. It opens at first light.':'Open from first light until dark.'):'';
     this.card.replaceChildren(p.greek?h('small',{lang:'el'},p.greek):p.title?h('small',null,p.title):'',h('h2',null,p.name),h('p',null,p.line??''),hours?h('p',null,hours):'',
@@ -283,6 +298,15 @@ const G=this.game,Q=G.quests,now=new Set(Q.active().map(q=>Q.step(q)?.task));thi
         way&&this.xp&&h('button'+(ways.length&&!no||!G?'':'.primary'),{onclick:()=>this._way(p)},G?'Ask the way':'Show me the way'),
         p.kind==='note'&&h('button',{onclick:()=>{this.memory.strike(p.note);this.selected=null;this._list();this.dirty=true}},'Rub it out')));
     this.card.hidden=false;
+  }
+  // A herm he has greeted: from here he can go back to it. What it costs is said first.
+  _herm(p){
+    const H=this.xp.herms,o=p.herm,no=!p.told&&H.why(o),far=h('p.far',null,p.told?'':no||'Which way, then? Let me see.');
+    const go=!p.told&&h('button.primary',{'aria-disabled':no?'true':null,onclick:()=>{const w=H.why(o);if(w){far.textContent=w;cue(this.xp.audio,'touch')}else H.go(o)}},'Go to '+called(o));
+    this.card.replaceChildren(h('small',{lang:'el'},p.greek),h('h2',null,p.name),h(p.told?'p':'p.cut',null,p.line),far,h('div.row',null,go,this.game&&h('button'+(p.told?'.primary':''),{onclick:()=>this._way({at:p.at})},'Ask the way')));
+    this.card.hidden=false;if(p.told||no)return;
+    const say=()=>{const w=H.plan(o);if(!w||this.selected?.id!==p.id)return;const all=H.words(w);far.textContent=all[0];if(all[1])far.after(h('p.late',null,all[1]));if(w.here)go.setAttribute('aria-disabled','true');else go.textContent=w.to===o?'Go to '+called(o):'Go as far as '+(w.bar.herm?.name??w.bar.name);this.dirty=true};
+    H.onplan=say;say();
   }
   _way(p){
     const G=this.game;this.setOpen(false);if(!G)return this.xp.guideTo(p);
@@ -317,6 +341,7 @@ const G=this.game,Q=G.quests,now=new Set(Q.active().map(q=>Q.step(q)?.task));thi
   confirmSelection(){
     if(this.inAtlas)return;
     const p=this.selected;if(!p)return null;
+    if(p.kind==='herm'){if(p.told)this._way({at:p.at});else this.card.querySelector('button.primary')?.click();return p}
     if(this.game){
       const w=this._ways(p)[0];if(!w)this._way(p);else if(!w.no)this._go(p,w);return p;
     }
@@ -351,6 +376,8 @@ const G=this.game,Q=G.quests,now=new Set(Q.active().map(q=>Q.step(q)?.task));thi
       if(!on.delete(e.pointerId)||moved>5||on.size)return;
       const hit=this.marks?.map(m=>({m,d:Math.hypot(m.u-e.clientX,m.v-e.clientY)})).sort((a,c)=>a.d-c.d)[0];
       const label=this.boxes?.find(k=>k.p&&e.clientX>=k.a&&e.clientX<=k.b&&e.clientY>=k.c&&e.clientY<=k.d);
+      const group=label?this.marks.find(m=>m.p===label.p):hit?.d<22?hit.m:null;
+      if(group?.more)return this._closer(group);
       if(label||hit?.d<22)this.select((label??hit.m).p,false);else this._choosePoint(...this._toWorld(e.clientX,e.clientY));
     };
     b.addEventListener('pointerup',up);b.addEventListener('pointercancel',e=>on.delete(e.pointerId));
@@ -402,7 +429,7 @@ const G=this.game,Q=G.quests,now=new Set(Q.active().map(q=>Q.step(q)?.task));thi
   // Names that follow the water and the walls rather than mark a point.
   /** Everything that has a place on the sheet, the most wanted first. */
   _order(){
-    const me=this.selected?.id,rank=p=>p.id===me?99:p.now?60:p.kind==='home'?55:p.kind==='person'||p.kind==='seller'?-1:p.kind?40:chief.includes(p.id)?20-chief.indexOf(p.id):0;
+    const me=this.selected?.id,rank=p=>p.id===me?99:p.now?60:p.kind==='home'?55:p.kind==='person'||p.kind==='seller'?-1:p.kind==='herm'?(p.told?2:30):p.kind?40:chief.includes(p.id)?20-chief.indexOf(p.id):0;
     return this.items.filter(p=>p.kind!=='gate').sort((a,b)=>rank(b)-rank(a));
   }
   // The width of a name, measured once for each size.
@@ -540,6 +567,10 @@ const G=this.game,Q=G.quests,now=new Set(Q.active().map(q=>Q.step(q)?.task));thi
     const seen=(x,z,m=40)=>{const u=X(x),w=Y(z);return u>-m&&u<W+m&&w>-m&&w<H+m},line=(pts,colour,width)=>{g.beginPath();pts.forEach(([x,z],i)=>i?g.lineTo(X(x),Y(z)):g.moveTo(X(x),Y(z)));g.strokeStyle=colour;g.lineWidth=width;g.stroke()};
     if(this.game)for(const t of this.memory.routes){g.setLineDash([2,9]);line(t.pts,'#5a4430',2.4);g.setLineDash([])}
     const tour=(this.game?.trail??this.xp?.trail)?.points;if(tour){g.setLineDash([1,7]);line(tour,'#1f5a63',4);g.setLineDash([])}
+    // The way back to a herm: thin while he thinks about it, and drawn out as he goes.
+    const trip=this.xp?.herms?.trip,back=trip?.p??(this.selected?.kind==='herm'&&!this.selected.told?this.xp.herms.found:null);
+    if(back){g.setLineDash([2,6]);line(back.pts,'#fff8e6',5);line(back.pts,'#7a2b16',2);g.setLineDash([])}
+    if(trip?.jumped){const i=trip.p.line.p.i,gone=[...back.pts.slice(0,i),[trip.at.x,trip.at.z]];line(gone,'#fff8e6',6);line(gone,'#b4492f',3)}
     // Names: the chosen one first, then the rest wherever there is room.
     // The zoom buttons keep their corner.
     const z=this.corner??=this.zoomEl.getBoundingClientRect(),boxes=this.boxes=[{a:z.left-8,b:W,c:z.top-8,d:z.bottom+30},...(innerWidth>820?[{a:W-260,b:W,c:H-58,d:H}]:[])];this.marks=[];
@@ -551,16 +582,20 @@ const G=this.game,Q=G.quests,now=new Set(Q.active().map(q=>Q.step(q)?.task));thi
     this._names(g,s,X,Y,words,boxes);
     const order=this.order??=this._order();
     for(const p of order){
-      if(!seen(...p.at))continue;const u=X(p.at[0]),w=Y(p.at[1]);this.marks.push({p,u,v:w});boxes.push({dot:true,firm:p.kind==='errand'||p.kind==='home',a:u-8,b:u+8,c:w-8,d:w+8});
+      if(!seen(...p.at))continue;const u=X(p.at[0]),w=Y(p.at[1]);
+      // Herms that would stand on each other's feet stand as one, until he comes closer.
+      if(p.kind==='herm'){const m=this.marks.find(m=>m.p.kind==='herm'&&Math.hypot(m.u-u,m.v-w)<CROWD);if(m){m.more||boxes.push({firm:true,a:m.u+8,b:m.u+18,c:m.v-15,d:m.v+10});(m.more??=[]).push(p);continue}}
+      this.marks.push({p,u,v:w});const tall=p.kind==='herm';boxes.push({dot:true,firm:p.kind==='errand'||p.kind==='home'||tall,a:u-8,b:u+8,c:w-(tall?13:8),d:w+(tall?12:8)});
     }
     // For eyes that do not tell red from green: ink and paper, and one blue.
     const safe=!!this.xp?.settings.safe,red=safe?'#111':'#b4492f',sea=safe?'#1d4f91':'#1f5a63',pale=safe?'#fff':'#e9cfa6';
-    for(const {p,u,v:w} of this.marks){
+    for(const {p,u,v:w,more} of this.marks){
       const me=p.id===this.selected?.id;
       if(p.kind&&p.kind!=='gate'){
         g.save();g.translate(u,w);g.lineWidth=2;
         if(p.kind==='errand'){const q=me||p.now?9:6.5;g.rotate(Math.PI/4);g.fillStyle=p.now||me?red:pale;g.strokeStyle='#fff8e6';g.fillRect(-q/1.4,-q/1.4,q*1.43,q*1.43);g.strokeStyle='#5a2413';g.strokeRect(-q/1.4,-q/1.4,q*1.43,q*1.43)}
         else if(p.kind==='home'){g.fillStyle=red;g.strokeStyle='#fff8e6';g.beginPath();g.moveTo(-9,0);g.lineTo(0,-9);g.lineTo(9,0);g.lineTo(6,0);g.lineTo(6,8);g.lineTo(-6,8);g.lineTo(-6,0);g.closePath();g.stroke();g.fill()}
+        else if(p.kind==='herm'){if(more)hermSign(g,8,-2,{told:false,k:.95});hermSign(g,0,0,{on:me,told:p.told,fill:red,k:me?1.25:1.05})}
         else if(p.kind==='person'||p.kind==='seller'){g.lineWidth=1.6;g.strokeStyle=g.fillStyle='#3b2a1c';g.beginPath();g.arc(0,-4,2.8,0,7);g.moveTo(-5,6);g.quadraticCurveTo(0,-4,5,6);me?g.fill():0;g.stroke()}
         else if(p.sign!=null)signMark(g,p.sign,0,0,me?1.2:1);
         else{g.rotate(-.1);g.fillStyle='#fffaf0';g.strokeStyle='#5d4e3f';g.lineWidth=1.4;g.beginPath();g.rect(-6,-7.5,12,15);g.fill();g.stroke();g.beginPath();for(const y of [-3.5,0,3.5]){g.moveTo(-3.5,y);g.lineTo(3.5,y)}g.stroke()}
@@ -568,9 +603,9 @@ const G=this.game,Q=G.quests,now=new Set(Q.active().map(q=>Q.step(q)?.task));thi
       }
       g.beginPath();g.arc(u,w,me?8:5,0,7);g.fillStyle=this._known(p)||me?sea:'#f7f0de';g.fill();g.lineWidth=2;g.strokeStyle=sea;g.stroke();
     }
-    for(const {p,u,v:w} of this.marks){
+    for(const {p,u,v:w,more} of this.marks){
       const me=p.id===this.selected?.id;if((p.kind==='person'||p.kind==='seller')&&!me&&s<.8)continue;
-      const size=(me?17:15)*words,name=p.kind==='errand'&&!me?p.title??p.name:p.name,bold=!!p.kind||chief.includes(p.id),wide=this._wide(g,name,size),half=wide/2;let put=null;
+      const size=(me?17:15)*words,name=(p.kind==='errand'&&!me?p.title??p.name:p.name)+(more&&!me?' and '+more.length+' more':''),bold=!!p.kind&&p.kind!=='herm'||chief.includes(p.id),wide=this._wide(g,name,size),half=wide/2;let put=null;
       // First where it covers nothing at all; the better known may then lie on the dot of a lesser place.
       for(let turn=0;turn<(bold||me?2:1)&&!put;turn++)for(let n=0;n<8&&!put;n++){
         const tx=u+(n===0?13:n===1?-13-wide:n<4?-half:n%2?-10-wide:10),ty=w+(n<2?0:n===2?-18:n===3?18:n<6?-14:14),k={p,a:tx-4,b:tx+wide+4,c:ty-size*.62,d:ty+size*.62};
@@ -585,11 +620,12 @@ const G=this.game,Q=G.quests,now=new Set(Q.active().map(q=>Q.step(q)?.task));thi
       if(!clash(k)&&k.a>this._side()){boxes.push(k);text(name,out,w,size,'#6b5a48','italic 500')}
     }
     if(this.point){const [u,w]=[X(this.point[0]),Y(this.point[1])];g.beginPath();g.arc(u,w,8,0,7);g.lineWidth=3;g.strokeStyle='#8f3f2a';g.stroke()}
-    // The visitor.
-    const u=X(pos.x),w=Y(pos.z),a=Math.atan2(dir?.z??-1,dir?.x??0);
+    // The visitor. While he is on the way to a herm, somebody small walks along the line.
+    if(trip)walkerSign(g,X(trip.at.x),Y(trip.at.z),trip.still?0:trip.t,{left:trip.dir.x<0,red,rides:trip.rides});
+    else{const u=X(pos.x),w=Y(pos.z),a=Math.atan2(dir?.z??-1,dir?.x??0);
     g.save();g.translate(u,w);g.rotate(a);
     g.beginPath();g.moveTo(0,0);g.arc(0,0,44,-.5,.5);g.closePath();const beam=g.createRadialGradient(0,0,4,0,0,44);beam.addColorStop(0,'#b4492fbb');beam.addColorStop(1,'#b4492f00');g.fillStyle=beam;g.fill();
-    g.beginPath();g.moveTo(13,0);g.lineTo(-8,8);g.lineTo(-4,0);g.lineTo(-8,-8);g.closePath();g.fillStyle=red;g.strokeStyle='#fff8e6';g.lineWidth=2.5;g.stroke();g.fill();g.restore();
+    g.beginPath();g.moveTo(13,0);g.lineTo(-8,8);g.lineTo(-4,0);g.lineTo(-8,-8);g.closePath();g.fillStyle=red;g.strokeStyle='#fff8e6';g.lineWidth=2.5;g.stroke();g.fill();g.restore()}
     // Scale and north.
     const unit=[50,100,200,500,1000,2000].find(m=>m*s>64)??2000,sx=W-(innerWidth>820?92:18)-unit*s,sy=innerWidth>820?H-30:22;
     g.strokeStyle='#22282a';g.lineWidth=1.5;g.beginPath();g.moveTo(sx,sy-5);g.lineTo(sx,sy);g.lineTo(sx+unit*s,sy);g.lineTo(sx+unit*s,sy-5);g.stroke();

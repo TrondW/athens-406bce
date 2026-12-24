@@ -123,6 +123,13 @@ def statue_herm():
     """The head on the street herms as the statues made it (assets/sculpture/herm.bin): here it is struck, mended or worn down."""
     b=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../assets/sculpture/herm.bin'),'rb').read();n=struct.unpack('<I',b[4:8])[0];l=json.loads(b[8:8+n])['levels'][0];at=8+n;q=np.frombuffer(b,'<u2',l['verts']*4,at).reshape(-1,4)[:,:3].astype(float)/65535;at+=l['verts']*16
     v=np.array(l['lo'])+(np.array(l['hi'])-l['lo'])*q;return v,np.frombuffer(b,'<u2',l['index'],at).reshape(-1,3).astype(np.int32)
+def hacked(x,y,z,at=(-.035,.165,.045)):
+    """How far a point lies outside the face as the blows of 415 left it: a dished break, each blow a shallow facet of its own."""
+    x,y,z=x-at[0],y-at[1],z-at[2];rnd=np.random.default_rng(415);n=26;c=np.column_stack([rnd.uniform(-.09,.09,n),rnd.uniform(-.17,.10,n)]);tilt=rnd.uniform(-.30,.30,(n,2));deep=rnd.uniform(-.005,.004,n)
+    face=np.full(np.broadcast(x,y,z).shape,9.)
+    for (a,b),(p,q),d in zip(c,tilt,deep):face=np.minimum(face,.078+d+p*(x-a)+q*(y-b)+7*((x-a)**2+(y-b)**2))
+    edge=1-np.maximum(np.abs(x)/.088,np.abs(y+.030)/.128)-.10*np.sin(x*90+y*50)*np.sin(y*70)
+    return np.minimum(np.minimum(z-face,.075*edge),z-.030)
 def herm_head():
     v,t=statue_herm();return [P.part(v,t,'head',None,0.,head='god',hollow=True,canon=((v-[-.035,.165,.045])/.265).astype(np.float32))]
 def hekate():
@@ -317,7 +324,7 @@ THINGS={
  'gl-palladion':owned(lambda:base(figure('palladion',sex=f,head='athena',R='strike',L=('shield',dict(hand=(.18,1.16,.34))),legs='plain',dress=[('peplos',dict(belt=True,overfold=.55,width=2.0,flutes=22))],seed=94,hold=[('spear','R',.60,.40,(.0,.05,1)),('shield','L',.34,(0,.0,1),'gorgon')],also=lambda p:T.hat_crest(p))),tall=.620,kind='gold'),
  # stone and clay at doors, on roofs, on ships
  # heads alone, for the pillars that stand in the streets already (their whole heads are the statues' own)
- 'mb-head-struck':owned(herm_head,tall=.394,kind='stone',cell=.0030,fine=1.1,struck=(-.035,.165,.045),cut=lambda x,y,z:-.022-y),
+ 'mb-head-struck':owned(herm_head,tall=.394,kind='stone',cell=.0030,fine=1.1,struck=(-.035,.165,.045),cut=lambda x,y,z:np.maximum(-.022-y,hacked(x,y,z))),
  'mb-head-mended':owned(herm_head,tall=.394,kind='stone',cell=.0030,fine=1.1,mended=(-.035,.165,.045),cut=lambda x,y,z:-.022-y),
  'mb-head-old':owned(herm_head,tall=.394,kind='stone',cell=.0030,fine=1.1,soft=2.3,cut=lambda x,y,z:-.022-y),
  'mb-hekate':owned(lambda:base(hekate(),round_=True,h=.09),tall=.80,kind='stone',cell=.0095,fine=1.8),
@@ -338,11 +345,13 @@ def build(name):
         v=(v-[cx,0,mid])*[-1,1,-1]+[cx,0,0]   # it lies open: turned round so that the hollow looks to the eye
     v,t=whole(v,t)
     if o.get('struck'):   # the face hacked off in one night of 415
-        c=np.array(o['struck']);r=v-c;k=fbm(v[:,0]*14,v[:,1]*14,.05)-.5;w=np.maximum(np.abs(r[:,0])/.088,np.abs(r[:,1]+.030)/.128)+.22*k;front=(r[:,2]>.030)&(w<1);to=c[2]+.119+.022*k-1.9*r[:,0]**2+.40*np.maximum(0,-r[:,1]-.075);v[front,2]=np.minimum(v[front,2],to[front]);front&=np.abs(v[:,2]-to)<1e-4
+        front=abs(hacked(*v.T))<.0016
     if o.get('mended'):   # or a new front let in: sharp still, whiter, and a joint all round it
         c=np.array(o['mended']);r=v-c;d=np.maximum(abs(r[:,0])/.070,abs(r[:,1]+.018)/.092);front=(r[:,2]>.012)&(d<1);edge=(r[:,2]>.0)&(abs(d-1)<.055);v[edge,2]-=.0045
     n=normals(v,t);k=L.slope(v) if not o.get('mould') and not o.get('cut') else n;n=np.where(((n*k).sum(1)>.5)[:,None],k,n);n=unit_rows(n);tri,ao=L.seen(v,n) if not o.get('mould') else (np.full(len(v),-1),np.clip(1-.0*v[:,0],0,1))
     bend=L.bend(v) if not o.get('mould') else np.clip((v[:,2]-np.percentile(v[:,2],60))/np.ptp(v[:,2])*4,-1,1)
+    if o.get('struck'):   # the hacked face lies inside the old one: its light and slope are its own, not those of the lost flesh
+        n[front]=normals(v,t)[front];ao[front]=.9;bend[front]=0;tri[front]=-1
     if o.get('mould'):ao=np.clip(.55+.5*(v[:,2]-v[:,2].min())/np.ptp(v[:,2]),.35,1)
     col=tint(L,v,n,tri,ao,kind,o.get('paint',{}),seed,o.get('deep'))
     if o.get('mould'):col[:]=hexc(0xb77f58)   # bare clay, fired hard

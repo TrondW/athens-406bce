@@ -253,7 +253,9 @@ const weight=(r,side,u,far=.030)=>{
   r.limb(free+'_Thigh',free+'_Calf',free+'_Foot',foot.add(V(0,.006,far)),V(-side*.10,.1,1));r.swing(free+'_Foot',r.pos(free+'_Toe0').sub(r.pos(free+'_Foot')),toe.add(V(-side*.06,-.012,0)));
   r.bend('Spine',V(0,0,1),-side*.075);r.bend('Spine2',V(0,0,1),-side*.045);r.bend('Neck',V(0,0,1),side*.05);
 };
-const fist=(r,x)=>r.reach(x>0?'L':'R',V(x*.172,1.015,.03),{fingers:V(-x*.35,-.5,.75),thumb:V(0,.75,.55),elbow:V(x,-.1,-.45),close:.55});
+// A gown's sleeve hangs from the whole upper arm: with the elbow far out it stood like a sail (B125). A woman
+// lays the hand lower on the hip and draws the elbow back.
+const fist=(r,x)=>r.woman?r.reach(x>0?'L':'R',V(x*.178,.915,.06),{fingers:V(-x*.25,-.75,.6),thumb:V(-x*.2,.4,.9),elbow:V(x*.4,-.2,-1),close:.35}):r.reach(x>0?'L':'R',V(x*.172,1.015,.03),{fingers:V(-x*.35,-.5,.75),thumb:V(0,.75,.55),elbow:V(x,-.1,-.45),close:.55});
 // The palm on the side of a basket, a hand's breadth over its floor.
 const steady=r=>{const h=r.pos('Head');r.reach('R',V(h.x-.176,h.y+.325,h.z+.068),{elbow:V(-1,.05,.35),fingers:V(.16,.96,.05),thumb:V(.2,-.1,-1),close:.16})};
 // The hand round the neck of the jar or over the end of the sack, wherever the

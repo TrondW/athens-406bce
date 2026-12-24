@@ -8,7 +8,7 @@ import {DataArrayTexture,InstancedBufferAttribute,LinearFilter,LinearMipmapLinea
 
 const size=1024,count=6;
 async function pixels(name){
-  const image=new Image();
+  const image=new Image();image.crossOrigin='anonymous'; // as src/preload.js asks for it, or it comes twice
   image.src=new URL('../data/finishes/'+name+'.webp',import.meta.url).href;
   await image.decode();
   const canvas=typeof OffscreenCanvas==='undefined'?Object.assign(document.createElement('canvas'),{width:size,height:size*count}):new OffscreenCanvas(size,size*count);
@@ -171,27 +171,44 @@ export const groundLayers=/* glsl */`
   // Loose boulders and crags share this material. They carry an instance colour,
   // the ground does not (bareRock below). No turf or soil lies on them, only
   // rock, and its fine grain is felt as a dull skin and not as beads.
-  vec3 brTilt=vec3(0.);float brSkin=1.,brSide=cliff*(1.-summit);
+  vec3 brTilt=vec3(0.);float brSkin=1.,brGrit=1.,brSide=cliff*(1.-summit);
   #if defined(USE_COLOR)&&!defined(ATTIC_TERRACE)
-    cliff=1.;summit=0.;
+    cliff=1.;summit=0.;clay=0.;moist*=.3;
+  #endif
+  #ifndef ATTIC_TERRACE
+  if(cliff*(1.-summit)>.02){
     float brTop=smoothstep(.45,.80,n.y);
-    // The beds are seen from the side. A top drawn from them would be all streaks.
-    vec3 brScan=texture2D(arCliff,p*.13).rgb;float brCrack=texture2D(arCracks,p*.13).r;
-    vec3 brFlat=mix(vec3(.300,.262,.212),vec3(.455,.412,.350),ahNoise(p*1.7+pos.y))*mix(vec3(1.),clamp(brScan/brightness,vec3(.3),vec3(1.7)),.7)*(.72+.28*brCrack);
-    rock=mix(rock,brFlat,brTop);clay=0.;moist*=.3;
+    // The beds are seen from the side. A top or a slope drawn from them would be all streaks.
+    // Two sizes of the same picture, the larger one 2.4 m wide: drawn eight metres wide its hairlines
+    // became the veins of polished marble, its stains sheets of colour.
+    vec2 brWide=p*.41+.06*pos.y,brFine2=mat2(.8,.6,-.6,.8)*p*1.17+.37;
+    vec3 brScan=.55*texture2D(arCliff,brWide).rgb+.45*texture2D(arCliff,brFine2).rgb;float brCrack=min(1.,.60*texture2D(arCracks,brWide).r+.40*texture2D(arCracks,brFine2).r);
+    brScan=mix(vec3(dot(brScan,vec3(.30,.50,.20))),brScan,.35);
+    // Rain has eaten pits the size of a thumb into it, and its skin is rough to the hand.
+    vec2 brAcross=vec2(p.x+.6*pos.y,p.y-.5*pos.y);float brPits=texture2D(arKarst,brAcross*.77).g,brRough=texture2D(arKarst,mat2(.7,.7,-.7,.7)*brAcross*2.3).g;
+    brGrit=(.70+.62*brRough)*(1.-.42*smoothstep(.47,.30,brPits));
+    // The photographed cracks are inked nearly black; let them down to a shade.
+    vec3 brFlat=mix(vec3(.300,.262,.212),vec3(.455,.412,.350),ahNoise(p*1.7+pos.y))*mix(vec3(1.),max(clamp(brScan/brightness,vec3(.3),vec3(1.7)),mix(vec3(.84),brScan/brightness,.22)),.7)*(.86+.14*brCrack)*brGrit;
+    rock=mix(rock,brFlat,brTop);
+    joint=mix(joint,.07*(1.-brCrack),brTop);mass=mix(mass,.5,brTop);shelfRock*=1.-brTop;stain*=1.-brTop;
+    #ifdef USE_COLOR
     weathered=vec3(mix(1.,weathered.g,.22*(1.-brTop)));grain=mix(.47,grain,.25*(1.-brTop));trace=mix(.5,trace,.45*(1.-brTop));
-    joint=mix(joint,.7*(1.-brCrack),brTop);mass=mix(mass,.5,brTop);shelfRock*=1.-brTop;stain*=1.-brTop;
     // Lichen on what faces the sky.
     float brSpot=smoothstep(.50,.66,ahNoise(p*3.1)*.6+.4*ahNoise(p*9.7+3.));
     rock=mix(rock,vec3(.235,.235,.185),.40*brSpot*(.35+.65*brTop));
-    brSide=1.-brTop;
+    #endif
+    brSide*=1.-.45*brTop;
+    #ifdef USE_COLOR
+    brSide=1.-.45*brTop;
+    #endif
+  }
   #endif
   #ifndef ATTIC_TERRACE
     // Within some thirty paces: broad flat beds with steep joints, their edges
     // chipped, and hairlines that come and go. The faces hardly differ in tone:
     // with more of it, or a closed net of lines, the rock looks like a mosaic.
     // The steep ground has the same face, or it would show as another stone between the crags.
-    float brNear=(1.-smoothstep(18.,34.,length(vViewPosition)))*smoothstep(.25,.75,cliff);
+    float brNear=(1.-smoothstep(24.,48.,length(vViewPosition)))*smoothstep(.25,.75,cliff);
     if(brNear>.01){
       vec2 brAlong=vec2(p.x+.7*p.y,pos.y);
       vec3 brAt=vec3(pos.x*.46,bed*1.30,pos.z*.46)+.30*vec3(ahNoise(p*.9+.5*pos.y),.55*ahNoise(p*.9+7.),ahNoise(p*.9-.5*pos.y))
@@ -200,16 +217,26 @@ export const groundLayers=/* glsl */`
       vec3 brOver,brLess;vec4 brBig=gdFracture(brAt,brT,brOver),brSmall=gdFracture(brAt*2.9+11.,brS,brLess);
       // A joint that runs nearly level with the face would open into a black blot.
       brOver=normalize(brOver*vec3(.46,1.30,.46));float brCut=dot(brOver,n);brCut=smoothstep(.30,.70,sqrt(max(0.,1.-brCut*brCut)));
-      float brFine=brNear*(1.-smoothstep(.08,.30,brPx)),brSome=smoothstep(.36,.60,ahNoise(p*.71+1.3*pos.y));
-      float brGap=(1.-smoothstep(.003,.022+1.5*brPx,brBig.w))*brSome*brCut;
+      float brFine=brNear*(1.-smoothstep(.08,.30,brPx)),brSome=smoothstep(.44,.72,ahNoise(p*.71+1.3*pos.y));
+      // A joint opens, closes and is lost again. One width all along looks drawn with a pen.
+      float brWander=ahNoise(brAlong*1.9+vec2(3.,8.))*.7+.3*ahNoise(brAlong*6.7);
+      float brGapWide=.017*smoothstep(.44,.80,brWander);
+      float brGap=(1.-smoothstep(.2*brGapWide,brGapWide+1.5*brPx,brBig.w))*brSome*brCut*min(1.,brGapWide/(.5*brPx+.006));
       float brHair=(1.-smoothstep(.004,.030+3.*brPx,brSmall.w))*brFine*.45*brSome*smoothstep(.45,.60,ahNoise(brAlong*1.7+5.));
-      vec3 brStone=mix(vec3(.385,.345,.290),vec3(.500,.455,.390),mass)*(.86+.28*grain)*(.80+.40*ahNoise(p*5.3+4.1*pos.y));
-      rock=mix(rock,brStone,brNear*.86*brSide);
+      vec3 brStone=mix(vec3(.385,.345,.290),vec3(.500,.455,.390),mass)*(.86+.28*grain)*(.80+.40*ahNoise(p*5.3+4.1*pos.y))*brGrit;
+      rock=mix(rock,brStone,brNear*min(1.,1.12*brSide));
+      // The scan's own cracks are stretched eight metres wide on the faces: near by they
+      // are pen strokes a hand across. The joints above take their place.
+      joint*=1.-.88*brNear;
       rock*=1.+brNear*(.10*brT+.05*brS*brFine);
-      rock*=1.-brNear*(.52*brGap+.36*brHair);
+      rock*=1.-brNear*(.38*brGap+.24*brHair);
       brTilt=brNear*(.34*brBig.xyz+.13*brFine*brSmall.xyz);
       brSkin=1.-.86*brNear;
     }
+  #endif
+  // The colour of a crag is the light that finds its way there: white in the open.
+  #if defined(USE_COLOR)&&!defined(ATTIC_TERRACE)
+    rock*=vColor.rgb;
   #endif
   // From here on these only raise the relief. The grain of a rock face is a dull
   // skin: at full depth every pixel became a bead. The two coarse mips would
@@ -322,8 +349,10 @@ export const groundLayers=/* glsl */`
   gdRock*=smoothstep(.56,.66,gdCrag+.42*smoothstep(.05,.30,gdBald)+.16*gdCrown-.06);
   vec2 gdRise=vec2(dFdx(pos.y),dFdy(pos.y));
   if(gdRock>.01){
-    vec4 lime=gdTake(2.,p+vec2(.8*pos.y,1.7*pos.y),3.9,.7,gdPick+1.3,
-      gdDx+vec2(.8,1.7)*gdRise.x,gdDy+vec2(.8,1.7)*gdRise.y,gdOther);
+    // Lean the picture a little with the height. Leant by more than the slope itself
+    // it stood still on the south side, and every grain ran out to a streak.
+    vec4 lime=gdTake(2.,p+vec2(.25,.30)*pos.y,3.9,.7,gdPick+1.3,
+      gdDx+vec2(.25,.30)*gdRise.x,gdDy+vec2(.25,.30)*gdRise.y,gdOther);
     float keep=1.-smoothstep(.12,.42,fwidth(gdBed)/1.18);
     float face=smoothstep(.50,.62,gdRiser)*(1.-smoothstep(.86,1.,gdRiser))*keep*smoothstep(.30,.62,ahNoise(p*.37+vec2(9.*gdRung,3.))+.35*(gdRough-.5));
     float crack=smoothstep(.40,.5,gdRiser)*(1.-smoothstep(.5,.60,gdRiser))*keep*smoothstep(.35,.6,gdRough);
@@ -332,9 +361,11 @@ export const groundLayers=/* glsl */`
     // Weathered joints split the pavement into blocks, wider than deep.
     vec2 joints=mat2(.8,-.6,.6,.8)*p*.19+.5*vec2(gdMid,gdNear);
     vec2 jx=mat2(.8,-.6,.6,.8)*gdDx*.19,jy=mat2(.8,-.6,.6,.8)*gdDy*.19;
-    float split=1.-textureGrad(arCracks,joints,jx,jy).r;
+    // Drawn five metres wide its hairlines are a hand across. Keep the heart of
+    // each, let it open and close, and fill it with earth rather than shade.
+    float split=smoothstep(.50,.95,1.-textureGrad(arCracks,joints,jx,jy).r)*smoothstep(.42,.70,ahNoise(p*.83+vec2(.6*pos.y,5.)));
     float bare=clamp(textureGrad(arCliff,joints,jx,jy).g/brightness,.3,1.6);
-    lime.rgb*=mix(1.,bare,.60)*(1.-.62*split);
+    lime.rgb*=mix(1.,bare,.60)*(1.-.26*split);
     lime.rgb=mix(lime.rgb,gdTop.rgb*.8,.55*smoothstep(.25,.7,split));
     lime.a=clamp(lime.a+.35*(bare-1.)-.8*split,0.,1.);
     float g=gdOver(gdRock*mix(.9,.60+.4*face,keep)*(.78+.5*gdRough),lime.a+.3*face,gdTop.a*.8);
@@ -367,15 +398,27 @@ export const summitRock=/* glsl */`
   float srCut=step(srPick.x,.20)*smoothstep(.45,.62,zone.g)*srNearby,srSoft=.012+1.4*fwidth(srQ.x);
   float srBed=srCut*(1.-smoothstep(-srSoft,srSoft,srEdge)),srLip=srCut*(1.-smoothstep(.0,.05+srSoft,abs(srEdge+.02)));
   // Broken beds, a hand high, instead of an even net of cracks.
-  float srRise=ahNoise(p*vec2(.19,.27)+vec2(3.*gdMid,17.))+.38*ahNoise(p*.83+9.)+.14*ahNoise(p*2.9+3.);
+  float srRise=1.15*ahNoise(mat2(.92,-.39,.39,.92)*p*vec2(.07,.34)+vec2(.8*gdMid,17.))+.22*ahNoise(p*.83+9.)+.10*ahNoise(p*2.9+3.);
   float srStep=srRise*4.2,srFrac=fract(srStep),srSpan=fwidth(srStep);
   // The bed ends in a short slope, never in a jump: a jump falls between two
   // pixels and draws a dotted line. It breaks off here and there.
   float srFace=smoothstep(.74,.93,srFrac)*(1.-smoothstep(max(.94,1.-2.5*srSpan)-.04,1.,srFrac))*(1.-.75*srBed)*(1.-smoothstep(.06,.22,srSpan))*smoothstep(.38,.60,ahNoise(p*.9+vec2(7.*floor(srStep),51.)));
-  // A few long joints, open and filled with earth, running with the hill.
-  vec2 srJ=mat2(.92,-.39,.39,.92)*p+vec2(.9,.55)*(gdMid+.5*srWarp);
-  float srJoint=abs(ahNoise(srJ*vec2(.11,.62)+40.)-.5),srWide=.003+.012*gdNear;
-  srJoint=(1.-smoothstep(srWide,srWide+.014+2.*fwidth(srJ.y)*.3,srJoint))*smoothstep(.40,.62,gdMid+.3*srWarp)*srNearby*(1.-srBed);
+  // Long joints run in two directions through the bed. Each opens, narrows and
+  // ends, the second set leaves the first aslant, and earth and dry grass fill them.
+  // A line drawn along a value of a noise closes to rings, and looks like a worm.
+  float srJoint=0.;
+  for(int k=0;k<2;k++){
+    float srK=float(k);vec2 srJ=(k==0?mat2(.92,-.39,.39,.92):mat2(.35,-.94,.94,.35))*p;
+    float srGapWide=mix(2.9,4.7,srK),srRow=floor(srJ.y/srGapWide);vec2 srHash=fract(sin(vec2(srRow*12.99+srK*7.1,srRow*78.23+srK*3.7))*vec2(43758.5,24634.6));
+    float srAway=srJ.y-(srRow+.28+.44*srHash.x)*srGapWide-.34*(ahNoise(vec2(srJ.x*.21,srRow*5.3+srK))-.5)-.11*(ahNoise(srJ*1.3+srRow)-.5)-.05*(ahNoise(p*4.7)-.5);
+    float srOpen=smoothstep(.47,.74,ahNoise(vec2(srJ.x*.13+9.*srHash.y,srRow*3.1+srK*19.)));
+    float srHalfOpen=srOpen*(.012+.058*ahNoise(vec2(srJ.x*.9,srRow+31.)))*(1.-.45*srK),srPx=fwidth(srJ.y);
+    srJoint=max(srJoint,(1.-smoothstep(srHalfOpen*.45,srHalfOpen+srPx+.004,abs(srAway)))*smoothstep(0.,.16,srOpen)*min(1.,srHalfOpen/max(srPx*.5,1e-4)));
+  }
+  // They are laid out in plan. On the steep rim they would be drawn out to bands,
+  // and there the cliff has joints of its own.
+  float srFlat=smoothstep(.80,.94,n.y);
+  srJoint*=srNearby*(1.-srBed)*srFlat;srFace*=srFlat;
   outcrop=summit*smoothstep(.36,.60,zone.g+.30*(gdNear-.5)+.22*(gdTop.a-.5)-.22*(gdMid-.5));
   vec2 srLean;
   vec4 srStone=gdTake(2.,p,3.3,.7,gdPick+1.3,gdDx,gdDy,srLean);
@@ -385,8 +428,9 @@ export const summitRock=/* glsl */`
   srStone.rgb=mix(srStone.rgb,vec3(srGrey),.45)*srTone*(.98+.36*gdRough);
   // Feet polish the crowns and rub earth into the rest.
   srStone.rgb=mix(srStone.rgb,srGrey*vec3(1.22,1.13,.98)+vec3(.018,.014,.008),.55*srFeet*smoothstep(.4,.7,srStone.a));
-  srStone.rgb*=1.-.30*srFace-.42*srJoint;
-  srStone.rgb=mix(srStone.rgb,gdTop.rgb,.5*srJoint);
+  srStone.rgb*=1.-.22*srFace;
+  float srStraw=smoothstep(.45,.68,ahNoise(p*2.3+61.));
+  srStone.rgb=mix(srStone.rgb,mix(gdTop.rgb*vec3(.80,.70,.56),vec3(.30,.245,.125)*(.6+.8*ahNoise(p*31.)),.6*srStraw),.80*srJoint);
   // Pick strokes run aslant over a dressed bed. Its lip holds the shade.
   float srTooth=sin((srOff.x+.55*srOff.y+.05*gdRough)*105.);
   float srFine=1.-smoothstep(.06,.45,fwidth(srOff.x)*16.);
@@ -402,7 +446,7 @@ export const summitRock=/* glsl */`
   srStone.rgb*=vec3(.73,.715,.69);
   land=mix(land,srStone.rgb,outcrop);
   slopeDetail=mix(slopeDetail,srLean*mix(1.5,.75,max(srBed,.6*srFeet))*(1.-smoothstep(28.,75.,gdRange)),outcrop);
-  ledge=outcrop*srNearby*(-.05*srFace-.02*srJoint-.022*srBed);
+  ledge=outcrop*srNearby*(-.022*srFace-.012*srJoint-.022*srBed);
   matRelief*=1.-outcrop;turf*=1.-outcrop;
 `;
 

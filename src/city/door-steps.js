@@ -20,7 +20,7 @@ const STEEP=.62;
 // Boxes on the ground, found by place.
 export function groundBoxes(){
   // A number for each cell: a text would be put together a million times.
-  const cells=new Map(),gone=new Set(),cell=(i,j)=>(i+4e4)*8e4+j+4e4;
+  const cells=new Map(),gone=new Set(),cell=(i,j)=>(i+16384)*32768+j+16384; // below 2^30, which a map finds at once
   const add=(b,own=b)=>{
     if(!(b.halfW>0))return;
     const e={...b,own,c:Math.cos(b.rotY),s:Math.sin(b.rotY)},r=Math.hypot(b.halfW,b.halfD);
@@ -28,10 +28,17 @@ export function groundBoxes(){
       const k=cell(i,j);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(e);
     }
   };
-  const hit=(x,z,skip,low=-1e9,high=1e9,pad=0)=>(cells.get(cell(Math.floor(x/CELL),Math.floor(z/CELL)))??[]).find(b=>{
-    if(gone.has(b.own)||b.own===skip||b.owner&&b.owner===skip||Array.isArray(skip)&&skip.includes(b.own)||(b.minY??-1e9)>high||(b.maxY??1e9)<low)return false;
-    const u=x-b.cx,v=z-b.cz;return Math.abs(u*b.c-v*b.s)<=b.halfW+pad&&Math.abs(u*b.s+v*b.c)<=b.halfD+pad;
-  });
+  // The place is asked first: nearly every box in a cell lies beside the point.
+  const hit=(x,z,skip,low=-1e9,high=1e9,pad=0)=>{
+    const list=cells.get(cell(Math.floor(x/CELL),Math.floor(z/CELL)));if(!list)return undefined;
+    const many=Array.isArray(skip);
+    for(let i=0;i<list.length;i++){
+      const b=list[i],u=x-b.cx,v=z-b.cz;
+      if(!(Math.abs(u*b.c-v*b.s)<=b.halfW+pad&&Math.abs(u*b.s+v*b.c)<=b.halfD+pad))continue;
+      if(gone.has(b.own)||b.own===skip||b.owner&&b.owner===skip||many&&skip.includes(b.own)||(b.minY??-1e9)>high||(b.maxY??1e9)<low)continue;
+      return b;
+    }
+  };
   return {add,hit,drop:own=>gone.add(own)};
 }
 
@@ -60,8 +67,8 @@ export function fitSteps(door,{ground,solids,flights,doors,room,ways}){
   if(!door.shared&&sill-near<=.2&&sill-g(0,.8)<=.215)return null;
   const clear=(u0,u1,v0,v1,top,low)=>{
     for(let i=0,n=Math.ceil((u1-u0)/.28);i<=n;i++)for(let j=0,m=Math.ceil((v1-v0)/.28);j<=m;j++){
-      const p=at(u0+(u1-u0)*i/n,v0+(v1-v0)*j/m);
-      if(solids.hit(...p,own,low,top+1.7,.03)||flights.hit(...p,door.id)||doors.hit(...p,door.id)||ways?.hit(...p,door.id))return false;
+      const u=u0+(u1-u0)*i/n,v=v0+(v1-v0)*j/m,px=x+dz*u+dx*v,pz=z-dx*u+dz*v;
+      if(solids.hit(px,pz,own,low,top+1.7,.03)||flights.hit(px,pz,door.id)||doors.hit(px,pz,door.id)||ways?.hit(px,pz,door.id))return false;
     }
     return true;
   };

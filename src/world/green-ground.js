@@ -269,6 +269,11 @@ export const greenTurf=/* glsl */`
     vec3 gtHue=turfTone(p,smoothstep(.18,.56,lush.x),lush.y);
     // Single dry stalks lie in it at the feet, and it shades itself.
     gtHue*=mix(1.,gtTone,.40)*mix(1.,.72+.50*clover.g,fine)*(.80+.14*gdMix+.20*gtTuft);
+    // Close by the blades break up the green. Farther off the ground has to: crowns
+    // gone to straw, a foot across, and dark gaps between the clumps.
+    float gtClump=ahNoise(p*3.3+61.),gtPile=.52*gtClump+.48*gtTuft;
+    gtHue=mix(gtHue,vec3(.345,.290,.150)*(.80+.34*gdMix),.42*smoothstep(.50,.76,gtPile+.10*gdMid-.05)*(1.-.75*lush.y)*(1.-.8*arYear.x));
+    gtHue*=1.-.24*smoothstep(.46,.24,gtPile);
     float g=smoothstep(.0,.9,gtTurf+.30*(gtTuft-.5)*(1.-gtTurf)*step(.02,gtTurf));
     land=mix(land,gtHue,g*.94);
     slopeDetail=mix(slopeDetail,gdOther*.55*(1.-smoothstep(28.,75.,gdRange)),max(g,.6*gtThatch));

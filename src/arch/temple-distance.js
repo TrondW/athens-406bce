@@ -9,7 +9,9 @@ export function ensureStoneUV(geometry) {
   const {position,uv}=geometry.attributes;
   if(uv || !position)return;
   const coords=new Float32Array(position.count*2);
-  for(let i=0;i<position.count;i++){
+  const p=position.isBufferAttribute&&!position.normalized&&position.itemSize===3?position.array:null;
+  if(p)for(let i=0;i<position.count;i++){coords[2*i]=(p[3*i]+p[3*i+2])*.5;coords[2*i+1]=p[3*i+1]*.5}
+  else for(let i=0;i<position.count;i++){
     coords[2*i]=(position.getX(i)+position.getZ(i))*.5;
     coords[2*i+1]=position.getY(i)*.5;
   }

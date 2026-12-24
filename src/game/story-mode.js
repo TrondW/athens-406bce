@@ -37,7 +37,7 @@ import {inWords} from '../ui/map-memory.js';
 import {say as directions} from './story-way.js';
 import {Trail} from '../ui/wayfinder.js';
 import {keep as keepStory} from '../ui/saves.js';
-import {templeRope} from '../core/temple-rope.js';
+import {templeLamp,templeRope} from '../core/temple-rope.js';
 import {spots as cella} from './pack-cella.js';
 const main=new Set(list.map(q=>q.id));
 const names={...mainPeople,...all.people},things={...mainThings,...all.things},scenes={...hillScenes,...all.scenes},roster=[...mainCast,...all.cast],pictures={...drawings,...all.drawings};
@@ -291,7 +291,7 @@ export class Story{
     // Until the place has been drawn unseen, the card stays, and something on it moves.
     const seen=this.unseen?this.unseen.done:!this.bringing||this.cardT>9;
     if(!seen&&this.cardT>.7&&!this.cardEl.firstChild)this.cardEl.replaceChildren(h('div.card-wait',{role:'status','aria-label':'One moment'},h('i'),h('i'),h('i')));
-    const ready=seen&&(session.ready||this.cardT>9)&&(this.cast.life||this.cardT>4)&&(!this.turned||(this.xp.engine.atticSky?.clouds?.settled??true)||this.cardT>4);
+    const ready=seen&&(session.near||this.cardT>9)&&(this.cast.life||this.cardT>4)&&(!this.turned||(this.xp.engine.atticSky?.clouds?.settled??true)||this.cardT>4);
     if(ready&&!this.cardEl.classList.contains('lift')&&this.cardT>.4){this.cardEl.classList.add('lift');this.cardT=100;this.turned=false;if(this.unseen){this.unseen.soft(null);this.unseen=null}this.free('card');this.quiet?.();this.quiet=null;const f=this.deckDone;this.deckDone=null;f?.()}
     if(this.cardT>101.6){this.cardEl.hidden=true;this.lifting=false}
   }
@@ -452,6 +452,8 @@ export class Story{
   _people(){
     // The rope in the old temple is down for him who fills the lamp, and never goes up behind his back.
     templeRope.set(this.quests.done('cella-lamp')||this.state.step['cella-lamp']!==undefined||templeRope.open&&this.near(cella.lamp,7.5));
+    // On the day it was filled the lamp burns higher.
+    const f=this.state.flags,today=this.state.life?.slot??0;if(this.quests.step('cella-lamp')?.id==='end')f['cella:filled']??=today;templeLamp.set(f['cella:filled']===today);
     this.at??=new Map();this.moving=[];
     const now=stepAside(new Map([...new Set(roster.map(c=>c.id))].map(id=>[id,this._entry(id)])),c=>c.task&&this.state.step[c.task]!==undefined);
     for(const [id,c] of now){
@@ -701,7 +703,7 @@ export class Story{
   }
   // What he carries in his hand is what is in his keeping, after a reload too.
   _inHand(){
-    const o=this.hero;if(!o?.hold||!o.body)return;const i=this.state.items;if(this.laid&&!i.includes(this.laid))this.laid=null;const clay=this.quests.step('cloaks')?.id==='two'&&this.near(spots.cloaks,60),want=o.horse?.ridden?null:['hydria','wood','pot'].find(n=>i.includes(n)&&this.laid!==n)??(i.includes('b2coal')&&this.laid!=='b2coal'?'coals':clay?'lump':null);
+    const o=this.hero;if(!o?.hold||!o.body)return;const i=this.state.items;if(this.laid&&!i.includes(this.laid))this.laid=null;const clay=this.quests.step('cloaks')?.id==='two'&&this.near(spots.cloaks,60),want=o.horse?.ridden?null:['hydria','wood','pot'].find(n=>i.includes(n)&&this.laid!==n)??(i.includes('b2coal')&&this.laid!=='b2coal'?'coals':clay?'lump':i.includes('c-oil')||this.quests.step('cella-lamp')?.id==='end'?'oil':null);
     if((o.held?.id??null)!==want&&this.asking!==want){this.asking=want;Promise.resolve(o.hold(want)).finally(()=>this.asking=undefined)}
   }
   _listen(s,i){
@@ -828,6 +830,7 @@ export class Story{
     // Somebody who walks is not a place.
     if(s.do==='trail'&&this.trailing&&this.cast.has(s.who)){this.asked={who:null,said:true,s,t:this.t,until:this.t+60};this.trail=this.searching=null;this.aside(boy?'“There. '+s.where+'”':s.where,5);return true}
     if(who){who.watching='visitor';who.eyes=6;who.wait=0}
+    if(who)this.life.byId.get('herms')?.asked?.(this.life,s.at);
     this.asked={who:who??(boy?{mikon:true}:null),s,t:this.t,until:this.t+Math.max(75,.6*Math.hypot(s.at[0]-this.xp.walker.worldPos.x,s.at[1]-this.xp.walker.worldPos.z))};this.searchFor(s.at);
     if(this.gate){this.aside((boy||who?'“It’s shut until first light. ':'Shut until first light. ')+(boy||who?'You can talk to the guard, at '+this.gate.name+'.”':'There is a guard at '+this.gate.name+'.'),6);if(this.asked)this.asked.said=true;return true}
     if(Math.hypot(s.at[0]-me.x,s.at[1]-me.z)<25)this.aside(s.where??s.task,6);

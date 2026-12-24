@@ -74,7 +74,7 @@ const CLOSE=5.5;
 export function growKitchenGardens({engine,ground,collisionWorld}){
   const group=new T.Group();group.name='kitchen-gardens';
   const small=look('small-kit',{roughness:.86,side:T.DoubleSide}),masonry=look('garden-poros-stone',{roughness:.93}),soil=look('garden-bed-earth',{roughness:.96,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
-  const water=new T.MeshStandardMaterial({color:0x40362a,roughness:.20});water.name='garden-liquid';declareFinish(water,{kind:'plain',water:'clay'});
+  const water=new T.MeshStandardMaterial({color:0x40362a,roughness:.20});water.name='garden-liquid';declareFinish(water,{kind:'plain',water:'trough'});
   const all=gardenPlants(),place=(g,u,v,yaw=0,o={})=>{const [x,z]=gardenPoint(g,u,v);return at(x,ground(x,z)+(o.lift??0),z,g.yaw+yaw,o)};
   for(const kind of new Set(all.map(p=>p.kind)))for(let form=0;form<2;form++){
     const some=all.filter(p=>p.kind===kind&&p.form===form);if(!some.length)continue;

@@ -47,7 +47,8 @@ test('field limestone shades the ground and clears every road, kerb and the Ilis
       }
     }
     }
-    assert.ok(outer>140);
+    // Eight more lay in streets between the houses and are gone (B197).
+    assert.ok(outer>130,'outer stones '+outer);
     assert.ok(nearWater>0&&nearWater<7,'keep the Ilissos open and the bank outcrops in place');
     for(const road of ANCIENT_ROADS){
       const pts=roadTrace(road),id=road.id;

@@ -78,6 +78,13 @@ export function inSteps(source){
   out=once(out,"\tgl.linkProgram( program );\n\n\tfunction onFirstUse","\tif ( parameters.alike === true ) {\n\n\t\tgl.bindAttribLocation( program, 11, 'instanceColor' );\n\t\tgl.bindAttribLocation( program, 12, 'instanceMatrix' );\n\n\t}\n\n\tgl.linkProgram( program );\n\n\tfunction onFirstUse");
   out=once(out,'\t\tarray.push( parameters.customProgramCacheKey );',"\t\tarray.push( parameters.customProgramCacheKey );\n\t\tif ( parameters.alike === true ) array.push( 'alike' );");
   out=once(out,"\tconst bindingStates = {};\n","\tconst bindingStates = {};\n\n\tif ( maxVertexAttributes >= 16 ) {\n\n\t\tgl.vertexAttrib4f( 11, 1, 1, 1, 1 );\n\t\tgl.vertexAttrib4f( 12, 1, 0, 0, 0 );\n\t\tgl.vertexAttrib4f( 13, 0, 1, 0, 0 );\n\t\tgl.vertexAttrib4f( 14, 0, 0, 1, 0 );\n\t\tgl.vertexAttrib4f( 15, 0, 0, 0, 1 );\n\n\t}\n");
+  // src/core/shader-store.js: a program with the same two texts may be ready already. linkProgram then answers with it.
+  out=once(out,'\tconst program = gl.createProgram();\n\n\tlet prefixVertex','\tlet program = gl.createProgram();\n\n\tlet prefixVertex');
+  out=once(out,'\tgl.linkProgram( program );\n\n\tfunction onFirstUse','\tprogram = gl.linkProgram( program ) ?? program;\n\n\tfunction onFirstUse');
+  // The store marks programs that the first streets do not need. Whatever wants one that is not linked yet is left out
+  // of the picture until it is, instead of holding the whole city still.
+  out=once(out,'\t\t\tlet refreshProgram = false;\n','\t\t\tif ( program.program.later === true && program.isReady() === false ) return null;\n\n\t\t\tlet refreshProgram = false;\n');
+  out=once(out,'\t\t\tconst program = setProgram( camera, scene, geometry, material, object );\n','\t\t\tconst program = setProgram( camera, scene, geometry, material, object );\n\n\t\t\tif ( program === null ) return;\n');
   out=out.replaceAll("'./three.core.js'","'/node_modules/three/build/three.core.js'");
   return out.replace(' */\n'," */\n// Written by tools/three-in-steps.mjs from node_modules/three/build/three.module.js, with renderer.renderSteps and renderer.alike added.\n");
 }

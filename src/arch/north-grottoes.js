@@ -1,10 +1,11 @@
 // Three shallow limestone cavities under the northwest corner of the rock and
 // the larger cave of Aglauros in the east face. Positions follow OpenStreetMap
-// nodes 4670247190 to 4670247192 and 4851376265, moved up to four metres on to
+// nodes 4670247190 to 4670247192 and 4851376265, moved up to seven metres on to
 // our slope. Profiles, depth and the individual cutting patterns are
 // interpretive.
 // https://www.theacropolismuseum.gr/en/sanctuaries/small-sanctuaries-acropolis-slopes
 import {BufferGeometry,Float32BufferAttribute,Vector3} from 'three';
+import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
 import {mulberry32} from '../core/rng.js';
 import {fbm3,vnoise3} from './geom.js';
 import {ensureStoneUV} from './temple-distance.js';
@@ -26,11 +27,83 @@ export const grottoes=[
   // The largest cave of the rock, about 14 m across. A decree found standing
   // here in 1980 fixed the sanctuary of Aglauros to the east face (Dontas,
   // Hesperia 52, 1983). The young men took their oath of arms in it.
-  {name:'cave-aglauros',x:141,z:-10,yaw:2.0,width:7.2,
-    height:4.5,depth:3.6,shelf:1.1,seed:406417,cuts:[],scale:1.75},
+  {name:'cave-aglauros',x:138.1,z:-8.7,yaw:2.0,width:13.4,
+    height:5.1,depth:6.4,seed:406417,cuts:[],overhang:true},
 ];
 
+// The Aglauros cave is a wide hollow under one overhanging bed at the foot of
+// the cliff. The skin follows the rock: up the broken floor to the back wall,
+// out along the roof, round the lip and back up to where it dives into the
+// hill, so there is no hood in front of the rock and no sheet through another.
+export function overhangGeometry(spec,ground){
+  const {width,height,seed}=spec,n=66,half=13.2,phase=seed%97*.13;
+  const step=(a,b,t)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*(3-2*t)};
+  const noise=(x,y,z)=>fbm3(x+phase,y,z)-.5;
+  // [out of the hill, up, belongs to the floor, up on the ground]
+  const cave=[[7.2,-1.2,1],[5.6,-.35,1],[4.6,.10,1],[3.7,.26,1],[2.8,.34,1],[1.9,.40,1],[1,.46,1],[.1,.52,1],[-.8,.62,1],[-1.5,.85,1],
+    [-2.0,1.5,.6],[-2.3,2.1,.3],[-2.5,2.6],[-2.6,3.1],[-2.55,3.5],[-2.2,3.85],[-1.6,4.05],[-.8,4.2],[0,4.3],[.8,4.38],[1.6,4.43],[2.3,4.45],[2.9,4.5],
+    [3.25,4.65],[3.4,4.95],[3.38,5.35],[3.25,5.75],[3.12,6.1],[2.7,6.35],[2.5,6.75],[2.3,7.15],[1.6,7.4],[.9,7.8],[.2,8.3],[-.8,8.7],[-1.8,9.3],[-3,9.9],[-4.4,10.8],[-6,11.6],[-8,12.2]];
+  const m=cave.length,point=[];
+  for(let i=0;i<=n;i++){
+    const u=(2*i/n-1)*half,a=Math.abs(u)/(width/2),row=[];
+    // The roof comes down to the floor at both ends, and the rock beside it
+    // runs out in a shoulder.
+    const open=1-step(.62,1.06,a+.16*noise(u*.5,3,1)),arch=Math.sqrt(Math.max(0,1-Math.min(1,a)**2.6));
+    const fade=step(width/2-1.4,half-.5,Math.abs(u)+3*noise(u*.31,9,4)),jut=1+.5*noise(u*.33,1,7);
+    for(let j=0;j<m;j++){
+      let [z,y,floor=0]=cave[j];
+      const s=j/(m-1),roof=step(9,16,j)*(1-step(24,34,j));
+      // Where it is closed the skin is a plain broken face under the lip.
+      const faceZ=j<9?z:4.5-1.2*step(9,24,j),faceY=j<9?y:.5+(cave[24][1]-.5)*(j-9)/15;
+      if(j<=24){z=faceZ+(z-faceZ)*open;y=faceY+(y-faceY)*open}
+      y-=roof*(1-arch)*open*1.5;
+      if(z>0)z*=jut;
+      // The floor lies on the ground in low steps. The roof keeps its height.
+      const lie=ground(u,z),beds=.42;
+      let top=lie+y;const q=top/beds+.5*noise(u*.4,z*.4,2),low=Math.floor(q);
+      top+=(beds*(low+step(.25,.75,q-low))-beds*q)*.8*(j>2&&j<10?1:0);
+      const tilt=.10*u;y=floor*top+(1-floor)*(y+tilt+.20*(1-floor));
+      row.push({u,z,y,j,fade,lie,s,open});
+    }
+    point.push(row);
+  }
+  const pos=[],tint=[],idx=[];
+  for(const row of point)for(const p of row){
+    const {u,j,fade,s}=p;let {z,y}=p;
+    const inner=j>2&&j<m-3?1:0,rise=1-step(.55,1,s)*.3;
+    // Beds stand out by a hand or two, broken along upright joints.
+    const bed=y*1.05+.12*u+1.1*noise(u*.22,y*.2,5),k=Math.floor(bed),f=bed-k,ledge=(vnoise3(k*3.7,Math.floor(u*.55+k*.37)*2.3,phase)-.5)*1.5-.62*step(.66,.86,f)*(1-step(.93,1,f));
+    const joint=1.3*(vnoise3(Math.floor(u*.62+.7*noise(y*.4,u*.2,3))*5.1,k*1.7,phase)-.5);
+    if(inner&&j>9){z+=rise*(.75*ledge+.5*joint+.7*noise(u*.5,y*.6,z*.5));y+=.34*noise(u*.6,3+y*.3,z*.8)+.22*joint}
+    else if(inner){y+=.16*noise(u*.9,1,z*.9)}
+    const x=u+(inner?.42*noise(y*.5,u*.7,z*.5):0),lie=ground(x,z);
+    // Both ends, the toe and the top go under the ground that is there.
+    const bury=Math.max(fade,1-step(0,3,j),step(m-6,m-1,j));
+    y+=(Math.min(y,lie-1.05)-y)*bury;
+    if(bury>.995)y=Math.min(y,lie-1.05);
+    pos.push(x,y,z);
+    // No sky reaches the back: the hollow is nearly black a few paces in.
+    const deep=j>3&&j<24?step(3.1,-.9,z)*p.open:0;
+    const v=1-.93*deep;tint.push(v,.97*v,.92*v);
+  }
+  for(let i=0;i<n;i++)for(let j=0;j<m-1;j++){
+    const a=i*m+j,b=a+m;
+    idx.push(...(i+j)%2?[a,b,b+1,a,b+1,a+1]:[a,b,a+1,b,b+1,a+1]);
+  }
+  const g=new BufferGeometry();
+  g.setAttribute('position',new Float32BufferAttribute(pos,3));
+  g.setAttribute('color',new Float32BufferAttribute(tint,3));
+  g.setIndex(idx);
+  // Broken rock has edges: only faces that lie nearly in one plane share their light.
+  const rock=toCreasedNormals(g,.42);rock.setIndex([...Array(rock.attributes.position.count).keys()]);
+  rock.computeBoundingBox();ensureStoneUV(rock);
+  // The landscape material reads this in place of the one colour of the instance.
+  rock.setAttribute('instanceColor',rock.attributes.color.clone());
+  return rock;
+}
+
 export function grottoGeometry(spec,ground){
+  if(spec.overhang)return overhangGeometry(spec,ground);
   const {width,height,depth,cuts,shelf}=spec;
   const random=mulberry32(spec.seed);
   const jitter=r=>(random()-.5)*2*r;

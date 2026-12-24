@@ -166,7 +166,7 @@ export function createLiveFronts({hermHead=null,root,heightAt,walkableHeightAt,c
     }
     const put=new Map(),marks=[],open=(name,v)=>part(name,v).holes;open.cards=yard.cards;
     const inside=(x,z,f)=>x>=x0&&x<x0+YARD&&z>=z0&&z<z0+YARD&&!summit(x,z)&&!(f&&indoors(x+f.nx*.55,z+f.nz*.55));
-    yield* layout(all,{inside,walkableHeightAt,taken,used,live:true,put,marks,home:point,dug,open,
+    yield* layout(all,{inside,walkableHeightAt,earth:heightAt,taken,used,live:true,put,marks,home:point,dug,open,
       doors:streetDoors.filter(d=>d.x>lo[0]&&d.x<hi[0]&&d.z>lo[1]&&d.z<hi[1])});all.done();
     for(const [k,poses] of put){
       const [name,seed]=k.split('|');

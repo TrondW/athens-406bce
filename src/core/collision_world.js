@@ -20,6 +20,7 @@ import {twelveGodsPlan,twelveGodsBasin} from '../arch/twelve-gods.js';
 import {masons,workpieces} from '../world/summit-masons.js';
 import {summitStores,storeLayout} from '../world/summit-stores.js';
 import {giftFootprints} from '../world/summit-gifts.js';
+import {southeastFootprints} from '../data/summit-east.js';
 import {summitFootprints,summitFixtures,smallerDedications,exedraWalls} from '../world/summit-votives.js';
 import {koileLoad,koilePoint} from '../city/koile.js';
 import {agraiCrossing} from '../city/agrai.js';
@@ -390,7 +391,7 @@ export class AthensCollisionWorld {
     if(!fantasy)for(const w of klepsydraColliders())this.addOBB({...w,blocksCamera:false});
     for(const w of courtWalls())this.addOBB({...w,blocksCamera:true});
     for(const [cx,cz] of trophyPosts){const y=heightAt(cx,cz);this.addCylinder({cx,cz,radius:.45,minY:y-.5,maxY:y+3,tag:'acropolis:trophy'})}
-    const court=[...summitFootprints(),...summitFixtures(),...smallerDedications(),...exedraWalls(),...giftFootprints()];
+    const court=[...summitFootprints(),...summitFixtures(),...smallerDedications(),...exedraWalls(),...giftFootprints(),...southeastFootprints()];
     for(const {pos:[cx,cz],rot,halfW,halfD,radius,h,tag='dedication'} of court){
       const y=heightAt(cx,cz),depth=tag==='dedication'?1.5:.25;
       const base={cx,cz,minY:y-depth,maxY:y+h,tag:'acropolis:'+tag,blocksCamera:tag!=='bench'};

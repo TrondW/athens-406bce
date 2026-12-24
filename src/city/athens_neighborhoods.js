@@ -12,7 +12,9 @@ import {buildNorthBlock,northBases,northSteps} from './areopagus-block.js';
 import {industrialApproaches,districtStreets,reservesDistrict} from './district-streets.js';
 import {buildGrandHouses,grandBases} from './grand-house.js';
 import {buildPlannedQuarters,yardBases as wallBases} from './planned-quarter.js';
-import {keepDoorsClear,placeBases,publicPlaces} from './public-places.js';
+import {bankWalls,planBankTerraces,planning,terraceLengths} from './bank-terraces.js';
+import {residentialPaths} from './residential-paths.js';
+import {footways,keepDoorsClear,placeBases,publicPlaces} from './public-places.js';
 import {openGroundWear} from './open-ground.js';
 import {cityPlan,inQuarter,corners as lotCorners,overlap,oldPlan} from './city-plan.js';
 import {attested,kept} from './quarter-outlines.js';
@@ -41,7 +43,7 @@ import {accessBases,buildAccessDoors,joinAccessDoors} from './access-doors.js';
 import {stairBedding} from './stair-bedding.js';
 import {benchSite,householdGround} from './kydathenaion.js';
 import {buildSteppedTerracePlatformGeo} from './terrace-masonry.js';
-import {clearTerracesOfWalls,fitCellars,fitContours,fitTerraceReturns,turningLanding} from './hillside-terraces.js';
+import {clearTerracesOfWalls,fitCellars,builtContours,fitContours,fitTerraceReturns,turningLanding} from './hillside-terraces.js';
 import {terraceMargins} from './house-margins.js';
 import {eridanosLowWater} from '../world/eridanos-low-water.js';
 import {eridanosFootprints,eridanosMargins} from '../world/eridanos-margin.js';
@@ -563,6 +565,13 @@ function addWoodenBalcony(wood, cloths, { w = 3.2, d = 1.12, x = 0, y = 3.8, z =
   for (const bx of [-w * 0.36, w * 0.36]) {
     wood.push(beamBetween([x + bx, y - 0.82, z], [x + bx, y - 0.06, z + s * (d - 0.14)], 0.13, 0.13));
   }
+  // The narrow door of the upper room, through which one steps out: frame,
+  // sill, three boards and the two battens that hold them.
+  const doorW = 0.76, doorH = 1.74, foot = y + 0.08, face = z + s * 0.035;
+  for (const sx of [-1, 1]) wood.push(boxGeo(0.10, doorH + 0.05, 0.15, x + sx * (doorW + 0.10) * 0.5, foot + (doorH + 0.05) * 0.5, face));
+  wood.push(boxGeo(doorW + 0.34, 0.13, 0.17, x, foot + doorH + 0.115, face), boxGeo(doorW, 0.06, 0.13, x, foot + 0.03, face));
+  for (const k of [-1, 0, 1]) wood.push(boxGeo(doorW / 3 - 0.012, doorH - 0.05, 0.06, x + k * doorW / 3, foot + doorH * 0.5 + 0.03, z + s * 0.018));
+  for (const h of [0.24, 0.78]) wood.push(boxGeo(doorW - 0.05, 0.09, 0.035, x, foot + doorH * h, z + s * 0.062));
   // Open Classical wooden balustrade (top handrail, mid rail & 3 posts — lean geometry, light passes cleanly through!)
   const railH = 0.94;
   wood.push(boxGeo(w + 0.06, 0.10, 0.11, x, y + railH, zEdge - s * 0.06));
@@ -619,6 +628,28 @@ function addClayChimneyPot(roofs,x,z,deck){
   cap.translate(x, y + 0.884, z);
   roofs.push(ensureNonIndexed(cap));
 }
+
+// Turned and painted ware on the shop counters and in the water court, by
+// archetype: kind, place in the template, size. It is drawn with the pots at the
+// doorsteps; a jar in the roof's own mesh took the drawing of the tiles.
+const COUNTER_JARS={
+  2:[['hydria',.686,1.22,5.80,1.12],['pitcher',2.770,1.22,5.79,1.15]],
+  11:[['hydria',-1.85,1.64,-.55,1.10],['hydria',.65,.695,.76,1.16],['hydria',-2.35,.695,2.15,1.22]],
+  13:[['hydria',.776,1.22,5.14,1.15]],
+};
+export function counterJars(placements){
+  const out=[];
+  for(const [idx,jars] of Object.entries(COUNTER_JARS))for(const p of placements[idx]??[]){
+    const c=Math.cos(p.rotY),s=Math.sin(p.rotY),sx=p.scaleX??1,sy=p.scaleY??1,sz=p.scaleZ??1;
+    jars.forEach(([kind,u,y,v,scale],i)=>{
+      const h=random01(p.x*7.13+p.z*3.31+i*11.7),x=u*sx,z=v*sz;
+      out.push({kind:h<.3&&+idx!==11?(kind==='hydria'?'pitcher':'hydria'):kind,x:p.x+x*c+z*s,y:p.y+y*sy,z:p.z-x*s+z*c,
+        rotY:p.rotY+(h*17%1-.5)*2.4,scale:scale*(.9+.2*(h*5%1)),tint:.84+.24*(h*9%1)});
+    });
+  }
+  return out;
+}
+const random01=n=>{const v=Math.sin(n*12.9898)*43758.5453;return v-Math.floor(v)};
 
 // A continuous turned shoulder joins the collar and belly. Return the
 // lip into the dark bowl so the base is concealed from the upper street.
@@ -810,7 +841,9 @@ function addPedimentedDoorway(socles, wood, recesses, x, yFloor, zFace, dirZ = 1
 }
 
 /** Add a projecting pitched terracotta tiled doorway/shop awning on wall-anchored angled timber struts. */
-function addTerracottaAwning(roofs, wood, { w = 2.4, d = 1.15, x = 0, y = 3.25, z = 0, dirZ = 1 }) {
+// The struts stand in the wall beside the doors, never before a leaf:
+// `struts` says where, from the middle of the awning.
+function addTerracottaAwning(roofs, wood, { w = 2.4, d = 1.15, x = 0, y = 3.25, z = 0, dirZ = 1, struts = [-w * 0.40, w * 0.40] }) {
   const s = dirZ;
   addShedRoof(roofs, wood, {
     w, d, dropH: 0.42,
@@ -820,8 +853,8 @@ function addTerracottaAwning(roofs, wood, { w = 2.4, d = 1.15, x = 0, y = 3.25, 
   });
   // A transverse bearer joins the struts to all four pitched rafters.
   wood.push(boxGeo(w+.13,.12,.11,x,y+.042/d-.139,z+s*(d-.10)));
-  for (const sx of [-1, 1]) {
-    wood.push(beamBetween([x + sx * (w * 0.40), y - 0.78, z], [x + sx * (w * 0.40), y - 0.08, z + s * (d - 0.10)], 0.10, 0.10));
+  for (const u of struts) {
+    wood.push(beamBetween([x + u, y - 0.78, z], [x + u, y - 0.08, z + s * (d - 0.10)], 0.10, 0.10));
   }
 }
 
@@ -1181,8 +1214,6 @@ function buildOikiaArchetype({
     // Sleek low limestone shop display plinth flush with front water-table coping (yTop = 1.14m) + timber shelf
     socles.push(boxGeo(awW * 0.62, 0.44, 0.56, awX, 0.92, L * 0.5 + 0.34));
     wood.push(boxGeo(awW * 0.66, 0.08, 0.64, awX, 1.18, L * 0.5 + 0.34));
-    addClayVessel(roofs,awX-awW*.248,1.215,L*.5+.416,.66);
-    addClayVessel(roofs,awX+awW*.248,1.215,L*.5+.394,.58);
   }
 
   // Thompson, Hesperia 28 (1959), p. 99. A single support on one
@@ -1705,7 +1736,7 @@ function createCourtyardLinenMaterial() {
     side: THREE.DoubleSide,
   });
   mat.name = 'athens-courtyard-linen-tsl';
-  declareFinish(mat,{kind:'cloth'});
+  declareFinish(mat,{kind:'cloth',variant:'awning'});
 
   const u = uv().x;
   const v = uv().y;
@@ -2149,7 +2180,7 @@ function buildMerchantTenementArchetype() {
   walls.push(boxGeo(W, 3.8, L, 0, 0.6 + 1.9, 0));
   addRecessedDoor(socles, wood, recesses, -W * 0.22, 0.72, L * 0.5, 1, 1.56, 2.38);
   addRecessedDoor(socles, wood, recesses, W * 0.22, 0.72, L * 0.5, 1, 1.92, 2.24);
-  addTerracottaAwning(roofs, wood, { w: 4.8, d: 1.22, x: 0, y: 3.45, z: L * 0.5, dirZ: 1 });
+  addTerracottaAwning(roofs, wood, { w: 5.6, d: 1.22, x: 0, y: 3.45, z: L * 0.5, dirZ: 1, struts: [-2.62, 2.78] });
   addSideWindow(socles, wood, recesses, W * 0.5, 2.55, 0, 1, 0.90, 0.98);
 
   // Cantilevered 2nd story (probolai) projecting +1.05m over street (+Z) & +0.75m over rear (-Z)
@@ -2557,16 +2588,11 @@ function buildKreneFountainArchetype() {
   }
   fixture('court:windlass',wood.slice(posts).concat(socles.slice(shoes)));
 
-  // Each water jar has two loop handles meeting the throwing profile.
-  for(const [u,y,v,k] of [[-1.85,1.64,lip,.88],[.65,.695,colZ+.88,.94],[-2.35,.695,2.15,1.02]]){
-    const start=roofs.length;
-    addClayVessel(roofs,u,y,v,k);
-    for(const sign of [-1,1]){
-      const loop=new THREE.TorusGeometry(.119,.024,4,6,Math.PI);
-      loop.rotateZ(sign*(-Math.PI/2+.321)).scale(k,k,k);
-      roofs.push(ensureNonIndexed(loop.translate(u+sign*.172*k,y+.51*k,v)));
-    }
-    if(y<1)fixture('court:jar',roofs.slice(start));
+  // The water jars themselves are painted ware, see COUNTER_JARS.
+  for(const [,u,y,v] of COUNTER_JARS[11])if(y<1){
+    const solid=[];
+    addClayVessel(solid,u,y,v,.62);
+    fixture('court:jar',solid);
   }
 
   // Stone bench with daylight beneath the slab and three bedding blocks.
@@ -2792,9 +2818,9 @@ function buildTowerBakeryArchetype() {
   addShutteredWindow(socles, wood, recesses, W * 0.22, 2.52, L * 0.5, 1, 1.24, 1.10, true);
   addTerracottaAwning(roofs, wood, { w: 4.1, d: 1.35, x: W * 0.08, y: 3.36, z: L * 0.5, dirZ: 1 });
   // Sleek low limestone bakery display plinth flush with front water-table coping (yTop = 1.14m) + overhanging cedar bench plank
-  socles.push(boxGeo(2.35, 0.44, 0.56, W * 0.20, 0.92, L * 0.5 + 0.34));
+  // Its foot goes down into falling ground, so that no gap shows (B191).
+  socles.push(boxGeo(2.35, 2.2, 0.56, W * 0.20, 0.04, L * 0.5 + 0.34));
   wood.push(boxGeo(2.48, 0.08, 0.64, W * 0.20, 1.18, L * 0.5 + 0.34));
-  addClayVessel(roofs,W*.20-.944,1.215,L*.5+.44,.685);
   // Rear door & full ground-story side windows (eliminates blank lower side wall in crop_03 left!)
   addRecessedDoor(socles, wood, recesses, W * 0.22, 0.72, -L * 0.5, -1, 1.40, 2.28);
   addShutteredWindow(socles, wood, recesses, -W * 0.24, 2.52, -L * 0.5, -1, 0.94, 1.00, true);
@@ -2803,6 +2829,7 @@ function buildTowerBakeryArchetype() {
 
   return {
     oven,
+    ovenAt: ovX - 0.45,
     socle: mergeSocles(socles),
     wall: mergeGeometries(walls, false),
     roof: mergeGeometries(roofs, false),
@@ -2811,6 +2838,32 @@ function buildTowerBakeryArchetype() {
     cloth: cloths.length ? mergeGeometries(cloths, false) : null,
     vine: null,
   };
+}
+
+// The triangles of a wall base up to x, and those that reach beyond it.
+function splitAt(source,x){
+  const p=source.attributes.position,parts=[[],[]];
+  for(let i=0;i<p.count;i+=3)parts[+(Math.max(p.getX(i),p.getX(i+1),p.getX(i+2))>x)].push(i,i+1,i+2);
+  return parts.map(list=>{
+    const g=new THREE.BufferGeometry();
+    for(const [name,a] of Object.entries(source.attributes)){
+      const data=new a.array.constructor(list.length*a.itemSize);
+      list.forEach((v,k)=>{for(let c=0;c<a.itemSize;c++)data[k*a.itemSize+c]=a.array[v*a.itemSize+c]});
+      g.setAttribute(name,new THREE.BufferAttribute(data,a.itemSize,a.normalized));
+    }
+    g.userData={...source.userData};
+    return g;
+  });
+}
+// The block under an oven is plastered with the same clay as its dome.
+function daubed(oven,base){
+  const dome=ensureNonIndexed(oven),n=base.attributes.position.count,block=new THREE.BufferGeometry();
+  for(const name of Object.keys(dome.attributes)){
+    const size=dome.attributes[name].itemSize,own=base.attributes[name];
+    if(name==='color')block.setAttribute(name,new THREE.BufferAttribute(new Float32Array(n*size).fill(1).map((v,i)=>[.30,.185,.105,1][i%size]),size));
+    else block.setAttribute(name,own?.itemSize===size?own:new THREE.BufferAttribute(new Float32Array(n*size),size));
+  }
+  return mergeGeometries([dome,block],false);
 }
 
 /**
@@ -3058,7 +3111,7 @@ function buildPastasLoggiaArchetype() {
  * Kydathenaion, and the Areopagus/Acropolis flanks, tying neighboring hillside houses together
  * with stepped horizontal dressed-limestone terrace walls, overhanging coping stones & stairways!
  */
-function planHillsideContours(foundations,terraces,stairs) {
+function planHillsideContours(foundations,terraces,stairs,houses,doors) {
   const contours = [82, 86, 90, 94, 98, 106, 114];
   const step = 12;
   const xMin = -720, xMax = 564;
@@ -3076,7 +3129,7 @@ function planHillsideContours(foundations,terraces,stairs) {
     }
   }
 
-  const {add,walls:wallSegs,flights:stairFlights}=fitContours(foundations,terraces,stairs,atticaGround);
+  const {add,walls:planned,flights:plannedFlights}=fitContours(foundations,terraces,stairs,atticaGround);
   let segCounter = 0;
 
   for (const elev of contours) {
@@ -3151,16 +3204,46 @@ function planHillsideContours(foundations,terraces,stairs) {
     }
   }
 
-  const bases=wallSegs.map(({x,z,rotY,len})=>({
+  const plots=(walls,flights)=>walls.map(({x,z,rotY,len})=>({
     cx:x+.075*Math.sin(rotY),cz:z+.075*Math.cos(rotY),rotY,halfW:len*.52,halfD:.505,exposure:.76,
-  }));
-  for(const {x,z,rotY} of stairFlights)
-    bases.push({cx:x+2.64*Math.sin(rotY),cz:z+2.64*Math.cos(rotY),rotY,halfW:1.27,halfD:2.12});
+  })).concat(flights.map(({x,z,rotY})=>({cx:x+2.64*Math.sin(rotY),cz:z+2.64*Math.cos(rotY),rotY,halfW:1.27,halfD:2.12})));
+  // `bases` is the ground the plan keeps for them, `footings` what is built on.
+  const {walls:wallSegs,flights:stairFlights}=builtContours(planned,plannedFlights,foundations.concat(stairs,
+    terraces.map(t=>({cx:t.x,cz:t.z,rotY:t.rotY,halfW:t.scaleX*.54,halfD:t.scaleZ*.54}))),atticaGround);
+  const bases=plots(planned,plannedFlights);
+  if(!fantasy&&!oldPlan){
+    // Laid out beforehand: tools/bank-walls.mjs.
+    if(planning.on)planning.found=bankPlan(wallSegs);
+    else for(const w of bankWalls())wallSegs.push(...terraceLengths(w));
+  }
+  const footings=plots(wallSegs,stairFlights);
+  // Steep earth between the houses that the levels above leave bare.
+  function bankPlan(standing){
+    const home=groundBoxes(),shut=groundBoxes(),around=new Map(),cell=v=>Math.floor(v/8);
+    for(const b of houses){home.add({...b,halfW:b.halfW-.12,halfD:b.halfD-.12});if(b.halfW>2.4)for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const p=[cell(b.cx)+i,cell(b.cz)+j];around.set(p[0]*4096+p[1],p)}}
+    const own=new Set(houses),grow=(b,r)=>shut.add({...b,halfW:b.halfW+r,halfD:b.halfD+r});
+    for(const b of foundations)if(!own.has(b))grow(b,.6);
+    for(const b of stairs)grow(b,1.1);
+    for(const t of terraces)grow({cx:t.x,cz:t.z,rotY:t.rotY,halfW:t.scaleX*.54,halfD:t.scaleZ*.54},.5);
+    for(const d of doors)shut.add({cx:d.x+1.6*Math.sin(d.yaw),cz:d.z+1.6*Math.cos(d.yaw),rotY:d.yaw,halfW:d.width/2+.8,halfD:2.4});
+    for(const b of plots(standing,stairFlights))grow(b,1.2);
+    const line=(p,q,r)=>shut.add({cx:(p[0]+q[0])/2,cz:(p[1]+q[1])/2,rotY:Math.atan2(p[1]-q[1],q[0]-p[0]),halfW:Math.hypot(q[0]-p[0],q[1]-p[1])/2+r,halfD:r});
+    for(const {width,pts} of residentialPaths)for(let i=1;i<pts.length;i++)line(pts[i-1],pts[i],width/2+.55);
+    for(const b of cityPlan().blocks)for(const [p,q] of b.walls??[])line(p,q,.8);
+    for(const f of footways())shut.add({cx:f.x,cz:f.z,rotY:f.yaw,halfW:f.w+.5,halfD:f.d+.5});
+    const kept=new Map(),closed=(x,z)=>{
+      const k=Math.round(x*5)*65536+Math.round(z*5);let c=kept.get(k);
+      if(c===undefined)kept.set(k,c=!!shut.hit(x,z)||!isInsideThemistocleanWall(x,z)||queryRoadReserve(x,z).clearance<1.6||isWater(x,z)||isCivicOrWaterExcluded(x,z,3)||isV6MonumentExcluded(x,z,2)||
+        x>25&&x<175&&z>40&&z<195||x>-175&&x<260&&z>-150&&z<175&&atticaGround(x,z)>88||Math.hypot(x+348,z+478)<26||cityPlan().sites.some(q=>q.at&&overlap({x,z,yaw:0,w:.7,d:.7},{...q,w:q.w+.5,d:q.d+.5})));
+      return c;
+    };
+    return planBankTerraces({around:around.values(),ground:atticaGround,house:(x,z)=>!!home.hit(x,z),closed});
+  }
   // As solid as they look, up to the top of the coping. The upper tread of a
   // flight lies one rise below it, so whoever climbs the steps can still cross.
-  const solids=wallSegs.map(({x,y,z,rotY,len})=>({cx:x+.04*Math.sin(rotY),cz:z+.04*Math.cos(rotY),rotY,
-    halfW:len*.52,halfD:.52,minY:y-2.5,maxY:y+.95}));
-  return {wallSegs,stairFlights,bases,solids};
+  const solids=wallSegs.map(({x,y,z,rotY,len,deep=1})=>({cx:x+.04*Math.sin(rotY),cz:z+.04*Math.cos(rotY),rotY,
+    halfW:len*.52,halfD:.52*deep,minY:y-2.5,maxY:y+.95}));
+  return {wallSegs,stairFlights,bases,footings,solids};
 }
 
 function buildHillsideContourTerraces(socleMat,{wallSegs,stairFlights}){
@@ -3199,7 +3282,7 @@ function buildHillsideContourTerraces(socleMat,{wallSegs,stairFlights}){
       entries.forEach(({ item: s }, i) => {
         dummy.position.set(s.x, s.y, s.z);
         dummy.rotation.set(0, s.rotY, 0);
-        dummy.scale.set(s.len, 1.0, 1.0);
+        dummy.scale.set(s.len, 1.0, s.deep??1.0);
         dummy.updateMatrix();
         wallIM.setMatrixAt(i, dummy.matrix);
       });
@@ -4433,14 +4516,16 @@ function* neighborhoods(){
   ],streetWood=fantasy?woodPalette:[
     0x63767e,0x667d7e,0x7a8a90,0x657f58,0x7b886c,0x8e5645,0x996550,0xa88a5b,0x815b43,0x93704e,0x6a4a34,0x8a6a4e,0x76583c,
   ];
-  // Interpretive sunlit woven linen awnings (cobalt Aegean blue, madder crimson, saffron, terracotta, olive & flax!)
+  // Awnings of the houses: linen as it comes from the loom, bleached or gone
+  // grey in the sun, some dyed with ochre, a few with madder. Dark dyes were
+  // dear and make no shade cloth. Conjecture: no awning survives.
   const clothPalette = [
-    0x2f5a84, 0x426e98, // Deep Aegean cobalt-indigo linen
-    0xa8382e, 0xbc483c, // Rich madder crimson terracotta
-    0xd49a38, 0xe2ad4c, // Vibrant sunlit saffron gold
-    0xb85838,           // Burnt sienna rust
-    0x46663c,           // Deep Mediterranean olive-green canopy
-    0xefe4cc, 0xe2d4b8, // Sun-bleached Attic flax linen
+    0xddcfb0, 0xe6dac0, // undyed flax
+    0xb4694c, 0xc08a68, // madder, faded
+    0xd2a55c, 0xdcb878, // yellow ochre
+    0xc4925e,           // red ochre, washed out
+    0xcfc4a4,           // flax gone grey
+    0xefe4cc, 0xe2d4b8, // bleached linen
   ];
 
   // Mixed local stone colours. No individual quarry attribution.
@@ -4933,11 +5018,11 @@ function* neighborhoods(){
     fitDetachedPlot(0,280,43.2,-.33,.91,.98,.92,
       {wallHex:0xe4dac8,roofHex:0xaa4c2c,woodHex:0x6e4a2c,clothHex:0xe2d4b8});
     fitDetachedPlot(15,294.1,47.8,-.24,.89,.94,.94,
-      {wallHex:0xd6bd94,roofHex:0x8c5a44,woodHex:0x7c4e2e,clothHex:0x9e4434});
+      {wallHex:0xd6bd94,roofHex:0x8c5a44,woodHex:0x7c4e2e,clothHex:0xb4694c});
     fitDetachedPlot(16,272.3,61.65,Math.PI-.4,1.08,.94,.97,
       {wallHex:0xcfa482,roofHex:0xbfa274,woodHex:0x567444,clothHex:0xccae8a});
     fitDetachedPlot(2,287.6,66.5,Math.PI-.31,.98,.98,.91,
-      {wallHex:0xdccfb8,roofHex:0xb65632,woodHex:0x805738,clothHex:0x46663c});
+      {wallHex:0xdccfb8,roofHex:0xb65632,woodHex:0x805738,clothHex:0xd2a55c});
   }
 
   const laneWidth=new Map(fantasy?[]:cityPlan().streets.map(s=>[s.id,s.width]));
@@ -5122,7 +5207,7 @@ function* neighborhoods(){
     if(!socle.boundingBox)socle.computeBoundingBox();
     appendHouseColliders(socles,socle.boundingBox,placements[i]);
   });
-  const contours=planHillsideContours(houseColliders.concat(socles,siteBases,fantasy?[]:hillPathReserves),basementSpots,stairBases);
+  const contours=planHillsideContours(houseColliders.concat(socles,siteBases,fantasy?[]:hillPathReserves),basementSpots,stairBases,houseColliders.concat(socles),plannedDoors);
   const stairsAndContours=stairBases.concat(contours.bases);
   const cellarDoorSpots=fitCellars(cellarCandidates,socles,basementSpots,stairsAndContours,atticaGround);
   // Retain the previous reserve for contour walls and cellar approaches.
@@ -5174,7 +5259,7 @@ function* neighborhoods(){
     const fitted=fitRoofwork(surveys[archIdx],house,kind,spot,occupied.get(house),clearUpper);
     if(fitted)list.push(fitted);
   }
-  addDoorsteps(root,screened);
+  addDoorsteps(root,fantasy?screened:[...screened,...counterJars(placements)]);
   const emptyBays=new Map();
   // Fittings, ironwork, shadow recesses and close joinery all read the
   // open variant. Keep the original placement order for tints and LODs.
@@ -5406,7 +5491,9 @@ function* neighborhoods(){
     // Work from the charted house after fixture seating, collision and
     // tile partitioning. Wealthier owners have finer dressed edges.
     const masonry={seed:idx,quality:[3,9,10].includes(idx)?.59:1,far:true};
-    const stoneBody=hewnHouseGeometry(arch.socle,masonry);
+    // Only a house that bakes has the oven, and with it the block it stands on.
+    const [socle,ovenBase]=arch.oven&&!fantasy?splitAt(arch.socle,arch.ovenAt):[arch.socle,null];
+    const stoneBody=hewnHouseGeometry(socle,masonry);
     const limeBody=hewnHouseGeometry(arch.wall,{...masonry,plaster:true});
     buildArchPart(stoneBody, socleMat, 'socle', { castShadow: true, receiveShadow: true, colorMode: 'socle', isBodyFull: true, buckets: bodyBuckets });
     buildArchPart(limeBody, plasterMat, 'wall', { castShadow: castWallShadow, receiveShadow: true, colorMode: 'wall', isBodyFull: true, buckets: bodyBuckets });
@@ -5420,7 +5507,7 @@ function* neighborhoods(){
       };
       const heated=new Set(lots.filter(l=>l.role==='bread'||l.role==='oven').map(l=>l.house).filter(stands));
       const ovenBuckets=bodyBuckets.map(b=>({...b,entries:b.entries.filter(e=>heated.has(e.item))})).filter(b=>b.entries.length);
-      buildArchPart(arch.oven,clay,'oven',{castShadow:true,isBodyFull:true,colorMode:'oven',buckets:fantasy?bodyBuckets:ovenBuckets});
+      buildArchPart(ovenBase?daubed(arch.oven,ovenBase):arch.oven,clay,'oven',{castShadow:true,isBodyFull:true,colorMode:'oven',buckets:fantasy?bodyBuckets:ovenBuckets});
     }
     buildArchPart(arch.wood, woodMat, 'wood', { castShadow: false, receiveShadow: true, colorMode: 'wood', isBodyFull: false, buckets: woodBuckets });
     // Use the same placement keys and kiln palette as the roof itself.
@@ -5813,7 +5900,9 @@ function* neighborhoods(){
       landings.push({x:x+.325*Math.sin(rotY),z:z+.325*Math.cos(rotY),rotY,width:1.32});
       stairsAndContours.push({cx:x+.16*Math.sin(rotY),cz:z+.16*Math.cos(rotY),rotY,halfW:.77,halfD:.165});
     }
-    bases.push(...stairsAndContours,...siteBases);
+    // Only what is built shades the ground and turns the feet aside.
+    const unbuilt=new Set(contours.bases);
+    bases.push(...stairsAndContours.filter(b=>!unbuilt.has(b)),...contours.footings,...siteBases);
     bases.push(...wallFootprints());
     bases.push(...burialFootprints());
     bases.push(...kilnFootprints());
@@ -5846,7 +5935,7 @@ function* neighborhoods(){
     // the ground is trodden thin only after they have found their places.
     if(!fantasy&&!untrodden)treadGround(bases,lanes,[...kilnPlots.flatMap(({x,z,k,c,s})=>[[x,z,4.6*k],[x+4*k*s,z+4*k*c,3.8*k]]),
       // People stand and sit in the shade of the trees on a square. It is swept there, not green.
-      ...publicPlaces().trees.map(({x,z})=>[x,z,5.2]),...openGroundWear()],oldPlan?[]:cityPlan().streets);
+      ...publicPlaces().trees.map(({x,z})=>[x,z,5.2]),...openGroundWear()],oldPlan?[]:cityPlan().streets,oldPlan?[]:footways());
   }
   root.userData.sills = sills;
   root.userData.houseColliders = houseColliders;

@@ -12,6 +12,7 @@ import {festivalBasket,festivalStalls,festivalStand,festivalStores} from '../arc
 import {timberBoard} from '../streaming/timber-fittings.js';
 import {markerStone,publicStones} from '../arch/summit-dedications.js';
 import {stoneHerms,hermShaft,hermGarland,hermLeaves} from '../arch/stone-herm.js';
+import {herms as wayHerms} from '../data/herms.js';
 import {tavernTable} from '../arch/tavern-table.js';
 import {tavernGrapes} from '../arch/tavern-grapes.js';
 import {festivalArbors,grapeTrellis} from '../arch/grape-trellis.js';
@@ -102,6 +103,7 @@ import {addChoregicSprays} from './choregic-sprays.js';
 import { slopeWalks } from './peripatos-route.js';
 import { waitForFloraModels } from '../world/athens_flora.js';
 import { THEMISTOCLEAN_WALL_RING, HISTORIC_GATES, roadTrace, roadWidthAt, distToPolylineWithTangent, ANCIENT_ROADS, ANCIENT_STREAMS } from './athens_master_plan.js';
+import {cityPlan} from './city-plan.js';
 import { MONUMENTS_406BCE } from '../data/monuments_406bce.js';
 import { bearingToRotY } from '../geo/enu.js';
 import { mulberry32 } from '../core/rng.js';
@@ -1504,7 +1506,7 @@ function buildVotivesHermsAndAltars() {
     meliteStreet.herms[0], [-270, -295], [-348, -455], [-235, -310], // Agora boundary horoi
     [-460, -245], meliteStreet.herms[1], mintCrossingHerm, northTripodsHerm, kollytosHerm, [-670, -760],
     // Additional 406 BCE neighborhood crossroads Herms (curb-aligned, NEVER blocking chariot lanes!)
-    southTripodsHerm, [242, -80], [24, -290], [-182, -330], [176, 168], [-72, 168], [-492, -166], [-358, -606],
+    southTripodsHerm, [242, -80], [24, -290], [-182, -330], [176, 168], [-492, -166], [-358, -606],
   ];
   const corner=stoneHerms.corner;
   const hermGeo=hermShaft(corner);
@@ -1514,7 +1516,8 @@ function buildVotivesHermsAndAltars() {
   hermIM.castShadow = hermIM.userData.castShadow = true;
   hermIM.receiveShadow = true;
   hermSpots.forEach(([x, z], i) => {
-    const ry = hermSpots[i]===kollytosHerm ? Math.atan2(25-x,365-z) : i * 0.9;
+    // One that people greet looks at the street (data/herms.js).
+    const ry = wayHerms.find(h=>Math.hypot(h.x-x,h.z-z)<.3)?.yaw ?? i * 0.9;
     const hy = propSurfaceY(x, z);
     dummy.position.set(x, hy, z);
     dummy.rotation.set(0, ry, 0);
@@ -1625,6 +1628,8 @@ function buildWeatheredPavingAndPebbles() {
     slabs.push({ mat: M.clone(), hex: slabTints[Math.floor(rnd() * slabTints.length)] });
   };
 
+  const inTheWay = (x, z) => !fantasy && (Object.values(ANCIENT_STREAMS).some(s => distToPolylineWithTangent(x, z, s.pts).dist < s.width * 0.5 + 2.5)
+    || cityPlan().streets.some(s => distToPolylineWithTangent(x, z, s.pts).dist < s.width * 0.5 + 0.4));
   const pushPebble = (x, z, sc) => {
     // Cull pebbles on paved roads or inside monument/stoa footprints (kills floating boulder at (-305, -295) beside South Stoa I!)
     for (let i = 0; i < ANCIENT_ROADS.length; i++) {
@@ -1638,7 +1643,11 @@ function buildWeatheredPavingAndPebbles() {
     qYaw.setFromEuler(new THREE.Euler((rnd() - 0.5) * 0.25, rnd() * Math.PI * 2, (rnd() - 0.5) * 0.25));
     S.set(sc * (0.8 + rnd() * 0.4), sc * (0.55 + rnd() * 0.35), sc * (0.8 + rnd() * 0.4));
     M.compose(P, qYaw, S);
-    pebbles.push({ mat: M.clone(), hex: slabTints[Math.floor(rnd() * slabTints.length)] });
+    const hex = slabTints[Math.floor(rnd() * slabTints.length)];
+    // None hangs over a dug stream bed or lies in a cleared street. Asked last,
+    // so that the other stones keep their places.
+    if (inTheWay(x, z)) return;
+    pebbles.push({ mat: M.clone(), hex });
   };
 
   // No paving is attested before the two stoas: the square was beaten earth and

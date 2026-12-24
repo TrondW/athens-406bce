@@ -205,7 +205,7 @@ export const marketAnimals={
 export const wayMarkers=[
   {x:-435.4,z:-548.2,ry:.45,sc:.98},
   {x:-421.5,z:-540.8,ry:2.35,sc:.98},
-  {x:-292,z:-390,ry:.95,sc:.96},
+  {x:-292,z:-390,ry:-1,sc:.96},
   {x:-330.2,z:-425,ry:-1.45,sc:.98},
 ];
 

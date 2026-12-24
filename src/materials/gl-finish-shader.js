@@ -388,13 +388,13 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
       colorScale=mix(colorScale,vec3(1.),.74*body);
       relief*=1.-.70*body;
       float spray=1.-smoothstep(.03,.86,rise+.30*coat+.12*wash);
-      float damp=1.-smoothstep(.02,.27,rise+.11*coat+.05*grain);
+      float damp=1.-smoothstep(.02,.46,rise+.30*coat+.05*grain);
       runoff=smoothstep(.10,.46,1.-trail+.66*rivulet)*
-        (1.-smoothstep(.05,max(.45,1.9+2.1*rivulet-.8*coat),drop))*body;
+        (1.-smoothstep(.05,max(.45,2.7+3.2*rivulet-.8*coat),drop))*body;
       // Lime of different years, brushed on in broad bays.
       lime=body*smoothstep(-.10,.24,.70*coat+.34*(rind-1.));
       colorScale*=vec3(1.)+body*(vec3(.045,.060,.088)*bay+vec3(.030,.040,.058)*coat
-        -vec3(.055,.078,.108)*spray-vec3(.10,.125,.15)*damp);
+        -vec3(.060,.085,.118)*spray-vec3(.15,.18,.21)*damp);
       // Long, slight waves of the float.
       relief+=body*(.0032*(rind-1.)+.0046*coat);
       // Lost plaster only in neglected bays: along the foot, where carts
@@ -407,11 +407,28 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
       float lip=plasterLoss*(1.-bare);
       colorScale*=mix(vec3(1.),vec3(.66,.50,.36)*(1.+.35*grain),bare);
       colorScale*=1.+.05*lip;relief-=.012*bare;
-      // A hair crack here and there, broken off after a metre or two.
-      float seamNoise=afPores(course*vec2(.83,.41)+vec2(3.1*bay,.21*coat))+.22*afPores(course*vec2(4.7,3.1));
-      float crack=(1.-smoothstep(.3,1.2,abs(seamNoise-.05)/max(.0004,fwidth(seamNoise))))
-        *smoothstep(.17,.30,afPores(course*vec2(.31,.47)+vec2(11.,5.)));
-      colorScale*=1.-.26*crack*body*detail*(1.-smoothstep(5.,19.,length(vViewPosition)));
+      // The plasterers worked in lifts from a scaffold, a stretch a day. Each
+      // stretch dried to a tone of its own, and some were mended with plain
+      // clay in the last years of the war. Conjecture, after mud walls today.
+      vec2 px2=max(fwidth(vec2(station,rise)),vec2(.001));
+      float liftAt=rise+.10*coat+.022*wash,lift=floor(liftAt/1.55);
+      float dayAt=station+3.1*fract(lift*.618)+.16*coat+.05*wash,day=floor(dayAt/5.6);
+      float stint=fract(sin(dot(vec2(day,lift),vec2(12.99,78.23)))*437.585);
+      float mended=smoothstep(.80,.82,stint);
+      colorScale*=vec3(1.)+body*((stint-.5)*vec3(.085,.11,.145)-mended*vec3(.05,.10,.17));
+      float meet=max(afJoint(liftAt,1.55,.011,px2.y),.75*afJoint(dayAt,5.6,.010,px2.x));
+      colorScale*=1.-.20*meet*body*smoothstep(-.30,.15,coat+.5*wash);
+      // Holes of the scaffold poles over each lift: some open, most filled.
+      vec2 hole=vec2((fract(station/2.6+.5*mod(lift,2.))-.5)*2.6,liftAt-1.55*lift-1.22);
+      float cell=fract(sin(dot(vec2(floor(station/2.6+.5*mod(lift,2.)),lift),vec2(39.35,11.14)))*437.585);
+      float poles=body*step(.5,lift)*step(.5,drop)*step(.22,cell);
+      float square=max(abs(hole.x),abs(hole.y)),open=step(.70,cell);
+      float inside=(1.-smoothstep(.050-px2.y,.056+px2.y,square+.012*wash))*min(1.,.05/px2.y);
+      colorScale*=1.-poles*open*inside*(.62+.20*smoothstep(-.05,.05,hole.y));
+      colorScale*=1.+poles*(1.-open)*(.07-.16*cell)*(1.-smoothstep(.08,.15,square+.05*wash+.05*pores));
+      runoff=max(runoff,.8*poles*open*(1.-smoothstep(.02,.06,abs(hole.x+.02*wash)))*step(hole.y,-.05)*smoothstep(-.9,-.05,hole.y));
+      // Where the coat has worn thin the courses of brick show through it.
+      bare=max(bare,body*(.05+.26*smoothstep(.0,.30,-coat)));
     }
     float visible=clay?.62*bare:1.;
     float seam=max(bed,head)*body*visible*detail;
@@ -449,7 +466,7 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     float dirt=clay?.12*foot+.10*hood+.05*drip+.03*corner:.17*foot+.10*hood+.07*drip+.04*corner+.05*splash;
     colorScale*=vec3(1.)-vec3(.88,1.,1.14)*dirt;
     colorScale*=vec3(1.)+vec3(.050,.058,.070)*lime
-      -vec3(.066,.084,.102)*runoff-vec3(.04,.055,.07)*plasterLoss*(1.-bare);
+      -vec3(.066,.084,.102)*(clay?2.:1.)*runoff-vec3(.04,.055,.07)*plasterLoss*(1.-bare);
     colorScale*=1.+face*body*visible*.153-(clay?.34:.47)*seam;
     roughnessFactor+=.065*seam+.051*drip+.08*plasterLoss;
     water=clamp(water+afWet*(.43*foot+.34*drip+.31*runoff-.17*hood),0.,1.);
@@ -1145,10 +1162,13 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
   #ifdef AF_KERB
     // v is half the distance along each run in metres. Keep the
     // incision in register as the gutter winds around the hill.
-    float gutter=vAfDetail.w;
+    float gutter=max(0.,vAfDetail.w);
+    // A low kerb on a slope would cut the level courses into long bars.
+    float low=clamp(-vAfDetail.w,0.,1.);
     float along=2.*vAfUV.y;
-    float run=along+.056*sin(along*1.87)+.093*sin(along*.81)+.094*wash;
-    float wallSide=smoothstep(.42,.80,1.-abs(N.y))*(1.-gutter);
+    // Blocks of uneven length, their joints cut straight across.
+    float run=along+.056*sin(along*1.87)+.17*sin(along*.81)+.010*wash;
+    float wallSide=smoothstep(.42,.80,1.-abs(N.y))*(1.-gutter)*(1.-low);
     // Stagger tall vertical retaining faces (e.g. Peripatos analemmata behind the
     // Theatre of Dionysus) into weathered Attic limestone ashlar courses matching
     // the warm ochre Acropolis cliff, leaving horizontal road curbs untouched.
@@ -1174,14 +1194,34 @@ const surface = (roomLayer,masonryLayer) => /* glsl */ `
     colorScale=mix(colorScale,colorScale*cliffTint,wallSide*.84);
     colorScale*=1.-mix(.58,.36,wallSide)*joint-.30*courseJ-.18*chisel;
     relief-=.006*chisel+.004*joint+.005*courseJ+.0018*strata*wallSide;
+    // A kerb of the road: blocks split at the quarry and roughly squared, set
+    // singly, so each lies a little askew, with corners knocked off by wheels.
+    {
+      float kerb=(1.-wallSide)*(1.-gutter)*lossy;
+      float blockId=floor(runStag/1.15),end=fract(runStag/1.15)-.5;
+      vec3 own=fract(sin(blockId*vec3(12.99,39.35,73.16)+vec3(.3,1.7,2.9))*437.585)-.5;
+      float corner=fract(sin(dot(vec3(blockId,step(0.,end),step(.5,vAfUV.x)),vec3(12.99,78.23,37.7)))*437.585);
+      vec2 off=vec2((.5-abs(end))*1.15,max(0.,min(vAfUV.x,1.-vAfUV.x)-.28)*.52);
+      float chip=kerb*(1.-smoothstep(.0,.035,length(off)-.17*corner*corner-.05*pores));
+      colorScale*=1.+kerb*(vec3(.16,.17,.19)*own.x+.30*pores*detail);
+      colorScale*=1.-kerb*.26*(1.-smoothstep(.0,.055+.05*stain,off.x));
+      colorScale*=mix(vec3(1.),vec3(.80,.72,.61),chip);
+      relief+=kerb*detail*.0042*pores-.007*chip;
+      normal=normalize(normal+mat3(viewMatrix)*vec3(own.y,0.,own.z)*.26*kerb);
+    }
     // The curb's top bevel ends at u=.34 and .66. Channel returns
     // start at u=0 and 1. Let drifts soften the foot of each face and
     // climb the lip in patches, sharing their position with the road.
-    float rim=min(vAfUV.x,1.-vAfUV.x)-mix(.265,.0,gutter);
+    float sunk=.075*fract(sin(floor(runStag/1.15)*12.99)*437.585)*(1.-gutter)*(1.-wallSide);
+    float rim=min(vAfUV.x,1.-vAfUV.x)-mix(.265+sunk,.0,gutter);
     float spill=afSand(vAfWorld.xz).z;
     float bank=(1.-smoothstep(-.081,.024+.105*spill,rim+.09*pores))*(.19+.77*spill);
+    // On the upright side of a low kerb the dust lies along the foot only. As
+    // level ground it shone out of the shade in long bars (B186).
+    float upright=low*smoothstep(.42,.80,1.-abs(N.y));
+    bank=mix(bank,.72*(1.-smoothstep(-.010,.008,min(vAfUV.x,1.-vAfUV.x)-.209-.011*spill+.006*pores)),upright);
     colorScale=mix(colorScale,vec3(.96,.796,.615)*(1.+.87*grain),bank);
-    normal=normalize(mix(normal,mat3(viewMatrix)[1],bank*.80));
+    normal=normalize(mix(normal,mat3(viewMatrix)[1],bank*.80*(1.-.8*upright)));
     gloss-=.16*bank+.09*wallSide;
     water=clamp(water+afWet*trough*.71,0.,1.);
   #endif
@@ -1805,7 +1845,24 @@ const leafTransmission=/* glsl */`
     float afThin=saturate(vAfDetail.x)*(.09+.56*afToward*afToward)*afBack*(1.-.18*afWet);
     reflectedLight.directDiffuse+=directLight.color*material.diffuseColor*RECIPROCAL_PI*
       vec3(1.08,1.,.64)*afThin;
+    // Sun on the far side of the blade reaches the eye through it, without
+    // gloss and yellower. The leathery olive lets little of it pass.
+    vec3 afBlade=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
+    if(dot(afBlade,geometryViewDir)<0.)afBlade=-afBlade;
+    float afThrough=smoothstep(.10,-.24,dot(afBlade,directLight.direction));
+    #ifdef AF_SILVER
+      directLight.color*=mix(vec3(1.),vec3(.50,.53,.42),afThrough);
+    #else
+      directLight.color*=mix(vec3(1.),vec3(.86,1.,.34),afThrough);
+    #endif
   }
+`;
+
+// Linen stretched against the sun glows on the side that faces away from it.
+// The cloth itself is what shades that side, so read the sun before its shadow.
+const linenTransmission=/* glsl */`
+    reflectedLight.directDiffuse+=directionalLight.color*material.diffuseColor*RECIPROCAL_PI*
+      vec3(.44,.39,.29)*max(0.,-dot(geometryNormal,directLight.direction));
 `;
 
 // Match the local sky, paving, plaster and timber fields used by StallLight.
@@ -2260,7 +2317,8 @@ export function installFinish(material,{kind,data,finish=finishOf(material),prof
   }
   // Three keys WebGL programs on material capabilities. Include only
   // differences in injected code here. Hue and finish are uniforms.
-  const signature=['athens-surface-v3',family,data,motion||data==='tread'?kind:'',!!base,!!scanNormal,!!probe,project,cutBoards,limed,vineLeaf,marble].join('/');
+  const sheer=kind==='cloth'&&finish.variant==='awning';
+  const signature=['athens-surface-v3',family,data,motion||data==='tread'?kind:'',!!base,!!scanNormal,!!probe,project,cutBoards,limed,vineLeaf,marble,sheer].join('/');
   material.customProgramCacheKey=()=>signature;
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,uniforms);
@@ -2491,6 +2549,8 @@ export function installFinish(material,{kind,data,finish=finishOf(material),prof
           material.specularColorBlended=material.specularColor;`);
       }
     }
+    if(sheer)shader.fragmentShader=shader.fragmentShader.replace(
+      '#include <lights_fragment_begin>',directionalLightChunk(linenTransmission));
     if(data==='fort')shader.fragmentShader=shader.fragmentShader.replace(
       '#include <lights_fragment_begin>',directionalLightChunk(fortHorizon));
     if(facade){

@@ -12,16 +12,18 @@
 import {declareFinish} from '../materials/finish.js';
 import * as T from 'three';
 import {RNG} from '../core/rng.js';
-import {cityPlan} from './city-plan.js';
+import {cityPlan,lowWall} from './city-plan.js';
 import {blossoms,kerbDistance,publicPlaces} from './public-places.js';
 import {climbableFronts} from './house-ivy.js';
-import {gateAt} from './planned-quarter.js';
 import {placeAt} from './place-index.js';
 import {onPlot} from '../world/home-site.js';
+import {atHerm} from '../data/reserved-ground.js';
 import {contains} from './city-plan.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {restingTrees} from '../world/city-gardens.js';
-import {climberMaterial,climberShape} from '../plants/climbers.js';
+import {COPING,climberMaterial,climberShape} from '../plants/climbers.js';
+import {bankClimbers} from '../world/hill-banks.js';
+import {gateAt,wallTop,yardWalls} from './planned-quarter.js';
 
 export const NEAR=30,REACH=95;
 const wallKinds=['vine','ivy','rose','honeysuckle','vine','rose'],spillKinds=['rose','honeysuckle','oleander','pomegranate','caper','vine','myrtle','rose'];
@@ -37,7 +39,8 @@ export function lushSites(ground,fronts=climbableFronts){
     return false;
   };
   const note=(x,z)=>{const k=Math.floor(x/8)+','+Math.floor(z/8);if(!grid.has(k))grid.set(k,[]);grid.get(k).push([x,z])};
-  const add=(s,rng)=>{note(s.x,s.z);sites.push({tone:rng.range(.86,1.12),scale:rng.range(.86,1.12),...s})};
+  // Nothing hangs over a herm, nor over him who stands before it.
+  const add=(s,rng)=>{note(s.x,s.z);if(atHerm(s.x,s.z,1.9))return;sites.push({tone:rng.range(.86,1.12),scale:rng.range(.86,1.12),...s})};
   for(const f of blossoms())note(f.x,f.z);
   // House fronts. The piers are already clear of doors, windows and benches.
   for(const f of fronts){
@@ -47,15 +50,25 @@ export function lushSites(ground,fronts=climbableFronts){
     add({x:f.x,y:f.y,z:f.z,yaw:f.yaw,kind,shape:f.slim?'slim':'wall',seed:rng.int(0,1),high:Math.min(1.12,f.height/high)},rng);
   }
   // Yard walls, over the top from the garden behind.
-  for(const b of blocks)for(const [p,q] of b.low?[]:b.walls??[]){
+  const drawn=new Map(yardWalls().map(w=>[w.a.join()+'/'+w.c.join(),w]));
+  for(const b of blocks)for(const wall of b.low?[]:b.walls??[]){
+    if(lowWall(b,wall))continue; // nothing to hang over
+    const [p,q]=wall;
     const L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<2.6)continue;
-    const rng=new RNG(`spill/${b.id}/${p[0].toFixed(1)}/${p[1].toFixed(1)}`),gate=gateAt(L,false)??-9;
+    const rng=new RNG(`spill/${b.id}/${p[0].toFixed(1)}/${p[1].toFixed(1)}`),gate=gateAt(p,q)??-9;
     let nx=-(q[1]-p[1])/L,nz=(q[0]-p[0])/L;
     if(contains(b.polygon,[(p[0]+q[0])/2+nx*.7,(p[1]+q[1])/2+nz*.7])){nx=-nx;nz=-nz}
+    const w=drawn.get(p.join()+'/'+q.join()),top=w&&wallTop(ground,w);
+    if(w?.doubled)continue;
     for(let s=1.3;s<L-1.1;s+=rng.range(2.2,3.6)){
       const x=p[0]+(q[0]-p[0])*s/L,z=p[1]+(q[1]-p[1])*s/L;
       if(Math.abs(s-gate)<2.3||rng.random()<.08||near(x,z,1.75))continue;
-      add({x,y:ground(x,z),z,yaw:Math.atan2(nx,nz),fall:(ground(x+nz,z-nx)-ground(x-nz,z+nx))/2,...over(rng.pick(spillKinds)),seed:rng.int(0,1),high:1},rng);
+      add({x,y:ground(x,z),z,yaw:Math.atan2(nx,nz),...over(rng.pick(spillKinds)),seed:rng.int(0,1),high:1},rng);
+      if(!top)continue;
+      // It lies on the tiles, however high they are here and however tall it has
+      // grown, and falls with them along the slope.
+      const o=sites.at(-1),way=Math.sign((q[0]-p[0])*nz-(q[1]-p[1])*nx);
+      o.y=top(s)-COPING*(o.shape==='lean'?Math.max(1,o.scale):o.scale);o.fall=way*(top(s+1)-top(s-1))/2;
     }
   }
   // Mallows by the doors, where neither jars nor a fitting stand.
@@ -111,7 +124,7 @@ function placeBenches(root,ground,collisionWorld){
 }
 
 export function growLushStreets({engine,ground,collisionWorld}){
-  const root=engine.worldRoot,sites=lushSites(ground),cells=new Map(),kinds=new Map(),group=new T.Group();group.name='lush-streets';
+  const root=engine.worldRoot,sites=lushSites(ground).concat(bankClimbers()),cells=new Map(),kinds=new Map(),group=new T.Group();group.name='lush-streets';
   const m=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),p=new T.Vector3(),s=new T.Vector3(),tint=new T.Color(),looks={};
   for(const o of sites){
     const k=Math.floor(o.x/32)+','+Math.floor(o.z/32);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(o);

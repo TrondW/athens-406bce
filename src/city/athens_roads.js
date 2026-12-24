@@ -4,11 +4,11 @@ import {declareRole} from '../core/roles.js';
 import {declareFinish} from '../materials/finish.js';
 import {cityPlan,oldPlan} from './city-plan.js';
 import {districtStreets} from './district-streets.js';
-import {hashString} from '../core/rng.js';
+import {hashString,mulberry32} from '../core/rng.js';
 import {fieldWidths} from './field-paths.js';
 import {ilissosBoulders} from '../world/ilissos-boulders.js';
 import {densifyPolyline,distToPolyline2D,splitPolylineExcludingRoads,fitStreetBends,
-  earthWalkways,stoneWalkways,dionysusPassage,dipylon,sacred,cemetery,bankAprons,terraceCurbs} from './road-sections.js';
+  earthWalkways,stoneWalkways,dionysusPassage,dipylon,cemetery,bankAprons,terraceCurbs} from './road-sections.js';
 import {addRiverBars} from '../world/river-bars.js';
 import {drainMasonry,drainWater} from '../world/agora-drain.js';
 import {suburbanVerge} from '../world/gymnasium-groves.js';
@@ -245,6 +245,20 @@ function buildCurbWallRibbonGeometry(pts, {
     return lateralOffset+extension+Math.sign(lateralOffset)*width*.5;
   }
   const hw = curbWidth * 0.5;
+  // The kerb of a road is of squared blocks: a narrow worn arris and flat faces.
+  const squared=!!profile&&!waterLevel&&!stairTop&&!gutterSide;
+  // At a crossing the last stone of a kerb dips under the gravel, so that no
+  // cut end stands in the way of a wheel.
+  const dips=new Set();
+  if(squared&&dense.length>1){
+    const ends=[[dense.at(-1),dense.at(-2),dense.length-1],[dense[0],dense[1],1]];
+    for(const [a,b,at] of ends){
+      const l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      if(a[2]||b[2]||l<1.5)continue;
+      dips.add(a);
+      dense.splice(at,0,[a[0]+(b[0]-a[0])*1.1/l,a[1]+(b[1]-a[1])*1.1/l]);
+    }
+  }
   const bevel = Math.min(0.09, curbWidth * 0.16);
   const bevelDrop = Math.min(0.07, heightAbove * 0.22);
   // 6 profile points per cross-section: [A_bot, A_shoulder, A_topBevel, B_topBevel, B_shoulder, B_bot]
@@ -271,7 +285,7 @@ function buildCurbWallRibbonGeometry(pts, {
     const jitterH = Math.sin(dist * 1.45 + cx * 0.17) * 0.024 + Math.cos(dist * 3.1 - cz * 0.13) * 0.012;
     const jitterW = Math.sin(dist * 1.9 + cz * 0.21) * 0.022;
     const hwLoc = stairTop ? hw : hw + jitterW;
-    const bevLoc = Math.max(bevel, hwLoc * 0.24);
+    const bevLoc = squared ? .045 : Math.max(bevel, hwLoc * 0.24);
     const offset=curbOffset(cx,cz);
     const xMid = cx + rx * offset;
     const zMid = cz + rz * offset;
@@ -284,8 +298,8 @@ function buildCurbWallRibbonGeometry(pts, {
     const yBase = Math.max(grade(xMid, zMid), grade(xA, zA), grade(xB, zB), climb ? -Infinity : yC - 0.50);
     const level=waterLevel?.(cx,cz,rx,rz)??-Infinity;
     const turn=lateralOffset>0?shoulderAt(profile,cx,cz):0;
-    const yTop=stairTop?stairTop(xMid,zMid):Math.max(yBase+heightAbove+jitterH-.34*turn,level+.15);
-    const yShoulder = yTop - Math.max(bevelDrop, 0.075);
+    const yTop=stairTop?stairTop(xMid,zMid):dips.has(dense[i])?yBase-.03:Math.max(yBase+heightAbove+jitterH-.34*turn,level+.15);
+    const yShoulder = yTop - (squared ? .04 : Math.max(bevelDrop, 0.075));
     const yBot = (climb ? Math.min(yBase,climb(xA,zA),climb(xB,zB)) : profile&&Math.max(Math.abs(cx),Math.abs(cz))>1150
       ? Math.min(yBase,atticaGround(xA,zA),atticaGround(xB,zB)):yBase) - buryDepth;
 
@@ -334,6 +348,9 @@ function buildCurbWallRibbonGeometry(pts, {
   curbGeo.setIndex(indices);
   curbGeo.computeVertexNormals();
   const curbNonIdx = curbGeo.toNonIndexed();
+  if (squared) curbNonIdx.computeVertexNormals();
+  // Where the row is one low kerb and no retaining wall, its sides show no courses (B186).
+  if(squared)curbNonIdx.userData.low=Uint8Array.from(curbGeo.index.array,v=>dense[Math.floor(v/nProf)][2]?0:1);
   if (!gutterSide) return curbNonIdx;
 
   // Append a recessed carved stone rainwater gutter channel hugging the road-facing edge of the curb!
@@ -1342,6 +1359,7 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
   };
 
   const blocks = [];
+  const drawn = slopeSurface();
   const sampleEdgeBlocks = (pts, halfW, stepM, seedBase, shelf = false) => {
     const dense = densifyPolyline(pts, stepM);
     for (let i = 0; i < dense.length - 1; i++) {
@@ -1357,9 +1375,9 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
         const r1 = h - Math.floor(h);
         const h2 = Math.sin(i * 39.346 + side * 11.135 + seedBase) * 43758.5453;
         const r2 = h2 - Math.floor(h2);
-        // Natural ancient gaps (~24% open earth/grass pockets so it never looks like a rigid modern curb!)
-        if (r1 < 0.24) continue;
-        const across=side*(halfW+.06+(r2-.5)*.14);
+        // A stone is missing here and there. Beside the upper walk only loose ones lie.
+        if (r1 < (shelf ? .24 : .05)) continue;
+        const across=side*(halfW+.06+(r2-.5)*(shelf?.14:.035));
         const offset=shelf?shelfOffset((x0+x1)*.5,across):across;
         const mx=(x0+x1)*.5+rx*offset;
         const mz=(z0+z1)*.5+rz*offset;
@@ -1367,28 +1385,21 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
         // Keep foreground bottom-left of `01_tripods_street_eye` clear of stretched curb blocks
         // (we place sculpted fluted column drum & displaced Doric capital fragments there instead!)
         if (mx > 212 && mx < 221 && mz > 55.5 && mz < 64.5) continue;
-        // East bend. The two vendors have worn breaks through the
-        // course. Mix long repairs with sunken stones and short,
-        // turned fragments. Keep every piece within its own bay.
+        // East bend. The two vendors have worn breaks through the course.
         if(!shelf&&mz< -94&&mz> -139){
           const [ax,az]=side>0?[237.75,-106.98]:[219.67,-115.96];
           const station=Math.abs((mx-ax)*ux+(mz-az)*uz);
           if(Math.abs(station-1.86)<.63)continue;
-          const r3=(Math.sin(i*67.42+side*18.79)+1)*.5;
-          const cut=r3<.32;
-          const seat=(along,across,length,width,lift,turn)=>{
-            const x=mx+ux*along+rx*side*across,z=mz+uz*along+rz*side*across;
-            blocks.push({x,z,y:heightAt(x,z)+lift-.145,ry:yaw+turn,
-              rx:(r1-.6)*.153,rz:(r2-.5)*.23,sx:width,sy:.33,sz:length});
-          };
-          if(cut){
-            seat(-.31,.012,.59,.28+.105*r2,.065+.074*r2,.18*(r1-.68));
-            seat(.24,.087+.18*r3,.31+.22*r3,.22,.043+.039*r1,(r2-.5)*1.34);
-          }else{
-            const length=.48+.71*r2;
-            seat((len-length)*.65*(r3-.66),.105*(r3-.56),length,.28+.15*r2,
-              .038+.149*(r3-.32)/.68,(r1-.63)*.28);
-          }
+        }
+        if(!shelf){
+          // One row, block against block, each lying on the ground at both of
+          // its ends. Where the soil has climbed over the line the row stops.
+          const along=len*.5-.012,lies=t=>{const x=mx+ux*t,z=mz+uz*t;const y=drawn(x,z);return Number.isFinite(y)?y:heightAt(x,z)};
+          const lo=lies(-along),hi=lies(along),mid=lies(0);
+          if(Math.abs(mid-(lo+hi)/2)>.09)continue;
+          blocks.push({x:mx,z:mz,y:(lo+hi)/2+.035+(r1-.5)*.016,rise:(hi-lo)*(r2>.5?-1:1),
+            rx:(r2-.5)*.012,ry:yaw+(r1-.5)*.022+(r2>.5?Math.PI:0),rz:(r1-.5)*.03,
+            sx:.33+r2*.05,sy:.36,sz:2*along});
           continue;
         }
         const my = heightAt(mx, mz);
@@ -1473,19 +1484,25 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
     }
   }
 
+  // A row ends where another road comes in: no stone lies in its carriageway (B195).
+  if(!fantasy){
+    const crossed=ANCIENT_ROADS.filter(r=>r.id!=='street_of_tripods'&&!r.interurban).map(r=>({r,pts:r.id==='peripatos'?LOWER_PERIPATOS:roadTrace(r)}));
+    const open=blocks.filter(b=>!crossed.some(({r,pts})=>distToPolyline2D(b.x,b.z,pts)<roadWidthAt(r,b.x,b.z)*.5+.1));
+    blocks.splice(0,blocks.length,...open);
+  }
+
   if (!blocks.length) return g;
 
   // Cut a bevel into a single stone. A second box on top reads as a detached
   // slab when the lower part disappears into the sloping shoulder.
-  const blockGeo = new THREE.BoxGeometry(1, 1, 1, 1, 2, 1).toNonIndexed();
+  const blockGeo = wornBlock(3, 3, 9, .014, 19, [.35, .36, 1.32]);
   const bp = blockGeo.attributes.position;
   for (let i = 0; i < bp.count; i++) {
     const h = bp.getY(i);
-    bp.setXYZ(i, bp.getX(i) * (h > 0 ? .84 : 1), h > 0 ? .44 : h < 0 ? -.68 : .32,
-      bp.getZ(i) * (h > 0 ? .92 : 1));
+    bp.setXYZ(i, bp.getX(i) * (h > 0 ? .95 : 1), h > 0 ? .88 * h : 1.36 * h, bp.getZ(i));
   }
   blockGeo.computeVertexNormals();
-  const im = new THREE.InstancedMesh(blockGeo, kerbMat, blocks.length);
+  const im = new THREE.InstancedMesh(blockGeo, hewnStone(), blocks.length);
   im.name = 'tripods-weathered-curb-blocks';
   im.castShadow = false;
   im.userData.castShadow = false;
@@ -1498,7 +1515,7 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
     // Follow the grade along the long axis. A level buried block otherwise
     // protrudes on its downhill end while disappearing uphill.
     const dx = Math.sin(b.ry) * b.sz * .5, dz = Math.cos(b.ry) * b.sz * .5;
-    const rise = heightAt(b.x + dx, b.z + dz) - heightAt(b.x - dx, b.z - dz);
+    const rise = b.rise ?? heightAt(b.x + dx, b.z + dz) - heightAt(b.x - dx, b.z - dz);
     dummy.rotation.set(b.rx - Math.atan2(rise, b.sz), b.ry, b.rz, 'YXZ');
     dummy.scale.set(b.sx, b.sy, b.sz);
     dummy.updateMatrix();
@@ -1511,6 +1528,28 @@ function buildTripodsAndPeripatosCurbBlocks(kerbMat) {
 
   return g;
 }
+
+// A unit block for a stone of `size` metres as the mason left it and carts have
+// worn it: rounded arrises, a chipped corner or two, no face quite flat. The
+// wear is measured on the stone, not on the block that is stretched to it.
+function wornBlock(nx,ny,nz,arris,seed,size){
+  const g=new THREE.BoxGeometry(1,1,1,nx,ny,nz).toNonIndexed(),p=g.attributes.position,r=mulberry32(seed);
+  const wave=Array.from({length:6},()=>[r()*9-4.5,r()*9-4.5,r()*9-4.5,r()*6.28]);
+  const chips=Array.from({length:4},(_,i)=>[(r()<.5?-1:1)*.5,i<3?.5:-.5,r()-.5,.05+.07*r()]);
+  for(let i=0;i<p.count;i++){
+    let q=[p.getX(i),p.getY(i),p.getZ(i)];
+    const out=q.map(v=>Math.abs(v)>.499?Math.sign(v):0),sides=out.filter(Boolean).length;
+    let deep=0;for(const [a,b,c,f] of wave)deep+=Math.sin(a*q[0]+b*q[1]+c*q[2]+f);
+    let cut=.003*deep+(sides>1?arris*(.75+.35*Math.sin(q[2]*17+seed)):0);
+    for(const [a,b,c,w] of chips){const d=Math.hypot((q[0]-a)*size[0],(q[1]-b)*size[1],(q[2]-c)*size[2]);if(sides>1&&d<w)cut+=.022*(1-d/w)}
+    q=q.map((v,k)=>v-out[k]*cut/size[k]);
+    p.setXYZ(i,...q);
+  }
+  g.computeVertexNormals();return g;
+}
+let hewn;
+// Poros with its pits and tool marks showing, for kerbs and copings.
+const hewnStone=()=>hewn??=declareFinish(marbleMaterial({variant:'poros',tint:0xa8987c,roughness:.92}),{kind:'rubble'});
 
 /** Build raised weathered limestone curbstones & rainwater gutters citywide (cleanly gapped at intersections!). */
 function buildRoadCurbs(kerbMat) {
@@ -1582,7 +1621,10 @@ function buildRoadCurbs(kerbMat) {
           heightAbove: isMajor ? 0.18 : isLane ? 0.11 : 0.14,
           buryDepth: 0.68,
           stepM: isMajor ? 5.5 : 4.5,
-          gutterSide: isLane || road.northNeck || id==='panathenaic_way' ? 0 : -side,
+          // One row of blocks. The gutter beside it lay as high as the kerb and
+          // read as a second one, and no stone gutter of a road outside the
+          // Agora is dated before 406.
+          gutterSide: 0,
         }));
       }
     }
@@ -1613,11 +1655,13 @@ function buildRoadCurbs(kerbMat) {
   const merged = mergeGeometries(parts, false);
   // Mark only these surveyed ribbons, never the stairs, individual
   // Tripods blocks or bridge decks that also use the kerb material.
-  const channel=new Uint8Array(merged.attributes.position.count);
+  // 1 in a gutter, 0 on a wall, -1 on a low kerb.
+  const channel=new Int8Array(merged.attributes.position.count);
   let cursor=0;
   for(const part of parts){
     const end=cursor+part.attributes.position.count;
     if(part.userData.gutterStart!=null)channel.fill(1,cursor+part.userData.gutterStart,end);
+    part.userData.low?.forEach((v,i)=>{if(v)channel[cursor+i]=-1});
     cursor=end;
   }
   merged.setAttribute('channel',new THREE.BufferAttribute(channel,1));
@@ -1668,7 +1712,7 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
     // Fit the cemetery edging to the actual apron. An independent line
     // continued through the Sacred Way and ended in an isolated beam
     // on the bank. Leave whole openings at the road and both forecourts.
-    const gaps=[sacred,dipylon,ANCIENT_ROADS.find(r=>r.id==='sacred_way')];
+    const gaps=[dipylon,ANCIENT_ROADS.find(r=>r.id==='sacred_way')];
     const offset=cemetery.width*.5;
     for(const {source,pts:bank} of bankAprons){
       if(source!==cemetery)continue;
@@ -1698,6 +1742,7 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
       const pos = geo.attributes.position;
       const cx = (x0 + x1) * 0.5, cz = (z0 + z1) * 0.5;
       const hx = (x1 - x0) * 0.5, hz = (z1 - z0) * 0.5;
+      const eridanos=ANCIENT_STREAMS.eridanos,bank=new Float32Array(pos.count);
       for (let i = 0; i < pos.count; i++) {
         const lx = pos.getX(i), lz = pos.getZ(i);
         const wx = cx + lx, wz = cz + lz;
@@ -1712,8 +1757,20 @@ function buildAgoraPerimeterPaving(ceremonialMat, kerbMat, earthPlazaMat) {
         // height. Lower a strip under the full carriageway and both edges.
         const verge=distToPolyline2D(wx,wz,dromos.pts)-dromos.width*.5;
         if(verge<4.5)lift=Math.min(lift,-.16+.21*Math.max(0,(verge-1.5)/3));
+        // The bed of the Eridanos is dug into this ground. The meadow dips
+        // under the turf of both banks and leaves the channel open (B182).
+        bank[i]=distToPolyline2D(wx,wz,eridanos.pts)-eridanos.width*.5;
+        // The cut reaches as far as its slopes need, up to a dozen metres.
+        if(bank[i]<16){
+          lift=Math.min(lift,-.3);
+          const cut=heightAt(wx,wz)-atticaGround(wx,wz);
+          if(cut>.04)bank[i]=0;
+        }
         pos.setXYZ(i, wx, heightAt(wx, wz) + lift, wz);
       }
+      const index=geo.index.array,open=[];
+      for(let i=0;i<index.length;i+=3)if(Math.min(bank[index[i]],bank[index[i+1]],bank[index[i+2]])>1.5)open.push(index[i],index[i+1],index[i+2]);
+      geo.setIndex(open);
       geo.computeVertexNormals();
       return geo;
     };
@@ -2294,6 +2351,7 @@ function buildSteepRoadStairs(roads) {
       flightGeos.push(...sanctuaryStairs(roads,road,audit));
       continue;
     }
+    if(parts.steps==='gravel')continue;
     if(parts.steps==='climb')flightGeos.push(climbStones(road,audit));
 
     // Group contiguous steep, junction-free segments into unbroken multi-point stair runs
@@ -3361,12 +3419,15 @@ function fitRoadSpan(axis,timber,stoneParts,ramps,capParts,feet){
       }
       continue;
     }
-    // Low chamfered edge blocks return along the sloping cheek of each ramp (D15).
-    const blocks=Math.ceil(length*stretch*1.5),run=length/blocks;
+    // Edge blocks return along the sloping cheek of each ramp (D15), one by
+    // one: no two of a height or quite in line, with an open joint between.
+    const blocks=Math.ceil(length*stretch*1.25),run=length/blocks,rough=mulberry32(406+Math.round(x*7+z*3+side));
     for(const edge of [-1,1])for(let i=0;i<blocks;i++){
-      const v=side*(end+(i+.5)*run);
-      fit(capParts,new RoundedBoxGeometry(.4*stretch,1,run-.008/stretch,2,.024).translate(edge*half,0,v),
-        (u,y,v)=>top(u,v)+(y>0?.142:-.21));
+      const v=side*(end+(i+.5)*run),high=.135+.05*rough(),wide=(.40+.05*rough())*stretch,shift=(rough()-.5)*.035,lean=(rough()-.5)*.02;
+      const block=wornBlock(3,3,5,.015,Math.floor(rough()*1e6),[wide,.33,run*stretch]);
+      if(edge<0)block.rotateY(Math.PI);
+      fit(capParts,block.scale(wide,1,run-(.018+.022*rough())/stretch).translate(edge*half+shift,0,v),
+        (u,y,v)=>top(u,v)+(y>-.2?high+(y-.5)*.33+lean*(u-edge*half)/.2:-.24));
     }
   }
 }
@@ -3377,7 +3438,7 @@ function buildStreamBridges(street,vergeMat) {
   g.name = 'athens-stream-bridges';
   // Warm weathered Attic poros stone masonry with its coping (reuses shared uniform marbleMaterial pipeline: 0 extra shader compiles!)
   const stone = marbleMaterial({ variant: 'poros', tint: 0xb2a084, roughness: 0.90 });
-  const capStone = marbleMaterial({ variant: 'poros', tint: 0x9d8d73, roughness: 0.90 });
+  const capStone = hewnStone();
   const stoneParts = [];
   const capParts = [];
 

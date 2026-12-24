@@ -10,7 +10,7 @@ import {builder,crops} from './civic-plants.js';
 import {RNG} from '../core/rng.js';
 
 const marble=[.66,.63,.57],poros=[.50,.42,.30],lime=[.42,.40,.36],wood=[.20,.125,.066],pale=[.37,.265,.155],bark=[.115,.083,.055],
-  clay=[.46,.20,.093],buff=[.52,.36,.20],soot=[.024,.021,.019],bronze=[.30,.19,.07],red=[.33,.065,.038],blue=[.055,.12,.27],ochre=[.47,.29,.075],
+  clay=[.46,.20,.093],buff=[.52,.36,.20],seam=[.13,.10,.07],soot=[.024,.021,.019],bronze=[.30,.19,.07],red=[.33,.065,.038],blue=[.055,.12,.27],ochre=[.47,.29,.075],
   linen=[.56,.50,.38],willow=[.27,.175,.078],rush=[.30,.245,.11],straw=[.52,.39,.17],mud=[.27,.17,.10],brick=[.36,.235,.135],earth=[.17,.11,.066],
   water=[.05,.075,.07],leaf=[.085,.15,.05],hemp=[.41,.31,.17];
 const tau=Math.PI*2,cloths=[[.56,.49,.36],[.44,.16,.09],[.52,.34,.12],[.30,.36,.36],[.62,.57,.46]];
@@ -240,24 +240,26 @@ export const outworks={
     for(let i=0;i<5;i++)k.box(.262,2.06,.07,wood,[-.53+.265*i,1.12,.06]);for(const y of [.45,1.15,1.85]){k.box(1.32,.13,.05,pale,[0,y,.12]);for(let i=0;i<5;i++)k.ball(.026,bronze,[-.53+.265*i,y,.15],[1,1,.6],[],1)}
     k.box(.16,.1,.05,bronze,[.4,1.3,.13]);
   },
-  // Pieces of older monuments set into the socle.
+  // Pieces of older monuments set into the socle. Each takes the place of a block:
+  // its face lies a finger proud of the course, with an open joint all round (B193).
   spolia0(k){for(const [x,r] of [[-.62,.4],[.3,.4],[1.18,.36]]){k.turn([[r,-.3],[r,0],[0,0]],poros,[x,.1,.05],[Math.PI/2,0,0],24);k.box(.09,.09,.012,soot,[x,.1,.055]);}},
   // The base with the ball players came out of this wall (Athens, NM 3476).
   // Its red ground and six men are only suggested here.
   spolia1(k){
-    k.box(1.0,.52,.2,marble,[0,.1,-.04]);k.box(.92,.4,.008,[.36,.12,.07],[0,.1,.062]);
+    k.box(1.024,.544,.06,seam,[0,.1,.006]);k.box(1.0,.52,.2,marble,[0,.1,-.04]);k.box(.92,.4,.008,[.36,.12,.07],[0,.1,.062]);
     for(let i=0;i<6;i++){const x=-.37+.148*i,l=(i%2?.1:-.1);k.ball(.03,marble,[x,.225,.075],[.85,1.1,.5]);k.ball(.055,marble,[x-l*.15,.13,.072],[.62,1.15,.35],[0,0,l]);k.box(.062,.1,.03,[.6,.5,.33],[x,.07,.072],[0,0,l]);for(const s of [-1,1])k.rod([x+s*.012,.04,.075],[x+s*.045,-.075,.075],.013,marble,5);k.rod([x,.18,.08],[x+(i<3?.09:-.09),.22+.03*(i%2),.08],.01,marble,4)}
   },
   // A grave stone laid on its side, its figure still to be seen.
   spolia2(k){
-    k.box(1.75,.5,.2,marble,[0,.05,-.05]);k.box(1.05,.4,.008,[.3,.27,.23],[.25,.05,.052]);
+    k.box(1.774,.524,.06,seam,[0,.05,.006]);k.box(1.75,.5,.2,marble,[0,.05,-.05]);k.box(1.05,.4,.008,[.3,.27,.23],[.25,.05,.052]);
     k.ball(.062,marble,[.68,.05,.07],[1.15,.9,.5]);k.ball(.13,marble,[.42,.05,.062],[1.5,.72,.3]);k.ball(.12,marble,[.08,.04,.06],[1.9,.6,.3]);k.rod([.75,.17,.07],[-.2,.18,.07],.011,marble,5);
     for(let r=0;r<2;r++)k.box(.02,.32,.006,red,[-.52-.09*r,.05,.054]);
   },
   spolia3(k){
     // Doric capital upside down beside a triglyph block.
-    k.box(.86,.2,.26,poros,[-.55,-.16,-.02]);k.turn([[.22,.42],[.25,.3],[.4,.12],[.42,.0],[0,.0]],poros,[-.55,-.06,-.08],[],24);
-    k.box(.72,.62,.2,poros,[.45,.06,-.04]);for(let i=0;i<3;i++)k.box(.13,.5,.035,poros.map(c=>c*1.12),[.24+.21*i,.03,.07]);k.box(.74,.07,.24,poros,[.45,.34,-.03]);
+    k.box(.884,.724,.06,seam,[-.55,.08,.002]);k.box(.86,.70,.06,poros.map(c=>c*.86),[-.55,.08,.006]);k.box(.86,.2,.26,poros,[-.55,-.16,-.08]);k.turn([[.22,.42],[.25,.3],[.4,.12],[.42,.0],[0,.0]],poros,[-.55,-.06,-.29],[],24);
+    k.box(.764,.744,.06,seam,[.45,.095,.004]);
+    k.box(.72,.62,.2,poros,[.45,.06,-.06]);for(let i=0;i<3;i++)k.box(.13,.5,.035,poros.map(c=>c*1.12),[.24+.21*i,.03,.045]);k.box(.74,.07,.24,poros,[.45,.40,-.06]);
   },
 };
 // Draw into a kit from a raised floor.

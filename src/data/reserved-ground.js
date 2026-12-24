@@ -24,6 +24,7 @@ import {onFieldWork} from '../world/wayside-plan.js';
 import {onGrandGround} from '../city/grand-garden-plan.js';
 import {HERO_ENTERABLE_BUILDINGS} from '../streaming/hero-buildings.js';
 import {onReliefStand,standRadius,standsNear} from './relief-places.js';
+import {herms} from './herms.js';
 
 const imagined=[
   {id:'areopagus-rotunda',at:[-165,-155],keep:{houses:24,plants:24,grass:23},ring:[26.5,32.5,8,14,1.05,1.48]},
@@ -72,9 +73,14 @@ const fields=[
   {id:'fruit-orchard',on:inFruitGarden,keep:{plants:0,trees:0}},
   {id:'wayside-fields',on:(x,z,pad)=>Boolean(onFieldWork(x,z,pad)),keep:{plants:0,trees:0},why:'walls, heaps and paths; the fields between them stay open'},
 ];
+// A herm of the ways, and the ground in front of it where he who comes to it stands.
+const beforeHerms=herms.filter(h=>h.stands==='here').map(h=>[h,[0,.5,1,1.5].map(d=>[h.x+Math.sin(h.yaw)*d,h.z+Math.cos(h.yaw)*d])]);
+const roundHerms=(x,z,far)=>beforeHerms.flatMap(([h,at])=>Math.abs(x-h.x)<far+2&&Math.abs(z-h.z)<far+2?at:[]);
+export const atHerm=(x,z,pad)=>roundHerms(x,z,pad).some(([a,b])=>Math.hypot(x-a,z-b)<pad);
 // Small things of which there are many: they answer from a grid of their own.
 const small=[
   {id:'votive-reliefs',on:(x,z,pad)=>Boolean(onReliefStand(x,z,pad)),round:(x,z,far)=>standsNear(x,z,far).map(o=>[o.x,o.z]),r:standRadius,keep:{plants:.25,trees:1.2,people:.35,pebbles:.1},why:'carved slabs on pillars and steps (data/relief-places.js), with room to stand before them'},
+  {id:'herms',on:atHerm,round:roundHerms,r:0,keep:{plants:.6,trees:1.3,people:.5,pebbles:.45,wild:.45},why:'the herms he greets (data/herms.js), with room to arrive before them'},
 ];
 /** The field this point lies on, if any. */
 export const fieldAt=(x,z,pad=0)=>fields.find(f=>f.on(x,z,pad));

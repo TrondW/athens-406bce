@@ -6676,7 +6676,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
 
 	const customDefines = generateDefines( defines );
 
-	const program = gl.createProgram();
+	let program = gl.createProgram();
 
 	let prefixVertex, prefixFragment;
 	let versionString = parameters.glslVersion ? '#version ' + parameters.glslVersion + '\n' : '';
@@ -7107,7 +7107,7 @@ function WebGLProgram( renderer, cacheKey, parameters, bindingStates ) {
 
 	}
 
-	gl.linkProgram( program );
+	program = gl.linkProgram( program ) ?? program;
 
 	function onFirstUse( self ) {
 
@@ -17204,6 +17204,8 @@ class WebGLRenderer {
 
 			const program = setProgram( camera, scene, geometry, material, object );
 
+			if ( program === null ) return;
+
 			state.setMaterial( material, frontFaceCW );
 
 			//
@@ -18851,6 +18853,8 @@ class WebGLRenderer {
 				}
 
 			}
+
+			if ( program.program.later === true && program.isReady() === false ) return null;
 
 			let refreshProgram = false;
 			let refreshMaterial = false;

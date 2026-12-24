@@ -3,7 +3,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {prepareWorld} from '../tools/city-geometry.mjs';
 import {buildAtticaCoreGeometry} from '../src/world/athens_terrain_mesh.js';
 import {slopeSurface} from '../src/city/peripatos-stone.js';
-import {rimBand,layRim} from '../src/world/rim-ground.js';
+import {rimBand,layRim,levelRow} from '../src/world/rim-ground.js';
 import {heightAt} from '../src/world/athens_heightfield.js';
 import {rimDistance} from '../src/data/summit-survey.js';
 
@@ -25,4 +25,12 @@ test('its triangles look up and join the terrain without a gap in the arrays',()
   for(const a of Object.values(g.attributes))assert.equal(a.count,p.count);
   for(let i=n;i<index.length;i+=3){const [a,b,c]=index.slice(i,i+3);
     assert((p.getZ(b)-p.getZ(a))*(p.getX(c)-p.getX(a))-(p.getX(b)-p.getX(a))*(p.getZ(c)-p.getZ(a))>0)}
+});
+test('the court beside the wall is not lit like the drop outside it',()=>{
+  const g=buildAtticaCoreGeometry(),p=g.attributes.position,n=g.attributes.normal,lean=()=>{let k=0;for(let i=0;i<p.count;i++){
+    const x=p.getX(i),z=p.getZ(i);if(Math.abs(x)>180||Math.abs(z)>136)continue;const {d,past}=rimDistance(x,z);
+    if(past>0||d>-5||d<-11||Math.abs(p.getY(i)-heightAt(x,z))>.6)continue;
+    if(Math.hypot(heightAt(x+.8,z)-heightAt(x-.8,z),heightAt(x,z+.8)-heightAt(x,z-.8))/1.6<.2&&n.getY(i)<.94)k++}return k};
+  const before=lean(),count=levelRow(g);
+  assert(before>10,'leaning before: '+before);assert(count>before);assert.equal(lean(),0);
 });

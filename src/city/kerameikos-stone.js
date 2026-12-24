@@ -13,7 +13,7 @@ const inset = .035;
 
 // In elevation, a trimmed corner is shared with a neighbour or filled
 // by a separate wedge. Trace the same long edge in both adjacent stones.
-export function courseBlocks(length,low,top,seed){
+export function courseBlocks(length,low,top,seed,square=false){
   const rand=mulberry32(seed), blocks=[];
   const rows=Math.max(1,Math.round((top-low)/.59));
   const bed=[low,...Array.from({length:rows-1},(_,i)=>
@@ -29,10 +29,10 @@ export function courseBlocks(length,low,top,seed){
     while(x<length){
       const step=(x===0&&r%2 ? .59 : .94)+.64*rand();
       x=length-x-step<.78?length:x+step;
-      const skew=x===length?0:(rand()-.5)*.28;
+      const skew=x===length?0:(rand()-.5)*(square?.05:.28);
       const a=[x,bottom], b=[x+skew,upper];
       let edge=[a,b],next=edge;
-      if(x<length&&rand()<.69){
+      if(x<length&&!square&&rand()<.69){
         // Keep the diagonal within the neighbouring block's upper
         // half. The flattest cuts leave space for a thin shim.
         const wedge=rand()<.55;
@@ -53,14 +53,16 @@ export function courseBlocks(length,low,top,seed){
 // Independently shaded, indexed faces with a narrow rolled edge. The
 // backing ribbon or plinth closes the joints and carries the top surface.
 // A local (right,up) cross product points toward the visible side.
-export function stoneFaces(seed){
+// `square` lays level courses with upright joints, as along the plain lengths of
+// the city wall. The gates keep the cut corners and shims seen in the Kerameikos.
+export function stoneFaces(seed,{square=false}={}){
   const pos=[],uv=[],colors=[],indices=[];
   const counts={limestone:0,wedge:0,poros:0};
   function run(length,low,top,project){
     const phase=seed*.375;
-    const blocks=courseBlocks(length,low,top,seed++);
+    const blocks=courseBlocks(length,low,top,seed++,square);
     // Broad undulations in the bedding taper out at the cap and footing.
-    const lift=(u,v)=>.062*Math.sin(phase+u*.51+v*3.5)*Math.sin(Math.PI*(v-low)/(top-low));
+    const lift=(u,v)=>(square?.016:.062)*Math.sin(phase+u*.51+v*3.5)*Math.sin(Math.PI*(v-low)/(top-low));
     for(const {outline,kind,tone,depth} of blocks){
       counts[kind]++;
       const n=outline.length;

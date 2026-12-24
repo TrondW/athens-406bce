@@ -67,6 +67,23 @@ The wall lines need a second source, such as the YSMA survey, before anyone move
 | North-west building | −128, −59 | Fifth century, two rooms. The name "Heroon of Pandion" is a guess (pp. 511–512) | Foundations |
 | Altar of Athena Hygieia | −116, −20 | East of her statue at −122, −18 (p. 456) | Surviving |
 
+## South and east of the Parthenon
+
+Built on 24 December (B134). Places are in `src/data/summit-east.js`, forms in `src/arch/summit-southeast.js`, people in `src/living/summit-folk.js`. Sources: Stevens, [Hesperia 15 (1946)](https://www.ascsa.edu.gr/uploads/media/hesperia/146816.pdf) 1–26, and [Hesperia Supplement 3 (1940)](https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_hesperia_supplements/HS3.pdf) 41–63.
+
+| Item | Attested | Ours |
+| --- | --- | --- |
+| Two walled courts in the south-east corner | Beds for about 39 × 16.5 m, open to the sky. The front one has thin walls and a porch, the rear one a gate near its south-west corner (1946, 21–25) | Heights, four columns, gable, contents. "Pandion" is Stevens's belief; others say Erechtheus |
+| Chariot of Pronapes at the north-east corner of the temple | Plinth 3.12 × 3.60 m, hoof marks of four quiet horses, fifth-century letters, IG II² 3123 (1946, 17–21) | The figures, borrowed from the other chariot |
+| Apollo opposite the temple, Xanthippos with Anakreon near him | Pausanias 1.24.8 and 1.25.1 | Their exact places |
+| Small altar south of Zeus Polieus | Cutting 40, about 2.7 × 2.6 m | "Altar" is Stevens's "perhaps" |
+| Bronzes on the middle step of the long sides | Eleven beds on the south side, seven on the north (1940, 62–63) | Which figures, and how many by 406 |
+| Stelai, tripod, basins, pillars, long base, sledge, benches | Nothing | All conjectural |
+
+- **No flags.** Stevens found dressed rock and, over the fill to the south, gravel. So the way has no paving.
+- **Keep free:** the ground straight before the east front, and the walk along the south side.
+- **Left out as later:** Konon and Timotheos, Iphikrates, Io and Kallisto, the Zeus of Leochares, the Attalid groups, the temple of Roma, and the monuments by the east steps.
+
 ## Details to use
 
 - **The way.** Cross grooves 6–14 cm apart run from the Propylaea to about 25 m past the Brauroneion steps, then turn south to the small gateway (p. 471). A second rock-cut path runs from the north end of the porch towards the Erechtheion (p. 453).

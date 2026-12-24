@@ -22,6 +22,7 @@ export function make(life,plugin){
   function front(){
     root.replaceChildren(
       h('p.lead',null,total?'He has understood '+number(total)+(total===1?' thing':' things')+' at '+number(known.size)+(known.size===1?' place':' places')+'. Nobody asked him to.':'Nothing yet. Where something repays a second look, the city will say so when he stands before it.'),
+      ...(life.byId.get('herms')?.page?.(life,h)??[]),
       h('h3',null,'Five roads through the city'),
       ...roads.map(r=>{const s=road(life,r);return h('div.book-road',null,h('h4',null,r.name),h('p',null,s.done?r.after:s.open?'He has something from every stop. '+r.end.where:s.got.length?cap(number(s.left))+(s.left===1?' stop':' stops')+' still to be understood. At the end of the road there is something to do.':r.line),row(r.stops))}),
       ...(()=>{const by=new Map(),on=new Set(roads.flatMap(r=>r.stops));for(const p of visitable)if(!on.has(p.id))by.set(p.area,[...(by.get(p.area)??[]),p]);

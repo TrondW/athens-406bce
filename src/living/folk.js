@@ -584,6 +584,7 @@ export async function loadTownsfolk({onStep}={}){
   const cloth={};
   for(const n of Object.keys({...GARMENTS,...OVER}))cloth[n]=clothUniforms(robes[n]);
 
+  let warming=false; // behind the dark: one of every near form is drawn, so that nobody is first seen in the far one
   function part(key,geometries,material,{shadow=null,far=1e9}={}){
     const levels=geometries.map((g,i)=>{
       if(!g)return null;
@@ -1012,7 +1013,7 @@ export async function loadTownsfolk({onStep}={}){
     stats.people=n;stats.close=close;stats.draws=0;stats.triangles=0;stats.shadow=0;
     for(const p of parts.values())p.levels.forEach((m,i)=>{
       if(!m)return;
-      const c=p.n[i];m.visible=c>0;m.geometry.instanceCount=c;
+      const c=p.n[i]||(warming&&i<2?1:0);m.visible=c>0;m.geometry.instanceCount=c;
       if(!c)return;
       const a=m.geometry.attributes.slot;a.clearUpdateRanges();a.addUpdateRange(0,c);a.needsUpdate=true;
       stats.draws++;stats.triangles+=c*(m.geometry.index??m.geometry.attributes.position).count/3;
@@ -1029,5 +1030,8 @@ export async function loadTownsfolk({onStep}={}){
   const thing=(name,sex)=>(OVER[name]===sex?over[name]:goods[`${name}|${sex}`])??null;
   // What src/living/cast.js needs to add faces of its own.
   const studio={skins,pixels,linear,collarCut,part,posed,shared,turning,dressed,lod,kit,hairOf,skinMaterial,flat,woolMaterial,cloth,grain,strands,swapUniforms,MAX};
-  return {group,parts,robes,sexes,draw,sunlight:fine,near,stats,thing,report,studio,kin:K,has:n=>parts.has(n),part:n=>parts.get(n)};
+  return {set warming(v){warming=v},
+    /** The near forms that the card cannot draw yet. Whoever comes near meanwhile is shown in the far form. */
+    unready:drawable=>[...parts.values()].flatMap(p=>p.levels.slice(0,2)).filter(m=>m&&(m.layers.mask===0||!drawable(m))).map(m=>m.name),
+    group,parts,robes,sexes,draw,sunlight:fine,near,stats,thing,report,studio,kin:K,has:n=>parts.has(n),part:n=>parts.get(n)};
 }

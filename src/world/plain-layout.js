@@ -194,11 +194,13 @@ export const plainFields=/* glsl */`
       crop=mix(crop,mix(mean*(.86+.28*own),vec3(.152,.160,.062),smoothstep(110.,260.,px)),smoothstep(17.,48.,px));
       // Between two plots a hedge of brambles and wild olive, a balk of dry
       // grass, or stones picked from the soil.
-      float bound=plHash(id+region*3.+vec2(37.,5.)),seam=1.-smoothstep(1.5,1.8+px,min(f.x,f.y));
-      seam*=(1.-smoothstep(20.,45.,px))/(1.+.08*px);
+      // Neither has a ruled edge: the grass eats into it here and gives way there.
+      float worn=mix(.62*ahNoise(p*.19)+.38*ahNoise(p*.67),.5,smoothstep(.7,2.8,px)),verge=max(0.,mix(-.7,3.6,worn)),grown=smoothstep(0.,.6,verge);
+      float bound=plHash(id+region*3.+vec2(37.,5.)),seam=1.-smoothstep(.35*verge,1.15*verge+.35+px,min(f.x,f.y));
+      seam*=grown*(1.-smoothstep(20.,45.,px))/(1.+.08*px);
       crop=mix(crop,bound<.52?vec3(.052,.080,.030):bound<.80?vec3(.300,.255,.130):vec3(.330,.300,.240),(bound<.52?.86:.62)*seam);
-      float track=1.-smoothstep(1.3,1.6+px,min(min(edge.x,edge.y),${f(REGION)}-max(edge.x,edge.y)));
-      crop=mix(crop,vec3(.365,.290,.185),.85*track*(1.-smoothstep(30.,70.,px))/(1.+.05*px));
+      float track=1.-smoothstep(.3*verge,verge+.35+px,min(min(edge.x,edge.y),${f(REGION)}-max(edge.x,edge.y)));
+      crop=mix(crop,vec3(.365,.290,.185),.85*grown*track*(1.-smoothstep(30.,70.,px))/(1.+.05*px));
       // Planes, willows, reeds and wet meadow in a ribbon along the stream.
       float ribbon=(1.-smoothstep(26.,54.,bank+34.*(ahNoise(p*.031)-.5)))*brook;
       float reeds=mix(ahNoise(p*.085),.5,smoothstep(5.,14.,px));

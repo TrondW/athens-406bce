@@ -25,6 +25,7 @@ import { reservedBy, standing } from '../data/reserved-ground.js';
 const reservedAgainstTrees = (x, z) => !!reservedBy(x, z, 'trees');
 import { fantasy } from '../data/period.js';
 import { treeBatches } from './tree-batches.js';
+import { splitBoulder } from './limestone-talus.js';
 import { cliffPlanting, fitRockScan, groundSprays, oatTussock, scanParts } from './street-flora.js';
 import { distantTrunk, secondaryBark, seatPineRoots, seatPlaneTwigs, nestBroadleafSprays } from './tree-roots.js';
 import {buildOliveStand} from './olive-stand.js';
@@ -69,7 +70,7 @@ import {
 } from 'three/tsl';
 import { heightAt, normalAt, slopeAt, isWater } from './athens_heightfield.js';
 import {inTheWay} from './civic-ground.js';
-import {grapeCurtains,summitIvy,terraceIvy} from './retained-ivy.js';
+import {grapeCurtains,summitIvy} from './retained-ivy.js';
 import {courtGrade} from '../arch/civic-courts.js';
 import { courtGrowth } from './summit-paving.js';
 import {southMargins} from './south-forecourt.js';
@@ -96,6 +97,7 @@ import { bearingToRotY } from '../geo/enu.js';
 import { marbleMaterial } from '../materials/marble.js';
 import { insideKiln } from '../city/kerameikos-yard.js';
 import {clearSacredWayPlants} from '../city/sacred-way.js';
+import {rimDistance} from '../data/summit-survey.js';
 import {clearCampPlants} from '../city/long-wall-camp.js';
 
 const TAU = Math.PI * 2;
@@ -1628,9 +1630,10 @@ function isInsideBuildingCore(x, z, pad = 0.6) {
     if (!st || !st.pts) continue;
     const clearR = st.width * 0.5 + 2.4 + pad;
     for (let si = 0; si < st.pts.length - 1; si++) {
-      const [ax, az] = st.pts[si];
-      const [bx, bz] = st.pts[si + 1];
-      if (distToSeg2D(x, z, ax, az, bx, bz) < clearR) return true;
+      const a = st.pts[si], b = st.pts[si + 1];
+      // Nearly every point lies beyond the reach of the box round this stretch.
+      if (x < Math.min(a[0], b[0]) - clearR || x > Math.max(a[0], b[0]) + clearR || z < Math.min(a[1], b[1]) - clearR || z > Math.max(a[1], b[1]) + clearR) continue;
+      if (distToSeg2D(x, z, a[0], a[1], b[0], b[1]) < clearR) return true;
     }
   }
   for (const b of MONUMENT_BOXES) {
@@ -3656,6 +3659,18 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   });
   for(const [list,tall] of [...allTreeArrays.map(l=>[l,false]),...grownKinds.flatMap(k=>grown[k].map(l=>[l,k==='plane'||k==='elm']))])
     for(let i=list.length-1;i>=0;i--)if(inBooth(list[i],tall))list.splice(i,1);
+  // Pines and planes were sunk by a third of a metre and more on slopes, for
+  // scans with short roots. The grown forms reach a metre down and spread below
+  // the collar, so they stand with the collar at the soil and show their roots.
+  for(const list of new Set([stonePines,stonePinesNoShadow,planesA,planesB,planesANoShadow,planesBNoShadow,...grownKinds.flatMap(k=>grown[k])]))
+    for(const t of list){const y=plantHeight(t.x,t.z);if(t.y<y-.12&&t.y>y-1.6)t.y=y-.07}
+  // The spreading roots of an old olive reach a metre out. On a slope or a hump
+  // the whole tree stands lower, until the lowest of them lies on the earth.
+  for(const list of [olivesA,olivesB,olivesANoShadow,olivesBNoShadow])for(const t of list){
+    const r=1.05*t.sx,y=plantHeight(t.x,t.z);let low=y;
+    for(let i=0;i<8;i++)low=Math.min(low,plantHeight(t.x+r*Math.cos(i*Math.PI/4),t.z+r*Math.sin(i*Math.PI/4)));
+    if(y-low>.25&&t.sy>.75)t.y=Math.min(t.y,Math.max(y-.75*t.sy,low-.12)); // a young one keeps its crown clear
+  }
   for(const kind of grownKinds)spawnPhotogramSpecies(root,{...scans[kind],name:'attica-'+kind,spots:grown[kind][0],noShadowSpots:grown[kind][1]});
   if(paths)root.userData.oliveAccess=fitOliveWalks([
     ['attica-olives-searsia',[...olivesA,...olivesANoShadow]],
@@ -3692,7 +3707,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   //     - ZERO brown mud slabs (`coast_land_rocks_03` purged!) & ZERO 20k-tri `boulder_01` bloat (`stone_01` 1.2k tris!)
   //     - Strict +2.5m padded exclusion around all 8 hero enterable buildings (ZERO wall clipping!)
   // =========================================================================
-  const spawnPhotogramRockBatch = (url, name, rockSpots, { tint = 0xded4c0, roughness = 0.88, overrideMat = null } = {}) => {
+  const spawnPhotogramRockBatch = (url, name, rockSpots, { tint = 0xded4c0, roughness = 0.88, overrideMat = null, solid = 0 } = {}) => {
     if (!rockSpots.length) return;
     const p = new Promise((resolve) => {
       _floraGltfLoader.load(
@@ -3702,8 +3717,11 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
           let srcMesh = null;
           gltf.scene.traverse((o) => { if (!srcMesh && o.isMesh && o.geometry) srcMesh = o; });
           if (!srcMesh) { resolve(null); return; }
-          const geo = srcMesh.geometry.clone();
+          let geo = srcMesh.geometry.clone();
           if (!srcMesh.matrixWorld.equals(new THREE.Matrix4())) geo.applyMatrix4(srcMesh.matrixWorld);
+          // The scanned stone is a hollow shell with a ragged foot. Bedded in the
+          // turf only its rim stood out, like torn paper. A solid block fills its box.
+          if (solid) { geo.computeBoundingBox(); geo = splitBoulder(geo, solid); }
           if (!geo.attributes.normal) geo.computeVertexNormals();
           const rawMat = Array.isArray(srcMesh.material) ? srcMesh.material[0] : srcMesh.material;
           const mat = overrideMat || new THREE.MeshStandardNodeMaterial({
@@ -4365,16 +4383,22 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   for(const rocks of [streetBoulder01Spots,streetCoastRocksSpots,streetStone01Spots,streetSandRocksSpots]){
     clearSacredWayPlants(rocks);
     clearGround(rocks,.58,false);
+    // Slivers of buried stone showed on the swept ground south and east of the Parthenon.
+    for(let i=rocks.length;i--;){const {x,z}=rocks[i];if(x>-40&&x<126&&z>-20&&z<44&&rimDistance(x,z).d<-1)rocks.splice(i,1)}
   }
   // Spawn real CC0 Poly Haven photogrammetry pale Attic limestone rocks (`stone_01.glb` + `sand_rocks_small_01.glb` — clean uniform limestone!)
   const atticLimestoneRockMat = marbleMaterial({ variant: 'poros', tint: 0xd6c9b0, roughness: 0.90 });
+  // Fieldstone has lain out for ages: grey-brown and rough, never freshly cut.
+  const fieldstoneMat = marbleMaterial({ variant: 'poros', tint: 0xa8987c, roughness: 0.94 });
+  fieldstoneMat.name = 'weathered fieldstone';
+  declareFinish(fieldstoneMat, { kind: 'rubble' });
   if (streetBoulder01Spots.length > 0) {
-    spawnPhotogramRockBatch('/external_assets/pbr/models/props/stone_01.glb', 'street-edge-limestone-boulder', streetBoulder01Spots, { overrideMat: atticLimestoneRockMat });
+    spawnPhotogramRockBatch('/external_assets/pbr/models/props/stone_01.glb', 'street-edge-limestone-boulder', streetBoulder01Spots, { overrideMat: fieldstoneMat, solid: 407 });
   }
   if (streetCoastRocksSpots.length > 0) {
     spawnPhotogramRockBatch('/external_assets/pbr/models/props/coast_rocks_01.glb', 'street-edge-coast-rocks-01', streetCoastRocksSpots, { overrideMat: atticLimestoneRockMat });
   }
-  spawnPhotogramRockBatch('/external_assets/pbr/models/props/stone_01.glb', 'street-edge-stone-01', streetStone01Spots, { overrideMat: atticLimestoneRockMat });
+  spawnPhotogramRockBatch('/external_assets/pbr/models/props/stone_01.glb', 'street-edge-stone-01', streetStone01Spots, { overrideMat: fieldstoneMat, solid: 53 });
   if (streetSandRocksSpots.length > 0) {
     spawnPhotogramRockBatch('/external_assets/pbr/models/props/sand_rocks_small_01.glb', 'street-edge-sand-rocks-01', streetSandRocksSpots, { overrideMat: atticLimestoneRockMat });
   }
@@ -4521,7 +4545,7 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
     w: 1.22,
     h: 0.92,
     nCards: 3,
-    tint: 0xd8d6de,
+    tint: 0xd8d8bc,
     sunlitAlbedo: 0x7e7a94,
     shadowFill: 0x4e5848,
     transTint: 0xa49eb6,
@@ -4598,9 +4622,6 @@ export function buildAtticaFlora(soil=heightAt,reserveSurveyCorridors) {
   summitIvy(heightAt,rng,pushIvy);
   rng.begin('aiakeion ivy');
   aiakeionIvy(rng,pushIvy);
-
-  rng.begin('terrace ivy');
-  terraceIvy(heightAt,rng,pushIvy);
 
   const ivyAtlas = ivyCurtainAtlas();
   const ivyMat = new THREE.MeshLambertNodeMaterial({

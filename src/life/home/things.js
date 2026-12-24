@@ -30,6 +30,7 @@ export const things=[
   {id:'vase',name:'a mixing bowl with dancers',stage:5,obols:5,from:'the potters',mark:'Too good for a house with one room. Good for this one.',at:['vase',7.35,-11.45,0],pot:['aic-84551',.9]},
   {id:'wreath',name:'an olive wreath on the door',stage:2,from:'a gift',mark:'It hangs where everybody sees it who comes in.',at:['wreath',4.2,-6.4,-1.5708]},
   {id:'herm',name:'a herm at the door',stage:7,obols:120,from:'a sculptor near the Agora',mark:'New, and whole. People touch it as they pass.',at:['herm',1.22,.17,0]},
+  {id:'hermlet',name:'a small clay herm',stage:1,from:'an old woman in the street',mark:'It fits in one hand, and it has seen more doors than you.',at:['hermlet',2.40,-.76,0]},
   {id:'lampstand',name:'a tall lampstand',stage:7,obols:48,from:'the bronze founders',mark:'Its light reaches the faces on the last couch.',at:['lampstand',4.78,-3.95,0]},
 ];
 export const thingById=new Map(things.map(t=>[t.id,t]));

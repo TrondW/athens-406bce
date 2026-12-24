@@ -18,6 +18,7 @@ import {leafPlan,leaves,wallLines} from './erechtheion-plan.js';
 import {standable} from '../world/ground.js';
 import {fires} from '../materials/fire-kit.js';
 import {lampFlame} from '../core/cella-light.js';
+import {templeLamp} from '../core/temple-rope.js';
 import {clothMesh,furnishCella,ropeOf} from './erechtheion-image.js';
 
 const openings=({door,windows})=>[{a:-door.half,b:door.half,sill:door.sill,head:door.head},
@@ -272,7 +273,8 @@ export function easternCella(plan,{marble,laid,wood,bronze,gold,olive=wood,soot}
   step.userData.noMerge=true;
   g.add(floor,step);
   // The lamp of Athena burnt day and night on one filling a year. Paus. 1.26.6.
-  g.add(fires([['wick',{x:lampFlame[0],y:lampFlame[1]-.022,z:lampFlame[2],height:.045}]],'erechtheion:lamp-of-athena'));
+  const flame=fires([['wick',{height:.045}]],'erechtheion:lamp-of-athena');flame.position.set(lampFlame[0],lampFlame[1]-.022,lampFlame[2]);flame.userData.noMerge=true;
+  templeLamp.mesh=flame;templeLamp.show();g.add(flame);
   const dress=view=>{
     const q=new Group(),f=frames(plan,view),d=door(plan,view),c=ceiling(plan,view);
     q.name='erechtheion:cella-'+view;

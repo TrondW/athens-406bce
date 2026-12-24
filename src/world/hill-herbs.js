@@ -49,7 +49,7 @@ export function planWasteTile(ix,iz,size,at){
     if(streams.some(s=>distToPolylineWithTangent(x,z,s.pts).dist<s.width/2+2.5)||nearFieldPath(x,z,.6)||touchesBurialPlot(x,z,1)||isCivicOrWaterExcluded(x,z,0))continue;
     if(herd&&grazed(x,z)>0){if(onTrack(x,z,.35)||atFold(x,z,2)||atFloor(x,z,9)||!pastureSward(x,z))continue}
     else if(onTilledLand(x,z,.4))continue;
-    out.push({...plant,kind,size:plant.size*(kind==='cushion'?2.2:1)});
+    out.push({...plant,kind,size:plant.size*(kind==='cushion'?1.45:1)});
   }
   return out;
 }
@@ -67,11 +67,14 @@ export function planHillTile(ix,iz,size,at){
     const steep=Math.hypot(at(x+1,z)-at(x-1,z),at(x,z+1)-at(x,z-1))/2,damp=hollow(at,x,z);
     if(steep<.05)continue;
     let kind=null;
+    // Broad rosettes are trodden out long before the grass is.
+    const quiet=queryNearestRoad(x,z).clearance>2.4&&untrodden(x,z)>.94;
+    if(damp>.12&&draw<.30&&!quiet)continue;
     if(damp>.12&&draw<.30)kind=draw<.10?'mallow':draw<.18?'mullein':draw<.24?'cucumber':'thistle';
     else if(steep>.42&&draw<.09)kind='caper';
     else if(thyme>.52)kind=chance<.36?'cushion':null;
     else if(stalk>.53)kind=chance<.20?'asphodel':chance<.25?'thistle':null;
-    if(kind)out.push({...plant,kind,size:plant.size*(kind==='cushion'?2.3:kind==='caper'?1.7:1)});
+    if(kind)out.push({...plant,kind,size:plant.size*(kind==='cushion'?1.45:kind==='caper'?1.7:1)});
   }
   return out;
 }

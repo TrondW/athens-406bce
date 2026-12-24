@@ -65,6 +65,7 @@ function builder(){
   };
 }
 
+export const COPING=2.2; // height of the tiles in `spill` and `lean`
 export const SWAG=1; // a swag is one metre wide and is stretched to its lane
 const plans={
   wall(r,c,put,stem){
@@ -91,13 +92,16 @@ const plans={
       }
     }
   },
-  // Origin on the ground under the middle of a two-metre yard wall.
-  spill(r,c,put){
-    const lobes=Array.from({length:5},(_,i)=>({x:(i-2)*.52+r.range(-.15,.15),h:r.range(.25,.62),fall:r.range(.35,1.25)}));
+  // Origin on the ground under the middle of a yard wall whose tiles lie at COPING.
+  // The wood comes up out of the earth behind it, lies along the tiles and hangs down its face.
+  spill(r,c,put,stem){
+    const lobes=Array.from({length:5},(_,i)=>({x:(i-2)*.52+r.range(-.15,.15),h:r.range(.10,.24),fall:r.range(.35,1.25)}));
+    for(const [i,l] of lobes.entries())if(i%2===0)stem([new V(l.x*.34,-.70,-.45),new V(l.x*.46+.05*Math.sin(i*3+1),.62,-.47),new V(l.x*.62,COPING-.9,-.42),new V(l.x*.8,COPING-.06,-.36),new V(l.x,COPING+.10,-.06),new V(l.x+.04,COPING+.01,.30),new V(l.x-.03,COPING-l.fall*.7,.33)],.019,3);
+    stem([-1.2,-.4,.4,1.2].map((x,i)=>new V(x,COPING+.06+.02*(i%2),-.05+.05*(i%2))),.016,3);
     for(let i=0;i<160;i++){
       const l=r.pick(lobes),t=r.random();
-      if(i%5<2){const a=r.range(0,TAU),m=Math.sqrt(r.random());put(new V(l.x+Math.cos(a)*m*.5,2.12+l.h*(1-m*m)*r.range(.7,1),-.12+Math.sin(a)*m*.42),new V(Math.cos(a)*.7,r.range(.1,.9),Math.sin(a)*.7),new V(Math.cos(a)*.4,1,.5+Math.sin(a)*.4),.55+.45*m,1)}
-      else put(new V(l.x+r.range(-.30,.30)*(1.1-.6*t),2.2-l.fall*t,.27+.20*Math.sin(Math.PI*Math.min(1,.25+t))*r.range(.5,1.2)),new V(r.range(-.5,.5),-.75+.5*r.random(),r.range(.2,.7)),new V(r.range(-.3,.3),.45,1),.45+.55*r.random(),1-.25*t);
+      if(i%5<2){const a=r.range(0,TAU),m=Math.sqrt(r.random());put(new V(l.x+Math.cos(a)*m*.5,COPING+.02+l.h*(1-m*m)*r.range(.5,1),-.05+Math.sin(a)*m*.36),new V(Math.cos(a)*.7,r.range(-.15,.45),Math.sin(a)*.7),new V(Math.cos(a)*.4,1,.5+Math.sin(a)*.4),.55+.45*m,1)}
+      else put(new V(l.x+r.range(-.30,.30)*(1.1-.6*t),COPING-l.fall*t,.27+.20*Math.sin(Math.PI*Math.min(1,.25+t))*r.range(.5,1.2)),new V(r.range(-.5,.5),-.75+.5*r.random(),r.range(.2,.7)),new V(r.range(-.3,.3),.45,1),.45+.55*r.random(),1-.25*t);
     }
   },
   // The head of a shrub that stands behind the wall and leans out over it.
@@ -110,7 +114,7 @@ const plans={
       // From the garden one sees the whole bush: every stem comes up out of the earth,
       // old wood and young, each with its own lean.
       const thick=[.036,.019,.028,.015,.031,.017,.024,.014,.021][s],foot=x*.26+.09*Math.sin(s*5),sway=.13*Math.sin(s*3.7+1),back=-.44-.07*(s%3);
-      const low=[new V(foot,-.25,-.42),new V(x*.27+sway*.5,.55+.22*(s%3),back),new V(x*.36+sway,1.25+.12*(s%4),back+.03)],line=[...low,at(.12+.1*(s%2)),at(.55),at(1)];
+      const low=[new V(foot,-.70,-.42),new V(x*.27+sway*.5,.55+.22*(s%3),back),new V(x*.36+sway,1.25+.12*(s%4),back+.03)],line=[...low,at(.12+.1*(s%2)),at(.55),at(1)];
       stem(line,thick,s%3===1?3:4);wood.push(line);
       for(let i=0;i<14;i++){
         const t=.25+.8*Math.pow(r.random(),.7),q=at(t),b=r.range(0,TAU),w=.30*Math.sqrt(r.random());q.x+=w*Math.cos(b);q.z+=w*Math.sin(b);q.y-=.12*r.random();

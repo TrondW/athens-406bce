@@ -152,7 +152,9 @@ export const scans={
   },
   'lavender':{
     url: '/external_assets/pbr/models/trees/med_lavender_bush.glb',
-    foliageTint: 0xd6d2e4,
+    // The spikes of the picture are a strong indigo: under the blue light of the
+    // shade that turns to ink. Dry heads and felted leaves of late summer are grey.
+    foliageTint: 0xdcd9ae,
     sunlitAlbedo: 0x8e86b0,
     shadowFill: 0x5c6458,
     transTint: 0xc2bad8,

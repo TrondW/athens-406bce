@@ -135,7 +135,8 @@ export class Ground {
   }
 
   /**
-   * What carries at this place. `by` is 'sandal', 'wheel' or 'stall' (a post
+   * What carries at this place. `by` is 'sandal', 'sole' (one foot, bent to the
+   * slope), 'wheel' or 'stall' (a post
    * bedded in the soil under the road). Give `from`, the present height of the
    * feet, where one can also walk beneath something: the way over a bridge and
    * the way under it are then two ways.
@@ -145,7 +146,7 @@ export class Ground {
       const y=s.at(x,z);
       if(y!=null)return Math.max(s.earth(x,z),y);
     }
-    if(by==='wheel')return this.point(x,z,from);
+    if(by==='wheel'||by==='sole')return this.point(x,z,from); // both are laid to the slope by who asks
     const stall=by==='stall',key=((Math.round(x*10)+2097152)*4194304+Math.round(z*10)+2097152)*2+(stall?1:0);
     const known=this.cache.get(key);
     if(known!==undefined&&known<=from+HEAD)return known;
@@ -225,11 +226,11 @@ export class Ground {
       if(i1-i0>40||j1-j0>40)continue; // a face as wide as a district is no floor
       const face=this.faces++,k=face%LAP;
       if(!k){this.corners.push(new Float64Array(9*LAP));this.classes.push(new Uint8Array(LAP))}
-      this.corners.at(-1).set(v,9*k);this.classes.at(-1)[k]=kind;
+      const corners=this.corners[this.corners.length-1];for(let n=0;n<9;n++)corners[9*k+n]=v[n];this.classes[this.classes.length-1][k]=kind;
       for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){
         const key=cellKey(i,j),link=this.links++;
         if(!(link&8191))this.chain.push(new Int32Array(16384));
-        this.chain.at(-1).set([face,this.grid.get(key)??-1],2*(link&8191));this.grid.set(key,link);
+        const chain=this.chain[this.chain.length-1],at=2*(link&8191);chain[at]=face;chain[at+1]=this.grid.get(key)??-1;this.grid.set(key,link);
         if(this.full.size)this.full.delete(key);
       }
     }

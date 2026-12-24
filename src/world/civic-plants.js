@@ -90,7 +90,7 @@ export function builder(){
   return {leaf,lobed,stem,head,finish,vertex,index};
 }
 
-const straw=linear(species.grass.dry[0]),bleached=[.66,.56,.35],sage=[.19,.24,.11],green=[.085,.17,.035],
+const straw=linear(species.grass.dry[0]),bleached=[.66,.56,.35],sage=[.125,.175,.068],green=[.085,.17,.035],
   dull=[.13,.18,.055],rust=[.27,.13,.055],husk=[.40,.315,.19];
 
 // August street grasses. The stubble shader moves vertices by height
@@ -417,7 +417,7 @@ export function cucumber(){
     const t=i/30,a=i*2.4+r.range(-.2,.2),low=i%3===2,d=.05+.40*Math.sqrt(t),h=low?r.range(.03,.07):.21*(1-.8*t)+r.range(.01,.06),q=[Math.cos(a)*d,h,Math.sin(a)*d];
     m.stem([q[0]*.3,.005,q[2]*.3],q,.0045,stalk);
     const k=low?.52:r.range(.80,1.12);
-    m.lobed(q,a+r.range(-.5,.5),r.range(.070,.105),cordate,r.range(.10,.55),[.088*k,.142*k,.048*k]);
+    m.lobed(q,a+r.range(-.5,.5),r.range(.070,.105),cordate,r.range(.10,.55),[.060*k,.108*k,.030*k]);
     if(i%9===4)m.head([q[0]*.9,h+.028,q[2]*.9],.013,.006,[.62,.47,.10]);
     if(i%8===5)m.head([q[0]*.8,h-.01,q[2]*.8],.013,.026,[.12,.17,.06]);
   }
@@ -482,7 +482,8 @@ export function brushKit(mapped=false){
 // whorls are spent by late August. A few lingering petals are conjectural.
 export function cushion(){
   const {bud,step,blade,pair,index,finish}=brushKit(),r=new RNG('thymbra'),f=species.thyme;
-  const wood=linear(f.wood),leaf=f.leaf.map(linear),calyx=f.spent.map(linear),bloom=f.flower.map(linear);
+  // In the dry month the mound is a dull olive green, darker than the soil it covers.
+  const wood=linear(f.wood),leaf=f.leaf.map(c=>linear(c).map((v,k)=>v*[.40,.50,.34][k])),calyx=f.spent.map(linear),bloom=f.flower.map(linear);
   const count=16;
   for(let i=0;i<count;i++){
     const a=i*2.4+r.range(-.18,.18),t=Math.sqrt((i+.15)/count);

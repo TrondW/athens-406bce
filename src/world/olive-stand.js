@@ -50,7 +50,8 @@ function crown(axes,spreading){
       const dir=new Vector3(Math.cos(angle),lift,Math.sin(angle))
         .addScaledVector(terminal,.19+.68*f).normalize();
       const reach=rng.range(spreading?.62:.42,1.04)*(.87+.13*f);
-      const right=new Vector3().crossVectors(dir,up).normalize().applyAxisAngle(dir,rng.range(-1.6,1.6));
+      // The upper sides look to the sky; a little roll keeps the silver flicker.
+      const right=new Vector3().crossVectors(dir,up).normalize().applyAxisAngle(dir,rng.range(-1.6,1.6)*.45);
       const cell=rng.int(0,3),tone=rng.range(.89,1.13),hue=rng.random();
       // Let tips sag under their own length. Smaller side shoots open
       // narrower fans, breaking up the saw-tooth edge of a fixed fold.

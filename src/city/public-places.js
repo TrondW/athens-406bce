@@ -8,7 +8,7 @@ import {layWalkFloors} from './palaistra-floors.js';
 import {Group,Mesh,MeshStandardMaterial,DoubleSide,Vector3} from 'three/webgpu';
 import {RNG} from '../core/rng.js';
 import {onPlot} from '../world/home-site.js';
-import {anchors,cityPlan,contains,corners,edgeDistance,grain,inQuarter,overlap} from './city-plan.js';
+import {anchors,cityPlan,contains,corners,edgeDistance,grain,inQuarter,lowWall,overlap} from './city-plan.js';
 import {siteGates,sitePlan,sitePoint,yardThings} from './lost-sites.js';
 import {footprint} from './agora-quarters.js';
 import {ANCIENT_ROADS,distToPolylineWithTangent,roadTrace,roadWidthAt} from './athens_master_plan.js';
@@ -166,7 +166,8 @@ export function blossoms(){
   const byStreet=id=>{const r=new RNG('lane/'+id),a=r.pick(climbers),b=r.pick(climbers);return rng=>rng.random()<.62?a:rng.random()<.6?b:r.pick(climbers)};
   for(const b of blocks){
     const rng=new RNG('wall flowers/'+b.id),choose=byStreet(b.id);
-    for(const [p,q] of b.low?[]:b.walls??[]){
+    for(const wall of b.low?[]:b.walls??[]){
+      const [p,q]=wall,low=lowWall(b,wall);
       const L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<3)continue;
       let nx=-(q[1]-p[1])/L,nz=(q[0]-p[0])/L;
       const m=[(p[0]+q[0])/2,(p[1]+q[1])/2];
@@ -174,12 +175,12 @@ export function blossoms(){
       for(let s=1.6;s<L-1.4;s+=rng.range(4.4,9)){
         if(rng.random()<.34)continue;
         // A climber spreads two metres either way. Keep it off the gate.
-        const gate=gateAt(L,false)??-9;
+        const gate=gateAt(p,q)??-9;
         if(Math.abs(s-gate)<2.9)continue;
         const t=s/L;
         const x=p[0]+(q[0]-p[0])*t+nx*.25,z=p[1]+(q[1]-p[1])*t+nz*.25,what=choose(rng),seed=2*rng.int(0,2);
         // The hero's front has its own (world/home-build.js), so that one sees his door.
-        if(!onPlot(x,z,.6))flowers.push({x,z,yaw:Math.atan2(nx,nz),what,seed});
+        if(!low&&!onPlot(x,z,.6))flowers.push({x,z,yaw:Math.atan2(nx,nz),what,seed});
       }
     }
   }
@@ -260,10 +261,9 @@ export function footways(){
           if(stops(...v).length){wide=Math.max(.6,e+.25);break}
           if(!yard&&yards(...v).some(({b})=>contains(b.polygon,v)))yard=e;
         }
-        const open=!wide;
         wide||=yard?Math.max(.6,yard):FOOTWAY;
         const m2=q(wide/2);
-        ways.push({x:m2[0],z:m2[1],yaw:Math.atan2(-u[1],u[0]),w:l/n/2+(k===0||k===n-1?.5:.02),d:wide/2,...open&&{open:s}});
+        ways.push({x:m2[0],z:m2[1],yaw:Math.atan2(-u[1],u[0]),w:l/n/2+(k===0||k===n-1?.5:.02),d:wide/2});
       }
     }
   }

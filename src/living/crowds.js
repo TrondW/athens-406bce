@@ -25,7 +25,9 @@ import { fitStreetGroups, passPlayer, placeGarlandShopper } from './passing.js';
 import { followVisitor, aimPortrait, cornealHighlight } from './attention.js';
 import {soleCenters,fitSoles} from './sole-grade.js';
 import { trialGait, encodeStep } from './gait.js';
+import { watchPosts } from './watch-posts.js';
 import { fantasy } from '../data/period.js';
+import {herms as wayHerms} from '../data/herms.js';
 import {agoraSeats,mintCrossingHerm,kollytosHerm,northTripodsHerm,southTripodsHerm} from '../city/civic-fixtures.js';
 // Living Classical Athenian Citizens (~1,500 Museum-Sculpted Draped Greek Humans in 14 WebGPU InstancedMesh Draw Calls!)
 // Uses 14 Public Domain (PDM 1.0) SMK Royal Cast Collection 3D scans processed into lean smooth-shaded GLBs:
@@ -1712,7 +1714,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
     [...meliteStreet.herms[0],1.65], [-270, -295, 1.65], [-348, -455, 1.65], [-235, -310, 1.65],
     [-460, -245, 1.65], [...meliteStreet.herms[1],1.65], [...mintCrossingHerm,1.65], [...northTripodsHerm,1.65],
     [...kollytosHerm, 1.65], [-670, -760, 1.65], [...southTripodsHerm,1.65], [242, -80, 1.65],
-    [24, -290, 1.65], [-182, -330, 1.65], [176, 168, 1.65], [-72, 168, 1.65],
+    [24, -290, 1.65], [-182, -330, 1.65], [176, 168, 1.65],
     [-492, -166, 1.65], [-358, -606, 1.65],
     // Parked cargo remains solid when the animals and their exclusion zones are absent.
     [processionCart.x,processionCart.z,4.2],
@@ -1725,6 +1727,8 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
     ] : []),
     // 7 R46 District Roadside Herms (incl. G05/05 Kydathenaion [146.5,-226.2] & 06 Melite [-514.2,-128.4]!)
     ...wayMarkers.map(({x,z})=>[x,z,1.65]),
+    // Those that stand in the streets and on the roads for data/herms.js: the step alone is solid, .50 m round.
+    ...wayHerms.filter(h=>h.stands==='here').map(({x,z})=>[x,z,1.2]),
     [-514.2, -128.4, 1.65], [146.5, -226.2, 1.75], [-704.2, -790.5, 1.65],
     ...kerameikosFurnishings.herms.map(({pos})=>[...pos,1.65]),
     // Agora Flower Stall Herm
@@ -1896,36 +1900,7 @@ export function buildAthensCrowds(engine, walkableRoots = {}, {people=true, anim
   // 1. ARMED ATHENIAN HOPLITE GUARD PAIRS (Arch 5: Upright Bronze Shield, Crested Helmet & 2.5m Spear!)
   //    Prominently flanking Dipylon Gate & Sacred Gate (V9), Propylaea (V1/V2), Royal Stoa & Stoa of Zeus (V4)!
   // =========================================================================
-  const hoplitePosts = [
-    // Dipylon Gate outer archway & Demosion Sema sunlit road apron flanking pairs (V9 — unmistakable!)
-    { x: -695.0, z: -797.5, yaw: -2.35, sc: 1.16 },
-    { x: -681.5, z: -808.0, yaw: -2.35, sc: 1.16 },
-    { x: -706.5, z: -812.5, yaw: -2.35, sc: 1.16 },
-    { x: -693.0, z: -823.0, yaw: -2.35, sc: 1.16 },
-    { x: -669.0, z: -771.0, yaw: 0.78,  sc: 1.08 },
-    { x: -683.0, z: -766.5, yaw: 0.78,  sc: 1.08 },
-    // Sacred Gate outer archway flanking pair (V9!)
-    { x: -731.45, z: -740.94, yaw: -2.25, sc: 1.10 },
-    { x: -721.0, z: -749.5, yaw: -2.25, sc: 1.10 },
-    // Acropolis Propylaea entrance & inner sanctuary threshold pairs (V1 & V2!)
-    { x: -132.0, z: -29.0, yaw: -1.75, sc: 1.04 },
-    { x: -130.5, z: -18.5, yaw: -1.75, sc: 1.04 },
-    { x: -116.5, z: -29.5, yaw: 1.40,  sc: 1.04 },
-    { x: -115.0, z: -19.5, yaw: 1.40,  sc: 1.04 },
-    // Agora Stoa of Zeus ceremonial guard pair (V4 — prominently in front of steps, zero clipping!)
-    { x: -380.8, z: -474.0, yaw: 1.57, sc: 1.04 },
-    { x: -381.8, z: -489.5, yaw: 1.57, sc: 1.04 },
-    // Agora Royal Stoa flanking pair (V4!)
-    { x: -374.5, z: -501.5, yaw: 1.85, sc: 1.04 },
-    { x: -378.5, z: -513.0, yaw: 1.85, sc: 1.04 },
-    // Agora Old Bouleuterion / Metroon civic guard pair (V3!)
-    { x: -398.5, z: -407.5, yaw: 1.62, sc: 1.04 },
-    { x: -399.5, z: -420.5, yaw: 1.62, sc: 1.04 },
-    // Panathenaic Way ceremonial patrol pair (07!)
-    { x: -428.0, z: -535.5, yaw: -2.25, sc: 1.04 },
-    { x: -426.4, z: -533.8, yaw: -2.25, sc: 1.04 },
-  ];
-  for (const hp of hoplitePosts) {
+  for (const hp of watchPosts) {
     placedStatic.push({ x: hp.x, z: hp.z, archIdx: 5 });
     standingAgents.push({
       kind: 'guard',

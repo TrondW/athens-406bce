@@ -148,10 +148,10 @@ test('a face the sun only grazes looks up its shadow further off itself',()=>{
   createDaylight({value:new T.Vector3()}).attach(material);
   const shader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};
   material.onBeforeCompile(shader);
-  const found=shader.vertexShader.match(/shadowNormalBias \* \( 1\. \+ ([\d.]+) - \1 \* smoothstep\( ([\d.]+), ([\d.]+),/);
+  const found=shader.vertexShader.match(/shadowNormalBias \* \( ([\d.]+) - ([\d.]+) \* pow2\( dot\( shadowWorldNormal,/);
   assert.ok(found);
-  const [,more,low,high]=found.map(Number),step=x=>{const t=Math.min(1,Math.max(0,(x-low)/(high-low)));return .021*(1+more*(1-t*t*(3-2*t)))};
-  // The filter reaches two texels of five centimetres each.
-  assert.ok(step(0)>.09&&step(.08)>.09);
-  assert.equal(step(.5),.021);
+  const [,most,less]=found.map(Number),step=x=>.021*(most-less*x*x);
+  // The filter reaches a texel and a half of five centimetres to either side.
+  for(let x=0;x<=1;x+=.05)assert.ok(step(x)>=.075*Math.sqrt(1-x*x)*.99,'too close at '+x);
+  assert.ok(step(0)>.09);assert.ok(Math.abs(step(1)-.021)<1e-9);
 });

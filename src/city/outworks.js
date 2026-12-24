@@ -164,7 +164,7 @@ function wallCells(courses){
         if(towers.some(w=>Math.abs(w.at-d)<w.half+1.8)||pier(d)<2.4)continue;
         // The country face is the one a reader of Thucydides would search.
         const side=j%2&&rng.random()<.5?1:-1,x=p.x+(q.x-p.x)*u,z=p.z+(q.z-p.z)*u;
-        spolia.push({kind:'spolia'+rng.int(0,3),x:x+nx*side*(half+.075),z:z+nz*side*(half+.075),y:p.y+(q.y-p.y)*u+rng.range(.42,1.15),yaw:Math.atan2(nx*side,nz*side),seed:0,far:75});
+        spolia.push({kind:'spolia'+rng.int(0,3),x:x+nx*side*(half+.02),z:z+nz*side*(half+.02),y:p.y+(q.y-p.y)*u+rng.range(.42,1.15),yaw:Math.atan2(nx*side,nz*side),seed:0,far:75});
       }
     }
     // One small door in every third long stretch, clear of the towers.
@@ -229,7 +229,7 @@ export function buildOutworks({ground,courses,limestone,world,fire}){
       if(d>o.far||o.mesh||made&&!all)continue;
       if(o.part){
         // Built when first near, and thrown away when far behind.
-        const s=stoneFaces(o.seed);s.curtain(o.part,o.half+.05,{low:-.95});o.mesh=s.finish('near',limestone);o.mesh.name='wall-courses';
+        const s=stoneFaces(o.seed,{square:true});s.curtain(o.part,o.half+.05,{low:-.95});o.mesh=s.finish('near',limestone);o.mesh.name='wall-courses';
         o.mesh.castShadow=o.mesh.userData.castShadow=false;made=true;
       }else if(o.show){
         // One new kind of dwelling a frame. A known kind costs nothing.

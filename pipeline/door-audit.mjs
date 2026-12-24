@@ -127,8 +127,8 @@ export async function doorAudit(){
       if(buried>.15||floats>.15)walls.push({id:h.id,arch,planned:!!h.planned,buried:+buried.toFixed(2),floats:+floats.toFixed(2),x:where[0],z:where[1]});
     }
   });
-  for(const {a,c,length,low} of yardWalls()){
-    const g=gateAt(length,low);if(g===null)continue;
+  for(const {a,c,length,low,gone} of yardWalls()){
+    const g=gone?null:gateAt(a,c,low);if(g===null)continue;
     const x=a[0]+(c[0]-a[0])*g/length,z=a[1]+(c[1]-a[1])*g/length;
     doors.push({id:'gate:'+x.toFixed(1)+':'+z.toFixed(1),kind:'gate',x,z,yaw:0,sill:drawn(x,z),over:[0,0,0],plan:[0,0,0],free:6,up:0,fault:''});
   }

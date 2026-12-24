@@ -32,6 +32,7 @@ import { oldPlan } from '../city/city-plan.js';
 import { rampEdges, rampLocal } from './way-grading.js';
 import { tinted } from '../arch/ramp-forecourt.js';
 import { brauronSteps, brauronWall, earlyWall, flankWalls, kerbWall, rockWay, templeSteps, trophy } from '../arch/entrance-court.js';
+import { eastRock } from '../arch/summit-southeast.js';
 import { ensureStoneUV } from '../arch/temple-distance.js';
 import { westernSteps } from '../arch/western-steps.js';
 import { grottoes, grottoGeometry } from '../arch/north-grottoes.js';
@@ -88,7 +89,7 @@ function tuneAtticLimestoneMaterial(srcMat, spec) {
 function loadCliffModelAsset(spec) {
   if (_cliffAssetCache.has(spec.id)) return _cliffAssetCache.get(spec.id);
   if (spec.id === 'coast_land_rocks_02') {
-    const ledge = Promise.resolve({ id: spec.id, geometry: limestoneLedge(), material: tuneAtticLimestoneMaterial(null, spec) });
+    const ledge = Promise.resolve({ id: spec.id, geometry: splitBoulder(limestoneLedge(), 47), material: tuneAtticLimestoneMaterial(null, spec) });
     _cliffAssetCache.set(spec.id, ledge);
     return ledge;
   }
@@ -499,8 +500,11 @@ export function buildAcropolisSacredCaves() {
       }
       if(moved)geometry.computeVertexNormals();
     }
-    const cave = new THREE.Mesh(geometry,stone);
+    // The same rock as the cliff round it, not a plaster of another colour.
+    const cave = new THREE.InstancedMesh(geometry,stone,1);
+    cave.setMatrixAt(0,new THREE.Matrix4());
     cave.name = name;
+    declareRole(cave,{ground:'outcrop'});bareRock(cave);
     cave.position.set(x,y,z);
     cave.rotation.y = yaw;
     cave.scale.setScalar(k);
@@ -554,6 +558,7 @@ export function buildAcropolisPavingTerraces() {
   const stairs = templeSteps();
   for (const [geometry, material, name, walkable, shadow] of [
     [rockWay(ground), rock, 'rock-cut-way', true, false],
+    [eastRock(ground), rock, 'rock-cut-east', true, false],
     [earlyWall(ground), rough, 'early-terrace-wall', false, true],
     [brauronWall(ground), hewn, 'brauroneion-terrace-wall', false, true],
     [brauronSteps(ground), rough, 'brauroneion-rock-steps', true, false],
@@ -565,7 +570,7 @@ export function buildAcropolisPavingTerraces() {
     tinted(geometry);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = 'acropolis:' + name;
-    declareRole(mesh, name === 'rock-cut-way' ? { ground: 'outcrop' } : {});
+    declareRole(mesh, name.startsWith('rock-cut-') ? { ground: 'outcrop' } : {});
     mesh.castShadow = shadow; mesh.userData.castShadow = shadow;
     mesh.receiveShadow = true;
     if (walkable) Object.assign(mesh.userData, { walkable: true, noMerge: true });

@@ -2,7 +2,7 @@
 // is thick, so between the last point under the masonry and the next one inside the drawn ground sagged into a ditch
 // up to three metres deep, while the visitor walked over it on the true level. A narrow band of finer cells closes it.
 import {BufferAttribute} from 'three';
-import {circuitFace} from '../data/summit-survey.js';
+import {circuitFace,rimDistance} from '../data/summit-survey.js';
 import {mitres} from '../city/peripatos-route.js';
 import {slopeSurface} from '../city/peripatos-stone.js';
 import {heightAt} from './athens_heightfield.js';
@@ -30,7 +30,25 @@ export function rimBand(drawn,ground=heightAt){
   return quads;
 }
 
+// The points of the coarse grid just inside the wall share triangles with the
+// foot of the hill outside, and their averaged normals leaned with the drop:
+// the court was lit and coloured as a cliff there, up to a hard line where the
+// strip begins. They take the lie of the court they stand on.
+export function levelRow(geo){
+  const p=geo.attributes.position,n=geo.attributes.normal;let count=0;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),z=p.getZ(i);if(x<-180||x>180||z<-136||z>102)continue;
+    const {d,past,foot}=rimDistance(x,z);if(past>0||d<-11||d>-2.75)continue;
+    const under=d>-4,u=(x-foot[0])/d,v=(z-foot[1])/d,a=under?foot[0]-5.6*u:x,b=under?foot[1]-5.6*v:z,e=.8;
+    if(Math.abs(p.getY(i)-(under?heightAt(foot[0]-u*4,foot[1]-v*4):heightAt(x,z)))>.6)continue;
+    const dx=(heightAt(a+e,b)-heightAt(a-e,b))/(2*e),dz=(heightAt(a,b+e)-heightAt(a,b-e))/(2*e),flat=Math.hypot(dx,dz)>.8,l=flat?1:Math.hypot(dx,1,dz);
+    n.setXYZ(i,...(flat?[0,1,0]:[-dx/l,1/l,-dz/l]));count++;
+  }
+  return count;
+}
+
 export function layRim(geo,half=1200){
+  levelRow(geo);
   const quads=rimBand(slopeSurface()),first=geo.attributes.position.count,n=4*quads.length;if(!n)return geo;
   const position=new Float32Array(3*n),normal=new Float32Array(3*n),uv=new Float32Array(2*n),index=Array.from(geo.index.array);
   for(const [q,quad] of quads.entries()){

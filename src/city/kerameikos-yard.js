@@ -199,10 +199,12 @@ function kilnBody(seed,workshop=false){
         .rotateX(-Math.PI/2).translate(0,.865,0));
     }
   }
-  const profile=[[1.66,.91],[1.93,.92],[1.95,1.12],[1.91,1.46],[1.82,1.79],[1.66,2.12],
-    [1.50,2.41],[1.27,2.68],[.98,2.91],[.65,3.06],[.41,3.13],[.36,3.39],[.35,3.47],
-    [.30,3.51],[.23,3.48],[.225,3.39]];
-  const dome=turn(profile,workshop?24:48);
+  // The light of the fires follows the true shape of a wall, so a dome of a few flat
+  // faces shines in squares. Its bow is drawn through the measured points in short steps.
+  const bow=new T.SplineCurve([[1.95,1.12],[1.91,1.46],[1.82,1.79],[1.66,2.12],
+    [1.50,2.41],[1.27,2.68],[.98,2.91],[.65,3.06],[.41,3.13]].map(p=>new T.Vector2(...p))).getPoints(workshop?16:40).map(p=>p.toArray());
+  const profile=[[1.66,.91],[1.93,.92],...bow,[.36,3.39],[.35,3.47],[.30,3.51],[.23,3.48],[.225,3.39]];
+  const dome=turn(profile,workshop?40:120);
   const p=dome.attributes.position;
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),z=p.getZ(i),y=p.getY(i),a=Math.atan2(x,z);

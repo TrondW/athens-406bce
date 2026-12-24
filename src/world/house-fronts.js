@@ -271,7 +271,7 @@ export function modelBook(){
 // Lay out goods, hung things and wear on the clear walls of one soup.
 // `inside` says which ground this call answers for. It yields between short
 // pieces of work, so the walk can spread one yard over many frames.
-export function* layout({P,kind,ray},{path=[],agents=[],inside,walkableHeightAt,taken=[],used=[],live=false,put,marks,home,dug,open,doors=[]}){
+export function* layout({P,kind,ray},{path=[],agents=[],inside,walkableHeightAt,earth=null,taken=[],used=[],live=false,put,marks,home,dug,open,doors=[]}){
     const faces=yield* planes({P,kind}),stats={faces:faces.length,free:0,goods:0,hung:0,marks:0,spots:[]};
     yield;
     const M=new T.Matrix4(),X=new T.Vector3(),Y=new T.Vector3(0,1,0),Z=new T.Vector3();
@@ -304,6 +304,8 @@ export function* layout({P,kind,ray},{path=[],agents=[],inside,walkableHeightAt,
         if(!inside(x,z,f))continue;
         const y=c.y=walkableHeightAt(x+f.nx*.95,z+f.nz*.95);
         if(!(y>0)||f.y1<y+1.2)continue;
+        // The top of a yard wall carries whoever climbs it, but no baskets (B135).
+        if(earth&&y>earth(x+f.nx*.95,z+f.nz*.95)+1.3)continue;
         // A stone footing may stand proud of the wall. Goods go in front of it,
         // and the plaster starts above it.
         c.low=hit(x,y+.36,z);c.mid=hit(x,y+1.0,z);c.out=0;
@@ -421,7 +423,7 @@ export function houseFronts({root,heightAt,walkableHeightAt=heightAt}){
     for(const m of meshes){group.remove(m);m.dispose();if(m.userData.own)m.geometry.dispose()}meshes=[];
     const started=performance.now(),scene=gather(root,path,34,heightAt);
     const put=new Map(),marks=[];
-    const work=layout(scene,{path,agents,walkableHeightAt,put,marks,inside:(x,z)=>path.some(([a,b])=>Math.hypot(a-x,b-z)<33)});
+    const work=layout(scene,{path,agents,walkableHeightAt,earth:heightAt,put,marks,inside:(x,z)=>path.some(([a,b])=>Math.hypot(a-x,b-z)<33)});
     let step;do step=work.next();while(!step.done);
     const stats=step.value;
     for(const [key,list] of put){

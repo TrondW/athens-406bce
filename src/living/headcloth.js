@@ -13,11 +13,12 @@ const smooth=T.MathUtils.smoothstep,clamp=T.MathUtils.clamp;
 /** How far the skin stands from a point inside the skull, in every direction. */
 export function skullField(K,C){
   const {a}=K,rows=46,cols=72,grid=new Float32Array(rows*cols),d=new T.Vector3();
-  const dirs=[];for(let i=0;i<a.ref.length/3;i++){if(a.kind[i]===1)continue;d.set(a.ref[3*i]-C[0],a.ref[3*i+1]-C[1],a.ref[3*i+2]-C[2]);const r=d.length();dirs.push([d.x/r,d.y/r,d.z/r,r])}
+  const dirs=[];for(let i=0;i<a.ref.length/3;i++){if(a.kind[i]===1)continue;d.set(a.ref[3*i]-C[0],a.ref[3*i+1]-C[1],a.ref[3*i+2]-C[2]);const r=d.length();dirs.push(d.x/r,d.y/r,d.z/r,r)}
+  const all=Float64Array.from(dirs);
   for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
-    const p=(i+.5)/rows*Math.PI,q=j/cols*2*Math.PI,x=Math.sin(p)*Math.sin(q),y=Math.cos(p),z=Math.sin(p)*Math.cos(q);let top=0,sum=0,near=[-2,0];
-    for(const [u,v,w,r] of dirs){const c=u*x+v*y+w*z;if(c>near[0])near=[c,r];if(c>.972){const k=(c-.972)**2;top+=k*r;sum+=k}}
-    grid[i*cols+j]=sum?Math.max(top/sum,near[0]>.995?near[1]:0):near[1];
+    const p=(i+.5)/rows*Math.PI,q=j/cols*2*Math.PI,x=Math.sin(p)*Math.sin(q),y=Math.cos(p),z=Math.sin(p)*Math.cos(q);let top=0,sum=0,most=-2,far=0;
+    for(let n=0;n<all.length;n+=4){const r=all[n+3],c=all[n]*x+all[n+1]*y+all[n+2]*z;if(c>most){most=c;far=r}if(c>.972){const k=(c-.972)**2;top+=k*r;sum+=k}}
+    grid[i*cols+j]=sum?Math.max(top/sum,most>.995?far:0):far;
   }
   return d=>{
     const y=clamp(Math.acos(clamp(d.y,-1,1))/Math.PI*rows-.5,0,rows-1.001),x=((Math.atan2(d.x,d.z)/(2*Math.PI)+1)%1)*cols,i=Math.floor(y),j=Math.floor(x),t=y-i,s=x-j,at=(i,j)=>grid[i*cols+j%cols];

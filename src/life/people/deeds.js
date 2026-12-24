@@ -61,6 +61,8 @@ export const deeds=[
  ...neighbours.filter(n=>n.matter).map(n=>({id:'nb:'+n.id,good:1,own:n.id,when:()=>false,by:[n.id,...(n.matter.to?[n.matter.to]:[])],tell:n.matter.tell,say:[]})),
  {id:'late',good:-1,when:()=>false,by:['chrysilla','philokles','krates'],tell:'{owes money|owes a fortune|has run away}, and {the old and new day has gone by|he’s laughing about it}',
   say:['You’re one of those who are in the back lanes on the last of the month. I’m not saying anything. I know them because I’m in them too.','I hear that somebody’s waiting for his money. Are you well otherwise?','They’ve put the price up for you, at the stall. I heard her say it to the scales.']},
+ {id:'herm',good:1,when:()=>false,by:[],tell:'left {figs|a whole goat|a sandal} for the herm at the corner, and {told nobody|ate them himself}',
+  say:['There was something at the foot of our herm this morning. A child found it, and says thank you to Hermes. I say it to you.','You’re the one who leaves things for the herm. He never says a word about it, does he? I thought that somebody should.']},
  {id:'yard',good:-1,when:()=>false,by:[],tell:'came over {somebody’s wall|the city wall|a roof}, and {stood in the yard|ate the hen|frightened a baby}',
   say:['We’ve got doors in this street. I only mention it. They’re the flat things.','I’ve put a pot on top of my wall. It isn’t against you. It’s against anybody who does what you do.','You came over a wall, they say. With your legs, I’m not surprised. But the women of the house, man.']},
  {id:'yard-mended',good:0,when:()=>false,by:[],tell:'came over {somebody’s wall|a roof}, and {went back and said that he was sorry|went back for his sandal}',

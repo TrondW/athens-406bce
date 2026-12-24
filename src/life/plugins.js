@@ -13,11 +13,13 @@ import {book} from './book/index.js';
 import {gates} from './gates/index.js';
 import {dues} from './dues/index.js';
 import {weather} from './weather/index.js';
-export const plugins=[weather,home,market,trades,people,sets,grain,late,days,dues,gates,hud,book];
+import {plugin as herms} from './herms/index.js';
+export const plugins=[weather,home,market,trades,people,sets,grain,late,days,dues,gates,hud,book,herms];
 /** Work for the hands, loaded when it is wanted: name → () => Promise<class>. */
 export const works={
   ...setWorks,
   Coins:()=>import('./market/works/coins.js').then(m=>m.Coins),
+  Oil:()=>import('./trades/works/oil.js').then(m=>m.default),
   ...Object.fromEntries(['brick','tiles','well','ridge'].map(k=>[k,()=>import('./home/works/'+k+'.js').then(m=>m.default)])),
   ...tradeWorks,
   ...grainWorks,

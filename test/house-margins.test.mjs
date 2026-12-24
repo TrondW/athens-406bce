@@ -49,7 +49,9 @@ test('bakery arches open onto a lined clay chamber and stay inside the fitted sl
   let count=0;
   city.traverse(m=>{
     if(!m.name.startsWith('neighborhoods:arch13-oven:'))return;
-    assert.equal(m.geometry,oven);
+    // The dome and the plastered block it stands on, which only these houses have (B163).
+    assert.ok(m.geometry.attributes.position.count>oven.index.count);
+    m.geometry.computeBoundingBox();assert.ok(m.geometry.boundingBox.min.y<-2);
     assert.equal(classifyFinish(m.material,m),'pottery');
     assert.ok(m.castShadow&&m.userData.filteredTrees&&m.userData.isNeighborhoodFull);
     assert.ok(m.material.vertexColors&&m.instanceColor);
@@ -456,7 +458,10 @@ test('contour retaining walls stop short of the streets, stepped platforms and h
       /^neighborhoods:(entry-stairs|stepped-terraces)/.test(m.name)?houses:null;
     if(group)for(let i=0;i<m.count;i++)group.push(footprint(m,i));
   });
-  assert.ok(contours.length>350&&houses.length>13000);
+  // Guards the size of the sample only. Since 24 December 2026 (B156) a length
+  // is built only where it holds a bank and ends at something: 133 of 443 in the
+  // city, 20 with 4 flights in the archived plan that this test builds.
+  assert.ok(contours.length>=24&&houses.length>13000);
   for(const {pts,width} of ANCIENT_ROADS)for(let i=1;i<pts.length;i++){
     const [x,z]=pts[i-1],[u,v]=pts[i],length=Math.hypot(u-x,v-z);
     if(length<.01)continue;
@@ -491,7 +496,7 @@ test('the player keeps footing over every worn nosing on contour stairs',async()
       }
     }
   }
-  assert.ok(checked>50000);
+  assert.ok(checked>=4*5*404); // four flights, see the count of the walls above
 });
 
 test('every contour flight starts a riser below its own coping and seats every tread above soil',()=>{
@@ -501,7 +506,7 @@ test('every contour flight starts a riser below its own coping and seats every t
     const list=mesh.userData.walkable?flights:walls;
     for(let i=0;i<mesh.count;i++)list.push(footprint(mesh,i));
   }
-  assert.ok(flights.length>24);
+  assert.ok(flights.length>=4); // the others climbed over walls that held nothing (B156)
   const p=new Vector3();
   for(const flight of flights){
     const m=flight.m.elements,rise=m[5]*2.65/14;
@@ -848,7 +853,7 @@ test('every spring court has an open well, supported furnishings and a walkable 
     const hit=(u,v)=>world.resolveCapsule(...point(u,v),floor).hitTag;
     assert.equal(hit(2.05,2.64),'court:well');
     assert.equal(hit(-3.65,2.1),'court:bench');
-    assert.equal(hit(-2.35,2.15),'court:jar');
+    assert.equal(hit(-2.2,2.15),'court:jar'); // on the open side of the jar, clear of the bench
     for(const z of [1.63,2.25,3.65]){
       assert.equal(hit(0,z),null);
       assert.ok(Math.abs(walkableHeightAt(...point(0,z))-floor)<.003,'court at '+[p.x,p.z]);

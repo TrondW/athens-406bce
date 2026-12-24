@@ -193,7 +193,12 @@ test('the Tripods landing follows the cross slope and leaves the lower Peripatos
     if(dist(p.x-.1*tz,p.z+.1*tx,upper.pts)>dist(p.x,p.z,upper.pts))left++;
     else right++;
   }
-  assert.ok(left>7&&right>7);
+  // Both rows stop at the lower ring, which carts use (B195).
+  assert.ok(Math.max(left,right)>7&&Math.min(left,right)>3);
+  for(let i=0;i<blocks.count;i++){
+    blocks.getMatrixAt(i,pose);p.setFromMatrixPosition(pose);
+    assert.ok(dist(p.x,p.z,LOWER_PERIPATOS)>ring.width*.5+.05,'kerb stone in the carriageway at '+[p.x,p.z]);
+  }
 
   // Compare the clipped feather in the city batch against the independent
   // walkway meshes. Both the overlap and the outer shoulder must follow

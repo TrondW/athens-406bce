@@ -92,7 +92,7 @@ test('road, kerb and verge faces stay right side up at short bends',()=>{
         // Only the broad cap of the kerb. Exclude gutters, end caps
         // and the upright faces below the two bevels.
         const cap=j=>uv.getX(j)>.31&&uv.getX(j)<.69;
-        if(channel.getX(a)||!cap(a)||!cap(b)||!cap(c))continue;
+        if(channel.getX(a)>0||!cap(a)||!cap(b)||!cap(c))continue;
       }
       const x=p.getX(a),z=p.getZ(a);
       const normalY=(p.getZ(b)-z)*(p.getX(c)-x)-(p.getX(b)-x)*(p.getZ(c)-z);

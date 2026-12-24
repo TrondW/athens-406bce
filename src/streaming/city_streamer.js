@@ -283,7 +283,6 @@ export class AthensCityStreamer {
             || cn === 'acropolis-athenian-owl-banners'
             || cn === 'acropolis-athenian-owl-banners-legacy'
             || cn === 'acropolis-lookdev:merged-paving'
-            || cn === 'acropolis-sacred-grotto-caves'
           ) {
             isSummitSurface = true;
             break;

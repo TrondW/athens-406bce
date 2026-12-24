@@ -701,9 +701,9 @@ export class StreetWalkerController {
     return this.setThirdPerson(this.viewChoice !== 'first');
   }
 
-  /** His body is ready. In the middle of a walk he waits for a cut. */
+  /** His body is ready. In the middle of a walk he waits for a cut; behind the dark (`unseen`) nobody sees one. */
   heroArrived() {
-    if (this._wantsThird === 'now' || (this._wantsThird && !this._given)) this.setThirdPerson(true);
+    if (this._wantsThird === 'now' || (this._wantsThird && (!this._given || this.unseen?.()))) this.setThirdPerson(true);
   }
 
   _atCut() {

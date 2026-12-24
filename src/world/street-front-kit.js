@@ -162,8 +162,10 @@ export const fronts={
   // aired over the coping, and a gourd or vine pole left leaning.
   arbour:{half:1.35,wall:1.75,room:2.5,versions:4,often:.8,low:true,solid:[.75,.36],make(k,v){
     const out=1.3,y=2.18,c=joinery[(v+1)%6];
-    for(const s of [-1,1]){k.rod([s*1.15,0,out],[s*1.13,y,out-.03],.035,bark,6);k.rod([s*1.15,1.55,.0],[s*1.13,y+.10,.03],.03,bark,5);k.rod([s*1.13,y+.10,-.03],[s*1.14,y-.01,out+.12],.026,c,5)}
-    for(let i=0;i<4;i++)k.rod([-1.28,y+.12-.095*i,.12+.38*i],[1.28,y+.12-.095*i,.12+.38*i],.017,pale,4);
+    for(const s of [-1,1]){k.rod([s*1.15,0,out],[s*1.13,y,out-.03],.035,bark,6);k.rod([s*1.14,y+.045,-.10],[s*1.14,y+.075,.17],.030,bark,6);k.rod([s*1.13,y+.10,-.03],[s*1.14,y-.01,out+.12],.026,c,5)}
+    // The back pole lies on two pegs driven into the wall.
+    k.rod([-1.27,y+.115,.10],[1.27,y+.125,.10],.026,bark,6);
+    for(let i=1;i<4;i++)k.rod([-1.28,y+.12-.095*i,.12+.38*i],[1.28,y+.12-.095*i,.12+.38*i],.017,pale,4);
     if(v===3)sheet(k,2.3,[y+.15,.0],[y+.02,out+.05],awnings[4],{stripes:7,sag:.07,drop:.12});
     else for(let i=0;i<44;i++)k.rod([-1.24+.0575*i,y+.16+k.rng.range(-.012,.012),k.rng.range(-.06,.02)],[-1.24+.0575*i+k.rng.range(-.03,.03),y+.03,out+k.rng.range(.02,.2)],.019,[rush,straw,willow][v],4);
     k.box(1.5,.09,.38,stone,[0,.41,.22]);for(const x of [-.55,.55])k.box(.2,.37,.32,stone,[x,.185,.22]);
