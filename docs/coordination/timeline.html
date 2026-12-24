@@ -144,7 +144,7 @@ const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',ye
 const path=file=>'../../'+file.split('/').map(encodeURIComponent).join('/');
 const id=e=>'m-'+e.at.replace(/[-:.]/g,'')+'-'+e.task.replace('/','-');
 let version;
-function add(e) {
+function add(e,replaced) {
   const article=$('#entry').content.firstElementChild.cloneNode(true);
   const get=selector=>article.querySelector(selector);
   article.id=id(e);
@@ -174,7 +174,9 @@ function add(e) {
   let previous=false;
   function show(earlier) {
     previous=earlier;
-    image.alt=(earlier?'Before · ':e.before?'After · ':'')+e.caption;
+    const later=replaced?.find(c=>c.replaces[earlier?'before':'image']);
+    image.alt=(earlier?'Before · ':e.before?'After · ':'')+e.caption+
+      (later?' · This picture was replaced after posting, see '+later.who+', '+dateFormat.format(new Date(later.at)):'');
     image.src=path(earlier?e.before:e.image);
     frame.setAttribute('aria-label','Enlarge image · '+image.alt);
     caption.textContent=image.alt;
@@ -233,14 +235,15 @@ function showMilestones(entries) {
   for(const who of [...new Set(entries.map(e=>e.who))].sort()) author.add(new Option(who,who));
   if(entries.some(e=>e.who===selected)) author.value=selected;
   const old=new Map([...feed.children].map(a=>[a.id,a]));
+  const corrections=Object.groupBy(entries.filter(e=>e.replaces),e=>'m-'+e.replaces.entry);
   const anchor=[...old.values()].find(a=>!a.hidden && a.getBoundingClientRect().bottom>0);
   const offset=anchor?.getBoundingClientRect().top;
   const reading=scrollY>110 && anchor;
   const fresh=entries.map(e=>{
     const existing=old.get(id(e));
-    const record=JSON.stringify(e);
+    const replaced=corrections[id(e)], record=JSON.stringify([e,replaced]);
     if(existing?.record===record) return existing;
-    const article=add(e);
+    const article=add(e,replaced);
     article.record=record;
     return article;
   });

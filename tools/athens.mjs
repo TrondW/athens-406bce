@@ -5,7 +5,7 @@ import {resolve,dirname,relative} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {actions,assemble,decide,definitions,desk,fileHash,json,read,requireThat,roles,root} from './athens-board.mjs';
 import {atlasRecord, renderBoard} from '../docs/coordination/board.mjs';
-import {checkTimeline,publish as publishTimeline,usage as milestoneUsage} from './athens-timeline.mjs';
+import {checkTimeline,publish as publishTimeline,publishReplaced,replacedUsage,usage as milestoneUsage} from './athens-timeline.mjs';
 import {locations} from './city-scenes.mjs';
 import {sceneHistory} from './city-history.mjs';
 import {current} from './reconstruct.mjs';
@@ -15,6 +15,7 @@ const command='node tools/athens.mjs ';
 const usage=[
   'status | next | watch | check | board | json | list [search words] | show ID | facts WORDS',
   milestoneUsage+' | timeline (rebuild visual index)',
+  replacedUsage+' (a posted picture was overwritten and its first version is lost)',
   'direct | clear   ID director "Instruction or reason for withdrawal"',
   'claim | note | block | resume | release | take | recuse | return | reopen   ID HANDLE "reason or next action"',
   'submit | pass   ID HANDLE "checks, observations, limits" EVIDENCE_FILE [MORE_FILES...]',
@@ -160,6 +161,10 @@ async function run([verb='status',id,who,note,...proof]) {
     case 'timeline': {
       requireThat(verb==='milestone'||id===undefined,'Use milestone to post. The timeline rebuild takes no arguments.');
       const count=await publishTimeline(rows,verb==='milestone'?[id,who,note,...proof]:null);
+      return console.log(desk+'timeline.html · '+count+' milestones');
+    }
+    case 'replaced': {
+      const count=await publishReplaced(rows,[id,who,note,...proof]);
       return console.log(desk+'timeline.html · '+count+' milestones');
     }
     case 'facts':

@@ -6,10 +6,12 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {desk, fileHash, requireThat, root} from './athens-board.mjs';
 
 export const usage = 'milestone TASK HANDLE "Title" "One paragraph" IMAGE "Caption" SOURCE [BEFORE_IMAGE]';
+export const replacedUsage = 'replaced ENTRY HANDLE "What happened to the picture" [MORE_ENTRIES...]';
 const dir = join(root,desk);
 const index = 'timeline-data.js';
 const line = (s,n) => typeof s==='string' && s.trim() && s.length<=n && !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(s);
 const key = entry => entry.at.replace(/[-:.]/g,'')+'-'+entry.task.replace('/','-');
+const pictures = [['image','hash'],['before','beforeHash']];
 
 function visual(path) {
   requireThat(/^docs\/(?:visual-review|coordination\/visuals)\/.+\.(?:png|jpe?g|webp)$/i.test(path),
@@ -59,13 +61,49 @@ function snapshot(list) {
     'showMilestones('+JSON.stringify(list).replaceAll('<','\\u003c')+');\n';
 }
 
+// A posted picture stays as it is. When one was replaced all the same and its first version is lost, a later
+// entry says so: replaces = {entry, image: [posted, present], before: [posted, present]}. Only exactly those
+// bytes pass, so the next change to the file is caught again. The posted report itself is never touched.
+function owned(list) {
+  const known=new Map(list.map(e=>[key(e),e])), present=new Map();
+  for(const e of list) if(e.replaces) { // newest first: the latest correction counts
+    const old=known.get(e.replaces.entry);
+    requireThat(old && old.at<e.at,'Correction without its report · '+key(e));
+    for(const [name,hash] of pictures) if(e.replaces[name]) {
+      const [was,now]=e.replaces[name];
+      requireThat(was===old[hash] && was!==now,'Correction does not fit its report · '+key(e));
+      const id=key(old)+' '+name;
+      if(!present.has(id)) present.set(id,now);
+    }
+  }
+  return (e,name,hash)=>present.get(key(e)+' '+name)??e[hash];
+}
+
 function verify(rows,list) {
+  const expected=owned(list), changed=[];
   for (const e of list) {
     const args=[e.task,e.who,e.title,e.paragraph,e.image,e.caption,e.source];
     if ('before' in e) args.push(e.before);
     const verified=milestone(rows,args,e.at);
-    requireThat(e.hash===verified.hash && e.beforeHash===verified.beforeHash,'Milestone image changed · '+key(e));
+    if(pictures.some(([name,hash])=>verified[hash]!==expected(e,name,hash))) changed.push(key(e));
   }
+  requireThat(!changed.length,'Milestone image changed · '+changed.join(', ')+
+    ' · put the posted picture back, or own up with node tools/athens.mjs '+replacedUsage);
+}
+
+function correction(rows,list,entry,who,paragraph) {
+  const old=list.find(e=>key(e)===entry);
+  requireThat(old,'Unknown milestone '+entry);
+  const expected=owned(list), replaces={entry};
+  for(const [name,hash] of pictures) if(name in old) {
+    const now=visual(old[name]);
+    if(now!==expected(old,name,hash)) replaces[name]=[old[hash],now];
+  }
+  const names=pictures.map(([name])=>name).filter(name=>name in replaces);
+  requireThat(names.length,'Its pictures are as posted · '+entry);
+  const title='Picture replaced after posting · '+old.title;
+  return {...milestone(rows,[old.task,who,title.length>100?title.slice(0,99)+'…':title,paragraph,old[names[0]],
+    'The picture on file now. The posted version is lost',old.source]),replaces};
 }
 
 export function checkTimeline(rows,folder=dir) {
@@ -90,7 +128,10 @@ function atomic(path,body) {
   try { renameSync(temp,path); } finally { rmSync(temp,{force:true}); }
 }
 
-export async function publish(rows,args,folder=dir) {
+export const publishReplaced = (rows,[entry,who,paragraph,...more],folder=dir) =>
+  publish(rows,null,folder,list=>[...new Set([entry,...more])].map(e=>correction(rows,list,e,who,paragraph)));
+
+export async function publish(rows,args,folder=dir,corrections) {
   const lock=join(folder,'.timeline-lock');
   for(let i=0;;i++) {
     try { mkdirSync(lock); break; }
@@ -104,7 +145,15 @@ export async function publish(rows,args,folder=dir) {
     const list=entries(folder);
     // Revalidate edits and interrupted writes before replacing a good index.
     const output=join(folder,index);
-    if(!args || !existsSync(output) || readFileSync(output,'utf8')!==snapshot(list)) verify(rows,list);
+    if(corrections) {
+      const fresh=corrections(list);
+      for(const entry of fresh) {
+        if(entry.at<=list[0].at) entry.at=new Date(Date.parse(list[0].at)+1).toISOString();
+        list.unshift(entry);
+      }
+      verify(rows,list); // nothing is written while any other picture is unexplained
+      for(const entry of fresh) atomic(join(folder,'milestones',key(entry)+'.json'),JSON.stringify(entry,null,2)+'\n');
+    } else if(!args || !existsSync(output) || readFileSync(output,'utf8')!==snapshot(list)) verify(rows,list);
     if(args) {
       const entry=milestone(rows,args);
       requireThat(!list.some(e=>e.task===entry.task && e.who===entry.who && e.title===entry.title &&
@@ -115,7 +164,7 @@ export async function publish(rows,args,folder=dir) {
     }
     try { atomic(output,snapshot(list)); }
     catch(error) {
-      throw Error((args?'Milestone saved. ':'')+'Rebuild with node tools/athens.mjs timeline · '+error.message);
+      throw Error((args||corrections?'Milestone saved. ':'')+'Rebuild with node tools/athens.mjs timeline · '+error.message);
     }
     return list.length;
   } finally { rmdirSync(lock); }

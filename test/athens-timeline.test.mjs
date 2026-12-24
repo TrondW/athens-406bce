@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {promisify} from 'node:util';
 import {execFile} from 'node:child_process';
 import vm from 'node:vm';
-import {checkTimeline, entries, milestone, publish} from '../tools/athens-timeline.mjs';
+import {checkTimeline, entries, milestone, publish, publishReplaced} from '../tools/athens-timeline.mjs';
 import {definitions, desk, read, root} from '../tools/athens-board.mjs';
 import {renderBoard} from '../docs/coordination/board.mjs';
 import {needs} from './support/evidence.mjs';
@@ -67,6 +67,31 @@ test('preserve plain text and restore a missing index without rewriting evidence
   await assert.rejects(publish(rows,args.with(1,'reader'),dir),/image changed/);
   assert.equal(readFileSync(path,'utf8'),saved);
 });
+test('an overwritten picture blocks the check until a correction names its old and present fingerprint',async t=>{
+  const dir=temp(t);
+  // The tool only takes pictures of the project, so this one lives there for the length of the test.
+  const shots=mkdtempSync(join(root,'docs/visual-review/timeline-test-'));
+  t.after(()=>rmSync(shots,{recursive:true,force:true}));
+  const picture=join(shots,'shot.jpg'), path=picture.slice(join(root,'/').length);
+  const [a,b]=[args[4],args[7]].map(p=>join(root,p));
+  copyFileSync(a,picture);
+  await publish(rows,args.with(4,path),dir);
+  await publish(rows,args.with(1,'reader').with(4,path),dir);
+  const id=e=>e.at.replace(/[-:.]/g,'')+'-timeline';
+  const [second,first]=entries(dir), posted=JSON.stringify(first);
+  await assert.rejects(publishReplaced(rows,[id(first),'atlas','Nothing happened.'],dir),/as posted/);
+  writeFileSync(picture,Buffer.concat([readFileSync(b),Buffer.from([0])]));
+  assert.throws(()=>checkTimeline(rows,dir),e=>e.message.includes(id(first)) && e.message.includes(id(second)));
+  // One correction alone leaves the other entry unexplained: nothing is written.
+  await assert.rejects(publishReplaced(rows,[id(first),'atlas','Overwritten by a later shot.'],dir),/image changed/);
+  assert.equal(entries(dir).length,2);
+  assert.equal(await publishReplaced(rows,[id(first),'atlas','Overwritten by a later shot.',id(second)],dir),4);
+  assert.equal(checkTimeline(rows,dir),4);
+  assert.equal(JSON.stringify(entries(dir).at(-1)),posted);
+  await assert.rejects(publishReplaced(rows,['unknown','atlas','Text.'],dir),/Unknown milestone/);
+  writeFileSync(picture,Buffer.concat([readFileSync(b),Buffer.from([1])]));
+  assert.throws(()=>checkTimeline(rows,dir),/image changed/);
+});
 test('the offline board and the guide lead to the timeline',()=>{
   assert.match(renderBoard([]),/href="timeline.html"/);
   assert.match(read('AGENTS.md'),/athens.mjs milestone/);
@@ -114,8 +139,12 @@ test('the reader keeps its place when a post arrives and supports task links, fi
   vm.runInNewContext(read(timeline).match(/<script>([\s\S]+?)<\/script>/)[1],page);
   const older=milestone(rows,args,'2026-12-18T00:00:00.000Z');
   const newer=milestone(rows,['plot/plan','survey','A study','A test.',...args.slice(4,7)],'2026-12-18T00:01:00.000Z');
+  page.showMilestones([{...older,who:'editor',at:'2026-12-18T00:02:00.000Z',
+    replaces:{entry:'20261218T000000000Z-timeline',image:['posted','present']}},older]);
+  assert.match(feed.children[1].querySelector('img').alt,/replaced after posting, see editor, 18 Dec 2026/);
   page.showMilestones([older]);
   const first=feed.children[0];
+  assert.doesNotMatch(first.querySelector('img').alt,/replaced/);
   assert.equal(first.querySelector('p').textContent,args[3]);
   first.querySelector('.compare').children[0].onclick();
   assert.equal(first.querySelector('img').src,'../../'+args[7]);
